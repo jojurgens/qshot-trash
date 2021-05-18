@@ -37,13 +37,13 @@ FROM TaskWork
 	LEFT OUTER JOIN Asset    ON Asset.id = Task.asset_id
 WHERE TaskWork.retired = FALSE
 	AND TaskWork.date = '{date}'
+	AND TaskWork.step not in ('design','look','model')
 	ORDER BY TaskWork.code DESC"""
 
 SELECT_FM_ACTIVITY = ("SELECT id, project_id, Name, type, step"
 					  " FROM qa_activities"
 					  " WHERE project_id={fm_project_id}"
-					  "  AND step = '{step}'"
-					  "  AND type LIKE '%{_asset_types}%'")
+					  "  AND step = '{step}'{assettype_clause}")
 
 SELECT_FM_HOURS = ("SELECT * from qa_hours"
 				   " WHERE project_id={project[id]}"
@@ -109,14 +109,16 @@ class SyncRow(object):
 		self.taskworks = taskworks
 		self.errors = []
 
-		self._asset_types   = self._get_value_from_all('Asset.type')
-		self.step           = self._get_value_from_all('Task.step')
-		self.date           = self._get_value_from_all('date')
+		self._asset_types    = self._get_value_from_all('Asset.type')
+		self.step            = self._get_value_from_all('Task.step')
+		self.date            = self._get_value_from_all('date')
+		self._entity_type    = self._get_value_from_all('entity_type')
 		self._qs_projectname = self._get_value_from_all('Project.code')
 		self._qs_username    = self._get_value_from_all('User.shortname')
 		self.comments = []
 		self._id = '%s/%s/%s/%s' % (self._qs_projectname, self._qs_username,
 									self.step, self.date)
+		_log1(self.__repr__())
 
 		fm_project_id  = self._get_value_from_all('Project.fm')
 		user_id     = self._get_value_from_all('User.fm')
@@ -133,11 +135,10 @@ class SyncRow(object):
 		for tw in taskworks:
 			tw['hours'] = tw['hours'] or 0
 			if tw['comment']:
-				self.comments.append('{code}: {hours:.1f}h - {comment}'.format(**tw))
+				self.comments.append(u'{code}: {hours:.1f}h - {comment}'.format(**tw))
 			else:
 				self.comments.append('{code}: {hours:.1f}h'.format(**tw))
 
-		_log1(self.__repr__())
 
 	def __getitem__(self, key):
 		return self.__dict__[key]
@@ -156,25 +157,29 @@ class SyncRow(object):
 	def sync(self):
 		if self.status == 'nochange':
 			_log2('No changes on %s' % self) # also gotta check comment!
+			self.update_qshot('synced')
 			return
 
 		if self.fm.errors:
 			self.errors.append('Unable to sync QShot entry to FM: %s' % self)
 			_log_warn(self.errors[-1])
-			self.result = 'abort'
+			self.update_qshot('error')
 			return
 
 		if not self.fm.hours_row:
 			# Found no matching hours entry in qa_hours table. Create the row
 			self.fm.insert_hour_row()
+			self.update_qshot('insert')
 
 		diff = self.diff()
 		if diff['hours']['change']:
 			_log1('Change hours from {hours[fm]} to {hours[qs]}'
 				  .format(**self.diff()))
 			self.fm.update_row(self.hours, 'Nice Comment')
+			self.update_qshot('updated')
 		else:
 			_log2('No change')
+			self.update_qshot('updated')
 
 	def diff(self, refactor=False):
 		day_hour_column = 'sheet_day %i' % self.date.day
@@ -207,6 +212,20 @@ class SyncRow(object):
 				return 'nochange'
 		else:
 			return 'insert'
+
+	def update_qshot(self, status):
+		taskwork_ids = [x['id'] for x in self.taskworks]
+		if len(taskwork_ids) > 1:
+			tw_id = 'id IN (%s)' % ', '.join(map(str, taskwork_ids))
+		else:
+			tw_id = 'id=%i' % taskwork_ids[0]
+		if self.fm.hours_row:
+			fm_id = 'fm=%i, ' % self.fm.hours_row['id']
+		else:
+			fm_id = ''
+		statement = ("UPDATE TaskWork SET {fm_id}sync_status='{status}' WHERE {tw_id}"
+					 .format(**locals()))
+		api.execute_query(statement)
 
 
 class FilemakerData(object):
@@ -244,18 +263,23 @@ class FilemakerData(object):
 		char:rig, and so on. So we need to match on just step for sequences -
 		and asset type + step for assets"""
 		logmsg =  '({project[name]}/{step}/{_asset_types})'.format(**self.__dict__)
+		if self._asset_types:
+			assettype_clause = "  AND type LIKE '%s'" % self._asset_types
+		else:
+			assettype_clause= ''
 
-		query = SELECT_FM_ACTIVITY.format(**self.__dict__)
+		query = SELECT_FM_ACTIVITY.format(assettype_clause=assettype_clause, **self.__dict__)
 		result = execute_fm_query(query)
-		if not result:
+
+		if not result and self._asset_types:
 			if self._asset_types in ('char', 'set', 'prop'):
 				self.errors.append('Found no fm activity for type/step %s/%s'
 								   % (self._asset_types, self.step))
 				_log2(self.errors[-1])
 				return
 			else:
-				_log3('Found no fm activity %s. Trying again with asset type prop instead' % logmsg)
-				query2 = SELECT_FM_ACTIVITY.format(_asset_types='prop',
+				_log3('Found no fm activity %s. Trying again with asset type `prop` instead' % logmsg)
+				query2 = SELECT_FM_ACTIVITY.format(assettype_clause=" AND type LIKE '%prop%'",
 												   step=self.step,
 												   fm_project_id=self.fm_project_id)
 				result = execute_fm_query(query2)
@@ -325,22 +349,37 @@ class FilemakerData(object):
 		execute_fm_query(statement, commit=True)
 
 def _key(tw):
-	return tuple([typ(tw[k]) for typ, k in ((int, 'project_id'),
-											(int, 'user_id'),
-											(str, 'Asset.type'),
-											(str, 'step'),
-											(str, 'date'))])
+	key = [typ(tw[k]) for typ, k in ((int, 'project_id'),
+									 (int, 'user_id'),
+									 #(str, 'Asset.type'),
+									 (str, 'step'),
+									 (str, 'date'))]
+	if tw['Asset.id']:
+		key.insert(2, str(tw['Asset.type']))
+	elif tw['Sequence.id']:
+		key.insert(2, 'Sequence')
+	else:
+		key.insert(2, 'none')
+	return tuple(key)
 
 def get_taskworks(date):
 	query = SELECT_QS_HOURS.format(date=date)
-	taskworks = api.execute_query(SELECT_QS_HOURS.format(date=date))
+	taskworks = api.execute_query(SELECT_QS_HOURS.format(date=date),)
 
 	data = {}
 	for tw in taskworks:
 		if tw['Asset.id']:
-			key = _key(tw)
-			data.setdefault(key, [])
-			data[key].append(tw)
+			tw['entity_type'] = 'Asset'
+		elif tw['Sequence.id']:
+			tw['entity_type'] = 'Sequence'
+		else:
+			tw['entity_type'] = None
+		key = _key(tw)
+		data.setdefault(key, [])
+		data[key].append(tw)
+		#elif tw['Sequence.id']:
+
+		#elif data[]
 	return data
 
 

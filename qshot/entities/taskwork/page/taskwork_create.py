@@ -1,6 +1,8 @@
 from qsix import *
+import datetime
 import qshot
 from qshot import api
+import qshot.icons2 as qicons
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt import qtwidgets2 as qtw
 import qshot.qt.style.config.color as colorconf
@@ -11,11 +13,18 @@ from qshot.gui.widgets.projectmenu import ProjectMenuButton2
 from qshot.gui.widgets.loginWidget import SelectUserButton
 
 LABELS_ABOVE = True
+DEFAULT_PROJECT = {'code': 'kardemommeby',
+				   'id': 1008,
+				   'name': 'Kardemommeby'}
+
 class MegaNiceWidget(QtGui.QWidget):
 	createEntrySignal = QtCore.Signal(dict)
 
-	def __init__(self, parent):
+	def __init__(self, parent, project=DEFAULT_PROJECT):
 		super(MegaNiceWidget, self).__init__(parent)
+		self.entityBarWidgets = {} # hack - too much hassle to switch entitybars
+		self.project = project
+
 		with qtw.HBoxLayout(self) as layout:
 			with qtw.VBoxLayout() as lay:
 				if LABELS_ABOVE:
@@ -28,49 +37,90 @@ class MegaNiceWidget(QtGui.QWidget):
 				if LABELS_ABOVE:
 					qtw.Label('Project', styleSheet='color:lightgrey')
 				w = self.projectWidget = ProjectMenuButton2(self)
-				w.setProject({'code': 'kardemommeby',
-							  'id': 1008,
-							  'name': 'Kardemommeby'})
+				w.changed.connect(self.setProject)
+				w.setProject(DEFAULT_PROJECT, blockSignals=True)
 				lay.addWidget(w)
 
-			with qtw.VBoxLayout() as lay:
+			with qtw.VBoxLayout() as self.chooseAssetLayout:
 				if LABELS_ABOVE:
+					##with qtw.HBoxLayout():
+					##	qtw.RadioButton(self, 'Asset')
+					##	qtw.RadioButton(self, 'Seq')
 					qtw.Label('Asset', styleSheet='color:lightgrey')
-				w = self.assetWidget = buildEntityBar(self, 'Asset', 'kardemommeby',
-													  showSearchIcon=False)
+
+			with qtw.VBoxLayout() as self.chooseSequenceLayout:
+				if LABELS_ABOVE:
+					qtw.Label('Sequence', styleSheet='color:lightgrey')
+				self.seqCombo = QtGui.QComboBox(self)
+				self.chooseSequenceLayout.addWidget(self.seqCombo)
+
+			with qtw.VBoxLayout() as lay:
+				if LABELS_ABOVE:
+					qtw.Label('Asset Step', styleSheet='color:lightgrey')
+				w = self.assetStepCombo = StepCombo(self)
+				w.setup('Asset', DEFAULT_PROJECT)
 				lay.addWidget(w)
 
 			with qtw.VBoxLayout() as lay:
 				if LABELS_ABOVE:
-					qtw.Label('Step', styleSheet='color:lightgrey')
-				w = self.stepWidget = StepCombo(self)
-				w.setup('Asset', 'Kardemommeby')
+					qtw.Label('Seq Step', styleSheet='color:lightgrey')
+				w = self.seqStepCombo = StepCombo(self)
+				w.setup('Sequence', DEFAULT_PROJECT)
 				lay.addWidget(w)
 
 			with qtw.VBoxLayout() as lay:
 				if LABELS_ABOVE:
 					qtw.Label('')
-				self.addButton = qtw.PushButton('Register Hours',
+				self.addButton = qtw.PushButton('Add Task',
 												styleSheet = colorconf.BUTTON_CSS['blue'],
 												clicked=self._addTaskClicked)
-			#if 'dev' in __file__:
-			#	from qshot.lib.qdebug.widgets import build_reload_button
-			#	build_reload_button(self, layout)
+
+			with qtw.VBoxLayout() as lay:
+				if LABELS_ABOVE:
+					qtw.Label('')
+				self.addButton = qtw.PushButton('QClock',
+												clicked=self._showQClock,
+												icon=qicons.launcher.tripleclock.QIcon)
+		self.setProject(DEFAULT_PROJECT)
+
 
 	def guiValues(self):
 		data = {
 			'user': self.userWidget.user(),
 			'project': self.projectWidget.project(),
-			'entity': self.assetWidget.currentSelection(),
-			'step': self.stepWidget.currentText().lower()
+			'asset': self.assetWidget.currentSelection(),
+			'asset_step': self.assetStepCombo.currentText().lower(),
+			#'seqname': self.seqCombo.currentText(),
+			'seq_step': self.seqStepCombo.currentText().lower(),
 		}
+		if self.seqCombo.currentText():
+			index = self.seqCombo.model().index(self.seqCombo.currentIndex(), 0)
+			data['seq'] = self.seqCombo.model().data(index, Qt.UserRole)
+			print(data['seq'])
+		else:
+			data['seq'] = None
+
+		if data['asset'] and data['seq']:
+			data['both_selected'] = True
+			data['entity'], data['step'] = '', ''
+		else:
+			data['both_selected'] = False
+			data['entity'] = data['asset'] or data['seq']
+			data['step'] = data['asset_step'] if data['asset'] else data['seq_step']
+
 		return data
 
 	def validate(self, showDialog=True):
-		value = self.guiValues()
+		values = self.guiValues()
+		if values['both_selected']:
+			if showDialog:
+				QtGui.QMessageBox.warning(self, 'Selection Error',
+										  'Please select only asset or sequence')
+			return False
+
 		missing = []
-		for k, v in viewitems(value):
-			if not v:
+		for k in ('user', 'project', 'entity', 'step'):
+			if not values[k]:
 				missing.append(k.capitalize())
 		if missing:
 			if showDialog:
@@ -79,28 +129,70 @@ class MegaNiceWidget(QtGui.QWidget):
 			return False
 		return True
 
+	def setProject(self, project):
+		self.project = project
+		for project_id, bar in viewitems(self.entityBarWidgets):
+			bar.setVisible(project_id == project['id'])
+		if project['id'] not in self.entityBarWidgets:
+			w = self.assetWidget = buildEntityBar(self, 'Asset', project['code'],
+												  showSearchIcon=False)
+			self.entityBarWidgets[project['id']] = w
+			self.chooseAssetLayout.addWidget(w)
+
+		self._populateSeqCombo(project)
+		self.assetStepCombo.setup('Asset', project)
+		self.seqStepCombo.setup('Sequence', project)
+
+	def _populateSeqCombo(self, project):
+		seqs = api.find('Sequence', project_id=project['id'])
+		self.seqCombo.clear()
+
+		item = QtGui.QStandardItem('')
+		item.setData(None, Qt.UserRole)
+		self.seqCombo.model().appendRow(item)
+
+		for seq in seqs:
+			item = QtGui.QStandardItem(seq['code'])
+			item.setData(seq, Qt.UserRole)
+			self.seqCombo.model().appendRow(item)
+
 	def _addTaskClicked(self):
 		values = self.guiValues()
 		import pprint
 		pprint.pprint(values)
 		if self.validate():
 			# Create the TaskWork entry - as well ascorresponding task if it's missing
-			work, new = create_taskwork_entry(values['user'],
-											   values['entity'],
-											   values['step'])
+			entity = values['asset'] or values['seq']
+			step = values['asset_step'] if values['asset'] else values['seq_step']
+			work, new = create_taskwork_entry(values['user'], entity, step)
 
 			# Inject new entry into grid. This is usually passed on from
 			# ToolBar.signal_command('created_taskwork', {}) to TaskWorkPage._command_delegator
 			self.createEntrySignal.emit({'user': values['user'],
-										 'entity': values['entity'],
-										 'step': values['step'],
+										 'entity': entity,
+										 'step': step,
 										 'work': work, 'new': new})
 
+	def _showQClock(self):
+		filters = {'conditions': {'conditions': [{'_hello': u'standalone/TaskWork/SideBar/bx/projectname/e789',
+												  'conditions': [['projectname',
+																  'is',
+																  [u'kardemommeby']]],
+												  'operator': 'all'},
+												 {'_hello': u'standalone/TaskWork/SideBar/bx/username/e789',
+												  'conditions': [['username', 'is', qshot.LoggedInUser.shortname],
+																 ['date', 'is', datetime.date.today()]],
+												  'operator': 'all'}]}}
+
+
+		import qshot.apps.qclock.qclock_gui as cock
+		self._qclockGui = cock.show(filters, self, standalone=False)
+		self._qclockGui.show()
 
 class StepCombo(QtGui.QComboBox):
-	def setup(self, entity_type, projectname):
-		steps = config_tasks.get_steps(entity_type, projectname)
-
+	def setup(self, entity_type, project):
+		steps = config_tasks.get_steps(entity_type, project['code'])
+		self.clear()
 		item = QtGui.QStandardItem('')
 		self.model().appendRow(item)
 		for step in steps:

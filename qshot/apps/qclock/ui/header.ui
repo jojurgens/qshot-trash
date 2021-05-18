@@ -14,20 +14,23 @@
    <string>Form</string>
   </property>
   <property name="styleSheet">
-   <string notr="true">background-color:rgb(40,40,40)</string>
+   <string notr="true"/>
   </property>
-  <layout class="QVBoxLayout" name="verticalLayout_2">
+  <layout class="QVBoxLayout" name="mainLayout">
    <property name="margin">
     <number>0</number>
    </property>
    <item>
     <widget class="QWidget" name="widget" native="true">
+     <property name="styleSheet">
+      <string notr="true">background-color:#243961</string>
+     </property>
      <layout class="QHBoxLayout" name="horizontalLayout">
       <property name="margin">
        <number>0</number>
       </property>
       <item>
-       <layout class="QHBoxLayout" name="horizontalLayout_3">
+       <layout class="QHBoxLayout" name="gkljgkgkhg">
         <property name="spacing">
          <number>12</number>
         </property>
@@ -108,7 +111,7 @@
            </spacer>
           </item>
           <item>
-           <widget class="QLabel" name="l_qlaunch">
+           <widget class="QLabel" name="label">
             <property name="font">
              <font>
               <family>Trebuchet MS</family>
@@ -159,32 +162,16 @@
        </spacer>
       </item>
       <item>
-       <layout class="QVBoxLayout" name="verticalLayout_22">
+       <layout class="QVBoxLayout" name="topRightLayout1">
         <property name="spacing">
          <number>0</number>
         </property>
         <item>
-         <widget class="QPushButton" name="b_tearoff">
-          <property name="maximumSize">
-           <size>
-            <width>20</width>
-            <height>20</height>
-           </size>
+         <widget class="QDateEdit" name="dateEdit">
+          <property name="currentSection">
+           <enum>QDateTimeEdit::DaySection</enum>
           </property>
-          <property name="text">
-           <string/>
-          </property>
-          <property name="icon">
-           <iconset>
-            <normaloff>../../../../icons/gui/open_in_new_window.png</normaloff>../../../../icons/gui/open_in_new_window.png</iconset>
-          </property>
-          <property name="iconSize">
-           <size>
-            <width>20</width>
-            <height>20</height>
-           </size>
-          </property>
-          <property name="flat">
+          <property name="calendarPopup">
            <bool>true</bool>
           </property>
          </widget>
@@ -208,7 +195,7 @@
        </layout>
       </item>
       <item>
-       <layout class="QVBoxLayout" name="verticalLayout_10">
+       <layout class="QVBoxLayout" name="topRightLayout2">
         <property name="spacing">
          <number>0</number>
         </property>
@@ -216,30 +203,7 @@
          <number>9</number>
         </property>
         <item>
-         <widget class="QPushButton" name="b_close">
-          <property name="maximumSize">
-           <size>
-            <width>20</width>
-            <height>20</height>
-           </size>
-          </property>
-          <property name="text">
-           <string/>
-          </property>
-          <property name="icon">
-           <iconset>
-            <normaloff>../../../../icons/gui/circle_close.png</normaloff>../../../../icons/gui/circle_close.png</iconset>
-          </property>
-          <property name="iconSize">
-           <size>
-            <width>20</width>
-            <height>20</height>
-           </size>
-          </property>
-          <property name="flat">
-           <bool>true</bool>
-          </property>
-         </widget>
+         <widget class="SelectUserButton" name="userCombo"/>
         </item>
         <item>
          <spacer name="verticalSpacer_4">
@@ -264,6 +228,13 @@
    </item>
   </layout>
  </widget>
+ <customwidgets>
+  <customwidget>
+   <class>SelectUserButton</class>
+   <extends>QComboBox</extends>
+   <header>qshot.gui.widgets.loginWidget</header>
+  </customwidget>
+ </customwidgets>
  <resources/>
  <connections/>
 </ui>
