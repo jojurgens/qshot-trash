@@ -1,6 +1,6 @@
 # This stuff is being moved from Qshot, but is not in use yet
 from __future__ import print_function, absolute_import
-import sys
+import os, sys
 
 if 'maya' in sys.executable:
 	import qshot35 as qshot
@@ -47,8 +47,8 @@ def build_debug_button(what, parent, parentLayout):
     }
 	signal = {
         'wing': helpers.wing,
-            'reload': refresh,
-            'log': show_logwindow
+	    'reload': refresh,
+	    'log': show_logwindow
     }
 	button = qtw.FlatHoverButt2(parent, icon=icons[what],
                                 flat=True, fixedSize=(30, 16),
@@ -68,8 +68,8 @@ def build_logwindow_button(parent, parentLayout=None):
     return build_debug_button('log', parent, parentLayout)
 
 def show_logwindow():
-    from qshot import loggers
-    loggers.showWindow()
+	import qshot_deploy
+	os.startfile(qshot_deploy.SYS_PATH['logview'] + '/logview.pyw')
 
 def build_debugbar(parent, app=None):
 	class DebugBar(QtGui.QFrame):

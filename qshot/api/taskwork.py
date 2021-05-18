@@ -16,8 +16,8 @@ from . import _base
 from . import task as api_task
 from .find import _gui_find_one
 
-from qshot.loggers2 import getLogger, getLogName, TIMING_QUERY
-LOG = getLogger(getLogName(__file__))
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
 
 
 
