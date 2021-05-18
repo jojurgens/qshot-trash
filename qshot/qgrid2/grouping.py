@@ -147,7 +147,12 @@ class GroupingRow(QtGui.QWidget):
 
 	def __init__(self, parent, app, grid):
 		super(GroupingRow, self).__init__(parent)
-		self.app18 = qshot.connect_app2018(self, app)
+		if app:
+			self.app18 = qshot.connect_app2018(self, app)
+		else:
+			self.app18 = None
+		from controller import Controller
+		assert isinstance(grid, Controller)
 		self._grid = grid
 		self.build()
 
@@ -178,11 +183,15 @@ class GroupingControl(QtGui.QWidget):
 	def __init__(self, parent, app, grid, showDebugButtons=False):
 		super(GroupingControl, self).__init__(parent)
 		#tGui.setObjectName2018(objectName2018)
-		self.app18 = qshot.connect_app2018(self, app)
+		if app:
+			self.app18 = qshot.connect_app2018(self, app)
+		else:
+			self.app18 = None
 		isinstance(self.app18, qshot.core.Application)
 		self._grid = grid
-		grid.signal_groupingChanged.connect(self.groupingChanged)
-		self.rows = []
+		self._gridCOntroller = grid.CONTROLLER
+		grid.CONTROLLER.signal_groupingChanged.connect(self.groupingChanged) # lazy bastard
+		self.rowWidgets = []
 		self.build(showDebugButtons)
 
 	def build(self, showDebugButtons=False):
@@ -190,10 +199,10 @@ class GroupingControl(QtGui.QWidget):
 			self.setLayout(self.mainLayout)
 
 			for i in range(3):
-				row = GroupingRow(self, self.app18, self._grid)
+				row = GroupingRow(self, self.app18, self._gridCOntroller)
 				row.setFixedHeight(30)
 				self.mainLayout.addWidget(row) #
-				self.rows.append(row)
+				self.rowWidgets.append(row)
 
 				row.menuChanged.connect(
 				    lambda colname, level=i: self.setGrouping(level, colname))
@@ -216,9 +225,10 @@ class GroupingControl(QtGui.QWidget):
 						            icon = qicons.actions.duplicate_window.getQIcon(),
 						            clicked = self._startNew)
 
-					qtw2.PushButton(self, fixedSize=(20,29), flat = True,
-						            icon = qicons.actions.save_grey,
-						            clicked = self.app18.preferences2018.save_preferences)
+					if self.app18:
+						qtw2.PushButton(self, fixedSize=(20,29), flat = True,
+										icon = qicons.actions.save_grey,
+										clicked = self.app18.preferences2018.save_preferences)
 					qtw2.PushButton(self, fixedSize=(20,29), flat = True,
 						            icon = qicons.actions.undo_grey_16,
 						            #clicked = self._grid.__restoreDefaults)
@@ -232,37 +242,37 @@ class GroupingControl(QtGui.QWidget):
 
 	def setGrouping(self, level, colname):
 		LOG.debug('level/colname: %s/%s' % (level, colname))
-		self._grid._setMultiGrouping(level, colname)
+		self._gridCOntroller._setMultiGrouping(level, colname)
 
 	def removeGroup(self, level):
 		LOG.debug('level: %s' % level)
 		# very hacky
-		conf = self._grid.grouping2018.groupConf18
+		conf = self._gridCOntroller.grouping2018.groupConf18
 		conf.pop(level)
-		self._grid.setGroupingNEW(conf)
+		self._gridCOntroller.setGroupingNEW(conf)
 
 	def clearGrouping(self):
 		LOG.debug('')
-		self._grid.setGroupingNEW('turnOffMotherFucker')
+		self._gridCOntroller.setGroupingNEW('turnOffMotherFucker')
 
 	def groupingChanged(self, groupConf18):
 		LOG.debug(str(groupConf18))
 		groupConf18 = groupConf18 or []
-		for i, row in enumerate(self.rows):
+		for i, row in enumerate(self.rowWidgets):
 			row.menuButton.setEnabled(i <= len(groupConf18))
 			row.menuButton.setText('')
 			row.downButton.setDisabled(True)
 			row.upButton.setDisabled(True)
 			row.removeButton.setDisabled(True)
 		for i, entry in enumerate(groupConf18):
-			row = self.rows[i]
+			row = self.rowWidgets[i]
 			#row.menuButton.setDisabled(i+1 > len(groupConf18))
 			row.menuButton.setText(entry['column'])
 			row.downButton.setDisabled(False)
 			row.upButton.setDisabled(False)
 			row.removeButton.setDisabled(False)
 		if not groupConf18:
-			self.rows[0].menuButton.setEnabled(True)
+			self.rowWidgets[0].menuButton.setEnabled(True)
 
 	def _startNew(self):
 		import subprocess
