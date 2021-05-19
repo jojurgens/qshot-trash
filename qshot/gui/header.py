@@ -38,7 +38,8 @@ _OPTIONS = {
     'button_restart':    _extra_debug_buttons2,
     'button_save':       _extra_debug_buttons2,
     'button_wing':       _extra_debug_buttons,
-    'button_debug':      False,
+    'button_debugMenu':   False,
+	'button_timing':     True,
     'note_count_thread': False
 }
 
@@ -264,10 +265,11 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 		if _OPTIONS['button_wing']:
 			qshot.lib.debug.build_debug_button('wing', self.widget, lay)
 
-		if _OPTIONS['button_debug']:
+		if _OPTIONS['button_debugMenu']:
 			b = button(qicons.icons.firebug_16.QIcon, 'Debug', None)
 			b.setMenu(misc.DebugMenu(self.toolMenu, self.appx))
 
+		if _OPTIONS['button_timing']:
 			def printTiming():
 				import qshot._timing as qst
 				qst.printTiming2016(clear=True)

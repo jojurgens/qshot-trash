@@ -28,7 +28,6 @@ if qshot._timing.OPTIONS['FilmStripDelegate-newTiming']:
 	TNEW = qshot._timing.MAIN_TIMING['FilmStripDelegate-newTiming']
 else:
 	TNEW = None
-_USER = qshot.LoggedInUser.user.shortname
 
 class FilmStripDelegate(ThumbnailBaseClass):
 	_guiType = 'QStyledItemDelegate'

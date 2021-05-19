@@ -197,7 +197,6 @@ class AssetColumn(TagColumn1):
 			'group': 'none',
 			'sort': 'zzzzz',
 			'pixmap': None,
-	        'missingAssets': True,
 	        'hello': '30iedo93ui',
 		    'cellValuePlaceholder': True}
 	def _defaults(self):

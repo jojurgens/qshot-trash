@@ -44,7 +44,7 @@ def create_asset(code, type='',
 	                  if k not in ('assert_unique', 'add_to_session', 'commit',
 	                               'kwargs', 'project', 'code'))
 	args.update(kwargs)
-
+	# Check that all values passed in kwargs are actual columns in asset
 	columns, wrongness = m.Asset.columns(), []
 	for k in sorted(args.keys()):
 		if k not in columns:
@@ -53,8 +53,9 @@ def create_asset(code, type='',
 		raise qshot.exc.SchemaError("Asset has no column(s) named %s" % ', '.join(wrongness))
 
 	if not code:
-		raise ValueError('Code field is empty')
-	project = _base.resolve('Project', project, precommit=qshot.constants.precommit_false)
+		raise ValueError('Code missing')
+	project = _base.resolve('Project', project,
+							precommit=qshot.constants.precommit_false)
 
 	if assert_unique:
 		if not project or project.id is None:

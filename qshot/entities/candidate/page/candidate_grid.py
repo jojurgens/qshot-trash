@@ -20,12 +20,7 @@ _anonymous =  {
 								'source_date': '2018-02-13 23:26:12', 'date': '2018-02-13 23:42:40',
 								'path': qshot.STORAGE+'/thumbnails/qshot_test_project/Assetfile/18675/585e4bcdcb11b227491c3396_320.png',
 								'source_filesize': 656.42},
-				  'thumbnail_source_dimensions': (2305, 2174)},
-
-
-for thumb in _THUMBNAILS.values():
-	thumb['thumbnail'] = dict((k.replace('thumbnail_',''), v) \
-	                          for k,v in thumb.items() if k.startswith('thumbnail_'))
+				  'thumbnail_source_dimensions': (2305, 2174)}
 
 
 class PageGrid(qshot.gui.pages.entity_grid.PageGrid):

@@ -268,7 +268,7 @@ def printTiming2016(do_print=True, clear=False):
 	# called by printTiming button in header
 	from qshot import loggers
 	import pprint
-	for name, enabled in viewitems(OPTIONS.items):
+	for name, enabled in viewitems(OPTIONS):
 		if enabled:
 			##if name not in MAIN_TIMING:
 			##	print 'Cant find timing data for', name
