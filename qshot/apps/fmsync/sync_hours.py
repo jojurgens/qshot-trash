@@ -15,7 +15,8 @@ if __name__ == '__main__':
 from qsix import *
 import qshot
 from qshot import api, loggers
-from sync_hours_helpers import _log1, _log2, _log3, _log_error, _log_warn
+from qshot.apps.fmsync.sync_hours_helpers import _log1, _log2, _log3, _log_error, _log_warn
+from qshot.apps.fmsync.filemaker import execute_fm_query, connect_fm
 
 
 # SQL query strings
@@ -60,7 +61,6 @@ FM_HOURS_UPDATE = ("UPDATE `qa_hours` SET `sheet_day {day:02}` = {hours},"
 
 
 
-from filemaker import execute_fm_query, connect_fm
 
 class ShitShakerSync(object):
 	def __init__(self, user_id, date):
@@ -96,8 +96,8 @@ class ShitShakerSync(object):
 		return table
 
 	def sync(self):
-		for ho in self.syncers:
-			ho.sync()
+		for row in self.syncers:
+			row.sync()
 
 
 class SyncRow(object):
@@ -156,15 +156,16 @@ class SyncRow(object):
 
 	def sync(self):
 		if self.status == 'nochange':
-			_log2('No changes on %s' % self) # also gotta check comment!
+			msg = 'No changes on %s' % self
+			_log2(msg) # also gotta check comment!
 			self.update_qshot('synced')
-			return
+			return msg
 
 		if self.fm.errors:
 			self.errors.append('Unable to sync QShot entry to FM: %s' % self)
 			_log_warn(self.errors[-1])
 			self.update_qshot('error')
-			return
+			return self.errors[-1]
 
 		if not self.fm.hours_row:
 			# Found no matching hours entry in qa_hours table. Create the row
@@ -173,13 +174,16 @@ class SyncRow(object):
 
 		diff = self.diff()
 		if diff['hours']['change']:
-			_log1('Change hours from {hours[fm]} to {hours[qs]}'
-				  .format(**self.diff()))
+			msg = ('Change hours from {hours[fm]} to {hours[qs]}'
+				   .format(**self.diff()))
+			_log1(msg)
 			self.fm.update_row(self.hours, 'Nice Comment')
-			self.update_qshot('updated')
+			self.update_qshot('synced')
+			return msg
 		else:
 			_log2('No change')
-			self.update_qshot('updated')
+			self.update_qshot('synced')
+			return 'No change on %s' % self
 
 	def diff(self, refactor=False):
 		day_hour_column = 'sheet_day %i' % self.date.day
@@ -223,8 +227,9 @@ class SyncRow(object):
 			fm_id = 'fm=%i, ' % self.fm.hours_row['id']
 		else:
 			fm_id = ''
-		statement = ("UPDATE TaskWork SET {fm_id}sync_status='{status}' WHERE {tw_id}"
+		statement = ("UPDATE TaskWork SET {fm_id}status='{status}' WHERE {tw_id}"
 					 .format(**locals()))
+		_log2('Update Qshot: ' + statement)
 		api.execute_query(statement)
 
 
@@ -384,13 +389,29 @@ def get_taskworks(date):
 
 
 if __name__=="__main__":
+	try:
+		user_id = qshot.LoggedInUser.id
+	except:
+		user_id = -1
+
+	import argparse
+	parser = argparse.ArgumentParser()
+	parser.add_argument('-u', '--user',
+						default=user_id, type=int)
+	parser.add_argument('-d', '--date',
+						default=dt.date.today().strftime('%Y-%m-%d'),
+						type = lambda d: dt.datetime.strptime(d, '%Y-%m-%d').date())
+	parser.add_argument('-p', '--preview_only', action='store_true')
+	args = parser.parse_args()
+
 	connection = connect_fm()
 
-	syncer = ShitShakerSync(qshot.LoggedInUser.id, dt.date.today())
+	syncer = ShitShakerSync(args.user, args.date)
 	if syncer.qs_hours:
 		report = syncer.report()
 		print(report)
-		syncer.sync()
+		if not args.preview_only:
+			syncer.sync()
 	else:
 		print('Nothing to do here')
 

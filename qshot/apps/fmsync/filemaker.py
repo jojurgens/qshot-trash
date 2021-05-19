@@ -41,6 +41,8 @@ def connect_fm():
 
 def execute_fm_query(querystr, commit=False, use_default_connection=True):
 	if use_default_connection:
+		if not CURSOR:
+			connect_fm()
 		cursor = CURSOR
 		connection = CONNECTION
 		close = False

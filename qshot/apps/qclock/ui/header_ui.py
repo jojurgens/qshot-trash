@@ -19,7 +19,7 @@ class Ui_Form(object):
 
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
-		Form.resize(755, 96)
+		Form.resize(755, 92)
 		Form.setStyleSheet(_fromUtf8(""))
 
 		self.mainLayout = QtGui.QVBoxLayout(Form)
@@ -30,9 +30,9 @@ class Ui_Form(object):
 		self.widget.setStyleSheet(_fromUtf8("background-color:#243961"))
 		self.widget.setObjectName(_fromUtf8("widget"))
 
-		self.horizontalLayout = QtGui.QHBoxLayout(self.widget)
-		self.horizontalLayout.setMargin(0)
-		self.horizontalLayout.setObjectName(_fromUtf8("horizontalLayout"))
+		self.horizontalLayout_3 = QtGui.QHBoxLayout(self.widget)
+		self.horizontalLayout_3.setContentsMargins(0, 0, -1, -1)
+		self.horizontalLayout_3.setObjectName(_fromUtf8("horizontalLayout_3"))
 
 		self.gkljgkgkhg = QtGui.QHBoxLayout()
 		self.gkljgkgkhg.setSpacing(12)
@@ -83,37 +83,64 @@ class Ui_Form(object):
 		spacerItem2 = QtGui.QSpacerItem(20, 13, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
 		self.verticalLayout_7.addItem(spacerItem2)
 		self.gkljgkgkhg.addLayout(self.verticalLayout_7)
-		self.horizontalLayout.addLayout(self.gkljgkgkhg)
+		self.horizontalLayout_3.addLayout(self.gkljgkgkhg)
 
 		spacerItem3 = QtGui.QSpacerItem(587, 24, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout.addItem(spacerItem3)
+		self.horizontalLayout_3.addItem(spacerItem3)
 
-		self.topRightLayout1 = QtGui.QVBoxLayout()
-		self.topRightLayout1.setSpacing(0)
-		self.topRightLayout1.setObjectName(_fromUtf8("topRightLayout1"))
+		self.verticalLayout_2 = QtGui.QVBoxLayout()
+		self.verticalLayout_2.setObjectName(_fromUtf8("verticalLayout_2"))
+
+		self.horizontalLayout_2 = QtGui.QHBoxLayout()
+		self.horizontalLayout_2.setContentsMargins(-1, 9, -1, -1)
+		self.horizontalLayout_2.setObjectName(_fromUtf8("horizontalLayout_2"))
 
 		self.dateEdit = QtGui.QDateEdit(self.widget)
 		self.dateEdit.setCurrentSection(QtGui.QDateTimeEdit.DaySection)
 		self.dateEdit.setCalendarPopup(True)
 		self.dateEdit.setObjectName(_fromUtf8("dateEdit"))
-		self.topRightLayout1.addWidget(self.dateEdit)
-
-		spacerItem4 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Fixed)
-		self.topRightLayout1.addItem(spacerItem4)
-		self.horizontalLayout.addLayout(self.topRightLayout1)
-
-		self.topRightLayout2 = QtGui.QVBoxLayout()
-		self.topRightLayout2.setContentsMargins(-1, -1, 9, -1)
-		self.topRightLayout2.setSpacing(0)
-		self.topRightLayout2.setObjectName(_fromUtf8("topRightLayout2"))
+		self.horizontalLayout_2.addWidget(self.dateEdit)
 
 		self.userCombo = SelectUserButton(self.widget)
 		self.userCombo.setObjectName(_fromUtf8("userCombo"))
-		self.topRightLayout2.addWidget(self.userCombo)
+		self.horizontalLayout_2.addWidget(self.userCombo)
+		self.verticalLayout_2.addLayout(self.horizontalLayout_2)
 
-		spacerItem5 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Fixed)
-		self.topRightLayout2.addItem(spacerItem5)
-		self.horizontalLayout.addLayout(self.topRightLayout2)
+		spacerItem4 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_2.addItem(spacerItem4)
+
+		self.horizontalLayout = QtGui.QHBoxLayout()
+		self.horizontalLayout.setObjectName(_fromUtf8("horizontalLayout"))
+
+		spacerItem5 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout.addItem(spacerItem5)
+
+		self.submitButton = QtGui.QPushButton(self.widget)
+		self.submitButton.setMinimumSize(QtCore.QSize(0, 32))
+		self.submitButton.setStyleSheet(_fromUtf8("QPushButton {\n"
+"	padding: 7px;\n"
+"	font-weight: bold;\n"
+"    background:rgb(85,85,85);\n"
+"    color: #FFF;\n"
+"    border: solid 1px #20538D;\n"
+"    border-radius: 4px;\n"
+" }\n"
+"QPushButton::hover {\n"
+"    background: orange;\n"
+"	color: black;\n"
+" }\n"
+"QPushButton::checked {\n"
+"    background: orange;\n"
+"	color: black;\n"
+" }"))
+
+		icon1 = QtGui.QIcon()
+		icon1.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../icons/icons/actions/sync.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.submitButton.setIcon(icon1)
+		self.submitButton.setObjectName(_fromUtf8("submitButton"))
+		self.horizontalLayout.addWidget(self.submitButton)
+		self.verticalLayout_2.addLayout(self.horizontalLayout)
+		self.horizontalLayout_3.addLayout(self.verticalLayout_2)
 		self.mainLayout.addWidget(self.widget)
 
 		self.retranslateUi(Form)
@@ -122,6 +149,7 @@ class Ui_Form(object):
 	def retranslateUi(self, Form):
 		Form.setWindowTitle(_translate("Form", "Form", None))
 		self.label.setText(_translate("Form", "QClock", None))
+		self.submitButton.setText(_translate("Form", " Submit to Qore ", None))
 
 from qshot.gui.widgets.loginWidget import SelectUserButton
 

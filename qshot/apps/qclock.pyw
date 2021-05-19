@@ -7,8 +7,11 @@ if __name__ == '__main__':
 	while os.path.basename(_x) != 'qshot': _x = os.path.dirname(_x)
 	_imp.load_module('startup', *_imp.find_module('startup', [_x])).startup()
 
+	import _init_qt
+	_qapp, _splashscreen = _init_qt._show_splashscreen('schedule.jpg')
+
 	from qclock import qclock_gui
-	qclock_gui.show()
+	qclock_gui.show(splashscreen=_splashscreen)
 
 # run with SqLite. Doesn't work with OmniBar
 ### -sqlite -create_demo_project -sqlite_file C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qclock.db

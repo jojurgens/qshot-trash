@@ -24,6 +24,7 @@ class MegaNiceWidget(QtGui.QWidget):
 		super(MegaNiceWidget, self).__init__(parent)
 		self.entityBarWidgets = {} # hack - too much hassle to switch entitybars
 		self.project = project
+		self._date = datetime.date.today()
 
 		with qtw.HBoxLayout(self) as layout:
 			with qtw.VBoxLayout() as lay:
@@ -72,7 +73,7 @@ class MegaNiceWidget(QtGui.QWidget):
 				if LABELS_ABOVE:
 					qtw.Label('')
 				self.addButton = qtw.PushButton('Add Task',
-												styleSheet = colorconf.BUTTON_CSS['blue'],
+												styleSheet = colorconf.BUTTON_CSS['grey'],
 												clicked=self._addTaskClicked)
 
 			with qtw.VBoxLayout() as lay:
@@ -164,7 +165,7 @@ class MegaNiceWidget(QtGui.QWidget):
 			# Create the TaskWork entry - as well ascorresponding task if it's missing
 			entity = values['asset'] or values['seq']
 			step = values['asset_step'] if values['asset'] else values['seq_step']
-			work, new = create_taskwork_entry(values['user'], entity, step)
+			work, new = create_taskwork_entry(values['user'], entity, step, self._date)
 
 			# Inject new entry into grid. This is usually passed on from
 			# ToolBar.signal_command('created_taskwork', {}) to TaskWorkPage._command_delegator
@@ -201,7 +202,7 @@ class StepCombo(QtGui.QComboBox):
 			self.model().appendRow(item)
 
 
-def create_taskwork_entry(user, entity, step):
+def create_taskwork_entry(user, entity, step, date):
 	import qshot.api.taskwork
 	reload(qshot.api.taskwork)
 	args = {
@@ -209,7 +210,8 @@ def create_taskwork_entry(user, entity, step):
 		'entity': {
 			'entity_type': entity['entity_type'],
 			'id': entity['id']},
-		'step': step
+		'step': step,
+		'date': date
 	}
 	print("qshot.api.taskwork.create_taskwork(user={user},"
 		  " entity={entity}, step='{step}')".format(**args))

@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 from __future__ import print_function, absolute_import
 
 if __name__ == '__main__':
@@ -30,7 +31,7 @@ class QClockWindow(QtGui.QMainWindow):
 		self.app = app
 		self._date = date.today()
 		try:
-			self._user = qshot.LoggedInUser.user
+			self._user = qshot.LoggedInUser.user.DATA.copy()
 		except:
 			self._user = ''
 
@@ -41,24 +42,16 @@ class QClockWindow(QtGui.QMainWindow):
 		self.mainLayout.setContentsMargins(0,0,0,0)
 		self.centralWidget.setContentsMargins(0,0,0,0)
 		self.setWindowIcon(qicons.launcher.tripleclock.QIcon)
-##
-##		self.header = header_ui.Ui_Form()
-##		self.header.setupUi(self)
-##		self.mainLayout.addLayout(self.header.verticalLayout_2)
-##		self.header.widget.setFixedHeight(72)
-##		self.mainLayout.addWidget(separator.Separator(self))
 
 		if SEPARATE_HEADER_CLASS:
 			self.header = Header(self, self._user, self._date)
 			self.header.changedDate.connect(self.setDate)
 			self.header.changedUser.connect(self.setUser)
 			self.mainLayout.addLayout(self.header.ui.mainLayout)
-			self.header.ui.widget.setFixedHeight(72)
+			self.header.ui.widget.setFixedHeight(80)
 		else:
 			self._setupHeader()
-			#self.mainLayout.addWidget(separator.Separator(self))
-
-
+		self.setWindowTitle(u'TripleQ - © Cyberdyne Systems 1997')
 
 		self.innerLayout = QtGui.QVBoxLayout()
 		w = 15
@@ -83,20 +76,18 @@ class QClockWindow(QtGui.QMainWindow):
 		self.mainLayout.addLayout(self.header.mainLayout)
 		self.header.widget.setFixedHeight(72)
 
-
 		self.ui.logoButton.setIcon(qicons.launcher.tripleclock.QIcon)
 		self.ui.widget.setStyleSheet('background-color:#243961')
-		#self.mainLayout.addLayout(self.header.verticalLayout_2)
-		#self.ui.widget.setFixedHeight(72)
-		#self.mainLayout.addWidget(separator.Separator(self))
+		#self.ui.submitButton.setIcon(qicons.launcher.skull.QIcon)
 		user, date = self._user, self._date
 		if user:
-			self.ui.userCombo.setup(user.login)
+			self.ui.userCombo.setup(user['login'])
 		self.ui.userCombo.userSelectedSignal.connect(self.setUser)
 		qth.setValue(self.ui.dateEdit, date)
 		def dateChanged(x):
 			self.setDate(x.toPyDate())
 		self.ui.dateEdit.dateChanged.connect(dateChanged)
+		self.ui.submitButton.clicked.connect(self.submit)
 
 
 	def injectQshot(self):
@@ -130,13 +121,16 @@ class QClockWindow(QtGui.QMainWindow):
 		self.grid._dataSavedSignal.connect(
 			lambda x: self.summaryWidget.refresh())
 
-
 		self.innerLayout.insertWidget(0, self.toolbar)
 		self.innerLayout.insertWidget(1, self.grid.VIEW)
 
 		self.toolbar.megaWidget.userLabel.hide()
-##		self.toolbar.megaWidget.userWidget.hide()
+		self.toolbar.megaWidget.userWidget.hide()
 		self.toolbar.megaWidget.addButton.setText('Add')
+
+		from qshot.entities.taskwork.page import taskwork_page, taskwork_create
+		isinstance(self.toolbar.megaWidget, taskwork_create.MegaNiceWidget)
+		isinstance(self.page, taskwork_page.Page)
 
 	def load(self, filters=None):
 		if not filters:
@@ -144,7 +138,7 @@ class QClockWindow(QtGui.QMainWindow):
 				'conditions': {
 					'conditions': [
 						{'_hello': u'standalone/TaskWork/SideBar/bx/username/e789',
-						 'conditions': [['username', 'is', self.user],
+						 'conditions': [['user_id', 'is', self._user['id']],
 										['date', 'is', self._date]],
 						 'operator': 'all'}]}}
 
@@ -158,12 +152,43 @@ class QClockWindow(QtGui.QMainWindow):
 		raise ArithmeticError('Hey ho')
 
 	def setUser(self, user):
-		self.user = user['shortname']
+		self._user = user
+		self.toolbar.megaWidget.userWidget._user = user
 		self.load()
 
 	def setDate(self, date):
-		self.date = date
+		self._date = date
+		self.toolbar.megaWidget._date = date
 		self.load()
+
+	def submit(self):
+		from qshot.qt.widgets.dialogs import TextDialog, showTraceback
+		from qshot.apps.fmsync.sync_hours import ShitShakerSync
+		syncer = ShitShakerSync(self._user['id'], self._date)
+		if not syncer.qs_hours:
+			QtGui.QMessageBox.information(self, 'Nada', 'Nothing to do here')
+			return
+
+		text = syncer.report()
+		def callback(*x):
+			##try:
+			##	syncer.sync()
+			##except Exception as err:
+			##	showTraceback(self, err, True)
+			syncer.sync()
+			self.reload()
+
+		reply = TextDialog(self, 'Sync to Qore',
+						   headerText=('Do you want to submit the following changes.'
+									   '\nThis is only for testing - no data is actually submitted to SkyNet yet'),
+						   text='<pre>%s</pre>' % unicode(syncer.report()),
+						   html=True,
+						   acceptedCallback=callback)
+		reply.resize(1000, 330)
+		reply.exec_()
+
+		#commands = [[qshot., 'hello %i' % i] for i in range(10)]
+
 
 class Header(QtGui.QWidget):
 	changedUser = QtCore.Signal(object)
@@ -176,13 +201,14 @@ class Header(QtGui.QWidget):
 		self.ui.widget.setFixedHeight(72)
 
 		self.ui.logoButton.setIcon(qicons.launcher.tripleclock.QIcon)
+		self.ui.submitButton.setIcon(qicons.actions.sync.QIcon)
 		self.ui.widget.setStyleSheet('background-color:#243961')
 		#self.mainLayout.addLayout(self.header.verticalLayout_2)
 		#self.ui.widget.setFixedHeight(72)
 		#self.mainLayout.addWidget(separator.Separator(self))
 
 		if user:
-			self.ui.userCombo.setup(user.login)
+			self.ui.userCombo.setup(user['login'])
 		self.ui.userCombo.userSelectedSignal.connect(self.changedUser)
 		qth.setValue(self.ui.dateEdit, date)
 		def dateChanged(x):
@@ -251,14 +277,12 @@ class OtherTasksWidget(QtGui.QWidget):
 			self.ui.SelectTaskCombo.addItem(task)
 
 
-def show(filters=None, parent=None, standalone=True):
+def show(filters=None, parent=None, standalone=True, splashscreen=None):
 	from qshot.core.application import Application
 	#qshot.startup.create_demo_project()
 	if standalone:
-		app = Application(parent_app=None, parent_widget=None,
-						  project='', errorlogger='rollbar', registry=None,
-						  save_settings_on_close=False, overrides=None,
-						  id_2018=('qclock', '1.0'), save_prefs_to_db=False)
+		app = Application(errorlogger='',  # rollbar
+						  id_2018=('qclock', '1.0'))
 		qapp = QtGui.QApplication([])
 		from qshot.qt import style
 		style.applyQshotStyle()
@@ -283,7 +307,6 @@ def show(filters=None, parent=None, standalone=True):
 	#qshot.wing()
 
 	window = QClockWindow(parent, app)
-	window.setWindowTitle('QCock')
 	window.resize(570, 741)
 
 	if filters:
@@ -302,6 +325,11 @@ def show(filters=None, parent=None, standalone=True):
 			action.triggered.connect(callback)
 			window.addAction(action)
 
+		window.load()
 		window.show()
+		if splashscreen:
+			splashscreen.hide()
+			splashscreen.deleteLater()
+
 		sys.exit(qapp.exec_())
 	return window
