@@ -213,6 +213,7 @@ class ColumnConfig(object):
 		def _dataSetter_thumbnailData(item, rowObject, colConfig, rowData):
 			thumb = rowData.get('thumbnail', {})
 			if thumb and thumb!='not_extracted':
+				# FixMe: Error on TaskWork 35414 - {'filmstrip': {}, 'thumbnail': {}}
 				thumb = thumb.copy()
 				lines = []
 				for key, label, default in (('source', 'source', ''),
@@ -223,11 +224,14 @@ class ColumnConfig(object):
 											('JSON', 'json', False)):
 					if thumb.get(key):
 						lines.append(_tableRow(label, thumb.get(key)))
-				return {
-					'value': thumb,
-					'sort': thumb['thumbnail_path'].lower().replace('\\', '/'),
-					'display': ''.join(lines)
-				}
+				if lines:
+					return {
+						'value': thumb,
+						'sort': thumb['thumbnail_path'].lower().replace('\\', '/'),
+						'display': ''.join(lines)
+					}
+				else:
+					return EMPTY_CELL
 			else:
 				return EMPTY_CELL
 

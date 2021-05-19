@@ -14,7 +14,7 @@ class CustomPagesMenu(QtGui.QMenu):
 		super(CustomPagesMenu, self).__init__(parent)
 		self._header = header
 		if qshot.QCLOCK_HACK:
-			qth.makeAction(self, 'Task Hours',
+			qth.makeAction(self, 'TimeLogs',
 				lambda: self._setPageHack('TaskWork', None))
 ##						 #qshot.config.projects.default_projects['NO_PROJECT']))
 

@@ -692,7 +692,7 @@ class PageSet(QtGui.QTabWidget):
 	def _fixStupidTabNames(self, title):
 		return title.replace('Assetfiles', 'Gallery')\
 		            .replace('Mytaskss', 'Tasks')\
-		            .replace('TaskWprks', 'Task Hours')\
+		            .replace('Taskworks', 'TimeLogs')\
 		            .replace('Overviews', 'Overview')\
 		            .replace('Cutlists', 'Editorial')\
 		            .replace('Columnschemas', 'Custom Columns')\

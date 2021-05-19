@@ -1487,38 +1487,38 @@ CREATE TABLE `taskwork` (
   CONSTRAINT `TaskWork_Task` FOREIGN KEY (`task_id`) REFERENCES `task` (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=22209 DEFAULT CHARSET=utf8mb4;
 """
-if qshot.QCLOCK_HACK:
-	class TaskActivity(_b.EntityBase, DeclarativeBase,
-					   _b.ProjectLink_mixin,
-					   _b.Thumbnail_mixin):
-		__tablename__ = 'TaskActivity'
-		fm = sq.Column(sq.Integer)
-		fm_project_id =  sq.Column(sq.Integer)
-		step = sq.Column(sq.String(32))
-		asset_type = sq.Column(sq.String(32))
+assert qshot.QCLOCK_HACK
+##	class TaskActivity(_b.EntityBase, DeclarativeBase,
+##					   _b.ProjectLink_mixin,
+##					   _b.Thumbnail_mixin):
+##		__tablename__ = 'TaskActivity'
+##		fm = sq.Column(sq.Integer)
+##		fm_project_id =  sq.Column(sq.Integer)
+##		step = sq.Column(sq.String(32))
+##		asset_type = sq.Column(sq.String(32))
 
-	class TaskWork(_b.EntityBase, DeclarativeBase,
-				   _b.ProjectLink_mixin,
-				   _b.Thumbnail_mixin):
-		__tablename__ = 'TaskWork'
-		#_no_events = True
+class TaskWork(_b.EntityBase, DeclarativeBase,
+			   _b.ProjectLink_mixin,
+			   _b.Thumbnail_mixin):
+	__tablename__ = 'TaskWork'
+	#_no_events = True
 
-		id = sq.Column(sq.Integer, primary_key=True,
-					info={'no_events': True})
-		#project = sq.Column(sq.String(64), info={'no_events': True})
-		code    = sq.Column(sq.String(256), info={'no_events': True})
-		name    = sq.Column(sq.String(256), info={'no_events': True})
-		date    = sq.Column(sq.Date, info={'no_events': True})
-		username= sq.Column(sq.String(256), info={'no_events': True})
-		step    = sq.Column(sq.String(32), info={'no_events': True})
-		hours   = sq.Column(sq.Float)
-		comment = sq.Column(sq.Unicode(1024), info={'no_events': True})
-		#status  = sq.Column(sq.String(32))
-		fm      = sq.Column(sq.Integer) # not relation
-		status  = sq.Column(sq.String(32))
+	id = sq.Column(sq.Integer, primary_key=True,
+				info={'no_events': True})
+	#project = sq.Column(sq.String(64), info={'no_events': True})
+	code    = sq.Column(sq.String(256), info={'no_events': True})
+	name    = sq.Column(sq.String(256), info={'no_events': True})
+	date    = sq.Column(sq.Date, info={'no_events': True})
+	username= sq.Column(sq.String(256), info={'no_events': True})
+	step    = sq.Column(sq.String(32), info={'no_events': True})
+	hours   = sq.Column(sq.Float)
+	comment = sq.Column(sq.Unicode(1024), info={'no_events': True})
+	#status  = sq.Column(sq.String(32))
+	fm      = sq.Column(sq.Integer)
+	status  = sq.Column(sq.String(32))
 
-	sqh.setup_one_to_many(Task, TaskWork, backref='work')
-	sqh.setup_one_to_many(User, TaskWork, backref='work')
+sqh.setup_one_to_many(Task, TaskWork, backref='work')
+sqh.setup_one_to_many(User, TaskWork, backref='work')
 
 
 # =============================================================================
