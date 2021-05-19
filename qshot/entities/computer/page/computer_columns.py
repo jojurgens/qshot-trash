@@ -23,7 +23,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('name',                  '',                  'str',    EDIT,     {}),
 		    tagEditor.TagColumn4(),
 			('primary_owner_name',    'Owner/Location',    'str',    EDIT,     {}),
-			('os',                    '',                  'bool',   True,     {}),
 
 			('qshot',                  'Qshot\nDeploy',    'str',   EDIT,      {'columnGroup': 'Pipeline'}),
 			('qshot_branch',           'Qshot\nBranch',    'str',   True,      {'columnGroup': 'Pipeline'}),
@@ -37,7 +36,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			#('maya2019',               'Maya\n2019',       'str',   EDIT,      {'columnGroup': 'Software', 'hidden': True}),
 			#('maya2020',               'Maya\n2020',       'str',   EDIT,      {'columnGroup': 'Software', 'hidden': True}),
 			#('last_login',            'Last\nLogin',       'str',    EDIT,     {}),
-		    tagEditor.TagColumn4(),
 			('location',               '',                 'str',    EDIT,     {}),
 			('comments',               '',                 'str',    EDIT,     {}),
 

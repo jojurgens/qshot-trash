@@ -432,8 +432,8 @@ def run(save_format, entity_type, projectname, targetdir=config.DEFAULT_SAVEDIR,
 
 
 if __name__=="__main__":
-	# omniplan Asset kardemommeby C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\apps\export_data\export_tasks
-	# omniplan Sequence kardemommeby C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\apps\export_data\export_tasks
+	# omniplan Asset heltsuper C:\qvisten_pipeline\qshot_dump
+	# omniplan Sequence heltsuper C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\apps\export_data\export_tasks
 	if sys.argv[1]=='test':
 		_test_omniplan_writer__shot()
 		_test_omniplan_writer__assets()
@@ -442,8 +442,10 @@ if __name__=="__main__":
 		for prj in projects:
 			run('omniplan', 'Asset', prj.code, sys.argv[2], show_file=False)
 			run('omniplan', 'Sequence', prj.code, sys.argv[2], show_file=False)
-			run('omniplan', 'Shot', prj.code, sys.argv[2], show_file=False)
+			#run('omniplan', 'Shot', prj.code, sys.argv[2], show_file=False)
 	else:
 		save_format, entity_type, projectname, targetdir = sys.argv[1:]
 		exporter, writer, fp = run(save_format, entity_type, projectname, targetdir)
-		fp
+
+	if 'dev' not in __file__.lower():
+		raw_input('\nDone. You can close this window now.\n')
