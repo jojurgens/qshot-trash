@@ -52,6 +52,7 @@ class QClockWindow(QtGui.QMainWindow):
 		else:
 			self._setupHeader()
 		self.setWindowTitle(u'TripleQ - © Cyberdyne Systems 1997')
+		self.setWindowIcon(qicons.launcher.clock.QIcon)
 
 		self.innerLayout = QtGui.QVBoxLayout()
 		w = 15
@@ -76,7 +77,7 @@ class QClockWindow(QtGui.QMainWindow):
 		self.mainLayout.addLayout(self.header.mainLayout)
 		self.header.widget.setFixedHeight(72)
 
-		self.ui.logoButton.setIcon(qicons.launcher.tripleclock.QIcon)
+		self.ui.logoButton.setIcon(qicons.launcher.clock.QIcon)
 		self.ui.widget.setStyleSheet('background-color:#243961')
 		#self.ui.submitButton.setIcon(qicons.launcher.skull.QIcon)
 		user, date = self._user, self._date
@@ -164,18 +165,22 @@ class QClockWindow(QtGui.QMainWindow):
 	def submit(self):
 		from qshot.qt.widgets.dialogs import TextDialog, showTraceback
 		from qshot.apps.fmsync.sync_hours import ShitShakerSync
-		syncer = ShitShakerSync(self._user['id'], self._date)
+		try:
+			syncer = ShitShakerSync(self._user['id'], self._date)
+		except Exception as err:
+			showTraceback(self, err, True)
+
 		if not syncer.qs_hours:
 			QtGui.QMessageBox.information(self, 'Nada', 'Nothing to do here')
 			return
 
 		text = syncer.report()
 		def callback(*x):
-			##try:
-			##	syncer.sync()
-			##except Exception as err:
-			##	showTraceback(self, err, True)
-			syncer.sync()
+			try:
+				syncer.sync()
+			except Exception as err:
+				showTraceback(self, err, True)
+			#syncer.sync()
 			self.reload()
 
 		reply = TextDialog(self, 'Sync to Qore',

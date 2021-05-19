@@ -36,9 +36,7 @@ FROM TaskWork
 	LEFT OUTER JOIN Task     ON TaskWork.task_id = Task.id
 	LEFT OUTER JOIN Sequence ON Sequence.id = Task.sequence_id
 	LEFT OUTER JOIN Asset    ON Asset.id = Task.asset_id
-WHERE TaskWork.retired = FALSE
-	AND TaskWork.date = '{date}'
-	AND TaskWork.step not in ('design','look','model')
+WHERE TaskWork.retired = FALSE{date_clause}{user_clause}
 	ORDER BY TaskWork.code DESC"""
 
 SELECT_FM_ACTIVITY = ("SELECT id, project_id, Name, type, step"
@@ -64,7 +62,7 @@ FM_HOURS_UPDATE = ("UPDATE `qa_hours` SET `sheet_day {day:02}` = {hours},"
 
 class ShitShakerSync(object):
 	def __init__(self, user_id, date):
-		self.qs_hours = get_taskworks(date)
+		self.qs_hours = get_taskworks(user_id, date)
 		self.syncers = []
 		for key in sorted(viewkeys(self.qs_hours)):
 			print('')
@@ -81,18 +79,31 @@ class ShitShakerSync(object):
 		table.align['hours'] = 'r'
 
 		for ho in self.syncers:
+			fm = ho.fm
 			isinstance(ho, SyncRow)
-			rowdata = [ho.status(), ho.fm.project['id'], ho.fm.user_id]
-			if ho.fm.activity:
-				rowdata.extend(['%s (%i)' % (ho.fm.activity['Name'],
-											 ho.fm.activity['id']),
-				                ho.fm.activity['step'],
-				                ho.fm.activity['type']])
-			else:
-				rowdata.extend(['','',''])
-			rowdata.append(ho.hours)
-			rowdata.append('\n'.join(ho.errors + ho.fm.errors))
-			table.add_row(rowdata)
+			rowdict = {
+				'status': ho.status(),
+				'project': '%s (%i)' % (fm.project['name'],
+										fm.project['id']),
+				'user': '%s (%i)' % (fm.user['nickname'],
+									fm.user['id']),
+				'activity': '',
+				'step': '',
+				'asstype': '',
+				'hours': ho.hours,
+				'errors': '\n'.join(ho.errors + ho.fm.errors)
+			}
+
+			if fm.activity:
+				rowdict.update({
+					'activity': '%s (%i)' % (fm.activity['Name'],
+											 fm.activity['id']),
+					'step': fm.activity['step'],
+					'asstype': fm.activity['type']
+				})
+
+			rowvalues = [rowdict[k] for k in headers]
+			table.add_row(rowvalues)
 		return table
 
 	def sync(self):
@@ -244,6 +255,7 @@ class FilemakerData(object):
 
 	def _get_fm_stuff(self):
 		self.project = self.get_fm_project()
+		self.user = self.get_fm_user()
 		if not self.project:
 			self.errors.append('Found no project in FileMaker')
 			return
@@ -259,6 +271,14 @@ class FilemakerData(object):
 		project = execute_fm_query(query)
 		if project:
 			return project[0]
+
+	def get_fm_user(self):
+		query = 'SELECT * FROM qa_employees_safe WHERE id=%s' % self.user_id
+		user = execute_fm_query(query)
+		if user:
+			return user[0]
+		else:
+			raise qshot.exc.FindOneError('Found no FileMaker user with id %s' % self.user_id)
 
 	def get_fm_activity(self):
 		"""
@@ -367,9 +387,12 @@ def _key(tw):
 		key.insert(2, 'none')
 	return tuple(key)
 
-def get_taskworks(date):
-	query = SELECT_QS_HOURS.format(date=date)
-	taskworks = api.execute_query(SELECT_QS_HOURS.format(date=date),)
+def get_taskworks(user_id=None, date=''):
+	user_clause = ("\n\tAND TaskWork.user_id=%i" % user_id) if user_id else ''
+	date_clause = ("\n\tAND TaskWork.date='%s'" % date) if date else ''
+
+	query = SELECT_QS_HOURS.format(**locals())
+	taskworks = api.execute_query(SELECT_QS_HOURS.format(**locals()))
 
 	data = {}
 	for tw in taskworks:
