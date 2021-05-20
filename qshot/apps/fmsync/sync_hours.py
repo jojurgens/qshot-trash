@@ -42,7 +42,8 @@ WHERE TaskWork.retired = FALSE{date_clause}{user_clause}
 SELECT_FM_ACTIVITY = ("SELECT id, project_id, Name, type, step"
 					  " FROM qa_activities"
 					  " WHERE project_id={fm_project_id}"
-					  "  AND step = '{step}'{assettype_clause}")
+					  " AND `ended task`=0"
+					  " AND step = '{step}'{assettype_clause}")
 
 SELECT_FM_HOURS = ("SELECT * from qa_hours"
 				   " WHERE project_id={project[id]}"
@@ -88,8 +89,8 @@ class ShitShakerSync(object):
 				'user': '%s (%i)' % (fm.user['nickname'],
 									fm.user['id']),
 				'activity': '',
-				'step': '',
-				'asstype': '',
+				'step': '%s (qshot)' % ho.step,
+				'asstype': ho._asset_types,
 				'hours': ho.hours,
 				'errors': '\n'.join(ho.errors + ho.fm.errors)
 			}
@@ -99,7 +100,7 @@ class ShitShakerSync(object):
 					'activity': '%s (%i)' % (fm.activity['Name'],
 											 fm.activity['id']),
 					'step': fm.activity['step'],
-					'asstype': fm.activity['type']
+					#'asstype': fm.activity['type']
 				})
 
 			rowvalues = [rowdict[k] for k in headers]
@@ -289,7 +290,7 @@ class FilemakerData(object):
 		and asset type + step for assets"""
 		logmsg =  '({project[name]}/{step}/{_asset_types})'.format(**self.__dict__)
 		if self._asset_types:
-			assettype_clause = "  AND type LIKE '%s'" % self._asset_types
+			assettype_clause = "  AND name LIKE '%s%%'" % self._asset_types
 		else:
 			assettype_clause= ''
 
@@ -304,7 +305,7 @@ class FilemakerData(object):
 				return
 			else:
 				_log3('Found no fm activity %s. Trying again with asset type `prop` instead' % logmsg)
-				query2 = SELECT_FM_ACTIVITY.format(assettype_clause=" AND type LIKE '%prop%'",
+				query2 = SELECT_FM_ACTIVITY.format(assettype_clause=" AND name LIKE 'prop%%'",
 												   step=self.step,
 												   fm_project_id=self.fm_project_id)
 				result = execute_fm_query(query2)
@@ -405,9 +406,6 @@ def get_taskworks(user_id=None, date=''):
 		key = _key(tw)
 		data.setdefault(key, [])
 		data[key].append(tw)
-		#elif tw['Sequence.id']:
-
-		#elif data[]
 	return data
 
 

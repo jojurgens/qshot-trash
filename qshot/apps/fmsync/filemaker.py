@@ -12,7 +12,7 @@ class Credentials(object):
 		ip = DATABASE_SETTINGS['mysql_hostname']
 		user = DATABASE_SETTINGS['mysql_user']
 		pw = DATABASE_SETTINGS['mysql_password']
-		db = 'qshot4_dev'
+		db = 'qshot4'#+'_dev'
 		return [ip, user, pw, db]
 
 	@classmethod
@@ -66,3 +66,4 @@ def execute_fm_query(querystr, commit=False, use_default_connection=True):
 	if close:
 		connection.close()
 	return result
+

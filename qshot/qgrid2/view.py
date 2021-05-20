@@ -1608,7 +1608,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 				delegate = delegates.SpinBoxDelegate(**args)
 
 			elif col['datatype'] == 'float':
-				delegate = delegates.DoubleSpinBoxDelegate(**args)
+				delegate = delegates.FunkyFloatDelegate(**args)
 
 			elif col['datatype'] in ('entity', 'entitylist'):
 				delegate = delegates.EntityDelegate(**args)

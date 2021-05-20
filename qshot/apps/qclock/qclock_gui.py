@@ -89,6 +89,7 @@ class QClockWindow(QtGui.QMainWindow):
 			self.setDate(x.toPyDate())
 		self.ui.dateEdit.dateChanged.connect(dateChanged)
 		self.ui.submitButton.clicked.connect(self.submit)
+##		self.ui.submitButton.setText('Submit to SkyNet')
 
 
 	def injectQshot(self):
@@ -138,7 +139,7 @@ class QClockWindow(QtGui.QMainWindow):
 			filters = {
 				'conditions': {
 					'conditions': [
-						{'_hello': u'standalone/TaskWork/SideBar/bx/username/e789',
+						{'_hello': u'qcock/e729',
 						 'conditions': [['user_id', 'is', self._user['id']],
 										['date', 'is', self._date]],
 						 'operator': 'all'}]}}
