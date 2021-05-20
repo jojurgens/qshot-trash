@@ -27,6 +27,7 @@ class MegaNiceWidget(QtGui.QWidget):
 		self._date = datetime.date.today()
 
 		with qtw.HBoxLayout(self) as layout:
+			# User combo (hidden in QClock)
 			with qtw.VBoxLayout() as lay:
 				if LABELS_ABOVE:
 					self.userLabel = qtw.Label('User', styleSheet='color:lightgrey')
@@ -34,6 +35,7 @@ class MegaNiceWidget(QtGui.QWidget):
 				w.setup(qshot.LoggedInUser.name.lower())
 				lay.addWidget(w)
 
+			# Project combo
 			with qtw.VBoxLayout() as lay:
 				if LABELS_ABOVE:
 					qtw.Label('Project', styleSheet='color:lightgrey')
@@ -42,32 +44,50 @@ class MegaNiceWidget(QtGui.QWidget):
 				w.setProject(DEFAULT_PROJECT, blockSignals=True)
 				lay.addWidget(w)
 
-			with qtw.VBoxLayout() as self.chooseAssetLayout:
+			# Choose whether to show asset or seq boxes
+			with qtw.VBoxLayout():
 				if LABELS_ABOVE:
-					##with qtw.HBoxLayout():
-					##	qtw.RadioButton(self, 'Asset')
-					##	qtw.RadioButton(self, 'Seq')
-					qtw.Label('Asset', styleSheet='color:lightgrey')
+					qtw.Label('')
+				with qtw.HBoxLayout():
+					self.rbAsset = qtw.RadioButton(self, 'Asset')
+					self.rbAsset.setChecked(True)
+					self.rbAsset.clicked.connect(self._toggleAssetSeq)
 
-			with qtw.VBoxLayout() as self.chooseSequenceLayout:
-				if LABELS_ABOVE:
-					qtw.Label('Sequence', styleSheet='color:lightgrey')
-				self.seqCombo = QtGui.QComboBox(self)
-				self.chooseSequenceLayout.addWidget(self.seqCombo)
+					self.rbSeq = qtw.RadioButton(self, 'Seq')
+					self.rbSeq.clicked.connect(self._toggleAssetSeq)
 
-			with qtw.VBoxLayout() as lay:
-				if LABELS_ABOVE:
-					qtw.Label('Asset Step', styleSheet='color:lightgrey')
-				w = self.assetStepCombo = StepCombo(self)
-				w.setup('Asset', DEFAULT_PROJECT)
-				lay.addWidget(w)
+			# Asset Box
+			with qtw.Widget(self, contentsMargins=0, styleSheet='color:green') as self.selectAssetBox:
+				with qtw.HBoxLayout(contentsMargins=0):
+					with qtw.VBoxLayout() as self.chooseAssetLayout:
+						if LABELS_ABOVE:
+							with qtw.HBoxLayout():
+								qtw.Label('Asset', styleSheet='color:lightgrey')
+								#qtw.Label('Asset', styleSheet='color:lightgrey')
+							# Asset EntityBar will be injected here by setProject()
+					with qtw.VBoxLayout(contentsMargins=0) as lay:
+						# Asset step combo
+						if LABELS_ABOVE:
+							qtw.Label('Asset Step', styleSheet='color:lightgrey')
+						w = self.assetStepCombo = StepCombo(self)
+						w.view().setMinimumWidth(100)
+						#lay.addWidget(w)
 
-			with qtw.VBoxLayout() as lay:
-				if LABELS_ABOVE:
-					qtw.Label('Seq Step', styleSheet='color:lightgrey')
-				w = self.seqStepCombo = StepCombo(self)
-				w.setup('Sequence', DEFAULT_PROJECT)
-				lay.addWidget(w)
+			# widget containing
+			with qtw.Widget(self, contentsMargins=0, styleSheet='color:yellow') as self.selectSeqBox: #
+				with qtw.HBoxLayout(contentsMargins=0):
+					with qtw.VBoxLayout(contentsMargins=0) as lay:
+						if LABELS_ABOVE:
+							with qtw.HBoxLayout():
+								qtw.Label('Sequence', styleSheet='color:lightgrey')
+						self.seqCombo = qtw.Combo(self)
+						#lay.addWidget(self.seqCombo)
+					with qtw.VBoxLayout(contentsMargins=0) as lay:
+						if LABELS_ABOVE:
+							qtw.Label('Sequence Step', styleSheet='color:lightgrey')
+						w = self.seqStepCombo = StepCombo(self)
+						w.view().setMinimumWidth(100)
+						#lay.addWidget(w)
 
 			with qtw.VBoxLayout() as lay:
 				if LABELS_ABOVE:
@@ -83,7 +103,7 @@ class MegaNiceWidget(QtGui.QWidget):
 												clicked=self._showQClock,
 												icon=qicons.launcher.tripleclock.QIcon)
 		self.setProject(DEFAULT_PROJECT)
-
+		self._toggleAssetSeq()
 
 	def guiValues(self):
 		data = {
@@ -93,32 +113,23 @@ class MegaNiceWidget(QtGui.QWidget):
 			'asset_step': self.assetStepCombo.currentText().lower(),
 			#'seqname': self.seqCombo.currentText(),
 			'seq_step': self.seqStepCombo.currentText().lower(),
+			'active_entity_type': 'Asset' if self.rbAsset.isChecked() else 'Sequence'
 		}
 		if self.seqCombo.currentText():
 			index = self.seqCombo.model().index(self.seqCombo.currentIndex(), 0)
 			data['seq'] = self.seqCombo.model().data(index, Qt.UserRole)
-			print(data['seq'])
 		else:
 			data['seq'] = None
 
-		if data['asset'] and data['seq']:
-			data['both_selected'] = True
-			data['entity'], data['step'] = '', ''
-		else:
-			data['both_selected'] = False
-			data['entity'] = data['asset'] or data['seq']
-			data['step'] = data['asset_step'] if data['asset'] else data['seq_step']
+
+		typ = data['active_entity_type']
+		data['entity'] = data['asset']      if typ=='Asset' else  data['seq']
+		data['step']   = data['asset_step'] if typ=='Asset' else  data['seq_step']
 
 		return data
 
 	def validate(self, showDialog=True):
 		values = self.guiValues()
-		if values['both_selected']:
-			if showDialog:
-				QtGui.QMessageBox.warning(self, 'Selection Error',
-										  'Please select only asset or sequence')
-			return False
-
 		missing = []
 		for k in ('user', 'project', 'entity', 'step'):
 			if not values[k]:
@@ -143,6 +154,10 @@ class MegaNiceWidget(QtGui.QWidget):
 		self._populateSeqCombo(project)
 		self.assetStepCombo.setup('Asset', project)
 		self.seqStepCombo.setup('Sequence', project)
+
+	def _toggleAssetSeq(self):
+		self.selectAssetBox.setVisible(self.rbAsset.isChecked())
+		self.selectSeqBox.setVisible(self.rbSeq.isChecked())
 
 	def _populateSeqCombo(self, project):
 		seqs = api.find('Sequence', project_id=project['id'])
@@ -190,7 +205,7 @@ class MegaNiceWidget(QtGui.QWidget):
 		self._qclockGui = cock.show(filters, self, standalone=False)
 		self._qclockGui.show()
 
-class StepCombo(QtGui.QComboBox):
+class StepCombo(qtw.Combo):
 	def setup(self, entity_type, project):
 		steps = config_tasks.get_steps(entity_type, project['code'])
 		self.clear()
