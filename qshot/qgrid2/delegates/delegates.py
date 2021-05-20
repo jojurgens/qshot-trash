@@ -1,7 +1,8 @@
 from __future__ import print_function
 __all__ = ['CheckBoxDelegate', 'ComboDelegate', 'CompleterDelegate',
 		   'HtmlDelegate', 'ImageDelegate', 'ProgressBarDelegate',
-		   'SpinBoxDelegate', 'checkBoxRect', 'DoubleSpinBoxDelegate']
+		   'SpinBoxDelegate', 'checkBoxRect', 'DoubleSpinBoxDelegate',
+		   'FunkyFloatDelegate']
 
 import time
 import warnings
@@ -419,6 +420,10 @@ class DoubleSpinBoxDelegate(SpinBoxDelegate):
 	def setEditorData(self, editor, index):
 		super(DoubleSpinBoxDelegate, self).setEditorData(editor, index)
 		editor.setSingleStep(0.5)
+
+
+class FunkyFloatDelegate(SpinBoxDelegate):
+	from qshot.qt.widgets.lineEdit2 import FunkyFloatEdit as editorClass
 
 # =============================================================================
 

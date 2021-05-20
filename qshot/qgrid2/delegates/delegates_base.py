@@ -275,21 +275,21 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 			return
 		if not any([self.columnSingle.editable, self.columnSingle.copyText]):
 			return
-		if self.columnSingle.datatype in ('filmstrip','thumbnail'):
-			raise Exception('copyText=False')
+		##if self.columnSingle.datatype in ('filmstrip','thumbnail'):
+		##	raise Exception('copyText=False')
 		if self.columnSingle.datatype == 'bool':
 			return
 		if self.columnSingle.showMenuOnDoubleClick:
 			return
-		if not self.editable and self.columnSingle.datatype == 'bool':
-			return
+		##if not self.editable and self.columnSingle.datatype == 'bool':
+		##	return
 
-		if item.isGroupingRow:
-			return
+		##if item.isGroupingRow:
+		##	return
 
 		if getattr(self.columnSingle, 'copyable', True) is False:
 			# huh:
-			# not documented; dont allow copting text (when filed is entity hash)
+			# not documented; dont allow copying text (when filed is entity hash)
 			return
 
 		if self.delegateConfig['delegateRowHeight'] > 35:
@@ -337,7 +337,7 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 			value = self.eeditor.getValue()
 
 		if not value and self.columnSingle.code == 'code':
-			# temp bugfix when accidentally showing editor on code column
+			# temp bugfix when<b>delegates.py, line 418:</b>  editorClass = QtGui.QDoubleSpinBox accidentally showing editor on code column
 			# todo: have validators and shit
 			print('Cannot set code to nada')
 			return
