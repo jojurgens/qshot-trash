@@ -174,8 +174,8 @@ if 1:
 
 			args = {'query_name': query_name}
 			from qshot.sql.schema import SCHEMA
-			if 'projectname' in SCHEMA[entity_type] and entity_type!='TaskWork':
-				args['project'] = projectname
+			if 'projectname' in SCHEMA[entity_type] and entity_type not in ('TaskWork', 'Qa_activities'):
+				args['project'] = projectname # dbconfig
 
 			result = api._gui_find(entity_type, filters, **args)
 

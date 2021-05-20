@@ -15,11 +15,12 @@ import os, time, sys
 import datetime as dt
 import warnings
 
+import sqlalchemy
 import qshot
 from qshot.lib.helpers import str_safe as _str_safe
 import qshot.lib.qpath as _qpath
+import qshot.gui.tooltips as tooltips
 
-import sqlalchemy
 from qshot.sql import capitalize as cap
 from qshot.sql import lowercase as low
 import qshot.sql._sqlalchemy_imports as sq
@@ -32,7 +33,6 @@ from base import DeclarativeBase, Base
 import events as _events
 import helpers as sqh
 from qshot.entities.version.model import Version
-import qshot.gui.tooltips as tooltips
 
 
 import warnings as _warnings
@@ -2172,6 +2172,40 @@ class SchemaColumnDefault(Base, DeclarativeBase, _b.ProjectLink_mixin):
 	datatype    = sq.Column(sq.String(64))
 	values      = sq.Column(sq.Text)
 
+
+from sqlalchemy.dialects.mysql import INTEGER#, TIMESTAMP
+from sqlalchemy import DECIMAL, Date, TIMESTAMP, text
+"""
+ALTER TABLE `qshot4`.`qa_activities` ADD COLUMN `qs_projectname` VARCHAR(64) DEFAULT '' NULL AFTER `qs_asset_type`, ADD COLUMN `created_by_str` VARCHAR(64) NULL AFTER `qs_projectname`, ADD COLUMN `updated_at` VARCHAR(64) NULL AFTER `created_by_str`, ADD COLUMN `retired` TINYINT(1) NULL AFTER `updated_at`, ADD COLUMN `created_by_id` INT(11) NULL AFTER `retired`, ADD COLUMN `updated_by_id` INT(11) NULL AFTER `created_by_id`;
+ALTER TABLE `qshot4`.`qa_activities` ADD COLUMN `code` VARCHAR(1) NULL AFTER `updated_by_id`;
+ALTER TABLE `qshot4`.`qa_activities` ADD COLUMN `updated_by_str` VARCHAR(1) NULL AFTER `code`;
+ALTER TABLE `qshot4`.`qa_activities` ADD COLUMN `created_at` DATETIME NULL AFTER `updated_by_str`;
+"""
+class Qa_activities(Base, DeclarativeBase):
+	__tablename__ = 'Qa_activities'
+
+	id                  = sq.Column(INTEGER(11), primary_key=True)
+	created             = sq.Column(TIMESTAMP, nullable=False, server_default=text("current_timestamp()"))
+	project_id          = sq.Column(INTEGER(11))
+	Name                = sq.Column(sq.String(1000, u'utf8mb4_danish_ci'))
+	Number              = sq.Column(INTEGER(11))
+	Starting_date       = sq.Column('Starting date', Date, comment=u'Not used in any part yet')
+	Ending_date         = sq.Column('Ending date', Date, comment=u'Not used in any part yet')
+	Billable            = sq.Column(INTEGER(11), comment=u'0 means not billable & 1 means billable')
+	ended_task          = sq.Column(INTEGER(11), server_default=text("0"), comment=u'0 means active & 1 means completed')
+	Hours               = sq.Column(INTEGER(11), comment=u'deprecated')
+	Hours_price         = sq.Column('Hours price', INTEGER(11), comment=u'deprecated')
+	Hours_cost          = sq.Column('Hours cost', INTEGER(11), comment=u'deprecated')
+	Hours_total_fixed   = sq.Column('Hours total fixed', DECIMAL(11, 2), comment=u'Static field to store the hours of a project')
+	imported_hours      = sq.Column(DECIMAL(11, 2), comment=u'HistoryField - Import Hours from Tripletex')
+	activitiesstudio_id = sq.Column(INTEGER(11), comment=u'link to studio available activities')
+	description         = sq.Column(sq.String(64, u'utf8mb4_danish_ci'))
+	category_label      = sq.Column(sq.String(24, u'utf8mb4_danish_ci'), comment=u'which qshot asset types to map to')
+	label               = sq.Column(sq.String(64, u'utf8mb4_danish_ci'))
+	qs_projectname      = sq.Column(sq.String(32, u'utf8mb4_danish_ci'))
+	qs_entity_type      = sq.Column(sq.String(32, u'utf8mb4_danish_ci'))
+	qs_asset_type       = sq.Column(sq.String(32, u'utf8mb4_danish_ci'))
+	qs_step             = sq.Column(sq.String(16, u'utf8mb4_danish_ci'))
 
 # *****************************************************************************
 # *****************************************************************************

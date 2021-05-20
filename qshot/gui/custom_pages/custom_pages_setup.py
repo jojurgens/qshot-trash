@@ -16,6 +16,8 @@ class CustomPagesMenu(QtGui.QMenu):
 		if qshot.QCLOCK_HACK:
 			qth.makeAction(self, 'TimeLogs',
 				lambda: self._setPageHack('TaskWork', None))
+			qth.makeAction(self, 'Qore Activities',
+				lambda: self._setPageHack('Qa_activities', None))
 ##						 #qshot.config.projects.default_projects['NO_PROJECT']))
 
 		qth.makeAction(self, 'KMB Unit Setup',
