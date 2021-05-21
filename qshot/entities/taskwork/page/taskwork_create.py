@@ -9,12 +9,13 @@ import qshot.qt.style.config.color as colorconf
 import qshot.config.tasks as config_tasks
 from qshot.config import tasks as config_tasks
 from qshot.qt.omnibar.entitybar import buildEntityBar
+from qshot.apps.fmsync import filemaker
 from qshot.gui.widgets.projectmenu import ProjectMenuButton2
 from qshot.gui.widgets.loginWidget import SelectUserButton
 
 LABELS_ABOVE = True
 DEFAULT_PROJECT = {'code': 'kardemommeby',
-				   'id': 1008,
+				   'id': 1008, 'fm': 138,
 				   'name': 'Kardemommeby'}
 
 class MegaNiceWidget(QtGui.QWidget):
@@ -57,7 +58,7 @@ class MegaNiceWidget(QtGui.QWidget):
 					self.rbSeq.clicked.connect(self._toggleAssetSeq)
 
 			# Asset Box
-			with qtw.Widget(self, contentsMargins=0, styleSheet='color:green') as self.selectAssetBox:
+			with qtw.Widget(self, contentsMargins=0) as self.selectAssetBox:
 				with qtw.HBoxLayout(contentsMargins=0):
 					with qtw.VBoxLayout() as self.chooseAssetLayout:
 						if LABELS_ABOVE:
@@ -74,7 +75,7 @@ class MegaNiceWidget(QtGui.QWidget):
 						#lay.addWidget(w)
 
 			# widget containing
-			with qtw.Widget(self, contentsMargins=0, styleSheet='color:yellow') as self.selectSeqBox: #
+			with qtw.Widget(self, contentsMargins=0) as self.selectSeqBox: #
 				with qtw.HBoxLayout(contentsMargins=0):
 					with qtw.VBoxLayout(contentsMargins=0) as lay:
 						if LABELS_ABOVE:
@@ -146,14 +147,18 @@ class MegaNiceWidget(QtGui.QWidget):
 		for project_id, bar in viewitems(self.entityBarWidgets):
 			bar.setVisible(project_id == project['id'])
 		if project['id'] not in self.entityBarWidgets:
-			w = self.assetWidget = buildEntityBar(self, 'Asset', project['code'],
-												  showSearchIcon=False)
-			self.entityBarWidgets[project['id']] = w
-			self.chooseAssetLayout.addWidget(w)
+			omnibar = self.assetWidget = buildEntityBar(self, 'Asset', project['code'],
+														showSearchIcon=False)
+			self.entityBarWidgets[project['id']] = omnibar
+			self.chooseAssetLayout.addWidget(omnibar)
+			omnibar.somethingSelected.connect(self.refreshAssetSteps)
 
 		self._populateSeqCombo(project)
-		self.assetStepCombo.setup('Asset', project)
+		#self.assetStepCombo.setup('Asset', project)
 		self.seqStepCombo.setup('Sequence', project)
+
+	def refreshAssetSteps(self, asset):
+		self.assetStepCombo.setup('Asset', self.project, asset['type'])
 
 	def _toggleAssetSeq(self):
 		self.selectAssetBox.setVisible(self.rbAsset.isChecked())
@@ -206,8 +211,18 @@ class MegaNiceWidget(QtGui.QWidget):
 		self._qclockGui.show()
 
 class StepCombo(qtw.Combo):
-	def setup(self, entity_type, project):
-		steps = config_tasks.get_steps(entity_type, project['code'])
+	def setup(self, entity_type, project, asset_type=None):
+		activities = filemaker.get_activities(project['fm'],
+											  entity_type=entity_type,
+											  asset_type=asset_type,
+											  sort_steps=True)
+		steps = []
+		stepnames = []
+		for ac in activities:
+			if ac['qs_step'] not in stepnames:
+				steps.append(ac['step_obj'])
+				stepnames.append(ac['qs_step'])
+		#steps = config_tasks.get_steps(entity_type, project['code'])
 		self.clear()
 		item = QtGui.QStandardItem('')
 		self.model().appendRow(item)

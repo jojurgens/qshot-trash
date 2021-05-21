@@ -39,11 +39,11 @@ FROM TaskWork
 WHERE TaskWork.retired = FALSE{date_clause}{user_clause}
 	ORDER BY TaskWork.code DESC"""
 
-SELECT_FM_ACTIVITY = ("SELECT id, project_id, Name, type, step"
+SELECT_FM_ACTIVITY = ("SELECT id, project_id, Name, label, qs_entity_type,"
+					  " qs_step, qs_asset_type, ended_task "
 					  " FROM qa_activities"
 					  " WHERE project_id={fm_project_id}"
-					  " AND `ended task`=0"
-					  " AND step = '{step}'{assettype_clause}")
+					  " AND qs_step = '{step}'{assettype_clause}")
 
 SELECT_FM_HOURS = ("SELECT * from qa_hours"
 				   " WHERE project_id={project[id]}"
@@ -59,8 +59,6 @@ FM_HOURS_UPDATE = ("UPDATE `qa_hours` SET `sheet_day {day:02}` = {hours},"
 # and now, the fun stuff...
 
 
-
-
 class ShitShakerSync(object):
 	def __init__(self, user_id, date):
 		self.qs_hours = get_taskworks(user_id, date)
@@ -73,7 +71,7 @@ class ShitShakerSync(object):
 	def report(self):
 		from qshot.lib.prettytable import PrettyTable
 
-		headers = ['status', 'project', 'user', 'activity', 'step', 'asstype', 'hours', 'errors']
+		headers = ['project', 'user', 'activity', 'step', 'asstype', 'hours', 'status', 'errors']
 		table = PrettyTable(headers)
 		for k in headers:
 			table.align[k] = 'l'
@@ -99,7 +97,7 @@ class ShitShakerSync(object):
 				rowdict.update({
 					'activity': '%s (%i)' % (fm.activity['Name'],
 											 fm.activity['id']),
-					'step': fm.activity['step'],
+					'step': fm.activity['qs_step'],
 					#'asstype': fm.activity['type']
 				})
 
@@ -151,7 +149,6 @@ class SyncRow(object):
 			else:
 				self.comments.append('{code}: {hours:.1f}h'.format(**tw))
 
-
 	def __getitem__(self, key):
 		return self.__dict__[key]
 
@@ -167,6 +164,7 @@ class SyncRow(object):
 		return list(values)[0]
 
 	def sync(self):
+		raise Exception('skdjskjd')
 		if self.status == 'nochange':
 			msg = 'No changes on %s' % self
 			_log2(msg) # also gotta check comment!
@@ -290,7 +288,10 @@ class FilemakerData(object):
 		and asset type + step for assets"""
 		logmsg =  '({project[name]}/{step}/{_asset_types})'.format(**self.__dict__)
 		if self._asset_types:
-			assettype_clause = "  AND name LIKE '%s%%'" % self._asset_types
+			#assettype_clause = (" AND qs_asset_type='{asstype}', qs_step='{step}'"
+			#					.format(asstype=self._asset_types,
+			#							step=self.step))
+			assettype_clause = (" AND qs_asset_type='%s'" % self._asset_types)
 		else:
 			assettype_clause= ''
 
@@ -305,7 +306,7 @@ class FilemakerData(object):
 				return
 			else:
 				_log3('Found no fm activity %s. Trying again with asset type `prop` instead' % logmsg)
-				query2 = SELECT_FM_ACTIVITY.format(assettype_clause=" AND name LIKE 'prop%%'",
+				query2 = SELECT_FM_ACTIVITY.format(assettype_clause=" AND qs_asset_type='prop'",
 												   step=self.step,
 												   fm_project_id=self.fm_project_id)
 				result = execute_fm_query(query2)
@@ -317,6 +318,11 @@ class FilemakerData(object):
 		if not result:
 			self.errors.append('Found no matching activity %s' % logmsg)
 			_log_error(self.errors[-1])
+			return
+
+		if result[0]['ended_task']:
+			self.errors.append('Activity has finished')
+			_log_warn(self.errors[-1])
 			return
 
 		_log2("Found fm activity '%s' %s" % (result[0]['Name'], logmsg))
