@@ -18,7 +18,9 @@ has_add_entity  = ['Shot', 'User','Asset','Sequence','Take', 'Task']
 has_edit_entity = ['Take']
 has_open_dir    = ['Asset','Sequence','Take','Shot','Version', 'Slate']
 has_tabs        = ['Shot']
-has_retire      = ['Asset', 'Shot', 'Version', 'Task','Take']
+has_retire      = ['Asset', 'Shot', 'Version', 'Task', 'Take', 'TaskWork']
+##if _USERNAME in ('jo', 'carl', 'arnfinn', 'martin.a', 'sylvia'):
+##	menu_retire.append('Sequence')
 has_editMenu    = ['Shot']
 
 grid_enableDrag = ['Asset', 'Assetfile', 'Version', 'Shot', 'Note', 'Movie', 'PublishFile', 'Take', 'Slate']

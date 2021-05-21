@@ -468,7 +468,7 @@ def showEntityHistoryDialog(parent, entity_type, entity_id, standalone=False, co
 	                 'user': 50}
 	for code, typ, hid in [
 	    #('id', 'int', True),
-	    ('created_at', 'date', False),
+	    ('created_at', 'str', False),
 	    ('description', 'str', False),
 	    ('event_type', 'str', True),
 	    ('user', 'str', False),
@@ -506,6 +506,7 @@ def showEntityHistoryDialog(parent, entity_type, entity_id, standalone=False, co
 	data = api.execute_query(query)
 
 	for d in data:
+		d['created_at'] = str(d['created_at'])
 		for k in ('old_value','new_value'):
 			if d[k] in ("''", ''):
 				d[k] = 'None'

@@ -573,6 +573,7 @@ class Controller(QtCore.QObject):
 			self._log.nag('%s - Get sort 1' % self._logName)
 			return self.MODEL.modelSortConfig
 
+		config = None
 		if self.savedSettings.sortColumn:
 			self._log.nag('%s - Get sort 3' % self._logName)
 			if 'direction' not in self.savedSettings.sortColumn:
@@ -584,7 +585,7 @@ class Controller(QtCore.QObject):
 			config = self.gridConfig['defaultSortColumn']
 		else:
 			# No sorting saved or passed, figure out default sort
-			for sortKey in ('code', 'name', 'Name', 'id'):
+			for sortKey in ('code', 'name', 'Name', 'id', 'created_at'):
 				if sortKey in self.COLUMNS.getColumnNames():
 					config = sortKey
 

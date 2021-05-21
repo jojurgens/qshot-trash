@@ -30,6 +30,9 @@ config = {
         'parents': ['Project', 'Sequence', 'Shot', 'Slate'],
         'children': ['Version'],
         },
+    'TaskWork': {
+        'parents': ['Task', 'User'],
+        },
     'Slate': {
         'parents': ['Project', 'Sequence', 'Shot', 'Asset',
 					'Shotgroup', 'SmUnitSetup', 'SmLightSetup'],

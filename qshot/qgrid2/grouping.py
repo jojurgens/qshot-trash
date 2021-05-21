@@ -152,7 +152,7 @@ class GroupingRow(QtGui.QWidget):
 		else:
 			self.app18 = None
 		from controller import Controller
-		assert isinstance(grid, Controller)
+		isinstance(grid, Controller)
 		self._grid = grid
 		self.build()
 

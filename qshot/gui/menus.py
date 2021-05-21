@@ -339,7 +339,7 @@ class ViewContextMenu(QtGui.QMenu):
 	        lambda *x: self.signal_command.emit(*x))
 		self.addMenu(self.exportMenu.menu)
 
-		if self.entity_type in config_gui.menu_retire: # dbconfig
+		if self.parentPage.config_page.has_retire:
 			self.addSeparator()
 			self.makeAction("Delete "+self.entity_type,
 			                self.retire,

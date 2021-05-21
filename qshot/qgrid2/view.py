@@ -1604,7 +1604,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 			elif col.get('delegate')=='ProgressBar':
 				delegate = delegates.ProgressBarDelegate(**args)
 
-			elif col['datatype'] == 'int':
+			elif col['datatype'] == ('int', 'id'):
 				delegate = delegates.SpinBoxDelegate(**args)
 
 			elif col['datatype'] == 'float':

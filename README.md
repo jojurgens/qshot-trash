@@ -3,6 +3,24 @@ qshot
 
 Now with new and better bugs
 
+3.4
+
+  QCLock
+  TaskWorks
+  
+  FunkyFloatEdit - a QLineEdit for floats. Unlike QDoubleSpinBox, this can handle decimals with comma, and has keyboard modifiers for setting increment size when using the scrollwheeel. Values written in a hour:minute format are auto converted to floats.
+  QClock bugfixes (releasing beta)
+  QGrid cleaning; fixed multilevel grouping
+  logwindow
+  Import bid on HeltSuper - also creates missing assets and tasks
+  Renamed api.task, api.note functions
+  Split up args to subtabs; fixed disabling grouping on LinkedTasksTab
+  QGrid: Cleanup updateRows() methods... * Deleted all versions on Page and GridUpdater/GridInject. * Support adding new rows with _gridUpdateRows() - auto select and scroll to new rows * All calls now go to Controller.updateRows()/_gridUpdateRows() now * Deprecated pageGrid.insertGridRows * Renamed GridInject > GridUpdater
+  QGrid: Option to hide view switchWidget
+  QGrid sorting - fixed passing default sort
+  Clean UserButton, LoginDialog; renamed signals
+  
+
 3.3.6
 
 * TagEditor mega refactor 
