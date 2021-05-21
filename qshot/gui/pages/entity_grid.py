@@ -172,34 +172,6 @@ class GridUpdater(object):
 	def __init__(self, grid):
 		self.daddyGrid = grid
 
-	def insertGridRows(self, rows, scrollTo=True, highlight=0, selectRows=True):#, selectRows=False, highlight=0):
-		# This really belongs to Controller, but various issues with grid having to
-		# have loaded first and so on.
-		self._log.notice('')
-
-		if not isinstance(rows, (list,tuple)):
-			raise TypeError('39238: Expected list')
-
-		if not all([type(x) is type(rows[0]) for x in rows]):
-			raise TypeError('Elements of rows have different types')
-
-		if any([isinstance(x, dict) for x in rows]):
-			if qshot._QGRID_ENTITY:
-				# by default, row data is just list of dicts. But we support
-				# EntityList as well
-				import qshot.api.entitylist as entitylist # lazy import
-				rows = [entitylist.dict_to_entity(x['entity_type'], x) for x in rows]
-
-		ids = [x['id'] for x in rows]
-		if selectRows is True:
-			selectRows = ids
-		self.daddyGrid.LOADER.fillGrid(rows, inject=True, caller='PageGrid.insertGridRows',
-		                          emit_selection_changed=True, highlight=highlight,
-		                          selectRows=selectRows)
-
-		if scrollTo:
-			self.daddyGrid.scrollToById(ids[0])
-		self.daddyGrid.model().layoutChanged.emit()
 
 	def _updateChildTasks(self, tasks):
 		"""
@@ -267,7 +239,6 @@ class GridUpdater(object):
 
 	## Deleted GridUpdater.updateRows_OLD_STYLE()
 	##  last seen in a74e5548fc3f0e7fb499d387faa53d1e68632af3 - last changed May 2018
-
 	def updateThumbnail(self, id, thumbnail):
 		row = {'id': id}
 		if isinstance(thumbnail, basestring):
@@ -276,7 +247,7 @@ class GridUpdater(object):
 		else:
 			row['_thumbnail'] = str(thumbnail)
 			row['thumbnail'] = thumbnail
-		self.daddyGrid._updateRowsOnController([row]) # pretty much only use of this method on Controller
+		self.daddyGrid._updateRowsOnControllerDEPRECATED([row]) # pretty much only use of this method on Controller
 		self.daddyGrid.VIEW.delegates['thumbnail']._loadedPixmaps.clear()
 
 	def injectColumn2017(self, key, new_data, caller, highlight=NotImplemented):
@@ -311,7 +282,7 @@ class GridUpdater(object):
 			key = qshot.RELX+key
 		for id, value in new_data.items():
 			dataNewStyle.append({'id': id, key: value})
-		self.daddyGrid.DATA.updateRows(dataNewStyle)
+		self.daddyGrid.DATA._dataUpdateRows(dataNewStyle)
 		return
 
 	## Deleted GridUpdater.__injectColumn2017_OLD_STYLE()

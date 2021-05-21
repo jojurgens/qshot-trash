@@ -21,7 +21,7 @@ import qshot.qt.qthelpers as qth
 from .ui import header_ui, summary_ui, add_task_row_ui
 
 qshot.QCLOCK_HACK = True
-SHOW_OTHER_TASKS = True
+SHOW_OTHER_TASKS = False
 SEPARATE_HEADER_CLASS = False
 
 class QClockWindow(QtGui.QMainWindow):
@@ -186,7 +186,7 @@ class QClockWindow(QtGui.QMainWindow):
 
 		reply = TextDialog(self, 'Sync to Qore',
 						   headerText=('Do you want to submit the following changes.'
-									   '\nThis is only for testing - no data is actually submitted to SkyNet yet'),
+									   '<font color=yellow>\nThis is only for testing - no data is actually submitted to Filemaker yet'),
 						   text='<pre>%s</pre>' % unicode(syncer.report()),
 						   html=True,
 						   acceptedCallback=callback)

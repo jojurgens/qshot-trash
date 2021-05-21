@@ -19,7 +19,7 @@ class Credentials(object):
 
 	@classmethod
 	def fm(cls):
-		#raise RuntimeError('slkdlsdlskldkd')
+		raise RuntimeError('slkdlsdlskldkd')
 		ip = "10.40.10.1"
 		user = "qa_filemaker_jo"
 		pw = "j0k3RKhy10eEvpfinTE4rqsL"
@@ -28,15 +28,16 @@ class Credentials(object):
 
 	@classmethod
 	def fm_test(cls):
-		raise RuntimeError('slkdlsdlskldkd')
-		x = cls.fm()
-		x[-1] = 'qa_filemaker_test'
-		return x
+		ip = "10.40.10.1"
+		user = "qa_filemaker_jo"
+		pw = "j0k3RKhy10eEvpfinTE4rqsL"
+		db = 'qa_filemaker_dev'
+		return [ip, user, pw, db]
 
 def connect_fm():
 	global CURSOR, CONNECTION
 	CONNECTION = MySQLdb.connect(cursorclass=MySQLdb.cursors.DictCursor,
-	                             *Credentials.fm())
+	                             *Credentials.fm_test())
 
 	CURSOR = CONNECTION.cursor()
 	return CONNECTION
@@ -53,7 +54,12 @@ def execute_fm_query(querystr, commit=False, use_default_connection=True, quiet=
 		cursor = connection.cursor()
 		close = True
 
-	cursor.execute(querystr)
+	try:
+		cursor.execute(querystr)
+	except MySQLdb.OperationalError:
+		connect_fm()
+		cursor = CURSOR
+		cursor.execute(querystr)
 	result = cursor.fetchall()
 
 	querystr = querystr.replace('\n', ' ').replace('\t', ' ')

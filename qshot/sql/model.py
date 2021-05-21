@@ -1471,31 +1471,7 @@ class Task(_b.EntityBase, DeclarativeBase,
 		self.asset_type = value.type if value else ''
 		return value
 
-"""
-CREATE TABLE `taskwork` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `project` varchar(222) DEFAULT NULL,
-  `code` varchar(2626) DEFAULT NULL,
-  `date` date DEFAULT NULL,
-  `username` varchar(32) DEFAULT NULL,
-  `step` varchar(16) DEFAULT NULL,
-  `hours` float DEFAULT NULL,
-  `project_id` int(11) DEFAULT NULL,
-  `task_id` int(11) DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  KEY `TaskWork_Task` (`task_id`),
-  CONSTRAINT `TaskWork_Task` FOREIGN KEY (`task_id`) REFERENCES `task` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=22209 DEFAULT CHARSET=utf8mb4;
-"""
 assert qshot.QCLOCK_HACK
-##	class TaskActivity(_b.EntityBase, DeclarativeBase,
-##					   _b.ProjectLink_mixin,
-##					   _b.Thumbnail_mixin):
-##		__tablename__ = 'TaskActivity'
-##		fm = sq.Column(sq.Integer)
-##		fm_project_id =  sq.Column(sq.Integer)
-##		step = sq.Column(sq.String(32))
-##		asset_type = sq.Column(sq.String(32))
 
 class TaskWork(_b.EntityBase, DeclarativeBase,
 			   _b.ProjectLink_mixin,
@@ -1505,7 +1481,6 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 
 	id = sq.Column(sq.Integer, primary_key=True,
 				info={'no_events': True})
-	#project = sq.Column(sq.String(64), info={'no_events': True})
 	code    = sq.Column(sq.String(256), info={'no_events': True})
 	name    = sq.Column(sq.String(256), info={'no_events': True})
 	date    = sq.Column(sq.Date, info={'no_events': True})
@@ -1513,9 +1488,14 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 	step    = sq.Column(sq.String(32), info={'no_events': True})
 	hours   = sq.Column(sq.Float)
 	comment = sq.Column(sq.Unicode(1024), info={'no_events': True})
-	#status  = sq.Column(sq.String(32))
 	fm      = sq.Column(sq.Integer)
 	status  = sq.Column(sq.String(32))
+
+	@sq.orm.validates('hours', 'comment')
+	def _validate_hours(self, key, value):
+		if self[key] != value:
+			self.status = 'dirty'
+		return value
 
 sqh.setup_one_to_many(Task, TaskWork, backref='work')
 sqh.setup_one_to_many(User, TaskWork, backref='work')

@@ -18,6 +18,7 @@ from qshot import api, loggers
 from qshot.apps.fmsync.sync_hours_helpers import _log1, _log2, _log3, _log_error, _log_warn
 from qshot.apps.fmsync.filemaker import execute_fm_query, connect_fm
 
+DRY_RUN = False
 
 # SQL query strings
 
@@ -50,9 +51,7 @@ SELECT_FM_HOURS = ("SELECT * from qa_hours"
 				   " AND `sheet_activity ID`={activity[id]}"
 				   " AND sheet_year={year} AND sheet_month={month}")
 
-FM_HOURS_UPDATE = ("UPDATE `qa_hours` SET `sheet_day {day:02}` = {hours},"
-				   " `sheet_day {day:02} text` = '{comment}'"
-				   " WHERE `id` = {fm_hours_id}")
+FM_HOURS_UPDATE = u"UPDATE `qa_hours` SET {columns}  WHERE `id` = {fm_hours_id}"
 
 # ------------------------------------------------------------------------------
 
@@ -164,7 +163,7 @@ class SyncRow(object):
 		return list(values)[0]
 
 	def sync(self):
-		raise Exception('skdjskjd')
+		#raise Exception('Sync disabled. dangerous territory!')
 		if self.status == 'nochange':
 			msg = 'No changes on %s' % self
 			_log2(msg) # also gotta check comment!
@@ -183,11 +182,25 @@ class SyncRow(object):
 			self.update_qshot('insert')
 
 		diff = self.diff()
-		if diff['hours']['change']:
-			msg = ('Change hours from {hours[fm]} to {hours[qs]}'
-				   .format(**self.diff()))
-			_log1(msg)
-			self.fm.update_row(self.hours, 'Nice Comment')
+		upd_hours, upd_comment  = diff['hours']['change'], diff['comment']['change']
+		if upd_hours or upd_comment:
+			if upd_hours and upd_comment:
+				assert self.hours == diff['hours']['qs']
+				assert '\n'.join(self.comments) == diff['comment']['qs']
+				msg = ('Change hours from {hours[fm]} to {hours[qs]}; update comment'
+					   .format(**self.diff()))
+				_log1(msg)
+				self.fm.update_row(self.hours, diff['comment']['qs'])
+			elif upd_hours:
+				assert self.hours == diff['hours']['qs']
+				msg = ('Change hours from {hours[fm]} to {hours[qs]}'.format(**diff))
+				_log1(msg)
+				self.fm.update_row(self.hours)
+			elif upd_comment:
+				assert '\n'.join(self.comments) == diff['comment']['qs']
+				msg = 'Update comment'
+				_log1(msg)
+				self.fm.update_row(None, diff['comment']['qs'])
 			self.update_qshot('synced')
 			return msg
 		else:
@@ -195,23 +208,28 @@ class SyncRow(object):
 			self.update_qshot('synced')
 			return 'No change on %s' % self
 
-	def diff(self, refactor=False):
+	def diff(self):
 		day_hour_column = 'sheet_day %i' % self.date.day
-		qs = self.hours
+		day_comment_column = 'sheet_day %i text' % self.date.day
+
 		diff = {
 			'hours': {
 				'qs': self.hours,
-				'fm': self.fm.hours_row[day_hour_column],
+				'fm': self.fm.hours_row[day_hour_column]},
+			'comment': {
+				'qs': '\n'.join(self.comments),
+				'fm': self.fm.hours_row[day_comment_column],
 		}}
-		if diff['hours']['qs'] in (None, 0) and diff['hours']['fm'] in (None, 0):
-			diff['hours']['change'] = False
-		elif diff['hours']['fm'] is None:
-			diff['hours']['change'] = diff['hours']['qs'] not in (None, 0)
-		else:
-			diff['hours']['change'] = float(diff['hours']['qs']) != float(diff['hours']['fm'])
+		for what in ('hours', 'comment'):
+			if diff[what]['qs'] in (None, 0, '') and diff[what]['fm'] in (None, 0, ''):
+				diff[what]['change'] = False
+			elif diff[what]['fm'] is None:
+				diff[what]['change'] = diff[what]['qs'] not in (None, 0, '')
+			elif what=='hours':
+				diff['hours']['change'] = float(diff['hours']['qs']) != float(diff['hours']['fm'])
+			elif what=='comment':
+				diff['comment']['change'] = diff['comment']['qs'] != diff['comment']['fm']
 
-		if not refactor:
-			assert diff == self.diff(refactor=True)
 		return diff
 
 	def status(self):
@@ -219,9 +237,12 @@ class SyncRow(object):
 			return 'error'
 		elif self.fm.hours_row:
 			diff = self.diff()
-			if diff['hours']['change']:
-				# also gotta check comment!
-				return 'update'
+			if diff['hours']['change'] and diff['comment']['change']:
+				return 'update hours+comment'
+			elif diff['hours']['change']:
+				return 'update hours'
+			elif diff['comment']['change']:
+				return 'update comment'
 			else:
 				return 'nochange'
 		else:
@@ -312,7 +333,9 @@ class FilemakerData(object):
 				result = execute_fm_query(query2)
 
 		if len(result) > 1:
-			self.errors.append('Found more than one matching activity %s' % logmsg)
+			ac_names = ['{label} ({id})'.format(**x) for x in result]
+			self.errors.append('Found more than one matching activity: %s'
+							   % ', '.join(ac_names))
 			_log_error(self.errors[-1])
 			return
 		if not result:
@@ -369,16 +392,40 @@ class FilemakerData(object):
 		_log2('Insert fm hour row')
 		statement = ('INSERT INTO qa_hours\n(%s)\nVALUES (%s)'
 					 % (', '.join(columns),  ', '.join(values)))
-		execute_fm_query(statement, commit=True)
+		if DRY_RUN:
+			print('{0}\n{1}\n{0}'.format('-'*100, statement))
+		else:
+			execute_fm_query(statement, commit=True)
 
 		self.hours_row = self.get_fm_hours_row()
-		_log1('Inserted row %i' % self.hours_row['id'])
+		if not DRY_RUN:
+			_log1('Inserted row %i' % self.hours_row['id'])
 
 	def update_row(self, hours, comment):
-		statement = FM_HOURS_UPDATE.format(day=self.date.day,
-										   hours=hours, comment=comment,
+		"""
+		("UPDATE `qa_hours` SET `sheet_day {day:02}` = {hours},"
+				   " `sheet_day {day:02} text` = '{comment}'"
+				   " WHERE `id` = {fm_hours_id}")
+		"""
+		# UPDATE `qa_hours` SET {columns}  WHERE `id` = {fm_hours_id}
+
+		if hours and comment:
+			columns = (u"`sheet_day {day:02}` = {hours},"
+					   u"`sheet_day {day:02} text` = '{comment}'")
+		elif hours:
+			columns = u"`sheet_day {day:02}` = {hours}"
+		elif comment:
+			columns = u"`sheet_day {day:02} text` = '{comment}'"
+		else:
+			qshot.RAISE_HELL('Nothing to do here')
+		columns = columns.format(day=self.date.day, hours=hours, comment=comment)
+		statement = FM_HOURS_UPDATE.format(columns=columns,
 										   fm_hours_id=self.hours_row['id'])
-		execute_fm_query(statement, commit=True)
+
+		if DRY_RUN:
+			print('{0}\n{1}\n'.format('-'*100, statement))
+		else:
+			execute_fm_query(statement, commit=True)
 
 def _key(tw):
 	key = [typ(tw[k]) for typ, k in ((int, 'project_id'),
