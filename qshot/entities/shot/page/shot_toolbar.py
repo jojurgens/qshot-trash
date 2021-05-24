@@ -146,7 +146,8 @@ class ToolBar(tb3.ToolBar,
 class EntityCommandsMenu(QtGui.QMenu):
 	def __init__(self, parent, stop_motion):
 		super(EntityCommandsMenu, self).__init__(parent)
-		window = self.parent().parent().topLevelWidget()
+		mainWindow = parent.config_global.mainwindow_instance
+		# mainWindow = qshot.core.get_app_from_parent(self).window
 		qth.makeAction(self, 'Create Shots',
                        lambda *x: parent.signal_create.emit(),
                        qicons.actions.new.getQIcon())
@@ -158,16 +159,14 @@ class EntityCommandsMenu(QtGui.QMenu):
                        qicons.actions.link.getQIcon())
 		if stop_motion:
 			self.addSeparator()
-			mainWindow = parent.config_global.mainwindow_instance
-
 
 			qth.makeAction(self, "Carlos' Window",
-	                       lambda: acdialogs.showCarlosWindow(window),
+	                       lambda: acdialogs.showCarlosWindow(mainWindow),
 	                       qicons.icons.very_happy.getQIcon())
 
 		qth.makeAction(self, 'Show Schedule/Status',
 					   lambda: acdialogs.showScheduleWindow(
-										  window, entity_type='Weekly',
+										  mainWindow, entity_type='Weekly',
 										  projectname=self.parent().project['code']),
 					   qicons.view.calendar.getQIcon())
 

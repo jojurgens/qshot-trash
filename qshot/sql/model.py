@@ -945,6 +945,10 @@ class Slate(_b.EntityBase, DeclarativeBase,
 			raise qshot.exc.UserError('Assets, sequences and takes must be added to slate by api')
 		return value
 
+	##@sq.orm.validates('lens','lighting_camera','camera_assistant','rotate','camera','focus_dist','aperture')
+	##def _validate_FUCK(self, key, value):
+	##	return value
+
 
 ##	@sq.orm.validates('rotate')
 ##	def _validate_rotate(self, key, value):

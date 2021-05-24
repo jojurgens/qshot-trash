@@ -103,7 +103,7 @@ def create(subject        = '',
 	if not author:
 		author = qshot.LoggedInUser.user.shortname
 
-	# Subject, content, author etc are handled by update_note(), which is called
+	# Subject, content, author etc are handled by _update_note(), which is called
 	# at the end of this function, so just store it in a dict. This function
 	# only deals with the values that can't be changed once they have been set -
 	# such as linked entities, project, etc
@@ -255,8 +255,8 @@ def create(subject        = '',
 		del(attr, entities)
 
 
-	# `update_note((])` sets remaining columns - subject, content, author, status, type, step
-	update_note(NOTE, caller='create_note', commit=False, **data)
+	# `_update_note((])` sets remaining columns - subject, content, author, status, type, step
+	_update_note(NOTE, caller='create_note', commit=False, **data)
 
 	# Now create the real note using the data that's been set on the placeholder
 	real_note = m.Note(**NOTE.__dict__)
@@ -347,7 +347,6 @@ def update(note,
 		note.commit()
 
 	return note
-
 
 def _get_linked_task_entity(task, resolve=False):
 	"""Returns the link type and id of the entity that passed task is linked to"""

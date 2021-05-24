@@ -173,6 +173,9 @@ class MegaNiceWidget(QtGui.QWidget):
 		self.seqCombo.model().appendRow(item)
 
 		for seq in seqs:
+			# PySide2 crash when adding CachedEntity to data
+			seq = seq.copy()
+			seq['project'] = qshot._entity_hash(seq['project'])
 			item = QtGui.QStandardItem(seq['code'])
 			item.setData(seq, Qt.UserRole)
 			self.seqCombo.model().appendRow(item)

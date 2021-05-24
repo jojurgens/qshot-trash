@@ -456,7 +456,7 @@ def showEntityHistoryDialog(parent, entity_type, entity_id, standalone=False, co
 
 	columns = []
 	column_widths = {'attribute_name': 106,
-	                 'created_at': 113,
+	                 'created_at': 130,
 	                 'description': 493,
 	                 'entity_name': 82,
 	                 'entity_type': 67,

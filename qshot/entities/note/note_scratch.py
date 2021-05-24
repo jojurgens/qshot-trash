@@ -84,7 +84,7 @@ def APP_save(self,
 	else:
 		# Update existing note
 		print('UPDATE NOTE', kwargs)
-		SAVED_ENTITY = api.note.update_note(id, **kwargs)
+		SAVED_ENTITY = api.note._update_note(id, **kwargs)
 		print('updated note', [SAVED_ENTITY[k] for k in kwargs.keys()])
 
 		self._log.debug('SqlAlchemy updated note')
