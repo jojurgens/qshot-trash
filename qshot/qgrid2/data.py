@@ -152,7 +152,13 @@ class RowDataX(sdict):
 			if colConfigX.hideZero and value in (0,'',None):
 				value_display = ''
 			else:
-				value_display = str(value)
+				if colConfigX.datatype=='float':
+					# Display floats with comma, to help people remember to write
+					# it with comma as well - as '.' won't work with Norwegian
+					# keyboard layouts. How can this still be a problem in 2021?
+					value_display = str(value).replace('.', ',')
+				else:
+					value_display = str(value)
 				value_sort = value
 
 		else:
