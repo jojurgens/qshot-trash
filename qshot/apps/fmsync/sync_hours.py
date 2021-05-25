@@ -111,9 +111,12 @@ class ShitShakerSync(object):
 
 class SyncRow(object):
 	"""
-	Translate multiple hour entries referring to a project/step/user/day in QShot,
-	to a day entry in the corresponding Filemaker row
-	row"""
+	Translate multiple hour entries referring to a
+	project/(assettype)/step/user/day in QShot, to a day entry in the
+	corresponding Filemaker row. Note that we separate task hours on assets
+	into char, model, set - with any unknown asset types added to prop. For
+	sequences, it's just one entry per step.
+	"""
 	def __init__(self, taskworks, lazy=False):
 		self.taskworks = taskworks
 		self.errors = []
@@ -338,6 +341,7 @@ class FilemakerData(object):
 							   % ', '.join(ac_names))
 			_log_error(self.errors[-1])
 			return
+
 		if not result:
 			self.errors.append('Found no matching activity %s' % logmsg)
 			_log_error(self.errors[-1])

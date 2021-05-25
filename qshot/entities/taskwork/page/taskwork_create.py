@@ -198,7 +198,7 @@ class MegaNiceWidget(QtGui.QWidget):
 										 'work': work, 'new': new})
 
 	def _showQClock(self):
-		filters = {'conditions': {'conditions': [{'_hello': u'standalone/TaskWork/SideBar/bx/projectname/e789',
+		filters = {'conditions': {'conditions': [{'_hello': u'taskWork/showQClock',
 												  'conditions': [['projectname',
 																  'is',
 																  [u'kardemommeby']]],

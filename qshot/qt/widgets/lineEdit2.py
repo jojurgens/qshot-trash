@@ -242,12 +242,13 @@ class FunkyFloatEdit(QtGui.QLineEdit):
 
 	def event(self, event):
 		if event.type() == QtCore.QEvent.KeyPress:
-			if event.key() in (Qt.Key_Right, Qt.Key_Left):
+			if event.key() in (Qt.Key_Right, Qt.Key_Left,
+							   Qt.Key_Backspace, Qt.Key_Delete):
 				return super(FunkyFloatEdit, self).event(event)
 			elif (QtGui.QApplication.keyboardModifiers() == Qt.ControlModifier
 				or event.key() in (Qt.Key_Return, Qt.Key_Enter,
 								   Qt.Key_Tab,
-								   Qt.Key_Delete, Qt.Key_Backspace,
+								   Qt.Key_Delete,
 								   )):
 				value = self.value()
 				if str(value) != self.text():
