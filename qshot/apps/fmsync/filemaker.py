@@ -82,7 +82,7 @@ def get_activities(project_id=None, step_actitivies=None, entity_type='',
 	from qshot import api
 	steps = get_steps_all()
 
-	clauses = []
+	clauses = ["qs_step IS NOT NULL AND qs_step != ''"]
 	if project_id:
 		clauses.append('project_id=%i' % project_id)
 	if entity_type:
@@ -106,10 +106,12 @@ def get_activities(project_id=None, step_actitivies=None, entity_type='',
 	query = 'SELECT * FROM Qa_activities WHERE \n  ' + '\n  AND '.join(clauses)
 	print(query)
 
-	activities = api.execute_query(query)
+	activities = execute_fm_query(query)
 
 	for ac in activities:
-		if ac['qs_step'] not in (None, '', '-none'):
+		if ac['qs_step'] in (None, '', '-none'):
+			ac
+		else:
 			ac['step_obj'] = steps[ac['qs_step']]
 
 	if sort_steps:

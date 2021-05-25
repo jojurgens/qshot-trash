@@ -8,7 +8,7 @@ if __name__ == '__main__':
 	sys.exit(0)
 
 import os, sys, time
-from datetime import date
+from datetime import date, timedelta
 _total_time = time.time()
 
 import qshot
@@ -17,6 +17,7 @@ from qshot import icons2 as qicons
 from qshot.qt.widgets import separator
 from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
 import qshot.qt.qthelpers as qth
+from qshot.entities.taskwork.page import taskwork_page, taskwork_create
 
 from .ui import header_ui, summary_ui, add_task_row_ui
 
@@ -84,20 +85,24 @@ class QClockWindow(QtGui.QMainWindow):
 		if user:
 			self.ui.userCombo.setup(user['login'])
 		self.ui.userCombo.userSelectedSignal.connect(self.setUser)
+
 		qth.setValue(self.ui.dateEdit, date)
 		def dateChanged(x):
 			self.setDate(x.toPyDate())
 		self.ui.dateEdit.dateChanged.connect(dateChanged)
+		self.ui.dateEdit.setMinimumDate(date.today()-timedelta(days=14))
+		self.ui.dateEdit.setMaximumDate(date.today())
 		self.ui.submitButton.clicked.connect(self.submit)
 ##		self.ui.submitButton.setText('Submit to SkyNet')
 
 
 	def injectQshot(self):
 		"""
-		Creates a standalone TaskWork page. By default, this is parented to a
-		 window, but we'll reparent the widgets we want from it and keep the
-		window hidden"""
-
+		Creates a standalone TaskWork page, which is what we use as the main
+		task list in the QClock gui. By default, this is parented to a
+		window, but we'll reparent the widgets we want from it into the QClock
+		layout,  and keep the original parent window hidden
+		"""
 		w = application.EntityWindow.taskwork(has_sidebar=False,
 											  has_details=False,
 											  auto_load=True,
@@ -108,8 +113,7 @@ class QClockWindow(QtGui.QMainWindow):
 											  has_subtabs=False,
 											  exec_=False,
 											  show=False,
-											  gridConfig={
-												  'showSwitchWidget': False})
+											  gridConfig={'showSwitchWidget': False})
 		self._qshotWindow = w
 		self.grid = w.page.PANELS._mainGrid()
 		self.toolbar = w.page.PANELS.mainPage.toolBar
@@ -130,7 +134,8 @@ class QClockWindow(QtGui.QMainWindow):
 		self.toolbar.megaWidget.userWidget.hide()
 		self.toolbar.megaWidget.addButton.setText('Add')
 
-		from qshot.entities.taskwork.page import taskwork_page, taskwork_create
+		# The main tolbar contents - with buttons and combos for adding tasks,
+		# is in taskwork_create.MegaNiceWidget
 		isinstance(self.toolbar.megaWidget, taskwork_create.MegaNiceWidget)
 		isinstance(self.page, taskwork_page.Page)
 
