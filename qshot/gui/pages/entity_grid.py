@@ -207,7 +207,7 @@ class GridInject(object):
 		after saving tasks.
 
 		:param list tasks: list of ``TaskEnity`` objects. Tasks are saved by
-		``api_task._create_or_update_DEPRECATED()``, which returns ``TaskEntity`` objects for
+		``api_task.create_or_update()``, which returns ``TaskEntity`` objects for
 		all tasks being updated, including those that have the same value already.
 		"""
 		self._log.debug('_updateChildTasks')#; step/column %s/%s = %s (%s tasks)' % (step, column, value, len(tasks)))
@@ -231,6 +231,7 @@ class GridInject(object):
 				row[qshot.RELX+'tasks'].append(newtask)
 			row._rowCachedAttributes18.clear()
 
+	def updateRows(self, updatedEntities, highlight=False,
 	               caller='', destroyCache=True, blockSignals=False):
 		"""
 		Applies updated data from list of records to corresponding rows.
@@ -241,15 +242,15 @@ class GridInject(object):
 		[{'entity_type': 'Shot', 'id': 28272, 'title': 'Foo'},
 		 {'entity_type': 'Shot', 'id': 28277, 'title': 'Barf'}]
 		 """
-		##if caller not in ('GridLoader.injectAssets_callback',
-		##				  'PageGrid.onDataChanged',
-		##				  'save_refactor.GRID_onDataChanged',
-		##				  'save_refactor._disgustingCustomColumnHack',
-		##				  'shot_actions.addAssets',
-		##				  'slate.Page.slateUpdated',
-		##				  'slate.Page.takeUpdated',
-		##				  'saveTask2018'):
-		##	qshot.RAISE_HELL('updateRows')
+		if caller not in ('GridLoader.injectAssets_callback',
+						  'PageGrid.onDataChanged',
+						  'save_refactor.GRID_onDataChanged',
+						  'save_refactor._disgustingCustomColumnHack',
+						  'shot_actions.addAssets',
+						  'slate.Page.slateUpdated',
+						  'slate.Page.takeUpdated',
+						  'saveTask2018'):
+			qshot.RAISE_HELL('updateRows')
 
 		if not isinstance(updatedEntities, (list, tuple)):
 			updatedEntities = [updatedEntities]
@@ -261,8 +262,10 @@ class GridInject(object):
 					qshot.RAISE_HELL('TASKS/ASSETS')
 
 		self._log.debug('updateRows (%i entities), caller: %s' % (len(updatedEntities), caller))
+		self.daddyGrid.DATA.updateRows(updatedEntities)
 ##		sourceData = self.daddyGrid.sourceData()
 
+	## Deleted GridInject.updateRows_OLD_STYLE()
 	##  last seen in a74e5548fc3f0e7fb499d387faa53d1e68632af3 - last changed May 2018
 
 	def updateThumbnail(self, id, thumbnail):

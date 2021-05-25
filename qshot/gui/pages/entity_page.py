@@ -206,6 +206,7 @@ class EntityPage(object):
 	             viewLayout_box = True,
 	             viewLayout_card = True,
 	             has_toolbar = True,
+	             has_toolBar = True,
 
 	             # Various settings whose defaults will be set based on entity type
 	             # (for example, the Shot page has notes, while other pages may not)

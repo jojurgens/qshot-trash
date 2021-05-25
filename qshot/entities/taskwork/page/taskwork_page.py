@@ -35,7 +35,7 @@ class Page(entity_page.EntityPage):
 					self.pageGrid._gridUpdateRows([args['work']], insertNew=True,
 												  caller='TaskWork.'+what)
 				except AttributeError:
-					self._updateGridRowsFromPage([args['work']], insertNew=True,
+					self._updateGridRowsFromPage([args['work']],
 												 caller='TaskWork.'+what)
 				if args['new']:
 					# Temp fix for refreshing model after inserting or updating row

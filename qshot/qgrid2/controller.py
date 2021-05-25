@@ -132,7 +132,6 @@ class Controller(QtCore.QObject):
 	             **swallow
 		         ):
 
-		showSwitchWidget - Show the toolbar buttons for selecting grid view, sorting etc
 		self._log.debug('Init Grid controller (%s)' % objectName2018)
 		self.DICT = self.__dict__
 		super(Controller, self).__init__(parent)
@@ -209,7 +208,7 @@ class Controller(QtCore.QObject):
 				'showGridLines': showGridLines,
 				'showColumnBorders': showColumnBorders,
 				'showTree': showTree,
-				'showBottomBorder': showBottomBorder
+				'showBottomBorder': showBottomBorder,
 			}
 		}
 		self.savedSettings = _qgrid_preferences.GridPreferences(self)
@@ -472,33 +471,7 @@ class Controller(QtCore.QObject):
 				self.VIEW._emitSelectionChange('after', caller='Controller._onDisplayDataBuilt')
 			self._initialLoadDone = True
 
-	def updateRows(self, rowData, insertNew=False, selectNewRows=True,
-				   highlight=False, caller='', emitSelectionChanged=None):
-		"""
-		Applies updated data from list of row data to corresponding grid rows.
-		Rows that aren't already displayed are inserted i ``insertNew` is True. Only columns
-		specified in each ``rowData`` entry are modified - the rest
-		are left untouched.
-		"""
-		# FixMe: This fails if grid doesnt hav any rows already
-		self._log.debug('updateRows (%i entities), caller: %s' % (len(rowData), caller))
-		if not self.DATA:
-			raise Exception('No data loaded')
-		if not isinstance(rowData, (list, tuple)):
-			rowData = [rowData]
-
-		newRows, existingRows = self.DATA._dataUpdateRows(rowData, insertNew=insertNew)
-		if newRows:
-			self._onDisplayDataBuilt(self.DATA)
-			ids = [x['id'] for x in newRows]
-			self.scrollToById(ids)
-			if emitSelectionChanged is None:
-				emitSelectionChanged = True
-			self._slectRowsById(ids, emitSelectionChanged=True)
-
-	_gridUpdateRows = updateRows
-
-	def _updateRowsOnControllerDEPRECATED(self, rows, insertNew=False, refreshModel=True):
+	def _updateRowsOnController(self, rows, insertNew=False, refreshModel=True):
 		"""Not much used - pretty much only when adding thumbnails"""
 		currentSelection = [x['id'] for x in self.selectedData()]
 		if not self.DATA:
@@ -510,7 +483,7 @@ class Controller(QtCore.QObject):
 			else:
 				self.load(rows)
 				return
-		new, updated = self.DATA._dataUpdateRows(rows, insertNew)
+		new, updated = self.DATA.updateRows(rows, insertNew)
 		# For rows that exist in grid, inject passed data into each row's source data.
 		# For missing rows, add them to sourceData if `insertNew` is True, or
 		#raise an exception. Matching is done on the id column
@@ -586,7 +559,7 @@ class Controller(QtCore.QObject):
 				self.savedSettings.sort2016['direction'] = Qt.AscendingOrder
 			return self.savedSettings.sort2016
 		else:
-			for sortKey in ('code', 'name', 'Name', 'id'):
+			for sortKey in ('code', 'name', 'Name'):
 				if sortKey in self.COLUMNS.getColumnNames():
 					colnum = self.COLUMNS.get(sortKey)['num']
 					self._log.debug('do initial model sort by %s/%i' % (sortKey,colnum))

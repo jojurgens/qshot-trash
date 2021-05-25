@@ -430,6 +430,7 @@ class GroupingStore(object):
 					colNiceName = self.COLUMNS.get(GROUP_COLNAME.split('/')[0]).nicename
 				else:
 					colNiceName = self.COLUMNS.get(GROUP_COLNAME).nicename
+
 				groupText = '%s: <b>%s</b> - %s %s' % (colNiceName, grp['value'], count, itemType)
 				del colNiceName
 			groupText += frames_seconds
@@ -706,7 +707,5 @@ def _groupHeader_entity_type(items):
 		if sourcedata.get('entity_type'):
 			entity_types.append(sourcedata['entity_type'])
 	if len(set(entity_types))==1:
-		if entity_types[0]=='TaskWork':
-			return 'entry' if len(items)==1 else 'entries'
 		return entity_types[0].lower()+s
 	return 'item'+s
