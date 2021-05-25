@@ -24,7 +24,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 		columnConfig = [
 			('hack',         '.',            'str',        False,   {'hidden':True, 'private':True}),
-			('defaultSortColumn', '',        'int',        False,   {'hidden':True, 'private':True}),
+			('SORT_FIELD',   '',             'int',        False,   {'hidden':True, 'private':True}),
 			('thumbnail',    '',             'filmstrip',  False,   {}),
 			('id',           '',             'id',         False,   {'hidden': True}),
 			TaskProjectColumn(),
@@ -92,7 +92,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			'no_grouping': ['code', 'thumbnail','id','hack',  'created_by_str',
 							'created_at', 'updated_by_str', 'updated_at', 'sg'],
 			'defaultColumnWidths':  {' ': 0,
-									 'defaultSortColumn': 0,
+									 'SORT_FIELD': 0,
 									 'bid_days': 31,
 									 'code': 163,
 									 'created_at': 65,

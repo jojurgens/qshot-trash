@@ -24,7 +24,7 @@ if __name__=='__main__':
 	grid = Controller(None,
 	                  APPX = app,
 		              objectName2018 = 'qgrid_datasetters',
-	                  defaultSortColumn = 'c',
+	                  sort2016 = 'c',
 		              columnConfig = [{'code': 'id',   'datatype': 'int'},
 	                                  {'code': 'time', 'datatype': 'float', 'width': 100},
 	                                  {'code': 'date', 'datatype': 'int'}])

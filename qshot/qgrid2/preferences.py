@@ -42,7 +42,8 @@ class GridPreferences(object):
 		self.currentView        = None
 		self.grouping2018       = None
 		self.defaultGrouping    = None
-		self.sortColumn         = None
+		self.defaultSorting     = None
+		self.sort2016           = None
 		self.columnsWidth       = {}
 		self.selected           = []
 		self.autoCollapseGroups = False
@@ -106,8 +107,8 @@ class GridPreferences(object):
 			'columnsHidden':  [c['name'] for c in grid.COLUMNS.getHidden()],
 			'columnsVisible': [c['name'] for c in grid.COLUMNS.getVisible()],
 			'columnOrder':    [c['name'] for c in grid.gridView.getColumnOrder()],
-			'sortColumn':     grid.MODEL.modelSortConfig,
-			'grouping2017':   self.get('grouping2017', []),
+			'sort2016':       grid.MODEL.modelSortConfig,
+			'grouping2017':  self.get('grouping2017', []),
 			'appliedDefaultGrouping': True,
 		    'autoCollapseGroups': self.autoCollapseGroups
 			}
