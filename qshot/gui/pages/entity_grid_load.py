@@ -129,7 +129,7 @@ class GridLoader(object):
 			# Load results in grid
 			if injectRows2018: #entity_list[0]['task']
 				# breakpoint 2018-09-20
-				self.daddyGrid._updateRowsOnControllerDEPRECATED(entity_list, insertNew=True)
+				self.daddyGrid._updateRowsOnController(entity_list, insertNew=True)
 			else:
 				self.fillGrid(entity_list,
 				              caller='PageGrid.load',
@@ -573,8 +573,7 @@ class GridLoader(object):
 		else:
 			self.daddyGrid.gridUpdater.injectColumn2017('location', locations, 'GridLoader.injectAssets_callback')
 
-		self.daddyGrid._gridUpdateRows(inject.values(),
-									   caller='GridLoader.injectAssets_callback')
+		self.daddyGrid.gridUpdater.updateRows(inject.values(), caller='GridLoader.injectAssets_callback')
 		self.daddyGrid.refreshGrouping()
 		self.daddyGrid.signal_delayedLoad.emit('assets', data)
 
@@ -621,8 +620,8 @@ class GridLoader(object):
 				placeholderData['id'] = ent['id']
 				inject[ent['id']] = placeholderData
 
-		self.daddyGrid._gridUpdateRows(inject.values(),
-									   caller='GridLoader.injectAssets_callback')
+
+		self.daddyGrid.gridUpdater.updateRows(inject.values(), caller='GridLoader.injectAssets_callback')
 		self.daddyGrid.refreshGrouping()
 		self.daddyGrid.signal_delayedLoad.emit('slates', data) # doesnt do anything, only used by ShotForm
 

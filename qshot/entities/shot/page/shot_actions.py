@@ -566,13 +566,13 @@ def addAssets(page, targetRow, selectedRows, addEntities):
 
 	# FixMe: Put updateRows and other imnportant update things on Page, so that
 	# it's done simultaneously on main grid and form grid?
-	page.PANELS._mainGrid()._gridUpdateRows(updateRowData, highlight=True,
-											caller='shot_actions.addAssets')
+	page.PANELS._mainGrid().gridUpdater.updateRows(updateRowData, highlight=True,
+												   caller='shot_actions.addAssets')
 
 	detailsGrid = page.PANELS._detailsGrid()
 	if detailsGrid:
-		detailsGrid._gridUpdateRows(updateRowData, highlight=True,
-									caller='shot_actions.addAssets')
+		detailsGrid.gridUpdater.updateRows(updateRowData, highlight=True,
+										   caller='shot_actions.addAssets')
 		details = page.PANELS._detailsTab()
 		details._loadShotPanel(details.current_entity, force=True)
 

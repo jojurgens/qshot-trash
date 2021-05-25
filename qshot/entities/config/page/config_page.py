@@ -79,10 +79,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		self._log.debug(what)
 		if what == 'duplicate_entry':
 			new = db.duplicate(args['firstSelected'])
-			# This used to call self.pageGrid.insertGridRows()
-			# but that method has been deprecated. Changed to using updateRows(),
-			# but will test later
-			self.pageGrid._gridUpdateRows([new.extract()], insertNew=True)
+			self.pageGrid.insertGridRows([new.extract()])
 		elif what == 'delete_entry':
 			import qshot.api.retire as retire
 			retire.retire('Config', args['selected'])
@@ -100,10 +97,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		self._pageWindows['createEntity'].append(gui)
 
 	def createdConfig(self, entities):
-		# This used to call self.pageGrid.insertGridRows()
-		# but that method has been deprecated. Changed to using updateRows(),
-		# but will test later
-		self.pageGrid._gridUpdateRows(entities, insertNew=True)
+		self.pageGrid.gridUpdater.insertGridRows(entities)
 
 class ConfigWindow(QtGui.QMainWindow):
 	def __init__(self, parent, APPX):

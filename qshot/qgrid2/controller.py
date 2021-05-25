@@ -415,7 +415,7 @@ class Controller(QtCore.QObject):
 			qshot.RAISE_HELL('Controller.load got kwargs %s' % DEPRECATE_KWARGS)
 
 		if inject:
-			new_rows = self.DATA.addRows(data)
+			new_rows = self.DATA.appendRow(data)
 			self._onDisplayDataBuilt(self.DATA)
 			if selectRows:
 				self.viewManager.selectRowsById([x['id'] for x in data])
