@@ -198,7 +198,6 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		extraSpacerLayout.setContentsMargins(10,0,0,0)
 		extraSpacerLayout.addWidget(self.pageManager)
 		self.gui.verticalLayout.addLayout(extraSpacerLayout)
-		self.gui.restartWarningWidget.hide()
 		self.setWindowTitle()
 		self.setWindowIcon(qicons.film.clapper_red.QIcon)
 
@@ -437,6 +436,10 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 
 		def escPressed(*x):
 			self._log.debug('')
+			if hasattr(QtGui.qApp, 'RUNNING_CLICKTEST'):
+				self.gui._toggleClickTestWidget(False)
+				return
+
 			# First see if focused widget has an Escape key handler
 			focused = QtGui.QApplication.focusWidget()
 			if hasattr(focused, 'escapePressed'):
@@ -755,6 +758,9 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 					  'after_shoot_finished','after_shoot_approved'):
 			page = self.pageManager.currentPage()
 			page.reloadWholeShit()
+
+		elif what=='runClickTest':
+			self.gui._toggleClickTestWidget(True)
 
 		else:
 			self.app.execute_command(what, args)

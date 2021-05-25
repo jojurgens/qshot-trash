@@ -101,6 +101,9 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 	def setupUi(self, parent):
 		super(Header, self).setupUi(parent)
 		self.noteCountLabel.hide()
+		self.restartWarningWidget.hide()
+		self.clickAlotWidget.hide()
+		self.clickTestStopButton.clicked.connect(lambda: self._toggleClickTestWidget(False))
 
 		self._setupLoginButton()
 		self._addProjectMenu()
@@ -429,6 +432,18 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 			self.logoButton.setIconSize(QtCore.QSize(60, 50))
 		else:
 			self.logoButton.setIcon(qicons.qvisten.qvisten_logo_black.getQIcon())
+
+	def _toggleClickTestWidget(self, state=None):
+		if state is None:
+			state = self.clickAlotWidget.isVisible()
+
+		self.clickAlotWidget.setVisible(state)
+		QtGui.QApplication.processEvents()
+		if not state:
+			del QtGui.qApp.RUNNING_CLICKTEST
+		else:
+			from qshot.gui import _qt_tests
+			_qt_tests.clickGridTest(self.parent(), 9999999)
 
 
 class ProjectNavBar(object):

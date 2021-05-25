@@ -240,8 +240,11 @@ class DebugMenu(QtGui.QMenu):
 		testingMenu.setTearOffEnabled(True)
 		menu.addMenu(testingMenu)
 
-		qth.makeAction(testingMenu, 'Edit Test',  lambda: runTest('edit', mainWindow))
-		qth.makeAction(testingMenu, 'Click Test', lambda: runTest('click', mainWindow))
+		qth.makeAction(testingMenu, 'Edit Test',
+					   lambda: runTest('edit', mainWindow))
+		qth.makeAction(testingMenu, 'Click Test',
+					   lambda: self.signal_debugMenuCommand.emit('runClickTest', {}),
+		               shortcut = 'Ctrl+Alt+K')
 		testingMenu.addSeparator()
 		qth.makeAction(testingMenu, 'Add Gui Tooltips',
 		               lambda *x: self.addWidgetToolTips(),
@@ -751,8 +754,6 @@ def runTest(what, window):
 		_qt_tests.cycleAllPages(window)
 	elif what=='edit':
 		_qt_tests.editColumnTest(window)
-	elif what=='click':
-		_qt_tests.clickGridTest(window)
 
 def showUsd(parent):
 	"""
