@@ -21,7 +21,7 @@ FUCKFACTOR = True
 MEMORY_LEAK_FIX = True
 
 class Cell(object):
-	"""Placeholder for old deprecated incompetence"""
+	"""Placeholder for old deprecateed incompetence"""
 	def __init__(self, *args, **kwargs):
 		self
 
@@ -64,18 +64,12 @@ class RowDataX(sdict):
 		                  'Store.getGroupValue', 'Grid._beforeLoad', '_mouseReleaseEvent',
 		                  '_ViewBase._mouseReleaseEvent', '_ViewBase.cellUnderMouse',
 		                  'editAssetDescription', '_DragDropMixin._dropEvent'):
-			qshot.RAISE_HELL('caller')
+			caller # breakpoint
 
-		# We need either
 		if index and not item:
 			qshot.RAISE_HELL('index and not item')
-		#if index:
-		#	qshot.RAISE_HELL('index and not item')
 		if not index and not colConfigX:
 			qshot.RAISE_HELL('not index and not columnConfig')
-		#if colConfigX and index:
-		#	if colConfigX != self._rowColumnConfig18.get(index.column()):
-		#		qshot.RAISE_HELL('Got passed wrong colConfigX)')
 
 		if isinstance(colConfigX, basestring):
 			colConfigX = self._rowColumnConfig18.get(colConfigX)
@@ -89,8 +83,8 @@ class RowDataX(sdict):
 
 		if hasattr(colConfigX, 'dataSetter'):
 			# Call the dataSetter method for current row/column
-##			if _TIMING:
-##				tm_ds = time.time()
+			if _TIMING:
+				tm_ds = time.time()
 			cellDataX = colConfigX.dataSetter(item, rowDataX, colConfigX, rowDataX)
 			if _TIMING:
 				_TIMING['Row.dataGetter'][0] += 1
@@ -104,15 +98,17 @@ class RowDataX(sdict):
 				# Damnit, the function returned None. It should have returned
 				# a placeholder, but never mind
 				return (item, colConfigX, rowDataX, columns.EMPTY_CELL)
-##			if cellDataX.get('missingAssets'):
-##				pass # forgot what this is for - somehing on Tag1
-##			else:
-			# Cache the result of the dataSetter method, so that it's only
-			# called once for each row/column. If value is 'deferred_load',
-			# it means data still hasn't loaded for this column, so don't
-			# cache it, and just keep banging this method until it's loaded.
-			if cellDataX['value'] != 'deferred_load':
-				self._rowCachedAttributes18[colConfigX.code] = cellDataX
+
+			if cellDataX.get('missingAssets'):
+				#qshot.RAISE_HELL('missingAssets hack')
+				pass # forgot what this is for
+			else:
+				# Cache the result of the dataSetter method, so that it's only
+				# called once for each row/column. If value is 'deferred_load',
+				# it means data still hasn't loaded for this column, so don't
+				# cache it, and just keep banging this method until it's loaded.
+				if cellDataX['value'] != 'deferred_load':
+					self._rowCachedAttributes18[colConfigX.code] = cellDataX
 			if _TIMING: tt[0] += 1;  tt[1] += time.time()-tm
 			return (item, colConfigX, rowDataX, cellDataX)
 
@@ -230,15 +226,10 @@ class DisplayData(QtCore.QObject):
 		For missing rows, add them to sourceData if `insertNew` is True, or
 		raise ``qshot.exc.ArgumentError``. Matching is done on the id column'
 		"""
-		# fixme: remove updateSourceData argument
-		if not updateSourceData:
-			qshot.RAISE_HELL('updateSourceData')
-
 		self._log.nag2('Update %i rows' % len(rows))
 		if isinstance(rows, dict):
 			qshot.RAISE_HELL('Expected list of dicts')
 			rows = [rows]
-
 		existingRows, newRows = [], []
 		for row in rows:
 			# Match on id to find rows that already exist in grid.

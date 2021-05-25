@@ -99,6 +99,8 @@ class TreeItem(object):
 		return []
 
 	def appendChild(self, item):
+		if not item:
+			item
 		self.childItems.append(item)
 
 	def setStore(self, store):
@@ -119,6 +121,10 @@ class TreeItem(object):
 		self.itemData[column] = value
 		return True # does original Qt method do this?
 
+	def __sourceData(self):
+		assert self.itemRowSourceData is self.rowObject._rowSourceData18
+		return self.itemRowSourceData
+
 	def columnConfig(self, key=None, caller=''):
 		if self.isGroupingRow:
 			return None
@@ -129,7 +135,7 @@ class TreeItem(object):
 			# Qt -1 is not the same as Python -1
 			# is this ever reached?
 			if not qgrid_config.MODELTEST:
-				qshot.RAISE_HELL('TreeItem.data() got colNum %i - should only get 0?' % colNum)
+				print('TreeItem.data() got colNum %i - should only get 0?' % colNum)
 			return None
 		return self.itemData[colNum]
 
