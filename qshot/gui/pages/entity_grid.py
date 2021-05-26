@@ -242,15 +242,15 @@ class GridInject(object):
 		[{'entity_type': 'Shot', 'id': 28272, 'title': 'Foo'},
 		 {'entity_type': 'Shot', 'id': 28277, 'title': 'Barf'}]
 		 """
-		if caller not in ('GridLoader.injectAssets_callback',
-						  'PageGrid.onDataChanged',
-						  'save_refactor.GRID_onDataChanged',
-						  'save_refactor._disgustingCustomColumnHack',
-						  'shot_actions.addAssets',
-						  'slate.Page.slateUpdated',
-						  'slate.Page.takeUpdated',
-						  'saveTask2018'):
-			qshot.RAISE_HELL('updateRows')
+		#if caller not in ('GridLoader.injectAssets_callback',
+		#				  'PageGrid.onDataChanged',
+		#				  'save_refactor.GRID_onDataChanged',
+		#				  'save_refactor._disgustingCustomColumnHack',
+		#				  'shot_actions.addAssets',
+		#				  'slate.Page.slateUpdated',
+		#				  'slate.Page.takeUpdated',
+		#				  'saveTask2018'):
+		#	qshot.RAISE_HELL('updateRows')
 
 		if not isinstance(updatedEntities, (list, tuple)):
 			updatedEntities = [updatedEntities]

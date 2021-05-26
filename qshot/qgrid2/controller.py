@@ -117,7 +117,7 @@ class Controller(QtCore.QObject):
 		         showColumnBorders    = True,
 		         showTree             = True,
 		         showBottomBorder     = True,
-				 showSwitchWidget     = True,
+		         showSwitchWidget     = True,
 
 		         colors = None, # not implemented
 	             dark = True,
