@@ -41,9 +41,9 @@ class PageGrid(qgrid_controller.Controller):
 		assert (isinstance(APPX, qshot.core.application.Application)
 		        or any([x in str(APPX) for x in ('PublishApp', 'QcutApp', 'QshotApp')]))
 
-		# The methods in GridUpdater really belong to the main PageGrid class, but we
+		# The methods in GridInject really belong to the main PageGrid class, but we
 		# keep them in a separate class for the time being
-		self.gridUpdater = GridUpdater(self)
+		self.gridUpdater = GridInject(self)
 
 		self.gridConfig = gridConfig
 		self.page_type = page_type
@@ -167,11 +167,39 @@ class PageGrid(qgrid_controller.Controller):
 		return errlog
 
 
-class GridUpdater(object):
-	_log = loggers.getLogger('qshot.LOADING.GridUpdater')
+class GridInject(object):
+	_log = loggers.getLogger('qshot.LOADING.GridInject')
 	def __init__(self, grid):
 		self.daddyGrid = grid
 
+	def insertGridRows(self, rows, scrollTo=True, highlight=0, selectRows=True):#, selectRows=False, highlight=0):
+		# This really belongs to Controller, but various issues with grid having to
+		# have loaded first and so on.
+		self._log.notice('')
+
+		if not isinstance(rows, (list,tuple)):
+			raise TypeError('39238: Expected list')
+
+		if not all([type(x) is type(rows[0]) for x in rows]):
+			raise TypeError('Elements of rows have different types')
+
+		if any([isinstance(x, dict) for x in rows]):
+			if qshot._QGRID_ENTITY:
+				# by default, row data is just list of dicts. But we support
+				# EntityList as well
+				import qshot.api.entitylist as entitylist # lazy import
+				rows = [entitylist.dict_to_entity(x['entity_type'], x) for x in rows]
+
+		ids = [x['id'] for x in rows]
+		if selectRows is True:
+			selectRows = ids
+		self.daddyGrid.LOADER.fillGrid(rows, inject=True, caller='PageGrid.insertGridRows',
+		                          emit_selection_changed=True, highlight=highlight,
+		                          selectRows=selectRows)
+
+		if scrollTo:
+			self.daddyGrid.scrollToById(ids[0])
+		self.daddyGrid.model().layoutChanged.emit()
 
 	def _updateChildTasks(self, tasks):
 		"""
@@ -179,7 +207,7 @@ class GridUpdater(object):
 		after saving tasks.
 
 		:param list tasks: list of ``TaskEnity`` objects. Tasks are saved by
-		``api_task._create_or_update_DEPRECATED()``, which returns ``TaskEntity`` objects for
+		``api_task.create_or_update()``, which returns ``TaskEntity`` objects for
 		all tasks being updated, including those that have the same value already.
 		"""
 		self._log.debug('_updateChildTasks')#; step/column %s/%s = %s (%s tasks)' % (step, column, value, len(tasks)))
@@ -203,7 +231,7 @@ class GridUpdater(object):
 				row[qshot.RELX+'tasks'].append(newtask)
 			row._rowCachedAttributes18.clear()
 
-	def updateRows(self, updatedEntities, highlight=False, insertNew=False,
+	def updateRows(self, updatedEntities, highlight=False,
 	               caller='', destroyCache=True, blockSignals=False):
 		"""
 		Applies updated data from list of records to corresponding rows.
@@ -214,15 +242,15 @@ class GridUpdater(object):
 		[{'entity_type': 'Shot', 'id': 28272, 'title': 'Foo'},
 		 {'entity_type': 'Shot', 'id': 28277, 'title': 'Barf'}]
 		 """
-		##if caller not in ('GridLoader.injectAssets_callback',
-		##				  'PageGrid.onDataChanged',
-		##				  'save_refactor.GRID_onDataChanged',
-		##				  'save_refactor._disgustingCustomColumnHack',
-		##				  'shot_actions.addAssets',
-		##				  'slate.Page.slateUpdated',
-		##				  'slate.Page.takeUpdated',
-		##				  'saveTask2018'):
-		##	qshot.RAISE_HELL('updateRows')
+		#if caller not in ('GridLoader.injectAssets_callback',
+		#				  'PageGrid.onDataChanged',
+		#				  'save_refactor.GRID_onDataChanged',
+		#				  'save_refactor._disgustingCustomColumnHack',
+		#				  'shot_actions.addAssets',
+		#				  'slate.Page.slateUpdated',
+		#				  'slate.Page.takeUpdated',
+		#				  'saveTask2018'):
+		#	qshot.RAISE_HELL('updateRows')
 
 		if not isinstance(updatedEntities, (list, tuple)):
 			updatedEntities = [updatedEntities]
@@ -234,11 +262,12 @@ class GridUpdater(object):
 					qshot.RAISE_HELL('TASKS/ASSETS')
 
 		self._log.debug('updateRows (%i entities), caller: %s' % (len(updatedEntities), caller))
-		self.daddyGrid.DATA.updateRows(updatedEntities, insertNew=insertNew)
+		self.daddyGrid.DATA.updateRows(updatedEntities)
 ##		sourceData = self.daddyGrid.sourceData()
 
-	## Deleted GridUpdater.updateRows_OLD_STYLE()
+	## Deleted GridInject.updateRows_OLD_STYLE()
 	##  last seen in a74e5548fc3f0e7fb499d387faa53d1e68632af3 - last changed May 2018
+
 	def updateThumbnail(self, id, thumbnail):
 		row = {'id': id}
 		if isinstance(thumbnail, basestring):
@@ -247,7 +276,7 @@ class GridUpdater(object):
 		else:
 			row['_thumbnail'] = str(thumbnail)
 			row['thumbnail'] = thumbnail
-		self.daddyGrid._updateRowsOnControllerDEPRECATED([row]) # pretty much only use of this method on Controller
+		self.daddyGrid._updateRowsOnController([row]) # pretty much only use of this method on Controller
 		self.daddyGrid.VIEW.delegates['thumbnail']._loadedPixmaps.clear()
 
 	def injectColumn2017(self, key, new_data, caller, highlight=NotImplemented):
@@ -282,10 +311,10 @@ class GridUpdater(object):
 			key = qshot.RELX+key
 		for id, value in new_data.items():
 			dataNewStyle.append({'id': id, key: value})
-		self.daddyGrid.DATA._dataUpdateRows(dataNewStyle)
+		self.daddyGrid.DATA.updateRows(dataNewStyle)
 		return
 
-	## Deleted GridUpdater.__injectColumn2017_OLD_STYLE()
+	## Deleted GridInject.__injectColumn2017_OLD_STYLE()
 	##  last seen in a74e5548fc3f0e7fb499d387faa53d1e68632af3 - last changed May 2018
 
 

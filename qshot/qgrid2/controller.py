@@ -95,7 +95,9 @@ class Controller(QtCore.QObject):
 
 	             overrideSavedGrouping = False, # grouping branch only
 	             defaultGrouping = None,
-	             defaultSortColumn = None,
+
+	             sort2016 = None,
+	             defaultSorting = None,
 
 	             instaLoadThumbnails   = False,
 		         alternatingRowColors = _qgrid_config.delegate_defaults['alternatingRowColors'],
@@ -115,7 +117,7 @@ class Controller(QtCore.QObject):
 		         showColumnBorders    = True,
 		         showTree             = True,
 		         showBottomBorder     = True,
-				 showSwitchWidget     = True,
+		         showSwitchWidget     = True,
 
 		         colors = None, # not implemented
 	             dark = True,
@@ -129,12 +131,7 @@ class Controller(QtCore.QObject):
 	             logName = '',
 	             **swallow
 		         ):
-		"""
-		defaultSorting - tuple of (columnName, asc/desc) or just column name.
-		This is used if no sort column has been saved to preferences
 
-		showSwitchWidget - Show the toolbar buttons for selecting grid view, sorting etc
-		"""
 		self._log.debug('Init Grid controller (%s)' % objectName2018)
 		self.DICT = self.__dict__
 		super(Controller, self).__init__(parent)
@@ -187,7 +184,8 @@ class Controller(QtCore.QObject):
 
 		    #'grouping2016': grouping2016,
 		    'defaultGrouping': defaultGrouping,
-		    'defaultSortColumn': defaultSortColumn,
+		    'sort2016': sort2016,
+		    'defaultSorting': defaultSorting,
 
 		    'config_page':config_page,
 		    'focusShit':  focusShit,
@@ -210,7 +208,7 @@ class Controller(QtCore.QObject):
 				'showGridLines': showGridLines,
 				'showColumnBorders': showColumnBorders,
 				'showTree': showTree,
-				'showBottomBorder': showBottomBorder
+				'showBottomBorder': showBottomBorder,
 			}
 		}
 		self.savedSettings = _qgrid_preferences.GridPreferences(self)
@@ -416,7 +414,7 @@ class Controller(QtCore.QObject):
 			qshot.RAISE_HELL('Controller.load got kwargs %s' % DEPRECATE_KWARGS)
 
 		if inject:
-			new_rows = self.DATA.addRows(data)
+			new_rows = self.DATA.appendRow(data)
 			self._onDisplayDataBuilt(self.DATA)
 			if selectRows:
 				self.viewManager.selectRowsById([x['id'] for x in data])
@@ -473,33 +471,7 @@ class Controller(QtCore.QObject):
 				self.VIEW._emitSelectionChange('after', caller='Controller._onDisplayDataBuilt')
 			self._initialLoadDone = True
 
-	def updateRows(self, rowData, insertNew=False, selectNewRows=True,
-				   highlight=False, caller='', emitSelectionChanged=None):
-		"""
-		Applies updated data from list of row data to corresponding grid rows.
-		Rows that aren't already displayed are inserted i ``insertNew` is True. Only columns
-		specified in each ``rowData`` entry are modified - the rest
-		are left untouched.
-		"""
-		# FixMe: This fails if grid doesnt hav any rows already
-		self._log.debug('updateRows (%i entities), caller: %s' % (len(rowData), caller))
-		if not self.DATA:
-			raise Exception('No data loaded')
-		if not isinstance(rowData, (list, tuple)):
-			rowData = [rowData]
-
-		newRows, existingRows = self.DATA._dataUpdateRows(rowData, insertNew=insertNew)
-		if newRows:
-			self._onDisplayDataBuilt(self.DATA)
-			ids = [x['id'] for x in newRows]
-			self.scrollToById(ids)
-			if emitSelectionChanged is None:
-				emitSelectionChanged = True
-			self._slectRowsById(ids, emitSelectionChanged=True)
-
-	_gridUpdateRows = updateRows
-
-	def _updateRowsOnControllerDEPRECATED(self, rows, insertNew=False, refreshModel=True):
+	def _updateRowsOnController(self, rows, insertNew=False, refreshModel=True):
 		"""Not much used - pretty much only when adding thumbnails"""
 		currentSelection = [x['id'] for x in self.selectedData()]
 		if not self.DATA:
@@ -511,7 +483,7 @@ class Controller(QtCore.QObject):
 			else:
 				self.load(rows)
 				return
-		new, updated = self.DATA._dataUpdateRows(rows, insertNew)
+		new, updated = self.DATA.updateRows(rows, insertNew)
 		# For rows that exist in grid, inject passed data into each row's source data.
 		# For missing rows, add them to sourceData if `insertNew` is True, or
 		#raise an exception. Matching is done on the id column
@@ -569,46 +541,35 @@ class Controller(QtCore.QObject):
 		return self.grouping2018.groupConf18
 
 	def getSort(self):
+		self._log.nag('%s - Get sort' % self._logName)
 		if hasattr(self, 'MODEL'):
 			self._log.nag('%s - Get sort 1' % self._logName)
 			return self.MODEL.modelSortConfig
 
-		config = None
-		if self.savedSettings.sortColumn:
-			self._log.nag('%s - Get sort 3' % self._logName)
-			if 'direction' not in self.savedSettings.sortColumn:
-				qshot.RAISE_HELL('direction missing from saved sortConfig')
-				self.savedSettings.sortColumn['direction'] = Qt.AscendingOrder
-			#sortConfig['name'], sortConfig['direction'] =
-			config = self.savedSettings.sortColumn
-		elif self.gridConfig['defaultSortColumn']:
-			config = self.gridConfig['defaultSortColumn']
-		else:
-			# No sorting saved or passed, figure out default sort
-			for sortKey in ('code', 'name', 'Name', 'id', 'created_at'):
-				if sortKey in self.COLUMNS.getColumnNames():
-					config = sortKey
+		if 'SORT_FIELD' in self.COLUMNS: # AHCK
+			self._log.nag('%s - Get sort 2' % self._logName)
+			return {'name': 'SORT_FIELD',
+			        'num': self.COLUMNS.get('SORT_FIELD')['num'],
+			        'direction': Qt.AscendingOrder}
 
-		direction = Qt.AscendingOrder
-		if isinstance(config, dict):
-			name, direction = config['name'], config['direction']
-		elif isinstance(config, (list, tuple)):
-			name = config[0]
-			if isinstance(config[1], basestring):
-				if config[1].lower() in ('desc', 'descending'):
-					direction = Qt.DescendingOrder
-			else:
-				direction = config[1]
-		elif config:
-			name = config
+		if self.savedSettings.sort2016:
+			self._log.nag('%s - Get sort 3' % self._logName)
+			if 'direction' not in self.savedSettings.sort2016: # PySide2 issue
+				self._log.warn('direction missing from saved sortConfig')
+				self.savedSettings.sort2016['direction'] = Qt.AscendingOrder
+			return self.savedSettings.sort2016
 		else:
-			name
-		config2 = {
-			'name': name,
-			'num': self.COLUMNS.get(name)['num'] if name else 0,
-			'direction': direction
-			}
-		return config2
+			for sortKey in ('code', 'name', 'Name'):
+				if sortKey in self.COLUMNS.getColumnNames():
+					colnum = self.COLUMNS.get(sortKey)['num']
+					self._log.debug('do initial model sort by %s/%i' % (sortKey,colnum))
+					return  {'name': sortKey,
+					         'num': self.COLUMNS.get(sortKey)['num'],
+					         'direction':Qt.AscendingOrder}
+		self._log.nag('%s - Get sort 4' % self._logName)
+		return {'name':None,
+		        'num': 0,
+		        'direction': Qt.AscendingOrder}
 
 	def refreshGrouping(self):
 		pass

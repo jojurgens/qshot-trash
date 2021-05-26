@@ -206,6 +206,7 @@ class EntityPage(object):
 	             viewLayout_box = True,
 	             viewLayout_card = True,
 	             has_toolbar = True,
+	             has_toolBar = True,
 
 	             # Various settings whose defaults will be set based on entity type
 	             # (for example, the Shot page has notes, while other pages may not)
@@ -395,6 +396,14 @@ class EntityPage(object):
 		##self.widget.signal_widgetShown.connect(self._onShow)
 
 	def __grid(self): pass
+
+	def _updateGridRowsFromPage(self, updatedEntities, highlight=False,
+								caller='', destroyCache=True, blockSignals=False):
+		args = locals().copy(); args.pop('self')
+		updater = self.PANELS._mainGrid().gridUpdater
+		from qshot.gui.pages.entity_grid import GridInject
+		isinstance(updater, GridInject) # navigation helper
+		updater.updateRows(**args)
 
 	def reloadWholeShit(self):
 		"""Reload grid and sub tabs. I think this is implemented in a million ways,

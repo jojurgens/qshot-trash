@@ -110,7 +110,7 @@ def get_activities(project_id=None, step_actitivies=None, entity_type='',
 
 	for ac in activities:
 		if ac['qs_step'] in (None, '', '-none'):
-			ac
+			qshot.RAISE_HELL('Activity has no step')
 		else:
 			ac['step_obj'] = steps[ac['qs_step']]
 
@@ -195,6 +195,12 @@ def set_qshot_values():
 			print(stmnt)
 
 
+##from qshot import api
+##users = api.execute_query('SELECT shortname, fm FROM User WHERE fm IS NOT NULL')
+##users = dict((x['fm'], x['shortname']) for x in users)
+##for fm, shortname in users.items():
+##	print("UPDATE qa_hours SET qs_username='%s' WHERE `sheet_employee ID`=%i;" % (shortname, fm))
+
 """
 if __name__=='__main__':
 	projects = execute_fm_query('SELECT name, id FROM qa_projects')
@@ -204,16 +210,15 @@ if __name__=='__main__':
 			print("UPDATE qa_activities SET qs_projectname='%s' WHERE project_id=%i;" % (prname.encode("utf8"), fm))
 		except:
 			pass
-"""
 
-##from qshot import api
-##projects = api.execute_query('SELECT code, fm FROM Project WHERE fm IS NOT NULL')
-##projects = dict((x['fm'], x['code']) for x in projects)
-##for fm, prname in projects.items():
-##	print("UPDATE qa_activities SET qs_projectname='%s' WHERE project_id=%i;" % (prname, fm))
+from qshot import api
+projects = api.execute_query('SELECT code, fm FROM Project WHERE fm IS NOT NULL')
+projects = dict((x['fm'], x['code']) for x in projects)
+for fm, prname in projects.items():
+	print("UPDATE qa_activities SET qs_projectname='%s' WHERE project_id=%i;" % (prname, fm))
+	print("UPDATE qa_hours SET qs_projectname='%s' WHERE project_id=%i;" % (prname, fm))
 
 
-"""
 UPDATE qa_activities SET qs_projectname='-none' WHERE qs_projectname IS NULL OR qs_projectname='';
 UPDATE qa_activities SET qs_entity_type='-none' WHERE qs_entity_type IS NULL OR qs_entity_type='';
 UPDATE qa_activities SET qs_asset_type='-none' WHERE qs_asset_type IS NULL OR qs_asset_type='';

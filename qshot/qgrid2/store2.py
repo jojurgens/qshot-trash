@@ -42,17 +42,17 @@ class RowStore(object):
 				               len(displayData) if displayData is not None else None))
 		self.displayData = displayData
 		self.columns = columns
-		#self.columnNames = self.columns.getColumnNames()
-		#self.savedSettings = savedSettings
+		self.columnNames = self.columns.getColumnNames()
+		self.savedSettings = savedSettings
 
 		if items:
 			self.items = items
 		else:
 			self.items = self.createItems()
-##		try:
-##			self.items_by_id = dict((x.itemRowSourceData['id'], x) for x in self.items)
-##		except:
-##			qshot.RAISE_HELL('Row data missing id column')
+		try:
+			self.items_by_id = dict((x.itemRowSourceData['id'], x) for x in self.items)
+		except:
+			qshot.RAISE_HELL('Row data missing id column')
 
 	def clear(self):
 		self._log.debug('')
@@ -61,7 +61,7 @@ class RowStore(object):
 	def createItems(self):
 		self._log.debug('')
 		items = [] # create treeItems from displayData
-		##isGroupingRow = False
+		isGroupingRow = False
 		for i, rowObject in enumerate(self.displayData):
 			if _TIMING:
 				tm = time.time()
@@ -75,11 +75,11 @@ class RowStore(object):
 				tm = time.time()
 
 			item.rowObject = rowObject
-			item.isGroupingRow = False
-			##if isGroupingRow:
-			##	qshot.RAISE_HELL('createItems>isGroupingRow')#item.groupSortValue = groupSortValue
+			item.isGroupingRow = isGroupingRow
+			if isGroupingRow:
+				qshot.RAISE_HELL('createItems>isGroupingRow')#item.groupSortValue = groupSortValue
 
-			##item.rowObject = rowObject
+			item.rowObject = rowObject
 			item.itemRowSourceData = rowObject._rowSourceData18
 			items.append(item)
 			if _TIMING:
@@ -156,8 +156,11 @@ class RowStore(object):
 		sortedList.extend(sortedList_None)
 		self.items = sortedList
 
+class MainRowStore(RowStore):
+	pass
 
-class GroupingStore(object): # inited by Model.setupModelData()
+
+class GroupingStore(object):
 	_log = loggers.getLogger(__name__+'.GroupingStore')
 	_logTime = loggers.getLogger(__name__+'.GroupingStore-time')
 	_log.setLevel(LOGLEVELS['store'])
@@ -181,23 +184,23 @@ class GroupingStore(object): # inited by Model.setupModelData()
 		self.mainStore = None
 		self.savedSettings = savedSettings
 		self.rows = {}
+
 		if displayData and not lazy:
 			self.load()
-##		else:
-##			qshot.RAISE_HELL('nogg')
 
 	def load(self):
 		self._log.debug('')
-		self.mainStore = RowStore(None, self.DATA, self.COLUMNS, self.savedSettings)
+		self.mainStore = MainRowStore(None, self.DATA, self.COLUMNS, self.savedSettings)
 
-		if not self.modelGroupBy2: # No grouping, so just use this mainStore for all rows. This hould probably be done upstairs by Model.setupModelData
+		if not self.modelGroupBy2:
 			self.rootItem.setStore(self.mainStore)
 		else:
 			self.setupGrouping()
+		_ROOTITEM = self.rootItem # debug
+		_ROOTITEM
 
 	def groupStoreSort(self, parent, numcol, direction, is_summary_column=False,
 	                   sortConfigRefactoring=None):
-		# also called by flat grids
 		self._log.debug('')
 		tm = time.time()
 		assert parent is self.rootItem
@@ -209,7 +212,8 @@ class GroupingStore(object): # inited by Model.setupModelData()
 			self.rootItem._store.items = sortGroups
 			##print('Original:\n' + '\n'.join(['%s (groupSort: %s)' % (x, x.groupSortValue)
 			##                                for x in groupsOnThisLevelMyGod]))
-			##print('Sorted:\n' + '\n'.join(['%s (groupSort: %s)' % (x, x.groupSortValue) for x in sortGroups]))
+			##print('Sorted:\n' + '\n'.join(['%s (groupSort: %s)' % (x, x.groupSortValue)
+			##                                for x in sortGroups]))
 
 			# Sort the children in each group.
 			self._sortGroupChildren(parent, numcol, direction, is_summary_column)
@@ -223,7 +227,7 @@ class GroupingStore(object): # inited by Model.setupModelData()
 		return True
 
 	def _sortGroupChildren(self, parent, numcol, direction, is_summary_column):
-		"""Sort the children in each group. Not used by flat grids"""
+		"""Sort the children in each group. """
 		self._log.debug('')
 		items = parent.childItems
 		##if all([isinstance(child, qgrid_model.GroupItem) for child in items]
@@ -245,14 +249,14 @@ class GroupingStore(object): # inited by Model.setupModelData()
 		self._log.info('')
 		tm_total = time.time()
 		parents = [self.rootItem]
+		# flatGroupList contains all groups, including subgroups inside groups, in a single, flat hierarchy
 		tm = time.time()
-		# flatGroupList contains all groups, including subgroups inside groups,
-		# in a single, flat hierarchy
 		self.flatGroupList = _FlatGroupList(self.mainStore.items, self.modelGroupBy2, self.COLUMNS)
 		self._logTime.info('setupGrouping > setupGrouping {0:.2f} sec'.format(time.time()-tm))
 
-		topGroups = [g for g in self.flatGroupList.groups.values()
-					 if g['groupLevel']==0]
+		_FLAT_GROUPS = self.flatGroupList.groups # debug
+
+		topGroups = [g for g in self.flatGroupList.groups.values() if g['groupLevel']==0]
 		tm = time.time()
 		for group in topGroups:#[g for g in groups.values()]:# if g['groupLevel']==0]:
 			# SINGLE LEVEL
@@ -284,27 +288,26 @@ class GroupingStore(object): # inited by Model.setupModelData()
 						  'groupValue': 'prop',
 						  'group_columnName': 'type',
 						  'hello': 'je393j3'},
-				'children': {'|type-prop|status-final': {
-				                'groupLevel': 1,
-								'hasChildGroups': False,
-								'key': '|type-prop|status-final',
-								'parent': None,
-								'value': 'final',
-								'debug': {'groupSortValue': 'final',
-										  'groupValue': 'final',
-										  'group_columnName': 'status'},
-								'children': {145432192L: "<qshot.qgrid2.model.TreeItem object at 0x0000000008AB1E80>"},
-								},
+				'children': {'|type-prop|status-final': {'groupLevel': 1,
+						                                  'hasChildGroups': False,
+						                                  'key': '|type-prop|status-final',
+						                                  'parent': None,
+						                                  'value': 'final',
+						                                  'debug': {'groupSortValue': 'final',
+						                                            'groupValue': 'final',
+						                                            'group_columnName': 'status'},
+						                                  'children': {145432192L: "<qshot.qgrid2.model.TreeItem object at 0x0000000008AB1E80>"},
+						                                  },
 						     '|type-prop|status-in progress': {
-				                    'groupLevel': 1,
-									'hasChildGroups': False,
-									'key': '|type-prop|status-in progress',
-									'parent': None,
-									'value': 'in progress',
-									'debug': {'groupSortValue': 'in progress',
-											  'groupValue': 'in progress',
-											  'group_columnName': 'status'},
-									'children': {145432360L: "<qshot.qgrid2.model.TreeItem object at 0x0000000008AB1F28>"}}}}"""
+						                                        'groupLevel': 1,
+						                                        'hasChildGroups': False,
+						                                        'key': '|type-prop|status-in progress',
+						                                        'parent': None,
+						                                        'value': 'in progress',
+						                                        'debug': {'groupSortValue': 'in progress',
+						                                                  'groupValue': 'in progress',
+						                                                  'group_columnName': 'status'},
+						                                        'children': {145432360L: "<qshot.qgrid2.model.TreeItem object at 0x0000000008AB1F28>"}}}}"""
 			if _TIMING:
 				tmg = time.time()
 			groupItem = self._createGroupItem(group, self.rootItem, caller)
@@ -317,7 +320,7 @@ class GroupingStore(object): # inited by Model.setupModelData()
 		if _TIMING:
 			_TIMING['GroupingStore 1z setupGrouping total'] = time.time()-tm_total
 
-	def _createGroupItem(self, groupDefinition, parentItem, caller): #
+	def _createGroupItem(self, groupDefinition, parentItem, caller):
 		"""Called by setupGrouping(). Also calls itself recursively when making subGroups."""
 		if LOGLEVELS['store._createGroupItem']:
 			self._log.nag2('_createGroupItem: %s (%s)' % (groupDefinition, self))
@@ -399,7 +402,7 @@ class GroupingStore(object): # inited by Model.setupModelData()
 ####			for c in children_sorted: # sort here?
 ####				groupItem.appendChild(c)# = groupDefinition['children'].values()
 	def _doCreateGroupItem(self, groupDefinition, childItems):
-		if LOGLEVELS['store._doCreateGroupItem']: # multi level grouping only?
+		if LOGLEVELS['store._doCreateGroupItem']:
 			self._log.nag('')
 		if _TIMING:
 			tm = time.time()
@@ -427,6 +430,7 @@ class GroupingStore(object): # inited by Model.setupModelData()
 					colNiceName = self.COLUMNS.get(GROUP_COLNAME.split('/')[0]).nicename
 				else:
 					colNiceName = self.COLUMNS.get(GROUP_COLNAME).nicename
+
 				groupText = '%s: <b>%s</b> - %s %s' % (colNiceName, grp['value'], count, itemType)
 				del colNiceName
 			groupText += frames_seconds
@@ -546,7 +550,7 @@ class _FlatGroupList(object):
 					   'parent': None,
 					   'value': 'b'},}
 		"""
-		# multi level grouping only?
+
 		if LOGLEVELS['store._createGroupEntry']:
 			self._log.nag2('')
 		if _TIMING:
@@ -603,8 +607,8 @@ class _FlatGroupList(object):
 
 	def getGroupValue(self, GROUP_COLNAME, item):
 		""" setupModelData > GROUP_ROWS > _createGroupEntry (recursive) > getGroupValue"""
-		if LOGLEVELS['store._createGroupEntry']:self._log.nag2('')
-		# multi level grouping only?
+		if LOGLEVELS['store._createGroupEntry']:
+			self._log.nag2('')
 		isinstance(item, qgrid_model.TreeItem)
 		if 'task:' in GROUP_COLNAME:
 			colName, attr = GROUP_COLNAME.split('/')
@@ -703,7 +707,5 @@ def _groupHeader_entity_type(items):
 		if sourcedata.get('entity_type'):
 			entity_types.append(sourcedata['entity_type'])
 	if len(set(entity_types))==1:
-		if entity_types[0]=='TaskWork':
-			return 'entry' if len(items)==1 else 'entries'
 		return entity_types[0].lower()+s
 	return 'item'+s

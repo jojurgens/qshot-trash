@@ -129,7 +129,7 @@ class GridLoader(object):
 			# Load results in grid
 			if injectRows2018: #entity_list[0]['task']
 				# breakpoint 2018-09-20
-				self.daddyGrid._updateRowsOnControllerDEPRECATED(entity_list, insertNew=True)
+				self.daddyGrid._updateRowsOnController(entity_list, insertNew=True)
 			else:
 				self.fillGrid(entity_list,
 				              caller='PageGrid.load',
@@ -573,8 +573,7 @@ class GridLoader(object):
 		else:
 			self.daddyGrid.gridUpdater.injectColumn2017('location', locations, 'GridLoader.injectAssets_callback')
 
-		self.daddyGrid._gridUpdateRows(inject.values(),
-									   caller='GridLoader.injectAssets_callback')
+		self.daddyGrid.gridUpdater.updateRows(inject.values(), caller='GridLoader.injectAssets_callback')
 		self.daddyGrid.refreshGrouping()
 		self.daddyGrid.signal_delayedLoad.emit('assets', data)
 
@@ -621,8 +620,8 @@ class GridLoader(object):
 				placeholderData['id'] = ent['id']
 				inject[ent['id']] = placeholderData
 
-		self.daddyGrid._gridUpdateRows(inject.values(),
-									   caller='GridLoader.injectAssets_callback')
+
+		self.daddyGrid.gridUpdater.updateRows(inject.values(), caller='GridLoader.injectAssets_callback')
 		self.daddyGrid.refreshGrouping()
 		self.daddyGrid.signal_delayedLoad.emit('slates', data) # doesnt do anything, only used by ShotForm
 
@@ -753,7 +752,7 @@ class GridLoader(object):
 		# Simplified 2020
 		grid._selectedRowIds = [x['id'] for x in grid.selectedData()]
 		if sorted(grid._selected_rows) != sorted(grid._selectedRowIds):
-			qshot.RAISE_HELL('preserve row selection mismatch')
+			print('qshot.RAISE_HELL 2021 preserve row selection mismatch')
 
 		if clear:
 			# Clear grids. If loading incrementally in the future, this may not

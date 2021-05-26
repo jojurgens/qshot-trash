@@ -38,7 +38,7 @@ class QClockWindow(QtGui.QMainWindow):
 
 		self.centralWidget = QtGui.QWidget(self)
 		self.setCentralWidget(self.centralWidget)
-		self.mainLayout = QtGui.QVBoxLayout(self)
+		self.mainLayout = QtGui.QVBoxLayout()
 		self.centralWidget.setLayout(self.mainLayout)
 		self.mainLayout.setContentsMargins(0,0,0,0)
 		self.centralWidget.setContentsMargins(0,0,0,0)
@@ -52,7 +52,7 @@ class QClockWindow(QtGui.QMainWindow):
 			self.header.ui.widget.setFixedHeight(80)
 		else:
 			self._setupHeader()
-		self.setWindowTitle(u'TripleQ - © Cyberdyne Systems 1997')
+		self.setWindowTitle(u'TripleQ - © Cyberdyne Systems 1997 (Qshot %s)' % qshot.__version__)
 		self.setWindowIcon(qicons.launcher.clock.QIcon)
 
 		self.innerLayout = QtGui.QVBoxLayout()
@@ -171,6 +171,17 @@ class QClockWindow(QtGui.QMainWindow):
 	def submit(self):
 		from qshot.qt.widgets.dialogs import TextDialog, showTraceback
 		from qshot.apps.fmsync.sync_hours import ShitShakerSync
+
+		total = sum([(t['hours'] or 0) for t in self.page.ENTITY_LIST2])
+		if total >= 9:
+			reply = QtGui.QMessageBox.question(self,
+											   'Working too hard?',
+											   ("You have logged %.1f hours today."
+												"\nAre you sure this number is correct?" % total),
+											   QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+											   QtGui.QMessageBox.Yes)
+			if reply==QtGui.QMessageBox.No:
+				return
 		try:
 			syncer = ShitShakerSync(self._user['id'], self._date)
 		except Exception as err:
@@ -273,7 +284,14 @@ class SummaryWidget(QtGui.QWidget):
 
 		if tasks:
 			totaTotal = sum([(t['hours'] or 0) for t in tasks])
-			self.ui.l_total.setText('Total: %.1f hrs' % totaTotal)
+			if totaTotal < 8:
+				color = ''
+			elif totaTotal < 12:
+				color = '<font color=orange>'
+			else:
+				color = '<font color=red>'
+
+			self.ui.l_total.setText('Total: %s%.1f hrs' % (color, totaTotal))
 		else:
 			self.ui.l_total.setText('')
 

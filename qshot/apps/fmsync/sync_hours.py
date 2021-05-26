@@ -405,7 +405,7 @@ class FilemakerData(object):
 		if not DRY_RUN:
 			_log1('Inserted row %i' % self.hours_row['id'])
 
-	def update_row(self, hours, comment):
+	def update_row(self, hours=None, comment=None):
 		"""
 		("UPDATE `qa_hours` SET `sheet_day {day:02}` = {hours},"
 				   " `sheet_day {day:02} text` = '{comment}'"

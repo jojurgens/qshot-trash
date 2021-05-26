@@ -13,12 +13,8 @@ class CustomPagesMenu(QtGui.QMenu):
 	def __init__(self, parent, header):
 		super(CustomPagesMenu, self).__init__(parent)
 		self._header = header
-		if qshot.QCLOCK_HACK:
-			qth.makeAction(self, 'TimeLogs',
-				lambda: self._setPageHack('TaskWork', None))
-			qth.makeAction(self, 'Qore Activities',
-				lambda: self._setPageHack('Qa_activities', None))
-##						 #qshot.config.projects.default_projects['NO_PROJECT']))
+		qth.makeAction(self, 'TimeLogs',
+			lambda: self._setPageHack('TaskWork', None))
 
 		qth.makeAction(self, 'KMB Unit Setup',
 	                   lambda: self._setPageHack('SmUnitSetup', None))
@@ -46,10 +42,16 @@ class CustomPagesMenu(QtGui.QMenu):
 ##		qth.makeAction(self, 'Blender Assets',
 ##				       lambda: self._setPageHack('Asset',
 ##				                            CONFIG.default_projects['assetlib_demo']))
-##		self.addSeparator()
-##
-##		qth.makeAction(self, 'Bug Reports',
-##				       lambda: self._setPageHack('Ticket', None))
+
+		self.addSeparator()
+		#fmMenu = QtGui.QMenu(self)
+		#fmMenu.setTitle('FileMaker Debug')
+		#self.addMenu(fmMenu)
+		fmMenu = self
+		qth.makeAction(fmMenu, 'Qore Activities',
+			lambda: self._setPageHack('Qa_activities', None))
+		qth.makeAction(fmMenu, 'Qore Hours',
+			lambda: self._setPageHack('Qa_hours', None))
 
 		qth.makeAction(self, 'Api Documentation',
 				       lambda: self._setPageHack('api_docs', False, newStyleCustomPage2017=True))

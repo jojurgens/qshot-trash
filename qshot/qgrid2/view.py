@@ -388,7 +388,7 @@ class _DragDropMixin(QtCore.QObject):
 		totalSize = (thumb1.width() + (offsetIncrease_X * (count-1)),
 	                 thumb1.height() + (offsetIncrease_Y * (count-1)))
 
-		image = QtGui.QImage(r"C:\qvisten_pipeline\qshot-dev\icons\gui\transparent.png")
+		image = QtGui.QImage(qicons.gui.transparent)
 		image = image.scaled(*totalSize)
 
 		painter = QPainter()
@@ -1604,7 +1604,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 			elif col.get('delegate')=='ProgressBar':
 				delegate = delegates.ProgressBarDelegate(**args)
 
-			elif col['datatype'] == ('int', 'id'):
+			elif col['datatype'] == 'int':
 				delegate = delegates.SpinBoxDelegate(**args)
 
 			elif col['datatype'] == 'float':

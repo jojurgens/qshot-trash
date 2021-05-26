@@ -229,8 +229,6 @@ class ViewManager(object):
 		if swallow:
 			qshot.RAISE_HELL('wrong arguments to selectRowsById')
 			emitSelectionChanged = swallow['emit_selection_changed']
-		if isinstance(ids, (int, long)):
-			ids = [ids]
 		model = self.currentView.model()
 		indexes = []
 		if not all([isinstance(x, QtCore.QModelIndex) for x in ids]):
