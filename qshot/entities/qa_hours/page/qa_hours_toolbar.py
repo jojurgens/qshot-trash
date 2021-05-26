@@ -1,0 +1,7 @@
+from qshot import loggers2 as loggers
+from qshot.gui import toolbar3
+from qshot.entities.taskwork.page.taskwork_create import MegaNiceWidget
+
+class ToolBar(toolbar3.ToolBar):
+	page_type = 'Qa_hours'
+	_log = loggers.getLogger(__name__+'.ToolBar')

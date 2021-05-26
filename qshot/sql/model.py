@@ -2164,12 +2164,15 @@ from sqlalchemy import DECIMAL, Date, TIMESTAMP, text
 ALTER TABLE `qshot4`.`qa_activities` ADD COLUMN `qs_projectname` VARCHAR(64) DEFAULT '' NULL AFTER `qs_asset_type`,
                                      ADD COLUMN `created_by_str` VARCHAR(64) NULL AFTER `qs_projectname`,
 									 ADD COLUMN `updated_at` VARCHAR(64) NULL AFTER `created_by_str`,
-									 ADD COLUMN `retired` TINYINT(1) NULL AFTER `updated_at`,
+									 ADD COLUMN `retired` TINYINT(1) DEFAULT 0 NULL AFTER `updated_at`,
 									 ADD COLUMN `created_by_id` INT(11) NULL AFTER `retired`,
 									 ADD COLUMN `updated_by_id` INT(11) NULL AFTER `created_by_id`,
 									 ADD COLUMN `code` VARCHAR(1) NULL AFTER `updated_by_id`,
 									 ADD COLUMN `updated_by_str` VARCHAR(1) NULL AFTER `code`,
 									 ADD COLUMN `created_at` DATETIME NULL AFTER `updated_by_str`;
+ALTER TABLE `qshot4`.`qa_activities` ADD COLUMN `qs_projectname` VARCHAR(64) NULL AFTER `qs_asset_type`;
+ALTER TABLE `qshot4`.`qa_activities` ADD COLUMN `code` VARCHAR(63) NULL AFTER `qs_projectname`;
+
 """
 class Qa_activities(Base, DeclarativeBase):
 	__tablename__ = 'Qa_activities'
@@ -2198,7 +2201,7 @@ class Qa_activities(Base, DeclarativeBase):
 	qs_step             = sq.Column(sq.String(16,))
 
 class Qa_hours(Base, DeclarativeBase):
-	__tablename__ = 'qa_hours'
+	__tablename__ = 'Qa_hours'
 	created           = sq.Column(TIMESTAMP, nullable=False)#, server_default=text("current_timestamp()"))
 	sheet_month       = sq.Column(INTEGER(11))
 	sheet_activity_ID = sq.Column('sheet_activity ID', INTEGER(11))
@@ -2216,6 +2219,8 @@ class Qa_hours(Base, DeclarativeBase):
 	billable          = sq.Column(INTEGER(11), comment=u'1 means yes & 0 means no')
 	project_id        = sq.Column(INTEGER(11))
 	sheet_flag        = sq.Column(INTEGER(1))
+	qs_projectname      = sq.Column(sq.String(32))
+	qs_username      = sq.Column(sq.String(64))
 
 for i in range(1, 32):
 	column = sq.Column('sheet_day %i' % i, DECIMAL(11, 2))
