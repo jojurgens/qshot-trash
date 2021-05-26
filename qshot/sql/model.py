@@ -2171,33 +2171,62 @@ ALTER TABLE `qshot4`.`qa_activities` ADD COLUMN `qs_projectname` VARCHAR(64) DEF
 									 ADD COLUMN `updated_by_str` VARCHAR(1) NULL AFTER `code`,
 									 ADD COLUMN `created_at` DATETIME NULL AFTER `updated_by_str`;
 """
-# ALTER TABLE `qshot4`.`qa_activities` ADD COLUMN `code` VARCHAR(1) NULL AFTER `updated_by_id`;
-if not os.getenv('RUNNING_UNITTEST'):
-	class Qa_activities(Base, DeclarativeBase):
-		__tablename__ = 'Qa_activities'
+class Qa_activities(Base, DeclarativeBase):
+	__tablename__ = 'Qa_activities'
 
-		id                  = sq.Column(INTEGER(11), primary_key=True)
-		created             = sq.Column(TIMESTAMP, nullable=False, server_default=text("current_timestamp()"))
-		project_id          = sq.Column(INTEGER(11))
-		Name                = sq.Column(sq.String(1000, u'utf8mb4_danish_ci'))
-		Number              = sq.Column(INTEGER(11))
-		Starting_date       = sq.Column('Starting date', Date, comment=u'Not used in any part yet')
-		Ending_date         = sq.Column('Ending date', Date, comment=u'Not used in any part yet')
-		Billable            = sq.Column(INTEGER(11), comment=u'0 means not billable & 1 means billable')
-		ended_task          = sq.Column(INTEGER(11), server_default=text("0"), comment=u'0 means active & 1 means completed')
-		Hours               = sq.Column(INTEGER(11), comment=u'deprecated')
-		Hours_price         = sq.Column('Hours price', INTEGER(11), comment=u'deprecated')
-		Hours_cost          = sq.Column('Hours cost', INTEGER(11), comment=u'deprecated')
-		Hours_total_fixed   = sq.Column('Hours total fixed', DECIMAL(11, 2), comment=u'Static field to store the hours of a project')
-		imported_hours      = sq.Column(DECIMAL(11, 2), comment=u'HistoryField - Import Hours from Tripletex')
-		activitiesstudio_id = sq.Column(INTEGER(11), comment=u'link to studio available activities')
-		description         = sq.Column(sq.String(64, u'utf8mb4_danish_ci'))
-		category_label      = sq.Column(sq.String(24, u'utf8mb4_danish_ci'), comment=u'which qshot asset types to map to')
-		label               = sq.Column(sq.String(64, u'utf8mb4_danish_ci'))
-		qs_projectname      = sq.Column(sq.String(32, u'utf8mb4_danish_ci'))
-		qs_entity_type      = sq.Column(sq.String(32, u'utf8mb4_danish_ci'))
-		qs_asset_type       = sq.Column(sq.String(32, u'utf8mb4_danish_ci'))
-		qs_step             = sq.Column(sq.String(16, u'utf8mb4_danish_ci'))
+##	id                  = sq.Column(INTEGER(11), primary_key=True)
+	created             = sq.Column(TIMESTAMP, nullable=False) # , server_default=text("current_timestamp()")
+	project_id          = sq.Column(INTEGER(11))
+	Name                = sq.Column(sq.String(1000,))
+	Number              = sq.Column(INTEGER(11))
+	Starting_date       = sq.Column('Starting date', Date, comment=u'Not used in any part yet')
+	Ending_date         = sq.Column('Ending date', Date, comment=u'Not used in any part yet')
+	Billable            = sq.Column(INTEGER(11), comment=u'0 means not billable & 1 means billable')
+	ended_task          = sq.Column(INTEGER(11), comment=u'0 means active & 1 means completed')
+	Hours               = sq.Column(INTEGER(11), comment=u'deprecated')
+	Hours_price         = sq.Column('Hours price', INTEGER(11), comment=u'deprecated')
+	Hours_cost          = sq.Column('Hours cost', INTEGER(11), comment=u'deprecated')
+	Hours_total_fixed   = sq.Column('Hours total fixed', DECIMAL(11, 2), comment=u'Static field to store the hours of a project')
+	imported_hours      = sq.Column(DECIMAL(11, 2), comment=u'HistoryField - Import Hours from Tripletex')
+	activitiesstudio_id = sq.Column(INTEGER(11), comment=u'link to studio available activities')
+	description         = sq.Column(sq.String(64,))
+	category_label      = sq.Column(sq.String(24,), comment=u'which qshot asset types to map to')
+	label               = sq.Column(sq.String(64,))
+	qs_projectname      = sq.Column(sq.String(32,))
+	qs_entity_type      = sq.Column(sq.String(32,))
+	qs_asset_type       = sq.Column(sq.String(32,))
+	qs_step             = sq.Column(sq.String(16,))
+
+class Qa_hours(Base, DeclarativeBase):
+	__tablename__ = 'qa_hours'
+	created           = sq.Column(TIMESTAMP, nullable=False)#, server_default=text("current_timestamp()"))
+	sheet_month       = sq.Column(INTEGER(11))
+	sheet_activity_ID = sq.Column('sheet_activity ID', INTEGER(11))
+	sheet_employee_ID = sq.Column('sheet_employee ID', INTEGER(11))
+	sheet_year        = sq.Column(INTEGER(11))
+	activity_name     = sq.Column('activity name', sq.Text)
+	project_name      = sq.Column('project name', sq.Text)
+	sheet_Sum         = sq.Column(DECIMAL(11, 2), comment=u'calculation field, done inside filemaker')
+	imported_hours    = sq.Column(DECIMAL(11, 2), comment=u'import total hours from the old system in this field')
+	approve_hr        = sq.Column(INTEGER(11), comment=u'Flag for approve of the hr')
+	approve_pm        = sq.Column(INTEGER(11), comment=u'Flag for approve of the project manager')
+	days_locked       = sq.Column(sq.String(1000),
+								  comment=u'contains a list of days that are locked by FileMaker Example:(11/2/2020),(25/7/2021),(30/4/2021)')
+	activity_type     = sq.Column(INTEGER(11), comment=u'1 means project activity & 0 means non-project activity')
+	billable          = sq.Column(INTEGER(11), comment=u'1 means yes & 0 means no')
+	project_id        = sq.Column(INTEGER(11))
+	sheet_flag        = sq.Column(INTEGER(1))
+
+for i in range(1, 32):
+	column = sq.Column('sheet_day %i' % i, DECIMAL(11, 2))
+	setattr(Qa_hours, 'sheet_day_%i'%i, column)
+
+	column = sq.Column('sheet_day %i text' % i, sq.Text)
+	setattr(Qa_hours, 'sheet_day_%i_text'%i, column)
+
+	column = sq.Column('sheet_day %i flag' % i, INTEGER(11))
+	setattr(Qa_hours, 'sheet_day_%i_flag' % i, column)
+del i, column
 
 # *****************************************************************************
 # *****************************************************************************

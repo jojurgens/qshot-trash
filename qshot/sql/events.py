@@ -868,7 +868,7 @@ def _install_event(target, event_name, fn):
 def _install_table_events(TABLES):
 	for cls in (TABLES.values()):
 		for k in cls.__table__._columns._data.keys():
-			if cls.__tablename__=='Qa_activities' and not k.startswith('qs_'):
+			if not cls.__tablename__.startswith('Qa_') and not k.startswith('qs_'):
 				continue
 			col = getattr(cls, k.replace(' ', '_'))
 			if not hasattr(col, 'info') or col.info.get('no_events') is not True:
