@@ -1,5 +1,5 @@
 import os, sys
-from qshot.qt import Qt, QtCore, QtGui, QApplicationContext
+from qshot.qt import Qt, QtCore, QtGui, QApplicationContext, QT_VERSION
 import qshot.qt.qthelpers as qth
 from qshot.qt.delayedSignalProxy import SignalProxy
 import qshot.icons2 as qicons
@@ -121,6 +121,10 @@ class FunkyLineEdit(QtGui.QLineEdit):
 		# The Tab and Shift+Tab keys are only passed to the widget if they are
 		# not used by the focus-change mechanisms.
 		# Tab isn't picked up by keyPressEvent - or so it seems, so using event()
+		if QT_VERSION=='PySide2':
+			# event may be PySide2.QtWidgets.QWidgetItem?
+			if not hasattr(event, 'type'):
+				return super(FunkyLineEdit, self).event(event)
 		if event.type() == QtCore.QEvent.KeyPress:
 			key = event.key()
 			if key == Qt.Key_Escape:
