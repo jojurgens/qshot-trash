@@ -55,61 +55,15 @@ class RequiredFieldMissing(Exception):
 
 
 class Base(object):
+	"""
+	Qshot model classes need to inherit Base or EntityBase first, then
+	DeclarativeBase. Base does not include standard Qshot columns - id, code,
+	created_by, retired, etc, so it will work with any table. Base is the
+	default for all standard Qshot tables."""
 	_log = loggers.getLogger('qshot.api.sql.model')
 	_SESSION = []
 	EXCEPTION_CALLBACK = None
 	_force_project = None # maya backwards compatibility hack
-
-	# The default columns - code, created_by, retired, etc shouldnt really be on
-	# this class - as we have some tables, such as Renderjob, that don't need
-	# them. Unfortunately, some things are buggy when table class only inherits
-	# from DeclarativeBase
-	id = sq.Column(sq.Integer, primary_key=True,
-				   doc='The record\'s primary key',
-	               info={'no_events': True})
-
-	code = sq.Column(sq.String(256),
-					 doc=('String(256) - The entity\'s name. This is required on '
-	                      'all entity types,  and usually must be unique on a per '
-	                      'project basis. Lower case is reccomended.'))
-
-	created_by_str = sq.Column(sq.String(64), nullable=True, info={'no_events': True})
-	updated_by_str = sq.Column(sq.String(64), nullable=True, info={'no_events': True})
-	created_at     = sq.Column(sq.DateTime,   nullable=True, info={'no_events': True})
-	updated_at     = sq.Column(sq.DateTime,   nullable=True, info={'no_events': True})
-
-	retired	= sq.Column(sq.Boolean, nullable=False, default=0,
-	                    doc = ('If 1, record should be considered deleted. '
-	                           'If 2, record should be omitted from most queries.'))
-
-
-	@sq.declared_attr
-	def created_by_id(cls):
-		return cls._one_to_many__remote_id('created_by', cap('User'))
-
-	@sq.declared_attr
-	def created_by(cls):
-		return sq.relationship(cap('User'),
-							   primaryjoin = '%s.created_by_id==%s.id' % (cap(cls.__tablename__), cap('User')),
-							   post_update = True,
-							   uselist=False)
-
-	@sq.declared_attr
-	def updated_by_id(cls):
-		return cls._one_to_many__remote_id('updated_by', cap('User'))
-
-	@sq.declared_attr
-	def updated_by(cls):
-		return sq.relationship(cap('User'),
-							   primaryjoin = '%s.updated_by_id==%s.id' % (cap(cls.__tablename__), cap('User')),
-							   post_update = True, uselist=False)
-
-	@classmethod
-	def _one_to_many__remote_id(cls, code, other_side):
-		name =  '%s.%s_id' % (cap(cls.__tablename__), code)
-		return sq.Column(code+'_id', sq.Integer,
-						 sq.ForeignKey(other_side+'.id', use_alter=True,
-									   name=name))
 
 	def __init__(self, **kwargs):
 		self._log.debug('')
@@ -141,7 +95,7 @@ class Base(object):
 		if 'created_at' not in kwargs:
 			self.created_at = dt.datetime.now()
 
-		if self.retired is None:
+		if getattr(self, 'retired', 'nada') is None:
 			self.retired = 0
 
 		if ('created_by_str' in columns and 'created_by_str' not in kwargs
@@ -443,7 +397,7 @@ class Base(object):
 		else:
 			query = session.query(cls)
 
-		if not kwargs.get('include_retired'):
+		if not kwargs.get('include_retired') and hasattr(cls, 'retired'):
 			query = query.filter(cls.retired == False)
 
 		if kwargs.get('order_by'):
@@ -659,6 +613,55 @@ class Base(object):
 class EntityBase(Base):
 	_auto_set_code = True
 	_force_project = False
+
+	# The default columns - code, created_by, retired, etc shouldnt really be on
+	# this class - as we have some tables, such as Renderjob, that don't need
+	# them. Unfortunately, some things are buggy when table class only inherits
+	# from DeclarativeBase
+	id = sq.Column(sq.Integer, primary_key=True, info={'no_events': True})
+
+	code = sq.Column(sq.String(256),
+					 doc=('String(256) - The entity\'s name. This is required on '
+	                      'all entity types,  and usually must be unique on a per '
+	                      'project basis. Lower case is reccomended.'))
+
+	created_by_str = sq.Column(sq.String(64), nullable=True, info={'no_events': True})
+	updated_by_str = sq.Column(sq.String(64), nullable=True, info={'no_events': True})
+	created_at     = sq.Column(sq.DateTime,   nullable=True, info={'no_events': True})
+	updated_at     = sq.Column(sq.DateTime,   nullable=True, info={'no_events': True})
+
+	retired	= sq.Column(sq.Boolean, nullable=False, default=0,
+	                    doc = ('If 1, record should be considered deleted. '
+	                           'If 2, record should be omitted from most queries.'))
+
+
+	@sq.declared_attr
+	def created_by_id(cls):
+		return cls._one_to_many__remote_id('created_by', cap('User'))
+
+	@sq.declared_attr
+	def created_by(cls):
+		return sq.relationship(cap('User'),
+							   primaryjoin = '%s.created_by_id==%s.id' % (cap(cls.__tablename__), cap('User')),
+							   post_update = True,
+							   uselist=False)
+
+	@sq.declared_attr
+	def updated_by_id(cls):
+		return cls._one_to_many__remote_id('updated_by', cap('User'))
+
+	@sq.declared_attr
+	def updated_by(cls):
+		return sq.relationship(cap('User'),
+							   primaryjoin = '%s.updated_by_id==%s.id' % (cap(cls.__tablename__), cap('User')),
+							   post_update = True, uselist=False)
+
+	@classmethod
+	def _one_to_many__remote_id(cls, code, other_side):
+		name =  '%s.%s_id' % (cap(cls.__tablename__), code)
+		return sq.Column(code+'_id', sq.Integer,
+						 sq.ForeignKey(other_side+'.id', use_alter=True,
+									   name=name))
 
 	# TODO: EntityBase.__init__ not touched
 	def __init__(self, code='', project=None, **kwargs):

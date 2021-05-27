@@ -1855,7 +1855,7 @@ sqh.setup_many_to_many(PublishEvent, ProjectFile, print_=False,
 
 # =============================================================================
 
-class Renderjob(Base, DeclarativeBase,
+class Renderjob(_b.EntityBase, DeclarativeBase,
               _b.Thumbnail_mixin):
 	__tablename__ = 'Renderjob'
 
@@ -2076,6 +2076,7 @@ class ColumnSchema(Base, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  'ColumnSchema'
 	ColumnSchema = None
 
+	id = sq.Column(sq.Integer, primary_key=True, info={'no_events': True})
 	name            = sq.Column(sq.String(256),   nullable=False)
 	link_type       = sq.Column(sq.String(16),    nullable=False)
 	datatype        = sq.Column(sq.String(16),    nullable=False)
@@ -2092,8 +2093,9 @@ class ColumnSchema(Base, DeclarativeBase, _b.ProjectLink_mixin):
 class CustomColumn(Base, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  'CustomColumn'
 
-	#name            = sq.Column(sq.String(256), default='')
-	#datatype         = sq.Column(sq.String(16), nullable=False)
+	id               = sq.Column(sq.Integer, primary_key=True, info={'no_events': True})
+	code             = sq.Column(sq.String(256), default='')
+	#datatype        = sq.Column(sq.String(16), nullable=False)
 	value            = sq.Column(sq.Unicode(9999))
 	int_value        = sq.Column(sq.Integer)
 	float_value      = sq.Column(sq.Float)
@@ -2151,6 +2153,7 @@ sqh.setup_one_to_many(Shot, CustomColumn)
 
 class SchemaColumnDefault(Base, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  'SchemaColumnDefault'
+	id          = sq.Column(sq.Integer, primary_key=True, info={'no_events': True})
 	entity_type = sq.Column(sq.String(32))
 	column_name = sq.Column(sq.String(64))
 	datatype    = sq.Column(sq.String(64))
@@ -2177,7 +2180,7 @@ ALTER TABLE `qshot4`.`qa_activities` ADD COLUMN `code` VARCHAR(63) NULL AFTER `q
 class Qa_activities(Base, DeclarativeBase):
 	__tablename__ = 'Qa_activities'
 
-##	id                  = sq.Column(INTEGER(11), primary_key=True)
+	id                  = sq.Column(INTEGER(11), primary_key=True)
 	created             = sq.Column(TIMESTAMP, nullable=False) # , server_default=text("current_timestamp()")
 	project_id          = sq.Column(INTEGER(11))
 	Name                = sq.Column(sq.String(1000,))

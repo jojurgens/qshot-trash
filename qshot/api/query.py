@@ -244,7 +244,7 @@ class QuerySet(object):
 			if not isinstance(order_by, (list, tuple)):
 				order_by = [order_by]
 			self.order_by(*order_by)
-		else:
+		elif hasattr(CLS, 'code'):
 			self.order_by(CLS.code)
 
 		if fancyfilters and fancyfilters_unsullied == fancyfilters:
