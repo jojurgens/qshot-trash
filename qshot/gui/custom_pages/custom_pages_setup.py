@@ -48,13 +48,13 @@ class CustomPagesMenu(QtGui.QMenu):
 		#fmMenu.setTitle('FileMaker Debug')
 		#self.addMenu(fmMenu)
 		fmMenu = self
-		qth.makeAction(fmMenu, 'Qore Activities',
+		qth.makeAction(fmMenu, 'Filemaker Activities',
 			lambda: self._setPageHack('Qa_activities', None))
-		qth.makeAction(fmMenu, 'Qore Hours',
+		qth.makeAction(fmMenu, 'Filemaker Hours',
 			lambda: self._setPageHack('Qa_hours', None))
 
-		qth.makeAction(self, 'Api Documentation',
-				       lambda: self._setPageHack('api_docs', False, newStyleCustomPage2017=True))
+		##qth.makeAction(self, 'Api Documentation',
+		##		       lambda: self._setPageHack('api_docs', False, newStyleCustomPage2017=True))
 
 		qth.makeAction(self, 'Help',
 				       lambda: self._setPageHack('Help', None))

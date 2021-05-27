@@ -1,7 +1,21 @@
+import os
+import qshot
+import qshot.qt.qtwidgets as qtw
 from qshot import loggers2 as loggers
 from qshot.gui import toolbar3
-from qshot.entities.taskwork.page.taskwork_create import MegaNiceWidget
 
 class ToolBar(toolbar3.ToolBar):
 	page_type = 'Qa_hours'
 	_log = loggers.getLogger(__name__+'.ToolBar')
+
+	def _addToolBarItems(self):
+		b = qtw.PushButton(self, '  Sync with Filemaker  ', clicked=self.sync)
+		self.mainLayout.addWidget(b)
+
+		l = qtw.Label("  This page shows Qshot's cached copy of Filemaker's data. It is safe to edit stuff here")
+		self.mainLayout.addWidget(l)
+
+
+	def sync(self):
+		cmd = 'python %s/apps/fmsync/sync_qa_table.py -sleep 2' % qshot.ROOT
+		os.system('start '+cmd)

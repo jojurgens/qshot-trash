@@ -2200,33 +2200,40 @@ class Qa_activities(Base, DeclarativeBase):
 	qs_asset_type       = sq.Column(sq.String(32,))
 	qs_step             = sq.Column(sq.String(16,))
 
+noevents = {'no_events': True}
 class Qa_hours(Base, DeclarativeBase):
 	__tablename__ = 'Qa_hours'
-	created           = sq.Column(TIMESTAMP, nullable=False)#, server_default=text("current_timestamp()"))
-	sheet_month       = sq.Column(INTEGER(11))
-	sheet_activity_ID = sq.Column('sheet_activity ID', INTEGER(11))
-	sheet_employee_ID = sq.Column('sheet_employee ID', INTEGER(11))
-	sheet_year        = sq.Column(INTEGER(11))
-	activity_name     = sq.Column('activity name', sq.Text)
-	project_name      = sq.Column('project name', sq.Text)
-	sheet_Sum         = sq.Column(DECIMAL(11, 2), comment=u'calculation field, done inside filemaker')
-	imported_hours    = sq.Column(DECIMAL(11, 2), comment=u'import total hours from the old system in this field')
-	approve_hr        = sq.Column(INTEGER(11), comment=u'Flag for approve of the hr')
-	approve_pm        = sq.Column(INTEGER(11), comment=u'Flag for approve of the project manager')
-	days_locked       = sq.Column(sq.String(1000),
-								  comment=u'contains a list of days that are locked by FileMaker Example:(11/2/2020),(25/7/2021),(30/4/2021)')
-	activity_type     = sq.Column(INTEGER(11), comment=u'1 means project activity & 0 means non-project activity')
-	billable          = sq.Column(INTEGER(11), comment=u'1 means yes & 0 means no')
-	project_id        = sq.Column(INTEGER(11))
+
+	id                = sq.Column(sq.Integer, primary_key=True, info=noevents)
+	fm                = sq.Column(sq.Integer, info=noevents)
+	code              = sq.Column(sq.Unicode(256), info=noevents)
+	created           = sq.Column(TIMESTAMP, nullable=False, info=noevents)#, server_default=text("current_timestamp()"))
+	sheet_month       = sq.Column(INTEGER(11), info=noevents)
+	sheet_activity_ID = sq.Column('sheet_activity ID', INTEGER(11), info=noevents)
+	sheet_employee_ID = sq.Column('sheet_employee ID', INTEGER(11), info=noevents)
+	sheet_year        = sq.Column(INTEGER(11), info=noevents)
+	activity_name     = sq.Column('activity name', sq.Text, info=noevents)
+	project_name      = sq.Column('project name', sq.Text, info=noevents)
+	sheet_Sum         = sq.Column(DECIMAL(11, 2), info=noevents)
+	imported_hours    = sq.Column(DECIMAL(11, 2), info=noevents)
+	approve_hr        = sq.Column(INTEGER(11), info=noevents)
+	approve_pm        = sq.Column(INTEGER(11), info=noevents)
+	days_locked       = sq.Column(sq.String(1000), info=noevents)
+	billable          = sq.Column(INTEGER(11))
+	project_id        = sq.Column(INTEGER(11), info=noevents)
 	sheet_flag        = sq.Column(INTEGER(1))
-	qs_projectname      = sq.Column(sq.String(32))
-	qs_username      = sq.Column(sq.String(64))
+	username          = sq.Column(sq.String(32), info=noevents)
+	category_label    = sq.Column(sq.Unicode(128), info=noevents)
+	activity_label    = sq.Column(sq.Unicode(128), info=noevents)
+	created_at        = sq.Column(sq.DateTime, info=noevents)
+	updated_at        = sq.Column(sq.DateTime, info=noevents)
+
 
 for i in range(1, 32):
 	column = sq.Column('sheet_day %i' % i, DECIMAL(11, 2))
 	setattr(Qa_hours, 'sheet_day_%i'%i, column)
 
-	column = sq.Column('sheet_day %i text' % i, sq.Text)
+	column = sq.Column('sheet_day %i text' % i, sq.Unicode)
 	setattr(Qa_hours, 'sheet_day_%i_text'%i, column)
 
 	column = sq.Column('sheet_day %i flag' % i, INTEGER(11))

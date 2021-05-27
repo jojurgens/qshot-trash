@@ -16,6 +16,13 @@ class SideBar(sidebar.SideBar):
 		bx18 = odict()
 
 
+		bx18['username'] = {
+		    'boxClass': sidebar_box2.ListFilterBox,
+		    'boxTitle': 'User',
+		    'values': self._getColumnValues('username'),
+		    'boxSuper': 'ListFilterBox'
+		}
+
 		bx18['project_name'] = {
 		    'boxClass': sidebar_box2.ListFilterBox,
 		    'boxTitle': 'project_id',
@@ -23,17 +30,24 @@ class SideBar(sidebar.SideBar):
 		    'boxSuper': 'ListFilterBox'
 		}
 
-		bx18['activity_name'] = {
+		bx18['category_label'] = {
 		    'boxClass': sidebar_box2.ListFilterBox,
-		    'boxTitle': 'Activity',
-		    'values': self._getColumnValues('activity name'),
+		    'boxTitle': 'Category',
+		    'values': self._getColumnValues('category_label'),
 		    'boxSuper': 'ListFilterBox'
 		}
 
-		bx18['qs_username'] = {
+		bx18['activity_label'] = {
 		    'boxClass': sidebar_box2.ListFilterBox,
-		    'boxTitle': 'User',
-		    'values': self._getColumnValues('qs_username'),
+		    'boxTitle': 'Activity',
+		    'values': self._getColumnValues('activity_label'),
+		    'boxSuper': 'ListFilterBox'
+		}
+
+		bx18['sheet_month'] = {
+		    'boxClass': sidebar_box2.ListFilterBox,
+		    'boxTitle': 'Month',
+		    'values': map(str, range(1, 13)),
 		    'boxSuper': 'ListFilterBox'
 		}
 		return bx18
