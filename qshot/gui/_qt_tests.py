@@ -203,10 +203,10 @@ def clickGridTest(window, clicks=100, doubleClick=False):
 	view = window.currentPage().pageGrid.view3()
 	w = view.width()
 	h = view.height()
-	thumbCol = view.columns().get('thumbnail').num
-	#view.setColumnWidths({'thumbnail': 20})
-	rowHeight = view.gridConfig['delegates']['thumbnailWidth']
-	rowHeight = rowHeight or 35
+	##if view.columns().get('thumbnail'):
+	##	view.setColumnWidths({'thumbnail': 20})
+	rowHeight = view.gridConfig['delegates'].get('thumbnailWidth', 35)
+	#rowHeight = rowHeight or 35
 	rows_y = [0]
 	for x in range(int(h/rowHeight)):
 		rows_y.append(int(rows_y[-1]+rowHeight-5))

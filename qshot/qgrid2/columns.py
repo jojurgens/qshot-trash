@@ -511,7 +511,7 @@ class Column(DictMixin):
 	             **kwargs):
 		for k in kwargs:
 			if (k not in self._global_defaults
-			    and k not in ('tooltip', 'dataGetter', 'dataSetter',
+			    and k not in ('tooltip', 'dataGetter', 'dataSetter', 'toolTipSetter2019',
 			                  'validateColumn', 'forceVisible', 'visible',
 			                  'cellContextMenu_args', 'showTooltip', 'customColumn',
 			                  'delegate', 'yet_another_color_config', 'showMenuOnSingleClick')):

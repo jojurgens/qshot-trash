@@ -161,6 +161,8 @@ def _fnd(entity_type,
 	initial_args = locals().copy()
 	initial_args = _sanitize_find_arguments(initial_args)
 
+	if entity_type not in m.TABLES:
+		raise qshot.exc.SchemaError('Unknown entity/table type: %s' % entity_type)
 	TABLE = m.TABLES[entity_type]
 
 	ARGS = {}

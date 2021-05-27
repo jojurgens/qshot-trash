@@ -371,8 +371,6 @@ class EntityPage_Gui(object):
 		#        ...No, I think it needs stuff from page
 		if not self.toolBar and self.config_page.has_toolbar:
 			self.toolBar = self._buildToolBar()
-			##else:
-			##	self.page_layout.centerSplitter_topContentWidget.hide()
 
 		if self.toolBar:
 			self.page_layout.insertToolbar(self.toolBar)

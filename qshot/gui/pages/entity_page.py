@@ -253,7 +253,6 @@ class EntityPage(object):
 
 		self.objectName2018 = QtGui.setObjectName2018(self, objectName2018)
 
-
 		# Store references to windows that are children of this page
 		self._pageWindows = {}
 

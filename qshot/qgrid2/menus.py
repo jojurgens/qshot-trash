@@ -123,13 +123,6 @@ class ViewMenu(_BaseMenu):
 		else:
 			settings = {}
 
-		def showGroupingDialog(*x):
-			self._log.nag('showGroupingDialog')
-			import scratch
-			dlg = scratch.GroupingDialog(self, self.VIEW)
-			dlg.show()
-
-		qth.makeAction(self, 'Grouping Test', lambda: showGroupingDialog)
 		if hasattr(columnConfig,'_customHeaderActions'):
 			columnConfig._customHeaderActions(self)
 
@@ -675,10 +668,10 @@ def _groupingCommands(mainMenu, subMenu, userClickedColumn, columnConfig):
 	icons = _viewIcons
 	if subMenu is None:
 		subMenu = mainMenu
-
-	qth.makeAction(subMenu, 'Advanced Grouping...',
-                   lambda: mainMenu.sig_showAdvancedGrouping.emit(),
-                   icon=ima.icon2('fa.wrench'))
+	if qshot.DEBUGMODE:
+		qth.makeAction(subMenu, 'Advanced Grouping...',
+					lambda: mainMenu.sig_showAdvancedGrouping.emit(),
+					icon=ima.icon2('fa.wrench'))
 	subMenu.addSeparator()
 
 	if userClickedColumn:
