@@ -37,6 +37,7 @@ class Credentials(object):
 def connect_fm():
 	global CURSOR, CONNECTION
 	CONNECTION = MySQLdb.connect(cursorclass=MySQLdb.cursors.DictCursor,
+	                             charset="utf8",
 	                             *Credentials.fm_test())
 
 	CURSOR = CONNECTION.cursor()
