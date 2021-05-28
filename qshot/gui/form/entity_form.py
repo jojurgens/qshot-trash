@@ -159,8 +159,8 @@ class FormWidget(QtGui.QFrame):
 		self._loadingForm = False
 		self.entity_type = daddy.entity_type
 
-		self.gui = uiClass()
-		self.gui.setupUi(self)
+		self.build(uiClass)
+
 		self.gui.messageBox.hide()
 		for w in self.gui.__dict__.values():
 			if isinstance(w, AutoResizingTextEdit):
@@ -176,6 +176,11 @@ class FormWidget(QtGui.QFrame):
                             if name.startswith('w_'))
 
 		self._connectWidgetsToSave()
+
+	def build(self, uiClass):
+		self.gui = uiClass()
+		self.gui.setupUi(self)
+
 
 	# --------------------------------------------------------------------------
 	# LOAD FORM

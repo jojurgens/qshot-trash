@@ -6,9 +6,10 @@ if __name__ == '__main__':
 	while os.path.basename(_x) != 'qshot': _x = os.path.dirname(_x)
 	_imp.load_module('startup', *_imp.find_module('startup', [_x])).startup()
 
+from qshot import loggers
 import qshot.gui.menus
 import qshot.gui.pages.entity_page as entity_page
-from qshot import loggers
+import qshot.entities.qa_hours.page.form.qa_hours_form as form
 
 class Page(entity_page.EntityPage):
 	page_type = 'Qa_hours'
@@ -18,7 +19,15 @@ class Page(entity_page.EntityPage):
 	    'pageConfig2017': {
 	        'has_sidebar': True,
 	        'sidebar_width': 300,
-			'auto_load': True
+			'auto_load': True,
+	        'side_tabs': [
+	            ('Form', {'class': form.Form,
+	                      'trf_pageType': 'Version',
+	                      'trf_hello': 'f3fqf',
+	                      'code': 'version',
+	                      'name': 'Version Data',
+	                      'icon': 'qicons.actions.edit_document'
+						  })]
 	    },
 
 	    'classes': {
