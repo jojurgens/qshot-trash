@@ -248,7 +248,7 @@ class ViewContextMenu(QtGui.QMenu):
 				self.makeAction('Edit %s...' % conf.nicename, # show_multi_edit_gui
 				                lambda *x: self.show_multi_edit_gui(),
 				                icon=qicons.actions.pencil_outline)
-			elif conf.datatype in ('tags') and conf.editable and conf.multiEdit:
+			elif conf.datatype in ('tags',) and conf.editable and conf.multiEdit:
 				self.makeAction('Edit %s...' % conf.nicename, # show tag edit gui
 				                lambda *x: self.show_multi_edit_gui('tags'),
 				                icon=qicons.actions.pencil_outline)

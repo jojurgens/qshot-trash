@@ -394,7 +394,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			self._log.nag('No data; abort EntityTabWidget.load')
 			return
 
-		self._log.debug('loadVisibleTabs for {entity_type}/{code} (id: {id}) - len(data)={0}'
+		self._log.debug(u'loadVisibleTabs for {entity_type}/{code} (id: {id}) - len(data)={0}'
 		                .format(len(data), **data[0]))
 
 		if LOAD_FIRST: # Load only the first selected entity - dbconfig

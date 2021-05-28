@@ -17,4 +17,3 @@ if __name__ == '__main__':
 ### -sqlite -create_demo_project -sqlite_file C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qclock.db
 ##sys.argv = [sys.argv[0], '-sqlite', '-create_demo_project',
 ##			'-sqlite_file', 'C:\\qvisten_pipeline\\QSHOT_DEPLOY-DEV\\qshot-dev\\qclock.db']
-

@@ -51,12 +51,12 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 	def _toolTipSetter2019(self, item, colConfigX, rowDataX, cellDataX):
 		day = colConfigX.code.split(' ')[-1]
 		data = {
-			'code': ('{sheet_year}/{sheet_month:1d}<br>{project name} - '
-					 '{username}'
+			'code': (u'{sheet_year}/{sheet_month:1d}<br>'
+					 '{project name} - {username}'
 					   .format(**rowDataX)),
 			'hours': rowDataX['sheet_day '+day],
 			'comment': rowDataX['sheet_day %s text' % day] or '',
-			'flag': rowDataX['sheet_day %s flag' % day]
+			#'flag': rowDataX['sheet_day %s flag' % day]
 			}
 
 		html = (u'<b>{code}</b><br>'
