@@ -5,18 +5,6 @@ import os, sys, imp
 reload(sys)
 sys.setdefaultencoding('UTF8')
 
-"""
- Målet med realtime studio ]
- Dette er for å ha sm live i 3d
- OptiTrack kameraene girt oss live intnn i 3d
-
- Dette er teknologi som git oss helt nye muligheter til å kombinere tradisjonell dukkefilm-teknikk med avansert digital animasjon.
- Det er en løsning som såvidt vi vet aldri har blitt brukt tidligere, hvor vi har måttet kombinere flere tekniske løsninger og fremgangsmåter på en helt ny måte.
- Løsningen er for første gang tatt i bruk på Kardemommeby-filmen som nå er i produksjon, men vi vil også bruke den på fremtidige langfilmer, såvel som relamefilm.
-
- OptiTrack-utstyret er en helt sentral del av denne løsningen. Vi har spesialtilpasset teknolgi som er ment for andre formål til å registere posisjonene til alle kameraer og kulisser under opptak slik at disse lett kan kombineres
-"""
-
 if __name__ == '__main__':
 	_here = os.path.dirname(__file__)
 	if _here == '': _here = os.getcwd()
@@ -70,13 +58,14 @@ def sync_table():
 			qh = qhours[fh['fm']]
 			changes = {}
 			for k, v in fh.items():
+				if k.endswith('flag'):
+					continue
 				if v != qh[k]:
 					print('   set ',k,qh[k],'>',v)
 					changes[k] = v
 			if changes:
 				for k, v in changes.items():
 					qh[k] = v
-
 		else:
 			print('Add record for row {fm}: {username}, {project_name}, {activity_label}'.format(**fh))
 			hourrecord = Qa_hours(**fh)

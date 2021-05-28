@@ -201,8 +201,7 @@ class QClockWindow(QtGui.QMainWindow):
 			self.reload()
 
 		reply = TextDialog(self, 'Sync to Qore',
-						   headerText=('Do you want to submit the following changes.'
-									   '<font color=yellow>\nThis is only for testing - no data is actually submitted to Filemaker yet'),
+						   headerText=('Do you want to submit the following changes?'),
 						   text='<pre>%s</pre>' % unicode(syncer.report()),
 						   html=True,
 						   acceptedCallback=callback)

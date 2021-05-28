@@ -3,6 +3,7 @@ from __future__ import print_function, absolute_import
 import os, sys
 import datetime as dt
 import decimal
+import subprocess
 
 if __name__ == '__main__':
 	_here = os.path.dirname(__file__)
@@ -67,10 +68,13 @@ class ShitShakerSync(object):
 			ho = SyncRow(self.qs_hours[key])
 			self.syncers.append(ho)
 
+	def validate(self):
+		self
+
 	def report(self):
 		from qshot.lib.prettytable import PrettyTable
 
-		headers = ['project', 'user', 'activity', 'step', 'asstype', 'hours', 'status', 'errors']
+		headers = ['project', 'user', 'activity', 'step', 'asstype', 'hours', 'status', 'errors', 'id']
 		table = PrettyTable(headers)
 		for k in headers:
 			table.align[k] = 'l'
@@ -79,17 +83,19 @@ class ShitShakerSync(object):
 		for ho in self.syncers:
 			fm = ho.fm
 			isinstance(ho, SyncRow)
+
 			rowdict = {
 				'status': ho.status(),
-				'project': '%s (%i)' % (fm.project['name'],
-										fm.project['id']),
-				'user': '%s (%i)' % (fm.user['nickname'],
-									fm.user['id']),
+				'project': ('%s (%i)' % (fm.project['name'], fm.project['id'])
+							if fm.project else 'error'),
+				'user': ('%s (%i)' % (fm.user['nickname'], fm.user['id'])
+						 if fm.user else 'error'),
 				'activity': '',
 				'step': '%s (qshot)' % ho.step,
-				'asstype': ho._asset_types,
+				'asstype': ho._asset_types or '',
 				'hours': ho.hours,
-				'errors': '\n'.join(ho.errors + ho.fm.errors)
+				'errors': '\n'.join(ho.errors + ho.fm.errors),
+				'id': fm.hours_row['id'] if fm.hours_row else ''
 			}
 
 			if fm.activity:
@@ -108,34 +114,60 @@ class ShitShakerSync(object):
 		for row in self.syncers:
 			row.sync()
 
+##def _update_qshot_hourstable():
+##	from qshot.qt import QtGui, QtCore
+##	qapp = QtGui.QApplication.instance()
+##
+##	#class SyncThread(QtCore.QThread):
+##	#	def run(self):
+##	#		# Sync to qshot\s copy of qa_hours table
+##	#		cmd = 'python %s/apps/fmsync/sync_qa_table.py' % qshot.ROOT
+##	#		os.system(cmd)
+##	#qapp._syncThread = SyncThread(qapp)
+##	#qapp._syncThread.start()
+##	qapp.process = process = QtCore.QProcess()
+##
+##	def echo(*x):
+##		print('out:',x)
+##	def shitball(*x):
+##		print('err',x)
+##	process.readyRead.connect(echo)
+##	process.readyReadStandardError.connect(shitball)
+##	process.start('python', '%s/apps/fmsync/sync_qa_table.py' % qshot.ROOT)
+
 
 class SyncRow(object):
 	"""
-	Translate multiple hour entries referring to a
-	project/(assettype)/step/user/day in QShot, to a day entry in the
-	corresponding Filemaker row. Note that we separate task hours on assets
-	into char, model, set - with any unknown asset types added to prop. For
-	sequences, it's just one entry per step.
+	Translate multiple hour entries referring to a project/(assettype)/step/user/day
+	in QShot, to a day entry in the corresponding Filemaker row.
+
+	Note that we separate task hours on assets into char, model, set - with
+	any unknown asset types added to prop. For sequences, it's just one entry
+	per step.
 	"""
 	def __init__(self, taskworks, lazy=False):
 		self.taskworks = taskworks
 		self.errors = []
 
-		self._asset_types    = self._get_value_from_all('Asset.type')
+		# All TaskWork entries passed should have the same value for the following
 		self.step            = self._get_value_from_all('Task.step')
 		self.date            = self._get_value_from_all('date')
+		self._asset_types    = self._get_value_from_all('Asset.type')
 		self._entity_type    = self._get_value_from_all('entity_type')
-		self._qs_projectname = self._get_value_from_all('Project.code')
+
+		self._fm_project_id  = self._get_value_from_all('Project.fm')
+		self._fm_user_id     = self._get_value_from_all('User.fm')
+		self._qs_projectcode = self._get_value_from_all('Project.code'),
 		self._qs_username    = self._get_value_from_all('User.shortname')
+
 		self.comments = []
-		self._id = '%s/%s/%s/%s' % (self._qs_projectname, self._qs_username,
+
+		self._id = '%s/%s/%s/%s' % (self._qs_projectcode, self._qs_username,
 									self.step, self.date)
 		_log1(self.__repr__())
 
-		fm_project_id  = self._get_value_from_all('Project.fm')
-		user_id     = self._get_value_from_all('User.fm')
-		self.fm = FilemakerData(fm_project_id = fm_project_id,
-								user_id = user_id,
+		self.fm = FilemakerData(fm_project_id = self._fm_project_id,
+								user_id = self._fm_user_id,
 								_asset_types = self._asset_types,
 								comments = [[self.comments]],
 								step = self.step,
@@ -267,6 +299,7 @@ class SyncRow(object):
 		api.execute_query(statement)
 
 
+THROW_UP = False
 class FilemakerData(object):
 	def __init__(self, **kwargs):
 		self.__dict__ = kwargs
@@ -276,24 +309,37 @@ class FilemakerData(object):
 	def __getitem__(self, key):
 		return self.__dict__[key]
 
+	def _handle_error(self, message):
+		self.errors.append(message)
+		if THROW_UP:
+			raise Exception(message)
+
 	def _get_fm_stuff(self):
+		self.hours_row = None
+		self.activity = None
+
 		self.project = self.get_fm_project()
 		self.user = self.get_fm_user()
-		if not self.project:
-			self.errors.append('Found no project in FileMaker')
+		if self.errors:
 			return
 
 		self.activity = self.get_fm_activity()
 		if self.errors:
-			self.hours_row = None
 			return
 		self.hours_row = self.get_fm_hours_row()
 
 	def get_fm_project(self):
+		if not self.fm_project_id:
+			self._handle_error('No Filemaker project id specified')
+			return {}
+
 		query = 'SELECT * FROM qa_projects WHERE id=%s' % self.fm_project_id
 		project = execute_fm_query(query)
 		if project:
 			return project[0]
+		else:
+			self._handle_error('Found no FileMaker project with id %s' % self.user_id)
+			return {}
 
 	def get_fm_user(self):
 		query = 'SELECT * FROM qa_employees_safe WHERE id=%s' % self.user_id
@@ -301,7 +347,8 @@ class FilemakerData(object):
 		if user:
 			return user[0]
 		else:
-			raise qshot.exc.FindOneError('Found no FileMaker user with id %s' % self.user_id)
+			self._handle_error('Found no FileMaker user with id %s' % self.user_id)
+			return {}
 
 	def get_fm_activity(self):
 		"""
@@ -324,7 +371,7 @@ class FilemakerData(object):
 
 		if not result and self._asset_types:
 			if self._asset_types in ('char', 'set', 'prop'):
-				self.errors.append('Found no fm activity for type/step %s/%s'
+				self._handle_error('Found no fm activity for type/step %s/%s'
 								   % (self._asset_types, self.step))
 				_log2(self.errors[-1])
 				return
@@ -337,18 +384,18 @@ class FilemakerData(object):
 
 		if len(result) > 1:
 			ac_names = ['{label} ({id})'.format(**x) for x in result]
-			self.errors.append('Found more than one matching activity: %s'
+			self._handle_error('Found more than one matching activity: %s'
 							   % ', '.join(ac_names))
 			_log_error(self.errors[-1])
 			return
 
 		if not result:
-			self.errors.append('Found no matching activity %s' % logmsg)
+			self._handle_error('Found no matching activity %s' % logmsg)
 			_log_error(self.errors[-1])
 			return
 
 		if result[0]['ended_task']:
-			self.errors.append('Activity has finished')
+			self._handle_error('Activity has finished')
 			_log_warn(self.errors[-1])
 			return
 
@@ -359,7 +406,7 @@ class FilemakerData(object):
 	def get_fm_hours_row(self):
 		"""Get the qa_hours row that corresponds to current project/step/user/day"""
 		if self.errors:
-			self.errors.append('Unable to get fm hours row')
+			self._handle_error('Unable to get fm hours row')
 			_log1(self.errors[-1])
 			return
 

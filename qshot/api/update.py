@@ -416,8 +416,6 @@ def _set_record_value(record, column, value, validate=True, placeholder_hack=Fal
 	LOG.warn(u"  _set_record_value(%s, %s, %s')" % (record, column, value))
 	if value == qshot.NULL:
 		return qshot.NULL, None
-	##if record.entity_type=='Note' and column=='step':
-	##	qshot.RAISE_HELL('Use Note.set_task_step()')
 
 	if placeholder_hack:
 		# Set value on SqlAlchemy record --------------------------------------

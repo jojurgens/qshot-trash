@@ -2230,6 +2230,9 @@ class Qa_hours(Base, DeclarativeBase):
 	activity_label    = sq.Column(sq.Unicode(128), info=noevents)
 	created_at        = sq.Column(sq.DateTime, info=noevents)
 	updated_at        = sq.Column(sq.DateTime, info=noevents)
+	total_cost        = sq.Column(DECIMAL, info=noevents)
+	qs_meta           = sq.Column(sq.String(1000), info=noevents)
+	activity_type     = sq.Column(sq.Integer, info=noevents)
 
 
 for i in range(1, 32):
@@ -2239,8 +2242,8 @@ for i in range(1, 32):
 	column = sq.Column('sheet_day %i text' % i, sq.Unicode)
 	setattr(Qa_hours, 'sheet_day_%i_text'%i, column)
 
-	column = sq.Column('sheet_day %i flag' % i, INTEGER(11))
-	setattr(Qa_hours, 'sheet_day_%i_flag' % i, column)
+	##column = sq.Column('sheet_day %i flag' % i, INTEGER(11))
+	##setattr(Qa_hours, 'sheet_day_%i_flag' % i, column)
 del i, column
 
 # *****************************************************************************

@@ -12,9 +12,8 @@ class ToolBar(toolbar3.ToolBar):
 		b = qtw.PushButton(self, '  Sync with Filemaker  ', clicked=self.sync)
 		self.mainLayout.addWidget(b)
 
-		l = qtw.Label("  This page shows Qshot's cached copy of Filemaker's data. It is safe to edit stuff here")
+		l = qtw.Label("  This page shows Qshot's cached copy of Filemaker's data")#. It is safe to edit stuff here")
 		self.mainLayout.addWidget(l)
-
 
 	def sync(self):
 		cmd = 'python %s/apps/fmsync/sync_qa_table.py -sleep 2' % qshot.ROOT
