@@ -75,7 +75,7 @@ def sync_table():
 if __name__ == '__main__':
 	sync_table()
 	if len(sys.argv)>1:
-		print('Done')
+		print('Done. This window will close pretty soon')
 		import time
 		time.sleep(int(sys.argv[-1]))
 

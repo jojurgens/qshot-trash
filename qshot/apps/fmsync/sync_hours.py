@@ -39,18 +39,21 @@ FROM TaskWork
 	LEFT OUTER JOIN Sequence ON Sequence.id = Task.sequence_id
 	LEFT OUTER JOIN Asset    ON Asset.id = Task.asset_id
 WHERE TaskWork.retired = FALSE{date_clause}{user_clause}
-	ORDER BY TaskWork.code DESC"""
+	ORDER BY TaskWork.code DESC""".strip()
 
-SELECT_FM_ACTIVITY = ("SELECT id, project_id, Name, label, qs_entity_type,"
-					  " qs_step, qs_asset_type, ended_task "
-					  " FROM qa_activities"
-					  " WHERE project_id={fm_project_id}"
-					  " AND qs_step = '{step}'{assettype_clause}")
+SELECT_FM_ACTIVITY = """
+SELECT id, project_id, Name, label, qs_entity_type,
+       qs_step, qs_asset_type, ended_task
+  FROM qa_activities
+WHERE project_id={fm_project_id}
+  AND qs_step = '{step}'{assettype_clause}""".strip()
 
-SELECT_FM_HOURS = ("SELECT * from qa_hours"
-				   " WHERE project_id={project[id]}"
-				   " AND `sheet_activity ID`={activity[id]}"
-				   " AND sheet_year={year} AND sheet_month={month}")
+SELECT_FM_HOURS = """
+SELECT * from qa_hours
+WHERE project_id={project[id]}
+  AND `sheet_activity ID`={activity[id]}
+  AND sheet_year={year} AND sheet_month={month}
+  AND `sheet_employee ID`={fm_user_id}""".strip()
 
 FM_HOURS_UPDATE = u"UPDATE `qa_hours` SET {columns}  WHERE `id` = {fm_hours_id}"
 
@@ -74,7 +77,8 @@ class ShitShakerSync(object):
 	def report(self):
 		from qshot.lib.prettytable import PrettyTable
 
-		headers = ['project', 'user', 'activity', 'step', 'asstype', 'hours', 'status', 'errors', 'id']
+		headers = ['project', 'user', 'activity', 'step', 'asstype', 'date',
+				   'hours', 'status', 'errors', 'id']
 		table = PrettyTable(headers)
 		for k in headers:
 			table.align[k] = 'l'
@@ -94,6 +98,7 @@ class ShitShakerSync(object):
 				'step': '%s (qshot)' % ho.step,
 				'asstype': ho._asset_types or '',
 				'hours': ho.hours,
+				'date': ho.date,
 				'errors': '\n'.join(ho.errors + ho.fm.errors),
 				'id': fm.hours_row['id'] if fm.hours_row else ''
 			}
@@ -167,8 +172,8 @@ class SyncRow(object):
 		_log1(self.__repr__())
 
 		self.fm = FilemakerData(fm_project_id = self._fm_project_id,
-								user_id = self._fm_user_id,
-								_asset_types = self._asset_types,
+								fm_user_id = self._fm_user_id,
+								asset_types = self._asset_types,
 								comments = [[self.comments]],
 								step = self.step,
 								date = self.date)
@@ -338,16 +343,16 @@ class FilemakerData(object):
 		if project:
 			return project[0]
 		else:
-			self._handle_error('Found no FileMaker project with id %s' % self.user_id)
+			self._handle_error('Found no FileMaker project with id %s' % self.fm_user_id)
 			return {}
 
 	def get_fm_user(self):
-		query = 'SELECT * FROM qa_employees_safe WHERE id=%s' % self.user_id
+		query = 'SELECT * FROM qa_employees_safe WHERE id=%s' % self.fm_user_id
 		user = execute_fm_query(query)
 		if user:
 			return user[0]
 		else:
-			self._handle_error('Found no FileMaker user with id %s' % self.user_id)
+			self._handle_error('Found no FileMaker user with id %s' % self.fm_user_id)
 			return {}
 
 	def get_fm_activity(self):
@@ -357,22 +362,22 @@ class FilemakerData(object):
 		grouped by asset tyoe, so that we have separate activiities for char:model,
 		char:rig, and so on. So we need to match on just step for sequences -
 		and asset type + step for assets"""
-		logmsg =  '({project[name]}/{step}/{_asset_types})'.format(**self.__dict__)
-		if self._asset_types:
+		logmsg =  '({project[name]}/{step}/{asset_types})'.format(**self.__dict__)
+		if self.asset_types:
 			#assettype_clause = (" AND qs_asset_type='{asstype}', qs_step='{step}'"
-			#					.format(asstype=self._asset_types,
+			#					.format(asstype=self.asset_types,
 			#							step=self.step))
-			assettype_clause = (" AND qs_asset_type='%s'" % self._asset_types)
+			assettype_clause = (" AND qs_asset_type='%s'" % self.asset_types)
 		else:
 			assettype_clause= ''
 
 		query = SELECT_FM_ACTIVITY.format(assettype_clause=assettype_clause, **self.__dict__)
 		result = execute_fm_query(query)
 
-		if not result and self._asset_types:
-			if self._asset_types in ('char', 'set', 'prop'):
+		if not result and self.asset_types:
+			if self.asset_types in ('char', 'set', 'prop'):
 				self._handle_error('Found no fm activity for type/step %s/%s'
-								   % (self._asset_types, self.step))
+								   % (self.asset_types, self.step))
 				_log2(self.errors[-1])
 				return
 			else:
@@ -401,7 +406,7 @@ class FilemakerData(object):
 
 		_log2("Found fm activity '%s' %s" % (result[0]['Name'], logmsg))
 		return result[0]
-	"""prefix =  '{project[name]}/{step}/{_asset_types}:'.format(**self.__dict__)"""
+	"""prefix =  '{project[name]}/{step}/{asset_types}:'.format(**self.__dict__)"""
 
 	def get_fm_hours_row(self):
 		"""Get the qa_hours row that corresponds to current project/step/user/day"""
@@ -423,7 +428,7 @@ class FilemakerData(object):
 		    ('sheet_year',         self.date.year),
 		    ('sheet_month',        self.date.month),
 		    ('sheet_activity ID',  self.activity['id']),
-		    ('sheet_employee ID',  self.user_id),
+		    ('sheet_employee ID',  self.fm_user_id),
 		    ('activity name',      self.activity['Name']),
 		    ('project name',       self.project['name']),
 		    ('activity_type',      1),
@@ -461,12 +466,12 @@ class FilemakerData(object):
 		# UPDATE `qa_hours` SET {columns}  WHERE `id` = {fm_hours_id}
 
 		if hours and comment:
-			columns = (u"`sheet_day {day:02}` = {hours},"
-					   u"`sheet_day {day:02} text` = '{comment}'")
+			columns = (u"`sheet_day {day}` = {hours},"
+					   u"`sheet_day {day} text` = '{comment}'")
 		elif hours:
-			columns = u"`sheet_day {day:02}` = {hours}"
+			columns = u"`sheet_day {day}` = {hours}"
 		elif comment:
-			columns = u"`sheet_day {day:02} text` = '{comment}'"
+			columns = u"`sheet_day {day} text` = '{comment}'"
 		else:
 			qshot.RAISE_HELL('Nothing to do here')
 		columns = columns.format(day=self.date.day, hours=hours, comment=comment)
