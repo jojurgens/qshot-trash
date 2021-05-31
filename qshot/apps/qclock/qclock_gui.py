@@ -71,6 +71,12 @@ class QClockWindow(QtGui.QMainWindow):
 		self.innerLayout.addWidget(self.summaryWidget)
 		self.injectQshot()
 		self.settings = self.app.preferences2018
+		
+	def show(self):
+		super(QClockWindow, self).show()
+		if date.today() == date(2021, 5, 31):
+			QtGui.QMessageBox.information(self, 'QClock not active yet', 
+										  'This is for testing only. All hours will be reset June 1st')
 
 	def _setupHeader(self):
 		self.ui = self.header = header_ui.Ui_Form()

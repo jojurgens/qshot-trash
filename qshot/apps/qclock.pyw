@@ -17,7 +17,7 @@ if 'QSHOT_DEPLOY-DEV' not in __file__:
 		import _qshot_bootstrap
 		LOGDIR = os.path.join(_qshot_bootstrap.PACKAGE_ROOT, 'logs', 'qclock')
 		if not os.path.exists(LOGDIR):
-			os.mkdir(LOGDIR)
+			os.makedirs(LOGDIR)
 		NOW = datetime.datetime.now().strftime('%Y-%m-%d_%H.%M.%S')
 		#LOGDIR += '/' + NOW
 		#os.mkdir(LOGDIR)

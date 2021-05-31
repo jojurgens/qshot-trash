@@ -23,7 +23,7 @@ def selectOutputPath(widget, fileMode='AnyFile', startdir=r'\\qfile02\qb_logs_v7
 
 def ssh(hosts, command=''):
 	import os
-	cmd = os.path.expandvars('start ssh admin@{}.qvisten.no -i %USERPROFILE%/.ssh/qvisten')
+	cmd = os.path.expandvars(u'start ssh admin@{}.qvisten.no -i %USERPROFILE%/.ssh/qvisten')
 	if command:
 		cmd += ' -t '+command
 	for host in hosts:
