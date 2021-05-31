@@ -2,8 +2,7 @@ from qshot.qt import QtGui, QtCore, Qt, QtWebKit
 import qshot.icons2 as qicons
 import qshot.gui.pages.entity_page as entity_page
 import qshot.entities.asset.page.asset_page as asset_page
-import qshot.loggers2 as _loggers
-_LOGNAME = _loggers.getLogName(__file__)+'-mayarigs'
+from qshot import loggers
 
 class LoadManager(entity_page.LoadManager):
 	def loadWhatever(self, sourcedata):
@@ -15,7 +14,7 @@ class LoadManager(entity_page.LoadManager):
 
 
 class Page(asset_page.Page):
-	__log = _loggers.getLogger(_LOGNAME+'.Page')
+	__log = loggers.getLogger(__name__+'-mayarigs.Page')
 	_loadManagerClass = LoadManager
 	_projectOverride = 'mayarigs'
 

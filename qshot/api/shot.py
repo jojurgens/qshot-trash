@@ -18,8 +18,8 @@ from . import db
 ENTITY_TYPE = 'Shot'
 TABLE = m.Shot
 
-from qshot.loggers2 import getLogger, getLogName
-LOG = getLogger(getLogName(__file__))
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
 
 def create_shot(code = '',
                 project = None,
@@ -614,7 +614,7 @@ def create_subshots(parent, childnames, copy_animatic=True):
 		             'cleanup', 'geotrack', 'vfx', 'vfx_3d', 'vfx_sim', 'comp', 'textless'):
 			for child in children:
 				status = 'omt' if step in ('animatic','editorial','xsheet') else 'wtg'
-				api_task.create_task(child.duplicate, step=step, status=status, commit=False)
+				api_task._create_task(child.duplicate, step=step, status=status, commit=False)
 
 	child_ids =  '_'.join(map(str, [c.duplicate.id for c in children]))
 	child_names = ', '.join([c.duplicate.code for c in children])

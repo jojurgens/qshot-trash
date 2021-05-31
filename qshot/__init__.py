@@ -63,7 +63,7 @@ _NOCOMMIT = False
 _BREAKPOINT = True
 RELX = '_' # backwards compatibility stupidity
 _RELX = '_' # backwards compatibility stupidity
-QCLOCK_HACK = False
+QCLOCK_HACK = True
 
 # Silly Bid Days hack for showing FAKE numbers to artists.
 # Disabled, but we'll leave it around for a while, in case
@@ -143,7 +143,7 @@ def moviedrop(startfile=True):
 	else:
 		export_movie_gui.main()
 
-from . import loggers2 as loggers
+from . import loggers
 class Command(object):
 	__log = loggers.getLogger('qshot.Command')
 	#command_run = QtCore.Signal(str, object)

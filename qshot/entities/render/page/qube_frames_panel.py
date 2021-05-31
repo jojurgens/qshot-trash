@@ -94,7 +94,6 @@ class Page(entity_page.EntityPage):
 	        },
 	    'config': {
 	        'auto_load': True,
-	        'has_toolbar': True,
 	        'gridViews-2017': ['grid'],
 	        'has_sidebar': False,
 	        'has_subtabs': False,

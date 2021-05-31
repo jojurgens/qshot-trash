@@ -9,13 +9,11 @@ from qshot.qgrid2 import constants as qgconst
 import qshot.icons2 as qicons
 import qshot.qt.widgets.stateful
 import qshot.config.projects as config_projects
-import qshot.loggers2 as loggers
+from qshot import loggers
 
 from circlejerk import *
 from circlejerk import _SPLITTABWIDGET, _GALLERY
 from tabpanel import PagePanel
-
-_LOGNAME = loggers.getLogName(__file__)
 
 
 class NoteTab(PagePanel):
@@ -82,13 +80,13 @@ class NoteTab(PagePanel):
 		self.noteApp.set_context(entity)
 
 	def clear(self):
-		#self.__debug('clear notes')
+		#self._log.debug('clear notes')
 		if self._built:# bug737 lazy showEvent build not working
 			self.content.clearNotes()
 
 
 class LinkedShotsTab(PagePanel):
-	__debug = loggers.getLogger(_LOGNAME+'.LinkedShotsTab').debug
+	_log = loggers.getLogger(__name__+'.LinkedShotsTab')
 
 	def loadPanel(self, parentPageData, secretArg=''):
 		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
@@ -100,7 +98,7 @@ class LinkedShotsTab(PagePanel):
 
 
 class QloadTab(PagePanel):
-	__debug = loggers.getLogger(_LOGNAME+'.LinkedShotsTab').debug
+	_log = loggers.getLogger(__name__+'.LinkedShotsTab')
 	def buildPanel(self):
 		#PagePanel.buildPanel(self) # super
 		import qload.manage as qload
@@ -240,7 +238,7 @@ class ShotList_on_SlatePage(PagePanel):
 
 
 class LinkedVersionsTab(PagePanel):
-	__debug = loggers.getLogger(_LOGNAME+'.LinkedVersions').debug
+	_log = loggers.getLogger(__name__+'.LinkedVersions')
 
 	def buildPanel(self):
 		super(LinkedVersionsTab, self).buildPanel()
@@ -281,12 +279,12 @@ class LinkedVersionsTab(PagePanel):
 
 
 class LinkedTasksTab(PagePanel):
-	__debug = loggers.getLogger(_LOGNAME+'.LinkedTasks').debug
+	_log = loggers.getLogger(__name__+'.LinkedTasks')
 
 	def loadPanel(self, parentPageData, secretArg=''):
 		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
 		# todo: move these queries to reader, and use new style api.find
-		self.__debug(self.objectName())
+		self._log.debug(self.objectName())
 		from qshot.sql.model import Task
 		data = parentPageData
 
@@ -362,6 +360,19 @@ class LinkedTasksTab(PagePanel):
 			return
 		result.sort_by(['link','step'], in_place=True)
 		self.content.pageGrid.LOADER.fillGrid(result, caller='LinkedTasksTab.load')
+
+
+class TaskWorkTab(PagePanel):
+	__debug = loggers.getLogger(__name__+'.LinkedTasks').debug
+
+	def loadPanel(self, parentPageData, secretArg=''):
+		data = api._gui_find('TaskWork', [['task_id', 'is', parentPageData[0]['id']]])
+		self.content.pageGrid.LOADER.fillGrid(data, caller='TaskWorkTab.load')
+
+	def _pageArgs(self):
+		args = super(TaskWorkTab, self)._pageArgs()
+		args['has_toolbar'] = False
+		return args
 
 
 class GalleryPanel(PagePanel):

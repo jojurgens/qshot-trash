@@ -120,7 +120,7 @@ def import_take(target_take, sourcedir, dry_run=False):
 def _create_notes(source_take, take, sourcedir):
 	notes = []
 	if source_take and source_take.slate != take.slate:
-		n = api.create_note(
+		n = api._create_note(
 		    subject = 'Exported take %s' % take.code,
 		    content = ('Copied footage from %s into take %s on slate %s'
 		               % (source_take.code, take.code, take.slate.code)),
@@ -131,7 +131,7 @@ def _create_notes(source_take, take, sourcedir):
 		)
 		notes.append(n)
 
-	n = api.create_note(
+	n = api._create_note(
 	    subject = 'Imported take into %s' % take.code,
 	    content = ('Copied footage into take %s from %s'
 	               % (take['code'], sourcedir)),

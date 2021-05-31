@@ -15,8 +15,7 @@ import qshot.gui.pages.entity_page as entity_page
 import qshot.entities.assetfile.page.assetfile_menu as assetfile_menu
 import qshot.entities.assetfile.page.assetfile_actions as assetfile_actions
 import qshot.gui.widgets.filepath_widgets as filepath_widgets
-from qshot.loggers2 import getLogName, getLogger
-_LOGNAME = getLogName(__file__)
+from qshot import loggers
 
 # Removed a LOT of ugly old code from here - last seen in 9f467554407f0e1c774631a66b58b07a9b273bcb
 
@@ -37,7 +36,7 @@ class Page(entity_page.EntityPage):
 	        'initialView': 'boxView'
 	    }
 	}
-	_log = getLogger(_LOGNAME+'.Page')
+	_log = loggers.getLogger(__name__+'.Page')
 
 	def __init__(self, *args, **kwargs):
 		self._log.debug('')

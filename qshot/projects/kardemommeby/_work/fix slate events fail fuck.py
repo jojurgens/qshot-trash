@@ -16,7 +16,7 @@ from qshot.sql.helpers import print_query, _sq_exe
 from qshot import LoggedInUser
 LoggedInUser.set_user('qshot')
 
-DRY_RUN = False
+DRY_RUN = True
 
 slatecols = (
 	'lens',
@@ -52,6 +52,7 @@ def round1():
 			if not slate[col]:
 				query = ("SELECT entity_id, old_value, new_value, user, created_at FROM EventLog"
 						 " WHERE entity_type='Slate'"
+						 " AND User=!'qshot'"
 						 " AND attribute_name='%s'"
 						 " AND entity_id=%i") % (col, slate['id'])
 				events = _sq_exe(query, scoped_session=True)
@@ -101,6 +102,7 @@ def round2():
 	PRINT('round2')
 	slates = _sq_exe("SELECT * FROM Slate"
 					 " WHERE takecount > 0"
+						" AND User=!'qshot'"
 					 " AND (lens='' OR lighting_camera='' OR camera_assistant=''"
 	                 "      OR camera='' OR aperture='')"
 	                 " AND retired=0")
@@ -115,6 +117,7 @@ def round2():
 			if not slate[col]:
 				query = ("SELECT entity_id, old_value, new_value, user, created_at FROM EventLog"
 						 " WHERE entity_type='Slate'"
+						 " AND User=!'qshot'"
 						 " AND attribute_name='%s'"
 						 " AND entity_id=%i") % (col, slate['id'])
 				events = _sq_exe(query, scoped_session=True)

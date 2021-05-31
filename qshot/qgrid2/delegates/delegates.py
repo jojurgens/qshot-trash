@@ -1,7 +1,8 @@
 from __future__ import print_function
 __all__ = ['CheckBoxDelegate', 'ComboDelegate', 'CompleterDelegate',
 		   'HtmlDelegate', 'ImageDelegate', 'ProgressBarDelegate',
-		   'SpinBoxDelegate', 'checkBoxRect', 'DoubleSpinBoxDelegate']
+		   'SpinBoxDelegate', 'checkBoxRect', 'DoubleSpinBoxDelegate',
+		   'FunkyFloatDelegate']
 
 import time
 import warnings
@@ -14,7 +15,7 @@ import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.config as CONFIG
 import qshot.config._stupid_gui_config as guiConfig
-import qshot.loggers2
+from qshot import loggers
 from delegates_base import BaseDelegate
 from .. import config as qgridconfig
 
@@ -24,8 +25,8 @@ class HtmlDelegate(BaseDelegate):
 	_minimumWrapHeight = 30
 	_manualWordWrap = False
 
-	_timing = (qshot.loggers2.MAIN_TIMING['HtmlDelegate'] \
-	           if qshot.loggers2.MAIN_TIMING['HtmlDelegate_timing']\
+	_timing = (loggers.MAIN_TIMING['HtmlDelegate'] \
+	           if loggers.MAIN_TIMING['HtmlDelegate_timing']\
 	           else None)
 
 	def __init__(self, *args, **kwargs):
@@ -419,6 +420,10 @@ class DoubleSpinBoxDelegate(SpinBoxDelegate):
 	def setEditorData(self, editor, index):
 		super(DoubleSpinBoxDelegate, self).setEditorData(editor, index)
 		editor.setSingleStep(0.5)
+
+
+class FunkyFloatDelegate(SpinBoxDelegate):
+	from qshot.qt.widgets.lineEdit2 import FunkyFloatEdit as editorClass
 
 # =============================================================================
 

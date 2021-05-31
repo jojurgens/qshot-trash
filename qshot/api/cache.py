@@ -17,8 +17,8 @@ import qshot.thumbnail
 from . import _base
 from . import db
 
-import qshot.loggers2 as loggers
-LOG = loggers.getLogger(loggers.getLogName(__file__))
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
 
 class CachedEntity(BasicDict):
 	def __init__(self, *args, **kwargs):

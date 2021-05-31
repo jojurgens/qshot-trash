@@ -18,12 +18,9 @@ from .. import constants as qgconst
 
 from delegates_filmstrip_load import ThumbnailBaseClass, _getThumbnailPath
 
-import qshot.loggers2 as loggers2
-_LOGNAME = 'qshot.qgrid2.delegates'
-LOG = loggers2.getLogger(_LOGNAME)
-
-_LOGNAME = loggers2.getLogName(__file__)
-LOADLOG = loggers2.getLogger(_LOGNAME+'.ThumbLoad')
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
+LOADLOG = loggers.getLogger(__name__+'.ThumbLoad')
 LOADLOG.setLevel(qgridconfig.LOGLEVELS['filmstrip'])
 
 
@@ -31,7 +28,6 @@ if qshot._timing.OPTIONS['FilmStripDelegate-newTiming']:
 	TNEW = qshot._timing.MAIN_TIMING['FilmStripDelegate-newTiming']
 else:
 	TNEW = None
-_USER = qshot.LoggedInUser.user.shortname
 
 class FilmStripDelegate(ThumbnailBaseClass):
 	_guiType = 'QStyledItemDelegate'

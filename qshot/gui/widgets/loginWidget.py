@@ -1,5 +1,6 @@
 from __future__ import print_function
 import time
+
 import qshot
 import qshot.icons2 as qicons
 from qshot.qt import QtGui, QtCore, Qt
@@ -7,12 +8,12 @@ import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 
 class SelectUserButton(QtGui.QPushButton):
-	signal_userSelected = QtCore.Signal(object)
+	userSelectedSignal = QtCore.Signal(object)
 
 	def setup(self, selectUser=None):
 		self.menu = UserListMenu(self, selectUser)
 		self.setMenu(self.menu)
-		self.menu.signal_userSelected.connect(self._on_user_selected)
+		self.menu.userSelectedSignal.connect(self._on_user_selected)
 		self.setMenu(self.menu)
 		self._user = None
 		if selectUser:
@@ -20,10 +21,14 @@ class SelectUserButton(QtGui.QPushButton):
 
 	def _on_user_selected(self, user, blockSignals=False):
 		self.setText(user['name'])
-		self.signal_userSelected.emit(user)
+		self.userSelectedSignal.emit(user)
 		self._user = user
 
-	def user(self):
+	def user(self): 
+		"""Get the currently selected user. This value is set by the menu's ``userSelectedSignal``"""
+		user = self._user
+		if user['name'] != self.text():
+			qshot.RAISE_HELL('User menu mismatch')
 		return self._user
 	getValue = user
 
@@ -40,16 +45,17 @@ class LoginButton(SelectUserButton):
 			                                  background-color: transparent;}
 			                      QPushButton:hover{color:orange;}''')
 			self.setText(qshot.LoggedInUser.name.capitalize())
-			self
 
 			# Ask daddy to change page that depends on which user is selected
 			# TODO: Use signal
 			if not blockSignals:
-				if self.mainWindow.currentPage().page_type in ('Note', 'Task'):
-					self.mainWindow.currentPage().load()
+				# Oh dear God
+				if hasattr(self, 'mainWindow'):
+					if self.mainWindow.currentPage().page_type in ('Note', 'Task'):
+						self.mainWindow.currentPage().load()
 
 		#self.mainWindow.gui.set_note_count()
-		self.signal_userSelected.emit(user)
+		self.userSelectedSignal.emit(user)
 
 
 def get_active_users_by_location():
@@ -68,7 +74,7 @@ def get_active_users_by_location():
 
 
 class UserListMenu(QtGui.QMenu):
-	signal_userSelected = QtCore.Signal(object)
+	userSelectedSignal = QtCore.Signal(object)
 	user = None
 
 	def __init__(self, parent, selectUser=None):
@@ -109,18 +115,18 @@ class UserListMenu(QtGui.QMenu):
 				menu.addSeparator()
 				continue
 			ac = qth.makeAction(menu, usr['name'],
-			                    lambda x, u=usr: self.signal_userSelected.emit(u),
+			                    lambda x, u=usr: self.userSelectedSignal.emit(u),
 			                    qicons.shotgun.HumanUser,
 			                    checkable=False)
 			if usr['login'] and selectUser and usr['login'].lower()==selectUser.lower():
 				ac.setChecked(True)
 				self.user = usr
-				self.signal_userSelected.emit(usr)
+				self.userSelectedSignal.emit(usr)
 				#foundUser = True
 			elif usr['shortname'] and usr['shortname'].lower()==selectUser:
 				ac.setChecked(True)
 				self.user = usr
-				self.signal_userSelected.emit(usr)
+				self.userSelectedSignal.emit(usr)
 				#foundUser = True
 
 		# @340948 cheap hack for errors with shortname not matching login name
@@ -136,32 +142,8 @@ class UserListMenu(QtGui.QMenu):
 						self.user = usr
 
 
-
-"""
-		self.loginButton.setGeometry(QtCore.QRect(0, 0, 85, 23))
-		self.loginButton.setMinimumSize(QtCore.QSize(60, 0))
-		self.loginButton.setMaximumSize(QtCore.QSize(16777215, 16777215))
-		self.loginButton.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.loginButton.setStyleSheet(_fromUtf8("QPushButton{\n"
-"	color:rgb(240,0,0);\n"
-"	background-color: transparent;\n"
-"	text-align:right;\n"
-"}\n"
-"QPushButton:hover{color:orange;}"))
-		icon = QtGui.QIcon()
-		icon.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/qshot/entities/User.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.loginButton.setIcon(icon)
-		self.loginButton.setIconSize(QtCore.QSize(14, 14))
-		self.loginButton.setFlat(True)
-"""
-
-##		submenu = QtGui.QMenu(self)
-##		submenu.setTitle('Shooting Unit')
-##		self.addAction(submenu.menuAction())
-##		make_menu(submenu, units)
-
 class LoginDialog(QtGui.QDialog):
-	userSelected = QtCore.Signal(object)
+	userSelectedSignal = QtCore.Signal(object)
 	def __init__(self, parent):
 		super(LoginDialog, self).__init__(parent)
 		self.user = None
@@ -169,7 +151,7 @@ class LoginDialog(QtGui.QDialog):
 
 		self.label = QtGui.QLabel('Gotta log in, yo')
 		self.button = SelectUserButton(self)
-		self.button.signal_userSelected.connect(self._userSelected)
+		self.button.userSelectedSignal.connect(self._userSelected)
 		self.button.setup()
 		self.okButton = QtGui.QPushButton('Ok')
 		self.okButton.clicked.connect(self.accept)
@@ -187,7 +169,7 @@ class LoginDialog(QtGui.QDialog):
 		if not self.user:
 			self.label.setText('Dude, come on')
 		else:
-			self.userSelected.emit(self.user)
+			self.userSelectedSignal.emit(self.user)
 			self.okImHappy = True
 			self.close()
 
@@ -199,16 +181,33 @@ class LoginDialog(QtGui.QDialog):
 		else:
 			event.ignore()
 
+def _demo(what='button', exec_=True):
+	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
 
+	if what=='button':
+		widget = SelectUserButton(None)
+		widget.setup()
+		widget.resize(60,30)
+		widget.setText('User')
+	else:
+		widget = LoginDialog(None)
+		widget.resize(60,30)
 
-
-
-if __name__=='__main__':
-	app = QtGui.QApplication([])
-	widget = LoginDialog(None)
-	widget.resize(60,30)
 	def yeah(x):
 		print(x)
-	widget.userSelected.connect(yeah)
-	widget.show()
-	app.exec_()
+
+	widget.userSelectedSignal.connect(yeah)
+	if exec_:
+		widget.show()
+		qapp.exec_()
+	return widget
+
+def _demoUserButton():
+	widget = SelectUserButton(None)
+	widget.setup()
+	widget.resize(60,30)
+	widget.setText('User')
+	return widget
+
+if __name__=='__main__':
+	_demo()

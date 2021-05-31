@@ -1,3 +1,5 @@
+from loggers import *
+'''
 # https://stackoverflow.com/questions/39492471/how-to-extend-the-logger-logging-class
 # https://github.com/symbolix/xlog_example
 from __future__ import print_function, absolute_import
@@ -543,4 +545,4 @@ if __name__ == '__main__':
 	_logger1.warn( '_logger1 warn')
 	_logger0.critical( '_logger0 critical')
 	_logger1.critical( '_logger1 critical')
-
+'''

@@ -13,7 +13,7 @@ import qshot.lib.helpers as h
 import qshot.reader2 as read
 from _init_qt import SPLASHSCREEN
 
-import qshot.loggers2 as loggers
+from qshot import loggers
 import qshot._timing as _timing
 
 if _timing.OPTIONS['time_entity_grid_load']:
@@ -752,7 +752,7 @@ class GridLoader(object):
 		# Simplified 2020
 		grid._selectedRowIds = [x['id'] for x in grid.selectedData()]
 		if sorted(grid._selected_rows) != sorted(grid._selectedRowIds):
-			qshot.RAISE_HELL('preserve row selection mismatch')
+			print('qshot.RAISE_HELL 2021 preserve row selection mismatch')
 
 		if clear:
 			# Clear grids. If loading incrementally in the future, this may not

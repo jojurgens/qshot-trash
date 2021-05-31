@@ -26,8 +26,8 @@ from qshot.projectpaths import version_path as vpaths
 import convert
 import paths as tpaths
 
-from qshot.loggers2 import getLogName, getLogger
-LOG = getLogger(getLogName(__file__))
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
 
 class CreateThumbnailFilmstrip(object):
 	def __init__(self, entity,

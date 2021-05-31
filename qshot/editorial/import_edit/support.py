@@ -5,8 +5,8 @@ import traceback
 from qshot import api, _entity_hash
 import qshot.sql.model as m
 
-import qshot.loggers2 as loggers
-LOG = loggers.getLogger(loggers.getLogName(__file__))
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
 
 PRINT_LOG = True
 LOG_TEXT = []

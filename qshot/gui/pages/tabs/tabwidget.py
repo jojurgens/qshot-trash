@@ -9,14 +9,13 @@ from qshot.lib.debug import typecheck
 from circlejerk import *
 from circlejerk import __LazyWidgetBase, __EntityTabWidgetBase, _SPLITTABWIDGET
 
-import qshot.loggers2 as loggers
-_LOGNAME = loggers.getLogName(__file__)
+from qshot import loggers
 
 AVOID_DOUBLELOAD = False
 
 class LazyWidget(__LazyWidgetBase):
 	signal_lazyWidgetBuilt = QtCore.Signal(object, str, str, object, object) # tabWidget tabName, tabLabel, lazyWidget, tab
-	_log = loggers.getLogger(_LOGNAME+'.LazyWidget')
+	_log = loggers.getLogger(__name__+'.LazyWidget')
 
 	def __init__(self, parent, build_method, tabName_tabLabel=''):#, widget_class_, **build_arguments):
 		super(LazyWidget, self).__init__(parent, objectName=tabName_tabLabel[0])
@@ -94,7 +93,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 	signal_subtab_to_parent_2019 = QtCore.Signal(str, dict)
 	"""Emits TabWidget, code, label, LazyWidget, Widget"""
 
-	_log = loggers.getLogger(_LOGNAME+'.EntityTabWidget')
+	_log = loggers.getLogger(__name__+'.EntityTabWidget')
 
 	def __init__(self, parent, APPX, SUBTAB_ARGS, HACK_SHIT_daddy_Page=None,
 	             tabConfig=None, side='bottom', **kwargs):
@@ -395,7 +394,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			self._log.nag('No data; abort EntityTabWidget.load')
 			return
 
-		self._log.debug('loadVisibleTabs for {entity_type}/{code} (id: {id}) - len(data)={0}'
+		self._log.debug(u'loadVisibleTabs for {entity_type}/{code} (id: {id}) - len(data)={0}'
 		                .format(len(data), **data[0]))
 
 		if LOAD_FIRST: # Load only the first selected entity - dbconfig

@@ -6,8 +6,7 @@ import qshot.config as CONFIG
 import qshot.entities.shot.page.shot_page as shot_page
 import qshot.entities.take.page.take_menu as take_menu
 import qshot.entities.take.page.take_actions as take_actions
-from qshot.loggers2 import getLogName, getLogger
-_LOGNAME = getLogName(__file__)
+from qshot import loggers
 
 class Page(shot_page.Page):# EntityPage
 	page_type = 'Take'
@@ -26,7 +25,7 @@ class Page(shot_page.Page):# EntityPage
 	        'has_text_search': True,
 	    }
 	}
-	__log = getLogger(_LOGNAME+'.Page')
+	__log = loggers.getLogger(__name__+'.Page')
 
 	def __init__(self, *args, **kwargs):
 		if kwargs.get('project', {}).get('code')=='knerten5':

@@ -1,10 +1,10 @@
 from __future__ import print_function
 import qshot
-from qshot import api, Path, constants, loggers2
+from qshot import api, Path, constants, loggers
 from qshot.programs.rv import _AudioPath, _AudioOffset, _SourcePath, _FrameNumber
 import qshot.projectpaths.version_path as version_path
 
-LOG = loggers2.getLogger(__name__)
+LOG = loggers.getLogger(__name__)
 DEFAULT_FPS = 24 # dbconfig
 PLAY_MOVIES = True
 

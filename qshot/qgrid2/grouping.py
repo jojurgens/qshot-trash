@@ -7,8 +7,8 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.qt.qtwidgets2 as qtw2
 import menus as qgrid_menus
-import qshot.loggers2 as loggers
-LOG = loggers.getLogger(loggers.getLogName(__file__))
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
 
 
 class Grouping2018(object):

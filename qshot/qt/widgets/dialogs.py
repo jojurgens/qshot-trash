@@ -45,6 +45,7 @@ class TextDialog(QtGui.QDialog):
 		super(TextDialog, self).__init__(parent)
 		self.setWindowTitle(title)
 		self.setWindowIcon(qicons.qshot_logo.QIcon)
+		self._acceptedCallback = acceptedCallback
 
 		self.verticalLayout = QtGui.QVBoxLayout(self)
 
@@ -66,15 +67,23 @@ class TextDialog(QtGui.QDialog):
 		self.buttonBox.setStandardButtons(QtGui.QDialogButtonBox.Cancel|QtGui.QDialogButtonBox.Ok)
 		self.verticalLayout.addWidget(self.buttonBox)
 
-		if acceptedCallback:
-			self.buttonBox.accepted.connect(acceptedCallback)
-		else:
-			self.buttonBox.accepted.connect(self.close)
+		#if acceptedCallback:
+		#	self.buttonBox.accepted.connect(acceptedCallback)
+		#else:
+		self.buttonBox.accepted.connect(self.accept)
 
 		if rejectedCallback:
 			self.buttonBox.rejected.connect(rejectedCallback)
 		else:
 			self.buttonBox.rejected.connect(self.close)
+
+	def accept(self):
+		if self._acceptedCallback:
+			self._acceptedCallback()
+		self.close()
+
+
+
 
 
 class TextDialog2(QtGui.QDialog): # from 2.7.6
@@ -134,6 +143,7 @@ def showQuestion2(parent, text, title='Question',
 	buttons = buttons or QtGui.QMessageBox.Yes | QtGui.QMessageBox.No
 
 	msg = QtGui.QMessageBox(parent)
+	msg.setWindowTitle(title)
 	if detailed_text:
 		msg.setDetailedText(detailed_text)
 	if informative_text:
@@ -215,6 +225,13 @@ def showTraceback(parent, exception, raise_exception=False):
 
 if __name__ == "__main__":
 	app = QtGui.QApplication([])
+
+	quest = showQuestion2(None, 'text', 'title',
+						  'informative_text'
+						  'detailed_text')
+
+
+
 	Dialog = TextDialog(None, 'Title', '<b>Mess</b>age', 'Headline', html=True)
 	Dialog.show()
 	app.exec_()

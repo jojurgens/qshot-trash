@@ -17,7 +17,7 @@ from qshot.sql import capitalize as cap
 import qshot.sql._sqlalchemy_imports as sq
 import qshot.lib.qpath as _qpath
 import qshot.sql.base as _base
-import qshot.loggers2
+from qshot import loggers
 
 
 class Version(_base.EntityBase, _base.DeclarativeBase,
@@ -79,15 +79,14 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 	    'merge': [],
 	    'anytrue': []}
 
-	__debug = qshot.loggers2.getLogger('qshot.entities.version.model.Version').debug
-
+	_log = loggers.getLogger('qshot.entities.version.model.Version')
 
 	def __init__(self, code='', path_root='', path_base='', **kwargs):
 		loc = locals().copy();del(loc['self'],loc['kwargs']);loc.update(kwargs)
 ##		try:
-##			self.__debug(unicode(loc)) # unicode!
+##			self._log.debug(unicode(loc)) # unicode!
 ##		except:
-##			self.__debug('%s.__init__(?)' % self.__class__.__name__)
+##			self._log.debug('%s.__init__(?)' % self.__class__.__name__)
 		if path_root and not isinstance(path_root, basestring):
 			raise TypeError('path_root (second argument)')
 		super(Version, self).__init__(**loc)

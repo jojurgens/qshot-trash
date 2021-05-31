@@ -2,12 +2,12 @@ from __future__ import print_function
 
 from  qshot import api
 import qshot.entities.shot.page.shot_sidebox_shotdata as shotbox
-import qshot.loggers2 as _loggers
-LOG = _loggers.getLogger(_loggers.getLogName(__file__))
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
 
 
 class Box_SlateData(shotbox.Box_ShotData):
-	_info, _debug, _debug2, _debug3 = _loggers._make_sidebar_loggers('sidebar.Box_SlateData')
+	_log = loggers.getLogger('qshot.SIDEBAR.Box_SlateData')
 
 	def _getFilterRowConfigs(self):
 		"""Config for what combos to show in box"""

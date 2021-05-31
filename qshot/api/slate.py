@@ -346,11 +346,11 @@ def _set_name_and_count_columns(slate, what, commit=True):#, entities):
 		slate.takenames  = ','.join(sorted(set([x.code for x in entities])))
 		slate.takecount  = len(set(entities))
 
-		for k in ('animator', 'lighting_camera', 'camera_assistant', 'camera',
-				  'lens', 'aperture', 'rotate',  'machine'):
-			value = sorted(set([t[k] for t in slate.takes if t[k] is not None]))
-			if value:
-				slate[k] = value[0]
+		#for k in ('animator', 'lighting_camera', 'camera_assistant', 'camera',
+		#		  'lens', 'aperture', 'rotate',  'machine'):
+		#	value = sorted(set([t[k] for t in slate.takes if t[k] not in (None, '')]))
+		#	if value  :
+		#		slate[k] = value[0]
 	if commit:
 		slate.commit()
 

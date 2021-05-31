@@ -10,7 +10,6 @@ import qshot.qgrid2.menus as qgrid_menus
 import qshot.qgrid2.toolbar as qgrid_toolbar
 import qshot.entities.computer.page.computer_actions as actions
 
-_LOGNAME = getLogName(__file__)
 qb_hostState_str = {
             0 : 'none',
             1 : 'active',
@@ -21,7 +20,6 @@ qb_hostState_str = {
 class ToolBar(ToolBar):
 	page_type = 'Computer'
 	_log = logging.getLogger(__name__+'.ToolBar')
-	__debug = _log.debug
 
 	def _addToolBarItemsFirst(self):
 		pass

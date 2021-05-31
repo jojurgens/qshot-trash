@@ -7,14 +7,14 @@ import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 from qshot.lib.qpath import Path
 import qshot.config as CONFIG
-import qshot.loggers2 as _loggers
+from qshot import loggers
 import qshot.projectpaths
 
 import qshot.gui.explorer2 as ex
 import qshot.gui.explorer2.explorer2_widget_scratch as scratch
 
 class FileInfoWidget(QtGui.QWidget):
-	_log = _loggers.getLogger(ex._LOGNAME+'.FileInfoWidget')
+	_log = loggers.getLogger(ex._LOGNAME+'.FileInfoWidget')
 
 	def __init__(self, parent, app):
 		super(FileInfoWidget, self).__init__(parent)
@@ -272,7 +272,7 @@ class DebugTab(QtGui.QWidget):
 ROTFYLLING = False
 from qshot.lib.dicts import sdict
 class InfoTreeWidget(QtGui.QTreeWidget):
-	_log = _loggers.getLogger(ex._LOGNAME+'.InfoTreeWidget')
+	_log = loggers.getLogger(ex._LOGNAME+'.InfoTreeWidget')
 
 	def __init__(self, *args, **kwargs):
 		super(InfoTreeWidget, self).__init__(*args, **kwargs)

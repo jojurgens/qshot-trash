@@ -26,7 +26,7 @@ from qshot import api
 from qshot.api.util import bulk_create_assets, bulk_create_tasks
 import qshot.sql.model as m
 
-import qshot.loggers2 as loggers
+from qshot import loggers
 LOG = loggers.getLogger(__name__)
 loggers.setLevel(loggers.INFO)
 LOG.setLevel(loggers.NAG)

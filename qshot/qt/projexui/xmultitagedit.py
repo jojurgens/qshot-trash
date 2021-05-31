@@ -25,8 +25,7 @@ X_COLOR = (181, 209, 244)
 COPY_PASTE_TAGS = True
 
 LOGGING = True
-from qshot.loggers2 import getLogger, getLogName
-_LOGNAME = getLogName(__file__)
+from qshot import loggers
 
 #import projexui
 #from projex.text import nativestring
@@ -95,7 +94,7 @@ class XMultiTagItem(QListWidgetItem):
 
 class XMultiTagCreateItem(QListWidgetItem):
     """An empty QListWidgetItem for typing into. instanced by XMultiTagEdit.createItem()"""
-    _log = getLogger('XMultiTagCreateItem')
+    _log = loggers.getLogger('XMultiTagCreateItem')
     def __eq__(self, other):
         return id(self) == id(other)
 
@@ -234,7 +233,7 @@ class XMultiTagDelegate(QItemDelegate):
 class XMultiTagEdit(XListWidget):
     tagCreated = Signal(str)
     tagRemoved = Signal(str)
-    _log = getLogger('XMultiTagEdit')
+    _log = loggers.getLogger('XMultiTagEdit')
 
 #/jj
 ##    __designer_icon__ = resources.find('img/ui/tags.png')

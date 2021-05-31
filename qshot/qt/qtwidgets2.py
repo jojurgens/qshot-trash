@@ -142,16 +142,19 @@ class Base(object):
 				# a single tuple OR a list of ints (or similar) as argument
 				if funcName=='setContentsMargins' and qshot.EXECUTABLE=='rv':
 					continue
-				try:
-					func(v)
-				except TypeError:
-					func(*v)
+				else:
+					try:
+						func(v)
+					except TypeError:
+						func(*v)
 			else:
 				if k=='icon':
 					try:
 						self.setIcon(v)
 					except:
 						self.setIcon(v.QIcon)
+				elif k=='contentsMargins' and isinstance(v, int):
+					func(v,v,v,v)
 				elif v is not None:
 					func(v)
 

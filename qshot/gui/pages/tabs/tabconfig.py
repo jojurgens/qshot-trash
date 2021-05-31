@@ -9,8 +9,7 @@ from  circlejerk import *
 from circlejerk import _GALLERY
 import tabpanels as panels
 
-import qshot.loggers2 as loggers
-_LOGNAME = loggers.getLogName(__file__)
+from qshot import loggers
 
 class TabConfig(splitTabManager.SplitTabManager):
 	def __init__(self, daddy):
@@ -70,6 +69,7 @@ class TabConfig(splitTabManager.SplitTabManager):
 		# LinkedTasks
 		if pconf.subtabs_tasks:
 			TABS.append([TABNAMES.task, self._addLinkedTasksTab])
+			TABS.append([TABNAMES.taskWork, self._addTaskWorkTab])
 
 		# LinkedTakes
 		if pageType == 'Shot' and (self._stopMotion or self._project['code']=='knerten4'): # dbconfig
@@ -227,8 +227,17 @@ class TabConfig(splitTabManager.SplitTabManager):
 		                      label = ['Tasks','Related Tasks'][self._pageType in (_GALLERY, 'Task')],
 		                      icon = 'shotgun.Task',
 		                      trf_initialView = 'initialView',
-		                      trf_sortBy='SORT_FIELD',
+		                      trf_sortBy='defaultSortColumn',
+		                      trf_defaultGrouping='',
 		                      trf_hello = '24rta')
+
+	def _addTaskWorkTab(self):
+		self.daddy.addLazyTab(panels.TaskWorkTab, tabname=TABNAMES.taskWork, trf_pageType='TaskWork',
+		                      label = 'Work',
+		                      icon = 'shotgun.Task',
+		                      trf_initialView = 'initialView',
+		                      trf_defaultGrouping='',
+		                      trf_hello = 'eeiq')
 
 	def _addLinkedTakesTab(self):
 		self.daddy.addLazyTab(panels.LinkedTakesTab, TABNAMES.take, 'Takes',

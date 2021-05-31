@@ -113,6 +113,7 @@ from . import shotgroup
 from . import slate
 from . import take
 from . import task
+from . import taskwork
 from . import update
 from . import user
 from . import version
@@ -121,13 +122,15 @@ from . import version
 from .project import create_project
 from .asset import create_asset
 from .gallery import create_galleryitem
-from .note import create_note
 from .sequence import create_sequence
 from .shot import create_shot
 from .slate import create_slate
 from .take import create_take, update_take
-from .task import create_task
 from .user import create_user
+
+# private shortcut functions - makes finding usages easier
+from .task import _create_task
+from .note import _create_note
 
 
 ##if __prnt__: _print_time('REST OF THE SHIT', tm)

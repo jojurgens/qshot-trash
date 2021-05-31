@@ -4,14 +4,14 @@ import qshot.api.sm_setup as sm_setup
 from qshot.qt import QtGui, QtCore
 import qshot.gui.toolbar3 as tb3
 import qshot.icons2 as qicons
-import qshot.loggers2
+from qshot import loggers
 import qshot.qt.qtwidgets2 as qtw
 import qshot.entities.smlightsetup.page.smlightsetup_actions as smlightsetup_actions
 
 class ToolBar(tb3.ToolBar):
 	page_type = 'SmLightSetup'
 
-	__debug = qshot.loggers2.getLogger(__name__+'.ToolBar').debug
+	_log = loggers.getLogger(__name__+'.ToolBar')
 
 	def _addToolBarItems(self):
 		qtw.PushButton(self, 'Create Light Setup',

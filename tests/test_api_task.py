@@ -30,7 +30,7 @@ class FakeLogger(object):
 class TestApi_CreateTask(unittest.TestCase):
 
 	def create(self, entity, **kwargs):
-		return api.task.create_task(entity, add_to_session=False, commit=False, **kwargs)
+		return api._create_task(entity, add_to_session=False, commit=False, **kwargs)
 
 	def test_input(self):
 		# require entity if pipeline task
@@ -137,7 +137,7 @@ class _MakeLotsOfStuff(object):
 		return assets
 
 	def setup_tasks(self, project, users, seqs, shots, assets):
-		create = api.task.create_task
+		create = api._create_task
 		tasks = {
 	            's1_anim':     create(shots['s1'],    step='anim',    status='rej',  artist=users['frank'], start_date='2016-12-22', due_date='2016-12-29', commit=False),
 	            's1_light':    create(shots['s1'],    step='light',   status='ip',   artist=users['billy'], start_date='2016-12-29', due_date='2014-06-01', commit=False),
@@ -196,7 +196,7 @@ class TestApi_task__old_test(unittest.TestCase):
 				raise AssertionError('sskdjskjdksjdk')
 
 	def test_change_link_type(self):
-		task = api.task.create_task(self.assets['ass1'], step='DingDong', commit=True)
+		task = api._create_task(self.assets['ass1'], step='DingDong', commit=True)
 		assert task.id is not None
 		assert task.link_type == 'Asset'
 

@@ -4,14 +4,13 @@ import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 import qshot.entities.shot.page.shot_sidebar as shot_sidebar # @import_error_wtf 2019-10-10
 import qshot.config.tasks as config_tasks
-import qshot.loggers2 as loggers
+from qshot import loggers
 
 class SideBar(shot_sidebar.SideBar):
 	page_type = 'Movie'
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Movie)')
+	_log = loggers.getLogger('qshot.SIDEBAR.SideBar(Movie)')
 
 	def _boxConfig2018(self):
-		self._debug2('')
 		pageConf = self.config_page
 
 		bx18 = odict()
@@ -91,7 +90,7 @@ class SideBar(shot_sidebar.SideBar):
 
 
 class Box_Status(sidebar_box2.ListFilterBox):
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_Status')
+	_log = loggers.getLogger('qshot.SIDEBAR.Box_Status')
 
 	def get_selected(self):
 		statuses = self.listWidget.selectedItems()
@@ -102,7 +101,7 @@ class Box_Status(sidebar_box2.ListFilterBox):
 
 
 class Box_Step(sidebar_box2.ListFilterBox):
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_Step')
+	_log = loggers.getLogger('qshot.SIDEBAR.Box_Step')
 
 	def get_selected(self):
 		slected = self.listWidget.selectedItems()

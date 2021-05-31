@@ -6,23 +6,29 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 
 	def __init__(self, project, gridConfig):
 		self._columns_config = [
-			('id',         '',   'id',       False,   {}),
+			('thumbnail',      '',          'filmstrip',False,  {'width':32}),
+			('id',         '',   'id',       False,   {'hidden': True}),
 			task_columns.TaskProjectColumn(),
 			task_columns.TaskStepColumn(gridConfig=gridConfig),
 			#task_columns.TaskLinkColumn('link', ),
-			('code',        '',  'str',      False,   {'wordwrap': True}),
-		    ('date',        '',  'date',     True,   {'dataSetter': self.date_dataSetter}),
-		    ('username',    '',  'str',      False,   {}),
-		    ('hours',       '',  'float',    True,   {'singleClick': True}),
-		    ('project_id',  '',  'int',      False,  {}),
-		    ('task_id',     '',  'int',      False,  {}),
-		    ('Comment',     '',  'str',      True,   {}),
+			('groupname','Group',  'str',      False,  {'hidden': True}),
+			('code',         '',   'str',      False,  {'wordwrap': True}),
+			('name',         '',   'str',      False,  {'wordwrap': True, 'hidden': True}),
+		    ('date',         '',   'date',     True,   {'dataSetter': self.date_dataSetter}),
+		    ('username',     '',   'str',      False,  {'hidden': True}),
+		    ('hours',        '',   'float',    True,   {'singleClick': True}),
+		    ('project_id',   '',   'int',      False,  {'hidden': True}),
+		    ('task_id',      '',   'int',      False,  {'hidden': True}),
+		    ('fm',           '',   'int',      False,  {'hidden': True}),
+		    ('status', 'Sync Status', 'str',   True,  {'hidden': True}),
+		    ('comment',      '',   'str',      True,   {'singleClick': True}),
 		]
 
 		self.args = {
 		    'gridConfig': gridConfig or {},
 		    'no_grouping': [],
-		    'defaultColumnWidths': {'code': 204,
+		    'defaultColumnWidths': {'code': 150,
+									'name': 150,
 									'date': 89,
 									'hours': 57,
 									'id': 50,

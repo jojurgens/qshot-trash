@@ -4,10 +4,6 @@ _USERNAME = os.getenv('USERNAME', os.getenv('USER', '')).lower()
 menu_export = ('Project', 'User', 'Asset', 'Shot', 'Sequence',
                    'Note', 'Task', 'Version')
 
-menu_retire = ['Asset', 'Shot', 'Version', 'Task', 'Take', 'Slate']
-if _USERNAME in ('jo', 'carl', 'arnfinn', 'martin.a', 'sylvia'):
-	menu_retire.append('Sequence')
-
 menu_push_priority = ('Shot', 'Asset')
 menu_push_production_order = ('Sequence',)
 menu_toplevel_selection_actions = False

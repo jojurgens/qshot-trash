@@ -5,8 +5,8 @@ import MySQLdb
 import qshot
 import qshot.sql.helpers as sqh
 from decimal import Decimal
-import qshot.loggers2 as _loggers
-LOG = _loggers.getLogger(_loggers.getLogName(__file__))
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
 
 import qshot.api as api
 from qshot import api

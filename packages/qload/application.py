@@ -29,7 +29,7 @@ import qshot.core.gui
 import qshot.core.preferences
 from qload import __version__
 from qpath import Path
-import qshot.loggers2 as loggers
+from qshot import loggers
 import qshot.lib.helpers as h
 
 from qload.constants import HOOKS, BUGFIX
@@ -37,11 +37,10 @@ from qload import actions
 from qload import publish_scratch
 
 MAYA = 'maya' in sys.executable
-_LOGNAME = 'qload.core'
 
 class QloadApp(qshot.core.application.Application):
 	id_2018 = ['QLoad', __version__]
-	_log = loggers.getLogger(_LOGNAME+'.APP')
+	_log = loggers.getLogger(__name__+'.APP')
 	__restarts__= 0
 	__name__ = 'QLoad'
 

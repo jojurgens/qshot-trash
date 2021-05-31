@@ -10,12 +10,11 @@ import qshot.sql.helpers as sqh
 import qshot.entities.shot.page.shot_sidebar_qube as qubebox
 from qshot.entities.render.page import _getRenderTypes
 
-import qshot.loggers2 as loggers
-_LOGNAME = loggers.getLogName(__file__)
+from qshot import loggers
 
 class SideBar(shot_sidebar.SideBar):
 	page_type = 'Render'
-	_log = loggers.getLogger(_LOGNAME+'SideBar')
+	_log = loggers.getLogger(__name__+'SideBar')
 
 	def _boxConfig2018(self):
 		pageConf = self.config_page

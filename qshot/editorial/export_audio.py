@@ -25,8 +25,8 @@ del(imp, startup, x)
 
 import subprocess
 from qshot import Path
-import qshot.loggers2 as loggers
-LOG = loggers.getLogger(loggers.getLogName(__file__))
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
 
 import qshot.config.environment as env
 ffmpeg = env.getenv('ffmpeg') + '/bin/ffmpeg.exe'

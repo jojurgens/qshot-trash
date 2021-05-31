@@ -40,7 +40,7 @@ import os, sys, time, imp
 import qb
 import qshot.entities.render.qube.arnold_info as arninfo
 import qshot.entities.render.qube.qube_jobinfo3 as qube_jobinfo3
-import qshot.loggers2 as loggers
+from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
 def main(jobs=None, print_=False, timing=True, tables=True):

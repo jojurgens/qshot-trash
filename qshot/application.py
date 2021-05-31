@@ -7,7 +7,7 @@ import qshot as _qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.commands as _qshot_commands
 from qshot import Path
-import qshot.loggers2 as loggers
+from qshot import loggers
 
 class QshotApp(qshot.core.Application):
 	_app_id_2018 = ['Qshot', qshot.__id2__]
@@ -320,51 +320,81 @@ class EntityWindow(QtGui.QDialog):
 		super(EntityWindow, self).close()
 
 	@classmethod
-	def launch(cls, pageClass, exec_=True, **kwargs):
-		import qshot.qt.launch
-		instance = qshot.qt.launch.launch(cls, dark=True, pageClass=pageClass,
-										  exec_=exec_, **kwargs)
+	def launch(cls, pageClass, exec_=True, icon=None, windowTitle='', **kwargs):
+		qshot._RUNNING_QLOAD_FILTHY_MAP_ENTITY_HACK = True # auto map entity
+		try:
+			from qshot.qt.launch import launch
+		except ImportError:
+			from qshot.qt.window import launch
+
+		instance = launch(cls, dark=True, pageClass=pageClass,
+						  exec_=False, **kwargs)
+		if icon:
+			instance.setWindowIcon(icon)
+		else:
+			from qshot import icons2
+			instance.setWindowIcon(icons2.film.clapper_green.QIcon)
+		instance.setWindowTitle(windowTitle or instance.page.page_type)
+
+		from qshot.lib.qdebug import widgets
+		widgets.make_debug_hotkeys(instance)
+
+		if exec_:
+			from qshot.qt import set_windows_app_id
+			set_windows_app_id('EntityWindow')
+			QtGui.qApp.exec_()
 		return instance
 
 	@classmethod
 	def asset(cls, **kwargs):
-		import qshot.entities.project.page.project_page as page
+		from qshot.entities.project.page import project_page as page
 		cls.launch(page.Page, **kwargs)
 
 	@classmethod
 	def project(cls, **kwargs):
-		import qshot.entities.project.page.project_page as page
+		from qshot.entities.project.page import project_page as page
 		cls.launch(page.Page, **kwargs)
 
 	@classmethod
 	def asset(cls, **kwargs):
-		import qshot.entities.asset.page.asset_page as page
+		from qshot.entities.asset.page import asset_page as page
 		cls.launch(page.Page, **kwargs)
 
 	@classmethod
 	def shot(cls, **kwargs):
-		import qshot.entities.shot.page.shot_page as page
+		from qshot.entities.shot.page import shot_page as page
 		return cls.launch(page.Page, **kwargs)
 
 	@classmethod
 	def slate(cls, **kwargs):
-		import qshot.entities.slate.page.slate_page as page
+		from qshot.entities.slate.page import slate_page as page
 		cls.launch(page.Page, **kwargs)
 
 	@classmethod
 	def task(cls, exec_=True, **kwargs):
-		import qshot.entities.task.page.task_page as page
+		from qshot.entities.task.page import task_page as page
 		instance = cls.launch(page.Page, exec_=exec_, **kwargs)
 		return instance
 
 	@classmethod
+	def taskwork(cls, exec_=True, **kwargs):
+		qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
+		from qshot import icons2
+		from qshot.entities.taskwork.page import taskwork_page as page
+		instance = cls.launch(page.Page, exec_=exec_,
+							  icon=icons2.Icon(r'C:/qvisten_pipeline/QSHOT_DEPLOY-DEV/'
+											   'icons/icons/clocks/pngaaa.com-329592.png').QIcon,
+							  **kwargs)
+		return instance
+
+	@classmethod
 	def user(cls, **kwargs):
-		import qshot.entities.user.page.user_page as page
+		from qshot.entities.user.page import user_page as page
 		cls.launch(page.Page, **kwargs)
 
 	@classmethod
 	def candidate(cls, **kwargs):
-		import qshot.entities.candidate.page.candidate_page as page
+		from qshot.entities.candidate.page import candidate_page as page
 		cls.launch(page.Page, **kwargs)
 
 	def currentPage(self):

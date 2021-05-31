@@ -20,13 +20,13 @@ import qshot.sm.slatepaths as slatepaths
 import qshot.programs.dragon.commands as dragon_commands
 import qshot.sm.dragonframe.xml_write_grini as xml_write_grini
 import qshot.sm.dragonframe.xml_write as xml_write_krsand
-from qshot import loggers2
+from qshot import loggers
 
 class QtakeError(Exception):
 	pass
 
 class Qtake(object):
-	_log = loggers2.getLogger(__name__+'.Qtake')
+	_log = loggers.getLogger(__name__+'.Qtake')
 	def __init__(self, slate):
 		self.slate = slate
 

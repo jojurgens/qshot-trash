@@ -2638,6 +2638,74 @@ QPushButton:focus:pressed {
                 </widget>
                </item>
                <item>
+                <widget class="QWidget" name="clickAlotWidget" native="true">
+                 <layout class="QHBoxLayout" name="horizontalLayout_10">
+                  <property name="margin">
+                   <number>0</number>
+                  </property>
+                  <item>
+                   <widget class="QPushButton" name="pushButton_5">
+                    <property name="maximumSize">
+                     <size>
+                      <width>20</width>
+                      <height>16777215</height>
+                     </size>
+                    </property>
+                    <property name="text">
+                     <string/>
+                    </property>
+                    <property name="icon">
+                     <iconset>
+                      <normaloff>../../../icons/icons/firebug_16.png</normaloff>../../../icons/icons/firebug_16.png</iconset>
+                    </property>
+                    <property name="flat">
+                     <bool>true</bool>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QLabel" name="label_4">
+                    <property name="styleSheet">
+                     <string notr="true">color:red;font-size:15px;font-weight:bold</string>
+                    </property>
+                    <property name="text">
+                     <string>Sir Click'a Lot   </string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QPushButton" name="clickTestStopButton">
+                    <property name="styleSheet">
+                     <string notr="true">QPushButton {
+	padding: 7px;
+	font-weight: bold;
+    background: #4479BA;
+    color:  white;
+    border: solid 1px #20538D;
+    border-radius: 4px;
+ }
+QPushButton::hover {
+    background: lightgreen;
+	color: black;
+ }
+QPushButton::pressed {
+    background: green;
+	color: black;
+ }
+QPushButton::disabled {
+    background:  rgb(85,85,85);
+	color:  rgb(125,125,125);
+ }</string>
+                    </property>
+                    <property name="text">
+                     <string>  Please Make it Stop  </string>
+                    </property>
+                   </widget>
+                  </item>
+                 </layout>
+                </widget>
+               </item>
+               <item>
                 <spacer name="horizontalSpacer_2">
                  <property name="orientation">
                   <enum>Qt::Horizontal</enum>

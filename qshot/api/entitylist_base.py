@@ -942,7 +942,8 @@ class EntityList(_List_BaseClass, _basebase):
 			import cache as _api_cache
 			tm = time.time()
 			for row in self._raw:
-				if self.entity_type not in ('Project', 'Candidate')\
+				# dbconfig - whether to inject projects
+				if self.entity_type not in ('Project', 'Candidate', 'Qa_activities', 'Qa_hours')\
 				   and 'project_id' in row:
 					if row['project_id']:
 						row['project'] = self.projectcache.get(row['project_id'])
@@ -1088,6 +1089,7 @@ class EntityList(_List_BaseClass, _basebase):
 		result = []
 		for key, entry in data_sorted:
 			result.append(entry)
+			#_qshot.RAISE_HELL('SORT_FIELD/defaultSortColumn')
 			entry['SORT_FIELD'] = key
 
 		if in_place:

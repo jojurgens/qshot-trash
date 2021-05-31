@@ -1,10 +1,9 @@
 from qshot.lib.qpath import pathstr
 import qshot.gui.pages.entity_page as entity_page
 import qshot.gui.pages.playback
-from qshot.loggers2 import getLogName, getLogger
+from qshot import loggers
 import qshot.entities.version.page.form.version_form as form
 import qshot.entities.version.page.version_menu as version_menu
-_LOGNAME = getLogName(__file__)
 
 
 class Page(entity_page.EntityPage, qshot.gui.pages.playback.PlaybackMixin):
@@ -32,7 +31,7 @@ class Page(entity_page.EntityPage, qshot.gui.pages.playback.PlaybackMixin):
 	        'gridConfig (page) hello': 989711
 	    }
 	}
-	_log = getLogger(_LOGNAME+'.Page')
+	_log = loggers.getLogger(__name__+'.Page')
 
 	def __init__(self, *args, **kwargs):
 		super(Page, self).__init__(*args, **kwargs)

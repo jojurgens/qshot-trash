@@ -7,8 +7,7 @@ from qshot.lib.debug import typecheck
 from qshot.gui.pages.entity_page import EntityPage
 import circlejerk
 
-import qshot.loggers2 as loggers
-_LOGNAME = loggers.getLogName(__file__)
+from qshot import loggers
 
 """
 How to name these things...
@@ -38,7 +37,7 @@ class PagePanel(stateful2.StatefulSplitter):
 	signal_subTabSelectionChanged = QtCore.Signal(object, object, object, list) # @d939 Subtab change NotePanel etc - (emits subtab, subpage, view, entities)
 	"""Emits PagePanel and data from ``PagePanel.content.widget.signal_afterGridSelectionChanged``"""
 
-	_log = loggers.getLogger(_LOGNAME+'.PagePanel')
+	_log = loggers.getLogger(__name__+'.PagePanel')
 
 	def __init__(self, parent, app,
 	             trf_pageType,
@@ -78,22 +77,12 @@ class PagePanel(stateful2.StatefulSplitter):
 		self.HACKSHIT_EntityTabWidget = parent
 		self.trf_parentPageConfig = trf_parentPage.config_page
 
-		trf_gridConfig = trf_gridConfig or {}
-		trf_gridConfig.setdefault('trf_sortBy', trf_sortBy)
-		trf_gridConfig.setdefault('trf_defaultGrouping', trf_defaultGrouping)
-		trf_gridConfig.setdefault('columnOverrides', {'widthOverride': {'thumbnail': 30}})
-
-		config_page = {
-		    'has_sidebar': False,
-		    'has_subtabs': False,
-		        c.HAS_NOTES: False,
-		        'main_area_tabs': False,
-		        'gridConfig': trf_gridConfig
-		}
+		gridConfig = self._gridConfig(trf_gridConfig, trf_sortBy, trf_defaultGrouping)
+		config_page = self._pageConfig(gridConfig)
 
 		self.trf_args = dict(
 		    project        = self.trf_parentPageConfig['project'],
-		    projectname    = self.trf_parentPageConfig['projectname'],
+			projectname    = self.trf_parentPageConfig['projectname'],
 		    config_global  = self.trf_parentPageConfig['config_global'],
 		    initialView    = trf_initialView,
 		    objectName2018 = trf_objectName + '/subtab_page',
@@ -104,6 +93,34 @@ class PagePanel(stateful2.StatefulSplitter):
 			self.buildPanel() # bug737 lazy showEvent build not working
 			#loggers.timing('Build PagePanel', self.objectName(), tm)
 		self.setFrameStyle(QtGui.QFrame.NoFrame)
+
+	def _pageConfig(self, gridConfig):
+		config_page = {
+			'has_sidebar': False,
+			'has_subtabs': False,
+				c.HAS_NOTES: False,
+				'main_area_tabs': False,
+				'gridConfig': gridConfig
+		}
+		return config_page
+
+	def _gridConfig(self, trf_gridConfig, trf_sortBy, trf_defaultGrouping):
+		trf_gridConfig = trf_gridConfig or {}
+		trf_gridConfig.setdefault('defaultSortColumn', trf_sortBy)
+		trf_gridConfig.setdefault('defaultGrouping', trf_defaultGrouping)
+		trf_gridConfig.setdefault('columnOverrides', {'widthOverride': {'thumbnail': 30}})
+		return trf_gridConfig
+
+	def _pageArgs(self):
+		args = dict(parent      = self,
+				APPX        = self.app18,
+				project     = self.trf_parentPageConfig['project'],
+				app_id      = self.trf_parentPageConfig.get('app_id'),
+				gridConfig  = self.trf_args['config_page'].get('gridConfig'),
+				subTab      = True,
+				parentPage  = self.HACKSHIT_EntityTabWidget_Page,
+				objectName2018 = self.objectName() + '/subtab_page')
+		return args
 
 	# The following methods are needed for backwards compatibility,
 	# until we get rid of all those old attributes in all subclasses
@@ -162,14 +179,8 @@ class PagePanel(stateful2.StatefulSplitter):
 			                                     self.trf_parentPageConfig['projectname'],
 			                                     'page')
 
-		args = dict(parent      = self,
-	                APPX        = self.app18,
-	                project     = self.trf_parentPageConfig['project'],
-	                app_id      = self.trf_parentPageConfig.get('app_id'),
-	                gridConfig  = self.trf_args['config_page'].get('gridConfig'),
-	                subTab      = True,
-	                parentPage  = self.HACKSHIT_EntityTabWidget_Page,
-	                objectName2018 = self.objectName() + '/subtab_page')
+		args = self._pageArgs()
+
 		if self._trf_pageType=='Zabbix':
 			self.content = page_module.ZabbixTab(self, self.app18, **args)
 		else:

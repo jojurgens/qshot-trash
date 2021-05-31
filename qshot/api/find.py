@@ -19,8 +19,8 @@ import query as _api_query
 import cache as api_cache
 from _base import Keywords
 
-import qshot.loggers2 as loggers
-_log = loggers.getLogger(loggers.getLogName(__file__))
+from qshot import loggers
+_log = loggers.getLogger(__name__)
 
 NULL = _qshot.NULL
 _DEFAULT_EXPIRE = True
@@ -161,6 +161,8 @@ def _fnd(entity_type,
 	initial_args = locals().copy()
 	initial_args = _sanitize_find_arguments(initial_args)
 
+	if entity_type not in m.TABLES:
+		raise qshot.exc.SchemaError('Unknown entity/table type: %s' % entity_type)
 	TABLE = m.TABLES[entity_type]
 
 	ARGS = {}
@@ -227,7 +229,8 @@ def _raise_on_unknown_kwargs(ARGS, TABLE, k, v):
 	"""Ugly debug/refactor stupidity"""
 	allow_args = ['tm', 'magic', 'secret', 'load_id', 'extract_thumbnails',
 	              'goddamn_linked_task_hack','query_magic', 'include_ids',
-	              '_secret_arg', 'x', 'v', 'QUERY_ARGS', 'include_ids_2021']
+	              '_secret_arg', 'x', 'v', 'QUERY_ARGS', 'include_ids_2021',
+				  'gui_query']
 	column_kwargs = dict((k,v) for k, v in ARGS.items() if k not in allow_args)
 
 	for k, v in column_kwargs.items():

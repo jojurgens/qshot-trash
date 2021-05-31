@@ -16,7 +16,7 @@ QtCore, QtGui = Qc, Qu
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 from qshot.qt.qthelpers import makeAction
-import qshot.loggers2
+from qshot import loggers
 import qshot.config as CONFIG
 import qshot.gui.menus
 import qshot.entities.take.page.take_actions as take_actions
@@ -28,15 +28,14 @@ TAKE_RESIZE = False
 
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
+	_log = loggers.getLogger(__name__)
+
 	export = QtCore.Signal()
 	export_data = QtCore.Signal(str)
 	send_mail = QtCore.Signal(unicode)
 
-	__logname = 'qgui.menus.ViewContextMenu'
-	__debug = qshot.loggers2.getLogger(__logname).debug
-
 	def add_items(self):
-		self.__debug('')
+		self._log.debug('')
 		#self.setup_rv_actions()
 		self.addSeparator()
 
@@ -202,7 +201,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 
 	def setup_folder_actions(self):
-		self.__debug('')
+		self._log.debug('')
 
 		makeAction(self, 'Open Shot Folder',
 				   lambda: take_actions.open_shot_folder(self, self._menuSelectedEntities()),

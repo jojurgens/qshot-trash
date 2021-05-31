@@ -30,6 +30,9 @@ config = {
         'parents': ['Project', 'Sequence', 'Shot', 'Slate'],
         'children': ['Version'],
         },
+    'TaskWork': {
+        'parents': ['Task', 'User'],
+        },
     'Slate': {
         'parents': ['Project', 'Sequence', 'Shot', 'Asset',
 					'Shotgroup', 'SmUnitSetup', 'SmLightSetup'],
@@ -181,11 +184,31 @@ def retire(entity_type, records, force=False):
 			retire_note(rec, commit=False)
 		elif entity_type=='Version':
 			retire_version(rec, commit=False)
+		elif entity_type=='TaskWork':
+			retire_taskwork(rec, commit=False)
 		else:
-			for r in records:
-				r.retired = 1
+			raise NotImplementedError(entity_type)
 	records[0].commit(catch_errors=False)
 
+def retire_taskwork(rec, commit=True):
+	rec = resolve_entity('TaskWork', rec)
+
+	retire = Retired(entity_type = rec.__tablename__,
+	                 entity_id = rec.id,
+	                 code = rec.code,
+	                 projectname = rec.projectname,
+	                 data = {'project_id': rec.project_id,
+	                         'task_id':  rec.task_id,
+	                         'user_id': rec.user_id,
+	                         'environment': qshot.get_environment(minimal=True) })
+	retire.add_to_session()
+	rec.project = None
+	rec.task = None
+	rec.user = None
+	rec.code =  rec.code+'(RETIRED)'
+	if commit:
+		rec.commit(catch_errors=False)
+	return retire
 
 def retire_asset(rec, commit=True):
 	rec = resolve_entity('Asset', rec)
@@ -274,36 +297,6 @@ def retire_sequence(rec, commit=True):
 	rec.code =  rec.code+'(RETIRED)'
 	rec.commit(catch_errors=False)
 
-def restore_shot(shot_id):
-    #   'parents': ['Project', 'Sequence', 'Scene'],
-	#   'children': ['Note', 'Task', 'Version']
-
-	record = Shot.find_one(Shot.id==shot_id)
-	retiree = Retired.find_one(Retired.entity_id==shot_id,
-							   Retired.entity_type=='Shot')
-	data = retiree.data
-
-	record.project  = Project.find_one(Project.id==data['project_id'])
-	record.sequence = Sequence.find_one(Sequence.id==data['sequence_id'])
-	if data['scene_id']:
-		record.scene    = Scene.find_one(Scene.id==data['scene_id'])
-	record.code     =  record.code.replace('(RETIRED)', '').strip()
-	record.retired = False
-	retiree.restored = True
-
-	if data['versions']:
-		versions = Version.find(Version.id.in_(data['versions']), include_retired=True)
-		for x in versions:
-			restore_version(x.id, commit=False)
-
-	#if data['notes']
-	if data['tasks']:
-		tasks = Task.find(Task.id.in_(data['tasks']), include_retired=True)
-		for x in tasks:
-			restore_task(x.id, commit=False)
-
-	record.commit()
-
 def restore_version(version_id, commit=True):
     #   'parents': ['Project', 'Sequence', 'Scene'],
 	#   'children': ['Note', 'Task', 'Version']
@@ -366,6 +359,36 @@ def retire_shot(rec, commit=True):
 
 	if commit:
 		rec.commit(catch_errors=False)
+
+def restore_shot(shot_id):
+    #   'parents': ['Project', 'Sequence', 'Scene'],
+	#   'children': ['Note', 'Task', 'Version']
+
+	record = Shot.find_one(Shot.id==shot_id)
+	retiree = Retired.find_one(Retired.entity_id==shot_id,
+							   Retired.entity_type=='Shot')
+	data = retiree.data
+
+	record.project  = Project.find_one(Project.id==data['project_id'])
+	record.sequence = Sequence.find_one(Sequence.id==data['sequence_id'])
+	if data['scene_id']:
+		record.scene    = Scene.find_one(Scene.id==data['scene_id'])
+	record.code     =  record.code.replace('(RETIRED)', '').strip()
+	record.retired = False
+	retiree.restored = True
+
+	if data['versions']:
+		versions = Version.find(Version.id.in_(data['versions']), include_retired=True)
+		for x in versions:
+			restore_version(x.id, commit=False)
+
+	#if data['notes']
+	if data['tasks']:
+		tasks = Task.find(Task.id.in_(data['tasks']), include_retired=True)
+		for x in tasks:
+			restore_task(x.id, commit=False)
+
+	record.commit()
 
 def purge_shots(shots, purgeproject='solan3_purgatory'):
 	purgeproject = resolve_entity('Project', purgeproject)

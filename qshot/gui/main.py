@@ -49,12 +49,12 @@ if __name__=='__main__':
 
 	# Start logging as early as possible
 	_qshot_bootstrap.setup_logging()
-	import qshot.loggers2 as loggers2
-	loggers2.QSHOT_LOGGER.critical('CLEAR_LOG')
+	from qshot import loggers
+	loggers.QSHOT_LOGGER.critical('CLEAR_LOG')
 else:
 	import _qshot_bootstrap
 	ARSE = _qshot_bootstrap.global_argparse(parse=True)
-	import qshot.loggers2 as loggers2
+	from qshot import loggers
 	from _init_qt import SPLASHSCREEN as _SPLASHSCREEN
 
 # ------------------------------------------------------------------------------
@@ -87,16 +87,16 @@ import qshot.gui.main_pages
 import qshot.gui.misc as misc
 import qshot.gui.main_config as main_config
 
-loggers2.QSHOT_LOGGER.info('Initial imports in {0:.2f} sec'.format(time.time()-_tm))
+loggers.QSHOT_LOGGER.info('Initial imports in {0:.2f} sec'.format(time.time()-_tm))
 _timing._time_load('main packages - all', _tm)
-_PREFSLOG = loggers2.getLogger('qshot.PREFS.gui_main')
+_PREFSLOG = loggers.getLogger('qshot.PREFS.gui_main')
 
 # ==============================================================================
 
 
 class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 	_windowTitle = 'Qshot %s' % qshot.__version__.replace('_', ' ')
-	_log = loggers2.getLogger(__name__+'.QshotWindow')
+	_log = loggers.getLogger(__name__+'.QshotWindow')
 
 	def __init__(self, parent=None, app=None):
 		self.DICT = self.__dict__
@@ -151,7 +151,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		if qshot.LoggedInUser.name == 'Unknown User':
 			import widgets.loginWidget as login
 			dlg = login.LoginDialog(self)
-			dlg.userSelected.connect(qshot.LoggedInUser.set_user)
+			dlg.userSelectedSignal.connect(qshot.LoggedInUser.set_user)
 			dlg.exec_()
 
 		tm = time.time()
@@ -198,7 +198,6 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		extraSpacerLayout.setContentsMargins(10,0,0,0)
 		extraSpacerLayout.addWidget(self.pageManager)
 		self.gui.verticalLayout.addLayout(extraSpacerLayout)
-		self.gui.restartWarningWidget.hide()
 		self.setWindowTitle()
 		self.setWindowIcon(qicons.film.clapper_red.QIcon)
 
@@ -437,6 +436,10 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 
 		def escPressed(*x):
 			self._log.debug('')
+			if hasattr(QtGui.qApp, 'RUNNING_CLICKTEST'):
+				self.gui._toggleClickTestWidget(False)
+				return
+
 			# First see if focused widget has an Escape key handler
 			focused = QtGui.QApplication.focusWidget()
 			if hasattr(focused, 'escapePressed'):
@@ -624,7 +627,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 	def __commands(self): pass
 
 	def __show_help(self, *x):
-		self.__debug('')
+		self._log.debug('')
 		text = '<b>HotKeys:</b><br><table>'
 		for hotkey, x, tip in self._hotkeyActions:
 			if hotkey=='-':
@@ -756,6 +759,9 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 			page = self.pageManager.currentPage()
 			page.reloadWholeShit()
 
+		elif what=='runClickTest':
+			self.gui._toggleClickTestWidget(True)
+
 		else:
 			self.app.execute_command(what, args)
 
@@ -764,7 +770,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 
 
 class PageLoader(object):
-	_log  = loggers2.getLogger(__name__+'.PageLoader')
+	_log  = loggers.getLogger(__name__+'.PageLoader')
 	def __init__(self, window):
 		self._log.debug('')
 		self.w = window

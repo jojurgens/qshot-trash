@@ -15,11 +15,11 @@ from qshot import Path
 import qshot.config as CONFIG
 from qshot.config import drives
 import qshot.projectpaths
-import qshot.loggers2 as loggers
+from qshot import loggers
 from qshot import api
 
 import qshot.gui.explorer as ex
-_log = loggers.getLogger(ex._LOGNAME+'.scratch')
+_log = loggers.getLogger(__name__+'.scratch')
 
 if 1:
 	def set_shitfucker(self, entity_type, what, data, step='', **kwargs):

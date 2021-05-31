@@ -22,8 +22,7 @@ import qshot.qgrid2.data as qgrid_data
 from qshot.qgrid2.delegates.delegates_base import TIMING
 
 
-import qshot.loggers2
-_LOGNAME = qshot.loggers2.getLogName(__file__)
+from qshot import loggers
 
 import qshot._timing
 _TIMING = qshot._timing.MAIN_TIMING['tx-task_summary']
@@ -52,7 +51,7 @@ PAINT_EMPTY = False
 
 
 class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
-	_log = qshot.loggers2.getLogger(_LOGNAME+'.TaskSummaryDelegate')
+	_log = loggers.getLogger(__name__+'.TaskSummaryDelegate')
 	_stepColorTest = True
 	_taskColors = {}
 

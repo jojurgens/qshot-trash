@@ -13,14 +13,10 @@ import qshot.entities.user.find as find
 import qshot.gui.menus
 from qshot.entities.render.page import _getRenderTypeIcon, QUBE_ICONS, STATUS_ROWCOLORS
 
-import qshot.loggers2
-_LOGNAME = qshot.loggers2.getLogName(__file__)
+from qshot import loggers
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
-
-	__logname = 'qgui.menus.ViewContextMenu'
-	__debug = qshot.loggers2.getLogger(__logname).debug
-	__signal = qshot.loggers2.getLogger(__logname+'.signals').warn
+	_log = loggers.getLogger(__name__+'.ViewContextMenu')
 	_qubePlugins = {}
 
 	def add_items_first(self):
@@ -80,6 +76,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 import qshot.gui.menus
 from __init__ import _getRenderTypes
 class RenderTypeContextMenu(qshot.gui.menus.ViewContextMenu):
+	_log = loggers.getLogger(__name__+'.RenderTypeContextMenu')
+
 	def __init__(self, parent, *args, **kwargs):
 		firstRow = parent.CONTROLLER.sourceData()[0]
 		renderTypes = _getRenderTypes(firstRow['project_id'])

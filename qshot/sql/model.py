@@ -15,11 +15,12 @@ import os, time, sys
 import datetime as dt
 import warnings
 
+import sqlalchemy
 import qshot
 from qshot.lib.helpers import str_safe as _str_safe
 import qshot.lib.qpath as _qpath
+import qshot.gui.tooltips as tooltips
 
-import sqlalchemy
 from qshot.sql import capitalize as cap
 from qshot.sql import lowercase as low
 import qshot.sql._sqlalchemy_imports as sq
@@ -32,7 +33,6 @@ from base import DeclarativeBase, Base
 import events as _events
 import helpers as sqh
 from qshot.entities.version.model import Version
-import qshot.gui.tooltips as tooltips
 
 
 import warnings as _warnings
@@ -240,6 +240,7 @@ class User(_b.EntityBase, DeclarativeBase,
 	name          = sq.Column(sq.Unicode(77), default=u'')
 	active        = sq.Column(sq.Boolean,     default=1)
 	assign_tasks  = sq.Column(sq.Boolean,     default=1)
+	qshot_user    = sq.Column(sq.Boolean,     default=1)
 	email         = sq.Column(sq.String(64),  default='')
 	email_private = sq.Column(sq.String(64),  default='')
 	retired       = sq.Column(sq.Boolean,     default=0)
@@ -805,7 +806,7 @@ class Shot(_b.EntityBase, DeclarativeBase,
 
 	@sq.orm.validates('sched_unit')
 	def _validate_sched_unit(self, key, value):
-		if isinstance(value, integer_types) and value < 0:
+		if isinstance(value, (int, Long)) and value < 0:
 			value = None
 		return value
 
@@ -943,6 +944,10 @@ class Slate(_b.EntityBase, DeclarativeBase,
 		if not getattr(self, '_API_UPDATE_SLATE', None):
 			raise qshot.exc.UserError('Assets, sequences and takes must be added to slate by api')
 		return value
+
+	##@sq.orm.validates('lens','lighting_camera','camera_assistant','rotate','camera','focus_dist','aperture')
+	##def _validate_FUCK(self, key, value):
+	##	return value
 
 
 ##	@sq.orm.validates('rotate')
@@ -1172,11 +1177,11 @@ class Note(_b.EntityBase, DeclarativeBase,
 			# single parent entity, but that be fixed in the future when we start
 			# supporting notes with multiple entity links.
 			import qshot.api.task as api_task
-			task = api_task.create_task(linked_entities[0],
-			                            step = step,
-			                            status = 'wtg',
-			                            project = self.project,
-			                            commit=False)
+			task = api._create_task(linked_entities[0],
+			                        step = step,
+			                        status = 'wtg',
+			                        project = self.project,
+			                        commit=False)
 			tasks = [task]
 
 		self.tasks = tasks
@@ -1469,6 +1474,38 @@ class Task(_b.EntityBase, DeclarativeBase,
 	def validate_asset(self, key, value):
 		self.asset_type = value.type if value else ''
 		return value
+
+assert qshot.QCLOCK_HACK
+
+class TaskWork(_b.EntityBase, DeclarativeBase,
+			   _b.ProjectLink_mixin,
+			   _b.Thumbnail_mixin):
+	__tablename__ = 'TaskWork'
+	#_no_events = True
+
+	id = sq.Column(sq.Integer, primary_key=True,
+				info={'no_events': True})
+	code    = sq.Column(sq.String(256), info={'no_events': True})
+	name    = sq.Column(sq.String(256), info={'no_events': True})
+	date    = sq.Column(sq.Date, info={'no_events': True})
+	username= sq.Column(sq.String(256), info={'no_events': True})
+	step    = sq.Column(sq.String(32), info={'no_events': True})
+	hours   = sq.Column(sq.Float)
+	comment = sq.Column(sq.Unicode(1024), info={'no_events': True})
+	fm      = sq.Column(sq.Integer)
+	status  = sq.Column(sq.String(32))
+	groupname=sq.Column(sq.String(128))
+
+
+	@sq.orm.validates('hours', 'comment')
+	def _validate_hours(self, key, value):
+		if self[key] != value:
+			self.status = 'dirty'
+		return value
+
+sqh.setup_one_to_many(Task, TaskWork, backref='work')
+sqh.setup_one_to_many(User, TaskWork, backref='work')
+
 
 # =============================================================================
 
@@ -1820,7 +1857,7 @@ sqh.setup_many_to_many(PublishEvent, ProjectFile, print_=False,
 
 # =============================================================================
 
-class Renderjob(Base, DeclarativeBase,
+class Renderjob(_b.EntityBase, DeclarativeBase,
               _b.Thumbnail_mixin):
 	__tablename__ = 'Renderjob'
 
@@ -2041,6 +2078,7 @@ class ColumnSchema(Base, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  'ColumnSchema'
 	ColumnSchema = None
 
+	id = sq.Column(sq.Integer, primary_key=True, info={'no_events': True})
 	name            = sq.Column(sq.String(256),   nullable=False)
 	link_type       = sq.Column(sq.String(16),    nullable=False)
 	datatype        = sq.Column(sq.String(16),    nullable=False)
@@ -2057,8 +2095,9 @@ class ColumnSchema(Base, DeclarativeBase, _b.ProjectLink_mixin):
 class CustomColumn(Base, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  'CustomColumn'
 
-	#name            = sq.Column(sq.String(256), default='')
-	#datatype         = sq.Column(sq.String(16), nullable=False)
+	id               = sq.Column(sq.Integer, primary_key=True, info={'no_events': True})
+	code             = sq.Column(sq.String(256), default='')
+	#datatype        = sq.Column(sq.String(16), nullable=False)
 	value            = sq.Column(sq.Unicode(9999))
 	int_value        = sq.Column(sq.Integer)
 	float_value      = sq.Column(sq.Float)
@@ -2116,11 +2155,98 @@ sqh.setup_one_to_many(Shot, CustomColumn)
 
 class SchemaColumnDefault(Base, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  'SchemaColumnDefault'
+	id          = sq.Column(sq.Integer, primary_key=True, info={'no_events': True})
 	entity_type = sq.Column(sq.String(32))
 	column_name = sq.Column(sq.String(64))
 	datatype    = sq.Column(sq.String(64))
 	values      = sq.Column(sq.Text)
 
+
+from sqlalchemy.dialects.mysql import INTEGER#, TIMESTAMP
+from sqlalchemy import DECIMAL, Date, TIMESTAMP, text
+# We copy qa_activities from FileMaker db, but then we need to add a few columns to make it compatible with Qshot's schema
+"""
+ALTER TABLE `qshot4`.`qa_activities` ADD COLUMN `qs_projectname` VARCHAR(64) DEFAULT '' NULL AFTER `qs_asset_type`,
+                                     ADD COLUMN `created_by_str` VARCHAR(64) NULL AFTER `qs_projectname`,
+									 ADD COLUMN `updated_at` VARCHAR(64) NULL AFTER `created_by_str`,
+									 ADD COLUMN `retired` TINYINT(1) DEFAULT 0 NULL AFTER `updated_at`,
+									 ADD COLUMN `created_by_id` INT(11) NULL AFTER `retired`,
+									 ADD COLUMN `updated_by_id` INT(11) NULL AFTER `created_by_id`,
+									 ADD COLUMN `code` VARCHAR(1) NULL AFTER `updated_by_id`,
+									 ADD COLUMN `updated_by_str` VARCHAR(1) NULL AFTER `code`,
+									 ADD COLUMN `created_at` DATETIME NULL AFTER `updated_by_str`;
+ALTER TABLE `qshot4`.`qa_activities` ADD COLUMN `qs_projectname` VARCHAR(64) NULL AFTER `qs_asset_type`;
+ALTER TABLE `qshot4`.`qa_activities` ADD COLUMN `code` VARCHAR(63) NULL AFTER `qs_projectname`;
+
+"""
+class Qa_activities(Base, DeclarativeBase):
+	__tablename__ = 'Qa_activities'
+
+	id                  = sq.Column(INTEGER(11), primary_key=True)
+	created             = sq.Column(TIMESTAMP, nullable=False) # , server_default=text("current_timestamp()")
+	project_id          = sq.Column(INTEGER(11))
+	Name                = sq.Column(sq.String(1000,))
+	Number              = sq.Column(INTEGER(11))
+	Starting_date       = sq.Column('Starting date', Date, comment=u'Not used in any part yet')
+	Ending_date         = sq.Column('Ending date', Date, comment=u'Not used in any part yet')
+	Billable            = sq.Column(INTEGER(11), comment=u'0 means not billable & 1 means billable')
+	ended_task          = sq.Column(INTEGER(11), comment=u'0 means active & 1 means completed')
+	Hours               = sq.Column(INTEGER(11), comment=u'deprecated')
+	Hours_price         = sq.Column('Hours price', INTEGER(11), comment=u'deprecated')
+	Hours_cost          = sq.Column('Hours cost', INTEGER(11), comment=u'deprecated')
+	Hours_total_fixed   = sq.Column('Hours total fixed', DECIMAL(11, 2), comment=u'Static field to store the hours of a project')
+	imported_hours      = sq.Column(DECIMAL(11, 2), comment=u'HistoryField - Import Hours from Tripletex')
+	activitiesstudio_id = sq.Column(INTEGER(11), comment=u'link to studio available activities')
+	description         = sq.Column(sq.String(64,))
+	category_label      = sq.Column(sq.String(24,), comment=u'which qshot asset types to map to')
+	label               = sq.Column(sq.String(64,))
+	qs_projectname      = sq.Column(sq.String(32,))
+	qs_entity_type      = sq.Column(sq.String(32,))
+	qs_asset_type       = sq.Column(sq.String(32,))
+	qs_step             = sq.Column(sq.String(16,))
+
+noevents = {'no_events': True}
+class Qa_hours(Base, DeclarativeBase):
+	__tablename__ = 'Qa_hours'
+
+	id                = sq.Column(sq.Integer, primary_key=True, info=noevents)
+	fm                = sq.Column(sq.Integer, info=noevents)
+	code              = sq.Column(sq.Unicode(256), info=noevents)
+	created           = sq.Column(TIMESTAMP, nullable=False, info=noevents)#, server_default=text("current_timestamp()"))
+	sheet_month       = sq.Column(INTEGER(11), info=noevents)
+	sheet_activity_id = sq.Column(INTEGER(11), info=noevents)
+	sheet_employee_id = sq.Column(INTEGER(11), info=noevents)
+	sheet_year        = sq.Column(INTEGER(11), info=noevents)
+	activity_name     = sq.Column(sq.Text, info=noevents)
+	project_name      = sq.Column(sq.Text, info=noevents)
+	sheet_Sum         = sq.Column(DECIMAL(11, 2), info=noevents)
+	imported_hours    = sq.Column(DECIMAL(11, 2), info=noevents)
+	approve_hr        = sq.Column(INTEGER(11), info=noevents)
+	approve_pm        = sq.Column(INTEGER(11), info=noevents)
+	days_locked       = sq.Column(sq.String(1000), info=noevents)
+	billable          = sq.Column(INTEGER(11))
+	project_id        = sq.Column(INTEGER(11), info=noevents)
+	sheet_flag        = sq.Column(INTEGER(1))
+	username          = sq.Column(sq.String(32), info=noevents)
+	category_label    = sq.Column(sq.Unicode(128), info=noevents)
+	activity_label    = sq.Column(sq.Unicode(128), info=noevents)
+	created_at        = sq.Column(sq.DateTime, info=noevents)
+	updated_at        = sq.Column(sq.DateTime, info=noevents)
+	total_cost        = sq.Column(DECIMAL, info=noevents)
+	qs_meta           = sq.Column(sq.String(1000), info=noevents)
+	activity_type     = sq.Column(sq.Integer, info=noevents)
+
+
+for i in range(1, 32):
+	column = sq.Column('sheet_day %i' % i, DECIMAL(11, 2))
+	setattr(Qa_hours, 'sheet_day_%i'%i, column)
+
+	column = sq.Column('sheet_day %i text' % i, sq.Unicode)
+	setattr(Qa_hours, 'sheet_day_%i_text'%i, column)
+
+	##column = sq.Column('sheet_day %i flag' % i, INTEGER(11))
+	##setattr(Qa_hours, 'sheet_day_%i_flag' % i, column)
+del i, column
 
 # *****************************************************************************
 # *****************************************************************************

@@ -49,10 +49,8 @@ import qshot.projectpaths.resolve_path as resolve_path
 from qshot.projectpaths.resolve_path import ResolvePathError
 from qshot.sql.model import Project, Sequence, Scene, Shot
 
-import qshot.loggers
-from qshot.loggers import get_logname, register_logger
-_LOGNAME = get_logname(__file__)
-LOG = register_logger(_LOGNAME)
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
 import logging
 logging.getLogger('').level = 10 # hahaha
 
@@ -60,7 +58,7 @@ EXCLUDE = []
 
 
 class CachedShots(object):
-	_log = register_logger(_LOGNAME+'.CachedShots')
+	_log = loggers.getLogger(__name__+'.CachedShots')
 
 	def __init__(self, seqName):
 		self._log.debug(str(seqName))
@@ -159,7 +157,7 @@ class MayaPublish(object):
 	submitting directly from Maya to the database, in case MySQLdb doesnt work
 	inside Maya (which 	may not be a problem, but it used to back in the day).
 	"""
-	_log = register_logger(_LOGNAME+'.MayaPublish')
+	_log = loggers.getLogger(__name__+'.MayaPublish')
 
 	def __init__(self,
 	             seqName='',
@@ -547,7 +545,7 @@ def _maya_cache_to_cutlist(cachefile):
 
 
 class Cutlist_to_Qshot(object):
-	_log = register_logger(_LOGNAME+'.Cutlist_to_Qshot')
+	_log = loggers.getLogger(__name__+'.Cutlist_to_Qshot')
 
 	def __init__(self, project, sequence, cutlist, commit=False):
 		self._log.info('')

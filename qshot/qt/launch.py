@@ -10,21 +10,21 @@ DEFAULT_STYLE = config_gui.look['style']
 if qshot.qt._QT5:
 	DEFAULT_STYLE = 'Fusion'
 
-if qshot._GUI_STYLE=='motif':
-	DEFAULT_STYLE = 'motif'
+##if qshot._GUI_STYLE=='motif':
+##	DEFAULT_STYLE = 'motif'
 ##if qshot._GUI_STYLE=='white':
 ##	DEFAULT_STYLE = 'WindowsVista'
 
-def qApplication(qapp=None):
-	"""
-	Return QApplication instance. Creates it if it doesn't already exist
-	"""
-	instance = QtGui.QApplication.instance()
-	if instance and qapp and instance is not qapp:
-		raise Exception('instance is not qapp')
-	if not instance:
-		return QtGui.QApplication(sys.argv)
-	return instance
+##def qApplication(qapp=None):
+##	"""
+##	Return QApplication instance. Creates it if it doesn't already exist
+##	"""
+##	instance = QtGui.QApplication.instance()
+##	if instance and qapp and instance is not qapp:
+##		raise Exception('instance is not qapp')
+##	if not instance:
+##		return QtGui.QApplication(sys.argv)
+##	return instance
 
 
 
@@ -120,7 +120,7 @@ def launch(thing, parent=None, qapp=None, plastique=False, dark=False, show=True
 			_showWidget(widget, parent)
 
 	else:
-		qapp = qApplication(qapp) # create qapp if doesnt exist, or use instance
+		qapp = QtGui.QApplication.instance() or QtGui.QApplication(qapp) # create qapp if doesnt exist, or use instance
 		qapp.dark = dark # hack
 		qapp.DARK_SCHEME = dark # hack
 		qapp.setStyle(DEFAULT_STYLE) # jadda jadda, just set it no matter what foer nwo, to get white sceme to work

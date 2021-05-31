@@ -6,14 +6,14 @@ import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 import qshot.gui.sidebar.sidebar_datebox as sidebar_datebox
 import qshot.entities.shot.page.shot_sidebar as shot_sidebar # @import_error_wtf 2019-10-10
 import qshot.config.tasks as config_tasks
-import qshot.loggers2 as loggers
+from qshot import loggers
 import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist
 import qshot.entities.slate.page.slate_sidebox_slatedata as slate_sidebox_slatedata
 
 
 class SideBar(shot_sidebar.SideBar):
 	page_type = 'Slate'
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Movie)')
+	_log = loggers.getLogger('qshot.SIDEBAR.SideBar(Movie)')
 	_searchTextTip = """<p>Search for slates or shots belonging to slates. (Control+F)
 	<br>Type any of the following...
 <ul>
@@ -28,7 +28,6 @@ class SideBar(shot_sidebar.SideBar):
 
 
 	def _boxConfig2018(self):
-		self._debug2('')
 		pageConf = self.config_page
 
 		bx18 = odict()
@@ -150,7 +149,7 @@ class Box_SlateSeqList(sidebar_seqlist.Box_SeqList):
 		return []
 
 class Box_Status(sidebar_box2.ListFilterBox):
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_Status')
+	_log = loggers.getLogger('qshot.SIDEBAR.Box_Status')
 
 	def get_selected(self):
 		statuses = self.listWidget.selectedItems()
@@ -159,7 +158,7 @@ class Box_Status(sidebar_box2.ListFilterBox):
 		return statuses
 
 class Box_Lens(sidebar_box2.ListFilterBox):
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_Layer')
+	_log = loggers.getLogger('qshot.SIDEBAR.Box_Layer')
 
 	def get_selected(self):
 		slected = self.listWidget.selectedItems()

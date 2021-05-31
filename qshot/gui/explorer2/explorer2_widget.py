@@ -27,7 +27,7 @@ from qshot.gui.explorer import _x
 import qshot.gui.explorer2.explorer2_widget_scratch as scratch
 import qshot.gui.explorer2.fileinfo_widget2 as fileinfo_widget
 
-import qshot.loggers2 as loggers
+from qshot import loggers
 _log = loggers.getLogger(ex._LOGNAME+'.command')
 
 

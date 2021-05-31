@@ -5,7 +5,7 @@ from datetime import datetime
 datetime.strptime('20110101','%Y%m%d') # https://stackoverflow.com/questions/16309650/python-importerror-for-strptime-in-spyder-for-windows-7
 
 import qshot
-from qshot import loggers2 as loggers2, Path, STORAGE
+from qshot import loggers as loggers, Path, STORAGE
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
 from .. import config as qgridconfig
@@ -13,9 +13,8 @@ from delegates_base import BaseDelegate
 THUMBCONF = qgridconfig.THUMBNAIL_CONFIG
 
 
-import qshot.loggers2 as loggers2
-_LOGNAME = loggers2.getLogName(__file__)
-LOADLOG = loggers2.getLogger(_LOGNAME+'.ThumbLoad')
+from qshot import loggers
+LOADLOG = loggers.getLogger(__name__+'.ThumbLoad')
 LOADLOG.setLevel(qgridconfig.LOGLEVELS['filmstrip'])
 _DEBUG_PRINTING = qshot.debug.PRINTING.filmstrip_refreshThread
 

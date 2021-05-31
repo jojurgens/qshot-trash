@@ -19,7 +19,7 @@ import qshot.projectpaths.version_path as vp
 import deadline_jobtypes as jobtypes
 import util
 
-import qshot.loggers2 as loggers
+from qshot import loggers
 LOG = loggers.getLogger('qshot.apps...submit_versions')
 
 

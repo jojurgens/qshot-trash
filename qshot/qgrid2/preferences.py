@@ -4,8 +4,8 @@ import qshot
 from qshot.lib import helpers as h
 from qshot.qt import QtCore, QtGui
 
-import qshot.loggers2 as lg
-_LOG = lg.getLogger('qshot.PREFS.grid')
+from qshot import loggers
+_LOG = loggers.getLogger('qshot.PREFS.grid')
 
 
 class GridPreferences(object):

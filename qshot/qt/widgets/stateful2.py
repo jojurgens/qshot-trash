@@ -6,16 +6,15 @@ import sys, time
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.config._stupid_gui_config import look
-from qshot.loggers2 import getLogger, getLogName
-_LOGNAME = getLogName(__file__)
+from qshot import loggers
 
 class StatefulWidget(object):
 	_objectNames = []
 	_lazyInit = False
-	__debug   = qshot.loggers2.getLogger(_LOGNAME+'.StatefulWidget').debug
+	_log = loggers.getLogger(__name__+'.StatefulWidget')
 
 	def __init__(self, parent, app, objectName2018):
-		self.__debug(objectName2018)
+		self._log.debug(objectName2018)
 		self.DICT = self.__dict__
 
 		if not objectName2018:
@@ -56,7 +55,7 @@ class StatefulWidget(object):
 		return self.app18.preferences2018.get(self.objectName(), None)
 
 	def applyPreferences(self):
-		self.__debug('')
+		self._log.debug('')
 		if self._settingsApplied:
 			# Don't apply settings over and over again -it resets the layout
 			# when going back to a previously shown page
@@ -154,7 +153,7 @@ class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
 	splitterHandleClicked = QtCore.Signal(int, int)
 	splitterHandleDoubleClicked = QtCore.Signal(int, int)
 
-	__debug   = qshot.loggers2.getLogger(_LOGNAME+'.SplitterHandle').debug
+	_log = loggers.getLogger(__name__+'.SplitterHandle')
 	_lazyInit = True
 
 	def __init__(self, parent, app, objectName2018, stretchFactor=None,
@@ -263,7 +262,7 @@ class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
 ##		return super(StatefulSplitter, self)._settings_get()
 
 class StatefulTabWidget(QtGui.QTabWidget, StatefulWidget):
-	__debug = qshot.loggers2.getLogger(_LOGNAME+'.SplitterHandle').debug
+	_log = loggers.getLogger(__name__+'.SplitterHandle')
 	tabBarClicked = QtCore.Signal(int)
 	def __init__(self, parent, app, objectName2018):
 		QtGui.QTabWidget.__init__(self, parent)
@@ -282,7 +281,7 @@ class StatefulTabWidget(QtGui.QTabWidget, StatefulWidget):
 			self._settingsApplied = True
 
 	def showEvent(self, event):
-		self.__debug('SHOWEVENT '+str(self))
+		self._log.debug('SHOWEVENT '+str(self))
 		if not self._settingsApplied:
 			self.applyPreferences2018()
 		super(StatefulTabWidget, self).showEvent(event)

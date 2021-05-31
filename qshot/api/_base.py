@@ -16,7 +16,7 @@ DEFAULT_PROJECT_COLUMNS = ('Project.id', 'Project.code', 'Project.status',
                            'Project.path_root', 'Project.path_unc',
                            'Project.name', 'Project.project_type',
                            'Project.technique', 'Project.fps',
-                           'Project.properties')
+                           'Project.properties', 'Project.fm')
 
 class Keywords:
 	is_              = 'is'
@@ -70,11 +70,6 @@ import qshot.sql
 import qshot.sql.base as _base
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
-
-##from qshot.loggers2 import getLogName, getLogger
-##_logger = getLogger(getLogName(__file__))
-##_LOG = _logger.debug
-##_CRITICAL = _logger.critical
 _RESOLVE_DECLARATIVE = True
 
 

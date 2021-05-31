@@ -1,3 +1,4 @@
+from qshot import loggers
 import qshot.gui.menus
 import qshot.icons2 as qicons
 import qshot.gui.tooltips as qhelp
@@ -6,9 +7,7 @@ import qshot.entities.slate.page.slate_actions as ac
 
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
-	__logname = 'qgui.menus.ViewContextMenu'
-	__debug = qshot.loggers2.getLogger(__logname).debug
-
+	_log = loggers.getLogger(__name__)
 
 	def add_items_last(self):
 		qshot.gui.menus.ViewContextMenu.add_items_last(self)

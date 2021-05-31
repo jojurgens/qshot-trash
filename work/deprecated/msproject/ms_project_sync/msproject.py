@@ -5,7 +5,7 @@ import qshot.config.tasks
 import qshot.programs.msproject as _msproject
 from qshot.programs.msproject import connect, _log, MsTask
 
-import qshot.loggers2 as _loggers
+import qshot.loggers as _loggers
 _LOGNAME = _loggers.getLogName(__file__)
 
 COLUMN_MAPPING = dict((x['qs_key'], x) for x in appconfig.COLUMNS)

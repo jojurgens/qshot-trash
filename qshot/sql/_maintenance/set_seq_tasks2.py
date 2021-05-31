@@ -72,7 +72,7 @@ def do_the_shit(TASKS, projectname, commit=False, dry_run=False):
 		seqtasks_all = TASKS[seqname]
 		if not seqtasks_all:
 			##seq = api.find('Sequence', projectname=projectname, code=seqname)
-			##task = api.create_task(seq)
+			##task = api._create_task(seq)
 			print('No tasks on sequence', seqname)
 			continue
 
@@ -136,7 +136,7 @@ def do_the_shit(TASKS, projectname, commit=False, dry_run=False):
 			if seqtask:
 				seqtask = seqtask[0]
 			else:
-				seqtask = api.create_task(seq, step_code, commit=True)
+				seqtask = api._create_task(seq, step_code, commit=True)
 				print('CREATE TASK %s %s' % (seqname, step_code))
 			_debug_data[-1]['seq_task'] = seqtask
 			del(step_code, seq_stepdata)

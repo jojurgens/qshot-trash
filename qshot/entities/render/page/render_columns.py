@@ -3,17 +3,15 @@ import time
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.color import Color2
-from qshot.loggers2 import getLogger
+from qshot import loggers
 import qshot.qgrid2 as qgrid
 import qshot.icons2 as qicons
 import qshot.qgrid2.columns as qgrid_columns
 import qshot.qgrid2.formatters as qgrid_formatters
 import qshot.gui.columns.icon_columns as icon_columns
-import qshot.loggers2 as loggers
+from qshot import loggers
 import qshot.entities.render.page.render_menu as render_menu
 from qshot.entities.render.page import _getRenderTypes, QUBE_ICONS, STATUS_ROWCOLORS
-
-_LOGNAME = 'qshot.entities.user.page.user_columns'
 
 
 class QubeStatusDelegate(qgrid.BaseDelegate):

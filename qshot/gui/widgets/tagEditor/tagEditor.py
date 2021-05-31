@@ -19,8 +19,7 @@ from qshot.config._stupid_gui_config import COLORS
 import qshot.qgrid2.columns as qgrid_columns
 import qshot.qgrid2.delegates as qgrid_delegates
 
-from qshot.loggers2 import getLogger, getLogName
-_LOGNAME = getLogName(__file__)
+from qshot import loggers
 COMPLETER_DEFAULT_MINIMUMWIDTH = 200
 from qshot.constants import TAG_SEPARATOR as SEPARATOR
 
@@ -51,12 +50,12 @@ class TagEditor1(xmultitagedit.XMultiTagEdit):
 	valueChanged = QtCore.Signal(object, unicode)
 	tagStringChanged = QtCore.Signal(unicode)
 	tagListChanged = QtCore.Signal(list) # emits ulist of tags, not joined string
-	__debug = getLogger(_LOGNAME + '.TagEditor1').debug
+	_log = loggers.getLogger(__name__ + '.TagEditor1')
 
 	def __init__(self, parent, APPX=None):## , column=None):#, completer_class, entity_type=None, project_id=None):
 		super(TagEditor1, self).__init__(parent)
 		self.DICT = self.__dict__
-		self.__debug('')
+		self._log.debug('')
 		if APPX:
 			self.app18 = qshot.core.connect_to_app2(self, APPX, 'TagEditor2')
 		self.tagCreated.connect(self._emitValueChanged)
@@ -99,7 +98,7 @@ class TagEditor1(xmultitagedit.XMultiTagEdit):
 		super(TagEditor1, self).setCompleter(completer)
 
 	def setValue(self, value, blockSignals=True):
-		self.__debug('')
+		self._log.debug('')
 		self._defaultValue = value
 		self.clear()
 		if not value:
@@ -109,7 +108,7 @@ class TagEditor1(xmultitagedit.XMultiTagEdit):
 		self.setTags(value)
 
 	def _emitValueChanged(self, *x):
-		self.__debug('')
+		self._log.debug('')
 		self.valueChanged.emit(self, c.TAG_SEPARATOR.join(self.tags()))
 		self.tagStringChanged.emit(c.TAG_SEPARATOR.join(self.tags()))
 		self.tagListChanged.emit(self.tags())
@@ -198,7 +197,6 @@ class AssetColumn(TagColumn1):
 			'group': 'none',
 			'sort': 'zzzzz',
 			'pixmap': None,
-	        'missingAssets': True,
 	        'hello': '30iedo93ui',
 		    'cellValuePlaceholder': True}
 	def _defaults(self):

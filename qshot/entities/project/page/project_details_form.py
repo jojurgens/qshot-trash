@@ -9,17 +9,16 @@ from qshot.qt.widgets.lineEdit import makeDroppable
 import qshot.entities.project.page.ui.project_details_ui as project_details_ui
 
 import qshot.entities.project.page.project_details_scratch as project_details_scratch
-_LOGNAME = 'qshot.entities.project.page.project_details'
-import qshot.loggers2
+from qshot import loggers
 # ------------------------------------------------------------------------------
 
 
 class DetailsForm(details.ProjectDetails):
 	page_type = 'Project'
-	__debug = qshot.loggers2.getLogger(_LOGNAME).debug
+	_log = loggers.getLogger(__name__)
 
 	def __init__(self, parent, APPX, projectname='', ui=project_details_ui, *swallow):
-		self.__debug('')
+		self._log.debug('')
 		super(DetailsForm, self).__init__(parent, APPX, ui)
 
 		for k in ('root', 'online', 'offline', 'movie', 'archive', 'tape'):

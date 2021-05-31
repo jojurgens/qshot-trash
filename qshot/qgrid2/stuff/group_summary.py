@@ -146,9 +146,12 @@ def doGroupColSummary(columnNames, ROWDATA):
 
 	elif 'bid_days' in columnNames:
 		keys = ('bid_days','days_adjust','worked','remaining', 'worked2')
-		if qshot._SYLVIAS_HACK:
-			keys.append('bid2')
 		for k in keys:
-			result[k] = sum([x[k] for x in ROWDATA if x[k ]])
+			result[k] = sum([x[k] for x in ROWDATA if x[k]])
 			result[k] = round(result[k], 1)
+
+	elif sourcedata['entity_type']=='TaskWork':
+		result['hours'] = sum([x['hours'] for x in ROWDATA if x['hours']])
+		if result['hours'] > 7.5:
+			result['hours'] = int(result['hours'])
 	return result

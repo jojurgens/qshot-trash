@@ -15,7 +15,7 @@ from qshot import Path
 import qshot.config as CONFIG
 from qshot.config import drives
 import qshot.projectpaths
-import qshot.loggers2 as loggers
+from qshot import loggers
 
 import qshot.gui.explorer as ex
 _log = loggers.getLogger(ex._LOGNAME+'.scratch')

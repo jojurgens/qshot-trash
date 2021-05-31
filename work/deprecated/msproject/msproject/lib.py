@@ -5,7 +5,7 @@ import traceback
 import pythoncom
 import win32com.client
 
-import qshot.loggers2 as _loggers
+import qshot.loggers as _loggers
 _LOGNAME = _loggers.getLogName(__file__)
 LOG = _loggers.getLogger(_LOGNAME)
 

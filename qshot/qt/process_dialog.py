@@ -24,8 +24,8 @@ GET_STDOUT = False
 from qshot.qt.darkscheme import applyScheme
 import qshot.qt.style.config.color as colorconf
 
-from qshot.loggers2 import getLogger, getLogName
-_LOG = getLogger(getLogName(__file__))
+from qshot import loggers
+_LOG = loggers.getLogger(__name__)
 
 class ProcessWidget(QtGui.QWidget):
 	finished = QtCore.Signal()

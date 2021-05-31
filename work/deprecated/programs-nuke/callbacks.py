@@ -22,7 +22,7 @@ def log(level, message):
 		print('%s %s: %s' % (__file__, linenum, message))
 
 import qshot
-import qshot.loggers2 as _loggers
+import qshot.loggers as _loggers
 from qshot import Path
 _logname = _loggers.getLogName(__file__)
 LOG = _loggers.getLogger(_logname)

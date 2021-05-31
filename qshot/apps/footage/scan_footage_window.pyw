@@ -2,9 +2,7 @@ import sys
 import scan_footage
 from qshot.qt import QtGui
 from qshot import Path
-from qshot.loggers2 import getLogger, getLogName
-_LOGNAME = getLogName(__file__)
-LOG = getLogger(_LOGNAME)
+from qshot import loggers
 
 """
     Args are saved to a pickled file. How silly.
@@ -18,6 +16,8 @@ LOG = getLogger(_LOGNAME)
 """
 
 if __name__ == "__main__":
+	LOG = loggers.getLogger(__name__)
+
 	LOG.info(sys.argv[1])
 	args = Path(sys.argv[1]).read(pickle=True)
 	LOG.debug('%s: %i shots' % (args['what'], len(args['shots'])))

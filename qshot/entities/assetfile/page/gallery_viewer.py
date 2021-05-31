@@ -9,13 +9,12 @@ import qshot.qt.mediaviewer as mediaviewer
 import qshot.config.tasks as config_tasks
 import qshot.entities.assetfile.page.assetfile_menu as assetfile_menu
 
-import qshot.loggers2 as _loggers
-_LOGNAME = _loggers.getLogName(__file__)
-LOG = _loggers.getLogger(_LOGNAME)
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
 
 class GalleryViewer(mediaviewer.MediaViewer):
 	# Use __log, not _log - to have logger separate from MediaViewer
-	__log = _loggers.getLogger(_LOGNAME+'.GalleryViewer')
+	__log = loggers.getLogger(__name__+'.GalleryViewer')
 	_parentWindow = None
 	signal_command = QtCore.Signal(str, object)
 
@@ -92,7 +91,7 @@ class ToolBar(mediaviewer.ToolBar):
 	signal_setStatus = QtCore.Signal(str, int)
 	signal_viewerSetTaskStatus = QtCore.Signal(dict)
 	signal_command = QtCore.Signal(str, dict)
-	__log = _loggers.getLogger(_LOGNAME+'.ToolBar')
+	__log = loggers.getLogger(__name__+'.ToolBar')
 
 	def build(self, separateWindow=False):
 		##self.__log.nag('')

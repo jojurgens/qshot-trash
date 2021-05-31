@@ -3,8 +3,7 @@ import qshot.icons2 as qicons
 import qshot.gui.pages.entity_page as entity_page
 import qshot.gui.pages.entity_page_gui as entity_page_gui
 import qshot.entities.asset.page.asset_page as asset_page
-import qshot.loggers2 as _loggers
-_LOGNAME = _loggers.getLogName(__file__)+'-assetlib_demo'
+from qshot import loggers
 
 class LoadManager(entity_page.LoadManager):
 	def loadWhatever(self, sourcedata):
@@ -29,7 +28,7 @@ class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
 		return self.rightPane
 
 class Page(asset_page.Page):
-	__log = _loggers.getLogger(_LOGNAME+'.Page')
+	__log = loggers.getLogger(__name__+'-assetlib_demo.Page')
 	_loadManagerClass = LoadManager
 	_guiClass = EntityPage_Gui
 	_projectOverride = 'assetlib_demo'

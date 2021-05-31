@@ -36,6 +36,8 @@ class ShotColumns(object):
 
 
 class SkymapMenu(qshot.gui.menus.ViewContextMenu):
+	_log = loggers.getLogger(__name__)
+
 	def __init__(self, parent, *args, **kwargs):
 		self.files = Path(r'N:\elias\asset\element\matte\skymap').images()
 		super(SkymapMenu, self).__init__(parent, *args, **kwargs)

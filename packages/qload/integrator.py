@@ -15,9 +15,8 @@ if c.MAYA:
 elif qshot.EXECUTABLE == 'nuke':
 	import nuke
 
-import qshot.loggers2 as _loggers
-_LOGNAME = 'qload.commands'
-_LOG = _loggers.getLogger(_LOGNAME)
+from qshot import loggers
+_LOG = loggers.getLogger(__name__)
 # C:\tank\polly\tank\install\apps\app_store\tk-multi-workfiles2\v0.7.21\hooks\scene_operation_tk-maya.py
 
 class IntegratorError(Exception):
@@ -38,7 +37,7 @@ class SceneOperation(object):
 	Integrator called to perform an operation with the
 	current scene (equivalent to hooks in Tank)
 	"""
-	_log = _loggers.getLogger(_LOGNAME+'.SceneOperation')
+	_log = loggers.getLogger(__name__+'.SceneOperation')
 
 	def execute(self, operation, filepath, context=None, parent_action=None,
 	            file_version=None, read_only=False, **kwargs):

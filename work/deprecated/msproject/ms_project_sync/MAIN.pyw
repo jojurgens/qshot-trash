@@ -6,7 +6,7 @@ if __name__=='__main__':
 	del(x,imp)
 
 	import qshot
-	import qshot.loggers2 as _loggers
+	import qshot.loggers as _loggers
 	LOG = _loggers.getLogger('qshot.apps.ms_project_sync')
 	_loggers.setLevel(_loggers.NAG2)
 	_loggers.getLogger('qshot.programs.msproject').setLevel(_loggers.DEBUG)

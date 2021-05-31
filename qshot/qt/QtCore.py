@@ -28,3 +28,17 @@ else:
 	QDate.toPyDate = QDate.toPython
 
 del _init_qt
+
+##from qshot import loggers as _loggers
+##_LOG = _loggers.getLogger('qshot.qt.Signal')
+##class Signal(Signal):
+##	def emit(self, args):
+##		argstrs = []
+##		for arg in argstrs:
+##			try:
+##				argstrs.append(unicode(args)[:50])
+##			except:
+##				argstrs.append('<...>')
+##		_LOG.debug('emit %s' % '\n'.join(argstrs))
+##		print('emit %s' % '\n'.join(argstrs))
+##		super(Signal, self).emit(*args)

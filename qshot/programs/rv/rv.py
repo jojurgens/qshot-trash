@@ -10,7 +10,7 @@ import qshot.constants as c
 import qshot.scratch
 import qshot.config as CONFIG
 import qshot.config.environment as qenv
-import qshot.loggers2
+from qshot import loggers
 from qshot.lib.qpath import Path
 from qshot.lib.dicts import sdict
 from qshot.programs.rv import _AudioPath
@@ -61,7 +61,7 @@ class _RvioCommand(unicode):
 
 class PlayList(sdict):
 	__logname = 'rv.PlayList'
-	__debug = qshot.loggers2.getLogger(__logname).debug
+	_log = loggers.getLogger(__logname)
 
 	def __init__(self,
 	             INPUT = '',  # [source, in-put, audio, audio_offset, flags]
@@ -87,7 +87,7 @@ class PlayList(sdict):
 	             OUTPUT = None,
 	             frameburn = True,
 	             **kwargs):
-		self.__debug('')
+		self._log.debug('')
 
 		self.args = locals().copy()
 		del(self.args['self'], self.args['kwargs'])
@@ -102,7 +102,7 @@ class PlayList(sdict):
 
 	def rvio_command(self, output=None, tempname=True, env_vars=False,
 	                 head=0, tail=0, max_width=None, max_height=None, **kwargs):
-		self.__debug('')
+		self._log.debug('')
 		# BUG 9198: get_input/outout are using self.rv_options, not whatever is passed here
 		for k,v in kwargs.items():
 			if k in self.rv_options and self.rv_options[k] != v:
@@ -235,7 +235,7 @@ class PlayList(sdict):
 
 		Note that footage strings haven't been tested for years. No idea if it still works
 		"""
-		self.__debug('')
+		self._log.debug('')
 		INPUT = self.args['INPUT']# or self._paths['frame']
 		if not isinstance(INPUT, list):
 			INPUT = [INPUT]
@@ -286,7 +286,7 @@ class PlayList(sdict):
 				self.shot_strings.append(shot['_command_string'])
 			result = u'  '.join(self.shot_strings)
 
-			self.__debug("get_input > '%s'" % result)
+			self._log.debug("get_input > '%s'" % result)
 			return result
 
 	def _take_highquality_hack(self, entry):
@@ -314,7 +314,7 @@ class PlayList(sdict):
 		return entry
 
 	def set_shotstring(self, shot, audio_string='', head=0, tail=0, unc=False, rvpush=False):
-		self.__debug('')
+		self._log.debug('')
 		if not isinstance(shot, dict):
 			raise TypeError('Shot definition must be dict')
 		if audio_string not in ('',None,-1,qshot._NO_VALUE):
@@ -359,7 +359,7 @@ class PlayList(sdict):
 			                             'audio=sine,freq=500,amp=0.1,'
 			                             'start=1,end=%(gaps)s,fps=24.movieproc ] ' % self.args))
 
-		self.__debug("get_"+"shotstring > '%s'" % shot['_command_string'])
+		self._log.debug("get_"+"shotstring > '%s'" % shot['_command_string'])
 		return shot['_command_string']
 
 	def movieproc(self, imseq, shot):
@@ -500,7 +500,7 @@ class PlayList(sdict):
 		return overlay
 
 	def set_shot_audio(self, cut):
-		self.__debug('')
+		self._log.debug('')
 		if self.rv_options.get('play_audio') is False:
 			return
 		if 'audio' not in cut:
@@ -549,13 +549,13 @@ class PlayList(sdict):
 		else:
 			cut['audio_string'] = ''
 
-		self.__debug("set_shot_audio > '%s'" % cut['audio_string'])
+		self._log.debug("set_shot_audio > '%s'" % cut['audio_string'])
 		return cut['audio_string']
 
 	def get_output(self, output, tempname=True, unc=True, head=0, tail=0):
 		if head!=0 or tail!=0:
 			print('Deprecated arguments: head/tail') # breakpoint
-		self.__debug('')
+		self._log.debug('')
 		output = Path(output)
 		if tempname:
 			output = output.parent / 'rvio_in_progress' / output.name
@@ -565,15 +565,15 @@ class PlayList(sdict):
 		output = unicode(output)
 		output = output.replace('\\', '/') # too much hassle with backslash when embedding command in a Python string etc
 
-		self.__debug("get_output > '%s'"%output)
+		self._log.debug("get_output > '%s'"%output)
 		return output
 
 
-import qshot.loggers2
+from qshot import loggers
 
 class Rv(object):
 	__logname = 'rv.Rv'
-	__debug = qshot.loggers2.getLogger(__logname).debug
+	_log = loggers.getLogger(__logname)
 	rvPushTag2 = None
 
 	def __init__(self,
@@ -588,7 +588,7 @@ class Rv(object):
 	             fullscreen = False,
 	             audio = -666,
 	             **kwargs):
-		self.__debug('Rv()')
+		self._log.debug('Rv()')
 		if audio!=-666:
 			audio
 		self.port = port

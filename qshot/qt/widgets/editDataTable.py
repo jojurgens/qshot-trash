@@ -9,15 +9,14 @@ from __future__ import print_function
 
 
 from qshot.qt import QtCore, QtGui
-from qshot.loggers2 import getLogName, getLogger
-_logname = getLogName(__file__)
+from qshot import loggers
 __version__ = '0.0.1'
 #*******************************************************************
 #
 #*******************************************************************
 class _DragTableMimeData(QtCore.QMimeData):
 
-	#_debug = getLogger(_logname+'._DragTableMimeData').debug
+	#_debug = loggers.getLogger(__name__+'._DragTableMimeData').debug
 	MIME_TYPE = '{e336d7ec-309f-11dc-a5f6-d5c266d865d5}'
 
 	def __init__(self, data):
@@ -57,7 +56,7 @@ class _RowDragTable(QtGui.QTableWidget):
 	"Del" = deletes the current row
 	"""
 	rowMoved = QtCore.Signal(int, int)
-	_debug = getLogger(_logname+'._RowDragTable').debug
+	_debug = loggers.getLogger(__name__+'._RowDragTable').debug
 
 	def __init__(self, parent, canDelete=True):
 		"""
@@ -238,7 +237,7 @@ class DataTableDialog(QtGui.QWidget):
 	finished = QtCore.Signal(object)
 	dataChangedStr  = QtCore.Signal(unicode)
 	dataChangedList = QtCore.Signal(list)
-	_debug = getLogger(_logname+'.DataTableDialog').debug
+	_debug = loggers.getLogger(__name__+'.DataTableDialog').debug
 
 	def __init__(self, parent, data=None):
 		super(DataTableDialog, self).__init__(parent)

@@ -13,8 +13,8 @@ from qshot.qt.QtGui import *
 from qshot.qt import QtCore, QtGui
 import qshot.config
 from qshot.config._stupid_gui_config import look
-from qshot.loggers2 import getLogger, getLogName
-LOG = getLogger(getLogName(__file__))
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
 
 COLORS = look['colors']
 
@@ -33,10 +33,10 @@ class DarkScheme(object):
 	  http://code.google.com/p/qcolorscheme/source/browse/trunk/src/QColorScheme/QColorScheme.py
 
 	"""
-	#__debug = getLogger(_LOGNAME+'.DarkScheme').debug
+	#_log = loggers.getLogger(__name__+'.DarkScheme')
 
 	def __init__(self, colorConfig=None, lazy=False, spread=1):
-		# self.__debug('')
+		# self._log.debug('')
 		self.colorConfig = colorConfig or look['colors']
 		self.palette = QPalette()
 		self.spread = spread
@@ -82,7 +82,7 @@ class DarkScheme(object):
 		To override supply the apply=False argument
 		"""
 		LOG.debug('generateScheme start')
-		# self.__debug('')
+		# self._log.debug('')
 		if 'maya' in sys.executable.lower():
 			return
 		if palette:
@@ -326,7 +326,7 @@ def applyScheme(gui, dark=True, style=None,
 	if qshot.EXECUTABLE in ('maya', 'nuke'):
 		LOG.debug('applyScheme - abort: this is %s' % qshot.EXECUTABLE)
 		return
-	#getLogger(_LOGNAME+'.applyScheme').debug(
+	#loggers.getLogger(__name__+'.applyScheme').debug(
 	#    'gui=%s, dark=%s, style=%s'%(gui,dark,style))
 	TM = tm = time.time()
 	colorScheme = DarkScheme()

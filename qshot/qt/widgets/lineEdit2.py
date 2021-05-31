@@ -1,5 +1,5 @@
 import os, sys
-from qshot.qt import Qt, QtCore, QtGui, QApplicationContext
+from qshot.qt import Qt, QtCore, QtGui, QApplicationContext, QT_VERSION
 import qshot.qt.qthelpers as qth
 from qshot.qt.delayedSignalProxy import SignalProxy
 import qshot.icons2 as qicons
@@ -22,7 +22,8 @@ class FunkyLineEdit(QtGui.QLineEdit):
 	funkyTextDone_notTested = QtCore.Signal(unicode)
 	funkyTextEdited = QtCore.Signal(unicode) # same as standard textEdited signal, just different name to make it easier to find usage
 
-	def __init__(self, parent=None, minimumEmitLength=3, delay=None, highlight=True, showClearButton=True):
+	def __init__(self, parent=None, minimumEmitLength=3, delay=None,
+				 highlight=True, showClearButton=True):
 		super(FunkyLineEdit, self).__init__(parent)
 		self.defaultText = ''
 		self._textWhenFocused = None
@@ -46,9 +47,11 @@ class FunkyLineEdit(QtGui.QLineEdit):
 		if setClearButton:
 			self.updateClearButton(text)
 
-	def setText(self, text, blockSignals=False):
-		if text is None:
+	def setText(self, value, blockSignals=False):
+		if value is None:
 			text = ''
+		else:
+			text = str(value)
 		self._textWhenFocused = text
 		super(FunkyLineEdit, self).setText(text)
 
@@ -118,6 +121,10 @@ class FunkyLineEdit(QtGui.QLineEdit):
 		# The Tab and Shift+Tab keys are only passed to the widget if they are
 		# not used by the focus-change mechanisms.
 		# Tab isn't picked up by keyPressEvent - or so it seems, so using event()
+		if QT_VERSION=='PySide2':
+			# event may be PySide2.QtWidgets.QWidgetItem?
+			if not hasattr(event, 'type'):
+				return super(FunkyLineEdit, self).event(event)
 		if event.type() == QtCore.QEvent.KeyPress:
 			key = event.key()
 			if key == Qt.Key_Escape:
@@ -137,7 +144,7 @@ class FunkyLineEdit(QtGui.QLineEdit):
 
 	def escapePressed(self):
 		"""
-		We may ned the Escape key for other things in the gui, so the parent
+		We may need the Escape key for other things in the gui, so the parent
 		window/widget should catch Esc presses and call this"""
 		self.clear()
 		return True
@@ -221,6 +228,97 @@ class ClearButton(QtGui.QToolButton):
 		super(ClearButton, self).enterEvent(event)
 		self.setCursor(Qt.ArrowCursor)
 
+
+class FunkyFloatEdit(QtGui.QLineEdit):
+	"""
+	A QLineEdit for floats. Unlike QDoubleSpinBox, this can handle decimals with
+	comma, and has keyboard modifiers for setting increment size when using the
+	scrollwheeel. Values written in a hour:minute format are auto converted to
+	floats.
+
+	FixMe: Editing with + -
+	FixMe: Close editor in delegates when pressing Tab
+	"""
+	_allowed = list('01234567890.,:')
+	def __init__(self, parent=None):#, showClearButton=False):
+		super(FunkyFloatEdit, self).__init__(parent)
+		self.setAlignment(Qt.AlignRight)
+
+	def event(self, event):
+		if event.type() == QtCore.QEvent.KeyPress:
+			if event.key() in (Qt.Key_Right, Qt.Key_Left,
+							   Qt.Key_Backspace, Qt.Key_Delete):
+				return super(FunkyFloatEdit, self).event(event)
+			elif (QtGui.QApplication.keyboardModifiers() == Qt.ControlModifier
+				or event.key() in (Qt.Key_Return, Qt.Key_Enter,
+								   Qt.Key_Tab,
+								   Qt.Key_Delete,
+								   )):
+				value = self.value()
+				if str(value) != self.text():
+					self.setText(str(value))
+				return super(FunkyFloatEdit, self).event(event)
+			elif event.text() not in self._allowed:
+				event.ignore()
+				return False
+		return super(FunkyFloatEdit, self).event(event)
+
+##	def	_emit_textEditDone(self, force=False):
+##		floatStr = str(self.value())
+##		if floatStr!=self.text():
+##			self.setText(floatStr)
+##		super(FunkyFloatEdit, self)._emit_textEditDone(force)
+
+	def _time2float(self, value):
+		vals = value.split(':')
+		t, hours = divmod(float(vals[0]), 24)
+		t, minutes = divmod(float(vals[1]), 60)
+		minutes = minutes / 60.0
+		return hours + minutes
+
+	def setValue(self, value):
+		self.setText(str(value))
+
+	def value(self):
+		text = self.text().replace(',', '.')
+		if text=='':
+			return 0
+		allowed = list('01234567890.:')
+		validText = ''.join([x for x in text if x in allowed])
+
+		if ':' in validText:
+			return self._time2float(validText)
+		else:
+			if validText.startswith('.'):
+				validText = '0'+validText
+			return float(validText)
+
+	def wheelEvent(self, event):
+		change = 0.5
+		if QtGui.QApplication.keyboardModifiers() == Qt.ShiftModifier:
+			change = 10
+		elif QtGui.QApplication.keyboardModifiers() == Qt.AltModifier:
+			change = 0.1
+		if event.delta()>0:
+			value = self.value() + change
+		else:
+			value = self.value() - change
+		self.setText(str(value))
+
+	def setMinimum(*x):
+		pass
+	def setMaximum(*x):
+		pass
+	def setButtonSymbols(*x):
+		pass
+
+
+
+if __name__=='__main__':
+	qapp = QtGui.QApplication([])
+	funkyFloat = FunkyFloatEdit()
+	funkyFloat.show()
+	qapp.exec_()
 
 
 def _demo(widgetClass=FunkyLineEdit, exit=True):

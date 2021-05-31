@@ -2,8 +2,7 @@ from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
 import qshot.gui.toolbar3
 import qshot.config as CONFIG
-from qshot.loggers2 import getLogName, getLogger
-_LOGNAME = getLogName(__file__)
+from qshot import loggers
 
 class ToolBar(qshot.gui.toolbar3.ToolBar):
 	__name__ = 'ProjectToolbar'
@@ -12,11 +11,11 @@ class ToolBar(qshot.gui.toolbar3.ToolBar):
 	sig_project_toolbar_play = QtCore.pyqtSignal()
 	sig_project_toolbar_opendir = QtCore.pyqtSignal()
 
-	__debug  = getLogger(_LOGNAME+'.ToolBar').debug
+	_log  = loggers.getLogger(__name__+'.ToolBar')
 
 
 	def _addToolBarItems(self):
-		self.__debug('')
+		self._log.debug('')
 
 		##self.button_create = QtGui.QPushButton(self)
 		##self.button_create.setText('Create')

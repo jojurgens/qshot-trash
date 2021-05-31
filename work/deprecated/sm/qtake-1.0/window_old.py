@@ -33,7 +33,7 @@ if __name__=='__main__':
 tm = time.time()
 import qshot
 from qshot import Path
-import qshot.loggers2 as loggers
+import qshot.loggers as loggers
 
 if __name__=='__main__':
 	_qshotloggger = loggers.getLogger('qshot', loggers.DEBUG)
@@ -84,7 +84,7 @@ LOGVIEW = qshot._PACKAGES['logview'] + '/MAIN.pyw'
 IGNORE_AUDIO_DEBUG_HACKALOOBA = True
 
 
-import qshot.loggers2 as loggers
+import qshot.loggers as loggers
 
 if __name__=='__main__':
 	LOG.debug('imported modules: in {:.2f} seconds'.format(time.time()-tm))

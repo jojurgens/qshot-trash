@@ -25,8 +25,8 @@ import qshot.sm.dragonframe.xml_read as xml_read
 import qshot.thumbnail as thumbnail_party
 import qshot.sql.events
 
-from qshot import loggers2
-LOG = loggers2.getLogger(__file__)
+from qshot import loggers
+LOG = loggers.getLogger(__file__)
 
 
 def scan_takedir(take,

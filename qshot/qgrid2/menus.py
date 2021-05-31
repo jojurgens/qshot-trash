@@ -15,8 +15,7 @@ import qshot.icons2 as qicons
 import qshot.config as QCONFIG
 import qshot.qt.spyder.icon_manager as ima
 
-import qshot.loggers2 as _loggers
-_LOGNAME = _loggers.getLogName(__file__)
+from qshot import loggers
 
 _iconDir = qshot.ROOT + '/qgrid2/icons/10/'
 _viewIcons = {
@@ -72,8 +71,8 @@ class ViewMenu(_BaseMenu):
 	sig_collapseGroups = QtCore.pyqtSignal()
 	sig_addCustomColumn = QtCore.Signal()
 
-	TIMING = _loggers.MAIN_TIMING['menu']
-	_log = _loggers.getLogger(_LOGNAME+'.ViewMenu')
+	TIMING = loggers.MAIN_TIMING['menu']
+	_log = loggers.getLogger(__name__+'.ViewMenu')
 
 	def __init__(self, parent, appGrid, view, columns, gridConfig=None,
 				 tearOff=True, itemAt=None):
@@ -124,13 +123,6 @@ class ViewMenu(_BaseMenu):
 		else:
 			settings = {}
 
-		def showGroupingDialog(*x):
-			self._log.nag('showGroupingDialog')
-			import scratch
-			dlg = scratch.GroupingDialog(self, self.VIEW)
-			dlg.show()
-
-		qth.makeAction(self, 'Grouping Test', lambda: showGroupingDialog)
 		if hasattr(columnConfig,'_customHeaderActions'):
 			columnConfig._customHeaderActions(self)
 
@@ -271,7 +263,7 @@ class ViewMenu(_BaseMenu):
 
 
 class ColumnsMenu(_BaseMenu):
-	_log = _loggers.getLogger(_LOGNAME+'.ColumnsMenu')
+	_log = loggers.getLogger(__name__+'.ColumnsMenu')
 
 	sig_showHideColumns = QtCore.Signal(str, list)
 	sig_addCustomColumn = QtCore.Signal()
@@ -433,7 +425,7 @@ class ColumnsMenu(_BaseMenu):
 class SortingMenu(ColumnsMenu):
 	sig_setSorting = QtCore.Signal(str, int)
 	sig_setSortOrder = QtCore.Signal(int)
-	_log = _loggers.getLogger(_LOGNAME+'.SortingMenu')
+	_log = loggers.getLogger(__name__+'.SortingMenu')
 
 	icons = [qicons.actions.sort_az,
 	         qicons.actions.sort_za]
@@ -521,7 +513,7 @@ class GroupingMenu(_BaseMenu):
 	sig_expandGroups    = QtCore.pyqtSignal()
 	sig_collapseGroups  = QtCore.pyqtSignal()
 
-	_log = _loggers.getLogger(_LOGNAME+'.GroupingMenu')
+	_log = loggers.getLogger(__name__+'.GroupingMenu')
 
 	def __init__(self, parent, appGrid, columns, title='', view=None,
 	             columnsOnly=False, addNoneValue=False, showGroupingCommands=False):
@@ -640,7 +632,7 @@ class GroupingMenu(_BaseMenu):
 
 class ViewContextMenu(QtGui.QMenu):
 	signal_showDialog = QtCore.pyqtSignal()
-	_log = _loggers.getLogger(_LOGNAME+'.ViewContextMenu')
+	_log = loggers.getLogger(__name__+'.ViewContextMenu')
 
 	def __init__(self, parent, *x, **xx):
 		assert parent is not None
@@ -676,10 +668,10 @@ def _groupingCommands(mainMenu, subMenu, userClickedColumn, columnConfig):
 	icons = _viewIcons
 	if subMenu is None:
 		subMenu = mainMenu
-
-	qth.makeAction(subMenu, 'Advanced Grouping...',
-                   lambda: mainMenu.sig_showAdvancedGrouping.emit(),
-                   icon=ima.icon2('fa.wrench'))
+	if qshot.DEBUGMODE:
+		qth.makeAction(subMenu, 'Advanced Grouping...',
+					lambda: mainMenu.sig_showAdvancedGrouping.emit(),
+					icon=ima.icon2('fa.wrench'))
 	subMenu.addSeparator()
 
 	if userClickedColumn:
@@ -723,7 +715,7 @@ def _groupingCommands(mainMenu, subMenu, userClickedColumn, columnConfig):
 
 
 class TaskDisplayMenu(QtGui.QMenu):
-	_log = _loggers.getLogger(_LOGNAME+'.TaskDisplayMenu')
+	_log = loggers.getLogger(__name__+'.TaskDisplayMenu')
 
 	def __init__(self, parent):
 		super(TaskDisplayMenu, self).__init__(parent)
@@ -751,7 +743,7 @@ class TaskDisplayMenu(QtGui.QMenu):
 
 
 class DebugMenu(QtGui.QMenu):
-	_log = _loggers.getLogger(_LOGNAME+'.DebugMenu')
+	_log = loggers.getLogger(__name__+'.DebugMenu')
 
 	def __init__(self, parent, config):
 		super(DebugMenu, self).__init__(parent)

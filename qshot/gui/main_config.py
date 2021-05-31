@@ -11,7 +11,7 @@ from qshot.qt import QtCore
 from qshot.lib.dicts import DictMixin
 from qshot.core.preferences import check_type, set_preference_value
 
-import qshot.loggers2 as loggers
+from qshot import loggers
 _PREFSLOG = loggers.getLogger('qshot.PREFS.main_config')
 
 _DRAGDROP_GLOBAL_PREFS_HACK = {}

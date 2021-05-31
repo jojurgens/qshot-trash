@@ -6,7 +6,7 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
 import qshot.qt.widgets as widgets
-import qshot.loggers2
+from qshot import loggers
 import qshot.config as CONFIG
 import qshot.config._stupid_gui_config as config_gui
 import qshot.qt.qtwidgets as qtw
@@ -55,7 +55,9 @@ class ToolBar(QtGui.QToolBar):
 		self._addToolBarItems()
 		self._addToolBarItemsLast()
 		self.add_spacer(1,1,True)
-		self.add_view_buttons()
+
+		if view_controller.gridConfig['showSwitchWidget']:
+			self.addViewButtons()
 
 		for widget in self.__dict__.values():
 			if hasattr(widget, 'setFocusPolicy') and not isinstance(widget, QtGui.QLineEdit):
@@ -218,7 +220,7 @@ class ToolBar(QtGui.QToolBar):
 		##else:
 		b.setIcon(qicons.apps.rv.getQIcon())
 
-	def add_view_buttons(self):
+	def addViewButtons(self):
 		if hasattr(self.page, 'fakePage'):
 			return
 		if not self.view_controller:

@@ -65,10 +65,10 @@ EVENTLOG_LOGGING = False
 CRAZY_LOGGING = EVENTLOG_LOGGING or False
 
 if EVENTLOG_LOGGING:
-	import qshot.loggers2 as loggers
+	from qshot import loggers
 	log = loggers.getLogger('qshot.api.sql.events')
 else:
-	import qshot.loggers2 as loggers
+	from qshot import loggers
 	log = loggers.FakeLogger()
 
 def get_user():
@@ -868,7 +868,9 @@ def _install_event(target, event_name, fn):
 def _install_table_events(TABLES):
 	for cls in (TABLES.values()):
 		for k in cls.__table__._columns._data.keys():
-			col = getattr(cls, k)
+			if not cls.__tablename__.startswith('Qa_') and not k.startswith('qs_'):
+				continue
+			col = getattr(cls, k.replace(' ', '_'))
 			if not hasattr(col, 'info') or col.info.get('no_events') is not True:
 				_install_event(col, 'set', set_)
 				if _APPEND_EVENT:

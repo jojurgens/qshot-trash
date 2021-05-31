@@ -10,6 +10,7 @@ if __name__=='__main__':
 # ------------------------------------------------------------------------------
 
 import qshot
+from qshot import loggers
 import qshot.config.naming as qname
 from qshot.config import default_projects
 from qshot import api
@@ -30,13 +31,11 @@ import qshot.ui.create.create_columnschema_ui as create_columnschema_ui
 import qshot.qt.window as qtwindow
 
 
-
-_LOGNAME = qshot.loggers2.getLogName(__file__)
 class CreateEntity(qtwindow.MainWindow):
 	before_save = QtCore.pyqtSignal()
 	after_save = QtCore.pyqtSignal(list)
 	shotgun_submit_done = QtCore.pyqtSignal()
-	__debug = qshot.loggers2.getLogger(_LOGNAME+'.CreateEntity').debug
+	_log = loggers.getLogger(__name__+'.CreateEntity')
 
 	def __init__(self, parent, APPX, project=None, standalone=False,
 	             entityData=None, closeWhenDone=False):
@@ -60,7 +59,7 @@ class CreateEntity(qtwindow.MainWindow):
 		return self._dbconfig.get(code)
 
 	def setupUi(self, parent=None):
-		self.__debug('execute ui file')
+		self._log.debug('execute ui file')
 		self.DICT = self.__dict__
 		self.gui = self.ui_file.Ui_MainWindow()
 		self.gui.setupUi(self)
@@ -155,13 +154,13 @@ class CreateEntity(qtwindow.MainWindow):
 		thread.run()
 
 	def showMessage(self, title, message):
-		self.__debug('')
+		self._log.debug('')
 		QtGui.QMessageBox.information(self.gui.centralwidget,
 		                              unicode(title),  unicode(message),
 		                              QtGui.QMessageBox.Ok)
 
 	def showError(self, title, message):
-		#self.__debug('')
+		#self._log.debug('')
 		QtGui.QMessageBox.critical(self.gui.centralwidget,
 		                           title,  message,
 		                           QtGui.QMessageBox.Ok)
@@ -264,20 +263,20 @@ class CreateTask(CreateEntity):
 			self._restoreAfterSave()
 			return
 		try:
-			entity = api.task.create_task(entity          = None,
-			                              #step            = '',
-			                              status          = 'wtg',
-			                              pipeline_task   = False,
-			                              custom_task     = True,
-			                              link_type       = 'stupid_tasknote_hack',
-			                              **values)
+			entity = api._create_task(entity          = None,
+									  #step            = '',
+									  status          = 'wtg',
+									  pipeline_task   = False,
+									  custom_task     = True,
+									  link_type       = 'stupid_tasknote_hack',
+									  **values)
 			if note:
-				note = api.note.create(subject = entity.code,
-					                   content = note,
-					                   tasks   = [entity],
-					                   author  = qshot.LoggedInUser.user['shortname'],
-					                   type    = 'sticky',
-					                   step    = values['step'])
+				note = api._create_note(subject = entity.code,
+										content = note,
+										tasks   = [entity],
+										author  = qshot.LoggedInUser.user['shortname'],
+										type    = 'sticky',
+										step    = values['step'])
 				self.showInfoPopup('Task and Note saved')
 			else:
 				self.showInfoPopup('Task saved')

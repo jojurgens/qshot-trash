@@ -305,8 +305,11 @@ class StatusBarInfo(object):
 		what = self.pageType.lower()
 		if what=='assetfile':
 			what = 'item'
+		elif what=='taskwork':
+			what = 'entrie'
 		if count_all==0:
 			text = ['']
+
 		elif items and count_all!=count_selected:
 			text = ['%i/%s %ss' % (count_selected, count_all, what)]
 		else:

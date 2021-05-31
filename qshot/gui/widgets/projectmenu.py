@@ -2,20 +2,20 @@
 
 import time
 from datetime import datetime
+import qshot
 from qshot.qt import QtGui, QtCore, Qt
-from qshot.loggers2 import getLogger, getLogName
+from qshot import loggers
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
 import qshot.qt.omnibar.omnibar as omnibar
 import qshot.qt.omnibar.loader as loader
 import qshot.qt.omnibar.constants as constants
 import qshot.api.project as api_project
-from qshot.loggers2 import getLogger, getLogName
+from qshot import loggers
 
 
-LOG = getLogger(getLogName(__file__))
+LOG = loggers.getLogger(__name__)
 
-_LOGNAME = getLogName(__file__)
 _HACK_NAME_OVERRIDES = {
     'Pelle Politibil 1': u'Pelle Politibil 1: går i vannet',
     'pelle2': u'Pelle Politibil 2: på Sporet',
@@ -291,7 +291,7 @@ class ProjectMenuButton2(QtGui.QPushButton):
 			name = project['name']
 			name = _HACK_NAME_OVERRIDES.get(name, name).replace('&','&&')
 
-			self.setText(name+' ')
+			self.setText(self._projectText(project)+' ')
 			icon = self.menu._get_icon(project)
 			if icon:
 				self.setIcon(icon.getQIcon())
@@ -306,13 +306,22 @@ class ProjectMenuButton2(QtGui.QPushButton):
 		self.setProject(None)
 
 	def project(self):
-		return self.menu.project()
+		project = self.menu.project()
+		if self._projectText(project) != self.text().strip():
+			qshot.RAISE_HELL('projectmenu mismatch')			
+		return project
 
 	def findProject(self):
 		return self.menu.findProject()
 
 	def getValue(self):
 		return self.menu.project()
+	
+	def _projectText(self, project):
+		name = project['name']
+		name = _HACK_NAME_OVERRIDES.get(name, name).replace('&','&&')
+		return name
+
 
 
 def _demo():

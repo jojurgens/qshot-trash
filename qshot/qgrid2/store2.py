@@ -8,7 +8,7 @@ import time
 import qshot
 from qshot.qt import Qt
 from qshot.lib.dicts import sdict
-import qshot.loggers2 as loggers2
+from qshot import loggers
 import qshot.config.tasks as config_tasks
 import qshot.config as qsconfig
 from config import LOGLEVELS
@@ -24,10 +24,9 @@ else:
 	_TIMING = False
 
 _SKIP_QSHOT_CRAP = True
-_LOGNAME = loggers2.getLogName(__file__)
 
 class RowStore(object):
-	_log = loggers2.getLogger(_LOGNAME+'.RowStore')
+	_log = loggers.getLogger(__name__+'.RowStore')
 	_log.setLevel(LOGLEVELS['store'])
 
 	def __init__(self, items, displayData, columns, savedSettings):
@@ -162,8 +161,8 @@ class MainRowStore(RowStore):
 
 
 class GroupingStore(object):
-	_log = loggers2.getLogger(_LOGNAME+'.GroupingStore')
-	_logTime = loggers2.getLogger(_LOGNAME+'.GroupingStore-time')
+	_log = loggers.getLogger(__name__+'.GroupingStore')
+	_logTime = loggers.getLogger(__name__+'.GroupingStore-time')
 	_log.setLevel(LOGLEVELS['store'])
 	_logTime.setLevel(LOGLEVELS['store'])
 
@@ -511,7 +510,7 @@ class GroupDefinition(sdict):
 
 class _FlatGroupList(object):
 	"""Contains all groups, including subgroups inside groups, in a single, flat hierarchy"""
-	_log = loggers2.getLogger(_LOGNAME+'._FlatGroupList')
+	_log = loggers.getLogger(__name__+'._FlatGroupList')
 	_log.setLevel(LOGLEVELS['store'])
 
 	def __init__(self, items, modelGroupBy2, columns):

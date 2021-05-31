@@ -380,7 +380,7 @@ def set_task_status(project_id):
 			if not tasks:
 				print(u'Create shoot task on shot %s (%s/%s)' % (s.code, sl.status, sl.lighting_camera))
 				if not DRY_RUN:
-					task = api.create_task(s, 'shoot', sl.status, sl.lighting_camera, commit=False)
+					task = api._create_task(s, 'shoot', sl.status, sl.lighting_camera, commit=False)
 					create.append(task)
 				else:
 					create.append(s)

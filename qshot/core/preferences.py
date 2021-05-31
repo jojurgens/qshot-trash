@@ -8,10 +8,10 @@ import warnings
 from copy import deepcopy
 
 import qshot
-import qshot.loggers2 as lg
+from qshot import loggers
 
-#_LOG = lg.getLogger(__name__)
-_PREFSLOG = lg.getLogger('qshot.PREFS.core_preferences')
+#_LOG = loggers.getLogger(__name__)
+_PREFSLOG = loggers.getLogger('qshot.PREFS.core_preferences')
 
 class _Constants(object):
 	PROJECT = 'project2018'

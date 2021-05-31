@@ -9,7 +9,7 @@ import qshot
 import qshot.config as CONFIG
 import qshot.lib.helpers as hlp
 from qshot.lib.dicts import odict, sdict
-import qshot.loggers2 as loggers
+from qshot import loggers
 
 from qshot.lib.qpath import Path
 import projectpaths_template
@@ -45,7 +45,7 @@ class CompFile(PATH):
 
 class ProjectPaths(_properties_mixin.ProjectPaths_Properties_mixin):
 	if LOGGING:
-		__debug = loggers.getLogger('qshot.projectpaths.ProjectPaths').debug
+		_log = loggers.getLogger('qshot.projectpaths.ProjectPaths')
 
 	_cached_projectdirs = {}
 
@@ -75,7 +75,7 @@ class ProjectPaths(_properties_mixin.ProjectPaths_Properties_mixin):
 	             **kwargs):
 		if not project:
 			project = kwargs.get('projectname','')
-		#self.__debug('')
+		#self._log.debug('')
 		# Deprecatd arghuments. This hasn't raised anything in ages, so guess they're safe to remove
 		if assetname or asset_type or asset_category or classes or cut_in or template:
 			qshot.RAISE_HELL('fuck a duck')

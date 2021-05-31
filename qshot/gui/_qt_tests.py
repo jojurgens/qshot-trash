@@ -199,19 +199,22 @@ def clickGridTest(window, clicks=100, doubleClick=False):
 	"""
 	Just click the main grid in currently visible page lots of times.
 	This is to test for a crash that would happen with PyQt5"""
+	QtGui.qApp.RUNNING_CLICKTEST = True
 	view = window.currentPage().pageGrid.view3()
 	w = view.width()
 	h = view.height()
-	thumbCol = view.columns().get('thumbnail').num
-	#view.setColumnWidths({'thumbnail': 20})
-	rowHeight = view.gridConfig['delegates']['thumbnailWidth']
-	rowHeight = rowHeight or 35
+	##if view.columns().get('thumbnail'):
+	##	view.setColumnWidths({'thumbnail': 20})
+	rowHeight = view.gridConfig['delegates'].get('thumbnailWidth', 35)
+	#rowHeight = rowHeight or 35
 	rows_y = [0]
 	for x in range(int(h/rowHeight)):
 		rows_y.append(int(rows_y[-1]+rowHeight-5))
 
 	y = 0
 	for i in range(clicks):
+		if not hasattr(QtGui.qApp, 'RUNNING_CLICKTEST'):
+			break
 		if doubleClick:
 			QTest.mouseDClick(view.viewport(), Qt.RightButton, Qt.NoModifier, QtCore.QPoint(20, rows_y[y]))
 		else:
@@ -223,6 +226,8 @@ def clickGridTest(window, clicks=100, doubleClick=False):
 			y += 1
 		QtGui.QApplication.processEvents() # ok
 		print(i, view.selectedIndexes())
+	if hasattr(QtGui.qApp, 'RUNNING_CLICKTEST'):
+		del QtGui.qApp.RUNNING_CLICKTEST
 
 def processEvents():
 	QtGui.QApplication.processEvents()

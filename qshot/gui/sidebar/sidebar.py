@@ -6,7 +6,7 @@ import qshot
 from qshot.qt import QtGui, QtCore
 from qshot import constants as c
 import qshot.config as CONFIG
-import qshot.loggers2 as loggers
+from qshot import loggers
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets as qtw1
 import qshot.qt.qtwidgets2 as qtw2
@@ -206,7 +206,7 @@ class SideBar(object):
 	_guiClass = SideBarGui
 	page_type = None
 	_searchTextTip = ''
-	_log = loggers.getLogger('SIDEBAR.SideBar')
+	_log = loggers.getLogger('qshot.SIDEBAR.SideBar')
 	def __init__(self, parent, objectName2018='', config_page=None,
 	             SEARCH_FIELD_UGLY_HACK = None, APPX=None, secretArgument=None):
 
@@ -564,7 +564,7 @@ def _demo(sidebar_class, config_page, launch=True, exec_=True, parent=None, embe
 	from qshot.qt.widgets.lineEdit import ClearableLineEdit
 	from qshot.qt.style import applyQshotStyle
 	import qshot.lib.debug
-	import qshot.loggers as loggers
+	from qshot import loggers
 	import qshot.entities.task.page.task_sidebar_debug as tsb_debug
 
 	loggers.setLevel(loggers.NAG2)

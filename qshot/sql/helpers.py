@@ -10,7 +10,7 @@ from qshot.lib.debug import typecheck
 from qshot.sql import capitalize
 from qshot.sql import TABLES_JOIN
 
-import qshot.loggers2 as loggers
+from qshot import loggers
 _LOG = loggers.getLogger('qshot.api.sql.helpers')
 
 SESSION_COUNT = 0
@@ -359,11 +359,11 @@ def setup_one_to_many(One, Many, print_=False, backref='', one_attr='', many_att
 	Strange bug with Config.project - trying to change the below to what works
 
 	if print_:
-		prent = "{many_name}.{one_lower}_id = Column('".format(**x)
-		x['space'] = ' '*len(prent)
-		prent += ("{one_lower}_id', Integer,"
+		stmnt = "{many_name}.{one_lower}_id = Column('".format(**x)
+		x['space'] = ' '*len(stmnt)
+		stmnt += ("{one_lower}_id', Integer,"
 		          "\n{space}ForeignKey('{one_name}.id'))").format(**x)
-		print('%s\n\n#setup_one_to_many\n%s' % ('-'*80), prent)
+		print('%s\n\n#setup_one_to_many\n%s' % ('-'*80), stmnt)
 
 	# --------------------------------------------------------------------------
 	setattr(Many, x['one_lower']+'_id',
@@ -371,14 +371,14 @@ def setup_one_to_many(One, Many, print_=False, backref='', one_attr='', many_att
 	               ForeignKey(x['one_name']+'.id')))
 	# --------------------------------------------------------------------------
 	if print_:
-		prent = '{many_name}.{one_lower} = relationship('.format(**x)
-		x['space'] = ' '*len(prent)
-		prent += ("{one_name},"
+		stmnt = '{many_name}.{one_lower} = relationship('.format(**x)
+		x['space'] = ' '*len(stmnt)
+		stmnt += ("{one_name},"
 		          "\n{space}primaryjoin = '{many_name}.{one_lower}_id=={one_name}.id',"
 		          #"\n{space}extension = _events.ChildrenAttributeExtension(),"
 		          #"\n{space}post_update = True, uselist = False,"
 		          "\n{space}backref = '{many_plural}'))").format(**x)
-		print prent
+		print stmnt
 	# --------------------------------------------------------------------------
 	# TODO: Should we infact use post_update here? The default is False. Will it affect events?
 	# TODO: What's the deal with ChildrenAttributeExtension?
@@ -390,12 +390,12 @@ def setup_one_to_many(One, Many, print_=False, backref='', one_attr='', many_att
 	# --------------------------------------------------------------------------
 	"""
 	if print_:
-		prent = "{many_name}.{one_lower}_id = Column('".format(**x)
-		x['space'] = ' '*len(prent)
-		prent += ("{one_lower}_id', Integer,"
+		stmnt = "{many_name}.{one_lower}_id = Column('".format(**x)
+		x['space'] = ' '*len(stmnt)
+		stmnt += ("{one_lower}_id', Integer,"
 		          "\n{space}ForeignKey('{one_name}.id', use_alter=True,"
 		          "\n{space}            name='{many_name}_{one_name}'))").format(**x)
-		print('%s\n\n#setup_one_to_many\n%s' % (('-'*80), prent))
+		print('%s\n\n#setup_one_to_many\n%s' % (('-'*80), stmnt))
 
 	# --------------------------------------------------------------------------
 	setattr(Many, x['one_lower']+'_id',
@@ -404,14 +404,14 @@ def setup_one_to_many(One, Many, print_=False, backref='', one_attr='', many_att
 	                          name='{many_name}_{one_name}'.format(**x))))
 	# --------------------------------------------------------------------------
 	if print_:
-		prent = '{many_name}.{one_lower} = relationship('.format(**x)
-		x['space'] = ' '*len(prent)
-		prent += ("{one_name},"
+		stmnt = '{many_name}.{one_lower} = relationship('.format(**x)
+		x['space'] = ' '*len(stmnt)
+		stmnt += ("{one_name},"
 		          "\n{space}primaryjoin = '{many_name}.{one_lower}_id=={one_name}.id',"
 		          "\n{space}extension = _events.ChildrenAttributeExtension(),"
 		          "\n{space}post_update = True, uselist = False,"
 		          "\n{space}backref = '{many_plural}'))").format(**x)
-		print(prent)
+		print(stmnt)
 	# --------------------------------------------------------------------------
 	# TODO: Should we in fact use post_update here? The default is False.
 	# Will it affect events?

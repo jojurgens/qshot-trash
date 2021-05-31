@@ -10,7 +10,7 @@ __all__ = ['PageLayout', 'SearchIconButton', 'SidebarParentWidget']
 
 import sys
 import qshot
-from qshot.loggers2 import getLogName, getLogger
+from qshot import loggers as loggers
 import qshot.config as CONFIG
 import qshot.config._stupid_gui_config as CONFIG2
 from qshot.qt import Qt, QtGui, QtCore
@@ -103,7 +103,7 @@ class PageLayout(_Widget):
 	adds groupBoxes around most widgets, which makes it easier to figure out
 	what goes where.
 	"""
-	_log = getLogger(__name__+'.PageLayout')
+	_log = loggers.getLogger(__name__+'.PageLayout')
 
 	def __init__(self, parent, APPX,
 	             classes = None,
@@ -359,7 +359,7 @@ def _debugLabel(parentLayout, text, direction='horizontal'):
 
 
 class SidebarParentWidget(_Widget):
-	_log = getLogger(__name__+'.SidebarParentWidget')
+	_log = loggers.getLogger(__name__+'.SidebarParentWidget')
 
 	def __init__(self, parent, page_type, projectname, has_text_search, sidebar_width, objectName):
 		self._log.debug('')

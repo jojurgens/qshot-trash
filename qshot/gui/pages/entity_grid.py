@@ -5,18 +5,16 @@ import qshot.constants as c
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
-import qshot.loggers2 as loggers
+from qshot import loggers
 import qshot.qgrid2.controller as qgrid_controller
 import entity_grid_load
-
-_LOGNAME = loggers.getLogName(__file__)
 
 C = qshot.constants
 
 class PageGrid(qgrid_controller.Controller):
 	# Class inherits from qgrid_controller.Controller, which serves NO purpose
 	# at the moment. Just considering whether to combine the two
-	_log = loggers.getLogger(_LOGNAME+'.PageGrid')
+	_log = loggers.getLogger(__name__+'.PageGrid')
 	_dataSavedSignal = QtCore.Signal(object)
 
 	def __init__(self, APPX, DADDY,
@@ -54,7 +52,7 @@ class PageGrid(qgrid_controller.Controller):
 		self.modules = modules or {}
 		self._selected_rows = []
 		self._subtabNameHack = subtabNameHack
-		self._logName = logName
+		self.__name__ = logName
 
 		self.LOADER = entity_grid_load.GridLoader(self, APPX, project, parent=self,
 		                                          pageType=self.page_type, DADDY=DADDY)
@@ -112,7 +110,7 @@ class PageGrid(qgrid_controller.Controller):
 		# We really need a method like this on Page itself, to make it easy to
 		# to set values without having to dig through obscure private methods.
 		# Like when we want a custom gui to set values and have the grid update immediately.
-		self._log.debug('%s - Data changed (%s)' % (self._logName, column))
+		self._log.debug('%s - Data changed (%s)' % (self.__name__, column))
 
 		import entity_grid_save_refactor as save
 		result = save.GRID_onDataChanged(self, column, rows, value,
@@ -141,7 +139,7 @@ class PageGrid(qgrid_controller.Controller):
 		return self.views.currentView
 
 	def scrollToById(self, ids):
-		self._log.debug('%s - Scroll to id %s' % (self._logName, ids))
+		self._log.debug('%s - Scroll to id %s' % (self.__name__, ids))
 		if isinstance(ids, (int, long)):
 			ids = [ids]
 		scrollToIndex = None
@@ -244,15 +242,15 @@ class GridInject(object):
 		[{'entity_type': 'Shot', 'id': 28272, 'title': 'Foo'},
 		 {'entity_type': 'Shot', 'id': 28277, 'title': 'Barf'}]
 		 """
-		if caller not in ('GridLoader.injectAssets_callback',
-						  'PageGrid.onDataChanged',
-						  'save_refactor.GRID_onDataChanged',
-						  'save_refactor._disgustingCustomColumnHack',
-						  'shot_actions.addAssets',
-						  'slate.Page.slateUpdated',
-						  'slate.Page.takeUpdated',
-						  'saveTask2018'):
-			qshot.RAISE_HELL('updateRows')
+		#if caller not in ('GridLoader.injectAssets_callback',
+		#				  'PageGrid.onDataChanged',
+		#				  'save_refactor.GRID_onDataChanged',
+		#				  'save_refactor._disgustingCustomColumnHack',
+		#				  'shot_actions.addAssets',
+		#				  'slate.Page.slateUpdated',
+		#				  'slate.Page.takeUpdated',
+		#				  'saveTask2018'):
+		#	qshot.RAISE_HELL('updateRows')
 
 		if not isinstance(updatedEntities, (list, tuple)):
 			updatedEntities = [updatedEntities]

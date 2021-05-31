@@ -215,7 +215,7 @@ class DirView(QTreeView):
 		self.last_clicked_index = self.indexAt(event.pos())
 		#prinxt 'mousePressEvent', self.last_clicked_index.data()
 		if LOG_DRAG_DROP:
-			self.__debug('mousePressEvent %s'%str(self.last_clicked_index.data()))
+			self._log.debug('mousePressEvent %s'%str(self.last_clicked_index.data()))
 ##		alt_key_down = QtGui.QApplication.keyboardModifiers() == QtCore.Qt.AltModifier
 ####
 ##		if (event.button() in (Qt.MiddleButton, Qt.MiddleButton) or alt_key_down):
@@ -234,7 +234,7 @@ class DirView(QTreeView):
 		super(DirView, self).mouseMoveEvent(event)
 
 		if LOG_DRAG_DROP:
-			self.__debug('mouseMoveEvent %s'%str(self.last_clicked_index.data()))
+			self._log.debug('mouseMoveEvent %s'%str(self.last_clicked_index.data()))
 
 ##	def mouseReleaseEvent(self, event):
 ##		prinxt 'mouseReleaseEvent', self.is_dragging
@@ -285,7 +285,7 @@ class DirView(QTreeView):
 			urls = map(QtCore.QUrl.fromLocalFile, paths)
 
 		if LOG_DRAG_DROP:
-			self.__debug('dragging %s' % str(urls))
+			self._log.debug('dragging %s' % str(urls))
 
 		#path = indexAt.data()
 		rects = [self.visualRect(indexes[0]), self.visualRect(indexes[-1])]
@@ -305,7 +305,7 @@ class DirView(QTreeView):
 ##
 		#isWithinDragArea = True
 		if 1:#(event.button() == Qt.LeftButton and isWithinDragArea):
-			#self.__debug('dragging')
+			#self._log.debug('dragging')
 			# create the pixmap
 			pixmap = QtGui.QPixmap.grabWidget(self, visualRect)
 
@@ -379,42 +379,42 @@ class DirView(QTreeView):
 
 	def dragEnterEvent(self, event):
 		if LOG_DRAG_DROP:
-			self.__debug('dragEnterEvent')
+			self._log.debug('dragEnterEvent')
 		if event.mimeData().hasUrls():
 			# only accept drags that have urls - ie dragged from
 			# file system or a web browser
 			if LOG_DRAG_DROP:
-				self.__debug('dragEnterEvent accept')
+				self._log.debug('dragEnterEvent accept')
 			event.accept()
 		else:
 			if LOG_DRAG_DROP:
-				self.__debug('dragEnterEvent ignore')
+				self._log.debug('dragEnterEvent ignore')
 			event.ignore()
 
 	def dragMoveEvent(self, event):
 		if LOG_DRAG_DROP:
-			self.__debug('dragMoveEvent')
+			self._log.debug('dragMoveEvent')
 		if event.mimeData().hasUrls():
 			# only accept drags that have urls - ie dragged from
 			# file system or a web browser
 			if LOG_DRAG_DROP:
-				self.__debug('dragMoveEvent accept')
+				self._log.debug('dragMoveEvent accept')
 			event.accept()
 		else:
 			print('dragMoveEvent ignore')
 			event.ignore()
 
 	def dropEvent(self, event):
-		self.__debug('dropEvent')
+		self._log.debug('dropEvent')
 		if event.mimeData().hasUrls():
 			# only accept drags that have urls - ie dragged from
 			# file system or a web browser
 			if LOG_DRAG_DROP:
-				self.__debug('dropEvent accept')
+				self._log.debug('dropEvent accept')
 			event.accept()
 		else:
 			if LOG_DRAG_DROP:
-				self.__debug('dropEvent ignore')
+				self._log.debug('dropEvent ignore')
 			event.ignore()
 ###################################################################################################
 
@@ -1737,7 +1737,7 @@ class ExplorerTreeWidget(DirView):
 		##	appi.entity_from_path(paths[0], caller='Explorer', errors='ignore')
 
 	def getSelectedItems(self): # Qshot
-		#self.__debug('')
+		#self._log.debug('')
 		return [index.internalPointer() for index in self.selectionModel().selectedRows()]
 
 
@@ -1767,7 +1767,7 @@ class ExplorerTreeWidget(DirView):
 			))
 			if not item.isGroupingRow:
 				rows[-1]['sourcedata'] = item.itemData[0]._rowSourceData18
-			self.__debug('%i rows'%len(rows))
+			self._log.debug('%i rows'%len(rows))
 
 		return rows
 

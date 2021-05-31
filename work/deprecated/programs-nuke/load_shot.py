@@ -68,8 +68,8 @@ class QreadGui(QtGui.QMainWindow):
 		window_height = 540
 
 
-	__debug    = qshot.loggers2.getLogger('LoadShotGui').debug
-	__info     = qshot.loggers2.getLogger('LoadShotGui').info
+	__debug    = qshot.loggers.getLogger('LoadShotGui').debug
+	__info     = qshot.loggers.getLogger('LoadShotGui').info
 
 	def __init__(self, parent=None, show=True, onLoad=None):
 		self.__debug('CLEAR_LOGVIEW!')

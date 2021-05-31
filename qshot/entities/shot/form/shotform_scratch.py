@@ -16,9 +16,8 @@ import qshot.gui.widgets.tagEditor as tagEditor2
 import qshot.entities.shot.form.shotform_assetboxes as shotform_assetboxes
 import pprint
 
-from qshot.loggers2 import getLogger
-_LOGNAME = 'gui.pages.details.scratch'
-LOG = getLogger(_LOGNAME).debug
+from qshot import loggers
+LOG = loggers.getLogger(__name__).debug
 
 import qshot.config as CONFIG
 RELOAD = CONFIG.debug['reload_details_scratch']

@@ -157,8 +157,7 @@ class _BaseMenu(object):
 
 
 class ViewContextMenu(_BaseMenu, qshot.gui.menus.ViewContextMenu):
-	__logname = 'qgui.menus.ViewContextMenu'
-	_debug = qshot.loggers2.getLogger(__logname).debug
+	_log = loggers.getLogger(__name__)
 
 	def getStuff(self):
 		conf = self.first.kolumnConfig

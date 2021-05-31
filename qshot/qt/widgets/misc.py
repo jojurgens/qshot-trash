@@ -60,7 +60,7 @@ class FlatHoverButt(QtGui.QPushButton):
 def createIconButton(owner, layout, text, iconPath, signal=None,
                     flat=True, iconWidth=16, iconHeight=16, enabled=True, tooltip='',
                     width=None, height=None, focusPolicy=Qt.NoFocus, objectName=''):
-	#self.__debug('')
+	#self._log.debug('')
 	from qshot.qt.widgets.misc import FlatHoverButt
 	button = FlatHoverButt(owner)
 	button.setText(text)

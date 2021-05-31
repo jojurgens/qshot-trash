@@ -2,7 +2,7 @@ import datetime as dt
 import qshot
 from qshot.qt import QtGui, Qt, QtCore
 q = QtGui
-import qshot.loggers2 as loggers
+from qshot import loggers
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
 import qshot.qt.qthelpers as qth
@@ -11,15 +11,13 @@ from qshot.qt.widgets.misc import FlatHoverButt
 from qshot.qt.qtwidgets import DateEdit
 LABEL_WIDTH = 65 # move to config
 
-import qshot.loggers2 as lg
-_LOG = lg.getLogger(lg.getLogName(__file__))
-
-
+from qshot import loggers
+_LOG = loggers.getLogger('qshot.SIDEBAR.'+__name__)
 
 
 class _DateOperatorMenu(q.QMenu):
 	signal_changed = QtCore.Signal()
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar._DateOperatorMenu')
+	_log = loggers.getLogger('qshot.SIDEBAR._DateOperatorMenu')
 
 	def __init__(self, parent, defaultValue='DATE_ON'):
 		self._debug3('')
@@ -38,7 +36,7 @@ class _DateOperatorMenu(q.QMenu):
 
 	def on_changed(self, when, *x):
 		if not x:
-			self._debug('') # avoid anoying logging while building
+			self._log.debug('') # avoid anoying logging while building
 		if when == 'smaller':
 			self.parent().setIcon(qicons.arrow.thin_left_8.QIcon)
 		if when == 'contains':
@@ -53,10 +51,9 @@ class _DateOperatorMenu(q.QMenu):
 
 class DateFilter(q.QWidget):
 	signal_changed = QtCore.Signal()
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.DateFilter')
+	_log = loggers.getLogger('qshot.SIDEBAR.DateFilter')
 
 	def __init__(self, parent, config):
-		self._debug2('')
 		super(DateFilter, self).__init__(parent)
 		self._config = config
 		layout = q.QHBoxLayout(self)
@@ -92,7 +89,6 @@ class DateFilter(q.QWidget):
 		layout.addWidget(self.dateEdit)
 
 	def getFiltersYeah(self):
-		self._debug2('')
 		qshot.RAISE_HELL('getFiltersYeah')
 		if self.dateEdit.active:
 			key = self._config['code']

@@ -18,8 +18,7 @@ _COLORS = {
     'yellow': Color2('yellow')
 }
 
-import qshot.loggers2
-_LOGNAME = qshot.loggers2.getLogName(__file__)
+from qshot import loggers
 NAG = qshot.config.debug2.ANNOYING_LOGGING['Version.cell']
 
 class SlateNameColumn(qgrid_columns.Column):

@@ -7,19 +7,20 @@ everything down to ONE method.
 Set qshot.config.debug2.grid_save_refactor to True to enable this.
 """
 from __future__ import print_function
+import datetime as dt
 import qshot
 from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.core
 from entity_grid import PageGrid, GridInject
 
-import qshot.loggers2 as loggers
-LOG = loggers.getLogger(loggers.getLogName(__file__))
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
 
 def emitSaveSignal(self, what, column, value):
 	if what==c.grSave_saveTask:
 		LOG.debug('%s - %s, %s' % (what, column, value))
-		#self.__debug('emit_set_status %s' % (status_code))
+		#self._log.debug('emit_set_status %s' % (status_code))
 		entities = []
 		if self.first.sourcedata[c.ENTITY_TYPE]=='Task':
 			step = self.first.sourcedata['step']
@@ -82,7 +83,7 @@ def GRID_onDataChanged(self, column, entities, value, caller='', highlight=False
 	assert isinstance(entities, (list, tuple)), TypeError("'entities' must be list")
 	assert isinstance(caller, basestring),  TypeError("'caller' must be string")
 	assert isinstance(highlight, (bool, type(None))),       TypeError("'highlight' must be bool")
-	assert isinstance(value, (basestring,int,float,bool)), TypeError("value")
+	assert isinstance(value, (basestring,int,float,bool, dt.date, dt.datetime)), TypeError("value")
 	entity_type = entities[0]['entity_type']
 	ids = [x['id'] for x in entities]
 	isinstance(self.appGrid, qshot.core.Application)
@@ -253,16 +254,16 @@ def saveTask2018(self, args):
 	self.widget.setCursor(Qt.BusyCursor)
 	currentSelection = self.selectedEntities()
 
-	tasks = api_task.create_or_update(args['step'],
-	                                  args[c.grSave_entities],
-	                                  return_entities = True,
-	                                  **args[c.grSave_values])
+	tasks = api_task._deprecated_create_update(args['step'],
+											   args[c.grSave_entities],
+											   return_entities = True,
+											   **args[c.grSave_values])
 	if not tasks:
 		# debug
-		tasks = api_task.create_or_update(args['step'],
-			                              args[c.grSave_entities],
-			                              return_entities = True,
-			                              **args[c.grSave_values])
+		tasks = api_task._deprecated_create_update(args['step'],
+												   args[c.grSave_entities],
+												   return_entities = True,
+												   **args[c.grSave_values])
 
 	if tasks:
 		if self.page_type=='Task':

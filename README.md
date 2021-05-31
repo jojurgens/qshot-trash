@@ -3,6 +3,31 @@ qshot
 
 Now with new and better bugs
 
+3.4.0
+
+QClock
+Filemaker sync
+Repared drag'n drop
+Pathetic attempt at repairing MovieDrop 
+
+ * SQL Model: Moved default colums to EntityBase, so that tables that only 
+ * inherit Base can have any schema
+ * QGrid: Display floats with comma
+ * Gui ClickTest
+ * FUCK QT
+ * Gui ClickTest
+ * Disable auto copying slate values to takes (lens etc)
+ * Slate maintenance: Fix missing lens info, etc
+ * Qdebug debug hotkey actions
+ * Split up args to subtabs; fixed disabling grouping on LinkedTasksTab
+ * QGrid: Option to hide view switchWidget
+ * Clean UserButton, LoginDialog; renamed signals
+ * Refactor Date filters box
+   - Removed support for old task filterbox
+   - base DateBox can filter on single columm
+   - moved some methods up from VersionDateBox
+  Import bid on HeltSuper - also creates missing assets and tasks
+
 3.3.6
 
 * TagEditor mega refactor 

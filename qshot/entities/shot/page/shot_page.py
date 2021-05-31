@@ -8,8 +8,7 @@ import qshot.gui.pages.entity_page
 import qshot.gui.pages.playback
 import qshot.entities.shot.page.shot_menu as shot_menu
 
-import qshot.loggers2 as _loggers
-_LOGNAME = _loggers.getLogName(__file__)
+from qshot import loggers
 
 
 class Page(qshot.gui.pages.entity_page.EntityPage,
@@ -29,7 +28,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	        'defaultGrouping': 'seqname'
 	    }
 	}
-	_log = _loggers.getLogger(_LOGNAME+'.ShotPage')
+	_log = loggers.getLogger(__name__+'.ShotPage')
 
 	def __init__(self, *args, **kwargs):
 		self._log.info('Init %s page' % self.page_type)

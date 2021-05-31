@@ -1,8 +1,8 @@
 from __future__ import print_function
 import time
 from  qshot import api
-from qshot.loggers2 import getLogger, getLogName
-_debug = getLogger(getLogName(__file__)).debug
+from qshot import loggers
+_debug = loggers.getLogger(__name__).debug
 
 
 class CachedQueries(object):

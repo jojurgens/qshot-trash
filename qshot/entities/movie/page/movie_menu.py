@@ -1,6 +1,5 @@
+from qshot import loggers
 from qshot.entities.shot.page.shot_menu import *
 
-
 class ViewContextMenu(ViewContextMenu):
-	__logname = 'qgui.menus.ViewContextMenu'
-	__debug = qshot.loggers2.getLogger(__logname).debug
+	_log = loggers.getLogger(__name__)

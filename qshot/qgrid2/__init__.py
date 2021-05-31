@@ -1,3 +1,20 @@
+# Crash FUCK BANG
+"""
+Gallery/ImageViewer
+File "C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\qgrid2\model.py", line 439, in parent
+    childItem = self.getItem(index, 'parent')
+  File "C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\qgrid2\model.py", line 514, in getItem
+    raise ModelFuckFail(msg)
+qshot.qgrid2.model.ModelFuckFail: item is <type 'list'> (python27-64)
+Process terminated with an exit code of -1073741819
+
+  File "C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\qgrid2\model.py", line 439, in parent
+    childItem = self.getItem(index, 'parent')
+  File "C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\qgrid2\model.py", line 514, in getItem
+    raise ModelFuckFail(msg)
+qshot.qgrid2.model.ModelFuckFail: item is <type 'list'> (python27-64)
+"""
+
 GLOBAL_GRID_OPTIONS = {
     'singleclick_edit': False,
     'show_filmstrip_overlay': False,

@@ -35,11 +35,11 @@ def oh_my_god_what_a_mess(note, step, tasks=None):
 		# any missing tasks. We currently only support creating tasks on a
 		# single parent entity, but that be fixed in the future when we start
 		# supporting notes with multiple entity links.
-		task = api.task.create_task(linked_entities[0],
-			                        step = step,
-			                        status = 'wtg',
-			                        project = note.project,
-			                        commit=False)
+		task = api._create_task(linked_entities[0],
+								step = step,
+								status = 'wtg',
+								project = note.project,
+								commit=False)
 		tasks = [task]
 		#note.commit()
 		#note.tasks = tasks
@@ -130,7 +130,7 @@ def __goddamn_note_tasks(note):
 		# single parent entity, but that be fixed in the future when we start
 		# supporting notes with multiple entity links.
 		import qshot.api.task as api_task
-		task = api_task.create_task(linked_entities[0],
+		task = api_task._create_task(linked_entities[0],
 		                            step = step,
 		                            status = 'wtg',
 		                            project = note.project,

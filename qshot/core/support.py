@@ -12,7 +12,7 @@ import _qshot_bootstrap
 from qshot.lib import qdebug
 import qshot
 from qshot import Path
-import qshot.loggers2
+from qshot import loggers
 import qshot.constants as c
 
 _PRINT_ERRORS      = True
@@ -257,8 +257,8 @@ def RAISE_HELL(message, force=False, exception_class=None, echo=False):
 	else:
 		##global _raise_hell_logger
 		##if _raise_hell_logger is None:
-		##	_raise_hell_logger = qshot.loggers2.getLogger('qshot.RAISE_HELL')
-		##_raise_hell_logger._log(qshot.loggers2.error, 'Debug error: '+message, None)
+		##	_raise_hell_logger = loggers.getLogger('qshot.RAISE_HELL')
+		##_raise_hell_logger._log(loggers.error, 'Debug error: '+message, None)
 		# FixMe: RollBar reporting
 		# Careful - we may get thousands of errors - deal with this later
 

@@ -3,14 +3,13 @@ from qshot import constants as c
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist
-import qshot.loggers2 as loggers
+from qshot import loggers
 
 class SideBar(sidebar.SideBar):
 	page_type = 'SmUnitSetup'
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Movie)')
+	_log = loggers.getLogger('qshot.SIDEBAR.SideBar(Movie)')
 
 	def _boxConfig2018(self):
-		self._debug2('')
 		pageConf = self.config_page
 
 		bx18 = odict()

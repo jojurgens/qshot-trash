@@ -8,8 +8,8 @@ import qshot.sql.model_sqlite as m
 
 from qshot import api
 from qshot.config.tasks.status import STATUS_WAITING, STATUS_WAITING, STATUS_WORKING
-import qshot.loggers2
-qshot.loggers2.setLevel('qshot', qshot.loggers2.NAG2)
+from qshot import loggers
+loggers.setLevel('qshot', loggers.NAG2)
 
 class ProcessEvent(object):
 	entity_type = ''
@@ -18,7 +18,7 @@ class ProcessEvent(object):
 	exclude_projects = []
 
 	def __init__(self, event):
-		self.log = qshot.loggers2.getLogger(__name__+'.'+self.__class__.__name__)
+		self.log = loggers.getLogger(__name__+'.'+self.__class__.__name__)
 		self.log.info('Running %s on event %i' % (self.__class__.__name__, event['id']))
 		self.event = event
 

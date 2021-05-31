@@ -21,11 +21,10 @@ import writers
 
 # -----------------------------------------------------------------------------
 # Setup logging
-import qshot.loggers2 as loggers
+from qshot import loggers
 loggers.QSHOT_LOGGER.setLevel(loggers.NAG2)
-_LOGNAME = loggers.getLogName(__file__)
-MAIN_LOGGER = loggers.getLogger(loggers.getLogName(__file__))
-LOG = loggers.getLogger(_LOGNAME)
+MAIN_LOGGER = loggers.getLogger(__name__)
+LOG = loggers.getLogger(__name__)
 
 # Enable logging over TCP socket. To see the funky Qt logging gui, run logview
 ##loggers.addSocketHandler(loggers.QSHOT_LOGGER)

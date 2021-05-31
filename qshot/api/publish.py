@@ -11,8 +11,8 @@ import qshot.projectpaths.resolve_path2 as resolve_path2
 
 from entitylist import EntityList
 import _base
-import qshot.loggers2 as _loggers
-LOG = _loggers.getLogger(__name__)
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
 
 def register_workfile(entity_type='', project='', entity='', category='', step='',
                       workfile='',  data=None, thumbnail='', parent_file=None,

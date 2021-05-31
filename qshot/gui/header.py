@@ -4,7 +4,7 @@ import qshot
 import _qshot_bootstrap
 from qshot import Path
 from  qshot import constants as c
-import qshot.loggers2 as loggers
+from qshot import loggers
 import qshot.application
 import qshot.qt.qthelpers as qth
 import qshot.qt.widgets
@@ -38,7 +38,8 @@ _OPTIONS = {
     'button_restart':    _extra_debug_buttons2,
     'button_save':       _extra_debug_buttons2,
     'button_wing':       _extra_debug_buttons,
-    'button_debug':      False,
+    'button_debugMenu':   False,
+	'button_timing':     True,
     'note_count_thread': False
 }
 
@@ -100,6 +101,9 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 	def setupUi(self, parent):
 		super(Header, self).setupUi(parent)
 		self.noteCountLabel.hide()
+		self.restartWarningWidget.hide()
+		self.clickAlotWidget.hide()
+		self.clickTestStopButton.clicked.connect(lambda: self._toggleClickTestWidget(False))
 
 		self._setupLoginButton()
 		self._addProjectMenu()
@@ -118,7 +122,7 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 
 		try:
 			self.loginButton.setup(self._parent) # hacky, should use signals
-			self.loginButton.signal_userSelected.connect(lambda x: self.set_note_count())
+			self.loginButton.userSelectedSignal.connect(lambda x: self.set_note_count())
 		except:
 			pass
 		self.top_navBar_scrollAreaWidgetContents.setStyleSheet('QMenu{background-color:rgb(50,50,50)}')
@@ -197,7 +201,7 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 		LOG.nag('Set user to %s' % selectUser)
 		self.loginMenu = loginWidget.UserListMenu(self.centralwidget, selectUser)
 		self.login_button.setMenu(self.loginMenu)
-		self.loginMenu.signal_userSelected.connect(self._onUserSelected)
+		self.loginMenu.userSelectedSignal.connect(self._onUserSelected)
 		self.login_button.setMenu(self.loginMenu)
 		self._onUserSelected(self.loginMenu.user, True)
 
@@ -264,10 +268,11 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 		if _OPTIONS['button_wing']:
 			qshot.lib.debug.build_debug_button('wing', self.widget, lay)
 
-		if _OPTIONS['button_debug']:
+		if _OPTIONS['button_debugMenu']:
 			b = button(qicons.icons.firebug_16.QIcon, 'Debug', None)
 			b.setMenu(misc.DebugMenu(self.toolMenu, self.appx))
 
+		if _OPTIONS['button_timing']:
 			def printTiming():
 				import qshot._timing as qst
 				qst.printTiming2016(clear=True)
@@ -427,6 +432,18 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 			self.logoButton.setIconSize(QtCore.QSize(60, 50))
 		else:
 			self.logoButton.setIcon(qicons.qvisten.qvisten_logo_black.getQIcon())
+
+	def _toggleClickTestWidget(self, state=None):
+		if state is None:
+			state = self.clickAlotWidget.isVisible()
+
+		self.clickAlotWidget.setVisible(state)
+		QtGui.QApplication.processEvents()
+		if not state:
+			del QtGui.qApp.RUNNING_CLICKTEST
+		else:
+			from qshot.gui import _qt_tests
+			_qt_tests.clickGridTest(self.parent(), 9999999)
 
 
 class ProjectNavBar(object):

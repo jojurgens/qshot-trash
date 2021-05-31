@@ -1,6 +1,6 @@
 # This stuff is being moved from Qshot, but is not in use yet
 from __future__ import print_function, absolute_import
-import sys
+import os, sys
 
 if 'maya' in sys.executable:
 	import qshot35 as qshot
@@ -10,7 +10,7 @@ if 'maya' in sys.executable:
 	import qshot35.qt.qtwidgets2 as qtw2
 	import qshot35.qt.qthelpers as qth
 	import qshot35.qt.window as qtwin
-	import qshot35.loggers2 as loggers
+	import qshot35.loggers as loggers
 else:
 	import qshot
 	import qshot.icons2 as qicons
@@ -19,7 +19,7 @@ else:
 	import qshot.qt.qtwidgets2 as qtw2
 	import qshot.qt.qthelpers as qth
 	import qshot.qt.window as qtwin
-	import qshot.loggers2 as loggers
+	from qshot import loggers
 
 try:
 	from . import error_handling, format_traceback, helpers, refresh
@@ -47,8 +47,8 @@ def build_debug_button(what, parent, parentLayout):
     }
 	signal = {
         'wing': helpers.wing,
-            'reload': refresh,
-            'log': show_logwindow
+	    'reload': refresh,
+	    'log': show_logwindow
     }
 	button = qtw.FlatHoverButt2(parent, icon=icons[what],
                                 flat=True, fixedSize=(30, 16),
@@ -68,8 +68,8 @@ def build_logwindow_button(parent, parentLayout=None):
     return build_debug_button('log', parent, parentLayout)
 
 def show_logwindow():
-    import qshot.loggers2
-    qshot.loggers2.showWindow()
+	import qshot_deploy
+	os.startfile(qshot_deploy.SYS_PATH['logview'] + '/logview.pyw')
 
 def build_debugbar(parent, app=None):
 	class DebugBar(QtGui.QFrame):
@@ -155,6 +155,18 @@ def showTracebackDialog2(parent, exception, raise_exception=True):
 
 	if raise_exception:
 		error_handling.reraise_exception(exception)
+
+
+def make_debug_hotkeys(parent):
+	from . import refresh, wing
+	from qshot.qt import QtGui
+	for hotkey, callback in [('Alt+R', refresh),
+							 ('Alt+W', wing)]:
+		action = QtGui.QAction(parent)
+		action.setShortcut(hotkey)
+		action.triggered.connect(callback)
+		parent.addAction(action)
+
 
 if __name__=='__main__':
 	def foo():

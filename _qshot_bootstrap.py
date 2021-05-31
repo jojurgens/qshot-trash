@@ -6,7 +6,7 @@ import os, sys, socket, time, datetime, argparse as _argparse
 #   old: 2.7.10b , maya: 3.0-Maya-beta18e
 #   qdebug: 1.1.0, qpath: 0.9.1, qtemplates: 0.9.4, qtray: 3.0.13
 
-__version__ = '3.3.6i'
+__version__ = '3.4-beta10'
 __detailed_version__ = __version__ # backwards compatibility hack
 __doc_version__ = '3.0-beta52a'
 
@@ -363,25 +363,25 @@ def setup_logging(level=0,
 			import qshot
 			qshot.RAISE_HELL('Failed to extract level from sys.argv (%s)' % sys.argv)
 
-	import qshot.loggers2 as loggers2
+	from qshot import loggers
 	if level:
-		loggers2.getLogger('').setLevel(level)
-		loggers2.QSHOT_LOGGER.setLevel(level)
+		loggers.getLogger('').setLevel(level)
+		loggers.QSHOT_LOGGER.setLevel(level)
 
 		if add_socket_handler:
-			loggers2.addSocketHandler()
+			loggers.addSocketHandler()
 
 		if stdout_to_logger:
 			# Redirect printing to logger - this is mainly to help us locate
 			# print statements we can\t find the source of
 			sys._original_sys_stdout = sys.stdout
-			sys.stdout = loggers2.getLogger('qshot.PRINT')
+			sys.stdout = loggers.getLogger('qshot.PRINT')
 
 		if add_stdout_handler:
-			loggers2.addStdoutHandler(logger='qshot',
-			                          format_template = format_template or loggers2._FORMATTING_TEMPLATE)
+			loggers.addStdoutHandler(logger='qshot',
+			                          format_template = format_template or loggers._FORMATTING_TEMPLATE)
 
-	loggers2.QSHOT_LOGGER.critical('CLEAR_LOG')
+	loggers.QSHOT_LOGGER.critical('CLEAR_LOG')
 	return level
 
 def setup_test_environment():

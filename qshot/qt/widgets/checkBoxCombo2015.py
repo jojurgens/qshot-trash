@@ -18,15 +18,15 @@ This is all quite a mess, which we WILL clean up in due time - I promise
 """
 from __future__ import print_function
 import sys, random, time
+import qshot
 from qshot.qt.QtGui import *
 from qshot.qt.QtCore import *
 from qshot.qt import QtCore, QtGui
 from qshot.lib.dicts import odict
 import qshot.qt.widgets.checkBoxCombo as newCombo
 
-import qshot.loggers2
-_logname = qshot.loggers2.getLogName(__file__)
-_LOG = qshot.loggers2.getLogger(_logname)
+from qshot import loggers
+_LOG = loggers.getLogger(__name__)
 
 class _ComboModel(QStandardItemModel):
 	def __init__(self, *args):
@@ -96,7 +96,7 @@ class CheckBoxCombo(QComboBox):
 	finishedEditing = QtCore.pyqtSignal(list)
 	"""Emitted when the popup closes"""
 
-	_logger = qshot.loggers2.getLogger(_logname+'.CheckBoxCombo')
+	_logger = loggers.getLogger(__name__+'.CheckBoxCombo')
 
 	def __init__(self,  parent=None,
 	             items = None,
@@ -627,5 +627,5 @@ if __name__ == "__main__":
 		        {'name': 'Benny Bozo',   'code': 'benny', 'shortText': 'Ben', 'checked': True},
 		        {'name': 'Billy Bazooka','code': 'billy', 'shortText': 'Bil', 'checked': True},
 		        {'name': 'Brad Big Boom','code': 'brad',  'shortText':  'Brd'}]
-	qshot.loggers2.getLogger('bobby bang boom').debug('CLEAR_LOGVIEW')
+	loggers.getLogger('bobby bang boom').debug('CLEAR_LOGVIEW')
 	_demo(None, DINGBATS)

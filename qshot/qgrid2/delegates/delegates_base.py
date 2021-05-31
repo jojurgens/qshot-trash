@@ -16,9 +16,8 @@ import editors as qgrid_editors
 from .. import config as qgridconfig
 from .. import constants as qgconst
 
-import qshot.loggers2 as loggers
+from qshot import loggers
 import qshot._timing
-_LOGNAME = loggers.getLogName(__file__)
 
 import qshot.config._stupid_gui_config as config_gui
 import qshot.qt.style.config.gui as confgui
@@ -42,7 +41,7 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 	Derived from blurdev.gui.delegates.griddelegate. Setters, getters and editor
 	functionality have been removed.
 	'''
-	__debug = loggers.getLogger(_LOGNAME+'GridDelegate').debug
+	_log = loggers.getLogger(__name__+'GridDelegate')
 	_pixmapCache = QtGui.QPixmapCache
 	_DELEGATE_DRAW_GRID = qgridconfig.DRAW_GRID
 	cellValuePlaceholder = 0
@@ -253,7 +252,7 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 	def __editing(self): pass
 
 	def createEditor(self, parent, option, index):
-		self.__debug('')
+		self._log.debug('')
 		tm = time.time()
 		item = index.internalPointer()
 		if item.isGroupingRow:
@@ -276,21 +275,21 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 			return
 		if not any([self.columnSingle.editable, self.columnSingle.copyText]):
 			return
-		if self.columnSingle.datatype in ('filmstrip','thumbnail'):
-			raise Exception('copyText=False')
+		##if self.columnSingle.datatype in ('filmstrip','thumbnail'):
+		##	raise Exception('copyText=False')
 		if self.columnSingle.datatype == 'bool':
 			return
 		if self.columnSingle.showMenuOnDoubleClick:
 			return
-		if not self.editable and self.columnSingle.datatype == 'bool':
-			return
+		##if not self.editable and self.columnSingle.datatype == 'bool':
+		##	return
 
-		if item.isGroupingRow:
-			return
+		##if item.isGroupingRow:
+		##	return
 
 		if getattr(self.columnSingle, 'copyable', True) is False:
 			# huh:
-			# not documented; dont allow copting text (when filed is entity hash)
+			# not documented; dont allow copying text (when filed is entity hash)
 			return
 
 		if self.delegateConfig['delegateRowHeight'] > 35:
@@ -320,7 +319,7 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 		self.parent().isEditing = False
 
 	def setEditorData(self, editor, index):
-		self.__debug('')
+		self._log.debug('')
 		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
 		editor.setValue(cellDataX.get('edit', cellDataX['value']))
 
@@ -330,7 +329,7 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 
 	_NULL = qshot.NULL
 	def setModelData(self, editor, model, index, value=_NULL):
-		self.__debug('')
+		self._log.debug('')
 		if not self.editable:
 			return
 
@@ -338,7 +337,7 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 			value = self.eeditor.getValue()
 
 		if not value and self.columnSingle.code == 'code':
-			# temp bugfix when accidentally showing editor on code column
+			# temp bugfix when<b>delegates.py, line 418:</b>  editorClass = QtGui.QDoubleSpinBox accidentally showing editor on code column
 			# todo: have validators and shit
 			print('Cannot set code to nada')
 			return
@@ -349,7 +348,7 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 
 
 	def updateEditorGeometry(self, editor, option, index):
-		self.__debug('')
+		self._log.debug('')
 		editor.setGeometry(option.rect)
 
 

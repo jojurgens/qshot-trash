@@ -11,8 +11,8 @@ import qshot.thumbnail as thumb
 from qload.constants import HOOKS
 from qload import constants as c
 
-import qshot.loggers2 as _loggers
-LOG = _loggers.getLogger(__name__)
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
 
 _DEFAULT_THUMBNAIL = {'thumbnail_date': '2016-04-26 17:12:24',
                       'thumbnail_fit': '16:9',

@@ -16,8 +16,8 @@ import qshot.config as CONFIG
 from config_thumbnail import *
 from paths import get_thumbnail_paths, get_entity_thumbnail_path
 
-import qshot.loggers2 as _loggers
-LOG = _loggers.getLogger(__name__)
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
 
 # This is used while debugging batch convert jobs
 _ERRORS = {

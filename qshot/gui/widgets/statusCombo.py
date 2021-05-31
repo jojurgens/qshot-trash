@@ -20,12 +20,11 @@ This is all quite a mess, which we WILL clean up in due time - I promise
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.widgets.checkBoxCombo as checkBoxCombo
 
-import qshot.loggers2
-_LOGNAME = qshot.loggers2.getLogName(__file__)
+from qshot import loggers
 
 class IconLineEdit(QtGui.QLineEdit):
 	clicked = QtCore.pyqtSignal()
-	_log = qshot.loggers2.getLogger(_LOGNAME+'.IconLineEdit')
+	_log = loggers.getLogger(__name__+'.IconLineEdit')
 
 	def __init__(self, parent, values, objectName2018, separator=' ',
 	             showText=True, showCode=False):
@@ -128,7 +127,7 @@ class IconLineEdit(QtGui.QLineEdit):
 
 
 class IconCheckBoxCombo(checkBoxCombo.CheckBoxCombo):
-	__debug = qshot.loggers2.getLogger(__name__+'.IconCheckBoxCombo').debug
+	_log = loggers.getLogger(__name__+'.IconCheckBoxCombo')
 
 	def __init__(self, parent, values=None, objectName2018='', separator=None,
 	             showText=True, showCode=False):

@@ -36,7 +36,7 @@ import qshot.programs.msproject as msproject
 import config as appconfig
 import sync
 
-import qshot.loggers2 as _loggers
+import qshot.loggers as _loggers
 _LOGNAME = _loggers.getLogName(__file__)
 
 COLUMN_MAPPING = dict((x['qs_key'], x) for x in appconfig.COLUMNS)

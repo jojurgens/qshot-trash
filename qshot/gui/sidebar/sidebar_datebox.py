@@ -10,17 +10,19 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 from qshot.qt.widgets.separator import Separator
 from qshot.gui.sidebar import sidebar_box2 as sidebar_box2
-import qshot.loggers2 as _loggers
+from qshot import loggers
 PRINT_CONDITIONS = False
+
 # todo: Kind of a mess what methods are on DateBox and which are on VersionBox
 #       A lot of this is remnants from the old Task data box
 #       Will clean this up once we fix the task date box
 class DateBox(sidebar_box2.Box2):
 	signal_box_is_dirty = QtCore.pyqtSignal(bool)
 	signal_box_changed_2015 = QtCore.pyqtSignal()
+	import qshot.ui.sidebar_datebox.sidebar_date_ui as _ui_file
 	import qshot.ui.sidebar_datebox.sidebar_assetfile_date_ui as _ui_file
 
-	_log = _loggers.getLogger('qshot.SIDEBAR.taskbox.DateBox')
+	_log = loggers.getLogger('qshot.SIDEBAR.taskbox.DateBox')
 
 	def buildBox(self):
 		self._log.debug('')
@@ -57,44 +59,53 @@ class DateBox(sidebar_box2.Box2):
 		del self._blockingSignal
 		self._buildDebugBar()
 
+	def getGuiValues(self):
+		data = {}
+		for k in ['enableFilters', 'before_after', 'column',
+				  'start_date', 'end_date', 'end_date_enable',
+		          'newest', 'oldest', 'oldest_or_newest']:
+			widget = getattr(self.gui, 'w_'+k, None)
+			if widget:
+				data[k] = qth.getValue(widget)
+		data['enabled'] = self.isActive()
+		return data
+
 	def getCondition(self, caller='?'):
+		column = 'date'
+
 		if not self.gui.enableFilters.isChecked():
 			return {}
-		start = self.gui.start.isChecked()
-		end   = self.gui.end.isChecked()
-		# hm, there's no In Progress chackbox any longer, is there?
-		##ip    = self.gui.ip.isChecked()
-		ip = False
+		guiValues = self.getGuiValues()
 
-		combo_value = qth.getValue(self.gui.comboBox)
-		if combo_value=='':
-			qth.setValue(self.gui.comboBox, 'On Selected Date') # hack
-			return
+		start_date = guiValues['start_date']
 
-		on    = combo_value=='On Selected Date'
-		before= combo_value=='Before Selected Date'
-		after = combo_value=='After Selected Date'
-		custom = ''
-		if combo_value not in ('On Selected Date','Before Selected Date','After Selected Date'):
-			custom = combo_value
-
-		date   = qth.getValue(self.gui.calendarWidget)
-		self.gui.calendarWidget.selectedDate().toPyDate()
-
-		values = {}
-		if start or end or ip:
-			values['what'] = 'start' if start else ('end' if end else 'ip')
-			if on or before or after:
-				values['when'] = 'on' if on else ('before' if before else 'after')
-
-			if custom:
-				values['custom'] = custom
+		def datestr(date, plusminus):
+			if plusminus=='+':
+				return (date + timedelta(days=1)).strftime('%Y-%m-%d') + ' 00:00:00'
 			else:
-				values['date'] = date
-		return values
+				return (date - timedelta(days=1)).strftime('%Y-%m-%d') + ' 23:59:59'
 
-	def getGuiValues2019(self):
-		return {}
+		if guiValues['before_after']=='On/Before':
+			start_clause = [column, kw.smaller,
+							datestr(start_date, '+')]
+		elif guiValues['before_after']=='On/After':
+			start_clause = [column, kw.larger,
+							datestr(start_date, '-')]
+		else:
+			start_clause = [column, kw.on_date, start_date]
+
+		if guiValues['end_date_enable']:
+			end_clause = [column, kw.smaller,
+						  datestr(start_date, '+')]
+		else:
+			end_clause = None
+
+		return {
+			'_whatsthis': 'DateBox',
+			'conditions': [start_clause, end_clause] if end_clause else [start_clause],
+			'operator': 'all'
+		}
+
 
 	def hasFilters(self):
 		cond = self.getCondition()
@@ -113,19 +124,39 @@ class DateBox(sidebar_box2.Box2):
 		if not blockSignals:
 			self._emitSignal()
 
-	def loadTaskBox(self, *args, **kwargs):
-		"""
-		This is normally used to load values in Task box. It serves no purpose
-		here - we just have this method to avoid errors."""
-		pass
+	def setActive(self, state):
+		# Maybe better to just dim the widgets while search is inactive, so we
+		# can change the values without firing off nassive searches
+		assert isinstance(state, bool)
+		self.gui.widget.setEnabled(True)
+		for k, w in self.gui.__dict__.items():
+			if k=='enableFilters':
+				continue
+			if isinstance(w, QtGui.QWidget):
+				if state:
+					w.setStyleSheet('')
+				else:
+					w.setStyleSheet('color:grey')
+		self.gui.w_end_date.setEnabled(state and self.gui.w_end_date_enable.isChecked())
 
-	def _buildDebugBar(self):
-		if not CONFIG.debug2.sidebarBoxes_saveRestoreButtons:
+	def setInactive(self, state):
+		assert isinstance(state, bool)
+		self.setActive(not state)
+
+	def isActive(self):
+		return self.gui.enableFilters.isChecked()
+
+	def clearSelection(self, blockSignals=True):
+		self.blockSignals(blockSignals)
+		self.setInactive(True)
+		if blockSignals:
+			self.blockSignals(False)
+
+	def _emitSignal(self, caller='?'):
+		if hasattr(self, '_blockingSignal'):
 			return
-		if qshot.DEV:
-			import sidebar_widgets as sbwidgets
-			self.debugWidget = sbwidgets.DebugWidget(self)
-			self.mainLayout.addWidget(self.debugWidget)
+		self.signal_box_is_dirty.emit(self.gui.enableFilters.isChecked())
+		self.signal_box_changed_2015.emit()
 
 class VersionDateBox(DateBox):
 	signal_box_changed_2015 = QtCore.pyqtSignal()
@@ -133,12 +164,6 @@ class VersionDateBox(DateBox):
 
 	_oldest_column = 'oldest'
 	_newest_column = 'newest'
-
-	def _emitSignal(self, caller='?'):
-		if hasattr(self, '_blockingSignal'):
-			return
-		self.signal_box_is_dirty.emit(self.gui.enableFilters.isChecked())
-		self.signal_box_changed_2015.emit()
 
 	def hasFilters(self):
 		return self.isActive()
@@ -177,9 +202,9 @@ class VersionDateBox(DateBox):
 
 		if oldest_or_newest:
 			oldest = date_clause(self._oldest_column, clause_operators[before_after],
-			                      start_date, end_date)
+								 start_date, end_date)
 			newest = date_clause(self._newest_column, clause_operators[before_after],
-			                      start_date, end_date)
+								 start_date, end_date)
 			cond = {
 			    '_whatsthis': 'VersionDateBox._fromDateClause - oldest_or_newest',
 			    'conditions': [
@@ -201,16 +226,6 @@ class VersionDateBox(DateBox):
 			                       start_date, end_date)
 			return clauses
 
-	def getGuiValues(self):
-		data = {}
-		for k in ['before_after', 'column', 'end_date', 'end_date_enable',
-		          'newest', 'oldest', 'oldest_or_newest', 'start_date']:
-			widget = getattr(self.gui, 'w_'+k, None)
-			if widget:
-				data[k] = qth.getValue(widget)
-		data['enabled'] = self.isActive()
-		return data
-
 	def appPrefs_boxApplyState(self, blockSignals=True):
 		for k, v in self._appPrefsPassToBox.items():
 			##if k.startswith('-hello'):
@@ -222,33 +237,6 @@ class VersionDateBox(DateBox):
 				widget = getattr(self.gui, 'w_'+k)
 				qth.setValue2(widget, v, blockSignals=blockSignals)
 
-	def setActive(self, state):
-		# Maybe better to just dim the widgets while search is inactive, so we
-		# can change the values without firing off nassive searches
-		assert isinstance(state, bool)
-		self.gui.widget.setEnabled(True)
-		for k, w in self.gui.__dict__.items():
-			if k=='enableFilters':
-				continue
-			if isinstance(w, QtGui.QWidget):
-				if state:
-					w.setStyleSheet('')
-				else:
-					w.setStyleSheet('color:grey')
-		self.gui.w_end_date.setEnabled(state and self.gui.w_end_date_enable.isChecked())
-
-	def setInactive(self, state):
-		assert isinstance(state, bool)
-		self.setActive(not state)
-
-	def isActive(self):
-		return self.gui.enableFilters.isChecked()
-
-	def clearSelection(self, blockSignals=True):
-		self.blockSignals(blockSignals)
-		self.setInactive(True)
-		if blockSignals:
-			self.blockSignals(False)
 
 class ShotVersionDateBox(VersionDateBox):
 	def __init__(self, *args, **kwargs):

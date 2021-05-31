@@ -3,13 +3,13 @@ import qshot
 import qshot.entities.shot.page.shot_toolbar as shot_toolbar
 import qshot.icons2 as qicons
 import qshot.constants as c
-from qshot.loggers2 import getLogger
+from qshot import loggers
 import qshot.qt.widgets as widgets
 
 class ToolBar(shot_toolbar.ToolBar):
 	#page_type = 'Slate'
 
-	__debug = getLogger(__file__+'.ToolBar').debug
+	_log = loggers.getLogger(__file__+'.ToolBar')
 
 	def _addToolBarItemsFirst(self):
 		widgets.createCommandButton(self.mainLayout, "QTake",

@@ -13,7 +13,7 @@ def wing():
 		from qshot.lib.debug import wing
 		wing()
 
-import qshot.loggers2 as _loggers
+import qshot.loggers as _loggers
 debug = _loggers.getLogger('qread').debug
 
 def debug(x):

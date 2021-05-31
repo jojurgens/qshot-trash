@@ -54,9 +54,8 @@ reload(resolve_path)
 PUBLISH = False
 NUM_FRAMES = 0
 
-import qshot.loggers2 as loggers
-_LOGNAME = loggers.getLogName(__file__)
-LOG = loggers.getLogger(_LOGNAME)
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
 
 
 class PlayBlast(object):

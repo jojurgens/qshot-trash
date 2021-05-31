@@ -1,13 +1,14 @@
 from qshot.qt import QtCore, QtGui, Qt
+from qshot import loggers
 from qshot.qt.qthelpers import makeAction
 import qshot.icons2 as qicons2
 import qshot.gui.menus
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
-	__debug = qshot.loggers2.getLogger(qshot.loggers2.getLogName(__file__)).debug
+	_log = loggers.getLogger(__name__)
 
 	def add_items(self):
-		self.__debug('')
+		self._log.debug('')
 		makeAction(self, 'Jump to ShotList',
 		           callback=self._jump_to_shotlist,
 		           icon=qicons2.arrow.thin_right_12)

@@ -1,7 +1,7 @@
 import time, sys
 from qpath import Path
 from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
-import qshot.loggers2 as loggers
+from qshot import loggers
 import qshot.icons2 as qicons
 from qsnap._debug import GlobalTimer
 

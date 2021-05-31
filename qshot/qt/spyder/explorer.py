@@ -114,16 +114,15 @@ def has_subdirectories(path, include, exclude, show_all):
 		return False
 
 
-from qshot.loggers2 import getLogName, getLogger
-_LOGNAME = getLogName(__file__)
+from qshot import loggers
 
 
 class DirView(QTreeView):
-	__debug = getLogger(_LOGNAME+'.DirView').debug
+	_log = loggers.getLogger(__name__+'.DirView')
 	"""Base file/directory tree view"""
 	def __init__(self, parent):
 		assert parent is not None
-		self.__debug('')
+		self._log.debug('')
 		super(DirView, self).__init__(parent)
 		self.name_filters = None
 		self.parent_widget = parent
@@ -153,7 +152,7 @@ class DirView(QTreeView):
 		self.last_clicked_index = self.indexAt(event.pos())
 		#prinxt 'mousePressEvent', self.last_clicked_index.data()
 		if LOG_DRAG_DROP:
-			self.__debug('mousePressEvent %s'%str(self.last_clicked_index.data()))
+			self._log.debug('mousePressEvent %s'%str(self.last_clicked_index.data()))
 ##		alt_key_down = QtGui.QApplication.keyboardModifiers() == QtCore.Qt.AltModifier
 ####
 ##		if (event.button() in (Qt.MiddleButton, Qt.MiddleButton) or alt_key_down):
@@ -172,7 +171,7 @@ class DirView(QTreeView):
 		super(DirView, self).mouseMoveEvent(event)
 
 		if LOG_DRAG_DROP:
-			self.__debug('mouseMoveEvent %s'%str(self.last_clicked_index.data()))
+			self._log.debug('mouseMoveEvent %s'%str(self.last_clicked_index.data()))
 
 ##	def mouseReleaseEvent(self, event):
 ##		prinxt 'mouseReleaseEvent', self.is_dragging
@@ -226,7 +225,7 @@ class DirView(QTreeView):
 
 
 		if LOG_DRAG_DROP:
-			self.__debug('dragging %s' % str(urls))
+			self._log.debug('dragging %s' % str(urls))
 
 		#path = indexAt.data()
 		rects = [self.visualRect(indexes[0]), self.visualRect(indexes[-1])]
@@ -246,7 +245,7 @@ class DirView(QTreeView):
 ##
 		#isWithinDragArea = True
 		if 1:#(event.button() == Qt.LeftButton and isWithinDragArea):
-			#self.__debug('dragging')
+			#self._log.debug('dragging')
 			# create the pixmap
 			pixmap = QtGui.QPixmap.grabWidget(self, visualRect)
 
@@ -321,42 +320,42 @@ class DirView(QTreeView):
 
 	def dragEnterEvent(self, event):
 		if LOG_DRAG_DROP:
-			self.__debug('dragEnterEvent')
+			self._log.debug('dragEnterEvent')
 		if event.mimeData().hasUrls():
 			# only accept drags that have urls - ie dragged from
 			# file system or a web browser
 			if LOG_DRAG_DROP:
-				self.__debug('dragEnterEvent accept')
+				self._log.debug('dragEnterEvent accept')
 			event.accept()
 		else:
 			if LOG_DRAG_DROP:
-				self.__debug('dragEnterEvent ignore')
+				self._log.debug('dragEnterEvent ignore')
 			event.ignore()
 
 	def dragMoveEvent(self, event):
 		if LOG_DRAG_DROP:
-			self.__debug('dragMoveEvent')
+			self._log.debug('dragMoveEvent')
 		if event.mimeData().hasUrls():
 			# only accept drags that have urls - ie dragged from
 			# file system or a web browser
 			if LOG_DRAG_DROP:
-				self.__debug('dragMoveEvent accept')
+				self._log.debug('dragMoveEvent accept')
 			event.accept()
 		else:
 			print('dragMoveEvent ignore')
 			event.ignore()
 
 	def dropEvent(self, event):
-		self.__debug('dropEvent')
+		self._log.debug('dropEvent')
 		if event.mimeData().hasUrls():
 			# only accept drags that have urls - ie dragged from
 			# file system or a web browser
 			if LOG_DRAG_DROP:
-				self.__debug('dropEvent accept')
+				self._log.debug('dropEvent accept')
 			event.accept()
 		else:
 			if LOG_DRAG_DROP:
-				self.__debug('dropEvent ignore')
+				self._log.debug('dropEvent ignore')
 			event.ignore()
 
 
@@ -395,7 +394,7 @@ class DirView(QTreeView):
 
 	def set_show_all(self, state):
 		"""Toggle 'show all files' state"""
-		self.__debug('')
+		self._log.debug('')
 		if state or not self.name_filters: # jj name filters hack
 			self.fsmodel.setNameFilters([])
 		else:
@@ -652,7 +651,7 @@ class DirView(QTreeView):
 
 	def mouseDoubleClickEvent(self, event):
 		"""Reimplement Qt method"""
-		self.__debug('')
+		self._log.debug('')
 		QTreeView.mouseDoubleClickEvent(self, event)
 		self.clicked()
 
@@ -664,11 +663,11 @@ class DirView(QTreeView):
 				self.directory_clicked(fname)
 			else:
 				self.open([fname])
-				self.__debug("open '%s'"%fname)
+				self._log.debug("open '%s'"%fname)
 
 	def directory_clicked(self, dirname):
 		"""Directory was just clicked"""
-		self.__debug('')
+		self._log.debug('')
 		pass
 
 	#---- Drag
@@ -695,7 +694,7 @@ class DirView(QTreeView):
 	#---- File/Directory actions
 	def open(self, fnames=None):
 		"""Open files with the appropriate application"""
-		self.__debug('')
+		self._log.debug('')
 		# OPEN FILE
 		if fnames is None:
 			fnames = self.get_selected_filenames()
@@ -1199,7 +1198,7 @@ class ExplorerTreeWidget(DirView):
 			appi.entity_from_path(paths[0], caller='Explorer', errors='ignore')
 
 	def getSelectedItems(self): # rename
-		#self.__debug('')
+		#self._log.debug('')
 		return [index.internalPointer() for index in self.selectionModel().selectedRows()]
 
 
@@ -1229,7 +1228,7 @@ class ExplorerTreeWidget(DirView):
 			))
 			if not item.isGroupingRow:
 				rows[-1]['sourcedata'] = item.itemData[0]._rowSourceData18
-			self.__debug('%i rows'%len(rows))
+			self._log.debug('%i rows'%len(rows))
 
 		return rows
 

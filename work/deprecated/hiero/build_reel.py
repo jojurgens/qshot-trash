@@ -27,7 +27,7 @@ except:
 	import qshot.programs.hiero._dummy_hiero as hc
 import qshot.programs.hiero as hhiero
 
-import qshot.loggers2 as _loggers
+import qshot.loggers as _loggers
 LOG = _loggers.getLogger('qshot.HIERO')
 _loggers.setLevel(_loggers.NAG2)
 if not LOG.handlers:

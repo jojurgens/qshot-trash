@@ -57,7 +57,7 @@ import qshot.sql.helpers as sqh
 import qshot.config.tasks as config_tasks
 import qshot.reader_new as read3
 
-import qshot.loggers2 as loggers
+from qshot import loggers
 PRTIME= loggers.print_timing
 
 _NO_VALUE = qshot._NO_VALUE
@@ -174,8 +174,9 @@ if 1:
 
 			args = {'query_name': query_name}
 			from qshot.sql.schema import SCHEMA
-			if 'projectname' in SCHEMA[entity_type]:
-				args['project'] = projectname
+			if ('projectname' in SCHEMA[entity_type]
+				and entity_type not in ('TaskWork', 'Qa_activities', 'Qa_hours')):
+				args['project'] = projectname # dbconfig
 
 			result = api._gui_find(entity_type, filters, **args)
 

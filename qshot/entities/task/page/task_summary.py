@@ -12,8 +12,7 @@ import qshot.lib.timedate as timedate
 import qshot.qgrid2.columns as qgrid_columns
 from task_summary_delegate import TaskSummaryDelegate
 
-import qshot.loggers2
-_LOGNAME = qshot.loggers2.getLogName(__file__)
+from qshot import loggers
 
 _THIS_WEEK = timedate.get_days_in_week()
 _NEXT_WEEK = timedate.get_days_in_week(offset=1)

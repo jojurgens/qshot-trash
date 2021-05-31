@@ -1,7 +1,7 @@
 from qshot.entities.shot.page.shot_toolbar import *
 import qshot.qt.qtwidgets as qtw
 import qshot.lib.debug
-import qshot.loggers2 as loggers
+from qshot import loggers
 import qshot.gui.misc
 import qshot.gui.widgets.statusCombo
 

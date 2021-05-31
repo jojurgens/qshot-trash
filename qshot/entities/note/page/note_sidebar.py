@@ -27,7 +27,7 @@ accordion.AccordionWidget.NoDragDrop = True
 import qshot.icons2 as qicons
 
 from qshot import odict
-import qshot.loggers2 as loggers
+from qshot import loggers
 import qshot.config as CONFIG
 import qshot.config._stupid_gui_config as config_gui
 import qshot.qt.style.config.color as colorconf
@@ -37,10 +37,10 @@ import qshot.api.db as db
 import qshot.gui.sidebar.sidebar_taskfilters as taskfilters
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.widgets.projectmenu as projectmenu
-import qshot.loggers2
+from qshot import loggers
+import qshot.entities.note.__init__ as note_init
 import qshot.entities.note.ui.notes_sidebar_ui as ui
-
-_LOGNAME = 'qgui.pages.asset.sidebar'
+_NOTES_LOGNAME = note_init._getLogName(__file__)
 
 import os
 MYTASKS_ONLY = True
@@ -95,7 +95,7 @@ class SideBarUi(sidebar.SideBarGui, ui.Ui_Form):
 class SideBar(sidebar.SideBar):
 	_guiClass = SideBarUi
 	page_type = 'Task'
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Shot)')
+	_log = loggers.getLogger('qshot.SIDEBAR.SideBar(Shot)')
 
 
 	def _boxConfig2018(self):

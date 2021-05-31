@@ -7,8 +7,8 @@ import qshot.lib.helpers as h
 from qshot.lib.timedate import epoch_to_datetime
 from qshot.lib.qpath import Path
 
-from qshot.loggers2 import getLogger
-LOG = getLogger('qshot.entities.version.version')
+from qshot import loggers
+LOG = loggers.getLogger('qshot.entities.version.version')
 
 JPG_ALWAYS_PROXY = True
 
@@ -53,7 +53,7 @@ class FileSystemVersion(object):
 	             requires_fullres = True,
 	             requires_proxy = True,
 	             requires_one_imseq_per_type=True):
-		####self.__debug(str(locals()))
+		####self._log.debug(str(locals()))
 
 		for (key, default) in self._defaults.items():
 			if isinstance(default, list):

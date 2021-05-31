@@ -1,7 +1,7 @@
 import qshot
 from qshot import api, constants as c
 from qshot.qt import QtGui, QtCore, Qt
-import qshot.loggers2 as loggers
+from qshot import loggers
 import qshot.lib.helpers as h
 import qshot.qt.qthelpers as qth
 import qshot.gui.sidebar.sidebar as sidebar
@@ -203,15 +203,15 @@ class SideBar(sidebar.SideBar):
 
 
 class StepBox(sidebar_box2.ListFilterBox):
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.StepBox')
+	_log = loggers.getLogger('qshot.SIDEBAR.StepBox')
 
 
 class LayerBox(sidebar_box2.ListFilterBox):
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.LayerBox')
+	_log = loggers.getLogger('qshot.SIDEBAR.LayerBox')
 
 
 class StatusBox(sidebar_box2.ListFilterBox):
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.StatusBox')
+	_log = loggers.getLogger('qshot.SIDEBAR.StatusBox')
 	def __init__(self, *args, **kwargs):
 		super(StatusBox, self).__init__(*args, **kwargs)
 

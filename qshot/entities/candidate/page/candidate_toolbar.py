@@ -4,12 +4,11 @@ from qshot import odict
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
 import qshot.gui.toolbar3 as tb3
-from qshot.loggers2 import getLogger, getLogName
+from qshot import loggers
 import qshot.qt.widgets.lineEdit2 as lineEdit2
 import qshot.qt.qtwidgets as qtw
 import qshot.lib.helpers as h
 from qshot.api.cache import GigaCache
-_LOGNAME = getLogName(__file__)
 
 DOUBLE_HEIGHT = True
 
@@ -18,7 +17,7 @@ class _Widgets(object):
 
 class ToolBar(tb3.ToolBar):
 	page_type = 'Candidate'
-	__debug  = getLogger(_LOGNAME+'.ToolBar').debug
+	_log = loggers.getLogger(__name__+'.ToolBar')
 	filtersChanged = QtCore.Signal()
 	"""
 	def _addToolBarItems(self):

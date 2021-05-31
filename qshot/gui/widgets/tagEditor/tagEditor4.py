@@ -16,8 +16,8 @@ import qshot.qgrid2.columns as qgrid_columns
 import qshot.qgrid2.delegates as qgrid_delegates
 from . import projex_multitagedit
 
-import qshot.loggers2
-LOG = qshot.loggers.getLogger(__name__)
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
 
 
 class CompleterPopup4(QtGui.QListView):

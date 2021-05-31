@@ -8,8 +8,7 @@ import qshot.config.tasks as config_tasks
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 import qshot.entities.shot.form.config.old as shotform_config_old
-import qshot.loggers2 as loggers
-_LOGNAME = loggers.getLogName(__file__)
+from qshot import loggers
 import qshot.api.requests as api_requests
 getdata = api_requests._take_sidebar__get_stuff
 
@@ -238,7 +237,7 @@ class Box_Slate(sidebar_box2.ListFilterBox):
 
 
 class Box_Status(sidebar_box2.ListFilterBox):
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_Status')
+	_log = loggers.getLogger('qshot.SIDEBAR.Box_Status')
 
 	def get_selected(self):
 		statuses = self.listWidget.selectedShitBang()
@@ -254,7 +253,7 @@ class Box_Status(sidebar_box2.ListFilterBox):
 
 
 class Box_Layer(sidebar_box2.ListFilterBox):
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_Layer')
+	_log = loggers.getLogger('qshot.SIDEBAR.Box_Layer')
 
 	def get_selected(self):
 		slected = self.listWidget.selectedItems()

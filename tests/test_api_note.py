@@ -34,7 +34,7 @@ class test_Api_Note(unittest.TestCase):
 	def _create_asset_entities(self):
 		project    = m.Project('prj')
 		ass        = m.Asset('ass', project=project)
-		asstask    = api_task.create_task(ass, 'anim')
+		asstask    = api._create_task(ass, 'anim')
 		return project, ass, asstask
 		#m.Task('anim', step='anim', status='ip',
 
@@ -45,7 +45,7 @@ class test_Api_Note(unittest.TestCase):
 		take       = m.Take('take', project=project, shots=[shot])
 		version    = m.Version('version', project=project, sequence=sequence,
 		                       shot=shot, take=take, step='comp')
-		shottask   = api_task.create_task(shot, step='comp')
+		shottask   = api._create_task(shot, step='comp')
 		return project, sequence, shot, take, version, shottask
 
 	def test_create_basic(self):
@@ -140,19 +140,19 @@ class test_Api_Note(unittest.TestCase):
 		shot1 = m.Shot('s1', project=project)
 		shot2 = m.Shot('s2', project=project)
 
-		#api.note.create('x', 'y', shots=[shot1, shot2])
+		#api._create_note('x', 'y', shots=[shot1, shot2])
 		err = assert_raises(NotImplementedError,
-		              api.note.create, 'x', 'y', shots=[shot1, shot2])
+		              api._create_note, 'x', 'y', shots=[shot1, shot2])
 		assert 'Notes can be linked to one shot only' in str(err)
 
 	def __test_missing_arguments(self):
 		p = m.Project('p')
 		s = m.Shot('s1', project=p)
-		#api.note.create('x')
+		#api._create_note('x')
 
-		assert_raises(ValueError, api.note.create,
+		assert_raises(ValueError, api._create_note,
 		              error_message='Subject and content fields are empty')
-		assert_raises(ValueError,  api.note.create, 'x',
+		assert_raises(ValueError,  api._create_note, 'x',
 		              error_message='Note must be linked to an asset or a shot')
 
 	def __test_1add_note_to_entitity_without_project(self):
@@ -162,18 +162,18 @@ class test_Api_Note(unittest.TestCase):
 		shot2 = m.Shot('s2')
 
 		# linked shot has no project - should raise error
-		#api.note.create('x', shots=[shot1])
-		err = assert_raises(qshot.UserError, api.note.create, 'x', shots=[shot1])
+		#api._create_note('x', shots=[shot1])
+		err = assert_raises(qshot.UserError, api._create_note, 'x', shots=[shot1])
 		assert 'does not belong to a project' in err.message
 
 		# Should work if shot has no project, BUT we're passing project
-		api.note.create('x', project=project, shots=[shot1])
+		api._create_note('x', project=project, shots=[shot1])
 
 """
 	def test_attach_image(self):
 		project = m.Project('prj')
 		ass = m.Asset('ass', project=project)
-		note = api.note.create(subject='unittest', author='unittest',
+		note = api._create_note(subject='unittest', author='unittest',
 		                        assets=ass,
 		                        commit=False)
 		from qshot.qt import QtGui
@@ -188,7 +188,7 @@ class test_Api_Note(unittest.TestCase):
 ##		              usernames='bolla boing',
 ##		              asset=ass, project=project)
 ##
-##		note1 = api.note.create(subject='note1', type='sticky',
+##		note1 = api._create_note(subject='note1', type='sticky',
 ##		                        assets=ass, commit=False)
 ##		note1.commit()
 ##		try:
@@ -202,10 +202,10 @@ class test_Api_Note(unittest.TestCase):
 ##		              usernames='bolla boing',
 ##		              asset=ass, project=project)
 ##		assert any([n.type=='sticky' for n in ass.notes])
-##		note_1 = api.note.create(subject='note1', type='sticky',
+##		note_1 = api._create_note(subject='note1', type='sticky',
 ##		                         assets=ass, tasks=task2, commit=False)
 ##
-##		note_2 = api.note.create(subject='note2', type='sticky',
+##		note_2 = api._create_note(subject='note2', type='sticky',
 ##		                         assets=ass, tasks=task2, commit=False)
 ##
 ##		note2

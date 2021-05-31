@@ -6,7 +6,7 @@ from qshot.qt import QtGui, Qt, QtCore
 q = QtGui
 import qshot
 from qshot import constants as c
-import qshot.loggers2 as loggers
+from qshot import loggers
 import qshot.config as CONFIG
 import qshot.qgrid2.methods as qgrid_methods
 import qshot.qt.qthelpers as qth
@@ -18,7 +18,6 @@ import sidebar_comborow as comborow
 import sidebar_widgets as sbwidgets
 import sidebar_filters as sbf
 
-_LOGNAME = loggers.getLogName(__file__)
 _PREFSLOG = loggers.getLogger('qshot.PREFS.sidebar_box')
 
 class Box2(q.QFrame):
@@ -652,7 +651,7 @@ class _ListFilterWidget(QtGui.QListWidget):
 
 
 class TaskFilterBox(Box2):
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.TaskFilterBox')
+	_log = loggers.getLogger('qshot.SIDEBAR.TaskFilterBox')
 
 	def __init__(self, *args, **kwargs):
 		self.entity_type = kwargs.get('entity_type') or kwargs['config_page']['page_type']

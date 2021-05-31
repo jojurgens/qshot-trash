@@ -15,8 +15,7 @@ import qshot.thumbnail
 import project_details_scratch as scratch
 import ui.project_details_ui
 
-from qshot.loggers2 import getLogger, getLogName
-_LOGNAME = getLogName(__file__)
+from qshot import loggers
 
 RELOAD = CONFIG.debug['reload_details_scratch']
 
@@ -32,14 +31,13 @@ class ProjectDetails(QtGui.QWidget):
 	_sig_detailpage_save_updates = QtCore.pyqtSignal(list)
 	_resized  = QtCore.pyqtSignal()
 
-	__debug = getLogger(_LOGNAME).debug
-	__debug2 = getLogger(_LOGNAME).warn
+	_log = loggers.getLogger(__name__)
 
 	_details_config_overides = {}
 
 
 	def __init__(self, parent, APPX, config_page=None, sidebar=True, standalone=False, **swallow):
-		self.__debug('')
+		self._log.debug('')
 		self.DICT = self.__dict__
 		super(ProjectDetails, self).__init__(parent)
 		self.SIDEBAR = sidebar
@@ -84,7 +82,7 @@ class ProjectDetails(QtGui.QWidget):
 
 		fields = self.widgets()
 
-		self.__debug('Connect edited signals on widgets to self.set_dirty')
+		self._log.debug('Connect edited signals on widgets to self.set_dirty')
 		# todo: make a single helper function for all this
 		for name, widget in fields.items():
 			if 'thumbnail' in name:
@@ -165,7 +163,7 @@ class ProjectDetails(QtGui.QWidget):
 		            if name.startswith('f_') or name.startswith('rb_'))
 
 	def setupGui(self):
-		self.__debug('ProjectDetails.setupGui')
+		self._log.debug('ProjectDetails.setupGui')
 		try:
 			gui = ui.project_details_ui.Ui_Form()
 			gui.setupUi(self)
@@ -282,7 +280,7 @@ class ProjectDetails(QtGui.QWidget):
 		self.gui.button_duplicate.setEnabled(True)
 
 	def save(self, values=None):
-		self.__debug('')
+		self._log.debug('')
 		values = values or self.get_values()
 		if RELOAD: reload(scratch)
 		changes = scratch.save(self, values)
@@ -318,12 +316,12 @@ class ProjectDetails(QtGui.QWidget):
 		self.set_dirty(False, 'restore')
 
 	def check_for_unsaved_changes(self):
-		self.__debug2('dirty: %s'%self.dirty)
+		self._log.debug('dirty: %s'%self.dirty)
 		if self.dirty:
 			#projectss = ['project','projects'][
 			message = ('You have made changes to the previously selected item(s).\n'
 				       'Do you want to save them first?')
-			#self.__debug(message)
+			#self._log.debug(message)
 			reply = QtGui.QMessageBox.question(self.parent(),
 				                    'Unsaved changes', message,
 				                    QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
@@ -349,7 +347,7 @@ class ProjectDetails(QtGui.QWidget):
 			return
 		if dirty:
 			self
-		self.__debug2('set_dirty %s %s' % (dirty, caller))
+		self._log.debug('set_dirty %s %s' % (dirty, caller))
 		self.dirty = dirty
 		if hasattr(self.gui, 'button_save'):
 			self.gui.button_save.setEnabled(dirty)
@@ -365,7 +363,7 @@ class ProjectDetails(QtGui.QWidget):
 
 	def loadForm(self, rows, check_for_unsaved_changes=True, **swallow):
 		self.setCursor(Qt.BusyCursor)
-		self.__debug('')
+		self._log.debug('')
 
 		if sorted([x['id'] for x in self.initial_values]) \
 		   == sorted([x['id'] for x in rows]):
@@ -417,7 +415,7 @@ class ProjectDetails(QtGui.QWidget):
 			self.thumbnail.setImage(thumbpath)
 
 	def get_values(self):
-		self.__debug('')
+		self._log.debug('')
 		if RELOAD: reload(scratch)
 		return scratch.get_values(self)
 
@@ -432,11 +430,12 @@ class ProjectDetails(QtGui.QWidget):
 
 class Thumbnail(QtGui.QPushButton):
 	received_drop  = QtCore.pyqtSignal(unicode)
-	__debug = getLogger(_LOGNAME).debug
+	_log = loggers.getLogger(__name__)
+
 	def __init__(self, parent, entity_type=''):
 		assert parent is not None
 		super(Thumbnail, self).__init__(parent)
-		self.__debug('')
+		self._log.debug('')
 		self.entity_type = entity_type
 		self.id = -666
 		self.source_file = None
@@ -449,7 +448,7 @@ class Thumbnail(QtGui.QPushButton):
 		self.setIconSize(QtCore.QSize(290, 163))
 
 	def setImage(self, path):
-		self.__debug('')
+		self._log.debug('')
 		#image = QtGui.QImage(QtGui.QPixmap(path))
 		icon1 = QtGui.QIcon()
 		icon1.addPixmap(QtGui.QPixmap(path))
@@ -466,7 +465,7 @@ class Thumbnail(QtGui.QPushButton):
 		event.accept()
 
 	def dropEvent(self, event):
-		self.__debug('')
+		self._log.debug('')
 		urls = event.mimeData().urls() # tests the actual presence of an url in the mimeData
 		l = []
 		for url in event.mimeData().urls(): # todo: fix unicode errors w strangely named files

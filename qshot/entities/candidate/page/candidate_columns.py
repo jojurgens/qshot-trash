@@ -1,19 +1,18 @@
 
 from qshot.qgrid2.columns import Column
 import qshot.qgrid2.columns as qgrid_columns
-from qshot.loggers2 import getLogger
+from qshot import loggers
 from qshot.gui.widgets import tagEditor
 from qshot.gui.columns.misc_columns import InterestDelegate
 from qshot.api.cache import GigaCache
 import qshot.entities.candidate
-_LOGNAME = 'qshot.entities.user.page.user_columns'
 
 
 IS_DEV = False
-class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid2.grid_delegate as delegate
-	__debug = getLogger(_LOGNAME + '.ColumnConfig').debug
+class ColumnConfig(qgrid_columns.ColumnConfig):
+	_log = loggers.getLogger(__name__ + '.ColumnConfig')
+
 	def __init__(self, project, gridConfig, **swallow):
-		self.__debug('')
 
 		_columns_config = [
 		    # code                name               type     editable  hidden   html   config
@@ -115,6 +114,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid2.grid_delegat
 
 import qshot.gui.menus
 class ContextMenu(qshot.gui.menus.ViewContextMenu):
+	_log = loggers.getLogger(__name__)
+
 	def __init__(self, parent, *args, **kwargs):
 		super(ContextMenu, self).__init__(parent, *args, **kwargs)
 

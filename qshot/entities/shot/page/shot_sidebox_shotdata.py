@@ -13,12 +13,12 @@ from qshot.qt.widgets.separator import Separator
 import qshot.entities.shot.form.config.old as shotform_config_old
 import qshot.entities.shot.form.config as shotform_config
 
-import qshot.loggers2 as _loggers
-LOG = _loggers.getLogger(_loggers.getLogName(__file__))
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
 
 
 class Box_ShotData(sidebar_box2.ComboFilterBox):
-	_info, _debug, _debug2, _debug3 = _loggers._make_sidebar_loggers('sidebar.Box_ShotData')
+	_log = loggers.getLogger('qshot.SIDEBAR.Box_ShotData')
 
 	def __init__(self, *args, **kwargs):
 		projectname = kwargs['config_page']['projectname']

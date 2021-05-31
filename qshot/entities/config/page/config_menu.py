@@ -1,17 +1,13 @@
 from qshot.qt import QtCore, QtGui
 import qshot.qt.qthelpers as qth
-#import qshot.entities.config.config_actions as config_actions
-
-from qshot.loggers2 import getLogName, getLogger
-_LOGNAME = getLogName(__file__)
-debug = getLogger(_LOGNAME).debug
-
 import qshot.gui.menus
+from qshot import loggers as loggers
+
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
-	__debug = getLogger(_LOGNAME+'.ViewContextMenu').debug
+	_log = loggers.getLogger(__name__)
 
 	def add_items(self):
-		self.__debug('')
+		self._log.debug('')
 		self.addSeparator()
 		qth.makeAction(self, 'Duplicate Entry',
 		               lambda: self.signal_command.emit('duplicate_entry',

@@ -11,8 +11,7 @@ import qshot.entities.shot.page.shot_actions as shot_actions
 import qshot.icons2 as qicons2
 import shotform_actions as ac
 
-from qshot.loggers2 import getLogger, getLogName
-_LOGNAME = getLogName(__file__)
+from qshot import loggers
 
 MINIMUM_LENGTH = 2
 HIGHLIGHT_COLOR = 119, 148, 174
@@ -26,12 +25,11 @@ class LineEdit(QtGui.QLineEdit):
 	# TODO: A bit confusing that valueChanged and looseFocus have overlapping functionality.
 	# I'm not sure _onTextChanged > is even called
 
-	__debug = getLogger(_LOGNAME+'.LineEdit').debug
-	__debug2 = lambda *x: x
+	_log = loggers.getLogger(__name__+'.LineEdit')
 
 	def __init__(self, parent):
 		super(LineEdit, self).__init__(parent)
-		self.__debug2('init')
+		self._log.debug('init')
 		self._defaultValue = None
 		if SET_STYLESHEET:
 			self.setStyleSheet('border: 1px solid rgb(%i, %i, %i)' % (99,99,99))
@@ -40,7 +38,7 @@ class LineEdit(QtGui.QLineEdit):
 		raise Exception('dont call setText, use setValue')
 
 	def setValue(self, text, blockSignals=True):
-		self.__debug2('setValue')
+		self._log.nag('setValue')
 		self.blockSignals(blockSignals)
 		super(LineEdit, self).setText(text)
 		self._defaultValue = text
@@ -48,12 +46,12 @@ class LineEdit(QtGui.QLineEdit):
 		self.setDirty(False)
 
 	def focusOutEvent(self, event):
-		self.__debug2('focusOutEvent on %s' % self.objectName())
+		self._log.nag('focusOutEvent on %s' % self.objectName())
 		super(LineEdit, self).focusOutEvent(event)
 		self.looseFocus.emit(self, self.text())
 
 	def setDirty(self, state):
-		self.__debug2('')
+		self._log.nag('')
 		if state and SET_STYLESHEET:
 			self.setStyleSheet('border: 1px solid rgb(%i, %i, %i)' % HIGHLIGHT_COLOR)
 		elif SET_STYLESHEET:
@@ -63,17 +61,17 @@ class LineEdit(QtGui.QLineEdit):
 			self.setStyleSheet('border: 1px solid rgb(%i, %i, %i)' % (99,99,99))
 
 	def afterSave(self, value):
-		self.__debug2('')
+		self._log.nag('')
 		self._defaultValue = value
 		self.setDirty(False)
 
 	def _onTextChanged(self, *x):
-		self.__debug(self.toPlainText())
+		self._log.debug(self.toPlainText())
 		self.valueChanged.emit(self, self.toPlainText())
 		self.setDirty(True)
 
 	def keyPressEvent(self, event):
-		self.__debug2('')
+		self._log.nag('')
 		if event.key() in (Qt.Key_Return, Qt.Key_Enter):
 			self.looseFocus.emit(self, self.text())
 			self.setDirty(False)
@@ -99,8 +97,7 @@ class ComboBox(QtGui.QComboBox):
 	# todo: emit data; in case we need custom stuff, not just string value
 	valueChanged = QtCore.pyqtSignal(object, unicode)
 
-	__debug = getLogger(_LOGNAME+'.ComboBox').debug
-	__debug2 = lambda *x: x
+	_log = loggers.getLogger(__name__+'.ComboBox')
 
 	def __init__(self, parent,
 	             updateListWithEdit=True,
@@ -109,7 +106,7 @@ class ComboBox(QtGui.QComboBox):
 	             valueKey='code'):
 		assert parent is not None
 		super(ComboBox, self).__init__(parent)
-		self.__debug2('init')
+		self._log.nag('init')
 		self.setLineEdit(QtGui.QLineEdit(self))
 		self.lineEdit().editingFinished.connect(self.onEditingFinished)
 		self.currentIndexChanged[str].connect(self.onIndexChanged)
@@ -122,38 +119,38 @@ class ComboBox(QtGui.QComboBox):
 	def onIndexChanged(self, value):
 		if self.lineEdit():
 			text = self.lineEdit().text()
-			self.__debug(text)
+			self._log.debug(text)
 			self.valueChanged.emit(self, text)
 
 	def onEditingFinished(self, *x):
 		# this is ugly since it's fired when looses focus; should detect enter/return KeyEvents
 		text = self.lineEdit().text()
-		self.__debug(text)
+		self._log.debug(text)
 		if self.lineEdit().text() not in self.getItems():
 			self.valueChanged.emit(self, self.lineEdit().text())
 
 	def getItems(self):
-		self.__debug2('')
+		self._log.nag('')
 		m = self.model()
 		return [m.data(m.index(i, 0), 0) for i in range(m.rowCount())]
 
 	def addItem(self, *x):
-		self.__debug2(repr(x[0]))
+		self._log.nag(repr(x[0]))
 		super(ComboBox, self).addItem(*x)
 
 	def getValue(self):
 		text = self.lineEdit().text()
-		self.__debug2(text)
+		self._log.nag(text)
 		return self.lineEdit().text()
 
 	def getCondition(self, key='sm_mattepaint'):
 		# todo: use contains if this is partial value; is if its same as original values
 		value = self.getValue()
-		self.__debug2(repr(value))
+		self._log.nag(repr(value))
 		return ([key, 'contains', value])
 
 	def fill(self, data, displayKey=None, firstEmpty=None):
-		self.__debug2('')
+		self._log.nag('')
 		self._data = data
 		displayKey = displayKey or self._displayKey
 		firstEmpty = firstEmpty or self._firstEmpty
@@ -179,13 +176,12 @@ class CompletionTextEdit(QtGui.QTextEdit):
 	looseFocus = QtCore.pyqtSignal(object, unicode)
 	focusPrevious = QtCore.pyqtSignal()
 	focusNext = QtCore.pyqtSignal()
-	__debug = getLogger(_LOGNAME+'.CompletionTextEdit').debug
-	__debug2 = lambda *x: x
+	_log = loggers.getLogger(__name__+'.CompletionTextEdit')
 
 	def __init__(self, parent, highlightDirty=True):
 		assert parent is not None
 		super(CompletionTextEdit, self).__init__(parent)
-		self.__debug2('init')
+		self._log.nag('init')
 		#self.setCompleter(DictionaryCompleter())
 		#self.moveCursor(QtGui.QTextCursor.End)
 		self.completer = None
@@ -196,12 +192,12 @@ class CompletionTextEdit(QtGui.QTextEdit):
 
 	def focusOutEvent(self, event):
 		super(CompletionTextEdit, self).focusOutEvent(event)
-		self.__debug2('')
+		self._log.nag('')
 		#print 'focusOutEvent', self.objectName()
 		self.looseFocus.emit(self, self.toPlainText())
 
 	def setDirty(self, state=None):
-		self.__debug2('')
+		self._log.nag('')
 		#print 'setDirty', state, 'default: %s, current: %s' % (self._defaultValue, self.toPlainText())
 		if state is None:
 			currentText = self.toPlainText()
@@ -216,20 +212,20 @@ class CompletionTextEdit(QtGui.QTextEdit):
 		self.dirty = state
 
 	def hasChanged(self):
-		self.__debug2('')
+		self._log.nag('')
 		# this is already covered by setDirty, but somehow it didnt work in QTake comment field
 		if self.getValue() in ('',None) and self._defaultValue in ('',None):
 			return False
 		return self.getValue() != self._defaultValue
 
 	def afterSave(self, value):
-		self.__debug2('')
+		self._log.nag('')
 		self._defaultValue = value
 		self.setDirty(False)
 
 	def _onTextChanged(self, *x):
 		text = self.toPlainText()
-		self.__debug(text)
+		self._log.debug(text)
 		self.valueChanged.emit(self, text)
 		self.setDirty()
 
@@ -240,7 +236,7 @@ class CompletionTextEdit(QtGui.QTextEdit):
 		raise Exception('dont call setPlainText, use setValue')
 
 	def setValue(self, text, blockSignals=True):
-		self.__debug2('')
+		self._log.nag('')
 		self._defaultValue = text
 		self.blockSignals(blockSignals)
 		super(CompletionTextEdit, self).setText(text)
@@ -248,11 +244,11 @@ class CompletionTextEdit(QtGui.QTextEdit):
 
 	def getValue(self):
 		text = self.toPlainText()
-		self.__debug2(text)
+		self._log.nag(text)
 		return self.toPlainText()
 
 	def setCompleter(self, completer):
-		self.__debug2('')
+		self._log.nag('')
 		# https://github.com/git-cola/git-cola/blob/master/cola/widgets/completion.py
 		if self.completer:
 			self.completer.deleteLater()
@@ -267,7 +263,7 @@ class CompletionTextEdit(QtGui.QTextEdit):
 
 	def insertCompletion(self, completion):
 		#print 'insertCompletion', completion
-		self.__debug(completion)
+		self._log.debug(completion)
 		tc = self.textCursor()
 		extra = (len(completion) - len(self.completer.completionPrefix()))
 		tc.movePosition(QtGui.QTextCursor.Left)
@@ -282,17 +278,17 @@ class CompletionTextEdit(QtGui.QTextEdit):
 		tc = self.textCursor()
 		tc.select(QtGui.QTextCursor.WordUnderCursor)
 		text = tc.selectedText()
-		self.__debug(text)
+		self._log.debug(text)
 		return text
 
 	def focusInEvent(self, event):
-		self.__debug2('')
+		self._log.nag('')
 		if self.completer:
 			self.completer.setWidget(self);
 		QtGui.QTextEdit.focusInEvent(self, event)
 
 	def keyPressEvent(self, event):
-		self.__debug2('')
+		self._log.nag('')
 		if event.modifiers() == Qt.ControlModifier\
 		   and event.key() in (Qt.Key_Return,Qt.Key_Enter):
 			self.looseFocus.emit(self, self.toPlainText())
@@ -374,11 +370,10 @@ class ShotGroupHackParty(object): # ShotGroupController
 	The ShotGroup dialog is opened when user clicks form.gui.button_showShotGroup.
 	The form calls ``self.showDialog()``, which then calls ``qshot.gui.widgets.shotGroupEditor``.
 	"""
-	__debug = getLogger(_LOGNAME+'.ComboBox').debug
-	__debug2 = lambda *x: x
+	_log = loggers.getLogger(__name__+'.ComboBox')
 
 	def __init__(self, form):
-		self.__debug2('init')
+		self._log.nag('init')
 		self.form = form
 		self.gui = form.gui
 		self.lineEdit = form.gui.shot_group
@@ -389,7 +384,7 @@ class ShotGroupHackParty(object): # ShotGroupController
 	def setText(self, shot):
 		"""Set the text in the shotgroup field. Fires an SQL query"""
 		# TODO 2015-09-08: Put this in a thread?
-		self.__debug('%s - shotgroup_id: %s' % (shot['code'],shot['shotgroup_id']))
+		self._log.debug('%s - shotgroup_id: %s' % (shot['code'],shot['shotgroup_id']))
 		if shot['shotgroup_id']:
 			import qshot.api.shotgroup
 			name = qshot.api.shotgroup.get_name(shot['shotgroup_id'])
@@ -400,7 +395,7 @@ class ShotGroupHackParty(object): # ShotGroupController
 
 	def loadGroupInGrid(self):
 		"""Loads members of current group in parent's shot grid"""
-		self.__debug('')
+		self._log.debug('')
 		form = self.form
 		if hasattr(form.gui.button_loadShotGroup, 'CLEAR_SEARCH_hackhackhack')\
 		   and form.gui.button_loadShotGroup.CLEAR_SEARCH_hackhackhack:
@@ -437,7 +432,7 @@ class ShotGroupHackParty(object): # ShotGroupController
 				                                             'timeout': 800,
 				                                             'underMouse':True})
 	def showDialog(self):
-		self.__debug('')
+		self._log.debug('')
 		form = self.form
 		if self.dialog:
 			if self.dialog.isVisible():
@@ -460,13 +455,15 @@ class ShotGroupHackParty(object): # ShotGroupController
 	def _on_shot_added_to_collection(self):
 		"""Reload grid and force set *same* entity so that shotgroup shows in form
 		and details grid. This is clumsy - should just inject"""
-		self.__debug('')
+		self._log.debug('')
 		form = self.form
 		form.daddy.reloadPanels(reloadGrid=True)
 
 def AssetContextMenu(*args, **kwargs):
 	import qshot.gui.menus
 	class AssetContextMenuClass(qshot.gui.menus.ViewContextMenu):
+		_log = loggers.getLogger(__name__+'.AssetContextMenuClass')
+
 		def __init__(self, parent, *args, **kwargs):
 			projectname = parent.CONTROLLER.sourceData()[0]['projectname']
 			import qshot.entities.shot.form.config as details_config

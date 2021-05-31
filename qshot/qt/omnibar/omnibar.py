@@ -180,7 +180,7 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 	_delegateClass = OmnibarDelegate
 	_selectTextOnFocus = False # Avoid annoying glitch: text gets selected when popup is hidden
 
-	#__debug = getLogger(_LOGNAME+'.EntityBar').debug
+	#_log = loggers.getLogger(__name__+'.EntityBar')
 
 	def __init__(self, parent, loader=None, showSpinner=False,
 	             showSearchIcon=False, autoClose=False,
@@ -197,6 +197,7 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 		self._showSpinner = showSpinner
 		self._label_hidden = True
 		self._dataType = dataType
+		self._currentSelection = None
 
 		if showSpinner:
 			self._buildSpinner()
@@ -220,6 +221,9 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 		if self._placeHolderText:
 			self.setPlaceholderText(self._placeHolderText)
 ##		self.installEventF	ilter(OmnibarEventFilter(self))
+
+	def currentSelection(self):
+		return self._currentSelection
 
 	def hideSearchIcon(self):
 		self._label.hide()
@@ -327,11 +331,13 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 			# Emit text
 			self.somethingSelected.emit(entry)
 			self.funkyTextEditDone.emit(entry)
+			self._currentSelection = entry
 		else:
 			entry = index.data(constants.DATA_ROLE)
 			qth.setValue2(self, entry['code']) # Set lineEdit text
 			self.somethingSelected.emit(entry) # Emit data
 			self.funkyTextEditDone.emit(entry['code']) # Emit text
+			self._currentSelection = entry
 		if self._autoClose:
 			self.close()
 

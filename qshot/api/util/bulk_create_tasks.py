@@ -13,7 +13,7 @@ if __name__=='__main__':
 	del(x,imp)
 
 from qshot.api import _fnd
-from qshot.api.task import create_task
+from qshot.api import _create_task
 from qshot.config.tasks import get_steps
 
 import qshot.sql.events
@@ -91,7 +91,7 @@ def do_it(tasks):
 	result = []
 	for i, (entity, step) in enumerate(sorted(tasks.values())):
 		if entity.status!='omt':
-			result.append(create_task(entity, step, status='wtg'))
+			result.append(_create_task(entity, step, status='wtg'))
 			print('%i of %i: %s' % (i+1, len(tasks), result[-1]))
 	return result
 

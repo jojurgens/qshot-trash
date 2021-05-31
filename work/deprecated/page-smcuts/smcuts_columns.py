@@ -1,7 +1,7 @@
 import time
 import qshot
 from qshot.qt import QtGui
-from qshot.loggers2 import getLogger
+from qshot.loggers import getLogger
 import qshot.programs.dragon.cuts as cuts
 import qshot.qgrid2.columns as qgrid_columns
 import qshot.qgrid2.data as qgrid_data

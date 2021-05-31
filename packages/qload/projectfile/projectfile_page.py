@@ -12,12 +12,11 @@ import projectfile_toolbar
 import projectfile_scratch
 import qload.load as load
 
-import qshot.loggers2 as _loggers
-_LOGNAME = _loggers.getLogName(__file__)
+from qshot import loggers
 
 class Page(qshot.gui.pages.entity_page.EntityPage):
 	page_type = 'PublishFile'
-	_log = _loggers.getLogger(__name__+'.Page')
+	_log = loggers.getLogger(__name__+'.Page')
 	_config_overrides = {
 	    'classes': {
 	        'GridContextMenuX': projectfile_menu.ViewContextMenu,

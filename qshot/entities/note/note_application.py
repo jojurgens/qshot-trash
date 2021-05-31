@@ -27,22 +27,22 @@ from qshot.qt import QtCore, QtGui
 if __name__=='__main__':
 	from _init_qt import _show_splashscreen
 	qapp, splashscreen = _show_splashscreen('notes.jpg')
-	import qshot.loggers2
-	qshot.loggers2.QSHOT_LOGGER.setLevel(qshot.loggers2.NAG)
+	from qshot import loggers
+	loggers.QSHOT_LOGGER.setLevel(loggers.NAG)
 
 import qshot.api.note as api_note
 import qshot.entities.note.__init__ as note_init
 import qshot.entities.note.note_sidepanel as note_sidepanel
 import qshot.entities.note.note_scratch as note_scratch
 
-from qshot.loggers2 import getLogger
-_LOGNAME = note_init.getLogName(__file__)
+from qshot import loggers
+_NOTES_LOGNAME = note_init._getLogName(__file__)
 
 class NoteApplicationSignals(QtCore.QObject):
 	note_updated = QtCore.Signal(str, list)
 
 class NoteContext(qshot.context.Context):
-	_log = getLogger(_LOGNAME+'NoteContext')
+	_log = loggers.getLogger(_NOTES_LOGNAME+'NoteContext')
 
 	def __init__(self, entity, notes=None, current_note=None,
 	             app=None, force_include_notes=None):
@@ -173,7 +173,7 @@ class NoteContext(qshot.context.Context):
 
 
 class NoteApplication(qshot.core.Application):
-	_log = getLogger(_LOGNAME+'.NoteApplication')
+	_log = loggers.getLogger(_NOTES_LOGNAME+'.NoteApplication')
 
 	def __init__(self, parent_app=None, parent_widget=None, projectname='', id_2018=None):
 		self._log.info('NoteApplication(%s, %s' % (parent_app, parent_widget))
@@ -431,7 +431,7 @@ class NoteGuiApp(NoteApplication):
 	# This is *not* the same as `qshot.core.application.Gui` - which is a
 	# collection of gui related methods owned by the app
 
-	_log = getLogger(_LOGNAME+'NoteGuiApp')
+	_log = loggers.getLogger(_NOTES_LOGNAME+'NoteGuiApp')
 
 	def __init__(self, config_page=None, parent_app=None,
 	             parent_widget=None, projectname='', id_2018=None):
@@ -694,7 +694,7 @@ class NoteGuiApp(NoteApplication):
 
 
 class Attachments(object):
-	_log = getLogger(_LOGNAME+'.Attachments')
+	_log = loggers.getLogger(_NOTES_LOGNAME+'.Attachments')
 
 	def __init__(self, app):
 		self.app = app # APP OK 2018-10-27
