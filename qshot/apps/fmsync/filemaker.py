@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 from __future__ import print_function
+import time
 import MySQLdb
 import MySQLdb.cursors
 from sync_hours_helpers import _log1, _log2, _log3, _log_error, _log_warn
@@ -35,15 +36,18 @@ class Credentials(object):
 		return [ip, user, pw, db]
 
 def connect_fm():
+	tm = time.time()
 	global CURSOR, CONNECTION
 	CONNECTION = MySQLdb.connect(cursorclass=MySQLdb.cursors.DictCursor,
 	                             charset="utf8",
 	                             *Credentials.fm())
 
 	CURSOR = CONNECTION.cursor()
+	_log2('Filemaker: Connected in {:.2f} seconds'.format(time.time()-tm))
 	return CONNECTION
 
 def execute_fm_query(querystr, commit=False, use_default_connection=True, quiet=False):
+	tm = time.time()
 	if use_default_connection:
 		if not CURSOR:
 			connect_fm()
@@ -66,9 +70,12 @@ def execute_fm_query(querystr, commit=False, use_default_connection=True, quiet=
 	querystr = querystr.replace('\n', ' ').replace('\t', ' ')
 	if not quiet:
 		if querystr.lower().startswith('select'):
-			_log3('Found %i rows in FileMaker with query "%s"' % (len(result), querystr))
+			_log2(u'FM: Found {count} row{s} in {tm:.2f} seconds with query "{query}"'
+				  .format(count=len(result), s='' if len(result)==1 else '',
+						  tm=time.time()-tm, query=querystr))
 		else:
-			_log3('Executed query "%s"' % querystr)
+			_log2(u'FM: Executed query in {tm:.2f} seconds - "{q}"'
+				  .format(tm=time.time(), q=querystr))
 
 	if commit:
 		connection.commit()
