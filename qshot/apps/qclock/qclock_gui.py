@@ -192,6 +192,7 @@ class QClockWindow(QtGui.QMainWindow):
 			return
 
 		text = syncer.report()
+		print(text)
 		def callback(*x):
 			try:
 				syncer.sync()
