@@ -35,8 +35,16 @@ def sync_table():
 
 	fmhours = execute_fm_query(FM_HOURS_QUERY)
 	print('.'*100)
+
 	qhours = Qa_hours.find()
 	qhours = {h.fm: h for h in qhours}
+
+	#missing_columns = []
+	#for col in sorted(fmhours[0]):
+	#	if col not in qhours.values()[0].DATA and not col.startswith('sheet_day'):
+	#		missing_columns.append(col)
+	#if missing_columns:
+	#	print('New columns missing inQshot cache table: %s' % missing_columns)
 
 	fmhours2 = []
 	for fh in fmhours:

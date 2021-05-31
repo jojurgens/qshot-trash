@@ -26,7 +26,7 @@ class SideBar(sidebar.SideBar):
 		bx18['project_name'] = {
 		    'boxClass': sidebar_box2.ListFilterBox,
 		    'boxTitle': 'project_id',
-		    'values': self._getColumnValues('project name'),
+		    'values': self._getColumnValues('project_name'),
 		    'boxSuper': 'ListFilterBox'
 		}
 

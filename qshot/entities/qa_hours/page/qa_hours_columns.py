@@ -10,17 +10,17 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			('id',                 '',                'id',       False,  {'hidden': True}),
 			('fm',                 '',                'int',       False,  {'hidden': True}),
 			('sheet_month',        'Month',           'int',       True,  {'hidden': False}),
-			('project name',       'Project',         'str',      False,  {}),
+			('project_name',       'Project',         'str',      False,  {}),
 			('username',           'User',            'str',      False,  {}),
 			('project_id',         'Prj Id',          'int',      False,  {'hidden': True}),
 
-			('sheet_activity_ID',  '',                'int',       False,  {'hidden': True}),
-			('sheet_employee_ID',  '',                'int',       False,  {'hidden': True}),
+			('sheet_activity_id',  '',                'int',       False,  {'hidden': True}),
+			('sheet_employee_id',  '',                'int',       False,  {'hidden': True}),
 
-			('activity name',      'Activity',        'str',       False,  {}),
+			('activity_name',      'Activity',        'str',       False,  {}),
 			('category_label',     'Category',       'str',       False,  {}),
 
-			('sheet_Sum',          'Sum',                'float',      True,   {}),
+			('sheet_sum',          'Sum',                'float',      True,   {}),
 			('imported_hours',     '',                'float',      True,   {'hidden': True}),
 			('approve_hr',         '',                'float',      True,   {'hidden': True}),
 
@@ -33,16 +33,66 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 										 {'cellDelegateClass': DayDelegate,
 										  'toolTipSetter2019': self._toolTipSetter2019}))
 
+		self._columns_config.extend([
+			('code', '', 'str', False, {'dataSetter': self.code_dataSetter}),
+			('  ', '', 'str', True, {})
+		])
+
 		self.args = {
 		    'gridConfig': gridConfig or {},
 		    'no_grouping': [],
 		    'defaultColumnWidths': {
-				'activity name': 204,
+				'activity_name': 199,
+				'approve_hr': 50,
 				'billable': 35,
-				'project name': 176,
-				'username': 75,
-				'sheet_Sum': 50
-				},
+				'category_label': 81,
+				'code': 330,
+				'created_at': 85,
+				'created_by_str': 50,
+				'days_locked': 50,
+				'fm': 35,
+				'id': 35,
+				'imported_hours': 50,
+				'project_id': 37,
+				'project_name': 152,
+				'sheet_activity_id': 43,
+				'sheet_day 1':  30,
+				'sheet_day 10': 30,
+				'sheet_day 11': 30,
+				'sheet_day 12': 30,
+				'sheet_day 13': 30,
+				'sheet_day 14': 30,
+				'sheet_day 15': 30,
+				'sheet_day 16': 30,
+				'sheet_day 17': 30,
+				'sheet_day 18': 30,
+				'sheet_day 19': 30,
+				'sheet_day 2':  30,
+				'sheet_day 20': 30,
+				'sheet_day 21': 30,
+				'sheet_day 22': 30,
+				'sheet_day 23': 30,
+				'sheet_day 24': 30,
+				'sheet_day 25': 30,
+				'sheet_day 26': 30,
+				'sheet_day 27': 30,
+				'sheet_day 28': 30,
+				'sheet_day 29': 30,
+				'sheet_day 3':  30,
+				'sheet_day 30': 30,
+				'sheet_day 31': 30,
+				'sheet_day 4':  30,
+				'sheet_day 5':  30,
+				'sheet_day 6':  30,
+				'sheet_day 7':  30,
+				'sheet_day 8':  30,
+				'sheet_day 9':  30,
+				'sheet_employee_id': 38,
+				'sheet_month': 45,
+				'sheet_sum': 50,
+				'updated_at': 50,
+				'updated_by_str': 50,
+				'username': 55},
 		    'columns_hide': {},
 		    'tooltips': {}
 		}
@@ -64,6 +114,16 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 				u'{comment}').format(**data)
 		return html
 
+	def code_dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
+		code = u'{username}/{project_name}/{activity_name}'.format(**rowDataX)
+
+		return {
+			'value': code,
+			'display': code,
+			'group': code,
+			'sort': code,
+			'hello':   'sw2os09se'
+		}
 
 class DayDelegate(qgrid_delegates.BaseDelegate):
 
