@@ -71,12 +71,12 @@ class QClockWindow(QtGui.QMainWindow):
 		self.innerLayout.addWidget(self.summaryWidget)
 		self.injectQshot()
 		self.settings = self.app.preferences2018
-		
-	def show(self):
-		super(QClockWindow, self).show()
-		if date.today() == date(2021, 5, 31):
-			QtGui.QMessageBox.information(self, 'QClock not active yet', 
-										  'This is for testing only. All hours will be reset June 1st')
+
+	##def show(self):
+	##	super(QClockWindow, self).show()
+	##	if date.today() == date(2021, 5, 31):
+	##		QtGui.QMessageBox.information(self, 'QClock not active yet',
+	##									  'This is for testing only. All hours will be reset June 1st')
 
 	def _setupHeader(self):
 		self.ui = self.header = header_ui.Ui_Form()
@@ -85,8 +85,7 @@ class QClockWindow(QtGui.QMainWindow):
 		self.header.widget.setFixedHeight(72)
 
 		self.ui.logoButton.setIcon(qicons.launcher.clock.QIcon)
-		self.ui.widget.setStyleSheet('background-color:#243961')
-		#self.ui.submitButton.setIcon(qicons.launcher.skull.QIcon)
+		#self.ui.widget.setStyleSheet('background-color:#243961')
 		user, date = self._user, self._date
 		if user:
 			self.ui.userCombo.setup(user['login'])
@@ -99,7 +98,9 @@ class QClockWindow(QtGui.QMainWindow):
 		self.ui.dateEdit.setMinimumDate(date.today()-timedelta(days=31))
 		self.ui.dateEdit.setMaximumDate(date.today())
 		self.ui.submitButton.clicked.connect(self.submit)
-##		self.ui.submitButton.setText('Submit to SkyNet')
+
+		if not qshot.DEBUGMODE:
+			self.ui.submitButton.setDisabled(True)
 
 
 	def injectQshot(self):
