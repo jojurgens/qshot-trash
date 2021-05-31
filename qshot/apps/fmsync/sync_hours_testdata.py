@@ -24,7 +24,7 @@ from decimal import Decimal
 
 
 FM = {
-	'activity name': 'PROP: RIG',
+	'activity_name': 'PROP: RIG',
 	'activity_type': 1L,
 	'approve_hr': None,
 	'approve_pm': None,
@@ -33,10 +33,10 @@ FM = {
 	'days_locked': None,
 	'id': 175L,
 	'imported_hours': None,
-	'project name': 'Kardemommeby',
+	'project_name': 'Kardemommeby',
 	'project_id': 138L,
 	'sheet_Sum': Decimal('0.01'),
-	'sheet_activity ID': 595L,
+	'sheet_activity_id': 595L,
 	'sheet_day 1': None,
 	'sheet_day 1 text': None,
 	'sheet_day 10': None,
@@ -99,7 +99,7 @@ FM = {
 	'sheet_day 8 text': None,
 	'sheet_day 9': None,
 	'sheet_day 9 text': None,
-	'sheet_employee ID': 375L,
+	'sheet_employee_id': 375L,
 	'sheet_month': 5L,
 	'sheet_year': 2021L}
 
@@ -406,8 +406,8 @@ SELECT id,fm,CODE FROM User WHERE shortname='jo' # 375
 
 SELECT id, project_id, `Name`, `type`, `step` from `qa_activities` WHERE project_id=138 and step='rig' and `type`='prop' # 595
 
-select `id`,`activity name`,`project name`,`project_id`,`sheet_activity ID`,`sheet_employee ID`, `sheet_year`,`sheet_month`,`sheet_day 11`,`sheet_day 11 text`
- from qa_hours where project_id=138 and `sheet_employee ID`=375 and `sheet_activity ID`=595 and `sheet_year`=2021 and `sheet_month`=5 # 175
+select `id`,`activity_name`,`project_name`,`project_id`,`sheet_activity_id`,`sheet_employee_id`, `sheet_year`,`sheet_month`,`sheet_day 11`,`sheet_day 11 text`
+ from qa_hours where project_id=138 and `sheet_employee_id`=375 and `sheet_activity_id`=595 and `sheet_year`=2021 and `sheet_month`=5 # 175
 */
  /*
  select Task.id as `Task.id`,

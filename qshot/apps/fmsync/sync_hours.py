@@ -51,9 +51,9 @@ WHERE project_id={fm_project_id}
 SELECT_FM_HOURS = """
 SELECT * from qa_hours
 WHERE project_id={project[id]}
-  AND `sheet_activity ID`={activity[id]}
+  AND `sheet_activity_id`={activity[id]}
   AND sheet_year={year} AND sheet_month={month}
-  AND `sheet_employee ID`={fm_user_id}""".strip()
+  AND `sheet_employee_id`={fm_user_id}""".strip()
 
 FM_HOURS_UPDATE = u"UPDATE `qa_hours` SET {columns}  WHERE `id` = {fm_hours_id}"
 
@@ -427,10 +427,10 @@ class FilemakerData(object):
 		params = [
 		    ('sheet_year',         self.date.year),
 		    ('sheet_month',        self.date.month),
-		    ('sheet_activity ID',  self.activity['id']),
-		    ('sheet_employee ID',  self.fm_user_id),
-		    ('activity name',      self.activity['Name']),
-		    ('project name',       self.project['name']),
+		    ('sheet_activity_id',  self.activity['id']),
+		    ('sheet_employee_id',  self.fm_user_id),
+		    ('activity_name',      self.activity['Name']),
+		    ('project_name',       self.project['name']),
 		    ('activity_type',      1),
 		    ('billable',           1),
 		    ('project_id',         self.project['id'])

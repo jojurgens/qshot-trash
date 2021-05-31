@@ -25,8 +25,8 @@ SELECT empl.shortname AS `username`,
 FROM `qa_hours` AS hr,
      `qa_employees_safe` AS empl,
      `qa_activities` AS ac
-WHERE hr.`sheet_employee ID` = empl.id
-  AND ac.id=hr.`sheet_activity ID`
+WHERE hr.`sheet_employee_id` = empl.id
+  AND ac.id=hr.`sheet_activity_id`
 """.strip()
 
 def sync_table():
@@ -44,12 +44,12 @@ def sync_table():
 		for k, v in fh.items():
 			fh2[k.replace(' ', '_')] = v
 		fh2['fm'] = fh['id']#fh2.pop('id')
-		fh2['code'] = ('{sheet_year}/{sheet_month} - {project name} - '
+		fh2['code'] = ('{sheet_year}/{sheet_month} - {project_name} - '
 					   '{username} - {activity_label}'
 					   .format(**fh))
-		user = users.get(fh['sheet_employee ID'])
+		user = users.get(fh['sheet_employee_id'])
 		if user:
-			fh2['username'] = users[fh['sheet_employee ID']]['shortname']
+			fh2['username'] = users[fh['sheet_employee_id']]['shortname']
 		fmhours2.append(fh2)
 
 	for fh in fmhours2:

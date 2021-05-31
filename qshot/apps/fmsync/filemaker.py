@@ -200,7 +200,7 @@ def set_qshot_values():
 ##users = api.execute_query('SELECT shortname, fm FROM User WHERE fm IS NOT NULL')
 ##users = dict((x['fm'], x['shortname']) for x in users)
 ##for fm, shortname in users.items():
-##	print("UPDATE qa_hours SET qs_username='%s' WHERE `sheet_employee ID`=%i;" % (shortname, fm))
+##	print("UPDATE qa_hours SET qs_username='%s' WHERE `sheet_employee_id`=%i;" % (shortname, fm))
 
 """
 if __name__=='__main__':
