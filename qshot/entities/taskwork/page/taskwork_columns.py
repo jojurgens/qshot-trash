@@ -11,6 +11,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			task_columns.TaskProjectColumn(),
 			task_columns.TaskStepColumn(gridConfig=gridConfig),
 			#task_columns.TaskLinkColumn('link', ),
+			('groupname','Group',  'str',      False,  {'hidden': True}),
 			('code',         '',   'str',      False,  {'wordwrap': True}),
 			('name',         '',   'str',      False,  {'wordwrap': True, 'hidden': True}),
 		    ('date',         '',   'date',     True,   {'dataSetter': self.date_dataSetter}),

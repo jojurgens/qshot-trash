@@ -1494,6 +1494,8 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 	comment = sq.Column(sq.Unicode(1024), info={'no_events': True})
 	fm      = sq.Column(sq.Integer)
 	status  = sq.Column(sq.String(32))
+	groupname=sq.Column(sq.String(128))
+
 
 	@sq.orm.validates('hours', 'comment')
 	def _validate_hours(self, key, value):

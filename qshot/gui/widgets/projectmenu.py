@@ -2,6 +2,7 @@
 
 import time
 from datetime import datetime
+import qshot
 from qshot.qt import QtGui, QtCore, Qt
 from qshot import loggers
 import qshot.icons2 as qicons
@@ -290,7 +291,7 @@ class ProjectMenuButton2(QtGui.QPushButton):
 			name = project['name']
 			name = _HACK_NAME_OVERRIDES.get(name, name).replace('&','&&')
 
-			self.setText(name+' ')
+			self.setText(self._projectText(project)+' ')
 			icon = self.menu._get_icon(project)
 			if icon:
 				self.setIcon(icon.getQIcon())
@@ -305,13 +306,22 @@ class ProjectMenuButton2(QtGui.QPushButton):
 		self.setProject(None)
 
 	def project(self):
-		return self.menu.project()
+		project = self.menu.project()
+		if self._projectText(project) != self.text().strip():
+			qshot.RAISE_HELL('projectmenu mismatch')			
+		return project
 
 	def findProject(self):
 		return self.menu.findProject()
 
 	def getValue(self):
 		return self.menu.project()
+	
+	def _projectText(self, project):
+		name = project['name']
+		name = _HACK_NAME_OVERRIDES.get(name, name).replace('&','&&')
+		return name
+
 
 
 def _demo():

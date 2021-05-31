@@ -24,7 +24,11 @@ class SelectUserButton(QtGui.QPushButton):
 		self.userSelectedSignal.emit(user)
 		self._user = user
 
-	def user(self):
+	def user(self): 
+		"""Get the currently selected user. This value is set by the menu's ``userSelectedSignal``"""
+		user = self._user
+		if user['name'] != self.text():
+			qshot.RAISE_HELL('User menu mismatch')
 		return self._user
 	getValue = user
 

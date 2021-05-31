@@ -54,6 +54,14 @@ def find_or_create(user, task=None, entity=None, step='', date=None,
 		assert work.step==task.step
 	else:
 		# Nah, it didn't. Create it
+		if entity.entity_type=='Asset':
+			assettype = entity['type'].lower()
+			if assettype not in ('char', 'prop', 'set'):
+				assettype = 'prop'
+			groupname = '{user[shortname]}/{entity[projectname]}/{assettype}-{step}'.format(**locals())
+		else:
+			groupname = '{user[shortname]}/{entity[projectname]}/seq-{step}'.format(**locals())
+
 		work = TaskWork(code = task.code.replace('_'+task.step, ''),
 						name = '%s / %s - %s (%s) %s' % (task.projectname, task.code,
 														 user.shortname, date, task_is_new),
@@ -63,7 +71,8 @@ def find_or_create(user, task=None, entity=None, step='', date=None,
 						username = user.shortname, # lazy ass helper column - not to be used in production
 						project = task.project,
 						date = date,
-						step = task.step
+						step = task.step,
+						groupname = groupname
 						)
 		assert work.step==task.step==step
 		if add_to_session or commit:

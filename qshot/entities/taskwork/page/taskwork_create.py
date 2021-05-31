@@ -1,5 +1,6 @@
 from qsix import *
 import datetime
+import pprint
 import qshot
 from qshot import api
 import qshot.icons2 as qicons
@@ -95,7 +96,7 @@ class MegaNiceWidget(QtGui.QWidget):
 					qtw.Label('')
 				self.addButton = qtw.PushButton('Add Task',
 												styleSheet = colorconf.BUTTON_CSS['grey'],
-												clicked=self._addTaskClicked)
+												clicked=lambda: self._addTaskClicked())
 
 			with qtw.VBoxLayout() as lay:
 				if LABELS_ABOVE:
@@ -116,12 +117,19 @@ class MegaNiceWidget(QtGui.QWidget):
 			'seq_step': self.seqStepCombo.currentText().lower(),
 			'active_entity_type': 'Asset' if self.rbAsset.isChecked() else 'Sequence'
 		}
+		if data['project']['id'] != self.project['id']:
+			raise Exception('Project mismatch')
+
 		if self.seqCombo.currentText():
 			index = self.seqCombo.model().index(self.seqCombo.currentIndex(), 0)
 			data['seq'] = self.seqCombo.model().data(index, Qt.UserRole)
 		else:
 			data['seq'] = None
 
+		for k in ('project', 'asset', 'seq'):
+			if data[k] and len(data[k])>4:
+				data[k] = qshot._entity_hash(data[k])
+		data['user'] = {k: data['user'][k] for k in ('id', 'shortname', 'name')}
 
 		typ = data['active_entity_type']
 		data['entity'] = data['asset']      if typ=='Asset' else  data['seq']
@@ -130,7 +138,9 @@ class MegaNiceWidget(QtGui.QWidget):
 		return data
 
 	def validate(self, showDialog=True):
+		qshot.wing()
 		values = self.guiValues()
+		pprint.pprint(values)
 		missing = []
 		for k in ('user', 'project', 'entity', 'step'):
 			if not values[k]:
@@ -182,8 +192,9 @@ class MegaNiceWidget(QtGui.QWidget):
 
 	def _addTaskClicked(self):
 		values = self.guiValues()
-		import pprint
-		pprint.pprint(values)
+ 		print('%s\n%s gui values:\n%s\n%s' % ('-'*100, datetime.datetime.now(),
+											  pprint.pformat(values), '.'*100))
+
 		if self.validate():
 			# Create the TaskWork entry - as well ascorresponding task if it's missing
 			entity = values['asset'] or values['seq']
