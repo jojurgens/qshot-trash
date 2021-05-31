@@ -3,106 +3,30 @@ qshot
 
 Now with new and better bugs
 
-3.4
+3.4.0
 
-Merge branch 'dev'
+QClock
+Filemaker sync
+Repared drag'n drop
+Pathetic attempt at repairing MovieDrop 
 
-* dev:
-  dev
-  Sync fixes
-  Added Qa_hours form
-  Retire taskwork/timelog
-  Sync fixes
-  Sync hours error reporting
-  dev
-  SQL Model: Moved default colums to EntityBase, so that tables that only inherit Base can have any schema
-  QA Hours table & page + syncscript
-  Filemaker db - use charset utf8 on connections
-  Added qa_hours page type and table
-  Qa_hours SQL table for testing
-  QClock: Show warning when working too hard
-  3.4-beta6
-  Fixes from dev branch  - Exclude activities with no Qshot step  - Min/max date on DateEdit in Qclock  - Various KeyEvents don\t work properly in FunkyFloatEdit  - Avoid problems w qa_activities table and SqLite
-  Fixed dragging from Qshot
-  QGrid: Display floats with comma, to help people remember to write it with comma as well - as '.' won't work with Norwegian keyboard layouts. How can this still be a problem in 2021?
-  3.4-beta5
-  Gui ClickTest
-  FUCK QT
-  Gui ClickTest
-  3.4-beta4
-  QGrid: Use standard DoubleSpinBox for float delegate. Too much magic at this point otherwise
-  QGrid: Display floats with comma, to help people remember to write it with comma as well - as '.' won't work with Norwegian keyboard layouts. How can this still be a problem in 2021?
-  Of, fuck this
-  Revert "QGrid cleaning; fixed multilevel grouping"
-  Revert "QGrid: Cleanup updateRows() methods..."
-  Undo chnages to QGrid - sorting and updateRows. May cause crashing - 1: Revert "QGrid sorting - fixed passing default sort"
-  dev
-  Disable auto copying slate values to takes (lens etc)
-  Slate maintenance: Fix missing lens info, etc
-  3.3.4-beta3
-  .
-  QClock syncing - activities mostly work
-  Added qa_activities sql table & page
-  3.3.4-beta2 (dev)
-  QCLock: Don't show asset and shot widgets at the same time
-  FunkyFloatEdit - a QLineEdit for floats. Unlike QDoubleSpinBox, this can handle decimals with comma, and has keyboard modifiers for setting increment size when using the scrollwheeel. Values written in a hour:minute format are auto converted to floats.
-  QClock bugfixes (releasing beta)
-  3.3.4-beta1 dev
-  dev
-  QClock gui syncing
-  Sync FM seq hours; write info back to Qshot. QClock user & date widgets; Separate asset & seq widgets; reload when switching project
-  QGrid cleaning; fixed multilevel grouping
-  logwindow
-  Moved FileMaker stuff to a separate class
-  Fm hours sync
-  Mega FM Sync Party
-  Merge from master
+ * SQL Model: Moved default colums to EntityBase, so that tables that only 
+ * inherit Base can have any schema
+ * QGrid: Display floats with comma
+ * Gui ClickTest
+ * FUCK QT
+ * Gui ClickTest
+ * Disable auto copying slate values to takes (lens etc)
+ * Slate maintenance: Fix missing lens info, etc
+ * Qdebug debug hotkey actions
+ * Split up args to subtabs; fixed disabling grouping on LinkedTasksTab
+ * QGrid: Option to hide view switchWidget
+ * Clean UserButton, LoginDialog; renamed signals
+ * Refactor Date filters box
+   - Removed support for old task filterbox
+   - base DateBox can filter on single columm
+   - moved some methods up from VersionDateBox
   Import bid on HeltSuper - also creates missing assets and tasks
-  Sync hours
-  qclock
-  Sync TaskHours to FM
-  Renamed api.task, api.note functions
-  Cleanup injecting Qshot gui into QClock gui
-  wing
-  taskWork/QClock fixes
-  Qdebug debug hotkey actions
-  merge fixes
-  Merge branch 'clean/logging' into alpha/3.4-qclock
-  Split up args to subtabs; fixed disabling grouping on LinkedTasksTab
-  Fixed hiding toolbar
-  Added TaskWork tab to Task page
-  .
-  QGrid: Cleanup updateRows() methods... * Deleted all versions on Page and GridUpdater/GridInject. * Support adding new rows with _gridUpdateRows() - auto select and scroll to new rows * All calls now go to Controller.updateRows()/_gridUpdateRows() now * Deprecated pageGrid.insertGridRows * Renamed GridInject > GridUpdater
-  QGrid: Option to hide view switchWidget
-  QGrid sorting - fixed passing default sort
-  qclock
-  Qclock, TaskWork fixes - addeed TaskActivity table
-  TaskWork works
-  QClock: Create TaskWork entries - api/gui kind'a works
-  QClock API: Create TaskWork entries
-  TaskWork add entry widget
-  Clean UserButton, LoginDialog; renamed signals
-  Added TaskWork table
-  QClock - Added TaskWork page
-  QCLOCK start - Refactor Date filters box. Removed support for old task filterbox; base DateBox can filter on single columm; moved some methods up from VersionDateBox
-
-
-
-  QCLock
-  TaskWorks
-  
-  FunkyFloatEdit - a QLineEdit for floats. Unlike QDoubleSpinBox, this can handle decimals with comma, and has keyboard modifiers for setting increment size when using the scrollwheeel. Values written in a hour:minute format are auto converted to floats.
-  QClock bugfixes (releasing beta)
-  QGrid cleaning; fixed multilevel grouping
-  logwindow
-  Import bid on HeltSuper - also creates missing assets and tasks
-  Renamed api.task, api.note functions
-  Split up args to subtabs; fixed disabling grouping on LinkedTasksTab
-  QGrid: Cleanup updateRows() methods... * Deleted all versions on Page and GridUpdater/GridInject. * Support adding new rows with _gridUpdateRows() - auto select and scroll to new rows * All calls now go to Controller.updateRows()/_gridUpdateRows() now * Deprecated pageGrid.insertGridRows * Renamed GridInject > GridUpdater
-  QGrid: Option to hide view switchWidget
-  QGrid sorting - fixed passing default sort
-  Clean UserButton, LoginDialog; renamed signals
-  
 
 3.3.6
 

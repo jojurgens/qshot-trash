@@ -11,6 +11,7 @@ import cPickle
 
 import qshot
 from qshot import Path
+import qshot.icons2 as qicons
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.QtGui import QTreeView
 
