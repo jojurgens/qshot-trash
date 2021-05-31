@@ -138,7 +138,6 @@ class MegaNiceWidget(QtGui.QWidget):
 		return data
 
 	def validate(self, showDialog=True):
-		qshot.wing()
 		values = self.guiValues()
 		pprint.pprint(values)
 		missing = []
@@ -197,16 +196,18 @@ class MegaNiceWidget(QtGui.QWidget):
 
 		if self.validate():
 			# Create the TaskWork entry - as well ascorresponding task if it's missing
-			entity = values['asset'] or values['seq']
-			step = values['asset_step'] if values['asset'] else values['seq_step']
-			work, new = create_taskwork_entry(values['user'], entity, step, self._date)
+			work, new = create_taskwork_entry(values['user'], values['entity'],
+			                                  values['step'], self._date)
 
 			# Inject new entry into grid. This is usually passed on from
 			# ToolBar.signal_command('created_taskwork', {}) to TaskWorkPage._command_delegator
-			self.createEntrySignal.emit({'user': values['user'],
-										 'entity': entity,
-										 'step': step,
-										 'work': work, 'new': new})
+			self.createEntrySignal.emit({
+			    'user': values['user'],
+			    'entity': values['entity'],
+			    'step': values['step'],
+			    'work': work,
+			    'new': new
+			})
 
 	def _showQClock(self):
 		filters = {'conditions': {'conditions': [{'_hello': u'taskWork/showQClock',
