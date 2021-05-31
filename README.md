@@ -3,11 +3,11 @@ qshot
 
 Now with new and better bugs
 
-3.4.0
+Qshot 3.4.0
 
 QClock
 Filemaker sync
-Repared drag'n drop
+Repaired drag'n drop
 Pathetic attempt at repairing MovieDrop 
 
  * SQL Model: Moved default colums to EntityBase, so that tables that only 

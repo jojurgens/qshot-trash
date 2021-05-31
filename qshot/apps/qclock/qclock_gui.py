@@ -52,7 +52,7 @@ class QClockWindow(QtGui.QMainWindow):
 			self.header.ui.widget.setFixedHeight(80)
 		else:
 			self._setupHeader()
-		self.setWindowTitle(u'TripleQ - © Cyberdyne Systems 1997 (Qshot %s)' % qshot.__version__)
+		self.setWindowTitle(u'TripleQ (Qshot %s)' % qshot.__version__)
 		self.setWindowIcon(qicons.launcher.clock.QIcon)
 
 		self.innerLayout = QtGui.QVBoxLayout()
