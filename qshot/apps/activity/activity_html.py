@@ -110,6 +110,8 @@ class ActivityHtml(object):
 
 		if entity_type=='Task':
 			self.querystr = self.task_activitity_query()
+		elif entity_type.lower()=='taskwork':
+			self.querystr = self.taskwork_activitity_query()
 		elif entity_type=='Slate':
 			self.querystr = self.slate_activitity_query()
 		elif entity_type=='Version':
@@ -130,6 +132,17 @@ class ActivityHtml(object):
 		          '\n    AND `group`="task_status"'
 		          '\n    AND hide=0')
 		         .format(link_id=link_id, **entity))
+		return query
+
+	def taskwork_activitity_query(self):
+		entity = self.entities[0]
+		query = (('SELECT id, _thumbnail, name, `group`, entity_code, text, '
+		          '\n       created_by_str, created_at, data'
+		          '\n  FROM Activity'
+		          '\n  WHERE entity_type = "TaskWork"'
+		          '\n    AND entity_id={link_id}'
+		          '\n    AND hide=0')
+		         .format(link_id=self.entities[0]['id']))
 		return query
 
 	def versions_activitity_query(self):
@@ -301,13 +314,20 @@ class ActivityEntry(object):
 		if x['group'] in ('version_purge',):
 			text = self.version_purge(x)
 			html.append(text)
+
 		elif x['group']=='asset_published':
 			entry = AssetPublished(x)
 			html.append(entry.html)
+
+		elif x['group']=='sync_fm_hours':
+			entry = FmSyncHours(x)
+			html.append(entry.html)
 		else:
+
 			if x['group'] not in ('ass_purge',):
 				entry = StandardEntry(x)
 				html.append(entry.html)
+
 		return html
 
 	def version_purge(self, x):
@@ -356,6 +376,20 @@ class StandardEntry(qshot.sdict):
 
 		else:
 			self.html = TEMPLATE_1.format(**x)
+
+class FmSyncHours(object):
+	def __init__(self, activity):
+		#import json
+		#text = json.loads(activity['text'])
+		import pprint
+		data = cPickle.loads(activity['data'])
+		datastr = pprint.pformat(data)
+		activity_text = activity['text']
+		self.html = ('<br><font color=lightblue><b>'
+					 '{activity[created_by_str]} - {activity[created_at]}</font></b>'
+					 '<br><pre>{activity[text]}\n\n\n'
+					 '{datastr}\n\n\n</pre>'
+					 '<hr color=rgb(108,108,108)>'.format(**locals()))
 
 class AssetPublished(object):
 	def __init__(self, activity):
@@ -413,6 +447,7 @@ class TaskEntry(qshot.sdict):
 						 ' to {status_icon} {new_status_name}').format(**x)
 		x['headline'] = ('Changed status on <i>{step}</i>'
 						 ' to {status_icon} {new_status_name}').format(**x)
+
 
 
 def export_dailies(ac):

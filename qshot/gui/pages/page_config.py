@@ -53,7 +53,8 @@ subtabs_gallery  = ('Project', 'Asset', 'Sequence', 'Task', 'Shot', 'Assetfile',
 					'Slate', 'SmUnitSetup', 'SmLightSetup')
 subtabs_tasks    = ('Asset','Shot', 'Take', 'Version', 'Movie', 'Assetfile', 'Task') #, 'Slate'):'
 subtabs_linked_asset_shot = ('Asset', 'Shot')
-subtabs_info     = ('Shot', 'Asset', 'Sequence', 'Version', 'Task', 'Movie', 'Slate')
+subtabs_info     = ('Shot', 'Asset', 'Sequence', 'Version', 'Task',
+					'Movie', 'Slate', 'TaskWork')
 
 
 CONFIGS = dict((_k, _v) for _k, _v in globals().items() if not _k.startswith('_'))
@@ -142,7 +143,8 @@ class PageConfig(sdict):
 ##		if self.has_shotform:
 ##			self.has_shotform_2020 = self.projectname in qshot.config.projects.has_shotform_2020
 
-		self.has_right_sidebar = any([self.has_details, self.has_notes, self.has_movie, self.side_tabs])
+		self.has_right_sidebar = any([self.has_details, self.has_notes, self.has_movie,
+									  self.side_tabs, self.subtabs_info])
 
 	def __repr__(self):
 		return '<PageConfig (%s/%s) at %s>' % (self.page_type, self.projectname,
