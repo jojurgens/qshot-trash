@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 from __future__ import print_function, absolute_import
 import os, sys
+import json
+from pprint import pformat
 import datetime as dt
 import decimal
 import subprocess
@@ -16,6 +18,7 @@ if __name__ == '__main__':
 from qsix import *
 import qshot
 from qshot import api, loggers
+from qshot.sql.model import Activity, TaskWork
 from qshot.apps.fmsync.sync_hours_helpers import _log1, _log2, _log3, _log_error, _log_warn
 from qshot.apps.fmsync.filemaker import execute_fm_query, connect_fm
 
@@ -116,8 +119,18 @@ class ShitShakerSync(object):
 		return table
 
 	def sync(self):
+		report_text = self.report()
 		for row in self.syncers:
-			row.sync()
+			print('\nSYNC %s' % row)
+			print(pformat(row.diff()))
+			msg = row.sync()
+			print(msg)
+
+		for row in self.syncers:
+			if not row.errors:
+				diff = row.diff()
+				if diff['hours']['change']:
+					save_activity(row, report_text)
 
 ##def _update_qshot_hourstable():
 ##	from qshot.qt import QtGui, QtCore
@@ -516,6 +529,51 @@ def get_taskworks(user_id=None, date=''):
 		data.setdefault(key, [])
 		data[key].append(tw)
 	return data
+
+def save_activity(syncrow, report_text):
+	if syncrow.errors:
+		raise Exception('syncrow as errors')
+	data = {}
+	diff = syncrow.diff()
+
+	if diff['hours']['fm']:
+		diff['hours']['fm'] = float(diff['hours']['fm'])
+	ac = syncrow.fm.activity
+	hr = syncrow.fm.hours_row
+	data = {
+		'timelogs': [x['id'] for x in syncrow.taskworks],
+		'fm_activity': {
+			'id': ac['id'],
+			'label': ac['label'],
+			'qs': ('{qs_entity_type}/{qs_asset_type}/{qs_step}'
+				   .format(**ac)),
+			},
+		'fm_hours_row': {
+			'id': hr['id'],
+			'hours': dict((d, float(hr['sheet_day %i' % d]))
+						   for d in range(1, 32)
+						   if hr['sheet_day %i' % d])
+			},
+		'diff': diff
+		}
+
+	id_hack = '|%s|' % '|'.join([str(tw['id']) for tw in syncrow.taskworks])
+	activity = Activity(code = id_hack,
+						group = 'sync_fm_hours',
+						text = report_text,
+						entity_id = syncrow.taskworks[0]['id'],
+						entity_type = 'TaskWork',
+						entity_code = syncrow._id,
+						data = data)
+	activity.add_to_session()
+	activity.commit()
+	data['qshot_activity'] = activity.id
+
+	tw_record = TaskWork.find_one(TaskWork.id==tw['id'])
+	tw_record._metadata = json.dumps(data)
+	tw_record.commit()
+
+	return activity
 
 
 if __name__=="__main__":

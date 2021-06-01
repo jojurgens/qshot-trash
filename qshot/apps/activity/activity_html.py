@@ -136,12 +136,12 @@ class ActivityHtml(object):
 
 	def taskwork_activitity_query(self):
 		entity = self.entities[0]
-		query = (('SELECT id, _thumbnail, name, `group`, entity_code, text, '
-		          '\n       created_by_str, created_at, data'
-		          '\n  FROM Activity'
-		          '\n  WHERE entity_type = "TaskWork"'
-		          '\n    AND entity_id={link_id}'
-		          '\n    AND hide=0')
+		query = ("SELECT id, _thumbnail, name, `group`, entity_code, text, "
+		          "\n       created_by_str, created_at, data"
+		          "\n  FROM Activity"
+		          "\n  WHERE entity_type = 'TaskWork'"
+		          "\n    AND code LIKE '%|{link_id}|%'"
+		          "\n    AND hide=0"
 		         .format(link_id=self.entities[0]['id']))
 		return query
 
