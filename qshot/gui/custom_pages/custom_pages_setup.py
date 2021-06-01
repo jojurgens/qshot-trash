@@ -12,9 +12,21 @@ class CustomPagesMenu(QtGui.QMenu):
 	# TODO: Auto discovery of page modules in this folder, and maybe in some plugin folders
 	def __init__(self, parent, header):
 		super(CustomPagesMenu, self).__init__(parent)
+		self.isAdmin = qshot.LoggedInUser.user.code \
+			in [u'fredrik_arntzen', u'Raymond_kreppene',
+				u'Sylvia_Clausen', u'arnfinn_moseng', u'Jo_Jurgens']
+
 		self._header = header
-		qth.makeAction(self, 'TimeLogs',
-			lambda: self._setPageHack('TaskWork', None))
+
+		if self.isAdmin:
+			qth.makeAction(self, 'TimeLogs',
+				lambda: self._setPageHack('TaskWork', None))
+			fmMenu = self
+			qth.makeAction(fmMenu, 'Filemaker Activities',
+				lambda: self._setPageHack('Qa_activities', None))
+			qth.makeAction(fmMenu, 'Filemaker Hours',
+				lambda: self._setPageHack('Qa_hours', None))
+		self.addSeparator()
 
 		qth.makeAction(self, 'KMB Unit Setup',
 	                   lambda: self._setPageHack('SmUnitSetup', None))
@@ -43,15 +55,6 @@ class CustomPagesMenu(QtGui.QMenu):
 ##				       lambda: self._setPageHack('Asset',
 ##				                            CONFIG.default_projects['assetlib_demo']))
 
-		self.addSeparator()
-		#fmMenu = QtGui.QMenu(self)
-		#fmMenu.setTitle('FileMaker Debug')
-		#self.addMenu(fmMenu)
-		fmMenu = self
-		qth.makeAction(fmMenu, 'Filemaker Activities',
-			lambda: self._setPageHack('Qa_activities', None))
-		qth.makeAction(fmMenu, 'Filemaker Hours',
-			lambda: self._setPageHack('Qa_hours', None))
 
 		##qth.makeAction(self, 'Api Documentation',
 		##		       lambda: self._setPageHack('api_docs', False, newStyleCustomPage2017=True))
