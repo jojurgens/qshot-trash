@@ -16,7 +16,9 @@ import qshot.icons2 as qicons
 from qshot.qt.qthelpers import makeAction
 import qshot.config as CONFIG
 import qshot.gui.menus
+import qshot.actions.open_dir as opendir_actions
 import qshot.entities.shot.page.shot_actions as shot_actions
+import qshot.actions.open_dir as open_dir_actions
 import qshot.gui.tooltips as qhelp
 if CONFIG.debug['reload_menu']:
 	reload(qshot.gui.menus) # ok
@@ -313,8 +315,10 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 					except:
 						versions = [x['version_latest']  for x in slected
 							        if x['version_latest']]
-					shot_actions._action_open_version_folders(self, versions,
-						                                      'Open Current Version')
+
+						action = opendir_actions.OpenVersionFoldersAction(self, versions)
+						self.addAction(action)
+
 			elif key=='takedir':
 				def open_takedir_command():
 					shot_actions.open_takefolder(self, shots=slected)
