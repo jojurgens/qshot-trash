@@ -4,7 +4,7 @@ from qshot import Path as _Path
 from qshot.config import default_projects
 __all__ = ['get_path']
 
-def extract_path(version, fullres=False, movie=False,
+def extract_path(version, fullres=False, movie=None,
 			 splitroot = False,
 			 take_proxy ='1k',
 			 take_fullres = 'jpg',
@@ -22,6 +22,21 @@ def extract_path(version, fullres=False, movie=False,
 	the smaller version in the *feed/hq* folder instead. Or something like that
 	"""
 	# todo: Misc overriding project root location though env vars
+
+	# screw this: totally too much hassle
+	## Usually, the movie will just be an export of the image sequence, but
+	## there are cases - mainly with Maya playblasts - where the version holds
+	## both an image sequence AND a movie that may be different. This happens
+	## with Maya playblasts - where the user has changed between blasting as
+	## image sequence and as movie - and bioth have been saved to the same
+	## version. This is on the list for things to change before 2025.
+	## As long as neither ``image_sequence`` and ``movie`` are both ``None``, we
+	## deal with this by checking the metadata that Maya will have saved to the version in caeses where the
+	if (version['step'] in ('layout', 'block', 'anim', 'previz')
+		and movie is None
+		and ('mov' in version['_filetypes'] or 'mp4' in version['_filetypes'])):
+		movie = True
+
 	if version['path_root']:
 		root =  version['path_root']
 	else:
@@ -33,6 +48,7 @@ def extract_path(version, fullres=False, movie=False,
 		if not version['path_base']:
 			return (_Path(''), '') if splitroot else _Path('')
 		path = version['path_base']
+
 	root = os.path.normpath(root).replace('\\', '/')
 	path = os.path.normpath(path).replace('\\', '/')
 
