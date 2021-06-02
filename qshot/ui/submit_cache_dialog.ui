@@ -50,14 +50,21 @@
       </spacer>
      </item>
      <item>
-      <widget class="QCheckBox" name="submit_enable_runup">
+      <widget class="QCheckBox" name="w_runup">
        <property name="text">
-        <string>RunUp</string>
+        <string>Manual RunUp</string>
        </property>
       </widget>
      </item>
      <item>
-      <widget class="QCheckBox" name="submit_cache">
+      <widget class="QCheckBox" name="w_groom">
+       <property name="text">
+        <string>Groom</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QCheckBox" name="w_cache">
        <property name="text">
         <string>Cache</string>
        </property>
@@ -67,7 +74,7 @@
       </widget>
      </item>
      <item>
-      <widget class="QCheckBox" name="submit_assetsim">
+      <widget class="QCheckBox" name="w_assetsim">
        <property name="text">
         <string>AssetSim</string>
        </property>

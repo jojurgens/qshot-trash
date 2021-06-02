@@ -41,19 +41,22 @@ class Ui_Dialog(object):
 		spacerItem = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout.addItem(spacerItem)
 
-		self.submit_enable_runup = QtGui.QCheckBox(Dialog)
-		self.submit_enable_runup.setObjectName(_fromUtf8("submit_enable_runup"))
-		self.submit_enable_runup.setChecked(True)
-		self.horizontalLayout.addWidget(self.submit_enable_runup)
+		self.w_runup = QtGui.QCheckBox(Dialog)
+		self.w_runup.setObjectName(_fromUtf8("w_runup"))
+		self.horizontalLayout.addWidget(self.w_runup)
 
-		self.submit_cache = QtGui.QCheckBox(Dialog)
-		self.submit_cache.setChecked(True)
-		self.submit_cache.setObjectName(_fromUtf8("submit_cache"))
-		self.horizontalLayout.addWidget(self.submit_cache)
+		self.w_groom = QtGui.QCheckBox(Dialog)
+		self.w_groom.setObjectName(_fromUtf8("w_groom"))
+		self.horizontalLayout.addWidget(self.w_groom)
 
-		self.submit_assetsim = QtGui.QCheckBox(Dialog)
-		self.submit_assetsim.setObjectName(_fromUtf8("submit_assetsim"))
-		self.horizontalLayout.addWidget(self.submit_assetsim)
+		self.w_cache = QtGui.QCheckBox(Dialog)
+		self.w_cache.setChecked(True)
+		self.w_cache.setObjectName(_fromUtf8("w_cache"))
+		self.horizontalLayout.addWidget(self.w_cache)
+
+		self.w_assetsim = QtGui.QCheckBox(Dialog)
+		self.w_assetsim.setObjectName(_fromUtf8("w_assetsim"))
+		self.horizontalLayout.addWidget(self.w_assetsim)
 
 		self.buttonBox = QtGui.QDialogButtonBox(Dialog)
 		self.buttonBox.setOrientation(QtCore.Qt.Horizontal)
@@ -70,9 +73,10 @@ class Ui_Dialog(object):
 	def retranslateUi(self, Dialog):
 		Dialog.setWindowTitle(_translate("Dialog", "Dialog", None))
 		self.label.setText(_translate("Dialog", "Submit Commands", None))
-		self.submit_enable_runup.setText(_translate("Dialog", "RunUp", None))
-		self.submit_cache.setText(_translate("Dialog", "Cache", None))
-		self.submit_assetsim.setText(_translate("Dialog", "AssetSim", None))
+		self.w_runup.setText(_translate("Dialog", "Manual RunUp", None))
+		self.w_groom.setText(_translate("Dialog", "Groom", None))
+		self.w_cache.setText(_translate("Dialog", "Cache", None))
+		self.w_assetsim.setText(_translate("Dialog", "AssetSim", None))
 
 
 if __name__ == "__main__":

@@ -14,7 +14,7 @@ from qshot.qt import QtGui, QtCore
 import qshot.qt.qthelpers as qth
 
 
-FLAGS = ('cache', 'assetsim', 'enable_runup')
+FLAGS = ('cache', 'assetsim', 'runup', 'groom')
 
 class Dialog(QtGui.QDialog):
 	def __init__(self, parent, projectname, shitBalls, env):
@@ -32,7 +32,7 @@ class Dialog(QtGui.QDialog):
 		commands = self._build_command()
 
 		for k in FLAGS:
-			self.ui.__dict__['submit_'+k].clicked.connect(self._build_command)
+			self.ui.__dict__['w_'+k].clicked.connect(self._build_command)
 		self._build_command()
 
 	def accept(self):
@@ -47,7 +47,7 @@ class Dialog(QtGui.QDialog):
 	def getOptions(self):
 		result = {}
 		for k in FLAGS:
-			result[k] = qth.getValue(self.ui.__dict__['submit_'+k])
+			result[k] = qth.getValue(self.ui.__dict__['w_'+k])
 		return result
 
 	def _build_command(self):
@@ -112,18 +112,28 @@ def submit_cache(entities, options=None, widget=None, show_dialog=True, env=None
 
 def _build_command(projectname, shitBalls, options, env):
 	flags = [x for x in FLAGS if options.get(x)]
-	argstring = '-' + (' -'.join(flags)) if flags else ''
+	argstring = '--' + (' --'.join(flags)) if flags else ''
 
 	commands = []
 	for scenePath, shots in sorted(shitBalls.items()):
 		submitscript = (r'{MAIN_SCRIPTDIR}\qcache\qcache-{QCACHE_VERSION}'
-		                r'\scripts\submit_cache.py').format(**env)
+		                r'\qcache\submit\submit_cache_to_qube.py').format(**env)
 		#submitscript = "S:\pipeline\qscripts\qcache\qcache_1.6.2\scripts\submit_cache.py"
 		if not os.path.exists(submitscript):
 			raise OSError("%s could not be found. Can't submit cache")
+		cmd = [r'c:\python27\python.exe',
+		       submitscript,
+		       #'--project ' + projectname,
+		       '--shots ' + ' '.join(shots),
+		       '--animfile ' + scenePath,
+		       ]
+
+		if not os.path.exists(submitscript):
+			raise OSError("%s could not be found. Can't submit cache")
 		cmd = (r'c:\python27\python.exe {submitscript}'
-		       ' -qscripts "{QSCRIPTS_PATH}" -qcache "{QCACHE_VERSION}"'
-		       ' -project {project} -shots "{shots}" {flags} "{scene} "'
+		       ' --shots "{shots}"'
+			   ' --animfile "{scene}"'
+			   ' {flags} '
 	           ).format(
 	               submitscript = submitscript,
 		           project = projectname,
@@ -133,6 +143,7 @@ def _build_command(projectname, shitBalls, options, env):
 		           **env)
 		commands.append(str(cmd))
 	return commands
+
 
 def _do_submit(commands):
 	output = []
@@ -160,4 +171,5 @@ if __name__=='__main__':
 	               'id': 40407,
 	               'projectname': u'sabeltann'}],
 				 widget = None,
+				 show_dialog=True,
 	             options = {'cache': True, 'cloth': False})
