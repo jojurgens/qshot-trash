@@ -39,8 +39,8 @@ class Dialog(QtGui.QDialog):
 		options = self.getOptions()
 		if options.values()==[False, False, False]:
 			QtGui.QMessageBox.information(self, "Nah, that's not enough",
-		                                  "Eable at least one option",
-		                                  QtGui.QMessageBox.Ok)
+										  "Eable at least one option",
+										  QtGui.QMessageBox.Ok)
 			return
 		super(Dialog, self).accept()
 
@@ -69,14 +69,14 @@ def submit_cache(entities, options=None, widget=None, show_dialog=True, env=None
 		# fixme 2019-08-30: optionally resolve seq from shot, or fetch seqs here,
 		#                   if not included in entity dict
 		QtGui.QMessageBox.information(widget, 'Nope, sorry',
-		                              'Can only submit cache for one sequence at a time',
-		                              QtGui.QMessageBox.Ok)
+									  'Can only submit cache for one sequence at a time',
+									  QtGui.QMessageBox.Ok)
 		return
 	projectname = entities[0]['project']['code']
 
 	if not env:
 		env = qshot.core.support.Environment.get('maya', projectname,
-		                                         very_stupid_maya_qshot_hack=True)
+												 very_stupid_maya_qshot_hack=True)
 		env = os.environ.data.copy()
 		qshot.core.support.Environment.restore()
 
@@ -117,30 +117,23 @@ def _build_command(projectname, shitBalls, options, env):
 	commands = []
 	for scenePath, shots in sorted(shitBalls.items()):
 		submitscript = (r'{MAIN_SCRIPTDIR}\qcache\qcache-{QCACHE_VERSION}'
-		                r'\qcache\submit\submit_cache_to_qube.py').format(**env)
+						r'\qcache\submit\submit_cache_to_qube.py').format(**env)
 		#submitscript = "S:\pipeline\qscripts\qcache\qcache_1.6.2\scripts\submit_cache.py"
-		if not os.path.exists(submitscript):
-			raise OSError("%s could not be found. Can't submit cache")
-		cmd = [r'c:\python27\python.exe',
-		       submitscript,
-		       #'--project ' + projectname,
-		       '--shots ' + ' '.join(shots),
-		       '--animfile ' + scenePath,
-		       ]
 
 		if not os.path.exists(submitscript):
 			raise OSError("%s could not be found. Can't submit cache")
+
 		cmd = (r'c:\python27\python.exe {submitscript}'
-		       ' --shots "{shots}"'
+			   ' --shots "{shots}"'
 			   ' --animfile "{scene}"'
 			   ' {flags} '
-	           ).format(
-	               submitscript = submitscript,
-		           project = projectname,
-	               shots =  ' '.join(shots),
-	               flags = argstring,
-	               scene = scenePath,
-		           **env)
+			   ).format(
+				   submitscript = submitscript,
+				   project = projectname,
+				   shots =  ','.join(shots),
+				   flags = argstring,
+				   scene = scenePath,
+				   **env)
 		commands.append(str(cmd))
 	return commands
 
@@ -157,19 +150,19 @@ def _do_submit(commands):
 if __name__=='__main__':
 	qapp = QtGui.QApplication([])
 	submit_cache([{'code': u'q666.0_s001.0',
-	               'seqname': 'q666.0',
-	               'entity_type': 'Shot',
-	               'project': qshot.config.default_projects['sabeltann'],
-	               'scenename': 'q666.0_anim.ma',
-	               'id': 40406,
-	               'projectname': u'sabeltann'},
-	              {'code': u'q666.0_s002.0',
-	               'seqname': 'q666.0',
-	               'scenename': 'q666.0_anim.ma',
-	               'project': qshot.config.default_projects['sabeltann'],
-	               'entity_type': 'Shot',
-	               'id': 40407,
-	               'projectname': u'sabeltann'}],
+				   'seqname': 'q666.0',
+				   'entity_type': 'Shot',
+				   'project': qshot.config.default_projects['sabeltann'],
+				   'scenename': 'q666.0_anim.ma',
+				   'id': 40406,
+				   'projectname': u'sabeltann'},
+				  {'code': u'q666.0_s002.0',
+				   'seqname': 'q666.0',
+				   'scenename': 'q666.0_anim.ma',
+				   'project': qshot.config.default_projects['sabeltann'],
+				   'entity_type': 'Shot',
+				   'id': 40407,
+				   'projectname': u'sabeltann'}],
 				 widget = None,
 				 show_dialog=True,
-	             options = {'cache': True, 'cloth': False})
+				 options = {'cache': True, 'cloth': False})
