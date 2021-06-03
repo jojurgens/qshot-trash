@@ -243,7 +243,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		pen = TEXTCOLORS['daysRemainingPen']
 		for k in ('bid_days','days_adjust','worked','remaining',
 				  'worked_total_days', 'remain_total_days'):
-			if task[k] is None:
+			if task.get(k) is None:
 				task[k] = 0
 
 		BID, ADJUST, WORKED, REMAIN= (task['bid_days'], task['days_adjust'],

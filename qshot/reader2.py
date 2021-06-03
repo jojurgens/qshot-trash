@@ -215,11 +215,11 @@ def get_seqnames(project, task_status='',
 	if order_by not in ('code', 'name', '', None):
 		columns.append(getattr(Q, order_by))
 
-	seq_query = Q.query(*columns).filter(Q.project_id==project_id)
+	seq_shot_query = Q.query(*columns).filter(Q.project_id==project_id)
 	if not show_omit:
-		seq_query = seq_query.filter(m.or_(Q.status!='omt', Q.status==None))
+		seq_shot_query = seq_shot_query.filter(m.or_(Q.status!='omt', Q.status==None))
 
-	seqs = api.execute_query(sqh.format_query(seq_query),
+	seqs = api.execute_query(sqh.format_query(seq_shot_query),
 	                         query_name = 'q::reader.get_seqnames')
 
 	if task_status and task_status!='all':
@@ -269,7 +269,6 @@ def _fetch_linked_tasks(link_type,
                         caller = '',
                         prnt = False,
                         _return_locals = False):
-
 	# used by EntityGrid._load_progressively()
 	tm = time.time()
 	if not entity_list:
@@ -305,6 +304,8 @@ def _fetch_linked_tasks(link_type,
 		columns = ('id, code, step, status, usernames, %s, status_changed,'
 		           ' status_changed_by, _note_count, projectname,'
 		           ' bid_days, days_adjust, remaining, worked') % link_id_column
+		if link_type=='Shot':
+			columns += ', sequence_id'
 		if qshot._SYLVIAS_HACK:
 			columns += ', bid2'
 
@@ -341,15 +342,18 @@ def _fetch_linked_tasks(link_type,
 	if prnt:
 		print('* Linked tasks query', round(time.time()-tm, 3))
 
-	taskwork_query = ('SELECT id, hours, comment, username, date, task_id'
-					  ' FROM TaskWork WHERE task_id IN %s'
-					  % unicode(tuple([int(t['id']) for t in tasks])))
-	taskworklist = api.execute_query(taskwork_query,
-									 query_name = 'q::reader._fetch_linked_tasks #32627')
-	taskworks = {}
-	for tw in taskworklist:
-		taskworks.setdefault(tw['task_id'], [])
-		taskworks[tw['task_id']].append(tw)
+	if link_type in ('Sequence', 'Asset'):
+		taskwork_query = ('SELECT id, hours, comment, username, date, task_id'
+						  ' FROM TaskWork WHERE task_id IN %s'
+						  %  ', '.join([str(t['id']) for t in tasks]))
+		taskworklist = api.execute_query(taskwork_query,
+										 query_name = 'q::reader._fetch_linked_tasks #32627')
+		taskworks = {}
+		for tw in taskworklist:
+			taskworks.setdefault(tw['task_id'], [])
+			taskworks[tw['task_id']].append(tw)
+	else:
+		shots_seqs, taskworks = _get_seqs_shots(tasks)
 
 	tasks_by_entity = {}
 	entity_list = dict((x['id'],x) for x in entity_list)
@@ -373,7 +377,16 @@ def _fetch_linked_tasks(link_type,
 		    link_type.lower()+'name': parent_entity['code'], # shotname, seqname, assetname etc
 		    #'------891st34---'+link_type.lower(): parent_entity # shot, sequence, asset, etc
 		})
-		task_timelogs = taskworks.get(t['id'], [])
+		if t['link_type'] in ('Asset', 'Sequence'):
+			task_timelogs = taskworks.get(t['id'], [])
+		else:
+			# The timelogs are linked to sequence tasks, while here we're dealing
+			# with tasks linked to shots. We need to find all corresponding shot
+			# tasks for shots in each sequence
+			sequence_id = shots_seqs[t['shot_id']] # dict saved above of shots/seqs
+			key = (sequence_id, t['step'])
+			task_timelogs = taskworks.get(key, [])
+
 		t.update(_merge_taskwork_data(t, task_timelogs))
 
 		tasks_by_entity.setdefault(parent_entity['id'], [])
@@ -398,20 +411,77 @@ def _fetch_linked_tasks(link_type,
 		}
 	return result
 
+
+def _get_seqs_shots(tasks):
+	# taskworks are linked to seqs, so we need an extra query here, damnit
+	steps = list(set(t['step'] for t in tasks))
+	shot_ids = list(set(t['shot_id'] for t in tasks))
+
+	# I'm too busy and lazy to do this with a join query at the moment
+	# so first get the seqs that these shots
+	seq_shot_query = ('SELECT sequence_id, id FROM Shot WHERE id IN (%s)'
+					  % ', '.join(map(str, shot_ids)))
+	seqs_shots = api.execute_query(seq_shot_query)
+	seq_ids = list(set([str(s['sequence_id']) for s in seqs_shots]))
+	shots_seqs = {s['id']: s['sequence_id'] for s in seqs_shots}
+
+	# Then get the seq tasks, since timelogs are connected to the seq tasks,
+	# not the shot tasks that we are dealing with here
+	#taskwork_query = ("SELECT id, hours, comment, username, date, task_id"
+	#				  " FROM TaskWork WHERE sequence_id IN (%s) AND step IN ('%s')"
+	#				  %  (", ".join(seq_ids), "', '".join(steps)))
+	seqtask_query = ("SELECT id FROM task"
+					 " WHERE sequence_id IN (%s) AND step IN ('%s')"
+					  %  (", ".join(seq_ids), "', '".join(steps)))
+	seqtasks = api.execute_query(seqtask_query,
+								 query_name = 'q::reader._fetch_linked_tasks #32628')
+
+	taskwork_query = ("SELECT tw.id, tw.hours, tw.comment, tw.username, tw.date,"
+					  " tw.task_id, tw.groupname, tw.step, tw.code, t.sequence_id"
+					  " FROM TaskWork AS tw, Task AS t"
+					  " WHERE tw.task_id=t.id AND task_id IN (%s)"
+					  %  ', '.join([str(t['id']) for t in seqtasks]))
+	seq_timelogs = api.execute_query(taskwork_query,
+									 query_name = 'q::reader._fetch_linked_tasks #32627')
+
+	taskworks = {}
+	for tl in seq_timelogs:
+		key = (tl['sequence_id'], tl['step'])
+		taskworks.setdefault(key, [])
+		taskworks[key].append(tl)
+
+	return shots_seqs, taskworks
+
+
 def _merge_taskwork_data(t, task_timelogs):
 	worked1 = (t['worked'] or 0) * 7.5
-	worked2 = sum([(tw['hours'] or 0) for tw in task_timelogs])
-	remain2_days = (t['bid_days'] or 0) + (t['days_adjust'] or 0) - ((worked1 + worked2) / 7.5)
-	return {
-		'timelogs':     task_timelogs,
-		'worked1_hours': worked1,
-		'worked2_hours': worked2,
-		'worked1_days': worked1 / 7.5,
-		'worked2_days': worked2 / 7.5,
-		'worked_total_hours': worked1 + worked2,
-		'worked_total_days': (worked1 + worked2) / 7.5,
-		'remain_total_hours': remain2_days * 7.5,
-		'remain_total_days': remain2_days}
+	if 1:#task_timelogs:
+		worked2 = sum([(tw['hours'] or 0) for tw in task_timelogs])
+		remain2_days = (t['bid_days'] or 0) + (t['days_adjust'] or 0) - ((worked1 + worked2) / 7.5)
+		values = {
+			'timelogs':     task_timelogs,
+			'worked1_hours': worked1,
+			'worked2_hours': worked2,
+			'worked1_days': worked1 / 7.5,
+			'worked2_days': worked2 / 7.5,
+			'worked_total_hours': worked1 + worked2,
+			'worked_total_days': (worked1 + worked2) / 7.5,
+			'remain_total_hours': remain2_days * 7.5,
+			'remain_total_days': remain2_days}
+	##else:
+	##	worked2 = worked1
+	##	remain2_days = (t['remaining'] or 0)# / 7.5
+	##	values = {
+	##		'timelogs':     task_timelogs,
+	##		'worked1_hours': worked1,
+	##		'worked2_hours': worked2,
+	##		'worked1_days': worked1 / 7.5,
+	##		'worked2_days': worked2 / 7.5,
+	##		'worked_total_hours': worked1 + worked2,
+	##		'worked_total_days': (worked1 + worked2) / 7.5,
+	##		'remain_total_hours': remain2_days * 7.5,
+	##		'remain_total_days': remain2_days}
+	return values
 
 def _fetch_more_taskdata(task_id):
 	# called by task_summary.task_summary() > task_tooltip
