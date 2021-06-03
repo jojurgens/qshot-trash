@@ -44,11 +44,11 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 																	'hidden': QCLOCK_HACK}),
 			('custom_task',  '',             'bool',       True,   {'hidden':True}),
 
-			('worked2',      'Hours',        'float',      True,   {'hidden': not QCLOCK_HACK, 'private': not QCLOCK_HACK}),
 			('bid_days',     'Bid',          'float',      True,   {'hidden': QCLOCK_HACK, 'cellDelegateClass': FunkyDelegate}),
 			('days_adjust',  'Adjust',       'float',      True,   {'hidden': QCLOCK_HACK, }),
-			('worked',       'Worked',       'float',      True,   {'hidden': QCLOCK_HACK, }),
-			('remaining',    'Remain',       'float',      True,   {'hidden': QCLOCK_HACK, 'cellDelegateClass': FunkyDelegate}),
+			# Disabled until updated for QClock:
+			#('worked',       'Worked',       'float',      True,   {'hidden': QCLOCK_HACK, }),
+			#('remaining',    'Remain',       'float',      True,   {'hidden': QCLOCK_HACK, 'cellDelegateClass': FunkyDelegate}),
 
 			('status_changed_by', '',        'str',        False,  {'hidden':QCLOCK_HACK}),
 			('status_changed',    '',        'date',       False,  {'hidden':QCLOCK_HACK, 'width':75}),

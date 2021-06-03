@@ -1,4 +1,4 @@
-from __future__ import print_function
+from __future__ import print_function, division
 import datetime as dt
 import time
 import qshot
@@ -16,6 +16,7 @@ from qshot import loggers
 
 _THIS_WEEK = timedate.get_days_in_week()
 _NEXT_WEEK = timedate.get_days_in_week(offset=1)
+_TODAY = dt.datetime.now()
 
 TASK_DISPLAY = {
     'show_all_tasks': False,
@@ -42,7 +43,7 @@ def is_this_week(date):
 if 1:
 
 	def __getSortValue2019(self, what, default=''):
-		_DEBUG = {'ID': self._rowSourceData.get('ID'),
+		_DEBUG = {'ID': self._rowSourceData.gets('ID'),
 				  'colName': self.colName,
 				  'value': self.value,
 				  'value_display': self.__dict__.get('value_display', '<NOT SET>')}
@@ -162,63 +163,67 @@ class TaskSummaryColumn(qgrid_columns.Column):
 class TaskHtmlTooltip(object):
 	#SUMMARY_HTML = {
 	_htmlBasic = u'''
-	    `table border="0"^
-	    `tr^{tdr}{f}Artist: {/f}`/td^`td^ {usernames}`/td^`/tr^
-	    `tr^{tdr}{f}Status: {/f}`/td^`td^ {status_icon} {status_name} `/td^`/tr^
-	    `tr^{tdr}{f}Status Changed: {/f}`/td^`td^{status_changed_str} `/td^`/tr^
-	    `/table^'''
+	    <table border="0">
+	    <tr>{tdr}{f}Artist: {/f}</td><td> {usernames}</td></tr>
+	    <tr>{tdr}{f}Status: {/f}</td><td> {status_icon} {status_name} </td></tr>
+	    <tr>{tdr}{f}Status Changed: {/f}</td><td>{status_changed_str} </td></tr>
+	    </table>'''
 
 	_htmlSummary = u'''
-	    `table border="0"^
-	    `tr^{tdr}{f}Artist: {/f}`/td^`td^ {usernames}`/td^`/tr^
-	    `tr^{tdr}{f}Status: {/f}`/td^`td^ {status_icon} {status_name} `/td^`/tr^
-	    `tr^{tdr}{f}Status Changed: {/f}`/td^`td^{status_changed_str} `/td^`/tr^
-	    `!-- xxx --^
-
-	    `tr^{tdr}{f}Bid: {/f}`/td^`td^ {bid_days:.1f} days`/td^`/tr^
-	    `tr^{tdr}{f}Adjust: {/f}`/td^`td^ {days_adjust:.1f} days`/td^`/tr^
-	    `tr^{tdr}{f}Worked: {/f}`/td^`td^ {worked:.1f} days`/td^`/tr^
-	    `tr^{tdr}{f}Remaining: {/f}`/td^`td^ {remaining:.1f} days`/td^`/tr^
-	    `/table^'''
-	## `tr^{tdr}{f}Start Date: {/f}`/td^`td^ {start_date_pretty}`/td^`/tr^
-	## `tr^{tdr}{f}Due Date: {/f}`/td^`td^ {due_date_pretty}`/td^`/tr^
+	    <table border="0">
+	    <tr>{tdr}{f}Artist: {/f}</td><td> {usernames}</td></tr>
+	    <tr>{tdr}{f}Status: {/f}</td><td> {status_icon} {status_name} </td></tr>
+	    <tr>{tdr}{f}Status Changed: {/f}</td><td>{status_changed_str}</td></tr>
+	    <tr>{tdr}{f}Bid: {/f}</td><td> {bid_days:.1f} days</td></tr>
+	    <tr>{tdr}{f}Adjust: {/f}</td><td> {days_adjust:.1f} days</td></tr>
+	    <tr>{tdr}{f}Worked: {/f}</td><td> {worked_total_days:.1f} days</td></tr>
+	    <tr>{tdr}{f}Remaining: {/f}</td><td> {remain_total_days:.1f} days</td></tr>
+	    <tr><td><td>
+	    <tr>{tdr}{f}worked1_hours: {/f}</td><td> {worked1_hours:.1f}</td></tr>
+	    <tr>{tdr}{f}worked1_days: {/f}</td><td> {worked1_days:.1f} </td></tr>
+	    <tr>{tdr}{f}worked2_hours: {/f}</td><td> {worked2_hours:.1f}</td></tr>
+	    <tr>{tdr}{f}worked2_days: {/f}</td><td> {worked2_days:.1f} </td></tr>
+	    <tr>{tdr}{f}worked_total_hours: {/f}</td><td> {worked_total_hours:.1f} </td></tr>
+	    <tr>{tdr}{f}worked_total_days: {/f}</td><td> {worked_total_days:.1f} </td></tr>
+	    <tr>{tdr}/td><td> </td></tr>
+	    <tr>{tdr}{f}remain2_hours: {/f}</td><td> {remain_total_hours:.1f} </td></tr>
+	    <tr>{tdr}{f}remain2_days: {/f}</td><td> {remain_total_days:.1f} </td></tr>
+	    </table>'''
+	## <tr>{tdr}{f}Start Date: {/f}</td><td> {start_date_pretty}</td></tr>
+	## <tr>{tdr}{f}Due Date: {/f}</td><td> {due_date_pretty}</td></tr>
+	# Some extra debug stuff while switching to QClock
 
 	_htmlStatusRow = """
-	    `tr^ `!-- 939fje --^
-	        `td align=right^
-	            `b^{status_name}`/b^ {status_icon}
-	        `/td^
-	        `td^
+	    <tr> <!-- 939fje -->
+	        <td align=right>
+	            <b>{status_name}</b> {status_icon}
+	        </td>
+	        <td>
 	            - {percent}% ({shot_count} {shotsss})
-	        `/td^
-	    `/tr^"""
-
-	_htmlSomething = """
-	    `tr^{tdr}{f}Status Changed: {/f}`/td^`td^{status_changed_str} `/td^`/tr^
-	    `tr^{tdr}{f}Days:        {/f}`/td^`td^ {worked:.1f}      `/td^`/tr^
-	    `tr^{tdr}{f}Actual Days: {/f}`/td^`td^ {actual_days:.1f} {/td}`/tr^
-	    `tr^{tdr}{f}From:        {/f}`/td^`td^ {start}       `/td^`/tr^
-	    `tr^{tdr}{f}To:          {/f}`/td^`td^ {end}         `/td^`/tr^
-	    """
+	        </td>
+	    </tr>"""
 
 	def task_summary(self, task, webpage=False):
 		if not task:
 			return ''
 		if '_metadata' not in task:
+			# Fetch more data from db. SInce tis only happems when user hovers a
+			# cell, it won't add much overhead
 			task.update(read._fetch_more_taskdata(task['id']))
+
 		if 'metadata' not in task:
 			if task['_metadata']:
 				try:
 					task['metadata'] = eval(task['_metadata']) # security risk, woohoo
 				except:
 					task['metadata'] = None
-					# report_error here
 			else:
 				task['metadata'] = None
 
+		# `data` will contain a copy of all task data, as well as other stuff that we'll use
+		# when formatting the html templates
 		data = task.copy()
 		metadata = task['metadata']
-		data.update(qshot.gui.info.TAGS)
 		for k in ('bid_days', 'days_adjust', 'worked', 'remaining'):
 			if data[k] is None:
 				data[k] = 0
@@ -226,16 +231,14 @@ class TaskHtmlTooltip(object):
 		data['status_icon'] = qicons.getStatusIcon(data['status'], webpage)
 		data['status_name'] = config_tasks.STATUSES.get(data['status']).name
 
-		html = ''
 		if data['status_changed']:
 			##statchanged = prdate.task_summary_pretty_date(data['status_changed'], '%b %d')[0].replace('\n','<br>')
-			if data['status_changed'].year==2019: # dont forget to fix this!
-				formatting = '%b %d, %H:%M'
+			if (_TODAY - data['status_changed']).days < 7:
+				formatting = '%A, %b %d, %H:%M'
+			elif data['status_changed'].year == _TODAY.year:
+				formatting = '%b %d'
 			else:
 				formatting = '%b %d, %Y - %H:%M'
-			# @timeago-mess
-			#data['status_changed_str'] = '%s (%s)' % (data['status_changed'].strftime(formatting),
-			#                                          timedate.time_ago(data['status_changed']))
 			data['status_changed_str'] = '%s' % data['status_changed'].strftime(formatting)
 			if data['status_changed_by']:
 				data['status_changed_str'] += '<br>by %s' % data['status_changed_by']
@@ -245,22 +248,38 @@ class TaskHtmlTooltip(object):
 		else:
 			data['status_changed_str'] = ''
 
-		if not metadata: # , 'start_date', 'due_date'
-			# Basic tooltip
+		if not task['metadata']: # , 'start_date', 'due_date'
+			# Use only basic tooltip template, sine we don't have any metadata to inject
 			html = self._htmlBasic
 		else:
 			html = self._htmlSummary
-			if 'summary' in metadata:
-				if len(metadata['summary'])>1:
-					html += '`tr^{tdr}{f}All Artists:{/f}`/td^`td^'
-					for entry in metadata['summary']:
-						html += '{user} ({days:.1f} days)`br^'.format(**entry)
-			if 'days' in metadata:# and qshot.DEV:
-				html += '</table><br><br><b>Tripletex entries:</b><br>'
-				for d in metadata['days']:
-					html += '{date}, {user}: {hours:.1f} hr<br>'.format(**d)
+			# Show combined work per artist. Need to combine Tripletex and Qclock here
+			##if 'summary' in metadata:
+			##	if len(metadata['summary'])>1:
+			##		html += '<tr>{tdr}{f}All Artists:{/f}</td><td>'
+			##		for entry in metadata['summary']:
+			##			html += '{user} ({days:.1f} days)<br>'.format(**entry)
+            ##
 		if qshot.DEBUGMODE:
-			html += '`font color=grey^#akk71` id: %s/font^' % task['id']
+			if task['metadata']:
+				if 'days' in task['metadata']:# and qshot.DEV:
+					html += '</table><br><br><b>Tripletex entries:</b><br>'
+					for d in task['metadata']['days']:
+						html += '{date}, {user}: {hours:.1f} hr<br>'.format(**d)
+
+			if task.get('timelogs'):
+				html += '<br><b>Qclock entries:</b><br>'
+				for d in task['timelogs']:
+					d['commentstr'] = ' - %s' % d['comment'] if d['comment'] else ''
+					html += '{date}, {username}: {hours:.1f} hr{commentstr}<br>'.format(**d)
+
+			if task.get('worked2_days') and task['worked']:
+				# Show QCLock and Tripletex total when we have both
+				html += '<tr>{tdr}{f}QClock days: {/f}</td><td>{worked2_days:.1f} </td></tr>'
+				if task.get('worked'):
+					html += '<tr>{tdr}{f}Tripletex days: {/f}</td><td>{worked:.1f} </td></tr>'
+
+				##html += '<font color=grey>#akk71< id: %s/font>' % task['id']
 
 		status_rows = []
 		if not webpage:
@@ -276,25 +295,10 @@ class TaskHtmlTooltip(object):
 					status_rows.append(self._htmlStatusRow.format(**locals()))
 
 		if status_rows:
-			statuses = '`table^'+' '.join(status_rows)+'`/table^'
-			html += '`hr>' + statuses
+			statuses = '<table>'+' '.join(status_rows)+'</table>'
+			html += '<hr>' + statuses
 
+		data.update(qshot.gui.info.TAGS) # html hack
 		tooltip = html.format(**data)
-		tooltip = tooltip.replace('`','<').replace('^','>')
 		tooltip = tooltip.replace('.0 ', ' ')
-		##if qshot.DEV:
-		##	import cgi
-		##	tooltip =  '%s<pre>%s</pre>' % (tooltip, cgi.escape(tooltip))
 		return tooltip
-
-	def _prettydate(self, text):
-		if isinstance(text, dt.date):
-			# Python is stupid: date has no `to datetime` method
-			text = dt.datetime.combine(text, dt.datetime.min.time())
-			return text.strftime('%b %d, %Y')
-		if isinstance(text, dt.datetime):
-			return text.strftime('%b %d, %Y')
-		elif text:
-			date = dt.datetime.strptime(text, '%Y-%m-%d')
-			return date.strftime('%b %d, %Y')
-		return ''

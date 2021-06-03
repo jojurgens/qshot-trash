@@ -1360,10 +1360,9 @@ class Task(_b.EntityBase, DeclarativeBase,
 	worked      = sq.Column(sq.Float, nullable=True)
 	remaining   = sq.Column(sq.Float, nullable=True)
 
-	if qshot._SYLVIAS_HACK:
-		bid2        = sq.Column(sq.Float, default=0)
+##	bid2        = sq.Column(sq.Float, default=0) # qshot._SYLVIAS_HACK
 ##	bid_adjust2  = sq.Column(sq.Float, default=0)
-	worked2      = sq.Column(sq.Float, default=0)
+##	worked2      = sq.Column(sq.Float, default=0)
 ##	remaining2   = sq.Column(sq.Float, default=0)
 
 	priority    = sq.Column(sq.Integer, default=0)

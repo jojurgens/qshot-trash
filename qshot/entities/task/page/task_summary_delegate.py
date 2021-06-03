@@ -3,23 +3,16 @@ import os, time, sys
 import datetime
 import datetime as dt
 from random import randint
+
 import qshot
-import pprint
 from qshot.qt import QtGui, Qt, QtCore
 import qshot.icons2 as qicons
 import qshot.config as CONFIG
 import qshot.config._stupid_gui_config as CONFIG2
-from qshot.qt.color import Color2
 import qshot.qt.style.config.color as colorconf
-
-import qshot.config.tasks as config_tasks
 import qshot.lib.timedate as timedate
 import qshot.qgrid2 as qgrid
-import qshot.qgrid2.config as QGRID_CONFIG2
-import qshot.qgrid2.columns as qgrid_columns
 import qshot.qgrid2.delegates as qgrid_delegates
-import qshot.qgrid2.data as qgrid_data
-from qshot.qgrid2.delegates.delegates_base import TIMING
 
 
 from qshot import loggers
@@ -33,7 +26,7 @@ DONT_CREATE_IF_NO_TASK = False
 
 TASK_DISPLAY = {
     'show_all_tasks': False,
-    'paint_id_on_empty_tasks': qshot.DEV,
+    'paint_id_on_empty_tasks': False,
     'show_assigned_waiting': False,
     'show_unassigned_waiting': False,
     'show_assigned_omit': False,
@@ -78,7 +71,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		    'darkbg': {
 		        'grey':               QtGui.QColor(180,180,180),
 		        'text':               QtGui.QColor(220,220,220),
-		        'overdueTextColor':   QtGui.QColor(250,70,70),
+		        #'overdueTextColor':   QtGui.QColor(250,70,70),
 		        'daysRemainingPen':   QtGui.QPen(QtGui.QColor(180,180,180)),
 		        'errorPen':           QtGui.QPen(QtGui.QColor('yellow')),
 		        'overduePen':         QtGui.QPen(QtGui.QColor(250,70,70)),
@@ -101,19 +94,6 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		if item.isGroupingRow:
 			return self.paintGroupRow(painter, option, index)
 
-		if 'tasks' in CONFIG.DONT_PAINT_WHILE_MOUSE_DOWN:
-			# Scrolling can be slow because of time spent painting cells. This is just
-			# for testing how fast we can scroll with less paint
-			if 'maya2020' in sys.executable.lower():
-				mouseButtons = QtGui.QApplication.instance().mouseButtons()
-			else:
-				mouseButtons = QtGui.QApplication.instance().mouseButtons()
-				if mouseButtons != QtGui.QApplication.mouseButtons():
-					qshot.RAISE_HELL('I hate PySide2')
-			if mouseButtons == Qt.MiddleButton:
-				self.paintEmptyCell(painter, option, index, colConfig, r)
-				return
-
 		if not task:
 			self.paintEmptyCell(painter, option, index, colConfig, r)
 			return
@@ -128,7 +108,6 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		name_offset = 18
 		notes_new_line = 1230
 		bold = False
-		scheme = 'default'
 
 		# ---------------------------------------------------------------------
 		# PAINT USERNAME
@@ -262,42 +241,16 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 
 	def _paintDays(self, painter, option, task, r, TEXTCOLORS):
 		pen = TEXTCOLORS['daysRemainingPen']
-		keys = ('bid_days','days_adjust','worked','remaining')
-		##if qshot._SYLVIAS_HACK:
-		##	keys.append('bid2')
-		for k in keys:
+		for k in ('bid_days','days_adjust','worked','remaining',
+				  'worked_total_days', 'remain_total_days'):
 			if task[k] is None:
 				task[k] = 0
 
-		WHERE = 0 # debug
-		##if not qshot._SYLVIAS_HACK:
-		BID, ADJUST, WORKED = task['bid_days'], task['days_adjust'], task['worked']
-		REMAIN = task['remaining']
-		WHERE = 1
-		##else:
-		##	if qshot._REAL_BID:
-		##		BID, ADJUST, WORKED = task['bid_days'], task['days_adjust'], task['worked']
-		##		REMAIN = task['remaining']
-		##		WHERE = 2
-		##	else:
-		##		BID, ADJUST, WORKED = (task['bid2'] or task['bid_days'],
-		##			                   task['days_adjust'] or 0,
-		##			                   task['worked'] or 0)
-		##		REMAIN = BID + ADJUST - WORKED
-		##		WHERE = 3
-		#if BID + ADJUST != REMAIN:
-		#	print task['code'], 'remain', REMAIN, BID + ADJUST
+		BID, ADJUST, WORKED, REMAIN= (task['bid_days'], task['days_adjust'],
+									  task['worked'], task['remaining'])
 
-		##def number(value, suffix='', prefix=''):
-		##	if ('{0:.1f}'.format(value)).endswith('.0'):
-		##		text = str(int(value))
-		##	else:
-		##		text = '{0:.1f}'.format(value)
-		##		if value < 10:
-		##			text = '{0:.1f}'.format(value)
-		##		else:
-		##			text = str(int(value))
-		##	return text + suffix
+		WORKED = task['worked_total_days']
+		REMAIN = task['remain_total_days']
 
 		bid_text = ''
 		if BID:
@@ -315,6 +268,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 
 		REMAIN_ERROR = False
 		if BID and WORKED:
+			# check for some very old bug, probably gone by now
 			result = BID + ADJUST - WORKED # oops
 			stupid_decimals = round(result, 2) - round(REMAIN, 2)
 			if stupid_decimals > 0.1 or stupid_decimals < -0.1:
@@ -345,6 +299,8 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 	                     r.height() - 18,
 	                     Qt.AlignLeft|Qt.AlignTop, bid_text)
 
+	# Method for painting start and end dates on tasks. Currently not in use
+	"""
 	def _paintDates(self, painter, option, index, r, step, status, due, data=None):
 		if due:
 			datestr = qgrid.formatters.date_dataSetter(due)
@@ -400,7 +356,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		                 r.width() - 1,
 		                 r.height() - 2,
 				         Qt.AlignLeft|Qt.AlignTop, datestr)
-
+	"""
 
 	def createEditor(self, parent, option, index):
 		pass

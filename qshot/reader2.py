@@ -45,7 +45,7 @@
 			try:
 				if sequences:
 """
-from __future__ import print_function
+from __future__ import print_function, division
 import time
 import datetime as dt
 
@@ -283,9 +283,9 @@ def _fetch_linked_tasks(link_type,
 	if entity_list\
 	   and (isinstance(entity_list[0], dict)\
 	        or 'Entity' in unicode(entity_list[0])):
-		ids = [x['id'] for x in entity_list]
-	elif isinstance(entity_list[0], (int,long)):
-		ids = entity_list
+		ids = [int(x['id']) for x in entity_list]
+	elif isinstance(entity_list[0], (int, long)):
+		ids = map(int, entity_list)
 	else:
 		raise TypeError('entity_list must be dict, EntityList, list of entities or ids')
 
@@ -337,11 +337,19 @@ def _fetch_linked_tasks(link_type,
 	             ids = ','.join(map(str, ids)))
 	query = query.replace('\n \n','\n')
 	tm = time.time()
-	tasks = api.execute_query(query,
-	                          query_name = 'q::reader._fetch_linked_tasks #348239')
+	tasks = api.execute_query(query, query_name = 'q::reader._fetch_linked_tasks #348239')
 	if prnt:
 		print('* Linked tasks query', round(time.time()-tm, 3))
 
+	taskwork_query = ('SELECT id, hours, comment, username, date, task_id'
+					  ' FROM TaskWork WHERE task_id IN %s'
+					  % unicode(tuple([int(t['id']) for t in tasks])))
+	taskworklist = api.execute_query(taskwork_query,
+									 query_name = 'q::reader._fetch_linked_tasks #32627')
+	taskworks = {}
+	for tw in taskworklist:
+		taskworks.setdefault(tw['task_id'], [])
+		taskworks[tw['task_id']].append(tw)
 
 	tasks_by_entity = {}
 	entity_list = dict((x['id'],x) for x in entity_list)
@@ -365,6 +373,8 @@ def _fetch_linked_tasks(link_type,
 		    link_type.lower()+'name': parent_entity['code'], # shotname, seqname, assetname etc
 		    #'------891st34---'+link_type.lower(): parent_entity # shot, sequence, asset, etc
 		})
+		task_timelogs = taskworks.get(t['id'], [])
+		t.update(_merge_taskwork_data(t, task_timelogs))
 
 		tasks_by_entity.setdefault(parent_entity['id'], [])
 		tasks_by_entity[parent_entity['id']].append(t)
@@ -387,6 +397,21 @@ def _fetch_linked_tasks(link_type,
 
 		}
 	return result
+
+def _merge_taskwork_data(t, task_timelogs):
+	worked1 = (t['worked'] or 0) * 7.5
+	worked2 = sum([(tw['hours'] or 0) for tw in task_timelogs])
+	remain2_days = (t['bid_days'] or 0) + (t['days_adjust'] or 0) - ((worked1 + worked2) / 7.5)
+	return {
+		'timelogs':     task_timelogs,
+		'worked1_hours': worked1,
+		'worked2_hours': worked2,
+		'worked1_days': worked1 / 7.5,
+		'worked2_days': worked2 / 7.5,
+		'worked_total_hours': worked1 + worked2,
+		'worked_total_days': (worked1 + worked2) / 7.5,
+		'remain_total_hours': remain2_days * 7.5,
+		'remain_total_days': remain2_days}
 
 def _fetch_more_taskdata(task_id):
 	# called by task_summary.task_summary() > task_tooltip
@@ -460,10 +485,10 @@ def shot_fetch_assets(shots, callback):
 	track_by_seq = dconf.track_shot_asset_by_seq.getbool(shots[0]['projectname'])
 	tm = time.time()
 	if track_by_seq:
-		ids = ','.join([str(x['sequence_id']) for x in shots])
+		ids = ','.join([unicode(x['sequence_id']) for x in shots])
 		querystr =  _SEQ_ASSET_QUERY % ids
 	else:
-		ids = ','.join([str(x['id']) for x in shots])
+		ids = ','.join([unicode(x['id']) for x in shots])
 		querystr =  _SHOT_ASSET_QUERY % ids
 
 	result = api.execute_query(querystr)#, inject={'entitytype': 'Asset'})
@@ -497,7 +522,7 @@ def shot_fetch_assets(shots, callback):
 def shot_fetch_slates(shots, callback):
 	track_by_seq = dconf.track_shot_asset_by_seq.getbool(shots[0]['projectname'])
 	tm = time.time()
-	ids = ','.join([str(x['id']) for x in shots])
+	ids = ','.join([unicode(x['id']) for x in shots])
 	querystr =  """
 SELECT Shot.id AS "Shot.id",
        Slate_1.id AS "id",
@@ -528,7 +553,7 @@ WHERE Shot.retired = 0
 	callback(linked)
 
 def asset_fetch_shotcount(projectname, assets, callback):
-	ids = ','.join([str(x['id']) for x in assets])
+	ids = ','.join([unicode(x['id']) for x in assets])
 	tm = time.time()
 	if dconf.track_shot_asset_by_seq.getbool(projectname):
 		query = """
@@ -569,10 +594,11 @@ def asset_fetch_shotcount(projectname, assets, callback):
 
 	typestr = 'seq' if projectname in ('elias','knutsen') else 'shot'
 	for id, shotcount in result['shot_count'].items():
+		fps = assets[0]['project']['fps'] or qshot.constants.FPS_DEFAULT
 		if result['frames'][id] > 3600:
-			length = '{0:.1f} min'.format((float(result['frames'][id]) / 24) / 60)
+			length = '{0:.1f} min'.format((result['frames'][id] / fps) / 60)
 		else:
-			length = '{0:01d} sec'.format(result['frames'][id] / 24)
+			length = '{0:01d} sec'.format(result['frames'][id] // fps)
 
 		result['shotcount_text'][id] = '%i %s%s\n%s' % (shotcount, typestr,
 		                                                '' if shotcount==1 else 's',
