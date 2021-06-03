@@ -7,6 +7,7 @@ from sync_hours_helpers import _log1, _log2, _log3, _log_error, _log_warn
 
 CURSOR = None
 CONNECTION = None
+TEST_DATABASE = True
 
 class Credentials(object):
 	@classmethod
@@ -20,6 +21,8 @@ class Credentials(object):
 
 	@classmethod
 	def fm(cls):
+		if TEST_DATABASE:
+			raise RuntimeError('use TEST_DATABASE')
 		ip = "10.40.10.1"
 		user = "qa_filemaker_jo"
 		pw = "j0k3RKhy10eEvpfinTE4rqsL"
@@ -28,19 +31,27 @@ class Credentials(object):
 
 	@classmethod
 	def fm_test(cls):
-		raise RuntimeError('slkdlsdlskldkd')
+		if not TEST_DATABASE:
+			raise RuntimeError('not use TEST_DATABASE')
 		ip = "10.40.10.1"
 		user = "qa_filemaker_jo"
 		pw = "j0k3RKhy10eEvpfinTE4rqsL"
 		db = 'qa_filemaker_dev'
 		return [ip, user, pw, db]
 
+	@classmethod
+	def default(cls):
+		if TEST_DATABASE:
+			return cls.fm_test()
+		else:
+			return cls.fm()
+
 def connect_fm():
 	tm = time.time()
 	global CURSOR, CONNECTION
 	CONNECTION = MySQLdb.connect(cursorclass=MySQLdb.cursors.DictCursor,
 	                             charset="utf8",
-	                             *Credentials.fm())
+	                             *Credentials.default())
 
 	CURSOR = CONNECTION.cursor()
 	_log2('Filemaker: Connected in {:.2f} seconds'.format(time.time()-tm))
@@ -129,37 +140,8 @@ def get_activities(project_id=None, step_actitivies=None, entity_type='',
 														ac['step_obj'].weight])
 	return activities
 
-if __name__=='__main__':
-	get_activities(project_id=138, step_actitivies=True, sort_steps=True)
 
-"""
-id	project_id	NAME	TYPE	step	qs_entity_type	qs_asset_type	qs_step
-559	138	CHAR: CLOTH	animasjon	cloth
-296	191	CHAR: DRAPE	animasjon	cloth
-125	208	CHAR: FUR	animasjon	groom
-293	191	CHAR: GROOM	animasjon	groom
-113	208	CHAR: LOOK	animasjon	look	Asset	char	look
-110	208	CHAR: MODEL	animasjon	model	Asset	char	model
-116	208	CHAR: RIG	animasjon	rig
-122	208	CHAR: SHAPES	animasjon	shapes
-317	191	PROP: LOOK	animasjon	look
-191	205	PROP: MODEL	animasjon	model
-586	138	PROP: MODEL PREVIZ	animasjon	model
-320	191	PROP: RIG	animasjon	rig
-305	191	SET: LOOK	animasjon	look
-302	191	SET: MODEL	animasjon	model
-574	138	SET: MODEL PREVIZ	animasjon	model
-308	191	SET: RIG	animasjon	rig
-311	191	SET: SETDRESS	animasjon	setdress
-
-107	208	SEQ: ANIM	animasjon	anim
-1014	320	SEQ: ASSET SIM	animasjon	assfx
-188	205	SEQ: COMP	animasjon	comp
-853	140	SEQ: LAYOUT	animasjon	layout
-119	208	SEQ: LIGHT	animasjon	ligh
-
-"""
-def set_qshot_values():
+def __set_qshot_values():
 	shitballs = [
 		('CHAR: MODEL',  'Asset',    'char', 'model'),
 		#CHAR MODEL
@@ -202,33 +184,5 @@ def set_qshot_values():
 					 .format(count=len(rows), **locals()))
 			print(stmnt)
 
-
-##from qshot import api
-##users = api.execute_query('SELECT shortname, fm FROM User WHERE fm IS NOT NULL')
-##users = dict((x['fm'], x['shortname']) for x in users)
-##for fm, shortname in users.items():
-##	print("UPDATE qa_hours SET qs_username='%s' WHERE `sheet_employee_id`=%i;" % (shortname, fm))
-
-"""
 if __name__=='__main__':
-	projects = execute_fm_query('SELECT name, id FROM qa_projects')
-	projects = dict((x['id'], x['name']) for x in projects)
-	for fm, prname in projects.items():
-		try:
-			print("UPDATE qa_activities SET qs_projectname='%s' WHERE project_id=%i;" % (prname.encode("utf8"), fm))
-		except:
-			pass
-
-from qshot import api
-projects = api.execute_query('SELECT code, fm FROM Project WHERE fm IS NOT NULL')
-projects = dict((x['fm'], x['code']) for x in projects)
-for fm, prname in projects.items():
-	print("UPDATE qa_activities SET qs_projectname='%s' WHERE project_id=%i;" % (prname, fm))
-	print("UPDATE qa_hours SET qs_projectname='%s' WHERE project_id=%i;" % (prname, fm))
-
-
-UPDATE qa_activities SET qs_projectname='-none' WHERE qs_projectname IS NULL OR qs_projectname='';
-UPDATE qa_activities SET qs_entity_type='-none' WHERE qs_entity_type IS NULL OR qs_entity_type='';
-UPDATE qa_activities SET qs_asset_type='-none' WHERE qs_asset_type IS NULL OR qs_asset_type='';
-UPDATE qa_activities SET qs_step='-none' WHERE qs_step IS NULL OR qs_step='';
-"""
+	get_activities(project_id=138, step_actitivies=True, sort_steps=True)

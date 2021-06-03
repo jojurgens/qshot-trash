@@ -7,8 +7,13 @@ if __name__ == '__main__':
 	import imp as _imp; _x = os.path.dirname(_here)
 	while os.path.basename(_x) != 'qshot': _x = os.path.dirname(_x)
 	_imp.load_module('startup', *_imp.find_module('startup', [_x])).startup()
+	try:
+		import _init_qt
+		_qapp, _splashscreen = _init_qt.show_qshot_splashscreen('schedule.jpg')
+	except:
+		_splashscreen = None
 
-	from qshot import loggers
+	from qshot import loggers, __version__
 	for logname in ('qshot.sync_hours', 'qshot.api', 'qshot.qclock'):
 		log = loggers.getLogger(logname)
 
@@ -31,10 +36,7 @@ if 'QSHOT_DEPLOY-DEV' not in __file__:
 
 
 if __name__ == '__main__':
-	import _init_qt
-	_qapp, _splashscreen = _init_qt._show_splashscreen('schedule.jpg')
-	print('hello')
-	#_splashscreen = None
+	print('qshot %s' % __version__)
 	from qclock import qclock_gui
 	qclock_gui.show(splashscreen=_splashscreen)
 	sys.stdout.close()

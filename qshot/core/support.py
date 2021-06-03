@@ -267,7 +267,7 @@ def RAISE_HELL(message, force=False, exception_class=None, echo=False):
 
 def deprecation_warning(message, force=False, echo=False):
 	if _DIE_ON_RAISE_HELL or force:
-		raise exception_class(message)
+		raise DeprecationWarning(message)
 	else:
 		print('DEPRECATION WARNING: %s' % message)
 

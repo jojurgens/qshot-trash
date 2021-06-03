@@ -48,11 +48,6 @@ class HtmlDelegate(BaseDelegate):
 			self.__paintText_wordWrap(painter, option, index, colConfigX,
 			                          rowDataX, cellDataX, fontColor)
 		else:
-			if CONFIG.DONT_PAINT_WHILE_MOUSE_DOWN\
-			   and QtGui.QApplication.mouseButtons() == Qt.MiddleButton:
-				# Scrolling can be slow because of time spent painting cells. This is
-				# just for testing how fast we can scroll with less paint
-				return
 			# Paint text with QTextDocument
 			try:
 				self._paintText_Qdoc(painter, option, colConfigX, fontColor, cellDataX['display'])

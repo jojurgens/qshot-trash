@@ -15,7 +15,9 @@ if __name__ == '__main__':
 import qshot
 from qshot.api import find
 from qshot.sql.model import Qa_hours
-from filemaker import execute_fm_query
+import filemaker as fm
+fm.TEST_DATABASE = True
+DRY_RUN = False
 
 FM_HOURS_QUERY = """
 SELECT empl.shortname AS `username`,
@@ -33,7 +35,7 @@ def sync_table():
 	# FIXME: Look for missing columns
 	users = {x.fm: x for x in find('User')}
 
-	fmhours = execute_fm_query(FM_HOURS_QUERY)
+	fmhours = fm.execute_fm_query(FM_HOURS_QUERY)
 	print('.'*100)
 
 	qhours = Qa_hours.find()
@@ -68,17 +70,21 @@ def sync_table():
 			for k, v in fh.items():
 				if k.endswith('flag'):
 					continue
+				if k.startswith('hr.'):
+					continue
 				if v != qh[k]:
 					print('   set ',k,qh[k],'>',v)
 					changes[k] = v
-			if changes:
+			if changes and not DRY_RUN:
 				for k, v in changes.items():
 					qh[k] = v
 		else:
 			print('Add record for row {fm}: {username}, {project_name}, {activity_label}'.format(**fh))
-			hourrecord = Qa_hours(**fh)
-			hourrecord.add_to_session()
-	Qa_hours.commit()
+			if not DRY_RUN:
+				hourrecord = Qa_hours(**fh)
+				hourrecord.add_to_session()
+	if not DRY_RUN:
+		Qa_hours.commit()
 
 if __name__ == '__main__':
 	sync_table()

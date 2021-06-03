@@ -86,7 +86,7 @@ class Controller(QtCore.QObject):
 
 		         initialView = '',
 		         junior = False,
-				 showSwitchWidget = '',
+				 showSwitchWidget = True,
 
 		         # grid config
 		         acceptDropXXX = False,

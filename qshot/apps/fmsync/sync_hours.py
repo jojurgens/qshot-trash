@@ -78,6 +78,7 @@ class ShitShakerSync(object):
 		self
 
 	def report(self):
+		"""Print a pretty text table showing a preview of what will be synced"""
 		from qshot.lib.prettytable import PrettyTable
 
 		headers = ['project', 'user', 'activity', 'step', 'asstype', 'date',
@@ -175,7 +176,7 @@ class SyncRow(object):
 
 		self._fm_project_id  = self._get_value_from_all('Project.fm')
 		self._fm_user_id     = self._get_value_from_all('User.fm')
-		self._qs_projectcode = self._get_value_from_all('Project.code'),
+		self._qs_projectcode = self._get_value_from_all('Project.code')
 		self._qs_username    = self._get_value_from_all('User.shortname')
 
 		self.comments = []
@@ -216,7 +217,7 @@ class SyncRow(object):
 		return list(values)[0]
 
 	def sync(self):
-		#raise Exception('Sync disabled. dangerous territory!')
+		# Check status (set by self.status()) to see if this actually needs syncing and has no errors, then update the qa_hours table
 		if self.status == 'nochange':
 			msg = 'No changes on %s' % self
 			_log2(msg) # also gotta check comment!
@@ -238,23 +239,29 @@ class SyncRow(object):
 		upd_hours, upd_comment  = diff['hours']['change'], diff['comment']['change']
 		if upd_hours or upd_comment:
 			if upd_hours and upd_comment:
+				# Update comment & hours
 				assert self.hours == diff['hours']['qs']
 				assert '\n'.join(self.comments) == diff['comment']['qs']
 				msg = ('Change hours from {hours[fm]} to {hours[qs]}; update comment'
 					   .format(**self.diff()))
 				_log1(msg)
-				self.fm.update_row(self.hours, diff['comment']['qs'])
+				self.fm.update_row(self.hours, diff['comment']['qs']) # do it!
+
 			elif upd_hours:
+				# Update hours only
 				assert self.hours == diff['hours']['qs']
 				msg = ('Change hours from {hours[fm]} to {hours[qs]}'.format(**diff))
 				_log1(msg)
-				self.fm.update_row(self.hours)
+				self.fm.update_row(self.hours) # do it!
+
 			elif upd_comment:
+				# Update comment only
 				assert '\n'.join(self.comments) == diff['comment']['qs']
 				msg = 'Update comment'
 				_log1(msg)
-				self.fm.update_row(None, diff['comment']['qs'])
-			self.update_qshot('synced')
+				self.fm.update_row(None, diff['comment']['qs']) # do it!
+
+			self.update_qshot('synced') # set status on taskwork rows
 			return msg
 		else:
 			_log2('No change')
@@ -264,14 +271,16 @@ class SyncRow(object):
 	def diff(self):
 		day_hour_column = 'sheet_day %i' % self.date.day
 		day_comment_column = 'sheet_day %i text' % self.date.day
+		fm_hour_row = self.fm.hours_row or {}
 
 		diff = {
 			'hours': {
 				'qs': self.hours,
-				'fm': self.fm.hours_row[day_hour_column]},
+				'fm': fm_hour_row.get(day_hour_column)
+			},
 			'comment': {
 				'qs': '\n'.join(self.comments),
-				'fm': self.fm.hours_row[day_comment_column],
+				'fm': fm_hour_row.get(day_comment_column),
 		}}
 		for what in ('hours', 'comment'):
 			if diff[what]['qs'] in (None, 0, '') and diff[what]['fm'] in (None, 0, ''):
@@ -458,11 +467,13 @@ class FilemakerData(object):
 				values.append('NULL')
 			else:
 				values.append(str(val))
+
 		_log2('Insert fm hour row')
 		statement = ('INSERT INTO qa_hours\n(%s)\nVALUES (%s)'
 					 % (', '.join(columns),  ', '.join(values)))
 		if DRY_RUN:
-			print('{0}\n{1}\n{0}'.format('-'*100, statement))
+			print('DRY RUN: {0}\n{1}\n{0}'.format('-'*100, statement))
+			self.hours_row = {'id': 6666666666}
 		else:
 			execute_fm_query(statement, commit=True)
 
@@ -471,13 +482,6 @@ class FilemakerData(object):
 			_log1('Inserted row %i' % self.hours_row['id'])
 
 	def update_row(self, hours=None, comment=None):
-		"""
-		("UPDATE `qa_hours` SET `sheet_day {day:02}` = {hours},"
-				   " `sheet_day {day:02} text` = '{comment}'"
-				   " WHERE `id` = {fm_hours_id}")
-		"""
-		# UPDATE `qa_hours` SET {columns}  WHERE `id` = {fm_hours_id}
-
 		if hours and comment:
 			columns = (u"`sheet_day {day}` = {hours},"
 					   u"`sheet_day {day} text` = '{comment}'")
@@ -492,7 +496,7 @@ class FilemakerData(object):
 										   fm_hours_id=self.hours_row['id'])
 
 		if DRY_RUN:
-			print('{0}\n{1}\n'.format('-'*100, statement))
+			print('DRY RUN: {0}\n{1}\n'.format('-'*100, statement))
 		else:
 			execute_fm_query(statement, commit=True)
 

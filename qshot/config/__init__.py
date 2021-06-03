@@ -403,10 +403,6 @@ use_view_under_mouse = False
 
 MULTI_GROUPING = True
 
-# Scrolling can be slow because of time spent painting cells. This is just for testing
-# how fast we can scroll with less paint
-DONT_PAINT_WHILE_MOUSE_DOWN = ['tasks'] if qshot.DEBUGMODE else []
-
 DEBUG_SETTINGS = {
     'rollbar': True,
     'sentry': False,

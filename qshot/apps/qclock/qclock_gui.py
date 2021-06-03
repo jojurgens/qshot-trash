@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-from __future__ import print_function, absolute_import
+from __future__ import print_function, absolute_import, division
 
 if __name__ == '__main__':
 	# Python 3 absolute imports go to hell
@@ -206,6 +206,11 @@ class QClockWindow(QtGui.QMainWindow):
 			except Exception as err:
 				showTraceback(self, err, True)
 			#syncer.sync()
+			import qshot.qt.gpl.message as msg
+
+			self._popup = msg.PopupMessageWidget(self)
+			self._popup.showMessage('Synced hours', timeout=1500)
+			self._popup.updatePosition(QtCore.QPoint((self.width()//2), 20))
 			self.reload()
 
 		reply = TextDialog(self, 'Sync to Qore',
@@ -215,8 +220,6 @@ class QClockWindow(QtGui.QMainWindow):
 						   acceptedCallback=callback)
 		reply.resize(1000, 330)
 		reply.exec_()
-
-		#commands = [[qshot., 'hello %i' % i] for i in range(10)]
 
 
 class Header(QtGui.QWidget):

@@ -79,21 +79,21 @@ class ShotVersions(object):
 
 	def main(self):
 		tm = time.time()
-		qtm = time.time()
+		##qtm = time.time() # Fetch versions - filtered by shot ids
 		filters = [['shot_id', 'is', [s['id'] for s in self.shots]]]
-		if self.options['show_master_only']:
+		if self.options['show_master_only']: # Limit to master versions (is this used?)
 			filters.append(['master', 'is', True])
-		elist = api._fnd('Version', filters,
-			             columns = self.columns,
-			             project = self.shots[0]['project'],
-			             query_name = 'q::reader.add_master_version_to_shot',
-			             map_entity = self.options['map_entity'])
-		versions_all = elist.execute(expire=False, query_name=self.options['caller'])
-		shots_by_id = dict((s['id'],s) for s in self.shots)
+		versions_all = api._fnd('Version', filters,
+								columns = self.columns,
+								project = self.shots[0]['project'],
+								query_name = 'q::reader.add_master_version_to_shot',
+								map_entity = self.options['map_entity'])
+		##versions_all = elist.execute(expire=False, query_name=self.options['caller'])
 
 		# Always decide which versions to display when prioritizing by date, so
 		# that we can fall back to the latest version if none exists for selected step
 		versions_all_by_shot = {}
+		shots_by_id = dict((s['id'],s) for s in self.shots)
 		for v in versions_all:
 			versions_all_by_shot.setdefault(v['shot_id'], [])
 			versions_all_by_shot[v['shot_id']].append(v)
