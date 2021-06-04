@@ -66,7 +66,8 @@ FM_HOURS_UPDATE = u"UPDATE `qa_hours` SET {columns}  WHERE `id` = {fm_hours_id}"
 
 
 class ShitShakerSync(object):
-	def __init__(self, user_id, date):
+	def __init__(self, user_id=None, date=None):
+		self._user_id, self._date = user_id, date
 		self.qs_hours = get_taskworks(user_id, date)
 		self.syncers = []
 		for key in sorted(viewkeys(self.qs_hours)):
@@ -452,6 +453,7 @@ class FilemakerData(object):
 		    ('sheet_activity_id',  self.activity['id']),
 		    ('sheet_employee_id',  self.fm_user_id),
 		    ('activity_name',      self.activity['Name']),
+		    ('activity_label',     self.activity['label']),
 		    ('project_name',       self.project['name']),
 		    ('activity_type',      1),
 		    ('billable',           1),
@@ -588,6 +590,7 @@ if __name__=="__main__":
 
 	import argparse
 	parser = argparse.ArgumentParser()
+	parser.add_argument('-a', '--all', action='store_true')
 	parser.add_argument('-u', '--user',
 						default=user_id, type=int)
 	parser.add_argument('-d', '--date',
@@ -597,8 +600,10 @@ if __name__=="__main__":
 	args = parser.parse_args()
 
 	connection = connect_fm()
-
-	syncer = ShitShakerSync(args.user, args.date)
+	if args.all:
+		syncer = ShitShakerSync()
+	else:
+		syncer = ShitShakerSync(args.user, args.date)
 	if syncer.qs_hours:
 		report = syncer.report()
 		print(report)

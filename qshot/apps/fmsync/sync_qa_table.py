@@ -16,7 +16,6 @@ import qshot
 from qshot.api import find
 from qshot.sql.model import Qa_hours
 import filemaker as fm
-fm.TEST_DATABASE = True
 DRY_RUN = False
 
 FM_HOURS_QUERY = """

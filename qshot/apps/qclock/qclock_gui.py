@@ -22,7 +22,7 @@ from qshot.entities.taskwork.page import taskwork_page, taskwork_create
 from .ui import header_ui, summary_ui, add_task_row_ui
 
 qshot.QCLOCK_HACK = True
-SHOW_OTHER_TASKS = False
+SHOW_OTHER_TASKS = True
 SEPARATE_HEADER_CLASS = False
 
 class QClockWindow(QtGui.QMainWindow):
@@ -52,7 +52,11 @@ class QClockWindow(QtGui.QMainWindow):
 			self.header.ui.widget.setFixedHeight(80)
 		else:
 			self._setupHeader()
-		self.setWindowTitle(u'TripleQ (Qshot %s)' % qshot.__version__)
+
+		if qshot.LoggedInUser.shortname.lower()=='julija':
+			self.setWindowTitle(u'CockBlock (Qshot %s)' % qshot.__version__)
+		else:
+			self.setWindowTitle(u'TripleQ (Qshot %s)' % qshot.__version__)
 		self.setWindowIcon(qicons.launcher.clock.QIcon)
 
 		self.innerLayout = QtGui.QVBoxLayout()

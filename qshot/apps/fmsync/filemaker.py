@@ -7,7 +7,7 @@ from sync_hours_helpers import _log1, _log2, _log3, _log_error, _log_warn
 
 CURSOR = None
 CONNECTION = None
-TEST_DATABASE = True
+TEST_DATABASE = False
 
 class Credentials(object):
 	@classmethod
@@ -33,6 +33,7 @@ class Credentials(object):
 	def fm_test(cls):
 		if not TEST_DATABASE:
 			raise RuntimeError('not use TEST_DATABASE')
+		raise RuntimeError('not use TEST_DATABASE')
 		ip = "10.40.10.1"
 		user = "qa_filemaker_jo"
 		pw = "j0k3RKhy10eEvpfinTE4rqsL"
@@ -75,6 +76,7 @@ def execute_fm_query(querystr, commit=False, use_default_connection=True, quiet=
 	except MySQLdb.OperationalError:
 		connect_fm()
 		cursor = CURSOR
+		connection = CONNECTION
 		cursor.execute(querystr)
 	result = cursor.fetchall()
 
