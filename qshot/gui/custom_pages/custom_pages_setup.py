@@ -21,11 +21,10 @@ class CustomPagesMenu(QtGui.QMenu):
 		if self.isAdmin:
 			qth.makeAction(self, 'TimeLogs',
 				lambda: self._setPageHack('TaskWork', None))
-			fmMenu = self
-			qth.makeAction(fmMenu, 'Filemaker Activities',
-				lambda: self._setPageHack('Qa_activities', None))
-			qth.makeAction(fmMenu, 'Filemaker Hours',
+			qth.makeAction(self, 'Filemaker Hours',
 				lambda: self._setPageHack('Qa_hours', None))
+			qth.makeAction(self, 'Filemaker Activities',
+				lambda: self._setPageHack('Qa_activities', None))
 		self.addSeparator()
 
 		qth.makeAction(self, 'KMB Unit Setup',

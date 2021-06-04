@@ -344,7 +344,7 @@ def _fetch_linked_tasks(link_type,
 
 	if link_type in ('Sequence', 'Asset'):
 		taskwork_query = ('SELECT id, hours, comment, username, date, task_id'
-						  ' FROM TaskWork WHERE task_id IN %s'
+						  ' FROM TaskWork WHERE task_id IN (%s)'
 						  %  ', '.join([str(t['id']) for t in tasks]))
 		taskworklist = api.execute_query(taskwork_query,
 										 query_name = 'q::reader._fetch_linked_tasks #32627')

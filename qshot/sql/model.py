@@ -1482,8 +1482,7 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 	__tablename__ = 'TaskWork'
 	#_no_events = True
 
-	id = sq.Column(sq.Integer, primary_key=True,
-				info={'no_events': True})
+	id = sq.Column(sq.Integer, primary_key=True, info={'no_events': True})
 	code    = sq.Column(sq.String(256), info={'no_events': True})
 	name    = sq.Column(sq.String(256), info={'no_events': True})
 	date    = sq.Column(sq.Date, info={'no_events': True})
@@ -1492,16 +1491,15 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 	hours   = sq.Column(sq.Float)
 	comment = sq.Column(sq.Unicode(1024))
 	fm      = sq.Column(sq.Integer)
-	status  = sq.Column(sq.String(32), info={'no_events': True})
+	status  = sq.Column(sq.String(32))
 	groupname=sq.Column(sq.String(128), info={'no_events': True})
-	_metadata=sq.Column(sq.Text, info={'no_events': True})
+	_metadata=sq.Column(sq.Text)
 
-
-	@sq.orm.validates('hours', 'comment')
-	def _validate_hours(self, key, value):
-		if self[key] != value:
-			self.status = 'dirty'
-		return value
+##	@sq.orm.validates('hours', 'comment')
+##	def _validate_hours(self, key, value):
+##		if self[key] != value:
+##			self.status = 'dirty'
+##		return value
 
 sqh.setup_one_to_many(Task, TaskWork, backref='work')
 sqh.setup_one_to_many(User, TaskWork, backref='work')

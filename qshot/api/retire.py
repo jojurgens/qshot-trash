@@ -192,6 +192,7 @@ def retire(entity_type, records, force=False):
 
 def retire_taskwork(rec, commit=True):
 	rec = resolve_entity('TaskWork', rec)
+	isinstance(rec, m.TaskWork)
 
 	retire = Retired(entity_type = rec.__tablename__,
 	                 entity_id = rec.id,
@@ -205,6 +206,7 @@ def retire_taskwork(rec, commit=True):
 	rec.project = None
 	rec.task = None
 	rec.user = None
+	rec.retired = 1
 	rec.code =  rec.code+'(RETIRED)'
 	if commit:
 		rec.commit(catch_errors=False)

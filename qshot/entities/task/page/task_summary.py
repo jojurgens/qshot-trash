@@ -177,18 +177,20 @@ class TaskHtmlTooltip(object):
 	    <tr>{tdr}{f}Bid: {/f}</td><td> {bid_days:.1f} days</td></tr>
 	    <tr>{tdr}{f}Adjust: {/f}</td><td> {days_adjust:.1f} days</td></tr>
 	    <tr>{tdr}{f}Worked: {/f}</td><td> {worked_total_days:.1f} days</td></tr>
-	    <tr>{tdr}{f}Remaining: {/f}</td><td> {remain_total_days:.1f} days</td></tr>
-	    <tr><td><td>
-	    <tr>{tdr}{f}worked1_hours: {/f}</td><td> {worked1_hours:.1f}</td></tr>
-	    <tr>{tdr}{f}worked1_days: {/f}</td><td> {worked1_days:.1f} </td></tr>
-	    <tr>{tdr}{f}worked2_hours: {/f}</td><td> {worked2_hours:.1f}</td></tr>
-	    <tr>{tdr}{f}worked2_days: {/f}</td><td> {worked2_days:.1f} </td></tr>
-	    <tr>{tdr}{f}worked_total_hours: {/f}</td><td> {worked_total_hours:.1f} </td></tr>
-	    <tr>{tdr}{f}worked_total_days: {/f}</td><td> {worked_total_days:.1f} </td></tr>
-	    <tr>{tdr}/td><td> </td></tr>
-	    <tr>{tdr}{f}remain2_hours: {/f}</td><td> {remain_total_hours:.1f} </td></tr>
-	    <tr>{tdr}{f}remain2_days: {/f}</td><td> {remain_total_days:.1f} </td></tr>
-	    </table>'''
+	    <tr>{tdr}{f}Remaining: {/f}</td><td> {remain_total_days:.1f} days</td></tr>'''
+	##if qshot.DEBUGMODE:
+	##	_htmlSummary += """
+	##	<tr><td><td>
+	##	<tr>{tdr}{f}worked1_hours: {/f}</td><td> {worked1_hours:.1f}</td></tr>
+	##	<tr>{tdr}{f}worked1_days: {/f}</td><td> {worked1_days:.1f} </td></tr>
+	##	<tr>{tdr}{f}worked2_hours: {/f}</td><td> {worked2_hours:.1f}</td></tr>
+	##	<tr>{tdr}{f}worked2_days: {/f}</td><td> {worked2_days:.1f} </td></tr>
+	##	<tr>{tdr}{f}worked_total_hours: {/f}</td><td> {worked_total_hours:.1f} </td></tr>
+	##	<tr>{tdr}{f}worked_total_days: {/f}</td><td> {worked_total_days:.1f} </td></tr>
+	##	<tr>{tdr}</td> <td></td></tr>
+	##	<tr>{tdr}{f}remain2_hours: {/f}</td><td> {remain_total_hours:.1f} </td></tr>
+	##	<tr>{tdr}{f}remain2_days: {/f}</td><td> {remain_total_days:.1f} </td></tr>
+	##	</table>"""
 	## <tr>{tdr}{f}Start Date: {/f}</td><td> {start_date_pretty}</td></tr>
 	## <tr>{tdr}{f}Due Date: {/f}</td><td> {due_date_pretty}</td></tr>
 	# Some extra debug stuff while switching to QClock

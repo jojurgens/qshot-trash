@@ -27,8 +27,8 @@ class MegaNiceWidget(QtGui.QWidget):
 		self.entityBarWidgets = {} # hack - too much hassle to switch entitybars
 		self.project = project
 		self._date = datetime.date.today()
-
-		with qtw.HBoxLayout(self) as layout:
+		#with qtw.VBoxLayout(self) as mainLayout:
+		with qtw.HBoxLayout(self):
 			# User combo (hidden in QClock)
 			with qtw.VBoxLayout() as lay:
 				if LABELS_ABOVE:
@@ -82,28 +82,47 @@ class MegaNiceWidget(QtGui.QWidget):
 						if LABELS_ABOVE:
 							with qtw.HBoxLayout():
 								qtw.Label('Sequence', styleSheet='color:lightgrey')
-						self.seqCombo = qtw.Combo(self)
-						#lay.addWidget(self.seqCombo)
+						self.seqCombo = qtw.Combo(self, minimumWidth=75)
+						self.seqCombo.view().setMinimumWidth(75)
 					with qtw.VBoxLayout(contentsMargins=0) as lay:
 						if LABELS_ABOVE:
 							qtw.Label('Sequence Step', styleSheet='color:lightgrey')
 						w = self.seqStepCombo = StepCombo(self)
-						w.view().setMinimumWidth(100)
+						w.view().setMinimumWidth(75)
 						#lay.addWidget(w)
 
 			with qtw.VBoxLayout() as lay:
 				if LABELS_ABOVE:
 					qtw.Label('')
 				self.addButton = qtw.PushButton('Add Task',
-												styleSheet = colorconf.BUTTON_CSS['grey'],
-												clicked=lambda: self._addTaskClicked())
+			                                    styleSheet = colorconf.BUTTON_CSS['grey'],
+			                                    clicked=lambda: self._addTaskClicked())
 
-			with qtw.VBoxLayout() as lay:
-				if LABELS_ABOVE:
-					qtw.Label('')
-				self.addButton = qtw.PushButton('QClock',
-												clicked=self._showQClock,
-												icon=qicons.launcher.tripleclock.QIcon)
+##			with qtw.VBoxLayout():
+##				if LABELS_ABOVE:
+##					qtw.Label('')
+##				self.addButton2 = qtw.PushButton('Recent',
+##			                                    styleSheet = colorconf.BUTTON_CSS['grey'],
+##			                                    clicked=lambda: self._addTaskClicked())
+##				m = QtGui.QMenu()
+##				self.addButton2.setMenu(m)
+
+##			from qshot.qt.widgets.separator import Separator
+##			mainLayout.addWidget(Separator(self))
+##
+##			with qtw.HBoxLayout():
+##				qtw.Label(self, 'Add Recent:')
+##				qtw.Combo(self)
+##				qtw.PushButton(self, 'ok')
+##				qtw.Label('   ')
+##				qtw.PushButton(self, '   Copy from previous day')
+##
+##				#with qtw.VBoxLayout() as lay:
+##				#	if LABELS_ABOVE:
+##				#		qtw.Label('')
+##				#	self.addButton = qtw.PushButton('QClock',
+##				#		                            clicked=self._showQClock,
+##				#								icon=qicons.launcher.tripleclock.QIcon)
 		self.setProject(DEFAULT_PROJECT)
 		self._toggleAssetSeq()
 

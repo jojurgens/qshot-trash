@@ -22,7 +22,7 @@ from qshot.entities.taskwork.page import taskwork_page, taskwork_create
 from .ui import header_ui, summary_ui, add_task_row_ui
 
 qshot.QCLOCK_HACK = True
-SHOW_OTHER_TASKS = True
+SHOW_OTHER_TASKS = False
 SEPARATE_HEADER_CLASS = False
 
 class QClockWindow(QtGui.QMainWindow):
