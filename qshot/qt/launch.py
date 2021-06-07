@@ -120,7 +120,7 @@ def launch(thing, parent=None, qapp=None, plastique=False, dark=False, show=True
 			_showWidget(widget, parent)
 
 	else:
-		qapp = QtGui.QApplication.instance() or QtGui.QApplication(qapp) # create qapp if doesnt exist, or use instance
+		qapp = QtGui.QApplication.instance() or QtGui.QApplication([]) # create qapp if doesnt exist, or use instance
 		qapp.dark = dark # hack
 		qapp.DARK_SCHEME = dark # hack
 		qapp.setStyle(DEFAULT_STYLE) # jadda jadda, just set it no matter what foer nwo, to get white sceme to work

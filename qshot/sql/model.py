@@ -1491,10 +1491,11 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 	username= sq.Column(sq.String(256), info={'no_events': True})
 	step    = sq.Column(sq.String(32), info={'no_events': True})
 	hours   = sq.Column(sq.Float)
-	comment = sq.Column(sq.Unicode(1024), info={'no_events': True})
+	comment = sq.Column(sq.Unicode(1024))
 	fm      = sq.Column(sq.Integer)
-	status  = sq.Column(sq.String(32))
-	groupname=sq.Column(sq.String(128))
+	status  = sq.Column(sq.String(32), info={'no_events': True})
+	groupname=sq.Column(sq.String(128), info={'no_events': True})
+	_metadata=sq.Column(sq.Text, info={'no_events': True})
 
 
 	@sq.orm.validates('hours', 'comment')

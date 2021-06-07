@@ -6,6 +6,7 @@ import qshot
 from qshot import Path, C
 from qshot import api
 from qshot.qt import QtGui, QtCore
+import qshot.actions.open_dir as opendir_actions
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
@@ -322,10 +323,8 @@ def _create_take_action(menu):
 						lambda *x: open_slatefolder(menu),
 						qicons.apps.dragon_framefolder_16)
 
-	qth.makeAction(menu, 'Open Current Version Folder',
-	               lambda: open_version_folders(menu, versions),
-	               qicons2.filetype_folder_open,
-	               enabled=len(versions))
+	ac = opendir_actions.OpenVersionFoldersAction(menu, versions)
+	menu.addAction(ac)
 	menu.addSeparator()
 
 
@@ -369,53 +368,6 @@ def _create_take_action(menu):
 			nukeactions.buildMenu(menu, menu.first.sourcedata)
 
 	menu.addSeparator()
-
-
-def open_version_folders(parent, versions):
-	# 33893s - merge with C:\qvisten_pipeline\qshot-dev\qshot\commands.py
-	import qshot.actions.open_dir as ac
-	LOG.info('')
-	if len(versions)>10 and parent:
-		parent.appCommand.emit(C.signal_showAppMessage,
-		                       {'level': 'warn',
-		                        'message': 'Can\'t open more than 10 folders at a time'})
-		return
-	missing = []
-
-	def callback(entity_type, entity, projectpaths, path, exists):
-		if not exists:
-			missing.append(path)
-
-	for version in versions:
-		ac.open_dir_command('Version', version, callback=callback)
-
-	if missing:
-		if parent:
-			QtGui.QMessageBox.warning(parent, 'Not found',
-				                      'Could not find\n' + '\n'.join(missing),
-				                      QtGui.QMessageBox.Ok)
-		else:
-			raise OSError('Could not find' + ', '.join(missing))
-
-
-def _action_open_version_folders(parent, versions,
-                                 label='Open Version Folder', max_folders=10):
-	enabled = False
-	if (versions not in ('deferred_load', [], None)
-	    and not (isinstance(versions, list) and versions[0]=='deferred_load')):
-		if len(versions) <= max_folders:
-			for v in versions:
-				if Path(v['path_root'], v['path_base']).parent.exists():
-					enabled = True
-					break
-		if len(versions)>1 and label=='Open Version Folder':
-			label += 's'
-
-	qth.makeAction(parent, label,
-	               lambda: open_version_folders(parent, versions),
-	               qicons.folders.folder_imseq,
-	               enabled=enabled)
-
 
 def errorMessage(parent, error):
 	LOG.debug(error)

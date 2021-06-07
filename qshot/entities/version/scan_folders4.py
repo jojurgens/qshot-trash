@@ -52,7 +52,11 @@ def CODE(projectname, step, shotname, path):
 	big cleanup as soon as possible"""
 	if step in ('cache_anim', 'assetsim', 'hairsim', 'clothsim', 'slap'):
 		path = Path(path)
-		return path.split('/')[-3], path.stem.split('.%0')[0], 'main'
+		version, name, layer = path.split('/')[-3], path.stem.split('.%0')[0], 'main'
+		if step=='cache_anim' and 'spline' in path:
+			name = name.replace('cache_anim',  'cache_anim-step_vs_spline')
+			layer = 'step_vs_spline'
+		return version, name, layer
 
 	path = unicode(path.replace('\\','/'))
 	if step=='[step]':
@@ -226,6 +230,10 @@ class SearchShotFolder(object):
 				if self.step=='cache_anim':
 					# damnit
 					render_subdirs = [Path(renderdir, 'v001/preview')]
+
+					# Also add Raymond's new spline thing (kardemomme 2021)
+					render_subdirs.append(Path(renderdir, 'step_vs_spline/v001/preview'))
+
 				else:
 					render_subdirs = renderdir.dirs() # where exactly do we do name matching - maybe have project hooks
 

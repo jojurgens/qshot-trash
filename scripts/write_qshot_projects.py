@@ -44,7 +44,13 @@ def run(filepath=MASTER_CACHE_FILE):
 				try:
 					v = str(v)
 				except UnicodeEncodeError:
+					#try:
+					#	v = v.decode("cp1252").encode("utf8")
+					#except Exception as err:
+					#	pass
 					pass
+				if '\\' in v:
+					v = v.replace('\\', '/')
 			elif isinstance(v, long):
 				v = int(v)
 			entry[k] = v

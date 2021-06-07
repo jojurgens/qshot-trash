@@ -266,7 +266,10 @@ def RAISE_HELL(message, force=False, exception_class=None, echo=False):
 			print('Debug error: '+message)
 
 def deprecation_warning(message, force=False, echo=False):
-	RAISE_HELL(message, force, DeprecationWarning, echo)
+	if _DIE_ON_RAISE_HELL or force:
+		raise exception_class(message)
+	else:
+		print('DEPRECATION WARNING: %s' % message)
 
 _MODULES = {}
 def get_page_module(page_type, projectname, what, default=None, modules=None):

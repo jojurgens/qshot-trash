@@ -207,7 +207,7 @@ class ActivityView(QtWebKit.QWebView):
 	def loadInfoPanel(self, entities, page):
 		self._log.nag('')
 		html = [('<body style="background-color: rgb(50,50,50);'
-	             '             font-family:arial; font-size:12px; color:rgb(222,22,22)">'),
+	             '             font-family:arial; font-size:12px; color:rgb(222,222,222)">'),
 		         '<div style="background-color: rgb(50,50,50); padding=0px">']
 		html.extend(
 		    self._getHtml(entities, page))

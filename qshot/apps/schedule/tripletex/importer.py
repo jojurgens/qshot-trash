@@ -153,9 +153,9 @@ from qshot.config.naming import is_shotname
 from qshot._timing import _print_table
 from qshot import loggers
 LOG = loggers.getLogger('qshot.tripletex', loggers.DEBUG)
-_log.setLevel(_log.DEBUG)
-_log.addSocketHandler(LOG)
-_log.addStdoutHandler(LOG, '%(levelname)5s %(lineno)s : %(funcName)s - %(message)s')
+loggers.setLevel(loggers.DEBUG)
+loggers.addSocketHandler(LOG)
+loggers.addStdoutHandler(LOG, '%(levelname)5s %(lineno)s : %(funcName)s - %(message)s')
 
 try:
 	import colorama

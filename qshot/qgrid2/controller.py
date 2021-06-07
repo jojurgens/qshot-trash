@@ -84,9 +84,9 @@ class Controller(QtCore.QObject):
 		         columnConfig = None,
 	             config_page = None,
 
-		         # viewManager configs
 		         initialView = '',
 		         junior = False,
+				 showSwitchWidget = True,
 
 		         # grid config
 		         acceptDropXXX = False,
@@ -117,7 +117,6 @@ class Controller(QtCore.QObject):
 		         showColumnBorders    = True,
 		         showTree             = True,
 		         showBottomBorder     = True,
-		         showSwitchWidget     = True,
 
 		         colors = None, # not implemented
 	             dark = True,
