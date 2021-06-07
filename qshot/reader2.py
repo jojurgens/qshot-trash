@@ -288,10 +288,10 @@ def _fetch_linked_tasks(link_type,
 	else:
 		raise TypeError('entity_list must be dict, EntityList, list of entities or ids')
 
+	if inject:
+		for e in entity_list:
+			e['tasks'] = []
 	if not ids:
-		if inject:
-			for e in entity_list:
-				e['tasks'] = []
 		return {}
 
 	link_id_column = '%s_id' % link_type.lower()
@@ -341,21 +341,25 @@ def _fetch_linked_tasks(link_type,
 	tasks = api.execute_query(query, query_name = 'q::reader._fetch_linked_tasks #348239')
 	if prnt:
 		print('* Linked tasks query', round(time.time()-tm, 3))
+	#if not tasks:
+	#	for e in entity_list:
+	#		e['']
+    #
+	if tasks:
+		if link_type in ('Sequence', 'Asset'):
+			taskwork_query = ('SELECT id, hours, comment, username, date, task_id'
+							  ' FROM TaskWork WHERE task_id IN (%s)'
+							  %  ', '.join([str(t['id']) for t in tasks]))
+			taskworklist = api.execute_query(taskwork_query,
+											 query_name = 'q::reader._fetch_linked_tasks #32627')
+			taskworks = {}
+			for tw in taskworklist:
+				taskworks.setdefault(tw['task_id'], [])
+				taskworks[tw['task_id']].append(tw)
+		else:
+			shots_seqs, taskworks = _get_seqs_shots(tasks)
 
-	if link_type in ('Sequence', 'Asset'):
-		taskwork_query = ('SELECT id, hours, comment, username, date, task_id'
-						  ' FROM TaskWork WHERE task_id IN (%s)'
-						  %  ', '.join([str(t['id']) for t in tasks]))
-		taskworklist = api.execute_query(taskwork_query,
-										 query_name = 'q::reader._fetch_linked_tasks #32627')
-		taskworks = {}
-		for tw in taskworklist:
-			taskworks.setdefault(tw['task_id'], [])
-			taskworks[tw['task_id']].append(tw)
-	else:
-		shots_seqs, taskworks = _get_seqs_shots(tasks)
-
-	tasks_by_entity = {}
+	tasks_by_entity = dict((x['id'], []) for x in entity_list)
 	entity_list = dict((x['id'],x) for x in entity_list)
 	for t in tasks:
 		parent_entity = entity_list[t[link_id_column]]
@@ -389,7 +393,7 @@ def _fetch_linked_tasks(link_type,
 
 		t.update(_merge_taskwork_data(t, task_timelogs))
 
-		tasks_by_entity.setdefault(parent_entity['id'], [])
+		#tasks_by_entity.setdefault(parent_entity['id'], [])
 		tasks_by_entity[parent_entity['id']].append(t)
 
 		if inject:
