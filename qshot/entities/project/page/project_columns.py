@@ -14,9 +14,10 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 
 		_columns_config = [
 			# code                name           type         editable  hidden   html   config
-			('hack',              '  .',          'str',      False, {'width':15, 'hidden':True, 'private':True}),
+			('hack',              '  .',          'str',      False,  {'width':15, 'hidden':True, 'private':True}),
 			('thumbnail',         '',             'thumbnail',False,  {'width':30}),
 			('id',                'Database id',  'id',       False,  {'hidden': True}),
+			('fm',                'Filemaker id', 'int',      True,   {'hidden': True}),
 
 			ProjectTypeColumn(gridConfig=gridConfig), # project_type
 			('client',            'Client',     'str',      True,   None),

@@ -238,7 +238,7 @@ def swallow(func):
 			if _DIE_DONT_SWALLOW:
 				raise type(e), e, sys.exc_info()[2]
 			elif _PRINT_ERRORS:
-				qdebug.print_error('catch_errors')
+				print(u'Swallowed error % ' % repr(err))
 			return
 		return res
 	return swallow_wrapper

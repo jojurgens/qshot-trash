@@ -25,7 +25,8 @@ qshot.QCLOCK_HACK = True
 SHOW_OTHER_TASKS = False
 SEPARATE_HEADER_CLASS = False
 ENABLE_SYNC = qshot.LoggedInUser.shortname.lower() in ('jo', 'raymond', 'randi',
-													   'yaprak', 'frode')
+													   'yaprak', 'frode', 'karl',
+													   'mads')
 
 class QClockWindow(QtGui.QMainWindow):
 	def __init__(self, parent, app):
