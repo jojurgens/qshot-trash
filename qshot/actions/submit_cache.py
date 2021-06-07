@@ -29,6 +29,9 @@ class Dialog(QtGui.QDialog):
 		self.ui.buttonBox.accepted.connect(self.accept)
 		self.ui.buttonBox.rejected.connect(self.close)
 		self.resize(525, 280)
+		if self._projectname=='rekorden': # dbconfig
+			# Karijord hack
+			self.ui.w_runup.setChecked(True)
 		commands = self._build_command()
 
 		for k in FLAGS:
@@ -39,7 +42,7 @@ class Dialog(QtGui.QDialog):
 		options = self.getOptions()
 		if options.values()==[False, False, False]:
 			QtGui.QMessageBox.information(self, "Nah, that's not enough",
-										  "Eable at least one option",
+										  "Enable at least one option",
 										  QtGui.QMessageBox.Ok)
 			return
 		super(Dialog, self).accept()
