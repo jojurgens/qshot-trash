@@ -3,6 +3,21 @@ qshot
 
 Now with new and better bugs
 
+Qshot 3.4.1
+* Start enabling Qore syncing
+* QClock 2 FM sync for real
+* Inject timelogs on linked tasks
+* Update Task worked & remaining: Read timelogs on asset tasks and combine tripletexx and qclock hours - display correct data in task summary - hide tt columns on task page for now - some general cleaning of TaskSummaryDelegate
+* submt_cache should work now
+* Search for versions also finds new 'step_vs_spline' versions
+* Changed submit cache gui to use actual qcache script, not a separate script that calls the real one. Added Groom checkbox
+* Force using movie path on playblast versions
+* Combined commands to open version folders into one OpenVersionFolderAction
+* Save activity & metadata when syncing to fm
+* Hide TimeLog and qa_hours/qa_activities from mere mortals
+* Show right sidebar/activity panel on TimeLog page; FmSyncHours activities
+
+
 Qshot 3.4.0
 
 QClock
