@@ -27,95 +27,102 @@ class MegaNiceWidget(QtGui.QWidget):
 		self.entityBarWidgets = {} # hack - too much hassle to switch entitybars
 		self.project = project
 		self._date = datetime.date.today()
-		#with qtw.VBoxLayout(self) as mainLayout:
-		with qtw.HBoxLayout(self):
-			# User combo (hidden in QClock)
-			with qtw.VBoxLayout() as lay:
-				if LABELS_ABOVE:
-					self.userLabel = qtw.Label('User', styleSheet='color:lightgrey')
-				w = self.userWidget = SelectUserButton(self)
-				w.setup(qshot.LoggedInUser.name.lower())
-				lay.addWidget(w)
+		with qtw.VBoxLayout(self) as mainLayout:
+			with qtw.HBoxLayout(self):
+				# User combo (hidden in QClock)
+				with qtw.VBoxLayout() as lay:
+					if LABELS_ABOVE:
+						self.userLabel = qtw.Label('User', styleSheet='color:lightgrey')
+					w = self.userWidget = SelectUserButton(self)
+					w.setup(qshot.LoggedInUser.name.lower())
+					lay.addWidget(w)
 
-			# Project combo
-			with qtw.VBoxLayout() as lay:
-				if LABELS_ABOVE:
-					qtw.Label('Project', styleSheet='color:lightgrey')
-				w = self.projectWidget = ProjectMenuButton2(self)
-				w.changed.connect(self.setProject)
-				w.setProject(DEFAULT_PROJECT, blockSignals=True)
-				lay.addWidget(w)
+				# Project combo
+				with qtw.VBoxLayout() as lay:
+					if LABELS_ABOVE:
+						qtw.Label('Project', styleSheet='color:lightgrey')
+					w = self.projectWidget = ProjectMenuButton2(self)
+					w.changed.connect(self.setProject)
+					w.setProject(DEFAULT_PROJECT, blockSignals=True)
+					lay.addWidget(w)
 
-			# Choose whether to show asset or seq boxes
-			with qtw.VBoxLayout():
-				if LABELS_ABOVE:
-					qtw.Label('')
-				with qtw.HBoxLayout():
-					self.rbAsset = qtw.RadioButton(self, 'Asset')
-					self.rbAsset.setChecked(True)
-					self.rbAsset.clicked.connect(self._toggleAssetSeq)
+				# Choose whether to show asset or seq boxes
+				with qtw.VBoxLayout():
+					if LABELS_ABOVE:
+						qtw.Label('')
+					with qtw.HBoxLayout():
+						self.rbAsset = qtw.RadioButton(self, 'Asset')
+						self.rbAsset.setChecked(True)
+						self.rbAsset.clicked.connect(self._toggleAssetSeq)
 
-					self.rbSeq = qtw.RadioButton(self, 'Seq')
-					self.rbSeq.clicked.connect(self._toggleAssetSeq)
+						self.rbSeq = qtw.RadioButton(self, 'Seq')
+						self.rbSeq.clicked.connect(self._toggleAssetSeq)
 
-			# Asset Box
-			with qtw.Widget(self, contentsMargins=0) as self.selectAssetBox:
-				with qtw.HBoxLayout(contentsMargins=0):
-					with qtw.VBoxLayout() as self.chooseAssetLayout:
-						if LABELS_ABOVE:
-							with qtw.HBoxLayout():
-								qtw.Label('Asset', styleSheet='color:lightgrey')
-								#qtw.Label('Asset', styleSheet='color:lightgrey')
-							# Asset EntityBar will be injected here by setProject()
-					with qtw.VBoxLayout(contentsMargins=0) as lay:
-						# Asset step combo
-						if LABELS_ABOVE:
-							qtw.Label('Asset Step', styleSheet='color:lightgrey')
-						w = self.assetStepCombo = StepCombo(self)
-						w.view().setMinimumWidth(100)
-						#lay.addWidget(w)
+				# Asset Box
+				with qtw.Widget(self, contentsMargins=0) as self.selectAssetBox:
+					with qtw.HBoxLayout(contentsMargins=0):
+						with qtw.VBoxLayout() as self.chooseAssetLayout:
+							if LABELS_ABOVE:
+								with qtw.HBoxLayout():
+									qtw.Label('Asset', styleSheet='color:lightgrey')
+									#qtw.Label('Asset', styleSheet='color:lightgrey')
+								# Asset EntityBar will be injected here by setProject()
+						with qtw.VBoxLayout(contentsMargins=0) as lay:
+							# Asset step combo
+							if LABELS_ABOVE:
+								qtw.Label('Asset Step', styleSheet='color:lightgrey')
+							w = self.assetStepCombo = StepCombo(self)
+							w.view().setMinimumWidth(100)
+							#lay.addWidget(w)
 
-			# widget containing
-			with qtw.Widget(self, contentsMargins=0) as self.selectSeqBox: #
-				with qtw.HBoxLayout(contentsMargins=0):
-					with qtw.VBoxLayout(contentsMargins=0) as lay:
-						if LABELS_ABOVE:
-							with qtw.HBoxLayout():
-								qtw.Label('Sequence', styleSheet='color:lightgrey')
-						self.seqCombo = qtw.Combo(self, minimumWidth=75)
-						self.seqCombo.view().setMinimumWidth(75)
-					with qtw.VBoxLayout(contentsMargins=0) as lay:
-						if LABELS_ABOVE:
-							qtw.Label('Sequence Step', styleSheet='color:lightgrey')
-						w = self.seqStepCombo = StepCombo(self)
-						w.view().setMinimumWidth(75)
-						#lay.addWidget(w)
+				# widget containing
+				with qtw.Widget(self, contentsMargins=0) as self.selectSeqBox: #
+					with qtw.HBoxLayout(contentsMargins=0):
+						with qtw.VBoxLayout(contentsMargins=0) as lay:
+							if LABELS_ABOVE:
+								with qtw.HBoxLayout():
+									qtw.Label('Sequence', styleSheet='color:lightgrey')
+							self.seqCombo = qtw.Combo(self, minimumWidth=75)
+							self.seqCombo.view().setMinimumWidth(75)
+						with qtw.VBoxLayout(contentsMargins=0) as lay:
+							if LABELS_ABOVE:
+								qtw.Label('Sequence Step', styleSheet='color:lightgrey')
+							w = self.seqStepCombo = StepCombo(self)
+							w.view().setMinimumWidth(75)
+							#lay.addWidget(w)
 
-			with qtw.VBoxLayout() as lay:
-				if LABELS_ABOVE:
-					qtw.Label('')
-				self.addButton = qtw.PushButton('Add Task',
-			                                    styleSheet = colorconf.BUTTON_CSS['grey'],
-			                                    clicked=lambda: self._addTaskClicked())
+				with qtw.VBoxLayout() as lay:
+					if LABELS_ABOVE:
+						qtw.Label('')
+					self.addButton = qtw.PushButton('Add Task',
+						                            #styleSheet = colorconf.BUTTON_CSS['grey'],
+					                                width = 45,
+						                            clicked=lambda: self._addTaskClicked())
 
-##			with qtw.VBoxLayout():
-##				if LABELS_ABOVE:
-##					qtw.Label('')
-##				self.addButton2 = qtw.PushButton('Recent',
-##			                                    styleSheet = colorconf.BUTTON_CSS['grey'],
-##			                                    clicked=lambda: self._addTaskClicked())
-##				m = QtGui.QMenu()
-##				self.addButton2.setMenu(m)
-
+##	##			with qtw.VBoxLayout():
+##	##				if LABELS_ABOVE:
+##	##					qtw.Label('')
+##	##				self.addButton2 = qtw.PushButton('Recent',
+##	##			                                    styleSheet = colorconf.BUTTON_CSS['grey'],
+##	##			                                    clicked=lambda: self._addTaskClicked())
+##	##				m = QtGui.QMenu()
+##	##				self.addButton2.setMenu(m)
+##
 ##			from qshot.qt.widgets.separator import Separator
 ##			mainLayout.addWidget(Separator(self))
 ##
-##			with qtw.HBoxLayout():
+##			with qtw.HBoxLayout() as recentLayout:
+##				qtw.PushButton(self, 'Copy previous day')
+##				recentLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
+##				                                       QtGui.QSizePolicy.Minimum))
 ##				qtw.Label(self, 'Add Recent:')
 ##				qtw.Combo(self)
-##				qtw.PushButton(self, 'ok')
-##				qtw.Label('   ')
-##				qtw.PushButton(self, '   Copy from previous day')
+##				qtw.Label(self, '  My Tasks:')
+##				qtw.Combo(self)
+####				qtw.PushButton(self, 'Add', width=45,
+####				               #styleSheet = colorconf.BUTTON_CSS['grey']
+####				               )
+####				qtw.Label('   ')
 ##
 ##				#with qtw.VBoxLayout() as lay:
 ##				#	if LABELS_ABOVE:
@@ -123,6 +130,8 @@ class MegaNiceWidget(QtGui.QWidget):
 ##				#	self.addButton = qtw.PushButton('QClock',
 ##				#		                            clicked=self._showQClock,
 ##				#								icon=qicons.launcher.tripleclock.QIcon)
+
+
 		self.setProject(DEFAULT_PROJECT)
 		self._toggleAssetSeq()
 

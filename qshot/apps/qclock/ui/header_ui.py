@@ -116,27 +116,28 @@ class Ui_Form(object):
 		self.horizontalLayout.addItem(spacerItem5)
 
 		self.submitButton = QtGui.QPushButton(self.widget)
+		self.submitButton.setEnabled(True)
 		self.submitButton.setMinimumSize(QtCore.QSize(0, 32))
 		self.submitButton.setStyleSheet(_fromUtf8("QPushButton {\n"
 "	padding: 7px;\n"
 "	font-weight: bold;\n"
-"    background:rgb(85,85,85);\n"
-"    color: #FFF;\n"
+"    background:rgb(90,90,90);\n"
+"    color: white;\n"
 "    border: solid 1px #20538D;\n"
 "    border-radius: 4px;\n"
 " }\n"
 "QPushButton::hover {\n"
 "    background: orange;\n"
-"	color: black;\n"
+"    color:black;\n"
 " }\n"
-"QPushButton::checked {\n"
-"    background: orange;\n"
-"	color: black;\n"
+"QPushButton::pressed {\n"
+"    background: yellow;\n"
+"    color:black;\n"
+" }\n"
+"QPushButton::disabled {\n"
+"    background: darkgrey;\n"
+"    color:grey;\n"
 " }"))
-
-		icon1 = QtGui.QIcon()
-		icon1.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../icons/icons/actions/sync.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.submitButton.setIcon(icon1)
 		self.submitButton.setObjectName(_fromUtf8("submitButton"))
 		self.horizontalLayout.addWidget(self.submitButton)
 		self.verticalLayout_2.addLayout(self.horizontalLayout)

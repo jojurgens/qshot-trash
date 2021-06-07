@@ -19,11 +19,13 @@ from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
 import qshot.qt.qthelpers as qth
 from qshot.entities.taskwork.page import taskwork_page, taskwork_create
 
-from .ui import header_ui, summary_ui, add_task_row_ui
+from .ui import header_ui, summary_ui
 
 qshot.QCLOCK_HACK = True
 SHOW_OTHER_TASKS = False
 SEPARATE_HEADER_CLASS = False
+ENABLE_SYNC = qshot.LoggedInUser.shortname.lower() in ('jo', 'raymond', 'randi',
+													   'yaprak', 'frode')
 
 class QClockWindow(QtGui.QMainWindow):
 	def __init__(self, parent, app):
@@ -103,7 +105,7 @@ class QClockWindow(QtGui.QMainWindow):
 		self.ui.dateEdit.setMaximumDate(date.today())
 		self.ui.submitButton.clicked.connect(self.submit)
 
-		if not qshot.DEBUGMODE:
+		if not ENABLE_SYNC:
 			self.ui.submitButton.setDisabled(True)
 
 
@@ -238,7 +240,7 @@ class Header(QtGui.QWidget):
 
 		self.ui.logoButton.setIcon(qicons.launcher.tripleclock.QIcon)
 		self.ui.submitButton.setIcon(qicons.actions.sync.QIcon)
-		self.ui.widget.setStyleSheet('background-color:#243961')
+		#self.ui.widget.setStyleSheet('background-color:#243961')
 		#self.mainLayout.addLayout(self.header.verticalLayout_2)
 		#self.ui.widget.setFixedHeight(72)
 		#self.mainLayout.addWidget(separator.Separator(self))
@@ -329,20 +331,20 @@ def show(filters=None, parent=None, standalone=True, splashscreen=None):
 		qapp = QtGui.QApplication([])
 		from qshot.qt import style
 		style.applyQshotStyle()
-		appStyle = qapp.styleSheet()
-		appStyle += """
-		QLineEdit {{
-			border: 1px solid rgb({0},{0},{0});
-		}}
-		QComboBox {{
-			border: 1px solid rgb({0},{0},{0});
-			background-color: 1px solid rgb(55,55,55);
-		}}
-		QPushButton {{
-			border: 1px solid rgb({0},{0},{0});
-		}}
-		""".format(75)
-		qapp.setStyleSheet(appStyle)
+##		appStyle = qapp.styleSheet()
+##		appStyle += """
+##		QLineEdit {{
+##			border: 1px solid rgb({0},{0},{0});
+##		}}
+##		QComboBox {{
+##			border: 1px solid rgb({0},{0},{0});
+##			background-color: 1px solid rgb(55,55,55);
+##		}}
+##		QPushButton {{
+##			border: 1px solid rgb({0},{0},{0});
+##		}}
+##		""".format(75)
+##		qapp.setStyleSheet(appStyle)
 	else:
 		app = qshot.core.get_app_from_parent(parent)
 
