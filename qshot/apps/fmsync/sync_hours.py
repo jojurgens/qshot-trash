@@ -427,7 +427,7 @@ class FilemakerData(object):
 			_log_warn(self.errors[-1])
 			return
 
-		_log2("Found fm activity '%s' %s" % (result[0]['Name'], logmsg))
+		_log2(u"Found fm activity '%s' %s" % (result[0]['Name'], logmsg))
 		return result[0]
 	"""prefix =  '{project[name]}/{step}/{asset_types}:'.format(**self.__dict__)"""
 
