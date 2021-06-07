@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-from __future__ import print_function, absolute_import
+from __future__ import print_function, absolute_import, unicode_literals
 import os, sys
 import json
 from pprint import pformat
@@ -199,7 +199,7 @@ class SyncRow(object):
 		for tw in taskworks:
 			tw['hours'] = tw['hours'] or 0
 			if tw['comment']:
-				self.comments.append(u'{code}: {hours:.1f}h - {comment}'.format(**tw))
+				self.comments.append('{code}: {hours:.1f}h - {comment}'.format(**tw))
 			else:
 				self.comments.append('{code}: {hours:.1f}h'.format(**tw))
 
