@@ -144,7 +144,8 @@ def _get_maya_seqfile_paths(entity, step):
 		step = 'anim'
 	animfile = Path('{projectdir}/footage/{seq}/{parentdir}/{seq}_{step}.ma'
 					.format(projectdir = entity['project']['path_root'],
-							seq = entity['seqname'],
+							seq = (entity['code'] if entity['entity_type']=='Sequence'
+								   else entity['seqname']),
 							parentdir = 'light' if step=='light' else 'anim',
 							step = step))
 	return [animfile], [animfile.parent]

@@ -8,6 +8,8 @@ from sync_hours_helpers import _log1, _log2, _log3, _log_error, _log_warn
 CURSOR = None
 CONNECTION = None
 TEST_DATABASE = False
+if TEST_DATABASE:
+	print('FILEMAKER TEST_DATABASE')
 
 class Credentials(object):
 	@classmethod
