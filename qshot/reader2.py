@@ -271,10 +271,15 @@ def _fetch_linked_tasks(link_type,
                         _return_locals = False):
 	# used by EntityGrid._load_progressively()
 	tm = time.time()
+
+	# caller is expecting list of tasks to inject on each selected entity, so we need to make sure that it returns something for every entity - even if nothing found
+	tasks_by_entity = dict((x['id'], []) for x in entity_list)
+	empty_return = {'tasks_by_entity': tasks_by_entity}
+
 	if not entity_list:
-		return {}
+		return empty_return
 	if caller not in ('_TaskMixin.fetch_tasks','PageGrid._loadTasks',
-	                  'Grid._loadProgressively',
+	                  'Gid._loadProgressively',
 	                  'conform.load_edl._load_tasks',
 	                  '_loadProgressively (instaLoadTasks)'):
 		caller # breakpoint 2015-04-27
@@ -292,7 +297,8 @@ def _fetch_linked_tasks(link_type,
 		for e in entity_list:
 			e['tasks'] = []
 	if not ids:
-		return {}
+		return empty_return
+	del empty_return
 
 	link_id_column = '%s_id' % link_type.lower()
 
@@ -359,7 +365,6 @@ def _fetch_linked_tasks(link_type,
 		else:
 			shots_seqs, taskworks = _get_seqs_shots(tasks)
 
-	tasks_by_entity = dict((x['id'], []) for x in entity_list)
 	entity_list = dict((x['id'],x) for x in entity_list)
 	for t in tasks:
 		parent_entity = entity_list[t[link_id_column]]
@@ -381,17 +386,18 @@ def _fetch_linked_tasks(link_type,
 		    link_type.lower()+'name': parent_entity['code'], # shotname, seqname, assetname etc
 		    #'------891st34---'+link_type.lower(): parent_entity # shot, sequence, asset, etc
 		})
-		if t['link_type'] in ('Asset', 'Sequence'):
-			task_timelogs = taskworks.get(t['id'], [])
-		else:
-			# The timelogs are linked to sequence tasks, while here we're dealing
-			# with tasks linked to shots. We need to find all corresponding shot
-			# tasks for shots in each sequence
-			sequence_id = shots_seqs[t['shot_id']] # dict saved above of shots/seqs
-			key = (sequence_id, t['step'])
-			task_timelogs = taskworks.get(key, [])
+		if taskworks:
+			if t['link_type'] in ('Asset', 'Sequence'):
+				task_timelogs = taskworks.get(t['id'], [])
+			else:
+				# The timelogs are linked to sequence tasks, while here we're dealing
+				# with tasks linked to shots. We need to find all corresponding shot
+				# tasks for shots in each sequence
+				sequence_id = shots_seqs[t['shot_id']] # dict saved above of shots/seqs
+				key = (sequence_id, t['step'])
+				task_timelogs = taskworks.get(key, [])
 
-		t.update(_merge_taskwork_data(t, task_timelogs))
+			t.update(_merge_taskwork_data(t, task_timelogs))
 
 		#tasks_by_entity.setdefault(parent_entity['id'], [])
 		tasks_by_entity[parent_entity['id']].append(t)
@@ -439,6 +445,8 @@ def _get_seqs_shots(tasks):
 					  %  (", ".join(seq_ids), "', '".join(steps)))
 	seqtasks = api.execute_query(seqtask_query,
 								 query_name = 'q::reader._fetch_linked_tasks #32628')
+	if not seqtasks:
+		return [], {}
 
 	taskwork_query = ("SELECT tw.id, tw.hours, tw.comment, tw.username, tw.date,"
 					  " tw.task_id, tw.groupname, tw.step, tw.code, t.sequence_id"
