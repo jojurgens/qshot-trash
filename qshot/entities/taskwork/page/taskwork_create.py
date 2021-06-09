@@ -22,20 +22,24 @@ DEFAULT_PROJECT = {'code': 'kardemommeby',
 class MegaNiceWidget(QtGui.QWidget):
 	createEntrySignal = QtCore.Signal(dict)
 
-	def __init__(self, parent, project=DEFAULT_PROJECT):
+	def __init__(self, parent, project=None, user=None):
 		super(MegaNiceWidget, self).__init__(parent)
 		self.entityBarWidgets = {} # hack - too much hassle to switch entitybars
-		self.project = project
+		self._project = project or DEFAULT_PROJECT
+		self._user = user or qshot.LoggedInUser.user
 		self._date = datetime.date.today()
+
 		with qtw.VBoxLayout(self) as mainLayout:
 			with qtw.HBoxLayout(self):
 				# User combo (hidden in QClock)
-				with qtw.VBoxLayout() as lay:
-					if LABELS_ABOVE:
-						self.userLabel = qtw.Label('User', styleSheet='color:lightgrey')
-					w = self.userWidget = SelectUserButton(self)
-					w.setup(qshot.LoggedInUser.name.lower())
-					lay.addWidget(w)
+				# Too much hassle
+				##with qtw.VBoxLayout() as lay:
+				##	if LABELS_ABOVE:
+				##		self.userLabel = qtw.Label('User', styleSheet='color:lightgrey')
+				##	w = self.userWidget = SelectUserButton(self)
+				##	w.setup(qshot.LoggedInUser.name.lower())
+				##	w.userSelectedSignal.connect(lambda x: self._userChanged(x))
+				##	lay.addWidget(w)
 
 				# Project combo
 				with qtw.VBoxLayout() as lay:
@@ -137,7 +141,7 @@ class MegaNiceWidget(QtGui.QWidget):
 
 	def guiValues(self):
 		data = {
-			'user': self.userWidget.user(),
+			#'user': self._user,
 			'project': self.projectWidget.project(),
 			'asset': self.assetWidget.currentSelection(),
 			'asset_step': self.assetStepCombo.currentText().lower(),
@@ -216,6 +220,14 @@ class MegaNiceWidget(QtGui.QWidget):
 			item = QtGui.QStandardItem(seq['code'])
 			item.setData(seq, Qt.UserRole)
 			self.seqCombo.model().appendRow(item)
+
+	def _setUser(self, user):
+		self._user = user
+		#if blockSignals:
+		#	self.userTasksCombo.blockSignals(True)
+		#self.userTasksCombo._on_user_selected(user)
+		#if blockSignals:
+		#	self.userTasksCombo.blockSignals(False)
 
 	def _addTaskClicked(self):
 		values = self.guiValues()

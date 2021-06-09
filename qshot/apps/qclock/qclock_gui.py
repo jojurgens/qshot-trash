@@ -142,14 +142,17 @@ class QClockWindow(QtGui.QMainWindow):
 		self.innerLayout.insertWidget(0, self.toolbar)
 		self.innerLayout.insertWidget(1, self.grid.VIEW)
 
-		self.toolbar.megaWidget.userLabel.hide()
-		self.toolbar.megaWidget.userWidget.hide()
+		## self.toolbar.megaWidget.userLabel.hide()
+		## self.toolbar.megaWidget.userWidget.hide()
 		self.toolbar.megaWidget.addButton.setText('Add')
 
 		# The main tolbar contents - with buttons and combos for adding tasks,
 		# is in taskwork_create.MegaNiceWidget
 		isinstance(self.toolbar.megaWidget, taskwork_create.MegaNiceWidget)
 		isinstance(self.page, taskwork_page.Page)
+
+		self.ui.userCombo.userSelectedSignal.connect(
+			lambda usr: self.toolbar.megaWidget._userChanged(usr))
 
 	def load(self, filters=None):
 		if not filters:
