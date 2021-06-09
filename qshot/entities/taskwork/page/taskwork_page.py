@@ -27,28 +27,30 @@ class Page(entity_page.EntityPage):
 	}
 	def _command_delegator(self, what, args):
 		if what=='created_taskwork':
+			ids = [x['id'] for x in args['work']]
 			if not self.ENTITY_LIST2:
 				self.reloadGridFromPage()
-				self.pageGrid._slectRowsById(args['work']['id'], emitSelectionChanged=True)
+				#self.pageGrid._slectRowsById(ids, emitSelectionChanged=True)
 			else:
-				try:
-					self.pageGrid._gridUpdateRows([args['work']], insertNew=True,
-												  caller='TaskWork.'+what)
-				except AttributeError:
-					try:
-						self._updateGridRowsFromPage([args['work']],
-													 caller='TaskWork.'+what)
-					except:
-						# A whole bunch of incompatibility issues that we'll deal
-						# with when everything else is stable
-						self.reloadGridFromPage(include_ids = [args['work']['id']],
-												select_rows = [args['work']['id']])
+				# This is implemented in separate branch, but may cause some crashing:
+				##try:
+				##	self.pageGrid._gridUpdateRows([args['work']], insertNew=True,
+				##								  caller='TaskWork.'+what)
+				##except AttributeError:
+				##	try:
+				##		self._updateGridRowsFromPage([args['work']],
+				##									 caller='TaskWork.'+what)
+				##	except:
+				##		# A whole bunch of incompatibility issues that we'll deal
+				##		# with when everything else is stable
+				##		self.reloadGridFromPage(include_ids = [args['work']['id']],
+				##								select_rows = [args['work']['id']])
 				if args['new']:
 					# Temp fix for refreshing model after inserting or updating row
 					self.pageGrid._onDisplayDataBuilt(self.pageGrid.DATA)
-				ids = [args['work']['id']]
-				self.pageGrid.scrollToById(ids)
-				self.pageGrid._slectRowsById(ids, emitSelectionChanged=True)
+
+			self.pageGrid.scrollToById(ids)
+			self.pageGrid._slectRowsById(ids, emitSelectionChanged=True)
 		else:
 			super(Page, self)._command_delegator(what, args)
 

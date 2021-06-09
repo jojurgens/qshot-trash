@@ -109,7 +109,8 @@ class MegaNiceGui(object):
 			mainLayout.addWidget(Separator(parent))
 
 			with qtw.HBoxLayout() as recentLayout:
-				qtw.PushButton(parent, 'Copy previous day')
+				qtw.PushButton(parent, 'Copy previous day ',
+				               clicked = signalparent.copyPreviousDay)
 				recentLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
 				                                       QtGui.QSizePolicy.Minimum))
 				qtw.Label(parent, 'Recent:')
@@ -119,8 +120,6 @@ class MegaNiceGui(object):
 				qtw.Label(parent, '  My Tasks:')
 				self.userTasksCombo = UserTasksCombo(parent)
 				self.userTasksCombo.taskSelectedSignal.connect(signalparent._taskSelected)
-
-
 
 
 class MegaNiceToolbar(QtGui.QWidget):
@@ -160,7 +159,7 @@ class MegaNiceToolbar(QtGui.QWidget):
 		for k in ('project', 'asset', 'seq'):
 			if data[k] and len(data[k])>4:
 				data[k] = qshot._entity_hash(data[k])
-		data['user'] = {k: data['user'][k] for k in ('id', 'shortname', 'name')}
+		data['user'] = {k: self._user[k] for k in ('id', 'shortname', 'name')}
 
 		typ = data['active_entity_type']
 		data['entity'] = data['asset']      if typ=='Asset' else  data['seq']
@@ -228,6 +227,15 @@ class MegaNiceToolbar(QtGui.QWidget):
 		self.gui.recentTasksCombo.setup(user['id'])
 		self.gui.userTasksCombo.setup(user['id'])
 
+	def copyPreviousDay(self):
+		new_entries = api.taskwork.copy_previous_day(self._user)
+		if new_entries:
+			self.createEntrySignal.emit({
+			    'work': new_entries,
+			    'new': True
+			})
+
+
 	def _addTaskClicked(self):
 		values = self.guiValues()
  		print('%s\n%s _addTaskClicked: gui values:\n%s\n%s'
@@ -252,7 +260,7 @@ class MegaNiceToolbar(QtGui.QWidget):
 			    'user': values['user'],
 			    'entity': values['entity'],
 			    'step': values['step'],
-			    'work': work,
+			    'work': [work],
 			    'new': new
 			})
 
@@ -277,7 +285,7 @@ class MegaNiceToolbar(QtGui.QWidget):
 	        'user': self._user,
 	        'entity': {},
 	        'step': task['step'],
-	        'work': work,
+	        'work': [work],
 	        'new': new
 	    })
 		self.gui.recentTasksCombo.setCurrentIndex(0)
@@ -408,8 +416,6 @@ def create_taskwork_entry(user, entity, step, date):
 		_log2('Created new entry', LOG)
 	else:
 		_log2('Entry already exists', LOG)
-
-
 	return work, new
 
 
