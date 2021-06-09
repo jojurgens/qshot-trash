@@ -5,7 +5,8 @@ import qshot.sql.helpers as sqh
 import qshot.config as CONFIG
 import qshot.lib.helpers as h
 import db
-from _base import _auto_session, m, UniqueNameError
+from ._base import _auto_session, m, UniqueNameError
+from . import cache
 
 @_auto_session
 def create_project(code,
@@ -143,7 +144,25 @@ if not qshot.HOSTNAME.startswith('kr') and _icondir.exists():
 else:
 	PROJECT_ICONS = []
 
+#@qshot.catch_errors
+def get_project_icon(project):
+	# FixMe: Scale the icon - task_columns.TaskProjectColumn does that now
+	icon = get_project_logo(project['code'])
+	if not icon:
+		try:
+			project['project_type']
+		except:
+			project = cache.ProjectCache.get(project['id'])
+		import qshot.icons2 as qicons
+		icon = qicons.getProjectIcon('project_type', project['project_type'])
+	return icon
+
+
 def get_project_logo(projectname):
+	"""
+	Returns project logo used in Qshot header AND those that are used in menus.
+	If no icon can be found and ``tinyIconFallback`` is True, it will return
+	the project type icon instead."""
 	import qshot.icons2 as qicons
 	projectname = projectname.lower()
 	if 'pelle' in projectname:
@@ -176,6 +195,8 @@ def get_project_logo(projectname):
 		return qicons.qvisten.kutoppen
 	elif 'reven' in projectname:
 		return qicons.qvisten.reven
+	elif 'reven' in projectname:
+		return qicons.qvisten.he
 	elif 'kardemommeby' in projectname or projectname=='demo_project':
 		return qicons.qvisten.kardemommeby
 	elif not qshot.HOSTNAME.startswith('kr'):
