@@ -13,6 +13,12 @@ from qshot.qt.omnibar.entitybar import buildEntityBar
 from qshot.apps.fmsync import filemaker
 from qshot.gui.widgets.projectmenu import ProjectMenuButton2
 from qshot.gui.widgets.loginWidget import SelectUserButton
+from qshot.apps.fmsync.sync_hours_helpers import _log1, _log2, _log3
+
+from qshot import loggers
+LOG = loggers.getLogger('qshot.qclock.create')
+LOG.setLevel(loggers.NAG)
+
 
 LABELS_ABOVE = True
 DEFAULT_PROJECT = {'code': 'kardemommeby',
@@ -171,6 +177,7 @@ class MegaNiceWidget(QtGui.QWidget):
 			if not values[k]:
 				missing.append(k.capitalize())
 		if missing:
+			_log2('Validator failed, missing: %s' % ', '.join(missing), LOG)
 			if showDialog:
 				QtGui.QMessageBox.warning(self, 'Missing Data',
 										  'Please select %s' % ', '.join(missing))
@@ -229,8 +236,11 @@ class MegaNiceWidget(QtGui.QWidget):
 
 	def _addTaskClicked(self):
 		values = self.guiValues()
- 		print('%s\n%s gui values:\n%s\n%s' % ('-'*100, datetime.datetime.now(),
-											  pprint.pformat(values), '.'*100))
+ 		print('%s\n%s _addTaskClicked: gui values:\n%s\n%s'
+		       % ('-'*100, datetime.datetime.now(),
+		          pprint.pformat(values), '.'*100))
+		_log1('Add task button clicked: {project[code]}/{entity[code]}({entity[id]}), {step}'
+		      .format(**values), LOG)
 
 		if self.validate():
 			# Create the TaskWork entry - as well as corresponding task if it's missing
@@ -261,6 +271,10 @@ class MegaNiceWidget(QtGui.QWidget):
 		    'step': task['step'],
 		    'date': self._date
 		}
+ 		msg = ('%s\n%s _taskSelected:\n%s\n%s' % ('-'*100, datetime.datetime.now(),
+		                                           pprint.pformat(args), '.'*100))
+		_log1(msg, LOG)
+
 		work, new = create_taskwork_entry(**args)
 
 		# Inject new entry into grid. This is usually passed on from
@@ -342,8 +356,10 @@ class RecentTasksCombo(qtw.Combo):
 
 	def _selectionChanged(self, num):
 		if num < 1:
+			_log3('Ignore _selectionChanged')
 			return
 		data = self.itemData(num)
+		_log2(u'Emit taskSelectedSignal: %s' % data, LOG)
 		self.taskSelectedSignal.emit(data)
 
 	def getTasks(self, user_id):
@@ -389,11 +405,17 @@ def create_taskwork_entry(user, entity, step, date):
 		'step': step,
 		'date': date
 	}
-	print("qshot.api.taskwork.create_taskwork(user={user},"
-		  " entity={entity}, step='{step}')".format(**args))
+	_log1("qshot.api.taskwork.create_taskwork(user={user},"
+		  " entity={entity}, step='{step}')".format(**args), LOG)
 	#return qshot.api.taskwork.create_taskwork(**args)
 	work, new = api.taskwork.find_or_create(return_type='entdict',
 											debug={'return_new': True}, **args)
+	if new:
+		_log2('Created new entry', LOG)
+	else:
+		_log2('Entry already exists', LOG)
+
+
 	return work, new
 
 
