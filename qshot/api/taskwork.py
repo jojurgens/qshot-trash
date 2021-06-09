@@ -24,14 +24,17 @@ LOG = loggers.getLogger(__name__)
 def find_or_create(user, task=None, entity=None, step='', date=None,
 				   return_type='gui', debug=None, add_to_session=True, commit=True):
 	debug = debug or {}
-
-	if entity:
+	task_is_new = True
+	if entity and entity['entity_type']=='Task':
+		task = _base.resolve('Task', entity)
+		entity = api_task.linked_entity(task)
+		task_is_new = False
+	else:
 		# Entity will be asset or sequence
 		entity  = _base.resolve(entity['entity_type'], entity)
-
-	if task:
-		task  = _base.resolve('Task', task)
-		task_is_new = False
+		if task:
+			task  = _base.resolve('Task', task)
+			task_is_new = False
 
 	if not task:
 		# Transparently fetch existing task for this entity/step, or create it
