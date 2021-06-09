@@ -25,18 +25,14 @@ DEFAULT_PROJECT = {'code': 'kardemommeby',
 				   'id': 1008, 'fm': 138,
 				   'name': 'Kardemommeby'}
 
-class MegaNiceWidget(QtGui.QWidget):
-	createEntrySignal = QtCore.Signal(dict)
 
-	def __init__(self, parent, project=None, user=None):
-		super(MegaNiceWidget, self).__init__(parent)
-		self.entityBarWidgets = {} # hack - too much hassle to switch entitybars
-		self._project = project or DEFAULT_PROJECT
-		self._user = user or qshot.LoggedInUser.user
-		self._date = datetime.date.today()
+class MegaNiceGui(object):
 
-		with qtw.VBoxLayout(self) as mainLayout:
-			with qtw.HBoxLayout(self):
+	def __init__(self, parent):
+		# Moving this frm main MegaToolbar class, so parenting and signals are a bit hacky at the moment
+		signalparent = parent
+		with qtw.VBoxLayout(parent) as mainLayout:
+			with qtw.HBoxLayout():
 				# User combo (hidden in QClock)
 				# Too much hassle
 				##with qtw.VBoxLayout() as lay:
@@ -44,15 +40,15 @@ class MegaNiceWidget(QtGui.QWidget):
 				##		self.userLabel = qtw.Label('User', styleSheet='color:lightgrey')
 				##	w = self.userWidget = SelectUserButton(self)
 				##	w.setup(qshot.LoggedInUser.name.lower())
-				##	w.userSelectedSignal.connect(lambda x: self._userChanged(x))
+				##	w.userSelectedSignal.connect(lambda x: signalparent._userChanged(x))
 				##	lay.addWidget(w)
 
 				# Project combo
 				with qtw.VBoxLayout() as lay:
 					if LABELS_ABOVE:
 						qtw.Label('Project', styleSheet='color:lightgrey')
-					w = self.projectWidget = ProjectMenuButton2(self)
-					w.changed.connect(self.setProject)
+					w = self.projectWidget = ProjectMenuButton2(parent)
+					w.changed.connect(signalparent.setProject)
 					w.setProject(DEFAULT_PROJECT, blockSignals=True)
 					lay.addWidget(w)
 
@@ -61,15 +57,15 @@ class MegaNiceWidget(QtGui.QWidget):
 					if LABELS_ABOVE:
 						qtw.Label('')
 					with qtw.HBoxLayout():
-						self.rbAsset = qtw.RadioButton(self, 'Asset')
+						self.rbAsset = qtw.RadioButton(parent, 'Asset')
 						self.rbAsset.setChecked(True)
-						self.rbAsset.clicked.connect(self._toggleAssetSeq)
+						self.rbAsset.clicked.connect(signalparent._toggleAssetSeq)
 
-						self.rbSeq = qtw.RadioButton(self, 'Seq')
-						self.rbSeq.clicked.connect(self._toggleAssetSeq)
+						self.rbSeq = qtw.RadioButton(parent, 'Seq')
+						self.rbSeq.clicked.connect(signalparent._toggleAssetSeq)
 
 				# Asset Box
-				with qtw.Widget(self, contentsMargins=0) as self.selectAssetBox:
+				with qtw.Widget(parent, contentsMargins=0) as self.selectAssetBox:
 					with qtw.HBoxLayout(contentsMargins=0):
 						with qtw.VBoxLayout() as self.chooseAssetLayout:
 							if LABELS_ABOVE:
@@ -81,23 +77,23 @@ class MegaNiceWidget(QtGui.QWidget):
 							# Asset step combo
 							if LABELS_ABOVE:
 								qtw.Label('Asset Step', styleSheet='color:lightgrey')
-							w = self.assetStepCombo = StepCombo(self)
+							w = self.assetStepCombo = StepCombo(parent)
 							w.view().setMinimumWidth(100)
 							#lay.addWidget(w)
 
 				# widget containing
-				with qtw.Widget(self, contentsMargins=0) as self.selectSeqBox: #
+				with qtw.Widget(parent, contentsMargins=0) as self.selectSeqBox: #
 					with qtw.HBoxLayout(contentsMargins=0):
 						with qtw.VBoxLayout(contentsMargins=0) as lay:
 							if LABELS_ABOVE:
 								with qtw.HBoxLayout():
 									qtw.Label('Sequence', styleSheet='color:lightgrey')
-							self.seqCombo = qtw.Combo(self, minimumWidth=75)
+							self.seqCombo = qtw.Combo(parent, minimumWidth=75)
 							self.seqCombo.view().setMinimumWidth(75)
 						with qtw.VBoxLayout(contentsMargins=0) as lay:
 							if LABELS_ABOVE:
 								qtw.Label('Sequence Step', styleSheet='color:lightgrey')
-							w = self.seqStepCombo = StepCombo(self)
+							w = self.seqStepCombo = StepCombo(parent)
 							w.view().setMinimumWidth(75)
 							#lay.addWidget(w)
 
@@ -105,56 +101,59 @@ class MegaNiceWidget(QtGui.QWidget):
 					if LABELS_ABOVE:
 						qtw.Label('')
 					self.addButton = qtw.PushButton('Add Task',
-						                            #styleSheet = colorconf.BUTTON_CSS['grey'],
-					                                width = 45,
-						                            clicked=lambda: self._addTaskClicked())
-
-	##			with qtw.VBoxLayout():
-	##				if LABELS_ABOVE:
-	##					qtw.Label('')
-	##				self.addButton2 = qtw.PushButton('Recent',
-	##			                                    styleSheet = colorconf.BUTTON_CSS['grey'],
-	##			                                    clicked=lambda: self._addTaskClicked())
-	##				m = QtGui.QMenu()
-	##				self.addButton2.setMenu(m)
+					                                    #styleSheet = colorconf.BUTTON_CSS['grey'],
+					                                    width = 45,
+					                                    clicked=lambda: parent._addTaskClicked())
 
 			from qshot.qt.widgets.separator import Separator
-			mainLayout.addWidget(Separator(self))
+			mainLayout.addWidget(Separator(parent))
 
 			with qtw.HBoxLayout() as recentLayout:
-				qtw.PushButton(self, 'Copy previous day')
+				qtw.PushButton(parent, 'Copy previous day')
 				recentLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
 				                                       QtGui.QSizePolicy.Minimum))
-				qtw.Label(self, 'Recent:')
-				self.recentTasksCombo = RecentTasksCombo(self)
-				self.recentTasksCombo.taskSelectedSignal.connect(self._taskSelected)
+				qtw.Label(parent, 'Recent:')
+				self.recentTasksCombo = RecentTasksCombo(parent)
+				self.recentTasksCombo.taskSelectedSignal.connect(signalparent._taskSelected)
 
-				qtw.Label(self, '  My Tasks:')
-				self.userTasksCombo = UserTasksCombo(self)
-				self.userTasksCombo.taskSelectedSignal.connect(self._taskSelected)
+				qtw.Label(parent, '  My Tasks:')
+				self.userTasksCombo = UserTasksCombo(parent)
+				self.userTasksCombo.taskSelectedSignal.connect(signalparent._taskSelected)
 
+
+
+
+class MegaNiceToolbar(QtGui.QWidget):
+	createEntrySignal = QtCore.Signal(dict)
+
+	def __init__(self, parent, project=None, user=None):
+		super(MegaNiceToolbar, self).__init__(parent)
+		self.entityBarWidgets = {} # hack - too much hassle to switch entitybars
+		self._project = project or DEFAULT_PROJECT
+		self._user = user or qshot.LoggedInUser.user
+		self._date = datetime.date.today()
+		self.gui = MegaNiceGui(self)
 
 		self.setProject(DEFAULT_PROJECT)
 		self._toggleAssetSeq()
-		self.recentTasksCombo.setup(qshot.LoggedInUser.user.id)
-		self.userTasksCombo.setup(qshot.LoggedInUser.user.id)
+		self.gui.recentTasksCombo.setup(qshot.LoggedInUser.user.id)
+		self.gui.userTasksCombo.setup(qshot.LoggedInUser.user.id)
 
 	def guiValues(self):
+		gui = self.gui
 		data = {
-			#'user': self._user,
-			'project': self.projectWidget.project(),
-			'asset': self.assetWidget.currentSelection(),
-			'asset_step': self.assetStepCombo.currentText().lower(),
-			#'seqname': self.seqCombo.currentText(),
-			'seq_step': self.seqStepCombo.currentText().lower(),
-			'active_entity_type': 'Asset' if self.rbAsset.isChecked() else 'Sequence'
+			'project':    gui.projectWidget.project(),
+			'asset':      gui.assetWidget.currentSelection(),
+			'asset_step': gui.assetStepCombo.currentText().lower(),
+			'seq_step':   gui.seqStepCombo.currentText().lower(),
+			'active_entity_type': 'Asset' if gui.rbAsset.isChecked() else 'Sequence'
 		}
-		if data['project']['id'] != self.project['id']:
+		if data['project']['id'] != self._project['id']:
 			raise Exception('Project mismatch')
 
-		if self.seqCombo.currentText():
-			index = self.seqCombo.model().index(self.seqCombo.currentIndex(), 0)
-			data['seq'] = self.seqCombo.model().data(index, Qt.UserRole)
+		if gui.seqCombo.currentText():
+			index = gui.seqCombo.model().index(gui.seqCombo.currentIndex(), 0)
+			data['seq'] = gui.seqCombo.model().data(index, Qt.UserRole)
 		else:
 			data['seq'] = None
 
@@ -185,34 +184,34 @@ class MegaNiceWidget(QtGui.QWidget):
 		return True
 
 	def setProject(self, project):
-		self.project = project
+		self._project = project
 		for project_id, bar in viewitems(self.entityBarWidgets):
 			bar.setVisible(project_id == project['id'])
 		if project['id'] not in self.entityBarWidgets:
-			omnibar = self.assetWidget = buildEntityBar(self, 'Asset', project['code'],
+			omnibar = self.gui.assetWidget = buildEntityBar(self, 'Asset', project['code'],
 														showSearchIcon=False)
 			self.entityBarWidgets[project['id']] = omnibar
-			self.chooseAssetLayout.addWidget(omnibar)
+			self.gui.chooseAssetLayout.addWidget(omnibar)
 			omnibar.somethingSelected.connect(self.refreshAssetSteps)
 
 		self._populateSeqCombo(project)
-		#self.assetStepCombo.setup('Asset', project)
-		self.seqStepCombo.setup('Sequence', project)
+		#self.gui.assetStepCombo.setup('Asset', project)
+		self.gui.seqStepCombo.setup('Sequence', project)
 
 	def refreshAssetSteps(self, asset):
-		self.assetStepCombo.setup('Asset', self.project, asset['type'])
+		self.gui.assetStepCombo.setup('Asset', self._project, asset['type'])
 
 	def _toggleAssetSeq(self):
-		self.selectAssetBox.setVisible(self.rbAsset.isChecked())
-		self.selectSeqBox.setVisible(self.rbSeq.isChecked())
+		self.gui.selectAssetBox.setVisible(self.gui.rbAsset.isChecked())
+		self.gui.selectSeqBox.setVisible(self.gui.rbSeq.isChecked())
 
 	def _populateSeqCombo(self, project):
 		seqs = api.find('Sequence', project_id=project['id'])
-		self.seqCombo.clear()
+		self.gui.seqCombo.clear()
 
 		item = QtGui.QStandardItem('')
 		item.setData(None, Qt.UserRole)
-		self.seqCombo.model().appendRow(item)
+		self.gui.seqCombo.model().appendRow(item)
 
 		for seq in seqs:
 			# PySide2 crash when adding CachedEntity to data
@@ -220,19 +219,14 @@ class MegaNiceWidget(QtGui.QWidget):
 			seq['project'] = qshot._entity_hash(seq['project'])
 			item = QtGui.QStandardItem(seq['code'])
 			item.setData(seq, Qt.UserRole)
-			self.seqCombo.model().appendRow(item)
+			self.gui.seqCombo.model().appendRow(item)
 
 	def _setUser(self, user):
 		self._user = user
-		#if blockSignals:
-		#	self.userTasksCombo.blockSignals(True)
-		#self.userTasksCombo._on_user_selected(user)
-		#if blockSignals:
-		#	self.userTasksCombo.blockSignals(False)
 
 	def _userChanged(self, user):
-		self.recentTasksCombo.setup(user['id'])
-		self.userTasksCombo.setup(user['id'])
+		self.gui.recentTasksCombo.setup(user['id'])
+		self.gui.userTasksCombo.setup(user['id'])
 
 	def _addTaskClicked(self):
 		values = self.guiValues()
@@ -286,8 +280,8 @@ class MegaNiceWidget(QtGui.QWidget):
 	        'work': work,
 	        'new': new
 	    })
-		self.recentTasksCombo.setCurrentIndex(0)
-		self.userTasksCombo.setCurrentIndex(0)
+		self.gui.recentTasksCombo.setCurrentIndex(0)
+		self.gui.userTasksCombo.setCurrentIndex(0)
 
 	def _showQClock(self):
 		filters = {'conditions': {'conditions': [{'_hello': u'taskWork/showQClock',
@@ -421,7 +415,7 @@ def create_taskwork_entry(user, entity, step, date):
 
 def _demo(exec_=True):
 	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
-	widget = MegaNiceWidget(None)
+	widget = MegaNiceToolbar(None)
 	from qshot.qt.style import applyStyle
 	applyStyle()
 	if exec_:

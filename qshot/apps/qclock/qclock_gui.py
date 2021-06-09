@@ -144,11 +144,11 @@ class QClockWindow(QtGui.QMainWindow):
 
 		## self.toolbar.megaWidget.userLabel.hide()
 		## self.toolbar.megaWidget.userWidget.hide()
-		self.toolbar.megaWidget.addButton.setText('Add')
+		self.toolbar.megaWidget.gui.addButton.setText('Add')
 
 		# The main tolbar contents - with buttons and combos for adding tasks,
-		# is in taskwork_create.MegaNiceWidget
-		isinstance(self.toolbar.megaWidget, taskwork_create.MegaNiceWidget)
+		# is in taskwork_create.MegaNiceToolbar
+		isinstance(self.toolbar.megaWidget, taskwork_create.MegaNiceToolbar)
 		isinstance(self.page, taskwork_page.Page)
 
 		self.ui.userCombo.userSelectedSignal.connect(
@@ -175,7 +175,7 @@ class QClockWindow(QtGui.QMainWindow):
 
 	def setUser(self, user):
 		self._user = user
-		self.toolbar.megaWidget.userWidget._user = user
+		self.toolbar.megaWidget._setUser(user)
 		self.load()
 
 	def setDate(self, date):
