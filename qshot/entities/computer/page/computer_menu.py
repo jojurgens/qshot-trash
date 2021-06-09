@@ -14,6 +14,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	_log = loggers.getLogger(__name__)
 
 	def add_items(self):
+		self.makeAction('Copy Emails', self.copyEmails, qshot.icons2.actions.mail)
 		self.addSeparator()
 		self.makeAction("Delete Computer",
 		                self.retire,
@@ -71,6 +72,30 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			puter.retired = True
 		puter.commit()
 		self.signal_reloadData.emit()
+
+	def copyEmails(self):
+		usernames = []
+		for pooter in self.selectedEntities():
+			usernames.append(pooter['primary_owner_name'])
+
+		from qshot.api import resolve_user
+		mails, wrongenesses = [], []
+		for usrname in usernames:
+			if usrname.lower() in ('admin', 'unit'):
+				continue
+			user = resolve_user(usrname, errors='ignore')
+			if user and user.email and user.email not in mails:
+				mails.append(user.email)
+			else:
+				wrongenesses.append(usrname)
+		if wrongenesses:
+			QtGui.QMessageBox.warning(self, 'Wrongnesses',
+									  u'Failed on %s' % ', '.join(sorted(set(wrongenesses))))
+		clipboard = QtGui.QApplication.clipboard()
+		clipboard.setText(', '.join(mails))
+		print(mails)
+
+
 
 class Example(QtGui.QDialog):
 	go = QtCore.Signal(str)

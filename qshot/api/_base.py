@@ -5,6 +5,7 @@ __all__ = ['DEFAULT_PROJECT_COLUMNS', '_auto_session',
            'merge_parents_children', 'resolve', 'resolve_columns', 'resolve_entities',
            'resolve_entity', 'resolve_one', 'resolve_table', 'resolve_user', 'get_entity_type']
 
+import sys
 import sqlalchemy
 from qshot import C
 from qshot.core.exceptions import (FilterError, DatabaseError, UniqueNameError,
@@ -524,11 +525,20 @@ def resolve_user(pattern, records=None, errors='strict'):
 		return m.User.find_one(m.User.id==pattern['id'])
 	else:
 		import user
-		user_entity = user.resolve_username(pattern)
-		if user_entity:
-			return m.User.find_one(m.User.id==user_entity.id)
+		try:
+			user_entity = user.resolve_username(pattern)
+		except Exception as err:
+			if errors=='strict':
+				raise type(err), err, sys.exc_info()[2]
+			else:
+				return None
 
-		raise FindOneError("No user matching pattern '%s' could be found"%pattern)
+		if user_entity:
+			return m.User.find_one(m.User.id==user_entity['id'])
+		if errors=='strict':
+			raise FindOneError("No user matching pattern '%s' could be found"%pattern)
+		else:
+			return None
 
 	##if records:
 	##	records_by_name = dict((r.name, r) for r in records)
