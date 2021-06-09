@@ -78,12 +78,15 @@ class ShitShakerSync(object):
 	def validate(self):
 		self
 
-	def report(self):
+	def report(self, detailed=False):
 		"""Print a pretty text table showing a preview of what will be synced"""
 		from qshot.lib.prettytable import PrettyTable
+		if detailed:
+			headers = ['project', 'user', 'activity', 'step', 'asstype', 'date',
+					   'hours', 'status', 'errors', 'id']
+		else:
+			headers = ['project', 'activity', 'step', 'hours', 'status', 'errors']
 
-		headers = ['project', 'user', 'activity', 'step', 'asstype', 'date',
-				   'hours', 'status', 'errors', 'id']
 		table = PrettyTable(headers)
 		for k in headers:
 			table.align[k] = 'l'

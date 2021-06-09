@@ -226,7 +226,7 @@ class QClockWindow(QtGui.QMainWindow):
 						   text='<pre>%s</pre>' % unicode(syncer.report()),
 						   html=True,
 						   acceptedCallback=callback)
-		reply.resize(1000, 330)
+		reply.resize(666, 330)
 		reply.exec_()
 
 
@@ -330,7 +330,7 @@ def show(filters=None, parent=None, standalone=True, splashscreen=None):
 	if standalone:
 		app = Application(errorlogger='',  # rollbar
 						  id_2018=('qclock', '1.0'))
-		qapp = QtGui.QApplication([])
+		qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
 		from qshot.qt import style
 		style.applyQshotStyle()
 ##		appStyle = qapp.styleSheet()
