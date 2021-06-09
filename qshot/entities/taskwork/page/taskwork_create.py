@@ -103,41 +103,35 @@ class MegaNiceWidget(QtGui.QWidget):
 					                                width = 45,
 						                            clicked=lambda: self._addTaskClicked())
 
-##	##			with qtw.VBoxLayout():
-##	##				if LABELS_ABOVE:
-##	##					qtw.Label('')
-##	##				self.addButton2 = qtw.PushButton('Recent',
-##	##			                                    styleSheet = colorconf.BUTTON_CSS['grey'],
-##	##			                                    clicked=lambda: self._addTaskClicked())
-##	##				m = QtGui.QMenu()
-##	##				self.addButton2.setMenu(m)
-##
-##			from qshot.qt.widgets.separator import Separator
-##			mainLayout.addWidget(Separator(self))
-##
-##			with qtw.HBoxLayout() as recentLayout:
-##				qtw.PushButton(self, 'Copy previous day')
-##				recentLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
-##				                                       QtGui.QSizePolicy.Minimum))
-##				qtw.Label(self, 'Add Recent:')
-##				qtw.Combo(self)
-##				qtw.Label(self, '  My Tasks:')
-##				qtw.Combo(self)
-####				qtw.PushButton(self, 'Add', width=45,
-####				               #styleSheet = colorconf.BUTTON_CSS['grey']
-####				               )
-####				qtw.Label('   ')
-##
-##				#with qtw.VBoxLayout() as lay:
-##				#	if LABELS_ABOVE:
-##				#		qtw.Label('')
-##				#	self.addButton = qtw.PushButton('QClock',
-##				#		                            clicked=self._showQClock,
-##				#								icon=qicons.launcher.tripleclock.QIcon)
+	##			with qtw.VBoxLayout():
+	##				if LABELS_ABOVE:
+	##					qtw.Label('')
+	##				self.addButton2 = qtw.PushButton('Recent',
+	##			                                    styleSheet = colorconf.BUTTON_CSS['grey'],
+	##			                                    clicked=lambda: self._addTaskClicked())
+	##				m = QtGui.QMenu()
+	##				self.addButton2.setMenu(m)
+
+			from qshot.qt.widgets.separator import Separator
+			mainLayout.addWidget(Separator(self))
+
+			with qtw.HBoxLayout() as recentLayout:
+				qtw.PushButton(self, 'Copy previous day')
+				recentLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
+				                                       QtGui.QSizePolicy.Minimum))
+				qtw.Label(self, 'Recent:')
+				self.recentTasksCombo = RecentTasksCombo(self)
+				self.recentTasksCombo.taskSelectedSignal.connect(self._taskSelected)
+
+				qtw.Label(self, '  My Tasks:')
+				self.userTasksCombo = UserTasksCombo(self)
+				self.userTasksCombo.taskSelectedSignal.connect(self._taskSelected)
 
 
 		self.setProject(DEFAULT_PROJECT)
 		self._toggleAssetSeq()
+		self.recentTasksCombo.setup(qshot.LoggedInUser.user.id)
+		self.userTasksCombo.setup(qshot.LoggedInUser.user.id)
 
 	def guiValues(self):
 		data = {
@@ -229,15 +223,24 @@ class MegaNiceWidget(QtGui.QWidget):
 		#if blockSignals:
 		#	self.userTasksCombo.blockSignals(False)
 
+	def _userChanged(self, user):
+		self.recentTasksCombo.setup(user['id'])
+		self.userTasksCombo.setup(user['id'])
+
 	def _addTaskClicked(self):
 		values = self.guiValues()
  		print('%s\n%s gui values:\n%s\n%s' % ('-'*100, datetime.datetime.now(),
 											  pprint.pformat(values), '.'*100))
 
 		if self.validate():
-			# Create the TaskWork entry - as well ascorresponding task if it's missing
-			work, new = create_taskwork_entry(values['user'], values['entity'],
-			                                  values['step'], self._date)
+			# Create the TaskWork entry - as well as corresponding task if it's missing
+			args = {
+				'user': self._user,
+				'entity': values['entity'],
+				'step': values['step'],
+				'date': self._date
+			}
+			work, new = create_taskwork_entry(**args)
 
 			# Inject new entry into grid. This is usually passed on from
 			# ToolBar.signal_command('created_taskwork', {}) to TaskWorkPage._command_delegator
@@ -248,6 +251,29 @@ class MegaNiceWidget(QtGui.QWidget):
 			    'work': work,
 			    'new': new
 			})
+
+	def _taskSelected(self, task):
+		# FixMe> Check if TaskWork entry already exists for curent day
+		#guiValues = self.guiValues()
+		args = {
+		    'user': self._user,
+		    'entity': {'entity_type': 'Task', 'id': task.get('task_id', task.get('id'))},
+		    'step': task['step'],
+		    'date': self._date
+		}
+		work, new = create_taskwork_entry(**args)
+
+		# Inject new entry into grid. This is usually passed on from
+		# ToolBar.signal_command('created_taskwork', {}) to TaskWorkPage._command_delegator
+		self.createEntrySignal.emit({
+	        'user': self._user,
+	        'entity': {},
+	        'step': task['step'],
+	        'work': work,
+	        'new': new
+	    })
+		self.recentTasksCombo.setCurrentIndex(0)
+		self.userTasksCombo.setCurrentIndex(0)
 
 	def _showQClock(self):
 		filters = {'conditions': {'conditions': [{'_hello': u'taskWork/showQClock',
@@ -264,6 +290,7 @@ class MegaNiceWidget(QtGui.QWidget):
 		import qshot.apps.qclock.qclock_gui as cock
 		self._qclockGui = cock.show(filters, self, standalone=False)
 		self._qclockGui.show()
+
 
 class StepCombo(qtw.Combo):
 	def setup(self, entity_type, project, asset_type=None):
@@ -285,6 +312,70 @@ class StepCombo(qtw.Combo):
 			item = QtGui.QStandardItem(step['name'])
 			item.setIcon(step['icon'].getQIcon())
 			self.model().appendRow(item)
+
+
+class RecentTasksCombo(qtw.Combo):
+	taskSelectedSignal = QtCore.Signal(dict)
+
+	def __init__(self, parent):
+		qtw.Combo.__init__(self, parent)
+		self.view().setMinimumWidth(250)
+		self.setFixedWidth(75)
+		self.currentIndexChanged.connect(self._selectionChanged)
+
+	def setup(self, user_id):
+		entries = self.getTasks(user_id)
+		self.clear()
+		item = QtGui.QStandardItem('')
+		self.model().appendRow(item)
+		for entry in entries:
+			item = QtGui.QStandardItem(self._label(entry))
+			icon = qshot.api.project.get_project_icon({'id': entry['project_id'],
+			                                           'code': entry['projectname']})
+			if icon:
+				item.setIcon(icon.getQIcon())
+			item.setData(entry, Qt.UserRole)
+			self.model().appendRow(item)
+
+	def _label(self, data):
+		return '{projectname}: {code} {step}'.format(**data)
+
+	def _selectionChanged(self, num):
+		if num < 1:
+			return
+		data = self.itemData(num)
+		self.taskSelectedSignal.emit(data)
+
+	def getTasks(self, user_id):
+		query = ("SELECT projectname, code, step, project_id, task_id, name"
+			     " FROM taskwork WHERE user_id=%s"
+			     " GROUP BY task_id ORDER BY projectname, step, code" % user_id)
+		recent = api.execute_query(query)
+		return recent
+
+class UserTasksCombo(RecentTasksCombo):
+
+	def _label(self, data):
+		return '{projectname}: {code}'.format(**data)
+
+	def getTasks(self, user_id):
+		query = """
+SELECT tsk.code, tsk.id, tsk.usernames, tsk.projectname, prj.code AS prjcode,
+       tsk.status, tsk.step, usr.shortname, tsk.project_id
+FROM   task AS tsk
+       JOIN `x_task_user` X
+         ON tsk.id = x.task_id
+       JOIN `user` AS usr
+         ON x.user_id = usr.id
+       JOIN Project AS prj
+         ON prj.id = tsk.project_id
+WHERE  usr.id = %i
+       AND tsk.status NOT IN ( 'wtg', 'apr', 'fin', 'omt' )
+	   AND tsk.shot_id IS NULL
+       AND tsk.retired = 0
+       AND prj.status = 'Active'""".strip() % user_id
+		tasks = api.execute_query(query)
+		return tasks
 
 
 def create_taskwork_entry(user, entity, step, date):
