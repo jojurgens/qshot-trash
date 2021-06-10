@@ -16,5 +16,5 @@ class ToolBar(toolbar3.ToolBar):
 		self.mainLayout.addWidget(l)
 
 	def sync(self):
-		cmd = 'python %s/apps/fmsync/sync_qa_table.py -sleep 5' % qshot.ROOT
+		cmd = 'python %s/apps/fmsync/scripts/mirror_qa_hours.py -sleep 5' % qshot.ROOT
 		os.system('start '+cmd)

@@ -11,6 +11,30 @@ TEST_DATABASE = False
 if TEST_DATABASE:
 	print('FILEMAKER TEST_DATABASE')
 
+
+# Shows all qa_hours, with names merged in from qa_employees_safe and qa_activities
+QA_HOURS_QUERY = """
+SELECT empl.shortname AS `username`,
+       ac.id AS `ac.id`,
+       ac.Name AS `activity_name`,
+       ac.label AS `activity_label`,
+       ac.category_label AS `category_label`,
+       hr.*
+FROM `qa_hours` AS hr,
+     `qa_employees_safe` AS empl,
+     `qa_activities` AS ac
+WHERE hr.`sheet_employee_id` = empl.id
+  AND ac.id=hr.`sheet_activity_id`
+""".strip()
+
+# Get all activities with project name from qa_projects
+QA_ACTIVITIES_QUERY = """
+SELECT prj.name AS fm_projectname, ac.*
+FROM `qa_activities` AS ac
+LEFT JOIN `qa_projects` AS prj
+ON ac.project_id = prj.id
+""".strip()
+
 class Credentials(object):
 	@classmethod
 	def qshot_test(cls):
