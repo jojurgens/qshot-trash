@@ -34,7 +34,7 @@ class MegaNiceGui(object):
 		with qtw.VBoxLayout(parent) as mainLayout:
 			with qtw.HBoxLayout():
 				# User combo (hidden in QClock)
-				# Too much hassle
+				# Too much hassle, and looks like it's a date filter
 				##with qtw.VBoxLayout() as lay:
 				##	if LABELS_ABOVE:
 				##		self.userLabel = qtw.Label('User', styleSheet='color:lightgrey')
@@ -101,9 +101,9 @@ class MegaNiceGui(object):
 					if LABELS_ABOVE:
 						qtw.Label('')
 					self.addButton = qtw.PushButton('Add Task',
-					                                    #styleSheet = colorconf.BUTTON_CSS['grey'],
-					                                    width = 45,
-					                                    clicked=lambda: parent._addTaskClicked())
+					                                #styleSheet = colorconf.BUTTON_CSS['grey'],
+					                                width = 45,
+					                                clicked=lambda: parent._addTaskClicked())
 
 			from qshot.qt.widgets.separator import Separator
 			mainLayout.addWidget(Separator(parent))
@@ -121,9 +121,6 @@ class MegaNiceGui(object):
 				self.userTasksCombo = UserTasksCombo(parent)
 				self.userTasksCombo.taskSelectedSignal.connect(signalparent._taskSelected)
 
-				reloadButton = qtw.PushButton(parent, flat=True,
-				                              size = (25,25),
-				                              icon=qicons.Icon(r"C:\qvisten_pipeline\qshot\qshot-master\qshot\qgrid2\icons\10\reload.png"))
 
 
 class MegaNiceToolbar(QtGui.QWidget):
@@ -251,7 +248,7 @@ class MegaNiceToolbar(QtGui.QWidget):
 		if self.validate():
 			# Create the TaskWork entry - as well as corresponding task if it's missing
 			args = {
-				'user': self._user,
+				'user': qshot._entity_hash(self._user),
 				'entity': values['entity'],
 				'step': values['step'],
 				'date': self._date
@@ -272,7 +269,7 @@ class MegaNiceToolbar(QtGui.QWidget):
 		# FixMe> Check if TaskWork entry already exists for curent day
 		#guiValues = self.guiValues()
 		args = {
-		    'user': self._user,
+		    'user': qshot._entity_hash(self._user),
 		    'entity': {'entity_type': 'Task', 'id': task.get('task_id', task.get('id'))},
 		    'step': task['step'],
 		    'date': self._date

@@ -24,7 +24,6 @@ from .ui import header_ui, summary_ui
 qshot.QCLOCK_HACK = True
 SHOW_OTHER_TASKS = False
 SEPARATE_HEADER_CLASS = False
-ENABLE_SYNC = True
 
 class QClockWindow(QtGui.QMainWindow):
 	def __init__(self, parent, app):
@@ -103,9 +102,7 @@ class QClockWindow(QtGui.QMainWindow):
 		self.ui.dateEdit.setMinimumDate(date.today()-timedelta(days=31))
 		self.ui.dateEdit.setMaximumDate(date.today())
 		self.ui.submitButton.clicked.connect(self.submit)
-
-		if not ENABLE_SYNC:
-			self.ui.submitButton.setDisabled(True)
+		self.ui.reloadButton.clicked.connect(lambda: self.page.reloadGridFromPage())
 
 
 	def injectQshot(self):

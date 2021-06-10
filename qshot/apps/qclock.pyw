@@ -9,7 +9,7 @@ if __name__ == '__main__':
 	_imp.load_module('startup', *_imp.find_module('startup', [_x])).startup()
 	try:
 		import _init_qt
-		_qapp, _splashscreen = _init_qt.show_qshot_splashscreen('schedule.jpg')
+		_qapp, _splashscreen = _init_qt.show_qshot_splashscreen('qclock_beta.jpg')
 	except:
 		_splashscreen = None
 
