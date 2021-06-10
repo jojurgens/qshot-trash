@@ -121,6 +121,10 @@ class MegaNiceGui(object):
 				self.userTasksCombo = UserTasksCombo(parent)
 				self.userTasksCombo.taskSelectedSignal.connect(signalparent._taskSelected)
 
+				reloadButton = qtw.PushButton(parent, flat=True,
+				                              size = (25,25),
+				                              icon=qicons.Icon(r"C:\qvisten_pipeline\qshot\qshot-master\qshot\qgrid2\icons\10\reload.png"))
+
 
 class MegaNiceToolbar(QtGui.QWidget):
 	createEntrySignal = QtCore.Signal(dict)

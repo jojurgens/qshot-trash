@@ -123,6 +123,9 @@
               <bold>true</bold>
              </font>
             </property>
+            <property name="focusPolicy">
+             <enum>Qt::NoFocus</enum>
+            </property>
             <property name="styleSheet">
              <string notr="true">color: rgb(225, 225, 225)</string>
             </property>
@@ -172,7 +175,55 @@
            <number>9</number>
           </property>
           <item>
+           <layout class="QHBoxLayout" name="horizontalLayout_4">
+            <property name="spacing">
+             <number>0</number>
+            </property>
+            <item>
+             <widget class="QPushButton" name="datePrevious">
+              <property name="maximumSize">
+               <size>
+                <width>20</width>
+                <height>25</height>
+               </size>
+              </property>
+              <property name="focusPolicy">
+               <enum>Qt::NoFocus</enum>
+              </property>
+              <property name="text">
+               <string>&lt;</string>
+              </property>
+              <property name="flat">
+               <bool>true</bool>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QPushButton" name="dateNext">
+              <property name="maximumSize">
+               <size>
+                <width>20</width>
+                <height>25</height>
+               </size>
+              </property>
+              <property name="focusPolicy">
+               <enum>Qt::NoFocus</enum>
+              </property>
+              <property name="text">
+               <string>&gt;</string>
+              </property>
+              <property name="flat">
+               <bool>true</bool>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </item>
+          <item>
            <widget class="QDateEdit" name="dateEdit">
+            <property name="focusPolicy">
+             <enum>Qt::NoFocus</enum>
+            </property>
             <property name="currentSection">
              <enum>QDateTimeEdit::DaySection</enum>
             </property>
@@ -182,7 +233,28 @@
            </widget>
           </item>
           <item>
-           <widget class="SelectUserButton" name="userCombo"/>
+           <widget class="SelectUserButton" name="userCombo">
+            <property name="focusPolicy">
+             <enum>Qt::NoFocus</enum>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="reloadButton">
+            <property name="focusPolicy">
+             <enum>Qt::NoFocus</enum>
+            </property>
+            <property name="text">
+             <string/>
+            </property>
+            <property name="icon">
+             <iconset resource="../../../ui/icons_gui/gui.qrc">
+              <normaloff>:/icons/actions/reload_blue.png</normaloff>:/icons/actions/reload_blue.png</iconset>
+            </property>
+            <property name="flat">
+             <bool>true</bool>
+            </property>
+           </widget>
           </item>
          </layout>
         </item>
@@ -228,6 +300,9 @@
               <height>32</height>
              </size>
             </property>
+            <property name="focusPolicy">
+             <enum>Qt::NoFocus</enum>
+            </property>
             <property name="styleSheet">
              <string notr="true">QPushButton {
 	padding: 7px;
@@ -271,6 +346,41 @@ QPushButton::disabled {
    <header>qshot.gui.widgets.loginWidget</header>
   </customwidget>
  </customwidgets>
- <resources/>
- <connections/>
+ <resources>
+  <include location="../../../ui/icons_gui/gui.qrc"/>
+ </resources>
+ <connections>
+  <connection>
+   <sender>datePrevious</sender>
+   <signal>clicked()</signal>
+   <receiver>dateEdit</receiver>
+   <slot>stepDown()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>512</x>
+     <y>21</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>617</x>
+     <y>25</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>dateNext</sender>
+   <signal>clicked()</signal>
+   <receiver>dateEdit</receiver>
+   <slot>stepUp()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>532</x>
+     <y>18</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>589</x>
+     <y>19</y>
+    </hint>
+   </hints>
+  </connection>
+ </connections>
 </ui>

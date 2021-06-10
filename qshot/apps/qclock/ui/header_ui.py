@@ -75,6 +75,7 @@ class Ui_Form(object):
 		font.setBold(True)
 		font.setWeight(75)
 		self.label.setFont(font)
+		self.label.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.label.setStyleSheet(_fromUtf8("color: rgb(225, 225, 225)"))
 		self.label.setAlignment(QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeading|QtCore.Qt.AlignLeft)
 		self.label.setObjectName(_fromUtf8("label"))
@@ -95,15 +96,47 @@ class Ui_Form(object):
 		self.horizontalLayout_2.setContentsMargins(-1, 9, -1, -1)
 		self.horizontalLayout_2.setObjectName(_fromUtf8("horizontalLayout_2"))
 
+		self.horizontalLayout_4 = QtGui.QHBoxLayout()
+		self.horizontalLayout_4.setSpacing(0)
+		self.horizontalLayout_4.setObjectName(_fromUtf8("horizontalLayout_4"))
+
+		self.datePrevious = QtGui.QPushButton(self.widget)
+		self.datePrevious.setMaximumSize(QtCore.QSize(20, 25))
+		self.datePrevious.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.datePrevious.setFlat(True)
+		self.datePrevious.setObjectName(_fromUtf8("datePrevious"))
+		self.horizontalLayout_4.addWidget(self.datePrevious)
+
+		self.dateNext = QtGui.QPushButton(self.widget)
+		self.dateNext.setMaximumSize(QtCore.QSize(20, 25))
+		self.dateNext.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.dateNext.setFlat(True)
+		self.dateNext.setObjectName(_fromUtf8("dateNext"))
+		self.horizontalLayout_4.addWidget(self.dateNext)
+		self.horizontalLayout_2.addLayout(self.horizontalLayout_4)
+
 		self.dateEdit = QtGui.QDateEdit(self.widget)
+		self.dateEdit.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.dateEdit.setCurrentSection(QtGui.QDateTimeEdit.DaySection)
 		self.dateEdit.setCalendarPopup(True)
 		self.dateEdit.setObjectName(_fromUtf8("dateEdit"))
 		self.horizontalLayout_2.addWidget(self.dateEdit)
 
 		self.userCombo = SelectUserButton(self.widget)
+		self.userCombo.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.userCombo.setObjectName(_fromUtf8("userCombo"))
 		self.horizontalLayout_2.addWidget(self.userCombo)
+
+		self.reloadButton = QtGui.QPushButton(self.widget)
+		self.reloadButton.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.reloadButton.setText(_fromUtf8(""))
+
+		icon1 = QtGui.QIcon()
+		icon1.addPixmap(QtGui.QPixmap(_fromUtf8(":/icons/actions/reload_blue.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.reloadButton.setIcon(icon1)
+		self.reloadButton.setFlat(True)
+		self.reloadButton.setObjectName(_fromUtf8("reloadButton"))
+		self.horizontalLayout_2.addWidget(self.reloadButton)
 		self.verticalLayout_2.addLayout(self.horizontalLayout_2)
 
 		spacerItem4 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
@@ -118,6 +151,7 @@ class Ui_Form(object):
 		self.submitButton = QtGui.QPushButton(self.widget)
 		self.submitButton.setEnabled(True)
 		self.submitButton.setMinimumSize(QtCore.QSize(0, 32))
+		self.submitButton.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.submitButton.setStyleSheet(_fromUtf8("QPushButton {\n"
 "	padding: 7px;\n"
 "	font-weight: bold;\n"
@@ -145,14 +179,19 @@ class Ui_Form(object):
 		self.mainLayout.addWidget(self.widget)
 
 		self.retranslateUi(Form)
+		QtCore.QObject.connect(self.datePrevious, QtCore.SIGNAL(_fromUtf8("clicked()")), self.dateEdit.stepDown)
+		QtCore.QObject.connect(self.dateNext, QtCore.SIGNAL(_fromUtf8("clicked()")), self.dateEdit.stepUp)
 		QtCore.QMetaObject.connectSlotsByName(Form)
 
 	def retranslateUi(self, Form):
 		Form.setWindowTitle(_translate("Form", "Form", None))
 		self.label.setText(_translate("Form", "QClock", None))
+		self.datePrevious.setText(_translate("Form", "<", None))
+		self.dateNext.setText(_translate("Form", ">", None))
 		self.submitButton.setText(_translate("Form", " Submit to Qore ", None))
 
 from qshot.gui.widgets.loginWidget import SelectUserButton
+import qshot.ui.icons_gui.gui_qrc
 
 if __name__ == "__main__":
 	import sys

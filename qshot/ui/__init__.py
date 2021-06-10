@@ -9,9 +9,7 @@ imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # ------------------------------------------------------------------------------
 
 from qshot import Path
-PYRRC = r"C:\Python26_x64\Lib\site-packages\PyQt4\pyrcc4.exe"
-if not os.path.exists(PYRRC):
-	PYRRC = r"C:\Python27\Library\bin\pyrcc5.exe" # Anaconda install location
+PYRRC = r"C:\Python27\Lib\site-packages\PyQt4\pyrcc4.exe"
 
 if __name__=='__main__':
 	x = os.path.dirname(__file__)
@@ -28,13 +26,6 @@ if __name__=='__main__':
 ##	import subprocess
 ##	print 'Build qrc...'
 ##	args = {'pyrrc': PYRRC, 'qshot_root': qshot.ROOT}
-##	##cmd1 = (r'"{pyrrc}" '
-##	##       r'-o "{qshot_root}\ui\icons\qrc.py" '
-##	##       r'   "{qshot_root}\ui\icons\qrc.qrc"').format(**args)
-##	##print cmd1
-##	##pr1 = subprocess.Popen(cmd1)
-##	##pr1.communicate()
-##	##print '-'*100
 ##
 ##	cmd2 = (r'"{pyrrc}" '
 ##	       r'-o "{qshot_root}\ui\icons_gui\gui_qrc.py" '

@@ -1,6 +1,7 @@
 <RCC>
   <qresource prefix="icons">
-    <file>actions/copy.png</file>
+    <file>actions/reload_blue.png</file>
+    <file>actions/reload_small.png</file>
     <file>actions/paste.png</file>
     <file>close.png</file>
     <file>view/fontsize.png</file>
