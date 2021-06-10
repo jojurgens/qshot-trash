@@ -33,7 +33,7 @@ class QClockWindow(QtGui.QMainWindow):
 		self.app = app
 		self._date = date.today()
 		try:
-			self._user = qshot.LoggedInUser.user.DATA.copy()
+			self._user = qshot.LoggedInUser.data
 		except:
 			self._user = ''
 

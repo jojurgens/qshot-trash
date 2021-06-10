@@ -69,11 +69,11 @@ def find_or_create(user, task=None, entity=None, step='', date=None,
 		data = {
 			'code': task.code.replace('_'+task.step, ''),
 			'name': '%s / %s - %s (%s) %s' % (task.projectname, task.code,
-											 user.shortname, date, task_is_new),
+											 user['shortname'], date, task_is_new),
 			'_thumbnail': task._thumbnail,
 			'task': task,
 			'user': user,
-			'username': user.shortname, # lazy ass helper column - not to be used in production
+			'username': user['shortname'], # lazy ass helper column - not to be used in production
 			'project': task.project,
 			'date': date,
 			'step': task.step,
@@ -107,7 +107,7 @@ def copy_previous_day(user):
 			return []
 		day = day - timedelta(days=1)
 		# NotImplementedError: Don't know how to literal-quote value datetime.date(2021, 6, 8)
-		rows = find('TaskWork', date=day.strftime('%Y-%m-%d'), user_id=user.id)
+		rows = find('TaskWork', date=day.strftime('%Y-%m-%d'), user_id=user['id'])
 		if rows:
 			break
 	assert day != date.today()

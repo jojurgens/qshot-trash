@@ -87,7 +87,7 @@ class LoggedInUser(object):
 	def _set_user_properties(cls, user):
 		from qshot.core.support import _entity_hash
 		cls._USER = user
-		cls._userdata = user.DATA
+		cls._userdata = user.extract()
 		cls._userhash = _entity_hash(user)
 		return user
 	_set_user_properties = classmethod(_set_user_properties)

@@ -129,14 +129,14 @@ class MegaNiceToolbar(QtGui.QWidget):
 		super(MegaNiceToolbar, self).__init__(parent)
 		self.entityBarWidgets = {} # hack - too much hassle to switch entitybars
 		self._project = project or DEFAULT_PROJECT
-		self._user = user or qshot.LoggedInUser.user
+		self._user = user or qshot.LoggedInUser.data
 		self._date = datetime.date.today()
 		self.gui = MegaNiceGui(self)
 
 		self.setProject(DEFAULT_PROJECT)
 		self._toggleAssetSeq()
-		self.gui.recentTasksCombo.setup(qshot.LoggedInUser.user.id)
-		self.gui.userTasksCombo.setup(qshot.LoggedInUser.user.id)
+		self.gui.recentTasksCombo.setup(self._user['id'])
+		self.gui.userTasksCombo.setup(self._user['id'])
 
 	def guiValues(self):
 		gui = self.gui
@@ -298,7 +298,7 @@ class MegaNiceToolbar(QtGui.QWidget):
 																  [u'kardemommeby']]],
 												  'operator': 'all'},
 												 {'_hello': u'standalone/TaskWork/SideBar/bx/username/e789',
-												  'conditions': [['username', 'is', qshot.LoggedInUser.shortname],
+												  'conditions': [['username', 'is', qshot.LoggedInUser.data['shortname']],
 																 ['date', 'is', datetime.date.today()]],
 												  'operator': 'all'}]}}
 
