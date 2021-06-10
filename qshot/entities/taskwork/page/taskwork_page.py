@@ -47,10 +47,11 @@ class Page(entity_page.EntityPage):
 			#	##								select_rows = [args['work']['id']])
 			#	if args['new']:
 			#		# Temp fix for refreshing model after inserting or updating row
-			#		self.pageGrid._onDisplayDataBuilt(self.pageGrid.DATA)
-			self.reloadGridFromPage()
+			#		#self.pageGrid._onDisplayDataBuilt(self.pageGrid.DATA)
+			self.reloadGridFromPage(include_ids = ids,
+									select_rows = ids)
 			self.pageGrid.scrollToById(ids)
-			self.pageGrid._slectRowsById(ids, emitSelectionChanged=True)
+			#self.pageGrid._slectRowsById(ids, emitSelectionChanged=True)
 		else:
 			super(Page, self)._command_delegator(what, args)
 
