@@ -36,7 +36,9 @@ TOOLTIPS = {
     'addButton': 'Add hours entry for selected entity/step',
     'copyPrevButton': 'Copy all task entries from the last day that has entries',
     'recentTasksCombo': "Add a task you've recently written hours on",
-    'userTasksCombo': "Add a task that has been assigned to you in Qshot"
+    'userTasksCombo': "Add a task that has been assigned to you in Qshot",
+    'assetWidget': ("Start typing an asset name to select it. You can also type\n"
+                    "'char','prop', 'set' etc to see all assets of those type")
 }
 TOOLTIPS['seqStepCombo'] = TOOLTIPS['assetStepCombo']
 
@@ -84,8 +86,7 @@ class MegaNiceGui(object):
 						with qtw.VBoxLayout() as self.chooseAssetLayout:
 							if LABELS_ABOVE:
 								with qtw.HBoxLayout():
-									qtw.Label('Asset', styleSheet='color:lightgrey',
-									          tip=TOOLTIPS['rbAsset'])
+									qtw.Label('Asset', styleSheet='color:lightgrey')
 									#qtw.Label('Asset', styleSheet='color:lightgrey')
 								# Asset EntityBar will be injected here by setProject()
 						with qtw.VBoxLayout(contentsMargins=0) as lay:
@@ -103,8 +104,7 @@ class MegaNiceGui(object):
 						with qtw.VBoxLayout(contentsMargins=0) as lay:
 							if LABELS_ABOVE:
 								with qtw.HBoxLayout():
-									qtw.Label('Sequence', styleSheet='color:lightgrey',
-								          tip=TOOLTIPS['seqStepCombo'])
+									qtw.Label('Sequence', styleSheet='color:lightgrey')
 							self.seqCombo = qtw.Combo(parent, minimumWidth=75)
 							self.seqCombo.view().setMinimumWidth(75)
 
@@ -135,7 +135,7 @@ class MegaNiceGui(object):
 				self.recentTasksCombo = RecentTasksCombo(parent)
 				self.recentTasksCombo.taskSelectedSignal.connect(signalparent._taskSelected)
 
-				qtw.Label(parent, '  My Tasks:', tip=TOOLTIPS['recentTasksCombo'])
+				qtw.Label(parent, '  My Tasks:', tip=TOOLTIPS['userTasksCombo'])
 				self.userTasksCombo = UserTasksCombo(parent)
 				self.userTasksCombo.taskSelectedSignal.connect(signalparent._taskSelected)
 
@@ -212,10 +212,12 @@ class MegaNiceToolbar(QtGui.QWidget):
 			bar.setVisible(project_id == project['id'])
 		if project['id'] not in self.entityBarWidgets:
 			omnibar = self.gui.assetWidget = buildEntityBar(self, 'Asset', project['code'],
-														showSearchIcon=False)
+			                                                showSearchIcon=False)
 			self.entityBarWidgets[project['id']] = omnibar
 			self.gui.chooseAssetLayout.addWidget(omnibar)
 			omnibar.somethingSelected.connect(self.refreshAssetSteps)
+			omnibar.setToolTip(TOOLTIPS['assetWidget'])
+			omnibar.setStatusTip(TOOLTIPS['assetWidget'])
 
 		self._populateSeqCombo(project)
 		#self.gui.assetStepCombo.setup('Asset', project)

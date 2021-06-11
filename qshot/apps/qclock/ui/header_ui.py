@@ -103,6 +103,7 @@ class Ui_Form(object):
 		self.datePrevious = QtGui.QPushButton(self.widget)
 		self.datePrevious.setMaximumSize(QtCore.QSize(20, 25))
 		self.datePrevious.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.datePrevious.setStyleSheet(_fromUtf8("QToolTip {color: black; background-color: rgb(255,255,225)}"))
 		self.datePrevious.setFlat(True)
 		self.datePrevious.setObjectName(_fromUtf8("datePrevious"))
 		self.horizontalLayout_4.addWidget(self.datePrevious)
@@ -110,6 +111,7 @@ class Ui_Form(object):
 		self.dateNext = QtGui.QPushButton(self.widget)
 		self.dateNext.setMaximumSize(QtCore.QSize(20, 25))
 		self.dateNext.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.dateNext.setStyleSheet(_fromUtf8("QToolTip {color: black; background-color: rgb(255,255,225)}"))
 		self.dateNext.setFlat(True)
 		self.dateNext.setObjectName(_fromUtf8("dateNext"))
 		self.horizontalLayout_4.addWidget(self.dateNext)
@@ -117,6 +119,7 @@ class Ui_Form(object):
 
 		self.dateEdit = QtGui.QDateEdit(self.widget)
 		self.dateEdit.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.dateEdit.setStyleSheet(_fromUtf8("QToolTip {color: black; background-color: rgb(255,255,225)}"))
 		self.dateEdit.setCurrentSection(QtGui.QDateTimeEdit.DaySection)
 		self.dateEdit.setCalendarPopup(True)
 		self.dateEdit.setObjectName(_fromUtf8("dateEdit"))
@@ -124,11 +127,13 @@ class Ui_Form(object):
 
 		self.userCombo = SelectUserButton(self.widget)
 		self.userCombo.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.userCombo.setStyleSheet(_fromUtf8("QToolTip {color: black; background-color: rgb(255,255,225)}"))
 		self.userCombo.setObjectName(_fromUtf8("userCombo"))
 		self.horizontalLayout_2.addWidget(self.userCombo)
 
 		self.reloadButton = QtGui.QPushButton(self.widget)
 		self.reloadButton.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.reloadButton.setStyleSheet(_fromUtf8("QToolTip {color: black; background-color: rgb(255,255,225)}"))
 		self.reloadButton.setText(_fromUtf8(""))
 
 		icon1 = QtGui.QIcon()
@@ -171,7 +176,8 @@ class Ui_Form(object):
 "QPushButton::disabled {\n"
 "    background: darkgrey;\n"
 "    color:grey;\n"
-" }"))
+" }\n"
+"QToolTip {color: black; background-color: rgb(255,255,225)}"))
 		self.submitButton.setObjectName(_fromUtf8("submitButton"))
 		self.horizontalLayout.addWidget(self.submitButton)
 		self.verticalLayout_2.addLayout(self.horizontalLayout)
@@ -185,6 +191,7 @@ class Ui_Form(object):
 
 	def retranslateUi(self, Form):
 		Form.setWindowTitle(_translate("Form", "Form", None))
+		self.logoButton.setStatusTip(_translate("Form", "Have  you ever tried to eat a clock? It\'s very time consuming!", None))
 		self.label.setText(_translate("Form", "QClock", None))
 		self.datePrevious.setToolTip(_translate("Form", "Go to previous day", None))
 		self.datePrevious.setStatusTip(_translate("Form", "Go to previous day", None))
@@ -194,8 +201,8 @@ class Ui_Form(object):
 		self.dateNext.setText(_translate("Form", ">", None))
 		self.dateEdit.setToolTip(_translate("Form", "Select date to add hours for", None))
 		self.dateEdit.setStatusTip(_translate("Form", "Select date to add hours for", None))
-		self.userCombo.setToolTip(_translate("Form", "Select yourself here if QClock has failed to log you in here", None))
-		self.userCombo.setStatusTip(_translate("Form", "Select yourself here if QClock has failed to log you in here", None))
+		self.userCombo.setToolTip(_translate("Form", "Select yourself here if QClock has failed to log you in", None))
+		self.userCombo.setStatusTip(_translate("Form", "Select yourself here if QClock has failed to log you in", None))
 		self.reloadButton.setToolTip(_translate("Form", "Reload list of hour entries", None))
 		self.reloadButton.setStatusTip(_translate("Form", "Reload list of hour entries", None))
 		self.submitButton.setToolTip(_translate("Form", "Sync hours to Qore. Only entries for the day that is currently shown will be synced", None))
