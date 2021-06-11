@@ -25,6 +25,20 @@ DEFAULT_PROJECT = {'code': 'kardemommeby',
 				   'id': 1008, 'fm': 138,
 				   'name': 'Kardemommeby'}
 
+TOOLTIPS = {
+    'projectWidget': 'Select project to add tasks from',
+    'rbAsset': 'Add an Asset task',
+    'rbSeq': 'Add a sequence task',
+    'assetStepCombo': '\n'.join(["Select which step to add hours for. Note that this menu",
+                                 "only shows steps that are enabled in Qore. If you miss",
+                                 "something here, you need to ask your line producer",
+                                 "to enable it"]),
+    'addButton': 'Add hours entry for selected entity/step',
+    'copyPrevButton': 'Copy all task entries from the last day that has entries',
+    'recentTasksCombo': "Add a task you've recently written hours on",
+    'userTasksCombo': "Add a task that has been assigned to you in Qshot"
+}
+TOOLTIPS['seqStepCombo'] = TOOLTIPS['assetStepCombo']
 
 class MegaNiceGui(object):
 
@@ -70,13 +84,15 @@ class MegaNiceGui(object):
 						with qtw.VBoxLayout() as self.chooseAssetLayout:
 							if LABELS_ABOVE:
 								with qtw.HBoxLayout():
-									qtw.Label('Asset', styleSheet='color:lightgrey')
+									qtw.Label('Asset', styleSheet='color:lightgrey',
+									          tip=TOOLTIPS['rbAsset'])
 									#qtw.Label('Asset', styleSheet='color:lightgrey')
 								# Asset EntityBar will be injected here by setProject()
 						with qtw.VBoxLayout(contentsMargins=0) as lay:
 							# Asset step combo
 							if LABELS_ABOVE:
-								qtw.Label('Asset Step', styleSheet='color:lightgrey')
+								qtw.Label('Asset Step', styleSheet='color:lightgrey',
+								          tip=TOOLTIPS['assetStepCombo'])
 							w = self.assetStepCombo = StepCombo(parent)
 							w.view().setMinimumWidth(100)
 							#lay.addWidget(w)
@@ -87,9 +103,11 @@ class MegaNiceGui(object):
 						with qtw.VBoxLayout(contentsMargins=0) as lay:
 							if LABELS_ABOVE:
 								with qtw.HBoxLayout():
-									qtw.Label('Sequence', styleSheet='color:lightgrey')
+									qtw.Label('Sequence', styleSheet='color:lightgrey',
+								          tip=TOOLTIPS['seqStepCombo'])
 							self.seqCombo = qtw.Combo(parent, minimumWidth=75)
 							self.seqCombo.view().setMinimumWidth(75)
+
 						with qtw.VBoxLayout(contentsMargins=0) as lay:
 							if LABELS_ABOVE:
 								qtw.Label('Sequence Step', styleSheet='color:lightgrey')
@@ -109,17 +127,22 @@ class MegaNiceGui(object):
 			mainLayout.addWidget(Separator(parent))
 
 			with qtw.HBoxLayout() as recentLayout:
-				qtw.PushButton(parent, 'Copy previous day ',
-				               clicked = signalparent.copyPreviousDay)
+				self.copyPrevButton = qtw.PushButton(parent, 'Copy previous day ',
+				                                     clicked = signalparent.copyPreviousDay)
 				recentLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
 				                                       QtGui.QSizePolicy.Minimum))
-				qtw.Label(parent, 'Recent:')
+				qtw.Label(parent, 'Recent:', tip=TOOLTIPS['recentTasksCombo'])
 				self.recentTasksCombo = RecentTasksCombo(parent)
 				self.recentTasksCombo.taskSelectedSignal.connect(signalparent._taskSelected)
 
-				qtw.Label(parent, '  My Tasks:')
+				qtw.Label(parent, '  My Tasks:', tip=TOOLTIPS['recentTasksCombo'])
 				self.userTasksCombo = UserTasksCombo(parent)
 				self.userTasksCombo.taskSelectedSignal.connect(signalparent._taskSelected)
+
+		for k, w in self.__dict__.items():
+			if k in TOOLTIPS:
+				w.setToolTip(TOOLTIPS[k])
+				w.setStatusTip(TOOLTIPS[k])
 
 
 

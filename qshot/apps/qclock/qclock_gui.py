@@ -37,6 +37,7 @@ class QClockWindow(QtGui.QMainWindow):
 			self._user = ''
 
 		self.centralWidget = QtGui.QWidget(self)
+		self.centralWidget.setStyleSheet("QToolTip {color: black}")
 		self.setCentralWidget(self.centralWidget)
 		self.mainLayout = QtGui.QVBoxLayout()
 		self.centralWidget.setLayout(self.mainLayout)
@@ -75,6 +76,9 @@ class QClockWindow(QtGui.QMainWindow):
 		self.innerLayout.addWidget(self.summaryWidget)
 		self.injectQshot()
 		self.settings = self.app.preferences2018
+
+		self.statusBar = QtGui.QStatusBar(self)
+		self.setStatusBar(self.statusBar)
 
 	##def show(self):
 	##	super(QClockWindow, self).show()

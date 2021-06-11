@@ -186,8 +186,20 @@ class Ui_Form(object):
 	def retranslateUi(self, Form):
 		Form.setWindowTitle(_translate("Form", "Form", None))
 		self.label.setText(_translate("Form", "QClock", None))
+		self.datePrevious.setToolTip(_translate("Form", "Go to previous day", None))
+		self.datePrevious.setStatusTip(_translate("Form", "Go to previous day", None))
 		self.datePrevious.setText(_translate("Form", "<", None))
+		self.dateNext.setToolTip(_translate("Form", "Go to next day, unless it\'s in the future. Because that would be silly", None))
+		self.dateNext.setStatusTip(_translate("Form", "Go to next day, unless it\'s in the future. Because that would be silly", None))
 		self.dateNext.setText(_translate("Form", ">", None))
+		self.dateEdit.setToolTip(_translate("Form", "Select date to add hours for", None))
+		self.dateEdit.setStatusTip(_translate("Form", "Select date to add hours for", None))
+		self.userCombo.setToolTip(_translate("Form", "Select yourself here if QClock has failed to log you in here", None))
+		self.userCombo.setStatusTip(_translate("Form", "Select yourself here if QClock has failed to log you in here", None))
+		self.reloadButton.setToolTip(_translate("Form", "Reload list of hour entries", None))
+		self.reloadButton.setStatusTip(_translate("Form", "Reload list of hour entries", None))
+		self.submitButton.setToolTip(_translate("Form", "Sync hours to Qore. Only entries for the day that is currently shown will be synced", None))
+		self.submitButton.setStatusTip(_translate("Form", "Sync hours to Qore. Only entries for the day that is currently shown will be synced", None))
 		self.submitButton.setText(_translate("Form", " Submit to Qore ", None))
 
 from qshot.gui.widgets.loginWidget import SelectUserButton

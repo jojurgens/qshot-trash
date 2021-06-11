@@ -190,6 +190,12 @@
               <property name="focusPolicy">
                <enum>Qt::NoFocus</enum>
               </property>
+              <property name="toolTip">
+               <string>Go to previous day</string>
+              </property>
+              <property name="statusTip">
+               <string>Go to previous day</string>
+              </property>
               <property name="text">
                <string>&lt;</string>
               </property>
@@ -209,6 +215,12 @@
               <property name="focusPolicy">
                <enum>Qt::NoFocus</enum>
               </property>
+              <property name="toolTip">
+               <string>Go to next day, unless it's in the future. Because that would be silly</string>
+              </property>
+              <property name="statusTip">
+               <string>Go to next day, unless it's in the future. Because that would be silly</string>
+              </property>
               <property name="text">
                <string>&gt;</string>
               </property>
@@ -224,6 +236,12 @@
             <property name="focusPolicy">
              <enum>Qt::NoFocus</enum>
             </property>
+            <property name="toolTip">
+             <string>Select date to add hours for</string>
+            </property>
+            <property name="statusTip">
+             <string>Select date to add hours for</string>
+            </property>
             <property name="currentSection">
              <enum>QDateTimeEdit::DaySection</enum>
             </property>
@@ -237,12 +255,24 @@
             <property name="focusPolicy">
              <enum>Qt::NoFocus</enum>
             </property>
+            <property name="toolTip">
+             <string>Select yourself here if QClock has failed to log you in here</string>
+            </property>
+            <property name="statusTip">
+             <string>Select yourself here if QClock has failed to log you in here</string>
+            </property>
            </widget>
           </item>
           <item>
            <widget class="QPushButton" name="reloadButton">
             <property name="focusPolicy">
              <enum>Qt::NoFocus</enum>
+            </property>
+            <property name="toolTip">
+             <string>Reload list of hour entries</string>
+            </property>
+            <property name="statusTip">
+             <string>Reload list of hour entries</string>
             </property>
             <property name="text">
              <string/>
@@ -302,6 +332,12 @@
             </property>
             <property name="focusPolicy">
              <enum>Qt::NoFocus</enum>
+            </property>
+            <property name="toolTip">
+             <string>Sync hours to Qore. Only entries for the day that is currently shown will be synced</string>
+            </property>
+            <property name="statusTip">
+             <string>Sync hours to Qore. Only entries for the day that is currently shown will be synced</string>
             </property>
             <property name="styleSheet">
              <string notr="true">QPushButton {
