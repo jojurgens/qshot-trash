@@ -52,7 +52,6 @@ class ViewManager(object):
 		args = {
 			'parent': self._parent,
 			'controller': self.controller,
-			'viewManager': self,
 			'classes': self.classes,
 			'model': self.controller.MODEL,
 		    'gridConfig': self.gridConfig

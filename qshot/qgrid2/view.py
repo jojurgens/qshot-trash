@@ -53,10 +53,7 @@ class _GroupingMixin(object):
 		step, what = str(step), str(what)
 		self.setGrouping('task:%s/%s'%(step, what))
 
-	def _setGroupingOff(self, groupingHACK=False, setModelShit=True, secretArgument=None):
-		self.setGroupingOff2(groupingHACK, setModelShit, secretArgument) # breakpoint 2014-10-02
-
-	def setGroupingOff2(self, groupingHACK=False, setModelShit=True, secretArgument=None):
+	def setGroupingOff(self, groupingHACK=False, setModelShit=True, secretArgument=None):
 		self._log.debug('')
 		if not secretArgument:
 			secretArgument
@@ -613,12 +610,8 @@ class _DragDropMixin(QtCore.QObject):
 
 class _ResizeImage_mixin(object):
 
-	def printColumnWidths(self):
-		import pprint
-		xx = dict((x,v) for x,v in self.getColumnWidths().items() if v!=0)
-		print(pprint.pformat(xx))
-
-	def onColumnResized(self, colnum, width, *x): # self.printColumnWidths()
+	def onColumnResized(self, colnum, width, *x):
+		# dict((x,v) for x,v in self.getColumnWidths().items() if v not in (0, 50))
 		if LOGLEVELS['TreeView.onColumnResized']:
 			self._log.nag2('onColumnResized')
 
@@ -745,26 +738,18 @@ class _ViewBase(_DragDropMixin):
 	    'header': 'QTreeView QHeaderView:section{}'
 	}
 
-	def __init__(self, controller, viewManager, gridConfig, classes,
-	             groupBy, sortBy, objectName2018='', APPX=None, **swallow):
-
-		for k in ('name','objectName'):
-			if swallow.get(k):
-				qshot.RAISE_HELL(k)
+	def __init__(self, controller, gridConfig, classes,
+	             groupBy, sortBy, objectName2018=''): # , **swallow
 
 		self.DICT = self.__dict__
 		self._hex = str(self).split(' ')[-1][:-1]
 		self.objectName2018 = QtGui.setObjectName2018(self, objectName2018)
 		##qtdb.monitor_qobject_lifetime(self)
 
-		if APPX:
-			qshot.RAISE_HELL('app on view')
-
 		self.CONTROLLER = controller
 		import controller
 		isinstance(self.CONTROLLER, controller.Controller) # ide helper
 
-		self.viewManager = viewManager
 		self._underCursor = {'index': None, 'data': None, 'rowData': None}
 		self._classes = classes or {}
 		self.isEditing = False
@@ -1141,10 +1126,6 @@ class _ViewBase(_DragDropMixin):
 			print('Get selection %s' % (time.time()-TM))
 		return rows
 
-	def __printSelection(self):
-		for k, v in self.TIMER_GET_SELECTED_whatthefuck.items():
-			print('%s %s' % (k.ljust(20), v))
-
 	def getSelectedIndexes(self, caller=''): # rename
 		if LOGLEVELS['View.getSelectedIndexes']:
 			self._log.nag2('')
@@ -1345,21 +1326,19 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 	def __init__(self,
 		         parent = None,
 		         controller = None,
-	             viewManager = None,
 		         classes = None,
 		         model = None,
-		         APPX = None,
 		         groupBy = None,
 		         sortBy=None,
 		         gridConfig = None,
 	             objectName2018 = '',
 		         ):
+
 		self.__all_instances.append(self)
-		loc = locals().copy()
-		del(loc['self'])
 
 		QtGui.QTreeView.__init__(self, parent)
-		_ViewBase.__init__(self, **loc)
+		_ViewBase.__init__(self, controller, gridConfig, classes,
+						   groupBy, sortBy, objectName2018)
 
 		self._log.debug('')
 		self.DELEGATE_WITH_EDITOR = None
@@ -1370,6 +1349,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		self._setupHeader()
 
 		if groupBy:
+			qshot.RAISE_HELL('groupBy')
 			self.spanAll()
 			self.expandGroups()
 			self.setRootIsDecorated(True)
@@ -1377,6 +1357,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 			self.__expandGroups()
 
 		if sortBy is not None:
+			qshot.RAISE_HELL('sortBy')
 			self.sort(sortBy)
 
 		self.clicked.connect(self.onClicked)
@@ -1445,7 +1426,6 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		# should be connected by controller?
 		header = self.header()
 		header.sectionResized.connect(self.onColumnResized)
-		header.sectionMoved.connect(self.onColumnMoved)
 
 		#if self.viewConfig['sortingEnabled']:
 		header.setSortIndicatorShown(True)
@@ -1605,7 +1585,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 			elif col.get('delegate')=='ProgressBar':
 				delegate = delegates.ProgressBarDelegate(**args)
 
-			elif col['datatype'] == 'int':
+			elif col['datatype'] in ('int', 'id'):
 				delegate = delegates.SpinBoxDelegate(**args)
 
 			elif col['datatype'] == 'float':
@@ -1808,10 +1788,6 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 				ordered[i] = self.columns().get(c)
 		return ordered
 
-	def onColumnMoved(self, *args):
-		self._log.debug(str(args))
-		self.printColumnWidths()
-
 	def getSelectedLevel(self):
 		'''Returns how deep in the tree hierarchy currently (last?) selected item is.'''
 		self._log.debug('')
@@ -1898,27 +1874,22 @@ class ListView(QtGui.QListView, _ViewBase):
 
 	def __init__(self, parent,
 	             controller = None,
-	             viewManager = None,
 	             model = None,
 	             classes = None,
 	             gridConfig = None,
 	             columnConfig = None,
-	             objectName2018 = '',
-	             APPX = None):
+	             objectName2018 = ''):
 		import qshot.core
 		assert parent is None or isinstance(parent, QtGui.QWidget)
-		##assert any([x in str(controller) for x in ('Controller', 'PageGrid', 'NoteGrid')])
-		assert 'ViewManager' in str(viewManager)
 		assert 'model' in str(model).lower()
 		assert isinstance(gridConfig, dict)
 		assert isinstance(objectName2018, basestring)
 		self.REFRESH_THREAD_TIMING = 0
 
 		QtGui.QListView.__init__(self, parent)
-		loc = locals().copy(); del(loc['self'])
-		_ViewBase.__init__(self, groupBy=None, sortBy=None, **loc)
+		_ViewBase.__init__(self, controller, gridConfig, classes,
+						   '', '', objectName2018)
 
-##		self._selectedRowsOnMouseDown = []
 		self._classes = classes or {}
 		self.setVerticalScrollMode(QtGui.QAbstractItemView.ScrollPerItem)
 		self._log.debug('')
@@ -1944,7 +1915,6 @@ class ListView(QtGui.QListView, _ViewBase):
 		self.setDragEnabled(False)
 
 		self.CONTROLLER = controller
-		self.viewManager = viewManager
 
 	def setThumbSize(self, size):
 		self._log.debug('')
