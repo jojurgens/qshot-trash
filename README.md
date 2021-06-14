@@ -3,6 +3,32 @@ qshot
 
 Now with new and better bugs
 
+Qshot 3.4.2
+ * QClock
+   - Tooltips
+   - Added reload and date nav buttons
+   - User fixes
+   - Logging
+ * TaskWork
+   - Added combos for recent tasks and user tasks
+   - Copy TaskWork entries from previous day
+   - Just reload whole page - too much hassle with updating the grid
+   - Toolbar: Moved gui stuff to separate class; renamed class
+   - API: Added option to pass task rather than seq/asset when
+          creating TaskWork entries
+   - User is only set externally by QClock - too much hassle to set it on toolbar 
+ * Cleanup and improve syncing qa_hours and qa_activities table
+ * Fix error with frame paths on filmstrips
+ * Cleanup LoggedInUser...  
+   - Removed old deprecated code for setting user  
+   - Removed signatures  
+   - Added user data and hash  
+   - Deprecating username property
+  Include shortname in user hash
+ * Copy email command
+ * get project icon
+  
+
 Qshot 3.4.1
 * Start enabling Qore syncing
 * QClock 2 FM sync for real

@@ -5,7 +5,7 @@ __all__ = ['find_or_create']
 
 
 import time
-from datetime import datetime
+from datetime import datetime, date, timedelta
 import warnings
 
 import qshot
@@ -24,14 +24,18 @@ LOG = loggers.getLogger(__name__)
 def find_or_create(user, task=None, entity=None, step='', date=None,
 				   return_type='gui', debug=None, add_to_session=True, commit=True):
 	debug = debug or {}
+	task_is_new = True
 
-	if entity:
+	if task or (entity and entity['entity_type']=='Task') or (entity is None and task):
+		task = _base.resolve('Task', task or entity)
+		entity = api_task.linked_entity(task)
+		task_is_new = False
+	else:
 		# Entity will be asset or sequence
 		entity  = _base.resolve(entity['entity_type'], entity)
-
-	if task:
-		task  = _base.resolve('Task', task)
-		task_is_new = False
+		if task:
+			task  = _base.resolve('Task', task)
+			task_is_new = False
 
 	if not task:
 		# Transparently fetch existing task for this entity/step, or create it
@@ -62,27 +66,65 @@ def find_or_create(user, task=None, entity=None, step='', date=None,
 		else:
 			groupname = '{user[shortname]}/{entity[projectname]}/seq-{step}'.format(**locals())
 
-		work = TaskWork(code = task.code.replace('_'+task.step, ''),
-						name = '%s / %s - %s (%s) %s' % (task.projectname, task.code,
-														 user.shortname, date, task_is_new),
-						_thumbnail = task._thumbnail,
-						task = task,
-						user = user,
-						username = user.shortname, # lazy ass helper column - not to be used in production
-						project = task.project,
-						date = date,
-						step = task.step,
-						groupname = groupname
-						)
+		data = {
+			'code': task.code.replace('_'+task.step, ''),
+			'name': '%s / %s - %s (%s) %s' % (task.projectname, task.code,
+											 user['shortname'], date, task_is_new),
+			'_thumbnail': task._thumbnail,
+			'task': task,
+			'user': user,
+			'username': user['shortname'], # lazy ass helper column - not to be used in production
+			'project': task.project,
+			'date': date,
+			'step': task.step,
+			'groupname': groupname
+		}
+		work = TaskWork(**data)
+
 		assert work.step==task.step==step
 		if add_to_session or commit:
 			work.add_to_session(commit)
 		new = True
 
-	if return_type=='declarative':
+	if return_type=='declarative' or commit is False:
 		return work
 	else:
 		if debug.get('return_new'):
 			return _gui_find_one('TaskWork', id=work.id), new
 		else:
 			return _gui_find_one('TaskWork', id=work.id)
+
+
+def copy_previous_day(user):
+	today = date.today()
+
+	# step backwards in database to find last day with entries
+	day = today
+	i = 0
+	while 1:
+		i += 1
+		if i > 7:
+			return []
+		day = day - timedelta(days=1)
+		# NotImplementedError: Don't know how to literal-quote value datetime.date(2021, 6, 8)
+		rows = find('TaskWork', date=day.strftime('%Y-%m-%d'), user_id=user['id'])
+		if rows:
+			break
+	assert day != date.today()
+
+	new_entries = []
+	for row in rows:
+		if not row['task_id']:
+			row
+			continue
+
+		entry = {
+			'user': user,
+			'task': {'id': row['task_id']},
+			'step': row['step'],
+			'date': today
+		}
+		record, is_new = find_or_create(debug = {'return_new': True}, **entry)
+		if is_new:
+			new_entries.append(record)
+	return new_entries

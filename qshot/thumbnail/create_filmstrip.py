@@ -10,6 +10,7 @@ if __name__=='__main__':
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 	del(x,imp)
 
+
 import qshot
 from qshot import Path
 from qshot.lib import qpath
@@ -231,6 +232,7 @@ class CreateThumbnailFilmstrip(object):
 			# TODO 2015-04-21: We have another thumbnail functions as well that
 			# isn't baked into the filmstrip command. Dear lord what a mess
 			# ------------------------------------------------------------------
+			# fail on Version(code='q018.0_s010.3_anim_v001', id=187819)
 			self._do_create_thumbnail(self.frames, self.path, self.rotate,
 			                          self.path_thumbnail, self.entry)
 
@@ -385,11 +387,18 @@ class CreateThumbnailFilmstrip(object):
 			framenums = []
 		return gapsize, frames, framenums
 
-
+	@qshot.catch_errors
 	def _do_create_thumbnail(self, frames, path, rotate, path_thumbnail, entry):
 		if self.is_movie:
-			source = self.frames[int(len(self.frames)/2)]
-			num = int(Path(source).splitnum()[1])
+			if isinstance(self.frames[0], int):
+				# I think self.frames is expected to be paths, but somehow it's
+				# suddenly just frame numbers wen source is a movie
+				# Need to fugure this out, but first make thumbs work at all
+				num = self.frames[0]
+			else:
+				source = self.frames[int(len(self.frames)/2)]
+				num = int(Path(source).splitnum()[1])
+
 			path = self.path % mov if '%' in self.path else self.path
 
 			extract = extract_movie_frames(movie = path,

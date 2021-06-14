@@ -152,10 +152,7 @@ class ProjectMenu(QtGui.QMenu):
 		self.projects.update(dict((e['id'], e) for e in projects))
 
 	def _get_icon(self, prj):
-		icon = api_project.get_project_logo(prj['code'])
-		if not icon:
-			prj = self.projects.get(prj['id'], prj)
-			icon = qicons.getProjectIcon('project_type', prj['project_type'])
+		icon = api_project.get_project_icon(prj)
 		return icon
 
 	def _on_project_selected(self, project, icon):
@@ -308,7 +305,7 @@ class ProjectMenuButton2(QtGui.QPushButton):
 	def project(self):
 		project = self.menu.project()
 		if self._projectText(project) != self.text().strip():
-			qshot.RAISE_HELL('projectmenu mismatch')			
+			qshot.RAISE_HELL('projectmenu mismatch')
 		return project
 
 	def findProject(self):
@@ -316,7 +313,7 @@ class ProjectMenuButton2(QtGui.QPushButton):
 
 	def getValue(self):
 		return self.menu.project()
-	
+
 	def _projectText(self, project):
 		name = project['name']
 		name = _HACK_NAME_OVERRIDES.get(name, name).replace('&','&&')

@@ -15,11 +15,13 @@ if __name__ == '__main__':
 import qshot
 from qshot.api import find
 from qshot.sql.model import Qa_hours
-import filemaker as fm
+import qshot.apps.fmsync.filemaker as fm
 DRY_RUN = False
 
 FM_HOURS_QUERY = """
 SELECT empl.shortname AS `username`,
+       ac.id AS `ac.id`,
+       ac.Name AS `activity_name`,
        ac.label AS `activity_label`,
        ac.category_label AS `category_label`,
        hr.*
@@ -67,9 +69,7 @@ def sync_table():
 			qh = qhours[fh['fm']]
 			changes = {}
 			for k, v in fh.items():
-				if k.endswith('flag'):
-					continue
-				if k.startswith('hr.'):
+				if k.endswith('flag') or '.' in k:
 					continue
 				if v != qh[k]:
 					print('   set ',k,qh[k],'>',v)

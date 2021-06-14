@@ -50,118 +50,85 @@ class LoggedInUser(object):
 		_USERNAME = _qshot_bootstrap.USERNAME
 	_USER = None
 
-	USER_SIGNATURES = {
-	    'even':   'eho',
-	    'alvaro': 'alv',
-	    'kevin':  'ks',
-	    'steven': 'sel',
-	    'heidi':  'hei',
-	    'marius.j': 'mj',
-	    'martin':  'mask'
-	    } # dbconfig
-
-	def _get_username(cls):
-		return cls._get_user().shortname
-	_get_username=classmethod(_get_username)
-
-	def _get_user_id(cls):
-		return cls._get_user().id
-	_get_user_id=classmethod(_get_user_id)
-
-	def _get_user_shortname(cls):
-		return cls._get_user().shortname
-	_get_user_shortname=classmethod(_get_user_shortname)
-
 	def _get_user(cls):
 		if cls._USERNAME in ('qshot', 'qube', 'deadline', 'admin'):
 			if cls._USER is None or cls._USER.code not in ('qshot', 'qube', 'deadline'):
 				from qshot.sql.model import User
-				cls._USER = User.find_one(User.name=='Qshot Admin', precommit=False) # this causes some problems with events.py, it seems
+				user = User.find_one(User.name=='Qshot Admin', precommit=False) # this causes some problems with events.py, it seems
+				return cls._set_user_properties(user)
 			return cls._USER
 
-		if cls.FAEN_I_HELVETE:
-			if not cls._USER:
-				from qshot.sql.model import User
-				# Do not precommit this query - User may be fetched by an SqlAlchemy
-				# event in the middle of another commit!
-				users = User.find(User.login==cls._USERNAME, precommit=False)
-				if len(users)==1:
-					cls._USER = users[0]
-				else:
-					user = User.find(User.shortname=='Unknown User',
-					                 precommit=False)
-					if user:
-						cls._USER = user[0]
-					elif os.getenv('QSHOT_SQLITE'):
-						import qshot.startup
-						cls._USER = qshot.startup.create_default_user('Demo User')
-					else:
-						# Do we have any users at all
-						users = User.find()
-						if not users:
-							user = create_default_user(name='qshot')
-							return user
-		else:
-			if [os.getenv('QSHOT_SQLITE'), os.getenv('RUNNING_UNITTEST')]==['True', 'True']:
-				cls._USERNAME = 'unittest-user'
-				assert _qshot_bootstrap.USERNAME == 'unittest-user'
+		if not cls._USER:
+			from qshot.sql.model import User
+			# Do not precommit this query - User may be fetched by an SqlAlchemy
+			# event in the middle of another commit!
+			users = User.find(User.login==cls._USERNAME, precommit=False)
+			if len(users)==1:
+				cls._set_user_properties(users[0])
 
-			if not cls._USER:# or cls._USER.shortname!=cls._USERNAME:
-				#if [os.getenv('QSHOT_SQLITE'), os.getenv('RUNNING_UNITTEST')==['True', 'True']:
-				#    cls._USER = cls._make_unittest_default_user()
-				from qshot.sql.model import User
-				# Do not precommit this query - User may be fetched by an SqlAlchemy
-				# event in the middle of another commit!
-				users = User.find(User.login==cls._USERNAME, precommit=False)
-				if len(users)==1:
-					cls._USER = users[0]
+			else:
+				users = User.find(User.shortname=='Unknown User',
+				                  precommit=False)
+				if user:
+					return cls._set_user_properties(users[0])
+				elif os.getenv('QSHOT_SQLITE'):
+					import qshot.startup
+					demo_user = qshot.startup.create_default_user('Demo User')
+					return cls._set_user_properties(demo_user)
 				else:
-					cls._USER = User.find_one(User.shortname=='Unknown User',
-						                      precommit=False)
+					# Do we have any users at all
+					users = User.find()
+					if not users:
+						default_user = create_default_user(name='qshot')
+						return cls._set_user_properties(default_user)
 		return cls._USER
-	_get_user=classmethod(_get_user)
+	_get_user = classmethod(_get_user)
 
-	def _get_signature(cls):
-		shortname = cls.user.shortname.lower()
-		return cls.USER_SIGNATURES.get(shortname, shortname)
-	_get_signature=classmethod(_get_signature)
+	def _set_user_properties(cls, user):
+		from qshot.core.support import _entity_hash
+		cls._USER = user
+		cls._userdata = user.extract()
+		cls._userhash = _entity_hash(user)
+		return user
+	_set_user_properties = classmethod(_set_user_properties)
 
 	class _ClassProperty(property):
 		def __get__(self, cls, owner):
 			return self.fget.__get__(None, owner)()
 
-	name = _ClassProperty(_get_username, None)
-	user = _ClassProperty(_get_user, None)
-	id   = _ClassProperty(_get_user_id, None)
-	shortname = _ClassProperty(_get_user_shortname, None)
-	signature = _ClassProperty(_get_signature, None)
+	def _get_username(cls):
+		import qshot
+		qshot.RAISE_HELL('username')
+		return cls._get_user().shortname
+	_get_username = classmethod(_get_username)
+
+	def _get_user_shortname(cls):
+		return cls._get_user().shortname
+	_get_user_shortname = classmethod(_get_user_shortname)
+
+	def _get_user_id(cls):
+		return cls._get_user().id
+	_get_user_id = classmethod(_get_user_id)
+
+	def _get_userdata(cls):
+		cls._get_user()
+		return cls._userdata
+	_get_userdata = classmethod(_get_userdata)
+
+	name       = _ClassProperty(_get_user_shortname, None)
+	user       = _ClassProperty(_get_user, None)
+	id         = _ClassProperty(_get_user_id, None)
+	shortname  = _ClassProperty(_get_user_shortname, None)
+	data       = _ClassProperty(_get_userdata, None)
 
 	@classmethod
 	def set_user(cls, user):
-		if cls.FAEN_I_HELVETE:
-			cls._USER = None
-			if isinstance(user, basestring):
-				cls._USERNAME = user
-			else:
-				cls._USERNAME = user['login']
-			return cls._get_user()
+		cls._USER = None
+		if isinstance(user, basestring):
+			cls._USERNAME = user
 		else:
-			if user is None:
-				cls._USERNAME = None
-				cls._USER = None
-			elif isinstance(user, basestring):
-				cls._USERNAME = user
-				cls._USER = None
-			elif isinstance(user, dict) and user.get('shortname'):
-				cls._USERNAME = user['shortname']
-				cls._USER = None
-			else:
-				from qshot.sql.model import User
-				if isinstance(user, User):
-					cls._USERNAME = user.shortname
-					cls._USER = User
-				else:
-					raise TypeError('user must be string, dict or database record')
+			cls._USERNAME = user['login']
+		return cls._get_user()
 
 	@classmethod
 	def clear(cls):

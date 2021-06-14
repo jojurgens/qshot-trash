@@ -17,8 +17,21 @@ class SideBar(sidebar.SideBar):
 
 		bx18['qs_projectname'] = {
 		    'boxClass': sidebar_box2.ListFilterBox,
-		    'boxTitle': 'Project',
+		    'boxTitle': 'Qshot Project',
 		    'values': self._getColumnValues('qs_projectname'),
+		    'boxSuper': 'ListFilterBox'
+		}
+
+		bx18['fm_projectname'] = {
+		    'boxClass': sidebar_box2.ListFilterBox,
+		    'boxTitle': 'Qore Project',
+		    'values': self._getColumnValues('fm_projectname'),
+		    'boxSuper': 'ListFilterBox'
+		}
+		bx18['category_label'] = {
+		    'boxClass': sidebar_box2.ListFilterBox,
+		    'boxTitle': 'Category Label',
+		    'values': self._getColumnValues('category_label'),
 		    'boxSuper': 'ListFilterBox'
 		}
 
@@ -26,6 +39,13 @@ class SideBar(sidebar.SideBar):
 		    'boxClass': sidebar_box2.ListFilterBox,
 		    'boxTitle': 'Name',
 		    'values': self._getColumnValues('Name'),
+		    'boxSuper': 'ListFilterBox'
+		}
+
+		bx18['label'] = {
+		    'boxClass': sidebar_box2.ListFilterBox,
+		    'boxTitle': 'Activity Label',
+		    'values': self._getColumnValues('label'),
 		    'boxSuper': 'ListFilterBox'
 		}
 

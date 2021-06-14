@@ -143,14 +143,14 @@ def resolve_username(name, userlist=None, resolve_order=None):
 			if value:
 				value = value.lower()
 				if value in userdict[k] or value in errors[k]:
-					if usr.code=='':
+					if usr['code']=='':
 						continue
-					elif usr.code=='':
+					elif usr['code']=='':
 						userdict[k][value] = usr
 					else:
-						if usr.code == 'Marcos_Valin':
+						if usr['code'] == 'Marcos_Valin':
 							userdict[k][value] = usr # Qvisten hack
-						elif usr.code == 'marcos_valin_old':
+						elif usr['code'] == 'marcos_valin_old':
 							pass # Qvisten hack
 						else:
 							errors[k].setdefault(value, [])

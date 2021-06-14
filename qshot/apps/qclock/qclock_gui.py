@@ -24,7 +24,6 @@ from .ui import header_ui, summary_ui
 qshot.QCLOCK_HACK = True
 SHOW_OTHER_TASKS = False
 SEPARATE_HEADER_CLASS = False
-ENABLE_SYNC = True
 
 class QClockWindow(QtGui.QMainWindow):
 	def __init__(self, parent, app):
@@ -33,11 +32,12 @@ class QClockWindow(QtGui.QMainWindow):
 		self.app = app
 		self._date = date.today()
 		try:
-			self._user = qshot.LoggedInUser.user.DATA.copy()
+			self._user = qshot.LoggedInUser.data
 		except:
 			self._user = ''
 
 		self.centralWidget = QtGui.QWidget(self)
+		self.centralWidget.setStyleSheet("QToolTip {color: black}")
 		self.setCentralWidget(self.centralWidget)
 		self.mainLayout = QtGui.QVBoxLayout()
 		self.centralWidget.setLayout(self.mainLayout)
@@ -77,6 +77,9 @@ class QClockWindow(QtGui.QMainWindow):
 		self.injectQshot()
 		self.settings = self.app.preferences2018
 
+		self.statusBar = QtGui.QStatusBar(self)
+		self.setStatusBar(self.statusBar)
+
 	##def show(self):
 	##	super(QClockWindow, self).show()
 	##	if date.today() == date(2021, 5, 31):
@@ -103,9 +106,7 @@ class QClockWindow(QtGui.QMainWindow):
 		self.ui.dateEdit.setMinimumDate(date.today()-timedelta(days=31))
 		self.ui.dateEdit.setMaximumDate(date.today())
 		self.ui.submitButton.clicked.connect(self.submit)
-
-		if not ENABLE_SYNC:
-			self.ui.submitButton.setDisabled(True)
+		self.ui.reloadButton.clicked.connect(lambda: self.page.reloadGridFromPage())
 
 
 	def injectQshot(self):
@@ -142,14 +143,17 @@ class QClockWindow(QtGui.QMainWindow):
 		self.innerLayout.insertWidget(0, self.toolbar)
 		self.innerLayout.insertWidget(1, self.grid.VIEW)
 
-		self.toolbar.megaWidget.userLabel.hide()
-		self.toolbar.megaWidget.userWidget.hide()
-		self.toolbar.megaWidget.addButton.setText('Add')
+		## self.toolbar.megaWidget.userLabel.hide()
+		## self.toolbar.megaWidget.userWidget.hide()
+		self.toolbar.megaWidget.gui.addButton.setText('Add')
 
 		# The main tolbar contents - with buttons and combos for adding tasks,
-		# is in taskwork_create.MegaNiceWidget
-		isinstance(self.toolbar.megaWidget, taskwork_create.MegaNiceWidget)
+		# is in taskwork_create.MegaNiceToolbar
+		isinstance(self.toolbar.megaWidget, taskwork_create.MegaNiceToolbar)
 		isinstance(self.page, taskwork_page.Page)
+
+		self.ui.userCombo.userSelectedSignal.connect(
+			lambda usr: self.toolbar.megaWidget._userChanged(usr))
 
 	def load(self, filters=None):
 		if not filters:
@@ -172,7 +176,7 @@ class QClockWindow(QtGui.QMainWindow):
 
 	def setUser(self, user):
 		self._user = user
-		self.toolbar.megaWidget.userWidget._user = user
+		self.toolbar.megaWidget._setUser(user)
 		self.load()
 
 	def setDate(self, date):
@@ -223,7 +227,7 @@ class QClockWindow(QtGui.QMainWindow):
 						   text='<pre>%s</pre>' % unicode(syncer.report()),
 						   html=True,
 						   acceptedCallback=callback)
-		reply.resize(1000, 330)
+		reply.resize(666, 330)
 		reply.exec_()
 
 
@@ -327,7 +331,7 @@ def show(filters=None, parent=None, standalone=True, splashscreen=None):
 	if standalone:
 		app = Application(errorlogger='',  # rollbar
 						  id_2018=('qclock', '1.0'))
-		qapp = QtGui.QApplication([])
+		qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
 		from qshot.qt import style
 		style.applyQshotStyle()
 ##		appStyle = qapp.styleSheet()

@@ -420,6 +420,13 @@ def _entity_hash(entities, update_entity=True, include_projectname=True,
 			if include_projectname and 'projectname' in data:
 				hush['projectname'] = data['projectname']
 
+			if entity['entity_type']=='User':
+				hush['shortname'] = data['shortname']
+				hush['fm'] = data['fm']
+
+			if entity['entity_type']=='Project':
+				hush['fm'] = data['fm']
+
 			if update_entity and '_HASH' not in data:
 				entity['_HASH'] = hush
 			hashes.append(hush)

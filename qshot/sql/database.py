@@ -191,7 +191,7 @@ class DatabaseConfig(object):
 		TESTDB = False
 		if os.path.exists(os.path.dirname(__file__)+'/_test_database.py'):
 			from . import _test_database
-			TESTDB = _test_database.USE_TEST_DB
+			TESTDB = getattr(_test_database, 'USE_TEST_DB', False)
 
 			if TESTDB:
 				# Make absolutely sure that we're actually supposed to run with

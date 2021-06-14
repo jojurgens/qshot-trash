@@ -2162,43 +2162,32 @@ class SchemaColumnDefault(Base, DeclarativeBase, _b.ProjectLink_mixin):
 
 from sqlalchemy.dialects.mysql import INTEGER#, TIMESTAMP
 from sqlalchemy import DECIMAL, Date, TIMESTAMP, text
-# We copy qa_activities from FileMaker db, but then we need to add a few columns to make it compatible with Qshot's schema
-"""
-ALTER TABLE `qshot4`.`qa_activities` ADD COLUMN `qs_projectname` VARCHAR(64) DEFAULT '' NULL AFTER `qs_asset_type`,
-                                     ADD COLUMN `created_by_str` VARCHAR(64) NULL AFTER `qs_projectname`,
-									 ADD COLUMN `updated_at` VARCHAR(64) NULL AFTER `created_by_str`,
-									 ADD COLUMN `retired` TINYINT(1) DEFAULT 0 NULL AFTER `updated_at`,
-									 ADD COLUMN `created_by_id` INT(11) NULL AFTER `retired`,
-									 ADD COLUMN `updated_by_id` INT(11) NULL AFTER `created_by_id`,
-									 ADD COLUMN `code` VARCHAR(1) NULL AFTER `updated_by_id`,
-									 ADD COLUMN `updated_by_str` VARCHAR(1) NULL AFTER `code`,
-									 ADD COLUMN `created_at` DATETIME NULL AFTER `updated_by_str`;
-ALTER TABLE `qshot4`.`qa_activities` ADD COLUMN `qs_projectname` VARCHAR(64) NULL AFTER `qs_asset_type`;
-ALTER TABLE `qshot4`.`qa_activities` ADD COLUMN `code` VARCHAR(63) NULL AFTER `qs_projectname`;
 
-"""
 class Qa_activities(Base, DeclarativeBase):
 	__tablename__ = 'Qa_activities'
 
 	id                  = sq.Column(INTEGER(11), primary_key=True)
+	fm                  = sq.Column(INTEGER(11))
 	created             = sq.Column(TIMESTAMP, nullable=False) # , server_default=text("current_timestamp()")
 	project_id          = sq.Column(INTEGER(11))
+	code                = sq.Column(sq.String(1000,))
 	Name                = sq.Column(sq.String(1000,))
 	Number              = sq.Column(INTEGER(11))
-	Starting_date       = sq.Column('Starting date', Date, comment=u'Not used in any part yet')
-	Ending_date         = sq.Column('Ending date', Date, comment=u'Not used in any part yet')
+	#Starting_date       = sq.Column('Starting date', Date, comment=u'Not used in any part yet')
+	#Ending_date         = sq.Column('Ending date', Date, comment=u'Not used in any part yet')
 	Billable            = sq.Column(INTEGER(11), comment=u'0 means not billable & 1 means billable')
 	ended_task          = sq.Column(INTEGER(11), comment=u'0 means active & 1 means completed')
 	Hours               = sq.Column(INTEGER(11), comment=u'deprecated')
-	Hours_price         = sq.Column('Hours price', INTEGER(11), comment=u'deprecated')
-	Hours_cost          = sq.Column('Hours cost', INTEGER(11), comment=u'deprecated')
-	Hours_total_fixed   = sq.Column('Hours total fixed', DECIMAL(11, 2), comment=u'Static field to store the hours of a project')
+	#Hours_price         = sq.Column('Hours price', INTEGER(11), comment=u'deprecated')
+	#Hours_cost          = sq.Column('Hours cost', INTEGER(11), comment=u'deprecated')
+	#Hours_total_fixed   = sq.Column('Hours total fixed', DECIMAL(11, 2), comment=u'Static field to store the hours of a project')
 	imported_hours      = sq.Column(DECIMAL(11, 2), comment=u'HistoryField - Import Hours from Tripletex')
 	activitiesstudio_id = sq.Column(INTEGER(11), comment=u'link to studio available activities')
 	description         = sq.Column(sq.String(64,))
 	category_label      = sq.Column(sq.String(24,), comment=u'which qshot asset types to map to')
 	label               = sq.Column(sq.String(64,))
-	qs_projectname      = sq.Column(sq.String(32,))
+	fm_projectname      = sq.Column(sq.String(256,))
+	qs_projectname      = sq.Column(sq.String(128,))
 	qs_entity_type      = sq.Column(sq.String(32,))
 	qs_asset_type       = sq.Column(sq.String(32,))
 	qs_step             = sq.Column(sq.String(16,))

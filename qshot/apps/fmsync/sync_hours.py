@@ -78,12 +78,15 @@ class ShitShakerSync(object):
 	def validate(self):
 		self
 
-	def report(self):
+	def report(self, detailed=False):
 		"""Print a pretty text table showing a preview of what will be synced"""
 		from qshot.lib.prettytable import PrettyTable
+		if detailed:
+			headers = ['project', 'user', 'activity', 'step', 'asstype', 'date',
+					   'hours', 'status', 'errors', 'id']
+		else:
+			headers = ['project', 'activity', 'step', 'hours', 'status', 'errors']
 
-		headers = ['project', 'user', 'activity', 'step', 'asstype', 'date',
-				   'hours', 'status', 'errors', 'id']
 		table = PrettyTable(headers)
 		for k in headers:
 			table.align[k] = 'l'
@@ -141,7 +144,7 @@ class ShitShakerSync(object):
 ##	#class SyncThread(QtCore.QThread):
 ##	#	def run(self):
 ##	#		# Sync to qshot\s copy of qa_hours table
-##	#		cmd = 'python %s/apps/fmsync/sync_qa_table.py' % qshot.ROOT
+##	#		cmd = 'python %s/apps/fmsync/scripts/mirror_qa_hours.py' % qshot.ROOT
 ##	#		os.system(cmd)
 ##	#qapp._syncThread = SyncThread(qapp)
 ##	#qapp._syncThread.start()
@@ -153,7 +156,7 @@ class ShitShakerSync(object):
 ##		print('err',x)
 ##	process.readyRead.connect(echo)
 ##	process.readyReadStandardError.connect(shitball)
-##	process.start('python', '%s/apps/fmsync/sync_qa_table.py' % qshot.ROOT)
+##	process.start('python', '%s/apps/fmsync/scripts/mirror_qa_hours.py' % qshot.ROOT)
 
 
 class SyncRow(object):
