@@ -65,6 +65,13 @@ RELX = '_' # backwards compatibility stupidity
 _RELX = '_' # backwards compatibility stupidity
 QCLOCK_HACK = True
 
+# Some tables have a column named 'entity_type', which tells us what
+# entity type a Versioon is linked to, for example. That's silly, since
+# entity_type is suppsoed to tell us what type the given entuty is. So we
+# will replacve all of these coolumns with one nameds link_type., bbut tat
+# will take a while
+_LINKTYPE = 'entity_type'
+
 # Silly Bid Days hack for showing FAKE numbers to artists.
 # Disabled, but we'll leave it around for a while, in case
 # Sylvia or Arntzen want it back
