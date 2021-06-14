@@ -21,6 +21,8 @@ class CustomPagesMenu(QtGui.QMenu):
 		if self.isAdmin:
 			qth.makeAction(self, 'TimeLogs',
 				lambda: self._setPageHack('TaskWork', None))
+			qth.makeAction(self, 'Activities',
+				lambda: self._setPageHack('Work', None))
 			qth.makeAction(self, 'Filemaker Hours',
 				lambda: self._setPageHack('Qa_hours', None))
 			qth.makeAction(self, 'Filemaker Activities',

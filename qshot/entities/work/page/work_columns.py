@@ -1,0 +1,62 @@
+import json, pprint
+import qshot
+from qshot.entities.task.page import task_columns
+import qshot.qgrid2.columns as qgrid_columns
+import qshot.qgrid2.formatters as frm
+
+class ColumnConfig(qgrid_columns.ColumnConfig):
+
+	def __init__(self, project, gridConfig):
+		self._columns_config = [
+			('thumbnail',      '',          'filmstrip',False,  {'width':32}),
+			('id',         '',   'id',       False,   {'hidden': True}),
+			('projectname','',  'str',      True,  {}),
+			('code',         '',   'str',      False,  {'wordwrap': True}),
+			('name',         '',   'str',      False,  {'wordwrap': True, 'hidden': True}),
+		    ('date',         '',   'date',     True,   {'dataSetter': self.date_dataSetter}),
+		    ('username',     '',   'str',      False,  {'hidden': True}),
+		    ('hours',        '',   'float',    True,   {'singleClick': True}),
+		    ('project_id',   '',   'int',      False,  {'hidden': True}),
+		    ('task_id',      '',   'int',      False,  {'hidden': True}),
+		    ('fm',           '',   'int',      False,  {'hidden': True}),
+		    ('status', 'Sync Status', 'str',   True,   {'hidden': True}),
+		    ('comment',      '',   'str',      True,   {'singleClick': True}),
+			('groupname','Group',  'str',      False,  {'hidden': True}),
+
+		    ('_metadata',    '',   'str',      False,  {'hidden': True,
+														'showCellTooltip': True, # broken?
+														'dataSetter': self.metadata_dataSetter}),
+		]
+
+		self.args = {
+		    'gridConfig': gridConfig or {},
+		    'no_grouping': [],
+		    'defaultColumnWidths': {'code': 150,
+									'name': 150,
+									'date': 89,
+									'hours': 57,
+									'id': 50,
+									'project_id': 52,
+									'projectname': 35,
+									'step': 71,
+									'username': 50},
+		    'columns_hide': {},
+		    'tooltips': {}
+		}
+		self.do_that_thing()
+
+	def date_dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
+		cellData = frm.date_dataSetter(itemX, rowObjectX, colConfigX, rowDataX)
+		cellData['display'] = cellData['display'].replace(', 00:00', '')
+		return cellData
+
+	def metadata_dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
+		if rowDataX['_metadata']:
+			meta = json.loads(rowDataX['_metadata'])
+			text = '<pre>%s</pre>' % pprint.pformat(meta)
+			return {
+			     'value': text,
+			     'display': text
+		}
+		else:
+			return qgrid_columns.EMPTY_CELL
