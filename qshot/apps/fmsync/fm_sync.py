@@ -87,7 +87,6 @@ QFM_USER_MAP = (
 	("shortname", "fm_shortname"),
 	("nickname", "fm_nickname"),
 	#("phone", "phone"),				# phones are INT in filemaker. The prettify fixes it, but that's an FM bug
-	#("emailwork", "email")				# Too many missing in FM if you ask me
 	)
 
 
@@ -217,6 +216,9 @@ class FMEntry:
 		for fmkey, qkey in self.syncer.qfm_map:
 			if not qkey:
 				continue
+			# Temp shithack:
+			if qkey=='primary_owner_name' and 'right' in self.qentry.tagstr:
+				return None
 			# First get FileMaker value
 			idx = self.syncer.index_table[fmkey]
 			fmvalue = self.fmdata[idx]
@@ -411,8 +413,35 @@ class EmployeeSyncSpec(FMSyncBase):
 def global_self_test():
 	assert prettify_primary_owner_name("QVISTEN\\diger.ost") == "Diger Ost"
 
+def sync_emails():
+	with fm_sql_connect() as cur:
+		cur.execute('SELECT employees_id, username, emailwork FROM `qa_employees_join_services`'
+					' WHERE services_id=20 AND emailwork IS NOT NULL')
+		emails = cur.fetchall()
+		emails = {x[0]: {'username': x[1], 'emailwork': x[2]} for x in emails}
+
+	qs_users = qmodel.User.find(qmodel.User.fm is not None)
+
+	changes = []
+	for usr in qs_users:
+		fmuser = emails.get(usr.fm)
+		if fmuser:
+			#if fmuser['emailwork'].split('@')[0] != usr.login:
+			#	print(fmuser['emailwork'].split('@')[0], usr.login)
+			if fmuser['emailwork'] != usr.email:
+				print("{usr[shortname]:<20}{usr[email]:30} > {fmuser[emailwork]:<20}"
+					  .format(**locals()))
+				changes.append([usr, fmuser['emailwork'].replace(' ', '')])
+	if changes and not DRY_RUN:
+		for record, mail in changes:
+			record.email = mail
+		qmodel.User.commit()
+
+
+
 
 def main(users=True, computers=True):
+	sync_emails()
 	global_self_test()
 	if computers:
 		sync1 = ComputersSyncSpec()
