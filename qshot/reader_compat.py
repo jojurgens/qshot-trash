@@ -33,9 +33,8 @@ def load_takes(self, projectname, filters, step, load_id):
 						take['Shot>'+k] = take['shots'][0][k]
 
 	__tm_load_shot = time.time()
-	self.fillGrid(result_takes,
-	                emit_selection_changed=False,
-	                caller='TATATATTATATA.load_takes')
+	self.fillGrid(result_takes, emit_selection_changed=False,
+				  caller='TATATATTATATA.load_takes')
 	__tm_load_shot = time.time()-tm
 
 	from qshot.sql.model import Version
