@@ -1502,34 +1502,34 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 ##			self.status = 'dirty'
 ##		return value
 
-sqh.setup_one_to_many(Task, TaskWork, backref='work')
-sqh.setup_one_to_many(User, TaskWork, backref='work')
+sqh.setup_one_to_many(Task, TaskWork, backref='taskwork')
+sqh.setup_one_to_many(User, TaskWork, backref='taskwork')
 
 class Work(_b.EntityBase, DeclarativeBase):
 	__tablename__ = 'Work'
 	id           = sq.Column(sq.Integer, primary_key=True, info=_noevents)
 	fm           = sq.Column(sq.Integer, info=_noevents)
+	code         = sq.Column(sq.String(256), info=_noevents)
 	year         = sq.Column(sq.Integer, info=_noevents)
 	month        = sq.Column(sq.Integer, info=_noevents)
-	code         = sq.Column(sq.String(256), info={'no_events': True})
-	date         = sq.Column(sq.Date, info={'no_events': True})
+	day          = sq.Column(sq.Integer, info=_noevents)
+	date         = sq.Column(sq.Date, info=_noevents)
 	hours        = sq.Column(sq.Float)
 	comment      = sq.Column(sq.Unicode(1024))
 	status       = sq.Column(sq.String(32))
-	project_id   = sq.Column(sq.Integer, info=_noevents)
-	activity_id  = sq.Column(sq.Integer, info=_noevents)
-	employee_id  = sq.Column(sq.Integer, info=_noevents)
+	#project_id   = sq.Column(sq.Integer, info=_noevents)
+	fm_activity_id  = sq.Column(sq.Integer, info=_noevents)
+	fm_employee_id  = sq.Column(sq.Integer, info=_noevents)
+	fm_project_id   = sq.Column(sq.Integer, info=_noevents)
 	qs_meta      = sq.Column(sq.String(1000), info=_noevents)
 
 	# Cached values for gui display. If activities etc are renamed in FileMaker,
 	# this will go out of sync. But doesn't really matter
-	#fm_username  = sq.Column(sq.String(256), info=_noevents)
-	#fm_project_name    = sq.Column(sq.String(256), info=_noevents)
-	activity_name  = sq.Column(sq.String(256), info=_noevents)
-	activity_label = sq.Column(sq.String(256), info=_noevents)
-	category_label = sq.Column(sq.String(256), info=_noevents)
-	project_name   = sq.Column(sq.String(1111), info=_noevents)
-	username       = sq.Column(sq.String(256), info=_noevents)
+	fm_project_name   = sq.Column(sq.String(256), info=_noevents)
+	fm_activity_label = sq.Column(sq.String(256), info=_noevents)
+	fm_category_label = sq.Column(sq.String(256), info=_noevents)
+	fm_project_name   = sq.Column(sq.String(1111), info=_noevents)
+	fm_username       = sq.Column(sq.String(256), info=_noevents)
 
 # =============================================================================
 
