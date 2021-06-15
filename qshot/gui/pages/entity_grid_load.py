@@ -129,7 +129,7 @@ class GridLoader(object):
 			# Load results in grid
 			if injectRows2018: #entity_list[0]['task']
 				# breakpoint 2018-09-20
-				self.daddyGrid._updateRowsOnController(entity_list, insertNew=True)
+				self.daddyGrid._updateRowsOnControllerDEPRECATED(entity_list, insertNew=True)
 			else:
 				self.fillGrid(entity_list,
 				              caller='PageGrid.load',
@@ -573,7 +573,8 @@ class GridLoader(object):
 		else:
 			self.daddyGrid.gridUpdater.injectColumn2017('location', locations, 'GridLoader.injectAssets_callback')
 
-		self.daddyGrid.gridUpdater.updateRows(inject.values(), caller='GridLoader.injectAssets_callback')
+		self.daddyGrid._gridUpdateRows(inject.values(),
+									   caller='GridLoader.injectAssets_callback')
 		self.daddyGrid.refreshGrouping()
 		self.daddyGrid.signal_delayedLoad.emit('assets', data)
 
@@ -620,8 +621,8 @@ class GridLoader(object):
 				placeholderData['id'] = ent['id']
 				inject[ent['id']] = placeholderData
 
-
-		self.daddyGrid.gridUpdater.updateRows(inject.values(), caller='GridLoader.injectAssets_callback')
+		self.daddyGrid._gridUpdateRows(inject.values(),
+									   caller='GridLoader.injectAssets_callback')
 		self.daddyGrid.refreshGrouping()
 		self.daddyGrid.signal_delayedLoad.emit('slates', data) # doesnt do anything, only used by ShotForm
 
@@ -771,7 +772,7 @@ class GridLoader(object):
 		# FixMe: rename `inject` to append_rows or something
 		grid = self.daddyGrid
 		assert isinstance(inject, bool)
-		assert isinstance(emit_selection_changed, bool)
+		assert emit_selection_changed is None or isinstance(emit_selection_changed, bool)
 		assert isinstance(caller, str)
 		assert isinstance(selectRows, (type(None), list, tuple))
 		assert isinstance(highlight, int)
