@@ -119,22 +119,18 @@ class TabConfig(splitTabManager.SplitTabManager):
 			if qshot.DEV:
 				tab.setToolTip(tip)
 		self._project = self._pageConfig['project']
-		link_asset_shot = self._project['code'] in config_projects.link_asset_shot
 		link_asset_seq  = self._project['code'] in config_projects.link_asset_seq
-		config_projects.link_asset_seq
 
 		if self._pageType == 'Shot':
-			# Shot page Asset tab
-			linked_entity_type = ['Sequence','Shot'][link_asset_shot]
-			if link_asset_shot or link_asset_seq:#self._pageConfig['projectname'] in self.has_asset_shot:
-				TABS.append([TABNAMES.shotPage_linkedAssets,
-				             {'class': panels.LinkedAssetsTab,
-				              'trf_pageType': 'Asset',
-				              'code': TABNAMES.shotPage_linkedAssets,
-				              'title': 'Assets',
-				              'icon': qicons.shotgun.Asset.QIcon,
-				              'trf_hello': 'skdsqaodk',
-				              'trf_tabConfig': {'linked_entity_type': linked_entity_type}}])
+			linked_entity_type = 'Sequence' if link_asset_seq else 'Shot'
+			TABS.append([TABNAMES.shotPage_linkedAssets,
+						 {'class': panels.LinkedAssetsTab,
+						  'trf_pageType': 'Asset',
+						  'code': TABNAMES.shotPage_linkedAssets,
+						  'title': 'Assets',
+						  'icon': qicons.shotgun.Asset.QIcon,
+						  'trf_hello': 'skdsqaodk',
+						  'trf_tabConfig': {'linked_entity_type': linked_entity_type}}])
 
 		elif self._pageType == 'Sequence':
 			# Seq page Asset tab - projects that track assets on a seq by seq basis
@@ -168,7 +164,7 @@ class TabConfig(splitTabManager.SplitTabManager):
 					          'trf_hello': 'eekep3w',
 					          'icon': qicons.qshot.Sequence.QIcon}])
 
-			if link_asset_shot:
+			else:
 				TABS.append([TABNAMES.shotList_on_AssPage,
 					         {'class': panels.ShotList_on_AssPage,
 					          'trf_pageType': 'Shot',
