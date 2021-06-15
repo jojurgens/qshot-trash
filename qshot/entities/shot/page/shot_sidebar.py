@@ -48,11 +48,9 @@ class SideBar(sidebar.SideBar):
 		    'boxClass': sidebar_seqlist.Box_SeqList,
 		    'boxTitle': 'Sequence'}
 
-		if (pageConf['projectname'] in config_projects.link_asset_seq
-			or pageConf['projectname'] in config_projects.link_asset_shot):
-			bx18['sm_misc'] = {
-			    'boxClass': Box_ShotData,
-			    'boxTitle': 'Shot Data'}
+		bx18['sm_misc'] = {
+			'boxClass': Box_ShotData,
+			'boxTitle': 'Shot Data'}
 
 		if dconf.show_render_page.getbool(self.config_page['project']['id']):
 			bx18['qube']= {
