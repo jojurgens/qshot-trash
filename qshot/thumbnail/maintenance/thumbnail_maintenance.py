@@ -205,8 +205,9 @@ def main(projectname, check_exists=False):
 def _argparse():
 	import argparse
 	parser = argparse.ArgumentParser()
-	parser.add_argument('-p', '--projectname', default='',
-						help='Check thumbnails on soecific project')
+	parser.add_argument('-p', '--projects',
+						type=lambda x: x.split(','),
+						help='Check thumbnails on specific projects (comma separated list)')
 	parser.add_argument('-k', '--kardemommeby', action='store_true',
 						help='Check thumbnails on Kardemommeby')
 	parser.add_argument('-a', '--all', action='store_true',
@@ -215,26 +216,35 @@ def _argparse():
 						help='Check all active projects except Kardemommeby')
 	parser.add_argument('-ex', '--check_exists', action='store_true',
 						help='Check if thumbnail files exist on disk (slow)')
+	parser.add_argument('-sl', '--sleep', type=int, default=0,
+						help='Sleep n seconds before running again')
 	return parser
 
 if __name__=='__main__':
 	tm = time.time()
-	args = _argparse().parse_args()
-	exists = args.check_exists
-	if args.projectname:
-		main(prj['code'], exists)
-	elif args.kardemommeby:
-		main('kardemommeby', exists)
-	else:
-		if args.args2:
-			projects = api.find('Project', [['status', 'is', 'Active'],
-											['code', 'is_not', ['kardemommeby']]])
+	while 1:
+		args = _argparse().parse_args()
+		exists = args.check_exists
+		if args.projects:
+			for prj in args.projects:
+				main(prj, exists)
+		elif args.kardemommeby:
+			main('kardemommeby', exists)
 		else:
-			projects = api.find('Project', status='Active')
-		for prj in projects:
-			main(prj['code'], exists)
+			if args.args2:
+				projects = api.find('Project', [['status', 'is', 'Active'],
+												['code', 'is_not', ['kardemommeby']]])
+			else:
+				projects = api.find('Project', status='Active')
+			for prj in projects:
+				main(prj['code'], exists)
 
-	print('Checked thumbnails in %.1f minutes' % ((time.time()-tm) / 60))
+		print('Checked thumbnails in %.1f minutes' % ((time.time()-tm) / 60))
+		if args.sleep:
+			print('Sleeping for %i seconds before running again' % args.sleep)
+			time.sleep(args.sleep)
+		else:
+			break
 
 
 

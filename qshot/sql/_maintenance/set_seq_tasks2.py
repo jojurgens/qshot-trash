@@ -445,6 +445,4 @@ if __name__=='__main__':
 		run(sys.argv)
 	else:
 		run('kardemommeby')
-		run('traktorbanen')
-		run('accellerator')
-		run('aukrust_preshow')
+		run('rekorden')

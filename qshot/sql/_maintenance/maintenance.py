@@ -66,8 +66,7 @@ class MaintenanceApp(qshot.core.Application):
 		self.projectnames = [x['code'] for x in self.projects]
 
 		if errorlogging:
-			self.debug.add_errorlogger('rollbar', attach=True,
-			                            swallow_stdout=False)
+			self.debug.add_errorlogger('rollbar', attach=True)
 
 	def _args(self, _locals):
 		_locals = _locals.copy()
@@ -131,7 +130,7 @@ class MaintenanceApp(qshot.core.Application):
 	def set_seq_tasks(self):
 		import qshot.sql._maintenance.set_seq_tasks2 as set_seq_tasks2
 		for prj in self.projectnames:
-			print('set_seq_tasks2 '+prj['code'])
+			print('set_seq_tasks2 '+prj)
 			set_seq_tasks2.run(prj)
 
 	def set_sm_dop_animator(self, projectname='solan3'):
@@ -141,8 +140,8 @@ class MaintenanceApp(qshot.core.Application):
 	def set_shot_thumbnail(self):
 		import maintenance_files
 		for prj in self.projectnames:
-			if prj['code']!='kardemommeby':
-				maintenance_files.set_shot_thumbnail(prj)
+			#if prj!='kardemommeby':
+			maintenance_files.set_shot_thumbnail(prj)
 
 _TASK_USERS_API_TEST = False
 def _cleanup_task_users_get_stuff(projectname):
@@ -542,6 +541,7 @@ def note_set_links(projectname='', skip_projects=None,
 	projects = _get_projects(projectname, skip_projects)
 
 	notes = m.Note.find(m.Note.type != 'bug',
+	                    m.Note.step != 'shoot',
 	                    m.Note.project_id.in_([p.id for p in projects]),
 	                    joinedload=['tasks','shots','assets'])
 
@@ -558,8 +558,11 @@ def note_set_links(projectname='', skip_projects=None,
 			no_entity.append(n)
 		if not n.tasks:
 			no_tasks.append(n)
-	no_entity
-	for n in no_entity:
+
+	if no_entity or no_tasks or no_project:
+		qshot._BREAKPOINT
+
+	for n in no_entity: # breakpoint:
 		# if no entity link, use task's entity if note is linked to task
 		if len(n.tasks)==1:
 			task = n.tasks[0]

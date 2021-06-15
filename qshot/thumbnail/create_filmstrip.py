@@ -742,14 +742,14 @@ def create_version_thumbnails(versions,
                               create_filmstrip = None,
                               commit = True,
                               entity_type='Version',
-                              fit = ''):
+                              fit = '',
+							  rollbar = False):
 	if not isinstance(versions, list):
 		versions = [versions]
 
 	# make sure this function takes same arguments as CreateThumbnailFilmstrip()
 	args = locals().copy()
-	args.pop('versions')
-	args.pop('ext')
+	[args.pop(k) for k in ('versions', 'ext', 'rollbar')]
 
 	# api.resolve is totally incompetent
 	try:
@@ -760,8 +760,13 @@ def create_version_thumbnails(versions,
 
 	filmstrips = []
 	for v in versions:
-		result = CreateThumbnailFilmstrip(v, lazy=False, **args)
-		filmstrips.append(result)
+		try:
+			result = CreateThumbnailFilmstrip(v, lazy=False, **args)
+			filmstrips.append(result)
+		except Exception as err:
+			qshot.report_exception()
+			if qshot.DEBUGMODE:
+				raise type(err), err, sys.exc_info()[2]
 	return filmstrips
 
 create = create_version_thumbnails
@@ -784,89 +789,6 @@ def _send_message(level, what, path_filmstrip):
 		pass
 
 
-"""
-if __name__=='__main__':
-	import datetime
-	_version = {
-		'ID': {'code': u'q000.8_s001.0-animatic03-v001',
-			   'id': 149218L,
-			   'projectname': u'kutoppen2',
-			   'type': 'Version'},
-		'_HASH': {'code': u'q000.8_s001.0-animatic03-v001',
-				  'entity_type': 'Version',
-				  'id': 149218,
-				  'name': u'animatic3.5',
-				  'projectname': u'kutoppen2'},
-		'__i3oi230j': '2jseikwj',
-		'_errors': None,
-		'_filetypes': u'mov',
-		'_metadata': u"{'user': u'Carl', 'qshot_version': '3.0-beta53k'}",
-		'_render_passes': None,
-		'_thumbnail': None,
-		'_thumbnail2': None,
-		'audio': None,
-		'audio_offset': None,
-		'code': u'q000.8_s001.0-animatic03-v001',
-		'comment': None,
-		'created_at': datetime.datetime(2020, 3, 6, 14, 57, 27),
-		u'created_by_id': None,
-		'created_by_str': u'Carl',
-		'entity_type': 'Version',
-		'errors': [],
-		'filetypes': [u'mov'],
-		'id': 149218,
-		'layer': u'main',
-		'length': None,
-		'master': True,
-		'missing_frameranges': None,
-		'movie_path': u'',
-		'name': u'animatic3.5',
-		'newest': datetime.datetime(2020, 3, 6, 14, 56, 31),
-		'oldest': datetime.datetime(2020, 3, 6, 14, 56, 31),
-		'path_base': u'editorial\\qshot_import\\animatic03\\q000.8_animatic03_v001\\q000.8_animatic03_v001_h264.%s',
-		'path_fullres': Path(u'N:/kutoppen2/editorial/qshot_import/animatic03/q000.8_animatic03_v001/q000.8_animatic03_v001_h264.mov'),
-		'path_proxy': Path(u'N:/kutoppen2/editorial/qshot_import/animatic03/q000.8_animatic03_v001/q000.8_animatic03_v001_h264.mov'),
-		'path_root': u'N:\\kutoppen2',
-		u'project_id': 1202,
-		'projectname': u'kutoppen2',
-		'render_passes': [],
-		'retired': False,
-		'rotate': None,
-		'seqname': u'q000.8',
-		'sequence_id': 3694,
-		#'shot': Shot(code='q000.8_s001.0', id=46072),
-		'shot_id': 46072,
-		'shotname': u'q000.8_s001.0',
-		'size': 4049653,
-		'source_in': 0,
-		'source_out': 5,
-		'status': u'',
-		'step': u'animatic',
-		'tagstr': u'',
-		'take_id': None,
-		'thumbnail': {},
-		'updated_at': None,
-		u'updated_by_id': None,
-		'updated_by_str': None
-	}
-	_args = {
-		'commit': True,
-		'create_filmstrip': True,
-		'create_thumbnail': True,
-		'entity': _version,
-		'entity_type': 'Version',
-		'error_handling': 'ignore',
-		'fit': '',
-		'lazy': False,
-		'length': None,
-		'path': '',
-		'print_': False,
-		'refresh': True,
-		'rotate': None
-		}
-	CreateThumbnailFilmstrip(**_args)
-"""
-
 if __name__=='__main__':
 	ids = map(int, sys.argv[1:])
-	create_version_thumbnails(ids, refresh=True)
+	create_version_thumbnails(ids, refresh=True, rollbar=True)
