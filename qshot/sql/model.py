@@ -1517,7 +1517,7 @@ class Work(_b.EntityBase, DeclarativeBase):
 	hours        = sq.Column(sq.Float)
 	comment      = sq.Column(sq.Unicode(1024))
 	status       = sq.Column(sq.String(32))
-	#project_id   = sq.Column(sq.Integer, info=_noevents)
+	user_id      = sq.Column(sq.Integer, info=_noevents)
 	fm_activity_id  = sq.Column(sq.Integer, info=_noevents)
 	fm_employee_id  = sq.Column(sq.Integer, info=_noevents)
 	fm_project_id   = sq.Column(sq.Integer, info=_noevents)

@@ -54,7 +54,7 @@ def sync_table(dry_run=DRY_RUN):
 				record = qhours[fm_id]
 				for k, v in data.items():
 					record[k] = v
-			if operation=='insert':
+			else:
 				record = Qa_hours(**data)
 				if not DRY_RUN:
 					record.add_to_session()
