@@ -843,7 +843,8 @@ class GridLoader(object):
 		if not selectRows:
 			selectRows = []
 			# Stupid unfinished refactor: We have both grid._selected_rows and grid._selectedRowIds
-			previouslySelectedRows = grid._selectedRowIds or grid._selected_rows
+			previouslySelectedRows = (getattr(grid, '_selectedRowIds', [])
+									  or getattr(grid, '_selected_rows', []))
 			if previouslySelectedRows:
 				# See if any of the ids previously listed are present in the current entitylist
 				for e in self.entityList:

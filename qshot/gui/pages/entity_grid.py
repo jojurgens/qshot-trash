@@ -166,6 +166,10 @@ class PageGrid(qgrid_controller.Controller):
 		          'ERRLOG:view': self.view2()}
 		return errlog
 
+	def _gridUpdateRows(self, *args, **kwargs):
+		# Placeholder for compatibility with crashy updateRows branch
+		self.gridUpdater.updateRows(*args, **kwargs)
+
 
 class GridInject(object):
 	_log = loggers.getLogger('qshot.LOADING.GridInject')
