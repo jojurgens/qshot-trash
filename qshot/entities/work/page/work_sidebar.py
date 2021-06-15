@@ -15,11 +15,27 @@ class SideBar(sidebar.SideBar):
 
 		bx18 = odict()
 
-		bx18['projectname'] = {
+		bx18['fm_project_name'] = {
 		    'boxClass': sidebar_box2.ListFilterBox,
 		    'boxTitle': 'Project',
-		    'values': self._getProjects(),
+		    'values': self._getFilterValues('fm_project_name'),
 		    'boxSuper': 'ListFilterBox'
+		}
+
+		bx18['fm_activity_label'] = {
+		    'boxClass': sidebar_box2.ListFilterBox,
+		    'boxTitle': 'Activity',
+		    'values': self._getFilterValues('fm_activity_label'),
+		    'boxSuper': 'ListFilterBox',
+			'height': 200
+		}
+
+		bx18['fm_username'] = {
+		    'boxClass': sidebar_box2.ListFilterBox,
+		    'boxTitle': 'Users',
+		    'values': self._getFilterValues('fm_username'),
+		    'boxSuper': 'ListFilterBox',
+			'height': 300
 		}
 
 		bx18['date'] = {
@@ -28,42 +44,21 @@ class SideBar(sidebar.SideBar):
 		    'what': 'date'
 		}
 
-		bx18['username'] = {
+		bx18['day'] = {
 		    'boxClass': sidebar_box2.ListFilterBox,
-		    'boxTitle': 'Users',
-		    'values': self._getUsers(),
+		    'boxTitle': 'Day',
+		    'values': map(str, range(1, 32)),
+		    'boxSuper': 'ListFilterBox'
+		}
+		bx18['month'] = {
+		    'boxClass': sidebar_box2.ListFilterBox,
+		    'boxTitle': 'Month',
+		    'values': map(str, range(1, 13)),
 		    'boxSuper': 'ListFilterBox'
 		}
 
-		bx18['step'] = {
-		    'boxClass': sidebar_box2.ListFilterBox,
-		    'boxTitle': 'Steps',
-		    'values': self._getSteps(),
-		    'boxSuper': 'ListFilterBox'
-		}
 		return bx18
 
-	def _getSteps(self):
-		stepconfigs = config_tasks.get_steps_all()
-		all_steps = api.execute_query('SELECT step FROM TaskWork')
-		steps = []
-		for st in sorted(set([st['step'] for st in all_steps])):
-			conf = stepconfigs.get(st)
-			if conf:
-				steps.append(conf)
-		return steps
-
-	def _getUsers(self):
-		users = api.execute_query('SELECT username FROM TaskWork')
-		return sorted(set([x['username'] for x in users]))
-
-	def _getProjects(self):
-		users = api.execute_query('SELECT projectname FROM TaskWork')
-		return sorted(set([x['projectname'] for x in users]))
-
-	def getSidebarFilters(self, caller=''): # overridden by task_sidebar
-		return super(SideBar, self).getSidebarFilters(caller)
-		#msg = '%s-SideBar.get_filters() - called from %s' \
-		#    % (self.config_page['page_type'], caller)
-		#self._log.debug(msg)
-		#return sbf.getSidebarFilters(self, caller)
+	def _getFilterValues(self, column):
+		values = api.execute_query('SELECT %s FROM Work' % column)
+		return sorted(set([x[column] for x in values]))

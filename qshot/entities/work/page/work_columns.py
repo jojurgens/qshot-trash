@@ -1,4 +1,5 @@
 import json, pprint
+from datetime import date, timedelta
 import qshot
 from qshot.entities.task.page import task_columns
 import qshot.qgrid2.columns as qgrid_columns
@@ -7,48 +8,80 @@ import qshot.qgrid2.formatters as frm
 class ColumnConfig(qgrid_columns.ColumnConfig):
 
 	def __init__(self, project, gridConfig):
+		auditing = {'hidden': True, 'columnGroup': 'Auditing'}
 		self._columns_config = [
-			('thumbnail',      '',          'filmstrip',False,  {'width':32}),
-			('id',         '',   'id',       False,   {'hidden': True}),
-			('projectname','',  'str',      True,  {}),
-			('code',         '',   'str',      False,  {'wordwrap': True}),
-			('name',         '',   'str',      False,  {'wordwrap': True, 'hidden': True}),
-		    ('date',         '',   'date',     True,   {'dataSetter': self.date_dataSetter}),
-		    ('username',     '',   'str',      False,  {'hidden': True}),
-		    ('hours',        '',   'float',    True,   {'singleClick': True}),
-		    ('project_id',   '',   'int',      False,  {'hidden': True}),
-		    ('task_id',      '',   'int',      False,  {'hidden': True}),
-		    ('fm',           '',   'int',      False,  {'hidden': True}),
-		    ('status', 'Sync Status', 'str',   True,   {'hidden': True}),
-		    ('comment',      '',   'str',      True,   {'singleClick': True}),
-			('groupname','Group',  'str',      False,  {'hidden': True}),
-
-		    ('_metadata',    '',   'str',      False,  {'hidden': True,
-														'showCellTooltip': True, # broken?
-														'dataSetter': self.metadata_dataSetter}),
+			('id',               '',                  'id',       False,   None),
+			('fm',               '',                  'id',       False,   True),
+			('code',               '',                'str',      False,   True),
+			('fm_project_name',   'Project',          'str',      False,   False),
+			('fm_category_label', 'Category',         'str',      False,   {'hidden': True,
+																			'dataSetter': self.dataSetter_capitalize}),
+			('fm_activity_label', 'Activity',         'str',      False,   {'dataSetter': self.dataSetter_capitalize}),
+			('fm_username',       'User',             'str',      False,   False),
+			('year',               '',                'int',      False,   True),
+			('month',              '',                'int',      False,   True),
+			('day',                '',                'int',      False,   True),
+			('date',               '',                'date',    False,   {'dataSetter': self.dataSetter_date}),
+			('hours',              '',                'float',    True,    False),
+			('comment',            '',                'str',      True,    False),
+			('status',             '',                'str',      False,   True),
+			('fm_project_id',      '',                'int',      False,   auditing),
+			('fm_employee_id',     '',                'int',      False,   auditing),
+			('fm_activity_id',     '',                'int',      False,   auditing),
+			('user_id',            '',                'int',      False,   auditing),
+		    ('task_id',            '',                'int',      False,   auditing),
+		    ('qs_meta',            'Metadata',        'str',      False,  {'hidden': True,
+																		   'columnGroup': 'Auditing',
+																		   'showCellTooltip': True,
+																		   'dataSetter': self.metadata_dataSetter})
 		]
 
 		self.args = {
 		    'gridConfig': gridConfig or {},
 		    'no_grouping': [],
-		    'defaultColumnWidths': {'code': 150,
-									'name': 150,
-									'date': 89,
-									'hours': 57,
-									'id': 50,
-									'project_id': 52,
-									'projectname': 35,
-									'step': 71,
-									'username': 50},
+		    'defaultColumnWidths': {' ': 30,
+									'code': 381,
+									'comment': 175,
+									'created_at': 86,
+									'fm_activity_id': 62,
+									'fm_activity_label': 199,
+									'fm_employee_id': 59,
+									'fm_project_name': 150,
+									'fm_username': 70,
+									'date': 80,
+									'hours': 49},
 		    'columns_hide': {},
 		    'tooltips': {}
 		}
 		self.do_that_thing()
 
-	def date_dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
-		cellData = frm.date_dataSetter(itemX, rowObjectX, colConfigX, rowDataX)
-		cellData['display'] = cellData['display'].replace(', 00:00', '')
-		return cellData
+	def dataSetter_date(self, itemX, rowObjectX, colConfigX, rowDataX):
+		value = date(rowDataX['year'], rowDataX['month'], rowDataX['day'])
+		today = date.today()
+		if value == date.today():
+			datestr = 'Today'
+		elif value == today-timedelta(days=1):
+			datestr = 'Yesterday'
+		elif value.month==rowDataX['month']:
+			datestr = value.strftime('%a, %b %d')
+		elif value.year==today.year:
+			datestr = value.strftime('%b %d')
+		elif value.year==today.year:
+			datestr = value.strftime('%b %d, %Y')
+
+		return {
+			'value': value,
+			'display': datestr,
+			'cellData-hello':   'weow313e1',
+			'sort': date.strftime(value, '%Y-%m-%d')
+		}
+
+	def dataSetter_capitalize(self, itemX, rowObjectX, colConfigX, rowDataX):
+		value = rowDataX[colConfigX.code] or ''
+		return {
+			'value': value,
+			'display': value.capitalize()
+		}
 
 	def metadata_dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
 		if rowDataX['_metadata']:
@@ -60,3 +93,4 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		}
 		else:
 			return qgrid_columns.EMPTY_CELL
+
