@@ -69,7 +69,7 @@ class LoggedInUser(object):
 			else:
 				users = User.find(User.shortname=='Unknown User',
 				                  precommit=False)
-				if user:
+				if users:
 					return cls._set_user_properties(users[0])
 				elif os.getenv('QSHOT_SQLITE'):
 					import qshot.startup
@@ -394,10 +394,7 @@ def create_demo_project():
 
 if __name__=='__main__':
 	get_environment()
-	#startup()
 	usr = LoggedInUser
-	usr.id
-	print('usr.name          ', usr.name)
-	print('usr.id            ', usr.id)
-	print('usr.signature     ', usr.signature)
-	print('usr.user.shortname', usr.user.shortname)
+	print('usr.name          ', LoggedInUser.name)
+	print('usr.id            ', LoggedInUser.id)
+	print('usr.user.shortname', LoggedInUser.user.shortname)
