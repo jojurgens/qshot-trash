@@ -13,19 +13,25 @@ if TEST_DATABASE:
 
 
 # Shows all qa_hours, with names merged in from qa_employees_safe and qa_activities
-QA_HOURS_QUERY = """
-SELECT empl.shortname AS `username`,
-       ac.id AS `ac.id`,
-       ac.Name AS `activity_name`,
-       ac.label AS `activity_label`,
-       ac.category_label AS `category_label`,
+FM_HOURS_QUERY = """
+SELECT empl.shortname  AS `employee.name`,
+       empl.firstname  AS `employee.firstname`,
+       empl.middlename AS `employee.middlename`,
+       empl.lastname   AS `employee.lastname`,
+       empl.shortname  AS `employee.shortname`,
+       empl.nickname   AS `employee.nickname`,
+       empl.id         AS `employee.id`,
+       ac.id    AS `activity.id`,
+       ac.Name  AS `activity.name`,
+       ac.label AS `activity.label`,
+       ac.category_label AS `activity.category_label`,
        hr.*
 FROM `qa_hours` AS hr,
      `qa_employees_safe` AS empl,
      `qa_activities` AS ac
 WHERE hr.`sheet_employee_id` = empl.id
   AND ac.id=hr.`sheet_activity_id`
-""".strip()
+""".strip().strip()
 
 # Get all activities with project name from qa_projects
 QA_ACTIVITIES_QUERY = """
@@ -122,6 +128,45 @@ def execute_fm_query(querystr, commit=False, use_default_connection=True, quiet=
 	if close:
 		connection.close()
 	return result
+
+
+def get_hours(get_qshot_users=True, get_qshot_projects=None):
+	"""
+	Get mega list of all hours from Filemaker, with names merged in from
+	qa_employees_safe and qa_activities. Add Qshot user records where match found
+	"""
+	if get_qshot_projects or get_qshot_users:
+		from qshot import _entity_hash
+		from qshot.api import find
+	fmhours = execute_fm_query(FM_HOURS_QUERY)
+
+	if get_qshot_users:
+		qs_users = {x.fm: _entity_hash(x) for x in find('User', [['fm', 'is_not', None]])}
+	if get_qshot_projects:
+		qs_projects = {x.fm: _entity_hash(x) for x in find('Project', [['fm', 'is_not', None]])}
+
+	fmhours2 = []
+	for fh in fmhours:
+		fh2 = {} # massage m data before converti g to Row entries
+		for k, v in fh.items():
+			if '.' in k:
+				key, subkey = k.split('.')
+				fh2.setdefault(key, {})
+				fh2[key][subkey] = v
+			else:
+				# Sam's stupid column naming
+				fh2[k.replace(' ', '_')] = v
+
+		#fh2['fm'] = fh['id']#fh2.pop('id')
+		fh2['code'] = ('{sheet_year}/{sheet_month} - {project_name} - '
+					   '{employee[nickname]} - {activity_label}'
+					   .format(**fh2))
+		if get_qshot_users:
+			fh2['qshot_user'] = qs_users.get(fh['sheet_employee_id'], {})
+		if get_qshot_projects:
+			fh2['qshot_project'] = qs_projects.get(fh['project_id'],{})
+		fmhours2.append(fh2)
+	return fmhours2
 
 def get_activities(project_id=None, step_actitivies=None, entity_type='',
 				   asset_type='', ended=False, sort_steps=False):
