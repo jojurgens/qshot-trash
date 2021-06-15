@@ -31,93 +31,17 @@ class MegaNiceGui(object):
 	def __init__(self, parent):
 		# Moving this frm main MegaToolbar class, so parenting and signals are a bit hacky at the moment
 		signalparent = parent
-		with qtw.VBoxLayout(parent) as mainLayout:
-			with qtw.HBoxLayout():
-				# User combo (hidden in QClock)
-				# Too much hassle
-				##with qtw.VBoxLayout() as lay:
-				##	if LABELS_ABOVE:
-				##		self.userLabel = qtw.Label('User', styleSheet='color:lightgrey')
-				##	w = self.userWidget = SelectUserButton(self)
-				##	w.setup(qshot.LoggedInUser.name.lower())
-				##	w.userSelectedSignal.connect(lambda x: signalparent._userChanged(x))
-				##	lay.addWidget(w)
-
-				# Project combo
-				with qtw.VBoxLayout() as lay:
-					if LABELS_ABOVE:
-						qtw.Label('Project', styleSheet='color:lightgrey')
-					w = self.projectWidget = ProjectMenuButton2(parent)
-					w.changed.connect(signalparent.setProject)
-					w.setProject(DEFAULT_PROJECT, blockSignals=True)
-					lay.addWidget(w)
-
-				# Choose whether to show asset or seq boxes
-				with qtw.VBoxLayout():
-					if LABELS_ABOVE:
-						qtw.Label('')
-					with qtw.HBoxLayout():
-						self.rbAsset = qtw.RadioButton(parent, 'Asset')
-						self.rbAsset.setChecked(True)
-						self.rbAsset.clicked.connect(signalparent._toggleAssetSeq)
-
-						self.rbSeq = qtw.RadioButton(parent, 'Seq')
-						self.rbSeq.clicked.connect(signalparent._toggleAssetSeq)
-
-				# Asset Box
-				with qtw.Widget(parent, contentsMargins=0) as self.selectAssetBox:
-					with qtw.HBoxLayout(contentsMargins=0):
-						with qtw.VBoxLayout() as self.chooseAssetLayout:
-							if LABELS_ABOVE:
-								with qtw.HBoxLayout():
-									qtw.Label('Asset', styleSheet='color:lightgrey')
-									#qtw.Label('Asset', styleSheet='color:lightgrey')
-								# Asset EntityBar will be injected here by setProject()
-						with qtw.VBoxLayout(contentsMargins=0) as lay:
-							# Asset step combo
-							if LABELS_ABOVE:
-								qtw.Label('Asset Step', styleSheet='color:lightgrey')
-							w = self.assetStepCombo = StepCombo(parent)
-							w.view().setMinimumWidth(100)
-							#lay.addWidget(w)
-
-				# widget containing
-				with qtw.Widget(parent, contentsMargins=0) as self.selectSeqBox: #
-					with qtw.HBoxLayout(contentsMargins=0):
-						with qtw.VBoxLayout(contentsMargins=0) as lay:
-							if LABELS_ABOVE:
-								with qtw.HBoxLayout():
-									qtw.Label('Sequence', styleSheet='color:lightgrey')
-							self.seqCombo = qtw.Combo(parent, minimumWidth=75)
-							self.seqCombo.view().setMinimumWidth(75)
-						with qtw.VBoxLayout(contentsMargins=0) as lay:
-							if LABELS_ABOVE:
-								qtw.Label('Sequence Step', styleSheet='color:lightgrey')
-							w = self.seqStepCombo = StepCombo(parent)
-							w.view().setMinimumWidth(75)
-							#lay.addWidget(w)
-
-				with qtw.VBoxLayout() as lay:
-					if LABELS_ABOVE:
-						qtw.Label('')
-					self.addButton = qtw.PushButton('Add Task',
-					                                    #styleSheet = colorconf.BUTTON_CSS['grey'],
-					                                    width = 45,
-					                                    clicked=lambda: parent._addTaskClicked())
-
-			from qshot.qt.widgets.separator import Separator
-			mainLayout.addWidget(Separator(parent))
-
-			with qtw.HBoxLayout() as recentLayout:
+		with qtw.VBoxLayout(parent, contentsMargins=0) as mainLayout:
+			with qtw.HBoxLayout(contentsMargins=0) as recentLayout:
 				qtw.PushButton(parent, 'Copy previous day ',
 				               clicked = signalparent.copyPreviousDay)
 				recentLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
 				                                       QtGui.QSizePolicy.Minimum))
-				qtw.Label(parent, 'Recent:')
+				qtw.Label(parent, 'Project:')
 				self.recentTasksCombo = RecentTasksCombo(parent)
 				self.recentTasksCombo.taskSelectedSignal.connect(signalparent._taskSelected)
 
-				qtw.Label(parent, '  My Tasks:')
+				qtw.Label(parent, '  Activity:')
 				self.userTasksCombo = UserTasksCombo(parent)
 				self.userTasksCombo.taskSelectedSignal.connect(signalparent._taskSelected)
 
@@ -184,48 +108,22 @@ class MegaNiceToolbar(QtGui.QWidget):
 
 	def setProject(self, project):
 		self._project = project
-		for project_id, bar in viewitems(self.entityBarWidgets):
-			bar.setVisible(project_id == project['id'])
-		if project['id'] not in self.entityBarWidgets:
-			omnibar = self.gui.assetWidget = buildEntityBar(self, 'Asset', project['code'],
-														showSearchIcon=False)
-			self.entityBarWidgets[project['id']] = omnibar
-			self.gui.chooseAssetLayout.addWidget(omnibar)
-			omnibar.somethingSelected.connect(self.refreshAssetSteps)
-
-		self._populateSeqCombo(project)
-		#self.gui.assetStepCombo.setup('Asset', project)
-		self.gui.seqStepCombo.setup('Sequence', project)
+		pass
 
 	def refreshAssetSteps(self, asset):
-		self.gui.assetStepCombo.setup('Asset', self._project, asset['type'])
+		self
 
 	def _toggleAssetSeq(self):
-		self.gui.selectAssetBox.setVisible(self.gui.rbAsset.isChecked())
-		self.gui.selectSeqBox.setVisible(self.gui.rbSeq.isChecked())
+		self
 
 	def _populateSeqCombo(self, project):
-		seqs = api.find('Sequence', project_id=project['id'])
-		self.gui.seqCombo.clear()
-
-		item = QtGui.QStandardItem('')
-		item.setData(None, Qt.UserRole)
-		self.gui.seqCombo.model().appendRow(item)
-
-		for seq in seqs:
-			# PySide2 crash when adding CachedEntity to data
-			seq = seq.copy()
-			seq['project'] = qshot._entity_hash(seq['project'])
-			item = QtGui.QStandardItem(seq['code'])
-			item.setData(seq, Qt.UserRole)
-			self.gui.seqCombo.model().appendRow(item)
+		pass
 
 	def _setUser(self, user):
 		self._user = user
 
 	def _userChanged(self, user):
-		self.gui.recentTasksCombo.setup(user['id'])
-		self.gui.userTasksCombo.setup(user['id'])
+		self
 
 	def copyPreviousDay(self):
 		new_entries = api.taskwork.copy_previous_day(self._user)

@@ -1,6 +1,6 @@
 from qshot import loggers2 as loggers
 from qshot.gui import toolbar3
-from qshot.entities.taskwork.page.taskwork_create import MegaNiceToolbar
+from qshot.entities.work.page.work_create import MegaNiceToolbar
 
 class ToolBar(toolbar3.ToolBar):
 	page_type = 'Work'

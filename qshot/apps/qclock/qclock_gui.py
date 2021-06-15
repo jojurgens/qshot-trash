@@ -22,7 +22,7 @@ from qshot.entities.taskwork.page import taskwork_page, taskwork_create
 from .ui import header_ui, summary_ui
 
 qshot.QCLOCK_HACK = True
-SHOW_OTHER_TASKS = False
+SHOW_OTHER_TASKS = True
 SEPARATE_HEADER_CLASS = False
 
 class QClockWindow(QtGui.QMainWindow):
@@ -65,16 +65,25 @@ class QClockWindow(QtGui.QMainWindow):
 		self.innerLayout.setContentsMargins(w,w,w,w)
 		self.mainLayout.addLayout(self.innerLayout)
 
-		if SHOW_OTHER_TASKS:
-			self.otherTasks = OtherTasksWidget(self)
-			self.otherTasks.setEnabled(False)
-			self.innerLayout.addWidget(self.otherTasks)
-			self.innerLayout.addWidget(separator.Separator(self))
-			self.otherTasks.setFixedHeight(165)
+		self.taskFrame = TaskWorkFrame(self, self._user, self._date)
+		self.innerLayout.addWidget(self.taskFrame)
+		self.ui.userCombo.userSelectedSignal.connect(
+			lambda usr: self.taskFrame._userChanged(usr))
+
+		self.workFrame = WorkFrame(self, self._user, self._date)
+		self.workFrame.setMaximumHeight(200)
+		self.innerLayout.addWidget(self.workFrame)
+		self.ui.userCombo.userSelectedSignal.connect(
+			lambda usr: self.workFrame._userChanged(usr))
+
+##		if SHOW_OTHER_TASKS:
+##			self.otherTasks = OtherTasksWidget(self)
+##			self.innerLayout.addWidget(self.otherTasks)
+##			self.innerLayout.addWidget(separator.Separator(self))
+##			self.otherTasks.setFixedHeight(165)
 
 		self.summaryWidget = SummaryWidget(self)
 		self.innerLayout.addWidget(self.summaryWidget)
-		self.injectQshot()
 		self.settings = self.app.preferences2018
 
 		self.statusBar = QtGui.QStatusBar(self)
@@ -108,81 +117,27 @@ class QClockWindow(QtGui.QMainWindow):
 		self.ui.submitButton.clicked.connect(self.submit)
 		self.ui.reloadButton.clicked.connect(lambda: self.page.reloadGridFromPage())
 
-
-	def injectQshot(self):
-		"""
-		Creates a standalone TaskWork page, which is what we use as the main
-		task list in the QClock gui. By default, this is parented to a
-		window, but we'll reparent the widgets we want from it into the QClock
-		layout,  and keep the original parent window hidden
-		"""
-		w = application.EntityWindow.taskwork(has_sidebar=False,
-											  has_details=False,
-											  auto_load=True,
-											  viewLayout_box = True,
-											  viewLayout_card = True,
-											  has_tabs = False,
-											  hasDetailsForm = None,
-											  has_subtabs=False,
-											  exec_=False,
-											  show=False,
-											  gridConfig={'showSwitchWidget': False})
-		self._qshotWindow = w
-		self.grid = w.page.PANELS._mainGrid()
-		self.toolbar = w.page.PANELS.mainPage.toolBar
-		self.page = w.page
-
-		self.summaryWidget.grid = self.grid
-		self.summaryWidget.page = self.page
-
-		self.grid.signal_gridSelectionChanged.connect(
-			lambda x: self.summaryWidget.refresh())
-		self.grid._dataSavedSignal.connect(
-			lambda x: self.summaryWidget.refresh())
-
-		self.innerLayout.insertWidget(0, self.toolbar)
-		self.innerLayout.insertWidget(1, self.grid.VIEW)
-
-		## self.toolbar.megaWidget.userLabel.hide()
-		## self.toolbar.megaWidget.userWidget.hide()
-		self.toolbar.megaWidget.gui.addButton.setText('Add')
-
-		# The main tolbar contents - with buttons and combos for adding tasks,
-		# is in taskwork_create.MegaNiceToolbar
-		isinstance(self.toolbar.megaWidget, taskwork_create.MegaNiceToolbar)
-		isinstance(self.page, taskwork_page.Page)
-
-		self.ui.userCombo.userSelectedSignal.connect(
-			lambda usr: self.toolbar.megaWidget._userChanged(usr))
-
 	def load(self, filters=None):
-		if not filters:
-			filters = {
-				'conditions': {
-					'conditions': [
-						{'_hello': u'qcock/e729',
-						 'conditions': [['user_id', 'is', self._user['id']],
-										['date', 'is', self._date]],
-						 'operator': 'all'}]}}
-
-		self.page.loadManager.gigaLoad(filters)
+		self.taskFrame.load(filters)
+		self.workFrame.load(filters)
 		self.summaryWidget.refresh()
 
 	def reload(self):
-		self.page.reloadGridFromPage()
+		self.taskFrame.page.reloadGridFromPage()
+		self.workFrame.page.reloadGridFromPage()
 
 	def _fuckFail(self):
 		raise ArithmeticError('Hey ho')
 
 	def setUser(self, user):
 		self._user = user
-		self.toolbar.megaWidget._setUser(user)
-		self.load()
+		self.taskFrame.setUser(user)
+		self.workFrame.setUser(user)
 
 	def setDate(self, date):
 		self._date = date
-		self.toolbar.megaWidget._date = date
-		self.load()
+		self.taskFrame.setDate(date)
+		self.workFrame.setDate(date)
 
 	def submit(self):
 		from qshot.qt.widgets.dialogs import TextDialog, showTraceback
@@ -231,6 +186,108 @@ class QClockWindow(QtGui.QMainWindow):
 		reply.exec_()
 
 
+
+class TaskWorkFrame(QtGui.QFrame):
+	gridSelectionChangedSignal = QtCore.Signal(dict)
+	dataSavedSignal = QtCore.Signal(dict)
+	_qshotClass = application.EntityWindow.taskwork
+	_title = 'Qshot Tasks'
+
+	def __init__(self, parent, user, date):
+		super(TaskWorkFrame, self).__init__(parent)
+		self._user = user
+		self._date = date
+
+		self.setFrameShape(QtGui.QFrame.NoFrame)
+		self.mainLayout = QtGui.QVBoxLayout(self)
+		self.setLayout(self.mainLayout)
+		self._makeLabel(self._title)
+
+		self.innerLayout = QtGui.QVBoxLayout()
+		self.mainLayout.addLayout(self.innerLayout)
+		self.innerLayout.setContentsMargins(20, 0, 0, 0)
+
+		self.injectQshot()
+
+	def load(self, filters=None):
+		if not filters:
+			filters = {
+				'conditions': {
+					'conditions': [
+						{'_hello': u'qcock/e729',
+						 'conditions': [['user_id', 'is', self._user['id']],
+										['date', 'is', self._date]],
+						 'operator': 'all'}]}}
+
+		self.page.loadManager.gigaLoad(filters)
+
+	def injectQshot(self):
+		"""
+		Creates a standalone TaskWork page, which is what we use as the main
+		task list in the QClock gui. By default, this is parented to a
+		window, but we'll reparent the widgets we want from it into the QClock
+		layout,  and keep the original parent window hidden
+		"""
+		w = self._qshotClass(has_sidebar=False,
+							 has_details=False,
+							 auto_load=True,
+							 viewLayout_box = True,
+							 viewLayout_card = True,
+							 has_tabs = False,
+							 hasDetailsForm = None,
+							 has_subtabs=False,
+							 exec_=False,
+							 show=False,
+							 gridConfig={'showSwitchWidget': False})
+
+		self.grid = w.page.PANELS._mainGrid()
+		self.toolbar = w.page.PANELS.mainPage.toolBar
+		self.page = w.page
+
+		self.grid.signal_gridSelectionChanged.connect(
+			lambda x: self.summaryWidget.refresh())
+		self.grid._dataSavedSignal.connect(
+			lambda x: self.summaryWidget.refresh())
+
+		self.innerLayout.addWidget(self.toolbar)
+		self.innerLayout.addWidget(self.grid.VIEW)
+
+##		# The main tolbar contents - with buttons and combos for adding tasks,
+##		# is in taskwork_create.MegaNiceToolbar
+##		isinstance(self.toolbar.megaWidget, wor.MegaNiceToolbar)
+##		isinstance(self.page, taskwork_page.Page)
+
+	def _buildQshotPanel(self):
+		return w
+
+
+	def setUser(self, user):
+		self._user = user
+		self.toolbar.megaWidget._setUser(user)
+		self.load()
+
+	def setDate(self, date):
+		self._date = date
+		self.toolbar.megaWidget._date = date
+		self.load()
+
+	def _userChanged(self, user):
+		self.toolbar.megaWidget._userChanged(user)
+
+	def _makeLabel(self, text):
+		label = QtGui.QLabel(text)
+		font = QtGui.QFont()
+		font.setPointSize(12)
+		font.setBold(True)
+		font.setWeight(75)
+		label.setFont(font)
+		self.mainLayout.addWidget(label)
+
+class WorkFrame(TaskWorkFrame):
+	_qshotClass = application.EntityWindow.work
+	_title = 'Qore Activities'
+
+"""
 class Header(QtGui.QWidget):
 	changedUser = QtCore.Signal(object)
 	changedDate = QtCore.Signal(object)
@@ -255,8 +312,7 @@ class Header(QtGui.QWidget):
 		def dateChanged(x):
 			self.changedDate.emit(x.toPyDate())
 		self.ui.dateEdit.dateChanged.connect(dateChanged)
-
-
+"""
 
 class SummaryWidget(QtGui.QWidget):
 	tooMuchStuff = False
@@ -277,6 +333,7 @@ class SummaryWidget(QtGui.QWidget):
 			self.mainLayout.addWidget(self.l_total)
 
 	def refresh(self):
+		return
 		tasks = self.page.ENTITY_LIST2
 		tasksSelected = self.page.selectedEntities()
 		if self.tooMuchStuff:
@@ -315,10 +372,29 @@ class SummaryWidget(QtGui.QWidget):
 			self.ui.l_total.setText('')
 
 
+
+##class TaskWorkFrame(QtGui.QScrollArea):
+##	def __init__(self, parent):
+##		super(TaskWorkFrame, self).__init__(parent)
+##		self.mainWiddget = QtGui.QWidget()
+##		self.setWidget(self.mainWiddget)
+##
+##		self.mainLayout = QtGui.QVBoxLayout(self.mainWiddget)
+##		self.mainWiddget.setLayout(self.mainLayout)
+##		self._makeLabel('Qshot Tasks')
+##
+##		self.innerLayout = QtGui.QVBoxLayout()
+##		self.mainLayout.addLayout(self.innerLayout)
+##		w = 15
+##		self.innerLayout.setContentsMargins(30, 0, 0, 0)
+
+
+
 class OtherTasksWidget(QtGui.QWidget):
 	def __init__(self, parent):
 		super(OtherTasksWidget, self).__init__(parent)
 		from . import _OTHER_TASKS
+		from .ui import add_task_row_ui
 		self.ui = add_task_row_ui.Ui_Form()
 		self.ui.setupUi(self)
 		for task in _OTHER_TASKS:
