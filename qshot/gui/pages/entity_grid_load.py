@@ -765,7 +765,7 @@ class GridLoader(object):
 
 
 	def fillGrid(self, entities=None, inject=False,
-	             emit_selection_changed=False, caller='?',
+	             emit_selection_changed=None, caller='?',
 	             selectRows=None, injectDataIntoRows=None,
 	             highlight=0, highlightColor=None):
 		# FixMe: rename `inject` to append_rows or something
@@ -839,16 +839,32 @@ class GridLoader(object):
 
 		# ======================================================================
 
-		if (selectRows
-			or ((grid._selected_rows
-				 or getattr(grid, '_selectedRowIds', None))
-				and not inject)):# or emit_selection_changed:
-			# Shouldn't do this here, let grid.load handle it?
+		if not selectRows:
+			selectRows = []
 			# Stupid unfinished refactor: We have both grid._selected_rows and grid._selectedRowIds
-			selectRows = selectRows or grid._selectedRowIds or grid._selected_rows
+			previouslySelectedRows = grid._selectedRowIds or grid._selected_rows
+			if previouslySelectedRows:
+				# See if any of the ids previously listed are present in the current entitylist
+				for e in self.entityList:
+					if e['id'] in previouslySelectedRows:
+						selectRows.append(e['id'])
 
-			grid._slectRowsById(selectRows, emitSelectionChanged=False,
-			                    highlight=highlight, highlightColor=highlightColor)
+		if not selectRows and emit_selection_changed is not False:
+			# Make Randi happy - auto select the first row
+			m = self.daddyGrid.model()
+			root = m.rootItem
+			first = root.child(0)
+			while first.isGroupingRow:
+				first = first.child(0)
+			if 'id' in first.itemRowSourceData:
+				selectRows = [first.itemRowSourceData['id']]
+				emit_selection_changed = True
+
+		if selectRows:
+			grid._slectRowsById(selectRows,
+								emitSelectionChanged=False,
+								highlight=highlight,
+								highlightColor=highlightColor)
 
 			grid._selected_rows = None
 			message = _printtime_2415(self, tm)
@@ -861,7 +877,6 @@ class GridLoader(object):
 
 		if SPLASHSCREEN.VISIBLE:
 			SPLASHSCREEN.showMessage('Loaded data', True)
-		#grid.signal_dataLoaded.emit(entities)
 
 	@property
 	def entityList(self):

@@ -57,17 +57,17 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 		#self.pageGrid.LOADER._beforeLoad(maintain_selection=True)
 		self.pageGrid.LOADER.fillGrid(files,
-									  emit_selection_changed = not selectFirstRow,
+									  #emit_selection_changed = not selectFirstRow,
 									  caller = 'publishfile_page.Page.load')
 
 		# Select first, unless a previously saved selection has already been applied
 		# DISABLED 2018-09-18 - This causes A LOT of crashing!
-		if qload._CRAZYCRASH:
-			if selectFirstRow and not self.pageGrid.selectedItems():
-				self._log.debug('select row')
-				v = self.pageGrid.view3()
-				v.selectRows(0)
-				self._log.nag('select row DONE')
+		##if qload._CRAZYCRASH:
+		##	if selectFirstRow and not self.pageGrid.selectedItems():
+		##		self._log.debug('select row')
+		##		v = self.pageGrid.view3()
+		##		v.selectRows(0)
+		##		self._log.nag('select row DONE')
 		return files
 
 	def reloadGridFromPage(self, highlight=None, caller='', busyCursor='NOT IMPLEMENTED'):
