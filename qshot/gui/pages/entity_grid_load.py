@@ -211,7 +211,8 @@ class GridLoader(object):
 		self._loadprog.debug("Fill grid")
 		self.fillGrid(entity_list, caller='PageGrid._loadProgressively',
 		              injectDataIntoRows=injectDataIntoRows,
-		              emit_selection_changed=emit_selection_changed)
+					  selectRowsAfterLoad = False,
+		              emit_selection_changed=False)
 		self._loadprog.debug('Fill grid DONE - %i rows: %s sec'\
 		                   % (len(entity_list), round(time.time()-tm, 3)))
 
@@ -262,6 +263,8 @@ class GridLoader(object):
 			self._loadprog.debug("Do asset/shotcount")
 			assets = read.asset_fetch_shotcount(self.project['code'], entity_list,
 			                                    self._injectShotCount_callback)
+
+		self._selectRowsAfterLoad(emit_selection_changed=True)
 
 
 	def _instantLoadRelations(self, what, entity_list):
@@ -768,6 +771,7 @@ class GridLoader(object):
 	def fillGrid(self, entities=None, inject=False,
 	             emit_selection_changed=None, caller='?',
 	             selectRows=None, injectDataIntoRows=None,
+				 selectRowsAfterLoad=True,
 	             highlight=0, highlightColor=None):
 		# FixMe: rename `inject` to append_rows or something
 		grid = self.daddyGrid
@@ -839,6 +843,21 @@ class GridLoader(object):
 			self._loadlog.warn('9856: Controller data mismatch')
 
 		# ======================================================================
+		if selectRows or selectRowsAfterLoad:
+			self._selectRowsAfterLoad(selectRows, emit_selection_changed,
+									  highlight, highlightColor)
+		message = _printtime_2415(self, tm)
+
+		grid.view3().setCursor(Qt.ArrowCursor)
+
+		_printtime_3832(self, entities, tm)
+
+		if SPLASHSCREEN.VISIBLE:
+			SPLASHSCREEN.showMessage('Loaded data', True)
+
+	def _selectRowsAfterLoad(self, selectRows=None, emit_selection_changed=None,
+							 highlight=None, highlightColor=None):
+		grid = self.daddyGrid
 
 		if not selectRows:
 			selectRows = []
@@ -853,7 +872,7 @@ class GridLoader(object):
 
 		if not selectRows and emit_selection_changed is not False:
 			# Make Randi happy - auto select the first row
-			m = self.daddyGrid.model()
+			m = grid.model()
 			root = m.rootItem
 			first = root.child(0)
 			while first.isGroupingRow:
@@ -869,16 +888,9 @@ class GridLoader(object):
 								highlightColor=highlightColor)
 
 			grid._selected_rows = None
-			message = _printtime_2415(self, tm)
 			if emit_selection_changed:
 				grid.views.currentView._emitSelectionChange('afterSelectionChanged', caller='GridLoader.fillGrid')
 
-		grid.view3().setCursor(Qt.ArrowCursor)
-
-		_printtime_3832(self, entities, tm)
-
-		if SPLASHSCREEN.VISIBLE:
-			SPLASHSCREEN.showMessage('Loaded data', True)
 
 	@property
 	def entityList(self):
