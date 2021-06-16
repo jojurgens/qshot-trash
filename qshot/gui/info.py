@@ -383,8 +383,8 @@ class StatusBarInfo(object):
 				if frames >  0:
 					seconds = self.sec_or_min(frames, slected[0]['project']['fps'])
 					text += ' - %s%i frames  (%s)' % (approx, frames, seconds)
-				elif omitted:
-					text = '%i omitted shots' % len(omitted['main'])
+				elif omitted['all']:
+					text = '%i omitted shots' % len(omitted['all'])
 		return text
 
 	def takeText(self):

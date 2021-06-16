@@ -197,7 +197,7 @@ default_projects = {
 
     'heltsuper': {
         'code': 'heltsuper',
-        'id': 1003,
+        'id': 1007,
         'name': 'Helt SUper',
         'technique': '3d',
         'project_type': 'Feature Film',
