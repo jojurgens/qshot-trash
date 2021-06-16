@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 from __future__ import print_function, absolute_import, unicode_literals
 import os, sys, imp, time
-from datetime import date
+import datetime as dt
 reload(sys)
 sys.setdefaultencoding('UTF8')
 
@@ -21,12 +21,17 @@ import qshot.apps.fmsync.filemaker as fm
 DRY_RUN = False
 
 
-def normalize_fm_hours():
+def get_fm_rows(filters=None, qshot_activities=False):
 	"""
 	Get all qa_hours rows and normalize them into a list of dicts with
 	per-day entries
 	"""
-	fm_hours = fm.get_hours()
+	#fm_hours = fm.get_hours(qshot_activities=False)
+	tm = time.time()
+	fm_hours = fm.get_hours(qshot_activities=False,
+							sheet_employee_id=employee_id,
+							**filters)
+
 	migrate = []
 	for row in fm_hours:
 		row_entries = []
@@ -37,7 +42,7 @@ def normalize_fm_hours():
 				data = {
 					'fm':                row['id'],
 					'code':              row['code'],
-					'date':              date(row['sheet_year'], row['sheet_month'], d),
+					'date':              dt.date(row['sheet_year'], row['sheet_month'], d),
 					'year':              row['sheet_year'],
 					'month':             row['sheet_month'],
 					'day':               d,
@@ -60,11 +65,12 @@ def normalize_fm_hours():
 	for row in migrate:
 		print(u'{month}-{day}: {fm_username} - {fm_project_name}/{fm_activity_label}'
 			  ' -- {hours}h   {comment}'.format(**row))
+	print('Got FM stuff in %s' % (time.time()-tm))
 	return migrate
 
 def sync_table():
 	"""Creates qshot Work entries for each row/day in Filemaker's qa_hours table"""
-	fm_hours = normalize_fm_hours()
+	fm_hours = get_fm_rows()
 	qs_work = {(int(w.fm), int(w.day)): w for w in Work.find()}
 	print('.'*100)
 
@@ -75,11 +81,11 @@ def sync_table():
 			qw = qs_work[fh['key']]
 			record_changes = {}
 			for k, v in fh.items():
-				if v != qw[k]:
+				if k !='key' and v != qw[k]:
 					print('   set ', k, qw[k], '>', v)
 					record_changes[k] = v
 			if record_changes:
-				changes.append((qh.id, 'update', record_changes))
+				changes.append((qw.id, 'update', record_changes))
 		else:
 			try:
 				print(u'Create %s' % fh['code'])

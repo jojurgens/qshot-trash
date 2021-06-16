@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 from __future__ import print_function
 import time
+import datetime as dt
 import MySQLdb
 import MySQLdb.cursors
 from sync_hours_helpers import _log1, _log2, _log3, _log_error, _log_warn
@@ -25,12 +26,13 @@ SELECT empl.shortname  AS `employee.name`,
        ac.Name  AS `activity.name`,
        ac.label AS `activity.label`,
        ac.category_label AS `activity.category_label`,
+       ac.qs_entity_type AS `activity.qs_entity_type`,
+       ac.qs_asset_type AS `activity.qs_asset_type`,
+       ac.qs_step AS `activity.qs_step`,
        hr.*
-FROM `qa_hours` AS hr,
-     `qa_employees_safe` AS empl,
-     `qa_activities` AS ac
-WHERE hr.`sheet_employee_id` = empl.id
-  AND ac.id=hr.`sheet_activity_id`
+FROM `qa_hours` AS hr
+    LEFT JOIN `qa_employees_safe` AS empl ON  empl.id = hr.sheet_employee_id
+    LEFT JOIN `qa_activities`     AS ac   ON  ac.id = hr.sheet_activity_id
 """.strip().strip()
 
 # Get all activities with project name from qa_projects
@@ -112,15 +114,15 @@ def execute_fm_query(querystr, commit=False, use_default_connection=True, quiet=
 		cursor.execute(querystr)
 	result = cursor.fetchall()
 
-	querystr = querystr.replace('\n', ' ').replace('\t', ' ')
 	if not quiet:
+		queryclean = ' '.join([x.strip() for x in querystr.split('\n')])
 		if querystr.lower().startswith('select'):
 			_log2(u'FM: Found {count} row{s} in {tm:.2f} seconds with query "{query}"'
 				  .format(count=len(result), s='' if len(result)==1 else '',
-						  tm=time.time()-tm, query=querystr))
+						  tm=time.time()-tm, query=queryclean))
 		else:
 			_log2(u'FM: Executed query in {tm:.2f} seconds - "{q}"'
-				  .format(tm=time.time(), q=querystr))
+				  .format(tm=time.time(), q=queryclean))
 
 	if commit:
 		connection.commit()
@@ -130,7 +132,7 @@ def execute_fm_query(querystr, commit=False, use_default_connection=True, quiet=
 	return result
 
 
-def get_hours(get_qshot_users=True, get_qshot_projects=None):
+def get_hours(get_qshot_users=True, get_qshot_projects=None, qshot_activities=True, **filters):
 	"""
 	Get mega list of all hours from Filemaker, with names merged in from
 	qa_employees_safe and qa_activities. Add Qshot user records where match found
@@ -138,7 +140,33 @@ def get_hours(get_qshot_users=True, get_qshot_projects=None):
 	if get_qshot_projects or get_qshot_users:
 		from qshot import _entity_hash
 		from qshot.api import find
-	fmhours = execute_fm_query(FM_HOURS_QUERY)
+
+	querystr = FM_HOURS_QUERY
+	if not qshot_activities:
+		querystr += ("\n  WHERE (qs_entity_type IS NULL OR qs_entity_type ='')"
+					 "\n    AND (qs_step IS NULL OR qs_step='')")
+
+	filters2 = {k: v for k,v in filters.items() if v is not None}
+	if filters2:
+		if not qshot_activities:
+			querystr += '\n    AND '
+		else:
+			querystr += '\n  WHERE '
+
+		clauses = []
+		for col, value in filters2.items():
+			if value is not None:
+				if isinstance(value, basestring):
+					clauses.append("%s='%s'" % (col, value))
+				elif isinstance(value, dt.date):
+					clauses.append("sheet_year=%i AND sheet_month=%i"
+								   % (value.year, value.month))
+				else:
+					clauses.append("%s=%s" % (col, value))
+		querystr += '\n    AND '.join(clauses)
+
+	fmhours = execute_fm_query(querystr)
+	# [(fh['employee.firstname'], fh['activity_name']) for fh in fmhours]
 
 	if get_qshot_users:
 		qs_users = {x.fm: _entity_hash(x) for x in find('User', [['fm', 'is_not', None]])}
