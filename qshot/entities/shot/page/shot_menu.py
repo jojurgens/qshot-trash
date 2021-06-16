@@ -165,8 +165,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def setup_path_actions(self):
 		self._log.debug('')
 		d = self.first['sourcedata']
-		if d['project']['technique'] == 'Stop Motion':
-			return
 		self.projectpaths = _projectpaths_from_selected(self.first['sourcedata'])
 		shotpaths = _shotpaths_from_selected(self.first['sourcedata'])
 
@@ -312,12 +310,12 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 						versions = [row['sourcedata']['version_latest'] \
 							        for row in self.parent().selected
 							        if row['sourcedata']['version_latest']]
-					except:
+					except Exception as err:
 						versions = [x['version_latest']  for x in slected
 							        if x['version_latest']]
 
-						action = opendir_actions.OpenVersionFoldersAction(self, versions)
-						self.addAction(action)
+					action = opendir_actions.OpenVersionFoldersAction(self, versions)
+					self.addAction(action)
 
 			elif key=='takedir':
 				def open_takedir_command():

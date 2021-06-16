@@ -25,6 +25,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    ('status', 'Sync Status', 'str',   True,   {'hidden': True}),
 		    ('comment',      '',   'str',      True,   {'singleClick': True}),
 		    ('_metadata',    '',   'str',      False,  {'hidden': True,
+														'html': True,
 														'showCellTooltip': True, # broken?
 														'dataSetter': self.metadata_dataSetter}),
 		]

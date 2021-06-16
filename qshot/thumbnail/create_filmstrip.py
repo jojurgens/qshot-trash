@@ -591,7 +591,13 @@ def filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0, print_=False):
 		_send_message('debug', 'Filmstrip', path_filmstrip)
 
 	if not Path(path_filmstrip).exists():
-		_send_message('error', 'Filmstrip missing', path_filmstrip)
+		if "The file format version number's flag field contains unrecognized flags" in stdout:
+			# Most likely deep exr that ImageMagick can't read
+			_send_message('warn', 'Failed to create filmstrip', path_filmstrip,
+						  {'command': montage_cmd})
+		else:
+			import socket
+			raise RuntimeError('Filmstrip missing on %s' % socket.gethostname())
 	##LOG.nag(result)
 	msg = ('Created filmstrip in %s sec: Exists: %s, Path: %s'
 			 % (round(time.time()-tm, 3), Path(path_filmstrip).exists(), path_filmstrip))
@@ -743,7 +749,7 @@ def create_version_thumbnails(versions,
                               commit = True,
                               entity_type='Version',
                               fit = '',
-							  rollbar = False):
+                              rollbar = False):
 	if not isinstance(versions, list):
 		versions = [versions]
 
@@ -771,12 +777,12 @@ def create_version_thumbnails(versions,
 
 create = create_version_thumbnails
 
-def _send_message(level, what, path_filmstrip):
+def _send_message(level, what, path_filmstrip, extra_data=None):
 	import socket, qshot
-	extra_data = {
-		##'x-traceback': '\n'.join(tb),
+	extra_data = extra_data or {}
+	extra_data.update({
 		'path': path_filmstrip.split('Version/')[-1]
-		}
+		})
 
 	prefix = ''
 	if qshot.EXECUTABLE=='maya':
