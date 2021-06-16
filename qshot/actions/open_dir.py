@@ -105,7 +105,7 @@ def open_dir_command(entity_type, entity, projectpaths=None, callback=None, widg
 		dirpath = get_shotdir(entity, projectpaths)
 
 	if entity_type == 'Version':
-		RAISE_HELL('open_dir_command>Version')
+		#RAISE_HELL('open_dir_command>Version')
 		# 33893s - merge with C:\qvisten_pipeline\qshit-dev\qshot\entities\shot\page\shot_actions.py
 		import qshot.projectpaths.version_path as vpath
 		filepath = vpath.get_path(entity)
