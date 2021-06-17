@@ -194,7 +194,6 @@ class ToolBar(QtGui.QToolBar):
 				butt.clicked[bool].connect(lambda: self.signal_open_dir.emit())
 			self.mainLayout.addWidget(butt)
 
-
 	def addPlaybackOptionsButton(self):
 		from qshot.gui.pages.playback import PlaybackSettingsMenu
 		self.playback_menu_button = butt = \
@@ -255,8 +254,9 @@ class ToolBar(QtGui.QToolBar):
 	def gridSelectionChanged(self, sourceRows):
 		self
 
-	def gridLoaded(self, sourceRows):
+	def refresh(self, sourceRows, selectedRows):
 		pass
+	_refreshAfterGridLoaded = refresh
 
 	def mainWindow(self):
 		return self.config_global.mainwindow_instance

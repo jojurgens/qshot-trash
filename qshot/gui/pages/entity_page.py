@@ -45,7 +45,7 @@ class LoadManager(object):
 
 	def __init__(self, page):
 		self.page = page
-		assert isinstance(self.page, EntityPage)
+		isinstance(self.page, EntityPage)
 
 		self.PAGEDADDY = page
 		self.pageConfig = self.page.config_page
@@ -165,13 +165,6 @@ class LoadManager(object):
 	def _debug_info(self):
 		return {'-page': self.page._debug_info()}
 
-	def onControllerLoaded(self, sourcedata):
-		# This is a goddamn mess - does some page/gui stuff, and some loading stuff.
-		# But we'll keep it all here in one place until we can clean it better
-		page = self.page
-		if page.GUI.mainTabs.get('entityForm'):
-			page.GUI.mainTabs['entityForm']._load_shot_grid(page.ENTITY_LIST2,
-						                                    page.pageGrid.LOADER._currentFilters)
 
 _DEFAULT_CLASSES = {
     'GridContextMenuX': qshot.gui.menus.ViewContextMenu,
@@ -342,7 +335,7 @@ class EntityPage(object):
 		if self.pageGrid:
 			# A lot of filthy old mess here. Putting verified signal/slots first
 			grid = self.pageGrid
-			grid.signal_dataLoaded.connect(self.onControllerLoaded)
+			grid.finishedLoadingAllSignal.connect(self.finishedLoadingGrid)
 			grid.signal_doubleClick.connect(self.onDoubleClicked)
 
 			# todo 2.0: move to subpage
@@ -413,27 +406,22 @@ class EntityPage(object):
 	def reloadGridFromPage(self, *args, **kwargs):
 		self.loadManager.managerReload(*args, **kwargs)
 
-	def onControllerLoaded(self, sourceData):
-		"""Called when Controller emits ``signal_dataLoaded`` - sets same data in
-		entityForm's grid, if it exists"""
-		# This is a goddamn mess - does some page/gui stuff, and some loading stuff.
-		# But we'll keep it all here in one place until we can clean it better
 
-		# Receiving sourceData from Grid, which is just list, not queryresult.
-		# Need to use queryResult
-		self._logload.debug('')
+	def finishedLoadingGrid(self):
+		if self.pageGrid.sourceData() != self.ENTITY_LIST2:
+			qshot.RAISE_HELL('self.pageGrid.sourceData() != self.ENTITY_LIST2')
+		slected = self.pageGrid.selectedData()
 
-		self.loadManager.onControllerLoaded(sourceData)
-		if self.GUI.hasMainTabs():
-			try:
-				self.GUI.tab_details._load_shot_grid
-			except:
-				# probably not built yet
-				return
+		if self.GUI.mainTabs.get('entityForm'):
+			self.GUI.mainTabs['entityForm']._load_shot_grid(self.ENTITY_LIST2,
+						                                    slected)
+
+
+		if self.GUI.hasMainTabs() and hasattr(self.GUI.tab_details, '_load_shot_grid'):
 			self.GUI.tab_details._load_shot_grid(self.ENTITY_LIST2,
 			                                     self.pageGrid.LOADER._currentFilters)
 		if self.toolBar:
-			self.toolBar.gridLoaded(sourceData)
+			self.toolBar._refreshAfterGridLoaded(self.ENTITY_LIST2, slected)
 
 	@qshot.catch_errors
 	def clearSubtabs(self):

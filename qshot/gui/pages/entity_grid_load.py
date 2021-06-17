@@ -265,6 +265,7 @@ class GridLoader(object):
 			                                    self._injectShotCount_callback)
 
 		self._selectRowsAfterLoad(emit_selection_changed=True)
+		self.daddyGrid.finishedLoadingAllSignal.emit()
 
 
 	def _instantLoadRelations(self, what, entity_list):
@@ -844,8 +845,15 @@ class GridLoader(object):
 
 		# ======================================================================
 		if selectRows or selectRowsAfterLoad:
+			# We auto select the first row in grid - or whatever stored selection we
+			# may have if `selectRowsAfterLoad` is True. For grid that are loaded
+			# progressively - like when we first load shot list and then load versons,
+			# tasks and assets we don't do it until all loading has been done by
+			# self._loadProgressively() This is so that he Shot Details page etc has
+			# access to ALL data, including assets
 			self._selectRowsAfterLoad(selectRows, emit_selection_changed,
 									  highlight, highlightColor)
+			self.daddyGrid.finishedLoadingAllSignal.emit()
 		message = _printtime_2415(self, tm)
 
 		grid.view3().setCursor(Qt.ArrowCursor)

@@ -16,6 +16,7 @@ class PageGrid(qgrid_controller.Controller):
 	# at the moment. Just considering whether to combine the two
 	_log = loggers.getLogger(__name__+'.PageGrid')
 	_dataSavedSignal = QtCore.Signal(object)
+	finishedLoadingAllSignal = QtCore.Signal()
 
 	def __init__(self, APPX, DADDY,
 	             page_type = '',
