@@ -132,46 +132,70 @@ def execute_fm_query(querystr, commit=False, use_default_connection=True, quiet=
 	return result
 
 
-def get_hours(get_qshot_users=True, get_qshot_projects=None, qshot_activities=True, **filters):
+def get_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None, qshot_activities=True):
 	"""
 	Get mega list of all hours from Filemaker, with names merged in from
 	qa_employees_safe and qa_activities. Add Qshot user records where match found
 	"""
-	if get_qshot_projects or get_qshot_users:
+	if get_qshot_projects or get_qshot_users or conditions:
 		from qshot import _entity_hash
+		from qshot import api
 		from qshot.api import find
 
 	querystr = FM_HOURS_QUERY
-	if not qshot_activities:
-		querystr += ("\n  WHERE (qs_entity_type IS NULL OR qs_entity_type ='')"
-					 "\n    AND (qs_step IS NULL OR qs_step='')")
+	if conditions:
+		# Hack Schmackadoodle - use Qshot's query bulder for conditions, and then
+		# combble the query str together with the query we'll execute on Filemaker
+		# database
+		api_query = api.QuerySet('Qa_hours',
+		                         secret_argument='fm_hours',
+		                         conditions=conditions)
+		api_querystr = api_query.format_query()
+		api_clause = api_querystr.split('WHERE ')[-1].split('ORDER BY')[0].strip()
 
-	filters2 = {k: v for k,v in filters.items() if v is not None}
-	if filters2:
+		querystr += '\n  WHERE %s' % api_clause.replace('`Qa_hours`.', 'hr.')
+
 		if not qshot_activities:
-			querystr += '\n    AND '
-		else:
-			querystr += '\n  WHERE '
+			querystr += ("\n    AND (qs_entity_type IS NULL OR qs_entity_type ='')"
+				         "\n    AND (qs_step IS NULL OR qs_step='')")
+	print(querystr)
+	#if conditions:
+	#	clauses = []
+	#	#very primitive query bukder that uses Qshot conditions
+	#	# Only supports is/is_not for now
+	#	for column, operator, value in conditions:
+	#		if isinstance(value, (list, tuple))
+	#		clause_str = '`%s` %s ' % (column, '=' if operator=='is' else '!=')
+	#		if isinstance(value, basestring):
+	#			clause_str += "'%s" % value
+	#		else:
+	#	if not qshot_activities:
+	#		querystr += '\n    AND '
+	#	else:
+	#		querystr += '\n  WHERE '
 
-		clauses = []
-		for col, value in filters2.items():
-			if value is not None:
-				if isinstance(value, basestring):
-					clauses.append("%s='%s'" % (col, value))
-				elif isinstance(value, dt.date):
-					clauses.append("sheet_year=%i AND sheet_month=%i"
-								   % (value.year, value.month))
-				else:
-					clauses.append("%s=%s" % (col, value))
-		querystr += '\n    AND '.join(clauses)
+    #
+	#	clauses = []
+	#	for col, value in conditions2.items():
+	#		if value is not None:
+	#			if isinstance(value, basestring):
+	#				clauses.append("%s='%s'" % (col, value))
+	#			elif isinstance(value, dt.date):
+	#				clauses.append("sheet_year=%i AND sheet_month=%i"
+	#							   % (value.year, value.month))
+	#			else:
+	#				clauses.append("%s=%s" % (col, value))
+	#	querystr += '\n    AND '.join(clauses)
 
 	fmhours = execute_fm_query(querystr)
 	# [(fh['employee.firstname'], fh['activity_name']) for fh in fmhours]
 
 	if get_qshot_users:
-		qs_users = {x.fm: _entity_hash(x) for x in find('User', [['fm', 'is_not', None]])}
+		qs_users = {x['fm']: _entity_hash(x)
+		            for x in api.find('User', [['fm', 'is_not', None]])}
 	if get_qshot_projects:
-		qs_projects = {x.fm: _entity_hash(x) for x in find('Project', [['fm', 'is_not', None]])}
+		qs_projects = {x['fm']: _entity_hash(x)
+		               for x in api.find('Project', [['fm', 'is_not', None]])}
 
 	fmhours2 = []
 	for fh in fmhours:
@@ -186,8 +210,8 @@ def get_hours(get_qshot_users=True, get_qshot_projects=None, qshot_activities=Tr
 				fh2[k.replace(' ', '_')] = v
 
 		#fh2['fm'] = fh['id']#fh2.pop('id')
-		fh2['code'] = ('{sheet_year}/{sheet_month} - {project_name} - '
-					   '{employee[nickname]} - {activity_label}'
+		fh2['code'] = (u'{sheet_year}/{sheet_month} - {project_name} - '
+					   u'{employee[nickname]} - {activity_label}'
 					   .format(**fh2))
 		if get_qshot_users:
 			fh2['qshot_user'] = qs_users.get(fh['sheet_employee_id'], {})
@@ -195,6 +219,50 @@ def get_hours(get_qshot_users=True, get_qshot_projects=None, qshot_activities=Tr
 			fh2['qshot_project'] = qs_projects.get(fh['project_id'],{})
 		fmhours2.append(fh2)
 	return fmhours2
+
+def normalize_hours(filters=None, qshot_activities=False):
+	"""
+	Get all qa_hours rows and normalize them into a list of dicts with
+	per-day entries
+	"""
+	tm = time.time()
+	fm_hours = get_hours(filters, qshot_activities=qshot_activities)
+
+	migrate = []
+	for row in fm_hours:
+		row_entries = []
+		for d in range(1, 32):
+			hours = row['sheet_day_%i' % d]
+			comment = (row['sheet_day_%i_text' % d] or '').strip()
+			if hours or comment:
+				data = {
+					'fm':                row['id'],
+					'code':              row['code'],
+					'date':              dt.date(row['sheet_year'], row['sheet_month'], d),
+					'year':              row['sheet_year'],
+					'month':             row['sheet_month'],
+					'day':               d,
+					'hours':             hours,
+					'comment':           comment,
+					'status':            'inserted',
+					'fm_activity_id':    row['sheet_activity_id'],
+					'fm_activity_label': row['activity']['label'],
+					'fm_category_label': row['activity']['category_label'],
+					'fm_project_id':     row['project_id'],
+					'fm_employee_id':    row['sheet_employee_id'],
+					'fm_project_name':   row['project_name'],
+					'fm_username':       row['employee']['nickname'],
+					'user_id':           row['qshot_user']['id']
+				}
+				data['key'] = (int(row['id']), d)
+				row_entries.append(data)
+		migrate.extend(row_entries)
+
+	##for row in migrate:
+	##	print(u'{month}-{day}: {fm_username} - {fm_project_name}/{fm_activity_label}'
+	##	      u' -- {hours}h   {comment}'.format(**row))
+	print('Got FM stuff in %s' % (time.time()-tm))
+	return migrate
 
 def get_activities(project_id=None, step_actitivies=None, entity_type='',
 				   asset_type='', ended=False, sort_steps=False):
@@ -241,49 +309,18 @@ def get_activities(project_id=None, step_actitivies=None, entity_type='',
 														ac['step_obj'].weight])
 	return activities
 
-
-def __set_qshot_values():
-	shitballs = [
-		('CHAR: MODEL',  'Asset',    'char', 'model'),
-		#CHAR MODEL
-		#CHAR SHAPES
-		#CHAR: CLOTH
-		#CHAR: DRAPE
-		('CHAR: LOOK',   'Asset',    'char', 'look'),
-		('CHAR: RIG',    'Asset',    'char', 'look'),
-		('CHAR: FUR',    'Asset',    'char', 'fur'),
-		('CHAR: FUR',    'Asset',    'char', 'fur'),
-		('CHAR: SHAPES', 'Asset',    'char', 'Shapes'),
-
-		('PROP: MODEL',  'Asset',    'prop', 'model'),
-		('PROP: LOOK',   'Asset',    'prop', 'look'),
-		('PROP: RIG',    'Asset',    'prop', 'look'),
-		('PROP: FUR',    'Asset',    'prop', 'groom'),
-		('PROP: SHAPES', 'Asset',    'prop', 'shapes'),
-		('SET: MODEL',   'Asset',    'set',  'model'),
-		('SET: LOOK',    'Asset',    'set',  'look'),
-		('SET: RIG',     'Asset',    'set',  'look'),
-		('SET: FUR',     'Asset',    'set',  'groom'),
-		('SET: SHAPES',  'Asset',    'set',  'Shapes'),
-		('SEQ: LAYOUT',  'Sequence', '',     'layout'),
-		('SEQ: ANIM',    'Sequence', '',     'anim'),
-		('SEQ: LIGHT',   'Sequence', '',     'light'),
-		('SEQ: COMP',    'Sequence', '',     'comp'),
-	]
-
-	for name, enttype, asstype, step in shitballs:
-		query = ("SELECT project_id, COUNT(id) FROM  qa_activities"
-				 " WHERE `Name`='%s' GROUP BY project_id" % name)
-		rows = execute_fm_query(query, quiet=True)
-		if any([row['COUNT(id)']>1 for row in rows]):
-			print('Too many: %s' % name)
-		else:
-			#print('%s: %i rows' % (name,  len(rows)))
-			stmnt = ("UPDATE qa_activities SET qs_entity_type='{enttype}',"
-					 " qs_asset_type='{asstype}', qs_step='{step}'"
-					 " WHERE `Name`='{name}'; # {count}"
-					 .format(count=len(rows), **locals()))
-			print(stmnt)
-
 if __name__=='__main__':
-	get_activities(project_id=138, step_actitivies=True, sort_steps=True)
+	from qshot import api
+
+	cond = [[u'sheet_employee_id', 'is', 375],
+            [u'sheet_year', 'is', 2021],
+            [u'sheet_month', 'is', 6]]
+	api_query = api.QuerySet('Qa_hours',
+	                         secret_argument='fm_hours',
+	                         fancyfilters=cond).print_query()
+
+
+	hoes = api.find('Qa_hours').execute()
+	ac = get_activities(project_id=138, step_actitivies=True, sort_steps=True)
+	ho = normalize_hours(cond)
+	ac

@@ -127,7 +127,9 @@ def debug_query_arguments_stupidity(kwargs, secret_argument, query_name,
 	for x in ('linked', 'column_names', 'group_by'):
 			if x in kwargs:
 				raise QueryRefactorError(x)
-	if secret_argument not in ('this comes from find.do_query', 'findVersions_filterShotTasks'):
+	if secret_argument not in ('this comes from find.do_query',
+							   'fm_hours',
+							   'findVersions_filterShotTasks'):
 		raise QueryRefactorError('QuerySet')
 
 	# query_name is used for debug and refactor, to identify all usage of this class

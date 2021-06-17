@@ -18,7 +18,7 @@ from qshot.api import find
 from qshot.sql.model import Work
 import qshot.apps.fmsync.filemaker as fm
 
-DRY_RUN = False
+DRY_RUN = True
 
 
 def get_fm_rows(filters=None, qshot_activities=False):
@@ -28,9 +28,7 @@ def get_fm_rows(filters=None, qshot_activities=False):
 	"""
 	#fm_hours = fm.get_hours(qshot_activities=False)
 	tm = time.time()
-	fm_hours = fm.get_hours(qshot_activities=False,
-							sheet_employee_id=employee_id,
-							**filters)
+	fm_hours = fm.get_hours(filters, qshot_activities=qshot_activities)
 
 	migrate = []
 	for row in fm_hours:
@@ -85,7 +83,7 @@ def sync_table():
 					print('   set ', k, qw[k], '>', v)
 					record_changes[k] = v
 			if record_changes:
-				changes.append((qw.id, 'update', record_changes))
+				changes.append((fh['key'], 'update', record_changes))
 		else:
 			try:
 				print(u'Create %s' % fh['code'])

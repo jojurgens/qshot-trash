@@ -62,3 +62,8 @@ class SideBar(sidebar.SideBar):
 	def _getFilterValues(self, column):
 		values = api.execute_query('SELECT %s FROM Work' % column)
 		return sorted(set([x[column] for x in values]))
+
+	def getSidebarFilters(self, caller=''): # overridden by task_sidebar
+		filters = super(SideBar, self).getSidebarFilters(caller)
+		filters['FILEMAKER_SHITHACK'] = self.checkBox_FILEMAKER_SHITHACK.isChecked()
+		return filters

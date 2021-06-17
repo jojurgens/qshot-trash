@@ -10,7 +10,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 	def __init__(self, project, gridConfig):
 		auditing = {'hidden': True, 'columnGroup': 'Auditing'}
 		self._columns_config = [
-			('id',               '',                  'id',       False,   None),
+			('id',               '',                  'id',       False,   True),
 			('fm',               '',                  'id',       False,   True),
 			('code',               '',                'str',      False,   True),
 			('fm_project_name',   'Project',          'str',      False,   False),

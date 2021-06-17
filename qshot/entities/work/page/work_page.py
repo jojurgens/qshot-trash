@@ -54,6 +54,13 @@ class Page(entity_page.EntityPage):
 		else:
 			super(Page, self)._command_delegator(what, args)
 
+	def buildPage(self, subtabNameHack=False):
+		super(Page, self).buildPage(subtabNameHack=subtabNameHack)
+		signal = self.gui.toolBar.signal_FILEMAKER_SHITHACK
+		if self.sidebar:
+			self.sidebar.checkBox_FILEMAKER_SHITHACK = self.gui.toolBar.checkBox_FILEMAKER_SHITHACK
+		signal.connect(lambda: self.sidebar.sidebar_filters_changed.emit()) # just like a total hack
+
 
 if __name__=='__main__':
 	import qshot.application
