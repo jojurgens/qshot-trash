@@ -450,7 +450,7 @@ class MessageDialog(QtGui.QDialog):
 
 		self.gui.buttonBox.rejected.connect(lambda *x: self.onClicked('Cancel'))
 		self.gui.buttonBox.accepted.connect(lambda *x: self.onClicked('OK'))
-		self.gui.showDetails.clicked.connect(self.toggleDetails)
+		self.gui.showDetails.clicked[bool].connect(self.toggleDetails)
 
 	def toggleDetails(self, onOff):
 		if not self.defaultHeight:

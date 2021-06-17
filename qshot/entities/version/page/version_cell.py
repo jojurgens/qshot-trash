@@ -292,8 +292,15 @@ def dataSetter_versionMetaData(x, xx, xxx, rowDataX):
 	data = _extract_metadata(rowDataX)
 	if not data:
 		return qgrid_columns.EMPTY_CELL
+	try:
+		import jinja2
+	except:
+		import pprint
+		return {
+			'value': '',
+			'display': '<pre>%s</pre>' % pprint.pformat(data),
+			'hello':'4jr03h'}
 
-	import jinja2
 	TEMPLATE = """<table style="width:100%" border=0>
 	   {% for key, value in data.items() %}
 		<tr>

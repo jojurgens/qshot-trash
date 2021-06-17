@@ -655,7 +655,11 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 
 	def _command_delegator(self, what, args):
 		self._log.debug2(what)
-		page = self.pageManager.currentPage()
+		try:
+			page = self.pageManager.currentPage()
+		except:
+			# Never mind. This will fail soon enough in any case
+			pass
 
 		if what == c.CMD_SHOW_QTAKE2:
 			import qshot.entities.take.page.take_actions as take_actions

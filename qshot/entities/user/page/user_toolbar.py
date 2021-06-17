@@ -30,7 +30,7 @@ class ToolBar(tb3.ToolBar):
 		self.flt_long_gone = QtGui.QCheckBox(self)
 		self.flt_long_gone.setText('Include Long Gone')
 		self.flt_long_gone.setDisabled(True)
-		self.flt_active_only.clicked.connect(self._updateLongGoneCheckBox)
+		self.flt_active_only.clicked[bool].connect(self._updateLongGoneCheckBox)
 		self.mainLayout.addWidget(self.flt_long_gone)
 
 		self.flt_assign_tasks = QtGui.QCheckBox(self)
