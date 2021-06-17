@@ -132,7 +132,7 @@ def execute_fm_query(querystr, commit=False, use_default_connection=True, quiet=
 	return result
 
 
-def get_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None, qshot_activities=True):
+def get_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None, qshot_activities=False):
 	"""
 	Get mega list of all hours from Filemaker, with names merged in from
 	qa_employees_safe and qa_activities. Add Qshot user records where match found
@@ -155,40 +155,14 @@ def get_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None, qs
 
 		querystr += '\n  WHERE %s' % api_clause.replace('`Qa_hours`.', 'hr.')
 
-		if not qshot_activities:
-			querystr += ("\n    AND (qs_entity_type IS NULL OR qs_entity_type ='')"
-				         "\n    AND (qs_step IS NULL OR qs_step='')")
-	print(querystr)
-	#if conditions:
-	#	clauses = []
-	#	#very primitive query bukder that uses Qshot conditions
-	#	# Only supports is/is_not for now
-	#	for column, operator, value in conditions:
-	#		if isinstance(value, (list, tuple))
-	#		clause_str = '`%s` %s ' % (column, '=' if operator=='is' else '!=')
-	#		if isinstance(value, basestring):
-	#			clause_str += "'%s" % value
-	#		else:
-	#	if not qshot_activities:
-	#		querystr += '\n    AND '
-	#	else:
-	#		querystr += '\n  WHERE '
+	if not qshot_activities:
+		querystr +=  "\n    AND " if conditions else "\n   WHERE "
+		querystr += ("(qs_entity_type IS NULL OR qs_entity_type ='')"
+					 "\n    AND (qs_step IS NULL OR qs_step='')")
 
-    #
-	#	clauses = []
-	#	for col, value in conditions2.items():
-	#		if value is not None:
-	#			if isinstance(value, basestring):
-	#				clauses.append("%s='%s'" % (col, value))
-	#			elif isinstance(value, dt.date):
-	#				clauses.append("sheet_year=%i AND sheet_month=%i"
-	#							   % (value.year, value.month))
-	#			else:
-	#				clauses.append("%s=%s" % (col, value))
-	#	querystr += '\n    AND '.join(clauses)
+	print(querystr)
 
 	fmhours = execute_fm_query(querystr)
-	# [(fh['employee.firstname'], fh['activity_name']) for fh in fmhours]
 
 	if get_qshot_users:
 		qs_users = {x['fm']: _entity_hash(x)
@@ -220,7 +194,8 @@ def get_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None, qs
 		fmhours2.append(fh2)
 	return fmhours2
 
-def normalize_hours(filters=None, qshot_activities=False):
+
+def normalize_hours(filters=None, qshot_activities=False, uglyHackToDealWithSamsStupidSchema=False):
 	"""
 	Get all qa_hours rows and normalize them into a list of dicts with
 	per-day entries
@@ -230,8 +205,16 @@ def normalize_hours(filters=None, qshot_activities=False):
 
 	migrate = []
 	for row in fm_hours:
+		if uglyHackToDealWithSamsStupidSchema:
+			# The original qa_hours table contains all days as columns, whereas here,
+			# we want to normalize the data so that we get one entry per day. Each row
+			# contains 31 columns for hours and comments, so if we want data for
+			# specific says, we need to exclude any other days
+			days = uglyHackToDealWithSamsStupidSchema
+		else:
+			days = range(1, 32)
 		row_entries = []
-		for d in range(1, 32):
+		for d in days:
 			hours = row['sheet_day_%i' % d]
 			comment = (row['sheet_day_%i_text' % d] or '').strip()
 			if hours or comment:

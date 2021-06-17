@@ -1506,12 +1506,25 @@ sqh.setup_one_to_many(Task, TaskWork, backref='taskwork')
 sqh.setup_one_to_many(User, TaskWork, backref='taskwork')
 
 class Work(_b.EntityBase, DeclarativeBase):
+	"""
+	This table is holds a cached versuon of normalized data from Filemaker's
+	qa_hours table. It is not actually used for anything in production - it is
+	simply a placeholder to make it possible to build queries that can be used
+	on filemaker.qa_hours. We'll use the standard Qshot api to construct the
+	query, then we extract the clauses from the query string and pad it on to a
+	DIFFERENT query that we'll run wit the FileMaker database. This is so hacky
+	that words fail me, but actually it works like a charm. Good luck
+	refactoring it though...
+
+	We'll remove this eventually... I don't think we need it any longer, but
+	I'll have to think about it..
+	"""
 	__tablename__ = 'Work'
 	id           = sq.Column(sq.Integer, primary_key=True, info=_noevents)
 	fm           = sq.Column(sq.Integer, info=_noevents)
 	code         = sq.Column(sq.String(256), info=_noevents)
-	year         = sq.Column(sq.Integer, info=_noevents)
-	month        = sq.Column(sq.Integer, info=_noevents)
+	sheet_year   = sq.Column(sq.Integer, info=_noevents)
+	sheet_month  = sq.Column(sq.Integer, info=_noevents)
 	day          = sq.Column(sq.Integer, info=_noevents)
 	date         = sq.Column(sq.Date, info=_noevents)
 	hours        = sq.Column(sq.Float)
@@ -1530,6 +1543,11 @@ class Work(_b.EntityBase, DeclarativeBase):
 	fm_category_label = sq.Column(sq.String(256), info=_noevents)
 	fm_project_name   = sq.Column(sq.String(1111), info=_noevents)
 	fm_username       = sq.Column(sq.String(256), info=_noevents)
+
+for i in range(1, 32):
+	# Ugly hack to be able to query against Sam's shitty schema in FileMaker
+	column = sq.Column('sheet_day %i' % i, DECIMAL(11, 2))
+	setattr(Work, 'sheet_day_%i'%i, column)
 
 # =============================================================================
 
@@ -2184,7 +2202,6 @@ class SchemaColumnDefault(Base, DeclarativeBase, _b.ProjectLink_mixin):
 	column_name = sq.Column(sq.String(64))
 	datatype    = sq.Column(sq.String(64))
 	values      = sq.Column(sq.Text)
-
 
 
 

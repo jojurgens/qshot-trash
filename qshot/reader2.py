@@ -179,7 +179,8 @@ if 1:
 							shitfuck[2] = [x['fm'] for x in fm_id_hack]
 
 			import qshot.apps.fmsync.filemaker as fm
-			shithack = fm.normalize_hours(filters['conditions'])
+			shithack = fm.normalize_hours(filters.get('conditions'),
+			                              uglyHackToDealWithSamsStupidSchema=filters.get('uglyHackToDealWithSamsStupidSchema'))
 			for shit in shithack:
 				shit['id'] = shit['fm']
 			return shithack

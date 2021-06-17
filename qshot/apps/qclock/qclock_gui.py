@@ -238,7 +238,9 @@ class TaskWorkFrame(QtGui.QFrame):
 							 has_subtabs=False,
 							 exec_=False,
 							 show=False,
-							 gridConfig={'showSwitchWidget': False})
+							 gridConfig={
+								 'showSwitchWidget': False,
+								 'showingInQClock': True})
 
 		self.grid = w.page.PANELS._mainGrid()
 		self.toolbar = w.page.PANELS.mainPage.toolBar
@@ -248,7 +250,6 @@ class TaskWorkFrame(QtGui.QFrame):
 			lambda x: self.summaryWidget.refresh())
 		self.grid._dataSavedSignal.connect(
 			lambda x: self.summaryWidget.refresh())
-
 		self.innerLayout.addWidget(self.toolbar)
 		self.innerLayout.addWidget(self.grid.VIEW)
 
@@ -256,10 +257,6 @@ class TaskWorkFrame(QtGui.QFrame):
 ##		# is in taskwork_create.MegaNiceToolbar
 ##		isinstance(self.toolbar.megaWidget, wor.MegaNiceToolbar)
 ##		isinstance(self.page, taskwork_page.Page)
-
-	def _buildQshotPanel(self):
-		return w
-
 
 	def setUser(self, user):
 		self._user = user
@@ -286,6 +283,23 @@ class TaskWorkFrame(QtGui.QFrame):
 class WorkFrame(TaskWorkFrame):
 	_qshotClass = application.EntityWindow.work
 	_title = 'Qore Activities'
+
+	def load(self, filters=None):
+		if not filters:
+			filters = {
+				'FILEMAKER_SHITHACK': True,
+				'uglyHackToDealWithSamsStupidSchema': [self._date.day],
+				'conditions': {
+					'conditions': [
+						{'_hello': u'qcock/12w1',
+						 'conditions': [['sheet_employee_id', 'is', self._user['fm']],
+										['sheet_year', 'is', self._date.year],
+										['sheet_month', 'is', self._date.month],
+										['sheet_day_%i' % self._date.day, 'is_not', None],
+										],
+						 'operator': 'all'}]}}
+
+		self.page.loadManager.gigaLoad(filters)
 
 """
 class Header(QtGui.QWidget):

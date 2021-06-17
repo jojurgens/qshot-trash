@@ -59,7 +59,7 @@ class Page(entity_page.EntityPage):
 		signal = self.gui.toolBar.signal_FILEMAKER_SHITHACK
 		if self.sidebar:
 			self.sidebar.checkBox_FILEMAKER_SHITHACK = self.gui.toolBar.checkBox_FILEMAKER_SHITHACK
-		signal.connect(lambda: self.sidebar.sidebar_filters_changed.emit()) # just like a total hack
+			signal.connect(lambda: self.sidebar.sidebar_filters_changed.emit()) # just like a total hack
 
 
 if __name__=='__main__':

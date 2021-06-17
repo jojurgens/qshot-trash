@@ -11,7 +11,7 @@ class ToolBar(toolbar3.ToolBar):
 
 	def addItemsFirst(self):
 		self.checkBox_FILEMAKER_SHITHACK = QtGui.QCheckBox('Show Live Database')
-		self.checkBox_FILEMAKER_SHITHACK.setChecked(False)
+		self.checkBox_FILEMAKER_SHITHACK.setChecked(True)
 		self.checkBox_FILEMAKER_SHITHACK.clicked.connect(self.signal_FILEMAKER_SHITHACK)
 		self.mainLayout.addWidget(self.checkBox_FILEMAKER_SHITHACK)
 

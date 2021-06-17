@@ -9,23 +9,24 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 
 	def __init__(self, project, gridConfig):
 		auditing = {'hidden': True, 'columnGroup': 'Auditing'}
+		qclock = gridConfig.get('showingInQClock', False)
 		self._columns_config = [
-			('id',               '',                  'id',       False,   True),
-			('fm',               '',                  'id',       False,   True),
+			('id',               '',                  'id',       False,   qclock),
+			('fm',               '',                  'id',       False,   qclock),
 			('code',               '',                'str',      False,   True),
 			('fm_project_name',   'Project',          'str',      False,   False),
-			('fm_category_label', 'Category',         'str',      False,   {'hidden': True,
+			('fm_category_label', 'Category',         'str',      False,   {'hidden': qclock,
 																			'dataSetter': self.dataSetter_capitalize}),
 			('fm_activity_label', 'Activity',         'str',      False,   {'dataSetter': self.dataSetter_capitalize}),
-			('fm_username',       'User',             'str',      False,   True),
-			('year',               '',                'int',      False,   True),
-			('month',              '',                'int',      False,   True),
-			('day',                '',                'int',      False,   True),
-			('date',               '',                'date',     False,   {'hidden': True,
+			('fm_username',       'User',             'str',      False,   qclock),
+			('year',               '',                'int',      False,   qclock),
+			('month',              '',                'int',      False,   qclock),
+			('day',                '',                'int',      False,   qclock),
+			('date',               '',                'date',     False,   {'hidden': qclock,
 																		   'dataSetter': self.dataSetter_date}),
 			('hours',              '',                'float',    True,    False),
 			('comment',            '',                'str',      True,    False),
-			('status',             '',                'str',      False,   True),
+			('status',             '',                'str',      False,   qclock),
 			('fm_project_id',      '',                'int',      False,   auditing),
 			('fm_employee_id',     '',                'int',      False,   auditing),
 			('fm_activity_id',     '',                'int',      False,   auditing),
