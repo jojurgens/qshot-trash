@@ -18,57 +18,12 @@ from qshot.api import find
 from qshot.sql.model import Work
 import qshot.apps.fmsync.filemaker as fm
 
-DRY_RUN = True
+DRY_RUN = False
 
-
-def get_fm_rows(filters=None, qshot_activities=False):
-	"""
-	Get all qa_hours rows and normalize them into a list of dicts with
-	per-day entries
-	"""
-	#fm_hours = fm.get_hours(qshot_activities=False)
-	tm = time.time()
-	fm_hours = fm.get_hours(filters, qshot_activities=qshot_activities)
-
-	migrate = []
-	for row in fm_hours:
-		row_entries = []
-		for d in range(1, 32):
-			hours = row['sheet_day_%i' % d]
-			comment = (row['sheet_day_%i_text' % d] or '').strip()
-			if hours or comment:
-				data = {
-					'fm':                row['id'],
-					'code':              row['code'],
-					'date':              dt.date(row['sheet_year'], row['sheet_month'], d),
-					'year':              row['sheet_year'],
-					'month':             row['sheet_month'],
-					'day':               d,
-					'hours':             hours,
-					'comment':           comment,
-					'status':            'inserted',
-					'fm_activity_id':    row['sheet_activity_id'],
-					'fm_activity_label': row['activity']['label'],
-					'fm_category_label': row['activity']['category_label'],
-					'fm_project_id':     row['project_id'],
-					'fm_employee_id':    row['sheet_employee_id'],
-					'fm_project_name':   row['project_name'],
-					'fm_username':       row['employee']['nickname'],
-					'user_id':           row['qshot_user']['id']
-				}
-				data['key'] = (int(row['id']), d)
-				row_entries.append(data)
-		migrate.extend(row_entries)
-
-	for row in migrate:
-		print(u'{month}-{day}: {fm_username} - {fm_project_name}/{fm_activity_label}'
-			  ' -- {hours}h   {comment}'.format(**row))
-	print('Got FM stuff in %s' % (time.time()-tm))
-	return migrate
 
 def sync_table():
 	"""Creates qshot Work entries for each row/day in Filemaker's qa_hours table"""
-	fm_hours = get_fm_rows()
+	fm_hours = fm.normalize_hours()
 	qs_work = {(int(w.fm), int(w.day)): w for w in Work.find()}
 	print('.'*100)
 

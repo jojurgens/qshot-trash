@@ -64,10 +64,9 @@ class Credentials(object):
 		return [ip, user, pw, db]
 
 	@classmethod
-	def fm_test(cls):
-		if not TEST_DATABASE:
+	def fm_test(cls, force=False):
+		if not TEST_DATABASE and not force:
 			raise RuntimeError('not use TEST_DATABASE')
-		raise RuntimeError('not use TEST_DATABASE')
 		ip = "10.40.10.1"
 		user = "qa_filemaker_jo"
 		pw = "j0k3RKhy10eEvpfinTE4rqsL"
@@ -92,9 +91,21 @@ def connect_fm():
 	_log2('Filemaker: Connected in {:.2f} seconds'.format(time.time()-tm))
 	return CONNECTION
 
-def execute_fm_query(querystr, commit=False, use_default_connection=True, quiet=False):
+
+
+def execute_fm_query(querystr, commit=False, use_default_connection=True,
+					 use_test_db=False, quiet=False):
 	tm = time.time()
-	if use_default_connection:
+	if use_test_db:
+		tm = time.time()
+		connection = MySQLdb.connect(cursorclass=MySQLdb.cursors.DictCursor,
+									 charset="utf8",
+									 *Credentials.fm_test(True))
+
+		cursor = connection.cursor()
+		close = True
+		_log2('Filemaker: Connected to test db in {:.2f} seconds'.format(time.time()-tm))
+	elif use_default_connection:
 		if not CURSOR:
 			connect_fm()
 		cursor = CURSOR
@@ -132,7 +143,8 @@ def execute_fm_query(querystr, commit=False, use_default_connection=True, quiet=
 	return result
 
 
-def get_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None, qshot_activities=False):
+def get_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None,
+			  qshot_activities=False, use_test_db=False):
 	"""
 	Get mega list of all hours from Filemaker, with names merged in from
 	qa_employees_safe and qa_activities. Add Qshot user records where match found
@@ -162,7 +174,7 @@ def get_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None, qs
 
 	print(querystr)
 
-	fmhours = execute_fm_query(querystr)
+	fmhours = execute_fm_query(querystr, use_test_db=use_test_db)
 
 	if get_qshot_users:
 		qs_users = {x['fm']: _entity_hash(x)
@@ -195,24 +207,25 @@ def get_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None, qs
 	return fmhours2
 
 
-def normalize_hours(filters=None, qshot_activities=False, uglyHackToDealWithSamsStupidSchema=False):
+def normalize_hours(filters=None, qshot_activities=False, filter_days=False, use_test_db=False):
 	"""
 	Get all qa_hours rows and normalize them into a list of dicts with
 	per-day entries
 	"""
 	tm = time.time()
-	fm_hours = get_hours(filters, qshot_activities=qshot_activities)
+	fm_hours = get_hours(filters, qshot_activities=qshot_activities, use_test_db=use_test_db)
 
 	migrate = []
 	for row in fm_hours:
-		if uglyHackToDealWithSamsStupidSchema:
+		if filter_days:
 			# The original qa_hours table contains all days as columns, whereas here,
 			# we want to normalize the data so that we get one entry per day. Each row
 			# contains 31 columns for hours and comments, so if we want data for
 			# specific says, we need to exclude any other days
-			days = uglyHackToDealWithSamsStupidSchema
+			days = filter_days
 		else:
 			days = range(1, 32)
+
 		row_entries = []
 		for d in days:
 			hours = row['sheet_day_%i' % d]
@@ -229,7 +242,7 @@ def normalize_hours(filters=None, qshot_activities=False, uglyHackToDealWithSams
 					'comment':           comment,
 					'status':            'inserted',
 					'fm_activity_id':    row['sheet_activity_id'],
-					'fm_activity_label': row['activity']['label'],
+					'fm_activity_label': row['activity']['label'] or row['activity_label'],
 					'fm_category_label': row['activity']['category_label'],
 					'fm_project_id':     row['project_id'],
 					'fm_employee_id':    row['sheet_employee_id'],
@@ -237,6 +250,8 @@ def normalize_hours(filters=None, qshot_activities=False, uglyHackToDealWithSams
 					'fm_username':       row['employee']['nickname'],
 					'user_id':           row['qshot_user']['id']
 				}
+				#if not row['project_name'] or not row['activity']['category_label']:
+				#	row
 				data['key'] = (int(row['id']), d)
 				row_entries.append(data)
 		migrate.extend(row_entries)
