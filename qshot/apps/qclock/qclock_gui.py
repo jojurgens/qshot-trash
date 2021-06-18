@@ -17,7 +17,10 @@ from qshot import icons2 as qicons
 from qshot.qt.widgets import separator
 from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
 import qshot.qt.qthelpers as qth
+import qshot.qt.qtwidgets2 as qtw
 from qshot.entities.taskwork.page import taskwork_page, taskwork_create
+from qshot.entities.work.page import work_page, work_toolbar
+import qshot.qt.spyder.icon_manager as ima
 
 from .ui import header_ui, summary_ui
 
@@ -65,22 +68,9 @@ class QClockWindow(QtGui.QMainWindow):
 		self.innerLayout.setContentsMargins(w,w,w,w)
 		self.mainLayout.addLayout(self.innerLayout)
 
-		self.taskFrame = TaskWorkFrame(self, self._user, self._date)
-		self.innerLayout.addWidget(self.taskFrame)
-		self.ui.userCombo.userSelectedSignal.connect(
-			lambda usr: self.taskFrame._userChanged(usr))
-
-		self.workFrame = WorkFrame(self, self._user, self._date)
+		self.taskFrame = self._setupQshotFrame(TaskWorkFrame)
+		self.workFrame = self._setupQshotFrame(WorkFrame)
 		self.workFrame.setMaximumHeight(200)
-		self.innerLayout.addWidget(self.workFrame)
-		self.ui.userCombo.userSelectedSignal.connect(
-			lambda usr: self.workFrame._userChanged(usr))
-
-##		if SHOW_OTHER_TASKS:
-##			self.otherTasks = OtherTasksWidget(self)
-##			self.innerLayout.addWidget(self.otherTasks)
-##			self.innerLayout.addWidget(separator.Separator(self))
-##			self.otherTasks.setFixedHeight(165)
 
 		self.summaryWidget = SummaryWidget(self)
 		self.innerLayout.addWidget(self.summaryWidget)
@@ -88,12 +78,6 @@ class QClockWindow(QtGui.QMainWindow):
 
 		self.statusBar = QtGui.QStatusBar(self)
 		self.setStatusBar(self.statusBar)
-
-	##def show(self):
-	##	super(QClockWindow, self).show()
-	##	if date.today() == date(2021, 5, 31):
-	##		QtGui.QMessageBox.information(self, 'QClock not active yet',
-	##									  'This is for testing only. All hours will be reset June 1st')
 
 	def _setupHeader(self):
 		self.ui = self.header = header_ui.Ui_Form()
@@ -115,16 +99,36 @@ class QClockWindow(QtGui.QMainWindow):
 		self.ui.dateEdit.setMinimumDate(date.today()-timedelta(days=31))
 		self.ui.dateEdit.setMaximumDate(date.today())
 		self.ui.submitButton.clicked.connect(self.submit)
-		self.ui.reloadButton.clicked.connect(lambda: self.page.reloadGridFromPage())
+		self.ui.reloadButton.clicked.connect(self.reload)
+
+		self.ui.datePrevious.clicked.connect(self.ui.dateEdit.stepDown)
+		self.ui.dateNext.clicked.connect(self.ui.dateEdit.stepUp)
+
+	def _setupQshotFrame(self, cls):
+		widget = cls(self, self._user, self._date)
+		self.innerLayout.addWidget(widget)
+		self.ui.userCombo.userSelectedSignal.connect(
+			lambda usr: widget._userChanged(usr))
+		widget.gridSelectionChangedSignal.connect(self.refreshSummary)
+		widget.dataSavedSignal.connect(self.refreshSummary)
+		return widget
+
 
 	def load(self, filters=None):
 		self.taskFrame.load(filters)
 		self.workFrame.load(filters)
-		self.summaryWidget.refresh()
+		self.refreshSummary()
 
 	def reload(self):
 		self.taskFrame.page.reloadGridFromPage()
 		self.workFrame.page.reloadGridFromPage()
+		self.refreshSummary()
+
+	def refreshSummary(self):
+		self.summaryWidget.refresh(tasks = self.taskFrame.page.ENTITY_LIST2,
+								   tasksSelected = self.taskFrame.page.selectedEntities(),
+								   activities = self.workFrame.page.ENTITY_LIST2,
+								   activitiesSelected = self.workFrame.page.selectedEntities())
 
 	def _fuckFail(self):
 		raise ArithmeticError('Hey ho')
@@ -133,11 +137,13 @@ class QClockWindow(QtGui.QMainWindow):
 		self._user = user
 		self.taskFrame.setUser(user)
 		self.workFrame.setUser(user)
+		self.refreshSummary()
 
 	def setDate(self, date):
 		self._date = date
 		self.taskFrame.setDate(date)
 		self.workFrame.setDate(date)
+		self.refreshSummary()
 
 	def submit(self):
 		from qshot.qt.widgets.dialogs import TextDialog, showTraceback
@@ -192,22 +198,59 @@ class TaskWorkFrame(QtGui.QFrame):
 	dataSavedSignal = QtCore.Signal(dict)
 	_qshotClass = application.EntityWindow.taskwork
 	_title = 'Qshot Tasks'
+	_what = 'Tasks'
 
-	def __init__(self, parent, user, date):
+	def __init__(self, parent, user, date, showSubmitButton=False):
 		super(TaskWorkFrame, self).__init__(parent)
 		self._user = user
 		self._date = date
 
 		self.setFrameShape(QtGui.QFrame.NoFrame)
-		self.mainLayout = QtGui.QVBoxLayout(self)
-		self.setLayout(self.mainLayout)
-		self._makeLabel(self._title)
+		with qtw.VBoxLayout(self) as self.mainLayout:
+			self.setLayout(self.mainLayout)
+			with qtw.HBoxLayout() as topHorizontalLayout:
+				self._makeLabel(self._title)
+				topHorizontalLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
+															  QtGui.QSizePolicy.Minimum))
+				self.toogleToolbarButton = qtw.PushButton(self, clicked=self.toggleToolbar)
 
-		self.innerLayout = QtGui.QVBoxLayout()
-		self.mainLayout.addLayout(self.innerLayout)
-		self.innerLayout.setContentsMargins(20, 0, 0, 0)
+			"""#	if showSubmitButton:
+			#		self.submitButton = QtGui.QPushButton(self)
+			#		topHorizontalLayout.addWidget(self.submitButton)
+			#		self.submitButton.setText('Submit to Qore')# = QtGui.QPushButton(self.widget)
+			#		self.submitButton.setEnabled(True)
+			#		self.submitButton.setMinimumSize(QtCore.QSize(0, 32))
+			#		self.submitButton.setFocusPolicy(QtCore.Qt.NoFocus)
+			#		self.submitButton.setStyleSheet("QPushButton {\n"
+			#"	padding: 7px;\n"
+			#"	font-weight: bold;\n"
+			#"    background:rgb(90,90,90);\n"
+			#"    color: white;\n"
+			#"    border: solid 1px #20538D;\n"
+			#"    border-radius: 4px;\n"
+			#" }\n"
+			#"QPushButton::hover {\n"
+			#"    background: orange;\n"
+			#"    color:black;\n"
+			#" }\n"
+			#"QPushButton::pressed {\n"
+			#"    background: yellow;\n"
+			#"    color:black;\n"
+			#" }\n"
+			#"QPushButton::disabled {\n"
+			#"    background: darkgrey;\n"
+			#"    color:grey;\n"
+			#" }\n"
+			#"QToolTip {color: black; background-color: rgb(255,255,225)}")
+			#		#self.submitButton.setObjectName(_fromUtf8("submitButton"))"""
+
+			self.innerLayout = QtGui.QVBoxLayout()
+			self.mainLayout.addLayout(self.innerLayout)
+			self.innerLayout.setContentsMargins(20, 0, 0, 0)
 
 		self.injectQshot()
+		self.toggleToolbar(hide=True)
+
 
 	def load(self, filters=None):
 		if not filters:
@@ -246,17 +289,15 @@ class TaskWorkFrame(QtGui.QFrame):
 		self.toolbar = w.page.PANELS.mainPage.toolBar
 		self.page = w.page
 
-		self.grid.signal_gridSelectionChanged.connect(
-			lambda x: self.summaryWidget.refresh())
-		self.grid._dataSavedSignal.connect(
-			lambda x: self.summaryWidget.refresh())
+		self.grid.signal_gridSelectionChanged.connect(self.gridSelectionChangedSignal)
+		self.grid._dataSavedSignal.connect(self.dataSavedSignal)
 		self.innerLayout.addWidget(self.toolbar)
 		self.innerLayout.addWidget(self.grid.VIEW)
 
-##		# The main tolbar contents - with buttons and combos for adding tasks,
-##		# is in taskwork_create.MegaNiceToolbar
-##		isinstance(self.toolbar.megaWidget, wor.MegaNiceToolbar)
-##		isinstance(self.page, taskwork_page.Page)
+		# The main tolbar contents - with buttons and combos for adding tasks,
+		# is in taskwork_create.MegaNiceToolbar
+		isinstance(self.toolbar.megaWidget, taskwork_create.MegaNiceToolbar)
+		isinstance(self.page, taskwork_page.Page)
 
 	def setUser(self, user):
 		self._user = user
@@ -272,23 +313,53 @@ class TaskWorkFrame(QtGui.QFrame):
 		self.toolbar.megaWidget._userChanged(user)
 
 	def _makeLabel(self, text):
-		label = QtGui.QLabel(text)
+		label = qtw.Label(text)
 		font = QtGui.QFont()
 		font.setPointSize(12)
 		font.setBold(True)
 		font.setWeight(75)
 		label.setFont(font)
-		self.mainLayout.addWidget(label)
+		#self.mainLayout.addWidget(label)
+		return label
+
+	def toggleToolbar(self, show=None, hide=None):
+		if self.toolbar.isVisible() or (hide is True and show is not True):
+			self.toolbar.hide()
+			self.toogleToolbarButton.setText('Add...')
+			#self.toogleToolbarButton.setIcon(ima.icon2('fa.plus'))
+		else:
+			self.toolbar.show()
+			self.toogleToolbarButton.setText('Hide')
+			#self.toogleToolbarButton.setIcon(ima.icon2('fa.minus'))
+
+
 
 class WorkFrame(TaskWorkFrame):
 	_qshotClass = application.EntityWindow.work
 	_title = 'Qore Activities'
+	_what = 'Activities'
+
+	def __init__(self, *args, **kwargs):
+		super(WorkFrame, self).__init__(showSubmitButton=False, *args, **kwargs)
+		self._previousFilters = None
+
+	def injectQshot(self, *args, **kwargs):
+		super(WorkFrame, self).injectQshot(*args, **kwargs)
+		self.toolbar.checkBox_FILEMAKER_SHITHACK.clicked \
+			.connect(lambda: self.load(self._previousFilters))
+
+		isinstance(self.toolbar.megaWidget, work_toolbar.MegaNiceToolbar)
+		isinstance(self.page, work_page.Page)
 
 	def load(self, filters=None):
-		if not filters:
+		useTestDb = self.toolbar.checkBox_FILEMAKER_SHITHACK.isChecked()
+		if filters:
+			self._previousFilters = filters
+		else:
 			filters = {
 				'FILEMAKER_SHITHACK': True,
-				'uglyHackToDealWithSamsStupidSchema': [self._date.day],
+				'use_test_db': useTestDb,
+				'filter_days': [self._date.day],
 				'conditions': {
 					'conditions': [
 						{'_hello': u'qcock/12w1',
@@ -333,47 +404,45 @@ class SummaryWidget(QtGui.QWidget):
 
 	def __init__(self, parent):
 		super(SummaryWidget, self).__init__(parent)
-		if self.tooMuchStuff:
-			self.ui = summary_ui.Ui_Form()
-			self.ui.setupUi(self)
-		else:
-			self.ui = self
-			self.mainLayout = QtGui.QHBoxLayout(self)
-			self.l_total = QtGui.QLabel(self)
-			font = QtGui.QFont()
-			font.setPointSize(13)
-			self.l_total.setFont(font)
-			self.l_total.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
-			self.mainLayout.addWidget(self.l_total)
+		#if self.tooMuchStuff:
+		#	self.ui = summary_ui.Ui_Form()
+		#	self.ui.setupUi(self)
+		#else:
+		self.ui = self
+		self.mainLayout = QtGui.QHBoxLayout(self)
+		self.l_total = QtGui.QLabel(self)
+		font = QtGui.QFont()
+		font.setPointSize(13)
+		self.l_total.setFont(font)
+		self.l_total.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.mainLayout.addWidget(self.l_total)
 
-	def refresh(self):
-		return
-		tasks = self.page.ENTITY_LIST2
-		tasksSelected = self.page.selectedEntities()
-		if self.tooMuchStuff:
-			if len(tasksSelected)==1:
-				task = tasksSelected[0]
-				adjust = task['days_adjust'] or 0
-				bid = (task['bid_days'] or 0) + adjust
-				worked = task['worked'] or 0
-				remain = bid - worked
-
-				self.ui.l_linkname.setText(task['code'])
-				self.ui.l_bid_days.setText('Bid Days: %.1f d' % bid)
-				self.ui.l_total_worked.setText('Total Worked: %.1f d' % worked)
-				self.ui.l_remaining.setText('Remaining: %.1f d' % remain)
-			else:
-				for l in ('l_linkname', 'l_bid_days', 'l_total_worked', 'l_remaining'):
-					getattr(self.ui, l).setText('')
-
-			if tasksSelected:
-				totalSelected = sum([(t['worked2'] or 0) for t in tasksSelected])
-				self.ui.l_selected.setText('Selected: %.1f hrs' % totalSelected)
-			else:
-				self.ui.l_selected.setText('')
-
-		if tasks:
-			totaTotal = sum([(t['hours'] or 0) for t in tasks])
+	def refresh(self, tasks, tasksSelected, activities, activitiesSelected):
+		#if self.tooMuchStuff:
+		#	if len(tasksSelected)==1:
+		#		task = tasksSelected[0]
+		#		adjust = task['days_adjust'] or 0
+		#		bid = (task['bid_days'] or 0) + adjust
+		#		worked = task['worked'] or 0
+		#		remain = bid - worked
+        #
+		#		self.ui.l_linkname.setText(task['code'])
+		#		self.ui.l_bid_days.setText('Bid Days: %.1f d' % bid)
+		#		self.ui.l_total_worked.setText('Total Worked: %.1f d' % worked)
+		#		self.ui.l_remaining.setText('Remaining: %.1f d' % remain)
+		#	else:
+		#		for l in ('l_linkname', 'l_bid_days', 'l_total_worked', 'l_remaining'):
+		#			getattr(self.ui, l).setText('')
+        #
+		#	if tasksSelected:
+		#		totalSelected = sum([(t['worked2'] or 0) for t in tasksSelected])
+		#		self.ui.l_selected.setText('Selected: %.1f hrs' % totalSelected)
+		#	else:
+		#		self.ui.l_selected.setText('')
+		allRows = tasks + activities
+		slectedRows = tasksSelected + activitiesSelected
+		if allRows:
+			totaTotal = sum([(float(t['hours']) or 0) for t in allRows if t['hours']])
 			if totaTotal < 8:
 				color = ''
 			elif totaTotal < 12:
@@ -384,35 +453,6 @@ class SummaryWidget(QtGui.QWidget):
 			self.ui.l_total.setText('Total: %s%.1f hrs' % (color, totaTotal))
 		else:
 			self.ui.l_total.setText('')
-
-
-
-##class TaskWorkFrame(QtGui.QScrollArea):
-##	def __init__(self, parent):
-##		super(TaskWorkFrame, self).__init__(parent)
-##		self.mainWiddget = QtGui.QWidget()
-##		self.setWidget(self.mainWiddget)
-##
-##		self.mainLayout = QtGui.QVBoxLayout(self.mainWiddget)
-##		self.mainWiddget.setLayout(self.mainLayout)
-##		self._makeLabel('Qshot Tasks')
-##
-##		self.innerLayout = QtGui.QVBoxLayout()
-##		self.mainLayout.addLayout(self.innerLayout)
-##		w = 15
-##		self.innerLayout.setContentsMargins(30, 0, 0, 0)
-
-
-
-class OtherTasksWidget(QtGui.QWidget):
-	def __init__(self, parent):
-		super(OtherTasksWidget, self).__init__(parent)
-		from . import _OTHER_TASKS
-		from .ui import add_task_row_ui
-		self.ui = add_task_row_ui.Ui_Form()
-		self.ui.setupUi(self)
-		for task in _OTHER_TASKS:
-			self.ui.SelectTaskCombo.addItem(task)
 
 
 def show(filters=None, parent=None, standalone=True, splashscreen=None):

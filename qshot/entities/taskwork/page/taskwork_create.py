@@ -118,9 +118,9 @@ class MegaNiceGui(object):
 				with qtw.VBoxLayout() as lay:
 					if LABELS_ABOVE:
 						qtw.Label('')
-					self.addButton = qtw.PushButton('Add Task',
-					                                #styleSheet = colorconf.BUTTON_CSS['grey'],
-					                                width = 45,
+					self.addButton = qtw.PushButton(' Add Task ',
+					                                styleSheet = colorconf.BUTTON_CSS['blue'],
+					                                width = 75,
 					                                clicked=lambda: parent._addTaskClicked())
 
 			from qshot.qt.widgets.separator import Separator
