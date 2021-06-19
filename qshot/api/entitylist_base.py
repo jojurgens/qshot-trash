@@ -1090,7 +1090,7 @@ class EntityList(_List_BaseClass, _basebase):
 		result = []
 		for key, entry in data_sorted:
 			result.append(entry)
-			#_qshot.RAISE_HELL('SORT_FIELD/defaultSortColumn')
+			sortColumn = 'defaultSortColumn' if _qshot._QGRID_SORTING else 'SORT_FIELD'
 			entry['SORT_FIELD'] = key
 
 		if in_place:

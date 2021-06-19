@@ -23,7 +23,7 @@ DATA = [{'value1': 'a', 'value2': '1', '_thumbnail': None},
         ]
 
 for i, row in enumerate(DATA):
-	row['SORT_FIELD'] = '%s/%s' % (row['value1'],row['value2'])
+	row['customSort'] = '%s/%s' % (row['value1'],row['value2'])
 	row['id'] = str(i)
 
 
@@ -39,9 +39,8 @@ if __name__=='__main__':
 		              lazy = False,
 		              objectName2018 = 'QGridDemo-Grouping-simple',
 	                  clearSettings = True,
-	                  sort2016 = 'value1',
-	                  defaultGrouping = [{'column': u'value1'}],
-		              columnConfig = [{'code': 'value1'},
+	                  defaultSortColumn = ['value1', 'descending'],
+	                  columnConfig = [{'code': 'value1'},
 	                                  {'code': 'value2'}])
 
 	dialog = QtGui.QDialog()

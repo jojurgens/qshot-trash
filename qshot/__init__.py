@@ -42,7 +42,8 @@ del _startup
 # ==============================================================================
 
 _PY3 = _sys.version_info.major==3
-_QGRID = 2
+_QGRID = 3 if DEBUGMODE else 2
+_QGRID_SORTING = True
 _QGRID_ENTITY = True
 _NOCOMMIT = False
 _BREAKPOINT = True

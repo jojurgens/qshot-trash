@@ -67,14 +67,11 @@ class Controller(QtCore.QObject):
 		         # grid config
 		         acceptDropXXX = False,
 		         enableDragXXX =  False,
-				 acceptEntityDrop = None,
+				 acceptEntityDrop = None, # What kind of entity types can be dropped into various pages
 
 	             overrideSavedGrouping = False, # grouping branch only
 	             defaultGrouping = None,
-
-	             sort2016 = None,
-	             defaultSorting = None,
-
+	             defaultSortColumn = None,
 				 showCustomColumns = False,
 
 	             instaLoadThumbnails   = False,
@@ -107,7 +104,12 @@ class Controller(QtCore.QObject):
 	             logName = '',
 	             **swallow
 		         ):
+		"""
+		defaultSorting - tuple of (columnName, asc/desc) or just column name.
+		This is used if no sort column has been saved to preferences
 
+		showSwitchWidget - Show the toolbar buttons for selecting grid view, sorting etc
+		"""
 		self.__log.debug('Init Grid controller (%s)' % objectName2018)
 		if qshot.DEBUGMODE: self.DICT = self.__dict__
 		super(Controller, self).__init__(parent)
@@ -160,8 +162,7 @@ class Controller(QtCore.QObject):
 
 		    #'grouping2016': grouping2016,
 		    'defaultGrouping': defaultGrouping,
-		    'sort2016': sort2016,
-		    'defaultSorting': defaultSorting,
+		    'defaultSortColumn': defaultSortColumn,
 
 		    'config_page':config_page,
 		    'focusShit':  focusShit,
@@ -419,7 +420,7 @@ class Controller(QtCore.QObject):
 			isinstance(DATA, _qgrid_data.DisplayData)
 			self._onDisplayDataBuilt(DATA)
 		if highlight:
-			self._log.warn('Controller.load() - not implemented: highlight')
+			self.__log.warn('Controller.load() - not implemented: highlight')
 		if slectRows:
 			self.viewManager.selectRowsById(slectRows, scrollTo=scrollTo)
 	_loadGrid = lambda slf, *x, **xx: slf.load(secret='3e12er2r', *x, **xx)
@@ -545,7 +546,7 @@ class Controller(QtCore.QObject):
 		# populated grid, use GridLoader.load17(), which will do the actual
 		# database query and then pass the results to here
 		# FixMe: Clear cache -- FixMeMeMe - does it really have to be the complete data?
-		self._log.debug('updateRows (%i entities), caller: %s' % (len(rowData), caller))
+		self.__log.debug('updateRows (%i entities), caller: %s' % (len(rowData), caller))
 
 		if emitSelectionChanged is not None:
 			qshot.RAISE_HELL('okay this is used')
@@ -651,43 +652,78 @@ class Controller(QtCore.QObject):
 	def __GROUPING_SORTING________________________(x): pass
 
 	def getSort(self):
-		self.__log.nag('%s - Get sort' % self._logName)
 		if hasattr(self, 'MODEL'):
 			self.__log.nag('%s - Get sort 1' % self._logName)
 			return self.MODEL.modelSortConfig
 
-		if 'SORT_FIELD' in self.COLUMNS: # AHCK
-			self.__log.nag('%s - Get sort 2' % self._logName)
-			return {'name': 'SORT_FIELD',
-			        'num': self.COLUMNS.get('SORT_FIELD')['num'],
-			        'direction': Qt.AscendingOrder}
-
-		if self.savedSettings.sort2016:
+		config = None
+		if self.savedSettings.sortColumn:
 			self.__log.nag('%s - Get sort 3' % self._logName)
-			if 'direction' not in self.savedSettings.sort2016: # PySide2 issue
-				self.__log.warn('direction missing from saved sortConfig')
-				self.savedSettings.sort2016['direction'] = Qt.AscendingOrder
-			return self.savedSettings.sort2016
+			if 'direction' not in self.savedSettings.sortColumn:
+				qshot.RAISE_HELL('direction missing from saved sortConfig')
+				self.savedSettings.sortColumn['direction'] = Qt.AscendingOrder
+			#sortConfig['name'], sortConfig['direction'] =
+			config = self.savedSettings.sortColumn
+		elif self.gridConfig['defaultSortColumn']:
+			config = self.gridConfig['defaultSortColumn']
 		else:
-			for sortKey in ('code', 'name', 'Name'):
+			# No sorting saved or passed, figure out default sort
+			for sortKey in ('code', 'name', 'Name', 'id'):
 				if sortKey in self.COLUMNS.getColumnNames():
-					colnum = self.COLUMNS.get(sortKey)['num']
-					self.__log.debug('do initial model sort by %s/%i' % (sortKey,colnum))
-					return  {'name': sortKey,
-					         'num': self.COLUMNS.get(sortKey)['num'],
-					         'direction':Qt.AscendingOrder}
-		self.__log.nag('%s - Get sort 4' % self._logName)
-		return {'name':None,
-		        'num': 0,
-		        'direction': Qt.AscendingOrder}
+					config = sortKey
+
+		name = None
+		direction = Qt.AscendingOrder
+		if isinstance(config, dict):
+			name, direction = config['name'], config['direction']
+		elif isinstance(config, (list, tuple)):
+			if not isinstance(config[0], basestring):
+				raise TypeError('Sort config must be a column name, or a tuple of column name and direction')
+			name = config[0]
+			if config[1] == Qt.DescendingOrder:
+				direction = Qt.DescendingOrder
+			elif isinstance(config[1], basestring):
+				if config[1] .lower() in ('desc', 'descending', Qt.DescendingOrder):
+					direction = Qt.DescendingOrder
+			else:
+				raise TypeError('Sort config must be a column name, or a tuple of column name and direction')
+
+		elif config:
+			name = config
+		else:
+			# Try diferent altermnatives for what to sort on
+			for col in ('code', 'created_at', 'id'):
+				if col in self.COLUMNS.getColumnNames():
+					name = col
+					break
+			if not name:
+				# Other thing will fail if no sort column specified, so pick the first
+				# one that fits Just use whatever is the first column
+				for col in self.COLUMNS:
+					if not col.name.strip():
+						# Empty columns used for grid group spacing
+						continue
+					elif col.datatype in ('thumbnail', 'filmstrip'):
+						# Nope, not that
+						continue
+					else:
+						# Ok, just use whatever is available
+						name = col.name
+		config2 = {
+			'name': name,
+			'num': self.COLUMNS.get(name)['num'] if name else 0,
+			'direction': direction
+			}
+		return config2
+
+	# The QGrid grouping system is a disgustig mess, but we are leaving it
+	# untouched for a while, until we're 100% certain it's completely stable
 
 	def gridGrouping(self):
 		return self.grouping2018.groupConf18
 
-	# The QGrid grouping system is a disgustig mess, but we are leaving it
-	# untouched for a while, until we're 100% certain it's completely stable
-	# (it used to crash a lot up until July 2021). Once we feel it's safe, we'll
-	# refactor this whole thing big time"""
+	def refreshGrouping(self):
+		pass
 
 	def _setMultiGrouping(self, level, thing):
 		self.__log.debug('%s - Set multi grouping (%s, %s)' % (self._logName, level, thing))

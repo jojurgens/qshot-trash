@@ -5,15 +5,14 @@ import _bootstrap
 
 import qshot
 from qshot.qt import QtCore, QtGui
-from qshot.qgrid3 import Controller
 import qshot.icons2 as qicons
 from qshot import Path
 from qshot.lib.dicts import sdict
 from qshot.qt.color import Color2
+from qshot.qgrid3 import Controller
 
 class QgridDemoApp(qshot.core.Application):
 	pass
-
 
 if __name__=='__main__':
 	qapp = QtGui.QApplication([])

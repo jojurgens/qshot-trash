@@ -27,11 +27,11 @@ if __name__=='__main__':
 	app = qshot.core.Application(id_2018=['QgridDemos','Demo/qgrid_datasetters'])
 	grid = Controller(None,
 	                  APPX = app,
-		              objectName2018 = 'qgrid_datasetters',
-	                  sort2016 = 'c',
-		              columnConfig = [{'code': 'id', 'datatype': 'int'},
-	                                  {'code': 'a', 'datatype': 'str', 'width': 230},
-	                                  {'code': 'b', 'datatype': 'str'}])
+	                  objectName2018 = 'qgrid_datasetters',
+	                  defaultSortColumn = 'id',
+	                  columnConfig = [{'code': 'id',   'datatype': 'int'},
+	                                  {'code': 'time', 'datatype': 'float', 'width': 100},
+	                                  {'code': 'date', 'datatype': 'int'}])
 	tm = time.time()
 	grid._loadGrid(DATA)
 	print 'grid.load in {0:.2f} sec'.format(time.time()-tm)
