@@ -30,8 +30,11 @@ def sync_table(dry_run=DRY_RUN):
 
 	changes = []
 	for fh in fmhours:
+		fh.update({
+		    "username": fh['employee']['nickname'],
+		    'fm': fh['id']})
+
 		if fh['id'] in qhours:
-			#continue
 			qh = qhours[fh['id']]
 			record_changes = {}
 			for k, v in fh.items():
@@ -39,7 +42,7 @@ def sync_table(dry_run=DRY_RUN):
 					print('   set ', k, qh[k], '>', v)
 					record_changes[k] = v
 			if record_changes:
-				changes.append((qh.id, 'update', record_changes))
+				changes.append((qh.fm, 'update', record_changes))
 		else:
 			print('Add record for row {id}: {employee[nickname]}, {project_name}, {activity_label}'.format(**fh))
 			data = {k: v for k, v in fh.items()

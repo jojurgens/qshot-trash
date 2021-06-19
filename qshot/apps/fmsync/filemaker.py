@@ -232,6 +232,7 @@ def normalize_hours(filters=None, qshot_activities=False, filter_days=False, use
 			comment = (row['sheet_day_%i_text' % d] or '').strip()
 			if hours or comment:
 				data = {
+					'entity_type':      'QoreEntry',
 					'fm':                row['id'],
 					'code':              row['code'],
 					'date':              dt.date(row['sheet_year'], row['sheet_month'], d),

@@ -160,7 +160,7 @@ if 1:
 			import qshot.entities.computer.page.computer_load as computer_load
 			result = computer_load.load(filters, query_name=query_name)
 
-		elif entity_type=='Work' and filters.get('FILEMAKER_SHITHACK'):
+		elif entity_type=='Work':# and filters.get('FILEMAKER_SHITHACK'):
 			shithack = get_fmhours_normalized(filters)
 			return shithack
 
@@ -205,12 +205,16 @@ def get_fmhours_normalized(filters):
 					shitfuck[2] = [x['fm'] for x in fm_id_hack]
 
 	import qshot.apps.fmsync.filemaker as fm
-	shithack = fm.normalize_hours(filters.get('conditions'),
-	                              use_test_db=filters.get('use_test_db', False),
-	                              filter_days=filters.get('filter_days'))
-	for shit in shithack:
-		shit['id'] = shit['fm']
-	return shithack
+	args = {
+	    'filters': filters.get('conditions'),
+	    'use_test_db': filters.get('FILEMAKER_SHITHACK', False),
+	    'filter_days': filters.get('filter_days')
+	}
+	hours = fm.normalize_hours(**args)
+	for hr in hours:
+		hr['id'] = hr['fm'] + (hr['day'] / 100)
+		#hr['id'] = (hr['fm'] * 100000) + hr['day']
+	return hours
 
 
 def get_dbconfig(filters):

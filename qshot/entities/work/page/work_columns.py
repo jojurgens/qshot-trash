@@ -11,6 +11,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		auditing = {'hidden': True, 'columnGroup': 'Auditing'}
 		qclock = gridConfig.get('showingInQClock', False)
 		self._columns_config = [
+			# code               name                 dtype       editable hidden/config
 			('id',               '',                  'id',       False,   qclock),
 			('fm',               '',                  'id',       False,   qclock),
 			('code',               '',                'str',      False,   True),
