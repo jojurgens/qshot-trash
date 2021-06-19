@@ -761,7 +761,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		elif what in ('after_take_edited',
 					  'after_shoot_finished','after_shoot_approved'):
 			page = self.pageManager.currentPage()
-			page.reloadWholeShit()
+			page.reloadGridFromPage(emit_selection_changed=True)
 
 		elif what=='runClickTest':
 			self.gui._toggleClickTestWidget(True)
@@ -873,7 +873,7 @@ class PageLoader(object):
 		if reloadScripts:
 			import qshot.core.support
 			qshot.core.support.reload_scripts()
-		self.w.currentPage().reloadWholeShit()
+		self.w.currentPage().reloadGridFromPage(emit_selection_changed=True)
 
 	def setDirtyPage(self, page_type, projectname):
 		"""

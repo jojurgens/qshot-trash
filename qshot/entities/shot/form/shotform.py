@@ -268,7 +268,7 @@ class Details(_shotform_base.Details):
 	# this needs major refactor
 	def _load_shot_grid(self, currentRows, daddyGrid_currentFilters,
 	                    caller='', force=True):
-		"""Called from EntityPage._onDataLoaded (when Controller emits
+		"""Called from EntityPage.finishedLoadingGrid (when Controller emits
 		``signal_dataLoaded``. Copies the data in mainTab's grid and applies it to
 		entityForm's grid"""
 		self._log.info('LOAD ENTITYFORM\'S GRID')

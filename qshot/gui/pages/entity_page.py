@@ -27,7 +27,8 @@ from qshot.lib.dicts import sdict
 import qshot.gui.menus
 import qshot.gui.pages.page_config
 import _stuff as _stuff
-import entity_page_gui as entity_page_gui
+import entity_page_gui
+import entity_grid
 import entity_grid_save_refactor
 
 from qshot import loggers
@@ -45,7 +46,9 @@ class LoadManager(object):
 
 	def __init__(self, page):
 		self.page = page
+		# Navigation helpers
 		isinstance(self.page, EntityPage)
+		#isinstance(self.page.pageGrid, entity_grid_save_refactor.LOADER
 
 		self.PAGEDADDY = page
 		self.pageConfig = self.page.config_page
@@ -303,7 +306,7 @@ class EntityPage(object):
 		self.GUI.buildGui()
 
 		self.pageGrid = self.GUI.guiGrid
-		assert isinstance(self.pageGrid, qgrid_controller.Controller)
+		assert isinstance(self.pageGrid, entity_grid.PageGrid)
 
 		self.toolBar = self.GUI.toolBar
 		self.sub_tabs = self.GUI.sub_tabs
@@ -397,15 +400,35 @@ class EntityPage(object):
 		isinstance(updater, GridInject) # navigation helper
 		updater.updateRows(**args)
 
-	def reloadWholeShit(self):
-		"""Reload grid and sub tabs. I think this is implemented in a million ways,
-		let's try to make a single function for it"""
-		self.loadManager.managerReload(emit_selection_changed=True)
-		self.afterGridSelectionChangedSlot
+	def reloadGridFromPage(self, caller='',
+	                       clear = False,
+	                       filters = None,
+	                       force_load = None, # decrepating
+	                       include_ids = None,
+	                       select_rows = None,
+	                       busyCursor = True,
+	                       emit_selection_changed = False):
+		"""
+		Unless filters passed, this will do a straight reload with the current filters
+		in order to get filters over again, call self.sidebar.getSidebarFilters()
+		"""
+		args = locals().copy(); del args['self']
 
-	def reloadGridFromPage(self, *args, **kwargs):
-		self.loadManager.managerReload(*args, **kwargs)
+		# This will call the following:
+		import entity_grid_load
+		__helper = [
+		    self.loadManager.managerReload,
+		    LoadManager.managerReload,
+		    # LoadManager.managerReload calls:
+		    self.pageGrid.LOADER.reload17,
+		    entity_grid_load.GridLoader.reload17
+		]
+		self.loadManager.managerReload(**args)
 
+		# Once load is done, finishedLoadingGrid will be called. This reselects
+		# any still visible rows, which then causes grid.views.currentView._emitSelectionChange
+		# to be emitted. When that happens, self.loadSubtabs gets called, which
+		# ensures all visible subpanels are reloaded as well
 
 	def finishedLoadingGrid(self):
 		if self.pageGrid.sourceData() != self.ENTITY_LIST2:
