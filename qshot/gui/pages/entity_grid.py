@@ -45,9 +45,9 @@ class PageGrid(qgrid.Controller):
 		assert (isinstance(APPX, qshot.core.application.Application)
 		        or any([x in str(APPX) for x in ('PublishApp', 'QcutApp', 'QshotApp', 'QClock')]))
 
-		# The methods in GridInject really belong to the main PageGrid class, but we
+		# The methods in GridUpdater really belong to the main PageGrid class, but we
 		# keep them in a separate class for the time being
-		self.gridUpdater = GridInject(self)
+		self.gridUpdater = GridUpdater(self)
 
 		# can we deprecate any of these?
 		self.gridConfig = gridConfig
@@ -151,24 +151,7 @@ class PageGrid(qgrid.Controller):
 	def view3(self):
 		return self.viewManager.currentView
 
-	def scrollToById(self, ids):
-		self._log.debug('%s - Scroll to id %s' % (self.__name__, ids))
-		if isinstance(ids, (int, long)):
-			ids = [ids]
-		scrollToIndex = None
-		# todo: try to do this on first AND last row
-		# todo: Have a Controller.ensureVisible() method
-		for index in self.view3().getIndexes('PageGrid.scrollToById'): # index = self.view2().getIndexes()[0]
-			item = index.internalPointer()
-			if item.isGroupingRow:
-				continue
-			id = item.itemRowSourceData['id']
-			if id==ids[0]:
-				scrollToIndex = index
-				break
-		if scrollToIndex:
-			self.view3().scrollTo(scrollToIndex, QtGui.QAbstractItemView.EnsureVisible)
-
+	# reloadReactor  - deleted scrollToById
 	def _debug_info(self):
 		errlog = {'ERRLOG:current_filters': self.LOADER._currentFilters,
 		          'ERRLOG:entitylist': [x.get('ID') for x in self.ENTITY_LIST2],
@@ -179,44 +162,13 @@ class PageGrid(qgrid.Controller):
 		          'ERRLOG:view': self.view2()}
 		return errlog
 
-	def _gridUpdateRows(self, *args, **kwargs):
-		# Placeholder for compatibility with crashy updateRows branch
-		self.gridUpdater.updateRows(*args, **kwargs)
 
-
-class GridInject(object):
-	_log = loggers.getLogger('qshot.LOADING.GridInject')
+class GridUpdater(object):
+	_log = loggers.getLogger('qshot.LOADING.GridUpdater')
 	def __init__(self, grid):
 		self.daddyGrid = grid
 
-	def insertGridRows(self, rows, scrollTo=True, highlight=0, selectRows=True):#, selectRows=False, highlight=0):
-		# This really belongs to Controller, but various issues with grid having to
-		# have loaded first and so on.
-		self._log.notice('')
-
-		if not isinstance(rows, (list,tuple)):
-			raise TypeError('39238: Expected list')
-
-		if not all([type(x) is type(rows[0]) for x in rows]):
-			raise TypeError('Elements of rows have different types')
-
-		if any([isinstance(x, dict) for x in rows]):
-			if qshot._QGRID_ENTITY:
-				# by default, row data is just list of dicts. But we support
-				# EntityList as well
-				import qshot.api.entitylist as entitylist # lazy import
-				rows = [entitylist.dict_to_entity(x['entity_type'], x) for x in rows]
-
-		ids = [x['id'] for x in rows]
-		if selectRows is True:
-			selectRows = ids
-		self.daddyGrid.LOADER.fillGrid(rows, inject=True, caller='PageGrid.insertGridRows',
-		                          emit_selection_changed=True, highlight=highlight,
-		                          selectRows=selectRows)
-
-		if scrollTo:
-			self.daddyGrid.scrollToById(ids[0])
-		self.daddyGrid.model().layoutChanged.emit()
+	# reloadReactor - deleted insertGridRows
 
 	def _updateChildTasks(self, tasks):
 		"""
@@ -249,40 +201,7 @@ class GridInject(object):
 				row[qshot.RELX+'tasks'].append(newtask)
 			row._rowCachedAttributes18.clear()
 
-	def updateRows(self, updatedEntities, highlight=False,
-	               caller='', destroyCache=True, blockSignals=False):
-		"""
-		Applies updated data from list of records to corresponding rows.
-		Records that aren't already displayed are ignored. Only columns
-		specified in each ``updatedEntities`` entry ar modified - the rest
-		are left untouched.
-
-		[{'entity_type': 'Shot', 'id': 28272, 'title': 'Foo'},
-		 {'entity_type': 'Shot', 'id': 28277, 'title': 'Barf'}]
-		 """
-		if caller not in ('GridLoader.injectAssets_callback',
-						  'PageGrid.onDataChanged',
-						  'save_refactor.GRID_onDataChanged',
-						  'save_refactor._disgustingCustomColumnHack',
-						  'shot_actions.addAssets',
-						  'slate.Page.slateUpdated',
-						  'slate.Page.takeUpdated',
-						  'qclock._modelDataEdited',
-						  'saveTask2018'):
-			qshot.RAISE_HELL('updateRows')
-
-		if not isinstance(updatedEntities, (list, tuple)):
-			updatedEntities = [updatedEntities]
-		for ent in updatedEntities:
-			for k, v in ent.items():
-				if k in ('tasks', 'assets'):
-					# api.EntityList stupidity hack
-					ent[qshot.RELX+k] = ent.pop(k)
-					qshot.RAISE_HELL('TASKS/ASSETS')
-
-		self._log.debug('updateRows (%i entities), caller: %s' % (len(updatedEntities), caller))
-		self.daddyGrid.DATA.updateRows(updatedEntities)
-
+	# reloadReactor - deleted updateRows	
 	def updateThumbnail(self, id, thumbnail):
 		row = {'id': id}
 		if isinstance(thumbnail, basestring):
@@ -291,15 +210,19 @@ class GridInject(object):
 		else:
 			row['_thumbnail'] = str(thumbnail)
 			row['thumbnail'] = thumbnail
-
+		# reloadReactor
+		# self.daddyGrid._updateRowsOnController([row]) # pretty much only use of this method on Controller
 		self.daddyGrid.VIEW.delegates['thumbnail']._loadedPixmaps.clear()
-
-		from qshot.qgrid.config import CRASHY
+		
+		# reloadReactor from dev:
+		"""
+		from qshot.qgrid2.config import CRASHY
 		if CRASHY.deprecateInjectGrid:
 			self.daddyGrid.LOADER.reload17()
 		else:
 			self.daddyGrid._updateRowsOnController([row]) # pretty much only use of this method on Controller
 			self.daddyGrid.VIEW.delegates['thumbnail']._loadedPixmaps.clear()
+		"""
 
 	def injectColumn2017(self, key, new_data, caller, highlight=NotImplemented):
 		"""
@@ -333,8 +256,27 @@ class GridInject(object):
 			key = qshot.RELX+key
 		for id, value in new_data.items():
 			dataNewStyle.append({'id': id, key: value})
-		self.daddyGrid.DATA.updateRows(dataNewStyle, secret='skdjksjd')
+		self.daddyGrid.DATA._dataUpdateRows(dataNewStyle)
 		return
+
+	## # reloadReactor - Deleted GridUpdater.__injectColumn2017_OLD_STYLE()
+	##  last seen in a74e5548fc3f0e7fb499d387faa53d1e68632af3 - last changed May 2018
+
+
+	##def destroyCache(self, column, ids):#, load_id=None, highlight=False):
+	##	"""
+	##	Destroy the cached value for given column. This is useful for columns
+	##	whose displayed value are a combination of other columns (for example
+	##	version summary). When the values change in the source columns, the
+	##	,display value for the summary column needs to be recalculated. Deleting
+	##	the cache forces it to be re-evaluated.
+	##	"""
+	##	for row in self.daddyGrid.DATA.gridRows18:
+	##		if row['id'] in ids and row._rowCachedAttributes18:
+	##			# If any of the columns being injected are already stored as
+	##			# cached attributes (on task columns, for example), remove them
+	##			# so that they are set again with the new data
+	##			row._rowCachedAttributes18.pop(column, None)
 
 	def _debug_info(self):
 		return {'ERRLOG': 'not implemented'}

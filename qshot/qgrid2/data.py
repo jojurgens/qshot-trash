@@ -297,6 +297,7 @@ class DisplayData(_dataClass):
 		if CRASHY.dataEmitLayoutChanged:
 			self.emitLayoutChanged.emit()
 		return newRows, existingRows
+	_dataUpdateRows = updateRows
 
 	_dataUpdateRows = lambda slf, *x, **xx: slf.updateRows(secret='skdjkdj', *x, **xx)
 

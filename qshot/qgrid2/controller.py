@@ -518,70 +518,38 @@ class Controller(QtCore.QObject):
 		if _qgrid_config.VERY_BIG_TOOLTIP:
 			self.viewManager._setDebugToolTip()
 
-	def updateRows(self, rowData, insertNew=False,
-				   selectNewRows=True, scrollToNewRows=True,
-				   highlight=False, emitSelectionChanged=None, caller='', secret=None):
+	# reloadReactor	
+	# This shit method here is just totally deprecated, as it causes a bunch of crashing.
+	# We are removng it in another branch, so for now, all calls to it have been removed
+	'''
+	def updateRows(self, rowData, insertNew=False, selectNewRows=True, scrollToNewRows=True,
+				   highlight=False, caller='', emitSelectionChanged=None):
 		"""
-		Applies values from list of row data to corresponding grid rows.
+		Applies updated data from list of row data to corresponding grid rows.
 		Rows that aren't already displayed are inserted if ``insertNew` is True.
 		Only columns specified in each ``rowData`` entry are modified - the rest
 		are left untouched.
 		"""
-		if not secret:
-			qshot.RAISE_HELL('Dont call Rowdata.update directly')
+		self._log.debug('updateRows (%i entities), caller: %s' % (len(rowData), caller))
+
 		if emitSelectionChanged is not None:
 			qshot.RAISE_HELL('okay this is used')
-
-		# navigation helpers...
-		from .data import RowDataX, DisplayData
-		Controller.updateRows, Controller._gridUpdateRows
-		RowDataX.update, RowDataX._rowDataUpdate
-		DisplayData.updateRows, DisplayData._dataUpdateRows
-		# ..................................................
-
-		print('reloadRefactor updateRows')
-		# The row data passed here must be the complete data, so in order to
-		# fetch data from the database and add the results to an already
-		# populated grid, use GridLoader.load17(), which will do the actual
-		# database query and then passs the results to here
-		# FixMe: Clear cache -- FixMeMeMe - does it really have to be the complete data?
-		self.__log.debug('updateRows (%i entities), caller: %s' % (len(rowData), caller))
-
-		if not isinstance(rowData, (list, tuple)) and 'entitylist' not in str(type(rowData)):
+		if not self.DATA:
+			raise Exception('No data loaded')
+		if not isinstance(rowData, (list, tuple)):
 			rowData = [rowData]
 
-		if not self.DATA:
-			# Hmm... DisplayData isn't set when grid is empty - like when
-			# no filters matched - which causes problems when we add new rows
-			if not insertNew:
-				raise qshot.exc.ArgumentError('Found no matching rows to update'
-											  '- try passing `insertNew=True`')
-			else:
-				self.load(rowData)
-				return
-
-		#currentSelection = [x['id'] for x in self.selectedData()]
 		newRows, existingRows = self.DATA._dataUpdateRows(rowData, insertNew=insertNew)
-##		modelEmit = True
-		if newRows and CRASHY.refreshModelAfterUpdate:
-			# Force a reload of the grid model. We kind'a don't need to do this,
-			# but might get issues with sorting and grouping otherwise
-			self._onDisplayDataBuilt(self.DATA)
-		else:
-			self.MODEL.layoutChanged.emit()
-
 		if newRows:
+			self._onDisplayDataBuilt(self.DATA)
 			ids = [x['id'] for x in newRows]
-			if selectNewRows:
-				self.viewManager.selectRowsById(ids, emitSelectionChanged) # highlight, highlightColor
+			self.viewManager.selectRowsById(ids, emitSelectionChanged is not False)
 			if scrollToNewRows:
 				self.viewManager.scrollToById(ids)
-		#if not newRows
 
-	_gridUpdateRows = lambda slf, *x, **xx: slf.updateRows(secret='skdjkdj', *x, **xx)
-	assert qshot.constants.QGRID_UPDATEROWS
-
+	_gridUpdateRows = updateRows
 	'''
+
 	def _updateRowsOnControllerDEPRECATED(self, rows, insertNew=False, refreshModel=True):
 		"""Not much used - pretty much only when adding thumbnails"""
 		if CRASHY.deprecateInjectGrid:
@@ -597,7 +565,7 @@ class Controller(QtCore.QObject):
 			else:
 				self._loadGrid(rows)
 				return
-		new, updated = self.DATA._dataUpdateRows(rows, insertNew)
+		new, updated = self.DATA._dataUpdateRows(rows, insertNew) # reloadReactor
 		# For rows that exist in grid, inject passed data into each row's source data.
 		# For missing rows, add them to sourceData if `insertNew` is True, or
 		#raise an exception. Matching is done on the id column
@@ -610,7 +578,7 @@ class Controller(QtCore.QObject):
 											highlight=1, highlightColor=None)
 		else:
 			self.MODEL.layoutChanged.emit()
-	'''
+	_updateRowsOnControllerDEPRECATED = _updateRowsOnController
 
 	def clearSelection(self, focusedOnly=False, secret=''):
 		if not secret: qshot.RAISE_HELL('Controller.clearSelection')

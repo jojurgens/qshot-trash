@@ -37,9 +37,32 @@ class Page(entity_page.EntityPage):
 							% (slected['username'], slected['date'].strftime('%B %d'))))
 		elif what=='created_taskwork':
 			ids = [x['id'] for x in args['work']]
-			self.reloadGridFromPage(include_ids = ids,
-									select_rows = ids)
-			self.pageGrid.scrollToById(ids)
+			if not self.ENTITY_LIST2:# reloadReactor
+				self.reloadGridFromPage(include_ids=ids, 
+										select_rows=ids)# reloadReactor
+			else:
+				self.pageGrid._gridUpdateRows(args['work'], insertNew=True, 
+											  caller='TaskWork.'+what)# reloadReactor
+				###except AttributeError:
+				###	try:
+				###		self._updateGridRowsFromPage([args['work']],
+				###									 caller='TaskWork.'+what)
+				###	except:
+				###		# A whole bunch of incompatibility issues that we'll deal
+				###		# with when everything else is stable
+				###		self.reloadGridFromPage(include_ids=ids,
+				###								select_rows=ids)
+				##if args['new']:
+				##	# Temp fix for refreshing model after inserting or updating row
+				##	self.pageGrid._onDisplayDataBuilt(self.pageGrid.DATA)
+				# reloadReactor
+				"""
+				self.reloadGridFromPage(include_ids = ids,
+										select_rows = ids)
+				self.pageGrid.scrollToById(ids)
+				"""
+				##self.pageGrid.scrollToById(ids)
+				##self.pageGrid._slectRowsById(ids, emitSelectionChanged=True)
 		else:
 			super(Page, self)._command_delegator(what, args)
 
