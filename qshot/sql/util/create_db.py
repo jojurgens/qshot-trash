@@ -12,7 +12,7 @@ if __name__=='__main__':
 	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
-sys.argv.extend(['-database', URL_ROOT+'_dev'])
+sys.argv.extend(['-database', URL_ROOT])
 
 import qshot
 import sqlalchemy

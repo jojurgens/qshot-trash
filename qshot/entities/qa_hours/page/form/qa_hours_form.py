@@ -44,7 +44,7 @@ class FormWidget(entity_form.FormWidget):
 			if ' ' in k:
 				k = k.replace(' ', '_')
 				values[k] = v
-			if 'sheet_day' in k and 'text' not in k:
+			if 'sheet_day_' in k and 'text' not in k:
 				if v:
 					self.widgets[k].setStyleSheet('')
 				else:
