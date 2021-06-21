@@ -274,7 +274,7 @@ class SyncRow(object):
 
 	def diff(self):
 		day_hour_column = 'sheet_day_%i' % self.date.day
-		day_comment_column = 'sheet_day_%i text' % self.date.day
+		day_comment_column = 'sheet_day_%i_text' % self.date.day
 		fm_hour_row = self.fm.hours_row or {}
 
 		diff = {

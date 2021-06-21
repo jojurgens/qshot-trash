@@ -2228,7 +2228,7 @@ for i in range(1, 32):
 	column = sq.Column('sheet_day_%i' % i, DECIMAL(11, 2))
 	setattr(Qa_hours, 'sheet_day_%i'%i, column)
 
-	column = sq.Column('sheet_day_%i text' % i, sq.Text)
+	column = sq.Column('sheet_day_%i_text' % i, sq.Text)
 	setattr(Qa_hours, 'sheet_day_%i_text'%i, column)
 
 	##column = sq.Column('sheet_day_%i flag' % i, INTEGER(11))
