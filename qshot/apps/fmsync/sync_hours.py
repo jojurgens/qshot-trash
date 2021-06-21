@@ -273,8 +273,8 @@ class SyncRow(object):
 			return 'No change on %s' % self
 
 	def diff(self):
-		day_hour_column = 'sheet_day %i' % self.date.day
-		day_comment_column = 'sheet_day %i text' % self.date.day
+		day_hour_column = 'sheet_day_%i' % self.date.day
+		day_comment_column = 'sheet_day_%i text' % self.date.day
 		fm_hour_row = self.fm.hours_row or {}
 
 		diff = {
@@ -488,12 +488,12 @@ class FilemakerData(object):
 
 	def update_row(self, hours=None, comment=None):
 		if hours and comment:
-			columns = (u"`sheet_day {day}` = {hours},"
-					   u"`sheet_day {day} text` = '{comment}'")
+			columns = (u"`sheet_day_{day}` = {hours},"
+					   u"`sheet_day_{day}_text` = '{comment}'")
 		elif hours:
-			columns = u"`sheet_day {day}` = {hours}"
+			columns = u"`sheet_day_{day}` = {hours}"
 		elif comment:
-			columns = u"`sheet_day {day} text` = '{comment}'"
+			columns = u"`sheet_day_{day}_text` = '{comment}'"
 		else:
 			qshot.RAISE_HELL('Nothing to do here')
 		columns = columns.format(day=self.date.day, hours=hours, comment=comment)
@@ -559,9 +559,9 @@ def save_activity(syncrow, report_text):
 			},
 		'fm_hours_row': {
 			'id': hr['id'],
-			'hours': dict((d, float(hr['sheet_day %i' % d]))
+			'hours': dict((d, float(hr['sheet_day_%i' % d]))
 						   for d in range(1, 32)
-						   if hr['sheet_day %i' % d])
+						   if hr['sheet_day_%i' % d])
 			},
 		'diff': diff
 		}

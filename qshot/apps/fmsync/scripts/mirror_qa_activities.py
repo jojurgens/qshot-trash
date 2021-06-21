@@ -32,7 +32,7 @@ def sync_table():
 
 	#missing_columns = []
 	#for col in sorted(fmactivities[0]):
-	#	if col not in qactivities.values()[0].DATA and not col.startswith('sheet_day'):
+	#	if col not in qactivities.values()[0].DATA and not col.startswith('sheet_day_'):
 	#		missing_columns.append(col)
 	#if missing_columns:
 	#	print('New columns missing inQshot cache table: %s' % missing_columns)
