@@ -274,7 +274,7 @@ class SyncRow(object):
 
 	def diff(self):
 		day_hour_column = 'sheet_day_%i' % self.date.day
-		day_comment_column = 'sheet_day_%i text' % self.date.day
+		day_comment_column = 'sheet_day_%i_text' % self.date.day
 		fm_hour_row = self.fm.hours_row or {}
 
 		diff = {
@@ -504,6 +504,7 @@ class FilemakerData(object):
 			print('DRY RUN: {0}\n{1}\n'.format('-'*100, statement))
 		else:
 			execute_fm_query(statement, commit=True)
+			qshot._BREAKPOINT
 
 def _key(tw):
 	key = [typ(tw[k]) for typ, k in ((int, 'project_id'),

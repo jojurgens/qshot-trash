@@ -207,7 +207,7 @@ def get_fmhours_normalized(filters):
 	import qshot.apps.fmsync.filemaker as fm
 	args = {
 	    'filters': filters.get('conditions'),
-	    'use_test_db': filters.get('FILEMAKER_SHITHACK', False),
+	    'use_test_db': filters.get('use_test_db', False),
 	    'filter_days': filters.get('filter_days')
 	}
 	hours = fm.normalize_hours(**args)

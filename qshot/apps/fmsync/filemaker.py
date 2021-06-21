@@ -92,7 +92,6 @@ def connect_fm():
 	return CONNECTION
 
 
-
 def execute_fm_query(querystr, commit=False, use_default_connection=True,
 					 use_test_db=False, quiet=False):
 	tm = time.time()
@@ -118,7 +117,8 @@ def execute_fm_query(querystr, commit=False, use_default_connection=True,
 
 	try:
 		cursor.execute(querystr)
-	except MySQLdb.OperationalError:
+	except (MySQLdb.OperationalError, MySQLdb.InterfaceError) as err:
+		# Suddenly got InterfaceError on 'SELECT * FROM qa_projects WHERE id=142'
 		connect_fm()
 		cursor = CURSOR
 		connection = CONNECTION

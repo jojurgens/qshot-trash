@@ -149,7 +149,7 @@ class QClockWindow(QtGui.QMainWindow):
 		from qshot.qt.widgets.dialogs import TextDialog, showTraceback
 		from qshot.apps.fmsync.sync_hours import ShitShakerSync
 
-		total = sum([(t['hours'] or 0) for t in self.page.ENTITY_LIST2])
+		total = sum([(t['hours'] or 0) for t in self.taskFrame.page.ENTITY_LIST2])
 		if total >= 9:
 			reply = QtGui.QMessageBox.question(self,
 											   'Working too hard?',

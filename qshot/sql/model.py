@@ -2204,7 +2204,6 @@ class SchemaColumnDefault(Base, DeclarativeBase, _b.ProjectLink_mixin):
 	values      = sq.Column(sq.Text)
 
 
-
 class Qa_activities(Base, DeclarativeBase):
 	__tablename__ = 'Qa_activities'
 
@@ -2217,14 +2216,14 @@ class Qa_activities(Base, DeclarativeBase):
 	Number              = sq.Column(sq.Integer)
 	#Starting_date       = sq.Column('Starting date', Date, comment=u'Not used in any part yet')
 	#Ending_date         = sq.Column('Ending date', Date, comment=u'Not used in any part yet')
-	Billable            = sq.Column(INTEGER(11))
-	ended_task          = sq.Column(INTEGER(11))
-	Hours               = sq.Column(INTEGER(11))
+	Billable            = sq.Column(sq.Integer)
+	ended_task          = sq.Column(sq.Integer)
+	Hours               = sq.Column(sq.Integer)
 	#Hours_price         = sq.Column('Hours price', sq.Integer, comment=u'deprecated')
 	#Hours_cost          = sq.Column('Hours cost', sq.Integer, comment=u'deprecated')
 	#Hours_total_fixed   = sq.Column('Hours total fixed', DECIMAL(11, 2), comment=u'Static field to store the hours of a project')
 	imported_hours      = sq.Column(DECIMAL(11, 2))
-	activitiesstudio_id = sq.Column(INTEGER(11))
+	activitiesstudio_id = sq.Column(sq.Integer)
 	description         = sq.Column(sq.String(64))
 	category_label      = sq.Column(sq.String(24))
 	label               = sq.Column(sq.String(64))
@@ -2269,10 +2268,10 @@ for i in range(1, 32):
 	column = sq.Column('sheet_day_%i' % i, DECIMAL(11, 2))
 	setattr(Qa_hours, 'sheet_day_%i'%i, column)
 
-	column = sq.Column('sheet_day_%i text' % i, sq.Text)
+	column = sq.Column('sheet_day_%i_text' % i, sq.Text)
 	setattr(Qa_hours, 'sheet_day_%i_text'%i, column)
 
-	##column = sq.Column('sheet_day_%i flag' % i, INTEGER(11))
+	##column = sq.Column('sheet_day_%i_flag' % i, sq.Integer)
 	##setattr(Qa_hours, 'sheet_day_%i_flag' % i, column)
 del i, column
 
