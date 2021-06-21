@@ -102,6 +102,23 @@ def GRID_onDataChanged(self, column, entities, value, caller='', highlight=False
 	# -------------------------------------------------------------------------
 
 	self._log.debug('%s - Tell app to save stuff on %s/%s' % (self._logName, entity_type, ids))
+
+
+
+
+	if entity_type=='QoreEntry':
+		# TOTAL HACK SHITBANG OH MY GOD
+		# Tempsolution for saving ours to FileMaker.
+		# This will all be refactored BUGTIME but we need it to work now
+		# 2021-06-21
+		from qshot.apps.fmsync import update_fm_activities
+		update_fm_activities.shitball(entities, column, value)
+		pg = self.appGrid.page()
+		pg.reloadGridFromPage()
+		return
+
+
+
 	result = self.appGrid.api.set_column_value(entity_type = entity_type,
 	                                           ids = ids,
 	                                           column = column,
