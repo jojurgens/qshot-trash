@@ -366,9 +366,25 @@ class WorkFrame(TaskWorkFrame):
 						 'conditions': [['sheet_employee_id', 'is', self._user['fm']],
 										['sheet_year', 'is', self._date.year],
 										['sheet_month', 'is', self._date.month],
-										['sheet_day_%i' % self._date.day, 'is_not', None],
-										],
-						 'operator': 'all'}]}}
+										{'conditions': [
+			                                ['sheet_day_%i' % self._date.day, 'is_not', (None, 0)],
+			                                ['sheet_day_%i_text' % self._date.day, 'is_not', (None, '')]],
+			                             'operator': 'any'
+			                             }],
+						 'operator': 'all',
+			             'HACK__DAY': self._date.day,
+			             'FILTERHACK2021':[
+			                 ['sheet_employee_id', 'is', self._user['fm']],
+			                 ['sheet_year', 'is', self._date.year],
+			                 ['sheet_month', 'is', self._date.month],
+			                 {'conditions': [
+			                     ['sheet_day_%i' % self._date.day, 'is', (None, 0)],
+			                     ['sheet_day_%i_text' % self._date.day, 'is', (None, '')]],
+			                  'operator': 'all'
+			                  }],
+						 'operator': 'all'
+			             }
+			        ]}}
 
 		self.page.loadManager.gigaLoad(filters)
 

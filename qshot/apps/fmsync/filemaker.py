@@ -207,7 +207,8 @@ def get_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None,
 	return fmhours2
 
 
-def normalize_hours(filters=None, qshot_activities=False, filter_days=False, use_test_db=False):
+def normalize_hours(filters=None, qshot_activities=False, filter_days=False,
+					use_test_db=False, show_all_activities=True):
 	"""
 	Get all qa_hours rows and normalize them into a list of dicts with
 	per-day entries
@@ -260,6 +261,53 @@ def normalize_hours(filters=None, qshot_activities=False, filter_days=False, use
 	##for row in migrate:
 	##	print(u'{month}-{day}: {fm_username} - {fm_project_name}/{fm_activity_label}'
 	##	      u' -- {hours}h   {comment}'.format(**row))
+
+	# Cheap shithack to show ALL activities in QClock gui - not just those for current day
+	# Will refactor this onec it works, but right now we need to focus on shipping
+	from copy import deepcopy
+	filters2 = filters['conditions'][0]['FILTERHACK2021']
+	cond2 = {
+		'conditions': [
+			{
+				'conditions': filters2,
+				'operator': 'all'
+			}
+		]
+	}
+
+	fm_hours2 = get_hours(cond2, qshot_activities=qshot_activities,
+						 use_test_db=use_test_db)
+
+	row_ids = [x['fm'] for x in migrate]
+	for row in fm_hours2:
+		if row['id'] not in row_ids:
+			day = filters['conditions'][0]['HACK__DAY']
+			data = {
+				'entity_type':      'QoreEntry',
+				'fm':                row['id'],
+				'code':              row['code'],
+				'date':              dt.date(row['sheet_year'],
+											 row['sheet_month'],
+											 day),
+				'year':              row['sheet_year'],
+				'month':             row['sheet_month'],
+				'day':               day,
+				'hours':             0,
+				'comment':           '',
+				'status':            'placeholder',
+				'fm_activity_id':    row['sheet_activity_id'],
+				'fm_activity_label': row['activity']['label'] or row['activity_label'],
+				'fm_category_label': row['activity']['category_label'],
+				'fm_project_id':     row['project_id'],
+				'fm_employee_id':    row['sheet_employee_id'],
+				'fm_project_name':   row['project_name'],
+				'fm_username':       row['employee']['nickname'],
+				'user_id':           row['qshot_user']['id']
+			}
+			data['key'] = (int(row['id']), day)
+			row_ids.append(row['id'])
+			migrate.append(data)
+
 	print('Got FM stuff in %s' % (time.time()-tm))
 	return migrate
 
