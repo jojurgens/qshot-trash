@@ -313,6 +313,7 @@ class FMSyncBase:
 
 	def self_test(self):
 		"Test to verify the system works as intended"
+		# Eh... This actually writes changes to database. How silly
 		error = False
 		# Check if QKeys is correct
 		assert hasattr(self.QModel, "fm"), "Model must implement fm_id member"
@@ -413,35 +414,10 @@ class EmployeeSyncSpec(FMSyncBase):
 def global_self_test():
 	assert prettify_primary_owner_name("QVISTEN\\diger.ost") == "Diger Ost"
 
-def sync_emails():
-	with fm_sql_connect() as cur:
-		cur.execute('SELECT employees_id, username, emailwork FROM `qa_employees_join_services`'
-					' WHERE services_id=20 AND emailwork IS NOT NULL')
-		emails = cur.fetchall()
-		emails = {x[0]: {'username': x[1], 'emailwork': x[2]} for x in emails}
-
-	qs_users = qmodel.User.find(qmodel.User.fm is not None)
-
-	changes = []
-	for usr in qs_users:
-		fmuser = emails.get(usr.fm)
-		if fmuser:
-			#if fmuser['emailwork'].split('@')[0] != usr.login:
-			#	print(fmuser['emailwork'].split('@')[0], usr.login)
-			if fmuser['emailwork'] != usr.email:
-				print("{usr[shortname]:<20}{usr[email]:30} > {fmuser[emailwork]:<20}"
-					  .format(**locals()))
-				changes.append([usr, fmuser['emailwork'].replace(' ', '')])
-	if changes and not DRY_RUN:
-		for record, mail in changes:
-			record.email = mail
-		qmodel.User.commit()
-
 
 
 
 def main(users=True, computers=True):
-	sync_emails()
 	global_self_test()
 	if computers:
 		sync1 = ComputersSyncSpec()

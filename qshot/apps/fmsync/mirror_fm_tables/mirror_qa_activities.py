@@ -16,6 +16,7 @@ import qshot
 from qshot.api import find
 from qshot.sql.model import Qa_activities
 import qshot.apps.fmsync.filemaker as fm
+
 DRY_RUN = False
 
 
@@ -52,20 +53,32 @@ def sync_table():
 				print(u'Create %s (%s)' % (code, qproject))
 			except:
 				print('unicode eror')
-			record = Qa_activities(code=code, fm=fac['id'])
-			record.add_to_session()
+			if not DRY_RUN:
+				record = Qa_activities(code=code, fm=fac['id'])
+				record.add_to_session()
 
 		if qproject:
 			record.qs_projectname = qproject.code
 		for k, v in fac.items():
 			if k in record.columns(relationships=False):
 				record[k] = v
-	Qa_activities.commit()
+	if not DRY_RUN:
+		Qa_activities.commit()
 
 if __name__ == '__main__':
-	sync_table()
-	if len(sys.argv)>1:
-		print('Done. This window will close pretty soon')
-		import time
-		time.sleep(int(sys.argv[-1]))
+	try:
+		sync_table()
+		if len(sys.argv)>1:
+			print('Done. This window will close pretty soon (press Control-C to close it now)')
+			import time
+			time.sleep(int(sys.argv[-1]))
+	except Exception as err:
+		import traceback
+		ex_type, ex, tb = sys.exc_info()
+		print(traceback.format_exc(tb))
+		raw_input('')
+		# Raise the actual exception. This is so we can do further debug when
+		# running in Wing/PyCharm
+		raise type(err), err, sys.exc_info()[2]
+
 

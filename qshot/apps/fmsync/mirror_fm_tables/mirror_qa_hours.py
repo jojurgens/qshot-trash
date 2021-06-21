@@ -16,7 +16,8 @@ import qshot
 from qshot.api import find
 from qshot.sql.model import Qa_hours
 import qshot.apps.fmsync.filemaker as fm
-DRY_RUN = False
+
+DRY_RUN = True
 
 def _ignore_column(col, value):
 	return col=='id' or col.endswith('flag') or isinstance(value, dict)
@@ -58,8 +59,8 @@ def sync_table(dry_run=DRY_RUN):
 				for k, v in data.items():
 					record[k] = v
 			else:
-				record = Qa_hours(**data)
 				if not DRY_RUN:
+					record = Qa_ho2urs(**data)
 					record.add_to_session()
 
 		if not DRY_RUN:
@@ -69,9 +70,19 @@ def sync_table(dry_run=DRY_RUN):
 
 
 if __name__ == '__main__':
-	sync_table()
-	if len(sys.argv)>1:
-		print('Done. This window will close pretty soon')
-		import time
-		time.sleep(int(sys.argv[-1]))
+	try:
+		sync_table()
+		if len(sys.argv)>1:
+			print('Done. This window will close pretty soon (press Control-C to close it now)')
+			import time
+			time.sleep(int(sys.argv[-1]))
+	except Exception as err:
+		import traceback
+		ex_type, ex, tb = sys.exc_info()
+		print(traceback.format_exc(tb))
+		raw_input('')
+		# Raise the actual exception. This is so we can do further debug when
+		# running in Wing/PyCharm
+		raise type(err), err, sys.exc_info()[2]
+
 
