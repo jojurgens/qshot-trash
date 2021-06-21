@@ -19,6 +19,7 @@ from qsix import *
 import qshot
 from qshot import api, loggers
 from qshot.sql.model import Activity, TaskWork
+from qshot.apps.fmsync import sync_hours_helpers
 from qshot.apps.fmsync.sync_hours_helpers import _log1, _log2, _log3, _log_error, _log_warn
 from qshot.apps.fmsync.filemaker import execute_fm_query, connect_fm
 
@@ -144,7 +145,7 @@ class ShitShakerSync(object):
 ##	#class SyncThread(QtCore.QThread):
 ##	#	def run(self):
 ##	#		# Sync to qshot\s copy of qa_hours table
-##	#		cmd = 'python %s/apps/fmsync/scripts/mirror_qa_hours.py' % qshot.ROOT
+##	#		cmd = 'python %s/apps/fmsync/mirror_fm_tables/mirror_qa_hours.py' % qshot.ROOT
 ##	#		os.system(cmd)
 ##	#qapp._syncThread = SyncThread(qapp)
 ##	#qapp._syncThread.start()
@@ -156,7 +157,7 @@ class ShitShakerSync(object):
 ##		print('err',x)
 ##	process.readyRead.connect(echo)
 ##	process.readyReadStandardError.connect(shitball)
-##	process.start('python', '%s/apps/fmsync/scripts/mirror_qa_hours.py' % qshot.ROOT)
+##	process.start('python', '%s/apps/fmsync/mirror_fm_tables/mirror_qa_hours.py' % qshot.ROOT)
 
 
 class SyncRow(object):
@@ -586,6 +587,62 @@ def save_activity(syncrow, report_text):
 	return activity
 
 
+def batch_sync(preview=False):
+	raise NotImplemented('batch_sync')
+	###if not user_ids:
+	##taskworks = api.execute_query('SELECT user_id, date FROM TaskWork WHERE retired!=1')
+	###dates     = [dt.date(2021, 6, i) for i in range(1, 22)]
+	##user_dates = {}
+	##for tw in taskworks:
+	##	user_dates.setdefault(tw['user_id'], [])
+	##	if tw['date'] not in user_dates[tw['user_id']]:
+	##		user_dates[tw['user_id']].append(tw['date'])
+	##taskworks
+	taskworks = api.execute_query('SELECT * FROM TaskWork WHERE retired!=1 AND user_id!=15')
+	#dates     = [dt.date(2021, 6, i) for i in range(1, 22)]
+	user_dates = {}
+	for tw in taskworks:
+		user_id, date = tw['user_id'], tw['date']
+		user_dates.setdefault(user_id, {})
+		user_dates.setdefault(user_id, {})
+		user_dates[user_id].setdefault(date, [])
+		user_dates[user_id][date].append(tw)
+	user_dates
+
+	if preview:
+		print_logmessages = sync_hours_helpers.PRINT_LOGMESSAGES
+		sync_hours_helpers.PRINT_LOGMESSAGES = False
+
+	for user_id in user_dates:
+		if not user_id:
+			continue
+		print('='*100)
+		username = user_dates[user_id].values()[0][0]['username']
+		print(username)
+		for date in user_dates[user_id]:
+			if user_id==938 and date in (dt.date(2021, 6, 10), dt.date(2021, 6, 11),
+										 dt.date(2021, 6, 14)):
+				continue
+			print('%s - %s' % (date, username))
+			try:
+				syncer = ShitShakerSync(user_id, date)
+			except:
+				print('FITTE', username, date)
+				continue
+			if syncer.qs_hours:
+				report = syncer.report()
+				print(report)
+				report
+			else:
+				print('fucked off on %s' % date)
+##				if not args.preview:
+##					syncer.sync()
+
+	if preview:
+		sync_hours_helpers.PRINT_LOGMESSAGES = print_logmessages
+
+
+
 if __name__=="__main__":
 	try:
 		user_id = qshot.LoggedInUser.id
@@ -600,20 +657,21 @@ if __name__=="__main__":
 	parser.add_argument('-d', '--date',
 						default=dt.date.today().strftime('%Y-%m-%d'),
 						type = lambda d: dt.datetime.strptime(d, '%Y-%m-%d').date())
-	parser.add_argument('-p', '--preview_only', action='store_true')
+	parser.add_argument('-p', '--preview', action='store_true')
 	args = parser.parse_args()
 
 	connection = connect_fm()
 	if args.all:
-		syncer = ShitShakerSync()
+		##raise NotImplemented('batch_sync')
+		syncer = batch_sync(args.preview)
 	else:
 		syncer = ShitShakerSync(args.user, args.date)
-	if syncer.qs_hours:
-		report = syncer.report()
-		print(report)
-		if not args.preview_only:
-			syncer.sync()
-	else:
-		print('Nothing to do here')
+		if syncer.qs_hours:
+			report = syncer.report()
+			print(report)
+			if not args.preview:
+				syncer.sync()
+		else:
+			print('Nothing to do here')
 
 	connection.close()

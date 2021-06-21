@@ -4,14 +4,20 @@ import time
 import datetime as dt
 import MySQLdb
 import MySQLdb.cursors
-from sync_hours_helpers import _log1, _log2, _log3, _log_error, _log_warn
+from sync_hours_helpers import _log1, _log2, _log3, _log_error, _log_warn, _log_sql_message
 
 CURSOR = None
 CONNECTION = None
-TEST_DATABASE = False
+TEST_DATABASE = True
 if TEST_DATABASE:
 	print('FILEMAKER TEST_DATABASE')
 
+
+"""
+2021-06-21 21:54
+FM: Found 3 row in 60.91 seconds with query "SELECT * FROM Qa_activities WHERE qs_step IS NOT NULL AND qs_step != '' AND project_id=138 AND qs_entity_type='Sequence' AND qs_entity_type='Sequence' AND ended_task=0"
+++ lots more hangs until 21:57
+"""
 
 # Shows all qa_hours, with names merged in from qa_employees_safe and qa_activities
 FM_HOURS_QUERY = """
@@ -88,8 +94,11 @@ def connect_fm():
 	                             *Credentials.default())
 
 	CURSOR = CONNECTION.cursor()
-	_log2('Filemaker: Connected in {:.2f} seconds'.format(time.time()-tm))
+	_log_sql_message('FM: Connected in {:.2f} seconds'.format(time.time()-tm))
 	return CONNECTION
+
+def reconnect_fm():
+	return connect_fm()
 
 
 def execute_fm_query(querystr, commit=False, use_default_connection=True,
@@ -103,7 +112,7 @@ def execute_fm_query(querystr, commit=False, use_default_connection=True,
 
 		cursor = connection.cursor()
 		close = True
-		_log2('Filemaker: Connected to test db in {:.2f} seconds'.format(time.time()-tm))
+		_log2('FM: Connected to test db in {:.2f} seconds'.format(time.time()-tm))
 	elif use_default_connection:
 		if not CURSOR:
 			connect_fm()
@@ -128,12 +137,12 @@ def execute_fm_query(querystr, commit=False, use_default_connection=True,
 	if not quiet:
 		queryclean = ' '.join([x.strip() for x in querystr.split('\n')])
 		if querystr.lower().startswith('select'):
-			_log2(u'FM: Found {count} row{s} in {tm:.2f} seconds with query "{query}"'
-				  .format(count=len(result), s='' if len(result)==1 else '',
-						  tm=time.time()-tm, query=queryclean))
+			_log_sql_message(u'FM: Found {count} row{s} in {tm:.2f} seconds with query "{query}"'
+							 .format(count=len(result), s='' if len(result)==1 else '',
+									 tm=time.time()-tm, query=queryclean))
 		else:
-			_log2(u'FM: Executed query in {tm:.2f} seconds - "{q}"'
-				  .format(tm=time.time(), q=queryclean))
+			_log_sql_message(u'FM: Executed query in {tm:.2f} seconds - "{q}"'
+							 .format(tm=time.time()-tm, q=queryclean))
 
 	if commit:
 		connection.commit()
@@ -149,6 +158,9 @@ def get_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None,
 	Get mega list of all hours from Filemaker, with names merged in from
 	qa_employees_safe and qa_activities. Add Qshot user records where match found
 	"""
+	# Always recycle connection
+	reconnect_fm()
+
 	if get_qshot_projects or get_qshot_users or conditions:
 		from qshot import _entity_hash
 		from qshot import api
@@ -172,7 +184,6 @@ def get_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None,
 		querystr += ("(qs_entity_type IS NULL OR qs_entity_type ='')"
 					 "\n    AND (qs_step IS NULL OR qs_step='')")
 
-	print(querystr)
 
 	fmhours = execute_fm_query(querystr, use_test_db=use_test_db)
 
@@ -370,4 +381,3 @@ if __name__=='__main__':
 	hoes = api.find('Qa_hours').execute()
 	ac = get_activities(project_id=138, step_actitivies=True, sort_steps=True)
 	ho = normalize_hours(cond)
-	ac
