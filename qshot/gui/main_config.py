@@ -441,6 +441,7 @@ class SettingsMenu(QtGui.QMenu):
 				return self.app18.global_config.savedQsettings[self._what]
 		except AttributeError:
 			return {}
+	_menuSettings = settings
 
 	def setSettingsValue(self, what, value, blockSignals=False):
 		_PREFSLOG.debug("Set %s='%s'" % (what, value))

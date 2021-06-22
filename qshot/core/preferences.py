@@ -132,7 +132,7 @@ class Preferences(object):
 		# Use list(sata.keys()) to avoid `dictionary changed size during iteration`` error
 		[data.pop(k) for k in list(data.keys()) if k.startswith('_')]
 
-		children = {}
+		children, prefs = {}, {}
 		for item in self._app.registry.connected_list:
 			# Loop through all widgets that are known to app and call the relevant
 			# save prefs methods on those that have any.
