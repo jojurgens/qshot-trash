@@ -234,6 +234,7 @@ class QshotPreferences(qshot.core.preferences.Preferences):
 	_preference_defaults = {
 	    'mediaviewer': {
 	        'volume': 0,
+	        'HELLO': 1238937821,
 	        'play_audio': True,
 	        'auto_play': True,
 	        'loop': True
@@ -251,6 +252,13 @@ class QshotPreferences(qshot.core.preferences.Preferences):
 	            'take_version':     '1k',
 	            'matte':            (None,None),
 	            'playback_range':   {},
+
+	            'hEllO':            'QshotPreferences.playPrefs',
+	            'filter_steps':     None,
+	            'filter_step_groups':{
+	                'anim': ['previs', 'layout', 'block', 'anim'],
+	                'render': ['light', 'preview', 'render', 'comp']},
+
 	            'handle_length':    {'default': (2,2),
 	                                 'solan':   {'default': (6,6)},
 	                                 'solan2': {

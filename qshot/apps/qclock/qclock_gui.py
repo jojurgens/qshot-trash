@@ -11,6 +11,11 @@ import os, sys, time
 from datetime import date, timedelta
 _total_time = time.time()
 
+try:
+	import qshot35
+except ImportError:
+	sys.path.append(r'C:\qvisten_pipeline\qshot\qshot-3.5-alpha')
+
 import qshot
 from qshot import application
 from qshot import icons2 as qicons
