@@ -1,2 +1,2 @@
 from misc import (LabelWithMenu, RotatedLabel, FlatHoverButt,
-                  createIconButton, createCommandButton)
+                  createIconButton, createCommandButton, MenuWithTips)

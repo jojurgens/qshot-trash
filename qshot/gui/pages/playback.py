@@ -14,6 +14,7 @@ import qshot.config as CONFIG
 import qshot.icons2 as qicons2
 import qshot.gui.toolbar3 as tb3
 import qshot.gui.menus
+import qshot.gui.tooltips
 
 LOG = logging.getLogger(__name__)
 
@@ -130,8 +131,11 @@ class PlaybackMixin(object):
 
 
 
+_TIPS = qshot.gui.tooltips.PlaybackTips
+
 class PlaybackSettingsMenu(SettingsMenu):
 	_log = logging.getLogger(__name__+'.PlaybackSettingsMenu')
+	_what = 'playPrefs'
 
 	def build(self):
 		settings = self.settings()
@@ -144,12 +148,13 @@ class PlaybackSettingsMenu(SettingsMenu):
 		# audio
 		self.createAction('Load Audio', 'play_audio',
 		                  lambda x: self.setSettingsValue('play_audio', x),
-		                  tooltip='Rv will load much faster when audio playback is off.')
+		                  tooltip=_TIPS.play_audio)
 
 		self._actions['setAudioOffset'] = \
 		    self.createAction('Set Audio Offset...', 'audio_offset',
 		                      self.setAudioOffset,
-		                      tooltip='Set audio offset in frames')
+		                      tooltip=_TIPS.audio_offset)
+
 		self.addSeparator()
 
 		self._actions_playbackFormat()
@@ -165,9 +170,9 @@ class PlaybackSettingsMenu(SettingsMenu):
 		# audio
 		self.createAction('Skip Omitted', 'skip_omit',
 		                  lambda x: self.setSettingsValue('skip_omit', x),
-		                  tooltip="Don't play shots with status Omit.",
+		                  tooltip=_TIPS.skip_omit,
 		                  checked = settings['skip_omit'])
-		# old solan3 subshot thing. Not suppoorted in Qshot 3
+		# old solan3 subshot thing. Not supported in Qshot 3
 		##self.createAction('Skip SubShots', 'skip_subshots',
 		##                  lambda x: self.setSettingsValue('skip_subshots', x),
 		##                  tooltip="Don't play subshots.",
@@ -175,13 +180,8 @@ class PlaybackSettingsMenu(SettingsMenu):
 
 		self.createAction('Only Show Selected Step', 'show_selected_step_only',
 		                  lambda x: self.setSettingsValue('show_selected_step_only', x),
-		                  tooltip = "If no version exists for selected step, show latest version with any other step.",
+		                  tooltip =_TIPS.show_selected_step_only,
 		                  checked = settings.get(c.show_selected_step_only, False))
-
-		self.addSeparator()
-
-		if CONFIG.debug['show_menu_labels']:
-			qth.makeAction(self, 'm-2232')
 
 	def _actions_handles(self):
 		self._actionGroups['range'] = QtGui.QActionGroup(self, enabled=True)
@@ -192,8 +192,7 @@ class PlaybackSettingsMenu(SettingsMenu):
 		                  self._actionGroups['range'],
 		                  checkable = True,
 		                  checked = self.playbackRange(projectname)=='cuts',
-		                  tooltip = ("Plays the shot's exact frame range - as set in"
-		                            " the shots's Cut In/Out fields"))
+		                  tooltip = _TIPS.playback_range_cuts)
 
 		if projectname in ('solan2','solan3','hakkebakke'): # dbconfig
 			self.createAction('Play Whole Range', 'playback_range:all',
@@ -201,18 +200,14 @@ class PlaybackSettingsMenu(SettingsMenu):
 							  self._actionGroups['range'],
 							  checkable = True,
 							  checked = self.playbackRange(projectname)=='all',
-							  tooltip = ("Play all frames that exist on disk for the"
-										 " currently loaded version (specified by"
-										 " the version's Source In/Source Out values)."))
+			                  tooltip = _TIPS.playback_range_cuts)
 		else:
 			self.createAction('Play With Handles', 'playback_range:handles',
 			                  lambda *x: self.setPlaybackRange('handles', projectname),
 			                  self._actionGroups['range'],
 			                  checkable = True,
 			                  checked = self.playbackRange(projectname)=='handles',
-			                  tooltip = ("Play the shot's frame range plus a custom number of frames"
-			                             " before and after (if they exist). The handle length is set"
-			                             " by the 'Set Handle Length' command below."))
+			                  tooltip = _TIPS.playback_range_handles)
 
 			#self.createAction('Set Handle Length...',
 			#                  'handle_length_dialog',
@@ -231,7 +226,7 @@ class PlaybackSettingsMenu(SettingsMenu):
 		                  self._actionGroups['rvpush'],
 		                  checkable = True,
 		                  checked = PLAYBACK['rvpush'] == '',
-		                  tooltip = 'Launch a new Rv player every time')
+		                  tooltip = _TIPS.rvpush_new)
 
 		# rvpush_replace
 		self.createAction('Replace in Current Player', 'rvpush_replace',
@@ -239,7 +234,7 @@ class PlaybackSettingsMenu(SettingsMenu):
 		                  self._actionGroups['rvpush'],
 		                  checked = PLAYBACK['rvpush'] == 'set',
 		                  checkable = True,
-		                  tooltip = 'Replace the footage in the last opened Rv player')
+		                  tooltip = _TIPS.rvpush_replace)
 
 		# rvpush_merge
 		self.createAction('Merge with Currently Playing', 'rvpush_merge',
@@ -247,7 +242,7 @@ class PlaybackSettingsMenu(SettingsMenu):
 		                  self._actionGroups['rvpush'],
 		                  checked = PLAYBACK['rvpush'] == 'merge',
 		                  checkable = True,
-		                  tooltip = 'Add the footage to the playback in the last opened Rv player. This does not work with audio.')
+		                  tooltip = _TIPS.rvpush_merge)
 
 	# Matte settings - Stop motion only
 	def _actions_matte(self):

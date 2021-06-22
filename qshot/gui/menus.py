@@ -8,6 +8,7 @@ from qshot import constants as c
 from qshot import Path
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
+import qshot.qt.widgets
 import qshot.lib.helpers as h
 import qshot.icons2 as qicons
 import qshot.config as config
@@ -132,7 +133,7 @@ class MainMenuBar(object):
 			self.createDialog.show()
 
 
-class ViewContextMenu(QtGui.QMenu):
+class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 	_log = loggers.getLogger(__name__+'.ViewContextMenu')
 
 	signal_play = QtCore.pyqtSignal()
@@ -560,32 +561,6 @@ class ViewContextMenu(QtGui.QMenu):
 
 	def entities(self):
 		return self.parent().CONTROLLER.sourceData()
-
-	def showActionToolTip(self, action):
-		tip = action.toolTip()
-		if tip and tip != action.text():
-			desktop = QtGui.QApplication.desktop()
-			geometry = desktop.screenGeometry(self)
-
-			pos = QtGui.QCursor.pos()
-			menuGlobalPos = action.parent().mapToGlobal(QtCore.QPoint(0, 0))
-
-			actionGeo = action.parent().actionGeometry(action)
-			actionGeo = action.parent().mapToGlobal(QtCore.QPoint(actionGeo.x(), actionGeo.y()))
-
-			availableSpace = geometry.width() - (menuGlobalPos.x() + self.width())
-			tipFont = QtGui.QToolTip.font()
-			metrics = QtGui.QFontMetrics(tipFont)
-			textWidth = sorted([metrics.width(x) for x in tip.split('\n')])[-1]
-			if availableSpace < textWidth:
-				pos = QtCore.QPoint(actionGeo.x() - textWidth - 10, actionGeo.y() - 20)
-			else:
-				pos = QtCore.QPoint(actionGeo.x()+self.rect().width(), actionGeo.y() - 20)
-
-			if tip != action.text() and tip+'...' != action.text():
-				QtGui.QToolTip.showText(pos, tip,
-			                            action.parent(),
-			                            action.parent().actionGeometry(action))
 
 	def _dontDarkenDisabled(self):
 		"""Remove darkened background on disabled menu items"""
