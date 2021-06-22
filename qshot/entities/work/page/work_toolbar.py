@@ -33,11 +33,13 @@ class MegaNiceGui(object):
 		# Moving this frm main MegaToolbar class, so parenting and signals are a bit hacky at the moment
 		signalparent = parent
 		with qtw.HBoxLayout(parent, contentsMargins=0) as mainLayout:
-			qtw.Label(parent, 'Project:')
-			cmb = qtw.Combo(parent)
-
-			qtw.Label(parent, '  Activity:')
-			cmb = qtw.Combo(parent)
+			#qtw.Label(parent, 'Project:')
+			#cmb = qtw.Combo(parent)
+            #
+			#qtw.Label(parent, '  Activity:')
+			#cmb = qtw.Combo(parent)
+			qtw.Label(parent, 'Activities must be added in Qore first (thi is stil beta, sorry)',
+			          styleSheet='color:orange')
 
 
 class MegaNiceToolbar(QtGui.QWidget):

@@ -18,6 +18,7 @@ from qshot.qt.widgets import separator
 from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets2 as qtw
+import qshot.qt.gpl.message as msg
 from qshot.entities.taskwork.page import taskwork_page, taskwork_create
 from qshot.entities.work.page import work_page, work_toolbar
 import qshot.qt.spyder.icon_manager as ima
@@ -43,6 +44,7 @@ class QClockWindow(QtGui.QMainWindow):
 			self._user = qshot.LoggedInUser.data
 		except:
 			self._user = ''
+		self._popup = None
 
 		self.centralWidget = QtGui.QWidget(self)
 		self.centralWidget.setStyleSheet("QToolTip {color: black}")
@@ -75,6 +77,7 @@ class QClockWindow(QtGui.QMainWindow):
 
 		self.taskFrame = self._setupQshotFrame(TaskWorkFrame)
 		self.workFrame = self._setupQshotFrame(WorkFrame)
+		self.workFrame.showPopupMessageSignal.connect(self.showPopupMessage)
 		if HIDE_QSHOT_TASKS:
 			self.taskFrame.hide()
 		else:
@@ -185,12 +188,8 @@ class QClockWindow(QtGui.QMainWindow):
 				syncer.sync()
 			except Exception as err:
 				showTraceback(self, err, True)
+			self.showPopupMessage('Synced hours')
 			#syncer.sync()
-			import qshot.qt.gpl.message as msg
-
-			self._popup = msg.PopupMessageWidget(self)
-			self._popup.showMessage('Synced hours', timeout=1500)
-			self._popup.updatePosition(QtCore.QPoint((self.width()//2), 20))
 			self.reload()
 
 		reply = TextDialog(self, 'Sync to Qore',
@@ -200,6 +199,15 @@ class QClockWindow(QtGui.QMainWindow):
 						   acceptedCallback=callback)
 		reply.resize(666, 330)
 		reply.exec_()
+
+	def showPopupMessage(self, text, timeout=1500):
+		if self._popup:
+			self._popup.hide()
+			self._popup.deleteLater()
+		self._popup = msg.PopupMessageWidget(self)
+		self._popup.showMessage(text, timeout=1500)
+		self._popup.updatePosition(QtCore.QPoint((self.width()//2), 20))
+
 
 	##def _checkDatabase(self):
 	##	# Check database connection
@@ -360,6 +368,7 @@ class WorkFrame(TaskWorkFrame):
 	_qshotClass = application.EntityWindow.work
 	_title = 'Qore Activities'
 	_what = 'Activities'
+	showPopupMessageSignal = QtCore.Signal(unicode)
 
 	def __init__(self, *args, **kwargs):
 		super(WorkFrame, self).__init__(showSubmitButton=False, *args, **kwargs)
@@ -372,6 +381,7 @@ class WorkFrame(TaskWorkFrame):
 
 		isinstance(self.toolbar.megaWidget, work_toolbar.MegaNiceToolbar)
 		isinstance(self.page, work_page.Page)
+		self.page.pageGrid._dataSavedSignal.connect(self._onSave)
 
 	def load(self, filters=None):
 		useTestDb = self.toolbar.checkBox_FILEMAKER_SHITHACK.isChecked()
@@ -409,6 +419,11 @@ class WorkFrame(TaskWorkFrame):
 			        ]}}
 
 		self.page.loadManager.gigaLoad(filters)
+
+	def _onSave(self, grid):
+		self.showPopupMessageSignal.emit('Data saved to Qore')
+		self.load()
+
 
 """
 class Header(QtGui.QWidget):

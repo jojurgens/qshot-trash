@@ -488,12 +488,12 @@ class FilemakerData(object):
 			_log1('Inserted row %i' % self.hours_row['id'])
 
 	def update_row(self, hours=None, comment=None):
-		if hours and comment:
+		if hours is not None and comment is not None:
 			columns = (u"`sheet_day_{day}` = {hours},"
 					   u"`sheet_day_{day}_text` = '{comment}'")
-		elif hours:
+		elif hours is not None:
 			columns = u"`sheet_day_{day}` = {hours}"
-		elif comment:
+		elif comment is not None:
 			columns = u"`sheet_day_{day}_text` = '{comment}'"
 		else:
 			qshot.RAISE_HELL('Nothing to do here')
