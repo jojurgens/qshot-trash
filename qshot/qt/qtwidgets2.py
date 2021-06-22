@@ -491,24 +491,24 @@ def _demo():
 	def onClicked(*x):
 		print('clicked button %s' % x)
 
-	with Widget() as widget:
-		with VBoxLayout(objectName='1') as lay1:
-			PushButton('a1', objectName='a1',
-					   styleSheet='background:yellow',
-					   width=30, height=20,
-					   clicked=onClicked)
-			with HBoxLayout(objectName='2') as lay2:
-				PushButton('b1', objectName='b1',
-						   styleSheet='background:orange',
-						   checkable = True,
-						   size = (30, 20),
-						   signals = ['clicked',onClicked])
-				PushButton('b2', objectName='b2',
-						   styleSheet='background:green',
-						   signals = [['clicked',onClicked]])
-			b = PushButton('a2', objectName='a2',
+	from qshot.qt import qtwidgets2 as qtw
+	with qtw.Widget() as widget:
+		with qtw.VBoxLayout(objectName='1') as lay1:
+			qtw.PushButton('a1', objectName='a1',
+						   styleSheet='background:yellow',
+						   width=30, height=20,
+						   clicked=onClicked)
+			with qtw.HBoxLayout(objectName='2') as lay2:
+				qtw.PushButton('b1', objectName='b1',
+							   styleSheet='background:orange',
+							   checkable = True,
+							   size = (30, 20),
+							   signals = ['clicked',onClicked])
+				qtw.PushButton('b2', objectName='b2',
+							   styleSheet='background:green',
+							   signals = [['clicked',onClicked]])
+			qtw.PushButton('a2', objectName='a2',
 						   styleSheet='background:lightblue')
-			b.clicked.connect(lambda checked: onClicked(b))
 	return widget
 
 if __name__=='__main__':

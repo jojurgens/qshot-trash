@@ -83,6 +83,14 @@ class ShotVersions(object):
 		filters = [['shot_id', 'is', [s['id'] for s in self.shots]]]
 		if self.options['show_master_only']: # Limit to master versions (is this used?)
 			filters.append(['master', 'is', True])
+
+		if self.step=='animsteps':
+			# Exclude anything that isnt an animation step
+			filters.append(['step', 'is', ['previz', 'layout', 'block', 'anim']])
+		elif self.step=='rendersteps':
+			# Exclude anything that isnt an animation step
+			filters.append(['step', 'is', ['light', 'preview', 'render', 'comp']])
+
 		versions_all = api._fnd('Version', filters,
 								columns = self.columns,
 								project = self.shots[0]['project'],
@@ -116,7 +124,7 @@ class ShotVersions(object):
 		shot_id, shot_versions, v, newest_step_version, step_versions \
 		    = [None for i in range(5)]
 
-		if self.step=='date':
+		if self.step in ('date', 'animsteps', 'rendersteps'):
 			# Figure out which version to show if prioritizing by date
 			versions = versions_by_date.values()
 		elif self.step == 'step':
