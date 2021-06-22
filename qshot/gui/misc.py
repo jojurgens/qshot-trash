@@ -536,7 +536,7 @@ def test_database_connection(parent):
 		show_database_error(parent, 'connection', err)
 		return False
 
-def show_database_error(parent, what, err, message='', raise_exception=True):
+def show_database_error(parent, what, err, message='', which_database='Qshot'):
 	LOG.debug('')
 	if isinstance(err, (list, tuple)):
 		err = err[0]
@@ -554,11 +554,11 @@ def show_database_error(parent, what, err, message='', raise_exception=True):
 		                      'Qshot will now try to reconnect to the database. '
 		                      'If the problem continues, please restart.')
 	elif what=='connection':
-		message = ('Could not connect to the database. This may be caused by a '
-		           'network error, or because the database is being restarted. \n\n'
-		           'Please wait a little, then try again. \n\n'
-		           'If the problem continues for more than 5 minutes,;'
-		           '\nplease email jo@qvisten.no AND support@hovedkvarteret.no\n\n')
+		message = ('Could not connect to the %s database.'
+				   '\nPlease wait a little, then try again. \n\n'
+		           'If the problem continues, please email pipeline@qvisten.no\n'
+				   'and support@hovedkvarteret.no\n\n'
+				   % which_database)
 
 	if isinstance(message, Exception):
 		message = repr(message)
@@ -571,7 +571,7 @@ def show_database_error(parent, what, err, message='', raise_exception=True):
 	                          showOk = True,
 	                          showCancel = False,
 	                          offerRestart = False)
-	win.show()
+	win.exec_()
 
 
 def showTextDialog(parent, title, text, width=600, height=300, monospace=True):

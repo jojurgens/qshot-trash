@@ -8,7 +8,7 @@ from sync_hours_helpers import _log1, _log2, _log3, _log_error, _log_warn, _log_
 
 CURSOR = None
 CONNECTION = None
-TEST_DATABASE = True
+TEST_DATABASE = False
 if TEST_DATABASE:
 	print('FILEMAKER TEST_DATABASE')
 
@@ -94,7 +94,9 @@ def connect_fm():
 	                             *Credentials.default())
 
 	CURSOR = CONNECTION.cursor()
-	_log_sql_message('FM: Connected in {:.2f} seconds'.format(time.time()-tm))
+	tm = time.time()-tm
+	if tm > 0.09:
+		_log_sql_message('FM: Connected in {:.2f} seconds'.format(time.time()-tm))
 	return CONNECTION
 
 def reconnect_fm():
@@ -275,7 +277,6 @@ def normalize_hours(filters=None, qshot_activities=False, filter_days=False,
 
 	# Cheap shithack to show ALL activities in QClock gui - not just those for current day
 	# Will refactor this onec it works, but right now we need to focus on shipping
-	from copy import deepcopy
 	filters2 = filters['conditions'][0]['FILTERHACK2021']
 	cond2 = {
 		'conditions': [

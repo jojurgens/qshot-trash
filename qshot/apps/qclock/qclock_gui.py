@@ -27,11 +27,16 @@ from .ui import header_ui, summary_ui
 qshot.QCLOCK_HACK = True
 SHOW_OTHER_TASKS = True
 SEPARATE_HEADER_CLASS = False
+HIDE_QSHOT_TASKS = False #'dev' in __file__ # testing something
 
 class QClockWindow(QtGui.QMainWindow):
 	def __init__(self, parent, app):
 		super(QClockWindow, self).__init__(parent)
 		set_windows_app_id('QClock')
+		##if not self._checkDatabase():
+		##	self.close()
+		##	return
+
 		self.app = app
 		self._date = date.today()
 		try:
@@ -70,7 +75,11 @@ class QClockWindow(QtGui.QMainWindow):
 
 		self.taskFrame = self._setupQshotFrame(TaskWorkFrame)
 		self.workFrame = self._setupQshotFrame(WorkFrame)
-		self.workFrame.setMaximumHeight(200)
+		if HIDE_QSHOT_TASKS:
+			self.taskFrame.hide()
+		else:
+			self.workFrame.setMaximumHeight(200)
+
 
 		self.summaryWidget = SummaryWidget(self)
 		self.innerLayout.addWidget(self.summaryWidget)
@@ -128,7 +137,8 @@ class QClockWindow(QtGui.QMainWindow):
 		self.summaryWidget.refresh(tasks = self.taskFrame.page.ENTITY_LIST2,
 								   tasksSelected = self.taskFrame.page.selectedEntities(),
 								   activities = self.workFrame.page.ENTITY_LIST2,
-								   activitiesSelected = self.workFrame.page.selectedEntities())
+								   activitiesSelected = self.workFrame.page.selectedEntities(),
+		                           date = self._date)
 
 	def _fuckFail(self):
 		raise ArithmeticError('Hey ho')
@@ -190,6 +200,18 @@ class QClockWindow(QtGui.QMainWindow):
 						   acceptedCallback=callback)
 		reply.resize(666, 330)
 		reply.exec_()
+
+	##def _checkDatabase(self):
+	##	# Check database connection
+	##	from qshot.gui.misc import test_database_connection, show_database_error
+	##	from qshot.apps.fmsync.filemaker import connect_fm
+	##	try:
+	##		connect_fm()
+	##	except Exception as err:
+	##		show_database_error(self, 'connection', err,
+	##	                        which_database='Qore/FileMaker')
+	##		return False
+	##	return test_database_connection(self)
 
 
 
@@ -426,14 +448,25 @@ class SummaryWidget(QtGui.QWidget):
 		#else:
 		self.ui = self
 		self.mainLayout = QtGui.QHBoxLayout(self)
-		self.l_total = QtGui.QLabel(self)
+
+		self.l_date = QtGui.QLabel(self)
+		font = QtGui.QFont()
+		font.setPointSize(8)
+		self.l_date.setFont(font)
+		self.l_date.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.mainLayout.addWidget(self.l_date)
+
+		self.mainLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
+		                                          QtGui.QSizePolicy.Minimum))
+
+		self.l_total = QtGui.QLabel( 'balle')
 		font = QtGui.QFont()
 		font.setPointSize(13)
 		self.l_total.setFont(font)
 		self.l_total.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
 		self.mainLayout.addWidget(self.l_total)
 
-	def refresh(self, tasks, tasksSelected, activities, activitiesSelected):
+	def refresh(self, tasks, tasksSelected, activities, activitiesSelected, date):
 		#if self.tooMuchStuff:
 		#	if len(tasksSelected)==1:
 		#		task = tasksSelected[0]
@@ -469,6 +502,7 @@ class SummaryWidget(QtGui.QWidget):
 			self.ui.l_total.setText('Total: %s%.1f hrs' % (color, totaTotal))
 		else:
 			self.ui.l_total.setText('')
+		self.l_date.setText(date.strftime('%A, %b %d'))
 
 
 def show(filters=None, parent=None, standalone=True, splashscreen=None):

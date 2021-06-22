@@ -41,7 +41,7 @@ def _print(text, force=False):
 		except:
 			print('unicode error')
 
-def _log_sql_message(v):
+def _log_sql_message(msg, logger=_LOG):
 	if PRINT_SQL_MESSAGES:
 		try:
 			print(msg)
