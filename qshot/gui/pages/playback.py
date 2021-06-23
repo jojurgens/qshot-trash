@@ -135,10 +135,10 @@ _TIPS = qshot.gui.tooltips.PlaybackTips
 
 class PlaybackSettingsMenu(SettingsMenu):
 	_log = logging.getLogger(__name__+'.PlaybackSettingsMenu')
-	_what = 'playPrefs'
+	_what = 'playback'
 
 	def build(self):
-		settings = self.settings()
+		settings = self._menuSettings()
 		self._actions_rvpush()
 		self.addSeparator()
 
@@ -216,7 +216,7 @@ class PlaybackSettingsMenu(SettingsMenu):
 			#                  tooltip='Set number of handle frames to play')
 
 	def _actions_rvpush(self):
-		PLAYBACK = self.settings()
+		PLAYBACK = self._menuSettings()
 		self._actionGroups['rvpush'] = QtGui.QActionGroup(self, enabled=True)
 		self._actionGroups['rvpush'].setExclusive(True)
 
@@ -246,7 +246,7 @@ class PlaybackSettingsMenu(SettingsMenu):
 
 	# Matte settings - Stop motion only
 	def _actions_matte(self):
-		PLAYBACK = self.settings()
+		PLAYBACK = self._menuSettings()
 		self._actionGroups['matte'] = QtGui.QActionGroup(self, enabled=True)
 		self._actionGroups['matte'].setExclusive(True)
 
@@ -272,7 +272,7 @@ class PlaybackSettingsMenu(SettingsMenu):
 			                  parent=matteMenu)
 
 	def _actions_dragonTakes(self):
-		PLAYBACK = self.settings()
+		PLAYBACK = self._menuSettings()
 		self._actionGroups['1k_5k_raw'] = QtGui.QActionGroup(self, enabled=True)
 		self._actionGroups['1k_5k_raw'].setExclusive(True)
 
@@ -298,7 +298,7 @@ class PlaybackSettingsMenu(SettingsMenu):
 			                  parent=dragonMenu)
 
 	def _actions_playbackFormat(self):
-		PLAYBACK = self.settings()
+		PLAYBACK = self._menuSettings()
 		self._actionGroups['proxy_fullres'] = QtGui.QActionGroup(self, enabled=True)
 		self._actionGroups['proxy_fullres'].setExclusive(True)
 
@@ -333,13 +333,13 @@ class PlaybackSettingsMenu(SettingsMenu):
 		self._log.debug('')
 		text, ok = QtGui.QInputDialog.getInt(self, 'Audio Offset',
 		                                     'Enter number of frames:',
-		                                     self.settings()['audio_offset'] or 0)
+		                                     self._menuSettings()['audio_offset'] or 0)
 		if ok:
 			try:
 				value = int(text)
 			except:
 				value = 0
-			self.settings()['audio_offset'] = value
+			self._menuSettings()['audio_offset'] = value
 
 	def setHandles(self):
 		""" Set custom handle length. Currently disabled - there may be some
@@ -352,19 +352,19 @@ class PlaybackSettingsMenu(SettingsMenu):
 
 	def setPlaybackRange(self, what, projectname):
 		self._log.debug('')
-		playback_range = self.settings()['playback_range']
+		playback_range = self._menuSettings()['playback_range']
 		playback_range[projectname] = what
 
 	def playbackRange(self, projectname):
 		self._log.debug('')
-		playbackRange = self.settings()['playback_range'].get(projectname, 'cuts')
+		playbackRange = self._menuSettings()['playback_range'].get(projectname, 'cuts')
 		if (playbackRange=='all'
 			and projectname not in ('solan2', 'solan3', 'hakkebakke')):
 			playbackRange = 'cuts'
 		return playbackRange
 
 	def updateSettingsMenu(self):
-		options = self.settings()
+		options = self._menuSettings()
 
 		self._actions['play_audio'].setChecked(options['play_audio'])
 
@@ -382,7 +382,7 @@ class PlaybackSettingsMenu(SettingsMenu):
 		##	if self._actions['rvpush_merge'].isEnabled():
 		##		self._actions['rvpush_merge'].setDisabled(True)
 		##	if options['rvpush']=='merge':
-		##		self.settings()['rvpush'] = 'set'
+		##		self._menuSettings()['rvpush'] = 'set'
 		##elif not self._actions['rvpush_merge'].isEnabled():
 		##	self._actions['rvpush_merge'].setEnabled(True)
 

@@ -209,7 +209,7 @@ class ShotVersions(object):
 	def _select_versions_by_step(self, versions_all_by_shot):
 		versions = []
 		from qshot.config.tasks import STEPS3
-		for shot_versions in versions_all_by_shot.values():
+		for shot_versions in versions_all_by_shot.values(): # [v['code'] for v in shot_versions]
 			by_step = []
 			# First we sort by step, then by newest frame.
 			secondary_sort_key = 'newest'
@@ -231,8 +231,9 @@ class ShotVersions(object):
 					if not STEPS3['Shot'].get(v['step']):
 						by_step.append((666, v['step'], v[secondary_sort_key], v))
 					else:
-						self.step = STEPS3['Shot'][v['step']]
-					by_step.append((self.step.weight, v['step'], v[secondary_sort_key], v))
+						step = STEPS3['Shot'][v['step']]
+						# Step weigts are decided by order of steps in STEP_STATUS_CONFIG.tasks.all.steps.Shot
+						by_step.append((step.weight, v['step'], v[secondary_sort_key], v))
 			versions.append(sorted(by_step)[-1][-1])
 		return versions
 
