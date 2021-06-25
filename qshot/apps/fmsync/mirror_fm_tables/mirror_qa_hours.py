@@ -1,5 +1,9 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
+"""
+Mirrors data from Filemaker's qa_hours table to duloiate in Qshot database
+"""
+
 from __future__ import print_function, absolute_import
 import os, sys, imp
 reload(sys)
@@ -17,10 +21,13 @@ from qshot.api import find
 from qshot.sql.model import Qa_hours
 import qshot.apps.fmsync.filemaker as fm
 
-DRY_RUN = True
+DRY_RUN = False
 
 def _ignore_column(col, value):
-	return col=='id' or col.endswith('flag') or isinstance(value, dict)
+	return any([col=='id',
+	            col.endswith('flag'),
+	            isinstance(value, dict),
+	            col not in Qa_hours.columns()])
 
 def sync_table(dry_run=DRY_RUN):
 	fmhours = fm.get_hours(get_qshot_projects=True, get_qshot_users=True)
@@ -60,7 +67,7 @@ def sync_table(dry_run=DRY_RUN):
 					record[k] = v
 			else:
 				if not DRY_RUN:
-					record = Qa_ho2urs(**data)
+					record = Qa_hours(**data)
 					record.add_to_session()
 
 		if not DRY_RUN:
@@ -80,7 +87,8 @@ if __name__ == '__main__':
 		import traceback
 		ex_type, ex, tb = sys.exc_info()
 		print(traceback.format_exc(tb))
-		raw_input('')
+		if not os.getenv('WINGDB_ACTIVE'):
+			raw_input('')
 		# Raise the actual exception. This is so we can do further debug when
 		# running in Wing/PyCharm
 		raise type(err), err, sys.exc_info()[2]

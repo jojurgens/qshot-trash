@@ -61,10 +61,6 @@ WHERE project_id={project[id]}
 
 FM_HOURS_UPDATE = u"UPDATE `qa_hours` SET {columns}  WHERE `id` = {fm_hours_id}"
 
-# ------------------------------------------------------------------------------
-
-# and now, the fun stuff...
-
 
 class ShitShakerSync(object):
 	def __init__(self, user_id=None, date=None):

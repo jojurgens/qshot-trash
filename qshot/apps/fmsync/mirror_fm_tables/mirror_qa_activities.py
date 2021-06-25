@@ -76,7 +76,8 @@ if __name__ == '__main__':
 		import traceback
 		ex_type, ex, tb = sys.exc_info()
 		print(traceback.format_exc(tb))
-		raw_input('')
+		if not os.getenv('WINGDB_ACTIVE'):
+			raw_input('')
 		# Raise the actual exception. This is so we can do further debug when
 		# running in Wing/PyCharm
 		raise type(err), err, sys.exc_info()[2]

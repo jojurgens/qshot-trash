@@ -1,7 +1,7 @@
 import fm_sync as sync
 from qshot.sql.model import User
 
-DRY_RUN = True
+DRY_RUN = False
 sync.DRY_RUN = DRY_RUN
 
 
