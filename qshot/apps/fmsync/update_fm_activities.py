@@ -44,15 +44,15 @@ WHERE hr.sheet_employee_id = empl.id
   AND hr.id = {1}""".format(entry['day'], entry['fm'])
 	#testbang = fm.execute_fm_query(testquery)
 
-	statement = ['UPDATE qa_hours SET ']
+	statement = [u'UPDATE qa_hours SET ']
 	if column=='comment':
-		statement.append("sheet_day_{0}_text='{1}'".format(entry['day'], value))
+		statement.append(u"sheet_day_{0}_text='{1}'".format(entry['day'], value))
 	else:
-		statement.append("sheet_day_{0}={1}".format(entry['day'], value))
+		statement.append(u"sheet_day_{0}={1}".format(entry['day'], value))
 	#if len(entities)==1:
-	statement.append('WHERE id=%i' % entry['fm'])
+	statement.append(u'WHERE id=%i' % entry['fm'])
 	#print('-'*100)
-	print(' '.join(statement))
+	#print(u' '.join(statement))
 	#print('\n'+testquery)
 
 	fm.execute_fm_query(' '.join(statement), commit=True)

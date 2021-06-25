@@ -290,7 +290,7 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 
 		if _OPTIONS['button_duplicate']:
 			button(qicons.actions.duplicate_window.getQIcon(), 'Start new Qshot',
-					lambda *x: self.appx.restart(exit=True))
+					lambda *x: self.appx.restart(exit=False))
 
 		lay.addWidget(self.login_button)
 		lay.addWidget(self.toolButton)

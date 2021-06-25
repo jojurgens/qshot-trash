@@ -18,20 +18,23 @@ _TIPS = qshot.gui.tooltips.PlaybackTips
 
 
 class SettingsMenu(qshot.qt.widgets.MenuWithTips):
-	_what = 'playback'
 	settingChanged = QtCore.Signal(dict)
 
-	def __init__(self, parent, app, config_page):
+	def __init__(self, parent, app, project):
 		super(SettingsMenu, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.setTearOffEnabled(True)
 		self.app18 = qshot.connect_app2018(self, app)
-		self.config_page = config_page
+		self.project = project
 		self._actions = {}
 		self._actionGroups = {}
 		self.build()
 		if hasattr(self, 'setValue'):
 			qshot.RAISE_HELL('setValue method')
+		self.hovered.connect(self.showActionToolTip)
+
+	def _menuSettings(self):
+		return self.app18.preferences2018[self._what]
 
 	def settings(self):
 		return self.app18.preferences2018[self._what]
@@ -79,30 +82,6 @@ class SettingsMenu(qshot.qt.widgets.MenuWithTips):
 			value = self.settings().get(key, False)
 			action.setChecked(value)
 
-
-class SettingsMenu2(SettingsMenu):
-	_what = 'this must be set by child class'
-	def __init__(self, *args, **kwargs):
-		super(SettingsMenu2, self).__init__(*args, **kwargs)
-		self.hovered.connect(self.showActionToolTip)
-
-	def _menuSettings(self):
-		return self.app18.preferences2018[self._what]
-
-	def debugStuff(self):
-		settings = self._menuSettings()
-		self._actions['demoBool'] = \
-			self.createAction('Demo - Boolean', 'demoBool',
-							  lambda x: self.setSettingsValue('demoBool', x),
-							  checked = settings.get('demoBool', False))
-		self._actions['intDemo'] = \
-			self.createAction('Demo - Int', 'intDemo',
-							  lambda: self.setIntDialog('intDemo', 'IntDemo'))
-
-		qth.makeAction(self, 'SavePrefs',
-					   self.app18.preferences2018.save_preferences,
-					   qicons.actions.save_grey.QIcon)
-
 	def setIntDialog(self, key, label, text='Enter a number', default=None):
 		self._log.debug('')
 		if default is None:
@@ -116,9 +95,11 @@ class SettingsMenu2(SettingsMenu):
 				value = 0
 			self._menuSettings()[key] = value
 
-class PlaybackSettingsMenu(SettingsMenu2):
+
+class PlaybackSettingsMenu(SettingsMenu):
 	_log = logging.getLogger(__name__+'.PlaybackSettingsMenu')
 	_what = 'playPrefs'
+	#_what = 'playback'
 
 	def build(self):
 		settings = self._menuSettings()
@@ -129,7 +110,7 @@ class PlaybackSettingsMenu(SettingsMenu2):
 		self.addSeparator()
 
 		# audio
-		self.createAction('Anim Steps only', 'play_audio',
+		self.createAction('Play Audio', 'play_audio',
 		                  lambda x: self.setSettingsValue('play_audio', x),
 		                  tooltip=_TIPS.play_audio)
 
@@ -139,11 +120,9 @@ class PlaybackSettingsMenu(SettingsMenu2):
 		                      tooltip=_TIPS.audio_offset)
 
 		self.addSeparator()
-		self._actions_filterSteps()
-		self.addSeparator()
 		self._actions_playbackFormat()
 
-		if self.config_page['project'] in ("solan2","solan3","hakkebakke"):
+		if self.project['code'] in ("solan2", "solan3", "hakkebakke"):
 			self._actions_dragonTakes()
 			self._actions_matte()
 
@@ -167,14 +146,10 @@ class PlaybackSettingsMenu(SettingsMenu2):
 		                  tooltip =_TIPS.show_selected_step_only,
 		                  checked = settings.get(c.show_selected_step_only, False))
 
-		if qshot.DEBUGMODE:
-			self.addSeparator()
-			self.debugStuff()
-
 	def _actions_handles(self):
 		self._actionGroups['range'] = QtGui.QActionGroup(self, enabled=True)
 		self._actionGroups['range'].setExclusive(True)
-		projectname = self.config_page['project']['code']
+		projectname = self.project['code']
 		self.createAction('Play Shot In/Out', 'playback_range:cuts',
 		                  lambda *x: self.setPlaybackRange('cuts', projectname),
 		                  self._actionGroups['range'],
@@ -188,7 +163,7 @@ class PlaybackSettingsMenu(SettingsMenu2):
 							  self._actionGroups['range'],
 							  checkable = True,
 							  checked = self.playbackRange(projectname)=='all',
-			                  tooltip = _TIPS.playback_range_cuts)
+			                  tooltip = _TIPS.playback_range_all)
 		else:
 			self.createAction('Play With Handles', 'playback_range:handles',
 			                  lambda *x: self.setPlaybackRange('handles', projectname),
@@ -202,46 +177,6 @@ class PlaybackSettingsMenu(SettingsMenu2):
 			#                  self.setHandles,
 			#                  checkable = False,
 			#                  tooltip='Set number of handle frames to play')
-
-	def _actions_filterSteps(self):
-		PLAYBACK = self.settings()
-		self._actionGroups['filterSteps'] = QtGui.QActionGroup(self, enabled=True)
-		self._actionGroups['filterSteps'].setExclusive(True)
-
-		for label, value, tooltip in (
-			('Load All Steps',  None, "Load all playback all steps"),
-			('Load Anim Steps Only', 'anim', "Load only animation related steps (previz, layout, block, anim)"),
-			('Load Render Steps Only', 'render', "Load only render related steps"),
-			):
-			self.createAction(label, 'filter_steps',
-							  lambda x: self.setSettingsValue('filter_steps', value),
-							  self._actionGroups['filterSteps'],
-							  checkable = True,
-							  checked = PLAYBACK['filter_steps']==value,
-							  tooltip = tooltip)
-
-##		self.createAction('Play All Steps', 'filter_steps',
-##		                  lambda x: self.setSettingsValue('filter_steps', None),
-##		                  self._actionGroups['filterSteps'],
-##		                  checkable = True,
-##		                  checked = PLAYBACK['filter_steps'] is None,
-##		                  tooltip = "Play all steps")
-##
-##		self.createAction('Play Anim Steps Only', 'filter_steps',
-##		                  lambda x: self.setSettingsValue('filter_steps', 'anim'),
-##		                  self._actionGroups['filterSteps'],
-##		                  checkable = True,
-##		                  checked = PLAYBACK['filter_steps']=='anim',
-##		                  tooltip = ("Plays only animation related steps (previz, layout, block, anim)"))
-##
-##		self.createAction('Play Render Steps Only', 'filter_steps',
-##		                  lambda x: self.setSettingsValue('filter_steps', 'render'),
-##		                  self._actionGroups['filterSteps'],
-##		                  checkable = True,
-##		                  checked = PLAYBACK['filter_steps']=='anim',
-##		                  tooltip = ("Plays only animation related steps (previz, layout, block, anim)"))
-
-
 
 	def _actions_rvpush(self):
 		PLAYBACK = self._menuSettings()
@@ -338,24 +273,20 @@ class PlaybackSettingsMenu(SettingsMenu2):
 		self.createAction('Use Proxy (jpg/png/mov)', 'proxy',
 		                  lambda x: self.setSettingsValue('format', 'proxy'),
 		                  self._actionGroups['proxy_fullres'],
-		                  checked=PLAYBACK['format']!='fullres',
-						  parent=formatMenu)
+		                  checked=PLAYBACK['format']!='fullres')
 
 		# fullres
 		self.createAction('Use Fullres (exr/dpx/raw)', 'fullres',
 		                  lambda x: self.setSettingsValue('format', 'fullres'),
 		                  self._actionGroups['proxy_fullres'],
-		                  checked=PLAYBACK['format']=='fullres',
-		                  parent=formatMenu)
+		                  checked=PLAYBACK['format']=='fullres')
 
 		self.createAction('Play Movie when imgseq and mov exist', 'prioritize_mov',
 		                  lambda x: self.setSettingsValue('prioritize_mov',
 														  not PLAYBACK['prioritize_mov']),
-		                  checked=PLAYBACK['prioritize_mov'],
-		                  parent=formatMenu)
+		                  checked=PLAYBACK['prioritize_mov'])
 		##self.addAction(formatMenu.menuAction())
 		self.addSeparator()
-
 
 	def setAudioOffset(self, *x):
 		self._log.debug('')
@@ -433,6 +364,105 @@ class PlaybackSettingsMenu(SettingsMenu2):
 		self.app18.preferences2018.save_preferences()
 
 
+class DemoMenu(PlaybackSettingsMenu):
+	##def __init__(self, *args, **kwargs):
+	##	super(DemoMenu, self).__init__(*args, **kwargs)
+	##	self._TEST = _configTest(self)
+	##	self._TEST
+
+	def build(self, *args, **kwargs):
+		super(DemoMenu, self).build(*args, **kwargs)
+
+		self.addSeparator()
+
+		settings = self._menuSettings()
+		self.radioActions()
+		self.addSeparator()
+
+		self._actions['demoBool'] = \
+			self.createAction('Demo - Boolean', 'demoBool',
+							  lambda x: self.setSettingsValue('demoBool', x),
+							  checked = settings.get('demoBool', False))
+		self._actions['intDemo'] = \
+			self.createAction('Demo - Int', 'intDemo',
+							  lambda: self.setIntDialog('intDemo', 'IntDemo'))
+
+		qth.makeAction(self, 'SavePrefs',
+					   self.app18.preferences2018.save_preferences,
+					   qicons.actions.save_grey.QIcon)
+
+	def radioActions(self):
+		PLAYBACK = self.settings()
+		self._actionGroups['radioActions'] = QtGui.QActionGroup(self, enabled=True)
+		self._actionGroups['radioActions'].setExclusive(True)
+		actions = []
+		entries = (('First Option',  'first', "Do the first thing"),
+				('Second Option', 'second', "Do the second thing)"),
+				('Third Option', 'third', "Do the third thing)"))
+		for label, value, tooltip in entries:
+			actions.append(
+				self.createAction(label, 'doThing',
+								  lambda x, v=value: self.setSettingsValue('doThing', v),
+								  self._actionGroups['radioActions'],
+								  checkable = True,
+								  checked = PLAYBACK.get('doThing')==value,
+								  tooltip = tooltip))
+		if not any([PLAYBACK.get('doThing')==value
+					for label, value, tooltip in entries]):
+			actions[0].setChecked(True)
+
+
+
+def _configTest(parent):
+	entries = [
+			{'type': 'radioCollection',
+			 'key': 'rvpush',
+			 'default': 'rvpush_new',
+			 'children': [
+				 {'label': 'Play in New Player',           'value': '',      'tooltip': _TIPS.rvpush_new},
+				 {'label': 'Replace in Current Player',    'value': 'set',   'tooltip': _TIPS.rvpush_replace},
+				 {'label': 'Merge with Currently Playing', 'value': 'merge', 'tooltip': _TIPS.rvpush_merge}
+				 ]
+			},
+			'-',
+			{'label': 'Play Audio',          'key': 'play_audio'},
+			{'label': 'Set Audio Offset...', 'key': 'audio_offset', 'callback': parent.setAudioOffset},
+			'-',
+			{'type': 'radioCollection',
+			 'key': 'format',
+			 'default': 'proxy',
+			 'children': [
+				 {'label': 'Use Proxy (jpg/png/mov)',   'value': 'proxy'},
+				 {'label': 'Use Fullres (exr/dpx/raw)', 'value': 'fullres'}]
+			},
+			{'label': 'Play Movie when imgseq and mov exist',
+			 'key': 'prioritize_mov',
+			 'disableIf': ('format', 'is', 'fullres')
+			 },
+			'-',
+			{'type': 'radioCollection',
+			 'key': 'range',
+			 'default': 'cuts',
+			 'children': [
+				 {'label': 'Play Shot In/Out',
+				  'value': 'cuts',
+				  'tooltip': _TIPS.playback_range_cuts},
+				 {'label': 'Play Whole Range',
+				  'value': 'all',
+				  'tooltip': _TIPS.rvpush_replace,
+				  'hideIf': ['projectname', 'not_in', ('solan2','solan3','hakkebakke')]},
+				 {'label': 'Play With Handles',
+				  'value': 'handles',
+				  'tooltip': _TIPS.playback_range_handles},
+				 ]
+			 },
+			'-',
+			{'label': 'Skip Omitted', 'key': 'skip_omit'},
+			{'label': 'Only Show Selected Step', 'key': 'show_selected_step_only'}
+			]
+	return entries
+
+
 if __name__=='__main__':
 	qapp = QtGui.QApplication([])
 	from qshot.application import QshotApp
@@ -447,8 +477,7 @@ if __name__=='__main__':
 	def closeEvent(*x):
 		menu._onParentCloseMakeVeryNiceSave()
 
-	menu = PlaybackSettingsMenu(None, app,
-								{'project': {'code': 'kardemommeby'}})
+	menu = DemoMenu(None, app, {'code': 'kardemommeby'})
 	button = QtGui.QPushButton('MenuTest')
 	button.closeEvent = closeEvent
 	button.setMenu(menu)
