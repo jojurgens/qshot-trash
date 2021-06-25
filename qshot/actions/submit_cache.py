@@ -13,29 +13,48 @@ from qshot import helpers as h
 from qshot.qt import QtGui, QtCore
 import qshot.qt.qthelpers as qth
 
+_RUN_IN_SUBPROCESS = False
+
 
 FLAGS = ('cache', 'assetsim', 'runup', 'groom')
 
 class Dialog(QtGui.QDialog):
+	_checkBoxState = {'cache': True}
+
 	def __init__(self, parent, projectname, shitBalls, env):
 		super(Dialog, self).__init__(parent)
 		self.setWindowTitle('Submit your Shit')
 		self._shitBalls = shitBalls
 		self._projectname = projectname
 		self._env = env
+
 		import qshot.ui.submit_cache_dialog_ui as ui
 		self.ui = ui.Ui_Dialog()
 		self.ui.setupUi(self)
 		self.ui.buttonBox.accepted.connect(self.accept)
 		self.ui.buttonBox.rejected.connect(self.close)
 		self.resize(525, 280)
+
+		if self._projectname=='rekorden': # dbconfig - Karijord request
+			self._checkBoxState['runup'] = True
+
+		for name in FLAGS:
+			cb = getattr(self.ui, 'w_'+name)
+			cb.setChecked(self._checkBoxState.get(name, False))
+			cb.clicked.connect(self._build_command)
+		self.ui.w_beta.clicked.connect(self._build_command)
+		self.ui.w_beta.setChecked(self._checkBoxState.get('dev', False))
+
 		if self._projectname=='rekorden': # dbconfig
 			# Karijord hack
 			self.ui.w_runup.setChecked(True)
 		commands = self._build_command()
 
-		for k in FLAGS:
-			self.ui.__dict__['w_'+k].clicked.connect(self._build_command)
+		#for k in FLAGS:
+		#	self.ui.__dict__['w_'+k].clicked.connect(self._build_command)
+		#sself.ui.w_beta.clicked.connect(self._build_command)
+		#sself.ui.w_beta.setChecked(self._checkBoxState.get('dev'))
+
 		self._build_command()
 
 	def accept(self):
@@ -55,10 +74,16 @@ class Dialog(QtGui.QDialog):
 
 	def _build_command(self):
 		options = self.getOptions()
-		commands = _build_command(self._projectname, self._shitBalls, options, self._env)
+		self._saveCheckBoxState()
+		commands = _build_command(self._projectname, self._shitBalls, options,
+								  self._env, dev=self.ui.w_beta.isChecked())
 		#commandstrs = [cmd.replace('.py', '.py\n') for cmd in commands]
 		self.ui.scenePath.setPlainText('\n\n'.join(commands))
 		return commands
+
+	def _saveCheckBoxState(self):
+		self.__class__._checkBoxState = self.getOptions()
+		self._checkBoxState['dev'] = self.ui.w_beta.isChecked()
 
 def submit_cache(entities, options=None, widget=None, show_dialog=True, env=None):
 	"""
@@ -96,29 +121,33 @@ def submit_cache(entities, options=None, widget=None, show_dialog=True, env=None
 			fuck, boing = scenePath.splitext()
 			scenePath = fuck+'_anim'+boing
 		shitBalls.setdefault(scenePath, [])
-		shitBalls[scenePath].append(shot['code'])
+		shitBalls[scenePath].append(shot)
 
 	if not show_dialog:
-		commands = _build_command(entities[0]['projectname'], shitBalls, options)
+		commands = _build_command(entities[0]['projectname'], shitBalls, options, env)
 		return _do_submit(commands)
 	else:
 		dialog = Dialog(widget, entities[0]['projectname'], shitBalls, env)
 		if dialog.exec_():
 			commands = dialog._build_command()
 			output = _do_submit(commands)
-			import qshot.qt.widgets.dialogs as dlgs
-			textDialog = dlgs.TextDialog(widget, title='Boom Schackalacka', text='\n'.join(output))
-			textDialog.resize(800, 400)
-			textDialog.exec_()
+			if output:
+				import qshot.qt.widgets.dialogs as dlgs
+				textDialog = dlgs.TextDialog(widget, title='Boom Schackalacka', text='\n'.join(output))
+				textDialog.resize(800, 400)
+				textDialog.exec_()
 	qshot.core.support.Environment.restore()
 
 
-def _build_command(projectname, shitBalls, options, env):
+def _build_command(projectname, shitBalls, options, env, dev=False):
 	flags = [x for x in FLAGS if options.get(x)]
 	argstring = '--' + (' --'.join(flags)) if flags else ''
 
 	commands = []
 	for scenePath, shots in sorted(shitBalls.items()):
+		if dev:
+			env = env.copy()
+			env['QCACHE_VERSION'] = 'dev'
 		submitscript = (r'{MAIN_SCRIPTDIR}\qcache\qcache-{QCACHE_VERSION}'
 						r'\qcache\submit\submit_cache_to_qube.py').format(**env)
 		#submitscript = "S:\pipeline\qscripts\qcache\qcache_1.6.2\scripts\submit_cache.py"
@@ -126,17 +155,18 @@ def _build_command(projectname, shitBalls, options, env):
 		if not os.path.exists(submitscript):
 			raise OSError("%s could not be found. Can't submit cache")
 
-		cmd = (r'c:\python27\python.exe {submitscript}'
-			   ' --shots "{shots}"'
-			   ' --animfile "{scene}"'
-			   ' {flags} '
-			   ).format(
-				   submitscript = submitscript,
-				   project = projectname,
-				   shots =  ','.join(shots),
-				   flags = argstring,
-				   scene = scenePath,
-				   **env)
+		cmd = [r'c:\python27\python.exe {submitscript}',
+			   (' --projectname "{project}"' if dev else ''),
+			   ' --shots "{shots}"',
+			   ' --animfile "{scene}"',
+			   ' {flags}']
+		cmd = ' '.join(cmd).format(submitscript = submitscript,
+								   project = projectname,
+								   shots =  ','.join([s['code'] for s in shots]),
+								   flags = argstring,
+								   scene = scenePath)
+		if dev:
+			cmd += ' --bootstrap'
 		commands.append(str(cmd))
 	return commands
 
@@ -144,10 +174,14 @@ def _build_command(projectname, shitBalls, options, env):
 def _do_submit(commands):
 	output = []
 	for cmd in commands:
-		result = h.subprocess(cmd, communicate=True )
-		output.extend(['\n', '-'*100, cmd, result[1]])
-		if result[2]:
-			output.append('ERROR:\n%s' % result[2])
+		print(cmd)
+		if _RUN_IN_SUBPROCESS:
+			result = h.subprocess(cmd, communicate=True )
+			output.extend(['\n', '-'*100, cmd, result[1]])
+			if result[2]:
+				output.append('ERROR:\n%s' % result[2])
+		else:
+			os.system('start '+cmd)
 	return output
 
 if __name__=='__main__':

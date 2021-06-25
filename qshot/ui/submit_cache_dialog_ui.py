@@ -1,4 +1,3 @@
-
 from qshot import PACKAGE_ROOT
 from qshot.qt import QtCore, QtGui
 def tr(x, text, *xxx):
@@ -38,6 +37,11 @@ class Ui_Dialog(object):
 		self.horizontalLayout.setSpacing(15)
 		self.horizontalLayout.setObjectName(_fromUtf8("horizontalLayout"))
 
+		self.w_beta = QtGui.QCheckBox(Dialog)
+		self.w_beta.setStyleSheet(_fromUtf8("color:grey"))
+		self.w_beta.setObjectName(_fromUtf8("w_beta"))
+		self.horizontalLayout.addWidget(self.w_beta)
+
 		spacerItem = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout.addItem(spacerItem)
 
@@ -73,6 +77,7 @@ class Ui_Dialog(object):
 	def retranslateUi(self, Dialog):
 		Dialog.setWindowTitle(_translate("Dialog", "Dialog", None))
 		self.label.setText(_translate("Dialog", "Submit Commands", None))
+		self.w_beta.setText(_translate("Dialog", "Beta", None))
 		self.w_runup.setText(_translate("Dialog", "Manual RunUp", None))
 		self.w_groom.setText(_translate("Dialog", "Groom", None))
 		self.w_cache.setText(_translate("Dialog", "Cache", None))

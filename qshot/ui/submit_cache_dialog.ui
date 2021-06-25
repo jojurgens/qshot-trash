@@ -37,6 +37,16 @@
       <number>15</number>
      </property>
      <item>
+      <widget class="QCheckBox" name="w_beta">
+       <property name="styleSheet">
+        <string notr="true">color:grey</string>
+       </property>
+       <property name="text">
+        <string>Beta</string>
+       </property>
+      </widget>
+     </item>
+     <item>
       <spacer name="horizontalSpacer">
        <property name="orientation">
         <enum>Qt::Horizontal</enum>
