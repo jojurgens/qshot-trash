@@ -83,6 +83,14 @@ class ShotVersions(object):
 		filters = [['shot_id', 'is', [s['id'] for s in self.shots]]]
 		if self.options['show_master_only']: # Limit to master versions (is this used?)
 			filters.append(['master', 'is', True])
+
+		if self.step=='animsteps':
+			# Exclude anything that isnt an animation step
+			filters.append(['step', 'is', ['previz', 'layout', 'block', 'anim']])
+		elif self.step=='rendersteps':
+			# Exclude anything that isnt an animation step
+			filters.append(['step', 'is', ['light', 'preview', 'render', 'comp']])
+
 		versions_all = api._fnd('Version', filters,
 								columns = self.columns,
 								project = self.shots[0]['project'],
@@ -116,7 +124,7 @@ class ShotVersions(object):
 		shot_id, shot_versions, v, newest_step_version, step_versions \
 		    = [None for i in range(5)]
 
-		if self.step=='date':
+		if self.step in ('date', 'animsteps', 'rendersteps'):
 			# Figure out which version to show if prioritizing by date
 			versions = versions_by_date.values()
 		elif self.step == 'step':
@@ -201,7 +209,7 @@ class ShotVersions(object):
 	def _select_versions_by_step(self, versions_all_by_shot):
 		versions = []
 		from qshot.config.tasks import STEPS3
-		for shot_versions in versions_all_by_shot.values():
+		for shot_versions in versions_all_by_shot.values(): # [v['code'] for v in shot_versions]
 			by_step = []
 			# First we sort by step, then by newest frame.
 			secondary_sort_key = 'newest'
@@ -223,8 +231,9 @@ class ShotVersions(object):
 					if not STEPS3['Shot'].get(v['step']):
 						by_step.append((666, v['step'], v[secondary_sort_key], v))
 					else:
-						self.step = STEPS3['Shot'][v['step']]
-					by_step.append((self.step.weight, v['step'], v[secondary_sort_key], v))
+						step = STEPS3['Shot'][v['step']]
+						# Step weigts are decided by order of steps in STEP_STATUS_CONFIG.tasks.all.steps.Shot
+						by_step.append((step.weight, v['step'], v[secondary_sort_key], v))
 			versions.append(sorted(by_step)[-1][-1])
 		return versions
 

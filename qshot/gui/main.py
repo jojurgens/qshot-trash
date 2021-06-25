@@ -655,7 +655,11 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 
 	def _command_delegator(self, what, args):
 		self._log.debug2(what)
-		page = self.pageManager.currentPage()
+		try:
+			page = self.pageManager.currentPage()
+		except:
+			# Never mind. This will fail soon enough in any case
+			pass
 
 		if what == c.CMD_SHOW_QTAKE2:
 			import qshot.entities.take.page.take_actions as take_actions
@@ -757,7 +761,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		elif what in ('after_take_edited',
 					  'after_shoot_finished','after_shoot_approved'):
 			page = self.pageManager.currentPage()
-			page.reloadWholeShit()
+			page.reloadGridFromPage(emit_selection_changed=True)
 
 		elif what=='runClickTest':
 			self.gui._toggleClickTestWidget(True)
@@ -869,7 +873,7 @@ class PageLoader(object):
 		if reloadScripts:
 			import qshot.core.support
 			qshot.core.support.reload_scripts()
-		self.w.currentPage().reloadWholeShit()
+		self.w.currentPage().reloadGridFromPage(emit_selection_changed=True)
 
 	def setDirtyPage(self, page_type, projectname):
 		"""

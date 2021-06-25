@@ -45,6 +45,14 @@ APPLICATION_STYLESHEET = """
          QMenu::tearoff{
              background-color: green;
          }*/
+		 QMenu::separator{
+                   height:1px;
+                   background:rgb(80,80,80);
+                   margin-left:5px;
+                   margin-right:5px;
+                   margin-top:3px;
+                   margin-bottom:3px;
+                   }"
 """
 
 # Used in delegate editors

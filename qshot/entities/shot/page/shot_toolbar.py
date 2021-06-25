@@ -85,23 +85,18 @@ class ToolBar(tb3.ToolBar,
 		steps = config_tasks.get_steps(self.page_type, self.project['code'],
 		                                playable=True)
 
-		if self.project['code']=='rulletrappen' and 'light' in steps:
-			steps.pop(steps.index('layout'))
-			steps.pop(steps.index('block'))
-			steps.pop(steps.index('light'))
-
 		self.stepCombo = playback.PlaybackStepCombo(owner, layout, steps=steps,
 		                                            page_type=self.page_type)
-		self.stepCombo.currentIndexChanged.connect(self._emit_step_selected)
-
-	def _emit_step_selected(self, *x):
-		self._log.debug('emit toolbar_step_selected')
-		self.toolbar_step_selected.emit(self.stepCombo.getValue())
+		def emit(step):
+			self._log.debug('emit toolbar_step_selected')
+			self.toolbar_step_selected.emit(step)
+		self.stepCombo.selectedStepSignal.connect(emit)
 
 	@qshot.catch_errors
 	def set_step(self, step, blockSignals):
-		self._log.debug(step)
-		self.stepCombo.setValue(step, blockSignals)
+		if self.stepCombo.getValue() != step:
+			self._log.debug(step)
+			self.stepCombo.setValue(step, blockSignals)
 
 	def _addPlaylistButton(self):
 		# Not in use

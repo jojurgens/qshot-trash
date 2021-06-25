@@ -108,7 +108,7 @@ class Grouping2018(object):
 			self._savedSettings.grouping2018 = groupConf18
 		if groupConf18 is None:
 			self._grid.MODEL.setGrouping(None)
-			self._grid.gridView.setGroupingOff2(secretArgument=2383823)
+			self._grid.gridView.setGroupingOff(secretArgument=2383823)
 			self._grid.load(self._grid.sourceData(), emit_layout_changed=False)
 		else:
 			self._grid.MODEL.setGrouping(groupConf18, caller='')

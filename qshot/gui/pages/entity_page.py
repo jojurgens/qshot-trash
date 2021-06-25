@@ -27,7 +27,8 @@ from qshot.lib.dicts import sdict
 import qshot.gui.menus
 import qshot.gui.pages.page_config
 import _stuff as _stuff
-import entity_page_gui as entity_page_gui
+import entity_page_gui
+import entity_grid
 import entity_grid_save_refactor
 
 from qshot import loggers
@@ -45,7 +46,9 @@ class LoadManager(object):
 
 	def __init__(self, page):
 		self.page = page
-		assert isinstance(self.page, EntityPage)
+		# Navigation helpers
+		isinstance(self.page, EntityPage)
+		#isinstance(self.page.pageGrid, entity_grid_save_refactor.LOADER
 
 		self.PAGEDADDY = page
 		self.pageConfig = self.page.config_page
@@ -165,13 +168,6 @@ class LoadManager(object):
 	def _debug_info(self):
 		return {'-page': self.page._debug_info()}
 
-	def onControllerLoaded(self, sourcedata):
-		# This is a goddamn mess - does some page/gui stuff, and some loading stuff.
-		# But we'll keep it all here in one place until we can clean it better
-		page = self.page
-		if page.GUI.mainTabs.get('entityForm'):
-			page.GUI.mainTabs['entityForm']._load_shot_grid(page.ENTITY_LIST2,
-						                                    page.pageGrid.LOADER._currentFilters)
 
 _DEFAULT_CLASSES = {
     'GridContextMenuX': qshot.gui.menus.ViewContextMenu,
@@ -310,7 +306,7 @@ class EntityPage(object):
 		self.GUI.buildGui()
 
 		self.pageGrid = self.GUI.guiGrid
-		assert isinstance(self.pageGrid, qgrid_controller.Controller)
+		assert isinstance(self.pageGrid, entity_grid.PageGrid)
 
 		self.toolBar = self.GUI.toolBar
 		self.sub_tabs = self.GUI.sub_tabs
@@ -342,7 +338,7 @@ class EntityPage(object):
 		if self.pageGrid:
 			# A lot of filthy old mess here. Putting verified signal/slots first
 			grid = self.pageGrid
-			grid.signal_dataLoaded.connect(self.onControllerLoaded)
+			grid.finishedLoadingAllSignal.connect(self.finishedLoadingGrid)
 			grid.signal_doubleClick.connect(self.onDoubleClicked)
 
 			# todo 2.0: move to subpage
@@ -404,36 +400,51 @@ class EntityPage(object):
 		isinstance(updater, GridInject) # navigation helper
 		updater.updateRows(**args)
 
-	def reloadWholeShit(self):
-		"""Reload grid and sub tabs. I think this is implemented in a million ways,
-		let's try to make a single function for it"""
-		self.loadManager.managerReload(emit_selection_changed=True)
-		self.afterGridSelectionChangedSlot
+	def reloadGridFromPage(self, caller='',
+	                       clear = False,
+	                       filters = None,
+	                       force_load = None, # decrepating
+	                       include_ids = None,
+	                       select_rows = None,
+	                       busyCursor = True,
+	                       emit_selection_changed = False):
+		"""
+		Unless filters passed, this will do a straight reload with the current filters
+		in order to get filters over again, call self.sidebar.getSidebarFilters()
+		"""
+		args = locals().copy(); del args['self']
 
-	def reloadGridFromPage(self, *args, **kwargs):
-		self.loadManager.managerReload(*args, **kwargs)
+		# This will call the following:
+		import entity_grid_load
+		__helper = [
+		    self.loadManager.managerReload,
+		    LoadManager.managerReload,
+		    # LoadManager.managerReload calls:
+		    self.pageGrid.LOADER.reload17,
+		    entity_grid_load.GridLoader.reload17
+		]
+		self.loadManager.managerReload(**args)
 
-	def onControllerLoaded(self, sourceData):
-		"""Called when Controller emits ``signal_dataLoaded`` - sets same data in
-		entityForm's grid, if it exists"""
-		# This is a goddamn mess - does some page/gui stuff, and some loading stuff.
-		# But we'll keep it all here in one place until we can clean it better
+		# Once load is done, finishedLoadingGrid will be called. This reselects
+		# any still visible rows, which then causes grid.views.currentView._emitSelectionChange
+		# to be emitted. When that happens, self.loadSubtabs gets called, which
+		# ensures all visible subpanels are reloaded as well
 
-		# Receiving sourceData from Grid, which is just list, not queryresult.
-		# Need to use queryResult
-		self._logload.debug('')
+	def finishedLoadingGrid(self):
+		if self.pageGrid.sourceData() != self.ENTITY_LIST2:
+			qshot.RAISE_HELL('self.pageGrid.sourceData() != self.ENTITY_LIST2')
+		slected = self.pageGrid.selectedData()
 
-		self.loadManager.onControllerLoaded(sourceData)
-		if self.GUI.hasMainTabs():
-			try:
-				self.GUI.tab_details._load_shot_grid
-			except:
-				# probably not built yet
-				return
+		if self.GUI.mainTabs.get('entityForm'):
+			self.GUI.mainTabs['entityForm']._load_shot_grid(self.ENTITY_LIST2,
+						                                    slected)
+
+
+		if self.GUI.hasMainTabs() and hasattr(self.GUI.tab_details, '_load_shot_grid'):
 			self.GUI.tab_details._load_shot_grid(self.ENTITY_LIST2,
 			                                     self.pageGrid.LOADER._currentFilters)
 		if self.toolBar:
-			self.toolBar.gridLoaded(sourceData)
+			self.toolBar._refreshAfterGridLoaded(self.ENTITY_LIST2, slected)
 
 	@qshot.catch_errors
 	def clearSubtabs(self):

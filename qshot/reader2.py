@@ -160,6 +160,10 @@ if 1:
 			import qshot.entities.computer.page.computer_load as computer_load
 			result = computer_load.load(filters, query_name=query_name)
 
+		elif entity_type=='Work':# and filters.get('FILEMAKER_SHITHACK'):
+			shithack = get_fmhours_normalized(filters)
+			return shithack
+
 		# OTHERS
 		else:
 			if entity_type=='Render':
@@ -181,6 +185,37 @@ if 1:
 			result = api._gui_find(entity_type, filters, **args)
 
 		return result
+
+def get_fmhours_normalized(filters):
+	for clause in filters.get('conditions', {}).get('conditions', []):
+		filtrs = clause['conditions']
+		for shitfuck in filtrs:
+			if isinstance(shitfuck, (tuple, list)):
+				if shitfuck[0]=='fm_activity_label':
+					shitfuck[0] = 'activity_label'
+				elif shitfuck[0]=='fm_project_name':
+					shitfuck[0] = 'project_name'
+				elif shitfuck[0]=='fm_username':
+					# Whatever.. deal with this later, man
+					stupidquery = ("SELECT fm FROM User"
+						           " WHERE fm_nickname IN ('%s')"
+						           % "', '".join([x for x in shitfuck[2]]))
+					fm_id_hack = api.execute_query(stupidquery)
+					if fm_id_hack:
+						shitfuck[0] = 'sheet_employee_id'
+						shitfuck[2] = [x['fm'] for x in fm_id_hack]
+
+	import qshot.apps.fmsync.filemaker as fm
+	args = {
+	    'filters': filters.get('conditions'),
+	    'use_test_db': filters.get('use_test_db', False),
+	    'filter_days': filters.get('filter_days')
+	}
+	hours = fm.normalize_hours(**args)
+	for hr in hours:
+		hr['id'] = hr['fm'] + (hr['day'] / 100)
+		#hr['id'] = (hr['fm'] * 100000) + hr['day']
+	return hours
 
 
 def get_dbconfig(filters):

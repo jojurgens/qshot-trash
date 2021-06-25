@@ -14,6 +14,7 @@ import qshot.config as CONFIG
 import qshot.icons2 as qicons2
 import qshot.gui.toolbar3 as tb3
 import qshot.gui.menus
+import qshot.gui.tooltips
 
 LOG = logging.getLogger(__name__)
 
@@ -130,11 +131,14 @@ class PlaybackMixin(object):
 
 
 
+_TIPS = qshot.gui.tooltips.PlaybackTips
+
 class PlaybackSettingsMenu(SettingsMenu):
 	_log = logging.getLogger(__name__+'.PlaybackSettingsMenu')
+	_what = 'playback'
 
 	def build(self):
-		settings = self.settings()
+		settings = self._menuSettings()
 		self._actions_rvpush()
 		self.addSeparator()
 
@@ -144,12 +148,13 @@ class PlaybackSettingsMenu(SettingsMenu):
 		# audio
 		self.createAction('Load Audio', 'play_audio',
 		                  lambda x: self.setSettingsValue('play_audio', x),
-		                  tooltip='Rv will load much faster when audio playback is off.')
+		                  tooltip=_TIPS.play_audio)
 
 		self._actions['setAudioOffset'] = \
 		    self.createAction('Set Audio Offset...', 'audio_offset',
 		                      self.setAudioOffset,
-		                      tooltip='Set audio offset in frames')
+		                      tooltip=_TIPS.audio_offset)
+
 		self.addSeparator()
 
 		self._actions_playbackFormat()
@@ -165,9 +170,9 @@ class PlaybackSettingsMenu(SettingsMenu):
 		# audio
 		self.createAction('Skip Omitted', 'skip_omit',
 		                  lambda x: self.setSettingsValue('skip_omit', x),
-		                  tooltip="Don't play shots with status Omit.",
+		                  tooltip=_TIPS.skip_omit,
 		                  checked = settings['skip_omit'])
-		# old solan3 subshot thing. Not suppoorted in Qshot 3
+		# old solan3 subshot thing. Not supported in Qshot 3
 		##self.createAction('Skip SubShots', 'skip_subshots',
 		##                  lambda x: self.setSettingsValue('skip_subshots', x),
 		##                  tooltip="Don't play subshots.",
@@ -175,13 +180,8 @@ class PlaybackSettingsMenu(SettingsMenu):
 
 		self.createAction('Only Show Selected Step', 'show_selected_step_only',
 		                  lambda x: self.setSettingsValue('show_selected_step_only', x),
-		                  tooltip = "If no version exists for selected step, show latest version with any other step.",
+		                  tooltip =_TIPS.show_selected_step_only,
 		                  checked = settings.get(c.show_selected_step_only, False))
-
-		self.addSeparator()
-
-		if CONFIG.debug['show_menu_labels']:
-			qth.makeAction(self, 'm-2232')
 
 	def _actions_handles(self):
 		self._actionGroups['range'] = QtGui.QActionGroup(self, enabled=True)
@@ -192,8 +192,7 @@ class PlaybackSettingsMenu(SettingsMenu):
 		                  self._actionGroups['range'],
 		                  checkable = True,
 		                  checked = self.playbackRange(projectname)=='cuts',
-		                  tooltip = ("Plays the shot's exact frame range - as set in"
-		                            " the shots's Cut In/Out fields"))
+		                  tooltip = _TIPS.playback_range_cuts)
 
 		if projectname in ('solan2','solan3','hakkebakke'): # dbconfig
 			self.createAction('Play Whole Range', 'playback_range:all',
@@ -201,18 +200,14 @@ class PlaybackSettingsMenu(SettingsMenu):
 							  self._actionGroups['range'],
 							  checkable = True,
 							  checked = self.playbackRange(projectname)=='all',
-							  tooltip = ("Play all frames that exist on disk for the"
-										 " currently loaded version (specified by"
-										 " the version's Source In/Source Out values)."))
+			                  tooltip = _TIPS.playback_range_cuts)
 		else:
 			self.createAction('Play With Handles', 'playback_range:handles',
 			                  lambda *x: self.setPlaybackRange('handles', projectname),
 			                  self._actionGroups['range'],
 			                  checkable = True,
 			                  checked = self.playbackRange(projectname)=='handles',
-			                  tooltip = ("Play the shot's frame range plus a custom number of frames"
-			                             " before and after (if they exist). The handle length is set"
-			                             " by the 'Set Handle Length' command below."))
+			                  tooltip = _TIPS.playback_range_handles)
 
 			#self.createAction('Set Handle Length...',
 			#                  'handle_length_dialog',
@@ -221,7 +216,7 @@ class PlaybackSettingsMenu(SettingsMenu):
 			#                  tooltip='Set number of handle frames to play')
 
 	def _actions_rvpush(self):
-		PLAYBACK = self.settings()
+		PLAYBACK = self._menuSettings()
 		self._actionGroups['rvpush'] = QtGui.QActionGroup(self, enabled=True)
 		self._actionGroups['rvpush'].setExclusive(True)
 
@@ -231,7 +226,7 @@ class PlaybackSettingsMenu(SettingsMenu):
 		                  self._actionGroups['rvpush'],
 		                  checkable = True,
 		                  checked = PLAYBACK['rvpush'] == '',
-		                  tooltip = 'Launch a new Rv player every time')
+		                  tooltip = _TIPS.rvpush_new)
 
 		# rvpush_replace
 		self.createAction('Replace in Current Player', 'rvpush_replace',
@@ -239,7 +234,7 @@ class PlaybackSettingsMenu(SettingsMenu):
 		                  self._actionGroups['rvpush'],
 		                  checked = PLAYBACK['rvpush'] == 'set',
 		                  checkable = True,
-		                  tooltip = 'Replace the footage in the last opened Rv player')
+		                  tooltip = _TIPS.rvpush_replace)
 
 		# rvpush_merge
 		self.createAction('Merge with Currently Playing', 'rvpush_merge',
@@ -247,11 +242,11 @@ class PlaybackSettingsMenu(SettingsMenu):
 		                  self._actionGroups['rvpush'],
 		                  checked = PLAYBACK['rvpush'] == 'merge',
 		                  checkable = True,
-		                  tooltip = 'Add the footage to the playback in the last opened Rv player. This does not work with audio.')
+		                  tooltip = _TIPS.rvpush_merge)
 
 	# Matte settings - Stop motion only
 	def _actions_matte(self):
-		PLAYBACK = self.settings()
+		PLAYBACK = self._menuSettings()
 		self._actionGroups['matte'] = QtGui.QActionGroup(self, enabled=True)
 		self._actionGroups['matte'].setExclusive(True)
 
@@ -277,7 +272,7 @@ class PlaybackSettingsMenu(SettingsMenu):
 			                  parent=matteMenu)
 
 	def _actions_dragonTakes(self):
-		PLAYBACK = self.settings()
+		PLAYBACK = self._menuSettings()
 		self._actionGroups['1k_5k_raw'] = QtGui.QActionGroup(self, enabled=True)
 		self._actionGroups['1k_5k_raw'].setExclusive(True)
 
@@ -303,7 +298,7 @@ class PlaybackSettingsMenu(SettingsMenu):
 			                  parent=dragonMenu)
 
 	def _actions_playbackFormat(self):
-		PLAYBACK = self.settings()
+		PLAYBACK = self._menuSettings()
 		self._actionGroups['proxy_fullres'] = QtGui.QActionGroup(self, enabled=True)
 		self._actionGroups['proxy_fullres'].setExclusive(True)
 
@@ -338,13 +333,13 @@ class PlaybackSettingsMenu(SettingsMenu):
 		self._log.debug('')
 		text, ok = QtGui.QInputDialog.getInt(self, 'Audio Offset',
 		                                     'Enter number of frames:',
-		                                     self.settings()['audio_offset'] or 0)
+		                                     self._menuSettings()['audio_offset'] or 0)
 		if ok:
 			try:
 				value = int(text)
 			except:
 				value = 0
-			self.settings()['audio_offset'] = value
+			self._menuSettings()['audio_offset'] = value
 
 	def setHandles(self):
 		""" Set custom handle length. Currently disabled - there may be some
@@ -357,19 +352,19 @@ class PlaybackSettingsMenu(SettingsMenu):
 
 	def setPlaybackRange(self, what, projectname):
 		self._log.debug('')
-		playback_range = self.settings()['playback_range']
+		playback_range = self._menuSettings()['playback_range']
 		playback_range[projectname] = what
 
 	def playbackRange(self, projectname):
 		self._log.debug('')
-		playbackRange = self.settings()['playback_range'].get(projectname, 'cuts')
+		playbackRange = self._menuSettings()['playback_range'].get(projectname, 'cuts')
 		if (playbackRange=='all'
 			and projectname not in ('solan2', 'solan3', 'hakkebakke')):
 			playbackRange = 'cuts'
 		return playbackRange
 
 	def updateSettingsMenu(self):
-		options = self.settings()
+		options = self._menuSettings()
 
 		self._actions['play_audio'].setChecked(options['play_audio'])
 
@@ -387,7 +382,7 @@ class PlaybackSettingsMenu(SettingsMenu):
 		##	if self._actions['rvpush_merge'].isEnabled():
 		##		self._actions['rvpush_merge'].setDisabled(True)
 		##	if options['rvpush']=='merge':
-		##		self.settings()['rvpush'] = 'set'
+		##		self._menuSettings()['rvpush'] = 'set'
 		##elif not self._actions['rvpush_merge'].isEnabled():
 		##	self._actions['rvpush_merge'].setEnabled(True)
 
@@ -434,10 +429,15 @@ class PlaybackButtons(object):
 
 
 class PlaybackStepCombo(QtGui.QComboBox):
-	changed = QtCore.Signal(unicode)
+	selectedStepSignal = QtCore.Signal(unicode)
 	tip = 'Select pipeline step to use for image sequence paths and Rv playback'
 
-	##_steps = config_tasks.Steps3()
+	_stepCollectionLabels = {
+		'date': 'Newest',
+		'step': 'Highest Step',
+		'animsteps': 'All Anim Steps',
+		'rendersteps': 'All Render Steps'
+	}
 
 	def __init__(self, owner, layout=None, steps=None, page_type=''):
 		super(PlaybackStepCombo, self).__init__(owner)
@@ -447,27 +447,29 @@ class PlaybackStepCombo(QtGui.QComboBox):
 		self.setStyleSheet(CONFIG.look['stylesheets']['noChromeCombo'])
 		self.setToolTip(self.tip)
 		self.setStatusTip(self.tip)
-		self.setMinimumWidth(78)
-		self.setMaximumWidth(78)
+		self.setMinimumWidth(90)
+		self.setMaximumWidth(90)
 		self.view().setFocusPolicy(QtCore.Qt.NoFocus)
-		self.view().setMinimumWidth(84)
-		self.view().setMinimumHeight(45 + len(steps)*15)
+		self.view().setMinimumWidth(120)
+		self.view().setMinimumHeight(55 + len(steps)*15)
 
 		if layout:
 			layout.addWidget(self)
 
 		self.fill(steps)
+		self.currentIndexChanged.connect(self.onChanged)
 
 	def fill(self, steps):
 		self.steps = steps
 
 		if len(steps)>1:
-			self.addItem(qicons2.qshot.sg_task.getQIcon(), 'Date')
-			self.addItem(qicons2.shotgun.Task.getQIcon(), 'Step')
+			self.addItem(qicons2.view.calendar.getQIcon(),   self._stepCollectionLabels['date']),
+			self.addItem(qicons2.arrow.thin_up_8.getQIcon(), self._stepCollectionLabels['step']),
+			self.addItem(qicons2.tasks.anim_12.getQIcon(),   self._stepCollectionLabels['animsteps']),
+			self.addItem(qicons2.tasks.render_12.getQIcon(), self._stepCollectionLabels['rendersteps']),
 			self.addItem('')
-		#self.addSe
-		for i, step in enumerate(steps):
-			self.addItem(step.qicon, step.name)
+			for i, step in enumerate(steps):
+				self.addItem(step.qicon, step.name)
 			if step.code=='date':
 				self.setItemData(i, ("Always play the newest version. If an anim blast "
 				                     "is newer than a render, for example, the anim "
@@ -495,8 +497,8 @@ class PlaybackStepCombo(QtGui.QComboBox):
 		self.setToolTip(tip)
 		self.setStatusTip(tip)
 
-		if step.lower() in ('date','status', 'step'):
-			qth.setComboValue(self, step.capitalize(), True)
+		if step.lower() in self._stepCollectionLabels:
+			qth.setComboValue(self, self._stepCollectionLabels[step.lower()], True)
 			return
 
 		if isinstance(step, basestring):
@@ -508,14 +510,24 @@ class PlaybackStepCombo(QtGui.QComboBox):
 		self.blockSignals(blockSignals)
 		for i, comboStep in enumerate(self.steps):
 			if comboStep['code'].lower() == step['code']:
-				self.setCurrentIndex(i+3)
+				self.setCurrentIndex(i+5)
 				self.blockSignals(False)
 				return
 		self.setCurrentIndex(0)
 		self.blockSignals(False)
 
 	def getValue(self):
-		return str(self.currentText()).lower()
+		labelsSteps = {v:k for k,v in self._stepCollectionLabels.items()}
+		text = self.currentText()
+		if text in labelsSteps:
+			return labelsSteps[text]
+		else:
+			return text.lower()
+
+	def onChanged(self, idx):
+		value = self.getValue()
+		if value:
+			self.selectedStepSignal.emit(value)
 
 
 #------------------------------------------------------------------------------
@@ -725,21 +737,36 @@ class _HandlesDialog(QtGui.QDialog):
 		LOG.debug('Handles: %s' % handle_length_setting)
 		super(_HandlesDialog, self).accept()
 
-
 if __name__=='__main__':
 	qapp = QtGui.QApplication([])
-	settings = {
-	    'fullscreen':      False,
-	    'format':          'proxy',
-	    'play_audio':      True,
-	    'rvpush':          'set',
-	    'audio_offset':     0,
-	    'take_version':     '1k',
-	    'matte':            (None,None),
-	    'playback_range':   {},
-	    'handle_length':    {'default': (2,2),
-	                         'solan':   {'default': (6,6)}}
-	    }
-	widget = PlaybackSettingsMenu(None, {'playback':settings}, {})
+	from qshot.application import QshotApp
+	from qshot.qt.style import applyStyle
+
+	app = QshotApp(id_2018=[qshot.__id2__,'Demo/TagDialog'])
+	applyStyle()
+
+	menu = PlaybackSettingsMenu(None, app,
+								{'project': {'code': 'kardemommeby'}})
+
+
+	def onClicked(*x):
+		print("selected '%s'" % x)
+
+	from qshot.qt import qtwidgets2 as qtw
+	with qtw.Widget() as widget:
+		with qtw.VBoxLayout(objectName='1') as lay1:
+			b1 = qtw.PushButton('a1', objectName='a1',
+								styleSheet='background:yellow',
+								width=30, height=20,
+								clicked=onClicked)
+			b1.setMenu(menu)
+
+		from qshot.config.tasks.step import get_steps
+		steps = get_steps('Shot', playable=True)
+
+		stepCombo = PlaybackStepCombo(None, lay1, steps, 'Shot')
+		stepCombo.setValue('animsteps')
+		stepCombo.selectedStepSignal.connect(onClicked)
+		lay1.addWidget(stepCombo)
 	widget.show()
 	qapp.exec_()

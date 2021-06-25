@@ -234,6 +234,7 @@ class QshotPreferences(qshot.core.preferences.Preferences):
 	_preference_defaults = {
 	    'mediaviewer': {
 	        'volume': 0,
+	        'HELLO': 1238937821,
 	        'play_audio': True,
 	        'auto_play': True,
 	        'loop': True
@@ -251,6 +252,13 @@ class QshotPreferences(qshot.core.preferences.Preferences):
 	            'take_version':     '1k',
 	            'matte':            (None,None),
 	            'playback_range':   {},
+
+	            'hEllO':            'QshotPreferences.playPrefs',
+	            'filter_steps':     None,
+	            'filter_step_groups':{
+	                'anim': ['previs', 'layout', 'block', 'anim'],
+	                'render': ['light', 'preview', 'render', 'comp']},
+
 	            'handle_length':    {'default': (2,2),
 	                                 'solan':   {'default': (6,6)},
 	                                 'solan2': {
@@ -386,6 +394,18 @@ class EntityWindow(QtGui.QDialog):
 											   'icons/icons/clocks/pngaaa.com-329592.png').QIcon,
 							  **kwargs)
 		return instance
+		return instance
+
+	@classmethod
+	def work(cls, exec_=True, **kwargs):
+		qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
+		from qshot import icons2
+		from qshot.entities.work.page import work_page as page
+		instance = cls.launch(page.Page, exec_=exec_,
+							  icon=icons2.Icon(r'C:/qvisten_pipeline/QSHOT_DEPLOY-DEV/'
+											   'icons/icons/clocks/pngaaa.com-329592.png').QIcon,
+							  **kwargs)
+		return instance
 
 	@classmethod
 	def user(cls, **kwargs):
@@ -404,7 +424,7 @@ class EntityWindow(QtGui.QDialog):
 if __name__=='__main__':
 	import time
 	tm = time.time()
-	EntityWindow.asset(sysexit=False)
+	EntityWindow.work(sysexit=False)
 	EntityWindow.shot(sysexit=False)
 	EntityWindow.task(sysexit=False)
 	#sEntityWindow.user(sysexit=False)

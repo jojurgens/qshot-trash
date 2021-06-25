@@ -20,7 +20,7 @@ has_add_entity  = ['Shot', 'User','Asset','Sequence','Take', 'Task']
 has_edit_entity = ['Take']
 has_open_dir    = ['Asset','Sequence','Take','Shot','Version', 'Slate']
 has_tabs        = ['Shot']
-has_retire      = ['Asset', 'Shot', 'Version', 'Task', 'Take', 'TaskWork']
+has_retire      = ['Asset', 'Shot', 'Version', 'Task', 'Take', 'TaskWork', 'Sequence']
 ##if _USERNAME in ('jo', 'carl', 'arnfinn', 'martin.a', 'sylvia'):
 ##	menu_retire.append('Sequence')
 has_editMenu    = ['Shot']

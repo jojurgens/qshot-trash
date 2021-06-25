@@ -20,7 +20,7 @@ config = {
         },
     'Sequence': {
         'parents': ['Project'],
-        'children': ['Note', 'Task', 'Shot', 'Asset', 'Scene']
+        'children': ['Note', 'Task', 'Shot', 'Assetfile'] # 'Asset', 'Scene',
         },
     'Shot': {
         'parents': ['Project', 'Sequence', 'Scene'],
@@ -65,7 +65,6 @@ def _unlink_parents(rec):
 				if getattr(rec, col) != default:
 					UNLINKED[col] = rec[col]
 					rec[col] = default
-
 
 	if 'Project' in parents:
 		parents.pop(parents.index('Project'))
@@ -131,7 +130,6 @@ def _retire_children(rec):
 	typ = rec.__tablename__
 	children = config[typ]['children'][:]
 
-
 	if 'Note' in children:
 		children.pop(children.index('Note'))
 		for x in rec.notes[:]:
@@ -157,6 +155,11 @@ def _retire_children(rec):
 		children.pop(children.index('Take'))
 		for x in rec.takes[:]:
 			retire_take(x, False)
+
+	if 'Shot' in children:
+		children.pop(children.index('Shot'))
+		for x in rec.shots[:]:
+			retire_shot(x, False)
 
 	if children:
 		qshot.RAISE_HELL('Cant retire unknown child type: %s' % children)
@@ -188,7 +191,9 @@ def retire(entity_type, records, force=False):
 			retire_taskwork(rec, commit=False)
 		else:
 			raise NotImplementedError(entity_type)
+
 	records[0].commit(catch_errors=False)
+	return records
 
 def retire_taskwork(rec, commit=True):
 	rec = resolve_entity('TaskWork', rec)
@@ -270,6 +275,7 @@ def retire_assetfile(rec, commit=True):
 
 
 def retire_sequence(rec, commit=True):
+	# Fixme: Use retire_children()
 	rec = resolve_entity('Sequence', rec)
 
 	retire = Retired(entity_type = rec.__tablename__,
@@ -287,17 +293,14 @@ def retire_sequence(rec, commit=True):
 	retire.add_to_session()
 	_prnt(rec)
 
-	for s in rec.shots[:]:
-		retire_shot(s, False)
-	for t in rec.tasks[:]:
-		retire_task(t, False)
+	_retire_children(rec)
 
-	# NOTES?
 	rec.assets = []
 	rec.project = None
 	rec.retired = True
 	rec.code =  rec.code+'(RETIRED)'
-	rec.commit(catch_errors=False)
+	if commit:
+		rec.commit(catch_errors=False)
 
 def restore_version(version_id, commit=True):
     #   'parents': ['Project', 'Sequence', 'Scene'],
@@ -343,12 +346,13 @@ def retire_shot(rec, commit=True):
 
 	_unlink_parents(rec)
 
-	##if rec.parent:
-	##	rec.parent
-	parent = rec.parent
-
-	rec.parent = None
-	rec.children = []
+	# old subshots functionality. Deprecated
+	####if rec.parent:
+	####	rec.parent
+	##parent = rec.parent
+    ##
+	##rec.parent = None
+	##rec.children = []
 	if seq:
 		assert rec not in seq.shots
 	assert not rec.seqname
@@ -791,7 +795,7 @@ def retire_message(entity_type, code, operation='delete', wrap_length=79):
 	if entity_type == 'Sequence':
 		message += ("<br><br>Doing this will DELETE all shots that are linked to {this_these} "
 				    "sequence{s}, and all tasks, notes and versions that are linked "
-				    "to those shots.")
+				    "to those shots. So please think hard - are you absolutely bloody sure?")
 
 ##	if entity_type == 'Slate':
 ##		message += ("<br><br>Doing this will DELETE all takes and shoot versions"
@@ -930,4 +934,3 @@ def fix_retired_tasks(entities):
 				fuckdirty = True
 	return fuckdirty
 """
-

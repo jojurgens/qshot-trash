@@ -316,7 +316,7 @@ def set_shots(slate, shots, commit=False):
 	del slate._API_UPDATE_SLATE
 	return slate
 
-def _sync_shot_assets(slate, commit=True): # Add all sets assigned to shots in slate as assets on slate
+def _sync_shot_assets(slate, commit=True, dry_run=False): # Add all sets assigned to shots in slate as assets on slate
 	assets = []
 	for s in slate.shots:
 		assets.extend([a for a in s.assets
@@ -329,20 +329,20 @@ def _sync_shot_assets(slate, commit=True): # Add all sets assigned to shots in s
 	_set_name_and_count_columns(slate, 'assets', commit=commit)
 
 
-def _set_name_and_count_columns(slate, what, commit=True):#, entities):
+def _set_name_and_count_columns(slate, what, commit=True, dry_run=False):#, entities):
 	# maybe auto ignore assets that aren't sets
 	#if value not in getattr(slate, key):
 	entities = [x for x in getattr(slate, what) if not x.retired]
-	if what=='assets':
+	if what=='assets' and not dry_run:
 		slate.assetnames  = ','.join(sorted(set([x.code for x in entities])))
-	elif what=='sequences':
+	elif what=='sequences' and not dry_run:
 		slate.seqcount  = len(set(entities))
 		slate.seqnames  = ','.join(sorted(set([x.code for x in entities])))
-	elif what=='shots':
+	elif what=='shots' and not dry_run:
 		for s in entities:
 			assert isinstance(s, m.Shot), TypeError('Expected shot')
-			_set_shot_slatenames_slatecount(s, dry_run=False, echo=False)
-	else:
+			_set_shot_slatenames_slatecount(s, dry_run=dry_run, echo=False)
+	elif not dry_run:
 		slate.takenames  = ','.join(sorted(set([x.code for x in entities])))
 		slate.takecount  = len(set(entities))
 
@@ -351,7 +351,7 @@ def _set_name_and_count_columns(slate, what, commit=True):#, entities):
 		#	value = sorted(set([t[k] for t in slate.takes if t[k] not in (None, '')]))
 		#	if value  :
 		#		slate[k] = value[0]
-	if commit:
+	if commit and not dry_run:
 		slate.commit()
 
 

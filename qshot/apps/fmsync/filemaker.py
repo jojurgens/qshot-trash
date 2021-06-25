@@ -1,9 +1,10 @@
 # -*- coding: utf-8 -*-
 from __future__ import print_function
 import time
+import datetime as dt
 import MySQLdb
 import MySQLdb.cursors
-from sync_hours_helpers import _log1, _log2, _log3, _log_error, _log_warn
+from sync_hours_helpers import _log1, _log2, _log3, _log_error, _log_warn, _log_sql_message
 
 CURSOR = None
 CONNECTION = None
@@ -12,20 +13,33 @@ if TEST_DATABASE:
 	print('FILEMAKER TEST_DATABASE')
 
 
+"""
+2021-06-21 21:54
+FM: Found 3 row in 60.91 seconds with query "SELECT * FROM Qa_activities WHERE qs_step IS NOT NULL AND qs_step != '' AND project_id=138 AND qs_entity_type='Sequence' AND qs_entity_type='Sequence' AND ended_task=0"
+++ lots more hangs until 21:57
+"""
+
 # Shows all qa_hours, with names merged in from qa_employees_safe and qa_activities
-QA_HOURS_QUERY = """
-SELECT empl.shortname AS `username`,
-       ac.id AS `ac.id`,
-       ac.Name AS `activity_name`,
-       ac.label AS `activity_label`,
-       ac.category_label AS `category_label`,
+FM_HOURS_QUERY = """
+SELECT empl.shortname  AS `employee.name`,
+       empl.firstname  AS `employee.firstname`,
+       empl.middlename AS `employee.middlename`,
+       empl.lastname   AS `employee.lastname`,
+       empl.shortname  AS `employee.shortname`,
+       empl.nickname   AS `employee.nickname`,
+       empl.id         AS `employee.id`,
+       ac.id    AS `activity.id`,
+       ac.Name  AS `activity.name`,
+       ac.label AS `activity.label`,
+       ac.category_label AS `activity.category_label`,
+       ac.qs_entity_type AS `activity.qs_entity_type`,
+       ac.qs_asset_type AS `activity.qs_asset_type`,
+       ac.qs_step AS `activity.qs_step`,
        hr.*
-FROM `qa_hours` AS hr,
-     `qa_employees_safe` AS empl,
-     `qa_activities` AS ac
-WHERE hr.`sheet_employee_id` = empl.id
-  AND ac.id=hr.`sheet_activity_id`
-""".strip()
+FROM `qa_hours` AS hr
+    LEFT JOIN `qa_employees_safe` AS empl ON  empl.id = hr.sheet_employee_id
+    LEFT JOIN `qa_activities`     AS ac   ON  ac.id = hr.sheet_activity_id
+""".strip().strip()
 
 # Get all activities with project name from qa_projects
 QA_ACTIVITIES_QUERY = """
@@ -56,10 +70,9 @@ class Credentials(object):
 		return [ip, user, pw, db]
 
 	@classmethod
-	def fm_test(cls):
-		if not TEST_DATABASE:
+	def fm_test(cls, force=False):
+		if not TEST_DATABASE and not force:
 			raise RuntimeError('not use TEST_DATABASE')
-		raise RuntimeError('not use TEST_DATABASE')
 		ip = "10.40.10.1"
 		user = "qa_filemaker_jo"
 		pw = "j0k3RKhy10eEvpfinTE4rqsL"
@@ -81,12 +94,28 @@ def connect_fm():
 	                             *Credentials.default())
 
 	CURSOR = CONNECTION.cursor()
-	_log2('Filemaker: Connected in {:.2f} seconds'.format(time.time()-tm))
+	tm = time.time()-tm
+	if tm > 0.09:
+		_log_sql_message('FM: Connected in {:.2f} seconds'.format(time.time()-tm))
 	return CONNECTION
 
-def execute_fm_query(querystr, commit=False, use_default_connection=True, quiet=False):
+def reconnect_fm():
+	return connect_fm()
+
+
+def execute_fm_query(querystr, commit=False, use_default_connection=True,
+					 use_test_db=False, quiet=False):
 	tm = time.time()
-	if use_default_connection:
+	if use_test_db:
+		tm = time.time()
+		connection = MySQLdb.connect(cursorclass=MySQLdb.cursors.DictCursor,
+									 charset="utf8",
+									 *Credentials.fm_test(True))
+
+		cursor = connection.cursor()
+		close = True
+		_log2('FM: Connected to test db in {:.2f} seconds'.format(time.time()-tm))
+	elif use_default_connection:
 		if not CURSOR:
 			connect_fm()
 		cursor = CURSOR
@@ -99,22 +128,23 @@ def execute_fm_query(querystr, commit=False, use_default_connection=True, quiet=
 
 	try:
 		cursor.execute(querystr)
-	except MySQLdb.OperationalError:
+	except (MySQLdb.OperationalError, MySQLdb.InterfaceError) as err:
+		# Suddenly got InterfaceError on 'SELECT * FROM qa_projects WHERE id=142'
 		connect_fm()
 		cursor = CURSOR
 		connection = CONNECTION
 		cursor.execute(querystr)
 	result = cursor.fetchall()
 
-	querystr = querystr.replace('\n', ' ').replace('\t', ' ')
 	if not quiet:
+		queryclean = ' '.join([x.strip() for x in querystr.split('\n')])
 		if querystr.lower().startswith('select'):
-			_log2(u'FM: Found {count} row{s} in {tm:.2f} seconds with query "{query}"'
-				  .format(count=len(result), s='' if len(result)==1 else '',
-						  tm=time.time()-tm, query=querystr))
+			_log_sql_message(u'FM: Found {count} row{s} in {tm:.2f} seconds with query "{query}"'
+							 .format(count=len(result), s='' if len(result)==1 else '',
+									 tm=time.time()-tm, query=queryclean))
 		else:
-			_log2(u'FM: Executed query in {tm:.2f} seconds - "{q}"'
-				  .format(tm=time.time(), q=querystr))
+			_log_sql_message(u'FM: Executed query in {tm:.2f} seconds - "{q}"'
+							 .format(tm=time.time()-tm, q=queryclean))
 
 	if commit:
 		connection.commit()
@@ -122,6 +152,176 @@ def execute_fm_query(querystr, commit=False, use_default_connection=True, quiet=
 	if close:
 		connection.close()
 	return result
+
+
+def get_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None,
+			  qshot_activities=False, use_test_db=False):
+	"""
+	Get mega list of all hours from Filemaker, with names merged in from
+	qa_employees_safe and qa_activities. Add Qshot user records where match found
+	"""
+	# Always recycle connection
+	reconnect_fm()
+
+	if get_qshot_projects or get_qshot_users or conditions:
+		from qshot import _entity_hash
+		from qshot import api
+		from qshot.api import find
+
+	querystr = FM_HOURS_QUERY
+	if conditions:
+		# Hack Schmackadoodle - use Qshot's query bulder for conditions, and then
+		# combble the query str together with the query we'll execute on Filemaker
+		# database
+		api_query = api.QuerySet('Qa_hours',
+		                         secret_argument='fm_hours',
+		                         conditions=conditions)
+		api_querystr = api_query.format_query()
+		api_clause = api_querystr.split('WHERE ')[-1].split('ORDER BY')[0].strip()
+
+		querystr += '\n  WHERE %s' % api_clause.replace('`Qa_hours`.', 'hr.')
+
+	if not qshot_activities:
+		querystr +=  "\n    AND " if conditions else "\n   WHERE "
+		querystr += ("(qs_entity_type IS NULL OR qs_entity_type ='')"
+					 "\n    AND (qs_step IS NULL OR qs_step='')")
+
+
+	fmhours = execute_fm_query(querystr, use_test_db=use_test_db)
+
+	if get_qshot_users:
+		qs_users = {x['fm']: _entity_hash(x)
+		            for x in api.find('User', [['fm', 'is_not', None]])}
+	if get_qshot_projects:
+		qs_projects = {x['fm']: _entity_hash(x)
+		               for x in api.find('Project', [['fm', 'is_not', None]])}
+
+	fmhours2 = []
+	for fh in fmhours:
+		fh2 = {} # massage m data before converti g to Row entries
+		for k, v in fh.items():
+			if '.' in k:
+				key, subkey = k.split('.')
+				fh2.setdefault(key, {})
+				fh2[key][subkey] = v
+			else:
+				# Sam's stupid column naming
+				fh2[k.replace(' ', '_')] = v
+
+		#fh2['fm'] = fh['id']#fh2.pop('id')
+		fh2['code'] = (u'{sheet_year}/{sheet_month} - {project_name} - '
+					   u'{employee[nickname]} - {activity_label}'
+					   .format(**fh2))
+		if get_qshot_users:
+			fh2['qshot_user'] = qs_users.get(fh['sheet_employee_id'], {})
+		if get_qshot_projects:
+			fh2['qshot_project'] = qs_projects.get(fh['project_id'],{})
+		fmhours2.append(fh2)
+	return fmhours2
+
+
+def normalize_hours(filters=None, qshot_activities=False, filter_days=False,
+					use_test_db=False, show_all_activities=True):
+	"""
+	Get all qa_hours rows and normalize them into a list of dicts with
+	per-day entries
+	"""
+	tm = time.time()
+	fm_hours = get_hours(filters, qshot_activities=qshot_activities, use_test_db=use_test_db)
+
+	migrate = []
+	for row in fm_hours:
+		if filter_days:
+			# The original qa_hours table contains all days as columns, whereas here,
+			# we want to normalize the data so that we get one entry per day. Each row
+			# contains 31 columns for hours and comments, so if we want data for
+			# specific says, we need to exclude any other days
+			days = filter_days
+		else:
+			days = range(1, 32)
+
+		row_entries = []
+		for d in days:
+			hours = row['sheet_day_%i' % d]
+			comment = (row['sheet_day_%i_text' % d] or '').strip()
+			if hours or comment:
+				data = {
+					'entity_type':      'QoreEntry',
+					'fm':                row['id'],
+					'code':              row['code'],
+					'date':              dt.date(row['sheet_year'], row['sheet_month'], d),
+					'year':              row['sheet_year'],
+					'month':             row['sheet_month'],
+					'day':               d,
+					'hours':             hours,
+					'comment':           comment,
+					'status':            'inserted',
+					'fm_activity_id':    row['sheet_activity_id'],
+					'fm_activity_label': row['activity']['label'] or row['activity_label'],
+					'fm_category_label': row['activity']['category_label'],
+					'fm_project_id':     row['project_id'],
+					'fm_employee_id':    row['sheet_employee_id'],
+					'fm_project_name':   row['project_name'],
+					'fm_username':       row['employee']['nickname'],
+					'user_id':           row['qshot_user']['id']
+				}
+				#if not row['project_name'] or not row['activity']['category_label']:
+				#	row
+				data['key'] = (int(row['id']), d)
+				row_entries.append(data)
+		migrate.extend(row_entries)
+
+	##for row in migrate:
+	##	print(u'{month}-{day}: {fm_username} - {fm_project_name}/{fm_activity_label}'
+	##	      u' -- {hours}h   {comment}'.format(**row))
+
+	# Cheap shithack to show ALL activities in QClock gui - not just those for current day
+	# Will refactor this onec it works, but right now we need to focus on shipping
+	filters2 = filters['conditions'][0]['FILTERHACK2021']
+	cond2 = {
+		'conditions': [
+			{
+				'conditions': filters2,
+				'operator': 'all'
+			}
+		]
+	}
+
+	fm_hours2 = get_hours(cond2, qshot_activities=qshot_activities,
+						 use_test_db=use_test_db)
+
+	row_ids = [x['fm'] for x in migrate]
+	for row in fm_hours2:
+		if row['id'] not in row_ids:
+			day = filters['conditions'][0]['HACK__DAY']
+			data = {
+				'entity_type':      'QoreEntry',
+				'fm':                row['id'],
+				'code':              row['code'],
+				'date':              dt.date(row['sheet_year'],
+											 row['sheet_month'],
+											 day),
+				'year':              row['sheet_year'],
+				'month':             row['sheet_month'],
+				'day':               day,
+				'hours':             0,
+				'comment':           '',
+				'status':            'placeholder',
+				'fm_activity_id':    row['sheet_activity_id'],
+				'fm_activity_label': row['activity']['label'] or row['activity_label'],
+				'fm_category_label': row['activity']['category_label'],
+				'fm_project_id':     row['project_id'],
+				'fm_employee_id':    row['sheet_employee_id'],
+				'fm_project_name':   row['project_name'],
+				'fm_username':       row['employee']['nickname'],
+				'user_id':           row['qshot_user']['id']
+			}
+			data['key'] = (int(row['id']), day)
+			row_ids.append(row['id'])
+			migrate.append(data)
+
+	print('Got FM stuff in %s' % (time.time()-tm))
+	return migrate
 
 def get_activities(project_id=None, step_actitivies=None, entity_type='',
 				   asset_type='', ended=False, sort_steps=False):
@@ -168,49 +368,17 @@ def get_activities(project_id=None, step_actitivies=None, entity_type='',
 														ac['step_obj'].weight])
 	return activities
 
-
-def __set_qshot_values():
-	shitballs = [
-		('CHAR: MODEL',  'Asset',    'char', 'model'),
-		#CHAR MODEL
-		#CHAR SHAPES
-		#CHAR: CLOTH
-		#CHAR: DRAPE
-		('CHAR: LOOK',   'Asset',    'char', 'look'),
-		('CHAR: RIG',    'Asset',    'char', 'look'),
-		('CHAR: FUR',    'Asset',    'char', 'fur'),
-		('CHAR: FUR',    'Asset',    'char', 'fur'),
-		('CHAR: SHAPES', 'Asset',    'char', 'Shapes'),
-
-		('PROP: MODEL',  'Asset',    'prop', 'model'),
-		('PROP: LOOK',   'Asset',    'prop', 'look'),
-		('PROP: RIG',    'Asset',    'prop', 'look'),
-		('PROP: FUR',    'Asset',    'prop', 'groom'),
-		('PROP: SHAPES', 'Asset',    'prop', 'shapes'),
-		('SET: MODEL',   'Asset',    'set',  'model'),
-		('SET: LOOK',    'Asset',    'set',  'look'),
-		('SET: RIG',     'Asset',    'set',  'look'),
-		('SET: FUR',     'Asset',    'set',  'groom'),
-		('SET: SHAPES',  'Asset',    'set',  'Shapes'),
-		('SEQ: LAYOUT',  'Sequence', '',     'layout'),
-		('SEQ: ANIM',    'Sequence', '',     'anim'),
-		('SEQ: LIGHT',   'Sequence', '',     'light'),
-		('SEQ: COMP',    'Sequence', '',     'comp'),
-	]
-
-	for name, enttype, asstype, step in shitballs:
-		query = ("SELECT project_id, COUNT(id) FROM  qa_activities"
-				 " WHERE `Name`='%s' GROUP BY project_id" % name)
-		rows = execute_fm_query(query, quiet=True)
-		if any([row['COUNT(id)']>1 for row in rows]):
-			print('Too many: %s' % name)
-		else:
-			#print('%s: %i rows' % (name,  len(rows)))
-			stmnt = ("UPDATE qa_activities SET qs_entity_type='{enttype}',"
-					 " qs_asset_type='{asstype}', qs_step='{step}'"
-					 " WHERE `Name`='{name}'; # {count}"
-					 .format(count=len(rows), **locals()))
-			print(stmnt)
-
 if __name__=='__main__':
-	get_activities(project_id=138, step_actitivies=True, sort_steps=True)
+	from qshot import api
+
+	cond = [[u'sheet_employee_id', 'is', 375],
+            [u'sheet_year', 'is', 2021],
+            [u'sheet_month', 'is', 6]]
+	api_query = api.QuerySet('Qa_hours',
+	                         secret_argument='fm_hours',
+	                         fancyfilters=cond).print_query()
+
+
+	hoes = api.find('Qa_hours').execute()
+	ac = get_activities(project_id=138, step_actitivies=True, sort_steps=True)
+	ho = normalize_hours(cond)

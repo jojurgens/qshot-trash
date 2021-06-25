@@ -8,6 +8,7 @@ import qshot.core
 from qshot import loggers
 from qshot import api, constants as c
 from qshot.qt import QtGui, QtCore, Qt, NoCrashThread
+import qshot.qt.widgets
 import qshot.icons2 as qicons
 import qshot.qt.spyder.icon_manager as ima
 from qshot.lib.qpath import Path
@@ -15,6 +16,7 @@ import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.actions.dialogs as acdialogs
 import qshot.actions.run_script as acrun
+import qshot.gui.tooltips
 
 LOG = loggers.getLogger(__name__)
 
@@ -180,8 +182,8 @@ class ConfigMenu(QtGui.QMenu):
 		f.selectfile()
 		self.setCursor(Qt.ArrowCursor)
 
-
-class DebugMenu(QtGui.QMenu):
+_TIPS = qshot.gui.tooltips.DebugMenuTips
+class DebugMenu(qshot.qt.widgets.MenuWithTips):
 	signal_debugMenuCommand = QtCore.Signal(str, dict)
 
 	def __init__(self, parent, APPX):
@@ -199,7 +201,7 @@ class DebugMenu(QtGui.QMenu):
 		qth.makeAction(menu, 'Script Editor...',
 		               lambda: self.showShell('scripteditor'),
 		               qicons.icons.command_prompt,
-		               shortcut = 'Ctrl+Alt+E'
+		               shortcut = 'Ctrl+Alt+E',
 		               )
 		qth.makeAction(menu, 'IPython...',
 		               lambda: self.showShell('ipython'),
@@ -217,23 +219,27 @@ class DebugMenu(QtGui.QMenu):
 		                                     self.appx.execute_command,
 		                                     c.CMD_SHOW_LOGWINDOW),
 	                qicons.icons.log,
-		            shortcut = 'Ctrl+L')
+		            shortcut = 'Ctrl+L',
+					tooltip=_TIPS.logWindow)
 		menu.addSeparator()
 		qth.makeAction(menu, 'Wing Debug',
 		               lambda: self._runCommand('Wing Debug', self.appx.debug.wing_debug),
 					   qicons.apps.wing_ide,
-					   shortcut = 'Alt+W')
+					   shortcut = 'Alt+W',
+					   tooltip=_TIPS.wingIDE)
 
 		qth.makeAction(menu, 'Reload Code',
 		               lambda: self._runCommand('Reload Scripts', self.appx.debug.reload_scripts),
 		               qicons.actions.refresh,
-		               shortcut = 'Alt+R')
+		               shortcut = 'Alt+R',
+					   tooltip = _TIPS.reloadScripts)
 		menu.addSeparator()
 
 		qth.makeAction(menu, 'Page Test',
 		               lambda: self._runCommand('Run Tests', runTest, 'main', mainWindow),
 		               ima.icon2('run', color=QtGui.QColor(200, 200, 200)),
-		               shortcut = 'Ctrl+Alt+P')
+		               shortcut = 'Ctrl+Alt+P',
+					   tooltip = _TIPS.pageTest)
 
 		testingMenu = QtGui.QMenu(menu)
 		testingMenu.setTitle('Gui Testing')
@@ -244,13 +250,13 @@ class DebugMenu(QtGui.QMenu):
 					   lambda: runTest('edit', mainWindow))
 		qth.makeAction(testingMenu, 'Click Test',
 					   lambda: self.signal_debugMenuCommand.emit('runClickTest', {}),
-		               shortcut = 'Ctrl+Alt+K')
+		               shortcut = 'Ctrl+Alt+K',
+					   tooltip = _TIPS.clickTest)
 		testingMenu.addSeparator()
 		qth.makeAction(testingMenu, 'Add Gui Tooltips',
 		               lambda *x: self.addWidgetToolTips(),
 		               qicons.icons.info_12,
-		               tooltip = ("Add tooltips to every widget showing their"
-		                          " objectName and parent hierarchy."))
+		               tooltip = _TIPS.guiToolTips)
 		#qth.makeAction(testingMenu, 'Find Widget by Address',
 		#               lambda *x: menu.findByAddress(),
 		#               qicons.icons.info_12)
@@ -266,8 +272,7 @@ class DebugMenu(QtGui.QMenu):
 		qth.makeAction(errorMenu, 'Destroy Session',
 		               lambda *x: self.destroySession(),
 		               qicons.icons.bug,
-		               tooltip = ("Purposely do something that will invalidate the session."
-		                          " This is to test Qshot's automatic reconnect functionality."))
+		               tooltip = _TIPS.destroySession)
 
 		qth.makeAction(errorMenu, 'Raise Exception',
 		               lambda *x: self.raiseException(),
@@ -306,7 +311,8 @@ class DebugMenu(QtGui.QMenu):
 
 		qth.makeAction(experimentsMenu, 'Edit Colors...',
 		               lambda *x: self.showColorEditor(),
-		               qicons.icons.colorwheel)
+		               qicons.icons.colorwheel,
+					   tooltip = 'This doesnt work at all')
 		menu.addSeparator()
 
 	def _runCommand(self, popupText, func, *args):
@@ -536,7 +542,7 @@ def test_database_connection(parent):
 		show_database_error(parent, 'connection', err)
 		return False
 
-def show_database_error(parent, what, err, message='', raise_exception=True):
+def show_database_error(parent, what, err, message='', which_database='Qshot'):
 	LOG.debug('')
 	if isinstance(err, (list, tuple)):
 		err = err[0]
@@ -554,11 +560,11 @@ def show_database_error(parent, what, err, message='', raise_exception=True):
 		                      'Qshot will now try to reconnect to the database. '
 		                      'If the problem continues, please restart.')
 	elif what=='connection':
-		message = ('Could not connect to the database. This may be caused by a '
-		           'network error, or because the database is being restarted. \n\n'
-		           'Please wait a little, then try again. \n\n'
-		           'If the problem continues for more than 5 minutes,;'
-		           '\nplease email jo@qvisten.no AND support@hovedkvarteret.no\n\n')
+		message = ('Could not connect to the %s database.'
+				   '\nPlease wait a little, then try again. \n\n'
+		           'If the problem continues, please email pipeline@qvisten.no\n'
+				   'and support@hovedkvarteret.no\n\n'
+				   % which_database)
 
 	if isinstance(message, Exception):
 		message = repr(message)
@@ -571,7 +577,7 @@ def show_database_error(parent, what, err, message='', raise_exception=True):
 	                          showOk = True,
 	                          showCancel = False,
 	                          offerRestart = False)
-	win.show()
+	win.exec_()
 
 
 def showTextDialog(parent, title, text, width=600, height=300, monospace=True):

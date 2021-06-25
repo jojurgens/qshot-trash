@@ -194,15 +194,16 @@ class ToolBar(QtGui.QToolBar):
 				butt.clicked[bool].connect(lambda: self.signal_open_dir.emit())
 			self.mainLayout.addWidget(butt)
 
-
 	def addPlaybackOptionsButton(self):
 		from qshot.gui.pages.playback import PlaybackSettingsMenu
+		#from qshot.gui.pages.playbackmenu2 import PlaybackSettingsMenu, DemoMenu
 		self.playback_menu_button = butt = \
 		    qtw.FlatHoverButt2(self, 'Playback',
 		                       tip='Rv playback settings',
 		                       minimumWidth=90)
 		self.setPlayerIcon()
 
+		#self.playbackMenu = DemoMenu(self, self.app18, self.project)
 		self.playbackMenu = PlaybackSettingsMenu(self, self.app18, self.config_page)
 		self.playback_menu_button.setMenu(self.playbackMenu)
 		self.mainLayout.addWidget(self.playback_menu_button)
@@ -255,8 +256,9 @@ class ToolBar(QtGui.QToolBar):
 	def gridSelectionChanged(self, sourceRows):
 		self
 
-	def gridLoaded(self, sourceRows):
+	def refresh(self, sourceRows, selectedRows):
 		pass
+	_refreshAfterGridLoaded = refresh
 
 	def mainWindow(self):
 		return self.config_global.mainwindow_instance

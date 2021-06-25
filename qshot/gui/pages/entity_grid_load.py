@@ -129,7 +129,7 @@ class GridLoader(object):
 			# Load results in grid
 			if injectRows2018: #entity_list[0]['task']
 				# breakpoint 2018-09-20
-				self.daddyGrid._updateRowsOnController(entity_list, insertNew=True)
+				self.daddyGrid._updateRowsOnControllerDEPRECATED(entity_list, insertNew=True)
 			else:
 				self.fillGrid(entity_list,
 				              caller='PageGrid.load',
@@ -211,7 +211,8 @@ class GridLoader(object):
 		self._loadprog.debug("Fill grid")
 		self.fillGrid(entity_list, caller='PageGrid._loadProgressively',
 		              injectDataIntoRows=injectDataIntoRows,
-		              emit_selection_changed=emit_selection_changed)
+					  selectRowsAfterLoad = False,
+		              emit_selection_changed=False)
 		self._loadprog.debug('Fill grid DONE - %i rows: %s sec'\
 		                   % (len(entity_list), round(time.time()-tm, 3)))
 
@@ -262,6 +263,9 @@ class GridLoader(object):
 			self._loadprog.debug("Do asset/shotcount")
 			assets = read.asset_fetch_shotcount(self.project['code'], entity_list,
 			                                    self._injectShotCount_callback)
+
+		self._selectRowsAfterLoad(emit_selection_changed=True)
+		self.daddyGrid.finishedLoadingAllSignal.emit()
 
 
 	def _instantLoadRelations(self, what, entity_list):
@@ -573,7 +577,8 @@ class GridLoader(object):
 		else:
 			self.daddyGrid.gridUpdater.injectColumn2017('location', locations, 'GridLoader.injectAssets_callback')
 
-		self.daddyGrid.gridUpdater.updateRows(inject.values(), caller='GridLoader.injectAssets_callback')
+		self.daddyGrid._gridUpdateRows(inject.values(),
+									   caller='GridLoader.injectAssets_callback')
 		self.daddyGrid.refreshGrouping()
 		self.daddyGrid.signal_delayedLoad.emit('assets', data)
 
@@ -620,8 +625,8 @@ class GridLoader(object):
 				placeholderData['id'] = ent['id']
 				inject[ent['id']] = placeholderData
 
-
-		self.daddyGrid.gridUpdater.updateRows(inject.values(), caller='GridLoader.injectAssets_callback')
+		self.daddyGrid._gridUpdateRows(inject.values(),
+									   caller='GridLoader.injectAssets_callback')
 		self.daddyGrid.refreshGrouping()
 		self.daddyGrid.signal_delayedLoad.emit('slates', data) # doesnt do anything, only used by ShotForm
 
@@ -765,13 +770,14 @@ class GridLoader(object):
 
 
 	def fillGrid(self, entities=None, inject=False,
-	             emit_selection_changed=False, caller='?',
+	             emit_selection_changed=None, caller='?',
 	             selectRows=None, injectDataIntoRows=None,
+				 selectRowsAfterLoad=True,
 	             highlight=0, highlightColor=None):
 		# FixMe: rename `inject` to append_rows or something
 		grid = self.daddyGrid
 		assert isinstance(inject, bool)
-		assert isinstance(emit_selection_changed, bool)
+		assert emit_selection_changed is None or isinstance(emit_selection_changed, bool)
 		assert isinstance(caller, str)
 		assert isinstance(selectRows, (type(None), list, tuple))
 		assert isinstance(highlight, int)
@@ -838,22 +844,17 @@ class GridLoader(object):
 			self._loadlog.warn('9856: Controller data mismatch')
 
 		# ======================================================================
-
-		if (selectRows
-			or ((grid._selected_rows
-				 or getattr(grid, '_selectedRowIds', None))
-				and not inject)):# or emit_selection_changed:
-			# Shouldn't do this here, let grid.load handle it?
-			# Stupid unfinished refactor: We have both grid._selected_rows and grid._selectedRowIds
-			selectRows = selectRows or grid._selectedRowIds or grid._selected_rows
-
-			grid._slectRowsById(selectRows, emitSelectionChanged=False,
-			                    highlight=highlight, highlightColor=highlightColor)
-
-			grid._selected_rows = None
-			message = _printtime_2415(self, tm)
-			if emit_selection_changed:
-				grid.views.currentView._emitSelectionChange('afterSelectionChanged', caller='GridLoader.fillGrid')
+		if selectRows or selectRowsAfterLoad:
+			# We auto select the first row in grid - or whatever stored selection we
+			# may have if `selectRowsAfterLoad` is True. For grid that are loaded
+			# progressively - like when we first load shot list and then load versons,
+			# tasks and assets we don't do it until all loading has been done by
+			# self._loadProgressively() This is so that he Shot Details page etc has
+			# access to ALL data, including assets
+			self._selectRowsAfterLoad(selectRows, emit_selection_changed,
+									  highlight, highlightColor)
+			self.daddyGrid.finishedLoadingAllSignal.emit()
+		message = _printtime_2415(self, tm)
 
 		grid.view3().setCursor(Qt.ArrowCursor)
 
@@ -861,7 +862,43 @@ class GridLoader(object):
 
 		if SPLASHSCREEN.VISIBLE:
 			SPLASHSCREEN.showMessage('Loaded data', True)
-		#grid.signal_dataLoaded.emit(entities)
+
+	def _selectRowsAfterLoad(self, selectRows=None, emit_selection_changed=None,
+							 highlight=None, highlightColor=None):
+		grid = self.daddyGrid
+
+		if not selectRows:
+			selectRows = []
+			# Stupid unfinished refactor: We have both grid._selected_rows and grid._selectedRowIds
+			previouslySelectedRows = (getattr(grid, '_selectedRowIds', [])
+									  or getattr(grid, '_selected_rows', []))
+			if previouslySelectedRows:
+				# See if any of the ids previously listed are present in the current entitylist
+				for e in self.entityList:
+					if e['id'] in previouslySelectedRows:
+						selectRows.append(e['id'])
+
+		if not selectRows and emit_selection_changed is not False:
+			# Make Randi happy - auto select the first row
+			m = grid.model()
+			root = m.rootItem
+			first = root.child(0)
+			while first.isGroupingRow:
+				first = first.child(0)
+			if 'id' in first.itemRowSourceData:
+				selectRows = [first.itemRowSourceData['id']]
+				emit_selection_changed = True
+
+		if selectRows:
+			grid._slectRowsById(selectRows,
+								emitSelectionChanged=False,
+								highlight=highlight,
+								highlightColor=highlightColor)
+
+			grid._selected_rows = None
+			if emit_selection_changed:
+				grid.views.currentView._emitSelectionChange('afterSelectionChanged', caller='GridLoader.fillGrid')
+
 
 	@property
 	def entityList(self):

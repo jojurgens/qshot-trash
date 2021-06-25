@@ -113,21 +113,21 @@ STEP_STATUS_CONFIG = _(
                             'edit',
                             'animatic',
                             'animatic1', 'animatic2', 'animatic3',
-                            'setup',
-                            'solve',
+                            'setup', 'solve',
+							'previz', 'cache_previz',
+							'breakdown', 'xsheet','shoot', 'denoise',
                             'layout',
                             'block',
-                            'bgsketch',
-                            'projection',
+                            'bgsketch', 'projection',
                             'anim',
-                            'anim', 'cache_anim', 'water', 'previz', 'cache_previz',
-                            'stbrd_1','edit_1', 'vfx', 'prep', 'prodlight',
-                            'block2d', 'anim2d', 'clean2d', 'color2d', 'bglayout', 'bgcolor',
+                            'anim', 'cache_anim', 'water',
+							 'prep', 'prodlight',
+                            #'block2d', 'anim2d', 'clean2d', 'color2d', 'bglayout', 'bgcolor',
                             'colkey', 'focus', 'sim', 'assetsim', 'clothsim', 'hairsim',
-                            # sm specific
-                            'breakdown','xsheet','shoot', 'denoise',
+							'vfx', VFX,
+
                             # light/render/comp
-                            'preview', 'light','render', CLEAN, VFX, 'slap','comp'),
+                            'preview', 'light', 'render', CLEAN, 'slap','comp'),
 
                 Cut =      ('shoot', 'anim', 'light','render', CLEAN, 'comp'),
                 Take     = ('anim', 'render', CLEAN)

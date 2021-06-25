@@ -61,7 +61,9 @@ class Page(entity_page.EntityPage,
 			else:
 				self.pageGrid.VIEW.hideColumn('code')
 
-	def onControllerLoaded(self, sourceData):
+	# Task paging - with option to load more task rows. Broken in 3.0
+	"""
+	def finishedLoadingGrid(self):
 		# Show 'Load All' link on on Take page. Really stupid to do this here
 		if CONFIG.TASK_TOTAL:# and self.config_page['page_type']=='Task':
 			# why in heaven's name is this done here
@@ -79,6 +81,7 @@ class Page(entity_page.EntityPage,
 					bottomBar.show()
 			else:
 				bottomBar.hide()
+	"""
 
 	def _after_self_selected(self, previous_page, **kwargs):
 		if hasattr(self, 'ENTITY_LIST2'):

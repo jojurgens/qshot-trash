@@ -7,27 +7,29 @@ import qshot.qgrid2.formatters as frm
 class ColumnConfig(qgrid_columns.ColumnConfig):
 
 	def __init__(self, project, gridConfig):
+		qclock = gridConfig.get('showingInQClock', False)
 		self._columns_config = [
-			('thumbnail',      '',          'filmstrip',False,  {'width':32}),
-			('id',         '',   'id',       False,   {'hidden': True}),
+			# code           name    dtype       editable  hidden/config
+			('thumbnail',    '',     'filmstrip',False,   {'width':32}),
+			('id',           '',     'id',       False,   {'hidden': True}),
 			task_columns.TaskProjectColumn(),
 			task_columns.TaskStepColumn(gridConfig=gridConfig),
 			#task_columns.TaskLinkColumn('link', ),
-			('groupname','Group',  'str',      False,  {'hidden': True}),
-			('code',         '',   'str',      False,  {'wordwrap': True}),
-			('name',         '',   'str',      False,  {'wordwrap': True, 'hidden': True}),
-		    ('date',         '',   'date',     True,   {'dataSetter': self.date_dataSetter}),
-		    ('username',     '',   'str',      False,  {'hidden': True}),
-		    ('hours',        '',   'float',    True,   {'singleClick': True}),
-		    ('project_id',   '',   'int',      False,  {'hidden': True}),
-		    ('task_id',      '',   'int',      False,  {'hidden': True}),
-		    ('fm',           '',   'int',      False,  {'hidden': True}),
-		    ('status', 'Sync Status', 'str',   True,   {'hidden': True}),
-		    ('comment',      '',   'str',      True,   {'singleClick': True}),
-		    ('_metadata',    '',   'str',      False,  {'hidden': True,
-														'html': True,
-														'showCellTooltip': True, # broken?
-														'dataSetter': self.metadata_dataSetter}),
+			('groupname','Group',    'str',      False,   {'hidden': True}),
+			('code',         '',     'str',      False,   {'wordwrap': True}),
+			('name',         '',     'str',      False,   {'wordwrap': True, 'hidden': True}),
+		    ('date',         '',     'date',     True,    {'dataSetter': self.date_dataSetter}),
+		    ('username',     '',     'str',      False,   qclock),
+		    ('hours',        '',     'float',    True,    {'singleClick': True}),
+		    ('project_id',   '',     'int',      False,   {'hidden': True}),
+		    ('task_id',      '',     'int',      False,   {'hidden': True}),
+		    ('fm',           '',     'int',      False,   {'hidden': True}),
+		    ('status', 'Sync Status','str',      True,    qclock),
+		    ('comment',      '',     'str',      True,    {'singleClick': True}),
+		    ('_metadata',    '',     'str',      False,   {'hidden': qclock,
+														   'html': True,
+														   'showCellTooltip': True, # broken?
+														   'dataSetter': self.metadata_dataSetter}),
 		]
 
 		self.args = {

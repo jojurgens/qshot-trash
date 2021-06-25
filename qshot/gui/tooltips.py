@@ -393,19 +393,58 @@ class ColumnTips:
 		"""
 		#bid_days = days_adjust = worked = remaining = _scheduling
 
-
-
-
 for k in dir(ColumnTips.Shot):
 	v = getattr(ColumnTips.Shot, k)
 	if isinstance(v, basestring):
-		getattr(ColumnTips.Shot, k, wordwrap(v, 50, True))
+		setattr(ColumnTips.Shot, k, wordwrap(v, 50, True))
 
 
-##		print '-'*80
-##		print k
-##		print globals()[k]
+class PlaybackTips(object):
+	play_audio = 'Rv will load much faster when audio playback is off.'
+	audio_offset = 'Set audio offset in frames'
+	skip_omit = "Don't play shots with status Omit."
 
+	show_selected_step_only = ("If no version exists for selected step, show",
+							   "latest version with any other step.")
+
+	playback_range_cuts = ("Plays the shot's exact frame range - as set in",
+						   "the shots's Cut In/Out fields")
+
+	playback_range_all = ("Play all frames that exist on disk for the",
+						  "currently loaded version (specified by",
+						  "the version's Source In/Source Out values).")
+
+	playback_range_handles = ("Play the shot's frame range plus a custom number of frames",
+							  "before and after (if they exist). The handle length is set",
+							  "by the 'Set Handle Length' command below.")
+
+	rvpush_new = 'Launch a new Rv player every time'
+	rvpush_replace = 'Replace the footage in the last opened Rv player'
+
+	rvpush_merge = ('Add the footage to the playback in the last opened Rv player.',
+					'This does not work with audio.')
+
+
+class DebugMenuTips:
+	logWindow = 'Open LogWindow and enable log broadcasting'
+	wingIDE = ('Debug this Qshot session in Wing IDE.',
+			   'Wing must be running and configured correctly')
+	reloadScripts = ('Reload any imported modules that have been saved after QShot was started,',
+					 'in a way that its new class and function definitions are used by all',
+					 'pre-existing objects in the system.')
+	pageTest = 'Burn throgh all Qshot pages real quick to see if everything works.'
+	clickTest = "Make Qshot crash again"
+	guiToolTips = ("Add tooltips to every widget, showing their",
+				   "objectName and parent hierarchy.")
+	destroySession = ("Purposely do something that will invalidate'",
+					  "the current SqlALchemy session. This is to",
+					  "test Qshot's automatic reconnect functionality.")
+
+for cls in (PlaybackTips, DebugMenuTips):
+	for k in dir(cls):
+		v = getattr(cls, k)
+		if isinstance(v, (list, tuple)):
+			setattr(cls, k, '\n'.join(v))
 ##if __name__=='__main__':
 ##	from qshot.lib.helpers import wordwrap
 ##	print wordwrap(delete_entity, 50, True)

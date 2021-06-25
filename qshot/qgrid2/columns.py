@@ -56,7 +56,17 @@ class ColumnConfig(object):
 			# We'll handle those separately.
 			# Todo: Avoid duplicate column names in columnOrder preference setting
 			if isinstance(entry, (list,tuple)):
-				code, name, datatype, editable, config = entry
+				if len(entry)==5:
+					code, name, datatype, editable, config = entry
+					if config is None:
+						config = {}
+					elif isinstance(config, bool):
+						config = {'hidden': config}
+				else:
+					code, name, datatype, editable, hidden, config = entry
+					if hidden:
+						config['hidden'] = hidden
+
 				if code in check_dupes:
 					qshot.RAISE_HELL('Duplicate entries for column %s' % code)
 					continue

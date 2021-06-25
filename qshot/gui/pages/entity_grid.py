@@ -16,6 +16,7 @@ class PageGrid(qgrid_controller.Controller):
 	# at the moment. Just considering whether to combine the two
 	_log = loggers.getLogger(__name__+'.PageGrid')
 	_dataSavedSignal = QtCore.Signal(object)
+	finishedLoadingAllSignal = QtCore.Signal()
 
 	def __init__(self, APPX, DADDY,
 	             page_type = '',
@@ -165,6 +166,10 @@ class PageGrid(qgrid_controller.Controller):
 		          'ERRLOG:daddy': self.DADDY._debug_info(detailed=False),
 		          'ERRLOG:view': self.view2()}
 		return errlog
+
+	def _gridUpdateRows(self, *args, **kwargs):
+		# Placeholder for compatibility with crashy updateRows branch
+		self.gridUpdater.updateRows(*args, **kwargs)
 
 
 class GridInject(object):

@@ -156,7 +156,7 @@ PIPELINE_STEPS = _(
                           'light',
                           'shadow',
                           #'prodlight',
-                          #'preview',
+                          'preview',
                           'render',
                           #'slap',
                          'comp'
@@ -179,7 +179,7 @@ PIPELINE_STEPS = _(
                           #'colkey',
                           'light',
                           #'prodlight',
-                          #'preview',
+                          'preview',
                           'render',
                           #'slap',
                          'comp'

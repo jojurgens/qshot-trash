@@ -3,7 +3,63 @@ qshot
 
 Now with new and better bugs
 
+Qshot 3.4.3
+----------------------
+
+* Added support for Qore activities to QClock
+* Auto select first row when loading grids
+* Options to load 'anim only' and 'render only' versions in shotlists
+
+**Gui**
+  * Select animversions, renderversions in StepMenu and load corresponding versions only
+  * Refactoring SettingsMenu, PlaybackSettingsMenu
+  * QGrid
+    - Auto select first row after loading grid, and emit selectionChanged signal
+      so that subtabs are loaded.
+    - Changed how rows are selected and updating of ShotDetails, EntityForm etc.
+    - Deprecated page.onControllerLoaded() and added finishedLoadingGrid()
+    - ColumnConfig: allow config lists with visibility as separate entry as well
+    - Delay selecting rows until all data has loaded (assets, versions etc).
+    - Deleted some old qqgrid.View methods - `onColumnMoved()`, `printColumnWidths()`.
+      `_printSelection()`- renamed `setGroupingOff2()` - removed some args to View classes
+    - Cleanup `reloadGridFromPage()`
+  * Enable asset tab on shot page for all projects
+  * New QMenu base class for showing action tooltips on the side of the menu.
+  * Fixed showCellToolTip
+  
+**QShot backend stuff**
+  * A lot of thumbnail maintenance
+  * Catch thumbnail errors and report to Rollbar; Restore folders submenu on Momme; open current versiondir command
+  * Fix login error
+  * Maintenance is no fun
+  * Slate maintenance: Dry run options, disabled some scripts now that shoot is done
+  * Retire sequence
+  * API: Include `fm` and `code` in cached users query
+  
+**QCLock & Filemaker fixes...**
+  * `fm.get_hours()` - Fetches all qa_hours rows with stuff merged in 
+    from employees and activities tables. Add Qshot user records where match found
+  * Filemaker printing & logging
+  * Always recycle connection before querying hours; reconnect database command
+  * Batch sync TaskWorks script
+  * `migrate_fm_hours` - Creates qshot Work entries for each row/day in Filemaker's qa_hours table
+  * Refactoring `get_hours`, `migrate` hours - start supporting filters
+  * Rearranging the furniture - moved/renamed fm sync scripts
+  * Renamed qa_hours colums (sheet_day_, etc)
+  * Sync fm emails
+  
+**QClock Activities**
+  * Added Work table & page
+  * Total QClock loading hackparty. Reading day entries directly from Filemaker database!  
+  * Show Work panel in QClock; moved Qshot stuff to separate classes
+  * Very hacky way of loading activities without hour values for given day
+  * Dirty hack to load live FileMaker data in Work grid, instead of the 
+    normalized Qshot data. This reroutes reader queries so that they go to  
+    `filemaker.normalize_hours()` instead of through `api.find()`
+  * Work page loading, switch between production and test databases
+
 Qshot 3.4.2
+-------------------------------------------------------------------------------
  * QClock
    - Tooltips
    - Added reload and date nav buttons

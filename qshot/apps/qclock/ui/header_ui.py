@@ -26,7 +26,7 @@ class Ui_Form(object):
 		self.mainLayout.setMargin(0)
 		self.mainLayout.setObjectName(_fromUtf8("mainLayout"))
 
-		self.widget = QtGui.QWidget(Form)
+		self.widget = QtGui.QFrame(Form)
 		self.widget.setStyleSheet(_fromUtf8("background-color:#243961"))
 		self.widget.setObjectName(_fromUtf8("widget"))
 
@@ -184,10 +184,7 @@ class Ui_Form(object):
 		self.horizontalLayout_3.addLayout(self.verticalLayout_2)
 		self.mainLayout.addWidget(self.widget)
 
-		self.retranslateUi(Form)
-		QtCore.QObject.connect(self.datePrevious, QtCore.SIGNAL(_fromUtf8("clicked()")), self.dateEdit.stepDown)
-		QtCore.QObject.connect(self.dateNext, QtCore.SIGNAL(_fromUtf8("clicked()")), self.dateEdit.stepUp)
-		QtCore.QMetaObject.connectSlotsByName(Form)
+		self.retranslateUi(Form) 
 
 	def retranslateUi(self, Form):
 		Form.setWindowTitle(_translate("Form", "Form", None))

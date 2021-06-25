@@ -25,6 +25,7 @@ from qshot.sql import capitalize as cap
 from qshot.sql import lowercase as low
 import qshot.sql._sqlalchemy_imports as sq
 from qshot.sql._sqlalchemy_imports import not_, and_, or_, NOT, AND, OR
+from sqlalchemy import DECIMAL, Date, TIMESTAMP
 _DEFERRED = sq.deferred
 
 from qshot.sql import LAZYLOAD as _LAZYLOAD
@@ -34,6 +35,7 @@ import events as _events
 import helpers as sqh
 from qshot.entities.version.model import Version
 
+_noevents = {'no_events': True}
 
 import warnings as _warnings
 _warnings.filterwarnings('ignore',
@@ -1480,7 +1482,6 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 			   _b.ProjectLink_mixin,
 			   _b.Thumbnail_mixin):
 	__tablename__ = 'TaskWork'
-	#_no_events = True
 
 	id = sq.Column(sq.Integer, primary_key=True, info={'no_events': True})
 	code    = sq.Column(sq.String(256), info={'no_events': True})
@@ -1501,9 +1502,52 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 ##			self.status = 'dirty'
 ##		return value
 
-sqh.setup_one_to_many(Task, TaskWork, backref='work')
-sqh.setup_one_to_many(User, TaskWork, backref='work')
+sqh.setup_one_to_many(Task, TaskWork, backref='taskwork')
+sqh.setup_one_to_many(User, TaskWork, backref='taskwork')
 
+class Work(_b.EntityBase, DeclarativeBase):
+	"""
+	This table is holds a cached versuon of normalized data from Filemaker's
+	qa_hours table. It is not actually used for anything in production - it is
+	simply a placeholder to make it possible to build queries that can be used
+	on filemaker.qa_hours. We'll use the standard Qshot api to construct the
+	query, then we extract the clauses from the query string and pad it on to a
+	DIFFERENT query that we'll run wit the FileMaker database. This is so hacky
+	that words fail me, but actually it works like a charm. Good luck
+	refactoring it though...
+
+	We'll remove this eventually... I don't think we need it any longer, but
+	I'll have to think about it..
+	"""
+	__tablename__ = 'Work'
+	id           = sq.Column(sq.Integer, primary_key=True, info=_noevents)
+	fm           = sq.Column(sq.Integer, info=_noevents)
+	code         = sq.Column(sq.String(256), info=_noevents)
+	sheet_year   = sq.Column(sq.Integer, info=_noevents)
+	sheet_month  = sq.Column(sq.Integer, info=_noevents)
+	day          = sq.Column(sq.Integer, info=_noevents)
+	date         = sq.Column(sq.Date, info=_noevents)
+	hours        = sq.Column(sq.Float)
+	comment      = sq.Column(sq.Unicode(1024))
+	status       = sq.Column(sq.String(32))
+	user_id      = sq.Column(sq.Integer, info=_noevents)
+	fm_activity_id  = sq.Column(sq.Integer, info=_noevents)
+	fm_employee_id  = sq.Column(sq.Integer, info=_noevents)
+	fm_project_id   = sq.Column(sq.Integer, info=_noevents)
+	qs_meta      = sq.Column(sq.String(1000), info=_noevents)
+
+	# Cached values for gui display. If activities etc are renamed in FileMaker,
+	# this will go out of sync. But doesn't really matter
+	fm_project_name   = sq.Column(sq.String(256), info=_noevents)
+	fm_activity_label = sq.Column(sq.String(256), info=_noevents)
+	fm_category_label = sq.Column(sq.String(256), info=_noevents)
+	fm_project_name   = sq.Column(sq.String(1111), info=_noevents)
+	fm_username       = sq.Column(sq.String(256), info=_noevents)
+
+for i in range(1, 32):
+	# Ugly hack to be able to query against Sam's shitty schema in FileMaker
+	column = sq.Column('sheet_day %i' % i, DECIMAL(11, 2))
+	setattr(Work, 'sheet_day_%i'%i, column)
 
 # =============================================================================
 
@@ -2160,29 +2204,26 @@ class SchemaColumnDefault(Base, DeclarativeBase, _b.ProjectLink_mixin):
 	values      = sq.Column(sq.Text)
 
 
-from sqlalchemy.dialects.mysql import INTEGER#, TIMESTAMP
-from sqlalchemy import DECIMAL, Date, TIMESTAMP, text
-
 class Qa_activities(Base, DeclarativeBase):
 	__tablename__ = 'Qa_activities'
 
-	id                  = sq.Column(INTEGER(11), primary_key=True)
-	fm                  = sq.Column(INTEGER(11))
+	id                  = sq.Column(sq.Integer, primary_key=True)
+	fm                  = sq.Column(sq.Integer)
 	created             = sq.Column(TIMESTAMP, nullable=False) # , server_default=text("current_timestamp()")
-	project_id          = sq.Column(INTEGER(11))
+	project_id          = sq.Column(sq.Integer)
 	code                = sq.Column(sq.String(1000))
 	Name                = sq.Column(sq.String(1000))
-	Number              = sq.Column(INTEGER(11))
+	Number              = sq.Column(sq.Integer)
 	#Starting_date       = sq.Column('Starting date', Date, comment=u'Not used in any part yet')
 	#Ending_date         = sq.Column('Ending date', Date, comment=u'Not used in any part yet')
-	Billable            = sq.Column(INTEGER(11))
-	ended_task          = sq.Column(INTEGER(11))
-	Hours               = sq.Column(INTEGER(11))
-	#Hours_price         = sq.Column('Hours price', INTEGER(11), comment=u'deprecated')
-	#Hours_cost          = sq.Column('Hours cost', INTEGER(11), comment=u'deprecated')
+	Billable            = sq.Column(sq.Integer)
+	ended_task          = sq.Column(sq.Integer)
+	Hours               = sq.Column(sq.Integer)
+	#Hours_price         = sq.Column('Hours price', sq.Integer, comment=u'deprecated')
+	#Hours_cost          = sq.Column('Hours cost', sq.Integer, comment=u'deprecated')
 	#Hours_total_fixed   = sq.Column('Hours total fixed', DECIMAL(11, 2), comment=u'Static field to store the hours of a project')
 	imported_hours      = sq.Column(DECIMAL(11, 2))
-	activitiesstudio_id = sq.Column(INTEGER(11))
+	activitiesstudio_id = sq.Column(sq.Integer)
 	description         = sq.Column(sq.String(64))
 	category_label      = sq.Column(sq.String(24))
 	label               = sq.Column(sq.String(64))
@@ -2192,36 +2233,35 @@ class Qa_activities(Base, DeclarativeBase):
 	qs_asset_type       = sq.Column(sq.String(32))
 	qs_step             = sq.Column(sq.String(16))
 
-noevents = {'no_events': True}
 class Qa_hours(Base, DeclarativeBase):
 	__tablename__ = 'Qa_hours'
 
-	id                = sq.Column(sq.Integer, primary_key=True, info=noevents)
-	fm                = sq.Column(sq.Integer, info=noevents)
-	code              = sq.Column(sq.Unicode(256), info=noevents)
-	created           = sq.Column(TIMESTAMP, nullable=False, info=noevents)#, server_default=text("current_timestamp()"))
-	sheet_month       = sq.Column(INTEGER(11), info=noevents)
-	sheet_activity_id = sq.Column(INTEGER(11), info=noevents)
-	sheet_employee_id = sq.Column(INTEGER(11), info=noevents)
-	sheet_year        = sq.Column(INTEGER(11), info=noevents)
-	activity_name     = sq.Column(sq.Text, info=noevents)
-	project_name      = sq.Column(sq.Text, info=noevents)
-	sheet_Sum         = sq.Column(DECIMAL(11, 2), info=noevents)
-	imported_hours    = sq.Column(DECIMAL(11, 2), info=noevents)
-	approve_hr        = sq.Column(INTEGER(11), info=noevents)
-	approve_pm        = sq.Column(INTEGER(11), info=noevents)
-	days_locked       = sq.Column(sq.String(1000), info=noevents)
-	billable          = sq.Column(INTEGER(11))
-	project_id        = sq.Column(INTEGER(11), info=noevents)
-	sheet_flag        = sq.Column(INTEGER(1))
-	username          = sq.Column(sq.String(32), info=noevents)
-	category_label    = sq.Column(sq.Unicode(128), info=noevents)
-	activity_label    = sq.Column(sq.Unicode(128), info=noevents)
-	created_at        = sq.Column(sq.DateTime, info=noevents)
-	updated_at        = sq.Column(sq.DateTime, info=noevents)
-	total_cost        = sq.Column(DECIMAL(11, 2), info=noevents)
-	qs_meta           = sq.Column(sq.String(1000), info=noevents)
-	activity_type     = sq.Column(sq.Integer, info=noevents)
+	id                = sq.Column(sq.Integer, primary_key=True, info=_noevents)
+	fm                = sq.Column(sq.Integer, info=_noevents)
+	code              = sq.Column(sq.Unicode(256), info=_noevents)
+	created           = sq.Column(TIMESTAMP, nullable=False, info=_noevents)#, server_default=text("current_timestamp()"))
+	sheet_month       = sq.Column(sq.Integer, info=_noevents)
+	sheet_activity_id = sq.Column(sq.Integer, info=_noevents)
+	sheet_employee_id = sq.Column(sq.Integer, info=_noevents)
+	sheet_year        = sq.Column(sq.Integer, info=_noevents)
+	activity_name     = sq.Column(sq.Text, info=_noevents)
+	project_name      = sq.Column(sq.Text, info=_noevents)
+	sheet_Sum         = sq.Column(DECIMAL(11, 2), info=_noevents)
+	imported_hours    = sq.Column(DECIMAL(11, 2), info=_noevents)
+	approve_hr        = sq.Column(sq.Integer, info=_noevents)
+	approve_pm        = sq.Column(sq.Integer, info=_noevents)
+	days_locked       = sq.Column(sq.String(1000), info=_noevents)
+	billable          = sq.Column(sq.Integer)
+	project_id        = sq.Column(sq.Integer, info=_noevents)
+	sheet_flag        = sq.Column(sq.Boolean)
+	username          = sq.Column(sq.String(32), info=_noevents)
+	category_label    = sq.Column(sq.Unicode(128), info=_noevents)
+	activity_label    = sq.Column(sq.Unicode(128), info=_noevents)
+	created_at        = sq.Column(sq.DateTime, info=_noevents)
+	updated_at        = sq.Column(sq.DateTime, info=_noevents)
+	total_cost        = sq.Column(DECIMAL, info=noevents)
+	qs_meta           = sq.Column(sq.String(1000), info=_noevents)
+	activity_type     = sq.Column(sq.Integer, info=_noevents)
 
 
 for i in range(1, 32):
@@ -2231,7 +2271,7 @@ for i in range(1, 32):
 	column = sq.Column('sheet_day_%i_text' % i, sq.Text)
 	setattr(Qa_hours, 'sheet_day_%i_text'%i, column)
 
-	##column = sq.Column('sheet_day_%i flag' % i, INTEGER(11))
+	##column = sq.Column('sheet_day_%i_flag' % i, sq.Integer)
 	##setattr(Qa_hours, 'sheet_day_%i_flag' % i, column)
 del i, column
 

@@ -47,8 +47,8 @@ class MegaNiceGui(object):
 	def __init__(self, parent):
 		# Moving this frm main MegaToolbar class, so parenting and signals are a bit hacky at the moment
 		signalparent = parent
-		with qtw.VBoxLayout(parent) as mainLayout:
-			with qtw.HBoxLayout():
+		with qtw.VBoxLayout(parent, contentsMargins=0) as mainLayout:
+			with qtw.HBoxLayout(contentsMargins=0):
 				# User combo (hidden in QClock)
 				# Too much hassle, and looks like it's a date filter
 				##with qtw.VBoxLayout() as lay:
@@ -69,10 +69,10 @@ class MegaNiceGui(object):
 					lay.addWidget(w)
 
 				# Choose whether to show asset or seq boxes
-				with qtw.VBoxLayout():
+				with qtw.VBoxLayout(contentsMargins=0):
 					if LABELS_ABOVE:
 						qtw.Label('')
-					with qtw.HBoxLayout():
+					with qtw.HBoxLayout(contentsMargins=0):
 						self.rbAsset = qtw.RadioButton(parent, 'Asset')
 						self.rbAsset.setChecked(True)
 						self.rbAsset.clicked.connect(signalparent._toggleAssetSeq)
@@ -83,7 +83,7 @@ class MegaNiceGui(object):
 				# Asset Box
 				with qtw.Widget(parent, contentsMargins=0) as self.selectAssetBox:
 					with qtw.HBoxLayout(contentsMargins=0):
-						with qtw.VBoxLayout() as self.chooseAssetLayout:
+						with qtw.VBoxLayout(contentsMargins=0) as self.chooseAssetLayout:
 							if LABELS_ABOVE:
 								with qtw.HBoxLayout():
 									qtw.Label('Asset', styleSheet='color:lightgrey')
@@ -118,9 +118,9 @@ class MegaNiceGui(object):
 				with qtw.VBoxLayout() as lay:
 					if LABELS_ABOVE:
 						qtw.Label('')
-					self.addButton = qtw.PushButton('Add Task',
-					                                #styleSheet = colorconf.BUTTON_CSS['grey'],
-					                                width = 45,
+					self.addButton = qtw.PushButton(' Add Task ',
+					                                styleSheet = colorconf.BUTTON_CSS['blue'],
+					                                width = 75,
 					                                clicked=lambda: parent._addTaskClicked())
 
 			from qshot.qt.widgets.separator import Separator

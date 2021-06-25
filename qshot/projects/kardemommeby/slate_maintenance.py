@@ -16,7 +16,6 @@ from qshot.sql.model import Slate, Shot, Task, Take, Note
 import qshot.sql.events
 import qshot.sql.helpers as sqh
 
-##DRY_RUN = 'dev' in __file__.lower()
 DRY_RUN = False
 
 def no_events(func):
@@ -76,11 +75,11 @@ def omit_orphan_slates(project_id):
 		if slate.name.startswith('q666'):
 			continue
 		if any([s.retired for s in slate.shots]):
+			print(u'Remove deleted shots %s from slate %s'
+		          % (','.join([s.code for s in slate.shots if s.retired]),
+		             slate.code))
 			if not DRY_RUN:
 				slate._API_UPDATE_SLATE = True
-				print(u'Remove deleted shots %s from slate %s'
-					  % (','.join([s.code for s in slate.shots if s.retired]),
-						 slate.code))
 				slate.shots = [s for s in slate.shots if not s.retired]
 				del slate._API_UPDATE_SLATE
 
@@ -146,9 +145,9 @@ def fix_take_thumbnails(project_id):
 		if not t.versions:
 			pass
 		elif len(t.versions)!=1:
-			print(u'NOt 1 version on %s' % t)
+			print(u'Not 1 version on %s' % t)
 		else:
-			if t.versions[0]._thumbnail:
+			if t.versions[0]._thumbnail and not DRY_RUN:
 				t._thumbnail = t.versions[0]._thumbnail
 				changed.append(t)
 	if changed:
@@ -186,11 +185,13 @@ def sync_slate_takes(project_id):
 					# Only magically update the take if no value has been set on it
 					if sl[k] and t[k] in ('', None):
 						print(u'%s - %s = %s > %s' % (t.code, k, t[k], sl[k]))
-						t[k] = sl[k]
+						if not DRY_RUN:
+							t[k] = sl[k]
 			for t in takes:
 				if sl.rotate and t.rotate!=180:
 					print(u'%s - rotate = %s > %s' % (t.code, t[k], sl[k]))
-					t.rotate = 180
+					if not DRY_RUN:
+						t.rotate = 180
 
 			def set_thumbnail(sl, take):
 				import qshot
@@ -232,7 +233,6 @@ def sync_slate_takes(project_id):
 		if rotate_thumbs:
 			import qshot.thumbnail
 			qshot.thumbnail.refresh_thumbnails('Version', rotate_thumbs)
-
 
 
 @no_events
@@ -277,8 +277,8 @@ def sync_slates_assets(project_id):
 	for slate in slates:
 		api_slate._sync_shot_assets(slate, commit=False)
 	del Slate._API_UPDATE_SLATE
-	Slate.commit()
-
+	if not DRY_RUN:
+		Slate.commit()
 
 @no_events
 def set_name_and_count_columns(project_id):
@@ -289,7 +289,8 @@ def set_name_and_count_columns(project_id):
 							joined_load=[column])
 		for slate in slates:
 			api_slate._set_name_and_count_columns(slate, column, commit=False)
-		Slate.commit()
+		if not DRY_RUN:
+			Slate.commit()
 		print(u'    set_name_and_count_columns - {} in {:.2f} seconds'.format(column, time.time()-tm))
 
 
@@ -426,21 +427,29 @@ def set_shot_takes(project_id):
 					          shot=s.code,
 					          takecount=len(sl.takes),
 					          takes = '\n\t'.join([t.code for t in sl.takes])))
-				#else:
-				#	print(u'Has takes: %s' % s.code)
-				s.takes = sl.takes
-	Slate.commit()
+				#else:#	print(u'Has takes: %s' % s.code)
+				if s.takes:
+					print('SHOT ALREADY HAS TAKES: %s' % [t.code for t in s.takes])
+				elif not DRY_RUN:
+					s.takes = sl.takes
+	if not DRY_RUN:
+		Slate.commit()
 
-def set_take_slatenamestatus(project_id):
+@no_events
+def set_take_slatename_and_status(project_id):
 	slates = Slate.find(Slate.takecount>0,
 	                    Slate.project_id==project_id,
 	                    joined_load=['takes'])
 	for sl in slates:
 		for t in sl.takes:
-			t.slatename = sl.code
-			t.slate_status = sl.status
-	Slate.commit()
-
+			for take_key, slate_key in (('slatename', 'code'),
+			                            ('slate_status', 'status')):
+				if t[take_key] != sl[slate_key]:
+					print('%s.%s = %s' % (t, take_key, sl[slate_key]))
+					if not DRY_RUN:
+						t[take_key] = sl[slate_key]
+	if not DRY_RUN:
+		Slate.commit()
 """
 def __shotgroups_to_slates(project_id):
 	shotgroups = m.Shotgroup.find(m.Shotgroup.project_id==project_id,
@@ -481,13 +490,15 @@ def sync_slate_shot_notes(project_id):
 	for n in notes:
 		if not n.subject.startswith('Imported take into') or n.subject=='Rejected: Missing Lens Data':
 			if not n.shots:
-				n.step = 'shoot'
 				print(n.slates[0].code, [s.code for s in n.slates[0].shots], n.subject, '----', n.content)
 				#print('No shots: %s' % n)
 				#if n.subject in ('test', 'zxdvas'):
 				#	n
-				n.shots = n.slates[0].shots
-	n.commit()
+				if not DRY_RUN:
+					n.step = 'shoot'
+					n.shots = n.slates[0].shots
+	if not DRY_RUN:
+		n.commit()
 
 def run(operation, project_id=1008):
 	timing = []
@@ -516,7 +527,7 @@ def run(operation, project_id=1008):
 		_run_command('disconnect_orphan_slates')
 		return
 
-	if operation in ('all', 'make_slates_for_new_shots'):
+	if operation in ('make_slates_for_new_shots'):
 		_run_command('make_slates_for_new_shots')
 
 	if operation in ('all', 'omit_orphan_slates'):
@@ -530,9 +541,9 @@ def run(operation, project_id=1008):
 
 	if operation in ('all', 'sync_slates_assets'):
 		_run_command('sync_slates_assets')
-
-	if operation in ('all', 'set_task_status'):
-		_run_command('set_task_status')
+	# disabled after shoot done
+	##if operation in ('all', 'set_task_status'):
+	##	_run_command('set_task_status')
 
 	if operation in ('all', 'set_take_status'):
 		_run_command('set_take_status')
@@ -552,8 +563,8 @@ def run(operation, project_id=1008):
 	if operation in ('all', 'cleanup_shots'):
 		_run_command('cleanup_shots')
 
-	if operation in ('all', 'set_take_slatenamestatus'):
-		_run_command('set_take_slatenamestatus')
+	if operation in ('all', 'set_take_slatename_and_status'):
+		_run_command('set_take_slatename_and_status')
 
 	if operation in ('all', 'sync_slate_shot_notes'):
 		_run_command('sync_slate_shot_notes')
@@ -604,4 +615,439 @@ slate_1404 > q666.0_s003.0
 	slate_1404_import_take_test-t4
 	slate_1404_import_take_test_b-t1
 	slate_1404_importTest-t1
+"""
+
+"""
+Run set_shot_takes
+q018-0_s015-0 > q018.0_s011.0
+	Assign 3 takes:
+	q018-0_s015-0_DummyRef-t1
+	q018-0_s015-0_Beauty-t1
+	q018-0_s015-0_Track-t1
+SHOT ALREADY HAS TAKES: [u'q018-0_s010-5_DummyRef-t1', u'q018-0_s010-5_Beauty-t1']
+q024-0_s015-0 > q040.0_s001.0
+	Assign 5 takes:
+	q024-0_s015-0_Beauty-t1
+	q024-0_s015-0_DummyRef-t1
+	q024-0_s015-0_Shadow-t1
+	q024-0_s015-0_Soltest-t1
+	q024-0_s015-0_Beauty-t2
+q027-0_s010-5 > q027.0_s006.0
+	Assign 3 takes:
+	q027-0_s010-5_Beauty-t1
+	q027-0_s010-5_DummyRef-t1
+	q027-0_s010-5_Track-t1
+q031-0_s005-0 > q046.0_s003.0
+	Assign 6 takes:
+	q031-0_s005-0_Beauty-t1
+	q031-0_s005-0_DummyRef-t1
+	q031-0_s005-0_VFXLight-t1
+	q031-0_s005-0_Beauty-t2
+	q031-0_s005-0_LightRef-t1
+	q031-0_s005-0_track-t1
+q037-0_s001-0 > q047.0_s009.0
+	Assign 4 takes:
+	q037-0_s001-0_Beauty-t1
+	q037-0_s001-0_DummyRef-t1
+	q037-0_s001-0_Track-t1
+	q037-0_s001-0_LightRef-t1
+SHOT ALREADY HAS TAKES: [u'q037-0_s001-0_LightRef-t1']
+q042-0_s006-0 > q042.0_s010.0
+	Assign 2 takes:
+	q042-0_s006-0_Beauty-t1
+	q042-0_s006-0_DummyRef-t1
+q042-0_s006-0 > q042.0_s008.0
+	Assign 2 takes:
+	q042-0_s006-0_Beauty-t1
+	q042-0_s006-0_DummyRef-t1
+q042-0_s013-0 > q042.0_s022.0
+	Assign 2 takes:
+	q042-0_s013-0_Beauty-t1
+	q042-0_s013-0_DummyRef-t1
+q042-0_s013-0 > q042.0_s017.0
+	Assign 2 takes:
+	q042-0_s013-0_Beauty-t1
+	q042-0_s013-0_DummyRef-t1
+q042-0_s013-0 > q042.0_s015.0
+	Assign 2 takes:
+	q042-0_s013-0_Beauty-t1
+	q042-0_s013-0_DummyRef-t1
+q042-0_s013-0 > q042.0_s024.0
+	Assign 2 takes:
+	q042-0_s013-0_Beauty-t1
+	q042-0_s013-0_DummyRef-t1
+q042-0_s026-0 > q042.0_s030.0
+	Assign 2 takes:
+	q042-0_s026-0_Beauty-t1
+	q042-0_s026-0_DummyRef-t1
+q042-0_s026-0 > q042.0_s028.0
+	Assign 2 takes:
+	q042-0_s026-0_Beauty-t1
+	q042-0_s026-0_DummyRef-t1
+q042-0_s026-0 > q042.0_s032.0
+	Assign 2 takes:
+	q042-0_s026-0_Beauty-t1
+	q042-0_s026-0_DummyRef-t1
+q042-0_s036-0 > q042.0_s038.0
+	Assign 2 takes:
+	q042-0_s036-0_Beauty-t1
+	q042-0_s036-0_DummyRef-t1
+q042-0_s048-5 > q042.0_s050.0
+	Assign 3 takes:
+	q042-0_s048-5_Beauty-t1
+	q042-0_s048-5_DummyRef-t1
+	q042-0_s048-5_Track-t1
+q042-0_s051-0 > q042.0_s049.0
+	Assign 2 takes:
+	q042-0_s051-0_Beauty-t1
+	q042-0_s051-0_DummyRef-t1
+q044-0_s001-0 > q044.0_s003.0
+	Assign 3 takes:
+	q044-0_s001-0_Beauty-t1
+	q044-0_s001-0_DummyRef-t1
+	q044-0_s001-0_LightRef-t1
+q044-0_s004-0 > q044.0_s022.0
+	Assign 4 takes:
+	q044-0_s004-0_Beauty-t1
+	q044-0_s004-0_DummyRef-t1
+	q044-0_s004-0_Track-t1
+	q044-0_s004-0_LightRef-t1
+q044-0_s006-0 > q044.0_s008.0
+	Assign 2 takes:
+	q044-0_s006-0_Beauty-t1
+	q044-0_s006-0_DummyRef-t1
+q044-0_s006-0 > q044.0_s010.0
+	Assign 2 takes:
+	q044-0_s006-0_Beauty-t1
+	q044-0_s006-0_DummyRef-t1
+q044-0_s006-0 > q044.0_s012.0
+	Assign 2 takes:
+	q044-0_s006-0_Beauty-t1
+	q044-0_s006-0_DummyRef-t1
+q044-0_s006-0 > q044.0_s018.0
+	Assign 2 takes:
+	q044-0_s006-0_Beauty-t1
+	q044-0_s006-0_DummyRef-t1
+q044-0_s006-0 > q044.0_s019.5
+	Assign 2 takes:
+	q044-0_s006-0_Beauty-t1
+	q044-0_s006-0_DummyRef-t1
+q046-0_s001-5 > q031.0_s002.0
+	Assign 4 takes:
+	q046-0_s001-5_Beauty-t1
+	q046-0_s001-5_DummyRef-t1
+	q046-0_s001-5_Beauty-t2
+	q046-0_s001-5_LightRef-t1
+q053-0_s002-0 > q053.0_s002.7
+	Assign 2 takes:
+	q053-0_s002-0_Beauty-t1
+	q053-0_s002-0_DummyRef-t1
+q053-0_s002-3 > q053.0_s003.0
+	Assign 3 takes:
+	q053-0_s002-3_Beauty-t1
+	q053-0_s002-3_DummyRef-t1
+	q053-0_s002-3_track-t1
+q054-0_s001-0 > q054.0_s009.0
+	Assign 2 takes:
+	q054-0_s001-0_Beauty-t1
+	q054-0_s001-0_DummyRef-t1
+q054-0_s016-0b > q054.0_s016.0
+	Assign 2 takes:
+	q054-0_s016-0b_Beauty-t1
+	q054-0_s016-0b_DummyRef-t1
+SHOT ALREADY HAS TAKES: [u'q054-0_s016-0_Beauty-t1', u'q054-0_s016-0_DummyRef-t1', u'q054-0_s016-0_LightRef-t1', u'q054-0_s016-0b_Beauty-t1', u'q054-0_s016-0b_DummyRef-t1']
+q054-0_s016-0b > q054.0_s002.0
+	Assign 2 takes:
+	q054-0_s016-0b_Beauty-t1
+	q054-0_s016-0b_DummyRef-t1
+SHOT ALREADY HAS TAKES: [u'q054-0_s002-0_Beauty-t1', u'q054-0_s002-0_DummyRef-t1']
+q055-0_s002-0 > q070.0_s002.0
+	Assign 2 takes:
+	q055-0_s002-0_Beauty-t1
+	q055-0_s002-0_DummyRef-t1
+q055-0_s002-0 > q069.0_s001.0
+	Assign 2 takes:
+	q055-0_s002-0_Beauty-t1
+	q055-0_s002-0_DummyRef-t1
+q068-0_s003-3 > q068.0_s002.7
+	Assign 3 takes:
+	q068-0_s003-3_Beauty-t1
+	q068-0_s003-3_DummyRef-t1
+	q068-0_s003-3_LightRef-t1
+q069-0_s004-0 > q069.0_s003.3
+	Assign 3 takes:
+	q069-0_s004-0_Beauty-t1
+	q069-0_s004-0_DummyRef-t1
+	q069-0_s004-0_LightRef-t1
+q069-0_s004-0 > q069.0_s001.8
+	Assign 3 takes:
+	q069-0_s004-0_Beauty-t1
+	q069-0_s004-0_DummyRef-t1
+	q069-0_s004-0_LightRef-t1
+q069-0_s005-0 > q069.0_s002.0
+	Assign 4 takes:
+	q069-0_s005-0_Beauty-t1
+	q069-0_s005-0_DummyRef-t1
+	q069-0_s005-0_Track-t1
+	q069-0_s005-0_LightRef-t1
+SHOT ALREADY HAS TAKES: [u'q069-0_s005-0_Track-t1', u'q069-0_s005-0_LightRef-t1']
+q071-0_s002-0 > q071.0_s004.0
+	Assign 2 takes:
+	q071-0_s002-0_Beauty-t1
+	q071-0_s002-0_DummyRef-t1
+q071-0_s002-0 > q071.0_s006.0
+	Assign 2 takes:
+	q071-0_s002-0_Beauty-t1
+	q071-0_s002-0_DummyRef-t1
+q071-0_s010-0 > q071.0_s012.0
+	Assign 2 takes:
+	q071-0_s010-0_Beauty-t1
+	q071-0_s010-0_DummyRef-t1
+q072-0_s008-0 > q072.0_s014.0
+	Assign 3 takes:
+	q072-0_s008-0_DummyRef-t1
+	q072-0_s008-0_Beauty-t1
+	q072-0_s008-0_Track-t1
+q072-0_s008-0 > q072.0_s010.0
+	Assign 3 takes:
+	q072-0_s008-0_DummyRef-t1
+	q072-0_s008-0_Beauty-t1
+	q072-0_s008-0_Track-t1
+q072-0_s018-0 > q072.0_s020.0
+	Assign 2 takes:
+	q072-0_s018-0_DummyRef-t1
+	q072-0_s018-0_Beauty-t1
+q072-0_s018-0 > q072.0_s020.5
+	Assign 2 takes:
+	q072-0_s018-0_DummyRef-t1
+	q072-0_s018-0_Beauty-t1
+q072-0_s019-0 > q072.0_s020.3
+	Assign 3 takes:
+	q072-0_s019-0_DummyRef-t1
+	q072-0_s019-0_Beauty-t1
+	q072-0_s019-0_Track-t1
+q073-0_s006-0 > q073.0_s012.0
+	Assign 4 takes:
+	q073-0_s006-0_Track-t1
+	q073-0_s006-0_LightRef-t1
+	q073-0_s006-0_DummyRef-t1
+	q073-0_s006-0_Beauty-t1
+SHOT ALREADY HAS TAKES: [u'q073-0_s012-0_Beauty-t1', u'q073-0_s012-0_DummyRef-t1']
+q074-0_s020-7 > q074.0_s025.0
+	Assign 4 takes:
+	q074-0_s020-7_Beauty-t1
+	q074-0_s020-7_DummyRef-t1
+	q074-0_s020-7_LightRef-t1
+	q074-0_s020-7_Track-t1
+q076-0_s005-3 > q076.0_s005.6
+	Assign 2 takes:
+	q076-0_s005-3_DummyRef-t1
+	q076-0_s005-3_Beauty-t1
+q076-0_s005-4 > q076.0_s005.7
+	Assign 2 takes:
+	q076-0_s005-4_DummyRef-t1
+	q076-0_s005-4_Beauty-t1
+q076-0_s008-0 > q076.0_s008.5
+	Assign 4 takes:
+	q076-0_s008-0_Beauty-t1
+	q076-0_s008-0_DummyRef-t1
+	q076-0_s008-0_LightRef-t1
+	q076-0_s008-0_Track-t1
+q077-0_s000-6 > q077.0_s003.0
+	Assign 2 takes:
+	q077-0_s000-6_Beauty-t1
+	q077-0_s000-6_DummyRef-t1
+q077-0_s000-8 > q077.0_s001.6
+	Assign 3 takes:
+	q077-0_s000-8_Beauty-t1
+	q077-0_s000-8_DummyRef-t1
+	q077-0_s000-8_Track-t1
+q077-0_s000-8 > q077.0_s001.3
+	Assign 3 takes:
+	q077-0_s000-8_Beauty-t1
+	q077-0_s000-8_DummyRef-t1
+	q077-0_s000-8_Track-t1
+q077-0_s001-0 > q077.0_s001.4
+	Assign 4 takes:
+	q077-0_s001-0_Beauty-t1
+	q077-0_s001-0_DummyRef-t1
+	q077-0_s001-0_LightRef-t1
+	q077-0_s001-0_Track-t1
+q077-0_s004-0 > q075.0_s002.0
+	Assign 4 takes:
+	q077-0_s004-0_Beauty-t1
+	q077-0_s004-0_DummyRef-t1
+	q077-0_s004-0_FXLight-t1
+	q077-0_s004-0_VFXFireLight-t1
+q078-0_s005-0 > q079.0_s002.0
+	Assign 2 takes:
+	q078-0_s005-0_DummyRef-t1
+	q078-0_s005-0_Beauty-t1
+q078-0_s005-3 > q074.0_s014.7
+	Assign 2 takes:
+	q078-0_s005-3_Beauty-t1
+	q078-0_s005-3_DummyRef-t1
+q078-0_s006-0 > q078.0_s009.0
+	Assign 2 takes:
+	q078-0_s006-0_DummyRef-t1
+	q078-0_s006-0_Beauty-t1
+q079-0_s001-0 > q078.0_s008.8
+	Assign 2 takes:
+	q079-0_s001-0_DummyRef-t1
+	q079-0_s001-0_Beauty-t1
+q079-0_s008-2 > q079.0_s014.5
+	Assign 3 takes:
+	q079-0_s008-2_Beauty-t1
+	q079-0_s008-2_DummyRef-t1
+	q079-0_s008-2_LightRef-t1
+q079-0_s009-2 > q079.0_s012.0
+	Assign 2 takes:
+	q079-0_s009-2_DummyRef-t1
+	q079-0_s009-2_Beauty-t1
+SHOT ALREADY HAS TAKES: [u'q079-0_s012-0_Beauty-t1', u'q079-0_s012-0_DummyRef-t1']
+q079-0_s009-3 > q079.0_s013.9
+	Assign 2 takes:
+	q079-0_s009-3_DummyRef-t1
+	q079-0_s009-3_Beauty-t1
+SHOT ALREADY HAS TAKES: [u'q079-0_s013-9_Beauty-t1', u'q079-0_s013-9_DummyRef-t1']
+q079-0_s009-4 > q079.0_s014.0
+	Assign 2 takes:
+	q079-0_s009-4_DummyRef-t1
+	q079-0_s009-4_Beauty-t1
+q079-0_s009-8 > q079.0_s012.7
+	Assign 2 takes:
+	q079-0_s009-8_DummyRef-t1
+	q079-0_s009-8_Beauty-t1
+q079-0_s009-8 > q079.0_s014.7
+	Assign 2 takes:
+	q079-0_s009-8_DummyRef-t1
+	q079-0_s009-8_Beauty-t1
+q079-0_s011-0 > q079.0_s007.0
+	Assign 2 takes:
+	q079-0_s011-0_Beauty-t1
+	q079-0_s011-0_DummyRef-t1
+q079-0_s011-0 > q079.0_s013.5
+	Assign 2 takes:
+	q079-0_s011-0_Beauty-t1
+	q079-0_s011-0_DummyRef-t1
+q079-0_s012-0 > q079.0_s009.2
+	Assign 2 takes:
+	q079-0_s012-0_Beauty-t1
+	q079-0_s012-0_DummyRef-t1
+SHOT ALREADY HAS TAKES: [u'q079-0_s009-2_DummyRef-t1', u'q079-0_s009-2_Beauty-t1']
+q080-0_s002-3 > q080.0_s004.0
+	Assign 3 takes:
+	q080-0_s002-3_Beauty-t1
+	q080-0_s002-3_DummyRef-t1
+	q080-0_s002-3_LightRef-t1
+q080-0_s006-0 > q079.0_s008.3
+	Assign 5 takes:
+	q080-0_s006-0_DummyRef-t1
+	q080-0_s006-0_Beauty-t1
+	q080-0_s006-0_Shadow-t1
+	q080-0_s006-0_LightRef-t1
+	q080-0_s006-0_BlueScreen-t1
+SHOT ALREADY HAS TAKES: [u'q079-0_s008-3_DummyRef-t1', u'q079-0_s008-3_Beauty-t1', u'q079-0_s008-3_Beauty-t2', u'q079-0_s008-3_DummyRef-t2']
+q080-0_s006-0 > q079.0_s009.7
+	Assign 5 takes:
+	q080-0_s006-0_DummyRef-t1
+	q080-0_s006-0_Beauty-t1
+	q080-0_s006-0_Shadow-t1
+	q080-0_s006-0_LightRef-t1
+	q080-0_s006-0_BlueScreen-t1
+q080-0_s006-0 > q079.0_s013.7
+	Assign 5 takes:
+	q080-0_s006-0_DummyRef-t1
+	q080-0_s006-0_Beauty-t1
+	q080-0_s006-0_Shadow-t1
+	q080-0_s006-0_LightRef-t1
+	q080-0_s006-0_BlueScreen-t1
+q080-0_s011-0 > q080.0_s011.7
+	Assign 2 takes:
+	q080-0_s011-0_DummyRef-t1
+	q080-0_s011-0_Beauty-t1
+q080-0_s011-0 > q080.0_s013.0
+	Assign 2 takes:
+	q080-0_s011-0_DummyRef-t1
+	q080-0_s011-0_Beauty-t1
+q080-0_s017-0b > q080.0_s020.0
+	Assign 3 takes:
+	q080-0_s017-0b_DummyRef-t1
+	q080-0_s017-0b_Beauty-t1
+	q080-0_s017-0b_Track-t1
+q080-0_s017-0b > q080.0_s018.0
+	Assign 3 takes:
+	q080-0_s017-0b_DummyRef-t1
+	q080-0_s017-0b_Beauty-t1
+	q080-0_s017-0b_Track-t1
+q080-0_s017-0b > q080.0_s022.0
+	Assign 3 takes:
+	q080-0_s017-0b_DummyRef-t1
+	q080-0_s017-0b_Beauty-t1
+	q080-0_s017-0b_Track-t1
+q080-0_s017-5 > q080.0_s019.0
+	Assign 2 takes:
+	q080-0_s017-5_Beauty-t1
+	q080-0_s017-5_DummyRef-t1
+SHOT ALREADY HAS TAKES: [u'q080-0_s019-0_DummyRef-t1', u'q080-0_s019-0_Beauty-t1']
+q083-0_s001-5 > q083.0_s004.0
+	Assign 5 takes:
+	q083-0_s001-5_Shadow-t1
+	q083-0_s001-5_DummyRef-t1
+	q083-0_s001-5_Beauty-t1
+	q083-0_s001-5_BlueScreen-t1
+	q083-0_s001-5_LightRef-t1
+q083-0_s008-0 > q083.0_s012.0
+	Assign 3 takes:
+	q083-0_s008-0_Beauty-t1
+	q083-0_s008-0_DummyRef-t1
+	q083-0_s008-0_Shadow-t1
+q083-0_s010-0 > q083.0_s013.5
+	Assign 3 takes:
+	q083-0_s010-0_DummyRef-t1
+	q083-0_s010-0_Beauty-t1
+	q083-0_s010-0_LightRef-t1
+q083-0_s014-0 > q083.0_s016.0
+	Assign 3 takes:
+	q083-0_s014-0_DummyRef-t1
+	q083-0_s014-0_Beauty-t1
+	q083-0_s014-0_LightRef-t1
+q086-0_s003-5 > q086.0_s004.0
+	Assign 2 takes:
+	q086-0_s003-5_DummyRef-t1
+	q086-0_s003-5_Beauty-t1
+q089-0_s005-0 > q089.0_s007.0
+	Assign 2 takes:
+	q089-0_s005-0_DummyRef-t1
+	q089-0_s005-0_Beauty-t1
+q089-0_s010-0 > q089.0_s001.5
+	Assign 7 takes:
+	q089-0_s010-0_Track-t1
+	q089-0_s010-0_LightRef-t1
+	q089-0_s010-0_DummyRef-t1
+	q089-0_s010-0_Beauty-t1
+	q089-0_s010-0_Shadow-t1
+	q089-0_s010-0_Beauty-t2
+	q089-0_s010-0_BlueScreen-t1
+q089-0_s010-0 > q089.0_s010.0
+	Assign 7 takes:
+	q089-0_s010-0_Track-t1
+	q089-0_s010-0_LightRef-t1
+	q089-0_s010-0_DummyRef-t1
+	q089-0_s010-0_Beauty-t1
+	q089-0_s010-0_Shadow-t1
+	q089-0_s010-0_Beauty-t2
+	q089-0_s010-0_BlueScreen-t1
+SHOT ALREADY HAS TAKES: [u'q089-0_s010-0_Track-t1', u'q089-0_s010-0_LightRef-t1', u'q089-0_s010-0_DummyRef-t1', u'q089-0_s010-0_Beauty-t1', u'q089-0_s010-0_Shadow-t1', u'q089-0_s010-0_Beauty-t2', u'q089-0_s010-0_BlueScreen-t1', u'q089-0_s010-0-daylight_LightRef-t1', u'q089-0_s010-0-daylight_DummyRef-t1', u'q089-0_s010-0-daylight_Beauty-t1', u'q089-0_s010-0-daylight_Track-t1']
+q092-0_s003-0 > q092.0_s037.0
+	Assign 2 takes:
+	q092-0_s003-0_DummyRef-t1
+	q092-0_s003-0_Beauty-t1
+slate_0190 > q016.0_s002.0
+	Assign 2 takes:
+	slate_0190_DummyRef-t1
+	slate_0190_Beauty-t1
+SHOT ALREADY HAS TAKES: [u'slate_0187_DummyRef-t1', u'slate_0187_Beauty-t1', u'slate_0187_Track-t1']
+Ran set_shot_takes in 6.73 seconds
+
 """

@@ -87,7 +87,6 @@ QFM_USER_MAP = (
 	("shortname", "fm_shortname"),
 	("nickname", "fm_nickname"),
 	#("phone", "phone"),				# phones are INT in filemaker. The prettify fixes it, but that's an FM bug
-	#("emailwork", "email")				# Too many missing in FM if you ask me
 	)
 
 
@@ -217,6 +216,9 @@ class FMEntry:
 		for fmkey, qkey in self.syncer.qfm_map:
 			if not qkey:
 				continue
+			# Temp shithack:
+			if qkey=='primary_owner_name' and 'right' in self.qentry.tagstr:
+				return None
 			# First get FileMaker value
 			idx = self.syncer.index_table[fmkey]
 			fmvalue = self.fmdata[idx]
@@ -311,6 +313,7 @@ class FMSyncBase:
 
 	def self_test(self):
 		"Test to verify the system works as intended"
+		# Eh... This actually writes changes to database. How silly
 		error = False
 		# Check if QKeys is correct
 		assert hasattr(self.QModel, "fm"), "Model must implement fm_id member"
@@ -410,6 +413,8 @@ class EmployeeSyncSpec(FMSyncBase):
 
 def global_self_test():
 	assert prettify_primary_owner_name("QVISTEN\\diger.ost") == "Diger Ost"
+
+
 
 
 def main(users=True, computers=True):
