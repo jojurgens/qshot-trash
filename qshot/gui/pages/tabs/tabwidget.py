@@ -11,7 +11,7 @@ from circlejerk import __LazyWidgetBase, __EntityTabWidgetBase, _SPLITTABWIDGET
 
 from qshot import loggers
 
-AVOID_DOUBLELOAD = False
+AVOID_DOUBLELOAD = True
 
 class LazyWidget(__LazyWidgetBase):
 	signal_lazyWidgetBuilt = QtCore.Signal(object, str, str, object, object) # tabWidget tabName, tabLabel, lazyWidget, tab
