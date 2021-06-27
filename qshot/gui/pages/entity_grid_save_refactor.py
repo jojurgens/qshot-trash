@@ -142,6 +142,7 @@ def GRID_onDataChanged(self, column, entities, value, caller='', highlight=False
 	# Update the source data and delete any cached attributes on each row.
 	# Todo: highligh cells
 	self._log.debug('%s - Save done - update grid' % self._logName)
+	assert c.QGRID_UPDATEROWS
 	self._gridUpdateRows(changed, highlight=len(changed)>1,
 						 caller='save_refactor.GRID_onDataChanged')# reloadRefactor
 	self.appGrid.window.setCursor(Qt.ArrowCursor)
@@ -180,6 +181,7 @@ def _disgustingCustomColumnHack(self, colname, entities, value):
 	    colname: value}]
 
 	self._log.debug('%s - Save done - update grid' % self._logName)
+	assert c.QGRID_UPDATEROWS
 	self._gridUpdateRows(changed, highlight=True,
 	                     caller='save_refactor._disgustingCustomColumnHack')
 	self.view3().repaint()
@@ -201,6 +203,7 @@ def _disgustingCustomColumnHack(self, colname, entities, value):
 	}]
 
 	shotpage = self.appGrid.page()
+	assert c.QGRID_UPDATEROWS
 	shotpage.pageGrid._gridUpdateRows(shotChanged, highlight=True,
 									  caller='save_refactor._disgustingCustomColumnHack')# reloadRefactor
 	self.appGrid.window.setCursor(Qt.ArrowCursor)
@@ -300,6 +303,7 @@ def saveTask2018(self, args):
 
 	if tasks:
 		if self.page_type=='Task':
+			assert c.QGRID_UPDATEROWS
 			self.pageGrid._gridUpdateRows(tasks, caller='saveTask2018') # qclock
 		else:
 			injectData = {}

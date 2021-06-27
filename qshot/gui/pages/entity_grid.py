@@ -163,7 +163,7 @@ class PageGrid(qgrid.Controller):
 		return errlog
 
 
-class GridUpdater(object):
+class GridUpdater(object): # QGRID_UPDATEROWS: Renamed from GridInject
 	_log = loggers.getLogger('qshot.LOADING.GridUpdater')
 	def __init__(self, grid):
 		self.daddyGrid = grid
@@ -212,10 +212,15 @@ class GridUpdater(object):
 		else:
 			row['_thumbnail'] = str(thumbnail)
 			row['thumbnail'] = thumbnail
+		print('reloadRefactor - updateThumbnail')
+		self.daddyGrid.updateRows([row], secret='20i2092')
+		self.daddyGrid.VIEW.delegates['thumbnail']._loadedPixmaps.clear()
 		# reloadRefactor
+		"""
+		self.daddyGrid._updateRowsOnControllerDEPRECATED([row]) # pretty much only use of this method on Controller
 		# self.daddyGrid._updateRowsOnController([row]) # pretty much only use of this method on Controller
 		self.daddyGrid.VIEW.delegates['thumbnail']._loadedPixmaps.clear()
-
+		"""
 		# reloadRefactor from dev:
 		"""
 		from qshot.qgrid2.config import CRASHY
