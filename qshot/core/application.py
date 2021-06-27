@@ -439,6 +439,7 @@ class Application(object):
 	def select(self, *args, **kwargs): # deprecate?
 		"""Execute an Sql query - table, columns, where, group_by, order_by.
 		Shortcut to ``self.api.select()`"""
+		import qshot; qshot.RAISE_HELL('app.api.find')
 		return self.api.select(*args, **kwargs)
 
 ##	def execute_query(self, *args, **kwargs):
@@ -448,13 +449,12 @@ class Application(object):
 
 	def find(self, *args, **kwargs):
 		"""Find something. Shortcut to ``self.api.find()`"""
-		import qshot
-		qshot.RAISE_HELL('app.find')
+		import qshot; qshot.RAISE_HELL('app.api.find')
 		return self.api._fnd(*args, **kwargs)
 
 	def find_one(self, *args, **kwargs):
 		"""Find just one thing. Shortcut to ``self.api.find_one()`"""
-		qshot.RAISE_HELL('app.find_one')
+		import qshot; qshot.RAISE_HELL('app.api.find')
 		return self.api.find_one(*args, **kwargs)
 
 	def validate(self, *args, **kwargs):
@@ -502,21 +502,31 @@ class Api(object):
 		self.app = app # app ok
 		self.registry_find = []
 		self.registry_set_column_value = []
-		import qshot.api as api
+		##import qshot.api as api
+        ##
+		##self._api = api
+		self._db = None
+		##self._requests = api.requests
+		##from qshot.api.find import _fnd
+		##self._find = _fnd
 
-		self._api = api
-		self._db = api.db
-		self._requests = api.requests
-		from qshot.api.find import _fnd
-		self._find = _fnd
+	@property
+	def db(self):
+		if not self._db:
+			from qshot import api
+			self._db = api.db
 
 	def select(self, table, columns, where, group_by='', order_by='code'):
 		"""Execute an Sql query - table, columns, where, group_by, order_by"""
+		import qshot; qshot.RAISE_HELL('app.api.find')
 		return self._db.select(table, columns, where,
 		                            group_by, order_by, _secret_arg='3jkedjeie')
 
 	def set_column_value(self, entity_type, ids, column, value, return_type):
 		args = locals().copy(); del args['self'], args['return_type']
+		if not self._db:
+			from qshot import api
+			self._db = api.db
 		self.registry_set_column_value.append([entity_type, ids, column, value])
 
 		args['result'] = self._db.set_column_value(**args)
@@ -524,11 +534,13 @@ class Api(object):
 		return args['result']
 
 	def find(self, *args, **kwargs):
+		import qshot; qshot.RAISE_HELL('app.api.find')
 		self.registry_find.append([args, kwargs])
 		kwargs['_secret_arg'] = '3jkedjeie'
 		return self._find(*args, **kwargs)
 
 	def find_one(self, *args, **kwargs):
+		import qshot; qshot.RAISE_HELL('app.api.find_one')
 		self.registry_find.append([args, kwargs])
 		kwargs['_secret_arg'] = '3jkedjeie'
 		return self._api.find_one(*args, **kwargs)

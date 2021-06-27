@@ -382,7 +382,9 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		# Doing this inside gui is silly, perhaps
 		if note.get('reply_count') and 'replies' not in note:
 			self._log.debug('Note has %i replies; fetch from db' % note['reply_count'])
-			note = self.NoteApp.find_one(note['id'], joinedload=['replies'])
+			##note = self.NoteApp.find_one(note['id'], joinedload=['replies'])
+			from qshot.sql.model import Note
+			note = Note.find(Note.id==note['id'], joinedload=['replies'])
 			note = note.extract()
 
 		# ----------------------------------------------------------------------
