@@ -143,7 +143,7 @@ def GRID_onDataChanged(self, column, entities, value, caller='', highlight=False
 	# Todo: highligh cells
 	self._log.debug('%s - Save done - update grid' % self._logName)
 	self._gridUpdateRows(changed, highlight=len(changed)>1,
-						 caller='save_refactor.GRID_onDataChanged')# reloadReactor
+						 caller='save_refactor.GRID_onDataChanged')# reloadRefactor
 	self.appGrid.window.setCursor(Qt.ArrowCursor)
 	return result
 
@@ -181,7 +181,7 @@ def _disgustingCustomColumnHack(self, colname, entities, value):
 
 	self._log.debug('%s - Save done - update grid' % self._logName)
 	self._gridUpdateRows(changed, highlight=True,
-	                            caller='save_refactor._disgustingCustomColumnHack')# reloadReactor
+	                     caller='save_refactor._disgustingCustomColumnHack')
 	self.view3().repaint()
 
 	# Oh my God, let's try to make Python BLEED
@@ -202,7 +202,7 @@ def _disgustingCustomColumnHack(self, colname, entities, value):
 
 	shotpage = self.appGrid.page()
 	shotpage.pageGrid._gridUpdateRows(shotChanged, highlight=True,
-									  caller='save_refactor._disgustingCustomColumnHack')# reloadReactor
+									  caller='save_refactor._disgustingCustomColumnHack')# reloadRefactor
 	self.appGrid.window.setCursor(Qt.ArrowCursor)
 	shotpage.pageGrid.view3().repaint()
 

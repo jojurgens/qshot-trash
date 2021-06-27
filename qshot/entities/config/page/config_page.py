@@ -76,7 +76,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			# This used to call self.pageGrid.insertGridRows()
 			# but that method has been deprecated. Changed to using updateRows(),
 			# but will test later
-			self.pageGrid._gridUpdateRows([new.extract()], insertNew=True) # reloadReactor
+			self.pageGrid._gridUpdateRows([new.extract()], insertNew=True) # reloadRefactor
 		elif what == 'delete_entry':
 			import qshot.api.retire as retire
 			retire.retire('Config', args['selected'])
@@ -97,7 +97,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		# This used to call self.pageGrid.insertGridRows()
 		# but that method has been deprecated. Changed to using updateRows(),
 		# but will test later
-		self.pageGrid._gridUpdateRows(entities, insertNew=True) # reloadReactor
+		self.pageGrid._gridUpdateRows(entities, insertNew=True) # reloadRefactor
 
 class ConfigWindow(QtGui.QMainWindow):
 	def __init__(self, parent, APPX):

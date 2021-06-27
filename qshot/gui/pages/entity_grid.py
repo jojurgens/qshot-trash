@@ -151,7 +151,7 @@ class PageGrid(qgrid.Controller):
 	def view3(self):
 		return self.viewManager.currentView
 
-	# reloadReactor  - deleted scrollToById
+	# reloadRefactor - deleted scrollToById
 	def _debug_info(self):
 		errlog = {'ERRLOG:current_filters': self.LOADER._currentFilters,
 		          'ERRLOG:entitylist': [x.get('ID') for x in self.ENTITY_LIST2],
@@ -168,7 +168,7 @@ class GridUpdater(object):
 	def __init__(self, grid):
 		self.daddyGrid = grid
 
-	# reloadReactor - deleted insertGridRows
+	# reloadRefactor - deleted insertGridRows
 
 	def _updateChildTasks(self, tasks):
 		"""
@@ -201,7 +201,9 @@ class GridUpdater(object):
 				row[qshot.RELX+'tasks'].append(newtask)
 			row._rowCachedAttributes18.clear()
 
-	# reloadReactor - deleted updateRows	
+	# reloadRefactor - deleted updateRows
+	## Deleted GridInject.updateRows_OLD_STYLE()
+	##  last seen in a74e5548fc3f0e7fb499d387faa53d1e68632af3 - last changed May 2018
 	def updateThumbnail(self, id, thumbnail):
 		row = {'id': id}
 		if isinstance(thumbnail, basestring):
@@ -210,11 +212,11 @@ class GridUpdater(object):
 		else:
 			row['_thumbnail'] = str(thumbnail)
 			row['thumbnail'] = thumbnail
-		# reloadReactor
+		# reloadRefactor
 		# self.daddyGrid._updateRowsOnController([row]) # pretty much only use of this method on Controller
 		self.daddyGrid.VIEW.delegates['thumbnail']._loadedPixmaps.clear()
-		
-		# reloadReactor from dev:
+
+		# reloadRefactor from dev:
 		"""
 		from qshot.qgrid2.config import CRASHY
 		if CRASHY.deprecateInjectGrid:
@@ -259,7 +261,7 @@ class GridUpdater(object):
 		self.daddyGrid.DATA._dataUpdateRows(dataNewStyle)
 		return
 
-	## # reloadReactor - Deleted GridUpdater.__injectColumn2017_OLD_STYLE()
+	## # reloadRefactor - Deleted GridUpdater.__injectColumn2017_OLD_STYLE()
 	##  last seen in a74e5548fc3f0e7fb499d387faa53d1e68632af3 - last changed May 2018
 
 

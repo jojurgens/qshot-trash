@@ -463,13 +463,15 @@ def addAssets(page, targetRow, selectedRows, addEntities):
 
 	# FixMe: Put updateRows and other imnportant update things on Page, so that
 	# it's done simultaneously on main grid and form grid?
+	assert C.QGRID_UPDATEROWS
 	page.PANELS._mainGrid()._gridUpdateRows(updateRowData, highlight=True,
-												   caller='shot_actions.addAssets') # reloadReactor
+											caller='shot_actions.addAssets') # reloadRefactor
 
 	detailsGrid = page.PANELS._detailsGrid()
 	if detailsGrid:
+		assert C.QGRID_UPDATEROWS
 		detailsGrid._gridUpdateRows(updateRowData, highlight=True,
-									caller='shot_actions.addAssets') # reloadReactor
+									caller='shot_actions.addAssets') # reloadRefactor
 		details = page.PANELS._detailsTab()
 		details._loadShotPanel(details.current_entity, force=True)
 

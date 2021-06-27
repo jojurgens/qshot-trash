@@ -1,6 +1,6 @@
 from __future__ import print_function, absolute_import
 
-__all__ = ['Cell', 'DisplayData', 'GroupingRow'] # not Row
+__all__ = ['DisplayData', 'GroupingRow', 'Cell'] # not Row
 
 import time
 import datetime as dt
@@ -306,6 +306,17 @@ class DisplayData(_dataClass):
 		for rowData in sourceData:
 			row = RowDataX(rowData, self.columns)
 			self.gridRows18.append(row)
+		"""
+		for row in sourceData:
+			row['_rowSo urceData18'] = row
+			row['_rowCo lumnConfig18'] = self.columns
+			row._rowCachedAttributes18 = {}
+		if not self.gridRows18:
+			self.gridRows18 = rows
+		else:
+			for row in sourceData:
+				self.gridRows18.append(row)
+		"""
 
 	def clear(self):
 		qshot.RAISE_HELL('Data.clear')

@@ -3,6 +3,7 @@ from qshot import loggers
 
 from qshot import constants as c
 import qshot.entities.taskwork.page.taskwork_menu as menu
+import qshot
 import qshot.gui.pages.entity_page as entity_page
 from qshot import loggers
 
@@ -37,12 +38,13 @@ class Page(entity_page.EntityPage):
 							% (slected['username'], slected['date'].strftime('%B %d'))))
 		elif what=='created_taskwork':
 			ids = [x['id'] for x in args['work']]
-			if not self.ENTITY_LIST2:# reloadReactor
-				self.reloadGridFromPage(include_ids=ids, 
-										select_rows=ids)# reloadReactor
+			assert qshot.constants.QGRID_UPDATEROWS
+			if not self.ENTITY_LIST2:# reloadRefactor
+				self.reloadGridFromPage(include_ids=ids,
+										select_rows=ids)# reloadRefactor
 			else:
-				self.pageGrid._gridUpdateRows(args['work'], insertNew=True, 
-											  caller='TaskWork.'+what)# reloadReactor
+				self.pageGrid._gridUpdateRows(args['work'], insertNew=True,
+											  caller='TaskWork.'+what)# reloadRefactor
 				###except AttributeError:
 				###	try:
 				###		self._updateGridRowsFromPage([args['work']],
@@ -55,7 +57,7 @@ class Page(entity_page.EntityPage):
 				##if args['new']:
 				##	# Temp fix for refreshing model after inserting or updating row
 				##	self.pageGrid._onDisplayDataBuilt(self.pageGrid.DATA)
-				# reloadReactor
+				# reloadRefactor
 				"""
 				self.reloadGridFromPage(include_ids = ids,
 										select_rows = ids)

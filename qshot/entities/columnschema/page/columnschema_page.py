@@ -75,7 +75,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		self._log.debug(what)
 		if what == 'duplicate_entry':
 			new = qshot.api.duplicate.duplicate(args['firstSelected'])
-			self.pageGrid._gridUpdateRows([new.extract()], insertNew=True)# reloadReactor
+			# This used to call self.pageGrid.insertGridRows()
+			# but that method has been deprecated. Changed to using updateRows(),
+			# but will test later
+			self.pageGrid._gridUpdateRows([new.extract()], insertNew=True)# reloadRefactor
 		elif what == 'delete_entry':
 			import qshot.api.retire as retire
 			retire.retire('ColumnSchema', args['selected'])
@@ -93,7 +96,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		self._pageWindows['createEntity'].append(gui)
 
 	def createdConfig(self, entities):
-		self.pageGrid._gridUpdateRows(entities, insertNew=True)# reloadReactor
+		# This used to call self.pageGrid.insertGridRows()
+		# but that method has been deprecated. Changed to using updateRows(),
+		# but will test later
+		self.pageGrid._gridUpdateRows(entities, insertNew=True)# reloadRefactor
 
 class _ColumnSchemaEditor(object):
 	def __init__(self, app):

@@ -388,13 +388,14 @@ class EntityPage(object):
 	def gridSaved(self, grid, args):
 		pass
 
-	def _updateGridRowsFromPage(self, updatedEntities, highlight=False,
-								caller='', destroyCache=True, blockSignals=False):
-		args = locals().copy(); args.pop('self')
-		updater = self.PANELS._mainGrid().gridUpdater
-		from .entity_grid import GridInject
-		isinstance(updater, GridInject) # navigation helper
-		updater.updateRows(**args)
+# reloadRefactor
+##	def _updateGridRowsFromPage(self, updatedEntities, highlight=False,
+##								caller='', destroyCache=True, blockSignals=False):
+##		args = locals().copy(); args.pop('self')
+##		updater = self.PANELS._mainGrid().gridUpdater
+##		from .entity_grid import GridInject
+##		isinstance(updater, GridInject) # navigation helper
+##		updater.updateRows(**args)
 
 	def reloadGridFromPage(self, caller='',
 	                       clear = False,

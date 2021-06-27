@@ -166,6 +166,8 @@ CUTLIST_PAGETYPE = 'CutItem'
 SLATE_LOCAL = 'local_shoot'
 SLATE_MOVED = 'moved'
 
+# Navigation helpers
+QGRID_UPDATEROWS = 1
 TASK_OLDWORKED = 'worked'
 TASK_OLDREMAIN = 'remaining'
 TASK_WORKED = 'worked_total_days'

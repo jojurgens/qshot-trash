@@ -565,7 +565,7 @@ class Controller(QtCore.QObject):
 			else:
 				self._loadGrid(rows)
 				return
-		new, updated = self.DATA._dataUpdateRows(rows, insertNew) # reloadReactor
+		new, updated = self.DATA._dataUpdateRows(rows, insertNew) # reloadRefactor
 		# For rows that exist in grid, inject passed data into each row's source data.
 		# For missing rows, add them to sourceData if `insertNew` is True, or
 		#raise an exception. Matching is done on the id column
@@ -578,7 +578,6 @@ class Controller(QtCore.QObject):
 											highlight=1, highlightColor=None)
 		else:
 			self.MODEL.layoutChanged.emit()
-	_updateRowsOnControllerDEPRECATED = _updateRowsOnController
 
 	def clearSelection(self, focusedOnly=False, secret=''):
 		if not secret: qshot.RAISE_HELL('Controller.clearSelection')
