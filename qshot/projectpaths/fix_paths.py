@@ -4,7 +4,7 @@ import os
 from fnmatch import fnmatch
 import qshot
 from qshot import Path
-from qshot.sql.model import Asset, Assetfile
+
 ##import re
 ##>>> insensitive_hippo = re.compile(re.escape('hippo'), re.IGNORECASE)
 ##>>> insensitive_hippo.sub('giraffe', 'I want a hIPpo for my birthday')

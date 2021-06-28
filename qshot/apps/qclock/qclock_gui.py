@@ -378,6 +378,7 @@ class WorkFrame(TaskWorkFrame):
 	def __init__(self, *args, **kwargs):
 		super(WorkFrame, self).__init__(showSubmitButton=False, *args, **kwargs)
 		self._previousFilters = None
+		self.toogleToolbarButton.hide()
 
 	def injectQshot(self, *args, **kwargs):
 		super(WorkFrame, self).injectQshot(*args, **kwargs)

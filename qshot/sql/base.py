@@ -66,7 +66,7 @@ class Base(object):
 	_force_project = None # maya backwards compatibility hack
 
 	def __init__(self, **kwargs):
-		self._log.debug('')
+		self._log.nag('')
 		##try:
 		##	self._log.debug(Unicode(kwargs)) # unicode!
 		##except:
@@ -374,7 +374,7 @@ class Base(object):
 				print('SESSION COMMIT TAKING TOO LONG', round(time.time()-tm, 4))
 				cls._log.warn('SESSION COMMIT TAKING TOO LONG', round(time.time()-tm, 4))
 		else:
-			cls._log.debug('Query - no precommit', classname=cls.__name__)
+			cls._log.nag('Query - no precommit', classname=cls.__name__)
 
 		# convert string args to list
 		for k in ('defer', 'undefer', 'joinedload', 'lazyload', 'order_by'):

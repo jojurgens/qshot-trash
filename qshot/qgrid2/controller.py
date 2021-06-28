@@ -444,10 +444,7 @@ class Controller(QtCore.QObject):
 
 	def _onDisplayDataBuilt(self, data):
 		self.DATA = data
-		emit_layout_changed = True
-		inject = False
-		self.MODEL = self._setupModel()# caller=caller)
-
+		self.MODEL = self._setupModel()
 		self.DATA.emitLayoutChanged.connect(lambda: self.MODEL.layoutChanged.emit())
 
 		self._log.debug('%s - Call views.updateViews()' % self._logName)
@@ -458,9 +455,7 @@ class Controller(QtCore.QObject):
 			                    caller='_onDisplayDataBuilt')
 
 		self.signal_dataLoaded.emit(self.sourceData())
-
-		if emit_layout_changed:
-			self.MODEL.layoutChanged.emit()
+		self.MODEL.layoutChanged.emit()
 
 		if self.viewManager.currentViewType=='gridView' \
 		   and data and not self._initialLoadDone:

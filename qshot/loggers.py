@@ -452,7 +452,7 @@ if _SIMPLE_ARGS.get('logwindow'):
 	##import qshot.lib.debug
 	##qshot.lib.debug._start_logwindow()
 	# Deal with this later
-	os.startfile(r'C:\qvisten_pipeline\qshot_deploy-dev\packages\logview\logview.pyw')
+	os.startfile(r'C:\qvisten_pipeline\qshot_deploy-dev\packages\logview\__main__.pyw')
 
 if _SIMPLE_ARGS.get('log_broadcast') or _SIMPLE_ARGS.get('logwindow'):
 	addSocketHandler()

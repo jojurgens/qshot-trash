@@ -361,7 +361,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			self.loadVisibleTabs(**self._lastLoadArgs)
 
 	def _splitTabCurrentChanged(self, tabWidget, index):
-		##self._log.debug('_splitTabCurrentChanged', self.width() > 100 or self.height() > 100)
+		self._log.nag('_splitTabCurrentChanged', self.width() > 100 or self.height() > 100)
 		if self.width() > 100 or self.height() > 100:
 			self.loadVisibleTabs(**self._lastLoadArgs)
 
@@ -394,9 +394,6 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			self._log.nag('No data; abort EntityTabWidget.load')
 			return
 
-		self._log.debug(u'loadVisibleTabs for {entity_type}/{code} (id: {id}) - len(data)={0}'
-		                .format(len(data), **data[0]))
-
 		if LOAD_FIRST: # Load only the first selected entity - dbconfig
 			loadData = [data[0]]
 		elif LOAD_LAST:
@@ -423,10 +420,15 @@ class EntityTabWidget(__EntityTabWidgetBase):
 					self._log.nag('tabPanel already loaded with current data, skipping')
 					continue
 
+
 			tab._lastLoadArgs = self._lastLoadArgs
 
 			self.setEnabled(True)
 			page_type = self.SUBTAB_ARGS['page_type']
+
+			self._log.debug(u'loadVisibleTabs for {entity_type}/{code} (id: {id}) - len(data)={0}'
+								.format(len(data), **data[0]))
+
 
 			if TABNAMES.explore in tab.objectName() or TABNAMES.explore2 in tab.objectName() :
 				DO_LOAD(tab.loadPanel, page_type=page_type, what='', parentPageData=data)

@@ -77,7 +77,7 @@ class NoteContext(qshot.context.Context):
 			else:
 				qshot.RAISE_HELL('My Mommy told me not to, but I did it, I did it')
 
-		self._log.debug('call load on NotePanel')
+		self._log.nag('call load on NotePanel')
 
 	def __repr__(self):
 		note_ids = [n['id'] for n in self.notes]
@@ -214,7 +214,7 @@ class NoteApplication(qshot.core.Application):
 				 'projectname': entity.get('projectname'),
 				 'type': entity.get('entity_type')}
 			entity['_STR'] = u'<{type} {projectname}/{code}>'.format(**x)
-		self._log.info(u'App set_context: %s' % entity['_STR'])
+		self._log.debug(u'App set_context: %s' % entity['_STR'])
 
 		# ---------------------------------------------------------------------
 
@@ -262,7 +262,7 @@ class NoteApplication(qshot.core.Application):
 		  'subject': u'My Funky Note',
 		  'type': 'todo'}
 		"""
-		self._log.important('Create note %s' % unicode(kwargs)[:100])
+		self._log.info('Create note %s' % unicode(kwargs)[:100])
 		if kwargs.get('id'):
 			raise qshot.exc.ArgumentError('Why are you passing id when creating a new note?')
 		return self.SAVE(**kwargs)
@@ -278,7 +278,7 @@ class NoteApplication(qshot.core.Application):
 	         auto_create_tasks = True, all_steps_hack=None,
 	         callback = None, refresh_context=True, caller='',
 	         commit=True):
-		self._log.important("Save Note, id:{id}, link_type:{link_type}, subject='{subject}'")
+		self._log.info("Save Note, id:{id}, link_type:{link_type}, subject='{subject}'")
 		#loc = dict((k,v) for k,v in viewitems(locals().copy()) if v is not NULL and k!='self')
 		result = note_scratch.APP_save(**locals())
 
@@ -541,11 +541,11 @@ class NoteGuiApp(NoteApplication):
 			self._log.important('Load NotePanel - context: %s' % self.context)
 			self.window.loadNotePanel2(self.context)
 		if grid:
-			self._log.debug('Call loadNotesGrid2 (%i notes)' % len(notes))
+			self._log.nag('Call loadNotesGrid2 (%i notes)' % len(notes))
 			self.window.noteGrid.loadNotesGrid2(notes,
 			                                self.context.current_note)
 		if form:
-			self._log.debug('Call loadNoteForm2: %s' % self.context._note_text())
+			self._log.nag('Call loadNoteForm2: %s' % self.context._note_text())
 			self.window.form.loadNoteForm2(self.context,
                                            force_refresh_gui=force_refresh_gui)
 		self.window.setBusy(False)

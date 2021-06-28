@@ -92,7 +92,7 @@ class NoteFormController(object):
 
 
 	def loadNoteForm2(self, context, caller='', force_refresh_gui=False):
-		self._log.debug("Load Form - caller: '%s'" % caller)
+		self._log.nag("Load Form - caller: '%s'" % caller)
 		form = self._form
 		if self.checkForUnsavedChanges():
 			return
@@ -282,7 +282,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 	def set_create_note_mode(self, state, caller='', hide_reply_boxes=False):
 		if isinstance(caller, bool):
 			raise TypeError('caller')
-		self._log.debug("set_create_note_mode - state='%s', caller='%s'" % (state, caller))
+		if state!='add_reply':
+			self._log.debug("set_create_note_mode - state='%s', caller='%s'" % (state, caller))
 
 		if not state:
 			if self._note_values:
@@ -356,9 +357,9 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 	def _doLoadForm(self, note):
 		if note:
-			self._log.info(u"_doLoadForm note: '%i/%s'" % (note['id'], note['code']))
+			self._log.debug2(u"_doLoadForm note: '%i/%s'" % (note['id'], note['code']))
 		else:
-			self._log.info(u"_doLoadForm note: None")
+			self._log.debug2(u"_doLoadForm note: None")
 			self.clearNoteEdit(force_refresh_gui=False, caller='_doLoadForm')
 			return
 
@@ -446,11 +447,12 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			return self.NoteApp.context.current_note
 
 	def load_replies(self, replies):
-		self._log.debug('')
+		if replies:
+			self._log.debug('Load %i replies' % len(replies))
 
 		# -------------------------------------------------------------
 		def _add_replybox(self):
-			self._log.debug('')
+			##self._log.debug('')
 			replybox = note_sidepanel__refactor.ReplyWidget(self)
 
 		# Add reply boxes as needed, depending on the number of replies to

@@ -39,6 +39,9 @@ from . import view_manager
 from . import formatters
 from . import preferences
 
+from .columns import *
+from .controller import *
+
 ##def _assert_no_dupe_names():
 ##	all_items = []
 ##	from types import ModuleType

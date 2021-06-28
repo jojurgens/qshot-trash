@@ -402,7 +402,6 @@ class DbColorConfig(object):
 	__saved_state = {}
 	def __init__(self):
 		if not self.__saved_state:
-			from  qshot.sql.model import Config as C
 			self.__saved_state = {
 			    '_default': None,
 			    'project_configs': {},

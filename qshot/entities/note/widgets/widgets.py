@@ -63,7 +63,7 @@ class StepStatusTypeButtons(QtGui.QWidget):
 			setattr(self, 'menu_'+what, menu)
 
 	def refreshMenus(self, note):
-		self._log.debug('')
+		self._log.nag('')
 		stylesheet = """QPushButton::menu-indicator {
 							subcontrol-origin: padding;
 							subcontrol-position: right center;
@@ -169,7 +169,7 @@ class ButtonMenu(QtGui.QMenu):
 			qth.makeAction(self, 'm-4456')
 
 	def refreshStepMenu(self, steps, select_step):
-		self._log.debug('')
+		self._log.nag('')
 		self.clear()
 		##if self.page_type in ('Note', 'Task'):
 		##	# Step button is disabled on Note and Task pages. They ought

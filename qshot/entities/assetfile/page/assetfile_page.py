@@ -4,18 +4,15 @@ import os
 import subprocess
 import warnings
 import qshot
-from qshot import api
-from qshot import constants as c
+from qshot import Path, api, loggers, constants as c
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
-from qshot import Path
 import qshot.projectpaths.fix_paths as fix_paths
 import qshot.projectpaths.hacks as prp_hacks
 import qshot.gui.pages.entity_page as entity_page
+import qshot.gui.widgets.filepath_widgets as filepath_widgets
 import qshot.entities.assetfile.page.assetfile_menu as assetfile_menu
 import qshot.entities.assetfile.page.assetfile_actions as assetfile_actions
-import qshot.gui.widgets.filepath_widgets as filepath_widgets
-from qshot import loggers
 
 # Removed a LOT of ugly old code from here - last seen in 9f467554407f0e1c774631a66b58b07a9b273bcb
 

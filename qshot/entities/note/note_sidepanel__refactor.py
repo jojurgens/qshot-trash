@@ -148,13 +148,13 @@ class NewNoteLineEdit(QtGui.QLineEdit):
 		self.textChanged.connect(self.onTextEdited)
 
 	def onTextEdited(self, text):
-		self.log.debug2(text)
+		#self.log.nag2(text)
 		self._onStartedEditing(text)
 		self._check_subject_text(text)
 		self.setFocus()
 
 	def _onStartedEditing(self, text):
-		self.log.debug2(text)
+		#self.log.debug2(text)
 		if not self._startedEditing:
 			self._startedEditing = True
 			self.startedEditing.emit()

@@ -69,7 +69,7 @@ def build_logwindow_button(parent, parentLayout=None):
 
 def show_logwindow():
 	import qshot_deploy
-	os.startfile(qshot_deploy.SYS_PATH['logview'] + '/logview.pyw')
+	os.startfile(qshot_deploy.SYS_PATH['logview'] + '/__main__.pyw')
 
 def build_debugbar(parent, app=None):
 	class DebugBar(QtGui.QFrame):
