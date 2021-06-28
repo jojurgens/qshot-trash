@@ -404,8 +404,8 @@ class NoteGrid(grid.PageGrid):
 		self.LOADER.fillGrid(notes, caller='NoteGrid.loadNotesGrid2')
 
 		if current_note:
-			# wh... Why are we doing both?
 			self._slectRowsById(ids=[current_note['id']], emitSelectionChanged=False)
+		else:
 			self.selectLastRow(current_note['id'])
 
 	def selectLastRow(self, current_note_id):

@@ -95,7 +95,7 @@ def APP_save(self,
 	if note_init.REFRESH_CONTEXT_REFACTOR_1:
 		# refactoring this piss
 		if refresh_context:
-			self.refresh_context()
+			self.refresh_context(current_note=SAVED_ENTITY)
 		return SAVED_ENTITY
 	# -------------------------------------------------------------------------
 	# Deprecated - but keep it until we're sure refreshing context after adding
