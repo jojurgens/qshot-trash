@@ -205,7 +205,7 @@ def _get_audio(v):
 # *****************************************************************************
 
 def run(project, steps=None, seqs='', shots='', versions='',
-		exclude_steps = '', # jobname='',
+		exclude_steps = '', jobname='', batch_name='',
 		overwrite=False, batch_suffix=None, moviepath='',
 		dry_run=False, minimum_length=MINIMUM_LENGTH, maximum_length=MAXIMUM_LENGTH, **swallow):
 	tm = time.time()
@@ -220,14 +220,15 @@ def run(project, steps=None, seqs='', shots='', versions='',
 
 	all_jobs = []
 	if submit_versions:
-		batchname = ('{prj}: version_mov ({date}) {batch_suffix}'
-					 .format(prj = versions[0].projectname,
-							 date = datetime.now().strftime('%b %d, %H:%M'),
-							 batch_suffix = (' # %s' % batch_suffix) if batch_suffix else ''))
+		if not batch_name:
+			batch_name = ('{prj}: version_mov ({date}) {batch_suffix}'
+						 .format(prj = versions[0].projectname,
+								 date = datetime.now().strftime('%b %d, %H:%M'),
+								 batch_suffix = (' # %s' % batch_suffix) if batch_suffix else ''))
 		print('Submitting %i versions...\n' % len(submit_versions))
 		LOG.debug('Submitting %i versions' % len(submit_versions))
 		for v in submit_versions:
-			jobs = submit(v, batchname=batchname, dry_run=dry_run)#, jobname=jobname)
+			jobs = submit(v, batchname=batch_name, dry_run=dry_run)#, jobname=jobname)
 			all_jobs.append(jobs)
 
 		print('Submitted %i jobs in %.2f seconds' % (len(all_jobs) * 2, time.time()-tm))
@@ -287,7 +288,9 @@ def _argparse():
 					action='store_true',
 					help="Check if mov exists on disk")
 	pr.add_argument('-batch_suffix', type=str, default='',
-					help='Added to Deadline batch name')
+					help='Added to automatic Deadline batch name')
+	pr.add_argument('-batch_name', type=str, default='',
+					help='Deadline batch name')
 	return parser
 
 

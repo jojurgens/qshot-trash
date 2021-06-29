@@ -76,8 +76,8 @@ class SubmitDialog(QtGui.QDialog):
 				##self.rb_deadline = qtw.RadioButton(self, 'Deadline Job',
 				##								   clicked=self._setRunWhereOption,
 				##								   checked=self._runWhere=='deadline')
-				self.localRunWarning = qtw.Label(self, msg, styleSheet='color:lightgrey')
-				self.localRunWarning.hide()
+				##self.localRunWarning = qtw.Label(self, msg, styleSheet='color:lightgrey')
+				##self.localRunWarning.hide()
 
 				buttGroup3 = QtGui.QButtonGroup(self)
 				buttGroup3.addButton(self.rb_local)

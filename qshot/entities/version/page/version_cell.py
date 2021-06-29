@@ -1,6 +1,8 @@
 from __future__ import division
 import time
 import datetime as dt
+import pprint
+
 import qshot
 from qshot import constants as c
 from qshot.lib.qpath import pathstr
