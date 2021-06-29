@@ -74,13 +74,13 @@ class CreateThumbnailFilmstrip(object):
 		# Get path to source footage and file extension
 		self.path, self.ext = \
 		    self._get_source_path(self.entity, path)
+		self.is_movie = self.ext in qpath.FILETYPES_MOVIE
 		del path
 
-		self.is_movie = self.ext in qpath.FILETYPES_MOVIE
 
 		# Only create filmstrip for versions
-		self.create_filmstrip = (self.entity_type != qshot.constants.GALLERY
-								 and not self.is_movie)
+		##self.create_filmstrip = (self.entity_type != qshot.constants.GALLERY
+		##						 and not self.is_movie)
 
 		if self.entity_type=='Version':
 			if self.is_movie:
@@ -498,12 +498,12 @@ class CreateThumbnailFilmstrip(object):
 			                                        self.path_filmstrip,
 			                                        rotate=self.rotate)
 
-			if not Path(self.montage_result).exists():
-				time.sleep(1)
-				LOG.debug('filmstrip - try again') # what the hell is this good for?
-				self.montage_result = filmstrip_montage(self.entry, w,h,
-				                                         self.frames,
-				                                         self.path_filmstrip)
+			##if not Path(self.montage_result).exists():
+			##	time.sleep(1)
+			##	LOG.debug('filmstrip - try again') # what the hell is this good for?
+			##	self.montage_result = filmstrip_montage(self.entry, w,h,
+			##	                                         self.frames,
+			##	                                         self.path_filmstrip)
 		if self.is_movie:
 			for f in self.frames:
 				Path(f).remove()
@@ -563,10 +563,10 @@ def filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0, print_=False):
 	    .format(imagemagick=IMAGEMAGICK,
 				geometry_str = geometry_str,
 	            rotate       =  ['','-rotate %s '%rotate][rotate>0],
-	            frame_string = ' '.join(existing_frames),
+	            frame_string = '"' + '" "'.join(existing_frames) + '"',
 	            out_path     = path_filmstrip).strip()
-	LOG.nag('.'*100)
-	LOG.nag(montage_cmd)
+	##LOG.nag('.'*100)
+	##LOG.nag(montage_cmd)
 	tm = time.time()
 
 	"""
@@ -587,24 +587,24 @@ def filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0, print_=False):
 
 	if stdout.strip()=='Access is denied.':
 		_send_message('error', 'Filmstrip access denied', path_filmstrip)
-	else:
-		_send_message('debug', 'Filmstrip', path_filmstrip)
 
 	if not Path(path_filmstrip).exists():
 		if "The file format version number's flag field contains unrecognized flags" in stdout:
 			# Most likely deep exr that ImageMagick can't read
-			_send_message('warn', 'Failed to create filmstrip', path_filmstrip,
+			_send_message('warn', 'Failed to create filmstrip from exr', path_filmstrip,
 						  {'command': montage_cmd})
 		else:
 			import socket
-			raise RuntimeError('Filmstrip missing on %s' % socket.gethostname())
-	##LOG.nag(result)
+			_send_message('warn', 'FilmStrip Fail on %s' % socket.gethostname(), path_filmstrip,
+						  {'command': montage_cmd, 'stdout': stdout, 'stderr': stderr})
+		return ''
+
 	msg = ('Created filmstrip in %s sec: Exists: %s, Path: %s'
 			 % (round(time.time()-tm, 3), Path(path_filmstrip).exists(), path_filmstrip))
 	##if print_:
 	PRINT(msg)
-	LOG.info(msg)
-	LOG.nag('.'*100)
+	LOG.debug(msg)
+	##LOG.nag('.'*100)
 	return path_filmstrip
 
 ##def _ugly_montage_bugfixes(subprocess, montage_cmd, path_filmstrip):

@@ -63,7 +63,7 @@ def create_missing_thumbnails(projectname, check_exists=False): # create_missing
 	print("create_missing_thumbnails('%s')" % projectname)
 	# We don't have link_type on Version?
 	versions = api._fnd('Version',
-						[['take_id', 'is', None],
+						[#['take_id', 'is', None],
 						 ['projectname', 'is', projectname]])
 
 	missing = {k: [] for k in ('both', 'thumb', 'strip')}
@@ -72,8 +72,8 @@ def create_missing_thumbnails(projectname, check_exists=False): # create_missing
 	for v in versions:
 		if v.id in IGNORE:
 			continue
-		if v.length == 1: # huh, not thumbnail?
-			continue # FIXME: Generate single frame thumb here
+		#if v.length == 1: # huh, not thumbnail?
+		#	continue # FIXME: Generate single frame thumb here
 		FUCKBALLS.append(v.id)
 		match_length = True
 		thumb = v.thumbnail
@@ -188,8 +188,56 @@ def _filmstrip_path(thumb):
 			filmstrip = Path(filmstrip % 320)
 	return Path(filmstrip)
 
+def update_thumbdata(projectname):
+	print("update_thumbdata('%s')" % projectname)
+	# We don't have link_type on Version?
+	versions = api._fnd('Version',
+						[['projectname', 'is', projectname]])
+	missing = {k: [] for k in ('both', 'thumb', 'strip')}
 
-# knutsen 55
+	for v in versions:
+		thumb = v.thumbnail
+		#print(thumb['thumbnail_sizes'])
+		if isinstance(thumb.get('thumbnail_sizes'), list):
+			thumb['thumbnail_sizes'] = ','.join(map(str, thumb['thumbnail_sizes']))
+			v.setattr('_thumbnail', unicode(thumb))
+
+		stuff_missing = False
+		if not thumb:
+			continue
+
+		else:
+			thumb_path = _thumb_path(thumb)
+			strip_path = _filmstrip_path(thumb)
+			thumb_exists = thumb_path.exists() if thumb_path else None
+			strip_exists = strip_path.exists() if strip_path else None
+
+			if (thumb_exists, strip_exists) == (False, False):
+				stuff_missing = True
+				thumb = None
+				missing['both'].append(v)
+			elif thumb_exists is False:
+				stuff_missing = True
+				[thumb.pop(k) for k in thumb.keys() if k.startswith('thunbnail')]
+				missing['strip'].append(v)
+			elif strip_exists is False:
+				stuff_missing = True
+				[thumb.pop(k) for k in thumb.keys() if k.startswith('filmstrip')]
+				missing['strip'].append(v)
+
+			if stuff_missing:
+				if not thumb:
+					v.setattr('_thumbnail', None)
+				else:
+					if isinstance(thumb['thumbnail_sizes'], list):
+						thumb['thumbnail_sizes'] = ','.join(map(str, thumb['thumbnail_sizes']))
+					v.setattr('_thumbnail', unicode(thumb))
+					v._thumbnail = unicode(thumb)
+
+	v.commit()
+	return missing
+
+
 def main(projectname, check_exists=False):
 	tm = time.time()
 
@@ -228,6 +276,7 @@ if __name__=='__main__':
 		if args.projects:
 			for prj in args.projects:
 				main(prj, exists)
+				#update_thumbdata(prj)
 		elif args.kardemommeby:
 			main('kardemommeby', exists)
 		else:
