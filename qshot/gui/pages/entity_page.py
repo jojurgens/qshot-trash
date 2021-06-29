@@ -893,7 +893,7 @@ class EntityPage(object):
 			self._command_delegator(qshot.C.EXPORT_CSV, {})
 
 		elif hotkey == 'Ctrl+M':
-			self._command_delegator('export_selected_mov',
+			self._command_delegator(c.EXPORT_QUBE_MOV_SELECTED,
 			                        {'entities': self.selectedEntities()})
 
 	def _command_delegator2(self, operation):
@@ -916,14 +916,6 @@ class EntityPage(object):
 
 		elif what=='reloadPage':
 			self.reloadGrid(**args)
-
-		elif what=='rename_shots':
-			import qshot.entities.shot.form_old.shitform_scratch as details_scratch
-			details_scratch.rename_shots(self)
-
-		elif what=='move_shots':
-			import qshot.entities.shot.form_old.shitform_scratch as details_scratch
-			details_scratch.move_shots(self)
 
 		elif what == 'open_dir':
 			self.cmd_open_dir(args)
@@ -960,13 +952,13 @@ class EntityPage(object):
 		              'save_multiple_jan2017', 'gridSave2018', c.grSave_saveTask):
 			return entity_grid_save_refactor.PAGE_command_delegator(self, what, args)
 
-		elif what == 'create_xsheet':
-			import qshot.entities.shot.page.shot_actions as ac
-			ac.create_xsheets(self, args)
-
-		elif what == 'take_created':
-			import qshot.entities.shot.page.shot_actions as ac
-			ac.on_take_created(self, args['take'])
+		# Old SM
+		##elif what == 'create_xsheet':
+		##	import qshot.entities.shot.page.shot_actions as ac
+		##	ac.create_xsheets(self, args)
+		##elif what == 'take_created':
+		##	import qshot.entities.shot.page.shot_actions as ac
+		##	ac.on_take_created(self, args['take'])
 
 		elif what in (c.THUMBNAIL_SCREENGRAB, c.GALLERY_SCREENGRAB, c.PASTE_IMAGE):
 			self.addImage(what, **args)
@@ -1003,23 +995,11 @@ class EntityPage(object):
 			                             selectedOnly = args.get('useSelectedRows'),
 			                             setClipboard = True)
 
-		elif what == c.EXPORT_EDL:
-			entities = args.pop('entities', self._pageSelectedEntities())
-			try:
-				import qshot.commands
-				edlpath = qshot.commands.export_edl(entities)
-				self.showAppMessage('popup', '',
-				    ' Exported EDL of currently displayed shots to\n%s ' % edlpath)
-			except Exception as err:
-				self.app18.window.show_traceback(err, raise_exception=True)
-
-		elif what == c.SUBMIT_CACHE:
-			entities = args.pop('entities', self._pageSelectedEntities())
-			try:
-				import qshot.actions.submit_cache
-				qshot.actions.submit_cache.submit_cache(entities, widget=self.widget)
-			except Exception as err:
-				self.app18.window.show_traceback(err, raise_exception=True)
+		elif what == c.EXPORT_MOV:
+			import qshot.apps.export_versions_to_mov.gui as gui
+			dlg = gui.SubmitDialog(self.widget, self)
+			dlg.submitSessionDialogAccepted.connect(lambda x: exportMovie(self, **x))
+			dlg.show()
 
 		elif what=='showAddEntitiesWindow':
 			self.__dict__.setdefault('entityPageDialogs', {})
@@ -1238,3 +1218,34 @@ def __onSwitchTabsRight(self, tabnum):
 			self.note_widget.headerWidget.titleLabel.setText('\n'+selected[0]['code'])
 		except:
 			pass
+
+
+def exportMovie(self, what, codec, outputdir, filename, run_where):
+	from qshot import Path
+	import qshot.apps.export_versions_to_mov.submit_rv_session as sub
+
+	rv, session = self.getRvSession(slectedOnly=what=='selected')
+	shotcount = len(self.ENTITY_LIST2 if what=='all' else self.selectedEntities())
+
+	if run_where=='deadline':
+		jobname = ('%s - %s (Qshot Rvio - %i shot%s)'
+				   % (self.projectname, filename,
+					  shotcount, 's' if shotcount>1 else ''))
+		job = sub.submit_deadline(session,
+								  Path(outputdir, filename.replace('.mov', '')+'.mov'),
+								  jobname=jobname, codec=codec, fps=self.project.fps)
+
+		import qshot.qt.widgets.dialogs as dlgs
+		dlg = dlgs.TextDialog2(self.widget,
+							   text=('Submitted Deadline job<br>'
+									 '<font color=lightblue>%s</font>'
+									 '<br>Job id: <font color=lightblue>%s</font>'
+									 '<br><br>Saved Rv session file <font color=lightblue>%s</font>'
+									 % (jobname, job['_id'], session)),
+							   html=True, width=450, height=230)
+		dlg.exec_()
+	else:
+		sub.run_local(session,
+					  Path(outputdir, filename.replace('.mov', '')+'.mov'),
+					  codec=codec, fps=self.project.fps)
+

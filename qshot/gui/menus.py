@@ -1157,25 +1157,23 @@ class ExportMenuController(QtCore.QObject):
 		entity_plural = self.entity_type + 's'
 		import qshot.entities.shot.page.shot_actions as shot_actions
 		self.actions = {
-			'export_selected_mov': {
+			c.EXPORT_QUBE_MOV_SELECTED: {
 			    'label':    "Export Selected to Individual Movs",
-			    'callback': lambda: self.signal_command.emit('export_selected_mov', {}),
+			    'callback': lambda: self.signal_command.emit(c.EXPORT_QUBE_MOV_SELECTED, {}),
 			    'icon':     qicons.apps.qube,
 				'enabled':  qshot._LOCATION not in ('external','animando'),
 			    'tooltip':  qhelp.shot_export_mov_selected},
 
-			'export_all_mov': {
+			c.EXPORT_QUBE_MOV_ALL: {
 			    'label':    "Export All to Individual Movs",
-			    'callback': lambda: self.signal_command.emit('export_all_mov', {}),
+			    'callback': lambda: self.signal_command.emit(c.EXPORT_QUBE_MOV_ALL, {}),
 			    'icon':     qicons.apps.qube,
-				'enabled':  qshot._LOCATION not in ('external','animando'),
 			    'tooltip':  qhelp.shot_export_mov},
 
-			'export_single_mov': {
-			    'label':    "Export as Single Movie",
-			    'callback': lambda: self.signal_command.emit('export_single_mov', {}),
+			c.EXPORT_MOV: {
+			    'label':    "Export Movie",
+			    'callback': lambda: self.signal_command.emit(c.EXPORT_MOV, {}),
 			    'icon':     qicons.launcher.QuickTime,
-				'enabled':  qshot._LOCATION not in ('external','animando'),
 			    'tooltip':  'Export to Deadline'},
 
 			c.EXPORT_ENTITYLIST_HTML: {
@@ -1274,13 +1272,18 @@ class ExportMenu(QtGui.QMenu):
 		makeAction(self, **actions[c.EXPORT_CSV])
 		self.addSeparator()
 
-		if entity_type=='Shot':
-			makeAction(self, **actions['export_single_mov'])
-			self.addSeparator()
-			makeAction(self, **actions['export_all_mov'])
-			makeAction(self, **actions['export_selected_mov'])
-			self.addSeparator()
-			makeAction(self, **actions[c.EXPORT_EDL])
+		if entity_type in ('Shot', 'Version'):
+			makeAction(self, **actions[c.EXPORT_MOV])
+			if entity_type == 'Shot':
+				qubeMovMenu = QtGui.QMenu(self)
+				qubeMovMenu.setTitle('Export Movie (old Qube crap)')
+				qubeMovMenu.setIcon(qicons.apps.qube.QIcon)
+				self.addMenu(qubeMovMenu)
+				makeAction(qubeMovMenu, **actions[c.EXPORT_QUBE_MOV_ALL])
+				makeAction(qubeMovMenu, **actions[c.EXPORT_QUBE_MOV_SELECTED])
+
+				self.addSeparator()
+				makeAction(self, **actions[c.EXPORT_EDL])
 
 		if entity_type in ('Shot',):#'Sequence'):
 			self.addSeparator()
