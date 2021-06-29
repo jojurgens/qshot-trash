@@ -1,3 +1,7 @@
+"""
+Simple script to submit an Rv session as an Rvio job
+"""
+
 from __future__ import print_function, division, absolute_import
 import os
 import sys

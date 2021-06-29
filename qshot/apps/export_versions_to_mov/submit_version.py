@@ -22,20 +22,25 @@ import util
 from qshot import loggers
 LOG = loggers.getLogger('qshot.apps...submit_versions')
 
+SKIP_STEPS = ['animatic', 'shoot', 'comp']
+MINIMUM_LENGTH = 5
+MAXIMUM_LENGTH = 3000
 
 def get_versions(project, versions, shots, seqs, steps, exclude_steps):
 
 	filters = []
 	if project:
+		# add given project to filters
 		if isinstance(project, (int, long)):
 			filters.append(['project_id', 'is', project])
 		else:
 			filters.append(['projectname', 'is', project])
 	else:
+		# No project given - filter by project status
 		projects = api.find('Project', status='Active')
 		filters.append(['project_id', 'is', [x['id'] for x in projects]])
 
-
+	# Add filters for seqs, shots, versions if passed
 	for code_column, id_column, values in [('seqname', 'sequence_id', seqs),
 										   ('shotname', 'shot_id', shots),
 										   ('code', 'id', versions)]:
@@ -45,6 +50,7 @@ def get_versions(project, versions, shots, seqs, steps, exclude_steps):
 			else:
 				filters.append([code_column, 'is', values])
 
+	# And finally step filters
 	if steps:
 		filters.append(['step', 'is', steps])
 	if exclude_steps:
@@ -55,23 +61,37 @@ def get_versions(project, versions, shots, seqs, steps, exclude_steps):
 	LOG.debug('Found %i versions' % len(versions))
 	return versions
 
-def filter_versions(versions, minimum_length, overwrite):
+def filter_versions(versions, minimum_length=MINIMUM_LENGTH, maximum_length=MAXIMUM_LENGTH,
+					overwrite=False, check_exists=False):
+	"""
+	Filter out versions that are too short or long, don't have any image
+	sequence or movie is newer than image sequence. Prints message stating
+	how many versions were skipped and why."""
 	submit_versions = []
-	skipped = {'mov': [], 'date': [], 'short': []}
+	skipped = {'mov': [], 'date': [], 'short': [], 'long': []}
 	for v in versions:
 		if v._filetypes=='mov':
 			skipped['mov'].append(v)
 			LOG.nag('Skip version with filetype mov: %s' % v.code)
 			continue
 
-		if v.length < 5:
-			# Don't bother with audio on single rame or very short renders
+		if v.length > maximum_length:
+			# Don't bother with audio on single frame or very short renders
 			LOG.debug('Skip version shorter than %i frames: %s' % (minimum_length, v.code))
+			skipped['long'].append(v)
+			continue
+
+		if v.length > maximum_length:
+			LOG.debug('Skip version longer than %i frames: %s' % (minimum_length, v.code))
 			skipped['short'].append(v)
 			continue
 
 		if not overwrite:
 			if v.movie_date and v.movie_date >= v.newest:
+				if check_exists:
+					if not vp.extract_path(v, mov=True).exists():
+						qshot._BREAKPOINT
+						continue
 				LOG.nag('Skip version where movie is newer than image sequence: %s' % v.code)
 				skipped['date'].append(v)
 				#if overwrite:LOG.debug('<ovie is newer than version, but submitting anyway>')
@@ -86,10 +106,11 @@ def filter_versions(versions, minimum_length, overwrite):
 			##	#update_version(v, moviepath)
 		submit_versions.append(v)
 
-	if skipped:
+	if any([sk for sk in skipped.values()]):
 		msg = ["\nFound nothing to submit."] if not submit_versions else []
 		for key, reason in (
 			('short', '{it_they} {is_are} less than %i frames' % minimum_length),
+			('long', '{it_they} {is_are} more than than %i frames' % maximum_length),
 			('date', 'a mov already exist{s} and -overwrite is False'),
 			('mov', '{it_they} {is_are}{a} mov version{s} with no image sequence'),
 			):
@@ -183,6 +204,40 @@ def _get_audio(v):
 
 # *****************************************************************************
 
+def run(project, steps=None, seqs='', shots='', versions='',
+		exclude_steps = '', # jobname='',
+		overwrite=False, batch_suffix=None, moviepath='',
+		dry_run=False, minimum_length=MINIMUM_LENGTH, maximum_length=MAXIMUM_LENGTH, **swallow):
+	tm = time.time()
+	versions = get_versions(project, versions, shots, seqs, steps, exclude_steps)
+	print('Found %i versions' % len(versions))
+	if not versions:
+		return
+
+	# Filter out versions that are too short or long, don't have any
+	# image sequence or movie is newer than image sequence
+	submit_versions = filter_versions(versions, minimum_length, maximum_length, overwrite)
+
+	all_jobs = []
+	if submit_versions:
+		batchname = ('{prj}: version_mov ({date}) {batch_suffix}'
+					 .format(prj = versions[0].projectname,
+							 date = datetime.now().strftime('%b %d, %H:%M'),
+							 batch_suffix = (' # %s' % batch_suffix) if batch_suffix else ''))
+		print('Submitting %i versions...\n' % len(submit_versions))
+		LOG.debug('Submitting %i versions' % len(submit_versions))
+		for v in submit_versions:
+			jobs = submit(v, batchname=batchname, dry_run=dry_run)#, jobname=jobname)
+			all_jobs.append(jobs)
+
+		print('Submitted %i jobs in %.2f seconds' % (len(all_jobs) * 2, time.time()-tm))
+	else:
+		print('Found no versions to submit')
+
+	#qshot.report_message('ShitBunny', extra_data={'extra1': 2, 'extra2': 3})
+	return all_jobs
+
+
 def _argparse():
 	def baaalllzz(value):
 		if value:
@@ -204,11 +259,11 @@ def _argparse():
 					help='Project name or id')
 	pr.add_argument('-steps',
 					nargs='*', type=baaalllzz,
-					help=('List of steps to submit. All steps'
-						  ' will be submitted if empty, unless listed in `-ignore_steps`'))
+					help=('List of steps to submit. All steps will be submitted'
+						  ' if empty, unless listed in `-ignore_steps`'))
 	pr.add_argument('-exclude_steps',
 					nargs='*', type=baaalllzz,
-					default=['animatic', 'shoot', 'comp'],
+					default=SKIP_STEPS,
 					help='Steps to ignore (when submitting all steps)')
 	pr.add_argument('-seqs',
 					nargs='*', type=baaalllzz,
@@ -220,47 +275,20 @@ def _argparse():
 					nargs='*', type=baaalllzz,
 					help='Version ids or names')
 	pr.add_argument('-minimum_length',
-					default=5, type=int,
+					default=MINIMUM_LENGTH, type=int,
+					help="Don't convert image sequences shorter than this")
+	pr.add_argument('-maximum_length',
+					default=MAXIMUM_LENGTH, type=int,
 					help="Don't convert image sequences shorter than this")
 	pr.add_argument('-overwrite',
 					action='store_true',
 					help="Overwrite existing movies - even if they're up to date")
-
-
+	pr.add_argument('-check_exists',
+					action='store_true',
+					help="Check if mov exists on disk")
+	pr.add_argument('-batch_suffix', type=str, default='',
+					help='Added to Deadline batch name')
 	return parser
-
-
-def run(project, steps=None, seqs='', shots='', versions='',
-		exclude_steps = '', # jobname='',
-		overwrite=False, batch_id=None, moviepath='',
-		dry_run=False, minimum_length=5, **swallow):
-	tm = time.time()
-	versions = get_versions(project, versions, shots, seqs, steps, exclude_steps)
-	print('Found %i versions' % len(versions))
-	if not versions:
-		return
-
-	submit_versions = filter_versions(versions, minimum_length, overwrite)
-
-	batchname = ('{prj}: version_mov ({date}) {batch_id}'
-				 .format(prj = versions[0].projectname,
-						 date = datetime.now().strftime('%b %d, %H:%M'),
-						 batch_id = (' # %s' % batch_id) if batch_id else ''))
-
-	all_jobs = []
-	if submit_versions:
-		print('Submitting %i versions...\n' % len(submit_versions))
-		LOG.debug('Submitting %i versions' % len(submit_versions))
-		for v in submit_versions:
-			jobs = submit(v, batchname=batchname, dry_run=dry_run)#, jobname=jobname)
-			all_jobs.append(jobs)
-
-		print('Submitted %i jobs in %.2f seconds' % (len(all_jobs) * 2, time.time()-tm))
-	else:
-		print('Found no versions to submit')
-
-	#qshot.report_message('ShitBunny', extra_data={'extra1': 2, 'extra2': 3})
-	return all_jobs
 
 
 if __name__=='__main__':
@@ -268,6 +296,7 @@ if __name__=='__main__':
 	try:
 		parser = _argparse()
 		args = parser.parse_args()
+		# DO IT:
 		run(**args.__dict__)
 	except Exception as err:
 		import traceback
@@ -281,21 +310,3 @@ if __name__=='__main__':
 
 	if miserable_failure:
 		raise type(err), err, sys.exc_info()[2]
-
-
-
-##if __name__=='__main__':
-##	# 	-project kutoppen2 -seqs q002.0 -step render comp -overwrite
-##	# 	-project kardemommeby -step render -overwrite -dry_run
-##	parser = _argparse()
-##	args = parser.parse_args()
-##	run(**args.__dict__)
-##
-##	try:
-##		args = _args()
-##		run(**args.__dict__)
-##	except Exception as err:
-##		import qshot, traceback
-##		ex_type, ex, tb = sys.exc_info()
-##		print(traceback.format_exc(tb))
-##		qshot.report_exception()

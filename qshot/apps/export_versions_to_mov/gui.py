@@ -69,9 +69,15 @@ class SubmitDialog(QtGui.QDialog):
 				self.rb_local = qtw.RadioButton(self, 'Local Process',
 												clicked=self._setRunWhereOption,
 												checked=self._runWhere=='local')
-				self.rb_deadline = qtw.RadioButton(self, 'Deadline Job',
-												   clicked=self._setRunWhereOption,
-												   checked=self._runWhere=='deadline')
+				##msg = '\n'.join([
+				##	'Warning: Some functionality does',
+				##	' not work when running locally -',
+				##	' such as encoding DnxHD and EXR color spaces'])
+				##self.rb_deadline = qtw.RadioButton(self, 'Deadline Job',
+				##								   clicked=self._setRunWhereOption,
+				##								   checked=self._runWhere=='deadline')
+				self.localRunWarning = qtw.Label(self, msg, styleSheet='color:lightgrey')
+				self.localRunWarning.hide()
 
 				buttGroup3 = QtGui.QButtonGroup(self)
 				buttGroup3.addButton(self.rb_local)
@@ -94,8 +100,10 @@ class SubmitDialog(QtGui.QDialog):
 		if self.rb_local.isChecked():
 			self.rb_h264.setChecked(True)
 			self.rb_dnxhd.setDisabled(True)
+			##self.localRunWarning.show()
 		else:
 			self.rb_dnxhd.setEnabled(True)
+			##self.localRunWarning.hide()
 
 	def values(self, validate=False):
 		SubmitDialog._exportWhat = 'all' if self.rb_all.isChecked() else 'selected'
@@ -140,6 +148,8 @@ if __name__=='__main__':
 	class dadadada:
 		project = {'path_root': 'C:/myMovie'}
 	app = QtGui.QApplication([])
+	from qshot.qt.style import applyStyle
+	applyStyle()
 	widget = SubmitDialog(None, dadadada)
 	widget.show()
 	app.exec_()

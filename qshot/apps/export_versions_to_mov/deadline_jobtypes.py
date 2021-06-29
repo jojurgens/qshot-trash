@@ -12,12 +12,12 @@ _JOB_DEFAULTS =  {
 		'Plugin': 'RVIO',
 		'Pool':  'windows',
 		'Group': 'rvio',
-		'Username': os.getenv('USERNAME', os.getenv('USER')),
+		'UserName': os.getenv('USERNAME', os.getenv('USER')),
 		'MachineName': socket.gethostname(),
 		'OverrideJobFailureDetection':  True,
-		'FailureDetectionJobErrors':    10, #  number of errors it takes to trigger a job failure
+		'FailureDetectionJobErrors':    1, #  number of errors it takes to trigger a job failure
 		'OverrideTaskFailuredetection': True,
-		'FailureDetectionTaskErrors':   10,
+		'FailureDetectionTaskErrors':   1,
 	}
 
 def submit_rvio_job(jobname, source, dest, start, end, batchname='',
@@ -57,6 +57,7 @@ def submit_rvio_job(jobname, source, dest, start, end, batchname='',
 		'OutputFPS': fps,
 		'OutputFile': dest,
 	}
+	#  -inlog -outsrgb
 	if codec=='dnxhd':
 		plugindata['OutputCodec'] = 'dnxhd'
 		plugindata['CommandLine'] = '-outparams pix_fmt=yuv422p vcc:b=36000000'
@@ -64,12 +65,12 @@ def submit_rvio_job(jobname, source, dest, start, end, batchname='',
 		plugindata['OutputCodec'] = 'libx264'
 		plugindata['CommandLine'] = '-outparams pix_fmt=yuv420p vcc:b=2000000 acc:b=160000 vcc:g=30 vcc:profile=high vcc:bf=0'
 
-
 	if not source.lower().endswith('.rv'):
-		plugindata.update({
-			'Layer0AudioFiles': audio,
-			'OutputConvertSRGB': source.lower().endswith('.exr'),
-		})
+		plugindata['Layer0AudioFiles'] = audio
+
+	if source.lower().endswith('.exr'):
+		#plugindata['InputConvertLog'] = True
+		plugindata['OutputConvertSRGB'] = True
 
 	if jobdata_override:
 		jobdata.update(jobdata_override)
