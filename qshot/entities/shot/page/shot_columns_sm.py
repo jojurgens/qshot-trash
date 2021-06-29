@@ -56,24 +56,26 @@ if 1:
 
 
 		sm_colums = [
-			('sm_set',        'Stop Motion'),
-			('sm_rig',        'Stop Motion'),
-			('sm_passes',     'Stop Motion'),
-			('sm_mattepaint', 'Stop Motion'),
-			('sm_vfx',        'Stop Motion'),
+			('sm_set',        '', 'Stop Motion'),
+			('sm_rig',        '', 'Stop Motion'),
+			('sm_passes',     '', 'Stop Motion'),
 
-			('sm_camera',     'Camera'),
-			('sm_moco',       'Camera'),
-			('sm_framing',     'Camera'),
-			('sm_focuspull',   'Camera'),
-			('sm_focallength', 'Camera'),
-			#('sm_cameradata',  'Camera'),
+			('sm_camera',      '', 'Camera'),
+			('sm_moco',        '', 'Camera'),
+			('sm_framing',     '', 'Camera'),
+			('sm_focuspull',   '', 'Camera'),
+			('sm_focallength', '', 'Camera'),
+			('sm_mattepaint',      'Matte Paint Name', 'Vfx'),
+			('sm_vfx',             'Vfx Comments',     'Vfx'),
+			('vfx_chromakey',      'Chroma Key',       'Vfx'),
+			('vfx_mattepainting',  'Matte Paint',      'Vfx'),
+			('vfx_setextension',   'Set Extension',    'Vfx'),
+			('vfx_rigremoval',     'Rig Removal',      'Vfx'),
+			('vfx_tracking',       'Tracking',         'Vfx'),
+			('vfx_roto',           'Roto',             'Vfx'),
 			]
 		noWordWrap = ('sm_moco', 'sm_framing')
-		#'vfx_chromakey',
-		#'vfx_mattepainting',
 		#'vfx_backdrop',
-		#'vfx_setextension',
 		#'vfx_rigremoval',
 		#'vfx_tracking',
 		#'vfx_cg',
@@ -81,8 +83,8 @@ if 1:
 		#'vfx_prep',
 		#'vfx_deflicker',
 		#'vfx_comp'
-		for i, (code, columnGroup) in enumerate(sm_colums):
-			name = code.replace('sm_', '').replace('vfx_', '').replace('_', ' ').capitalize()
+		for i, (code, name, columnGroup) in enumerate(sm_colums):
+			name = name or code.replace('sm_', '').replace('_', ' ').capitalize()
 			if schema[code].get('column_info'):
 				name = schema[code]['column_info'].get('name', name)
 

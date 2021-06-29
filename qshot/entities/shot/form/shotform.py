@@ -861,8 +861,9 @@ class Form(_FormBase):
 
 	def __events(): pass
 
-	def _on_take_edited(self, *x):
-		scr.on_take_created(self, *x)
+	# Old SM
+	##def _on_take_edited(self, *x):
+	##	scr.on_take_created(self, *x)
 
 	def _connect_slots(self):
 		daddy = self.daddy

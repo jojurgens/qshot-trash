@@ -237,7 +237,7 @@ QPushButton::menu-indicator {
                     <string>Copy</string>
                    </property>
                    <property name="icon">
-                    <iconset resource="../../../../ui/icons_gui/gui.qrc">
+                    <iconset>
                      <normaloff>:/icons/actions/copy.png</normaloff>:/icons/actions/copy.png</iconset>
                    </property>
                   </widget>
@@ -382,7 +382,7 @@ QPushButton::menu-indicator {
                   </size>
                  </property>
                  <property name="styleSheet">
-                  <string notr="true">background-color: rgb(60, 60, 60);</string>
+                  <string notr="true"/>
                  </property>
                  <property name="frameShape">
                   <enum>QFrame::StyledPanel</enum>
@@ -410,8 +410,7 @@ QPushButton::menu-indicator {
                      </font>
                     </property>
                     <property name="styleSheet">
-                     <string notr="true">QLabel {color: rgb(200, 200, 200)}
-QLabel::disabled {color: rgb(120, 120, 120)}</string>
+                     <string notr="true"/>
                     </property>
                     <property name="text">
                      <string>Notes/Tags</string>
@@ -436,7 +435,7 @@ QLabel::disabled {color: rgb(120, 120, 120)}</string>
                      <string>Alt+N - This will be converted into Notes - equivalent to ActionPoints in FilmTracker</string>
                     </property>
                     <property name="styleSheet">
-                     <string notr="true">background-color: rgb(50, 50, 50);</string>
+                     <string notr="true"/>
                     </property>
                     <property name="tabChangesFocus">
                      <bool>true</bool>
@@ -484,7 +483,7 @@ p, li { white-space: pre-wrap; }
                        <enum>Qt::StrongFocus</enum>
                       </property>
                       <property name="styleSheet">
-                       <string notr="true">background-color: rgb(50, 50, 50)</string>
+                       <string notr="true"/>
                       </property>
                      </widget>
                     </item>
@@ -501,7 +500,7 @@ p, li { white-space: pre-wrap; }
                  <item>
                   <widget class="QFrame" name="box_animation">
                    <property name="styleSheet">
-                    <string notr="true">background-color: rgb(60, 60, 60)</string>
+                    <string notr="true"/>
                    </property>
                    <property name="frameShape">
                     <enum>QFrame::StyledPanel</enum>
@@ -575,7 +574,7 @@ QLabel::disabled {color: rgb(120, 120, 120)}</string>
                        <string>Alt+A - Notes for the animator</string>
                       </property>
                       <property name="styleSheet">
-                       <string notr="true">background-color: rgb(50, 50, 50);</string>
+                       <string notr="true"/>
                       </property>
                       <property name="tabChangesFocus">
                        <bool>true</bool>
@@ -604,7 +603,7 @@ p, li { white-space: pre-wrap; }
                     </size>
                    </property>
                    <property name="styleSheet">
-                    <string notr="true">background-color: rgb(60, 60, 60);</string>
+                    <string notr="true"/>
                    </property>
                    <property name="frameShape">
                     <enum>QFrame::StyledPanel</enum>
@@ -661,7 +660,7 @@ QLabel::disabled {color: rgb(120, 120, 120)}</string>
                        <string>Alt+A - Notes for the animator</string>
                       </property>
                       <property name="styleSheet">
-                       <string notr="true">background-color: rgb(50, 50, 50);</string>
+                       <string notr="true"/>
                       </property>
                       <property name="tabChangesFocus">
                        <bool>true</bool>
@@ -687,7 +686,7 @@ p, li { white-space: pre-wrap; }
                <enum>Qt::NoFocus</enum>
               </property>
               <property name="currentIndex">
-               <number>1</number>
+               <number>2</number>
               </property>
               <property name="documentMode">
                <bool>true</bool>
@@ -767,7 +766,7 @@ p, li { white-space: pre-wrap; }
                       <string>Copy Assets</string>
                      </property>
                      <property name="icon">
-                      <iconset resource="../../../../ui/icons_gui/gui.qrc">
+                      <iconset>
                        <normaloff>:/icons/actions/copy.png</normaloff>:/icons/actions/copy.png</iconset>
                      </property>
                     </widget>
@@ -3285,10 +3284,10 @@ p, li { white-space: pre-wrap; }
                   <item>
                    <widget class="QFrame" name="box_post">
                     <property name="enabled">
-                     <bool>false</bool>
+                     <bool>true</bool>
                     </property>
                     <property name="styleSheet">
-                     <string notr="true">background-color: rgb(60, 60, 60);</string>
+                     <string notr="true"/>
                     </property>
                     <property name="frameShape">
                      <enum>QFrame::StyledPanel</enum>
@@ -3378,6 +3377,19 @@ QLabel::disabled {color: rgb(120, 120, 120)}</string>
                            </property>
                           </widget>
                          </item>
+                         <item>
+                          <spacer name="verticalSpacer_2">
+                           <property name="orientation">
+                            <enum>Qt::Vertical</enum>
+                           </property>
+                           <property name="sizeHint" stdset="0">
+                            <size>
+                             <width>20</width>
+                             <height>40</height>
+                            </size>
+                           </property>
+                          </spacer>
+                         </item>
                         </layout>
                        </item>
                        <item>
@@ -3409,7 +3421,10 @@ QLabel::disabled {color: rgb(120, 120, 120)}</string>
                           </widget>
                          </item>
                          <item>
-                          <widget class="QCheckBox" name="f_vfx_prep">
+                          <widget class="QCheckBox" name="f_vfx_mattepainting">
+                           <property name="enabled">
+                            <bool>true</bool>
+                           </property>
                            <property name="focusPolicy">
                             <enum>Qt::NoFocus</enum>
                            </property>
@@ -3417,7 +3432,7 @@ QLabel::disabled {color: rgb(120, 120, 120)}</string>
                             <string notr="true">font-size: 8pt</string>
                            </property>
                            <property name="text">
-                            <string>Prep</string>
+                            <string>Mattepaint</string>
                            </property>
                           </widget>
                          </item>
@@ -3440,6 +3455,9 @@ QLabel::disabled {color: rgb(120, 120, 120)}</string>
                         <layout class="QVBoxLayout" name="verticalLayout_28">
                          <item>
                           <widget class="QCheckBox" name="f_vfx_deflicker">
+                           <property name="enabled">
+                            <bool>false</bool>
+                           </property>
                            <property name="focusPolicy">
                             <enum>Qt::NoFocus</enum>
                            </property>
@@ -3453,6 +3471,9 @@ QLabel::disabled {color: rgb(120, 120, 120)}</string>
                          </item>
                          <item>
                           <widget class="QCheckBox" name="f_vfx_5k">
+                           <property name="enabled">
+                            <bool>false</bool>
+                           </property>
                            <property name="focusPolicy">
                             <enum>Qt::NoFocus</enum>
                            </property>
@@ -3466,6 +3487,9 @@ QLabel::disabled {color: rgb(120, 120, 120)}</string>
                          </item>
                          <item>
                           <widget class="QCheckBox" name="f_vfx_cg">
+                           <property name="enabled">
+                            <bool>false</bool>
+                           </property>
                            <property name="focusPolicy">
                             <enum>Qt::NoFocus</enum>
                            </property>
@@ -3496,6 +3520,9 @@ QLabel::disabled {color: rgb(120, 120, 120)}</string>
                         <layout class="QVBoxLayout" name="verticalLayout_29">
                          <item>
                           <widget class="QCheckBox" name="f_vfx_comp">
+                           <property name="enabled">
+                            <bool>false</bool>
+                           </property>
                            <property name="focusPolicy">
                             <enum>Qt::NoFocus</enum>
                            </property>
@@ -3509,6 +3536,9 @@ QLabel::disabled {color: rgb(120, 120, 120)}</string>
                          </item>
                          <item>
                           <widget class="QCheckBox" name="f_vfx_backdrop">
+                           <property name="enabled">
+                            <bool>false</bool>
+                           </property>
                            <property name="focusPolicy">
                             <enum>Qt::NoFocus</enum>
                            </property>
@@ -3521,7 +3551,10 @@ QLabel::disabled {color: rgb(120, 120, 120)}</string>
                           </widget>
                          </item>
                          <item>
-                          <widget class="QCheckBox" name="f_vfx_mattepainting">
+                          <widget class="QCheckBox" name="f_vfx_prep">
+                           <property name="enabled">
+                            <bool>false</bool>
+                           </property>
                            <property name="focusPolicy">
                             <enum>Qt::NoFocus</enum>
                            </property>
@@ -3529,7 +3562,7 @@ QLabel::disabled {color: rgb(120, 120, 120)}</string>
                             <string notr="true">font-size: 8pt</string>
                            </property>
                            <property name="text">
-                            <string>Mattepaint</string>
+                            <string>Prep</string>
                            </property>
                           </widget>
                          </item>
@@ -3574,7 +3607,7 @@ QLabel::disabled {color: rgb(120, 120, 120)}</string>
                         <enum>Qt::ClickFocus</enum>
                        </property>
                        <property name="styleSheet">
-                        <string notr="true">background-color: rgb(50, 50, 50);font-size:9pt;</string>
+                        <string notr="true"/>
                        </property>
                        <property name="editable">
                         <bool>true</bool>
@@ -3618,7 +3651,7 @@ QLabel::disabled {color: rgb(120, 120, 120)}</string>
                         <string>Alt+V</string>
                        </property>
                        <property name="styleSheet">
-                        <string notr="true">background-color: rgb(50, 50, 50);</string>
+                        <string notr="true"/>
                        </property>
                        <property name="tabChangesFocus">
                         <bool>true</bool>
