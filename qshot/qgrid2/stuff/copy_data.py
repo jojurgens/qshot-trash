@@ -279,8 +279,13 @@ def save(projectname, entity_type, saveFormat, selectedOnly, columnEntries, sour
 			headerCodes = [x[0] for x in headers]
 
 			dictlist = [dict(zip(headerCodes, row)) for row in data]
+			# Some incompatibility with export_tasks.writers has crept in
+			# The OmhiPlan exporter is passing sicts for columns, so just hack that here
+			columndict = [{'qshot': x[0],
+						   #'name': x[1],
+						   'link_type': 'all'} for x in headers]
 			write = writers.ExcelWriter(projectname, entity_type,
-			                            columns=headers, rows=dictlist)
+			                            columns=columndict, rows=dictlist)
 			if sourceData[0].get('projectname'):
 				filename = '{projectname}-{entity_type}s'.format(**sourceData[0]).lower()
 			else:
