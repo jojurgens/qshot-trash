@@ -15,15 +15,21 @@ _JOB_DEFAULTS =  {
 		'UserName': os.getenv('USERNAME', os.getenv('USER')),
 		'MachineName': socket.gethostname(),
 		'OverrideJobFailureDetection':  True,
-		'FailureDetectionJobErrors':    1, #  number of errors it takes to trigger a job failure
+		'FailureDetectionJobErrors':    10, #  number of errors it takes to trigger a job failure
 		'OverrideTaskFailuredetection': True,
 		'FailureDetectionTaskErrors':   1,
+		'FailureDetectionTaskErrors':   10,
+		#'PreJobScript':                 r"S:\pipeline\hello_world.py",
+		#'PostJobScript':                r"S:\pipeline\hello_world.py",
+		#'PreTaskScript':                r"S:\pipeline\hello_world.py",
+		#'PostTaskScript':               r"S:\pipeline\hello_world.py",
 	}
 
 def submit_rvio_job(jobname, source, dest, start, end, batchname='',
 					codec='dnxhd', fps=24.0,
 					audio='', audio_offset=0.0, version_id=None,
-					jobdata=None, plugindata=None, dry_run=False):
+					jobdata=None, plugindata=None, dry_run=False,
+					visitor=None):
 	if not dry_run:
 		from Deadline.DeadlineConnect import DeadlineCon
 		con = DeadlineCon('deadline.qvisten.no', 8082)
@@ -41,6 +47,7 @@ def submit_rvio_job(jobname, source, dest, start, end, batchname='',
 		'OutputDirectory1': source.parent.str,
 		'OutputFilename1': source.name,
 		'BatchName': batchname,
+		'Priority':   80,
 	})
 
 	plugindata = {
@@ -77,12 +84,20 @@ def submit_rvio_job(jobname, source, dest, start, end, batchname='',
 	if plugindata_override:
 		plugindata.update(plugindata_override)
 
+	if visitor:
+		visitor.before_submit(None, jobdata, plugindata)
 	if dry_run:
+		if visitor:
+			visitor.before_submit(None, jobdata, plugindata, dry_run=True)
 		return (jobdata, plugindata)
+
 
 	rvio_job = con.Jobs.SubmitJob(jobdata, plugindata)
 	if isinstance(rvio_job, basestring):
 		raise RuntimeError(rvio_job)
+
+	if visitor:
+		visitor.after_submit(None, rvio_job)
 
 	dest.parent.mkdir()
 
@@ -95,7 +110,8 @@ def submit_rvio_job(jobname, source, dest, start, end, batchname='',
 
 
 def submit_qshot_job(jobname, batchname, source, dest, rvio_job, audio, version_id,
-					 fps, jobdata_override, plugindata_override, dry_run=False):
+					 fps, jobdata_override, plugindata_override, dry_run=False,
+					 visitor=None):
 	connection = DeadlineCon('deadline.qvisten.no', 8082)
 	if audio:
 		audio_args = ' -audio "%s"' % audio
@@ -122,7 +138,7 @@ def submit_qshot_job(jobname, batchname, source, dest, rvio_job, audio, version_
 		'Name':    jobname,
 		'Plugin': 'Python',
 		'Group': '',
-		'Priority':   10,
+		'Priority':   95,
 		'BatchName': batchname,
 		'JobDependency0': rviojob_id,
 		'EnvironmentKeyValue0': r'PYTHONPATH=S:\pipeline\qscripts\qshot'
@@ -138,7 +154,11 @@ def submit_qshot_job(jobname, batchname, source, dest, rvio_job, audio, version_
 	if plugindata_override:
 		plugindata.update(plugindata_override)
 
+	if visitor:
+		visitor.before_submit(None, jobdata, plugindata)
 	if dry_run:
+		if visitor:
+			visitor.after_submit(None, None, dry_run=True)
 		return (jobdata, plugindata)
 	else:
 		job = connection.Jobs.SubmitJob(jobdata, plugindata)
@@ -146,31 +166,34 @@ def submit_qshot_job(jobname, batchname, source, dest, rvio_job, audio, version_
 		if isinstance(job, basestring):
 			raise RuntimeError(job)
 
+		if visitor:
+			visitor.after_submit(None, job)
+
 		print('Submit Qshot job %s' % job['_id'])
 		return job
 
 def _get_extra_info(version):
 	job_extra = {
-		'ExtraInfo0': version.projectname,
-		'ExtraInfo1': version.seqname,
-		'ExtraInfo2': version.shotname,
-		'ExtraInfo3': '%s/%i' % (version.code, version.id),
+		'ExtraInfo0': version['projectname'],
+		'ExtraInfo1': version['seqname'],
+		'ExtraInfo2': version['shotname'],
+		'ExtraInfo3': '%s/%i' % (version['code'], version['id']),
 		'ExtraInfo4': version.step,
 		'ExtraInfo5': version.layer,
 		'ExtraInfo6': version.version_number,
 	}
 	plugin_extra = {
-		'version.version_number': version.version_number,
-		'version.sequence_id,':      version.sequence_id,
-		'version.projectname,':      version.projectname,
-		'version.project_id,':        version.project_id,
-		'version.shotname,':            version.shotname,
-		'version.seqname,':              version.seqname,
-		'version.shot_id,':              version.shot_id,
-		'version.layer,':                  version.layer,
-		'version.code,':                    version.code,
-		'version.step,':                     version.step,
-		'version.id,':                         version.id,
+		'version.version_number': version['version_number'],
+		'version.sequence_id,':      version['sequence_id'],
+		'version.projectname,':      version['projectname'],
+		'version.project_id,':        version['project_id'],
+		'version.shotname,':            version['shotname'],
+		'version.seqname,':              version['seqname'],
+		'version.shot_id,':              version['shot_id'],
+		'version.layer,':                  version['layer'],
+		'version.code,':                    version['code'],
+		'version.step,':                     version['step'],
+		'version.id,':                         version['id'],
 	}
 	return job_extra, plugin_extra
 
@@ -229,3 +252,24 @@ def submit_rv_session_job(sessionfile, output, jobname='rvio',
 		  % (rvio_job['_id'], sessionfile, output))
 
 	return rvio_job
+
+
+class Visitor(object):
+	def __init__(self, project, entity, job_group):
+		self.project = project
+		self.entity = entity
+		self.job_group = job_group
+
+	def before_submit(self, obj, JobInfo, PluginInfo, **kwargs):
+		#for k in ('PreJobScript', 'PostobScript', 'PreTaskScript', 'PostTaskScripts'):
+		#	JobInfo[k] = r'S:\pipeline\hello_world.py'
+
+		#obj.PluginInfo.update({
+		#	'project.id': self.project['id'],
+		#	'project.code': self.project['id'],
+		#	'project.code': self.project['id'],
+		#})
+		pass
+
+	def after_submit(self, obj, jobs, **kwargs):
+		pass

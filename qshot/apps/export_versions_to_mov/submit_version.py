@@ -153,7 +153,7 @@ def submit(version, moviepath='', manager='deadline', batchname=None, force=Fals
 	jobname_qshot = ('%s: version_mov %s (qshot)' % (v.projectname, v.code))
 
 	job_extra, plugin_extra = jobtypes._get_extra_info(version)
-
+	visitor = jobtypes.Visitor(v.project, v, 'version_mov')
 	rvio_job = jobtypes.submit_rvio_job(jobname = jobname_rvio,
 										batchname = batchname,
 										source = sourcepath,
@@ -166,7 +166,8 @@ def submit(version, moviepath='', manager='deadline', batchname=None, force=Fals
 										fps = v.project.fps or constants.FPS_DEFAULT,
 										jobdata = job_extra,
 										plugindata = plugin_extra,
-										dry_run = dry_run)
+										dry_run = dry_run,
+										visitor = visitor)
 
 	qshot_job = jobtypes.submit_qshot_job(jobname_qshot,
 										  batchname,
@@ -177,7 +178,8 @@ def submit(version, moviepath='', manager='deadline', batchname=None, force=Fals
 										  fps = v.project.fps or constants.FPS_DEFAULT,
 										  jobdata_override = job_extra,
 										  plugindata_override = plugin_extra,
-										  dry_run = dry_run)
+										  dry_run = dry_run,
+										  visitor = visitor)
 	return rvio_job, qshot_job
 
 def _get_audio(v):
