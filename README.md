@@ -6,6 +6,17 @@ Now with new and better bugs
 Qshot 3.4.3
 ----------------------
 
+* 3.4.3e:
+  * QGrid fixes
+  * Grouping fixes
+  * Notes: Pass current_note when refreshing context (fixes wrong note showing after saving reply)
+  * Avoid doubleloading subtabs
+  * Deprecating App.api
+  * Submit cache: 
+    - Run as subprocess or with os.system
+    - Beta checkBox (use qcache-dev)
+    - Preserve checkBox state in each gui session
+
 * Added support for Qore activities to QClock
 * Auto select first row when loading grids
 * Options to load 'anim only' and 'render only' versions in shotlists
