@@ -27,7 +27,6 @@ MINIMUM_LENGTH = 5
 MAXIMUM_LENGTH = 3000
 
 def get_versions(project, versions, shots, seqs, steps, exclude_steps):
-
 	filters = []
 	if project:
 		# add given project to filters
@@ -56,6 +55,7 @@ def get_versions(project, versions, shots, seqs, steps, exclude_steps):
 	if exclude_steps:
 		filters.append(['step', 'is_not', exclude_steps])
 
+	# Do database query
 	versions = api.find('Version', filters)
 
 	LOG.debug('Found %i versions' % len(versions))
@@ -211,6 +211,8 @@ def run(project, steps=None, seqs='', shots='', versions='',
 		overwrite=False, batch_suffix=None, moviepath='',
 		dry_run=False, minimum_length=MINIMUM_LENGTH, maximum_length=MAXIMUM_LENGTH, **swallow):
 	tm = time.time()
+
+	# First get all relevant versions from the database, filtered by project, sequence, etc
 	versions = get_versions(project, versions, shots, seqs, steps, exclude_steps)
 	print('Found %i versions' % len(versions))
 	if not versions:
@@ -294,7 +296,6 @@ def _argparse():
 	pr.add_argument('-batch_name', type=str, default='',
 					help='Deadline batch name')
 	return parser
-
 
 if __name__=='__main__':
 	miserable_failure = False

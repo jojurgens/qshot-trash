@@ -73,9 +73,9 @@ class SubmitDialog(QtGui.QDialog):
 				##	'Warning: Some functionality does',
 				##	' not work when running locally -',
 				##	' such as encoding DnxHD and EXR color spaces'])
-				##self.rb_deadline = qtw.RadioButton(self, 'Deadline Job',
-				##								   clicked=self._setRunWhereOption,
-				##								   checked=self._runWhere=='deadline')
+				self.rb_deadline = qtw.RadioButton(self, 'Deadline Job',
+												   clicked=self._setRunWhereOption,
+												   checked=self._runWhere=='deadline')
 				##self.localRunWarning = qtw.Label(self, msg, styleSheet='color:lightgrey')
 				##self.localRunWarning.hide()
 

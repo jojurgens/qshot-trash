@@ -1571,6 +1571,9 @@ class Ui_Form(object):
 		self.f_vfx_rigremoval.setStyleSheet(_fromUtf8("font-size: 8pt"))
 		self.f_vfx_rigremoval.setObjectName(_fromUtf8("f_vfx_rigremoval"))
 		self.verticalLayout_25.addWidget(self.f_vfx_rigremoval)
+
+		spacerItem13 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_25.addItem(spacerItem13)
 		self.horizontalLayout_27.addLayout(self.verticalLayout_25)
 
 		self.verticalLayout_26 = QtGui.QVBoxLayout()
@@ -1588,15 +1591,15 @@ class Ui_Form(object):
 		self.f_vfx_tracking.setObjectName(_fromUtf8("f_vfx_tracking"))
 		self.verticalLayout_26.addWidget(self.f_vfx_tracking)
 
-		self.f_vfx_prep = QtGui.QCheckBox(self.box_post)
-		self.f_vfx_prep.setEnabled(False)
-		self.f_vfx_prep.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.f_vfx_prep.setStyleSheet(_fromUtf8("font-size: 8pt"))
-		self.f_vfx_prep.setObjectName(_fromUtf8("f_vfx_prep"))
-		self.verticalLayout_26.addWidget(self.f_vfx_prep)
+		self.f_vfx_mattepainting = QtGui.QCheckBox(self.box_post)
+		self.f_vfx_mattepainting.setEnabled(True)
+		self.f_vfx_mattepainting.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.f_vfx_mattepainting.setStyleSheet(_fromUtf8("font-size: 8pt"))
+		self.f_vfx_mattepainting.setObjectName(_fromUtf8("f_vfx_mattepainting"))
+		self.verticalLayout_26.addWidget(self.f_vfx_mattepainting)
 
-		spacerItem13 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout_26.addItem(spacerItem13)
+		spacerItem14 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_26.addItem(spacerItem14)
 		self.horizontalLayout_27.addLayout(self.verticalLayout_26)
 
 		self.verticalLayout_28 = QtGui.QVBoxLayout()
@@ -1623,8 +1626,8 @@ class Ui_Form(object):
 		self.f_vfx_cg.setObjectName(_fromUtf8("f_vfx_cg"))
 		self.verticalLayout_28.addWidget(self.f_vfx_cg)
 
-		spacerItem14 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout_28.addItem(spacerItem14)
+		spacerItem15 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_28.addItem(spacerItem15)
 		self.horizontalLayout_27.addLayout(self.verticalLayout_28)
 
 		self.verticalLayout_29 = QtGui.QVBoxLayout()
@@ -1644,19 +1647,19 @@ class Ui_Form(object):
 		self.f_vfx_backdrop.setObjectName(_fromUtf8("f_vfx_backdrop"))
 		self.verticalLayout_29.addWidget(self.f_vfx_backdrop)
 
-		self.f_vfx_mattepainting = QtGui.QCheckBox(self.box_post)
-		self.f_vfx_mattepainting.setEnabled(False)
-		self.f_vfx_mattepainting.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.f_vfx_mattepainting.setStyleSheet(_fromUtf8("font-size: 8pt"))
-		self.f_vfx_mattepainting.setObjectName(_fromUtf8("f_vfx_mattepainting"))
-		self.verticalLayout_29.addWidget(self.f_vfx_mattepainting)
+		self.f_vfx_prep = QtGui.QCheckBox(self.box_post)
+		self.f_vfx_prep.setEnabled(False)
+		self.f_vfx_prep.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.f_vfx_prep.setStyleSheet(_fromUtf8("font-size: 8pt"))
+		self.f_vfx_prep.setObjectName(_fromUtf8("f_vfx_prep"))
+		self.verticalLayout_29.addWidget(self.f_vfx_prep)
 
-		spacerItem15 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout_29.addItem(spacerItem15)
+		spacerItem16 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_29.addItem(spacerItem16)
 		self.horizontalLayout_27.addLayout(self.verticalLayout_29)
 
-		spacerItem16 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_27.addItem(spacerItem16)
+		spacerItem17 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_27.addItem(spacerItem17)
 		self.verticalLayout_24.addLayout(self.horizontalLayout_27)
 
 		self.f_sm_mattepaint = ComboBox(self.box_post)
@@ -1688,12 +1691,12 @@ class Ui_Form(object):
 		self.verticalLayout_24.addWidget(self.f_sm_vfx)
 		self.verticalLayout_30.addWidget(self.box_post)
 
-		spacerItem17 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout_30.addItem(spacerItem17)
+		spacerItem18 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_30.addItem(spacerItem18)
 		self.horizontalLayout_15.addLayout(self.verticalLayout_30)
 
-		spacerItem18 = QtGui.QSpacerItem(252, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_15.addItem(spacerItem18)
+		spacerItem19 = QtGui.QSpacerItem(252, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_15.addItem(spacerItem19)
 
 		icon8 = QtGui.QIcon()
 		icon8.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/icons/tasks/comp_12.png")), QtGui.QIcon.Normal, QtGui.QIcon.On)
@@ -1742,8 +1745,8 @@ class Ui_Form(object):
 		self.horizontalLayout_23.setObjectName(_fromUtf8("horizontalLayout_23"))
 		self.horizontalLayout.addLayout(self.horizontalLayout_23)
 
-		spacerItem19 = QtGui.QSpacerItem(469, 19, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout.addItem(spacerItem19)
+		spacerItem20 = QtGui.QSpacerItem(469, 19, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout.addItem(spacerItem20)
 
 		self.fontSizeButton = QtGui.QPushButton(self.shotList_header)
 		self.fontSizeButton.setMinimumSize(QtCore.QSize(16, 0))
@@ -2086,14 +2089,14 @@ class Ui_Form(object):
 		self.f_title.setObjectName(_fromUtf8("f_title"))
 		self.horizontalLayout_5.addWidget(self.f_title)
 
-		spacerItem20 = QtGui.QSpacerItem(209, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_5.addItem(spacerItem20)
+		spacerItem21 = QtGui.QSpacerItem(209, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_5.addItem(spacerItem21)
 
 		self.verticalLayout_7 = QtGui.QVBoxLayout()
 		self.verticalLayout_7.setObjectName(_fromUtf8("verticalLayout_7"))
 
-		spacerItem21 = QtGui.QSpacerItem(0, 7, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Fixed)
-		self.verticalLayout_7.addItem(spacerItem21)
+		spacerItem22 = QtGui.QSpacerItem(0, 7, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Fixed)
+		self.verticalLayout_7.addItem(spacerItem22)
 
 		self.gridCombo = GridSelectCombo(self.titleWidget)
 		self.gridCombo.setMinimumSize(QtCore.QSize(165, 0))
@@ -2149,8 +2152,8 @@ class Ui_Form(object):
 		self.horizontalLayout_5.addWidget(self.label_length)
 		self.horizontalLayout_11.addWidget(self.titleWidget)
 
-		spacerItem22 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_11.addItem(spacerItem22)
+		spacerItem23 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_11.addItem(spacerItem23)
 		self.verticalLayout_15.addLayout(self.horizontalLayout_11)
 		self.verticalLayout_5.addWidget(self.stupidStuff)
 		self.horizontalLayout_8.addWidget(self.mainFrame_shotList)
@@ -2161,7 +2164,7 @@ class Ui_Form(object):
 		self.actionSetFocus_anim.setObjectName(_fromUtf8("actionSetFocus_anim"))
 
 		self.retranslateUi(Form)
-		self.tabWidget.setCurrentIndex(2)
+		self.tabWidget.setCurrentIndex(0)
 		self.selectCombo_set.setCurrentIndex(0)
 		self.selectCombo_setprop.setCurrentIndex(0)
 		self.f_time_of_day.setCurrentIndex(0)
@@ -2319,13 +2322,13 @@ class Ui_Form(object):
 		self.f_vfx_rigremoval.setText(_translate("Form", "Rig Rem", None))
 		self.f_vfx_roto.setText(_translate("Form", "Roto", None))
 		self.f_vfx_tracking.setText(_translate("Form", "Tracking", None))
-		self.f_vfx_prep.setText(_translate("Form", "Prep", None))
+		self.f_vfx_mattepainting.setText(_translate("Form", "Mattepaint", None))
 		self.f_vfx_deflicker.setText(_translate("Form", "Deflick", None))
 		self.f_vfx_5k.setText(_translate("Form", "5k", None))
 		self.f_vfx_cg.setText(_translate("Form", "CG", None))
 		self.f_vfx_comp.setText(_translate("Form", "Comp", None))
 		self.f_vfx_backdrop.setText(_translate("Form", "Backdrop", None))
-		self.f_vfx_mattepainting.setText(_translate("Form", "Mattepaint", None))
+		self.f_vfx_prep.setText(_translate("Form", "Prep", None))
 		self.f_sm_mattepaint.setItemText(1, _translate("Form", "Good Painting", None))
 		self.f_sm_mattepaint.setItemText(2, _translate("Form", "Bad Painting", None))
 		self.f_sm_mattepaint.setItemText(3, _translate("Form", "Ugly Painting", None))

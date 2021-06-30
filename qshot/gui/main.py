@@ -336,16 +336,21 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		# TODO: Move to PageLayout or something
 		self._log.debug('')
 		page_layout = self.pageManager.currentPage().GUI.page_layout
-		showhide = not self.parts_of_gui_hidden
+		hidden = getattr(self, 'parts_of_gui_hidden', False)
+		showhide = not hidden
 
 		for name in ('centerSplitter_bottomContentWidget', 'mainSplitter_contentRight'):
 			widget = page_layout[name]
 			if widget:
-				if self.parts_of_gui_hidden:
+				if hidden:
 					widget.show()
 				else:
 					widget.hide()
-		self.parts_of_gui_hidden = not self.parts_of_gui_hidden
+		self.parts_of_gui_hidden = not hidden
+		if self.parts_of_gui_hidden:
+			self.showPopupThing('Panels hidden. Press | to show them again')
+		else:
+			self.hidePopupThing()
 
 	#@qshot.catch_errors
 	def setFontSize(self, x='', processEvents=True):

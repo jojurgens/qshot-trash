@@ -829,10 +829,16 @@ def find_dupe_tasks(app=None, project_ids=None):
 	if _DEBUG_RAISE_ON_ALL:
 		raise MaintenanceError('find_dupe_tasks')
 
+	#tasks = m.Task.find(m.Task.id.in_([219207L, 219208L]))
+	#print('\n'.join(['{id}: {code} ({status})'.format(**t.DATA) for t in tasks]))
+	#notes0 = tasks[0].notes
+	#notes1 = tasks[1].notes
+	tasks[0].notes = []
 
 def _commit():
 	m.Project.commit()
 
 
 if __name__=='__main__':
-	task_set_thumbnail_asset({'code': 'kardemommeby', 'id': 1008})
+	#task_set_thumbnail_asset({'code': 'kardemommeby', 'id': 1008})
+	find_dupe_tasks()
