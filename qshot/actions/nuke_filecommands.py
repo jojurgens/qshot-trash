@@ -1,4 +1,5 @@
 from __future__ import print_function
+import os
 import qshot
 from qshot.qt import QtGui,QtCore,Qt
 import qshot.qt.qthelpers as qth
@@ -19,7 +20,8 @@ class NukeActions(QtCore.QObject):
 
 	_nukeVersions = [
 		('12.1v1', False, False), ('12.1v1', True, False), ('12.1v1', False, True),
-		('11.3',   False, False), ('11.3',   True, False), ('11.3',   False, True)]
+		#('11.3',   False, False), ('11.3',   True, False), ('11.3',   False, True)
+	]
 	_nukeVersions_11 = [
 	                (11,False, False), (11,True,False), (11,False,True)
 	                ]
@@ -38,7 +40,9 @@ class NukeActions(QtCore.QObject):
 	@qshot.catch_errors
 	def refresh(self, entities):
 		entity = entities[0]
-		self.stopMotion = entity['project']['technique'] == 'Stop Motion'
+		project = entity['project']
+		self.stopMotion = (project['technique'] == 'Stop Motion'
+						   and project['code'] != qshot.KARDEMOMMEBY)
 		if entity['entity_type']=='Cut': # CutPage hack 38292
 			entity = entity['shot']
 		if entity['entity_type'] == 'Shot':
@@ -60,7 +64,7 @@ class NukeActions(QtCore.QObject):
 		self.comp_files, self.cleanup_files, self.geotrack_files = [], [], []
 
 		import qshot.projectpaths.projectpaths as prp
-		paths = prp.ProjectPaths(project=self.first_shot['project'],
+		paths = prp.ProjectPaths(project='project',
 	                             seqname=self.first_shot['seqname'],
 	                             shotname=self.first_shot['code'])
 		self.paths = {'comp_dir': paths['compdir'],
@@ -88,6 +92,10 @@ class NukeActions(QtCore.QObject):
 		else:
 			self._createOrLaunchCompActions()
 		self.menu.addSeparator()
+		if self.first_shot['project']['code']=='kardemommeby':
+			qth.makeAction(self.menu, 'Submit Slap Comp',
+						   self.submitSlapComp,
+						   icon=qicons.qshot.slap.QIcon)
 		self.menu.addSeparator()
 		self._folderActions()
 		self.menu.addSeparator()
@@ -167,11 +175,11 @@ class NukeActions(QtCore.QObject):
 	                   lambda *x: _open_commands('open_comp_outdir', self.paths),
 	                   icon = qicons.folders.folder_imseq,
 	                   enabled = self.paths['output_comp_root'].exists())
-		if self.stopMotion:
-			qth.makeAction(menu, "Open Plate Folder",
-			               lambda *x: _open_commands('open_platedir', self.paths),
-			               icon = qicons.folders.folder_imseq,
-			               enabled = self.paths['plate_dir'].parent.parent.exists())
+		##if self.stopMotion: old sm
+		##	qth.makeAction(menu, "Open Plate Folder",
+		##	               lambda *x: _open_commands('open_platedir', self.paths),
+		##	               icon = qicons.folders.folder_imseq,
+		##	               enabled = self.paths['plate_dir'].parent.parent.exists())
 
 		if self.parent_menu_entity_type=='Task':
 			scene_dir_exists = True
@@ -243,6 +251,11 @@ class NukeActions(QtCore.QObject):
 	def copyFolderPath(self, files):
 		clipboard = QtGui.QApplication.clipboard()
 		clipboard.setText(files[-1])
+
+	def submitSlapComp(self):
+		import qshot.actions.run_script as acrun
+		acrun.submit_slapcomp(self.first_shot['projectname'],
+							  [s['code'] for s in self.shots])
 
 
 

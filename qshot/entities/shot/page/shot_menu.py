@@ -29,6 +29,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def add_items(self):
 		self._log.debug('')
+		project = self.first.sourcedata['project']
 		is_shot = self.first.sourcedata['entity_type']=='Shot' # not Cut or something - CutPage hack 38292
 		isSubTab = self.parentPage.gui.isSubTab()
 		isInSlatePage = (is_shot and isSubTab
@@ -36,7 +37,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 							  and self.parentPage.HACKSHIT_EntityTabWidget_Page.page_type=='Slate'))
 		self.addSeparator()
 		if is_shot:
-			if self.first.sourcedata['projectname']==qshot.KARDEMOMMEBY:
+			if project['code']==qshot.KARDEMOMMEBY:
 				self.makeAction("Show Slate%s" % ('s' if len(self.selected)>1 else ''),
 								self.jumpToSlate,
 								icon = qicons.arrow.thin_left_12)
@@ -53,7 +54,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			                tooltip = qhelp.play_neighbors,
 			                enabled = len(self.selectedEntities())==1)
 
-		stopMotion = self.first.sourcedata['project'].get('technique').lower()=='stop motion'
+		stopMotion = (project.get('technique').lower()=='stop motion'
+					  and project['code']!=qshot.KARDEMOMMEBY)
 		if stopMotion and self.parentPage.page_type=='Shot':
 			self.addSeparator()
 			shot_actions._create_take_action(self)
@@ -82,7 +84,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			self.addSeparator()
 			editMenu = self.addActions_editShot()
 			editMenu.addSeparator()
-			if self._menuSelectedEntities()[0]['projectname'] == 'solan3': # dbconfig
+			if project['code'] == 'solan3': # dbconfig
 				makeAction(editMenu, "Move to Purgatory",
 					       self.purge,
 					       qicons.actions.kill,

@@ -112,6 +112,14 @@ def kill_database_connections(instakill=False):
 	           % (qshot.PACKAGE_ROOT, instakill))
 	_run(command, True)
 
+def submit_slapcomp(projectname, shotnames):
+	if isinstance(shotnames, (list, tuple)):
+		shotnames = ' '.join(shotnames)
+	script = r'S:\pipeline\qscripts\qcache\qcache-dev\qcache\submit\submiters\submitSlapComp.py'
+	command = (r'C:\Python27\python.exe %s %s %s'
+			   % (script, projectname, shotnames))
+	_run(command, start=True)
+
 
 def _run(command, start=False):
 	command = os.path.normpath(command)
