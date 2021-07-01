@@ -307,22 +307,16 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 		source = _SourcePath(version['path_fullres'], '_add_shot > fullres')
 
 	else:
-		if (version['path_movie'] 
-		    and (OPTIONS['prioritize_mov'] 
+		if (version['path_movie']
+		    and (OPTIONS['prioritize_mov']
 		         or not version['path_proxy'])):
+
 			force_imgseq = False
 			if version['path_proxy']:
 				# If both imseq and movie on version, check date on both and use newest.
 				# This is just a temp fix while we're switching from img seq to mov based playback
-				if not version_path.is_this_shit_mov(version):
-					force_imgseq = False
-				##mov = Path(version['path_movie_resolved'])
-				##img = Path(version['path_proxy'])
-				##imgfiles = img.parent.files(['*.jpg', '*png'])
-				##if imgfiles:
-				##	newest = max([img.modified().datetime for img in imgfiles])
-				##	if newest > mov.modified().datetime:
-				##		force_imgseq = True
+				if not version_path._mov_is_newer(version):
+					force_imgseq = True
 
 			if force_imgseq:
 				source = _SourcePath(version['path_proxy'], '_add_shot > movie, but imgseq is newer')

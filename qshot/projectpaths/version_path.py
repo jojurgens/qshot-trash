@@ -132,7 +132,7 @@ def movie_path(version, subdir=''):
 					 version = version.code)
 	return _Path(path)
 
-def is_this_shit_mov(version):
+def _mov_is_newer(version):
 	"""
 	If both imseq and movie on version, check date on both and use newest.
 	This is just a temp fix while we're switching from img seq to mov based playback
@@ -143,10 +143,12 @@ def is_this_shit_mov(version):
 		return False
 	img = get_path(version, movie=False)
 
-	#mov = _Path(version['path_movie_resolved'])
-	#img = _Path(version['path_proxy']) #
+	if (version['newest'] and version['movie_date']
+		and version['newest'] > version['movie_date']):
+		return False
 
-	# Compare age of mov and proxy. Should we check fullres as well?
+	# Compare age of mov and proxy on disk. We gonna need a maintenance script to check this.
+	# Should we check fullres as well?
 	if img.parent: # yapraks bug
 		imgfiles = img.parent.files(['*.jpg', '*png'])
 		if imgfiles:
