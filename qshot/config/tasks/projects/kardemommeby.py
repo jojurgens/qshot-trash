@@ -158,7 +158,7 @@ PIPELINE_STEPS = _(
                           #'prodlight',
                           'preview',
                           'render',
-                          #'slap',
+                          'slap',
                          'comp'
                          ),
               Sequence = (#'editorial',
@@ -181,7 +181,7 @@ PIPELINE_STEPS = _(
                           #'prodlight',
                           'preview',
                           'render',
-                          #'slap',
+                          'slap',
                          'comp'
                           ),
               ),
