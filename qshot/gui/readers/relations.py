@@ -147,8 +147,8 @@ if 1:
 			result = find_project(filters, query_name=query_name, map_entity=True)
 
 		# TASK
-		elif entity_type=='Task':
-			result = read3.find_tasks(filters, limit=limit, query_name=query_name)
+##		elif entity_type=='Task':
+##			result = read3.find_tasks(filters, limit=limit, query_name=query_name)
 
 		# ASSETFILE
 		elif entity_type==qshot.constants.GALLERY:
