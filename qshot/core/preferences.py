@@ -67,6 +67,17 @@ class Preferences(object):
 
 		self._apply_defaults(self.__dict__, preference_defaults)
 
+		if self._settings._saved_settings.get('last_version_used') != qshot.__version__.split(' ')[0]:
+			self._force_restore_settings_hack()
+		self.last_version_used = qshot.__version__.split(' ')[0]
+
+	def _force_restore_settings_hack(self):
+		for k, entry in self.children.items():
+			if 'NO_PROJECT/MyTasks-page' in k and '/grd' in k:
+				entry['columnsHidden'] = []
+				entry['columnsVisible'] = []
+
+
 	def _apply_defaults(self, prefs, defaults):
 		for k, v in viewitems(defaults):
 			if isinstance(v, dict):
