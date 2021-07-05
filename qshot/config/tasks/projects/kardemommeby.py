@@ -1,5 +1,5 @@
 """
-To modify the statuses for a step, replace STATUS_ASSET[:] or STATUS_SHOT[:]
+To modify the _statuses for a step, replace STATUS_ASSET[:] or STATUS_SHOT[:]
 with a custom list of task. Check that it looks okay in Qwshot, then mail the list to Jo
 
 For example
@@ -9,10 +9,65 @@ For example
                          texture = STATUS_ASSET[:],
 """
 from __future__ import print_function
-
-from qshot.lib.dicts import sdict, odict
+from qshot.lib.dicts import sdict
 _ = sdict
 # ------------------------------------------------------------------------------
+
+PIPELINE_STEPS = _(
+    steps = _(Asset    = ['design',
+                          'model',
+                          'scan',
+                          'look',
+                          'lynx',
+                          'cloth',
+                          'groom',
+                          'shapes',
+                          'assfx',
+                          'rig',
+                          'setdress',
+                          ],
+              Shot     = ['editorial',
+                          'animatic',
+                          'previz',
+                          'cache_previz',
+                          'shoot',
+                          'plate',
+                          'prep',
+                          'block',
+                          'anim',
+                          'cache_anim',
+                          'assetsim',
+                          'vfx',
+                          'light',
+                          'shadow',
+                          'preview',
+                          'render',
+                          'slap',
+                          'comp'
+                         ],
+              Sequence = ['animatic',
+                          'previz',
+                          'cache_previz',
+                          'shoot',
+                          'plate',
+                          'prep',
+                          'block',
+                          'anim',
+                          'cache_anim',
+                          'assetsim',
+                          'vfx',
+                          'light',
+                          'preview',
+                          'render',
+                          'slap',
+                         'comp'
+                          ],
+              ),
+    status = _(Task = _())
+    )
+_seqsteps = PIPELINE_STEPS.steps.Sequence = PIPELINE_STEPS.steps.Shot[:]
+for _st in ('editorial', 'shadow'):
+    _seqsteps.pop(_seqsteps.index(_st))
 
 
 STATUS_ASSET = ['wtg',   # Not Ready
@@ -49,153 +104,30 @@ STATUS_SHOT = ['wtg', # Not Ready
                'omt'  # Omit
                ]
 
+_statuses = PIPELINE_STEPS.status.Task
+for _st in PIPELINE_STEPS.steps.Asset:
+    _statuses[_st] = STATUS_ASSET[:]
+for _st in PIPELINE_STEPS.steps.Shot + PIPELINE_STEPS.steps.Sequence:
+    _statuses[_st] = STATUS_SHOT[:]
 
-TASK_STATUS  = _(
-    design   = STATUS_ASSET[:],
-    model    = STATUS_ASSET[:],
-    #texture  = STATUS_ASSET[:],
-    look     = STATUS_ASSET[:],
-    fur      = STATUS_ASSET[:],
-    shapes   = STATUS_ASSET[:],
-    setdress = STATUS_ASSET[:],
-    default  = STATUS_ASSET[:],
-    rig      = STATUS_ASSET[:],
-    #stbrd_1 = STATUS_ASSET[:],
-    #edit_1  = STATUS_ASSET[:],
 
-    #animatic = ['rdy','ip','rej','apr','fin','hld','omt'],
-    #editorial= ['audio_error', 'edit_error', 'merge_shots','split_shots', 'rev','apr','rej'],
-    previz   = STATUS_SHOT[:],
-    #layout   = STATUS_SHOT[:],
-    block    = STATUS_SHOT[:],
-    anim     = STATUS_SHOT[:],
-    #water    = STATUS_SHOT[:],
-    cache_anim=STATUS_SHOT[:],
-    vfx      = STATUS_SHOT[:],
-    light    = STATUS_SHOT[:],
-    shadow   = STATUS_SHOT[:],
-    render   = STATUS_SHOT[:],
-    comp     = STATUS_SHOT[:],
-   )
-
-for x in ('tchk','tfix'):
-    TASK_STATUS.design.pop(TASK_STATUS.design.index(x))
-
-# Add some custom statuses
-statuses = TASK_STATUS
-index = statuses['light'].index('view') # index = position in list to insert
-#statuses['light'].pop(index)
-statuses['light'].insert(index, 'prv_ip')
-statuses['light'].insert(index+1, 'prv_fin')
-
-index = statuses['cache_anim'].index('view') # index = position in list to insert
-statuses['cache_anim'].insert(index, 'pend')
-statuses['cache_anim'].insert(index+1, 'run')
-
-##index = statuses['water'].index('view') # index = position in list to insert
-##statuses['water'].insert(index, 'pend')
-##statuses['water'].insert(index+1, 'run')
-
-index = statuses['render'].index('view') # index = position in list to insert
-statuses['render'].insert(index, 'pend')
-statuses['render'].insert(index+1, 'started')
-statuses['render'].insert(index+2, 'run')
-statuses['render'].insert(-4, 'redo')
-statuses['render'].pop(statuses['render'].index('ip'))
-
-statuses['preview'] = statuses['render'][:]
-statuses['slap'] = ['wtg',
-                    'rdy',
-                    'smhld',
-                    'pend',
-                    'started',
-                    'run',
-                    'view',
-                    'rev',
-                    'apr',
-                    'rej',
-                    'tchk',
-                    'tfix',
-                    'fin',
-                    'omt'
-                    ]
-
-#statuses['water'].insert(-3, 'redo')
-statuses['comp'].insert(-4, 'redo')
-
-del(statuses)
-PIPELINE_STEPS = _(
-    steps = _(Asset    = ('design',
-                          'model',
-                          'scan',
-                          'look',
-                          'lynx',
-                          'cloth',
-                          'groom',
-                          'shapes',
-                          'assfx',
-                          'rig',
-                          'setdress',
-                          ),
-              Shot     = ('editorial',
-                          'animatic',
-                          'previz',
-                          'cache_previz',
-                          'shoot',
-                          'plate',
-                          'prep',
-                          'block',
-                          'anim',
-                          'cache_anim',
-                          'assetsim',
-                          #'clothsim',
-                          #'hairsim',
-                          'vfx',
-                          #'prep',
-                          #'colkey',
-                          'light',
-                          'shadow',
-                          #'prodlight',
-                          'preview',
-                          'render',
-                          #'slap',
-                         'comp'
-                         ),
-              Sequence = (#'editorial',
-                          'animatic',
-                          'previz',
-                          'cache_previz',
-                          'shoot',
-                          'plate',
-                          'prep',
-                          'block',
-                          'anim',
-                          'cache_anim',
-                          'assetsim',
-                          #'clothsim',
-                          #'hairsim',
-                          'vfx',
-                          #'prep',
-                          #'colkey',
-                          'light',
-                          #'prodlight',
-                          'preview',
-                          'render',
-                          #'slap',
-                         'comp'
-                          ),
-              ),
-    status = _(Task = TASK_STATUS)
-    )
-PIPELINE_STEPS
+# Steps that wil have statuses from Deadline
+for _st in ('cache_anim', 'assetsim', 'vfx', 'preview', 'render', 'comp'):
+    index = _statuses[_st].index('view') # index = position in list to insert
+    _statuses[_st].insert(index, 'pend')
+    _statuses[_st].insert(index+1, 'started')
+    _statuses[_st].insert(index+2, 'run')
+    _statuses[_st].insert(-4, 'resubmit')
+    #if _st in 'comp'
+    #_statuses[_st].pop(_statuses[_st].index('ip'))
 
 if __name__=='__main__':
     print('STATUS_ASSET')
     print(STATUS_ASSET)
 
-    print('\nTASK_STATUS (not including steps with default statuses)')
-    for k,v in TASK_STATUS.items():
-        print(k.ljust(10), v)
+    print('\nTASK_STATUS (not including steps with default _statuses)')
+    for _k, v in _statuses.items():
+        print(_k.ljust(10), v)
 
     print('\nPIPELINE_STEPS - shot')
     print(PIPELINE_STEPS['steps']['Shot'])
@@ -203,4 +135,9 @@ if __name__=='__main__':
     print('\nPIPELINE_STEPS - asset')
     print(PIPELINE_STEPS['steps']['Asset'])
 
+    PIPELINE_STEPS.status = {'Task': PIPELINE_STEPS.status.Task.__dict__}
+    PIPELINE_STEPS.steps =  {k:v for k, v in PIPELINE_STEPS.steps.items()}
+    PIPELINE_STEPS =  {k:v for k, v in PIPELINE_STEPS.items()}
+    import pprint
+    pprint.pprint(PIPELINE_STEPS)
 
