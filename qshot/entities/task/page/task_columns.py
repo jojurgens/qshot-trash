@@ -1,7 +1,7 @@
 from __future__ import print_function
 import os, sys
 import qshot
-from qshot import api
+from qshot import api, constants as c
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 from qshot.qt.color import Color2
@@ -44,21 +44,21 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 																	'hidden': qclock}),
 			('custom_task',  '',             'bool',       True,   {'hidden':True}),
 
-			('bid_days',     'Bid',          'float',      True,   {'hidden': qclock, 'cellDelegateClass': FunkyDelegate}),
+			('bid_days',     'Bid',          'float',      True,   {'hidden': qclock, 'dataSetter': roundedFloatSetter}),
 			('days_adjust',  'Adjust',       'float',      True,   {'hidden': True}),
 			# Disabled until updated for QClock:
 
-			('worked1_days', 'Worked\n(Ttrptx)',       'float',      True,   {'dataSetter': roundedFloatSetter, 'hidden': True, 'columnGroup': 'Hours debug'}),
-			('remain1_days', 'Remain\n(Ttrptx)',       'float',      True,   {'dataSetter': roundedFloatSetter, 'hidden': True, 'columnGroup': 'Hours debug'}),
+			('worked1_days', 'Worked\n(Ttrptx)',  'float', True,   {'dataSetter': roundedFloatSetter, 'hidden': True, 'columnGroup': 'Hours debug'}),
+			('remain1_days', 'Remain\n(Ttrptx)',  'float', True,   {'dataSetter': roundedFloatSetter, 'hidden': True, 'columnGroup': 'Hours debug'}),
 
-			('worked2_days',  'Worked\n(Qore)',        'float',      True,   {'dataSetter': roundedFloatSetter, 'hidden': True, 'columnGroup': 'Hours debug'}),
-			('remain2_days',  'Remain\n(Qore)',        'float',      True,   {'dataSetter': roundedFloatSetter, 'hidden': True, 'columnGroup': 'Hours debug'}),
+			('worked2_days',  'Worked\n(Qore)',   'float', True,   {'dataSetter': roundedFloatSetter, 'hidden': True, 'columnGroup': 'Hours debug'}),
+			('remain2_days',  'Remain\n(Qore)',   'float', True,   {'dataSetter': roundedFloatSetter, 'hidden': True, 'columnGroup': 'Hours debug'}),
 
-			('worked_total_days', 'Worked',            'float',      True,   {'dataSetter': roundedFloatSetter}),
-			('remain_total_days', 'Remain',            'float',      True,   {'dataSetter': roundedFloatSetter}),
+			(c.TASK_WORKED,   'Worked',           'float', True,   {'dataSetter': roundedFloatSetter}),
+			(c.TASK_REMAIN,   'Remain',           'float', True,   {'dataSetter': roundedFloatSetter}),
 
-			('status_changed_by', '',                  'str',        False,  {'hidden':qclock}),
-			('status_changed',    '',                  'date',       False,  {'hidden':qclock, 'width':75}),
+			('status_changed_by', '',             'str',   False,  {'hidden':qclock}),
+			('status_changed',    '',             'date',  False,  {'hidden':qclock, 'width':75}),
 
 		]
 		##('start_date',    '',       'datetime',        False,
@@ -90,7 +90,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		#                                                            'yet_another_color_config': Color2([72,63,77])})
 		#	])
 		##('int1',      'Ms Unique Id', 'int',       True,    {'columnGroup':'Auditing', 'hidden': True}),
-
 		return columnConfig
 
 	def getSettingsData(self, *x):
@@ -120,7 +119,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 									'updated_at': 64,
 									'updated_by_str': 75,
 									'usernames': 65,
-									'worked': 36}}
+									c.TASK_WORKED: 36}}
 		if self.gridConfig.get('showingInQClock', False):
 			settings['defaultColumnWidths'].update({' ': 30,
 													'bid_days': 31,
@@ -131,7 +130,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 													'status': 27,
 													'step': 74,
 													'thumbnail': 77,
-													'worked': 37})
+													c.TASK_WORKED: 37})
 		return settings
 
 	def _remaining2_getter(self, itemX, rowObjectX, colConfigX, rowDataX):
@@ -142,53 +141,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		else:
 			data['display'] = data['sort'] = str(data['value'])
 		return data
-
-
-##class TaskDemoColumn(entity_columns.EntityTypeColumn):
-##	_steps_by_entity_type = {}
-##	_steps = {}
-##
-##	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
-##		col = colConfigX.code
-##		step = rowDataX['step']
-##		if step not in self._steps:
-##			# This is a bit of a pain when dealing with steps with the
-##			# SAME name on different entity types
-##			self._getStep(rowDataX.get('link_type', rowDataX['entity_type']), step, rowDataX)
-##		return self._steps[step]
-##
-##	def _getStep(self, entity_type, step, rowDataX):
-##		if entity_type not in self._steps_by_entity_type:
-##			steps = config_tasks.get_steps(entity_type)
-##			self._steps_by_entity_type[entity_type] = dict((st.code, st) for st in steps)
-##		steps = self._steps_by_entity_type[entity_type]
-##
-##		if rowDataX['link_type'] in ('Sequence', 'Shot') and 'cache' in rowDataX['step']:
-##			code = '_'.join(rowDataX['code'].split('_')[:2])
-##		else:
-##			code = '_'.join(rowDataX['code'].split('_')[:-1])
-##
-##		if step not in steps:
-##			self._steps[step] = {
-##		        'value': step,
-##		        'display': code + '\n' + step.capitalize(),
-##		        'sort': 'zzzZZZzzz',
-##		        'groupSort': 'zzzZZZzzz',
-##		        'pixmap': None,
-##		        'hello': '0fale1'
-##		    }
-##		else:
-##			cnf = steps[step]
-##			print('TaskStepColumn', cnf.weight, cnf.name)
-##			self._steps[cnf.code] = {
-##		        'value': cnf.code,
-##		        'display': code + '\n' + step.capitalize(),
-##		        'sort': cnf.weight,
-##		        #'groupSort': '%06d' % cnf.weight,
-##		        'pixmap': cnf.icon.QPixmap,
-##		        'hello': 'k93ued'
-##				}
-##		return self._steps[step]
 
 class TaskStepColumn(qgrid_columns.Column):
 	_defaults = {
