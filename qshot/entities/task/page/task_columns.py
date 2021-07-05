@@ -1,7 +1,7 @@
 from __future__ import print_function
 import os, sys
 import qshot
-from qshot import api, QCLOCK_HACK
+from qshot import api
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 from qshot.qt.color import Color2
@@ -16,11 +16,11 @@ from qshot.entities.version.page.version_cell import VersionColumn, VersionError
 import qshot.entities.task.page.task_menu as task_menu
 import qshot.entities.task.page.task_summary as task_summary
 
-
 class ColumnConfig(qgrid_columns.ColumnConfig2):
 	entity_type = 'Task'
 	def getColumnsData(self):
 		gridConfig = self.gridConfig
+		qclock = gridConfig.get('showingInQClock', False)
 
 		columnConfig = [
 			('hack',         '.',            'str',        False,   {'hidden':True, 'private':True}),
@@ -35,24 +35,30 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('shot_id',      '',             'int',        False,   {'columnGroup':'Auditing', 'hidden': True}),
 			('_metadata',    'Data',         'str',        True,    {'columnGroup':'Auditing', 'hidden': True}),
 			('sequence_id',  '',             'id',         False,   {'hidden': True}),
-			TaskCodeColumn('code', 'Name', gridConfig=gridConfig, textColor=(28, 197, 89), hidden=QCLOCK_HACK),
+			TaskCodeColumn('code', 'Name', gridConfig=gridConfig, textColor=(28, 197, 89), hidden=qclock),
 			StatusColumn(cellContextMenu=task_menu.TaskStatusMenu),
 			('usernames',    'Artist',       'str',        True,   {'cellContextMenu': task_menu.TaskUserMenu,
 																	'showMenuOnDoubleClick': True,
-																	'hidden': QCLOCK_HACK}),
+																	'hidden': qclock}),
 			('priority',     '',             'int',        True,   {'cellDelegateClass': entity_columns.PriorityDelegate,
-																	'hidden': QCLOCK_HACK}),
+																	'hidden': qclock}),
 			('custom_task',  '',             'bool',       True,   {'hidden':True}),
 
-			('bid_days',     'Bid',          'float',      True,   {'hidden': QCLOCK_HACK, 'cellDelegateClass': FunkyDelegate}),
-			('days_adjust',  'Adjust',       'float',      True,   {'hidden': QCLOCK_HACK, }),
+			('bid_days',     'Bid',          'float',      True,   {'hidden': qclock, 'cellDelegateClass': FunkyDelegate}),
+			('days_adjust',  'Adjust',       'float',      True,   {'hidden': True}),
 			# Disabled until updated for QClock:
-			#('worked',       'Worked',       'float',      True,   {'hidden': QCLOCK_HACK, }),
-			#('remaining',    'Remain',       'float',      True,   {'hidden': QCLOCK_HACK, 'cellDelegateClass': FunkyDelegate}),
 
-			('status_changed_by', '',        'str',        False,  {'hidden':QCLOCK_HACK}),
-			('status_changed',    '',        'date',       False,  {'hidden':QCLOCK_HACK, 'width':75}),
-			('clock',          '   ',        'text',       False,  {'hidden':not QCLOCK_HACK, 'private': not QCLOCK_HACK, 'width':20}),
+			('worked1_days', 'Worked\n(Ttrptx)',       'float',      True,   {'dataSetter': roundedFloatSetter, 'hidden': True, 'columnGroup': 'Hours debug'}),
+			('remain1_days', 'Remain\n(Ttrptx)',       'float',      True,   {'dataSetter': roundedFloatSetter, 'hidden': True, 'columnGroup': 'Hours debug'}),
+
+			('worked2_days',  'Worked\n(Qore)',        'float',      True,   {'dataSetter': roundedFloatSetter, 'hidden': True, 'columnGroup': 'Hours debug'}),
+			('remain2_days',  'Remain\n(Qore)',        'float',      True,   {'dataSetter': roundedFloatSetter, 'hidden': True, 'columnGroup': 'Hours debug'}),
+
+			('worked_total_days', 'Worked',            'float',      True,   {'dataSetter': roundedFloatSetter}),
+			('remain_total_days', 'Remain',            'float',      True,   {'dataSetter': roundedFloatSetter}),
+
+			('status_changed_by', '',                  'str',        False,  {'hidden':qclock}),
+			('status_changed',    '',                  'date',       False,  {'hidden':qclock, 'width':75}),
 
 		]
 		##('start_date',    '',       'datetime',        False,
@@ -115,7 +121,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 									'updated_by_str': 75,
 									'usernames': 65,
 									'worked': 36}}
-		if QCLOCK_HACK:
+		if self.gridConfig.get('showingInQClock', False):
 			settings['defaultColumnWidths'].update({' ': 30,
 													'bid_days': 31,
 													'custom_task': 683,
@@ -469,7 +475,10 @@ class FunkyDelegate(dlg.BaseDelegate):
 					value = None
 			else:
 				value = None
-		text = '' if value in ('', None, 0) else str(value)
+		else:
+			value = rowDataX[col]
+
+		text = '' if value in ('', None, 0) else '{:.1f}'.format(value)
 
 		paintRect = QtCore.QRect(rect.x() + 2 + marginLeft,
 								 rect.y() + 2,
@@ -479,3 +488,16 @@ class FunkyDelegate(dlg.BaseDelegate):
 		painter.drawText(paintRect, vertical_align | horizontal_align, text)
 
 		painter.restore()
+
+
+def roundedFloatSetter(itemX, rowObjectX, colConfigX, rowDataX):
+	value = rowDataX[colConfigX.code]
+	value_display = '' if value in ('', None, 0) else '{:.2f}'.format(value)
+	entry = {
+		'value':   value,
+		'display': value_display,
+		'group':   value_display,
+		'sort':    value or -666,
+		'hello':   '233kdid'
+	}
+	return entry
