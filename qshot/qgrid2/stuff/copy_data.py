@@ -130,8 +130,10 @@ class ColumnsDialog(QtGui.QDialog):
 				lay2.addItem(QtGui.QSpacerItem(1, 1,
 			                                   QtGui.QSizePolicy.Expanding,
 			                                   QtGui.QSizePolicy.Fixed))
-	def _emitChangedSelection(self, columnEntries):
-		self.changedSelection.emit(self.selectedRows.isChecked(), columnEntries)
+
+	def _emitChangedSelection(self, columnEntries=None):
+		self.changedSelection.emit(self.selectedRows.isChecked(),
+								   columnEntries or self.listWidget.selectedData())
 
 	def _onTextChanged(self, text):
 		text = text.split(',')
