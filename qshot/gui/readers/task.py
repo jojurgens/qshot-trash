@@ -56,14 +56,13 @@ import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 import qshot.config.tasks as config_tasks
 import qshot.reader_new as read3
-
 from qshot import loggers
 PRTIME= loggers.print_timing
 
 _NO_VALUE = qshot._NO_VALUE
 import qshot.config.dbconfig as dconf
 if 1:
-	def GET_FUCKSHIT(entity_type, project, filters,
+	def __GET_FUCKSHIT(entity_type, project, filters,
 	                 step = '',
 	                 limit = None,
 	                 caller = '',
@@ -186,7 +185,7 @@ if 1:
 
 		return result
 
-def get_fmhours_normalized(filters):
+def __get_fmhours_normalized(filters):
 	for clause in filters.get('conditions', {}).get('conditions', []):
 		filtrs = clause['conditions']
 		for shitfuck in filtrs:
@@ -218,7 +217,7 @@ def get_fmhours_normalized(filters):
 	return hours
 
 
-def get_dbconfig(filters):
+def __get_dbconfig(filters):
 	query = 'SELECT * FROM Config WHERE retired=0'
 	predicates = []
 	if filters and filters.get('text'):
@@ -236,8 +235,7 @@ def get_dbconfig(filters):
 		d['entity_type'] = 'Config'
 	return data
 
-
-def get_seqnames(project, task_status='',
+def __get_seqnames(project, task_status='',
                  order_by='code', show_omit=False):
 	# only used by SeqListWidget.fetchSequences()
 	#sqh.replace_sessions(caller='get_seqnames') # reconnect before fetching seqnames
@@ -288,37 +286,51 @@ def get_seqnames(project, task_status='',
 		#q['project'] = project
 	return seqs
 
-if __name__=='__main__':
-	get_seqnames({'id': 1003})
 
-
+def __x__________________________________________________________________(x): x
 
 
 def find_tasks(filters, limit=None, query_name=''):
 	"""Used by task page"""
-	import qshot.sql.base as base
-	import qshot.api.project as api_project
 
 	filters = {'conditions': filters['conditions'],
 		       'dates':       filters.get('dates'),
 		       'text_search': filters.get('text_search')}
 
-	result = api._gui_find('Task',
-	                       caller='Main Grid.load',
-	                       query_name=query_name,
-	                       **filters)
-
+	tasks = api._gui_find('Task',
+	                      caller='reader.find_tasks',
+	                      query_name=query_name,
+	                      **filters)
 	if CONFIG.TASK_LIMIT_BANG:
-		if limit and result.count > limit: # ugly
-			result.limit(limit) # gonna fail, fix later
-			result._queryset.query.count()
-
+		if limit and taskquery.count > limit:
+			taskquery.count.limit(limit)
+			taskquery.count._queryset.query.count()
 	tm = time.time()
-	import datetime
-	from qshot import Path
-	tasks = result.execute()
-	#print 'find_tasks: execute %s sec #378383', round(time.time()-tm, 3)
-	return result
+
+	if tasks:
+		tasks_by_linktype = {}
+		for t in tasks:
+			ltyp = t['link_type']
+			tasks_by_linktype.setdefault(ltyp, [])
+			tasks_by_linktype[ltyp].append(t)
+
+		for ltyp, tasks_of_type in tasks_by_linktype.items():
+			if ltyp == 'stupid_tasknote_hack':
+				taskworks = {}
+			elif ltyp == 'Shot':
+				taskworks = {}
+			else:
+				taskworks = _get_taskworks(ltyp, tasks_of_type)
+
+			for t in tasks_of_type:
+				taskworks_for_this_task = taskworks.get(t['id'], [])
+				#if ltyp == 'Shot':
+				merged = _merge_qore_triptex_hours(t, taskworks_for_this_task)
+				#else:
+				#	merged = _merge_qore_triptex_hours(t, taskworks_for_this_task)
+				t.update(merged)
+
+	return tasks
 
 # unittest 78393
 # Called by _TaskMixin.fetch_tasks
@@ -414,19 +426,8 @@ def _fetch_linked_tasks(link_type,
 	#	for e in entity_list:
 	#		e['']
     #
-	if tasks:
-		if link_type in ('Sequence', 'Asset'):
-			taskwork_query = ('SELECT id, hours, comment, username, date, task_id'
-							  ' FROM TaskWork WHERE task_id IN (%s)'
-							  %  ', '.join([str(t['id']) for t in tasks]))
-			taskworklist = api.execute_query(taskwork_query,
-											 query_name = 'q::reader._fetch_linked_tasks #32627')
-			taskworks = {}
-			for tw in taskworklist:
-				taskworks.setdefault(tw['task_id'], [])
-				taskworks[tw['task_id']].append(tw)
-		else:
-			shots_seqs, taskworks = _get_seqs_shots(tasks)
+		if tasks:
+			taskworks, shots_seqs = _get_taskworks(link_type, tasks)
 
 	entity_list = dict((x['id'],x) for x in entity_list)
 	for t in tasks:
@@ -460,7 +461,7 @@ def _fetch_linked_tasks(link_type,
 				key = (sequence_id, t['step'])
 				task_timelogs = taskworks.get(key, [])
 
-			t.update(_merge_taskwork_data(t, task_timelogs))
+			t.update(_merge_qore_triptex_hours(t, task_timelogs))
 
 		#tasks_by_entity.setdefault(parent_entity['id'], [])
 		tasks_by_entity[parent_entity['id']].append(t)
@@ -485,7 +486,24 @@ def _fetch_linked_tasks(link_type,
 	return result
 
 
-def _get_seqs_shots(tasks):
+
+
+def _get_taskworks(link_type, tasks):
+	if link_type in ('Sequence', 'Asset'):
+		taskwork_query = 'SELECT id, hours, comment, username, date, task_id FROM TaskWork WHERE task_id IN (%s)' % ', '.join([ str(t['id']) for t in tasks ])
+		taskworklist = api.execute_query(taskwork_query, query_name='q::reader._fetch_linked_tasks #32627')
+		taskworks = {}
+		for tw in taskworklist:
+			taskworks.setdefault(tw['task_id'], [])
+			taskworks[tw['task_id']].append(tw)
+
+		return taskworks
+	else:
+		shots_seqs, taskworks = _get_seqshot_taskworks(tasks)
+		return (taskworks, shots_seqs)
+
+
+def _get_seqshot_taskworks(tasks):
 	# taskworks are linked to seqs, so we need an extra query here, damnit
 	steps = list(set(t['step'] for t in tasks))
 	shot_ids = list(set(t['shot_id'] for t in tasks))
@@ -524,38 +542,55 @@ def _get_seqs_shots(tasks):
 		key = (tl['sequence_id'], tl['step'])
 		taskworks.setdefault(key, [])
 		taskworks[key].append(tl)
-
 	return shots_seqs, taskworks
 
 
-def _merge_taskwork_data(t, task_timelogs):
-	worked1 = (t['worked'] or 0) * 7.5
-	if 1:#task_timelogs:
-		worked2 = sum([(tw['hours'] or 0) for tw in task_timelogs])
-		remain2_days = (t['bid_days'] or 0) + (t['days_adjust'] or 0) - ((worked1 + worked2) / 7.5)
-		values = {
-			'timelogs':     task_timelogs,
-			'worked1_hours': worked1,
-			'worked2_hours': worked2,
-			'worked1_days': worked1 / 7.5,
-			'worked2_days': worked2 / 7.5,
-			'worked_total_hours': worked1 + worked2,
-			'worked_total_days': (worked1 + worked2) / 7.5,
-			'remain_total_hours': remain2_days * 7.5,
-			'remain_total_days': remain2_days}
-	##else:
-	##	worked2 = worked1
-	##	remain2_days = (t['remaining'] or 0)# / 7.5
-	##	values = {
-	##		'timelogs':     task_timelogs,
-	##		'worked1_hours': worked1,
-	##		'worked2_hours': worked2,
-	##		'worked1_days': worked1 / 7.5,
-	##		'worked2_days': worked2 / 7.5,
-	##		'worked_total_hours': worked1 + worked2,
-	##		'worked_total_days': (worked1 + worked2) / 7.5,
-	##		'remain_total_hours': remain2_days * 7.5,
-	##		'remain_total_days': remain2_days}
+HRS_PER_DAY = 7.5
+def _merge_qore_triptex_hours(t, task_timelogs):
+	total_bid = t['bid_days'] or 0 + (t['days_adjust'] or 0)
+
+	# old tripletex `worked` is given in days FOR FUCKS SAKE
+	worked1_days = (t['worked'] or 0)
+	worked1_hours = worked1_days * HRS_PER_DAY # we need hours here for debug
+	remain1_days = total_bid - worked1_days # Just kill me now
+	remain1_hours = remain1_days / HRS_PER_DAY # Alas, this fucktard column is in days as well
+
+	if task_timelogs:
+		# While with the funcky new Arntzen system, we have hours - since we
+		# track hours, not days in Qore. Just too bad that idiot Jurgens
+		# decided to track work by days back on Knutsen 1
+		worked2_hours = sum([tw['hours'] or 0 for tw in task_timelogs ])
+		remain2_hours = (total_bid * HRS_PER_DAY) - worked2_hours
+	else:
+		worked2_hours = remain2_hours = 0
+
+	worked2_days = worked2_hours / HRS_PER_DAY
+	remain2_days = remain2_hours / HRS_PER_DAY
+
+	worked_total_days = worked1_days + worked2_days
+	remain_total_days = total_bid - worked_total_days
+
+	loc = locals().copy()
+	values = {k: loc[k] for k in loc
+	          if k.startswith('worked') or k.startswith('remain')}
+	if t['link_type']!='Asset':
+		for k in values:
+			values[k] = 666
+	values['timelogs'] = 'task_timelogs'
+##	{
+##	    'timelogs': task_timelogs,
+##	    'worked1_hours': worked1_hours,
+##	    'worked1_days': worked1_days,
+##	    'worked2_hours': worked2,
+##	    'worked2_days': worked2 / HRS_PER_DAY,
+##
+##	    'worked_total_days': worked1 + worked2,
+##	    'worked_total_hours': (worked1 + worked2) / HRS_PER_DAY,
+##
+##	    'remain1_days': remain1_days,
+##	    'remain2_days': (t['bid_days'] or 0) + (t['days_adjust'] or 0) - worked2 / HRS_PER_DAY,
+##	    'remain_total_days': remain1_days + remain2_days,
+##	    'remain_total_hours': (remain1_days + remain2_days) * HRS_PER_DAY}
 	return values
 
 def _fetch_more_taskdata(task_id):
@@ -566,7 +601,10 @@ def _fetch_more_taskdata(task_id):
 	return api.execute_query(query)[0]
 
 
-def count_notes(task_ids): # not in use
+def __x___________________________________________________________________(x): x
+
+
+def __count_notes(task_ids): # not in use
 	api.execute_query('''
 	SELECT Note.id, Note.type, Note.closed
 	    FROM Note
@@ -626,7 +664,7 @@ def _shot_asset_entry(ass):
 	    'shortname': ass['Asset.shortname'],
 	    'type': ass['Asset.type']}
 
-def shot_fetch_assets(shots, callback):
+def __shot_fetch_assets(shots, callback):
 	track_by_seq = dconf.track_shot_asset_by_seq.getbool(shots[0]['projectname'])
 	tm = time.time()
 	if track_by_seq:
@@ -664,22 +702,22 @@ def shot_fetch_assets(shots, callback):
 	callback(assets)
 
 
-def shot_fetch_slates(shots, callback):
+def __shot_fetch_slates(shots, callback):
 	track_by_seq = dconf.track_shot_asset_by_seq.getbool(shots[0]['projectname'])
 	tm = time.time()
 	ids = ','.join([unicode(x['id']) for x in shots])
 	querystr =  """
 SELECT Shot.id AS "Shot.id",
-       Slate_1.id AS "id",
-       Slate_1.code AS "code",
-       Slate_1.takenames AS "takenames",
-       Slate_1.shotnames AS "shotnames",
-       Slate_1.status AS "status",
-       Slate_1.moco AS "moco",
-       Slate_1.shoot_start AS "shoot_start",
-       Slate_1.shoot_end AS "shoot_end",
-       Slate_1.lighting_camera AS "dop",
-       Slate_1.lens AS "lens"
+	Slate_1.id AS "id",
+	Slate_1.code AS "code",
+	Slate_1.takenames AS "takenames",
+	Slate_1.shotnames AS "shotnames",
+	Slate_1.status AS "status",
+	Slate_1.moco AS "moco",
+	Slate_1.shoot_start AS "shoot_start",
+	Slate_1.shoot_end AS "shoot_end",
+	Slate_1.lighting_camera AS "dop",
+	Slate_1.lens AS "lens"
 FROM Shot
 LEFT OUTER JOIN (x_Slate_Shot AS x_Slate_Shot
                  INNER JOIN Slate AS Slate_1 ON Slate_1.id = x_Slate_Shot.Slate_id)
@@ -694,10 +732,10 @@ WHERE Shot.retired = 0
 	for x in result:
 		linked.setdefault(x['Shot.id'], [])
 		linked[x.pop('Shot.id')].append(x)
-	#print './----/-/-/-/-   Shot>Slate threaded query', round(time.time()-tm, 3)
+	##print './----/-/-/-/-   Shot>Slate threaded query', round(time.time()-tm, 3)
 	callback(linked)
 
-def asset_fetch_shotcount(projectname, assets, callback):
+def __asset_fetch_shotcount(projectname, assets, callback):
 	ids = ','.join([unicode(x['id']) for x in assets])
 	tm = time.time()
 	if dconf.track_shot_asset_by_seq.getbool(projectname):
