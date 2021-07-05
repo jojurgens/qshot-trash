@@ -155,3 +155,8 @@ CUTLIST_PAGETYPE = 'CutItem'
 # Qtake
 SLATE_LOCAL = 'local_shoot'
 SLATE_MOVED = 'moved'
+
+TASK_OLDWORKED = 'worked'
+TASK_OLDREMAIN = 'remaining'
+TASK_WORKED = 'worked_total_days'
+TASK_REMAIN = 'remain_total_days'

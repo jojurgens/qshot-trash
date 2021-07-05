@@ -1,8 +1,10 @@
 from __future__ import print_function, division
 import datetime as dt
 import time
-import qshot
 import pprint
+
+import qshot
+from qshot import constants as c
 import qshot.icons2 as qicons
 import qshot.gui.info
 import qshot.config.tasks.step_status_config as stepstatconf
@@ -226,7 +228,7 @@ class TaskHtmlTooltip(object):
 		# when formatting the html templates
 		data = task.copy()
 		metadata = task['metadata']
-		for k in ('bid_days', 'days_adjust', 'worked', 'remaining'):
+		for k in ('bid_days', 'days_adjust', c.TASK_WORKED, c.TASK_OLDREMAIN):
 			if data[k] is None:
 				data[k] = 0
 
@@ -275,11 +277,11 @@ class TaskHtmlTooltip(object):
 					d['commentstr'] = ' - %s' % d['comment'] if d['comment'] else ''
 					html += '{date}, {username}: {hours:.1f} hr{commentstr}<br>'.format(**d)
 
-			if task.get('worked2_days') and task['worked']:
+			if task.get('worked2_days') and task[c.TASK_OLDWORKED]:
 				# Show QCLock and Tripletex total when we have both
 				html += '<tr>{tdr}{f}QClock days: {/f}</td><td>{worked2_days:.1f} </td></tr>'
-				if task.get('worked'):
-					html += '<tr>{tdr}{f}Tripletex days: {/f}</td><td>{worked:.1f} </td></tr>'
+				if task.get(c.TASK_OLDWORKED):
+					html += '<tr>{tdr}{f}Tripletex days: {/f}</td><td>{%s:.1f} </td></tr>' % c.TASK_OLDWORKED
 
 				##html += '<font color=grey>#akk71< id: %s/font>' % task['id']
 

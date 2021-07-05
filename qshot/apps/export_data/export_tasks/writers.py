@@ -53,8 +53,8 @@ class Writer(object):
 		t.float_format = "1.1f"
 		for key in self.column_keys:
 			label = self.column_configs[key][self.scheme_name]
-			t.align[label]='r' if key in ('bid_days','days_adjust','worked',
-			                               'remaining','assignee_id') else 'l'
+			t.align[label]='r' if key in ('bid_days', 'days_adjust', c.TASK_WORKED,
+			                               c.TASK_REMAIN, 'assignee_id') else 'l'
 
 		for i, row in enumerate(self.rows):
 			row = [row.get(c, '') for c in self.column_keys
