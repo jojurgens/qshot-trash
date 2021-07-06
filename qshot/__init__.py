@@ -72,11 +72,7 @@ QCLOCK_HACK = True
 # will take a while
 _LINKTYPE = 'entity_type'
 
-# Silly Bid Days hack for showing FAKE numbers to artists.
-# Disabled, but we'll leave it around for a while, in case
-# Sylvia or Arntzen want it back
-_SYLVIAS_HACK = False
-_REAL_BID = False
+
 KARDEMOMMEBY = 'kardemommeby' # last couple of hacks
 GRINIMOVIES = ('solan', 'solan2', 'solan3', 'hakkebakke')
 

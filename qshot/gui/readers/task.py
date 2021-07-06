@@ -388,8 +388,6 @@ def _fetch_linked_tasks(link_type,
 		           % (link_id_columnm, c.TASK_OLDWORKED, c.TASK_OLDREMAIN))
 		if link_type=='Shot':
 			columns += ', sequence_id'
-		if qshot._SYLVIAS_HACK:
-			columns += ', bid2'
 
 	if step is not None:
 		if isinstance(step, (list,tuple)):
@@ -550,7 +548,7 @@ def _merge_qore_triptex_hours(t, task_timelogs):
 	total_bid = t['bid_days'] or 0 + (t['days_adjust'] or 0)
 
 	# old tripletex `worked` is given in days FOR FUCKS SAKE
-	worked1_days = (t['worked'] or 0)
+	worked1_days = (t[c.TASK_OLDWORKED] or 0)
 	worked1_hours = worked1_days * HRS_PER_DAY # we need hours here for debug
 	remain1_days = total_bid - worked1_days # Just kill me now
 	remain1_hours = remain1_days / HRS_PER_DAY # Alas, this fucktard column is in days as well

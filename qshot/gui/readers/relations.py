@@ -347,8 +347,6 @@ def _fetch_linked_tasks(link_type,
 		           ' bid_days, days_adjust, remaining, worked') % link_id_column
 		if link_type=='Shot':
 			columns += ', sequence_id'
-		if qshot._SYLVIAS_HACK:
-			columns += ', bid2'
 
 	if step is not None:
 		if isinstance(step, (list,tuple)):
