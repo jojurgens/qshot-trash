@@ -9,6 +9,7 @@ import qshot.icons2 as qicons
 import qshot.gui.info
 import qshot.config.tasks.step_status_config as stepstatconf
 import qshot.reader2 as read
+import qshot.gui.readers.task as reader_tasks
 import qshot.config.tasks as config_tasks
 import qshot.lib.timedate as timedate
 import qshot.qgrid2.columns as qgrid_columns
@@ -213,7 +214,8 @@ class TaskHtmlTooltip(object):
 		if '_metadata' not in task:
 			# Fetch more data from db. SInce tis only happems when user hovers a
 			# cell, it won't add much overhead
-			task.update(read._fetch_more_taskdata(task['id']))
+			some_more_stuff = reader_tasks._fetch_more_taskdata(task['id'])
+			task.update(some_more_stuff)
 
 		if 'metadata' not in task:
 			if task['_metadata']:

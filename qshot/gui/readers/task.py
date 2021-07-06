@@ -50,7 +50,7 @@ import time
 import datetime as dt
 
 import qshot
-from qshot import api
+from qshot import api, constants as c
 import qshot.config as CONFIG
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
@@ -384,7 +384,8 @@ def _fetch_linked_tasks(link_type,
 	elif not columns:
 		columns = ('id, code, step, status, usernames, %s, status_changed,'
 		           ' status_changed_by, _note_count, projectname,'
-		           ' bid_days, days_adjust, remaining, worked') % link_id_column
+		           ' bid_days, days_adjust, %s, %s'
+		           % (link_id_columnm, c.TASK_OLDWORKED, c.TASK_OLDREMAIN))
 		if link_type=='Shot':
 			columns += ', sequence_id'
 		if qshot._SYLVIAS_HACK:
@@ -486,11 +487,11 @@ def _fetch_linked_tasks(link_type,
 	return result
 
 
-
-
 def _get_taskworks(link_type, tasks):
 	if link_type in ('Sequence', 'Asset'):
-		taskwork_query = 'SELECT id, hours, comment, username, date, task_id FROM TaskWork WHERE task_id IN (%s)' % ', '.join([ str(t['id']) for t in tasks ])
+		taskwork_query = ('SELECT id, hours, comment, username, date, task_id'
+		                  ' FROM TaskWork WHERE task_id IN (%s)'
+		                  % ', '.join([ str(t['id']) for t in tasks]))
 		taskworklist = api.execute_query(taskwork_query, query_name='q::reader._fetch_linked_tasks #32627')
 		taskworks = {}
 		for tw in taskworklist:
@@ -501,7 +502,6 @@ def _get_taskworks(link_type, tasks):
 	else:
 		shots_seqs, taskworks = _get_seqshot_taskworks(tasks)
 		return (taskworks, shots_seqs)
-
 
 def _get_seqshot_taskworks(tasks):
 	# taskworks are linked to seqs, so we need an extra query here, damnit
@@ -577,27 +577,11 @@ def _merge_qore_triptex_hours(t, task_timelogs):
 		for k in values:
 			values[k] = 666
 	values['timelogs'] = 'task_timelogs'
-##	{
-##	    'timelogs': task_timelogs,
-##	    'worked1_hours': worked1_hours,
-##	    'worked1_days': worked1_days,
-##	    'worked2_hours': worked2,
-##	    'worked2_days': worked2 / HRS_PER_DAY,
-##
-##	    'worked_total_days': worked1 + worked2,
-##	    'worked_total_hours': (worked1 + worked2) / HRS_PER_DAY,
-##
-##	    'remain1_days': remain1_days,
-##	    'remain2_days': (t['bid_days'] or 0) + (t['days_adjust'] or 0) - worked2 / HRS_PER_DAY,
-##	    'remain_total_days': remain1_days + remain2_days,
-##	    'remain_total_hours': (remain1_days + remain2_days) * HRS_PER_DAY}
 	return values
 
 def _fetch_more_taskdata(task_id):
 	# called by task_summary.task_summary() > task_tooltip
-	query = ('SELECT code, _metadata, '
-	         'start_date, due_date, worked, remaining '
-	         'FROM `Task` WHERE id = %i ' % task_id)
+	query = ('SELECT code, _metadata FROM `Task` WHERE id = %i ' % task_id)
 	return api.execute_query(query)[0]
 
 

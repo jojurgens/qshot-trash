@@ -61,35 +61,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('status_changed',    '',             'date',  False,  {'hidden':qclock, 'width':75}),
 
 		]
-		##('start_date',    '',       'datetime',        False,
-		##        {'wordwrap': True,
-		##         'hidden': True,
-		##         'cellDelegateClass': icon_columns.IconTextDelegate,
-		##         'cellContextMenu': task_menu.TaskDateMenu,
-		##         'showMenuOnDoubleClick': True,
-		##         }),
-		##
-		##('due_date',      'Deadline',          'datetime', False,
-		##        {'wordwrap': True,
-		##         'cellDelegateClass': icon_columns.IconTextDelegate,
-		##         'cellContextMenu': task_menu.TaskDateMenu,
-		##         'showMenuOnDoubleClick': True}),
-
-		#if qshot._SYLVIAS_HACK:
-		#	columnConfig.extend([
-		#	    ('bid2',         '*Bid Days',       'float',   True  , {'hidden':  not qshot._REAL_BID and not qshot._SYLVIAS_HACK,
-		#	                                                            'private': not qshot._REAL_BID and not qshot._SYLVIAS_HACK,
-		#	                                                            'cellDelegateClass': FunkyDelegate,
-		#	                                                            'yet_another_color_config': Color2([72,63,77]),
-		#	                                                            'tip': 'Shhhh, dont tell anyone'}),
-		#
-		#    ('remaining2',  '*Remaining Days',  'float',   True  , {'hidden':  not qshot._REAL_BID and not qshot._SYLVIAS_HACK,
-		#                                                            'private':  not qshot._REAL_BID and not qshot._SYLVIAS_HACK,
-		#                                                            'cellClass': Remaining2Cell,
-		#                                                            'cellDelegateClass': FunkyDelegate,
-		#                                                            'yet_another_color_config': Color2([72,63,77])})
-		#	])
-		##('int1',      'Ms Unique Id', 'int',       True,    {'columnGroup':'Auditing', 'hidden': True}),
+		##('start_date', ...  {'cellDelegateClass': icon_columns.IconTextDelegate, 'cellContextMenu': task_menu.TaskDateMenu,
 		return columnConfig
 
 	def getSettingsData(self, *x):
@@ -132,14 +104,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 													c.TASK_WORKED: 37})
 		return settings
 
-	def _remaining2_getter(self, itemX, rowObjectX, colConfigX, rowDataX):
-		data = {'value': rowDataX['remaining']}
-		if data['value'] in ('',None,0):
-			data['display'] = ''
-			data['sort'] = 'zzzZZZzzz'
-		else:
-			data['display'] = data['sort'] = str(data['value'])
-		return data
 
 class TaskStepColumn(qgrid_columns.Column):
 	_defaults = {
@@ -373,73 +337,6 @@ class TaskUserColumn(qgrid_columns.Column):
 		'cellContextMenu': task_menu.TaskUserMenu,
 		'showMenuOnDoubleClick': True
 	}
-
-import qshot.qgrid2.delegates as dlg
-import qshot.scratch
-from qshot.qt import Qt, QtCore, QtGui
-class FunkyDelegate(dlg.BaseDelegate):
-	def paintText2019(self, painter, option, index, colConfigX, rowDataX, cellDataX,
-					  fontColor, marginLeft=0, marginRight=0,
-					  horizontalAlign=None, verticalAlign=Qt.AlignTop):
-		rect = option.rect
-		height = rect.height()
-		painter.save()
-		try:
-			painter.setPen(fontColor.toRgb()) # cache this! # fontColor.toRgb().red(),fontColor.toRgb().green(),fontColor.toRgb().blue()
-		except:
-			painter.setPen(fontColor)
-
-		vertical_align = Qt.AlignTop
-		horizontal_align = Qt.AlignRight
-		col = self.columnSingle.code
-
-		if col=='bid_days':
-			if not qshot._SYLVIAS_HACK or qshot._REAL_BID:
-				value = rowDataX['bid_days']
-			else:
-				bid1, bid2 = rowDataX['bid_days'], rowDataX['bid2']
-				value = (bid2 or bid1) or None
-
-		elif col=='bid2' and qshot._SYLVIAS_HACK:
-			if not qshot._REAL_BID:
-				value = rowDataX['bid2']
-			else:
-				value = None
-
-		elif col=='remaining':
-			if not qshot._SYLVIAS_HACK or qshot._REAL_BID:
-				value = rowDataX['remaining']
-			else:
-				bid2, adj, work = ((rowDataX['bid2'] or rowDataX['bid_days']) or 0,
-								   rowDataX['days_adjust'] or 0,
-								   rowDataX['worked'] or 0)
-				value = bid2 + adj - work
-
-		elif col=='remaining2':
-			if not qshot._SYLVIAS_HACK or qshot._REAL_BID:
-				if rowDataX['bid2']:
-					bid2, adj, work = ((rowDataX['bid2'] or rowDataX['bid_days']) or 0,
-									   rowDataX['days_adjust'] or 0,
-									   rowDataX['worked'] or 0)
-					value = bid2 + adj - work
-				else:
-					value = None
-			else:
-				value = None
-		else:
-			value = rowDataX[col]
-
-		text = '' if value in ('', None, 0) else '{:.1f}'.format(value)
-
-		paintRect = QtCore.QRect(rect.x() + 2 + marginLeft,
-								 rect.y() + 2,
-								 rect.width() - 4 - (marginLeft + marginRight),
-								 height - 4)
-		painter.setClipRect(paintRect)
-		painter.drawText(paintRect, vertical_align | horizontal_align, text)
-
-		painter.restore()
-
 
 def roundedFloatSetter(itemX, rowObjectX, colConfigX, rowDataX):
 	value = rowDataX[colConfigX.code]
