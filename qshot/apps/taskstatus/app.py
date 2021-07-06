@@ -353,7 +353,7 @@ class Reader(object):
 		  'status_frames': 1412,
 		  'status_percent_frames': 1.2219924014920078,
 		  'status_tasks': [{'bid_days': None, 'cut_duration': 146, 'days_adjust': None,
-							'entity_id': 37108,  'worked': None}...],
+							'entity_id': 37108,  c.TASK_OLDWORKED: None}...],
 		  'status_worked': 7.1}
 
 		Then the display data will be somethig like this: ::
@@ -372,7 +372,7 @@ class Reader(object):
 		  'projectname': 'sabeltann',
 		  'status': 'wtg',
 		  'step': 'layout',
-		  'worked': 7.1}
+		  c.TASK_OLDWORKED: 7.1}
 
 		""" #  doc:2019-03
 		self._log.debug('')
@@ -401,7 +401,7 @@ class Reader(object):
 						COL.percent_frames:   tsconfig._float_to_int(row['status_percent_frames']),
 						'bid_days':           round(row['status_bid_days'], 1),
 						'days_adjust':        round(row['status_days_adjust'], 1),
-						'worked':             round(row['status_worked'], 1),
+						c.TASK_OLDWORKED:     round(row['status_worked'], 1),
 						'projectname':        self._projectname,
 						'DISPLAY DATA hello': 'XX31e1dj'
 					}
@@ -486,7 +486,7 @@ class SnapshotReader(Reader):
 				for status in summary_statuses[what]:
 					if status in STEP['tasks_by_status']:
 						entry = STEP['tasks_by_status'][status]
-						for k in ('bid_days', 'days_adjust', 'worked', 'entity_count', 'frames'):
+						for k in ('bid_days', 'days_adjust', c.TASK_OLDWORKED, 'entity_count', 'frames'):
 							sum_entry['status_'+k] += entry['status_'+k]
 						for k in ('_status_seqnames', '_status_shots',
 							      'status_entity_ids', 'status_seqnames_short'):
@@ -733,7 +733,7 @@ class PlaceHolderRow(qshot.sdict):
 		    'Sequences':          '',
 		    'bid_days':           0,
 		    'days_adjust':        0,
-		    'worked':             0,
+		    c.TASK_OLDWORKED:     0,
 		    'projectname':        projectname,
 		    'DISPLAY DATA hello': 'XX31e1dj-PlaceHolder'
 		    }

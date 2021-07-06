@@ -5,6 +5,7 @@ import datetime as dt
 from random import randint
 
 import qshot
+from qshot import constants as c
 from qshot.qt import QtGui, Qt, QtCore
 import qshot.icons2 as qicons
 import qshot.config as CONFIG
@@ -178,7 +179,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		if qshot.DEV:
 			has_data = False
 			for k in ('start_date', 'due_date',
-					  'usernames', 'status', 'worked'):
+					  'usernames', 'status', c.TASK_OLDWORKED, c.TASK_WORKED):
 				if task.get(k):
 					has_data = True
 					break
@@ -241,16 +242,19 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 
 	def _paintDays(self, painter, option, task, r, TEXTCOLORS):
 		pen = TEXTCOLORS['daysRemainingPen']
-		for k in ('bid_days','days_adjust','worked','remaining',
-				  'worked_total_days', 'remain_total_days'):
+		for k in ('bid_days','days_adjust',
+				  c.TASK_OLDWORKED, c.TASK_OLDREMAIN,
+				  c.TASK_WORKED, c.TASK_REMAIN):
 			if task.get(k) is None:
 				task[k] = 0
 
-		BID, ADJUST, WORKED, REMAIN= (task['bid_days'], task['days_adjust'],
-									  task['worked'], task['remaining'])
+		BID, ADJUST, WORKED, REMAIN = (task['bid_days'],
+									   task['days_adjust'],
+									   task[c.TASK_OLDWORKED],
+									   task[c.TASK_OLDREMAIN])
 
-		WORKED = task['worked_total_days']
-		REMAIN = task['remain_total_days']
+		WORKED = task[c.TASK_WORKED]
+		REMAIN = task[c.TASK_REMAIN]
 
 		bid_text = ''
 		if BID:

@@ -9,7 +9,7 @@ if __name__=='__main__': # Add Qshot to sys.path hack
 	del(_x, imp)
 
 import qshot
-from qshot import Path, api, sdict, odict
+from qshot import Path, api, sdict, odict, constants as c
 from qshot.config.tasks import get_steps, get_statuses
 import qshot.apps.taskstatus.config as tsconfig
 
@@ -68,7 +68,7 @@ class ShotStatus(object):
                                    'shotname': 'q013.0_s035.0',
                                    'status': 'apr',
                                    'step': 'anim',
-                                   'worked': 12.27},
+                                   c.TASK_OLDWORKED: 12.27},
 	"""
 	_log = loggers.getLogger(__name__+'.ShotStatus')
 
@@ -169,7 +169,7 @@ class ShotStatus(object):
                               'shotname': 'q001.0_s001.0',
                               'status': 'wtg',
                               'step': 'anim',
-                              'worked': None},
+                              c.TASK_OLDWORKED: None},
                      'block': {'bid_days': None ...
           and so on
 
@@ -294,7 +294,7 @@ class ShotStatus(object):
 
 				# Can't just add up values on shots - must go through seqs
 				seq_entry = STATUS['_status_sequences'][seqname]
-				for k in ('cut_duration', 'bid_days', 'days_adjust', 'worked'):
+				for k in ('cut_duration', 'bid_days', 'days_adjust', c.TASK_OLDWORKED):
 					if task.get(k) is not None:
 						if k=='cut_duration':
 							STATUS['status_frames'] += task['cut_duration']
@@ -341,7 +341,7 @@ class ShotStatus(object):
 				# Now that we have calculated totals per seq, combine that
 				# to get the totals for this step
 				for seqname, seqnumbers in STATUS['_status_sequences'].items():
-					for k in ['bid_days', 'days_adjust', 'worked']:
+					for k in ['bid_days', 'days_adjust', c.TASK_OLDWORKED]:
 						STATUS['status_'+k] += seqnumbers['total_values']['seq_'+k]
 
 				# Make list of shortened seqnames
@@ -396,7 +396,8 @@ class ShotStatus(object):
 				for status in self._summary_statuses[summary_step]:
 					if status in STEP['tasks_by_status']:
 						step_status_entry = STEP['tasks_by_status'][status]
-						for k in ('bid_days', 'days_adjust', 'worked', 'entity_count', 'frames'):
+						for k in ('bid_days', 'days_adjust', 'entity_count',
+								  'frames', c.TASK_OLDWORKED, ):
 							sum_entry['status_'+k] += step_status_entry['status_'+k]
 						for k in ('_status_seqnames', '_status_shots', 'status_entity_ids'):
 							sum_entry[k].extend(step_status_entry[k])
@@ -609,7 +610,7 @@ class ShotQuery(object):
 		##	omit = ''
 		querystr_tasks = """
 		    SELECT Shot.id AS entity_id, Shot.code AS shotname, Shot.seqname, Shot.cut_duration,
-		           Task.step, Task.status, Task.bid_days, Task.days_adjust, Task.worked
+		           Task.step, Task.status, Task.bid_days, Task.days_adjust, %s
 	               FROM Shot
 	               LEFT OUTER JOIN Task ON Shot.id = Task.shot_id
 	               WHERE Shot.retired = 0
@@ -618,7 +619,7 @@ class ShotQuery(object):
 	                   AND Task.projectname = '%s'
 	                   AND Task.link_type = 'Shot'
 	                   AND Task.step NOT IN ('animatic','convert','editorial','stbrd_1','edit_1')
-		               """ % projectname
+		               """ % (c.TASK_OLDWORKED, projectname)
 		#.format(omit=omit)
 
 		querystr_all = ["SELECT id, seqname, cut_duration from Shot",
@@ -663,7 +664,7 @@ def _combo__get_entities(entity_type, projectname, ignore_asset_types):
 def print_table(shotstatus, project_statuses, statuses, print_=True):
 	import qshot.lib.prettytable
 	table = qshot.lib.prettytable.PrettyTable(
-	    ['step','status','shot_count','frames','bid','adjust','worked'])
+	    ['step', 'status', 'shot_count', 'frames', 'bid', 'adjust', c.TASK_OLDWORKED])
 	for h in table._field_names:
 		table.align[h] = 'r'
 	for step in shotstatus._steps:

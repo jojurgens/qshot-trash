@@ -10,7 +10,7 @@ from qshot.qt.widgets.lineEdit import ClearableLineEdit
 import qshot.qt.qtwidgets2 as qtw
 
 TASK_COLUMNS = ('id', 'step', 'usernames', 'status', 'bid_days',
-                'worked', 'days_adjust', 'remaining')
+                qshot.constants.TASK_OLDWORKED, 'days_adjust', qshot.constants.TASK_OLDREMAIN)
 LIMIT_COLUMNS = 20
 LIMIT_ROWS = 100
 

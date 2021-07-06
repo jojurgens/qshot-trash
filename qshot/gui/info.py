@@ -1,5 +1,6 @@
 from qsix import *
 import qshot
+from qshot import constants as c
 import qshot.icons2 as qicons
 import qshot.config.tasks as config_tasks
 from qshot.qt import QtGui
@@ -526,10 +527,10 @@ class StatusBarInfo(object):
 			return ''
 
 		steps = config_tasks.get_steps(entities[0]['entity_type'],
-		                                entities[0]['projectname'])
+		                               entities[0]['projectname'])
 		tasks = {}
 		for step in steps:
-			tasks[step.code] = {'bid_days': 0, 'worked': 0, 'remaining': 0}
+			tasks[step.code] = {'bid_days': 0, c.TASK_WORKED: 0, c.TASK_REMAIN: 0}
 
 		for e in entities:
 			if e.get(qshot.RELX+'tasks') in (None, 'deferred_load'):
@@ -537,9 +538,9 @@ class StatusBarInfo(object):
 			for t in e[qshot.RELX+'tasks']:
 				step = t['step']
 				if step in tasks:
-					tasks[step]['bid_days']  += t['bid_days'] or 0
-					tasks[step]['worked']    += t['worked'] or 0
-					tasks[step]['remaining'] += t['remaining'] or 0
+					tasks[step]['bid_days']    += t['bid_days'] or 0
+					tasks[step][c.TASK_WORKED] += t[c.TASK_WORKED] or 0
+					tasks[step][c.TASK_REMAIN] += t[c.TASK_REMAIN] or 0
 
 		data = [
 		    '<table cellpadding="2" style="font-size:small; border: 1px solid grey; border-collapse:collapse;">',
@@ -559,9 +560,9 @@ class StatusBarInfo(object):
 					         '<td align=right style="border: 1px solid grey">{worked}</td>'
 					         '<td align=right style="border: 1px solid grey">{remaining}</td>')
 				            .format(step=step,
-				                    bid_days = round(entry['bid_days'], 1) if entry['bid_days'] else '',
-				                    worked = round(entry['worked'], 1) if entry['worked'] else '',
-				                    remaining = round(entry['remaining'], 1) if entry['remaining'] else ''))
+				                    bid_days = round(entry['bid_days'], 1) or '',
+				                    worked = round(entry[c.TASK_WORKED], 1) or '',
+				                    remaining = round(entry[c.TASK_REMAIN], 1) or ''))
 			#rows.append(str(entry)+'<br>')
 
 			#ask_data['icon'] = cached_icons[status].fslash
