@@ -444,38 +444,3 @@ def _toText(value, quotes=_QUOTES):
 		return u'"%s"' if quotes else value
 	else:
 		return value
-
-
-
-
-##COLUMN_SETTINGS = {
-##	'excludeColumns': {
-##	    'default': ['version_latest'],
-##	    'Note': ['project_entity','Auth/Date',
-##	             'project_entity', 'summary'],
-##	    'Version': ['_html_summary_dates','_html_summary_frames',
-##	                'path_root', 'path_base', 'path_fullres', 'path_2']
-##	    },
-##	'forceColumns': {
-##	    'default': ['code','id'],
-##	    'Note': ['linked_entity_type',
-##	             'link_code',
-##	             'author',
-##	             'created_at',
-##	             'step',
-##	             'type',
-##	             'subject',
-##	             'content',
-##	             'closed'],
-##	    'Task': ['step',
-##	             'usernames',
-##	             'status',
-##	             'bid_days',
-##	             'worked',
-##	             'days_adjust',
-##	             'remaining',
-##	             'projectname',
-##	             'link_type'],
-##	    'Shot': ['cut_duration']
-##	    }
-##	 }

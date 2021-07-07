@@ -83,7 +83,9 @@ class StatusApp(qshot.core.Application):
 		window = gui.StatusWindow(parent, app=self,
 				                  defaultWidth=700,
 				                  defaultHeight=900)
-		projects = api.execute_query("SELECT code FROM Project WHERE properties LIKE '%show_taskStatusGui%' ORDER BY code")
+		projects = api.execute_query("SELECT code FROM Project"
+									 " WHERE properties LIKE '%show_taskStatusGui%'"
+									 " ORDER BY code")
 		tabs = []
 		for prj in projects:
 			tabs.extend((

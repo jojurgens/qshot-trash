@@ -19,9 +19,6 @@ def get_connections(hosts=None):
 
 	count = []
 	for name, procs in hosts.items():
-		#if name != 'STASJON109':
-		#	continue
-		##print name, len(procs)
 		count.append((len(procs), name))
 	count.sort()
 	count.reverse()
@@ -94,5 +91,6 @@ if __name__=='__main__':
 		hosts, count = get_connections()
 		while 1:
 			hosts, count = get_connections()
+			kill(hosts, count, my_machine=True)
 			kill(hosts, count, my_machine=False)
 			print('Done. Running again...\n\n\n')

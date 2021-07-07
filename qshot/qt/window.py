@@ -403,12 +403,15 @@ class MessageDialog(QtGui.QDialog):
 		self.gui.message.setTextInteractionFlags(Qt.TextSelectableByMouse)
 		#import qshot.icons2 as qicons2
 		#self.gui.unicorn.setPixmap(qicons2.stupid.rails_unicorn.getQPixmap())
+
 		import qshot.icons2 as qicons2
 		self.setWindowIcon(qicons2.stupid.rails_unicorn.getQIcon())
 		self.gui.plainTextEdit.setVisible(showDetails)
 		self.gui.showDetails.hide()
 		self.gui.showDetails.setChecked(showDetails)
 		self.gui.unicorn.hide()
+
+		self.setWindowTitle(title)
 		self.resize(width, height)
 
 		self.gui.message.setText(message)

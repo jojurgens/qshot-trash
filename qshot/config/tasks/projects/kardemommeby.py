@@ -117,7 +117,7 @@ for _st in ('cache_anim', 'assetsim', 'vfx', 'preview', 'render', 'comp'):
     _statuses[_st].insert(index, 'pend')
     _statuses[_st].insert(index+1, 'started')
     _statuses[_st].insert(index+2, 'run')
-    _statuses[_st].insert(-4, 'resubmit')
+    _statuses[_st].insert(index+3, 'resubmit')
     #if _st in 'comp'
     #_statuses[_st].pop(_statuses[_st].index('ip'))
 

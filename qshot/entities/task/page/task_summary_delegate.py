@@ -27,7 +27,7 @@ DONT_CREATE_IF_NO_TASK = False
 
 TASK_DISPLAY = {
     'show_all_tasks': False,
-    'paint_id_on_empty_tasks': False,
+    'paint_id_on_empty_tasks': qshot.DEBUGMODE,
     'show_assigned_waiting': False,
     'show_unassigned_waiting': False,
     'show_assigned_omit': False,
@@ -176,7 +176,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 								 '2/'+str(task['note_count'])+' notes')
 
 	def _paint_id_on_empty_tasks(self, task, painter, r, TEXTCOLORS):
-		if qshot.DEV:
+		if TASK_DISPLAY['paint_id_on_empty_tasks']:
 			has_data = False
 			for k in ('start_date', 'due_date',
 					  'usernames', 'status', c.TASK_OLDWORKED, c.TASK_WORKED):
@@ -185,10 +185,9 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 					break
 
 			if not has_data:
-				if TASK_DISPLAY['paint_id_on_empty_tasks']:
-					painter.setPen(TEXTCOLORS['darkGreenPen'])
-					painter.drawText(r.x()+5, r.y()+2, r.width()-30, r.height()-2,
-				                     Qt.AlignLeft|Qt.AlignTop, str(task['id']))
+				painter.setPen(TEXTCOLORS['darkGreenPen'])
+				painter.drawText(r.x()+5, r.y()+2, r.width()-30, r.height()-2,
+								 Qt.AlignLeft|Qt.AlignTop, str(task['id']))
 
 	def _paintUserName(self, status, TEXTCOLORS, painter, due, task, r, name_offset, notes_new_line):
 		bold = False

@@ -193,9 +193,9 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		self.setTitle('Debug')
 		self.setTearOffEnabled(True)
 
-		self.parent = parent
+		self._parent = parent
 		self._shell = None
-		mainWindow = self.appx.window
+		self.mainWindow = self.appx.window
 		menu = self
 
 		qth.makeAction(menu, 'Script Editor...',
@@ -289,7 +289,7 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		self.messageMenu(menu)
 
 		qth.makeAction(menu, 'Database Connections...',
-	                lambda x: show_database_connections(self),
+	                lambda x: show_database_connections(self.mainWindow),
 	                qicons.icons.database)
 
 		qth.makeAction(menu, 'Kill Database Connections...',
@@ -298,11 +298,10 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 
 		menu.addSeparator()
 
-
-		menu.addSeparator()
-		self.windowSizeMenu(menu, parent)
-		menu.addSeparator()
-
+		# broken:
+		##menu.addSeparator()
+		##self.windowSizeMenu(menu, parent)
+		##menu.addSeparator()
 
 		experimentsMenu = QtGui.QMenu(menu)
 		experimentsMenu.setTitle('Experiments')
@@ -386,6 +385,7 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		qth.makeAction(subMenu, 'Show StackTrace',
 		               lambda *x: self.showStackTrace())
 
+	"""
 	def windowSizeMenu(self, menu, parent):
 		subMenu = QtGui.QMenu(menu)
 		subMenu.setTitle('Window Size')
@@ -417,10 +417,11 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 			import qshot.entities.shot.form_old.shitform_scratch
 			menu.x = qshot.entities.shot.form_old.shitform_scratch.AngelsQuickFix(self.mainWindow())
 		qth.makeAction(subMenu, "Angel's WidthFix", lambda x: angelsQuickFix())
+	"""
 
 	def showColorEditor(self):
 		import qshot.qt.style.config.editors as ed
-		self._colorEditor = ed.ColorEditor(self.parent)
+		self._colorEditor = ed.ColorEditor(self.mainWindow)
 		self._colorEditor.show()
 
 	def createDatabaseError(self):
@@ -457,16 +458,16 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 			qshot.lib.debug.show_stacktrace(self, err)
 
 	def addWidgetToolTips(self):
-		qth.addWidgetToolTips(self.parent.parent())
+		qth.addWidgetToolTips(self.mainWindow)
 
 ##	def findByAddress(self):
-##		w = qth.findByAddress(self.parent().parent())
+##		w = qth.findByAddress(self._parent().parent())
 ##		if w:
 ##			print w, w.objectName()
 
 	def showPaletteEditor(self, *x):
 		import qshot.qt.style.config.gui as guiconfig3
-		self.colorConfigGui = guiconfig3.showColorConfigGui(self.parent)
+		self.colorConfigGui = guiconfig3.showColorConfigGui(self.mainWindow)
 
 	def showDictEditor(self):
 		if not any(['spyderlib-py26' in p for p in sys.path]):
@@ -521,7 +522,7 @@ def show_database_connections(parent):
 	win = qtwin.MessageDialog(parent,
 	                          title = 'Database Connections',
 	                          message = '%i Database Connections' % len(processlist),
-	                          height = 200,
+	                          height = 500,
 	                          text = text,
 	                          showOk = True,
 	                          showCancel = False,
