@@ -1,6 +1,6 @@
 from __future__ import print_function
 import sys
-from qshot import Path, sdict
+from qshot import Path, sdict, constants as c
 import config
 
 class WriterRow(sdict):
@@ -57,7 +57,7 @@ class Writer(object):
 			                               c.TASK_REMAIN, 'assignee_id') else 'l'
 
 		for i, row in enumerate(self.rows):
-			row = [row.get(c, '') for c in self.column_keys
+			row = [row.get(col, '') for col in self.column_keys
 				   if row['link_type'] in (self.link_type, 'all')]
 			t.add_row(row)
 			if numrows and i == numrows:
@@ -118,7 +118,7 @@ class ExcelWriter(Writer):
 
 		rows = [column_labels]
 		for entry in self.rows:
-			rows.append([entry[c] for c in column_names])
+			rows.append([entry[col] for col in column_names])
 
 		# Trying to hide columns
 		for i, label in enumerate(column_labels):
@@ -197,7 +197,7 @@ class CsvWriter(Writer):
 
 		self.raw_data = [column_labels]
 		for row in self.rows:
-			csvrow = [row[c] for c in column_names]
+			csvrow = [row[col] for col in column_names]
 			self.raw_data.append(csvrow)
 		lines = [map(unicode, row) for row in self.raw_data]
 		self.data = '\n'.join([self.separator.join(line) for line in lines])
@@ -212,7 +212,7 @@ class OmniPlanWriter(CsvWriter):
 	def _build(self):
 		self.raw_data = [self.column_labels]
 		for row in self.rows:
-			csvrow = [row.get(c) for c in self.column_keys]
+			csvrow = [row.get(col) for col in self.column_keys]
 			self.raw_data.append(csvrow)
 		lines = [map(unicode, row) for row in self.raw_data]
 		self.data = '\n'.join([self.separator.join(line) for line in lines])
