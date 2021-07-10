@@ -1,5 +1,7 @@
 class CRASHY:
 	buildModel_deleteLater = True
+	buildData_deleteLater = True
+
 from qshot.qt import QtGui, Qt, QT_VERSION # temp
 import qshot.icons2 as qicons
 

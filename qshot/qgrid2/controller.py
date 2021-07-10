@@ -446,12 +446,15 @@ class Controller(QtCore.QObject):
 	def _onDisplayDataBuilt(self, data):
 		if CRASHY.buildModel_deleteLater:
 			previousModel = self.MODEL
+		if CRASHY.buildData_deleteLater:
 			previousData = self.DATA
 		self.DATA = data
 		self.MODEL = self._setupModel()
 
 		if CRASHY.buildModel_deleteLater:
 			previousModel.deleteLater()
+		if CRASHY.buildData_deleteLater and previousData is not None:
+			previousData.deleteLater()
 		self.DATA.emitLayoutChanged.connect(lambda: self.MODEL.layoutChanged.emit())
 
 		self._log.debug('%s - Call views.updateViews()' % self._logName)
