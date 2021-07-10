@@ -448,6 +448,7 @@ class Controller(QtCore.QObject):
 			previousModel = self.MODEL
 		if CRASHY.buildData_deleteLater:
 			previousData = self.DATA
+
 		self.DATA = data
 		self.MODEL = self._setupModel()
 
@@ -455,6 +456,7 @@ class Controller(QtCore.QObject):
 			previousModel.deleteLater()
 		if CRASHY.buildData_deleteLater and previousData is not None:
 			previousData.deleteLater()
+
 		if CRASHY.dataEmitLayoutChanged:
 			self.DATA.emitLayoutChanged.connect(lambda: self.MODEL.layoutChanged.emit())
 
@@ -466,7 +468,9 @@ class Controller(QtCore.QObject):
 			                    caller='_onDisplayDataBuilt')
 
 		self.signal_dataLoaded.emit(self.sourceData())
-		self.MODEL.layoutChanged.emit()
+
+		if CRASHY.buildModel_emitLayoutChanged:
+			self.MODEL.layoutChanged.emit()
 
 		if self.viewManager.currentViewType=='gridView' \
 		   and data and not self._initialLoadDone:
