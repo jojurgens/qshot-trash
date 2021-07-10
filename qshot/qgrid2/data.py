@@ -10,6 +10,7 @@ from qshot.qt import QtGui, QtCore, Qt
 from qshot.lib.dicts import DictMixin
 import columns
 import formatters
+from config import CRASHY
 
 import qshot._timing as qtm
 from qshot import loggers

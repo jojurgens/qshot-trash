@@ -12,6 +12,7 @@ import qshot
 import qshot.config as _qsconfig
 import qshot._timing
 import config as _qgrid_config
+from config import CRASHY
 import view as _qgrid_view
 import view_manager as _view_manager
 import model as _qgrid_model

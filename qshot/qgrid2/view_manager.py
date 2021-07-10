@@ -7,6 +7,7 @@ from qshot.qt import QtGui, QtCore
 from qshot import loggers
 import view as _qgrid_view
 import methods as _qgrid_methods
+from config import CRASHY
 
 
 _icons = os.path.dirname(__file__) + '/ui/icons/'

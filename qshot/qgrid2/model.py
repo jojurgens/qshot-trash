@@ -10,6 +10,7 @@ import qshot.core.support
 from qshot import loggers
 import config as qgrid_config
 import data as qgrid_data
+from config import CRASHY
 
 # Some shitty old debug hacks - mostly for PyQt5 and Python2
 _UGLY_OLD_GETITEM_METHOD = False

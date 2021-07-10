@@ -15,6 +15,7 @@ from config import LOGLEVELS
 import model as qgrid_model
 import data as qgrid_data
 from stuff.group_summary import doGroupColSummary
+from config import CRASHY
 
 
 import qshot._timing as qtm

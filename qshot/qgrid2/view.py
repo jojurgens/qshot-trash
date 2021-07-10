@@ -25,6 +25,7 @@ import config as _qgrid_config
 import columns as _qgrid_columns
 import methods as _qgrid_methods
 import constants as qgconst
+from config import CRASHY
 
 from qshot import loggers
 from config import LOGLEVELS

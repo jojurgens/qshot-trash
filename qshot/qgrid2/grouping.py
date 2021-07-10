@@ -7,6 +7,8 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.qt.qtwidgets2 as qtw2
 import menus as qgrid_menus
+from config import CRASHY
+
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
