@@ -455,7 +455,8 @@ class Controller(QtCore.QObject):
 			previousModel.deleteLater()
 		if CRASHY.buildData_deleteLater and previousData is not None:
 			previousData.deleteLater()
-		self.DATA.emitLayoutChanged.connect(lambda: self.MODEL.layoutChanged.emit())
+		if CRASHY.dataEmitLayoutChanged:
+			self.DATA.emitLayoutChanged.connect(lambda: self.MODEL.layoutChanged.emit())
 
 		self._log.debug('%s - Call views.updateViews()' % self._logName)
 		self.views.updateViews(self.MODEL)
