@@ -252,6 +252,11 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 					   lambda: self.signal_debugMenuCommand.emit('runClickTest', {}),
 		               shortcut = 'Ctrl+Alt+K',
 					   tooltip = _TIPS.clickTest)
+		qth.makeAction(testingMenu, 'Gallery Test',
+					   lambda: self.signal_debugMenuCommand.emit('runGalleryTest', {}),
+		               shortcut = 'Ctrl+Alt+G',
+					   tooltip = _TIPS.clickTest)
+
 		testingMenu.addSeparator()
 		qth.makeAction(testingMenu, 'Add Gui Tooltips',
 		               lambda *x: self.addWidgetToolTips(),

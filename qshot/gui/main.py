@@ -770,7 +770,9 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 
 		elif what=='runClickTest':
 			self.gui._toggleClickTestWidget(True)
-
+		elif what=='runGalleryTest':
+			import qshot.gui._qt_tests as qttests
+			qttests.runGalleryTest(self)
 		else:
 			self.app.execute_command(what, args)
 

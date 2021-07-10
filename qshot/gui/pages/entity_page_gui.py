@@ -60,6 +60,21 @@ class PanelManager(object):
 		self.page = page
 		self.gui = page.GUI
 
+	def _allPageTabs(self):
+		_ = qshot.sdict
+		tabs = _()
+		gui = self.gui
+		for code, widget in gui.rightPane.tabs.items():
+			tabs[code] = _({'tab': widget, 'location': 'right', 'tabWidget': gui.rightPane})
+		for code, widget in gui.sub_tabs.tabs.items():
+			tabs[code] = _({'tab': widget, 'location': 'right', 'tabWidget': gui.sub_tabs})
+		if gui.hasMainTabs():
+			tabWidget = gui.page_layout.centerTabWidget
+			tabs['main'] = _({'tab': tabWidget.children()[0], 'location': 'center', 'tabWidget': tabWidget})
+			tabs['details'] = _({'tab': tabWidget.children()[1], 'location': 'center', 'tabWidget': tabWidget})
+		return tabs
+	tabs = _allPageTabs
+
 	def _mainWindow(self):
 		widget = self._mainPage().app18.window
 		import qshot.gui.main
@@ -679,7 +694,6 @@ class EntityPage_Gui(object):
 
 	def __PANELS(self): pass
 
-	# moved in 2.7 - not sure about 3.0
 	def _ensureNotepanelVisible(self):
 		rightPane = self.rightPane
 		notePanel = rightPane.tabs.get('NotePanelXYZ')
@@ -695,8 +709,17 @@ class EntityPage_Gui(object):
 		else:
 			rightPane.setCurrentWidget(notePanel)
 
-	def _paneContainer(self, sideBarX=False, detailsX=False, editPaneX=False,
+	def _paneContainer(self, where='', sideBarX=False, detailsX=False, editPaneX=False,
 	                   subTabsX=False, all=False):
+		if where.lower() in ('west', 'left'):
+			sideBarX = True
+		elif where.lower() in ('east', 'right'):
+			editPaneX = True
+		elif where.lower() in ('south', 'bottom'):
+			 subTabsX = True
+		elif where.lower()=='all':
+			 all = True
+
 		lay = self.page_layout
 		containers = {
 		    'sideBarX': lay.sidebarParent,
@@ -723,6 +746,7 @@ class EntityPage_Gui(object):
 			self._paneContainer(subTabsX=True).hide()
 
 	def showPane(self, sideBarX=False, detailsX=False, editPaneX=False, subTabsX=False):
+		"""Set pane visibility, without expanding"""
 		args = locals().copy(); del(args['self'], args['detailsX'])
 		if detailsX:
 			tabw = self._centerTabWidget()
@@ -746,8 +770,8 @@ class EntityPage_Gui(object):
 		if subTabsX:
 			return self.sub_tabs is not None
 
-	def togglePane(self, sideBarX=False,
-	               editPaneX=False, subTabsX=False):
+	def togglePane(self, sideBarX=False, editPaneX=False, subTabsX=False):
+		"""Toggle pane visibility, without expanding"""
 		args = locals().copy(); del(args['self'])
 		if self.hasPane(**args):
 			if self.paneVisible(**args):
@@ -756,6 +780,7 @@ class EntityPage_Gui(object):
 				self.showPane(**args)
 
 	def toggleAllPanes(self, sideBarX=False):
+		"""Toggle visibility of all panes, without expanding"""
 		hide = False
 		if sideBarX and self.hasPane(sideBarX=True) and self.paneVisible(sideBarX=True):
 			hide = True

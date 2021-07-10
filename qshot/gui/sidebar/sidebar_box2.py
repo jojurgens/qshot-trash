@@ -636,7 +636,10 @@ class _ListFilterWidget(QtGui.QListWidget):
 		self.previous_selection = sorted([x.text() for x in self.selectedItems()])
 		self.signal_selectionChanged.emit(self.what)
 
-	def selectByValue(self, column, values, blockSignals=True, emitSignals=False):
+	def selectByValue(self, column, values,
+					  blockSignals=True, emitSignals=False, clearSelection=False):
+		if clearSelection:
+			self.clearSelection(blockSignals=True)
 		indexes = []
 		model = self.model()
 		for rownum in range(model.rowCount()):

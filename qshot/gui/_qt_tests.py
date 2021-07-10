@@ -195,18 +195,60 @@ def clickXlistWidgetTest(widget, visibleOnly=True, clicks=666):
 	widget.progress.deleteLater()
 	del widget.progress
 
-def clickGridTest(window, clicks=100, doubleClick=False):
+def runGalleryTest(window):
+	import qshot
+	from qshot.qt import QtGui
+
+	#window.setProject('accellerator')
+	window.setPage('Asset')
+	page = window.page()
+	pageGui = page.gui
+
+	# Select Gallery subtab
+	pageGui.sub_tabs.setCurrentWidget(page.gui.sub_tabs.tabs['gallery'])
+
+	# Reveal tab
+	splitter = pageGui.page_layout.centerSplitter
+	hSplitSize = splitter.sizes()
+	if hSplitSize[1] < 40:
+		splitter.setSizes([hSplitSize[0]/2,hSplitSize[0]/2])
+		QtGui.QApplication.processEvents()
+
+	# selevt char
+	# Cycle throuugh shit
+	qshot.refresh()
+	# Seect char on asset page
+	assList = page.sidebar.boxes['assetType2'].listWidget
+	assList.selectByValue(0, 'Char', clearSelection=True, emitSignals=True)
+
+	galleryGrid = pageGui.sub_tabs.tabs['gallery'].content.pageGrid
+	galleryGrid.viewManager.setLayout('gridView')
+	clickGridTest(window, afterClick=selectGalleryItem)
+
+
+def selectGalleryItem(window, view, *swallow, **andIgnore):
+	# Make sure we on asset oafe and gallery tab is visible
+	galleryPage = window.currentPage().gui.sub_tabs.tabs['gallery'].content
+	galleryView = galleryPage.pageGrid.view3()
+	clickGridTest(galleryView, clicks=5)
+	QtGui.qApp.RUNNING_CLICKTEST = True
+
+def clickGridTest(windowOrGrid, clicks=100, doubleClick=False, afterClick=None):
 	"""
 	Just click the main grid in currently visible page lots of times.
 	This is to test for a crash that would happen with PyQt5"""
 	QtGui.qApp.RUNNING_CLICKTEST = True
-	view = window.currentPage().pageGrid.view3()
-	w = view.width()
-	h = view.height()
-	##if view.columns().get('thumbnail'):
-	##	view.setColumnWidths({'thumbnail': 20})
+	if hasattr(windowOrGrid, 'model'):
+		view = windowOrGrid
+		window = view.CONTROLLER.appGrid.window
+	else:
+		window = windowOrGrid
+		grid = windowOrGrid.currentPage().pageGrid
+		view = grid.view3()
+	w, h  = view.width(), view.height()
+	##if view.columns().get('thumbnail'):##	view.setColumnWidths({'thumbnail': 20})
 	rowHeight = view.gridConfig['delegates'].get('thumbnailWidth', 35)
-	#rowHeight = rowHeight or 35
+
 	rows_y = [0]
 	for x in range(int(h/rowHeight)):
 		rows_y.append(int(rows_y[-1]+rowHeight-5))
@@ -219,8 +261,9 @@ def clickGridTest(window, clicks=100, doubleClick=False):
 			QTest.mouseDClick(view.viewport(), Qt.RightButton, Qt.NoModifier, QtCore.QPoint(20, rows_y[y]))
 		else:
 			QTest.mouseClick(view.viewport(), Qt.LeftButton, Qt.NoModifier, QtCore.QPoint(20, rows_y[y]))
-
-		if y==len(rows_y)-1:
+		if afterClick:
+			afterClick(window, view, rows_y[y])
+		if y==len(rows_y)-1:# or y>view.model().rowCount():
 			y = 0
 		else:
 			y += 1
