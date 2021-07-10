@@ -444,8 +444,14 @@ class Controller(QtCore.QObject):
 					self.viewManager.selectRowsById(selectRows)
 
 	def _onDisplayDataBuilt(self, data):
+		if CRASHY.buildModel_deleteLater:
+			previousModel = self.MODEL
+			previousData = self.DATA
 		self.DATA = data
 		self.MODEL = self._setupModel()
+
+		if CRASHY.buildModel_deleteLater:
+			previousModel.deleteLater()
 		self.DATA.emitLayoutChanged.connect(lambda: self.MODEL.layoutChanged.emit())
 
 		self._log.debug('%s - Call views.updateViews()' % self._logName)
