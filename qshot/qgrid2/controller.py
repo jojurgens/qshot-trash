@@ -433,8 +433,12 @@ class Controller(QtCore.QObject):
 				data_class = self._classes['Data']
 				DATA = data_class(data,
 					              columns = self.COLUMNS,
-					              gridConfig = self.gridConfig,
-					              requestRefreshCallback = self.onCellRequestRefresh,
+					              gridConfig = (self.gridConfig
+												if CRASHY.setOnData_gridConfig
+												else None),
+					              requestRefreshCallback = (self.onCellRequestRefresh
+															if CRASHY.setOnData_requestRefreshCallback
+															else None),
 					              controller = None)
 				isinstance(DATA, _qgrid_data.DisplayData)
 				self._onDisplayDataBuilt(DATA)

@@ -6,6 +6,10 @@ class CRASHY:
 	buildData_deleteLater = True if dataIsQObject else False
 	buildModel_emitLayoutChanged = False
 
+	setOnData_controller              = False
+	setOnData_requestRefreshCallback  = False
+	setOnData_gridConfig              = False
+
 from qshot.qt import QtGui, Qt, QT_VERSION # temp
 import qshot.icons2 as qicons
 

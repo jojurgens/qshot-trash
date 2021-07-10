@@ -200,9 +200,13 @@ class DisplayData(_dataClass):
 			super(DisplayData, self).__init__()
 
 		self.DICT = self.__dict__
-		self.controller = controller
-		self.requestRefreshCallback = requestRefreshCallback
-		self.gridConfig = gridConfig
+
+		if CRASHY.setOnData_controller:
+			self.controller = controller
+		if CRASHY.setOnData_requestRefreshCallback:
+			self.requestRefreshCallback = requestRefreshCallback
+		if CRASHY.setOnData_gridConfig:
+			self.gridConfig = gridConfig
 
 		self.columns = columns
 		self.columnNames = self.columns.getColumnNames()
