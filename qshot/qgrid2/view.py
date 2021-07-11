@@ -865,7 +865,7 @@ class _ViewBase(_DragDropMixin):
 			return
 
 		# mouseReleased is emitted every time - @d939 Subtab change NotePanel etc
-		self.signal_mouseReleased.emit(self, indexes)
+		self.signal_mouseReleased__view.emit(self, indexes)
 
 		# selectionChanged signals are only emitted when user has selected a
 		# *different* row
@@ -973,8 +973,8 @@ class _ViewBase(_DragDropMixin):
 		This can also be called manually in order to force updating guis that
 		rely on the grid selection.
 		"""
-		# Todo: I don't think signal_afterGridSelectionChanged is emitted after CLEARING
-		# selection, whereas signal_gridSelectionChanged is
+		# Todo: I don't think signal_afterGridSelectionChanged__view is emitted after CLEARING
+		# selection, whereas signal_gridSelectionChanged__view is
 		selected = self.getSelected()
 		rowdata = [x['sourcedata'] for x in selected]
 		args = {
@@ -988,14 +988,14 @@ class _ViewBase(_DragDropMixin):
 		       % (self.objectName(), len(rowdata)))
 		if what=='emitSelectionChanged':
 			self._log.debug2(msg % 'ON')
-			self.signal_gridSelectionChanged.emit(args)
+			self.signal_gridSelectionChanged__view.emit(args)
 			# QuickFix: This is called with emitSelectionChanged after CLEARING
 			# selection, but not with afterSelectionChanged. So just call that from here.
 			if not len(rowdata):
 				self._emitSelectionChange('afterSelectionChanged', '_emitSelectionChange')
 		elif what=='afterSelectionChanged':
 			self._log.debug2(msg % 'AFTER')
-			self.signal_afterGridSelectionChanged.emit(args)
+			self.signal_afterGridSelectionChanged__view.emit(args)
 
 	def __getRows(): pass
 	# Note: The getXXX method naming does not follow the Qt naming conventions.
@@ -1309,9 +1309,9 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 
 	__all_instances = []
 
-	signal_gridSelectionChanged = QtCore.Signal(dict)
-	signal_afterGridSelectionChanged = QtCore.Signal(dict)
-	signal_mouseReleased = QtCore.Signal(object, list)
+	signal_gridSelectionChanged__view = QtCore.Signal(dict)
+	signal_afterGridSelectionChanged__view = QtCore.Signal(dict)
+	signal_mouseReleased__view = QtCore.Signal(object, list)
 
 	signal_command_view = QtCore.pyqtSignal(str, dict)
 	signal_setGrouping = QtCore.pyqtSignal(str)
@@ -1861,9 +1861,9 @@ TreeView.focusOutEvent = TreeView._focusOutEvent
 
 
 class ListView(QtGui.QListView, _ViewBase):
-	signal_gridSelectionChanged = QtCore.Signal(dict)
-	signal_afterGridSelectionChanged = QtCore.Signal(dict)
-	signal_mouseReleased = QtCore.Signal(object, list)
+	signal_gridSelectionChanged__view = QtCore.Signal(dict)
+	signal_afterGridSelectionChanged__view = QtCore.Signal(dict)
+	signal_mouseReleased__view = QtCore.Signal(object, list)
 	signal_command_view = QtCore.pyqtSignal(str, dict)
 	showingContextMenu = QtCore.pyqtSignal(object)
 	receivedDropShit = QtCore.pyqtSignal(object, object, dict)

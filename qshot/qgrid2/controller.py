@@ -370,9 +370,12 @@ class Controller(QtCore.QObject):
 		self.views = self.viewManager
 
 		for view in self.viewManager.views():
-			view.signal_gridSelectionChanged.connect(self.signal_gridSelectionChanged)
-			view.signal_afterGridSelectionChanged.connect(self.signal_afterGridSelectionChanged)
-			view.signal_mouseReleased.connect(self.signal_mouseReleased) # @d939 Subtab change NotePanel etc
+			view.signal_gridSelectionChanged__view\
+				.connect(self.signal_gridSelectionChanged)
+			view.signal_afterGridSelectionChanged__view\
+				.connect(self.signal_afterGridSelectionChanged)
+			view.signal_mouseReleased__view\
+				.connect(self.signal_mouseReleased) # @d939 Subtab change NotePanel etc
 
 		vm.gridView.restoreDefaults.connect(lambda *x: self.__settingsRestore(*x))
 		vm.gridView.signal_setGrouping.connect(
