@@ -10,6 +10,9 @@ class CRASHY:
 	setOnData_requestRefreshCallback  = False
 	setOnData_gridConfig              = False
 
+	clearData = True   # Empty previous DisplayData
+	clearModel = True  # Empty previous TreeModel
+	clearStore = True  # Empty previous TreeModel.store
 from qshot.qt import QtGui, Qt, QT_VERSION # temp
 import qshot.icons2 as qicons
 

@@ -448,16 +448,28 @@ class Controller(QtCore.QObject):
 					self.viewManager.selectRowsById(selectRows)
 
 	def _onDisplayDataBuilt(self, data):
-		if CRASHY.buildModel_deleteLater:
-			previousModel = self.MODEL
-		if CRASHY.buildData_deleteLater:
-			previousData = self.DATA
+		#if CRASHY.buildModel_deleteLater:
+		previousModel = self.MODEL
+		#if CRASHY.buildData_deleteLater:
+		previousData = self.DATA
 
 		self.DATA = data
 		self.MODEL = self._setupModel()
 
+		if CRASHY.clearStore: # Empty previous TreeModel.store
+			previousModel.store.__dict__.clear()
+			# sys.getrefcount(previousModel.store)
+			# gc.get_referrers(previousModel)
+
+		if CRASHY.clearModel: # Empty previous TreeModel
+			previousModel.__dict__.clear()
+
+		if CRASHY.clearData and previousData is not None:
+			previousData.__dict__.clear() # Empty previous DisplayData
+
 		if CRASHY.buildModel_deleteLater:
 			previousModel.deleteLater()
+
 		if CRASHY.buildData_deleteLater and previousData is not None:
 			previousData.deleteLater()
 
