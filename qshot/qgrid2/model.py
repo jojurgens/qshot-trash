@@ -26,6 +26,8 @@ class ModelFuckFail(Exception):
 
 _DIE_ON_EXCEPTIONS = qshot.USERNAME=='jo.jurgens'
 _DIE_ON_RAISE_HELL = qshot.USERNAME=='jo.jurgens'
+if CRASHY.trackItems:
+	_ALL_FUCKING_ITEMS = []
 
 class TreeItem(object):
 	def __init__(self, rowObject, parent=None, root=False, displayData=None,
@@ -36,6 +38,8 @@ class TreeItem(object):
 			qshot.RAISE_HELL('caller', _DIE_ON_RAISE_HELL, ModelFuckFail, True)
 		self.parentItem = parent
 		self.sourceData = rowObject
+		if CRASHY.trackItems:
+			_ALL_FUCKING_ITEMS.append(self)
 
 		self.DATA = displayData # deprecate?
 		self.rowObject = rowObject # deprecate

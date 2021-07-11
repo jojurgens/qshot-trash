@@ -13,7 +13,8 @@ class CRASHY:
 	clearData = True   # Empty previous DisplayData
 	clearModel = True  # Empty previous TreeModel
 	clearStore = True  # Empty previous TreeModel.store
-
+	clearItems = True  # Empty all TreeItems, GroupItems, RootItem
+	trackItems = True
 	setGroupingCrash = False
 from qshot.qt import QtGui, Qt, QT_VERSION # temp
 import qshot.icons2 as qicons

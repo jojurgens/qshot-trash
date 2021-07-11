@@ -456,6 +456,17 @@ class Controller(QtCore.QObject):
 		self.DATA = data
 		self.MODEL = self._setupModel()
 
+		if CRASHY.clearItems:
+			for item in previousModel.store.allItems:
+				item.__dict__ = {}
+				if CRASHY.trackItems:
+					allItems = _qgrid_model._ALL_FUCKING_ITEMS
+					if item in allItems:
+						allItems.pop(allItems.index(item))
+			# [x  for x in _ALL_FUCKING_ITEMS if not x.__dict__]
+			# del _ALL_FUCKING_ITEMS[:]
+			# len(previousModel.store.allItems)
+
 		if CRASHY.clearStore: # Empty previous TreeModel.store
 			previousModel.store.__dict__.clear()
 			# sys.getrefcount(previousModel.store)

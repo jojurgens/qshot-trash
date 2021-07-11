@@ -185,13 +185,16 @@ class GroupingStore(object):
 		self.mainStore = None
 		self.savedSettings = savedSettings
 		self.rows = {}
-
+		if CRASHY.clearItems:
+			self.allItems = [self.rootItem]
 		if displayData and not lazy:
 			self.load()
 
 	def load(self):
 		self._log.debug('')
 		self.mainStore = MainRowStore(None, self.DATA, self.COLUMNS, self.savedSettings)
+		if CRASHY.clearItems:
+			self.allItems.extend(self.mainStore.items)
 
 		if not self.modelGroupBy2:
 			self.rootItem.setStore(self.mainStore)
@@ -367,6 +370,8 @@ class GroupingStore(object):
 			tm = time.time()
 
 		storeHack = RowStore(children, None, self.COLUMNS, self.savedSettings)
+		if CRASHY.clearItems:
+			self.allItems.extend(children)
 		self.flatGroupList.rowStores.append(storeHack)
 		groupItem.setStore(storeHack)
 		if _TIMING:
@@ -491,7 +496,10 @@ class GroupingStore(object):
 		            groupDefinition = grp,
 		            caller = 'GroupingStore._doCreateGroupItem')
 		groupItem = qgrid_model.GroupItem(**args)
+
 		self.rows[grp['key']] = groupItem
+		if CRASHY.clearItems:
+			self.allItems.append(groupItem)
 
 		if _TIMING:
 			_TIMING['GroupingStore 2c _doCreateGroupItem > init GroupItem'][0] += 1
