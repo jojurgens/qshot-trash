@@ -467,7 +467,7 @@ class Controller(QtCore.QObject):
 			# [x  for x in _ALL_FUCKING_ITEMS if not x.__dict__]
 			# del _ALL_FUCKING_ITEMS[:]
 			# len(previousModel.store.allItems)
-	if CRASHY.clearStore: # Empty previous TreeModel.store
+		if CRASHY.clearStore: # Empty previous TreeModel.store
 			previousModel.store.__dict__.clear()
 			previousModel.DESTROYED = self.objectName()
 			# sys.getrefcount(previousModel.store)

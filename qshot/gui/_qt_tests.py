@@ -268,7 +268,7 @@ def clickGridTest(windowOrGrid, clicks=100, doubleClick=False, afterClick=None):
 		else:
 			y += 1
 		QtGui.QApplication.processEvents() # ok
-		print(i, view.selectedIndexes())
+		#print(i, view.selectedIndexes())
 	if hasattr(QtGui.qApp, 'RUNNING_CLICKTEST'):
 		del QtGui.qApp.RUNNING_CLICKTEST
 

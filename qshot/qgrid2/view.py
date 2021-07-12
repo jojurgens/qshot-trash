@@ -189,7 +189,7 @@ class _DragDropMixin(QtCore.QObject):
 		# Emit mousePressed *after* super().mousePressEvent has been called
 		# This is used by Note grid's status menu
 		if not _qgrid_config.CRASHY.disableMousePressSignalsFromView:
-			elf.mousePressed.emit(event)
+			self.mousePressed.emit(event)
 
 	def _mouseMoveEvent(self, event):
 		'''If mouse is over thumbnail's drag area, start drag and drop operation
