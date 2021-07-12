@@ -406,7 +406,16 @@ class _DragDropMixin(QtCore.QObject):
 		offsetX, offsetY = 0, 0
 		for thumbnail_path in thumbnails:
 			thumb = QImage(thumbnail_path)
-			thumb = thumb.scaled(128, 96, Qt.IgnoreAspectRatio|Qt.SmoothTransformation) # Maya PySide2 fail
+			try:
+				thumb = thumb.scaled(128, 96, Qt.IgnoreAspectRatio|Qt.SmoothTransformation)
+				qshot._BREAKPOINT
+			except Exception as err:
+				if _qgrid_config.CRASHY.pysideThumbScaleFix:
+					# This is raised by PySide2, but not by PyQt4
+					thumb = thumb.scaled(QtCore.QSize(128, 96),
+										 Qt.IgnoreAspectRatio, Qt.SmoothTransformation)
+				else:
+					raise err
 
 			painter.setCompositionMode(QPainter.CompositionMode_SourceOver)
 			painter.drawImage(offsetX, offsetY, thumb)
