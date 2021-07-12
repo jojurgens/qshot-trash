@@ -27,6 +27,9 @@ class CRASHY:
 	"""
 	abortWhenModelDestroyed = True
 
+	"""pysideThumbScaleFix - avoid a lot of crashes from PySide2"""
+	pysideThumbScaleFix = True
+
 	emitLessSelectionData = True
 	disableMousePressSignalsFromView = False
 
