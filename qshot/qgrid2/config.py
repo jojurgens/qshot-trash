@@ -28,6 +28,7 @@ class CRASHY:
 	abortWhenModelDestroyed = True
 
 	emitLessSelectionData = True
+	disableMousePressSignalsFromView = False
 
 from qshot.qt import QtGui, Qt, QT_VERSION # temp
 import qshot.icons2 as qicons

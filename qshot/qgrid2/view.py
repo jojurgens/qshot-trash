@@ -188,7 +188,8 @@ class _DragDropMixin(QtCore.QObject):
 
 		# Emit mousePressed *after* super().mousePressEvent has been called
 		# This is used by Note grid's status menu
-		self.mousePressed.emit(event)
+		if not _qgrid_config.CRASHY.disableMousePressSignalsFromView:
+			elf.mousePressed.emit(event)
 
 	def _mouseMoveEvent(self, event):
 		'''If mouse is over thumbnail's drag area, start drag and drop operation
@@ -1198,11 +1199,12 @@ class _ViewBase(_DragDropMixin):
 			func = self._classes['GridContextMenuX']
 			menu = func(self, self.getAppHack())
 
-		self.showingContextMenu.emit(menu)
+		if not _qgrid_config.CRASHY.disableMousePressSignalsFromView:
+			self.showingContextMenu.emit(menu)
 
-		if hasattr(menu, 'signal_command'):
-			menu.signal_command.connect(
-		        lambda *x: self.signal_command_view.emit(*x))
+			if hasattr(menu, 'signal_command'):
+				menu.signal_command.connect(
+					lambda *x: self.signal_command_view.emit(*x))
 
 		menu.exec_(globalPosition)
 
@@ -1948,7 +1950,7 @@ class ListView(QtGui.QListView, _ViewBase):
 			mouseDirection = ('down','up')[event.delta()>0]
 			currentSize = self.delegate.imageWidth
 			size = [currentSize-15,currentSize+15][mouseDirection=='up']
-			if _qgrid_config.SIGNALS:
+			if _qgrid_config.SIGNALS and not _qgrid_config.CRASHY.disableMousePressSignalsFromView:
 				self.signal_requestResize.emit(size)
 			#self.delegate.setDimensions([currentSize-20,currentSize+20][mouseDirection=='up'])
 			#self.model().layoutChanged.emit()
