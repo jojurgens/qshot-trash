@@ -14,8 +14,18 @@ class CRASHY:
 	clearModel = True  # Empty previous TreeModel
 	clearStore = True  # Empty previous TreeModel.store
 	clearItems = True  # Empty all TreeItems, GroupItems, RootItem
-	trackItems = True
+	trackItems = False
 	setGroupingCrash = False
+
+	"""
+	abortWhenModelDestroyed: The controller will empty previous model and
+	delete the objects when replacing the model on views. By then aborting any
+	call to model.index() and model parent() on the previous model instance, we
+	can probably avoid a problem that's been causing crashes and errors for
+	several years - where various model methods continue being called on the
+	previous model even though it has been deleted.
+	"""
+	abortWhenModelDestroyed = True
 
 	emitLessSelectionData = True
 

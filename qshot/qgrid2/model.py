@@ -318,6 +318,8 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 		self._log.debug('')
 		if qgrid_config.MODELTEST:
 			return
+		if self.DESTROYED:
+			qshot.RAISE_HELL('object is destroyed')
 		item = index.internalPointer()
 		if item.isGroupingRow:
 			if _DIE_ON_EXCEPTIONS:
@@ -391,6 +393,10 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 
 	##@_timing.model_timing
 	def index(self, row, colNum, parent=QtCore.QModelIndex(), caller=''):
+		if self.DESTROYED:
+			if qgrid_config.CRASHY.abortWhenModelDestroyed:
+				##print('parent: DEATH MURDER KILL', self.DESTROYED)
+				return QtCore.QModelIndex()
 		if parent.isValid():
 			if parent.column() != 0 and qgrid_config.PRINT_MODEL_ERRORS:
 				if parent.internalPointer().isGroupingRow:
@@ -443,11 +449,13 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 		else:
 			return QtCore.QModelIndex()
 
-
-	##@_timing.model_timing
 	def parent(self, index, caller=''):
 		if not index.isValid():
 			return QtCore.QModelIndex()
+		if self.DESTROYED:
+			if qgrid_config.CRASHY.abortWhenModelDestroyed:
+				##print('parent: DEATH MURDER KILL', self.DESTROYED)
+				return QtCore.QModelIndex()
 
 		childItem = self.getItem(index, 'parent')
 
@@ -513,6 +521,8 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 
 	def getItem(self, index, caller=''):
 		# Deleted old Model.getItem() debug code - PySide crashes in 2016 (072282f69e1320dc1a69ab45f2f6c149a58071a7)
+		if self.DESTROYED:
+			print('getItem: object is destroyed')
 		item = index.internalPointer()
 		if item is None:
 			return self.rootItem
@@ -530,10 +540,14 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 			return item
 
 	def rowCount(self, parent=QtCore.QModelIndex()):
+		if self.DESTROYED:
+			print('rowCount: object is destroyed')
 		parentItem = self.getItem(parent, 'rowCount')
 		return parentItem.childCount()
 
 	def columnCount(self, parent=None):
+		if self.DESTROYED:
+			print('rowCount: object is destroyed')
 		return self.rootItem.columnCount()
 
 
@@ -552,6 +566,18 @@ class TreeModel(_TreeModelCore):
 		if qsconfig.debug2.PYSIDE_CRASH:
 			_KEEP_ALIVE_HACK.append(self)
 		self.DICT = self.__dict__
+
+		"""
+		self.DESTROYED/abortWhenModelDestroyed:
+
+		The controller will empty previous model and delete the objects when
+		replacing the model on views. By then aborting any call to model.index()
+		and model parent() on the previous model instance, we can probably avoid
+		a problem that's been causing crashes and errors for several years - where
+		various model methods continue being called on the previous model even
+		though it has been deleted.
+		"""
+		self.DESTROYED = False
 
 		# Primitive way of avoiding crashes: preserves indexes
 		if _UGLY_OLD_GETITEM_METHOD:

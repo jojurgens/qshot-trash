@@ -451,9 +451,7 @@ class Controller(QtCore.QObject):
 					self.viewManager.selectRowsById(selectRows)
 
 	def _onDisplayDataBuilt(self, data):
-		#if CRASHY.buildModel_deleteLater:
 		previousModel = self.MODEL
-		#if CRASHY.buildData_deleteLater:
 		previousData = self.DATA
 
 		self.DATA = data
@@ -469,17 +467,25 @@ class Controller(QtCore.QObject):
 			# [x  for x in _ALL_FUCKING_ITEMS if not x.__dict__]
 			# del _ALL_FUCKING_ITEMS[:]
 			# len(previousModel.store.allItems)
-
-		if CRASHY.clearStore: # Empty previous TreeModel.store
+	if CRASHY.clearStore: # Empty previous TreeModel.store
 			previousModel.store.__dict__.clear()
+			previousModel.DESTROYED = self.objectName()
 			# sys.getrefcount(previousModel.store)
 			# gc.get_referrers(previousModel)
 
 		if CRASHY.clearModel: # Empty previous TreeModel
+			"""
+			Empty previous model and delete the objects when replacing the model
+			on views. By then aborting any call to model.index() and model parent() on
+			the previous model instance, we can probably avoid a problem that's been
+			causing crashes and errors for several years - where various model methods
+			continue being called on the previous model even though it has been deleted."""
 			previousModel.__dict__.clear()
+			previousModel.DESTROYED = self.objectName()
 
 		if CRASHY.clearData and previousData is not None:
 			previousData.__dict__.clear() # Empty previous DisplayData
+			previousData.DESTROYED = self.objectName()
 
 		if CRASHY.buildModel_deleteLater:
 			previousModel.deleteLater()
