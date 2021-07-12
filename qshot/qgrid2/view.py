@@ -977,13 +977,23 @@ class _ViewBase(_DragDropMixin):
 		# selection, whereas signal_gridSelectionChanged__view is
 		selected = self.getSelected()
 		rowdata = [x['sourcedata'] for x in selected]
-		args = {
-		    qgconst.SL_SELECTION_INFO: selected, # selectionInfo
-		    qgconst.SL_ROWDATA:  rowdata, # selectedRowsData
-		    qgconst.SL_TIME: time.time(),
-		    qgconst.SL_CALLER: caller,
-		    qgconst.SL_VIEW: self
-		}
+		if _qgrid_config.CRASHY.emitLessSelectionData:
+			args = {
+				#qgconst.SL_SELECTION_INFO: selected, # selectionInfo
+				qgconst.SL_ROWDATA:  rowdata, # selectedRowsData
+				#qgconst.SL_TIME: time.time(),
+				#qgconst.SL_CALLER: caller,
+				#qgconst.SL_VIEW: self
+			}
+		else:
+
+			args = {
+				qgconst.SL_SELECTION_INFO: selected, # selectionInfo
+				qgconst.SL_ROWDATA:  rowdata, # selectedRowsData
+				qgconst.SL_TIME: time.time(),
+				qgconst.SL_CALLER: caller,
+				qgconst.SL_VIEW: self
+			}
 		msg = ('%s - emit %%s selectionChange (%i rows selected)'
 		       % (self.objectName(), len(rowdata)))
 		if what=='emitSelectionChanged':

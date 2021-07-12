@@ -406,9 +406,12 @@ class GalleryPanel(PagePanel):
 		p.EntityPage._onSubTabSelectionChanged
 
 		# Emits object, object, object, list - (subtab, subpage, view, entities)
-		self.signal_subTabSelectionChanged.emit(self, self.content,
-		                                        data[qgconst.SL_VIEW],
-		                                        data[qgconst.SL_ROWDATA])
+		from qshot.qgrid2.config import CRASHY
+		if CRASHY.emitLessSelectionData:
+			args = (self, self.content, object(), data[qgconst.SL_ROWDATA])
+		else:
+			args = (self, self.content, data[qgconst.SL_VIEW], data[qgconst.SL_ROWDATA])
+		self.signal_subTabSelectionChanged.emit(*args)
 
 	def loadPanel(self, parentPageData, secretArg=''):
 		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')

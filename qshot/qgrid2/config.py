@@ -16,6 +16,9 @@ class CRASHY:
 	clearItems = True  # Empty all TreeItems, GroupItems, RootItem
 	trackItems = True
 	setGroupingCrash = False
+
+	emitLessSelectionData = True
+
 from qshot.qt import QtGui, Qt, QT_VERSION # temp
 import qshot.icons2 as qicons
 
