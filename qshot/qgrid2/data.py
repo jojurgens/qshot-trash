@@ -1,6 +1,6 @@
 from __future__ import print_function, absolute_import
 
-__all__ = ['DisplayData', 'GroupingRow'] # not Row
+__all__ = ['DisplayData', 'GroupingRow', 'Cell'] # not Row
 
 import time
 import datetime as dt

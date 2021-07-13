@@ -5,7 +5,7 @@ http://doc.qt.io/qt-4.8/qtreeview-members.html
 """
 from __future__ import print_function, absolute_import
 
-__all__ = ['TreeView','ListView']
+__all__ = ['TreeView', 'ListView', '_ViewBase']
 
 import os, time
 import cPickle
@@ -1809,14 +1809,14 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 	# on the QTreeView/QList View classes, as they won't work in stupid PySide
 	# otherwise.
 	def _super_mousePressEvent(self, event):
-		import model
+		from .import model
 		model.ii['i'] = 0 # Ugly old code dealing with various crashes with PyQt5 and Python 2.7.
 		model.ii['getItem'] = 0
 		model.MOUSE_PRESSED = True
 		super(TreeView, self).mousePressEvent(event)
 
 	def _super_mouseReleaseEvent(self, event):
-		import model
+		from . import model
 		model.MOUSE_PRESSED = False
 		super(TreeView, self).mouseReleaseEvent(event)
 
