@@ -236,7 +236,7 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		menu.addSeparator()
 
 		qth.makeAction(menu, 'Page Test',
-		               lambda: self._runCommand('Run Tests', runTest, 'main', mainWindow),
+		               lambda: self._runCommand('Run Tests', runTest, 'main', self.mainWindow),
 		               ima.icon2('run', color=QtGui.QColor(200, 200, 200)),
 		               shortcut = 'Ctrl+Alt+P',
 					   tooltip = _TIPS.pageTest)
@@ -247,7 +247,7 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		menu.addMenu(testingMenu)
 
 		qth.makeAction(testingMenu, 'Edit Test',
-					   lambda: runTest('edit', mainWindow))
+					   lambda: runTest('edit', self.mainWindow))
 		qth.makeAction(testingMenu, 'Click Test',
 					   lambda: self.signal_debugMenuCommand.emit('runClickTest', {}),
 		               shortcut = 'Ctrl+Alt+K',

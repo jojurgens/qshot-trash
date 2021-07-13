@@ -45,19 +45,19 @@ def openFile(path):
 
 	msg = 'qload.openFile - create empty scene'
 	print(msg); LOG.debug(msg)
-	
+
 	p.mel.eval('file -f -new')
-	
+
 	msg = 'qload.openFile - execute file open'
 	print(msg); LOG.debug(msg)
 
 	# Frode: er vell bare om attributter skal være short name eller long name i fila som lagers,
-	# 0 er short, 1 er long.  p er vell antall desimaler i tall, default er vell 17.
-	# kan ikke se en option for f
+	# 0 er short, 1 er long.  p er vell antall desimaler i tall, default er vell 17. kan ikke se en option for f
 	command = ('file -f -options "v=0;p=17;f=0"  -ignoreVersion  -typ "{ma_mb}" -o "{path}"'
 			   .format(path=path, ma_mb='.mayaBinary' if path.endswith('.mb') else 'mayaAscii'))
+	print(command); LOG.info(command)
 	p.mel.eval(command)
-	
+
 	msg = 'qload.openFile - done'
 	print(msg); LOG.debug(msg)
 	return True

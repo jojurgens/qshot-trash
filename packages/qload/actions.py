@@ -776,11 +776,13 @@ class LaunchFile(Command):
 
 	def execute(self, filepath, context):
 		self._log.info('%s - %s' % (filepath, context))
-		from qshot.actions.launch_files import launch_mayafile
 		if context:
 			import qshot.core.support
 			env = qshot.core.support.Environment()
-			mayaenv = env.get('maya', context.project['code'])
+			if context.entity_type=='Project':
+				mayaenv = env.get('maya', context.entity['code'])
+			else:
+				mayaenv = env.get('maya', context.project['code'])
 			try:
 				mayaenv.execute('maya', filepath=filepath)
 				env.restore()

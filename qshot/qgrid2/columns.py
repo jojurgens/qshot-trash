@@ -17,7 +17,7 @@ out iin detail. These include:
 
 ``gridConfig`` can contain additional overrides. Obviously this all needs to be cleaned up.
 """
-from __future__ import print_function
+from __future__ import print_function, absolute_import
 __all__ = ['ColumnConfig', 'ColumnConfig2', '_EmptyCellValues', 'Column', 'ColumnList']
 
 import warnings

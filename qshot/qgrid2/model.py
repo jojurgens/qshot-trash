@@ -1,4 +1,5 @@
-from __future__ import print_function
+from __future__ import print_function, absolute_import
+
 __all__ = ['GroupItem', 'RootItem', 'TreeItem', 'TreeModel']
 
 import warnings
@@ -8,9 +9,9 @@ import qshot.config as qsconfig
 import qshot.core.support
 #import qshot.qt.tank.debug as qtdb
 from qshot import loggers
-import config as qgrid_config
-import data as qgrid_data
-from config import CRASHY
+from . import config as qgrid_config
+from . import data as qgrid_data
+from . config import CRASHY
 
 # Some shitty old debug hacks - mostly for PyQt5 and Python2
 _UGLY_OLD_GETITEM_METHOD = False
@@ -637,7 +638,7 @@ class TreeModel(_TreeModelCore):
 	##@_timing.model_timing
 	def setupModelData(self, caller):
 		self._log.debug('setupModelData called by '+caller)
-		import store2 # avoid circular
+		from . import store2 # avoid circular
 		self.store = store2.GroupingStore(self.DATA, self.rootItem,
 		                                  self.modelGroupBy2, self.COLUMNS,
 		                                  self.savedSettings)

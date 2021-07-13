@@ -1,4 +1,5 @@
-from __future__ import print_function
+from __future__ import print_function, absolute_import
+
 __all__ = ['CheckBoxDelegate', 'ComboDelegate', 'CompleterDelegate',
 		   'HtmlDelegate', 'ImageDelegate', 'ProgressBarDelegate',
 		   'SpinBoxDelegate', 'checkBoxRect', 'DoubleSpinBoxDelegate',
@@ -16,7 +17,7 @@ import qshot.icons2 as qicons
 import qshot.config as CONFIG
 import qshot.config._stupid_gui_config as guiConfig
 from qshot import loggers
-from delegates_base import BaseDelegate
+from . delegates_base import BaseDelegate
 from .. import config as qgridconfig
 
 

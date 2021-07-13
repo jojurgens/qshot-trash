@@ -1,3 +1,6 @@
+
+from __future__ import print_function, absolute_import
+
 class CRASHY:
 	dataIsQObject = False
 	dataEmitLayoutChanged = False if dataIsQObject else False

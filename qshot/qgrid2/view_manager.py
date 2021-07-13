@@ -1,3 +1,5 @@
+from __future__ import print_function, absolute_import
+
 __all__ = ['ViewManager']
 
 import os, time
@@ -5,9 +7,9 @@ import warnings
 import qshot
 from qshot.qt import QtGui, QtCore
 from qshot import loggers
-import view as _qgrid_view
-import methods as _qgrid_methods
-from config import CRASHY
+from . import view as _qgrid_view
+from . import methods as _qgrid_methods
+from . config import CRASHY
 
 
 _icons = os.path.dirname(__file__) + '/ui/icons/'

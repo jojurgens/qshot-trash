@@ -1,4 +1,5 @@
-from __future__ import print_function
+from __future__ import print_function, absolute_import
+
 import datetime as dt
 import qshot
 from qshot.qt import QtGui, QtCore, Qt

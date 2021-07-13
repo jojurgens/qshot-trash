@@ -1,4 +1,5 @@
-from __future__ import print_function, division
+from __future__ import print_function, division, absolute_import
+
 import warnings
 import qshot
 from qshot.qt import QtCore, QtGui, Qt

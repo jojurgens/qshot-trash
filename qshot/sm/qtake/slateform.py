@@ -316,9 +316,11 @@ Do you still want to resume shooting?"""
 class Click(QtCore.QObject):
 	def __init__(self, soundFile, parent=None):
 		super(Click, self).__init__(parent)
-
+		try:
+			from PyQt4.phonon import Phonon
+		except ImportError:
+			return # really not important if this works
 		self.soundFile = soundFile
-		from PyQt4.phonon import Phonon
 		self.mediaObject = Phonon.MediaObject(self)
 		self._audioOutput = Phonon.AudioOutput(Phonon.MusicCategory, self)
 		self._path = Phonon.createPath(self.mediaObject, self._audioOutput)

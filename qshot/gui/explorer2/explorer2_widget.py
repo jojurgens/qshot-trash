@@ -644,15 +644,12 @@ class ToolBar(QtGui.QToolBar):
 		projectname = self.SUBTAB_ARGS['projectname']
 		import qshot.config.tasks as config_tasks
 		names_codes = [('Asset','assetdir')]
-		if self.SUBTAB_ARGS['project'].get('technique') == 'Stop Motion':
-			return []
-		else:
-			steps = config_tasks.get_steps('Asset', projectname)
-			names_codes.extend([(x.name, x.code) for x in steps
-			                    if x.code not in ('proxy','setdress')])
-			for i, (code, name) in enumerate(names_codes):
-				if code=='shading':
-					names_codes[i] = ('shading','Look')
+		steps = config_tasks.get_steps('Asset', projectname)
+		names_codes.extend([(x.name, x.code) for x in steps
+							if x.code not in ('proxy','setdress')])
+		for i, (code, name) in enumerate(names_codes):
+			if code=='shading':
+				names_codes[i] = ('shading','Look')
 		return names_codes#, switch_dir
 
 	def set_shot_enabled(self, on_off):

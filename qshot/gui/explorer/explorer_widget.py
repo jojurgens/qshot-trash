@@ -567,10 +567,24 @@ class ToolBar(QtGui.QToolBar):
 				self.addWidget(self.dev_checkBox)
 				X = True
 
+			"""
 			for (name, code) in category:
 				# @09340
 				triggered = lambda checked, e=entity_type, w=code: switch_dir(e,w)
 				action = spy.create_action(self, text=name, triggered=triggered)
+				action.entity_type = entity_type
+				self.addAction(action)
+				action.setCheckable(True)
+				self.buttons[code] = action
+				self.buttons2[entity_type][code] = action
+				self.buttonGroup.addAction(action)
+				action.setVisible(False)
+			"""
+			# from explorer2_widget.py
+			for (name, code) in category:
+				# @09340
+				action = spy.create_action(self, text = name,
+				                           triggered = partial(switch_dir, entity_type, code))
 				action.entity_type = entity_type
 				self.addAction(action)
 				action.setCheckable(True)
@@ -647,15 +661,12 @@ class ToolBar(QtGui.QToolBar):
 		projectname = self.SUBTAB_ARGS['projectname']
 		import qshot.config.tasks as config_tasks
 		names_codes = [('Asset','assetdir')]
-		if self.SUBTAB_ARGS['project'].get('technique') == 'Stop Motion':
-			return []
-		else:
-			steps = config_tasks.get_steps('Asset', projectname)
-			names_codes.extend([(x.name, x.code) for x in steps
-			                    if x.code not in ('proxy','setdress')])
-			for i, (code, name) in enumerate(names_codes):
-				if code=='shading':
-					names_codes[i] = ('shading','Look')
+		steps = config_tasks.get_steps('Asset', projectname)
+		names_codes.extend([(x.name, x.code) for x in steps
+							if x.code not in ('proxy','setdress')])
+		for i, (code, name) in enumerate(names_codes):
+			if code=='shading':
+				names_codes[i] = ('shading','Look')
 		return names_codes#, switch_dir
 
 	def set_shot_enabled(self, on_off):
@@ -790,10 +801,13 @@ def _override_create_file_manage_actions(self, fnames, actions=None):
 			icon = qicons.filetypes.document.QIcon
 
 
-		callback_args = {'context': None, 'filepath': fnames[0]}
+		callback_args = {
+			'context': None,
+			'filepath': fnames[0],
+			'pass_filepath_to_integrator': True}
 		action_args = {'parent': self, 'enabled': isMayaFile, 'icon': icon}
 
-		for label, integrator in [(c.HOOKS.open_file, 'Open'),
+		for integrator, label in [(c.HOOKS.open_file, 'Open'),
 		                          (c.HOOKS.import_file, 'Import'),
 		                          (c.HOOKS.reference_file, 'Create Reference'),\
 		                          (c.HOOKS.launch_file, 'Open in New Maya')]:
