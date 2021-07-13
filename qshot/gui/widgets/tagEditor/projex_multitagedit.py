@@ -336,7 +336,6 @@ class XMultiTagEdit(XListWidget):
         if blockSignals:
             self.blockSignals(True)
         super(XMultiTagEdit, self).clear()
-        print('createItem>clear:',str(self._createItem).split(' ')[-1])
         self._createItem = None
         self.blockSignals(blocked)
 
