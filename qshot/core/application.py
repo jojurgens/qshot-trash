@@ -363,7 +363,7 @@ class Application(object):
 		args = args or {}
 		if not hasattr(self, 'qload'):
 			import qload.application as qload_app
-			self.qload = qload_app.PublishApp()
+			self.qload = qload_app.QloadApp()
 			self.qload._install_commands(qt_parent=self.window)
 
 		if 'context' not in args and 'filepath' in args:

@@ -9,6 +9,7 @@ import qshot.qt.spyder.icon_manager as ima
 from qload import actions
 import qload.lib as lib
 from qload.constants import HOOKS
+from qshot import loggers
 
 MAYA = 'maya' in sys.executable or qshot.DEV
 
