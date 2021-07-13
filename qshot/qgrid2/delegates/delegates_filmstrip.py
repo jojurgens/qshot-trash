@@ -11,8 +11,8 @@ import qshot.config
 import qshot.icons2 as qicons
 from qshot.config.tasks import STATUSES
 import qshot._timing
-from qshot.qgrid2 import config as qgridconfig
-from qshot.qgrid2.config import THUMBNAIL_CONFIG, CINEMASCOPE_HACK
+from .. import config as qgridconfig
+from .. config import THUMBNAIL_CONFIG, CINEMASCOPE_HACK
 import qshot.thumbnail
 
 from .. import constants as qgconst

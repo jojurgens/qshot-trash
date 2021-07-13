@@ -12,8 +12,8 @@ import qshot.config as CONFIG
 import qshot.config._stupid_gui_config as CONFIG2
 import qshot.qt.style.config.color as colorconf
 import qshot.lib.timedate as timedate
-import qshot.qgrid2 as qgrid
-import qshot.qgrid2.delegates as qgrid_delegates
+import qshot.qgrid as qgrid
+import qshot.qgrid.delegates as qgrid_delegates
 
 
 from qshot import loggers

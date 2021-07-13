@@ -1,6 +1,6 @@
 import qshot
 from qshot import constants as c
-import qshot.qgrid2.columns as qgrid_columns
+import qshot.qgrid.columns as qgrid_columns
 from qshot.qt.color import Color2
 import qshot.config as CONFIG
 from qshot.config import dbconfig as dconf

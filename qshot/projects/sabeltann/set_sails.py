@@ -4,7 +4,7 @@ import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons2
-import qshot.qgrid2.constants as qgconst
+import qshot.qgrid.constants as qgconst
 from qshot.ui.sabeltann_sails_ui import Ui_Dialog
 
 

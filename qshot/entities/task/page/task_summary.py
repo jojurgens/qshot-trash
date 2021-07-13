@@ -12,7 +12,7 @@ import qshot.reader2 as read
 import qshot.gui.readers.task as reader_tasks
 import qshot.config.tasks as config_tasks
 import qshot.lib.timedate as timedate
-import qshot.qgrid2.columns as qgrid_columns
+import qshot.qgrid.columns as qgrid_columns
 from task_summary_delegate import TaskSummaryDelegate
 
 from qshot import loggers

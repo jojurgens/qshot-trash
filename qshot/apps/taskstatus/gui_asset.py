@@ -42,7 +42,7 @@ import qshot.icons2 as qicons2
 import qshot.qt.qtwidgets as qwidgets
 import qshot.qt.widgets.checkBoxCombo as checkBoxCombo
 from qshot.lib.edl.timecode import time_pretty
-from qshot.qgrid2.controller import Controller
+from qshot.qgrid.controller import Controller
 import qshot.config as CONFIG
 from qshot.qt.window import MainWindow
 import qshot.gui.columns.status as status_column

@@ -1,8 +1,8 @@
 import qshot
 from qshot import loggers
 import qshot.config.tasks as config_tasks
-from qshot.qgrid2 import delegates as qgrid_delegates
-import qshot.qgrid2.columns as qgrid_columns
+from qshot.qgrid import delegates as qgrid_delegates
+import qshot.qgrid.columns as qgrid_columns
 import qshot.gui.columns.icon_columns as icon_columns
 from qshot.gui.menus import ViewContextMenu, QtCore
 from qshot.qt import Qt, qthelpers as qth

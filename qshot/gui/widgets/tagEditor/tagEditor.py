@@ -16,8 +16,8 @@ from qshot.qt import Qt, QtGui as QtGui, QtCore as QtCore
 import qshot.constants as c
 import qshot.qt.projexui.xmultitagedit as xmultitagedit
 from qshot.config._stupid_gui_config import COLORS
-import qshot.qgrid2.columns as qgrid_columns
-import qshot.qgrid2.delegates as qgrid_delegates
+import qshot.qgrid.columns as qgrid_columns
+import qshot.qgrid.delegates as qgrid_delegates
 
 from qshot import loggers
 COMPLETER_DEFAULT_MINIMUMWIDTH = 200

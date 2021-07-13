@@ -16,8 +16,8 @@ import qshot.config as CONFIG
 
 from qshot import loggers
 
-import qshot.qgrid2.controller as qgrid_controller
-import qshot.qgrid2.delegates as qgrid_delegates
+import qshot.qgrid.controller as qgrid_controller
+import qshot.qgrid.delegates as qgrid_delegates
 
 class SummaryDelegate(qgrid_delegates.HtmlDelegate):
 	def paintText(self, painter, option, index, fontColor, data, text):

@@ -10,7 +10,7 @@ from qshot import loggers
 import qshot.config as CONFIG
 import qshot.config._stupid_gui_config as config_gui
 import qshot.qt.qtwidgets as qtw
-import qshot.qgrid2.toolbar as qgrid_toolbar
+import qshot.qgrid.toolbar as qgrid_toolbar
 
 class ToolBar(QtGui.QToolBar):
 	reloadFromToolbarSignal = QtCore.Signal(dict)

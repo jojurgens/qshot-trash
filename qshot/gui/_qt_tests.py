@@ -70,7 +70,7 @@ def cycleAllPages(window):
 	def setPage(typ):
 		page = window.setPage(typ)
 		view = page.pageGrid.view3()
-		import qshot.qgrid2 as qg
+		import qshot.qgrid as qg
 		isinstance(view, qg.TreeView)
 		view.selectRows(0)
 		QtGui.QApplication.processEvents() # ok

@@ -32,7 +32,7 @@ EXTRA_LOGGERS_NAMES = {
     'sidebar': 'qshot.SIDEBAR',
     'build': 'qshot.BUILD',
     'load': 'qshot.LOAD',
-    'qgrid': 'qshot.qgrid2',
+    'qgrid': 'qshot.qgrid',
     'explorer': 'qshot.EXPLORER',
     'explorer_old': 'qshot.EXPLORER_OLD'
 }
@@ -449,7 +449,7 @@ def logLevelMenu(parent):
 			LOG.info('setLogLevel %s=%s' % (logname, level))
 			logger = getLogger(logname)
 			logger.setLevel(level)
-			if logname=='qshot.qgrid2':
+			if logname=='qshot.qgrid':
 				getLogger('qshot.gui.pages.entity_grid.PageGrid').level = level
 
 			# Should maybe support restoring levels from QSettings. Deal with later

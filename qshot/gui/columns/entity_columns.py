@@ -2,8 +2,8 @@ import qshot
 from qshot.qt import QtGui,Qt,QtCore
 import qshot.icons2 as qicons
 from qshot.config._stupid_gui_config import COLORS
-import qshot.qgrid2.columns as qgrid_columns
-import qshot.qgrid2.delegates as qgrid_delegates
+import qshot.qgrid.columns as qgrid_columns
+import qshot.qgrid.delegates as qgrid_delegates
 import icon_columns
 
 from colour import Color # path may need to be set by qshot.startup(), so import this last

@@ -1,6 +1,6 @@
 import qshot
 from qshot.entities.task.page import task_columns
-import qshot.qgrid2.columns as qgrid_columns
+import qshot.qgrid.columns as qgrid_columns
 
 class ColumnConfig(qgrid_columns.ColumnConfig):
 	def __init__(self, project, gridConfig):
@@ -51,7 +51,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		self.do_that_thing()
 
 
-import qshot.qgrid2.delegates as qgrid_delegates
+import qshot.qgrid.delegates as qgrid_delegates
 from qshot.qt import QtGui
 class ActivityDelegate(qgrid_delegates.BaseDelegate):
 

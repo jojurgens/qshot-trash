@@ -12,8 +12,8 @@ import sys, time
 import warnings
 ttm = time.time
 
-from qshot.qgrid2 import constants as qgconst
-import qshot.qgrid2.controller as qgrid_controller
+from qshot.qgrid import constants as qgconst
+import qshot.qgrid.controller as qgrid_controller
 
 import qshot
 from qshot import constants as c

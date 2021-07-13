@@ -57,6 +57,7 @@ del(_startup, DatabaseConfig)
 import time as _time
 _tm = _time.time()
 
+_QGRID = 2
 _SLATES = True
 _QGRID_ENTITY = True
 _NOCOMMIT = False

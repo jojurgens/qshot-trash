@@ -1,6 +1,6 @@
 import qshot
 from qshot.qt.color import Color2
-from qshot.qgrid2.controller import Controller
+from qshot.qgrid.controller import Controller
 import qshot.entities.task.page.task_columns as task_columns
 import qshot.gui.columns.status as status_column
 from qshot.apps.taskstatus.config import DISPLAYCOLUMNS as COL
@@ -38,8 +38,8 @@ class StatusGrid(Controller):
 
 	def columns(self):
 		if self._entity_type=='Shot':
-			import qshot.qgrid2.columns
-			class ColumnConfig(qshot.qgrid2.columns.ColumnConfig):
+			import qshot.qgrid.columns
+			class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 				_headerTooltips = {}#{'percent_frames': 'Percent of frames on shots that have this vshklaghgjkh'}
 				def __init__(self):
 					self._columns_config = [
@@ -124,8 +124,8 @@ class DetailsGrid(StatusGrid):
 	__name = 'TaskDetailsGrid'
 
 	def columns(self):
-		import qshot.qgrid2.columns
-		class ColumnConfig(qshot.qgrid2.columns.ColumnConfig):
+		import qshot.qgrid.columns
+		class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			def __init__(self):
 				self._columns_config = [
 				    task_columns.TaskStepColumn(editable=False,  nicename='Step', hidden=True),

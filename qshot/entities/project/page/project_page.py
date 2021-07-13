@@ -10,7 +10,7 @@ import qshot.entities.project.page.project_columns as project_columns
 import qshot.entities.project.page.project_menu as project_menu
 import qshot.entities.project.page.project_details as project_details
 import qshot.projectpaths.fix_paths as fix_paths
-from qshot.qgrid2 import constants as qgconst
+from qshot.qgrid import constants as qgconst
 
 from qshot import loggers
 _debug = loggers.getLogger(__name__).debug

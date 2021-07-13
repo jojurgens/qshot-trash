@@ -4,8 +4,8 @@ import qshot.qt.qtwidgets2 as qtw
 from qshot.qt.widgets.lineEdit2 import FunkyLineEdit
 from qshot.gui.widgets.projectmenu import ProjectMenuButton2
 from qshot.entities.shot.page.shot_toolbar import *
-import qshot.qgrid2.menus as qgrid_menus
-import qshot.qgrid2.toolbar as qgrid_toolbar
+import qshot.qgrid.menus as qgrid_menus
+import qshot.qgrid.toolbar as qgrid_toolbar
 import qshot.icons2 as qicons
 from qshot.entities.columnschema.page.__init__ import _SHOW_ALL_PROJECTS_HACK
 
