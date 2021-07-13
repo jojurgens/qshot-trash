@@ -5,7 +5,7 @@ import warnings
 from qshot import Path, api
 from qshot import constants as c
 from qshot.qt import QtCore, QtGui, Qt
-from qshot.qgrid2 import constants as qgconst
+from qshot.qgrid import constants as qgconst
 import qshot.icons2 as qicons
 import qshot.qt.widgets.stateful
 import qshot.config.projects as config_projects
@@ -401,7 +401,7 @@ class GalleryPanel(PagePanel):
 		def _onSubTabSelectionChanged(self, subtab, subpage, view, rows)
 		"""
 		import qshot.gui.pages.entity_page as p
-		import qshot.qgrid2.view as v
+		import qshot.qgrid.view as v
 		p.EntityPage._onSubTabSelectionChanged, v._ViewBase._selectionChanged # IDE shortcuts
 		p.EntityPage._onSubTabSelectionChanged
 

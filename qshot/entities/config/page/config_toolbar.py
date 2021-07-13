@@ -1,8 +1,8 @@
 import qshot
 from qshot.entities.shot.page.shot_toolbar import *
 from qshot.qt.widgets.lineEdit2 import FunkyLineEdit
-import qshot.qgrid2.menus as qgrid_menus
-import qshot.qgrid2.toolbar as qgrid_toolbar
+import qshot.qgrid.menus as qgrid_menus
+import qshot.qgrid.toolbar as qgrid_toolbar
 
 class ToolBar(ToolBar):
 	page_type = 'Config'

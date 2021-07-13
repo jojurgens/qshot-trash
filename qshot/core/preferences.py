@@ -171,7 +171,7 @@ class Preferences(object):
 				elif hasattr(item, 'appPrefs_sidebarGetState'):
 					prefs = item.appPrefs_sidebarGetState()
 				elif hasattr(item, 'getPreferences_grid'):
-					from qshot.qgrid2 import Controller, GridPreferences
+					from qshot.qgrid import Controller, GridPreferences
 					Controller.getPreferences_grid  # navigation helper
 					GridPreferences.update  # navigation helper
 					prefs = item.getPreferences_grid()

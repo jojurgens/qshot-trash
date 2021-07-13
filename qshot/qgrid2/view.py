@@ -5,7 +5,7 @@ http://doc.qt.io/qt-4.8/qtreeview-members.html
 """
 from __future__ import print_function, absolute_import
 
-__all__ = ['TreeView','ListView']
+__all__ = ['TreeView', 'ListView', '_ViewBase']
 
 import os, time
 import cPickle
@@ -997,7 +997,6 @@ class _ViewBase(_DragDropMixin):
 				#qgconst.SL_VIEW: self
 			}
 		else:
-
 			args = {
 				qgconst.SL_SELECTION_INFO: selected, # selectionInfo
 				qgconst.SL_ROWDATA:  rowdata, # selectedRowsData

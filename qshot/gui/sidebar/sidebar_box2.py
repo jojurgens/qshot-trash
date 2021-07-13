@@ -8,7 +8,7 @@ import qshot
 from qshot import constants as c
 from qshot import loggers
 import qshot.config as CONFIG
-import qshot.qgrid2.methods as qgrid_methods
+import qshot.qgrid.methods as qgrid_methods
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets2 as qtw
 import qshot.qt.widgets.lineEdit as qtline

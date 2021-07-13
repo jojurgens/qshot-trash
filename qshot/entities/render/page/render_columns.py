@@ -4,10 +4,10 @@ import qshot
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.color import Color2
 from qshot import loggers
-import qshot.qgrid2 as qgrid
+import qshot.qgrid as qgrid
 import qshot.icons2 as qicons
-import qshot.qgrid2.columns as qgrid_columns
-import qshot.qgrid2.formatters as qgrid_formatters
+import qshot.qgrid.columns as qgrid_columns
+import qshot.qgrid.formatters as qgrid_formatters
 import qshot.gui.columns.icon_columns as icon_columns
 from qshot import loggers
 import qshot.entities.render.page.render_menu as render_menu

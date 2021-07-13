@@ -1,5 +1,5 @@
 import qshot
-import qshot.qgrid2.columns as qgrid_columns
+import qshot.qgrid.columns as qgrid_columns
 import qshot.icons2 as qicons
 from qshot import loggers
 from qshot.gui.columns.path_columns import PathColumn

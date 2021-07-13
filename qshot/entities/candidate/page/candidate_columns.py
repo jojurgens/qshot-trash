@@ -1,6 +1,6 @@
 
-from qshot.qgrid2.columns import Column
-import qshot.qgrid2.columns as qgrid_columns
+from qshot.qgrid.columns import Column
+import qshot.qgrid.columns as qgrid_columns
 from qshot import loggers
 from qshot.gui.widgets import tagEditor
 from qshot.gui.columns.misc_columns import InterestDelegate

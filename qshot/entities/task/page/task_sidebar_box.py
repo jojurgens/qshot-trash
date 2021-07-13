@@ -14,10 +14,10 @@ import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets as qtw
 import qshot.sql.model as m
 from qshot.qt.widgets.separator import Separator
-from qshot.qgrid2.delegates import delegates_base
+from qshot.qgrid.delegates import delegates_base
 from qshot.entities.task.page import HIDE_STEPS, NOT_WORK_STATUSES
 from qshot.entities.task.page import BOXNAMES
-from qshot.qgrid2.controller import Controller
+from qshot.qgrid.controller import Controller
 import qshot.entities.task.page.task_sidebar_debug as tsb_debug
 import task_sidebar_thread_load	as thrd
 

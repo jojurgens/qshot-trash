@@ -5,8 +5,8 @@ from qshot import api, constants as c
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 from qshot.qt.color import Color2
-import qshot.qgrid2.columns as qgrid_columns
-import qshot.qgrid2.delegates as qgrid_delegates
+import qshot.qgrid.columns as qgrid_columns
+import qshot.qgrid.delegates as qgrid_delegates
 import qshot.config._stupid_gui_config as QCONFIG2
 import qshot.config.tasks as config_tasks
 import qshot.gui.columns.icon_columns as icon_columns

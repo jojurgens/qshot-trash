@@ -7,7 +7,7 @@ import qshot.entities.shot.page.shot_columns as shot_columns  # @import_error_wt
 import qshot.gui.columns.path_columns as path_columns
 import qshot.gui.columns.editorial_columns as editorial_columns
 import qshot.entities.version.page.version_cell as version_cell
-import qshot.qgrid2.columns as qgrid_columns
+import qshot.qgrid.columns as qgrid_columns
 import qshot.entities.version.page.version_cell as version_cell
 
 class ColumnConfig(shot_columns.ColumnConfig):

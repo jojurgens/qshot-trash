@@ -14,9 +14,9 @@ import qshot.gui.widgets.tagEditor as tagEditor
 import qshot.gui.columns.icon_columns as icon_columns
 import qshot.gui.columns.editorial_columns as editorial_columns
 from qshot.entities.version.page.version_cell import VersionErrorsColumn, EntityCell, VersionMasterDelegate, VersionColumn
-import qshot.qgrid2.delegates as qgrid_delegates
-import qshot.qgrid2.data as qgrid_data
-import qshot.qgrid2.columns as qgrid_columns
+import qshot.qgrid.delegates as qgrid_delegates
+import qshot.qgrid.data as qgrid_data
+import qshot.qgrid.columns as qgrid_columns
 
 class TakeColorDelegate(qgrid_delegates.BaseDelegate):
 	def getColors(self, painter, option, index, data=None, alternatingRowColors=-1, hover=-1):

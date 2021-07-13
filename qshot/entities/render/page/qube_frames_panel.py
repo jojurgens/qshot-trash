@@ -6,13 +6,13 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.config as CONFIG
 import qshot.gui.pages.tabs as tabs
 import qshot.gui.pages.entity_page as entity_page
-import qshot.qgrid2.delegates as qgrid_delegates
-import qshot.qgrid2.data as qgrid_data
-import qshot.qgrid2.columns as qgrid_columns
+import qshot.qgrid.delegates as qgrid_delegates
+import qshot.qgrid.data as qgrid_data
+import qshot.qgrid.columns as qgrid_columns
 import qshot.qt.style.config.color as colorconf
 from qshot.qt.color import Color2
 
-class ColumnConfig(qgrid_columns.ColumnConfig2):#import qshot.qgrid2.grid_delegate as delegate
+class ColumnConfig(qgrid_columns.ColumnConfig2):#import qshot.qgrid.grid_delegate as delegate
 	def __init__(self, project, gridConfig):
 		self._refactoringStuff(project, gridConfig)
 		_columns_config = [

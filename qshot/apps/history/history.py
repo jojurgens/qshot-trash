@@ -18,7 +18,7 @@ from qshot import api
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.lib.helpers
-from qshot.qgrid2.controller import Controller
+from qshot.qgrid.controller import Controller
 
 """ EVENTS
 
@@ -139,7 +139,7 @@ class TaskHistory(QtGui.QWidget):
 		        'width': column_widths.get(code, 50)
 		    })
 
-		from qshot.qgrid2.controller import Controller # Must construct a QApplication before a QPaintDevice
+		from qshot.qgrid.controller import Controller # Must construct a QApplication before a QPaintDevice
 		self.grid = Controller(self,
 		                       lazy = False,
 		                       APPX = self.appx,
@@ -246,7 +246,7 @@ WHERE entity_type = 'Task'
 		super(TaskHistory, self).keyPressEvent(event)
 
 
-import qshot.qgrid2.menus as qgrid_menus
+import qshot.qgrid.menus as qgrid_menus
 class TaskHistoryContextMenu(qgrid_menus.ViewContextMenu):
 	def setup_menu(self):
 		self.makeAction2(self, 'Restore to Old Value',
@@ -448,7 +448,7 @@ def show_history(what, appi, standalone=True, projectname=''):
 
 def showEntityHistoryDialog(parent, entity_type, entity_id, standalone=False, column=''):
 	"""Show history for specific entity or entity column when right clicking cell in QGrid"""
-	import qshot.qgrid2.controller as qgrid_controller
+	import qshot.qgrid.controller as qgrid_controller
 
 	app = qshot.core.get_app_from_parent(parent)
 	if standalone:

@@ -1,8 +1,8 @@
 import json, pprint
 import qshot
 from qshot.entities.task.page import task_columns
-import qshot.qgrid2.columns as qgrid_columns
-import qshot.qgrid2.formatters as frm
+import qshot.qgrid.columns as qgrid_columns
+import qshot.qgrid.formatters as frm
 
 class ColumnConfig(qgrid_columns.ColumnConfig):
 

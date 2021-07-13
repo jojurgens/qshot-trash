@@ -6,8 +6,8 @@ from qshot.entities.shot.page.shot_toolbar import *
 from qshot.qt.widgets.lineEdit import ClearableLineEdit
 import qshot.icons2 as qicons
 import qshot.lib.debug as debug
-import qshot.qgrid2.menus as qgrid_menus
-import qshot.qgrid2.toolbar as qgrid_toolbar
+import qshot.qgrid.menus as qgrid_menus
+import qshot.qgrid.toolbar as qgrid_toolbar
 import qshot.entities.computer.page.computer_actions as actions
 
 qb_hostState_str = {

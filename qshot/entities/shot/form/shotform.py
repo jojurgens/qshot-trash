@@ -6,7 +6,7 @@ import warnings
 
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
-import qshot.qgrid2.constants as qgconst
+import qshot.qgrid.constants as qgconst
 import qshot.application
 import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth

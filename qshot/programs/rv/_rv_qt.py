@@ -50,14 +50,14 @@ class NotesDemo(QtGui.QDockWidget):
 class SimpleGrid(QtGui.QDockWidget):
 	def __init__(self):
 		QtGui.QDockWidget.__init__(self, None)
-		import qshot.qgrid2.simpleGrid.simpleGrid_rv as simpleGrid
+		import qshot.qgrid.simpleGrid.simpleGrid_rv as simpleGrid
 		grid = simpleGrid._example3()
 		self.setWidget(grid)
 
 class InstaCrash(QtGui.QDockWidget):
 	def __init__(self):
 		QtGui.QDockWidget.__init__(self, None)
-		import qshot.qgrid2.simpleGrid.simpleGrid_rv as simpleGrid
+		import qshot.qgrid.simpleGrid.simpleGrid_rv as simpleGrid
 		simpleGrid.INSTACRASH = True
 		grid = simpleGrid._example3()
 		self.setWidget(grid)

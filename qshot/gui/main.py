@@ -71,7 +71,7 @@ _SPLASHSCREEN.showMessage('Loading Scripts', True)
 import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt
 
-import qshot.qgrid2.constants as qgconst
+import qshot.qgrid.constants as qgconst
 import qshot.startup
 import qshot.application
 import qshot.config as CONFIG
