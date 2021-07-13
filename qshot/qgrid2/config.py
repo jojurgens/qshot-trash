@@ -1,3 +1,5 @@
+from __future__ import print_function, absolute_import
+
 from qshot.qt import QtGui, Qt, QT_VERSION # temp
 import qshot.icons2 as qicons
 

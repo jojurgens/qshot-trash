@@ -1,4 +1,5 @@
-from __future__ import print_function
+from __future__ import print_function, absolute_import
+
 __all__ = ['BaseDelegate']
 import time
 import datetime as dt
@@ -12,7 +13,7 @@ from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt.color import Color2
 import qshot.icons2 as qicons2
 
-import editors as qgrid_editors
+from . import editors as qgrid_editors
 from .. import config as qgridconfig
 from .. import constants as qgconst
 

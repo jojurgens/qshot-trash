@@ -1,4 +1,5 @@
-from __future__ import print_function
+from __future__ import print_function, absolute_import
+
 __all__ = ['FilmStripDelegate']
 
 import os, time
@@ -13,10 +14,11 @@ import qshot._timing
 from qshot.qgrid2 import config as qgridconfig
 from qshot.qgrid2.config import THUMBNAIL_CONFIG, CINEMASCOPE_HACK
 import qshot.thumbnail
-from delegates_base import BaseDelegate
-from .. import constants as qgconst
 
-from delegates_filmstrip_load import ThumbnailBaseClass, _getThumbnailPath
+from .. import constants as qgconst
+from . delegates_base import BaseDelegate
+from . delegates_filmstrip_load import ThumbnailBaseClass, _getThumbnailPath
+
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)

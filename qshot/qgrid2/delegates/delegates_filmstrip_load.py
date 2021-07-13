@@ -1,4 +1,4 @@
-from __future__ import print_function
+from __future__ import print_function, absolute_import
 
 import os, time
 from datetime import datetime
@@ -9,7 +9,7 @@ from qshot import loggers as loggers, Path, STORAGE
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
 from .. import config as qgridconfig
-from delegates_base import BaseDelegate
+from . delegates_base import BaseDelegate
 THUMBCONF = qgridconfig.THUMBNAIL_CONFIG
 
 

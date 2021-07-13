@@ -1,4 +1,5 @@
-from __future__ import print_function
+from __future__ import print_function, absolute_import
+
 # Some ugly hacking here to save a lot of hassle passing signals around.
 # QGrid controller is passed to this toolbar and then called directly when
 # various signals are emitted by the buttons menus.
@@ -13,7 +14,7 @@ import qshot.icons2 as qicons
 import qshot.config as QCONFIG
 import qshot.config._stupid_gui_config as config_gui
 import qshot.qt.style.config.color as colorconf
-import menus as qgrid_menus
+from . import menus as qgrid_menus
 
 _WIDTH = 193
 _INDIVIDUAL_BUTTONS = True

@@ -1,4 +1,5 @@
-from __future__ import print_function
+from __future__ import print_function, absolute_import
+
 __all__ = ['Grouping2018']
 
 from warnings import warn
@@ -6,8 +7,8 @@ import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.qt.qtwidgets2 as qtw2
-import menus as qgrid_menus
 from qshot import loggers
+from . import menus as qgrid_menus
 LOG = loggers.getLogger(__name__)
 
 

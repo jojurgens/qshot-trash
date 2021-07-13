@@ -3,7 +3,8 @@ Taken from Camelot
 
 Todo: Complete rewrite (none-GPL)
 """
-from __future__ import print_function
+from __future__ import print_function, absolute_import
+
 __all__ = ['TextLineEditor', 'PlainTextEditor']
 
 import qshot

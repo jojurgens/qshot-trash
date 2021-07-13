@@ -2,13 +2,15 @@
 A collection of methods that *should* work with any view and model,
 including views that aren't based on qgrid
 """
+from __future__ import print_function, absolute_import
+
 __all__ = ['selectIndexes', 'getViewIndexes']
 
 from qshot.qt import QtGui, QtCore, Qt, BlockAppSignals
 
 # VIEW
 def selectIndexes(view, indexes, blockSignals=True):#, qgrid=False):
-	import view as qv
+	from . import view as qv
 	isinstance(view, qv.TreeView)
 
 	selectionModel = view.selectionModel()

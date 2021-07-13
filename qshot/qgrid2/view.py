@@ -3,7 +3,8 @@ http://doc.qt.io/qt-4.8/qtreeview.html
 http://doc.qt.io/qt-4.8/qtreeview-members.html
 
 """
-from __future__ import print_function
+from __future__ import print_function, absolute_import
+
 __all__ = ['TreeView','ListView']
 
 import os, time
@@ -19,15 +20,15 @@ import qshot.config as qshotConfig
 from qshot.lib.dicts import sdict
 import qshot.qt.darkscheme
 # import qshot.qt.tank.debug as qtdb - Old Shitgun/Tank debug code
-import menus
-import delegates
-import config as _qgrid_config
-import columns as _qgrid_columns
-import methods as _qgrid_methods
-import constants as qgconst
+from . import menus
+from . import delegates
+from . import config as _qgrid_config
+from . import columns as _qgrid_columns
+from . import methods as _qgrid_methods
+from . import constants as qgconst
+from . config import LOGLEVELS
 
 from qshot import loggers
-from config import LOGLEVELS
 _LOGLEVEL = _qgrid_config.LOGLEVELS['view']
 
 # ==============================================================================
@@ -747,7 +748,7 @@ class _ViewBase(_DragDropMixin):
 		##qtdb.monitor_qobject_lifetime(self)
 
 		self.CONTROLLER = controller
-		import controller
+		from . import controller
 		isinstance(self.CONTROLLER, controller.Controller) # ide helper
 
 		self._underCursor = {'index': None, 'data': None, 'rowData': None}
