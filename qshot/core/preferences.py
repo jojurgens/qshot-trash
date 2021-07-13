@@ -72,10 +72,11 @@ class Preferences(object):
 		self.last_version_used = qshot.__version__.split(' ')[0]
 
 	def _force_restore_settings_hack(self):
-		for k, entry in self.children.items():
-			if 'NO_PROJECT/MyTasks-page' in k and '/grd' in k:
-				entry['columnsHidden'] = []
-				entry['columnsVisible'] = []
+		if not self._FUNKY_PREFS_REFACTOR_2020:
+			for k, entry in self.children.items():
+				if 'NO_PROJECT/MyTasks-page' in k and '/grd' in k:
+					entry['columnsHidden'] = []
+					entry['columnsVisible'] = []
 
 
 	def _apply_defaults(self, prefs, defaults):
