@@ -40,7 +40,7 @@ COLUMNS = [
         'datatype': 'thumbnail',
         'editable': False,
         'width': 100,
-        'thumbnail_sizes': [(64,36),(128,72),(320,180)],
+		# unsupported argument: thumbnail_sizes': [(64,36),(128,72),(320,180)],
         'image_ratio': 1.7777 #16:9
     },
     {
@@ -51,25 +51,25 @@ COLUMNS = [
     },{
         'code': 'checkbox',
         'datatype': 'bool',
-        'iconOn':    qicons.Icon(r'C:\Users\joju\Documents\_SYNC\qscripts_jj2\qscripts\packages\gui\resources\gui\checkbox_tiny_on.png').QPixmap,
-        'iconOff':   qicons.Icon(r'C:\Users\joju\Documents\_SYNC\qscripts_jj2\qscripts\packages\gui\resources\gui\checkbox_tiny_off.png').QPixmap,
+        # unsupported argument - use custom checBox icons: 'iconOn':    qicons.Icon(r'C:\Users\joju\Documents\_SYNC\qscripts_jj2\qscripts\packages\gui\resources\gui\checkbox_tiny_on.png').QPixmap,
+        # unsupported argument - use custom checBox icons:'iconOff':   qicons.Icon(r'C:\Users\joju\Documents\_SYNC\qscripts_jj2\qscripts\packages\gui\resources\gui\checkbox_tiny_off.png').QPixmap,
         'editable': True
     },{
         'code': 'num',
         'datatype': 'int',
         'editable': False,
-        'min': 10,
-        'max': 20,
-        'default': 11,
+        # unsupported arguments (should be restored): 'min': 10,
+        # unsupported arguments (should be restored): 'max': 20,
+        # unsupported arguments (should be restored): 'default': 11,
         'backgroundColor': ([(242, 227, 225), (36,50,38)],
                             [(237, 219, 216), (33,45,32)])
     },{
         'code': 'int',
         'datatype': 'int',
         'editable': True,
-        'min': 10,
-        'max': 20,
-        'default': 11,
+        #'min': 10,
+        #'max': 20,
+        #'default': 11,
         'backgroundColor': ([(228, 228, 240), (36,42,51)],
                             [(222, 222, 240), (31,37,44)])
     },{
@@ -155,8 +155,9 @@ DATA = [{
 
 #balls = ['%s/%s.png' % (iconpath, x) for x in 'blue green yellow'.split(' ')]
 from random import randint
-for i,d in enumerate(DATA):
+for i, d in enumerate(DATA):
 	#d['link'] = '<a href="x">s001</a><br><a href="x">s002</a><br><a href="x">s003</a><br>'
+	d['id'] = i
 	d['checkbox'] = (False,True)[randint(0,1)]
 	d['misc'] = ('a','b','c','d','e')[randint(0,4)]
 	d['progressBar'] = range(1,101)[randint(0,99)]

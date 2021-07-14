@@ -2,7 +2,7 @@
 
 import sys, os
 from random import randint
-
+sys.path.append(r'C:\qvisten_pipeline\qshot_deploy-dev\qshot-dev\qshot\qgrid2\demos')
 import _bootstrap
 from qshot.qt import QtCore, QtGui
 from qshot.qt.color import Color2

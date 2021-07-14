@@ -168,7 +168,7 @@ class CompleterDelegateDemo(QtGui.QStyledItemDelegate, _CompleterDelegateBase): 
 
 	def createEditor(self, parent, option, index):
 		# inline import, to speed up initial load
-		import qshot.qt.widgets.completer as cmpl
+		import qshot.qt.widgets.tabtabtab as cmpl
 
 		self.model = option.widget.model()
 		self.index = index

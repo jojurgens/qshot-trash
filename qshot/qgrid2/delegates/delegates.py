@@ -387,7 +387,7 @@ class SpinBoxDelegate(BaseDelegate):
 
 	def setEditorData(self, editor, index):
 		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
-		value = cellDataX['edit']
+		value = cellDataX.get('edit', cellDataX['value'])
 		if not value:
 			value = 0
 		editor.setValue(value)
@@ -402,6 +402,8 @@ class SpinBoxDelegate(BaseDelegate):
 		# interprets the new text using mapTextToValue(). If mapTextToValue()
 		# is successful, it changes the spin box's value; if not, the value is
 		# left unchanged.
+		if not self.editable:
+			return
 		##spinBox.interpretText()
 		value = spinBox.value()
 		model.setData(index, value, QtCore.Qt.EditRole)
