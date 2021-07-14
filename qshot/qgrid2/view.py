@@ -127,9 +127,14 @@ class _GroupingMixin(object):
 
 	def collapseGroups(self, matchText=''):
 		self._log.debug('')
-		indexes = self.getIndexes('collapseGroups')
-		for index in indexes:
-			self.collapse(index)
+		if qshot.qt.QT_VERSION=='PySide2':
+			# Seems only collapseAll works in PySide2. Using that is okay, except it
+			# will also collapse children of the top items, which is usually overkill
+			self.collapseAll()
+		else:
+			indexes = self.getIndexes('collapseGroups')
+			for index in indexes: # [idx.internalPointer().isGroupingRow for idx in indexes]
+				self.collapse(index)
 
 
 # ==============================================================================

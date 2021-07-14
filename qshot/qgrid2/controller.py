@@ -505,7 +505,8 @@ class Controller(QtCore.QObject):
 			#                    caller='_onDisplayDataBuilt')
 			self.MODEL._modelSetGrouping(grouping2021, caller='')
 			self.gridView._viewSetGrouping(grouping2021)
-
+			if self.grouping2018.autoCollapseGroups:
+				self.VIEW.collapseAll()
 
 		self.signal_dataLoaded.emit(self.sourceData())
 

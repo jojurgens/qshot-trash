@@ -24,8 +24,11 @@ class Grouping2018(object):
 	def __init__(self, grid):
 		self._grid = grid
 		self._savedSettings = grid.savedSettings
+		self.autoCollapseGroups = None
 		self.groupConf18 = self._savedSettings.grouping2018
 		self._dialog = None
+		from . import Controller
+		isinstance(grid, Controller)
 
 	def setGrouping2018(self, groupConf18, caller=''):
 		LOG.info(str(groupConf18))
