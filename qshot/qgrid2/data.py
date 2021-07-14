@@ -201,6 +201,7 @@ class DisplayData(_dataClass):
 			super(DisplayData, self).__init__()
 
 		self.DICT = self.__dict__
+		self.DESTROYED = False
 
 		if CRASHY.setOnData_controller:
 			self.controller = controller
@@ -294,6 +295,8 @@ class DisplayData(_dataClass):
 
 	# couple of list like methods. Don't overdo it.
 	def __len__(self):
+		if self.DESTROYED:
+			return 0
 		return len(self.gridRows18)
 
 	def __iter__(self):

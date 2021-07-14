@@ -126,7 +126,7 @@ class ViewMenu(_BaseMenu):
 
 		def showGroupingDialog(*x):
 			self._log.nag('showGroupingDialog')
-			import grouping
+			from . import grouping
 			dlg = grouping.GroupingDialog(self, qshot.core.get_app_from_parent(self),
 										  self.VIEW, showDebugButtons=True)
 			dlg.show()

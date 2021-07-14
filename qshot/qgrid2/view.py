@@ -36,7 +36,7 @@ _LOGLEVEL = _qgrid_config.LOGLEVELS['view']
 
 class _GroupingMixin(object):
 
-	def setGrouping(self, columns):#, refreshModel=True):
+	def _viewSetGrouping(self, columns):#, refreshModel=True):
 		"""
 		Make a few changes to view when grouping
 		"""
@@ -53,7 +53,7 @@ class _GroupingMixin(object):
 
 	def setTaskGrouping(self, step, what):
 		step, what = str(step), str(what)
-		self.setGrouping('task:%s/%s'%(step, what))
+		self._viewSetGrouping('task:%s/%s'%(step, what))
 
 	def setGroupingOff(self, groupingHACK=False, setModelShit=True, secretArgument=None):
 		self._log.debug('')
@@ -830,15 +830,16 @@ class _ViewBase(_DragDropMixin):
 		        delegates.checkBoxRect(self, self.visualRect(indexAt))
 			if hovering:
 				item = indexAt.internalPointer()
-				colConfigX, rowDataX, cellDataX = item.rowInfo(['col','row','cell'],
-				                                               index2017=indexAt,
-				                                               caller='_ViewBase._mouseReleaseEvent')
+				if not item.isGroupingRow:
+					colConfigX, rowDataX, cellDataX = item.rowInfo(['col','row','cell'],
+																   index2017=indexAt,
+																   caller='_ViewBase._mouseReleaseEvent')
 
-				if colConfigX.datatype=='bool':
-					self.model().modelDataEdited.emit({'column': colConfigX.code,
-				                                       'rows':   [rowDataX],
-				                                       'value':  not cellDataX['value'],
-				                                       'caller': 'Model.setData'})
+					if colConfigX.datatype=='bool':
+						self.model().modelDataEdited.emit({'column': colConfigX.code,
+														   'rows':   [rowDataX],
+														   'value':  not cellDataX['value'],
+														   'caller': 'Model.setData'})
 		elif self._focused==2 and isinstance(self, TreeView):
 			# Possible bug: What happens if releasing a drop
 			# self._focused==2 means that this is the second time user clicks the grid.

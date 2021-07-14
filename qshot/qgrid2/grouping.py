@@ -154,7 +154,7 @@ class GroupingRow(QtGui.QWidget):
 			self.app18 = qshot.connect_app2018(self, app)
 		else:
 			self.app18 = None
-		from controller import Controller
+		from . controller import Controller
 		assert isinstance(grid, Controller)
 		self._grid = grid
 		self.build()
@@ -191,7 +191,7 @@ class GroupingControl(QtGui.QWidget):
 		else:
 			self.app18 = None
 		isinstance(self.app18, qshot.core.Application)
-		import controller
+		from . import controller
 		self._grid = grid
 		isinstance(self._grid, controller.Controller)
 		grid.signal_groupingChanged.connect(self.groupingChanged) # lazy bastard
@@ -287,5 +287,5 @@ class GroupingControl(QtGui.QWidget):
 class GroupingDialog(QtGui.QDialog):
 	def __init__(self, parent, app, grid, showDebugButtons=False):
 		super(GroupingDialog, self).__init__(parent)
-		self.mainWidget = GroupingControl(self, app, grid, showDebugButtons)
+		self.mainWidget = GroupingControl(self, app, grid.CONTROLLER, showDebugButtons)
 		self.setLayout(self.mainWidget.mainLayout)

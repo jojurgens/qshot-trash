@@ -624,7 +624,7 @@ class TreeModel(_TreeModelCore):
 			self.rootItem._store.clear()
 		self.layoutChanged.emit()
 
-	def setGrouping(self, grouping, caller=''):
+	def _modelSetGrouping(self, grouping, caller=''):
 		# clear all existing data from model before grouping (stupid)
 		self.clear(emitLayoutChanged=False)
 

@@ -52,7 +52,7 @@ DATA = [{'project': 'MyMovie', 'type': '2 Char', 'code': 'Larry',     'status': 
 
 for i, row in enumerate(DATA):
 	row['SORT_FIELD'] = '%s/%s/%s' % (row['project'],row['type'],row['code'])
-	row['id'] = i
+	row['id'] = str(i)
 
 if __name__=='__main__':
 	qapp = QtGui.QApplication([])
