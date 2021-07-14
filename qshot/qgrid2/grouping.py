@@ -1,3 +1,9 @@
+"""
+The QGrid grouping system is a disgustig mess, but we are leaving it
+untouched for a while, until we're 100% certain it's completely stable (it
+used to crash a lot up until July 2021). Once we feel it's safe, we'll
+refactor this whole thing big time"""
+
 from __future__ import print_function, absolute_import
 
 __all__ = ['Grouping2018']
@@ -40,6 +46,7 @@ class Grouping2018(object):
 		groupConf18 = self._validateAndClean(groupConf18)
 		self.groupConf18 = groupConf18
 		self._doSetGrouping(groupConf18)
+		self._grid.signal_groupingChanged.emit(groupConf18)
 
 		# Don't remember what this is:
 		##if not settings.get('task_status_changed_columns'):
@@ -108,21 +115,30 @@ class Grouping2018(object):
 		# This belongs on Controller, but keeping it here for a while
 		if self._savedSettings.grouping2018 != groupConf18:
 			self._savedSettings.grouping2018 = groupConf18
-		if groupConf18 is None:
-			if CRASHY.setGroupingCrash:
-				self._grid.MODEL.setGrouping(None)
-				self._grid.gridView.setGroupingOff(secretArgument=2383823)
-			self._grid.load(self._grid.sourceData(), emit_layout_changed=False)
-		else:
-			self._grid.MODEL.setGrouping(groupConf18, caller='')
-			self._grid.gridView.setGrouping(groupConf18)
-			if self._savedSettings.autoCollapseGroups:
-				self._grid.gridView.collapseAll()
+		#self._grid.load(self._grid.sourceData(), emit_layout_changed=False)
+
+		#if groupConf18 is None:
+		#	if CRASHY.setGroupingCrash:
+		#		self._grid.MODEL._modelSetGrouping(None)
+		#		self._grid.gridView.setGroupingOff(secretArgument=2383823)
+		#	self._grid.load(self._grid.sourceData(), emit_layout_changed=False)
+		#else:
+		#	self._grid.MODEL._modelSetGrouping(groupConf18, caller='')
+		#	self._grid.gridView._viewSetGrouping(groupConf18)
+		#	if self._savedSettings.autoCollapseGroups:
+		#		self._grid.gridView.collapseAll()
+        #
+		# Reload whole fucker - this needs improvmentazation
+		self._grid.load(self._grid.sourceData())
 
 	def clearGrouping(self):
 		LOG.debug('Clear grouping: %s' % self.groupConf18)
 		self.groupConf18 = None
-		self._doSetGrouping(None)
+		self._savedSettings.grouping2018 = None
+		#self._doSetGrouping(None)
+		# Reload whole fucker - this needs improvivazation
+		self._grid.load(self._grid.sourceData())
+		self._grid.signal_groupingChanged.emit([])
 
 	def setAutoCollapseGroups(self, state=None):
 		"""Sets auto collapse, or toggles existing value if `state` is None"""
@@ -257,7 +273,7 @@ class GroupingControl(QtGui.QWidget):
 
 	def clearGrouping(self):
 		LOG.debug('')
-		self._grid.setGroupingNEW('turnOffMotherFucker')
+		self._grid.grouping2018.clearGrouping()
 
 	def groupingChanged(self, groupConf18):
 		LOG.debug(str(groupConf18))

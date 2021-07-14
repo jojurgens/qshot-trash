@@ -499,9 +499,13 @@ class Controller(QtCore.QObject):
 		self._log.debug('%s - Call views.updateViews()' % self._logName)
 		self.views.updateViews(self.MODEL)
 
-		if self.gridGrouping():
-			self.setGroupingNEW(self.grouping2018.groupConf18,
-			                    caller='_onDisplayDataBuilt')
+		grouping2021 = self.gridGrouping()
+		if grouping2021:
+			#self.setGroupingNEW(self.grouping2018.groupConf18,
+			#                    caller='_onDisplayDataBuilt')
+			self.MODEL._modelSetGrouping(grouping2021, caller='')
+			self.gridView._viewSetGrouping(grouping2021)
+
 
 		self.signal_dataLoaded.emit(self.sourceData())
 
@@ -583,9 +587,6 @@ class Controller(QtCore.QObject):
 
 	def __grouping__sorting(): pass
 
-	def gridGrouping(self):
-		return self.grouping2018.groupConf18
-
 	def getSort(self):
 		self._log.nag('%s - Get sort' % self._logName)
 		if hasattr(self, 'MODEL'):
@@ -617,8 +618,19 @@ class Controller(QtCore.QObject):
 		        'num': 0,
 		        'direction': Qt.AscendingOrder}
 
+
+	def _GROUPING______________________________________________________________(x): pass
+
+	def gridGrouping(self):
+		return self.grouping2018.groupConf18
+
 	def refreshGrouping(self):
 		pass
+
+	# The QGrid grouping system is a disgustig mess, but we are leaving it
+	# untouched for a while, until we're 100% certain it's completely stable
+	# (it used to crash a lot up until July 2021). Once we feel it's safe, we'll
+	# refactor this whole thing big time"""
 
 	def _setMultiGrouping(self, level, thing):
 		self._log.debug('%s - Set multi grouping (%s, %s)' % (self._logName, level, thing))
@@ -671,8 +683,8 @@ class Controller(QtCore.QObject):
 		if self.viewManager.currentViewType in ('cardView', 'boxView'):
 			return
 		if grouping2018 in (None, False, 'turnOffMotherFucker'):
-			self.grouping2018.clearGrouping()
-			self.signal_groupingChanged.emit([])
+
+			self.grouping2018.clearGrouping() # emits signal_groupingChanged
 		else:
 			if isinstance(grouping2018, basestring):
 				grouping2018 = [grouping2018]
@@ -685,8 +697,7 @@ class Controller(QtCore.QObject):
 					cleaned.append(entry)
 
 			if cleaned:
-				self.grouping2018.setGrouping2018(cleaned, caller)
-				self.signal_groupingChanged.emit(self.grouping2018.groupConf18)
+				self.grouping2018.setGrouping2018(cleaned, caller)  # emits signal_groupingChanged
 			else:
 				self.grouping2018.clearGrouping()
 
