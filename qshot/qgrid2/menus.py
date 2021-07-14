@@ -124,6 +124,15 @@ class ViewMenu(_BaseMenu):
 		else:
 			settings = {}
 
+		def showGroupingDialog(*x):
+			self._log.nag('showGroupingDialog')
+			import grouping
+			dlg = grouping.GroupingDialog(self, qshot.core.get_app_from_parent(self),
+										  self.VIEW, showDebugButtons=True)
+			dlg.show()
+
+		if qshot.DEBUGMODE:
+			qth.makeAction(self, 'Grouping Test', showGroupingDialog)
 		if hasattr(columnConfig,'_customHeaderActions'):
 			columnConfig._customHeaderActions(self)
 
@@ -669,11 +678,11 @@ def _groupingCommands(mainMenu, subMenu, userClickedColumn, columnConfig):
 	icons = _viewIcons
 	if subMenu is None:
 		subMenu = mainMenu
-	if qshot.DEBUGMODE:
-		qth.makeAction(subMenu, 'Advanced Grouping...',
-					lambda: mainMenu.sig_showAdvancedGrouping.emit(),
-					icon=ima.icon2('fa.wrench'))
-	subMenu.addSeparator()
+
+##	qth.makeAction(subMenu, 'Advanced Grouping...',
+##                   lambda: mainMenu.sig_showAdvancedGrouping.emit(),
+##                   icon=ima.icon2('fa.wrench'))
+##	subMenu.addSeparator()
 
 	if userClickedColumn:
 		if columnConfig.get('datatype') == 'task':

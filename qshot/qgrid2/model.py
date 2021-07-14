@@ -130,7 +130,6 @@ class TreeItem(object):
 	def __sourceData(self):
 		assert self.itemRowSourceData is self.rowObject._rowSourceData18
 		return self.itemRowSourceData
-
 	def columnConfig(self, key=None, caller=''):
 		if self.isGroupingRow:
 			return None

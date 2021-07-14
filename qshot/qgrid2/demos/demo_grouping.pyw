@@ -63,7 +63,8 @@ if __name__=='__main__':
 		              lazy = False,
 		              objectName2018 = 'QGridDemo-Grouping',
 	                  clearSettings = True,
-	                  sort2016 = 'c',
+	                  #defaultSortColumn = 'c',
+	                  #defaultSortColumn='sort',
 	                  defaultGrouping = [{'column': u'project'},
 	                                     {'column': u'type'},
 	                                     {'column': u'status'}],
@@ -80,7 +81,7 @@ if __name__=='__main__':
 	lay = QtGui.QHBoxLayout(dialog)
 	dialog.setLayout(lay)
 
-	groupingControl =  GroupingControl(dialog, app, grid,showDebugButtons=True)
+	groupingControl =  GroupingControl(dialog, app, grid, showDebugButtons=True)
 	lay.addWidget(grid.gridView)
 	lay.addWidget(groupingControl)
 
