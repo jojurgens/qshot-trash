@@ -50,7 +50,7 @@ class RowStore(object):
 
 		if items:
 			self.items = items
-		else:
+		elif self.displayData:
 			self.items = self.createItems()
 ##		try:
 ##			self.items_by_id = dict((x.itemRowSourceData['id'], x) for x in self.items)
@@ -91,7 +91,7 @@ class RowStore(object):
 		return items
 
 	def _rowStoreSort(self, parent, numcol, direction, is_summary_column=False,
-		     sortConfigRefactoring=None):
+					  sortConfigRefactoring=None):
 		"""
 		Sort the rows according to the sort value that has been set on each cellData entry."""
 		if LOGLEVELS['store.sort']:
@@ -162,6 +162,23 @@ class RowStore(object):
 class MainRowStore(RowStore):
 	pass
 
+class NoGroupingStore(RowStore):
+	def __init__(self, *args, **kwargs):
+		if not CRASHY.separateFlatAndGroupStore:
+			raise Exception('not separateFlatAndGroupStore')
+		super(NoGroupingStore, self).__init__(*args, **kwargs)
+		if not getattr(self, 'items', None):
+			self.items = []
+		self.mainStore = self
+		if CRASHY.clearItems:
+			self.allItems = []
+
+	def noGroupStoreSort(self, parent, numcol, direction, is_summary_column=False,
+	                   sortConfigRefactoring=None):
+		assert self.mainStore.items == parent.childItems
+		self._rowStoreSort(parent, numcol, direction, is_summary_column, sortConfigRefactoring)
+
+
 
 class GroupingStore(object):
 	_log = loggers.getLogger(__name__+'.GroupingStore')
@@ -198,14 +215,15 @@ class GroupingStore(object):
 		if CRASHY.clearItems:
 			self.allItems.extend(self.mainStore.items)
 
-		if not self.modelGroupBy2: 
-			# No grouping, so just use this mainStore for all rows. 
+		if not self.modelGroupBy2:
+			if CRASHY.separateFlatAndGroupStore:
+				raise Exception('separateFlatAndGroupStore')
+			# No grouping, so just use this mainStore for all rows.
 			# This should probably be done upstairs by Model.setupModelData
 			self.rootItem.setStore(self.mainStore)
 		else:
 			self.setupGrouping()
 		_ROOTITEM = self.rootItem # debug
-		_ROOTITEM
 
 	def groupStoreSort(self, parent, numcol, direction, is_summary_column=False,
 	                   sortConfigRefactoring=None):
@@ -227,6 +245,8 @@ class GroupingStore(object):
 			# Sort the children in each group.
 			self._sortGroupChildren(parent, numcol, direction, is_summary_column)
 		else:
+			if CRASHY.separateFlatAndGroupStore:
+				raise Exception('separateFlatAndGroupStore')
 			assert self.mainStore.items == parent.childItems
 			self.mainStore._rowStoreSort(parent, numcol, direction, is_summary_column, sortConfigRefactoring)
 		if _TIMING:
@@ -375,7 +395,8 @@ class GroupingStore(object):
 			_TIMING['GroupingStore 1a _createGroupItem > setParent'][1] += time.time()-tm
 			tm = time.time()
 
-		storeHack = RowStore(children, None, self.COLUMNS, self.savedSettings)
+		storeHack = RowStore(items=children, displayData=None,
+							 columns=self.COLUMNS, savedSettings=self.savedSettings)
 		if CRASHY.clearItems:
 			self.allItems.extend(children)
 		self.flatGroupList.rowStores.append(storeHack)

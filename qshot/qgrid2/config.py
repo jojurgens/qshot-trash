@@ -36,6 +36,8 @@ class CRASHY:
 	emitLessSelectionData = True
 	disableMousePressSignalsFromView = False
 
+	separateFlatAndGroupStore = True
+
 from qshot.qt import QtGui, Qt, QT_VERSION # temp
 import qshot.icons2 as qicons
 

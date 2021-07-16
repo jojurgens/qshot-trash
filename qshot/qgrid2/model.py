@@ -638,9 +638,15 @@ class TreeModel(_TreeModelCore):
 	def setupModelData(self, caller):
 		self._log.debug('setupModelData called by '+caller)
 		from . import store2 # avoid circular
-		self.store = store2.GroupingStore(self.DATA, self.rootItem,
-		                                  self.modelGroupBy2, self.COLUMNS,
-		                                  self.savedSettings)
+		if CRASHY.separateFlatAndGroupStore and not self.modelGroupBy2:
+			self.store = store2.NoGroupingStore(items=None, displayData=self.DATA,
+												columns=self.COLUMNS,
+												savedSettings=self.savedSettings)
+			self.rootItem.setStore(self.store)
+		else:
+			self.store = store2.GroupingStore(self.DATA, self.rootItem,
+											  self.modelGroupBy2, self.COLUMNS,
+											  self.savedSettings)
 
 		if self.modelSortConfig:
 			self._modelSort(numcol=self.modelSortConfig['num'],
@@ -655,7 +661,6 @@ class TreeModel(_TreeModelCore):
 
 	def sort(self, numcol, order=None, _initial_sort=False):
 		if not self.store.mainStore:
-			self._log.debug('model not ready yet')
 			return
 		if _initial_sort and self._initial_sort_done:
 			qshot.RAISE_HELL('Can only call model.sort() with _initial_sort=True once',
@@ -665,10 +670,9 @@ class TreeModel(_TreeModelCore):
 		self._log.debug('TreeModel.sort - %s, %s' % (numcol, order))
 
 		if hasattr(self, 'setting_sortingEnabled'):
-			qshot.RAISE_HELL('setting_sortingEnabled')
+			# Somehow, self.sort() gets called when calling self.setSortingEnabled(True)
 			return
 		if hasattr(self, 'settingModel'):
-			self._log.debug('settingModel')
 			return
 
 		self.layoutAboutToBeChanged.emit()
@@ -683,8 +687,12 @@ class TreeModel(_TreeModelCore):
 		column = self.COLUMNS.get(numcol)
 
 		is_summary_column = column['datatype'] in('task','task2')
-		self.store.groupStoreSort(self.rootItem, numcol, order, is_summary_column,
-		                          sortConfigRefactoring=self.modelSortConfig)
+		if CRASHY.separateFlatAndGroupStore and not self.modelGroupBy2:
+			self.store.noGroupStoreSort(self.rootItem, numcol, order, is_summary_column,
+										sortConfigRefactoring=self.modelSortConfig)
+		else:
+			self.store.groupStoreSort(self.rootItem, numcol, order, is_summary_column,
+									  sortConfigRefactoring=self.modelSortConfig)
 
 		if not _initial_sort:
 			# Saves grid selection etc
