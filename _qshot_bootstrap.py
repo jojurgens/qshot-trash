@@ -134,6 +134,14 @@ def simple_argparse(echo=False):
 		print('python %s %s' % (sys.argv[0], ' '.join(text)))
 	return dct
 
+def simple_argstring():
+	argstring = ''
+	args = simple_argparse()
+	for flag in 'database testdb logging log_broadcast log_print loglevel'.split(' '):
+		if flag in args:
+			argstring += ' -%s %s' % (flag, args[flag])
+	return argstring
+
 GUI_STYLE = 'dark'
 
 # =============================================================================
