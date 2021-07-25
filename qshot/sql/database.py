@@ -12,26 +12,16 @@ _SQLITE_IN_MEMORY = _SQLITE and not _SQLITE_FILE
 _DATABASE_URL = SIMPLE_ARGS.get('database')
 _TESTDB_ARG = SIMPLE_ARGS.get('testdb')
 
-try:
-	sys.path.insert(1, r'S:\pipeline\qscripts\studio')
-	from database_settings import DATABASE_SETTINGS
-	sys.path.pop(1)
-except:
-	# fuuuuuuuck
-	#DATABASE_SETTINGS = {
-	#	'mysql_hostname': 'qman.qvisten.no',
-	#	'mysql_user': 'Qshot_root',
-	#	'mysql_password': '',
-	#	'mysql_port': 3306,
-	#	'db_name': 'qshot4'
-	#}
-	DATABASE_SETTINGS = {
-		'mysql_hostname': '10.1.0.42',
-		'mysql_user': 'qshot_user',
-		'mysql_password': 'brusen-dyrket-Qvisten-99',
-		'mysql_port': 3306,
-		'db_name': 'qshot4'
-	}
+##	sys.path.insert(1, r'S:\pipeline\qscripts\studio')
+##	from database_settings import DATABASE_SETTINGS
+##	sys.path.pop(1)
+DATABASE_SETTINGS = {
+	'mysql_hostname': '10.1.0.42',
+	'mysql_user': 'qshot_user',
+	'mysql_password': 'brusen-dyrket-Qvisten-99',
+	'mysql_port': 3306,
+	'db_name': 'qshot4'
+}
 
 # Database details are in one central file, so that all version of Qshot
 # can switch db simultaneously
@@ -44,9 +34,12 @@ DATABASE_SETTINGS.update({
 
 if _DATABASE_URL:
 	import re
-	m = re.match('mysql://(.*?):(.*?)@(.*?)/(.*)', _DATABASE_URL)
+	m = re.match('mysql://(.*?):(.*?)@(.*?)/(.*)', _DATABASE_URL) # fime> fails on hostnames without . (localhost)
 	user, password, server, db = m.groups() # ARSE.database
-	server, port = server.split(':')
+	if ':' in server:
+		server, port = server.split(':')
+	else:
+		port = 3306 # let's just assume...
 
 	DATABASE_SETTINGS.update({
 		'mysql_hostname': server,
@@ -99,6 +92,7 @@ class DatabaseConfig(object):
 			# Use SqLite instead of MySql. This is only used by unit tests, and for testing gui
 			self._DATABASE = 'sqlite'
 			if sqlite_file=='.':
+				import qshot
 				sqlite_file = os.path.join(qshot.PACKAGE_ROOT, 'qshot.db')
 			self._sqlite_path = sqlite_file
 			self._in_memory = sqlite_in_memory
