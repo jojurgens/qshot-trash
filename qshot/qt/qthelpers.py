@@ -10,17 +10,23 @@ from qshot import loggers
 LOG = loggers.getLogger('qshot.qt.qthelpers')
 from qshot.qt.widgets.misc import createSpacer # backwards compatibility
 
+def makeAction2(*args, **kwargs): # stupid PySIde compatibility stupidity
+	kwargs['noBool'] = True
+	return makeAction(*args, **kwargs)
 
 def makeAction(parent, label, callback=None, icon='', tooltip='', enabled=True,
                checkable=False, checked=False, visible=True, actionGroup=None,
                actionName = None, shortcut = '', shortcut_tooltip = True,
-               objectName = ''):
+               objectName = '', noBool=False):
 	action = QtGui.QAction(parent)
 	action._actionName = actionName
 	action.setText(label)
 
 	if callback:
-		action.triggered[bool].connect(callback)
+		if noBool:
+			action.triggered.connect(callback)
+		else:
+			action.triggered[bool].connect(callback)
 
 	if icon:
 		if not isinstance(icon, QtGui.QIcon):
