@@ -62,6 +62,46 @@ class Keywords:
 	_operators = []
 Keywords._operators = [getattr(Keywords, x) for x in dir(Keywords) if not x.startswith('_')]
 
+
+ # 3.5filters
+class Operators: # refactor of above KeyWords class
+	CONDITIONS      = 'conditions' # debug
+	FILTER_OPERATOR = 'operator' # debug
+	CUSTOM_SEARCH   = 'custom_search'
+	ALL             = 'all'
+	ANY             = 'any'
+	CONDITIONS      = 'conditions'
+
+	IS              = 'is'
+	IS_NOT          = 'is_not'
+
+	CONTAINS        = 'contains'
+	NOT_CONTAINS    = 'not_contains'
+
+	STARTSWITH       = 'startswith'
+	NOT_STARTSWITH   = 'not_startswith'
+	ENDSWITH         = 'endswith'
+	NOT_ENDSWITH     = 'not_endswith'
+
+	SMALLER          = 'smaller'
+	LARGER           = 'larger'
+	SMALLER_OR_EQUAL = 'smaller_or_equal'
+	LARGER_OR_EQUAL  = 'larger_or_equal'
+
+	BETWEEN          = 'between'
+	NOT_BETWEEN      = 'not_between'
+
+	ON               = 'on'
+	ON_DATE          = 'on_date'
+
+	_like_operators = (STARTSWITH, NOT_STARTSWITH, ENDSWITH, NOT_ENDSWITH,
+	                   CONTAINS, NOT_CONTAINS)
+	_size_operators = (SMALLER, LARGER, SMALLER_OR_EQUAL, LARGER_OR_EQUAL)
+
+Operators._operators = [getattr(Operators, x) for x in dir(Operators)
+                        if not x.startswith('_') or x in ('ALL', 'ANY')]
+del x
+
 """
 The session itself will be created the moment we import session.py
 Note that the connection to the database is only established once we actually do

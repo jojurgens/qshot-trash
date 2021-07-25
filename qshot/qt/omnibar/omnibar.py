@@ -280,9 +280,8 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 ##			self._movie.start()
 
 		if qshot.database_config.sqlite:
-			raise NotImplemented('Omnibar no fun with SqlLite')
 			#  SQLite objects created in a thread can only be used in that same thread
-			##self._loader.run()
+			self._loader.run()
 		else:
 			self._loader.start()
 

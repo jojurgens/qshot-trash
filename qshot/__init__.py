@@ -65,6 +65,7 @@ _BREAKPOINT = True
 RELX = '_' # backwards compatibility stupidity
 _RELX = '_' # backwards compatibility stupidity
 QCLOCK_HACK = True
+_FILTER_ARG_REACTOR = False
 
 # Some tables have a column named 'entity_type', which tells us what
 # entity type a Versioon is linked to, for example. That's silly, since

@@ -12,23 +12,23 @@ class SideBar(sidebar.SideBar):
 
 	def _boxConfig2018(self):
 		pageConf = self.config_page
-		fmHours = fm.normalize_hours()
+		fmHours = fm.get_hours()
 
 		bx18 = odict()
 
 		bx18['fm_project_name'] = {
 		    'boxClass': sidebar_box2.ListFilterBox,
 		    'boxTitle': 'Project',
-		    'values': sorted(set([x['fm_project_name'] for x in fmHours])),
+		    'values': sorted(set([x['project_name'] for x in fmHours])),
 		    'boxSuper': 'ListFilterBox'
 		}
 
 		bx18['fm_activity_label'] = {
 		    'boxClass': sidebar_box2.ListFilterBox,
 		    'boxTitle': 'Activity',
-		    'values': sorted(set([x['fm_activity_label'].capitalize()
+		    'values': sorted(set([x['activity_label'].capitalize()
 								  for x in fmHours
-								  if x['fm_activity_label']])),
+								  if x['activity_label']])),
 		    'boxSuper': 'ListFilterBox',
 			'height': 200
 		}
@@ -36,7 +36,8 @@ class SideBar(sidebar.SideBar):
 		bx18['fm_username'] = {
 		    'boxClass': sidebar_box2.ListFilterBox,
 		    'boxTitle': 'Users',
-		    'values': sorted(set([x['fm_username'] for x in fmHours])),
+			'values': sorted(set([x['employee']['nickname']
+								  for x in fmHours if x['employee']])),
 		    'boxSuper': 'ListFilterBox',
 			'height': 300
 		}
