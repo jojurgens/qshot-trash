@@ -118,6 +118,10 @@ def main():
 		PRINT('set_seq_tasks')
 		APP.set_seq_tasks()
 
+	if ('update_seqs' in what or what==['all']):
+		PRINT('update_seqs')
+		APP.update_seqs()
+
 	if ('set_shot_thumbnail' in what or what==['all']):# and PROJECTNAME:
 		PRINT('set_shot_thumbnail')
 		APP.set_shot_thumbnail()
