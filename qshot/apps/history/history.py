@@ -246,7 +246,7 @@ WHERE entity_type = 'Task'
 		super(TaskHistory, self).keyPressEvent(event)
 
 
-import qshot.qgrid.menus as qgrid_menus
+import qshot.qgrid2.menus as qgrid_menus
 class TaskHistoryContextMenu(qgrid_menus.ViewContextMenu):
 	def setup_menu(self):
 		self.makeAction2(self, 'Restore to Old Value',
