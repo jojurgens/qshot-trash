@@ -1,6 +1,5 @@
 # -*- coding: utf-8 -*-
 from __future__ import print_function
-from qsix import *
 import time
 
 if __name__=='__main__':
@@ -10,6 +9,7 @@ if __name__=='__main__':
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 	del(x,imp)
 
+from qsix import *
 from qshot import api
 import qshot.api.slate as api_slate
 from qshot.sql.model import Slate, Shot, Task, Take, Note
