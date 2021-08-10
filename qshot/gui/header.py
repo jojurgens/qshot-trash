@@ -39,7 +39,7 @@ _OPTIONS = {
     'button_save':       _extra_debug_buttons2,
     'button_wing':       _extra_debug_buttons,
     'button_debugMenu':   False,
-	'button_timing':     True,
+	'button_timing':     _extra_debug_buttons,
     'note_count_thread': False
 }
 

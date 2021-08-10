@@ -247,19 +247,27 @@ class Importer(object):
 				self.sequence.NEW = True
 			self.shots = {}
 			self._log.debug('No existing shots')
+
 		elif not self.shots:
-			##if self.shots:
-			##	qshot.RAISE_HELL('shots have been passed or something, whaaat?')
-			##else:
 			# If sequence did exist, fetch shots on it. If sequence had to
 			# be created, that means we will have to create shots as well
 
-			self.shots = m.Shot.find(m.Shot.sequence_id==self.sequence.id,
-			                         m.Shot.project_id==self.project.id, # sabeltann q502 error! local db fuckup?
-			                         joinedload=['versions', 'project', 'sequence'],
-			                         precommit=qshot._NOCOMMIT)
-			self.shots = dict((s.code,s) for s in self.shots)
-			self._log.debug('Found %i shots in db' % len(self.shots))
+			shots = m.Shot.find(m.Shot.sequence_id==self.sequence.id,
+								m.Shot.project_id==self.project.id, # sabeltann q502 error! local db fuckup?
+								joinedload=['versions', 'project', 'sequence'],
+								precommit=qshot._NOCOMMIT)
+			#shotnames = [s.code for s in self.shots]
+			if (len(shots)==1
+				and shots[0].code.endswith('s000.0')
+				and (shots[0].cut_duration==0)):
+				# HACK: We'll assume this is a placeholder shot used for asset assignments
+				self._log.warn('Found 1 placeholder shot - renaming from s000.0 to s000.1')
+				shots[0].code = shots[0].code.replace('s000.0', 's001.0')
+			else:
+				self._log.debug('Found %i shots in db' % len(shots))
+			self.shots = {s.code: s for s in shots}
+
+
 
 		return self.project, self.sequence, self.shots
 
