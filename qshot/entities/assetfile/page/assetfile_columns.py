@@ -6,8 +6,8 @@ import qshot.config.tasks as config_tasks
 from qshot.qt.color import Color2
 import qshot.lib.helpers as h
 import qshot.gui.columns.status as stepstatus_columns
-import qshot.qgrid2.columns as qgrid_columns
-import qshot.qgrid2.data as qgrid_data
+import qshot.qgrid.columns as qgrid_columns
+import qshot.qgrid.data as qgrid_data
 import qshot.entities.task.page.task_menu as task_menu
 import qshot.gui.widgets.tagEditor as tagEditor
 from qshot.gui.columns.status import StatusColumn

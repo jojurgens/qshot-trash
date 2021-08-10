@@ -1,9 +1,7 @@
 import qshot
-from qshot import loggers, getLogName
+from qshot import loggers
 from qload.projectfile import projectfile_scratch
-import qshot.qgrid2.data as qgrid_data
 import qshot.qgrid2.columns as qgrid_columns
-import qshot.qgrid2.delegates as qgrid_delegates
 import projectfile_cell
 
 from qshot import loggers

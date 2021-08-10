@@ -273,6 +273,7 @@ STATUS_CONFIG = [
 	['purged',        'Purged',          'qicons.actions.kill'],
 	['moved',         'Moved',           'qicons.actions.move_files'],
 	['redo',          'Redo',            'qicons.actions.redo_red'],
+	['resubmit',      'Resubmit',        'qicons.actions.redo_red'],
 	['anim_ready',    'Anim Ready',      'qicons.icons.very_happy'],
 
     ['unread',        'Unread',          'qicons.icons.star'], # note
@@ -294,7 +295,7 @@ Note: Step/status icons are kind of a mess: there are far too many ways to get t
 """
 
 def get_step_icon(step):
-	"""This will be deprecated. There is a similarly named function in qshot.icons.getStepIcon()"""
+	"""There is a similarly named function in qshot.icons.getStepIcon()"""
 	import qshot.icons2 as qicons2
 	icons = {
 	    'xsheet':   qicons2.qshot.xsheet,
@@ -388,25 +389,6 @@ def get_step_icon(step):
 		return icons
 	return icons.get(step, qicons2.shotgun.Task)
 
-"""
-class Step:
-	code = ''
-	name = ''
-	shortname InProg, ToAppr Appr NotRdy Hand Rej Wish
-	icon = ''
-	weight = 1
-
-class ProjectStep:
-	project_id = 1
-	step_id = 1
-	weight = 1
-	statuses = []
-	show_taskfilters = True
-	show_taskcolumn = True
-	search_versions = True
-	play_version_range = False
-	show_in_playmenu = True
-"""
 
 if __name__=='__main__':
 	def print_config(data, level=0):

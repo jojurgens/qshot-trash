@@ -2,16 +2,18 @@ from __future__ import division
 import time
 import datetime as dt
 import pprint
+import json
+from copy import deepcopy
 
 import qshot
-from qshot import constants as c
+from qshot import Path, constants as c
 from qshot.lib.qpath import pathstr
 from qshot.qt.color import Color2
 import qshot.icons2 as qicons
 import qshot.entities.version.summary as summary
-import qshot.qgrid2.data as qgrid_data
-import qshot.qgrid2.delegates as qgrid_delegates
-import qshot.qgrid2.columns as qgrid_columns
+import qshot.qgrid.data as qgrid_data
+import qshot.qgrid.delegates as qgrid_delegates
+import qshot.qgrid.columns as qgrid_columns
 
 _COLORS = {
     'grey': Color2('grey'),
@@ -236,11 +238,6 @@ def dataSetter_versionSize(itemX, rowObjectX, colConfigX, rowDataX):
 		entry['groupSort'] = value
 	return entry
 
-import json
-import pprint
-from qshot import Path
-from copy import deepcopy
-
 def _extract_metadata(version):
 	if 'metadata' not in version:
 		if version['_metadata']:
@@ -297,7 +294,6 @@ def dataSetter_versionMetaData(x, xx, xxx, rowDataX):
 	try:
 		import jinja2
 	except:
-		import pprint
 		return {
 			'value': '',
 			'display': '<pre>%s</pre>' % pprint.pformat(data),

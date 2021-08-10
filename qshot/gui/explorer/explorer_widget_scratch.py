@@ -330,7 +330,7 @@ if 1:
 					index = model.index(i, 0)
 					print index.data(), '-', select_file
 
-##				import qshot.qgrid2.methods as methods
+##				import qshot.qgrid.methods as methods
 ##				indexes = methods.getViewIndexes(self.treewidget)
 ##				items = [x.internalPointer() for x in indexes]
 ##				items

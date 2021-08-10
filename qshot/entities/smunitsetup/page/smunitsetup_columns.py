@@ -2,8 +2,8 @@ import time
 import qshot
 import qshot.gui.columns.icon_columns as icon_columns
 import qshot.gui.columns.status
-import qshot.qgrid2.columns as qgrid_columns
-import qshot.qgrid2.data as qgrid_data
+import qshot.qgrid.columns as qgrid_columns
+import qshot.qgrid.data as qgrid_data
 from qshot.lib.qpath import pathstr
 
 

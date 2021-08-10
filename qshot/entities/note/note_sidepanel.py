@@ -5,7 +5,7 @@ from datetime import datetime
 import qshot
 from qshot import sdict
 import qshot.entities.note.widgets.text
-import qshot.qgrid2.constants as qgconst
+import qshot.qgrid.constants as qgconst
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.config as CONFIG
 import qshot.config.tasks as config_tasks

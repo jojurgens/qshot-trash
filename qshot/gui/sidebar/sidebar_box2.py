@@ -8,7 +8,7 @@ import qshot
 from qshot import constants as c
 from qshot import loggers
 import qshot.config as CONFIG
-import qshot.qgrid2.methods as qgrid_methods
+import qshot.qgrid.methods as qgrid_methods
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets2 as qtw
 import qshot.qt.widgets.lineEdit as qtline
@@ -636,7 +636,10 @@ class _ListFilterWidget(QtGui.QListWidget):
 		self.previous_selection = sorted([x.text() for x in self.selectedItems()])
 		self.signal_selectionChanged.emit(self.what)
 
-	def selectByValue(self, column, values, blockSignals=True, emitSignals=False):
+	def selectByValue(self, column, values,
+					  blockSignals=True, emitSignals=False, clearSelection=False):
+		if clearSelection:
+			self.clearSelection(blockSignals=True)
 		indexes = []
 		model = self.model()
 		for rownum in range(model.rowCount()):

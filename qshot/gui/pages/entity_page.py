@@ -12,8 +12,8 @@ import sys, time
 import warnings
 ttm = time.time
 
-from qshot.qgrid2 import constants as qgconst
-import qshot.qgrid2.controller as qgrid_controller
+from qshot.qgrid import constants as qgconst
+import qshot.qgrid.controller as qgrid_controller
 
 import qshot
 from qshot import constants as c
@@ -627,7 +627,7 @@ class EntityPage(object):
 				result = False
 		result = True
 		if result != self.hasFilters():
-			print("result != self.hasFilters()")
+			self._log.info("result != self.hasFilters()")
 		return result
 
 	def _on_sidebar_filters_changed(self, caller=''):
@@ -909,7 +909,8 @@ class EntityPage(object):
 	def _command_delegator(self, what, args):
 		self._log.debug(what)
 		if 'tm' in args:
-			print('_command_delegator {0:.3f} sec: {1}, {2}'.format(time.time()-tm, what, args))
+			self._log.info('_command_delegator {0:.3f} sec: {1}, {2}'
+			               .format(time.time()-tm, what, args))
 
 		if what in ('jump_to', 'jump_to2'):
 			self.widget.signal_command.emit(what, args)

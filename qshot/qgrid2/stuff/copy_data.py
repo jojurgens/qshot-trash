@@ -1,4 +1,5 @@
-from __future__ import print_function
+from __future__ import print_function, absolute_import
+
 import datetime as dt
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
@@ -10,7 +11,7 @@ from qshot.qt.widgets.lineEdit import ClearableLineEdit
 import qshot.qt.qtwidgets2 as qtw
 
 TASK_COLUMNS = ('id', 'step', 'usernames', 'status', 'bid_days',
-                'worked', 'days_adjust', 'remaining')
+                qshot.constants.TASK_OLDWORKED, 'days_adjust', qshot.constants.TASK_OLDREMAIN)
 LIMIT_COLUMNS = 20
 LIMIT_ROWS = 100
 
@@ -130,8 +131,10 @@ class ColumnsDialog(QtGui.QDialog):
 				lay2.addItem(QtGui.QSpacerItem(1, 1,
 			                                   QtGui.QSizePolicy.Expanding,
 			                                   QtGui.QSizePolicy.Fixed))
-	def _emitChangedSelection(self, columnEntries):
-		self.changedSelection.emit(self.selectedRows.isChecked(), columnEntries)
+
+	def _emitChangedSelection(self, columnEntries=None):
+		self.changedSelection.emit(self.selectedRows.isChecked(),
+								   columnEntries or self.listWidget.selectedData())
 
 	def _onTextChanged(self, text):
 		text = text.split(',')
@@ -442,38 +445,3 @@ def _toText(value, quotes=_QUOTES):
 		return u'"%s"' if quotes else value
 	else:
 		return value
-
-
-
-
-##COLUMN_SETTINGS = {
-##	'excludeColumns': {
-##	    'default': ['version_latest'],
-##	    'Note': ['project_entity','Auth/Date',
-##	             'project_entity', 'summary'],
-##	    'Version': ['_html_summary_dates','_html_summary_frames',
-##	                'path_root', 'path_base', 'path_fullres', 'path_2']
-##	    },
-##	'forceColumns': {
-##	    'default': ['code','id'],
-##	    'Note': ['linked_entity_type',
-##	             'link_code',
-##	             'author',
-##	             'created_at',
-##	             'step',
-##	             'type',
-##	             'subject',
-##	             'content',
-##	             'closed'],
-##	    'Task': ['step',
-##	             'usernames',
-##	             'status',
-##	             'bid_days',
-##	             'worked',
-##	             'days_adjust',
-##	             'remaining',
-##	             'projectname',
-##	             'link_type'],
-##	    'Shot': ['cut_duration']
-##	    }
-##	 }

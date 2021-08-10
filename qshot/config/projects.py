@@ -103,6 +103,7 @@ default_projects = {
     'kardemomme': {
         'code': 'kardemomme',
         'id': 1008,
+		'fm': 138,
         'name': 'Kardemommeby',
         'project_type': 'Feature Film',
         'technique': 'Stop Motion',
@@ -198,7 +199,8 @@ default_projects = {
     'heltsuper': {
         'code': 'heltsuper',
         'id': 1007,
-        'name': 'Helt SUper',
+		'fm': 191,
+        'name': 'Helt Super',
         'technique': '3d',
         'project_type': 'Feature Film',
         'hello238': 'qshot.config.default_projects',

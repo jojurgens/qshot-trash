@@ -31,7 +31,7 @@ class Ui_Form(object):
 		self.verticalLayout_4.addWidget(self.enableFilters)
 
 		self.widget = QtGui.QWidget(Form)
-		self.widget.setEnabled(False)
+##		self.widget.setEnabled(False)
 		self.widget.setObjectName(_fromUtf8("widget"))
 
 		self.verticalLayout_2 = QtGui.QVBoxLayout(self.widget)
@@ -39,7 +39,7 @@ class Ui_Form(object):
 		self.verticalLayout_2.setObjectName(_fromUtf8("verticalLayout_2"))
 
 		self.line = QtGui.QFrame(self.widget)
-		self.line.setEnabled(False)
+##		self.line.setEnabled(False)
 
 		palette = QtGui.QPalette()
 
@@ -232,12 +232,12 @@ class Ui_Form(object):
 		self.horizontalLayout_6.setObjectName(_fromUtf8("horizontalLayout_6"))
 
 		self.l_column = QtGui.QLabel(self.widget)
-		self.l_column.setEnabled(False)
+##		self.l_column.setEnabled(False)
 		self.l_column.setObjectName(_fromUtf8("l_column"))
 		self.horizontalLayout_6.addWidget(self.l_column)
 
 		self.w_column = QtGui.QComboBox(self.widget)
-		self.w_column.setEnabled(False)
+##		self.w_column.setEnabled(False)
 		self.w_column.setObjectName(_fromUtf8("w_column"))
 		self.w_column.addItem(_fromUtf8(""))
 		self.w_column.addItem(_fromUtf8(""))
@@ -297,7 +297,7 @@ class Ui_Form(object):
 ##		self.enableFilters.clicked[bool].connect(self.widget.setEnabled)
 ##		self.enableFilters.clicked[bool].connect(self.l_column.setEnabled)
 ##		self.enableFilters.clicked[bool].connect(self.w_column.setEnabled)
-##		self.w_end_date_enable.clicked[bool].connect(self.w_end_date.setEnabled)
+		self.w_end_date_enable.clicked[bool].connect(self.w_end_date.setEnabled)
 
 ##		QtCore.QMetaObject.connectSlotsByName(Form)
 

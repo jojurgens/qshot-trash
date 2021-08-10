@@ -2,8 +2,8 @@ import qshot
 from qshot import Path, loggers
 from qshot.qt import QtGui
 import qshot.icons2 as qicons
-import qshot.qgrid2.data as qgrid_data
-import qshot.qgrid2.columns as qgrid_columns
+import qshot.qgrid.data as qgrid_data
+import qshot.qgrid.columns as qgrid_columns
 import qshot.gui.menus
 from qshot.projectpaths.resolve_path import _normpath
 

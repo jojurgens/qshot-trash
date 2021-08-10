@@ -13,9 +13,10 @@ if __name__=='__main__':
 
 
 import qshot
-from qshot import api
+from qshot import api, constants as c
 import qshot.sql.helpers as sqh
 from qshot.sql.schema import SCHEMA
+import qshot.gui.readers.task as taskread
 import config
 import writers
 
@@ -66,8 +67,8 @@ class TaskExporter(object):
         ('all',     'assignee_id'      , 'Assignee ids'   ,  'user_id'       , 'qs User id'         ),
         ('all',     'bid_days'         , 'Bid Days'       ,  'bid_days'      , 'qs Bid Days'        ),
 	    ('all',     'days_adjust'      , 'Days Adjust'    ,  'days_adjust'   , 'qs Days Adjust'     ),
-        ('all',     'worked'           , 'Days Worked'    ,  'worked'        , 'qs Days Worked'     ),
-        ('all',     'remaining'        , 'Days Remaining' ,  'remaining'     , 'qs Days Remaining'  ),
+        ('all',     c.TASK_WORKED      , 'Days Worked'    ,  'worked'        , 'qs Days Worked'     ),
+        ('all',     c.TASK_REMAIN      , 'Days Remaining' ,  'remaining'     , 'qs Days Remaining'  ),
 
         ('Shot',     'seq id'          , 'seq id'         ,  'seq id'        ,  ''),
 		('Shot',     'seq status'      , 'seq status'     ,  'seq status'    ,  ''),
@@ -186,6 +187,12 @@ class TaskExporter(object):
 			if not len(tasks) == len(tasks2) == len(tasks3):
 				raise Exception('%i %s %s' % (len(tasks), len(tasks2), len(tasks3)))
 
+		if link_type=='Asset':
+			tasksworks = taskread._get_taskworks('Asset', tasks)
+			for t in tasks:
+				tw_for_this_task = tasksworks.get(t.id)
+				merged = taskread._merge_qore_triptex_hours(t, tw_for_this_task)
+				t.__dict__.update(merged)
 		self.query, self.tasks = (query, tasks)
 		return (query, entities, tasks)
 
@@ -324,8 +331,8 @@ class TaskEntry(qshot.sdict):
 			return
 
 		data = self.__dict__
-		for col in ['id', 'step', 'status', 'code', 'bid_days', 'days_adjust',
-					'worked', 'remaining']:
+		for col in [c.TASK_WORKED, c.TASK_REMAIN, 'id', 'step', 'status', 'code',
+					'bid_days', 'days_adjust']:
 			v = t[col]
 			if v is None:
 				# Set default values on columns that are NULL in the database.
@@ -337,7 +344,7 @@ class TaskEntry(qshot.sdict):
 				else:
 					v = ''
 
-			elif schema[col]['type']=='Float':
+			elif col in (c.TASK_WORKED, c.TASK_REMAIN) or schema[col]['type']=='Float':
 				# Eehhrrm, MsProject at least needs floats to have ',' as
 				# decimal points when parsing a csv. Probably Excel as
 				# well - no idea about how this works with Google apis.

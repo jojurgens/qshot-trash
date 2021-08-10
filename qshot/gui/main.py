@@ -71,7 +71,7 @@ _SPLASHSCREEN.showMessage('Loading Scripts', True)
 import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt
 
-import qshot.qgrid2.constants as qgconst
+import qshot.qgrid.constants as qgconst
 import qshot.startup
 import qshot.application
 import qshot.config as CONFIG
@@ -770,7 +770,9 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 
 		elif what=='runClickTest':
 			self.gui._toggleClickTestWidget(True)
-
+		elif what=='runGalleryTest':
+			import qshot.gui._qt_tests as qttests
+			qttests.runGalleryTest(self)
 		else:
 			self.app.execute_command(what, args)
 
@@ -966,6 +968,7 @@ def _run_with_coverage():
 
 if __name__=='__main__':
 	# -sqlite -sqlite_file . -create_demo_project
+	# -database mysql://root:a@localhost:3306/qshot4
 	# -database mysql://qshot_user:brusen-dyrket-Qvisten-99@10.1.0.42:3306/qshot4_dev
 	# -sqlite -create_demo_project -sqlite_file C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qclock.db
 

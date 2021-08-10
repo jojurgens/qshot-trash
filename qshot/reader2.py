@@ -62,6 +62,17 @@ PRTIME= loggers.print_timing
 
 _NO_VALUE = qshot._NO_VALUE
 import qshot.config.dbconfig as dconf
+
+"""
+Say you have the Qshot api, with the underlying SqlAlchemy model
+Then on the other side you have the gui, with the Qt views and models
+In the middle you have the layer that receives CRUD requests from the gui, and sends it to the api
+It also does a lot of massaging of data returned from api, like combining data from various columns that will be displayed in a custom column
+
+What woyld you call this? The MVC words are taken and calling it 'requests'
+is confi=using because thats one of the most used Python pacakges already
+"""
+
 if 1:
 	def GET_FUCKSHIT(entity_type, project, filters,
 	                 step = '',
@@ -148,7 +159,8 @@ if 1:
 
 		# TASK
 		elif entity_type=='Task':
-			result = read3.find_tasks(filters, limit=limit, query_name=query_name)
+			import qshot.gui.readers as rd
+			result = rd.find_tasks(filters, limit=limit, query_name=query_name)
 
 		# ASSETFILE
 		elif entity_type==qshot.constants.GALLERY:
@@ -347,8 +359,6 @@ def _fetch_linked_tasks(link_type,
 		           ' bid_days, days_adjust, remaining, worked') % link_id_column
 		if link_type=='Shot':
 			columns += ', sequence_id'
-		if qshot._SYLVIAS_HACK:
-			columns += ', bid2'
 
 	if step is not None:
 		if isinstance(step, (list,tuple)):

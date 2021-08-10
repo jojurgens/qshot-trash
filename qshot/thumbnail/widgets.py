@@ -13,7 +13,7 @@ import qshot
 from  qshot import Path
 import qshot.icons2 as qicons
 from qshot.qt import QtCore, QtGui, Qt
-from qshot.qgrid2.delegates import delegates_filmstrip
+from qshot.qgrid.delegates import delegates_filmstrip
 imageWidth = 240
 frames = 20
 
@@ -175,7 +175,7 @@ class FilmStripButton(QtGui.QPushButton, FilmStripMixin):
 		self._lastHeight = None
 		self.__showQuicktimeIcon = False
 		self.delegateConfig = {'thumbnailRatio': 1.7777}
-		from qshot.qgrid2.config import THUMBNAIL_CONFIG
+		from qshot.qgrid.config import THUMBNAIL_CONFIG
 		self._placeholderImage = QtGui.QImage(THUMBNAIL_CONFIG['placeHolderPath'])
 
 		super(FilmStripButton, self).__init__(None)

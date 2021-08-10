@@ -67,6 +67,18 @@ class Preferences(object):
 
 		self._apply_defaults(self.__dict__, preference_defaults)
 
+		if self._settings._saved_settings.get('last_version_used') != qshot.__version__.split(' ')[0]:
+			self._force_restore_settings_hack()
+		self.last_version_used = qshot.__version__.split(' ')[0]
+
+	def _force_restore_settings_hack(self):
+		if not self._FUNKY_PREFS_REFACTOR_2020:
+			for k, entry in self.children.items():
+				if 'NO_PROJECT/MyTasks-page' in k and '/grd' in k:
+					entry['columnsHidden'] = []
+					entry['columnsVisible'] = []
+
+
 	def _apply_defaults(self, prefs, defaults):
 		for k, v in viewitems(defaults):
 			if isinstance(v, dict):
@@ -159,7 +171,7 @@ class Preferences(object):
 				elif hasattr(item, 'appPrefs_sidebarGetState'):
 					prefs = item.appPrefs_sidebarGetState()
 				elif hasattr(item, 'getPreferences_grid'):
-					from qshot.qgrid2 import Controller, GridPreferences
+					from qshot.qgrid import Controller, GridPreferences
 					Controller.getPreferences_grid  # navigation helper
 					GridPreferences.update  # navigation helper
 					prefs = item.getPreferences_grid()

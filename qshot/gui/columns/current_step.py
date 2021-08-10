@@ -1,8 +1,8 @@
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
-import qshot.qgrid2.columns as qgrid_columns
-import qshot.qgrid2.delegates as qgrid_delegates
+import qshot.qgrid.columns as qgrid_columns
+import qshot.qgrid.delegates as qgrid_delegates
 import qshot.config.tasks as config_tasks
 
 

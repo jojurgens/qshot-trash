@@ -482,29 +482,3 @@ def _find_play_cut_items(entity_type,
 		for t in item['_tasks']:
 			item['task:%s'%t['step']] = t
 	return items
-
-def find_tasks(filters, limit=None, query_name=''):
-	"""Used by task page"""
-	import qshot.sql.base as base
-	import qshot.api.project as api_project
-
-	filters = {'conditions': filters['conditions'],
-		       'dates':       filters.get('dates'),
-		       'text_search': filters.get('text_search')}
-
-	result = api._gui_find('Task',
-	                       caller='Main Grid.load',
-	                       query_name=query_name,
-	                       **filters)
-
-	if CONFIG.TASK_LIMIT_BANG:
-		if limit and result.count > limit: # ugly
-			result.limit(limit) # gonna fail, fix later
-			result._queryset.query.count()
-
-	tm = time.time()
-	import datetime
-	from qshot import Path
-	tasks = result.execute()
-	#print 'find_tasks: execute %s sec #378383', round(time.time()-tm, 3)
-	return result

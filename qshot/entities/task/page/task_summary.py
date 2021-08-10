@@ -1,15 +1,18 @@
 from __future__ import print_function, division
 import datetime as dt
 import time
-import qshot
 import pprint
+
+import qshot
+from qshot import constants as c
 import qshot.icons2 as qicons
 import qshot.gui.info
 import qshot.config.tasks.step_status_config as stepstatconf
 import qshot.reader2 as read
+import qshot.gui.readers.task as reader_tasks
 import qshot.config.tasks as config_tasks
 import qshot.lib.timedate as timedate
-import qshot.qgrid2.columns as qgrid_columns
+import qshot.qgrid.columns as qgrid_columns
 from task_summary_delegate import TaskSummaryDelegate
 
 from qshot import loggers
@@ -211,7 +214,8 @@ class TaskHtmlTooltip(object):
 		if '_metadata' not in task:
 			# Fetch more data from db. SInce tis only happems when user hovers a
 			# cell, it won't add much overhead
-			task.update(read._fetch_more_taskdata(task['id']))
+			some_more_stuff = reader_tasks._fetch_more_taskdata(task['id'])
+			task.update(some_more_stuff)
 
 		if 'metadata' not in task:
 			if task['_metadata']:
@@ -226,7 +230,7 @@ class TaskHtmlTooltip(object):
 		# when formatting the html templates
 		data = task.copy()
 		metadata = task['metadata']
-		for k in ('bid_days', 'days_adjust', 'worked', 'remaining'):
+		for k in ('bid_days', 'days_adjust', c.TASK_WORKED, c.TASK_OLDREMAIN):
 			if data[k] is None:
 				data[k] = 0
 
@@ -275,11 +279,11 @@ class TaskHtmlTooltip(object):
 					d['commentstr'] = ' - %s' % d['comment'] if d['comment'] else ''
 					html += '{date}, {username}: {hours:.1f} hr{commentstr}<br>'.format(**d)
 
-			if task.get('worked2_days') and task['worked']:
+			if task.get('worked2_days') and task[c.TASK_OLDWORKED]:
 				# Show QCLock and Tripletex total when we have both
 				html += '<tr>{tdr}{f}QClock days: {/f}</td><td>{worked2_days:.1f} </td></tr>'
-				if task.get('worked'):
-					html += '<tr>{tdr}{f}Tripletex days: {/f}</td><td>{worked:.1f} </td></tr>'
+				if task.get(c.TASK_OLDWORKED):
+					html += '<tr>{tdr}{f}Tripletex days: {/f}</td><td>{%s:.1f} </td></tr>' % c.TASK_OLDWORKED
 
 				##html += '<font color=grey>#akk71< id: %s/font>' % task['id']
 

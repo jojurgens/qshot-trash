@@ -1,4 +1,5 @@
-from __future__ import print_function, division
+from __future__ import print_function, division, absolute_import
+
 import warnings
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
@@ -145,7 +146,9 @@ def doGroupColSummary(columnNames, ROWDATA):
 		                                                   len(set(assets_by_type.get('set', []))))
 
 	elif 'bid_days' in columnNames:
-		keys = ('bid_days','days_adjust','worked','remaining', 'worked2')
+		keys = ('bid_days', 'days_adjust',
+				qshot.constants.TASK_WORKED,
+				qshot.constants.TASK_REMAIN)
 		for k in keys:
 			result[k] = sum([x[k] for x in ROWDATA if x[k]])
 			result[k] = round(result[k], 1)

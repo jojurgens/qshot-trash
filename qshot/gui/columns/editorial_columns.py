@@ -3,9 +3,9 @@ import qshot
 from qshot import Path
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
-import qshot.qgrid2.data as qgrid_data
-import qshot.qgrid2.columns as qgrid_columns
-import qshot.qgrid2.delegates as qgrid_delegates
+import qshot.qgrid.data as qgrid_data
+import qshot.qgrid.columns as qgrid_columns
+import qshot.qgrid.delegates as qgrid_delegates
 import qshot.gui.menus
 
 

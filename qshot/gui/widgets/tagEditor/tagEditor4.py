@@ -12,8 +12,8 @@ Please see shotform_assetboxes.py for some leftover code
 import qshot
 import qshot.constants as c
 from qshot.qt import Qt, QtGui, QtCore
-import qshot.qgrid2.columns as qgrid_columns
-import qshot.qgrid2.delegates as qgrid_delegates
+import qshot.qgrid.columns as qgrid_columns
+import qshot.qgrid.delegates as qgrid_delegates
 from . import projex_multitagedit
 
 from qshot import loggers

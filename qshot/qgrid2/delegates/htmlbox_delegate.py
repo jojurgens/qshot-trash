@@ -1,4 +1,5 @@
-from __future__ import print_function
+from __future__ import print_function, absolute_import
+
 __all__ = ['HtmlBoxDelegate', 'TRANSPARENT']
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
@@ -6,8 +7,8 @@ import qshot.icons2 as qicons
 import qshot.config as QCONFIG
 
 import qshot.qt.style.config.gui as confgui
-import delegates_filmstrip
-import delegates_filmstrip_load
+from . import delegates_filmstrip
+from . import delegates_filmstrip_load
 ttime = delegates_filmstrip.ttime
 
 import qshot.icons2 as _qicons

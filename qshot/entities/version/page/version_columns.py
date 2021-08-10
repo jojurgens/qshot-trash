@@ -3,8 +3,8 @@ import qshot
 import qshot.gui.columns.status
 import qshot.icons2 as qicons
 import qshot.config as CONFIG
-import qshot.qgrid2.delegates as qgrid_delegates
-import qshot.qgrid2.columns as qgrid_columns
+import qshot.qgrid.delegates as qgrid_delegates
+import qshot.qgrid.columns as qgrid_columns
 from qshot.entities.version.page.version_cell import (VersionErrorsColumn, EntityCell,
                                                       VersionMasterDelegate)
 import qshot.entities.version.page.version_cell as version_cell

@@ -127,8 +127,7 @@ class GridLoader(object):
 			_print_timing_9281(self, entity_list)
 
 			# Load results in grid
-			if injectRows2018: #entity_list[0]['task']
-				# breakpoint 2018-09-20
+			if injectRows2018:
 				self.daddyGrid._updateRowsOnControllerDEPRECATED(entity_list, insertNew=True)
 			else:
 				self.fillGrid(entity_list,
@@ -757,7 +756,7 @@ class GridLoader(object):
 		# Simplified 2020
 		grid._selectedRowIds = [x['id'] for x in grid.selectedData()]
 		if sorted(grid._selected_rows) != sorted(grid._selectedRowIds):
-			print('qshot.RAISE_HELL 2021 preserve row selection mismatch')
+			self._loadlog.warn('qshot.RAISE_HELL 2021 preserve row selection mismatch')
 
 		if clear:
 			# Clear grids. If loading incrementally in the future, this may not
@@ -840,7 +839,6 @@ class GridLoader(object):
 		self._loadlog.debug('PageGrid.fillGrid > grid.load DONE')
 
 		if self.entityList is not grid.sourceData():
-			qshot.PRINT('WARNING 9856: Controller data mismatch', dev=True)
 			self._loadlog.warn('9856: Controller data mismatch')
 
 		# ======================================================================

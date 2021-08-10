@@ -1,7 +1,7 @@
 from __future__ import print_function
 import qshot
 import qshot.icons2 as qicons
-import qshot.qgrid2.columns as qgrid_columns
+import qshot.qgrid.columns as qgrid_columns
 import qshot.gui.widgets.tagEditor as tagEditor
 
 class ColumnConfig(qgrid_columns.ColumnConfig2):

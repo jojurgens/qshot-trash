@@ -5,7 +5,7 @@ import datetime as dt
 ##
 ##import unittest
 
-SQLITE = False
+SQLITE = True
 if SQLITE:
 	SESSION = {} # why SESSION?
 	os.environ['QSHOT_SQLITE'] = 'True'

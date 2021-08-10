@@ -1,4 +1,5 @@
-from __future__ import print_function
+from __future__ import print_function, absolute_import
+
 __all__ = ['GroupingStore']
 
 import datetime as dt
@@ -11,10 +12,11 @@ from qshot.lib.dicts import sdict
 from qshot import loggers
 import qshot.config.tasks as config_tasks
 import qshot.config as qsconfig
-from config import LOGLEVELS
-import model as qgrid_model
-import data as qgrid_data
-from stuff.group_summary import doGroupColSummary
+
+from . config import LOGLEVELS
+from . import model as qgrid_model
+from . import data as qgrid_data
+from . stuff.group_summary import doGroupColSummary
 
 
 import qshot._timing as qtm

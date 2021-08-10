@@ -1,4 +1,4 @@
-from __future__ import print_function
+from __future__ import print_function, absolute_import
 __all__ = ['Controller']
 
 import sys, time
@@ -11,16 +11,16 @@ from qshot.qt.QtCore import Qt
 import qshot
 import qshot.config as _qsconfig
 import qshot._timing
-import config as _qgrid_config
-import view as _qgrid_view
-import view_manager as _view_manager
-import model as _qgrid_model
-import data as _qgrid_data
-import columns as _qgrid_columns
-import menus as _qgrid_menus
-import grouping as _qgrid_grouping
-import preferences as _qgrid_preferences
-import constants as qgconst
+from . import config as _qgrid_config
+from . import view as _qgrid_view
+from . import view_manager as _view_manager
+from . import model as _qgrid_model
+from . import data as _qgrid_data
+from . import columns as _qgrid_columns
+from . import menus as _qgrid_menus
+from . import grouping as _qgrid_grouping
+from . import preferences as _qgrid_preferences
+from . import constants as qgconst
 
 from qshot import loggers
 _LOGLEVEL = _qgrid_config.LOGLEVELS['store']
@@ -157,8 +157,8 @@ class Controller(QtCore.QObject):
 			# delegate, so can't be off by default
 			self._globalGridOptions2018['pixmap_thread'] = True
 		if not self._globalGridOptions2018:
-			import __init__
-			self._globalGridOptions2018 = __init__.GLOBAL_GRID_OPTIONS
+			from . import GLOBAL_GRID_OPTIONS
+			self._globalGridOptions2018 = GLOBAL_GRID_OPTIONS
 
 		self._initialArguments = locals().copy()
 		del(self._initialArguments['self'])
@@ -715,7 +715,7 @@ class Controller(QtCore.QObject):
 
 	def exportGridData(self, visibleOnly=False, selectedOnly=False, setClipboard=True):
 		import weakref
-		import qshot.qgrid2.stuff.copy_data as copy_data
+		from . stuff import copy_data
 		dialog = copy_data.exportGridData(self, copyColumns=None, visibleOnly=False,
 		                                  selectedOnly=False, setClipboard=True,
 		                                  selectColumns=True, deleteLater=True)

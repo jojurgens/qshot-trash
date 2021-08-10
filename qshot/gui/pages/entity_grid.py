@@ -6,7 +6,7 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 from qshot import loggers
-import qshot.qgrid2.controller as qgrid_controller
+import qshot.qgrid.controller as qgrid_controller
 import entity_grid_load
 
 C = qshot.constants

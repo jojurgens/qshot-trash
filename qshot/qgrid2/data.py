@@ -1,5 +1,6 @@
-from __future__ import print_function
-__all__ = ['DisplayData', 'GroupingRow'] # not Row
+from __future__ import print_function, absolute_import
+
+__all__ = ['DisplayData', 'GroupingRow', 'Cell'] # not Row
 
 import time
 import datetime as dt
@@ -8,8 +9,8 @@ from qshot import sdict
 import qshot.qt
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.lib.dicts import DictMixin
-import columns
-import formatters
+from . import columns
+from . import formatters
 
 import qshot._timing as qtm
 from qshot import loggers

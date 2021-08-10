@@ -9,7 +9,7 @@ if 1:
 	                     clear=True,
 	                     caller='Assetfile-page',
 	                     ):
-		self._log.info("%s.load() - caller: %s" % (self.__class__.__name__, caller))
+		self._log.debug("%s.load() - caller: %s" % (self.__class__.__name__, caller))
 		isSubTab = self.config_page['is_subtab']
 		conditions = None
 

@@ -1,12 +1,12 @@
-from __future__ import print_function
+from __future__ import print_function, absolute_import
+
 import time
 import datetime as dt
 import calendar
 import warnings
+
 import qshot
 import qshot.icons2 as qicons
-import data as qgrid_data
-import columns as qgrid_columns
 import qshot.lib.timedate as timedate
 
 

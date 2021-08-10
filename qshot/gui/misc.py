@@ -60,7 +60,7 @@ class ConfigMenu(QtGui.QMenu):
 		# TaskStatus
 		qth.makeAction(self, 'Schedule/Status',
 		               partial(acdialogs.showScheduleWindow, self.mainWindow()),
-				       qicons.view.calendar)
+				       qicons.view.calendar, noBool=True)
 
 		history = QtGui.QMenu(self)
 		history.setTitle('History')
@@ -70,11 +70,11 @@ class ConfigMenu(QtGui.QMenu):
 		for prj in PROJECTS: # dbconfig
 			qth.makeAction(history, '%s Task History' % prj.capitalize(),
 				           partial(acrun.show_history, 'task', prj),
-			               icon=qicons.icons.history.QIcon)
+			               icon=qicons.icons.history, noBool=True)
 		for prj in PROJECTS: # dbconfig
 			qth.makeAction(history, '%s Editorial History' % prj.capitalize(),
 				           partial(acrun.show_history, 'editorial', prj),
-			               icon=qicons.icons.history.QIcon)
+			               icon=qicons.icons.history, noBool=True)
 		history.addSeparator()
 
 		##for prj in PROJECTS: # dbconfig
@@ -87,26 +87,26 @@ class ConfigMenu(QtGui.QMenu):
 		schedule.setTearOffEnabled(True)
 
 		for prj in PROJECTS:
-			qth.makeAction(schedule, 'Tripletex Sync (%s)' % prj.capitalize(),
+			qth.makeAction2(schedule, 'Tripletex Sync (%s)' % prj.capitalize(),
 						   partial(acrun.tripletex_sync, prj),
 						   icon=qicons.logos.tripletex_16)
 		schedule.addSeparator()
-		qth.makeAction(schedule, 'Tripletex Jupyter',
-		               partial(acrun.jupyter),
-		               icon=qicons.logos.tripletex_16)
+		qth.makeAction2(schedule, 'Tripletex Jupyter',
+						acrun.jupyter,
+						icon=qicons.logos.tripletex_16)
 		schedule.addSeparator()
 		for prj in PROJECTS:
-			qth.makeAction(schedule, 'Export to OmniPlan (%s)' % prj,
-			               partial(acrun.omniplan_dump, 'Asset', prj),
-			               icon=qicons.filetypes.excel.QIcon)
+			qth.makeAction2(schedule, 'Export to OmniPlan (%s)' % prj,
+							partial(acrun.omniplan_dump, 'Asset', prj),
+							icon=qicons.filetypes.excel)
 		schedule.addSeparator()
-		qth.makeAction(schedule, 'Export Kardemomme Asset/Shots',
-					   acrun.kardemomme_asset_shots,
-					   icon=qicons.filetypes.excel.QIcon)
+		qth.makeAction2(schedule, 'Export Kardemomme Asset/Shots',
+						acrun.kardemomme_asset_shots,
+						icon=qicons.filetypes.excel)
 		schedule.addSeparator()
-		qth.makeAction(schedule, 'Batch create tasks...',
-					   partial(acrun.bulk_create_tasks),
-					   icon=qicons.icons.command_prompt_16.QIcon)
+		qth.makeAction2(schedule, 'Batch create tasks...',
+						acrun.bulk_create_tasks,
+						icon=qicons.icons.command_prompt_16)
 
 		self.addMenu(schedule)
 		self.addMenu(history)
@@ -124,9 +124,7 @@ class ConfigMenu(QtGui.QMenu):
 		qth.makeAction(self,
 				    'Save Settings',
 				    lambda *x: self._emit_save_settings(),
-				    qicons.actions.save,
-		            #shortcut = 'Ctrl+Alt+S'
-		            )
+				    qicons.actions.save)
 
 		self.addSeparator()
 
@@ -134,9 +132,7 @@ class ConfigMenu(QtGui.QMenu):
 			qth.makeAction(self,
 				    'Start new Qshot',
 				    lambda *x: self.appx.restart(exit=False),
-		            qicons.actions.duplicate_window_darkbg,
-		            #shortcut = 'Ctrl+Alt+N'
-			        )
+		            qicons.actions.duplicate_window_darkbg)
 
 		qth.makeAction(self,
 				    'Restart Qshot',
@@ -193,9 +189,9 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		self.setTitle('Debug')
 		self.setTearOffEnabled(True)
 
-		self.parent = parent
+		self._parent = parent
 		self._shell = None
-		mainWindow = self.appx.window
+		self.mainWindow = self.appx.window
 		menu = self
 
 		qth.makeAction(menu, 'Script Editor...',
@@ -236,7 +232,7 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		menu.addSeparator()
 
 		qth.makeAction(menu, 'Page Test',
-		               lambda: self._runCommand('Run Tests', runTest, 'main', mainWindow),
+		               lambda: self._runCommand('Run Tests', runTest, 'main', self.mainWindow),
 		               ima.icon2('run', color=QtGui.QColor(200, 200, 200)),
 		               shortcut = 'Ctrl+Alt+P',
 					   tooltip = _TIPS.pageTest)
@@ -247,11 +243,16 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		menu.addMenu(testingMenu)
 
 		qth.makeAction(testingMenu, 'Edit Test',
-					   lambda: runTest('edit', mainWindow))
+					   lambda: runTest('edit', self.mainWindow))
 		qth.makeAction(testingMenu, 'Click Test',
 					   lambda: self.signal_debugMenuCommand.emit('runClickTest', {}),
 		               shortcut = 'Ctrl+Alt+K',
 					   tooltip = _TIPS.clickTest)
+		qth.makeAction(testingMenu, 'Gallery Test',
+					   lambda: self.signal_debugMenuCommand.emit('runGalleryTest', {}),
+		               shortcut = 'Ctrl+Alt+G',
+					   tooltip = _TIPS.clickTest)
+
 		testingMenu.addSeparator()
 		qth.makeAction(testingMenu, 'Add Gui Tooltips',
 		               lambda *x: self.addWidgetToolTips(),
@@ -289,7 +290,7 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		self.messageMenu(menu)
 
 		qth.makeAction(menu, 'Database Connections...',
-	                lambda x: show_database_connections(self),
+	                lambda x: show_database_connections(self.mainWindow),
 	                qicons.icons.database)
 
 		qth.makeAction(menu, 'Kill Database Connections...',
@@ -298,11 +299,10 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 
 		menu.addSeparator()
 
-
-		menu.addSeparator()
-		self.windowSizeMenu(menu, parent)
-		menu.addSeparator()
-
+		# broken:
+		##menu.addSeparator()
+		##self.windowSizeMenu(menu, parent)
+		##menu.addSeparator()
 
 		experimentsMenu = QtGui.QMenu(menu)
 		experimentsMenu.setTitle('Experiments')
@@ -386,6 +386,7 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		qth.makeAction(subMenu, 'Show StackTrace',
 		               lambda *x: self.showStackTrace())
 
+	"""
 	def windowSizeMenu(self, menu, parent):
 		subMenu = QtGui.QMenu(menu)
 		subMenu.setTitle('Window Size')
@@ -417,10 +418,11 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 			import qshot.entities.shot.form_old.shitform_scratch
 			menu.x = qshot.entities.shot.form_old.shitform_scratch.AngelsQuickFix(self.mainWindow())
 		qth.makeAction(subMenu, "Angel's WidthFix", lambda x: angelsQuickFix())
+	"""
 
 	def showColorEditor(self):
 		import qshot.qt.style.config.editors as ed
-		self._colorEditor = ed.ColorEditor(self.parent)
+		self._colorEditor = ed.ColorEditor(self.mainWindow)
 		self._colorEditor.show()
 
 	def createDatabaseError(self):
@@ -457,16 +459,16 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 			qshot.lib.debug.show_stacktrace(self, err)
 
 	def addWidgetToolTips(self):
-		qth.addWidgetToolTips(self.parent.parent())
+		qth.addWidgetToolTips(self.mainWindow)
 
 ##	def findByAddress(self):
-##		w = qth.findByAddress(self.parent().parent())
+##		w = qth.findByAddress(self._parent().parent())
 ##		if w:
 ##			print w, w.objectName()
 
 	def showPaletteEditor(self, *x):
 		import qshot.qt.style.config.gui as guiconfig3
-		self.colorConfigGui = guiconfig3.showColorConfigGui(self.parent)
+		self.colorConfigGui = guiconfig3.showColorConfigGui(self.mainWindow)
 
 	def showDictEditor(self):
 		if not any(['spyderlib-py26' in p for p in sys.path]):
@@ -521,7 +523,7 @@ def show_database_connections(parent):
 	win = qtwin.MessageDialog(parent,
 	                          title = 'Database Connections',
 	                          message = '%i Database Connections' % len(processlist),
-	                          height = 200,
+	                          height = 500,
 	                          text = text,
 	                          showOk = True,
 	                          showCancel = False,

@@ -1,12 +1,12 @@
 from __future__ import print_function
 import os, sys
 import qshot
-from qshot import api, QCLOCK_HACK
+from qshot import api, constants as c
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 from qshot.qt.color import Color2
-import qshot.qgrid2.columns as qgrid_columns
-import qshot.qgrid2.delegates as qgrid_delegates
+import qshot.qgrid.columns as qgrid_columns
+import qshot.qgrid.delegates as qgrid_delegates
 import qshot.config._stupid_gui_config as QCONFIG2
 import qshot.config.tasks as config_tasks
 import qshot.gui.columns.icon_columns as icon_columns
@@ -16,11 +16,11 @@ from qshot.entities.version.page.version_cell import VersionColumn, VersionError
 import qshot.entities.task.page.task_menu as task_menu
 import qshot.entities.task.page.task_summary as task_summary
 
-
 class ColumnConfig(qgrid_columns.ColumnConfig2):
 	entity_type = 'Task'
 	def getColumnsData(self):
 		gridConfig = self.gridConfig
+		qclock = gridConfig.get('showingInQClock', False)
 
 		columnConfig = [
 			('hack',         '.',            'str',        False,   {'hidden':True, 'private':True}),
@@ -35,56 +35,33 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('shot_id',      '',             'int',        False,   {'columnGroup':'Auditing', 'hidden': True}),
 			('_metadata',    'Data',         'str',        True,    {'columnGroup':'Auditing', 'hidden': True}),
 			('sequence_id',  '',             'id',         False,   {'hidden': True}),
-			TaskCodeColumn('code', 'Name', gridConfig=gridConfig, textColor=(28, 197, 89), hidden=QCLOCK_HACK),
+			TaskCodeColumn('code', 'Name', gridConfig=gridConfig, textColor=(28, 197, 89), hidden=qclock),
 			StatusColumn(cellContextMenu=task_menu.TaskStatusMenu),
 			('usernames',    'Artist',       'str',        True,   {'cellContextMenu': task_menu.TaskUserMenu,
 																	'showMenuOnDoubleClick': True,
-																	'hidden': QCLOCK_HACK}),
+																	'hidden': qclock}),
 			('priority',     '',             'int',        True,   {'cellDelegateClass': entity_columns.PriorityDelegate,
-																	'hidden': QCLOCK_HACK}),
+																	'hidden': qclock}),
 			('custom_task',  '',             'bool',       True,   {'hidden':True}),
 
-			('bid_days',     'Bid',          'float',      True,   {'hidden': QCLOCK_HACK, 'cellDelegateClass': FunkyDelegate}),
-			('days_adjust',  'Adjust',       'float',      True,   {'hidden': QCLOCK_HACK, }),
+			('bid_days',     'Bid',          'float',      True,   {'hidden': qclock, 'dataSetter': roundedFloatSetter}),
+			('days_adjust',  'Adjust',       'float',      True,   {'hidden': True}),
 			# Disabled until updated for QClock:
-			#('worked',       'Worked',       'float',      True,   {'hidden': QCLOCK_HACK, }),
-			#('remaining',    'Remain',       'float',      True,   {'hidden': QCLOCK_HACK, 'cellDelegateClass': FunkyDelegate}),
 
-			('status_changed_by', '',        'str',        False,  {'hidden':QCLOCK_HACK}),
-			('status_changed',    '',        'date',       False,  {'hidden':QCLOCK_HACK, 'width':75}),
-			('clock',          '   ',        'text',       False,  {'hidden':not QCLOCK_HACK, 'private': not QCLOCK_HACK, 'width':20}),
+			('worked1_days', 'Worked\n(Ttrptx)',  'float', True,   {'dataSetter': roundedFloatSetter, 'hidden': True, 'columnGroup': 'Hours debug'}),
+			('remain1_days', 'Remain\n(Ttrptx)',  'float', True,   {'dataSetter': roundedFloatSetter, 'hidden': True, 'columnGroup': 'Hours debug'}),
+
+			('worked2_days',  'Worked\n(Qore)',   'float', True,   {'dataSetter': roundedFloatSetter, 'hidden': True, 'columnGroup': 'Hours debug'}),
+			('remain2_days',  'Remain\n(Qore)',   'float', True,   {'dataSetter': roundedFloatSetter, 'hidden': True, 'columnGroup': 'Hours debug'}),
+
+			(c.TASK_WORKED,   'Worked',           'float', True,   {'dataSetter': roundedFloatSetter}),
+			(c.TASK_REMAIN,   'Remain',           'float', True,   {'dataSetter': roundedFloatSetter}),
+
+			('status_changed_by', '',             'str',   False,  {'hidden':qclock}),
+			('status_changed',    '',             'date',  False,  {'hidden':qclock, 'width':75}),
 
 		]
-		##('start_date',    '',       'datetime',        False,
-		##        {'wordwrap': True,
-		##         'hidden': True,
-		##         'cellDelegateClass': icon_columns.IconTextDelegate,
-		##         'cellContextMenu': task_menu.TaskDateMenu,
-		##         'showMenuOnDoubleClick': True,
-		##         }),
-		##
-		##('due_date',      'Deadline',          'datetime', False,
-		##        {'wordwrap': True,
-		##         'cellDelegateClass': icon_columns.IconTextDelegate,
-		##         'cellContextMenu': task_menu.TaskDateMenu,
-		##         'showMenuOnDoubleClick': True}),
-
-		#if qshot._SYLVIAS_HACK:
-		#	columnConfig.extend([
-		#	    ('bid2',         '*Bid Days',       'float',   True  , {'hidden':  not qshot._REAL_BID and not qshot._SYLVIAS_HACK,
-		#	                                                            'private': not qshot._REAL_BID and not qshot._SYLVIAS_HACK,
-		#	                                                            'cellDelegateClass': FunkyDelegate,
-		#	                                                            'yet_another_color_config': Color2([72,63,77]),
-		#	                                                            'tip': 'Shhhh, dont tell anyone'}),
-		#
-		#    ('remaining2',  '*Remaining Days',  'float',   True  , {'hidden':  not qshot._REAL_BID and not qshot._SYLVIAS_HACK,
-		#                                                            'private':  not qshot._REAL_BID and not qshot._SYLVIAS_HACK,
-		#                                                            'cellClass': Remaining2Cell,
-		#                                                            'cellDelegateClass': FunkyDelegate,
-		#                                                            'yet_another_color_config': Color2([72,63,77])})
-		#	])
-		##('int1',      'Ms Unique Id', 'int',       True,    {'columnGroup':'Auditing', 'hidden': True}),
-
+		##('start_date', ...  {'cellDelegateClass': icon_columns.IconTextDelegate, 'cellContextMenu': task_menu.TaskDateMenu,
 		return columnConfig
 
 	def getSettingsData(self, *x):
@@ -104,7 +81,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 									'link': 116,
 									'note_count': 20,
 									'projectname': 16,
-									'remaining': 49,
+									c.TASK_REMAIN: 49,
 									'seq_asstype': 61,
 									'sg': 71,
 									'start_date': 111,
@@ -114,75 +91,19 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 									'updated_at': 64,
 									'updated_by_str': 75,
 									'usernames': 65,
-									'worked': 36}}
-		if QCLOCK_HACK:
+									c.TASK_WORKED: 36}}
+		if self.gridConfig.get('showingInQClock', False):
 			settings['defaultColumnWidths'].update({' ': 30,
 													'bid_days': 31,
 													'custom_task': 683,
 													'link': 106,
 													'projectname': 35,
-													'remaining': 50,
 													'status': 27,
 													'step': 74,
 													'thumbnail': 77,
-													'worked': 37})
+													c.TASK_WORKED: 37})
 		return settings
 
-	def _remaining2_getter(self, itemX, rowObjectX, colConfigX, rowDataX):
-		data = {'value': rowDataX['remaining']}
-		if data['value'] in ('',None,0):
-			data['display'] = ''
-			data['sort'] = 'zzzZZZzzz'
-		else:
-			data['display'] = data['sort'] = str(data['value'])
-		return data
-
-
-##class TaskDemoColumn(entity_columns.EntityTypeColumn):
-##	_steps_by_entity_type = {}
-##	_steps = {}
-##
-##	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
-##		col = colConfigX.code
-##		step = rowDataX['step']
-##		if step not in self._steps:
-##			# This is a bit of a pain when dealing with steps with the
-##			# SAME name on different entity types
-##			self._getStep(rowDataX.get('link_type', rowDataX['entity_type']), step, rowDataX)
-##		return self._steps[step]
-##
-##	def _getStep(self, entity_type, step, rowDataX):
-##		if entity_type not in self._steps_by_entity_type:
-##			steps = config_tasks.get_steps(entity_type)
-##			self._steps_by_entity_type[entity_type] = dict((st.code, st) for st in steps)
-##		steps = self._steps_by_entity_type[entity_type]
-##
-##		if rowDataX['link_type'] in ('Sequence', 'Shot') and 'cache' in rowDataX['step']:
-##			code = '_'.join(rowDataX['code'].split('_')[:2])
-##		else:
-##			code = '_'.join(rowDataX['code'].split('_')[:-1])
-##
-##		if step not in steps:
-##			self._steps[step] = {
-##		        'value': step,
-##		        'display': code + '\n' + step.capitalize(),
-##		        'sort': 'zzzZZZzzz',
-##		        'groupSort': 'zzzZZZzzz',
-##		        'pixmap': None,
-##		        'hello': '0fale1'
-##		    }
-##		else:
-##			cnf = steps[step]
-##			print('TaskStepColumn', cnf.weight, cnf.name)
-##			self._steps[cnf.code] = {
-##		        'value': cnf.code,
-##		        'display': code + '\n' + step.capitalize(),
-##		        'sort': cnf.weight,
-##		        #'groupSort': '%06d' % cnf.weight,
-##		        'pixmap': cnf.icon.QPixmap,
-##		        'hello': 'k93ued'
-##				}
-##		return self._steps[step]
 
 class TaskStepColumn(qgrid_columns.Column):
 	_defaults = {
@@ -417,65 +338,14 @@ class TaskUserColumn(qgrid_columns.Column):
 		'showMenuOnDoubleClick': True
 	}
 
-import qshot.qgrid2.delegates as dlg
-import qshot.scratch
-from qshot.qt import Qt, QtCore, QtGui
-class FunkyDelegate(dlg.BaseDelegate):
-	def paintText2019(self, painter, option, index, colConfigX, rowDataX, cellDataX,
-					  fontColor, marginLeft=0, marginRight=0,
-					  horizontalAlign=None, verticalAlign=Qt.AlignTop):
-		rect = option.rect
-		height = rect.height()
-		painter.save()
-		try:
-			painter.setPen(fontColor.toRgb()) # cache this! # fontColor.toRgb().red(),fontColor.toRgb().green(),fontColor.toRgb().blue()
-		except:
-			painter.setPen(fontColor)
-
-		vertical_align = Qt.AlignTop
-		horizontal_align = Qt.AlignRight
-		col = self.columnSingle.code
-
-		if col=='bid_days':
-			if not qshot._SYLVIAS_HACK or qshot._REAL_BID:
-				value = rowDataX['bid_days']
-			else:
-				bid1, bid2 = rowDataX['bid_days'], rowDataX['bid2']
-				value = (bid2 or bid1) or None
-
-		elif col=='bid2' and qshot._SYLVIAS_HACK:
-			if not qshot._REAL_BID:
-				value = rowDataX['bid2']
-			else:
-				value = None
-
-		elif col=='remaining':
-			if not qshot._SYLVIAS_HACK or qshot._REAL_BID:
-				value = rowDataX['remaining']
-			else:
-				bid2, adj, work = ((rowDataX['bid2'] or rowDataX['bid_days']) or 0,
-								   rowDataX['days_adjust'] or 0,
-								   rowDataX['worked'] or 0)
-				value = bid2 + adj - work
-
-		elif col=='remaining2':
-			if not qshot._SYLVIAS_HACK or qshot._REAL_BID:
-				if rowDataX['bid2']:
-					bid2, adj, work = ((rowDataX['bid2'] or rowDataX['bid_days']) or 0,
-									   rowDataX['days_adjust'] or 0,
-									   rowDataX['worked'] or 0)
-					value = bid2 + adj - work
-				else:
-					value = None
-			else:
-				value = None
-		text = '' if value in ('', None, 0) else str(value)
-
-		paintRect = QtCore.QRect(rect.x() + 2 + marginLeft,
-								 rect.y() + 2,
-								 rect.width() - 4 - (marginLeft + marginRight),
-								 height - 4)
-		painter.setClipRect(paintRect)
-		painter.drawText(paintRect, vertical_align | horizontal_align, text)
-
-		painter.restore()
+def roundedFloatSetter(itemX, rowObjectX, colConfigX, rowDataX):
+	value = rowDataX[colConfigX.code]
+	value_display = '' if value in ('', None, 0) else '{:.2f}'.format(value)
+	entry = {
+		'value':   value,
+		'display': value_display,
+		'group':   value_display,
+		'sort':    value or -666,
+		'hello':   '233kdid'
+	}
+	return entry

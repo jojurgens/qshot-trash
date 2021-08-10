@@ -575,7 +575,7 @@ class Sequence(_b.EntityBase, DeclarativeBase,
 	projectname = sq.Column(sq.Unicode(64))
 	status      = sq.Column(sq.String(16), default='') # NULL damnit!
 
-	location    = sq.Column(sq.String(512))
+	location    = sq.Column(sq.String(64)) # must be made longer
 	char_names  = sq.Column(sq.String(888))
 	tagstr      = sq.Column(sq.Unicode(512), default=u'')
 
@@ -1362,7 +1362,7 @@ class Task(_b.EntityBase, DeclarativeBase,
 	worked      = sq.Column(sq.Float, nullable=True)
 	remaining   = sq.Column(sq.Float, nullable=True)
 
-##	bid2        = sq.Column(sq.Float, default=0) # qshot._SYLVIAS_HACK
+##	bid2        = sq.Column(sq.Float, default=0) # Sylvia's old hack from Sabeltann
 ##	bid_adjust2  = sq.Column(sq.Float, default=0)
 ##	worked2      = sq.Column(sq.Float, default=0)
 ##	remaining2   = sq.Column(sq.Float, default=0)
@@ -1376,7 +1376,7 @@ class Task(_b.EntityBase, DeclarativeBase,
 
 	#duration    = _DEFERRED(sq.Column(sq.Float, nullable=True))
 	#duration_str= _DEFERRED(sq.Column(sq.String(32)))
-	_note_count = sq.Column(sq.String, nullable=True, info={'no_events': True})
+	_note_count = sq.Column(sq.String(256), nullable=True, info={'no_events': True})
 	_metadata   = sq.Column(sq.VARCHAR(9000), info={'no_events': True})
 
 	@property

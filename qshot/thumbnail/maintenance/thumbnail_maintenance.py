@@ -280,7 +280,7 @@ if __name__=='__main__':
 		elif args.kardemommeby:
 			main('kardemommeby', exists)
 		else:
-			if args.args2:
+			if args.all2:
 				projects = api.find('Project', [['status', 'is', 'Active'],
 												['code', 'is_not', ['kardemommeby']]])
 			else:

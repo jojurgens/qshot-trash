@@ -1,7 +1,8 @@
 from __future__ import print_function
 
-import os
+import os, sys
 import subprocess
+
 import qshot
 from qshot import Path
 NOTEBOOK_PATH = "C:/Python27/Scripts/jupyter-notebook.exe"
@@ -10,7 +11,6 @@ from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
 def scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
-	LOG.info('')
 	project = rows[0]['sourcedata']['project']
 	shots = []
 	for row in rows:
@@ -29,11 +29,9 @@ def scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
 	                                                        root = qshot.ROOT,
 	                                                        pickle = pickle)
 
-	LOG.info(command)
 	_run(command)
 
 def tripletex_sync(projectname):
-	LOG.info('')
 	path = os.path.normpath('%s/apps/schedule/tripletex/import_%s.py'
 	                         % (qshot.ROOT, projectname))
 	if os.path.exists(path):
@@ -41,7 +39,6 @@ def tripletex_sync(projectname):
 	else:
 		command = ('%s %s/apps/schedule/tripletex/importer.py "%s"'
 		           % (qshot._PYTHON, qshot.ROOT, projectname))
-	LOG.info(command)
 	_run(command, start=True)
 
 def omniplan_dump(entity_type, projectname):
@@ -49,27 +46,23 @@ def omniplan_dump(entity_type, projectname):
 		('{python} {qshot_root}/apps/export_data/export_tasks/export_tasks.py'
 		 ' omniplan {entity_type} {projectname} S:/schedule/qshot_dump')\
 		.format(python=qshot._PYTHON, qshot_root=qshot.ROOT, **locals()))
-	print(command)
-	LOG.info(command)
 	_run(command, start=True)
 
 def kardemomme_asset_shots():
 	command = os.path.normpath(
 		('{python} {qshot_root}/apps/export_data/sylvias_csv_dump.py'
 		.format(python=qshot._PYTHON, qshot_root=qshot.ROOT)))
-	print(command)
-	LOG.info(command)
 	_run(command, start=True)
 
 def bulk_create_tasks():
 	command = os.path.normpath(qshot._PYTHON + ' ' + qshot.ROOT+ '/api/util/bulk_create_tasks.py')
-	print(command)
-	LOG.info(command)
-	_run(command, start=True)
+	if len(sys.argv)>1:
+		# append some default args, like -database
+		import _qshot_bootstrap
+		command += _qshot_bootstrap.simple_argstring()
+	_run(command, start=True, append_default_args=True)
 
 def run_jupyter():
-	LOG.info('')
-
 	path = os.path.normpath('%s/scripts/jupyter' % qshot.PACKAGE_ROOT)
 	os.chdir(path)
 	LOG.info(NOTEBOOK_PATH);
@@ -78,7 +71,6 @@ def run_jupyter():
 jupyter = run_jupyter
 
 def show_history(what, projectname):
-	LOG.info('')
 	pyscript = os.path.normpath(qshot.ROOT + '/apps/history/history.py')
 	_run(' '.join([qshot._PYTHONW, pyscript, what, projectname]))
 
@@ -104,7 +96,6 @@ def _copy_command(command):
 	if qshot.DEBUGMODE:
 		clipboard = QtGui.QApplication.clipboard()
 		clipboard.setText(command.replace('START ', ''))
-		LOG.nag('Copied command to clipboard')
 
 def kill_database_connections(instakill=False):
 	instakill = ' -instakill 1' if instakill else ''
@@ -121,8 +112,18 @@ def submit_slapcomp(projectname, shotnames):
 	_run(command, start=True)
 
 
-def _run(command, start=False):
+def _run(command, start=False, append_default_args=False):
+	LOG._log(loggers.INFO, command, None)
+	print(command)
+
 	command = os.path.normpath(command)
+	if append_default_args:
+		# Append some default args to commandline, like -database
+		# Make sure that the script that are being called support these arguments
+		import _qshot_bootstrap
+		command += _qshot_bootstrap.simple_argstring()
+
+	# Copy command to clipboard
 	_copy_command(command)
 
 	if os.name=='nt' and start:

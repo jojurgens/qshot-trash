@@ -6,7 +6,7 @@ import os, sys, socket, time, datetime, argparse as _argparse
 #   old: 2.7.10b , maya: 3.0-Maya-beta18e
 #   qdebug: 1.1.0, qpath: 0.9.1, qtemplates: 0.9.4, qtray: 3.0.13
 
-__version__ = '3.4.3h'
+__version__ = '3.4.4'
 __detailed_version__ = __version__ # backwards compatibility hack
 __doc_version__ = '3.0-beta52a'
 
@@ -133,6 +133,14 @@ def simple_argparse(echo=False):
 	if echo:
 		print('python %s %s' % (sys.argv[0], ' '.join(text)))
 	return dct
+
+def simple_argstring():
+	argstring = ''
+	args = simple_argparse()
+	for flag in 'database testdb logging log_broadcast log_print loglevel'.split(' '):
+		if flag in args:
+			argstring += ' -%s %s' % (flag, args[flag])
+	return argstring
 
 GUI_STYLE = 'dark'
 

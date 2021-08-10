@@ -5,14 +5,15 @@ import datetime as dt
 from random import randint
 
 import qshot
+from qshot import constants as c
 from qshot.qt import QtGui, Qt, QtCore
 import qshot.icons2 as qicons
 import qshot.config as CONFIG
 import qshot.config._stupid_gui_config as CONFIG2
 import qshot.qt.style.config.color as colorconf
 import qshot.lib.timedate as timedate
-import qshot.qgrid2 as qgrid
-import qshot.qgrid2.delegates as qgrid_delegates
+import qshot.qgrid as qgrid
+import qshot.qgrid.delegates as qgrid_delegates
 
 
 from qshot import loggers
@@ -26,7 +27,7 @@ DONT_CREATE_IF_NO_TASK = False
 
 TASK_DISPLAY = {
     'show_all_tasks': False,
-    'paint_id_on_empty_tasks': False,
+    'paint_id_on_empty_tasks': qshot.DEBUGMODE,
     'show_assigned_waiting': False,
     'show_unassigned_waiting': False,
     'show_assigned_omit': False,
@@ -175,19 +176,18 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 								 '2/'+str(task['note_count'])+' notes')
 
 	def _paint_id_on_empty_tasks(self, task, painter, r, TEXTCOLORS):
-		if qshot.DEV:
+		if TASK_DISPLAY['paint_id_on_empty_tasks']:
 			has_data = False
 			for k in ('start_date', 'due_date',
-					  'usernames', 'status', 'worked'):
+					  'usernames', 'status', c.TASK_OLDWORKED, c.TASK_WORKED):
 				if task.get(k):
 					has_data = True
 					break
 
 			if not has_data:
-				if TASK_DISPLAY['paint_id_on_empty_tasks']:
-					painter.setPen(TEXTCOLORS['darkGreenPen'])
-					painter.drawText(r.x()+5, r.y()+2, r.width()-30, r.height()-2,
-				                     Qt.AlignLeft|Qt.AlignTop, str(task['id']))
+				painter.setPen(TEXTCOLORS['darkGreenPen'])
+				painter.drawText(r.x()+5, r.y()+2, r.width()-30, r.height()-2,
+								 Qt.AlignLeft|Qt.AlignTop, str(task['id']))
 
 	def _paintUserName(self, status, TEXTCOLORS, painter, due, task, r, name_offset, notes_new_line):
 		bold = False
@@ -241,16 +241,19 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 
 	def _paintDays(self, painter, option, task, r, TEXTCOLORS):
 		pen = TEXTCOLORS['daysRemainingPen']
-		for k in ('bid_days','days_adjust','worked','remaining',
-				  'worked_total_days', 'remain_total_days'):
+		for k in ('bid_days','days_adjust',
+				  c.TASK_OLDWORKED, c.TASK_OLDREMAIN,
+				  c.TASK_WORKED, c.TASK_REMAIN):
 			if task.get(k) is None:
 				task[k] = 0
 
-		BID, ADJUST, WORKED, REMAIN= (task['bid_days'], task['days_adjust'],
-									  task['worked'], task['remaining'])
+		BID, ADJUST, WORKED, REMAIN = (task['bid_days'],
+									   task['days_adjust'],
+									   task[c.TASK_OLDWORKED],
+									   task[c.TASK_OLDREMAIN])
 
-		WORKED = task['worked_total_days']
-		REMAIN = task['remain_total_days']
+		WORKED = task[c.TASK_WORKED]
+		REMAIN = task[c.TASK_REMAIN]
 
 		bid_text = ''
 		if BID:
