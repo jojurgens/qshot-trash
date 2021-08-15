@@ -95,7 +95,7 @@ class RowStore(object):
 		Sort the rows according to the sort value that has been set on each cellData entry."""
 		if LOGLEVELS['store.sort']:
 			self._log.nag2('')
-		# Moved a lot of deprecated sorting code to qgrid2\_deprecated\model_sort.py (since deleted)
+		# Moved a lot of deprecated sorting code to qgrid\_deprecated\model_sort.py (since deleted)
 		if len(self.items)==1:
 			##qshot.RAISE_HELL('Shouldnt have made it here!')
 			return self.items
@@ -272,10 +272,10 @@ class GroupingStore(object):
 				'debug': {'groupSortValue': '3 prop',
 						  'groupValue': 'prop',
 						  'group_columnName': 'type'},
-				'children': {144283464L: "<qshot.qgrid2.model.TreeItem object at 0x0000000008999748>",
-						     144283520L: "<qshot.qgrid2.model.TreeItem object at 0x0000000008999780>",
-						     144283576L: "<qshot.qgrid2.model.TreeItem object at 0x00000000089997B8>",
-						     144283632L: "<qshot.qgrid2.model.TreeItem object at 0x00000000089997F0>"}
+				'children': {144283464L: "<qshot.qgrid.model.TreeItem object at 0x0000000008999748>",
+						     144283520L: "<qshot.qgrid.model.TreeItem object at 0x0000000008999780>",
+						     144283576L: "<qshot.qgrid.model.TreeItem object at 0x00000000089997B8>",
+						     144283632L: "<qshot.qgrid.model.TreeItem object at 0x00000000089997F0>"}
 			}"""
 
 			# TWO LEVELS
@@ -298,7 +298,7 @@ class GroupingStore(object):
 						                                  'debug': {'groupSortValue': 'final',
 						                                            'groupValue': 'final',
 						                                            'group_columnName': 'status'},
-						                                  'children': {145432192L: "<qshot.qgrid2.model.TreeItem object at 0x0000000008AB1E80>"},
+						                                  'children': {145432192L: "<qshot.qgrid.model.TreeItem object at 0x0000000008AB1E80>"},
 						                                  },
 						     '|type-prop|status-in progress': {
 						                                        'groupLevel': 1,
@@ -309,7 +309,7 @@ class GroupingStore(object):
 						                                        'debug': {'groupSortValue': 'in progress',
 						                                                  'groupValue': 'in progress',
 						                                                  'group_columnName': 'status'},
-						                                        'children': {145432360L: "<qshot.qgrid2.model.TreeItem object at 0x0000000008AB1F28>"}}}}"""
+						                                        'children': {145432360L: "<qshot.qgrid.model.TreeItem object at 0x0000000008AB1F28>"}}}}"""
 			if _TIMING:
 				tmg = time.time()
 			groupItem = self._createGroupItem(group, self.rootItem, caller)

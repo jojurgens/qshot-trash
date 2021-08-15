@@ -530,7 +530,7 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 			fontColor = columnConfig.textColor_qcolor
 		else:
 			fontColor = COLORS['fontColor']
-		# moved entity_type specific things to qgrid2\_deprecated\deprecated_2018_delegates.py
+		# moved entity_type specific things to qgrid\_deprecated\deprecated_2018_delegates.py
 
 # Well, this was a surprise: Checking hover and selected is actually a bit heavy.
 # 200 000 calls: 2.3 seconds

@@ -194,7 +194,7 @@ class PublishSummaryDelegate (QtGui.QItemDelegate):
 
 		""".format(icon = icon,
 				   message = data['message'],
-				   created_at_pretty = qshot.qgrid2.formatters.prettyDate('created_at', data['created_at']),
+				   created_at_pretty = qshot.qgrid.formatters.prettyDate('created_at', data['created_at']),
 				   created_by_str = data['created_by_str'].capitalize())
 		doc.setHtml(html)
 		#({created_at})
