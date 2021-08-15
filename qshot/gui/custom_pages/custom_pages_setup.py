@@ -48,13 +48,6 @@ class CustomPagesMenu(QtGui.QMenu):
 		qth.makeAction(self, 'Qvisten Assets',
 				       lambda: self._setPageHack('Asset',
 				                            CONFIG.default_projects['qvisten_assets']))
-##		self.addSeparator()
-##		qth.makeAction(self, 'Maya Rigs',
-##				       lambda: self._setPageHack('Asset',
-##				                            CONFIG.default_projects['mayarigs']))
-##		qth.makeAction(self, 'Blender Assets',
-##				       lambda: self._setPageHack('Asset',
-##				                            CONFIG.default_projects['assetlib_demo']))
 
 
 		##qth.makeAction(self, 'Api Documentation',

@@ -3,23 +3,22 @@ CSV = """
 """
 
 import os
-os.environ['QSHOT_SQLITE'] = 'True'
 import StringIO
 import csv
 
-from qshot.sql.model_sqlite import Project,Asset,Sequence,Shot,Task
+from qshot.sql.model import Project, Asset, Sequence, Shot, Task
+from qshot.sql.schema import SCHEMA
 import qshot.sql.events
 qshot.sql.events.NO_EVENTS2 = True
 
+HERE = os.path.dirname(__file__)
+
 def csv_to_dict(csvfile, strip_last=False, convert_int=True):
-	#f = StringIO.StringIO(text.strip())
 	strip_last = 1 if strip_last else 0
-	data = []
 	reader = csv.reader(open(csvfile))
-	#with open(csvfile, 'r') as csvfile:
-	#	reader = csv.reader(csvfile, delimiter='\t')
 	rows = [row for row in reader]
 	keys = rows[0]
+	data = []
 	for y, row in enumerate(rows[1:]):
 		if len(keys) != len(row)-strip_last:
 			raise ValueError('Uneven length of row %i - keys: %i, row: %i - "%s"' \
@@ -33,10 +32,10 @@ def csv_to_dict(csvfile, strip_last=False, convert_int=True):
 	return data
 
 def csv_to_qshot():
-	assetdata = csv_to_dict('csv_bunny/bbb_assets.csv', strip_last=True)
-	seqdata   = csv_to_dict('csv_bunny/bbb_seqs.csv', strip_last=True)
-	shotdata  = csv_to_dict('csv_bunny/bbb_shots.csv', strip_last=True)
-	taskdata  = csv_to_dict('csv_bunny/bbb_tasks.csv', strip_last=True)
+	assetdata = csv_to_dict(HERE+'/bbb_assets.csv', strip_last=True)
+	seqdata   = csv_to_dict(HERE+'/bbb_seqs.csv', strip_last=True)
+	shotdata  = csv_to_dict(HERE+'/bbb_shots.csv', strip_last=True)
+	taskdata  = csv_to_dict(HERE+'/bbb_tasks.csv', strip_last=True)
 
 	project = Project('big_buck_bunny',
 	                  name='Big Buck Bunny',
@@ -44,12 +43,18 @@ def csv_to_qshot():
 	                  id=98)
 	project.add_to_session()
 
-	#tasks,assets,seqs,shots = [],[],[],[]
-	for klass, data in [(Asset,assetdata), (Sequence, seqdata),
-	                    (Shot,shotdata), (Task, taskdata)]:
+	for klass, data in [(Asset, assetdata), (Sequence, seqdata),
+	                    (Shot, shotdata), (Task, taskdata)]:
+		schema = SCHEMA[klass.__tablename__]
 		for row in data:
-			entity = klass(**row)
-			entity.add_to_session()
+			rowdata = row.copy()
+			#rowdata.pop('id')
+			for k, v in rowdata.items():
+				if v=='':
+					rowdata.pop(k)
+		entity = klass(**rowdata)
+		entity.add_to_session()
+		entity.commit()
 	Project.commit()
 
 	pr_shots = project.shots

@@ -968,6 +968,7 @@ def _run_with_coverage():
 
 if __name__=='__main__':
 	# -sqlite -sqlite_file . -create_demo_project
+	# -database mysql://root:a@localhost:3306/qshot4
 	# -database mysql://qshot_user:brusen-dyrket-Qvisten-99@10.1.0.42:3306/qshot4_dev
 	# -sqlite -create_demo_project -sqlite_file C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qclock.db
 

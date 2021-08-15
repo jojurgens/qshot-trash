@@ -731,7 +731,7 @@ class SplitTabWidget(QtGui.QSplitter):
 		# Handle a drag outside of any split tab widget.
 		if not split_widget:
 			if self.window().frameGeometry().contains(global_pos):
-				print('hotspot 1 %s' % miss)
+				if PRINT: print('hotspot 1 %s' % miss)
 				return miss
 			else:
 				return (None, self._HS_OUTSIDE, None)

@@ -127,8 +127,7 @@ class GridLoader(object):
 			_print_timing_9281(self, entity_list)
 
 			# Load results in grid
-			if injectRows2018: #entity_list[0]['task']
-				# breakpoint 2018-09-20
+			if injectRows2018:
 				self.daddyGrid._updateRowsOnControllerDEPRECATED(entity_list, insertNew=True)
 			else:
 				self.fillGrid(entity_list,

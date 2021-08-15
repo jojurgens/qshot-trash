@@ -1,7 +1,7 @@
 import qshot
 from qshot import loggers
 from qload.projectfile import projectfile_scratch
-import qshot.qgrid2.columns as qgrid_columns
+import qshot.qgrid.columns as qgrid_columns
 import projectfile_cell
 
 from qshot import loggers

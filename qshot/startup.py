@@ -54,7 +54,7 @@ class LoggedInUser(object):
 		if cls._USERNAME in ('qshot', 'qube', 'deadline', 'admin'):
 			if cls._USER is None or cls._USER.code not in ('qshot', 'qube', 'deadline'):
 				from qshot.sql.model import User
-				user = User.find_one(User.name=='Qshot Admin', precommit=False) # this causes some problems with events.py, it seems
+				user = User.find_one(User.code=='qshot', precommit=False) # this causes some problems with events.py, it seems
 				return cls._set_user_properties(user)
 			return cls._USER
 
@@ -159,10 +159,8 @@ def create_default_user(name='unittest-user'):
 
 	user = m.User.find(m.User.login==name, precommit=False)
 	if not user:
-		user = m.User(code=name,
-			          shortname=name,
-			          email= name+'@qvisten.no',
-			          login=name)
+		user = m.User(code=name, name=name, shortname=name,
+			          email= name+'@qvisten.no', login=name)
 		user.add_to_session()
 	else:
 		user = user[0]

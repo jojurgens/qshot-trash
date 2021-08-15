@@ -2,9 +2,11 @@ from __future__ import division
 import time
 import datetime as dt
 import pprint
+import json
+from copy import deepcopy
 
 import qshot
-from qshot import constants as c
+from qshot import Path, constants as c
 from qshot.lib.qpath import pathstr
 from qshot.qt.color import Color2
 import qshot.icons2 as qicons
@@ -236,11 +238,6 @@ def dataSetter_versionSize(itemX, rowObjectX, colConfigX, rowDataX):
 		entry['groupSort'] = value
 	return entry
 
-import json
-import pprint
-from qshot import Path
-from copy import deepcopy
-
 def _extract_metadata(version):
 	if 'metadata' not in version:
 		if version['_metadata']:
@@ -297,7 +294,6 @@ def dataSetter_versionMetaData(x, xx, xxx, rowDataX):
 	try:
 		import jinja2
 	except:
-		import pprint
 		return {
 			'value': '',
 			'display': '<pre>%s</pre>' % pprint.pformat(data),

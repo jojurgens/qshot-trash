@@ -422,7 +422,7 @@ def _entity_hash(entities, update_entity=True, include_projectname=True,
 
 			if entity['entity_type']=='User':
 				hush['shortname'] = data['shortname']
-				hush['fm'] = data['fm']
+				hush['fm'] = data.get('fm')
 
 			if entity['entity_type']=='Project':
 				hush['fm'] = data.get('fm')

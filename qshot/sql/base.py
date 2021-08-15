@@ -473,7 +473,8 @@ class Base(object):
 				raise qshot.exc.FindOneError('Found more than one %s matching filters' % cls.__tablename__.lower())
 		except Exception as err:
 			if err.message == 'No row was found for one()':
-				raise qshot.exc.FindOneError('Could not find any %s matching filters' % cls.__tablename__.lower())
+				raise qshot.exc.FindOneError('Could not find any %s matching filters'
+											 % cls.__tablename__.lower())
 			else:
 				raise type(err), err, sys.exc_info()[2]
 

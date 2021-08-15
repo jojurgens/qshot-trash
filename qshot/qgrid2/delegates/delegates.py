@@ -450,7 +450,7 @@ class CheckBoxDelegate(ImageDelegate):
 	       and (underCursor.row(),underCursor.column()) == (index.row(),index.column())\
 	       and (option.state & QtGui.QStyle.State_MouseOver):
 				cbRect, cursorLocalPos, hovering = checkBoxRect(view, option.rect)
-		# moved some code to qgrid2\_deprecated\deprecated_2018_delegates.py
+		# moved some code to qgrid\_deprecated\deprecated_2018_delegates.py
 
 		icon = self.iconOff
 		if cellDataX['value']:

@@ -106,7 +106,7 @@ def init(database  = _dbconfig.database,
 			_LOG.nag(msg)
 
 	except Exception as err:
-		qshot.RAISE_HELL('Init db failed')
+		qshot.RAISE_HELL(repr(err))
 		session._CONNECTION_ID = repr(err)
 		session._OPENED = dt.datetime.now()
 	qshot.sql._SESSION_TIMES_CONNECTED += 1

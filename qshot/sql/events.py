@@ -493,7 +493,11 @@ def eventlog_entry(entity, attribute_name, event_type, old_value, new_value, met
 		# This has never been an issue before - deal with it later
 		new_value = entity.validate_value('', new_value)
 
-	username, user = get_user()
+	if os.getenv('DONT_SET_USER'):
+		username, user = '', None
+	else:
+		username, user = get_user()
+
 	if meta and DISABLE_META_COLUMN:
 		qshot.RAISE_HELL('meta')
 	meta = meta or {}

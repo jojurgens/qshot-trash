@@ -64,17 +64,12 @@ class NukeActions(QtCore.QObject):
 		self.comp_files, self.cleanup_files, self.geotrack_files = [], [], []
 
 		import qshot.projectpaths.projectpaths as prp
-		paths = prp.ProjectPaths(project='project',
+		paths = prp.ProjectPaths(project=self.first_shot['project'],
 	                             seqname=self.first_shot['seqname'],
 	                             shotname=self.first_shot['code'])
-		self.paths = {'comp_dir': paths['compdir'],
-	                  'output_comp_root': paths.get('output_comp')}
-		#except Exception as err:
-		#	self.paths = None
-		#	self.comp_dir_exists = False
-		#	qth.makeAction(self.menu,
-		#	               "Error 38382: "+repr(err), enabled=False)
-		#	return
+		self.paths = {
+			'comp_dir': paths['compdir'],
+			'output_comp_root': paths.get('output_comp')}
 
 		self.comp_files, self.cleanup_files = [], []
 		self.comp_dir_exists = self.paths['comp_dir'].exists()
@@ -117,9 +112,6 @@ class NukeActions(QtCore.QObject):
 		self._makeNukeAction(self.menu, 'comp', icon,
 		                     self.comp_files, self.nukeVersions())
 		self.menu.addSeparator()
-		##self._makeNukeAction(self.menu, 'comp', icon,
-		##                     self.comp_files, self.nukeVersions(),
-		##                     beta = True)
 
 	def _sm_createOrLaunchCompActions(self):
 		label = 'Launch Nuke Comp'

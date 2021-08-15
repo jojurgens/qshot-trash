@@ -96,12 +96,12 @@ def do_it(tasks):
 	return result
 
 if __name__=='__main__':
-	from qshot import LoggedInUser
-	LoggedInUser.set_user('qshot')
+	#from qshot import LoggedInUser
+	#LoggedInUser.set_user('qshot')
 
-	if len(sys.argv) > 1:
-		from qshot import LoggedInUser
-		LoggedInUser.set_user('qshot')
+	if len(sys.argv) > 1 and len(sys.argv)!=3 and sys.argv[1]!='-database':
+		#from qshot import LoggedInUser
+		#LoggedInUser.set_user('qshot')
 		tasks = _fnd('Task', link_type='Shot', step='anim', project_id=1008)
 		for t in tasks:
 			t.setattr('bid_days', 3.5)

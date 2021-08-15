@@ -133,6 +133,11 @@ class MaintenanceApp(qshot.core.Application):
 			print('set_seq_tasks2 '+prj)
 			set_seq_tasks2.run(prj)
 
+	def update_seqs(self):
+		import update_seqs
+		for prj in self.projectnames:
+			update_seqs.do_it(prj, interactive=False)
+
 	def set_sm_dop_animator(self, projectname='solan3'):
 		import maintenance_sm
 		maintenance_sm.set_sm_animator_dop(projectname)

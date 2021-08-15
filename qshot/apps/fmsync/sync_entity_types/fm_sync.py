@@ -28,7 +28,7 @@ FM_SYNC_SIGNATURE = "fm_sync.py ({})".format(FM_SYNC_VERSION)
 #           3: Print entries with no changes
 VERBOSITY = 1
 TEST_DATABASE = False
-DRY_RUN = False
+DRY_RUN = True
 """
 
 TODO:
@@ -132,7 +132,9 @@ class FMEntry:
 		self.fm_id = self.get_fm("id")
 		# Fetch from QShot
 		QModel = self.syncer.QModel
-		res = QModel.find(QModel.fm==self.fm_id, precommit=False) # Precommit to avoid writes without .commit
+		res = QModel.find(QModel.fm==self.fm_id,
+						  QModel.retired==0,
+						  precommit=False) # Precommit to avoid writes without .commit
 		# We only expect a single result
 		# Turn the result into None or actual results
 		assert len(res) < 2, "Multiple entries with the same FileMaker ID"

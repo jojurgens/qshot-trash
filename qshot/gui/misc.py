@@ -60,7 +60,7 @@ class ConfigMenu(QtGui.QMenu):
 		# TaskStatus
 		qth.makeAction(self, 'Schedule/Status',
 		               partial(acdialogs.showScheduleWindow, self.mainWindow()),
-				       qicons.view.calendar)
+				       qicons.view.calendar, noBool=True)
 
 		history = QtGui.QMenu(self)
 		history.setTitle('History')
@@ -70,11 +70,11 @@ class ConfigMenu(QtGui.QMenu):
 		for prj in PROJECTS: # dbconfig
 			qth.makeAction(history, '%s Task History' % prj.capitalize(),
 				           partial(acrun.show_history, 'task', prj),
-			               icon=qicons.icons.history.QIcon)
+			               icon=qicons.icons.history, noBool=True)
 		for prj in PROJECTS: # dbconfig
 			qth.makeAction(history, '%s Editorial History' % prj.capitalize(),
 				           partial(acrun.show_history, 'editorial', prj),
-			               icon=qicons.icons.history.QIcon)
+			               icon=qicons.icons.history, noBool=True)
 		history.addSeparator()
 
 		##for prj in PROJECTS: # dbconfig
@@ -87,26 +87,26 @@ class ConfigMenu(QtGui.QMenu):
 		schedule.setTearOffEnabled(True)
 
 		for prj in PROJECTS:
-			qth.makeAction(schedule, 'Tripletex Sync (%s)' % prj.capitalize(),
+			qth.makeAction2(schedule, 'Tripletex Sync (%s)' % prj.capitalize(),
 						   partial(acrun.tripletex_sync, prj),
 						   icon=qicons.logos.tripletex_16)
 		schedule.addSeparator()
-		qth.makeAction(schedule, 'Tripletex Jupyter',
-		               partial(acrun.jupyter),
-		               icon=qicons.logos.tripletex_16)
+		qth.makeAction2(schedule, 'Tripletex Jupyter',
+						acrun.jupyter,
+						icon=qicons.logos.tripletex_16)
 		schedule.addSeparator()
 		for prj in PROJECTS:
-			qth.makeAction(schedule, 'Export to OmniPlan (%s)' % prj,
-			               partial(acrun.omniplan_dump, 'Asset', prj),
-			               icon=qicons.filetypes.excel.QIcon)
+			qth.makeAction2(schedule, 'Export to OmniPlan (%s)' % prj,
+							partial(acrun.omniplan_dump, 'Asset', prj),
+							icon=qicons.filetypes.excel)
 		schedule.addSeparator()
-		qth.makeAction(schedule, 'Export Kardemomme Asset/Shots',
-					   acrun.kardemomme_asset_shots,
-					   icon=qicons.filetypes.excel.QIcon)
+		qth.makeAction2(schedule, 'Export Kardemomme Asset/Shots',
+						acrun.kardemomme_asset_shots,
+						icon=qicons.filetypes.excel)
 		schedule.addSeparator()
-		qth.makeAction(schedule, 'Batch create tasks...',
-					   partial(acrun.bulk_create_tasks),
-					   icon=qicons.icons.command_prompt_16.QIcon)
+		qth.makeAction2(schedule, 'Batch create tasks...',
+						acrun.bulk_create_tasks,
+						icon=qicons.icons.command_prompt_16)
 
 		self.addMenu(schedule)
 		self.addMenu(history)
@@ -124,9 +124,7 @@ class ConfigMenu(QtGui.QMenu):
 		qth.makeAction(self,
 				    'Save Settings',
 				    lambda *x: self._emit_save_settings(),
-				    qicons.actions.save,
-		            #shortcut = 'Ctrl+Alt+S'
-		            )
+				    qicons.actions.save)
 
 		self.addSeparator()
 
@@ -134,9 +132,7 @@ class ConfigMenu(QtGui.QMenu):
 			qth.makeAction(self,
 				    'Start new Qshot',
 				    lambda *x: self.appx.restart(exit=False),
-		            qicons.actions.duplicate_window_darkbg,
-		            #shortcut = 'Ctrl+Alt+N'
-			        )
+		            qicons.actions.duplicate_window_darkbg)
 
 		qth.makeAction(self,
 				    'Restart Qshot',
