@@ -38,7 +38,9 @@ from qshot import loggers
 loggers.QSHOT_LOGGER.setLevel(loggers.NAG2)
 
 MAIN_LOGGER = loggers.getLogger('qshot.editorial')
-LOG = loggers.getLogger(__name__)
+_LOGNAME = 'qshot.editorial.import_edit.app'
+LOG = loggers.getLogger(_LOGNAME)
+LOG.setLevel(loggers.DEBUG)
 if not MAIN_LOGGER.handlers:
 	loggers.addSocketHandler(MAIN_LOGGER)
 	##loggers.addStdoutHandler(MAIN_LOGGER)
@@ -77,7 +79,7 @@ class Importer(object):
 	# App. We currently call App's methods - eventually this class will just
 	# be fed the data it needs from the app.
 	_repr_html_ = qshot._ipython.import_animatic__ImportSequence
-	_log = loggers.getLogger(__name__+'.Importer')
+	_log = loggers.getLogger(_LOGNAME+'.Importer')
 
 	def __init__(self, app, project, sequence, edit_name, version_number, visitors,
                  cuts = None,
@@ -175,11 +177,11 @@ class Importer(object):
 			if (len(self.cuts) == len(self.shots)
                 and all([s.id for s in self.shots.values()])):
 				raise Exception("Can't set name automatically on shots that already exist")
-			LOG.nag2('Call _set_shotnames')
+			self._log.nag2('Call _set_shotnames')
 			self._set_shotnames(self.cuts) # todo: set cut.ORPHAN
 
 			if any(['{}' in x.CODE for x in self.cuts]):
-				raise Exception('skdjskdksjd')
+				raise Exception("any(['{}' in x.CODE for x in self.cuts])")
 		else:
 			# Attempt to figure out which shot corresponds with which cut.
 			# This assumes that the footage in the edl contains the shot names
@@ -206,7 +208,7 @@ class Importer(object):
 				self.changes[shot.code]['create_version'] = None
 
 		if not dry_run:
-			LOG.info('Commit to database')
+			self._log.info('Commit to database')
 			_commit()
 		else:
 			self._log.warn('dry_run is True. Nothing changed')
@@ -228,11 +230,11 @@ class Importer(object):
 				if not any([auto_create_sequence, self.dry_run, preview]):
 					raise qshot.exc.NothingFoundError('Sequence')
 				else:
-					LOG.debug('Create new sequence')
+					self._log.debug('Create new sequence')
 					self.sequence = m.Sequence(code=self._seqname)
 					##					     project=self.project, precommit=qshot._NOCOMMIT)
 					if not (self.dry_run or preview):
-						LOG.nag2('Add sequence to session: %s' % self.sequence)
+						self._log.nag2('Add sequence to session: %s' % self.sequence)
 						self.sequence.project = self.project
 						_add_to_session(self.sequence)
 
@@ -266,9 +268,6 @@ class Importer(object):
 			else:
 				self._log.debug('Found %i shots in db' % len(shots))
 			self.shots = {s.code: s for s in shots}
-
-
-
 		return self.project, self.sequence, self.shots
 
 	def _set_shotnames(self, cuts):
@@ -368,7 +367,7 @@ class Importer(object):
 			self.changes[code]['data'].update(changes)
 
 			if not self.dry_run:
-				LOG.nag2('Add shot to session: %s' % shot)
+				self._log.nag2('Add shot to session: %s' % shot)
 				_add_to_session(shot)
 			self.shots_new.append(shot)
 			##msg = ('<font color=blue>  Create <b>%s</b> (%s frames)</font><br>' % (shot.code, shot.cut_duration))
@@ -489,12 +488,12 @@ class Importer(object):
 		if not version:
 			version = m.Version(version_code)
 			changes['create_version'] = True
-			LOG.info('Create version ' + version_code)
+			self._log.info('Create version ' + version_code)
 			print('Create version %s' % version_code)
 			sys.stdout.flush()
 		else:
 			changes['create_version'] = False
-			LOG.debug('Update version %s' % version)
+			self._log.debug('Update version %s' % version)
 
 		filetype = Path(paths['movie']).ext
 		version_args = dict(code          = version_code,
@@ -526,13 +525,13 @@ class Importer(object):
 
 		version_data = sorted(changes['version_data'].items())
 		log_keys = ('_metadata','project','oldest','size','path_base','shot')
-		LOG.debug('Set version data 1: %s' % ', '.join([('%s=%s' % (k, v[1]))
+		self._log.debug('Set version data 1: %s' % ', '.join([('%s=%s' % (k, v[1]))
 			                                            for k,v in version_data if k not in log_keys]))
-		LOG.debug('Set version data 2: %s' % ', '.join([('%s=%s' % (k, v[1]))
+		self._log.debug('Set version data 2: %s' % ', '.join([('%s=%s' % (k, v[1]))
 			                                            for k,v in version_data if k in log_keys]))
 
 		if not dry_run and not version.id:
-			LOG.nag2('Add version to session: %s' % version)
+			self._log.nag2('Add version to session: %s' % version)
 			_add_to_session(version)
 		return version
 
@@ -542,6 +541,7 @@ class ImportEdl(object):
 	id_2018 = ('Qshot','ImportEdl-%s' % qshot.__id2__)
 	_path_class = EditPaths
 	_importer_class = Importer
+	_log = loggers.getLogger(_LOGNAME+'.ImportEdl')
 
 	def __init__(self, project='',
 	             sequence = '',
@@ -560,10 +560,30 @@ class ImportEdl(object):
                  dry_run = False):
 		##super(ImportEdl, self).__init__(project=project)
 		"""__init__ sets a whole bunch of values on self () and instances visitors, Importer and reads edl."""
-		LOG.notice('ImportEdl')
 		loc = dict((k, v) for k, v in viewitems(locals().copy())
 				   if k not in ('self',) and v not in (None, ''))
-		print('qshot.editorial.ImportEdl(**%s)' % loc)
+		LOG.info('ImportEdl(**%s)' % loc)
+
+		msg = ("""
+ImportEdl(project='{project}',
+          sequence = '{sequence}',
+          version_number = {version_number},
+          projectdir = r'{projectdir}',
+          import_dir = r'{import_dir}',
+          edit_name = '{edit_name}',
+          cut_range = {cut_range},
+          fps = {fps},
+          path_audio = r'{path_audio}',
+          path_movie = r'{path_movie}',
+          path_edl = r'{path_edl}',
+          enforce_start_on_zero = {enforce_start_on_zero},
+          auto_rename_shots = {auto_rename_shots},
+          visitors = {visitors},
+          dry_run = {dry_run})""".format(**locals()))
+		if qshot.DEBUGMODE==12:
+			print(msg)
+		else:
+			print(' '.join([x.strip() for x in msg.strip().split('\n')]).replace(' = ', '='))
 
 		# Todo: Passing project/sequence as text, id, entity or record
 		assert isinstance(projectdir, basestring), TypeError('projectdir must be string')
@@ -643,10 +663,10 @@ class ImportEdl(object):
 		self._setup_logfile()
 
 		LOG.debug('import_sequence with %s' % self.importer)
-		self.importer.execute(create_new_shots = True,
+		self.importer.execute(create_new_shots = create_new_shots,
 		                      overwrite_data = overwrite_data,
 		                      create_versions = create_versions,
-		                      export_thumbnails = True,
+		                      export_thumbnails = export_thumbnails,
                               dry_run=self.dry_run)
 
 		if self.importer.shots_new: # or updated
@@ -882,6 +902,8 @@ CHANGES = {changes}""".format(user = os.getenv('USER', os.getenv('USERNAME')),
 
 class Visitors(object):
 	"""https://en.wikipedia.org/wiki/Visitor_pattern"""
+	_log = loggers.getLogger(_LOGNAME+'.Visitors')
+
 	def process_paths(self, app, paths):
 		"""
 		Apply custom path overrides here if you don't want to override
@@ -892,17 +914,17 @@ class Visitors(object):
 		"""
 		Apply custom cut (edl list) overrides here if you don't want to override
 		actual ``CutList`` class."""
-		LOG.debug('process_cutlist visitor (modify edl)')
+		self._log.debug('process_cutlist visitor (modify edl)')
 		return cuts
 
 	def version_name(self, app, seq, shot, movie):
 		name = '%s-%s-v%03d' % (shot['code'], app.args['edit_name'], app.args['version_number'])
-		LOG.nag2('Version name: '+name)
+		self._log.nag2('Version name: '+name)
 		return name
 
 	def get_shotname_from_cut(self, app, cut, seq, number):
 		name = '{seq.code}_s{number:03d}.0'.format(**locals())
-		LOG.nag2('Shot name: '+name)
+		self._log.nag2('Shot name: '+name)
 		return name
 
 	def set_attr(self, app, entity, key, value, changes, dry_run,
@@ -938,3 +960,24 @@ def _commit():
 	LOG.debug('%i dirty records' % len(session.dirty))
 	LOG.debug('%i new records' % len(session.new))
 	m.Project.commit()
+
+if __name__=='__main__':
+	app = ImportEdl(project='heltsuper',
+					sequence = 'q023.0',
+					version_number = 1,
+					projectdir = r'N:/heltsuper/feature',
+					import_dir = r'N:/{PROJECTNAME}/feature\editorial\qshot_import\animatic01\q023.0_animatic01_v001',
+					edit_name = 'animatic01',
+					cut_range = None,
+					fps = 24,
+					path_audio = 'q023.0_animatic01_v001.wav',
+					path_movie = 'q023.0_animatic01_v001_h264.mov',
+					path_edl = 'q023.0_animatic01_v001.edl',
+					enforce_start_on_zero = True,
+					auto_rename_shots = False,
+					visitors = None,
+					dry_run = False)
+	app.import_sequence()
+	Importer.execute
+	app.export_audio(skip_existing=False, overwrite=True)
+	app.export_thumbnails()

@@ -16,7 +16,6 @@ class LoadManager(entity_page.LoadManager):
 class Page(asset_page.Page):
 	__log = loggers.getLogger(__name__+'-mayarigs.Page')
 	_loadManagerClass = LoadManager
-	_projectOverride = 'mayarigs'
 
 	def _buildRightPane(self):
 		super(Page, self)._buildRightPane()

@@ -61,14 +61,16 @@ WHERE project_id={project[id]}
 
 FM_HOURS_UPDATE = u"UPDATE `qa_hours` SET {columns}  WHERE `id` = {fm_hours_id}"
 
-
 class ShitShakerSync(object):
+	"""This is called from QClock gui when user presses Submit button"""
 	def __init__(self, user_id=None, date=None):
 		self._user_id, self._date = user_id, date
 		self.qs_hours = get_taskworks(user_id, date)
 		self.syncers = []
 		for key in sorted(viewkeys(self.qs_hours)):
 			print('')
+			# Translate multiple hour entries referring to a project/(assettype)/step/user/day
+			# in QShot, to a day entry in the corresponding Filemaker row.
 			ho = SyncRow(self.qs_hours[key])
 			self.syncers.append(ho)
 

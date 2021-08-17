@@ -5,30 +5,37 @@ import qshot.gui.pages.entity_page_gui as entity_page_gui
 import qshot.entities.asset.page.asset_page as asset_page
 from qshot import loggers
 
+
+class BlendSwapWebPageHack(QtWebKit.QWebView):
+	def loadPanel(self, parentPageData, secretArg=''):
+		url = parentPageData[0]['url'] or ''
+		self.setUrl(QtCore.QUrl(url))
+
+	def clear(self):
+		self.setHtml('')
+
 class LoadManager(entity_page.LoadManager):
 	def loadWhatever(self, sourcedata):
-		self.page.rightPane.tabWidget.currentIndex()
-		currentTabWidget = self.page.rightPane.tabWidget.currentWidget()
-		if currentTabWidget.objectName()=='assetlib_demo-webView':
-			url = sourcedata['url'] or ''
-			currentTabWidget.setUrl(QtCore.QUrl(url))
+		webWidget = self.page.rightPane.tabs['webWidget']
+		url = sourcedata['url'] or ''
+		webWidget.setUrl(QtCore.QUrl(url))
 
 class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
 	def _buildRightPane(self):
-		super(EntityPage_Gui, self)._buildRightPane()
-		webWidget = QtWebKit.QWebView(self.widget)
-		webWidget.setUrl(QtCore.QUrl('http://www.blendswap.com/blends/view/44360'))
+		panel = super(EntityPage_Gui, self)._buildRightPane()
+		webWidget = BlendSwapWebPageHack(self.widget)
+		webWidget.setUrl(QtCore.QUrl('http://www.blendswap.com'))
 		webWidget.setObjectName('assetlib_demo-webView')
-		try:
-			self.rightPane.tabWidget.addTab(webWidget,
-				                            qicons.apps.blender.getQIcon(),
-				                            'BlendSwap')
-		except:
-			print 'Add tabWidget blendSwap fail'
-		return self.rightPane
+		panel.addTab(webWidget,
+					 qicons.apps.blender.getQIcon(),
+					 'BlendSwap')
+		panel.tabs['webWidget'] = webWidget
+		return panel
+
 
 class Page(asset_page.Page):
 	__log = loggers.getLogger(__name__+'-assetlib_demo.Page')
 	_loadManagerClass = LoadManager
-	_guiClass = EntityPage_Gui
-	_projectOverride = 'assetlib_demo'
+	_config_overrides = asset_page.Page._config_overrides.copy()
+	_config_overrides['classes'] = _config_overrides['classes'].copy()
+	_config_overrides['classes']['gui'] = EntityPage_Gui

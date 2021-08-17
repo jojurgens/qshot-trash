@@ -275,6 +275,8 @@ def normalize_hours(filters=None, qshot_activities=False, filter_days=False,
 
 	# Cheap shithack to show ALL activities in QClock gui - not just those for current day
 	# Will refactor this once it works, but right now we need to focus on shipping
+	"""
+	This part works wirth QClock - I think - but not with the page showing all activities
 	filters2 = filters['conditions'][0]['FILTERHACK2021']
 	cond2 = {
 		'conditions': [
@@ -284,6 +286,20 @@ def normalize_hours(filters=None, qshot_activities=False, filter_days=False,
 			}
 		]
 	}
+	"""
+	cond2 = {}
+	if filters:
+		filters2 = filters['conditions'][0]
+		if isinstance(filters2, dict) and 'FILTERHACK2021' in filters2:
+			filters2 = filters['conditions'][0]['FILTERHACK2021']
+			cond2 = {
+				'conditions': [
+					{
+						'conditions': filters2,
+						'operator': 'all'
+					}
+				]
+			}
 
 	fm_hours2 = get_hours(cond2, qshot_activities=qshot_activities,
 						 use_test_db=use_test_db)
@@ -291,7 +307,10 @@ def normalize_hours(filters=None, qshot_activities=False, filter_days=False,
 	row_ids = [x['fm'] for x in migrate]
 	for row in fm_hours2:
 		if row['id'] not in row_ids:
-			day = filters['conditions'][0].get('HACK__DAY', 1)
+			if filters:
+				day = filters['conditions'][0].get('HACK__DAY', 1)
+			else:
+				day = 1
 			data = {
 				'entity_type':      'QoreEntry',
 				'fm':                row['id'],
@@ -312,7 +331,7 @@ def normalize_hours(filters=None, qshot_activities=False, filter_days=False,
 				'fm_employee_id':    row['sheet_employee_id'],
 				'fm_project_name':   row['project_name'],
 				'fm_username':       row['employee']['nickname'],
-				'user_id':           row['qshot_user']['id']
+				'user_id':           row['qshot_user'].get('id')
 			}
 			data['key'] = (int(row['id']), day)
 			row_ids.append(row['id'])

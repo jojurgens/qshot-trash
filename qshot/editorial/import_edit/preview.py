@@ -140,7 +140,6 @@ class _ChangePreview(sdict):
 			if self.edit_changes:
 				html += '<b>Changed Shots</b>'
 				html += self.edit_changes._repr_html_()
-
 		return html
 
 	def get_edit_changes(self, shots, cuts):
@@ -152,11 +151,11 @@ class _ChangePreview(sdict):
 				if x:
 					changes[c.CODE] = x
 		if changes:
-			self.edit_changes = self.make_table(changes)
+			self.edit_changes = self.html_table(changes)
 		else:
 			self.edit_changes = None
 
-	def make_table(self, changes):
+	def html_table(self, changes):
 		class Changes(object):
 			def _repr_html_(self):
 				change_table = []

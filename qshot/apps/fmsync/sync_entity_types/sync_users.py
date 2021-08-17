@@ -15,14 +15,15 @@ def sync_emails():
 
 	changes = []
 	for usr in qs_users:
-		fmuser = emails.get(usr.fm)
-		if fmuser:
-			#if fmuser['emailwork'].split('@')[0] != usr.login:
-			#	print(fmuser['emailwork'].split('@')[0], usr.login)
-			if fmuser['emailwork'] != usr.email:
-				print("{usr[shortname]:<20}{usr[email]:30} > {fmuser[emailwork]:<20}"
-					  .format(**locals()))
-				changes.append([usr, fmuser['emailwork'].replace(' ', '')])
+		if usr.fm:
+			fmuser = emails.get(usr.fm)
+			if fmuser:
+				#if fmuser['emailwork'].split('@')[0] != usr.login:
+				#	print(fmuser['emailwork'].split('@')[0], usr.login)
+				if fmuser['emailwork'] != usr.email:
+					print("{usr[shortname]:<20}{usr[email]:30} > {fmuser[emailwork]:<20}"
+						  .format(**locals()))
+					changes.append([usr, fmuser['emailwork'].replace(' ', '')])
 
 	if changes and not DRY_RUN:
 		for record, mail in changes:
@@ -31,6 +32,6 @@ def sync_emails():
 
 
 if __name__ == '__main__':
-	sync_emails()
+	#sync_emails()
 	syncer = sync.EmployeeSyncSpec()
 	syncer.self_test()
