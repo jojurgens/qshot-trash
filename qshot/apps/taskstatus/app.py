@@ -22,6 +22,7 @@ if __name__=='__main__':
 import stopwatch
 import qshot.core
 import qshot
+from qshot import constants as c
 from qshot import Path
 from qshot import api
 import qshot.icons2 as qicons

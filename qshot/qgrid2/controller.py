@@ -541,6 +541,7 @@ class Controller(QtCore.QObject):
 											highlight=1, highlightColor=None)
 		else:
 			self.MODEL.layoutChanged.emit()
+	_updateRowsOnControllerDEPRECATED = _updateRowsOnController
 
 	def clear(self):
 		if self.DATA:

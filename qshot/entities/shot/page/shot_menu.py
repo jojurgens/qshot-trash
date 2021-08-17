@@ -56,7 +56,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 		stopMotion = (project.get('technique').lower()=='stop motion'
 					  and project['code']!=qshot.KARDEMOMMEBY)
-		if stopMotion and self.parentPage.page_type=='Shot':
+		if (stopMotion or project['code']==qshot.KARDEMOMMEBY) and self.parentPage.page_type=='Shot':
 			self.addSeparator()
 			shot_actions._create_take_action(self)
 
