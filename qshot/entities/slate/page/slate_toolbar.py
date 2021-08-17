@@ -12,8 +12,8 @@ class ToolBar(shot_toolbar.ToolBar):
 	_log = loggers.getLogger(__file__+'.ToolBar')
 
 	def _addToolBarItemsFirst(self):
-		widgets.createCommandButton(self.mainLayout, "QTake",
-									lambda x: self.signal_command.emit(c.CMD_SHOW_QTAKE2,
+		widgets.createCommandButton(self.mainLayout, " QTake",
+									lambda *x: self.signal_command.emit(c.CMD_SHOW_QTAKE2,
 																	   {'caller': 'slate toolbar'}),
 									qicons.film.camera_negative.QIcon,
 									flat=False,
