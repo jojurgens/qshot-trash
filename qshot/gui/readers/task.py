@@ -292,10 +292,12 @@ def __x__________________________________________________________________(x): x
 
 def find_tasks(filters, limit=None, query_name=''):
 	"""Used by task page"""
-
-	filters = {'conditions': filters['conditions'],
-		       'dates':       filters.get('dates'),
-		       'text_search': filters.get('text_search')}
+	if isinstance(filters, list):
+		filters = {'conditions': {'conditions': filters, 'operator': 'all'}}
+	else:
+		filters = {'conditions': filters['conditions'],
+			       'dates':       filters.get('dates'),
+			       'text_search': filters.get('text_search')}
 
 	tasks = api._gui_find('Task',
 	                      caller='reader.find_tasks',
@@ -315,19 +317,14 @@ def find_tasks(filters, limit=None, query_name=''):
 			tasks_by_linktype[ltyp].append(t)
 
 		for ltyp, tasks_of_type in tasks_by_linktype.items():
-			if ltyp == 'stupid_tasknote_hack':
-				taskworks = {}
-			elif ltyp == 'Shot':
+			if ltyp in ('stupid_tasknote_hack', 'Shot'):
 				taskworks = {}
 			else:
 				taskworks = _get_taskworks(ltyp, tasks_of_type)
 
 			for t in tasks_of_type:
 				taskworks_for_this_task = taskworks.get(t['id'], [])
-				#if ltyp == 'Shot':
 				merged = _merge_qore_triptex_hours(t, taskworks_for_this_task)
-				#else:
-				#	merged = _merge_qore_triptex_hours(t, taskworks_for_this_task)
 				t.update(merged)
 
 	return tasks
@@ -573,7 +570,7 @@ def _merge_qore_triptex_hours(t, task_timelogs):
 	          if k.startswith('worked') or k.startswith('remain')}
 	if t['link_type']!='Asset':
 		for k in values:
-			values[k] = 666
+			values[k] = 0
 	values['timelogs'] = 'task_timelogs'
 	return values
 

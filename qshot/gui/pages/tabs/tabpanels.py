@@ -312,7 +312,9 @@ class LinkedTasksTab(PagePanel):
 			result = api._gui_find('Task', ['asset_id','is',ids])
 
 		elif page_type=='Shot':
-			result = api._gui_find('Task', ['shot_id','is',ids])
+			#result = api._gui_find('Task', ['shot_id','is',ids])
+			import qshot.gui.readers as rd
+			result = rd.find_tasks([['shot_id','is',ids]])
 
 		elif page_type=='Sequence': # 2.6.7 seq shottask tab
 			from qshot.sql.model import Task
@@ -355,7 +357,7 @@ class LinkedTasksTab(PagePanel):
 			print('Take page tasks disabled')
 			return
 
-		if not result.execute(True):
+		if not result:#.execute(True):
 			self.content.clear()
 			return
 		result.sort_by(['link','step'], in_place=True)
