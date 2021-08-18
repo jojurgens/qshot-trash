@@ -47,4 +47,5 @@ def init(database  = _dbconfig.database,
 
 if __name__=='__main__':
 	# -database mysql://root:a@localhost:3306/qshot4
+	# -database mysql://qshot_admin:Oksen-krysser-skia-910@10.1.0.42:3306/qshot4_dev
 	init()

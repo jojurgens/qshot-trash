@@ -266,6 +266,7 @@ def PAGE_command_delegator(self, what, args):
 
 
 def saveTask2018(self, args):
+	self._log.debug('Save task')
 	isinstance(self.pageGrid.gridUpdater, GridInject)
 	import qshot.api.task as api_task # lazy import
 	self.widget.setCursor(Qt.BusyCursor)
