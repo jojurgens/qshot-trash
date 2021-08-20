@@ -13,7 +13,9 @@ sys.path.append("C:\\code\\qshotdev\\qshot\\")
 import qshot
 import qshot.sql.model as qmodel
 
-import MySQLdb as sql
+import MySQLdb
+import MySQLdb.cursors
+#cursor = connection.cursor(cursor_factory=psx.DictCursor)
 from pprint import pprint as pp
 
 META = {
@@ -25,14 +27,22 @@ MANUAL_MAP = {
 }
 
 def main(test=True):
-	with sql.connect("10.40.10.1", "qa_filemaker_jo", "j0k3RKhy10eEvpfinTE4rqsL", "qa_filemaker") as cur:
-		cur.execute("SELECT id, code, campaign, mailgroup FROM qa_projects")
+	#import MySQLdb.cursors
+	# cursorclass =- MySQLdb.cursors.DictCursor
+	cursor = MySQLdb.connect("10.40.10.1", "qa_filemaker_jo",
+							 "j0k3RKhy10eEvpfinTE4rqsL", "qa_filemaker",
+							 cursorclass=MySQLdb.cursors)
+	##with sql.connect("10.40.10.1", "qa_filemaker_jo", "j0k3RKhy10eEvpfinTE4rqsL", "qa_filemaker") as cur:
+	if 1:
+		cur.execute("SELECT id, code, campaign, mailgroup FROM qa_projects"
+					" WHERE status='accepted' AND type NOT IN ('admin', 'internal')")
 		l = cur.fetchall()
 		#pp(l)
 
-		print("{:4} {:20} {:10} {:20} {}".format("ID", "FM Code", "Method", "QShot Code", "QShot Project"))
+		print("{:6} {:20} {:10} {:20} {}".format("FM ID", "FM Code", "Method", "QShot Code", "QShot Project"))
 		for id, code, campaign, mailgroup in l:
 			#qproj = qmodel.Project.find(qmodel.Project.code==code or qmodel.Project.code==campaign)
+			code = code or ''
 			fmcode = code
 			qcode = ""
 			qname = ""
@@ -53,7 +63,10 @@ def main(test=True):
 				new_code = "2020_"+code
 				qproj = qmodel.Project.find(qmodel.Project.code==new_code)
 			assert len(qproj) <= 1
+
+			info = "{:6} {:20} {:10} {:20} {}".format(id, fmcode, source, qcode, qname)
 			if len(qproj) == 0:
+				#create.append([id, code])
 				qproj = None
 				source = "meta" if code in META else "failed"
 			else:
@@ -63,8 +76,8 @@ def main(test=True):
 				if not test:
 					# ACTUALLY WRITE TO QSHOT
 					pass
-			if 1 or qproj == None:
-				print("{:4} {:20} {:10} {:20} {}".format(id, fmcode, source, qcode, qname))
+			#if qproj:
+			print("{:6} {:20} {:10} {:20} {}".format(id, fmcode, source, qcode, qname))
 
 if __name__ == '__main__':
 	main()
