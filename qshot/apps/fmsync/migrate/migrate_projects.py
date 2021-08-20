@@ -1,22 +1,23 @@
-#from __future__ import print_function
-"""
-
-
-		DOES NOT ACTUALLY MIGRATE PROJECT yet
-
-
-"""
-import sys
+#!/usr/bin/env python
+# -*- coding: utf-8 -*-
+from __future__ import print_function, absolute_import
+import os, sys, imp
+#from pprint import pprint
 reload(sys)
 sys.setdefaultencoding('UTF8')
-sys.path.append("C:\\code\\qshotdev\\qshot\\")
+
+if __name__ == '__main__':
+	_here = os.path.dirname(__file__)
+	if _here == '': _here = os.getcwd()
+	_x = os.path.dirname(_here)
+	while os.path.basename(_x) != 'qshot': _x = os.path.dirname(_x)
+	imp.load_module('startup', *imp.find_module('startup', [_x])).startup()
+
 import qshot
 import qshot.sql.model as qmodel
 
 import MySQLdb
 import MySQLdb.cursors
-#cursor = connection.cursor(cursor_factory=psx.DictCursor)
-from pprint import pprint as pp
 
 META = {
 	"qvisten", "project", "ferie"
@@ -24,26 +25,24 @@ META = {
 IGNORE = ['drama', 'reklame', 'etterarbeid', 'totalt']
 
 MANUAL_MAP = {
-	"ving_cg_assets": "ving_cg_asset"
+    "ving_cg_assets": "ving_cg_asset",
+    "aukrust_accelleratoren": "accellerator"
 }
 
-def main(test=True):
+def match_projects(connection=None, test=True):
 	updates, create = [], []
 	report = {'failed': [], 'update': [], 'match': [], 'missing': []}
 
-	#import MySQLdb.cursors
-	# cursorclass =- MySQLdb.cursors.DictCursor
-	connection = MySQLdb.connect("10.40.10.1", "qa_filemaker_jo",
-							 "j0k3RKhy10eEvpfinTE4rqsL", "qa_filemaker",
-							 cursorclass=MySQLdb.cursors.DictCursor)
-	cursor = connection.cursor()
-	##with sql.connect("10.40.10.1", "qa_filemaker_jo", "j0k3RKhy10eEvpfinTE4rqsL", "qa_filemaker") as cur:
-	if 1:
-		cursor.execute("SELECT * FROM qa_projects"
-					   " WHERE status='accepted'"
-					   " AND type NOT IN ('admin', 'internal')")
+	with MySQLdb.connect("10.40.10.1", "qa_filemaker_jo",
+	                     "j0k3RKhy10eEvpfinTE4rqsL", "qa_filemaker",
+	                     cursorclass=MySQLdb.cursors.DictCursor) as cursor:
+		#cursor = connection.cursor()
+		cursor.execute("SELECT p.*, services.services_id, services.projects_id, services.note"
+	                   "  FROM qa_projects AS p, qa_projects_join_services AS services"
+	                   "  WHERE services.projects_id=p.id"
+	                   "    AND services.services_id=17"
+	                   "    AND services.status != 'disabled'")
 		projects = cursor.fetchall()
-		#pp(l)
 
 		print("{:6} {:6} {:20} {:10} {:20} {}".format("Action", "FM ID", "FM Code",
 		                                              "Method", "Qs Code", "Qs Project"))
@@ -78,8 +77,6 @@ def main(test=True):
 			assert len(qproj) <= 1
 
 			if len(qproj) == 0:
-				#create.append([id, code])
-				#qproj = None
 				source = "meta" if code in META else "failed"
 				create.append(prj)
 				info = "{:6} {:6} {:20} {:10}".format("Create", prj['id'], prj['code'], source)
@@ -120,8 +117,8 @@ def main(test=True):
 			#if qproj:
 			#print("{:6} {:20} {:10} {:20} {}".format(prj['id'], prj['code'], source, qcode, qname))
 			print(info)
-	qmodel.Project.commit()
-	connection.close()
+	#qmodel.Project.commit()
+	#connection.close()
 
 if __name__ == '__main__':
-	main()
+	match_projects()
