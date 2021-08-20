@@ -1,4 +1,4 @@
-from __future__ import print_function
+#from __future__ import print_function
 """
 
 
@@ -21,63 +21,107 @@ from pprint import pprint as pp
 META = {
 	"qvisten", "project", "ferie"
 }
+IGNORE = ['drama', 'reklame', 'etterarbeid', 'totalt']
 
 MANUAL_MAP = {
 	"ving_cg_assets": "ving_cg_asset"
 }
 
 def main(test=True):
+	updates, create = [], []
+	report = {'failed': [], 'update': [], 'match': [], 'missing': []}
+
 	#import MySQLdb.cursors
 	# cursorclass =- MySQLdb.cursors.DictCursor
-	cursor = MySQLdb.connect("10.40.10.1", "qa_filemaker_jo",
+	connection = MySQLdb.connect("10.40.10.1", "qa_filemaker_jo",
 							 "j0k3RKhy10eEvpfinTE4rqsL", "qa_filemaker",
-							 cursorclass=MySQLdb.cursors)
+							 cursorclass=MySQLdb.cursors.DictCursor)
+	cursor = connection.cursor()
 	##with sql.connect("10.40.10.1", "qa_filemaker_jo", "j0k3RKhy10eEvpfinTE4rqsL", "qa_filemaker") as cur:
 	if 1:
-		cur.execute("SELECT id, code, campaign, mailgroup FROM qa_projects"
-					" WHERE status='accepted' AND type NOT IN ('admin', 'internal')")
-		l = cur.fetchall()
+		cursor.execute("SELECT * FROM qa_projects"
+					   " WHERE status='accepted'"
+					   " AND type NOT IN ('admin', 'internal')")
+		projects = cursor.fetchall()
 		#pp(l)
 
-		print("{:6} {:20} {:10} {:20} {}".format("FM ID", "FM Code", "Method", "QShot Code", "QShot Project"))
-		for id, code, campaign, mailgroup in l:
+		print("{:6} {:6} {:20} {:10} {:20} {}".format("Action", "FM ID", "FM Code",
+		                                              "Method", "Qs Code", "Qs Project"))
+		#for id, code, campaign, mailgroup in l:
+		for prj in projects:
+			if prj['code'] in IGNORE:
+				continue
 			#qproj = qmodel.Project.find(qmodel.Project.code==code or qmodel.Project.code==campaign)
-			code = code or ''
-			fmcode = code
-			qcode = ""
-			qname = ""
+			code = prj['code'] or ''
+			#fmcode = code
+			#qcode = ""
+			#qname = ""
+			#campaign = prj['campaign']
+			#mailgroup = prj['mailgroup']
 			source = "code"
+
 			qproj = qmodel.Project.find(qmodel.Project.code==code)
 			if len(qproj) == 0 and MANUAL_MAP.has_key(code):
 				source = "manual_map"
 				qproj = qmodel.Project.find(qmodel.Project.code==MANUAL_MAP[code])
-			if len(qproj) == 0:
+			if len(qproj) == 0 and prj['campaign']:
 				source = "campaign"
-				qproj = qmodel.Project.find(qmodel.Project.code==campaign)
-			if len(qproj) == 0 and mailgroup:
+				qproj = qmodel.Project.find(qmodel.Project.code==prj['campaign'])
+			if len(qproj) == 0 and prj['mailgroup']:
 				source = "mailgroup"
-				mailgroup = mailgroup.split('@')[0]
+				mailgroup = prj['mailgroup'].split('@')[0]
 				qproj = qmodel.Project.find(qmodel.Project.code==mailgroup)
 			if len(qproj) == 0:
 				source = "2020-hack"
-				new_code = "2020_"+code
+				new_code = "2020_"+(code or '')
 				qproj = qmodel.Project.find(qmodel.Project.code==new_code)
 			assert len(qproj) <= 1
 
-			info = "{:6} {:20} {:10} {:20} {}".format(id, fmcode, source, qcode, qname)
 			if len(qproj) == 0:
 				#create.append([id, code])
-				qproj = None
+				#qproj = None
 				source = "meta" if code in META else "failed"
+				create.append(prj)
+				info = "{:6} {:6} {:20} {:10}".format("Create", prj['id'], prj['code'], source)
 			else:
 				qproj = qproj[0]
-				qcode = qproj.code
-				qname = qproj.name
-				if not test:
-					# ACTUALLY WRITE TO QSHOT
-					pass
+
+				project_entry = {'qshot_project': qproj}
+				for qshot_column, value in [('fm', prj['id']),
+											('fps', prj['fps']),
+											]:
+					if qproj[qshot_column] != value:
+						project_entry[qshot_column] = value
+
+				if prj['res_width'] and prj['res_height']:
+					res = '{res_width}x{res_height}'.format(**prj)
+					if res != qproj.resolution:
+						project_entry['resolution'] = res
+
+ 				if len(project_entry) > 1:
+					updates.append(project_entry)
+					update_columns = [k for k in project_entry if k!='qshot_project']
+					info = "{:6} {:6} {:20} {:10} {:20} {}".format('Update', prj['id'], prj['code'],
+						                                            source, qproj.code, qproj.name)
+					info = '{} ({})'.format(info, ', '.join(update_columns))
+					report['update'].append(info)
+
+				else:
+					info = "{:6} {:6} {:20} {:10} {:20} {}".format('None', prj['id'], prj['code'],
+						                                            source, qproj.code, qproj.name)
+
+
+				#qproj = qproj[0]
+				#qcode = qproj.code
+				#qname = qproj.name
+				#if not test:
+				#	# ACTUALLY WRITE TO QSHOT
+				#	pass
 			#if qproj:
-			print("{:6} {:20} {:10} {:20} {}".format(id, fmcode, source, qcode, qname))
+			#print("{:6} {:20} {:10} {:20} {}".format(prj['id'], prj['code'], source, qcode, qname))
+			print(info)
+	qmodel.Project.commit()
+	connection.close()
 
 if __name__ == '__main__':
 	main()
