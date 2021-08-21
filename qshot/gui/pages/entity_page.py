@@ -535,11 +535,6 @@ class EntityPage(object):
 
 	def hideRows(self, ids=None, selected=False):
 		searchWidget = self.sidebar.customSearch
-		#sbar = self.sidebar
-		#if not sbar or not hasattr(sbar, 'customSearch'):
-		#	return
-		#if ids:
-		#	print 'hideRows() sksdkjskjskjskjf'
 		selected_ids =  [x['id'] for x in self._pageSelectedEntities()]
 		unselected_ids = [x['id'] for x in self.ENTITY_LIST2\
 		                  if x['id'] not in selected_ids]
@@ -877,9 +872,10 @@ class EntityPage(object):
 			self.notePanel()._on_hotkey_pressed(hotkey)
 
 		elif hotkey in ('Escape','Esc','esc'):
-			hasCustomFilters =  hasattr(self, 'sidebar') and hasattr(self.sidebar, 'custom_search')
-			if hasCustomFilters and self.hasCustomFilters():
-				self.sidebar.clear_custom_search()
+			hasCustomFilters =  (hasattr(self, 'sidebar')
+			                     and hasattr(self.sidebar.gui, 'customSearch'))
+			if hasCustomFilters:
+				self.sidebar.gui.customSearch.clearCustomSearch(blockSignals=False)
 			elif hasattr(self, 'pageGrid'):
 				self.pageGrid.clearSelection(True)
 
