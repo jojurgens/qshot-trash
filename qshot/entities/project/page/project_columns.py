@@ -45,7 +45,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 
 			##('crew_director',     'Director',      'str',    True,  {'hidden': True, 'columnGroup': 'Crew'}),
 			##('crew_producer',     'Producer',      'str',    True,  {'hidden': True, 'columnGroup': 'Crew'}),
-			##('crew_production_manager','Prod Mngr','str',    True,  {'hidden': True, 'columnGroup': 'Crew'}),
+			('crew_production_manager','Line Prod', 'str',    True,  {'hidden': True}),#, 'columnGroup': 'Crew'}),
 			##('crew_art_director', 'Art Director',  'str',    True,  {'hidden': True, 'columnGroup': 'Crew'}),
 			##('credits',           'Art Director',  'str',    True,  {'hidden': True,
 		    ##                                                         'lineBreaks': True,

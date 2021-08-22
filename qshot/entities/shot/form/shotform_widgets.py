@@ -405,7 +405,7 @@ class ShotGroupHackParty(object): # ShotGroupController
 
 			sidebar = form.daddy.mainPage.sidebar
 			sidebar.customSearch.checkBox.setVisible(False)
-			sidebar.custom_search.setText('')
+			sidebar.gui.customSearch.setText('')
 			sidebar.customSearch.checkBox.setChecked(False)
 			sidebar.accordion_widget.setEnabled(True)
 			qth.setValue(self.lineEdit, '', True)

@@ -115,7 +115,7 @@ for _st in PIPELINE_STEPS.steps.Shot + PIPELINE_STEPS.steps.Sequence:
 for _st in ('cache_anim', 'assetsim', 'vfx', 'preview', 'render', 'comp'):
     index = _statuses[_st].index('view') # index = position in list to insert
     _statuses[_st].insert(index, 'pend')
-    _statuses[_st].insert(index+1, 'started')
+    #_statuses[_st].insert(index+1, 'started')
     _statuses[_st].insert(index+2, 'run')
     _statuses[_st].insert(index+3, 'resubmit')
     #if _st in 'comp'

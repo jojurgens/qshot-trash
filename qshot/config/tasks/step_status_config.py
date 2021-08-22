@@ -40,6 +40,7 @@ from qshot.config.tasks.projects import elias as conf_elias
 from qshot.config.tasks.projects import kutoppen as conf_kutoppen
 from qshot.config.tasks.projects import sabeltann as conf_sabeltann
 from qshot.config.tasks.projects import kardemommeby as conf_kardemommeby
+from qshot.config.tasks.projects import heltsuper as conf_heltsuper
 from qshot.config.tasks.projects import aukrustdoku as conf_aukrust_doku
 from qshot.config.tasks.projects import reven as conf_reven
 from qshot.config.tasks.projects import knutsen2 as conf_knutsen2
@@ -176,6 +177,7 @@ STEP_STATUS_CONFIG = _(
         kutoppen  = conf_kutoppen.PIPELINE_STEPS,
         sabeltann = conf_sabeltann.PIPELINE_STEPS,
 		kardemommeby = conf_kardemommeby.PIPELINE_STEPS,
+		heltsuper = conf_heltsuper.PIPELINE_STEPS,
 		aukrustdoku = conf_aukrust_doku.PIPELINE_STEPS,
         reven     = conf_reven.PIPELINE_STEPS,
         knutsen2  = conf_knutsen2.PIPELINE_STEPS,

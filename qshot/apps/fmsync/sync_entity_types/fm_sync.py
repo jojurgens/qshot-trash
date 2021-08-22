@@ -5,14 +5,6 @@ import sys
 reload(sys)
 sys.setdefaultencoding('UTF8')
 
-if __name__ == '__main__':
-	_here = os.path.dirname(__file__)
-	if _here == '': _here = os.getcwd()
-	import imp as _imp; _x = os.path.dirname(_here)
-	while os.path.basename(_x) != 'qshot': _x = os.path.dirname(_x)
-	_imp.load_module('startup', *_imp.find_module('startup', [_x])).startup()
-	del _here, _x, _imp
-
 
 import qshot
 import qshot.sql.model as qmodel
@@ -137,7 +129,7 @@ class FMEntry:
 						  precommit=False) # Precommit to avoid writes without .commit
 		# We only expect a single result
 		# Turn the result into None or actual results
-		assert len(res) < 2, "Multiple entries with the same FileMaker ID"
+		assert len(res) < 2, "Multiple entries with the same FileMaker ID: %i" % self.fm_id
 		self.exists = len(res) == 1
 		if len(res) == 1:
 			self.qentry = res[0]

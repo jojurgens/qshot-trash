@@ -74,7 +74,8 @@ class ProjectMenu(QtGui.QMenu):
 
 		submenu_lastYear = QtGui.QMenu(self)
 		submenu_lastYear.setTearOffEnabled(True)
-		submenu_lastYear.setTitle(str(datetime.now().year-1))
+		submenu_lastYear.setTitle('%s-%s' % (datetime.now().year-1,
+											 datetime.now().year))
 		self.addMenu(submenu_lastYear)
 		self._add_project_actions(submenu_lastYear, last_year)
 

@@ -45,10 +45,11 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		self.toolBar.flt_long_gone.clicked[bool].connect(
 		    lambda x: self.loadManager.gigaLoad(caller='toolBar.flt_long_gone'))
 
-		for rb in (self.toolBar.location_all,self.toolBar.location_grini,
-		           self.toolBar.location_oslo,self.toolBar.location_animando):
-			rb.clicked.connect(
-			    lambda x: self.loadManager.gigaLoad(caller='toolBar.location'))
+		if hasattr(self.toolBar, 'location_all'):
+			for rb in (self.toolBar.location_all,self.toolBar.location_grini,
+					   self.toolBar.location_oslo,self.toolBar.location_animando):
+				rb.clicked.connect(
+					lambda x: self.loadManager.gigaLoad(caller='toolBar.location'))
 
 	def getPageFilters(self, caller='?', _loadMethod=None):
 		clauses = []
@@ -65,10 +66,11 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		if self.toolBar.flt_assign_tasks.isChecked():
 			clauses.append(['assign_tasks','is',True])
 
-		if self.toolBar.location_grini.isChecked():
-			clauses.append(['location','is','grini'])
-		elif self.toolBar.location_oslo.isChecked():
-			clauses.append(['location','is','oslo'])
+		if hasattr(self.toolBar, 'location_grini'):
+			if self.toolBar.location_grini.isChecked():
+				clauses.append(['location','is','grini'])
+			elif self.toolBar.location_oslo.isChecked():
+				clauses.append(['location','is','oslo'])
 
 		if not self.toolBar.flt_long_gone.isChecked():
 			clauses.append(['long_gone','is_not', True])

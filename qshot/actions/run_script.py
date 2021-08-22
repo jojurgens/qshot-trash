@@ -111,6 +111,10 @@ def submit_slapcomp(projectname, shotnames):
 			   % (script, projectname, shotnames))
 	_run(command, start=True)
 
+def sync_fm_users():
+	pyscript = os.path.normpath(qshot.ROOT + r'\apps\fmsync\sync_entity_types\sync_users.py')
+	command = r'C:\Python27\python.exe %s' % pyscript
+	_run(command, start=True)
 
 def _run(command, start=False, append_default_args=False):
 	LOG._log(loggers.INFO, command, None)

@@ -342,7 +342,12 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 
 		if self.parentPage.config_page.has_retire:
 			self.addSeparator()
-			self.makeAction("Delete "+self.entity_type,
+			entity_type_names = {
+			    'TaskWork': 'Task Hours Entry'
+			    }
+			entity_type_name = entity_type_names.get(self.entity_type, self.entity_type)
+
+			self.makeAction("Delete "+entity_type_name,
 			                self.retire,
 			                qicons.actions.kill,
 			                tooltip = qhelp.delete_entity)

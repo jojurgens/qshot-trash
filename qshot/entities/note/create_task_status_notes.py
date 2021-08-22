@@ -1,9 +1,12 @@
 from __future__ import print_function
+import logging
+
 import qshot
 from qshot.qt import QtGui,QtCore,Qt
 from qshot.api._base import resolve
 import qshot.entities.note.ui.create_taskstatus_note_dialog_ui as ui
 
+LOG = logging.getLogger(__name__)
 
 class CreateTaskStatusNoteDialog(QtGui.QDialog):
 	create_taskstatus_note = QtCore.Signal(object, unicode, unicode, unicode, unicode)
@@ -29,6 +32,7 @@ class CreateTaskStatusNoteDialog(QtGui.QDialog):
 		#		print 'USERNAME ERROR:',repr(err)
 		#		user = None
 		#
+		LOG.debug('Save note')
 		subject = self.gui.f_subject.text()
 		content = self.gui.f_content.toPlainText()
 		if not content:
@@ -54,6 +58,7 @@ def show_taskstatus_notes_dialog(parent, entity_type, step, entities, values):
 	   and values.get('status') in ('rej','tfix','hld'): # dbconfig
 		#entities = resolve(entity_type, entities, joinedload=)
 		for ent in entities:
+			LOG.debug('Show CreateTaskStatusNoteDialog')
 			dialog = CreateTaskStatusNoteDialog(parent, step, ent, values['status'])
 			dialog.create_taskstatus_note.connect(lambda *x: create_taskstatus_note(parent, *x))
 			dialog.exec_()
@@ -64,15 +69,12 @@ def show_taskstatus_notes_dialog(parent, entity_type, step, entities, values):
 def create_taskstatus_note(widget, linked_entity, step, subject, content, notetype):
 	if not content:
 		return
-	if qshot.USERNAME.lower() == 'unit':
+	try:
+		user = qshot.LoggedInUser.user.id
+		user = resolve('User', user)
+	except Exception as err:
+		print('USERNAME ERROR:',repr(err))
 		user = None
-	else:
-		try:
-			user = qshot.LoggedInUser.user.id
-			user = resolve('User', user)
-		except Exception as err:
-			print('USERNAME ERROR:',repr(err))
-			user = None
 	enttyp = linked_entity['entity_type']
 	entity, tasks, versions = resolve_entity(enttyp, linked_entity, step)
 	try:
@@ -95,6 +97,10 @@ def create_taskstatus_note(widget, linked_entity, step, subject, content, notety
 		raise type(err), err, sys.exc_info()[2]
 	if versions:
 		note.versions = versions
+	try:
+		widget.page.rightPane.tabs['NotePanelXYZ'].content.reloadNotes()
+	except Exception as err:
+		print('Reload notes failed: %s' % repr(err))
 	return True
 
 def resolve_entity(entity_type, entity, step):
