@@ -136,10 +136,20 @@ class _ThumbnailMenu(QtGui.QMenu):
 		self._log.debug('')
 		thm = self.parent().THUMBNAIL[0]
 		from qshot import Path
+		orig, cache = Path(thm['thumbnail_origin']), Path(thm['thumbnail_source'])
 		if original:
-			Path(thm['thumbnail_origin']).selectfile()
+			if orig.exists():
+				orig.selectfile()
+			else:
+				if cache:
+					QtGui.QMessageBox.warning(self, 'File not found',
+			                          "Could not find %s. Showing QShot's cached copy o the file" % orig)
+					cache.selectfile()
+				else:
+					QtGui.QMessageBox.warning(self, 'File not found',
+			                          "Could not find %s" % orig)
 		else:
-			Path(thm['thumbnail_source']).selectfile()
+			cache.selectfile()
 
 
 class ThumbnailButton(QtGui.QPushButton):

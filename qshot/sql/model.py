@@ -575,7 +575,7 @@ class Sequence(_b.EntityBase, DeclarativeBase,
 	projectname = sq.Column(sq.Unicode(64))
 	status      = sq.Column(sq.String(16), default='') # NULL damnit!
 
-	location    = sq.Column(sq.String(64)) # must be made longer
+	location    = sq.Column(sq.String(888))
 	char_names  = sq.Column(sq.String(888))
 	tagstr      = sq.Column(sq.Unicode(512), default=u'')
 
@@ -1372,6 +1372,7 @@ class Task(_b.EntityBase, DeclarativeBase,
 	asset_type  = sq.Column(sq.String(32), default='')
 	custom_task = sq.Column(sq.Boolean, default=0)
 	master_task = sq.Column(sq.Boolean)
+	comment     = sq.Column(sq.Unicode(2048))
 	#int1        = sq.Column(sq.Integer) # Ms Unique Id
 
 	#duration    = _DEFERRED(sq.Column(sq.Float, nullable=True))
