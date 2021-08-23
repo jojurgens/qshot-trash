@@ -244,7 +244,7 @@ class ViewManager(object):
 						childIndex = index.child(i, 0)
 						childItem = childIndex.internalPointer()
 						if childItem.isGroupingRow:
-							raise NotImplemented('Multi grouping')
+							print('selectRowsById: Multi grouping not implemented')
 						elif childItem.sourceData['id'] in ids:
 							indexes.append(childIndex)
 				elif item.sourceData['id'] in ids:

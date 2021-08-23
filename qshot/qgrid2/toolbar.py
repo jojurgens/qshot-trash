@@ -99,7 +99,7 @@ class ViewButtonsController(QtCore.QObject):
 			                                viewController.appGrid,
 			                                viewController.COLUMNS, '',
 			                                viewController.gridView,
-			                                showGroupingCommands = True)
+			                                forceShowGroupingCommands = True)
 			butts['setGrouping'].setMenu(menu)
 
 			menu.sig_setGrouping.connect(    lambda colName: viewController.setGroupingNEW(colName))
