@@ -25,7 +25,9 @@ class Grouping2018(object):
 		self._grid = grid
 		self._savedSettings = grid.savedSettings
 		self.autoCollapseGroups = None
-		self.groupConf18 = self._savedSettings.grouping2018
+
+		self.groupConf18 = self._validateAndClean(self._savedSettings.grouping2018)
+
 		self._dialog = None
 		from . import Controller
 		isinstance(grid, Controller)
@@ -82,17 +84,34 @@ class Grouping2018(object):
 		##	self.groupConf18 = groupConf18
 		##return self.groupConf18
 
+
+	#def _validateGroupingConfig(self, grouping):
+	#	grouping = 'ShittBall'
+	#	if (grouping and isinstance(grouping, basestring)):
+	#		# Convert old pref from previous Qshot version
+	#		grouping = [{'column': grouping, 'groupSort': [],
+	#		             'rowSort': [], 'collapse': False}]
+	#	grouping2 = []
+	#	return grouping2
+
 	def _validateAndClean(self, groupConf18):
 		LOG.nag(str(groupConf18))
+		if not groupConf18:
+			return []
+
 		if isinstance(groupConf18, dict):
 			groupConf18 = [groupConf18]
+
 		if isinstance(groupConf18, basestring):
-			groupConf18 = [{'column': groupConf18, 'groupSort': [], 'rowSort': []}]
-		elif isinstance(groupConf18, (list, tuple)):
-			confClean = []
+			groupConf18 = [{'column': groupConf18,
+			                'groupSort': [], 'rowSort': [],
+			                'collapse': False}]
+
+		confClean1 = []
+		if isinstance(groupConf18, (list, tuple)):
 			for c in groupConf18:
 				if isinstance(c, basestring):
-					confClean.append({'column': c, 'groupSort': [],
+					confClean1.append({'column': c, 'groupSort': [],
 				                       'rowSort': [], 'collapse': False})
 				elif isinstance(c, dict):
 					assert 'column' in c, KeyError(c)
@@ -103,15 +122,22 @@ class Grouping2018(object):
 					c.setdefault('rowSort', [])
 					c.setdefault('collapse', False)
 					assert len(c) == 4
-					confClean.append(c)
+					confClean1.append(c)
 				else:
 					raise TypeError('groupConf18 must be list of dicts')
-			groupConf18 = confClean
 		else:
 			raise TypeError('groupConf18 must be list of dicts')
-		if len(groupConf18)>3:
-			groupConf18 = groupConf18[:2]
-		return groupConf18
+
+		confClean2 = []
+		for entry in confClean1:
+			if entry['column'] in self._grid.COLUMNS:
+				confClean2.append(entry)
+
+		if len(confClean2)>3:
+			# We don't support more than 3 levels of grouping yet
+			qshot.RAISE_HELL('Too many grouping levels')
+			confClean2 = confClean2[:2]
+		return confClean2
 
 	def _doSetGrouping(self, groupConf18):
 		LOG.debug(str(groupConf18))
@@ -182,7 +208,8 @@ class GroupingRow(QtGui.QWidget):
 		with qtw2.HBoxLayout(self, spacing=1, contentsMargins=(0,0,0,0)) as self.mainLayout:
 			self.setLayout(self.mainLayout)
 			self.menu = qgrid_menus.GroupingMenu(self, self.app18, self._grid.COLUMNS,
-				                            view = self._grid.viewManager.gridView)
+				                            view = self._grid.viewManager.gridView,
+			                                columnsOnly = True)
 			self.menuButton = qtw2.PushButton(self, fixedSize=(100,25),
 				                              menu = self.menu)
 			# Sorting buttons

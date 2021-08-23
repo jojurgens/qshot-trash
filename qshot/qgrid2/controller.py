@@ -212,7 +212,6 @@ class Controller(QtCore.QObject):
 			}
 		}
 		self.savedSettings = _qgrid_preferences.GridPreferences(self)
-		self.grouping2018 = _qgrid_grouping.Grouping2018(self)
 
 		self._initialLoadDone = False
 
@@ -241,6 +240,7 @@ class Controller(QtCore.QObject):
 		self._initColumns(columnConfig)
 		self.DATA = None #self._setupData(data)
 		self.MODEL = self._setupModel()
+		self.grouping2018 = _qgrid_grouping.Grouping2018(self)
 
 		if not lazy:
 			self.build()
