@@ -38,7 +38,7 @@ class Ui_Dialog(object):
 		self.horizontalLayout.setObjectName(_fromUtf8("horizontalLayout"))
 
 		self.w_beta = QtGui.QCheckBox(Dialog)
-		self.w_beta.setStyleSheet(_fromUtf8("color:grey"))
+##		self.w_beta.setStyleSheet(_fromUtf8("color:grey"))
 		self.w_beta.setObjectName(_fromUtf8("w_beta"))
 		self.horizontalLayout.addWidget(self.w_beta)
 
