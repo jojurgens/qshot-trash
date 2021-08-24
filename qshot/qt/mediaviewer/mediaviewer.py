@@ -307,7 +307,7 @@ class MediaViewer(QtGui.QWidget):
 	def hideEvent(self, event):
 		super(MediaViewer, self).hideEvent(event)
 
-	def _fullscreenWindow(self):
+	def _fullscreenWindow(self, *x):
 		if 'GalleryWindow' in str(self.parent()):
 			return self.parent()
 		elif self._parentWindow is not None:
@@ -320,10 +320,12 @@ class MediaViewer(QtGui.QWidget):
 		# Ugly bugfix
 		window = self._fullscreenWindow()
 
-		if window.isFullScreen():
+		if window.isFullScreen() or getattr(window, '_isFullScreen', False):
 			window.showNormal()
+			window._isFullScreen = False
 		else:
 			window.showFullScreen()
+			window._isFullScreen = True
 
 ##		if self._parentWindow is not None:
 ##			if self.app.window.isFullScreen():
@@ -342,7 +344,8 @@ class MediaViewer(QtGui.QWidget):
 
 	def keyPressEvent(self, keyEvent):
 		if keyEvent.key()==Qt.Key_Escape:
-			if self._fullscreenWindow().isFullScreen():
+			window =  self._fullscreenWindow()
+			if window.isFullScreen() or getattr(window, '_isFullScreen', False):
 				self.toggleFullscreen()
 				return
 		elif keyEvent.key() in (Qt.Key_Return, Qt.Key_Enter):
@@ -382,41 +385,43 @@ class ToolBar(QtGui.QToolBar):
 	def _addNavButtons(self):
 		parent = self.parent()
 		ac = self._actions
-		ac['previous'] = qth.makeAction(self, 'Previous', lambda: parent.switchImage(0), ICONDIR+'previous.png', 'Select previous image (use scroll wheel to browse images quickly)')
-		ac['next']     = qth.makeAction(self, 'Next', lambda: parent.switchImage(1),     ICONDIR+'next.png',     'Select next image (use scroll wheel to browse images quickly)' )
+		ac['previous'] = qth.makeAction(self, 'Previous', lambda: parent.switchImage(0),
+		                                ICONDIR+'previous.png',
+		                                'Select previous image (use scroll wheel to browse images quickly)',
+		                                shortcut='left')
+		ac['next']     = qth.makeAction(self, 'Next', lambda: parent.switchImage(1),
+		                                ICONDIR+'next.png',
+		                                'Select next image (use scroll wheel to browse images quickly)',
+		                                shortcut='right')
 
 	def _addZoomButtons(self):
 		viewer = self._viewer
-		# Show buttons in menu:
-		##self.viewButton = QtGui.QPushButton('Display')
-		##self.viewButton.setFlat(False)
-		##self.viewMenu = QtGui.QMenu()
-		##self.addWidget(self.viewButton)
-		##self.viewButton.setMenu(self.viewMenu)
-		##buttonParent = self.viewMenu
-		buttonParent = self
 		ac = self._actions
-		ac['zoomIn']      = qth.makeAction(buttonParent, 'Zoom In',
+		ac['zoomIn']      = qth.makeAction(self, 'Zoom In',
 		                                   viewer.zoomIn,  ICONDIR+'zoom_in.png',
 		                                   'Zoom In - Shortcut: +, or drag image with right mouse button')
-		ac['zoomOut']     = qth.makeAction(buttonParent, 'Zoom Out',
-		                                   viewer.zoomOut, ICONDIR+'zoom_out.png', 'Zoom In - Shortcut: -, or drag image with right mouse button')
-		ac['actualSize']  = qth.makeAction(buttonParent, '1:1',
-		                                   viewer.actualSize, None, 'Shortcut: A')
-		ac['fitToWindow'] = qth.makeAction(buttonParent, 'Fit',
+		ac['zoomOut']     = qth.makeAction(self, 'Zoom Out',
+		                                   viewer.zoomOut, ICONDIR+'zoom_out.png',
+		                                   'Zoom In - Shortcut: -, or drag image with right mouse button')
+		ac['actualSize']  = qth.makeAction(self, '1:1',
+		                                   viewer.actualSize, None,
+		                                   'Shortcut: A')
+		ac['fitToWindow'] = qth.makeAction(self, 'Fit',
 		                                   lambda: viewer.fitToWindow(force=True), None, 'Shortcut: F')
-		ac['fitWidth']    = qth.makeAction(buttonParent, 'Width', viewer.fitWidth,
-		                                   ima.icon2('fa.arrows-v'), 'Shortcut: W')
-		ac['fitHeight']   = qth.makeAction(buttonParent, 'Height', viewer.fitHeight,
-		                                   ima.icon2('fa.arrows-h'), 'Shortcut: H')
-		buttonParent.addSeparator()
+		ac['fitWidth']    = qth.makeAction(self, 'Width', viewer.fitWidth,
+		                                   ima.icon2('fa.arrows-v'),
+		                                   'Shortcut: W')
+		ac['fitHeight']   = qth.makeAction(self, 'Height', viewer.fitHeight,
+		                                   ima.icon2('fa.arrows-h'),
+		                                   'Shortcut: H')
+		self.addSeparator()
 		def jsdhsjhdjsdjh():
 			self.toggleFullscreen.emit()
-		ac['toggleFullscreen'] = qth.makeAction(buttonParent, 'FullScreen',
+		ac['toggleFullscreen'] = qth.makeAction(self, 'FullScreen',
 		                                        lambda x: self.toggleFullscreen.emit(),
 		                                        qicons.actions.fullscreen.QIcon,
 		                                        'Shortcut: Enter')
-		ac['help'] = qth.makeAction(buttonParent, 'Help', self.showHelp,
+		ac['help'] = qth.makeAction(self, 'Help', self.showHelp,
 		                            qicons.icons.questionmark)
 
 
@@ -443,7 +448,7 @@ class ToolBar(QtGui.QToolBar):
 ##   <tr> <td> A </td><td>Show actual size></table>
 ##<table>"""
 		text = """
-Show 1:1 - <b>A</b><br>
+Show 1:1 (actual size) - <b>A</b><br>
 Fit to window - <b>F</b><br>
 Fit width - <b>W</b><br>
 Fit height - <b>H</b><br>

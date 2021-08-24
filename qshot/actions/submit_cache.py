@@ -147,7 +147,7 @@ def _build_command(projectname, shitBalls, options, env, dev=False):
 	for scenePath, shots in sorted(shitBalls.items()):
 		if dev:
 			env = env.copy()
-			env['QCACHE_VERSION'] = 'dev'
+			env['QCACHE_VERSION'] = '1.8.0'
 		submitscript = (r'{MAIN_SCRIPTDIR}\qcache\qcache-{QCACHE_VERSION}'
 						r'\qcache\submit\submit_cache_to_qube.py').format(**env)
 		#submitscript = "S:\pipeline\qscripts\qcache\qcache_1.6.2\scripts\submit_cache.py"

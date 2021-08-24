@@ -19,7 +19,7 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 from qshot import loggers
 from qshot.config import default_projects as _default_projects
-import qshot.qgrid2.data as qgrid_data
+import qshot.self.DADDY.app.data as qgrid_data
 import qshot.gui.columns.icon_columns as icon_columns
 import qshot.gui.pages.entity_page
 

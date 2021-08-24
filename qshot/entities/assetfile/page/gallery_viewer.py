@@ -109,6 +109,7 @@ class ToolBar(mediaviewer.ToolBar):
 		if c.mediaviewer_enableStuff:
 			butt = QtGui.QPushButton('Settings')
 			butt.setFlat(False)
+			butt.setFocusPolicy(Qt.NoFocus)
 			self.addWidget(butt)
 			self.settingsMenu = ToolbarSettingsMenu(butt, self.app18)
 			butt.setMenu(self.settingsMenu)

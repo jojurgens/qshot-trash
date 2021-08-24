@@ -719,12 +719,12 @@ class ImageViewer(QtGui.QFrame):
 		self.actions['maximiseToggle'] = QtGui.QAction(
 			"&Fullscreen", self,
 			shortcut="Alt+F",
-			triggered=lambda x: self.toggleFullscreen.emit()
+			triggered=lambda *x: self.toggleFullscreen.emit()
 		)
 		self.actions['maximiseToggle2'] = QtGui.QAction(
 			"&Fullscreen2", self,
 			shortcut="Enter",
-			triggered=lambda x: self.toggleFullscreen.emit()
+			triggered=lambda *x: self.toggleFullscreen.emit()
 		)
 ##
 ##		if not self._parentedToMainWindow:

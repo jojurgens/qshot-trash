@@ -267,7 +267,7 @@ class GroupingControl(QtGui.QWidget):
 
 	def _startNew(self):
 		import subprocess
-		command = r'%s %s\qgrid2\demos\demo_grouping.pyw' % (qshot._PYTHONW, qshot.ROOT)
+		command = r'%s %s\qgrid\demos\demo_grouping.pyw' % (qshot._PYTHONW, qshot.ROOT)
 		print(command)
 		subprocess.Popen(command)
 

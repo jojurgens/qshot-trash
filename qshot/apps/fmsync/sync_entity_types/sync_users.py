@@ -1,8 +1,17 @@
-import fm_sync as sync
-from qshot.sql.model import User
+import os,sys, time, imp
 
-DRY_RUN = False
-sync.DRY_RUN = DRY_RUN
+
+if __name__ == '__main__':
+	_here = os.path.dirname(__file__)
+	if _here == '':
+		_here = os.getcwd()
+	_x = os.path.dirname(_here)
+	while os.path.basename(_x) != 'qshot': _x = os.path.dirname(_x)
+	imp.load_module('startup', *imp.find_module('startup', [_x])).startup()
+	del _here, _x, imp
+
+import qshot.apps.fmsync.sync_entity_types.fm_sync as sync
+from qshot.sql.model import User
 
 def sync_emails():
 	with sync.fm_sql_connect() as cur:
@@ -32,6 +41,16 @@ def sync_emails():
 
 
 if __name__ == '__main__':
-	#sync_emails()
+	print('Looking for changes...\n')
+	sync.DRY_RUN = True
 	syncer = sync.EmployeeSyncSpec()
 	syncer.self_test()
+
+	raw_input('\nPress Enter to apply changes...\n')
+	sync.DRY_RUN = False
+	syncer = sync.EmployeeSyncSpec()
+	syncer.self_test()
+
+	raw_input('\nDone. Press Enter to close this window\n')
+	print('Bye')
+	time.sleep(0.5)

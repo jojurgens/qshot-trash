@@ -510,8 +510,8 @@ class EntityPage_Gui(object):
 			tab_details.TAB_NAME = 'entityForm'
 
 			if hasattr(tab_details.gui, 'gridCombo'):
-				import qshot.qgrid2.gridCombo
-				qshot.qgrid2.gridCombo.connectComboToGrid(self.guiGrid,
+				import qshot.qgrid.gridCombo
+				qshot.qgrid.gridCombo.connectComboToGrid(self.guiGrid,
 				                                         tab_details.gui.gridCombo)
 
 			loggers.timing('Build', 'details_tab', tm)
