@@ -1012,8 +1012,13 @@ class EntityPage(object):
 					has_sidebar=True,
 					auto_load=True,
 					hideOnClose=True,
-					width=800, height=1000,
+					width=900, height=1000,
 					exec_=False)
+				if args['guiMessage']:
+					label = QtGui.QLabel(args['guiMessage'])
+					label.setStyleSheet('color:yellow;font-size:12px')
+					dlg.page.gui.page_layout.grid_mainLayout.insertWidget(0, label)
+
 				#dlg.setModal(True)
 				#dlg.setWindowTitle('Add %ss' % args['entity_type'].lower())
 				self.entityPageDialogs[key] = dlg

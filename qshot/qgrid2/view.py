@@ -334,7 +334,11 @@ class _DragDropMixin(QtCore.QObject):
 			else:
 				files = dnd._setupVersionDragFiles(entity_type, dragOptions['Shot'],
 				                                   slected)
-				mimeData.setUrls(map(QtCore.QUrl.fromLocalFile, files))
+				if files:
+					mimeData.setUrls(map(QtCore.QUrl.fromLocalFile, files))
+				else:
+					# probably missing version, uck
+					pass
 
 		elif entity_type == 'Movie':
 			paths = [os.path.normpath(x['path_base']) for x in slected]
