@@ -295,6 +295,7 @@ def __setupNukeDrag2(entity_type, entities, mimeData):
 
 from qshot.qt import QtCore, QtGui
 import qshot.icons2 as qicons
+from qshot.projectpaths import version_path
 
 def _setupVersionDragFiles(entity_type, what, entities):
 	import datetime
@@ -312,30 +313,27 @@ def _setupVersionDragFiles(entity_type, what, entities):
 			else:
 				version = entity
 
-		if not version:
+		if not version:# or version=='deferred_load':
 			return
 
 		if what == 'movie':
 			if version['path_movie']:
 				files.append(extract_path(version, movie=True))
 
-		elif what == 'imageSequence_firstFrame':
-			if version['path_proxy']:
-				files.append(version['path_proxy'] % version['source_in'])
-			elif version['path_fullres']:
-				files.append(version['path_fullres'] % version['source_in'])
-
-		elif what == 'imageSequence_firstFrame_fullres':
-			if version['path_fullres']:
-				files.append(version['path_fullres'] % version['source_in'])
-			elif version['path_proxy']:
+		elif what in ('imageSequence_firstFrame',
+					  'imageSequence_firstFrame_fullres',
+					  'imageSequence_parentFolder'):
+			path = version_path.extract_path(version, fullres=what=='imageSequence_firstFrame_fullres')
+			if what=='imageSequence_parentFolder':
+				files.append(path.parent)
+			else:
 				files.append(version['path_proxy'] % version['source_in'])
 
 		elif what == 'imageSequence_parentFolder':
 			if version['path_proxy']:
 				parent = Path(version['path_proxy']).parent
 				if parent.exists():
-					files.append(parent.str)
+					files.append(parent.str).a
 
 		elif what.startswith('thumbnail'):
 			if 'thumbnail' not in version:
@@ -355,9 +353,10 @@ def _setupVersionDragFiles(entity_type, what, entities):
 class DragDropOptionsDialog(QtGui.QDialog):
 	dragTypes = ('movie', 'nukeReadNode',
 				 'thumbnail_240', 'thumbnail_320', 'thumbnail_720',
-				 'imageSequence_firstFrame_fullres',
-				 'imageSequence_firstFrame',
-				 'imageSequence_parentFolder')
+				 #'imageSequence_firstFrame_fullres',
+				 #'imageSequence_firstFrame',
+				 #'imageSequence_parentFolder'
+				 )
 	def __init__(self, parent):
 		super(DragDropOptionsDialog, self).__init__(parent)
 		self.setWindowTitle("Drag'n Drop")
