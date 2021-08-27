@@ -336,9 +336,6 @@ class _DragDropMixin(QtCore.QObject):
 				                                   slected)
 				if files:
 					mimeData.setUrls(map(QtCore.QUrl.fromLocalFile, files))
-				else:
-					# probably missing version, uck
-					pass
 
 		elif entity_type == 'Movie':
 			paths = [os.path.normpath(x['path_base']) for x in slected]
@@ -406,16 +403,11 @@ class _DragDropMixin(QtCore.QObject):
 		offsetX, offsetY = 0, 0
 		for thumbnail_path in thumbnails:
 			thumb = QImage(thumbnail_path)
-			try:
+			if qshot.qt.QT_VERSION=='PySide2':
+				thumb = thumb.scaled(QtCore.QSize(128, 96),
+									 Qt.IgnoreAspectRatio, Qt.SmoothTransformation)
+			else:
 				thumb = thumb.scaled(128, 96, Qt.IgnoreAspectRatio|Qt.SmoothTransformation)
-				qshot._BREAKPOINT
-			except Exception as err:
-				if _qgrid_config.CRASHY.pysideThumbScaleFix:
-					# This is raised by PySide2, but not by PyQt4
-					thumb = thumb.scaled(QtCore.QSize(128, 96),
-										 Qt.IgnoreAspectRatio, Qt.SmoothTransformation)
-				else:
-					raise err
 
 			painter.setCompositionMode(QPainter.CompositionMode_SourceOver)
 			painter.drawImage(offsetX, offsetY, thumb)
