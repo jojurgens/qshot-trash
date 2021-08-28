@@ -189,15 +189,10 @@ class ViewMenu(_BaseMenu):
 		               checkable = True, enabled = False,
 		               checked = not settings.get('singleClickEdit', True))
 
-		if columnConfig.get('datatype') == 'task':
-			ac2 = qth.makeAction(self, 'Edit Task Column Colors...',
-				                 self.editColumnColors,
-			                     icon=qicons.icons.colorwheel)
-
 		self.addSeparator()
 
 		# BUG #37371 Task display options are broken (show_all_tasks etc)
-		if qshot.DEV:
+		if qshot.DEBUGMODE:
 			if hasattr(self.appGrid, 'global_config'):
 				menu = DebugMenu(self, self.appGrid.global_config.savedQsettings['qgrid'])
 				menu.setTitle('Thumbnail Debug')
@@ -220,14 +215,6 @@ class ViewMenu(_BaseMenu):
 		self._dragDropDialog = dnd.DragDropOptionsDialog(self)
 		self._dragDropDialog.show()
 
-	def editColumnColors(self):
-		self._log.debug('')
-		import qshot.qt.style.config.editors as ed
-		self._colorEditor = ed.ColorEditor(self,
-	                                       self.appGrid.page().project['id'],
-		                                   qshot.LoggedInUser.id)
-		self._colorEditor.show()
-
 	def showEvent(self, event):
 		self._log.debug('')
 		self.TIMING['build'] = round(time.time()-self.TIMING['build'], 3)
@@ -243,7 +230,6 @@ class ViewMenu(_BaseMenu):
 		icon = qicons.icon(_icons+"columns-dark.png")
 		menu.setIcon(icon)
 		return menu
-
 
 	def buildGroupingMenu(self):
 		gmenu = GroupingMenu(self, self.appGrid, self.COLUMNS,
@@ -517,7 +503,7 @@ class GroupingMenu(_BaseMenu):
 	_log = loggers.getLogger(__name__+'.GroupingMenu')
 
 	def __init__(self, parent, appGrid, columns, title='', view=None,
-	             columnsOnly=False, addNoneValue=False, forceShowGroupingCommands=False):
+	             columnsOnly=False, forceShowGroupingCommands=False):
 		assert parent is not None
 		super(GroupingMenu, self).__init__(parent, appGrid)
 		self.DICT = self.__dict__
@@ -527,36 +513,15 @@ class GroupingMenu(_BaseMenu):
 		self.columnGroupMenus = {}
 		self.actions = {}
 		self.actionGroup = QtGui.QActionGroup(self)
-		self.addItems(addNoneValue, forceShowGroupingCommands)
+		self.addItems(forceShowGroupingCommands)
 
-	def addItems(self, addNoneValue=False, forceShowGroupingCommands=False):
+	def addItems(self, forceShowGroupingCommands=False):
 		if not self.columnsOnly:
 			_groupingCommands(self, '', self.columns, forceShowGroupingCommands)
-		#if not self.columnsOnly:
-		#	qth.makeAction(self, 'Expand All',        lambda *x: self.sig_expandGroups.emit())
-		#	qth.makeAction(self, 'Collapse All',      lambda *x: self.sig_collapseGroups.emit())
-		#	qth.makeAction(self, 'Turn off Grouping', lambda *x: self.sig_setGroupingOff.emit())
-		#	##	# Group by Artist/Group by Status Auto Collapse Groups
-		#	##	_groupingCommands(self, self, '', self.columns)
-		#	##	#_groupingCommands(menu, subMenu, userClickedColumn, columnConfig)
-		#	self.addSeparator()
-        #
-		#	qth.makeAction(self, 'Advanced Grouping...',
-		#				   lambda *x: showGroupingDialog(self, self.VIEW))
-		#	self.addSeparator()
-
 		self.aboutToShow.connect(self.onShow)
 
 		columns = self.columns.getColumns(hidden=True)
 		taskColumns = []
-
-		if addNoneValue:
-			action = QtGui.QAction(self)
-			action.setText('none')
-			action.triggered[bool].connect(lambda *x: self.sig_setGrouping.emit(''))
-			action.triggered[bool].connect(lambda *x: self.sig_setGrouping_emitColumn.emit(''))
-			self.actionGroup.addAction(action)
-			self.addAction(action)
 
 		for col in columns:
 			if col.get('private') or col['code'] == ' '\
@@ -567,6 +532,7 @@ class GroupingMenu(_BaseMenu):
 				continue
 
 			if col['datatype'] in ('task','task2'):
+				continue
 				if 'Tasks' not in self.columnGroupMenus:
 					menu = QtGui.QMenu('Tasks')
 					menu.setTearOffEnabled(True)
@@ -692,15 +658,14 @@ def _groupingCommands(menu, userClickedColumn, columnConfig, forceShowGroupingCo
 		if columnConfig['grouping'] and columnConfig['code'] != 'thumbnail':
 			#self.actions['groupBy'] = \
 			qth.makeAction(menu, 'Group By '+columnConfig['nicename'],
-		               lambda x: menu.emit_signal('setGrouping',
-		                                          userClickedColumn),
+		               lambda x: menu.emit_signal('setGrouping', userClickedColumn),
 		               _viewIcons['grouping'].QIcon)
 
 	qth.makeAction(menu, 'Advanced Grouping...',
-                       lambda *x: showGroupingDialog(menu, menu.VIEW))
+                       lambda *x: showGroupingDialog(menu, menu.VIEW.CONTROLLER))
 	menu.addSeparator()
 
-	if controller.grouping2018.groupConf18 or forceShowGroupingCommands:
+	if controller.grouping2018.groupConf18:# or forceShowGroupingCommands:
 		qth.makeAction(menu, 'Turn off Grouping',
 			           lambda: menu.sig_setGroupingOff.emit(),
 			           icon = ima.icon2('fa.ban'))
@@ -710,17 +675,16 @@ def _groupingCommands(menu, userClickedColumn, columnConfig, forceShowGroupingCo
 		qth.makeAction(menu, 'Collapse All',
 			           lambda: menu.sig_collapseGroups.emit(),
 			           icon = ima.icon2('fa.angle-up'))
-
 		qth.makeAction(menu, 'Auto Collapse Groups',
 			           controller.grouping2018.setAutoCollapseGroups,
 			           checkable = True,
 			           checked = controller.savedSettings.autoCollapseGroups)
 		menu.addSeparator()
 
-def showGroupingDialog(parent, view):
+def showGroupingDialog(parent, grid):
 	from . import grouping
 	dlg = grouping.GroupingDialog(parent, qshot.core.get_app_from_parent(parent),
-								  view, showDebugButtons=qshot.DEBUGMODE)
+								  grid, showDebugButtons=qshot.DEBUGMODE)
 	dlg.show()
 
 

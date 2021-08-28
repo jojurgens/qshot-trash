@@ -84,16 +84,6 @@ class Grouping2018(object):
 		##	self.groupConf18 = groupConf18
 		##return self.groupConf18
 
-
-	#def _validateGroupingConfig(self, grouping):
-	#	grouping = 'ShittBall'
-	#	if (grouping and isinstance(grouping, basestring)):
-	#		# Convert old pref from previous Qshot version
-	#		grouping = [{'column': grouping, 'groupSort': [],
-	#		             'rowSort': [], 'collapse': False}]
-	#	grouping2 = []
-	#	return grouping2
-
 	def _validateAndClean(self, groupConf18):
 		LOG.nag(str(groupConf18))
 		if not groupConf18:
@@ -180,7 +170,7 @@ class Grouping2018(object):
 			self._grid.VIEW.collapseAll()
 
 	def showAdvancedGroupingDialog(self):
-		LOG.debug('Show GroupingDialog')
+		qshot.RAISE_HELL('Show GroupingDialog')
 		self._dialog = GroupingDialog(self._grid.gridView,
 		                              self._grid.appGrid, self._grid)
 		self._dialog.mainWidget.groupingChanged(self.groupConf18)
@@ -212,7 +202,7 @@ class GroupingRow(QtGui.QWidget):
 			                                columnsOnly = True)
 			self.menuButton = qtw2.PushButton(self, fixedSize=(100,25),
 				                              menu = self.menu)
-			# Sorting buttons
+			# Sorting buttons (not implemented)
 			self.downButton = qtw2.PushButton(self, fixedSize=(20,25),
 				                              icon=qicons.arrow.thin_down_8)
 			self.upButton = qtw2.PushButton(self, fixedSize=(20,25),
@@ -225,7 +215,6 @@ class GroupingRow(QtGui.QWidget):
 			                                    flat=True, icon=qicons.actions.clear_small,
 			                                    clicked = lambda: self.removeGroup.emit())
 			self.menu.sig_setGrouping.connect(self.menuChanged)
-			#    lambda col, b=groupButt, level=i: tryToGetMultiGroupingToWork(b, level, col))
 
 
 class GroupingControl(QtGui.QWidget):
@@ -243,6 +232,7 @@ class GroupingControl(QtGui.QWidget):
 		grid.signal_groupingChanged.connect(self.groupingChanged) # lazy bastard
 		self.rowWidgets = []
 		self.build(showDebugButtons)
+		self.groupingChanged(grid.gridGrouping())
 
 	def build(self, showDebugButtons=False):
 		with qtw2.VBoxLayout(self) as self.mainLayout:
@@ -317,7 +307,8 @@ class GroupingControl(QtGui.QWidget):
 		for i, entry in enumerate(groupConf18):
 			row = self.rowWidgets[i]
 			#row.menuButton.setDisabled(i+1 > len(groupConf18))
-			row.menuButton.setText(entry['column'])
+			columnTitle = self._grid.COLUMNS.get(entry['column']).nicename
+			row.menuButton.setText(columnTitle)
 			row.downButton.setDisabled(False)
 			row.upButton.setDisabled(False)
 			row.removeButton.setDisabled(False)
@@ -333,5 +324,5 @@ class GroupingControl(QtGui.QWidget):
 class GroupingDialog(QtGui.QDialog):
 	def __init__(self, parent, app, grid, showDebugButtons=False):
 		super(GroupingDialog, self).__init__(parent)
-		self.mainWidget = GroupingControl(self, app, grid.CONTROLLER, showDebugButtons)
+		self.mainWidget = GroupingControl(self, app, grid, showDebugButtons)
 		self.setLayout(self.mainWidget.mainLayout)
