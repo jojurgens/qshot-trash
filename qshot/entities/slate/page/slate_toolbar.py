@@ -21,7 +21,8 @@ class ToolBar(shot_toolbar.ToolBar):
 
 		widgets.createCommandButton(self.mainLayout, "Add Shots",
 									lambda *x: self.signal_command.emit('showAddEntitiesWindow',
-																		{'entity_type': 'Shot'}),
+																		{'entity_type': 'Shot',
+																		 'guiMessage': 'Drag shots from this window and drop on the slate you want to add it to'}),
 									qicons.actions.link.QIcon,
 									flat=False,
 									objectName=self.objectName()+'/showShotsWindow')
