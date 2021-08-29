@@ -189,11 +189,6 @@ class ViewMenu(_BaseMenu):
 		               checkable = True, enabled = False,
 		               checked = not settings.get('singleClickEdit', True))
 
-		if columnConfig.get('datatype') == 'task':
-			ac2 = qth.makeAction(self, 'Edit Task Column Colors...',
-				                 self.editColumnColors,
-			                     icon=qicons.icons.colorwheel)
-
 		self.addSeparator()
 
 		# BUG #37371 Task display options are broken (show_all_tasks etc)
@@ -213,20 +208,11 @@ class ViewMenu(_BaseMenu):
 		           lambda: self.showDragnDropOptions(),
 		           qicons.icons.hand)
 
-
 	def showDragnDropOptions(self, *x):
 		self._log.debug('')
 		import qshot.gui.pages.qgrid_dragdrop as dnd
 		self._dragDropDialog = dnd.DragDropOptionsDialog(self)
 		self._dragDropDialog.show()
-
-	def editColumnColors(self):
-		self._log.debug('')
-		import qshot.qt.style.config.editors as ed
-		self._colorEditor = ed.ColorEditor(self,
-	                                       self.appGrid.page().project['id'],
-		                                   qshot.LoggedInUser.id)
-		self._colorEditor.show()
 
 	def showEvent(self, event):
 		self._log.debug('')
@@ -669,10 +655,10 @@ def _groupingCommands(mainMenu, subMenu, userClickedColumn, columnConfig):
 	icons = _viewIcons
 	if subMenu is None:
 		subMenu = mainMenu
-	if qshot.DEBUGMODE:
-		qth.makeAction(subMenu, 'Advanced Grouping...',
-					lambda: mainMenu.sig_showAdvancedGrouping.emit(),
-					icon=ima.icon2('fa.wrench'))
+	##if qshot.DEBUGMODE:
+	##	qth.makeAction(subMenu, 'Advanced Grouping...',
+	##				lambda: mainMenu.sig_showAdvancedGrouping.emit(),
+	##				icon=ima.icon2('fa.wrench'))
 	subMenu.addSeparator()
 
 	if userClickedColumn:
