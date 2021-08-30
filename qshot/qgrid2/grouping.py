@@ -19,6 +19,9 @@ class Grouping2018(object):
 		self._grid = grid
 		self._savedSettings = grid.savedSettings
 		self.groupConf18 = self._savedSettings.grouping2018
+		if isinstance(self.groupConf18, list) and len(self.groupConf18)>1:
+			# PRobably pref saved by qgrid grouping beta. Not supported
+			self.groupConf18 = self.groupConf18[:1]
 		self._dialog = None
 
 	def setGrouping2018(self, groupConf18, caller=''):

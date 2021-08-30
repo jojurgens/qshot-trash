@@ -110,7 +110,7 @@ class GridPreferences(object):
 			'columnsVisible': [c['name'] for c in grid.COLUMNS.getVisible()],
 			'columnOrder':    [c['name'] for c in grid.gridView.getColumnOrder()],
 			'sort2016':       grid.MODEL.modelSortConfig,
-			'grouping2017':  self.get('grouping2017', []),
+			'grouping2018':   grid.grouping2018.groupConf18,
 			'appliedDefaultGrouping': True,
 		    'autoCollapseGroups': self.autoCollapseGroups
 			}

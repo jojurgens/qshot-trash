@@ -290,7 +290,10 @@ class GridLoader(object):
 				if isinstance(grouping, basestring):
 					return grouping.startswith('task')
 				else:
-					return any([x['column'].startswith('task') for x in grouping])
+					try:
+						return any([x['column'].startswith('task') for x in grouping])
+					except TypeError:
+						return grouping['column'].startswith('task')
 			return False
 		elif what=='Version':
 			if (self.pageType=='Shot' and CONFIG.FANCY_FASTLOAD_VERSIONS \
