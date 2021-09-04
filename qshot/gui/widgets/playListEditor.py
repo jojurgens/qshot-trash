@@ -175,7 +175,7 @@ class Controller(object):
 		from qshot.api import find
 		items = find('PlayItem', playlist_id=playlist_id)
 		items = sorted(items, key=lambda s: s['code']) # @3922 order_by doesnt work
-		self.widget.grid.load(items)
+		self.widget.grid._loadGrid(items)
 
 	def _receivedDrop(self, view, dataUnderCursor, dropData):
 		self.addEntities(dropData['droppedEntities'])

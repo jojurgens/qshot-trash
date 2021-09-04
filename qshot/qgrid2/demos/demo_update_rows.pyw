@@ -29,7 +29,7 @@ if __name__=='__main__':
 	                                  {'code': 'time', 'datatype': 'float', 'width': 100},
 	                                  {'code': 'date', 'datatype': 'int'}])
 	tm = time.time()
-	grid.load(DATA)
+	grid._loadGrid(DATA)
 	print 'grid.load in {0:.2f} sec'.format(time.time()-tm)
 	tm = time.time()
 	mainWidget = QtGui.QWidget()

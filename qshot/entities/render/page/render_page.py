@@ -189,7 +189,7 @@ class VersionRendersDialog(QtGui.QDialog):
 
 	def _loadRenderDialog(self, selectedVersions):
 		if not selectedVersions:
-			self.page.pageGrid.clear()
+			self.page.pageGrid._clearGrid()
 			self.page._renderDialogHack = []
 		else:
 			self.page.loadSubtab(selectedVersions)

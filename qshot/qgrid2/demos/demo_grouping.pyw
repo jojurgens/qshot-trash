@@ -95,7 +95,7 @@ if __name__=='__main__':
 	app.gui.apply_dark_scheme()
 	dialog.show()
 
-	grid.load(DATA)
+	grid._loadGrid(DATA)
 	#grid.setGroupingNEW('turnOffMotherFucker')
 	#grid.setGroupingNEW([{'column': u'project'}, {'column': u'type'}])
 	#grid.setGroupingNEW([{'column': u'project'}, {'column': u'type'}, {'column': u'status'}])

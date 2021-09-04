@@ -209,7 +209,7 @@ class TaskFilterBox(QtGui.QFrame):
 		self.grid.viewManager.blockSignals(True)
 		self.grid.VIEW.setDisabled(False)
 
-		self.grid.load(self.taskBoxData)
+		self.grid._loadGrid(self.taskBoxData)
 
 		# Do NOT restore grid selection on initial load, as that will be done by
 		# QGrid by default. We only want to restore selection after reloading a box

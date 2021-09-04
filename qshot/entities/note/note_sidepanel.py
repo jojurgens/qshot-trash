@@ -169,7 +169,7 @@ class NoteWidget(crap_widgets._NoteWidget):
 		# FixMe: Move this dowenstairs
 		self._log.debug('No notes - clear grid and form')
 		self.loadingGrid_blockSignals = True
-		self.noteGrid.clear()
+		self.noteGrid._clearGrid()
 		self.box.clearNoteEdit(force_refresh_gui=True, caller='clearWholeShit')
 		self.headerWidget.setText('','')
 		self.box._hideAttachmentPreviews()

@@ -135,13 +135,13 @@ class Controller(object):
 	def loadGrid(self, playlist_id):
 		self.log.debug(str(playlist_id))
 		if playlist_id is None:
-			self.widget.grid.clear()
+			self.widget.grid._clearGrid()
 		else:
 			from qshot.sql.model import Shotgroup
 			coll = Shotgroup.find_one(Shotgroup.id==self.currentGroup['id'])
 			shots = [s.extract() for s in coll.shots]
 			shots = sorted(shots, key=lambda s: s['code']) # @3922 order_by doesnt work
-			self.widget.grid.load(shots)
+			self.widget.grid._loadGrid(shots)
 
 	def _receivedDrop(self, view, dataUnderCursor, dropData):
 		self.addEntities(dropData['droppedEntities'])

@@ -85,7 +85,7 @@ class DetailsPanel(QtGui.QWidget):
 
 	def load(self, data):
 		self.data = data
-		self.grid.load(data)
+		self.grid._loadGrid(data)
 		scroll = self.grid.VIEW.verticalScrollBar()
 		scroll.setValue(scroll.maximum())
 		if SHOW_FRAME_CALCULATOR_THINGY:
@@ -274,7 +274,7 @@ class StatusWidget(QtGui.QWidget):
 	def load(self, data):
 		if self._toolBar.displayCombo.currentText() == 'Summaries':
 			data = [x for x in data if x[COL.status] in COL.summary_status_names]
-		self.grid.load(data)
+		self.grid._loadGrid(data)
 
 	def refresh(self, snapshot='', assume_length=None, forceRefresh=False,):
 		self.setCursor(Qt.BusyCursor)
@@ -453,7 +453,7 @@ class StatusWidget(QtGui.QWidget):
 					weekdata = self.app19.weekdata(self._projectname, step)
 					self.detailsPanel.load(weekdata)
 				else:
-					self.detailsPanel.grid.clear()
+					self.detailsPanel.grid._clearGrid()
 
 	def _afterSelectionChanged(self, data): # @2qr2-1
 		stat, step = COL.status, COL.step

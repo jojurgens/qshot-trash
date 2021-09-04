@@ -94,7 +94,7 @@ class Page(entity_page.EntityPage):
 		self._parentEntities = entities
 		if clear:
 			# fixMe: @3038309230 - why are we doing this here? Causes troube if filters haven't changed?
-			self.pageGrid.clear()
+			self.pageGrid._clearGrid()
 
 		import qshot.entities.assetfile.page.assetfile_scratch as scr
 		return scr._loadGalleryPage(self, entities, 'Assetfile-page._loadGalleryPage')

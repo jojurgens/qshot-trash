@@ -82,7 +82,7 @@ if __name__=='__main__':
 	app.gui.apply_dark_scheme()
 	dialog.show()
 
-	grid.load(DATA)
+	grid._loadGrid(DATA)
 
 	import sys
 	sys.exit(qapp.exec_())

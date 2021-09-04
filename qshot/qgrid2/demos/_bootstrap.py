@@ -22,7 +22,7 @@ class DemoWindow(QtGui.QDialog):
 		self.grid = Controller(objectName2018 = 'qGrid Demo',
 		                       APPX = app,
 		                       columnConfig = columns)
-		self.grid.load(data)
+		self.grid._loadGrid(data)
 
 		self.mainLayout.addWidget(self.grid.VIEW)
 		self.resize(1100, 800)

@@ -111,7 +111,7 @@ class LogTab(tabs.PagePanel):
 
 				b = qtw.PushButton(self, icon=qicons.actions.clear_small.QIcon,
 				                   flat=True, fixedSize=(20,20),
-				                   clicked = lambda: self.grid.clear() )
+				                   clicked = lambda: self.grid._clearGrid() )
 				self.frame.lay.addWidget(b)
 				self.frame.lay.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Fixed,
 				                                     QtGui.QSizePolicy.Expanding))

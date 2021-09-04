@@ -217,7 +217,7 @@ WHERE entity_type = 'Task'
 				d['id'] = i
 			d['time_ago'] = h.time_ago(d['created_at'])
 			d['code'] = '%05d %s' % (i, d['created_at'])
-		self.grid.load(data)
+		self.grid._loadGrid(data)
 		self.setCursor(Qt.ArrowCursor)
 
 		self.setWindowTitle('Showing %i tasks'%len(data))

@@ -504,7 +504,7 @@ class EntityPage(object):
 		# it next time with the same filters as before.
 		self.pageGrid.LOADER._setCurrentFilters(None, caller='EntityPage.clear')
 
-		self.pageGrid.clear()
+		self.pageGrid._clearGrid()
 
 		if hasattr(self, 'clearSubtabs'):
 			self.clearSubtabs()

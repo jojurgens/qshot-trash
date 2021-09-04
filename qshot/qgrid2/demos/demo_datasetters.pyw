@@ -54,7 +54,7 @@ def main():
 	                                  {'code': 'value2',  'dataSetter': dataSetter2},
 	                                  MyColumn('value3')])
 
-	grid.load(DATA)
+	grid._loadGrid(DATA)
 	grid.setGroupingNEW([{'column': u'value1'}])
 
 	widget = grid.gridView

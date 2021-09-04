@@ -802,7 +802,7 @@ class GridLoader(object):
 				id_page = id(self.DADDY.ENTITY_LIST2)
 				id_cont = id(grid.DATA.gridRows18)
 
-				grid.clear()
+				grid._clearGrid()
 
 				del(self.entityList[:])
 				id_grid2 = id(self.entityList)
@@ -811,7 +811,7 @@ class GridLoader(object):
 				if not (x is id_grid for x in [id_page,id_cont,id_grid2,id_page2,id_cont2]):
 					qshot.RAISE_HELL('data mismatch after clear')
 			else:
-				grid.clear()
+				grid._clearGrid()
 			return
 
 		tm = time.time()
@@ -833,9 +833,9 @@ class GridLoader(object):
 
 		h = grid.VIEW.header()
 		h.setStyleSheet('')
-		grid.load(entities,
-		          emit_layout_changed = True,
-		          inject = inject)
+		grid._loadGrid(entities,
+					   emit_layout_changed = True,
+					   inject = inject)
 		self._loadlog.debug('PageGrid.fillGrid > grid.load DONE')
 
 		if self.entityList is not grid.sourceData():

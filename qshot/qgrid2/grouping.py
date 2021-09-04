@@ -134,13 +134,13 @@ class Grouping2018(object):
 		# This belongs on Controller, but keeping it here for a while
 		if self._savedSettings.grouping2018 != groupConf18:
 			self._savedSettings.grouping2018 = groupConf18
-		#self._grid.load(self._grid.sourceData(), emit_layout_changed=False)
+		#self._grid._loadGrid(self._grid.sourceData(), emit_layout_changed=False)
 
 		#if groupConf18 is None:
 		#	if CRASHY.setGroupingCrash:
 		#		self._grid.MODEL._modelSetGrouping(None)
 		#		self._grid.gridView.setGroupingOff(secretArgument=2383823)
-		#	self._grid.load(self._grid.sourceData(), emit_layout_changed=False)
+		#	self._grid._loadGrid(self._grid.sourceData(), emit_layout_changed=False)
 		#else:
 		#	self._grid.MODEL._modelSetGrouping(groupConf18, caller='')
 		#	self._grid.gridView._viewSetGrouping(groupConf18)
@@ -148,7 +148,7 @@ class Grouping2018(object):
 		#		self._grid.gridView.collapseAll()
         #
 		# Reload whole fucker - this needs improvmentazation
-		self._grid.load(self._grid.sourceData())
+		self._grid._loadGrid(self._grid.sourceData())
 
 	def clearGrouping(self):
 		LOG.debug('Clear grouping: %s' % self.groupConf18)
@@ -156,7 +156,7 @@ class Grouping2018(object):
 		self._savedSettings.grouping2018 = None
 		#self._doSetGrouping(None)
 		# Reload whole fucker - this needs improvivazation
-		self._grid.load(self._grid.sourceData())
+		self._grid._loadGrid(self._grid.sourceData())
 		self._grid.signal_groupingChanged.emit([])
 
 	def setAutoCollapseGroups(self, state=None):
