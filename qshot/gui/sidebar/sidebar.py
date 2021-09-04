@@ -61,6 +61,7 @@ class SideBarGui(_SideBarGui_base):
 			                     contentsMargins=(15, 10, 45, 0), # l t r b
 			                     parentLayout = self.mainLayout):
 				self.clearButton = qtw2.PushButton(self,
+												   objectName = self.objectName()+'/clearFiltersButton',
 				                                   text = 'Clear Filters',
 				                                   clicked = self.clearGuiFilters,
 				                                   styleSheet=colorconf.BUTTON_CSS['blue'])

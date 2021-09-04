@@ -18,6 +18,7 @@ class CRASHY:
 	clearStore = True  # Empty previous TreeModel.store
 	clearItems = True  # Empty all TreeItems, GroupItems, RootItem
 	trackItems = False
+	fixClearMethod = True
 	setGroupingCrash = False
 
 	"""

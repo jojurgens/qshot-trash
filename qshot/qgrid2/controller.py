@@ -243,10 +243,10 @@ class Controller(QtCore.QObject):
 		self.grouping2018 = _qgrid_grouping.Grouping2018(self)
 
 		if not lazy:
-			self.build()
+			self._buildGrid()
 
 			if data:
-				self.load(data)
+				self._loadGrid(data)
 
 	def build(self):
 		self._log.debug('%s - Build' % self._logName)
@@ -260,6 +260,7 @@ class Controller(QtCore.QObject):
 
 		self.applyPreferences()
 		self._log.debug('Initialized view controller in %s seconds' % round(time.time()-tm, 3))
+	_buildGrid = build
 
 	def __model(): pass
 
@@ -449,6 +450,19 @@ class Controller(QtCore.QObject):
 					print('Controller.load() - not implemented: highlight')
 				if selectRows:
 					self.viewManager.selectRowsById(selectRows)
+	_loadGrid = load
+
+	def clear(self):
+		if self.DATA:
+			if CRASHY.fixClearMethod:
+				# Set new model with no data, then delete the old one Tis is stupid, but
+				# gonna crash otherwise
+				self._loadGrid(data=[], emit_layout_changed=False)
+			else:
+				# probably gonna crash
+				self.DATA.clear()
+				self.MODEL.clear()
+	_clearGrid = clear
 
 	def _onDisplayDataBuilt(self, data):
 		previousModel = self.MODEL
@@ -456,7 +470,9 @@ class Controller(QtCore.QObject):
 
 		self.DATA = data
 		self.MODEL = self._setupModel()
-
+		##if CRASHY.fixClearMethod:
+		##	self.clear(previousModel, previousData, destroy=True)
+		##else:
 		if CRASHY.clearItems:
 			for item in previousModel.store.allItems:
 				item.__dict__ = {}
@@ -467,6 +483,7 @@ class Controller(QtCore.QObject):
 			# [x  for x in _ALL_FUCKING_ITEMS if not x.__dict__]
 			# del _ALL_FUCKING_ITEMS[:]
 			# len(previousModel.store.allItems)
+
 		if CRASHY.clearStore: # Empty previous TreeModel.store
 			previousModel.store.__dict__.clear()
 			previousModel.DESTROYED = self.objectName()
@@ -531,7 +548,7 @@ class Controller(QtCore.QObject):
 				raise qshot.exc.ArgumentError('Found no matching rows to update'
 				                          '- try passing `insertNew=True`')
 			else:
-				self.load(rows)
+				self._loadGrid(rows)
 				return
 		new, updated = self.DATA.updateRows(rows, insertNew)
 		# For rows that exist in grid, inject passed data into each row's source data.
@@ -547,12 +564,6 @@ class Controller(QtCore.QObject):
 		else:
 			self.MODEL.layoutChanged.emit()
 	_updateRowsOnControllerDEPRECATED = _updateRowsOnController
-
-	def clear(self):
-		if self.DATA:
-			self._log.debug('%s - clear grid' % self._logName)
-			self.DATA.clear()
-			self.MODEL.clear()
 
 	def clearSelection(self, focusedOnly=False):
 		self._log.debug('%s - clear selection' % self._logName)
@@ -724,7 +735,7 @@ class Controller(QtCore.QObject):
 		self._RESTORE_DEFAULTS = True
 		self.savedSettings.setDefaults(preserve=['currentView',
 		                                         'autoCollapseGroups','selected'])
-		#self.load(self.DATA.gridRows18)
+		#self._loadGrid(self.DATA.gridRows18)
 		#self.applyPreferences()
 		v = self.VIEW
 		visible = [x['code'] for x in self.COLUMNS._initialColumnConfig if not x['hidden']]

@@ -816,8 +816,8 @@ class _ViewBase(_DragDropMixin):
 	def __selectionChanges(self):pass
 
 	def clear(self):
-		self._log.debug('')
-		self.CONTROLLER.clear()
+		qshot.RAISE_HELL('View.clear')
+		self.CONTROLLER._clearGrid()
 
 	# --------------------------------------------------------------------------
 	# Various slots that exist on both views. The actual slots have to be set
