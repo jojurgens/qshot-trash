@@ -1,3 +1,4 @@
+
 from qshot import PACKAGE_ROOT
 from qshot.qt import QtCore, QtGui
 def tr(x, text, *xxx):
@@ -18,7 +19,7 @@ class Ui_Dialog(object):
 
 	def setupUi(self, Dialog):
 		Dialog.setObjectName(_fromUtf8("Dialog"))
-		Dialog.resize(563, 245)
+		Dialog.resize(576, 245)
 
 		self.verticalLayout = QtGui.QVBoxLayout(Dialog)
 		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
@@ -33,12 +34,24 @@ class Ui_Dialog(object):
 		self.scenePath.setObjectName(_fromUtf8("scenePath"))
 		self.verticalLayout.addWidget(self.scenePath)
 
+		self.horizontalLayout_2 = QtGui.QHBoxLayout()
+		self.horizontalLayout_2.setObjectName(_fromUtf8("horizontalLayout_2"))
+
+		self.label_2 = QtGui.QLabel(Dialog)
+		self.label_2.setObjectName(_fromUtf8("label_2"))
+		self.horizontalLayout_2.addWidget(self.label_2)
+
+		self.w_assets = QtGui.QLineEdit(Dialog)
+		self.w_assets.setObjectName(_fromUtf8("w_assets"))
+		self.horizontalLayout_2.addWidget(self.w_assets)
+		self.verticalLayout.addLayout(self.horizontalLayout_2)
+
 		self.horizontalLayout = QtGui.QHBoxLayout()
 		self.horizontalLayout.setSpacing(15)
 		self.horizontalLayout.setObjectName(_fromUtf8("horizontalLayout"))
 
 		self.w_beta = QtGui.QCheckBox(Dialog)
-##		self.w_beta.setStyleSheet(_fromUtf8("color:grey"))
+		self.w_beta.setStyleSheet(_fromUtf8("color:grey"))
 		self.w_beta.setObjectName(_fromUtf8("w_beta"))
 		self.horizontalLayout.addWidget(self.w_beta)
 
@@ -77,6 +90,9 @@ class Ui_Dialog(object):
 	def retranslateUi(self, Dialog):
 		Dialog.setWindowTitle(_translate("Dialog", "Dialog", None))
 		self.label.setText(_translate("Dialog", "Submit Commands", None))
+		self.label_2.setText(_translate("Dialog", "Assets", None))
+		self.w_assets.setToolTip(_translate("Dialog", "Comma separated list of assets", None))
+		self.w_assets.setStatusTip(_translate("Dialog", "Comma separated list of assets", None))
 		self.w_beta.setText(_translate("Dialog", "Beta", None))
 		self.w_runup.setText(_translate("Dialog", "Manual RunUp", None))
 		self.w_groom.setText(_translate("Dialog", "Groom", None))

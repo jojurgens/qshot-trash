@@ -16,7 +16,7 @@ import qshot.qt.qthelpers as qth
 _RUN_IN_SUBPROCESS = False
 
 
-FLAGS = ('cache', 'assetsim', 'runup', 'groom')
+FLAGS = ('cache', 'assetsim', 'runup', 'groom', 'assets')
 
 class Dialog(QtGui.QDialog):
 	_checkBoxState = {'cache': True}
@@ -39,9 +39,12 @@ class Dialog(QtGui.QDialog):
 			self._checkBoxState['runup'] = True
 
 		for name in FLAGS:
-			cb = getattr(self.ui, 'w_'+name)
-			cb.setChecked(self._checkBoxState.get(name, False))
-			cb.clicked.connect(self._build_command)
+			if name=='assets':
+				self.ui.w_assets.textChanged.connect(self._build_command)
+			else:
+				cb = getattr(self.ui, 'w_'+name)
+				cb.setChecked(self._checkBoxState.get(name, False))
+				cb.clicked.connect(self._build_command)
 		self.ui.w_beta.clicked.connect(self._build_command)
 		self.ui.w_beta.setChecked(self._checkBoxState.get('dev', False))
 
@@ -140,7 +143,7 @@ def submit_cache(entities, options=None, widget=None, show_dialog=True, env=None
 
 
 def _build_command(projectname, shitBalls, options, env, dev=False):
-	flags = [x for x in FLAGS if options.get(x)]
+	flags = [x for x in FLAGS if options.get(x) and x!='assets']
 	argstring = '--' + (' --'.join(flags)) if flags else ''
 
 	commands = []
@@ -155,16 +158,22 @@ def _build_command(projectname, shitBalls, options, env, dev=False):
 		if not os.path.exists(submitscript):
 			raise OSError("%s could not be found. Can't submit cache")
 
+		if options.get('assets'):
+			assets = options.get('assets').strip().replace(' ',',').replace(',,',',')
+			assets = ' --assets %s ' % assets
+		else:
+			assets = ''
 		cmd = [r'c:\python27\python.exe {submitscript}',
 			   (' --projectname "{project}"' if dev else ''),
 			   ' --shots "{shots}"',
 			   ' --animfile "{scene}"',
-			   ' {flags}']
+			   ' {flags}{assets}']
 		cmd = ' '.join(cmd).format(submitscript = submitscript,
 								   project = projectname,
 								   shots =  ','.join([s['code'] for s in shots]),
 								   flags = argstring,
-								   scene = scenePath)
+								   scene = scenePath,
+								   assets = assets)
 		if dev:
 			cmd += ' --bootstrap'
 		commands.append(str(cmd))
