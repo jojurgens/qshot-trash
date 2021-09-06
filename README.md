@@ -3,33 +3,41 @@ qshot
 
 Now with new and better bugs
 
+Qshot 3.4.5
+----------------------
+
+Fixed a LOT of QGrid crashineess - mainly related to not clearing model properly
+
+qgrid3/main branch - since 9a588ee85fe0230f9449b9c77140bad6a133c1f9
+
 Qshot 3.4.4
-  Batch update chars, sets, time of day on seqs
-  Fixed Nuke open actions (wrong project argument to ProjectPaths)
-  Create db fixes, run with (almost) blank database; create bbb project
-  PySide fix: Stupid default args on QAction.triggered
-  Generate simplified commandline string reflecting default args passed to Qshot gui, like -database. Append this to some commands that run scripts in external Python processes.
-  Updated all qgrid imports (dev/qgrid2)
-  Qrid import fixes
-  QGrid relative imports
-  3.4.4-beta3
-  Maya/PySide2 fixes
-  Qload fixes and cleaning - repaired loading files on dev branch
-  Gui: Gallery crashTest; page.gui._allPageTabs(), page.gui._paneContainer() cleanup; asset page sidebar selectByValue() clearSelection,
-  3.4.4-beta2
-  Updated Export Tasks/OmniDump to work with old and new hours
-  Task worked/remain columns
-  Removed Sylvia's hack
-  3.4.4-beta1
-  Cleaning Task worked/total_work mess
-  Export CSV/Excel: Fixed radioButtons to choose whether to export selected rows or all
-  3.4.4-beta1
-  Task hours: Merge values for Qore and Tripletex worked/remain values
-  Task hours: Added debug columns for seeing both Qore and Tripletex values
-  Refactored Momme task step/status config. Add same render statuses to most steps after anim
-  Prefs: Force restoring task columns visibility to default
-  Move reader2 > gui/readers/relations, reader_new > gui/readers/stuff
-  Move reader2 > gui/readers/task, reader_new > gui/readers/version
+----------------------
+
+* Fixed Nuke open actions (wrong project argument to ProjectPaths)
+* Generate simplified commandline string reflecting default args passed to Qshot gui, like -database. Append this to some commands that run scripts in external Python processes.
+* Qload fixes and cleaning - repaired loading files on dev branch  
+* Move reader2 > gui/readers/relations, reader_new > gui/readers/stuff
+* Move reader2 > gui/readers/task, reader_new > gui/readers/version
+* Tasks
+  - Task worked/remain columns
+  - Removed Sylvia's hack
+  - Updated Export Tasks/OmniDump to work with old and new hours
+  - Task hours: 
+    - Merge values for Qore and Tripletex worked/remain values
+    - Added debug columns for seeing both Qore and Tripletex values
+  - Refactored Momme task step/status config. Add same render statuses to most steps after anim
+  - Prefs: Force restoring task columns visibility to default
+* Gui
+  - PySide fix: Stupid default args on QAction.triggered
+  - Qrid import fixes
+  - Updated all qgrid imports (dev/qgrid2)
+  - QGrid relative imports
+  - Gui: Gallery crashTest; page.gui._allPageTabs(), page.gui._paneContainer() cleanup; asset page sidebar selectByValue() clearSelection,
+  - Export CSV/Excel: Fixed radioButtons to choose whether to export selected rows or all
+  - Maya/PySide2 fixes
+* Api/DB
+  - Batch update chars, sets, time of day on seqs
+  - Create db fixes, run with (almost) blank database; create bbb project
   
 
 Qshot 3.4.3
