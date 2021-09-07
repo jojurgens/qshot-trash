@@ -19,6 +19,7 @@ class CRASHY:
 	clearItems = True  # Empty all TreeItems, GroupItems, RootItem
 	trackItems = False
 	setGroupingCrash = False
+	deprecateInjectGrid = True
 
 	"""
 	abortWhenModelDestroyed: The controller will empty previous model and

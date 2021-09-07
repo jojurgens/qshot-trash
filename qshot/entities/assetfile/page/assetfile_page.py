@@ -210,12 +210,16 @@ class Page(entity_page.EntityPage):
 			# page. We need to fetch a few linked columns as well - as defined by
 			# the grid schema, so it's not sufficient to just inject the data
 			# returned from `api.gallery.create`
-			ids = [x['id'] for x in added]
+			# Disabled: Crashy _updateRowsOnController
+			added_ids = [x['id'] for x in added]
+			current_ids = [x['id'] for x in self.ENTITY_LIST2]
 			cond = {
 			    'conditions': {
-			        'conditions': [['id', 'is', [x['id'] for x in added]]],
+			        'conditions': [['id', 'is', added_ids + current_ids]],
 			        'operator': 'and'}}
-			self.pageGrid.LOADER.load17(cond, injectRows2018=True,
+			self.pageGrid.LOADER.load17(cond,
+										injectRows2018=False, # crashes in 3.6.5...
+										select_rows = added_ids, # ...so do a full reload and select new with this
 			                            caller='galleryPage_receiveDrop')
 		else:
 			self._log.info('Nothing added')

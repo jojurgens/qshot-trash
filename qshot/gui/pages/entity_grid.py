@@ -281,8 +281,11 @@ class GridInject(object):
 		else:
 			row['_thumbnail'] = str(thumbnail)
 			row['thumbnail'] = thumbnail
-		self.daddyGrid._updateRowsOnController([row]) # pretty much only use of this method on Controller
+
 		self.daddyGrid.VIEW.delegates['thumbnail']._loadedPixmaps.clear()
+		self.daddyGrid.LOADER.reload17()
+		# Disabled: Crashy _updateRowsOnController
+		self.daddyGrid._updateRowsOnController #([row]) # pretty much only use of this method on Controller
 
 	def injectColumn2017(self, key, new_data, caller, highlight=NotImplemented):
 		"""
