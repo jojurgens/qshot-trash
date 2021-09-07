@@ -738,6 +738,7 @@ class GridLoader(object):
 		grid = self.daddyGrid
 		self.DADDY.disableToolbar()
 
+		# Deprecate this shit:
 		if select_rows:
 			grid._selected_rows = select_rows
 		elif maintain_selection:
@@ -757,9 +758,13 @@ class GridLoader(object):
 			grid._selected_rows = []
 
 		# Simplified 2020
-		grid._selectedRowIds = [x['id'] for x in grid.selectedData()]
-		if sorted(grid._selected_rows) != sorted(grid._selectedRowIds):
-			self._loadlog.warn('qshot.RAISE_HELL 2021 preserve row selection mismatch')
+		if select_rows:
+			# fixed stupdid bug 2021
+			grid._selectedRowIds = select_rows
+		else:
+			grid._selectedRowIds = [x['id'] for x in grid.selectedData()]
+			if sorted(grid._selected_rows) != sorted(grid._selectedRowIds):
+				self._loadlog.warn('qshot.RAISE_HELL 2021 preserve row selection mismatch')
 
 		if clear:
 			# Clear grids. If loading incrementally in the future, this may not
