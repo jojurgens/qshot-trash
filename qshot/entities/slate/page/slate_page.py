@@ -104,7 +104,7 @@ class Page(shot_page.Page):# EntityPage
 	def submitSlate(self):
 		#from qshot.core.support import Environment2
 		#with Environment2('houdini', 'kardemommeby'):
-		cmd = (r'start python s:\pipeline\qscripts\qcache\qcache-dev\qcache'
+		cmd = (r'start python s:\pipeline\qscripts\qcache\qcache-1.8.0\qcache'
 			   r'\submit\submiters\submitSlateConvert.py %s -echo -sleep 10') % self.selectedEntities()[0]['code']
 		print(cmd)
 		os.system(cmd)

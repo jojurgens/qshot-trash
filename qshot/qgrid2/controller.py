@@ -462,6 +462,7 @@ class Controller(QtCore.QObject):
 				# probably gonna crash
 				self.DATA.clear()
 				self.MODEL.clear()
+
 	_clearGrid = clear
 
 	def _onDisplayDataBuilt(self, data):
@@ -538,8 +539,13 @@ class Controller(QtCore.QObject):
 				self.VIEW._emitSelectionChange('after', caller='Controller._onDisplayDataBuilt')
 			self._initialLoadDone = True
 
+	# This shit method here is just totally deprecated, as it causes a bunch of crashing.
+	# We are removng it in another branch, so for now, all calls to it have been removed
 	def _updateRowsOnController(self, rows, insertNew=False, refreshModel=True):
 		"""Not much used - pretty much only when adding thumbnails"""
+		if CRASHY.deprecateInjectGrid:
+			if 'dev' in __file__:
+				raise ArithmeticError('FUCK THIS FUUUUUUUUUCK')
 		currentSelection = [x['id'] for x in self.selectedData()]
 		if not self.DATA:
 			# Hmm... DisplayData isn't set when grid is empty - eg no filters

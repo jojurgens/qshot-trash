@@ -289,7 +289,8 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		header._setupRestartWarning(self)
 
 		if qshot.database_config.sqlite:
-			msg = 'QShot is running in demo mode . Data will not be visible in normal Qshot, so go crazy end test things!'
+			msg = ('QShot is running in demo mode . Data will not be visible'
+				   ' in normal Qshot, so go crazy and test things!')
 			if qshot.database_config._sqlite_path:
 				msg += ('\nData is saved to %s. Remove this file to reset the demo to default'
 				        % qshot.database_config._sqlite_path)

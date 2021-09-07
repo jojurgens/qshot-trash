@@ -191,10 +191,12 @@ def Assetfile_injectValue(self, columnName, entities):
 	qshot.constants.MEDIAVIEWER_INJECT_VALUE # ide navigation
 	#self.pageGrid.gridUpdater.injectRows(entities)
 	#data = dict((x['id'], x[columnName]) for x in entities)
-	ids = [x['id'] for x in entities]
+	ids = [x['id'] for x in self.ENTITY_LIST2]
 	cond = {'conditions': {'conditions': [['id','is',ids]]}}
-
-	result = self.pageGrid.LOADER.load17(cond, injectRows2018=True)
+	from  qshot.qgrid.config import CRASHY
+	CRASHY.deprecateInjectGrid
+	#result = self.pageGrid.LOADER.load17(cond, injectRows2018=not CRASHY.deprecateInjectGrid)
+	self.pageGrid.LOADER.reload17()
 	self.pageGrid.MODEL.layoutChanged.emit()
 
 from qshot import Path

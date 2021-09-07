@@ -281,8 +281,15 @@ class GridInject(object):
 		else:
 			row['_thumbnail'] = str(thumbnail)
 			row['thumbnail'] = thumbnail
-		self.daddyGrid._updateRowsOnController([row]) # pretty much only use of this method on Controller
+
 		self.daddyGrid.VIEW.delegates['thumbnail']._loadedPixmaps.clear()
+
+		from qshot.qgrid2.config import CRASHY
+		if CRASHY.deprecateInjectGrid:
+			self.daddyGrid.LOADER.reload17()
+		else:
+			self.daddyGrid._updateRowsOnController([row]) # pretty much only use of this method on Controller
+			self.daddyGrid.VIEW.delegates['thumbnail']._loadedPixmaps.clear()
 
 	def injectColumn2017(self, key, new_data, caller, highlight=NotImplemented):
 		"""

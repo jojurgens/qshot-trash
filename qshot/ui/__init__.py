@@ -1,5 +1,7 @@
+from __future__ import print_function
+import os,sys, imp, time
+import subprocess
 
-import os,sys,imp, time
 # ------------------------------------------------------------------------------
 # set sys.path
 x = os.path.dirname(__file__)
@@ -9,6 +11,7 @@ imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # ------------------------------------------------------------------------------
 
 from qshot import Path
+import qshot.qt._build_ui
 PYRRC = r"C:\Python27\Lib\site-packages\PyQt4\pyrcc4.exe"
 
 if __name__=='__main__':
@@ -19,26 +22,26 @@ if __name__=='__main__':
 	startup.startup()
 	del(imp, startup)
 
-	import qshot.qt._build_ui
 	qshot.qt._build_ui.build(__file__)
 
 
-##	import subprocess
-##	print 'Build qrc...'
-##	args = {'pyrrc': PYRRC, 'qshot_root': qshot.ROOT}
-##
-##	cmd2 = (r'"{pyrrc}" '
-##	       r'-o "{qshot_root}\ui\icons_gui\gui_qrc.py" '
-##	       r'   "{qshot_root}\ui\icons_gui\gui.qrc"').format(**args)
-##	print cmd2
-##	pr2 = subprocess.Popen(cmd2)
-##	# wait for the processes to finish before replacing text in them
-##	pr2.communicate()
-##
-##	for f in (r"{qshot_root}\ui\icons\qrc.py".format(**args),
-##	          r"{qshot_root}\ui\icons_gui\gui_qrc.py".format(**args)):
-##		f = Path(f)
-##		text = f.read().replace('from PyQt4 import QtCore', 'from qshot.qt import QtCore')
-##		f.write(text)
-##	print 'Done'
-##	time.sleep(2)
+	print('Build qrc...')
+	files = [
+		r"%s\ui\icons_gui\gui_qrc" % qshot.ROOT,
+		r"%s\ui\icons\qrc" % qshot.ROOT]
+	for f in files:
+		#print('Building %s.qrc' % f)
+		
+		cmd = '{0} -o {1}.py {1}.qrc'.format(PYRRC, f)
+		print(cmd)
+		pr2 = subprocess.Popen(cmd)
+		
+		# wait for the processes to finish before replacing text in them
+		pr2.communicate()
+		
+		f = Path(f+'.py')
+		text = f.read().replace('from PyQt4 import QtCore', 'from qshot.qt import QtCore')
+		f.write(text)
+		
+	print('Done')
+	time.sleep(2)

@@ -299,8 +299,11 @@ def _get_cached_statuses(entity_type, projectname):
 		if not status_list:
 			# on most none-task entity types, we use the task steps as statuses
 			tm = str(time.time()).split('.')[0]
-			ID = 'DEFAULT %s STATUS ls0wkw - %s' % (entity_type, tm)
-			status_list = [ID, 'wtg', 'rdy']
+			if qshot.DEBUGMODE:
+				ID = 'DEFAULT %s STATUS ls0wkw - %s' % (entity_type, tm)
+				status_list = [ID, 'wtg', 'rdy']
+			else:
+				status_list = ['wtg', 'rdy']
 			status_list.extend(get_steps(entity_type, projectname))
 			status_list.extend(['fin', 'omt', 'hld'])
 	# cast entries to Status, and set weight

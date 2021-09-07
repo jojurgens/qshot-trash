@@ -7,7 +7,7 @@ import qshot.icons2 as qicons
 import qshot.qt.spyder.icon_manager as ima
 import qshot.config as CONFIG
 import qshot.config.tasks as config_tasks
-import qshot.entities.assetfile.page.assetfile_actions as actions
+import qshot.entities.assetfile.page.assetfile_actions as ass_action
 import qshot.entities.assetfile.page.assetfile_types as assetfile_types
 import qshot.entities.assetfile.page.assetfile_actions as assetfile_actions
 from qshot import Path
@@ -155,7 +155,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def add_remove_project_gallery(self, state):
 		entities = self._menuSelectedEntities()
-		actions.set_value(entities, 'show_in_project_gallery', state)
+		ass_action.set_value(entities, 'show_in_project_gallery', state)
 
 		if self.APP_HACK.page().page_type=='Overview':
 			self.signal_reloadData.emit()
@@ -185,31 +185,27 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	##	                                'projectname': entities[0]['projectname']})
 
 	def openSourceFile(self):
-		reload(actions)
-		actions.open_sourcefile(widget=self,
-		                                  entities=self._menuSelectedEntities())
+		ass_action.open_sourcefile(widget=self,
+								   entities=self._menuSelectedEntities())
 
 	def openParentFolder(self):
-		reload(actions)
-		actions.open_sourcefile(widget=self,
-		                                  entities=self._menuSelectedEntities(),
-		                                  parentdir=True)
+		ass_action.open_sourcefile(widget=self,
+								   entities=self._menuSelectedEntities(),
+								   parentdir=True)
 	def openCacheDir(self):
-		reload(actions)
-		actions.open_cachedir(widget=self,
+		ass_action.open_cachedir(widget=self,
 		                      entities=self._menuSelectedEntities())
 
 	def setValue(self, columnName, value):
-		reload(actions)
-		entities = actions.set_value(self._menuSelectedEntities(), columnName, value)
+		entities = ass_action.set_value(self._menuSelectedEntities(),
+										columnName, value)
 		if entities:
 			self.signal_command.emit(c.MEDIAVIEWER_INJECT_VALUE,
 			                         {'entities': entities,
 			                          'columnName': columnName})
 
 	def retire(self):
-		reload(actions)
-		result = actions.retire(self._menuSelectedEntities(), self)
+		result = ass_action.retire(self._menuSelectedEntities(), self)
 		if result:
 			self.signal_reloadData.emit()
 
@@ -234,7 +230,7 @@ class TaskStatusMenu(QtGui.QMenu):
 		self.subMenus = []
 
 	def showEvent(self, event):
-		#[self.removeAction(x) for x in self.actions()]
+		#[self.removeAction(x) for x in self.ass_action()]
 		for x in self.subMenus:
 			if not qshot.qt.isdeleted(x):
 				x.deleteLater()

@@ -20,6 +20,8 @@ class CRASHY:
 	trackItems = False
 	fixClearMethod = True
 	setGroupingCrash = False
+	fixClearMethod = True
+	deprecateInjectGrid = True
 
 	"""
 	abortWhenModelDestroyed: The controller will empty previous model and

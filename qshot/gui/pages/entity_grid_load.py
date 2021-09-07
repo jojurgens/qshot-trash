@@ -127,13 +127,19 @@ class GridLoader(object):
 			_print_timing_9281(self, entity_list)
 
 			# Load results in grid
+			from qshot.qgrid2.config import CRASHY
+			fuck =  CRASHY.deprecateInjectGrid
 			if injectRows2018:
-				self.daddyGrid._updateRowsOnControllerDEPRECATED(entity_list, insertNew=True)
-			else:
-				self.fillGrid(entity_list,
-				              caller='PageGrid.load',
-				              injectDataIntoRows = injectDataIntoRows,
-				              emit_selection_changed=emit_selection_changed)
+				qshot.RAISE_HELL('injectRows2018')
+			#	from qshot.qgrid2.config import CRASHY
+			#	if CRASHY.deprecateInjectGrid and 'dev':
+			#
+			#	self.daddyGrid._updateRowsOnControllerDEPRECATED#(entity_list, insertNew=True)
+			#else:
+			self.fillGrid(entity_list,
+						  caller='PageGrid.load',
+						  injectDataIntoRows = injectDataIntoRows,
+						  emit_selection_changed=emit_selection_changed)
 
 			_print_timing_3145(self, entity_list)
 
@@ -735,6 +741,7 @@ class GridLoader(object):
 		grid = self.daddyGrid
 		self.DADDY.disableToolbar()
 
+		# Deprecate this shit:
 		if select_rows:
 			grid._selected_rows = select_rows
 		elif maintain_selection:
@@ -754,9 +761,13 @@ class GridLoader(object):
 			grid._selected_rows = []
 
 		# Simplified 2020
-		grid._selectedRowIds = [x['id'] for x in grid.selectedData()]
-		if sorted(grid._selected_rows) != sorted(grid._selectedRowIds):
-			self._loadlog.warn('qshot.RAISE_HELL 2021 preserve row selection mismatch')
+		if select_rows:
+			# fixed stupdid bug 2021
+			grid._selectedRowIds = select_rows
+		else:
+			grid._selectedRowIds = [x['id'] for x in grid.selectedData()]
+			if sorted(grid._selected_rows) != sorted(grid._selectedRowIds):
+				self._loadlog.warn('qshot.RAISE_HELL 2021 preserve row selection mismatch')
 
 		if clear:
 			# Clear grids. If loading incrementally in the future, this may not
