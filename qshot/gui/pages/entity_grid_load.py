@@ -127,13 +127,19 @@ class GridLoader(object):
 			_print_timing_9281(self, entity_list)
 
 			# Load results in grid
+			from qshot.qgrid2.config import CRASHY
+			fuck =  CRASHY.deprecateInjectGrid
 			if injectRows2018:
-				self.daddyGrid._updateRowsOnControllerDEPRECATED(entity_list, insertNew=True)
-			else:
-				self.fillGrid(entity_list,
-				              caller='PageGrid.load',
-				              injectDataIntoRows = injectDataIntoRows,
-				              emit_selection_changed=emit_selection_changed)
+				qshot.RAISE_HELL('injectRows2018')
+			#	from qshot.qgrid2.config import CRASHY
+			#	if CRASHY.deprecateInjectGrid and 'dev':
+			#
+			#	self.daddyGrid._updateRowsOnControllerDEPRECATED#(entity_list, insertNew=True)
+			#else:
+			self.fillGrid(entity_list,
+						  caller='PageGrid.load',
+						  injectDataIntoRows = injectDataIntoRows,
+						  emit_selection_changed=emit_selection_changed)
 
 			_print_timing_3145(self, entity_list)
 
