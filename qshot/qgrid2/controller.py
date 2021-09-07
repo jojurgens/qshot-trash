@@ -449,7 +449,20 @@ class Controller(QtCore.QObject):
 					print('Controller.load() - not implemented: highlight')
 				if selectRows:
 					self.viewManager.selectRowsById(selectRows)
+	_loadGrid = load
 
+	def clear(self):
+		if self.DATA:
+			if CRASHY.fixClearMethod:
+				# Set new model with no data, then delete the old one Tis is stupid, but
+				# gonna crash otherwise
+				self._loadGrid(data=[], emit_layout_changed=False)
+			else:
+				# probably gonna crash
+				self.DATA.clear()
+				self.MODEL.clear()
+
+	_clearGrid = clear
 	def _onDisplayDataBuilt(self, data):
 		previousModel = self.MODEL
 		previousData = self.DATA
@@ -545,12 +558,6 @@ class Controller(QtCore.QObject):
 		else:
 			self.MODEL.layoutChanged.emit()
 	_updateRowsOnControllerDEPRECATED = _updateRowsOnController
-
-	def clear(self):
-		if self.DATA:
-			self._log.debug('%s - clear grid' % self._logName)
-			self.DATA.clear()
-			self.MODEL.clear()
 
 	def clearSelection(self, focusedOnly=False):
 		self._log.debug('%s - clear selection' % self._logName)

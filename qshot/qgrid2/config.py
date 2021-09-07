@@ -19,6 +19,7 @@ class CRASHY:
 	clearItems = True  # Empty all TreeItems, GroupItems, RootItem
 	trackItems = False
 	setGroupingCrash = False
+	fixClearMethod = True
 	deprecateInjectGrid = True
 
 	"""
