@@ -274,7 +274,7 @@ class _DragDropMixin(QtCore.QObject):
 				self.stopDrag()
 				return
 			indexes = [indexAt]
-			slected = [itemAt.sourceData]
+			slected = [itemAt.sourceData] # Gallery fail 2021-09-07
 		else:
 			indexes = self.getSelected()
 			slected = [x.sourcedata for x in indexes]

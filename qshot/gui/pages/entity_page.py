@@ -1002,7 +1002,7 @@ class EntityPage(object):
 			self.__dict__.setdefault('entityPageDialogs', {})
 			key = (args['entity_type'].lower(), self.project['code'])
 
-			if key not in self.entityPageDialogs:
+			if 1 or key not in self.entityPageDialogs:
 				import qshot.application
 				app = qshot.core.application.get_app_from_parent(self)
 				func = getattr(qshot.application.EntityWindow, args['entity_type'].lower())
@@ -1014,7 +1014,7 @@ class EntityPage(object):
 					hideOnClose=True,
 					width=900, height=1000,
 					exec_=False)
-				if args['guiMessage']:
+				if args.get('guiMessage'):
 					label = QtGui.QLabel(args['guiMessage'])
 					label.setStyleSheet('color:yellow;font-size:12px')
 					dlg.page.gui.page_layout.grid_mainLayout.insertWidget(0, label)

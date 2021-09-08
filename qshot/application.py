@@ -356,17 +356,17 @@ class EntityWindow(QtGui.QDialog):
 	@classmethod
 	def asset(cls, **kwargs):
 		from qshot.entities.project.page import project_page as page
-		cls.launch(page.Page, **kwargs)
+		return cls.launch(page.Page, **kwargs)
 
 	@classmethod
 	def project(cls, **kwargs):
 		from qshot.entities.project.page import project_page as page
-		cls.launch(page.Page, **kwargs)
+		return cls.launch(page.Page, **kwargs)
 
 	@classmethod
 	def asset(cls, **kwargs):
 		from qshot.entities.asset.page import asset_page as page
-		cls.launch(page.Page, **kwargs)
+		return cls.launch(page.Page, **kwargs)
 
 	@classmethod
 	def shot(cls, **kwargs):
@@ -376,7 +376,7 @@ class EntityWindow(QtGui.QDialog):
 	@classmethod
 	def slate(cls, **kwargs):
 		from qshot.entities.slate.page import slate_page as page
-		cls.launch(page.Page, **kwargs)
+		return cls.launch(page.Page, **kwargs)
 
 	@classmethod
 	def task(cls, exec_=True, **kwargs):
@@ -394,7 +394,6 @@ class EntityWindow(QtGui.QDialog):
 											   'icons/icons/clocks/pngaaa.com-329592.png').QIcon,
 							  **kwargs)
 		return instance
-		return instance
 
 	@classmethod
 	def work(cls, exec_=True, **kwargs):
@@ -410,12 +409,12 @@ class EntityWindow(QtGui.QDialog):
 	@classmethod
 	def user(cls, **kwargs):
 		from qshot.entities.user.page import user_page as page
-		cls.launch(page.Page, **kwargs)
+		return cls.launch(page.Page, **kwargs)
 
 	@classmethod
 	def candidate(cls, **kwargs):
 		from qshot.entities.candidate.page import candidate_page as page
-		cls.launch(page.Page, **kwargs)
+		return cls.launch(page.Page, **kwargs)
 
 	def currentPage(self):
 		return self.page

@@ -150,7 +150,8 @@ class EntityCommandsMenu(QtGui.QMenu):
 
 		qth.makeAction(self, 'Add Assets',
 					   lambda *x: parent.signal_command.emit('showAddEntitiesWindow',
-														 {'entity_type': 'Asset'}),
+														 {'entity_type': 'Asset',
+														  'guiMessage': 'Drag assets from this window and drop on the shot you want to add it to.\nSelect multiple shots and drop on top of one of them to assign the same assets to all'}),
                        qicons.actions.link.getQIcon())
 		if stop_motion:
 			self.addSeparator()
