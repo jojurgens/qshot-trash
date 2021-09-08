@@ -258,8 +258,8 @@ class DisplayData(_dataClass):
 		For missing rows, add them to sourceData if `insertNew` is True, or
 		raise ``qshot.exc.ArgumentError``. Matching is done on the id column'
 		"""
-		##if not secret:
-		##	qshot.RAISE_HELL('Dont call Rowdata.update directly')
+		if not secret:
+			qshot.RAISE_HELL('Dont call Rowdata.update directly')
 
 		# navigation helpers...
 		from .controller import Controller
@@ -297,7 +297,6 @@ class DisplayData(_dataClass):
 		if CRASHY.dataEmitLayoutChanged:
 			self.emitLayoutChanged.emit()
 		return newRows, existingRows
-	_dataUpdateRows = updateRows
 
 	_dataUpdateRows = lambda slf, *x, **xx: slf.updateRows(secret='skdjkdj', *x, **xx)
 

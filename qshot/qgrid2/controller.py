@@ -520,19 +520,29 @@ class Controller(QtCore.QObject):
 
 	def updateRows(self, rowData, insertNew=False,
 				   selectNewRows=True, scrollToNewRows=True, refreshModel=True,
-				   highlight=False, emitSelectionChanged=None, caller='', ):
+				   highlight=False, emitSelectionChanged=None, caller='', secret=None):
 		"""
 		Applies updated data from list of row data to corresponding grid rows.
 		Rows that aren't already displayed are inserted if ``insertNew` is True.
 		Only columns specified in each ``rowData`` entry are modified - the rest
 		are left untouched.
 		"""
+		if not secret:
+			qshot.RAISE_HELL('Dont call Rowdata.update directly')
+
+		# navigation helpers...
+		from .data import RowDataX, DisplayData
+		Controller.updateRows, Controller._gridUpdateRows
+		RowDataX.update, RowDataX._rowDataUpdate
+		DisplayData.updateRows, DisplayData._dataUpdateRows
+		# ..................................................
+
 		print('reloadRefactor updateRows')
 		# The row data passed here must be the complete data, so in order to
 		# fetch data from the database and add the results to an already
 		# populated grid, use GridLoader.load17(), which will do the actual
 		# database query and then passs the results to here
-		# FixMe: Clear cache
+		# FixMe: Clear cache -- FixMeMeMe - does it really have to be the complete data?
 		self._log.debug('updateRows (%i entities), caller: %s' % (len(rowData), caller))
 
 		if emitSelectionChanged is not None:
@@ -542,8 +552,8 @@ class Controller(QtCore.QObject):
 			rowData = [rowData]
 
 		if not self.DATA:
-			# Hmm... DisplayData isn't set when grid is empty - eg no filters
-			# matched - which causes problems when we add new rows
+			# Hmm... DisplayData isn't set when grid is empty - like when
+			# no filters matched - which causes problems when we add new rows
 			if not insertNew:
 				raise qshot.exc.ArgumentError('Found no matching rows to update'
 				                          '- try passing `insertNew=True`')
@@ -573,7 +583,7 @@ class Controller(QtCore.QObject):
 				self.viewManager.scrollToById(ids)
 		#if not newRows
 
-	_gridUpdateRows = updateRows
+	_gridUpdateRows = lambda slf, *x, **xx: slf.updateRows(secret='skdjkdj', *x, **xx)
 	assert qshot.constants.QGRID_UPDATEROWS
 
 	'''

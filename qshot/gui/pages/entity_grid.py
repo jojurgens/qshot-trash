@@ -179,7 +179,7 @@ class GridUpdater(object): # QGRID_UPDATEROWS: Renamed from GridInject
 		``api_task.create_or_update()``, which returns ``TaskEntity`` objects for
 		all tasks being updated, including those that have the same value already.
 		"""
-		# Seems this is only used when udating tasks rom Gallery image viewer
+		c.REFACTOR_THE_SHIT_OUT_OF_THIS
 		self._log.debug('_updateChildTasks')#; step/column %s/%s = %s (%s tasks)' % (step, column, value, len(tasks)))
 		if any([isinstance(t, dict) for t in tasks]):
 			raise TypeError('Expected TaskEntity')
@@ -191,7 +191,7 @@ class GridUpdater(object): # QGRID_UPDATEROWS: Renamed from GridInject
 		orphans = {}
 		# Update tasks that already exist on entities
 		for entity_id, newtask in tasks.items():
-			row = self.daddyGrid.DATA._find_one_row('id', entity_id)
+			row = self.daddyGrid.DATA.find('id', entity_id)[0]
 			tasklist = row[qshot.RELX+'tasks']
 			existing_task = [t for t in tasklist if t['id']==newtask['id']]
 			if existing_task:
@@ -212,8 +212,8 @@ class GridUpdater(object): # QGRID_UPDATEROWS: Renamed from GridInject
 		else:
 			row['_thumbnail'] = str(thumbnail)
 			row['thumbnail'] = thumbnail
-		print('reloadRefactor - updateThumbnail')
-		self.daddyGrid.updateRows([row], secret='20i2092')
+
+		self.daddyGrid._gridUpdateRows([row], secret='20i2092')
 		self.daddyGrid.VIEW.delegates['thumbnail']._loadedPixmaps.clear()
 		# reloadRefactor
 		"""

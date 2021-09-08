@@ -40,18 +40,18 @@ if __name__=='__main__':
 	def updateRows():
 		rows = []
 		for row in (grid.selectedData() or DATA):
-			rows.append({'id': row['id'], 'a': _now()})
+			rows.append({'id': row['id'], 'a': str(uuid.uuid1())})
 		grid._gridUpdateRows(rows)
 
 	def updateRows2(value):
 		rows = []
 		for row in (grid.selectedData() or DATA):
-			rows.append({'id': row['id'], 'b': value})
+			rows.append({'id': row['id'], 'b': str(uuid.uuid4())})
 		grid._gridUpdateRows(rows)
 
 	def addRow():
 		global COUNT
-		row = {'id': COUNT, 'a': 'new row - %s' % _now(), 'b': 'so new'}
+		row = {'id': COUNT, 'a': time.time(), 'b': 'new: '+str(uuid.uuid4())}
 		COUNT += 1
 		grid._gridUpdateRows([row], insertNew=True)
 

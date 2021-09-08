@@ -167,13 +167,13 @@ SLATE_LOCAL = 'local_shoot'
 SLATE_MOVED = 'moved'
 
 # Navigation helpers
-QGRID_UPDATEROWS = 1
+QGRID_UPDATEROWS = True
 TASK_OLDWORKED = 'worked'
 TASK_OLDREMAIN = 'remaining'
 TASK_WORKED = 'worked_total_days'
 TASK_REMAIN = 'remain_total_days'
 
-QGRID_UPDATEROWS = True
+REFACTOR_THE_SHIT_OUT_OF_THIS = 'come on, you can do it'
 
 
 # Cleaning up system for definining class and module overrides for Qgrid and pages
