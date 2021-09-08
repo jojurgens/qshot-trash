@@ -236,6 +236,9 @@ class GridUpdater(object): # QGRID_UPDATEROWS: Renamed from GridInject
 		Applies updated data on cells in one specific column, for example
 		task or version columns in shotlist.
 
+		2021: This is used in a lot of places, but should be replaced wih updateRows(),
+		which takes a list of changes
+
 		``key`` is name of column to be updated. ``data`` is dict ordered by
 		entity id,  with values to inject.
 		For example: ``key = 'shot_count';  data = {5087: 4, 5089: 0, 5106: 10}``
@@ -264,7 +267,6 @@ class GridUpdater(object): # QGRID_UPDATEROWS: Renamed from GridInject
 		for id, value in new_data.items():
 			dataNewStyle.append({'id': id, key: value})
 		self.daddyGrid.DATA._dataUpdateRows(dataNewStyle)
-		return
 
 	## # reloadRefactor - Deleted GridUpdater.__injectColumn2017_OLD_STYLE()
 	##  last seen in a74e5548fc3f0e7fb499d387faa53d1e68632af3 - last changed May 2018

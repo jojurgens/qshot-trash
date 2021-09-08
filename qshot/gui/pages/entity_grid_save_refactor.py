@@ -14,7 +14,7 @@ from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.core
 import qshot.gui.readers as rd
-from entity_grid import PageGrid, GridInject
+from . import entity_grid
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)

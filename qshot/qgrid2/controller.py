@@ -519,16 +519,18 @@ class Controller(QtCore.QObject):
 			self.viewManager._setDebugToolTip()
 
 	def updateRows(self, rowData, insertNew=False,
-				   selectNewRows=True, scrollToNewRows=True, refreshModel=True,
+				   selectNewRows=True, scrollToNewRows=True,
 				   highlight=False, emitSelectionChanged=None, caller='', secret=None):
 		"""
-		Applies updated data from list of row data to corresponding grid rows.
+		Applies values from list of row data to corresponding grid rows.
 		Rows that aren't already displayed are inserted if ``insertNew` is True.
 		Only columns specified in each ``rowData`` entry are modified - the rest
 		are left untouched.
 		"""
 		if not secret:
 			qshot.RAISE_HELL('Dont call Rowdata.update directly')
+		if emitSelectionChanged is not None:
+			qshot.RAISE_HELL('pkay this is used')
 
 		# navigation helpers...
 		from .data import RowDataX, DisplayData
@@ -556,15 +558,15 @@ class Controller(QtCore.QObject):
 			# no filters matched - which causes problems when we add new rows
 			if not insertNew:
 				raise qshot.exc.ArgumentError('Found no matching rows to update'
-				                          '- try passing `insertNew=True`')
+											  '- try passing `insertNew=True`')
 			else:
 				self.load(rowData)
 				return
 
 		#currentSelection = [x['id'] for x in self.selectedData()]
 		newRows, existingRows = self.DATA._dataUpdateRows(rowData, insertNew=insertNew)
-
-		if refreshModel:
+##		modelEmit = True
+		if newRows and CRASHY.refreshModelAfterUpdate:
 			# Force a reload of the grid model. We kind'a don't need to do this,
 			# but might get issues with sorting and grouping otherwise
 			self._onDisplayDataBuilt(self.DATA)
@@ -572,10 +574,6 @@ class Controller(QtCore.QObject):
 			self.MODEL.layoutChanged.emit()
 
 		if newRows:
-			# Force a reload of the grid model. We kind'a don't need to do this,
-			# but might get issues with sorting and grouping otherwise
-			self._onDisplayDataBuilt(self.DATA)
-
 			ids = [x['id'] for x in newRows]
 			if selectNewRows:
 				self.viewManager.selectRowsById(ids, emitSelectionChanged) # highlight, highlightColor
@@ -600,7 +598,7 @@ class Controller(QtCore.QObject):
 				raise qshot.exc.ArgumentError('Found no matching rows to update'
 				                          '- try passing `insertNew=True`')
 			else:
-				self.load(rows)
+				self._loadGrid(rows)
 				return
 		new, updated = self.DATA._dataUpdateRows(rows, insertNew)
 		# For rows that exist in grid, inject passed data into each row's source data.

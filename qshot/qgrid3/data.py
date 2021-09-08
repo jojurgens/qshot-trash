@@ -334,4 +334,3 @@ class DisplayData(_dataClass):
 			raise Exception('Found no rows matching criteria') # fastgrid always raise
 		return rows[0]
 	_find_one_row = lambda slf, k, v: slf.find_one(k, v)
-
