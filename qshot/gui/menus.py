@@ -1280,12 +1280,12 @@ class ExportMenu(QtGui.QMenu):
 		if entity_type in ('Shot', 'Version'):
 			makeAction(self, **actions[c.EXPORT_MOV])
 			if entity_type == 'Shot':
-				qubeMovMenu = QtGui.QMenu(self)
-				qubeMovMenu.setTitle('Export Movie (old Qube crap)')
-				qubeMovMenu.setIcon(qicons.apps.qube.QIcon)
-				self.addMenu(qubeMovMenu)
-				makeAction(qubeMovMenu, **actions[c.EXPORT_QUBE_MOV_ALL])
-				makeAction(qubeMovMenu, **actions[c.EXPORT_QUBE_MOV_SELECTED])
+				#qubeMovMenu = QtGui.QMenu(self)
+				#qubeMovMenu.setTitle('Export Movie (old Qube crap)')
+				#qubeMovMenu.setIcon(qicons.apps.qube.QIcon)
+				#self.addMenu(qubeMovMenu)
+				#makeAction(qubeMovMenu, **actions[c.EXPORT_QUBE_MOV_ALL])
+				#makeAction(qubeMovMenu, **actions[c.EXPORT_QUBE_MOV_SELECTED])
 
 				self.addSeparator()
 				makeAction(self, **actions[c.EXPORT_EDL])
