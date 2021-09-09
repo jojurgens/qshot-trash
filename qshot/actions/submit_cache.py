@@ -37,6 +37,9 @@ class Dialog(QtGui.QDialog):
 
 		if self._projectname=='rekorden': # dbconfig - Karijord request
 			self._checkBoxState['runup'] = True
+		if self._projectname=='rekorden': # dbconfig
+			# Karijord hack - isnt this the same as above?
+			self.ui.w_runup.setChecked(True)
 
 		for name in FLAGS:
 			if name=='assets':
@@ -45,18 +48,7 @@ class Dialog(QtGui.QDialog):
 				cb = getattr(self.ui, 'w_'+name)
 				cb.setChecked(self._checkBoxState.get(name, False))
 				cb.clicked.connect(self._build_command)
-		self.ui.w_beta.clicked.connect(self._build_command)
-		self.ui.w_beta.setChecked(self._checkBoxState.get('dev', False))
-
-		if self._projectname=='rekorden': # dbconfig
-			# Karijord hack
-			self.ui.w_runup.setChecked(True)
-		commands = self._build_command()
-
-		#for k in FLAGS:
-		#	self.ui.__dict__['w_'+k].clicked.connect(self._build_command)
-		#sself.ui.w_beta.clicked.connect(self._build_command)
-		#sself.ui.w_beta.setChecked(self._checkBoxState.get('dev'))
+		self.ui.w_qcache_version.currentIndexChanged.connect(self._build_command)
 
 		self._build_command()
 
@@ -78,15 +70,15 @@ class Dialog(QtGui.QDialog):
 	def _build_command(self):
 		options = self.getOptions()
 		self._saveCheckBoxState()
-		commands = _build_command(self._projectname, self._shitBalls, options,
-								  self._env, dev=self.ui.w_beta.isChecked())
+		commands = _build_command(self._projectname, self._shitBalls,
+								  options, self._env, self.ui.w_qcache_version.currentText())
 		#commandstrs = [cmd.replace('.py', '.py\n') for cmd in commands]
 		self.ui.scenePath.setPlainText('\n\n'.join(commands))
 		return commands
 
-	def _saveCheckBoxState(self):
+	def _saveCheckBoxState(self): # not implemented
 		self.__class__._checkBoxState = self.getOptions()
-		self._checkBoxState['dev'] = self.ui.w_beta.isChecked()
+		#self._checkBoxState['dev'] = self.ui.w_beta.isChecked()
 
 def submit_cache(entities, options=None, widget=None, show_dialog=True, env=None):
 	"""
@@ -142,15 +134,14 @@ def submit_cache(entities, options=None, widget=None, show_dialog=True, env=None
 	qshot.core.support.Environment.restore()
 
 
-def _build_command(projectname, shitBalls, options, env, dev=False):
+def _build_command(projectname, shitBalls, options, env, qcache_version):
 	flags = [x for x in FLAGS if options.get(x) and x!='assets']
 	argstring = '--' + (' --'.join(flags)) if flags else ''
 
 	commands = []
 	for scenePath, shots in sorted(shitBalls.items()):
-		if dev:
-			env = env.copy()
-			env['QCACHE_VERSION'] = '1.8.0'
+		env = env.copy()
+		env['QCACHE_VERSION'] = qcache_version
 		submitscript = (r'{MAIN_SCRIPTDIR}\qcache\qcache-{QCACHE_VERSION}'
 						r'\qcache\submit\submit_cache_to_qube.py').format(**env)
 		#submitscript = "S:\pipeline\qscripts\qcache\qcache_1.6.2\scripts\submit_cache.py"
@@ -164,7 +155,7 @@ def _build_command(projectname, shitBalls, options, env, dev=False):
 		else:
 			assets = ''
 		cmd = [r'c:\python27\python.exe {submitscript}',
-			   (' --projectname "{project}"' if dev else ''),
+			   (' --projectname "{project}"' if qcache_version != '1.7.6' else ''),
 			   ' --shots "{shots}"',
 			   ' --animfile "{scene}"',
 			   ' {flags}{assets}']
@@ -174,7 +165,7 @@ def _build_command(projectname, shitBalls, options, env, dev=False):
 								   flags = argstring,
 								   scene = scenePath,
 								   assets = assets)
-		if dev:
+		if qcache_version != '1.7.6':
 			cmd += ' --bootstrap'
 		commands.append(str(cmd))
 	return commands

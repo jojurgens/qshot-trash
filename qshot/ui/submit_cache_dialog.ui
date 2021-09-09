@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>576</width>
+    <width>653</width>
     <height>245</height>
    </rect>
   </property>
@@ -58,14 +58,46 @@
       <number>15</number>
      </property>
      <item>
-      <widget class="QCheckBox" name="w_beta">
-       <property name="styleSheet">
-        <string notr="true">color:grey</string>
+      <layout class="QHBoxLayout" name="horizontalLayout_3">
+       <property name="spacing">
+        <number>3</number>
        </property>
-       <property name="text">
-        <string>Beta</string>
-       </property>
-      </widget>
+       <item>
+        <widget class="QLabel" name="label_3">
+         <property name="toolTip">
+          <string/>
+         </property>
+         <property name="text">
+          <string>QCache:</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QComboBox" name="w_qcache_version">
+         <property name="toolTip">
+          <string/>
+         </property>
+         <property name="currentIndex">
+          <number>1</number>
+         </property>
+         <item>
+          <property name="text">
+           <string>1.7.6</string>
+          </property>
+         </item>
+         <item>
+          <property name="text">
+           <string>1.8.0</string>
+          </property>
+         </item>
+         <item>
+          <property name="text">
+           <string>1.8.1</string>
+          </property>
+         </item>
+        </widget>
+       </item>
+      </layout>
      </item>
      <item>
       <spacer name="horizontalSpacer">
