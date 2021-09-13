@@ -94,7 +94,7 @@ class SubmitDialog(QtGui.QDialog):
 
 		self.bbox.accepted.connect(self.accept)
 		self.bbox.rejected.connect(self.reject)
-		self.outWidget.fileNameEdit.setFocus(True)
+		self.outWidget.fileNameEdit.setFocus()
 
 	def _setRunWhereOption(self):
 		if self.rb_local.isChecked():

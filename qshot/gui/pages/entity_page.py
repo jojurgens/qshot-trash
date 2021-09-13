@@ -1002,7 +1002,7 @@ class EntityPage(object):
 			self.__dict__.setdefault('entityPageDialogs', {})
 			key = (args['entity_type'].lower(), self.project['code'])
 
-			if 1 or key not in self.entityPageDialogs:
+			if key not in self.entityPageDialogs:
 				import qshot.application
 				app = qshot.core.application.get_app_from_parent(self)
 				func = getattr(qshot.application.EntityWindow, args['entity_type'].lower())

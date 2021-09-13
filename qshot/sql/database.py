@@ -115,20 +115,6 @@ class DatabaseConfig(object):
 			self._db_name = DATABASE_SETTINGS['db_name']
 
 			if _TESTDB_ARG or (self._use_test_db() and not _DATABASE_URL):
-				# Qvisten test machine
-				##self._mysql_hostname = 'localhost'
-				##self._mysql_user = 'root'
-				##self._mysql_password = 'a'
-				##self._mysql_port = 3306
-
-				# HK test machine
-				##self._mysql_hostname = '10.1.0.49'
-				##self._mysql_user = 'root'
-				##self._mysql_password = 'WoZZ3mnqY7wtOoOI8viv'
-				##self._mysql_port = 3306
-				##self._db_name = 'qshot4_migration'
-
-				# HK real database (we hope)
 				self.test_db = True
 				self._mysql_hostname = '10.1.0.42'
 				self._mysql_user = 'qshot_user'
