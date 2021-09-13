@@ -6,7 +6,7 @@ import os, sys, socket, time, datetime, argparse as _argparse
 #   old: 2.7.10b , maya: 3.0-Maya-beta18e
 #   qdebug: 1.1.0, qpath: 0.9.1, qtemplates: 0.9.4, qtray: 3.0.13
 
-__version__ = '3.4.5f'
+__version__ = '3.4.5g'
 __detailed_version__ = __version__ # backwards compatibility hack
 __doc_version__ = '3.0-beta52a'
 
