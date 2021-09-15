@@ -10,6 +10,7 @@ import qshot.actions.open_dir as opendir_actions
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
+import qshot.qt.qtwidgets2 as qtw
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
@@ -477,6 +478,51 @@ def rename_shots(daddy, daddyWidget=None):
 		#QtGui.QMessageBox.information(daddyWidget, 'Happy sucker',
 		#                              ('Renamed/renumbered shots.'))
 		daddy.signal_reloadData.emit()
+
+
+
+
+
+def apply_shot_lengths(parent, shots, callback = None):
+	from qshot.editorial import tools
+	msg = ("This will set new in/out points on the shots\n"
+		   "in the current sequence, based on the 'Frames'\n"
+		   "value on each selected shot.")
+
+	class Dialog(QtGui.QDialog):
+
+		def __init__(self, parent, shots):
+			super(Dialog, self).__init__(parent)
+			self.shots = shots
+			with qtw.VBoxLayout(self) as lay:
+				self.setLayout(lay)
+				qtw.Label(msg)
+				with qtw.HBoxLayout():
+					qtw.Label('Start Frame', self)
+					self.startFrame = qtw.SpinBox(self, minimum=0, maximum=99999, value=shots[0]['cut_in'] or 0, valueChanged=self.refreshPreview)
+				self.preview = qtw.TextBrowser(self)
+			self.buttonBox = QtGui.QDialogButtonBox(self)
+			self.buttonBox.setStandardButtons(QtGui.QDialogButtonBox.Ok | QtGui.QDialogButtonBox.Cancel)
+			self.buttonBox.accepted.connect(self.accept)
+			self.buttonBox.rejected.connect(self.reject)
+			lay.addWidget(self.buttonBox)
+			self.refreshPreview()
+
+		def refreshPreview(self, *x):
+			reload(tools)
+			text = tools.apply_shot_lengths(self.startFrame.value(), self.shots, preview=True)
+			self.preview.setPlainText(text)
+
+		def accept(self):
+			self.hide()
+			reload(tools)
+			changes = tools.apply_shot_lengths(self.startFrame.value(), self.shots, preview=False)
+			if callback:
+				callback()
+			super(Dialog, self).accept()
+
+	dlg = Dialog(parent, shots)
+	dlg.show()
 
 
 def addAssets(page, targetRow, selectedRows, addEntities):
