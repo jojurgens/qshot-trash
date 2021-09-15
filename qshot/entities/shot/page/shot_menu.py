@@ -13,6 +13,7 @@ from qshot import Path
 QtCore, QtGui = Qc, Qu
 
 import qshot.icons2 as qicons
+import qshot.qt.spyder.icon_manager as ima
 from qshot.qt.qthelpers import makeAction
 import qshot.config as CONFIG
 import qshot.gui.menus
@@ -115,21 +116,32 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def addActions_editShot(self):
 		editMenu = QtGui.QMenu(self)
 		editMenu.setTitle('Edit Shots')
+		editMenu.setIcon(ima.icon2('fa.pencil'))
 		self.addAction(editMenu.menuAction())
 		makeAction(editMenu, 'Move Selected to Sequence...',
-	               lambda: shot_actions.move_to_sequence(self),
-	               qicons.view.stack_123.getQIcon())
+				       lambda : shot_actions.move_to_sequence(self),
+				       qicons.view.stack_123.getQIcon())
 		makeAction(editMenu, 'Set Sequence Prefix...',
-	               lambda: shot_actions.set_sequence_prefix(self),
-	               qicons.view.stack_123.getQIcon())
+				       lambda : shot_actions.set_sequence_prefix(self),
+				       qicons.view.stack_123.getQIcon())
 		makeAction(editMenu, 'Renumber Shots...',
-	               lambda: shot_actions.rename_shots(self),
-	               qicons.view.stack_123.getQIcon())
+				       lambda : shot_actions.rename_shots(self),
+				       qicons.view.stack_123.getQIcon())
 		editMenu.addSeparator()
 
-		makeAction(editMenu, 'Create Subshots...',
-	               lambda: shot_actions.create_subshots(self, self.firstEntity),
-	               qicons.shotgun.Shot_duplicate.getQIcon())
+
+		#makeAction(editMenu, 'Create Subshots...',
+	    #           lambda: shot_actions.create_subshots(self, self.firstEntity),
+	    #           qicons.shotgun.Shot_duplicate.getQIcon())
+
+
+		def apply_shot_lengths(*x):
+			reload(shot_actions)
+			shot_actions.apply_shot_lengths(self, self.selectedEntities(), self.signal_reloadData.emit)
+
+		makeAction(editMenu, 'Apply Shot Lengths...',
+		           lambda : apply_shot_lengths(self.APP_HACK.window),
+		           qicons.qshot.shot_length_change.getQIcon())
 
 		makeAction(editMenu, 'Split Shot...',
 	               lambda: shot_actions.split_shot(self, self.firstEntity),
