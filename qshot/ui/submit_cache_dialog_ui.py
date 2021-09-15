@@ -19,7 +19,7 @@ class Ui_Dialog(object):
 
 	def setupUi(self, Dialog):
 		Dialog.setObjectName(_fromUtf8("Dialog"))
-		Dialog.resize(576, 245)
+		Dialog.resize(653, 245)
 
 		self.verticalLayout = QtGui.QVBoxLayout(Dialog)
 		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
@@ -50,10 +50,23 @@ class Ui_Dialog(object):
 		self.horizontalLayout.setSpacing(15)
 		self.horizontalLayout.setObjectName(_fromUtf8("horizontalLayout"))
 
-		self.w_beta = QtGui.QCheckBox(Dialog)
-		self.w_beta.setStyleSheet(_fromUtf8("color:grey"))
-		self.w_beta.setObjectName(_fromUtf8("w_beta"))
-		self.horizontalLayout.addWidget(self.w_beta)
+		self.horizontalLayout_3 = QtGui.QHBoxLayout()
+		self.horizontalLayout_3.setSpacing(3)
+		self.horizontalLayout_3.setObjectName(_fromUtf8("horizontalLayout_3"))
+
+		self.label_3 = QtGui.QLabel(Dialog)
+		self.label_3.setToolTip(_fromUtf8(""))
+		self.label_3.setObjectName(_fromUtf8("label_3"))
+		self.horizontalLayout_3.addWidget(self.label_3)
+
+		self.w_qcache_version = QtGui.QComboBox(Dialog)
+		self.w_qcache_version.setToolTip(_fromUtf8(""))
+		self.w_qcache_version.setObjectName(_fromUtf8("w_qcache_version"))
+		self.w_qcache_version.addItem(_fromUtf8(""))
+		self.w_qcache_version.addItem(_fromUtf8(""))
+		self.w_qcache_version.addItem(_fromUtf8(""))
+		self.horizontalLayout_3.addWidget(self.w_qcache_version)
+		self.horizontalLayout.addLayout(self.horizontalLayout_3)
 
 		spacerItem = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout.addItem(spacerItem)
@@ -83,6 +96,7 @@ class Ui_Dialog(object):
 		self.verticalLayout.addLayout(self.horizontalLayout)
 
 		self.retranslateUi(Dialog)
+		self.w_qcache_version.setCurrentIndex(1)
 		QtCore.QObject.connect(self.buttonBox, QtCore.SIGNAL(_fromUtf8("accepted()")), Dialog.accept)
 		QtCore.QObject.connect(self.buttonBox, QtCore.SIGNAL(_fromUtf8("rejected()")), Dialog.reject)
 		QtCore.QMetaObject.connectSlotsByName(Dialog)
@@ -93,7 +107,10 @@ class Ui_Dialog(object):
 		self.label_2.setText(_translate("Dialog", "Assets", None))
 		self.w_assets.setToolTip(_translate("Dialog", "Comma separated list of assets", None))
 		self.w_assets.setStatusTip(_translate("Dialog", "Comma separated list of assets", None))
-		self.w_beta.setText(_translate("Dialog", "Beta", None))
+		self.label_3.setText(_translate("Dialog", "QCache:", None))
+		self.w_qcache_version.setItemText(0, _translate("Dialog", "1.7.6", None))
+		self.w_qcache_version.setItemText(1, _translate("Dialog", "1.8.0", None))
+		self.w_qcache_version.setItemText(2, _translate("Dialog", "1.8.1", None))
 		self.w_runup.setText(_translate("Dialog", "Manual RunUp", None))
 		self.w_groom.setText(_translate("Dialog", "Groom", None))
 		self.w_cache.setText(_translate("Dialog", "Cache", None))
