@@ -137,6 +137,10 @@ import os
 import sys
 import gc
 import logging
+if '2022' in sys.executable:
+    # The Maya 2022 Python 2 distribution does not include the complete 
+    # compiler package, for some absurd reason
+    sys.path.insert(1, r'S:\pipeline\qscripts\vendor3\maya\compiler-maya2022')
 import compiler
 import fnmatch
 from types import UnboundMethodType, FunctionType, ClassType

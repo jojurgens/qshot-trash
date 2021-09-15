@@ -1391,7 +1391,7 @@ class _FileOperations(object):
 		'''Same as `copy``, except it takes the target directory as argument;
 		excluding the file name.'''
 		destination = destination_dir + '/' + self.name
-		if qshot.DEV:
+		if 'dev' in __file__:
 			if destination_dir.name == self.name and '.' in self.name and self.isfile():
 				raise Exception("Cannot copy a file into a folder with the same name as the file itself. Use 'Path.copy()' to do this.")
 

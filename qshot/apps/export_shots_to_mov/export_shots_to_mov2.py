@@ -67,6 +67,7 @@ SAVE_ACTIVITY = False
 _OPTIONS = {'audio_offset': 0,
             'format': FORMAT,
             #'fullscreen': False,
+            'prioritize_mov': False,
             'play_audio': True,
             'playback_range': {},
             'max_width': 1920,

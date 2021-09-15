@@ -325,8 +325,10 @@ class Combo(QtGui.QComboBox, Base):
 		#	self.currentIndexChanged.connect(currentIndexChanged)
 
 		if items:
+			self.blockSignals(True)
 			for item in items:
 				self.addItem(item)
+		self.blockSignals(False)		
 
 
 class PushButton(QtGui.QPushButton, Base):

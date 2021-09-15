@@ -1014,7 +1014,7 @@ class EntityPage(object):
 					hideOnClose=True,
 					width=900, height=1000,
 					exec_=False)
-				if args['guiMessage']:
+				if args.get('guiMessage'):
 					label = QtGui.QLabel(args['guiMessage'])
 					label.setStyleSheet('color:yellow;font-size:12px')
 					dlg.page.gui.page_layout.grid_mainLayout.insertWidget(0, label)
