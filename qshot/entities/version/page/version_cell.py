@@ -287,7 +287,7 @@ def dataSetter_playblast(x, xx, xxx, rowDataX):
 		return data
 
 
-def dataSetter_versionMetaData(x, xx, xxx, rowDataX):
+def dataSetter_versionMetaData(x, xx, colConfigX, rowDataX):
 	data = _extract_metadata(rowDataX)
 	if not data:
 		return qgrid_columns.EMPTY_CELL

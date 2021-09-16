@@ -5,6 +5,18 @@ Now with new and better bugs
 
 Qshot 3.4.5
 ----------------------
+* Editorial: apply_shot_lengths()
+* Submit cache: Combo for selecting QCache version (dev)
+* qgrid3/grouping2:
+  - Delete previous model properly when clearing grid. Possibly fixes a lot of crashes
+  - Cleanup grouping menu
+  - Validate and clean saved grouping prefs
+  - Separate flat store and grouped store
+  - All grouping refreshes go through Controller.load()
+
+
+Qshot 3.4.5
+----------------------
 
 Fixed a LOT of QGrid crashineess - mainly related to not clearing model properly
 
