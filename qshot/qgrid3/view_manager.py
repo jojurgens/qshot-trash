@@ -1,0 +1,291 @@
+from __future__ import print_function, absolute_import
+
+__all__ = ['ViewManager']
+
+import os, time
+import warnings
+import qshot
+from qshot.qt import QtGui, QtCore
+from qshot import loggers
+from . import view as _qgrid_view
+from . import methods as _qgrid_methods
+from . config import CRASHY
+
+
+_icons = os.path.dirname(__file__) + '/ui/icons/'
+
+class ViewManager(object):
+	_log = loggers.getLogger(__name__)
+
+	def __init__(self, parent,
+	             globalGridOptions2018 = None,
+	             classes=None,
+	             controller = None,
+	             model = None,
+	             sortBy = '',
+	             groupBy = '',
+	             gridConfig = None,
+	             setupLayout = True,
+	             initialView = 'gridView',
+	             parentName2018 = '',
+	             **kwargs):
+		self._log.nag('')
+
+		self._parent = parent
+		self._globalGridOptions2018 = globalGridOptions2018
+		self.classes = classes
+		self.controller = controller
+		self.gridConfig = gridConfig
+		self.which = ''
+		self.GROUPINGCOCK = None
+		self.currentView = None
+		self._parentName2018 = parentName2018
+
+		self.setupTreeViews()
+		if setupLayout:
+			self.setupLayout(parent)
+		self.setLayout(initialView)
+
+	def views(self):
+		self._log.nag('')
+		return self.gridView, self.boxView
+
+	def setupTreeViews(self):
+		self._log.debug('')
+		args = {
+			'parent': self._parent,
+			'controller': self.controller,
+			'classes': self.classes,
+			'model': self.controller.MODEL,
+		    'gridConfig': self.gridConfig
+		    }
+		klass = self.classes['View']
+		self.gridView = klass(objectName2018=self._parentName2018+'/TrView', **args)
+
+		self.controller.MODEL.initialLoad = False
+		self.gridView._updateThumbnailSize()
+
+		self.boxView = _qgrid_view.ListView(objectName2018=self._parentName2018+'/LstView', **args)
+		self.boxView.setModel(self.controller.MODEL)
+
+	def parent(self):
+		return self._parent
+
+	def updateViews(self, model, groupBy='', sortBy='', sort=True, **kwargs):
+		self._log.debug('')
+		model.settingModel = True
+		self.gridView.setModel(model)
+		self.boxView.setModel(model)
+		del(model.settingModel)
+
+	def clear(self, clear_model=False):
+		qshot.RAISE_HELL("ViewManager.clear()")
+		if clear_model:
+			self.controller.clear()
+		else:
+			# clear each view. This preserves the model data. Not sure why we would
+			# want that but hey. Maybe we shouldn't clear the model at all.
+			# Test that later
+			self.gridView.clear()
+			self.boxView.clear()
+
+	def setupLayout(self, parent):
+		self._log.nag('')
+		self.mainLayout = QtGui.QVBoxLayout()
+		self.mainLayout.setContentsMargins(0, 0, 0, 0) # left top right bottom
+		self.mainLayout.setSpacing(6)
+
+		self.verticalLayout = QtGui.QVBoxLayout()
+		self.verticalLayout.setContentsMargins(0, 0, 0, 0)
+		self.verticalLayout.setSpacing(0)
+		self.verticalLayout.addWidget(self.gridView)
+		self.verticalLayout.addWidget(self.boxView)
+		self.mainLayout.addLayout(self.verticalLayout)
+
+		# bottom limit warning label
+		self.bottomBar = QtGui.QWidget(self._parent)
+		self.bottomBar.setMaximumHeight(25)
+
+		l = QtGui.QHBoxLayout(self.bottomBar)
+		l.setMargin(0)
+
+		l.addItem(QtGui.QSpacerItem(1, 2, QtGui.QSizePolicy.Expanding,
+		                            QtGui.QSizePolicy.Minimum))
+
+		# bottom bar for grids - not in use, except on Task page (I think)
+		self.bottomLabel = QtGui.QLabel('')
+		if self.bottomLabel:
+			self.bottomLabel.setOpenExternalLinks(False)
+			self.bottomLabel.setStyleSheet('color: rgb(180,180,180);')
+			l.addWidget(self.bottomLabel)
+			self.bottomBar.setContentsMargins(0, 5, 20, 0)
+
+			self.bottomLabel.linkActivated.connect(
+			    lambda: self.controller.signal_reload_no_limit_for_fucks_sake.emit())
+
+			self.verticalLayout.addWidget(self.bottomBar)
+			self.bottomBar.hide()
+
+		return self.mainLayout
+
+	def setLayout(self, which):
+		self._log.nag('')
+		which = which or 'gridView'
+
+		if which==self.which:
+			if which=='gridView':
+				self.currentView = self.gridView
+			elif which in ('boxView', 'cardView'):
+				self.currentView = self.boxView
+			return
+
+		self.which = which
+		self.currentViewType = which
+
+		if which=='gridView':
+			if self.gridView.parent():
+				# Stop widget from popping up for a brief moment during
+				# gui build, before it has been parented
+				self.gridView.setVisible(True)
+			self.boxView.setVisible(False)
+			self.currentView = self.gridView
+
+			if hasattr(self, 'toolbar'):
+				self.toolbar.columnVisButton.setEnabled(True)
+				self.toolbar.groupingButton.setEnabled(True)
+			if hasattr(self, '_treeViewGrouping'):
+				self.controller.setGroupingNEW(self._treeViewGrouping)
+				del self._treeViewGrouping
+
+		elif which in ('boxView', 'cardView'):
+			self.controller.MODEL.groupable = False
+
+			self.gridView.setVisible(False)
+			if self.boxView.parent():
+				# Stop widget from popping up for a brief moment during
+				# gui build, before it has been parented
+				self.boxView.setVisible(True)
+			self.currentView = self.boxView
+
+			self.boxView.delegate.FISKEFEST = which=='cardView'
+
+			if hasattr(self, 'toolbar'):
+				self.toolbar.columnVisButton.setEnabled(False)
+				self.toolbar.groupingButton.setEnabled(False)
+
+			# TODO: update view totally, don't crash with persistent model pain?
+			grouping = self.controller.gridGrouping()
+			if grouping:
+				self.controller.MODEL.clear(emitLayoutChanged=False)
+				self.controller.MODEL.modelGroupBy2 = None
+				self.controller.MODEL.setupModelData(caller='ViewManager.setLayout')
+				self._treeViewGrouping = grouping
+
+	def view(self): return self.controller.VIEW
+	def data(self): return self.controller.DATA
+	def model(self): return self.controller.MODEL
+	def columns(self): return self.controller.COLUMNS
+
+	def setThumbSize(self, size):
+		self._log.debug('')
+		self.boxView.setThumbSize(size)
+
+	def connect(self, signalName, callback):
+		self._log.debug('')
+		for view in self.views():
+			if hasattr(view, signalName):
+				getattr(view, signalName).connect(callback)
+
+	def __view_commands():pass
+
+	def getSelected(self):
+		return self.currentView.getSelected()
+
+	def getIndexes(self):
+		return self.currentView.getIndexes()
+
+	def getSelectedIndexes(self):
+		return self.currentView.getSelectedIndexes()
+
+	def setAcceptDrops(self, *x):
+		[v.setAcceptDrops(*x) for v in self.views()]
+
+	def setSelectionMode(self, mode):
+		[v.setSelectionMode(mode) for v in self.views()]
+
+	def selectRows(self, *args, **kwargs):
+		"""Select rows by index or row number"""
+		self.currentView.selectRows(*args, **kwargs)
+
+	def selectRowsById(self, ids, emitSelectionChanged=False,
+					   highlight = None, # not implemented
+					   highlightColor = None, # not implemented
+					   *barf,  **swallow):
+		# TODO 2020: Clean this, make a generic function to get indexes in groups; make recursive
+		if barf:
+			qshot.RAISE_HELL('wrong arguments to selectRowsById')
+		if swallow:
+			qshot.RAISE_HELL('wrong arguments to selectRowsById')
+			emitSelectionChanged = swallow['emit_selection_changed']
+		if isinstance(ids, (int, long)):
+			ids = [ids]
+		model = self.currentView.model()
+		indexes = []
+		if not all([isinstance(x, QtCore.QModelIndex) for x in ids]):
+			allIndexes = _qgrid_methods.getViewIndexes(self.currentView, caller='ViewManager.selectRowsById')
+			for index in allIndexes:
+				item = index.internalPointer()
+				if item.isGroupingRow:
+					for i in range(model.rowCount(index)):
+						childIndex = index.child(i, 0)
+						childItem = childIndex.internalPointer()
+						if childItem.isGroupingRow:
+							print('selectRowsById: Multi grouping not implemented')
+						elif childItem.sourceData['id'] in ids:
+							indexes.append(childIndex)
+				elif item.sourceData['id'] in ids:
+					indexes.append(index)
+		else:
+			indexes = ids
+		_qgrid_methods.selectIndexes(self.currentView, indexes,
+		                             blockSignals=not emitSelectionChanged)
+	# reloadRefactor
+	def scrollToById(self, ids):
+		assert qshot.constants.QGRID_UPDATEROWS
+		#self._log.debug('%s - Scroll to id %s' % (self.__name__, ids))
+		if isinstance(ids, (int, long)):
+			ids = [ids]
+		scrollToIndex = None
+		# todo: try to do this on first AND last row
+		# todo: Have a Controller.ensureVisible() method
+		#if self.currentViewType!='gridView':
+		#
+		#	return
+		#else:
+		# fixme: test if this works with BoxView
+		view = self.currentView
+		for index in view.getIndexes('PageGrid.scrollToById'): # index = self.view2().getIndexes()[0]
+			item = index.internalPointer()
+			if item.isGroupingRow:
+				continue
+			id = item.itemRowSourceData['id']
+			if id==ids[0]:
+				scrollToIndex = index
+				break
+		if scrollToIndex:
+			view.scrollTo(scrollToIndex, QtGui.QAbstractItemView.EnsureVisible)
+
+
+	def selectRowsByKey(self, key, values, blockSignals=False):
+		_qgrid_methods.selectRows(self, key, values, blockSignals)
+
+	def selectAll(self):
+		self.currentView.selectAll()
+
+	def clearSelection(self):
+		if not focusedOnly or self.currentView.hasFocus():
+			self.currentView.clearSelection()
+
+	def blockSignals(self, state):
+		self.gridView.blockSignals(state)
+		self.boxView.blockSignals(state)

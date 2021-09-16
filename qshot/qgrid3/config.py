@@ -1,0 +1,137 @@
+
+from __future__ import print_function, absolute_import
+
+class CRASHY:
+	dataIsQObject = False
+	dataEmitLayoutChanged = False if dataIsQObject else False
+
+	buildModel_deleteLater = False
+	buildData_deleteLater = False #if dataIsQObject else False
+	buildModel_emitLayoutChanged = False
+
+	setOnData_controller              = False
+	setOnData_requestRefreshCallback  = False
+	setOnData_gridConfig              = False
+
+	clearData = False   # Empty previous DisplayData
+	clearModel = True  # Empty previous TreeModel
+	clearStore = True  # Empty previous TreeModel.store
+	clearItems = True  # Empty all TreeItems, GroupItems, RootItem
+	trackItems = False
+	fixClearMethod = True
+	setGroupingCrash = False
+	fixClearMethod = True
+	deprecateInjectGrid = True
+	refreshModelAfterUpdate = True
+
+	"""
+	abortWhenModelDestroyed: The controller will empty previous model and
+	delete the objects when replacing the model on views. By then aborting any
+	call to model.index() and model parent() on the previous model instance, we
+	can probably avoid a problem that's been causing crashes and errors for
+	several years - where various model methods continue being called on the
+	previous model even though it has been deleted.
+	"""
+	abortWhenModelDestroyed = True
+
+	"""pysideThumbScaleFix - avoid a lot of crashes from PySide2"""
+	pysideThumbScaleFix = True
+
+	emitLessSelectionData = True
+	disableMousePressSignalsFromView = False
+
+	separateFlatAndGroupStore = True
+
+from qshot.qt import QtGui, Qt, QT_VERSION # temp
+import qshot.icons2 as qicons
+
+THUMBNAIL_CONFIG = {
+    'thread':      True,
+    'mouseDown':   False,
+    'scrollWheel': True,
+    'threadMinimum': 100,
+    'scale':       True,
+    'quality':     [Qt.IgnoreAspectRatio,
+                    Qt.SmoothTransformation],
+    'single':      True,
+    'scaleTwice':  False,
+    #'testImagePath': r"S:\pipeline\qshot_storage2\placeholders\IndianHeadTestPattern16x9_redBorder_290.png",
+    'testImagePath': r"C:\qvisten_pipeline\qshot\icons\BigBuckBunny_640.png",
+    'placeHolderPath': qicons.gui.transparent,
+    'tooltip':     False
+}
+
+USE_QIMAGE = True
+
+delegate_defaults = {'alternatingRowColors': True,
+                     'highlightSelectedRow': True,
+                     'hoverCells': False,
+                     'hoverRows': True,
+                     'showGridLines': True,
+                     'showHorizontalLines': True,
+                     'showVerticalLines': True,
+                     'minimumColumnWidth': 20,
+                     'minimumRowHeight': 20,
+                     'cardWidth': 200}
+
+# debug
+SIGNALS = True # disable all emits - some old debug thing
+CLICK = True
+DOUBLECLICK = True
+DELEGATES = True
+CONTEXT_SIGNALS = True
+MODELTEST = False
+THUMBNAIL_PROXY = False
+CINEMASCOPE_HACK = False
+INSTACLICK_CHECKBOX = True
+
+# DELEGATE_DRAW_GRID is an attempt at painting the grid only once,
+# rather than on every cell, but it ain't working  properly
+DRAW_GRID = True
+
+THUMBNAIL_SIZES = [
+		    ( 64,  36),
+		    #( 96,  54),
+		    (128,  72),
+		    (320, 180),
+		    #(512, 288),
+		    (720, 405)]
+
+
+from qshot import loggers
+CRAZY_LOGGING = False
+_INSANE_LOGGING = False
+PRINT_MODEL_ERRORS = False
+
+LOGLEVELS = {
+	'controller': loggers.NOTICE,
+	'model':      loggers.NOTICE,
+    'view':       loggers.NOTICE,
+	'store':      loggers.NOTICE,
+	'filmstrip':  loggers.NOTICE,
+
+    'view_mouseMoveEvent': CRAZY_LOGGING,
+    'View.getSelected': CRAZY_LOGGING,
+    'View.getSelectedIndexes': _INSANE_LOGGING,
+    'Model.data': CRAZY_LOGGING,
+    'Model.flags': CRAZY_LOGGING,
+    'Model.headerData': CRAZY_LOGGING,
+    'Model.index': CRAZY_LOGGING,
+    'Model.parent': CRAZY_LOGGING,
+    'Model.rowCount': CRAZY_LOGGING,
+    'Model.columnCount': CRAZY_LOGGING,
+    'Model.getItem': CRAZY_LOGGING,
+    'Model.columnCount': CRAZY_LOGGING,
+    'Model.setupModelData_addRow': CRAZY_LOGGING,
+    'Model.sort': CRAZY_LOGGING,
+    'Model.group': CRAZY_LOGGING,
+    'TreeView.onColumnResized': False,
+    'TreeView.thumbnail_resize': CRAZY_LOGGING,
+
+    'store._createGroupItem': False,
+    'store._createGroupEntry': _INSANE_LOGGING,
+    'store.RowStore': False,
+    'store.sort': False,
+    'store._doCreateGroupItem': False
+
+}
