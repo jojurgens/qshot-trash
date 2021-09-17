@@ -553,6 +553,7 @@ class Computer(_b.EntityBase, DeclarativeBase):
 	maya2018            = sq.Column(sq.String(3),     default='')
 	maya2019            = sq.Column(sq.String(3),     default='')
 	maya2020            = sq.Column(sq.String(3),     default='')
+	maya2022            = sq.Column(sq.String(3),     default='')
 	rv                  = sq.Column(sq.String(3),     default='')
 	linux               = sq.Column(sq.Boolean,       default=0)
 	comprank            = sq.Column(sq.Integer,       default=0)

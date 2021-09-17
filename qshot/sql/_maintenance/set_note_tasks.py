@@ -48,7 +48,7 @@ def oh_my_god_what_a_mess(note, step, tasks=None):
 		#note.versions
 	elif tasks:
 		note.tasks = tasks
-	note.set_thumbnail()
+	note._set_thumbnail()
 	note.commit()
 
 
