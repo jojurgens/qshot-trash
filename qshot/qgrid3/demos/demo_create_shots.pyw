@@ -15,11 +15,65 @@ from qshot import constants as c
 from qshot.qt import QtGui, Qt, QtCore
 import qshot.core
 from qshot.qgrid3.controller import Controller
+from qshot.qgrid3.model import TreeModel
 from qshot.qgrid3.columns import Column
 import qshot.qt.qtwidgets2 as qtw
 
 def _now():
 	return dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S')
+
+from UserList import UserList
+class ShotList(UserList):
+	pass
+
+class ShotRow(object):
+	def __init__(self, data):
+		self.__dict__ = data
+	def __getitem__(self, key):
+		return self.__dict__[key]
+
+class ShotEditorModel(TreeModel):
+	"""Custom version of qgrid model, to hadk into the save system"""
+	def setData(self, index, newValue, role):
+		self._log.debug('')
+
+##		if self.DESTROYED:
+##			qshot.RAISE_HELL('object is destroyed')
+
+		item = index.internalPointer()
+		if item.isGroupingRow:
+			return
+
+		rowObjectX = item.rowObject
+		rowDataX = rowObjectX._rowSourceData18
+		colConfigX = self.COLUMNS.get(index.column())
+
+		if rowDataX[colConfigX.code] == newValue:
+			self._log.debug('Data not changed. Abort setting model data')
+			return
+
+		if hasattr(colConfigX, 'validateColumn'):
+			success, newValue, msg = colConfigX.validateColumn(self._controller.parent(),
+			                                                   rowDataX, newValue)
+			if not success:
+				self._log.debug('Column validation failed')
+				return
+
+		"""
+		The model is NOT updated here, as would be the usual Qt workflow.
+		Instead, the model.modelDataEdited signal is picked up by
+		entity_grid.Grid._onDataChanged(), which calls App.set_column_value().
+		The result is passed on to GridUpdater.updateChangedColumn().
+
+		In the future we should reimplement normal updating of the model here,
+		to make it work outside Qshot
+		"""
+		self.modelDataEdited.emit({'column': colConfigX.code,
+		                           'rows':   [rowDataX],
+		                           'value':  newValue,
+		                           'caller': 'Model.setData'})
+
+
 
 class ShotEditor(QtGui.QDialog):
 	def __init__(self, parent=None):
@@ -33,6 +87,7 @@ class ShotEditor(QtGui.QDialog):
 							   objectName2018 = 'qgrid_datasetters',
 							   #sort2016 = 'c',
 							   thumbnailRatio = 1.77777777,
+							   classes = {'Model': ShotEditorModel},
 							   columnConfig = [
 								   {'code': ' ', 'nicename': ' ', 'width':15, 'hidden':True, 'private':True},
 								   {'code': 'thumbnail',    'datatype': 'filmstrip', 'editable': False, 'width':40},
@@ -44,6 +99,7 @@ class ShotEditor(QtGui.QDialog):
 								   {'code': '..', 'nicename': ' ', 'width': 20},
 								   {'code': 'status',        'datatype': 'str', 'editable': False, }
 							   ])
+		self.grid.signal_modelDataEdited.connect(self.dataUpdated)
 
 		with qtw.VBoxLayout(self) as layout:
 			layout.addWidget(self.grid.gridView)
@@ -60,6 +116,9 @@ class ShotEditor(QtGui.QDialog):
 				removeRow = qtw.PushButton(self, 'Remove Row',
 										   clicked=self.removeRow)
 			qshot.lib.debug.build_reload_button(self, parentLayout=layout )
+
+	def dataUpdated(self, *args):
+		self
 
 	def updateRows(self):
 		rows = []
@@ -98,10 +157,10 @@ class ShotEditor(QtGui.QDialog):
 
 	def removeRow(self):
 		# Todo: Implement this as a method on qgrid
-		selectedRows = [idx.row() for idx in grid.selectedIndexes()]
+		selectedRows = [idx.row() for idx in self.selectedIndexes()]
 		for row in sorted(set(selectedRows), reverse=True):
-			grid.DATA.gridRows18.pop(selectedRows[0])
-			grid._onDisplayDataBuilt(grid.DATA)
+			self.grid.DATA.gridRows18.pop(selectedRows[0])
+			self.grid._onDisplayDataBuilt(self.grid.DATA)
 			QtGui.QApplication.processEvents()
 			time.sleep(0.01)
 
@@ -124,6 +183,8 @@ if __name__=='__main__':
 			{'code': u'q666.0_s005.0', 'status': 'Created', '_thumbnail': u"{'filmstrip_sizes': '320', 't-rev': '3.4.4-beta4', 'f-rev': '3.4.4-beta4', 'thumbnail_sizes': '64,128,240,320,512,720', 'thumbnail_created_at': u'2021-09-14 03:42:14.545000', 'filmstrip_path': u'S:/pipeline/qshot_storage2/thumbnails/jul21/Version/192000/192140/q666.0_s005.0_filmstrip_%i.jpg', 'source_in': 1458L, 'filmstrip_framenums': [1458, 1460, 1462, 1464, 1466, 1468], 'source': u'Q:/cubus/2021_jul21/output/render/q666.0/shots/q666.0_s005.0/main-v007/q666.0_s005.0-main-v007.%05d.exr', 'ext': u'exr', 'filmstrip_gapsize': 2, 'thumbnail_sourceframe': 1464, 'filmstrip_created_at': u'2021-09-14 03:42:14.545000', 'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/jul21/Version/192000/192140/q666.0_s005.0_thumbnail_%i.jpg', 'source_out': 1468L, 'filmstrip_frames': 6}", 'cut_in': 5001L, 'cut_out': 5011L, 'cut_duration': 11L, 'id': 51062L},
 			{'code': u'q666.0_s006.0', 'status': 'Created', '_thumbnail': u"{'filmstrip_sizes': '320', 't-rev': '3.4.5g', 'f-rev': '3.4.5g', 'thumbnail_sizes': '64,128,240,320,512,720', 'thumbnail_created_at': u'2021-09-14 03:40:24.836000', 'filmstrip_path': u'S:/pipeline/qshot_storage2/thumbnails/jul21/Version/192000/192143/q666.0_s006.0_filmstrip_%i.jpg', 'source_in': 1556L, 'filmstrip_framenums': [1556, 1558, 1560, 1562, 1564, 1566, 1568, 1570, 1572], 'source': u'Q:/cubus/2021_jul21/output/render/q666.0/shots/q666.0_s006.0/main-v009/q666.0_s006.0-main-v009.%05d.exr', 'ext': u'exr', 'filmstrip_gapsize': 2, 'thumbnail_sourceframe': 1564, 'filmstrip_created_at': u'2021-09-14 03:40:24.836000', 'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/jul21/Version/192000/192143/q666.0_s006.0_thumbnail_%i.jpg', 'source_out': 1572L, 'filmstrip_frames': 9}", 'cut_in': 6001L, 'cut_out': 6017L, 'cut_duration': 17L, 'id': 51063L}
 			]
+	data = map(ShotRow, data)
+	data = ShotList(data)
 
 	dialog.grid._loadGrid(data)
 

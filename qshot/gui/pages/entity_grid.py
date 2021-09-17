@@ -323,7 +323,7 @@ class GridInject(object):
 			key = qshot.RELX+key
 		for id, value in new_data.items():
 			dataNewStyle.append({'id': id, key: value})
-		self.daddyGrid.DATA.updateRows(dataNewStyle)
+		self.daddyGrid.DATA.updateRows(dataNewStyle, secret='skdjksjd')
 		return
 
 	## Deleted GridInject.__injectColumn2017_OLD_STYLE()
