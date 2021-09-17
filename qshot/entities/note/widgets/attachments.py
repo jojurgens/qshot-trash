@@ -4,6 +4,7 @@ import os
 
 
 import qshot
+from qshot import Path
 from qshot.qt.QtGui import QColor
 from qshot import icons2 as qicons
 import qshot.entities.note as note_init
@@ -126,17 +127,19 @@ class _ThumbnailMenu(QtGui.QMenu):
 		qth.makeAction(self, 'Show Attachment (original)',
 		               lambda *x: self.showAttachment(),
 		               qicons.folder_open,
-		               enabled = Path(thm['thumbnail_origin']).exists())
+		               enabled = stupidPathFailFix(thm['thumbnail_origin']).exists())
 
 		qth.makeAction(self, 'Show Attachments (cached)',
 		               lambda *x: self.showAttachment(False),
-		               qicons.folder_open)
+		               qicons.folder_open,
+		               enabled = stupidPathFailFix(thm['thumbnail_source']).exists())
 
 	def showAttachment(self, original=True):
 		self._log.debug('')
 		thm = self.parent().THUMBNAIL[0]
 		from qshot import Path
-		orig, cache = Path(thm['thumbnail_origin']), Path(thm['thumbnail_source'])
+		orig, cache = (stupidPathFailFix(thm['thumbnail_origin']),
+					   stupidPathFailFix(thm['thumbnail_source']))
 		if original:
 			if orig.exists():
 				orig.selectfile()
@@ -150,6 +153,11 @@ class _ThumbnailMenu(QtGui.QMenu):
 			                          "Could not find %s" % orig)
 		else:
 			cache.selectfile()
+
+def stupidPathFailFix(path):
+	path = Path(path).fslash
+	if path[0] == '/' and path[1] != '/':
+		return Path('/' + path)
 
 
 class ThumbnailButton(QtGui.QPushButton):
@@ -338,6 +346,8 @@ class ThumbnailButton(QtGui.QPushButton):
 
 	def onClicked(self, event):
 		"""Launch the ImageViewer window if mouse press is in upper right corner"""
+		from qshot.entities.note.widgets.attachments import stupidPathFailFix
+
 		if QtGui.QApplication.mouseButtons() == Qt.RightButton:
 			return
 		self._log.debug('')
@@ -352,6 +362,9 @@ class ThumbnailButton(QtGui.QPushButton):
 		for i, img in enumerate(images):
 			img = img.copy()
 			img['path'] = img['thumbnail_source']
+			# stupid fucking bug
+			if not Path(img['thumbnail_source']).exists():
+				img['path'] = stupidPathFailFix(img['thumbnail_origin'])
 			img['entity_type'] = 'atttachment_hack'
 			images[i] = img
 		self.thumbnailButtonSignal.emit('show_in_viewer',

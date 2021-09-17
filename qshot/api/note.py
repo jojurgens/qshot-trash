@@ -637,7 +637,7 @@ def set_thumbnail_from_entity(note, attachment=None, commit=True): # from 3.5
 
 	elif note.assets:
 		if n['_thumbnail'] != n['assets'][0].DATA['_thumbnail']:
-			setattr('_thumbnail', n['assets'][0].DATA['_thumbnail'])
+			setattr(note, '_thumbnail', n['assets'][0].DATA['_thumbnail'])
 			changed = True
 
 	if commit and changed:
