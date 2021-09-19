@@ -193,7 +193,7 @@ class ButtonMenu(QtGui.QMenu):
 					checked = select_step==code
 			else:
 				checkable = code != ''
-				checked = code==select_step.code
+				checked = False if not select_step else code==select_step.code
 
 			qth.makeAction(self, name, callback, icon,
 			               checkable = checkable,
