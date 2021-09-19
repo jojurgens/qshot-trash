@@ -205,6 +205,9 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		gui.setupUi(self)
 		self.setContentsMargins(0,0,0,0)
 		self.gui.combo_step.view().setMinimumWidth(100)
+		# Hide this for now. Have a fix for it in another branch...
+		self.gui._label_step.hide()
+		self.gui.combo_step.hide()
 
 		self.picture_boxes = []
 		gui.noteAttachmentsWidget_placeholder.hide()
@@ -576,7 +579,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			        'link_ids':  self.NoteApp.context['id'],
 			        'subject':   self.DADDY.newNoteBox.f_subject.text(),
 			        'content':   self.DADDY.newNoteBox.f_content.toPlainText(),
-			        'step':      gui.combo_step.get_value()}
+			        'step':      str(gui.combo_step.get_value())}
 
 			if not data['subject'] and not data['content']:
 				QtGui.QMessageBox.warning(self, "Nothing to save",

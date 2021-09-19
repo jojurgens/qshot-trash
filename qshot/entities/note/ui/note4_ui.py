@@ -212,7 +212,7 @@ class Ui_Form(object):
 		self.f_author.setObjectName(_fromUtf8("f_author"))
 		self._horizontalLayout_2.addWidget(self.f_author)
 
-		spacerItem4 = QtGui.QSpacerItem(72, 17, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		spacerItem4 = QtGui.QSpacerItem(20, 20, QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Minimum)
 		self._horizontalLayout_2.addItem(spacerItem4)
 
 		self.f_created_at = _NoteLabel(self._row3_authorDateStatus)
@@ -225,15 +225,10 @@ class Ui_Form(object):
 		self.f_created_at.setObjectName(_fromUtf8("f_created_at"))
 		self._horizontalLayout_2.addWidget(self.f_created_at)
 
-		self.stepStatusTypeButtonsWidget = StepStatusTypeButtons(self._row3_authorDateStatus)
-		self.stepStatusTypeButtonsWidget.setObjectName(_fromUtf8("stepStatusTypeButtonsWidget"))
+		spacerItem5 = QtGui.QSpacerItem(72, 17, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self._horizontalLayout_2.addItem(spacerItem5)
 
-		self.horizontalLayout_5 = QtGui.QHBoxLayout(self.stepStatusTypeButtonsWidget)
-		self.horizontalLayout_5.setContentsMargins(4, 0, 0, 0)
-		self.horizontalLayout_5.setSpacing(0)
-		self.horizontalLayout_5.setObjectName(_fromUtf8("horizontalLayout_5"))
-
-		self.button_status = _NoteButton(self.stepStatusTypeButtonsWidget)
+		self.button_status = _NoteButton(self._row3_authorDateStatus)
 		self.button_status.setMinimumSize(QtCore.QSize(20, 0))
 		self.button_status.setMaximumSize(QtCore.QSize(20, 15))
 		self.button_status.setFocusPolicy(QtCore.Qt.NoFocus)
@@ -249,7 +244,28 @@ class Ui_Form(object):
 		self.button_status.setIcon(icon3)
 		self.button_status.setFlat(True)
 		self.button_status.setObjectName(_fromUtf8("button_status"))
-		self.horizontalLayout_5.addWidget(self.button_status)
+		self._horizontalLayout_2.addWidget(self.button_status)
+
+		self.button_step = _NoteButton(self._row3_authorDateStatus)
+		self.button_step.setMinimumSize(QtCore.QSize(75, 0))
+		self.button_step.setMaximumSize(QtCore.QSize(20, 20))
+		self.button_step.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.button_step.setStyleSheet(_fromUtf8("QPushButton::menu-indicator {\n"
+"		subcontrol-origin: padding;\n"
+"		subcontrol-position: right center;\n"
+"		left:21px; /* push ugly pulldown arrow out of the way */\n"
+"	}"))
+		self.button_step.setFlat(True)
+		self.button_step.setObjectName(_fromUtf8("button_step"))
+		self._horizontalLayout_2.addWidget(self.button_step)
+
+		self.stepStatusTypeButtonsWidget = StepStatusTypeButtons(self._row3_authorDateStatus)
+		self.stepStatusTypeButtonsWidget.setObjectName(_fromUtf8("stepStatusTypeButtonsWidget"))
+
+		self.horizontalLayout_5 = QtGui.QHBoxLayout(self.stepStatusTypeButtonsWidget)
+		self.horizontalLayout_5.setContentsMargins(4, 0, 0, 0)
+		self.horizontalLayout_5.setSpacing(0)
+		self.horizontalLayout_5.setObjectName(_fromUtf8("horizontalLayout_5"))
 
 		self.button_type = _NoteButton(self.stepStatusTypeButtonsWidget)
 		self.button_type.setMinimumSize(QtCore.QSize(20, 0))
@@ -268,24 +284,6 @@ class Ui_Form(object):
 		self.button_type.setFlat(True)
 		self.button_type.setObjectName(_fromUtf8("button_type"))
 		self.horizontalLayout_5.addWidget(self.button_type)
-
-		self.button_step = _NoteButton(self.stepStatusTypeButtonsWidget)
-		self.button_step.setMinimumSize(QtCore.QSize(20, 0))
-		self.button_step.setMaximumSize(QtCore.QSize(20, 16))
-		self.button_step.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.button_step.setStyleSheet(_fromUtf8("QPushButton::menu-indicator {\n"
-"		subcontrol-origin: padding;\n"
-"		subcontrol-position: right center;\n"
-"		left:21px; /* push ugly pulldown arrow out of the way */\n"
-"	}"))
-		self.button_step.setText(_fromUtf8(""))
-
-		icon5 = QtGui.QIcon()
-		icon5.addPixmap(QtGui.QPixmap(_fromUtf8(":/step/focus")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.button_step.setIcon(icon5)
-		self.button_step.setFlat(True)
-		self.button_step.setObjectName(_fromUtf8("button_step"))
-		self.horizontalLayout_5.addWidget(self.button_step)
 		self._horizontalLayout_2.addWidget(self.stepStatusTypeButtonsWidget)
 		self._verticalLayout_7.addWidget(self._row3_authorDateStatus)
 
@@ -392,8 +390,8 @@ class Ui_Form(object):
 		self.xx_lineEdit_4.setObjectName(_fromUtf8("xx_lineEdit_4"))
 		self._horizontalLayout_11.addWidget(self.xx_lineEdit_4)
 
-		spacerItem5 = QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self._horizontalLayout_11.addItem(spacerItem5)
+		spacerItem6 = QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self._horizontalLayout_11.addItem(spacerItem6)
 
 		self.button_screenGrab_2 = _NoteButton(self._row5_saveCancel_editNote)
 		self.button_screenGrab_2.setMinimumSize(QtCore.QSize(35, 25))
@@ -408,9 +406,9 @@ class Ui_Form(object):
 " QPushButton:pressed {background-color: rgb(121,121,121);}"))
 		self.button_screenGrab_2.setText(_fromUtf8(""))
 
-		icon6 = QtGui.QIcon()
-		icon6.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../qshot/icons/icons/film/camera_negative.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.button_screenGrab_2.setIcon(icon6)
+		icon5 = QtGui.QIcon()
+		icon5.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/icons/film/camera_negative.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.button_screenGrab_2.setIcon(icon5)
 		self.button_screenGrab_2.setFlat(True)
 		self.button_screenGrab_2.setObjectName(_fromUtf8("button_screenGrab_2"))
 		self._horizontalLayout_11.addWidget(self.button_screenGrab_2)
@@ -459,11 +457,11 @@ class Ui_Form(object):
 		self.xx_lineEdit_5.setObjectName(_fromUtf8("xx_lineEdit_5"))
 		self._horizontalLayout_5.addWidget(self.xx_lineEdit_5)
 
-		spacerItem6 = QtGui.QSpacerItem(40, 13, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self._horizontalLayout_5.addItem(spacerItem6)
+		spacerItem7 = QtGui.QSpacerItem(40, 13, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self._horizontalLayout_5.addItem(spacerItem7)
 
 		self.button_toolsMenu = _NoteButton(self._row6_toolsEditClose)
-		self.button_toolsMenu.setMinimumSize(QtCore.QSize(35, 25))
+		self.button_toolsMenu.setMinimumSize(QtCore.QSize(30, 25))
 		self.button_toolsMenu.setMaximumSize(QtCore.QSize(35, 16777215))
 		self.button_toolsMenu.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.button_toolsMenu.setStyleSheet(_fromUtf8("QPushButton {\n"
@@ -480,15 +478,15 @@ class Ui_Form(object):
 "                    left: 6px;}"))
 		self.button_toolsMenu.setText(_fromUtf8(""))
 
-		icon7 = QtGui.QIcon()
-		icon7.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../qshot/icons/icons/actions/hammer_wrench.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.button_toolsMenu.setIcon(icon7)
+		icon6 = QtGui.QIcon()
+		icon6.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/icons/actions/hammer_wrench.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.button_toolsMenu.setIcon(icon6)
 		self.button_toolsMenu.setFlat(True)
 		self.button_toolsMenu.setObjectName(_fromUtf8("button_toolsMenu"))
 		self._horizontalLayout_5.addWidget(self.button_toolsMenu)
 
 		self.button_screenGrab = _NoteButton(self._row6_toolsEditClose)
-		self.button_screenGrab.setMinimumSize(QtCore.QSize(35, 25))
+		self.button_screenGrab.setMinimumSize(QtCore.QSize(30, 25))
 		self.button_screenGrab.setMaximumSize(QtCore.QSize(35, 16777215))
 		self.button_screenGrab.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.button_screenGrab.setStyleSheet(_fromUtf8("QPushButton {\n"
@@ -499,13 +497,13 @@ class Ui_Form(object):
 " QPushButton:hover{ background-color:  rgb(99,99,99);}\n"
 " QPushButton:pressed {background-color: rgb(121,121,121);}"))
 		self.button_screenGrab.setText(_fromUtf8(""))
-		self.button_screenGrab.setIcon(icon6)
+		self.button_screenGrab.setIcon(icon5)
 		self.button_screenGrab.setFlat(True)
 		self.button_screenGrab.setObjectName(_fromUtf8("button_screenGrab"))
 		self._horizontalLayout_5.addWidget(self.button_screenGrab)
 
 		self.button_show_mail = _NoteButton(self._row6_toolsEditClose)
-		self.button_show_mail.setMinimumSize(QtCore.QSize(35, 25))
+		self.button_show_mail.setMinimumSize(QtCore.QSize(30, 25))
 		self.button_show_mail.setMaximumSize(QtCore.QSize(35, 16777215))
 		self.button_show_mail.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.button_show_mail.setStyleSheet(_fromUtf8("QPushButton {\n"
@@ -523,9 +521,9 @@ class Ui_Form(object):
 "                    left: 6px;}"))
 		self.button_show_mail.setText(_fromUtf8(""))
 
-		icon8 = QtGui.QIcon()
-		icon8.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../qshot/icons/icons/actions/mail.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.button_show_mail.setIcon(icon8)
+		icon7 = QtGui.QIcon()
+		icon7.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/icons/actions/mail.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.button_show_mail.setIcon(icon7)
 		self.button_show_mail.setCheckable(False)
 		self.button_show_mail.setChecked(False)
 		self.button_show_mail.setFlat(True)
@@ -583,6 +581,7 @@ class Ui_Form(object):
 
 		self._horizontalLayout_7 = QtGui.QHBoxLayout(self._row6b_toolsEditClose)
 		self._horizontalLayout_7.setMargin(0)
+		self._horizontalLayout_7.setSpacing(0)
 		self._horizontalLayout_7.setObjectName(_fromUtf8("_horizontalLayout_7"))
 
 		self.xx_lineEdit_7 = QtGui.QLineEdit(self._row6b_toolsEditClose)
@@ -590,8 +589,8 @@ class Ui_Form(object):
 		self.xx_lineEdit_7.setObjectName(_fromUtf8("xx_lineEdit_7"))
 		self._horizontalLayout_7.addWidget(self.xx_lineEdit_7)
 
-		spacerItem7 = QtGui.QSpacerItem(40, 13, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self._horizontalLayout_7.addItem(spacerItem7)
+		spacerItem8 = QtGui.QSpacerItem(40, 13, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self._horizontalLayout_7.addItem(spacerItem8)
 
 		self.button_toolsMenu2 = _NoteButton(self._row6b_toolsEditClose)
 		self.button_toolsMenu2.setMinimumSize(QtCore.QSize(35, 25))
@@ -610,7 +609,7 @@ class Ui_Form(object):
 "                    subcontrol-position: right bottom;\n"
 "                    left: 6px;}"))
 		self.button_toolsMenu2.setText(_fromUtf8(""))
-		self.button_toolsMenu2.setIcon(icon7)
+		self.button_toolsMenu2.setIcon(icon6)
 		self.button_toolsMenu2.setFlat(True)
 		self.button_toolsMenu2.setObjectName(_fromUtf8("button_toolsMenu2"))
 		self._horizontalLayout_7.addWidget(self.button_toolsMenu2)
@@ -629,6 +628,7 @@ class Ui_Form(object):
 		self.noteAttachmentsWidget_placeholder.setStyleSheet(_fromUtf8("border: 1px solid transparent;background-color:yellow"))
 		self.noteAttachmentsWidget_placeholder.setObjectName(_fromUtf8("noteAttachmentsWidget_placeholder"))
 		self._verticalLayout_2.addWidget(self.noteAttachmentsWidget_placeholder)
+		self._verticalLayout_7.addWidget(self.noteAttachmentsWidget)
 
 		self.widget = QtGui.QWidget(self._scrollAreaWidgetContents)
 		self.widget.setMinimumSize(QtCore.QSize(0, 66))
@@ -638,8 +638,8 @@ class Ui_Form(object):
 		self.horizontalLayout.setContentsMargins(0, 9, 0, 0)
 		self.horizontalLayout.setObjectName(_fromUtf8("horizontalLayout"))
 
-		spacerItem8 = QtGui.QSpacerItem(30, 20, QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout.addItem(spacerItem8)
+		spacerItem9 = QtGui.QSpacerItem(30, 20, QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout.addItem(spacerItem9)
 
 		self.verticalLayout = QtGui.QVBoxLayout()
 		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
@@ -712,8 +712,8 @@ class Ui_Form(object):
 		self.xx_lineEdit_6.setObjectName(_fromUtf8("xx_lineEdit_6"))
 		self._horizontalLayout_6.addWidget(self.xx_lineEdit_6)
 
-		spacerItem9 = QtGui.QSpacerItem(40, 25, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self._horizontalLayout_6.addItem(spacerItem9)
+		spacerItem10 = QtGui.QSpacerItem(40, 25, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self._horizontalLayout_6.addItem(spacerItem10)
 
 		self.button_reply_cancel = _NoteButton(self._replySaveCancel_buttonRow)
 		self.button_reply_cancel.setEnabled(True)
@@ -748,10 +748,6 @@ class Ui_Form(object):
 		self.verticalLayout.addWidget(self._row8_writeReply)
 		self.horizontalLayout.addLayout(self.verticalLayout)
 		self._verticalLayout_7.addWidget(self.widget)
-		self._verticalLayout_7.addWidget(self.noteAttachmentsWidget)
-
-		spacerItem10 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self._verticalLayout_7.addItem(spacerItem10)
 
 		spacerItem11 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
 		self._verticalLayout_7.addItem(spacerItem11)
@@ -762,11 +758,14 @@ class Ui_Form(object):
 		spacerItem13 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
 		self._verticalLayout_7.addItem(spacerItem13)
 
-		spacerItem14 = QtGui.QSpacerItem(20, 60, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		spacerItem14 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
 		self._verticalLayout_7.addItem(spacerItem14)
 
-		spacerItem15 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		spacerItem15 = QtGui.QSpacerItem(20, 60, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
 		self._verticalLayout_7.addItem(spacerItem15)
+
+		spacerItem16 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self._verticalLayout_7.addItem(spacerItem16)
 		self._row1_typeRadioButtons.raise_()
 		self._row2_saveCancel_createNote.raise_()
 		self._row3_authorDateStatus.raise_()
@@ -784,8 +783,8 @@ class Ui_Form(object):
 		self.horizontalLayout_7 = QtGui.QHBoxLayout()
 		self.horizontalLayout_7.setObjectName(_fromUtf8("horizontalLayout_7"))
 
-		spacerItem16 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_7.addItem(spacerItem16)
+		spacerItem17 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_7.addItem(spacerItem17)
 		self._verticalLayout_9.addLayout(self.horizontalLayout_7)
 
 		self.scrollArea = QtGui.QScrollArea(Form)
@@ -850,8 +849,8 @@ class Ui_Form(object):
 		self.verticalLayout_3.addWidget(self.f_note_id)
 		self.horizontalLayout_6.addLayout(self.verticalLayout_3)
 
-		spacerItem17 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_6.addItem(spacerItem17)
+		spacerItem18 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_6.addItem(spacerItem18)
 
 		self.pushButton_2 = QtGui.QPushButton(self.debugBottom)
 		self.pushButton_2.setMaximumSize(QtCore.QSize(20, 20))
@@ -876,8 +875,8 @@ class Ui_Form(object):
 		self.combo_state.addItem(_fromUtf8(""))
 		self.horizontalLayout_8.addWidget(self.combo_state)
 
-		spacerItem18 = QtGui.QSpacerItem(60, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_8.addItem(spacerItem18)
+		spacerItem19 = QtGui.QSpacerItem(60, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_8.addItem(spacerItem19)
 
 		self.xx_label_dirty = QtGui.QLabel(self.debugBottom)
 		self.xx_label_dirty.setStyleSheet(_fromUtf8("color: rgb(255, 255, 0);"))
@@ -891,9 +890,9 @@ class Ui_Form(object):
 		self.button_to.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.button_to.setText(_fromUtf8(""))
 
-		icon9 = QtGui.QIcon()
-		icon9.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/qshot/step/shading2.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.button_to.setIcon(icon9)
+		icon8 = QtGui.QIcon()
+		icon8.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/QSHOT_DEPLOY-DEV/qshot/icons/qshot/step/shading2.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.button_to.setIcon(icon8)
 		self.button_to.setFlat(True)
 		self.button_to.setObjectName(_fromUtf8("button_to"))
 		self.verticalLayout_9.addWidget(self.button_to)
@@ -917,6 +916,7 @@ class Ui_Form(object):
 		self.xx_lineEdit_1.setText(_translate("Form", "_row3_authorDateStatus", None))
 		self.f_author.setText(_translate("Form", "{author}", None))
 		self.f_created_at.setText(_translate("Form", "{created_at}", None))
+		self.button_step.setText(_translate("Form", "Step", None))
 		self.xx_lineEdit_4.setText(_translate("Form", "_row5_saveCancel_editNote", None))
 		self.button_save_edited_note.setText(_translate("Form", "Save", None))
 		self.button_cancel_edit_note.setText(_translate("Form", "Cancel", None))
