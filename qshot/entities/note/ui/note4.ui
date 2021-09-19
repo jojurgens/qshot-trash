@@ -23,7 +23,13 @@
       <property name="spacing">
        <number>6</number>
       </property>
+      <property name="leftMargin">
+       <number>0</number>
+      </property>
       <property name="topMargin">
+       <number>0</number>
+      </property>
+      <property name="rightMargin">
        <number>0</number>
       </property>
       <item>
@@ -48,7 +54,7 @@
           <rect>
            <x>0</x>
            <y>0</y>
-           <width>516</width>
+           <width>534</width>
            <height>918</height>
           </rect>
          </property>
@@ -93,7 +99,7 @@
               <rect>
                <x>0</x>
                <y>0</y>
-               <width>507</width>
+               <width>525</width>
                <height>20</height>
               </rect>
              </property>

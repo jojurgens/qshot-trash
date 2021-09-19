@@ -7,6 +7,8 @@ from qshot import sdict
 import qshot.entities.note.widgets.text
 import qshot.qgrid.constants as qgconst
 from qshot.qt import QtCore, QtGui, Qt
+import qshot.icons2 as qicons
+import qshot.qt.qtwidgets2 as qtw
 import qshot.config as CONFIG
 import qshot.config.tasks as config_tasks
 import qshot.gui.pages.entity_grid as grid
@@ -227,6 +229,8 @@ class NoteWidget(crap_widgets._NoteWidget):
 				cb.clicked[bool].connect(lambda *x: self.note_signal.emit('toggle_show_closed',{}))
 				cb.setFocusPolicy(Qt.NoFocus)
 				checkBoxesBelowGrid.addWidget(cb)
+			checkBoxesBelowGrid.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
+														  QtGui.QSizePolicy.Minimum))
 
 		self._build_editbox()
 
@@ -244,22 +248,30 @@ class NoteWidget(crap_widgets._NoteWidget):
 			self.mainLayout.addWidget(self.edit_area)
 			self.noteGrid.gridView.hide()
 		else:
-			self.splitter = crap_widgets._Splitter(self)
-			self.splitter.noteGrid = self.noteGrid.gridView
-			self.splitter.setOrientation(QtCore.Qt.Vertical)
+			Splitter = crap_widgets.ToggleOrientationSplitter
+			self.splitter = Splitter(self, self.NoteApp,
+									 self.objectName()+'/splitter',
+									 Qt.Vertical)
+##									 stretchFactoqr = (1,100))
 			self.mainLayout.addWidget(self.splitter)
 
 			self.splitter.addWidget(splitterTopFrame)
 			self.splitter.addWidget(self.widgets['edit_area'])
-			self.splitter.setStretchFactor(1,100)
+			self.splitter.orientationChanged.connect(self.orientationChanged)
+			if self.splitter.orientation()==Qt.Horizontal:
+				self.orientationChanged(Qt.Horizontal, resize=False)
+			self.headerWidget._setupToggleOrientationButton(self.splitter)
 
 		self.noteGrid._setupMenus(self.box, callback=self.edit_area.updateNote)
 		#self.noteGrid.stepStatusTypeChanged.connect(
 		#    lambda k,v: self.edit_area.updateNote(k,v, 'gridMenu'))
 
+	def orientationChanged(self, orientation, resize=True):
+		self
+
 	@property
 	def grid(self):
-		warnings.warn('NoteWidget.grid is deprecated')
+		qshot.RAISE_HELL('NoteWidget.grid is deprecated')
 		return self.noteGrid
 
 	def showClosed(self):
