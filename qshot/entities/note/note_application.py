@@ -691,6 +691,17 @@ class NoteGuiApp(NoteApplication):
 		current.__dict__ = {}
 		return app
 
+	def preferences(self, objectName):
+		prefs = self._parent_app.preferences2018
+		return prefs.children.get(objectName, {})
+
+	def save_preferences(self, objectName, data):
+		prefs = self._parent_app.preferences2018
+		savedPrefs = prefs.children.get(objectName, {})
+		savedPrefs.update(data)
+		prefs.children[objectName] = savedPrefs
+
+
 
 class Attachments(object):
 	_log = loggers.getLogger(_NOTES_LOGNAME+'.Attachments')
