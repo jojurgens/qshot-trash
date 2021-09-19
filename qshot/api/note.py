@@ -27,7 +27,7 @@ def create(subject        = '',
 		   status         = '',
 		   closed         = False,
 		   type           = '',
-		   step           = '',
+		   step           = None,
 		   project        = None,
 		   assets         = None,
 		   sequences      = None,
@@ -38,9 +38,7 @@ def create(subject        = '',
 		   #movies         = None,
 		   assetfiles     = None,
 		   tasks          = None,
-
 		   ticket         = False,
-
 		   auto_create_tasks = True, # project, shot, asset, task
 		   commit = True,
 		   **swallow):
@@ -110,7 +108,13 @@ def create(subject        = '',
 	data = dict(subject=subject, content=content, author=author, status=status,
 	            closed=closed, type=type)
 	data = dict((k,v) for k,v in data.items() if v not in (None,''))
-	del(subject, content, author, status, closed, type)
+
+
+	data = {
+		'subject': subject, 'content': content, 'author': author,
+		'status': status, 'closed': closed, 'type': type} #, 'ticket': ticket}
+	data = {k: v for k,v in data.items() if v not in (None,'')}
+	del subject, content, author, status, closed, type
 
 	if not step and slates:
 		# We only have the shoot step on slates on kardemomme
@@ -118,11 +122,11 @@ def create(subject        = '',
 
 	# Set the note's code automatically to a sanitized version of the subject or content text
 	# todo 2017-04: Maybe project/entity/date would be better?
+	# fixedme 2021-09: Finally did it
 	if data.get('subject'):
 		code = h.str_safe(data['subject'])
 	else:
 		code = h.str_safe(data.get('content') or 'note')
-	code = code[:255]
 
 	linked = dict(
 	    assets     = base.resolve_entities('Asset',     assets,     project),
@@ -135,6 +139,12 @@ def create(subject        = '',
 	)
 	del(assets, sequences, shots, takes, versions, assetfiles)
 	linked = dict((k,v) for k,v in linked.items() if v)
+
+	try:
+		code = project['code'] + '/' + linked.values()[0][0].code + '/' + code
+	except:
+		pass
+	code = code[:255]
 
 ##	# Each shot may only have a single sticky note
 ##	# Todo: Handle this in gui first, or provide an error callback
@@ -771,6 +781,7 @@ def find_notes_by_linked_entity(link_type,
 		query = query.filter(table.id==linked_id)
 
 	if return_query:
+		qshot.RAISE_HELL('return_query')
 		return query
 
 	notes = query.all()
@@ -811,36 +822,6 @@ def find_notes_by_linked_entity(link_type,
 	_log.nag('Found {0} notes in {1:.2f} seconds'.format(len(notes), tm_notes))
 	_log.nag('Found replies in {0:.2f} seconds'.format(sum([len(n['replies']) for n in notes]), tm_replies))
 	return notes3
-# 2x:
-"""
-	query = Note.query().join(table.notes).filter(table.id==linked_id)
-	if force_include_notes:
-		query = query.filter(m.or_(table.id==linked_id, Note.id.in_(force_include_notes)))
-	else:
-		query = query.filter(table.id==linked_id)
-
-	result = query.all()
-	if return_query:
-		return query
-	elif extract:
-		# 2.7.2
-		if link_type=='Shot' and extract:
-			# Append any sticky sequence notes
-			import time
-			tm = time.time()
-			seqnotes = Note.query(joinedload=['versions','tasks','assetfiles'])\
-				           .join(m.Sequence.notes)\
-				           .filter(m.Sequence.id==parent_entity['sequence_id'],
-				                   Note.type=='sticky')
-			seqnotes = [x.extract() for x in seqnotes.all()]
-			for x in seqnotes:
-				x['SEQNOTE_ON_SHOTS'] = parent_entity['seqname']
-			notes.extend(seqnotes)
-			pr int 'Add seq query {0:.2f}'.format(time.time()-tm)
-		return notes
-	else:
-		return query.all()
-"""
 
 
 def attach_image(note, filepath, error_callback=None, photoshop_annotated=False, metadata=None):
