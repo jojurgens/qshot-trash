@@ -71,9 +71,12 @@ class StepStatusTypeButtons(QtGui.QWidget):
 						}"""
 		icon_type, icon_status = None, None
 
-		def setEmpty(button):
+		def setEmpty(button, what=''):
 			button.setIcon(qicons.gui.transparent.getQIcon())
 			button.setStyleSheet('')
+			if what=='step':
+				button.setText('Step')
+				#button.setFixedWidth(45)
 
 		if note:
 			# FIXME: Type and
@@ -106,21 +109,22 @@ class StepStatusTypeButtons(QtGui.QWidget):
 		steps = config_tasks.get_steps(note['linked_entity_type'], projectname)
 
 		if not note['step']:
-			setEmpty(self.button_step)
+			setEmpty(self.button_step, 'step')
 			current_step = ''
 		else:
 			current_step = [st for st in steps if st.code == note['step']]
 			current_step = current_step[0] if current_step else ''
 
 			if not current_step:
-				setEmpty(self.button_step)
+				setEmpty(self.button_step, 'step')
 			else:
 				icons = [st.icon for st in steps if st.code == current_step['code']]
 				if icons:
 					self.button_step.setIcon(icons[0].getQIcon())
 					self.button_step.setStyleSheet(stylesheet)
+					self.button_step.setText(current_step.capitalize())
 				else:
-					setEmpty(self.button_step)
+					setEmpty(self.button_step, 'step')
 
 		# Refresh step menu - we're creating a new one each time, since the note's
 		# link_type/project may change. Perhaps we should store them for reuse
