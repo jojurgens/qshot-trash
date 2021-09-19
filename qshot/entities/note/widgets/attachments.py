@@ -158,6 +158,7 @@ def stupidPathFailFix(path):
 	path = Path(path).fslash
 	if path[0] == '/' and path[1] != '/':
 		return Path('/' + path)
+	return path
 
 
 class ThumbnailButton(QtGui.QPushButton):
