@@ -770,50 +770,31 @@ def find_notes_by_linked_entity(link_type,
 	else:
 		query = query.filter(table.id==linked_id)
 
-	"""
-	# Every derived table must have its own alias
-	aNote = m.sq.orm.aliased(Note)
-	aReply = m.sq.orm.aliased(m.Reply)
-	query = aNote.query()\
-	    .join(table.notes)\
-	    .filter(table.id==linked_id)
-	rquery = aReply.query().join(query).filter(aReply.note_id==aNote.id)
-	rquery.all()
-	if return_query:
-		return query
-	"""
-
 	if return_query:
 		return query
 
-	#connection = db.ConnectionWrapper()
-	#notes = connection._execute_query(query, entity_type='Note',
-	#                           query_name = 'q::find_notes_by_linked_entity')
-
-	# We need to do this with a full blown SqlAlchemy queries, or we just get
-	# too much trouble with the joined loading. This will be fixed once we merge
-	# the api/entity refactor
 	notes = query.all()
-	#test = dict((n.id, n) for n in notes)[33485]
-	#test = test.__dict__['versions']
 
 	if link_type == 'Shot' and 'sequence_id' in parent_entity:
 		# Show sequence notes on shots. I kind'a think that this is happening
 		# elsewhere as well, but no time to deal with it
-		seqnotes = m.Note.query(joinedload=['versions','tasks','assetfiles'])\
+		seqnotes = m.Note.query(joinedload=['versions', 'tasks', 'assetfiles', 'sequences'])\
 	                     .join(m.Sequence.notes)\
 	                     .filter(m.Sequence.id==parent_entity['sequence_id'])
 		seqnotes = seqnotes.all()
+		for n in seqnotes:
+			# Cheap hack to tell the NoteSummaryDelegate to paint the seqname
+			n.SEQNOTE_ON_SHOTS_HACK_2021 = n.sequences[0].code
 		notes.extend(seqnotes)
 
 	elif link_type == 'Sequence' and include_shotnotes_with_sequence:
-		shotnotes = m.Note.query(joinedload=['versions','tasks','assetfiles'])\
+		shotnotes = m.Note.query(joinedload=['versions', 'tasks', 'assetfiles', 'shots'])\
 	                      .join(m.Shot.notes)\
 	                      .filter(m.Shot.sequence_id==linked_id)
 		shotnotes = shotnotes.all()
-		for x in shotnotes:
+		for n in shotnotes:
 			# Cheap hack to tell the NoteSummaryDelegate to paint the shotname
-			x['SHOTNOTE_ON_SEQ'] = True
+			n.SHOTNOTE_ON_SEQ_HACK_2021 = n.shots[0].code
 		notes.extend(shotnotes)
 
 	notes2 = [x.extract() for x in notes]

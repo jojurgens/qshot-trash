@@ -206,22 +206,27 @@ class NoteWidget(crap_widgets._NoteWidget):
 			if DEBUG_COLORS:
 				splitterTopFrame.setStyleSheet('background-color: rgb(70, 95, 57)')
 
-			cb = note_widgets.ClosedNotesCheckBox('Show Closed Notes')
-			self.show_closed_notes_checkBox = cb
+			cb = self.show_closed_notes_checkBox = \
+				note_widgets.ClosedNotesCheckBox('Show Closed Notes')
 			cb.setObjectName(self.objectName()+'/show_closed_notes_checkBox-292n')
 			cb._alwaysHide = self.config_page['page_type'] == 'Note'
 			cb.clicked[bool].connect(lambda *x: self.note_signal.emit('toggle_show_closed',{}))
 			cb.setFocusPolicy(Qt.NoFocus)
-			splitterTopLayout.addWidget(cb)
+
+			checkBoxesBelowGrid = QtGui.QHBoxLayout()
+			checkBoxesBelowGrid.setContentsMargins(0,0,0,0)
+			splitterTopLayout.addLayout(checkBoxesBelowGrid)
+			checkBoxesBelowGrid.addWidget(cb)
 
 			if self.config_page['page_type'] == 'Sequence':
-				cb = QtGui.QCheckBox('Show notes on shots in sequence')
-				self.show_shotnotes_checkBox = cb
+				cb = self.show_shotnotes_checkBox = \
+					QtGui.QCheckBox('Show Shot Notes')
+				cb.setToolTip('Show notes on all shots that belong to sequence, as well as notes on selected sequence')
 				cb.setObjectName(self.objectName()+'/show_shotnotes_checkBox-292n')
-				cb.setChecked(True)
+				cb.setChecked(False)
 				cb.clicked[bool].connect(lambda *x: self.note_signal.emit('toggle_show_closed',{}))
 				cb.setFocusPolicy(Qt.NoFocus)
-				splitterTopLayout.addWidget(cb)
+				checkBoxesBelowGrid.addWidget(cb)
 
 		self._build_editbox()
 
