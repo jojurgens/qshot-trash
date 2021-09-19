@@ -1,18 +1,13 @@
 from __future__ import print_function
 
-import time, sys, warnings
-from datetime import datetime
+import sys
 import qshot
 from qshot import sdict
 import qshot.entities.note.widgets.text
 import qshot.qgrid.constants as qgconst
 from qshot.qt import QtCore, QtGui, Qt
-import qshot.icons2 as qicons
-import qshot.qt.qtwidgets2 as qtw
-import qshot.config as CONFIG
 import qshot.config.tasks as config_tasks
 import qshot.gui.pages.entity_grid as grid
-
 import qshot.entities.note.__init__ as note_init
 import qshot.entities.note.note_edit as note_edit
 import qshot.entities.note.note_sidepanel__refactor as fuckfactor
@@ -95,12 +90,6 @@ class NoteWidget(crap_widgets._NoteWidget):
 		if not context.entity:
 			self.box.set_create_note_mode('no_entity', 'NoteWidget.load 1')
 			return
-##		notes = context.notes
-##		if notes:
-##			if context.current_note:
-##				self.noteGrid.load_notes(notes)
-##			else:
-##			#self.showhide_all('load>clear')
 		self.box.gui.f_task_id.setText(str(context['id']))
 
 	@property
@@ -233,7 +222,6 @@ class NoteWidget(crap_widgets._NoteWidget):
 														  QtGui.QSizePolicy.Minimum))
 
 		self._build_editbox()
-
 		self.widgets['edit_area'] = self.edit_area
 
 		self.newNoteBox = fuckfactor.NewNoteBox(self, self.NoteApp, None, None)
@@ -267,7 +255,7 @@ class NoteWidget(crap_widgets._NoteWidget):
 		#    lambda k,v: self.edit_area.updateNote(k,v, 'gridMenu'))
 
 	def orientationChanged(self, orientation, resize=True):
-		self
+		pass
 
 	@property
 	def grid(self):
@@ -294,8 +282,6 @@ class NoteWidget(crap_widgets._NoteWidget):
 				        'junior': True}
 				    )
 		self.noteGrid = NoteGrid(**args)
-##		self.noteGrid.HACK_SHOW_CLOSED_NOTES = False
-##		self.noteGrid.HACK_ON_LOAD_CALLBACK = self._refreshClosedNotesCheckbox
 
 		#self.noteGrid._buildGrid()
 		self.noteGrid.view3().header().hide()
@@ -312,7 +298,6 @@ class NoteWidget(crap_widgets._NoteWidget):
 		self.form = note_edit.NoteFormController(self, self.NoteApp,
 				                                 daddy=self, config_page=self.config_page)
 		self.edit_area = self.box = self.form._form
-
 		self.form._form.signal_request_reload.connect(lambda *x: self.reloadNotes(*x))
 
 	def __slots(self): pass
@@ -366,7 +351,6 @@ class NoteWidget(crap_widgets._NoteWidget):
 
 	def toggleShowClosedNotes(self, on_off):
 		self._log.nag('')
-##		self.noteGrid.HACK_SHOW_CLOSED_NOTES = on_off
 		self.reloadNotes(caller='PANEL_show_hide_closed_notes')
 
 	def set_focus_to_grid(self):

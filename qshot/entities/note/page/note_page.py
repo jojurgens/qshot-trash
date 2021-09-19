@@ -114,7 +114,6 @@ class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
 		#	print "NoteWidget requested reload on %s. Emitted by '%s'" % (ids, caller)
 		#	self.pageGrid.load(caller=caller)
 		self._notePanel.signal_note_saved.connect(request_reload)
-		self._notePanel.noteGrid.HACK_SHOW_CLOSED_NOTES = True
 		self._notePanel.signal_note_closed.connect(request_reload)
 		self._notePanel.signal_note_opened.connect(request_reload)
 		return self._notePanel
@@ -253,7 +252,6 @@ class Page(entity_page.EntityPage, playback.PlaybackMixin):
 		#	self.pageGrid.load(caller=caller)
 		#self.note_widget.signal_noteOpenCloseSave.connect(lambda *x: self._onNoteOpenClose(*x))
 		self.note_widget.signal_note_saved.connect(lambda *x: request_reload(*x))
-		self.note_widget.noteGrid.HACK_SHOW_CLOSED_NOTES = True
 		self.note_widget.signal_note_closed.connect(
 		    lambda *x: self._onNoteOpenClose('closed', *x))
 		self.note_widget.signal_note_opened.connect(

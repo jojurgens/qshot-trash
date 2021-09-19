@@ -1041,13 +1041,6 @@ class Note(_b.EntityBase, DeclarativeBase,
 	content        = sq.Column(sq.String(4444),   default='')
 	attachment     = sq.Column(sq.Text)
 
-	@sq.orm.validates('subject','content')
-	def _validate_subject_content(self, key, value):
-		if hasattr(self, '_CHECK_NOTEWIDGET_BUG')\
-			and getattr(self, key) and value in (None,''):
-			raise Exception('pikkefaen')
-		return value
-
 	@sq.orm.validates('linked_entity_type', 'attachment')
 	def _validate_set_thumbnail(self, key, value):
 		if not hasattr(self, 'DONT_SET_THUMBNAIL'):
@@ -1146,7 +1139,7 @@ class Note(_b.EntityBase, DeclarativeBase,
 		    or getattr(self, '_auto_create_tasks', False) is True):
 			import qshot.sql._maintenance.set_note_tasks as set_note_tasks
 			set_note_tasks.oh_my_god_what_a_mess(self, step)
-			return step
+		return step
 		"""
 		if qshot.config.debug2.AUTO_LINK_NOTE_TASKS != 'validator':
 			return step
