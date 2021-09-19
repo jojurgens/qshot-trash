@@ -29,7 +29,7 @@ class Ui_Form(object):
 		self._mainWidget.setObjectName(_fromUtf8("_mainWidget"))
 
 		self._verticalLayout_8 = QtGui.QVBoxLayout(self._mainWidget)
-		self._verticalLayout_8.setContentsMargins(-1, 0, -1, -1)
+		self._verticalLayout_8.setContentsMargins(0, 0, 0, -1)
 		self._verticalLayout_8.setSpacing(6)
 		self._verticalLayout_8.setObjectName(_fromUtf8("_verticalLayout_8"))
 
@@ -42,7 +42,7 @@ class Ui_Form(object):
 		self._scrollArea.setObjectName(_fromUtf8("_scrollArea"))
 
 		self._scrollAreaWidgetContents = QtGui.QWidget()
-		self._scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 516, 918))
+		self._scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 534, 918))
 		self._scrollAreaWidgetContents.setObjectName(_fromUtf8("_scrollAreaWidgetContents"))
 
 		self._verticalLayout_7 = QtGui.QVBoxLayout(self._scrollAreaWidgetContents)
@@ -59,7 +59,7 @@ class Ui_Form(object):
 		self._row1_typeRadioButtons.setObjectName(_fromUtf8("_row1_typeRadioButtons"))
 
 		self._row1__scrollAreaWidgetContents = QtGui.QWidget()
-		self._row1__scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 507, 20))
+		self._row1__scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 525, 20))
 		self._row1__scrollAreaWidgetContents.setObjectName(_fromUtf8("_row1__scrollAreaWidgetContents"))
 
 		self._horizontalLayout_13 = QtGui.QHBoxLayout(self._row1__scrollAreaWidgetContents)

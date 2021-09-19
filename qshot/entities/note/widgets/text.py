@@ -186,14 +186,15 @@ class AutoSizeTextEdit(auto_resizing_text_edit.AutoSizeTextEdit2,
 
 class NotePanelHeader(QtGui.QWidget):
 	"""Header text - eg 'Notes on shot s001'"""
+
 	_log = loggers.getLogger(_NOTES_LOGNAME+'.EllideLabel')
 	def __init__(self, parent):
 		super(NotePanelHeader, self).__init__(parent)
 		self.setObjectName('NotePanelHeader')
 
-		layout = QtGui.QHBoxLayout(self)
+		self.mainLayout = QtGui.QHBoxLayout(self)
 		self.setContentsMargins(0,0,0,0)
-		layout.setContentsMargins(0,0,0,0)
+		self.mainLayout.setContentsMargins(0,0,0,0)
 
 		self.titleLabel = EllideLabel(self)
 		self.titleLabel.setText('')
@@ -202,14 +203,14 @@ class NotePanelHeader(QtGui.QWidget):
 
 		self.setStyleSheet('font-size:14px;font-weight:bold')
 
-		self.tearoffButton = QtGui.QPushButton('')
-		self.tearoffButton.setFixedSize(QtCore.QSize(20,20))
-		self.tearoffButton.setFlat(True)
-		self.tearoffButton.setIcon(qicons.gui.open_in_new_window.QIcon)
-		self.tearoffButton.hide() # not working
+		##self.tearoffButton = QtGui.QPushButton('')
+		##self.tearoffButton.setFixedSize(QtCore.QSize(20,20))
+		##self.tearoffButton.setFlat(True)
+		##self.tearoffButton.setIcon(qicons.gui.open_in_new_window.QIcon)
+		##self.tearoffButton.hide() # not working
 
-		layout.addWidget(self.titleLabel)
-		layout.addWidget(self.tearoffButton)
+		self.mainLayout.addWidget(self.titleLabel)
+		##self.mainLayout.addWidget(self.tearoffButton)
 
 	def setText(self, link_type, linked_entity):
 		if link_type == 'Task':
@@ -238,6 +239,32 @@ class NotePanelHeader(QtGui.QWidget):
 			text = "Notes on {entity_type} \n'{code}'".format(**linked_entity)
 		self.titleLabel.setText(text)
 		self._log.nag(text)
+
+	def _setupToggleOrientationButton(self, splitter):
+		import qshot.qt.qtwidgets2 as qtw
+
+		self.splitButton = qtw.PushButton('', icon=qicons.gui.split_panels.QIcon,
+										  clicked=lambda: splitter.toggleOrientation(),
+										  flat=True, fixedWidth=15, fixedHeight=15,
+										  tip = 'Toggle panel orientation',
+										  parentLayout=self.mainLayout)
+		splitter.orientationChanged.connect(self._refreshSplitButton)
+
+		if splitter.orientation()==Qt.Vertical:
+			self._refreshSplitButton(Qt.Vertical)
+
+	def _refreshSplitButton(self, orientation, resize=True):
+		if orientation==Qt.Vertical:
+			pixmap = qicons.gui.split_panels.QPixmap
+			t = QtGui.QTransform()
+			t.rotate(90)
+			pixmap = pixmap.transformed(t)
+			icon = QtGui.QIcon()
+			icon.addPixmap(pixmap)
+			self.splitButton.setIcon(icon)
+		else:
+			self.splitButton.setIcon(qicons.gui.split_panels.QIcon)
+
 
 
 class EllideLabel(QtGui.QLabel):

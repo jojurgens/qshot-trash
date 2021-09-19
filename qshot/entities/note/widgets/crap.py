@@ -1,10 +1,27 @@
-from qshot.qt import QtGui, QtCore
+from qshot.qt import QtGui, QtCore, Qt
+import qshot.icons2 as qicons
 
 
 def __QtWidgets(): pass
 
 
-class _Splitter(QtGui.QSplitter):
+class ToggleOrientationSplitter(QtGui.QSplitter):
+	orientationChanged = QtCore.Signal(int)
+
+	def __init__(self, parent, app, objectName,
+				 defaultOrientation=Qt.Horizontal,
+				 stretchFactor=None):
+		super(ToggleOrientationSplitter, self).__init__(parent)
+		self.app = app
+		self.setObjectName(objectName)
+
+		prefs = self.app.preferences(self.objectName())
+		self._orientation = prefs.get('split', defaultOrientation)
+		self.setOrientation(self._orientation)
+
+##		if stretchFactor:
+##			self.setStretchFactor(*stretchFactor)
+
 	def createHandle(self):
 		class SplitterHandle(QtGui.QSplitterHandle):
 			def __init__(self, orientation,  parent):
@@ -12,7 +29,38 @@ class _Splitter(QtGui.QSplitter):
 				palette = self.palette()
 				palette.setBrush(QtGui.QPalette.Window, QtGui.QBrush(QtGui.QColor(199,199,199)))
 				self.setPalette(palette)
-		return SplitterHandle(self.orientation(), self)
+		return SplitterHandle(self._orientation, self)
+
+	def contextMenuEvent(self, event):
+		menu = QtGui.QMenu(self)
+		if self.orientation()==Qt.Horizontal:
+			#   QMenu.addAction(QIcon, QString, callable, QKeySequence shortcut=0) -> QAction """
+			menu.addAction(qicons.arrow.thin_down_12.QIcon, 'Horizontal Split', self.setVertical)
+		else:
+			menu.addAction(qicons.arrow.thin_right_12.QIcon, 'Vertical Split', self.setHorizontal)
+		action = menu.exec_(self.mapToGlobal(event.pos()))
+
+	def setHorizontal(self, *x):
+		self.setOrientation(Qt.Horizontal)
+		self.savePreference({'split': Qt.Horizontal})
+		self.orientationChanged.emit(Qt.Horizontal)
+
+	def setVertical(self, *x):
+		self.setOrientation(Qt.Vertical)
+		self.savePreference({'split': Qt.Vertical})
+		self.orientationChanged.emit(Qt.Vertical)
+
+	def toggleOrientation(self):
+		if self.orientation()==Qt.Vertical:
+			self.setHorizontal()
+		else:
+			self.setVertical()
+
+	def preferences(self):
+		return self.app.preferences(self.objectName())
+
+	def savePreference(self, data):
+		self.app.save_preferences(self.objectName(), data)
 
 
 class _NoteScrollArea(QtGui.QScrollArea):
