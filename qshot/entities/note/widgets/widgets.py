@@ -175,7 +175,7 @@ class ButtonMenu(QtGui.QMenu):
 	def refreshStepMenu(self, steps, select_step):
 		self._log.nag('')
 		self.clear()
-		##if self.page_type in ('Note', 'Task'):
+		## 2017-11: if self.page_type in ('Note', 'Task'):
 		##	# Step button is disabled on Note and Task pages. They ought
 		##	# to be enabled, but then we must show the correct steps for
 		##	# whichever entity_type/project is selected - BUT WE ARE, YOU SHITHEAD
@@ -201,18 +201,7 @@ class ButtonMenu(QtGui.QMenu):
 
 	def valueChanged(self, code):
 		self._log.debug(code)
-		#try:
-		#icons = dict((s[0], s[2]) for s in self.values)
-		#self.button.setIcon(icons[code])
 		self.menuValueChanged.emit(self.what, code)
-
-
-##		self._nag('')
-##		#try:
-##		note_widget = self.parent().parent().parent()
-##		note_widget.gui.note_picture.resizeThumbnail()
-##		#except Exception as err:
-##		#	print('DroppableFrame.resizeEvent() > Resizing thumbnail failed', repr(err))
 
 
 class CreateNoteDialog(QtGui.QDialog):
