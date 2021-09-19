@@ -615,7 +615,7 @@ class TreeModel(_TreeModelCore):
 			self.PREVIOUS_GOT_ITEMS2 = []
 		self.rootItem = RootItem(headers, root=True,
 		                         caller='TreeModel._initModel') # move down to store
-		self._setupModelData(caller+'Mod._initModel > ')
+		self.setupModelData(caller+'Mod._initModel > ')
 
 	def clear(self, emitLayoutChanged=True):
 		# this probably doesnt solve the crash problem
@@ -631,12 +631,12 @@ class TreeModel(_TreeModelCore):
 		self.modelGroupBy2 = grouping
 ##		if self.savedSettings.grouping() and grouping:
 ##			assert self.savedSettings.grouping() == grouping
-		self._setupModelData(caller+'Mod.setGrouping > ')
+		self.setupModelData(caller+'Mod.setGrouping > ')
 
 
 	##@_timing.model_timing
-	def _setupModelData(self, caller):
-		self._log.debug('_setupModelData called by '+caller)
+	def setupModelData(self, caller):
+		self._log.debug('setupModelData called by '+caller)
 		from . import store2 # avoid circular
 		if CRASHY.separateFlatAndGroupStore and not self.modelGroupBy2:
 			self.store = store2.NoGroupingStore(items=None, displayData=self.DATA,

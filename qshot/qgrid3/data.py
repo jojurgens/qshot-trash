@@ -258,8 +258,8 @@ class DisplayData(_dataClass):
 		For missing rows, add them to sourceData if `insertNew` is True, or
 		raise ``qshot.exc.ArgumentError``. Matching is done on the id column'
 		"""
-		if not secret:
-			qshot.RAISE_HELL('Dont call Rowdata.update directly')
+		##if not secret:
+		##	qshot.RAISE_HELL('Dont call Rowdata.update directly')
 
 		# navigation helpers...
 		from .controller import Controller

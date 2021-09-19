@@ -69,6 +69,7 @@ def update_thumbnails(projectname):
 		db_seq.commit()
 	return seqs
 
+
 def set_default_thumbnail(projectname):
 	import qshot.reader_new as read3
 	seqs = m.Sequence.find(m.Sequence.projectname==projectname,
@@ -84,7 +85,7 @@ def set_default_thumbnail(projectname):
 	q.commit()
 
 if __name__=='__main__':
-	prj = 'kardemommeby'
+	prj = sys.argv[1]
 	set_default_thumbnail(prj)
 	update_thumbnails(prj)
 	print('Done')
