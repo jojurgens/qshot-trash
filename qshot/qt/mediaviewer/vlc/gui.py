@@ -46,8 +46,8 @@ class PlayerWidget(QtGui.QWidget):
 	log = loggers.getLogger(__name__+'.PlayerWidget')
 
 	def __init__(self, parent=None, app=None, embedded=True):
-		self.log.info(str(self))
 		super(PlayerWidget, self).__init__(parent)
+		self.log.info(str(self))
 		self.DICT = self.__dict__
 		self.app18 = qshot.connect_app2018(self, app)
 		self.setWindowTitle("Media Player")

@@ -8,7 +8,7 @@ _NOISY = False
 
 if _qshot._GUI_STYLE == '2x':
 	# colors
-	_BASE = 55     # list background, tab stripe, button borders
+	_BASE = 35     # list background, tab stripe, button borders
 	_WINDOW = 65   # general background color
 	_TEXT = 220
 	_BUTTON = 80

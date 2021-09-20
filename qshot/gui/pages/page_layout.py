@@ -236,7 +236,6 @@ class PageLayout(_Widget):
 						                     stretchFactor = [(0,1),(1,0)])
 
 						if WITH(self.centerSplitter):
-							import qshot
 							self.centerSplitter.setOrientation(Qt.Vertical)
 
 							self.mainSplitter_contentLeftLayout.addWidget(self.centerSplitter)
@@ -344,7 +343,7 @@ def _box(parent, objectName, parentLayout, direction='vertical', tip='', _debug=
 
 	layout = widget.layout()
 	if tip:
-		qshot.RAISE_HELL('tip')
+		widget.setToolTip(tip)
 	return widget, layout
 
 
@@ -504,11 +503,14 @@ def _demo():
 	pageLayout.insertSidePanel(None)
 	pageLayout.insertDetailsTab(QtGui.QPushButton('sldklskdlskd'), 'lklskdslkdlskd', None)
 	qth.addWidgetToolTips(widget)
+	from  qshot.qt.style import applyQshotStyle
+	applyQshotStyle()
 	widget.show()
-	pageLayout.mainSplitter_contentLeft
 	qapp.exec_()
 
 
 if __name__=='__main__':
 	_DEMO = True
+	_DEBUG_LABEL = True
+	from qshot.qt.widgets.misc import RotatedLabel
 	_demo()

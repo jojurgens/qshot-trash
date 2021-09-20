@@ -442,7 +442,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 
 		def escPressed(*x):
 			self._log.debug('')
-			if hasattr(QtGui.qApp, 'RUNNING_CLICKTEST'):
+			if hasattr(QtGui.QApplication.instance(), 'RUNNING_CLICKTEST'):
 				self.gui._toggleClickTestWidget(False)
 				return
 
