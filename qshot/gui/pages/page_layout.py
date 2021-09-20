@@ -216,6 +216,12 @@ class PageLayout(_Widget):
 
 			if WITH(self.mainSplitter):
 				self._addSplitter_mainVertical_leftSplitter()
+				if qshot.REVIEW:
+					from qshot.apps.review import review_ui
+					widget = self.reviewWidget = QtGui.QWidget()
+					widget.ui = review_ui.Ui_Form()
+					widget.ui.setupUi(widget)
+					self.mainSplitter.addWidget(widget)
 				self._addSplitter_mainVertical_rightSplitter()
 
 				if WITH(self.mainSplitter_contentLeft):
