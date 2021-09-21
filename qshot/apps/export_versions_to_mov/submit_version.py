@@ -27,33 +27,36 @@ MINIMUM_LENGTH = 5
 MAXIMUM_LENGTH = 3000
 
 def get_versions(project, versions, shots, seqs, steps, exclude_steps):
-	filters = []
-	if project:
-		# add given project to filters
-		if isinstance(project, (int, long)):
-			filters.append(['project_id', 'is', project])
-		else:
-			filters.append(['projectname', 'is', project])
+	if versions and all([isinstance(v, (int, long)) for v in versions]):
+		filters = [['id', 'is', versions]]
 	else:
-		# No project given - filter by project status
-		projects = api.find('Project', status='Active')
-		filters.append(['project_id', 'is', [x['id'] for x in projects]])
-
-	# Add filters for seqs, shots, versions if passed
-	for code_column, id_column, values in [('seqname', 'sequence_id', seqs),
-										   ('shotname', 'shot_id', shots),
-										   ('code', 'id', versions)]:
-		if values:
-			if all([isinstance(x, (int, long)) for x in values]):
-				filters.append([id_column, 'is', values])
+		filters = []
+		if project:
+			# add given project to filters
+			if isinstance(project, (int, long)):
+				filters.append(['project_id', 'is', project])
 			else:
-				filters.append([code_column, 'is', values])
+				filters.append(['projectname', 'is', project])
+		else:
+			# No project given - filter by project status
+			projects = api.find('Project', status='Active')
+			filters.append(['project_id', 'is', [x['id'] for x in projects]])
 
-	# And finally step filters
-	if steps:
-		filters.append(['step', 'is', steps])
-	if exclude_steps:
-		filters.append(['step', 'is_not', exclude_steps])
+		# Add filters for seqs, shots, versions if passed
+		for code_column, id_column, values in [('seqname', 'sequence_id', seqs),
+											   ('shotname', 'shot_id', shots),
+											   ('code', 'id', versions)]:
+			if values:
+				if all([isinstance(x, (int, long)) for x in values]):
+					filters.append([id_column, 'is', values])
+				else:
+					filters.append([code_column, 'is', values])
+
+		# And finally step filters
+		if steps:
+			filters.append(['step', 'is', steps])
+		if exclude_steps:
+			filters.append(['step', 'is_not', exclude_steps])
 
 	# Do database query
 	versions = api.find('Version', filters)
