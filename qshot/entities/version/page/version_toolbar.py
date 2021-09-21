@@ -23,8 +23,9 @@ class ToolBar(tb3.ToolBar,
 	def _addToolBarItems(self):
 		self._log.debug('')
 		qth.createSpacer(self.mainLayout, 10, 1, False)
-		self.add_play_button(None, self.mainLayout, label='')
-		self.add_play_selected_button(None, self.mainLayout, label='')
+		self.addPlayButton(None, self.mainLayout, label='')
+		self.addPlaySelectedButton(None, self.mainLayout, label='')
+		self.addQuickPlayButton(None, self.mainLayout, label='')
 		self.addPlaybackOptionsButton()
 
 		if self.config_page['is_subtab']:
