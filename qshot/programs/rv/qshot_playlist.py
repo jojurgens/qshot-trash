@@ -388,12 +388,22 @@ def _add_version(playback_shots, version, OPTIONS):
 			# This is just a temp fix while we're switching from img seq to mov based playback
 			mov = Path(version['path_movie_resolved'])
 			img = Path(version['path_proxy'])
-			imgfiles = img.parent.files(['*.jpg', '*png'])
+			try:
+				if sorted(version['_filetypes'].split(',')) == [u'exr', u'mov']:
+					# Seems path_proxy is set to the exr path if no proxy actually
+					# exists, so need to get dates on those when comparing to movie date
+					imgfiles = img.parent.files(['*.exr'])
+				else:
+					imgfiles = img.parent.files(['*.jpg', '*png'])
+			except:
+				imgfiles = []
 			if imgfiles:
 				newest = max([img.modified().datetime for img in imgfiles])
 				if newest < mov.modified().datetime:
 					# mov is newer, so we'll play that
 					play_movie = True
+			else:
+				play_movie = True
 		else:
 			# No imseq on version, so play movie
 			play_movie = True
