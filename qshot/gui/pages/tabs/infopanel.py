@@ -128,10 +128,20 @@ class InfoPanel(QtGui.QWidget):
 		elif entity['entity_type']=='Shot':
 			if entity['version_latest'] == 'deferred_load':
 				return ''
-			ppaths = prp.ProjectPaths(entity['projectname'],
-			                          entity['code'][:6],
-			                          entity['code'][:13], # ok
-			                          step=entity['version_latest']['step'])
+			#if (entity['project']['year'] or 0) > 2020:in ('kardemo')
+			try:
+				import qshot.projectpaths.version_path as vp
+				path = vp.get_path(entity['version_latest'], movie=True)
+				if path.exists():
+					return path
+				else:
+					return None
+			except:
+				# perobabl older project. Deal with later
+				ppaths = prp.ProjectPaths(entity['projectname'],
+										  entity['code'][:6],
+										  entity['code'][:13], # ok
+										  step=entity['version_latest']['step'])
 			return ppaths.movie_shot
 
 	def save_settings(self):
