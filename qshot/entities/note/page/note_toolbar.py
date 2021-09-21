@@ -13,7 +13,7 @@ class ToolBar(shot_toolbar.ToolBar):
 	signal_mark_notes_as_read = QtCore.pyqtSignal()# deprecate this
 
 	def _addToolBarItems(self):
-		self.add_play_selected_button(None, self.mainLayout, label='')
+		self.addPlaySelectedButton(None, self.mainLayout, label='')
 		self.addPlaybackOptionsButton()
 		self.button_mark_as_read = QtGui.QPushButton(self)
 		self.button_mark_as_read.setText('  Mark All as Read  ')

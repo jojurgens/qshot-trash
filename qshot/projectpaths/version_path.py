@@ -48,7 +48,8 @@ def extract_path(version, fullres=False, movie=None,
 		if not version['path_base']:
 			return (_Path(''), '') if splitroot else _Path('')
 		path = version['path_base']
-
+	if not path:
+		raise Exception('path is none')
 	root = os.path.normpath(root).replace('\\', '/')
 	path = os.path.normpath(path).replace('\\', '/')
 
@@ -131,6 +132,23 @@ def movie_path(version, subdir=''):
 					 subdir = subdir,
 					 version = version.code)
 	return _Path(path)
+
+
+def _mov_path_for_entity(entity, check_exists=False):
+	if isinstance(entity, (list, tuple)):
+		entity = entity[0]
+	path = None
+	if entity['entity_type']=='Movie':
+		path = entity['path_base']
+	elif entity['entity_type']=='Shot':
+		if entity['version_latest'] == 'deferred_load':
+			return '' # show message
+		else:
+			path = get_path(entity['version_latest'], movie=True)
+	elif entity['entity_type']=='Version':
+		path = get_path(entity, movie=True)
+	return path
+
 
 def _mov_is_newer(version):
 	"""

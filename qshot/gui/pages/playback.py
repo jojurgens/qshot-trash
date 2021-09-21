@@ -37,6 +37,9 @@ class PlaybackMixin(object):
 			if hasattr(bar, 'play_selected'):
 				bar.play_selected.connect(lambda: self.cmd_play(slectedOnly=True))
 
+			if hasattr(bar, 'quickPlay'):
+				bar.quickPlay.connect(lambda: self.cmd_play(quickPreview=True))
+
 			if hasattr(bar, 'export'):
 				qshot.RAISE_HELL('export command')
 				bar.export.connect(lambda: self.cmd_export(True))
@@ -91,11 +94,16 @@ class PlaybackMixin(object):
 			self.app18.show_warning('Could not find movie (%s)' % path)
 
 	def play(self, slectedOnly=False, step='', play_neighbors=False,
-			 play_animatic_hack=False, do_play=True, showBusyCursor=True,
-			 quickPreview=False):
+				 do_play=True, showBusyCursor=True, 
+				 quickPreview=False, play_animatic_hack=False, ):
+		if quickPreview:
+			self.widget.signal_command.emit('_showPlayerPopup',
+											{'entities': self.selectedEntities()})
+			return
 		if play_animatic_hack:
 			self._play_animatic_hack()
 			return
+
 		self._log.debug('PLAY')
 		slected = self._pageSelectedEntities()
 		if self.page_type=='Task':
@@ -441,7 +449,7 @@ class PlaybackSettingsMenu(SettingsMenu):
 class PlaybackButtons(object):
 	_log = logging.getLogger(__name__+'.PlaybackButtons')
 
-	def add_play_button(self, owner, layout, label='Play', w=25, h=20): # w 60
+	def addPlayButton(self, owner, layout, label='Play', w=25, h=20): # w 60
 		self.play_button = widgets.createIconButton(
 		                                       owner, layout, label,
 		                                       qicons2.film.play_darktheme,
@@ -451,8 +459,7 @@ class PlaybackButtons(object):
 		                                       tooltip = 'Play All in Rv (Control+Spacebar)')
 		return self.play_button
 
-
-	def add_play_selected_button(self, owner, layout, label='Play Selected', w=25, h=20):
+	def addPlaySelectedButton(self, owner, layout, label='Play Selected', w=25, h=20):
 		self.play_selected_button = widgets.createIconButton(
 		                                owner, layout, label,
 		                                qicons2.film.play_smallArrow_darktheme,
@@ -460,6 +467,16 @@ class PlaybackButtons(object):
 		                                objectName = self.objectName()+'/playSelectedButton',
 		                                tooltip = 'Play Selected in Rv (Spacebar)')
 		return self.play_selected_button
+
+
+	def addQuickPlayButton(self, owner, layout, label='QuickPlay', w=25, h=20):
+		command = lambda *x: self.signal_command.emit ('_showPlayerPopup',
+													   {'entities': self.page.selectedEntities()})
+		self.quickPlayButton = widgets.createIconButton(owner, layout, 'Q', None, command,
+		                                objectName = self.objectName()+'/quickSelectedButton',
+		                                tooltip = 'Play Selected in VLC popup window (Shotcut: Q)',
+										width=w, height=h, flat=False)
+		return self.quickPlayButton
 
 
 class PlaybackStepCombo(QtGui.QComboBox):
