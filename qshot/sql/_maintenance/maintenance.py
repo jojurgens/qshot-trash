@@ -79,6 +79,12 @@ class MaintenanceApp(qshot.core.Application):
 	def cleanup_projectname(self, events=True):
 		return cleanup_projectname(events=events)
 
+	# Sequence
+	def sequence_task_status(self):
+		from qshot.sql.maintenance import sequence_task_status
+		for prj in self.projectnames:
+			print('sequence_task_status '+prj)
+			sequence_task_status.run(prj)
 	def task_set_notecount(self, events=False):
 		return task_set_notecount(events=events)
 
@@ -125,13 +131,6 @@ class MaintenanceApp(qshot.core.Application):
 	def version_set_shotseqname(self, events=True):
 		for prj in self.projectnames:
 			version_set_shotseqname(prj, events=events)
-
-	#@timing
-	def set_seq_tasks(self):
-		import qshot.sql._maintenance.set_seq_tasks2 as set_seq_tasks2
-		for prj in self.projectnames:
-			print('set_seq_tasks2 '+prj)
-			set_seq_tasks2.run(prj)
 
 	def update_seqs(self):
 		import update_seqs

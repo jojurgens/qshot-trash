@@ -73,9 +73,6 @@ def do_the_shit(TASKS, projectname, commit=False, dry_run=False):
 	for seqname in sorted(TASKS.keys()):
 		seqtasks_all = TASKS[seqname]
 		if not seqtasks_all:
-			##seq = api.find('Sequence', projectname=projectname, code=seqname)
-			##task = api._create_task(seq)
-			print('a sequence', seqname)
 			continue
 
 		all_shot_statuses = []
@@ -173,6 +170,7 @@ def do_the_shit(TASKS, projectname, commit=False, dry_run=False):
 		del(seqname, seqtasks_all)
 
 		# Auto set status on the seqs themself
+		# This should be split out to a separate script
 		seq_tags = seq.tagstr.split('#')
 		if 'final' in seq_tags:
 			# Force setting status to final, to make life easier

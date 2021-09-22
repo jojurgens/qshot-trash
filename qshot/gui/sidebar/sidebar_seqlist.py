@@ -559,7 +559,7 @@ class SeqListWidget(QtGui.QListWidget):
 
 
 	def refreshSeqStatuses(self):
-		command = (r'%s %s/sql/_maintenance/set_seq_tasks.py %s' \
+		command = (r'%s %s/sql/maintenance/sequence_task_status.py %s' \
 		           % (qshot._PYTHON, qshot.ROOT, self.config_page['projectname']))
 		import os
 		os.system(command)

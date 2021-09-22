@@ -23,7 +23,7 @@ if __name__=='__main__':
 		            'task_set_thumbnail_asset',
 		            'task_set_thumbnail_shot',
 		            'version_set_shotseqname',
-		            'set_seq_tasks',
+		            'sequence_task_status',
 		            'set_shot_thumbnail'
 		            ):
 			cmd = (r'c:\python27\python.exe {root}\sql\_maintenance\run_maintenance.py {cmd}'\
