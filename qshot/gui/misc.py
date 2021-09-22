@@ -87,15 +87,6 @@ class ConfigMenu(QtGui.QMenu):
 		schedule.setTearOffEnabled(True)
 
 		for prj in PROJECTS:
-			qth.makeAction2(schedule, 'Tripletex Sync (%s)' % prj.capitalize(),
-						   partial(acrun.tripletex_sync, prj),
-						   icon=qicons.logos.tripletex_16)
-		schedule.addSeparator()
-		qth.makeAction2(schedule, 'Tripletex Jupyter',
-						acrun.jupyter,
-						icon=qicons.logos.tripletex_16)
-		schedule.addSeparator()
-		for prj in PROJECTS:
 			qth.makeAction2(schedule, 'Export to OmniPlan (%s)' % prj,
 							partial(acrun.omniplan_dump, 'Asset', prj),
 							icon=qicons.filetypes.excel)

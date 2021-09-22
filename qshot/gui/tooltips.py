@@ -338,7 +338,7 @@ class ColumnTips:
 
 		_worked = """
 		The number of days that has been spent on a task  - or on the corresonding
-		step for <i>all</i> shots in a sequence. These numbers are extracted from Tripletex."""
+		step for <i>all</i> shots in a sequence."""
 
 		_remaining = """
 		The number of days that remain on a task step - or on that step for <i>all</i> shots in a

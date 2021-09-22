@@ -31,16 +31,6 @@ def scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
 
 	_run(command)
 
-def tripletex_sync(projectname):
-	path = os.path.normpath('%s/apps/schedule/tripletex/import_%s.py'
-	                         % (qshot.ROOT, projectname))
-	if os.path.exists(path):
-		command = ('%s %s' % (qshot._PYTHON, path))
-	else:
-		command = ('%s %s/apps/schedule/tripletex/importer.py "%s"'
-		           % (qshot._PYTHON, qshot.ROOT, projectname))
-	_run(command, start=True)
-
 def omniplan_dump(entity_type, projectname):
 	command = os.path.normpath(
 		('{python} {qshot_root}/apps/export_data/export_tasks/export_tasks.py'
