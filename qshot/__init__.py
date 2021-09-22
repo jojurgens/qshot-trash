@@ -58,6 +58,7 @@ import time as _time
 _tm = _time.time()
 
 _QGRID = 3 if 'dev' in __file__ else 2
+REVIEW = False
 _SLATES = True
 _QGRID_ENTITY = True
 _NOCOMMIT = False

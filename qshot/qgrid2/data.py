@@ -238,7 +238,7 @@ class DisplayData(_dataClass):
 				row['_rowC olumnConfig18'] = self.columns
 				row['_rowC achedAttributes18'] = {}
 
-	def updateRows(self, rows, insertNew=False, updateSourceData=True):
+	def updateRows(self, rows, insertNew=False, updateSourceData=True, secret=None):
 		"""
 		For rows that exist in grid, inject passed data into each row's source data.
 		For missing rows, add them to sourceData if `insertNew` is True, or

@@ -127,12 +127,12 @@ class _ThumbnailMenu(QtGui.QMenu):
 		qth.makeAction(self, 'Show Attachment (original)',
 		               lambda *x: self.showAttachment(),
 		               qicons.folder_open,
-		               enabled = stupidPathFailFix(thm['thumbnail_origin']).exists())
+		               enabled = thm['thumbnail_origin'] and stupidPathFailFix(thm['thumbnail_origin']).exists())
 
 		qth.makeAction(self, 'Show Attachments (cached)',
 		               lambda *x: self.showAttachment(False),
 		               qicons.folder_open,
-		               enabled = stupidPathFailFix(thm['thumbnail_source']).exists())
+		               enabled = thm['thumbnail_source'] and stupidPathFailFix(thm['thumbnail_source']).exists())
 
 	def showAttachment(self, original=True):
 		self._log.debug('')
@@ -158,6 +158,7 @@ def stupidPathFailFix(path):
 	path = Path(path).fslash
 	if path[0] == '/' and path[1] != '/':
 		return Path('/' + path)
+	return path
 
 
 class ThumbnailButton(QtGui.QPushButton):
