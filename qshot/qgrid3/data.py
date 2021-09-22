@@ -326,11 +326,11 @@ class DisplayData(_dataClass):
 		return rows
 	_find_row = find
 
-	##def find_one(self, key, value):
-	##	rows = self.find(key, value)
-	##	if len(rows) > 1:
-	##		raise Exception('Found %i rows matching criteria' % len(rows)) # fastgrid always raise
-	##	if not rows:
-	##		raise Exception('Found no rows matching criteria') # fastgrid always raise
-    ##
-	##	return rows[0]
+	def find_one(self, key, value):
+		rows = self.find(key, value)
+		if len(rows) > 1:
+			raise Exception('Found %i rows matching criteria' % len(rows)) # fastgrid always raise
+		if not rows:
+			raise Exception('Found no rows matching criteria') # fastgrid always raise
+		return rows[0]
+	_find_one_row = find
