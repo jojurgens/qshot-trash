@@ -137,7 +137,7 @@ class InfoPanel(QtGui.QWidget):
 				else:
 					return None
 			except:
-				# perobabl older project. Deal with later
+				# Probably an older project. Deal with later
 				ppaths = prp.ProjectPaths(entity['projectname'],
 										  entity['code'][:6],
 										  entity['code'][:13], # ok

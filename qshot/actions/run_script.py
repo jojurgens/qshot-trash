@@ -74,7 +74,7 @@ def show_history(what, projectname):
 	pyscript = os.path.normpath(qshot.ROOT + '/apps/history/history.py')
 	_run(' '.join([qshot._PYTHONW, pyscript, what, projectname]))
 
-
+#"C:\Program Files\VideoLAN\VLC\vlc.exe"   --loop --no-video-title-show  "N:\kardemommeby\feature\editorial\qshot_import\animatic00\q079.0_animatic00_v001\q079.0_animatic00_v001_h264.mov"
 def play_in_vlc(movie, fullscreen=False, loop=True, show_title=False):
 	for path in (r"C:\Program Files\VideoLAN\VLC\vlc.exe",
 	             r"C:\Program Files (x86)\VideoLAN\VLC\vlc.exe",
@@ -84,12 +84,12 @@ def play_in_vlc(movie, fullscreen=False, loop=True, show_title=False):
 			break
 	movie = os.path.normpath(movie)
 
-	cmd = ('"{vlc}" "{movie}" {fullscreen}{loop}{show_title}'
+	cmd = ('"{vlc}" {fullscreen}{loop}{show_title} "{movie}"'
 	       .format(vlc = path, movie = movie,
 	               fullscreen = ' --fullscreen' if fullscreen else ' ',
 	               loop = ' --loop' if loop else ' ',
 	               show_title = ' ' if show_title else ' --no-video-title-show'))
-	_run(cmd, start=True)
+	_run(cmd, start=False)
 
 def _copy_command(command):
 	from qshot.qt import QtGui
