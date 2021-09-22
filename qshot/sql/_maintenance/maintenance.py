@@ -85,6 +85,13 @@ class MaintenanceApp(qshot.core.Application):
 		for prj in self.projectnames:
 			print('sequence_task_status '+prj)
 			sequence_task_status.run(prj)
+
+	def sequence_summaries(self):
+		import qshot.sql.maintenance.sequence_summaries as summ
+		for prj in self.projectnames:
+			summ.run(prj)
+			sqh.replace_sessions(_log_warning=False)
+
 	def task_set_notecount(self, events=False):
 		return task_set_notecount(events=events)
 
@@ -103,10 +110,6 @@ class MaintenanceApp(qshot.core.Application):
 		for prj in self.projectnames:
 			cleanup_task_users(prj, events=events)
 			sqh.replace_sessions(_log_warning=False)
-
-	def update_sequence_summaries(self, events=True):
-		for prj in self.projectnames:
-			update_sequence_summaries(prj, events=events)
 
 	def note_set_thumbnail(self, events=False):
 		for project in self.projects:
@@ -131,11 +134,6 @@ class MaintenanceApp(qshot.core.Application):
 	def version_set_shotseqname(self, events=True):
 		for prj in self.projectnames:
 			version_set_shotseqname(prj, events=events)
-
-	def update_seqs(self):
-		import update_seqs
-		for prj in self.projectnames:
-			update_seqs.do_it(prj, interactive=False)
 
 	def set_sm_dop_animator(self, projectname='solan3'):
 		import maintenance_sm
@@ -638,41 +636,6 @@ def _link_note_to_task(linked_type, note, print_=True): # move to api?
 				PRINT('WARNING: No tasks exist for parent entity')
 		else:
 			note.tasks = tasks
-
-
-def update_sequence_summaries(projectname, commit=True, events=False):
-	qshot.sql.events.NO_EVENTS2 = not events
-
-	seqs = m.Sequence.find(m.Sequence.projectname==projectname, joinedload=['shots'])
-	for seq in seqs:
-		has_frames = True
-		framecount = 0
-		for s in seq.shots:
-			if s.seqname != seq.code:
-				PRINT('seqname mismatch %s %s' % (s.seqname, seq.code))
-			if s.cut_duration:
-				framecount += s.cut_duration
-			else:
-				has_frames = False
-		if has_frames:
-			if seq.cut_duration != framecount:
-				PRINT('Change frame_count on %s/%s from %s to %s' \
-					  % (seq.projectname, seq.code, seq.cut_duration, framecount))
-				setattr(seq, 'cut_duration', framecount)
-				setattr(seq, 'seconds', str(framecount // 24))
-
-		shot_count = len(seq.shots)
-		if seq.shot_count != shot_count:
-			PRINT('Change shot_count on %s/%s from %s to %s' \
-				  % (seq.projectname, seq.code, seq.shot_count, shot_count))
-			setattr(seq, 'shot_count', len(seq.shots))
-
-	if commit:
-		_commit()
-	qshot.sql.events.NO_EVENTS2 = False
-
-	if _DEBUG_RAISE_ON_ALL:
-		raise MaintenanceError('update_sequence_summaries')
 
 def __set_seqtask_biddays():
 	from qshot.sql.model import Task

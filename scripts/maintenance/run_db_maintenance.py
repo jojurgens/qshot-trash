@@ -17,7 +17,7 @@ if __name__=='__main__':
 		            'task_set_notecount',
 		            'sequence_set_notecount',
 		            'cleanup_task_users',
-		            'update_sequence_summaries',
+		            'sequence_summaries',
 		            'note_set_thumbnail',
 		            'note_set_links',
 		            'task_set_thumbnail_asset',

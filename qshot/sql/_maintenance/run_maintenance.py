@@ -68,6 +68,11 @@ def main():
 		APP.cleanup_projectname()
 		replace_sessions()
 
+
+	if 'sequence_summaries' in what or what==['all']:
+		PRINT('sequence_summaries')
+		APP.sequence_summaries()
+
 	if 'note_set_links' in what or what==['all']:
 		PRINT('note_set_links')
 		APP.note_set_links()
@@ -89,11 +94,6 @@ def main():
 	if 'cleanup_task_users' in what or what==['all']: # ok
 		PRINT('cleanup_task_users')
 		APP.cleanup_task_users()
-
-	if 'update_sequence_summaries' in what or what==['all']:
-		PRINT('update_sequence_summaries:')
-		APP.update_sequence_summaries()
-		replace_sessions()
 
 	if 'note_set_thumbnail' in what or what==['all']:
 		PRINT('note_set_thumbnail')
@@ -118,9 +118,6 @@ def main():
 		PRINT('set_seq_tasks')
 		APP.set_seq_tasks()
 
-	if ('update_seqs' in what or what==['all']):
-		PRINT('update_seqs')
-		APP.update_seqs()
 
 	if ('set_shot_thumbnail' in what or what==['all']):# and PROJECTNAME:
 		PRINT('set_shot_thumbnail')
