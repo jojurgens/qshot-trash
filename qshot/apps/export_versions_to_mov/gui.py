@@ -32,6 +32,7 @@ class _OutputSettingsWidget(scan_footage._OutputSettingsWidget):
 class SubmitDialog(QtGui.QDialog):
 	submitSessionDialogAccepted = QtCore.Signal(dict)
 	_exportWhat = 'all'
+	_exportHow = 'single'
 	_quality = 'h264'
 	_runWhere = 'deadline'
 
@@ -53,6 +54,15 @@ class SubmitDialog(QtGui.QDialog):
 				buttGroup1.addButton(self.rb_all)
 				buttGroup1.addButton(self.rb_sel)
 
+				qtw.Label('Export as:')
+				self.rb_single = qtw.RadioButton(self, 'Single Movie',
+												 checked=self._exportHow=='single')
+				self.rb_individual = qtw.RadioButton(self, 'Individual Mpvies',
+													 checked=self._exportHow=='individual')
+				buttGroup2 = QtGui.QButtonGroup(self)
+				buttGroup2.addButton(self.rb_single)
+				buttGroup2.addButton(self.rb_individual)
+
 				qtw.Label('\nQuality:')
 				self.rb_dnxhd = qtw.RadioButton(self, 'DnxHD (large, high quality)',
 												checked=self._quality=='dnxhd')
@@ -60,9 +70,9 @@ class SubmitDialog(QtGui.QDialog):
 											   checked=self._quality=='h264')
 				qtw.Label('')
 
-				buttGroup2 = QtGui.QButtonGroup(self)
-				buttGroup2.addButton(self.rb_dnxhd)
-				buttGroup2.addButton(self.rb_h264)
+				buttGroup3 = QtGui.QButtonGroup(self)
+				buttGroup3.addButton(self.rb_dnxhd)
+				buttGroup3.addButton(self.rb_h264)
 
 				qtw.Label('\nRun as:')
 				#with qtw.HBoxLayout():
@@ -95,6 +105,18 @@ class SubmitDialog(QtGui.QDialog):
 		self.bbox.accepted.connect(self.accept)
 		self.bbox.rejected.connect(self.reject)
 		self.outWidget.fileNameEdit.setFocus()
+		self.rb_single.clicked.connect(self.refresh)
+		self.rb_individual.clicked.connect(self.refresh)
+		self.refresh()
+
+	def refresh(self):
+		values = self.values()
+		if values['how']=='individual':
+			self.rb_deadline.setChecked(True)
+
+		self.outWidget.fileNameEdit.setDisabled(values['how']=='individual')
+		self.outWidget.fileNameLabel.setEnabled(values['how']=='individual')
+		self.rb_local.setEnabled(values['how']=='individual')
 
 	def _setRunWhereOption(self):
 		if self.rb_local.isChecked():
@@ -109,9 +131,11 @@ class SubmitDialog(QtGui.QDialog):
 		SubmitDialog._exportWhat = 'all' if self.rb_all.isChecked() else 'selected'
 		SubmitDialog._quality    = 'dnxhd' if self.rb_dnxhd.isChecked() else 'h264'
 		SubmitDialog._runWhere  = 'local' if self.rb_local.isChecked() else 'deadline'
+		SubmitDialog._exportHow  = 'single' if self.rb_single.isChecked() else 'individual'
 
 		values = {
 			'what': SubmitDialog._exportWhat,
+			'how': SubmitDialog._exportHow,
 			'codec': SubmitDialog._quality,
 			'run_where': SubmitDialog._runWhere,
 			'outputdir': self.outWidget.path(),
@@ -121,7 +145,7 @@ class SubmitDialog(QtGui.QDialog):
 		if validate:
 			values['valid'] = True
 			filename = self.outWidget.fileName()
-			if not values['filename']:
+			if not values['filename'] and values['how']=='single':
 				QtGui.QMessageBox.warning(self, 'Warning', 'Please enter file name')
 				values['valid'] = False
 			else:

@@ -1293,8 +1293,63 @@ def __onSwitchTabsRight(self, tabnum):
 		except:
 			pass
 
+# Move this!
+def exportMovie(self, what, codec, outputdir, filename, run_where, how):
+	from qshot import Path
+	import qshot.apps.export_versions_to_mov.submit_rv_session as sub
+	if how=='individual':
+		_exportIndividualMovs(self, what, codec, outputdir, filename, run_where, how)
+	else:
+		_exportSingleMov(self, what, codec, outputdir, filename, run_where, how)
 
-def exportMovie(self, what, codec, outputdir, filename, run_where):
+def _exportIndividualMovs(self, what, codec, outputdir, filename, run_where, how):
+	from qshot import Path
+	import qshot.apps.export_versions_to_mov.submit_rv_session as sub
+	# This whole function is just a quick hack that uses the current grid
+	# selection to build an Rv session that is then sent tp Deadline.
+	# So when exporting individual movs, we need to select one row at a time
+	shotcount = len(self.ENTITY_LIST2) if what=='all' else len(self.selectedEntities())
+
+	jobs, sessions = [], []
+	currentSelection = self.pageGrid.selectedItems()
+
+	rows = self.ENTITY_LIST2 if what=='all' else self.selectedEntities()
+	for row in rows:
+		self.pageGrid.viewManager.selectRowsById([row['id']])
+		print(self.pageGrid.selectedItems()[0].itemData['id'])
+
+		rv, session = self.getRvSession(slectedOnly=True)
+		rvcut = rv.playlist.cuts[0]
+		if rvcut['_entity']['entity_type']=='Shot':
+			filename = rvcut['_entity']['code'] + '_' + rvcut['_version']['step']
+		else:
+			filename = rvcut['_entity']['code']
+
+		jobname = ('%s - %s (Qshot Rvio)' % (self.projectname, filename))
+
+		job = sub.submit_deadline(session,
+	                              Path(outputdir, filename + '.mov'),
+	                              jobname=jobname,
+	                              codec=codec,
+	                              fps=self.project.fps)
+	jobs.append(job['_id'])
+	sessions.append(session)
+
+	self.pageGrid.viewManager.selectRowsById([it.itemData['id'] for it in currentSelection])
+
+	import qshot.qt.widgets.dialogs as dlgs
+	dlg = dlgs.TextDialog2(self.widget,
+                           text=('Submitted %i Deadline job<br>'
+                                 '<font color=lightblue>%s</font>'
+                                 '<br>Job id: <font color=lightblue>%s</font> etc'
+                                 '<br><br>Saved Rv session file <font color=lightblue>%s</font> etc'
+                                 % (len(jobs), jobname, job['_id'], session)),
+                           html=True, width=450, height=230)
+	dlg.exec_()
+	return
+
+
+def _exportSingleMov(self, what, codec, outputdir, filename, run_where, how):
 	from qshot import Path
 	import qshot.apps.export_versions_to_mov.submit_rv_session as sub
 
