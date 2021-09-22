@@ -18,6 +18,7 @@ import qshot.programs.rv.qshot_playlist_2021 as fuck
 LOG = loggers.getLogger(__name__)
 DEFAULT_FPS = 24 # dbconfig
 PLAY_MOVIES = True
+HELTSUPER_ANIMATIC_FUCKFIX = 'dev' in __file__
 
 def get_playlist_from_tasks(tasks, proxy, error_callback=None):
 	from qshot.programs.rv.rv import RV_DEFAULTS
@@ -311,12 +312,16 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 	if (version['step'].startswith('animatic') \
 	   and ((version['projectname'] in ('elias','knerten4','kutoppen',
 	                                    'nsb_app_2017','solan','heltsuper')\
+			or version['projectname']=='heltsuper' and HELTSUPER_ANIMATIC_FUCKFIX\
 			or version['_filetypes'].lower() in ('mp4','mov','m4v','avi')))):
 		# With some versions we want to use the version frame numbers,
 		# not the shot frame numbers. Need a better system for deciding this
 		no_handles = True
-		audio = _AudioPath('', 'animatic')
-		audio_offset = _AudioOffset(0, 'animatic')
+		if version['projectname']=='heltsuper' and HELTSUPER_ANIMATIC_FUCKFIX:
+			audio_offset =  _AudioOffset(1 - version['source_in'], 'heltsuperANimaticHackOhNOOOO')
+		elif version['_filetypes'].lower() in ('mp4','mov','m4v','avi'):
+			audio = _AudioPath('', 'animatic-hack')
+			audio_offset = _AudioOffset(0, 'animatic-hack')
 		cut_in, cut_out = (_FrameNumber(version['source_in'], 'version.source_in (animatic or mov)'),
 						   _FrameNumber(version['source_out'], 'version.source_out (animatic or mov)'))
 		ANOTHER_FUCKING_BUG_FUCK_FUCK_FUCK = True

@@ -24,6 +24,56 @@ _JOB_DEFAULTS =  {
 		#'PreTaskScript':                r"S:\pipeline\hello_world.py",
 		#'PostTaskScript':               r"S:\pipeline\hello_world.py",
 	}
+"""
+"C:\qvisten_pipeline\programfiles\rv\bin\rvio_hw.exe" [ "N:\heltsuper\feature\editorial\qshot_import\animatic01\q013.0_animatic01_v001\q013.0_animatic01_v001_h264.mov" -in 753 -out 795 ]  -outres 1920 1080 -v -err-to-out -codec "dnxhd" -outparams pix_fmt=yuv422p vcc:b=36000000 -o "N:\heltsuper\feature\movies\shots\animatic\q013.0\dnxhd\q013.0_s013.0-animatic01-v001_duplicate3.mov"
+
+
+
+"C:\qvisten_pipeline\programfiles\rv\bin\rv.exe" [ "N:\heltsuper\feature\editorial\qshot_import\animatic01\q013.0_animatic01_v001\q013.0_animatic01_v001_h264.mov" -in 753 -out 795 ]
+
+
+"C:\qvisten_pipeline\programfiles\rv\bin\rvio_hw.exe" "N:\heltsuper\feature\editorial\qshot_import\animatic01\q013.0_animatic01_v001\q013.0_animatic01_v001_h264.mov" -outres 1920 1080  -v -err-to-out -o "N:\heltsuper\feature\output\animatic\ffmpeg\q013.0_animatic.%05d.jpg"
+
+"""
+
+def deadline_and_rvio_can_go_fuck_themself(jobname, batchname, source, dest, dry_run=False):
+
+	##shell> rvio [ foo.mov -in 101 -out 120 ] [ bar.mov -in 58 -out 123 ] -o out.mov
+	#commandstr = (
+	#	r'"C:\qvisten_pipeline\programfiles\rv\bin\rvio_hw.exe"'
+	#	' [ "{source}" -in {start} -out {end} ]'
+	#	' -outres 1920 1080'
+	#	' -codec "dnxhd" -outparams pix_fmt=yuv422p vcc:b=36000000'
+	#	' -v -err-to-out'
+	#	' -o "{dest}"').format(**locals())
+	#print(commandstr)
+	if not dry_run:
+		from Deadline.DeadlineConnect import DeadlineCon
+		con = DeadlineCon('deadline.qvisten.no', 8082)
+
+	jobdata = {
+		'Name': jobname,
+		'BatchName': batchname,
+		'OutputDirectory0': Path(dest).parent,
+		'OutputFilename0': 'q013.0_animatic.%05d.jpg',
+		'Plugin': 'FFmpeg',
+		'Priority': 100,
+		'UserName': 'jo.jurgens'
+	}
+	plugindata = {
+		'InputFile0': source,
+		'OutputFile': dest,
+		'RvioGoToHell': True,
+		'ReplacePadding0': False
+		}
+
+	rvio_job = con.Jobs.SubmitJob(jobdata, plugindata)
+	if isinstance(rvio_job, basestring):
+		raise RuntimeError(rvio_job)
+	Path(dest).parent.mkdir()
+	return rvio_job, jobdata, plugindata
+
+
 
 def submit_rvio_job(jobname, source, dest, start, end, batchname='',
 					codec='dnxhd', fps=24.0,
