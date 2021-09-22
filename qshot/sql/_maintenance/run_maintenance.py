@@ -68,6 +68,10 @@ def main():
 		APP.cleanup_projectname()
 		replace_sessions()
 
+	# sequence
+	if 'sequence_task_status' in what or what==['all']:
+		PRINT('sequence_task_status')
+		APP.sequence_task_status()
 
 	if 'sequence_set_thumbnail' in what or what==['all']:
 		PRINT('sequence_set_thumbnail')
@@ -104,6 +108,9 @@ def main():
 		APP.note_set_thumbnail()
 		replace_sessions()
 
+	if ('set_shot_thumbnail' in what or what==['all']):# and PROJECTNAME:
+		PRINT('set_shot_thumbnail')
+		APP.set_shot_thumbnail()
 
 	if 'task_set_thumbnail_asset' in what or what==['all']:
 		PRINT('task_set_thumbnail_asset')
@@ -119,14 +126,8 @@ def main():
 		PRINT('version_set_shotseqname')
 		APP.version_set_shotseqname()
 
-	if ('set_seq_tasks' in what or what==['all']):
-		PRINT('set_seq_tasks')
-		APP.set_seq_tasks()
 
 
-	if ('set_shot_thumbnail' in what or what==['all']):# and PROJECTNAME:
-		PRINT('set_shot_thumbnail')
-		APP.set_shot_thumbnail()
 ##
 ##	#if 'cleanup_files' in what or what==['all']:
 ##	#	PRINT('cleanup_files')
