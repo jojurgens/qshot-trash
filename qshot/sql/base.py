@@ -401,7 +401,10 @@ class Base(object):
 			query = query.filter(cls.retired == False)
 
 		if kwargs.get('order_by'):
-			query = query.order_by(*kwargs['order_by'])
+			order_by = kwargs['order_by']
+			if not isinstance(order_by, (list, tuple)):
+				order_by = [order_by]
+			query = query.order_by(*order_by)
 
 		for wrong, right in (('joined_load','joinedload'), ('lazy_load','lazyload')):
 			# can never remember how to write joinedload, lazyload, so just allow both
@@ -439,9 +442,12 @@ class Base(object):
 	@classmethod
 	def find(cls, *filters, **kwargs):
 		tm = time.time()
+		limit = kwargs.pop('limit', None)
 
 		query = cls.query(**kwargs).filter(*filters)
 		query = cls._query_default_order_by(query)
+		if limit:
+			query = query.limit(limit)
 		result = query.all()
 
 		msg = ('SQL Query: Found %i %s%s in %s seconds'
