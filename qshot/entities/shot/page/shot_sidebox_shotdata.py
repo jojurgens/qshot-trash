@@ -22,7 +22,6 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 
 	def __init__(self, *args, **kwargs):
 		projectname = kwargs['config_page']['projectname']
-		#if kwargs['config_page'].get('has_shotform_2020') or projectname=='kardemommeby': # this was failing on Kardemomme Gallery page
 		if projectname in (qshot.KARDEMOMMEBY, 'momme'): # this was failing on Kardemomme Gallery page
 			self.shotform_conf = shotform_config.getPageConfig(projectname)
 		else:
@@ -64,21 +63,6 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 				{'code': 'assets:setdress', 'label': 'SetDress',    'operator': ['contains','not_contains'],     'values': self.shotform_conf.SETDRESS},
 				{'code': 'assets:vehicles', 'label': 'Vehicles',    'operator': ['contains','not_contains'],     'values': self.shotform_conf.VEHICLES},
 				{'code': 'assets:vfx',      'label': 'Vfx',         'operator': ['contains','not_contains'],     'values': self.shotform_conf.VFX}]
-		##elif prj['code']==qshot.KARDEMOMMEBY:
-		##	filterRowConfigs =  [
-		##		{'code':'sm_puppet',        'label':'Char'         , 'operator': ['contains','not_contains'],     'values': self.shotform_conf.PUPPETS2 },
-		##		{'code':'sm_prop_anim',     'label':'Prop'         , 'operator': ['contains','not_contains'],     'values': self.shotform_conf.PROPS2 },
-		##		{'code':'location',         'label':'Sets all'          , 'operator': ['contains','not_contains'],     'values': self.shotform_conf.SETS2 },
-		##		{'code':'location',         'label':'Sets SM'          , 'operator': ['contains','not_contains'],     'values': [ x for x in self.shotform_conf.SETS2
-		##																													 if 'tte_' not in x['code']
-		##																												 and not x['code'].startswith('cg_')]},
-		##		{'code':'location',         'label':'Sets CG'          , 'operator': ['contains','not_contains'],     'values': [ x for x in self.shotform_conf.SETS2
-		##																													 if x['code'].startswith('cg_')]},
-		##		{'code':'location',         'label':'Sets scan'          , 'operator': ['contains','not_contains'],     'values': [ x for x in self.shotform_conf.SETS2
-		##																														 if 'tte_' in x['code']]},
-		##		{'code':'time_of_day',      'label':'Time of Day'  , 'operator': ['is','is_not'],                 'values': self.shotform_conf.TIME_OF_DAY },
-		##		{'code':'same_as',          'label':'Same As'      , 'operator': ['is','is_not'],                 'values': self.shotform_conf.SAME_AS},
-		##	]
 		elif prj['technique'] == 'Stop Motion':
 			slatenames = qshot.api.execute_query('Select code FROM Slate'
 												 ' WHERE projectname="Kardemommeby"'

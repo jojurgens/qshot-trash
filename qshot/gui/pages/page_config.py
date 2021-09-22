@@ -1,4 +1,6 @@
 has_sidebar = 'Task Shot Asset Cut Movie Note Playlist Project Take Version'.split(' ')
+if 'dev' in __file__:
+	has_sidebar.append('Sequence')
 
 has_subtabs = ('Task Shot Asset Assetfile Computer Movie Note Playlist Slate Render'
 			   ' Project PublishFile Sequence Task Version SmUnitSetup SmLightSetup').split(' ')
