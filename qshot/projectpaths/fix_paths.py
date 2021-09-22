@@ -65,6 +65,10 @@ def join_projectdir(projectdir, path, return_exists=False):
 		# make sure driveletters are upper case
 		path = path[0].upper() + path[1:]
 
+	if projectdir.endswith('feature') and path.startswith('feature'):
+		# Seen this on kardemomme animatic Version.path_base includes 'feature'
+		projectdir = projectdir[:-7]
+
 	# Convert any unc paths to driveletter (Qvisten Hack)
 	for unc, driveletter in _UNC_MAPPING.items():
 		if unc in path.lower():
