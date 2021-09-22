@@ -35,6 +35,8 @@ def find_tasks(projectname, seqname=None):
 	for q in seqs:
 		TASKS[q.code] = {}
 		for s in q.shots:
+			if s.status=='omt':
+				continue
 			for t in s.tasks:
 				all_tasks.append(t)
 				TASKS[q.code].setdefault(t.step, {'status':[],
@@ -73,7 +75,7 @@ def do_the_shit(TASKS, projectname, commit=False, dry_run=False):
 		if not seqtasks_all:
 			##seq = api.find('Sequence', projectname=projectname, code=seqname)
 			##task = api._create_task(seq)
-			print('No tasks on sequence', seqname)
+			print('a sequence', seqname)
 			continue
 
 		all_shot_statuses = []
@@ -136,6 +138,10 @@ def do_the_shit(TASKS, projectname, commit=False, dry_run=False):
 			if seqtask:
 				seqtask = seqtask[0]
 			else:
+				# No task exists on seq for this step yet, so create it
+				# unless the seq itself is omit, in wich case we'll just skip
+				if not all_shot_statuses or all([st=='omt' for st in all_shot_statuses]):
+					continue
 				seqtask = api._create_task(seq, step_code, commit=True)
 				print('CREATE TASK %s %s' % (seqname, step_code))
 			_debug_data[-1]['seq_task'] = seqtask
@@ -166,11 +172,36 @@ def do_the_shit(TASKS, projectname, commit=False, dry_run=False):
 			del(x, VALUES, changelist_entry, seqtask)
 		del(seqname, seqtasks_all)
 
+		# Auto set status on the seqs themself
 		seq_tags = seq.tagstr.split('#')
-		if 'final' in seq_tags: # Force setting status to fin, to make life easier for Arntzen, though I'm sure he's forghotten
+		if 'final' in seq_tags:
+			# Force setting status to final, to make life easier
+			# for Arntzen, though I'm sure he's forgotten
 			seq_status = 'fin'
 		else:
 			seq_status = get_sequence_status(all_shot_statuses, seq.projectname)
+			if seq_status in ('omt', 'hld', 'paused'):
+				seq_status2 = get_sequence_status(all_shot_statuses, seq.projectname)
+
+		"""
+		seq_tags = seq.tagstr.split('#')
+		if 'final' in seq_tags: # Force setting status to fin, to make life easier for Arntzen, though I'm sure he's forghotten
+			seq_status = 'fin'
+		elif all([st=='omt' for st in all_shot_statuses]):
+			if (len(seq.shots)==1
+			     and seq.shots[0].code.endswith('s000.0')):
+				# probably a placeholder shot used while setting up initial sequences
+				seq_status = 'wtg'
+			else:
+				# FixMe: A lot of seqs may contain one placeholder shot and then
+				# the rest of the shots have no task, so the seq is ot really omitted
+				# So they may actually not be omitted
+				[xTASKS[seqname][step_code]
+				seq_status = 'omt'
+		else:
+			seq_status = get_sequence_status(all_shot_statuses, seq.projectname)
+		"""
+
 		if not dry_run:
 			if seq.status!='omt':
 				seq.setattr('status', seq_status)
@@ -444,5 +475,7 @@ if __name__=='__main__':
 	if len(sys.argv)>1:
 		run(sys.argv)
 	else:
-		run('kardemommeby')
-		run('rekorden')
+		#run('kardemommeby')
+		#run('rekorden')
+		run('heltsuper')
+		#run('jul21')
