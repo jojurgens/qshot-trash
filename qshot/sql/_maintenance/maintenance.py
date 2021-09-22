@@ -86,6 +86,12 @@ class MaintenanceApp(qshot.core.Application):
 			print('sequence_task_status '+prj)
 			sequence_task_status.run(prj)
 
+	def sequence_set_thumbnail(self, events=False):
+		import qshot.thumbnail.maintenance.sequence_thumbnails as seqthumb
+		for prj in self.projects:
+			seqthumb.run(prj['code'])
+			sqh.replace_sessions(_log_warning=False)
+
 	def sequence_summaries(self):
 		import qshot.sql.maintenance.sequence_summaries as summ
 		for prj in self.projectnames:

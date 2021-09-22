@@ -606,13 +606,13 @@ class ThumbnailMenu(QtGui.QMenu):
 			self.addSeparator()
 
 		if self.entity_type=='Sequence':
-			def refresh_seqthumbs(*x):
-				py = qshot.ROOT + '\thumbnail\maintenance\sequence_thumbnails.py'
-				os.startfile(py)
+			def refresh_seqthumbs(projectname):
+				cmd = qshot._PYTHON + ' ' + qshot.ROOT + r'\thumbnail\maintenance\sequence_thumbnails.py ' + projectname
+				os.system('start ' + cmd)
 
 			self._actions['refresh_all_sequence_thumbnails'] = \
 			    makeAction(self, 'Refresh All Sequence Thumbnails',
-			               refresh_seqthumbs,
+			               lambda: refresh_seqthumbs(self.DADDY.selectedEntities()[0]['projectname']),
 			               qicons.gui.thumbnail_refresh,
 			               enabled=True)
 		else:

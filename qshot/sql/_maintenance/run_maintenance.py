@@ -69,6 +69,10 @@ def main():
 		replace_sessions()
 
 
+	if 'sequence_set_thumbnail' in what or what==['all']:
+		PRINT('sequence_set_thumbnail')
+		APP.sequence_set_thumbnail()
+
 	if 'sequence_summaries' in what or what==['all']:
 		PRINT('sequence_summaries')
 		APP.sequence_summaries()
@@ -99,6 +103,7 @@ def main():
 		PRINT('note_set_thumbnail')
 		APP.note_set_thumbnail()
 		replace_sessions()
+
 
 	if 'task_set_thumbnail_asset' in what or what==['all']:
 		PRINT('task_set_thumbnail_asset')
