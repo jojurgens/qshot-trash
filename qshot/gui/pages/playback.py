@@ -68,8 +68,34 @@ class PlaybackMixin(object):
 		if value=='False': value = False
 		self.app18.preferences2018.playPrefs[key] = value
 
-	def cmd_play(self, slectedOnly=False, step='', play_neighbors=False,
-				 do_play=True, showBusyCursor=True):
+	def _play_animatic_hack(self):
+		# hack fix to get an alternative way of playing animatic movs,
+		# because Rv is completely useless
+		from qshot.sql.model import Version
+		from qshot.projectpaths import fix_paths
+
+		shot_ids = [x['id'] for x in self.ENTITY_LIST2]
+		version = Version.find(Version.step=='animatic',
+								Version.shot_id.in_(shot_ids),
+								order_by='newest', limit=1)[0]
+
+		path = Path(version.path_root, version.path_base % 'mov')
+		path = Path(fix_paths.join_projectdir(version['project']['path_root'], path))
+
+		if not Path(path).exists():
+			path = path.replace('_mjpeg', '_h264') # screw it - some kardemomme thing
+		if Path(path).exists():
+			from qshot.actions.run_script import play_in_vlc
+			play_in_vlc(path)
+		else:
+			self.app18.show_warning('Could not find movie (%s)' % path)
+
+	def play(self, slectedOnly=False, step='', play_neighbors=False,
+			 play_animatic_hack=False, do_play=True, showBusyCursor=True,
+			 quickPreview=False):
+		if play_animatic_hack:
+			self._play_animatic_hack()
+			return
 		self._log.debug('PLAY')
 		slected = self._pageSelectedEntities()
 		if self.page_type=='Task':
@@ -119,6 +145,7 @@ class PlaybackMixin(object):
 				                             widget=qgrid.views.currentView)
 
 		return rrvv
+	cmd_play = play
 
 	def getRvSession(self, slectedOnly=True):
 		rv = self.cmd_play(slectedOnly=slectedOnly, do_play=False)

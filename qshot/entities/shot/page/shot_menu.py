@@ -55,6 +55,14 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			                tooltip = qhelp.play_neighbors,
 			                enabled = len(self.selectedEntities())==1)
 
+			if self.first.sourcedata['projectname'] in ('kardemommeby', 'heltsuper'):
+				self.makeAction("Play Animatic",
+					            lambda: self.signal_command.emit('play', {'play_animatic_hack': True}),
+					            icon = qicons.apps.vlc,
+					            #tooltip = qhelp.play_neighbors,
+					            #enabled = len(self.selectedEntities())==1
+					            )
+
 		stopMotion = (project.get('technique').lower()=='stop motion'
 					  and project['code']!=qshot.KARDEMOMMEBY)
 		if (stopMotion or project['code']==qshot.KARDEMOMMEBY) and self.parentPage.page_type=='Shot':

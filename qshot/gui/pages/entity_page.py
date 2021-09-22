@@ -936,7 +936,7 @@ class EntityPage(object):
 				self.GUI.sub_tabs.tabs[args['tab']].reloadGridFromPage('reload_subtab')
 
 		elif what == 'play':
-			self.cmd_play(**args)
+			self.play(**args)
 
 		elif what=='copyUrl':
 			rv, session = self.getRvSession()

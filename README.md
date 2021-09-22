@@ -3,8 +3,21 @@ qshot
 
 Now with new and better bugs
 
+Qshot 3.4.6
+----------------------
+
+* Play animatic movs in VLC - dirty hack 
+* Fixed VLC movie loading in Info Panel on Kardemomme/Super
+* Added Maya 2022 to QPuters
+* Editorial: apply_shot_lengths()
+* Submit cache: Combo for selecting QCache version (dev)
+
+
 Qshot 3.4.5
 ----------------------
+Fixed a LOT of QGrid crashineess - mainly related to not clearing model properly. 
+Based on qgrid3/main branch - since 9a588ee85fe0230f9449b9c77140bad6a133c1f9
+
 * Editorial: apply_shot_lengths()
 * Submit cache: Combo for selecting QCache version (dev)
 * qgrid3/grouping2:
@@ -14,13 +27,6 @@ Qshot 3.4.5
   - Separate flat store and grouped store
   - All grouping refreshes go through Controller.load()
 
-
-Qshot 3.4.5
-----------------------
-
-Fixed a LOT of QGrid crashineess - mainly related to not clearing model properly
-
-qgrid3/main branch - since 9a588ee85fe0230f9449b9c77140bad6a133c1f9
 
 Qshot 3.4.4
 ----------------------
@@ -41,7 +47,7 @@ Qshot 3.4.4
   - Prefs: Force restoring task columns visibility to default
 * Gui
   - PySide fix: Stupid default args on QAction.triggered
-  - Qrid import fixes
+  - Qgrid import fixes
   - Updated all qgrid imports (dev/qgrid2)
   - QGrid relative imports
   - Gui: Gallery crashTest; page.gui._allPageTabs(), page.gui._paneContainer() cleanup; asset page sidebar selectByValue() clearSelection,

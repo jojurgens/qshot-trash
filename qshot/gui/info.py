@@ -539,8 +539,8 @@ class StatusBarInfo(object):
 				step = t['step']
 				if step in tasks:
 					tasks[step]['bid_days']    += t['bid_days'] or 0
-					tasks[step][c.TASK_WORKED] += t[c.TASK_WORKED] or 0
-					tasks[step][c.TASK_REMAIN] += t[c.TASK_REMAIN] or 0
+					tasks[step][c.TASK_WORKED] += t.get(c.TASK_WORKED) or 0
+					tasks[step][c.TASK_REMAIN] += t.get(c.TASK_REMAIN) or 0
 
 		data = [
 		    '<table cellpadding="2" style="font-size:small; border: 1px solid grey; border-collapse:collapse;">',
