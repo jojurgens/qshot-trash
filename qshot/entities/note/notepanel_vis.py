@@ -75,7 +75,10 @@ if 1:
 			if state in ('no_notes', 'no_entity'):
 				self.DADDY.show_closed_notes_checkBox.hideHack(True)
 			else:
-				self.DADDY.show_closed_notes_checkBox.hideHack(False)
+				if any([n['closed'] for n in self.NoteApp.context.notes]):
+					self.DADDY.show_closed_notes_checkBox.hideHack(False)
+				else:
+					self.DADDY.show_closed_notes_checkBox.hideHack(True)
 
 		if state not in ('no_notes', 'no_entity', 'no_visible'):
 			# stuff ony visible while writing new note
