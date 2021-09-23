@@ -10,7 +10,7 @@ import qshot.config.tasks as config_tasks
 import qshot.gui.pages.entity_grid as grid
 import qshot.entities.note.__init__ as note_init
 import qshot.entities.note.note_edit as note_edit
-import qshot.entities.note.note_sidepanel__refactor as fuckfactor
+import qshot.entities.note.widgets.new_note as new_note
 import qshot.entities.note.widgets.crap as crap_widgets
 import qshot.entities.note.widgets as note_widgets
 
@@ -218,13 +218,11 @@ class NoteWidget(crap_widgets._NoteWidget):
 				cb.clicked[bool].connect(lambda *x: self.note_signal.emit('toggle_show_closed',{}))
 				cb.setFocusPolicy(Qt.NoFocus)
 				checkBoxesBelowGrid.addWidget(cb)
-			checkBoxesBelowGrid.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
-														  QtGui.QSizePolicy.Minimum))
 
 		self._build_editbox()
 		self.widgets['edit_area'] = self.edit_area
 
-		self.newNoteBox = fuckfactor.NewNoteBox(self, self.NoteApp, None, None)
+		self.newNoteBox = new_note.NewNoteBox(self, self.NoteApp, None, None)
 		self.newNoteBox.enterKeyPressed.connect(lambda: self.box.saveNote())
 		self.newNoteBox.subjectEdited.connect(lambda x: self.edit_area._setStepFromSubject(x))
 		self.newNoteBox.pasteImageOnUnsavedNote.connect(self.pasteImageOnUnsavedNote)
