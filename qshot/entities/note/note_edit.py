@@ -9,22 +9,18 @@ from qshot import Path
 from qshot import constants as c
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.config as CONFIG
-import qshot.config.tasks as config_tasks
 import qshot.entities.note as note_init
-import qshot.entities.note.note_scratch as note_scratch
-import qshot.gui.widgets as entity_widgets
 import qshot.icons2 as qicons
 import qshot.lib.debug
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets as qtw
 import qshot.entities.note.notepanel_vis as vis
-import qshot.entities.note.note_sidepanel__refactor as note_sidepanel__refactor
 import qshot.entities.note._base_classes as _base_classes
-
 import qshot.entities.note.widgets as note_widgets
 import qshot.entities.note.widgets.email as email_widget
 import qshot.entities.note.widgets.attachments as attachment_widgets
 import qshot.entities.note.widgets.crap as crap_widgets
+import qshot.entities.note.widgets.new_note as new_note
 
 from qshot import loggers
 import qshot.entities.note.__init__ as note_init
@@ -456,7 +452,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		# -------------------------------------------------------------
 		def _add_replybox(self):
 			##self._log.debug('')
-			replybox = note_sidepanel__refactor.ReplyWidget(self)
+			replybox = new_note.ReplyWidget(self)
 
 		# Add reply boxes as needed, depending on the number of replies to
 		# currently loaded note. From this point on, those boxes will be reused,
@@ -465,7 +461,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		if len(replies)>len(self.reply_boxes):
 			for i in range(len(replies)-len(self.reply_boxes)):
 				#_add_replybox(self)
-				box = note_sidepanel__refactor.ReplyWidget(self)
+				box = new_note.ReplyWidget(self)
 				lay = self.gui._row8_replyBoxes.layout()
 				lay.addWidget(box)
 				self.reply_boxes.append(box)
