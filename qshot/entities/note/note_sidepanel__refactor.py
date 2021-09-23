@@ -20,6 +20,7 @@ class NewNoteBox(QtGui.QFrame):
 	subjectEdited = QtCore.Signal(unicode)
 	enterKeyPressed = QtCore.Signal()
 	saveBitch = QtCore.Signal()
+	pasteImageOnUnsavedNote = QtCore.Signal()
 
 	log = loggers.getLogger(_NOTES_LOGNAME+'.NewNoteBox')
 	log.debug2 = log.nag #if note_init.LOTSALOG else lambda x: x
@@ -41,9 +42,12 @@ class NewNoteBox(QtGui.QFrame):
 		self.f_subject.setObjectName('f_subject')
 		self.f_subject.textEdited.connect(self.startedEditing)
 		self.f_subject.textEdited.connect(lambda x: self.subjectEdited.emit(x))
+		self.f_subject.setMinimumHeight(25)
+		self.f_subject.pasteImageOnUnsavedNote.connect(self.pasteImageOnUnsavedNote)
 
 		self.f_content = text_widgets.AutoSizeTextEdit(self)
 		self.f_content.setObjectName('f_content')
+		self.f_content.pasteImage.connect(self.pasteImageOnUnsavedNote)
 
 		lay = self.mainLayout = QtGui.QVBoxLayout(self)
 		self.setLayout(lay)
@@ -138,6 +142,7 @@ class NewNoteBox(QtGui.QFrame):
 class NewNoteLineEdit(QtGui.QLineEdit):
 	startedEditing = QtCore.Signal()
 	enterKeyPressed = QtCore.Signal()
+	pasteImageOnUnsavedNote = QtCore.Signal()
 
 	log = loggers.getLogger(_NOTES_LOGNAME+'.NewNoteLineEdit')
 	log.debug2 = log.debug if note_init.LOTSALOG else lambda x: x
@@ -199,6 +204,15 @@ class NewNoteLineEdit(QtGui.QLineEdit):
 		if event.type() == QtCore.QEvent.KeyPress \
 		   and event.key() in (Qt.Key_Enter, Qt.Key_Return):
 			self.enterKeyPressed.emit()
+
+		if event.modifiers() & Qt.ControlModifier:
+			if event.key()==Qt.Key_V:
+				mimedata = QtGui.QApplication.clipboard().mimeData()
+				if mimedata.hasImage() or mimedata.hasUrls():
+					self.pasteImageOnUnsavedNote.emit()
+					event.ignore()
+					return
+
 		super(NewNoteLineEdit, self).keyPressEvent(event)
 
 	def editingFinished(self, *x):
