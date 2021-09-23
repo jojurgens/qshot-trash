@@ -227,6 +227,7 @@ class NoteWidget(crap_widgets._NoteWidget):
 		self.newNoteBox = fuckfactor.NewNoteBox(self, self.NoteApp, None, None)
 		self.newNoteBox.enterKeyPressed.connect(lambda: self.box.saveNote())
 		self.newNoteBox.subjectEdited.connect(lambda x: self.edit_area._setStepFromSubject(x))
+		self.newNoteBox.pasteImageOnUnsavedNote.connect(self.pasteImageOnUnsavedNote)
 		self.newNoteBox.setObjectName(self.objectName()+'/NewNoteBox-2d92n')
 		self.box.gui._mainWidget.layout().insertWidget(0, self.newNoteBox)
 		self.edit_area.set_create_note_mode('no_entity', 'NoteWidget.build')
@@ -256,6 +257,9 @@ class NoteWidget(crap_widgets._NoteWidget):
 
 	def orientationChanged(self, orientation, resize=True):
 		pass
+
+	def pasteImageOnUnsavedNote(self):
+		self.NoteApp.show_warning('Cannot paste images on a note until it has been saved')
 
 	@property
 	def grid(self):
