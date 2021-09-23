@@ -2,8 +2,7 @@
 from __future__ import print_function
 import time
 import datetime as dt
-import MySQLdb
-import MySQLdb.cursors
+import pymysql
 from sync_hours_helpers import _log1, _log2, _log3, _log_error, _log_warn, _log_sql_message
 
 CURSOR = None
@@ -63,7 +62,7 @@ class Credentials(object):
 	def fm(cls):
 		if TEST_DATABASE:
 			raise RuntimeError('use TEST_DATABASE')
-		ip = "10.40.10.1"
+		ip = "mysql.kvart.no"
 		user = "qa_filemaker_jo"
 		pw = "j0k3RKhy10eEvpfinTE4rqsL"
 		db = "qa_filemaker"
@@ -73,7 +72,7 @@ class Credentials(object):
 	def fm_test(cls, force=False):
 		if not TEST_DATABASE and not force:
 			raise RuntimeError('not use TEST_DATABASE')
-		ip = "10.40.10.1"
+		ip = "mysql.kvart.no"
 		user = "qa_filemaker_jo"
 		pw = "j0k3RKhy10eEvpfinTE4rqsL"
 		db = 'qa_filemaker_dev'
@@ -89,7 +88,7 @@ class Credentials(object):
 def connect_fm():
 	tm = time.time()
 	global CURSOR, CONNECTION
-	CONNECTION = MySQLdb.connect(cursorclass=MySQLdb.cursors.DictCursor,
+	CONNECTION = pymysql.connect(cursorclass=pymysql.cursors.DictCursor,
 	                             charset="utf8",
 	                             *Credentials.default())
 
@@ -386,16 +385,17 @@ def get_activities(project_id=None, step_actitivies=None, entity_type='',
 	return activities
 
 if __name__=='__main__':
-	from qshot import api
-
-	cond = [[u'sheet_employee_id', 'is', 375],
-            [u'sheet_year', 'is', 2021],
-            [u'sheet_month', 'is', 6]]
-	api_query = api.QuerySet('Qa_hours',
-	                         secret_argument='fm_hours',
-	                         fancyfilters=cond).print_query()
-
-
-	hoes = api.find('Qa_hours').execute()
-	ac = get_activities(project_id=138, step_actitivies=True, sort_steps=True)
-	ho = normalize_hours(cond)
+	connect_fm()
+	#from qshot import api
+    #
+	#cond = [[u'sheet_employee_id', 'is', 375],
+    #        [u'sheet_year', 'is', 2021],
+    #        [u'sheet_month', 'is', 6]]
+	#api_query = api.QuerySet('Qa_hours',
+	#                         secret_argument='fm_hours',
+	#                         fancyfilters=cond).print_query()
+    #
+    #
+	#hoes = api.find('Qa_hours').execute()
+	#ac = get_activities(project_id=138, step_actitivies=True, sort_steps=True)
+	#ho = normalize_hours(cond)
