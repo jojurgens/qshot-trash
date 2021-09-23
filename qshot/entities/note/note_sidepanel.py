@@ -205,9 +205,11 @@ class NoteWidget(crap_widgets._NoteWidget):
 			cb.setFocusPolicy(Qt.NoFocus)
 
 			checkBoxesBelowGrid = QtGui.QHBoxLayout()
-			checkBoxesBelowGrid.setContentsMargins(0,0,0,0)
+			checkBoxesBelowGrid.setContentsMargins(0,0,0,5)
 			splitterTopLayout.addLayout(checkBoxesBelowGrid)
 			checkBoxesBelowGrid.addWidget(cb)
+			checkBoxesBelowGrid.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
+															QtGui.QSizePolicy.Minimum))
 
 			if self.config_page['page_type'] == 'Sequence':
 				cb = self.show_shotnotes_checkBox = \
