@@ -381,7 +381,11 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 def _add_version(playback_shots, version, OPTIONS):
 	source, audio, audio_offset_frames = None, None, 0
 	play_movie = False
-	if version['path_movie'] and OPTIONS['prioritize_mov']:
+
+	if OPTIONS['format']=='fullres':
+		source = _SourcePath(version['path_fullres'], '_add_shot > fullres')
+
+	elif version['path_movie'] and OPTIONS['prioritize_mov']:
 		# This is the same code as in _add_shot - we'll merge it once both are stable
 		if version['path_proxy']:
 			# If both imseq and movie on version, check date on both and play newest.
