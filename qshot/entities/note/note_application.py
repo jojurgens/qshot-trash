@@ -832,9 +832,10 @@ class Attachments(object):
 
 	def play_version(self, version):
 		import qshot.gui.pages.playback as playback
-		rv = playback.do_rv('Version', [version],
-		                    self.app._parent_app.global_config['playback'],
-		                    self.app.gui.show_error)
+		rv = playback.do_rv(entity_type = 'Version',
+		                    entities = [version],
+		                    playback_settings = self.app._parent_app.preferences2018.playPrefs,
+		                    error_callback = self.app.gui.show_error)
 		if rv:
 			rv.play()
 
