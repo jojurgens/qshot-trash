@@ -275,8 +275,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self.gui.button_show_mail.setIcon(qicons.actions.mail.QIcon)
 		self.gui.button_show_mail.clicked.connect(
 		    lambda: self.set_create_note_mode('email'))
-
-
+		self.gui.attachedFilesWidget.openAttachedFile.connect(
+			self.NoteApp.open_attached_file)
 
 	def set_create_note_mode(self, state, caller='', hide_reply_boxes=False):
 		if isinstance(caller, bool):
@@ -291,7 +291,13 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 				state = 'no_notes'
 			else:
 				state = 'no_entity'
-		vis.set_create_note_mode(self, state, hide_reply_boxes)
+
+		if state == 'read_note':
+			hide_attached_files = self._note_values.get('attached_files') in (None, [])
+		else:
+			hide_attached_files = True
+
+		vis.set_create_note_mode(self, state, hide_reply_boxes, hide_attached_files)
 
 	def _addVersionButton(self):
 		self._nag('')
@@ -417,6 +423,9 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		# Load and show/hide widgets for attachments and linked versions and gallery items
 		self._loadAttachmentPreviews(note)
 		self._loadVersionGalleryLinkButtons(note)
+
+		# Load atached files, if any
+		self.gui.attachedFilesWidget.setStuff(note)
 
 	def _loadVersionGalleryLinkButtons(self, note):
 		self._versionButton.clear()

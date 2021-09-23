@@ -22,7 +22,9 @@ if 1:
 		          'add_reply_textedit']:
 			getattr(self.gui, w).setVisible(not state)
 
-	def set_create_note_mode(self, state, hide_reply_boxes):
+	def set_create_note_mode(self, state,
+							 hide_reply_boxes,
+							 hide_attached_files=1):
 		self._nag("set_create_note_mode - state='%s'" % state)
 
 		panel, gui = self.DADDY, self.gui
@@ -159,3 +161,5 @@ if 1:
 		else:
 			self.gui.combo_state.setStyleSheet('color:grey')
 		self.STATE = state
+
+		self.gui.attachedFilesWidget.setVisible(not hide_attached_files)

@@ -576,6 +576,12 @@ class Ui_Form(object):
 		self._horizontalLayout_5.addWidget(self.button_reopen_note)
 		self._verticalLayout_7.addWidget(self._row6_toolsEditClose)
 
+		self.attachedFilesWidget = AttachedFilesWidget(self._scrollAreaWidgetContents)
+		self.attachedFilesWidget.setMinimumSize(QtCore.QSize(0, 0))
+		self.attachedFilesWidget.setStyleSheet(_fromUtf8("background-color: rgb(255, 75, 255);"))
+		self.attachedFilesWidget.setObjectName(_fromUtf8("attachedFilesWidget"))
+		self._verticalLayout_7.addWidget(self.attachedFilesWidget)
+
 		self._row6b_toolsEditClose = QtGui.QWidget(self._scrollAreaWidgetContents)
 		self._row6b_toolsEditClose.setObjectName(_fromUtf8("_row6b_toolsEditClose"))
 
@@ -776,6 +782,7 @@ class Ui_Form(object):
 		self.widget.raise_()
 		self.noteAttachmentsWidget.raise_()
 		self._row6b_toolsEditClose.raise_()
+		self.attachedFilesWidget.raise_()
 		self._scrollArea.setWidget(self._scrollAreaWidgetContents)
 		self._verticalLayout_8.addWidget(self._scrollArea)
 		self._verticalLayout_9.addWidget(self._mainWidget)
@@ -945,11 +952,10 @@ class Ui_Form(object):
 		self.combo_state.setItemText(5, _translate("Form", "add_reply", None))
 		self.xx_label_dirty.setText(_translate("Form", "dirty", None))
 
-from qshot.entities.note.widgets import StepStatusTypeButtons
-from qshot.entities.note.widgets.text import NoteSubjectLineEdit, AutoSizeTextEdit
-from qshot.entities.note.widgets.crap import _NoteScrollArea, _NoteWidget, _NoteButton, _NoteRadioButton, _NoteLabel
-from qshot.entities.note.widgets.attachments import DroppableFrame
-from qshot.entities.note.widgets import NoteStepCombo
+from qshot.entities.note.widgets import NoteStepCombo, StepStatusTypeButtons
+from qshot.entities.note.widgets.attachments import AttachedFilesWidget, DroppableFrame
+from qshot.entities.note.widgets.crap import _NoteButton, _NoteLabel, _NoteRadioButton, _NoteScrollArea, _NoteWidget
+from qshot.entities.note.widgets.text import AutoSizeTextEdit, NoteSubjectLineEdit
 import qshot.ui.icons.qrc
 
 if __name__ == "__main__":

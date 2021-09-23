@@ -4,6 +4,7 @@ from __future__ import print_function, absolute_import
 __all__ = ['create_note', 'set_step', 'attach_image', 'save_annotated_image',
            'remove_annotated_image', 'find_notes_by_linked_entity']
 import time
+import json
 import qshot
 import qshot.sql.model as m
 Note = m.Note
@@ -462,9 +463,9 @@ def _save_note_thumbnail(note, path): # bitch2
 
 	# copy sourcefile
 	# todo: handle cases where sourcefiles have same stem
-	source_copy = thumbnail.copy_source_image_th25('Note',
-	                                               note.project, note.id,
-	                                               thumb['thumbnail_origin'])
+	source_copy = thumbnail.copy_attachment_to_storage('Note',
+													   note.project, note.id,
+													   thumb['thumbnail_origin'])
 	thumb['thumbnail_source'] = str(source_copy).replace('//','/')
 
 	# hacky rename thumbnail - fix in thumbnail function
@@ -723,6 +724,37 @@ def attach_image(note, filepath, error_callback=None, photoshop_annotated=False,
 	note.attachment = unicode(attachment)
 	note.commit()
 	return note, entry
+
+def attach_file(note, filepath, error_callback=None, photoshop_annotated=False, metadata=None):
+	filepath = Path(filepath)
+	note = base.resolve('Note', note)
+	isinstance(note, m.Note)
+
+	files = note.attached_files
+	if note.attached_files: # if note has existing attachments, add this one to the list
+		files = json.loads(files)
+	else:
+		files = []
+
+	from datetime import datetime
+	files.append({
+		'source_path': unicode(filepath),
+		'cache_path': '',
+		'added_by': qshot.LoggedInUser.shortname,
+		'added_by_id': qshot.LoggedInUser.id,
+		'added': datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+		'file_modified': filepath.modified().str,
+		'filesize_kb': filepath.size_kb(),
+	})
+	from qshot.thumbnail import copy_attachment_to_storage # yes, silly thing to use, but no point having two functions that do the same, no?
+	cachefile = copy_attachment_to_storage('Note',
+										   note.project.code, note.id,
+										   filepath)
+	files[-1]['cache_path'] = unicode(cachefile)
+
+	note.attached_files = json.dumps(files)
+	note.commit()
+	return note, files[-1]
 
 def save_annotated_image(note, attachment, imagefile,
                          photoshop_annotated=False,

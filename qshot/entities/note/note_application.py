@@ -420,6 +420,10 @@ class NoteApplication(qshot.core.Application):
 			raise ArithmeticError('No signal')
 		signal.connect(lambda x: func(**x))
 
+	def open_attached_file(self, fileData):
+		import os
+		os.system('start '+fileData['cache_path'])
+
 	def _debug_info(self):
 		import qshot
 		return self.context._debug_info()
@@ -702,7 +706,7 @@ class NoteGuiApp(NoteApplication):
 		prefs.children[objectName] = savedPrefs
 
 
-
+DROP_FILETYPES=('jpg jpeg png gif tga tif tiff exr dpx cr2').split(' ') # move to central config
 class Attachments(object):
 	_log = loggers.getLogger(_NOTES_LOGNAME+'.Attachments')
 
@@ -727,11 +731,17 @@ class Attachments(object):
 			return
 		self.app.gui.setBusyCursor()
 
-		api_note.attach_image(note = self.app.context.current_note,
-		                      filepath = filepath,
-		                      error_callback = self.app.gui.show_error,
-		                      photoshop_annotated = False,
-		                      metadata = None)
+		if filepath.split('.')[-1].lower() in DROP_FILETYPES:
+			api_note.attach_image(note = self.app.context.current_note,
+				                  filepath = filepath,
+				                  error_callback = self.app.gui.show_error,
+				                  photoshop_annotated = False,
+				                  metadata = None)
+		else:
+			api_note.attach_file(note = self.app.context.current_note,
+			                     filepath = filepath,
+			                     error_callback = self.app.gui.show_error,
+			                     metadata = None)
 		self.app.force_reload_damnit()
 		self.app.gui.setArrowCursor()
 

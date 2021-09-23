@@ -98,7 +98,7 @@ def extract_thumbnail(entity, sql=False, inject=False, minimal=False): # thumb-j
 	return thumbnail
 
 
-def copy_source_image_th25(entity_type, projectname, entity_id, source):
+def copy_attachment_to_storage(entity_type, projectname, entity_id, source):
 	LOG.debug('')
 	thumbpaths = get_thumbnail_paths(entity_type, projectname, entity_id, source)
 	#LOG('%s, %s, %s' % (entity_type, id, source))
