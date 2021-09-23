@@ -15,7 +15,7 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 	play_selected = QtCore.pyqtSignal()
 
 	def _addToolBarItems(self):
-		self.add_play_selected_button(self, self.mainLayout)
+		self.addPlaySelectedButton(self, self.mainLayout)
 		self.addPlaybackOptionsButton()
 		self.addWidget(QtGui.QLabel('  '))
 
