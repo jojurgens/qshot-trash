@@ -256,9 +256,11 @@ class ClosedNotesCheckBox(QtGui.QCheckBox):
 			self.setStyleSheet('QCheckBox::indicator{image: url(:/x.png);}')
 			self.setText('')
 			self.setFixedWidth(0)
+			self.hide()
 		else:
 			self.setStyleSheet('')
 			self.setFixedWidth(120)
+			self.show()
 
 	def setText(self, text):
 		if text.startswith('Show 0'):
