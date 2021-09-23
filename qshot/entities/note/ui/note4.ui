@@ -1175,6 +1175,19 @@ QPushButton::menu-indicator {
            </widget>
           </item>
           <item>
+           <widget class="AttachedFilesWidget" name="attachedFilesWidget" native="true">
+            <property name="minimumSize">
+             <size>
+              <width>0</width>
+              <height>0</height>
+             </size>
+            </property>
+            <property name="styleSheet">
+             <string notr="true">background-color: rgb(255, 75, 255);</string>
+            </property>
+           </widget>
+          </item>
+          <item>
            <widget class="QWidget" name="_row6b_toolsEditClose" native="true">
             <layout class="QHBoxLayout" name="_horizontalLayout_7">
              <property name="spacing">
@@ -1626,6 +1639,7 @@ border: 1px solid rgb(45,45,45);</string>
          <zorder>verticalSpacer_5</zorder>
          <zorder>verticalSpacer_6</zorder>
          <zorder>_row6b_toolsEditClose</zorder>
+         <zorder>attachedFilesWidget</zorder>
         </widget>
        </widget>
       </item>
@@ -1905,54 +1919,60 @@ border: 1px solid rgb(45,45,45);</string>
   <customwidget>
    <class>DroppableFrame</class>
    <extends>QFrame</extends>
-   <header>qshot.entities.note.note_widgets</header>
+   <header>qshot.entities.note.widgets.attachments</header>
    <container>1</container>
   </customwidget>
   <customwidget>
    <class>NoteStepCombo</class>
    <extends>QComboBox</extends>
-   <header location="global">qshot.entities.note.note_widgets</header>
+   <header location="global">qshot.entities.note.widgets</header>
   </customwidget>
   <customwidget>
    <class>_NoteButton</class>
    <extends>QPushButton</extends>
-   <header>qshot.entities.note.note_widgets</header>
+   <header>qshot.entities.note.widgets.crap</header>
   </customwidget>
   <customwidget>
    <class>_NoteLabel</class>
    <extends>QLabel</extends>
-   <header>qshot.entities.note.note_widgets</header>
+   <header>qshot.entities.note.widgets.crap</header>
   </customwidget>
   <customwidget>
    <class>_NoteRadioButton</class>
    <extends>QRadioButton</extends>
-   <header>qshot.entities.note.note_widgets</header>
+   <header>qshot.entities.note.widgets.crap</header>
   </customwidget>
   <customwidget>
    <class>_NoteWidget</class>
    <extends>QWidget</extends>
-   <header>qshot.entities.note.note_widgets</header>
+   <header>qshot.entities.note.widgets.crap</header>
   </customwidget>
   <customwidget>
    <class>_NoteScrollArea</class>
    <extends>QScrollArea</extends>
-   <header>qshot.entities.note.note_widgets</header>
+   <header>qshot.entities.note.widgets.crap</header>
    <container>1</container>
   </customwidget>
   <customwidget>
    <class>AutoSizeTextEdit</class>
    <extends>QTextEdit</extends>
-   <header>qshot.entities.note.note_widgets</header>
+   <header>qshot.entities.note.widgets.text</header>
   </customwidget>
   <customwidget>
    <class>NoteSubjectLineEdit</class>
    <extends>QLineEdit</extends>
-   <header>qshot.entities.note.note_widgets</header>
+   <header>qshot.entities.note.widgets.text</header>
   </customwidget>
   <customwidget>
    <class>StepStatusTypeButtons</class>
    <extends>QWidget</extends>
-   <header>qshot.entities.note.note_widgets</header>
+   <header>qshot.entities.note.widgets</header>
+  </customwidget>
+  <customwidget>
+   <class>AttachedFilesWidget</class>
+   <extends>QWidget</extends>
+   <header>qshot.entities.note.widgets.attachments</header>
+   <container>1</container>
   </customwidget>
  </customwidgets>
  <tabstops>

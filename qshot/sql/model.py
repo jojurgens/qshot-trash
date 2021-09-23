@@ -1040,6 +1040,7 @@ class Note(_b.EntityBase, DeclarativeBase,
 	subject        = sq.Column(sq.String(256),    default='')
 	content        = sq.Column(sq.String(4444),   default='')
 	attachment     = sq.Column(sq.Text)
+	attached_files = sq.Column(sq.Text)
 
 	@sq.orm.validates('linked_entity_type', 'attachment')
 	def _validate_set_thumbnail(self, key, value):
