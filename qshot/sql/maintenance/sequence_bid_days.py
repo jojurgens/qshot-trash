@@ -1,0 +1,193 @@
+from __future__ import division
+
+import sys, time
+from qshot import loggers
+LOG = loggers.getLogger('qshot.bid_days')
+
+try:
+	import colorama
+	from colorama import Fore
+	colorama.init(autoreset=True)
+	RED, CYAN, YELLOW, RESET = Fore.LIGHTRED_EX, Fore.LIGHTCYAN_EX, Fore.LIGHTYELLOW_EX, Fore.RESET
+except ImportError:
+	RED = CYAN = YELLOW = RESET = ''
+sys.path.append(r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev')
+import qshot.sql.model as m
+from qshot import api
+from qshot.api import db
+
+LAYOUT_SEC_PER_DAY = 30
+ANIM_SEC_PER_DAY = 4.5 # heltsuper
+ROUND = 2
+
+def update_bid_days(project, sequences=None, commit=True):
+	"""Sets bid days on sequences. This is then copied to shots by copy_seq_to_shot(). Not sure about layout"""
+	tm = tm_total = time.time()
+
+	project = api.resolve('Project', project)
+	LOG.info("update_bid_days on %s" % project.code)
+
+	if sequences:
+		seqs = api.resolve('Sequence', sequences, project=project)
+	else:
+		seqs = m.Sequence.find(m.Sequence.project_id==project.id,
+							   m.Sequence.status!='omt',
+							   m.Sequence.sequence_type.notin_(['extra','test']),
+							   joinedload=['shots'])
+	shot_ids = []
+	for i, seq in enumerate(seqs):
+		shot_ids.extend([s.id for s in seq.shots])
+
+	LOG.debug('SQL: Found %i sequences with %i shots in %s sec' \
+	      % (len(seqs), len(shot_ids), round(time.time()-tm, 3)))
+	api.sequence.set_length(project.code, seqs, CYAN=CYAN, RESET=RESET)
+
+	changes = []
+##	for i, seq in enumerate(seqs):
+##		ttm = time.time()
+##
+##		# All shots on sequence, excluding omitted ones and those that have no length
+##		seqshots = [s for s in seq.shots
+##		            if s.cut_duration > 0 and s.status!='omt']
+##
+##		# Find the anim task on the seq, or create it
+##		seq_animtasks = m.Task.find(m.Task.sequence_id==seq.id,
+##								   m.Task.step=='anim')
+##		##LOG.nag('Find tasks on seq %i of %i: %s - %s sec'
+##		## % (i+1, len(seqs), seq.code, round(time.time()-ttm, 3)))
+##
+##		if seq_animtasks:
+##			task = seq_animtasks[0]
+##		else:
+##			task = api._create_task(seq, 'anim', commit=False)
+##
+##		# Get fps - note that we only support one frame rate per movie
+##		if seq.project.fps:
+##			fps = seq.project.fps
+##		else:
+##			print('FPS not set on project. Using default (%i)' % qshot.constants.FPS_DEFAULT)
+##			fps = qshot.constants.FPS_DEFAULT
+##
+##		# Calculate length of (shots / fps) / sec per day
+##		# Sec per ay is set by line producer or supe on each shot in Qshot
+##		shot_bid_days = [(s.cut_duration / fps) / (s.sec_per_day or ANIM_SEC_PER_DAY)
+##						 for s in seqshots]
+##
+##		# The combined value gives us the bid day value that we'll set on the seq
+##		bid_days = sum(shot_bid_days)
+##
+##		#if task.bid_days is not None and round(bid_days, 4) != round(task.bid_days, 4):
+##		if not task.bid_days or round(bid_days, 4) != round(task.bid_days, 4):
+##			changes.append('Change bid days on sequence/%s from %.02f to %0.2f'
+##						   % (task.code, task.bid_days, bid_days))
+##			print(CYAN + 'Change bid days on sequence/%s from %.02f to %0.2f'
+##				  % (task.code, task.bid_days, bid_days))
+##			LOG.nag(changes[-1])
+##			_set_value(task, 'bid_days', bid_days)
+##
+##		elif task.bid_days is None:
+##			changes.append('Set bid_days to 0 on sequence/%s' % task)
+##			LOG.nag(changes[-1])
+##			_set_value(task, 'bid_days', 0)
+##		else:
+##			qshot
+
+	# Just auto-set layout bid days - unless default is -1, which means we won't
+	# use bid days on a project (Knerten5, for example)
+	# FixMe: Merge this with the above
+	for i, seq in enumerate(seqs):
+		seq_layouttask = m.Task.find(m.Task.sequence_id==seq.id,
+									  m.Task.step=='layout', precommit=False)
+		if seq_layouttask:
+			task = seq_layouttask[0]
+		else:
+			task = api._create_task(seq, 'layout', commit=False)
+
+		fps = task.project.fps or qshot.constants.FPS_DEFAULT
+		bid_days = seq.cut_duration / fps / LAYOUT_SEC_PER_DAY
+
+		if (not task.bid_days \
+			or round(task.bid_days, 4) != round(bid_days, 4))\
+			and not (task.bid_days==0 and bid_days==0):
+			changes.append('Auto change bid_days on sequence/%s from %0.2fs to %0.2fs - %s/%s/%s (length/fps/sec_per_day)'
+						   % (task.code, (task.bid_days or 0), bid_days, seq.cut_duration, 24, LAYOUT_SEC_PER_DAY))
+			LOG.info(changes[-1]); print(changes[-1])
+			_set_value(task, 'bid_days', bid_days)
+
+	if changes:
+		LOG.info('set_layout_anim_bid...\n\t%s' % '\n\t'.join(sorted(changes)))
+		if commit:
+			msg='Updating %i sequence tasks' % len(changes);
+			print('\n'+msg); LOG.info(msg)
+			m.commit()
+		else:
+			print('\nFound changes on %i sequence tasks' % len(changes))
+			print('COMMIT is False, so no changes saved')
+	else:
+		LOG.debug('Found no changes on sequence tasks, but checking shots in any case')
+		print('\nFound no changes on sequence tasks, but checking shots in any case')
+
+	# Finally, copy the bid days from seqs to shots
+	copy_seq_to_shot(project.code, commit=commit)
+
+	LOG.debug('Finished update_bid_days in %s sec' % round(time.time()-tm, 3))
+
+def _set_value(entity, column, value):
+	entity[column] = value
+
+def copy_seq_to_shot(projectname, commit=True):
+	tm_total = time.time()
+	LOG.nag('copy_seq_to_shot() - Copy seq values to shots...')
+	if not commit:
+		warnings.warn('commit is False, so no changes will be applied')
+
+	tm = tm_queries = time.time()
+	seqs = api._fnd('Sequence', projectname=projectname)
+
+	if not seqs:
+		LOG.warn('API: Found no sequences')
+		return
+
+	shots = seqs.shots
+
+	seq_tasks = seqs.tasks
+	shot_tasks = shots.tasks
+
+	def compare_float(a, b, rounding=ROUND):
+		if a is None or b is None or round(a, rounding) != round(b, rounding):
+			return True
+	UPDATES = []
+	for shottask in shot_tasks: # shottask = shot_task[0]
+		tm = time.time() # find task on parent seq with same step as current shot task
+		seqtasks = [x for x in shottask._shot._sequence._tasks
+		            if x.step==shottask.step and x.master_task is not False]
+
+		if len(seqtasks)==1:
+			shotchange = {}
+			for k in ('bid_days', 'worked', 'remaining'):
+				if shottask[k] in ('', None, 0) and seqtasks[0][k]in ('', None, 0):
+					continue
+				if compare_float(seqtasks[0][k], shottask[k]):
+					# value on seq task is different from shot task.
+					# Copy value from seq to shot
+					shotchange[k] = seqtasks[0][k]
+					LOG.nag('Change %s on %s from %s to %s' % (k, shottask.code, shottask[k], seqtasks[0][k]))
+
+			if shotchange:
+				shotchange.update({'entity_type': 'Task',
+				                   'id':        shottask.id,
+				                   '_metadata':  seqtasks[0]._metadata})
+				UPDATES.append(shotchange)
+
+	if not UPDATES:
+		LOG.debug('No changes to shot tasks')
+	elif commit and UPDATES:
+		LOG.info('Update %i shots' % len(UPDATES))
+		result = db.batch_update2(UPDATES, commit_for_real=True)
+		LOG.debug('Updated shots')
+		return result
+	return UPDATES
+
+
+if __name__=='__main__':
+	update_bid_days('heltsuper')
