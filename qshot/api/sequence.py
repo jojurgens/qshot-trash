@@ -59,49 +59,54 @@ def create(*args, **kwargs):
 	qshot.RAISE_HELL('renamed function create')
 	return create_sequence(*args, **kwargs)
 
-def set_length(projectname, seqs=None, preview=False, commit=True, precommit=False,
-			   dry_run=False, CYAN='', RESET=''): # fixme: Move this to maintenance
-
+def set_length(projectname, seqs=None, preview=False, commit=True,
+			   precommit=False, dry_run=False, randomize=False, **kwargs): # fixme: Move this to maintenance
+	"""Set te combined length o all shots as lengh of sequence"""
 	# FixMe: Make this a maintenance script
 	# ToDo: Use api
-	# ToDo: Support filters
+	# ToDo: Should shot count include 0 length shots
+	YELLOW, CYAN, RESET = [kwargs.get(x, '') for x in ('YELLOW', 'CYAN', 'RESET')]
+
+	if randomize:
+		# just set random numbers
+		from random import randint
+
 	tm = time.time()
 	changes = []
 	if not seqs:
 		seqs = m.Sequence.find(m.Sequence.projectname==projectname,
 			                   joinedload=['shots'],
 							   precommit=precommit)
-	_log.debug('Update sequence length & shot count on %i seqs' % len(seqs))
 
 	for seq in seqs:
-		shots = [s for s in seq.shots
-		         if s.cut_duration and not s.retired and s.status!='omt']
-		shot_count = len(shots)
-		seq_length = sum([s.cut_duration for s in shots])
+		if randomize:
+			seq_length = randint(24, 5000)
+		else:
+			shots = [s for s in seq.shots
+					 if s.cut_duration and not s.retired and s.status!='omt']
+			seq_length = sum([s.cut_duration for s in shots])
+
+		if randomize:
+			shot_count = randint(1, 100)
+		else:
+			# When counting shots, we include shots with 0 length
+			shots2 = [s for s in seq.shots
+					  if s.cut_duration and not s.retired and s.status!='omt']
+			shot_count = len(shots2)
 
 		if seq_length != seq.cut_duration:
-			msg = (('%s: '%seq.code) + CYAN +
+			msg = ((YELLOW + '%s: '%seq.code) + CYAN +
 				   ('Change length from %s to %s'
 					% (seq.cut_duration, seq_length)) + RESET)
-			_log.nag(msg)
 			print(msg)
 			changes.append([seq, 'cut_duration', seq_length])
 
 		if shot_count != seq.shot_count:
-			msg = (('%s: '%seq.code) + CYAN +
+			msg = (YELLOW + ('%s: '%seq.code) + CYAN +
 				   ('Change shotcount from %s to %s'
 					% (seq.shot_count, shot_count)) + RESET)
-			_log.nag(msg)
 			print(msg)
 			changes.append([seq, 'shot_count', shot_count])
-
-		# Just to be on the safe side - no wait, this is covered already
-		if seq.cut_duration is None and not seq_length and shots:
-			qshot.RAISE_HELL('UPDATE Sequence SET cut_duration = 0 WHERE id=%s;' % seq.id)
-			changes.append([seq, 'cut_duration', 0])
-		if seq.shot_count is None and not shot_count and shots:
-			qshot.RAISE_HELL('UPDATE Sequence SET shot_count = 0 WHERE id=%s;' % seq.id)
-			changes.append([seq, 'shot_count', 0])
 
 	if changes and commit:
 		if preview:
