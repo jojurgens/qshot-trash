@@ -511,7 +511,7 @@ def shot_searchstring(text):
 
 def get_neighbors(shot, versions=False):
 	"""Return the shot before and after given shot"""
-	from  find import find, find_one
+	from qshot.api import find, find_one
 	if isinstance(shot, (int,long)):
 		shot = find_one('Shot', shot)
 
