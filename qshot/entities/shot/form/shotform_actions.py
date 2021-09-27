@@ -534,9 +534,14 @@ def _entity_hash(entities):
 
 def _refresh_gui_callback(cmd):
 	LOG.debug('Executing callback from '+str(cmd))
-	if (cmd._operation.startswith('paste') or cmd._operation.startswith('clear')) and cmd._result!='Nothing to paste':
+	if ((cmd._operation.startswith('paste')
+		 or cmd._operation.startswith('clear'))
+		and cmd._result!='Nothing to paste'):
 		cmd._widget.reloadPanels(reloadGrid=True)
+		cmd._widget.grid.MODEL.layoutChanged.emit()
 		cmd._widget.repaint()
+		#cmd._widget.grid.viewManager.currentView.repaint()
+		#QtGui.QApplication.processEvents() # fix for Anfinn
 
 def _run_command(class_, operation, shots, widget=None, args=None):
 	if widget:
