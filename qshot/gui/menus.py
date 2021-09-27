@@ -156,7 +156,8 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 		self.DICT = self.__dict__
 
 		# This is rebuilt every time it's shown, so don't connect to App
-		self.APP_HACK = APPX
+		self.app = self.APP_HACK = APPX
+		isinstance(APPX, qshot.core.application.Application)
 
 		guiWidget = parent.CONTROLLER.parent()
 		self.parentPage = guiWidget.page

@@ -28,7 +28,7 @@ In this article, we'll give a basic introduction to the model and certain parts 
 
 
 Using SqlLite for testing
--------------------
+------------------------------
 
  .. WARNING::
    Read the section on :ref:`my-reference-label`., or you may DESTROY Qshot.
@@ -45,7 +45,9 @@ SqlAlchemy Introduction
 
 SQLAlchemy is an Object Relational Mapper (ORM), which lets us associate Python classes with database tables. Each table is represented by a Python class, and each column in the table has a corresponding property on the class. It includes a system that transparently synchronizes all changes in state between objects and their related rows, as well as a system for writing database queries in a more Pythonic way.
 
-So anyway... Normally, we would access the database using some kind of system based on the standard MySQLdb Python module. This takes sytandard SQL statements and returns dicts of data
+So anyway... What this means is that SqlAlchemy gives us a very Pythonic way of interacting databases. It wraps SQL, which is a language used to  work with databases.
+
+A standard SQL operation may look something like this
 
     >>> shot = my_query_function("SELECT * FROM Shot WHERE projectname='my_movie' AND code='seq1_shot1''")[0]
     >>> if shot['length'] > 800:

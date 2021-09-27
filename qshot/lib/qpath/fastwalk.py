@@ -331,7 +331,7 @@ if __name__ == '__main__':
             pass
     elapsed2 = time.clock() - time0
     print('os.walk:  time/size %s %s' % (elapsed2, size))
-    print('ours was %s %s times faster' % (elapsed2 / elapsed1)
+    print('ours was %s %s times faster' % (elapsed2 / elapsed1))
 
 ##dir_p = isdir_stat('walktest')
 ##p = _readdir(dir_p)

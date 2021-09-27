@@ -339,7 +339,8 @@ class TaskUserColumn(qgrid_columns.Column):
 	}
 
 def roundedFloatSetter(itemX, rowObjectX, colConfigX, rowDataX):
-	value = rowDataX[colConfigX.code]
+	col = colConfigX.code
+	value = rowDataX[col]
 	value_display = '' if value in ('', None, 0) else '{:.2f}'.format(value)
 	entry = {
 		'value':   value,

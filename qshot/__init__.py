@@ -57,7 +57,7 @@ del(_startup, DatabaseConfig)
 import time as _time
 _tm = _time.time()
 
-_QGRID = 3 if 'dev' in __file__ else 2
+_QGRID = 2  #3 if 'dev' in __file__ else 2
 REVIEW = False
 _SLATES = True
 _QGRID_ENTITY = True
@@ -71,7 +71,7 @@ _FILTER_ARG_REACTOR = False
 # Some tables have a column named 'entity_type', which tells us what
 # entity type a Versioon is linked to, for example. That's silly, since
 # entity_type is suppsoed to tell us what type the given entuty is. So we
-# will replacve all of these coolumns with one nameds link_type., bbut tat
+# will replace all of these coolumns with one nameds link_type., bbut tat
 # will take a while
 _LINKTYPE = 'entity_type'
 

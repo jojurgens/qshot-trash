@@ -262,6 +262,23 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 	def filetypes(self):
 		return self._filetypes and self._filetypes.split(',') or []
 
+	@filetypes.setter
+	def filetypes(self, value):
+		if not value:
+			self._filetypes = ''
+		else:
+			filetypes = self._filetypes.split(',')
+			# order iletypes in a standardized way
+			types = ['mov'] if 'mov' in filetypes else []
+			if 'exr' in filetypes:
+				types.append('exr')
+			for ft in value:
+				if ft not in types:
+					types.append(ft)
+		filetypestring =  ','.join(types)
+		if filetypestring != self._filetypes:
+			self._filetypes = filetypestring
+
 	@property
 	def passes(self): #  todo: call it passes or render_passes or renderpasses
 		return self._render_passes and self._render_passes.split(',') or []

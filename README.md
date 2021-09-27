@@ -3,6 +3,44 @@ qshot
 
 Now with new and better bugs
 
+3.4.7
+* Quick Preview comand. Press Q to pop up a window with the a movie for the currently selected shot
+* Filters sidebar on Sequence page
+* Replaced the Open Current Version command with separate commands for opening image sequnce folder and movie folder
+* Play in VLC command for animatics
+* Added ShotEditor alpha
+* Qshot Review - embedding Rv inside Qshot kind'a works
+* Note fixes
+  - Attach any kind of file to notes (for examplemovs, Rv sessions, Maya files)
+  - Bugfixes on writing notes on sequences. Sequebnce otes are visible on all shots
+ - Fixed playing version attachments (was missing playback settings)
+ - Show warning when pasting image on unsaved notes
+ - splitter orientation
+ - Fixed status menu in NotePanel grid 
+ - Move step button and show step text; hide step combo when creating new tasks
+   (auto setting tasks when creating new notes is broken at the moment)
+* Fixes 
+  - Set global default fps to 25
+  - Improved Sequence set_length()
+  - Updated bid days script from Tripletex to work standalone on Helt Super. Deprecated rest of Tripletex shot.
+  - Bugfix + filemaker pymysql
+* Maintenance
+  - Don't generate seq thumbnails unless versions have changed; some cleaning
+  - Cleanup and move update_seqs > sequence_summaries.assets_timeofday(); 
+    maintenance.update_sequence_summaries() > sequence_summaries.assets_shotnames_shotlengths()
+  - Move & clean sequence_task_status.py; start new maintenance folder
+* BugFixes
+ - Restored qgrid.DisplayData.find_one()
+ - Fixed VLC movie loading in Info Panel on Kardemomme/Super
+ - Rv: path_proxy is set to the exr path if no proxy actually exists, so need to get dates on those when comparing to movie date
+
+* Allow passing extra data that is set as properties on widgets
+* Added limit argument  to query/find
+* Added Maya 2022 to QPuters
+* Note bugfixes - hackfix for stupid attachment path error
+* Added Qgrid 3
+
+
 Qshot 3.4.6
 ----------------------
 
