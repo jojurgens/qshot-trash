@@ -582,7 +582,7 @@ class ToolBar(QtGui.QToolBar):
 			)
 		self.actionGroup= QtGui.QActionGroup(self)
 
-		if self.SUBTAB_ARGS['page_type']=='Asset':
+		if self.SUBTAB_ARGS.page_type=='Asset':
 			self.dev_checkBox = QtGui.QCheckBox('dev')
 			self.dev_checkBox.entity_type = 'Asset'
 			self.dev_checkBox.clicked[bool].connect(

@@ -110,7 +110,6 @@ if 1:
 			self.show_widgets()
 		else:
 			self.hide_widgets()
-
 	def set_project(self, what, data):
 		_log.debug(what)
 		what = what or 'root'
@@ -174,6 +173,26 @@ if 1:
 			movie = True
 
 		paths = []
+		all_paths = sorted(set([opdir.get_versionpath(x, movie=movie)
+								for x in data]))
+
+		for path, x, xx in all_paths:
+			if path:
+				if movie:
+					paths.append(path)
+				else:
+					paths.append(path)
+
+		if not paths:
+			import qshot.projectpaths.version_path as vp		
+			for x in data:
+				if (x['path_base'] and not movie) or (x['path_movie'] and movie):
+					pth = vp.get_path(x, movie=movie)
+					if pth:
+						paths.append(pth)
+						
+		import qshot.actions.open_dir_2021 as opdir
+		
 		all_paths = sorted(set([vp.extract_path(x, movie=movie) for x in data]))
 
 		for path in all_paths:
