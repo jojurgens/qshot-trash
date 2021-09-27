@@ -452,7 +452,8 @@ class ToolBar(QtGui.QToolBar):
 		self.setFixedHeight(30)
 		self.selected_buttons = {
 			'Shot': 'shotdir',
-			'Asset': 'assetdir'
+			'Asset': 'assetdir',
+			'Version': 'imageseq'
 		}
 
 		if not ex._ADRESSBAR:
@@ -534,7 +535,7 @@ class ToolBar(QtGui.QToolBar):
 
 	def _setup_buttons(self):
 		self.buttons = {}
-		self.buttons2 = {'Asset': {}, 'Sequence':{}, 'Shot':{}, 'Take': {}, 'Render': {}}
+		self.buttons2 = {'Asset': {}, 'Sequence':{}, 'Shot':{}, 'Take': {}, 'Render': {}, 'Version': {}}
 		self.addWidget(QtGui.QLabel('   '))
 
 		action = spy.create_action(self, text='TISSEFANT')
@@ -551,38 +552,22 @@ class ToolBar(QtGui.QToolBar):
 
 		self.buttonGroup= QtGui.QActionGroup(self)
 
-		for entity_type, category in (('Asset',self._get_buttons__asset()),
-				                      ('Sequence', self._get_buttons__sequence()),
-				                      ('Shot', self._get_buttons__shot()),
-				                      ('Render', self._get_buttons__render()),
-				                      ('Take', self._get_buttons__take())):
-			#for entity_type, category in [('Shot', self._get_buttons__shot())]:
+		if self.SUBTAB_ARGS.page_type=='Asset':
+			self.dev_checkBox = QtGui.QCheckBox('dev')
+			self.dev_checkBox.entity_type = 'Asset'
+			self.dev_checkBox.clicked[bool].connect(
+		        lambda *x: switch_dir('Asset', self.selected_buttons['Asset']))
+			#self.dev_checkBox.hide()
+			self.addWidget(self.dev_checkBox)
 
-			if entity_type=='Asset':
-				self.dev_checkBox = QtGui.QCheckBox('dev')
-				self.dev_checkBox.entity_type = 'Asset'
-				self.dev_checkBox.clicked[bool].connect(
-					lambda *x: switch_dir('Asset', self.selected_buttons['Asset']))
-				#self.dev_checkBox.hide()
-				self.addWidget(self.dev_checkBox)
-				X = True
-
-			"""
+		for entity_type, category in (['Asset',    self._get_buttons__asset()],
+				                      ['Sequence', self._get_buttons__sequence()],
+				                      ['Shot',     self._get_buttons__shot()],
+				                      ['Render',   self._get_buttons__render()],
+				                      ['Take',     self._get_buttons__take()],
+									  ['Version',  self._get_buttons__version()]
+		                              ):
 			for (name, code) in category:
-				# @09340
-				triggered = lambda checked, e=entity_type, w=code: switch_dir(e,w)
-				action = spy.create_action(self, text=name, triggered=triggered)
-				action.entity_type = entity_type
-				self.addAction(action)
-				action.setCheckable(True)
-				self.buttons[code] = action
-				self.buttons2[entity_type][code] = action
-				self.buttonGroup.addAction(action)
-				action.setVisible(False)
-			"""
-			# from explorer2_widget.py
-			for (name, code) in category:
-				# @09340
 				action = spy.create_action(self, text = name,
 				                           triggered = partial(switch_dir, entity_type, code))
 				action.entity_type = entity_type
@@ -654,6 +639,11 @@ class ToolBar(QtGui.QToolBar):
 	                   ('X1','x1'),
 	                   ('X2','x2'),
 	                   ('X3','x3'))
+		return names_codes
+
+	def _get_buttons__version(self):
+		names_codes = (('Image Sequence',  'imseq'),
+	                   ('Movie', 'movie'))
 		return names_codes
 
 	def _get_buttons__asset(self):

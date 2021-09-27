@@ -106,13 +106,8 @@ if 1:
 
 		if set_thing:
 			self.show_widgets()
-##			self.treewidget.show()
-##			self.spacer.hide()
 		else:
 			self.hide_widgets()
-##			self.treewidget.hide()
-##			self.spacer.show()
-
 
 	def set_project(self, what, data):
 		_log.debug(what)
@@ -123,7 +118,6 @@ if 1:
 			return self.chdir(data[0]['path_root'],
 			                  showHideWidgets=False,
 			                  go_up_to_existing_parent=False)
-
 
 	def set_asset(self, what, dev, data, step=''):
 		_log.debug(what)
@@ -149,20 +143,6 @@ if 1:
 		_log.debug(what)
 		import qshot.sm.takepaths as take_paths
 		paths = take_paths.get_paths(**data[0])
-		"""
-		(('.dgn','root'),
-		('Tests','test_dir'),
-		('Take','take_dir'),
-		('Backup','backup_dir'),
-		('Hq','hq_dir'),
-		('X1','x1'),
-		('X2','x2'),
-		('X3','x3'))
-		"""
-##		              'root': paths['root'],
-##		              'take_dir': paths['take_dir'],
-##		              'backup_dir': paths['backup_dir'],
-##		              'hq_dir': paths['hq_dir'],
 		paths.update({
 		    'test_dir': paths['scene_dir'] + '/tests',
 		    'x1': paths['exposure_dir_x'] % 1,
@@ -180,15 +160,45 @@ if 1:
 
 	def set_version(self, what, data):
 		_log.debug(what)
-		import qshot.projectpaths.version_path as vp
-		if len(data)>1:
-			paths = [vp.get_path(x) for x in data]
-			path = Path(os.path.commonprefix(paths))
-			if path not in paths[0] and path+ '/' not in paths[0] and path.parent in paths[0]:
-				path = path.parent
+		if what:
+			movie = what=='movie'
 		else:
-			path = vp.get_path(data[0])
-		path = path.parent
+			# I dont remember how the system for passing and storing the buttons
+			# on the toolbar work, so just query the gui here
+			movie = self.toolbar.buttons2['Version']['movie'].isChecked()
+
+		# stupid goddamn kardemomme movie hackfix
+		if not movie and not any([x['path_base'] for x in data]):
+			movie = True
+
+		import qshot.actions.open_dir_2021 as opdir
+		paths = []
+		all_paths = sorted(set([opdir.get_versionpath(x, movie=movie)
+								for x in data]))
+
+		for path, x, xx in all_paths:
+			if path:
+				if movie:
+					paths.append(path)
+				else:
+					paths.append(path)
+
+		if not paths:
+			# Nothing found. Get the default path instead
+			import qshot.projectpaths.version_path as vp
+			for x in data:
+				if (x['path_base'] and not movie) or (x['path_movie'] and movie):
+					pth = vp.get_path(x, movie=movie)
+					if pth:
+						paths.append(pth)
+
+		if len(paths) > 1:
+			path = Path(os.path.commonprefix(paths))
+		else:
+			path = paths[0]
+		if path.endswith('.mov'):
+			path = path.parent # kardemomme haha
+
 		return self.chdir(path, showHideWidgets=False,
 		                  go_up_to_existing_parent=True)
 
@@ -200,16 +210,10 @@ if 1:
 		return self.chdir(Path(path).parent, showHideWidgets=False,
 		                  go_up_to_existing_parent=True)
 
-		#index = self.treewidget.get_index(path) # fix this later, gater
-
 	def set_shot(self, what, data, projectname='', seqname='', shotname='',
 	             projectpaths=None, change_shot=True, step='', caller=''):
 		if projectpaths:
-			raise Exception('projectpaths fuck you')
-
-		# Oh my GOD:
-		##if projectname=='solan3':
-		##	return
+			raise Exception('projectpaths fail')
 
 		if projectname in ('solan2','solan3','hakkebakke'): #if data[0]['project']['technique'] == 'Stop Motion':
 			path = set_shot_sm(self, what, data, projectname, seqname, shotname,
@@ -227,7 +231,7 @@ if 1:
 				# whereas rest of the time, when called by clikcing shit in grid, we
 				# reuse self.what. Which is probably stupid and we should just query the
 				# gui each time
-				print("self.what:'%s', what:'%s'" % (self.what, what))
+				##print("self.what:'%s', what:'%s'" % (self.what, what))
 				self.what = what
 
 			# oh but VATT the fuck - should we pass project/seq/shot at all or always extract from data?
@@ -251,20 +255,8 @@ if 1:
 					self.toolbar.setCheckState(self.toolbar.buttons[getpaths.whawhawhat], True)
 			if (projectname or self.projectname) in ('pelle','pelle2') \
 			   and (seqname or (self.seqname and not change_shot)):
-				# if project.sequence_based
 				self.toolbar.buttons['animdir'].setEnabled(True)
-
-##		if not set_dir:
-##			return False
-
-##		if what=='movie_shotdir':
-##			self.treewidget.set_name_filters('*comp.mov')
-##		else:
-##			self.treewidget.set_name_filters('')
-##
-##			#self.show_message('%s/%s' % (what, self.what))
 			return getpaths.shotpath
-
 
 
 	def do_set_folder_refactoring(self, dirpath, select_file='',
@@ -334,23 +326,6 @@ if 1:
 ##				indexes = methods.getViewIndexes(self.treewidget)
 ##				items = [x.internalPointer() for x in indexes]
 ##				items
-
-
-##			# merge this with similar in self.chdir
-##			self.show_message((u'  Missing folder: <b>{0}</b> '
-##		                       u' - <a href="{0}">Create Folder</a>').format(getpaths.shotpath), timeout=4000)
-##
-##			self.show_message(u'<b>  Missing folder:</b> {0} -  <a href="{0}">Create</a>'.format(getpaths.shotpath), timeout=4000)
-##			#self.hide_widgets(showHideWidgets)
-##			self.set_url_field(dirpath)
-##			set_dir = False
-##		elif not dirpath_exists and nearest_existing_parent:
-##			# DO IT!
-##			set_dir = self.chdir(nearest_existing_parent)
-##
-##			self.show_message((u'  Missing folder: <b>{0}</b> '
-##		                       u' (Showing nearest existing parent)'
-##		                       u' - <a href="{0}">Create Folder</a>').format(getpaths.requested_path), timeout=4000)
 		"""
 	def set_shotpath_debugdata(self, getpaths, data, change_shot, caller):
 		# debugga bugga --------------------------------------------------------
@@ -387,7 +362,6 @@ class GetShotPath(object):
 		if VATT not in HACK_STEP:
 			HACK_STEP.append(step)
 		HACK_STEP.append(step)
-##		len_data = len(data)
 
 		_log.debug(str([VATT, projectname, seqname, shotname, change_shot, step, caller]))
 
@@ -397,12 +371,6 @@ class GetShotPath(object):
 		self.seqname     = seqname
 		self.shotname    = shotname
 		self.step        = step
-##		del(len_data)
-##		self.load_debug_tab(debug_message)
-##
-##		import time
-##		TM = tm = time.time()
-
 		same = False
 		if (projectname, seqname, shotname) == ('','','')\
 		   or all([projectname==self.projectname, seqname==self.seqname, shotname==self.shotname]):
@@ -552,6 +520,3 @@ if 1:
 		self.shotpath = path
 		self.VATT = VATT
 		return path
-
-##		if path:
-##			return self.chdir(path, False)
