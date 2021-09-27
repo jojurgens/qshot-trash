@@ -70,8 +70,13 @@ def extract_path(version, fullres=False, movie=None,
 		if not version['path_base']:
 			return (_Path(''), '') if splitroot else _Path('')
 		path = version['path_base']
-	if not path:
+
+	if path is None:
 		raise Exception('path is none')
+		##if splitroot:
+		##	return _Path(''), ''
+		##return _Path('')
+
 	root = os.path.normpath(root).replace('\\', '/')
 	path = os.path.normpath(path).replace('\\', '/')
 

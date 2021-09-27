@@ -30,26 +30,47 @@ def _handle_error(text, title, exception_class=None, callback=None):
 		exception_class = exception_class or Exception
 		raise exception_class(text)
 
-def open_dir_2021(entities, movie=False):
-	# This is the nice new one. Everything else is using ugly old open_dir.py stuff
+def open_dir_2021(entities, selected_task_step='', movie=False):
+	# Not in use We're only using OpenVersionFoldersAction from version menu now
+	# Everythubg else is using ugly old open_dir.py stuff
 	if not entities:
-		_handle_warning('No entities specified')
+		handle_warning('No entities specified')
 		return
 
-	paths = [_get_versionpath(e, movie=movie) for e in entities]
-	#if len(paths) etc
-	not_found = []
-	for path, isdir in paths[:25]:
-		if not os.path.exists(path):
-			not_found.append(path)
+	entity_type = api.get_entity_type(entities)
+	paths, missing = [], []
+
+	for e in entities:
+		path, isdir, exists = get_versionpath(e, movie=movie, check_exists=False)
+		if not exists:
+			missing.append(path)
 		elif isdir:
-			LOG.info('Open %s' % path)
 			path.startfile()
 		else:
-			LOG.info('Show %s' % path)
 			path.selectfile()
-	return not_found
 
+
+def get_versionpath(version, movie=False, check_exists=False):
+	projectdir = version['project']['path_root']
+	path, isdir, exists = '', None, None
+	if movie:
+		if version['path_movie']:
+			path = fixpt.join_projectdir(projectdir, version['path_movie'])
+			isdir = False
+	else:
+		if version['path_base']:
+			path = fixpt.join_projectdir(projectdir, version['path_base'])
+			path = path.parent
+			isdir = True
+		else:
+			return '', None, False
+	if check_exists:
+		exists = path.exists()
+	return path, isdir, None
+
+
+from qshot.qt import QtGui, QtCore, Qt
+import qshot.icons2 as qicons
 
 class OpenVersionFoldersAction(QtGui.QAction):
 	# Experiment with using actual Qt QActions directly
@@ -62,18 +83,15 @@ class OpenVersionFoldersAction(QtGui.QAction):
 		elif movie:
 			self.setIcon(qicons.folders.folder_mov.QIcon)
 		else:
+			## qicons.actions.nounproject_folder_open.QIcon
 			self.setIcon(qicons.folders.folder_imseq.QIcon)
 
 		self.setText(label)
 		self.triggered.connect(self.execute)
+		self._paths = [get_versionpath(v, movie, False) for v in versions]
 
-		self._paths = []
-		for v in versions:
-			if v not in (None, '', 'deferred_load'):
-				self._paths.append(_get_versionpath(v, movie))
-
-		if versions and len(versions) < 10: # dbconfig
-			self._thread = _CheckVersionExists(self, self._paths[:])
+		if versions:
+			self._thread = _CheckVersionExists(self, self._paths)
 			self._thread.missing.connect(self.pathsMissing)
 			self._thread.start()
 		else:
@@ -81,14 +99,15 @@ class OpenVersionFoldersAction(QtGui.QAction):
 
 	def execute(self, dryRun=False):
 		missing = []
-		for path, isdir in self._paths:
-			if not path.exists():
+		for path, isdir, xx in self._paths:
+			if isdir:
+				path.startfile()
 				missing.append(path)
 			else:
 				if isdir:
 					path.startfile()
 				else:
-					path.selectfile()
+				path.selectfile()
 		if missing:
 			QtGui.QMessageBox.warning(
 				qshot.get_app(self).window, 'Missing Files',
@@ -117,10 +136,10 @@ class _CheckVersionExists(QtCore.QThread):
 
 	def start(self):
 		missing = []
-		for path, isdir in self._paths:
+		for path, x, xx in self._paths:
 			if not path:
 				missing.append('x')
-			elif not path.parent.exists():
+			elif not path.exists():
 				missing.append(path)
 		if missing:
 			self.missing.emit(missing)
@@ -134,6 +153,7 @@ def makeVersionFolderActions(menu, entities, imseqOnly=False):
 	else:
 		versions = entities
 
+	from qshot.actions.open_dir_2021 import OpenVersionFoldersAction
 	ac1 = OpenVersionFoldersAction(menu, "Current Version - Image Sequence",
 										versions)
 	menu.addAction(ac1)
@@ -189,3 +209,70 @@ class open_slatefolder(qshot.Command):
 	def get_paths(self, slate):
 		import qshot.sm.slatepaths
 		return qshot.sm.slatepaths.get_paths(slate)
+
+"""
+class open_takefolder(qshot.Command): # deprecated on kardemomme
+	LOG.info('')
+	_extra_report_data = ['entity_info', 'takefolder']
+def _get_version_paths(versions, check_exists=False):
+	def main(self):
+		self.paths = self.get_paths()
+		if self.paths is False:
+			return
+	if not versions:
+			raise Exception('No paths')
+		return []
+		ERRLOG = self.entity_info = self.parent._debug_info()
+		path = self.takefolder = self.paths['scene_dir'].replace('//','/')
+	import qshot.projectpaths.version_path as vpath
+		if not path.exists():
+			self.warning('Cannot find %s' % path)
+		else:
+			path.startfile()
+	paths = []
+	def get_paths(self):
+		if 'shots' in self.args:
+			entity = self.args['shots'][0]
+		else:
+			entity = self.parent.first.sourcedata
+	for v in versions:
+		if entity['entity_type'] == 'Cut': # CutPage hack 38292
+			entity = entity['shot']
+		filepath = vpath.extract_path(v)
+		if entity['entity_type'] == 'Shot':
+			filters = [['shots>Shot.id', 'is', [entity['id']]],
+			           ['status', 'is_not', 'planned']]
+			takequery = api._fnd('Take', fancyfilters=filters)
+			#take = api._fnd('Shot', id=parent.first.sourcedata['id'], joinedload=['takes'])
+			if not takequery.records:
+		if check_exists and not filepath.exists():
+			continue
+		paths.append(filepath)
+			take = takequery.data[0]
+		else:
+			take = entity
+	parentdirs = list(set([p.parent for p in paths]))
+		import qshot.sm.takepaths as dragpaths
+		paths = dragpaths.get_paths(**take)
+		paths = dragpaths.local_machine_hack(paths)
+		self.take, self.entity, self.filters, self.paths = take, entity, filters, paths
+	return parentdirs
+
+class launch_dragonframe(open_takefolder):
+	LOG.info('')
+##	# equivalent action in take_menu
+##	def get_paths():
+##		take = menu.first.sourcedata
+##		import qshot.sm.takepaths as dragpaths
+##		return dragpaths.get_paths(**menu.first.sourcedata)
+
+	def main(self):
+		path = self.get_paths()['scene_dir'].replace('//','/')
+		if not path.exists():
+			QtGui.QMessageBox.warning(menu, 'Error',
+				                      'Cannot find %s'%path,
+				                      QtGui.QMessageBox.Ok)
+		else:
+			import subprocess
+			subprocess.Popen('"C:\Program Files (x86)\DZED\Dragonframe\Dragonframe.exe" "%s"' % path)
+"""

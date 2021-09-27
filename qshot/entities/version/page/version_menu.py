@@ -37,6 +37,9 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		# Open imgseq/mov folders commands
 		opdir.makeVersionFolderActions(self, self.selectedEntities())
 
+		# Open imgseq/mov folders commands
+		opdir.makeVersionFolderActions(self, self.selectedEntities())
+
 		self.makeAction(
 			'Compare Selected',
 			lambda *x: vact.rv_compare(self, 'wipe_selected'),

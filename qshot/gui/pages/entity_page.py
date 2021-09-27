@@ -1034,6 +1034,8 @@ class EntityPage(object):
 			# Time for another refactor!
 			self._pageOpenDir2021(**args)
 
+
+
 		elif what == 'reload_subtab':
 			if hasattr(self, 'PARENT_DETAILS_PAGE'):
 				# hack, if this is called from SHotForm grid
