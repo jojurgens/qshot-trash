@@ -7,6 +7,7 @@ from qshot import Path, C
 from qshot import api
 from qshot.qt import QtGui, QtCore
 import qshot.actions.open_dir as opendir_actions
+import qshot.actions.open_dir_2021 as opendir_actions_2021
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
@@ -324,8 +325,8 @@ def _create_take_action(menu):
 						lambda *x: open_slatefolder(menu),
 						qicons.apps.dragon_framefolder_16)
 
-	ac = opendir_actions.OpenVersionFoldersAction(menu, versions)
-	menu.addAction(ac)
+	ac, _ = opendir_actions_2021.makeVersionFolderActions(menu, versions, imseqOnly=True)
+	ac.setText('Open Current Version')
 	menu.addSeparator()
 
 

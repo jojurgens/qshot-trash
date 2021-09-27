@@ -80,8 +80,8 @@ def join_projectdir(projectdir, path, return_exists=False):
 		path = os.path.normpath(projectdir + '/' + path).replace('\\','/')
 
 	if return_exists:
-		return path, os.path.exists(path)
-	return path
+		return Path(path), os.path.exists(path)
+	return Path(path)
 
 if __name__=='__main__':
 	print(join_projectdir('N:/knutsen2', 'asset/char/knutsen'))

@@ -914,6 +914,8 @@ class EntityPage(object):
 		elif what=='reloadPage':
 			self.reloadGrid(**args)
 
+
+
 		elif what == 'open_dir':
 			self.cmd_open_dir(args)
 
@@ -926,6 +928,12 @@ class EntityPage(object):
 				self.app18.gui.show_warning('Nothing selected.')
 				return
 			self.app18.open_dir(entities, **args)
+
+		elif what=='pageOpenDir2021':
+			# Time for another refactor!
+			self._pageOpenDir2021(**args)
+
+
 
 		elif what == 'reload_subtab':
 			if hasattr(self, 'PARENT_DETAILS_PAGE'):
@@ -1108,6 +1116,19 @@ class EntityPage(object):
 			self.app18.gui.show_error(err)
 			self.app18.raise_exception(err)
 
+	_pageOpenDir2021 = lambda slf, *x, **xx: slf.openDir(refactor2021=True, *x, **xx)
+	def openDir(self, entities=None, selectedTaskStep='', movie=False, **kwargs):
+		c.actions.openDir
+		import qshot.actions.open_dir_2021 as ac
+
+		entities = entities or self.selectedEntities()
+		ac.open_dir_2021(entities = entities,
+	                     selected_task_step = selectedTaskStep,
+	                     movie = movie,
+		                 # error_callback = self.app18.show_error,
+		                 # warning_callback = self.app18.show_error
+		                 )
+
 	def cmd_open_dir(self, paths='', use_view_under_mouse=False):
 		self._log.debug(u"EntityPage.cmd_open_dir(paths=%s)" % paths)
 		if self.page_type=='Asset':
@@ -1133,6 +1154,7 @@ class EntityPage(object):
 
 		entities = [x.sourcedata for x in rows]
 		self.app18.open_dir(entities)
+
 
 	def cmd_create(self):
 		self._log.debug('')

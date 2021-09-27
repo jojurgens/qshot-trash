@@ -49,6 +49,9 @@ CMD_SHOW_LOGWINDOW = 'show_logwindow'
 CMD_SHOW_QTAKE1    = 'shOw_qtake1'
 CMD_SHOW_QTAKE2    = 'shOw_qtake2'
 
+class actions:
+	openDir = 'pageOpenDir2021'
+
 # page configs:
 HAS_NOTES = 'has_notes'
 
