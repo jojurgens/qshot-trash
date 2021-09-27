@@ -55,7 +55,9 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 
 	oldest    = sq.Column(sq.DateTime)
 	newest    = sq.Column(sq.DateTime)
-	movie_date= sq.Column(sq.DateTime)
+	date_proxy   = sq.Column(sq.DateTime)
+	date_fullres = sq.Column(sq.DateTime)
+	movie_date   = sq.Column(sq.DateTime)
 	movie_outdated = sq.Column(sq.Boolean)
 	#days      = sq.Column(sq.Integer)
 	#age_difference= sq.Column(sq.Integer) # defer
