@@ -15,7 +15,7 @@ import qshot.gui.widgets.tagEditor as tagEditor
 
 
 from qshot import loggers
-DEV = qshot.DEV
+DEV = qshot.DEBUGMODE
 LAYERS_CACHE = {}
 
 _EDIT = qshot.USERNAME.lower() in ('carl','arnfinn.moseng','jo.jurgens') # dbconfig
@@ -106,11 +106,14 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		                                                               'columnGroup': 'Files'}),
 		    ('_render_passes', 'Render Passes',   'str',    False,    {'hidden': True, 'columnGroup': 'Files'}),
 		    ('_filetypes',     'File Types',      'str',    False,    {'hidden': True, 'columnGroup': 'Files'}),
+
 		    ('missing_frameranges', 'Missing',    'str',      DEV,    {'hidden': True, 'private': not DEV, 'columnGroup': 'Files'}),
 		    ('path_root',      '',                'str',    True,     {'wordwrap': False, 'hidden': True,  'columnGroup': 'Files', 'showCellTooltip': True}),
 		    ('path_base',      'Path',            'str',    True,     {'wordwrap': True,  'hidden': False, 'columnGroup': 'Files', 'showCellTooltip': True}),
 		    ('path_movie',      'Movie',          'str',    True,     {'wordwrap': True,  'hidden': False, 'columnGroup': 'Files', 'showCellTooltip': True}),
 		    ('movie_date',      '',               'datetime',True,    {'wordwrap': True,  'hidden': False, 'columnGroup': 'Files', 'showCellTooltip': True}),
+		    ('date_proxy',      '',               'datetime',True,    {'wordwrap': True,  'hidden': False, 'columnGroup': 'Files', 'showCellTooltip': True}),
+		    ('date_fullres',    '',               'datetime',True,    {'wordwrap': True,  'hidden': False, 'columnGroup': 'Files', 'showCellTooltip': True}),
 		    ('movie_outdated',  '',               'datetime',True,    {'wordwrap': True,  'hidden': False, 'columnGroup': 'Files', 'showCellTooltip': True}),
 		    ('has_movie',       'Has Movie',      'bool',    False,    {'hidden': True, 'columnGroup': 'Files'}),
 		    ('has_proxy',       'Has Jpg/Png',    'bool',    False,    {'hidden': True, 'columnGroup': 'Files'}),
