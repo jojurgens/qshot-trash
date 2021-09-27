@@ -398,23 +398,16 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 			task_column = task_summary.TaskSummaryColumn(step)
 
-			if projectname=='hakkebakke' \
-			   and step not in ('shoot','editorial','comp','cleanup'):
-				# todo: dbconfig for which task steps to show/hide by default:
-				task_column.hidden = True
-			elif projectname=='kardemommeby' \
+			if projectname=='kardemommeby' \
 			   and step in ('animatic','cache_previz','previz','plate'):
 				# todo: dbconfig for which task steps to show/hide by default:
-				task_column.hidden = True
-			elif projectname=='solan3':
 				task_column.hidden = True
 			elif (self.project['code']=='sabeltann'
 			    and step in ('assetsim', 'vfx', 'clothsim', 'hairsim', 'preview')):
 				task_column.hidden = True
 			self._columns_config.insert(i, task_column)
 
-			if self.project['code']=='elias':
-				#and step in ('block','anim','water','cache_anim','light','render','comp'):
+			if step not in ('animatic','resize','denoise','offline','slap',):
 				i += 1
 				self._columns_config.insert(i, ('task:%s.status_changed'%step,
 				                                '%s Status Changed' % step.capitalize(),
@@ -432,6 +425,27 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 				                                              'width':80,
 				                                              'headerIcon': config_tasks.get_step_icon(step).getQPixmap(),
 				                                              'textColor': Color2('#B38481')}))
+
+				##if step in ('layout', 'anim', 'light', 'render', 'comp'):
+				##	i += 1
+				##	self._columns_config.insert(i, ('task:%s.bid_days'%step,
+				##                               '%s Bid Days' % step.capitalize(),
+				##							   'float', True, {'hidden': True,
+				##                                             'step': step,
+				##                                             'columnGroup': 'Task Details',
+				##                                             'width':80,
+				##                                             'headerIcon': config_tasks.get_step_icon(step).getQPixmap(),
+				##                                             'textColor': Color2('#B38481')}))
+				##	i += 1
+				##	self._columns_config.insert(i, ('task:%s.worked'%step,
+				##                               '%s Worked' % step.capitalize(),
+				##							   'float', True, {'hidden': True,
+				##											   'step': step,
+				##											   'columnGroup': 'Task Details',
+				##											   'width':80,
+				##											   'headerIcon': config_tasks.get_step_icon(step).getQPixmap(),
+				##											   'textColor': Color2('#B38481')}))
+
 
 	def setColumnColors(self):
 		setColumnColors(self)
