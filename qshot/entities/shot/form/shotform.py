@@ -129,11 +129,7 @@ class Details(_shotform_base.Details):
 		        subTab        = True,
 		        gridConfig    = {
 		            'columnOverrides': {'widthOverride': {'thumbnail': 30},
-		                                'privateOverride': ['screenplay', 'movie_date',
-		                                                    'task:layout','task:block',
-		                                                    'task:anim', 'task:cleanup',
-		                                                    'task:comp', 'task:light', 'frames',
-		                                                    'version_latest','version_latest']},
+		                                'privateOverride': []},
 		            },
 		        objectName2018 = self.config_page['projectname']+'/ShotForm-ShotSubPage-o23b'
 	            )

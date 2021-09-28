@@ -144,6 +144,11 @@ class GridLoader(object):
 			_print_timing_3145(self, entity_list)
 
 	def _setCurrentFilters(self, filters, caller=''):
+		if isinstance(filters, list):
+			try:
+				assert filters[0][1] in ('is', 'is_not')
+			except:
+				qshot.RAISE_HELL('wrong filters') # fuck this
 		if isinstance(filters, (list, dict)):
 			# Sometimes the filters object is cleared during load,
 			# so store a copy of it rather than the original object
