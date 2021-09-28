@@ -107,7 +107,7 @@ def execute_fm_query(querystr, commit=False, use_default_connection=True,
 	tm = time.time()
 	if use_test_db:
 		tm = time.time()
-		connection = MySQLdb.connect(cursorclass=MySQLdb.cursors.DictCursor,
+		connection = pymysql.connect(cursorclass=MySQLdb.cursors.DictCursor,
 									 charset="utf8",
 									 *Credentials.fm_test(True))
 

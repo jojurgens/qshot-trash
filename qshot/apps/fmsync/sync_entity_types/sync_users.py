@@ -1,56 +1,152 @@
-import os,sys, time, imp
+#!/usr/bin/env python
+# -*- coding: utf-8 -*-
 
+# The original sync script was a bit... complicated.
+# And incomplete. So here's a new one. Sorry
+
+
+from __future__ import print_function, absolute_import
+import os, sys, imp
+from qshot.apps.fmsync.filemaker import execute_fm_query
+
+#from pprint import pprint
+reload(sys)
+sys.setdefaultencoding('UTF8')
 
 if __name__ == '__main__':
 	_here = os.path.dirname(__file__)
-	if _here == '':
-		_here = os.getcwd()
+	if _here == '': _here = os.getcwd()
 	_x = os.path.dirname(_here)
 	while os.path.basename(_x) != 'qshot': _x = os.path.dirname(_x)
 	imp.load_module('startup', *imp.find_module('startup', [_x])).startup()
-	del _here, _x, imp
 
-import qshot.apps.fmsync.sync_entity_types.fm_sync as sync
-from qshot.sql.model import User
+import qshot
+from qshot import api
+import qshot.sql.model as qmodel
 
-def sync_emails():
-	with sync.fm_sql_connect() as cur:
-		cur.execute('SELECT employees_id, username, emailwork FROM `qa_employees_join_services`'
-					' WHERE services_id=20 AND emailwork IS NOT NULL')
-		emails = cur.fetchall()
-		emails = {x[0]: {'username': x[1], 'emailwork': x[2]} for x in emails}
+import MySQLdb
+import MySQLdb.cursors
 
-	qs_users = User.find(User.fm is not None)
+META = {
+	"qvisten", "project", "ferie"
+}
+IGNORE = ['admin', 'Demo', 'Testulf Gundersen', 'supervisors.test', 'artist test',
+		  'line.test', 'Timesats Testbruker']
+
+MANUAL_MAP = {
+    "ving_cg_aassets": "ving_cg_asset",
+    "aukrust_accelleratoren": "accellerator"
+}
+
+QFM_USER_MAP = (
+	("status", None),					# used internally
+	("firstname", "firstname"),
+	("middlename", "middlename"),
+	("lastname", "lastname"),
+	("shortname", "fm_shortname"),
+	("nickname", "fm_nickname"),
+	#("phone", "phone"),				# phones are INT in filemaker. The prettify fixes it, but that's an FM bug
+	)
+
+DRY_RUN = True
+
+def match(connection=None, test=True):
+	qs_synced_entities, qs_orphan_entities = _fetch_qs_entities()
+	fm_rows = _fetch_fm_data()
+
+	# Look for fm users with no qs equivalent
+	fm_orphans, fm_matches = [], []
+	for fm_row in fm_rows.values():
+		if fm_row['id'] in qs_synced_entities:
+			fm_matches.append([fm_row,
+							   qs_synced_entities[fm_row['id']]])
+		elif fm_row['shortname'] not in IGNORE:
+			fm_orphans.append(fm_row)
+
+	if fm_orphans:
+		print('Qore Orphans:')
+		for fm_row in fm_orphans:
+			print(u'{id}: {shortname}'.format(**fm_row))
 
 	changes = []
-	for usr in qs_users:
-		if usr.fm:
-			fmuser = emails.get(usr.fm)
-			if fmuser:
-				#if fmuser['emailwork'].split('@')[0] != usr.login:
-				#	print(fmuser['emailwork'].split('@')[0], usr.login)
-				if fmuser['emailwork'] != usr.email:
-					print("{usr[shortname]:<20}{usr[email]:30} > {fmuser[emailwork]:<20}"
-						  .format(**locals()))
-					changes.append([usr, fmuser['emailwork'].replace(' ', '')])
+	for fm_row, qs_ent in fm_matches:
+		entity_changes = []
+		for fmcol, qscol in MAPPING:
+			fm_value = fm_row[fmcol]
+			qs_value = qs_ent[qscol]
 
+			if fmcol=='name':
+				try:
+					unicode(fm_value)
+				except:
+					continue
+
+			if fm_value != qs_value:
+				entity_changes.append((
+					[fmcol, fm_value],
+					[qscol, qs_value],
+				))
+
+		if fm_row['res_width'] and fm_row['res_height']:
+			res = '{res_width}x{res_height}'.format(**fm_row)
+			if qs_ent.resolution and res != qs_ent.resolution:
+				#if VERBOSITY>1:
+				print('resolution mismatch - %s fm/qs: %s/%s' % (qs_ent.code, res, qs_ent.resolution))
+			elif res != qs_ent.resolution:
+				#if VERBOSITY>1:
+				print('set resolution on %s - fm/qs: %s/%s' % (qs_ent.code, res, qs_ent.fps))
+				#project_entry['resolution'] = res
+
+
+		if entity_changes:
+			changes.append([(qs_ent['code'], fm_row['id']), entity_changes])
+
+	if changes:
+		for (code, fm), columns in changes:
+			print(u'\n%s (%i)' % (code, fm))
+			for (fmcol, fmval), (qscol, qsval) in columns:
+				print(u"   %s: old: '%s' - new: '%s'" % (fmcol, qsval, fmval))
+	# raw_input do you wanna do shit
+	print('-'*80)
 	if changes and not DRY_RUN:
-		for record, mail in changes:
-			record.email = mail
-		User.commit()
+		for (code, fm), columns in changes:
+			qs_entity = qs_synced_entities[fm]
+			for (fmcol, fmval), (qscol, qsval) in columns:
+				print(code, fmval)
+				qs_entity.setattr(qscol, fmval)
+				qs_entity.commit()
 
+def _fetch_qs_entities():
+	qs_entities_all = api.find('User')
+	qs_synced_entities = {}
+	qs_orphan_entities = []
+	for prj in qs_entities_all:
+		fm_id = prj.fm
+		if fm_id:
+			if prj.fm in qs_synced_entities:
+				raise Exception('Duplicate fm id: %i' % fm_id)
+			qs_synced_entities[fm_id] = prj
+		else:
+			qs_orphan_entities.append(prj)
+	return qs_synced_entities, qs_orphan_entities
+
+def _fetch_fm_data():
+	# Fetch all FileMaker users
+	"""
+	# huh... cant get this join to work
+	SELECT p.*, services.services_id, services.users_id, services.note,
+		   empl.shortname AS `lineproducername`
+	FROM qa_users AS p,
+		 qa_users_join_services AS services
+	LEFT JOIN `qa_employees_safe` AS empl ON empl.id = p.lineproducer
+	WHERE services.users_id=p.id
+	  AND services.services_id=17
+	  AND services.status != 'disabled'
+	"""
+	querystr = ("SELECT * FROM qa_employees_safe")
+	fm_rows = execute_fm_query(querystr)
+
+	return {usr['id']: usr for usr in fm_rows}
 
 if __name__ == '__main__':
-	print('Looking for changes...\n')
-	sync.DRY_RUN = True
-	syncer = sync.EmployeeSyncSpec()
-	syncer.self_test()
-
-	raw_input('\nPress Enter to apply changes...\n')
-	sync.DRY_RUN = False
-	syncer = sync.EmployeeSyncSpec()
-	syncer.self_test()
-
-	raw_input('\nDone. Press Enter to close this window\n')
-	print('Bye')
-	time.sleep(0.5)
+	match()
