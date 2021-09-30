@@ -107,11 +107,12 @@ class PlayListWidget(sidebar_seqlist.SeqListWidget):
 		return self.data
 
 	def displayText(self, ent):
-		try:
-			return '{1}: {0}'.format(ent.get('name', ent['code']),
-			                         ent['entity_type'])
-		except:
-			return 'anal '+ent.get('name', ent['code'])
+		return ent['name'] or ent['code']
+		#try:
+		#	return '{1} {0}'.format(ent['name'] or ent['code']),
+		#	                         ent['entity_type'])
+		#except:
+		#	return 'anal '+ent.get('name', ent['code'])
 
 
 class Box_PlayLists(sidebar_seqlist.Box_SeqList):

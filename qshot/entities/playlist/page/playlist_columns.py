@@ -36,7 +36,7 @@ class ColumnConfig(shot_columns.ColumnConfig):
 		    ('Version.layer',          'Version\nlayer',            'str'      , False, {'hidden': True, 'columnGroup': 'Version'}),
 		    ('Version.length',         'Version\nlength',           'int'      , False, {'hidden': True, 'columnGroup': 'Version'}),
 		    ('Version.master',         'Version\nmaster',           'bool'     , False, {'hidden': True, 'columnGroup': 'Version'}),
-		    ('Version.movie_path',     'Version\nmovie_path',       'str'      , False, {'hidden': True, 'columnGroup': 'Version',
+		    ('Version.path_movie',     'Version\nmovie_path',       'str'      , False, {'hidden': True, 'columnGroup': 'Version',
 		                                                                                 'pathColumn': True}),
 		    ('Version.name',           'Version\nname',             'str'      , False, {'hidden': True, 'columnGroup': 'Version'}),
 		    ('Version.newest',         'Version\nnewest',           'datetime' , False, {'hidden': True, 'columnGroup': 'Version'}),
@@ -50,8 +50,8 @@ class ColumnConfig(shot_columns.ColumnConfig):
 		    ('Version.path_root',      'Version\npath_root',        'str'      , False, {'hidden': True, 'columnGroup': 'Version',
 		                                                                                 'pathColumn': True}),
 		    ('Version.rotate',         'Version\nrotate',           'int'      , False, {'hidden': True, 'columnGroup': 'Version'}),
-		    ('Version.size',           'Version\nsize',             'str'      , False, {'hidden': True, 'columnGroup': 'Version',
-		                                                                                 'dataSetter': version_cell._dataGetter_versionSize}),
+		    #('Version.size',           'Version\nsize',             'str'      , False, {'hidden': True, 'columnGroup': 'Version',
+		    #                                                                             'dataSetter': version_cell._dataGetter_versionSize}),
 		    ('Version.source_in',      'Version\nsource_in',        'int'      , False, {'hidden': True, 'columnGroup': 'Version'}),
 		    ('Version.source_out',     'Version\nsource_out',       'int'      , False, {'hidden': True, 'columnGroup': 'Version'}),
 		    ('Version.status',         'Version\nstatus',           'str'      , False, {'hidden': True, 'columnGroup': 'Version'}),
@@ -64,7 +64,7 @@ class ColumnConfig(shot_columns.ColumnConfig):
 		    ('sequence_id',    '',          'int',         True,  {'hidden': True, 'columnGroup': 'Auditing'}),
 		    ('version_id',     '',          'int',         True,  {'hidden': True, 'columnGroup': 'Auditing'}),
 		    ('shot_id',        '',          'int',         True,  {'hidden': True, 'columnGroup': 'Auditing'}),
-		    ('shotname',       '',          'str',         True,  {'hidden': True, 'columnGroup': 'Auditing'}),
+		    #('shotname',       '',          'str',         True,  {'hidden': True, 'columnGroup': 'Auditing'}),
 
 		    ]
 		#self.insert_task_columns(insert_after='version')

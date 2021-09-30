@@ -207,7 +207,7 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 			_add_version(playback_shots, e, OPTIONS)
 
 		elif PAGE_TYPE == constants.PLAYLIST_PAGETYPE: # constants.PLAYLIST_PAGETYPE
-			_add_cutitem(e, PAGE_TYPE, playback_shots)
+			_add_cutitem(e, PAGE_TYPE, playback_shots, OPTIONS)
 
 		elif PAGE_TYPE=='Slate':
 			x = _add_slate(e)
@@ -498,19 +498,21 @@ def _add_take(entities, OPTIONS):
 		_set_fps(playback_shots[-1], OPTIONS) ## [t['fps'] for t in playback_shots]
 	return playback_shots
 
-def _add_cutitem(playback_shots, e, PAGE_TYPE):
-	playback_shots.append({
-	    '_entity': e,
-	    '_version':e['version'],
-	    'entity_type': PAGE_TYPE,
-	    'code':    e['code'],
-	    'cut_in':  e['cut_in'],
-	    'cut_out': e['cut_out'],
-	    'source':  _SourcePath(e['version']['path_proxy'], '_add_cutitem'),
-	    'audio':   e['audio'] or e['audio'],
-	    'audio_offset_frames': e['audio_offset'],
-	    'hello-2sd2': '98292e8'
-	})
+def _add_cutitem(e, PAGE_TYPE, playback_shots, OPTIONS):
+	_add_version(playback_shots, e['version'], OPTIONS)
+
+##	playback_shots.append({
+##	    #w'_entity': e,
+##	    #'_version':e['version'],
+##	    'entity_type': PAGE_TYPE,
+##	    'code':    e['code'],
+##	    'cut_in':  e['cut_in'],
+##	    'cut_out': e['cut_out'],
+##	    'source':  _SourcePath(e['version']['path_proxy'], '_add_cutitem'),
+##	    'audio':   e['audio'] or e['audio'],
+##	    'audio_offset_frames': e['audio_offset'],
+##	    'hello-2sd2': '98292e8'
+##	})
 
 
 def _add_placeholder(e):
