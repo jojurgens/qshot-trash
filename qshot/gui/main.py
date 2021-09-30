@@ -786,9 +786,10 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 	def _showPlayerPopup(self, entity):
 		import qshot.projectpaths.version_path as vp
 		try:
-			moviepath = vp._mov_path_for_entity(entity, check_exists=True)
+			moviepath = vp._mov_path_for_entity(entity, check_exists=False)
 		except:
-			moviepath = None
+			moviepath = vp._mov_path_for_entity(entity, check_exists=False,
+												forceHack=True)
 
 		if not moviepath:
 			self.showPopupThing('Could not find movie', 2000)

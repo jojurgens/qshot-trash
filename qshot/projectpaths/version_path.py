@@ -134,9 +134,22 @@ def movie_path(version, subdir=''):
 	return _Path(path)
 
 
-def _mov_path_for_entity(entity, check_exists=False):
+def _mov_path_for_entity(entity, check_exists=False, forceHack=False):
 	if isinstance(entity, (list, tuple)):
 		entity = entity[0]
+	if forceHack:
+		if entity['entity_type']=='Version':
+			path = ('{projectdir}/movies/shots/{step}/{seq}/dnxhd/{code}.mov'
+					.format(projectdir=entity['project']['path_root'],
+							seq=entity['shotname'].split('_')[0],
+							**entity))
+		else:
+			path = ('{projectdir}/movies/shots/{step}/{seqname}/dnxhd/{code}.mov'
+					.format(projectdir=entity['project']['path_root'],
+							seqname=entity['seqname'],
+							step=entity['version_latest']['step'],
+							code=entity['version_latest']['code']))
+		return _Path(path)
 	path = None
 	if entity['entity_type']=='Movie':
 		path = entity['path_base']
