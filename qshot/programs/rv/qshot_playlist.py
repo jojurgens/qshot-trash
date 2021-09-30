@@ -242,9 +242,9 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 		# Skip shots whose status has been set to Omit
 		return
 
-	if OPTIONS.get('skip_subshots')\
-	   and e.get('parent_id') and len(entities) > 1:
-		return
+##	if OPTIONS.get('skip_subshots')\
+##	   and e.get('parent_id') and len(entities) > 1:
+##		return
 
 	source = _SourcePath('', '_add_shot')
 	play_movie = False
@@ -286,8 +286,21 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 		no_handles = True
 
 	else:
-		cut_in, cut_out = (_FrameNumber(e['cut_in'], 'Shot.cut_in'),
-						   _FrameNumber(e['cut_out'], 'Shot.cut_out'))
+		if version['_filetypes']:
+			# Ugly temp hack to minimze changes in tis release!
+			## A normal version will have the image sequence path in path_base, and
+			## then the alternative mov path in path_movie. Unfortunately, due to
+			## being generally incompetent in the spring of 2021, we puth the mov
+			## path on path_base for playblast versions that have no image sequence.
+			if (version['_filetypes'] == 'mov'
+			    and not OPTIONS['prioritize_mov']
+			    and (version['path_base']==''
+			         or version['path_base'].lower().endswith('mov'))):
+				cut_in, cut_out = (_FrameNumber(0, 'silly mov hack shit - start'),
+				                   _FrameNumber(version['length'], 'silly mov hack shit - end'))
+			else:
+				cut_in, cut_out = (_FrameNumber(e['cut_in'], 'Shot.cut_in'),
+					       _FrameNumber(e['cut_out'], 'Shot.cut_out'))
 
 	# -------------------------------------------------------------------------
 
@@ -329,7 +342,10 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 		else:
 			source = _SourcePath(version['path_proxy'], '_add_shot > path_proxy')
 
-	if OPTIONS['audio_offset'] and not play_movie:
+	if source.endswith('mov'):
+		audio = _AudioOffset(0, 'Deleted fucking audio fuck fuck fuck')
+		audio_offset = _AudioOffset(0, 'Deleted fucking audio offset fuck fuck fuck')
+	elif OPTIONS['audio_offset'] and not play_movie:
 		# Audio offset set in preferences - used at Q when playing on TV where audio goes out of sync
 		audio_offset += _AudioOffset(audio_offset + OPTIONS['audio_offset'],
 									 audio_offset._hello + 'apply offset')
@@ -421,12 +437,17 @@ def _add_version(playback_shots, version, OPTIONS):
 		source = _SourcePath((version['path_fullres']
 								if OPTIONS['format']=='fullres'
 								else version['path_proxy']), '_add_version > ingseq')
-
-		source = _SourcePath(version['path_proxy'], '_add_shot > path_proxy')
-		audio = _AudioPath(version['audio'] or '', 'version-audio2')
-		audio_offset = _AudioOffset(version['audio_offset'] or 0, 'version-audio2')
-		cut_in, cut_out = (_FrameNumber(version['source_in'], 'version:source_in'),
-		                   _FrameNumber(version['source_out'], 'version:source_out'))
+		if source[-3:] in ('mp4', 'avi', 'mov'):
+			cut_in, cut_out = (_FrameNumber(0, 'version:zero with head fuck this shits'),
+				               _FrameNumber(version['length'], 'version: length with tail, fuck this shits'))
+			audio = _AudioOffset(0, 'No fucking audio fuck fuck fuck')
+			audio_offset = _AudioOffset(0, 'No fucking audio offset fuck fuck fuck')
+		else:
+			source = _SourcePath(version['path_proxy'], '_add_shot > path_proxy')
+			audio = _AudioPath(version['audio'] or '', 'version-audio2')
+			audio_offset = _AudioOffset(version['audio_offset'] or 0, 'version-audio2')
+			cut_in, cut_out = (_FrameNumber(version['source_in'], 'version:source_in'),
+				               _FrameNumber(version['source_out'], 'version:source_out'))
 
 	playback_shots.append({
 	    '_entity': version,
