@@ -271,6 +271,15 @@ class PlaybackSettingsMenu(SettingsMenu):
 		                  checkable = True,
 		                  tooltip = _TIPS.rvpush_merge)
 
+		# rvpush_merge
+		self.createAction('QuickLoad', 'quickplay',
+		                  lambda x: self.setSettingsValue('quickplay', x),
+		                  #self._actionGroups['quickplay'],
+		                  checked = PLAYBACK['quickplay'],
+		                  checkable = True,
+		                  #tooltip = _TIPS.rvpush_merge
+						  )
+
 	# Matte settings - Stop motion only
 	def _actions_matte(self):
 		PLAYBACK = self._menuSettings()
@@ -414,21 +423,19 @@ class PlaybackSettingsMenu(SettingsMenu):
 		##	self._actions['rvpush_merge'].setEnabled(True)
 
 		#if options['rvpush']=='merge':
+		for ac in ('rvpush_new', 'rvpush_merge', 'rvpush_replace'):
+			self._actions[ac].setDisabled(options['quickplay'])
+
 		self._actions['rvpush_new'].setChecked(True)
 		self._actions['rvpush_merge'].setChecked(options['rvpush']=='merge')
 		self._actions['rvpush_replace'].setChecked(options['rvpush']=='set')
-##
-##			#self._actions['rvpush_new'].setChecked(options['rvpush']=='')
-##			#self._actions['rvpush_replace'].setChecked(options['rvpush']=='set')
-##			#self._actions['rvpush_merge'].setChecked(options['rvpush']=='merge')
+
 		self._actions['proxy'].setChecked(options['format']!='fullres')
 		self._actions['fullres'].setChecked(options['format']=='fullres')
 		self._actions['skip_omit'].setChecked(options.get('skip_omit') is True)
 		#self._actions['skip_subshots'].setChecked(options.get('skip_subshots') is True)
 		self._actions['audio_offset'].setChecked(options.get('audio_offset') not in (None,'','0',0))
 		self._actions['prioritize_mov'].setEnabled(options.get('format')=='proxy')
-
-
 
 
 class PlaybackButtons(object):
