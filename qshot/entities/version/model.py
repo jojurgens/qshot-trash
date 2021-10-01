@@ -45,6 +45,11 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 	rotate    = sq.Column(sq.Integer)
 	# movie     = sq.Column(sq.Boolean, default=False) no dont, thats a link to movie table
 
+	#has_proxy   = sq.Column(sq.Boolean, default=False)
+	#has_fullres = sq.Column(sq.Boolean, default=False)
+	#has_dnxhd   = sq.Column(sq.Boolean, default=False)
+	#has_fullres = sq.Column(sq.Boolean, default=False)
+
 	path_root = sq.Column(sq.VARCHAR(256))
 	path_base = sq.Column(sq.VARCHAR(256))
 	path_movie = sq.Column(sq.VARCHAR(256))
@@ -57,14 +62,16 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 	newest    = sq.Column(sq.DateTime)
 	date_proxy   = sq.Column(sq.DateTime)
 	date_fullres = sq.Column(sq.DateTime)
+	#date_dnxhd   = sq.Column(sq.DateTime)
+	#date_h264    = sq.Column(sq.DateTime)
 	movie_date   = sq.Column(sq.DateTime)
 	movie_outdated = sq.Column(sq.Boolean)
 	#days      = sq.Column(sq.Integer)
 	#age_difference= sq.Column(sq.Integer) # defer
 	size      = sq.Column(sq.Integer)# defer
 
-	equal_length = _DEFERRED(sq.Column(sq.Boolean))
-	overshoot    = _DEFERRED(sq.Column(sq.Boolean))
+	#equal_length = _DEFERRED(sq.Column(sq.Boolean))
+	#overshoot    = _DEFERRED(sq.Column(sq.Boolean))
 
 	comment    = sq.Column(sq.VARCHAR(2048))
 	tagstr     = sq.Column(sq.Unicode(512), default=u'')
@@ -74,6 +81,7 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 	_errors         = sq.Column(sq.VARCHAR(512), info={'join': ';;', 'no_events': True})
 	_metadata       = sq.Column(sq.VARCHAR(6666), info={'no_events': True, 'eval': 'dict'})
 	missing_frameranges = sq.Column(sq.String(1000))
+	blast_version   = sq.Column(sq.Integer, default=0)
 
 	_duplicate = {
 	    'exclude': ['id','created_at','created_by_id','created_by_str',
