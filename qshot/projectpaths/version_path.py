@@ -143,6 +143,14 @@ def _mov_path_for_entity(entity, check_exists=False, forceHack=False):
 					.format(projectdir=entity['project']['path_root'],
 							seq=entity['shotname'].split('_')[0],
 							**entity))
+		elif entity['entity_type'] == 'PlayItem':
+			path = ('{projectdir}/movies/shots/{step}/{seq}/dnxhd/{code}.mov'
+					.format(projectdir=entity['project']['path_root'],
+							seq=entity['version']['shotname'].split('_')[0],
+							**entity['version']))
+			if not os.path.exists(path):
+				path = path.replace('dnxhd', 'maya')
+			return path
 		else:
 			path = ('{projectdir}/movies/shots/{step}/{seqname}/dnxhd/{code}.mov'
 					.format(projectdir=entity['project']['path_root'],
@@ -150,7 +158,10 @@ def _mov_path_for_entity(entity, check_exists=False, forceHack=False):
 							step=entity['version_latest']['step'],
 							code=entity['version_latest']['code']))
 		return _Path(path)
+
 	path = None
+	if entity['entity_type']=='PlayItem':
+		return _mov_path_for_entity(entity, forceHack=True)
 	if entity['entity_type']=='Movie':
 		path = entity['path_base']
 	elif entity['entity_type']=='Shot':

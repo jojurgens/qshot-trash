@@ -57,7 +57,7 @@ del(_startup, DatabaseConfig)
 import time as _time
 _tm = _time.time()
 
-_QGRID = 3 if 'dev' in __file__ else 2
+_QGRID = 2# 3 if 'dev' in __file__ else 2
 REVIEW = False
 _SLATES = True
 _QGRID_ENTITY = True
@@ -67,6 +67,7 @@ RELX = '_' # backwards compatibility stupidity
 _RELX = '_' # backwards compatibility stupidity
 QCLOCK_HACK = True
 _FILTER_ARG_REACTOR = False
+_PLAYLIST = True# 'dev' in __file__
 
 # Some tables have a column named 'entity_type', which tells us what
 # entity type a Versioon is linked to, for example. That's silly, since

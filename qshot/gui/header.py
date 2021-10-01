@@ -497,10 +497,18 @@ class ProjectNavBar(object):
 	def projectChanged(self, project):
 		projectname = (project['code'] if project else None)
 		LOG.nag('projectChanged %s' % projectname)
-		hideTabs = ['Home', 'Task', 'Scene', 'Cutlist', #'Playlist',
+		hideTabs = ['Home', 'Task', 'Scene', 'Cutlist', 'Playlist',
 		            'Cut', 'Take', 'Movie', 'Render', 'Slate']
 
-		hideOverride = ['Movie']
+		goToHell = (
+			'2020_for_our_air 2020_partnertrailer accellerator aukrustdoku'
+			' aukrust_preshow elias hakkebakke kardemommeby'
+			' kardemomme_pitch knerten4 knerten5 knutsen knutsen2 kutoppen kutoppen2'
+			' odd olsenbanden_2016 pode reven sabeltann solan2 solan3 traktorbanen').split(' ')
+		if projectname not in goToHell:
+			hideTabs.append('Movie')
+
+		hideOverride = []
 
 		if projectname in ('kardemommeby',): # dbconfig
 			hideOverride.append('Slate')
@@ -518,17 +526,26 @@ class ProjectNavBar(object):
 			LOG.nag('Show Review/Playlist tabs')
 			hideOverride.append('Playlist')
 
-		if projectname in qsconfig.projects.has_cutlists:
-			LOG.nag('Show Cutlist tabs')
-			hideOverride.append('Cutlist')
+		if qshot._PLAYLIST:
+			hideOverride.append('Playlist')
+		#if projectname in qsconfig.projects.has_cutlists:
+		#	LOG.nag('Show Cutlist tabs')
+		#	hideOverride.append('Cutlist')
 
 		for k, widget in self._header.__dict__.items():
 			if k.startswith('pageLink'):
 				name = k.split('_')[-1]
-				if name in hideTabs:
+				if name in hideTabs and name not in hideOverride:
 					widget.hide()
 				if name in hideOverride:
 					widget.show()
+
+		if qshot._PLAYLIST:
+			self._header.pageLinkSep_Movie.show()
+			self._header.pageLinkSep_Playlist.hide()
+			self._header.pageLink_Playlist.setText('Playlists')
+			self._header.pageLink_Playlist.setMinimumSize(QtCore.QSize(55, 0))
+			self._header.pageLink_Playlist.setMaximumSize(QtCore.QSize(55, 24))
 
 		# Just hide back/forwards buttons by removing the icon. We'll still
 		# have them in the gui to maintain the spacing
