@@ -94,7 +94,7 @@ class PlaybackMixin(object):
 			self.app18.show_warning('Could not find movie (%s)' % path)
 
 	def play(self, slectedOnly=False, step='', play_neighbors=False,
-				 do_play=True, showBusyCursor=True, 
+				 do_play=True, showBusyCursor=True,
 				 quickPreview=False, play_animatic_hack=False, ):
 		if quickPreview:
 			self.widget.signal_command.emit('_showPlayerPopup',
@@ -473,7 +473,7 @@ class PlaybackButtons(object):
 		command = lambda *x: self.signal_command.emit ('_showPlayerPopup',
 													   {'entities': self.page.selectedEntities()})
 		self.quickPlayButton = widgets.createIconButton(owner, layout, 'Q', None, command,
-		                                objectName = self.objectName()+'/quickSelectedButton',
+		                                objectName = self.objectName()+'/quickPlayButton',
 		                                tooltip = 'Play Selected in VLC popup window (Shotcut: Q)',
 										width=w, height=h, flat=False)
 		return self.quickPlayButton

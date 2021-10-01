@@ -120,7 +120,7 @@ class SideBar(sidebar.SideBar):
 		    'boxTitle': 'File Types',
 		    'objectName': self.objectName()+'/box/filetypes',
 		    'values': filetypes,
-		    'maximumHeight': 100,
+		    'maximumHeight': 150,
 		    'boxSuper': 'ListFilterBox'
 		}
 		# ---------------------------------------------------------------------
@@ -187,6 +187,7 @@ class SideBar(sidebar.SideBar):
 	        'boxTitle': 'Layers',
 	        'objectName': self.objectName()+'/box/layers',
 	        'values': layers,
+			'maximumHeight': 200,
 	        'boxSuper': 'ListFilterBox'
 	    }
 
