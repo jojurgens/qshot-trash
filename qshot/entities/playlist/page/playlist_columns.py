@@ -1,14 +1,17 @@
 import sys
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
+from qshot.qt.color import Color2
 import qshot.icons2 as qicons
 import qshot.config as CONFIG
+import qshot.qgrid.columns as qgrid_columns
 import qshot.entities.shot.page.shot_columns as shot_columns  # @import_error_wtf 2019-10-10
 import qshot.gui.columns.path_columns as path_columns
 import qshot.gui.columns.editorial_columns as editorial_columns
 import qshot.entities.version.page.version_cell as version_cell
-import qshot.qgrid.columns as qgrid_columns
-import qshot.entities.version.page.version_cell as version_cell
+import qshot.entities.task.page.task_summary as task_summary
+import qshot.gui.columns.status as stepstatus
+
 
 class ColumnConfig(shot_columns.ColumnConfig):
 	_insert_tasks_after_column = 'order'
@@ -16,65 +19,63 @@ class ColumnConfig(shot_columns.ColumnConfig):
 	def getColumnsData(self):
 		projectname, gridConfig = self.project['code'], self.gridConfig
 
-		shot_tip = 'This columns shows read-only data from the shot that each take is linked to. Go to the Shot page to edit it.'
 		self._columns_config = [
 		    ('thumbnail',      '',          'filmstrip',False,    {}),
 		    ('id',             'id',        'id',          False, {'hidden': True}),
-		    ('entity_type',    '',          'str',          False, {'hidden': True}),
-		    ('code',           '',          'str',         True,  {'hidden': False, 'pathColumn': True}),
+		    ('code',           'Order',     'int',         False,  {'dataSetter': self._dataSetter_code}),
 		    ('seqname',        'Sequence',  'str',         True,  {'hidden': True}),
 		    ('shotname',       'Shot',      'str',         True,  {'hidden': True}),
-		    ('link_type',      '',          'str',         True,  {}),
+		    ('link_type',      'Link\nType',          'str',         True,  {'hidden': True}),
+		    #stepstatus.StatusColumn(code='Version.status',
+			#						nicename='Version\nStatus',
+			#						gridConfig=gridConfig),
+		    stepstatus.StepColumn(code='Version.step',
+									nicename='Version\nStep',
+									gridConfig=gridConfig),
 		    version_cell.VersionColumn('version',  'Version', gridConfig=gridConfig, hidden=False),
-		    ('order',          '',          'int',         True,  {}),
+		    ('comment',                 '',                         'str'      , True,  {'singleClick': False}),
 
-		    #('Version.audio',          'Version\naudio',            'str'      , False, {'hidden': True, 'columnGroup': 'Version',
-		    #                                                                             'pathColumn': True}),
-		    #('Version.audio_offset',   'Version\naudio_offset',     'int'      , False, {'hidden': True, 'columnGroup': 'Version'}),
-		    ('Version.code',           'Version\ncode',             'str'      , False, {'hidden': True, 'columnGroup': 'Version',
-		                                                                                 'pathColumn': True}),
-		    ('Version.layer',          'Version\nlayer',            'str'      , False, {'hidden': True, 'columnGroup': 'Version'}),
-		    ('Version.length',         'Version\nlength',           'int'      , False, {'hidden': True, 'columnGroup': 'Version'}),
-		    ('Version.master',         'Version\nmaster',           'bool'     , False, {'hidden': True, 'columnGroup': 'Version'}),
-		    ('Version.movie_path',     'Version\nmovie_path',       'str'      , False, {'hidden': True, 'columnGroup': 'Version',
-		                                                                                 'pathColumn': True}),
-		    ('Version.name',           'Version\nname',             'str'      , False, {'hidden': True, 'columnGroup': 'Version'}),
-		    ('Version.newest',         'Version\nnewest',           'datetime' , False, {'hidden': True, 'columnGroup': 'Version'}),
-		    ('Version.oldest',         'Version\noldest',           'datetime' , False, {'hidden': True, 'columnGroup': 'Version'}),
-		    ('Version.path_base',      'Version\npath_base',        'str'      , False, {'hidden': True, 'columnGroup': 'Version',
-		                                                                                 'pathColumn': True}),
-		    ('Version.path_fullres',   'Version\npath_fullres',     'str'      , False, {'hidden': True, 'columnGroup': 'Version',
-		                                                                                 'pathColumn': True}),
-		    ('Version.path_proxy',     'Version\npath_proxy',       'str'      , False, {'hidden': True, 'columnGroup': 'Version',
-		                                                                                 'pathColumn': True}),
-		    ('Version.path_root',      'Version\npath_root',        'str'      , False, {'hidden': True, 'columnGroup': 'Version',
-		                                                                                 'pathColumn': True}),
-		    ('Version.rotate',         'Version\nrotate',           'int'      , False, {'hidden': True, 'columnGroup': 'Version'}),
-		    ('Version.size',           'Version\nsize',             'str'      , False, {'hidden': True, 'columnGroup': 'Version',
-		                                                                                 'dataSetter': version_cell._dataGetter_versionSize}),
-		    ('Version.source_in',      'Version\nsource_in',        'int'      , False, {'hidden': True, 'columnGroup': 'Version'}),
-		    ('Version.source_out',     'Version\nsource_out',       'int'      , False, {'hidden': True, 'columnGroup': 'Version'}),
-		    ('Version.status',         'Version\nstatus',           'str'      , False, {'hidden': True, 'columnGroup': 'Version'}),
-		    ('Version.step',           'Version\nstep',             'str'      , False, {'hidden': True, 'columnGroup': 'Version'}),
-		    ('Version.tagstr',         'Version\ntagstr',           'str'      , False, {'hidden': True, 'columnGroup': 'Version'}),
-		    #qgrid.StatusColumn(gridConfig=gridConfig),             'str'      , False, {'hidden': True, 'columnGroup': 'Version'}),
+		    ('Version.layer',          'Version\nLayer',            'str'      , False, {'hidden': False, 'columnGroup': 'Version'}),
+		    ('Version.length',         'Version\nLength',           'int'      , False, {'hidden': True,  'columnGroup': 'Version'}),
+		    ('Version.master',         'Version\nMaster',           'bool'     , False, {'hidden': True,  'columnGroup': 'Version'}),
+		    ('Version.newest',         'Version\nDate',             'datetime' , False, {'hidden': False, 'columnGroup': 'Version'}),
+
+			('Version._metadata',      'Version\nData',             'str'      , False, {'hidden': True,
+																						 'html': True,
+																						 'dataSetter': version_cell.dataSetter_versionMetaData,
+																						 'textColor': Color2('lightgrey')}),
+
+		    ('Version.path_movie',     'Version\nMovie Path',       'str'      , False, {'hidden': True, 'columnGroup': 'Version', 'wordwrap': True}),
+		    ('Version.oldest',         'Version\nOldest',           'datetime' , False, {'hidden': True, 'columnGroup': 'Version', 'wordwrap': True}),
+		    ('Version.path_base',      'Version\nPath',             'str'      , False, {'hidden': True, 'columnGroup': 'Version', 'wordwrap': True}),
+		    ('Version.path_fullres',   'Version\nPath_fullres',     'str'      , False, {'hidden': True, 'columnGroup': 'Version', 'wordwrap': True}),
+		    ('Version.path_proxy',     'Version\npath_proxy',       'str'      , False, {'hidden': True, 'columnGroup': 'Version', 'wordwrap': True}),
+			('Version.path_root',      'Version\npath_root',        'str'      , False, {'hidden': True, 'columnGroup': 'Version', 'wordwrap': True}),
+
+		    ('Version.source_in',      'Version\nSource In',        'int'      , False, {'hidden': True, 'columnGroup': 'Version'}),
+		    ('Version.source_out',     'Version\nSource Out',       'int'      , False, {'hidden': True, 'columnGroup': 'Version'}),
+
+		    ('Version.tagstr',         'Version\nTags',             'str'      , False, {'hidden': False, 'columnGroup': 'Version'}),
 
 		    ('project_id',     '',          'int',         True,  {'hidden': True, 'columnGroup': 'Auditing'}),
 		    ('playlist_id',    '',          'int',         True,  {'hidden': True, 'columnGroup': 'Auditing'}),
 		    ('sequence_id',    '',          'int',         True,  {'hidden': True, 'columnGroup': 'Auditing'}),
 		    ('version_id',     '',          'int',         True,  {'hidden': True, 'columnGroup': 'Auditing'}),
 		    ('shot_id',        '',          'int',         True,  {'hidden': True, 'columnGroup': 'Auditing'}),
-		    ('shotname',       '',          'str',         True,  {'hidden': True, 'columnGroup': 'Auditing'}),
 
 		    ]
-		#self.insert_task_columns(insert_after='version')
-		self._addEditorialColumns(insertAfter='link_type',
-		                          cut=True, edit=True, source=True, audio=True,
-		                          visible=[])
 		self._makePathColumns()
 		return self._columns_config
 
+	def insert_task_columns(self, insert_after):
+		return
+		#super(ColumnConfig, self).insert_task_columns(insert_after)
+		#for col in self._columns_config:
+		#	if isinstance(col, task_summary.TaskSummaryColumn):
+		#		col.hidden = True
+
 	def _makePathColumns(self):
+		return
 		for i, col in enumerate(self._columns_config):
 			if isinstance(col, tuple) and col[-1].pop('pathColumn', None):
 				self._columns_config[i] = \
@@ -87,13 +88,24 @@ class ColumnConfig(shot_columns.ColumnConfig):
 	def getSettingsData(self):
 		settings = {
 		    'defaultColumnWidths': {
-		        'edit_in': 42, 'code': 128, 'source_out_tc': 100, 'Cutlist.audio': 175, 'Version.tagstr': 50, 'Version.path_fullres': 206, 'Version.layer': 50, 'Cutlist.movie': 205,
-		        'updated_by_str': 66, 'Version.size': 66, 'Version.movie_path': 72, 'Version.length': 46, 'cut_in_tc': 71, 'cut_out_tc': 73, 'edit_in_tc': 72, 'cut_in': 41, 'source_in_tc': 100,
-		        'Version.status': 50, 'Version.path_base': 164, 'Cutlist.movie_date': 77, 'created_by_str': 45, 'edit_out': 50, 'Version.oldest': 77, 'Cutlist.xml': 184, 'thumbnail': 77,
-		        'Version.source_in': 66, 'Cutlist.audio_date': 86, 'Version.rotate': 50, 'cut_out': 50, 'Version.step': 50, 'updated_at': 10, 'Version.source_out': 71, 'Version.path_proxy': 195,
-		        'Cutlist.edl_date': 86, 'source_out': 50, 'id': 0, 'audio_offset': 27, 'edit_out_tc': 70, 'Version.master': 50, 'Version.name': 68, 'source_in': 50, 'version': 200,
-		        'Version.path_root': 84, 'edit_summary': 84, 'Cutlist.xml_date': 83, 'Version.audio': 50, 'link_type': 51, 'seconds': 51, 'shotname': 0, 'seqname': 0, 'Cutlist.edl': 177,
-		        'Version.code': 114, 'audio': 125, 'Cutlist.revision_number': 50, 'created_at': 93, 'Version.audio_offset': 50, 'cut_duration': 46, 'Version.newest': 74
-		    }
+				'Version.step': 20, 'comment': 304, 'code': 37, 'updated_at': 85, '_thumbnail': 10, 'Version.path_movie': 276,
+				'Version.path_fullres': 206, 'Version.source_out': 84, 'Version.path_proxy': 195, 'updated_by_str': 66, 'version': 201,
+				'Version.path_root': 84, 'Version.length': 46, 'project_id': 52, 'thumbnail': 144, 'link_type': 51, 'Version.tagstr': 80,
+				'Version.status': 49, 'Version.path_base': 164, 'created_by_str': 45, 'shotname': 102, 'created_at': 93, 'Version.source_in': 66,
+				'Version._metadata': 219, 'Version.oldest': 77, 'Version.newest': 102}
 		}
 		return settings
+
+	def _dataSetter_code(self, x, xx, colConfigX, rowDataX):
+		value = rowDataX[colConfigX.code]
+		num = int(value)
+		data = {
+			'value': num,
+			'display': str(num),
+			'hello': '2rfqedrq'
+		}
+		return data
+
+	def dataSetter_versionMetaData(x, xx, colConfigX, rowDataX):
+		version = rowDataX['version']
+		return version_cell.dataSetter_versionMetaData(x, xx, colConfigX, version)

@@ -288,7 +288,7 @@ def dataSetter_playblast(x, xx, colConfigX, rowDataX):
 
 
 def dataSetter_versionMetaData(x, xx, colConfigX, rowDataX):
-	data = _extract_metadata(rowDataX)
+	data = _extract_metadata(rowDataX['version'])
 	if not data:
 		return qgrid_columns.EMPTY_CELL
 	try:

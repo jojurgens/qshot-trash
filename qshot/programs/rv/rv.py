@@ -614,8 +614,10 @@ class Rv(object):
 		if input_string ==-1: # no_value break
 			print('no_value break 989898')
 
-		if input_string in (-1, qshot._NO_VALUE):
-			return
+		if self.rv_options.get('quickplay'):
+			command = self.get_quickplay_command()
+			if command:
+				return self.quickplay(command)
 
 		if 'rv/bin' in sys.executable.replace('\\','/').lower():
 			# Play command executed inside Rv
@@ -623,39 +625,65 @@ class Rv(object):
 		elif self.args['rvpush']:
 			return self._rvpush(input_string)
 		else:
-			self._boring_play(input_string)
-
-		return self._boring_play(input_string, get_command=True)
+			return self.quickplay(input_string)
 
 	def save_session(self):
 		sessionfile = self.playlist.get_input()
 		return sessionfile
 
-	def _boring_play(self, input_string, get_command=False):
-		cmd = '"{rv}" {fullscreen} {input_string}'
-		cmd = cmd.format(rv = qenv.get_rv(),
-		                 fullscreen = ('-fullscreen'\
-		                               if self.rv_options.get('fullscreen') else ''),
-		                 input_string = input_string)
-		cmd = cmd.replace('/','\\')
+	_quickplay_envs = [
+		('HM', 'N:/heltsuper/feature/movies/shots/'),
+		('KM', 'N:/kardemommeby/feature/movies/shots/')]
 
-
-		print('.'*80)
-		print(cmd)
-		print('.'*80)
-		if get_command:
-			return cmd
+	def quickplay(self, cmd):
+		#cmd = self.get_quickplay_command()
 		self.command = cmd
 
+		print('.'*80)
+		print('cmd length: %i'% len(cmd))
+		print(cmd)
+		print('.'*80)
+
+		from  qshot import  Path
+		bat = Path().tempfile(suffix='.bat')
+		text = ['set %s=%s' % (env, path) for (env, path) in self._quickplay_envs]
+		text.append('\n'+cmd)
+		print('Command length: %i' % len('\n'.join(text)))
+		bat.write('\n'.join(text))
+		print(bat.bslash)
+
+		#os.system('start '+bat)
 		import subprocess
 		# Grabbing stdout caused a number of problems in Rv 7, that have never happened before.
 		# Just running straight Popen here instead and not worrying about the output
 		LOG.info('Execute command: '+cmd)
-		process = subprocess.Popen(cmd, shell=False,
+		process = subprocess.Popen(bat, shell=False,
+								   #env = {'MOVS': 'N:/kardemommeby/feature/movies/shots/'},
 		                           #stdout = subprocess.STDOUT,
 		                           #stderr = subprocess.STDERR,
 		                           creationflags = 0x08000000)
 		return self
+
+	def get_quickplay_command(self):
+		FUCKLIST = []
+		for cut in self.playlist.cuts: # cut =  self.playlist.cuts[0]
+			if not cut['source'][-3:] in ('mov', 'mp4'):
+				return ''
+			short_path = cut['source'].replace('\\','/')
+			for env, pth in self._quickplay_envs:
+				short_path = short_path.replace(pth, '%'+env+'%')
+			entry = ('[ {short_path} -in {cut_in} -out {cut_out} ]'
+					 .format(short_path=short_path, **cut))
+			FUCKLIST.append(entry)
+
+		argstring = ' '.join(FUCKLIST)
+
+		cmd = ('"{rv}" {fullscreen} {argstring}'
+			   .format(rv = qenv.get_rv(),
+					   fullscreen = ('-fullscreen'\
+									 if self.rv_options.get('fullscreen') else ''),
+					   argstring = argstring))
+		return cmd
 
 	def _rvpush(self, input_string):
 		rvpush_exe = qenv.get_rv().replace('rv.exe', 'rvpush.exe')

@@ -245,6 +245,7 @@ class QshotPreferences(qshot.core.preferences.Preferences):
 	            'format':          'proxy',
 				'prioritize_mov':  True,
 	            'play_audio':      True,
+	            'quickplay':       True,
 	            'rvpush':          'set',
 	            'skip_omit':       False,
 	            'skip_subshots':   False,

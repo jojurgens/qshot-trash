@@ -35,6 +35,7 @@ grid_acceptEntityDrop = {
 	'Shot': ['Asset'],
 	'ShotGroup': ['Shot'],
 	'Playlist': ['Shot', 'Version'],
+	'PlayItem': ['Shot', 'Version'],
 }
 grid_thumbnailRatio = {
 	'default': 1,

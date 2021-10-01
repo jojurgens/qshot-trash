@@ -48,13 +48,8 @@ def extract_path(version, fullres=False, movie=None,
 		if not version['path_base']:
 			return (_Path(''), '') if splitroot else _Path('')
 		path = version['path_base']
-
-	if path is None:
+	if not path:
 		raise Exception('path is none')
-		##if splitroot:
-		##	return _Path(''), ''
-		##return _Path('')
-
 	root = os.path.normpath(root).replace('\\', '/')
 	path = os.path.normpath(path).replace('\\', '/')
 
@@ -139,10 +134,37 @@ def movie_path(version, subdir=''):
 	return _Path(path)
 
 
-def _mov_path_for_entity(entity, check_exists=False):
+def _mov_path_for_entity(entity, check_exists=False, forceHack=False):
 	if isinstance(entity, (list, tuple)):
 		entity = entity[0]
+
+	if forceHack:
+		if entity['entity_type']=='Version':
+			path = ('{projectdir}/movies/shots/{step}/{seq}/dnxhd/{code}.mov'
+					.format(projectdir=entity['project']['path_root'],
+							seq = entity['shotname'].split('_')[0],
+							step = entity['step'],
+							code = entity['code']))
+		elif entity['entity_type'] == 'PlayItem':
+			path = ('{projectdir}/movies/shots/{step}/{seq}/dnxhd/{code}.mov'
+					.format(projectdir=entity['project']['path_root'],
+							seq = entity['version']['shotname'].split('_')[0],
+							step = entity['step'],
+							code = entity['code']))
+			if not os.path.exists(path):
+				path = path.replace('dnxhd', 'maya')
+			return path
+		else:
+			path = ('{projectdir}/movies/shots/{step}/{seqname}/dnxhd/{code}.mov'
+					.format(projectdir=entity['project']['path_root'],
+							seqname=entity['seqname'],
+							step=entity['version_latest']['step'],
+							code=entity['version_latest']['code']))
+		return _Path(path)
+
 	path = None
+	if entity['entity_type']=='PlayItem':
+		return _mov_path_for_entity(entity, forceHack=True)
 	if entity['entity_type']=='Movie':
 		path = entity['path_base']
 	elif entity['entity_type']=='Shot':
