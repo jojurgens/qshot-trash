@@ -947,8 +947,9 @@ class EntityPage(object):
 			self.play(**args)
 
 		elif what=='copyUrl':
+			import urllib
 			rv, session = self.getRvSession()
-			url = 'rvlink://%s' % urllib.quote('-l -play ' +  rv_session)
+			url = 'rvlink://%s' % urllib.quote('-l -play ' +  session)
 			self.app18.report_message('copyUrl', extra_data={'url': url})
 			clipboard = QtGui.QApplication.clipboard()
 			clipboard.setText(url)

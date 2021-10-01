@@ -283,7 +283,7 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 			for ft in value:
 				if ft not in types:
 					types.append(ft)
-		filetypestring =  ','.join(types)
+		filetypestring =  ','.join([t.strip() for t in types if t.strip()])
 		if filetypestring != self._filetypes:
 			self._filetypes = filetypestring
 

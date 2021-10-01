@@ -148,7 +148,7 @@ GUI_STYLE = 'dark'
 
 
 _STARTED = datetime.datetime.now()
-USERNAME = os.getenv('USER', os.getenv('USERNAME')).lower()
+USERNAME = os.getenv('USER', os.getenv('USERNAME', '')).lower() # huh - no username some times when called from Deadline
 if USERNAME=='jo':
 	USERNAME = 'jo.jurgens'
 HOSTNAME = socket.gethostname().lower()
