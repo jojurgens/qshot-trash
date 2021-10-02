@@ -15,6 +15,10 @@ import sidebar
 import sidebar_box2
 
 
+if __name__ == '__main__':
+	qapp = QtGui.QApplication([])
+
+
 class Gui(object):
 	def __getitem__(self, key):
 		return self.__dict__[key]
@@ -73,6 +77,7 @@ class Box_SeqList(sidebar_box2.Box2):
 		listWidgetClass = getattr(self, 'listWidgetClass', SeqListWidget)
 		self.content = listWidgetClass(self, config_page=self.config_page)
 		self.content.entitylist_selectionChanged.connect(self.onChanged)
+		self.content.selectByType.connect(self.selectByType)
 		self.content._previousSelection = settings.get('selected')
 
 		gui = self.gui
@@ -82,14 +87,17 @@ class Box_SeqList(sidebar_box2.Box2):
 			gui['mainLayout'].setSpacing(0)
 			gui['mainLayout'].setContentsMargins(9,9,9,0) # ltrb
 
-		gui['bottomButtons'] = SeqListButtons(self, step, order_by, self.config_page)
+		butt = gui['bottomButtons'] = SeqListButtons(self, step, order_by, self.config_page)
+		butt.changeLoadPref.connect(lambda x, y: self.changeLoadPref(x, y))
+		butt.seqSelectionMenuChanged.connect(lambda x: self.selectByType(x))
 		selectMenu = gui['bottomButtons'].selectMenu
 		isinstance(selectMenu, SelectionMenu)
 
 		gui['mainLayout'].addWidget(gui['bottomButtons'])
 		self.content.seqListLoaded.connect(selectMenu.setSequences)
-		selectMenu.seqSelectionMenuChanged.connect(self.selectByType)
-		self.content.seqListLoaded.connect(selectMenu.setSequences)
+		self.content.changeLoadPref.connect(lambda *x: self.changeLoadPref(*x))
+##		selectMenu.seqSelectionMenuChanged.connect(self.selectByType)
+##		self.content.seqListLoaded.connect(selectMenu.setSequences)
 
 		gui['button_resize'] = SplitterButton(self, self.objectName()+'/resizeButton')
 		gui['mainLayout'].addWidget(self.gui['button_resize'])
@@ -154,7 +162,6 @@ class Box_SeqList(sidebar_box2.Box2):
 		if whateverArgumentTestThis is not None:
 			whateverArgumentTestThis # breakpoint
 		if not self.content.selectedIndexes():
-			# 2.3.7 Maybe fixed double load error (when clearing seqlist in shotpage)
 			return
 		self.content.clearSelection(blockSignals=True)
 		if not blockSignals:
@@ -184,7 +191,7 @@ class Box_SeqList(sidebar_box2.Box2):
 		self._log.debug(unicode(settings))
 
 		self.gui.bottomButtons.setSortButton(settings['order_by'])
-		self.gui.bottomButtons.button_step.setText(settings['step'].capitalize())
+		self.gui.bottomButtons.stepButton.setText(settings['step'].capitalize())
 
 		# Do actual load
 		self.content.loadListWidget(None, settings['step'], settings['order_by'])
@@ -198,25 +205,21 @@ class Box_SeqList(sidebar_box2.Box2):
 			self.onChanged()
 		self._HACKFUCK_appPrefs_boxApplyState_called = caller # this method is being called too many times!
 
-	def load(self):
-		qshot.RAISE_HELL('load')
-
 	def changeLoadPref(self, key, value):
 		self._appPrefsPassToBox[key] = value
 		self.appPrefs_boxApplyState()
 
-	def saveBoxSettings(self, caller=''): # Box2
-		raise qshot.RAISE_HELL('saveBoxSettings')
-
 
 class SelectionMenu(QtGui.QMenu):
 	seqSelectionMenuChanged = QtCore.Signal(str)
+
 	def __init__(self, parent):
 		super(SelectionMenu, self).__init__(parent)
 		self.setObjectName(parent.objectName()+'/SelectionMenu')
 
-	def showEvent(self, event):
-		self.clear()
+	def showEvent(self, event, clear=True):
+		if clear:
+			self.clear()
 		qth.makeAction(self, 'Select All',
 		               lambda: self.seqSelectionMenuChanged.emit('all'))
 		self.addSeparator()
@@ -241,8 +244,39 @@ class SelectionMenu(QtGui.QMenu):
 	def setSequences(self, sequences):
 		self._sequences = sequences
 
+class ContextMenu(SelectionMenu):
+	changeLoadPref = QtCore.Signal(str, str)
+	reloadFromMenu = QtCore.Signal(bool)
+	refreshSeqStatuses = QtCore.Signal()
+
+	def __init__(self, parent, projectname, sequences):
+		super(ContextMenu, self).__init__(parent)
+		self._sequences = sequences
+		self._projectname = projectname
+
+	def showEvent(self, event):
+		qth.makeAction(self, "Reload", lambda *x: self.reloadFromMenu.emit(False))
+		qth.makeAction(self, "Show Omitted", lambda *x: self.reloadFromMenu.emit(True))
+		#qth.makeAction(self, "Refresh Statuses",
+		#              lambda *x: self.refreshSeqStatuses.emit())
+		self.addSeparator()
+		super(ContextMenu, self).showEvent(event)
+		self.addSeparator()
+
+		stepMenu = StepMenu(self, self._projectname)
+		stepMenu.setTitle('Show Step Statuses')
+		stepMenu.changeLoadPref.connect(lambda *x: self.changeLoadPref.emit(*x))
+		stepMenu.setIcon(qicons2.qshot.sg_task.QIcon)
+		self.addMenu(stepMenu)
+
+		sortMenu = SortMenu(self)
+		sortMenu.changeLoadPref.connect(lambda *x: self.changeLoadPref.emit(*x))
+		sortMenu.setTitle('Sorting')
+		sortMenu.setIcon(qicons2.actions.sort_az.QIcon)
+		self.addMenu(sortMenu)
 
 class SeqListButtons(QtGui.QWidget):
+	changeLoadPref = QtCore.Signal(str, str)
 	seqSelectionMenuChanged = QtCore.Signal(str)
 
 	def __init__(self, parent, step, order_by, config_page):
@@ -256,35 +290,25 @@ class SeqListButtons(QtGui.QWidget):
 		self.buttonLayout.setMargin(0)
 		self.buttonLayout.setSpacing(0)
 
-		self.button_selectAll = self._makeButton('Select', 60, None,
-		                                         tip='Select sequences in list',
-		                                         objectName=self.objectName()+'/selectAllButton')
-
+		self.selectionButton = self.buildSelectionButton()
+		self.buttonLayout.addWidget(self.selectionButton)
 		self.buttonLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
 		                                            QtGui.QSizePolicy.Minimum))
 
-		m = self.selectMenu = SelectionMenu(self)
-		m.seqSelectionMenuChanged.connect(self.seqSelectionMenuChanged)
-		self.button_selectAll.setMenu(m)
-
-		self.button_step = self._buildStepButton(step)
-		self.buttonLayout.addWidget(self.button_step)
+		self.stepButton = self._buildStepButton(step)
+		self.buttonLayout.addWidget(self.stepButton)
 
 		self.button_sort = self._buildSortButton(order_by)
-		self.buttonLayout.addWidget(self.button_step)
+		self.buttonLayout.addWidget(self.button_sort)
 
-	def __buildSelectionButton(self):
-		butt = self._makeButton('Select', 45, None)
-
-		menu = QtGui.QMenu(self)
-		qth.makeAction(menu, 'Select All',
-		               lambda *x: self.select_all())
-		qth.makeAction(menu, 'Clear Selection',
-		               lambda *x: self.clear_selection())
-		qth.makeAction(menu, 'Production Seqs')
-		qth.makeAction(menu, 'In Progress Seqs')
-		butt.setMenu(menu)
-		self.gui['button_select'] = butt
+	def buildSelectionButton(self):
+		butt = self._makeButton('Select', 60, None,
+		                        tip='Select sequences in list',
+		                        objectName=self.objectName()+'/selectAllButton')
+		self.selectMenu = SelectionMenu(self)
+		self.selectMenu.seqSelectionMenuChanged.connect(
+		    lambda x: self.seqSelectionMenuChanged.emit(x))
+		butt.setMenu(self.selectMenu)
 
 	def _buildStepButton(self, step):
 		name = self.objectName()+'/stepButton'
@@ -292,23 +316,9 @@ class SeqListButtons(QtGui.QWidget):
 		                        'Set what statuses to show', name)
 		butt.setIcon(qicons2.qshot.sg_task.QIcon)
 
-		menu = QtGui.QMenu(self)
-		menu.setObjectName(name+'-menu')
-
-		steps = config_tasks.STEPS3.get('Shot', self.config_page['projectname'])
-		steps = [x for x in steps
-		         if x['name'] not in ('Animatic','Editorial','Denoise','Textless')]
-
-		qth.makeAction(menu, 'All',
-		               lambda *x: self.DADDY.changeLoadPref('step', 'all'),
-		               objectName=name+'show_all_action')
-		menu.addSeparator()
-		for st in steps:
-			qth.makeAction(menu, st.capitalize(),
-			               lambda x, step=st: self.DADDY.changeLoadPref('step', step.code.lower()),
-			               st.icon,
-			               objectName=name+'show_step_action:'+st.code)
-		butt.setMenu(menu)
+		self.stepMenu = StepMenu(self, self.config_page['projectname'], name+'/menu')
+		self.stepMenu.changeLoadPref.connect(lambda *x: self.changeLoadPref.emit(*x))
+		butt.setMenu(self.stepMenu)
 		return butt
 
 	def _buildSortButton(self, x):
@@ -318,21 +328,10 @@ class SeqListButtons(QtGui.QWidget):
 		                        name)
 		butt.setIcon(qicons2.actions.sort_az.QIcon)
 
-		menu = QtGui.QMenu(self)
-		menu.setObjectName(name+'-menu')
+		self.sortMenu = SortMenu(self, name+'/menu')
+		self.sortMenu.changeLoadPref.connect(lambda *x: self.changeLoadPref.emit(*x))
 
-		qth.makeAction(menu, 'Name',
-		               lambda *x: self.DADDY.changeLoadPref('order_by', 'name'),
-		               qicons2.actions.sort_az,
-		               objectName=name+'-order_by_name_action')
-		qth.makeAction(menu, 'Status',
-		               lambda *x: self.DADDY.changeLoadPref('order_by', 'status'),
-		               qicons2.actions.sort_az,
-		               objectName=name+'-order_by_status_action')
-		qth.makeAction(menu, 'Production Order',
-	                   lambda *x: self.DADDY.changeLoadPref('order_by', 'production_order'),
-	                   qicons2.actions.sort_az)
-		butt.setMenu(menu)
+		butt.setMenu(self.sortMenu)
 		self.sortButton = butt
 		return butt
 
@@ -361,10 +360,53 @@ class SeqListButtons(QtGui.QWidget):
 		self.layout().addWidget(butt)
 		return butt
 
+class StepMenu(QtGui.QMenu):
+	changeLoadPref = QtCore.Signal(str, str)
+
+	def __init__(self, parent, projectname, objectName=''):
+		super(StepMenu, self).__init__(parent)
+		self.setObjectName(objectName)
+
+		steps = config_tasks.STEPS3.get('Shot', projectname)
+		steps = [x for x in steps
+			     if x['name'] not in ('Animatic','Editorial','Denoise','Textless')]
+
+		qth.makeAction(self, 'All',
+			           lambda *x: self.changeLoadPref.emit('step', 'all'),
+			           objectName=objectName+'show_all_action')
+		self.addSeparator()
+		for st in steps:
+			qth.makeAction(self, st.capitalize(),
+				           lambda x, step=st: self.changeLoadPref.emit('step', step.code.lower()),
+				           st.icon,
+				           objectName=objectName+'show_step_action:'+st.code)
+
+
+class SortMenu(QtGui.QMenu):
+	changeLoadPref = QtCore.Signal(str, str)
+
+	def __init__(self, parent, objectName=''):
+		super(SortMenu, self).__init__(parent)
+		self.setObjectName(objectName)
+
+		qth.makeAction(self, 'Name',
+			           lambda *x: self.changeLoadPref.emit('order_by', 'name'),
+			           qicons2.actions.sort_az,
+			           objectName=objectName+'-order_by_name_action')
+		qth.makeAction(self, 'Status',
+			           lambda *x: self.changeLoadPref.emit('order_by', 'status'),
+			           qicons2.actions.sort_az,
+			           objectName=objectName+'-order_by_status_action')
+		qth.makeAction(self, 'Production Order',
+		               lambda *x: self.changeLoadPref.emit('order_by', 'production_order'),
+		               qicons2.actions.sort_az)
+
 
 class SeqListWidget(QtGui.QListWidget):
 	seqListLoaded = QtCore.pyqtSignal(list)
 	entitylist_selectionChanged = QtCore.pyqtSignal(list)
+	selectByType = QtCore.Signal(str)
+	changeLoadPref = QtCore.Signal(str, str)
 
 	_log = loggers.getLogger('SIDEBAR.SeqListWidget')
 
@@ -404,13 +446,23 @@ class SeqListWidget(QtGui.QListWidget):
 			# Left mouse button is still down, which means that user is probably
 			# drag selecting, so don't emit anything
 			return
+		if QtGui.QApplication.mouseButtons()==Qt.RightButton:
+			return
 		slected = self.selectedEntities()
 		self.entitylist_selectionChanged.emit([x['code'] for x in slected])
+
+	def mousePressEvent(self, event):
+		if event.button()==Qt.RightButton:
+			event.ignore()
+		else:
+			super(SeqListWidget, self).mousePressEvent(event)
 
 	def mouseReleaseEvent(self, event):
 		'''Fired when selection is changed. We use ``mouseReleaseEvent`` instead
 		of ``selectionChanged`` to avoid firing while the user is drag selecting
 		multiple rows.'''
+		if event.button()==Qt.RightButton:
+			return
 		self._log.debug('mouseReleaseEvent - emit entitylist_selectionChanged')
 		super(SeqListWidget, self).mouseReleaseEvent(event)
 		slected = self.selectedEntities()
@@ -531,11 +583,11 @@ class SeqListWidget(QtGui.QListWidget):
 
 	def contextMenuEvent(self, event):
 		self._log.debug('')
-		menu = QtGui.QMenu(self)
-		qth.makeAction(menu, "Reload", lambda *x: self.reload())
-		qth.makeAction(menu, "Show Omitted", lambda *x: self.reload(show_omit=True))
-		qth.makeAction(menu, "Refresh Statuses",
-		               lambda *x: self.refreshSeqStatuses())
+		menu = ContextMenu(self, self.config_page['projectname'], self.sequences)
+		menu.changeLoadPref.connect(lambda *x: self.changeLoadPref.emit(*x))
+		menu.reloadFromMenu.connect(lambda *x: self.reload())
+		menu.refreshSeqStatuses.connect(lambda *x: self.refreshSeqStatuses)
+		menu.seqSelectionMenuChanged.connect(self.selectByType)
 		menu.exec_(event.globalPos())
 
 	def wheelEvent(self, event):
@@ -556,7 +608,6 @@ class SeqListWidget(QtGui.QListWidget):
 		   or value<=minimum and delta > 0:
 			return
 		super(SeqListWidget, self).wheelEvent(event)
-
 
 	def refreshSeqStatuses(self):
 		command = (r'%s %s/sql/maintenance/sequence_task_status.py %s' \
@@ -579,9 +630,10 @@ if __name__ == '__main__':
 	import qshot.entities.shot.page.shot_sidebar as shot_sidebar
 	import qshot.gui.sidebar.sidebar as sidebar
 	from qshot import sdict
-	conf = sdict(**{'projectname': 'sabeltann',
-	                'project': {'code':'sabeltann','id':1003,
+	conf = sdict(**{'projectname': 'kardemommeby',
+	                'project': {'code':'kardemommeby',
+	                            'id':1008,
 	                            'technique':'Stop Motion'},
-	                'name':'sabeltann',
+	                'name':'kardemommeby',
 	                'page_type':'Shot'})
 	sidebar._demo(shot_sidebar.SideBar, conf)
