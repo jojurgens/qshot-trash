@@ -28,6 +28,7 @@ class SideBar(QtGui.QWidget):
 
 	def __init__(self, parent, APPX):
 		super(SideBar, self).__init__(parent)
+		# FixMe: Make this not depend on having an app
 		self.appx = qshot.core.connect_to_app2(self, APPX, 'SideBar')
 		self.buildSidebar()
 
@@ -37,7 +38,7 @@ class SideBar(QtGui.QWidget):
 		if project:
 			self.projectButton.setProject(project['code'])
 			self.projectButton.setText(project.get('name', project['code']))
-			self.projectButton.changed.connect(lambda project: self.appx.set_project(project))
+		self.projectButton.changed.connect(lambda project: self.appx.set_project(project))
 
 		self.assetList = SearchListWidget(self, self.appx)
 
@@ -65,7 +66,7 @@ class SideBar(QtGui.QWidget):
 				                                       QtGui.QSizePolicy.Minimum))
 				mainLayout.insertLayout(0, debugButtons)
 
-		if self.appx._gui_settings['sidebar_show_workspace_combo']:
+		if self.appx._gui_settings.get('sidebar_show_workspace_combo'):
 			self._contextComboWidget = QtGui.QWidget(self)
 			if WITH(self._contextComboWidget):
 				lay = QtGui.QHBoxLayout(self._contextComboWidget)
@@ -196,7 +197,8 @@ class AssetTocWidget(xtree.XTreeWidget):
 
 	def load(self, projectname):
 		self._log.info("AssetTocWidget.load('%s')" % projectname)
-		return load.load_assetlist(self, projectname)
+		return load.load_assetlist(self, projectname,
+								   show_quicklinks = self.appx._gui_settings.get('show_quicklinks', True))
 
 	def selectionChanged(self, *selection):
 		self._log.debug('')
@@ -299,23 +301,37 @@ class QCustomDelegate (QtGui.QItemDelegate):
 			return QtCore.QSize(hint.width(), 20)
 		return hint
 
+def demo(parent=None, app=None):
+	if app is None:
+		# FixMe: Make this not depend on having an app
+		from qshot.core import Application
+		class App(Application):
+			id_2018 = (qshot.__id2__, 'AssetSideBarDemo')
+			#project = {'code': 'kardemommeby', 'id': 1008}
+			_gui_settings = {'multi_select': True,
+							 'sidebar_show_debug_buttons': qshot.DEV,
+							 'sidebar_show_workspace_combo': False}
+			def set_project(self, project):
+				self.window.assetList.load(project['code'])
+
+	if QtGui.QApplication.instance():
+		qapp = None
+	else:
+		qapp = QtGui.QApplication([])
+		
+	app = App()
+	app.gui.apply_dark_scheme()
+	
+	app.window = SideBar(None, app)
+	app.set_project({'code': 'kardemommeby', 'id': 1008})
+
+	app.window.resize(400, 800)
+	app.window.show()
+	if qapp:
+		qapp.exec_()
+	else:
+		return app
+
 
 if __name__=='__main__':
-	from qshot.core import Application
-	class App(Application):
-		id_2018 = (qshot.__id2__, 'AssetSideBarDemo')
-		project = {'code': 'sabeltann'}
-		_gui_settings = {'multi_select': True,
-		                 'sidebar_show_debug_buttons': qshot.DEV,
-		                 'sidebar_show_workspace_combo': False}
-
-	qapp = QtGui.QApplication([])
-	app = App()
-	widget = SideBar(None, App())
-	widget.resize(400, 800)
-	widget.assetList.load('sabeltann')
-	app.window = widget
-	app.gui.apply_dark_scheme()
-
-	widget.show()
-	qapp.exec_()
+	demo()

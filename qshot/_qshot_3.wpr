@@ -4945,10 +4945,6 @@ proj.launch-config = {loc('../../../QSCRIPTS/studio/studio-master/scripts/git_up
         'roject',
         (u'C:\\qvisten_pipeline\\QSCRIPTS',
          '')),
-                      loc('../../../Users/Jo/Desktop/flask-sqlacodegen/sqlacodegen/main.py'): ('p'\
-        'roject',
-        (u'mysql://root:a@localhost:3306/pfx_dw',
-         '')),
                       loc('../../GIGAPY-2017/STALKER/stalker_pyramid/setup.py'): ('p'\
         'roject',
         (u'install',
@@ -5026,6 +5022,10 @@ proj.launch-config = {loc('../../../QSCRIPTS/studio/studio-master/scripts/git_up
                       loc('../../qshot-stable/qshot/sm/footage/refresh_take_data.py'): ('p'\
         'roject',
         (u' hakkebakke 1',
+         '')),
+                      loc('../../../Users/Jo/Desktop/flask-sqlacodegen/sqlacodegen/main.py'): ('p'\
+        'roject',
+        (u'mysql://root:a@localhost:3306/pfx_dw',
          '')),
                       loc('file:S:/pipeline/qscripts/qscripts/qscripts-dev/qscripts/apps/arnold/assprobe/move_to_cloud.py'): ('p'\
         'roject',
