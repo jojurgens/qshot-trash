@@ -248,7 +248,8 @@ class SyncRow(object):
 				msg = ('Change hours from {hours[fm]} to {hours[qs]}; update comment'
 					   .format(**self.diff()))
 				_log1(msg)
-				self.fm.update_row(self.hours, diff['comment']['qs']) # do it!
+				self.fm.update_row(self.hours, 
+								   (diff['comment']['qs'] or '').replace("'", r"\'")) 
 
 			elif upd_hours:
 				# Update hours only
@@ -262,7 +263,8 @@ class SyncRow(object):
 				assert '\n'.join(self.comments) == diff['comment']['qs']
 				msg = 'Update comment'
 				_log1(msg)
-				self.fm.update_row(None, diff['comment']['qs']) # do it!
+				comment = diff['comment']['qs'].replace("'", r"\'")
+				self.fm.update_row(None, comment) # do it!
 
 			self.update_qshot('synced') # set status on taskwork rows
 			return msg

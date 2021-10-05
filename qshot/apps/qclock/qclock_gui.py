@@ -113,7 +113,6 @@ class QClockWindow(QtGui.QMainWindow):
 		def dateChanged(x):
 			self.setDate(x.toPyDate())
 		self.ui.dateEdit.dateChanged.connect(dateChanged)
-		self.ui.dateEdit.setMinimumDate(date.today()-timedelta(days=31))
 		self.ui.dateEdit.setMaximumDate(date.today())
 		self.ui.submitButton.clicked.connect(self.submit)
 		self.ui.reloadButton.clicked.connect(self.reload)
