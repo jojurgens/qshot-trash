@@ -280,6 +280,7 @@ def get_seqnames(project, task_status='',
 		                          query_name = 'q::reader.get_seqnames (task_query)')
 		tasks = dict((t['sequence_id'],t['status']) for t in tasks)
 		for q in seqs:
+			q['seq_status'] = q['status']
 			q['status'] = tasks.get(q['id'])
 
 	if order_by == 'status':
@@ -295,7 +296,9 @@ def get_seqnames(project, task_status='',
 
 	for q in seqs:
 		q['entity_type'] = 'Sequence'
-		if not q['status']:
+		if q.get('seq_status')=='omt' and q['status'] in (None, '', 'wth'):
+			q['status'] = 'omt'
+		elif not q['status']:
 			q['status'] = 'wtg'
 		#q['project'] = project
 	return seqs

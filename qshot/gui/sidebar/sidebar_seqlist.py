@@ -75,10 +75,12 @@ class Box_SeqList(sidebar_box2.Box2):
 		order_by = settings.get('order_by', 'name') or 'name'
 
 		listWidgetClass = getattr(self, 'listWidgetClass', SeqListWidget)
-		self.content = listWidgetClass(self, config_page=self.config_page)
+		self.content = listWidgetClass(self, config_page=self.config_page,
+		                               show_omit=settings.get('show_omit'))
 		self.content.entitylist_selectionChanged.connect(self.onChanged)
 		self.content.selectByType.connect(self.selectByType)
 		self.content._previousSelection = settings.get('selected')
+		self.content.toggleOmit.connect(lambda x: self.changeLoadPref('show_omit', x))
 
 		gui = self.gui
 		if self.mainLayout is not None:
@@ -175,7 +177,8 @@ class Box_SeqList(sidebar_box2.Box2):
 		settings = {
 		    'selected': [x['id'] for x in self.content.selectedEntities()],
 		    'step': self.content.seqlistStep,
-		    'order_by': self.content.seqlistOrderBy
+		    'order_by': self.content.seqlistOrderBy,
+		    'show_omit': self.content._show_omit
 		}
 		return settings
 
@@ -188,19 +191,21 @@ class Box_SeqList(sidebar_box2.Box2):
 		if not settings:
 			settings['step'] = 'all'
 			settings['order_by'] = 'name'
+			settings['show_omit'] = False
 		self._log.debug(unicode(settings))
 
 		self.gui.bottomButtons.setSortButton(settings['order_by'])
 		self.gui.bottomButtons.stepButton.setText(settings['step'].capitalize())
+		self.content._show_omit = settings.get('show_omit')
 
 		# Do actual load
 		self.content.loadListWidget(None, settings['step'], settings['order_by'])
 
 		# Select or deselect items in list
-		if settings.get('selected'):
+		if settings.get('selected') and not self.content.selectedEntities():
 			self.content.selectSequences(settings['selected'])
-		elif self.content.selectedEntities():
-			self.content.clearSelection()
+		#elif self.content.selectedEntities():
+		#	self.content.clearSelection()
 		if not blockSignals:
 			self.onChanged()
 		self._HACKFUCK_appPrefs_boxApplyState_called = caller # this method is being called too many times!
@@ -213,12 +218,13 @@ class Box_SeqList(sidebar_box2.Box2):
 class SelectionMenu(QtGui.QMenu):
 	seqSelectionMenuChanged = QtCore.Signal(str)
 
-	def __init__(self, parent):
+	def __init__(self, parent, clearOnShow=False):
 		super(SelectionMenu, self).__init__(parent)
 		self.setObjectName(parent.objectName()+'/SelectionMenu')
+		self._clearOnShow = clearOnShow
 
-	def showEvent(self, event, clear=True):
-		if clear:
+	def showEvent(self, event):
+		if self._clearOnShow:
 			self.clear()
 		qth.makeAction(self, 'Select All',
 		               lambda: self.seqSelectionMenuChanged.emit('all'))
@@ -246,17 +252,22 @@ class SelectionMenu(QtGui.QMenu):
 
 class ContextMenu(SelectionMenu):
 	changeLoadPref = QtCore.Signal(str, str)
-	reloadFromMenu = QtCore.Signal(bool)
+	reloadFromMenu = QtCore.Signal()
 	refreshSeqStatuses = QtCore.Signal()
+	toggleOmit = QtCore.Signal(bool)
 
-	def __init__(self, parent, projectname, sequences):
+	def __init__(self, parent, projectname, sequences, show_omit):
 		super(ContextMenu, self).__init__(parent)
 		self._sequences = sequences
 		self._projectname = projectname
+		self._show_omit = show_omit
 
 	def showEvent(self, event):
-		qth.makeAction(self, "Reload", lambda *x: self.reloadFromMenu.emit(False))
-		qth.makeAction(self, "Show Omitted", lambda *x: self.reloadFromMenu.emit(True))
+		qth.makeAction(self, "Reload", lambda *x: self.reloadFromMenu.emit())
+		qth.makeAction(self, "Show Omitted",
+		               lambda x: self.toggleOmit.emit(x),
+		               checkable=True,
+		               checked=self._show_omit)
 		#qth.makeAction(self, "Refresh Statuses",
 		#              lambda *x: self.refreshSeqStatuses.emit())
 		self.addSeparator()
@@ -305,7 +316,7 @@ class SeqListButtons(QtGui.QWidget):
 		butt = self._makeButton('Select', 60, None,
 		                        tip='Select sequences in list',
 		                        objectName=self.objectName()+'/selectAllButton')
-		self.selectMenu = SelectionMenu(self)
+		self.selectMenu = SelectionMenu(self, clearOnShow=True)
 		self.selectMenu.seqSelectionMenuChanged.connect(
 		    lambda x: self.seqSelectionMenuChanged.emit(x))
 		butt.setMenu(self.selectMenu)
@@ -407,12 +418,15 @@ class SeqListWidget(QtGui.QListWidget):
 	entitylist_selectionChanged = QtCore.pyqtSignal(list)
 	selectByType = QtCore.Signal(str)
 	changeLoadPref = QtCore.Signal(str, str)
+	toggleOmit = QtCore.Signal(bool)
 
 	_log = loggers.getLogger('SIDEBAR.SeqListWidget')
 
 	def __init__(self, parent,
 	             config_page = None,
-	             height = None):
+	             height = None,
+	             show_omit = None,
+	             ):
 		assert parent is not None
 		super(SeqListWidget, self).__init__(parent)
 		self._log.debug('INIT SeqListWidget')
@@ -423,6 +437,7 @@ class SeqListWidget(QtGui.QListWidget):
 		self.config_page = config_page
 		self._previousSelection = None
 		self._previousEmit = None
+		self._show_omit = show_omit
 		CONFIG._set_tooltip(self, '0653 - SeqListWidget')
 
 		if height:
@@ -476,7 +491,7 @@ class SeqListWidget(QtGui.QListWidget):
 		if not blockSignals:
 			self.entitylist_selectionChanged.emit([])
 
-	def fetchEntities(self, seqlistStep='', seqlistOrderBy='', show_omit=False):
+	def fetchEntities(self, seqlistStep='', seqlistOrderBy='', show_omit=None):
 		self._log.debug('call reader.get_seqnames()')
 		if not self.config_page.get('projectname')\
 		   and not self.config_page.get('project'):
@@ -503,7 +518,8 @@ class SeqListWidget(QtGui.QListWidget):
 		self.seqlistStep = seqlistStep
 		self.seqlistOrderBy = seqlistOrderBy
 
-		sequences = sequences or self.fetchEntities(seqlistStep, seqlistOrderBy)
+		sequences = sequences or self.fetchEntities(seqlistStep, seqlistOrderBy,
+		                                            self._show_omit)
 		self._previousSelection = self.selectedEntities()
 
 		self._log.debug("Load %i seqs, seqlistStep='%s', seqlistOrderBy='%s'" % (len(sequences), seqlistStep, seqlistOrderBy))
@@ -559,8 +575,8 @@ class SeqListWidget(QtGui.QListWidget):
 		items = []
 		for item in self.items:
 			text = unicode(item.text()).split(' ')[0]
-			item.setSelected(text in sequences)
 			if text in sequences:
+				item.setSelected(True)
 				items.append(item)
 
 		if not sequences or sequences==['']:
@@ -570,6 +586,10 @@ class SeqListWidget(QtGui.QListWidget):
 ##			top = self.indexAt(self.rect().topLeft()).row()
 			self.scrollToItem(items[0])
 		self.blockSignals(False)
+
+	def _toggleOmit(self, value):
+		self._show_omit = value
+		self.toggleOmit.emit(self._show_omit)
 
 	def reload(self, show_omit=False):
 		self._log.debug('')
@@ -583,9 +603,11 @@ class SeqListWidget(QtGui.QListWidget):
 
 	def contextMenuEvent(self, event):
 		self._log.debug('')
-		menu = ContextMenu(self, self.config_page['projectname'], self.sequences)
+		menu = ContextMenu(self, self.config_page['projectname'],
+		                   self.sequences, self._show_omit)
 		menu.changeLoadPref.connect(lambda *x: self.changeLoadPref.emit(*x))
 		menu.reloadFromMenu.connect(lambda *x: self.reload())
+		menu.toggleOmit.connect(self._toggleOmit)
 		menu.refreshSeqStatuses.connect(lambda *x: self.refreshSeqStatuses)
 		menu.seqSelectionMenuChanged.connect(self.selectByType)
 		menu.exec_(event.globalPos())
