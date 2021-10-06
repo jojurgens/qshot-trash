@@ -69,20 +69,22 @@ class EntityCombo3(QtGui.QComboBox):
 		if icon:
 			item.setIcon(icon)
 		self.model().appendRow(item)
-	_comboPopulate = populate
+	_comboPopulate = lambda slf, *x: slf.populate(*x)
 
 	def insert(self, entry):
 		# get all data, sort, insert, blablabla
 		self._addModelItem(entry)
-	_comboInsert = insert
+	_comboInsert = lambda slf, *x: slf.insert(*x)
 
 	def setValue(self, value, key='', blockSignals=True, append=True):
 		"""Set the item and set data nd stuff properly. This thing needs a refactor"""
+		blocked = self.signalsBlocked()
 		if blockSignals:
 			self.blockSignals(True)
 		if value in ('', None, 0):
 			if self._firstEmpty:
 				self.setCurrentIndex(0)
+				self.blockSignals(blocked)
 				return
 			else:
 				raise Exception('sldksldk')
@@ -110,6 +112,7 @@ class EntityCombo3(QtGui.QComboBox):
 				self.setCurrentIndex(1)
 			else:
 				self.setCurrentIndex(0)
+			self.blockSignals(blocked)
 			return
 
 		gotIt = False
@@ -131,20 +134,19 @@ class EntityCombo3(QtGui.QComboBox):
 			if append:
 				self._comboInsert(value)
 				self._comboSetValue(value, key, blockSignals)
+				self.blockSignals(blocked)
 				return
 			else:
 				raise Exception('asdasd')
-
-		if blockSignals:
-			self.blockSignals(False)
-	_comboSetValue = setValue
+		self.blockSignals(blocked)
+	_comboSetValue = lambda slf, *x, **xx: slf.setValue(*x, **xx)
 
 	def selectedData(self):
 		model = self.model()
 		current = self.currentIndex()
 		data = model.index(current, 0).data(Qt.UserRole)
 		return data
-	_comboSelectedData = selectedData
+	_comboSelectedData = lambda slf: slf.selectedData()
 
 	def allData(self):
 		data = []
@@ -154,10 +156,10 @@ class EntityCombo3(QtGui.QComboBox):
 				continue
 			data.append(model.index(i, 0).data(Qt.UserRole))
 		return data
-	_comboAllData = allData
+	_comboAllData = lambda slf: slf.allData()
 
 	def _selectionChanged(self, idx):
-		data = self.selectedData()
+		data = self._comboSelectedData()
 		self.signal_combo_changed.emit(data)
 		self.comboSelectionChanged.emit(data)
 

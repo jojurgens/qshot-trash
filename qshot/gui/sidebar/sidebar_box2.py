@@ -673,7 +673,7 @@ class TaskFilterBox(Box2):
 		                            objectName = self.objectName()+'/taskfilters',
 		                            appPrefsPassToBox = self._appPrefsPassToBox)
 		self.mainLayout.addWidget(self.content)
-		self.content.taskfilters_changed.connect(lambda: self.signal_boxChanged_2018.emit())
+		self.content.taskFiltersChanged.connect(lambda: self.signal_boxChanged_2018.emit())
 
 	def hasFilters(self):
 		return self.content.hasFilters()

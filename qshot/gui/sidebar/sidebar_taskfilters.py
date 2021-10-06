@@ -35,7 +35,7 @@ class UsersPerStepThread(NoCrashThread):
 		self.gotit.emit(users)
 
 class TaskFilters(QtGui.QWidget):
-	taskfilters_changed = QtCore.pyqtSignal()
+	taskFiltersChanged = QtCore.pyqtSignal()
 
 	_log = loggers.getLogger('qshot.SIDEBAR.TaskFilters')
 
@@ -107,7 +107,7 @@ class TaskFilters(QtGui.QWidget):
 			self.mainLayout.addWidget(row)
 			self.rows[step] = row
 
-			row.task_filters_changed.connect(lambda *x: self._emit_changed())
+			row.taskFilterRowChanged.connect(lambda *x: self._emitChanged())
 
 		tm, msg = qshot._timing._timing_message('build_taskfilters',
 		                                        self.objectName(), 'build rows', tm)
@@ -115,7 +115,7 @@ class TaskFilters(QtGui.QWidget):
 		# add match options - all/any, is/is_not
 		self._MatchOptions = _MatchOptions(self)
 		self.mainLayout.addWidget(self._MatchOptions)
-		self._MatchOptions.signal_matchOptionsChanged.connect(lambda *x: self._emit_changed())
+		self._MatchOptions.signal_matchOptionsChanged.connect(lambda *x: self._emitChanged())
 
 		if qshot.DEV and qshot.debug.sidebarBoxes_saveRestoreButtons:
 			self.debugWidget = sbwidgets.DebugWidget(self)
@@ -142,7 +142,7 @@ class TaskFilters(QtGui.QWidget):
 			row.status_combo._setCheckboxComboValues('', blockSignals=True)
 			row.clearButton.hide()
 		if not blockSignals:
-			self._emit_changed()
+			self._emitChanged()
 	clear = clear_selection
 
 	def clearTaskFiltersCollection(self, blockSignals=True):
@@ -152,14 +152,10 @@ class TaskFilters(QtGui.QWidget):
 			row.status_combo._setCheckboxComboValues('', blockSignals=True)
 			row.clearButton.hide()
 		if not blockSignals:
-			self._emit_changed()
+			self._emitChanged()
 
-	def _emit_changed(self): # decrepating, this has no args
-		self._log.debug('')
-		self.taskfilters_changed.emit()
-
-	def _emit_changed_with_args(self, what, step, data):
-		self.signal_something_changed2.emit(what, step, data)
+	def _emitChanged(self):
+		self.taskFiltersChanged.emit()
 
 	def getCondition(self, caller='?', newStyleBitch=False):
 		self._log.nag('Get task condition - called from %s' % caller)
@@ -270,7 +266,7 @@ class _ClearButton(QtGui.QPushButton):
 
 class TaskFilterRow(QtGui.QWidget):
 	_log = loggers.getLogger('qshot.SIDEBAR.TaskFilterRow')
-	task_filters_changed = QtCore.pyqtSignal() # decrepating
+	taskFilterRowChanged = QtCore.pyqtSignal() # decrepating
 
 	def __init__(self, parent, entity_type, step, projectname, users,
 	             useBoringCombo=False, lazy=False, parentName=''):
@@ -347,7 +343,7 @@ class TaskFilterRow(QtGui.QWidget):
 			self.status_combo.finishedEditing.connect(
 			    lambda thing: self._on_something_selected('user', thing))
 
-		self.task_filters_changed.connect(self.setClearButtonVisibility)
+		self.taskFilterRowChanged.connect(self.setClearButtonVisibility)
 
 	def enterEvent(self, event):
 		self.operatorButton.setShit(True)
@@ -365,7 +361,7 @@ class TaskFilterRow(QtGui.QWidget):
 		self.status_combo._setCheckboxComboValues([], blockSignals=True, hidePopup=None)
 
 		self.clearButton.hide()
-		self.task_filters_changed.emit()
+		self._emitRowChanged()
 
 	def setValues(self, artist=qshot._NO_VALUE, status=qshot._NO_VALUE,
 	              operator=qshot._NO_VALUE,
@@ -398,7 +394,7 @@ class TaskFilterRow(QtGui.QWidget):
 		self.is_not = self.operatorButton.isChecked()
 		self.operatorButton.setShit()
 		self.operatorButton.repaint()
-		self.task_filters_changed.emit()
+		self._emitRowChanged()
 
 	def setClearButtonVisibility(self, *x):
 		self._log.debug('')
@@ -409,7 +405,7 @@ class TaskFilterRow(QtGui.QWidget):
 
 	def _buildStatusCombo(self, step):
 		combo = TaskStatusCombo(self, self.projectname, step)
-		combo.finishedEditing.connect(lambda *x: self.task_filters_changed.emit())
+		combo.finishedEditing.connect(lambda *x: self._emitRowChanged())
 		combo.setMinimumWidth(40)
 		return combo
 
@@ -422,8 +418,7 @@ class TaskFilterRow(QtGui.QWidget):
 		combo.setMaxVisibleItems(40)
 		combo.setFocusPolicy(Qt.NoFocus)
 
-		combo.comboSelectionChanged.connect(
-	        lambda *x: self.task_filters_changed.emit())
+		combo.comboSelectionChanged.connect(self._emitRowChanged)
 		combo.comboSelectionChanged.connect(
 	        lambda data: self._on_something_selected('artist', data))
 		return combo
@@ -434,6 +429,10 @@ class TaskFilterRow(QtGui.QWidget):
 			self.signal_something_changed2.emit(what, self.step, thing)
 		except Exception as err:
 			print('Missing signal: TaskFilterRow.signal_something_changed2')
+
+	def _emitRowChanged(self): # decrepating, this has no args
+		self._log.debug('')
+		self.taskFilterRowChanged.emit()
 
 
 class TaskStatusCombo(qshot.gui.widgets.statusCombo.IconCheckBoxCombo):
