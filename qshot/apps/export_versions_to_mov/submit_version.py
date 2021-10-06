@@ -22,7 +22,7 @@ import util
 from qshot import loggers
 LOG = loggers.getLogger('qshot.apps...submit_versions')
 
-SKIP_STEPS = ['animatic', 'shoot', 'comp']
+SKIP_STEPS = ['animatic', 'shoot']
 MINIMUM_LENGTH = 5
 MAXIMUM_LENGTH = 3000
 
@@ -61,18 +61,25 @@ def get_versions(project, versions, shots, seqs, steps, exclude_steps):
 	LOG.debug('Found %i versions' % len(versions))
 	return versions
 
-def filter_versions(versions, minimum_length=MINIMUM_LENGTH, maximum_length=MAXIMUM_LENGTH,
-					overwrite=False, check_exists=False):
+def filter_versions(versions,
+					minimum_length=MINIMUM_LENGTH, maximum_length=MAXIMUM_LENGTH,
+					overwrite=False):
 	"""
 	Filter out versions that are too short or long, don't have any image
 	sequence or movie is newer than image sequence. Prints message stating
 	how many versions were skipped and why."""
 	submit_versions = []
-	skipped = {'mov': [], 'date': [], 'short': [], 'long': []}
+	skipped = {'mov': [], 'mayamov': [], 'date': [], 'short': [], 'long': []}
 	for v in versions:
 		if v._filetypes=='mov':
 			skipped['mov'].append(v)
 			LOG.nag('Skip version with filetype mov: %s' % v.code)
+			continue
+
+		if (v.path_movie and 'maya' in v.path_movie) \
+		   or (v.path_base and v.path_base.endswith('mov')):
+			# Old style crap. Fucked up, deprecating
+			skipped['mayamov'].append(v)
 			continue
 
 		if v.length > maximum_length:
@@ -87,11 +94,13 @@ def filter_versions(versions, minimum_length=MINIMUM_LENGTH, maximum_length=MAXI
 			continue
 
 		if not overwrite:
-			if v.movie_date and v.movie_date >= v.newest:
-				if check_exists:
-					if not vp.extract_path(v, mov=True).exists():
-						qshot._BREAKPOINT
-						continue
+			#if (v.date_dnxhd and v.date_dnxhd > v.newest) and (v.date_h264 and v.date_h264 > v.newest):
+			if (v.date_dnxhd and v.date_dnxhd > v.newest):
+				#if v.movie_date and v.movie_date >= v.newest: # print('\n%s\n%s' % (v.movie_date, v.newest))
+				#if check_exists:
+				#	if not vp.extract_path(v, mov=True).exists():
+				#		qshot._BREAKPOINT
+				#		continue
 				LOG.nag('Skip version where movie is newer than image sequence: %s' % v.code)
 				skipped['date'].append(v)
 				#if overwrite:LOG.debug('<ovie is newer than version, but submitting anyway>')
@@ -113,6 +122,7 @@ def filter_versions(versions, minimum_length=MINIMUM_LENGTH, maximum_length=MAXI
 			('long', '{it_they} {is_are} more than than %i frames' % maximum_length),
 			('date', 'a mov already exist{s} and -overwrite is False'),
 			('mov', '{it_they} {is_are}{a} mov version{s} with no image sequence'),
+			('mayamov', '{it_they} {is_are}{a} Maya playblast mov version{s} with no image sequence'),
 			):
 			if skipped[key]:
 				count = len(skipped[key])
@@ -128,11 +138,16 @@ def filter_versions(versions, minimum_length=MINIMUM_LENGTH, maximum_length=MAXI
 
 	return submit_versions
 
-def submit(version, moviepath='', manager='deadline', batchname=None, force=False, dry_run=False):
+def submit(version, moviepath='', manager='deadline', batchname=None,
+		   force=False, dry_run=False, submit_qshot_job=False, run_qshot_job=False):
 	LOG.info('Submit jobs for %s' % version)
 	v = version
+	if (v.path_movie and 'maya' in v.path_movie) \
+	   or (v.path_base and v.path_base.endswith('mov')):
+		# Old style crap. Fucked up, deprecating
+		return
 
-	imgseqpath = vp.extract_path(v, fullres=False)
+	imgseqpath = vp.extract_path(v, fullres=False, movie=False)
 	if not imgseqpath:
 		imgseqpath = vp.extract_path(v, fullres=True)
 
@@ -154,33 +169,50 @@ def submit(version, moviepath='', manager='deadline', batchname=None, force=Fals
 
 	job_extra, plugin_extra = jobtypes._get_extra_info(version)
 	visitor = jobtypes.Visitor(v.project, v, 'version_mov')
-	rvio_job = jobtypes.submit_rvio_job(jobname = jobname_rvio,
-										batchname = batchname,
-										source = sourcepath,
-										dest = os.path.normpath(outpath),
-										start = v.source_in,
-										end = v.source_out,
-										version_id = v.id,
-										audio = audio,
-										#audio_offset = audio_offset,
-										fps = v.project.fps or constants.FPS_DEFAULT,
-										jobdata = job_extra,
-										plugindata = plugin_extra,
-										dry_run = dry_run,
-										visitor = visitor)
 
-	qshot_job = jobtypes.submit_qshot_job(jobname_qshot,
-										  batchname,
-										  source = sourcepath,
-										  dest = os.path.normpath(outpath),
-										  rvio_job = rvio_job, audio = audio,
-										  version_id = v.id,
-										  fps = v.project.fps or constants.FPS_DEFAULT,
-										  jobdata_override = job_extra,
-										  plugindata_override = plugin_extra,
-										  dry_run = dry_run,
-										  visitor = visitor)
-	return rvio_job, qshot_job
+	rvio_args = dict(jobname = jobname_rvio + ' dnxhd',
+					 batchname = batchname,
+					 source = sourcepath,
+					 dest = os.path.normpath(outpath),
+					 start = v.source_in,
+					 end = v.source_out,
+					 version_id = v.id,
+					 audio = audio,
+					 #audio_offset = audio_offset,
+					 fps = v.project.fps or constants.FPS_DEFAULT,
+					 jobdata = job_extra,
+					 plugindata = plugin_extra,
+					 dry_run = dry_run,
+					 visitor = visitor)
+	rvio_job = jobtypes.submit_rvio_job(**rvio_args)
+##
+##	rvio_args2 = rvio_args.copy()
+##	rvio_args2['jobname'] = jobname_rvio + ' h264'
+##	rvio_args2['codec'] = 'h264'
+##	rvio_args2['dest'] = rvio_args2['dest'].replace('dnxhd', 'h264')
+##	rvio_job2 = jobtypes.submit_rvio_job(**rvio_args2)
+##
+##	if run_qshot_job:
+##		import qshot.apps.export_versions_to_mov.cmd_update_qshot2 as cmd
+##		cmd.update_version(version, os.path.normpath(outpath).replace('dnxhd', '%s'))
+##
+##	if submit_qshot_job:
+##		qshot_job = jobtypes.submit_qshot_job(jobname_qshot,
+##											  batchname,
+##											  source = sourcepath,
+##											  dest = os.path.normpath(outpath),
+##											  rvio_job = {'_id': 'xxx'},#rvio_job,
+##											  audio = audio,
+##											  version_id = v.id,
+##											  fps = v.project.fps or constants.FPS_DEFAULT,
+##											  jobdata_override = job_extra,
+##											  plugindata_override = plugin_extra,
+##											  dry_run = dry_run,
+##											  visitor = visitor)
+##	else:
+##		qshot_job = None
+
+##	return 1, 2, qshot_job
 
 def _get_audio(v):
 	if v.audio:
@@ -209,7 +241,9 @@ def _get_audio(v):
 def run(project, steps=None, seqs='', shots='', versions='',
 		exclude_steps = '', jobname='', batch_name='',
 		overwrite=False, batch_suffix=None, moviepath='',
-		dry_run=False, minimum_length=MINIMUM_LENGTH, maximum_length=MAXIMUM_LENGTH, **swallow):
+		ignore_filters=False, update_qshot=False, run_qshot_job=False,
+		dry_run=False,
+		minimum_length=MINIMUM_LENGTH, maximum_length=MAXIMUM_LENGTH, **swallow):
 	tm = time.time()
 
 	# First get all relevant versions from the database, filtered by project, sequence, etc
@@ -218,9 +252,12 @@ def run(project, steps=None, seqs='', shots='', versions='',
 	if not versions:
 		return
 
-	# Filter out versions that are too short or long, don't have any
-	# image sequence or movie is newer than image sequence
-	submit_versions = filter_versions(versions, minimum_length, maximum_length, overwrite)
+	if ignore_filters: # mutiually exlusice with checking date or exists, but fuckit for now
+		submit_versions = versions
+	else:
+		# Filter out versions that are too short or long, don't have any
+		# image sequence or movie is newer than image sequence
+		submit_versions = filter_versions(versions, minimum_length, maximum_length, overwrite)
 
 	all_jobs = []
 	if submit_versions:
@@ -231,8 +268,16 @@ def run(project, steps=None, seqs='', shots='', versions='',
 								 batch_suffix = (' # %s' % batch_suffix) if batch_suffix else ''))
 		print('Submitting %i versions...\n' % len(submit_versions))
 		LOG.debug('Submitting %i versions' % len(submit_versions))
+
 		for v in submit_versions:
-			jobs = submit(v, batchname=batch_name, dry_run=dry_run)#, jobname=jobname)
+			# more mov filtering fuck hack
+			if not v.path_base:
+				continue
+
+			jobs = submit(v, batchname=batch_name,
+			              dry_run=dry_run,
+						  submit_qshot_job=update_qshot,
+			              run_qshot_job=run_qshot_job)
 			all_jobs.append(jobs)
 
 		print('Submitted %i jobs in %.2f seconds' % (len(all_jobs) * 2, time.time()-tm))
@@ -288,13 +333,22 @@ def _argparse():
 	pr.add_argument('-overwrite',
 					action='store_true',
 					help="Overwrite existing movies - even if they're up to date")
-	pr.add_argument('-check_exists',
-					action='store_true',
-					help="Check if mov exists on disk")
+	#pr.add_argument('-check_exists',
+	#				action='store_true',
+	#				help="Check if mov exists on disk")
+	#pr.add_argument('-check_date',
+	#				action='store_true',
+	#				help="Check mov is older than ing seq - temp hack")
 	pr.add_argument('-batch_suffix', type=str, default='',
 					help='Added to automatic Deadline batch name')
 	pr.add_argument('-batch_name', type=str, default='',
 					help='Deadline batch name')
+	pr.add_argument('-ignore_filters', action='store_true',
+					help='Dont magically filter which movs dont need to be submitted')
+	pr.add_argument('-submit_qshot_job', action='store_true',
+					help='Stop doing that')
+	pr.add_argument('-run_qshot_job', action='store_true',
+					help='Run Shot job immdiately in this session, rather than submitting it as a Deadline job')
 	return parser
 
 if __name__=='__main__':
@@ -302,6 +356,7 @@ if __name__=='__main__':
 	try:
 		parser = _argparse()
 		args = parser.parse_args()
+		#if args.check_date or args.check_exists and args
 		# DO IT:
 		run(**args.__dict__)
 	except Exception as err:

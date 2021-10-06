@@ -34,6 +34,7 @@ def extract_path(version, fullres=False, movie=None,
 	## deal with this by checking the metadata that Maya will have saved to the version in caeses where the
 	if (version['step'] in ('layout', 'block', 'anim', 'previz')
 		and movie is None
+		and version['path_movie']
 		and ('mov' in version['_filetypes'] or 'mp4' in version['_filetypes'])):
 		movie = True
 
