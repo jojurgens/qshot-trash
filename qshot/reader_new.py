@@ -322,9 +322,9 @@ def _add_data_to_versions(versions, set_project=False, get_summary=False,
 			v['path_movie_resolved'] = version_path.get_path(v, movie=True)
 		else:
 			v['path_movie_resolved'] = ''
-		v['has_movie'] = v['path_movie'] not in (None, '')
-		v['has_fullres'] = v['path_movie'] != ''
-		v['has_proxy'] = v['path_proxy'] != ''
+		##v['has_movie'] = v['path_movie'] not in (None, '')
+		##v['has_fullres'] = v['path_movie'] != ''
+		##v['has_proxy'] = v['path_proxy'] != ''
 
 	if add_linked_shots:
 		# Add some shot data
@@ -470,6 +470,12 @@ def _find_play_cut_items(entity_type,
 					item['Version.'+k] = item['version'][k].replace('\\', '/').replace('N:/sabeltann/','')
 				else:
 					item['Version.'+k] = item['version'][k]
+		else:
+			for k in ['code', 'layer', 'length', 'master', 'path_movie', 'name', 'newest', 'oldest',
+					  'path_base', 'path_fullres', 'path_proxy', 'path_root',
+					  'rotate', 'size', 'source_in', 'source_out', 'status', 'step', 'tagstr']:
+				item['Version.'+k] = ''
+
 
 	import reader2
 	shotlist = [{'id': x['shot_id'], 'projectname': x['projectname'],

@@ -44,24 +44,31 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 	length    = sq.Column(sq.Integer)
 	rotate    = sq.Column(sq.Integer)
 	# movie     = sq.Column(sq.Boolean, default=False) no dont, thats a link to movie table
+	#movie_path = sq.Column(sq.VARCHAR(320), info={'no_events': True}, default='') # same old thing
+
 
 	path_root = sq.Column(sq.VARCHAR(256))
 	path_base = sq.Column(sq.VARCHAR(256))
 	path_movie = sq.Column(sq.VARCHAR(256))
-	#movie_path = sq.Column(sq.VARCHAR(320), info={'no_events': True}, default='')
-
 	audio        = sq.Column(sq.String(128))
 	audio_offset = sq.Column(sq.Integer, nullable=True)
 
 	oldest    = sq.Column(sq.DateTime)
 	newest    = sq.Column(sq.DateTime)
+	size      = sq.Column(sq.Integer)# defer
+
+	# Tooo much of a good thing:
 	date_proxy   = sq.Column(sq.DateTime)
 	date_fullres = sq.Column(sq.DateTime)
+	date_dnxhd   = sq.Column(sq.DateTime)
+	date_h264    = sq.Column(sq.DateTime)
 	movie_date   = sq.Column(sq.DateTime)
+	has_proxy    = sq.Column(sq.Boolean)
+	has_fullres  = sq.Column(sq.Boolean)
+	has_dnxhd    = sq.Column(sq.Boolean)
+	has_h264     = sq.Column(sq.Boolean)
+	blast_version= sq.Column(sq.Integer)
 	movie_outdated = sq.Column(sq.Boolean)
-	#days      = sq.Column(sq.Integer)
-	#age_difference= sq.Column(sq.Integer) # defer
-	size      = sq.Column(sq.Integer)# defer
 
 	equal_length = _DEFERRED(sq.Column(sq.Boolean))
 	overshoot    = _DEFERRED(sq.Column(sq.Boolean))
