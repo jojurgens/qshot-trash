@@ -62,6 +62,8 @@ class ColumnConfig(shot_columns.ColumnConfig):
 		    ('sequence_id',    '',          'int',         True,  {'hidden': True, 'columnGroup': 'Auditing'}),
 		    ('version_id',     '',          'int',         True,  {'hidden': True, 'columnGroup': 'Auditing'}),
 		    ('shot_id',        '',          'int',         True,  {'hidden': True, 'columnGroup': 'Auditing'}),
+		    ('created_by_str', 'Added by',  'str',         False, {}),
+		    ('created_on',     'Added om',  'str',         False, {}),
 
 		    ]
 		self._makePathColumns()

@@ -1,4 +1,5 @@
-from qshot.qt import QtGui, QtCore, Qt, QtWebKit
+from qshot.qt import QtGui, QtCore, Qt
+question = QtGui.QMessageBox.question
 import qshot.gui.pages.entity_page as entity_page
 from qshot.sql.model import PlayItem, Playlist, Shot, Version
 
@@ -43,7 +44,6 @@ def pageReceivedDrop(self, view, rowData, dropped):
 		item.add_to_session()
 	item.commit()
 	self.reloadGridFromPage()
-
 
 
 import qshot.thumbnail
@@ -98,3 +98,62 @@ class DragDropWidget(QtGui.QDialog):
 		PlayItem.commit()
 		self.updatedOrder.emit()
 		self.close()
+
+def removeFromPlaylist(page, items):
+	s = ('s' if len(items)>1 else '')
+	reply = question(page.widget,
+					 'Remove Item%s from Playlist' % s,
+					 "Are you sure you want to remove %i item%s from this playlist?" % (len(items), s),
+					 QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+					 QtGui.QMessageBox.Yes)
+	if reply==QtGui.QMessageBox.Yes:
+		for it in items:
+			it = PlayItem.find_one(PlayItem.id==it['id'])
+			retire_playitem(it)
+		page.reloadGridFromPage()
+
+def renamePlaylist(page, items):
+	playlist = Playlist.find_one(Playlist.id==items[0]['playlist_id'])
+	text, ok = QtGui.QInputDialog.getText(page.widget, 'Rename Playlist',
+										'Enter name:', QtGui.QLineEdit.Normal,
+										playlist.code)
+	if ok:
+		playlist.code = text
+		playlist.commit()
+
+		sb = page.sidebar
+		box = sb.sideBarWidget.boxes['sbrev_playlists']
+		box.content.reload()
+		box.content.selectSequences([{'id': playlist.id, 'code': playlist.code}])
+
+def deletePlaylist(page, items):
+	playlist = Playlist.find_one(Playlist.id==items[0]['playlist_id'])
+	reply = QtGui.QMessageBox.question(page.widget, 'Delete Playlist',
+									   "Are you sure you want to delete the playlist '<b>%s</b>'?" % playlist.code,
+									   QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+									   QtGui.QMessageBox.Yes)
+	if reply==QtGui.QMessageBox.Yes:
+		for it in playlist.play_items:
+			retire_playitem(it, commit=False)
+	playlist.retired = True
+	for col in playlist.columns(True, False).keys():
+		try:
+			setattr(playlist, col, None)
+		except TypeError:
+			setattr(playlist, col, [])
+	playlist.commit()
+	reloadSidebar(page)
+
+def retire_playitem(it, commit=True):
+	for col in it.columns(relationships=True, columns=False).keys():
+		setattr(it, col, None)
+	it.retired = True
+	if commit:
+		it.commit()
+
+def reloadSidebar(page):
+	sb = page.sidebar
+	box = sb.sideBarWidget.boxes['sbrev_playlists']
+	box.content.reload()
+
+

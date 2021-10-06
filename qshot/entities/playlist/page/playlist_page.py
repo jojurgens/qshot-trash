@@ -52,19 +52,13 @@ class Page(entity_page.EntityPage, playback.PlaybackMixin):
 		reload(scratch)
 		scratch.pageReceivedDrop(self, view, rowData, dropped)
 
-
-	def __EntityPage_mainWidget_on_received_drop(self, view, cell, dropped): # anchor
-		isinstance(self, entity_page.EntityPage)
-		if self.page_type == 'Version'\
-		   and hasattr(self, 'SUBTAB_PARENT_ENTITIES_HACK'):
-			import qshot.entities.version.scan_folders4 as scan
-			for thing in scan._VERSION_DROP_HACK_(self.SUBTAB_PARENT_ENTITIES_HACK[0],
-			                                      dropped):
-				self.pageGrid.reload('Version receivedDrop')
-			return
-
 	def _command_delegator(self, what, args):
 		if what=='reorderPlaylist':
-			reload(scratch)
 			self.reorderWidget = scratch.DragDropWidget(self.widget, self.entities())
 			self.reorderWidget.updatedOrder.connect(self.reloadGridFromPage)
+		elif what=='removeFromPlayList':
+			scratch.removeFromPlaylist(self, self.selectedEntities())
+		elif what=='renamePlaylist':
+			scratch.renamePlaylist(self, self.entities())
+		elif what=='deletePlaylist':
+			scratch.deletePlaylist(self, self.entities())
