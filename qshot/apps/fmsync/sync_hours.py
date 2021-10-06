@@ -248,8 +248,8 @@ class SyncRow(object):
 				msg = ('Change hours from {hours[fm]} to {hours[qs]}; update comment'
 					   .format(**self.diff()))
 				_log1(msg)
-				self.fm.update_row(self.hours, 
-								   (diff['comment']['qs'] or '').replace("'", r"\'")) 
+				self.fm.update_row(self.hours,
+								   (diff['comment']['qs'] or '').replace("'", r"\'"))
 
 			elif upd_hours:
 				# Update hours only
@@ -446,8 +446,9 @@ class FilemakerData(object):
 									   month=self.date.month,
 									   **self.__dict__)
 		result = execute_fm_query(query, 'get_fm_hours_row')
-		if result:
-			assert len(result)==1
+		if len(result)>1:
+			raise Exception('Duplicate rows error')
+		elif result:
 			return result[0]
 
 	def insert_hour_row(self):
