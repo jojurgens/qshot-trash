@@ -262,7 +262,8 @@ class SyncRow(object):
 				assert '\n'.join(self.comments) == diff['comment']['qs']
 				msg = 'Update comment'
 				_log1(msg)
-				self.fm.update_row(None, diff['comment']['qs']) # do it!
+				comment = diff['comment']['qs'].replace("'", r"\'")
+				self.fm.update_row(None, comment) # do it!
 
 			self.update_qshot('synced') # set status on taskwork rows
 			return msg

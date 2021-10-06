@@ -67,7 +67,8 @@ RELX = '_' # backwards compatibility stupidity
 _RELX = '_' # backwards compatibility stupidity
 QCLOCK_HACK = True
 _FILTER_ARG_REACTOR = False
-_PLAYLIST = True# 'dev' in __file__
+_PLAYLIST  = True # 'dev' in __file__
+_QUICKPLAY = True # 'dev' in __file__
 
 # Some tables have a column named 'entity_type', which tells us what
 # entity type a Versioon is linked to, for example. That's silly, since

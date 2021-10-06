@@ -185,8 +185,8 @@ def submit(version, moviepath='', manager='deadline', batchname=None,
 					 dry_run = dry_run,
 					 visitor = visitor)
 	rvio_job = jobtypes.submit_rvio_job(**rvio_args)
-##
-##	rvio_args2 = rvio_args.copy()
+
+	rvio_args2 = rvio_args.copy()
 ##	rvio_args2['jobname'] = jobname_rvio + ' h264'
 ##	rvio_args2['codec'] = 'h264'
 ##	rvio_args2['dest'] = rvio_args2['dest'].replace('dnxhd', 'h264')
