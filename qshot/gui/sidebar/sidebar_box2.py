@@ -1,9 +1,9 @@
 from __future__ import print_function
-import datetime as dt
 import pprint
-from warnings import warn
+
 from qshot.qt import QtGui, Qt, QtCore
 q = QtGui
+
 import qshot
 from qshot import constants as c
 from qshot import loggers
@@ -13,10 +13,9 @@ import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets2 as qtw
 import qshot.qt.widgets.lineEdit as qtline
 import qshot.lib.debug
-
-import sidebar_comborow as comborow
-import sidebar_widgets as sbwidgets
-import sidebar_filters as sbf
+import qshot.gui.sidebar.sidebar_comborow as comborow
+import qshot.gui.sidebar.sidebar_widgets as sbwidgets
+import qshot.gui.sidebar.sidebar_filters as sbf
 
 _PREFSLOG = loggers.getLogger('qshot.PREFS.sidebar_box')
 
@@ -378,14 +377,12 @@ class ListFilterBox(Box2):
 	A QFrame with a listwidget. The box class itself has only a few some
 	standard methods. Subclasof Box2"""
 	# used by Version step, Project page boxes
-	#sig_filterbox_clear_selection = QtCore.pyqtSignal()
 	signal_boxfilters_changed = QtCore.pyqtSignal()
 
 	def __init__(self, parent,
 	             what = '',
 	             values = None,
 	             height = None,
-	             show_count = False,
 	             boxObjectName = '',
 	             setHeightFromItemCount = True,
 	             setHeightFromItemCount_heightFactorDamnit = 16,
@@ -412,7 +409,6 @@ class ListFilterBox(Box2):
 		self.values = values
 		self.dirty = False
 		self.what = what
-		self.show_count = show_count
 		self.unknownArgs = kwargs
 
 		Box2.__init__(self,
@@ -482,7 +478,7 @@ class ListFilterBox(Box2):
 	def buildBox(self):
 		super(ListFilterBox, self).buildBox()
 		self._log.debug('')
-		self.listWidget = _ListFilterWidget(self, self.what, self.values, show_count=self.show_count)
+		self.listWidget = _ListFilterWidget(self, self.what, self.values)
 		self.listWidget.signal_selectionChanged.connect(
 		                            lambda: self.signal_boxChanged_2018.emit())
 
@@ -541,7 +537,7 @@ class _ListFilterWidget(QtGui.QListWidget):
 	signal_selectionChanged = QtCore.pyqtSignal(str)
 	_log = loggers.getLogger('qshot.SIDEBAR._ListFilterWidget')
 
-	def __init__(self, parent, what, values, show_count=False):
+	def __init__(self, parent, what, values):
 		super(_ListFilterWidget, self).__init__(parent)
 		self._log.debug('')
 		assert isinstance(what, basestring)
@@ -682,7 +678,7 @@ class TaskFilterBox(Box2):
 		self.content.setValues(step, user, status)
 
 	def clearSelection(self, blockSignals=False):
-		self.content.clearTaskFiltersCollection(blockSignals)
+		self.content._clearTaskFiltersCollection(blockSignals)
 
 	def _getSettingsData(self):
 		_PREFSLOG.nag('Get prefs on %s' % self)
@@ -770,11 +766,10 @@ class TagFilterBox(ListFilterBox):
 	def appPrefs_boxApplyState(self, *args, **kwargs):  # breakpoint
 		ListFilterBox.appPrefs_boxApplyState(self, *args, **kwargs)
 
-def _demos(what):
-	pass
-
-if __name__=='__main__':
-	qapp = QtGui.QApplication([])
+def _demos():
+	qapp = None
+	if not QtGui.QApplication.instance():
+		qapp = QtGui.QApplication([])
 
 	import qshot.icons2 as qicons
 	import qshot.core
@@ -791,25 +786,24 @@ if __name__=='__main__':
 			'maximumHeight': None,
 			'boxObjectName': u'bx/asd5as4d8a78d748q7d',
 			'setHeightFromItemCount': True,
-			'show_count': None,
 			'values': [('Animatic', qicons.Icon(qshot.PACKAGE_ROOT+'/icons/qshot/step/cut.png')),
-			           ('Layout', qicons.Icon(qshot.PACKAGE_ROOT+'/icons/icons/tasks/layout_12.png')),
-			           ('Block', qicons.Icon(qshot.PACKAGE_ROOT+'/icons/icons/tasks/block_12.png')),
-			           ('Anim', qicons.Icon(qshot.PACKAGE_ROOT+'/icons/icons/tasks/anim_12.png')),
-			           ('Water', qicons.Icon(qshot.PACKAGE_ROOT+'/icons/qshot/step/water.png')),
-			           ('Cache_anim', qicons.Icon(qshot.PACKAGE_ROOT+'/icons/fileicons/ext/document_12.png')),
-			           ('Vfx', qicons.Icon(qshot.PACKAGE_ROOT+'/icons/icons/tasks/fx_12.png')),
-			           ('Light', qicons.Icon(qshot.PACKAGE_ROOT+'/icons/icons/tasks/light_12.png')),
-			           ('Render', qicons.Icon(qshot.PACKAGE_ROOT+'/icons/icons/tasks/render_12.png')),
-			           ('Comp', qicons.Icon(qshot.PACKAGE_ROOT+'/icons/icons/tasks/comp_12.png'))],
+					   ('Layout', qicons.Icon(qshot.PACKAGE_ROOT+'/icons/icons/tasks/layout_12.png')),
+					   ('Block', qicons.Icon(qshot.PACKAGE_ROOT+'/icons/icons/tasks/block_12.png')),
+					   ('Anim', qicons.Icon(qshot.PACKAGE_ROOT+'/icons/icons/tasks/anim_12.png')),
+					   ('Water', qicons.Icon(qshot.PACKAGE_ROOT+'/icons/qshot/step/water.png')),
+					   ('Cache_anim', qicons.Icon(qshot.PACKAGE_ROOT+'/icons/fileicons/ext/document_12.png')),
+					   ('Vfx', qicons.Icon(qshot.PACKAGE_ROOT+'/icons/icons/tasks/fx_12.png')),
+					   ('Light', qicons.Icon(qshot.PACKAGE_ROOT+'/icons/icons/tasks/light_12.png')),
+					   ('Render', qicons.Icon(qshot.PACKAGE_ROOT+'/icons/icons/tasks/render_12.png')),
+					   ('Comp', qicons.Icon(qshot.PACKAGE_ROOT+'/icons/icons/tasks/comp_12.png'))],
 			'what': 'step'}
 
 
 		widget = TagFilterBox(mainWidget, boxObjectName='bx/skdoi0id',
-			                  values = [(x, None) for x in ANIMALS[:10]],
-			                  what = 'fuck',
-		                      appPrefsPassToBox = {},
-			                  setHeightFromItemCount= True)
+							  values = [(x, None) for x in ANIMALS[:10]],
+							  what = 'fuck',
+							  appPrefsPassToBox = {},
+							  setHeightFromItemCount= True)
 		mainLayout.addWidget(QtGui.QLabel('TagFilterBox'))
 		mainLayout.addWidget(widget)
 
@@ -821,3 +815,6 @@ if __name__=='__main__':
 	applyScheme(mainWidget)
 	mainWidget.show()
 	qapp.exec_()
+
+if __name__=='__main__':
+	_demos()

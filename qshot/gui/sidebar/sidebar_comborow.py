@@ -3,8 +3,8 @@ from qsix import *
 import warnings
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
-import qshot.icons2 as qicons2
 import qshot.qt.widgets.checkBoxCombo2015 as checkBoxCombo2015 # deprecating checkBoxCombo2015
+#                                                                I think we should try to deprecate it soon - Sep, 2021
 import qshot.qt.widgets.checkBoxCombo as newCombo
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons

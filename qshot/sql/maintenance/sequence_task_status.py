@@ -79,7 +79,7 @@ def do_the_shit(TASKS, projectname, commit=False, dry_run=False):
 		seq = seqtasks_all.values()[0]['_seq']
 
 		for step_code in sorted(seqtasks_all.keys()):
-			if step_code in ('fx', 'editorial', 'xsheet', 'edit', 'slap', 'colkey'): # dbconfig
+			if step_code in ('fx', 'xsheet', 'edit', 'slap', 'colkey'): # dbconfig
 				continue
 
 			"""
@@ -109,6 +109,9 @@ def do_the_shit(TASKS, projectname, commit=False, dry_run=False):
 			     'usernames': _get_usernames(seq_stepdata),
 			     'bid_days':  seq_stepdata['_bid_days'],
 			}
+			if step_code=='editorial':
+				VALUES['usernames'] = ''
+
 
 			# `all_shot_statuses` contains list of all statuses, for all steps,
 			# on shottasks in seq. This is used to add up the final seq status at the end

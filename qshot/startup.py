@@ -353,7 +353,7 @@ def setup_ipython():
 	return wing, table, task_summary, display, HTML
 
 
-def create_demo_project():
+def create_demo_project(name='demo_project'):
 	import qshot
 	import qshot.sql.model as m
 	from random import randint
@@ -375,19 +375,21 @@ def create_demo_project():
     #
 	#	project.add_to_session(commit=True)
 
-	if not m.Project.find(m.Project.code=='demo_project'):
+	if not m.Project.find(m.Project.code==name):
 		sys.path.append(qshot.PACKAGE_ROOT + '\\tests')
 		import _setup_testdata
 
+		projectdata = {'code': name,
+		               'name': ' '.join([x.capitalize() for x in name]),
+		               'technique': '3d'}
 		data = _setup_testdata.project_seq_shots(commit=False,
-			                                     project_args={'code': 'demo_project',
-			                                                   'name': 'Demo Project',
-			                                                   'technique': '3d'})
+			                                     project_args=projectdata)
 		_setup_testdata.shots_with_tasks(data, commit=False)
 		_setup_testdata.assets_with_tasks(data, commit=False)
 		_setup_testdata.takes_with_versions(data, commit=True)
 		_setup_testdata.assign_assets_to_shots(data)
 		_setup_testdata.assign_assets_to_shots(data)
+		return data
 
 
 if __name__=='__main__':
