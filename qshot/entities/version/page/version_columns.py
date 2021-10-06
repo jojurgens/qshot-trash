@@ -82,40 +82,56 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    ('_html_summary_dates', 'Dates',      'str',    False,    {'html': True}),
 		    ('_html_summary_frames','Frames',     'str',    False,    {'html': True}),
 
-		    ('source_in',       '',              'int',     True,    {'columnGroup': 'Editorial'}),
-		    ('source_out',      '',              'int',     True,    {'columnGroup': 'Editorial'}),
+		    ('source_in',       '',              'int',     True,     {'columnGroup': 'Editorial'}),
+		    ('source_out',      '',              'int',     True,     {'columnGroup': 'Editorial'}),
 		    editorial_columns.TimeCodeColumn('source_in_tc',  editable=False, hidden=True, columnGroup = 'Editorial'),
 		    editorial_columns.TimeCodeColumn('source_out_tc', editable=False, hidden=True, columnGroup = 'Editorial'),
-		    ('head',            '',              'int',     True,    {'columnGroup': 'Editorial'}),
-		    ('tail',            '',              'int',     True,    {'columnGroup': 'Editorial'}),
+		    ('head',            '',             'int',      True,     {'columnGroup': 'Editorial'}),
+		    ('tail',            '',             'int',      True,     {'columnGroup': 'Editorial'}),
 
-		    ('length',          '',                'int',    False,    {'hidden': True,
-		                                                               'columnGroup': 'Editorial'}),
-		    ('rotate',          '',                'int',    True,     {'hidden': True}),
+		    ('length',          '',             'int',      False,    {'hidden': True,
+		                                                              'columnGroup': 'Editorial'}),
+		    ('rotate',          '',             'int',      True,     {'hidden': True}),
 
-			('_metadata',      'MetaData',         'str',        _EDIT,  {'hidden': True,
-																		  'html': True,
-																		  'dataSetter': version_cell.dataSetter_versionMetaData,
-																		  'textColor': Color2('lightgrey')}),
+			('_metadata',      'MetaData',      'str',      _EDIT,    {'hidden': True,
+																	   'html': True,
+																	   'dataSetter': version_cell.dataSetter_versionMetaData,
+																	   'textColor': Color2('lightgrey')}),
 
-		    ('oldest',         'Oldest frame',     'datetime', DEV, {'hidden': False, 'columnGroup': 'Files'}),
-		    ('newest',         'Newest frame',     'datetime', DEV, {'hidden': False, 'columnGroup': 'Files'}),
+		    ('oldest',         'Oldest frame',  'datetime', DEV,      {'hidden': False, 'columnGroup': 'Files'}),
+		    ('newest',         'Newest frame',  'datetime', DEV,      {'hidden': False, 'columnGroup': 'Files'}),
 
-		    ('size',           'Size',            'int',    False,    {'hidden': True,
-		                                                               'dataSetter': version_cell.dataSetter_versionSize,
-		                                                               'columnGroup': 'Files'}),
-		    ('_render_passes', 'Render Passes',   'str',    False,    {'hidden': True, 'columnGroup': 'Files'}),
-		    ('_filetypes',     'File Types',      'str',    False,    {'hidden': True, 'columnGroup': 'Files'}),
+		    ('size',           'Size',          'int',      False,    {'hidden': True,
+																	   'dataSetter': version_cell.dataSetter_versionSize,
+																	   'columnGroup': 'Files'}),
+		    ('_render_passes', 'Render Passes', 'str',      False,    {'hidden': True, 'columnGroup': 'Files'}),
+		    ('_filetypes',     'File Types',    'str',      False,    {'hidden': True, 'columnGroup': 'Files'}),
 
-		    ('missing_frameranges', 'Missing',    'str',      DEV,    {'hidden': True, 'private': not DEV, 'columnGroup': 'Files'}),
-		    ('path_root',      '',                'str',    True,     {'wordwrap': False, 'hidden': True,  'columnGroup': 'Files', 'showCellTooltip': True}),
-		    ('path_base',      'Path',            'str',    True,     {'wordwrap': True,  'hidden': False, 'columnGroup': 'Files', 'showCellTooltip': True}),
-		    ('path_movie',      'Movie',          'str',    True,     {'wordwrap': True,  'hidden': False, 'columnGroup': 'Files', 'showCellTooltip': True}),
-		    ('movie_date',      '',               'datetime',True,    {'wordwrap': True,  'hidden': False, 'columnGroup': 'Files', 'showCellTooltip': True}),
-		    ('date_proxy',      '',               'datetime',True,    {'wordwrap': True,  'hidden': False, 'columnGroup': 'Files', 'showCellTooltip': True}),
-		    ('date_fullres',    '',               'datetime',True,    {'wordwrap': True,  'hidden': False, 'columnGroup': 'Files', 'showCellTooltip': True}),
-		    ('movie_outdated',  '',               'datetime',True,    {'wordwrap': True,  'hidden': False, 'columnGroup': 'Files', 'showCellTooltip': True}),
-		    ('has_movie',       'Has Movie',      'bool',    False,    {'hidden': True, 'columnGroup': 'Files'}),
+		    ('missing_frameranges', 'Missing',  'str',      DEV,      {'hidden': True, 'private': not DEV, 'columnGroup': 'Files'}),
+		    ('path_root',      '',              'str',      True,     {'wordwrap': False, 'hidden': True,  'columnGroup': 'Files', 'showCellTooltip': True}),
+		    ('path_base',      'Path',          'str',      True,     {'wordwrap': True,  'hidden': False, 'columnGroup': 'Files', 'showCellTooltip': True}),
+		    ('path_movie',      'Movie',        'str',      True,     {'wordwrap': True,  'hidden': True,  'columnGroup': 'Files', 'showCellTooltip': True}),
+
+		    ('movie_date',      '',             'datetime', True,     {'wordwrap': True,  'hidden': True, 'columnGroup': 'Files',
+																	   'dataSetter': version_cell.dataSetter_date}),
+		    ('date_proxy',      '',             'str',      True,     {'wordwrap': True,  'hidden': True, 'columnGroup': 'Files',
+																	   'dataSetter': version_cell.dataSetter_date}),
+		    ('date_dnxhd',      '',             'str',      True,     {'wordwrap': True,  'hidden': True, 'columnGroup': 'Files',
+																	   'dataSetter': version_cell.dataSetter_date}),
+		    ('date_h264',       '',             'str',      True,     {'wordwrap': True,  'hidden': True, 'columnGroup': 'Files',
+																	   'dataSetter': version_cell.dataSetter_date}),
+		    ('has_fullres',     '',             'bool',     True,     {'wordwrap': True,  'hidden': True, 'columnGroup': 'Files'}),
+		    ('has_proxy',       '',             'bool',     True,     {'wordwrap': True,  'hidden': True, 'columnGroup': 'Files'}),
+		    ('has_dnxhd',       '',             'bool',     True,     {'wordwrap': True,  'hidden': True, 'columnGroup': 'Files'}),
+		    ('has_h264',        '',             'bool',     True,     {'wordwrap': True,  'hidden': True, 'columnGroup': 'Files'}),
+
+		    #('movie_outdated',  '',               'datetime',True,    {'wordwrap': True,  'hidden': False, 'columnGroup': 'Files', 'showCellTooltip': True}),
+		    ('has_movie',       'Has Movie (old)','bool',    False,    {'hidden': True, 'columnGroup': 'Files'}),
+
+		##v['has_movie'] = v['path_movie'] not in (None, '')
+		##v['has_fullres'] = v['path_movie'] != ''
+		##v['has_proxy'] = v['path_proxy'] != ''
+
 		    ('has_proxy',       'Has Jpg/Png',    'bool',    False,    {'hidden': True, 'columnGroup': 'Files'}),
 		    ('has_fullres',     'Has Exr',        'bool',    False,    {'hidden': True, 'columnGroup': 'Files'}),
 		    ('audio_offset',   '',                'int',    True,     {'wordwrap': True, 'hidden': True}),
@@ -139,6 +155,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			('dimensions'        , 'Plb w/h'         , 'str',       False, {'columnGroup': 'Playblast'}),
 			('maya_version'      , 'Plb mayaVersion' , 'float',     False, {'columnGroup': 'Playblast'}),
 			('maya_scene'        , 'Plb mayaScene'   , 'str',       False, {'columnGroup': 'Playblast'}),
+			('version_number'    , ''                , 'int',       True,  {}),
 		]
 		for col in _columns_config:
 			if isinstance(col, tuple) and col[-1].get('columnGroup')=='Playblast':

@@ -339,6 +339,7 @@ class Ui_Form(object):
 		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
 
 		self.formLayout_3 = QtGui.QFormLayout()
+		self.formLayout_3.setFieldGrowthPolicy(QtGui.QFormLayout.AllNonFixedFieldsGrow)
 		self.formLayout_3.setObjectName(_fromUtf8("formLayout_3"))
 
 		self.moviePathLabel = QtGui.QLabel(self.groupBox_2)
@@ -357,6 +358,32 @@ class Ui_Form(object):
 		self.w_movie_date.setButtonSymbols(QtGui.QAbstractSpinBox.NoButtons)
 		self.w_movie_date.setObjectName(_fromUtf8("w_movie_date"))
 		self.formLayout_3.setWidget(1, QtGui.QFormLayout.FieldRole, self.w_movie_date)
+
+		self.horizontalLayout_9 = QtGui.QHBoxLayout()
+		self.horizontalLayout_9.setObjectName(_fromUtf8("horizontalLayout_9"))
+
+		self.w_has_h264 = QtGui.QCheckBox(self.groupBox_2)
+		self.w_has_h264.setObjectName(_fromUtf8("w_has_h264"))
+		self.horizontalLayout_9.addWidget(self.w_has_h264)
+
+		self.w_date_h264 = QtGui.QDateTimeEdit(self.groupBox_2)
+		self.w_date_h264.setObjectName(_fromUtf8("w_date_h264"))
+		self.horizontalLayout_9.addWidget(self.w_date_h264)
+
+		spacerItem3 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_9.addItem(spacerItem3)
+
+		self.w_has_dnxhd = QtGui.QCheckBox(self.groupBox_2)
+		self.w_has_dnxhd.setObjectName(_fromUtf8("w_has_dnxhd"))
+		self.horizontalLayout_9.addWidget(self.w_has_dnxhd)
+
+		self.w_date_dnxhd = QtGui.QDateTimeEdit(self.groupBox_2)
+		self.w_date_dnxhd.setObjectName(_fromUtf8("w_date_dnxhd"))
+		self.horizontalLayout_9.addWidget(self.w_date_dnxhd)
+
+		spacerItem4 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_9.addItem(spacerItem4)
+		self.formLayout_3.setLayout(2, QtGui.QFormLayout.FieldRole, self.horizontalLayout_9)
 		self.verticalLayout.addLayout(self.formLayout_3)
 		self.verticalLayout_4.addWidget(self.groupBox_2)
 
@@ -411,8 +438,8 @@ class Ui_Form(object):
 		self.l_shortname_8.setObjectName(_fromUtf8("l_shortname_8"))
 		self.verticalLayout_11.addWidget(self.l_shortname_8)
 
-		spacerItem3 = QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout_11.addItem(spacerItem3)
+		spacerItem5 = QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_11.addItem(spacerItem5)
 		self.horizontalLayout_14.addLayout(self.verticalLayout_11)
 
 		self.w__render_passes = QtGui.QPlainTextEdit(self.groupBox_4)
@@ -434,8 +461,8 @@ class Ui_Form(object):
 		self.l_shortname_9.setObjectName(_fromUtf8("l_shortname_9"))
 		self.verticalLayout_13.addWidget(self.l_shortname_9)
 
-		spacerItem4 = QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout_13.addItem(spacerItem4)
+		spacerItem6 = QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_13.addItem(spacerItem6)
 		self.horizontalLayout_15.addLayout(self.verticalLayout_13)
 
 		self.w__filetypes = QtGui.QPlainTextEdit(self.groupBox_4)
@@ -445,17 +472,17 @@ class Ui_Form(object):
 		self.verticalLayout_7.addLayout(self.horizontalLayout_15)
 		self.verticalLayout_4.addWidget(self.groupBox_4)
 
-		spacerItem5 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout_4.addItem(spacerItem5)
-
-		spacerItem6 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout_4.addItem(spacerItem6)
-
 		spacerItem7 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
 		self.verticalLayout_4.addItem(spacerItem7)
 
 		spacerItem8 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
 		self.verticalLayout_4.addItem(spacerItem8)
+
+		spacerItem9 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_4.addItem(spacerItem9)
+
+		spacerItem10 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_4.addItem(spacerItem10)
 		self.tabWidget.addTab(self.tab, _fromUtf8(""))
 
 		self.tab_2 = QtGui.QWidget()
@@ -510,6 +537,8 @@ class Ui_Form(object):
 		self.groupBox_2.setTitle(_translate("Form", "Movie", None))
 		self.moviePathLabel.setText(_translate("Form", "Movie Path", None))
 		self.movieDateLabel.setText(_translate("Form", "Movie Date", None))
+		self.w_has_h264.setText(_translate("Form", "H264", None))
+		self.w_has_dnxhd.setText(_translate("Form", "DnxHD", None))
 		self.groupBox_4.setTitle(_translate("Form", "Files", None))
 		self.l_shortname.setText(_translate("Form", "Oldest", None))
 		self.xlb_2.setWhatsThis(_translate("Form", "single_entity_save", None))

@@ -62,7 +62,8 @@ class ToolBar(tb3.ToolBar,
 		qth.createSpacer(self.mainLayout, 10, 1, False)
 		self.addPlayButton(None, self.mainLayout, label='')
 		self.addPlaySelectedButton(None, self.mainLayout, label='')
-		self.addQuickPlayButton(None, self.mainLayout, label='')
+		if qshot._QUICKPLAY:
+			self.addQuickPlayButton(None, self.mainLayout, label='')
 
 		qth.createSpacer(self.mainLayout, 1, 1, False)
 		self.add_step_combo(None, self.mainLayout)
