@@ -113,7 +113,6 @@ class QClockWindow(QtGui.QMainWindow):
 		def dateChanged(x):
 			self.setDate(x.toPyDate())
 		self.ui.dateEdit.dateChanged.connect(dateChanged)
-		self.ui.dateEdit.setMinimumDate(date.today()-timedelta(days=31))
 		self.ui.dateEdit.setMaximumDate(date.today())
 		self.ui.submitButton.clicked.connect(self.submit)
 		self.ui.reloadButton.clicked.connect(self.reload)
@@ -180,7 +179,14 @@ class QClockWindow(QtGui.QMainWindow):
 		try:
 			syncer = ShitShakerSync(self._user['id'], self._date)
 		except Exception as err:
-			showTraceback(self, err, True)
+			if err.message=='Duplicate rows error':
+				msg = ("Failed to sync hours. This might be because you have duplicate"
+				       " rows for the same activity in Qore. Please go to the"
+				       " Qore web page and delete any extra rows there.")
+				QtGui.QMessageBox.critical(self, 'Sync Error', msg)
+				return
+			else:
+				showTraceback(self, err, True)
 
 		if not syncer.qs_hours:
 			QtGui.QMessageBox.information(self, 'Nada', 'Nothing to do here')

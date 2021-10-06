@@ -266,7 +266,8 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 	# GET IN/OUT
 
 	if (version['step'] == 'animatic' \
-	   and ((version['projectname'] in ('elias','knerten4','kutoppen', 'nsb_app_2017','solan')\
+	   and ((version['projectname'] in ('elias','knerten4','kutoppen',
+	                                    'nsb_app_2017','solan','heltsuper')\
 			or version['_filetypes'].lower() in ('mp4','mov','m4v','avi')))):
 		# With some versions we want to use the version frame numbers,
 		# not the shot frame numbers. Need a better system for deciding this
