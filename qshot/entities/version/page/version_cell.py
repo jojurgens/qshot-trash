@@ -287,8 +287,48 @@ def dataSetter_playblast(x, xx, xxx, rowDataX):
 		return data
 
 
+def dataSetter_date(x, xx, colConfigX, rowDataX):
+	value = rowDataX[colConfigX.code]
+	if value:
+		return {
+			'value': value,
+			'display': str(value),
+			'group': str(value).split(' ')[0],
+			'hello':'wdd1'
+		}
+	else:
+		return {
+			'value': None,
+			'display': '',
+			'hello':'wdd1b'
+		}
+
+	metadata = _extract_metadata(rowDataX)
+
+	if not metadata:
+		return qgrid_columns.EMPTY_CELL
+
+	col = colConfigX.code
+	if '.' in col:
+		x, y = col.split('.')
+		value = metadata.get(x, {}).get(y, None)
+	else:
+		value = metadata.get(col)
+
+	if value is None:
+		return qgrid_columns.EMPTY_CELL
+	else:
+		data = {k: value for k in ('value', 'edit', 'sort')}
+		data['display'] = str(value) if value is not None else ''
+		return data
+
+
 def dataSetter_versionMetaData(x, xx, colConfigX, rowDataX):
-	data = _extract_metadata(rowDataX)
+	try:
+		data = _extract_metadata(rowDataX['version'])
+	except:
+		data = _extract_metadata(rowDataX)
+
 	if not data:
 		return qgrid_columns.EMPTY_CELL
 	try:

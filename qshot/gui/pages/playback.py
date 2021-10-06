@@ -37,6 +37,9 @@ class PlaybackMixin(object):
 			if hasattr(bar, 'play_selected'):
 				bar.play_selected.connect(lambda: self.cmd_play(slectedOnly=True))
 
+			if hasattr(bar, 'quickPlay'):
+				bar.quickPlay.connect(lambda: self.cmd_play(quickPreview=True))
+
 			if hasattr(bar, 'export'):
 				qshot.RAISE_HELL('export command')
 				bar.export.connect(lambda: self.cmd_export(True))
@@ -91,11 +94,16 @@ class PlaybackMixin(object):
 			self.app18.show_warning('Could not find movie (%s)' % path)
 
 	def play(self, slectedOnly=False, step='', play_neighbors=False,
-			 play_animatic_hack=False, do_play=True, showBusyCursor=True,
-			 quickPreview=False):
+				 do_play=True, showBusyCursor=True,
+				 quickPreview=False, play_animatic_hack=False, ):
+		if quickPreview:
+			self.widget.signal_command.emit('_showPlayerPopup',
+											{'entities': self.selectedEntities()})
+			return
 		if play_animatic_hack:
 			self._play_animatic_hack()
 			return
+
 		self._log.debug('PLAY')
 		slected = self._pageSelectedEntities()
 		if self.page_type=='Task':
@@ -271,6 +279,15 @@ class PlaybackSettingsMenu(SettingsMenu):
 		                  checkable = True,
 		                  tooltip = _TIPS.rvpush_merge)
 
+		# rvpush_merge
+		self.createAction('QuickLoad', 'quickplay',
+		                  lambda x: self.setSettingsValue('quickplay', x),
+		                  #self._actionGroups['quickplay'],
+		                  checked = PLAYBACK['quickplay'],
+		                  checkable = True,
+		                  #tooltip = _TIPS.rvpush_merge
+						  )
+
 	# Matte settings - Stop motion only
 	def _actions_matte(self):
 		PLAYBACK = self._menuSettings()
@@ -414,13 +431,13 @@ class PlaybackSettingsMenu(SettingsMenu):
 		##	self._actions['rvpush_merge'].setEnabled(True)
 
 		#if options['rvpush']=='merge':
+		for ac in ('rvpush_new', 'rvpush_merge', 'rvpush_replace'):
+			self._actions[ac].setDisabled(options['quickplay'])
+
 		self._actions['rvpush_new'].setChecked(True)
 		self._actions['rvpush_merge'].setChecked(options['rvpush']=='merge')
 		self._actions['rvpush_replace'].setChecked(options['rvpush']=='set')
-##
-##			#self._actions['rvpush_new'].setChecked(options['rvpush']=='')
-##			#self._actions['rvpush_replace'].setChecked(options['rvpush']=='set')
-##			#self._actions['rvpush_merge'].setChecked(options['rvpush']=='merge')
+
 		self._actions['proxy'].setChecked(options['format']!='fullres')
 		self._actions['fullres'].setChecked(options['format']=='fullres')
 		self._actions['skip_omit'].setChecked(options.get('skip_omit') is True)
@@ -429,12 +446,10 @@ class PlaybackSettingsMenu(SettingsMenu):
 		self._actions['prioritize_mov'].setEnabled(options.get('format')=='proxy')
 
 
-
-
 class PlaybackButtons(object):
 	_log = logging.getLogger(__name__+'.PlaybackButtons')
 
-	def add_play_button(self, owner, layout, label='Play', w=25, h=20): # w 60
+	def addPlayButton(self, owner, layout, label='Play', w=25, h=20): # w 60
 		self.play_button = widgets.createIconButton(
 		                                       owner, layout, label,
 		                                       qicons2.film.play_darktheme,
@@ -444,8 +459,7 @@ class PlaybackButtons(object):
 		                                       tooltip = 'Play All in Rv (Control+Spacebar)')
 		return self.play_button
 
-
-	def add_play_selected_button(self, owner, layout, label='Play Selected', w=25, h=20):
+	def addPlaySelectedButton(self, owner, layout, label='Play Selected', w=25, h=20):
 		self.play_selected_button = widgets.createIconButton(
 		                                owner, layout, label,
 		                                qicons2.film.play_smallArrow_darktheme,
@@ -453,6 +467,16 @@ class PlaybackButtons(object):
 		                                objectName = self.objectName()+'/playSelectedButton',
 		                                tooltip = 'Play Selected in Rv (Spacebar)')
 		return self.play_selected_button
+
+
+	def addQuickPlayButton(self, owner, layout, label='QuickPlay', w=25, h=20):
+		command = lambda *x: self.signal_command.emit ('_showPlayerPopup',
+													   {'entities': self.page.selectedEntities()})
+		self.quickPlayButton = widgets.createIconButton(owner, layout, 'Q', None, command,
+		                                objectName = self.objectName()+'/quickPlayButton',
+		                                tooltip = 'Play Selected in VLC popup window (Shotcut: Q)',
+										width=w, height=h, flat=False)
+		return self.quickPlayButton
 
 
 class PlaybackStepCombo(QtGui.QComboBox):

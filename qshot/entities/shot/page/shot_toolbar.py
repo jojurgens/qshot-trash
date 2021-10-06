@@ -20,6 +20,7 @@ class ToolBar(tb3.ToolBar,
 
 	play          = QtCore.Signal()
 	play_selected = QtCore.Signal()
+	quickPlay     = QtCore.Signal()
 	set_playback_option = QtCore.Signal(str, str)
 
 	_log = loggers.getLogger(__name__+'.ToolBar')
@@ -59,8 +60,10 @@ class ToolBar(tb3.ToolBar,
 		projectname = self.config_page['project']['code']
 
 		qth.createSpacer(self.mainLayout, 10, 1, False)
-		self.add_play_button(None, self.mainLayout, label='')
-		self.add_play_selected_button(None, self.mainLayout, label='')
+		self.addPlayButton(None, self.mainLayout, label='')
+		self.addPlaySelectedButton(None, self.mainLayout, label='')
+		if qshot._QUICKPLAY:
+			self.addQuickPlayButton(None, self.mainLayout, label='')
 
 		qth.createSpacer(self.mainLayout, 1, 1, False)
 		self.add_step_combo(None, self.mainLayout)

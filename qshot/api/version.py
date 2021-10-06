@@ -98,7 +98,7 @@ def create_version(project, shot, step, layer='main', filepath='',
 	return version
 
 def add_movie_to_version(version, filepath, metadata=None, update_version=True,
-						 overwrite_metadata=False, commit=True):
+						 overwrite_metadata=False, commit=True, echo=False):
 	filepath = Path(filepath)
 	filetypes = (version._filetypes or '').split(',')
 	filetypes.append(filepath.ext2)

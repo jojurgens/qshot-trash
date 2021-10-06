@@ -1702,7 +1702,7 @@ class PlayItem(_b.EntityBase, DeclarativeBase,
                _b.SequenceLink_mixin,
                _b.ShotLink_mixin,
                _b.Thumbnail_mixin):
-	__tablename__ =  cap('PlayItem')
+	__tablename__ =  'PlayItem'
 
 	link_type    = sq.Column(sq.String(32))
 
@@ -1717,6 +1717,7 @@ class PlayItem(_b.EntityBase, DeclarativeBase,
 	audio        = sq.Column(sq.String(256))
 	audio_offset = sq.Column(sq.Integer, default=0)
 	data         = sq.Column(sq.String(9999), default='', info={'no_events': True})
+	comment      = sq.Column(sq.Text)
 
 
 class CutItem(_b.EntityBase, DeclarativeBase,

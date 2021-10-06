@@ -3,6 +3,16 @@ qshot
 
 Now with new and better bugs
 
+Qshot 3.4.7
+----------------------
+
+  Basic Playlist beta
+  QuickPlay beta
+  Cleanup version columns - added bunch of mov and imgseq metadata columns
+  Fixed Rv Compare Selected
+  Ugly Hackfix playing versions when path_base is mov (frame range error)
+
+
 Qshot 3.4.6
 ----------------------
 

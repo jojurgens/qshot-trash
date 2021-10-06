@@ -472,6 +472,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		self._hotkeyActions = [
 		    ('Ctrl+Space', lambda: self.cmd_play(),     'Play all in Rv'),
 		    ('Space',      lambda: self.cmd_play(True), 'Play selected in Rv'),
+		    ('Q',          lambda: self.cmd_play(quickPreview=True), 'Play single shot/version in DJV'),
 
 		    ('`',      lambda: self._hideThings(),   'Toggle showing bottom and right panels'),
 		    ('|',      lambda: self._hideThings(),   'Toggle showing bottom and right panels'), # same as ` on Norwegian keyboards
@@ -774,11 +775,34 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		elif what=='runGalleryTest':
 			import qshot.gui._qt_tests as qttests
 			qttests.runGalleryTest(self)
+		elif what=='_showPlayerPopup':
+			self._showPlayerPopup(args['entities'])
 		else:
 			self.app.execute_command(what, args)
 
 	def _debug_info(self):
 		return self.pageManager.currentPage()._debug_info()
+
+	def _showPlayerPopup(self, entity):
+		import qshot.projectpaths.version_path as vp
+		try:
+			moviepath = vp._mov_path_for_entity(entity, check_exists=False)
+		except:
+			moviepath = vp._mov_path_for_entity(entity, check_exists=False,
+												forceHack=True)
+
+		if not moviepath:
+			self.showPopupThing('Could not find movie', 2000)
+			return
+
+		if not getattr(self, 'quickPlayDialog', None):
+			from qshot.qt.mediaviewer.vlc import quickplay
+			self.quickPlayDialog = quickplay.PopupPlayer(self.window(), self.app)
+			self.quickPlayDialog.closed.connect(
+				lambda: self.__dict__.pop('quickPlayDialog'))
+
+		self.quickPlayDialog.setMovie(moviepath)
+		self.quickPlayDialog.show()
 
 
 class PageLoader(object):

@@ -59,12 +59,21 @@ def submit_denoise(widget, versions, five_k=False, force=False):
 
 
 def rv_compare(widget, what):
+	import qshot.projectpaths.version_path as vp
 	slected = widget.selectedEntities()
 	from qshot.sql.model import Version
 	versions = Version.find(Version.id.in_([x['id'] for x in slected]))
+
+	path1 = vp.extract_path(versions[0], check_exists=True, movie=False)
+	if not path1:
+		path1 = vp.extract_path(versions[0], check_exists=True, movie=True)
+	path2 = vp.extract_path(versions[1], check_exists=True, movie=False)
+	if not path2:
+		path2 = vp.extract_path(versions[1], check_exists=True, movie=True)
+
 	import subprocess
 	command = (r'"C:\qvisten_pipeline\programfiles\rv\bin\rv.exe"  '
-               '"%s" "%s" -wipe') % (versions[0].pathXX(), versions[1].pathXX())
+               '"%s" "%s" -wipe') % (path1, path2)
 	print(command)
 	subprocess.Popen(command)
 

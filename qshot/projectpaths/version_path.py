@@ -34,6 +34,7 @@ def extract_path(version, fullres=False, movie=None,
 	## deal with this by checking the metadata that Maya will have saved to the version in caeses where the
 	if (version['step'] in ('layout', 'block', 'anim', 'previz')
 		and movie is None
+		and version['path_movie']
 		and ('mov' in version['_filetypes'] or 'mp4' in version['_filetypes'])):
 		movie = True
 
@@ -48,7 +49,8 @@ def extract_path(version, fullres=False, movie=None,
 		if not version['path_base']:
 			return (_Path(''), '') if splitroot else _Path('')
 		path = version['path_base']
-
+	if not path:
+		raise Exception('path is none')
 	root = os.path.normpath(root).replace('\\', '/')
 	path = os.path.normpath(path).replace('\\', '/')
 
@@ -131,6 +133,47 @@ def movie_path(version, subdir=''):
 					 subdir = subdir,
 					 version = version.code)
 	return _Path(path)
+
+
+def _mov_path_for_entity(entity, check_exists=False, forceHack=False):
+	if isinstance(entity, (list, tuple)):
+		entity = entity[0]
+	if forceHack:
+		if entity['entity_type']=='Version':
+			path = ('{projectdir}/movies/shots/{step}/{seq}/dnxhd/{code}.mov'
+					.format(projectdir=entity['project']['path_root'],
+							seq=entity['shotname'].split('_')[0],
+							**entity))
+		elif entity['entity_type'] == 'PlayItem':
+			path = ('{projectdir}/movies/shots/{step}/{seq}/dnxhd/{code}.mov'
+					.format(projectdir=entity['project']['path_root'],
+							seq=entity['version']['shotname'].split('_')[0],
+							**entity['version']))
+			if not os.path.exists(path):
+				path = path.replace('dnxhd', 'maya')
+			return path
+		else:
+			path = ('{projectdir}/movies/shots/{step}/{seqname}/dnxhd/{code}.mov'
+					.format(projectdir=entity['project']['path_root'],
+							seqname=entity['seqname'],
+							step=entity['version_latest']['step'],
+							code=entity['version_latest']['code']))
+		return _Path(path)
+
+	path = None
+	if entity['entity_type']=='PlayItem':
+		return _mov_path_for_entity(entity, forceHack=True)
+	if entity['entity_type']=='Movie':
+		path = entity['path_base']
+	elif entity['entity_type']=='Shot':
+		if entity['version_latest'] == 'deferred_load':
+			return '' # show message
+		else:
+			path = get_path(entity['version_latest'], movie=True)
+	elif entity['entity_type']=='Version':
+		path = get_path(entity, movie=True)
+	return path
+
 
 def _mov_is_newer(version):
 	"""
