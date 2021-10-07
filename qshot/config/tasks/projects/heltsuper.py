@@ -36,25 +36,11 @@ PIPELINE_STEPS = _(
                           'preview',
                           'render',
                           'comp'
-                         ],
-              Sequence = ['editorial',
-                          'animatic',
-                          'layout',
-                          'block',
-                          'anim',
-                          'cache_anim',
-                          'assetsim',
-                          'vfx',
-                          'light',
-                          'render',
-                          'comp'
-                         ],
+                         ]
               ),
     status = _(Task = _())
     )
 _seqsteps = PIPELINE_STEPS.steps.Sequence = PIPELINE_STEPS.steps.Shot[:]
-for _st in ('editorial',):
-    _seqsteps.pop(_seqsteps.index(_st))
 
 
 STATUS_ASSET = ['wtg',   # Not Ready
