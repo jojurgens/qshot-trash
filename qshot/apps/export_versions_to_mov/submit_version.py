@@ -161,6 +161,11 @@ def submit(version, moviepath='', manager='deadline', batchname=None,
 	sourcepath =  os.path.normpath(imgseqpath) % v.source_in
 	outpath = Path(moviepath or vp.movie_path(v, 'dnxhd'))
 	audio, audio_offset = _get_audio(v)
+	if run_qshot_job:
+		import qshot.apps.export_versions_to_mov.cmd_update_qshot2 as cmd
+		cmd.update_version(version, os.path.normpath(outpath).replace('dnxhd', '%s'))
+
+		return
 
 	print('-'*100)
 	print('%s (%i-%i) - %s\n%s' % (v.code, v.source_in, v.source_out, v.newest, sourcepath))
@@ -255,13 +260,14 @@ def run(project, steps=None, seqs='', shots='', versions='',
 	if not versions:
 		return
 
-	if ignore_filters: # mutiually exlusice with checking date or exists, but fuckit for now
+	if ignore_filters or run_qshot_job: # mutiually exlusice with checking date or exists, but fuckit for now
 		submit_versions = versions
 	else:
 		# Filter out versions that are too short or long, don't have any
 		# image sequence or movie is newer than image sequence
 		submit_versions = filter_versions(versions, minimum_length, maximum_length, overwrite)
 
+	print('Submit jobs for %i versions' % len(submit_versions))
 	all_jobs = []
 	if submit_versions:
 		if not batch_name:
@@ -336,12 +342,6 @@ def _argparse():
 	pr.add_argument('-overwrite',
 					action='store_true',
 					help="Overwrite existing movies - even if they're up to date")
-	#pr.add_argument('-check_exists',
-	#				action='store_true',
-	#				help="Check if mov exists on disk")
-	#pr.add_argument('-check_date',
-	#				action='store_true',
-	#				help="Check mov is older than ing seq - temp hack")
 	pr.add_argument('-batch_suffix', type=str, default='',
 					help='Added to automatic Deadline batch name')
 	pr.add_argument('-batch_name', type=str, default='',
