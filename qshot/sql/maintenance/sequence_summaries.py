@@ -14,7 +14,7 @@ import qshot.sql.events
 from qshot import api
 
 def assets_timeofday(projectname):
-	no_ebents = qshot.sql.events.NO_EVENTS2
+	no_events = qshot.sql.events.NO_EVENTS2
 	qshot.sql.events.NO_EVENTS2 = True
 
 	seqs = Sequence.find(Sequence.projectname==projectname)
@@ -54,10 +54,10 @@ def assets_timeofday(projectname):
 		seq[column] = new_value
 
 	seq.commit()
-	qshot.sql.events.NO_EVENTS2 = False
+	qshot.sql.events.NO_EVENTS2 = no_events
 
 def shotnames_shotlengths(projectname, commit=True, events=False):
-	no_ebents = qshot.sql.events.NO_EVENTS2
+	no_events = qshot.sql.events.NO_EVENTS2
 	qshot.sql.events.NO_EVENTS2 = True
 
 	seqs = m.Sequence.find(m.Sequence.projectname==projectname,

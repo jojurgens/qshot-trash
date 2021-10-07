@@ -102,7 +102,7 @@ class ConfigMenu(QtGui.QMenu):
 		self.addMenu(schedule)
 		self.addMenu(history)
 		self.addSeparator()
-
+		self._maintenanceMenu()
 		##fontMenu = FontSizeMenu(self)
 		##fontMenu.signal_setFontSize.connect(
 		##    lambda x: self.signal_command.emit('setFontSize', x))
@@ -136,6 +136,24 @@ class ConfigMenu(QtGui.QMenu):
 	                qicons.film.clapper_blue)
 		if CONFIG.debug['show_menu_labels']:
 			qth.makeAction(self, 'm-9731')
+
+	def _maintenanceMenu(self):
+		maintenance = QtGui.QMenu(self)
+		self.addMenu(maintenance)
+		maintenance.setTitle('Maintenance')
+		maintenance.setTearOffEnabled(True)
+
+		qth.makeAction2(maintenance, 'Update Sequence Tasks...',
+						lambda x: acrun.maintenance('sequence_task_status'),
+						icon=qicons.icons.command_prompt_16)
+
+		qth.makeAction2(maintenance, 'Update Sequence shot count, assets...',
+						lambda x: acrun.maintenance('sequence_summaries'),
+						icon=qicons.icons.command_prompt_16)
+
+		qth.makeAction2(maintenance, 'Update Sequence thumbnails...',
+						lambda x: acrun.maintenance('sequence_set_thumbnail'),
+						icon=qicons.icons.command_prompt_16)
 
 	def _emit_restore_defaults(self):
 		self._log.debug('')
