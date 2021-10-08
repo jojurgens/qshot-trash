@@ -62,7 +62,7 @@ class ToolBar(tb3.ToolBar,
 		qth.createSpacer(self.mainLayout, 10, 1, False)
 		self.addPlayButton(None, self.mainLayout, label='')
 		self.addPlaySelectedButton(None, self.mainLayout, label='')
-		if qshot._QUICKPLAY:
+		if qshot._QUICKPLAY and self.page_type in ('Shot', 'Versoon'):
 			self.addQuickPlayButton(None, self.mainLayout, label='')
 
 		qth.createSpacer(self.mainLayout, 1, 1, False)

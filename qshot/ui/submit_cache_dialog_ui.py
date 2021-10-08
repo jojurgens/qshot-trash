@@ -65,6 +65,7 @@ class Ui_Dialog(object):
 		self.w_qcache_version.addItem(_fromUtf8(""))
 		self.w_qcache_version.addItem(_fromUtf8(""))
 		self.w_qcache_version.addItem(_fromUtf8(""))
+		self.w_qcache_version.addItem(_fromUtf8(""))
 		self.horizontalLayout_3.addWidget(self.w_qcache_version)
 		self.horizontalLayout.addLayout(self.horizontalLayout_3)
 
@@ -96,7 +97,7 @@ class Ui_Dialog(object):
 		self.verticalLayout.addLayout(self.horizontalLayout)
 
 		self.retranslateUi(Dialog)
-		self.w_qcache_version.setCurrentIndex(1)
+		self.w_qcache_version.setCurrentIndex(2)
 		QtCore.QObject.connect(self.buttonBox, QtCore.SIGNAL(_fromUtf8("accepted()")), Dialog.accept)
 		QtCore.QObject.connect(self.buttonBox, QtCore.SIGNAL(_fromUtf8("rejected()")), Dialog.reject)
 		QtCore.QMetaObject.connectSlotsByName(Dialog)
@@ -111,6 +112,7 @@ class Ui_Dialog(object):
 		self.w_qcache_version.setItemText(0, _translate("Dialog", "1.7.6", None))
 		self.w_qcache_version.setItemText(1, _translate("Dialog", "1.8.0", None))
 		self.w_qcache_version.setItemText(2, _translate("Dialog", "1.8.1", None))
+		self.w_qcache_version.setItemText(3, _translate("Dialog", "1.8.2", None))
 		self.w_runup.setText(_translate("Dialog", "Manual RunUp", None))
 		self.w_groom.setText(_translate("Dialog", "Groom", None))
 		self.w_cache.setText(_translate("Dialog", "Cache", None))
