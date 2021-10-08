@@ -50,6 +50,11 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 								tooltip = qhelp.shot_load_all_shots_in_seq)
 				self.addSeparator()
 
+			self.makeAction("Play Sequence",
+			                lambda: self.signal_command.emit('play', {'play_all_shots_in_sequence': True}),
+			                icon = qicons.film.play_smallArrow_darktheme,
+			                enabled = len(self.selectedEntities())==1)
+
 			self.makeAction("Play with Neighbor Shots",
 			                lambda: self.signal_command.emit('play', {'play_neighbors': True}),
 			                icon = qicons.film.play_smallArrow_darktheme,

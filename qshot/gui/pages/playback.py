@@ -94,7 +94,7 @@ class PlaybackMixin(object):
 			self.app18.show_warning('Could not find movie (%s)' % path)
 
 	def play(self, slectedOnly=False, step='', play_neighbors=False,
-				 do_play=True, showBusyCursor=True,
+				 do_play=True, showBusyCursor=True, play_all_shots_in_sequence=False,
 				 quickPreview=False, play_animatic_hack=False, ):
 		if quickPreview:
 			self.widget.signal_command.emit('_showPlayerPopup',
@@ -120,6 +120,11 @@ class PlaybackMixin(object):
 		if slectedOnly and not self._pageSelectedEntities():
 			self.showAppMessage('warn', 'Rv Playback', 'Nothing selected')
 			return
+
+		if play_all_shots_in_sequence:
+			import qshot.actions.playback as pl
+			rrv = pl.play_shots_in_sequence(self, self.selectedEntities()[0])
+			return rrv
 
 		if play_neighbors:
 			entities = self._pageSelectedEntities()
