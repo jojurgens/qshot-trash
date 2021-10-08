@@ -48,7 +48,9 @@ class ToolBar(shot_toolbar.ToolBar):
 							  clicked = lambda x: self.signal_command.emit('deletePlaylist', {}),
 							  )#parentLayout=self.mainLayout)
 		self.mainLayout.addWidget(butt)
-		self.mainLayout.addWidget(qtw.Label('  '))
+		self.mainLayout.addWidget(qtw.Label(('   Drag and drop shots or version\n'
+											'   from another Qshot to add stuff to a playlist'),
+											styleSheet='color:yellow'))
 
 
 	def create(self):

@@ -164,4 +164,4 @@ TASK_OLDREMAIN = 'remaining'
 TASK_WORKED = 'worked_total_days'
 TASK_REMAIN = 'remain_total_days'
 
-QGRID_UPDATEROWS = 'dev' in __file__
+QGRID_UPDATEROWS = True
