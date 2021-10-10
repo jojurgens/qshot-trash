@@ -199,10 +199,14 @@ class PlaybackSettingsMenu(SettingsMenu):
 			self._actions_matte()
 
 		self.addSeparator()
-		self._actions_handles()
+		##self._actions_handles()
 		self.addSeparator()
 
 		# audio
+		self.createAction('Play with Handles', 'play_handles',
+		                  lambda x: self.setSettingsValue('play_handles', x),
+		                  tooltip=_TIPS.skip_omit,
+		                  checked = settings['play_handles'])
 		self.createAction('Skip Omitted', 'skip_omit',
 		                  lambda x: self.setSettingsValue('skip_omit', x),
 		                  tooltip=_TIPS.skip_omit,
@@ -218,6 +222,8 @@ class PlaybackSettingsMenu(SettingsMenu):
 		                  tooltip =_TIPS.show_selected_step_only,
 		                  checked = settings.get(c.show_selected_step_only, False))
 
+	# The old handles system. Depreacted
+	"""
 	def _actions_handles(self):
 		self._actionGroups['range'] = QtGui.QActionGroup(self, enabled=True)
 		self._actionGroups['range'].setExclusive(True)
@@ -249,7 +255,7 @@ class PlaybackSettingsMenu(SettingsMenu):
 			#                  self.setHandles,
 			#                  checkable = False,
 			#                  tooltip='Set number of handle frames to play')
-
+	"""
 	def _actions_rvpush(self):
 		PLAYBACK = self._menuSettings()
 		self._actionGroups['rvpush'] = QtGui.QActionGroup(self, enabled=True)

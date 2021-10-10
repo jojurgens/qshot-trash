@@ -264,6 +264,7 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 
 	# -------------------------------------------------------------------------
 	# GET IN/OUT
+	FRAMERANGE_2021 = version.get('blast_version')==1
 
 	if (version['step'] == 'animatic' \
 	   and ((version['projectname'] in ('elias','knerten4','kutoppen',
@@ -276,6 +277,7 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 		audio_offset = _AudioOffset(0, 'animatic-hack')
 		cut_in, cut_out = (_FrameNumber(version['source_in'], 'version.source_in (animatic or mov)'),
 						   _FrameNumber(version['source_out'], 'version.source_out (animatic or mov)'))
+		FRAMERANGE_2021 = False
 
 	elif (version['projectname']==qshot.KARDEMOMMEBY and version['step'] == 'shoot'
 		  or version['projectname']=='solan' # hack for Todor, december 2016
@@ -285,6 +287,7 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 		cut_in, cut_out = (_FrameNumber(version['source_in'], 'version.source_in'),
 						   _FrameNumber(version['source_out'], 'version.source_out'))
 		no_handles = True
+		FRAMERANGE_2021 = False
 
 	else:
 		if version['_filetypes']:
@@ -299,9 +302,10 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 			         or version['path_base'].lower().endswith('mov'))):
 				cut_in, cut_out = (_FrameNumber(0, 'silly mov hack shit - start'),
 				                   _FrameNumber(version['length'], 'silly mov hack shit - end'))
+				FRAMERANGE_2021 = False
 			else:
 				cut_in, cut_out = (_FrameNumber(e['cut_in'], 'Shot.cut_in'),
-					       _FrameNumber(e['cut_out'], 'Shot.cut_out'))
+				                   _FrameNumber(e['cut_out'], 'Shot.cut_out'))
 
 	# -------------------------------------------------------------------------
 
@@ -316,6 +320,7 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 		paths = tpaths.get_paths(**takedata)
 		source = paths['frame_hq'].replace('.%s', '.jpg')
 		source = _SourcePath(source, '_add_shot > shoot')
+		FRAMERANGE_2021 = False
 
 	elif OPTIONS['format']=='fullres':
 		source = _SourcePath(version['path_fullres'], '_add_shot > fullres')
@@ -339,11 +344,13 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 				play_movie = True
 				cut_in, cut_out = (_FrameNumber(0, 'zero with head'),
 				                   _FrameNumber(version['length'], 'version length with tail, o my'))
+				FRAMERANGE_2021 = False
 
 		else:
 			source = _SourcePath(version['path_proxy'], '_add_shot > path_proxy')
 
 	if source.endswith('mov'):
+		FRAMERANGE_2021 = False
 		audio = _AudioOffset(0, 'Deleted fucking audio fuck fuck fuck')
 		audio_offset = _AudioOffset(0, 'Deleted fucking audio offset fuck fuck fuck')
 	elif OPTIONS['audio_offset'] and not play_movie:
@@ -352,23 +359,28 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 									 audio_offset._hello + 'apply offset')
 
 	# -------------------------------------------------------------------------
-	# APPLY HANDLES
-	if (not no_handles
-		and not (version['projectname']=='knerten5'
-				 and version['step'] in ('shoot', 'track', 'layout'))):
+	# APPLY HANDLES AND AUDIO REFACTOR 2021. This will replace everything else pretty soon
 
-		w_handles = \
-			_set_handles(e, version, OPTIONS,
-						 cut_in, cut_out, version['head'], version['tail'],
-						 #e['play_in'], e['play_out'],
-						 audio_offset,
-						 single_cut = len(entities)==1)
-		if w_handles[0] != cut_in:
-			cut_in = w_handles[0]
-		if w_handles[1] != cut_out:
-			cut_out = w_handles[1]
-		if w_handles[2] != audio_offset:
-			audio_offset = w_handles[2]
+	# APPLY HANDLES
+	if FRAMERANGE_2021:
+		cut_in, cut_out, audio, audio_offset, meta = _shot_playback_range_2021(e, version, OPTIONS)
+	else:
+		if (not no_handles
+			and not (version['projectname']=='knerten5'
+			         and version['step'] in ('shoot', 'track', 'layout'))):
+
+			w_handles = \
+				_old_set_handles(e, version, OPTIONS,
+				             cut_in, cut_out, version['head'], version['tail'],
+				             #e['play_in'], e['play_out'],
+				             audio_offset,
+				             single_cut = len(entities)==1)
+			if w_handles[0] != cut_in:
+				cut_in = w_handles[0]
+			if w_handles[1] != cut_out:
+				cut_out = w_handles[1]
+			if w_handles[2] != audio_offset:
+				audio_offset = w_handles[2]
 	# -------------------------------------------------------------------------
 
 	playback_shots.append({
@@ -394,6 +406,31 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 		})
 
 	playback_shots[-1]
+
+
+def _shot_playback_range_2021(shot, version, options, **swallow):
+	meta = {'handles': options['play_handles']}
+
+	meta['shot_in'],        meta['shot_out']             = shot['cut_in'],         shot['cut_out']
+	meta['version_in'],     meta['version_out']          = version['source_in'],   version['source_out']
+	meta['shot_audio'],     meta['shot_audio_offset']    = shot['audio'],          shot['audio_offset']
+	meta['version_audio'],  meta['version_audio_offset'] = shot['audio'],          shot['audio_offset']
+	meta['head'],           meta['tail']                 = version['head'],        version['tail']
+
+	if meta['handles']: # deprecated playrange 'all'
+		comment = 'with handles'
+		cut_in       = _FrameNumber(meta['shot_in'] - meta['head'], comment)
+		cut_out      = _FrameNumber(meta['shot_out'] + meta['tail'], comment)
+		audio        = _AudioPath(meta['shot_audio'], comment)
+		audio_offset = _AudioOffset(meta['shot_audio_offset'] - meta['head'] - 1, comment)
+	else:
+		comment = 'no handles'
+		cut_in       = _FrameNumber(meta['shot_in'], comment)
+		cut_out      = _FrameNumber(meta['shot_out'], comment)
+		audio        = _AudioPath(meta['shot_audio'], comment)
+		audio_offset = _AudioOffset(meta['shot_audio_offset'] - meta['head'], comment)
+
+	return cut_in, cut_out, audio, audio_offset, meta
 
 def _add_version(playback_shots, version, OPTIONS):
 	source, audio, audio_offset_frames = None, None, 0
@@ -689,10 +726,10 @@ def _set_fps(cut, rv_options):
 		cut['fps'] = constants.FPS_24
 
 
-def _set_handles(shot, version, options,
+def _old_set_handles(shot, version, options,
                  cut_in, cut_out, head, tail, # play_in, play_oute
                  audio_offset, single_cut=False):
-	##print(("_set_handles({shot[code]}, {version[code]}, "
+	##print(("_old_set_handles({shot[code]}, {version[code]}, "
 	##       #" {{'playback_range': {options[playback_range]}, 'handle_length': {options[handle_length]} -- }},"
 	##       " options, cut_in={cut_in}, cut_out={cut_out}, play_in={play_in}, play_out={play_out},"
 	##       " audio_offset={audio_offset}, single_cut={single_cut})\n"
@@ -702,19 +739,19 @@ def _set_handles(shot, version, options,
 	play_range = options['playback_range'].get(projectname)
 
 	if projectname in ('solan2','solan3','hakkebakke'): # dbconfig
-		return _set_handles_sm(play_range, single_cut, version, audio_offset)
+		return _old_set_handles_sm(play_range, single_cut, version, audio_offset)
 
 	if play_range == 'all':
 		play_range == 'cut' # fuck off
 		#head = cut_in - version['source_in']
 		#cut_in, cut_out = (_FrameNumber(version['source_in'], 'poww39ud'),
 		#				   _FrameNumber(version['source_out'], 'w39w228'))
-		#audio_offset -= _AudioOffset(head, '_set_handles 2 (all)')
+		#audio_offset -= _AudioOffset(head, '_old_set_handles 2 (all)')
 
 	if play_range == 'handles':
 		if (head, tail) != (None, None):
 			# New style 2021: Handles are explicitely stored on version
-			audio_offset = _AudioOffset(audio_offset - head, '_set_handles (handles')
+			audio_offset = _AudioOffset(audio_offset - head, '_old_set_handles (handles')
 			cut_in = _FrameNumber(cut_in, 'w8disjdh')
 			cut_out += _FrameNumber(cut_out, '2309sd18')
 		else:
@@ -724,7 +761,7 @@ def _set_handles(shot, version, options,
 				handles = options['handle_length']['default']
 
 			audio_offset -= cut_in - version['source_in'] # i THINK this works
-			audio_offset = _AudioOffset(audio_offset, '_set_handles (handles, old style)')
+			audio_offset = _AudioOffset(audio_offset, '_old_set_handles (handles, old style)')
 			cut_in = _FrameNumber(cut_in - 2, 'w8disjdh')
 			cut_out = _FrameNumber(cut_out + handles[1], '2309sd18')
 	else:
@@ -736,7 +773,7 @@ def _set_handles(shot, version, options,
 			# Offset audio when version has different frame range than shot
 			head = cut_in - version['source_in']
 			#audio_offset -= (cut_in - version['source_in'])
-			audio_offset = _AudioOffset(audio_offset - head, '_set_handles (in/out)')
+			audio_offset = _AudioOffset(audio_offset - head, '_old_set_handles (in/out)')
 		elif head:
 			cut_in  = _FrameNumber(cut_in + head + 1, 'no head')
 			cut_out = _FrameNumber(cut_out - tail, 'no tail')
@@ -747,7 +784,7 @@ def _set_handles(shot, version, options,
 ##	print '     diff:', cut_in-orig_cut_in, cut_out-orig_cut_out, orig_audio_offset-audio_offset
 	return cut_in, cut_out, audio_offset
 
-def _set_handles_sm(play_range, single_cut, version, audio_offset):
+def _old_set_handles_sm(play_range, single_cut, version, audio_offset):
 	# stop motion playback hack
 	if play_range == 'handles':
 		# screw handles - it's just a 4+4 frame diff with whole range,
@@ -758,7 +795,7 @@ def _set_handles_sm(play_range, single_cut, version, audio_offset):
 		cut_in, cut_out = (_FrameNumber(version['source_in'], 'slkslkd'),
 						   _FrameNumber(version['source_out'], 'ow3isd'))
 		if audio_offset == 10:
-			audio_offset = _AudioOffset(0, '_set_handles 1')
+			audio_offset = _AudioOffset(0, '_old_set_handles 1')
 
 	elif version['step']!='animatic':
 		##if play_in:

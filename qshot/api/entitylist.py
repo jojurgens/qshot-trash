@@ -486,7 +486,7 @@ class VersionList(EntityList):
 	def _add_more_data(self, row):
 		data = {
 			'entity_type': self.entity_type,
-			'nissedildo': True,
+			'hello': 'VersionList._add_more_data',
 			#'errors' = _vmodel._extract_error_list(row)
 			}
 

@@ -253,7 +253,7 @@ class QshotPreferences(qshot.core.preferences.Preferences):
 	            'take_version':     '1k',
 	            'matte':            (None,None),
 	            'playback_range':   {},
-
+				'play_handles':     False,
 	            'hEllO':            'QshotPreferences.playPrefs',
 	            'filter_steps':     None,
 	            'filter_step_groups':{

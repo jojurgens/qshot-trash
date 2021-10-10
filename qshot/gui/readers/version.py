@@ -43,6 +43,9 @@ LOAD_COLUMNS = {
                  'Version.source_out',
                  'Version.head',
                  'Version.tail',
+                 'Version.audio',
+                 'Version.audio_offset',
+                 'Version.blast_version'
                  ]
     }
 }
@@ -462,7 +465,7 @@ def _find_play_cut_items(entity_type,
 		item['cut_duration'] = item['duration']
 		item['version'] = versions.get(item['version_id'])
 		if item['version']:
-			for k in  ['code', 'layer', 'length', 'master', 'movie_path', 'name', 'newest', 'oldest',
+			for k in  ['code', 'layer', 'length', 'master', 'path_movie', 'name', 'newest', 'oldest',
 			           'path_base', 'path_fullres', 'path_proxy', 'path_root',
 			           'rotate', 'size', 'source_in', 'source_out', 'status', 'step', 'tagstr']:
 				if item['version'][k] and k in ('audio', 'path_base', 'path_root',
@@ -470,6 +473,12 @@ def _find_play_cut_items(entity_type,
 					item['Version.'+k] = item['version'][k].replace('\\', '/').replace('N:/sabeltann/','')
 				else:
 					item['Version.'+k] = item['version'][k]
+		else:
+			for k in ['code', 'layer', 'length', 'master', 'path_movie', 'name', 'newest', 'oldest',
+					  'path_base', 'path_fullres', 'path_proxy', 'path_root',
+					  'rotate', 'size', 'source_in', 'source_out', 'status', 'step', 'tagstr']:
+				item['Version.'+k] = ''
+
 
 	import reader2
 	shotlist = [{'id': x['shot_id'], 'projectname': x['projectname'],
