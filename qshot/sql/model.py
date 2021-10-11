@@ -2209,6 +2209,12 @@ class SchemaColumnDefault(Base, DeclarativeBase, _b.ProjectLink_mixin):
 
 class Qa_activities(Base, DeclarativeBase):
 	__tablename__ = 'Qa_activities'
+	"""
+	ALTER TABLE `qshot4`.`qa_activities` ADD COLUMN `qs_projectname` VARCHAR(123) NULL AFTER `payment_type`;
+	ALTER TABLE `qshot4`.`qa_activities` ADD COLUMN `fm_projectname` VARCHAR(123) NULL AFTER `qs_projectname`;
+	ALTER TABLE `qshot4`.`qa_activities` ADD COLUMN `fm` INT(11) NULL AFTER `fm_projectname`;
+	ALTER TABLE `qshot4`.`qa_activities` ADD COLUMN `code` VARCHAR(666) NULL AFTER `fm`;
+	"""
 
 	id                  = sq.Column(sq.Integer, primary_key=True)
 	fm                  = sq.Column(sq.Integer)
@@ -2238,6 +2244,13 @@ class Qa_activities(Base, DeclarativeBase):
 
 class Qa_hours(Base, DeclarativeBase):
 	__tablename__ = 'Qa_hours'
+	"""
+	ALTER TABLE `qshot4`.`qa_hours` ADD COLUMN `username` VARCHAR(123) NULL AFTER `payment_type`;
+	ALTER TABLE `qshot4`.`qa_hours` ADD COLUMN `category_label` VARCHAR(123) NULL AFTER `username`;
+	ALTER TABLE `qshot4`.`qa_hours` ADD COLUMN `fm` INT(11) NULL AFTER `category_label`;
+	ALTER TABLE `qshot4`.`qa_hours` ADD COLUMN `code` VARCHAR(123) NULL AFTER `fm`;
+	ALTER TABLE `qshot4`.`qa_hours` ADD COLUMN `created_at` DATETIME NULL AFTER `code`, ADD COLUMN `updated_at` DATETIME NULL AFTER `created_at`, ADD COLUMN `created_by` INT NULL AFTER `updated_at`, ADD COLUMN `updated_by` INT NULL AFTER `created_by`, ADD COLUMN `created_by_str` VARCHAR(123) NULL AFTER `updated_by`, ADD COLUMN `retired` TINYINT(1) DEFAULT 0 NULL AFTER `created_by_str`;
+	"""
 
 	id                = sq.Column(sq.Integer, primary_key=True, info=_noevents)
 	fm                = sq.Column(sq.Integer, info=_noevents)
@@ -2249,7 +2262,7 @@ class Qa_hours(Base, DeclarativeBase):
 	sheet_year        = sq.Column(sq.Integer, info=_noevents)
 	activity_name     = sq.Column(sq.Text, info=_noevents)
 	project_name      = sq.Column(sq.Text, info=_noevents)
-	sheet_Sum         = sq.Column(DECIMAL(11, 2), info=_noevents)
+	#sheet_Sum         = sq.Column(DECIMAL(11, 2), info=_noevents)
 	imported_hours    = sq.Column(DECIMAL(11, 2), info=_noevents)
 	approve_hr        = sq.Column(sq.Integer, info=_noevents)
 	approve_pm        = sq.Column(sq.Integer, info=_noevents)
@@ -2262,7 +2275,7 @@ class Qa_hours(Base, DeclarativeBase):
 	activity_label    = sq.Column(sq.Unicode(128), info=_noevents)
 	created_at        = sq.Column(sq.DateTime, info=_noevents)
 	updated_at        = sq.Column(sq.DateTime, info=_noevents)
-	total_cost        = sq.Column(DECIMAL(11, 2), info=_noevents)
+	#total_cost        = sq.Column(DECIMAL(11, 2), info=_noevents)
 	qs_meta           = sq.Column(sq.String(1000), info=_noevents)
 	activity_type     = sq.Column(sq.Integer, info=_noevents)
 
