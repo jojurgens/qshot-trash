@@ -1,8 +1,6 @@
 from __future__ import division
 
 import sys, time
-from qshot import loggers
-LOG = loggers.getLogger('qshot.bid_days')
 
 try:
 	import colorama
@@ -11,7 +9,19 @@ try:
 	RED, CYAN, YELLOW, RESET = Fore.LIGHTRED_EX, Fore.LIGHTCYAN_EX, Fore.LIGHTYELLOW_EX, Fore.RESET
 except ImportError:
 	RED = CYAN = YELLOW = RESET = ''
-sys.path.append(r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev')
+
+# -----------------------------------------------------------------------------
+if __name__=='__main__':
+	# set sys.path
+	import os,sys,imp
+	x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot':
+		x = os.path.dirname(x)
+	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+# -----------------------------------------------------------------------------
+
+from qshot import loggers
+LOG = loggers.getLogger('qshot.bid_days')
 import qshot.sql.model as m
 from qshot import api
 from qshot.api import db
@@ -43,54 +53,53 @@ def update_bid_days(project, sequences=None, commit=True):
 	api.sequence.set_length(project.code, seqs, CYAN=CYAN, RESET=RESET)
 
 	changes = []
-##	for i, seq in enumerate(seqs):
-##		ttm = time.time()
-##
-##		# All shots on sequence, excluding omitted ones and those that have no length
-##		seqshots = [s for s in seq.shots
-##		            if s.cut_duration > 0 and s.status!='omt']
-##
-##		# Find the anim task on the seq, or create it
-##		seq_animtasks = m.Task.find(m.Task.sequence_id==seq.id,
-##								   m.Task.step=='anim')
-##		##LOG.nag('Find tasks on seq %i of %i: %s - %s sec'
-##		## % (i+1, len(seqs), seq.code, round(time.time()-ttm, 3)))
-##
-##		if seq_animtasks:
-##			task = seq_animtasks[0]
-##		else:
-##			task = api._create_task(seq, 'anim', commit=False)
-##
-##		# Get fps - note that we only support one frame rate per movie
-##		if seq.project.fps:
-##			fps = seq.project.fps
-##		else:
-##			print('FPS not set on project. Using default (%i)' % qshot.constants.FPS_DEFAULT)
-##			fps = qshot.constants.FPS_DEFAULT
-##
-##		# Calculate length of (shots / fps) / sec per day
-##		# Sec per ay is set by line producer or supe on each shot in Qshot
-##		shot_bid_days = [(s.cut_duration / fps) / (s.sec_per_day or ANIM_SEC_PER_DAY)
-##						 for s in seqshots]
-##
-##		# The combined value gives us the bid day value that we'll set on the seq
-##		bid_days = sum(shot_bid_days)
-##
-##		#if task.bid_days is not None and round(bid_days, 4) != round(task.bid_days, 4):
-##		if not task.bid_days or round(bid_days, 4) != round(task.bid_days, 4):
-##			changes.append('Change bid days on sequence/%s from %.02f to %0.2f'
-##						   % (task.code, task.bid_days, bid_days))
-##			print(CYAN + 'Change bid days on sequence/%s from %.02f to %0.2f'
-##				  % (task.code, task.bid_days, bid_days))
-##			LOG.nag(changes[-1])
-##			_set_value(task, 'bid_days', bid_days)
-##
-##		elif task.bid_days is None:
-##			changes.append('Set bid_days to 0 on sequence/%s' % task)
-##			LOG.nag(changes[-1])
-##			_set_value(task, 'bid_days', 0)
-##		else:
-##			qshot
+	for i, seq in enumerate(seqs):
+		ttm = time.time()
+
+		# All shots on sequence, excluding omitted ones and those that have no length
+		seqshots = [s for s in seq.shots
+		            if s.cut_duration > 0 and s.status!='omt']
+
+		# Find the anim task on the seq, or create it
+		seq_animtasks = m.Task.find(m.Task.sequence_id==seq.id,
+								   m.Task.step=='anim')
+		##LOG.nag('Find tasks on seq %i of %i: %s - %s sec'
+		## % (i+1, len(seqs), seq.code, round(time.time()-ttm, 3)))
+
+		if seq_animtasks:
+			task = seq_animtasks[0]
+		else:
+			task = api._create_task(seq, 'anim', commit=False)
+
+		# Get fps - note that we only support one frame rate per movie
+		if seq.project.fps:
+			fps = seq.project.fps
+		else:
+			print('FPS not set on project. Using default (%i)' % qshot.constants.FPS_DEFAULT)
+			fps = qshot.constants.FPS_DEFAULT
+
+		# Calculate length of (shots / fps) / sec per day
+		# Sec per day is set by line producer or supe on each shot in Qshot
+		shot_bid_days = [(s.cut_duration / fps) / (s.sec_per_day or ANIM_SEC_PER_DAY)
+						 for s in seqshots]
+
+		# The combined value gives us the bid day value that we'll set on the seq
+		bid_days = sum(shot_bid_days)
+
+		#if task.bid_days is not None and round(bid_days, 4) != round(task.bid_days, 4):
+		if not task.bid_days or round(bid_days, 4) != round(task.bid_days, 4):
+			if task.bid_days or bid_days:
+				changes.append('Change bid days on sequence/%s from %.02f to %0.2f'
+							   % (task.code, (task.bid_days or 9), bid_days))
+				print(CYAN + 'Change bid days on sequence/%s from %.02f to %0.2f'
+					  % (task.code, (task.bid_days or 0), bid_days))
+				LOG.nag(changes[-1])
+			_set_value(task, 'bid_days', bid_days)
+
+		elif task.bid_days is None:
+			changes.append('Set bid_days to 0 on sequence/%s' % task)
+			LOG.nag(changes[-1])
+			_set_value(task, 'bid_days', 0)
 
 	# Just auto-set layout bid days - unless default is -1, which means we won't
 	# use bid days on a project (Knerten5, for example)
@@ -191,3 +200,4 @@ def copy_seq_to_shot(projectname, commit=True):
 
 if __name__=='__main__':
 	update_bid_days('heltsuper')
+	print('Done')
