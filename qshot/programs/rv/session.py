@@ -142,6 +142,7 @@ CROP_SHIT = False # use crop instead of matte. Hard coded (I think)
 
 def session(cutlist, write=True, path='', options=None, matte=None, rvio=False):
 	for x in cutlist:
+		# redundant - also done by _do_cut(), last_second_hacks()
 		if 'audio_offset_seconds' not in x:
 			# Last minute bugfix. Of course this doesnt belong here!
 			x['audio_offset_seconds'] = ''
@@ -193,29 +194,29 @@ def _session_path():
 	path = '%s/%s' % (tempdirpath, filename)
 	return path
 
-
-def last_second_hacks(cut):
-	"""Apply changes to cut before we add it to session"""
-	if os.getenv('DISABLE_STUPID_HACKS_JO_DID_JUST_BEFORE_THE_HOLIDAYS')=='1':
-		return cut
-	source = cut['source']
-	if qshot._LOCATION=='kristiansand' and 'kardemommeby' in source:
-		if 'qshot_import' in source:
-			replace = source.lower().replace('n:/kardemommeby/feature/editorial',
-											 'G:/My Drive')
-			if Path(replace).exists():
-				cut['source'] = replace
-		elif 'previz' in source.lower():
-			replace = source.lower().replace('n:/kardemommeby/feature/output',
-											 'G:/My Drive')
-			if Path(replace).parent.exists():
-				cut['source'] = replace
-	return cut
+# kardemomme animatic hacks
+##def last_second_hacks(cut):
+##	"""Apply changes to cut before we add it to session"""
+##	if os.getenv('DISABLE_STUPID_HACKS_JO_DID_JUST_BEFORE_THE_HOLIDAYS')=='1':
+##		return cut
+##	source = cut['source']
+##	if qshot._LOCATION=='kristiansand' and 'kardemommeby' in source:
+##		if 'qshot_import' in source:
+##			replace = source.lower().replace('n:/kardemommeby/feature/editorial',
+##											 'G:/My Drive')
+##			if Path(replace).exists():
+##				cut['source'] = replace
+##		elif 'previz' in source.lower():
+##			replace = source.lower().replace('n:/kardemommeby/feature/output',
+##											 'G:/My Drive')
+##			if Path(replace).parent.exists():
+##				cut['source'] = replace
+##	return cut
 
 
 def _do_cut(cut, options, i, rvio=False):
 	cut = cut.copy()
-	cut = last_second_hacks(cut)
+	#cut = last_second_hacks(cut) # kristiansand hacks
 
 	cut_entity = cut.get('_entity',{})
 	# local vars for debugging tracebacks
@@ -232,7 +233,7 @@ def _do_cut(cut, options, i, rvio=False):
 				qshot.RAISE_HELL(k+' is None')
 			cut[k] = 0
 
-	if cut.get('audio_offset_seconds') in ('', None, '-1',-1):
+	if cut.get('audio_offset_seconds') in ('', None, '-1'):#,-1):
 		#qshot.RAISE_HELL('audio_offset_seconds is None')
 		cut['audio_offset_seconds'] = 0
 ##	if not isinstance(cut['audio_offset_frames'], qshot.programs.rv._AudioOffset):
