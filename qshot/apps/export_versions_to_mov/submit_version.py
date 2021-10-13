@@ -142,7 +142,7 @@ def filter_versions(versions,
 	return submit_versions
 
 def submit(version, moviepath='', manager='deadline', batchname=None,
-		   force=False, dry_run=False, submit_qshot_job=False, run_qshot_job=False):
+		   force=False, dry_run=False, submit_qshot_job=True, run_qshot_job=False):
 	LOG.info('Submit jobs for %s' % version)
 	v = version
 	if (v.path_movie and 'maya' in v.path_movie) \
@@ -204,19 +204,21 @@ def submit(version, moviepath='', manager='deadline', batchname=None,
 ##		import qshot.apps.export_versions_to_mov.cmd_update_qshot2 as cmd
 ##		cmd.update_version(version, os.path.normpath(outpath).replace('dnxhd', '%s'))
 ##
-##	if submit_qshot_job:
-##		qshot_job = jobtypes.submit_qshot_job(jobname_qshot,
-##											  batchname,
-##											  source = sourcepath,
-##											  dest = os.path.normpath(outpath),
-##											  rvio_job = {'_id': 'xxx'},#rvio_job,
-##											  audio = audio,
-##											  version_id = v.id,
-##											  fps = v.project.fps or constants.FPS_DEFAULT,
-##											  jobdata_override = job_extra,
-##											  plugindata_override = plugin_extra,
-##											  dry_run = dry_run,
-##											  visitor = visitor)
+	if submit_qshot_job:
+		qshot_args = dict(jobname = jobname_qshot,
+						  batchname = batchname,
+						  source = sourcepath,
+						  dest = os.path.normpath(outpath),
+						  rvio_job = rvio_job,
+						  audio = audio,
+						  audio_offset = audio_offset,
+						  version_id = v.id,
+						  fps = v.project.fps or constants.FPS_DEFAULT,
+						  jobdata_override = job_extra,
+						  plugindata_override = plugin_extra,
+						  dry_run = dry_run,
+						  visitor = visitor)
+		qshot_job = jobtypes.submit_qshot_job(**qshot_args)
 ##	else:
 ##		qshot_job = None
 
@@ -249,7 +251,7 @@ def _get_audio(v):
 def run(project, steps=None, seqs='', shots='', versions='',
 		exclude_steps = '', jobname='', batch_name='',
 		overwrite=False, batch_suffix=None, moviepath='',
-		ignore_filters=False, update_qshot=False, run_qshot_job=False,
+		ignore_filters=False, skip_qshot_job=False, run_qshot_job=False,
 		dry_run=False,
 		minimum_length=MINIMUM_LENGTH, maximum_length=MAXIMUM_LENGTH, **swallow):
 	tm = time.time()
@@ -282,10 +284,12 @@ def run(project, steps=None, seqs='', shots='', versions='',
 			# more mov filtering fuck hack
 			if not v.path_base:
 				continue
+			if v.blast_version==1:
+				continue # later, gater
 
 			jobs = submit(v, batchname=batch_name,
 			              dry_run=dry_run,
-						  submit_qshot_job=update_qshot,
+						  submit_qshot_job=not skip_qshot_job,
 			              run_qshot_job=run_qshot_job)
 			all_jobs.append(jobs)
 
@@ -347,9 +351,9 @@ def _argparse():
 	pr.add_argument('-batch_name', type=str, default='',
 					help='Deadline batch name')
 	pr.add_argument('-ignore_filters', action='store_true',
-					help='Dont magically filter which movs dont need to be submitted')
-	pr.add_argument('-submit_qshot_job', action='store_true',
-					help='Stop doing that')
+					help="Don't magically filter which movs dont need to be submitted")
+	pr.add_argument('-skip_qshot_job', action='store_true',
+					help='Just say NO to QShot!')
 	pr.add_argument('-run_qshot_job', action='store_true',
 					help='Run Shot job immdiately in this session, rather than submitting it as a Deadline job')
 	return parser

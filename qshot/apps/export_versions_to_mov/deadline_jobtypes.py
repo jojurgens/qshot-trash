@@ -111,7 +111,7 @@ def submit_rvio_job(jobname, source, dest, start, end, batchname='',
 
 def submit_qshot_job(jobname, batchname, source, dest, rvio_job, audio, version_id,
 					 fps, jobdata_override, plugindata_override, dry_run=False,
-					 visitor=None):
+					 visitor=None, audio_offset=None):
 	connection = DeadlineCon('deadline.qvisten.no', 8082)
 	if audio:
 		audio_args = ' -audio "%s"' % audio
@@ -123,7 +123,7 @@ def submit_qshot_job(jobname, batchname, source, dest, rvio_job, audio, version_
 	rviojob_id = None if dry_run else rvio_job['_id']
 
 	qshot_args = (' -deadline_job {rviojob_id}'
-				  ' -version_id {version_id}'
+				  ' -version {version_id}'
 				  ' -width 1920'
 				  ' -height 1080'
 				  ' -fps {fps}'
@@ -144,7 +144,7 @@ def submit_qshot_job(jobname, batchname, source, dest, rvio_job, audio, version_
 		'EnvironmentKeyValue0': r'PYTHONPATH=S:\pipeline\qscripts\qshot'
 	})
 	plugindata = {
-		'ScriptFile': r'S:\pipeline\qscripts\qshot\qshot\apps\export_versions_to_mov\cmd_update_qshot.py',
+		'ScriptFile': r'S:\pipeline\qscripts\qshot\qshot-dev\qshot\apps\export_versions_to_mov\cmd_update_qshot2.py',
 		'Arguments': qshot_args,
 		'Version': 2.7,
 		'custom.NisseDildo': 666,
@@ -156,6 +156,7 @@ def submit_qshot_job(jobname, batchname, source, dest, rvio_job, audio, version_
 
 	if visitor:
 		visitor.before_submit(None, jobdata, plugindata)
+
 	if dry_run:
 		if visitor:
 			visitor.after_submit(None, None, dry_run=True)
