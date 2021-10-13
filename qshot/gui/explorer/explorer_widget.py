@@ -677,10 +677,11 @@ class ToolBar(QtGui.QToolBar):
 			self.dev_checkBox.setMaximumHeight(22)
 			self.dev_checkBox.setMaximumWidth(222)
 		elif entity_type=='Shot':
-			self.dev_checkBox.setEnabled(False)
-			self.dev_checkBox.setText('')
-			self.dev_checkBox.setMaximumHeight(1)
-			self.dev_checkBox.setMaximumWidth(1)
+			pass
+			#self.dev_checkBox.setEnabled(False)
+			#self.dev_checkBox.setText('')
+			#self.dev_checkBox.setMaximumHeight(1)
+			#self.dev_checkBox.setMaximumWidth(1)
 		else:
 			return
 

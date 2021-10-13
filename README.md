@@ -3,10 +3,22 @@ qshot
 
 Now with new and better bugs
 
+3.4.9 alpha
   
-3.4.7
-----------------------
 * Added ShotEditor alpha
+
+* Note fixes
+  - Attach any kind of file to notes (for examplemovs, Rv sessions, Maya files)
+  - Bugfixes on writing notes on sequences. Sequebnce otes are visible on all shots
+  - Fixed playing version attachments (was missing playback settings)
+  - Show warning when pasting image on unsaved notes
+  - splitter orientation
+  - Fixed status menu in NotePanel grid 
+  - Move step button and show step text; hide step combo when creating new tasks
+    (auto setting tasks when creating new notes is broken at the moment)
+  
+3.4.8
+----------------------
 * Added quick'n dirty Seq sidebar
 
 * Movs, Rv
@@ -19,17 +31,6 @@ Now with new and better bugs
      - Rv: path_proxy is set to the exr path if no proxy actually exists, so need to get dates on those when comparing to movie date
   - Open Version folders - complete refactor. Separate imgseq & mov folder commdns
   - Fixed VLC movie loading in Info Panel on Kardemomme/Super
-  - Play animatic movs in VLC - dirty hack
-  
-* Note fixes
-  - Attach any kind of file to notes (for examplemovs, Rv sessions, Maya files)
-  - Bugfixes on writing notes on sequences. Sequebnce otes are visible on all shots
-  - Fixed playing version attachments (was missing playback settings)
-  - Show warning when pasting image on unsaved notes
-  - splitter orientation
-  - Fixed status menu in NotePanel grid 
-  - Move step button and show step text; hide step combo when creating new tasks
-    (auto setting tasks when creating new notes is broken at the moment)
    
 * GUI  
  - Allow passing extra data that is set as properties on widgets
