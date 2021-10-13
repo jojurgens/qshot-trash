@@ -288,6 +288,7 @@ class GridLoader(object):
 		When sorting by any task/version columns, we'll need to fetch the tasks at the
 		same time as shots or the sorting will be wrong.
 		"""
+		grouping = self.daddyGrid.gridGrouping()
 		if what=='Task':
 			#grouping, sorting = self.daddyGrid.grouping(), "parent.CONTROLLER.sorting()"
 			# seq_has_tasks = self.app18.dbconfig.get_projects_with('sequence_has_tasks', True)
@@ -295,7 +296,6 @@ class GridLoader(object):
 			if self.project['code'] in cnf.NO_TASKS:
 				return None
 
-			grouping = self.daddyGrid.gridGrouping()
 			#sorting = self.daddyGrid.sorting()
 			if grouping:
 				if isinstance(grouping, basestring):
@@ -304,11 +304,16 @@ class GridLoader(object):
 					return any([x['column'].startswith('task') for x in grouping])
 			return False
 		elif what=='Version':
-			if (self.pageType=='Shot' and CONFIG.FANCY_FASTLOAD_VERSIONS \
-			    and len(entity_list) <= CONFIG.FANCY_FASTLOAD_VERSIONS):
+			try:
+				groupingOnVersionColumn = any([gr['column'].startswith('Version>') for gr in grouping])
+			except:
+				groupingOnVersionColumn = False # oh never mind
+			if groupingOnVersionColumn or (self.pageType=='Shot'
+										   and CONFIG.FANCY_FASTLOAD_VERSIONS \
+										   and len(entity_list) <= CONFIG.FANCY_FASTLOAD_VERSIONS):
 				return True
 			return False
-		raise NotImplementedError('adkjasdkjfkdjf')
+		raise NotImplementedError('_instantLoadRelations')
 
 
 	def _loadTasks(self, instantLoad, entity_list, read, entity_type, caller, TITS):
@@ -347,7 +352,7 @@ class GridLoader(object):
 
 	def _loadVersions(self, strategy, entity_list, TITS):
 		# This ridiculous method contains several different ways of loading versions.
-		# The new way if to load thumbnails first, then the rest of the version data.
+		# The new way is to load thumbnails first, then the rest of the version data.
 		# This will make thumbnails a liiiiittle faster - but the difference is just
 		# 1/3 of a second. So unless we only load for visualIndexes first, it's a
 		# bloody waste of time that just makes the code harder to understand.
@@ -355,6 +360,7 @@ class GridLoader(object):
 		# left in the code - in case we change our minds.
 		# This needs to be cleaned up bigtime of course, but let's leave it as is
 		# for the time being, since it's super stable.
+		# 2021: This has been fixed in another branch, but not merged to devg/master
 		import qshot.reader_new as read3
 		selected_step_only = self.app18.preferences2018.playPrefs\
 		    .get(c.show_selected_step_only, False)
@@ -451,6 +457,22 @@ class GridLoader(object):
 		elif strategy=='rest_of_shit':
 			self.daddyGrid.gridUpdater.injectColumn2017('version_latest', versions_all,
 			                                            'GridLoader._loadVersions>version')
+
+			# Inject version columns into shots. Same as below - gonna merge:
+			try:
+				# Jens' playlist bug
+				update_shots = []
+				shots_by_id = {e['id']: e for e in entity_list}
+				for shot_id, v in versions_all.items():
+					entry = {'id': shot_id}
+					shot = shots_by_id[shot_id]
+					if v and CONFIG.VERSIONS_IN_SHOTLIST:
+						for col in v.keys():
+							shot['Version>'+col] = v[col]
+					update_shots.append(entry)
+				self.daddyGrid.DATA.updateRows(update_shots, secret='skdjksjd')
+			except Exception as err:
+				qshot.report_exception()
 
 		else:
 			# Merge versions immediately into shots, when not doing delayed,
