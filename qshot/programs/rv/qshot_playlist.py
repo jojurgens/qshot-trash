@@ -347,8 +347,11 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 		source = _SourcePath(version['path_fullres'], '_add_shot > fullres')
 
 	else:
+		mov_newer = ((version['newest'] and version['movie_date'])
+		             and (version['movie_date'] >= version['newest']))
 		if (version['path_movie']
 		    and (OPTIONS['prioritize_mov']
+		         or mov_newer
 		         or not version['path_proxy'])):
 
 			force_imgseq = False
@@ -420,31 +423,6 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 		})
 
 	playback_shots[-1]
-
-
-def _shot_playback_range_2021(shot, version, options, **swallow):
-	meta = {'handles': options['play_handles']}
-
-	meta['shot_in'],        meta['shot_out']             = shot['cut_in'],         shot['cut_out']
-	meta['version_in'],     meta['version_out']          = version['source_in'],   version['source_out']
-	meta['shot_audio'],     meta['shot_audio_offset']    = shot['audio'],          shot['audio_offset']
-	meta['version_audio'],  meta['version_audio_offset'] = shot['audio'],          shot['audio_offset']
-	meta['head'],           meta['tail']                 = version['head'],        version['tail']
-
-	if meta['handles']: # deprecated playrange 'all'
-		comment = 'with handles'
-		cut_in       = _FrameNumber(meta['shot_in'] - meta['head'], comment)
-		cut_out      = _FrameNumber(meta['shot_out'] + meta['tail'], comment)
-		audio        = _AudioPath(meta['shot_audio'], comment)
-		audio_offset = _AudioOffset(meta['shot_audio_offset'] - meta['head'] - 1, comment)
-	else:
-		comment = 'no handles'
-		cut_in       = _FrameNumber(meta['shot_in'], comment)
-		cut_out      = _FrameNumber(meta['shot_out'], comment)
-		audio        = _AudioPath(meta['shot_audio'], comment)
-		audio_offset = _AudioOffset(meta['shot_audio_offset'] - meta['head'], comment)
-
-	return cut_in, cut_out, audio, audio_offset, meta
 
 def _add_version(playback_shots, version, OPTIONS):
 	source, audio, audio_offset_frames = None, None, 0
@@ -770,6 +748,7 @@ def _set_handles(shot, version, options,
 	if play_range == 'handles':
 		if (head, tail) != (None, None):
 			# New style 2021: Handles are explicitely stored on version
+			# DISABLED. IMNCOMPATIBLE WITH NEW SYSTEM!!!
 			audio_offset = _AudioOffset(audio_offset - head, '_set_handles (handles')
 			cut_in = _FrameNumber(cut_in, 'w8disjdh')
 			cut_out += _FrameNumber(cut_out, '2309sd18')
@@ -793,9 +772,12 @@ def _set_handles(shot, version, options,
 			head = cut_in - version['source_in']
 			#audio_offset -= (cut_in - version['source_in'])
 			audio_offset = _AudioOffset(audio_offset - head, '_set_handles (in/out)')
-		elif head:
-			cut_in  = _FrameNumber(cut_in + head + 1, 'no head')
-			cut_out = _FrameNumber(cut_out - tail, 'no tail')
+
+		# Disable old way of handling handles (hah) - head/tail have barely been
+		# used up until today, and the old way is incompatoble with the new system
+		##elif head:
+		##	cut_in  = _FrameNumber(cut_in + head + 1, 'no head')
+		##	cut_out = _FrameNumber(cut_out - tail, 'no tail')
 
 ##	print 'HANDLES', version['code']
 ##	print '     orig:', orig_cut_in, orig_cut_out, orig_audio_offset
