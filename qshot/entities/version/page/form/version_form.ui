@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>587</width>
+    <width>436</width>
     <height>914</height>
    </rect>
   </property>
@@ -153,8 +153,8 @@
          <rect>
           <x>0</x>
           <y>0</y>
-          <width>565</width>
-          <height>835</height>
+          <width>426</width>
+          <height>820</height>
          </rect>
         </property>
         <layout class="QVBoxLayout" name="verticalLayout_9">
@@ -438,13 +438,19 @@
                     <property name="buttonSymbols">
                      <enum>QAbstractSpinBox::NoButtons</enum>
                     </property>
+                    <property name="minimum">
+                     <number>-999999</number>
+                    </property>
+                    <property name="maximum">
+                     <number>99999999</number>
+                    </property>
                    </widget>
                   </item>
                   <item>
                    <widget class="QLabel" name="l_shortname_4">
                     <property name="minimumSize">
                      <size>
-                      <width>30</width>
+                      <width>20</width>
                       <height>0</height>
                      </size>
                     </property>
@@ -484,6 +490,12 @@
                     </property>
                     <property name="buttonSymbols">
                      <enum>QAbstractSpinBox::NoButtons</enum>
+                    </property>
+                    <property name="minimum">
+                     <number>-999999</number>
+                    </property>
+                    <property name="maximum">
+                     <number>99999999</number>
                     </property>
                    </widget>
                   </item>
@@ -536,13 +548,19 @@
                     <property name="buttonSymbols">
                      <enum>QAbstractSpinBox::NoButtons</enum>
                     </property>
+                    <property name="minimum">
+                     <number>-999999</number>
+                    </property>
+                    <property name="maximum">
+                     <number>99999999</number>
+                    </property>
                    </widget>
                   </item>
                   <item>
                    <widget class="QLabel" name="l_shortname_7">
                     <property name="minimumSize">
                      <size>
-                      <width>30</width>
+                      <width>20</width>
                       <height>0</height>
                      </size>
                     </property>
@@ -582,6 +600,12 @@
                     </property>
                     <property name="buttonSymbols">
                      <enum>QAbstractSpinBox::NoButtons</enum>
+                    </property>
+                    <property name="minimum">
+                     <number>-999999</number>
+                    </property>
+                    <property name="maximum">
+                     <number>99999999</number>
                     </property>
                    </widget>
                   </item>
@@ -634,6 +658,19 @@
                     <property name="buttonSymbols">
                      <enum>QAbstractSpinBox::NoButtons</enum>
                     </property>
+                    <property name="minimum">
+                     <number>-999999</number>
+                    </property>
+                    <property name="maximum">
+                     <number>99999999</number>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QCheckBox" name="w_rotate">
+                    <property name="text">
+                     <string>Rotate</string>
+                    </property>
                    </widget>
                   </item>
                   <item>
@@ -656,9 +693,55 @@
                    </widget>
                   </item>
                   <item>
-                   <widget class="QCheckBox" name="w_rotate">
+                   <widget class="QLabel" name="l_shortname_11">
+                    <property name="minimumSize">
+                     <size>
+                      <width>63</width>
+                      <height>0</height>
+                     </size>
+                    </property>
+                    <property name="maximumSize">
+                     <size>
+                      <width>50</width>
+                      <height>16777215</height>
+                     </size>
+                    </property>
                     <property name="text">
-                     <string>Rotate</string>
+                     <string>Audio Ofset</string>
+                    </property>
+                    <property name="alignment">
+                     <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QSpinBox" name="w_audio_offset">
+                    <property name="minimumSize">
+                     <size>
+                      <width>54</width>
+                      <height>0</height>
+                     </size>
+                    </property>
+                    <property name="maximumSize">
+                     <size>
+                      <width>16777215</width>
+                      <height>16777215</height>
+                     </size>
+                    </property>
+                    <property name="alignment">
+                     <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                    </property>
+                    <property name="readOnly">
+                     <bool>false</bool>
+                    </property>
+                    <property name="buttonSymbols">
+                     <enum>QAbstractSpinBox::NoButtons</enum>
+                    </property>
+                    <property name="minimum">
+                     <number>-999999</number>
+                    </property>
+                    <property name="maximum">
+                     <number>99999999</number>
                     </property>
                    </widget>
                   </item>
@@ -755,10 +838,16 @@
                     </property>
                    </widget>
                   </item>
-                  <item row="2" column="1">
+                  <item row="3" column="1">
                    <layout class="QHBoxLayout" name="horizontalLayout_9">
                     <item>
                      <widget class="QCheckBox" name="w_has_h264">
+                      <property name="minimumSize">
+                       <size>
+                        <width>57</width>
+                        <height>0</height>
+                       </size>
+                      </property>
                       <property name="text">
                        <string>H264</string>
                       </property>
@@ -768,7 +857,7 @@
                      <widget class="QDateTimeEdit" name="w_date_h264"/>
                     </item>
                     <item>
-                     <spacer name="horizontalSpacer_7">
+                     <spacer name="horizontalSpacer_8">
                       <property name="orientation">
                        <enum>Qt::Horizontal</enum>
                       </property>
@@ -780,6 +869,10 @@
                       </property>
                      </spacer>
                     </item>
+                   </layout>
+                  </item>
+                  <item row="2" column="1">
+                   <layout class="QHBoxLayout" name="horizontalLayout_4">
                     <item>
                      <widget class="QCheckBox" name="w_has_dnxhd">
                       <property name="text">
@@ -791,7 +884,7 @@
                      <widget class="QDateTimeEdit" name="w_date_dnxhd"/>
                     </item>
                     <item>
-                     <spacer name="horizontalSpacer_8">
+                     <spacer name="horizontalSpacer_7">
                       <property name="orientation">
                        <enum>Qt::Horizontal</enum>
                       </property>

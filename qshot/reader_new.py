@@ -43,6 +43,9 @@ LOAD_COLUMNS = {
                  'Version.source_out',
                  'Version.head',
                  'Version.tail',
+                 'Version.audio',
+                 'Version.audio_offset',
+                 'Version.blast_version'
                  ]
     }
 }

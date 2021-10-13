@@ -162,6 +162,8 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
                                PAGE_TYPE=None, STEP=None, OPTIONS=None,
                                STEP_when_called_from_another_script=None):
 	"""Extracts Rv playlist data from a list of Shot or Version entities"""
+	import qshot.programs.rv.qshot_playlist_2021 as fuck
+
 	if page is not None:
 		if OPTIONS or PAGE_TYPE:
 			raise qshot.exc.ArgumentError('Cannot pass both page and page_type/options')
@@ -201,6 +203,30 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 
 		# todo: head/tail (from version)
 		if e['entity_type']=='Shot':
+			version = e['version_latest']
+			if version['step'] == 'cache_anim':
+				# Special hack for cache anim, simnce (almost) they all have handles
+				if (version['source_in'] == e['cut_in'] - 2
+				    and version['source_out'] == e['cut_out'] + 2):
+					version = version.copy()
+					version['head'] = version['tail'] = 2
+					version['source_in']  += 2
+					version['source_out'] -= 2
+					reload(fuck)
+					cut = fuck.add_shot_2021(e, version, OPTIONS)
+					if cut:
+						playback_shots.append(cut)
+						continue
+			else:
+				FRAMERANGE_2021 = version.get('blast_version')==1
+				if FRAMERANGE_2021:
+					import qshot.programs.rv.qshot_playlist_2021 as fuck
+					reload(fuck)
+					cut = fuck.add_shot_2021(e, version, OPTIONS)
+					if cut:
+						playback_shots.append(cut)
+						continue
+
 			_add_shot(playback_shots, entities, e, OPTIONS)
 
 		elif PAGE_TYPE == 'Version':
@@ -232,7 +258,7 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 			if ':' not in cut['audio'] and not cut['audio'].replace('\\', '/').startswith('//'):
 				# same as above?
 				cut['audio'] = _AudioPath((cut['_entity']['project']['path_root']\
-										   + '/' + cut['audio']), 'audio-4')
+				                           + '/' + cut['audio']), 'audio-4')
 	return OPTIONS, playback_shots
 
 
@@ -321,8 +347,11 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 		source = _SourcePath(version['path_fullres'], '_add_shot > fullres')
 
 	else:
+		mov_newer = ((version['newest'] and version['movie_date'])
+		             and (version['movie_date'] >= version['newest']))
 		if (version['path_movie']
 		    and (OPTIONS['prioritize_mov']
+		         or mov_newer
 		         or not version['path_proxy'])):
 
 			force_imgseq = False
@@ -719,6 +748,7 @@ def _set_handles(shot, version, options,
 	if play_range == 'handles':
 		if (head, tail) != (None, None):
 			# New style 2021: Handles are explicitely stored on version
+			# DISABLED. IMNCOMPATIBLE WITH NEW SYSTEM!!!
 			audio_offset = _AudioOffset(audio_offset - head, '_set_handles (handles')
 			cut_in = _FrameNumber(cut_in, 'w8disjdh')
 			cut_out += _FrameNumber(cut_out, '2309sd18')
@@ -742,9 +772,12 @@ def _set_handles(shot, version, options,
 			head = cut_in - version['source_in']
 			#audio_offset -= (cut_in - version['source_in'])
 			audio_offset = _AudioOffset(audio_offset - head, '_set_handles (in/out)')
-		elif head:
-			cut_in  = _FrameNumber(cut_in + head + 1, 'no head')
-			cut_out = _FrameNumber(cut_out - tail, 'no tail')
+
+		# Disable old way of handling handles (hah) - head/tail have barely been
+		# used up until today, and the old way is incompatoble with the new system
+		##elif head:
+		##	cut_in  = _FrameNumber(cut_in + head + 1, 'no head')
+		##	cut_out = _FrameNumber(cut_out - tail, 'no tail')
 
 ##	print 'HANDLES', version['code']
 ##	print '     orig:', orig_cut_in, orig_cut_out, orig_audio_offset

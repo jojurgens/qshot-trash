@@ -403,10 +403,9 @@ class PlaybackTips(object):
 	play_audio = 'Rv will load much faster when audio playback is off.'
 	audio_offset = 'Set audio offset in frames'
 	skip_omit = "Don't play shots with status Omit."
-
 	show_selected_step_only = ("If no version exists for selected step, show",
 							   "latest version with any other step.")
-
+	"""
 	playback_range_cuts = ("Plays the shot's exact frame range - as set in",
 						   "the shots's Cut In/Out fields")
 
@@ -417,7 +416,7 @@ class PlaybackTips(object):
 	playback_range_handles = ("Play the shot's frame range plus a custom number of frames",
 							  "before and after (if they exist). The handle length is set",
 							  "by the 'Set Handle Length' command below.")
-
+	"""
 	rvpush_new = 'Launch a new Rv player every time'
 	rvpush_replace = 'Replace the footage in the last opened Rv player'
 

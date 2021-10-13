@@ -22,6 +22,10 @@ class _MyString(unicode, MuFynkyClass):
 		value = value.replace('\\', '/')
 		super(_MyString, self).__init__(value, hello, **kwargs)
 
+	def __repr__(self):
+		return "<%s '%s' KUK (%s)>" % (self.__class__.__name__,
+								   self._value, self._hello)
+
 	def __nonzero__(self):
 		return self._value !=''
 

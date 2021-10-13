@@ -155,5 +155,3 @@ def reloadSidebar(page):
 	sb = page.sidebar
 	box = sb.sideBarWidget.boxes['sbrev_playlists']
 	box.content.reload()
-
-
