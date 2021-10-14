@@ -19,7 +19,8 @@ if __name__=='__main__':
 import qshot.lib.debug
 import qshot.icons2 as qicons
 from qshot import constants as c
-from qshot.qt import QtGui, Qt, QtCore
+from qshot.qt import QtGui, Qt, QtCore, set_windows_app_id
+import qshot.qt.qthelpers as qth
 import qshot.core
 from qshot.qgrid3.controller import Controller
 import qshot.qt.qtwidgets2 as qtw
@@ -29,46 +30,62 @@ from qshot.entities.shot.editor import shot_editor
 
 class ShotEditorGui(QtGui.QDialog):
 
-	def __init__(self, parent=None, project=None, sequence=None):
+	def __init__(self, parent=None, project=None, sequence=None, showToolBar=True):
 		super(ShotEditorGui, self).__init__(parent)
+		set_windows_app_id('ShotEditorGui')
 		self.setWindowTitle('Shot Editor')
+		self.setWindowIcon(qicons.shotgun.Shot.QIcon)
 		#self.project = api.resolve_entity('Project', project)
 		self.app = qshot.core.Application(id_2018=['QgridDemos','Demo/demo_create_shots'])
 		self.app.window = self
-		self.shots = None
-		isinstance(self.shots, shot_editor.ShotList)
+
+		self.shotController = None
+		isinstance(self.shotController, shot_editor.ShotList)
+
 		with qtw.VBoxLayout(self) as layout:
-			self.toolBar = ToolBar(self, project, sequence)
+			self.toolBar = ToolBar(self, project)
+			self.toolBar.selectedProject.connect(self.setProject)
 			self.toolBar.selectedSequence.connect(self.setSequence)
+			self.toolBar.setVisible(showToolBar)
 			layout.addWidget(self.toolBar)
+
 			with qtw.HBoxLayout() as hlayout:
 				self.grid = self._buildGrid()
 				hlayout.addWidget(self.grid.gridView)
 				self.commandPanel = self._buildCommandPanel()
 				hlayout.addWidget(self.commandPanel)
-			self.submitButton = qtw.PushButton('Submit to Qshot', height=30, enabled=True)
+
 		for k, w in self.__dict__.items():
 			if hasattr(w, 'setObjectName'):
 				w.setObjectName(k)
 
+		if sequence:
+			self.toolBar.setSequence(sequence)
 		self.refresh()
 		return
 
 	def _buildGrid(self):
+		dev = 'dev' in __file__
 		grid = Controller(None,
                           APPX = self.app,
-                          objectName2018 = 'qgrid_datasetters',
+                          objectName2018 = 'ShotEditorGui',
                           thumbnailRatio = 1.77777777,
                           columnConfig = [
                               {'code': ' ', 'nicename': ' ', 'width':15, 'hidden':True, 'private':True},
-                              #{'code': 'thumbnail',    'datatype': 'filmstrip', 'editable': False, 'width':40},
-                              {'code': 'id',           'datatype': 'int',       'editable': False, 'width': 60, 'hidden': True},
-                              {'code': 'code',         'datatype': 'str',       'editable': False, 'nicename': 'Name','width': 80},
+                              {'code': 'thumbnail',    'datatype': 'filmstrip', 'editable': False, 'width': 65},
+                              {'code': 'id',           'datatype': 'int',       'editable': False, 'hidden': True},
+                              {'code': 'code',         'datatype': 'str',       'editable': True,  'width': 95, 'nicename': 'Name'},
                               {'code': 'cut_duration', 'datatype': 'int',       'editable': True,  'nicename': 'Frames', 'singleClick': True},
                               {'code': 'cut_in',       'datatype': 'int',       'editable': False, 'width': 50},
                               {'code': 'cut_out',      'datatype': 'int',       'editable': False, 'width': 50},
                               {'code': '..', 'nicename': ' ', 'width': 20},
-                              {'code': 'status',        'datatype': 'str', 'editable': False, }
+                              {'code': 'status',        'datatype': 'str', 'editable': False, },
+
+                              {'code': 'orig_code',         'nicename': 'Orig Code',   'datatype': 'str',   'editable': False,  'width': 95, 'visible': dev, 'nicename': 'Orig Name', 'hidden': True},
+                              {'code': 'orig_cut_duration', 'nicename': 'Orig Frames', 'datatype': 'int',   'editable': False,  'width': 50, 'visible': dev, 'nicename': 'Orig Frames', 'hidden': True},
+                              {'code': 'orig_cut_in',       'nicename': 'Orig In',     'datatype': 'int',   'editable': False,  'width': 50, 'visible': dev, },
+                              {'code': 'orig_cut_out',      'nicename': 'Orig Out',    'datatype': 'int',   'editable': False,  'width': 50, 'visible': dev, },
+
                           ])
 		grid.signal_modelDataEdited.connect(self.dataUpdated)
 		grid.signal_afterGridSelectionChanged.connect(self.refresh)
@@ -81,14 +98,29 @@ class ShotEditorGui(QtGui.QDialog):
 		panel.updateCuts.connect(self.updateCuts)
 		return panel
 
+	def setProject(self, project):
+		self.project = project
+
+	def setSequence(self, seq):
+		if seq:
+			self.setShots(seq.shots)
+		else:
+			self.shotController = None
+			self.grid._loadGrid([])
+
+	def setShots(self, shots):
+		shotdata = [s.__dict__ for s in shots]
+		self.shotController = shot_editor.ShotList(shotdata, self.proj)
+		self._updateShotListGui()
+
 	def addShot(self):
-		self.shots.add_shots()
-		self.setShots(self.shots)
+		self.shotController.add_shots()
+		self._updateShotListGui()
 
 	def removeShots(self):
 		slected = self.grid.selectedData()
-		self.shots.remove_shots(slected)
-		self.setShots(self.shots)
+		self.shotController.remove_shots(slected)
+		self._updateShotListGui()
 
 	def updateCuts(self, startFrame):
 		if startFrame == -1:
@@ -98,34 +130,28 @@ class ShotEditorGui(QtGui.QDialog):
 		if any([ s['cut_duration'] < 1 for s in slected ]):
 			QtGui.QMessageBox.warning(self, 'Cuts a bit short maybe?', 'Some of the selected shots are 0 frames', QtGui.QMessageBox.Ok)
 			return
-		self.shots.apply_shot_lengths(startFrame, slected)
-		self.setShots(self.shots)
+		self.shotController.apply_shot_lengths(startFrame, slected)
+		self._updateShotListGui()
 
 	def setStatus(self, status):
 		slected = self.grid.selectedData()
-		self.shots.set_status(slected, status)
-		self.setShots(self.shots)
+		self.shotController.set_status(slected, status)
+		self._updateShotListGui()
 
 	def dataUpdated(self, args):
-		self.shots.update(args['rows'], args['column'], args['value'])
-		self.setShots(self.shots)
+		self.shotController.update(args['rows'], args['column'], args['value'])
+		self._updateShotListGui()
 
-	def setSequence(self, seq):
-		self
-
-	def setShots(self, shots):
-		for s in shots:
-			s['created'] = s['id'] > -1
-
-		self.shots = shots
-		self.grid._loadGrid(shots)
+	def _updateShotListGui(self):
+		self.grid._loadGrid(self.shotController)
 		self.refresh()
 
 	def refresh(self):
-		self.commandPanel.refresh(self.shots, self.grid.selectedData())
+		self.commandPanel.refresh(self.shotController, self.grid.selectedData())
 
 
 class ToolBar(QtGui.QWidget):
+	selectedProject = QtCore.Signal(object)
 	selectedSequence = QtCore.Signal(object)
 
 	def __init__(self, parent, project = None, sequence = None):
@@ -133,7 +159,7 @@ class ToolBar(QtGui.QWidget):
 		with qtw.VBoxLayout(self) as layout:
 			with qtw.HBoxLayout() as toolBarLayout:
 				self.projectButton = ProjectMenuButton2(self)
-				self.projectButton.changed.connect(self.changedProject)
+				self.projectButton.changed.connect(self._changedProject)
 				toolBarLayout.addWidget(self.projectButton)
 
 				self.seqLabel = qtw.Label('Sequence', enabled=False)
@@ -144,14 +170,31 @@ class ToolBar(QtGui.QWidget):
 				self.seqCombo.view().setMinimumHeight(200)
 				toolBarLayout.addWidget(self.seqCombo)
 
-				self.createLabel = qtw.PushButton('Create New Sequence', icon=qicons.shotgun.Shot.QIcon, enabled=False)
+				self.createSeqButt = qtw.PushButton('Create New Sequence',
+				                                    clicked = self.createSequence,
+				                                    icon=qicons.shotgun.Shot.QIcon, enabled=False)
 				toolBarLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum))
+
+				if qshot.database_config.test_db:
+					qtw.Label('Test Database', styleSheet='color:red')
 				qshot.lib.debug.build_reload_button(self, parentLayout=toolBarLayout)
 		if project:
 			self.projectButton.setProject(project)
 
-	def changedProject(self, project):
-		for w in (self.seqLabel, self.seqCombo, self.createLabel):
+	def setSequence(self, seq):
+		if not isinstance(seq, basestring):
+			seq = seq['code']
+		model = self.seqCombo.model()
+		for i in range(model.rowCount()):
+			index = model.index(i, 0)
+			seqdata = model.data(index, Qt.UserRole)
+			if seqdata['code']==seq:
+				self.seqCombo.setCurrentIndex(i)
+				break
+
+	def _changedProject(self, project):
+		self.project = project
+		for w in (self.seqLabel, self.seqCombo, self.createSeqButt):
 			w.setEnabled(False)
 
 		from qshot import api
@@ -168,20 +211,29 @@ class ToolBar(QtGui.QWidget):
 			#it.setText(text)
 			#it.setData(q, Qt.UserRole)
 			#self.seqCombo.model().appendRow(it)
-			self.seqCombo.addItem(qicons.shotgun.Sequence.QIcon, text, q)
+			self.seqCombo.addItem(qicons.qshot.Sequence.QIcon, text, q)
 
-		for w in (self.seqLabel, self.seqCombo, self.createLabel):
+		for w in (self.seqLabel, self.seqCombo, self.createSeqButt):
 			w.setEnabled(True)
 		self.seqCombo.model().blockSignals(False)
 		self.seqCombo.model().layoutChanged.emit()
+		self.selectedSequence.emit([])
+		self.selectedProject.emit(project)
 
 	def _changedSequence(self, rowNum):
+		if rowNum is None:
+			rowNum = self.seqCombo.currentIndex()
 		m = self.seqCombo.model()
 		index = m.index(rowNum, 0)
 		seq = self.seqCombo.model().data(index, Qt.UserRole)
 		self.selectedSequence.emit(seq)
 
+	def _sequenceCreated(self, seqs):
+		# Hack to force a refresh of seq combo and selecting the new one
+		self._changedProject(self.project)
+		self.setSequence(seqs[0])
 
+from qshot.qt.style.config.color import BUTTON_CSS
 class CommandPanel(QtGui.QWidget):
 	addShot = QtCore.Signal()
 	removeShot = QtCore.Signal()
@@ -196,23 +248,41 @@ class CommandPanel(QtGui.QWidget):
 		self.mainLayout.setContentsMargins(0, 0, 0, 0)
 
 	def buildPanel(self):
-		self.addShotButton = qtw.PushButton(self, 'Add Shot', clicked=self.addShot, extra={'_enableWhenNoSelection': True})
-		self.removeShotButton = qtw.PushButton(self, 'Remove Shot', clicked=self.removeShot, extra={'_labelTemplate': 'Remove {count} Shot{s}'})
+		self.addShotButton = qtw.PushButton(self, 'Add Shot',
+											clicked=self.addShot,
+											extra={'_enableWhenNoSelection': True},
+											styleSheet=BUTTON_CSS['grey'])
+		self.removeShotButton = qtw.PushButton(self, 'Remove Shot',
+											   clicked=self.removeShot,
+											   extra={'_labelTemplate': 'Remove {count} Shot{ss}'},
+											   styleSheet=BUTTON_CSS['grey'])
 		self.mainLayout.addWidget(Separator(self))
-		labelText = 'Update Cut In/Out on {count} shot{s}:'
-		self.updateCutsLabel = qtw.Label(self, labelText, extra={'_labelTemplate': labelText})
+		labelText = 'Update Cut In/Out on {count} shot{ss}:'
+		self.updateCutsLabel = qtw.Label(self, labelText,
+										 extra={'_labelTemplate': labelText})
 		with qtw.HBoxLayout() as lay:
 			self.startFrameLabel = qtw.Label(self, 'Start on frame')
-			self.startFrame = qtw.SpinBox(self, minimum=0, maximum=999999, value=0)
-		self.applySYSYSY = qtw.PushButton(self, 'Apply In/Out Changes', clicked=lambda : self.updateCuts.emit(self.startFrame.value()))
+			self.startFrame = qtw.SpinBox(self, minimum=0,
+										  maximum=999999, value=0)
+		self.applyInOut = qtw.PushButton(self, 'Apply In/Out Changes',
+										  clicked=lambda: self.updateCuts.emit(self.startFrame.value()),
+										  styleSheet=BUTTON_CSS['grey'])
 		self.mainLayout.addWidget(Separator(self))
+
+
+		self.submitButton = qtw.PushButton('Submit to Qshot', height=30, enabled=False,
+										   styleSheet=BUTTON_CSS['blue'])
+
 		self.mainLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Expanding))
-		qtw.PushButton('Create Maya Anim File', icon=qicons.qshot.maya_create_plus.QIcon, enabled=1)
-		qtw.PushButton('Create Maya Light File', icon=qicons.qshot.maya_create_plus.QIcon, enabled=1)
+		qtw.PushButton('Create Maya Anim File',
+					   icon=qicons.qshot.maya_create_plus.QIcon, enabled=1)
+		qtw.PushButton('Create Maya Light File',
+					   icon=qicons.qshot.maya_create_plus.QIcon, enabled=1)
 
 	def refresh(self, shots, selectedShots):
 		count = len(selectedShots)
-		s = '' if count == 1 else 's'
+		ss = '' if count == 1 else 's'
+
 		for w in self.__dict__.values():
 			if isinstance(w, (QtGui.QPushButton, QtGui.QLabel, QtGui.QSpinBox)) and not hasattr(w, '_enableWhenNoSelection'):
 				w.setEnabled(count > 0)
@@ -220,35 +290,49 @@ class CommandPanel(QtGui.QWidget):
 				w.setText(w._labelTemplate.format(**locals()))
 
 		if selectedShots:
-			selectedExistingShots = any([ s['created'] for s in selectedShots ])
-			self.removeShotButton.setEnabled(not selectedExistingShots)
+			onlyNewSelected = not any([s['created'] for s in (selectedShots or [])])
+		else:
+			onlyNewSelected = False
+		self.removeShotButton.setEnabled(onlyNewSelected)
+		self.removeShotButton.setText('Remove %i shot%s' % (count, ss)
+									  if onlyNewSelected else 'Remove 0 shots')
+
+		changed = any([s['status']!='No change' for s in (shots or [])])
+		self.submitButton.setEnabled(changed)
 
 
 def run(parent = None):
 	if not parent:
 		qapp = QtGui.QApplication([])
-	dialog = ShotEditorGui(parent)
+	dialog = ShotEditorGui(parent, project={'id': 1008,
+											'code': 'kardemommeby',
+											'name': 'Kuk og Sildesalat'},
+								   sequence='q064.0')
 	dialog.show()
 
-	data = [{'code': u'q666.0_s001.0', 'status': 'Exists', '_thumbnail': u"{'filmstrip_sizes': '320', 't-rev': '3.4.4-beta4', 'f-rev': '3.4.4-beta4', 'thumbnail_sizes': '64,128,240,320,512,720', 'thumbnail_created_at': u'2021-09-14 03:42:09.044000', 'filmstrip_path': u'S:/pipeline/qshot_storage2/thumbnails/jul21/Version/192000/192135/q666.0_s001.0_filmstrip_%i.jpg', 'source_in': 1042L, 'filmstrip_framenums': [1042, 1044, 1046, 1048, 1050, 1052], 'source': u'Q:/cubus/2021_jul21/output/render/q666.0/shots/q666.0_s001.0/main-v008/q666.0_s001.0-main-v008.%05d.exr', 'ext': u'exr', 'filmstrip_gapsize': 2, 'thumbnail_sourceframe': 1048, 'filmstrip_created_at': u'2021-09-14 03:42:09.044000', 'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/jul21/Version/192000/192135/q666.0_s001.0_thumbnail_%i.jpg', 'source_out': 1052L, 'filmstrip_frames': 6}",
-             'cut_in': 666, 'cut_out': 1011L, 'cut_duration': 11L, 'id': 51058L},
-            {'code': u'q666.0_s002.0', 'status': 'Exists', '_thumbnail': u"{'filmstrip_sizes': '320', 't-rev': '3.4.5g', 'f-rev': '3.4.5g', 'thumbnail_sizes': '64,128,240,320,512,720', 'thumbnail_created_at': u'2021-09-14 03:40:08.471000', 'filmstrip_path': u'S:/pipeline/qshot_storage2/thumbnails/jul21/Version/192000/192141/q666.0_s002.0_filmstrip_%i.jpg', 'source_in': 1145L, 'filmstrip_framenums': [1145, 1147, 1149, 1151, 1153, 1155], 'source': u'Q:/cubus/2021_jul21/output/render/q666.0/shots/q666.0_s002.0/main-v009/q666.0_s002.0-main-v009.%05d.exr', 'ext': u'exr', 'filmstrip_gapsize': 2, 'thumbnail_sourceframe': 1151, 'filmstrip_created_at': u'2021-09-14 03:40:08.471000', 'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/jul21/Version/192000/192141/q666.0_s002.0_thumbnail_%i.jpg', 'source_out': 1156L, 'filmstrip_frames': 6}", 'cut_in': 2001L, 'cut_out': 2012L, 'cut_duration': 12L, 'id': 51059L},
-            {'code': u'q666.0_s003.0', 'status': 'Exists', '_thumbnail': u"{'filmstrip_sizes': '320', 't-rev': '3.4.5f', 'f-rev': '3.4.5f', 'thumbnail_sizes': '64,128,240,320,512,720', 'thumbnail_created_at': u'2021-09-14 03:39:36.663000', 'filmstrip_path': u'S:/pipeline/qshot_storage2/thumbnails/jul21/Version/192000/192136/q666.0_s003.0_filmstrip_%i.jpg', 'source_in': 1250L, 'filmstrip_framenums': [1250, 1252, 1254, 1256, 1258, 1260], 'source': u'Q:/cubus/2021_jul21/output/render/q666.0/shots/q666.0_s003.0/main-v008/q666.0_s003.0-main-v008.%05d.exr', 'ext': u'exr', 'filmstrip_gapsize': 2, 'thumbnail_sourceframe': 1256, 'filmstrip_created_at': u'2021-09-14 03:39:36.663000', 'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/jul21/Version/192000/192136/q666.0_s003.0_thumbnail_%i.jpg', 'source_out': 1260L, 'filmstrip_frames': 6}", 'cut_in': 3001L, 'cut_out': 3011L, 'cut_duration': 11L, 'id': 51060L},
-            {'code': u'q666.0_s004.0', 'status': 'Exists', '_thumbnail': u"{'filmstrip_sizes': '320', 't-rev': '3.4.5f', 'f-rev': '3.4.5f', 'thumbnail_sizes': '64,128,240,320,512,720', 'thumbnail_created_at': u'2021-09-14 03:39:38.268000', 'filmstrip_path': u'S:/pipeline/qshot_storage2/thumbnails/jul21/Version/192000/192142/q666.0_s004.0_filmstrip_%i.jpg', 'source_in': 1354L, 'filmstrip_framenums': [1354, 1356, 1358, 1360, 1362, 1364], 'source': u'Q:/cubus/2021_jul21/output/render/q666.0/shots/q666.0_s004.0/main-v007/q666.0_s004.0-main-v007.%05d.exr', 'ext': u'exr', 'filmstrip_gapsize': 2, 'thumbnail_sourceframe': 1360, 'filmstrip_created_at': u'2021-09-14 03:39:38.268000', 'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/jul21/Version/192000/192142/q666.0_s004.0_thumbnail_%i.jpg', 'source_out': 1364L, 'filmstrip_frames': 6}", 'cut_in': 4001L, 'cut_out': 4011L, 'cut_duration': 11L, 'id': 51061L},
-            {'code': u'q666.0_s005.0', 'status': 'Exists', '_thumbnail': u"{'filmstrip_sizes': '320', 't-rev': '3.4.4-beta4', 'f-rev': '3.4.4-beta4', 'thumbnail_sizes': '64,128,240,320,512,720', 'thumbnail_created_at': u'2021-09-14 03:42:14.545000', 'filmstrip_path': u'S:/pipeline/qshot_storage2/thumbnails/jul21/Version/192000/192140/q666.0_s005.0_filmstrip_%i.jpg', 'source_in': 1458L, 'filmstrip_framenums': [1458, 1460, 1462, 1464, 1466, 1468], 'source': u'Q:/cubus/2021_jul21/output/render/q666.0/shots/q666.0_s005.0/main-v007/q666.0_s005.0-main-v007.%05d.exr', 'ext': u'exr', 'filmstrip_gapsize': 2, 'thumbnail_sourceframe': 1464, 'filmstrip_created_at': u'2021-09-14 03:42:14.545000', 'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/jul21/Version/192000/192140/q666.0_s005.0_thumbnail_%i.jpg', 'source_out': 1468L, 'filmstrip_frames': 6}", 'cut_in': 5001L, 'cut_out': 5011L, 'cut_duration': 11L, 'id': 51062L},
-            {'code': u'q666.0_s006.0', 'status': 'Exists', '_thumbnail': u"{'filmstrip_sizes': '320', 't-rev': '3.4.5g', 'f-rev': '3.4.5g', 'thumbnail_sizes': '64,128,240,320,512,720', 'thumbnail_created_at': u'2021-09-14 03:40:24.836000', 'filmstrip_path': u'S:/pipeline/qshot_storage2/thumbnails/jul21/Version/192000/192143/q666.0_s006.0_filmstrip_%i.jpg', 'source_in': 1556L, 'filmstrip_framenums': [1556, 1558, 1560, 1562, 1564, 1566, 1568, 1570, 1572], 'source': u'Q:/cubus/2021_jul21/output/render/q666.0/shots/q666.0_s006.0/main-v009/q666.0_s006.0-main-v009.%05d.exr', 'ext': u'exr', 'filmstrip_gapsize': 2, 'thumbnail_sourceframe': 1564, 'filmstrip_created_at': u'2021-09-14 03:40:24.836000', 'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/jul21/Version/192000/192143/q666.0_s006.0_thumbnail_%i.jpg', 'source_out': 1572L, 'filmstrip_frames': 9}", 'cut_in': 6001L, 'cut_out': 6017L, 'cut_duration': 17L, 'id': 51063L}
-            ]
-
-	data = map(shot_editor.ShotRow, data)
-	data = shot_editor.ShotList(data)
-	dialog.setShots(data)
-	dialog.grid._loadGrid(data)
+	##data = [{'code': u'q666.0_s001.0', 'status': 'Exists', '_thumbnail': u"{'filmstrip_sizes': '320', 't-rev': '3.4.4-beta4', 'f-rev': '3.4.4-beta4', 'thumbnail_sizes': '64,128,240,320,512,720', 'thumbnail_created_at': u'2021-09-14 03:42:09.044000', 'filmstrip_path': u'S:/pipeline/qshot_storage2/thumbnails/jul21/Version/192000/192135/q666.0_s001.0_filmstrip_%i.jpg', 'source_in': 1042L, 'filmstrip_framenums': [1042, 1044, 1046, 1048, 1050, 1052], 'source': u'Q:/cubus/2021_jul21/output/render/q666.0/shots/q666.0_s001.0/main-v008/q666.0_s001.0-main-v008.%05d.exr', 'ext': u'exr', 'filmstrip_gapsize': 2, 'thumbnail_sourceframe': 1048, 'filmstrip_created_at': u'2021-09-14 03:42:09.044000', 'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/jul21/Version/192000/192135/q666.0_s001.0_thumbnail_%i.jpg', 'source_out': 1052L, 'filmstrip_frames': 6}",
+	##           'cut_in': 666, 'cut_out': 1011L, 'cut_duration': 11L, 'id': 51058L},
+	##          {'code': u'q666.0_s002.0', 'status': 'Exists', '_thumbnail': u"{'filmstrip_sizes': '320', 't-rev': '3.4.5g', 'f-rev': '3.4.5g', 'thumbnail_sizes': '64,128,240,320,512,720', 'thumbnail_created_at': u'2021-09-14 03:40:08.471000', 'filmstrip_path': u'S:/pipeline/qshot_storage2/thumbnails/jul21/Version/192000/192141/q666.0_s002.0_filmstrip_%i.jpg', 'source_in': 1145L, 'filmstrip_framenums': [1145, 1147, 1149, 1151, 1153, 1155], 'source': u'Q:/cubus/2021_jul21/output/render/q666.0/shots/q666.0_s002.0/main-v009/q666.0_s002.0-main-v009.%05d.exr', 'ext': u'exr', 'filmstrip_gapsize': 2, 'thumbnail_sourceframe': 1151, 'filmstrip_created_at': u'2021-09-14 03:40:08.471000', 'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/jul21/Version/192000/192141/q666.0_s002.0_thumbnail_%i.jpg', 'source_out': 1156L, 'filmstrip_frames': 6}", 'cut_in': 2001L, 'cut_out': 2012L, 'cut_duration': 12L, 'id': 51059L},
+	##          {'code': u'q666.0_s003.0', 'status': 'Exists', '_thumbnail': u"{'filmstrip_sizes': '320', 't-rev': '3.4.5f', 'f-rev': '3.4.5f', 'thumbnail_sizes': '64,128,240,320,512,720', 'thumbnail_created_at': u'2021-09-14 03:39:36.663000', 'filmstrip_path': u'S:/pipeline/qshot_storage2/thumbnails/jul21/Version/192000/192136/q666.0_s003.0_filmstrip_%i.jpg', 'source_in': 1250L, 'filmstrip_framenums': [1250, 1252, 1254, 1256, 1258, 1260], 'source': u'Q:/cubus/2021_jul21/output/render/q666.0/shots/q666.0_s003.0/main-v008/q666.0_s003.0-main-v008.%05d.exr', 'ext': u'exr', 'filmstrip_gapsize': 2, 'thumbnail_sourceframe': 1256, 'filmstrip_created_at': u'2021-09-14 03:39:36.663000', 'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/jul21/Version/192000/192136/q666.0_s003.0_thumbnail_%i.jpg', 'source_out': 1260L, 'filmstrip_frames': 6}", 'cut_in': 3001L, 'cut_out': 3011L, 'cut_duration': 11L, 'id': 51060L},
+	##          {'code': u'q666.0_s004.0', 'status': 'Exists', '_thumbnail': u"{'filmstrip_sizes': '320', 't-rev': '3.4.5f', 'f-rev': '3.4.5f', 'thumbnail_sizes': '64,128,240,320,512,720', 'thumbnail_created_at': u'2021-09-14 03:39:38.268000', 'filmstrip_path': u'S:/pipeline/qshot_storage2/thumbnails/jul21/Version/192000/192142/q666.0_s004.0_filmstrip_%i.jpg', 'source_in': 1354L, 'filmstrip_framenums': [1354, 1356, 1358, 1360, 1362, 1364], 'source': u'Q:/cubus/2021_jul21/output/render/q666.0/shots/q666.0_s004.0/main-v007/q666.0_s004.0-main-v007.%05d.exr', 'ext': u'exr', 'filmstrip_gapsize': 2, 'thumbnail_sourceframe': 1360, 'filmstrip_created_at': u'2021-09-14 03:39:38.268000', 'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/jul21/Version/192000/192142/q666.0_s004.0_thumbnail_%i.jpg', 'source_out': 1364L, 'filmstrip_frames': 6}", 'cut_in': 4001L, 'cut_out': 4011L, 'cut_duration': 11L, 'id': 51061L},
+	##          {'code': u'q666.0_s005.0', 'status': 'Exists', '_thumbnail': u"{'filmstrip_sizes': '320', 't-rev': '3.4.4-beta4', 'f-rev': '3.4.4-beta4', 'thumbnail_sizes': '64,128,240,320,512,720', 'thumbnail_created_at': u'2021-09-14 03:42:14.545000', 'filmstrip_path': u'S:/pipeline/qshot_storage2/thumbnails/jul21/Version/192000/192140/q666.0_s005.0_filmstrip_%i.jpg', 'source_in': 1458L, 'filmstrip_framenums': [1458, 1460, 1462, 1464, 1466, 1468], 'source': u'Q:/cubus/2021_jul21/output/render/q666.0/shots/q666.0_s005.0/main-v007/q666.0_s005.0-main-v007.%05d.exr', 'ext': u'exr', 'filmstrip_gapsize': 2, 'thumbnail_sourceframe': 1464, 'filmstrip_created_at': u'2021-09-14 03:42:14.545000', 'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/jul21/Version/192000/192140/q666.0_s005.0_thumbnail_%i.jpg', 'source_out': 1468L, 'filmstrip_frames': 6}", 'cut_in': 5001L, 'cut_out': 5011L, 'cut_duration': 11L, 'id': 51062L},
+	##          {'code': u'q666.0_s006.0', 'status': 'Exists', '_thumbnail': u"{'filmstrip_sizes': '320', 't-rev': '3.4.5g', 'f-rev': '3.4.5g', 'thumbnail_sizes': '64,128,240,320,512,720', 'thumbnail_created_at': u'2021-09-14 03:40:24.836000', 'filmstrip_path': u'S:/pipeline/qshot_storage2/thumbnails/jul21/Version/192000/192143/q666.0_s006.0_filmstrip_%i.jpg', 'source_in': 1556L, 'filmstrip_framenums': [1556, 1558, 1560, 1562, 1564, 1566, 1568, 1570, 1572], 'source': u'Q:/cubus/2021_jul21/output/render/q666.0/shots/q666.0_s006.0/main-v009/q666.0_s006.0-main-v009.%05d.exr', 'ext': u'exr', 'filmstrip_gapsize': 2, 'thumbnail_sourceframe': 1564, 'filmstrip_created_at': u'2021-09-14 03:40:24.836000', 'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/jul21/Version/192000/192143/q666.0_s006.0_thumbnail_%i.jpg', 'source_out': 1572L, 'filmstrip_frames': 9}", 'cut_in': 6001L, 'cut_out': 6017L, 'cut_duration': 17L, 'id': 51063L}
+	##          ]
+	##
+	  ##data = map(shot_editor.ShotRow, data)
+	##data = shot_editor.ShotList(data)
+	##dialog.setShots(data)
+	##dialog.grid._loadGrid(data)
 	dialog.move(1000, 100)
-	dialog.resize(700, 500)
+	dialog.resize(800, 500)
 	dialog.app.gui.apply_dark_scheme()
 	dialog.show()
 	print 'Show window in {0:.2f} sec'.format(time.time() - tm)
 	if not parent:
 		qapp.exec_()
+
 if __name__=='__main__':
+	import _qshot_bootstrap
+	parser = _qshot_bootstrap.global_argparse('database')
+	args = parser.parse_args()
 	run()
