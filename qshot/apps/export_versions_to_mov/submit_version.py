@@ -164,7 +164,6 @@ def submit(version, moviepath='', manager='deadline', batchname=None,
 	if run_qshot_job:
 		import qshot.apps.export_versions_to_mov.cmd_update_qshot2 as cmd
 		cmd.update_version(version, os.path.normpath(outpath).replace('dnxhd', '%s'))
-
 		return
 
 	print('-'*100)
@@ -199,11 +198,7 @@ def submit(version, moviepath='', manager='deadline', batchname=None,
 ##	rvio_args2['codec'] = 'h264'
 ##	rvio_args2['dest'] = rvio_args2['dest'].replace('dnxhd', 'h264')
 ##	rvio_job2 = jobtypes.submit_rvio_job(**rvio_args2)
-##
-##	if run_qshot_job:
-##		import qshot.apps.export_versions_to_mov.cmd_update_qshot2 as cmd
-##		cmd.update_version(version, os.path.normpath(outpath).replace('dnxhd', '%s'))
-##
+
 	if submit_qshot_job:
 		qshot_args = dict(jobname = jobname_qshot,
 						  batchname = batchname,

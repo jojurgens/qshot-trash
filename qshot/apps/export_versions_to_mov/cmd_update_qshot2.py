@@ -52,6 +52,7 @@ def update_version(version, moviepath, force=True, metadata=None,
 	for movformat in ('dnxhd', 'h264'):
 		date_column, exists_column = 'date_'+movformat, 'has_'+movformat
 		old_date = getattr(version, date_column)
+
 		if '%s' in moviepath:
 			mov = Path(moviepath % movformat)
 		else:
@@ -70,12 +71,13 @@ def update_version(version, moviepath, force=True, metadata=None,
 			setattr(version, exists_column, False)
 			changes[date_column] = (old_date, None)
 
-	if version._metadata:
-		version_meta = eval(version._metadata)
-	else:
-		version_meta = {}
-	version_meta.update(metadata)
-	version._metadata = unicode(version_meta)
+	if metadata:
+		if version._metadata:
+			version_meta = eval(version._metadata)
+		else:
+			version_meta = {}
+		version_meta.update(metadata)
+		version._metadata = unicode(version_meta)
 
 	if commit:
 		version.commit()
@@ -84,7 +86,7 @@ def update_version(version, moviepath, force=True, metadata=None,
 
 if __name__=='__main__':
 	parser = argparse.ArgumentParser()
-	parser.add_argument('-version_id', type=int)
+	parser.add_argument('-version', type=int)
 	parser.add_argument('-moviepath', type=str)
 
 	parser.add_argument('-deadline_job')
@@ -125,12 +127,12 @@ if __name__=='__main__':
 
 	qshot_args = {
 		'overwrite_metadata': args.overwrite_metadata,
-		'version': args.version_id,
+		'version': args.version,
 		'moviepath': args.dest,
 		'force': True,
 		'metadata': {
-			'mov': {
-				args.codec: '{params} - {width}x{height} - {fps}fps'.format(**args.__dict__),
+			'mov_conversion': {
+				'settings': '{codec}, {params} - {width}x{height} - {fps}fps'.format(**args.__dict__),
 				'audio':  args.audio,
 				'audio_offset': 0
 		}}}
