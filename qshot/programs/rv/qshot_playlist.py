@@ -321,8 +321,11 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 		source = _SourcePath(version['path_fullres'], '_add_shot > fullres')
 
 	else:
+		mov_newer = ((version['newest'] and version['movie_date'])
+		             and (version['movie_date'] > version['newest']))
 		if (version['path_movie']
 		    and (OPTIONS['prioritize_mov']
+		         or mov_newer
 		         or not version['path_proxy'])):
 
 			force_imgseq = False
@@ -410,7 +413,12 @@ def _add_version(playback_shots, version, OPTIONS):
 			mov = Path(version['path_movie_resolved'])
 			img = Path(version['path_proxy'])
 			try:
-				imgfiles = img.parent.files(['*.jpg', '*png'])
+				if sorted(version['_filetypes'].split(',')) == [u'exr', u'mov']:
+					# Seems path_proxy is set to the exr path if no proxy actually
+					# exists, so need to get dates on those when comparing to movie date
+					imgfiles = img.parent.files(['*.exr'])
+				else:
+					imgfiles = img.parent.files(['*.jpg', '*png'])
 			except:
 				imgfiles = []
 			if imgfiles:
@@ -737,9 +745,14 @@ def _set_handles(shot, version, options,
 			head = cut_in - version['source_in']
 			#audio_offset -= (cut_in - version['source_in'])
 			audio_offset = _AudioOffset(audio_offset - head, '_set_handles (in/out)')
+
+		# Disabled old way of handling handles (hah) - head/tail have barely been
+		# used up until today, and the old way is incompatoble with the new system
 		elif head:
-			cut_in  = _FrameNumber(cut_in + head + 1, 'no head')
-			cut_out = _FrameNumber(cut_out - tail, 'no tail')
+			# fuck this:
+			##cut_in  = _FrameNumber(cut_in + head + 1, 'no head')
+			##cut_out = _FrameNumber(cut_out - tail, 'no tail')
+			audio_offset = head * -1
 
 ##	print 'HANDLES', version['code']
 ##	print '     orig:', orig_cut_in, orig_cut_out, orig_audio_offset
