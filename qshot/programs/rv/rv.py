@@ -614,10 +614,10 @@ class Rv(object):
 		if input_string ==-1: # no_value break
 			print('no_value break 989898')
 
-		if self.rv_options.get('quickplay'):
+		if self.rv_options.get('fastloadmov'):
 			command = self.get_quickplay_command()
 			if command:
-				return self.quickplay(command)
+				return self.fastloadmov(command)
 
 		if 'rv/bin' in sys.executable.replace('\\','/').lower():
 			# Play command executed inside Rv
@@ -625,7 +625,7 @@ class Rv(object):
 		elif self.args['rvpush']:
 			return self._rvpush(input_string)
 		else:
-			return self.quickplay(input_string)
+			return self.fastloadmov(input_string)
 
 	def save_session(self):
 		sessionfile = self.playlist.get_input()
@@ -635,7 +635,7 @@ class Rv(object):
 		('HM', 'N:/heltsuper/feature/movies/shots/'),
 		('KM', 'N:/kardemommeby/feature/movies/shots/')]
 
-	def quickplay(self, cmd):
+	def fastloadmov(self, cmd):
 		#cmd = self.get_quickplay_command()
 		self.command = cmd
 

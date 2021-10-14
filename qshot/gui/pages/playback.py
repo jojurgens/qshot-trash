@@ -280,10 +280,10 @@ class PlaybackSettingsMenu(SettingsMenu):
 		                  tooltip = _TIPS.rvpush_merge)
 
 		# rvpush_merge
-		self.createAction('QuickLoad', 'quickplay',
-		                  lambda x: self.setSettingsValue('quickplay', x),
+		self.createAction('Fast Load Movs', 'fastloadmov',
+		                  lambda x: self.setSettingsValue('fastloadmov', x),
 		                  #self._actionGroups['quickplay'],
-		                  checked = PLAYBACK['quickplay'],
+		                  checked = PLAYBACK['fastloadmov'],
 		                  checkable = True,
 		                  #tooltip = _TIPS.rvpush_merge
 						  )
@@ -432,7 +432,7 @@ class PlaybackSettingsMenu(SettingsMenu):
 
 		#if options['rvpush']=='merge':
 		for ac in ('rvpush_new', 'rvpush_merge', 'rvpush_replace'):
-			self._actions[ac].setDisabled(options['quickplay'])
+			self._actions[ac].setDisabled(options['fastloadmov'])
 
 		self._actions['rvpush_new'].setChecked(True)
 		self._actions['rvpush_merge'].setChecked(options['rvpush']=='merge')
