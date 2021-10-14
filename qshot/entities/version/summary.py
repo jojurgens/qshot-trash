@@ -27,9 +27,9 @@ def get_version_summary(version, all_versions=None):
 	elif status not in ('','ok'):
 		status = (' <font color=yellow>(%s)</font>' % status)
 
-	if version['missing_frameranges']:
-		errors = 'Missing frames'
-		error_text = ('<font color=red>Missing frames</font>')
+	##if version['missing_frameranges']:
+	##	errors = 'Missing frames'
+	##	error_text = ('<font color=red>Missing frames</font>')
 
 	newest_str = version['newest']#.str#strftime("%Y-%m-%d %H:%M")
 	newest_age = h.time_ago(version['newest'], '')
@@ -82,7 +82,7 @@ def get_version_summary2(v):
 	summary_frames = [
                 table_row('Length',     v['length']),
                 table_row('Size',       size_pretty),
-                table_row('Missing',    v['missing_frameranges'] or 0),
+                #table_row('Missing',    v['missing_frameranges'] or 0),
                 table_row('Filetypes', v['_filetypes'] or '')
         ]
 	v['_html_summary_frames'] = '<table>%s</table>' % '\n'.join(summary_frames)
@@ -144,7 +144,7 @@ def get_summary_frames(v):
 	summary_frames = [
 	        table_row('Size',       size, grey=grey),
 	        table_row('Length',     v['length'], grey=grey),
-	        table_row('Missing',    v['missing_frameranges'] or 0, grey=grey),
+	        #table_row('Missing',    v['missing_frameranges'] or 0, grey=grey),
 	]
 	summary_frames = '<table>%s</table>' % '\n'.join(summary_frames)
 	return summary_frames
@@ -157,7 +157,7 @@ def get_summary_dates(v):
 	grey = not v.get(qshot.constants.VERSION_HACK_this_is_the_step_we_want)
 	summary_dates = [
 	        table_row('Age', h.time_ago(v['newest']).replace(' ago',''), grey=grey),
-	        table_row('Oldest', '%s' % v['oldest'].strftime('%b %d, %y'), grey=grey),
+	        #table_row('Oldest', '%s' % v['oldest'].strftime('%b %d, %y'), grey=grey),
 	        table_row('Newest', '%s' % v['newest'].strftime('%b %d, %y'), grey=grey)
 	        ]
 	summary_dates = '<table>%s</table>' % '\n'.join(summary_dates)

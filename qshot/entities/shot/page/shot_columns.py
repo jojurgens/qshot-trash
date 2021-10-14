@@ -129,6 +129,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('project_id',     '',          'int',      _EDIT,  _audit_column),
 			]
 
+
+
 		if CONFIG.VERSIONS_IN_SHOTLIST:
 			grey = Color2('#BAA793')
 
@@ -138,7 +140,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			    ('Version>step',            'Vrs Step',             'str',     False,   {'textColor': grey}),
 			    ('Version>layer',           'Vrs Layer',            'str',     False,   {'textColor': grey}),
 			    ('Version>status',          'Vrs Status',           'str',     False,   {'textColor': grey}),
-			    ('Version>version_number',  'Vrs Number',           'int',     False,   {'textColor': grey}),
+			    #('Version>version_number',  'Vrs Number',           'int',     False,   {'textColor': grey}),
 			    ('Version>source_in',       'Vrs In',               'int',     False,   {'textColor': grey, 'grouping': False}),
 			    ('Version>source_out',      'Vrs Out',              'int',     False,   {'textColor': grey, 'grouping': False}),
 			    ('Version>head',            'Vrs Head',             'int',     False,   {'textColor': grey}),
@@ -169,10 +171,10 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			    #('Version>movie_outdated',  'Vrs Movie Outdated',   'bool',    False,   {'textColor': grey,
 				#																		 'wordwrap': True,
 				#																		 'showCellTooltip': True}),
-			    ('Version>path_proxy',      'Vrs Path Proxy',       'str',     False,   {'textColor':grey,
-																						 'wordwrap': True,
-																						 'showCellTooltip': True,
-																						 'grouping': False}),
+			    #('Version>path_proxy',      'Vrs Path Proxy',       'str',     False,   {'textColor':grey,
+				#																		 'wordwrap': True,
+				#																		 'showCellTooltip': True,
+				#																		 'grouping': False}),
 			    ('Version>audio',          'Vrs Audio',             'str',     False,   {'textColor':grey,
 																						 'wordwrap': True,
 																						 'showCellTooltip': True,

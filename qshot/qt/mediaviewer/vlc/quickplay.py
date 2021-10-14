@@ -22,7 +22,7 @@ class PopupPlayer(QtGui.QMainWindow):
 		self.setCentralWidget(self.centralWidget)
 		self.settings = app.preferences2018.quickplay
 		self.curentlyPlaying = ''
-		self.setWindowTitle('QuickPlay beta')
+		self.setWindowTitle('Buggy Beta 1.0')
 
 		with qtw.VBoxLayout(self) as self.mainLayout:
 			self.centralWidget.setLayout(self.mainLayout)

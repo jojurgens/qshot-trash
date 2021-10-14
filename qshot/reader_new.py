@@ -18,11 +18,12 @@ LOAD_COLUMNS = {
                  'Version.shot_id',
                  'Version.code',
                  'Version.step',
+                 'Version.layer',
                  'Version.status',
                  'Version.newest',
                  'Version.oldest',
                  'Version._thumbnail',
-                 'Version.missing_frameranges',
+                 #'Version.missing_frameranges',
                  'Version.size',
                  'Version.length',
 				 'Version.rotate',
@@ -33,7 +34,7 @@ LOAD_COLUMNS = {
                  'Version.path_base',
 				 'Version.path_movie',
 				 'Version.movie_date',
-				 'Version.movie_outdated',
+				 #'Version.movie_outdated',
                  'Version._filetypes',
                  'Version._errors',
                  'Version.master',
@@ -45,7 +46,10 @@ LOAD_COLUMNS = {
                  'Version.tail',
                  'Version.audio',
                  'Version.audio_offset',
-                 'Version.blast_version'
+                 'Version.blast_version',
+
+				 'Version.date_proxy',
+				 'Version.date_dnxhd'
                  ]
     }
 }
