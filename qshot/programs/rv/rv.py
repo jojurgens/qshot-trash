@@ -614,10 +614,10 @@ class Rv(object):
 		if input_string ==-1: # no_value break
 			print('no_value break 989898')
 
-		if self.rv_options.get('quickload'):
-			command = self.get_quickload_command()
+		if self.rv_options.get('fastloadmov'):
+			command = self.get_fastloadmov_command()
 			if command:
-				return self.quickload(command)
+				return self.fastloadmov(command)
 
 		if 'rv/bin' in sys.executable.replace('\\','/').lower():
 			# Play command executed inside Rv
@@ -625,18 +625,18 @@ class Rv(object):
 		elif self.args['rvpush']:
 			return self._rvpush(input_string)
 		else:
-			return self.quickload(input_string)
+			return self.fastloadmov(input_string)
 
 	def save_session(self):
 		sessionfile = self.playlist.get_input()
 		return sessionfile
 
-	_quickload_envs = [
+	_fastloadmov_envs = [
 		('HM', 'N:/heltsuper/feature/movies/shots/'),
 		('KM', 'N:/kardemommeby/feature/movies/shots/')]
 
-	def quickload(self, cmd):
-		#cmd = self.get_quickload_command()
+	def fastloadmov(self, cmd):
+		#cmd = self.get_fastloadmov_command()
 		self.command = cmd
 
 		print('.'*80)
@@ -646,7 +646,7 @@ class Rv(object):
 
 		from  qshot import  Path
 		bat = Path().tempfile(suffix='.bat')
-		text = ['set %s=%s' % (env, path) for (env, path) in self._quickload_envs]
+		text = ['set %s=%s' % (env, path) for (env, path) in self._fastloadmov_envs]
 		text.append('\n'+cmd)
 		print('Command length: %i' % len('\n'.join(text)))
 		bat.write('\n'.join(text))
@@ -664,13 +664,13 @@ class Rv(object):
 		                           creationflags = 0x08000000)
 		return self
 
-	def get_quickload_command(self):
+	def get_fastloadmov_command(self):
 		FUCKLIST = []
 		for cut in self.playlist.cuts: # cut =  self.playlist.cuts[0]
 			if not cut['source'][-3:] in ('mov', 'mp4'):
 				return ''
 			short_path = cut['source'].replace('\\','/')
-			for env, pth in self._quickload_envs:
+			for env, pth in self._fastloadmov_envs:
 				short_path = short_path.replace(pth, '%'+env+'%')
 			entry = ('[ {short_path} -in {cut_in} -out {cut_out} ]'
 					 .format(short_path=short_path, **cut))

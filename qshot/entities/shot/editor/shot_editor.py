@@ -94,5 +94,5 @@ class ShotRow(object):
 	def __setitem__(self, key, value):
 		self.__dict__[key] = value
 		self._changes[key] = value
-		if key!='status':
+		if key not in ('status', 'created'):
 			self.status = 'Updated'

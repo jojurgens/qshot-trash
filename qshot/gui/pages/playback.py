@@ -292,10 +292,10 @@ class PlaybackSettingsMenu(SettingsMenu):
 		                  tooltip = _TIPS.rvpush_merge)
 
 		# rvpush_merge
-		self.createAction('Fast Laoding', 'quickload',
-		                  lambda x: self.setSettingsValue('quickload', x),
-		                  #self._actionGroups['quickload'],
-		                  checked = PLAYBACK['quickload'],
+		self.createAction('Fast Load Movs', 'fastloadmov',
+		                  lambda x: self.setSettingsValue('fastloadmov', x),
+		                  #self._actionGroups['fastloadmov'],
+		                  checked = PLAYBACK['fastloadmov'],
 		                  checkable = True)
 
 	# Matte settings - Stop motion only
@@ -442,7 +442,7 @@ class PlaybackSettingsMenu(SettingsMenu):
 
 		#if options['rvpush']=='merge':
 		for ac in ('rvpush_new', 'rvpush_merge', 'rvpush_replace'):
-			self._actions[ac].setDisabled(options['quickload'])
+			self._actions[ac].setDisabled(options['fastloadmov'])
 
 		self._actions['rvpush_new'].setChecked(True)
 		self._actions['rvpush_merge'].setChecked(options['rvpush']=='merge')
