@@ -776,14 +776,24 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 			import qshot.gui._qt_tests as qttests
 			qttests.runGalleryTest(self)
 		elif what=='_showPlayerPopup':
-			self._showPlayerPopup(args['entities'])
+			self._showPlayerPopup(**args)
 		else:
 			self.app.execute_command(what, args)
 
 	def _debug_info(self):
 		return self.pageManager.currentPage()._debug_info()
 
-	def _showPlayerPopup(self, entity):
+	def _showPlayerPopup(self, entities, selected):
+		if QtGui.QApplication.mouseButtons():
+			return
+		player = getattr(self, 'quickPlayDialog', None)
+		#if not player and not force:
+		#	return
+		if player and player.isVisible() and player.settings['auto_load']:
+			player.close()
+			return
+
+		entity = selected[0]
 		import qshot.projectpaths.version_path as vp
 		try:
 			moviepath = vp._mov_path_for_entity(entity, check_exists=False)
@@ -795,14 +805,20 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 			self.showPopupThing('Could not find movie', 2000)
 			return
 
-		if not getattr(self, 'quickPlayDialog', None):
+		if not player:
 			from qshot.qt.mediaviewer.vlc import quickplay
-			self.quickPlayDialog = quickplay.PopupPlayer(self.window(), self.app)
-			self.quickPlayDialog.closed.connect(
-				lambda: self.__dict__.pop('quickPlayDialog'))
+			player = self.quickPlayDialog \
+				= quickplay.PopupPlayer(self.window(), self.app)
+			self.pageManager.signal_gridSelectionChanged.connect(
+				lambda *x: player._parentSelectionChanged(*x))
 
-		self.quickPlayDialog.setMovie(moviepath)
-		self.quickPlayDialog.show()
+			def playerClosed():
+				self.quickPlayDialog.deleteLater()
+				self.quickPlayDialog = None
+			player.closed.connect(playerClosed)
+
+		player.setEntities(entities, selected, force=True)
+		player.show()
 
 
 class PageLoader(object):

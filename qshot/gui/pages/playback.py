@@ -98,7 +98,8 @@ class PlaybackMixin(object):
 				 quickPreview=False, play_animatic_hack=False, ):
 		if quickPreview:
 			self.widget.signal_command.emit('_showPlayerPopup',
-											{'entities': self.selectedEntities()})
+											{'entities': self.entities(),
+											 'selected': self.selectedEntities()})
 			return
 		if play_animatic_hack:
 			self._play_animatic_hack()

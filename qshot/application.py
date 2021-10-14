@@ -239,6 +239,12 @@ class QshotPreferences(qshot.core.preferences.Preferences):
 	        'auto_play': True,
 	        'loop': True
 	    },
+	    'quickplay': {
+	        'auto_load': True,
+	        'play_what': 'selected',
+	        'dialog_size': (1200, 800),
+	        'audio_volume': 50
+	    },
 	    'playPrefs': {
 	            'play_with':       'rv',
 	            'fullscreen':      False,
