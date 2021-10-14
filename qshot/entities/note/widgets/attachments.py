@@ -790,28 +790,49 @@ class AttachedFilesWidget(QtGui.QWidget):
 
 	def getLabel(self, i):
 		if i > len(self._labels)-1:
-			label = AttachmentLabel(self)
+			label = AttachedFileLabel(self)
 			label.clicked.connect(self.openAttachedFile)
 			self._labels.append(label)
 			self.mainLayout.addWidget(label)
 		return self._labels[i]
 
-class AttachmentLabel(QtGui.QLabel):
+##class AttachedFileLabel(QtGui.QPushButton):
+##	clicked = QtCore.Signal(dict)
+##
+##	def __init__(self, parent):
+##		super(AttachedFileLabel, self).__init__(parent)
+##		self.setStyleSheet('color:lightblue; font-size:13px')
+##		self._fileData = None
+##		#self.setTextInteractionFlags(Qt.TextBrowserInteraction)
+##		#self.setOpenExternalLinks(True)
+##		self.setIcon(qicons.actions.attach.QIcon)
+
+class AttachedFileLabel(QtGui.QLabel):
 	clicked = QtCore.Signal(dict)
+
 	def __init__(self, parent):
-		super(AttachmentLabel, self).__init__(parent)
-		self.setStyleSheet('color:lightblue')
+		super(AttachedFileLabel, self).__init__(parent)
+		#self.setStyleSheet('color:lightblue; font-size:13px')
 		self._fileData = None
+		self.setTextInteractionFlags(Qt.TextBrowserInteraction)
+		self.setOpenExternalLinks(True)
+		self.setPixmap(qicons.actions.attach.QPixmap)
 
 	def setFileData(self, fileData):
 		self._fileData = fileData
 		if fileData:
-			self.setText(Path(fileData['source_path']).name)
+			self.setText('<img src=":/stuff/attach.png"><span style="color:lightblue; font-size:13px">%s</span>' % Path(fileData['source_path']).name)
+			#self.setText(Path(fileData['source_path']).name)
 		else:
 			self.setText('')
 
 	def mousePressEvent(self, event):
 		self.clicked.emit(self._fileData)
-		super(AttachmentLabel, self).mousePressEvent(event)
+		super(AttachedFileLabel, self).mousePressEvent(event)
+		self.setStyleSheet('color:lightgreen; font-size:12px')
+		self.setCursor(Qt.BusyCursor)
+		QtGui.QApplication.processEvents()
+		QtCore.QTimer.singleShot(2000, lambda: self.setCursor(Qt.ArrowCursor))
+		QtCore.QTimer.singleShot(2000, lambda: self.setStyleSheet('color:lightblue; font-size:12px'))
 
 
