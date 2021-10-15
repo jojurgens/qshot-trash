@@ -813,7 +813,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 				lambda *x: player._parentSelectionChanged(*x))
 
 			def playerClosed():
-				self.quickPlayDialog.deleteLater()
+				#self.quickPlayDialog.deleteLater()
 				self.quickPlayDialog = None
 			player.closed.connect(playerClosed)
 
