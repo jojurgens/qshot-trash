@@ -324,7 +324,7 @@ class DisplayData(_dataClass):
 	def find(self, key, value):
 		rows = [x for x in self.gridRows18 if x._rowSourceData18[key] == value] # fastgrid
 		return rows
-	_find_row = find
+	_find_row = lambda slf, k, v: slf.find(k, v)
 
 	def find_one(self, key, value):
 		rows = self.find(key, value)
@@ -333,4 +333,5 @@ class DisplayData(_dataClass):
 		if not rows:
 			raise Exception('Found no rows matching criteria') # fastgrid always raise
 		return rows[0]
-	_find_one_row = find
+	_find_one_row = lambda slf, k, v: slf.find_one(k, v)
+

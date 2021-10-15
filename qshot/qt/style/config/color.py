@@ -63,7 +63,11 @@ BUTTON_CSS = {
         QPushButton::checked {
             background: #4479BA;
             color: white;
-        }""",
+        }
+        QPushButton::disabled {
+            background:  rgb(85,85,85);
+            color:  rgb(125,125,125);
+         }""",
     'grey': """
         QPushButton {
             padding: 7px;
@@ -80,6 +84,10 @@ BUTTON_CSS = {
         QPushButton::checked {
             background: #4479BA;
             color: white;
+         }
+        QPushButton::disabled {
+            background: rgb(85,85,85);
+            color:  rgb(125,125,125);
          }""",
 
     'greyButton2': """

@@ -102,11 +102,11 @@ class PlayerWidget(QtGui.QWidget):
 		self.timer = QTimer(self)
 		self.timer.setInterval(1)
 		self.timer.timeout.connect(self.updateUI)
+		self.timer.start()
 		self.gui.volumeSlider.valueChanged.connect(self.volumeChanged)
 
 		self.setContentsMargins(0,0,0,0)
 		self.gui.verticalLayout.setContentsMargins(0,0,0,0)
-##		self.mediaPlayer.audio_set_volume(0)
 
 	def initVlc(self):
 		self.log.debug('Init VLC')
@@ -132,17 +132,11 @@ class PlayerWidget(QtGui.QWidget):
 		elif sys.platform == "darwin": # for MacOS
 			self.mediaPlayer.set_nsobject(int(self.gui.videoFrame.winId()))
 
-		self.log.nag('Init VLC done')
-
-##		self.mediaPlayer.video_set_mouse_input(False)
-
+##		self.mediaPlayer.video_set_key_input(True)
 ##      eventManager = self.mediaPlayer.event_manager()
-##      def cb(*x):
-##          print x
+##      def cb(*x):print x
 ##      eventManager.event_attach(vlc.EventType.MediaListPlayerNextItemSet, cb)
-##
-##      self.mediaPlayer.set_fullscreen(True)
-##      self.mediaPlayer.video_set_key_input(True)
+
 	def destroyInstance(self):
 		"""Delete the VLC instance"""
 		if self.vlcInstance:
@@ -211,12 +205,9 @@ class PlayerWidget(QtGui.QWidget):
 				self.destroyInstance()
 
 
-
 	def openFile(self, filename):
 		"""Open a media file in a MediaPlayer
 		"""
-		if self.vlcInstance is None:
-			self.initVlc()
 		if self.vlcInstance is None:
 			self.initVlc()
 		if not filename or not os.path.exists(filename):
@@ -229,23 +220,31 @@ class PlayerWidget(QtGui.QWidget):
 		# create the media
 		if sys.version < '3':
 			filename = unicode(filename)
-		self.media = self.vlcInstance.media_new(filename)##,  '--input-repeat=999999')
+		self.media = self.vlcInstance.media_new(filename)
 		import vlc
 		isinstance(self.media, vlc.Media)
 
 		# put the media in the media player
 		self.mediaPlayer.set_media(self.media)
 
-##		self.media.add_option('--input-repeat=999999')
 		self.vlcInstance.vlm_set_loop(self.media.get_mrl(), True)
 
 		# parse the metadata of the file
 		self.media.parse()
+
 		# set the title of the track as window title
 		self.setWindowTitle(self.media.get_meta(0))
 
 		if self.settings()['auto_play']:
 			self.mediaPlayer.play()
+
+	# Attempting to get playlist to work. This will have to wait
+	##def openPlaylist(self, files):
+	##	if self.vlcInstance is None:
+	##		self.initVlc()
+	##	self.playlist = self.vlcInstance.media_list_new(files)
+	##	if self.settings()['auto_play']:
+	##		self.mediaPlayer.play()
 
 	def setVolume(self, volume):
 		"""Set the volume
@@ -313,10 +312,6 @@ class PlayerWidget(QtGui.QWidget):
 		self._fullScreenWidget.showNormal()
 		self._fullScreenWidget.hide()
 		self.layout().addWidget(self.gui.mainWidget)
-
-
-##	def destroy(self):
-##		self
 
 ##	def mousePressEvent(self, event):
 ##		print event.pos()

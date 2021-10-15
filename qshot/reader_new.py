@@ -120,6 +120,19 @@ class ShotVersions(object):
 				v['project_id'] = v['project'].id
 		del versions_all
 
+		#Fix later 2021-10 - show animatic when no anim version exists
+		##if self.step=='animsteps':
+		##	# Also get animatic versions so we can use those as a last resort
+		##	animatic_versions = api._fnd('Version', [['step', 'is', 'animatic']],
+		##								 columns = self.columns,
+		##								 project = self.shots[0]['project'],
+		##								 query_name = 'q::reader.add_master_version_to_shot',
+		##								 map_entity = self.options['map_entity'])
+		##	animatic_versions_by_id = {}
+		##	for v in animatic_versions:
+		##		animatic_versions_by_id.setdefault(v['shot_id'], [])
+		##		animatic_versions_by_id[v['shot_id']].append(v)
+
 		versions_by_date = {}
 		for shot_id, shot_versions in versions_all_by_shot.items():
 			v = self._select_version_by_date(shot_versions)
@@ -153,6 +166,12 @@ class ShotVersions(object):
 					newest_version = versions_by_date.get(v['shot_id'])
 					newest_version[c.VERSION_HACK_this_is_the_step_we_want] = False
 					versions.append(newest_version)
+
+				##if self.step=='animstep' and not versions:
+				##	# No anim versions exist. Try with animatic as a last resort
+				##	matic = animatic_versions_by_id.get(shot_id, [])
+				##	if matic:
+				##		versions
 
 		del(self.step, shot_id, shot_versions, v, newest_step_version, step_versions)
 

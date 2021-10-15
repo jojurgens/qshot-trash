@@ -1,3 +1,4 @@
+from qshot import Path
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets2 as qtw
@@ -15,6 +16,7 @@ class PopupPlayer(QtGui.QMainWindow):
 
 	position = None
 	maximized = False
+	_windowTitle = 'QuickPlayer'
 
 	def __init__(self, parent, app):
 		super(PopupPlayer, self).__init__(parent)
@@ -22,7 +24,7 @@ class PopupPlayer(QtGui.QMainWindow):
 		self.setCentralWidget(self.centralWidget)
 		self.settings = app.preferences2018.quickplay
 		self.curentlyPlaying = ''
-		self.setWindowTitle('Buggy Beta 1.0')
+		self.setWindowTitle('QuickPlay')
 
 		with qtw.VBoxLayout(self) as self.mainLayout:
 			self.centralWidget.setLayout(self.mainLayout)
@@ -75,6 +77,19 @@ class PopupPlayer(QtGui.QMainWindow):
 
 		if self.curentlyPlaying != moviepath:
 			self.player.openFile(moviepath)
+		self.setWindowTitle(self._windowTitle+' '+Path(moviepath).name)
+
+	# Attempting to get playlist to work. This will have to wait
+	##def setPlaylist(self, entities, entity):
+	##	paths = []
+	##	for ent in self.entities:
+	##		try:
+	##			moviepath = vp._mov_path_for_entity(entity, check_exists=False)
+	##		except:
+	##			moviepath = vp._mov_path_for_entity(entity, check_exists=False,
+	##												forceHack=True)
+	##		paths.append(moviepath)
+	##	self.player.openPlaylist(paths)
 
 	def _parentSelectionChanged(self, args):
 		if getattr(self, '_DESTROYED', None):
