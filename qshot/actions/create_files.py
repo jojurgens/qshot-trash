@@ -98,9 +98,9 @@ def _get_maya_assetfile_paths(entity, filepath, step):
 			# because QLoad passes filepath even though this function can figure it
 			# out just fine)
 			# Fixme: Check if given filepath actually is inside default folders?
+			##asset_root_qtpl = qtemplates.assetpath_from_entity('assetdir', entity)
 			asset_root = asp2.assetpath_from_entity(entity, db=False)
 			default_dirs = asp2.ap2_default_folders(asset_root, step, entity['code'])
-			asset_root_qtpl = qtemplates.assetpath_from_entity('assetdir', entity)
 		else:
 			default_dirs = [filepath.parent]
 		default_files = [filepath]
