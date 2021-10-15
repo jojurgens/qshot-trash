@@ -34,7 +34,6 @@ import qshot.qt.window as qtwindow
 class CreateEntity(qtwindow.MainWindow):
 	before_save = QtCore.pyqtSignal()
 	after_save = QtCore.pyqtSignal(list)
-	shotgun_submit_done = QtCore.pyqtSignal()
 	_log = loggers.getLogger(__name__+'.CreateEntity')
 
 	def __init__(self, parent, APPX, project=None, standalone=False,

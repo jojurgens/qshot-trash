@@ -43,7 +43,7 @@ class ShotEditorGui(QtGui.QDialog):
 		isinstance(self.shotController, shot_editor.ShotList)
 
 		with qtw.VBoxLayout(self) as layout:
-			self.toolBar = ToolBar(self, project)
+			self.toolBar = ToolBar(self)
 			self.toolBar.selectedProject.connect(self.setProject)
 			self.toolBar.selectedSequence.connect(self.setSequence)
 			self.toolBar.setVisible(showToolBar)
@@ -59,6 +59,8 @@ class ShotEditorGui(QtGui.QDialog):
 			if hasattr(w, 'setObjectName'):
 				w.setObjectName(k)
 
+		if project:
+			self.toolBar.projectButton.setProject(project)
 		if sequence:
 			self.toolBar.setSequence(sequence)
 		self.refresh()
@@ -102,6 +104,8 @@ class ShotEditorGui(QtGui.QDialog):
 		self.project = project
 
 	def setSequence(self, seq):
+		self.sequence = seq
+		#self.project = seq.project
 		if seq:
 			self.setShots(seq.shots)
 		else:
@@ -110,7 +114,7 @@ class ShotEditorGui(QtGui.QDialog):
 
 	def setShots(self, shots):
 		shotdata = [s.__dict__ for s in shots]
-		self.shotController = shot_editor.ShotList(shotdata, self.proj)
+		self.shotController = shot_editor.ShotList(shotdata, self.project, self.sequence)
 		self._updateShotListGui()
 
 	def addShot(self):
@@ -154,7 +158,7 @@ class ToolBar(QtGui.QWidget):
 	selectedProject = QtCore.Signal(object)
 	selectedSequence = QtCore.Signal(object)
 
-	def __init__(self, parent, project = None, sequence = None):
+	def __init__(self, parent):
 		super(ToolBar, self).__init__(parent)
 		with qtw.VBoxLayout(self) as layout:
 			with qtw.HBoxLayout() as toolBarLayout:
@@ -178,8 +182,6 @@ class ToolBar(QtGui.QWidget):
 				if qshot.database_config.test_db:
 					qtw.Label('Test Database', styleSheet='color:red')
 				qshot.lib.debug.build_reload_button(self, parentLayout=toolBarLayout)
-		if project:
-			self.projectButton.setProject(project)
 
 	def setSequence(self, seq):
 		if not isinstance(seq, basestring):
@@ -191,6 +193,12 @@ class ToolBar(QtGui.QWidget):
 			if seqdata['code']==seq:
 				self.seqCombo.setCurrentIndex(i)
 				break
+
+	def createSequence(self, *x):
+		import qshot.gui.create_entities as cr
+		dlg = cr.CreateSequence(self, None, project=self.project, closeWhenDone=True)
+		dlg.after_save.connect(self._sequenceCreated)
+		dlg.show()
 
 	def _changedProject(self, project):
 		self.project = project
@@ -217,8 +225,9 @@ class ToolBar(QtGui.QWidget):
 			w.setEnabled(True)
 		self.seqCombo.model().blockSignals(False)
 		self.seqCombo.model().layoutChanged.emit()
-		self.selectedSequence.emit([])
+
 		self.selectedProject.emit(project)
+		self.selectedSequence.emit([])
 
 	def _changedSequence(self, rowNum):
 		if rowNum is None:

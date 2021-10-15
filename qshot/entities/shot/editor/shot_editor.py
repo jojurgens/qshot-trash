@@ -31,9 +31,9 @@ class ShotList(UserList):
 			#from qshot.config import naming
 			#from qshot.api.shot import get_next_shotnumber
 			#naming.shotnum(next_num)
-			new = '%s_s%03d.0' % (seq, next_num)
+			new = '%s_s%03d.0' % (self._sequence['code'], next_num)
 
-			id = min([x['id'] for x in self])
+			id = min([x['id'] for x in self]) if len(self) else 0
 			if id > 0:
 				id = -1
 			else:
