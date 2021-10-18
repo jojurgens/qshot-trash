@@ -1,5 +1,5 @@
 from __future__ import print_function
-import os, time
+import time
 import warnings
 
 from qshot import Path, api
@@ -12,7 +12,6 @@ import qshot.config.projects as config_projects
 from qshot import loggers
 
 from circlejerk import *
-from circlejerk import _SPLITTABWIDGET, _GALLERY
 from tabpanel import PagePanel
 
 
@@ -49,7 +48,6 @@ class NoteTab(PagePanel):
 								emit_selection_changed=True)
 
 			noteWidget.signal_note_saved.connect(request_reload)
-			noteWidget.noteGrid.HACK_SHOW_CLOSED_NOTES = True
 			noteWidget.signal_note_closed.connect(request_reload)
 			noteWidget.signal_note_opened.connect(request_reload)
 

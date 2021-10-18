@@ -1,19 +1,16 @@
 from __future__ import print_function
 
-import time, sys, warnings
-from datetime import datetime
+import sys
 import qshot
 from qshot import sdict
 import qshot.entities.note.widgets.text
 import qshot.qgrid.constants as qgconst
 from qshot.qt import QtCore, QtGui, Qt
-import qshot.config as CONFIG
 import qshot.config.tasks as config_tasks
 import qshot.gui.pages.entity_grid as grid
-
 import qshot.entities.note.__init__ as note_init
 import qshot.entities.note.note_edit as note_edit
-import qshot.entities.note.note_sidepanel__refactor as fuckfactor
+import qshot.entities.note.widgets.new_note as new_note
 import qshot.entities.note.widgets.crap as crap_widgets
 import qshot.entities.note.widgets as note_widgets
 
@@ -93,12 +90,6 @@ class NoteWidget(crap_widgets._NoteWidget):
 		if not context.entity:
 			self.box.set_create_note_mode('no_entity', 'NoteWidget.load 1')
 			return
-##		notes = context.notes
-##		if notes:
-##			if context.current_note:
-##				self.noteGrid.load_notes(notes)
-##			else:
-##			#self.showhide_all('load>clear')
 		self.box.gui.f_task_id.setText(str(context['id']))
 
 	@property
@@ -206,30 +197,37 @@ class NoteWidget(crap_widgets._NoteWidget):
 			if DEBUG_COLORS:
 				splitterTopFrame.setStyleSheet('background-color: rgb(70, 95, 57)')
 
-			cb = note_widgets.ClosedNotesCheckBox('Show Closed Notes')
-			self.show_closed_notes_checkBox = cb
+			cb = self.show_closed_notes_checkBox = \
+				note_widgets.ClosedNotesCheckBox('Show Closed Notes')
 			cb.setObjectName(self.objectName()+'/show_closed_notes_checkBox-292n')
 			cb._alwaysHide = self.config_page['page_type'] == 'Note'
 			cb.clicked[bool].connect(lambda *x: self.note_signal.emit('toggle_show_closed',{}))
 			cb.setFocusPolicy(Qt.NoFocus)
-			splitterTopLayout.addWidget(cb)
+
+			checkBoxesBelowGrid = QtGui.QHBoxLayout()
+			checkBoxesBelowGrid.setContentsMargins(0,0,0,5)
+			splitterTopLayout.addLayout(checkBoxesBelowGrid)
+			checkBoxesBelowGrid.addWidget(cb)
+			checkBoxesBelowGrid.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
+															QtGui.QSizePolicy.Minimum))
 
 			if self.config_page['page_type'] == 'Sequence':
-				cb = QtGui.QCheckBox('Show notes on shots in sequence')
-				self.show_shotnotes_checkBox = cb
+				cb = self.show_shotnotes_checkBox = \
+					QtGui.QCheckBox('Show Shot Notes')
+				cb.setToolTip('Show notes on all shots that belong to sequence, as well as notes on selected sequence')
 				cb.setObjectName(self.objectName()+'/show_shotnotes_checkBox-292n')
-				cb.setChecked(True)
+				cb.setChecked(False)
 				cb.clicked[bool].connect(lambda *x: self.note_signal.emit('toggle_show_closed',{}))
 				cb.setFocusPolicy(Qt.NoFocus)
-				splitterTopLayout.addWidget(cb)
+				checkBoxesBelowGrid.addWidget(cb)
 
 		self._build_editbox()
-
 		self.widgets['edit_area'] = self.edit_area
 
-		self.newNoteBox = fuckfactor.NewNoteBox(self, self.NoteApp, None, None)
+		self.newNoteBox = new_note.NewNoteBox(self, self.NoteApp, None, None)
 		self.newNoteBox.enterKeyPressed.connect(lambda: self.box.saveNote())
 		self.newNoteBox.subjectEdited.connect(lambda x: self.edit_area._setStepFromSubject(x))
+		self.newNoteBox.pasteImageOnUnsavedNote.connect(self.pasteImageOnUnsavedNote)
 		self.newNoteBox.setObjectName(self.objectName()+'/NewNoteBox-2d92n')
 		self.box.gui._mainWidget.layout().insertWidget(0, self.newNoteBox)
 		self.edit_area.set_create_note_mode('no_entity', 'NoteWidget.build')
@@ -239,22 +237,33 @@ class NoteWidget(crap_widgets._NoteWidget):
 			self.mainLayout.addWidget(self.edit_area)
 			self.noteGrid.gridView.hide()
 		else:
-			self.splitter = crap_widgets._Splitter(self)
-			self.splitter.noteGrid = self.noteGrid.gridView
-			self.splitter.setOrientation(QtCore.Qt.Vertical)
+			Splitter = crap_widgets.ToggleOrientationSplitter
+			self.splitter = Splitter(self, self.NoteApp,
+									 self.objectName()+'/splitter',
+									 Qt.Vertical)
+##									 stretchFactoqr = (1,100))
 			self.mainLayout.addWidget(self.splitter)
 
 			self.splitter.addWidget(splitterTopFrame)
 			self.splitter.addWidget(self.widgets['edit_area'])
-			self.splitter.setStretchFactor(1,100)
+			self.splitter.orientationChanged.connect(self.orientationChanged)
+			if self.splitter.orientation()==Qt.Horizontal:
+				self.orientationChanged(Qt.Horizontal, resize=False)
+			self.headerWidget._setupToggleOrientationButton(self.splitter)
 
 		self.noteGrid._setupMenus(self.box, callback=self.edit_area.updateNote)
 		#self.noteGrid.stepStatusTypeChanged.connect(
 		#    lambda k,v: self.edit_area.updateNote(k,v, 'gridMenu'))
 
+	def orientationChanged(self, orientation, resize=True):
+		pass
+
+	def pasteImageOnUnsavedNote(self):
+		self.NoteApp.show_warning('Cannot paste images on a note until it has been saved')
+
 	@property
 	def grid(self):
-		warnings.warn('NoteWidget.grid is deprecated')
+		qshot.RAISE_HELL('NoteWidget.grid is deprecated')
 		return self.noteGrid
 
 	def showClosed(self):
@@ -277,8 +286,6 @@ class NoteWidget(crap_widgets._NoteWidget):
 				        'junior': True}
 				    )
 		self.noteGrid = NoteGrid(**args)
-##		self.noteGrid.HACK_SHOW_CLOSED_NOTES = False
-##		self.noteGrid.HACK_ON_LOAD_CALLBACK = self._refreshClosedNotesCheckbox
 
 		#self.noteGrid._buildGrid()
 		self.noteGrid.view3().header().hide()
@@ -295,7 +302,6 @@ class NoteWidget(crap_widgets._NoteWidget):
 		self.form = note_edit.NoteFormController(self, self.NoteApp,
 				                                 daddy=self, config_page=self.config_page)
 		self.edit_area = self.box = self.form._form
-
 		self.form._form.signal_request_reload.connect(lambda *x: self.reloadNotes(*x))
 
 	def __slots(self): pass
@@ -349,7 +355,6 @@ class NoteWidget(crap_widgets._NoteWidget):
 
 	def toggleShowClosedNotes(self, on_off):
 		self._log.nag('')
-##		self.noteGrid.HACK_SHOW_CLOSED_NOTES = on_off
 		self.reloadNotes(caller='PANEL_show_hide_closed_notes')
 
 	def set_focus_to_grid(self):

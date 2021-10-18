@@ -22,7 +22,9 @@ if 1:
 		          'add_reply_textedit']:
 			getattr(self.gui, w).setVisible(not state)
 
-	def set_create_note_mode(self, state, hide_reply_boxes):
+	def set_create_note_mode(self, state,
+							 hide_reply_boxes,
+							 hide_attached_files=1):
 		self._nag("set_create_note_mode - state='%s'" % state)
 
 		panel, gui = self.DADDY, self.gui
@@ -75,7 +77,10 @@ if 1:
 			if state in ('no_notes', 'no_entity'):
 				self.DADDY.show_closed_notes_checkBox.hideHack(True)
 			else:
-				self.DADDY.show_closed_notes_checkBox.hideHack(False)
+				if any([n['closed'] for n in self.NoteApp.context.notes]):
+					self.DADDY.show_closed_notes_checkBox.hideHack(False)
+				else:
+					self.DADDY.show_closed_notes_checkBox.hideHack(True)
 
 		if state not in ('no_notes', 'no_entity', 'no_visible'):
 			# stuff ony visible while writing new note
@@ -156,3 +161,5 @@ if 1:
 		else:
 			self.gui.combo_state.setStyleSheet('color:grey')
 		self.STATE = state
+
+		self.gui.attachedFilesWidget.setVisible(not hide_attached_files)

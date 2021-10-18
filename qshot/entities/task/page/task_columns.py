@@ -135,7 +135,7 @@ class TaskStepColumn(qgrid_columns.Column):
 		if step not in steps:
 			self._steps[step] = {
 				'value': step,
-				'display': step.capitalize(),
+				'display': step.capitalize() if step else '',
 				'sort': 'zzzZZZzzz',
 				'groupSort': 'zzzZZZzzz',
 				'pixmap': None,

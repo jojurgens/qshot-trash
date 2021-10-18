@@ -19,7 +19,7 @@ from qshot import loggers
 _NOTES_LOGNAME = note_init._getLogName(__file__)
 
 
-DROP_FILETYPES=('jpg jpeg png gif tga tif tiff exr dpx cr2').split(' ') # move to central config
+#DROP_FILETYPES=('jpg jpeg png gif tga tif tiff exr dpx cr2').split(' ') # move to central config
 DELETE_ATTACHMENT_BUTTON = True
 REMOVE_ANNOTATION = True
 DRAW_DARK_SQUARE = True
@@ -39,9 +39,9 @@ class DroppableFrame(QtGui.QFrame):
 		if self._highlightWhenDragging:
 			self.setStyleSheet('DroppableFrame{border: 1px solid transparent}')
 
-##	def focusInEvent(self, e):
-##		self.setStyleSheet('DroppableFrame{border: 1px solid magenta}')
-##		super(DroppableFrame, self).focusInEvent(e)
+	def focusInEvent(self, e):
+		self.setStyleSheet('DroppableFrame{border: 1px solid magenta}')
+		super(DroppableFrame, self).focusInEvent(e)
 
 	def focusOutEvent(self, e):
 		self._nag('')
@@ -58,9 +58,9 @@ class DroppableFrame(QtGui.QFrame):
 			e.accept()
 		elif mime.hasUrls():
 			url = mime.urls()[0].toLocalFile().lower()
-			if url.split('.')[-1] in DROP_FILETYPES:
-				self.showDragHighlight(True)
-				e.accept()
+			#if url.split('.')[-1] in DROP_FILETYPES:
+			self.showDragHighlight(True)
+			e.accept()
 		super(self.__class__, self).dragEnterEvent(e)
 
 	def showDragHighlight(self, state):
@@ -81,7 +81,6 @@ class DroppableFrame(QtGui.QFrame):
 		mime = e.mimeData()
 		if mime.hasUrls():
 			urls = map(unicode, [url.toLocalFile() for url in e.mimeData().urls()])
-			#print('DROPEVENT', map(unicode, urls))
 			for url in urls:
 				self.showDragHighlight(False)
 				QtGui.QApplication.processEvents()
@@ -758,3 +757,82 @@ class LinkedAssetfileButton(LinkedImageButton):
 				         Qt.AlignLeft | Qt.AlignTop,
 				         '(added by %s, %s)' % (self.entity['created_by_str'],
 		                                        self._prettyDate(self.entity['created_at'])))
+
+class AttachedFilesWidget(QtGui.QWidget):
+	openAttachedFile = QtCore.Signal(dict)
+
+	def __init__(self, parent):
+		super(AttachedFilesWidget, self).__init__(parent)
+		self.mainLayout = QtGui.QVBoxLayout(self)
+		self.setLayout(self.mainLayout)
+		self._labels = []
+		self.setStyleSheet('')
+
+	def setStuff(self, note):
+		self.setStyleSheet('')
+		if note.get('attached_files'):
+			import json
+			files = json.loads(note['attached_files'])
+		else:
+			files = []
+
+		for l in self._labels:
+			l.hide()
+
+		for i, f in enumerate(files):
+			label = self.getLabel(i)
+			label.setFileData(f)
+			label.show()
+		#for i, label in enumerate(self._labels):
+		#	if i-1 > len(files):
+		#		label.hide()
+		#		label.setFiledata(None)
+
+	def getLabel(self, i):
+		if i > len(self._labels)-1:
+			label = AttachedFileLabel(self)
+			label.clicked.connect(self.openAttachedFile)
+			self._labels.append(label)
+			self.mainLayout.addWidget(label)
+		return self._labels[i]
+
+##class AttachedFileLabel(QtGui.QPushButton):
+##	clicked = QtCore.Signal(dict)
+##
+##	def __init__(self, parent):
+##		super(AttachedFileLabel, self).__init__(parent)
+##		self.setStyleSheet('color:lightblue; font-size:13px')
+##		self._fileData = None
+##		#self.setTextInteractionFlags(Qt.TextBrowserInteraction)
+##		#self.setOpenExternalLinks(True)
+##		self.setIcon(qicons.actions.attach.QIcon)
+
+class AttachedFileLabel(QtGui.QLabel):
+	clicked = QtCore.Signal(dict)
+
+	def __init__(self, parent):
+		super(AttachedFileLabel, self).__init__(parent)
+		#self.setStyleSheet('color:lightblue; font-size:13px')
+		self._fileData = None
+		self.setTextInteractionFlags(Qt.TextBrowserInteraction)
+		self.setOpenExternalLinks(True)
+		self.setPixmap(qicons.actions.attach.QPixmap)
+
+	def setFileData(self, fileData):
+		self._fileData = fileData
+		if fileData:
+			self.setText('<img src=":/stuff/attach.png"><span style="color:lightblue; font-size:13px">%s</span>' % Path(fileData['source_path']).name)
+			#self.setText(Path(fileData['source_path']).name)
+		else:
+			self.setText('')
+
+	def mousePressEvent(self, event):
+		self.clicked.emit(self._fileData)
+		super(AttachedFileLabel, self).mousePressEvent(event)
+		self.setStyleSheet('color:lightgreen; font-size:12px')
+		self.setCursor(Qt.BusyCursor)
+		QtGui.QApplication.processEvents()
+		QtCore.QTimer.singleShot(2000, lambda: self.setCursor(Qt.ArrowCursor))
+		QtCore.QTimer.singleShot(2000, lambda: self.setStyleSheet('color:lightblue; font-size:12px'))
+
+

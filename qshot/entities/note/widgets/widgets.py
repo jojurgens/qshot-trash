@@ -71,9 +71,12 @@ class StepStatusTypeButtons(QtGui.QWidget):
 						}"""
 		icon_type, icon_status = None, None
 
-		def setEmpty(button):
+		def setEmpty(button, what=''):
 			button.setIcon(qicons.gui.transparent.getQIcon())
 			button.setStyleSheet('')
+			if what=='step':
+				button.setText('Step')
+				#button.setFixedWidth(45)
 
 		if note:
 			# FIXME: Type and
@@ -106,21 +109,22 @@ class StepStatusTypeButtons(QtGui.QWidget):
 		steps = config_tasks.get_steps(note['linked_entity_type'], projectname)
 
 		if not note['step']:
-			setEmpty(self.button_step)
+			setEmpty(self.button_step, 'step')
 			current_step = ''
 		else:
 			current_step = [st for st in steps if st.code == note['step']]
 			current_step = current_step[0] if current_step else ''
 
 			if not current_step:
-				setEmpty(self.button_step)
+				setEmpty(self.button_step, 'step')
 			else:
 				icons = [st.icon for st in steps if st.code == current_step['code']]
 				if icons:
 					self.button_step.setIcon(icons[0].getQIcon())
 					self.button_step.setStyleSheet(stylesheet)
+					self.button_step.setText(current_step.capitalize())
 				else:
-					setEmpty(self.button_step)
+					setEmpty(self.button_step, 'step')
 
 		# Refresh step menu - we're creating a new one each time, since the note's
 		# link_type/project may change. Perhaps we should store them for reuse
@@ -171,7 +175,7 @@ class ButtonMenu(QtGui.QMenu):
 	def refreshStepMenu(self, steps, select_step):
 		self._log.nag('')
 		self.clear()
-		##if self.page_type in ('Note', 'Task'):
+		## 2017-11: if self.page_type in ('Note', 'Task'):
 		##	# Step button is disabled on Note and Task pages. They ought
 		##	# to be enabled, but then we must show the correct steps for
 		##	# whichever entity_type/project is selected - BUT WE ARE, YOU SHITHEAD
@@ -189,7 +193,7 @@ class ButtonMenu(QtGui.QMenu):
 					checked = select_step==code
 			else:
 				checkable = code != ''
-				checked = code==select_step.code
+				checked = False if not select_step else code==select_step.code
 
 			qth.makeAction(self, name, callback, icon,
 			               checkable = checkable,
@@ -197,18 +201,7 @@ class ButtonMenu(QtGui.QMenu):
 
 	def valueChanged(self, code):
 		self._log.debug(code)
-		#try:
-		#icons = dict((s[0], s[2]) for s in self.values)
-		#self.button.setIcon(icons[code])
 		self.menuValueChanged.emit(self.what, code)
-
-
-##		self._nag('')
-##		#try:
-##		note_widget = self.parent().parent().parent()
-##		note_widget.gui.note_picture.resizeThumbnail()
-##		#except Exception as err:
-##		#	print('DroppableFrame.resizeEvent() > Resizing thumbnail failed', repr(err))
 
 
 class CreateNoteDialog(QtGui.QDialog):
@@ -263,9 +256,11 @@ class ClosedNotesCheckBox(QtGui.QCheckBox):
 			self.setStyleSheet('QCheckBox::indicator{image: url(:/x.png);}')
 			self.setText('')
 			self.setFixedWidth(0)
+			self.hide()
 		else:
 			self.setStyleSheet('')
 			self.setFixedWidth(120)
+			self.show()
 
 	def setText(self, text):
 		if text.startswith('Show 0'):

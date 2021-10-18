@@ -7,10 +7,8 @@ import qshot.icons2 as qicon
 import qshot.entities.note.__init__ as note_init
 from qshot.entities.note import CSS
 
-import qshot.entities.note._base_classes as base
 import qshot.entities.note.widgets as note_widgets
 import qshot.entities.note.widgets.text as text_widgets
-import qshot.config.tasks as config_tasks
 
 from qshot import loggers
 _NOTES_LOGNAME = note_init._getLogName(__file__)
@@ -20,6 +18,7 @@ class NewNoteBox(QtGui.QFrame):
 	subjectEdited = QtCore.Signal(unicode)
 	enterKeyPressed = QtCore.Signal()
 	saveBitch = QtCore.Signal()
+	pasteImageOnUnsavedNote = QtCore.Signal()
 
 	log = loggers.getLogger(_NOTES_LOGNAME+'.NewNoteBox')
 	log.debug2 = log.nag #if note_init.LOTSALOG else lambda x: x
@@ -41,19 +40,20 @@ class NewNoteBox(QtGui.QFrame):
 		self.f_subject.setObjectName('f_subject')
 		self.f_subject.textEdited.connect(self.startedEditing)
 		self.f_subject.textEdited.connect(lambda x: self.subjectEdited.emit(x))
+		self.f_subject.setMinimumHeight(25)
+		self.f_subject.pasteImageOnUnsavedNote.connect(self.pasteImageOnUnsavedNote)
 
 		self.f_content = text_widgets.AutoSizeTextEdit(self)
 		self.f_content.setObjectName('f_content')
+		self.f_content.pasteImage.connect(self.pasteImageOnUnsavedNote)
 
 		lay = self.mainLayout = QtGui.QVBoxLayout(self)
+		lay.setContentsMargins(0,5,0,0) # ltrb
 		self.setLayout(lay)
 
 		if note_init.SHOW_PENCIL_ICON:
 			subjectLineLayout = QtGui.QHBoxLayout()
 			lay.addLayout(subjectLineLayout)
-			#icon = qicon.Icon(r"C:\qvisten_pipeline\qshot-dev\qshot\entities\note\ui\icons\YPS__pencil_art_draw_graphic_tool.png")
-			#icon = qicon.Icon(r"C:\qvisten_pipeline\qshot-dev\qshot\entities\note\ui\icons\pikk.png")
-			icon = qicon.Icon(r"C:\qvisten_pipeline\qshot-dev\qshot\entities\note\ui\icons\pikk-bw.png")
 			label = QtGui.QPushButton(self)
 			label.setFlat(True)
 			label.setIcon(icon.QIcon)
@@ -62,7 +62,6 @@ class NewNoteBox(QtGui.QFrame):
 
 			subjectLineLayout.addWidget(label)
 			subjectLineLayout.addWidget(self.f_subject)
-			self.f_subject.setFixedHeight(22)
 		else:
 			lay.addWidget(self.f_subject)
 		lay.addWidget(self.f_content)
@@ -85,7 +84,6 @@ class NewNoteBox(QtGui.QFrame):
 		self.f_subject.setEnabled(True if enable else False)
 		self.f_subject.setPlaceholderText(['','Write New Note...'][enable])
 		self.f_subject.setStyleSheet('')
-
 
 		self.f_content.hide()
 		self.f_content.setPlainText('')
@@ -120,8 +118,6 @@ class NewNoteBox(QtGui.QFrame):
 			self.setMinimumHeight(100)
 			self.setMaximumHeight(100)
 
-			note_edit = self.parent().parent()
-
 	def _isNotePanel(self):
 		# is this the NotePanel or the InfoPanel?
 		return 'Note' in str(self.notePanel)
@@ -138,6 +134,7 @@ class NewNoteBox(QtGui.QFrame):
 class NewNoteLineEdit(QtGui.QLineEdit):
 	startedEditing = QtCore.Signal()
 	enterKeyPressed = QtCore.Signal()
+	pasteImageOnUnsavedNote = QtCore.Signal()
 
 	log = loggers.getLogger(_NOTES_LOGNAME+'.NewNoteLineEdit')
 	log.debug2 = log.debug if note_init.LOTSALOG else lambda x: x
@@ -199,6 +196,15 @@ class NewNoteLineEdit(QtGui.QLineEdit):
 		if event.type() == QtCore.QEvent.KeyPress \
 		   and event.key() in (Qt.Key_Enter, Qt.Key_Return):
 			self.enterKeyPressed.emit()
+
+		if event.modifiers() & Qt.ControlModifier:
+			if event.key()==Qt.Key_V:
+				mimedata = QtGui.QApplication.clipboard().mimeData()
+				if mimedata.hasImage() or mimedata.hasUrls():
+					self.pasteImageOnUnsavedNote.emit()
+					event.ignore()
+					return
+
 		super(NewNoteLineEdit, self).keyPressEvent(event)
 
 	def editingFinished(self, *x):
@@ -218,7 +224,6 @@ class ReplyWidget(QtGui.QWidget):
 		replybox.gui = reply_ui.Ui_Form()
 		replybox.gui.setupUi(self)
 		self.gui.f_content.setStyleSheet(note_init.CSS['textWidgets'])
-
 
 		replybox.gui.label.hide()
 		replybox.gui.label_2.hide()

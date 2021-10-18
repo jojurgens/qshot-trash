@@ -3,9 +3,9 @@ from __future__ import print_function, absolute_import
 
 __all__ = ['create_note', 'set_step', 'attach_image', 'save_annotated_image',
            'remove_annotated_image', 'find_notes_by_linked_entity']
-import sys, time
+import time
+import json
 import qshot
-import qshot.config as CONFIG
 import qshot.sql.model as m
 Note = m.Note
 from qshot import Path
@@ -16,18 +16,15 @@ _log = loggers.getLogger(__name__)
 from . import db
 from . import _base as base
 from .update import _set_record_value
-from . import task as api_task
 
 
 def create(subject        = '',
 		   content        = '',
 		   author         = '',
-		   #written_by     = '',
-		   #data           = None,
 		   status         = '',
 		   closed         = False,
 		   type           = '',
-		   step           = '',
+		   step           = None,
 		   project        = None,
 		   assets         = None,
 		   sequences      = None,
@@ -38,9 +35,7 @@ def create(subject        = '',
 		   #movies         = None,
 		   assetfiles     = None,
 		   tasks          = None,
-
 		   ticket         = False,
-
 		   auto_create_tasks = True, # project, shot, asset, task
 		   commit = True,
 		   **swallow):
@@ -110,19 +105,17 @@ def create(subject        = '',
 	data = dict(subject=subject, content=content, author=author, status=status,
 	            closed=closed, type=type)
 	data = dict((k,v) for k,v in data.items() if v not in (None,''))
-	del(subject, content, author, status, closed, type)
+
+
+	data = {
+		'subject': subject, 'content': content, 'author': author,
+		'status': status, 'closed': closed, 'type': type} #, 'ticket': ticket}
+	data = {k: v for k,v in data.items() if v not in (None,'')}
+	del subject, content, author, status, closed, type
 
 	if not step and slates:
 		# We only have the shoot step on slates on kardemomme
 		data['step'] = step = 'shoot'
-
-	# Set the note's code automatically to a sanitized version of the subject or content text
-	# todo 2017-04: Maybe project/entity/date would be better?
-	if data.get('subject'):
-		code = h.str_safe(data['subject'])
-	else:
-		code = h.str_safe(data.get('content') or 'note')
-	code = code[:255]
 
 	linked = dict(
 	    assets     = base.resolve_entities('Asset',     assets,     project),
@@ -136,10 +129,19 @@ def create(subject        = '',
 	del(assets, sequences, shots, takes, versions, assetfiles)
 	linked = dict((k,v) for k,v in linked.items() if v)
 
-##	# Each shot may only have a single sticky note
-##	# Todo: Handle this in gui first, or provide an error callback
-##	if type=='sticky':
-##		_check_sticky_count(assets, shots, tasks)
+
+	# Set the note's code automatically to a sanitized version of the subject or content text
+	# todo 2017-04: Maybe project/entity/date would be better?
+	# fixedme 2021-09: Finally did it
+	if data.get('subject'):
+		code = h.str_safe(data['subject'])
+	else:
+		code = h.str_safe(data.get('content') or 'note')
+	try:
+		code = project['code'] + '/' + linked.values()[0][0].code + '/' + code
+	except:
+		pass
+	code = code[:255]
 
 	# 2018-01-15
 	# If note is assigned to a task, but not an entity, link it to the task's
@@ -211,11 +213,10 @@ def create(subject        = '',
 			self.code = code
 			self.link_code = None
 
-	NOTE = _TempNotePlaceHolder(code)
 
 	# We do not add the note to the session just yet, in case any exceptions
 	# are raised further down
-	note_links = {}
+	NOTE = _TempNotePlaceHolder(code)
 
 	if tasks and tasks[0].link_type=='stupid_tasknote_hack': # move this up
 		NOTE.link_code = tasks[0]['code']
@@ -273,31 +274,6 @@ def create(subject        = '',
 		_link_note_to_assetfiles(real_note, linked['assetfiles'],
 		                         step, auto_create_tasks)
 
-	# Redesigned the auto-linking of tasks, so that it's done by qshot.sql.events
-	# after the note itself has been committed.
-	#if tasks:
-	#	qshot.RAISE_HELL('Passed tasks to note.create()')
-
-	# Step needs to be set *after* we've linked to parent entity, tasks, etc
-	# - since the Note.step validator needs to know this in order to link to
-	# the coresponding task.
-	if not ticket:
-		# If tasks aren't passed BUT step is, auto link to corresponding task.
-		# There will be lots of issues with this once we start supporting
-		# multiple tasks per step
-		if all([x.entity_type in ('Shot', 'Asset') for x in linked_entities]):
-			real_note.set_task_step(step)
-			"""
-			if not tasks and step:
-				# todo: Assert that the passed step actually exists on given project
-				real_note.set_task_step(step, auto_create_tasks)
-
-			elif tasks:
-				real_note.link_tasks_to_note(tasks)
-				if all([t.step==tasks[0].step for t in tasks]):
-					real_note.set_task_step(tasks[0].step, auto_create_tasks)
-			"""
-
 	if commit:
 		real_note.commit()
 
@@ -334,11 +310,6 @@ def update(note,
 		note.author = d['author']
 
 	for k,v in d.items():
-		## AUTO_LINK_NOTE_TASKS
-		##	# Call Note.note.set_task_step, so that Note.set_task_step is set to
-		##	# True, and corresponding task gets created automatically if it doesnt exist
-		##	##note.set_task_step(v, auto_create_tasks=False)
-		##	pass
 		if k != 'author':
 			if caller=='create_note' and getattr(note, k, None) not in (None,''):
 				raise Exception('value of %s already set huh bobo' % k)
@@ -433,20 +404,8 @@ def _link_note_to_assetfiles(note, assetfiles, note_step, auto_create_tasks):
 	##	# Fixme: Note step menus doesnt work on Version/Gallery page,
 	##	# and will need to be autoset
 
-
-##	if assfile.step:
-##		step = assfile.step
-##		if step == 'denoise':
-##			step = 'cleanup'
-##		if step == 'render':
-##			step = 'light'
-##
-##		note.set_task_step(step, auto_create_tasks)
-##		#version_tasks = linked['versions'][0].shot.tasks
-##		#NOTE.tasks = [x for x in version_tasks if x.step==version_step]
-
 # ------------------------------------------------------------------------------
-
+"""
 def __check_sticky_count(assets, shots, tasks, error_callback=None):
 	_log.debug('')
 	if tasks:
@@ -463,11 +422,10 @@ def __check_sticky_count(assets, shots, tasks, error_callback=None):
 		entity_notes = assets[0].notes
 		if any([n.type=='sticky' for n in entity_notes]):
 			raise Exception('Each shot may only have a single sticky note')
-
+"""
 def set_step(notes, step, commit=True, auto_create_tasks=True):
 	_log.debug('')
 	import qshot.config.tasks.step
-	m.Note._CHECK_NOTEWIDGET_BUG = True
 	if not isinstance(notes, (list, tuple)):
 		notes = [notes]
 	notes = base.resolve('Note', notes)
@@ -479,7 +437,6 @@ def set_step(notes, step, commit=True, auto_create_tasks=True):
 		elif isinstance(step, dict):
 			step = step['code']
 		else:
-			del(m.Note._CHECK_NOTEWIDGET_BUG)
 			raise TypeError('step is instance of %s' % str(type(step)).split("'")[1])
 	for note in notes:
 		if note.subject in ('anim','light','comp',):
@@ -490,67 +447,6 @@ def set_step(notes, step, commit=True, auto_create_tasks=True):
 		note.commit()
 	del(m.Note._CHECK_NOTEWIDGET_BUG)
 	return note
-
-
-def __DEPRECATED_attach_image(note, path):
-	#if not filepath_unicode_check(self, path):
-	#	return
-	_log.debug('')
-	attachment = note.attachment or []
-	if attachment:
-		if isinstance(attachment, basestring):
-			attachment = eval(attachment)
-
-	for i, attach in enumerate(attachment):
-		if Path(attach[0]['thumbnail_origin']).exists():
-			if Path(path).same(attach[0]['thumbnail_origin']):
-				print('Image already added: '+path)
-
-	try:
-		thumb = _save_note_thumbnail(note, path)
-		attachment.append([thumb])
-		note.attachment = str(attachment)
-	except Exception as err:
-		note.content += 'ATTACH IMAGE FAILED: '+repr(err)
-		note.commit()
-		raise type(err), err, sys.exc_info()[2]
-	note.commit()
-	return thumb
-
-
-def __DEPRECATED_modify_attachments(note, attachment, delete=False, remove_annotations=False, commit=True):
-	# This is called by NoteEditArea.delete_attachment(), remove_annotations()
-	# Each Note may have multiple attachments. Each attachment is a list,
-	# starting with the original, followd by each annotated version.
-	_log.debug('')
-
-	if delete == remove_annotations:
-		raise qshot.exc.ArgumentError('delete and revert_annotation have the same value')
-
-	note = base.resolve('Note', note)
-
-	all_attachments = eval(note.attachment)
-	delete_filename = Path(attachment[0]['thumbnail_path']).name
-	to_keep = []
-	to_remove = []
-	for entry in all_attachments:
-		if Path(entry[0]['thumbnail_path']).name == delete_filename:
-			if delete:
-				to_remove.append(entry)
-			else:
-				to_keep.append([entry[0]])
-		else:
-			to_keep.append(entry)
-
-	if to_keep:
-		note.attachment = str(to_keep)
-	else:
-		note.attachment = ''
-
-	if commit:
-		note.commit()
-	return note
-
 
 def _save_note_thumbnail(note, path): # bitch2
 	# called by bug_report_scratch > api_note.attach_image
@@ -567,9 +463,9 @@ def _save_note_thumbnail(note, path): # bitch2
 
 	# copy sourcefile
 	# todo: handle cases where sourcefiles have same stem
-	source_copy = thumbnail.copy_source_image_th25('Note',
-	                                               note.project, note.id,
-	                                               thumb['thumbnail_origin'])
+	source_copy = thumbnail.copy_attachment_to_storage('Note',
+													   note.project, note.id,
+													   thumb['thumbnail_origin'])
 	thumb['thumbnail_source'] = str(source_copy).replace('//','/')
 
 	# hacky rename thumbnail - fix in thumbnail function
@@ -593,7 +489,6 @@ def _save_note_thumbnail(note, path): # bitch2
 	except Exception as err:
 		print( err)
 	return thumb
-
 
 def set_thumbnail_from_entity(note, attachment=None, commit=True): # from 3.5
 	from _all import NoteEntity, resolve
@@ -643,7 +538,7 @@ def set_thumbnail_from_entity(note, attachment=None, commit=True): # from 3.5
 	if commit and changed:
 		note.commit()
 
-def __filepath_unicode_check(widget, path):pass
+##def __filepath_unicode_check(widget, path):pass
 ##	try:
 ##		str(path)
 ##	except:
@@ -732,20 +627,6 @@ def find_notes_by_linked_entity(link_type,
 	if isinstance(parent_entity, (int,long)):
 		raise TypeError('parent_entity is int')
 
-	# note branch 2018-05-13
-	"""
-	if link_type == 'Task':
-		# fottland request 2014-09-18
-		# Here we're assuming that `linked_entity` has been set on the task.
-		try:
-			link_type = parent_entity['linked_entity']['entity_type']
-			linked_id = parent_entity['linked_entity']['id']
-		except KeyError:
-			# We should do it like this always, but no time to test if it works
-			# in all scenarios at this point
-			link_type = parent_entity['link_type']
-			linked_id = parent_entity[link_type.lower()+'_id']
-	"""
 	if link_type == 'Task':
 		# fottland request 2014-09-18
 		link_type, linked_id = _get_linked_task_entity(parent_entity)
@@ -770,50 +651,32 @@ def find_notes_by_linked_entity(link_type,
 	else:
 		query = query.filter(table.id==linked_id)
 
-	"""
-	# Every derived table must have its own alias
-	aNote = m.sq.orm.aliased(Note)
-	aReply = m.sq.orm.aliased(m.Reply)
-	query = aNote.query()\
-	    .join(table.notes)\
-	    .filter(table.id==linked_id)
-	rquery = aReply.query().join(query).filter(aReply.note_id==aNote.id)
-	rquery.all()
 	if return_query:
-		return query
-	"""
-
-	if return_query:
+		qshot.RAISE_HELL('return_query')
 		return query
 
-	#connection = db.ConnectionWrapper()
-	#notes = connection._execute_query(query, entity_type='Note',
-	#                           query_name = 'q::find_notes_by_linked_entity')
-
-	# We need to do this with a full blown SqlAlchemy queries, or we just get
-	# too much trouble with the joined loading. This will be fixed once we merge
-	# the api/entity refactor
 	notes = query.all()
-	#test = dict((n.id, n) for n in notes)[33485]
-	#test = test.__dict__['versions']
 
 	if link_type == 'Shot' and 'sequence_id' in parent_entity:
 		# Show sequence notes on shots. I kind'a think that this is happening
 		# elsewhere as well, but no time to deal with it
-		seqnotes = m.Note.query(joinedload=['versions','tasks','assetfiles'])\
+		seqnotes = m.Note.query(joinedload=['versions', 'tasks', 'assetfiles', 'sequences'])\
 	                     .join(m.Sequence.notes)\
 	                     .filter(m.Sequence.id==parent_entity['sequence_id'])
 		seqnotes = seqnotes.all()
+		for n in seqnotes:
+			# Cheap hack to tell the NoteSummaryDelegate to paint the seqname
+			n.SEQNOTE_ON_SHOTS_HACK_2021 = n.sequences[0].code
 		notes.extend(seqnotes)
 
 	elif link_type == 'Sequence' and include_shotnotes_with_sequence:
-		shotnotes = m.Note.query(joinedload=['versions','tasks','assetfiles'])\
+		shotnotes = m.Note.query(joinedload=['versions', 'tasks', 'assetfiles', 'shots'])\
 	                      .join(m.Shot.notes)\
 	                      .filter(m.Shot.sequence_id==linked_id)
 		shotnotes = shotnotes.all()
-		for x in shotnotes:
+		for n in shotnotes:
 			# Cheap hack to tell the NoteSummaryDelegate to paint the shotname
-			x['SHOTNOTE_ON_SEQ'] = True
+			n.SHOTNOTE_ON_SEQ_HACK_2021 = n.shots[0].code
 		notes.extend(shotnotes)
 
 	notes2 = [x.extract() for x in notes]
@@ -830,37 +693,6 @@ def find_notes_by_linked_entity(link_type,
 	_log.nag('Found {0} notes in {1:.2f} seconds'.format(len(notes), tm_notes))
 	_log.nag('Found replies in {0:.2f} seconds'.format(sum([len(n['replies']) for n in notes]), tm_replies))
 	return notes3
-# 2x:
-"""
-	query = Note.query().join(table.notes).filter(table.id==linked_id)
-	if force_include_notes:
-		query = query.filter(m.or_(table.id==linked_id, Note.id.in_(force_include_notes)))
-	else:
-		query = query.filter(table.id==linked_id)
-
-	result = query.all()
-	if return_query:
-		return query
-	elif extract:
-		# 2.7.2
-		if link_type=='Shot' and extract:
-			# Append any sticky sequence notes
-			import time
-			tm = time.time()
-			seqnotes = Note.query(joinedload=['versions','tasks','assetfiles'])\
-				           .join(m.Sequence.notes)\
-				           .filter(m.Sequence.id==parent_entity['sequence_id'],
-				                   Note.type=='sticky')
-			seqnotes = [x.extract() for x in seqnotes.all()]
-			for x in seqnotes:
-				x['SEQNOTE_ON_SHOTS'] = parent_entity['seqname']
-			notes.extend(seqnotes)
-			pr int 'Add seq query {0:.2f}'.format(time.time()-tm)
-		return notes
-	else:
-		return query.all()
-"""
-
 
 def attach_image(note, filepath, error_callback=None, photoshop_annotated=False, metadata=None):
 	note = base.resolve('Note', note)
@@ -893,9 +725,36 @@ def attach_image(note, filepath, error_callback=None, photoshop_annotated=False,
 	note.commit()
 	return note, entry
 
-	##self._form.signal_request_reload.emit(note_id)
-	#self app.force_reload_damnit()
-	#self app.setArrowCursor()
+def attach_file(note, filepath, error_callback=None, photoshop_annotated=False, metadata=None):
+	filepath = Path(filepath)
+	note = base.resolve('Note', note)
+	isinstance(note, m.Note)
+
+	files = note.attached_files
+	if note.attached_files: # if note has existing attachments, add this one to the list
+		files = json.loads(files)
+	else:
+		files = []
+
+	from datetime import datetime
+	files.append({
+		'source_path': unicode(filepath),
+		'cache_path': '',
+		'added_by': qshot.LoggedInUser.shortname,
+		'added_by_id': qshot.LoggedInUser.id,
+		'added': datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+		'file_modified': filepath.modified().str,
+		'filesize_kb': filepath.size_kb(),
+	})
+	from qshot.thumbnail import copy_attachment_to_storage # yes, silly thing to use, but no point having two functions that do the same, no?
+	cachefile = copy_attachment_to_storage('Note',
+										   note.project.code, note.id,
+										   filepath)
+	files[-1]['cache_path'] = unicode(cachefile)
+
+	note.attached_files = json.dumps(files)
+	note.commit()
+	return note, files[-1]
 
 def save_annotated_image(note, attachment, imagefile,
                          photoshop_annotated=False,
@@ -920,9 +779,6 @@ def save_annotated_image(note, attachment, imagefile,
 		if (attached[0]['thumbnail_source'] \
             == specific_attachment_to_update[0]['thumbnail_source']):
 			attachment = attached
-##	if not attachment:
-##		self app.setArrowCursor()
-##		raise Exception('dkslkdlsdlk')
 
 	# save the attachment, oh but only if scribbling
 	if get_path_only:
@@ -950,12 +806,6 @@ def save_annotated_image(note, attachment, imagefile,
 	attachment.append(thumb)
 	note.attachment = str(all_attachments)
 	note.commit()
-
-	### stupid hack
-	##self app.force_reload_damnit()
-	###self app.context._notes = None
-	###self.signal_request_reload.emit(note_id)
-	##self app.setArrowCursor()
 
 
 def remove_annotated_image(note, attachment, delete=False, revert_annotations=False, commit=True):
@@ -992,7 +842,7 @@ def remove_annotated_image(note, attachment, delete=False, revert_annotations=Fa
 		note.commit()
 	return note
 
-# Function shortcuts, to make finding usages more effecient
+# Function shortcuts, to make finding usages more efficient
 _create_note = create
 _update_note = update
 
