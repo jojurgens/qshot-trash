@@ -334,7 +334,11 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 		mov_newer = ((version['newest'] and version['movie_date'])
 		             and (version['movie_date'] > version['newest']))
 		prio_mov = OPTIONS['prioritize_mov'] and mov_newer
-		if version['path_movie'] and (prio_mov or not version['path_proxy']):
+		fucking_mov_after_all = (version['path_base'].endswith('mov')
+		                         or version['path_proxy'].endswith('mov'))
+		if (fucking_mov_after_all
+		    or (version['path_movie']
+		        and (prio_mov or not version['path_proxy']))):
 			#force_imgseq = False
 			#if version['path_proxy']:
 			#	# If both imseq and movie on version, check date on both and use newest.
