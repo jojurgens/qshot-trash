@@ -321,27 +321,34 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 		source = _SourcePath(version['path_fullres'], '_add_shot > fullres')
 
 	else:
+		#date_mov = version['movie_date']
+		#date_dnx = version['date_dnxhd']
+		#date_proxy = version['date_proxy']
+		##if ((version['newest'] and version['movie_date'])
+		##    and (version['movie_date'] > version['newest'])):
+		##	if 'maya' in version['path_movie']:
+		##		mov_newer = True
+		##else:
+		#if version['date_dnxhd'] and version['date_proxy']:
+		#	if version['date_dnxhd'] > version['date_proxy']
 		mov_newer = ((version['newest'] and version['movie_date'])
 		             and (version['movie_date'] > version['newest']))
-		if (version['path_movie']
-		    and (OPTIONS['prioritize_mov']
-		         or mov_newer
-		         or not version['path_proxy'])):
-
-			force_imgseq = False
-			if version['path_proxy']:
-				# If both imseq and movie on version, check date on both and use newest.
-				# This is just a temp fix while we're switching from img seq to mov based playback
-				if not version_path._mov_is_newer(version):
-					force_imgseq = True
-
-			if force_imgseq:
-				source = _SourcePath(version['path_proxy'], '_add_shot > movie, but imgseq is newer')
-			else:
-				source = _SourcePath(version['path_movie_resolved'], '_add_shot > movie')
-				play_movie = True
-				cut_in, cut_out = (_FrameNumber(0, 'zero with head'),
-				                   _FrameNumber(version['length'], 'version length with tail, o my'))
+		prio_mov = OPTIONS['prioritize_mov'] and mov_newer
+		if version['path_movie'] and (prio_mov or not version['path_proxy']):
+			#force_imgseq = False
+			#if version['path_proxy']:
+			#	# If both imseq and movie on version, check date on both and use newest.
+			#	# This is just a temp fix while we're switching from img seq to mov based playback
+			#	if not version_path._mov_is_newer(version):
+			#		force_imgseq = True
+			#
+			#if force_imgseq:
+			#	source = _SourcePath(version['path_proxy'], '_add_shot > movie, but imgseq is newer')
+			#else:
+			source = _SourcePath(version['path_movie_resolved'], '_add_shot > movie')
+			play_movie = True
+			cut_in, cut_out = (_FrameNumber(0, 'zero with head'),
+			                   _FrameNumber(version['length'], 'version length with tail, o my'))
 
 		else:
 			source = _SourcePath(version['path_proxy'], '_add_shot > path_proxy')
