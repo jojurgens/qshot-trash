@@ -150,17 +150,16 @@ def _mov_path_for_entity(entity, check_exists=False, forceHack=False):
 			path = ('{projectdir}/movies/shots/{step}/{seq}/dnxhd/{code}.mov'
 					.format(projectdir=entity['project']['path_root'],
 							seq = entity['version']['shotname'].split('_')[0],
-							step = entity['step'],
-							code = entity['code']))
-			if not os.path.exists(path):
-				path = path.replace('dnxhd', 'maya')
-			return path
+							step = entity['version']['step'],
+							code = entity['version']['code']))
 		else:
 			path = ('{projectdir}/movies/shots/{step}/{seqname}/dnxhd/{code}.mov'
 					.format(projectdir=entity['project']['path_root'],
 							seqname=entity['seqname'],
 							step=entity['version_latest']['step'],
 							code=entity['version_latest']['code']))
+		if not os.path.exists(path):
+			path = path.replace('dnxhd', 'maya')
 		return _Path(path)
 
 	path = None
