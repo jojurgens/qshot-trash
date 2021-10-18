@@ -43,6 +43,9 @@ LOAD_COLUMNS = {
                  'Version.source_out',
                  'Version.head',
                  'Version.tail',
+
+				 'Version.date_proxy',
+				 'Version.date_dnxhd'
                  ]
     }
 }
