@@ -93,7 +93,7 @@ class ShotVersions(object):
 
 		if self.step=='animsteps':
 			# Exclude anything that isnt an animation step
-			filters.append(['step', 'is', ['previz', 'layout', 'block', 'anim']])
+			filters.append(['step', 'is', ['animatic', 'previz', 'layout', 'block', 'anim']])
 		elif self.step=='rendersteps':
 			# Exclude anything that isnt an animation step
 			filters.append(['step', 'is', ['light', 'preview', 'render', 'comp']])
@@ -107,11 +107,17 @@ class ShotVersions(object):
 
 		# Always decide which versions to display when prioritizing by date, so
 		# that we can fall back to the latest version if none exists for selected step
-		versions_all_by_shot = {}
+		all_versions_by_shot = {}
+		animatic_versions_by_shot = {}
 		shots_by_id = dict((s['id'],s) for s in self.shots)
 		for v in versions_all:
-			versions_all_by_shot.setdefault(v['shot_id'], [])
-			versions_all_by_shot[v['shot_id']].append(v)
+			if v['step'] == 'animatic' and self.step=='animsteps':
+				animatic_versions_by_shot.setdefault(v['shot_id'], [])
+				animatic_versions_by_shot[v['shot_id']].append(v)
+			else:
+				all_versions_by_shot.setdefault(v['shot_id'], [])
+				all_versions_by_shot[v['shot_id']].append(v)
+
 			if self.options['strategy']=='thumbnails':
 				# Only fetching a couple of columns, so need to add project here, as
 				# it is not done by api:
@@ -120,21 +126,8 @@ class ShotVersions(object):
 				v['project_id'] = v['project'].id
 		del versions_all
 
-		#Fix later 2021-10 - show animatic when no anim version exists
-		##if self.step=='animsteps':
-		##	# Also get animatic versions so we can use those as a last resort
-		##	animatic_versions = api._fnd('Version', [['step', 'is', 'animatic']],
-		##								 columns = self.columns,
-		##								 project = self.shots[0]['project'],
-		##								 query_name = 'q::reader.add_master_version_to_shot',
-		##								 map_entity = self.options['map_entity'])
-		##	animatic_versions_by_id = {}
-		##	for v in animatic_versions:
-		##		animatic_versions_by_id.setdefault(v['shot_id'], [])
-		##		animatic_versions_by_id[v['shot_id']].append(v)
-
 		versions_by_date = {}
-		for shot_id, shot_versions in versions_all_by_shot.items():
+		for shot_id, shot_versions in all_versions_by_shot.items():
 			v = self._select_version_by_date(shot_versions)
 			if v:
 				versions_by_date[shot_id] = v
@@ -149,11 +142,11 @@ class ShotVersions(object):
 			versions = versions_by_date.values()
 		elif self.step == 'step':
 			# Same, if prioritizing by step
-			versions = self._select_versions_by_step(versions_all_by_shot)
+			versions = self._select_versions_by_step(all_versions_by_shot)
 		else:
 			# User specified step
 			versions = []
-			for shot_id, shot_versions in versions_all_by_shot.items():
+			for shot_id, shot_versions in all_versions_by_shot.items():
 				newest_step_version = None
 				step_versions = [v for v in shot_versions if v['step']==self.step]
 				if step_versions:
@@ -167,24 +160,26 @@ class ShotVersions(object):
 					newest_version[c.VERSION_HACK_this_is_the_step_we_want] = False
 					versions.append(newest_version)
 
-				##if self.step=='animstep' and not versions:
-				##	# No anim versions exist. Try with animatic as a last resort
-				##	matic = animatic_versions_by_id.get(shot_id, [])
-				##	if matic:
-				##		versions
-
-		del(self.step, shot_id, shot_versions, v, newest_step_version, step_versions)
+		del shot_id, shot_versions, v, newest_step_version, step_versions
 
 		if self.options['strategy']!='thumbnails':
 			_add_data_to_versions(versions, extract_errors=True,
 			                      get_summary=True, set_project=False)
 
-		versions_all_by_shot_id = dict((v['shot_id'],v) for v in versions)
+		all_versions_by_shot_id = dict((v['shot_id'],v) for v in versions)
 		versions = []
 		for shot_id, shot in shots_by_id.items():
-			v = versions_all_by_shot_id.get(shot_id)
+			v = all_versions_by_shot_id.get(shot_id)
 			if v:
 				versions.append(v)
+			else:
+				# No version was found. Do different fallback solutions
+				if self.step=='animsteps':
+					# Playing blast steps, but nothing found, so all back to animatic
+					matics = animatic_versions_by_shot.get(shot_id)
+					if matics:
+						matics = sorted(matics, key=lambda x: x['newest'])
+						versions.append(matics[-1])
 			if self.options['inject']:
 				shot['version_latest'] = v
 
@@ -232,10 +227,10 @@ class ShotVersions(object):
 			if versionstypes[prio]:
 				return versionstypes[prio][-1]
 
-	def _select_versions_by_step(self, versions_all_by_shot):
+	def _select_versions_by_step(self, all_versions_by_shot):
 		versions = []
 		from qshot.config.tasks import STEPS3
-		for shot_versions in versions_all_by_shot.values(): # [v['code'] for v in shot_versions]
+		for shot_versions in all_versions_by_shot.values(): # [v['code'] for v in shot_versions]
 			by_step = []
 			# First we sort by step, then by newest frame.
 			secondary_sort_key = 'newest'
@@ -344,10 +339,20 @@ def _add_data_to_versions(versions, set_project=False, get_summary=False,
 		if 'path_root' in v:
 			v['path_proxy']   = version_path.get_path(v, fullres=False)
 			v['path_fullres'] = version_path.get_path(v, fullres=True)
+		#if not v.get(''):
 		if  v.get('path_movie'):
 			v['path_movie_resolved'] = version_path.get_path(v, movie=True)
 		else:
 			v['path_movie_resolved'] = ''
+
+		if not v['path_movie_resolved'] and v['_filetypes']=='mov':
+			# fuuuuuck HES q702.0
+			from qshot.projectpaths.fix_paths import join_projectdir
+			v['path_movie_resolved'] = join_projectdir(v['project']['path_root'],
+														 v['path_base'])
+			if '%s' in v['path_movie_resolved']:
+				v['path_movie_resolved'] = v['path_movie_resolved'] % 'mov'
+
 		##v['has_movie'] = v['path_movie'] not in (None, '')
 		##v['has_fullres'] = v['path_movie'] != ''
 		##v['has_proxy'] = v['path_proxy'] != ''
