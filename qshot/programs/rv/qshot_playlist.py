@@ -264,7 +264,7 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 
 	# -------------------------------------------------------------------------
 	# GET IN/OUT
-
+	ANOTHER_FUCKING_BUG_FUCK_FUCK_FUCK = False
 	if (version['step'] == 'animatic' \
 	   and ((version['projectname'] in ('elias','knerten4','kutoppen',
 	                                    'nsb_app_2017','solan','heltsuper')\
@@ -272,10 +272,11 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 		# With some versions we want to use the version frame numbers,
 		# not the shot frame numbers. Need a better system for deciding this
 		no_handles = True
-		audio = _AudioPath('', 'animatic-hack')
-		audio_offset = _AudioOffset(0, 'animatic-hack')
+		audio = _AudioPath('', 'animatic')
+		audio_offset = _AudioOffset(0, 'animatic')
 		cut_in, cut_out = (_FrameNumber(version['source_in'], 'version.source_in (animatic or mov)'),
 						   _FrameNumber(version['source_out'], 'version.source_out (animatic or mov)'))
+		ANOTHER_FUCKING_BUG_FUCK_FUCK_FUCK = True
 
 	elif (version['projectname']==qshot.KARDEMOMMEBY and version['step'] == 'shoot'
 		  or version['projectname']=='solan' # hack for Todor, december 2016
@@ -351,8 +352,9 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 			#else:
 			source = _SourcePath(version['path_movie_resolved'], '_add_shot > movie')
 			play_movie = True
-			cut_in, cut_out = (_FrameNumber(0, 'zero with head'),
-			                   _FrameNumber(version['length'], 'version length with tail, o my'))
+			if not ANOTHER_FUCKING_BUG_FUCK_FUCK_FUCK:
+				cut_in, cut_out = (_FrameNumber(0, 'zero with head'),
+					               _FrameNumber(version['length'], 'version length with tail, o my'))
 
 		else:
 			source = _SourcePath(version['path_proxy'], '_add_shot > path_proxy')
