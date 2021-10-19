@@ -321,10 +321,20 @@ def _add_data_to_versions(versions, set_project=False, get_summary=False,
 		if 'path_root' in v:
 			v['path_proxy']   = version_path.get_path(v, fullres=False)
 			v['path_fullres'] = version_path.get_path(v, fullres=True)
+		#if not v.get(''):
 		if  v.get('path_movie'):
 			v['path_movie_resolved'] = version_path.get_path(v, movie=True)
 		else:
 			v['path_movie_resolved'] = ''
+
+		if not v['path_movie_resolved'] and v['_filetypes']=='mov':
+			# fuuuuuck HES q702.0
+			from qshot.projectpaths.fix_paths import join_projectdir
+			v['path_movie_resolved'] = join_projectdir(v['project']['path_root'],
+														 v['path_base'])
+			if '%s' in v['path_movie_resolved']:
+				v['path_movie_resolved'] = v['path_movie_resolved'] % 'mov'
+
 		##v['has_movie'] = v['path_movie'] not in (None, '')
 		##v['has_fullres'] = v['path_movie'] != ''
 		##v['has_proxy'] = v['path_proxy'] != ''
