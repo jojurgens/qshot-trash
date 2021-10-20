@@ -34,9 +34,6 @@ import misc
 def launch(parent=None, splashscreen=None, show=True, project='', errorlogger=''):
 	qshot.qt._patch_qsettings()
 
-	if ARSE.create_demo_project:
-		qshot.startup.create_demo_project()
-
 	if not misc.test_database_connection('noparent'):
 		return None, None
 

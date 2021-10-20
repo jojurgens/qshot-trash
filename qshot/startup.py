@@ -45,7 +45,7 @@ class LoggedInUser(object):
 	if _qshot_bootstrap.HOSTNAME=='adnoctum':
 		_USERNAME = 'eva'
 	elif _qshot_bootstrap.HOSTNAME=='joju':
-		_USERNAME = 'jo.jurgens'
+		_USERNAME = 'jo'
 	else:
 		_USERNAME = _qshot_bootstrap.USERNAME
 	_USER = None
@@ -138,7 +138,7 @@ class LoggedInUser(object):
 		cls._USER = None
 
 
-def create_default_user(name='unittest-user'):
+def create_default_user(name='unittest-user', commit=False):
 	"""
 	Create current user (qshot.LoggedInUser) so that tests running with an
 	empty SqLite db won't fail.
@@ -161,7 +161,7 @@ def create_default_user(name='unittest-user'):
 	if not user:
 		user = m.User(code=name, name=name, shortname=name,
 			          email= name+'@qvisten.no', login=name)
-		user.add_to_session()
+		user.add_to_session(commit=commit)
 	else:
 		user = user[0]
 	startup.LoggedInUser._USER = user
@@ -352,6 +352,28 @@ def setup_ipython():
 	from qshot.lib.debug import wing
 	return wing, table, task_summary, display, HTML
 
+def create_empty_project(code, name='', commit=True, **kwargs):
+	import string
+	import qshot
+	import qshot.sql.model as m
+	from qshot.lib.helpers import str_safe
+
+	name = name or code
+	code = str_safe(code.replace(' ', '_'),  allow='.', replace='')
+	#code = code.replace(' ', '_').lower()
+	#legal = list(string.ascii_letters + string.digits + '_')
+	#code = ''.join(x for x in list(code) if x in list(legal))
+
+	if m.Project.find(m.Project.code==code):
+		raise qshot.exc.UniqueNameError('A project named %s already exists' % code)
+	else:
+		project = m.Project(code=code, name=name,
+		                    status=kwargs.pop('status', 'Active'))
+		for k, v in kwargs.items():
+			project[k] = v
+	project.add_to_session(commit)
+	return project
+
 
 def create_demo_project(name='demo_project'):
 	import qshot
@@ -375,13 +397,16 @@ def create_demo_project(name='demo_project'):
     #
 	#	project.add_to_session(commit=True)
 
-	if not m.Project.find(m.Project.code==name):
+	code = name.replace(' ', '_').lower()
+	if not m.Project.find(m.Project.code==code):
 		sys.path.append(qshot.PACKAGE_ROOT + '\\tests')
 		import _setup_testdata
-
-		projectdata = {'code': name,
-		               'name': ' '.join([x.capitalize() for x in name]),
-		               'technique': '3d'}
+		projectdata = {
+		    'code': name.replace(' ', '_').lower(),
+		    'name': ' '.join([x.capitalize() for x in name.split(' ')]),
+		    'path_root': 'c:/qvisten_pipeline/qshot_testprojects/'+code,
+		    'technique': '3d'
+		}
 		data = _setup_testdata.project_seq_shots(commit=False,
 			                                     project_args=projectdata)
 		_setup_testdata.shots_with_tasks(data, commit=False)

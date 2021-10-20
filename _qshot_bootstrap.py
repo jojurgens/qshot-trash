@@ -19,10 +19,47 @@ __started__ = None
 
 def global_argparse(groups='all', parse=False, name='', experimental=False):
 	"""
-	A standardized arg parser with default Qshot arguments that can be reused by other scripts.::
+	A standardized arg parser with default Qshot arguments that can be reused
+	and epanded on by other scripts.::
 
 	   >>> parser = _qshot_bootstrap.global_argparse()
+	   >>> parser.add_argument('foo')
+	   >>> parser.add_argument('bar')
 	   >>> parser.add_argument('foobarf')
+
+	::
+
+	    QShot Gui:
+	      -style {dark,light}   Gui only. What Qt style to use.
+	      -qt {pyqt4,pyqt5,pyside,pyside2}
+	    						Gui only, Choose which Qt wrapper to use. Qshot will
+	    						select PySide2 automaticaly when running in Maya,
+	    						Nuke, Rv, etc. If PyQt4 can't be found, it will fall
+	    						back to PyQt5, then PySide2
+
+	    Database:
+	      -database DATABASE    Specify database url - eg
+	    						mysql://user:password@server:3306/databasename
+	      -testdb               Use the standard test database - currently qshot4_dev
+	      -sqlite               Run Qshot with Sqlite. By default, this uses an in-
+	    						memory database, unless -sqlite_file is passed as
+	    						well.
+	      -sqlite_file SQLITE_FILE
+	    						Path to an Sqlite file to use when -sqlite is passed
+	    						as well.' If '.', use default db file in Qshot root
+	    						folder.'' If file not not exist, it will be created
+	    						and the schema will be initialized.
+	      -create_demo_project
+
+	    Logging:
+	      -log_broadcast
+	      -log_print
+	      -logwindow
+	      -loglevel {NAG,DEBUG,INFO,WARN}
+	      -coverage             Run with Coverage. Output is saved to main Qshot
+	    						folder unless -coverage_path is given. Note that this
+	    						must be implemented manually in each script tat wants
+	    						to use Coverage.
 
 	"""
 	if groups!='all' and isinstance(groups, basestring):
@@ -31,7 +68,8 @@ def global_argparse(groups='all', parse=False, name='', experimental=False):
 		else:
 			groups = [groups]
 
-	parser = _argparse.ArgumentParser(description=name)
+	parser = _argparse.ArgumentParser(description="A standardized arg parser with default Qshot"
+									  " arguments that can be reused by other scripts")
 
 	if groups=='all' or 'gui' in groups:
 		gr = parser.add_argument_group('QShot Gui')
@@ -56,21 +94,25 @@ def global_argparse(groups='all', parse=False, name='', experimental=False):
 		gr.add_argument('-testdb', action='store_true',
 						help = "Use the standard test database - currently qshot4_dev")
 
-		if experimental:
-			gr.add_argument('-sqlite',
-							action = 'store_true',
-							help = ("Run Qshot with Sqlite. By default, this uses an "
-									"in-memory database, unless -sqlite_file is passed as well."))
+		gr.add_argument('-sqlite',
+						action = 'store_true',
+						help = ("Run Qshot with Sqlite. By default, this uses an "
+								"in-memory database, unless -sqlite_file is passed as well."))
 
-			gr.add_argument('-sqlite_file',
+		gr.add_argument('-sqlite_file',
+					default = '',
+					help = ("Path to an Sqlite file to use when -sqlite is passed as well.'"
+							" If '.', use default db file in Qshot root folder.'"
+							"' If file does not exist, it will be created and the schema will be initialized."))
+
+		gr = parser.add_argument_group('Project Setup')
+		gr.add_argument('-create_demo_project',
 						default = '',
-						help = ("Path to an Sqlite file to use when -sqlite is passed as well.'"
-								" If '.', use default db file in Qshot root folder.'"
-								"' If file not not exist, it will be created and the schema will be initialized."))
+						action = 'store_true')
 
-			gr.add_argument('-create_demo_project',
-							default = '',
-							action = 'store_true')
+		gr.add_argument('-create_project', type=str, default='',
+						help='Create an empty project with given name')
+
 
 	if groups=='all' or 'logging' in groups:
 		gr = parser.add_argument_group('Logging')
@@ -82,9 +124,8 @@ def global_argparse(groups='all', parse=False, name='', experimental=False):
 			            choices=['NAG', 'DEBUG', 'INFO', 'WARN'])
 		if experimental:
 			gr.add_argument('-coverage',
-							help=('Run with Coverage. Output is saved to main Qshot folder'
-								  ' unless -coverage_path is given. Note that this must'
-								  ' be implemented manually in each script tat wants to use Coverage.'),
+							help=('Run with Coverage. Output is saved to main Qshot folder unless -coverage_path is given.'
+								  ' Note that this must be implemented manually in each script that wants to use Coverage.'),
 							action = 'store_true')
 
 			##parser.add_argument('-coverage_path', default='', doc='Not implemented')

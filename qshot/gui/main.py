@@ -1008,11 +1008,17 @@ def _run_with_coverage():
 	Path(cov_dir).startfile()
 
 if __name__=='__main__':
-	# -sqlite -sqlite_file . -create_demo_project
-	# -database mysql://root:a@localhost:3306/qshot4
-	# -database mysql://qshot_user:brusen-dyrket-Qvisten-99@10.1.0.42:3306/qshot4_dev
-	# -sqlite -create_demo_project -sqlite_file C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qclock.db
+	# The gui can be started with sqlite as data source, and optionally with a
+	# default project already created. The Sqlite database will be an in-memory
+	# database unless path to ``siqlite_file`` is given (use . for the Qshot root folder).
 
+	# -sqlite -sqlite_file . -create_demo_project
+
+	# Override which database to connect to by providing a different MySQL urld
+	# -database mysql://qshot_user:brusen-dyrket-Qvisten-99@10.1.0.42:3306/qshot5_dev
+
+	# Use the test database
+	# -testdb
 	if ARSE.coverage:
 		_run_with_coverage()
 	else:
