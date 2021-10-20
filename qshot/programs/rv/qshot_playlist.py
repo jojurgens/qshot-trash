@@ -289,6 +289,26 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 		return
 
 	# -------------------------------------------------------------------------
+
+	if version['step'] == 'animatic' and version['projectname']=='kardemommeby' and OPTIONS['fastloadmatic']:
+		# We'll just keeping piling up ugly bugs here. This entired module will be rewritten from scratch very soon (2021-10)
+		matic_imq, _ = version_path._ugly_animatic_hack__output_path(e, version)
+		if Path(matic_imq).parent.exists():
+			playback_shots.append({
+				    '_entity': e,
+				    '_version':version,
+				    'code':    e['code'],
+				    'format':  'imseq',
+				    'cut_in':  version['source_in'],
+				    'cut_out': version['source_out'],
+				    'source':  matic_imq,
+				    'hello-get_playlist_from_shotlist': '32-3iew',
+				    'audio': _AudioPath(e['audio'], 'ldjklwejw'),
+				    'audio_offset_frames': _AudioOffset(version['source_in'] * -1, 'ldjklwejw'),
+					})
+			return playback_shots[-1]
+	# -------------------------------------------------------------------------
+
 	# GET IN/OUT
 	ANOTHER_FUCKING_BUG_FUCK_FUCK_FUCK = False
 	if (version['step'] == 'animatic' \

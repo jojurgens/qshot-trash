@@ -204,6 +204,30 @@ def _mov_is_newer(version):
 	return True
 
 
+from qshot import Path
+def _ugly_animatic_hack__output_path(shot, version):
+	v = version
+	versionnum = v['code'].split('-v')[-1]
+	if all([x.isdigit() for x in versionnum]) and len(versionnum)==3:
+		versionnum = int(versionnum)+1
+	else:
+		versionnum = 666
+
+	version_code = v['code'].split('-v')[0]
+	fuckme = '_'.join(version_code.split('-')[1:])
+	seqname = shot['seqname']
+	#outpath = Path(v.project.path_root,
+    #               'output/animatic', s.seqname, 'shots', s.code,
+    #               ('v{versionnum:03d}/preview/'
+	#			   '{version_code}-v{versionnum:03d}.FRAMENUMBER.jpg').format(**locals()))
+	outpath = Path(v['project']['path_root'],
+                   'output/animatic', seqname, 'image_sequence',
+	               ('{fuckme}-v{versionnum:03d}/'
+	                '{seqname}-{fuckme}-v{versionnum:03d}.%05d.jpg').format(**locals()))
+	# N:\kardemommeby\feature\output\anim    \q089.0\shots\q089.0_s001.5\v002\preview\q089.0_s001.5_anim_v002.02001.jpg
+	# N:\kardemommeby\feature\output\animatic\q065.0\shots\q065.0_s000.5\v003\preview\q065.0_s000.5-animatic03-v003.%%05d.jpg
+	return outpath, versionnum
+
 if __name__=='__main__':
 	knerten_version = {
 	    '_filetypes': u'exr,png',

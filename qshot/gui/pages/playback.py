@@ -297,6 +297,11 @@ class PlaybackSettingsMenu(SettingsMenu):
 		                  #self._actionGroups['fastloadmov'],
 		                  checked = PLAYBACK['fastloadmov'],
 		                  checkable = True)
+		self.createAction('Fast Load Animatic', 'fastloadmatic',
+		                  lambda x: self.setSettingsValue('fastloadmatic', x),
+		                  #self._actionGroups['fastloadmov'],
+		                  checked = PLAYBACK['fastloadmatic'],
+		                  checkable = True)
 
 	# Matte settings - Stop motion only
 	def _actions_matte(self):
