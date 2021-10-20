@@ -72,12 +72,17 @@ def filter_versions(versions,
 	sequence or movie is newer than image sequence. Prints message stating
 	how many versions were skipped and why."""
 	submit_versions = []
-	skipped = {'mov': [], 'mayamov': [], 'date': [], 'short': [], 'long': []}
+	skipped = {'mov': [], 'mayamov': [], 'date': [],
+			   'short': [], 'long': [], 'path_base': []}
 	for v in versions:
 		if v._filetypes=='mov':
 			skipped['mov'].append(v)
 			LOG.nag('Skip version with filetype mov: %s' % v.code)
 			continue
+
+		if not v.path_base:
+			skipped['path_base'].append(v)
+			LOG.nag('Skip version with empty path_base: %s' % v.code)
 
 		if (v.path_movie and 'maya' in v.path_movie) \
 		   or (v.path_base and v.path_base.endswith('mov')):
@@ -121,6 +126,7 @@ def filter_versions(versions,
 	if any([sk for sk in skipped.values()]):
 		msg = ["\nFound nothing to submit."] if not submit_versions else []
 		for key, reason in (
+			('path_base', {'path_base is empty'}),
 			('short', '{it_they} {is_are} less than %i frames' % minimum_length),
 			('long', '{it_they} {is_are} more than than %i frames' % maximum_length),
 			('date', 'a mov already exist{s} and -overwrite is False'),
@@ -141,9 +147,18 @@ def filter_versions(versions,
 
 	return submit_versions
 
+def _get_active_jobs():
+	from Deadline.DeadlineConnect import DeadlineCon
+	con = DeadlineCon('deadline.qvisten.no', 8082)
+	jobs = con.Jobs.GetJobsInState(state='Active')
+	rvio_jobs = [x for x in jobs if 'rvio' in x['Props']['Name']]
+	return rvio_jobs
+
 def submit(version, moviepath='', manager='deadline', batchname=None,
-		   force=False, dry_run=False, submit_qshot_job=True, run_qshot_job=False):
+		   force=False, dry_run=False, submit_qshot_job=True, run_qshot_job=False,
+		   active_jobs=None):
 	LOG.info('Submit jobs for %s' % version)
+	active_jobs_names = [x['Props']['Name'] for x in active_jobs]
 	v = version
 	if (v.path_movie and 'maya' in v.path_movie) \
 	   or (v.path_base and v.path_base.endswith('mov')):
@@ -169,10 +184,13 @@ def submit(version, moviepath='', manager='deadline', batchname=None,
 	print('-'*100)
 	print('%s (%i-%i) - %s\n%s' % (v.code, v.source_in, v.source_out, v.newest, sourcepath))
 
-	jobname_rvio = ('%s: version_mov %s (%i frame%s, rvio)'
-					% (v.projectname, v.code, v.length,
-					   's' if v.length>1 else ''))
+	jobname_rvio = ('{projectname}: version_mov {code} ({length} frame{s}, rvio) - {newest}'
+					.format(s='s' if v.length>1 else '', **v.__dict__))
 	jobname_qshot = ('%s: version_mov %s (qshot)' % (v.projectname, v.code))
+
+	if jobname_rvio + ' dnxhd' in active_jobs_names:
+		print('Skip job that is already active in Deadline: ' + jobname_rvio + ' dnxhd')
+		return False
 
 	job_extra, plugin_extra = jobtypes._get_extra_info(version)
 	visitor = jobtypes.Visitor(v.project, v, 'version_mov')
@@ -250,6 +268,7 @@ def run(project, steps=None, seqs='', shots='', versions='',
 		dry_run=False,
 		minimum_length=MINIMUM_LENGTH, maximum_length=MAXIMUM_LENGTH, **swallow):
 	tm = time.time()
+	active_deadline_jobs = _get_active_jobs()
 
 	# First get all relevant versions from the database, filtered by project, sequence, etc
 	versions = get_versions(project, versions, shots, seqs, steps, exclude_steps)
@@ -268,24 +287,23 @@ def run(project, steps=None, seqs='', shots='', versions='',
 	all_jobs = []
 	if submit_versions:
 		if not batch_name:
-			batch_name = ('{prj}: version_mov ({date}) {batch_suffix}'
+			batch_name = ('{prj}: version_mov ({date}){batch_suffix}'
 						 .format(prj = versions[0].projectname,
-								 date = datetime.now().strftime('%b %d, %H:%M'),
+								 date = datetime.now().strftime('%b %d'),
 								 batch_suffix = (' # %s' % batch_suffix) if batch_suffix else ''))
 		print('Submitting %i versions...\n' % len(submit_versions))
 		LOG.debug('Submitting %i versions' % len(submit_versions))
 
 		for v in submit_versions:
 			# more mov filtering fuck hack
-			if not v.path_base:
-				continue
-			if v.blast_version==1:
-				continue # later, gater
+			#if v.blast_version==1:
+			#	continue # later, gater
 
 			jobs = submit(v, batchname=batch_name,
 			              dry_run=dry_run,
 						  submit_qshot_job=not skip_qshot_job,
-			              run_qshot_job=run_qshot_job)
+			              run_qshot_job=run_qshot_job,
+						  active_jobs=active_deadline_jobs)
 			all_jobs.append(jobs)
 
 		print('Submitted %i jobs in %.2f seconds' % (len(all_jobs) * 2, time.time()-tm))

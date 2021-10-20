@@ -33,7 +33,6 @@ def submit_rvio_job(jobname, source, dest, start, end, batchname='',
 	if not dry_run:
 		from Deadline.DeadlineConnect import DeadlineCon
 		con = DeadlineCon('deadline.qvisten.no', 8082)
-		con = DeadlineCon('deadline.qvisten.no', 8082)
 
 	jobdata_override = jobdata
 	plugindata_override = plugindata
