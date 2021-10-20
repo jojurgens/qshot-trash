@@ -26,9 +26,12 @@ def add_shot_2021(shot, version, options):
 	meta['version_audio'],  meta['version_audio_offset'] = version['audio'],       version['audio_offset']
 	meta['head'],           meta['tail']                 = version['head'],        version['tail']
 
-	audio = join_projectdir(shot['project']['path_root'],
-							version['audio'] or shot['audio'])
-	audio = _AudioPath(audio, 'add_shot_2021')
+	if version['audio'] or shot['audio']:
+		audio = join_projectdir(shot['project']['path_root'],
+								version['audio'] or shot['audio'])
+		audio = _AudioPath(audio, 'add_shot_2021')
+	else:
+		audio = _AudioPath('', 'add_shot_2021-no-audio')
 
 	if options['play_handles']:
 		comment = 'with handles'
