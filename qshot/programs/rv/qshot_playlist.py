@@ -3,6 +3,7 @@ import qshot
 from qshot import api, Path, constants, loggers
 from qshot.programs.rv import _AudioPath, _AudioOffset, _SourcePath, _FrameNumber
 import qshot.projectpaths.version_path as version_path
+from qshot.projectpaths.fix_paths import join_projectdir
 
 LOG = loggers.getLogger(__name__)
 DEFAULT_FPS = 24 # dbconfig
@@ -290,7 +291,9 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 
 	# -------------------------------------------------------------------------
 
-	if version['step'] == 'animatic' and version['projectname']=='kardemommeby' and OPTIONS['fastloadmatic']:
+	if (version['step'] == 'animatic'
+	    and version['projectname'] in ('kardemommeby', 'heltsuper')
+	    and OPTIONS['fastloadmatic']):
 		# We'll just keeping piling up ugly bugs here. This entired module will be rewritten from scratch very soon (2021-10)
 		matic_imq, _ = version_path._ugly_animatic_hack__output_path(e, version)
 		if Path(matic_imq).parent.exists():
@@ -303,7 +306,7 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 				    'cut_out': version['source_out'],
 				    'source':  matic_imq,
 				    'hello-get_playlist_from_shotlist': '32-3iew',
-				    'audio': _AudioPath(e['audio'], 'ldjklwejw'),
+				    'audio': _AudioPath(join_projectdir(e['project']['path_root'], e['audio']), 'ldjklwejw'),
 				    'audio_offset_frames': _AudioOffset(version['source_in'] * -1, 'ldjklwejw'),
 					})
 			return playback_shots[-1]

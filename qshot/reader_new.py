@@ -189,7 +189,6 @@ class ShotVersions(object):
 		projectname = shot_versions[0]['projectname']
 		# `sort_column` - Which column to sort versions by. Usually newest
 		#(date of newest frame in image sequence)
-		sort_column = dconf.playback_by_date__order_by.getconf(projectname)
 
 		# Playable steps that should be ignored (unless nothing else is available).
 		# Usually vfx, cloth sim and other renders that only show parts of the image
@@ -201,7 +200,8 @@ class ShotVersions(object):
 		priority_order = ['master', 'not_master', 'test_renders', 'excluded_steps']
 		versionstypes = dict((pr, []) for pr in priority_order)
 
-		shot_versions = sorted(shot_versions, key=lambda v: v[sort_column])
+		# FixMe: This fails if sorting by date and it is None
+		shot_versions = sorted(shot_versions, key=lambda v: v['newest'])
 		for v in shot_versions:
 			if v['step'] in dconf.playback_by_date__exclude_steps.getconf(projectname):
 				# Versions whose steps are ignored (usually Vfxm Cloth Sim, etc)
