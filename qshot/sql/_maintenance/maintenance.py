@@ -746,6 +746,7 @@ def find_dupe_tasks(app=None, project_ids=None):
 
 	dupe_ids = {}
 	if dupes:
+		#_delete_dupe_tasks(dupes)
 		PRINT('Found duplicate tasks')
 		for dupe_set in dupes:
 			PRINT(dupe_set)
@@ -768,7 +769,25 @@ def find_dupe_tasks(app=None, project_ids=None):
 		PRINT('Found no dupe tasks')
 	if _DEBUG_RAISE_ON_ALL:
 		raise MaintenanceError('find_dupe_tasks')
-
+"""
+def _delete_dupe_tasks(taskgroups):
+	mismatch = []
+	groups = []
+	for tasks in taskgroups:
+		identical = True
+		keys = ('status', 'usernames', 'bid_days', 'worked', 'comment', 'priority')
+		values = [tasks[0][k] for k in keys]
+		notes = api.
+		for t in tasks[1:]:
+			values2 = [t[k] for k in keys]
+			if values!=values2:
+				identical = False
+		if identical:
+			groups.append(tasks)
+		else:
+			mismatch.append(tasks)
+	tasks
+"""
 def _commit():
 	m.Project.commit()
 

@@ -23,7 +23,7 @@ class _MyString(unicode, MuFynkyClass):
 		super(_MyString, self).__init__(value, hello, **kwargs)
 
 	def __repr__(self):
-		return "<%s '%s' KUK (%s)>" % (self.__class__.__name__,
+		return "<%s '%s' (%s)>" % (self.__class__.__name__,
 								   self._value, self._hello)
 
 	def __nonzero__(self):
