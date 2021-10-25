@@ -44,8 +44,6 @@ class LoggedInUser(object):
 	FAEN_I_HELVETE = True
 	if _qshot_bootstrap.HOSTNAME=='adnoctum':
 		_USERNAME = 'eva'
-	elif _qshot_bootstrap.HOSTNAME=='joju':
-		_USERNAME = 'jo'
 	else:
 		_USERNAME = _qshot_bootstrap.USERNAME
 	_USER = None
@@ -78,7 +76,10 @@ class LoggedInUser(object):
 				else:
 					# Do we have any users at all
 					users = User.find()
-					if not users:
+					if len(users)==1:
+						# Probably a brand new Qshot installation
+						return cls._set_user_properties(users[0])
+					elif not users:
 						default_user = create_default_user(name='qshot')
 						return cls._set_user_properties(default_user)
 		return cls._USER
