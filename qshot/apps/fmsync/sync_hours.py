@@ -522,7 +522,68 @@ def _key(tw):
 		key.insert(2, 'none')
 	return tuple(key)
 
+
+class TaskWorkGroup(object):
+	"""List of TaskWork rows, grouped by project_id, user_id, step, date"""
+	def __init__(self, rows=None):
+		rows = rows or []
+		self.rows = rows
+
+	def append(self, row):
+		self.rows.append(row)
+
+	def __iter__(self):
+		return iter(self.rows)
+
+	def __repr__(self):
+		text = ''
+		if self.rows:
+			tw = self.rows[0]
+			text = ('({prj}: {usr}, {step}, {datestr}'
+					.format(prj=tw['Project.code'],
+							usr = tw['User.shortname'],
+							datestr=self.rows[0]['date'].strftime('%Y-%m-%d'),
+							**self.rows[0]))
+		return "<%s %s at %s>" % (self.__class__.__name__, text, hex(int(id(self))))
+
+
 def get_taskworks(user_id=None, date=''):
+	"""
+	# Get all TaskWork rows for given user/date, as a dict keyed by
+	project_id, user_id, step, date. Results look something like this... ::
+
+       {(1007, 946, 'Prop', 'model', '2021-10-22'): [{'Asset.code': u'superLionBible',
+                                                      'Asset.id': 11364L,
+                                                      'Asset.type': u'Prop',
+                                                      'Project.code': u'heltsuper',
+                                                      'Project.fm': 191L,
+                                                      'Sequence.code': None,
+                                                      'Sequence.id': None,
+                                                      'Task.code': u'superLionBible_model',
+                                                      'Task.id': 236750L,
+                                                      'Task.step': u'model',
+                                                      'User.fm': 651L,
+                                                      'User.shortname': u'Karoline E.',
+                                                      'code': u'superLionBible',
+                                                      'comment': None,
+                                                      'date': datetime.date(2021, 10, 22),
+                                                      'entity_type': u'Asset',
+                                                      'hours': 2.0,
+                                                      'id': 2102L,
+                                                      'id_task': 236750L,
+                                                      'name': u'heltsuper / superLionBible_model - Karoline E. (2021-10-22) False',
+                                                      'project_id': 1007L,
+                                                      'step': u'model',
+                                                      'step_task': u'model',
+                                                      'task_id': 236750L,
+                                                      'user_id': 946L},
+                                                     {'Asset.code': u'sandwichHedvig',
+                                                      'Asset.id': 11366L ...}],
+        (1007, 946, 'Vehicle', 'model', '2021-10-22'): [{'Asset.code': u'carSedan' ...},
+                                                        {'Asset.code': u'carLeif' ...},
+                                                        {'Asset.code': u'carHearse' ...}]}
+
+	"""
 	user_clause = ("\n\tAND TaskWork.user_id=%i" % user_id) if user_id else ''
 	date_clause = ("\n\tAND TaskWork.date='%s'" % date) if date else ''
 
@@ -540,9 +601,8 @@ def get_taskworks(user_id=None, date=''):
 
 		# Set type on other asset types than 'Char', 'Set', 'Prop' to 'Prop'
 		tw['Asset.type'] = _combine_asset_types(tw)
-
 		key = _key(tw)
-		data.setdefault(key, [])
+		data.setdefault(key, TaskWorkGroup())
 		data[key].append(tw)
 	return data
 
