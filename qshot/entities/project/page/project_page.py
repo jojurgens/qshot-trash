@@ -38,8 +38,7 @@ class Page(entity_page.EntityPage):
 	def details(self):
 		return self.GUI.details
 
-	def _afterBuild(self): # signal?
-		#super(Page, self).buildPage()
+	def _afterBuild(self):
 		self._log.debug('')
 		if self.___BUILT:
 			print('project.Page.buildPage() called twice')
@@ -49,7 +48,6 @@ class Page(entity_page.EntityPage):
 			self.toolBar.sig_project_toolbar_play.connect(self.cmd_play)
 			self.toolBar.sig_project_toolbar_opendir.connect(self.cmd_open_folder)
 
-		#self._add_subtabs()
 		try:
 			self.GUI.page_layout.pagelayout_filters_changed.connect(
 			    lambda flt: self.load(filters=flt, caller='build>pagelayout_filters_changed'))

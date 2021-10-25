@@ -96,19 +96,9 @@ class Project(_b.EntityBase, DeclarativeBase,
 	path_movie          = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
 	path_online         = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
 	path_offline        = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
-	##online_verified     = sq.Column(sq.Boolean, default=False)
-
 	path_root_exists    = sq.Column(sq.Boolean, default=False)
 	path_movie_exists   = sq.Column(sq.Boolean, default=False)
-	##path_online_exists  = sq.Column(sq.Boolean, default=False)
-	##path_offline_exists = sq.Column(sq.Boolean, default=False)
 
-	##youtube             = sq.Column(sq.String(256),  nullable=True) #lc
-	##vimeo               = sq.Column(sq.String(256))  #lc
-	##report              = sq.Column(sq.String(256))
-	##size                = sq.Column(sq.Integer, nullable=True)
-	##file_count          = sq.Column(sq.Integer, nullable=True)
-	##tape                = sq.Column(sq.String(32))   #force lcx
 	maya_version         = sq.Column(sq.String(16), default='',
 									 doc=tooltips.ProjectColumns.maya_version.replace('\n', ' '))
 

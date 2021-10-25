@@ -37,13 +37,6 @@ def cleanup_project_paths():
 
 	projects = m.Project.find()
 	for pr in projects:
-##		if pr.path_online:
-##			pr.path_offline = pr.path_online
-##			pr.path_online = None
-##		pr.path_offline_exists = pr.path_online_exists
-##		pr.path_online_exists = None
-##		continue
-
 		for key in ('root',):#'movie', 'online', 'offline', 'root'):
 			path = pr['path_'+key]
 			if path and path.startswith('//'):

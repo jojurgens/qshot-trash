@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
 # Butt ugly code. This is just a quick hack that isn't really supported any longer
+
 import qshot
 from qshot.qt import QtGui, QtCore, Qt, QT_VERSION
 from qshot.qt.QtWebKit import _ENABLE_QTWEBKIT
@@ -9,8 +10,6 @@ from qshot import Path
 import qshot.entities.project.page.ui.project_homepage_ui as ui
 from qshot.sql.model import Project
 import qshot.gui.pages.entity_page as entity_page
-
-#self.project = Project.find_one(Project.code=='big_buck_bunny').extract()
 
 ##class WebView(QWebView):
 ##    def mousePressEvent(self, event):
@@ -28,7 +27,6 @@ class Page(entity_page.EntityPage):
 
 	def __init__(self, *args, **kwargs):
 		super(Page, self).__init__(*args, **kwargs)
-		# yeah baby, why aint build called (through after page selected)
 		self.project = Project.find_one(Project.code==self.projectname)
 		self.project = self.project.extract()
 		self._filebrowser_startdir = ''

@@ -50,9 +50,6 @@ def load(self, rows, blockSignals=False):
 			self.thumbnail.setAcceptDrops(True)
 			self.thumbnail.id = rows[0]['id']
 
-##	path_fields = dict((name[2:], widget) for name, widget in self.gui.__dict__.items() \
-##                  if name.startswith('f_path'))
-
 	self.set_title(rows)
 
 	try:
