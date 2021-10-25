@@ -195,6 +195,11 @@ if 1:
 				args['project'] = projectname # dbconfig
 
 			result = api._gui_find(entity_type, filters, **args)
+			if entity_type=='TaskWork':
+				import qshot.gui.readers as rd
+				for tw in result:
+					rd._extract_taskwork_metadata(tw)
+
 
 		return result
 

@@ -148,8 +148,11 @@ class MaintenanceApp(qshot.core.Application):
 	def set_shot_thumbnail(self):
 		import maintenance_files
 		for prj in self.projectnames:
-			#if prj!='kardemommeby':
 			maintenance_files.set_shot_thumbnail(prj)
+
+	def taskwork_metadata(self):
+		import qshot.entities.taskwork.maintenance as maint
+		maint.inject_asset_data()
 
 _TASK_USERS_API_TEST = False
 def _cleanup_task_users_get_stuff(projectname):

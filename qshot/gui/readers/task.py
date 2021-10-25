@@ -579,6 +579,17 @@ def _fetch_more_taskdata(task_id):
 	query = ('SELECT code, _metadata FROM `Task` WHERE id = %i ' % task_id)
 	return api.execute_query(query)[0]
 
+def _extract_taskwork_metadata(row, inject=True):
+	import json
+	data = {'asset_id': None, 'asset_type': None, 'task_status': None}
+	if row['_metadata']:
+		metadata = json.loads(row['_metadata'])
+		for k in data.keys():
+			data[k] = metadata.pop(k, None)
+		if inject:
+			row['metadata'] = metadata
+			row.update(data)
+	return data
 
 def __x___________________________________________________________________(x): x
 

@@ -126,6 +126,10 @@ def main():
 		PRINT('version_set_shotseqname')
 		APP.version_set_shotseqname()
 
+	if 'taskwork_metadata' in what or what==['all']:
+		PRINT('taskwork_metadata')
+		APP.taskwork_metadata()
+
 
 
 ##
