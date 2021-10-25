@@ -537,10 +537,21 @@ def get_taskworks(user_id=None, date=''):
 			tw['entity_type'] = 'Sequence'
 		else:
 			tw['entity_type'] = None
+
+		# Set type on other asset types than 'Char', 'Set', 'Prop' to 'Prop'
+		tw['Asset.type'] = _combine_asset_types(tw)
+
 		key = _key(tw)
 		data.setdefault(key, [])
 		data[key].append(tw)
 	return data
+
+def _combine_asset_types(taskwork_entry):
+	"""For any asset other than 'char', 'prop' and 'set', replace asset type with 'prop'"""
+	if (taskwork_entry['entity_type']=='Asset'
+		and taskwork_entry['Asset.type'].lower() not in ('char', 'prop', 'set')):
+		return 'prop'
+	return taskwork_entry['Asset.type'].lower()
 
 def save_activity(syncrow, report_text):
 	if syncrow.errors:
