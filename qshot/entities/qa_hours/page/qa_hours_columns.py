@@ -20,12 +20,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			('activity_name',      'Activity',        'str',       False,  {}),
 			('activity_label',     'Category',        'str',       False,  {}),
 
-			('sheet_sum',          'Sum',             'float',      True,   {}),
-			('imported_hours',     '',                'float',      True,   {'hidden': True}),
-			('approve_hr',         '',                'float',      True,   {'hidden': True}),
-
+			('approve_hr',         '',                'float',     True,   {'hidden': True}),
 			('days_locked',        '',                'str',       True,   {'hidden': True}),
-			('billable',           '',                'bool',      True,   {}),
+			('billable',           '',                'bool',      True,   {'hidden': True}),
 
 		]
 		for i in range(1, 32):

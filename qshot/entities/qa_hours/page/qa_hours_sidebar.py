@@ -25,22 +25,22 @@ class SideBar(sidebar.SideBar):
 
 		bx18['project_name'] = {
 		    'boxClass': sidebar_box2.ListFilterBox,
-		    'boxTitle': 'project_id',
+		    'boxTitle': 'Project',
 		    'values': self._getColumnValues('project_name'),
-		    'boxSuper': 'ListFilterBox'
-		}
-
-		bx18['category_label'] = {
-		    'boxClass': sidebar_box2.ListFilterBox,
-		    'boxTitle': 'Category',
-		    'values': self._getColumnValues('category_label'),
 		    'boxSuper': 'ListFilterBox'
 		}
 
 		bx18['activity_label'] = {
 		    'boxClass': sidebar_box2.ListFilterBox,
-		    'boxTitle': 'Activity',
+		    'boxTitle': 'Category',
 		    'values': self._getColumnValues('activity_label'),
+		    'boxSuper': 'ListFilterBox'
+		}
+
+		bx18['activity_name'] = {
+		    'boxClass': sidebar_box2.ListFilterBox,
+		    'boxTitle': 'Activity',
+		    'values': self._getColumnValues('activity_name'),
 		    'boxSuper': 'ListFilterBox'
 		}
 

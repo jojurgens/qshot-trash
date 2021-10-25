@@ -27,6 +27,7 @@ import qshot.qt.gpl.message as msg
 from qshot.entities.taskwork.page import taskwork_page, taskwork_create
 from qshot.entities.work.page import work_page, work_toolbar
 import qshot.qt.spyder.icon_manager as ima
+import qshot.lib.debug
 
 from .ui import header_ui, summary_ui
 
@@ -39,9 +40,6 @@ class QClockWindow(QtGui.QMainWindow):
 	def __init__(self, parent, app):
 		super(QClockWindow, self).__init__(parent)
 		set_windows_app_id('QClock')
-		##if not self._checkDatabase():
-		##	self.close()
-		##	return
 
 		self.app = app
 		self._date = date.today()
@@ -129,7 +127,6 @@ class QClockWindow(QtGui.QMainWindow):
 		widget.dataSavedSignal.connect(self.refreshSummary)
 		return widget
 
-
 	def load(self, filters=None):
 		self.taskFrame.load(filters)
 		self.workFrame.load(filters)
@@ -164,7 +161,7 @@ class QClockWindow(QtGui.QMainWindow):
 
 	def submit(self):
 		from qshot.qt.widgets.dialogs import TextDialog, showTraceback
-		from qshot.apps.fmsync.sync_hours import ShitShakerSync
+		from qshot.apps.fmsync import sync_hours
 
 		total = sum([(t['hours'] or 0) for t in self.taskFrame.page.ENTITY_LIST2])
 		if total >= 9:
@@ -177,7 +174,9 @@ class QClockWindow(QtGui.QMainWindow):
 			if reply==QtGui.QMessageBox.No:
 				return
 		try:
-			syncer = ShitShakerSync(self._user['id'], self._date)
+			if 'dev' in __file__:
+				reload(sync_hours)
+			syncer = sync_hours.ShitShakerSync(self._user['id'], self._date)
 		except Exception as err:
 			if err.message=='Duplicate rows error':
 				msg = ("Failed to sync hours. This might be because you have duplicate"
@@ -253,37 +252,13 @@ class TaskWorkFrame(QtGui.QFrame):
 				self._makeLabel(self._title)
 				topHorizontalLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
 															  QtGui.QSizePolicy.Minimum))
-				self.toogleToolbarButton = qtw.PushButton(self, clicked=self.toggleToolbar)
 
-			"""#	if showSubmitButton:
-			#		self.submitButton = QtGui.QPushButton(self)
-			#		topHorizontalLayout.addWidget(self.submitButton)
-			#		self.submitButton.setText('Submit to Qore')# = QtGui.QPushButton(self.widget)
-			#		self.submitButton.setEnabled(True)
-			#		self.submitButton.setMinimumSize(QtCore.QSize(0, 32))
-			#		self.submitButton.setFocusPolicy(QtCore.Qt.NoFocus)
-			#		self.submitButton.setStyleSheet("QPushButton {\n"
-			#"	padding: 7px;\n"
-			#"	font-weight: bold;\n"
-			#"    background:rgb(90,90,90);\n"
-			#"    color: white;\n"
-			#"    border: solid 1px #20538D;\n"
-			#"    border-radius: 4px;\n"
-			#" }\n"
-			#"QPushButton::hover {\n"
-			#"    background: orange;\n"
-			#"    color:black;\n"
-			#" }\n"
-			#"QPushButton::pressed {\n"
-			#"    background: yellow;\n"
-			#"    color:black;\n"
-			#" }\n"
-			#"QPushButton::disabled {\n"
-			#"    background: darkgrey;\n"
-			#"    color:grey;\n"
-			#" }\n"
-			#"QToolTip {color: black; background-color: rgb(255,255,225)}")
-			#		#self.submitButton.setObjectName(_fromUtf8("submitButton"))"""
+				if qshot.DEBUGMODE:
+					qshot.lib.debug.build_logwindow_button(self, topHorizontalLayout)
+					qshot.lib.debug.build_reload_button(self, topHorizontalLayout)
+					qshot.lib.debug.build_wing_button(self, topHorizontalLayout)
+
+				self.toogleToolbarButton = qtw.PushButton(self, clicked=self.toggleToolbar)
 
 			self.innerLayout = QtGui.QVBoxLayout()
 			self.mainLayout.addLayout(self.innerLayout)

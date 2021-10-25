@@ -123,7 +123,6 @@ def copy_previous_day(user):
 	new_entries = []
 	for row in rows:
 		if not row['task_id']:
-			row
 			continue
 		activity_key = (row['project']['fm'], row['step'])
 		if activity_key in ended:

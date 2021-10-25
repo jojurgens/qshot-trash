@@ -26,7 +26,6 @@ from qshot.apps.fmsync.filemaker import execute_fm_query, connect_fm
 DRY_RUN = False
 
 # SQL query strings
-
 SELECT_QS_HOURS = """
 SELECT TaskWork.code, TaskWork.name, TaskWork.date, TaskWork.id,
     TaskWork.task_id, Task.id as id_task, TaskWork.step, Task.step as step_task,
@@ -65,7 +64,11 @@ class ShitShakerSync(object):
 	"""This is called from QClock gui when user presses Submit button"""
 	def __init__(self, user_id=None, date=None):
 		self._user_id, self._date = user_id, date
+
+		# Get all TaskWork rows for given user/date, as a dict keyed by
+		# project_id, user_id, step, date.
 		self.qs_hours = get_taskworks(user_id, date)
+
 		self.syncers = []
 		for key in sorted(viewkeys(self.qs_hours)):
 			print('')
@@ -168,7 +171,7 @@ class SyncRow(object):
 	per step.
 	"""
 	def __init__(self, taskworks, lazy=False):
-		self.taskworks = taskworks
+		self.taskworks = taskworks # All TaskWork rows for this user/date
 		self.errors = []
 
 		# All TaskWork entries passed should have the same value for the following
@@ -220,7 +223,10 @@ class SyncRow(object):
 		return list(values)[0]
 
 	def sync(self):
-		# Check status (set by self.status()) to see if this actually needs syncing and has no errors, then update the qa_hours table
+		"""
+		Check status (set by self.status()) to see if this actually needs
+		syncing and has no errors, then update the qa_hours table
+		"""
 		if self.status == 'nochange':
 			msg = 'No changes on %s' % self
 			_log2(msg) # also gotta check comment!
@@ -386,7 +392,7 @@ class FilemakerData(object):
 		"""
 		While Qshot tasks have steps that are just a text string, FM has
 		corresponding activites on a per project basis. For assets, these are
-		grouped by asset tyoe, so that we have separate activiities for char:model,
+		grouped by asset type, so that we have separate activities for char:model,
 		char:rig, and so on. So we need to match on just step for sequences -
 		and asset type + step for assets"""
 		logmsg =  '({project[name]}/{step}/{asset_types})'.format(**self.__dict__)
@@ -403,16 +409,13 @@ class FilemakerData(object):
 
 		if not result and self.asset_types:
 			if self.asset_types in ('char', 'set', 'prop'):
-				self._handle_error('Found no fm activity for type/step %s/%s'
+				self._handle_error('Found no matching Qore activity for type/step %s/%s'
 								   % (self.asset_types, self.step))
 				_log2(self.errors[-1])
 				return
 			else:
-				_log3('Found no fm activity %s. Trying again with asset type `prop` instead' % logmsg)
-				query2 = SELECT_FM_ACTIVITY.format(assettype_clause=" AND qs_asset_type='prop'",
-												   step=self.step,
-												   fm_project_id=self.fm_project_id)
-				result = execute_fm_query(query2)
+				raise Exception('Found no matching Qore activity for type/step %s/%s'
+								   % (self.asset_types, self.step))
 
 		if len(result) > 1:
 			ac_names = ['{label} ({id})'.format(**x) for x in result]

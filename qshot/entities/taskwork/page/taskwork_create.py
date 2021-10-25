@@ -28,13 +28,13 @@ DEFAULT_PROJECT = {'code': 'kardemommeby',
 TOOLTIPS = {
     'projectWidget': 'Select project to add tasks from',
     'rbAsset': 'Add an Asset task',
-    'rbSeq': 'Add a sequence task',
+    'rbSeq': 'Add a Sequence task',
     'assetStepCombo': '\n'.join(["Select which step to add hours for. Note that this menu",
                                  "only shows steps that are enabled in Qore. If you miss",
                                  "something here, you need to ask your line producer",
                                  "to enable it"]),
     'addButton': 'Add hours entry for selected entity/step',
-    'copyPrevButton': 'Copy all task entries from the last day that has entries',
+    'copyPrevButton': 'Copy all task entries from the most recent day that has entries',
     'recentTasksCombo': "Add a task you've recently written hours on",
     'userTasksCombo': "Add a task that has been assigned to you in Qshot",
     'assetWidget': ("Start typing an asset name to select it. You can also type\n"
@@ -325,21 +325,21 @@ class MegaNiceToolbar(QtGui.QWidget):
 		self.gui.recentTasksCombo.setCurrentIndex(0)
 		self.gui.userTasksCombo.setCurrentIndex(0)
 
-	def _showQClock(self):
-		filters = {'conditions': {'conditions': [{'_hello': u'taskWork/showQClock',
-												  'conditions': [['projectname',
-																  'is',
-																  [u'kardemommeby']]],
-												  'operator': 'all'},
-												 {'_hello': u'standalone/TaskWork/SideBar/bx/username/e789',
-												  'conditions': [['username', 'is', qshot.LoggedInUser.data['shortname']],
-																 ['date', 'is', datetime.date.today()]],
-												  'operator': 'all'}]}}
-
-
-		import qshot.apps.qclock.qclock_gui as cock
-		self._qclockGui = cock.show(filters, self, standalone=False)
-		self._qclockGui.show()
+	##def _showQClock(self):
+	##	filters = {'conditions': {'conditions': [{'_hello': u'taskWork/showQClock',
+	##											  'conditions': [['projectname',
+	##															  'is',
+	##															  [u'kardemommeby']]],
+	##											  'operator': 'all'},
+	##											 {'_hello': u'standalone/TaskWork/SideBar/bx/username/e789',
+	##											  'conditions': [['username', 'is', qshot.LoggedInUser.data['shortname']],
+	##															 ['date', 'is', datetime.date.today()]],
+	##											  'operator': 'all'}]}}
+    ##
+    ##
+	##	import qshot.apps.qclock.qclock_gui as cock
+	##	self._qclockGui = cock.show(filters, self, standalone=False)
+	##	self._qclockGui.show()
 
 
 class StepCombo(qtw.Combo):

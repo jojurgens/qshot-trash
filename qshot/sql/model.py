@@ -2246,7 +2246,6 @@ class Qa_hours(Base, DeclarativeBase):
 	sheet_year        = sq.Column(sq.Integer, info=_noevents)
 	activity_name     = sq.Column(sq.Text, info=_noevents)
 	project_name      = sq.Column(sq.Text, info=_noevents)
-	#sheet_Sum         = sq.Column(DECIMAL(11, 2), info=_noevents)
 	imported_hours    = sq.Column(DECIMAL(11, 2), info=_noevents)
 	approve_hr        = sq.Column(sq.Integer, info=_noevents)
 	approve_pm        = sq.Column(sq.Integer, info=_noevents)
@@ -2259,7 +2258,6 @@ class Qa_hours(Base, DeclarativeBase):
 	activity_label    = sq.Column(sq.Unicode(128), info=_noevents)
 	created_at        = sq.Column(sq.DateTime, info=_noevents)
 	updated_at        = sq.Column(sq.DateTime, info=_noevents)
-	#total_cost        = sq.Column(DECIMAL(11, 2), info=_noevents)
 	qs_meta           = sq.Column(sq.String(1000), info=_noevents)
 	activity_type     = sq.Column(sq.Integer, info=_noevents)
 
