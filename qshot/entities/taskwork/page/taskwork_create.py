@@ -127,7 +127,8 @@ class MegaNiceGui(object):
 			mainLayout.addWidget(Separator(parent))
 
 			with qtw.HBoxLayout() as recentLayout:
-				self.copyPrevButton = qtw.PushButton(parent, 'Copy previous day ',
+				self.copyPrevButton = qtw.PushButton(parent, ' Copy previous day ',
+				                                     icon = qicons.arrow.thin_right_12.QIcon,
 				                                     clicked = signalparent.copyPreviousDay)
 				recentLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
 				                                       QtGui.QSizePolicy.Minimum))
@@ -254,13 +255,20 @@ class MegaNiceToolbar(QtGui.QWidget):
 		self.gui.userTasksCombo.setup(user['id'])
 
 	def copyPreviousDay(self):
-		new_entries = api.taskwork.copy_previous_day(self._user)
+		new_entries, messages = api.taskwork.copy_previous_day(self._user)
 		if new_entries:
 			self.createEntrySignal.emit({
 			    'work': new_entries,
 			    'new': True
 			})
-
+		if messages['ended']:
+			ended = ['%s/%s' % ac for ac in messages['ended']]
+			msg = ('Could not copy some tasks. The corresponding\n'
+			       'Qore activit{ies} {has} been locked:\n   {activities}'
+			       ).format(ies = 'y' if len(ended)==1 else 'ies',
+			                has = 'has' if len(ended)==1 else 'have',
+			                activities = '\n   '.join(ended))
+			QtGui.QMessageBox.warning(self, 'Closed Activities', msg)
 
 	def _addTaskClicked(self):
 		values = self.guiValues()
@@ -339,14 +347,15 @@ class StepCombo(qtw.Combo):
 		activities = filemaker.get_activities(project['fm'],
 											  entity_type=entity_type,
 											  asset_type=asset_type,
-											  sort_steps=True)
+											  sort_steps=True,
+		                                      ended=False)
 		steps = []
 		stepnames = []
 		for ac in activities:
 			if ac['qs_step'] not in stepnames:
 				steps.append(ac['step_obj'])
 				stepnames.append(ac['qs_step'])
-		#steps = config_tasks.get_steps(entity_type, project['code'])
+
 		self.clear()
 		item = QtGui.QStandardItem('')
 		self.model().appendRow(item)
@@ -391,11 +400,28 @@ class RecentTasksCombo(qtw.Combo):
 		self.taskSelectedSignal.emit(data)
 
 	def getTasks(self, user_id):
-		query = ("SELECT projectname, code, step, project_id, task_id, name"
-			     " FROM taskwork WHERE user_id=%s"
-			     " GROUP BY task_id ORDER BY projectname, step, code" % user_id)
-		recent = api.execute_query(query)
-		return recent
+		from qshot.sql.model import TaskWork
+		recent = api.find('TaskWork', user_id=user_id,
+		                  qq_group_by=[TaskWork.task_id])
+
+		# Remove tasks whose corresponding Qore activity has ended
+		# This needs to be lifted up, but it's a bit of pain since we're
+		# dealing with two different databases
+		ended = []
+		for ac in filemaker.get_ended_activities():
+			ended.append((ac['project_id'], ac['qs_step']))
+
+		active_recent = []
+		excluded = [] # debug
+		for tw in recent:
+			activity_key = (tw['project']['fm'], tw['step'])
+			if activity_key in ended:
+				excluded.append(tw)
+			else:
+				active_recent.append(tw)
+		return active_recent # [(ex['projectname'], ex['step']) for ex in excluded]
+
+
 
 class UserTasksCombo(RecentTasksCombo):
 

@@ -343,9 +343,12 @@ def get_activities(project_id=None, step_actitivies=None, entity_type='',
 				   asset_type='', ended=False, sort_steps=False):
 	from qshot.config.tasks import get_steps_all
 	from qshot import api
-	steps = get_steps_all()
+	qs_steps = get_steps_all()
 
-	clauses = ["qs_step IS NOT NULL AND qs_step != ''"]
+	# Pretty sure TechFix isn't meant to correspond to anyQshot task steps
+	# Just ignore quietly for now and deal with it later
+	clauses = ["qs_step IS NOT NULL AND qs_step NOT IN  ('','techfix')"]
+
 	if project_id:
 		clauses.append('project_id=%i' % project_id)
 	if entity_type:
@@ -363,7 +366,9 @@ def get_activities(project_id=None, step_actitivies=None, entity_type='',
 			asset_type = 'prop'
 		clauses.append("qs_asset_type='%s'" % asset_type)
 
-	if not ended:
+	if ended=='ENDED ONLY (SECRET HACK CAUSE IM LAZY)':
+		clauses.append("ended_task=1")
+	elif not ended:
 		clauses.append("ended_task=0")
 
 	query = 'SELECT * FROM Qa_activities WHERE \n  ' + '\n  AND '.join(clauses)
@@ -375,17 +380,24 @@ def get_activities(project_id=None, step_actitivies=None, entity_type='',
 		if ac['qs_step'] in (None, '', '-none'):
 			qshot.RAISE_HELL('Activity has no step')
 		else:
-			ac['step_obj'] = steps[ac['qs_step']]
+			step = ac['qs_step']
+			if step=='ligh':
+				step = 'light' # waiting for Arntzen
+			ac['step_obj'] = qs_steps[step]
 
 	if sort_steps:
-		#if not all(['step_obj'] in ac for ac in result[])
 		activities = sorted(activities, key=lambda ac: [ac['qs_entity_type'],
 														ac['project_id'],
 														ac['step_obj'].weight])
 	return activities
 
+def get_ended_activities(step_actitivies=True):
+	activities = get_activities(step_actitivies=step_actitivies,
+	                            ended='ENDED ONLY (SECRET HACK CAUSE IM LAZY)')
+	return activities
+
+
 if __name__=='__main__':
-	connect_fm()
 	#from qshot import api
     #
 	#cond = [[u'sheet_employee_id', 'is', 375],
@@ -399,3 +411,7 @@ if __name__=='__main__':
 	#hoes = api.find('Qa_hours').execute()
 	#ac = get_activities(project_id=138, step_actitivies=True, sort_steps=True)
 	#ho = normalize_hours(cond)
+	connect_fm()
+	activities = get_activities()
+	ended = get_ended_activities()
+	ended

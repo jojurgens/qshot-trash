@@ -97,6 +97,14 @@ def find_or_create(user, task=None, entity=None, step='', date=None,
 
 def copy_previous_day(user):
 	today = date.today()
+	messages = {'created': [], 'exists': [], 'ended': []}
+
+	# Fetch all activities from Qore, so we can be sure we don't copy
+	# any activities that have ended
+	import qshot.apps.fmsync.filemaker as fmdb
+	ended = []
+	for ac in fmdb.get_ended_activities():
+		ended.append((ac['project_id'], ac['qs_step']))
 
 	# step backwards in database to find last day with entries
 	day = today
@@ -117,14 +125,20 @@ def copy_previous_day(user):
 		if not row['task_id']:
 			row
 			continue
-
-		entry = {
-			'user': user,
-			'task': {'id': row['task_id']},
-			'step': row['step'],
-			'date': today
-		}
-		record, is_new = find_or_create(debug = {'return_new': True}, **entry)
-		if is_new:
-			new_entries.append(record)
-	return new_entries
+		activity_key = (row['project']['fm'], row['step'])
+		if activity_key in ended:
+			messages['ended'].append((row['projectname'], row['step']))
+		else:
+			entry = {
+				'user': user,
+				'task': {'id': row['task_id']},
+				'step': row['step'],
+				'date': today
+			}
+			record, is_new = find_or_create(debug = {'return_new': True}, **entry)
+			if is_new:
+				messages['created'].append((row['projectname'], row['step']))
+				new_entries.append(record)
+			else:
+				messages['exists'].append((row['projectname'], row['step']))
+	return new_entries, messages
