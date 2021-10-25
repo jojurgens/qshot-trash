@@ -19,15 +19,9 @@ class Config(object):
 		tm = time.time()
 		result = db.execute_query("SELECT * FROM config WHERE retired=0",
 		                          query_name = 'q::api.config.Config #98788')
-		#print 'Config Query', round(time.time()-tm, 3)
 		for res in result:
 			self._do_ding_dong(res)
 		self.all = result
-
-##	#self.projects['default'] = self.projects.get(CONFIG.default_projects['default']['code']
-##	if not self.projects['default']:
-##		self.projects['default'] = self.projects.get(default_project,
-##		                                             self.projects.values()[0])
 
 	def __getitem__(self, code):
 		return getattr(self, code)
@@ -51,9 +45,6 @@ class Config(object):
 	def update(self, entry, **values):
 		entry
 
-	def get_default_gonna_refactor(self, code, default=qshot.NULL, value_only=True):
-		return self.get('', code, default, value_only)
-
 	#@classmethod
 	def get(self, projectname_or_code='', code=None, default=qshot.NULL, value_only=True):
 		if projectname_or_code and not code:
@@ -70,12 +61,6 @@ class Config(object):
 				        'Short Film,Promotion,Reversioning,Stills,Tv Series,Web/App').split(',')
 			if code == 'project_techniques':
 				return '3d,2d Digital,2d hand Drawn,Editorial,Misc,Stop Motion'.split(',')
-
-
-##		if not projectname \
-##		   and code not in self.config \
-##		   and code in self.projects['default']:
-##			raise qshot.exc.ArgumentError("Must specify project, or 'default' as project name")
 
 		value = qshot.NULL
 		if projectname:
@@ -122,27 +107,24 @@ class Config(object):
 		if values_only:
 			return map(self._do_ding_dong, [x['code'] for x in prefs])
 
-
-
 	def _do_ding_dong(self, res):
-		if 1:
-			if res['datatype'] == 'int':
-				res['value'] = int(res['value'])
-			if res['datatype'] == 'bool':
-				res['value'] = res['value'] == '1'
-			if res['datatype'] == 'list':
-				res['value'] = res['value'].split(',')
-				for i, v in enumerate(res['value']):
-					if all([x.isdigit() for x in v]):
-						res['value'][i] = int(v)
-					elif all([x in ('0','1','2','3','4','5','6','7','8','9','0','.') for x in v]):
-						res['value'][i] = float(v)
-					elif v=='True':
-						res['value'][i] = True
-					elif v=='False':
-						res['value'][i] = False
-					elif v=='None':
-						res['value'][i] = None
+		if res['datatype'] == 'int':
+			res['value'] = int(res['value'])
+		if res['datatype'] == 'bool':
+			res['value'] = res['value'] == '1'
+		if res['datatype'] == 'list':
+			res['value'] = res['value'].split(',')
+			for i, v in enumerate(res['value']):
+				if all([x.isdigit() for x in v]):
+					res['value'][i] = int(v)
+				elif all([x in ('0','1','2','3','4','5','6','7','8','9','0','.') for x in v]):
+					res['value'][i] = float(v)
+				elif v=='True':
+					res['value'][i] = True
+				elif v=='False':
+					res['value'][i] = False
+				elif v=='None':
+					res['value'][i] = None
 
 		pname = res['projectname']# or 'no_project'
 		if pname:
@@ -153,16 +135,10 @@ class Config(object):
 
 
 class Config2(Config):
-
-	def get_default_gonna_refactor(self, code, default=qshot.NULL, value_only=True):
-		return self.get('', code, self.HACK, default, value_only)
-
-	#@classmethod
 	HACK = object()
 
 	def get_projects_with(self, code, value=qshot.NULL):
 		found = []
-		# self.projects['elias']['sequence_has_tasks']['value']
 		for projectname, configs in self.projects.items():
 			if code in configs.keys():
 				if value is qshot.NULL:
@@ -199,11 +175,6 @@ class Config2(Config):
 				return ('Char,Prop,Set').split(',')
 			if code == 'project_techniques':
 				return '3d,2d Digital,2d hand Drawn,Editorial,Misc,Stop Motion'.split(',')
-
-##		if not projectname \
-##		   and code not in self.config \
-##		   and code in self.projects['default']:
-##			raise qshot.exc.ArgumentError("Must specify project, or 'default' as project name")
 
 		value = qshot.NULL
 		if projectname:

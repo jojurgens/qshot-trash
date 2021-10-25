@@ -103,8 +103,6 @@ class SideBarGui(_SideBarGui_base):
 					# editorial branch bug
 					qshot.RAISE_HELL("2018-12-05 BUG - 'boxTitle' not in boxConfig")
 					boxConfig['boxTitle'] = code.capitalize()
-				else:
-					boxConfig
 				self._buildBox2018(**boxConfig)
 
 	def _buildBox2018(self, boxCode, boxClass, boxTitle, boxHeight=None,
@@ -114,13 +112,9 @@ class SideBarGui(_SideBarGui_base):
 		boxPrefs = self.sideBarGuiSavedPrefs.get('boxes',{}).get(boxCode)
 		if not boxPrefs:
 			boxPrefs = {}
-		##if qshot.DEV:
-		##	boxTitle = str(boxClass).split("'")[1]\
-		##		                    .replace('qshot.gui.','')\
-		##		                    .replace('qshot.entities.','')
 
 		if kwargs.get('boxSuper')=='ListFilterBox':
-			self._log.info("Build '%s' box (ListFilterBox - %s)" % (boxCode, boxClass))
+			self._log.debug("Build '%s' box (ListFilterBox - %s)" % (boxCode, boxClass))
 
 			kwargs.pop('objectName', None)
 			box = boxClass(self,
@@ -134,7 +128,7 @@ class SideBarGui(_SideBarGui_base):
 						   **kwargs)
 
 		else:
-			self._log.info("Build '%s' box (Box2 - %s)" % (boxCode, boxClass))
+			self._log.debug("Build '%s' box (Box2 - %s)" % (boxCode, boxClass))
 			box = boxClass(parent = self,
 			               boxObjectName = self.objectName()+'/bx/'+boxCode,
 			               config_page = self.config_page,
@@ -290,7 +284,7 @@ class SideBar(object):
 		return self._objectName
 
 	def buildSidebar(self, parent, objectName2018): # SideBar
-		self._log.debug('')
+		self._log.debug('Start buidling sidebar')
 		self.gui = self._guiClass(parent = parent,
 		                          daddy = self,
 		                          settings = self.sideBarPrefs,
@@ -307,14 +301,12 @@ class SideBar(object):
 		self.applySidebarSettings()
 		self._setupBoxSignals()
 		self._afterSideBarBuild()
+		self._log.debug('Finished building sidebar')
 
 	def _afterSideBarBuild(self):
 		self
 
-	def __load_and_filters(self): pass
-
 	def get_standard_filters(self, caller=''): # used by task_sidebar
-		#qshot.RAISE_HELL('get_standard_filters')
 		assert isinstance(caller, basestring), TypeError('caller')
 
 		# FIXME issues/76 2019-02-28: custom_search_filter stuff is done by

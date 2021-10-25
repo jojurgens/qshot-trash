@@ -98,8 +98,6 @@ class Box_SeqList(sidebar_box2.Box2):
 		gui['mainLayout'].addWidget(gui['bottomButtons'])
 		self.content.seqListLoaded.connect(selectMenu.setSequences)
 		self.content.changeLoadPref.connect(lambda *x: self.changeLoadPref(*x))
-##		selectMenu.seqSelectionMenuChanged.connect(self.selectByType)
-##		self.content.seqListLoaded.connect(selectMenu.setSequences)
 
 		gui['button_resize'] = SplitterButton(self, self.objectName()+'/resizeButton')
 		gui['mainLayout'].addWidget(self.gui['button_resize'])
@@ -320,6 +318,7 @@ class SeqListButtons(QtGui.QWidget):
 		self.selectMenu.seqSelectionMenuChanged.connect(
 		    lambda x: self.seqSelectionMenuChanged.emit(x))
 		butt.setMenu(self.selectMenu)
+		return butt
 
 	def _buildStepButton(self, step):
 		name = self.objectName()+'/stepButton'

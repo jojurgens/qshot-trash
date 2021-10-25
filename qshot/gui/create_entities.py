@@ -84,9 +84,9 @@ class CreateEntity(qtwindow.MainWindow):
 			self.gui.testButton.clicked[bool].connect(self.test)
 
 		hotkey_actions = [
-		    ('Ctrl+S', lambda x: self.saveEntities()),
-		    ('Ctrl+Backspace', lambda x: self.clear()),
-		    ('Escape', lambda x: self.close()),
+		    ('Ctrl+S', lambda *x: self.saveEntities()),
+		    ('Ctrl+Backspace', lambda *x: self.clear()),
+		    ('Escape', lambda *x: self.close()),
 		]
 
 		# hotkey actions
