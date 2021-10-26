@@ -6,7 +6,7 @@ _LOG.setLevel(loggers.NAG)
 
 LOGLEVEL = loggers.DEBUG
 PRINT_LOGMESSAGES = False
-PRINT_SQL_MESSAGES = True
+PRINT_SQL_MESSAGES = False
 
 def _log1(msg, logger=_LOG):
 	if LOGLEVEL <= loggers.INFO:

@@ -71,11 +71,19 @@ class ShitShakerSync(object):
 
 		self.syncers = []
 		for key in sorted(viewkeys(self.qs_hours)):
-			print('')
 			# Translate multiple hour entries referring to a project/(assettype)/step/user/day
 			# in QShot, to a day entry in the corresponding Filemaker row.
 			ho = SyncRow(self.qs_hours[key])
 			self.syncers.append(ho)
+		if self.syncers:
+			self._id = (self.syncers[0]._qs_username, date)
+		else:
+			self._id = (user_id, date)
+
+	def __repr__(self):
+		return "<%s (%s, %s) at %s>" % (self.__class__.__name__,
+									  self._id[0], self._id[1],
+									  hex(int(id(self))))
 
 	def validate(self):
 		self
@@ -124,6 +132,14 @@ class ShitShakerSync(object):
 			rowvalues = [rowdict[k] for k in headers]
 			table.add_row(rowvalues)
 		return table
+
+	def dirty(self):
+		not_ok = []
+		for ho in self.syncers:
+			status = ho.status()
+			if status not in ('update comment', 'nochange'):
+				not_ok.append(ho)
+		return not_ok
 
 	def sync(self):
 		report_text = self.report()
@@ -611,10 +627,12 @@ def get_taskworks(user_id=None, date=''):
 
 def _combine_asset_types(taskwork_entry):
 	"""For any asset other than 'char', 'prop' and 'set', replace asset type with 'prop'"""
-	if (taskwork_entry['entity_type']=='Asset'
-		and taskwork_entry['Asset.type'].lower() not in ('char', 'prop', 'set')):
-		return 'prop'
-	return taskwork_entry['Asset.type'].lower()
+	if taskwork_entry['entity_type']=='Asset':
+		if taskwork_entry['Asset.type'].lower() not in ('char', 'prop', 'set'):
+			return 'prop'
+		return taskwork_entry['Asset.type'].lower()
+	else:
+		return ''
 
 def save_activity(syncrow, report_text):
 	if syncrow.errors:
@@ -662,62 +680,6 @@ def save_activity(syncrow, report_text):
 	return activity
 
 
-def batch_sync(preview=False):
-	raise NotImplemented('batch_sync')
-	###if not user_ids:
-	##taskworks = api.execute_query('SELECT user_id, date FROM TaskWork WHERE retired!=1')
-	###dates     = [dt.date(2021, 6, i) for i in range(1, 22)]
-	##user_dates = {}
-	##for tw in taskworks:
-	##	user_dates.setdefault(tw['user_id'], [])
-	##	if tw['date'] not in user_dates[tw['user_id']]:
-	##		user_dates[tw['user_id']].append(tw['date'])
-	##taskworks
-	taskworks = api.execute_query('SELECT * FROM TaskWork WHERE retired!=1 AND user_id!=15')
-	#dates     = [dt.date(2021, 6, i) for i in range(1, 22)]
-	user_dates = {}
-	for tw in taskworks:
-		user_id, date = tw['user_id'], tw['date']
-		user_dates.setdefault(user_id, {})
-		user_dates.setdefault(user_id, {})
-		user_dates[user_id].setdefault(date, [])
-		user_dates[user_id][date].append(tw)
-	user_dates
-
-	if preview:
-		print_logmessages = sync_hours_helpers.PRINT_LOGMESSAGES
-		sync_hours_helpers.PRINT_LOGMESSAGES = False
-
-	for user_id in user_dates:
-		if not user_id:
-			continue
-		print('='*100)
-		username = user_dates[user_id].values()[0][0]['username']
-		print(username)
-		for date in user_dates[user_id]:
-			if user_id==938 and date in (dt.date(2021, 6, 10), dt.date(2021, 6, 11),
-										 dt.date(2021, 6, 14)):
-				continue
-			print('%s - %s' % (date, username))
-			try:
-				syncer = ShitShakerSync(user_id, date)
-			except:
-				print('FITTE', username, date)
-				continue
-			if syncer.qs_hours:
-				report = syncer.report()
-				print(report)
-				report
-			else:
-				print('fucked off on %s' % date)
-##				if not args.preview:
-##					syncer.sync()
-
-	if preview:
-		sync_hours_helpers.PRINT_LOGMESSAGES = print_logmessages
-
-
-
 if __name__=="__main__":
 	try:
 		user_id = qshot.LoggedInUser.id
@@ -737,7 +699,7 @@ if __name__=="__main__":
 
 	connection = connect_fm()
 	if args.all:
-		##raise NotImplemented('batch_sync')
+		raise NotImplemented('batch_sync')
 		syncer = batch_sync(args.preview)
 	else:
 		syncer = ShitShakerSync(args.user, args.date)
