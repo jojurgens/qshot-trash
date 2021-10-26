@@ -86,7 +86,6 @@ class QClockWindow(QtGui.QMainWindow):
 		else:
 			self.workFrame.setMaximumHeight(200)
 
-
 		self.summaryWidget = SummaryWidget(self)
 		self.innerLayout.addWidget(self.summaryWidget)
 		self.settings = self.app.preferences2018
@@ -108,9 +107,7 @@ class QClockWindow(QtGui.QMainWindow):
 		self.ui.userCombo.userSelectedSignal.connect(self.setUser)
 
 		qth.setValue(self.ui.dateEdit, date)
-		def dateChanged(x):
-			self.setDate(x.toPyDate())
-		self.ui.dateEdit.dateChanged.connect(dateChanged)
+		self.ui.dateEdit.dateChanged.connect(lambda x: self.setDate(x.toPyDate()))
 		self.ui.dateEdit.setMaximumDate(date.today())
 		self.ui.submitButton.clicked.connect(self.submit)
 		self.ui.reloadButton.clicked.connect(self.reload)
@@ -160,55 +157,12 @@ class QClockWindow(QtGui.QMainWindow):
 		self.refreshSummary()
 
 	def submit(self):
-		from qshot.qt.widgets.dialogs import TextDialog, showTraceback
-		from qshot.apps.fmsync import sync_hours
-
-		total = sum([(t['hours'] or 0) for t in self.taskFrame.page.ENTITY_LIST2])
-		if total >= 9:
-			reply = QtGui.QMessageBox.question(self,
-											   'Working too hard?',
-											   ("You have logged %.1f hours today."
-												"\nAre you sure this number is correct?" % total),
-											   QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-											   QtGui.QMessageBox.Yes)
-			if reply==QtGui.QMessageBox.No:
-				return
-		try:
-			if 'dev' in __file__:
-				reload(sync_hours)
-			syncer = sync_hours.ShitShakerSync(self._user['id'], self._date)
-		except Exception as err:
-			if err.message=='Duplicate rows error':
-				msg = ("Failed to sync hours. This might be because you have duplicate"
-				       " rows for the same activity in Qore. Please go to the"
-				       " Qore web page and delete any extra rows there.")
-				QtGui.QMessageBox.critical(self, 'Sync Error', msg)
-				return
-			else:
-				showTraceback(self, err, True)
-
-		if not syncer.qs_hours:
-			QtGui.QMessageBox.information(self, 'Nada', 'Nothing to do here')
-			return
-
-		text = syncer.report()
-		print(text)
-		def callback(*x):
-			try:
-				syncer.sync()
-			except Exception as err:
-				showTraceback(self, err, True)
+		def callback():
 			self.showPopupMessage('Synced hours')
-			#syncer.sync()
 			self.reload()
-
-		reply = TextDialog(self, 'Sync to Qore',
-						   headerText=('Do you want to submit the following changes?'),
-						   text='<pre>%s</pre>' % unicode(syncer.report()),
-						   html=True,
-						   acceptedCallback=callback)
-		reply.resize(666, 330)
-		reply.exec_()
+		submit_to_core(self, self._user['id'], self._date,
+		               self.taskFrame.page.ENTITY_LIST2,
+		               callback)
 
 	def showPopupMessage(self, text, timeout=1500):
 		if self._popup:
@@ -219,19 +173,64 @@ class QClockWindow(QtGui.QMainWindow):
 		self._popup.updatePosition(QtCore.QPoint((self.width()//2), 20))
 
 
-	##def _checkDatabase(self):
-	##	# Check database connection
-	##	from qshot.gui.misc import test_database_connection, show_database_error
-	##	from qshot.apps.fmsync.filemaker import connect_fm
-	##	try:
-	##		connect_fm()
-	##	except Exception as err:
-	##		show_database_error(self, 'connection', err,
-	##	                        which_database='Qore/FileMaker')
-	##		return False
-	##	return test_database_connection(self)
+def submit_to_core(parent, user_id, date, taskwork_rows, callback, message=''):
+	from qshot.qt.widgets.dialogs import TextDialog, showTraceback
+	from qshot.apps.fmsync import sync_hours
 
+	if not taskwork_rows:
+		import qshot.reader2 as read2
+		cond = {'conditions': {'conditions': [{'_hello': u'qcock/submit_to_core',
+		                                       'conditions': [['user_id', 'is', 15],
+                                                ['date', 'is', date]],
+                                 'operator': 'all'}]}}
+		taskwork_rows = read2.GET_FUCKSHIT('TaskWork', None, cond)
 
+	total = sum([(t['hours'] or 0) for t in taskwork_rows])
+
+	if total >= 9:
+		reply = QtGui.QMessageBox.question(parent,
+										   'Working too hard?',
+										   ("You have logged %.1f hours today."
+											"\nAre you sure this number is correct?" % total),
+										   QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+										   QtGui.QMessageBox.Yes)
+		if reply==QtGui.QMessageBox.No:
+			return
+	try:
+		if 'dev' in __file__:
+			reload(sync_hours)
+		syncer = sync_hours.ShitShakerSync(user_id, date)
+	except Exception as err:
+		if err.message=='Duplicate rows error':
+			msg = ("Failed to sync hours. This might be because you have duplicate"
+				   " rows for the same activity in Qore. Please go to the"
+				   " Qore web page and delete any extra rows there.")
+			QtGui.QMessageBox.critical(parent, 'Sync Error', msg)
+			return
+		else:
+			showTraceback(parent, err, True)
+
+	if not syncer.qs_hours:
+		QtGui.QMessageBox.information(parent, 'Nada', 'Nothing to do here')
+		return
+
+	text = syncer.report()
+	print(text)
+
+	def dialog_callback(*x):
+		try:
+			syncer.sync()
+			callback()
+		except Exception as err:
+			showTraceback(parent, err, True)
+
+	reply = TextDialog(parent, 'Sync to Qore',
+					   headerText=message or ('Do you want to submit the following changes?'),
+					   text='<pre>%s</pre>' % unicode(syncer.report()),
+					   html=True,
+					   acceptedCallback=dialog_callback)
+	reply.resize(666, 330)
+	reply.exec_()
 
 class TaskWorkFrame(QtGui.QFrame):
 	gridSelectionChangedSignal = QtCore.Signal(dict)
