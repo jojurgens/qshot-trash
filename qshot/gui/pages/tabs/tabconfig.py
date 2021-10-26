@@ -69,6 +69,7 @@ class TabConfig(splitTabManager.SplitTabManager):
 		# LinkedTasks
 		if pconf.subtabs_tasks:
 			TABS.append([TABNAMES.task, self._addLinkedTasksTab])
+		if pconf.subtabs_work:
 			TABS.append([TABNAMES.taskWork, self._addTaskWorkTab])
 
 		# LinkedTakes
@@ -230,7 +231,7 @@ class TabConfig(splitTabManager.SplitTabManager):
 	def _addTaskWorkTab(self):
 		self.daddy.addLazyTab(panels.TaskWorkTab, tabname=TABNAMES.taskWork, trf_pageType='TaskWork',
 		                      label = 'Work',
-		                      icon = 'shotgun.Task',
+		                      icon = ima.icon2('clock-o'),
 		                      trf_initialView = 'initialView',
 		                      trf_defaultGrouping='',
 		                      trf_hello = 'eeiq')

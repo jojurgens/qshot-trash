@@ -1,6 +1,6 @@
 has_sidebar = 'Task Shot Asset Cut Movie Note Playlist Project Take Version Sequence'.split(' ')
 
-has_subtabs = ('Task Shot Asset Assetfile Computer Movie Note Playlist Slate Render'
+has_subtabs = ('Task Shot Asset Assetfile Computer Movie Note Playlist Slate Render User'
 			   ' Project PublishFile Sequence Task Version SmUnitSetup SmLightSetup').split(' ')
 
 has_notes = ['Asset', 'Sequence', 'Shot', 'Take', 'Version',
@@ -54,7 +54,8 @@ subtabs_explorer = ('Project', 'Asset', 'Sequence',  'Shot', 'Task', 'Take',
 subtabs_versions = ('Shot', 'Task', 'Take', 'Movie')
 subtabs_gallery  = ('Project', 'Asset', 'Sequence', 'Task', 'Shot', 'Assetfile',
 					'Slate', 'SmUnitSetup', 'SmLightSetup')
-subtabs_tasks    = ('Asset','Shot', 'Take', 'Version', 'Movie', 'Assetfile', 'Task', 'Sequence') #, 'Slate'):'
+subtabs_tasks    = ('Asset','Shot', 'Take', 'Version', 'Movie', 'Assetfile', 'Task', 'Sequence', 'User')
+subtabs_work     = ('Asset', 'Sequence', 'User', 'Task')
 subtabs_linked_asset_shot = ('Asset', 'Shot')
 subtabs_info     = ('Shot', 'Asset', 'Sequence', 'Version', 'Task',
 					'Movie', 'Slate', 'TaskWork')

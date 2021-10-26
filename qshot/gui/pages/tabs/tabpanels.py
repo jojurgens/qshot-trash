@@ -313,6 +313,11 @@ class LinkedTasksTab(PagePanel):
 		elif page_type=='Shot':
 			result = rd.find_tasks([['shot_id','is',ids]])
 
+		elif page_type=='User':
+			result = rd.find_tasks([['usernames', 'is', data[0]['shortname']],
+			                        ['status', 'is', ('ip', 'apr', 'view', 'rev',
+			                                          'rej', 'tchk', 'tfix')]])
+
 		# linked shot tasks on seq page
 		#elif page_type=='Sequence': # 2.6.7 seq shottask tab
 		#	from qshot.sql.model import Task
@@ -336,15 +341,15 @@ class LinkedTasksTab(PagePanel):
 			shot_ids = [e['shot_id'] for e in data if e['shot_id']]
 
 			if asset_ids and shot_ids:
-				result = api._gui_find('Task', {'conditions':  [['shot_id','is',shot_ids],
-				                                            ['asset_id','is',asset_ids]],
-				                                'operator': 'or'})
+				result = rd.find_tasks({'conditions': [['shot_id','is',shot_ids],
+				                                       ['asset_id','is',asset_ids]],
+				                        'operator': 'or'})
 
 			elif asset_ids:
-				result = api._gui_find('Task', ['asset_id','is',asset_ids])
+				result = rd.find_tasks([['asset_id','is',asset_ids]])
 
 			elif shot_ids:
-				result = api._gui_find('Task', ['shot_id','is',shot_ids])
+				result = rd.find_tasks([['asset_id','is',shot_ids]])
 
 		elif page_type=='Movie':
 			shot_ids = list(set([x['shot_id'] for x in data]))
@@ -369,13 +374,19 @@ class TaskWorkTab(PagePanel):
 	__debug = loggers.getLogger(__name__+'.LinkedTasks').debug
 
 	def loadPanel(self, parentPageData, secretArg=''):
-		if parentPageData[0]['entity_type']=='Task':
-			task_ids = parentPageData[0]['id']
-		else:
+		match_column = 'task_id'
+		ids = parentPageData[0]['id']
+		if parentPageData[0]['entity_type']=='User':
+			match_column = 'user_id'
+		elif parentPageData[0]['entity_type']!='Task':
 			# Need relational filter here
-			task_ids = [t['id'] for t in parentPageData[0][qshot.RELX+'tasks']]
-		data = api._gui_find('TaskWork', [['task_id', 'is', task_ids]])
-		self.content.pageGrid.LOADER.fillGrid(data, caller='TaskWorkTab.load')
+			ids = [t['id'] for t in parentPageData[0].get(qshot.RELX+'tasks', [])]
+
+		if ids:
+			data = api._gui_find('TaskWork', [[match_column, 'is', ids]])
+			self.content.pageGrid.LOADER.fillGrid(data, caller='TaskWorkTab.load')
+		else:
+			self.content._clearPage()
 
 	def _pageArgs(self):
 		args = super(TaskWorkTab, self)._pageArgs()
