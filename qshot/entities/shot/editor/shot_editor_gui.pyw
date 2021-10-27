@@ -68,27 +68,7 @@ class ShotEditorGui(QtGui.QDialog):
 
 	def _buildGrid(self):
 		dev = 'dev' in __file__
-		grid = Controller(None,
-                          APPX = self.app,
-                          objectName2018 = 'ShotEditorGui',
-                          thumbnailRatio = 1.77777777,
-                          columnConfig = [
-                              {'code': ' ', 'nicename': ' ', 'width':15, 'hidden':True, 'private':True},
-                              {'code': 'thumbnail',    'datatype': 'filmstrip', 'editable': False, 'width': 65},
-                              {'code': 'id',           'datatype': 'int',       'editable': False, 'hidden': True},
-                              {'code': 'code',         'datatype': 'str',       'editable': True,  'width': 95, 'nicename': 'Name'},
-                              {'code': 'cut_duration', 'datatype': 'int',       'editable': True,  'nicename': 'Frames', 'singleClick': True},
-                              {'code': 'cut_in',       'datatype': 'int',       'editable': False, 'width': 50},
-                              {'code': 'cut_out',      'datatype': 'int',       'editable': False, 'width': 50},
-                              {'code': '..', 'nicename': ' ', 'width': 20},
-                              {'code': 'status',        'datatype': 'str', 'editable': False, },
-
-                              {'code': 'orig_code',         'nicename': 'Orig Code',   'datatype': 'str',   'editable': False,  'width': 95, 'visible': dev, 'nicename': 'Orig Name', 'hidden': True},
-                              {'code': 'orig_cut_duration', 'nicename': 'Orig Frames', 'datatype': 'int',   'editable': False,  'width': 50, 'visible': dev, 'nicename': 'Orig Frames', 'hidden': True},
-                              {'code': 'orig_cut_in',       'nicename': 'Orig In',     'datatype': 'int',   'editable': False,  'width': 50, 'visible': dev, },
-                              {'code': 'orig_cut_out',      'nicename': 'Orig Out',    'datatype': 'int',   'editable': False,  'width': 50, 'visible': dev, },
-
-                          ])
+		grid = ShotList(self, self.app)
 		grid.signal_modelDataEdited.connect(self.dataUpdated)
 		grid.signal_afterGridSelectionChanged.connect(self.refresh)
 		return grid
@@ -98,6 +78,7 @@ class ShotEditorGui(QtGui.QDialog):
 		panel.addShot.connect(self.addShot)
 		panel.removeShot.connect(self.removeShots)
 		panel.updateCuts.connect(self.updateCuts)
+		panel.submitToQShot.connect(self.submitToQShot)
 		return panel
 
 	def setProject(self, project):
@@ -136,6 +117,24 @@ class ShotEditorGui(QtGui.QDialog):
 			return
 		self.shotController.apply_shot_lengths(startFrame, slected)
 		self._updateShotListGui()
+
+	def submitToQShot(self):
+		changed_name = [s.orig_code for s in self.shotController
+		                if s.code!=s.orig_code]
+		if changed_name:
+			msg = ("Are you sure that you want to rename %s? If any files exist"
+			       " on disk for this shot, this may lead to a lot of strange bugs "
+			       " and some rather annoyed coworkers. If the shot only exists"
+			       " in Qshot at this point, it's probably okay." % ', '.join(changed_name))
+			naggyNanny = QtGui.QMessageBox.question(self, 'Renaming shots', msg,
+													QtGui.QMessageBox.Yes | QtGui.QMessageBox.No)
+			if naggyNanny==QtGui.QMessageBox.No:
+				return
+
+		def error_callback(msg):
+			QtGui.QMessageBox.warning(self, 'No No No', msg)
+
+		self.shotController.submit(error_callback)
 
 	def setStatus(self, status):
 		slected = self.grid.selectedData()
@@ -176,7 +175,7 @@ class ToolBar(QtGui.QWidget):
 
 				self.createSeqButt = qtw.PushButton('Create New Sequence',
 				                                    clicked = self.createSequence,
-				                                    icon=qicons.shotgun.Shot.QIcon, enabled=False)
+				                                    icon=qicons.qshot.Sequence.QIcon, enabled=False)
 				toolBarLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum))
 
 				if qshot.database_config.test_db:
@@ -215,10 +214,10 @@ class ToolBar(QtGui.QWidget):
 			if '-----' in q['code']:
 				continue
 			text = u'{code} - {title}'.format(**q) if q['title'] else q['code']
-			#it = QtGui.QStandardItem(text)
-			#it.setText(text)
-			#it.setData(q, Qt.UserRole)
-			#self.seqCombo.model().appendRow(it)
+			##it = QtGui.QStandardItem(text)
+			##it.setText(text)
+			##it.setData(q, Qt.UserRole)
+			##self.seqCombo.model().appendRow(it)
 			self.seqCombo.addItem(qicons.qshot.Sequence.QIcon, text, q)
 
 		for w in (self.seqLabel, self.seqCombo, self.createSeqButt):
@@ -247,6 +246,7 @@ class CommandPanel(QtGui.QWidget):
 	addShot = QtCore.Signal()
 	removeShot = QtCore.Signal()
 	updateCuts = QtCore.Signal(int)
+	submitToQShot = QtCore.Signal()
 
 	def __init__(self, parent):
 		super(CommandPanel, self).__init__(parent)
@@ -280,7 +280,8 @@ class CommandPanel(QtGui.QWidget):
 
 
 		self.submitButton = qtw.PushButton('Submit to Qshot', height=30, enabled=False,
-										   styleSheet=BUTTON_CSS['blue'])
+										   styleSheet=BUTTON_CSS['blue'],
+		                                   clicked=self.submitToQShot)
 
 		self.mainLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Expanding))
 		qtw.PushButton('Create Maya Anim File',
@@ -309,29 +310,42 @@ class CommandPanel(QtGui.QWidget):
 		changed = any([s['status']!='No change' for s in (shots or [])])
 		self.submitButton.setEnabled(changed)
 
+class ShotList(Controller):
+	def __init__(self, parent, app):
+		dev = 'dev' in __file__
+		columnConfig = [
+		    {'code': ' ', 'nicename': ' ', 'width':15, 'hidden':True, 'private':True},
+		    {'code': 'thumbnail',    'datatype': 'filmstrip', 'editable': False, 'width': 65},
+		    {'code': 'id',           'datatype': 'int',       'editable': False, 'hidden': True},
+		    {'code': 'code',         'datatype': 'str',       'editable': True,  'width': 95, 'nicename': 'Name'},
+		    {'code': 'cut_duration', 'datatype': 'int',       'editable': True,  'nicename': 'Frames', 'singleClick': True},
+		    {'code': 'cut_in',       'datatype': 'int',       'editable': False, 'width': 50},
+		    {'code': 'cut_out',      'datatype': 'int',       'editable': False, 'width': 50},
+		    {'code': '..', 'nicename': ' ', 'width': 20},
+		    {'code': 'status',        'datatype': 'str', 'editable': False, },
 
-def run(parent = None):
+		    {'code': 'orig_code',         'nicename': 'Orig Code',   'datatype': 'str',   'editable': False,  'width': 95, 'visible': dev, 'nicename': 'Orig Name', 'hidden': True},
+		    {'code': 'orig_cut_duration', 'nicename': 'Orig Frames', 'datatype': 'int',   'editable': False,  'width': 50, 'visible': dev, 'nicename': 'Orig Frames', 'hidden': True},
+		    {'code': 'orig_cut_in',       'nicename': 'Orig In',     'datatype': 'int',   'editable': False,  'width': 50, 'visible': dev, },
+		    {'code': 'orig_cut_out',      'nicename': 'Orig Out',    'datatype': 'int',   'editable': False,  'width': 50, 'visible': dev, }]
+
+		super(ShotList, self).__init__(parent,
+		                               APPX = app,
+		                               objectName2018 = 'ShotEditorGui',
+		                               thumbnailRatio = 1.77777777,
+		                               columnConfig = columnConfig)
+
+
+def run(parent=None):
 	if not parent:
 		qapp = QtGui.QApplication([])
 	dialog = ShotEditorGui(parent, project={'id': 1008,
 											'code': 'kardemommeby',
-											'name': 'Kuk og Sildesalat'},
+											'name': 'Kardemommeby'},
 								   sequence='q064.0')
 	dialog.show()
 
-	##data = [{'code': u'q666.0_s001.0', 'status': 'Exists', '_thumbnail': u"{'filmstrip_sizes': '320', 't-rev': '3.4.4-beta4', 'f-rev': '3.4.4-beta4', 'thumbnail_sizes': '64,128,240,320,512,720', 'thumbnail_created_at': u'2021-09-14 03:42:09.044000', 'filmstrip_path': u'S:/pipeline/qshot_storage2/thumbnails/jul21/Version/192000/192135/q666.0_s001.0_filmstrip_%i.jpg', 'source_in': 1042L, 'filmstrip_framenums': [1042, 1044, 1046, 1048, 1050, 1052], 'source': u'Q:/cubus/2021_jul21/output/render/q666.0/shots/q666.0_s001.0/main-v008/q666.0_s001.0-main-v008.%05d.exr', 'ext': u'exr', 'filmstrip_gapsize': 2, 'thumbnail_sourceframe': 1048, 'filmstrip_created_at': u'2021-09-14 03:42:09.044000', 'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/jul21/Version/192000/192135/q666.0_s001.0_thumbnail_%i.jpg', 'source_out': 1052L, 'filmstrip_frames': 6}",
-	##           'cut_in': 666, 'cut_out': 1011L, 'cut_duration': 11L, 'id': 51058L},
-	##          {'code': u'q666.0_s002.0', 'status': 'Exists', '_thumbnail': u"{'filmstrip_sizes': '320', 't-rev': '3.4.5g', 'f-rev': '3.4.5g', 'thumbnail_sizes': '64,128,240,320,512,720', 'thumbnail_created_at': u'2021-09-14 03:40:08.471000', 'filmstrip_path': u'S:/pipeline/qshot_storage2/thumbnails/jul21/Version/192000/192141/q666.0_s002.0_filmstrip_%i.jpg', 'source_in': 1145L, 'filmstrip_framenums': [1145, 1147, 1149, 1151, 1153, 1155], 'source': u'Q:/cubus/2021_jul21/output/render/q666.0/shots/q666.0_s002.0/main-v009/q666.0_s002.0-main-v009.%05d.exr', 'ext': u'exr', 'filmstrip_gapsize': 2, 'thumbnail_sourceframe': 1151, 'filmstrip_created_at': u'2021-09-14 03:40:08.471000', 'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/jul21/Version/192000/192141/q666.0_s002.0_thumbnail_%i.jpg', 'source_out': 1156L, 'filmstrip_frames': 6}", 'cut_in': 2001L, 'cut_out': 2012L, 'cut_duration': 12L, 'id': 51059L},
-	##          {'code': u'q666.0_s003.0', 'status': 'Exists', '_thumbnail': u"{'filmstrip_sizes': '320', 't-rev': '3.4.5f', 'f-rev': '3.4.5f', 'thumbnail_sizes': '64,128,240,320,512,720', 'thumbnail_created_at': u'2021-09-14 03:39:36.663000', 'filmstrip_path': u'S:/pipeline/qshot_storage2/thumbnails/jul21/Version/192000/192136/q666.0_s003.0_filmstrip_%i.jpg', 'source_in': 1250L, 'filmstrip_framenums': [1250, 1252, 1254, 1256, 1258, 1260], 'source': u'Q:/cubus/2021_jul21/output/render/q666.0/shots/q666.0_s003.0/main-v008/q666.0_s003.0-main-v008.%05d.exr', 'ext': u'exr', 'filmstrip_gapsize': 2, 'thumbnail_sourceframe': 1256, 'filmstrip_created_at': u'2021-09-14 03:39:36.663000', 'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/jul21/Version/192000/192136/q666.0_s003.0_thumbnail_%i.jpg', 'source_out': 1260L, 'filmstrip_frames': 6}", 'cut_in': 3001L, 'cut_out': 3011L, 'cut_duration': 11L, 'id': 51060L},
-	##          {'code': u'q666.0_s004.0', 'status': 'Exists', '_thumbnail': u"{'filmstrip_sizes': '320', 't-rev': '3.4.5f', 'f-rev': '3.4.5f', 'thumbnail_sizes': '64,128,240,320,512,720', 'thumbnail_created_at': u'2021-09-14 03:39:38.268000', 'filmstrip_path': u'S:/pipeline/qshot_storage2/thumbnails/jul21/Version/192000/192142/q666.0_s004.0_filmstrip_%i.jpg', 'source_in': 1354L, 'filmstrip_framenums': [1354, 1356, 1358, 1360, 1362, 1364], 'source': u'Q:/cubus/2021_jul21/output/render/q666.0/shots/q666.0_s004.0/main-v007/q666.0_s004.0-main-v007.%05d.exr', 'ext': u'exr', 'filmstrip_gapsize': 2, 'thumbnail_sourceframe': 1360, 'filmstrip_created_at': u'2021-09-14 03:39:38.268000', 'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/jul21/Version/192000/192142/q666.0_s004.0_thumbnail_%i.jpg', 'source_out': 1364L, 'filmstrip_frames': 6}", 'cut_in': 4001L, 'cut_out': 4011L, 'cut_duration': 11L, 'id': 51061L},
-	##          {'code': u'q666.0_s005.0', 'status': 'Exists', '_thumbnail': u"{'filmstrip_sizes': '320', 't-rev': '3.4.4-beta4', 'f-rev': '3.4.4-beta4', 'thumbnail_sizes': '64,128,240,320,512,720', 'thumbnail_created_at': u'2021-09-14 03:42:14.545000', 'filmstrip_path': u'S:/pipeline/qshot_storage2/thumbnails/jul21/Version/192000/192140/q666.0_s005.0_filmstrip_%i.jpg', 'source_in': 1458L, 'filmstrip_framenums': [1458, 1460, 1462, 1464, 1466, 1468], 'source': u'Q:/cubus/2021_jul21/output/render/q666.0/shots/q666.0_s005.0/main-v007/q666.0_s005.0-main-v007.%05d.exr', 'ext': u'exr', 'filmstrip_gapsize': 2, 'thumbnail_sourceframe': 1464, 'filmstrip_created_at': u'2021-09-14 03:42:14.545000', 'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/jul21/Version/192000/192140/q666.0_s005.0_thumbnail_%i.jpg', 'source_out': 1468L, 'filmstrip_frames': 6}", 'cut_in': 5001L, 'cut_out': 5011L, 'cut_duration': 11L, 'id': 51062L},
-	##          {'code': u'q666.0_s006.0', 'status': 'Exists', '_thumbnail': u"{'filmstrip_sizes': '320', 't-rev': '3.4.5g', 'f-rev': '3.4.5g', 'thumbnail_sizes': '64,128,240,320,512,720', 'thumbnail_created_at': u'2021-09-14 03:40:24.836000', 'filmstrip_path': u'S:/pipeline/qshot_storage2/thumbnails/jul21/Version/192000/192143/q666.0_s006.0_filmstrip_%i.jpg', 'source_in': 1556L, 'filmstrip_framenums': [1556, 1558, 1560, 1562, 1564, 1566, 1568, 1570, 1572], 'source': u'Q:/cubus/2021_jul21/output/render/q666.0/shots/q666.0_s006.0/main-v009/q666.0_s006.0-main-v009.%05d.exr', 'ext': u'exr', 'filmstrip_gapsize': 2, 'thumbnail_sourceframe': 1564, 'filmstrip_created_at': u'2021-09-14 03:40:24.836000', 'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/jul21/Version/192000/192143/q666.0_s006.0_thumbnail_%i.jpg', 'source_out': 1572L, 'filmstrip_frames': 9}", 'cut_in': 6001L, 'cut_out': 6017L, 'cut_duration': 17L, 'id': 51063L}
-	##          ]
-	##
-	  ##data = map(shot_editor.ShotRow, data)
-	##data = shot_editor.ShotList(data)
-	##dialog.setShots(data)
-	##dialog.grid._loadGrid(data)
+
 	dialog.move(1000, 100)
 	dialog.resize(800, 500)
 	dialog.app.gui.apply_dark_scheme()
@@ -345,3 +359,18 @@ if __name__=='__main__':
 	parser = _qshot_bootstrap.global_argparse('database')
 	args = parser.parse_args()
 	run()
+
+# demodata:
+##data = [{'code': u'q666.0_s001.0', 'status': 'Exists', '_thumbnail': u"{'filmstrip_sizes': '320', 't-rev': '3.4.4-beta4', 'f-rev': '3.4.4-beta4', 'thumbnail_sizes': '64,128,240,320,512,720', 'thumbnail_created_at': u'2021-09-14 03:42:09.044000', 'filmstrip_path': u'S:/pipeline/qshot_storage2/thumbnails/jul21/Version/192000/192135/q666.0_s001.0_filmstrip_%i.jpg', 'source_in': 1042L, 'filmstrip_framenums': [1042, 1044, 1046, 1048, 1050, 1052], 'source': u'Q:/cubus/2021_jul21/output/render/q666.0/shots/q666.0_s001.0/main-v008/q666.0_s001.0-main-v008.%05d.exr', 'ext': u'exr', 'filmstrip_gapsize': 2, 'thumbnail_sourceframe': 1048, 'filmstrip_created_at': u'2021-09-14 03:42:09.044000', 'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/jul21/Version/192000/192135/q666.0_s001.0_thumbnail_%i.jpg', 'source_out': 1052L, 'filmstrip_frames': 6}",
+##           'cut_in': 666, 'cut_out': 1011L, 'cut_duration': 11L, 'id': 51058L},
+##          {'code': u'q666.0_s002.0', 'status': 'Exists', '_thumbnail': u"{'filmstrip_sizes': '320', 't-rev': '3.4.5g', 'f-rev': '3.4.5g', 'thumbnail_sizes': '64,128,240,320,512,720', 'thumbnail_created_at': u'2021-09-14 03:40:08.471000', 'filmstrip_path': u'S:/pipeline/qshot_storage2/thumbnails/jul21/Version/192000/192141/q666.0_s002.0_filmstrip_%i.jpg', 'source_in': 1145L, 'filmstrip_framenums': [1145, 1147, 1149, 1151, 1153, 1155], 'source': u'Q:/cubus/2021_jul21/output/render/q666.0/shots/q666.0_s002.0/main-v009/q666.0_s002.0-main-v009.%05d.exr', 'ext': u'exr', 'filmstrip_gapsize': 2, 'thumbnail_sourceframe': 1151, 'filmstrip_created_at': u'2021-09-14 03:40:08.471000', 'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/jul21/Version/192000/192141/q666.0_s002.0_thumbnail_%i.jpg', 'source_out': 1156L, 'filmstrip_frames': 6}", 'cut_in': 2001L, 'cut_out': 2012L, 'cut_duration': 12L, 'id': 51059L},
+##          {'code': u'q666.0_s003.0', 'status': 'Exists', '_thumbnail': u"{'filmstrip_sizes': '320', 't-rev': '3.4.5f', 'f-rev': '3.4.5f', 'thumbnail_sizes': '64,128,240,320,512,720', 'thumbnail_created_at': u'2021-09-14 03:39:36.663000', 'filmstrip_path': u'S:/pipeline/qshot_storage2/thumbnails/jul21/Version/192000/192136/q666.0_s003.0_filmstrip_%i.jpg', 'source_in': 1250L, 'filmstrip_framenums': [1250, 1252, 1254, 1256, 1258, 1260], 'source': u'Q:/cubus/2021_jul21/output/render/q666.0/shots/q666.0_s003.0/main-v008/q666.0_s003.0-main-v008.%05d.exr', 'ext': u'exr', 'filmstrip_gapsize': 2, 'thumbnail_sourceframe': 1256, 'filmstrip_created_at': u'2021-09-14 03:39:36.663000', 'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/jul21/Version/192000/192136/q666.0_s003.0_thumbnail_%i.jpg', 'source_out': 1260L, 'filmstrip_frames': 6}", 'cut_in': 3001L, 'cut_out': 3011L, 'cut_duration': 11L, 'id': 51060L},
+##          {'code': u'q666.0_s004.0', 'status': 'Exists', '_thumbnail': u"{'filmstrip_sizes': '320', 't-rev': '3.4.5f', 'f-rev': '3.4.5f', 'thumbnail_sizes': '64,128,240,320,512,720', 'thumbnail_created_at': u'2021-09-14 03:39:38.268000', 'filmstrip_path': u'S:/pipeline/qshot_storage2/thumbnails/jul21/Version/192000/192142/q666.0_s004.0_filmstrip_%i.jpg', 'source_in': 1354L, 'filmstrip_framenums': [1354, 1356, 1358, 1360, 1362, 1364], 'source': u'Q:/cubus/2021_jul21/output/render/q666.0/shots/q666.0_s004.0/main-v007/q666.0_s004.0-main-v007.%05d.exr', 'ext': u'exr', 'filmstrip_gapsize': 2, 'thumbnail_sourceframe': 1360, 'filmstrip_created_at': u'2021-09-14 03:39:38.268000', 'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/jul21/Version/192000/192142/q666.0_s004.0_thumbnail_%i.jpg', 'source_out': 1364L, 'filmstrip_frames': 6}", 'cut_in': 4001L, 'cut_out': 4011L, 'cut_duration': 11L, 'id': 51061L},
+##          {'code': u'q666.0_s005.0', 'status': 'Exists', '_thumbnail': u"{'filmstrip_sizes': '320', 't-rev': '3.4.4-beta4', 'f-rev': '3.4.4-beta4', 'thumbnail_sizes': '64,128,240,320,512,720', 'thumbnail_created_at': u'2021-09-14 03:42:14.545000', 'filmstrip_path': u'S:/pipeline/qshot_storage2/thumbnails/jul21/Version/192000/192140/q666.0_s005.0_filmstrip_%i.jpg', 'source_in': 1458L, 'filmstrip_framenums': [1458, 1460, 1462, 1464, 1466, 1468], 'source': u'Q:/cubus/2021_jul21/output/render/q666.0/shots/q666.0_s005.0/main-v007/q666.0_s005.0-main-v007.%05d.exr', 'ext': u'exr', 'filmstrip_gapsize': 2, 'thumbnail_sourceframe': 1464, 'filmstrip_created_at': u'2021-09-14 03:42:14.545000', 'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/jul21/Version/192000/192140/q666.0_s005.0_thumbnail_%i.jpg', 'source_out': 1468L, 'filmstrip_frames': 6}", 'cut_in': 5001L, 'cut_out': 5011L, 'cut_duration': 11L, 'id': 51062L},
+##          {'code': u'q666.0_s006.0', 'status': 'Exists', '_thumbnail': u"{'filmstrip_sizes': '320', 't-rev': '3.4.5g', 'f-rev': '3.4.5g', 'thumbnail_sizes': '64,128,240,320,512,720', 'thumbnail_created_at': u'2021-09-14 03:40:24.836000', 'filmstrip_path': u'S:/pipeline/qshot_storage2/thumbnails/jul21/Version/192000/192143/q666.0_s006.0_filmstrip_%i.jpg', 'source_in': 1556L, 'filmstrip_framenums': [1556, 1558, 1560, 1562, 1564, 1566, 1568, 1570, 1572], 'source': u'Q:/cubus/2021_jul21/output/render/q666.0/shots/q666.0_s006.0/main-v009/q666.0_s006.0-main-v009.%05d.exr', 'ext': u'exr', 'filmstrip_gapsize': 2, 'thumbnail_sourceframe': 1564, 'filmstrip_created_at': u'2021-09-14 03:40:24.836000', 'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/jul21/Version/192000/192143/q666.0_s006.0_thumbnail_%i.jpg', 'source_out': 1572L, 'filmstrip_frames': 9}", 'cut_in': 6001L, 'cut_out': 6017L, 'cut_duration': 17L, 'id': 51063L}
+##          ]
+##
+  ##data = map(shot_editor.ShotRow, data)
+##data = shot_editor.ShotList(data)
+##dialog.setShots(data)
+##dialog.grid._loadGrid(data)

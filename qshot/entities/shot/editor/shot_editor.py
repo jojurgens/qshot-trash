@@ -1,5 +1,5 @@
 from UserList import UserList
-
+from qshot import api
 EDITABLE_COLUMNS = ('code', 'cut_in', 'cut_out', 'cut_duration')
 
 class ShotList(UserList):
@@ -11,9 +11,6 @@ class ShotList(UserList):
 
 	def update(self, change_shots, column, value):
 		shots_by_id = {s['id']: s for s in self}
-		#data_by_id  = {s['id']: s for s in self.shots}
-		#for db_id, entry in data_by_id.items():
-		#	#assert shots_by_id[db_id] is entry
 		for change in change_shots:
 			shot = shots_by_id[change['id']]
 			shot[column] = value
@@ -28,9 +25,9 @@ class ShotList(UserList):
 				seq = self[0]['code'].split('_')[0]
 			else:
 				next_num = 1
-			#from qshot.config import naming
-			#from qshot.api.shot import get_next_shotnumber
-			#naming.shotnum(next_num)
+			##from qshot.config import naming
+			##from qshot.api.shot import get_next_shotnumber
+			##naming.shotnum(next_num)
 			new = '%s_s%03d.0' % (self._sequence['code'], next_num)
 
 			id = min([x['id'] for x in self]) if len(self) else 0
@@ -38,11 +35,9 @@ class ShotList(UserList):
 				id = -1
 			else:
 				id -= 1
-			#global COUNT
 			row = ShotRow({'id': id, 'code': new, 'status': 'New', 'created': False,
 						   'cut_in': 0, 'cut_out': 0, 'cut_duration': 0, '_thumbnail': ''})
 			self.append(row)
-		##self._callback('add_shot', row)
 
 	def remove_shots(self, shots):
 		ids = [s['id'] for s in shots]
@@ -74,30 +69,71 @@ class ShotList(UserList):
 					e['status'] = 'Changed'
 			startframe += shot.cut_duration
 
-##		if preview:
-##			text = []
-##			for ch in changes:
-##				text.append('{code}: {cut_in}-{cut_out}  ({cut_duration})'.format(**ch))
-##
-##			return '\n'.join(text)
-##		else:
-##			return
-##			from qshot.api import find
-##			shots = find('Shot', id=[ x['id'] for x in changes ], map_entity=True)
-##			changedict = {c['id']:c for c in changes}
-##			for s in shots:
-##				entry = changedict[s['id']]
-##				s.setattr('cut_in', entry['cut_in'])
-##				s.setattr('cut_out', entry['cut_out'])
-##
-##			s.commit()
-##			return changes
+	def submit(self, error_callback=None):
+		# Organize shots into a dict for those that exist in database, and a list
+		# of new ones that need to be created
+		existing_shots = {}
+		new_shots = []
+		for s in self:
+			if s.id > 0:
+				existing_shots[s.id] = s
+			else:
+				new_shots.append(s)
+
+		# Validate that cut_duration matches in/out values
+		mismatch_length = []
+		for s in existing_shots.values():
+			if s.cut_out - s.cut_in + 1 != s.cut_duration:
+				mismatch_length.append(s.code)
+
+		if mismatch_length:
+			# I shot length validation ailed, reurn error message through
+			# callback or raise exception
+			msg = ('Length of {shots} do{es} not match length of cut in/out'
+				   .format(shots = ', '.join(sorted(mismatch_length)),
+						   es = 'es' if len(mismatch_length)==1 else ''))
+			if error_callback:
+				error_callback(msg)
+			else:
+				raise Exception(msg)
+
+		if existing_shots:
+			qs_shots = {s.id: s for s in api.find('Shot', id=existing_shots.keys())}
+		else:
+			qs_shots = {}
+
+		changes = {}
+		for shot_id, shot_data in existing_shots.items():
+			for k in ('code', 'cut_in', 'cut_out'):
+				old_value = qs_shots[shot_id][k]
+				new_value = shot_data[k]
+				if old_value != new_value:
+					changes.setdefault(shot_id, {})
+					changes[shot_id][k] = new_value
+
+		# No we have a list of changes to make on already existing shots.
+		# FixMe: Maybe display message in gui at this point
+		if changes:
+			for shot_id, change_entries in changes.items():
+				qs_shot = qs_shots[shot_id]
+				for k, v in change_entries.items():
+					qs_shot.setattr(k, v)
+			# Commit to database
+			qs_shot.commit()
+
+		# Finally, create any new shots
+		# ...
+		for s in new_shots:
+			api.create_shot(s.code, self._project, self._sequence)
+
+
 
 
 class ShotRow(object):
 	def __init__(self, data):
 		self.__dict__ = data
 		self._changes = {}
+		#self._original_values = {k: data.get(k) for k in ('code', 'cut_in', 'cut_out')}
 
 		if self.id > 0:
 			self.created = True
@@ -105,15 +141,25 @@ class ShotRow(object):
 		for k in EDITABLE_COLUMNS:
 			self.__dict__['orig_'+k] = self[k]
 
-
 	def __getitem__(self, key):
 		return self.__dict__[key]
 
 	def __setitem__(self, key, value):
-		if key in ('status', 'created', '__dict__'):
-			super
 		self.__dict__[key] = value
+		if key in ('status', 'created', '__dict__'):
+			self.__dict__[key] = value
 		self._changes[key] = value
+
+		if key in ('cut_in', 'cut_out'):
+			# Also update cut_duration when changing in/out frame numbers
+			# Editing in/out isn't enabled i gui, so deal with this more later
+			self.cut_duration = self.cut_out - self.cut_in + 1
+
+		#if value != self._original_values[key]:
+		#	self._changes[key] = value
+		#else:
+		#	self._changes.pop(key, None)
+
 		if key not in ('status', 'created'):
 			if self.created:
 				if any([self[k] != self['orig_'+k]
