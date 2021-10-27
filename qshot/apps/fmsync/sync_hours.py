@@ -548,10 +548,12 @@ def get_taskworks(user_id=None, date=''):
 
 def _combine_asset_types(taskwork_entry):
 	"""For any asset other than 'char', 'prop' and 'set', replace asset type with 'prop'"""
-	if (taskwork_entry['entity_type']=='Asset'
-		and taskwork_entry['Asset.type'].lower() not in ('char', 'prop', 'set')):
-		return 'prop'
-	return taskwork_entry['Asset.type'].lower()
+	if taskwork_entry['entity_type']=='Asset':
+		if taskwork_entry['Asset.type'].lower() not in ('char', 'prop', 'set'):
+			return 'prop'
+		return taskwork_entry['Asset.type'].lower()
+	else:
+		return ''
 
 def save_activity(syncrow, report_text):
 	if syncrow.errors:
