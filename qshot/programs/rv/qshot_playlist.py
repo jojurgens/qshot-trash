@@ -314,7 +314,7 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 
 	# GET IN/OUT
 	ANOTHER_FUCKING_BUG_FUCK_FUCK_FUCK = False
-	if (version['step'] == 'animatic' \
+	if (version['step'].startswith('animatic') \
 	   and ((version['projectname'] in ('elias','knerten4','kutoppen',
 	                                    'nsb_app_2017','solan','heltsuper')\
 			or version['_filetypes'].lower() in ('mp4','mov','m4v','avi')))):

@@ -405,7 +405,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 				break
 
 		for y, step in enumerate(steps):
-			if step in ('animatic','resize','denoise','offline','slap'): # dbconfig - hide steps
+			if step in ('cache_previz','resize','denoise','offline','slap') or step.startswith('animatic'): # dbconfig - hide steps
 				continue
 			if 'knerten' in projectname and step in ('editorial','shoot','layout'):
 				continue
