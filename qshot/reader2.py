@@ -95,13 +95,12 @@ if 1:
 			filters = {}
 		filters = filters or {}
 
-		##if project == 'Qvisten': # hack
-		##	project = 'All'
-
 		if isinstance(project, basestring):
 			projectname = project
-		else:
+		elif project:
 			projectname = project['code']
+		else:
+			projectname = ''
 
 		# SHOT
 		if entity_type=='Shot':
@@ -142,12 +141,10 @@ if 1:
 
 		# ASSETFILE
 		elif entity_type=='Take':
-			raise Exception('NEW STYLE FUCKMONKEY')
+			raise Exception('Take must be read elsewere')
 
 		# VERSION
 		elif entity_type=='Version':
-			# 2015-12-28 - pray that we dont need projectname, cause Task page
-			# doesn't have it - project=projectname,
 			if 'project' not in filters:
 				filters['project'] = project
 			result = read3.READ_find_versions(filters, query_name=query_name)

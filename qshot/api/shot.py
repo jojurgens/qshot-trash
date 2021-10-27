@@ -27,7 +27,6 @@ def create_shot(code = '',
                 assert_unique = True,
                 commit = True,
                 **kwargs):
-	LOG.debug(u'Create shot: %s (%s/%s)' % (code, project, sequence))
 	args = kwargs.copy()
 	args['code'] = code
 
@@ -37,6 +36,7 @@ def create_shot(code = '',
 	sequence = base.resolve_entity('Sequence', sequence, project)
 	args['project'] = project
 	args['sequence'] = sequence
+	LOG.debug(u'Create shot: %s (%s/%s)' % (code, project, sequence))
 
 	if assert_unique:
 		if not project or project.id is None:

@@ -1,7 +1,7 @@
 from __future__ import print_function
 import sys, time
 import socket
-sys.path.append(r'C:\qvisten_pipeline\qshot_testing\qshot-3')
+sys.path.append(r'C:\qvisten_pipeline\qshot\qshot-master')
 import MySQLdb
 import MySQLdb.cursors
 import qshot

@@ -554,6 +554,9 @@ class TaskWorkGroup(object):
 	def __iter__(self):
 		return iter(self.rows)
 
+	def __getitem__(self, key):
+		return self.rows[key]
+
 	def __repr__(self):
 		text = ''
 		if self.rows:

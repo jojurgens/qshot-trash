@@ -17,18 +17,12 @@ show_column_history = 'Show database log for selected row/column'
 take_refresh_take_data = """
 Count files on disk and get the number of frames
 currently in the Xsheet. Also generates thumbnail
-the first time it is run on a take - and then each
-time at least 24 frames have been shot since the
-last time the thumbnail was updated.
+the first time it is run on a take.
 
 If the number of files on disk hasn't changed, Qshot
 will assume that the take hasn't changed, and cancel
 the update for that take. Use <i>Force Refresh Take Data</i>
-to update the take info and the thumbnail no matter what
-
-The update process is run automatically every
-5 minutes, so you only need to do this if Qshot
-isn't updating the info."""[1:]
+to update the take info and the thumbnail no matter what."""[1:]
 if _DEV:
 	take_refresh_take_data = '<b>TakeMenu.scan_scene > qshot.sm.footage.scan_scene</b> - ' + take_refresh_take_data
 
