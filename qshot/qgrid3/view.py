@@ -620,7 +620,7 @@ class _DragDropMixin(QtCore.QObject):
 			urlretrieve(url, tempdir+'/'+filename)
 		except:
 			QtGui.QMessageBox.information(self,
-										  'Error', message, QtGui.QMessageBox.Ok)
+		        'Error', message, QtGui.QMessageBox.Ok)
 			return
 		return tempdir+'/'+filename
 

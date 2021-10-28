@@ -681,6 +681,7 @@ class TreeModel(_TreeModelCore):
 			self.beforeSort.emit(numcol, order, _initial_sort)
 
 		if len(self.COLUMNS) <= numcol:
+			# Prefs were probably saved by another Qshot version with larger number of columns
 			raise ModelFuckFail('Cannot sort by column %i; column count is %s'\
 			                % (numcol, len(self.COLUMNS)))
 
