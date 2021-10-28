@@ -872,8 +872,7 @@ class EntityPage(object):
 			self.notePanel()._on_hotkey_pressed(hotkey)
 
 		elif hotkey in ('Escape','Esc','esc'):
-			hasCustomFilters =  (hasattr(self, 'sidebar')
-			                     and hasattr(self.sidebar.gui, 'customSearch'))
+			hasCustomFilters =  self.sidebar and hasattr(self.sidebar.gui, 'customSearch')
 			if hasCustomFilters:
 				self.sidebar.gui.customSearch.clearCustomSearch(blockSignals=False)
 			elif hasattr(self, 'pageGrid'):
@@ -899,6 +898,21 @@ class EntityPage(object):
 				'project': self.project}
 		self.widget.signal_command.emit(operation, args)
 
+	def runCommand(self, name, args=None):
+		# New Command bunny that includes entities and stuff with args and auto discovers what action to run
+		args = args or {}
+		args = {
+		    'entities': self.entities(),
+		    'selected': self._pageSelectedEntities(),
+		    'page': self,
+		    'app': self.app18,
+		    'project': self.project
+		}
+		#self.widget.signal_command.emit(operation, args)
+		import qshot.actions
+		func = getattr(qshot.actions, name)
+		func(self.widget, **args)
+
 	def _signal_from_subtab_2019(self, what, args):
 		raise NotImplementedError('signal_from_subtab_2019')
 
@@ -913,8 +927,6 @@ class EntityPage(object):
 
 		elif what=='reloadPage':
 			self.reloadGrid(**args)
-
-
 
 		elif what == 'open_dir':
 			self.cmd_open_dir(args)
@@ -932,8 +944,6 @@ class EntityPage(object):
 		elif what=='pageOpenDir2021':
 			# Time for another refactor!
 			self._pageOpenDir2021(**args)
-
-
 
 		elif what == 'reload_subtab':
 			if hasattr(self, 'PARENT_DETAILS_PAGE'):

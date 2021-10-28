@@ -614,6 +614,7 @@ class EntityPage_Gui(object):
 		toolbar.signal_create.connect(  lambda *x: self.page.cmd_create(*x))
 		toolbar.signal_command.connect( lambda *x: self.page._command_delegator(*x))
 		toolbar.signal_command2.connect( lambda x: self.page._command_delegator2(x))
+		toolbar.runCommandSignal.connect(lambda *x: self.page.runCommand(*x))
 		# Try to expand panels when gui shown. Didnt work
 		## toolbar.signal_showDialog.connect(lambda x: self.widget.signal_showDialog.emit(x))
 
