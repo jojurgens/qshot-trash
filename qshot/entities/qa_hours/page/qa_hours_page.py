@@ -35,3 +35,9 @@ class Page(entity_page.EntityPage):
 	        'GridContextMenuX_module': qshot.gui.menus
 	    },
 	}
+
+	def buildPage(self, subtabNameHack=False):
+		super(Page, self).buildPage(subtabNameHack=subtabNameHack)
+		self.sidebar._toolBarWidgetsHackSchmack = self.gui.toolBar.guiValues
+		self.gui.toolBar.shitHackSignal \
+			.connect(lambda: self.sidebar.sidebar_filters_changed.emit())

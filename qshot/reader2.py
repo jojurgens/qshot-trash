@@ -196,6 +196,11 @@ if 1:
 				import qshot.gui.readers as rd
 				for tw in result:
 					rd._extract_taskwork_metadata(tw)
+			elif entity_type=='Qa_hours':
+				for row in result:
+					for k in ('activity_label', 'activity_name'):
+						if row[k]:
+							row[k] = row[k].capitalize()
 
 
 		return result

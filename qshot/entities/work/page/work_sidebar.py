@@ -20,7 +20,8 @@ class SideBar(sidebar.SideBar):
 		    'boxClass': sidebar_box2.ListFilterBox,
 		    'boxTitle': 'Project',
 		    'values': sorted(set([x['project_name'] for x in fmHours])),
-		    'boxSuper': 'ListFilterBox'
+		    'boxSuper': 'ListFilterBox',
+			'height': 200
 		}
 
 		bx18['fm_activity_label'] = {
@@ -30,7 +31,7 @@ class SideBar(sidebar.SideBar):
 								  for x in fmHours
 								  if x['activity_label']])),
 		    'boxSuper': 'ListFilterBox',
-			'height': 200
+			'height': 300
 		}
 
 		bx18['fm_username'] = {
@@ -41,29 +42,38 @@ class SideBar(sidebar.SideBar):
 		    'boxSuper': 'ListFilterBox',
 			'height': 300
 		}
-
-		bx18['date'] = {
-		    'boxClass': sidebar_datebox.DateBox,
-		    'boxTitle': 'Date',
-		    'what': 'date'
-		}
-
-		bx18['day'] = {
-		    'boxClass': sidebar_box2.ListFilterBox,
-		    'boxTitle': 'Day',
-		    'values': map(str, range(1, 32)),
-		    'boxSuper': 'ListFilterBox'
-		}
-		bx18['month'] = {
-		    'boxClass': sidebar_box2.ListFilterBox,
-		    'boxTitle': 'Month',
-		    'values': map(str, range(1, 13)),
-		    'boxSuper': 'ListFilterBox'
-		}
-
 		return bx18
 
 	def getSidebarFilters(self, caller=''): # overridden by task_sidebar
+		from qshot.api import Keywords as kw
+
 		filters = super(SideBar, self).getSidebarFilters(caller)
-		filters['FILEMAKER_SHITHACK'] = self.checkBox_FILEMAKER_SHITHACK.isChecked()
+		if filters:
+			conds = filters['conditions']['conditions'][0]['conditions']
+		else:
+			filters = {'conditions': {'conditions': [{'operator': 'all', 'conditions': []}]}} # trust me, this has been refactored in another branch
+			conds = filters['conditions']['conditions'][0]['conditions']
+
+		tbf = self._toolBarWidgetsHackSchmack()
+		dayrange = [None, None]
+		if tbf['fromDateEnabled']:
+			conds.extend([
+				['sheet_year',  kw.larger_or_equal, tbf['fromDate'].year],
+				['sheet_month', kw.larger_or_equal, tbf['fromDate'].month]])
+			dayrange[0] = tbf['fromDate'].day
+
+		if tbf['toDateEnabled']:
+			conds.extend([
+				['sheet_year',  kw.smaller_or_equal, tbf['toDate'].year],
+				['sheet_month', kw.smaller_or_equal, tbf['toDate'].month]])
+			dayrange[1] = tbf['toDate'].day
+
+		if dayrange[0] and dayrange[1]:
+			filters['filter_days'] = range(dayrange[0], dayrange[1]+1)
+		elif dayrange[0]:
+			filters['filter_days'] = range(dayrange[0], 32)
+		elif dayrange[1]:
+			filters['filter_days'] = range(1, dayrange[1]+1)
+
+		#filters['use_test_db'] = tbf['useTestDatabase']
 		return filters

@@ -1,3 +1,8 @@
+import types
+import qshot
+import qshot.config
+import qshot.gui.pages.page_config
+
 has_sidebar = 'Task Shot Asset Cut Movie Note Playlist Project Take Version Sequence'.split(' ')
 
 has_subtabs = ('Task Shot Asset Assetfile Computer Movie Note Playlist Slate Render User'
@@ -55,19 +60,22 @@ subtabs_versions = ('Shot', 'Task', 'Take', 'Movie')
 subtabs_gallery  = ('Project', 'Asset', 'Sequence', 'Task', 'Shot', 'Assetfile',
 					'Slate', 'SmUnitSetup', 'SmLightSetup')
 subtabs_tasks    = ('Asset','Shot', 'Take', 'Version', 'Movie', 'Assetfile', 'Task', 'Sequence', 'User')
-subtabs_work     = ('Asset', 'Sequence', 'User', 'Task')
 subtabs_linked_asset_shot = ('Asset', 'Shot')
 subtabs_info     = ('Shot', 'Asset', 'Sequence', 'Version', 'Task',
 					'Movie', 'Slate', 'TaskWork')
+if qshot.USERNAME in qshot.config._GDPR:
+	subtabs_work     = ('Asset', 'Sequence', 'User', 'Task')
+else:
+	subtabs_work = []
 
 
-CONFIGS = dict((_k, _v) for _k, _v in globals().items() if not _k.startswith('_'))
+CONFIGS = {_k: _v for _k, _v in globals().items()
+		   if not _k.startswith('_')
+		   and not isinstance(_v, types.ModuleType)}
 CONFIGS['HAS_NOTES'] = has_notes
 
 
-from qshot import sdict
-import qshot.gui.pages.page_config
-class PageConfig(sdict):
+class PageConfig(qshot.sdict):
 	_defaultValues = {
 		'sidebar_width': 280,
 	}
@@ -87,7 +95,6 @@ class PageConfig(sdict):
 		self.objectName2018 = owner.objectName2018
 		self.config_global = owner.config_global
 
-		#pageArguments2 = {}
 		pageArguments_novalue = {}
 		for k, v in pageArguments.items():
 			if v is None:
@@ -95,8 +102,6 @@ class PageConfig(sdict):
 				pageArguments.pop(k)
 			else:
 				self[k] = v
-			##else:
-			##	pageArguments2[k] = v
 
 		self.classes = config_overrides.get('classes', {})
 		self.is_subtab = subTab
@@ -105,22 +110,9 @@ class PageConfig(sdict):
 		self._getGridConfig(pageConfig, config_overrides, owner, gridConfig)
 		del(owner, config_overrides, subTab, gridConfig)
 
-##		for k, v in pageArguments2.items():
-##			self[k] = v
-
 		for k, v in pageConfig.items():
 			if k not in self:
 				self[k] = v
-
-		### Apply entity_type specific overrides
-		##for k, types in self._pageTypeSpecific.items():
-		##	if k not in self:
-		##		override = pageArguments.pop(k, None)
-		##		if override is None:
-		##			self[k] = self.page_type in types
-		##		else:
-		##			self[k] = override
-		### Impossible to remember where to find all these silly configs, so movig stuff to a single file
 
 		# Apply entity_type specific overrides
 		for k, types in CONFIGS.items():
@@ -141,12 +133,6 @@ class PageConfig(sdict):
 				self[k] = None
 		del(pageArguments_novalue)
 
-##		self.has_shotform = (self.page_type=='Shot' and not self.is_subtab
-##							 and (self.projectname in qshot.config.projects.has_shotform
-##								  or self.projectname in qshot.config.projects.has_shotform_2020))
-##		if self.has_shotform:
-##			self.has_shotform_2020 = self.projectname in qshot.config.projects.has_shotform_2020
-
 		self.has_right_sidebar = any([self.has_details, self.has_notes, self.has_movie,
 									  self.side_tabs, self.subtabs_info])
 
@@ -155,23 +141,18 @@ class PageConfig(sdict):
 											   hex(id(self)).upper().replace('X', 'x'))
 
 	def _getGridConfig(self, pageConfig, config_overrides, owner, gridConfig):
-		self.gridConfig = sdict(**config_overrides.get('gridConfig2017', {}))
+		self.gridConfig = qshot.sdict(**config_overrides.get('gridConfig2017', {}))
 		self.gridConfig['gridConfig-HELLO'] = 'kedoe2'
 
 		if gridConfig:
 			self.gridConfig.update(gridConfig)
 
-		#grid = self._pageTypeSpecific['grid']
 		pcnf = qshot.gui.pages.page_config
 		self._setGridConfig('instaLoadThumbnails', self.is_subtab)
 		self._setGridConfig('enableDragXXX', self.page_type in grid_enableDrag)
 		self._setGridConfig('acceptDropXXX', self.page_type in grid_acceptDrop)
 		self._setGridConfig('acceptEntityDrop', grid_acceptEntityDrop.get(self.page_type, []))
 		self._setGridConfig('thumbnailRatio', grid_thumbnailRatio.get(self.page_type, 1))
-		##self._setGridConfig('enableDragXXX', self.page_type in grid['enableDragXXX'])
-		##self._setGridConfig('acceptDropXXX', self.page_type in grid['acceptDropXXX'])
-		##self._setGridConfig('acceptEntityDrop', grid['acceptEntityDrop'].get(self.page_type, []))
-		##self._setGridConfig('thumbnailRatio', grid['thumbnailRatio'].get(self.page_type, 1))
 
 	def _setGridConfig(self, key, value):
 		if key not in self.gridConfig:

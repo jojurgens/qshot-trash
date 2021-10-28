@@ -206,7 +206,7 @@ def _fnd(entity_type,
 	# --------------------------------------------------------------------------
 	queryset = _api_query.QuerySet(entity_type,
 	                               secret_argument='this comes from find.do_query',
-	                               **QUERY_ARGS)
+								   **QUERY_ARGS)
 
 	# --------------------------------------------------------------------------
 	if entity_type == 'Task' and ARGS.get(c.t_dates):

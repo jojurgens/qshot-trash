@@ -309,10 +309,11 @@ class TaskWorkFrame(QtGui.QFrame):
 		self.innerLayout.addWidget(self.toolbar)
 		self.innerLayout.addWidget(self.grid.VIEW)
 
-		# The main tolbar contents - with buttons and combos for adding tasks,
-		# is in taskwork_create.MegaNiceToolbar
-		isinstance(self.toolbar.megaWidget, taskwork_create.MegaNiceToolbar)
-		isinstance(self.page, taskwork_page.Page)
+		if self.__class__ is TaskWorkFrame:
+			# The main tolbar contents - with buttons and combos for adding tasks,
+			# is in taskwork_create.MegaNiceToolbar
+			isinstance(self.toolbar.megaWidget, taskwork_create.MegaNiceToolbar)
+			isinstance(self.page, taskwork_page.Page)
 
 	def setUser(self, user):
 		self._user = user
@@ -362,21 +363,20 @@ class WorkFrame(TaskWorkFrame):
 
 	def injectQshot(self, *args, **kwargs):
 		super(WorkFrame, self).injectQshot(*args, **kwargs)
-		self.toolbar.checkBox_FILEMAKER_SHITHACK.clicked \
+		self.toolbar.useTestDatabase.clicked \
 			.connect(lambda: self.load(self._previousFilters))
 
-		isinstance(self.toolbar.megaWidget, work_toolbar.MegaNiceToolbar)
+		isinstance(self.toolbar, work_toolbar.ToolBar)
 		isinstance(self.page, work_page.Page)
 		self.page.pageGrid._dataSavedSignal.connect(self._onSave)
 
 	def load(self, filters=None):
-		useTestDb = self.toolbar.checkBox_FILEMAKER_SHITHACK.isChecked()
 		if filters:
 			self._previousFilters = filters
 		else:
 			filters = {
 				'FILEMAKER_SHITHACK': True,
-				'use_test_db': useTestDb,
+				'use_test_db': self.toolbar.useTestDatabase.isChecked(),
 				'filter_days': [self._date.day],
 				'conditions': {
 					'conditions': [

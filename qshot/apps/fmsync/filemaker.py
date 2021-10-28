@@ -197,7 +197,7 @@ def get_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None,
 
 	fmhours2 = []
 	for fh in fmhours:
-		fh2 = {} # massage m data before converti g to Row entries
+		fh2 = {} # massage fm data before converting to Row entries
 		for k, v in fh.items():
 			if '.' in k:
 				key, subkey = k.split('.')
@@ -223,7 +223,9 @@ def normalize_hours(filters=None, qshot_activities=False, filter_days=False,
 					use_test_db=False, show_all_activities=True):
 	"""
 	Get all qa_hours rows and normalize them into a list of dicts with
-	per-day entries
+	per-day entries.
+
+	``filters`` should be a Qshot filter list or condition dict.
 	"""
 	tm = time.time()
 	fm_hours = get_hours(filters, qshot_activities=qshot_activities, use_test_db=use_test_db)
@@ -271,11 +273,10 @@ def normalize_hours(filters=None, qshot_activities=False, filter_days=False,
 	##for row in migrate:
 	##	print(u'{month}-{day}: {fm_username} - {fm_project_name}/{fm_activity_label}'
 	##	      u' -- {hours}h   {comment}'.format(**row))
-
 	# Cheap shithack to show ALL activities in QClock gui - not just those for current day
 	# Will refactor this once it works, but right now we need to focus on shipping
 	"""
-	This part works wirth QClock - I think - but not with the page showing all activities
+	This part works with QClock - I think - but not with the page showing all activities
 	filters2 = filters['conditions'][0]['FILTERHACK2021']
 	cond2 = {
 		'conditions': [
@@ -286,7 +287,8 @@ def normalize_hours(filters=None, qshot_activities=False, filter_days=False,
 		]
 	}
 	"""
-	cond2 = {}
+	# Ehhh... why are we getting hours over again here?
+	cond2 = filters
 	if filters:
 		filters2 = filters['conditions'][0]
 		if isinstance(filters2, dict) and 'FILTERHACK2021' in filters2:
