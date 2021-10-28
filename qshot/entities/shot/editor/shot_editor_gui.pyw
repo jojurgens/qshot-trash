@@ -15,7 +15,7 @@ if __name__=='__main__':
 		x = os.path.dirname(x)
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
-
+from qshot import api
 import qshot.lib.debug
 import qshot.icons2 as qicons
 from qshot import constants as c
@@ -26,9 +26,15 @@ from qshot.qgrid3.controller import Controller
 import qshot.qt.qtwidgets2 as qtw
 from qshot.gui.widgets.projectmenu import ProjectMenuButton2
 from qshot.qt.widgets.separator import Separator
+
 from qshot.entities.shot.editor import shot_editor
+reload(shot_editor)
+
+# FixMe: ShotController should init gui. not other way around
+# This whole thing is completely upside down
 
 class ShotEditorGui(QtGui.QDialog):
+	savedShots = QtCore.Signal()
 
 	def __init__(self, parent=None, project=None, sequence=None, showToolBar=True):
 		super(ShotEditorGui, self).__init__(parent)
@@ -88,13 +94,19 @@ class ShotEditorGui(QtGui.QDialog):
 		self.sequence = seq
 		#self.project = seq.project
 		if seq:
-			self.setShots(seq.shots)
+			shots = api.find('Shot', project_id=self.project['id'],
+			                 sequence_id=seq['id'], map_entity=False)
+			self.setShots(shots)
 		else:
 			self.shotController = None
 			self.grid._loadGrid([])
 
 	def setShots(self, shots):
-		shotdata = [s.__dict__ for s in shots]
+		if isinstance(shots[0], dict):
+			shotdata = shots
+		else:
+			raise TypeError('shots not dict')
+			#shotdata = [s.__dict__ for s in shots]
 		self.shotController = shot_editor.ShotList(shotdata, self.project, self.sequence)
 		self._updateShotListGui()
 
@@ -119,6 +131,7 @@ class ShotEditorGui(QtGui.QDialog):
 		self._updateShotListGui()
 
 	def submitToQShot(self):
+
 		changed_name = [s.orig_code for s in self.shotController
 		                if s.code!=s.orig_code]
 		if changed_name:
@@ -134,7 +147,8 @@ class ShotEditorGui(QtGui.QDialog):
 		def error_callback(msg):
 			QtGui.QMessageBox.warning(self, 'No No No', msg)
 
-		self.shotController.submit(error_callback)
+		self.shotController.submit(success_callback=self.reloadShotsHackThisWillHaveToDoDoForNow,
+		                           error_callback=error_callback)
 
 	def setStatus(self, status):
 		slected = self.grid.selectedData()
@@ -151,6 +165,11 @@ class ShotEditorGui(QtGui.QDialog):
 
 	def refresh(self):
 		self.commandPanel.refresh(self.shotController, self.grid.selectedData())
+
+	def reloadShotsHackThisWillHaveToDoDoForNow(self, *args, **kwargs):
+		sequence = qshot.api.find_one('Sequence', id=self.sequence['id'])
+		self.setSequence(sequence)
+		self.savedShots.emit()
 
 
 class ToolBar(QtGui.QWidget):
@@ -312,7 +331,7 @@ class CommandPanel(QtGui.QWidget):
 
 class ShotList(Controller):
 	def __init__(self, parent, app):
-		dev = 'dev' in __file__
+		dev = False #'dev' in __file__
 		columnConfig = [
 		    {'code': ' ', 'nicename': ' ', 'width':15, 'hidden':True, 'private':True},
 		    {'code': 'thumbnail',    'datatype': 'filmstrip', 'editable': False, 'width': 65},
@@ -336,13 +355,12 @@ class ShotList(Controller):
 		                               columnConfig = columnConfig)
 
 
-def run(parent=None):
+def run(parent, project, sequence):
+	#if not isinstance(sequence, basestring):
+	#	sequence =
 	if not parent:
 		qapp = QtGui.QApplication([])
-	dialog = ShotEditorGui(parent, project={'id': 1008,
-											'code': 'kardemommeby',
-											'name': 'Kardemommeby'},
-								   sequence='q064.0')
+	dialog = ShotEditorGui(parent, project=project, sequence=sequence)
 	dialog.show()
 
 
@@ -353,12 +371,17 @@ def run(parent=None):
 	print 'Show window in {0:.2f} sec'.format(time.time() - tm)
 	if not parent:
 		qapp.exec_()
+	else:
+		return dialog
 
 if __name__=='__main__':
 	import _qshot_bootstrap
 	parser = _qshot_bootstrap.global_argparse('database')
 	args = parser.parse_args()
-	run()
+	run(None, project={'id': 1008,
+	                   'code': 'kardemommeby',
+	                   'name': 'Kardemommeby'},
+	          sequence='q051.0')
 
 # demodata:
 ##data = [{'code': u'q666.0_s001.0', 'status': 'Exists', '_thumbnail': u"{'filmstrip_sizes': '320', 't-rev': '3.4.4-beta4', 'f-rev': '3.4.4-beta4', 'thumbnail_sizes': '64,128,240,320,512,720', 'thumbnail_created_at': u'2021-09-14 03:42:09.044000', 'filmstrip_path': u'S:/pipeline/qshot_storage2/thumbnails/jul21/Version/192000/192135/q666.0_s001.0_filmstrip_%i.jpg', 'source_in': 1042L, 'filmstrip_framenums': [1042, 1044, 1046, 1048, 1050, 1052], 'source': u'Q:/cubus/2021_jul21/output/render/q666.0/shots/q666.0_s001.0/main-v008/q666.0_s001.0-main-v008.%05d.exr', 'ext': u'exr', 'filmstrip_gapsize': 2, 'thumbnail_sourceframe': 1048, 'filmstrip_created_at': u'2021-09-14 03:42:09.044000', 'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/jul21/Version/192000/192135/q666.0_s001.0_thumbnail_%i.jpg', 'source_out': 1052L, 'filmstrip_frames': 6}",

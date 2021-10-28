@@ -69,36 +69,40 @@ class ShotList(UserList):
 					e['status'] = 'Changed'
 			startframe += shot.cut_duration
 
-	def submit(self, error_callback=None):
-		# Organize shots into a dict for those that exist in database, and a list
-		# of new ones that need to be created
+	def submit(self, success_callback=None, error_callback=None):
+		# Organize shots into a dict for those that exist in database,
+		# and a list of new ones that need to be created
 		existing_shots = {}
 		new_shots = []
 		for s in self:
-			if s.id > 0:
-				existing_shots[s.id] = s
+			# Any shot that exists in db will have an actual id, while those
+			# created in gui all have -1.
+			#ToDo: How are we actually gonna do this when using without gui
+			if s['id'] > 0:
+				existing_shots[s['id']] = s
 			else:
 				new_shots.append(s)
 
 		# Validate that cut_duration matches in/out values
 		mismatch_length = []
 		for s in existing_shots.values():
-			if s.cut_out - s.cut_in + 1 != s.cut_duration:
-				mismatch_length.append(s.code)
+			if (s['cut_out'] - s['cut_in'] + 1) != s['cut_duration']:
+				mismatch_length.append(s['code'])
 
 		if mismatch_length:
-			# I shot length validation ailed, reurn error message through
+			# If shot length validation failed, reurn error message through
 			# callback or raise exception
 			msg = ('Length of {shots} do{es} not match length of cut in/out'
 				   .format(shots = ', '.join(sorted(mismatch_length)),
 						   es = 'es' if len(mismatch_length)==1 else ''))
 			if error_callback:
 				error_callback(msg)
+				return
 			else:
 				raise Exception(msg)
 
 		if existing_shots:
-			qs_shots = {s.id: s for s in api.find('Shot', id=existing_shots.keys())}
+			qs_shots = {s['id']: s for s in api.find('Shot', id=existing_shots.keys())}
 		else:
 			qs_shots = {}
 
@@ -123,8 +127,12 @@ class ShotList(UserList):
 
 		# Finally, create any new shots
 		# ...
-		for s in new_shots:
-			api.create_shot(s.code, self._project, self._sequence)
+		for i, s in enumerate(new_shots):
+			new_shots[i] = api.create_shot(s['code'], self._project, self._sequence,
+										   cut_in = s['cut_in'], cut_out=s['cut_out'])
+		if success_callback:
+			success_callback(changes, new_shots)
+
 
 
 
