@@ -5,6 +5,7 @@ from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.color import Color2
 from qshot import loggers
 import qshot.qgrid as qgrid
+import qshot.qgrid.delegates
 import qshot.icons2 as qicons
 import qshot.qgrid.columns as qgrid_columns
 import qshot.qgrid.formatters as qgrid_formatters
@@ -14,7 +15,7 @@ import qshot.entities.render.page.render_menu as render_menu
 from qshot.entities.render.page import _getRenderTypes, QUBE_ICONS, STATUS_ROWCOLORS
 
 
-class QubeStatusDelegate(qgrid.BaseDelegate):
+class QubeStatusDelegate(qshot.qgrid.delegates.BaseDelegate):
 	def __init__(self, *args, **kwargs):
 		super(QubeStatusDelegate, self).__init__(*args, **kwargs)
 		self._icons = QUBE_ICONS

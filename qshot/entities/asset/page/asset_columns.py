@@ -157,7 +157,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('rig_exists',    'Rig Exists',            'int',  True,  {'hidden': True, 'columnGroup': 'Files'}),
 			('rig_default',   'Rig Default',           'int',  True,  {'hidden': True, 'private': not qshot.DEV, 'columnGroup': 'Files'}),
 
-			('url',           '.',    'str',        True,  {'wordwrap': True,
+			('url',           'Url',    'str',        True,  {'wordwrap': True,
 		                                                    'html':True,
 		                                                    'hidden':False}),
 			#('default_sort',  '',          'str',        False, {'wordwrap': True, 'hidden': not IS_DEV}),

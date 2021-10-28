@@ -52,49 +52,8 @@ class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
 	def buildPageGui(self):
 		super(EntityPage_Gui, self).buildPageGui()
 
-##		try:
-##			super(EntityPage_Gui, self).build()
-##		except:
-##			qth.showMessageBox(self.widget,
-##			                   'Note Page is broken in 2.4 beta. Sorry')
-##			return
-##		self._notePanel = self.page.notePanel()
-##		self._notePanel._set_show_closed_notes_visibility(False)
-
 		self.pageGrid.view3().setSelectionMode(QtGui.QAbstractItemView.SingleSelection)
 		self.toolBar.sig_note_filters_changed.connect(self.page.load) # deprecate this
-
-##		layout, TAB = self._hacky_sidebar_right_tabs(self.GUI.page_layout)
-##		import qshot.entities.note.note_edit as note_edit
-####		self.note_edit_widget = note_edit.NoteEditArea(self.widget,
-####		                                               self.config_page, self)
-##		self.GUI.page_layout.mainSplitter_contentRight.show()
-##		TAB.addTab(self.note_edit_widget, 'filla')
-##		#self.GUI.page_layout.title_label.setFixedHeight(27)
-
-		# amazingly crappy Decreppate or change this. Same thing is done in
-		# NoteWidget._add_bottom_shit
-##		gui = self.note_edit_widget.gui
-##		horizontalLayout = QtGui.QHBoxLayout()
-##		gui.verticalLayout_3.addLayout(horizontalLayout)
-##
-##		gui = self.note_edit_widget.gui
-##		gui.f_task_id = QtGui.QLabel()
-##		gui.f_task_id.setEnabled(False)
-##		horizontalLayout.addWidget(gui.f_task_id)
-##
-##		label = QtGui.QLabel("   Note id:")
-##		label.setEnabled(False)
-##		horizontalLayout.addWidget(label)
-##
-##		gui.f_note_id = QtGui.QLabel("Task id:")
-##		gui.f_note_id.setEnabled(False)
-##		horizontalLayout.addWidget(gui.f_note_id)
-##
-##		#label_2.setText("Task id:")
-##		gui.f_task_id.setText("?")
-##		#label.setText("   Note id")
-##		gui.f_note_id.setText("?")
 
 	def _build_note_panel(self):
 		'''Extends ``EntityPage._build_note_panel``. Hides the grid that is normally shown

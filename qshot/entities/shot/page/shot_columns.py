@@ -17,7 +17,7 @@ from qshot.config._stupid_gui_config import look
 import qshot.gui.columns.entity_columns as entity_columns
 from qshot.api import ColumnSchemaCache
 
-_EDIT = qshot.USERNAME.lower() in ('carl','arnfinn.moseng','jo.jurgens')
+_EDIT = qshot.USERNAME.lower() in ('arnfinn.moseng','jo.jurgens')
 _MAYA = False#'maya' in sys.executable
 
 

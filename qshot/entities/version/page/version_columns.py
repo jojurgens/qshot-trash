@@ -18,7 +18,7 @@ from qshot import loggers
 DEV = qshot.DEBUGMODE
 LAYERS_CACHE = {}
 
-_EDIT = qshot.USERNAME.lower() in ('carl','arnfinn.moseng','jo.jurgens') # dbconfig
+_EDIT = qshot.USERNAME.lower() in ('arnfinn.moseng','jo.jurgens') # dbconfig
 
 
 def get_layers(parent, option, index):
