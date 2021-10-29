@@ -34,7 +34,8 @@ class StatusGrid(Controller):
 		self._expandedGroups = []
 
 		Controller.__init__(self, parent, objectName2018 = objectName2018,
-		                    APPX = app, columnConfig = self.columns().columns)
+							defaultGrouping='step', APPX = app,
+							columnConfig = self.columns().columns)
 
 	def columns(self):
 		if self._entity_type=='Shot':

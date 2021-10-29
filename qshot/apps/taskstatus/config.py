@@ -30,17 +30,19 @@ DEFAULT_IGNORE = {
 TOTAL_SHOTS = {
     'kutoppen': 1055
 }
-TOTAL_FRAMES = { # elias debug?
+TOTAL_FRAMES = {
     'elias': 107014,
 	'kutoppen': 89280,
 	'kutoppen2': 89280,
 	'knutsen2': 100000,
-	'kardemommeby': 100000,
 	'2020_partnertrailer': 100000,
     'reven': 10708,
     'knerten5': 12056,
     'sabeltann': 115549,
-	'kardemommeby': 104000,
+	'kardemommeby': 105120, # 73
+	'heltsuper': 102960, # 71.5
+	'rekorden': 13694,
+	'jul21': 878
 }
 COUNT_TOTAL_FRAMES = False
 

@@ -351,10 +351,10 @@ class StatusWidget(QtGui.QWidget):
 		self.verticalLayout.addWidget(Separator(self))
 		self.verticalLayout.addLayout(label_hbox)
 
-		self.grid.VIEW.signal_afterGridSelectionChanged.connect(self.selectionChanged)
 
 		self._built = True
 		self.parent().setCursor(Qt.ArrowCursor)
+		self.grid.VIEW.signal_afterGridSelectionChanged.connect(self.selectionChanged)
 
 	def _buildGrids(self):
 		self.getData()
@@ -400,8 +400,8 @@ class StatusWidget(QtGui.QWidget):
 			else:
 				data['duration'] = '(unknown)'
 		else:
-			data['total_frames'] = tsconfig.TOTAL_FRAMES[self._projectname]
-			data['duration'] = time_pretty(tsconfig.TOTAL_FRAMES[self._projectname])
+			data['total_frames'] = tsconfig.TOTAL_FRAMES.get(self._projectname, 0)
+			data['duration'] = time_pretty(tsconfig.TOTAL_FRAMES.get(self._projectname, 0))
 
 		if self._entity_type=='Shot':
 			self.label_totalCount.setText(
@@ -487,21 +487,21 @@ _TABWIDGET_STYLESHIT = """
             border-top: 1px solid rgb(KAKKA);
          }
         QTabBar::tab {
-            background: rgb(60,60,60);
-            border: 1px solid transparent;
+            background: rgb(45,45,45);
+            border: 1px solid rgb(35,35,35);
             border-bottom: 0px;
             border-top-left-radius: 5px;
             border-top-right-radius: 5px;
             min-width: 50px;
             font-size: 11px;
-
+			height: 30px;
             padding: 2px;
             padding-left: 10px;
             padding-right: 10px;
             padding-top: 2px;
             margin-top: 1px;
          }
-         QTabBar::tab:hover {background-color: rgb(40,40,40);}
+         QTabBar::tab:hover {background-color: rgb(30,30,30);}
          QTabBar::tab:!selected {color: rgb(TEXT_NOT_SELECTED);}
          QTabBar::tab:selected {
              /*font-weight: bold;*/
@@ -565,12 +565,7 @@ class StatusWindow(MainWindow):
 		super(StatusWindow, self).__init__(parent, app_id=self._app_id)
 		self.DICT = self.__dict__
 		self.app19 = qshot.connect_app2018(self, app)
-
-		##import database_config
-		##if database_config.mysql_test_database:
-		##	self.setWindowTitle('Schedule/Status [TEST DB] Qshot %s' % qshot.__version__)
-		##else:
-		self.setWindowTitle('Schedule/Status - Qshot %s' % qshot.__version__)
+		self.setWindowTitle('Task Status - Qshot %s' % qshot.__version__)
 
 		self.setWindowIcon(qicons2.launcher.calendar.QIcon)
 		if defaultWidth and defaultHeight:
