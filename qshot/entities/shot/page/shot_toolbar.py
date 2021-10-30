@@ -149,14 +149,13 @@ class ShotCommandsMenu(QtGui.QMenu):
 	def __init__(self, parent, stop_motion):
 		super(ShotCommandsMenu, self).__init__(parent)
 		mainWindow = parent.config_global.mainwindow_instance
-		# mainWindow = qshot.core.get_app_from_parent(self).window
-		qth.makeAction(self, 'Create Shots',
-                       lambda *x: parent.signal_create.emit(),
-                       qicons.actions.new.getQIcon())
 
-		qth.makeAction(self, 'Create Shots 2021 beta',
+		qth.makeAction(self, 'Create Shots beta',
                        lambda *x: self.runCommandSignal.emit(
 						   qshot.actions.show_shot_editor.__name__, {}),
+                       qicons.actions.new.getQIcon())
+		qth.makeAction(self, 'Create Shots (old)',
+                       lambda *x: parent.signal_create.emit(),
                        qicons.actions.new.getQIcon())
 
 		self.addSeparator()

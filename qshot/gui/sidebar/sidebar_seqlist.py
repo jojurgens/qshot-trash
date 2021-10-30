@@ -555,10 +555,12 @@ class SeqListWidget(QtGui.QListWidget):
 			text = ent['code']
 		return text
 
-	def selectSequences(self, sequences, blockSignals=True, saveSelection=True):
+	def selectSequences(self, sequences, blockSignals=True, forceReload=False):
 		self._log.debug('')
 		if blockSignals:
 			self.blockSignals(True)
+		if forceReload:
+			self.reload(self._show_omit)
 
 		if isinstance(sequences[0], dict):
 			sequences = [q['code'] for q in sequences]

@@ -9,15 +9,18 @@ from qshot import api
 from create_files import create_mayafile
 
 def show_shot_editor(parent, project=None, sequence=None, page=None, **kwargs):
-    if not sequence:
+    if not sequence and kwargs['entities']:
         sequence = kwargs['entities'][0]['seqname']
-    if not project:
-        project = kwargs['entities'][0]['project']
 
     import qshot.entities.shot.editor.shot_editor_gui as gui
     reload(gui)
     dialog = gui.run(parent, project, sequence)
 
-    def save_callback():
-        page
-    dialog.savedShots.connect(save_callback)
+    def saved_shots_callback(shots):
+        page.setSelectedSequences([shots[0]['seqname']])
+
+    def selected_sequence_callback(seq):
+        page.setSelectedSequences([seq])
+
+    dialog.createdSequence.connect(selected_sequence_callback)
+    dialog.selectedSequence.connect(selected_sequence_callback)

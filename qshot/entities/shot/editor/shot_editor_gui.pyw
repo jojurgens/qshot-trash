@@ -34,7 +34,9 @@ reload(shot_editor)
 # This whole thing is completely upside down
 
 class ShotEditorGui(QtGui.QDialog):
-	savedShots = QtCore.Signal()
+	savedShots = QtCore.Signal(list)
+	createdSequence = QtCore.Signal(object)
+	selectedSequence = QtCore.Signal(object)
 
 	def __init__(self, parent=None, project=None, sequence=None, showToolBar=True):
 		super(ShotEditorGui, self).__init__(parent)
@@ -100,14 +102,13 @@ class ShotEditorGui(QtGui.QDialog):
 		else:
 			self.shotController = None
 			self.grid._loadGrid([])
+		self.selectedSequence.emit(seq)
 
 	def setShots(self, shots):
-		if isinstance(shots[0], dict):
-			shotdata = shots
-		else:
+		if shots and not isinstance(shots[0], dict):
 			raise TypeError('shots not dict')
-			#shotdata = [s.__dict__ for s in shots]
-		self.shotController = shot_editor.ShotList(shotdata, self.project, self.sequence)
+		#shotdata = [s.__dict__ for s in shots]
+		self.shotController = shot_editor.ShotList(shots, self.project, self.sequence)
 		self._updateShotListGui()
 
 	def addShot(self):
@@ -169,7 +170,7 @@ class ShotEditorGui(QtGui.QDialog):
 	def reloadShotsHackThisWillHaveToDoDoForNow(self, *args, **kwargs):
 		sequence = qshot.api.find_one('Sequence', id=self.sequence['id'])
 		self.setSequence(sequence)
-		self.savedShots.emit()
+		self.savedShots.emit(self.shotController.data)
 
 
 class ToolBar(QtGui.QWidget):

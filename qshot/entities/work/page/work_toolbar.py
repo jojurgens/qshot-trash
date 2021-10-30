@@ -23,7 +23,7 @@ class ToolBar(toolbar3.ToolBar):
 
 	def __init__(self, *args, **kwargs):
 		toolbar3.ToolBar.__init__(self, *args, **kwargs)
-		if self.app18.app_id[1] != 'QshotWindow' and self.page_type=='Work': # Should be QClock o course
+		if self.app18.app_id and self.app18.app_id[1] != 'QshotWindow' and self.page_type=='Work': # Should be QClock o course
 			from qshot.entities.work.page.work_toolbar_qclock import MegaNiceToolbar
 			self.megaWidget = MegaNiceToolbar(self)
 

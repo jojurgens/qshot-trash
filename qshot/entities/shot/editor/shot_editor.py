@@ -102,7 +102,9 @@ class ShotList(UserList):
 				raise Exception(msg)
 
 		if existing_shots:
-			qs_shots = {s['id']: s for s in api.find('Shot', id=existing_shots.keys())}
+			qs_shots = {s['id']: s for s in api.find('Shot',
+													 id=existing_shots.keys(),
+													 map_entity=True)}
 		else:
 			qs_shots = {}
 

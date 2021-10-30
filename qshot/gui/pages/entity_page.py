@@ -566,15 +566,14 @@ class EntityPage(object):
 		self.sidebar._emit_filters_changed()
 
 	def setSelectedSequences(self, sequences, shot_ids=None, **swallow):
-		#seqs = [q for q in args['sequences']]
-		page = self
-		page.sidebar.gui.clearGuiFilters()
-		page.sidebar.accordions['seqlist'].setShowClearButton(True, repaint=True)
+		self.sidebar.gui.clearGuiFilters()
+		self.sidebar.accordions['seqlist'].setShowClearButton(True, repaint=True)
 
-		page.sidebar.boxes['seqlist'].content.selectSequences(sequences)
-		page.loadManager.gigaLoad(caller='setSelectedSequences')
+		seqlist = self.sidebar.boxes['seqlist'].content
+		seqlist.selectSequences(sequences, forceReload=True)
+		self.loadManager.gigaLoad(caller='setSelectedSequences')
 		if shot_ids:
-			page.pageGrid._slectRowsById(shot_ids, emitSelectionChanged=True, highlight=1000, highlightColor=(56,132,54))
+			self.pageGrid._slectRowsById(shot_ids, emitSelectionChanged=True, highlight=1000, highlightColor=(56,132,54))
 
 	def _setPageContextTest(self, entities):
 		# Testing this for now to figure out how to use it
