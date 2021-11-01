@@ -327,22 +327,21 @@ class ShotBar(EntityBar):
 
 # -----------------------------------------------------------------------------
 
-def buildEntityBar(parent, entity_type, project, standalone=False, showSearchIcon=False):
+def buildEntityBar(parent, entity_type, project, standalone=False, showSearchIcon=False, loader=None):
 	if standalone:
 		qapp = QtGui.QApplication(sys.argv)
 	if entity_type=='Shot':
-		loader = ShotLoader(entity_type='Shot', project=project)
-		#omnibar = EntityBar(parent, loader,
-		#                    showSearchIcon = showSearchIcon,
-		#                    proxyModelClass = ShotProxyModel)
+		loaderClass = loader or ShotLoader
+		loaderInstance = loader(entity_type='Shot', project=project)
 		proxyModelClass = ShotProxyModel
 	else:
-		loader = EntityLoader(entity_type=entity_type, project=project)
+		loaderClass = loader or EntityLoader
+		loaderInstance = loaderClass(entity_type=entity_type, project=project)
 		proxyModelClass = None
 		if entity_type=='Asset':
 			proxyModelClass = AssetProxyModel
 
-	bar = EntityBar(parent, loader,
+	bar = EntityBar(parent, loaderInstance,
 					dataType = entity_type,
 	                proxyModelClass = proxyModelClass,
 	                showSearchIcon = showSearchIcon)

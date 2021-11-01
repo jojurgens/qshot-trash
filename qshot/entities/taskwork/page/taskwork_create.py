@@ -212,9 +212,11 @@ class MegaNiceToolbar(QtGui.QWidget):
 		for project_id, bar in viewitems(self.entityBarWidgets):
 			bar.setVisible(project_id == project['id'])
 		if project['id'] not in self.entityBarWidgets:
-			omnibar = self.gui.assetWidget = buildEntityBar(self, 'Asset', project['code'],
-			                                                showSearchIcon=False)
-			self.entityBarWidgets[project['id']] = omnibar
+			omnibar = entitybar.buildEntityBar(self, 'Asset', project['code'],
+			                                   showSearchIcon=False,
+			                                   loader=AssetLoader)
+			self.gui.assetWidget = omnibar
+			self.entityBarWidgets[project['id']] = self.gui.assetWidget
 			self.gui.chooseAssetLayout.addWidget(omnibar)
 			omnibar.somethingSelected.connect(self.refreshAssetSteps)
 			omnibar.setToolTip(TOOLTIPS['assetWidget'])
@@ -342,6 +344,20 @@ class MegaNiceToolbar(QtGui.QWidget):
 	##	self._qclockGui = cock.show(filters, self, standalone=False)
 	##	self._qclockGui.show()
 
+class AssetLoader(entitybar.EntityLoader):
+	"""OmniBar menu with all assets. One widget is created per project.
+	This version excludes 2dfx assets on Helt Super"""
+
+	def fetch(self):
+		assets = super(AssetLoader, self).fetch()
+		filtered = []
+		for ass in assets:
+			if self._project=='heltsuper' and str(ass['type']).lower()=='2dfx':
+				# qvisten hack
+				continue
+			else:
+				filtered.append(ass)
+		return filtered
 
 class StepCombo(qtw.Combo):
 	def setup(self, entity_type, project, asset_type=None):
