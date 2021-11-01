@@ -232,7 +232,8 @@ class MegaNiceToolbar(QtGui.QWidget):
 		self.gui.selectSeqBox.setVisible(self.gui.rbSeq.isChecked())
 
 	def _populateSeqCombo(self, project):
-		seqs = api.find('Sequence', project_id=project['id'])
+		seqs = api.find('Sequence', [['project_id', 'is', project['id']],
+		                             ['status', 'is_not', 'omt']])
 		self.gui.seqCombo.clear()
 
 		item = QtGui.QStandardItem('')
