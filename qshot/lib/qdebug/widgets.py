@@ -140,21 +140,101 @@ def showTracebackDialog2(parent, exception, raise_exception=True):
 	message = unicode('%s: %s' % (exception.__class__.__name__, exception_message))
 
 	text = format_traceback(exception)
-
-	if 'maya' in sys.executable:
-		import qshot35.sm.qtake.window_old as crui
-	else:
-		import qshot.sm.qtake.window as crui
-	app = QtGui.QApplication.instance() or QtGui.QApplication([])
-	dlg = crui.AngryBobby(parent)#, showDialog=False)
+	dlg = TracebackDialog(parent)#, showDialog=False)
 	dlg.resize(700, 350)
 
 	dlg.update(exception.__class__.__name__, exception_message, '\n'.join(text))
 	dlg.show()
-	app.exec_()
 
 	if raise_exception:
 		error_handling.reraise_exception(exception)
+
+
+class TracebackDialog(QtGui.QDialog):
+	clicked = QtCore.pyqtSignal(str)
+
+	def update(self, title, message, more_text):
+		self.setWindowTitle(title)
+		self.gui.message.setText(message)
+		if more_text:
+			self.gui.plainTextEdit.setPlainText(more_text)
+		else:
+			self.gui.plainTextEdit.setPlainText('')
+
+	def __init__(self, parent,
+				 title = 'Error',
+				 message = "I'm Angry Now",
+				 more_text = '',
+				 buttons = None,
+				 showOk = True,
+				 showYes = False,
+				 showCancel = True,
+				 showDialog = True
+				 ):
+		# hack - window was changed from property to method
+		if callable(parent):
+			parent = parent()
+		super(TracebackDialog, self).__init__(parent)
+		self.setWindowModality(QtCore.Qt.ApplicationModal)
+		self.resultText = ''
+		self.resultCodes = {
+			'Ok': QtGui.QDialogButtonBox.Ok,
+			'Cancel': QtGui.QDialogButtonBox.Cancel,
+			'Yes': QtGui.QDialogButtonBox.Yes,
+		}
+
+		from qshot.ui.angry_error_ui import Ui_Form
+		self.gui = Ui_Form()
+		self.gui.setupUi(self)
+		#self.gui.message.setTextInteractionFlags(Qt.TextSelectableByMouse)
+		import qshot.icons2 as qicons2
+		self.gui.unicorn.setPixmap(qicons2.icons.rails_unicorn.getQPixmap())
+		self.setWindowIcon(qicons2.icons.rails_unicorn.getQIcon())
+		self.update(title, message, more_text)
+
+		if showOk and showCancel:
+			self.gui.buttonBox.setStandardButtons(QtGui.QDialogButtonBox.Cancel|QtGui.QDialogButtonBox.Ok)
+		elif showYes and showCancel:
+			self.gui.buttonBox.setStandardButtons(QtGui.QDialogButtonBox.Cancel|QtGui.QDialogButtonBox.Yes)
+		else:
+			if showOk:
+				self.gui.buttonBox.setStandardButtons(QtGui.QDialogButtonBox.Ok)
+			elif showCancel:
+				self.gui.buttonBox.setStandardButtons(QtGui.QDialogButtonBox.Cancel)
+			else:
+				self.gui.buttonBox.hide()
+			self.gui.buttonBox.setMaximumWidth(75)
+
+		self.buttons = {}
+		if buttons:
+			layout = self.gui.buttonArea.layout()
+			buttons.reverse()
+			for label in buttons:
+				self.buttons[label] = QtGui.QPushButton(label)
+				self.gui.buttonArea.layout().insertWidget(1, self.buttons[label])
+				self.buttons[label].clicked.connect(lambda *x: self.onClicked(label))
+		if showDialog:
+			self.show()
+
+		self.gui.buttonBox.rejected.connect(lambda *x: self.onClicked('Cancel'))
+		self.gui.buttonBox.accepted.connect(lambda *x: self.onClicked('OK'))
+		self.gui.copyMessageButton.clicked.connect(self.copyMessage)
+
+	def update(self, title, message, more_text):
+		self.setWindowTitle(title)
+		self.gui.message.setText(message)
+		if more_text:
+			self.gui.plainTextEdit.setPlainText(more_text)
+		else:
+			self.gui.plainTextEdit.setPlainText('')
+
+	def onClicked(self, what):
+		self.resultText = what
+		self.close()
+
+	def copyMessage(self):
+		clipboard = QtGui.QApplication.clipboard()
+		clipboard.setText(self.gui.plainTextEdit.toPlainText())
 
 
 def make_debug_hotkeys(parent):

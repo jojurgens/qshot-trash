@@ -258,8 +258,9 @@ class Command(object):
 		stack = format_traceback(exception)
 
 		import qshot.sm.qtake.window as crui
-		crui.AngryBobby(self.parent, 'Fail fail fail',
-				        message, more_text='\n'.join(stack))
+		from qshot.lib.qdebug.widgets import TracebackDialog
+		TracebackDialog(self.parent, 'Fail fail fail',
+						message, more_text='\n'.join(stack))
 		self.raise_exception(exception)
 
 	def registerGuiToMainWindow(self, what, gui):
