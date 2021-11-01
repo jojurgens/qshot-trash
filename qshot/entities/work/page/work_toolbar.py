@@ -18,12 +18,15 @@ LOG.setLevel(loggers.NAG)
 class ToolBar(toolbar3.ToolBar):
 	page_type = 'Work'
 	shitHackSignal = QtCore.Signal()
-
 	_log = loggers.getLogger(__name__+'.ToolBar')
 
 	def __init__(self, *args, **kwargs):
 		toolbar3.ToolBar.__init__(self, *args, **kwargs)
-		if self.app18.app_id and self.app18.app_id[1] != 'QshotWindow' and self.page_type=='Work': # Should be QClock o course
+		if not self.app18.app_id or (self.app18.app_id[1] != 'QshotWindow' and self.page_type=='Work'):
+			# HackSmack - we have diferent needs in Work Page and QClock gui,
+			# so just inject additional widgets into toolbar when running QClock.
+			# No time to clean it up. Sorry
+			# (app_id should be QClock of course)
 			from qshot.entities.work.page.work_toolbar_qclock import MegaNiceToolbar
 			self.megaWidget = MegaNiceToolbar(self)
 
