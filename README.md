@@ -3,12 +3,37 @@ qshot
 
 Now with new and better bugs
 
-3.4.9 alpha
+3.6.0 beta
+
+* Submit cache: Added 1.8.3 and dev, warning if qcache older not found
+* Moved AngryBobby to qdebug.widgets.TracebackDialog
+* QClock toolbar hack: We have different needs in Work Page and QClock gui, so just inject additional widgets into toolbar when running QClock
+* QClock: Exclude Helt Super 2dfx assets from AssetBar, subclass OmniBar asset loader
+* QClock: Exclude omitted seqs from SeqCombo
+* ShotEditor: Connected to main gui
+* 3.6.0-beta12 - TaskStatus fixes; added Jul21, HeltSuper
+* 3.6.0-beta12
+* Merge Qgrid 2 / 3 - set qgrid2 as default
+* Hooking up ShotEditor to Qshot gui
+* Added Page.runCommand() - fugures out on its own which function in qshot.actions to call
+* Mega clean Qshot's QClock/Qore pages - added date filtering and stuff.
+* 3.6.0-beta11
+* Added animatic2d step
+* ShotEditor: Doing shot saving, extracted grid to separate class
+* Work tabs on User and Task pages
+* Extracted qclock_gui.submit_to_core() from QClockWindow; 
+  right click command to sync hours in TaskWorkpage
+* QClock maintenance script
+* QClock cleaning
+* QClock get_taskworks() returns TaskWorkGroup instances
+* Add asset data to TaskWork entries
+* Fixes on Task and TaskWork panels on Asset and Seq pages
+
   
-* Added ShotEditor alpha
+* Added ShotEditor
 
 * Note fixes
-  - Attach any kind of file to notes (for examplemovs, Rv sessions, Maya files)
+  - Attach any kind of file to notes (for example movs, Rv sessions, Maya files)
   - Bugfixes on writing notes on sequences. Sequebnce otes are visible on all shots
   - Fixed playing version attachments (was missing playback settings)
   - Show warning when pasting image on unsaved notes
@@ -22,15 +47,17 @@ Now with new and better bugs
 * Added quick'n dirty Seq sidebar
 
 * Movs, Rv
+  - Total rewrite of shot loading, fixing handles and audio issues
   - Qshot Review - embedding Rv inside Qshot kind'a works
   - Quick Preview comand - show movs in VLC popupwindow
   - Quick Load - load movs on commandline. Rv sessions don't work well with movs
-  - Replaced the Open Current Version command with separate commands for opening  
-    image sequnce folder and movie folder
-    Explorer on Version page: show mov or imnse folder. Some cleaning
-     - Rv: path_proxy is set to the exr path if no proxy actually exists, so need to get dates on those when comparing to movie date
-  - Open Version folders - complete refactor. Separate imgseq & mov folder commdns
+  - Convert/Load animatic image sequences
+  - Avoid error when neither version or shot have audio
+  - Set mov fastload to OFF by default (dev)
+  - Use dates on versions to check if mov is newer
+  - Improved Open Version command, showing movs and imngseqs in File Explorer
   - Fixed VLC movie loading in Info Panel on Kardemomme/Super
+
    
 * GUI  
  - Allow passing extra data that is set as properties on widgets
@@ -46,7 +73,7 @@ Now with new and better bugs
   - Set global default fps to 25
   - Improved Sequence set_length()
   - Updated bid days script from Tripletex to work standalone on Helt Super. 
-    Deprecated rest of Tripletex shot.
+    Deprecated rest of Tripletex shit.
   - Bugfix + filemaker pymysql
   
 * Maintenance
@@ -60,14 +87,6 @@ Now with new and better bugs
  - Fix ShotForm grid not painting assets column after paste/clear (Arnfinn bug)
   - Fixed silly old override on SHotForm columns - some task were hidden (Arnfinn bug)
   - Bugfix + filemaker pymysql
-  
-*  Maintenance 
-  - Deleted Tripletex sync app
-  - Don't generate seq thumbnails unless versions have changed; some cleaning
-  - Cleanup and move update_seqs > sequence_summaries.assets_timeofday(); 
-    maintenance.update_sequence_summaries() > sequence_summaries.assets_shotnames_shotlengths()
-  - Move & clean sequence_task_status.py; start new maintenance folder
-  - Avoid pmitted shots when setting seq statuses (Helt Super fixes for Arnf)
  
   
 Qshot 3.4.7

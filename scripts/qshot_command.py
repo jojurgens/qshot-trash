@@ -30,6 +30,7 @@ COMMANDS = {
 	'logview': normpath(joinpath(qs.SYS_PATH['logview'],  "/logview.pyw")),
 	'qlaunch': normpath(joinpath(qs.SYS_PATH['qtray'],  "start_qlaunch.pyw")),
 	'qtray': normpath(joinpath(qs.SYS_PATH['qtray'],  "start_qtray.pyw")),
+	'qtraybeta': normpath(joinpath(qs.SYS_PATH['qtray']+'-dev',  "start_qtray.pyw")),
     #'qtake':   ROOT + r"qshot\programs\dragon\create_take_gui.pyw",
     #'qsend':   r"S:\pipeline\qscripts\qscripts_current\qscripts\packages\qsend\QSend.exe",
 

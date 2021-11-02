@@ -363,8 +363,8 @@ class WorkFrame(TaskWorkFrame):
 
 	def injectQshot(self, *args, **kwargs):
 		super(WorkFrame, self).injectQshot(*args, **kwargs)
-		self.toolbar.useTestDatabase.clicked \
-			.connect(lambda: self.load(self._previousFilters))
+		#self.toolbar.useTestDatabase.clicked \ fuck
+		#	.connect(lambda: self.load(self._previousFilters))
 
 		isinstance(self.toolbar, work_toolbar.ToolBar)
 		isinstance(self.page, work_page.Page)

@@ -9,7 +9,7 @@ from qshot.qt import qtwidgets2 as qtw
 import qshot.qt.style.config.color as colorconf
 import qshot.config.tasks as config_tasks
 from qshot.config import tasks as config_tasks
-from qshot.qt.omnibar.entitybar import buildEntityBar
+from qshot.qt.omnibar import entitybar
 from qshot.apps.fmsync import filemaker
 from qshot.gui.widgets.projectmenu import ProjectMenuButton2
 from qshot.gui.widgets.loginWidget import SelectUserButton
@@ -49,16 +49,6 @@ class MegaNiceGui(object):
 		signalparent = parent
 		with qtw.VBoxLayout(parent, contentsMargins=0) as mainLayout:
 			with qtw.HBoxLayout(contentsMargins=0):
-				# User combo (hidden in QClock)
-				# Too much hassle, and looks like it's a date filter
-				##with qtw.VBoxLayout() as lay:
-				##	if LABELS_ABOVE:
-				##		self.userLabel = qtw.Label('User', styleSheet='color:lightgrey')
-				##	w = self.userWidget = SelectUserButton(self)
-				##	w.setup(qshot.LoggedInUser.name.lower())
-				##	w.userSelectedSignal.connect(lambda x: signalparent._userChanged(x))
-				##	lay.addWidget(w)
-
 				# Project combo
 				with qtw.VBoxLayout() as lay:
 					if LABELS_ABOVE:
@@ -87,7 +77,6 @@ class MegaNiceGui(object):
 							if LABELS_ABOVE:
 								with qtw.HBoxLayout():
 									qtw.Label('Asset', styleSheet='color:lightgrey')
-									#qtw.Label('Asset', styleSheet='color:lightgrey')
 								# Asset EntityBar will be injected here by setProject()
 						with qtw.VBoxLayout(contentsMargins=0) as lay:
 							# Asset step combo
@@ -275,6 +264,10 @@ class MegaNiceToolbar(QtGui.QWidget):
 
 	def _addTaskClicked(self):
 		values = self.guiValues()
+		if not values['entity']:
+			QtGui.QMessageBox.warning(self, 'Add task to wat?', 'Please select a %s'
+			                          % values['active_entity_type'] or 'Sequence or Asset')
+			return
  		print('%s\n%s _addTaskClicked: gui values:\n%s\n%s'
 		       % ('-'*100, datetime.datetime.now(),
 		          pprint.pformat(values), '.'*100))
@@ -327,22 +320,6 @@ class MegaNiceToolbar(QtGui.QWidget):
 	    })
 		self.gui.recentTasksCombo.setCurrentIndex(0)
 		self.gui.userTasksCombo.setCurrentIndex(0)
-
-	##def _showQClock(self):
-	##	filters = {'conditions': {'conditions': [{'_hello': u'taskWork/showQClock',
-	##											  'conditions': [['projectname',
-	##															  'is',
-	##															  [u'kardemommeby']]],
-	##											  'operator': 'all'},
-	##											 {'_hello': u'standalone/TaskWork/SideBar/bx/username/e789',
-	##											  'conditions': [['username', 'is', qshot.LoggedInUser.data['shortname']],
-	##															 ['date', 'is', datetime.date.today()]],
-	##											  'operator': 'all'}]}}
-    ##
-    ##
-	##	import qshot.apps.qclock.qclock_gui as cock
-	##	self._qclockGui = cock.show(filters, self, standalone=False)
-	##	self._qclockGui.show()
 
 class AssetLoader(entitybar.EntityLoader):
 	"""OmniBar menu with all assets. One widget is created per project.
