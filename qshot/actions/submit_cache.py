@@ -14,12 +14,14 @@ from qshot.qt import QtGui, QtCore
 import qshot.qt.qthelpers as qth
 
 _RUN_IN_SUBPROCESS = False
-
-
 FLAGS = ('cache', 'assetsim', 'runup', 'groom', 'assets')
+
+QCACHE_VERSONS = ('1.8.1', '1.8.2', '1.8.3', 'dev')
+QCACHE_DEFAULT_VERSION = '1.8.2'
 
 class Dialog(QtGui.QDialog):
 	_checkBoxState = {'cache': True}
+	_qcacheVersion = QCACHE_DEFAULT_VERSION
 
 	def __init__(self, parent, projectname, shitBalls, env):
 		super(Dialog, self).__init__(parent)
@@ -35,6 +37,12 @@ class Dialog(QtGui.QDialog):
 		self.ui.buttonBox.rejected.connect(self.close)
 		self.resize(525, 280)
 
+		self.ui.w_qcache_version.clear()
+		for qcacheVersion in QCACHE_VERSONS:
+			self.ui.w_qcache_version.addItem(qcacheVersion)
+		self.ui.w_qcache_version.setCurrentIndex(QCACHE_VERSONS.index(self._qcacheVersion))
+		self.ui.w_qcache_version.currentIndexChanged.connect(self._build_command)
+
 		if self._projectname=='rekorden': # dbconfig - Karijord request
 			self._checkBoxState['runup'] = True
 		if self._projectname=='rekorden': # dbconfig
@@ -48,7 +56,6 @@ class Dialog(QtGui.QDialog):
 				cb = getattr(self.ui, 'w_'+name)
 				cb.setChecked(self._checkBoxState.get(name, False))
 				cb.clicked.connect(self._build_command)
-		self.ui.w_qcache_version.currentIndexChanged.connect(self._build_command)
 
 		self._build_command()
 
@@ -70,9 +77,12 @@ class Dialog(QtGui.QDialog):
 	def _build_command(self):
 		options = self.getOptions()
 		self._saveCheckBoxState()
-		commands = _build_command(self._projectname, self._shitBalls,
-								  options, self._env, self.ui.w_qcache_version.currentText())
-		#commandstrs = [cmd.replace('.py', '.py\n') for cmd in commands]
+		self.__class__._qcacheVersion = self.ui.w_qcache_version.currentText()
+		import qshot.actions.bloody_mess as bloody
+		reload(bloody) # build_command doesnt work with refresh, so moving to a diferent file while devving
+		commands = bloody._submit_cache__build_command(self._projectname, self._shitBalls,
+								  options, self._env, self.ui.w_qcache_version.currentText(),
+								  FLAGS, QCACHE_DEFAULT_VERSION)
 		self.ui.scenePath.setPlainText('\n\n'.join(commands))
 		return commands
 
@@ -133,7 +143,7 @@ def submit_cache(entities, options=None, widget=None, show_dialog=True, env=None
 				textDialog.exec_()
 	qshot.core.support.Environment.restore()
 
-
+"""
 def _build_command(projectname, shitBalls, options, env, qcache_version):
 	flags = [x for x in FLAGS if options.get(x) and x!='assets']
 	argstring = '--' + (' --'.join(flags)) if flags else ''
@@ -141,13 +151,13 @@ def _build_command(projectname, shitBalls, options, env, qcache_version):
 	commands = []
 	for scenePath, shots in sorted(shitBalls.items()):
 		env = env.copy()
-		env['QCACHE_VERSION'] = qcache_version
+		env['QCACHE_VERSION'] = qcache_version or QCACHE_DEFAULT_VERSION
 		submitscript = (r'{MAIN_SCRIPTDIR}\qcache\qcache-{QCACHE_VERSION}'
 						r'\qcache\submit\submit_cache_to_qube.py').format(**env)
 		#submitscript = "S:\pipeline\qscripts\qcache\qcache_1.6.2\scripts\submit_cache.py"
 
 		if not os.path.exists(submitscript):
-			raise OSError("%s could not be found. Can't submit cache")
+			return ["QCache %s could not be found. Please select another version" % qcache_version]
 
 		if options.get('assets'):
 			assets = options.get('assets').strip().replace(' ',',').replace(',,',',')
@@ -169,7 +179,7 @@ def _build_command(projectname, shitBalls, options, env, qcache_version):
 			cmd += ' --bootstrap'
 		commands.append(str(cmd))
 	return commands
-
+"""
 
 def _do_submit(commands):
 	output = []
