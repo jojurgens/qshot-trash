@@ -381,11 +381,13 @@ def get_activities(project_id=None, step_actitivies=None, entity_type='',
 	for ac in activities:
 		if ac['qs_step'] in (None, '', '-none'):
 			qshot.RAISE_HELL('Activity has no step')
+		elif ac['qs_step'] not in qs_steps:
+			ac['step_obj'] = qs_steps.get('UNKNOWN STEP')
 		else:
 			step = ac['qs_step']
 			if step=='ligh':
 				step = 'light' # waiting for Arntzen
-			ac['step_obj'] = qs_steps[step]
+			ac['step_obj'] = qs_steps.get(step)
 
 	if sort_steps:
 		activities = sorted(activities, key=lambda ac: [ac['qs_entity_type'],
