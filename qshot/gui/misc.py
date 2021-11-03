@@ -292,19 +292,15 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		               lambda *x: self.raiseHell(),
 		               qicons.icons.bug)
 
-		qth.makeAction(errorMenu, 'InstaKill DB Connection',
-			           lambda: acrun.kill_database_connections(instakill=True),
-			           qicons.actions.kill)
+		#qth.makeAction(errorMenu, 'InstaKill DB Connection',
+		#	           lambda: acrun.kill_database_connections(instakill=True),
+		#	           qicons.actions.kill)
 
 		self.messageMenu(menu)
 
 		qth.makeAction(menu, 'Database Connections...',
 	                lambda x: show_database_connections(self.mainWindow),
 	                qicons.icons.database)
-
-		qth.makeAction(menu, 'Kill Database Connections...',
-		               acrun.kill_database_connections,
-		               qicons.actions.kill)
 
 		menu.addSeparator()
 
@@ -509,35 +505,8 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		self._dicteditor_dialog.show()
 
 def show_database_connections(parent):
-	# FOUND THIS IN A STASH #834937
-	# self.appi = qshot.core.get_app_from_parent(parent)
-	# self.appi.engine.errorlogger.report_rollbar_message('go fuck yourself, mama bear')
-	if qshot.database_config.sqlite:
-		return
-	LOG.debug('show_database_connections')
-	import qshot.qt.window as qtwin
-	processlist = api.execute_query('SHOW PROCESSLIST')
-	hosts = {}
-	for process in processlist:
-		hostname = process['Host'].split('.')[0].split(':')[0]
-		hosts.setdefault(hostname, 0)
-		hosts[hostname] += 1
-
-	text = '%i database connections\n' % (len(processlist))
-	hosts = sorted(['%s: %i'%(k,v) for k,v in hosts.items()])
-	text += '\n'.join(hosts)
-	#parent.app.gui.show_info(text, 'Database Connections')
-
-
-	win = qtwin.MessageDialog(parent,
-	                          title = 'Database Connections',
-	                          message = '%i Database Connections' % len(processlist),
-	                          height = 500,
-	                          text = text,
-	                          showOk = True,
-	                          showCancel = False,
-	                          offerRestart = False,
-							  showDetails = True)
+	import qshot.sql.database_connections as conn
+	conn.connectionDialog(parent)
 	win.show()
 # Removed show_database_queries - last in 03594c112ae91f2e61602fce8e5cb9edb634f414
 
