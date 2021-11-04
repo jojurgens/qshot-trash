@@ -6,11 +6,27 @@ from qshot import Path
 from qshot.qt import QtGui, QtCore, Qt
 
 def launch_files(projectname, filepaths, parent=None):
+	if isinstance(filepaths, basestring):
+		filepaths = [filepaths] # we're meant to support opening multiple files here
 	filepath = Path(filepaths[0])
-	if filepath.ext2 in ('ma', 'mb', 'nk', 'hip', 'usd'):
-		qstart_command(projectname, filepath)
+
+	if filepath.ext2 in ('ma', 'mb'):#, 'nk', 'hip', 'usd'):
+		qstart_command('maya', projectname, filepath)
+	elif filepath.ext2 == 'hip':
+		qstart_command('houdini', projectname, filepath)
+	elif filepath.ext2 == 'nk':
+		qstart_command('nuke', projectname, filepath)
+	elif filepath.ext2 == 'usd':
+		qstart_command('usdview', projectname, filepath)
 	else:
 		filepath.startfile()
+
+def qstart_command(app, projectname, filepath):
+	cmd = 'qstart %s %s -file "%s"' % (app, projectname, filepath)
+	print(cmd)
+	time.sleep(1)
+	process = subprocess.Popen(cmd, shell=True)
+
 
 def mayascene(projectname, filepath, parent=None):
 	# old load used qload, but it's not really working, and ought to use the
@@ -27,7 +43,8 @@ def mayascene(projectname, filepath, parent=None):
 	##					{'filepath': fnames[0],
 	##					 'pass_filepath_to_integrator': True})
 	cmd = 'qstart maya %s -file "%s"' % (projectname, filepath)
-	print(cnd)
+	print(cmd)
+	time.sleep(1)
 	process = subprocess.Popen(cmd, shell=True)
 
 def cache_usd(shot, parent=None):

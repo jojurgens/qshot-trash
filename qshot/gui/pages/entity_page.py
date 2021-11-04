@@ -913,7 +913,11 @@ class EntityPage(object):
 		func(self.widget, **args)
 
 	def _signal_from_subtab_2019(self, what, args):
-		raise NotImplementedError('signal_from_subtab_2019')
+		if what=='explorerOpen':
+			from  qshot.actions.launch_files import launch_files
+			launch_files(self.project['code'], args['files'], self.widget)
+		else:
+			raise NotImplementedError('signal_from_subtab_2019')
 
 	def _command_delegator(self, what, args):
 		self._log.debug(what)

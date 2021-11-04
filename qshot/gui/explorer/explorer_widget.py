@@ -112,8 +112,8 @@ class ExplorerWidget(QtGui.QWidget):
 
 	"""Explorer widget"""
 	sig_option_changed = QtCore.Signal(str, object)
-	sig_open_file = QtCore.Signal(str)
 	signal_subtab_to_parent_2019 = QtCore.Signal(str, dict)
+	explorerOpen = QtCore.Signal(list)
 
 	def _debug_info(self):
 		exploreTab = self.parent()
@@ -169,6 +169,7 @@ class ExplorerWidget(QtGui.QWidget):
 		self.treewidget.setup(name_filters=name_filters,
 	                          valid_types=valid_types,
 	                          show_all=show_all)
+		self.treewidget.explorerOpen.connect(self.explorerOpen)
 		if rootdir:
 			self.treewidget.set_current_folder(rootdir)
 
