@@ -218,7 +218,11 @@ class FileInfoWidget(QtGui.QWidget):
 
 	def set_nuke_info(self, path):
 		self._log.debug(path)
-		from qnuke.qread import nukefile
+		try:
+			from qnuke.qread import nukefile
+		except:
+			sys.path.append(r'S:\pipeline\qscripts\qnuke\qnuke-1.5.2')
+			from qnuke.qread import nukefile
 		nf = nukefile.NukeFile(path)
 		writenodes = nf.get_writenodes()
 		readnodes = nf.get_readnodes()
