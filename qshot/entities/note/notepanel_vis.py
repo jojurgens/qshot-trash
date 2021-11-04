@@ -85,7 +85,8 @@ if 1:
 		if state not in ('no_notes', 'no_entity', 'no_visible'):
 			# stuff ony visible while writing new note
 			for k in ('_row1_typeRadioButtons',
-				      '_row2_saveCancel_createNote', '_row3_saveCancel_newNote'):
+				      '_row2_saveCancel_createNote',
+					  '_row3_saveCancel_newNote'):
 				getattr(gui, k).setVisible(state=='create_note')
 
 			# show read stuff unless creating new note _row4_noteContent
@@ -100,12 +101,14 @@ if 1:
 			self.DADDY.newNoteBox.f_subject.setFocus()
 			self.gui.f_subject_edit.setText('', blockSignals=True)
 			self.gui.f_content_edit.setText('', blockSignals=True)
+			self.gui.combo_step.setVisible(True)
+		else:
+			self.gui.combo_step.setVisible(False)
+			if hasattr(panel, 'newNoteBox'):
+				panel.newNoteBox.reset(caller='set_create_note_mode 2')
 
 		elif hasattr(self.DADDY, 'newNoteBox'):
 			self.DADDY.newNoteBox.reset(caller='set_create_note_mode 1')
-
-		if state != 'create_note' and hasattr(panel, 'newNoteBox'):
-			panel.newNoteBox.reset(caller='set_create_note_mode 2')
 
 		gui._row8_writeReply.setVisible(state in ('read_note','add_reply','edit_note'))
 		gui._row8_writeReply.setEnabled(state!='edit_note')
