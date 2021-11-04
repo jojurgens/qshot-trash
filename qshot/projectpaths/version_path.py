@@ -1,3 +1,6 @@
+"""
+This code is ugly as sin, but it works (mostly). We'll be replacing all of this with qtemplates soon
+"""
 from __future__ import print_function
 import os, ntpath
 from qshot import Path as _Path
@@ -216,10 +219,6 @@ def _ugly_animatic_hack__output_path(shot, version):
 	version_code = v['code'].split('-v')[0]
 	fuckme = '_'.join(version_code.split('-')[1:])
 	seqname = shot['seqname']
-	#outpath = Path(v.project.path_root,
-    #               'output/animatic', s.seqname, 'shots', s.code,
-    #               ('v{versionnum:03d}/preview/'
-	#			   '{version_code}-v{versionnum:03d}.FRAMENUMBER.jpg').format(**locals()))
 	outpath = Path(v['project']['path_root'],
                    'output/animatic', seqname, 'image_sequence',
 	               ('{fuckme}-v{versionnum:03d}/'
@@ -227,6 +226,23 @@ def _ugly_animatic_hack__output_path(shot, version):
 	# N:\kardemommeby\feature\output\anim    \q089.0\shots\q089.0_s001.5\v002\preview\q089.0_s001.5_anim_v002.02001.jpg
 	# N:\kardemommeby\feature\output\animatic\q065.0\shots\q065.0_s000.5\v003\preview\q065.0_s000.5-animatic03-v003.%%05d.jpg
 	return outpath, versionnum
+
+def _ugly_mayamov_hack__output_path(shot, version):
+	v = version
+	versionstr = v['code'].split('_v')[-1]
+	if all([x.isdigit() for x in versionstr]) and len(versionstr)==3:
+		versionstr = 'v'+versionstr
+	else:
+		return
+
+	tpl = ('{projectdir}/output/{step}/{seqname}/shots/{shotname}/{versionstr}'
+	       '/preview/{shotname}_{step}_{versionstr}.%05d.jpg')
+	filepath = tpl.format(projectdir = v['project']['path_root'],
+						  versionstr = versionstr,
+						  step = version['step'],
+						  seqname=shot['seqname'],
+						  shotname = shot['code'])
+	return Path(filepath)
 
 if __name__=='__main__':
 	knerten_version = {
