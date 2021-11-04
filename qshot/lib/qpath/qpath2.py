@@ -1,6 +1,6 @@
 # -*- coding: utf-8-*-
+from __future__ import print_function, division
 
-from __future__ import print_function
 __all__ = ['FILELIST', '_FileOperations', 'Path', 'PathMissing', 'PathStr',
            '_ReadWrite', '_Stat', 'TimeFloat', '_WalkList',
            'path2str', 'FILETYPES_IMAGE',
@@ -1068,15 +1068,20 @@ class PathStr(_base):
 		if remove_existing and os_path.exists(new):
 			# Raise if renaming to a path that is already a folder - to prevent accidental folder deletion
 			if os_path.isdir(new):
-				raise  OSError('A folder with the same name already exists')
+				raise OSError('A folder with the same name already exists')
 			os.remove(new)
+
 		if os_path.dirname(new): # not if new is in current working dir
 			self.mkdir(os_path.dirname(new))
-		os.rename(self, new) # todo: OS.error doesnt include dir name
+
+		os.rename(self, new) # todo: OS.error doesn't include dir name
 		return self.__class__(new, self._backslash) #jj
 
 	def renamefile(self, new, remove_existing=False):
-		return self.rename(self.parent/new, remove_existing)
+		"""
+		Changes a file name, without moving it. Use ``rename()``
+		with full path to target file if you also want to move it. """
+		return self.rename(self.parent + '/' + new, remove_existing)
 
 	def renames(self, new):
 		"""
@@ -1787,7 +1792,7 @@ class _Stat(object):
 
 	def size_kb(self):
 		size = os_path.getsize(self)
-		return round(size/float((2**20)/(2**10)),2)
+		return round(size / float((2**20) / (2**10)), 2) # division!
 
 	def size(self, kb=True, mb=False, gb=False):
 		print('warning: size() deprecated') # breakpoint 2015-09-02
