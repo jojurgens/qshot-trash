@@ -25,6 +25,7 @@ PIPELINE_STEPS = _(
                           'setdress',
                           ],
               Shot     = ['editorial',
+                          'animatic2d',
                           'animatic',
                           'layout',
                           'block',
