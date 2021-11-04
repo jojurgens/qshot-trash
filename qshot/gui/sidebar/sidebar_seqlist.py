@@ -463,7 +463,8 @@ class SeqListWidget(QtGui.QListWidget):
 		if QtGui.QApplication.mouseButtons()==Qt.RightButton:
 			return
 		slected = self.selectedEntities()
-		self.entitylist_selectionChanged.emit([x['code'] for x in slected])
+		if not self.signalsBlocked():
+			self.entitylist_selectionChanged.emit([x['code'] for x in slected])
 
 	def mousePressEvent(self, event):
 		if event.button()==Qt.RightButton:
@@ -522,6 +523,7 @@ class SeqListWidget(QtGui.QListWidget):
 		self._previousSelection = self.selectedEntities()
 
 		self._log.debug("Load %i seqs, seqlistStep='%s', seqlistOrderBy='%s'" % (len(sequences), seqlistStep, seqlistOrderBy))
+		blocking = self.signalsBlocked()
 		self.blockSignals(True)
 		self.clear()
 		self.items = []
@@ -544,7 +546,8 @@ class SeqListWidget(QtGui.QListWidget):
 		# remember EntityList selection hack 38k39x
 		if self._previousSelection:
 			self.selectSequences(self._previousSelection)
-		self.blockSignals(False)
+		if not blocking:
+			self.blockSignals(False)
 		self.seqListLoaded.emit(self.sequences)
 		self._log.debug('loadListWidget 3 done')
 
@@ -583,9 +586,9 @@ class SeqListWidget(QtGui.QListWidget):
 		if not sequences or sequences==['']:
 			self.clearSelection()
 		elif items:
-			# todo: dont scroll if already visible
-##			top = self.indexAt(self.rect().topLeft()).row()
+			# fixme: dont scroll if already visible
 			self.scrollToItem(items[0])
+			self.entitylist_selectionChanged.emit(sequences)
 		self.blockSignals(False)
 
 	def _toggleOmit(self, value):
