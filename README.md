@@ -5,6 +5,20 @@ Now with new and better bugs
 
 3.6.0 beta
 
+14:
+* qpath division, clean Path.renamefile()
+* Added heltsuper animatic2d step
+* qnuke sys.path hack
+* Launch files with qstart when double clicking in Explore panel
+* Launch AssetSim & Cache commands (houdini/usdview)
+* Notes: Show step combo when creating notes
+* SeqListBox: Avoid multiple selectionChanged emits when calling selectSequences()
+* Playing img seq copy of mayamov versions; export movs to img seq
+* Nicer database connections window
+* Added 'Unknown Step', to avoid errors when no match found between Qore activity and Qshot step
+
+
+13:
 * Submit cache: Added 1.8.3 and dev, warning if qcache older not found
 * Moved AngryBobby to qdebug.widgets.TracebackDialog
 * QClock toolbar hack: We have different needs in Work Page and QClock gui, so just inject additional widgets into toolbar when running QClock

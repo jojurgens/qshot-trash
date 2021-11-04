@@ -201,8 +201,6 @@ if 1:
 					for k in ('activity_label', 'activity_name'):
 						if row[k]:
 							row[k] = row[k].capitalize()
-
-
 		return result
 
 def get_fmhours_normalized(filters):

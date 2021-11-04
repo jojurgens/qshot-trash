@@ -507,7 +507,7 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 def show_database_connections(parent):
 	import qshot.sql.database_connections as conn
 	conn.connectionDialog(parent)
-	win.show()
+
 # Removed show_database_queries - last in 03594c112ae91f2e61602fce8e5cb9edb634f414
 
 def test_database_connection(parent):
