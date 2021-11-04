@@ -62,7 +62,7 @@ def cache_usd(shot, parent=None):
 		# (UsdView doesnt have a splashscreen)
 		time.sleep(2)
 	else:
-		QtGui.QMessageBox.warning(parent, 'Could not find file: %s' % path)
+		QtGui.QMessageBox.warning(parent, 'Missing file', 'Could not find file: %s' % path)
 
 def assetsim_houdini(shot, parent=None):
 	# //qfile02.qvisten.no/kardemommeby/feature/footage/q012.0/assetSim/q012.0_s003.0.assetsim.v001.hip
