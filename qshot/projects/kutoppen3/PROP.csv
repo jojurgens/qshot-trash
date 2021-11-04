@@ -1,0 +1,291 @@
+code	type	step	bid
+nestRaven	prop	Model	1
+nestRaven	prop	Cloth	0
+nestRaven	prop	Look	0.5
+nestRaven	prop	Rig	0.5
+nestRaven	prop	AssFX	0
+magnifyingGlass	prop	Model	0.25
+magnifyingGlass	prop	Cloth	0
+magnifyingGlass	prop	Look	0.25
+magnifyingGlass	prop	Rig	0
+magnifyingGlass	prop	AssFX	0
+scissorsBernt	prop	Model	0.25
+scissorsBernt	prop	Cloth	0
+scissorsBernt	prop	Look	0.25
+scissorsBernt	prop	Rig	0.25
+scissorsBernt	prop	AssFX	0
+treasureShiny	prop	Model	0.25
+treasureShiny	prop	Cloth	0
+treasureShiny	prop	Look	0.25
+treasureShiny	prop	Rig	0.25
+treasureShiny	prop	AssFX	0
+newspaper	prop	Model	0.5
+newspaper	prop	Cloth	0
+newspaper	prop	Look	0.25
+newspaper	prop	Rig	0.25
+newspaper	prop	AssFX	0
+afternoonTea	prop	Model	1
+afternoonTea	prop	Cloth	0
+afternoonTea	prop	Look	1
+afternoonTea	prop	Rig	0.5
+afternoonTea	prop	AssFX	0
+binoculars	prop	Model	0.25
+binoculars	prop	Cloth	0
+binoculars	prop	Look	0.5
+binoculars	prop	Rig	0
+binoculars	prop	AssFX	0
+detectivKit	prop	Model	4
+detectivKit	prop	Cloth	0
+detectivKit	prop	Look	1
+detectivKit	prop	Rig	1
+detectivKit	prop	AssFX	0
+taperecorder	prop	Model	1
+taperecorder	prop	Cloth	0
+taperecorder	prop	Look	0.5
+taperecorder	prop	Rig	0.25
+taperecorder	prop	AssFX	0
+dirt	prop	Model	0.25
+dirt	prop	Cloth	0
+dirt	prop	Look	0.25
+dirt	prop	Rig	0
+dirt	prop	AssFX	0
+magazineDyrStell	prop	Model	0.25
+magazineDyrStell	prop	Cloth	0
+magazineDyrStell	prop	Look	1
+magazineDyrStell	prop	Rig	0.25
+magazineDyrStell	prop	AssFX	0
+photosPauline	prop	Model	0.25
+photosPauline	prop	Cloth	0
+photosPauline	prop	Look	0.25
+photosPauline	prop	Rig	0.25
+photosPauline	prop	AssFX	0
+ticketStub	prop	Model	0.25
+ticketStub	prop	Cloth	0
+ticketStub	prop	Look	0.25
+ticketStub	prop	Rig	0
+ticketStub	prop	AssFX	0
+crateFood	prop	Model	4
+crateFood	prop	Cloth	0
+crateFood	prop	Look	4
+crateFood	prop	Rig	2
+crateFood	prop	AssFX	0
+cratePotatoes	prop	Model	1
+cratePotatoes	prop	Cloth	0
+cratePotatoes	prop	Look	0.25
+cratePotatoes	prop	Rig	0.25
+cratePotatoes	prop	AssFX	0
+carrot	prop	Model	0.5
+carrot	prop	Cloth	0
+carrot	prop	Look	0.5
+carrot	prop	Rig	0.25
+carrot	prop	AssFX	0
+tablet	prop	Model	1
+tablet	prop	Cloth	0
+tablet	prop	Look	0.5
+tablet	prop	Rig	0.25
+tablet	prop	AssFX	0
+cloche	prop	Model	0.25
+cloche	prop	Cloth	0
+cloche	prop	Look	0.25
+cloche	prop	Rig	0
+cloche	prop	AssFX	0
+foodFancy	prop	Model	5
+foodFancy	prop	Cloth	0
+foodFancy	prop	Look	4
+foodFancy	prop	Rig	1
+foodFancy	prop	AssFX	0
+saltShaker	prop	Model	2
+saltShaker	prop	Cloth	0
+saltShaker	prop	Look	1
+saltShaker	prop	Rig	0
+saltShaker	prop	AssFX	0
+plate	prop	Model	0.25
+plate	prop	Cloth	0
+plate	prop	Look	0.25
+plate	prop	Rig	0
+plate	prop	AssFX	0
+crateSeed	prop	Model	2
+crateSeed	prop	Cloth	0.25
+crateSeed	prop	Look	1
+crateSeed	prop	Rig	1
+crateSeed	prop	AssFX	0
+superseedX	prop	Model	1
+superseedX	prop	Cloth	0
+superseedX	prop	Look	0.5
+superseedX	prop	Rig	0
+superseedX	prop	AssFX	0
+seedDisplay	prop	Model	0.25
+seedDisplay	prop	Cloth	0
+seedDisplay	prop	Look	0.25
+seedDisplay	prop	Rig	0.25
+seedDisplay	prop	AssFX	0
+spiritDrum	prop	Model	1
+spiritDrum	prop	Cloth	0
+spiritDrum	prop	Look	0.5
+spiritDrum	prop	Rig	0.25
+spiritDrum	prop	AssFX	1
+bagAgatha	prop	Model	4
+bagAgatha	prop	Cloth	0
+bagAgatha	prop	Look	0.5
+bagAgatha	prop	Rig	2
+bagAgatha	prop	AssFX	0
+magnifyingGlassAgatha	prop	Model	0.25
+magnifyingGlassAgatha	prop	Cloth	0
+magnifyingGlassAgatha	prop	Look	0.25
+magnifyingGlassAgatha	prop	Rig	0
+magnifyingGlassAgatha	prop	AssFX	0
+brushAgatha	prop	Model	0.25
+brushAgatha	prop	Cloth	0
+brushAgatha	prop	Look	0.25
+brushAgatha	prop	Rig	1
+brushAgatha	prop	AssFX	1
+evidenceBagAgatha	prop	Model	0.25
+evidenceBagAgatha	prop	Cloth	0
+evidenceBagAgatha	prop	Look	0.25
+evidenceBagAgatha	prop	Rig	0
+evidenceBagAgatha	prop	AssFX	0
+torchAgatha	prop	Model	0.5
+torchAgatha	prop	Cloth	0
+torchAgatha	prop	Look	0.25
+torchAgatha	prop	Rig	0
+torchAgatha	prop	AssFX	0
+handcuffs	prop	Model	0.5
+handcuffs	prop	Cloth	0
+handcuffs	prop	Look	0.25
+handcuffs	prop	Rig	1
+handcuffs	prop	AssFX	0
+prisonChains	prop	Model	0.5
+prisonChains	prop	Cloth	0
+prisonChains	prop	Look	0.25
+prisonChains	prop	Rig	1
+prisonChains	prop	AssFX	0
+torchGaute 	prop	Model	0.25
+torchGaute 	prop	Cloth	0
+torchGaute 	prop	Look	0.25
+torchGaute 	prop	Rig	0
+torchGaute 	prop	AssFX	0
+scarfAgatha	prop	Model	1
+scarfAgatha	prop	Cloth	0
+scarfAgatha	prop	Look	0.25
+scarfAgatha	prop	Rig	1
+scarfAgatha	prop	AssFX	0
+ceilingFan	prop	Model	0.25
+ceilingFan	prop	Cloth	0
+ceilingFan	prop	Look	0.25
+ceilingFan	prop	Rig	0.5
+ceilingFan	prop	AssFX	0
+hairRabbit	prop	Model	0.25
+hairRabbit	prop	Cloth	0
+hairRabbit	prop	Look	0.25
+hairRabbit	prop	Rig	0
+hairRabbit	prop	AssFX	0
+tweezers	prop	Model	0.25
+tweezers	prop	Cloth	0
+tweezers	prop	Look	0.25
+tweezers	prop	Rig	0.25
+tweezers	prop	AssFX	0
+evidenceBagGaute	prop	Model	0.25
+evidenceBagGaute	prop	Cloth	0
+evidenceBagGaute	prop	Look	0.25
+evidenceBagGaute	prop	Rig	0.25
+evidenceBagGaute	prop	AssFX	0
+keysHandcuffs	prop	Model	0.25
+keysHandcuffs	prop	Cloth	0
+keysHandcuffs	prop	Look	0.25
+keysHandcuffs	prop	Rig	0.25
+keysHandcuffs	prop	AssFX	0
+spade	prop	Model	0.25
+spade	prop	Cloth	0
+spade	prop	Look	0.25
+spade	prop	Rig	0.25
+spade	prop	AssFX	0
+leafA	setdress	Model	1
+leafA	setdress	Cloth	0
+leafA	setdress	Look	1
+leafA	setdress	Rig	0
+leafA	setdress	AssFX	0
+leafB	setdress	Model
+leafB	setdress	Cloth
+leafB	setdress	Look
+leafB	setdress	Rig
+leafB	setdress	AssFX
+leafC	setdress	Model
+leafC	setdress	Cloth
+leafC	setdress	Look
+leafC	setdress	Rig
+leafC	setdress	AssFX
+pinetreeA	setdress	Model	4
+pinetreeA	setdress	Cloth	0
+pinetreeA	setdress	Look	2
+pinetreeA	setdress	Rig	0
+pinetreeA	setdress	AssFX	0
+pinetreeB	setdress	Model
+pinetreeB	setdress	Cloth
+pinetreeB	setdress	Look
+pinetreeB	setdress	Rig
+pinetreeB	setdress	AssFX
+pinetreeC	setdress	Model
+pinetreeC	setdress	Cloth
+pinetreeC	setdress	Look
+pinetreeC	setdress	Rig
+pinetreeC	setdress	AssFX
+birchA	setdress	Model	4
+birchA	setdress	Cloth	0
+birchA	setdress	Look	2
+birchA	setdress	Rig	0
+birchA	setdress	AssFX	0
+birchB	setdress	Model
+birchB	setdress	Cloth
+birchB	setdress	Look
+birchB	setdress	Rig
+birchB	setdress	AssFX
+birchC	setdress	Model
+birchC	setdress	Cloth
+birchC	setdress	Look
+birchC	setdress	Rig
+birchC	setdress	AssFX
+birchD	setdress	Model
+birchD	setdress	Cloth
+birchD	setdress	Look
+birchD	setdress	Rig
+birchD	setdress	AssFX
+rockA	setdress	Model	2
+rockA	setdress	Cloth	0
+rockA	setdress	Look	0.5
+rockA	setdress	Rig	0
+rockA	setdress	AssFX	0
+rockB	setdress	Model
+rockB	setdress	Cloth
+rockB	setdress	Look
+rockB	setdress	Rig
+rockB	setdress	AssFX
+rockC	setdress	Model
+rockC	setdress	Cloth
+rockC	setdress	Look
+rockC	setdress	Rig
+rockC	setdress	AssFX
+rockD	setdress	Model
+rockD	setdress	Cloth
+rockD	setdress	Look
+rockD	setdress	Rig
+rockD	setdress	AssFX
+appleTreeA	setdress	Model	3
+appleTreeA	setdress	Cloth	0
+appleTreeA	setdress	Look	2
+appleTreeA	setdress	Rig	0
+appleTreeA	setdress	AssFX	0
+appleTreeB	setdress	Model
+appleTreeB	setdress	Cloth
+appleTreeB	setdress	Look
+appleTreeB	setdress	Rig
+appleTreeB	setdress	AssFX
+appleTreeC	setdress	Model
+appleTreeC	setdress	Cloth
+appleTreeC	setdress	Look
+appleTreeC	setdress	Rig
+appleTreeC	setdress	AssFX
+soil	setdress	Model	1
+soil	setdress	Cloth	0
+soil	setdress	Look	0.25
+soil	setdress	Rig	0
+soil	setdress	AssFX	0
