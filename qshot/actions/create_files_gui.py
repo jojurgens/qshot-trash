@@ -50,15 +50,25 @@ def taskMenu_seqFileFolderCommands(parent):
 
 	if step=='assetsim':
 		qth.makeAction(parent,
-					   "Let's see if this works",
-					   lambda *x: launch_files.assetsim_houdini(entity, parent),
+					   "Open in Houdini Core",
+					   lambda *x: launch_files.assetsim_houdini('houdinicore', entity, parent),
 					   icon = qicons.logos.houdini)
+		qth.makeAction(parent,
+					   "Open in Houdini Fx",
+					   lambda *x: launch_files.assetsim_houdini('houdinifx', entity, parent),
+					   icon = qicons.logos.houdini)
+		parent.addSeparator()
 
 	if step=='cache_anim':
 		qth.makeAction(parent,
-					   "Let's see if this works",
-					   lambda *x: launch_files.cache_usd(entity, parent),
+					   "UsdView: Anim Cache",
+					   lambda *x: launch_files.cache_usd('anim', entity, parent),
 					   icon = qicons.logos.usd)
+		qth.makeAction(parent,
+					   "UsdView: Render Preview",
+					   lambda *x: launch_files.cache_usd('render_preview', entity, parent),
+					   icon = qicons.logos.usd)
+		parent.addSeparator()
 
 	if step not in ('previz', 'layout', 'block', 'anim'):
 		return
