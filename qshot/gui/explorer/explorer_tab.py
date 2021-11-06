@@ -37,7 +37,6 @@ class ExploreTab(tabs.PagePanel):
 			lambda files: self.signal_subtab_to_parent_2019.emit('explorerOpen', {'files': files}))
 
 		self.mainLayout.addWidget(self.content)
-		#self.mainLayout.addWidget(QtGui.QPushButton('tiss'))
 		loggers.timing('Build', 'EntTab built ExploreTab'+_x, tm)
 
 		if ex._CONTEXT_LABEL:

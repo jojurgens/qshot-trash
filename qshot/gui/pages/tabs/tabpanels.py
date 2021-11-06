@@ -301,11 +301,11 @@ class LinkedTasksTab(PagePanel):
 
 			elif data['link_type'] == 'Asset':
 				link_id = data['asset_id'] or -1
-				result = api._gui_find('Task', ['asset_id', 'is', link_id])
+				result = rd.find_tasks([['asset_id','is', link_id]])
 
 			elif data['link_type'] == 'Shot':
 				link_id = data['shot_id'] or -1
-				result = api._gui_find('Task', ['shot_id', 'is', link_id])
+				result = rd.find_tasks([['shot_id','is', link_id]])
 
 		elif page_type=='Asset':
 			result = rd.find_tasks([['asset_id','is',ids]])
