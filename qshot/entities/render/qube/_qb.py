@@ -5,7 +5,7 @@ try:
 except ImportError:
 	import sys as _sys
 	import os as _os
-	_sys.path.insert(0, r'C:\Program Files\pfx\qube\api\python')
+	_sys.path.insert(0, r'S:\pipeline\qscripts\vendor3\python')
 
 	try:
 		from qb import *

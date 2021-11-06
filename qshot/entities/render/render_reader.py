@@ -5,9 +5,11 @@ def get_jobinfo(job_ids):
 	##from qshot.entities.render.qube._qb import ENABLE_QUBE
 	##if not ENABLE_QUBE:
 	##	return
-
-	import qshot.entities.render.qube.extract_jobinfo as extract_jobinfo
-	info = extract_jobinfo.main(job_ids)
+	try:
+		import qshot.entities.render.qube.extract_jobinfo as extract_jobinfo
+		info = extract_jobinfo.main(job_ids)
+	except:
+		info = None
 	if not info:
 		return dict((k,'') for k in ('html','sourcepath','destpath'))
 

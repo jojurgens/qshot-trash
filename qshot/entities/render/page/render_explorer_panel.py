@@ -4,28 +4,47 @@ import qshot.qt.widgets.stateful
 import qshot.gui.explorer.explorer_widget as explorer_widget
 import qshot.entities.render.render_reader as render_reader
 from qshot import loggers as loggers
+import qshot.gui.pages.tabs as tabs
 
 
-class RenderExplorerPanel(qshot.qt.widgets.stateful.StatefulFrame):
+class RenderExplorerPanel(tabs.PagePanel):
 	_widget_namex = 'RenderExplorer'
 	_log = loggers.getLogger(__name__+'.RenderExplorerPanel')
 
-	def __init__(self, parent, SUBTAB_ARGS):
-		self._log.debug('')
-		self._WIDGETNAMEX = SUBTAB_ARGS['name']+'/RenderExplorer'
-		super(RenderExplorerPanel, self).__init__(parent)
+##	def __init__(self, parent, SUBTAB_ARGS, **se):
+##		self._log.debug('')
+##		self._WIDGETNAMEX = SUBTAB_ARGS['name']+'/RenderExplorer'
+##		super(RenderExplorerPanel, self).__init__(parent)
+##
+##		layout = QtGui.QVBoxLayout(self)
+##		layout.setMargin(0)
+##		self.setLayout(layout)
+##
+##		self.content = RenderExplorerWidget(self, SUBTAB_ARGS=SUBTAB_ARGS,
+##		                                    objectName = self._WIDGETNAMEX+'/RenderExplorerWidget')
+##		layout.addWidget(self.content)
 
-		layout = QtGui.QVBoxLayout(self)
-		layout.setMargin(0)
-		self.setLayout(layout)
+	def buildPanel(self):
+		# Same as default method, except we have a different browser widget
+		self._qtw = {}
 
-		self.content = RenderExplorerWidget(self, SUBTAB_ARGS=SUBTAB_ARGS,
-		                                    objectName = self._WIDGETNAMEX+'/RenderExplorerWidget')
-		layout.addWidget(self.content)
+		self.mainLayout = QtGui.QVBoxLayout(self)
+		self.mainLayout.setMargin(0)
+		self.setLayout(self.mainLayout)
 
-	def load(self, data):
+		self.content = RenderExplorerWidget(self, self.app18,
+											SUBTAB_ARGS=self.trf_parentPageConfig,
+											objectName=self.objectName()+'/RenderExplorerWidget')
+		self.content.signal_subtab_to_parent_2019.connect(
+		    lambda *x: self.signal_subtab_to_parent_2019.emit(*x))
+		self.content.explorerOpen.connect(
+			lambda files: self.signal_subtab_to_parent_2019.emit('explorerOpen', {'files': files}))
+
+		self.mainLayout.addWidget(self.content)
+
+	def loadPanel(self, parentPageData, **swallow):
 		#what = [self.toolbar.buttons[k] for k in ('sourcefile','ass','output') if self.toolbar.buttons[k].isChecked()]
-		self.content.set_shitfucker('', '', data)
+		self.content.set_shitfucker('', '', parentPageData)
 
 	def clear(self):
 		self.content.hide_widgets()
@@ -58,7 +77,5 @@ class RenderExplorerWidget(explorer_widget.ExplorerWidget):
 		[butt.setVisible(True) for butt in butts]
 		if not any([b.isChecked() for b in butts]):
 			self.toolbar.buttons['output'].setChecked(True)
-		self.toolbar.dev_checkBox.setVisible(False)
-		self.toolbar.dev_checkBox.setText('')
 
 
