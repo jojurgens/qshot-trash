@@ -413,8 +413,12 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 
 	def showAppMessage(self, level, title, message):
 		self._log.debug('emit appCommand %s' % c.signal_showAppMessage)
-		self.appCommand.emit(c.signal_showAppMessage,
-		                     {'level': level, 'title':title, 'message': message})
+		args = {'title':title, 'message': message}
+		if level=='popup':
+			args['what'] = 'popup' # hack, obviously
+		else:
+			args['level'] = level
+		self.appCommand.emit(c.signal_showAppMessage, args)
 
 	def load_url(self, url):
 		self._log.debug(url)
