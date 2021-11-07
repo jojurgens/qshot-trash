@@ -12,7 +12,15 @@
 # pylint: disable=R0201
 
 # Standard library imports
-from __future__ import with_statement
+from __future__ import with_statement, absolute_import
+if __name__=='__main__':
+    # Guido and his goddamn absolute imports
+    import sys
+    sys.path.append('../')
+    import _demos.explorer
+    _demos.explorer.test(True)
+    sys.exit(0)
+    
 import os
 import os.path as osp
 import re
@@ -22,24 +30,37 @@ import sys
 import mimetypes as mime
 
 # Third party imports
-from qtpy.compat import getsavefilename, getexistingdirectory
-from qtpy.QtCore import (QDir, QFileInfo, QMimeData, QSize,
-                         QSortFilterProxyModel, Qt, QTimer, QUrl,
-                         Signal, Slot)
-from qtpy.QtGui import QDrag
-from qtpy.QtWidgets import (QFileSystemModel, QHBoxLayout, QFileIconProvider,
+#from qtpy.compat import getsavefilename, getexistingdirectory
+from .explorer_lib import getsavefilename, getexistingdirectory
+from qshot.qt.QtCore import (QDir, QFileInfo, QMimeData, QSize,
+                             Qt, QTimer, QUrl,
+                             Signal, Slot)
+from qshot.qt.QtGui import QDrag
+from qshot.qt.QtGui import (QFileSystemModel, QHBoxLayout, QFileIconProvider,
                             QInputDialog, QLabel, QLineEdit, QMenu,
                             QMessageBox, QToolButton, QTreeView, QVBoxLayout,
-                            QWidget)
+                            QWidget, QApplication, QSortFilterProxyModel)
 # Local imports
-from spyder.config.base import _, get_home_dir
-from spyder.py3compat import (str_lower, to_binary_string,
-                              to_text_string)
-from spyder.utils import icon_manager as ima
-from spyder.utils import encoding, misc, programs, vcs
-from spyder.utils.qthelpers import (add_actions, create_action, file_uri,
-                                    create_plugin_layout)
-from spyder.utils.misc import getcwd_or_home
+#from spyder.config.base import _, get_home_dir
+from .explorer_lib import _, get_home_dir
+
+#from spyder.py3compat import (str_lower, to_binary_string,
+#                              to_text_string)
+from .explorer_lib import (str_lower, to_binary_string,
+                                            to_text_string)
+
+#from spyder.utils import icon_manager as ima
+from . import icon_manager as ima
+
+#from spyder.utils import encoding, misc, programs, vcs
+from .explorer_lib import encoding, misc, programs, vcs
+
+#from spyder.utils.qthelpers import (add_actions, create_action, file_uri,
+#                                    create_plugin_layout)
+from .explorer_lib import (add_actions, create_action, file_uri,
+                                            create_plugin_layout)
+#from spyder.utils.misc import getcwd_or_home
+getcwd_or_home = misc.getcwd_or_home
 
 try:
     from nbconvert import PythonExporter as nbexporter
@@ -271,9 +292,13 @@ class DirView(QTreeView):
         self.common_actions = self.setup_common_actions()
 
     def reset_icon_provider(self):
-        """Reset file system model icon provider
-        The purpose of this is to refresh files/directories icons"""
-        self.fsmodel.setIconProvider(IconProvider(self))
+        """
+        Disabled Spyder's custom icons for files and folders. 
+        The original Qt QFileSystemModel uses native icons, which is 
+        much more useful.
+        """
+        #self.fsmodel.setIconProvider(IconProvider(self))
+        pass
         
     #---- Context menu
     def setup_common_actions(self):
@@ -1256,75 +1281,3 @@ class ExplorerWidget(QWidget):
                     widget.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
                 else:
                     widget.setToolButtonStyle(Qt.ToolButtonIconOnly)
-
-
-#==============================================================================
-# Tests
-#==============================================================================
-class FileExplorerTest(QWidget):
-    def __init__(self):
-        QWidget.__init__(self)
-        vlayout = QVBoxLayout()
-        self.setLayout(vlayout)
-        self.explorer = ExplorerWidget(self, show_cd_only=None)
-        vlayout.addWidget(self.explorer)
-        
-        hlayout1 = QHBoxLayout()
-        vlayout.addLayout(hlayout1)
-        label = QLabel("<b>Open file:</b>")
-        label.setAlignment(Qt.AlignRight)
-        hlayout1.addWidget(label)
-        self.label1 = QLabel()
-        hlayout1.addWidget(self.label1)
-        self.explorer.sig_open_file.connect(self.label1.setText)
-        
-        hlayout2 = QHBoxLayout()
-        vlayout.addLayout(hlayout2)
-        label = QLabel("<b>Open dir:</b>")
-        label.setAlignment(Qt.AlignRight)
-        hlayout2.addWidget(label)
-        self.label2 = QLabel()
-        hlayout2.addWidget(self.label2)
-        self.explorer.open_dir.connect(self.label2.setText)
-        
-        hlayout3 = QHBoxLayout()
-        vlayout.addLayout(hlayout3)
-        label = QLabel("<b>Option changed:</b>")
-        label.setAlignment(Qt.AlignRight)
-        hlayout3.addWidget(label)
-        self.label3 = QLabel()
-        hlayout3.addWidget(self.label3)
-        self.explorer.sig_option_changed.connect(
-           lambda x, y: self.label3.setText('option_changed: %r, %r' % (x, y)))
-        self.explorer.open_dir.connect(
-                                lambda: self.explorer.treewidget.refresh('..'))
-
-
-class ProjectExplorerTest(QWidget):
-    def __init__(self, parent=None):
-        QWidget.__init__(self, parent)
-        vlayout = QVBoxLayout()
-        self.setLayout(vlayout)
-        self.treewidget = FilteredDirView(self)
-        self.treewidget.setup_view()
-        self.treewidget.set_root_path(osp.dirname(osp.abspath(__file__)))
-        self.treewidget.set_folder_names(['variableexplorer'])
-        self.treewidget.setup_project_view()
-        vlayout.addWidget(self.treewidget)
-
-
-def test(file_explorer):
-    from spyder.utils.qthelpers import qapplication
-    app = qapplication()
-    if file_explorer:
-        test = FileExplorerTest()
-    else:
-        test = ProjectExplorerTest()
-    test.resize(640, 480)
-    test.show()
-    app.exec_()
-
-
-if __name__ == "__main__":
-    test(file_explorer=True)
-    test(file_explorer=False)
