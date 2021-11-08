@@ -95,13 +95,12 @@ if 1:
 			filters = {}
 		filters = filters or {}
 
-		##if project == 'Qvisten': # hack
-		##	project = 'All'
-
 		if isinstance(project, basestring):
 			projectname = project
-		else:
+		elif project:
 			projectname = project['code']
+		else:
+			projectname = ''
 
 		# SHOT
 		if entity_type=='Shot':
@@ -142,12 +141,10 @@ if 1:
 
 		# ASSETFILE
 		elif entity_type=='Take':
-			raise Exception('NEW STYLE FUCKMONKEY')
+			raise Exception('Take must be read elsewere')
 
 		# VERSION
 		elif entity_type=='Version':
-			# 2015-12-28 - pray that we dont need projectname, cause Task page
-			# doesn't have it - project=projectname,
 			if 'project' not in filters:
 				filters['project'] = project
 			result = read3.READ_find_versions(filters, query_name=query_name)
@@ -195,7 +192,15 @@ if 1:
 				args['project'] = projectname # dbconfig
 
 			result = api._gui_find(entity_type, filters, **args)
-
+			if entity_type=='TaskWork':
+				import qshot.gui.readers as rd
+				for tw in result:
+					rd._extract_taskwork_metadata(tw)
+			elif entity_type=='Qa_hours':
+				for row in result:
+					for k in ('activity_label', 'activity_name'):
+						if row[k]:
+							row[k] = row[k].capitalize()
 		return result
 
 def get_fmhours_normalized(filters):
@@ -280,6 +285,7 @@ def get_seqnames(project, task_status='',
 		                          query_name = 'q::reader.get_seqnames (task_query)')
 		tasks = dict((t['sequence_id'],t['status']) for t in tasks)
 		for q in seqs:
+			q['seq_status'] = q['status']
 			q['status'] = tasks.get(q['id'])
 
 	if order_by == 'status':
@@ -295,7 +301,9 @@ def get_seqnames(project, task_status='',
 
 	for q in seqs:
 		q['entity_type'] = 'Sequence'
-		if not q['status']:
+		if q.get('seq_status')=='omt' and q['status'] in (None, '', 'wth'):
+			q['status'] = 'omt'
+		elif not q['status']:
 			q['status'] = 'wtg'
 		#q['project'] = project
 	return seqs

@@ -57,7 +57,7 @@ del(_startup, DatabaseConfig)
 import time as _time
 _tm = _time.time()
 
-_QGRID = 2# 3 if 'dev' in __file__ else 2
+_QGRID = 2 #if 'dev' in __file__ else 2
 REVIEW = False
 _SLATES = True
 _QGRID_ENTITY = True
@@ -67,13 +67,13 @@ RELX = '_' # backwards compatibility stupidity
 _RELX = '_' # backwards compatibility stupidity
 QCLOCK_HACK = True
 _FILTER_ARG_REACTOR = False
-_PLAYLIST  = False # 'dev' in __file__
-_QUICKPLAY = False # 'dev' in __file__
+_PLAYLIST  = True # 'dev' in __file__
+_QUICKPLAY = True # 'dev' in __file__
 
 # Some tables have a column named 'entity_type', which tells us what
 # entity type a Versioon is linked to, for example. That's silly, since
 # entity_type is suppsoed to tell us what type the given entuty is. So we
-# will replacve all of these coolumns with one nameds link_type., bbut tat
+# will replace all of these coolumns with one nameds link_type., bbut tat
 # will take a while
 _LINKTYPE = 'entity_type'
 
@@ -258,8 +258,9 @@ class Command(object):
 		stack = format_traceback(exception)
 
 		import qshot.sm.qtake.window as crui
-		crui.AngryBobby(self.parent, 'Fail fail fail',
-				        message, more_text='\n'.join(stack))
+		from qshot.lib.qdebug.widgets import TracebackDialog
+		TracebackDialog(self.parent, 'Fail fail fail',
+						message, more_text='\n'.join(stack))
 		self.raise_exception(exception)
 
 	def registerGuiToMainWindow(self, what, gui):

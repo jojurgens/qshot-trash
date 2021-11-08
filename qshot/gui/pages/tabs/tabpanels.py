@@ -1,5 +1,5 @@
 from __future__ import print_function
-import os, time
+import time
 import warnings
 
 from qshot import Path, api
@@ -10,9 +10,9 @@ import qshot.icons2 as qicons
 import qshot.qt.widgets.stateful
 import qshot.config.projects as config_projects
 from qshot import loggers
+import qshot.gui.readers as rd
 
 from circlejerk import *
-from circlejerk import _SPLITTABWIDGET, _GALLERY
 from tabpanel import PagePanel
 
 
@@ -49,7 +49,6 @@ class NoteTab(PagePanel):
 								emit_selection_changed=True)
 
 			noteWidget.signal_note_saved.connect(request_reload)
-			noteWidget.noteGrid.HACK_SHOW_CLOSED_NOTES = True
 			noteWidget.signal_note_closed.connect(request_reload)
 			noteWidget.signal_note_opened.connect(request_reload)
 
@@ -302,48 +301,55 @@ class LinkedTasksTab(PagePanel):
 
 			elif data['link_type'] == 'Asset':
 				link_id = data['asset_id'] or -1
-				result = api._gui_find('Task', ['asset_id', 'is', link_id])
+				result = rd.find_tasks([['asset_id','is', link_id]])
 
 			elif data['link_type'] == 'Shot':
 				link_id = data['shot_id'] or -1
-				result = api._gui_find('Task', ['shot_id', 'is', link_id])
+				result = rd.find_tasks([['shot_id','is', link_id]])
 
 		elif page_type=='Asset':
-			result = api._gui_find('Task', ['asset_id','is',ids])
+			result = rd.find_tasks([['asset_id','is',ids]])
 
 		elif page_type=='Shot':
-			#result = api._gui_find('Task', ['shot_id','is',ids])
-			import qshot.gui.readers as rd
 			result = rd.find_tasks([['shot_id','is',ids]])
 
-		elif page_type=='Sequence': # 2.6.7 seq shottask tab
-			from qshot.sql.model import Task
-			import qshot.sql.helpers as sqh
-			seq_ids  = [e['id'] for e in data]
-			shot_ids = sqh._sq_exe('SELECT id from Shot WHERE sequence_id IN (%s)' % ','.join(map(str, seq_ids)))
-			shot_ids  = [e['id'] for e in shot_ids]
+		elif page_type=='User':
+			result = rd.find_tasks([['usernames', 'is', data[0]['shortname']],
+			                        ['status', 'is', ('ip', 'apr', 'view', 'rev',
+			                                          'rej', 'tchk', 'tfix')]])
 
-			query = Task.query().filter(Task.shot_id.in_(shot_ids))
-			query = sqh.format_query(query)
-			records = sqh._sq_exe(query)
+		# linked shot tasks on seq page
+		#elif page_type=='Sequence': # 2.6.7 seq shottask tab
+		#	from qshot.sql.model import Task
+		#	import qshot.sql.helpers as sqh
+		#	seq_ids  = [e['id'] for e in data]
+		#	shot_ids = sqh._sq_exe('SELECT id from Shot WHERE sequence_id IN (%s)' % ','.join(map(str, seq_ids)))
+		#	shot_ids  = [e['id'] for e in shot_ids]
+        #
+		#	query = Task.query().filter(Task.shot_id.in_(shot_ids))
+		#	query = sqh.format_query(query)
+		#	records = sqh._sq_exe(query)
+        #
+		#	for record in records:
+		#		record['entity_type'] = 'Task'
 
-			for record in records:
-				record['entity_type'] = 'Task'
+		elif page_type=='Sequence':
+			result = rd.find_tasks([['sequence_id','is',ids]])
 
 		elif page_type=='Task':
 			asset_ids = [e['asset_id'] for e in data if e['asset_id']]
 			shot_ids = [e['shot_id'] for e in data if e['shot_id']]
 
 			if asset_ids and shot_ids:
-				result = api._gui_find('Task', {'conditions':  [['shot_id','is',shot_ids],
-				                                            ['asset_id','is',asset_ids]],
-				                                'operator': 'or'})
+				result = rd.find_tasks({'conditions': [['shot_id','is',shot_ids],
+				                                       ['asset_id','is',asset_ids]],
+				                        'operator': 'or'})
 
 			elif asset_ids:
-				result = api._gui_find('Task', ['asset_id','is',asset_ids])
+				result = rd.find_tasks([['asset_id','is',asset_ids]])
 
 			elif shot_ids:
-				result = api._gui_find('Task', ['shot_id','is',shot_ids])
+				result = rd.find_tasks([['asset_id','is',shot_ids]])
 
 		elif page_type=='Movie':
 			shot_ids = list(set([x['shot_id'] for x in data]))
@@ -359,17 +365,28 @@ class LinkedTasksTab(PagePanel):
 
 		if not result:#.execute(True):
 			self.content.clear()
-			return
-		result.sort_by(['link','step'], in_place=True)
-		self.content.pageGrid.LOADER.fillGrid(result, caller='LinkedTasksTab.load')
+		else:
+			result.sort_by(['link','step'], in_place=True)
+			self.content.pageGrid.LOADER.fillGrid(result, caller='LinkedTasksTab.load')
 
 
 class TaskWorkTab(PagePanel):
 	__debug = loggers.getLogger(__name__+'.LinkedTasks').debug
 
 	def loadPanel(self, parentPageData, secretArg=''):
-		data = api._gui_find('TaskWork', [['task_id', 'is', parentPageData[0]['id']]])
-		self.content.pageGrid.LOADER.fillGrid(data, caller='TaskWorkTab.load')
+		match_column = 'task_id'
+		ids = parentPageData[0]['id']
+		if parentPageData[0]['entity_type']=='User':
+			match_column = 'user_id'
+		elif parentPageData[0]['entity_type']!='Task':
+			# Need relational filter here
+			ids = [t['id'] for t in parentPageData[0].get(qshot.RELX+'tasks', [])]
+
+		if ids:
+			data = api._gui_find('TaskWork', [[match_column, 'is', ids]])
+			self.content.pageGrid.LOADER.fillGrid(data, caller='TaskWorkTab.load')
+		else:
+			self.content._clearPage()
 
 	def _pageArgs(self):
 		args = super(TaskWorkTab, self)._pageArgs()

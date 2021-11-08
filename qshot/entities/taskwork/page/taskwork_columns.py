@@ -24,9 +24,12 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    ('project_id',   '',     'int',      False,   {'hidden': True}),
 		    ('task_id',      '',     'int',      False,   {'hidden': True}),
 		    ('fm',           '',     'int',      False,   {'hidden': True}),
+			('asset_id',     '',     'int',      False,   {'hidden': True}),
+			('asset_type',   '',     'str',      False,   {'hidden': True}),
+			('task_status',  '',     'str',      False,   {'hidden': True}),
 		    ('status', 'Sync Status','str',      True,    qclock),
 		    ('comment',      '',     'str',      True,    {'singleClick': True}),
-		    ('_metadata',    '',     'str',      False,   {'hidden': qclock,
+		    ('_metadata',    '',     'str',      False,   {'hidden': True,
 														   'html': True,
 														   'showCellTooltip': True, # broken?
 														   'dataSetter': self.metadata_dataSetter}),

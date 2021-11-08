@@ -288,10 +288,10 @@ class NoteSummaryDelegate(NoteIconDelegate):
 		elif rowdata['step']:
 			subject = rowdata['step'].capitalize()
 
-		if 'SEQNOTE_ON_SHOTS' in rowdata:
-			subject = '%s: %s' % (rowdata['SEQNOTE_ON_SHOTS'], subject)
-		elif 'SHOTNOTE_ON_SEQ' in rowdata:
-			subject = '%s: %s' % (rowdata['link_code'], subject)
+		if 'SEQNOTE_ON_SHOTS_HACK_2021' in rowdata:
+			subject = '%s: %s' % (rowdata['SEQNOTE_ON_SHOTS_HACK_2021'], subject)
+		elif 'SHOTNOTE_ON_SEQ_HACK_2021' in rowdata:
+			subject = '%s: %s' % (rowdata['SHOTNOTE_ON_SEQ_HACK_2021'], subject)
 
 		rightTextOffset = self.subjectFontMetrics.width(rowdata['author'])
 		rightTextStart = r-rightTextOffset-rightIconOffset

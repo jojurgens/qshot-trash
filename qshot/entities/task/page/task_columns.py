@@ -135,7 +135,7 @@ class TaskStepColumn(qgrid_columns.Column):
 		if step not in steps:
 			self._steps[step] = {
 				'value': step,
-				'display': step.capitalize(),
+				'display': step.capitalize() if step else '',
 				'sort': 'zzzZZZzzz',
 				'groupSort': 'zzzZZZzzz',
 				'pixmap': None,
@@ -339,7 +339,8 @@ class TaskUserColumn(qgrid_columns.Column):
 	}
 
 def roundedFloatSetter(itemX, rowObjectX, colConfigX, rowDataX):
-	value = rowDataX[colConfigX.code]
+	col = colConfigX.code
+	value = rowDataX[col]
 	value_display = '' if value in ('', None, 0) else '{:.2f}'.format(value)
 	entry = {
 		'value':   value,

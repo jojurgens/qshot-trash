@@ -1,7 +1,7 @@
 from __future__ import print_function
 import sys, time
 import socket
-sys.path.append(r'C:\qvisten_pipeline\qshot_testing\qshot-3')
+sys.path.append(r'C:\qvisten_pipeline\qshot\qshot-master')
 import MySQLdb
 import MySQLdb.cursors
 import qshot
@@ -72,23 +72,21 @@ if __name__=='__main__':
 	import argparse
 	parser = argparse.ArgumentParser()
 	parser.add_argument('-instakill', default=False)
-	#parser.add_argument('-repeat', default=0)
 	args = parser.parse_args()
-	#args.repeat = int(args.repeat)
+
+	if not args.instakill:
+		instant_death = raw_input('Enter 666 if you want to kill ALL database'
+								  '\nconnections from ALL machines IMMEDIATELY.\n'
+								  'Press Enter to continue...')
+		if instant_death== '666':
+			args.instakill = True
+
 	if args.instakill:
-		#while 1:
 		hosts, count = get_connections()
 		kill(hosts, count, my_machine=True, instakill=True)
-		#if args.repeat:
-		#	time.sleep(args.repeat)
-		#else:
 		time.sleep(2)
-		#inp = raw_input('Done. Press Enter to run again.'
-		#                ' To repeat this every n second, enter a number and press Enter\n')
-		#if inp.isdigit():
-		#	args.repeat = int(inp)
+		kill(hosts, count, my_machine=True, instakill=True)
 	else:
-		hosts, count = get_connections()
 		while 1:
 			hosts, count = get_connections()
 			kill(hosts, count, my_machine=True)

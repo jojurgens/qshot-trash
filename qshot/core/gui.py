@@ -171,7 +171,7 @@ class Gui(object):
 				self.app.registry.things['popupThing'].deleteLater()
 
 	def showPopupThing(self, message, timeout=4000, parent=None,
-	                   underMouse=False, point=None, dev=False,
+	                   underMouse=False, aboveMouse=False, point=None, dev=False,
 	                   closable=False, undoable=False, undo_callback=None):
 		# Moved from Qshot MainWindow
 		##self._log.debug('')
@@ -183,7 +183,7 @@ class Gui(object):
 			# just keep popup hidden
 			return None
 		if dev and not qshot.DEV:
-			return # huh?
+			qshot.RAISE_HELL('huh?')
 
 		if timeout<100:
 			warnings.warn('popup timeout is in microseconds')
@@ -198,7 +198,7 @@ class Gui(object):
 			if closable:
 				message += '<a href="X"><img src=":/icons/close.png"></a>'
 
-		if underMouse or point not in (None,False):
+		if (underMouse or aboveMouse) or point not in (None,False):
 			parent = parent or window
 			popup = pop.PopupMessageWidget(parent)
 			popup.showMessage(message, timeout=timeout)
@@ -206,7 +206,7 @@ class Gui(object):
 				point = parent.mapFromGlobal(point)
 				popup.updatePosition(point=point)
 			else:
-				popup.updatePosition(underMouse=True)
+				popup.updatePosition(underMouse=underMouse, aboveMouse=aboveMouse)
 			self.app.registry.things['popupThing'] = popup
 
 		else:

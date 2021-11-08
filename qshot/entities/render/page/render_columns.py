@@ -8,13 +8,14 @@ import qshot.qgrid as qgrid
 import qshot.icons2 as qicons
 import qshot.qgrid.columns as qgrid_columns
 import qshot.qgrid.formatters as qgrid_formatters
+import qshot.qgrid.delegates as qgrid_delegates
 import qshot.gui.columns.icon_columns as icon_columns
 from qshot import loggers
 import qshot.entities.render.page.render_menu as render_menu
 from qshot.entities.render.page import _getRenderTypes, QUBE_ICONS, STATUS_ROWCOLORS
 
 
-class QubeStatusDelegate(qgrid.BaseDelegate):
+class QubeStatusDelegate(qgrid_delegates.BaseDelegate):
 	def __init__(self, *args, **kwargs):
 		super(QubeStatusDelegate, self).__init__(*args, **kwargs)
 		self._icons = QUBE_ICONS
@@ -67,13 +68,13 @@ class QubeStatusDelegate(qgrid.BaseDelegate):
 
 
 
-class QubeTextDelegate(qgrid.BaseDelegate):
+class QubeTextDelegate(qgrid_delegates.BaseDelegate):
 
 	def getColors2019(self, painter, option, index, columnConfig,
 	                  itemX=None, colConfigX=None, rowDataX=None, cellDataX=None):
 		args = locals().copy(); args.pop('self')
 		fontColor, backgroundColor = \
-		    qgrid.BaseDelegate.getColors2019(self, **args)
+		    qgrid_delegates.BaseDelegate.getColors2019(self, **args)
 
 		colname = columnConfig.code
 		customBgColor = False

@@ -68,8 +68,7 @@ class TaskFilterBox(QtGui.QFrame):
 	            }]
 
 	def __init__(self, parent, what, lazy=False, height=None,
-		         values=None, show_count=False, APPX=None,
-		         _debug_printing=False):
+		         values=None, APPX=None, _debug_printing=False):
 		super(TaskFilterBox, self).__init__(parent)
 		self._log.nag('')
 
@@ -90,7 +89,6 @@ class TaskFilterBox(QtGui.QFrame):
 		self.values = values
 		self.dirty = False
 		self.what = what
-		self.show_count = show_count
 
 		if height:
 			self.setMinimumHeight(height)

@@ -209,6 +209,8 @@ if __name__=='__main__':
 	gui.resize(1500, 1000)
 	gui.move(100, 100)
 	appx.show()
+	from qshot.qt.style import applyStyle
+	applyStyle()
 	splashcreen.hide()
 
 	qapp = QtGui.QApplication.instance()

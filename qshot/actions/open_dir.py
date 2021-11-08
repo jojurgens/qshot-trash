@@ -12,6 +12,8 @@ def open_dir(app, window, page, entities, selected_task_step=''): # app/gui depe
 	import qshot
 
 	entity_type = api.get_entity_type(entities)
+	if entity_type=='Version':
+		qshot.RAISE_HELL('This is just soooo deprecated')
 	paths = []
 
 	if entity_type in ('Shot', 'Version','Cut'):
@@ -66,7 +68,6 @@ def open_dir(app, window, page, entities, selected_task_step=''): # app/gui depe
 				version = e.get('version_latest')
 				if version not in (None, '', 'deferred_load'):
 					paths.append(version_path.get_path(version).parent)
-
 
 	elif (entity_type == 'Asset'
           or entity_type=='Task' and entities[0]['link_type']=='Asset'):
@@ -172,52 +173,3 @@ def open_asset_folders(app, entities, selected_task_step): # @open_dir_2018
 			for f in missing:
 				f.mkdir()
 				f.startfile()
-
-from qshot.qt import QtGui, QtCore, Qt
-import qshot.icons2 as qicons
-class OpenVersionFoldersAction(QtGui.QAction):
-	# Experiment with using actual Qt QActions directly
-	def __init__(self, parent, versions, maxFolders=10, icon=None, movie=None):
-		QtGui.QAction.__init__(self, parent)
-		self._versions = versions
-		self._movie = movie
-		self.setIcon(qicons.folders.folder_imseq.QIcon)
-		self.setText('Open Current Version Folder%s' % ('s' if len(versions) > 1 else ''))
-		# self.setShortcut('Ctrl+Alt+V') Much thrickier than you'd think!
-
-		if (versions in ('deferred_load', [], None)
-			and (isinstance(versions, list) and versions[0]=='deferred_load')):
-			self.setEnabled(False)
-
-		self.triggered.connect(self.execute)
-		self._paths = None
-
-	def execute(self, dryRun=False):
-		if not self._paths:
-			self._paths = _get_version_paths(self._versions)
-			for p in self._paths:
-				p.startfile()
-	##if len(versions)>10 and parent:
-	##	parent.appCommand.emit(C.signal_showAppMessage,
-	##	                       {'level': 'warn',
-	##	                        'message': 'Can\'t open more than 10 folders at a time'})
-	##missing = []
-	##if missing:
-	##	if parent:
-	##		QtGui.QMessageBox.warning(parent, 'Not found', 'Could not find\n' + '\n'.join(missing))
-	##		raise OSError('Could not find' + ', '.join(missing))
-
-
-def _get_version_paths(versions, check_exists=False):
-	if not versions:
-		return []
-	import qshot.projectpaths.version_path as vpath
-
-	paths = []
-	for v in versions:
-		filepath = vpath.extract_path(v)
-		if check_exists and not filepath.exists():
-			continue
-		paths.append(filepath)
-	parentdirs = list(set([p.parent for p in paths]))
-	return parentdirs

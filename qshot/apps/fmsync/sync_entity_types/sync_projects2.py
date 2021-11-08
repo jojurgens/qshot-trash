@@ -22,6 +22,7 @@ if __name__ == '__main__':
 import qshot
 from qshot import api
 import qshot.sql.model as qmodel
+import qshot.apps.fmsync.filemaker as fmdb
 
 import MySQLdb
 import MySQLdb.cursors
@@ -61,10 +62,17 @@ togfolio (440)
 """
 
 def match_projects(connection=None, test=True):
+
+	# qs_synced_projects: dict of Qshot projects where we can find a matching
+	#                     Filemaker project (keyed by Filemaker id)
+	# qs_orphan_projects: list of Qshot projects with no Filemaker id defined
+
 	qs_synced_projects, qs_orphan_projects = _fetch_qs_projects()
+
+	# Get all Qore projects
 	fm_projects = _fetch_fm_projects()
 
-	# Look for fm projects wit  no qs equivalent
+	# Look for fm projects with no qs equivalent
 	fm_orphans, fm_matches = [], []
 	for fprj in fm_projects.values():
 		if fprj['id'] in qs_synced_projects:
@@ -128,6 +136,12 @@ def match_projects(connection=None, test=True):
 
 
 def _fetch_qs_projects():
+	"""
+	Get a dict of Qshot/Filemaker project matches, as well as a list of QShot
+	projects without any FileMaker match. This is done by checking if the
+	``fm`` value (primary key on corresponding project entry in Filemaker/Qore)
+	is set. Dict of matches is keyed by Filemaker id.
+	"""
 	qs_projects = api.find('Project')
 	qs_synced_projects = {}
 	qs_orphan_projects = []
@@ -142,32 +156,35 @@ def _fetch_qs_projects():
 	return qs_synced_projects, qs_orphan_projects
 
 def _fetch_fm_projects():
-	with MySQLdb.connect("10.40.10.1", "qa_filemaker_jo",
-	                     "j0k3RKhy10eEvpfinTE4rqsL", "qa_filemaker",
-	                     cursorclass=MySQLdb.cursors.DictCursor) as cursor:
+	if 1:
+		##with MySQLdb.connect("10.40.10.1", "qa_filemaker_jo",
+	    ##                 "j0k3RKhy10eEvpfinTE4rqsL", "qa_filemaker",
+	    ##                 cursorclass=MySQLdb.cursors.DictCursor) as cursor:
 		# Fetch all FileMaker projects
-		"""
-		# huh... cant get this join to work
-        SELECT p.*, services.services_id, services.projects_id, services.note,
-               empl.nickname AS `lineproducername`
-        FROM qa_projects AS p,
-             qa_projects_join_services AS services
-        LEFT JOIN `qa_employees_safe` AS empl ON empl.id = p.lineproducer
-        WHERE services.projects_id=p.id
-          AND services.services_id=17
-          AND services.status != 'disabled'
-		"""
 		querystr = ("SELECT p.*,"
 					   " services.services_id, services.projects_id, services.note"
 	                   "  FROM qa_projects AS p, qa_projects_join_services AS services"
 	                   "  WHERE services.projects_id=p.id"
 	                   "    AND services.services_id=17"
 	                   "    AND services.status != 'disabled'")
-		cursor.execute(querystr)
-		fm_projects = cursor.fetchall()
+		fm_projects = fmdb.execute_fm_query(querystr) # [p['code'] for p in fm_projects]
 
-		employees = cursor.execute('SELECT id, nickname FROM qa_employees_safe')
-		employees = {e['id']: e for e in cursor.fetchall()}
+		# huh... cant get this join to work:
+		"""
+        # SELECT p.*, services.services_id, services.projects_id, services.note,
+        #        empl.nickname AS `lineproducername`
+        # FROM qa_projects AS p,
+        #      qa_projects_join_services AS services
+        # LEFT JOIN `qa_employees_safe` AS empl ON empl.id = p.lineproducer
+        # WHERE services.projects_id=p.id
+        #   AND services.services_id=17
+        #   AND services.status != 'disabled'
+		"""
+		# No time to figure it out, so just do a separate query to get
+		# the name of the lineproducer for each project
+		employees = fmdb.execute_fm_query('SELECT id, nickname FROM qa_employees_safe')
+		employees = {e['id']: e for e in employees}
+
 		for prj in fm_projects:
 			if prj['lineproducer']:
 				prj['line_producer_name'] =  employees[prj['lineproducer']]['nickname']
@@ -176,6 +193,7 @@ def _fetch_fm_projects():
 
 	return {prj['id']: prj for prj in fm_projects}
 
+"""
 ##			if len(qproj) == 0 and prj['mailgroup']:
 ##				source = "mailgroup"
 ##				mailgroup = prj['mailgroup'].split('@')[0]
@@ -229,6 +247,7 @@ def _fetch_fm_projects():
 ##			print(info)
 ##	#qmodel.Project.commit()
 ##	#connection.close()
-##
+##"""
+
 if __name__ == '__main__':
 	match_projects()

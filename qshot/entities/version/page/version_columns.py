@@ -18,7 +18,7 @@ from qshot import loggers
 DEV = qshot.DEBUGMODE
 LAYERS_CACHE = {}
 
-_EDIT = qshot.USERNAME.lower() in ('carl','arnfinn.moseng','jo.jurgens') # dbconfig
+_EDIT = qshot.USERNAME.lower() in ('arnfinn.moseng','jo.jurgens') # dbconfig
 
 
 def get_layers(parent, option, index):
@@ -114,11 +114,11 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 
 		    ('movie_date',      '',             'datetime', True,     {'wordwrap': True,  'hidden': True, 'columnGroup': 'Files',
 																	   'dataSetter': version_cell.dataSetter_date}),
-		    ('date_proxy',      '',             'datetime',      True,     {'wordwrap': True,  'hidden': True, 'columnGroup': 'Files',
+		    ('date_proxy',      '',             'datetime', True,     {'wordwrap': True,  'hidden': True, 'columnGroup': 'Files',
 																	   'dataSetter': version_cell.dataSetter_date}),
-		    ('date_dnxhd',      '',             'datetime',      True,     {'wordwrap': True,  'hidden': True, 'columnGroup': 'Files',
+		    ('date_dnxhd',      '',             'datetime', True,     {'wordwrap': True,  'hidden': True, 'columnGroup': 'Files',
 																	   'dataSetter': version_cell.dataSetter_date}),
-		    ('date_h264',       '',             'datetime',      True,     {'wordwrap': True,  'hidden': True, 'columnGroup': 'Files',
+		    ('date_h264',       '',             'datetime', True,     {'wordwrap': True,  'hidden': True, 'columnGroup': 'Files',
 																	   'dataSetter': version_cell.dataSetter_date}),
 		    ('has_fullres',     '',             'bool',     True,     {'wordwrap': True,  'hidden': True, 'columnGroup': 'Files'}),
 		    ('has_proxy',       '',             'bool',     True,     {'wordwrap': True,  'hidden': True, 'columnGroup': 'Files'}),
@@ -134,8 +134,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 
 		    ('has_proxy',       'Has Jpg/Png',    'bool',    False,    {'hidden': True, 'columnGroup': 'Files'}),
 		    ('has_fullres',     'Has Exr',        'bool',    False,    {'hidden': True, 'columnGroup': 'Files'}),
-		    ('audio_offset',   '',                'int',    True,     {'wordwrap': True, 'hidden': True}),
-		    ('audio',          '',                'str',    True,     {'wordwrap': True, 'hidden': True}),
+		    ('audio_offset',   '',                'int',    True,     {'hidden': True, 'columnGroup': 'Editorial'}),
+		    ('audio',          '',                'str',    True,     {'wordwrap': True, 'hidden': True, 'columnGroup': 'Editorial'}),
 		   #('path_resolved',  '',                'str',    False,     {'wordwrap': True, 'private': not qshot.DEV,
 		   #                                                            'dataSetter': dataSetter_pathResolved,
 		   #                                                            'columnGroup': 'Paths', 'showCellTooltip': True}),
@@ -155,7 +155,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			('dimensions'        , 'Plb w/h'         , 'str',       False, {'columnGroup': 'Playblast'}),
 			('maya_version'      , 'Plb mayaVersion' , 'float',     False, {'columnGroup': 'Playblast'}),
 			('maya_scene'        , 'Plb mayaScene'   , 'str',       False, {'columnGroup': 'Playblast'}),
-			('version_number'    , ''                , 'int',       True,  {}),
+			('version_number'    , ''                , 'int',       True,  {'hidden': True}),
+			('blast_version'     , ''                , 'int',       True,  {'hidden': True, 'columnGroup': 'Auditing'}),
 		]
 		for col in _columns_config:
 			if isinstance(col, tuple) and col[-1].get('columnGroup')=='Playblast':

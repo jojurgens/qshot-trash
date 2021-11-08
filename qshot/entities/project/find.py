@@ -22,38 +22,26 @@ def find_project(filters, extract=True, return_query=False, count_links=True,
 	expressions = []
 
 	if filters:
-		# TODO: refaactor this to not use expressions
+		# TODO: refactor this to not use expressions
 		if filters.get('conditions'):
 			ids = map(int, filters['conditions']['conditions'][0][2])
 			expressions.append(m.Project.id.in_(ids))
 		if filters.get('location'):
 			l = filters['location'][0]
-			if l == 'YouTube':
-				expressions.append(m.or_(m.Project.youtube != None, m.Project.youtube != ''))
-			elif l == 'Vimeo':
-				expressions.append(m.or_(m.Project.vimeo != None, m.Project.vimeo != ''))
-			elif l == 'Root Path Unknown':
+			if l == 'Root Path Unknown':
 				expressions.append(m.or_(m.Project.path_root==None, m.Project.path_root==''))
 			elif l == 'Online Path Unknown':
 				expressions.append(m.or_(m.Project.path_online==None, m.Project.path_online==''))
 			elif l == 'Movie Path Unknown':
 				expressions.append(m.or_(m.Project.path_movie==None, m.Project.path_movie==''))
 			elif l == 'Root Path Changed':
-				expressions.append(m.Project.path_movie_exists==False)
-			elif l == 'Online Path Changed':
-				expressions.append(m.Project.path_online_exists==False)
-			elif l == 'Offline Path Changed':
-				expressions.append(m.Project.path_offline_exists==False)
+				expressions.append(m.Project.path_root_exists==False)
 			elif l == 'Movie Path Changed':
 				expressions.append(m.Project.path_movie_exists==False)
 			elif l == 'Projects with Movies':
 				expressions.append(m.or_(m.Project.path_movie!=None, m.Project.path_movie!=''))
 			else:
 				expressions.append(m.Project.path_root.like(l+':%'))
-
-#			if filters
-##		if filters['status'] != 'All':
-##			query = query.filter(m.Project.status==filters['status'])
 
 		for k in ('status', 'technique', 'project_type', 'year'):
 			if filters.get(k):

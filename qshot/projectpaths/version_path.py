@@ -1,3 +1,6 @@
+"""
+This code is ugly as sin, but it works (mostly). We'll be replacing all of this with qtemplates soon
+"""
 from __future__ import print_function
 import os, ntpath
 from qshot import Path as _Path
@@ -138,26 +141,28 @@ def movie_path(version, subdir=''):
 def _mov_path_for_entity(entity, check_exists=False, forceHack=False):
 	if isinstance(entity, (list, tuple)):
 		entity = entity[0]
+
 	if forceHack:
 		if entity['entity_type']=='Version':
 			path = ('{projectdir}/movies/shots/{step}/{seq}/dnxhd/{code}.mov'
 					.format(projectdir=entity['project']['path_root'],
-							seq=entity['shotname'].split('_')[0],
-							**entity))
+							seq = entity['shotname'].split('_')[0],
+							step = entity['step'],
+							code = entity['code']))
 		elif entity['entity_type'] == 'PlayItem':
 			path = ('{projectdir}/movies/shots/{step}/{seq}/dnxhd/{code}.mov'
 					.format(projectdir=entity['project']['path_root'],
-							seq=entity['version']['shotname'].split('_')[0],
-							**entity['version']))
-			if not os.path.exists(path):
-				path = path.replace('dnxhd', 'maya')
-			return path
+							seq = entity['version']['shotname'].split('_')[0],
+							step = entity['version']['step'],
+							code = entity['version']['code']))
 		else:
 			path = ('{projectdir}/movies/shots/{step}/{seqname}/dnxhd/{code}.mov'
 					.format(projectdir=entity['project']['path_root'],
 							seqname=entity['seqname'],
 							step=entity['version_latest']['step'],
 							code=entity['version_latest']['code']))
+		if not os.path.exists(path):
+			path = path.replace('dnxhd', 'maya')
 		return _Path(path)
 
 	path = None
@@ -201,6 +206,63 @@ def _mov_is_newer(version):
 			return mov.modified().datetime > newest
 	return True
 
+
+from qshot import Path
+def _ugly_animatic_hack__output_path(shot, version):
+	v = version
+	versionnum = v['code'].split('-v')[-1]
+	if all([x.isdigit() for x in versionnum]) and len(versionnum)==3:
+		versionnum = int(versionnum)+1
+	else:
+		versionnum = 666
+
+	version_code = v['code'].split('-v')[0]
+	fuckme = '_'.join(version_code.split('-')[1:])
+	seqname = shot['seqname']
+	outpath = Path(v['project']['path_root'],
+                   'output/animatic', seqname, 'image_sequence',
+	               ('{fuckme}-v{versionnum:03d}/'
+	                '{seqname}-{fuckme}-v{versionnum:03d}.%05d.jpg').format(**locals()))
+	# N:\kardemommeby\feature\output\anim    \q089.0\shots\q089.0_s001.5\v002\preview\q089.0_s001.5_anim_v002.02001.jpg
+	# N:\kardemommeby\feature\output\animatic\q065.0\shots\q065.0_s000.5\v003\preview\q065.0_s000.5-animatic03-v003.%%05d.jpg
+	return outpath
+
+def _ugly_animatic_hack__output_shot_path(shot, version):
+	v = version
+	versionnum = v['code'].split('-v')[-1]
+	if all([x.isdigit() for x in versionnum]) and len(versionnum)==3:
+		versionnum = int(versionnum)+1
+	else:
+		versionnum = 666
+
+	version_code = v['code'].split('-v')[0]
+	fuckme = '_'.join(version_code.split('-')[1:])
+	seqname = shot['seqname']
+	shotname = shot['code']
+	outpath = Path(v['project']['path_root'],
+                   'output/animatic', seqname, 'shots',
+	               ('{shotname}/{fuckme}-v{versionnum:03d}/preview/'
+	                '{shotname}-{fuckme}-v{versionnum:03d}.%05d.jpg').format(**locals()))
+	# N:\kardemommeby\feature\output\anim    \q089.0\shots\q089.0_s001.5\v002\preview\q089.0_s001.5_anim_v002.02001.jpg
+	# N:\kardemommeby\feature\output\animatic\q065.0\shots\q065.0_s000.5\v003\preview\q065.0_s000.5-animatic03-v003.%%05d.jpg
+	return outpath
+
+def _ugly_mayamov_hack__output_path(shot, version):
+	v = version
+	versionstr = v['code'].split('_v')[-1]
+	if all([x.isdigit() for x in versionstr]) and len(versionstr)==3:
+		versionstr = 'v'+versionstr
+	else:
+		return
+
+	tpl = ('{projectdir}/output/{step}/{seqname}/shots/{shotname}/{versionstr}'
+	       '/preview/{shotname}_{step}_{versionstr}.%05d.jpg')
+	filepath = tpl.format(projectdir = v['project']['path_root'],
+						  versionstr = versionstr,
+						  step = version['step'],
+						  seqname=shot['seqname'],
+						  shotname = shot['code'])
+	return Path(filepath)
 
 if __name__=='__main__':
 	knerten_version = {

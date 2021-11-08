@@ -1,10 +1,13 @@
+from __future__ import absolute_import
+
 from warnings import warn
 import os,sys,time
 import datetime as dt
-import qb
 from qshot import Path
 import qshot.sql.helpers as sqh
-import qube_db as qdb
+
+from . import _qb as qb
+from . import qube_db as qdb
 
 def extract_arnold_info_from_agenda(job, tables=True, in_place=True):
 	"""Extracts data from a job's agenda. For example: ::

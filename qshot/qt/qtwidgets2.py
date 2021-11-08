@@ -64,7 +64,7 @@ class Base(object):
 	_LAYOUTS = []
 	_CURRENT_WIDGET = None
 
-	def __init__(self, objectName='', parentLayout=None, tip='', signals=None, **kwargs):
+	def __init__(self, objectName='', parentLayout=None, tip='', signals=None, extra=None, **kwargs):
 		self._validateArguments()
 		if objectName:
 			self.setObjectName(objectName)
@@ -160,6 +160,10 @@ class Base(object):
 
 		if hasattr(self, 'blockSignals'):
 			self.blockSignals(False)
+
+		if extra:
+			for k, v in extra.items():
+				setattr(self, k, v)
 
 	def __repr__(self):
 		address = str(hex(id(self)).upper().replace('X', 'x'))[0:-1]
@@ -328,7 +332,7 @@ class Combo(QtGui.QComboBox, Base):
 			self.blockSignals(True)
 			for item in items:
 				self.addItem(item)
-		self.blockSignals(False)		
+		self.blockSignals(False)
 
 
 class PushButton(QtGui.QPushButton, Base):

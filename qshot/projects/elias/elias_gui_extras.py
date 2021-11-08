@@ -1,7 +1,7 @@
 from qshot import Path
 import qshot.gui.menus
 import qshot.icons2 as qicons
-
+from qshot import loggers
 
 
 class ShotColumns(object):

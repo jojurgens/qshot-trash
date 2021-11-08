@@ -253,11 +253,11 @@ class EntityTabWidget(__EntityTabWidgetBase):
 				##debugData.update(kwargs)
 				##qshot.config._set_tooltip(tab, debugData, pprint_=True)
 
-			if hasattr(tab, 'signal_subtab_to_parent_2019'):
-				tab.signal_subtab_to_parent_2019.connect(
-					lambda *x: self.signal_subtab_to_parent_2019.emit(*x))
-			else:
-				warnings.warn('%s has no signal_subtab_to_parent_2019')
+			##if hasattr(tab, 'signal_subtab_to_parent_2019'):
+			##	tab.signal_subtab_to_parent_2019.connect(
+			##		lambda *x: self.signal_subtab_to_parent_2019.emit(*x))
+			##else:
+			##	warnings.warn('%s has no signal_subtab_to_parent_2019')
 			self.tabs[tabname] = tab
 			self._log.debug('#837823 Lazy build subtab DONE - %s/%s' % (class_.__name__, tabname))
 			return tab
@@ -309,6 +309,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		if hasattr(tabWidget, 'signal_subtab_to_parent_2019'):
 			tabWidget.signal_subtab_to_parent_2019.connect(
 			    lambda *x: self.signal_subtab_to_parent_2019.emit(*x))
+		##else: qshot.RAISE_HELL('%s has no signal_subtab_to_parent_2019' % tabName)
 
 		# Getting tab to load after build was quite tricky, as we get different
 		# behavior when clicking tab and when resizing parent splitter widget.
@@ -331,9 +332,8 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		tabs = self.visibleTabs()
 		if tabs:
 			return tabs[0].mainShitWidget()
-			#except:
-			#	warnings.warn('SubTqabs found no mainShitWidget')
-			#	return tab
+		else:
+			qshot.RAISE_HELL('SubTabs found no mainShitWidget')
 
 	def clearTabs(self):
 		self._log.nag('')

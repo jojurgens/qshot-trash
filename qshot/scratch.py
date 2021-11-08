@@ -387,10 +387,8 @@ def move_to_server(menu):
 def rv_play(input_string):
 	"""Play command executed inside Rv"""
 	from rv import rvtypes, extra_commands, commands
-	#import wing
-	#wing.Ensure()
-	#print input_string
 	commands.addSource(input_string)
+	commands.setCacheMode(1)
 	commands.play()
 
 THUMBS = {

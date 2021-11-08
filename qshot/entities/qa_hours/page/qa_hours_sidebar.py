@@ -25,29 +25,22 @@ class SideBar(sidebar.SideBar):
 
 		bx18['project_name'] = {
 		    'boxClass': sidebar_box2.ListFilterBox,
-		    'boxTitle': 'project_id',
+		    'boxTitle': 'Project',
 		    'values': self._getColumnValues('project_name'),
-		    'boxSuper': 'ListFilterBox'
-		}
-
-		bx18['category_label'] = {
-		    'boxClass': sidebar_box2.ListFilterBox,
-		    'boxTitle': 'Category',
-		    'values': self._getColumnValues('category_label'),
 		    'boxSuper': 'ListFilterBox'
 		}
 
 		bx18['activity_label'] = {
 		    'boxClass': sidebar_box2.ListFilterBox,
-		    'boxTitle': 'Activity',
+		    'boxTitle': 'Category',
 		    'values': self._getColumnValues('activity_label'),
 		    'boxSuper': 'ListFilterBox'
 		}
 
-		bx18['sheet_month'] = {
+		bx18['activity_name'] = {
 		    'boxClass': sidebar_box2.ListFilterBox,
-		    'boxTitle': 'Month',
-		    'values': map(str, range(1, 13)),
+		    'boxTitle': 'Activity',
+		    'values': self._getColumnValues('activity_name'),
 		    'boxSuper': 'ListFilterBox'
 		}
 		return bx18
@@ -55,3 +48,27 @@ class SideBar(sidebar.SideBar):
 	def _getColumnValues(self, colname):
 		stuff = api.execute_query('SELECT `%s` FROM Qa_hours' % colname)
 		return sorted(set([x[colname] for x in stuff]))
+
+	def getSidebarFilters(self, caller=''): # overridden by task_sidebar
+		from qshot.api import Keywords as kw
+
+		filters = super(SideBar, self).getSidebarFilters(caller)
+		if filters:
+			conds = filters['conditions']['conditions'][0]['conditions']
+		else:
+			filters = {'conditions': {'conditions': [{'operator': 'all', 'conditions': []}]}} # trust me, this has been refactored in another branch
+			conds = filters['conditions']['conditions'][0]['conditions']
+
+		tbf = self._toolBarWidgetsHackSchmack()
+		if tbf['fromDateEnabled']:
+			conds.extend([
+				['sheet_year',  kw.larger_or_equal, tbf['fromDate'].year],
+				['sheet_month', kw.larger_or_equal, tbf['fromDate'].month]])
+
+		if tbf['toDateEnabled']:
+			conds.extend([
+				['sheet_year',  kw.smaller_or_equal, tbf['toDate'].year],
+				['sheet_month', kw.smaller_or_equal, tbf['toDate'].month]])
+		if conds==[]:
+			return []
+		return filters

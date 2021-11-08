@@ -1,24 +1,17 @@
-from __future__ import print_function
+from __future__ import print_function, absolute_import
+
 import os, time
 import qshot
 from qshot.qt import QtGui, QtCore, Qt, NoCrashThread
-from qshot import loggers
 import qshot._timing
 import qshot.icons2 as qicons2
-import qshot.config as CONFIG
 from qshot import loggers
 import qshot.api as api
 import qshot.config.tasks as config_tasks
-import qshot.qt.qthelpers as qth
 import qshot.gui.widgets as qswidgets
 import qshot.qt.widgets.checkBoxCombo as checkBoxCombo
 import qshot.gui.widgets.statusCombo as statusCombo
-import sidebar_box2 as box
-import sidebar_widgets as sbwidgets
-import sidebar_comborow as comborow
-
-LABEL_WIDTH = 65 # move to config
-SHOW_COMBO_COMPARISION = False # deprectaed is/is_not combo
+import qshot.gui.sidebar.sidebar_comborow as comborow
 
 class UsersPerStepThread(NoCrashThread):
 	gotit = QtCore.pyqtSignal(dict)
@@ -112,12 +105,14 @@ class TaskFilters(QtGui.QWidget):
 		tm, msg = qshot._timing._timing_message('build_taskfilters',
 		                                        self.objectName(), 'build rows', tm)
 		self._log.info(msg)
+
 		# add match options - all/any, is/is_not
 		self._MatchOptions = _MatchOptions(self)
 		self.mainLayout.addWidget(self._MatchOptions)
 		self._MatchOptions.signal_matchOptionsChanged.connect(lambda *x: self._emitChanged())
 
 		if qshot.DEV and qshot.debug.sidebarBoxes_saveRestoreButtons:
+			import sidebar_widgets as sbwidgets
 			self.debugWidget = sbwidgets.DebugWidget(self)
 			self.mainLayout.addWidget(self.debugWidget)
 
@@ -125,17 +120,7 @@ class TaskFilters(QtGui.QWidget):
 		self._log.debug('')
 		self.rows[step].setStatus(status)
 
-	def setValues2(self, values):
-		"""New style: Takes a dict of {step: {enabled: True/False,
-		                                      users: [str, str, str],
-		                                      status: [str, str, str],
-		                                      operator: is/is_not}
-		NO IT DOESNT, BITCH
-		"""
-		qshot.RAISE_HELL('TaskFilters.setValues2()')
-
-	def clear_selection(self, blockSignals=False):
-		qshot.RAISE_HELL('clearSelection')
+	def clear(self, blockSignals=True):
 		self._log.debug('')
 		for row in self.rows.values():
 			row.artist_combo._comboSetValue('')
@@ -143,36 +128,20 @@ class TaskFilters(QtGui.QWidget):
 			row.clearButton.hide()
 		if not blockSignals:
 			self._emitChanged()
-	clear = clear_selection
-
-	def clearTaskFiltersCollection(self, blockSignals=True):
-		self._log.debug('')
-		for row in self.rows.values():
-			row.artist_combo._comboSetValue('')
-			row.status_combo._setCheckboxComboValues('', blockSignals=True)
-			row.clearButton.hide()
-		if not blockSignals:
-			self._emitChanged()
+	_clearTaskFiltersCollection = lambda slf, *x, **xx: slf.clear(*x, **xx)
 
 	def _emitChanged(self):
 		self.taskFiltersChanged.emit()
-
-	def getCondition(self, caller='?', newStyleBitch=False):
+	def getCondition(self, caller='?', newStyle=False):
 		self._log.nag('Get task condition - called from %s' % caller)
 		values = []
 		operator = ['any','all'][self._MatchOptions.rb_groupOperator_all.isChecked()]
-		if SHOW_COMBO_COMPARISION:
-			clause_operator = self._MatchOptions.combo_comparison.currentText()
-			clause_operator = ['is_not','is'][clause_operator=='Status is']
-		else:
-			clause_operator = 'is'
+		clause_operator = 'is'
 
 		guishit = {
 	        'group_operator': operator,
 	        'clauses': []
 	    }
-		if SHOW_COMBO_COMPARISION:
-			guishit['clause_operator'] = clause_operator,
 
 		conditions = []
 		for step, row in self.rows.items():
@@ -208,22 +177,19 @@ class TaskFilters(QtGui.QWidget):
 			    'join_path': 'tasks.Task',
 		        'operator': operator,
 		        'conditions': conditions}
-		if newStyleBitch:
+		if newStyle:
 			result['gui'] = guishit
 		return result
 
 	def hasFilters(self):
-		return len(self.getCondition('hasFilters'))>0
-
-	def getSettings(self):
-		qshot.RAISE_HELL('TaskFilters.getSettings')
+		return len(self.getCondition('hasFilters', newStyle=False))>0
 
 	def getSteps(self):
 		return config_tasks.get_steps(self.entity_type, self.project['code'])
 
 	def _getSettingsData(self):
 		self._log.nag('Get prefs on %s' % self)
-		settings = self.getCondition(newStyleBitch=True)
+		settings = self.getCondition(newStyle=True)
 		return settings['gui']
 
 	def appPrefs_boxApplyState(self, settings=None, blockSignals=True): # TaskFilters
@@ -526,14 +492,7 @@ class _MatchOptions(QtGui.QWidget):
 		self.rb_groupOperator_any = QtGui.QRadioButton(self)
 
 		self.horizontalLayout_2.addWidget(self.rb_groupOperator_any)
-
-		if SHOW_COMBO_COMPARISION:
-			self.combo_comparison = QtGui.QComboBox(self)
-			self.combo_comparison.addItem('Status is')
-			self.combo_comparison.addItem('Status is not')
-			self.horizontalLayout_2.addWidget(self.combo_comparison)
-		else:
-			self.horizontalLayout_2.addItem(QtGui.QSpacerItem(1, 1,
+		self.horizontalLayout_2.addItem(QtGui.QSpacerItem(1, 1,
 			        QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Fixed))
 
 		self.rb_groupOperator_all.setText("All")
@@ -552,14 +511,8 @@ class _MatchOptions(QtGui.QWidget):
 		                                      "Anim is <i>On Hold</i>, as well as those where Light is "
 		                                      "<i>In Progress</i>, regardless of what the other task's status is"))
 
-		if SHOW_COMBO_COMPARISION:
-			self.combo_comparison.setToolTip("<b>is:</b> Find items matching the selected statuses. <br><b>is not:</b>  Find items NOT matching selected boxes.")
-			self.combo_comparison.setStatusTip("IS: Find items matching the selected statuses. IS NOT: Find items NOT matching selected boxes.")
-
 		self.rb_groupOperator_all.clicked.connect(lambda *x: self.signal_matchOptionsChanged.emit())
 		self.rb_groupOperator_any.clicked.connect(lambda *x: self.signal_matchOptionsChanged.emit())
-		if SHOW_COMBO_COMPARISION:
-			self.combo_comparison.currentIndexChanged.connect(lambda *x: self.signal_matchOptionsChanged.emit())
 
 	def groupOperator(self):
 		return ['any','all'][self.rb_groupOperator_all.isChecked()]
@@ -572,21 +525,16 @@ class _MatchOptions(QtGui.QWidget):
 		else:
 			raise qshot.exc.ArgumentError('setGroupOperator: %s'%value)
 
-	if SHOW_COMBO_COMPARISION:
-		def clauseOperator(self):
-			value = qth.getValue(self.combo_comparison)
-			return ['is','is_not'][value=='Status is']
-
-		def setClauseOperator(self, value, blockSignals=True):
-			if value in ('is','Status is'):
-				qth.setComboValue(self.combo_comparison, 0, blockSignals)
-			else:
-				qth.setComboValue(self.combo_comparison, 1, blockSignals)
-
-
+def _demo():
+	from qshot.qt.launch import launch
+	launch(TaskFilters, None,
+		   entity_type='Shot',
+		   steps=None,
+	       project={'code': 'kardemommeby', 'id': 1008},
+		   dark=True,
+		   useBoringCombo=True,
+		   objectName='gagaga',
+		   appPrefsPassToBox={})
 
 if __name__ == '__main__':
-	from qshot.qt.launch import launch
-	launch(TaskFilters, None, entity_type='Shot', steps=None,
-	       projectname='pelle2', dark=True, useBoringCombo=True)
-	#TaskFilters(None, 'Shot', None, ('x', '23ije'), 'pelle2').show()
+	_demo()

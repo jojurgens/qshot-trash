@@ -35,11 +35,13 @@ For example: ::
    +------+------------+-------+-----+------+
 
 """
+from __future__ import absolute_import
 
 import os, sys, time, imp
-import qb
-import qshot.entities.render.qube.arnold_info as arninfo
-import qshot.entities.render.qube.qube_jobinfo3 as qube_jobinfo3
+
+from . import arnold_info as arninfo
+from . import qube_jobinfo3 as qube_jobinfo3
+from . import _qb as qb
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 

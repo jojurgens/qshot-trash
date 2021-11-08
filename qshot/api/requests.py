@@ -83,6 +83,7 @@ def _asset_sidebar__get_stuff(column, projectname, asset_types=None):
 	return shit
 
 def getTags(entity_type, project_id, querystr=''):
+	"""FixMe: There's a new and better way to do this in api.cache"""
 	if not querystr:
 		querystr = ('SELECT tagstr, id FROM %s '
 		            'WHERE project_id=%s AND retired = 0 '

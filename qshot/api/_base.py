@@ -331,7 +331,6 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
 
 	import entitylist # avoid circular
 	import cache # avoid circular
-
 	table = m.TABLES[entity_type]
 	if patterns is None:
 		return []
@@ -413,7 +412,9 @@ def _typecheck(entity_type=None, records=None, connection=None,  project_id=None
 	typecheck(project_id, (int, long))
 
 	if entity_type and entity_type not in m.TABLES.keys():
-		raise qshot.ArgumentError('Unknown entity type: %s' % entity_type)
+		if entity_type.lower() not in [x.lower() for x in m.TABLES.keys()]:
+			# TaskWork/Taskwork error - so ceck lowercase as well to avoid erroneous errors
+			raise qshot.ArgumentError('Unknown entity type: %s' % entity_type)
 
 	if isinstance(connection, (list, tuple, dict, basestring, bool)):
 		raise TypeError('connection')

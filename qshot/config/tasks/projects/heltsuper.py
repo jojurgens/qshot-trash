@@ -25,6 +25,7 @@ PIPELINE_STEPS = _(
                           'setdress',
                           ],
               Shot     = ['editorial',
+                          'animatic2d',
                           'animatic',
                           'layout',
                           'block',
@@ -36,19 +37,7 @@ PIPELINE_STEPS = _(
                           'preview',
                           'render',
                           'comp'
-                         ],
-              Sequence = ['editorial',
-                          'animatic',
-                          'layout',
-                          'block',
-                          'anim',
-                          'cache_anim',
-                          'assetsim',
-                          'vfx',
-                          'light',
-                          'render',
-                          'comp'
-                         ],
+                         ]
               ),
     status = _(Task = _())
     )

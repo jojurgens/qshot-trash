@@ -119,6 +119,8 @@ from qshot import loggers
 
 class DirView(QTreeView):
 	_log = loggers.getLogger(__name__+'.DirView')
+	explorerOpen = QtCore.Signal(dict)
+
 	"""Base file/directory tree view"""
 	def __init__(self, parent):
 		assert parent is not None
@@ -699,22 +701,7 @@ class DirView(QTreeView):
 		if fnames is None:
 			fnames = self.get_selected_filenames()
 
-		for fname in fnames:
-			if Path(fname).ext[1:].lower() in ('ma','mb'):
-				import qload.constants as c
-				app = qshot.core.get_app_from_parent(self)
-				#from qshot.actions.launch_files import launch_mayafile
-				#launch_mayafile(fname)
-				if 'maya' in sys.executable.lower():
-					operation = c.HOOKS.open_file
-				else:
-					operation = c.HOOKS.launch_file
-				app.execute_command(operation,
-				                    {'filepath': fnames[0],
-				                     'pass_filepath_to_integrator': True})
-
-			else:
-				os.startfile(fname)
+		self.explorerOpen.emit({'files': fnames})
 
 	def open_terminal(self, fnames):
 		"""Open terminal"""

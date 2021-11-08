@@ -1,4 +1,4 @@
-__all__ = ['PlaybackButtons', 'PlaybackMixin', 'PlaybackOptionsMenu', 'PlaybackStepCombo',
+s__all__ = ['PlaybackButtons', 'PlaybackMixin', 'PlaybackOptionsMenu', 'PlaybackStepCombo',
            'do_playlist', 'do_rv', 'export_quicktime_command', 'select_rv_djv']
 
 import time, datetime, logging
@@ -94,11 +94,12 @@ class PlaybackMixin(object):
 			self.app18.show_warning('Could not find movie (%s)' % path)
 
 	def play(self, slectedOnly=False, step='', play_neighbors=False,
-				 do_play=True, showBusyCursor=True,
+				 do_play=True, showBusyCursor=True, play_all_shots_in_sequence=False,
 				 quickPreview=False, play_animatic_hack=False, ):
 		if quickPreview:
 			self.widget.signal_command.emit('_showPlayerPopup',
-											{'entities': self.selectedEntities()})
+											{'entities': self.entities(),
+											 'selected': self.selectedEntities()})
 			return
 		if play_animatic_hack:
 			self._play_animatic_hack()
@@ -120,6 +121,11 @@ class PlaybackMixin(object):
 		if slectedOnly and not self._pageSelectedEntities():
 			self.showAppMessage('warn', 'Rv Playback', 'Nothing selected')
 			return
+
+		if play_all_shots_in_sequence:
+			import qshot.actions.playback as pl
+			rrv = pl.play_shots_in_sequence(self, self.selectedEntities()[0])
+			return rrv
 
 		if play_neighbors:
 			entities = self._pageSelectedEntities()
@@ -199,10 +205,14 @@ class PlaybackSettingsMenu(SettingsMenu):
 			self._actions_matte()
 
 		self.addSeparator()
-		self._actions_handles()
+		##self._actions_handles()
 		self.addSeparator()
 
 		# audio
+		self.createAction('Play with Handles', 'play_handles',
+		                  lambda x: self.setSettingsValue('play_handles', x),
+		                  tooltip=_TIPS.skip_omit,
+		                  checked = settings['play_handles'])
 		self.createAction('Skip Omitted', 'skip_omit',
 		                  lambda x: self.setSettingsValue('skip_omit', x),
 		                  tooltip=_TIPS.skip_omit,
@@ -218,6 +228,8 @@ class PlaybackSettingsMenu(SettingsMenu):
 		                  tooltip =_TIPS.show_selected_step_only,
 		                  checked = settings.get(c.show_selected_step_only, False))
 
+	# The old handles system. Depreacted
+	"""
 	def _actions_handles(self):
 		self._actionGroups['range'] = QtGui.QActionGroup(self, enabled=True)
 		self._actionGroups['range'].setExclusive(True)
@@ -249,7 +261,7 @@ class PlaybackSettingsMenu(SettingsMenu):
 			#                  self.setHandles,
 			#                  checkable = False,
 			#                  tooltip='Set number of handle frames to play')
-
+	"""
 	def _actions_rvpush(self):
 		PLAYBACK = self._menuSettings()
 		self._actionGroups['rvpush'] = QtGui.QActionGroup(self, enabled=True)
@@ -282,11 +294,14 @@ class PlaybackSettingsMenu(SettingsMenu):
 		# rvpush_merge
 		self.createAction('Fast Load Movs', 'fastloadmov',
 		                  lambda x: self.setSettingsValue('fastloadmov', x),
-		                  #self._actionGroups['quickplay'],
+		                  #self._actionGroups['fastloadmov'],
 		                  checked = PLAYBACK['fastloadmov'],
-		                  checkable = True,
-		                  #tooltip = _TIPS.rvpush_merge
-						  )
+		                  checkable = True)
+		self.createAction('Animatic Image Sequence', 'animatic_imseq',
+		                  lambda x: self.setSettingsValue('animatic_imseq', x),
+		                  #self._actionGroups['fastloadmov'],
+		                  checked = PLAYBACK['animatic_imseq'],
+		                  checkable = True)
 
 	# Matte settings - Stop motion only
 	def _actions_matte(self):

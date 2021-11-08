@@ -1,0 +1,146 @@
+from __future__ import print_function
+import os, sys, pprint
+print(sys.executable)
+# -----------------------------------------------------------------------------
+if __name__=='__main__':
+	# set sys.path
+	import imp
+	x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot':
+		x = os.path.dirname(x)
+	startup = imp.load_module('startup', *imp.find_module('startup', [x]))
+	startup.startup()
+	del imp, startup
+# -----------------------------------------------------------------------------
+##import qshot
+##qshot.wing()
+import argparse
+from qshot import Path
+
+def print_sys_argv():
+	print('python '+sys.argv[0])
+	text = []
+	args = sys.argv[1:]
+	dct = {}
+	if len(args)>1:
+		y = 0
+		for i in args:
+			if y>len(args)-1:
+				break
+			if y!=len(args)-1 and args[y+1].startswith('-'):# and  args[y]!='-audio_offset':
+				print('   ' + args[y])
+				y += 1
+				text.append(args[y])
+			elif y==len(args)-1:
+				print('   %s' % args[y])
+				text.append(args[y])
+				break
+			else:
+				key, value = args[y], args[y+1].strip()
+				if ' ' in value:
+					value = '"%s"' % value
+				print('   %s %s' % ((key, value)))
+				text.append('%s %s' % ((key, value)))
+				y = y+2
+	print('python %s %s' % (sys.argv[0], ' '.join(text)))
+
+def update_version(version, moviepath, force=True, metadata=None,
+				   echo=True, overwrite_metadata=False, commit=True):
+	from qshot import api
+	version = api.resolve('Version', version)
+	changes = {}
+	for movformat in ('dnxhd', 'h264'):
+		date_column, exists_column = 'date_'+movformat, 'has_'+movformat
+		old_date = getattr(version, date_column)
+
+		if '%s' in moviepath:
+			mov = Path(moviepath % movformat)
+		else:
+			mov = Path(moviepath)
+
+		if mov.exists():
+			mov_date = mov.modified().datetime
+			if str(old_date) != str(mov_date).split('.')[0]:
+				print('Update %s\n\t%s >\n\t%s' % (version.code, old_date, mov_date))
+				setattr(version, date_column, mov_date)
+				setattr(version, exists_column, True)
+				changes[date_column] = (old_date, mov_date)
+		elif old_date:
+			print('Missing mov on %s' % version.code)
+			setattr(version, date_column, None)
+			setattr(version, exists_column, False)
+			changes[date_column] = (old_date, None)
+
+	if metadata:
+		if version._metadata:
+			version_meta = eval(version._metadata)
+		else:
+			version_meta = {}
+		version_meta.update(metadata)
+		version._metadata = unicode(version_meta)
+
+	if commit:
+		version.commit()
+	return version, changes
+
+
+if __name__=='__main__':
+	parser = argparse.ArgumentParser()
+	parser.add_argument('-version', type=int)
+	parser.add_argument('-moviepath', type=str)
+
+	parser.add_argument('-deadline_job')
+	parser.add_argument('-width', type=int)
+	parser.add_argument('-height', '--height', dest='height', type=int)
+	parser.add_argument('-fps', type=int, default=24)
+	parser.add_argument('-audio', default='')
+	#parser.add_argument('-audio_offset', type=float)
+	parser.add_argument('-codec', default='')
+	parser.add_argument('-params', default='')
+	parser.add_argument('-source', default='')
+	parser.add_argument('-dest', default='')
+	parser.add_argument('-print_env', action='store_true')
+	parser.add_argument('-print_syspath', action='store_true')
+	parser.add_argument('-overwrite_metadata', action='store_true')
+	args, unknown_args = parser.parse_known_args()
+
+	print('*'*100)
+	print('ARSEPARSE')
+	print(args)
+	print('*'*100)
+
+	if args.print_env:
+		print('ENVIRONMENT:')
+		pprint.pprint(os.environ.data)
+		print('*'*100)
+
+	if args.print_env:
+		print('SYS.PATH:')
+		print('\n'.join(sys.path))
+		print('*'*100)
+
+	print_sys_argv()
+
+	# Hack to avoid problems with global ArsePargs in _qshot_bootstrap -
+	# simply clear any args that have been passed to here before we hit qshot_bootstrap.py
+	sys.argv = sys.argv[:1]
+
+	qshot_args = {
+		'overwrite_metadata': args.overwrite_metadata,
+		'version': args.version,
+		'moviepath': args.dest,
+		'force': True,
+		'metadata': {
+			'mov_conversion': {
+				'settings': '{codec}, {params} - {width}x{height} - {fps}fps'.format(**args.__dict__),
+				'audio':  args.audio,
+				'audio_offset': 0
+		}}}
+
+	version, changes = update_version(**qshot_args)
+	if not changes:
+		print('No changes on %s' % version)
+	else:
+		print('Updated %s:' % version)
+		for k, v in changes.items():
+			print('   %s = %s' % (k, v))

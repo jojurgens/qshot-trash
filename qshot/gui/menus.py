@@ -156,7 +156,8 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 		self.DICT = self.__dict__
 
 		# This is rebuilt every time it's shown, so don't connect to App
-		self.APP_HACK = APPX
+		self.app = self.APP_HACK = APPX
+		isinstance(APPX, qshot.core.application.Application)
 
 		guiWidget = parent.CONTROLLER.parent()
 		self.parentPage = guiWidget.page
@@ -412,8 +413,12 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 
 	def showAppMessage(self, level, title, message):
 		self._log.debug('emit appCommand %s' % c.signal_showAppMessage)
-		self.appCommand.emit(c.signal_showAppMessage,
-		                     {'level': level, 'title':title, 'message': message})
+		args = {'title':title, 'message': message}
+		if level=='popup':
+			args['what'] = 'popup' # hack, obviously
+		else:
+			args['level'] = level
+		self.appCommand.emit(c.signal_showAppMessage, args)
 
 	def load_url(self, url):
 		self._log.debug(url)
@@ -606,13 +611,13 @@ class ThumbnailMenu(QtGui.QMenu):
 			self.addSeparator()
 
 		if self.entity_type=='Sequence':
-			def refresh_seqthumbs(*x):
-				py = qshot.ROOT + '\thumbnail\maintenance\sequence_thumbnails.py'
-				os.startfile(py)
+			def refresh_seqthumbs(projectname):
+				cmd = qshot._PYTHON + ' ' + qshot.ROOT + r'\thumbnail\maintenance\sequence_thumbnails.py ' + projectname
+				os.system('start ' + cmd)
 
 			self._actions['refresh_all_sequence_thumbnails'] = \
 			    makeAction(self, 'Refresh All Sequence Thumbnails',
-			               refresh_seqthumbs,
+			               lambda: refresh_seqthumbs(self.DADDY.selectedEntities()[0]['projectname']),
 			               qicons.gui.thumbnail_refresh,
 			               enabled=True)
 		else:

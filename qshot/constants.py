@@ -1,6 +1,6 @@
 
 from qshot.lib.qpath import (FILETYPES_DOCUMENT, FILETYPES_IMAGE, FILETYPES_MOVIE)
-FPS_DEFAULT = 24
+FPS_DEFAULT = 25
 FPS_24 = 24
 FPS_25 = 25
 FPS_30 = 30
@@ -48,6 +48,9 @@ GALLERY_SET_TASK_STATUS = 'set_task_value'
 CMD_SHOW_LOGWINDOW = 'show_logwindow'
 CMD_SHOW_QTAKE1    = 'shOw_qtake1'
 CMD_SHOW_QTAKE2    = 'shOw_qtake2'
+
+class actions:
+	openDir = 'pageOpenDir2021'
 
 # page configs:
 HAS_NOTES = 'has_notes'
@@ -161,4 +164,4 @@ TASK_OLDREMAIN = 'remaining'
 TASK_WORKED = 'worked_total_days'
 TASK_REMAIN = 'remain_total_days'
 
-QGRID_UPDATEROWS = 'dev' in __file__
+QGRID_UPDATEROWS = True

@@ -266,7 +266,7 @@ def _extract_metadata(version):
 			version['metadata'] = {}
 	return version['metadata']
 
-def dataSetter_playblast(x, xx, xxx, rowDataX):
+def dataSetter_playblast(x, xx, colConfigX, rowDataX):
 	metadata = _extract_metadata(rowDataX)
 
 	if not metadata:

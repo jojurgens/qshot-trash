@@ -27,33 +27,36 @@ MINIMUM_LENGTH = 5
 MAXIMUM_LENGTH = 3000
 
 def get_versions(project, versions, shots, seqs, steps, exclude_steps):
-	filters = []
-	if project:
-		# add given project to filters
-		if isinstance(project, (int, long)):
-			filters.append(['project_id', 'is', project])
-		else:
-			filters.append(['projectname', 'is', project])
+	if versions and all([isinstance(v, (int, long)) for v in versions]):
+		filters = [['id', 'is', versions]]
 	else:
-		# No project given - filter by project status
-		projects = api.find('Project', status='Active')
-		filters.append(['project_id', 'is', [x['id'] for x in projects]])
-
-	# Add filters for seqs, shots, versions if passed
-	for code_column, id_column, values in [('seqname', 'sequence_id', seqs),
-										   ('shotname', 'shot_id', shots),
-										   ('code', 'id', versions)]:
-		if values:
-			if all([isinstance(x, (int, long)) for x in values]):
-				filters.append([id_column, 'is', values])
+		filters = []
+		if project:
+			# add given project to filters
+			if isinstance(project, (int, long)):
+				filters.append(['project_id', 'is', project])
 			else:
-				filters.append([code_column, 'is', values])
+				filters.append(['projectname', 'is', project])
+		else:
+			# No project given - filter by project status
+			projects = api.find('Project', status='Active')
+			filters.append(['project_id', 'is', [x['id'] for x in projects]])
 
-	# And finally step filters
-	if steps:
-		filters.append(['step', 'is', steps])
-	if exclude_steps:
-		filters.append(['step', 'is_not', exclude_steps])
+		# Add filters for seqs, shots, versions if passed
+		for code_column, id_column, values in [('seqname', 'sequence_id', seqs),
+											   ('shotname', 'shot_id', shots),
+											   ('code', 'id', versions)]:
+			if values:
+				if all([isinstance(x, (int, long)) for x in values]):
+					filters.append([id_column, 'is', values])
+				else:
+					filters.append([code_column, 'is', values])
+
+		# And finally step filters
+		if steps:
+			filters.append(['step', 'is', steps])
+		if exclude_steps:
+			filters.append(['step', 'is_not', exclude_steps])
 
 	# Do database query
 	versions = api.find('Version', filters)
@@ -69,12 +72,17 @@ def filter_versions(versions,
 	sequence or movie is newer than image sequence. Prints message stating
 	how many versions were skipped and why."""
 	submit_versions = []
-	skipped = {'mov': [], 'mayamov': [], 'date': [], 'short': [], 'long': []}
+	skipped = {'mov': [], 'mayamov': [], 'date': [],
+			   'short': [], 'long': [], 'path_base': []}
 	for v in versions:
 		if v._filetypes=='mov':
 			skipped['mov'].append(v)
 			LOG.nag('Skip version with filetype mov: %s' % v.code)
 			continue
+
+		if not v.path_base:
+			skipped['path_base'].append(v)
+			LOG.nag('Skip version with empty path_base: %s' % v.code)
 
 		if (v.path_movie and 'maya' in v.path_movie) \
 		   or (v.path_base and v.path_base.endswith('mov')):
@@ -118,6 +126,7 @@ def filter_versions(versions,
 	if any([sk for sk in skipped.values()]):
 		msg = ["\nFound nothing to submit."] if not submit_versions else []
 		for key, reason in (
+			('path_base', {'path_base is empty'}),
 			('short', '{it_they} {is_are} less than %i frames' % minimum_length),
 			('long', '{it_they} {is_are} more than than %i frames' % maximum_length),
 			('date', 'a mov already exist{s} and -overwrite is False'),
@@ -138,9 +147,18 @@ def filter_versions(versions,
 
 	return submit_versions
 
+def _get_active_jobs():
+	from Deadline.DeadlineConnect import DeadlineCon
+	con = DeadlineCon('deadline.qvisten.no', 8082)
+	jobs = con.Jobs.GetJobsInState(state='Active')
+	rvio_jobs = [x for x in jobs if 'rvio' in x['Props']['Name']]
+	return rvio_jobs
+
 def submit(version, moviepath='', manager='deadline', batchname=None,
-		   force=False, dry_run=False, submit_qshot_job=False, run_qshot_job=False):
+		   force=False, dry_run=False, submit_qshot_job=True, run_qshot_job=False,
+		   active_jobs=None):
 	LOG.info('Submit jobs for %s' % version)
+	active_jobs_names = [x['Props']['Name'] for x in active_jobs]
 	v = version
 	if (v.path_movie and 'maya' in v.path_movie) \
 	   or (v.path_base and v.path_base.endswith('mov')):
@@ -158,14 +176,21 @@ def submit(version, moviepath='', manager='deadline', batchname=None,
 	sourcepath =  os.path.normpath(imgseqpath) % v.source_in
 	outpath = Path(moviepath or vp.movie_path(v, 'dnxhd'))
 	audio, audio_offset = _get_audio(v)
+	if run_qshot_job:
+		import qshot.apps.export_versions_to_mov.cmd_update_qshot2 as cmd
+		cmd.update_version(version, os.path.normpath(outpath).replace('dnxhd', '%s'))
+		return
 
 	print('-'*100)
 	print('%s (%i-%i) - %s\n%s' % (v.code, v.source_in, v.source_out, v.newest, sourcepath))
 
-	jobname_rvio = ('%s: version_mov %s (%i frame%s, rvio)'
-					% (v.projectname, v.code, v.length,
-					   's' if v.length>1 else ''))
+	jobname_rvio = ('{projectname}: version_mov {code} ({length} frame{s}, rvio) - {newest}'
+					.format(s='s' if v.length>1 else '', **v.__dict__))
 	jobname_qshot = ('%s: version_mov %s (qshot)' % (v.projectname, v.code))
+
+	if jobname_rvio + ' dnxhd' in active_jobs_names:
+		print('Skip job that is already active in Deadline: ' + jobname_rvio + ' dnxhd')
+		return False
 
 	job_extra, plugin_extra = jobtypes._get_extra_info(version)
 	visitor = jobtypes.Visitor(v.project, v, 'version_mov')
@@ -191,24 +216,22 @@ def submit(version, moviepath='', manager='deadline', batchname=None,
 ##	rvio_args2['codec'] = 'h264'
 ##	rvio_args2['dest'] = rvio_args2['dest'].replace('dnxhd', 'h264')
 ##	rvio_job2 = jobtypes.submit_rvio_job(**rvio_args2)
-##
-##	if run_qshot_job:
-##		import qshot.apps.export_versions_to_mov.cmd_update_qshot2 as cmd
-##		cmd.update_version(version, os.path.normpath(outpath).replace('dnxhd', '%s'))
-##
-##	if submit_qshot_job:
-##		qshot_job = jobtypes.submit_qshot_job(jobname_qshot,
-##											  batchname,
-##											  source = sourcepath,
-##											  dest = os.path.normpath(outpath),
-##											  rvio_job = {'_id': 'xxx'},#rvio_job,
-##											  audio = audio,
-##											  version_id = v.id,
-##											  fps = v.project.fps or constants.FPS_DEFAULT,
-##											  jobdata_override = job_extra,
-##											  plugindata_override = plugin_extra,
-##											  dry_run = dry_run,
-##											  visitor = visitor)
+
+	if submit_qshot_job:
+		qshot_args = dict(jobname = jobname_qshot,
+						  batchname = batchname,
+						  source = sourcepath,
+						  dest = os.path.normpath(outpath),
+						  rvio_job = rvio_job,
+						  audio = audio,
+						  audio_offset = audio_offset,
+						  version_id = v.id,
+						  fps = v.project.fps or constants.FPS_DEFAULT,
+						  jobdata_override = job_extra,
+						  plugindata_override = plugin_extra,
+						  dry_run = dry_run,
+						  visitor = visitor)
+		qshot_job = jobtypes.submit_qshot_job(**qshot_args)
 ##	else:
 ##		qshot_job = None
 
@@ -241,10 +264,11 @@ def _get_audio(v):
 def run(project, steps=None, seqs='', shots='', versions='',
 		exclude_steps = '', jobname='', batch_name='',
 		overwrite=False, batch_suffix=None, moviepath='',
-		ignore_filters=False, update_qshot=False, run_qshot_job=False,
+		ignore_filters=False, skip_qshot_job=False, run_qshot_job=False,
 		dry_run=False,
 		minimum_length=MINIMUM_LENGTH, maximum_length=MAXIMUM_LENGTH, **swallow):
 	tm = time.time()
+	active_deadline_jobs = _get_active_jobs()
 
 	# First get all relevant versions from the database, filtered by project, sequence, etc
 	versions = get_versions(project, versions, shots, seqs, steps, exclude_steps)
@@ -252,32 +276,34 @@ def run(project, steps=None, seqs='', shots='', versions='',
 	if not versions:
 		return
 
-	if ignore_filters: # mutiually exlusice with checking date or exists, but fuckit for now
+	if ignore_filters or run_qshot_job: # mutiually exlusice with checking date or exists, but fuckit for now
 		submit_versions = versions
 	else:
 		# Filter out versions that are too short or long, don't have any
 		# image sequence or movie is newer than image sequence
 		submit_versions = filter_versions(versions, minimum_length, maximum_length, overwrite)
 
+	print('Submit jobs for %i versions' % len(submit_versions))
 	all_jobs = []
 	if submit_versions:
 		if not batch_name:
-			batch_name = ('{prj}: version_mov ({date}) {batch_suffix}'
+			batch_name = ('{prj}: version_mov ({date}){batch_suffix}'
 						 .format(prj = versions[0].projectname,
-								 date = datetime.now().strftime('%b %d, %H:%M'),
+								 date = datetime.now().strftime('%b %d'),
 								 batch_suffix = (' # %s' % batch_suffix) if batch_suffix else ''))
 		print('Submitting %i versions...\n' % len(submit_versions))
 		LOG.debug('Submitting %i versions' % len(submit_versions))
 
 		for v in submit_versions:
 			# more mov filtering fuck hack
-			if not v.path_base:
-				continue
+			#if v.blast_version==1:
+			#	continue # later, gater
 
 			jobs = submit(v, batchname=batch_name,
 			              dry_run=dry_run,
-						  submit_qshot_job=update_qshot,
-			              run_qshot_job=run_qshot_job)
+						  submit_qshot_job=not skip_qshot_job,
+			              run_qshot_job=run_qshot_job,
+						  active_jobs=active_deadline_jobs)
 			all_jobs.append(jobs)
 
 		print('Submitted %i jobs in %.2f seconds' % (len(all_jobs) * 2, time.time()-tm))
@@ -333,20 +359,14 @@ def _argparse():
 	pr.add_argument('-overwrite',
 					action='store_true',
 					help="Overwrite existing movies - even if they're up to date")
-	#pr.add_argument('-check_exists',
-	#				action='store_true',
-	#				help="Check if mov exists on disk")
-	#pr.add_argument('-check_date',
-	#				action='store_true',
-	#				help="Check mov is older than ing seq - temp hack")
 	pr.add_argument('-batch_suffix', type=str, default='',
 					help='Added to automatic Deadline batch name')
 	pr.add_argument('-batch_name', type=str, default='',
 					help='Deadline batch name')
 	pr.add_argument('-ignore_filters', action='store_true',
-					help='Dont magically filter which movs dont need to be submitted')
-	pr.add_argument('-submit_qshot_job', action='store_true',
-					help='Stop doing that')
+					help="Don't magically filter which movs dont need to be submitted")
+	pr.add_argument('-skip_qshot_job', action='store_true',
+					help='Just say NO to QShot!')
 	pr.add_argument('-run_qshot_job', action='store_true',
 					help='Run Shot job immdiately in this session, rather than submitting it as a Deadline job')
 	return parser

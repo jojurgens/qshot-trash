@@ -347,7 +347,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 		The model is NOT updated here, as would be the usual Qt workflow.
 		Instead, the model.modelDataEdited signal is picked up by
 		entity_grid.Grid._onDataChanged(), which calls App.set_column_value().
-		The result is passed on to GridInject.updateChangedColumn().
+		The result is passed on to GridUpdater.updateChangedColumn().
 
 		In the future we should reimplement normal updating of the model here,
 		to make it work outside Qshot
@@ -681,7 +681,9 @@ class TreeModel(_TreeModelCore):
 			self.beforeSort.emit(numcol, order, _initial_sort)
 
 		if len(self.COLUMNS) <= numcol:
-			return
+			# Prefs were probably saved by another Qshot version with larger number of columns
+			raise ModelFuckFail('Cannot sort by column %i; column count is %s'\
+			                % (numcol, len(self.COLUMNS)))
 
 		column = self.COLUMNS.get(numcol)
 

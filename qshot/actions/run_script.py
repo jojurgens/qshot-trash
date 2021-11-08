@@ -31,16 +31,6 @@ def scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
 
 	_run(command)
 
-def tripletex_sync(projectname):
-	path = os.path.normpath('%s/apps/schedule/tripletex/import_%s.py'
-	                         % (qshot.ROOT, projectname))
-	if os.path.exists(path):
-		command = ('%s %s' % (qshot._PYTHON, path))
-	else:
-		command = ('%s %s/apps/schedule/tripletex/importer.py "%s"'
-		           % (qshot._PYTHON, qshot.ROOT, projectname))
-	_run(command, start=True)
-
 def omniplan_dump(entity_type, projectname):
 	command = os.path.normpath(
 		('{python} {qshot_root}/apps/export_data/export_tasks/export_tasks.py'
@@ -61,6 +51,16 @@ def bulk_create_tasks():
 		import _qshot_bootstrap
 		command += _qshot_bootstrap.simple_argstring()
 	_run(command, start=True, append_default_args=True)
+
+def maintenance(action):
+	command = os.path.normpath(qshot._PYTHON + ' ' + qshot.ROOT +\
+							   '/sql/_maintenance/run_maintenance.py ' + action)
+	#if len(sys.argv)>1:
+	#	# append some default args, like -database
+	#	import _qshot_bootstrap
+	#	command += _qshot_bootstrap.simple_argstring()
+	_run(command, start=True, append_default_args=False)
+
 
 def run_jupyter():
 	path = os.path.normpath('%s/scripts/jupyter' % qshot.PACKAGE_ROOT)

@@ -566,15 +566,14 @@ class EntityPage(object):
 		self.sidebar._emit_filters_changed()
 
 	def setSelectedSequences(self, sequences, shot_ids=None, **swallow):
-		#seqs = [q for q in args['sequences']]
-		page = self
-		page.sidebar.gui.clearGuiFilters()
-		page.sidebar.accordions['seqlist'].setShowClearButton(True, repaint=True)
+		self.sidebar.gui.clearGuiFilters()
+		self.sidebar.accordions['seqlist'].setShowClearButton(True, repaint=True)
 
-		page.sidebar.boxes['seqlist'].content.selectSequences(sequences)
-		page.loadManager.gigaLoad(caller='setSelectedSequences')
+		seqlist = self.sidebar.boxes['seqlist'].content
+		seqlist.selectSequences(sequences, forceReload=True)
+		self.loadManager.gigaLoad(caller='setSelectedSequences')
 		if shot_ids:
-			page.pageGrid._slectRowsById(shot_ids, emitSelectionChanged=True, highlight=1000, highlightColor=(56,132,54))
+			self.pageGrid._slectRowsById(shot_ids, emitSelectionChanged=True, highlight=1000, highlightColor=(56,132,54))
 
 	def _setPageContextTest(self, entities):
 		# Testing this for now to figure out how to use it
@@ -872,8 +871,7 @@ class EntityPage(object):
 			self.notePanel()._on_hotkey_pressed(hotkey)
 
 		elif hotkey in ('Escape','Esc','esc'):
-			hasCustomFilters =  (hasattr(self, 'sidebar')
-			                     and hasattr(self.sidebar.gui, 'customSearch'))
+			hasCustomFilters =  self.sidebar and hasattr(self.sidebar.gui, 'customSearch')
 			if hasCustomFilters:
 				self.sidebar.gui.customSearch.clearCustomSearch(blockSignals=False)
 			elif hasattr(self, 'pageGrid'):
@@ -899,8 +897,28 @@ class EntityPage(object):
 				'project': self.project}
 		self.widget.signal_command.emit(operation, args)
 
+	def runCommand(self, name, args=None):
+		# New Command bunny that includes entities and stuff with args and auto discovers what action to run
+		args = args or {}
+		args = {
+		    'entities': self.entities(),
+		    'selected': self._pageSelectedEntities(),
+		    'page': self,
+		    'app': self.app18,
+		    'project': self.project
+		}
+		#self.widget.signal_command.emit(operation, args)
+		import qshot.actions
+		func = getattr(qshot.actions, name)
+		func(self.widget, **args)
+
 	def _signal_from_subtab_2019(self, what, args):
-		raise NotImplementedError('signal_from_subtab_2019')
+		if what=='explorerOpen':
+			from  qshot.actions.launch_files import launch_files
+			launch_files(projectname = self.project['code'],
+			             parent = self.widget, **args)
+		else:
+			raise NotImplementedError('signal_from_subtab_2019')
 
 	def _command_delegator(self, what, args):
 		self._log.debug(what)
@@ -927,6 +945,10 @@ class EntityPage(object):
 				return
 			self.app18.open_dir(entities, **args)
 
+		elif what=='pageOpenDir2021':
+			# Time for another refactor!
+			self._pageOpenDir2021(**args)
+
 		elif what == 'reload_subtab':
 			if hasattr(self, 'PARENT_DETAILS_PAGE'):
 				# hack, if this is called from SHotForm grid
@@ -939,8 +961,9 @@ class EntityPage(object):
 			self.play(**args)
 
 		elif what=='copyUrl':
+			import urllib
 			rv, session = self.getRvSession()
-			url = 'rvlink://%s' % urllib.quote('-l -play ' +  rv_session)
+			url = 'rvlink://%s' % urllib.quote('-l -play ' +  session)
 			self.app18.report_message('copyUrl', extra_data={'url': url})
 			clipboard = QtGui.QApplication.clipboard()
 			clipboard.setText(url)
@@ -1108,6 +1131,19 @@ class EntityPage(object):
 			self.app18.gui.show_error(err)
 			self.app18.raise_exception(err)
 
+	_pageOpenDir2021 = lambda slf, *x, **xx: slf.openDir(refactor2021=True, *x, **xx)
+	def openDir(self, entities=None, selectedTaskStep='', movie=False, **kwargs):
+		c.actions.openDir
+		import qshot.actions.open_dir_2021 as ac
+
+		entities = entities or self.selectedEntities()
+		ac.open_dir_2021(entities = entities,
+	                     selected_task_step = selectedTaskStep,
+	                     movie = movie,
+		                 # error_callback = self.app18.show_error,
+		                 # warning_callback = self.app18.show_error
+		                 )
+
 	def cmd_open_dir(self, paths='', use_view_under_mouse=False):
 		self._log.debug(u"EntityPage.cmd_open_dir(paths=%s)" % paths)
 		if self.page_type=='Asset':
@@ -1133,6 +1169,7 @@ class EntityPage(object):
 
 		entities = [x.sourcedata for x in rows]
 		self.app18.open_dir(entities)
+
 
 	def cmd_create(self):
 		self._log.debug('')

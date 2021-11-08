@@ -17,7 +17,7 @@ from qshot.config._stupid_gui_config import look
 import qshot.gui.columns.entity_columns as entity_columns
 from qshot.api import ColumnSchemaCache
 
-_EDIT = qshot.USERNAME.lower() in ('carl','arnfinn.moseng','jo.jurgens')
+_EDIT = qshot.USERNAME.lower() in ('arnfinn.moseng','jo.jurgens')
 _MAYA = False#'maya' in sys.executable
 
 
@@ -129,37 +129,57 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('project_id',     '',          'int',      _EDIT,  _audit_column),
 			]
 
+
+
 		if CONFIG.VERSIONS_IN_SHOTLIST:
 			grey = Color2('#BAA793')
 
 			versionColumns = [
-			    ('Version>id',             'Ver Id',                'int',     False,   {'textColor': grey}),
-			    ('Version>code',           'Ver Name',              'int',     False,   {'textColor': grey}),
-			    ('Version>step',           'Ver Step',              'str',     False,   {'textColor': grey}),
-			    ('Version>status',         'Ver Status',            'str',     False,   {'textColor': grey}),
-			    ('Version>source_in',      'Ver In',                'int',     False,   {'textColor': grey}),
-			    ('Version>source_out',     'Ver Out',               'int',     False,   {'textColor': grey}),
-			    ('Version>head',           'Ver Head',              'int',     False,   {'textColor': grey}),
-			    ('Version>tail',           'Ver Tail',              'int',     False,   {'textColor': grey}),
-			    ('Version>length',         'Ver Length',            'int',     False,   {'textColor': grey}),
-			    ('Version>oldest',         'Ver Oldest Frame',      'datetime',False,   {'textColor': grey}),
-			    ('Version>newest',         'Ver Newest Frame',      'datetime',False,   {'textColor': grey}),
-			    ('Version>_filetypes',      'Ver FileTypes',        'str',     False,   {'textColor': grey}),
-			    ('Version>path_root',      'Ver Path Root',         'str',     False,   {'textColor': grey,
-																						 'showCellTooltip': True}),
-			    ('Version>path_base',      'Ver Path',              'str',     False,   {'textColor': grey,
+			    ('Version>id',              'Vrs Id',               'int',     False,   {'textColor': grey, 'grouping': False}),
+			    ('Version>code',            'Vrs Name',             'int',     False,   {'textColor': grey, 'grouping': False}),
+			    ('Version>step',            'Vrs Step',             'str',     False,   {'textColor': grey}),
+			    ('Version>layer',           'Vrs Layer',            'str',     False,   {'textColor': grey}),
+			    ('Version>status',          'Vrs Status',           'str',     False,   {'textColor': grey}),
+			    #('Version>version_number',  'Vrs Number',           'int',     False,   {'textColor': grey}),
+			    ('Version>source_in',       'Vrs In',               'int',     False,   {'textColor': grey, 'grouping': False}),
+			    ('Version>source_out',      'Vrs Out',              'int',     False,   {'textColor': grey, 'grouping': False}),
+			    ('Version>head',            'Vrs Head',             'int',     False,   {'textColor': grey}),
+			    ('Version>tail',            'Vrs Tail',             'int',     False,   {'textColor': grey}),
+			    ('Version>length',          'Vrs Length',           'int',     False,   {'textColor': grey}),
+			    ('Version>oldest',          'Vrs Oldest Frame',     'datetime',False,   {'textColor': grey}),
+			    ('Version>newest',          'Vrs Newest Frame',     'datetime',False,   {'textColor': grey}),
+			    ('Version>_filetypes',      'Vrs FileTypes',        'str',     False,   {'textColor': grey}),
+			    ('Version>path_root',       'Vrs Path Root',        'str',     False,   {'textColor': grey,
+											 											 'showCellTooltip': True}),
+			    ('Version>path_base',       'Vrs Path',             'str',     False,   {'textColor': grey,
+																						 'wordwrap': True,
+																						 'showCellTooltip': True,
+																						 'grouping': False}),
+			    ('Version>path_movie',      'Vrs Movie',            'str',     False,   {'textColor': grey,
+																						 'wordwrap': True,
+																						 'showCellTooltip': True,
+																						 'grouping': False}),
+			    ('Version>movie_date',      'Vrs Movie Date',       'datetime',False,   {'textColor': grey,
 																						 'wordwrap': True,
 																						 'showCellTooltip': True}),
-			    ('Version>path_movie',      'Ver Movie',            'str',     False,   {'textColor': grey,
+			    ('Version>date_proxy',      'Vrs Jpg Date',         'datetime',False,   {'textColor': grey,
 																						 'wordwrap': True,
 																						 'showCellTooltip': True}),
-			    ('Version>movie_date',      'Ver Movie Date',       'datetime',False,   {'textColor': grey,
+			    ('Version>date_dnxhd',      'Vrs DNxHD Date',       'datetime',False,   {'textColor': grey,
 																						 'wordwrap': True,
 																						 'showCellTooltip': True}),
-			    ('Version>movie_outdated',  'Ver Movie Outdated',   'bool',    False,   {'textColor': grey,
+			    #('Version>movie_outdated',  'Vrs Movie Outdated',   'bool',    False,   {'textColor': grey,
+				#																		 'wordwrap': True,
+				#																		 'showCellTooltip': True}),
+			    #('Version>path_proxy',      'Vrs Path Proxy',       'str',     False,   {'textColor':grey,
+				#																		 'wordwrap': True,
+				#																		 'showCellTooltip': True,
+				#																		 'grouping': False}),
+			    ('Version>audio',          'Vrs Audio',             'str',     False,   {'textColor':grey,
 																						 'wordwrap': True,
-																						 'showCellTooltip': True}),
-			    ('Version>path_proxy',      'Ver Path Proxy',       'str',     False,   {'textColor':grey,
+																						 'showCellTooltip': True,
+																						 'grouping': False}),
+			    ('Version>audio_offset',    'Vrs Audio Offset',     'int',     False,   {'textColor':grey,
 																						 'wordwrap': True,
 																						 'showCellTooltip': True})
 				]
@@ -385,7 +405,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 				break
 
 		for y, step in enumerate(steps):
-			if step in ('animatic','resize','denoise','offline','slap'): # dbconfig - hide steps
+			if step in ('cache_previz','resize','denoise','offline','slap') or step.startswith('animatic'): # dbconfig - hide steps
 				continue
 			if 'knerten' in projectname and step in ('editorial','shoot','layout'):
 				continue
@@ -398,23 +418,16 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 			task_column = task_summary.TaskSummaryColumn(step)
 
-			if projectname=='hakkebakke' \
-			   and step not in ('shoot','editorial','comp','cleanup'):
-				# todo: dbconfig for which task steps to show/hide by default:
-				task_column.hidden = True
-			elif projectname=='kardemommeby' \
+			if projectname=='kardemommeby' \
 			   and step in ('animatic','cache_previz','previz','plate'):
 				# todo: dbconfig for which task steps to show/hide by default:
-				task_column.hidden = True
-			elif projectname=='solan3':
 				task_column.hidden = True
 			elif (self.project['code']=='sabeltann'
 			    and step in ('assetsim', 'vfx', 'clothsim', 'hairsim', 'preview')):
 				task_column.hidden = True
 			self._columns_config.insert(i, task_column)
 
-			if self.project['code']=='elias':
-				#and step in ('block','anim','water','cache_anim','light','render','comp'):
+			if step not in ('animatic','resize','denoise','offline','slap',):
 				i += 1
 				self._columns_config.insert(i, ('task:%s.status_changed'%step,
 				                                '%s Status Changed' % step.capitalize(),
@@ -432,6 +445,27 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 				                                              'width':80,
 				                                              'headerIcon': config_tasks.get_step_icon(step).getQPixmap(),
 				                                              'textColor': Color2('#B38481')}))
+
+				##if step in ('layout', 'anim', 'light', 'render', 'comp'):
+				##	i += 1
+				##	self._columns_config.insert(i, ('task:%s.bid_days'%step,
+				##                               '%s Bid Days' % step.capitalize(),
+				##							   'float', True, {'hidden': True,
+				##                                             'step': step,
+				##                                             'columnGroup': 'Task Details',
+				##                                             'width':80,
+				##                                             'headerIcon': config_tasks.get_step_icon(step).getQPixmap(),
+				##                                             'textColor': Color2('#B38481')}))
+				##	i += 1
+				##	self._columns_config.insert(i, ('task:%s.worked'%step,
+				##                               '%s Worked' % step.capitalize(),
+				##							   'float', True, {'hidden': True,
+				##											   'step': step,
+				##											   'columnGroup': 'Task Details',
+				##											   'width':80,
+				##											   'headerIcon': config_tasks.get_step_icon(step).getQPixmap(),
+				##											   'textColor': Color2('#B38481')}))
+
 
 	def setColumnColors(self):
 		setColumnColors(self)

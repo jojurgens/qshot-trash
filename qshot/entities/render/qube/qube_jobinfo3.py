@@ -3,38 +3,15 @@ Used by the Qube and Render pages in Qshot. A lot of overlap between this and
 several other scripts here.
 """
 
-from __future__ import division
+from __future__ import division, absolute_import, print_function
 import time, sys, os
 import datetime as dt
 import csv
-TM = time.time()
-# ------------------------------------------------------------------------------
-# set sys.path
-import imp
-x = os.path.dirname(__file__)
-while os.path.basename(x) != 'qshot':
-	x = os.path.dirname(x)
-imp.load_module('startup', *imp.find_module('startup', [x])).startup()
-# ------------------------------------------------------------------------------
 
-
-"""
-frame_pid = 151013
-frame_id = 1
-jobs = qb.jobinfo(id=frame_pid, fields=['agenda'])
-agenda = [x for x in jobs[0]['agenda'] if x['id']==frame_id][0]
-started, completed = agenda['timestart'], agenda['timecomplete']
-if started != 0:
-	started = dt.datetime.fromtimestamp(started)
-if completed != 0:
-	completed = dt.datetime.fromtimestamp(completed)
-print jobs[0]['name'], agenda['host'], str(started), str(completed)
-"""
-
-import qb
 from qshot import Path, sdict
-import qshot.entities.render.qube.qube_db as qdb
-import qshot.entities.render.qube.arnold_info as arninf
+from . import qube_db as qdb
+from . import arnold_info as arninf
+from . import _qb as qb
 
 SUBJOBS = False
 AGENDA = True
@@ -505,10 +482,6 @@ def add_hostinfo(hosts, agendas, in_place=True): # jadda jadda - this does stuff
 			ag['hostinfo'] = host
 		else:
 			return host
-##if __name__=='__main__':
-##	fuckdolly = read()
-##	fuckdolly
-##	print 'TOTAL FUCK', time.time()-TM
 
 
 def get_running_agendas(jobs=None):
@@ -525,6 +498,3 @@ def get_running_agendas(jobs=None):
 
 def filter_jobs_by_agenda(agendas):
 	"""skdjskdj"""
-##for j in qubejobs:
-##	if 'kutoppen' in j['name'] and 'arnold' in j['name']:
-##		print get_jobtype(j['name']), '   ',j['name']

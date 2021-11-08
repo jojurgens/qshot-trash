@@ -143,6 +143,8 @@ class Steps3(_Steps):
 				step.weight = i
 				self[entity_type][code] = step
 				self['_all'][code] = step
+			self['_all']['UNKNOWN STEP'] = Step('UNKNOWN STEP')
+			self['_all']['UNKNOWN STEP'].weight=0
 
 	def __getitem__(self, key):
 		if key in ('', None):

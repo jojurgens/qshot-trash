@@ -8,7 +8,8 @@
 
 from __future__ import print_function, absolute_import
 
-import sys
+import os, sys, time
+import subprocess
 import qshot
 from qshot import Path, api
 from qshot.qt import QtCore, QtGui, Qt
@@ -19,6 +20,7 @@ from qshot.sql.model import Asset
 from qshot.projectpaths import assetpath2
 from . import bloody_mess
 from . import create_files
+from . import launch_files
 
 
 
@@ -45,6 +47,28 @@ def taskMenu_seqFileFolderCommands(parent):
 
 		##cellData = underMouse['cellData']
 		step = underMouse['columnConfig'].step
+
+	if step=='assetsim':
+		qth.makeAction(parent,
+					   "Open in Houdini Core",
+					   lambda *x: launch_files.assetsim_houdini('houdinicore', entity, parent),
+					   icon = qicons.logos.houdini)
+		qth.makeAction(parent,
+					   "Open in Houdini Fx",
+					   lambda *x: launch_files.assetsim_houdini('houdinifx', entity, parent),
+					   icon = qicons.logos.houdini)
+		parent.addSeparator()
+
+	if step=='cache_anim':
+		qth.makeAction(parent,
+					   "UsdView: Anim Cache",
+					   lambda *x: launch_files.cache_usd('anim', entity, parent),
+					   icon = qicons.logos.usd)
+		qth.makeAction(parent,
+					   "UsdView: Render Preview",
+					   lambda *x: launch_files.cache_usd('render_preview', entity, parent),
+					   icon = qicons.logos.usd)
+		parent.addSeparator()
 
 	if step not in ('previz', 'layout', 'block', 'anim'):
 		return

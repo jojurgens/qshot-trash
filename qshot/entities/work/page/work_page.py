@@ -56,10 +56,11 @@ class Page(entity_page.EntityPage):
 
 	def buildPage(self, subtabNameHack=False):
 		super(Page, self).buildPage(subtabNameHack=subtabNameHack)
-		signal = self.gui.toolBar.signal_FILEMAKER_SHITHACK
 		if self.sidebar:
-			self.sidebar.checkBox_FILEMAKER_SHITHACK = self.gui.toolBar.checkBox_FILEMAKER_SHITHACK
-			signal.connect(lambda: self.sidebar.sidebar_filters_changed.emit()) # just like a total hack
+			# Hack schmack
+			self.sidebar._toolBarWidgetsHackSchmack = self.gui.toolBar.guiValues
+			self.gui.toolBar.shitHackSignal \
+				.connect(lambda: self.sidebar.sidebar_filters_changed.emit())
 
 
 if __name__=='__main__':

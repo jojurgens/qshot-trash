@@ -1,9 +1,12 @@
 import os, sys
+from qshot import constants as c
 from qshot.qt import QtGui, QtCore
 import qshot.icons2 as qicons2
 from qshot import loggers
 import qshot.gui.menus
 import qshot.entities.version.page.version_actions as vact
+import qshot.actions.open_dir_2021 as opdir
+
 
 
 # task menu, version menu, are almost the same
@@ -26,9 +29,9 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				            icon = qicons2.arrow.thin_down_8,
 			                actionName = 'version_load_all_shotversions')
 		self.addSeparator()
-		self.makeAction("Open Version Folder",
-	                    lambda x: self.signal_command.emit('open_dir_signalBanana',{}),
-	                    icon = qicons2.actions.nounproject_folder_open)
+
+		# Open imgseq/mov folders commands
+		opdir.makeVersionFolderActions(self, self.selectedEntities())
 
 		if (entity['projectname'] in ('sabeltann', 'knutsen2')
 		    and entity['step'] in ('render', 'preview')):

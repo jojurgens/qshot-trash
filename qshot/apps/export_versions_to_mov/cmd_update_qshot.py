@@ -90,6 +90,7 @@ if __name__=='__main__':
 	parser.add_argument('-print_env', action='store_true')
 	parser.add_argument('-print_syspath', action='store_true')
 	parser.add_argument('-overwrite_metadata', action='store_true')
+	parser.add_argument('-movfix', action='store_true')
 	args, unknown_args = parser.parse_known_args()
 
 	print('*'*100)
@@ -125,7 +126,8 @@ if __name__=='__main__':
 				'height': args.height,
 				'fps':    args.fps,
 				'codec':  args.codec,
-				'params': args.params
+				'params': args.params,
+				'movfix': args.movfix
 		}}}
 	if args.audio:
 		qshot_args['metadata']['mov_conversion']['audio'] = args.audio

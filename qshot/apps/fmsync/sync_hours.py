@@ -26,7 +26,6 @@ from qshot.apps.fmsync.filemaker import execute_fm_query, connect_fm
 DRY_RUN = False
 
 # SQL query strings
-
 SELECT_QS_HOURS = """
 SELECT TaskWork.code, TaskWork.name, TaskWork.date, TaskWork.id,
     TaskWork.task_id, Task.id as id_task, TaskWork.step, Task.step as step_task,
@@ -65,14 +64,26 @@ class ShitShakerSync(object):
 	"""This is called from QClock gui when user presses Submit button"""
 	def __init__(self, user_id=None, date=None):
 		self._user_id, self._date = user_id, date
+
+		# Get all TaskWork rows for given user/date, as a dict keyed by
+		# project_id, user_id, step, date.
 		self.qs_hours = get_taskworks(user_id, date)
+
 		self.syncers = []
 		for key in sorted(viewkeys(self.qs_hours)):
-			print('')
 			# Translate multiple hour entries referring to a project/(assettype)/step/user/day
 			# in QShot, to a day entry in the corresponding Filemaker row.
 			ho = SyncRow(self.qs_hours[key])
 			self.syncers.append(ho)
+		if self.syncers:
+			self._id = (self.syncers[0]._qs_username, date)
+		else:
+			self._id = (user_id, date)
+
+	def __repr__(self):
+		return "<%s (%s, %s) at %s>" % (self.__class__.__name__,
+									  self._id[0], self._id[1],
+									  hex(int(id(self))))
 
 	def validate(self):
 		self
@@ -122,6 +133,14 @@ class ShitShakerSync(object):
 			table.add_row(rowvalues)
 		return table
 
+	def dirty(self):
+		not_ok = []
+		for ho in self.syncers:
+			status = ho.status()
+			if status not in ('update comment', 'nochange'):
+				not_ok.append(ho)
+		return not_ok
+
 	def sync(self):
 		report_text = self.report()
 		for row in self.syncers:
@@ -168,7 +187,7 @@ class SyncRow(object):
 	per step.
 	"""
 	def __init__(self, taskworks, lazy=False):
-		self.taskworks = taskworks
+		self.taskworks = taskworks # All TaskWork rows for this user/date
 		self.errors = []
 
 		# All TaskWork entries passed should have the same value for the following
@@ -220,7 +239,10 @@ class SyncRow(object):
 		return list(values)[0]
 
 	def sync(self):
-		# Check status (set by self.status()) to see if this actually needs syncing and has no errors, then update the qa_hours table
+		"""
+		Check status (set by self.status()) to see if this actually needs
+		syncing and has no errors, then update the qa_hours table
+		"""
 		if self.status == 'nochange':
 			msg = 'No changes on %s' % self
 			_log2(msg) # also gotta check comment!
@@ -386,7 +408,7 @@ class FilemakerData(object):
 		"""
 		While Qshot tasks have steps that are just a text string, FM has
 		corresponding activites on a per project basis. For assets, these are
-		grouped by asset tyoe, so that we have separate activiities for char:model,
+		grouped by asset type, so that we have separate activities for char:model,
 		char:rig, and so on. So we need to match on just step for sequences -
 		and asset type + step for assets"""
 		logmsg =  '({project[name]}/{step}/{asset_types})'.format(**self.__dict__)
@@ -403,16 +425,13 @@ class FilemakerData(object):
 
 		if not result and self.asset_types:
 			if self.asset_types in ('char', 'set', 'prop'):
-				self._handle_error('Found no fm activity for type/step %s/%s'
+				self._handle_error('Found no matching Qore activity for type/step %s/%s'
 								   % (self.asset_types, self.step))
 				_log2(self.errors[-1])
 				return
 			else:
-				_log3('Found no fm activity %s. Trying again with asset type `prop` instead' % logmsg)
-				query2 = SELECT_FM_ACTIVITY.format(assettype_clause=" AND qs_asset_type='prop'",
-												   step=self.step,
-												   fm_project_id=self.fm_project_id)
-				result = execute_fm_query(query2)
+				raise Exception('Found no matching Qore activity for type/step %s/%s'
+								   % (self.asset_types, self.step))
 
 		if len(result) > 1:
 			ac_names = ['{label} ({id})'.format(**x) for x in result]
@@ -522,7 +541,71 @@ def _key(tw):
 		key.insert(2, 'none')
 	return tuple(key)
 
+
+class TaskWorkGroup(object):
+	"""List of TaskWork rows, grouped by project_id, user_id, step, date"""
+	def __init__(self, rows=None):
+		rows = rows or []
+		self.rows = rows
+
+	def append(self, row):
+		self.rows.append(row)
+
+	def __iter__(self):
+		return iter(self.rows)
+
+	def __getitem__(self, key):
+		return self.rows[key]
+
+	def __repr__(self):
+		text = ''
+		if self.rows:
+			tw = self.rows[0]
+			text = ('({prj}: {usr}, {step}, {datestr}'
+					.format(prj=tw['Project.code'],
+							usr = tw['User.shortname'],
+							datestr=self.rows[0]['date'].strftime('%Y-%m-%d'),
+							**self.rows[0]))
+		return "<%s %s at %s>" % (self.__class__.__name__, text, hex(int(id(self))))
+
+
 def get_taskworks(user_id=None, date=''):
+	"""
+	# Get all TaskWork rows for given user/date, as a dict keyed by
+	project_id, user_id, step, date. Results look something like this... ::
+
+       {(1007, 946, 'Prop', 'model', '2021-10-22'): [{'Asset.code': u'superLionBible',
+                                                      'Asset.id': 11364L,
+                                                      'Asset.type': u'Prop',
+                                                      'Project.code': u'heltsuper',
+                                                      'Project.fm': 191L,
+                                                      'Sequence.code': None,
+                                                      'Sequence.id': None,
+                                                      'Task.code': u'superLionBible_model',
+                                                      'Task.id': 236750L,
+                                                      'Task.step': u'model',
+                                                      'User.fm': 651L,
+                                                      'User.shortname': u'Karoline E.',
+                                                      'code': u'superLionBible',
+                                                      'comment': None,
+                                                      'date': datetime.date(2021, 10, 22),
+                                                      'entity_type': u'Asset',
+                                                      'hours': 2.0,
+                                                      'id': 2102L,
+                                                      'id_task': 236750L,
+                                                      'name': u'heltsuper / superLionBible_model - Karoline E. (2021-10-22) False',
+                                                      'project_id': 1007L,
+                                                      'step': u'model',
+                                                      'step_task': u'model',
+                                                      'task_id': 236750L,
+                                                      'user_id': 946L},
+                                                     {'Asset.code': u'sandwichHedvig',
+                                                      'Asset.id': 11366L ...}],
+        (1007, 946, 'Vehicle', 'model', '2021-10-22'): [{'Asset.code': u'carSedan' ...},
+                                                        {'Asset.code': u'carLeif' ...},
+                                                        {'Asset.code': u'carHearse' ...}]}
+
+	"""
 	user_clause = ("\n\tAND TaskWork.user_id=%i" % user_id) if user_id else ''
 	date_clause = ("\n\tAND TaskWork.date='%s'" % date) if date else ''
 
@@ -540,9 +623,8 @@ def get_taskworks(user_id=None, date=''):
 
 		# Set type on other asset types than 'Char', 'Set', 'Prop' to 'Prop'
 		tw['Asset.type'] = _combine_asset_types(tw)
-
 		key = _key(tw)
-		data.setdefault(key, [])
+		data.setdefault(key, TaskWorkGroup())
 		data[key].append(tw)
 	return data
 
@@ -601,62 +683,6 @@ def save_activity(syncrow, report_text):
 	return activity
 
 
-def batch_sync(preview=False):
-	raise NotImplemented('batch_sync')
-	###if not user_ids:
-	##taskworks = api.execute_query('SELECT user_id, date FROM TaskWork WHERE retired!=1')
-	###dates     = [dt.date(2021, 6, i) for i in range(1, 22)]
-	##user_dates = {}
-	##for tw in taskworks:
-	##	user_dates.setdefault(tw['user_id'], [])
-	##	if tw['date'] not in user_dates[tw['user_id']]:
-	##		user_dates[tw['user_id']].append(tw['date'])
-	##taskworks
-	taskworks = api.execute_query('SELECT * FROM TaskWork WHERE retired!=1 AND user_id!=15')
-	#dates     = [dt.date(2021, 6, i) for i in range(1, 22)]
-	user_dates = {}
-	for tw in taskworks:
-		user_id, date = tw['user_id'], tw['date']
-		user_dates.setdefault(user_id, {})
-		user_dates.setdefault(user_id, {})
-		user_dates[user_id].setdefault(date, [])
-		user_dates[user_id][date].append(tw)
-	user_dates
-
-	if preview:
-		print_logmessages = sync_hours_helpers.PRINT_LOGMESSAGES
-		sync_hours_helpers.PRINT_LOGMESSAGES = False
-
-	for user_id in user_dates:
-		if not user_id:
-			continue
-		print('='*100)
-		username = user_dates[user_id].values()[0][0]['username']
-		print(username)
-		for date in user_dates[user_id]:
-			if user_id==938 and date in (dt.date(2021, 6, 10), dt.date(2021, 6, 11),
-										 dt.date(2021, 6, 14)):
-				continue
-			print('%s - %s' % (date, username))
-			try:
-				syncer = ShitShakerSync(user_id, date)
-			except:
-				print('FITTE', username, date)
-				continue
-			if syncer.qs_hours:
-				report = syncer.report()
-				print(report)
-				report
-			else:
-				print('fucked off on %s' % date)
-##				if not args.preview:
-##					syncer.sync()
-
-	if preview:
-		sync_hours_helpers.PRINT_LOGMESSAGES = print_logmessages
-
-
-
 if __name__=="__main__":
 	try:
 		user_id = qshot.LoggedInUser.id
@@ -676,7 +702,7 @@ if __name__=="__main__":
 
 	connection = connect_fm()
 	if args.all:
-		##raise NotImplemented('batch_sync')
+		raise NotImplemented('batch_sync')
 		syncer = batch_sync(args.preview)
 	else:
 		syncer = ShitShakerSync(args.user, args.date)

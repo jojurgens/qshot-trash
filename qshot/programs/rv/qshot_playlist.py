@@ -1,8 +1,19 @@
+"""
+This script has completely exploded during 2021. As soon as we have
+completely switched back to image sequence versions - no more of that
+stupid Maya playblast crap that certain people insisted on, we will write
+a completely new and clean playlist builder. We might keep this for
+playinng stuff that is older than 2021, though - too many backwards
+compatibility hacks to deal with otherwise.
+"""
+
 from __future__ import print_function
 import qshot
 from qshot import api, Path, constants, loggers
 from qshot.programs.rv import _AudioPath, _AudioOffset, _SourcePath, _FrameNumber
 import qshot.projectpaths.version_path as version_path
+from qshot.projectpaths.fix_paths import join_projectdir
+import qshot.programs.rv.qshot_playlist_2021 as fuck
 
 LOG = loggers.getLogger(__name__)
 DEFAULT_FPS = 24 # dbconfig
@@ -27,7 +38,7 @@ def get_playlist_from_tasks(tasks, proxy, error_callback=None):
 		"""
 		import qshot.sql.model as m
 		shotquery = m.Note.query(m.Shot.id).join(m.Shot, m.Note.shots)\
-		                               .filter(m.Note.id==tasks[0]['id'])
+		                                   .filter(m.Note.id==tasks[0]['id'])
 		shot_ids = [t[0] for t in shotquery.all()]
 	else:
 		shot_ids = [t['shot_id'] for t in tasks if t['shot_id']]
@@ -162,6 +173,7 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
                                PAGE_TYPE=None, STEP=None, OPTIONS=None,
                                STEP_when_called_from_another_script=None):
 	"""Extracts Rv playlist data from a list of Shot or Version entities"""
+
 	if page is not None:
 		if OPTIONS or PAGE_TYPE:
 			raise qshot.exc.ArgumentError('Cannot pass both page and page_type/options')
@@ -201,6 +213,29 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 
 		# todo: head/tail (from version)
 		if e['entity_type']=='Shot':
+			version = e['version_latest']
+			if version['step'] == 'cache_anim':
+				# Special hack for cache anim, since (almost) they all have handles
+				if (version['source_in'] == e['cut_in'] - 2
+				    and version['source_out'] == e['cut_out'] + 2):
+					version = version.copy()
+					version['head'] = version['tail'] = 2
+					version['source_in']  += 2
+					version['source_out'] -= 2
+					reload(fuck)
+					cut = fuck.add_shot_2021(e, version, OPTIONS)
+					if cut:
+						playback_shots.append(cut)
+						continue
+			else:
+				FRAMERANGE_2021 = version.get('blast_version')==1
+				if FRAMERANGE_2021:
+					reload(fuck)
+					cut = fuck.add_shot_2021(e, version, OPTIONS)
+					if cut:
+						playback_shots.append(cut)
+						continue
+
 			_add_shot(playback_shots, entities, e, OPTIONS)
 
 		elif PAGE_TYPE == 'Version':
@@ -232,7 +267,7 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 			if ':' not in cut['audio'] and not cut['audio'].replace('\\', '/').startswith('//'):
 				# same as above?
 				cut['audio'] = _AudioPath((cut['_entity']['project']['path_root']\
-										   + '/' + cut['audio']), 'audio-4')
+				                           + '/' + cut['audio']), 'audio-4')
 	return OPTIONS, playback_shots
 
 
@@ -241,10 +276,6 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 	if OPTIONS.get('skip_omit') and e['status']=='omt':
 		# Skip shots whose status has been set to Omit
 		return
-
-##	if OPTIONS.get('skip_subshots')\
-##	   and e.get('parent_id') and len(entities) > 1:
-##		return
 
 	source = _SourcePath('', '_add_shot')
 	play_movie = False
@@ -262,10 +293,29 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 		playback_shots.append(_add_placeholder(e))
 		return
 
+	# Undoing the stupid decision to use mov for maya blasts.
+	# Most Maya movs on Momme have been converted back to img seqs,
+	# and we'll play those instead
+	# TODO: Maybe export wavs from these old movs as well, for a better
+	# chance to have the audio in sync
+	NO_MORE_STUPID_MAYAMOVS = version['blast_version'] == -1 and OPTIONS['no_more_stupid_mayamovs']
+
 	# -------------------------------------------------------------------------
+
+	if (version['step'].startswith('animatic')
+	    and version['projectname'] in ('kardemommeby', 'heltsuper')
+	    and OPTIONS['animatic_imseq']):
+		# We'll just keeping piling up ugly hacks here. This entire module will
+		# be rewritten from scratch very soon (2021-10)
+		cut = fuck._animatic_shot_2021(e, version)
+		if cut:
+			playback_shots.append(cut)
+			return cut
+	# -------------------------------------------------------------------------
+
 	# GET IN/OUT
 	ANOTHER_FUCKING_BUG_FUCK_FUCK_FUCK = False
-	if (version['step'] == 'animatic' \
+	if (version['step'].startswith('animatic') \
 	   and ((version['projectname'] in ('elias','knerten4','kutoppen',
 	                                    'nsb_app_2017','solan','heltsuper')\
 			or version['_filetypes'].lower() in ('mp4','mov','m4v','avi')))):
@@ -288,11 +338,11 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 		no_handles = True
 
 	else:
-		if version['_filetypes']:
-			# Ugly temp hack to minimze changes in tis release!
+		if version['_filetypes'] and not NO_MORE_STUPID_MAYAMOVS:
+			# Ugly temp hack to minimze changes in this release!
 			## A normal version will have the image sequence path in path_base, and
 			## then the alternative mov path in path_movie. Unfortunately, due to
-			## being generally incompetent in the spring of 2021, we puth the mov
+			## being generally incompetent in the spring of 2021, we put the mov
 			## path on path_base for playblast versions that have no image sequence.
 			if (version['_filetypes'] == 'mov'
 			    and not OPTIONS['prioritize_mov']
@@ -302,7 +352,7 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 				                   _FrameNumber(version['length'], 'silly mov hack shit - end'))
 			else:
 				cut_in, cut_out = (_FrameNumber(e['cut_in'], 'Shot.cut_in'),
-					       _FrameNumber(e['cut_out'], 'Shot.cut_out'))
+				                   _FrameNumber(e['cut_out'], 'Shot.cut_out'))
 
 	# -------------------------------------------------------------------------
 
@@ -332,32 +382,35 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 		##else:
 		#if version['date_dnxhd'] and version['date_proxy']:
 		#	if version['date_dnxhd'] > version['date_proxy']
-		mov_newer = ((version['newest'] and version['movie_date'])
-		             and (version['movie_date'] > version['newest']))
-		prio_mov = OPTIONS['prioritize_mov'] and mov_newer
-		fucking_mov_after_all = (version['path_base'].endswith('mov')
-		                         or version['path_proxy'].endswith('mov'))
-		if (fucking_mov_after_all
-		    or (version['path_movie']
-		        and (prio_mov or not version['path_proxy']))):
-			#force_imgseq = False
-			#if version['path_proxy']:
-			#	# If both imseq and movie on version, check date on both and use newest.
-			#	# This is just a temp fix while we're switching from img seq to mov based playback
-			#	if not version_path._mov_is_newer(version):
-			#		force_imgseq = True
-			#
-			#if force_imgseq:
-			#	source = _SourcePath(version['path_proxy'], '_add_shot > movie, but imgseq is newer')
-			#else:
-			source = _SourcePath(version['path_movie_resolved'], '_add_shot > movie')
-			play_movie = True
-			if not ANOTHER_FUCKING_BUG_FUCK_FUCK_FUCK:
-				cut_in, cut_out = (_FrameNumber(0, 'zero with head'),
-					               _FrameNumber(version['length'], 'version length with tail, o my'))
-
+		if NO_MORE_STUPID_MAYAMOVS:
+			source, cut_in, cut_out = fuck._replace_stupid_mayamovs(e, version)
 		else:
-			source = _SourcePath(version['path_proxy'], '_add_shot > path_proxy')
+			mov_newer = ((version['newest'] and version['movie_date'])
+				         and (version['movie_date'] >= version['newest']))
+			prio_mov = OPTIONS['prioritize_mov'] and mov_newer
+			fucking_mov_after_all = (version['path_base'].endswith('mov')
+				                     or version['path_proxy'].endswith('mov'))
+			if (fucking_mov_after_all
+				or (version['path_movie']
+				    and (prio_mov or not version['path_proxy']))):
+				#force_imgseq = False
+				if version['path_proxy']:
+					# If both imseq and movie on version, check date on both and use newest.
+					# This is just a temp fix while we're switching from img seq to mov based playback
+					if not version_path._mov_is_newer(version):
+						force_imgseq = True
+
+				#if force_imgseq:
+				#	source = _SourcePath(version['path_proxy'], '_add_shot > movie, but imgseq is newer')
+				#else:
+				source = _SourcePath(version['path_movie_resolved'], '_add_shot > movie')
+				play_movie = True
+				if not ANOTHER_FUCKING_BUG_FUCK_FUCK_FUCK:
+					cut_in, cut_out = (_FrameNumber(0, 'zero with head'),
+						               _FrameNumber(version['length'], 'version length with tail, o my'))
+
+			else:
+				source = _SourcePath(version['path_proxy'], '_add_shot > path_proxy')
 
 	if source.endswith('mov'):
 		audio = _AudioOffset(0, 'Deleted fucking audio fuck fuck fuck')
@@ -735,6 +788,7 @@ def _set_handles(shot, version, options,
 	if play_range == 'handles':
 		if (head, tail) != (None, None):
 			# New style 2021: Handles are explicitely stored on version
+			# DISABLED. IMNCOMPATIBLE WITH NEW SYSTEM!!!
 			audio_offset = _AudioOffset(audio_offset - head, '_set_handles (handles')
 			cut_in = _FrameNumber(cut_in, 'w8disjdh')
 			cut_out += _FrameNumber(cut_out, '2309sd18')

@@ -1,6 +1,6 @@
 # -*- coding: utf-8-*-
+from __future__ import print_function, division
 
-from __future__ import print_function
 __all__ = ['FILELIST', '_FileOperations', 'Path', 'PathMissing', 'PathStr',
            '_ReadWrite', '_Stat', 'TimeFloat', '_WalkList',
            'path2str', 'FILETYPES_IMAGE',
@@ -1068,15 +1068,20 @@ class PathStr(_base):
 		if remove_existing and os_path.exists(new):
 			# Raise if renaming to a path that is already a folder - to prevent accidental folder deletion
 			if os_path.isdir(new):
-				raise  OSError('A folder with the same name already exists')
+				raise OSError('A folder with the same name already exists')
 			os.remove(new)
+
 		if os_path.dirname(new): # not if new is in current working dir
 			self.mkdir(os_path.dirname(new))
-		os.rename(self, new) # todo: OS.error doesnt include dir name
+
+		os.rename(self, new) # todo: OS.error doesn't include dir name
 		return self.__class__(new, self._backslash) #jj
 
 	def renamefile(self, new, remove_existing=False):
-		return self.rename(self.parent/new, remove_existing)
+		"""
+		Changes a file name, without moving it. Use ``rename()``
+		with full path to target file if you also want to move it. """
+		return self.rename(self.parent + '/' + new, remove_existing)
 
 	def renames(self, new):
 		"""
@@ -1787,7 +1792,7 @@ class _Stat(object):
 
 	def size_kb(self):
 		size = os_path.getsize(self)
-		return round(size/float((2**20)/(2**10)),2)
+		return round(size / float((2**20) / (2**10)), 2) # division!
 
 	def size(self, kb=True, mb=False, gb=False):
 		print('warning: size() deprecated') # breakpoint 2015-09-02
@@ -2718,6 +2723,8 @@ class Path(PathStr, _FileOperations, _ReadWrite, _WalkList, _Stat):
 		                              suffix=suffix, prefix=prefix, delete=delete)
 
 		# don't leave the file open; we may want to move it around and shit.
+		# 2021: No why the hell would we wantto do that wioth a tempfile.
+		#       These tempfile methods need a rethink
 		if delete:
 			return tmp
 		tmp_path = Path(tmp.name)
@@ -2754,6 +2761,47 @@ class Path(PathStr, _FileOperations, _ReadWrite, _WalkList, _Stat):
 		[f.remove() for f in tempdir.files('python_temp*')] # not this
 		[f.remove() for f in tempdir.files('python_temp*.temp')] # this!
 		[f.rmtree() for f in tempdir.dirs('python_temp*')]
+
+	# overkill perhaps, and not working properly:
+	'''
+	@classmethod
+	def _tempfiles_delete(self, prefix='', suffix='', min_age=None):
+		"""
+		Deletes all temp files and folders created by this class.
+		If ``min_age``, only deletes files older than *n* seconds
+		"""
+		tempdir = Path.gettempdir()
+		files, dirs = None, None
+		if not prefix or suffix:
+			pattern = 'python_temp_*'
+		else:
+			if prefix and suffix:
+				pattern = '%s*%s' % (prefix, suffix)
+			elif prefix:
+				pattern = '%s*' % prefix
+			elif suffix:
+				pattern = '*%s' % suffix
+		files = Path.gettempdir().files()
+		dirs  = Path.gettempdir().dirs()
+
+		if min_age:
+			def delete_older_than(f):
+				mod = f.modified()
+				mod
+
+			for tdir in dirs:
+				[delete_older_than(f) for f in tdir.files()]
+				if not tdir.files():
+					tdir.rmdir()
+			[delete_older_than(f) for f in files]
+		else:
+			for f in files:
+				try:
+					f.remove()
+				except:
+					# never mind, hopefully it's deleted on the next run
+					pass
+	'''
 
 	@classmethod
 	def gettempdir(cls):

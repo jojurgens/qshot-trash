@@ -226,7 +226,7 @@ class GridInject(object):
 		orphans = {}
 		# Update tasks that already exist on entities
 		for entity_id, newtask in tasks.items():
-			row = self.daddyGrid.DATA.find_one('id', entity_id)
+			row = self.daddyGrid.DATA._find_one_row('id', entity_id)
 			tasklist = row[qshot.RELX+'tasks']
 			existing_task = [t for t in tasklist if t['id']==newtask['id']]
 			if existing_task:

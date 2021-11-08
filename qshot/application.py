@@ -239,13 +239,20 @@ class QshotPreferences(qshot.core.preferences.Preferences):
 	        'auto_play': True,
 	        'loop': True
 	    },
+	    'quickplay': {
+	        'auto_load': True,
+	        'play_what': 'selected',
+	        'dialog_size': (1200, 800),
+	        'audio_volume': 50
+	    },
 	    'playPrefs': {
 	            'play_with':       'rv',
 	            'fullscreen':      False,
 	            'format':          'proxy',
 				'prioritize_mov':  True,
 	            'play_audio':      True,
-	            'fastloadmov':     True,
+	            'fastloadmov':     False,
+	            'animatic_imseq':  True,
 	            'rvpush':          'set',
 	            'skip_omit':       False,
 	            'skip_subshots':   False,
@@ -253,8 +260,9 @@ class QshotPreferences(qshot.core.preferences.Preferences):
 	            'take_version':     '1k',
 	            'matte':            (None,None),
 	            'playback_range':   {},
-
+				'play_handles':     False,
 	            'hEllO':            'QshotPreferences.playPrefs',
+				'no_more_stupid_mayamovs': True,
 	            'filter_steps':     None,
 	            'filter_step_groups':{
 	                'anim': ['previs', 'layout', 'block', 'anim'],

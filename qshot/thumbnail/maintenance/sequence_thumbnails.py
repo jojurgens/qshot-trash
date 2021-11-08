@@ -14,18 +14,24 @@ import qshot
 from qshot import Path
 import datetime
 import qshot.api as api
-import qshot.sql.model as m
+##import qshot.sql.model as m
+import qshot.sql.events
 import qshot.reader_new as read3
 import qshot.thumbnail as thumbnail
 
-def update_thumbnails(projectname):
+def update_thumbnails(projectname, overwrite=True):
+	no_events = qshot.sql.events.NO_EVENTS2
+	qshot.sql.events.NO_EVENTS2 = True
+
 	seqs = api._fnd('Sequence', project=projectname)
 	seqs.fetch_shots()
+
 	for seq in seqs:
 		if not seq._thumbnail:
 			print('Warning: No thumbnail has been set on %s' % seq)
 			continue
 		seq_thumbnail = seq.thumbnail
+		previous_sources = seq_thumbnail.get('source_versions')
 
 		seqthumb_sourceshot = Path(seq.thumbnail['thumbnail_path']).name[:13] # @SHOTNAME_FAIL
 		try:
@@ -37,43 +43,58 @@ def update_thumbnails(projectname):
 			continue
 
 		shot_thumbnails = []
+		source_versions = []
+
 		for s in seq.shots:
 			if s.version_latest:
 				if s.version_latest['_thumbnail']:
 					shot_thumbnails.append(qshot.thumbnail.extract_thumbnail(s.version_latest))
+					source_versions.append(s.version_latest['id'])
 			if s.code == seqthumb_sourceshot and s.version_latest['_thumbnail']:
+				# This is the shot that is used for the thumbnail (not filmstrip).
+				# Update it with the latest version's thumbnail
 				seq_thumbnail = qshot.thumbnail.extract_thumbnail(s.version_latest)
-			if len(shot_thumbnails)<3:
-				continue
 
-		thumbpath = qshot.thumbnail.get_thumbnail_paths('Sequence', seq.projectname, seq.id)
-		#filmstrip_path = (thumbdir+'/'+thumbfile.format('jpg')).replace('//','/')
-		filmstrip_path  = Path(thumbpath['path']).parent / seq.code+'_filmstrip_%i.jpg'
-		#filmstrip_path = '%s/%s_filmstrip_%s.jpg' % (filmstrip_path, seq.code, '%i')
-		filmstrip_path.parent.mkdir()
+		if previous_sources == source_versions:
+			# nothing new here, moving right along
+			print('No changes on %s' % seq.code)
+			continue
+		elif len(shot_thumbnails)==1:
+			seq.setattr('_thumbnail', str(shot_thumbnails[0]))
+		else:
+			print('Updating %s' % seq.code)
+			thumbpath = qshot.thumbnail.get_thumbnail_paths('Sequence', seq.projectname, seq.id)
+			#filmstrip_path = (thumbdir+'/'+thumbfile.format('jpg')).replace('//','/')
+			filmstrip_path  = Path(thumbpath['path']).parent / seq.code+'_filmstrip_%i.jpg'
+			#filmstrip_path = '%s/%s_filmstrip_%s.jpg' % (filmstrip_path, seq.code, '%i')
+			filmstrip_path.parent.mkdir()
 
-		sourcefiles = [t['thumbnail_path'] % 320 for t in shot_thumbnails]
+			sourcefiles = [t['thumbnail_path'] % 320 for t in shot_thumbnails]
 
-		print('SEQ %s - %s shots > %s' % (seq.code, len(sourcefiles), filmstrip_path))
-		strip = qshot.thumbnail.filmstrip_montage(None, 320, 180, sourcefiles[:50], filmstrip_path % 320)
+			print('SEQ %s - %s shots > %s' % (seq.code, len(sourcefiles), filmstrip_path))
+			strip = qshot.thumbnail.filmstrip_montage(None, 320, 180, sourcefiles[:50], filmstrip_path % 320)
 
-		seq_thumbnail['filmstrip_frames'] = len(sourcefiles[:50])
-		seq_thumbnail['filmstrip_gapsize'] = None
-		seq_thumbnail['filmstrip_path'] = filmstrip_path
-		seq_thumbnail.pop('filmstrip', None)
-		seq_thumbnail.pop('thumbnail', None)
-		seq._thumbnail = str(seq_thumbnail)
+			seq_thumbnail['filmstrip_frames'] = len(sourcefiles[:50])
+			seq_thumbnail['filmstrip_gapsize'] = None
+			seq_thumbnail['filmstrip_path'] = filmstrip_path
+			seq_thumbnail['source_versions'] = map(int, source_versions)
+			seq_thumbnail.pop('filmstrip', None)
+			seq_thumbnail.pop('thumbnail', None)
 
-		db_seq = m.Sequence.find_one(m.Sequence.id==seq.id)
-		db_seq._thumbnail = str(seq_thumbnail)
-		db_seq.commit()
+			seq.setattr('_thumbnail', str(seq_thumbnail))
+			seq.commit()
+	if seqs:
+		seqs[0].commit()
+
+	qshot.sql.events.NO_EVENTS2 = no_events
 	return seqs
 
 
 def set_default_thumbnail(projectname):
 	import qshot.reader_new as read3
-	seqs = m.Sequence.find(m.Sequence.projectname==projectname,
-						   joined_load=['shots'])
+	seqs = api._fnd('Sequence', project=projectname)
+	seqs.fetch_shots()
+
 	for q in seqs:
 		if not q._thumbnail:
 			if q.shots:
@@ -82,10 +103,15 @@ def set_default_thumbnail(projectname):
 																  caller='set_default_thumbnail')
 				if latest_version:
 					q._thumbnail = latest_version.values()[0]['_thumbnail']
-	q.commit()
+	if seqs:
+		q.commit()
+
+def run(projectname):
+	set_default_thumbnail(projectname)
+	update_thumbnails(projectname)
+
 
 if __name__=='__main__':
 	prj = sys.argv[1]
-	set_default_thumbnail(prj)
-	update_thumbnails(prj)
+	run(prj)
 	print('Done')

@@ -17,13 +17,13 @@ if __name__=='__main__':
 		            'task_set_notecount',
 		            'sequence_set_notecount',
 		            'cleanup_task_users',
-		            'update_sequence_summaries',
+		            'sequence_summaries',
 		            'note_set_thumbnail',
 		            'note_set_links',
 		            'task_set_thumbnail_asset',
 		            'task_set_thumbnail_shot',
 		            'version_set_shotseqname',
-		            'set_seq_tasks',
+		            'sequence_task_status',
 		            'set_shot_thumbnail'
 		            ):
 			cmd = (r'c:\python27\python.exe {root}\sql\_maintenance\run_maintenance.py {cmd}'\

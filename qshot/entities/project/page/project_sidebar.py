@@ -95,8 +95,6 @@ LOCATION = [
     ('N', FOLDER + 'folder_open.png'),
     ('P', FOLDER + 'folder_open.png'),
     ('R', FOLDER + 'folder_open.png'),
-    ('YouTube', FOLDER2 + '/youtube.png'),
-    ('Vimeo', FOLDER2 + '/vimeo.png'),
     ('Projects with Movies', 'S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/fileicons/ext/mov.png'),
     ('Root Path Unknown', FOLDER + 'folder_missing.png'),
     ('Online Path Unknown', FOLDER + 'folder_missing.png'),

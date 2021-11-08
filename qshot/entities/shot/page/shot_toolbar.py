@@ -13,6 +13,7 @@ import qshot.actions.run_script as acrun
 import qshot.entities.shot.page.shot_actions as shot_actions
 import qshot.config as CONFIG
 from qshot import loggers
+import qshot.actions
 
 class ToolBar(tb3.ToolBar,
               playback.PlaybackButtons):
@@ -49,8 +50,9 @@ class ToolBar(tb3.ToolBar,
 			self.toolbutton.setStyleSheet('font-weight:bold;text-align:left;')
 			self.mainLayout.addWidget(self.toolbutton)
 
-			self_entityCommandMenu = EntityCommandsMenu(self, stop_motion)
-			self.toolbutton.setMenu(self_entityCommandMenu)
+			self.shotCommandsMenu = ShotCommandsMenu(self, stop_motion)
+			self.shotCommandsMenu.runCommandSignal.connect(self.runCommandSignal)
+			self.toolbutton.setMenu(self.shotCommandsMenu)
 			self._add_open_dir_button()
 		else:
 			super(ToolBar, self)._addToolBarItemsFirst()
@@ -62,7 +64,7 @@ class ToolBar(tb3.ToolBar,
 		qth.createSpacer(self.mainLayout, 10, 1, False)
 		self.addPlayButton(None, self.mainLayout, label='')
 		self.addPlaySelectedButton(None, self.mainLayout, label='')
-		if qshot._QUICKPLAY:
+		if qshot._QUICKPLAY and self.page_type in ('Shot', 'Versoon'):
 			self.addQuickPlayButton(None, self.mainLayout, label='')
 
 		qth.createSpacer(self.mainLayout, 1, 1, False)
@@ -85,8 +87,8 @@ class ToolBar(tb3.ToolBar,
 	def add_step_combo(self, owner, layout):
 		self._log.debug('')
 		import qshot.config.tasks as config_tasks
-		steps = config_tasks.get_steps(self.page_type, self.project['code'],
-		                                playable=True)
+		steps = config_tasks.get_steps(self.page_type,
+									   self.project['code'], playable=True)
 
 		self.stepCombo = playback.PlaybackStepCombo(owner, layout, steps=steps,
 		                                            page_type=self.page_type)
@@ -141,21 +143,29 @@ class ToolBar(tb3.ToolBar,
 											  'textSearch': ' '.join(shotnames)})
 
 
-class EntityCommandsMenu(QtGui.QMenu):
+class ShotCommandsMenu(QtGui.QMenu):
+	runCommandSignal = QtCore.Signal(str, dict)
+
 	def __init__(self, parent, stop_motion):
-		super(EntityCommandsMenu, self).__init__(parent)
+		super(ShotCommandsMenu, self).__init__(parent)
 		mainWindow = parent.config_global.mainwindow_instance
-		# mainWindow = qshot.core.get_app_from_parent(self).window
-		qth.makeAction(self, 'Create Shots',
+
+		qth.makeAction(self, 'Create Shots beta',
+                       lambda *x: self.runCommandSignal.emit(
+						   qshot.actions.show_shot_editor.__name__, {}),
+                       qicons.actions.new.getQIcon())
+		qth.makeAction(self, 'Create Shots (old)',
                        lambda *x: parent.signal_create.emit(),
                        qicons.actions.new.getQIcon())
+
 		self.addSeparator()
 
 		qth.makeAction(self, 'Add Assets',
-					   lambda *x: parent.signal_command.emit('showAddEntitiesWindow',
+					   lambda *x: self.signal_command.emit('showAddEntitiesWindow',
 														 {'entity_type': 'Asset',
 														  'guiMessage': 'Drag assets from this window and drop on the shot you want to add it to.\nSelect multiple shots and drop on top of one of them to assign the same assets to all'}),
                        qicons.actions.link.getQIcon())
+
 		if stop_motion:
 			self.addSeparator()
 

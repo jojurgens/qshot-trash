@@ -25,7 +25,7 @@ sourceGroup1_overlay : RVOverlay (1)
     {
         float width = 0.6
         float height = 0.2
-        float[4] color = [ [ 0.1 1.0 0.1 0.4 ] ]
+        float[4] color = [ [ 0 0 0 0.3 ] ]
         float[2] position = [ [ -0.2 -0.3 ] ]
     }
     "rect:blue"

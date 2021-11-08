@@ -157,7 +157,7 @@ def get_summary_dates(v):
 	grey = not v.get(qshot.constants.VERSION_HACK_this_is_the_step_we_want)
 	summary_dates = [
 	        table_row('Age', h.time_ago(v['newest']).replace(' ago',''), grey=grey),
-	        table_row('Oldest', '%s' % v['oldest'].strftime('%b %d, %y'), grey=grey),
+	        #table_row('Oldest', '%s' % v['oldest'].strftime('%b %d, %y'), grey=grey),
 	        table_row('Newest', '%s' % v['newest'].strftime('%b %d, %y'), grey=grey)
 	        ]
 	summary_dates = '<table>%s</table>' % '\n'.join(summary_dates)

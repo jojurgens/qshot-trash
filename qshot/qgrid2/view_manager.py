@@ -73,14 +73,10 @@ class ViewManager(object):
 
 	def updateViews(self, model, groupBy='', sortBy='', sort=True, **kwargs):
 		self._log.debug('')
-
 		model.settingModel = True
 		self.gridView.setModel(model)
 		self.boxView.setModel(model)
 		del(model.settingModel)
-
-		columns = self.columns()
-		colnames = columns.getColumnNames()
 
 	def clear(self, clear_model=False):
 		qshot.RAISE_HELL("ViewManager.clear()")
@@ -253,6 +249,31 @@ class ViewManager(object):
 			indexes = ids
 		_qgrid_methods.selectIndexes(self.currentView, indexes,
 		                             blockSignals=not emitSelectionChanged)
+	# reloadRefactor
+	def scrollToById(self, ids):
+		assert qshot.constants.QGRID_UPDATEROWS
+		#self._log.debug('%s - Scroll to id %s' % (self.__name__, ids))
+		if isinstance(ids, (int, long)):
+			ids = [ids]
+		scrollToIndex = None
+		# todo: try to do this on first AND last row
+		# todo: Have a Controller.ensureVisible() method
+		#if self.currentViewType!='gridView':
+		#
+		#	return
+		#else:
+		# fixme: test if this works with BoxView
+		view = self.currentView
+		for index in view.getIndexes('PageGrid.scrollToById'): # index = self.view2().getIndexes()[0]
+			item = index.internalPointer()
+			if item.isGroupingRow:
+				continue
+			id = item.itemRowSourceData['id']
+			if id==ids[0]:
+				scrollToIndex = index
+				break
+		if scrollToIndex:
+			view.scrollTo(scrollToIndex, QtGui.QAbstractItemView.EnsureVisible)
 
 
 	def selectRowsByKey(self, key, values, blockSignals=False):

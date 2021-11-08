@@ -53,50 +53,22 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
             ##
 			##('start_date',        '',            'date',      False, {'hidden': True}),
 			##('due_date',          'Deadline',    'date',      False, {'hidden': True}),
-
-			##('youtube',           '',            'str',      True,  {'hidden': True}),
-			##('vimeo',             '',            'str',      True,  {'hidden': True}),
-
-		    ##('size',              'File Size',   'int',      True,  {'columnGroup': 'Files',
-		    ##                                                         'cellClass': ProjectFileSizeCell}),
-            ##
-		    ##('file_count',        'File Count',  'int',      True,  {'columnGroup': 'Files',
-		    ##                                                         'cellClass': ProjectFileCountCell}),
-		    ##('tape',              '',            'str',      True,  {'columnGroup': 'Files'}),
-		    #('path_root',         'ProjectDir',  'str',      True,  {'wordwrap':True, 'columnGroup': 'Files'}),
-		    #('path_unc',          'ProjectUNC',  'str',      True,  {'wordwrap':True, 'columnGroup': 'Files'}),
 			PathColumn(code='path_root', nicename='ProjectDir', wordwrap=True),
 			PathColumn(code='path_unc',  nicename='ProjectUnc', wordwrap=True),
 			PathColumn(code='path_movie', nicename='Movie', wordwrap=True, hidden=True, columnGroup='Paths'),
 			PathColumn(code='path_online', nicename='Online', wordwrap=True, hidden=True, columnGroup='Paths'),
 			PathColumn(code='path_offline', nicename='Offline', wordwrap=True, hidden=True, columnGroup='Paths'),
 
-			##('path_archive',       '',            'str',      True,  {'wordwrap':True, 'hidden': True, 'columnGroup': 'Files'}),
-			##('path_tape',          '',            'str',      True,  {'wordwrap':True, 'hidden': True, 'columnGroup': 'Files'}),
-
 			('path_root_exists',  '',            'bool',     False, {'hidden': True, 'columnGroup': 'Paths'}),
 			('path_movie_exists', '',            'bool',     False, {'hidden': True, 'columnGroup': 'Paths'}),
 
-
 			('maya_version',      '',            'bool',     False, {'hidden': True}),
-			('path_movie_exists', '',            'bool',     False, {'hidden': True, 'columnGroup': 'Files'}),
-			##('path_online_exists','',            'bool',     False, {'hidden': True, 'columnGroup': 'Files'}),
-			##('path_offline_exists','',           'bool',     False, {'hidden': True, 'columnGroup': 'Files'}),
-			#('_thumbnail_source_exists','',   'bool',     False,    {'hidden': True, 'private':not IS_DEV}),
-
-
-			##('online_verified','',               'bool',     True,     {'hidden': True, 'columnGroup': 'Files'}),
-			##('count_sequence', 'Sequence Count', 'int',      False,    {'hidden':True, 'width': 30}),
-			##('count_shot',     'Shot Count',     'int',      False,    {'hidden':True, 'width': 30}),
-			##('count_task',     'Task Count',     'int',      False,    {'width': 30}),
-			#('count_user',     'User Count', 'int',      False,    {'hidden':True, 'width': 30}),
-
-			('hack2',          ' ',           'str',      False,   {'width':1})
+			('path_movie_exists', '',            'bool',     False, {'hidden': True, 'columnGroup': 'Files'})
 		]
 
-		columns_width = {'code': 149, 'path_offline_exists': 50, 'project_type': 98, 'pitch': 22,
-		                 'count_task': 30, 'path_online_exists': 50, 'technique': 72, 'updated_by_str': 50, 'project_id': 30,
-		                 'start_date': 66, 'online_verified': 50, 'due_date': 64, 'created_by_str': 50, 'crew_production_manager': 100,
+		columns_width = {'code': 149, 'project_type': 98, 'pitch': 22,
+		                 'count_task': 30,'technique': 72, 'updated_by_str': 50, 'project_id': 30,
+		                 'start_date': 66, 'due_date': 64, 'created_by_str': 50, 'crew_production_manager': 100,
 		                  'path_root_exists': 50, 'timetracker_id': 22, 'path_online': 150, 'name': 180, 'path_root': 108,
 		                 'path_movie_exists': 50, 'crew_art_director': 81, 'vimeo': 50, 'hack': 0, 'updated_at': 64,
 		                 'count_sequence': 30, 'year': 34, 'id': 27, 'agency': 80, 'client': 107, 'fps': 20, 'path_offline': 50,

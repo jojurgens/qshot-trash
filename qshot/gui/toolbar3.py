@@ -21,6 +21,7 @@ class ToolBar(QtGui.QToolBar):
 	signal_command = QtCore.Signal(str, dict) # emits action nname and args
 	signal_command2 = QtCore.Signal(str) # emit only action name. Hardly used anywhere
 	signal_showDialog = QtCore.Signal(str)
+	runCommandSignal = QtCore.Signal(str, dict)
 
 	def __init__(self, parent, APPX, page,
 	             page_type = '',

@@ -112,8 +112,8 @@ class ExplorerWidget(QtGui.QWidget):
 
 	"""Explorer widget"""
 	sig_option_changed = QtCore.Signal(str, object)
-	sig_open_file = QtCore.Signal(str)
 	signal_subtab_to_parent_2019 = QtCore.Signal(str, dict)
+	explorerOpen = QtCore.Signal(dict)
 
 	def _debug_info(self):
 		exploreTab = self.parent()
@@ -169,6 +169,7 @@ class ExplorerWidget(QtGui.QWidget):
 		self.treewidget.setup(name_filters=name_filters,
 	                          valid_types=valid_types,
 	                          show_all=show_all)
+		self.treewidget.explorerOpen.connect(self.explorerOpen)
 		if rootdir:
 			self.treewidget.set_current_folder(rootdir)
 
@@ -452,7 +453,8 @@ class ToolBar(QtGui.QToolBar):
 		self.setFixedHeight(30)
 		self.selected_buttons = {
 			'Shot': 'shotdir',
-			'Asset': 'assetdir'
+			'Asset': 'assetdir',
+			'Version': 'imageseq'
 		}
 
 		if not ex._ADRESSBAR:
@@ -534,7 +536,7 @@ class ToolBar(QtGui.QToolBar):
 
 	def _setup_buttons(self):
 		self.buttons = {}
-		self.buttons2 = {'Asset': {}, 'Sequence':{}, 'Shot':{}, 'Take': {}, 'Render': {}}
+		self.buttons2 = {'Asset': {}, 'Sequence':{}, 'Shot':{}, 'Take': {}, 'Render': {}, 'Version': {}}
 		self.addWidget(QtGui.QLabel('   '))
 
 		action = spy.create_action(self, text='TISSEFANT')
@@ -551,38 +553,22 @@ class ToolBar(QtGui.QToolBar):
 
 		self.buttonGroup= QtGui.QActionGroup(self)
 
-		for entity_type, category in (('Asset',self._get_buttons__asset()),
-				                      ('Sequence', self._get_buttons__sequence()),
-				                      ('Shot', self._get_buttons__shot()),
-				                      ('Render', self._get_buttons__render()),
-				                      ('Take', self._get_buttons__take())):
-			#for entity_type, category in [('Shot', self._get_buttons__shot())]:
+		if self.SUBTAB_ARGS['page_type']=='Asset':
+			self.dev_checkBox = QtGui.QCheckBox('dev')
+			self.dev_checkBox.entity_type = 'Asset'
+			self.dev_checkBox.clicked[bool].connect(
+		        lambda *x: switch_dir('Asset', self.selected_buttons['Asset']))
+			#self.dev_checkBox.hide()
+			self.addWidget(self.dev_checkBox)
 
-			if entity_type=='Asset':
-				self.dev_checkBox = QtGui.QCheckBox('dev')
-				self.dev_checkBox.entity_type = 'Asset'
-				self.dev_checkBox.clicked[bool].connect(
-					lambda *x: switch_dir('Asset', self.selected_buttons['Asset']))
-				#self.dev_checkBox.hide()
-				self.addWidget(self.dev_checkBox)
-				X = True
-
-			"""
+		for entity_type, category in (['Asset',    self._get_buttons__asset()],
+				                      ['Sequence', self._get_buttons__sequence()],
+				                      ['Shot',     self._get_buttons__shot()],
+				                      ['Render',   self._get_buttons__render()],
+				                      ['Take',     self._get_buttons__take()],
+									  ['Version',  self._get_buttons__version()]
+		                              ):
 			for (name, code) in category:
-				# @09340
-				triggered = lambda checked, e=entity_type, w=code: switch_dir(e,w)
-				action = spy.create_action(self, text=name, triggered=triggered)
-				action.entity_type = entity_type
-				self.addAction(action)
-				action.setCheckable(True)
-				self.buttons[code] = action
-				self.buttons2[entity_type][code] = action
-				self.buttonGroup.addAction(action)
-				action.setVisible(False)
-			"""
-			# from explorer2_widget.py
-			for (name, code) in category:
-				# @09340
 				action = spy.create_action(self, text = name,
 				                           triggered = partial(switch_dir, entity_type, code))
 				action.entity_type = entity_type
@@ -656,6 +642,11 @@ class ToolBar(QtGui.QToolBar):
 	                   ('X3','x3'))
 		return names_codes
 
+	def _get_buttons__version(self):
+		names_codes = (('Image Sequence',  'imseq'),
+	                   ('Movie', 'movie'))
+		return names_codes
+
 	def _get_buttons__asset(self):
 		#switch_dir = self.parent().set_shot
 		projectname = self.SUBTAB_ARGS['projectname']
@@ -687,10 +678,11 @@ class ToolBar(QtGui.QToolBar):
 			self.dev_checkBox.setMaximumHeight(22)
 			self.dev_checkBox.setMaximumWidth(222)
 		elif entity_type=='Shot':
-			self.dev_checkBox.setEnabled(False)
-			self.dev_checkBox.setText('')
-			self.dev_checkBox.setMaximumHeight(1)
-			self.dev_checkBox.setMaximumWidth(1)
+			pass
+			#self.dev_checkBox.setEnabled(False)
+			#self.dev_checkBox.setText('')
+			#self.dev_checkBox.setMaximumHeight(1)
+			#self.dev_checkBox.setMaximumWidth(1)
 		else:
 			return
 
@@ -807,7 +799,7 @@ def _override_create_file_manage_actions(self, fnames, actions=None):
 			'pass_filepath_to_integrator': True}
 		action_args = {'parent': self, 'enabled': isMayaFile, 'icon': icon}
 
-		for integrator, label in [(c.HOOKS.open_file, 'Open'),
+		for integrator, label in [(c.HOOKS.open_file, 'Open in this Maya'),
 		                          (c.HOOKS.import_file, 'Import'),
 		                          (c.HOOKS.reference_file, 'Create Reference'),\
 		                          (c.HOOKS.launch_file, 'Open in New Maya')]:
@@ -816,6 +808,23 @@ def _override_create_file_manage_actions(self, fnames, actions=None):
 			action = spy.create_action(text=label, triggered=callback, **action_args)
 			actions.append(action)
 
+	if Path(fnames[0]).ext2=='nk':
+		for label, program in [('Nuke', 'nuke'), ('NukeX', 'nukex'),
+							   ('Nuke Assist', 'nukeassist')]:
+			actions.append(
+				spy.create_action(self, text=label,
+								  triggered = lambda x, pr=program: \
+								  self.explorerOpen.emit({'program': pr, 'files': fnames}),
+								  icon=qicons.apps.nuke.QIcon))
+
+	if Path(fnames[0]).ext2=='hip': # hda?
+		for label, program in [('Houdinic Core', 'houdinicore'),
+							   ('Houdini FX', 'houdinifx')]:
+			actions.append(
+				spy.create_action(self, text=label,
+								  triggered = lambda x, pr=program: \
+								  self.explorerOpen.emit({'program': pr, 'files': fnames}),
+								  icon=qicons.logos.houdini.QIcon))
 
 	actions += [None]
 	actions += [

@@ -17,18 +17,12 @@ show_column_history = 'Show database log for selected row/column'
 take_refresh_take_data = """
 Count files on disk and get the number of frames
 currently in the Xsheet. Also generates thumbnail
-the first time it is run on a take - and then each
-time at least 24 frames have been shot since the
-last time the thumbnail was updated.
+the first time it is run on a take.
 
 If the number of files on disk hasn't changed, Qshot
 will assume that the take hasn't changed, and cancel
 the update for that take. Use <i>Force Refresh Take Data</i>
-to update the take info and the thumbnail no matter what
-
-The update process is run automatically every
-5 minutes, so you only need to do this if Qshot
-isn't updating the info."""[1:]
+to update the take info and the thumbnail no matter what."""[1:]
 if _DEV:
 	take_refresh_take_data = '<b>TakeMenu.scan_scene > qshot.sm.footage.scan_scene</b> - ' + take_refresh_take_data
 
@@ -338,7 +332,7 @@ class ColumnTips:
 
 		_worked = """
 		The number of days that has been spent on a task  - or on the corresonding
-		step for <i>all</i> shots in a sequence. These numbers are extracted from Tripletex."""
+		step for <i>all</i> shots in a sequence."""
 
 		_remaining = """
 		The number of days that remain on a task step - or on that step for <i>all</i> shots in a
@@ -403,10 +397,9 @@ class PlaybackTips(object):
 	play_audio = 'Rv will load much faster when audio playback is off.'
 	audio_offset = 'Set audio offset in frames'
 	skip_omit = "Don't play shots with status Omit."
-
 	show_selected_step_only = ("If no version exists for selected step, show",
 							   "latest version with any other step.")
-
+	"""
 	playback_range_cuts = ("Plays the shot's exact frame range - as set in",
 						   "the shots's Cut In/Out fields")
 
@@ -417,7 +410,7 @@ class PlaybackTips(object):
 	playback_range_handles = ("Play the shot's frame range plus a custom number of frames",
 							  "before and after (if they exist). The handle length is set",
 							  "by the 'Set Handle Length' command below.")
-
+	"""
 	rvpush_new = 'Launch a new Rv player every time'
 	rvpush_replace = 'Replace the footage in the last opened Rv player'
 

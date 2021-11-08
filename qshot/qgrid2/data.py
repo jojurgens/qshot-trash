@@ -1,6 +1,6 @@
 from __future__ import print_function, absolute_import
 
-__all__ = ['DisplayData', 'GroupingRow', 'Cell'] # not Row
+__all__ = ['Cell', 'DisplayData', 'GroupingRow'] # not Row
 
 import time
 import datetime as dt
@@ -20,7 +20,7 @@ if qtm.OPTIONS[qtm.QGRID_DATA]:
 	_TIMING = qtm.MAIN_TIMING[qtm.QGRID_DATA]
 
 FUCKFACTOR = True
-MEMORY_LEAK_FIX = True
+MEMORY_LEAK_FIX = True # true since May 2018
 
 class Cell(object):
 	"""Placeholder for old deprecateed incompetence"""
@@ -38,11 +38,25 @@ class RowDataX(sdict):
 		self._rowColumnConfig18 = columnConfig
 		self._rowCachedAttributes18 = {}
 
-	def update(self, data, updateSourceData=True):
+	def update(self, data, updateSourceData=True, secret=None):
+		if not secret:
+			qshot.RAISE_HELL('Dont call Rowdata.update directly')
+
 		self.__dict__.update(data)
-		if updateSourceData:
-			self._rowSourceData18.update(data)
+
+		# Cells that have data methods etc will have stored their values on
+		# _rowCachedAttributes18. Delete this so that all display values for the
+		# row are re-calculated
 		self._rowCachedAttributes18.clear()
+
+		if updateSourceData:
+			# also uodate the original source data. This is kind'a hacky to have
+			# it happen this deep down, but whatev
+			self._rowSourceData18.update(data)
+		else:
+			qshot.RAISE_HELL('Okay, so this IS called with updateSourceData=True')
+
+	_rowDataUpdate = lambda slf, *x, **xx: slf.update(secret='skdjkdj', *x, **xx)
 
 	def getRowData(self, index, item, colConfigX=None, caller=''):
 		""""
@@ -244,53 +258,56 @@ class DisplayData(_dataClass):
 		For missing rows, add them to sourceData if `insertNew` is True, or
 		raise ``qshot.exc.ArgumentError``. Matching is done on the id column'
 		"""
-		self._log.nag2('Update %i rows' % len(rows))
+		##if not secret:
+		##	qshot.RAISE_HELL('Dont call Rowdata.update directly')
+
+		# navigation helpers...
+		from .controller import Controller
+		Controller.updateRows, Controller._gridUpdateRows
+		RowDataX.update, RowDataX._rowDataUpdate
+		DisplayData.updateRows, DisplayData._dataUpdateRows
+		# ..................................................
+
+		self._log.debug('Update %i rows' % len(rows))
 		if isinstance(rows, dict):
 			qshot.RAISE_HELL('Expected list of dicts')
 			rows = [rows]
+
 		existingRows, newRows = [], []
 		for row in rows:
 			# Match on id to find rows that already exist in grid.
-			old = self.find('id', row['id'])
-			if old:
+			existingRow = self._find_row('id', row['id'])
+			if existingRow:
 				# Insert new rows. We'll assume that they contain all the data
 				# that is required by the schema - we won't do any validation here
-				existingRows.append((old[0], row))
+				existingRows.append((existingRow[0], row))
 			elif insertNew:
 				newRows.append(row)
 			else:
 				raise qshot.exc.ArgumentError('Found no matching rows to update - try passing'
-				                          ' `insertNew=True` if you intend to do that')
-		for old, new in existingRows:
-			if MEMORY_LEAK_FIX:
-				old.update(new, updateSourceData=updateSourceData)
-			else:
-				old.update(new)
+				                              ' `insertNew=True` if you intend to do that')
+		for existingRow, newData in existingRows:
+			# why in heaven's name only updating sourcedata when MEMORY_LEAK_FIX=True?
+			existingRow._rowDataUpdate(newData,
+			                           updateSourceData=MEMORY_LEAK_FIX)
+			#else:existingRow._rowDataUpdate(newData)
 
-		if newRows:
+		if newRows: # [x['code'] for x in newRows]
 			self.addRows(newRows)
 		if CRASHY.dataEmitLayoutChanged:
 			self.emitLayoutChanged.emit()
 		return newRows, existingRows
 
+	_dataUpdateRows = lambda slf, *x, **xx: slf.updateRows(secret='skdjkdj', *x, **xx)
+
 	def addRows(self, sourceData):
-		self._log.debug('Add %i rows' % len(sourceData))
-		if MEMORY_LEAK_FIX:
-			for rowData in sourceData:
-				row = RowDataX(rowData, self.columns)
-				self.gridRows18.append(row)
-		else:
-			for row in sourceData:
-				row['_rowSo urceData18'] = row
-				row['_rowCo lumnConfig18'] = self.columns
-				row._rowCachedAttributes18 = {}
-			if not self.gridRows18:
-				self.gridRows18 = rows
-			else:
-				for row in sourceData:
-					self.gridRows18.append(row)
+		self._log.nag('Add %i rows' % len(sourceData))
+		for rowData in sourceData:
+			row = RowDataX(rowData, self.columns)
+			self.gridRows18.append(row)
 
 	def clear(self):
+		qshot.RAISE_HELL('Data.clear')
 		self.gridRows18 = []
 
 	# couple of list like methods. Don't overdo it.
@@ -307,6 +324,7 @@ class DisplayData(_dataClass):
 	def find(self, key, value):
 		rows = [x for x in self.gridRows18 if x._rowSourceData18[key] == value] # fastgrid
 		return rows
+	_find_row = lambda slf, k, v: slf.find(k, v)
 
 	def find_one(self, key, value):
 		rows = self.find(key, value)
@@ -314,5 +332,6 @@ class DisplayData(_dataClass):
 			raise Exception('Found %i rows matching criteria' % len(rows)) # fastgrid always raise
 		if not rows:
 			raise Exception('Found no rows matching criteria') # fastgrid always raise
-
 		return rows[0]
+	_find_one_row = lambda slf, k, v: slf.find_one(k, v)
+

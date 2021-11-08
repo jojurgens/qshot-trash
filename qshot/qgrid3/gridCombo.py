@@ -1,0 +1,268 @@
+from __future__ import print_function
+__all__ = ['GridSelectCombo', 'connectComboToGrid']
+
+import qshot
+from qshot.qt import QtGui, QtCore, Qt
+import qshot.qt.qthelpers as qth
+import qshot.config._stupid_gui_config as gui
+import qshot.qt.style.config.color as colorconf
+
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
+
+
+class GridSelectCombo(QtGui.QWidget):
+	signal_changed = QtCore.pyqtSignal(object)
+
+	def __init__(self, parent, lazy=False):
+		qth.assertParent(parent)
+		LOG.debug('')
+		super(GridSelectCombo, self).__init__(parent)
+		#self = parent
+		#self.layout() = layout
+		layout = QtGui.QHBoxLayout(self)
+		self.items = None
+		#self.entity_code = None
+		self.firstEmpty = 0
+		self.currentSelection = None
+		self.setContentsMargins(0,0,0,0)
+		layout.setMargin(0)
+		layout.setSpacing(4)
+		if not lazy:
+			self.build()
+
+	def parent(self):
+		return self
+
+	def initSlots(self):
+		LOG.debug('')
+		self.butt_prev.clicked.connect(self.selectPrevious)
+		self.butt_next.clicked.connect(self.selectNext)
+
+		# fix annoying focus problem
+		self.combo.currentIndexChanged.connect(lambda x: self.combo.clearFocus())
+
+	def setDisabled(self, dis):
+		#self.label.setDisabled(dis)
+		LOG.debug('')
+		self.combo.setDisabled(dis)
+		self.butt_prev.setDisabled(dis)
+		self.butt_next.setDisabled(dis)
+
+	def setEnabled(self, enbl):
+		LOG.debug('')
+		self.setDisabled(not enbl)
+
+	def hide(self):
+		LOG.debug('')
+		self.combo.hide()
+		self.butt_prev.hide()
+		self.butt_next.hide()
+
+	def build(self):
+		LOG.debug('')
+		self.combo = QtGui.QComboBox()
+		lineEdit = _ComboLineEdit(self)
+		self.combo.setLineEdit(lineEdit)
+
+		self.combo.setMinimumContentsLength(8)
+		self.combo.setMaxVisibleItems(50)
+		self.combo.setToolTip('Select sequence')
+		self.combo.setStatusTip('Select sequence')
+
+		self.butt_prev = QtGui.QPushButton(self)
+		self.butt_next = QtGui.QPushButton(self)
+		self.butt_prev.setText('<')
+		self.butt_next.setText('>')
+		self.butt_prev.setMaximumHeight(25)
+		self.butt_next.setMaximumHeight(25)
+		self.butt_prev.setMaximumWidth(25)
+		self.butt_next.setMaximumWidth(25)
+		self.butt_next.setStyleSheet(colorconf.buttonStyle('boringButton', radius=4, padding=1))
+		self.butt_prev.setStyleSheet(colorconf.buttonStyle('boringButton', radius=4, padding=1))
+		#self.butt_prev.setFlat(True)
+		#self.butt_next.setFlat(True)
+
+		self.layout().addWidget(self.combo)
+		self.layout().addWidget(self.butt_prev)
+		self.layout().addWidget(self.butt_next)
+
+		self.initSlots()
+		#for thing in (self.butt_next, self.butt_prev):
+		#	thing.setFocusPolicy(QtCore.Qt.NoFocus)
+		return self
+
+
+	def fill(self, preSelect, items):
+		LOG.debug("preSelect: %s; %s items" % (preSelect, preSelect) )
+
+		if isinstance(preSelect, list):
+			raise TypeError('Expected str, list')
+
+		# first item empty
+		if self.firstEmpty:
+			items.insert(0, '')
+		self.items = items
+
+		self.combo.blockSignals(True)
+		self.combo.clear()
+		for item in items:
+			self.combo.addItem(item)
+
+		if preSelect:
+			self.setValue(preSelect)
+
+		self.combo.blockSignals(False)
+		self.combo.currentIndexChanged.connect(self.onChanged)
+
+		return self
+
+	def onChanged(self, thing):
+		if isinstance(thing, int):
+			#print 'YEAH', thing, self.items[thing]
+			thing = self.items[thing]
+		else:
+			#print 'SHIT', thing
+			pass
+		LOG.debug('emit signal_changed')
+		self.signal_changed.emit(thing)
+		self.currentSelection = thing
+
+	def selectPrevious(self, *x):
+		LOG.debug('')
+		currIdx = self.combo.currentIndex()
+		self.combo.setCurrentIndex(currIdx-1)
+
+	def selectNext(self, *x):
+		LOG.debug('')
+		currIdx = self.combo.currentIndex() + 1
+		if not self.firstEmpty and currIdx == len(self.items):
+			currIdx = 0
+		if currIdx < 0:
+			currIdx  = len(self.items)
+		#self.combo.blockSignals(True)
+		self.combo.setCurrentIndex(currIdx)
+		print('selectNext', currIdx)
+		#self.combo.blockSignals(False)
+
+	@qshot.swallow
+	def setValue(self, value, blockSignals=True):
+		if self.items is None:
+			return
+		LOG.debug('')
+		currentSeqIndex = 0
+		if value != '':
+			for i, q in enumerate(self.items):
+				if q==value:
+					currentSeqIndex = i + self.firstEmpty # ugly bugly
+					break
+
+		self.combo.blockSignals(blockSignals)
+		self.combo.setCurrentIndex(currentSeqIndex)
+		self.currentSelection = value
+		self.combo.blockSignals(False)
+
+	def getValue(self):
+		LOG.debug('')
+		return  qth.getValue(self.combo)
+
+
+class _ComboLineEdit(QtGui.QLineEdit):
+	def __init__(self, parent):
+		super(_ComboLineEdit, self).__init__(parent)
+		self.setReadOnly(True)
+
+	def paintEvent(self, event):
+		painter = QtGui.QPainter()
+		painter.begin( self )
+		r = self.rect()
+		painter.drawText(QtCore.QRect(r.x()+5, r.y()+2, 80, 20),
+		                 Qt.AlignLeft | Qt.AlignTop, 'Select Shot')
+		painter.end()
+
+##class MyHappyCombo(CompleterCombo):
+##	def __init__(self, *args, **kwargs):
+##		super(MyHappyCombo, self).__init__(*args, **kwargs)
+##		self.setEditable(False)
+##
+##	def onClicked(self, index):
+##		pass
+##
+##	def setModel(self, model):
+##		self.blockSignals(True)
+##		super(MyHappyCombo, self).setModel(model)
+##		self.pFilterModel.setSourceModel(model)
+##		self.completer.setModel(self.pFilterModel)
+##		self.blockSignals(False)
+##
+##	def paintEvent(self, event):
+##		#super(MyHappyCombo, self).paintEvent(event)
+##
+##			QStylePainter painter(this);
+##
+##						# draw the combobox frame, focusrect and selected etc.
+##	QStyleOptionComboBox opt;
+##	initStyleOption(&opt);
+##	painter.drawComplexControl(QStyle::CC_ComboBox, opt);
+##
+##	// draw something in the edit
+##	QRect rect = painter.style()->subControlRect(QStyle::CC_ComboBox, &opt, QStyle::SC_ComboBoxEditField, this);
+##       // now you have the rect of the lineEdit and a painter and you can paint wathever you want.
+##
+##		painter = QtGui.QPainter()
+##		painter.begin( self )
+##		rect = self.rect()
+##		w,y = rect.width(), rect.y()
+##		painter.drawText(self.rect(), Qt.AlignLeft | Qt.AlignTop, 'paskks')
+##		painter.end()
+##
+####	def setItems(self, items):
+####		'''Fill the combo, using given list of strings. Sets the model.'''
+####		for i, word in enumerate(items):
+####			item = QStandardItem(word)
+####			self.addItem(item)
+
+def connectComboToGrid(grid, combo, key='code'):
+	LOG.nag('connectComboToGrid %s' % key)
+	def onComboSelectionChanged(value):
+		LOG.debug('onComboSelectionChanged %s' % value)
+		indexes = grid.VIEW.getIndexes('connectComboToGrid')
+		for index in indexes:
+			itemX = index.internalPointer()
+			if itemX.isGroupingRow:
+				continue
+			itemX, colConfigX, rowDataX, cellDataX \
+			    =  itemX.rowObject.getRowData(index, itemX, None)
+			if rowDataX[key]==value:
+				grid.VIEW.setCurrentIndex(index)
+				grid.VIEW._emitSelectionChange('after', caller='connectComboToGrid')
+				break
+
+	def onGridSelectionChanged(view, indexes):
+		LOG.nag('onGridSelectionChanged %s' % len(indexes))
+		if not indexes:
+			return
+		value = indexes[0].internalPointer().get(key)['value']
+		if combo.currentSelection==value:
+			return
+		print('grid selected '+value, combo.currentSelection)
+		combo.setValue(value)
+		combo.currentSelection
+
+	def onGridDataLoaded(data):
+		LOG.nag('onGridDataLoaded %s' % len(data))
+		values = [row[key] for row in data]
+		selected = grid.VIEW.getSelected()
+		if selected:
+			selected = 1
+		else:
+			selected = None
+		combo.fill(selected, values)
+
+	if grid.DATA:
+		data = grid.DATA.gridRows18
+		items = [row[key] for row in grid.DATA.gridRows18]
+		combo.fill(None, items)
+
+	grid.signal_dataLoaded.connect(onGridDataLoaded)
+	combo.signal_changed.connect(onComboSelectionChanged)

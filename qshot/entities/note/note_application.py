@@ -420,6 +420,10 @@ class NoteApplication(qshot.core.Application):
 			raise ArithmeticError('No signal')
 		signal.connect(lambda x: func(**x))
 
+	def open_attached_file(self, fileData):
+		import os
+		os.system('start '+fileData['cache_path'])
+
 	def _debug_info(self):
 		import qshot
 		return self.context._debug_info()
@@ -691,7 +695,18 @@ class NoteGuiApp(NoteApplication):
 		current.__dict__ = {}
 		return app
 
+	def preferences(self, objectName):
+		prefs = self._parent_app.preferences2018
+		return prefs.children.get(objectName, {})
 
+	def save_preferences(self, objectName, data):
+		prefs = self._parent_app.preferences2018
+		savedPrefs = prefs.children.get(objectName, {})
+		savedPrefs.update(data)
+		prefs.children[objectName] = savedPrefs
+
+
+DROP_FILETYPES=('jpg jpeg png gif tga tif tiff exr dpx cr2').split(' ') # move to central config
 class Attachments(object):
 	_log = loggers.getLogger(_NOTES_LOGNAME+'.Attachments')
 
@@ -716,11 +731,17 @@ class Attachments(object):
 			return
 		self.app.gui.setBusyCursor()
 
-		api_note.attach_image(note = self.app.context.current_note,
-		                      filepath = filepath,
-		                      error_callback = self.app.gui.show_error,
-		                      photoshop_annotated = False,
-		                      metadata = None)
+		if filepath.split('.')[-1].lower() in DROP_FILETYPES:
+			api_note.attach_image(note = self.app.context.current_note,
+				                  filepath = filepath,
+				                  error_callback = self.app.gui.show_error,
+				                  photoshop_annotated = False,
+				                  metadata = None)
+		else:
+			api_note.attach_file(note = self.app.context.current_note,
+			                     filepath = filepath,
+			                     error_callback = self.app.gui.show_error,
+			                     metadata = None)
 		self.app.force_reload_damnit()
 		self.app.gui.setArrowCursor()
 
@@ -821,9 +842,10 @@ class Attachments(object):
 
 	def play_version(self, version):
 		import qshot.gui.pages.playback as playback
-		rv = playback.do_rv('Version', [version],
-		                    self.app._parent_app.global_config['playback'],
-		                    self.app.gui.show_error)
+		rv = playback.do_rv(entity_type = 'Version',
+		                    entities = [version],
+		                    playback_settings = self.app._parent_app.preferences2018.playPrefs,
+		                    error_callback = self.app.gui.show_error)
 		if rv:
 			rv.play()
 

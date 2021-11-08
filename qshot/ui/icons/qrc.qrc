@@ -28,6 +28,9 @@
     <file alias="database_add">qload/database_add.png</file>
     <file alias="qpublish">qload/qpublish16.png</file>
   </qresource>
+  <qresource prefix="stuff">
+    <file>attach.png</file>
+  </qresource>
   <qresource prefix="status_shotgun">
     <file alias="rdy">status_shotgun/icon_rdy.png</file>
     <file alias="rej">status_shotgun/icon_rej.png</file>
@@ -40,7 +43,6 @@
     <file alias="omt">status_shotgun/icon_na.png</file>
     <file alias="omt">status_shotgun/icon_omt.png</file>
   </qresource>
-  
   <qresource prefix="status">
     <file alias="started">applications/qube_grey.png</file>
     <file alias="run">applications/qube.png</file>
@@ -67,7 +69,6 @@
     <file alias="save_grey">qload/save_grey.png</file>
     <file alias="database_add">qload/database_add.png</file>
     <file alias="qpublish">qload/qpublish16.png</file>
-    
     <file alias="rdy">status_shotgun/icon_rdy.png</file>
     <file alias="rej">status_shotgun/icon_rej.png</file>
     <file alias="fin">status_shotgun/icon_fin.png</file>
@@ -79,8 +80,6 @@
     <file alias="omt">status_shotgun/icon_na.png</file>
     <file alias="omt">status_shotgun/icon_omt.png</file>
   </qresource>
-  
-  
   <qresource prefix="status_editorial">
     <file alias="edit_error">status_editorial/edit_error.png</file>
     <file alias="conform_error">status_editorial/conform_error.png</file>

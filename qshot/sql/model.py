@@ -96,19 +96,9 @@ class Project(_b.EntityBase, DeclarativeBase,
 	path_movie          = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
 	path_online         = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
 	path_offline        = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
-	##online_verified     = sq.Column(sq.Boolean, default=False)
-
 	path_root_exists    = sq.Column(sq.Boolean, default=False)
 	path_movie_exists   = sq.Column(sq.Boolean, default=False)
-	##path_online_exists  = sq.Column(sq.Boolean, default=False)
-	##path_offline_exists = sq.Column(sq.Boolean, default=False)
 
-	##youtube             = sq.Column(sq.String(256),  nullable=True) #lc
-	##vimeo               = sq.Column(sq.String(256))  #lc
-	##report              = sq.Column(sq.String(256))
-	##size                = sq.Column(sq.Integer, nullable=True)
-	##file_count          = sq.Column(sq.Integer, nullable=True)
-	##tape                = sq.Column(sq.String(32))   #force lcx
 	maya_version         = sq.Column(sq.String(16), default='',
 									 doc=tooltips.ProjectColumns.maya_version.replace('\n', ' '))
 
@@ -1040,13 +1030,7 @@ class Note(_b.EntityBase, DeclarativeBase,
 	subject        = sq.Column(sq.String(256),    default='')
 	content        = sq.Column(sq.String(4444),   default='')
 	attachment     = sq.Column(sq.Text)
-
-	@sq.orm.validates('subject','content')
-	def _validate_subject_content(self, key, value):
-		if hasattr(self, '_CHECK_NOTEWIDGET_BUG')\
-			and getattr(self, key) and value in (None,''):
-			raise Exception('pikkefaen')
-		return value
+	attached_files = sq.Column(sq.Text)
 
 	@sq.orm.validates('linked_entity_type', 'attachment')
 	def _validate_set_thumbnail(self, key, value):
@@ -1146,7 +1130,7 @@ class Note(_b.EntityBase, DeclarativeBase,
 		    or getattr(self, '_auto_create_tasks', False) is True):
 			import qshot.sql._maintenance.set_note_tasks as set_note_tasks
 			set_note_tasks.oh_my_god_what_a_mess(self, step)
-			return step
+		return step
 		"""
 		if qshot.config.debug2.AUTO_LINK_NOTE_TASKS != 'validator':
 			return step
@@ -2209,6 +2193,12 @@ class SchemaColumnDefault(Base, DeclarativeBase, _b.ProjectLink_mixin):
 
 class Qa_activities(Base, DeclarativeBase):
 	__tablename__ = 'Qa_activities'
+	"""
+	ALTER TABLE `qshot4`.`qa_activities` ADD COLUMN `qs_projectname` VARCHAR(123) NULL AFTER `payment_type`;
+	ALTER TABLE `qshot4`.`qa_activities` ADD COLUMN `fm_projectname` VARCHAR(123) NULL AFTER `qs_projectname`;
+	ALTER TABLE `qshot4`.`qa_activities` ADD COLUMN `fm` INT(11) NULL AFTER `fm_projectname`;
+	ALTER TABLE `qshot4`.`qa_activities` ADD COLUMN `code` VARCHAR(666) NULL AFTER `fm`;
+	"""
 
 	id                  = sq.Column(sq.Integer, primary_key=True)
 	fm                  = sq.Column(sq.Integer)
@@ -2238,6 +2228,13 @@ class Qa_activities(Base, DeclarativeBase):
 
 class Qa_hours(Base, DeclarativeBase):
 	__tablename__ = 'Qa_hours'
+	"""
+	ALTER TABLE `qshot4`.`qa_hours` ADD COLUMN `username` VARCHAR(123) NULL AFTER `payment_type`;
+	ALTER TABLE `qshot4`.`qa_hours` ADD COLUMN `category_label` VARCHAR(123) NULL AFTER `username`;
+	ALTER TABLE `qshot4`.`qa_hours` ADD COLUMN `fm` INT(11) NULL AFTER `category_label`;
+	ALTER TABLE `qshot4`.`qa_hours` ADD COLUMN `code` VARCHAR(123) NULL AFTER `fm`;
+	ALTER TABLE `qshot4`.`qa_hours` ADD COLUMN `created_at` DATETIME NULL AFTER `code`, ADD COLUMN `updated_at` DATETIME NULL AFTER `created_at`, ADD COLUMN `created_by` INT NULL AFTER `updated_at`, ADD COLUMN `updated_by` INT NULL AFTER `created_by`, ADD COLUMN `created_by_str` VARCHAR(123) NULL AFTER `updated_by`, ADD COLUMN `retired` TINYINT(1) DEFAULT 0 NULL AFTER `created_by_str`;
+	"""
 
 	id                = sq.Column(sq.Integer, primary_key=True, info=_noevents)
 	fm                = sq.Column(sq.Integer, info=_noevents)
@@ -2249,7 +2246,6 @@ class Qa_hours(Base, DeclarativeBase):
 	sheet_year        = sq.Column(sq.Integer, info=_noevents)
 	activity_name     = sq.Column(sq.Text, info=_noevents)
 	project_name      = sq.Column(sq.Text, info=_noevents)
-	sheet_Sum         = sq.Column(DECIMAL(11, 2), info=_noevents)
 	imported_hours    = sq.Column(DECIMAL(11, 2), info=_noevents)
 	approve_hr        = sq.Column(sq.Integer, info=_noevents)
 	approve_pm        = sq.Column(sq.Integer, info=_noevents)
@@ -2262,7 +2258,6 @@ class Qa_hours(Base, DeclarativeBase):
 	activity_label    = sq.Column(sq.Unicode(128), info=_noevents)
 	created_at        = sq.Column(sq.DateTime, info=_noevents)
 	updated_at        = sq.Column(sq.DateTime, info=_noevents)
-	total_cost        = sq.Column(DECIMAL(11, 2), info=_noevents)
 	qs_meta           = sq.Column(sq.String(1000), info=_noevents)
 	activity_type     = sq.Column(sq.Integer, info=_noevents)
 

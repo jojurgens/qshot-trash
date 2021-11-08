@@ -163,8 +163,10 @@ class AssetCache2(AssetCache):
 			project_id = project.id
 		if project_id not in cls.projects or refresh:
 			entities = cls.execute(cls.columns, project_id=project_id)
-			cls._make_nice(entities, project_id=project_id)
-
+			if entities:
+				cls._make_nice(entities, project_id=project_id)
+			else:
+				cls.projects[project_id] = []
 		return cls.projects[project_id]
 
 class __SequenceCache(EntityCache):

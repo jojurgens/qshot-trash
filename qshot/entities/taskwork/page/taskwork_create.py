@@ -9,7 +9,7 @@ from qshot.qt import qtwidgets2 as qtw
 import qshot.qt.style.config.color as colorconf
 import qshot.config.tasks as config_tasks
 from qshot.config import tasks as config_tasks
-from qshot.qt.omnibar.entitybar import buildEntityBar
+from qshot.qt.omnibar import entitybar
 from qshot.apps.fmsync import filemaker
 from qshot.gui.widgets.projectmenu import ProjectMenuButton2
 from qshot.gui.widgets.loginWidget import SelectUserButton
@@ -28,13 +28,13 @@ DEFAULT_PROJECT = {'code': 'kardemommeby',
 TOOLTIPS = {
     'projectWidget': 'Select project to add tasks from',
     'rbAsset': 'Add an Asset task',
-    'rbSeq': 'Add a sequence task',
+    'rbSeq': 'Add a Sequence task',
     'assetStepCombo': '\n'.join(["Select which step to add hours for. Note that this menu",
                                  "only shows steps that are enabled in Qore. If you miss",
                                  "something here, you need to ask your line producer",
                                  "to enable it"]),
     'addButton': 'Add hours entry for selected entity/step',
-    'copyPrevButton': 'Copy all task entries from the last day that has entries',
+    'copyPrevButton': 'Copy all task entries from the most recent day that has entries',
     'recentTasksCombo': "Add a task you've recently written hours on",
     'userTasksCombo': "Add a task that has been assigned to you in Qshot",
     'assetWidget': ("Start typing an asset name to select it. You can also type\n"
@@ -49,16 +49,6 @@ class MegaNiceGui(object):
 		signalparent = parent
 		with qtw.VBoxLayout(parent, contentsMargins=0) as mainLayout:
 			with qtw.HBoxLayout(contentsMargins=0):
-				# User combo (hidden in QClock)
-				# Too much hassle, and looks like it's a date filter
-				##with qtw.VBoxLayout() as lay:
-				##	if LABELS_ABOVE:
-				##		self.userLabel = qtw.Label('User', styleSheet='color:lightgrey')
-				##	w = self.userWidget = SelectUserButton(self)
-				##	w.setup(qshot.LoggedInUser.name.lower())
-				##	w.userSelectedSignal.connect(lambda x: signalparent._userChanged(x))
-				##	lay.addWidget(w)
-
 				# Project combo
 				with qtw.VBoxLayout() as lay:
 					if LABELS_ABOVE:
@@ -87,7 +77,6 @@ class MegaNiceGui(object):
 							if LABELS_ABOVE:
 								with qtw.HBoxLayout():
 									qtw.Label('Asset', styleSheet='color:lightgrey')
-									#qtw.Label('Asset', styleSheet='color:lightgrey')
 								# Asset EntityBar will be injected here by setProject()
 						with qtw.VBoxLayout(contentsMargins=0) as lay:
 							# Asset step combo
@@ -212,9 +201,11 @@ class MegaNiceToolbar(QtGui.QWidget):
 		for project_id, bar in viewitems(self.entityBarWidgets):
 			bar.setVisible(project_id == project['id'])
 		if project['id'] not in self.entityBarWidgets:
-			omnibar = self.gui.assetWidget = buildEntityBar(self, 'Asset', project['code'],
-			                                                showSearchIcon=False)
-			self.entityBarWidgets[project['id']] = omnibar
+			omnibar = entitybar.buildEntityBar(self, 'Asset', project['code'],
+			                                   showSearchIcon=False,
+			                                   loader=AssetLoader)
+			self.gui.assetWidget = omnibar
+			self.entityBarWidgets[project['id']] = self.gui.assetWidget
 			self.gui.chooseAssetLayout.addWidget(omnibar)
 			omnibar.somethingSelected.connect(self.refreshAssetSteps)
 			omnibar.setToolTip(TOOLTIPS['assetWidget'])
@@ -232,7 +223,8 @@ class MegaNiceToolbar(QtGui.QWidget):
 		self.gui.selectSeqBox.setVisible(self.gui.rbSeq.isChecked())
 
 	def _populateSeqCombo(self, project):
-		seqs = api.find('Sequence', project_id=project['id'])
+		seqs = api.find('Sequence', [['project_id', 'is', project['id']],
+		                             ['status', 'is_not', 'omt']])
 		self.gui.seqCombo.clear()
 
 		item = QtGui.QStandardItem('')
@@ -272,6 +264,10 @@ class MegaNiceToolbar(QtGui.QWidget):
 
 	def _addTaskClicked(self):
 		values = self.guiValues()
+		if not values['entity']:
+			QtGui.QMessageBox.warning(self, 'Add task to wat?', 'Please select a %s'
+			                          % values['active_entity_type'] or 'Sequence or Asset')
+			return
  		print('%s\n%s _addTaskClicked: gui values:\n%s\n%s'
 		       % ('-'*100, datetime.datetime.now(),
 		          pprint.pformat(values), '.'*100))
@@ -325,22 +321,20 @@ class MegaNiceToolbar(QtGui.QWidget):
 		self.gui.recentTasksCombo.setCurrentIndex(0)
 		self.gui.userTasksCombo.setCurrentIndex(0)
 
-	def _showQClock(self):
-		filters = {'conditions': {'conditions': [{'_hello': u'taskWork/showQClock',
-												  'conditions': [['projectname',
-																  'is',
-																  [u'kardemommeby']]],
-												  'operator': 'all'},
-												 {'_hello': u'standalone/TaskWork/SideBar/bx/username/e789',
-												  'conditions': [['username', 'is', qshot.LoggedInUser.data['shortname']],
-																 ['date', 'is', datetime.date.today()]],
-												  'operator': 'all'}]}}
+class AssetLoader(entitybar.EntityLoader):
+	"""OmniBar menu with all assets. One widget is created per project.
+	This version excludes 2dfx assets on Helt Super"""
 
-
-		import qshot.apps.qclock.qclock_gui as cock
-		self._qclockGui = cock.show(filters, self, standalone=False)
-		self._qclockGui.show()
-
+	def fetch(self):
+		assets = super(AssetLoader, self).fetch()
+		filtered = []
+		for ass in assets:
+			if self._project=='heltsuper' and str(ass['type']).lower()=='2dfx':
+				# qvisten hack
+				continue
+			else:
+				filtered.append(ass)
+		return filtered
 
 class StepCombo(qtw.Combo):
 	def setup(self, entity_type, project, asset_type=None):

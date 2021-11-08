@@ -18,6 +18,7 @@ from qshot.qt.qthelpers import makeAction
 import qshot.config as CONFIG
 import qshot.gui.menus
 import qshot.actions.open_dir as opendir_actions
+import qshot.actions.open_dir_2021 as opdir
 import qshot.entities.shot.page.shot_actions as shot_actions
 import qshot.actions.open_dir as open_dir_actions
 import qshot.gui.tooltips as qhelp
@@ -48,6 +49,11 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 								icon = qicons.shotgun.Shot,
 								tooltip = qhelp.shot_load_all_shots_in_seq)
 				self.addSeparator()
+
+			self.makeAction("Play Sequence",
+			                lambda: self.signal_command.emit('play', {'play_all_shots_in_sequence': True}),
+			                icon = qicons.film.play_smallArrow_darktheme,
+			                enabled = len(self.selectedEntities())==1)
 
 			self.makeAction("Play with Neighbor Shots",
 			                lambda: self.signal_command.emit('play', {'play_neighbors': True}),
@@ -328,16 +334,8 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 				continue
 			if key=='current_version':
 				if shotSelected:
-					try:
-						versions = [row['sourcedata']['version_latest'] \
-							        for row in self.parent().selected
-							        if row['sourcedata']['version_latest']]
-					except Exception as err:
-						versions = [x['version_latest']  for x in slected
-							        if x['version_latest']]
-
-					action = opendir_actions.OpenVersionFoldersAction(self, versions)
-					self.addAction(action)
+					opdir.makeVersionFolderActions(self, slected)
+					self.addSeparator()
 
 			elif key=='takedir':
 				def open_takedir_command():

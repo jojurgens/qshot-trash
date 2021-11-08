@@ -357,7 +357,8 @@ class ShotList(EntityList, _TaskMixin):
 		caller += 'ShotList.fetch_master_versions > '
 		import qshot.reader_new as read
 		return read.add_master_version_to_shot(self, step, inject,
-		                                       inject_thumbnail, columns, caller)
+		                                       inject_thumbnail=inject_thumbnail,
+											   columns=columns, caller=caller)
 
 	@property
 	def takes(self):
@@ -486,23 +487,24 @@ class VersionList(EntityList):
 	def _add_more_data(self, row):
 		data = {
 			'entity_type': self.entity_type,
-			'nissedildo': True,
+			'hello': 'VersionList._add_more_data',
 			#'errors' = _vmodel._extract_error_list(row)
 			}
+
+		# Add paths to the version
 		if 'path_root' in row: # if not, Qshot is probably doing the initial load of thumbnails only
-			# Add paths to the version
 			if 'path_root' in row and row['path_root']:
 				data['path_proxy']   = _vpath.get_path(row, fullres=False)
 				data['path_fullres'] = _vpath.get_path(row, fullres=True)
 			else:
 				data['path_proxy'] = data['path_fullres'] = ''
-	
+
 			if 'path_movie' in row:
 				row['path_movie_resolved'] = (_vpath.get_path(row, movie=True)
 											  if row['path_movie'] else '')
 			else:
 				row['path_movie_resolved'] = ''
-	
+
 			if not row['path_movie_resolved'] and row['_filetypes']=='mov':
 				# fuuuuuck HES q702.0
 				from qshot.projectpaths.fix_paths import join_projectdir

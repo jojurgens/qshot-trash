@@ -459,7 +459,7 @@ class EntityPage_Gui(object):
 			# from the subtab up to the parent page. I'm sure this has been
 			# implemented in various ways already, but I can't remember
 			subTabs.signal_subtab_to_parent_2019.connect(
-			    lambda *x: self.page.signal_from_subtab_2019(*x))
+			    lambda *x: self.page._signal_from_subtab_2019(*x))
 
 			# 2017-12-30: Oh, and then we have another signal for updating SideBar
 			# panels (Note) when subtabs selection changes in Version and Gallery tabs
@@ -614,6 +614,7 @@ class EntityPage_Gui(object):
 		toolbar.signal_create.connect(  lambda *x: self.page.cmd_create(*x))
 		toolbar.signal_command.connect( lambda *x: self.page._command_delegator(*x))
 		toolbar.signal_command2.connect( lambda x: self.page._command_delegator2(x))
+		toolbar.runCommandSignal.connect(lambda *x: self.page.runCommand(*x))
 		# Try to expand panels when gui shown. Didnt work
 		## toolbar.signal_showDialog.connect(lambda x: self.widget.signal_showDialog.emit(x))
 

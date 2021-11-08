@@ -3,8 +3,9 @@ import os
 import imp
 import qshot
 from qshot.qt import QtGui
-import qshot.config as CONFIG
+import qshot.config
 import qshot.qt.qthelpers as qth
+import qshot.icons2 as qicons
 CUSTOM_PAGE_DIR = os.path.dirname(__file__)
 
 
@@ -12,21 +13,23 @@ class CustomPagesMenu(QtGui.QMenu):
 	# TODO: Auto discovery of page modules in this folder, and maybe in some plugin folders
 	def __init__(self, parent, header):
 		super(CustomPagesMenu, self).__init__(parent)
-		self.isAdmin = qshot.LoggedInUser.user.code \
-			in [u'fredrik_arntzen', u'Raymond_kreppene',
-				u'Sylvia_Clausen', u'arnfinn_moseng', u'Jo_Jurgens']
 
 		self._header = header
 
-		if self.isAdmin:
-			qth.makeAction(self, 'TimeLogs',
-				lambda: self._setPageHack('TaskWork', None))
-			qth.makeAction(self, 'Activities',
-				lambda: self._setPageHack('Work', None))
-			qth.makeAction(self, 'Filemaker Hours',
-				lambda: self._setPageHack('Qa_hours', None))
-			qth.makeAction(self, 'Filemaker Activities',
-				lambda: self._setPageHack('Qa_activities', None))
+		if qshot.USERNAME in qshot.config._GDPR:
+			qth.makeAction(self, '    QClock TimeLogs',
+				lambda: self._setPageHack('TaskWork', None),
+				qicons.launcher.clock.QIcon)
+			qth.makeAction(self, '    Qore Timelogs',
+				lambda: self._setPageHack('Work', None),
+				qicons.logos.filemaker.QIcon)
+
+			qth.makeAction(self, '    Qore TimeSheet',
+				lambda: self._setPageHack('Qa_hours', None),
+				qicons.icons.calendar.QIcon)
+			qth.makeAction(self, '    Qore Activities',
+				lambda: self._setPageHack('Qa_activities', None),
+				qicons.logos.filemaker.QIcon)
 		self.addSeparator()
 
 		qth.makeAction(self, 'KMB Unit Setup',
@@ -47,7 +50,7 @@ class CustomPagesMenu(QtGui.QMenu):
 
 		qth.makeAction(self, 'Qvisten Assets',
 				       lambda: self._setPageHack('Asset',
-				                            CONFIG.default_projects['qvisten_assets']))
+										qshot.config.default_projects['qvisten_assets']))
 
 
 		##qth.makeAction(self, 'Api Documentation',
@@ -56,7 +59,7 @@ class CustomPagesMenu(QtGui.QMenu):
 		qth.makeAction(self, 'Help',
 				       lambda: self._setPageHack('Help', None))
 
-		self.setStyleSheet(CONFIG.look['stylesheets']['header_menu'])
+		self.setStyleSheet(qshot.config.look['stylesheets']['header_menu'])
 
 	def _setPageHack(self, pageType, project, newStyleCustomPage2017=False):
 		from  qshot.gui import main_pages

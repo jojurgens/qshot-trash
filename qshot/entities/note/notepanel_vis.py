@@ -22,7 +22,9 @@ if 1:
 		          'add_reply_textedit']:
 			getattr(self.gui, w).setVisible(not state)
 
-	def set_create_note_mode(self, state, hide_reply_boxes):
+	def set_create_note_mode(self, state,
+							 hide_reply_boxes,
+							 hide_attached_files=1):
 		self._nag("set_create_note_mode - state='%s'" % state)
 
 		panel, gui = self.DADDY, self.gui
@@ -75,12 +77,16 @@ if 1:
 			if state in ('no_notes', 'no_entity'):
 				self.DADDY.show_closed_notes_checkBox.hideHack(True)
 			else:
-				self.DADDY.show_closed_notes_checkBox.hideHack(False)
+				if any([n['closed'] for n in self.NoteApp.context.notes]):
+					self.DADDY.show_closed_notes_checkBox.hideHack(False)
+				else:
+					self.DADDY.show_closed_notes_checkBox.hideHack(True)
 
 		if state not in ('no_notes', 'no_entity', 'no_visible'):
 			# stuff ony visible while writing new note
 			for k in ('_row1_typeRadioButtons',
-				      '_row2_saveCancel_createNote', '_row3_saveCancel_newNote'):
+				      '_row2_saveCancel_createNote',
+					  '_row3_saveCancel_newNote'):
 				getattr(gui, k).setVisible(state=='create_note')
 
 			# show read stuff unless creating new note _row4_noteContent
@@ -95,12 +101,13 @@ if 1:
 			self.DADDY.newNoteBox.f_subject.setFocus()
 			self.gui.f_subject_edit.setText('', blockSignals=True)
 			self.gui.f_content_edit.setText('', blockSignals=True)
-
-		elif hasattr(self.DADDY, 'newNoteBox'):
-			self.DADDY.newNoteBox.reset(caller='set_create_note_mode 1')
-
-		if state != 'create_note' and hasattr(panel, 'newNoteBox'):
-			panel.newNoteBox.reset(caller='set_create_note_mode 2')
+			self.gui.combo_step.setVisible(True)
+		else:
+			self.gui.combo_step.setVisible(False)
+			if hasattr(panel, 'newNoteBox'):
+				panel.newNoteBox.reset(caller='set_create_note_mode 2')
+			elif hasattr(self.DADDY, 'newNoteBox'):
+				self.DADDY.newNoteBox.reset(caller='set_create_note_mode 1')
 
 		gui._row8_writeReply.setVisible(state in ('read_note','add_reply','edit_note'))
 		gui._row8_writeReply.setEnabled(state!='edit_note')
@@ -156,3 +163,5 @@ if 1:
 		else:
 			self.gui.combo_state.setStyleSheet('color:grey')
 		self.STATE = state
+
+		self.gui.attachedFilesWidget.setVisible(not hide_attached_files)

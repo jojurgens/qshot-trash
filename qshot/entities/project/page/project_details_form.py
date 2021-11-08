@@ -1,6 +1,4 @@
 import os
-#from qshot.entities.project.page.project_details_form_orig import *
-#import qshot.entities.project.page.project_details_form_orig as details
 
 from qshot.entities.project.page.project_details import *
 import qshot.entities.project.page.project_details as details

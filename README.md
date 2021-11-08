@@ -3,14 +3,117 @@ qshot
 
 Now with new and better bugs
 
+3.6.0
+
+Beta 15:
+* Explorer launch commands: When double/right clicking Houdini, Maya, Nuke. Usd files, they are opened in correct environment through qstart/studio.env
+* Split animatic imseqs into separate shots; export mayamovs to imseq; some more animatic playback fixes
+* Explorer: Deleted old explorer2019; Copied new. clean Explorer widget from Spyder 3.3.6
+* FileBrowser: Double click in to launch with qstart; added browser to Gallery page
+* PopupToolTip - Show popup above mouse
+* Launch UsdView/Houdini commands
+
+
+Beta 14:
+* qpath division, clean Path.renamefile()
+* Added heltsuper animatic2d step
+* qnuke sys.path hack
+* Launch files with qstart when double clicking in Explore panel
+* Launch AssetSim & Cache commands (houdini/usdview)
+* Notes: Show step combo when creating notes
+* SeqListBox: Avoid multiple selectionChanged emits when calling selectSequences()
+* Playing img seq copy of mayamov versions; export movs to img seq
+* Nicer database connections window
+* Added 'Unknown Step', to avoid errors when no match found between Qore activity and Qshot step
+
+
+Beta 13:
+* Submit cache: Added 1.8.3 and dev, warning if qcache older not found
+* Moved AngryBobby to qdebug.widgets.TracebackDialog
+* QClock 
+  - toolbar hack: We have different needs in Work Page and QClock gui, so just 
+    inject additional widgets into toolbar when running QClock
+  - Exclude Helt Super 2dfx assets from AssetBar, subclass OmniBar asset loader
+  - Exclude omitted seqs from SeqCombo
+  - Work tabs on User and Task pages
+  - qclock_gui.submit_to_core() from QClockWindow; 
+  - right click command to sync hours in TaskWorkpage
+  - Add asset data to TaskWork entries
+  
+* Merge Qgrid 2 / 3 - set qgrid2 as default
+* Added Page.runCommand() - fugures out on its own which function in qshot.actions to call
+* Mega clean Qshot's QClock/Qore pages - added date filtering and stuff.
+* Added animatic2d step
+
+  
+* Added ShotEditor
+
+* Note fixes
+  - Attach any kind of file to notes (for example movs, Rv sessions, Maya files)
+  - Bugfixes on writing notes on sequences. Sequebnce otes are visible on all shots
+  - Fixed playing version attachments (was missing playback settings)
+  - Show warning when pasting image on unsaved notes
+  - splitter orientation
+  - Fixed status menu in NotePanel grid 
+  - Move step button and show step text; hide step combo when creating new tasks
+    (auto setting tasks when creating new notes is broken at the moment)
+  
+3.4.8
+----------------------
+* Added quick'n dirty Seq sidebar
+
+* Movs, Rv
+  - Total rewrite of shot loading, fixing handles and audio issues
+  - Qshot Review - embedding Rv inside Qshot kind'a works
+  - Quick Preview comand - show movs in VLC popupwindow
+  - Quick Load - load movs on commandline. Rv sessions don't work well with movs
+  - Convert/Load animatic image sequences
+  - Avoid error when neither version or shot have audio
+  - Set mov fastload to OFF by default (dev)
+  - Use dates on versions to check if mov is newer
+  - Improved Open Version command, showing movs and imngseqs in File Explorer
+  - Fixed VLC movie loading in Info Panel on Kardemomme/Super
+
+   
+* GUI  
+ - Allow passing extra data that is set as properties on widgets
+ - Added Qgrid 3
+ - SeqListWidget: 
+   - Extracted menu classes; added more stuff to contextMenu
+ 
+* API
+  - Added limit argument  to query/find
+  - Sequence set_length()
+  
+* Fixes 
+  - Set global default fps to 25
+  - Improved Sequence set_length()
+  - Updated bid days script from Tripletex to work standalone on Helt Super. 
+    Deprecated rest of Tripletex shit.
+  - Bugfix + filemaker pymysql
+  
+* Maintenance
+  - Don't generate seq thumbnails unless versions have changed; some cleaning
+  - Cleanup and move update_seqs > sequence_summaries.assets_timeofday(); 
+    maintenance.update_sequence_summaries() > sequence_summaries.assets_shotnames_shotlengths()
+  - Move & clean sequence_task_status.py; start new maintenance folder
+  
+* BugFixes
+  - Restored task details columns (updated, updated by) on shot list
+ - Fix ShotForm grid not painting assets column after paste/clear (Arnfinn bug)
+  - Fixed silly old override on SHotForm columns - some task were hidden (Arnfinn bug)
+  - Bugfix + filemaker pymysql
+ 
+  
 Qshot 3.4.7
 ----------------------
-
-  Basic Playlist beta
-  QuickPlay beta
-  Cleanup version columns - added bunch of mov and imgseq metadata columns
-  Fixed Rv Compare Selected
-  Ugly Hackfix playing versions when path_base is mov (frame range error)
+* Play in VLC command for animatics
+* Fixed VLC movie loading in Info Panel on Kardemomme/Super
+* Basic Playlist beta
+* QuickPlay beta
+* Cleanup version columns - added bunch of mov and imgseq metadata columns
+* Fixed Rv Compare Selected
+* Ugly Hackfix playing versions when path_base is mov (frame range error)
 
 
 Qshot 3.4.6
@@ -25,9 +128,8 @@ Qshot 3.4.6
 
 Qshot 3.4.5
 ----------------------
-Fixed a LOT of QGrid crashineess - mainly related to not clearing model properly. 
-Based on qgrid3/main branch - since 9a588ee85fe0230f9449b9c77140bad6a133c1f9
-
+* Fixed a LOT of QGrid crashineess - mainly related to not clearing model properly. 
+* Based on qgrid3/main branch - since 9a588ee85fe0230f9449b9c77140bad6a133c1f9
 * Editorial: apply_shot_lengths()
 * Submit cache: Combo for selecting QCache version (dev)
 * qgrid3/grouping2:

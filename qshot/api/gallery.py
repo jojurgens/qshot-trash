@@ -414,7 +414,7 @@ def copy_source(f, record, thumb, sourcefile, filetype, start_time, verbosity):
 	if not thumb:
 		# No thumbnail exists for file - probably because it's of an unknown format.
 		# We still want to copy it to the cache though
-		source_copy = thumbnail.copy_source_image_th25(_GALLERY,
+		source_copy = thumbnail.copy_attachment_to_storage(_GALLERY,
 													   record.projectname, record.id,
 													   sourcefile)
 		record.path = source_copy
@@ -425,7 +425,7 @@ def copy_source(f, record, thumb, sourcefile, filetype, start_time, verbosity):
 		# this is copied from the users local temp folder
 		if thumb: # this should be handled same way as when dropping local images
 			sourcefile_copy = \
-			    thumbnail.copy_source_image_th25(_GALLERY,
+			    thumbnail.copy_attachment_to_storage(_GALLERY,
 			                                     record.projectname, record.id,
 			                                     sourcefile)
 			thumb['sourcefile'] = sourcefile_copy
@@ -434,7 +434,7 @@ def copy_source(f, record, thumb, sourcefile, filetype, start_time, verbosity):
 		# this a user setting?). If movie is local, it's been copied
 		# already above
 		if f.size_kb() < 100000:
-			source_copy = thumbnail.copy_source_image_th25(_GALLERY,
+			source_copy = thumbnail.copy_attachment_to_storage(_GALLERY,
 			                                               record.projectname,
 			                                               record.id, f)
 			record.path = source_copy
@@ -444,7 +444,7 @@ def copy_source(f, record, thumb, sourcefile, filetype, start_time, verbosity):
 	else:
 		# copy file to cache
 		LOG.debug('_do_copy_source_image()')
-		source_copy = thumbnail.copy_source_image_th25(_GALLERY,
+		source_copy = thumbnail.copy_attachment_to_storage(_GALLERY,
 		                                               record.projectname,
 		                                               record.id, f)
 		LOG.debug('Copied %s to %s' % (f, source_copy))

@@ -5,15 +5,15 @@ class CRASHY:
 	dataIsQObject = False
 	dataEmitLayoutChanged = False if dataIsQObject else False
 
-	buildModel_deleteLater = True
-	buildData_deleteLater = True if dataIsQObject else False
+	buildModel_deleteLater = False
+	buildData_deleteLater = False #if dataIsQObject else False
 	buildModel_emitLayoutChanged = False
 
 	setOnData_controller              = False
 	setOnData_requestRefreshCallback  = False
 	setOnData_gridConfig              = False
 
-	clearData = True   # Empty previous DisplayData
+	clearData = False   # Empty previous DisplayData
 	clearModel = True  # Empty previous TreeModel
 	clearStore = True  # Empty previous TreeModel.store
 	clearItems = True  # Empty all TreeItems, GroupItems, RootItem
@@ -22,6 +22,7 @@ class CRASHY:
 	setGroupingCrash = False
 	fixClearMethod = True
 	deprecateInjectGrid = True
+	refreshModelAfterUpdate = True
 
 	"""
 	abortWhenModelDestroyed: The controller will empty previous model and

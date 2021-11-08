@@ -27,6 +27,7 @@ import qshot.qt.gpl.message as msg
 from qshot.entities.taskwork.page import taskwork_page, taskwork_create
 from qshot.entities.work.page import work_page, work_toolbar
 import qshot.qt.spyder.icon_manager as ima
+import qshot.lib.debug
 
 from .ui import header_ui, summary_ui
 
@@ -39,9 +40,6 @@ class QClockWindow(QtGui.QMainWindow):
 	def __init__(self, parent, app):
 		super(QClockWindow, self).__init__(parent)
 		set_windows_app_id('QClock')
-		##if not self._checkDatabase():
-		##	self.close()
-		##	return
 
 		self.app = app
 		self._date = date.today()
@@ -88,7 +86,6 @@ class QClockWindow(QtGui.QMainWindow):
 		else:
 			self.workFrame.setMaximumHeight(200)
 
-
 		self.summaryWidget = SummaryWidget(self)
 		self.innerLayout.addWidget(self.summaryWidget)
 		self.settings = self.app.preferences2018
@@ -110,9 +107,7 @@ class QClockWindow(QtGui.QMainWindow):
 		self.ui.userCombo.userSelectedSignal.connect(self.setUser)
 
 		qth.setValue(self.ui.dateEdit, date)
-		def dateChanged(x):
-			self.setDate(x.toPyDate())
-		self.ui.dateEdit.dateChanged.connect(dateChanged)
+		self.ui.dateEdit.dateChanged.connect(lambda x: self.setDate(x.toPyDate()))
 		self.ui.dateEdit.setMaximumDate(date.today())
 		self.ui.submitButton.clicked.connect(self.submit)
 		self.ui.reloadButton.clicked.connect(self.reload)
@@ -128,7 +123,6 @@ class QClockWindow(QtGui.QMainWindow):
 		widget.gridSelectionChangedSignal.connect(self.refreshSummary)
 		widget.dataSavedSignal.connect(self.refreshSummary)
 		return widget
-
 
 	def load(self, filters=None):
 		self.taskFrame.load(filters)
@@ -163,53 +157,12 @@ class QClockWindow(QtGui.QMainWindow):
 		self.refreshSummary()
 
 	def submit(self):
-		from qshot.qt.widgets.dialogs import TextDialog, showTraceback
-		from qshot.apps.fmsync.sync_hours import ShitShakerSync
-
-		total = sum([(t['hours'] or 0) for t in self.taskFrame.page.ENTITY_LIST2])
-		if total >= 9:
-			reply = QtGui.QMessageBox.question(self,
-											   'Working too hard?',
-											   ("You have logged %.1f hours today."
-												"\nAre you sure this number is correct?" % total),
-											   QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-											   QtGui.QMessageBox.Yes)
-			if reply==QtGui.QMessageBox.No:
-				return
-		try:
-			syncer = ShitShakerSync(self._user['id'], self._date)
-		except Exception as err:
-			if err.message=='Duplicate rows error':
-				msg = ("Failed to sync hours. This might be because you have duplicate"
-				       " rows for the same activity in Qore. Please go to the"
-				       " Qore web page and delete any extra rows there.")
-				QtGui.QMessageBox.critical(self, 'Sync Error', msg)
-				return
-			else:
-				showTraceback(self, err, True)
-
-		if not syncer.qs_hours:
-			QtGui.QMessageBox.information(self, 'Nada', 'Nothing to do here')
-			return
-
-		text = syncer.report()
-		print(text)
-		def callback(*x):
-			try:
-				syncer.sync()
-			except Exception as err:
-				showTraceback(self, err, True)
+		def callback():
 			self.showPopupMessage('Synced hours')
-			#syncer.sync()
 			self.reload()
-
-		reply = TextDialog(self, 'Sync to Qore',
-						   headerText=('Do you want to submit the following changes?'),
-						   text='<pre>%s</pre>' % unicode(syncer.report()),
-						   html=True,
-						   acceptedCallback=callback)
-		reply.resize(666, 330)
-		reply.exec_()
+		submit_to_core(self, self._user['id'], self._date,
+		               self.taskFrame.page.ENTITY_LIST2,
+		               callback)
 
 	def showPopupMessage(self, text, timeout=1500):
 		if self._popup:
@@ -220,19 +173,64 @@ class QClockWindow(QtGui.QMainWindow):
 		self._popup.updatePosition(QtCore.QPoint((self.width()//2), 20))
 
 
-	##def _checkDatabase(self):
-	##	# Check database connection
-	##	from qshot.gui.misc import test_database_connection, show_database_error
-	##	from qshot.apps.fmsync.filemaker import connect_fm
-	##	try:
-	##		connect_fm()
-	##	except Exception as err:
-	##		show_database_error(self, 'connection', err,
-	##	                        which_database='Qore/FileMaker')
-	##		return False
-	##	return test_database_connection(self)
+def submit_to_core(parent, user_id, date, taskwork_rows, callback, message=''):
+	from qshot.qt.widgets.dialogs import TextDialog, showTraceback
+	from qshot.apps.fmsync import sync_hours
 
+	if not taskwork_rows:
+		import qshot.reader2 as read2
+		cond = {'conditions': {'conditions': [{'_hello': u'qcock/submit_to_core',
+		                                       'conditions': [['user_id', 'is', 15],
+                                                ['date', 'is', date]],
+                                 'operator': 'all'}]}}
+		taskwork_rows = read2.GET_FUCKSHIT('TaskWork', None, cond)
 
+	total = sum([(t['hours'] or 0) for t in taskwork_rows])
+
+	if total >= 9:
+		reply = QtGui.QMessageBox.question(parent,
+										   'Working too hard?',
+										   ("You have logged %.1f hours today."
+											"\nAre you sure this number is correct?" % total),
+										   QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+										   QtGui.QMessageBox.Yes)
+		if reply==QtGui.QMessageBox.No:
+			return
+	try:
+		if 'dev' in __file__:
+			reload(sync_hours)
+		syncer = sync_hours.ShitShakerSync(user_id, date)
+	except Exception as err:
+		if err.message=='Duplicate rows error':
+			msg = ("Failed to sync hours. This might be because you have duplicate"
+				   " rows for the same activity in Qore. Please go to the"
+				   " Qore web page and delete any extra rows there.")
+			QtGui.QMessageBox.critical(parent, 'Sync Error', msg)
+			return
+		else:
+			showTraceback(parent, err, True)
+
+	if not syncer.qs_hours:
+		QtGui.QMessageBox.information(parent, 'Nada', 'Nothing to do here')
+		return
+
+	text = syncer.report()
+	print(text)
+
+	def dialog_callback(*x):
+		try:
+			syncer.sync()
+			callback()
+		except Exception as err:
+			showTraceback(parent, err, True)
+
+	reply = TextDialog(parent, 'Sync to Qore',
+					   headerText=message or ('Do you want to submit the following changes?'),
+					   text='<pre>%s</pre>' % unicode(syncer.report()),
+					   html=True,
+					   acceptedCallback=dialog_callback)
+	reply.resize(666, 330)
+	reply.exec_()
 
 class TaskWorkFrame(QtGui.QFrame):
 	gridSelectionChangedSignal = QtCore.Signal(dict)
@@ -253,37 +251,13 @@ class TaskWorkFrame(QtGui.QFrame):
 				self._makeLabel(self._title)
 				topHorizontalLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
 															  QtGui.QSizePolicy.Minimum))
-				self.toogleToolbarButton = qtw.PushButton(self, clicked=self.toggleToolbar)
 
-			"""#	if showSubmitButton:
-			#		self.submitButton = QtGui.QPushButton(self)
-			#		topHorizontalLayout.addWidget(self.submitButton)
-			#		self.submitButton.setText('Submit to Qore')# = QtGui.QPushButton(self.widget)
-			#		self.submitButton.setEnabled(True)
-			#		self.submitButton.setMinimumSize(QtCore.QSize(0, 32))
-			#		self.submitButton.setFocusPolicy(QtCore.Qt.NoFocus)
-			#		self.submitButton.setStyleSheet("QPushButton {\n"
-			#"	padding: 7px;\n"
-			#"	font-weight: bold;\n"
-			#"    background:rgb(90,90,90);\n"
-			#"    color: white;\n"
-			#"    border: solid 1px #20538D;\n"
-			#"    border-radius: 4px;\n"
-			#" }\n"
-			#"QPushButton::hover {\n"
-			#"    background: orange;\n"
-			#"    color:black;\n"
-			#" }\n"
-			#"QPushButton::pressed {\n"
-			#"    background: yellow;\n"
-			#"    color:black;\n"
-			#" }\n"
-			#"QPushButton::disabled {\n"
-			#"    background: darkgrey;\n"
-			#"    color:grey;\n"
-			#" }\n"
-			#"QToolTip {color: black; background-color: rgb(255,255,225)}")
-			#		#self.submitButton.setObjectName(_fromUtf8("submitButton"))"""
+				if qshot.DEBUGMODE:
+					qshot.lib.debug.build_logwindow_button(self, topHorizontalLayout)
+					qshot.lib.debug.build_reload_button(self, topHorizontalLayout)
+					qshot.lib.debug.build_wing_button(self, topHorizontalLayout)
+
+				self.toogleToolbarButton = qtw.PushButton(self, clicked=self.toggleToolbar)
 
 			self.innerLayout = QtGui.QVBoxLayout()
 			self.mainLayout.addLayout(self.innerLayout)
@@ -335,10 +309,11 @@ class TaskWorkFrame(QtGui.QFrame):
 		self.innerLayout.addWidget(self.toolbar)
 		self.innerLayout.addWidget(self.grid.VIEW)
 
-		# The main tolbar contents - with buttons and combos for adding tasks,
-		# is in taskwork_create.MegaNiceToolbar
-		isinstance(self.toolbar.megaWidget, taskwork_create.MegaNiceToolbar)
-		isinstance(self.page, taskwork_page.Page)
+		if self.__class__ is TaskWorkFrame:
+			# The main tolbar contents - with buttons and combos for adding tasks,
+			# is in taskwork_create.MegaNiceToolbar
+			isinstance(self.toolbar.megaWidget, taskwork_create.MegaNiceToolbar)
+			isinstance(self.page, taskwork_page.Page)
 
 	def setUser(self, user):
 		self._user = user
@@ -388,21 +363,20 @@ class WorkFrame(TaskWorkFrame):
 
 	def injectQshot(self, *args, **kwargs):
 		super(WorkFrame, self).injectQshot(*args, **kwargs)
-		self.toolbar.checkBox_FILEMAKER_SHITHACK.clicked \
-			.connect(lambda: self.load(self._previousFilters))
+		#self.toolbar.useTestDatabase.clicked \ fuck
+		#	.connect(lambda: self.load(self._previousFilters))
 
-		isinstance(self.toolbar.megaWidget, work_toolbar.MegaNiceToolbar)
+		isinstance(self.toolbar, work_toolbar.ToolBar)
 		isinstance(self.page, work_page.Page)
 		self.page.pageGrid._dataSavedSignal.connect(self._onSave)
 
 	def load(self, filters=None):
-		useTestDb = self.toolbar.checkBox_FILEMAKER_SHITHACK.isChecked()
 		if filters:
 			self._previousFilters = filters
 		else:
 			filters = {
 				'FILEMAKER_SHITHACK': True,
-				'use_test_db': useTestDb,
+				'use_test_db': self.toolbar.useTestDatabase.isChecked(),
 				'filter_days': [self._date.day],
 				'conditions': {
 					'conditions': [

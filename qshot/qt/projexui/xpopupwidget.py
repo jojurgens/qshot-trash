@@ -1257,9 +1257,10 @@ if __name__=='__main__':
             lay.addItem(QtGui.QSpacerItem(1, 401, QtGui.QSizePolicy.Minimum,
                                           QtGui.QSizePolicy.Expanding))
     widget.resize(600, 300)
-    popup = XPopupWidget(widget)
+    popup = XPopupWidget(button)
     #popup.setAnchor(popup.Anchor.TopLeft)
-    popup.setCurrentMode(XPopupWidget.Mode.Popup)
+    #popup.setCurrentMode(XPopupWidget.Mode.Popup)
+    popup.setCurrentMode(XPopupWidget.Mode.ToolTip)
     widget.show()
     popup.show()
     app.exec_()

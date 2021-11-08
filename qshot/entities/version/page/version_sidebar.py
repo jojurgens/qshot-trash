@@ -78,6 +78,18 @@ class SideBar(sidebar.SideBar):
 		    'values': steps3,
 		    'boxSuper': 'ListFilterBox'
 		}
+
+		# ---------------------------------------------------------------------
+		# STATUS
+		statuses = config_tasks.get_statuses('Version', self.config_page['projectname'])
+		statuses = [(st.name, st.icon) for st in statuses]
+
+		bx18[c.sbv_status] = {
+		    'boxClass': StatusBox,
+		    'values': statuses,
+		    'maximumHeight': 200,
+		    'boxSuper': 'ListFilterBox'
+		}
 		# ---------------------------------------------------------------------
 		# DATES
 		bx18[c.sb_date2] = {
@@ -94,24 +106,13 @@ class SideBar(sidebar.SideBar):
 		    'projectname': self._projectname,
 		    'objectName': self.objectName()+'/box/TaskFilters',
 		    'boxSuper': 'sidebar.Box',
-		    'boxTitle': 'Tasks'
+		    'boxTitle': 'Tasks',
+		    'boxCollapse': True,
 		}
 		# ---------------------------------------------------------------------
-
+		# LAYERS
 		if any([x[0]=='Render' for x in steps3]): # dbconfig
 			bx18[c.sbv_layer] = self._addLayerBox(steps3)
-
-		# ---------------------------------------------------------------------
-		# STATUS
-		statuses = config_tasks.get_statuses('Version', self.config_page['projectname'])
-		statuses = [(st.name, st.icon) for st in statuses]
-
-		bx18[c.sbv_status] = {
-		    'boxClass': StatusBox,
-		    'values': statuses,
-		    'maximumHeight': 200,
-		    'boxSuper': 'ListFilterBox'
-		}
 		# ---------------------------------------------------------------------
 		# FILE TYPES
 		filetypes = FileTypeBox.fetchValues(self.config_page['project']['id'])
@@ -121,7 +122,8 @@ class SideBar(sidebar.SideBar):
 		    'objectName': self.objectName()+'/box/filetypes',
 		    'values': filetypes,
 		    'maximumHeight': 150,
-		    'boxSuper': 'ListFilterBox'
+		    'boxSuper': 'ListFilterBox',
+		    'boxCollapse': True,
 		}
 		# ---------------------------------------------------------------------
 		# TAGS
@@ -134,18 +136,20 @@ class SideBar(sidebar.SideBar):
 		    'values': tags,
 		    'maximumHeight': 150,
 		    'boxTitle': 'Tags',
-		    'boxSuper': 'ListFilterBox'
+		    'boxSuper': 'ListFilterBox',
+		    'boxCollapse': True,
 		}
 
-		# FILE TYPES
-		bx18['rotate'] = {
-		    'boxClass': FileTypeBox,
-		    'boxTitle': 'Rotate',
-		    'objectName': self.objectName()+'/box/rotate',
-		    'values': [('0', ''), ('180', 0)],
-		    'maximumHeight': 70,
-		    'boxSuper': 'ListFilterBox'
-		}
+		# ROTATE
+		##bx18['rotate'] = {
+		##    'boxClass': FileTypeBox,
+		##    'boxTitle': 'Rotate',
+		##    'objectName': self.objectName()+'/box/rotate',
+		##    'values': [('0', ''), ('180', 0)],
+		##    'maximumHeight': 70,
+		##    'boxSuper': 'ListFilterBox',
+		##    'boxCollapse': True,
+		##}
 
 		self.setBoxDefaults(bx18)
 

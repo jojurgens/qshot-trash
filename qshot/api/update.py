@@ -80,7 +80,7 @@ def batch_update(entity_type,
 	typecheck(precommit, bool)
 
 	if events is True and qshot.sql.events.NO_EVENTS2 is True:
-		LOG.warn('batch_update2() was called with events=True,'
+		LOG.warn('batch_update() was called with events=True,'
 		         'but events are currently disabled')
 
 	if not changes:
@@ -100,12 +100,12 @@ def batch_update(entity_type,
 		activity = batch_update_activity # hack hack hack
 
 	if result[qc.api_changedvalue] and activity:
-		##import activity as api_activity
+		# Is this ever used? Perhaps overkill to support this here
+		qshot.RAISE_HELL('So... we ARE creating activities from api.db.batch_update')
 		activity = activity.copy()
 		activity.setdefault('data',{})
 		activity['data']['changes'] = sorted(result[qc.api_changedvalue].values(),
 		                                     key=lambda x: (x[qc.ENTITY_TYPE], x['code']))
-		##activity_record = api_activity.create(activity, commit=False)
 		if not activity.get('name') and not activity.get('code'):
 			activity['code'] = activity['group']
 			activity['name'] = activity['group']

@@ -615,7 +615,7 @@ class Rv(object):
 			print('no_value break 989898')
 
 		if self.rv_options.get('fastloadmov'):
-			command = self.get_quickplay_command()
+			command = self.get_fastloadmov_command()
 			if command:
 				return self.fastloadmov(command)
 
@@ -631,12 +631,12 @@ class Rv(object):
 		sessionfile = self.playlist.get_input()
 		return sessionfile
 
-	_quickplay_envs = [
+	_fastloadmov_envs = [
 		('HM', 'N:/heltsuper/feature/movies/shots/'),
 		('KM', 'N:/kardemommeby/feature/movies/shots/')]
 
 	def fastloadmov(self, cmd):
-		#cmd = self.get_quickplay_command()
+		#cmd = self.get_fastloadmov_command()
 		self.command = cmd
 
 		print('.'*80)
@@ -646,7 +646,7 @@ class Rv(object):
 
 		from  qshot import  Path
 		bat = Path().tempfile(suffix='.bat')
-		text = ['set %s=%s' % (env, path) for (env, path) in self._quickplay_envs]
+		text = ['set %s=%s' % (env, path) for (env, path) in self._fastloadmov_envs]
 		text.append('\n'+cmd)
 		print('Command length: %i' % len('\n'.join(text)))
 		bat.write('\n'.join(text))
@@ -664,13 +664,13 @@ class Rv(object):
 		                           creationflags = 0x08000000)
 		return self
 
-	def get_quickplay_command(self):
+	def get_fastloadmov_command(self):
 		FUCKLIST = []
 		for cut in self.playlist.cuts: # cut =  self.playlist.cuts[0]
 			if not cut['source'][-3:] in ('mov', 'mp4'):
 				return ''
 			short_path = cut['source'].replace('\\','/')
-			for env, pth in self._quickplay_envs:
+			for env, pth in self._fastloadmov_envs:
 				short_path = short_path.replace(pth, '%'+env+'%')
 			entry = ('[ {short_path} -in {cut_in} -out {cut_out} ]'
 					 .format(short_path=short_path, **cut))

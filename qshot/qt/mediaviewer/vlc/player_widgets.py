@@ -15,8 +15,6 @@ class FullScreenWidget(QtGui.QWidget):
 		self.videoFrame = videoFrame
 		self.mainLayout = QtGui.QHBoxLayout(self)
 		self.setLayout(self.mainLayout)
-		#self.widget = QtGui.QWidget(self)
-		#self.setCentralWidget(self.widget)
 
 	def showFullScreen(self):
 		self.mainLayout.addWidget(self.videoFrame)
@@ -27,7 +25,6 @@ class FullScreenWidget(QtGui.QWidget):
 		if event.key() == Qt.Key_Escape:
 			self.restore.emit()
 		super(FullScreenWidget, self).keyPressEvent(event)
-
 
 ##	def _embedVLC(self):
 ##		# the media player has to be 'connected' to the QFrame
@@ -58,7 +55,6 @@ class SettingsMenu(main_config.SettingsMenu):
 		self.createAction('Auto Play', 'auto_play',
 		           lambda x: self.setValue('auto_play', x),
 		           checked=settings.get('auto_play'))
-
 
 
 _STRIP_DEBUG = False

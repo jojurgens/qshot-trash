@@ -87,15 +87,6 @@ class ConfigMenu(QtGui.QMenu):
 		schedule.setTearOffEnabled(True)
 
 		for prj in PROJECTS:
-			qth.makeAction2(schedule, 'Tripletex Sync (%s)' % prj.capitalize(),
-						   partial(acrun.tripletex_sync, prj),
-						   icon=qicons.logos.tripletex_16)
-		schedule.addSeparator()
-		qth.makeAction2(schedule, 'Tripletex Jupyter',
-						acrun.jupyter,
-						icon=qicons.logos.tripletex_16)
-		schedule.addSeparator()
-		for prj in PROJECTS:
 			qth.makeAction2(schedule, 'Export to OmniPlan (%s)' % prj,
 							partial(acrun.omniplan_dump, 'Asset', prj),
 							icon=qicons.filetypes.excel)
@@ -111,7 +102,7 @@ class ConfigMenu(QtGui.QMenu):
 		self.addMenu(schedule)
 		self.addMenu(history)
 		self.addSeparator()
-
+		self._maintenanceMenu()
 		##fontMenu = FontSizeMenu(self)
 		##fontMenu.signal_setFontSize.connect(
 		##    lambda x: self.signal_command.emit('setFontSize', x))
@@ -145,6 +136,24 @@ class ConfigMenu(QtGui.QMenu):
 	                qicons.film.clapper_blue)
 		if CONFIG.debug['show_menu_labels']:
 			qth.makeAction(self, 'm-9731')
+
+	def _maintenanceMenu(self):
+		maintenance = QtGui.QMenu(self)
+		self.addMenu(maintenance)
+		maintenance.setTitle('Maintenance')
+		maintenance.setTearOffEnabled(True)
+
+		qth.makeAction2(maintenance, 'Update Sequence Tasks...',
+						lambda x: acrun.maintenance('sequence_task_status'),
+						icon=qicons.icons.command_prompt_16)
+
+		qth.makeAction2(maintenance, 'Update Sequence shot count, assets...',
+						lambda x: acrun.maintenance('sequence_summaries'),
+						icon=qicons.icons.command_prompt_16)
+
+		qth.makeAction2(maintenance, 'Update Sequence thumbnails...',
+						lambda x: acrun.maintenance('sequence_set_thumbnail'),
+						icon=qicons.icons.command_prompt_16)
 
 	def _emit_restore_defaults(self):
 		self._log.debug('')
@@ -283,19 +292,15 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		               lambda *x: self.raiseHell(),
 		               qicons.icons.bug)
 
-		qth.makeAction(errorMenu, 'InstaKill DB Connection',
-			           lambda: acrun.kill_database_connections(instakill=True),
-			           qicons.actions.kill)
+		#qth.makeAction(errorMenu, 'InstaKill DB Connection',
+		#	           lambda: acrun.kill_database_connections(instakill=True),
+		#	           qicons.actions.kill)
 
 		self.messageMenu(menu)
 
 		qth.makeAction(menu, 'Database Connections...',
 	                lambda x: show_database_connections(self.mainWindow),
 	                qicons.icons.database)
-
-		qth.makeAction(menu, 'Kill Database Connections...',
-		               acrun.kill_database_connections,
-		               qicons.actions.kill)
 
 		menu.addSeparator()
 
@@ -500,36 +505,9 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		self._dicteditor_dialog.show()
 
 def show_database_connections(parent):
-	# FOUND THIS IN A STASH #834937
-	# self.appi = qshot.core.get_app_from_parent(parent)
-	# self.appi.engine.errorlogger.report_rollbar_message('go fuck yourself, mama bear')
-	if qshot.database_config.sqlite:
-		return
-	LOG.debug('show_database_connections')
-	import qshot.qt.window as qtwin
-	processlist = api.execute_query('SHOW PROCESSLIST')
-	hosts = {}
-	for process in processlist:
-		hostname = process['Host'].split('.')[0].split(':')[0]
-		hosts.setdefault(hostname, 0)
-		hosts[hostname] += 1
+	import qshot.sql.database_connections as conn
+	conn.connectionDialog(parent)
 
-	text = '%i database connections\n' % (len(processlist))
-	hosts = sorted(['%s: %i'%(k,v) for k,v in hosts.items()])
-	text += '\n'.join(hosts)
-	#parent.app.gui.show_info(text, 'Database Connections')
-
-
-	win = qtwin.MessageDialog(parent,
-	                          title = 'Database Connections',
-	                          message = '%i Database Connections' % len(processlist),
-	                          height = 500,
-	                          text = text,
-	                          showOk = True,
-	                          showCancel = False,
-	                          offerRestart = False,
-							  showDetails = True)
-	win.show()
 # Removed show_database_queries - last in 03594c112ae91f2e61602fce8e5cb9edb634f414
 
 def test_database_connection(parent):

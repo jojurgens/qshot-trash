@@ -23,7 +23,13 @@
       <property name="spacing">
        <number>6</number>
       </property>
+      <property name="leftMargin">
+       <number>0</number>
+      </property>
       <property name="topMargin">
+       <number>0</number>
+      </property>
+      <property name="rightMargin">
        <number>0</number>
       </property>
       <item>
@@ -48,7 +54,7 @@
           <rect>
            <x>0</x>
            <y>0</y>
-           <width>516</width>
+           <width>534</width>
            <height>918</height>
           </rect>
          </property>
@@ -93,7 +99,7 @@
               <rect>
                <x>0</x>
                <y>0</y>
-               <width>507</width>
+               <width>525</width>
                <height>20</height>
               </rect>
              </property>
@@ -423,14 +429,17 @@
               </widget>
              </item>
              <item>
-              <spacer name="_horizontalSpacer_5">
+              <spacer name="horizontalSpacer_4">
                <property name="orientation">
                 <enum>Qt::Horizontal</enum>
                </property>
+               <property name="sizeType">
+                <enum>QSizePolicy::Fixed</enum>
+               </property>
                <property name="sizeHint" stdset="0">
                 <size>
-                 <width>72</width>
-                 <height>17</height>
+                 <width>20</width>
+                 <height>20</height>
                 </size>
                </property>
               </spacer>
@@ -454,6 +463,87 @@
               </widget>
              </item>
              <item>
+              <spacer name="_horizontalSpacer_5">
+               <property name="orientation">
+                <enum>Qt::Horizontal</enum>
+               </property>
+               <property name="sizeHint" stdset="0">
+                <size>
+                 <width>72</width>
+                 <height>17</height>
+                </size>
+               </property>
+              </spacer>
+             </item>
+             <item>
+              <widget class="_NoteButton" name="button_status">
+               <property name="minimumSize">
+                <size>
+                 <width>20</width>
+                 <height>0</height>
+                </size>
+               </property>
+               <property name="maximumSize">
+                <size>
+                 <width>20</width>
+                 <height>15</height>
+                </size>
+               </property>
+               <property name="focusPolicy">
+                <enum>Qt::NoFocus</enum>
+               </property>
+               <property name="styleSheet">
+                <string notr="true">QPushButton::menu-indicator {
+		subcontrol-origin: padding;
+		subcontrol-position: right center;
+		left:21px; /* push ugly pulldown arrow out of the way */
+	}</string>
+               </property>
+               <property name="text">
+                <string/>
+               </property>
+               <property name="icon">
+                <iconset resource="../../../ui/icons/qrc.qrc">
+                 <normaloff>:/status/ip</normaloff>:/status/ip</iconset>
+               </property>
+               <property name="flat">
+                <bool>true</bool>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="_NoteButton" name="button_step">
+               <property name="minimumSize">
+                <size>
+                 <width>75</width>
+                 <height>0</height>
+                </size>
+               </property>
+               <property name="maximumSize">
+                <size>
+                 <width>20</width>
+                 <height>20</height>
+                </size>
+               </property>
+               <property name="focusPolicy">
+                <enum>Qt::NoFocus</enum>
+               </property>
+               <property name="styleSheet">
+                <string notr="true">QPushButton::menu-indicator {
+		subcontrol-origin: padding;
+		subcontrol-position: right center;
+		left:21px; /* push ugly pulldown arrow out of the way */
+	}</string>
+               </property>
+               <property name="text">
+                <string>Step</string>
+               </property>
+               <property name="flat">
+                <bool>true</bool>
+               </property>
+              </widget>
+             </item>
+             <item>
               <widget class="StepStatusTypeButtons" name="stepStatusTypeButtonsWidget" native="true">
                <layout class="QHBoxLayout" name="horizontalLayout_5">
                 <property name="spacing">
@@ -471,42 +561,6 @@
                 <property name="bottomMargin">
                  <number>0</number>
                 </property>
-                <item>
-                 <widget class="_NoteButton" name="button_status">
-                  <property name="minimumSize">
-                   <size>
-                    <width>20</width>
-                    <height>0</height>
-                   </size>
-                  </property>
-                  <property name="maximumSize">
-                   <size>
-                    <width>20</width>
-                    <height>15</height>
-                   </size>
-                  </property>
-                  <property name="focusPolicy">
-                   <enum>Qt::NoFocus</enum>
-                  </property>
-                  <property name="styleSheet">
-                   <string notr="true">QPushButton::menu-indicator {
-		subcontrol-origin: padding;
-		subcontrol-position: right center;
-		left:21px; /* push ugly pulldown arrow out of the way */
-	}</string>
-                  </property>
-                  <property name="text">
-                   <string/>
-                  </property>
-                  <property name="icon">
-                   <iconset resource="../../../ui/icons/qrc.qrc">
-                    <normaloff>:/status/ip</normaloff>:/status/ip</iconset>
-                  </property>
-                  <property name="flat">
-                   <bool>true</bool>
-                  </property>
-                 </widget>
-                </item>
                 <item>
                  <widget class="_NoteButton" name="button_type">
                   <property name="minimumSize">
@@ -537,42 +591,6 @@
                   <property name="icon">
                    <iconset resource="../../../ui/icons/qrc.qrc">
                     <normaloff>:/note/info</normaloff>:/note/info</iconset>
-                  </property>
-                  <property name="flat">
-                   <bool>true</bool>
-                  </property>
-                 </widget>
-                </item>
-                <item>
-                 <widget class="_NoteButton" name="button_step">
-                  <property name="minimumSize">
-                   <size>
-                    <width>20</width>
-                    <height>0</height>
-                   </size>
-                  </property>
-                  <property name="maximumSize">
-                   <size>
-                    <width>20</width>
-                    <height>16</height>
-                   </size>
-                  </property>
-                  <property name="focusPolicy">
-                   <enum>Qt::NoFocus</enum>
-                  </property>
-                  <property name="styleSheet">
-                   <string notr="true">QPushButton::menu-indicator {
-		subcontrol-origin: padding;
-		subcontrol-position: right center;
-		left:21px; /* push ugly pulldown arrow out of the way */
-	}</string>
-                  </property>
-                  <property name="text">
-                   <string/>
-                  </property>
-                  <property name="icon">
-                   <iconset resource="../../../ui/icons/qrc.qrc">
-                    <normaloff>:/step/focus</normaloff>:/step/focus</iconset>
                   </property>
                   <property name="flat">
                    <bool>true</bool>
@@ -924,7 +942,7 @@ background-color: rgb(60, 60, 60);</string>
               <widget class="_NoteButton" name="button_toolsMenu">
                <property name="minimumSize">
                 <size>
-                 <width>35</width>
+                 <width>30</width>
                  <height>25</height>
                 </size>
                </property>
@@ -967,7 +985,7 @@ QPushButton::menu-indicator {
               <widget class="_NoteButton" name="button_screenGrab">
                <property name="minimumSize">
                 <size>
-                 <width>35</width>
+                 <width>30</width>
                  <height>25</height>
                 </size>
                </property>
@@ -1005,7 +1023,7 @@ QPushButton::menu-indicator {
               <widget class="_NoteButton" name="button_show_mail">
                <property name="minimumSize">
                 <size>
-                 <width>35</width>
+                 <width>30</width>
                  <height>25</height>
                 </size>
                </property>
@@ -1154,6 +1172,19 @@ QPushButton::menu-indicator {
               </widget>
              </item>
             </layout>
+           </widget>
+          </item>
+          <item>
+           <widget class="AttachedFilesWidget" name="attachedFilesWidget" native="true">
+            <property name="minimumSize">
+             <size>
+              <width>0</width>
+              <height>0</height>
+             </size>
+            </property>
+            <property name="styleSheet">
+             <string notr="true">background-color: rgb(255, 75, 255);</string>
+            </property>
            </widget>
           </item>
           <item>
@@ -1608,6 +1639,7 @@ border: 1px solid rgb(45,45,45);</string>
          <zorder>verticalSpacer_5</zorder>
          <zorder>verticalSpacer_6</zorder>
          <zorder>_row6b_toolsEditClose</zorder>
+         <zorder>attachedFilesWidget</zorder>
         </widget>
        </widget>
       </item>
@@ -1887,54 +1919,60 @@ border: 1px solid rgb(45,45,45);</string>
   <customwidget>
    <class>DroppableFrame</class>
    <extends>QFrame</extends>
-   <header>qshot.entities.note.note_widgets</header>
+   <header>qshot.entities.note.widgets.attachments</header>
    <container>1</container>
   </customwidget>
   <customwidget>
    <class>NoteStepCombo</class>
    <extends>QComboBox</extends>
-   <header location="global">qshot.entities.note.note_widgets</header>
+   <header location="global">qshot.entities.note.widgets</header>
   </customwidget>
   <customwidget>
    <class>_NoteButton</class>
    <extends>QPushButton</extends>
-   <header>qshot.entities.note.note_widgets</header>
+   <header>qshot.entities.note.widgets.crap</header>
   </customwidget>
   <customwidget>
    <class>_NoteLabel</class>
    <extends>QLabel</extends>
-   <header>qshot.entities.note.note_widgets</header>
+   <header>qshot.entities.note.widgets.crap</header>
   </customwidget>
   <customwidget>
    <class>_NoteRadioButton</class>
    <extends>QRadioButton</extends>
-   <header>qshot.entities.note.note_widgets</header>
+   <header>qshot.entities.note.widgets.crap</header>
   </customwidget>
   <customwidget>
    <class>_NoteWidget</class>
    <extends>QWidget</extends>
-   <header>qshot.entities.note.note_widgets</header>
+   <header>qshot.entities.note.widgets.crap</header>
   </customwidget>
   <customwidget>
    <class>_NoteScrollArea</class>
    <extends>QScrollArea</extends>
-   <header>qshot.entities.note.note_widgets</header>
+   <header>qshot.entities.note.widgets.crap</header>
    <container>1</container>
   </customwidget>
   <customwidget>
    <class>AutoSizeTextEdit</class>
    <extends>QTextEdit</extends>
-   <header>qshot.entities.note.note_widgets</header>
+   <header>qshot.entities.note.widgets.text</header>
   </customwidget>
   <customwidget>
    <class>NoteSubjectLineEdit</class>
    <extends>QLineEdit</extends>
-   <header>qshot.entities.note.note_widgets</header>
+   <header>qshot.entities.note.widgets.text</header>
   </customwidget>
   <customwidget>
    <class>StepStatusTypeButtons</class>
    <extends>QWidget</extends>
-   <header>qshot.entities.note.note_widgets</header>
+   <header>qshot.entities.note.widgets</header>
+  </customwidget>
+  <customwidget>
+   <class>AttachedFilesWidget</class>
+   <extends>QWidget</extends>
+   <header>qshot.entities.note.widgets.attachments</header>
+   <container>1</container>
   </customwidget>
  </customwidgets>
  <tabstops>

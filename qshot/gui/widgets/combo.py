@@ -58,6 +58,7 @@ class EntityCombo3(QtGui.QComboBox):
 
 		if blockSignals:
 			self.blockSignals(False)
+	_comboPopulate = lambda slf, *x: slf.populate(*x)
 
 	def _addModelItem(self, entry):
 		item = QtGui.QStandardItem(entry[self.displayKey])
@@ -69,7 +70,6 @@ class EntityCombo3(QtGui.QComboBox):
 		if icon:
 			item.setIcon(icon)
 		self.model().appendRow(item)
-	_comboPopulate = lambda slf, *x: slf.populate(*x)
 
 	def insert(self, entry):
 		# get all data, sort, insert, blablabla

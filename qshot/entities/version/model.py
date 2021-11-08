@@ -70,8 +70,8 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 	blast_version= sq.Column(sq.Integer)
 	movie_outdated = sq.Column(sq.Boolean)
 
-	equal_length = _DEFERRED(sq.Column(sq.Boolean))
-	overshoot    = _DEFERRED(sq.Column(sq.Boolean))
+	#equal_length = _DEFERRED(sq.Column(sq.Boolean))
+	#overshoot    = _DEFERRED(sq.Column(sq.Boolean))
 
 	comment    = sq.Column(sq.VARCHAR(2048))
 	tagstr     = sq.Column(sq.Unicode(512), default=u'')
@@ -81,6 +81,7 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 	_errors         = sq.Column(sq.VARCHAR(512), info={'join': ';;', 'no_events': True})
 	_metadata       = sq.Column(sq.VARCHAR(6666), info={'no_events': True, 'eval': 'dict'})
 	missing_frameranges = sq.Column(sq.String(1000))
+	blast_version   = sq.Column(sq.Integer, default=0)
 
 	_duplicate = {
 	    'exclude': ['id','created_at','created_by_id','created_by_str',
@@ -268,6 +269,23 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 	@property
 	def filetypes(self):
 		return self._filetypes and self._filetypes.split(',') or []
+
+	@filetypes.setter
+	def filetypes(self, value):
+		if not value:
+			self._filetypes = ''
+		else:
+			filetypes = self._filetypes.split(',')
+			# order iletypes in a standardized way
+			types = ['mov'] if 'mov' in filetypes else []
+			if 'exr' in filetypes:
+				types.append('exr')
+			for ft in value:
+				if ft not in types:
+					types.append(ft)
+		filetypestring =  ','.join([t.strip() for t in types if t.strip()])
+		if filetypestring != self._filetypes:
+			self._filetypes = filetypestring
 
 	@property
 	def passes(self): #  todo: call it passes or render_passes or renderpasses

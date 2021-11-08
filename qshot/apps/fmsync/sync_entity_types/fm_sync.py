@@ -11,6 +11,7 @@ import qshot.sql.model as qmodel
 
 import MySQLdb as sql
 import qshot.api.user
+from qshot.apps.fmsync import pymysql
 
 FM_SYNC_VERSION = "0.1"
 FM_SYNC_SIGNATURE = "fm_sync.py ({})".format(FM_SYNC_VERSION)
@@ -90,7 +91,7 @@ class SQLCredentials:
 		pw = DATABASE_SETTINGS['mysql_password']
 		db = 'qshot4_dev'
 	else:
-		ip = "10.40.10.1"
+		ip = "mysql.kvart.no"
 		user = "qa_filemaker_jo"
 		pw = "j0k3RKhy10eEvpfinTE4rqsL"
 		db = "qa_filemaker"
@@ -98,7 +99,7 @@ class SQLCredentials:
 
 def fm_sql_connect():
 	cred = SQLCredentials
-	return sql.connect(cred.ip, cred.user, cred.pw, cred.db, use_unicode=True, charset="utf8")
+	return pymysql.connect(cred.ip, cred.user, cred.pw, cred.db, use_unicode=True, charset="utf8")
 
 class Diff:
 	def __init__(self, syncer):
@@ -273,9 +274,13 @@ class FMSyncBase:
 		"""Fetch everything in the FM table and wrap it.
 		Returns the results and no further processing should be done to the values"""
 		results = None
-		with fm_sql_connect() as cur:
-			cur.execute(self._get_all_sql_stmt())
-			results = cur.fetchall()
+		#with fm_sql_connect() as cur:
+		#	cur.execute(self._get_all_sql_stmt())
+		#	results = cur.fetchall()
+		conn = fm_sql_connect()
+		cur = conn.cursor()
+		cur.execute(self._get_all_sql_stmt())
+		results = cur.fetchall()
 		assert len(results) > 0, "Standard fetch returned no results"
 		# Normalize
 		l = []

@@ -9,22 +9,18 @@ from qshot import Path
 from qshot import constants as c
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.config as CONFIG
-import qshot.config.tasks as config_tasks
 import qshot.entities.note as note_init
-import qshot.entities.note.note_scratch as note_scratch
-import qshot.gui.widgets as entity_widgets
 import qshot.icons2 as qicons
 import qshot.lib.debug
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets as qtw
 import qshot.entities.note.notepanel_vis as vis
-import qshot.entities.note.note_sidepanel__refactor as note_sidepanel__refactor
 import qshot.entities.note._base_classes as _base_classes
-
 import qshot.entities.note.widgets as note_widgets
 import qshot.entities.note.widgets.email as email_widget
 import qshot.entities.note.widgets.attachments as attachment_widgets
 import qshot.entities.note.widgets.crap as crap_widgets
+import qshot.entities.note.widgets.new_note as new_note
 
 from qshot import loggers
 import qshot.entities.note.__init__ as note_init
@@ -205,6 +201,9 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		gui.setupUi(self)
 		self.setContentsMargins(0,0,0,0)
 		self.gui.combo_step.view().setMinimumWidth(100)
+		# Hide this for now. Have a fix for it in another branch...
+		self.gui._label_step.hide()
+		self.gui.combo_step.hide()
 
 		self.picture_boxes = []
 		gui.noteAttachmentsWidget_placeholder.hide()
@@ -276,8 +275,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self.gui.button_show_mail.setIcon(qicons.actions.mail.QIcon)
 		self.gui.button_show_mail.clicked.connect(
 		    lambda: self.set_create_note_mode('email'))
-
-
+		self.gui.attachedFilesWidget.openAttachedFile.connect(
+			self.NoteApp.open_attached_file)
 
 	def set_create_note_mode(self, state, caller='', hide_reply_boxes=False):
 		if isinstance(caller, bool):
@@ -292,7 +291,13 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 				state = 'no_notes'
 			else:
 				state = 'no_entity'
-		vis.set_create_note_mode(self, state, hide_reply_boxes)
+
+		if state == 'read_note':
+			hide_attached_files = self._note_values.get('attached_files') in (None, [])
+		else:
+			hide_attached_files = True
+
+		vis.set_create_note_mode(self, state, hide_reply_boxes, hide_attached_files)
 
 	def _addVersionButton(self):
 		self._nag('')
@@ -419,6 +424,9 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self._loadAttachmentPreviews(note)
 		self._loadVersionGalleryLinkButtons(note)
 
+		# Load atached files, if any
+		self.gui.attachedFilesWidget.setStuff(note)
+
 	def _loadVersionGalleryLinkButtons(self, note):
 		self._versionButton.clear()
 		self._assetfileButton.clear()
@@ -453,7 +461,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		# -------------------------------------------------------------
 		def _add_replybox(self):
 			##self._log.debug('')
-			replybox = note_sidepanel__refactor.ReplyWidget(self)
+			replybox = new_note.ReplyWidget(self)
 
 		# Add reply boxes as needed, depending on the number of replies to
 		# currently loaded note. From this point on, those boxes will be reused,
@@ -462,7 +470,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		if len(replies)>len(self.reply_boxes):
 			for i in range(len(replies)-len(self.reply_boxes)):
 				#_add_replybox(self)
-				box = note_sidepanel__refactor.ReplyWidget(self)
+				box = new_note.ReplyWidget(self)
 				lay = self.gui._row8_replyBoxes.layout()
 				lay.addWidget(box)
 				self.reply_boxes.append(box)
@@ -576,7 +584,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			        'link_ids':  self.NoteApp.context['id'],
 			        'subject':   self.DADDY.newNoteBox.f_subject.text(),
 			        'content':   self.DADDY.newNoteBox.f_content.toPlainText(),
-			        'step':      gui.combo_step.get_value()}
+			        'step':      str(gui.combo_step.get_value())}
 
 			if not data['subject'] and not data['content']:
 				QtGui.QMessageBox.warning(self, "Nothing to save",

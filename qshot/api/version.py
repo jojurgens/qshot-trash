@@ -99,6 +99,9 @@ def create_version(project, shot, step, layer='main', filepath='',
 
 def add_movie_to_version(version, filepath, metadata=None, update_version=True,
 						 overwrite_metadata=False, commit=True, echo=False):
+	def PRINT(x):
+		if echo:
+			print(x)
 	filepath = Path(filepath)
 	filetypes = (version._filetypes or '').split(',')
 	filetypes.append(filepath.ext2)
@@ -114,11 +117,13 @@ def add_movie_to_version(version, filepath, metadata=None, update_version=True,
 	mov_date = filepath.modified().datetime
 	for k, v in (('_filetypes', filetypes),
 				 ('path_movie', str(filepath2)),
-				 ('movie_date', mov_date)):
+				 ('movie_date', mov_date)): 
 		if version[k] != v:
+			PRINT('Change %s - new: %s, version: %s' % (k, v, version[k]))
 			changes[k] = v
-			#if update_version:
-			#	version[k] = v
+		else:
+			PRINT('No change on %s - %s/%s' % (k, v, version[k]))
+
 	if version.newest:
 		changes['movie_outdated'] = version.newest > mov_date
 
@@ -131,13 +136,24 @@ def add_movie_to_version(version, filepath, metadata=None, update_version=True,
 		else:
 			#version._metadata = str(metadata)
 			changes['_metadata'] = str(metadata)
+	# serverversion for previous playblast system
+	"""
+	if metadata.get('mov_conversion', {}).get('movfix'):
+		tags= (version.tagstr or '').split('#')
+		tags.append('movfix')
+		changes['tagstr'] = '#'.join(sorted(set(tags)))
+	"""
 
+	if echo:
+		print('\ncommit: %s' % commit)
+		print('\nchanges:')
+		import pprint
+		pprint.pprint(changes)
 	if commit and changes:
 		for k, v in viewitems(changes):
+			PRINT('set Version.%s=%s' % (k, v))
 			version[k] = v
-		# temp hack
-		##if not version.name or len(version.name)==4 and version.name.startswith('v'):
-		##	version.name = version.code.replace(version.shotname+'_', '')
+		PRINT('commit')
 		version.commit()
 	return changes
 

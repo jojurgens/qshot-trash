@@ -2,14 +2,12 @@
 
 from __future__ import print_function
 import datetime as dt
-import warnings
 
 from qshot import Path
 import qshot.application
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
-import qshot.sql.model as m
 from qshot.qt.delayedSignalProxy import SignalProxy
 import qshot.thumbnail
 import project_details_scratch as scratch
@@ -222,9 +220,6 @@ class ProjectDetails(QtGui.QWidget):
 		qth.makeAction(self.thumbnail_menu, 'Fit height', lambda: fit_image('height'))
 		qth.makeAction(self.thumbnail_menu, 'Clear thumbnail', clear_thumbnail)
 
-		if CONFIG.debug['show_menu_labels']:
-			qth.makeAction(self, 'm-2341')
-
 		def contextmenu(event):
 			self.thumbnail_menu.exec_(self.thumbnail.mapToGlobal(event.pos()))
 
@@ -248,15 +243,10 @@ class ProjectDetails(QtGui.QWidget):
 		QtGui.QMessageBox.critical(self, u'Error',
 		                           ('Drag and drop thumbnails into the main grid.'),
 	                               QtGui.QMessageBox.Ok)
-		return
 
-		qshot.RAISE_HELL("thumb = thumbnail.save_thumbnail(self, self.page_type, data['id'], path, fit=self._thumbnail_format)")
-		if not thumb:
-			return
-
-		self.thumbnail.setImage(thumb['thumbnail_path'])
-		self.initial_values[0]['path_thumbnail'] = thumb
-		self.initial_values[0]['path_thumbnail_source'] = path
+		##self.thumbnail.setImage(thumb['thumbnail_path'])
+		##self.initial_values[0]['path_thumbnail'] = thumb
+		##self.initial_values[0]['path_thumbnail_source'] = path
 
 	def duplicate(self):
 		if not self.gui.f_id.text():
@@ -425,7 +415,7 @@ class ProjectDetails(QtGui.QWidget):
 				self.gui.title_label.setText('%i Items selected'%len(rows))
 			else:
 				name = rows[0].get('code', rows[0].get('name', 'lalala'))
-				self.gui.title_label.setText(self.code)
+				self.gui.title_label.setText(name)
 
 
 class Thumbnail(QtGui.QPushButton):

@@ -34,7 +34,6 @@ import qshot.qt.window as qtwindow
 class CreateEntity(qtwindow.MainWindow):
 	before_save = QtCore.pyqtSignal()
 	after_save = QtCore.pyqtSignal(list)
-	shotgun_submit_done = QtCore.pyqtSignal()
 	_log = loggers.getLogger(__name__+'.CreateEntity')
 
 	def __init__(self, parent, APPX, project=None, standalone=False,
@@ -85,9 +84,9 @@ class CreateEntity(qtwindow.MainWindow):
 			self.gui.testButton.clicked[bool].connect(self.test)
 
 		hotkey_actions = [
-		    ('Ctrl+S', lambda x: self.saveEntities()),
-		    ('Ctrl+Backspace', lambda x: self.clear()),
-		    ('Escape', lambda x: self.close()),
+		    ('Ctrl+S', lambda *x: self.saveEntities()),
+		    ('Ctrl+Backspace', lambda *x: self.clear()),
+		    ('Escape', lambda *x: self.close()),
 		]
 
 		# hotkey actions

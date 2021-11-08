@@ -8,7 +8,7 @@ Prymatex code is distributed under the terms of GPL V.2 licence, please
 refer to GPL.txt.
 
 """
-
+from __future__ import print_function, division
 import os
 import sys
 opd = os.path.dirname
@@ -17,10 +17,6 @@ sys.path.append(opd(opd(opd(__file__))))
 from qshot.qt import QtCore, QtGui
 
 class PopupMessageWidget(QtGui.QLabel):
-    '''
-    Inner message QLabel.
-    StyleSheet
-    '''
 
     STYLESHEET = '''
     QLabel, QLabel link {
@@ -104,12 +100,15 @@ class PopupMessageWidget(QtGui.QLabel):
         else:
             self.linkClicked.emit(link)
 
-    def updatePosition(self, point=None, underMouse=False):
+    def updatePosition(self, point=None, underMouse=False, aboveMouse=False):
         if not isinstance(underMouse, bool):
             raise TypeError('bool')
-        if underMouse:
+        if underMouse or aboveMouse:
             point = self.parent().mapFromGlobal(QtGui.QCursor.pos())
-            x,y = point.x() + 10, point.y() + 10
+            if aboveMouse:
+                x,y = point.x() - self.width() // 2, point.y() - 25
+            else:
+                x,y = point.x() + 20, point.y() + 10
 
         elif point is not None:
             x, y = point.x(), point.y()+self.offsetY
