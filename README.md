@@ -3,9 +3,18 @@ qshot
 
 Now with new and better bugs
 
-3.6.0 beta
+3.6.0
 
-14:
+Beta 15:
+* Explorer launch commands: When double/right clicking Houdini, Maya, Nuke. Usd files, they are opened in correct environment through qstart/studio.env
+* Split animatic imseqs into separate shots; export mayamovs to imseq; some more animatic playback fixes
+* Explorer: Deleted old explorer2019; Copied new. clean Explorer widget from Spyder 3.3.6
+* FileBrowser: Double click in to launch with qstart; added browser to Gallery page
+* PopupToolTip - Show popup above mouse
+* Launch UsdView/Houdini commands
+
+
+Beta 14:
 * qpath division, clean Path.renamefile()
 * Added heltsuper animatic2d step
 * qnuke sys.path hack
@@ -18,30 +27,23 @@ Now with new and better bugs
 * Added 'Unknown Step', to avoid errors when no match found between Qore activity and Qshot step
 
 
-13:
+Beta 13:
 * Submit cache: Added 1.8.3 and dev, warning if qcache older not found
 * Moved AngryBobby to qdebug.widgets.TracebackDialog
-* QClock toolbar hack: We have different needs in Work Page and QClock gui, so just inject additional widgets into toolbar when running QClock
-* QClock: Exclude Helt Super 2dfx assets from AssetBar, subclass OmniBar asset loader
-* QClock: Exclude omitted seqs from SeqCombo
-* ShotEditor: Connected to main gui
-* 3.6.0-beta12 - TaskStatus fixes; added Jul21, HeltSuper
-* 3.6.0-beta12
+* QClock 
+  - toolbar hack: We have different needs in Work Page and QClock gui, so just 
+    inject additional widgets into toolbar when running QClock
+  - Exclude Helt Super 2dfx assets from AssetBar, subclass OmniBar asset loader
+  - Exclude omitted seqs from SeqCombo
+  - Work tabs on User and Task pages
+  - qclock_gui.submit_to_core() from QClockWindow; 
+  - right click command to sync hours in TaskWorkpage
+  - Add asset data to TaskWork entries
+  
 * Merge Qgrid 2 / 3 - set qgrid2 as default
-* Hooking up ShotEditor to Qshot gui
 * Added Page.runCommand() - fugures out on its own which function in qshot.actions to call
 * Mega clean Qshot's QClock/Qore pages - added date filtering and stuff.
-* 3.6.0-beta11
 * Added animatic2d step
-* ShotEditor: Doing shot saving, extracted grid to separate class
-* Work tabs on User and Task pages
-* Extracted qclock_gui.submit_to_core() from QClockWindow; 
-  right click command to sync hours in TaskWorkpage
-* QClock maintenance script
-* QClock cleaning
-* QClock get_taskworks() returns TaskWorkGroup instances
-* Add asset data to TaskWork entries
-* Fixes on Task and TaskWork panels on Asset and Seq pages
 
   
 * Added ShotEditor
