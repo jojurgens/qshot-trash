@@ -106,8 +106,7 @@ if 1:
 			self.gui.combo_step.setVisible(False)
 			if hasattr(panel, 'newNoteBox'):
 				panel.newNoteBox.reset(caller='set_create_note_mode 2')
-
-			if hasattr(self.DADDY, 'newNoteBox'):
+			elif hasattr(self.DADDY, 'newNoteBox'):
 				self.DADDY.newNoteBox.reset(caller='set_create_note_mode 1')
 
 		gui._row8_writeReply.setVisible(state in ('read_note','add_reply','edit_note'))

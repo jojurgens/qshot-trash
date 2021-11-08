@@ -55,7 +55,7 @@ grid_thumbnailRatio = {
 }
 
 subtabs_explorer = ('Project', 'Asset', 'Sequence',  'Shot', 'Task', 'Take',
-					'Movie', 'Version', 'Slate', 'Assetfile')
+					'Movie', 'Version', 'Slate', 'Assetfile', 'Render')
 subtabs_versions = ('Shot', 'Task', 'Take', 'Movie')
 subtabs_gallery  = ('Project', 'Asset', 'Sequence', 'Task', 'Shot', 'Assetfile',
 					'Slate', 'SmUnitSetup', 'SmLightSetup')

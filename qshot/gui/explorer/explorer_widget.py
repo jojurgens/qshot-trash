@@ -817,12 +817,6 @@ def _override_create_file_manage_actions(self, fnames, actions=None):
 								  self.explorerOpen.emit({'program': pr, 'files': fnames}),
 								  icon=qicons.apps.nuke.QIcon))
 
-##		actions.append(
-##			spy.create_action(self, text='Open in NukeX',
-##							  triggered = lambda: self.explorerOpen.emit(
-##								  {'files': fnames, 'program': 'nukex'}),
-##							  icon=qicons.apps.nuke.QIcon))
-
 	if Path(fnames[0]).ext2=='hip': # hda?
 		for label, program in [('Houdinic Core', 'houdinicore'),
 							   ('Houdini FX', 'houdinifx')]:

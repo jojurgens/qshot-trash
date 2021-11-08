@@ -38,7 +38,7 @@ class RenderExplorerPanel(tabs.PagePanel):
 		self.content.signal_subtab_to_parent_2019.connect(
 		    lambda *x: self.signal_subtab_to_parent_2019.emit(*x))
 		self.content.explorerOpen.connect(
-			lambda files: self.signal_subtab_to_parent_2019.emit('explorerOpen', {'files': files}))
+			lambda args: self.signal_subtab_to_parent_2019.emit('explorerOpen', args))
 
 		self.mainLayout.addWidget(self.content)
 

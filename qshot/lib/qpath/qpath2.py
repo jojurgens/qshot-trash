@@ -2723,6 +2723,8 @@ class Path(PathStr, _FileOperations, _ReadWrite, _WalkList, _Stat):
 		                              suffix=suffix, prefix=prefix, delete=delete)
 
 		# don't leave the file open; we may want to move it around and shit.
+		# 2021: No why the hell would we wantto do that wioth a tempfile.
+		#       These tempfile methods need a rethink
 		if delete:
 			return tmp
 		tmp_path = Path(tmp.name)
@@ -2759,6 +2761,47 @@ class Path(PathStr, _FileOperations, _ReadWrite, _WalkList, _Stat):
 		[f.remove() for f in tempdir.files('python_temp*')] # not this
 		[f.remove() for f in tempdir.files('python_temp*.temp')] # this!
 		[f.rmtree() for f in tempdir.dirs('python_temp*')]
+
+	# overkill perhaps, and not working properly:
+	'''
+	@classmethod
+	def _tempfiles_delete(self, prefix='', suffix='', min_age=None):
+		"""
+		Deletes all temp files and folders created by this class.
+		If ``min_age``, only deletes files older than *n* seconds
+		"""
+		tempdir = Path.gettempdir()
+		files, dirs = None, None
+		if not prefix or suffix:
+			pattern = 'python_temp_*'
+		else:
+			if prefix and suffix:
+				pattern = '%s*%s' % (prefix, suffix)
+			elif prefix:
+				pattern = '%s*' % prefix
+			elif suffix:
+				pattern = '*%s' % suffix
+		files = Path.gettempdir().files()
+		dirs  = Path.gettempdir().dirs()
+
+		if min_age:
+			def delete_older_than(f):
+				mod = f.modified()
+				mod
+
+			for tdir in dirs:
+				[delete_older_than(f) for f in tdir.files()]
+				if not tdir.files():
+					tdir.rmdir()
+			[delete_older_than(f) for f in files]
+		else:
+			for f in files:
+				try:
+					f.remove()
+				except:
+					# never mind, hopefully it's deleted on the next run
+					pass
+	'''
 
 	@classmethod
 	def gettempdir(cls):
