@@ -113,7 +113,7 @@ class ExplorerWidget(QtGui.QWidget):
 	"""Explorer widget"""
 	sig_option_changed = QtCore.Signal(str, object)
 	signal_subtab_to_parent_2019 = QtCore.Signal(str, dict)
-	explorerOpen = QtCore.Signal(list)
+	explorerOpen = QtCore.Signal(dict)
 
 	def _debug_info(self):
 		exploreTab = self.parent()
@@ -799,7 +799,7 @@ def _override_create_file_manage_actions(self, fnames, actions=None):
 			'pass_filepath_to_integrator': True}
 		action_args = {'parent': self, 'enabled': isMayaFile, 'icon': icon}
 
-		for integrator, label in [(c.HOOKS.open_file, 'Open'),
+		for integrator, label in [(c.HOOKS.open_file, 'Open in this Maya'),
 		                          (c.HOOKS.import_file, 'Import'),
 		                          (c.HOOKS.reference_file, 'Create Reference'),\
 		                          (c.HOOKS.launch_file, 'Open in New Maya')]:
@@ -808,6 +808,29 @@ def _override_create_file_manage_actions(self, fnames, actions=None):
 			action = spy.create_action(text=label, triggered=callback, **action_args)
 			actions.append(action)
 
+	if Path(fnames[0]).ext2=='nk':
+		for label, program in [('Nuke', 'nuke'), ('NukeX', 'nukex'),
+							   ('Nuke Assist', 'nukeassist')]:
+			actions.append(
+				spy.create_action(self, text=label,
+								  triggered = lambda x, pr=program: \
+								  self.explorerOpen.emit({'program': pr, 'files': fnames}),
+								  icon=qicons.apps.nuke.QIcon))
+
+##		actions.append(
+##			spy.create_action(self, text='Open in NukeX',
+##							  triggered = lambda: self.explorerOpen.emit(
+##								  {'files': fnames, 'program': 'nukex'}),
+##							  icon=qicons.apps.nuke.QIcon))
+
+	if Path(fnames[0]).ext2=='hip': # hda?
+		for label, program in [('Houdinic Core', 'houdinicore'),
+							   ('Houdini FX', 'houdinifx')]:
+			actions.append(
+				spy.create_action(self, text=label,
+								  triggered = lambda x, pr=program: \
+								  self.explorerOpen.emit({'program': pr, 'files': fnames}),
+								  icon=qicons.logos.houdini.QIcon))
 
 	actions += [None]
 	actions += [

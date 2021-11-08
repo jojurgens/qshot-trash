@@ -915,7 +915,8 @@ class EntityPage(object):
 	def _signal_from_subtab_2019(self, what, args):
 		if what=='explorerOpen':
 			from  qshot.actions.launch_files import launch_files
-			launch_files(self.project['code'], args['files'], self.widget)
+			launch_files(projectname = self.project['code'],
+			             parent = self.widget, **args)
 		else:
 			raise NotImplementedError('signal_from_subtab_2019')
 

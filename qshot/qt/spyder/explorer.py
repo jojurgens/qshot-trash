@@ -119,7 +119,7 @@ from qshot import loggers
 
 class DirView(QTreeView):
 	_log = loggers.getLogger(__name__+'.DirView')
-	explorerOpen = QtCore.Signal(list)
+	explorerOpen = QtCore.Signal(dict)
 
 	"""Base file/directory tree view"""
 	def __init__(self, parent):
@@ -701,7 +701,7 @@ class DirView(QTreeView):
 		if fnames is None:
 			fnames = self.get_selected_filenames()
 
-		self.explorerOpen.emit(fnames)
+		self.explorerOpen.emit({'files': fnames})
 
 	def open_terminal(self, fnames):
 		"""Open terminal"""

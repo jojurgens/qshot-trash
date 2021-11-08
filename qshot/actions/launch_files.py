@@ -6,18 +6,20 @@ import qshot
 from qshot import Path
 from qshot.qt import QtGui, QtCore, Qt
 
-def launch_files(projectname, filepaths, parent=None):
-	if isinstance(filepaths, basestring):
-		filepaths = [filepaths] # we're meant to support opening multiple files here
-	filepath = Path(filepaths[0])
+def launch_files(projectname, files, program='', parent=None):
+	if isinstance(files, basestring):
+		files = [files] # we're meant to support opening multiple files here
+	filepath = Path(files[0])
 
-	if filepath.ext2 in ('ma', 'mb'):#, 'nk', 'hip', 'usd'):
+	if program:
+		qstart_command(program, projectname, filepath)
+	elif filepath.ext2 in ('ma', 'mb'):#, 'nk', 'hip', 'usd'):
 		qstart_command('maya', projectname, filepath)
 	elif filepath.ext2 == 'hip':
 		qstart_command('houdini', projectname, filepath)
 	elif filepath.ext2 == 'nk':
 		qstart_command('nuke', projectname, filepath)
-	elif filepath.ext2 == 'usd':
+	elif filepath.ext2 in ('usd', 'usda'):
 		qstart_command('usdview', projectname, filepath)
 	else:
 		filepath.startfile()
