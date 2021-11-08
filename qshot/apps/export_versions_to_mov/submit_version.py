@@ -315,7 +315,7 @@ def run(project, steps=None, seqs='', shots='', versions='',
 
 
 def _argparse():
-	def baaalllzz(value):
+	def str_to_list(value):
 		if value:
 			if value.endswith(','):
 				value = value[:-1]
@@ -331,24 +331,24 @@ def _argparse():
 	util.deadline_default_args(parser)
 	pr = parser
 
-	pr.add_argument('-project', default='', type=baaalllzz,
+	pr.add_argument('-project', default='', type=str_to_list,
 					help='Project name or id')
 	pr.add_argument('-steps',
-					nargs='*', type=baaalllzz,
+					nargs='*', type=str_to_list,
 					help=('List of steps to submit. All steps will be submitted'
 						  ' if empty, unless listed in `-ignore_steps`'))
 	pr.add_argument('-exclude_steps',
-					nargs='*', type=baaalllzz,
+					nargs='*', type=str_to_list,
 					default=SKIP_STEPS,
 					help='Steps to ignore (when submitting all steps)')
 	pr.add_argument('-seqs',
-					nargs='*', type=baaalllzz,
+					nargs='*', type=str_to_list,
 					help='Sequence ids or names')
 	pr.add_argument('-shots',
-					nargs='*', type=baaalllzz,
+					nargs='*', type=str_to_list,
 					help='Comma separated list of shot ids or names')
 	pr.add_argument('-versions',
-					nargs='*', type=baaalllzz,
+					nargs='*', type=str_to_list,
 					help='Version ids or names')
 	pr.add_argument('-minimum_length',
 					default=MINIMUM_LENGTH, type=int,

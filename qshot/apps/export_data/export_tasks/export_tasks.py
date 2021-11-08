@@ -193,6 +193,10 @@ class TaskExporter(object):
 				tw_for_this_task = tasksworks.get(t.id)
 				merged = taskread._merge_qore_triptex_hours(t, tw_for_this_task)
 				t.__dict__.update(merged)
+		else:
+			for t in tasks:
+				t.__dict__[c.TASK_WORKED] = ''
+				t.__dict__[c.TASK_REMAIN] = ''
 		self.query, self.tasks = (query, tasks)
 		return (query, entities, tasks)
 
@@ -431,27 +435,64 @@ def run(save_format, entity_type, projectname, targetdir=config.DEFAULT_SAVEDIR,
 			writer.print_table(20)
 		fp = writer.save(targetdir)
 		print(fp)
+
 	if show_file:
 		from qshot import Path
 		Path.selectfile(fp)
+
 	return exporter, writer, fp
 
+def _argparse():
+	def str_to_list(value):
+		if value:
+			if value.endswith(','):
+				value = value[:-1]
+			if all([x.isdigit() for x in value]):
+				return int(value)
+		return value
+
+	import argparse
+	parser = argparse.ArgumentParser()
+	parser.add_argument('-project', nargs='*', type=str_to_list)
+	parser.add_argument('-format', type=str, default='omniplan')
+	parser.add_argument('-entity_type', nargs='*',
+						default=['Asset', 'Sequence'], type=str_to_list)
+	parser.add_argument('-output_dir', type=str, default=r'C:\qvisten_pipeline\qshot_dump')
+	parser.add_argument('-show', action='store_true')
+	parser.add_argument('-all', action='store_true')
+	parser.add_argument('-test', action='store_true')
+	parser.add_argument('-interactive', action='store_true')
+	return parser
 
 if __name__=="__main__":
-	# omniplan Asset heltsuper C:\qvisten_pipeline\qshot_dump
-	# omniplan Sequence heltsuper C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\apps\export_data\export_tasks
-	if sys.argv[1]=='test':
-		_test_omniplan_writer__shot()
-		_test_omniplan_writer__assets()
-	elif sys.argv[1]=='all':
+	args = _argparse().parse_args()
+	files = []
+	if args.test:
+		from qshot.apps.export_data.export_tasks import _tests
+		_tests._test_omniplan_writer__shot()
+		_tests._test_omniplan_writer__assets()
+	elif args.all:
 		projects = api.find('Project', status='Active')
 		for prj in projects:
-			run('omniplan', 'Asset', prj.code, sys.argv[2], show_file=False)
-			run('omniplan', 'Sequence', prj.code, sys.argv[2], show_file=False)
-			#run('omniplan', 'Shot', prj.code, sys.argv[2], show_file=False)
+			exporter, writer, fp1 = run('omniplan', 'Asset', prj.code,
+										args.output_dir, show_file=False)
+			exporter, writer, fp2 = run('omniplan', 'Sequence', prj.code,
+										args.output_dir, show_file=False)
+			files.extend([f1, fp2])
 	else:
-		save_format, entity_type, projectname, targetdir = sys.argv[1:]
-		exporter, writer, fp = run(save_format, entity_type, projectname, targetdir)
-
-	if 'dev' not in __file__.lower():
+		for project in args.project:
+			for entity_type in args.entity_type:
+				exporter, writer, fp = run(args.format, entity_type, project,
+										   args.output_dir)
+				if fp:
+					files.append(fp)
+	if args.show:
+		opened_dirs = []
+		for fp in files:
+			if fp.parent not in opened_dirs:
+				fp.selectfile()
+				opened_dirs.append(fp.parent)
+	if args.interactive:
 		raw_input('\nDone. You can close this window now.\n')
+
+

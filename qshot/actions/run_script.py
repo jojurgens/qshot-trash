@@ -34,7 +34,11 @@ def scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
 def omniplan_dump(entity_type, projectname):
 	command = os.path.normpath(
 		('{python} {qshot_root}/apps/export_data/export_tasks/export_tasks.py'
-		 ' omniplan {entity_type} {projectname} S:/schedule/qshot_dump')\
+		 ' -format omniplan'
+		 ' -entity_type {entity_type}'
+		 ' -project {projectname}'
+		 ' -show'
+		 ' -output_dir S:/schedule/qshot_dump')\
 		.format(python=qshot._PYTHON, qshot_root=qshot.ROOT, **locals()))
 	_run(command, start=True)
 
