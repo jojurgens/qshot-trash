@@ -252,7 +252,7 @@ class QshotPreferences(qshot.core.preferences.Preferences):
 				'prioritize_mov':  True,
 	            'play_audio':      True,
 	            'fastloadmov':     False,
-	            'fastloadmatic':   False,
+	            'animatic_imseq':  True,
 	            'rvpush':          'set',
 	            'skip_omit':       False,
 	            'skip_subshots':   False,

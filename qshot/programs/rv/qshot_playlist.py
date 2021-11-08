@@ -304,24 +304,13 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 
 	if (version['step'].startswith('animatic')
 	    and version['projectname'] in ('kardemommeby', 'heltsuper')
-	    and OPTIONS['fastloadmatic']):
+	    and OPTIONS['animatic_imseq']):
 		# We'll just keeping piling up ugly hacks here. This entire module will
 		# be rewritten from scratch very soon (2021-10)
-		matic_imq, _ = version_path._ugly_animatic_hack__output_path(e, version)
-		if Path(matic_imq).parent.exists():
-			playback_shots.append({
-				    '_entity': e,
-				    '_version':version,
-				    'code':    e['code'],
-				    'format':  'imseq',
-				    'cut_in':  version['source_in'],
-				    'cut_out': version['source_out'],
-				    'source':  matic_imq,
-				    'hello-get_playlist_from_shotlist': '32-3iew',
-				    'audio': _AudioPath(join_projectdir(e['project']['path_root'], e['audio']), 'ldjklwejw'),
-				    'audio_offset_frames': _AudioOffset(version['source_in'] * -1, 'ldjklwejw'),
-					})
-			return playback_shots[-1]
+		cut = fuck._animatic_shot_2021(e, version)
+		if cut:
+			playback_shots.append(cut)
+			return cut
 	# -------------------------------------------------------------------------
 
 	# GET IN/OUT

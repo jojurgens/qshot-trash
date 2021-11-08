@@ -107,3 +107,24 @@ def _shot_playback_range_2021(shot, version, options, **swallow):
 def _replace_stupid_mayamovs(shot, version):
 	imgseqpath = vpath._ugly_mayamov_hack__output_path(shot, version)
 	return imgseqpath, shot['cut_in'], shot['cut_out']
+
+
+def _animatic_shot_2021(e, version):
+	matic_imq = vpath._ugly_animatic_hack__output_shot_path(e, version) # shot folder
+	if not matic_imq.parent.exists():
+		matic_imq = vpath._ugly_animatic_hack__output_path(e, version)
+	if matic_imq.parent.exists():
+		cut = {
+		    '_entity': e,
+		    '_version':version,
+		    'code':    e['code'],
+		    'format':  'imseq',
+		    'cut_in':  version['source_in'],
+		    'cut_out': version['source_out'],
+		    'source':  matic_imq,
+		    'hello-get_playlist_from_shotlist': '_animatic_shot_2021',
+		    'audio': _AudioPath(join_projectdir(e['project']['path_root'], e['audio']), 'ldjklwejw'),
+		    #'audio_offset_frames': _AudioOffset(version['source_in'] * -1, 'ldjklwejw'),
+		    'audio_offset_frames': _AudioOffset(0, 'ldjklwejw'),
+		}
+		return cut
