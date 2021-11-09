@@ -212,8 +212,8 @@ class FMEntry:
 			if not qkey:
 				continue
 			# Temp shithack:
-			if qkey=='primary_owner_name' and 'right' in self.qentry.tagstr:
-				return None
+			##if qkey=='primary_owner_name' and self.qentry and 'right' in self.qentry.tagstr:
+			##	return None
 			# First get FileMaker value
 			idx = self.syncer.index_table[fmkey]
 			fmvalue = self.fmdata[idx]
@@ -341,7 +341,8 @@ class FMSyncBase:
 			if hasattr(record, "updated_by_str"):
 				record.updated_by_str = FM_SYNC_SIGNATURE
 			for k, v in diff_dict.items():
-				setattr(record, k, v)
+				if k!='primary_owner_name':
+					setattr(record, k, v)
 			record.add_to_session()
 			record.commit()
 		return record

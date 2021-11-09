@@ -30,16 +30,17 @@ import MySQLdb.cursors
 META = {
 	"qvisten", "project", "ferie"
 }
-IGNORE = ['admin', 'Demo', 'Testulf Gundersen', 'supervisors.test', 'artist test',
-		  'line.test', 'Timesats Testbruker']
+IGNORE = ['admin', 'admin ', 'Demo', 'Testulf Gundersen', 'supervisors.test', 'artist test',
+		  'line.test', 'Timesats Testbruker', 'Gunnleik Rufsen', 'Test Person 1',
+		  'Test Midl. ansatt', None, 'Sam M. Hijazi']
 
 MANUAL_MAP = {
     "ving_cg_aassets": "ving_cg_asset",
     "aukrust_accelleratoren": "accellerator"
 }
 
-QFM_USER_MAP = (
-	("status", None),					# used internally
+MAPPING = (
+	#("status", None),					# used internally
 	("firstname", "firstname"),
 	("middlename", "middlename"),
 	("lastname", "lastname"),
@@ -48,7 +49,7 @@ QFM_USER_MAP = (
 	#("phone", "phone"),				# phones are INT in filemaker. The prettify fixes it, but that's an FM bug
 	)
 
-DRY_RUN = True
+DRY_RUN = False
 
 def match(connection=None, test=True):
 	qs_synced_entities, qs_orphan_entities = _fetch_qs_entities()
@@ -67,6 +68,14 @@ def match(connection=None, test=True):
 		print('Qore Orphans:')
 		for fm_row in fm_orphans:
 			print(u'{id}: {shortname}'.format(**fm_row))
+##			if not DRY_RUN:
+##				new = qmodel.User(fm = fm_row['id'],
+##								  shortname  = (fm_row['nickname'] or '').replace('  ', ' '),
+##								  firstname  = (fm_row['firstname'] or '').replace('  ', ' '),
+##								  middlename = (fm_row['middlename'] or '').replace('  ', ' '),
+##								  lastname   = (fm_row['lastname'] or '').replace('  ', ' '),
+##								  nickname   = (fm_row['fm_nickname'] or '').replace('  ', ' '))
+##				new.add_to_session(commit=True)
 
 	changes = []
 	for fm_row, qs_ent in fm_matches:
@@ -74,6 +83,9 @@ def match(connection=None, test=True):
 		for fmcol, qscol in MAPPING:
 			fm_value = fm_row[fmcol]
 			qs_value = qs_ent[qscol]
+
+			if fm_value in ('', None) and qs_value in ('', None):
+				continue
 
 			if fmcol=='name':
 				try:
@@ -86,34 +98,33 @@ def match(connection=None, test=True):
 					[fmcol, fm_value],
 					[qscol, qs_value],
 				))
-
+		"""
 		if fm_row['res_width'] and fm_row['res_height']:
 			res = '{res_width}x{res_height}'.format(**fm_row)
 			if qs_ent.resolution and res != qs_ent.resolution:
-				#if VERBOSITY>1:
+				##if VERBOSITY>1:
 				print('resolution mismatch - %s fm/qs: %s/%s' % (qs_ent.code, res, qs_ent.resolution))
 			elif res != qs_ent.resolution:
-				#if VERBOSITY>1:
+				##if VERBOSITY>1:
 				print('set resolution on %s - fm/qs: %s/%s' % (qs_ent.code, res, qs_ent.fps))
-				#project_entry['resolution'] = res
-
-
+				##project_entry['resolution'] = res
+		"""
 		if entity_changes:
 			changes.append([(qs_ent['code'], fm_row['id']), entity_changes])
 
 	if changes:
 		for (code, fm), columns in changes:
 			print(u'\n%s (%i)' % (code, fm))
-			for (fmcol, fmval), (qscol, qsval) in columns:
-				print(u"   %s: old: '%s' - new: '%s'" % (fmcol, qsval, fmval))
+			for (fmcol, fm_value), (qscol, qs_value) in columns:
+				print(u"   %s: old: '%s' - new: '%s'" % (qscol, qs_value, fm_value))
 	# raw_input do you wanna do shit
 	print('-'*80)
 	if changes and not DRY_RUN:
 		for (code, fm), columns in changes:
 			qs_entity = qs_synced_entities[fm]
-			for (fmcol, fmval), (qscol, qsval) in columns:
-				print(code, fmval)
-				qs_entity.setattr(qscol, fmval)
+			for (fmcol, fm_value), (qscol, qs_value) in columns:
+				print(code, fm_value)
+				qs_entity.setattr(qscol, fm_value)
 				qs_entity.commit()
 
 def _fetch_qs_entities():
