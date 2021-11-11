@@ -105,12 +105,16 @@ class PopupMessageWidget(QtGui.QLabel):
             raise TypeError('bool')
         if underMouse or aboveMouse:
             point = self.parent().mapFromGlobal(QtGui.QCursor.pos())
+            if not self.parent().rect().contains(point):
+                # Don't show outside parent widget's boundaries
+                self.updatePosition()
+                return
             if aboveMouse:
                 x,y = point.x() - self.width() // 2, point.y() - 25
             else:
                 x,y = point.x() + 20, point.y() + 10
 
-        elif point is not None:
+        elif point:
             x, y = point.x(), point.y()+self.offsetY
         else:
             rect = self.parent().geometry()

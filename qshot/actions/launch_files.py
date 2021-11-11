@@ -58,7 +58,9 @@ def cache_usd(what, entity, parent=None):
 		cmd = 'qstart usdview %s -file %s' % (entity['project']['code'], path)
 		print(cmd)
 		process = subprocess.Popen(cmd, shell=True)
-		parent.app.gui.showPopupThing('Opening UsdView...', 1000, aboveMouse=True)
+
+		app = qshot.core.get_app_from_parent(parent)
+		app.gui.showPopupThing('Opening UsdView...', 1000, aboveMouse=True)
 	else:
 		QtGui.QMessageBox.warning(parent, 'Damn', 'Could not find file: %s' % path)
 
@@ -70,7 +72,9 @@ def assetsim_houdini(which_houdini, shot, parent=None):
 
 	cmd = 'qstart %s %s -file %s' % (which_houdini, shot['projectname'], tempfile)
 	subprocess.Popen(cmd, shell=True)
-	parent.app.gui.showPopupThing('Opening Houdini...', 1000, aboveMouse=True)
+
+	app = qshot.core.get_app_from_parent(parent)
+	app.gui.showPopupThing('Opening Houdini...', 1000, aboveMouse=True)
 
 	# Delete older houdini py tempfiles - but not the most recent ones,
 	# in case user is launching several Harrys
