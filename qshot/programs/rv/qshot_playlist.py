@@ -214,6 +214,8 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 		# todo: head/tail (from version)
 		if e['entity_type']=='Shot':
 			version = e['version_latest']
+			if version=='deferred_load':
+				continue
 			if version['step'] == 'cache_anim':
 				# Special hack for cache anim, since (almost) they all have handles
 				if (version['source_in'] == e['cut_in'] - 2
