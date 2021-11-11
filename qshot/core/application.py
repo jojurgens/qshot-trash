@@ -518,6 +518,7 @@ class Api(object):
 
 	def select(self, table, columns, where, group_by='', order_by='code'):
 		"""Execute an Sql query - table, columns, where, group_by, order_by"""
+		qshot
 		import qshot; qshot.RAISE_HELL('app.api.find')
 		return self._db.select(table, columns, where,
 		                            group_by, order_by, _secret_arg='3jkedjeie')
@@ -556,7 +557,7 @@ class Api(object):
 			return [task]
 		else:
 			for t in tasks:
-				for k,v in viewitems(kwargs.items):
+				for k,v in viewitems(kwargs):
 					print('set_task_value', t,k,v)
 					setattr(t, k, v)
 			tasks[0].commit()

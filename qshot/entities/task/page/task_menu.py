@@ -75,7 +75,7 @@ class _TaskSummaryMenu_base(object):
 		USER = step not in ('breakdown', 'shoot', 'convert')
 
 		tm = time.time()
-		self._log.debug('')
+		self._log.nag('')
 		self.parent_menu = parent_menu or self
 		data = self.first.sourcedata
 
@@ -131,7 +131,7 @@ class _TaskSummaryMenu_base(object):
 		self.addSeparator()
 
 
-		self._log.debug('showed menu in %s'%round(time.time()-tm, 4))
+		self._log.nag('showed menu in %s'%round(time.time()-tm, 4))
 
 	@qshot.catch_errors
 	def _build_datewidget(self):
@@ -181,8 +181,7 @@ class _TaskSummaryMenu_base(object):
 
 	def emit_signal(self, column, value):
 		import qshot.gui.pages.entity_grid_save_refactor as gridsave
-		reload(gridsave)
-		gridsave.emitSaveSignal(self, C.grSave_saveTask, column, value)
+		gridsave.emitSaveTaskSignal(self, C.grSave_saveTask, column, value)
 
 	def _add_statuses(self, show_clear=True):
 		import qshot.config.tasks as config_tasks

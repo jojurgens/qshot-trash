@@ -17,10 +17,9 @@ from entity_grid import PageGrid, GridInject
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
-def emitSaveSignal(self, what, column, value):
+def emitSaveTaskSignal(self, what, column, value):
 	if what==c.grSave_saveTask:
 		LOG.debug('%s - %s, %s' % (what, column, value))
-		#self._log.debug('emit_set_status %s' % (status_code))
 		entities = []
 		if self.first.sourcedata[c.ENTITY_TYPE]=='Task':
 			step = self.first.sourcedata['step']
@@ -59,7 +58,6 @@ def emitSaveSignal(self, what, column, value):
 		    c.grSave_entities: entities,
 	        c.grSave_values: {column: value}
 	    }
-		LOG.debug('Emit %s' % c.grSave_saveTask)
 		self.signal_command.emit(c.grSave_saveTask, data)
 
 def GRID_onDataChanged(self, column, entities, value, caller='', highlight=False, hello=''):

@@ -215,6 +215,7 @@ class GridInject(object):
 		``api_task.create_or_update()``, which returns ``TaskEntity`` objects for
 		all tasks being updated, including those that have the same value already.
 		"""
+		# Seems this is only used when udating tasks rom Gallery image viewer
 		self._log.debug('_updateChildTasks')#; step/column %s/%s = %s (%s tasks)' % (step, column, value, len(tasks)))
 		if any([isinstance(t, dict) for t in tasks]):
 			raise TypeError('Expected TaskEntity')
@@ -222,7 +223,7 @@ class GridInject(object):
 		if self.daddyGrid.page_type=='Task':
 			raise Exception('Should be using inject_update_records()')
 
-		tasks = dict((ent_id, t.extract()) for ent_id, t in tasks.items())
+		tasks = {ent_id: t for ent_id, t in tasks.items()}
 		orphans = {}
 		# Update tasks that already exist on entities
 		for entity_id, newtask in tasks.items():
