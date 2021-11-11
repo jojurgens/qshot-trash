@@ -1032,6 +1032,7 @@ class _ViewBase(_DragDropMixin):
 	# not `getIndexes()`, etc
 
 	def cellUnderMouse(self):
+		# not much used, and seems to fail when selecting the lowest part of a row
 		indexAt = self.indexAt(self.mapFromGlobal(QtGui.QCursor.pos()))
 		if not indexAt.isValid():
 			return None

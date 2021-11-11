@@ -119,8 +119,9 @@ def taskMenu_assetFileFolderCommands(parent):
 		view = parent.parent()
 		underMouse = view.cellUnderMouse()
 
-		# Sometimes getting invalid modelIndex. Not sure when or why
 		if underMouse is None:
+			# Sometimes getting invalid modelIndex. Seems to happen when
+			# selecting the lower part of the row
 			qshot.report_message('taskMenu_fileFolderCommands failed - indexAt is invalid',
 			                     level='debug', extra_data=qshot._entity_hash(entities[0]))
 			return
@@ -143,7 +144,7 @@ def taskMenu_assetFileFolderCommands(parent):
 
 	for (assetname, stepdir) in  assetpaths:
 		create, exists = bloody_mess.get_what_files_to_create(stepdir, step, assetname,
-													   default_create=True)
+															  default_create=True)
 		files_missing.extend(create)
 		files_exists.extend(exists)
 
