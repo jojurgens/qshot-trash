@@ -5,13 +5,23 @@ Now with new and better bugs
 
 3.6.0
 
-Beta 15:
-* Explorer launch commands: When double/right clicking Houdini, Maya, Nuke. Usd files, they are opened in correct environment through qstart/studio.env
-* Split animatic imseqs into separate shots; export mayamovs to imseq; some more animatic playback fixes
-* Explorer: Deleted old explorer2019; Copied new. clean Explorer widget from Spyder 3.3.6
-* FileBrowser: Double click in to launch with qstart; added browser to Gallery page
+3.6.0b
+* Rv playlist: Avpid error when some shots have deferred versions
+* PopupMessage: Don't show outside window boundaries
+* Bug: QTreeView.indexAt fails when selecting lower part of a row
+* Fixed saving tasks rom Gallery ImageViewer
+* Clean fm sync users a little
+
+
+* File Browser, file loading:
+  - Explorer launch commands: When double/right clicking Houdini, Maya, Nuke. Usd files,
+    they are opened in correct environment through qstart/studio.env
+  - Explorer: Deleted old explorer2019; Copied new. clean Explorer widget from Spyder 3.3.6
+  - FileBrowser: Double click in to launch with qstart; added browser to Gallery page
+  - Launch UsdView/Houdini commands
+
+* Split animatic imseqs into separate shots; export mayamovs to imseq; some animatic playback fixes
 * PopupToolTip - Show popup above mouse
-* Launch UsdView/Houdini commands
 
 
 Beta 14:
