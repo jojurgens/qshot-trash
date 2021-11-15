@@ -89,7 +89,7 @@ class SaveSnapShotDialog(ScreenGrabDialog):
 	             restrict_16_9 = False,
 	             hideParent = False,
 	             message = '',
-	             windowTitle = 'Save Snapshot',
+	             windowTitle = 'QSnap 2 alpha)',
 	             screenGrab = False):
 		self._log.debug('')
 		import qload.actions as x; x._SnapShot_Register_base._show_thumbnail_dialog # IDE helper
@@ -205,7 +205,7 @@ class MainDialog(SaveSnapShotDialog): # instanced by SnapShot.show_thumbnail_dia
 	             restrict_16_9 = False,
 	             hideParent = False,
 	             message = '',
-	             windowTitle = 'Save Snapshot',
+	             windowTitle = 'QSnap 2 alpha',
 	             maya_save_file = False,
 	             screenGrab = False):
 		self._maya_save_file = maya_save_file

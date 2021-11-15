@@ -185,6 +185,7 @@ def _standalone(filepath, parent=None, config_global=None):
 
 	class SnapshotHistoryApp(qshot.core.Application):
 		id_2018 =  qshot.__id__[0], qshot.__id__[1]+'-edekodkep0'
+		
 	app = SnapshotHistoryApp()
 
 	if not config_global:
@@ -192,9 +193,8 @@ def _standalone(filepath, parent=None, config_global=None):
 		config_global = GuiConfig(parent, app)
 
 	page = Page(parent, app,
-                project = _default_projects['NO_PROJECT'],
-				objectName2018 = 'SnapshotHistoryStandalone'
-				)
+	            objectName2018 = 'PublishEventsPanel',
+                project = _default_projects['NO_PROJECT'])
 	page.buildPage()
 	page.pageGrid.LOADER.fillGrid(files)
 	app.window = page.widget
@@ -242,4 +242,4 @@ def standalone_maya(filepath, config_global=None):
 	return dialog
 
 if __name__=='__main__':
-	standalone(sys.argv[-1])
+	dlg = standalone(sys.argv[-1]) # "N:\kardemommeby\feature\footage\q032.0\anim\q032.0_anim.ma"

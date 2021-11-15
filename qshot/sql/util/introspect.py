@@ -5,7 +5,8 @@ if __name__ == '__main__':
 	_here = os.path.dirname(__file__)
 	if _here == '': _here = os.getcwd()
 	_x = os.path.dirname(_here)
-	while os.path.basename(_x) != 'qshot': _x = os.path.dirname(_x)
+	while os.path.basename(_x) != 'qshot': 
+		_x = os.path.dirname(_x)
 	imp.load_module('startup', *imp.find_module('startup', [_x])).startup()
 
 from qshot.core.exceptions import SchemaError

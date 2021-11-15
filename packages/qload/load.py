@@ -38,7 +38,7 @@ def load_filelist(entities, filters, order_by='code'):
 
 		if path_root.endswith('/feature') and path_base.startswith('feature/'):
 			# Ugly hack to deal with new style folder structure - like on Kardemomme
-			# This should be handled by qtemplates, but no time to fi that at the moment
+			# This should be handled by qtemplates, but no time to fix that at the moment
 			path_base = path_base[len('feature/'):]
 		db_files_by_entity[f['asset_id']][path_base] = f
 
