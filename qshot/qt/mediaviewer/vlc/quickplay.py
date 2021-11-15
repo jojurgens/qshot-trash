@@ -2,6 +2,7 @@ from qshot import Path
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets2 as qtw
+import qshot.lib.helpers as h
 from qshot.qt.mediaviewer.vlc import PlayerWidget
 #import qshot.qt.mediaviewer.vlc.quickplay_scratch as scratch
 import qshot.projectpaths.version_path as vp
@@ -77,7 +78,17 @@ class PopupPlayer(QtGui.QMainWindow):
 
 		if self.curentlyPlaying != moviepath:
 			self.player.openFile(moviepath)
-		self.setWindowTitle(self._windowTitle+' '+Path(moviepath).name)
+
+		if entity['entity_type']=='Shot':
+			newest = entity['Version>newest']
+		else:
+			newest = entity['newest']
+
+		self.setWindowTitle('{title} {filename} - {date} ({ago})'
+							.format(title=self._windowTitle,
+									filename = Path(moviepath).name,
+									date = newest.strftime('%b %d, %Y, %H:%M'),
+									ago = h.time_ago(newest)))
 
 	# Attempting to get playlist to work. This will have to wait
 	##def setPlaylist(self, entities, entity):

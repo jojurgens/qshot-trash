@@ -149,9 +149,9 @@ class Huds(object):
 
 		date = version['newest']
 		if str(dt.datetime.now().year) in str(date): # hack
-			date = date.strftime('%b %d')
+			date = date.strftime('%b %d, %H:%M')
 		else:
-			date = date.strftime('%b %d, %Y')
+			date = date.strftime('%b %d, %Y, %H:%M')
 		age = h.time_ago(self.version['newest'])
 		return '%s (%s)' % (date, age)
 
