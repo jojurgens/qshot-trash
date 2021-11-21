@@ -208,12 +208,12 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		               qicons.icons.command_prompt,
 		               shortcut = 'Ctrl+Alt+E',
 		               )
-		qth.makeAction(menu, 'IPython...',
-		               lambda: self.showShell('ipython'),
-		               qicons.Icon(r"C:\Python27\Lib\site-packages\qtconsole\resources\icon\JupyterConsole.svg").QIcon,
-		               shortcut = 'Ctrl+Alt+Y')
 
 		if not qshot.qt._PYSIDE:
+			qth.makeAction(menu, 'IPython...',
+						   lambda: self.showShell('ipython'),
+						   qicons.Icon(r"C:\Python27\Lib\site-packages\qtconsole\resources\icon\JupyterConsole.svg").QIcon,
+						   shortcut = 'Ctrl+Alt+Y')
 			qth.makeAction(menu, 'Shell...',
 			               lambda: self.showShell('spydershell'),
 				           qicons.icons.command_prompt_16,

@@ -805,6 +805,11 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 			self.showPopupThing('Could not find movie', 2000)
 			return
 
+		if 'python' not in qshot.EXECUTABLE:
+			self.showPopupThing('QuickPlay not available in '\
+								+ qshot.EXECUTABLE.capitalize(), 2000)
+			return
+
 		if not player:
 			from qshot.qt.mediaviewer.vlc import quickplay
 			player = self.quickPlayDialog \

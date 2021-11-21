@@ -31,7 +31,8 @@ class InfoPanel(QtGui.QWidget):
 		tm = time.time()
 		self.setObjectName(objectName)
 		self.app18 = qshot.connect_app2018(self, app18)
-		self._showVlcWidget = parentPageType in ('Shot', 'Movie', 'Cutlist')
+		self._showVlcWidget = (parentPageType in ('Shot', 'Movie', 'Cutlist')
+							   and 'python' in qshot.EXECUTABLE)
 
 		mainLayout = QtGui.QVBoxLayout(self)
 		self.setLayout(mainLayout)

@@ -58,7 +58,7 @@ class ComboView(QtGui.QListView):
 		self.setItemDelegate(_StyledDelegate(self))
 
 	def event(self, event):
-		if (event.type()==QEvent.KeyPress) and (event.key()==Qt.Key_Tab): # PySide2 error?
+		if (event.type()==QEvent.KeyPress) and (event.key()==Qt.Key_Tab): # PySide2 error
 			##self._log.nag('emit tabKeyPressed')
 			self.tabKeyPressed.emit(event)
 			return True

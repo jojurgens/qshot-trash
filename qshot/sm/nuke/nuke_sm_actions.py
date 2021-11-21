@@ -1,5 +1,6 @@
 import sys
 import qshot
+import _qshot_bootstrap
 from qshot.qt import QtGui,QtCore,Qt
 import qshot.qt.qthelpers as qth
 import qshot.sm.takepaths as take_paths
@@ -31,7 +32,7 @@ class NukeActions(QtCore.QObject):
 			self.ERRORS.append('missing self.paths')
 			return
 
-		if qshot.EXECUTABLE == 'nuke':
+		if _qshot_bootstrap._IS_NUKE:
 			self.nukeCommands()
 		self._createOrLaunchCompActions()
 		self._createOrLaunchCleanupActions()
