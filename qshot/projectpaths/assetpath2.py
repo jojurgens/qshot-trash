@@ -2,6 +2,8 @@
 Much simplified version of ``assetpath``, which just has way too much magic
 """
 from __future__ import print_function
+from six import *
+
 import os, time
 from resolve_path import ResolvePathError
 import qshot
@@ -247,6 +249,54 @@ def ap2_default_folders(parent_dir, step, assetname,
 
 	return sorted(folders)
 
+def default_files_so_fucking_deprecated(asset, steps=None, flatten=False):
+	# FiMe> Do we actually need to pass whole asset here? Wouldnt root dir be enough?
+	# This function needs a rethink. How data is retirned is pretty unintuitive.
+	# I think it's only QLoad that uses this anyway
+	from qshot.config.tasks import get_steps
+	return_list = True
+	if isinstance(steps, basestring):
+		steps = [steps]
+		return_list = False
+	elif not steps:
+		steps = get_steps('Asset', asset['project']['code'])
+	##if safe:
+	##	assetname = util.str_safe(assetname)
+	paths = qshot.odict()
+	for step in steps:
+		if step in ('design', 'texture', 'sculpt'):
+			files = qshot.sdict(dev=[], publish={})
+		else:
+			# def ap2_assetdir_from_entity(asset, step='', default_devfile=False,
+            #                default_pubfile=False, db=True):
+
+			dev, pub = (assetpath_from_entity(asset, step, default_devfile=True),
+						assetpath_from_entity(asset, step, default_pubfile=True))
+			for f in (dev, pub):
+				f.step = str(step)
+				f._is_file = True
+				f._isdir = False
+			dev.is_master = True
+			dev.is_public = False
+			pub.is_master = False
+			pub.is_public = True
+
+			files = qshot.sdict(dev = [dev], publish = [pub])
+		paths[str(step)] = files
+
+	if flatten:
+		filelist = []
+		for step, entries in paths.items():
+			for k in entries.keys():
+				if entries[k]:
+					# very ugly backwards compatibility hack, to make this work with QLoad
+					filelist.extend(entries[k])
+		return filelist
+
+	if return_list:
+		return paths
+	else:
+		return paths[steps[0]]
 
 def ap2_default_files(parent_dir, step, assetname,
                       safe=True, default_create=True):

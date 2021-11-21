@@ -28,7 +28,7 @@ def resolve_path(what, path=''):
 	the same functionality. Please see the documentation for these fucntions for
 	more details.
 	"""
-	if not path and qshot.EXECUTABLE=='maya':
+	if not path and qshot.core._IS_MAYA:
 		import pymel.core as pc
 		path = pc.sceneName()
 

@@ -200,7 +200,7 @@ if 1:
 		path_full = Path(path_full).fslash
 		if path_full.isfile():
 			path_full = path_full.parent
-		LOG.info('loadSnapshotList for "%s"' % path_full)
+		LOG.debug('loadSnapshotList for "%s"' % path_full)
 
 		#publishevents2 = m.PublishEvent.find(#    m.PublishEvent.path_full.like('%s%%' % path_full))
 		publishevents = requests.publishevents_by_path(path_full)

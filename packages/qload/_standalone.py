@@ -84,7 +84,7 @@ AND projectname='{}'""".format(projectname)
 def batch_register_projectfiles(projects):
 	from qshot.api import find
 	import qshot.projectpaths.resolve_path2 as resolve_path2
-	import qtemplates.asset as assp
+	import qshot.projectpaths.assetpath2 as asp
 
 	class FakeGui(object):
 		# HackFix: Some stuff epects there to be a Qt gui around
@@ -107,9 +107,9 @@ def batch_register_projectfiles(projects):
 		for i, ass in enumerate(assets):
 			if i % 20 == 0 and i>0:
 				print('')
-			print((i+1), end=' ')
+			print((i+1))
 			#print('DO ASSET %i of %i: %s: %s (%s)' % (i+1, len(assets), ass['projectname'], ass['code'], ass['id']))
-			files = assp.default_files(ass, flatten=True)
+			files = assp.asp.default_files_so_fucking_deprecated(ass, flatten=True)
 			for f in files:
 				if f.is_master:
 					#print('    %s' % f)

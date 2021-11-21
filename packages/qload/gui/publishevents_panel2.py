@@ -6,6 +6,7 @@ from qshot.qt import QtGui, QtCore, Qt
 from qshot import loggers
 import qshot.qt.projexui
 import qshot.thumbnail
+import qshot.qgrid.formatters
 
 import projexui.widgets.xtreewidget.xtreewidget as xtree
 import qload.load

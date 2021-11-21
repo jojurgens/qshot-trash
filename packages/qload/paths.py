@@ -89,8 +89,9 @@ def get_default_paths(entities, steps=None):
 ##			#entity_paths = asspth.get_all(entity['project'], entity, steps=steps,
 ##			#                              flatten=True, qshot_gui_hack=True)
 ##			# Just use new qtemplate and hope for the best!
-			import qtemplates.asset as asp
-			entity_paths = asp.default_files(entity, flatten=True)
+			import qshot.projectpaths.assetpath2 as asp
+			reload(asp)
+			entity_paths = asp.default_files_so_fucking_deprecated(entity, flatten=True)
 
 			# from 3.0 beta - probably deleted - list of files should be dict, not AssetPath instances
 			for f in entity_paths:
