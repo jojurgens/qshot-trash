@@ -262,14 +262,11 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		               shortcut = 'Ctrl+Alt+G',
 					   tooltip = _TIPS.clickTest)
 
-		testingMenu.addSeparator()
-		qth.makeAction(testingMenu, 'Add Gui Tooltips',
-		               lambda *x: self.addWidgetToolTips(),
-		               qicons.icons.info_12,
-		               tooltip = _TIPS.guiToolTips)
-		#qth.makeAction(testingMenu, 'Find Widget by Address',
-		#               lambda *x: menu.findByAddress(),
-		#               qicons.icons.info_12)
+		from pages.entity_page_gui import PageDebugMenu
+		pageDebugMenu = PageDebugMenu(self, self.mainWindow)
+		pageDebugMenu.setTitle('Gui Debug')
+		self.addMenu(pageDebugMenu)
+		self.addSeparator()
 
 		errorMenu = QtGui.QMenu(menu)
 		errorMenu.setTitle('Error Handling')
@@ -304,11 +301,6 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 
 		menu.addSeparator()
 
-		# broken:
-		##menu.addSeparator()
-		##self.windowSizeMenu(menu, parent)
-		##menu.addSeparator()
-
 		experimentsMenu = QtGui.QMenu(menu)
 		experimentsMenu.setTitle('Experiments')
 		experimentsMenu.setTearOffEnabled(True)
@@ -318,7 +310,6 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		               lambda *x: self.showColorEditor(),
 		               qicons.icons.colorwheel,
 					   tooltip = 'This doesnt work at all')
-		menu.addSeparator()
 
 	def _runCommand(self, popupText, func, *args):
 		if popupText:
@@ -391,40 +382,6 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		qth.makeAction(subMenu, 'Show StackTrace',
 		               lambda *x: self.showStackTrace())
 
-	"""
-	def windowSizeMenu(self, menu, parent):
-		subMenu = QtGui.QMenu(menu)
-		subMenu.setTitle('Window Size')
-		subMenu.setTearOffEnabled(True)
-
-		def toggleFullscreen():
-			w = self.mainWindow()
-			if w.isFullScreen():
-				w.showNormal()
-			else:
-				w.showFullScreen()
-		qth.makeAction(subMenu, 'Toggle FullScreen', toggleFullscreen)
-		menu.addMenu(subMenu)
-
-		qth.makeAction(subMenu, 'Resize 1280x720',
-	                   lambda x: parent.resize_window(1280,720))
-		qth.makeAction(subMenu, 'Resize 1280x994',
-	                   lambda x: parent.resize_window(1280,994))
-		qth.makeAction(subMenu, 'Resize 1366x738',
-	                   lambda x: parent.resize_window(1366,738))
-		qth.makeAction(subMenu, 'Resize 1680x1000',
-	                   lambda x: parent.resize_window(1680,1000))
-		qth.makeAction(subMenu, 'Resize 1920x1160',
-	                   lambda x: parent.resize_window(1920, 1160))
-		qth.makeAction(subMenu, 'Resize 2560x1160',
-	                   lambda x: parent.resize_window(2560, 1160))
-
-		def angelsQuickFix():
-			import qshot.entities.shot.form_old.shitform_scratch
-			menu.x = qshot.entities.shot.form_old.shitform_scratch.AngelsQuickFix(self.mainWindow())
-		qth.makeAction(subMenu, "Angel's WidthFix", lambda x: angelsQuickFix())
-	"""
-
 	def showColorEditor(self):
 		import qshot.qt.style.config.editors as ed
 		self._colorEditor = ed.ColorEditor(self.mainWindow)
@@ -462,9 +419,6 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		except Exception as err:
 			import qshot.lib.debug
 			qshot.lib.debug.show_stacktrace(self, err)
-
-	def addWidgetToolTips(self):
-		qth.addWidgetToolTips(self.mainWindow)
 
 ##	def findByAddress(self):
 ##		w = qth.findByAddress(self._parent().parent())

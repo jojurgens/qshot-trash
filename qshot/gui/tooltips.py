@@ -427,8 +427,6 @@ class DebugMenuTips:
 					 'pre-existing objects in the system.')
 	pageTest = 'Burn throgh all Qshot pages real quick to see if everything works.'
 	clickTest = "Make Qshot crash again"
-	guiToolTips = ("Add tooltips to every widget, showing their",
-				   "objectName and parent hierarchy.")
 	destroySession = ("Purposely do something that will invalidate'",
 					  "the current SqlALchemy session. This is to",
 					  "test Qshot's automatic reconnect functionality.")

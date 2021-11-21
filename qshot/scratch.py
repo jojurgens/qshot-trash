@@ -236,6 +236,7 @@ def copyGalleryRvLinkShitHack(entity, widget):
 
 
 def openFileComand2016(entity, force_external_app=False, rv=False):
+	# Only used by gallery
 	import os
 	import subprocess
 	from qshot import Path
@@ -546,27 +547,3 @@ def StatusDelegate__paint(self, painter, option, index):
 		                 h - 2,
 		                 Qt.AlignLeft | Qt.AlignTop,
 		                 cell.value_display)
-
-
-def removeMargins(page):
-	pg = page.gui.page_layout
-	widgets = {}
-	dlg = QtGui.QDialog(page.widget)
-
-	for name, widget in pg.__dict__.items():
-		if hasattr(widget, 'setContentsMargins'):
-			widget.setContentsMargins(0,0,0,0)
-
-	# And then set the margins we want
-	if page.GUI.isSubTab():
-		page.widget.setContentsMargins(7,10,0,0)
-	else:
-		page.widget.setContentsMargins(7,0,0,0)
-		pg.centerSplitter.setContentsMargins(9,1,6,0)
-		pg.centerSplitter_topContentWidget.setContentsMargins(0,0,0,4)
-		pg.centerSplitter_bottomContentWidget.setContentsMargins(0,4,0,0)
-		pg.grid_mainLayout.setContentsMargins(0,4,0,0)
-		pg.sidebarParent.setContentsMargins(0,2,0,0)
-
-	import qshot.qt.qthelpers as qth
-	qth.testGuiMargins(page)

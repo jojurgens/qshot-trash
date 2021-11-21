@@ -235,7 +235,7 @@ class ColorEditor(QtGui.QMainWindow ):
 		self.user_id = user_id
 
 		self.setWindowIcon(qicons.icons.colorwheel.QIcon)
-		self.setWindowTitle('Color Editor')
+		self.setWindowTitle('Color Editor (this doesnt work at all - sorry)')
 		set_windows_app_id('ColorEditor')
 		self.DICT = self.__dict__
 		self.colorConfig = COLORCONFIG_STEP
