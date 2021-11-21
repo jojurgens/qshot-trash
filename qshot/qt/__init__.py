@@ -59,6 +59,7 @@ __all__ = ['BlockAppSignals', 'NoCrashThread',
 import os as _os, sys as _sys
 import logging as _logging
 import qshot as _qshot
+import _qshot_bootstrap
 from _init_qt import (QT_VERSION, _PYQT4, _PYQT5,
                       _PYSIDE1, _PYSIDE2, _PYSIDE, _QT5)
 _LOG = _logging.getLogger('qshot.qt')
@@ -295,7 +296,7 @@ def getWindowParent():
 	Figures out the default parent widget for a widget or window. If gui is
 	running inside Maya, Nuke, Rv etc, the parent will be the main application
 	window. When running standalone, the default parent is ``None``."""
-	if _qshot.EXECUTABLE=='rv':
+	if _qshot_bootstrap._IS_RV:
 		try:
 			import rv.qtutils
 			return rv.qtutils.sessionWindow()
@@ -303,14 +304,14 @@ def getWindowParent():
 			# Probably running standalone in rv/bin/py-interp.exe
 			return None
 
-	elif _qshot.EXECUTABLE=='nuke':
-		return QtGui.QApplication.activeWindow
+	elif _qshot_bootstrap._IS_NUKE:
+		return QtGui.QApplication.activeWindow()
 
-	elif _qshot.EXECUTABLE=='houdini':
+	elif _qshot_bootstrap._IS_HOUDINI:
 		import hou
 		return hou.qt.mainWindow()
 
-	elif _qshot.EXECUTABLE=='maya':
+	elif _qshot_bootstrap._IS_MAYA:
 		import maya.OpenMayaUI as apiUI
 		import shiboken2 as shiboken
 		ptr = apiUI.MQtUtil.mainWindow()

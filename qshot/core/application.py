@@ -18,6 +18,7 @@ from . import exceptions as exc
 from . import preferences as prefs
 from .preferences import CONSTANTS as prefconst
 from .gui import Gui
+from qshot.lib import qdebug
 
 class AppRegistry(object):
 	def __init__(self, app):
@@ -404,23 +405,29 @@ class Application(object):
 		                 request=None, payload_data=None, level=None,
 	                     print_=False, ignore_if_attached=False):
 		"""Helper method for calling ``App.debug.errorlogger.report_rollbar_exception``"""
-		args = locals().copy();  del args['self']
-		if not self._errorlogger:
-			# Add the error logger, but do NOT attach it, since that wasn't done at startup
-			self._errorlogger = self.debug.add_errorlogger(attach=False)
-		return self._errorlogger.report_exception(**args)
+		if _qshot_bootstrap._IS_NUKE:
+			qdebug._no_rollbar_fallback(exc_info)
+		else:
+			args = locals().copy();  del args['self']
+			if not self._errorlogger:
+				# Add the error logger, but do NOT attach it, since that wasn't done at startup
+				self._errorlogger = self.debug.add_errorlogger(attach=False)
+			return self._errorlogger.report_exception(**args)
 
 	def report_message(self, message, level='debug', extra_data=None,
 	                   request=None, payload_data=None, test=False):
 		"""Helper method for calling ``App.debug.errorlogger.report_rollbar_message``"""
-		args = locals().copy()
-		del(args['self'])
-		if not self._errorlogger:
-			# Add the error logger, but do NOT attach it, since that wasn't done at startup
-			self._errorlogger = self.debug.add_errorlogger('rollbar', attach=False)
-		if args.pop('test'):
-			raise ArithmeticError('deprecated argument: test')
-		return self._errorlogger.report_message(**args)
+		if _qshot_bootstrap._IS_NUKE:
+			qdebug._no_rollbar_fallback(message)
+		else:
+			args = locals().copy()
+			del(args['self'])
+			if not self._errorlogger:
+				# Add the error logger, but do NOT attach it, since that wasn't done at startup
+				self._errorlogger = self.debug.add_errorlogger('rollbar', attach=False)
+			if args.pop('test'):
+				raise ArithmeticError('deprecated argument: test')
+			return self._errorlogger.report_message(**args)
 
 	def raise_exception(self, err):
 		"""Re-raise an exception with the original message and traceback."""

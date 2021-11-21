@@ -5,7 +5,13 @@ import os, sys
 import warnings
 from . import config
 from . import helpers
+
 _PRINT_ERRORS = True
+try:
+	import _qshot_bootstrap
+	_IS_NUKE = _qshot_bootstrap._IS_NUKE
+except ImportError:
+	_IS_NUKE = 'nuke' in sys.executable.lower()
 
 
 class Reporter(object):
@@ -94,6 +100,8 @@ class Reporter(object):
 		"""
 		if os.getenv('RUNNING_UNITTEST'):
 			return
+		if _IS_NUKE:
+			raise RuntimeError('Rollbar not supported in Foundry Puke')
 		if ignore_if_attached and self._original_sys_stderr is not None:
 			return
 		if print_:
@@ -134,6 +142,9 @@ class Reporter(object):
 		"""
 		if os.getenv('RUNNING_UNITTEST'):
 			return
+		if _IS_NUKE:
+			raise RuntimeError('Rollbar not supported in Foundry Puke')
+
 		payload_data = self._get_extra_data(payload_data) # or should it be extra_data?
 
 		# This just looks messy in RollBar web page
@@ -173,8 +184,11 @@ def report_message(message, level='info', project='', extra_data=None,
 
 	https://github.com/rollbar/pyrollbar/blob/33ef2e723a33d09dd6302f978f4a3908be95b9d2/rollbar/__init__.py#L420
 	"""
-	args = locals().copy(); del args['project']
-	return Reporter(project).report_message(**args)
+	if _IS_NUKE:
+		_no_rollbar_fallback(exc_info)
+	else:
+		args = locals().copy(); del args['project']
+		return Reporter(project).report_message(**args)
 
 def report_exception(exc_info=None, project='', extra_data=None,
                      request=None, payload_data=None, level=None,
@@ -184,8 +198,11 @@ def report_exception(exc_info=None, project='', extra_data=None,
 
 	https://github.com/rollbar/pyrollbar/blob/33ef2e723a33d09dd6302f978f4a3908be95b9d2/rollbar/__init__.py#L392
 	"""
-	args = locals().copy(); del args['project']
-	return Reporter(project).report_exception(**args)
+	if _IS_NUKE:
+		_no_rollbar_fallback(exc_info)
+	else:
+		args = locals().copy(); del args['project']
+		return Reporter(project).report_exception(**args)
 
 def _print_error(prefix, exc_info=None, function_with_wrongness=None):
 	if exc_info is None:
@@ -219,3 +236,13 @@ def import_rollbar(reload_module=False):
 	if reload_module:
 		reload(rollbar)
 	return rollbar
+
+def _no_rollbar_fallback(thing=None):
+	"""
+	Alternative to calls to Reporter.report_exception() and
+	Reporter.report_message() when RollBar isn't available."""
+	if isinstance(thing, basestring):
+		print('RollBar message: %s' % thing)
+	else:
+		exc_info = sys.exc_info()
+		raise exc_info[0], exc_info[1], exc_info[2]

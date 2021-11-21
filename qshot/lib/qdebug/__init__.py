@@ -8,3 +8,7 @@ from . helpers import *
 from . refresh import refresh
 from . format_traceback import format_traceback
 from . import testdata
+
+def _no_rollbar_fallback(x):
+    from .reporter import _no_rollbar_fallback
+    _no_rollbar_fallback(x)

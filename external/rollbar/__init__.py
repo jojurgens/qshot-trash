@@ -18,7 +18,19 @@ import types
 import uuid
 import wsgiref.util
 
-import requests
+
+try:
+    import requests
+except ImportError:
+    if sys.executable.lower()=='nuke':
+        raise Exception('RollBar cannot be used with Nuke')
+    # Ok, let's just assume this is running inside Maya... (todo: Check Rv and Houdini)
+    if os.name=='nt':
+        sys.path.append(r'C:\Python27\Lib\site-packages') 
+    else:
+        sys.path.append('//qfile02.qvisten.no/pipeline/pipeline/qscripts/vendor3/rollbar')
+    import requests
+
 try:
     import six
 except ImportError:

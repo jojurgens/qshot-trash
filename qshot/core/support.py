@@ -160,6 +160,8 @@ class DebugHelpers(object):
 		self._module.reload_scripts()
 
 	def add_errorlogger(self, which='rollbar', attach=False):
+		if _qshot_bootstrap._IS_NUKE:
+			raise Exception('RollBar cannot be used with Nuke')
 		errorlogger = qdebug.Reporter('qshot')
 		if attach:
 			errorlogger.attach_rollbar()
@@ -181,8 +183,11 @@ def report_message(message, level='info', extra_data=None,
 
 	https://github.com/rollbar/pyrollbar/blob/33ef2e723a33d09dd6302f978f4a3908be95b9d2/rollbar/__init__.py#L420
 	"""
-	args = locals().copy()
-	qdebug.Reporter('qshot').report_message(**args)
+	if _qshot_bootstrap._IS_NUKE:
+		qdebug._no_rollbar_fallback(message)
+	else:
+		args = locals().copy()
+		qdebug.Reporter('qshot').report_message(**args)
 
 def report_exception(exc_info=None, extra_data=None,
                      request=None, payload_data=None, level=None):
@@ -191,8 +196,12 @@ def report_exception(exc_info=None, extra_data=None,
 
 	https://github.com/rollbar/pyrollbar/blob/33ef2e723a33d09dd6302f978f4a3908be95b9d2/rollbar/__init__.py#L392
 	"""
-	args = locals().copy()
-	qdebug.Reporter('qshot').report_exception(**args)
+	if _qshot_bootstrap._IS_NUKE:
+		from qshot.lib.qdebug.reporter import _no_rollbar_fallback
+		_no_rollbar_fallback(message)
+	else:
+		args = locals().copy()
+		qdebug.Reporter('qshot').report_exception(**args)
 
 
 def _print_error(prefix, exc_info=None):
