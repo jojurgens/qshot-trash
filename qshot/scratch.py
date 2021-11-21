@@ -355,28 +355,6 @@ if 1:
 		self.parent().isEditing = True # must be included in all createEditor methods
 		return self.widget
 
-
-def qtrayGAGA(parent, button):
-	import qshot.apps.qtray.launcher as launcher
-	top = button.topLevelWidget()
-	if not parent.launcher:
-		launch = parent.launcher = launcher.QLaunch(top)#, moveStuffLala=False)
-		launch.setAnchor(launch.Anchor.TopCenter)
-		launch.setWindowFlags(Qt.FramelessWindowHint | Qt.Tool)
-		launch.setStyleSheet("background-color:rgb(55,55,55)")
-		launch.gui.widget.setStyleSheet("background-color:rgb(35,35,35)")
-	else:
-		launch = parent.launcher
-	if launch.isVisible():
-		launch.hide()
-		return
-
-	launch.show()
-	pos = button.pos()
-	#pos = QtGui.QCursor().pos()
-	pos = top.mapToGlobal(pos)
-	print('BUTT POS', pos)
-
 def setValueBlocked(widget, func, *args):
 	widget.blockSignals(True)
 	func(*args)

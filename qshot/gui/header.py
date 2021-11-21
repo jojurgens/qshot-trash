@@ -1,9 +1,9 @@
-import os, sys, time
+from __future__ import print_function, absolute_import, division
 
+import os, time
 import qshot
 import _qshot_bootstrap
 from qshot import Path
-from  qshot import constants as c
 from qshot import loggers
 import qshot.application
 import qshot.qt.qthelpers as qth
@@ -17,7 +17,6 @@ import qshot.icons2 as qicons
 import qshot.qt.qtwidgets as qtw
 import qshot.lib.debug
 import qshot.commands as qscommands
-import qshot.actions as actions
 import qshot.gui.misc as misc
 import qshot.gui.info as info
 import qshot.gui.custom_pages as custom_pages
@@ -38,11 +37,12 @@ _OPTIONS = {
     'button_restart':    _extra_debug_buttons2,
     'button_save':       _extra_debug_buttons2,
     'button_wing':       _extra_debug_buttons,
-    'button_debugMenu':   False,
+    'button_debugMenu':  False,
 	'button_timing':     _extra_debug_buttons,
+	'button_qlaunch':    True,
+	'button_help':       True,
     'note_count_thread': False
 }
-
 
 class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 	signal_command = QtCore.Signal(str, object)
@@ -64,7 +64,6 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 		self.setupUi(parent)
 
 		self.projectBar = ProjectNavBar(self)
-
 		# Hide bunch'a buttons
 		self.projectBar.projectChanged(None)
 
@@ -240,7 +239,10 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 					self._parent.currentPage().reloadGridFromPage()
 
 	def _addButtons(self):
-		def button(icon, tip, clicked, fixedSize=None):
+		def button(icon, tip, clicked, objectName='', fixedSize=None):
+			assert isinstance(objectName, basestring)
+			if not objectName:
+				objectName = '%sButton' % tip.replace(' ', '')
 			fixedSize = fixedSize or (30, 16)
 			return qtw.PushButton(self._parent, '', icon,
 								  flat=True, fixedSize=fixedSize,
@@ -250,8 +252,13 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 
 		lay = self.horizontalLayout_3
 
-		helpButton = button(qicons.icons.kukmerke.QIcon, 'Show Help',
-				            lambda x: self._parent.setPage('Help', None))
+		if _OPTIONS['button_help']:
+			helpButton = button(qicons.icons.kukmerke.QIcon, 'Show Help',
+								lambda x: self._parent.setPage('Help', None))
+
+		if _OPTIONS['button_qlaunch']:
+			self.qlaunchButton = button(qicons.qvisten.qvisten_bw.QIcon, 'QLaunch', None)
+			self.qlaunchButton.clicked.connect(lambda: toggleQlaunch(self.appx, self.qlaunchButton))
 
 		if _OPTIONS['button_save']:
 			saveButton = button(qicons.actions.save_grey.QIcon, 'Save Preferences',
@@ -279,7 +286,7 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 			timingButton = button(qicons.qshot.shot_retime.QIcon, 'Timing', printTiming)
 
 		if _OPTIONS['button_logwindow']:
-			logButton = button(qicons.icons.log.QIcon, 'Logging!', None)
+			logButton = button(qicons.icons.log.QIcon, 'Logging', None)
 			levelMenu = loggers.logLevelMenu(self.parent())
 			logButton.setMenu(levelMenu)
 
@@ -463,12 +470,11 @@ class ProjectNavBar(object):
 		self._header = header
 		self._mainWindow = header._parent
 		self._buttons = {}
-		import qshot.gui.main_pages as mp
 
 		for k, widget in self._header.__dict__.items():
 			if k.startswith('pageLink_'):
 				pageType = k.split('_')[-1]
-				#for pageType in mp.PageManager.pages.keys():
+				#for pageType in qshot.gui.main_pages.PageManager.pages.keys():
 				#button = getattr(header, 'pageLink_'+pageType, None)
 				#if button:
 				self._buttons[pageType] = widget
@@ -723,7 +729,7 @@ class QTextMovieLabel(QtGui.QLabel):
 		p = QtGui.QPainter(self)
 		p.setFont(self.font())
 		x = self._movieWidth + 6
-		y = (self.height() + p.fontMetrics().xHeight()) / 2
+		y = (self.height() + p.fontMetrics().xHeight()) // 2
 		##p.drawText(x, y, self._text)
 		p.end()
 
@@ -779,3 +785,41 @@ def _setupRestartWarning(window):
 	window._checkVersionThread = VersionCheckThread(window)
 	window._checkVersionThread.showUpdateWarning.connect(showUpdateMessage)
 	window._checkVersionThread.start()
+
+
+def toggleQlaunch(app, button):
+	pos = button.pos()
+	if not hasattr(app.window, 'qlaunch'):
+		try:
+			from qlaunch import launcher
+		except ImportError:
+			import sys
+			sys.path.append(r'S:\pipeline\qscripts\qlaunch\qlaunch-master')
+			from qlaunch import launcher
+
+		launcher.QSETTINGS_ID = ('qlaunch', 'qlaunch-qshot')
+
+		lunch = launcher.QLaunch(button, app.window.projectname)
+		lunch.gui.setAnchor(lunch.gui.Anchor.TopCenter)
+		lunch.gui.setWindowFlags(Qt.FramelessWindowHint | Qt.Tool)
+		lunch.gui.setStyleSheet("background-color:rgb(45,45,45)")
+		lunch.gui.gui.b_close.hide()
+		lunch.gui.gui.b_tearoff.hide()
+
+		# Ugly initial positioning hack (doesn't really work)
+		pos2 = QtCore.QPoint(pos.x() - (launcher.POPUP_MAXIMUM_WINDOW_WIDTH // 2) + 13,
+							 pos.y() + 20)
+		lunch.gui.move(pos2)
+		app.window.qlaunch = lunch
+	else:
+		lunch = app.window.qlaunch
+
+	if lunch.gui.isVisible():
+		lunch.gui.hide()
+	else:
+		QtGui.QApplication.processEvents()
+		lunch.gui.show()
+		pos2 = QtCore.QPoint(pos.x() - (lunch.gui.width() // 2) + 13, pos.y() + 30)
+		pos3 = app.window.mapToGlobal(pos2)
+		lunch.gui.move(pos3)
+	return lunch

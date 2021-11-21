@@ -444,23 +444,25 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 			self._log.debug('')
 			if hasattr(QtGui.QApplication.instance(), 'RUNNING_CLICKTEST'):
 				self.gui._toggleClickTestWidget(False)
-				return
 
-			# First see if focused widget has an Escape key handler
-			focused = QtGui.QApplication.focusWidget()
-			if hasattr(focused, 'escapePressed'):
-				handled = focused.escapePressed()
-				if handled:
-					return
-
-			##if self.gui.launcher and self.gui.launcher.isVisible():
-			##	self.gui.launcher.hide()
-			for k in ('gallery','note','explorer'):
-				imgViewer = self._dialogs['imageViewers'][k]
-				if imgViewer and imgViewer.isVisible():
-					imgViewer._restoreMainWindow()
+			elif hasattr(self, 'qlaunch') and self.qlaunch.gui.isVisible():
+				self.qlaunch.gui.hide()
 			else:
-				hotkey_pressed('esc')
+				# First see if focused widget has an Escape key handler
+				focused = QtGui.QApplication.focusWidget()
+				if hasattr(focused, 'escapePressed'):
+					handled = focused.escapePressed()
+					if handled:
+						return
+
+				##if self.gui.launcher and self.gui.launcher.isVisible():
+				##	self.gui.launcher.hide()
+				for k in ('gallery','note','explorer'):
+					imgViewer = self._dialogs['imageViewers'][k]
+					if imgViewer and imgViewer.isVisible():
+						imgViewer._restoreMainWindow()
+				else:
+					hotkey_pressed('esc')
 
 		def clear_grid_selection():
 			qshot.RAISE_HELL('clear_grid_selection')
@@ -867,6 +869,8 @@ class PageLoader(object):
 
 		w.gui._updateProjectButton(project)
 		w.gui.projectBar.projectChanged(project)
+		if hasattr(w, 'qlaunch'):
+			w.qlaunch.gui.projectMenuButton.setProject(project)
 
 		if setPage:
 			#self._log.debug('call self._page().setPage(%s, %s)' % (project['code'], currentPage.page_type))
