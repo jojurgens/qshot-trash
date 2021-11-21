@@ -2,6 +2,8 @@ from qshot import odict
 import qshot.lib.helpers as h
 
 class Huds(object):
+	# Seems this is an unfinished reactor from 2015 that was never used
+	# God what a fucking mess
 	def __init__(self, cut):
 		self.cut = cut
 		self.entity = cut['_entity']

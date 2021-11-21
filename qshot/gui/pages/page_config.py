@@ -59,7 +59,8 @@ subtabs_explorer = ('Project', 'Asset', 'Sequence',  'Shot', 'Task', 'Take',
 subtabs_versions = ('Shot', 'Task', 'Take', 'Movie')
 subtabs_gallery  = ('Project', 'Asset', 'Sequence', 'Task', 'Shot', 'Assetfile',
 					'Slate', 'SmUnitSetup', 'SmLightSetup')
-subtabs_tasks    = ('Asset','Shot', 'Take', 'Version', 'Movie', 'Assetfile', 'Task', 'Sequence', 'User')
+subtabs_tasks    = ('Asset','Shot', 'Take', 'Version', 'Movie', 'Assetfile',
+					'Task', 'Sequence', 'User')
 subtabs_linked_asset_shot = ('Asset', 'Shot')
 subtabs_info     = ('Shot', 'Asset', 'Sequence', 'Version', 'Task',
 					'Movie', 'Slate', 'TaskWork')
