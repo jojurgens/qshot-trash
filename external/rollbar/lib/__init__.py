@@ -169,7 +169,7 @@ def dict_merge(a, b):
         return b
 
     result = a
-    for k, v in b.items():
+    for k, v in six.viewitems(b):
         if k in result and isinstance(result[k], dict):
             result[k] = dict_merge(result[k], v)
         else:

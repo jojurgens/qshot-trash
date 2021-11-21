@@ -1,4 +1,4 @@
-import os
+import os, sys
 
 ROLLBAR = True
 ROLLBAR_TOKENS = {
@@ -7,19 +7,28 @@ ROLLBAR_TOKENS = {
     'qscripts': 'ac72ab5a436641f5bca72d850699fdfb',
 	'qdebug': '931f5c38905d40ccb58ed5c1196492bb',
 	'mayatest': '2ca4576fe031454188ed898a0b34641c',
-	'test': '45193e65873447efb55c26fe7bd3ce8f'
+	'test': '45193e65873447efb55c26fe7bd3ce8f',
+	'deadline': 'b3edf02f067f44d09fdeeae20040d9b5'
 }
-RAISE_CAUGHT_EXCEPTIONS = True
-REPORT_CAUGHT_EXCEPTIONS = False
-PRINT_CAUGHT_EXCEPTIONS = True
+RAISE_CAUGHT_EXCEPTIONS  = False
+REPORT_CAUGHT_EXCEPTIONS = True
+PRINT_CAUGHT_EXCEPTIONS  = True
 
-DIE_ON_RAISE_HELL = True
-REPORT_RAISED_HELL = False
+DIE_ON_RAISE_HELL = False
+REPORT_RAISED_HELL = True
 
-ROLLBAR_PROJECT = os.getenv('ROLLBAR_PROJECT', 'qdebug')
+# Set the default RollBar project
+if os.getenv('ROLLBAR_PROJECT'):
+	ROLLBAR_PROJECT = os.getenv('ROLLBAR_PROJECT')
+elif 'maya' in sys.executable.lower():
+	ROLLBAR_PROJECT = 'qscripts'
+else:
+	ROLLBAR_PROJECT = os.getenv('ROLLBAR_PROJECT', 'qdebug')
+
 
 def get_environment(project=ROLLBAR_PROJECT):
-	if os.getenv('ROLLBAR_PROJECT_VERSION'):
+	"""Get the project version - for example MyProject 1.0""",
+	if os.getenv('ROLLBAR_PROJECT'):
 		return os.getenv('ROLLBAR_PROJECT_VERSION')
 	project = project.lower()
 	if project=='qscripts':

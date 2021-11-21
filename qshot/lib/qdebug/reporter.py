@@ -61,7 +61,8 @@ class Reporter(object):
 
 	def report_exception(self, exc_info=None, extra_data=None,
                          request=None, payload_data=None, level=None,
-                         print_=_PRINT_ERRORS, ignore_if_attached=False):
+                         print_=_PRINT_ERRORS, ignore_if_attached=False,
+						 raise_exception = False):
 		"""
         Reports an exception to Rollbar, using exc_info (from calling sys.exc_info())
 
@@ -176,7 +177,8 @@ def report_message(message, level='info', project='', extra_data=None,
 	return Reporter(project).report_message(**args)
 
 def report_exception(exc_info=None, project='', extra_data=None,
-                     request=None, payload_data=None, level=None):
+                     request=None, payload_data=None, level=None,
+					 print_=_PRINT_ERRORS):
 	"""
 	Reports an exception to Rollbar, using exc_info (from calling sys.exc_info())
 
@@ -185,19 +187,30 @@ def report_exception(exc_info=None, project='', extra_data=None,
 	args = locals().copy(); del args['project']
 	return Reporter(project).report_exception(**args)
 
-def _print_error(prefix, exc_info=None):
+def _print_error(prefix, exc_info=None, function_with_wrongness=None):
 	if exc_info is None:
 		exc_info = sys.exc_info()
 
+	# FixMe: filter out "qdebug/error_handling", qdebug/reporter.py from simple_traceback
 	trace_text = helpers.simple_traceback()
-	print('{sep}\nError caught by `{prefix}`:\nTraceback: {trace}\n{err}\n{sep}'
-          .format(sep = ('# ' + '-'*100),
-                  err = exc_info[1],
-                  prefix = prefix,
-                  trace = ('# %s' % '\n# '.join(trace_text))))
+	sep = ('# ' + '-'*100)
+	text = [u'{sep}\nError caught by `{prefix}`:'.format(**locals()),
+			('  %s' % '\n  '.join(trace_text))]
+	if function_with_wrongness:
+		text.append(u'Exception raised by `%s`:'
+					% repr(function_with_wrongness).split(' at ')[0]+'>')
+	text.append(repr(exc_info[1]))
+	text.append(sep)
+	print((u'\n'.join(text)))
 
 
 def import_rollbar(reload_module=False):
+	try:
+		import six, requests
+	except ImportError:
+		sys.path.append(r'S:\pipeline\qscripts\vendor3\rollbar')
+		import six, requests
+
 	rootdir = os.path.dirname(os.path.dirname(__file__))
 	rollbar_dir = os.path.normpath(rootdir + '/vendor')
 	if rollbar_dir not in sys.path:

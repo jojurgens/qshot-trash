@@ -1,6 +1,4 @@
-"""
-Plugin for Pyramid apps to submit errors to Rollbar
-"""
+from __future__ import print_function
 from __future__ import absolute_import
 from __future__ import unicode_literals
 from __future__ import print_function
@@ -396,7 +394,7 @@ def report_exc_info(exc_info=None, request=None, extra_data=None, payload_data=N
             for x in ('Lost connection to MySQL server during query',
                       'MySQL server has gone away',
                       "Can't reconnect until invalid transaction is rolled back")]):
-        level = 'debug' # bloody annoying mesasages that show up all the time
+        level = 'debug' # bloody annoying messsages that show up all the time
 
     try:
         return _report_exc_info(exc_info, request, extra_data, payload_data, level=level)
@@ -408,7 +406,7 @@ def report_exc_info(exc_info=None, request=None, extra_data=None, payload_data=N
             log.warn("Exception while reporting exc_info to Rollbar. %s" % repr(e))
 
 
-def report_message(message, level='error', request=None, extra_data=None, payload_data=None, add_traceback=False):
+def report_message(message, level='error', request=None, extra_data=None, payload_data=None):
     """
     Reports an arbitrary string message to Rollbar.
 
@@ -418,8 +416,6 @@ def report_message(message, level='error', request=None, extra_data=None, payloa
     extra_data: dictionary of params to include with the message. 'body' is reserved.
     payload_data: param names to pass in the 'data' level of the payload; overrides defaults.
     """
-    if add_traceback:
-        print('Unsupported argument to rollbar.report_message(): add_traceback')
     try:
         return _report_message(message, level, request, extra_data, payload_data)
     except Exception as e:
@@ -612,10 +608,12 @@ def _create_agent_log():
     return retval
 
 
-def _report_exc_info(exc_info, request, extra_data, payload_data, level=None):
+def _report_exc_info(exc_info, request, extra_data, payload_data, level=None,
+                     submit=True):
     """
     Called by report_exc_info() wrapper
     """
+    # Qvisten hack: if `submit` is False, simply returns data without actually sending anything to RollBar
     # check if exception is marked ignored
     cls, exc, trace = exc_info
     if getattr(exc, '_rollbar_ignore', False) or _is_ignored(exc):
@@ -669,9 +667,10 @@ def _report_exc_info(exc_info, request, extra_data, payload_data, level=None):
         data = dict_merge(data, payload_data)
 
     payload = _build_payload(data)
-    send_payload(payload, data.get('access_token'))
-
-    return data['uuid']
+    if submit:
+        # Hack to only extract exception data, not submit report
+        send_payload(payload, data.get('access_token'))
+    return data
 
 
 def _walk_trace_chain(cls, exc, trace):
@@ -1439,12 +1438,12 @@ def _wsgi_extract_user_ip(environ):
     return environ['REMOTE_ADDR']
 
 
-import qshot
 def _simplify_qshot_entities(data):
     """
     Only send hash dicts of Qshot entities, not all data. For example:
     `{'code': 'angelTrumpet', 'entity_type': 'Asset', 'id': 9530, 'projectname': 'knutsen2'}`
     """
+    import qshot
     got_list = not isinstance(data, dict)
     if not got_list:
         data = [data]
@@ -1478,6 +1477,8 @@ def extract_more_debug_data(data): # jj
                   and value and isinstance(value[0], dict)
                   and all([x in value[0] for x in ('code', 'entity_type', 'id')]))):
             try:
+                # FixMe: Check if this error comes from Qshot
                 data[key] = _simplify_qshot_entities(value)
             except Exception as err:
-                print('ErrorLogger error: '+repr(err))
+                #print('ErrorLogger error: '+repr(err))
+                pass

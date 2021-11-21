@@ -1,6 +1,8 @@
 from __future__ import print_function, absolute_import
 import os, sys
-from . refresh import refresh
+##_PY3 = sys.version_info.major==3
+##if not _PY3:
+##	from . refresh import refresh
 
 def swallow_stdout():
 	"""
@@ -45,7 +47,7 @@ def wing(ignore_errors=True):
 		return True
 
 	if os.getenv('WINGHOME'):
-		# Not that WINGHOME is only set when the deugger is running.
+		# Note that WINGHOME is only set when the debugger is running.
 		# So if we want to use a specific version of Wing when executing in
 		# standalone Python or from Debug / Debug Environment, we need to set
 		# this env var somewhere - like in Project Properties when launching as
@@ -90,8 +92,8 @@ def simple_traceback(print_=False, full_path=True):
 	tb = [x for x in traceback.extract_stack()
           if ('Wing' not in x[0]
 	          and 'wingide' not in x[0]
-	          and x[2] not in ('simple_traceback', 'report_rollbar_message',
-	                           'report_message', 'show_error'))]
+	          and x[2] not in ('simple_traceback', '_print_error',
+	                           'report_message', 'catch_errors_wrapper'))]
 	simpletrace = []
 	for x in tb: # x = tb[0]
 		if not full_path:

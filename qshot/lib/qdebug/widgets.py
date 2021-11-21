@@ -22,7 +22,9 @@ else:
 	from qshot import loggers
 
 try:
-	from . import error_handling, format_traceback, helpers, refresh
+	from . import error_handling
+	from . import format_traceback
+	from . import helpers
 except ValueError:
 	sys.path.insert(0, '../')
 	from qdebug import error_handling, format_traceback, helpers, refresh
@@ -33,29 +35,38 @@ def build_debug_button(what, parent, parentLayout):
 	"""
 	Create Qt buttons that can be added to any gui for Wing debug, reloading
 	scripts and showing the log window."""
+	from .refresh import refresh
+	def _icon(filename):
+		icondir = os.path.dirname(__file__) + '/icons/'
+		icon = QtGui.QIcon()
+		pixmap = QtGui.QPixmap(icondir+filename)
+		icon.addPixmap(pixmap)
+		return icon
+
 	tips = {
-        'wing': 'Connect to WingIde',
-        'reload': ('Reload all scripts that have been changed since %s was started. '
-                   'Please note that this quite often will not work, and may cause '
-                   'errors that will require a restart'),
-        'log': 'Show LogWindow. Logging must be enabled in qshot.logging'
-    }
+		'wing': 'Connect to WingIde',
+		'reload': ('Reload all scripts that have been changed since this program was started. '
+				   'Please note that this quite often will not work, and may cause '
+				   'errors that will require a restart'),
+		'log': 'Show LogWindow. Logging must be enabled in qshot.logging'
+	}
 	icons = {
-        'wing': qicons.Icon(qshot.ROOT + r"/apps/qtray/ui/wingIDE.png").QIcon,
-            'reload': qicons.actions.refresh.getQIcon(),
-            'log': qicons.icons.log.QIcon
-    }
+		'wing': _icon('WingIDE.png'),
+		'reload': _icon('reload.png'),
+		'log': _icon('logging.png'),
+	}
 	signal = {
-        'wing': helpers.wing,
+		'wing': helpers.wing,
 	    'reload': refresh,
 	    'log': show_logwindow
-    }
+	}
 	button = qtw.FlatHoverButt2(parent, icon=icons[what],
-                                flat=True, fixedSize=(30, 16),
-                                tip = tips[what],
-                                parentLayout = parentLayout,
-                                clicked = signal[what])
+								flat=True, fixedSize=(30, 16),
+								tip = tips[what],
+								parentLayout = parentLayout,
+								clicked = lambda: signal[what]())
 	return button
+
 
 
 def build_reload_button(parent, parentLayout=None):
@@ -68,7 +79,12 @@ def build_logwindow_button(parent, parentLayout=None):
     return build_debug_button('log', parent, parentLayout)
 
 def show_logwindow():
-	import qshot_deploy
+	try:
+		import qshot_deploy
+	except ImportError:
+		sys.path.insert(0, r'C:\qvisten_pipeline\qshot') # fuck it
+		import qshot_deploy
+		sys.path.pop(0)
 	os.startfile(qshot_deploy.SYS_PATH['logview'] + '/__main__.pyw')
 
 def build_debugbar(parent, app=None):
@@ -77,22 +93,22 @@ def build_debugbar(parent, app=None):
 			super(DebugBar, self).__init__(parent)
 			if app:
 				self.app18 = qshot.connect_app2018(self, app)
-			self.setToolTip('fg31a3')
+
 			with qtw2.HBoxLayout(margins=0) as self.buttonLayout:
 				self.setLayout(self.buttonLayout)
 				self.buttonLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
 				                                            QtGui.QSizePolicy.Fixed))
 
 				qtw2.PushButton(self, fixedSize=(20,29), flat = True,
-					                icon = qicons.icons.info_12,
-					                clicked = lambda: qth.addWidgetToolTips(parent))
+				                icon = qicons.icons.info_12,
+				                clicked = lambda: qth.addWidgetToolTips(parent))
 
 				if app:
 					qtw2.PushButton(self, fixedSize=(20,29), flat = True,
 					                icon = qicons.actions.save_grey,
 					                clicked = self.app18.preferences2018.save_preferences)
 				build_reload_button(self, self.buttonLayout)
-				#build_logwindow_button(self, self.buttonLayout)
+				build_logwindow_button(self, self.buttonLayout)
 				build_wing_button(self, self.buttonLayout)
 	return DebugBar(parent, app)
 
@@ -110,6 +126,7 @@ def __showTracebackDialog(parent, err,
 	# whether to show repr of actual error
 	if isinstance(err, (list, tuple)):
 		err = err[0]
+	from .format_traceback import format_traceback
 	trace = format_traceback(err)
 	print('\n'.join(trace))
 
@@ -128,7 +145,7 @@ def __showTracebackDialog(parent, err,
 	                          showCancel = kwargs.get('showCancel', False),  **kwargs)
 	win.show()
 	if raise_exception:
-		error_handling.reraise_exception(err)
+		error_handling.raise_exception(err)
 
 def showTracebackDialog2(parent, exception, raise_exception=True):
 	"""
@@ -136,6 +153,7 @@ def showTracebackDialog2(parent, exception, raise_exception=True):
 	and the exception text. Then re-raise the actual exception.
 	"""
 	# todo: Show a slightly more friendly gui, with traceback text hidden by default.
+	#from .format_traceback import format_traceback
 	exception_message = unicode(exception)
 	message = unicode('%s: %s' % (exception.__class__.__name__, exception_message))
 

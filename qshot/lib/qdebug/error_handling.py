@@ -1,97 +1,107 @@
 from __future__ import print_function, absolute_import
-__all__ = ['print_errors', 'RAISE_HELL', 'reraise_exception']
+__all__ = ['catch_errors', 'RAISE_HELL', 'raise_exception']
 
 import sys
 import traceback
+import logging
 from . import config
 from . import helpers
+from . import reporter
+_log = logging.getLogger('qdebug')
 
+# import sys;sys.path.append(r'S:\pipeline\qscripts\qdebug\qdebug-dev');import qdebug.error_handling
 
 class DebugError(Exception):
 	pass
 
-def print_errors(func):
-	"""
-	Kind'a deprecated. Use equivalent Rollbar decorator in ``qdebug.reporter``.
+_REPORTED_MESSAGES = {}
+def catch_errors(func):
+	"""Decorator. Print and report an error, then keep on truckin' without raising the error.
 
-	Decorator. Print and report an error, then keep on truckin' without raising the error.
+    By default, when exceptions occur in decorated functions,
+    the traceback is printed and the error is passed to ErrorLogger.report_exception().
 
-	By default, when exceptions occur in decorated functions,
-	the traceback is printed and the error is passed to Reporter.report_exception().
+    if `qshot.config.DEBUG_SETTINGS['raise_caught_exceptions']` is True, the
+    exception will be raised. This is recommended for dev environments.
+    """
+	# Note that tracebacks aren't really working here - it swallows what
+	# happens before this decorator is called
 
-	if `qdebug.config.RAISE_CAUGHT_EXCEPTIONS` is True, the
-	exception will be raised. This is recommended for dev environments.
-	::
-
-	   @print_errors
-	   def miserable_failure():
-	       raise ArithmeticError('oh no')
-	   miserable_failure()
-
-	"""
+	# ToDo:
 	def catch_errors_wrapper(*args, **kw):
 		try:
 			res = func(*args, **kw)
-		except Exception as err:
+		except Exception as e:
 			if config.REPORT_CAUGHT_EXCEPTIONS:
-				import reporter
-				logger = Error2Logger('qscripts', suppress_reinit_warning=True)
-				logger.report_exception()
+				# Track reported exceptions, to avoid hammering RollBar with thousands of messages
+				rpr = repr(e)
+				_REPORTED_MESSAGES.setdefault(rpr, 0)
+				_REPORTED_MESSAGES[rpr] += 1
+				if _REPORTED_MESSAGES[rpr] > 1000:
+					print('%i occurences of error %s' % rpr)
+				else:
+					# send report to RollBar
+					reporter.report_exception(print_=False)
 
-			#if config.RAISE_CAUGHT_EXCEPTIONS:
-			#	reraise_exception(err)
+			if config.RAISE_CAUGHT_EXCEPTIONS:
+				raise type(e), e, sys.exc_info()[2]
 
 			if config.PRINT_CAUGHT_EXCEPTIONS:
-				print('-' * 100)
-				print('# **Caught error:**\n #',)
-				trace = helpers.simple_traceback()
-				if trace:
-					print('\n# '.join(trace))
-
-				etype, value, tb = sys.exc_info()
-				print('# %s' + traceback.format_exception_only(etype, value)[-1].strip())
-				print('-' * 100)
+				print('unction %s raised an exception')
+				reporter._print_error('qdebug.catch_errors',
+									  function_with_wrongness=func)
 			return
 		return res
 	return catch_errors_wrapper
 
+##def catch_errors2(report = config.REPORT_CAUGHT_EXCEPTIONS,
+##				  raise_exception = config.RAISE_CAUGHT_EXCEPTIONS,
+##				  echo = config.PRINT_CAUGHT_EXCEPTIONS):
+##	def decorator(function):
+##		def wrapper(*args, **kwargs):
+
 if config.REPORT_RAISED_HELL:
-	_raise_hell_logger = None
+	_raise_hell_reporter = None
 
 def RAISE_HELL(message, force=False, exception_class=None, echo=False):
 	"""
 	Raise an exception when running in dev mode. Otherwise, just keep on
 	truckin'. This is mainly to catch none-critical errors, for example refactor
-	leftovers that should be be removed."""
+	leftovers that should be be removed.
+
+	To make errors raise an eception, set ``qdebug.config.DIE_ON_RAISE_HELL=True``
+	or call with ``force=True``.
+	"""
 	if config.DIE_ON_RAISE_HELL or force:
 		if exception_class is None:
-			exception_class = DebugError
+			class HellRaiser(Exception):
+				pass
+			exception_class = HellRaiser
 		raise exception_class(message)
 	else:
 		if config.REPORT_RAISED_HELL:
 			global _raise_hell_logger
-			if _raise_hell_logger is None:
-				_raise_hell_logger = loggers.getLogger('qshot.RAISE_HELL')
-			_raise_hell_logger._log(loggers.error, 'Debug error: '+message, None)
-			errlogger = qde()
-			errlogger.report_message('Warning: '+message, level='warning')
+			if _raise_hell_reporter is None:
+				_raise_hell_reporter = reporter.Reporter()
+			_raise_hell_reporter.report_message('raised hell: %s' % message, level='warning')
 
 		if echo:
+			_log.warn('Debug error: '+message)
 			print('Debug error: '+message)
 
-def reraise_exception(err):
+def raise_exception(err):
 	"""
 	Re-raise an exception with the original message and traceback.
 
-	This is equivalent to writing this in Python 2.7: ::
+	This is equivalent to ``raise type(err), err, sys.exc_info()[2]` `in Python 2.7: ::
 
 	    try:
 		    # Do something that creates an exception
-	        do_something_wrong()
+	        str('There is' + 1 + 'mistake here')
 	    except Exception ass err:
 		    # First handle the error
 			my_error_handling()
 			# Then re-raise the original exception
-	        raise type(err), err, sys.exc_info()[2]
+			raise_exception(err)
 	"""
 	raise type(err), err, sys.exc_info()[2]
