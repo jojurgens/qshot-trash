@@ -289,8 +289,8 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		header._setupRestartWarning(self)
 
 		if qshot.database_config.sqlite:
-			msg = ('QShot is running in demo mode . Data will not be visible'
-				   ' in normal Qshot, so go crazy and test things!')
+			msg = ('QShot is running in demo mode. Changes will not be'
+				   ' visible in standard Qshot, so go crazy and test things!')
 			if qshot.database_config._sqlite_path:
 				msg += ('\nData is saved to %s. Remove this file to reset the demo to default'
 				        % qshot.database_config._sqlite_path)
@@ -300,12 +300,11 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 			QtGui.QMessageBox.warning(self, 'Demo Warning', msg)
 
 		if ARSE.database:
-			msg = ('QShot is running with a test database. Data will not be visible'
-				   ' in normal Qshot, so go crazy and break things!'
+			msg = ('QShot is running with a test database. Changes will not be'
+				   ' visible in standard Qshot, so go crazy and break things!'
 				   '\nKeep in mind that data may be restored to default at any moment,'
 				   ' and can not be exported to normal QShot, so this is for testing only.')
 			QtGui.QMessageBox.warning(self, 'Testy Database Warning', msg)
-
 
 	def setWindowTitle(self, title=''):
 		if not title:
@@ -319,10 +318,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 
 		if os.getenv('WINGDB_ACTIVE'):
 			title += ' (wing)'
-		if qshot._LOCATION=='kristiansand':
-			title += ' (Kristiansand)'
 		QtGui.QMainWindow.setWindowTitle(self, title)
-
 
 	def restart(self):
 		self._log.debug('')
@@ -789,8 +785,6 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		if QtGui.QApplication.mouseButtons():
 			return
 		player = getattr(self, 'quickPlayDialog', None)
-		#if not player and not force:
-		#	return
 		if player and player.isVisible() and player.settings['auto_load']:
 			player.close()
 			return

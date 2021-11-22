@@ -425,15 +425,14 @@ class PythonTabWidget(QtGui.QTabWidget):
             # Ctrl+T to add a new tab
             if event.key() == QtCore.Qt.Key_T:
                 self.add_tab()
-                return True
             # Ctrl+Shift+[ or Ctrl+Shift+] to navigate tabs
-            if QtCore.Qt.ShiftModifier & event.modifiers():
+            elif QtCore.Qt.ShiftModifier & event.modifiers():
                 if event.key() in [QtCore.Qt.Key_BracketLeft]:
                     self.goto_tab(-1)
                 elif event.key() in [QtCore.Qt.Key_BracketRight]:
                     self.goto_tab(1)
 
-        return False
+        #return False
 
     def remove_tab(self, index):
         """

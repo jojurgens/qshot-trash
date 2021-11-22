@@ -24,20 +24,8 @@ elif sys.version_info.major == 3:
     from html import escape as escape
 
 from .qt_importer import QtCore, QtGui
-
-try:
-    import sgtk
-except ImportError:
-    sgtk = None
-
-try:
-    from tank_vendor import six
-except ImportError:
-    try:
-        import six
-    except ImportError:
-        six = None
-
+sgtk = None
+import six
 from .util import colorize
 
 

@@ -1,4 +1,8 @@
-from  qshot.qgrid.delegates.delegates_base import *
+import qshot
+if qshot._QGRID==2:
+	from  qshot.qgrid2.delegates.delegates_base import *
+else:
+	from  qshot.qgrid3.delegates.delegates_base import *
 
 if 1:
 	def getColors2019(self, painter, option, index, columnConfig,
