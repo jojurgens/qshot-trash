@@ -1,7 +1,7 @@
 from __future__ import print_function
 import qshot
 from qshot.programs.rv import _AudioPath, _AudioOffset, _SourcePath, _FrameNumber
-from qshot35.projectpaths.fix_paths import join_projectdir
+from qshot.projectpaths.fix_paths import join_projectdir
 import qshot.projectpaths.version_path as vpath
 
 

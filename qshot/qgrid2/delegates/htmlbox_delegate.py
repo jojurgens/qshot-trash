@@ -167,7 +167,7 @@ class HtmlBoxDelegate(delegates_filmstrip_load.ThumbnailBaseClass):
 		if not doc:
 			doc = QtGui.QTextDocument(self)
 
-		import delegates_scratch as scratch
+		from . import delegates_scratch as scratch
 		html, data = scratch.getCardHtml(self, rowSourceData, doc)
 
 		doc.setTextWidth(textWidth)

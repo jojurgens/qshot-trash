@@ -28,7 +28,7 @@ from qshot.qt import QtCore, QtGui, Qt, QT_VERSION
 LOG = loggers.getLogger(__name__)
 
 _extra_debug_buttons = False #qshot.USERNAME in ('jo', 'jo.jurgens') or 'dev' in __file__
-_extra_debug_buttons2 = 'dev' in __file__
+_extra_debug_buttons2 = False
 _OPTIONS = {
     'button_duplicate':  _extra_debug_buttons2,
     'button_logwindow':  _extra_debug_buttons2,

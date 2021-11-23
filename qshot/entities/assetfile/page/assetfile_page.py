@@ -150,7 +150,7 @@ class Page(entity_page.EntityPage):
 			return
 
 		if prp_hacks.is_unc_path(dropped[0]):
-			self.show_error((r"Can't use UNC paths (\\qfile02, etc). "
+			self.app18.gui((r"Can't use UNC paths (\\qfile02, etc). "
 			                 "Only drive letter paths (C:, N:, etc) allowed"), 'Error')
 			return
 		link_type = self.get_filters('receivedDrop').get('link_type')
@@ -164,7 +164,7 @@ class Page(entity_page.EntityPage):
 			            'to know what entity to add it to.\n\n'
 			            'Please go to the Asset or Task page and add %s to\n'
 			            'the item they should belong to') % (things,things)
-			self.show_error(message, 'Error')
+			self.app18.gui(message, 'Error')
 			return
 
 		if (not self._parentEntities or len(self._parentEntities) != 1)\
