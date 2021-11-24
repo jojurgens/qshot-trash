@@ -35,22 +35,6 @@ RESULT_CODES = {
          'on the source or destination directories. ')
 }
 
-"""
-    RoboCopy Exit Codes:
-
-    *  1     One or more files were copied successfully (that is, new files have arrived).
-    *  2     Some Extra files or directories were detected. No files were copied
-             Examine the output log for details.
-    *  4     Some Mismatched files or directories were detected.
-             Examine the output log. Some housekeeping may be needed.
-    *  8     Some files or directories could not be copied
-             (copy errors occurred and the retry limit was exceeded).
-             Check these errors further.
-    * 16     Serious error. Robocopy did not copy any files.
-             Either a usage error or an error due to insufficient access privileges
-             on the source or destination directories.
-"""
-
 
 def purge_version(action, entity):
 	tm = time.time()
@@ -92,23 +76,15 @@ def purge_version(action, entity):
 		elif action == 'move':
 			raise NotImplemented('move')
 		else:
-			# Such shitty code 2
-			if 'output' in source:
-				dest = source.replace('output\\render', 'output\\render_purged')\
-				             .replace('output\\preview', 'output\\preview_purged')
-			else:
-				move_from = ('output', 'asset', 'footage')
-				if not any([x in source for x in move_from]):
-					raise NotImplementedError('Unsupported folder: %s' % source)
-				dest = source
-				for f in ('output', 'asset', 'footage'):
-					dest = dest.replace(f, 'purgatory/'+f)
+			move_from = ('output', 'asset', 'footage')
+			if not any([x in source for x in move_from]):
+				raise NotImplementedError('Unsupported folder: %s' % source)
 
-		##if 'purgatory' in source:
-		##	# Guess this has already been purged, unless we're moving OUT of QArchive
-		##	if version.status != 'purged':
-		##		print(version)
-		##		version
+			if 'feature' in path_root:
+				dest = r'\\qfile01\storage\purgatory\%s\feature' % version['projectname']
+			else:
+				dest = r'\\qfile01\storage\purgatory\%s' % version['projectname']
+			dest += '\\' + path_base
 
 	sourcedir = Path(source).parent.normpath().bslash
 	destdir = Path(dest).parent.normpath().bslash
@@ -180,8 +156,6 @@ def purge_version(action, entity):
 	##print('RESULT: %i - %s' % (go, RESULT_CODES.get(go, '?')))
 	# --------------------------------------------------------------------------
 
-##	username = USERNAME
-##	hostname = socket.gethostname()
 	tm = round(time.time()-tm, 3)
 	result_text = RESULT_CODES.get(go, '?')
 
@@ -211,7 +185,7 @@ def purge_version(action, entity):
                          text = text,
                          data = {'sourcedir': str(sourcedir),
                                  'destdir': str(destdir),
-                                 'files': [f.name for f in files],
+                                 'filecount': len(files),
                                  'version_id': int(entity.id),
                                  'qshot_version': qshot_version,
                                  'result_code': go})
@@ -223,10 +197,6 @@ def purge_version(action, entity):
 	activity.add_to_session()
 
 	if ASS:
-		##tags = [x for x in version.tagstr.split(c.TAG_SEPARATOR) if x and x not in ('Ass Purged', 'Ass Deleted')]
-		##if 'Ass Purged' not in tags:
-		##	tags.append('Ass Purged')
-		##	version.tagstr = c.TAG_SEPARATOR.join(tags)
 		set_ass_tag('Ass Purged', version)
 	else:
 		if action=='move':
@@ -237,10 +207,10 @@ def purge_version(action, entity):
 		version.path_base = dest
 
 	version.commit()
-	activity.commit()
 
 def set_ass_tag(what, version):
-	tags = [x for x in version.tagstr.split(c.TAG_SEPARATOR) if x and x not in ('Ass Purged', 'Ass Deleted')]
+	tags = [x for x in version.tagstr.split(c.TAG_SEPARATOR)
+			if x and x not in ('Ass Purged', 'Ass Deleted')]
 	if what=='Missing 2':
 		tags = [x for x in tags if x not in ('Missing', 'Missing 2')]
 
