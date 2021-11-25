@@ -811,6 +811,5 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 		return QtCore.QSize(1, self._groupRow_height)
 
 	def _debug_info(self, detailed=True):
-		errlog = self.parent()._debug_info()
-		return errlog
+		return self.parent()._debug_info()
 

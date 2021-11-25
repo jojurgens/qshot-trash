@@ -1479,7 +1479,7 @@ def extract_more_debug_data(data): # jj
         if hasattr(value, '_debug_info'):
             try:
                 extra = value._debug_info()
-                print('Add _debug_info: %s' % extra)
+                ##print('Add _debug_info: %s' % extra)
                 data.update(extra)
             except Exception as err:
                 data['#_debug_info ERROR'] = err

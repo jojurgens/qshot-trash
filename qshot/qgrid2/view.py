@@ -1287,6 +1287,14 @@ class _ViewBase(_DragDropMixin):
 		self._popupMessage.updatePosition(pos)
 		return self._popupMessage
 
+
+	def _debug_info(self):
+		# Cheap hack: Try to grab some debug info from the parent page. This
+		# is added to RollBar error reports, so we can tell which page/grid the
+		# error originates from
+		data = self.CONTROLLER.parent().page._debug_info()
+		return data
+
 _DOUBLE_HEADER = 1
 class _TreeViewHeader(QtGui.QHeaderView):
 	signal_clickedSection = QtCore.pyqtSignal(int, str)

@@ -1216,14 +1216,18 @@ class EntityPage(object):
 		return app
 
 	def _debug_info(self, detailed=True):
-		errlog = {'# pageType':    self.page_type,
-				  '# projectname': self.projectname,
-				  '# is_subtab':   self.GUI.isSubTab(),
-				  '# is_subtab':   self.GUI.isFormTab()}
+		errlog = {
+		    '# pageType':    self.page_type,
+		    '# projectname': self.projectname,
+		    '# is_subtab':   self.GUI.isSubTab(),
+		    '# is_subtab':   self.GUI.isFormTab()}
 		if detailed:
-			errlog.update({'# current_filters': self.pageGrid.LOADER._currentFilters,
-						   '# entitylist': [x.get('ID') for x in self.pageGrid.ENTITY_LIST2],
-						   '# selected': [x['id'] for x in self._pageSelectedEntities()]})
+			errlog.update({
+			    '# current_filters': self.pageGrid.LOADER._currentFilters,
+			    '# entities': [(int(x['id']), x['code'])
+			                   for x in self.pageGrid.ENTITY_LIST2][:30],
+			    '# selected': [(int(x['id']), x['code'])
+			                   for x in self._pageSelectedEntities()][:30]})
 		return errlog
 
 
