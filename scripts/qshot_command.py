@@ -19,32 +19,9 @@ ROOT = dirname(dirname(__file__))+'\\'
 BETA = 'C:\\qvisten_pipeline\\qshot_testing\\qshot-3\\'
 
 COMMANDS = {
-    'gui':     normpath(joinpath(qs.SYS_PATH['qshot'],  "qshot_main.pyw")),
-    'qshot2':  normpath(joinpath(qs.SYS_PATH['qshot2'], "qshot_main.pyw")),
     'qshot':   normpath(joinpath(qs.SYS_PATH['qshot'],  "qshot_main.pyw")),
-    'qshot3':  normpath(joinpath(qs.SYS_PATH['qshot'],  "qshot_main.pyw")),
-    #'dev':     r"C:\qvisten_pipeline\qshot_testing\qshot-3\qshot_main.pyw",
-    #'loader':  BETA + r"qshot_loader.pyw",
-    #'config':  BETA + r"qshot_config.pyw",
-    #'status':  ROOT + r"qshot\apps\task_status.pyw",
-	'logview': normpath(joinpath(qs.SYS_PATH['logview'],  "/logview.pyw")),
-	'qlaunch': normpath(joinpath(qs.SYS_PATH['qtray'],  "start_qlaunch.pyw")),
-	'qtray': normpath(joinpath(qs.SYS_PATH['qtray'],  "start_qtray.pyw")),
-	'qtraybeta': normpath(joinpath(qs.SYS_PATH['qtray']+'-dev',  "start_qtray.pyw")),
-    #'qtake':   ROOT + r"qshot\programs\dragon\create_take_gui.pyw",
-    #'qsend':   r"S:\pipeline\qscripts\qscripts_current\qscripts\packages\qsend\QSend.exe",
-
-    #'create_project': 'S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qproject/qproject_current/qproject/qproject_gui.pyw',
-
-
-    #'qwiki':      'http://qwiki',
-    #'qmon':       'http://qmon.qvisten.no/zabbix/',
-    #'licenses':   'http://leechers/index.php',
-    #'install':    'http://install/',
-    'shotgun':    'https://electricputty.shotgunstudio.com',
-	'jira': 'https://qvisten.atlassian.net/secure/BrowseProjects.jspa',
-	'confluence': 'https://qvisten.atlassian.net/wiki/spaces/QP/pages/5308421/PRODUCTION',
-
+    'status':  ROOT + r"qshot\apps\task_status.pyw",
+	'logview': normpath(joinpath(qs.SYS_PATH['logview'],  "/logview.pyw"))
 }
 for cmd in COMMANDS.values():
 	if cmd.endswith('.py') or cmd.endswith('.pyw'):
