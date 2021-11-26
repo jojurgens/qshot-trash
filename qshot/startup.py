@@ -399,6 +399,10 @@ def create_demo_project(name='demo_project'):
 	#	project.add_to_session(commit=True)
 
 	code = name.replace(' ', '_').lower()
+	existing_project = m.Project.find(m.Project.code==code)
+	if existing_project:
+		return existing_project[0]
+
 	if not m.Project.find(m.Project.code==code):
 		sys.path.append(qshot.PACKAGE_ROOT + '\\tests')
 		import _setup_testdata

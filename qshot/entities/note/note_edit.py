@@ -292,7 +292,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			else:
 				state = 'no_entity'
 
-		if state == 'read_note':
+		if state == 'read_note' and self._note_values:
 			hide_attached_files = self._note_values.get('attached_files') in (None, [])
 		else:
 			hide_attached_files = True

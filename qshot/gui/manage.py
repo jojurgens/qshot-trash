@@ -8,11 +8,6 @@ if __name__=='__main__':
 
 	import _qshot_bootstrap
 	parser = _qshot_bootstrap.global_argparse(name='Qshot', experimental=True)
-	gr = parser.add_argument_group('Main gui')
-	gr.add_argument('-fuckproject', default='')
-	gr.add_argument('-fuckpage', default='')
-	gr.add_argument('-fuckentity', default='')
-	gr.add_argument('-NAMESPACE', default='manage')
 	ARSE = parser.parse_args()
 
 	from _init_qt import _show_splashscreen
@@ -30,6 +25,9 @@ import qshot.qt
 import main
 import misc
 
+if ARSE.create_demo_project:
+	import qshot.startup
+	qshot.startup.create_demo_project()
 
 def launch(parent=None, splashscreen=None, show=True, project='', errorlogger=''):
 	qshot.qt._patch_qsettings()

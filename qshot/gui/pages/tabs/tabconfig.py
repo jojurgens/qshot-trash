@@ -34,8 +34,6 @@ class TabConfig(splitTabManager.SplitTabManager):
 		# FileBrowser
 		if pconf.subtabs_explorer:
 			self.addExplorerTab(TABS)
-		else:
-			assert not pconf.subtabs_explorer
 
 		##if qshot.DEBUGMODE and pageType=='Asset' and qshot.DEBUGMODE and 'deploy' in __file__.lower():
 		##	self._addQload()
@@ -92,27 +90,18 @@ class TabConfig(splitTabManager.SplitTabManager):
 
 
 	def addExplorerTab(self, TABS):
-			if self._pageType=='Render':
-				className = 'qshot.entities.render.page.render_explorer_panel.RenderExplorerPanel'
-			else:
-				className = 'qshot.gui.explorer.explorer_tab.ExploreTab'
-##				#import qshot.entities.render.page.render_explorer_panel as ex
-##				#self.tabs['Explore'] = ex.RenderExplorerPanel(self, self.config_page)
-##				TABS.append([TABNAMES.explore,
-##							 {'class': 'qshot.entities.render.page.render_explorer_panel.RenderExplorerPanel',
-##							  'trf_pageType': TABNAMES.explore,
-##							  'code': TABNAMES.explore,
-##							  'title': 'File Browser',
-##							  'icon': ima.icon2('fa.folder'),
-##							  'trf_hello': '322ras'}])
-##			else:
-			TABS.append([TABNAMES.explore,
-						 {'class': className,
-						  'trf_pageType': TABNAMES.explore,
-						  'code': TABNAMES.explore,
-						  'title': 'File Browser',
-						  'icon': ima.icon2('fa.folder'),
-						  'trf_hello': '322ras'}])
+		if self._pageType=='Render':
+			className = 'qshot.entities.render.page.render_explorer_panel.RenderExplorerPanel'
+		else:
+			className = 'qshot.gui.explorer.explorer_tab.ExploreTab'
+
+		TABS.append([TABNAMES.explore,
+					 {'class': className,
+					  'trf_pageType': TABNAMES.explore,
+					  'code': TABNAMES.explore,
+					  'title': 'File Browser',
+					  'icon': ima.icon2('fa.folder'),
+					  'trf_hello': '322ras'}])
 
 	def _addQload(self):
 		self.tabs['bottom'].append(['qload',

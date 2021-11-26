@@ -6,7 +6,7 @@ import os, sys, socket, time, datetime, argparse as _argparse
 #   old: 2.7.10b , maya: 3.0-Maya-beta18e
 #   qdebug: 1.1.0, qpath: 0.9.1, qtemplates: 0.9.4, qtray: 3.0.13
 
-__version__ = '3.6.1-beta1'
+__version__ = '3.6.1-beta2'
 __detailed_version__ = __version__ # backwards compatibility hack
 __doc_version__ = '3.0-beta52a'
 
@@ -20,7 +20,7 @@ __started__ = None
 def global_argparse(groups='all', parse=False, name='', experimental=False):
 	"""
 	A standardized arg parser with default Qshot arguments that can be reused
-	and epanded on by other scripts.::
+	and expanded on by other scripts.::
 
 	   >>> parser = _qshot_bootstrap.global_argparse()
 	   >>> parser.add_argument('foo')

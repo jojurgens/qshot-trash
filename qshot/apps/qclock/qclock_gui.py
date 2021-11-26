@@ -31,7 +31,6 @@ import qshot.lib.debug
 
 from .ui import header_ui, summary_ui
 
-qshot.QCLOCK_HACK = True
 SHOW_OTHER_TASKS = True
 SEPARATE_HEADER_CLASS = False
 HIDE_QSHOT_TASKS = False #'dev' in __file__ # testing something
@@ -508,7 +507,6 @@ class SummaryWidget(QtGui.QWidget):
 
 def show(filters=None, parent=None, standalone=True, splashscreen=None):
 	from qshot.core.application import Application
-	#qshot.startup.create_demo_project()
 	if standalone:
 		app = Application(errorlogger='',  # rollbar
 						  id_2018=('qclock', '1.0'))

@@ -1,11 +1,6 @@
 import os, sys, time
 _total_time = time.time()
 
-##if __name__=='__main__':
-##	# -sqlite -create_demo_project -sqlite_file C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qclock.db
-##	sys.argv = [sys.argv[0], '-sqlite', '-create_demo_project',
-##				'-sqlite_file', 'C:\\qvisten_pipeline\\QSHOT_DEPLOY-DEV\\qshot-dev\\qclock.db']
-
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.gui.pages.entity_page as entity_page
 import qshot.gui.pages.playback

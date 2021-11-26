@@ -13,7 +13,10 @@ def open_dir(app, window, page, entities, selected_task_step=''): # app/gui depe
 
 	entity_type = api.get_entity_type(entities)
 	if entity_type=='Version':
-		qshot.RAISE_HELL('This is just soooo deprecated')
+		#qshot.RAISE_HELL('This is just soooo deprecated')
+		# this gets used by version page's toolbar opendir.it should use something else
+		pass
+
 	paths = []
 
 	if entity_type in ('Shot', 'Version','Cut'):

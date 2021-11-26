@@ -1462,8 +1462,6 @@ class Task(_b.EntityBase, DeclarativeBase,
 		self.asset_type = value.type if value else ''
 		return value
 
-assert qshot.QCLOCK_HACK
-
 class TaskWork(_b.EntityBase, DeclarativeBase,
 			   _b.ProjectLink_mixin,
 			   _b.Thumbnail_mixin):
