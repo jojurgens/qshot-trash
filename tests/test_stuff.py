@@ -11,13 +11,15 @@ os.environ['QSHOT_SQLITE'] = 'True'
 os.environ['RUNNING_UNITTEST'] = 'True'
 
 import unittest
+from qshot import startup as st
 import qshot.sql.model_sqlite as m
+import qshot.sql.helpers as sqh
 
 class test_stuff(unittest.TestCase):
 
-	def test_context(self):
-		import qshot.context
-		qshot.context._test()
+	#def test_context(self):
+	#	import qshot.context
+	#	qshot.context._test()
 
 	def test_timecode(self):
 		import qshot.lib.edl.timecode as tc
@@ -33,17 +35,56 @@ class test_stuff(unittest.TestCase):
 		import qshot.config.dbconfig
 		qshot.config.dbconfig._test()
 
+class TestLoggedInUser(unittest.TestCase):
 
-from qshot import api
-import qshot.lib.helpers as h
-globs = [x for x in dir(api) if not x.startswith('_')]
-print h.wordwrap(' '.join(globs))
-##	for x in dir(all):
-##		print x
-##	import sys
-##	print sys.argv
-##
-##	print find(*sys.argv[1:])
+	def setUp(self):
+		#SESSION['session'] = m.set_sqlite_session()
+		m.set_sqlite_session()
+		sqh.replace_sessions()
+		#st.LoggedInUser.clear()
+		st.LoggedInUser.clear()
+		self.username = os.getenv('USERNAME', os.getenv('USER'))
+
+	def test_auto_setting_user(self):
+		# no user set initially
+		assert not hasattr(st.LoggedInUser, 'USER')
+
+		# Create a random entity. The user will be fetched and set on
+		# LoggedInUser automatically
+		m.Project('hello')
+		assert st.LoggedInUser._USER.login == 'Demo User'
+
+	def test_auto_set_user_from_login(self):
+		# Create a user with the current login
+		assert not hasattr(st.LoggedInUser, 'USER')
+
+		# User is set automatically when LoggedInUser.user property method is called
+		assert st.LoggedInUser.user.login == 'Demo User'
+
+		# Create a user with the same login name as the username in current os session
+		user = m.User(code=self.username, login=self.username)
+		user.add_to_session(True)
+		st.LoggedInUser.clear()
+
+		st.LoggedInUser._USERNAME = self.username
+		assert st.LoggedInUser._USER is None
+		assert st.LoggedInUser.user is user # property method
+		assert st.LoggedInUser._USER is user
+
+	def test_auto_set_user_from_email(self):
+		user = m.User(code=self.username, login='XXX', email=self.username+'@qvisten.no')
+		user.add_to_session(True)
+		st.LoggedInUser.clear()
+		assert st.LoggedInUser._USER is None
+		assert st.LoggedInUser.user is user
+
+	def test_set_user(self):
+		from qshot import startup as st
+		user = m.User(code='bobby.bang', login='foo', email='bobby@bang.se')
+		user.add_to_session(True)
+		st.LoggedInUser.set_user(user)
+		assert st.LoggedInUser._USER is user
+		assert st.LoggedInUser.user is user
 
 if __name__=='__main__':
 	unittest.main(verbosity=2)

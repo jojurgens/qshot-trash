@@ -41,9 +41,8 @@ def _maya_startup(maya_mel):
 # ------------------------------------------------------------------------------
 
 class LoggedInUser(object):
-	FAEN_I_HELVETE = True
 	if _qshot_bootstrap.HOSTNAME=='adnoctum':
-		_USERNAME = 'eva'
+		_USERNAME = 'eva' # qvisten hack
 	else:
 		_USERNAME = _qshot_bootstrap.USERNAME
 	_USER = None
@@ -61,9 +60,13 @@ class LoggedInUser(object):
 			# Do not precommit this query - User may be fetched by an SqlAlchemy
 			# event in the middle of another commit!
 			users = User.find(User.login==cls._USERNAME, precommit=False)
-			if len(users)==1:
-				cls._set_user_properties(users[0])
+			if not users:
+				# Once more, with feeling
+				users = User.find(User.email==cls._USERNAME+'@qvisten.no',
+				                  precommit=False)
 
+			if len(users)==1:
+				return cls._set_user_properties(users[0])
 			else:
 				users = User.find(User.shortname=='Unknown User',
 				                  precommit=False)
@@ -83,8 +86,9 @@ class LoggedInUser(object):
 						default_user = create_default_user(name='qshot')
 						return cls._set_user_properties(default_user)
 		return cls._USER
-	_get_user = classmethod(_get_user)
+	_get_user = classmethod(_get_user) # huh, why not just @classmethod?
 
+	# @classmethod - really, what's wrong with this
 	def _set_user_properties(cls, user):
 		from qshot.core.support import _entity_hash
 		cls._USER = user
@@ -124,11 +128,13 @@ class LoggedInUser(object):
 
 	@classmethod
 	def set_user(cls, user):
+		cls.clear()
 		cls._USER = None
 		if isinstance(user, basestring):
 			cls._USERNAME = user
 		else:
 			cls._USERNAME = user['login']
+			cls._USER = user
 		return cls._get_user()
 
 	@classmethod
@@ -137,6 +143,23 @@ class LoggedInUser(object):
 		# an expired session. Though seriously, why would we need cls._USER to
 		# be an SqlAlchemy instance?
 		cls._USER = None
+		if hasattr(cls, '_userdata'):
+			del cls._userdata, cls._userhash
+
+	@classmethod
+	def _refetch_from_db(cls):
+		"""Fetch SqlAlchemy record for currently logged in user"""
+		# The _USER property on this class is an SqlAlchemy instance, which causes
+		# some problems every now and then when session is replaced and the user
+		# record belongs to a closed session. There are ways to deal with this,
+		# but really, this ought to just be boring dict data in any case. So we
+		# will gradually switch to using _userdata dict everywhere and then just
+		# fetch the user from db when we need it
+		usr = User.find_one(User.id==cls.id, precommit=False)
+		cls._set_user_properties(cls)
+		return usr
+	db = _ClassProperty(_refetch_from_db, None)
+
 
 
 def create_default_user(name='unittest-user', commit=False):
