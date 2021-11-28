@@ -191,12 +191,11 @@ def _standalone(filepath, parent=None, config_global=None):
 		config_global = GuiConfig(parent, app)
 
 	page = Page(parent, app,
-                #app_id = ('qScripts', 'PublishEventPage'),
-                project = _default_projects['no_project'],
-                projectname = _default_projects['no_project']['code'],
-                config_global = config_global)
+                project = _default_projects['NO_PROJECT'],
+				objectName2018 = 'SnapshotHistoryStandalone'
+				)
 	page.buildPage()
-	page.pageGrid.LOADER._afterLoad(files)
+	page.pageGrid.LOADER.fillGrid(files)
 	app.window = page.widget
 	app.gui.apply_dark_scheme()
 	app.window.resize(500, 700)

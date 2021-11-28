@@ -3,6 +3,8 @@ import os, sys, time
 from os.path import dirname, normpath, join as joinpath
 print(sys.argv)
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
+
 try:
 	import qshot_deploy as qs
 except ImportError:
@@ -16,7 +18,7 @@ except ImportError:
 	sys.path.pop(0)
 
 ROOT = dirname(dirname(__file__))+'\\'
-BETA = 'C:\\qvisten_pipeline\\qshot_testing\\qshot-3\\'
+sys.path.insert(0, ROOT)
 
 COMMANDS = {
     'qshot':   normpath(joinpath(qs.SYS_PATH['qshot'],  "qshot_main.pyw")),
@@ -27,16 +29,6 @@ for cmd in COMMANDS.values():
 	if cmd.endswith('.py') or cmd.endswith('.pyw'):
 		if not os.path.exists(cmd):
 			print('Missing %s' % cmd)
-
-# kill specific processes
-"""
-import wmi
-c = wmi.WMI ()
-for process in c.Win32_Process ():
-	cmd = process.CommandLine
-	if 'qvisten_pipeline' in str(cmd):
-		print cmd
-"""
 
 def command_help(arg_error=False):
 	if not arg_error and sys.argv[1] not in ('help','h', '-h','-help','--h','--help', '?'):
@@ -59,15 +51,25 @@ def command_help(arg_error=False):
 	print('-'*80)
 	return False
 
+
+def _bootstrap_qload():
+	import _qshot_bootstrap
+	if _qshot_bootstrap._PACKAGES_DIR not in sys.path:
+		sys.path.append(_qshot_bootstrap._PACKAGES_DIR)
+	if qs.SYS_PATH['qpath'] not in sys.path:
+		sys.path.append(qs.SYS_PATH['qpath'])
+
 def snapshot():
-	sys.path.insert(0, r'C:\qvisten_pipeline\qshot_testing\qshot_3_0_pyside2')
+	_bootstrap_qload()
 	import qsnap.snapshot as snapshot
 	snapshot.main(sys.argv[2])
 
-def snapshot_history(path):
-	sys.path.insert(0, r'C:\qvisten_pipeline\qshot_testing\qshot_3_0_pyside2')
-	import _qshot_bootstrap
-	splash = _qshot_bootstrap._show_splashscreen(r"C:\qvisten_pipeline\qshot\splashscreens\qload_snapshot.jpg")
+def snapshot_history(path=''):
+	import _qt_init
+	_bootstrap_qload()
+	splash = _init_qt._show_splashscreen("snapshot_history.png")
+	if _qshot_bootstrap._PACKAGES_DIR not in sys.path:
+		sys.path.append(_qshot_bootstrap._PACKAGES_DIR)
 	import qload.gui.publishevents_panel as panel
 	path = path or sys.argv[2]
 	panel.standalone(path, splashscreen=splash[1])
