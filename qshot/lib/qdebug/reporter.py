@@ -166,8 +166,10 @@ class Reporter(object):
 				from studio import __version__ as studio_version
 			except ImportError:
 				__version__ = 'NA'
-			data = {'maya_scene': p.sceneName(),
-					'qscripts_version': qscripts_version}
+			extra_data.update({
+			    'maya_scene': p.sceneName(),
+			    'qscripts_version': __version__
+			})
 		##import qshot
 		##env = qshot.get_environment()
 		##extra_data = dict((k,env[k]) for k in ('qshot_version', 'username',
