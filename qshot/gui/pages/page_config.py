@@ -3,13 +3,18 @@ import qshot
 import qshot.config
 import qshot.gui.pages.page_config
 
-has_sidebar = 'Task Shot Asset Cut Movie Note Playlist Project Take Version Sequence'.split(' ')
+_projects_with_takes = [
+	'solan', 'solan2', 'solan3', 'knerten4', 'knerten5', 'kardemommeby',
+	'hakkebakke_pilot', 'hakkebakke', 'goretex_lucywalker',
+	'hakkebakke_purgatory', 'solan3_purgatory']
+
+has_sidebar = 'Task Shot Asset Cut Movie Note Playlist Project Take Version Sequence Element'.split(' ')
 
 has_subtabs = ('Task Shot Asset Assetfile Computer Movie Note Playlist Slate Render User'
-			   ' Project PublishFile Sequence Task Version SmUnitSetup SmLightSetup').split(' ')
+			   ' Project PublishFile Sequence Task Version SmUnitSetup SmLightSetup Element').split(' ')
 
 has_notes = ['Asset', 'Sequence', 'Shot', 'Take', 'Version',
-			 'Task', 'Note', 'Assetfile', 'Slate', 'Render']
+			 'Task', 'Note', 'Assetfile', 'Slate', 'Render', 'Element']
 
 auto_load = ('Asset Computer Config Note Project PublishEvent Candidate'
 			 ' PublishFile Render Sequence Task User'
@@ -30,8 +35,10 @@ has_retire      = ['Asset', 'Shot', 'Version', 'Task', 'Take', 'TaskWork', 'Sequ
 ##	menu_retire.append('Sequence')
 has_editMenu    = ['Shot']
 
-grid_enableDrag = ['Asset', 'Assetfile', 'Version', 'Shot', 'Note', 'Movie', 'PublishFile', 'Take', 'Slate']
-grid_acceptDrop = ['Asset', 'Assetfile', 'Sequence','Shot', 'Movie', 'Project', 'PublishFile', 'User', 'Slate']
+grid_enableDrag = ['Asset', 'Assetfile', 'Version', 'Shot', 'Note', 'Movie',
+				   'PublishFile', 'Take', 'Slate', 'Element']
+grid_acceptDrop = ['Asset', 'Assetfile', 'Sequence','Shot', 'Movie', 'Project',
+				   'PublishFile', 'User', 'Slate', 'Element']
 grid_acceptEntityDrop = {
 	# What kind of entity types can be dropped into various pages
 	'Slate': ['Shot', 'Sequence', 'Slate'],
@@ -55,15 +62,15 @@ grid_thumbnailRatio = {
 }
 
 subtabs_explorer = ('Project', 'Asset', 'Sequence',  'Shot', 'Task', 'Take',
-					'Movie', 'Version', 'Slate', 'Assetfile', 'Render')
+					'Movie', 'Version', 'Slate', 'Assetfile', 'Render', 'Element')
 subtabs_versions = ('Shot', 'Task', 'Take', 'Movie')
 subtabs_gallery  = ('Project', 'Asset', 'Sequence', 'Task', 'Shot', 'Assetfile',
-					'Slate', 'SmUnitSetup', 'SmLightSetup')
+					'Slate', 'SmUnitSetup', 'SmLightSetup', 'Element')
 subtabs_tasks    = ('Asset','Shot', 'Take', 'Version', 'Movie', 'Assetfile',
-					'Task', 'Sequence', 'User')
-subtabs_linked_asset_shot = ('Asset', 'Shot')
+					'Task', 'Sequence', 'User', 'Element')
+subtabs_linked_asset_shot = ('Asset', 'Shot', 'Element')
 subtabs_info     = ('Shot', 'Asset', 'Sequence', 'Version', 'Task',
-					'Movie', 'Slate', 'TaskWork')
+					'Movie', 'Slate', 'TaskWork', 'Element')
 if qshot.USERNAME in qshot.config._GDPR:
 	subtabs_work     = ('Asset', 'Sequence', 'User', 'Task')
 else:

@@ -446,6 +446,14 @@ class Assetfile(_b.EntityBase, DeclarativeBase,
 	data           = sq.Column(sq.PickleType)
 	show_in_project_gallery = sq.Column(sq.Boolean, default=0)
 	tagstr         = sq.Column(sq.Unicode(512), default=u'')
+	##
+	##	element = sq.orm.relationship('Element',
+	##								  backref='gallery_files',
+	##								  primaryjoin='Assetfile.element_id==Element.id',
+	##								  lazy=True)
+	##	element_id = sq.Column(sq.Integer, sq.ForeignKey('Element.id'))
+	####
+	######	element2, element_id2 = one_to_many_2021('Assetfile', 'Element', 'gallery_files2')
 
 	def extract(self, extract_thumbnails=True):
 		data = super(Assetfile, self).extract(extract_thumbnails)
@@ -473,6 +481,33 @@ class Assetfile(_b.EntityBase, DeclarativeBase,
 		if task:
 			self.task = task[0] # multitask
 		return step
+
+if qshot._ELEMENTS:
+	class Element(_b.EntityBase, DeclarativeBase,
+				  _b.ProjectLink_mixin,
+				  _b.Thumbnail_mixin):
+		__tablename__ = 'Element'
+
+		name = sq.Column(sq.Unicode(256))
+
+		PISSETRYNE  = sq.Column(sq.Unicode(256), default=u'')
+		element_type= sq.Column(sq.Unicode(256), default=u'')
+		subtype     = sq.Column(sq.Unicode(2000), default=u'')
+		tagstr      = sq.Column(sq.Unicode(2000), default=u'')
+		status      = sq.Column(sq.String(16), default='')
+		description = sq.Column(sq.Text)
+		url         = sq.Column(sq.String(256),
+								   doc=('Link to web page.')) # defer
+
+		# code is absolute path to file; path_base is project relative
+		#path_root      = sq.Column(sq.Unicode(256))
+		path_base     = sq.Column(sq.String(256))
+		#master        = sq.Column(sq.Boolean)
+
+		source_in = sq.Column(sq.Integer)
+		source_out= sq.Column(sq.Integer)
+		head      = sq.Column(sq.Integer)
+		tail      = sq.Column(sq.Integer)
 
 # =============================================================================
 
@@ -1364,6 +1399,20 @@ class Task(_b.EntityBase, DeclarativeBase,
 	#duration_str= _DEFERRED(sq.Column(sq.String(32)))
 	_note_count = sq.Column(sq.String(256), nullable=True, info={'no_events': True})
 	_metadata   = sq.Column(sq.VARCHAR(9000), info={'no_events': True})
+
+##	element = sq.orm.relationship('Element',
+##								  backref='tasks',
+##								  primaryjoin='Task.element_id==Element.id',
+##								  lazy=True)
+##	element_id = sq.Column(sq.Integer, sq.ForeignKey('Element.id'))
+
+
+##	element = sq.orm.relationship('Element',
+##								  backref='tasks',
+##								  primaryjoin='Task.element_id==Element.id',
+##								  lazy=True)
+##	element_id = sq.Column(sq.Integer, sq.ForeignKey('Element.id'))
+
 
 	@property
 	def note_count(self):
@@ -2271,6 +2320,143 @@ for i in range(1, 32):
 	##setattr(Qa_hours, 'sheet_day_%i_flag' % i, column)
 del i, column
 
+
+
+ELEMENTS = False
+if ELEMENTS:
+	class Element(_b.EntityBase, DeclarativeBase,
+				  _b.ProjectLink_mixin,
+				  _b.Thumbnail_mixin):
+		__tablename__ = 'Element'
+
+		name = sq.Column(sq.Unicode(256))
+
+		# code is absolute path to file; path_base is project relative
+		path_base     = sq.Column(sq.String(256))
+		#master        = sq.Column(sq.Boolean)
+
+		source_in = sq.Column(sq.Integer)
+		source_out= sq.Column(sq.Integer)
+		head      = sq.Column(sq.Integer)
+		tail      = sq.Column(sq.Integer)
+
+	Assetfile.element = sq.orm.relationship('Element',
+											back_populates=qshot.constants.GALLERY_FILES,
+											primaryjoin='Assetfile.element_id==Element.id',
+											lazy=True)
+	Assetfile.element_id = sq.Column(sq.Integer, sq.ForeignKey('Slate.id'))
+
+	Task.element = sq.orm.relationship('Element',
+									   back_populates='tasks',
+									   primaryjoin='task.element_id==Element.id',
+									   lazy=True)
+	Task.element_id = sq.Column(sq.Integer, sq.ForeignKey('Element.id'))
+
+	sqh.setup_many_to_many(Asset,    Element,    lazy='select')
+	sqh.setup_many_to_many(Sequence, Element,    lazy='select')
+	sqh.setup_many_to_many(Scene,    Element,    lazy='select')
+	sqh.setup_many_to_many(Shot,     Element,    lazy='select')
+	sqh.setup_many_to_many(Note,     Element,    lazy='select')
+	sqh.setup_many_to_many(PublishEvent,Element, lazy='select')
+
+
+if 0:
+	pass
+	# ProjectFile
+
+	"""
+	#link_type       = sq.Column(sq.Unicode(32))
+	#link_code       = sq.Column(sq.Unicode(256),
+    #                            info={'no_events': True},
+    #                            doc = ('Helper column - this uses actual entity names (at the time the'
+    #                                   'connection is made). Should not be used in production'))
+	#published       = sq.Column(sq.Boolean,default=False)
+	version         = sq.Column(sq.Integer)
+	#estep            = sq.Column(sq.String(256))
+	category        = sq.Column(sq.String(64))
+	tagstr          = sq.Column(sq.String(2048))
+	file_name       = sq.Column(sq.Unicode(256))
+	file_created    = sq.Column(sq.DateTime)
+	file_modified   = sq.Column(sq.DateTime)
+	file_exists     = sq.Column(sq.Boolean)
+	file_last_seen  = sq.Column(sq.DateTime)
+	file_size_bytes = sq.Column(sq.BigInteger) # long enough?
+	file_size_mb    = sq.Column(sq.Float, info={'no_events': True})
+	file_ext        = sq.Column(sq.String(16))
+	comments        = sq.Column(sq.String(9999))
+	data            = sq.Column(sq.PickleType, info={'no_events': True})
+	audit           = sq.Column(sq.String(256))
+
+	# children - Downstream PublishFile records ( ma > mb )
+	# parents - Upstream PublishFile records ( mb > ma )
+	children = sq.relationship('ProjectFile',
+                                secondary     = _prfile_2_prfile,
+                                primaryjoin   = (id == _prfile_2_prfile.c.parent_id),
+                                secondaryjoin = (id == _prfile_2_prfile.c.child_id),
+                                backref       = 'parents')
+
+
+	# Version
+
+	source_in = sq.Column(sq.Integer)
+	source_out= sq.Column(sq.Integer)
+	head      = sq.Column(sq.Integer)
+	tail      = sq.Column(sq.Integer)
+
+	# todo: why isnt't this unicode
+	name      = sq.Column(sq.VARCHAR(64))
+	shotname  = sq.Column(sq.VARCHAR(64), info={'no_events': True})
+	seqname   = sq.Column(sq.VARCHAR(64), info={'no_events': True})
+	step      = sq.Column(sq.String(16), default='')
+	version_number =sq.Column(sq.Integer, default=0)
+	master    = sq.Column(sq.Boolean, default=False, info={'no_events': True})
+	layer     = sq.Column(sq.String(64), default='')
+	status    = sq.Column(sq.String(16), default='')
+	current   = _DEFERRED(sq.Column(sq.Boolean))
+	length    = sq.Column(sq.Integer)
+	rotate    = sq.Column(sq.Integer)
+	#movie_path = sq.Column(sq.VARCHAR(320), info={'no_events': True}, default='') # same old thing
+
+	path_root = sq.Column(sq.VARCHAR(256))
+	path_base = sq.Column(sq.VARCHAR(256))
+	path_movie = sq.Column(sq.VARCHAR(256))
+	audio        = sq.Column(sq.String(128))
+	audio_offset = sq.Column(sq.Integer, nullable=True)
+
+	oldest    = sq.Column(sq.DateTime)
+	newest    = sq.Column(sq.DateTime)
+	size      = sq.Column(sq.Integer)# defer
+
+	# Tooo much of a good thing:
+	date_proxy   = sq.Column(sq.DateTime)
+	date_fullres = sq.Column(sq.DateTime)
+	date_dnxhd   = sq.Column(sq.DateTime)
+	date_h264    = sq.Column(sq.DateTime)
+	movie_date   = sq.Column(sq.DateTime)
+	has_proxy    = sq.Column(sq.Boolean)
+	has_fullres  = sq.Column(sq.Boolean)
+	has_dnxhd    = sq.Column(sq.Boolean)
+	has_h264     = sq.Column(sq.Boolean)
+	blast_version= sq.Column(sq.Integer)
+	movie_outdated = sq.Column(sq.Boolean)
+
+	#equal_length = _DEFERRED(sq.Column(sq.Boolean))
+	#overshoot    = _DEFERRED(sq.Column(sq.Boolean))
+
+	comment    = sq.Column(sq.VARCHAR(2048))
+	tagstr     = sq.Column(sq.Unicode(512), default=u'')
+	_filetypes      = sq.Column(sq.String(32),  info={'join':   ','})
+	#_id_passes      = sq.Column(sq.VARCHAR(512), info={'join':  ',', 'no_events': True})
+	_render_passes  = sq.Column(sq.VARCHAR(512), info={'join':  ',', 'no_events': True})
+	_errors         = sq.Column(sq.VARCHAR(512), info={'join': ';;', 'no_events': True})
+	_metadata       = sq.Column(sq.VARCHAR(6666), info={'no_events': True, 'eval': 'dict'})
+	missing_frameranges = sq.Column(sq.String(1000))
+	blast_version   = sq.Column(sq.Integer, default=0)
+	"""
+
+
+
+
 # *****************************************************************************
 # *****************************************************************************
 
@@ -2460,8 +2646,45 @@ Assetfile.task_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Task.id')))
 
 # -----------------------------------------------------------------------------
 
+# Changing how we do this - set attrs explicitely on both tables. This makes
+# code completion and help() work without running the code
 
+
+# Element
+##Asset.elements, Element.assets = \
+##	sqh.setup_many_to_many(Asset,    Element,    lazy='select',
+##						   return_attrs=True, print_=True)
+
+if qshot._ELEMENTS:
+	Asset.elements, Element.assets = \
+		sqh.setup_many_to_many(Asset,    Element,    lazy='select', return_attrs=True)
+	Sequence.elements, Element.sequences = \
+		sqh.setup_many_to_many(Sequence, Element,    lazy='select', return_attrs=True)
+	Scene.elements, Element.scenes = \
+		sqh.setup_many_to_many(Scene,    Element,    lazy='select', return_attrs=True)
+	Shot.elements, Element.shots = \
+		sqh.setup_many_to_many(Shot,     Element,    lazy='select', return_attrs=True)
+	Note.elements, Element.notes = \
+		sqh.setup_many_to_many(Note,     Element,    lazy='select', return_attrs=True)
+
+	##PublishEvent.elements, Element.publish_events = \
+	##	sqh.setup_many_to_many(PublishEvent, Element,
+	##						   lazy='select', return_attrs=True,
+	##						   first_attr='publish_events')
+    ##
+	ProjectFile.elements, Element.project_files = \
+		sqh.setup_many_to_many(ProjectFile, Element,
+							   lazy='select', return_attrs=True,
+							   first_attr='project_files')
+# -----------------------------------------------------------------------------
+
+# Setup many to one relatonships between various entity types and tasks
+# This saves us some typing, but won't work with IDE completion on static code,
+# so maybe it's better to do it explicitely
 TASKABLE_ENTITIES = [Sequence, Scene, Shot, Asset, Slate]
+if qshot._ELEMENTS:
+	TASKABLE_ENTITIES.append(Element)
+
 for table in TASKABLE_ENTITIES:
 	#sqh.setup_one_to_many(Task, table)
 	Name = cap(table.__tablename__)

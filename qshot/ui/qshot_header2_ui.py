@@ -77,7 +77,7 @@ class Ui_MainWindow(object):
 		self.logoButton.setText(_fromUtf8(""))
 
 		icon1 = QtGui.QIcon()
-		icon1.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/QSHOT_DEPLOY-DEV/qshot/icons/icons/qvisten/rulletrappen.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon1.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/QSHOT_DEPLOY-DEV/qshot-3.5-source/icons/icons/qvisten/rulletrappen.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.logoButton.setIcon(icon1)
 		self.logoButton.setIconSize(QtCore.QSize(48, 48))
 		self.logoButton.setFlat(True)
@@ -1228,7 +1228,7 @@ class Ui_MainWindow(object):
 		self.horizontalLayout_10.addWidget(self.pushButton_5)
 
 		self.label_4 = QtGui.QLabel(self.clickAlotWidget)
-		self.label_4.setStyleSheet(_fromUtf8("color:red"))
+		self.label_4.setStyleSheet(_fromUtf8("color:red;font-size:15px;font-weight:bold"))
 		self.label_4.setObjectName(_fromUtf8("label_4"))
 		self.horizontalLayout_10.addWidget(self.label_4)
 
@@ -1309,7 +1309,7 @@ class Ui_MainWindow(object):
 "QPushButton:hover{color:orange;}"))
 
 		icon3 = QtGui.QIcon()
-		icon3.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/QSHOT_DEPLOY-DEV/qshot/icons/qshot/entities/User.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon3.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/QSHOT_DEPLOY-DEV/qshot-3.5-source/icons/qshot/entities/User.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.login_button.setIcon(icon3)
 		self.login_button.setIconSize(QtCore.QSize(14, 14))
 		self.login_button.setFlat(True)
@@ -1389,7 +1389,7 @@ class Ui_MainWindow(object):
 		self.subTopBar_scrollArea.setObjectName(_fromUtf8("subTopBar_scrollArea"))
 
 		self.subTopBar_widgetContents = QtGui.QWidget()
-		self.subTopBar_widgetContents.setGeometry(QtCore.QRect(0, 0, 1188, 24))
+		self.subTopBar_widgetContents.setGeometry(QtCore.QRect(0, 0, 1277, 24))
 		self.subTopBar_widgetContents.setObjectName(_fromUtf8("subTopBar_widgetContents"))
 
 		self.horizontalLayout_9 = QtGui.QHBoxLayout(self.subTopBar_widgetContents)
@@ -1462,6 +1462,37 @@ class Ui_MainWindow(object):
 		self.pageLinkSep_Asset.setFlat(True)
 		self.pageLinkSep_Asset.setObjectName(_fromUtf8("pageLinkSep_Asset"))
 		self.horizontalLayout_9.addWidget(self.pageLinkSep_Asset)
+
+		self.pageLink_Element = QtGui.QPushButton(self.subTopBar_widgetContents)
+		self.pageLink_Element.setMinimumSize(QtCore.QSize(57, 0))
+		self.pageLink_Element.setMaximumSize(QtCore.QSize(57, 24))
+
+		font = QtGui.QFont()
+		font.setPointSize(10)
+		font.setBold(False)
+		font.setWeight(50)
+		font.setKerning(True)
+		self.pageLink_Element.setFont(font)
+		self.pageLink_Element.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.pageLink_Element.setCheckable(True)
+		self.pageLink_Element.setChecked(False)
+		self.pageLink_Element.setFlat(True)
+		self.pageLink_Element.setObjectName(_fromUtf8("pageLink_Element"))
+		self.horizontalLayout_9.addWidget(self.pageLink_Element)
+
+		self.pageLinkSep_Element = QtGui.QPushButton(self.subTopBar_widgetContents)
+		self.pageLinkSep_Element.setMaximumSize(QtCore.QSize(10, 16777215))
+
+		font = QtGui.QFont()
+		font.setFamily(_fromUtf8("Modern"))
+		font.setPointSize(10)
+		self.pageLinkSep_Element.setFont(font)
+		self.pageLinkSep_Element.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.pageLinkSep_Element.setStyleSheet(_fromUtf8("color: grey;\n"
+"background-color: transparent"))
+		self.pageLinkSep_Element.setFlat(True)
+		self.pageLinkSep_Element.setObjectName(_fromUtf8("pageLinkSep_Element"))
+		self.horizontalLayout_9.addWidget(self.pageLinkSep_Element)
 
 		self.pageLink_Slate = QtGui.QPushButton(self.subTopBar_widgetContents)
 		self.pageLink_Slate.setMinimumSize(QtCore.QSize(57, 0))
@@ -1918,7 +1949,7 @@ class Ui_MainWindow(object):
 		MainWindow.setStatusBar(self.statusBar)
 
 		self.menuBar = QtGui.QMenuBar(MainWindow)
-		self.menuBar.setGeometry(QtCore.QRect(0, 0, 1363, 21))
+		self.menuBar.setGeometry(QtCore.QRect(0, 0, 1363, 23))
 		self.menuBar.setObjectName(_fromUtf8("menuBar"))
 
 		self.menuCreate = QtGui.QMenu(self.menuBar)
@@ -1969,6 +2000,8 @@ class Ui_MainWindow(object):
 		self.pageLinkSep_Overview.setText(_translate("MainWindow", "|", None))
 		self.pageLink_Asset.setText(_translate("MainWindow", "Assets", None))
 		self.pageLinkSep_Asset.setText(_translate("MainWindow", "|", None))
+		self.pageLink_Element.setText(_translate("MainWindow", "Elements", None))
+		self.pageLinkSep_Element.setText(_translate("MainWindow", "|", None))
 		self.pageLink_Slate.setText(_translate("MainWindow", "Slates", None))
 		self.pageLinkSep_Slate.setText(_translate("MainWindow", "|", None))
 		self.pageLink_Sequence.setText(_translate("MainWindow", "Sequences", None))

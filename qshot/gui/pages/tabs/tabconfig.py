@@ -35,10 +35,10 @@ class TabConfig(splitTabManager.SplitTabManager):
 		if pconf.subtabs_explorer:
 			self.addExplorerTab(TABS)
 
-		##if qshot.DEBUGMODE and pageType=='Asset' and qshot.DEBUGMODE and 'deploy' in __file__.lower():
-		##	self._addQload()
+		if qshot.DEBUGMODE and pageType=='Asset' and qshot.DEBUGMODE and 'deploy' in __file__.lower():
+			self._addQload()
 
-		if pageType in ('Asset', 'Shot'):
+		if pageType in ('Asset', 'Shot', 'Element'):
 			assert pconf.subtabs_linked_asset_shot
 			self._addLinkedAssetSeqShot()
 		else:
