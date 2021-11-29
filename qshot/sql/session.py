@@ -40,7 +40,7 @@ _dbconfig.init(caller='session')
 
 def init(database  = _dbconfig.database,
          in_memory = _dbconfig._in_memory,
-         sqlite_path = _dbconfig._sqlite_path,
+         sqlite_path = _dbconfig.sqlite_path,
          echo      = False,
          create    = False,
          event_logging = True):
@@ -66,7 +66,7 @@ def init(database  = _dbconfig.database,
 		else:
 			poolclass = None
 
-		engine = sqlalchemy.create_engine(_dbconfig._mysql_url+CHARSET,
+		engine = sqlalchemy.create_engine(_dbconfig.mysql_url+CHARSET,
 		                                  echo = echo,
 		                                  poolclass = poolclass,
 		                                  convert_unicode = True)

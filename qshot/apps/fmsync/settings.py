@@ -7,9 +7,9 @@
 ##	@classmethod
 ##	def qshot_test(cls):
 ##		from qshot.sql.database import DATABASE_SETTINGS
-##		ip = DATABASE_SETTINGS['mysql_hostname']
-##		user = DATABASE_SETTINGS['mysql_user']
-##		pw = DATABASE_SETTINGS['mysql_password']
+##		ip = DATABASE_SETTINGS['hostname']
+##		user = DATABASE_SETTINGS['user']
+##		pw = DATABASE_SETTINGS['password']
 ##		db = 'qshot4_dev'
 ##		return [ip, user, pw, db]
 ##

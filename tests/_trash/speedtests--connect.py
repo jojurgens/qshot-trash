@@ -6,11 +6,11 @@ def connect(dictcursor=True):
 	dbconfig = qshot.database_config
 	dbconfig.init('api.db.connect')
 	kwargs = {
-	    'host':        dbconfig._mysql_hostname,
-	    'port':        dbconfig._mysql_port,
-	    'user':        dbconfig._mysql_user,
-	    'passwd':      dbconfig._mysql_password,
-	    'db':          dbconfig._db_name,
+	    'host':        dbconfig.hostname,
+	    'port':        dbconfig.port,
+	    'user':        dbconfig.user,
+	    'passwd':      dbconfig.password,
+	    'db':          dbconfig.db_name,
 	    'use_unicode': True,
 	    'charset':    'utf8'}
 	if dictcursor:
