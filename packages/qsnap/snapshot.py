@@ -10,13 +10,13 @@ if MAYA:
 	import pymel.all as p
 
 import snapshot_widget # local imports first (long story)
-import qshot
+import qshot35
 from qpath import Path
-from qshot.qt import QtGui, QtCore, Qt, getWindowParent
-import qshot.lib.helpers as h
-from qshot.thumbnail import DEFAULT_THUMBNAILS, DEFAULT_THUMBNAIL_FILES
-from qshot import loggers
-from qshot import catch_errors
+from qshot35.qt import QtGui, QtCore, Qt, getWindowParent
+import qshot35.lib.helpers as h
+from qshot35.thumbnail import DEFAULT_THUMBNAILS, DEFAULT_THUMBNAIL_FILES
+from qshot35 import loggers
+from qshot35 import catch_errors
 from qsnap._debug import GlobalTimer
 
 MAYA_SAVE_FILE = False
@@ -81,7 +81,7 @@ class SnapShot(object):
 		self.args['maya'] = MAYA
 
 		if MAYA and not qt_widget:
-			from qshot.qt import getWindowParent
+			from qshot35.qt import getWindowParent
 			self.args['qt_widget'] = getWindowParent()
 
 		# The file that we're snapshotting. Usually the current Maya file
@@ -117,10 +117,9 @@ class SnapShot(object):
 			self.create_snapshot(self.args['message'],
 			                     screengrab_tempfile=screengrab_tempfile)
 
-
 	def show_thumbnail_dialog(self, parent=None):
 		if self.args['thumbnail_data']:
-			raise qshot.exc.ArgumentError('Write boring error message here')
+			raise qshot35.exc.ArgumentError('Write boring error message here')
 		self._log.debug("show_thumbnail_dialog(%s, '%s', %s)")
 		args = self.args
 		dlg = snapshot_widget.MainDialog(
@@ -151,8 +150,10 @@ class SnapShot(object):
 				dlg._images.append(DEFAULT_THUMBNAILS['maya_file']['thumbnail_path'])
 				screenGrab = QtGui.QPixmap(DEFAULT_THUMBNAILS['maya_file']['thumbnail_path'])
 			else:
-				# Take a screenshot of the desktop. Will most likely be useless, but at least
-				# we'll have something to show in the gui
+				# Take a screenshot of whatever is visible on the monitor.
+				# Will most likely be useless, but at least we'll have something
+				# to show in the gui
+				# FixMe: Maybe not bother when snapshot is called from Windows Explorer
 				screenGrab = QtGui.QPixmap.grabWindow(QtGui.QApplication.desktop().winId())
 				tempfile = Path().tempdir() / 'qshot_screengrab.png'
 				screenGrab.save(tempfile)
@@ -174,15 +175,19 @@ class SnapShot(object):
 
 	def create_snapshot(self, message, screengrab_tempfile):
 		"""
-		Save the file, copy it to the snapshot folder, zip it and delete the copy.
-		Finally, call register() to add a db entry
+		* If in Maya, save the sourcefile normally
+		* Copy it to the snapshot folder
+		* Optinally zip it it and delete the copy (currently disabled).
+		* Finally, call register() to add a db entry
 		"""
 		args, paths = self.args, self.paths
+		# FixMe:
 		# sourcefile should no longer be passed around by Snapshot dialog!
 		args['message'] = message
 		self._add_xgen_files()
 
 		# Copy the script for the Snapshot History dialog to the main snapshot dir
+		# FixMe: The snap
 		self._copy_snapshot_log_pyw()
 
 		msg = "Start create_snapshot('%s', '%s', '%s')" % (self.sourcefile, message, screengrab_tempfile)
@@ -246,7 +251,10 @@ class SnapShot(object):
 	def _copy_snapshot_log_pyw(self):
 		"""
 		Make a copy of the pyw file for launching the Snapshot History dialog
-		from any snapshot folder"""
+		from any snapshot folder.
+
+		FixMe 2021: This file puts an outdated version of qshot on sys.path
+		"""
 		snapshot_log = (self.paths.sourcefile.parent / '_snapshots/snapshot_log.pyw')
 		if not snapshot_log.exists():
 			self._log.nag('')
@@ -294,7 +302,6 @@ class SnapShot(object):
 
 	def write_metadata(self):
 		"""Writes the json and yaml files to the snapshot folder, then calls register.RegisterDb"""
-		self._log.debug('')
 		paths = self.paths
 		self._show_progress('Save metadata')
 		import qsnap.register as register
@@ -327,7 +334,6 @@ class SnapShot(object):
 		                        json_path = json_file,
 		                        yaml_path = yaml_file)
 		self._timer.log('Registered entry in database')
-
 
 	def compress(self, qt_thread=False):
 		self._log.info('')
@@ -364,7 +370,7 @@ class SnapShot(object):
 				self._compress_callback()
 		else:
 			self._log.debug('Run subprocess')
-			from qshot.lib.helpers import subprocess
+			from qshot35.lib.helpers import subprocess
 			if COMPRESS_FILE:
 				process, stdout, stderr = subprocess(zip_command, communicate=True)
 				self._zip_stdout = stdout
@@ -373,7 +379,6 @@ class SnapShot(object):
 
 		if self.dialog:
 			QtGui.QDialog.accept(self.dialog)
-
 
 	if MULTI_COMPRESS:
 		def multi_compress(self, qt_thread=False):
@@ -419,7 +424,6 @@ class SnapShot(object):
 			print_message(1,'Compressing file. This may take a while, and will run in the background', self._timer)
 			if self.dialog:
 				QtGui.QDialog.accept(self.dialog)
-
 
 	def zip_command(self, sourcefile, zipfile, as_list=False):
 		tokens = [r'"C:\Program Files\7-Zip\7z.exe"',
@@ -543,9 +547,9 @@ def main(sourcefile='', **kwargs):
 		widget = getWindowParent()
 	else:
 		if not sourcefile:
-			raise qshot.exc.ArgumentError('Missing sourcefile')
+			raise qshot35.exc.ArgumentError('Missing sourcefile')
 		app = QtGui.QApplication([])
-		from qshot.qt.darkscheme import applyScheme
+		from qshot35.qt.darkscheme import applyScheme
 		applyScheme(app, style='Plastique')
 		widget = QtGui.QTextEdit()
 
@@ -589,9 +593,8 @@ if __name__=='__main__':
 	#}
 	#main(**ARGS)
 	ARGS = {
-	    'dialog': True,
+	    'dialog': False,
 	    'save_file': False,
-	    #'screengrab_tempfile': u'C:\\Users\\jo\\AppData\\Local\\Temp\\blast3.0085.jpg',
 	    'sourcefile': __file__,
 	    'metadata': {'publish': True,
 	                 'shaddap': True}

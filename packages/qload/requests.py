@@ -37,7 +37,8 @@ def load_seqlist_shots(projectname):
 def publishevents_by_path(path_full):
 	LOG.debug('publishevents_by_path: %s' % path_full)
 	path_full = path_full.replace('\\', '/')
-	result = api._gui_find('PublishEvent', [['path_full', 'contains', '%s%%' % path_full]])
+	result = api._gui_find('PublishEvent', 
+						  [['path_full', 'contains', '%s%%' % path_full]])
 	return result
 
 def load_sequence_assets(projectname, seqname):

@@ -162,10 +162,13 @@ def load_custom_filelist(app, what):
 
 	entries = []
 	for f in files:
-		ctx = qshot.context.context_from_path(f)
-		ctx_files = load_filelist([ctx.entity],
-		                          filters={'step': [ctx.step]})
-		entries.extend(ctx_files)
+		try:
+			ctx = qshot.context.context_from_path(f)
+			ctx_files = load_filelist([ctx.entity],
+				                      filters={'step': [ctx.step]})
+			entries.extend(ctx_files)
+		except qshot.core.exceptions.FindOneError as err:
+			qshot.report_exception()
 	if what!='Recent':
 		entries = sorted(entries, key=lambda x: x['dev_path'])
 	return entries
@@ -187,7 +190,7 @@ def _thumbnail_hack(f, is_maya_file, only_pub_exists):
 
 if 1:
 	def loadSnapshotList(sourceData, just_the_path=False,
-	                     fuckingHackOhMyGod=None):
+	                     fuckingHackOhMyGod=None, map_entity=None):
 		publishevents1 = []
 		dirpath_relative = None
 		path_full = None

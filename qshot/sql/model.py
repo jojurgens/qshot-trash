@@ -1766,8 +1766,8 @@ class PublishEvent(_b.EntityBase, DeclarativeBase,
                               info={'no_events': True},
                               doc = ('Helper column - this uses actual entity names (at the time the'
                                      'connection is made). Should not be used in production'))
-	#publish        = sq.Column(sq.Boolean,       default=False)
-	#master         = sq.Column(sq.Boolean,       default=False)
+	publish        = sq.Column(sq.Boolean,       default=False)
+	master         = sq.Column(sq.Boolean,       default=False)
 	#release        = sq.Column(sq.Boolean,       default=False)
 	#public         = sq.Column(sq.Boolean,       default=False)
 	snapshot       = sq.Column(sq.Boolean,       default=False)

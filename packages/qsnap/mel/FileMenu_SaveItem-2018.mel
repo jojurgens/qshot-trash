@@ -1,10 +1,14 @@
+/*
+Overrides save function from Maya20xx\scripts\startup\FileMenu.mel
+Tested with Maya 2020 and 2022
+*/
 global proc FileMenu_SaveItem()
 //
 // If the current file is named, save it.  If it
 // is still untitled, then bring up the Save As
 // dialog.
 //
-{	print "\nQLOAD SAVE OVERRIDE\n";
+{	print "\nSAVING SNAPSHOT...\n";
 	string $sceneName = `file -q -sceneName`;
 
 	// Get the name of the scene File.

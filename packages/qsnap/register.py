@@ -4,14 +4,14 @@ import datetime as dt
 import socket
 import platform
 import warnings
-import qshot
+import qshot35
 import json
 import logging
 
 try:
 	from yaml import safe_dump, safe_load
 except ImportError:
-	sys.path.append(qshot.ROOT_EXTERNAL)
+	sys.path.append(qshot35.ROOT_EXTERNAL)
 	try:
 		from yaml import safe_dump, safe_load
 	except ImportError:
@@ -19,15 +19,18 @@ except ImportError:
 	sys.path.pop(-1)
 
 from qpath import Path
-from qshot import sdict
-import qshot.api._base as api_base
-import qshot.projectpaths.resolve_path2 as res
-from qshot import loggers
+from qshot35 import sdict
+import qshot35.api._base as api_base
+import qshot35.projectpaths.resolve_path2 as res
+from qshot35 import loggers
 from qload import requests
 
 LOG = logging.getLogger(__name__)
 
 class WriteMeta(object):
+	"""
+	Collects info about the snapshot'ed file and saves as yaml/json to the snapshot folder.
+	"""
 	_log = LOG
 
 	def __init__(self, sourcefile,
@@ -64,11 +67,11 @@ class WriteMeta(object):
 		    #'snapshot_date':  self.paths.snapshot_date,
 		    'sourcefile_date': self._get_filedate(self._sourcefile),
 		    'snapshot_date':   self._get_filedate(snapshot_compressed),
-		    'qshot_version':   qshot.__version__,
+		    'qshot_version':   qshot35.__version__,
 		    'snapshot':       True,
 		    'publish':        False,
 		    'default_screengrab': default_screengrab,
-		    'qshot_version':  qshot.__version__,
+		    'qshot_version':  qshot35.__version__,
 		    'environment':   {
 		        'os':             platform.platform(),
 		        'hostname':       socket.gethostname(),
@@ -89,7 +92,10 @@ class WriteMeta(object):
 			self.data['extra_files'] = self._extra_files
 
 		# 2.2.1 Fix:
-		# Cheap hack to pass along Context from  qload `register_new_workfile` (without chaning any code between)
+		# Cheap hack to pass along Context from  qload `register_new_workfile`
+		# (without changing any code between).
+		# The Context object holds Qshot data for entity and project. These may
+		# be manually constructed dicts, or QShot database records
 		if self._context:
 			self._log.debug('Context: %s' % self._context)
 			#projectname, entity_code, entity_type, step =\
@@ -120,12 +126,10 @@ class WriteMeta(object):
 				self.data['step'] = step
 			else:
 				self._log.warn('Failed to extract entity name')
-		# Huh - why are we doing this again? Probably just some debug
-		##projectname, entity_code, entity_type, step = self._entities_from_path()
 
 		if self._sourcefile.ext2=='ma':
 			self.data['software'] = 'Maya' # in case we can't extract the exact version
-			mayainfo = self._extract_maya_info()
+			mayainfo = self._extract_maya_insfo()
 			if mayainfo:
 				self.data['data']['maya'] = mayainfo
 				self.data['software'] = mayainfo['fileInfo'].get('product','')
@@ -141,8 +145,8 @@ class WriteMeta(object):
 
 	def _extract_maya_info(self):
 		self._log.nag('')
-		import qshot.programs.maya.scene.read_ascii as read
-		import qshot.programs.maya.scene.scene as scene
+		import qshot35.programs.maya.scene.read_ascii as read
+		import qshot35.programs.maya.scene.scene as scene
 		references = read.readReferences(self._sourcefile)
 		if references:
 			references = sorted(set([unicode(x['path']).replace('//','/')
@@ -153,7 +157,7 @@ class WriteMeta(object):
 	        'references': references,
 		    'shots': [],
 		}
-		if qshot.core._IS_MAYA:
+		if qshot35.core._IS_MAYA:
 			if 1:
 				# Almost same as publish_shots._maya_cache_to_cutlist
 				keys = ('audio', 'published', 'qshotVersion', 'ratio')
@@ -173,7 +177,7 @@ class WriteMeta(object):
 			        ('qshot_audio_offset', 'audio_offset') # audio_start
 			    ]
 
-				import qshot.programs.maya.commands as qcm
+				import qshot35.programs.maya.commands as qcm
 				shots = qcm.getAllShotData()
 				for s in shots:
 					data = {}
@@ -195,7 +199,7 @@ class WriteMeta(object):
 	def _get_user(self):
 		self._log.nag('')
 		try:
-			user_record = qshot.LoggedInUser.user
+			user_record = qshot35.LoggedInUser.user
 			userdata = dict((k, user_record[k])
 		                    for k in ('id','code','name','shortname'))
 		except Exception as err:
@@ -258,6 +262,10 @@ class WriteMeta(object):
 
 
 class RegisterDb(object):
+	"""
+	Creates a PublishEvent record in database with information about the
+	snapshot'ed file - mainly collected by ``WriteMeta``.
+	"""
 	_log = LOG
 
 	def __init__(self, data, screengrab_path, thumbnail_data,
@@ -277,7 +285,7 @@ class RegisterDb(object):
 
 	def main(self):
 		self._log.debug('')
-		from qshot.sql.model import PublishEvent
+		from qshot35.sql.model import PublishEvent
 		metadata = self.metadata
 		# todo: Everything should use forward slash
 		self.dbdata =  {}
@@ -334,12 +342,6 @@ class RegisterDb(object):
 
 		self.publishevent = publish_record
 		self.write_more_jsondata()
-##		if projectname:
-##			project = api._fnd('Project', code=projectname)
-##			project = project[0] if project else None
-##		if entity_code:
-##			entity = api._fnd('Asset', code=entity_code, projectname=projectname)
-##			entity = entity[0] if entity else None
 
 	def _resolve_entities(self):
 		"""
@@ -354,10 +356,6 @@ class RegisterDb(object):
 			self._project = requests.snapshot_resolve_entities('Project',
 															   metadata['project']['code'],
 															   errors='warn')
-			verify_shit = api_base.resolve('Project',
-			                                 metadata['project']['code'],
-			                                 errors='warn')
-			assert self._project.id == verify_shit.id
 			dbdata['project'] = self._project
 			dbdata['path_base'] = self._get_basepath()
 		else:
@@ -400,14 +398,10 @@ class RegisterDb(object):
 		# There will be a lot of cases where either the projectfile hasn't been
 		# registered, or the user is snapshotting an arbitrary file, but that
 		# doesn't matter all that much
-##		if not self._projectfile:
-		self._projectfile  = requests.snapshot_resolve_entities('ProjectFile',
-																self.metadata['path_full'],
-																precommit=qshot._NOCOMMIT, errors='ignore')
-		verify_shit = api_base.resolve('ProjectFile',
-										self.metadata['path_full'],
-										precommit=False, errors='ignore')
-		assert self._projectfile.id == verify_shit.id
+		self._projectfile = requests.snapshot_resolve_entities('ProjectFile',
+															   self.metadata['path_full'],
+															   precommit=qshot35._NOCOMMIT,
+															   errors='ignore')
 		if self._projectfile:
 			dbdata['files'] = [self._projectfile]
 
@@ -422,7 +416,7 @@ class RegisterDb(object):
 
 		elif self._screengrab_path and self._screengrab_path.exists():
 			# fixme: We should use WriteMeta class to create the thumbnail - no point doing it here
-			import qshot.thumbnail as thumb
+			import qshot35.thumbnail as thumb
 			from qsnap._debug import GlobalTimer
 			projectname = self._project.get('code') if self._project else 'UNKNOWN_PROJECT'
 			self._thumbnail_data = \
@@ -493,7 +487,7 @@ class RegisterDb(object):
 		_write_json(metadata, self._json_path)
 		_write_yaml(metadata, self._yaml_path)
 
-	@qshot.catch_errors
+	@qshot35.catch_errors
 	def _get_basepath(self):
 		self._log.debug('')
 		##if not projectdir:
@@ -515,7 +509,7 @@ class RegisterDb(object):
 			return ''
 
 ##	def _resolve_entities(self):
-##		import qshot.api as api
+##		import qshot35.api as api
 ##		if projectname:
 ##			project = api._fnd('Project', code=projectname)
 ##			project = project[0] if project else None

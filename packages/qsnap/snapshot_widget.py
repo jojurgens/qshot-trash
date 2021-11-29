@@ -1,8 +1,8 @@
 import time, sys
 from qpath import Path
-from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
-from qshot import loggers
-import qshot.icons2 as qicons
+from qshot35.qt import QtGui, QtCore, Qt, set_windows_app_id
+from qshot35 import loggers
+import qshot35.icons2 as qicons
 from qsnap._debug import GlobalTimer
 
 MAYA = 'maya' in sys.executable
@@ -140,7 +140,7 @@ class SaveSnapShotDialog(ScreenGrabDialog):
 		if MAYA: # todo: these different snap shot alternatives should be hooks or whatever
 			if not fancyScreenGrab:
 				# Just do a Qt grab of the main Maya window
-				import qshot.programs.maya.gui as mayagui
+				import qshot35.programs.maya.gui as mayagui
 				self.pixmap = mayagui.grabWindow()
 			else:
 				# Use playblast to create screengrab

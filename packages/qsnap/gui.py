@@ -1,11 +1,11 @@
 import json
 import datetime
-import qshot
-import qshot.core
-from qshot import Path
-from qshot.qt import QtGui,QtCore,Qt
+import qshot35
+import qshot35.core
+from qshot35 import Path
+from qshot35.qt import QtGui,QtCore,Qt
 import qload.gui.publishevents_panel as publishevents_panel
-from qshot.config import default_projects
+from qshot35.config import default_projects
 
 def get_snapshots():
 	snapdir = Path(r'N:\kutoppen\asset\set\kutoppen\model\dev\_snapshots')
@@ -63,13 +63,13 @@ def standalone(parent, config_global):
 	# Qshot pages and QGrid have no sensible api at all, so doing this is
 	# absurdly clumsy. Will fix it soon, maybe
 
-	class App(qshot.core.Application):
-		__id__ =  qshot.__id__[0], qshot.__id__[1]+'-edekodkep0'
+	class App(qshot35.core.Application):
+		__id__ =  qshot35.__id__[0], qshot35.__id__[1]+'-edekodkep0'
 		__name__ =  'edekodkep0'
 	app = App()
 
 	if not config_global:
-		from qshot.gui.main_config import GuiConfig
+		from qshot35.gui.main_config import GuiConfig
 		config_global = GuiConfig(parent, app)
 
 	page = publishevents_panel.Page(parent, app,

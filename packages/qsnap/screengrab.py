@@ -1,6 +1,6 @@
-import qshot
-import qshot.thumbnail
-from qshot import loggers
+import qshot35
+import qshot35.thumbnail
+from qshot35 import loggers
 LOG = loggers.getLogger(__name__)
 
 def maya_screengrab(step='', **kwargs):
@@ -8,8 +8,8 @@ def maya_screengrab(step='', **kwargs):
 	# to use for snapshot
 	#try:
 	LOG.nag('imports')
-	import qshot.programs.maya.commands as qcm
-	import qshot.programs.maya.capture as capture
+	import qshot35.programs.maya.commands as qcm
+	import qshot35.programs.maya.capture as capture
 	import pymel.all as p
 	LOG.nag('imports done')
 	camera = ''
@@ -53,9 +53,9 @@ def maya_screengrab(step='', **kwargs):
 	return snop
 
 def desktop_screengrab(*x, **xx):
-	from qshot.qt import QtGui
+	from qshot35.qt import QtGui
 	screenGrab = QtGui.QPixmap.grabWindow(QtGui.QApplication.desktop().winId())
-	tempfile = qshot.Path().tempdir() / 'qshot_screengrab.png'
+	tempfile = qshot35.Path().tempdir() / 'qshot_screengrab.png'
 	screenGrab.save(tempfile)
 	return tempfile
 
@@ -63,11 +63,11 @@ def desktop_screengrab(*x, **xx):
 ##def screengrab(host_software='', current_file='',
 ##                use_default_thumbnail=True, **kwargs):
 def screengrab(**kwargs):
-	if qshot.EXECUTABLE=='maya':
+	if qshot35.EXECUTABLE=='maya':
 		return maya_screengrab(**kwargs)
 
-##	elif qshot.Path(current_file).ext2 in ('ma','mb') and use_default_software:
-##		return qshot.thumbnail.DEFAULT_THUMBNAILS['maya_file']
+##	elif qshot35.Path(current_file).ext2 in ('ma','mb') and use_default_software:
+##		return qshot35.thumbnail.DEFAULT_THUMBNAILS['maya_file']
 
 	else:
 		return desktop_screengrab()

@@ -180,10 +180,11 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 def _standalone(filepath, parent=None, config_global=None):
 	import datetime
 	import qload.load as load
-	files = load.loadSnapshotList(filepath, None, True)
+	files = load.loadSnapshotList(filepath, just_the_path=None,
+								  fuckingHackOhMyGod=True)
 
 	class SnapshotHistoryApp(qshot.core.Application):
-		__id__ =  qshot.__id__[0], qshot.__id__[1]+'-edekodkep0'
+		id_2018 =  qshot.__id__[0], qshot.__id__[1]+'-edekodkep0'
 	app = SnapshotHistoryApp()
 
 	if not config_global:
