@@ -16,6 +16,11 @@ import datetime as dt
 import warnings
 
 import sqlalchemy
+from sqlalchemy import DECIMAL, Date, TIMESTAMP
+from . import _sqlalchemy_imports as sq
+from ._sqlalchemy_imports import not_, and_, or_, deferred as _DEFERRED
+from ._sqlalchemy_imports import not_ as NOT, and_ as AND, or_ as OR
+
 import qshot
 from qshot.lib.helpers import str_safe as _str_safe
 import qshot.lib.qpath as _qpath
@@ -23,10 +28,6 @@ import qshot.gui.tooltips as tooltips
 
 from qshot.sql import capitalize as cap
 from qshot.sql import lowercase as low
-import qshot.sql._sqlalchemy_imports as sq
-from qshot.sql._sqlalchemy_imports import not_, and_, or_, NOT, AND, OR
-from sqlalchemy import DECIMAL, Date, TIMESTAMP
-_DEFERRED = sq.deferred
 
 from qshot.sql import LAZYLOAD as _LAZYLOAD
 import qshot.sql.base as _b
@@ -49,10 +50,6 @@ def commit(events=None):
 
 class Project(_b.EntityBase, DeclarativeBase,
               _b.Thumbnail_mixin):
-	"""
-	The Project entity is the center of the pipeline. Almost all entities except
-	``User`` are children of projects.
-	"""
 	__tablename__ =  cap('Project')
 	_cache_columns = ('code', 'name', 'id', 'technique', 'project_type', 'path_root', 'status',
 					  'fps', 'resolution', '_thumbnail', 'properties', 'path_unc', 'maya_version')
@@ -158,27 +155,6 @@ class Project(_b.EntityBase, DeclarativeBase,
 	@sq.orm.validates('code')
 	def _validate_code(self, key, value):
 		"""Update ``projectname`` value on all entitities that are linked to this project"""
-		# This is quite risky, but should work. Here's some code to do the same thing manually:
-		"""
-		from qshot.sql.model import Project, _PROJECTABLE
-		OLD_NAME = 'qshot_test_project'
-		NEW_NAME = 'fleskekaninen'
-		project = Project.find_one(Project.code==OLD_NAME)
-
-		#count =
-		for tbl in sorted(_PROJECTABLE, key=lambda x: str(x)):
-			records = tbl.find(tbl.project_id==project.id,
-							   tbl.projectname==OLD_NAME,
-							   precommit=False,
-							   include_retired=True)
-			if records:
-				print('Fuckup projectname on %i %ss' % (len(records), tbl.__tablename__.lower()))
-			for rec in records:
-				rec.projectname = NEW_NAME
-		print('')
-		project.code = NEW_NAME
-		project.commit()
-		"""
 		if value=='default':
 			raise qshot.exc.ArgumentError("A project's code cannot be 'default'")
 		old_value = self.code
@@ -320,9 +296,6 @@ class Candidate(_b.EntityBase, DeclarativeBase,
 class Asset(_b.EntityBase, DeclarativeBase,
             _b.ProjectLink_mixin,
             _b.Thumbnail_mixin):
-	# ALTER TABLE `qshot4`.`asset` DROP COLUMN `set_reuse`, DROP COLUMN `track_shots`, DROP COLUMN `__parents`,
-	# DROP COLUMN `__path_thumbnail`,  DROP COLUMN `__path_thumbnail_source`, DROP COLUMN `__sub_assets`, DROP COLUMN `__path_master`;
-
 	__tablename__ =  cap('Asset')
 	_force_project = True
 
@@ -347,7 +320,6 @@ class Asset(_b.EntityBase, DeclarativeBase,
 	url            = sq.Column(sq.String(256),
 		                       doc=('Link to web page.')) # defer
 	_path_meta     = sq.Column(sq.VARCHAR(666), doc='Decrepating')
-	#animatable     = sq.Column(sq.String(256), default=False)
 
 	priority       = sq.Column(sq.Integer, default=50)
 	root_exists    = sq.Column(sq.Integer, default=-1, nullable=False)
@@ -973,17 +945,6 @@ class Slate(_b.EntityBase, DeclarativeBase,
 			raise qshot.exc.UserError('Assets, sequences and takes must be added to slate by api')
 		return value
 
-	##@sq.orm.validates('lens','lighting_camera','camera_assistant','rotate','camera','focus_dist','aperture')
-	##def _validate_FUCK(self, key, value):
-	##	return value
-
-
-##	@sq.orm.validates('rotate')
-##	def _validate_rotate(self, key, value):
-##		for t in self.takes:
-##			t.rotate = [0, 180][value]
-##		return value
-
 class SmUnitSetup(_b.EntityBase, DeclarativeBase,
 				 _b.ProjectLink_mixin,
 				 _b.Thumbnail_mixin):
@@ -1540,7 +1501,7 @@ sqh.setup_one_to_many(User, TaskWork, backref='taskwork')
 
 class Work(_b.EntityBase, DeclarativeBase):
 	"""
-	This table is holds a cached versuon of normalized data from Filemaker's
+	This table is holds a cached version of normalized data from Filemaker's
 	qa_hours table. It is not actually used for anything in production - it is
 	simply a placeholder to make it possible to build queries that can be used
 	on filemaker.qa_hours. We'll use the standard Qshot api to construct the
@@ -1629,22 +1590,6 @@ class Movie(_b.EntityBase, DeclarativeBase,
 		data['size_pretty'] = self.size
 		return data
 
-"""
-DROP TABLE `qsho t4`.`x_sequence_playlist`;
-DROP TABLE `qsho t4`.`x_shot_playlist`;
-DROP TABLE `qsho t4`.`x_version_playlist`;
-DROP TABLE `qsho t4`.`x_note_playlist`;
-DROP TABLE `qsho t4`.`x_version_cutlist`;
-DROP TABLE `qsho t4`.`x_sequence_cutlist`;
-DROP TABLE `qsho t4`.`x_shot_cutlist`;
-DROP TABLE `qsho t4`.`cutitem`;
-DROP TABLE `qsho t4`.`playitem`;
-DROP TABLE `qsho t4`.`cutlist`;
-DROP TABLE `qsho t4`.`playlist`;
-DROP TABLE `qsho t4`.`scrotum`;
-
-"""
-
 # Doing PlayList/PlayItem and Cutlist/CutItem in parallell, so hacking
 # things a bit. We're probably including way too data and relations - does
 # CutItem really need a link to Playlist for example - but better safe
@@ -1666,47 +1611,6 @@ class Playlist(_b.EntityBase, DeclarativeBase,
 class Cutlist(_b.EntityBase, DeclarativeBase,
               _b.ProjectLink_mixin,
               _b.Thumbnail_mixin):
-	"""Shitgun Cut:
-	['attachments',
-	 'cached_display_name',
-	 'code',
-	 'cut_items',
-	 'description',
-	 'duration',
-	 'element_sg_cuts_elements',
-	 'entity',
-	 'filmstrip_image',
-	 'fps',
-	 'id',
-	 'image',
-	 'image_source_entity',
-	 'notes',
-	 'open_notes',
-	 'open_notes_count',
-	 'project',
-	 'revision_number',
-	 'sg_cut_in_fr',
-	 'sg_cut_in_tc',
-	 'sg_cut_out_fr',
-	 'sg_cut_out_tc',
-	 'sg_cut_type',
-	 'sg_edl_text',
-	 'sg_qvisten_comments',
-	 'sg_reel',
-	 'sg_scene',
-	 'sg_sequence',
-	 'sg_shortcut_comments',
-	 'sg_shot',
-	 'sg_status',
-	 'sg_status_list',
-	 'sg_track',
-	 'tags',
-	 'timecode_end_text',
-	 'timecode_start_text',
-	 'updated_at',
-	 'updated_by',
-	 'version']
-	"""
 	__tablename__  =  cap('Cutlist')
 	__table_args__ = {'mysql_engine': 'InnoDB'}
 
@@ -1756,31 +1660,6 @@ class CutItem(_b.EntityBase, DeclarativeBase,
                _b.SequenceLink_mixin,
                _b.ShotLink_mixin,
                _b.Thumbnail_mixin):
-	"""
-	Shotgun CutItem:
-	    ['cached_display_name',
-	    'code',
-	    'cut',
-	    'cut_item_duration',
-	    'cut_item_in',
-	    'cut_item_out',
-	    'cut_order',
-	    'description',
-	    'edit_in',
-	    'edit_out',
-	    'filmstrip_image',
-	    'image',
-	    'image_source_entity',
-	    'sg_cut',
-	    'sg_cutitem_type',
-	    'shot',
-	    'tags',
-	    'timecode_cut_item_in_text',
-	    'timecode_cut_item_out_text',
-	    'timecode_edit_in_text',
-	    'timecode_edit_out_text',
-	    'version']
-	"""
 	__tablename__ =  cap('CutItem')
 
 	duration     = sq.Column(sq.Integer, default=0)
@@ -2240,12 +2119,6 @@ class SchemaColumnDefault(Base, DeclarativeBase, _b.ProjectLink_mixin):
 
 class Qa_activities(Base, DeclarativeBase):
 	__tablename__ = 'Qa_activities'
-	"""
-	ALTER TABLE `qshot4`.`qa_activities` ADD COLUMN `qs_projectname` VARCHAR(123) NULL AFTER `payment_type`;
-	ALTER TABLE `qshot4`.`qa_activities` ADD COLUMN `fm_projectname` VARCHAR(123) NULL AFTER `qs_projectname`;
-	ALTER TABLE `qshot4`.`qa_activities` ADD COLUMN `fm` INT(11) NULL AFTER `fm_projectname`;
-	ALTER TABLE `qshot4`.`qa_activities` ADD COLUMN `code` VARCHAR(666) NULL AFTER `fm`;
-	"""
 
 	id                  = sq.Column(sq.Integer, primary_key=True)
 	fm                  = sq.Column(sq.Integer)
@@ -2275,13 +2148,6 @@ class Qa_activities(Base, DeclarativeBase):
 
 class Qa_hours(Base, DeclarativeBase):
 	__tablename__ = 'Qa_hours'
-	"""
-	ALTER TABLE `qshot4`.`qa_hours` ADD COLUMN `username` VARCHAR(123) NULL AFTER `payment_type`;
-	ALTER TABLE `qshot4`.`qa_hours` ADD COLUMN `category_label` VARCHAR(123) NULL AFTER `username`;
-	ALTER TABLE `qshot4`.`qa_hours` ADD COLUMN `fm` INT(11) NULL AFTER `category_label`;
-	ALTER TABLE `qshot4`.`qa_hours` ADD COLUMN `code` VARCHAR(123) NULL AFTER `fm`;
-	ALTER TABLE `qshot4`.`qa_hours` ADD COLUMN `created_at` DATETIME NULL AFTER `code`, ADD COLUMN `updated_at` DATETIME NULL AFTER `created_at`, ADD COLUMN `created_by` INT NULL AFTER `updated_at`, ADD COLUMN `updated_by` INT NULL AFTER `created_by`, ADD COLUMN `created_by_str` VARCHAR(123) NULL AFTER `updated_by`, ADD COLUMN `retired` TINYINT(1) DEFAULT 0 NULL AFTER `created_by_str`;
-	"""
 
 	id                = sq.Column(sq.Integer, primary_key=True, info=_noevents)
 	fm                = sq.Column(sq.Integer, info=_noevents)

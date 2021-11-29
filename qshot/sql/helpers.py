@@ -199,7 +199,8 @@ def setup_many_to_many(First, Second,
                        secondary_table_name='',
                        join_table = None,
                        lazy='subquery', lazy_first='', lazy_second='',
-                       print_=False):
+                       print_=False,
+					   return_attrs=False):
 	"""Set up a many to many relationship. ::
 
 	    >>> from qshot.model import Shot, Asset
@@ -217,23 +218,24 @@ def setup_many_to_many(First, Second,
 
 	# todo: first_attr/second_attr arguments are confusing. second_attr is set on
 	# first table and vice versa
+	# todo 2021: Seriously, it needs to be fixed. Just wasted an hour on this
 
 	x = {}
 	##x['first_name']    = First if isinstance(First, str) else First.__tablename__
 	##x['second_name']   = Second if isinstance(First, str) else Second.__tablename__
 	x['first_name']    = First.__tablename__
 	x['second_name']   = Second.__tablename__
-	x['first_plural']  = '%ss' % x['first_name'].lower()
-	x['second_plural'] = '%ss' % x['second_name'].lower()
-	x['first_attr']    = first_attr  or x['first_plural']
-	x['second_attr']   = second_attr or x['second_plural']
+	#x['first_plural']  = '%ss' % x['first_name'].lower()
+	#x['second_plural'] = '%ss' % x['second_name'].lower()
+	x['first_attr']    = first_attr or '%ss' % x['first_name'].lower()
+	x['second_attr']   = second_attr or '%ss' % x['second_name'].lower()
 
 	# lazy_first/lazy_second not tested yet!
 	lazy_first = lazy_first or lazy
 	lazy_second = lazy_second or lazy
 
-	if x['second_plural']=='medias':
-		x['second_plural'] = 'media'
+	#if x['second_plural']=='medias':
+	#	x['second_plural'] = 'media'
 
 	secondary_table_name = secondary_table_name or 'x_%s_%s' % (x['first_name'], x['second_name'])
 
@@ -241,9 +243,9 @@ def setup_many_to_many(First, Second,
 	       'and ``{second_name}.{first_attr}``').format(**x)
 
 	if print_:
-		x.update({'secondary_table_name':secondary_table_name, 'lazy':lazy_first})
+		x.update({'secondary_table_name': secondary_table_name, 'lazy': lazy_first})
 		print('{sep}\n#setup_many_to_many: {first_name}.{second_attr} > '
-		                '{second_name}.{first_attr}').format(sep='-'*80, **x)
+		                '{second_name}.{first_attr}'.format(sep='-'*80, **x))
 		print('''setattr({first_name}, '{second_attr}',
 		relationship({second_name},
 		             back_populates = '{first_attr}',
@@ -251,41 +253,66 @@ def setup_many_to_many(First, Second,
 		             post_update = True,
 		             lazy = '{lazy}'))'''.format(**x))
 
-	setattr(First, x['second_attr'],
-		    relationship(x['second_name'],
-		                 back_populates = x['first_attr'],
-		                 secondary = secondary_table_name,
-		                 post_update = True,
-		                 lazy = lazy_first,
-	                     doc = doc))
+	if return_attrs:
+		first_attr = relationship(x['second_name'],
+								  back_populates = x['first_attr'],
+								  secondary = secondary_table_name,
+								  post_update = True,
+								  lazy = lazy_first,
+								  doc = doc)
+	else:
+		setattr(First, x['second_attr'],
+				relationship(x['second_name'],
+							 back_populates = x['first_attr'],
+							 secondary = secondary_table_name,
+							 post_update = True,
+							 lazy = lazy_first,
+							 doc = doc))
 
 	if print_:
 		x.update({'Second':Second, 'secondary_table_name':secondary_table_name,
 		          'lazy_second':lazy_second})
-		print('''setattr({second_name}, {first_attr},
+		print('''setattr({second_name}, '{first_attr}',
 		relationship({second_name},
-		             back_populates = {second_attr},
+		             back_populates = '{second_attr}',
 		             extension = events.AttributeExtension_ManyToMany(),
-		             secondary = {secondary_table_name},
+		             secondary = '{secondary_table_name}',
 		             lazy = {lazy_second}))'''.format(**x))
 
 	doc = ('Relationship between ``{second_name}.{first_attr}``'
 	       'and ``{first_name}.{second_attr}``').format(**x)
 
-	setattr(Second, x['first_attr'],
-		    relationship(x['first_name'],
-		                 back_populates = x['second_attr'],
-		                 #extension = events.AttributeExtension_ManyToMany(),
-		                 secondary = secondary_table_name,
-		                 lazy = lazy_second,
-	                     doc = doc))
+	if return_attrs:
+		second_attr = relationship(x['first_name'],
+								   back_populates = x['second_attr'],
+								   #extension = events.AttributeExtension_ManyToMany(),
+								   secondary = secondary_table_name,
+								   lazy = lazy_second,
+								   doc = doc)
+	else:
+		setattr(Second, x['first_attr'],
+				relationship(x['first_name'],
+							 back_populates = x['second_attr'],
+							 #extension = events.AttributeExtension_ManyToMany(),
+							 secondary = secondary_table_name,
+							 lazy = lazy_second,
+							 doc = doc))
 	if not join_table:
+		if print_:
+			print("Table('{secondary_table_name}', <DeclarativeBase.metadata>,\n"
+				  "      Column('{x[first_name]}_id', Integer, ForeignKey('{x[first_name]}.id')),\n"
+				  "      Column('{x[second_name]}_id', Integer, ForeignKey('{x[second_name]}.id')))"
+				  .format(**locals()))
+
 		join_table = Table(secondary_table_name, DeclarativeBase.metadata,
 		                   Column(capitalize(x['first_name'])+"_id", Integer, ForeignKey(x['first_name']+".id")),
 		                   Column(capitalize(x['second_name'])+"_id", Integer, ForeignKey(x['second_name']+".id")))
 
 	TABLES_JOIN[(x['first_name'], x['second_name'])] = join_table
 	TABLES_JOIN[(x['second_name'], x['first_name'])] = join_table
+
+	if return_attrs:
+		return first_attr, second_attr
 	return join_table
 
 
