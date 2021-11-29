@@ -5,8 +5,12 @@ Now with new and better bugs
 
 ##3.6.1
 
-* QLoad: Merged changes from api/3.7 branch
+* Gather RollBar debug info for delegate fails
 * Added Qlaunch button to header
+* Removed Qtray - it is now a completely separate package
+* Updated purge_frames script for Kardemomme
+* QLoad: Merged changes from api/3.7 branch
+* Extracted snapshot to new QSnap package
 * Nuke/PySide fixes
 * QDebug: Sync qshot.lib.qdebug and standalone qdebug package
 * Page debug menu
