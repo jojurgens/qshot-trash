@@ -1,4 +1,4 @@
-from __future__ import print_function
+sfrom __future__ import print_function
 from __future__ import absolute_import
 import qsix
 
@@ -202,17 +202,6 @@ def report_exception(exc_info=None, extra_data=None,
 	else:
 		args = locals().copy()
 		qdebug.Reporter('qshot').report_exception(**args)
-
-
-def _print_error(prefix, exc_info=None):
-	if exc_info is None:
-		exc_info = sys.exc_info()
-	trace_text = qdebug.simple_traceback(exc_info[2])
-	print('{sep}\nError caught by `{prefix}`:\nTraceback: {trace}\n{err}\n{sep}'
-	      .format(sep = ('# ' + '-'*100),
-	              err = exc_info[1],
-	              prefix = prefix,
-	              trace = ('# %s' % '\n# '.join(trace_text))))
 
 
 def catch_errors(func):

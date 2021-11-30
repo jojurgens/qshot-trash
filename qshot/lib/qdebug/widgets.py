@@ -2,7 +2,9 @@
 from __future__ import print_function, absolute_import
 import os, sys
 
-if 'maya' in sys.executable:
+from . import _IN_QSHOT
+
+if 'maya' in sys.executable.lower() and not _IN_QSHOT:
 	import qshot35 as qshot
 	import qshot35.icons2 as qicons
 	from qshot35.qt import QtGui, QtCore, Qt
@@ -21,15 +23,9 @@ else:
 	import qshot.qt.window as qtwin
 	from qshot import loggers
 
-try:
-	from . import error_handling
-	from . import format_traceback
-	from . import helpers
-except ValueError:
-	sys.path.insert(0, '../')
-	from qdebug import error_handling, format_traceback, helpers, refresh
-	sys.path.pop(0)
-
+from . import error_handling
+from . import format_traceback
+from . import helpers
 
 def build_debug_button(what, parent, parentLayout):
 	"""
@@ -165,7 +161,7 @@ def showTracebackDialog2(parent, exception, raise_exception=True):
 	dlg.show()
 
 	if raise_exception:
-		error_handling.reraise_exception(exception)
+		error_handling.raise_exception(exception)
 
 
 class TracebackDialog(QtGui.QDialog):

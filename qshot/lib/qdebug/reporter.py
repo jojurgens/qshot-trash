@@ -1,5 +1,6 @@
 from __future__ import print_function, absolute_import
-__all__ = ['Reporter', 'report_exception', 'report_message', 'import_rollbar']
+__all__ = ['Reporter', 'report_exception', 'report_message',
+		   'import_rollbar', 'print_error']
 
 import os, sys
 import warnings
@@ -59,10 +60,6 @@ class Reporter(object):
 		return self._rollbar_module
 
 	def attach_rollbar(self):
-		##if self._rollbar_module is False:
-		##	raise RuntimeError("Rollbar wasn't inited correctly")
-		##if sys.excepthook is not self.report_exception:
-		##	raise RuntimeError('Rollbar already attached')
 		sys.excepthook = lambda *x: self.report_exception(x, print_=True)
 
 	def report_exception(self, exc_info=None, extra_data=None,
@@ -101,11 +98,12 @@ class Reporter(object):
 		if os.getenv('RUNNING_UNITTEST'):
 			return
 		if _IS_NUKE:
-			raise RuntimeError('Rollbar not supported in Foundry Puke')
+			_no_rollbar_fallback(exc_info)
+			return
 		if ignore_if_attached and self._original_sys_stderr is not None:
 			return
 		if print_:
-			_print_error('Reporter.report_rollbar_exception', exc_info)
+			print_error('qdebug.Reporter', exc_info)
 
 		payload_data = self._get_extra_data(payload_data) # or should it be extra_data?
 		##extra_data = dict(('ed:'+k,v) for k,v in payload_data.items())
@@ -143,18 +141,10 @@ class Reporter(object):
 		if os.getenv('RUNNING_UNITTEST'):
 			return
 		if _IS_NUKE:
-			raise RuntimeError('Rollbar not supported in Foundry Puke')
+			_no_rollbar_fallback(exc_info)
 
 		payload_data = self._get_extra_data(payload_data) # or should it be extra_data?
-
-		# This just looks messy in RollBar web page
-		##from . mport simple_traceback
-		##extra_data = extra_data or {}
-		##extra_data['x-traceback'] = '\n'.join(simple_traceback())
-
-		instance = self.rollbar
-		result = self.rollbar.report_message(message, level, request, extra_data, payload_data)
-		return result
+		return self.rollbar.report_message(message, level, request, extra_data, payload_data)
 
 	def _get_extra_data(self, extra_data):
 		extra_data = extra_data or {}
@@ -206,7 +196,7 @@ def report_exception(exc_info=None, project='', extra_data=None,
 		args = locals().copy(); del args['project']
 		return Reporter(project).report_exception(**args)
 
-def _print_error(prefix, exc_info=None, function_with_wrongness=None):
+def print_error(prefix, exc_info=None, function_with_wrongness=None):
 	if exc_info is None:
 		exc_info = sys.exc_info()
 
