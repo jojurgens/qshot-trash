@@ -271,7 +271,12 @@ class CreateThumbnailFilmstrip(object):
 		elif entity.entity_type=='Version':
 			# Need to figure out whether it's the mov or the imseq we need
 			# to generate version for
-			use_movie = vpaths._mov_is_newer(entity)
+			use_movie = False
+			if entity.step in ('block', 'anim') and entity.projectname=='kardemommeby':
+				# Deprecating movie version crap. God, how much time was wasted on this
+				use_movie = vpaths._mov_is_newer(entity)
+			else:
+				use_movie = entity.filetypes in qpath.FILETYPES_MOVIE
 
 			path = vpaths.get_path(entity, movie=use_movie)
 			filetypes = entity._filetypes.lower().split(',')
