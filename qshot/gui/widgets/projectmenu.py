@@ -83,8 +83,9 @@ class ProjectMenu(QtGui.QMenu):
 		submenu_old_projects.setTearOffEnabled(True)
 		submenu_old_projects.setTitle('Old Projects')
 		self.addMenu(submenu_old_projects)
+		import qshot.sm
 		self._add_project_actions(submenu_old_projects, more_projects,
-		                         ['solan','solan2','solan3','hakkebakke'])
+		                         qshot.sm._GRINI_MOVIES)
 
 		testProjectsMenu = QtGui.QMenu(self)
 		testProjectsMenu.setTearOffEnabled(True)

@@ -87,14 +87,16 @@ ROOT = 'N:/kardemommeby/feature'
 
 
 
+
 def _get_db_audio(paths, shot, replacement_string):
+	from  . import _GRINI_MOVIES
 	dgn_parent = ROOT+'editorial/sequences/'
 	#AUDIO_SEQ  = dgn_parent+"{0}/audio/q006.0_animatic1_v003_%s.wav".format(shot.seqname)
 	AUDIO_SEQ  = shot['sequence']['audio']
 	if not AUDIO_SEQ:
 		return ('','')
 	AUDIO_SEQ = AUDIO_SEQ.replace('VoMuFx', '%s').replace('VoMu', '%s').replace('Vo', '%s')
-	if shot['projectname'] in ('solan','solan2','hakkebakke'):
+	if shot['projectname'] in _GRINI_MOVIES:
 		AUDIO_SHOT = dgn_parent+"{0}/audio/shots/%s_v%03d_%s.wav".format(shot.seqname)
 	else:
 		AUDIO_SHOT = "{audio_output_dir}/%s_v%03d_%s.wav".format(**paths)

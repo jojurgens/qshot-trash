@@ -15,6 +15,7 @@ import qshot.icons2 as qicons2
 import qshot.gui.toolbar3 as tb3
 import qshot.gui.menus
 import qshot.gui.tooltips
+import qshot.sm
 
 LOG = logging.getLogger(__name__)
 
@@ -200,7 +201,7 @@ class PlaybackSettingsMenu(SettingsMenu):
 
 		self._actions_playbackFormat()
 
-		if self.config_page['project'] in ("solan2","solan3","hakkebakke"):
+		if self.config_page['project'] in qshot.sm._GRINI_MOVIES:
 			self._actions_dragonTakes()
 			self._actions_matte()
 
@@ -241,7 +242,7 @@ class PlaybackSettingsMenu(SettingsMenu):
 		                  checked = self.playbackRange(projectname)=='cuts',
 		                  tooltip = _TIPS.playback_range_cuts)
 
-		if projectname in ('solan2','solan3','hakkebakke'): # dbconfig
+		if projectname in qshot.sm._GRINI_MOVIES: # dbconfig
 			self.createAction('Play Whole Range', 'playback_range:all',
 							  lambda *x: self.setPlaybackRange('all', projectname),
 							  self._actionGroups['range'],

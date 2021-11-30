@@ -54,21 +54,13 @@ del(_startup, DatabaseConfig)
 
 # ==============================================================================
 
-import time as _time
-_tm = _time.time()
 
 _QGRID = 2 #if 'dev' in __file__ else 2
-REVIEW = False
-_SLATES = True
 _QGRID_ENTITY = True
 _NOCOMMIT = False
 _BREAKPOINT = True
 RELX = '_' # backwards compatibility stupidity
 _RELX = '_' # backwards compatibility stupidity
-QCLOCK_HACK = True
-_FILTER_ARG_REACTOR = False
-_PLAYLIST  = True # 'dev' in __file__
-_QUICKPLAY = True # 'dev' in __file__
 _ELEMENTS = False #'dev' in __file__.lower()
 
 # Some tables have a column named 'entity_type', which tells us what
@@ -80,7 +72,6 @@ _LINKTYPE = 'entity_type'
 
 
 KARDEMOMMEBY = 'kardemommeby' # last couple of hacks
-GRINIMOVIES = ('solan', 'solan2', 'solan3', 'hakkebakke')
 
 from .lib import helpers as helpers
 from qshot.lib.dicts import sdict, odict
@@ -93,13 +84,12 @@ from .core import (connect_to_app2, connect_app2018, RAISE_HELL, deprecation_war
 				   catch_errors, swallow)
 
 #-------------------------------------------------------------------------------
-def __SCRIPT_PATHS(): pass
-_PYTHON  = 'C:/python27/python.exe'  if _os.name=='nt' else 'python'
-_PYTHONW = 'C:/python27/pythonw.exe' if _os.name=='nt' else 'python'
+
+_PYTHON  = 'C:/python27/python.exe'  if _x.os.name=='nt' else 'python'
+_PYTHONW = 'C:/python27/pythonw.exe' if _x.os.name=='nt' else 'python'
 
 # =============================================================================
 
-def __SHORTCUT_FUNCTIONS(): pass
 
 def assetdir(project, asset, step=''):
 	import qshot.projectpaths.assetpath_old as assetpath_old
@@ -121,12 +111,12 @@ def qshot(*args, **kwargs):
 	app, window = manage.launch()
 	return app, window
 
-def qload():
+def qload(): # deprecate
 	print('import qshot; qshot.qload()')
 	import qload.manage as mng
 	return mng.launch()
 
-def snapshot(sourcefile='', gui=True, **kwargs):
+def snapshot(sourcefile='', gui=True, **kwargs): # deprecate
 	kwargstring = (', **%s'%kwargs) if kwargs else ''
 	PRINT(("import qshot; qshot.snapshot(sourcefile='%s', gui=%s%s)"
 	       % (sourcefile.replace('\\','/'), gui, kwargstring)),
@@ -143,14 +133,6 @@ def snapshot(sourcefile='', gui=True, **kwargs):
 		snap.main(sourcefile, dialog=gui, **kwargs)
 	else:
 		snap.main(sourcefile, dialog=gui, **kwargs)
-
-def moviedrop(startfile=True):
-	import os
-	import qshot.apps.export_movie.gui as export_movie_gui
-	if startfile:
-		os.startfile(export_movie_gui.__file__)
-	else:
-		export_movie_gui.main()
 
 from . import loggers
 class Command(object):
@@ -248,7 +230,7 @@ class Command(object):
 
 	def raise_exception(self, err):
 		self.__log.error(repr(err))
-		raise type(err), err, _sys.exc_info()[2]
+		raise type(err), err, _x.qsix.exc_info()[2]
 
 	def show_traceback(self, exception):
 		from qshot.qt import QtGui
@@ -271,17 +253,3 @@ class Command(object):
 
 from . import constants
 from . import constants as C
-
-if __name__=='__main__':
-	#import qshot
-	#things = []
-	#for k in sorted(dir(qshot)):
-	#	if not k.startswith('__'):
-	#		things.append('%s %s' % (str(type(getattr(qshot,k))).rjust(20), k))
-	#print('\n'.join(sorted(things)))
-	import qshot
-	things = []
-	for k in sorted(globals()):
-		if not k.startswith('__'):
-			things.append('%s %s' % (str(type(globals()[k])).rjust(20), k))
-	print('\n'.join(sorted(things)))

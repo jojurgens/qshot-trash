@@ -535,8 +535,7 @@ class ProjectNavBar(object):
 			LOG.nag('Show Review/Playlist tabs')
 			hideOverride.append('Playlist')
 
-		if qshot._PLAYLIST:
-			hideOverride.append('Playlist')
+		hideOverride.append('Playlist')
 		#if projectname in qsconfig.projects.has_cutlists:
 		#	LOG.nag('Show Cutlist tabs')
 		#	hideOverride.append('Cutlist')
@@ -549,12 +548,11 @@ class ProjectNavBar(object):
 				if name in hideOverride:
 					widget.show()
 
-		if qshot._PLAYLIST:
-			self._header.pageLinkSep_Movie.show()
-			self._header.pageLinkSep_Playlist.hide()
-			self._header.pageLink_Playlist.setText('Playlists')
-			self._header.pageLink_Playlist.setMinimumSize(QtCore.QSize(55, 0))
-			self._header.pageLink_Playlist.setMaximumSize(QtCore.QSize(55, 24))
+		self._header.pageLinkSep_Movie.show()
+		self._header.pageLinkSep_Playlist.hide()
+		self._header.pageLink_Playlist.setText('Playlists')
+		self._header.pageLink_Playlist.setMinimumSize(QtCore.QSize(55, 0))
+		self._header.pageLink_Playlist.setMaximumSize(QtCore.QSize(55, 24))
 
 		# Just hide back/forwards buttons by removing the icon. We'll still
 		# have them in the gui to maintain the spacing

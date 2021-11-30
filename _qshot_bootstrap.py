@@ -196,8 +196,7 @@ HOSTNAME = socket.gethostname().lower()
 
 DEV = False # USERNAME=='jo.jurgens' and 'dev' in __file__
 DEBUGMODE = USERNAME=='jo.jurgens'
-KARDEMOMME_FIXES = HOSTNAME.startswith('kr') # or HOSTNAME=='stasjon109'
-CACHE_THUMBNAILS = HOSTNAME.startswith('kr')
+KARDEMOMME_FIXES = False
 
 # Used when saving qt settings. Only update this when the settings need to be cleared.
 # Not entirely sure if this is used, or if we just use __version__
@@ -271,14 +270,9 @@ def set_sys_path():
 		syspath2.append(r'S:\pipeline\qscripts\qpath\qpath-dev')
 		syspath2.append(r'S:\pipeline\qscripts\qdebug\qdebug-dev')
 
-	if (KARDEMOMME_FIXES
-		and HOSTNAME!='stasjon109'
-		and deploy_config.SYS_PATH['studio'] not in sys.path):
-		print('Add local studio-master to sys.path')
-		syspath2.insert(1, deploy_config.SYS_PATH['studio'])
-	elif not any(['/studio/studio' in p.replace('\\', '/') for p in sys.path]):
-			print('Add studio-master to sys.path')
-			syspath2.append(r'S:\pipeline\qscripts\studio\studio-master')
+	if not any(['/studio/studio' in p.replace('\\', '/') for p in sys.path]):
+		print('Add studio-master to sys.path')
+		syspath2.append(r'S:\pipeline\qscripts\studio\studio-master')
 	##	print('Using studio version: %s' % [p for p in sys.path
 	##										if '/studio/studio' in p.replace('\\', '/')][0] )
 

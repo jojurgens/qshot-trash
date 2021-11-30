@@ -283,7 +283,8 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 		    ('','','',''),]
 
 		if stop_motion:
-			if slected[0]['project']['code'] in qshot.GRINIMOVIES:
+			from qshot.sm import _GRINI_MOVIES
+			if slected[0]['project']['code'] in _GRINI_MOVIES:
 				actions.extend([
 					('Comp Folder',     'compdir',         '', shotSelected),
 					('','','',''),

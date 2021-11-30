@@ -26,6 +26,7 @@ import qshot.gui.explorer as ex
 from qshot.gui.explorer import _x
 import qshot.gui.explorer.explorer_widget_scratch as scratch
 import qshot.gui.explorer.fileinfo_widget as fileinfo_widget
+import qshot.sm
 
 from qshot import loggers
 _log = loggers.getLogger(ex._LOGNAME+'.command')
@@ -588,7 +589,7 @@ class ToolBar(QtGui.QToolBar):
 			names_codes = (('Sequence','seqdir'),('Shot','shotdir'),
 						   ('Comp','compdir'),('Comp Output','output_comp'),
 						   ('Plate','plate'), ('grShots','grShots'))
-		elif projectname in ('solan2','solan3','hakkebakke'):
+		elif projectname in qshot.sm._GRINI_MOVIES:
 			names_codes = (('Sequence','seq_dir'),
 						   ('Shot','shot_dir'),
 						   ('Takes','scene_dir'),
@@ -618,7 +619,7 @@ class ToolBar(QtGui.QToolBar):
 		projectname = self.SUBTAB_ARGS['projectname']
 
 		names_codes = []
-		if projectname in ('solan2','solan3','hakkebakke'):
+		if projectname in qshot.sm._GRINI_MOVIES:
 			names_codes = (('Sequence','seqdir'),
 						   ('X-Sheets','xsheet'),
 						   ('Editorial','editorial'),

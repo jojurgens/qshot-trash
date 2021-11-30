@@ -316,7 +316,8 @@ def _create_take_action(menu):
 	               lambda *x: emit_command('open_dir'),
                    qicons.actions.nounproject_folder_open.getQIcon())
 
-	if menu.first.sourcedata['projectname'] in qshot.GRINIMOVIES:
+	from qshot.sm import _GRINI_MOVIES
+	if menu.first.sourcedata['projectname'] in _GRINI_MOVIES:
 		qth.makeAction(menu, 'Open Dragon Project Folder',
 						lambda *x: open_slatefolder(menu),
 						qicons.apps.dragon_framefolder_16)
