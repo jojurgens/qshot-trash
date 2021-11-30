@@ -230,9 +230,6 @@ class MainWidget(_mainWidgetBase):
 			return
 		if self.currentIndex()==1:
 			rows = rows['selectedRowsData']
-		if not rows:
-			snapshotPanel.clear()
-			return
 
 		if rows:
 			publishEvents = load.loadSnapshotList(rows[0], fuckingHackOhMyGod=rows[0]['id'])
@@ -245,7 +242,7 @@ class MainWidget(_mainWidgetBase):
 															   emit_selection_changed=True,
 															   caller='_onFileListClicked_old/load snapshots')
 		else:
-			snapshotPanel.clear() # not sure which method to use wher - fix later
+			snapshotPanel.clear() # not sure which method to use where - fix later
 
 	def onDoubleClick(self, *args):
 		if self.currentIndex()==0:

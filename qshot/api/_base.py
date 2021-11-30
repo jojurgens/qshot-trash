@@ -517,20 +517,20 @@ def _find_one(table, key, value, project_id=None,
 
 	if len(result) != 1:
 		equals = ['=','=='][declarative]
-		clauses = '%s%s%s' % (key, equals,
+		print_clauses = '%s%s%s' % (key, equals,
 		                      "'%s'"%value if isinstance(value, basestring) else value)
 		if project_id:
-			clauses = '%s, %s.project_id%s%s' % (clauses, table.__tablename__,
-			                                     equals, project_id)
+			print_clauses = '%s, %s.project_id%s%s' % (print_clauses, table.__tablename__,
+			                                           equals, project_id)
 		if len(result) == 0:
 			if errors=='strict':
-				raise NothingFoundError('Found no records matching clause ' + clauses)
+				raise NothingFoundError('Found no records matching clause ' + print_clauses)
 			elif errors=='warn':
-				print('Found no records matching clause ' + clauses)
+				print('Found no records matching clause ' + print_clauses)
 			return None
 
 		elif len(result) > 1:
-			msg = 'Found more than one record matching clause `%s`' % clauses
+			msg = 'Found more than one record matching clause `%s`' % print_clauses
 			if not project_id:
 				msg += '. Try specifying the parent project as well'
 			raise FindOneError(msg)

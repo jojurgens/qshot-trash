@@ -17,8 +17,8 @@ import logging
 
 from projex.text import nativestring
 
-from projexui.qt import unwrapVariant
-from projexui.qt.QtCore import Qt
+from projexui._qt_hack import unwrapVariant
+from projexui._qt_hack import Qt
 from projexui.xexporter import XExporter
 
 logger = logging.getLogger(__name__)
