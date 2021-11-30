@@ -15,9 +15,9 @@ import os, time, sys
 import datetime as dt
 import warnings
 
+from . import _sqlalchemy_imports as sq # This needs to be imported BEFORE any SqlAlchemy stuff because Maya
 import sqlalchemy
 from sqlalchemy import DECIMAL, Date, TIMESTAMP
-from . import _sqlalchemy_imports as sq
 from ._sqlalchemy_imports import not_, and_, or_, deferred as _DEFERRED
 from ._sqlalchemy_imports import not_ as NOT, and_ as AND, or_ as OR
 

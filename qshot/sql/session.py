@@ -4,6 +4,7 @@ import time
 import logging
 import datetime as dt
 
+from . import _sqlalchemy_imports as sq # This needs to be imported BEFORE any SqlAlchemy stuff because Maya
 import qshot.sql
 import base
 

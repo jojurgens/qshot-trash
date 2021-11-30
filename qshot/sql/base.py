@@ -8,6 +8,9 @@ __all__ = ['RequiredFieldMissing', 'Base', 'EntityBase', 'ProjectLink_mixin',
 import os, time, sys
 import warnings
 import datetime as dt
+
+
+from . import _sqlalchemy_imports as sq # This needs to be imported BEFORE any SqlAlchemy stuff because Maya
 from sqlalchemy.orm.collections import InstrumentedList
 
 import qshot
@@ -17,13 +20,14 @@ import qshot.config
 import qshot.lib.helpers as h
 from qshot import loggers
 import qshot.thumbnail
-import qshot.sql
-from qshot.sql import capitalize as cap
-import _sqlalchemy_imports as sq
-import helpers as sqh
+
+#import qshot.sql
+from . import FLASK_SQA_HACK
+from . import capitalize as cap
+from . import helpers as sqh
 
 
-if qshot.sql.FLASK_SQA_HACK:
+if FLASK_SQA_HACK:
 	# Use flask_sqlalchemy instead of Qshot's butt ugly session system.
 	# Still only testing this. Events not supported
 	tm = time.time()
