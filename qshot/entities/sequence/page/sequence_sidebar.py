@@ -77,5 +77,5 @@ class SideBar(sidebar.SideBar):
 
 	def defaultCondition(self):
 		return {
-			'conditions': [['project_id', 'is', self.config_page.project.id]],
+			'conditions': [['project_id', 'is', self.config_page.project['id']]],
 					'operator': 'all'}

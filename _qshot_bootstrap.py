@@ -288,27 +288,14 @@ def set_sys_path():
 				syspath3.append(p)
 	sys.path = syspath3
 
-def _get_executable():
-	EXECUTABLE = 'python'
-	if '2.7' in sys.version:
-		if '64-bit' in sys.version or '64 bit' in sys.version:
-			EXECUTABLE = 'python27-64'
-		else:
-			EXECUTABLE = 'python27-32'
+EXECUTABLE = 'python'
+for _k in ('mayapy', 'maya', 'houdini', 'hython', 'nuke', 'rv'):
+	if _k in sys.executable.lower():
+		EXECUTABLE = _k
+		break
+del _k
 
-	if 'mayapy' in sys.executable.lower():
-		EXECUTABLE = 'mayapy'
-	else:
-		for _k in ('maya','hiero','nuke','rv'):
-			if _k in sys.executable.lower():
-				EXECUTABLE = _k
-	return EXECUTABLE
-EXECUTABLE = _get_executable()
-
-if HOSTNAME.startswith('kr-'):
-	LOCATION = 'kristiansand'
-else:
-	LOCATION = 'oslo'
+LOCATION = 'oslo'
 
 # =============================================================================
 
@@ -352,7 +339,22 @@ _BACKGROUND_IMPORTS = False
 def background_import():
 	"""
 	Connect to the database and import Qshot and Qload in a QThread,
-	for slightly faster loading in Maya"""
+	for slightly faster loading in Maya. ::
+
+	   from qshot.qt import QtGui
+       qapp = QtGui.QApplication([])
+       import _qshot_bootstrap
+       _qshot_bootstrap.background_import()
+       import time
+       i = 0
+       while 1:
+           print(i)
+           i += 1
+           if i > 5:
+               break
+           time.sleep(1)
+       qapp.exec_()
+	"""
 	from qshot.qt import QtGui,Qt,QtCore
 	class BackgroundImportThread(QtCore.QThread):
 		def run(self):

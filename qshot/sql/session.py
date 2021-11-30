@@ -40,7 +40,7 @@ _dbconfig = qshot.database_config
 _dbconfig.init(caller='session')
 
 def init(database  = _dbconfig.database,
-         in_memory = _dbconfig.in_memory,
+         in_memory = _dbconfig.sqlite_in_memory,
          sqlite_path = _dbconfig.sqlite_path,
          echo      = False,
          create    = False,
@@ -52,7 +52,7 @@ def init(database  = _dbconfig.database,
 	if database == 'sqlite':
 		if sqlite_path:
 			if in_memory:
-				raise qshot.ArgumentError("sqlite_path and in_memory can't both be True")
+				raise qshot.ArgumentError("sqlite_path and sqlite_in_memory can't both be True")
 			url_sqlite = 'sqlite:///' + sqlite_path
 			create =  not os.path.exists(sqlite_path)
 			engine = sqlalchemy.create_engine(url_sqlite, echo=echo)
