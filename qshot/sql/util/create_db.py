@@ -18,7 +18,7 @@ _dbconfig.init(caller='session')
 CHARSET = '?charset=utf8'
 
 def init(database  = _dbconfig.database,
-         in_memory = _dbconfig._in_memory):
+         in_memory = _dbconfig.sqlite_in_memory):
 
 	mysql_url = _dbconfig.mysql_url
 	if qshot.sql.CONNECTION_POOLING:

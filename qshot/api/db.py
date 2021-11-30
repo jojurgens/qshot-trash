@@ -135,7 +135,8 @@ def connect(dictcursor=True):
 	global _DB_TIMES_CONNECTED
 	_DB_TIMES_CONNECTED += 1
 	dbconfig = qshot.database_config
-	dbconfig.init('api.db.connect')
+	if not dbconfig._inited:
+		dbconfig.init('api.db.connect')
 	kwargs = {
 	    'host':        dbconfig.hostname,
 	    'port':        dbconfig.port,

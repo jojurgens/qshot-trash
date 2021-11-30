@@ -47,10 +47,14 @@ if _DATABASE_URL:
 
 
 class DatabaseConfig(object):
-	__borg = {}
+	__shared_state = {}
+	sqlite = _SQLITE
+	sqlite_in_memory = _SQLITE_FILE in (None, '')
+	sqlite_file = _SQLITE_FILE
 
 	def __init__(self):
-		self.__dict__ = DatabaseConfig.__borg
+		self.__dict__ = DatabaseConfig.__shared_state
+		self._inited = False
 
 	def __repr__(self):
 		if hasattr(self, 'user'):
@@ -64,12 +68,19 @@ class DatabaseConfig(object):
 
 	def init(self, caller='',
 	         refresh = False,
-	         sqlite = _SQLITE,
-	         sqlite_in_memory = _SQLITE_FILE in (None, ''),
-	         sqlite_file = _SQLITE_FILE,
-	         sqlite_events = None,
+	         sqlite = None,
+	         sqlite_in_memory = None,
+	         sqlite_file = None,
+	         #sqlite_events = None,
 	         ):
-		if DatabaseConfig.__borg and not refresh:
+		if sqlite is not None:
+			self.__class__.sqlite = sqlite
+		if sqlite_in_memory is not None:
+			self.__class__.sqlite_in_memory = sqlite_in_memory
+		if sqlite_file is not None:
+			self.__class__.sqlite_file = sqlite_file
+
+		if self._inited and not refresh:
 			if sqlite and not self.database=='sqlite':
 				raise RuntimeError("This class has already been inited.")
 			return self
@@ -126,7 +137,7 @@ class DatabaseConfig(object):
 		for k in ('hostname', 'user', 'password',
 		          'port', 'mysql_url'):
 			setattr(self, k, getattr(self, k))
-		return self
+		self._inited = True
 
 	def _get(self, key):
 		qshot.RAISE_HELL('Database._get')
@@ -134,10 +145,12 @@ class DatabaseConfig(object):
 			self.init()
 		return getattr(self, key)
 
-	@property
-	def sqlite(self):
-		#qshot.RAISE_HELL('Database.sqlite')
-		return self.database=='sqlite'
+	##@property
+	##def sqlite(self):
+	##	#qshot.RAISE_HELL('Database.sqlite')
+	##	if not self._inited:
+	##		self.init()
+	##	return self.database=='sqlite'
 
 	def url(self, show_password=False): # silly name, `mysql_url` was taken
 		pw = self.password if show_password else '<password>'

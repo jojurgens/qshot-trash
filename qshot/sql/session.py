@@ -39,7 +39,7 @@ _dbconfig = qshot.database_config
 _dbconfig.init(caller='session')
 
 def init(database  = _dbconfig.database,
-         in_memory = _dbconfig._in_memory,
+         in_memory = _dbconfig.in_memory,
          sqlite_path = _dbconfig.sqlite_path,
          echo      = False,
          create    = False,
