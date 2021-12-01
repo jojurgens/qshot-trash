@@ -1524,6 +1524,7 @@ class Work(_b.EntityBase, DeclarativeBase):
 	# this will go out of sync. But doesn't really matter
 	fm_project_name   = sq.Column(sq.String(256), info=_noevents)
 	fm_activity_label = sq.Column(sq.String(256), info=_noevents)
+	fm_activity_ended = sq.Column(sq.Boolean, info=_noevents)
 	fm_category_label = sq.Column(sq.String(256), info=_noevents)
 	fm_project_name   = sq.Column(sq.String(1111), info=_noevents)
 	fm_username       = sq.Column(sq.String(256), info=_noevents)

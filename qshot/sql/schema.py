@@ -6497,6 +6497,19 @@ SCHEMA = {'Activity': {'_thumbnail': {'column_info': {'no_events': True},
                                 'length': 256,
                                 'name': 'fm_activity_label',
                                 'type': 'String'},
+          'fm_activity_label': {'column_info': {'no_events': True},
+                                'length': 256,
+                                'name': 'fm_activity_label',
+                                'type': 'String'},
+
+
+
+          'fm_activity_ended': {'column_info': {'no_events': True},
+                      'nullable': False,
+                      'type': 'Boolean'},
+
+
+
           'fm_category_label': {'column_info': {'no_events': True},
                                 'length': 256,
                                 'name': 'fm_category_label',

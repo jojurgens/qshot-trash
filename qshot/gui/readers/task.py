@@ -571,7 +571,7 @@ def _merge_qore_triptex_hours(t, task_timelogs):
 	if t['link_type']!='Asset':
 		for k in values:
 			values[k] = 0
-	values['timelogs'] = 'task_timelogs'
+	values['timelogs'] = task_timelogs
 	return values
 
 def _fetch_more_taskdata(task_id):

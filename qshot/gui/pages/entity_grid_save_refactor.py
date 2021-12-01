@@ -12,6 +12,7 @@ import qshot
 from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.core
+import qshot.gui.readers as rd
 from entity_grid import PageGrid, GridInject
 
 from qshot import loggers
@@ -280,6 +281,17 @@ def saveTask2018(self, args):
 												   args[c.grSave_entities],
 												   return_entities = True,
 												   **args[c.grSave_values])
+	if not all([isinstance(x, dict) for x in tasks]):
+		# Disgusting bugs here - we're using ugly old api_task._deprecated_create_update().
+		# Among other things, it returns entities or records, and we need tasks
+		# that have been fetched by reader in order to insert a bunch of extra
+		# columns. We won't fix more than asolutely necessary
+		task_ids = [t.id for t in tasks]
+		tasks2 = rd.find_tasks([['id','is', task_ids]])
+		try:
+			tasks = tasks2._raw
+		except:
+			tasks = tasks2
 
 	if tasks:
 		if self.page_type=='Task':

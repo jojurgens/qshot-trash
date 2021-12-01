@@ -138,6 +138,13 @@ class LoggedInUser(object):
 		# be an SqlAlchemy instance?
 		cls._USER = None
 
+		# Get user again immediately. Up until now, we've done this lazily when
+		# it's needed, but there are some edge cases where a new Sqlalchemy record
+		# gets created and THEN the user is fetched by the before_insert event,
+		# wich may lead to problems with the new sqa instance not being
+		# committed yet
+		cls._get_user()
+
 
 def create_default_user(name='unittest-user', commit=False):
 	"""
