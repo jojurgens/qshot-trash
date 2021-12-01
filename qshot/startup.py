@@ -126,20 +126,22 @@ class LoggedInUser(object):
 	shortname  = _ClassProperty(_get_user_shortname, None)
 	data       = _ClassProperty(_get_userdata, None)
 
+	class LoggedInUserData(object):
+		def __init__(self, data):
+			self.__dict__ = data.copy()
+		def __getitem__(self, key):
+			return self.__dict__[key]
+
 	@classmethod
 	def set_user(cls, user):
-		if isinstance(user, dict):
-			class LoggedInUser(object):
-				def __init__(self, data):
-					self.__dict__ = data.copy()
-				def __getitem__(self, key):
-					return self.__dict__[key]
-			user = LoggedInUser(user)
 		cls.clear()
 		cls._USER = None
 		if isinstance(user, basestring):
 			cls._USERNAME = user
 		else:
+			if isinstance(user, dict):
+				user = cls.LoggedInUserData(user)
+
 			cls._USERNAME = user['login']
 			cls._USER = user
 		return cls._get_user()
@@ -152,6 +154,13 @@ class LoggedInUser(object):
 		cls._USER = None
 		if hasattr(cls, '_userdata'):
 			del cls._userdata, cls._userhash
+
+		# Get user again immediately. Up until now, we've done this lazily when
+		# it's needed, but there are some edge cases where a new Sqlalchemy record
+		# gets created and THEN the user is fetched during record creation in
+		# order to set the created_by property. This may lead to problems with
+		# the new sqa instance not being committed yet
+		cls._get_user()
 
 	@classmethod
 	def _refetch_from_db(cls):
@@ -166,7 +175,6 @@ class LoggedInUser(object):
 		cls._set_user_properties(cls)
 		return usr
 	db = _ClassProperty(_refetch_from_db, None)
-
 
 
 def create_default_user(name='unittest-user', commit=False):
