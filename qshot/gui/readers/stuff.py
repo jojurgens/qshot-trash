@@ -12,16 +12,14 @@ import qshot.config as CONFIG
 from qshot.projectpaths.fix_paths import join_projectdir
 
 
-
-
-def find_shots(conditions = None,
-               project = None,
-               qq_linked = None,
-               text_search = '',
-               fancyfilters = None,
-               include_ids = None,
-               caller = '',
-               query_name = ''):
+def get_shots(conditions = None,
+			  project = None,
+			  qq_linked = None,
+			  text_search = '',
+			  fancyfilters = None,
+			  include_ids = None,
+			  caller = '',
+			  query_name = ''):
 	tm = time.time()
 
 	# bug 2015-07-06: conditions are emptied during query execution
@@ -45,24 +43,13 @@ def find_shots(conditions = None,
 	for entity in shotlist:
 		#func = entity.update_data if qshot._QGRID_ENTITY else entity.update
 		entity.update({
-		    'hello':     'reader_new.find_shots(92921)',
-		    'hello-defer':'reader_new.find_shots(98989899)',
+		    'hello':     'reader.get_shots(92921)',
+		    'hello-defer':'reader.get_shots(98989899)',
 		    'tasks':     'deferred_load',
 		    'versions':  'deferred_load',
 		    'thumbnail': 'deferred',
 		    'version_latest': 'deferred_load'
 		})
-
-		try:
-			if sequences:
-				# what's this good for?
-				if ('solan' not in project or project=='solan2')\
-				   or sequences[0]['code']=='q349.8':
-					entity['_thumbnail'] = 'deferred' # b
-			elif ('solan' not in project or project=='solan2'):
-				entity['_thumbnail'] = 'deferred'
-		except:
-			pass
 
 		entity['audio_offset_frames'] = entity['audio_offset'] # do we neeed this?
 		if entity['cut_duration'] in (None, ''):
@@ -80,17 +67,21 @@ def find_shots(conditions = None,
 		shotlist.fetch_custom_columns()
 	return shotlist
 
-def find_cutitems(**kwargs):
-	return _find_play_cut_items('CutItem', **kwargs)
 
-def find_playitems(**kwargs):
-	return _find_play_cut_items('PlayItem', **kwargs)
+def get_cutitems(**kwargs):
+	return _get_play_cut_items('CutItem', **kwargs)
 
-def _find_play_cut_items(entity_type,
-                         conditions = None,
-                         project = None,
-                         caller = '',
-                         query_name = ''):
+def get_playitems(**kwargs):
+	return _get_play_cut_items('PlayItem', **kwargs)
+
+def _get_play_cut_items(entity_type,
+						conditions = None,
+						project = None,
+						caller = '',
+						query_name = ''):
+	from .task import fetch_linked_tasks
+	from .version import _add_data_to_versions
+
 	items = api._gui_find(entity_type, conditions=conditions)
 	version_ids = [x['version_id'] for x in items]
 
@@ -129,7 +120,7 @@ def _find_play_cut_items(entity_type,
 		item['cut_duration'] = item['duration']
 		item['version'] = versions.get(item['version_id'])
 		if item['version']:
-			for k in  ['code', 'layer', 'length', 'master', 'movie_path', 'name', 'newest', 'oldest',
+			for k in  ['code', 'layer', 'length', 'master', 'path_movie', 'name', 'newest', 'oldest',
 			           'path_base', 'path_fullres', 'path_proxy', 'path_root',
 			           'rotate', 'size', 'source_in', 'source_out', 'status', 'step', 'tagstr']:
 				if item['version'][k] and k in ('audio', 'path_base', 'path_root',
@@ -137,12 +128,17 @@ def _find_play_cut_items(entity_type,
 					item['Version.'+k] = item['version'][k].replace('\\', '/').replace('N:/sabeltann/','')
 				else:
 					item['Version.'+k] = item['version'][k]
+		else:
+			for k in ['code', 'layer', 'length', 'master', 'path_movie', 'name', 'newest', 'oldest',
+					  'path_base', 'path_fullres', 'path_proxy', 'path_root',
+					  'rotate', 'size', 'source_in', 'source_out', 'status', 'step', 'tagstr']:
+				item['Version.'+k] = ''
 
-	from . import tasks as readtasks
+
 	shotlist = [{'id': x['shot_id'], 'projectname': x['projectname'],
 	             'project': x['project'], 'code': x['shotname']}
 	            for x in items if x['shot_id']]
-	tasks = readtasks.fetch_linked_tasks('Shot', shotlist)
+	tasks = fetch_linked_tasks('Shot', shotlist)
 
 	for item in items:
 		item['_tasks'] = tasks['tasks_by_entity'].get(item['shot_id'], [])

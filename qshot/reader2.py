@@ -56,7 +56,6 @@ import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 import qshot.config.tasks as config_tasks
 import qshot.gui.readers as rd
-import qshot.reader_new as read3
 
 from qshot import loggers
 PRTIME= loggers.print_timing
@@ -110,25 +109,25 @@ if 1:
 		# SHOT
 		if entity_type=='Shot':
 			try:
-				result = read3.find_shots(project = projectname,
-										  caller = caller,
-										  query_name = query_name,
-										  **filters)
+				result = rd.get_shots(project = projectname,
+									  caller = caller,
+									  query_name = query_name,
+									  **filters)
 			except TypeError:
 				# Slate shot tab fail
-				result = read3.find_shots(project = projectname,
-										  caller = caller,
-										  query_name = query_name,
-										  conditions=filters)
+				result = rd.get_shots(project = projectname,
+									  caller = caller,
+									  query_name = query_name,
+									  conditions=filters)
 
 
 		elif entity_type in (qshot.constants.CUTLIST_PAGETYPE,
 		                     qshot.constants.PLAYLIST_PAGETYPE):
-			result = read3._find_play_cut_items(entity_type=entity_type,
-			                                    conditions = filters,
-			                                    project = projectname,
-			                                    caller = caller,
-			                                    query_name = query_name)
+			result = rd._get_play_cut_items(entity_type=entity_type,
+											conditions = filters,
+											project = projectname,
+											caller = caller,
+											query_name = query_name)
 		# SEQUENCE
 		elif entity_type=='Sequence':
 			result = api._gui_find('Sequence', filters,

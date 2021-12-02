@@ -197,7 +197,7 @@ class GridLoader(object):
 		else:
 			self._loadprog.debug("Delayed load tasks - set entity.tasks='deferred_load'")
 			for e in entity_list:
-				# reader_new.find_shots() adds tasks = 'deferred_load'
+				# rd.get_shots() adds tasks = 'deferred_load'
 				# This does not happen on assets. Maybe fix some day
 				if 'tasks' in e:
 					if e['tasks'] != 'deferred_load':
@@ -379,7 +379,6 @@ class GridLoader(object):
 			#ids = map(str, loaded_versions.keys())
 			#query = 'SELECT %s FROM Version WHERE id IN (%s)' % (','.join(columns), ','.join(ids))
 			#versiondata = execute(query)
-			#import qshot.reader_new as rn
 			#rn._add_paths_to_versions(self.project, versiondata)
 
 			versions_all = \
