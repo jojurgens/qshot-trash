@@ -27,8 +27,8 @@ import sys
 
 from projex.text import nativestring
 import projexui
-import projexui.qt
-from projexui.qt import QtCore
+import projexui._qt_hack
+from projexui._qt_hack import QtCore
 
 # define globals
 log = logging.getLogger(__name__)
@@ -102,7 +102,7 @@ class XResourceManager(object):
             if os.path.isfile(rscpath):
                 continue
 
-            opts = (projexui.qt.QT_WRAPPER.lower(), rsc)
+            opts = (projexui._qt_hack.QT_WRAPPER.lower(), rsc)
             xml_file = os.path.join(basepath, '{1}.qrc'.format(*opts))
             py_file = os.path.join(outpath, '{0}_{1}_rc.py'.format(*opts))
             
@@ -249,7 +249,7 @@ class XResourceManager(object):
         # import any compiled resource modules
         if not self._initialized:
             self._initialized = True
-            wrap = projexui.qt.QT_WRAPPER.lower()
+            wrap = projexui._qt_hack.QT_WRAPPER.lower()
             ignore = lambda x: not x.split('.')[-1].startswith(wrap)
             projex.importmodules(self.plugins(), ignore=ignore)
 

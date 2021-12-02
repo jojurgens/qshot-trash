@@ -36,7 +36,6 @@ import projex.sorting
 from projex.enum import enum
 import projex.text
 from projex.text import nativestring
-#from projexui.qt import Signal, Slot, Property, wrapVariant, unwrapVariant
 
 from projexui import resources
 
