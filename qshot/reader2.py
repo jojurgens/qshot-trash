@@ -55,7 +55,6 @@ import qshot.config as CONFIG
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 import qshot.config.tasks as config_tasks
-import qshot.gui.readers as rd
 
 from qshot import loggers
 PRTIME= loggers.print_timing
@@ -67,7 +66,7 @@ LOADLOG = loggers.getLogger('qshot.LOADING.reader2')
 LOG = loggers.getLogger(__name__)
 
 """
-Say you have the Qshot api, with the underlying SqlAlchemy model
+Say you have the Qshot api, with the underlying SqlAlchemy database model
 Then on the other side you have the gui, with the Qt views and models
 In the middle you have the layer that receives CRUD requests from the gui, and sends it to the api
 It also does a lot of massaging of data returned from api, like combining data from various columns that will be displayed in a custom column
@@ -82,6 +81,8 @@ if 1:
 	                 limit = None,
 	                 caller = '',
 	                 query_name = ''):
+		import qshot.gui.readers as rd
+
 		caller += 'reader.GET_FUCKSHIT > '
 		LOG.debug('%s %s' % (entity_type, filters))
 		if not qshot.DEBUGMODE:
@@ -475,6 +476,20 @@ def fetch_linked_tasks(link_type,
 		}
 	return result
 
+def _get_taskworks(link_type, tasks):
+	if link_type in ('Sequence', 'Asset'):
+		taskwork_query = ('SELECT id, hours, comment, username, date, task_id'
+		                  ' FROM TaskWork WHERE task_id IN (%s)'
+		                  % ', '.join([ str(t['id']) for t in tasks]))
+		taskworklist = api.execute_query(taskwork_query, query_name='q::reader._fetch_linked_tasks #32627')
+		taskworks = {}
+		for tw in taskworklist:
+			taskworks.setdefault(tw['task_id'], [])
+			taskworks[tw['task_id']].append(tw)
+		return taskworks, None
+	else:
+		shots_seqs, taskworks = _get_seqshot_taskworks(tasks)
+		return (taskworks, shots_seqs)
 
 def _get_seqs_shots(tasks):
 	# taskworks are linked to seqs, so we need an extra query here, damnit

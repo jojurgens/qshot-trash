@@ -14,9 +14,63 @@ PRTIME= loggers.print_timing
 _NO_VALUE = qshot._NO_VALUE
 import qshot.config.dbconfig as dconf
 
+HRS_PER_DAY = 7.5 # dbconfig
 
+
+# diff anchors -------------------------------------------------------------
+if 1:
+	def GET_FUCKSHIT(entity_type, project, filters,
+	                 step = '',
+	                 limit = None,
+	                 caller = '',
+	                 query_name = ''):
+		caller += 'reader.GET_FUCKSHIT > '
+		return result
+
+def get_fmhours_normalized(filters):
+	pass
+
+def get_dbconfig(filters):
+	query = 'SELECT * FROM Config WHERE retired=0'
+	"""
+	predicates = []
+	if filters and filters.get('text'):
+		if filters['column']:
+			predicates.append("%s LIKE '%%%s%%'" % (filters['column'], filters['text']))
+		else:
+			for k in ('projectname','category','code','description','value'):
+				predicates.append("%s LIKE '%%%s%%'" % (k, filters['text']))
+			#query += ' OR '.join(predicates)
+	if predicates:
+		query += ' AND ' +  ' OR '.join(predicates)
+
+	data = api.execute_query(query)
+	for d in data:
+		d['entity_type'] = 'Config'
+	"""
+	return data
+
+
+def get_seqnames(project, task_status='',
+                 order_by='code', show_omit=False):
+	pass # diff anchor
+
+if __name__=='__main__':
+	get_seqnames({'id': 1003})
+
+# end of diff anchors -------------------------------------------------------
+
+# unittest 78393
+# Called by _TaskMixin.fetch_tasks
+
+
+qshot._SPAGHETTI = 'Merge find_tasks and _fetch_linked_tasks'
 def find_tasks(filters, limit=None, query_name=''):
-	"""Used by task page"""
+	"""
+	When fetching tasks as individual rows in the Task page, we use find_tasks()
+	When fetching tasks for the task summary columns in the Asset, Seq and Shot pages,
+	  we use fetch_linked_tasks()
+	"""
 	if isinstance(filters, list):
 		filters = {'conditions': {'conditions': filters, 'operator': 'all'}}
 	else:
@@ -52,6 +106,20 @@ def find_tasks(filters, limit=None, query_name=''):
 				taskworks = {}
 			else:
 				taskworks, _ = _get_taskworks(ltyp, tasks_of_type)
+
+				if False and link_type in ('Sequence', 'Asset'): # diff anchor
+					taskwork_query = ('SELECT id, hours, comment, username, date, task_id'
+									  ' FROM TaskWork WHERE task_id IN (%s)'
+									  % ', '.join([ str(t['id']) for t in tasks]))
+					taskworklist = api.execute_query(taskwork_query, query_name='q::reader._fetch_linked_tasks #32627')
+					taskworks = {}
+					for tw in taskworklist:
+						taskworks.setdefault(tw['task_id'], [])
+						taskworks[tw['task_id']].append(tw)
+					return taskworks, None
+				elif False:
+					shots_seqs, taskworks = _get_seqshot_taskworks(tasks)
+					return (taskworks, shots_seqs)
 
 			for t in tasks_of_type:
 				taskworks_for_this_task = taskworks.get(t['id'], [])
@@ -114,7 +182,7 @@ def fetch_linked_tasks(link_type,
 		columns = ('id, code, step, status, usernames, %s, status_changed,'
 		           ' status_changed_by, _note_count, projectname,'
 		           ' bid_days, days_adjust, %s, %s'
-		           % (link_id_column, c.TASK_OLDWORKED, c.TASK_OLDREMAIN))
+		           % (link_id_column, c.TASK_OLDREMAIN, c.TASK_OLDWORKED))
 		if link_type=='Shot':
 			columns += ', sequence_id'
 
@@ -153,6 +221,20 @@ def fetch_linked_tasks(link_type,
 
 	if tasks:
 		taskworks, shots_seqs = _get_taskworks(link_type, tasks)
+		if False and link_type in ('Sequence', 'Asset'): # diff anchor
+			taskwork_query = ('SELECT id, hours, comment, username, date, task_id'
+							  ' FROM TaskWork WHERE task_id IN (%s)'
+							  % ', '.join([ str(t['id']) for t in tasks]))
+			taskworklist = api.execute_query(taskwork_query,
+											 query_name='q::reader._fetch_linked_tasks #32627')
+			taskworks = {}
+			for tw in taskworklist:
+				taskworks.setdefault(tw['task_id'], [])
+				taskworks[tw['task_id']].append(tw)
+			return taskworks, None
+		elif False:
+			shots_seqs, taskworks = _get_seqshot_taskworks(tasks)
+			return (taskworks, shots_seqs)
 
 	entity_list = dict((x['id'],x) for x in entity_list)
 	for t in tasks:
@@ -186,7 +268,8 @@ def fetch_linked_tasks(link_type,
 				key = (sequence_id, t['step'])
 				task_timelogs = taskworks.get(key, [])
 
-			t.update(_merge_qore_triptex_hours(t, task_timelogs))
+			###t.update(_merge_qore_triptex_hours(t, task_timelogs)) __THIS_MAY_BE_BROKEN_merge_qore_triptex_hours
+			t.update(_merge_taskwork_data(t, task_timelogs))
 
 		#tasks_by_entity.setdefault(parent_entity['id'], [])
 		tasks_by_entity[parent_entity['id']].append(t)
@@ -266,9 +349,38 @@ def _get_seqshot_taskworks(tasks):
 		taskworks[key].append(tl)
 	return shots_seqs, taskworks
 
+def _merge_taskwork_data(t, task_timelogs):
+	worked1 = (t['worked'] or 0) * HRS_PER_DAY
+	if 1:#task_timelogs:
+		worked2 = sum([(tw['hours'] or 0) for tw in task_timelogs])
+		remain2_days = (t['bid_days'] or 0) + (t['days_adjust'] or 0) - ((worked1 + worked2) / HRS_PER_DAY)
+		values = {
+			'timelogs':     task_timelogs,
+			'worked1_hours': worked1,
+			'worked2_hours': worked2,
+			'worked1_days': worked1 / HRS_PER_DAY,
+			'worked2_days': worked2 / HRS_PER_DAY,
+			'worked_total_hours': worked1 + worked2,
+			'worked_total_days': (worked1 + worked2) / HRS_PER_DAY,
+			'remain_total_hours': remain2_days * HRS_PER_DAY,
+			'remain_total_days': remain2_days}
+	##else:
+	##	worked2 = worked1
+	##	remain2_days = (t['remaining'] or 0)# / HRS_PER_DAY
+	##	values = {
+	##		'timelogs':     task_timelogs,
+	##		'worked1_hours': worked1,
+	##		'worked2_hours': worked2,
+	##		'worked1_days': worked1 / HRS_PER_DAY,
+	##		'worked2_days': worked2 / HRS_PER_DAY,
+	##		'worked_total_hours': worked1 + worked2,
+	##		'worked_total_days': (worked1 + worked2) / HRS_PER_DAY,
+	##		'remain_total_hours': remain2_days * HRS_PER_DAY,
+	##		'remain_total_days': remain2_days}
+	return values
 
-HRS_PER_DAY = 7.5
 def _merge_qore_triptex_hours(t, task_timelogs):
+	"""Custom solution osed by export_tasks.py"""
 	total_bid = t['bid_days'] or 0 + (t['days_adjust'] or 0)
 
 	# old tripletex `worked` is given in days FOR FUCKS SAKE
@@ -298,7 +410,8 @@ def _merge_qore_triptex_hours(t, task_timelogs):
 	if t['link_type']!='Asset':
 		for k in values:
 			values[k] = 0
-	values['timelogs'] = 'task_timelogs'
+	values['timelogs'] = task_timelogs
+	#values['timelogs'] = 'task_timelogs'
 	return values
 
 def _fetch_more_taskdata(task_id):
