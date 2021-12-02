@@ -11,11 +11,6 @@ import os, sys, time
 from datetime import date, timedelta
 _total_time = time.time()
 
-try:
-	import qshot35
-except ImportError:
-	sys.path.append(r'C:\qvisten_pipeline\qshot\qshot-3.5-alpha')
-
 import qshot
 from qshot import application
 from qshot import icons2 as qicons
@@ -46,16 +41,18 @@ if False:
 	import qshot.apps.fmsync.update_fm_activities
 
 SHOW_OTHER_TASKS = True
-SEPARATE_HEADER_CLASS = False
+SEPARATE_HEADER_CLASS = qshot.DEBUGMODE
 HIDE_QSHOT_TASKS = False #'dev' in __file__ # testing something
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
+
 class QClockWindow(QtGui.QMainWindow):
 	def __init__(self, parent, app):
 		super(QClockWindow, self).__init__(parent)
 		set_windows_app_id('QClock')
+		self.setWindowIcon(qicons.launcher.tripleclock.QIcon)
 
 		self.app = app
 		self._date = date.today()
@@ -65,21 +62,23 @@ class QClockWindow(QtGui.QMainWindow):
 			self._user = ''
 		self._popup = None
 
-		self.centralWidget = QtGui.QWidget(self)
-		self.centralWidget.setStyleSheet("QToolTip {color: black}")
+		self.centralWidget = qtw.Widget(self, 
+		                                styleSheet = "QToolTip {color: black}",
+		                                contentsMargins = (0,0,0,0))
 		self.setCentralWidget(self.centralWidget)
-		self.mainLayout = QtGui.QVBoxLayout()
+		
+		self.mainLayout = qtw.VBoxLayout(contentsMargins = (0,0,0,0))
 		self.centralWidget.setLayout(self.mainLayout)
-		self.mainLayout.setContentsMargins(0,0,0,0)
-		self.centralWidget.setContentsMargins(0,0,0,0)
-		self.setWindowIcon(qicons.launcher.tripleclock.QIcon)
 
 		if SEPARATE_HEADER_CLASS:
 			self.header = Header(self, self._user, self._date)
-			self.header.changedDate.connect(self.setDate)
-			self.header.changedUser.connect(self.setUser)
-			self.mainLayout.addLayout(self.header.ui.mainLayout)
+			self.header.dateChanged.connect(self.setDate)
+			self.header.userChanged.connect(self.setUser)
+			self.header.submitClicked.connect(self.submit)
+			self.header.reloadClicked.connect(self.reload)
+			#self.mainLayout.addLayout(self.header.ui.mainLayout)
 			self.header.ui.widget.setFixedHeight(80)
+			self.mainLayout.addWidget(self.header)
 		else:
 			self._setupHeader()
 
@@ -106,33 +105,39 @@ class QClockWindow(QtGui.QMainWindow):
 		self.statusBar = QtGui.QStatusBar(self)
 		self.setStatusBar(self.statusBar)
 
-	def _setupHeader(self):
-		self.ui = self.header = header_ui.Ui_Form()
-		self.header.setupUi(self)
-		self.mainLayout.addLayout(self.header.mainLayout)
-		self.header.widget.setFixedHeight(72)
+	if not SEPARATE_HEADER_CLASS:
+		def _setupHeader(self):
+			self.header = header_ui.Ui_Form()
+			self.header.setupUi(self)
+			self.mainLayout.addLayout(self.header.mainLayout)
+			self.header.widget.setFixedHeight(72)
 
-		self.ui.logoButton.setIcon(qicons.launcher.clock.QIcon)
-		#self.ui.widget.setStyleSheet('background-color:#243961')
-		user, date = self._user, self._date
-		if user:
-			self.ui.userCombo.setup(user['login'])
-		self.ui.userCombo.userSelectedSignal.connect(self.setUser)
+			self.header.logoButton.setIcon(qicons.launcher.clock.QIcon)
+			#self.header.widget.setStyleSheet('background-color:#243961')
+			user, date = self._user, self._date
+			if user:
+				self.header.userCombo.setup(user['login'])
+			self.header.userCombo.userSelectedSignal.connect(self.setUser)
 
-		qth.setValue(self.ui.dateEdit, date)
-		self.ui.dateEdit.dateChanged.connect(lambda x: self.setDate(x.toPyDate()))
-		self.ui.dateEdit.setMaximumDate(date.today())
-		self.ui.submitButton.clicked.connect(self.submit)
-		self.ui.reloadButton.clicked.connect(self.reload)
+			qth.setValue(self.header.dateEdit, date)
+			self.header.dateEdit.dateChanged.connect(lambda x: self.setDate(x.toPyDate()))
+			self.header.dateEdit.setMaximumDate(date.today())
+			self.header.submitButton.clicked.connect(self.submit)
+			self.header.reloadButton.clicked.connect(self.reload)
 
-		self.ui.datePrevious.clicked.connect(self.ui.dateEdit.stepDown)
-		self.ui.dateNext.clicked.connect(self.ui.dateEdit.stepUp)
+			self.header.datePrevious.clicked.connect(self.header.dateEdit.stepDown)
+			self.header.dateNext.clicked.connect(self.header.dateEdit.stepUp)
 
 	def _setupQshotFrame(self, cls):
 		widget = cls(self, self._user, self._date)
 		self.innerLayout.addWidget(widget)
-		self.ui.userCombo.userSelectedSignal.connect(
-			lambda usr: widget._userChanged(usr))
+		if SEPARATE_HEADER_CLASS:
+			self.header.userChanged.connect(
+				lambda usr: widget._userChanged(usr))
+		else:
+			self.header.userCombo.userSelectedSignal.connect(
+				lambda usr: widget._userChanged(usr))
+			
 		widget.gridSelectionChangedSignal.connect(self.refreshSummary)
 		widget.dataSavedSignal.connect(self.refreshSummary)
 		return widget
@@ -173,7 +178,7 @@ class QClockWindow(QtGui.QMainWindow):
 		self.workFrame.setDate(date)
 		self.refreshSummary()
 
-	def submit(self):		
+	def submit(self):
 		LOG.debug('Submit Qshot tasks to Qore')
 		def callback():
 			self.showPopupMessage('Synced hours')
@@ -250,6 +255,41 @@ def submit_to_core(parent, user_id, date, taskwork_rows, callback, message=''):
 	reply.resize(666, 330)
 	reply.exec_()
 
+
+class Header(QtGui.QWidget):
+	submitClicked = QtCore.Signal()
+	reloadClicked = QtCore.Signal()
+	dateChanged = QtCore.Signal(object)
+	userChanged = QtCore.Signal(object)
+
+	def __init__(self, parent, user, date):
+		super(Header, self).__init__(parent)
+		self.setFixedHeight(88)
+		self.ui = self.header = header_ui.Ui_Form()
+
+		self.header.setupUi(self)
+		self.ui.label.setText('Q-COCK')
+
+		#self.mainLayout.addLayout(self.ui.mainLayout)
+		self.header.widget.setFixedHeight(72)
+
+		self.ui.logoButton.setIcon(qicons.launcher.clock.QIcon)
+		#user, date = self._user, self._date
+		if user:
+			self.ui.userCombo.setup(user['login'])
+		self.ui.userCombo.userSelectedSignal.connect(self.userChanged)
+
+		qth.setValue(self.ui.dateEdit, date)
+		self.ui.dateEdit.dateChanged.connect(
+		    lambda x: self.dateChanged.emit(x.toPyDate()))
+		self.ui.dateEdit.setMaximumDate(date.today())
+		self.ui.submitButton.clicked.connect(self.submitClicked)
+		self.ui.reloadButton.clicked.connect(self.reloadClicked)
+
+		self.ui.datePrevious.clicked.connect(self.ui.dateEdit.stepDown)
+		self.ui.dateNext.clicked.connect(self.ui.dateEdit.stepUp)
+		
+		
 class TaskWorkFrame(QtGui.QFrame):
 	gridSelectionChangedSignal = QtCore.Signal(dict)
 	dataSavedSignal = QtCore.Signal(dict)
@@ -434,34 +474,6 @@ class WorkFrame(TaskWorkFrame):
 	def _onSave(self, grid):
 		self.showPopupMessageSignal.emit('Data saved to Qore')
 		self.load()
-
-
-"""
-class Header(QtGui.QWidget):
-	changedUser = QtCore.Signal(object)
-	changedDate = QtCore.Signal(object)
-
-	def __init__(self, parent, user, date):
-		super(Header, self).__init__(parent)
-		self.ui = header_ui.Ui_Form()
-		self.ui.setupUi(self)
-		self.ui.widget.setFixedHeight(72)
-
-		self.ui.logoButton.setIcon(qicons.launcher.tripleclock.QIcon)
-		self.ui.submitButton.setIcon(qicons.actions.sync.QIcon)
-		#self.ui.widget.setStyleSheet('background-color:#243961')
-		#self.mainLayout.addLayout(self.header.verticalLayout_2)
-		#self.ui.widget.setFixedHeight(72)
-		#self.mainLayout.addWidget(separator.Separator(self))
-
-		if user:
-			self.ui.userCombo.setup(user['login'])
-		self.ui.userCombo.userSelectedSignal.connect(self.changedUser)
-		qth.setValue(self.ui.dateEdit, date)
-		def dateChanged(x):
-			self.changedDate.emit(x.toPyDate())
-		self.ui.dateEdit.dateChanged.connect(dateChanged)
-"""
 
 class SummaryWidget(QtGui.QWidget):
 	tooMuchStuff = False
