@@ -73,7 +73,7 @@ class ViewMenu(_BaseMenu):
 	sig_addCustomColumn = QtCore.Signal()
 
 	TIMING = loggers.MAIN_TIMING['menu']
-	_log = loggers.getLogger(__name__+'.ViewMenu')
+	_log = loggers.getLogger('qshot.qgrid.menus.ViewMenu')
 
 	def __init__(self, parent, appGrid, view, columns, gridConfig=None,
 				 tearOff=True, itemAt=None):
@@ -250,7 +250,7 @@ class ViewMenu(_BaseMenu):
 
 
 class ColumnsMenu(_BaseMenu):
-	_log = loggers.getLogger(__name__+'.ColumnsMenu')
+	_log = loggers.getLogger('qshot.qgrid.menus.ColumnsMenu')
 
 	sig_showHideColumns = QtCore.Signal(str, list)
 	sig_addCustomColumn = QtCore.Signal()
@@ -412,7 +412,7 @@ class ColumnsMenu(_BaseMenu):
 class SortingMenu(ColumnsMenu):
 	sig_setSorting = QtCore.Signal(str, int)
 	sig_setSortOrder = QtCore.Signal(int)
-	_log = loggers.getLogger(__name__+'.SortingMenu')
+	_log = loggers.getLogger('qshot.qgrid.menus.SortingMenu')
 
 	icons = [qicons.actions.sort_az,
 	         qicons.actions.sort_za]
@@ -500,7 +500,7 @@ class GroupingMenu(_BaseMenu):
 	sig_expandGroups    = QtCore.pyqtSignal()
 	sig_collapseGroups  = QtCore.pyqtSignal()
 
-	_log = loggers.getLogger(__name__+'.GroupingMenu')
+	_log = loggers.getLogger('qshot.qgrid.menus.GroupingMenu')
 
 	def __init__(self, parent, appGrid, columns, title='', view=None,
 	             columnsOnly=False, forceShowGroupingCommands=False):
@@ -606,7 +606,7 @@ class GroupingMenu(_BaseMenu):
 
 class ViewContextMenu(QtGui.QMenu):
 	signal_showDialog = QtCore.pyqtSignal()
-	_log = loggers.getLogger(__name__+'.ViewContextMenu')
+	_log = loggers.getLogger('qshot.qgrid.menus.ViewContextMenu')
 
 	def __init__(self, parent, *x, **xx):
 		assert parent is not None
@@ -689,7 +689,7 @@ def showGroupingDialog(parent, grid):
 
 
 class TaskDisplayMenu(QtGui.QMenu):
-	_log = loggers.getLogger(__name__+'.TaskDisplayMenu')
+	#_log = loggers.getLogger('qshot.qgrid.menus.TaskDisplayMenu')
 
 	def __init__(self, parent):
 		super(TaskDisplayMenu, self).__init__(parent)
@@ -717,7 +717,7 @@ class TaskDisplayMenu(QtGui.QMenu):
 
 
 class DebugMenu(QtGui.QMenu):
-	_log = loggers.getLogger(__name__+'.DebugMenu')
+	#_log = loggers.getLogger('qshot.qgrid.menus.DebugMenu')
 
 	def __init__(self, parent, config):
 		super(DebugMenu, self).__init__(parent)

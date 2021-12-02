@@ -480,11 +480,11 @@ def _find_play_cut_items(entity_type,
 				else:
 					item['Version.'+k] = item['version'][k]
 
-	import reader2
+	from . import tasks as readtasks
 	shotlist = [{'id': x['shot_id'], 'projectname': x['projectname'],
 	             'project': x['project'], 'code': x['shotname']}
 	            for x in items if x['shot_id']]
-	tasks = reader2._fetch_linked_tasks('Shot', shotlist)
+	tasks = readtasks.fetch_linked_tasks('Shot', shotlist)
 
 	for item in items:
 		item['_tasks'] = tasks['tasks_by_entity'].get(item['shot_id'], [])

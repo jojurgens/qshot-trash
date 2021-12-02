@@ -58,7 +58,7 @@ class LoadManager(object):
 
 	def gigaLoad(self, filters=None, clear=True, force=False, inject=None,
 	             caller='', injectRows2018=False, **swallow):
-		self._logload.debug("gigaLoad()")
+		self._logload.debug("gigaLoad %s - caller: %s" % (filters, caller))
 		caller += 'gigaLoad > '
 		if swallow:
 			qshot.RAISE_HELL('swallow')
@@ -449,7 +449,7 @@ class EntityPage(object):
 	@qshot.catch_errors
 	def clearSubtabs(self):
 		# this only affects bottom subtabs, or what?
-		self._log.debug('')
+		self._log.nag('')
 		if not self.GUI.sub_tabs is self.sub_tabs: qshot.RAISE_HELL('subtabs')
 		if not self.PANELS.bottomPane is self.sub_tabs: qshot.RAISE_HELL('subtabs')
 
@@ -1291,4 +1291,3 @@ def exportMovie(self, what, codec, outputdir, filename, run_where):
 		sub.run_local(session,
 					  Path(outputdir, filename.replace('.mov', '')+'.mov'),
 					  codec=codec, fps=self.project.fps)
-

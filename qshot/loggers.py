@@ -35,7 +35,6 @@ EXTRA_LOGGERS_NAMES = {
     'explorer_old': 'qshot.EXPLORER_OLD'
 }
 _EXTRA_LOGGERS = [x.replace('qshot.', '') for x in EXTRA_LOGGERS_NAMES]
-#ROOTLOGGER = getLogger('')
 
 class QshotLogger(logging.getLoggerClass()):
 	def __init__(self, name, level=logging.NOTSET):
@@ -238,7 +237,6 @@ getLogger('qshot.LOADING').setLevel(WARN)
 
 for x in _EXTRA_LOGGERS:
 	getLogger('qshot.'+x).setLevel(INFO)
-getLogger('qshot.EXPLORER2').setLevel(DEBUG)
 
 def setLevel(level):
 	#qshot.RAISE_HELL('QSHOT_LOGGER.setLevel')

@@ -30,7 +30,6 @@ from . config import LOGLEVELS
 from . config import CRASHY
 
 from qshot import loggers
-_LOGLEVEL = _qgrid_config.LOGLEVELS['view']
 
 # ==============================================================================
 
@@ -1016,14 +1015,14 @@ class _ViewBase(_DragDropMixin):
 		msg = ('%s - emit %%s selectionChange (%i rows selected)'
 		       % (self.objectName(), len(rowdata)))
 		if what=='emitSelectionChanged':
-			self._log.debug2(msg % 'ON')
+			self._log.nag(msg % 'ON')
 			self.signal_gridSelectionChanged__view.emit(args)
 			# QuickFix: This is called with emitSelectionChanged after CLEARING
 			# selection, but not with afterSelectionChanged. So just call that from here.
 			if not len(rowdata):
 				self._emitSelectionChange('afterSelectionChanged', '_emitSelectionChange')
 		elif what=='afterSelectionChanged':
-			self._log.debug2(msg % 'AFTER')
+			self._log.nag(msg % 'AFTER')
 			self.signal_afterGridSelectionChanged__view.emit(args)
 
 	def __getRows(): pass
@@ -1343,8 +1342,8 @@ class _TreeViewHeader(QtGui.QHeaderView):
 
 
 class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
-	_log = loggers.getLogger(__name__+'.TreeView')
-	_log.setLevel(_LOGLEVEL)
+	_log = loggers.getLogger('qshot.qgrid.store..TreeView')
+	_log.setLevel(_qgrid_config.LOGLEVELS['qshot.qgrid.view'])
 
 	__all_instances = []
 
@@ -1909,8 +1908,8 @@ class ListView(QtGui.QListView, _ViewBase):
 	signal_requestResize = QtCore.pyqtSignal(int)
 	mousePressed = QtCore.pyqtSignal(object)
 
-	_log = loggers.getLogger(__name__+'.ListView')
-	_log.setLevel(_LOGLEVEL)
+	_log = loggers.getLogger('qshot.qgrid.ListView')
+	_log.setLevel(_qgrid_config.LOGLEVELS['qshot.qgrid.view'])
 
 	def __init__(self, parent,
 	             controller = None,

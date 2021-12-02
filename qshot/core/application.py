@@ -13,12 +13,13 @@ import warnings
 import imp
 
 import _qshot_bootstrap
+from qshot.lib import qdebug
+from qshot import loggers
 from .support import DebugHelpers
 from . import exceptions as exc
 from . import preferences as prefs
 from .preferences import CONSTANTS as prefconst
 from .gui import Gui
-from qshot.lib import qdebug
 
 class AppRegistry(object):
 	def __init__(self, app):
@@ -49,9 +50,8 @@ class AppRegistry(object):
 		self.styled_widgets = {}
 		self.cache = {}
 
-
 class Application(object):
-	_log = lambda x: x
+	_log = loggers.getLogger(__name__+'.Application')
 	_classes = {
 	    'api': 'Api',
 	    'registry': AppRegistry,
@@ -78,6 +78,7 @@ class Application(object):
 		assert isinstance(self.id_2018, (list, tuple)) and len(self.id_2018)==2
 		self.app_id = id_2018
 		self.__id__ = id_2018
+		self._log.info('Init %s' % self)
 
 		# ---------------------------------------------------------------------
 		self.debug = _init_class('debug', self)
@@ -175,7 +176,7 @@ class Application(object):
 
 	def set_context(self, entity, project=None, task=None, version=None,
 	                step='', path='', **swallow):
-		#self._log.debug('set_context %s' % entity)
+		self._log.debug('set_context %s' % entity)
 		from qshot.context import Context
 		if isinstance(entity, Context):
 			self.context = entity
@@ -212,10 +213,11 @@ class Application(object):
 		return context
 
 	def clear_context(self):
-		#self._log.debug('')
+		self._log.debug('')
 		self.context = None
 
 	def context_from_path(self, path, caller='', errors='strict', set_context=False):
+		self._log.debug(path)
 		# maybe all this context stuff belongs in qshot.__init__
 		import qshot.context
 		ctx = qshot.context.context_from_path(path, caller=caller, errors=errors)
@@ -224,6 +226,7 @@ class Application(object):
 		return ctx
 
 	def entity_from_path(self, path, errors='strict', caller='', set_context=False):
+		self._log.debug(path)
 		import qshot.context
 		ctx = qshot.context.context_from_path(path, caller=caller, errors=errors)
 		if set_context:
@@ -282,6 +285,7 @@ class Application(object):
 			self.gui._show_messagebox(**args)
 
 	def execute_command(self, operation, args=None):
+		self._log.debug(operation)
 		from qshot import constants as c
 		try:
 			import qload.constants as qload_const
@@ -504,6 +508,7 @@ Application._gui_class = Gui
 
 
 class Api(object):
+	_log = loggers.getLogger(__name__+'.Api')
 	data_source = 'api'
 	def __init__(self, app):
 		self.app = app # app ok
@@ -525,12 +530,12 @@ class Api(object):
 
 	def select(self, table, columns, where, group_by='', order_by='code'):
 		"""Execute an Sql query - table, columns, where, group_by, order_by"""
-		qshot
 		import qshot; qshot.RAISE_HELL('app.api.find')
 		return self._db.select(table, columns, where,
 		                            group_by, order_by, _secret_arg='3jkedjeie')
 
 	def set_column_value(self, entity_type, ids, column, value, return_type):
+		self._log.debug('app set %s.%s value' % (entity_type, column))
 		args = locals().copy(); del args['self'], args['return_type']
 		if not self._db:
 			from qshot import api
@@ -554,6 +559,7 @@ class Api(object):
 		return self._api.find_one(*args, **kwargs)
 
 	def set_task_value(self, link_type, link_id, step, **kwargs):
+		self._log.debug('Set value on task')
 		from qshot.sql.model import Task
 		link_column = getattr(Task, link_type.lower()+'_id')
 		tasks = Task.find(link_column==link_id, Task.step==step)

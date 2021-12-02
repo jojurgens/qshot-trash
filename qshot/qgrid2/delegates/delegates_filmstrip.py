@@ -21,9 +21,9 @@ from . delegates_filmstrip_load import ThumbnailBaseClass, _getThumbnailPath
 
 
 from qshot import loggers
-LOG = loggers.getLogger(__name__)
+LOG = loggers.getLogger('qshot.qgrid.filmstrip')
 LOADLOG = loggers.getLogger(__name__+'.ThumbLoad')
-LOADLOG.setLevel(qgridconfig.LOGLEVELS['filmstrip'])
+LOADLOG.setLevel(qgridconfig.LOGLEVELS['qshot.qgrid.filmstrip'])
 
 
 if qshot._timing.OPTIONS['FilmStripDelegate-newTiming']:

@@ -10,7 +10,8 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.lib.helpers as h
-import qshot.reader2 as read
+import qshot.reader2 as read2
+import qshot.gui.readers as rd
 from _init_qt import SPLASHSCREEN
 
 from qshot import loggers
@@ -192,7 +193,7 @@ class GridLoader(object):
 		if self._instantLoadRelations('Task', entity_list):
 			self._loadprog.debug('Instaload tasks')
 			self._loadTasks(instantLoad=True, TITS=TITS, entity_list=entity_list,
-			                read=read, entity_type=entity_type, caller=caller)
+			                entity_type=entity_type, caller=caller)
 		else:
 			self._loadprog.debug("Delayed load tasks - set entity.tasks='deferred_load'")
 			for e in entity_list:
@@ -257,21 +258,21 @@ class GridLoader(object):
 		if not self._instantLoadRelations('Task', entity_list):
 			self._loadprog.debug("Do tasks")
 			self._loadTasks(instantLoad=False, entity_list=entity_list,
-			                read=read, entity_type=entity_type,
+			                entity_type=entity_type,
 			                caller=caller, TITS=TITS)
 
 		_print_timing_5621(TITS, entity_type)
 
 		if entity_type=='Shot' and self.project['code'] != 'knutsen': # dbconfig
 			self._loadprog.debug("Do assets")
-			assets = read.shot_fetch_assets(entity_list, self.injectAssets_callback)
+			assets = read2.shot_fetch_assets(entity_list, self.injectAssets_callback)
 
 		if entity_type=='Shot' and self.project['code'] == 'kardemommeby': # dbconfig
-			assets = read.shot_fetch_slates(entity_list, self.injectSlates_callback)
+			assets = read2.shot_fetch_slates(entity_list, self.injectSlates_callback)
 
 		if entity_type=='Asset' and qshot.config.dbconfig.asset_show_shotcount.getbool(self.project['code']):
 			self._loadprog.debug("Do asset/shotcount")
-			assets = read.asset_fetch_shotcount(self.project['code'], entity_list,
+			assets = read2.asset_fetch_shotcount(self.project['code'], entity_list,
 			                                    self._injectShotCount_callback)
 
 		self._selectRowsAfterLoad(emit_selection_changed=True)
@@ -316,7 +317,7 @@ class GridLoader(object):
 		raise NotImplementedError('_instantLoadRelations')
 
 
-	def _loadTasks(self, instantLoad, entity_list, read, entity_type, caller, TITS):
+	def _loadTasks(self, instantLoad, entity_list, entity_type, caller, TITS):
 		if instantLoad:
 			if _TIMING:
 				TITS.tm = time.time()
@@ -324,8 +325,8 @@ class GridLoader(object):
 			self._loadlog.debug('fetch tasks right away; sorting by '+\
 			                self.daddyGrid.model().modelSortConfig['name'].split(':')[-1])
 			tm = time.time()
-			result = read._fetch_linked_tasks(entity_type, entity_list,
-			                                  caller='_loadTasks2')
+			result = rd.fetch_linked_tasks(entity_type, entity_list,
+												  caller='_loadTasks2')
 			self._loadtime.debug('GET TASK SHIT: {0:.2f} sec'.format(time.time()-tm))
 			for e in entity_list:
 				if qshot._QGRID_ENTITY:
@@ -337,7 +338,7 @@ class GridLoader(object):
 				_print_timing_8371(self, entity_list)
 
 		else:
-			tasks = read._fetch_linked_tasks(entity_type, entity_list, # fastgrid dont copy entity_list
+			tasks = rd.fetch_linked_tasks(entity_type, entity_list, # fastgrid dont copy entity_list
 			                                 caller='PageGrid._loadTasks')
 
 			_print_timing_0931(self, tasks, caller)

@@ -104,11 +104,11 @@ _INSANE_LOGGING = False
 PRINT_MODEL_ERRORS = False
 
 LOGLEVELS = {
-	'controller': loggers.NOTICE,
-	'model':      loggers.NOTICE,
-    'view':       loggers.NOTICE,
-	'store':      loggers.NOTICE,
-	'filmstrip':  loggers.NOTICE,
+	'controller': loggers.DEBUG,
+	'model':      loggers.DEBUG,
+    'view':       loggers.DEBUG,
+	'store':      loggers.DEBUG,
+	'filmstrip':  loggers.DEBUG,
 
     'view_mouseMoveEvent': CRAZY_LOGGING,
     'View.getSelected': CRAZY_LOGGING,

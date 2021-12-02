@@ -14,8 +14,8 @@ THUMBCONF = qgridconfig.THUMBNAIL_CONFIG
 
 
 from qshot import loggers
-LOADLOG = loggers.getLogger(__name__+'.ThumbLoad')
-LOADLOG.setLevel(qgridconfig.LOGLEVELS['filmstrip'])
+LOADLOG = loggers.getLogger('qshot.qgrid.filmstrip.ThumbLoad')
+LOADLOG.setLevel(qgridconfig.LOGLEVELS['qshot.qgrid.filmstrip'])
 _DEBUG_PRINTING = qshot.debug.PRINTING.filmstrip_refreshThread
 
 import qshot._timing
@@ -123,7 +123,7 @@ class _PixmapThread(QtCore.QThread):
 						self.loadedPixmap.emit(None, 0, row, col)
 						self.LOADED[key] = False
 					else:
-						LOADLOG.nag('LoadThread - Emit: %s' % pathTemplate)
+						LOADLOG.nag2('LoadThread - Emit: %s' % pathTemplate)
 						self.loadedPixmap.emit(pathTemplate, thumbSize, row, col)
 						if qgridconfig.USE_QIMAGE:
 							self.LOADED[key] = pixmap
@@ -262,7 +262,7 @@ class ThumbnailBaseClass(BaseDelegate):
 		index = self.parent().model().index(row, column)
 		self.parent().model().dataChanged.emit(index, index)
 
-		LOADLOG.nag('Reset RefreshThread timer')
+		LOADLOG.nag2('Reset RefreshThread timer')
 		if self._pixmapRefreshThread.timePassed == 0:
 			self._pixmapRefreshThread.timePassed = time.time()
 			##print('START THREAD')

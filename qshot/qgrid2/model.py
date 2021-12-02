@@ -245,7 +245,8 @@ class GroupItem(TreeItem):
 
 
 class _TreeModelCore(QtCore.QAbstractItemModel):
-	_log = loggers.getLogger(__name__+'.Model')
+	_log = loggers.getLogger('qshot.qgrid.model')
+	_log.setLevel(qgrid_config.LOGLEVELS['qshot.qgrid.model'])
 
 	modelDataEdited = QtCore.pyqtSignal(dict)
 	DATA_SORTED = QtCore.pyqtSignal(int, int, str) # does nothing

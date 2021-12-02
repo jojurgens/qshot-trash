@@ -1,6 +1,15 @@
 """
 Manages communication between the qShot gui and the api.
 All requests should go through here
+
+* readers.version: Updates since July:
+* Fallback to animatic when playback set to 'anim steps' and no corresponding versions exist
+* Quick bugfixes on 'path_movie_resolved', so that animatic play on HES q702.0
+* Version column fixes
+* Doing playback range/handles refactor
+* Cleanup version columns - added bunch of mov and imgseq metadata columns
+* Basic playlists works
+
 """
 import time
 import qshot
@@ -480,11 +489,11 @@ def _find_play_cut_items(entity_type,
 				item['Version.'+k] = ''
 
 
-	import reader2
+	from .task import fetch_linked_tasks
 	shotlist = [{'id': x['shot_id'], 'projectname': x['projectname'],
 	             'project': x['project'], 'code': x['shotname']}
 	            for x in items if x['shot_id']]
-	tasks = reader2._fetch_linked_tasks('Shot', shotlist)
+	tasks = fetch_linked_tasks('Shot', shotlist)
 
 	for item in items:
 		item['_tasks'] = tasks['tasks_by_entity'].get(item['shot_id'], [])

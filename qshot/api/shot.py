@@ -71,10 +71,10 @@ def create(*args, **kwargs):
 def linked_tasks(shots): # not in use yet
 	"""Given a list of shots, fetches tasks for each shot and adds them to
 	``shot.tasks`` on each shot. Returns  a ``TaskList`` of all matching tasks found."""
-	import qshot.reader2 as read
+	import qshot.gui.readers as rd
 	from entitylist import TaskList
 
-	tasks_by_shot = read._fetch_linked_tasks('Shot', self, inject=False)
+	tasks_by_shot = rd.fetch_linked_tasks('Shot', self, inject=False)
 	TM = time.time()
 	tm = time.time()
 	tasks = []

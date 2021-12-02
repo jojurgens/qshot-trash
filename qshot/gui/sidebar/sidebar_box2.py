@@ -469,7 +469,7 @@ class ListFilterBox(Box2):
 			self.dirty = state
 
 	def hasFilters(self):
-		self._log.debug('')
+		self._log.nag('')
 		return len(self.listWidget.selectedItems())>0
 
 	def selectedText(self):

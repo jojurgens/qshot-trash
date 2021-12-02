@@ -27,6 +27,7 @@ from qshot.qt import QtGui, QtCore, Qt
 from qshot import sdict
 import qshot.lib.helpers as h
 from qshot.lib.dicts import DictMixin
+from . import config as qgrid_config
 
 from qshot import loggers
 CRAZY_LOGGING = False
@@ -580,7 +581,8 @@ class Column(DictMixin):
 
 
 class ColumnList(DictMixin):
-	_log = loggers.getLogger(__name__+'.ColumnList')
+	_log = loggers.getLogger('qshot.qgrid.ColumnList')
+	_log.setLevel(qgrid_config.LOGLEVELS['qshot.qgrid.ColumnList'])
 
 	def __init__(self, columns=None, data=None, columnOrder=None, gridConfig=None):
 		self._log.debug('')
@@ -710,7 +712,7 @@ class ColumnList(DictMixin):
 		return not self.isHidden(name)
 
 	def hide(self, name):
-		self._log.debug('')
+		self._log.nag('')
 		col = self.get(name)
 		col['hidden'] = True # emit
 		return col

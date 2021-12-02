@@ -10,12 +10,14 @@ from qshot import loggers
 from . import view as _qgrid_view
 from . import methods as _qgrid_methods
 from . config import CRASHY
+from . import config as _qgrid_config
 
 
 _icons = os.path.dirname(__file__) + '/ui/icons/'
 
 class ViewManager(object):
-	_log = loggers.getLogger(__name__)
+	_log = loggers.getLogger('qshot.qgrid.ViewManager')
+	_log.setLevel(_qgrid_config.LOGLEVELS['qshot.qgrid.ViewManager'])
 
 	def __init__(self, parent,
 	             globalGridOptions2018 = None,

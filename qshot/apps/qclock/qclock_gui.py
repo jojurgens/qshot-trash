@@ -35,6 +35,9 @@ SHOW_OTHER_TASKS = True
 SEPARATE_HEADER_CLASS = False
 HIDE_QSHOT_TASKS = False #'dev' in __file__ # testing something
 
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
+
 class QClockWindow(QtGui.QMainWindow):
 	def __init__(self, parent, app):
 		super(QClockWindow, self).__init__(parent)
@@ -124,6 +127,7 @@ class QClockWindow(QtGui.QMainWindow):
 		return widget
 
 	def load(self, filters=None):
+		LOG.info(unicode(filters))
 		self.taskFrame.load(filters)
 		self.workFrame.load(filters)
 		self.refreshSummary()
@@ -144,18 +148,21 @@ class QClockWindow(QtGui.QMainWindow):
 		raise ArithmeticError('Hey ho')
 
 	def setUser(self, user):
+		LOG.info(unicode(user))
 		self._user = user
 		self.taskFrame.setUser(user)
 		self.workFrame.setUser(user)
 		self.refreshSummary()
 
 	def setDate(self, date):
+		LOG.info(str(date))
 		self._date = date
 		self.taskFrame.setDate(date)
 		self.workFrame.setDate(date)
 		self.refreshSummary()
 
-	def submit(self):
+	def submit(self):		
+		LOG.debug('Submit Qshot tasks to Qore')
 		def callback():
 			self.showPopupMessage('Synced hours')
 			self.reload()
@@ -276,6 +283,7 @@ class TaskWorkFrame(QtGui.QFrame):
 										['date', 'is', self._date]],
 						 'operator': 'all'}]}}
 
+		LOG.info('load TaskWorkFrame: %s' % filters)
 		self.page.loadManager.gigaLoad(filters)
 
 	def injectQshot(self):
@@ -370,6 +378,7 @@ class WorkFrame(TaskWorkFrame):
 		self.page.pageGrid._dataSavedSignal.connect(self._onSave)
 
 	def load(self, filters=None):
+		LOG.info('load WorkFrame: %s (Qore activities)' % filters)
 		if filters:
 			self._previousFilters = filters
 		else:

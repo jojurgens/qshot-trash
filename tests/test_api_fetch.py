@@ -368,7 +368,7 @@ class test_Api_Task_fetch(_fetchtst):
 		oneasset = api._fnd('Asset', id=SESSION['data']['assets']['bobby'].id)
 		oneasset._debug_task_property =  False
 
-		# feth_tasks() calls reader._fetch_linked_tasks()
+		# feth_tasks() calls readers.fetch_linked_tasks()
 		tasks1 = oneasset.fetch_tasks() # calls
 
 		oneasset2 = api._fnd('Asset', id=SESSION['data']['assets']['bobby'].id)

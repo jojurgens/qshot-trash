@@ -62,6 +62,9 @@ PRTIME= loggers.print_timing
 
 _NO_VALUE = qshot._NO_VALUE
 import qshot.config.dbconfig as dconf
+from qshot import loggers
+LOADLOG = loggers.getLogger('qshot.LOADING.reader2')
+LOG = loggers.getLogger(__name__)
 
 """
 Say you have the Qshot api, with the underlying SqlAlchemy model
@@ -80,6 +83,7 @@ if 1:
 	                 caller = '',
 	                 query_name = ''):
 		caller += 'reader.GET_FUCKSHIT > '
+		LOG.debug('%s %s' % (entity_type, filters))
 		if not qshot.DEBUGMODE:
 			sqh.replace_sessions(caller='GET_FUCKSHIT', print_=False, _log_warning=False) # reconnect before running main QShot gui load
 
@@ -314,7 +318,7 @@ if __name__=='__main__':
 
 # unittest 78393
 # Called by _TaskMixin.fetch_tasks
-def _fetch_linked_tasks(link_type,
+def ___________________fetch_linked_tasks(link_type,
                         entity_list,
                         step = None,
                         status = None,

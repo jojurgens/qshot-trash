@@ -42,7 +42,6 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 	Derived from blurdev.gui.delegates.griddelegate. Setters, getters and editor
 	functionality have been removed.
 	'''
-	_log = loggers.getLogger(__name__+'GridDelegate')
 	_pixmapCache = QtGui.QPixmapCache
 	_DELEGATE_DRAW_GRID = qgridconfig.DRAW_GRID
 	cellValuePlaceholder = 0
@@ -73,6 +72,8 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 			TIMING['BaseDelegate.getColors-total'][1] += time.time()-tm
 
 		QtGui.QStyledItemDelegate.__init__(self, parent)
+
+		self._log = loggers.getLogger('qshot.qgrid.delegates.' + self.__class__.__name__)
 		self.DICT = self.__dict__
 		self.CALLS = 0
 		self._parent = parent

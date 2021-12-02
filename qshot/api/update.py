@@ -212,6 +212,7 @@ def _update_declarative(entity_type, changes, events, commit, precommit):
 	# Todo: Option to pass actual SqlAlchemy records, in cases where we've
 	# already fetched those in script calling this function
 	# Todo: Maybe merge this with set_value()
+	LOG.info(u'Update %s: ' % changes)
 	sqh.replace_sessions(caller='api._update_declarative')
 	kwargs = locals().copy()
 	del(entity_type, changes, events, commit)
@@ -413,7 +414,7 @@ def _set_record_value(record, column, value, validate=True, placeholder_hack=Fal
 	the value directly on the record, but we route as many record updates as
 	possible through this, in order to keep track of what changes are made by
 	all parts of Qshot."""
-	LOG.warn(u"  _set_record_value(%s, %s, %s')" % (record, column, value))
+	LOG.info(u"_set_record_value(%s, %s, %s')" % (record, column, value))
 	if value == qshot.NULL:
 		return qshot.NULL, None
 

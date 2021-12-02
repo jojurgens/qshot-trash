@@ -31,7 +31,7 @@ _extra_debug_buttons = False #qshot.USERNAME in ('jo', 'jo.jurgens') or 'dev' in
 _extra_debug_buttons2 = False
 _OPTIONS = {
     'button_duplicate':  _extra_debug_buttons2,
-    'button_logwindow':  _extra_debug_buttons2,
+    'button_logwindow':  qshot.DEBUGMODE,
     'button_tooltip':    _extra_debug_buttons2,
     'button_reload':     _extra_debug_buttons,
     'button_restart':    _extra_debug_buttons2,

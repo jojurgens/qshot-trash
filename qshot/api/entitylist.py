@@ -41,7 +41,7 @@ class _TaskMixin(object):
 
 	# unittest 78393
 	# todo: handle when empty shotlist, no tasks, etc
-	# calls reader2._fetch_linked_tasks()
+	# calls reader.fetch_linked_tasks()
 	def fetch_tasks(self, columns='all',
 	                step = None,
 	                status = None,
@@ -53,19 +53,19 @@ class _TaskMixin(object):
 			return TaskList(empty=True)
 		# todo, real filters! - maint.task_set_thumbnail_shot() needs better task fetching
 		etype = self.entity_type.lower()
-		import qshot.reader2 as read
 
 		entities = self
 		if isinstance(self, Entity):
 			entities = [self]
 		TM = tm = time.time()
 
-		taskresult = read._fetch_linked_tasks(self.entity_type, entities,
-		                                      step = step, status = status,
-		                                      user = user,
-		                                      columns = columns,
-		                                      caller = '_TaskMixin.fetch_tasks',
-		                                      _return_locals = True)
+		import qshot.gui.readers as rd
+		taskresult = rd.fetch_linked_tasks(self.entity_type, entities,
+										   step = step, status = status,
+										   user = user,
+										   columns = columns,
+										   caller = '_TaskMixin.fetch_tasks',
+										   _return_locals = True)
 		if not taskresult:
 			# FixMe: Still need to inject
 			print('No tasks found, oh noes')
