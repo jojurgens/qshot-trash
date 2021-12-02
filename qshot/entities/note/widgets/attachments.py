@@ -476,7 +476,7 @@ class LinkedImageButton(QtGui.QPushButton):
 ##
 ##		self.config_global = main_config.Config(self)
 ##		self.page_type = 'Shot'
-##		read2.add_master_version_to_shot(shotlist, inject=True)
+##		rd.add_latest_version_to_shots(shotlist, inject=True)
 ##
 ##		playback, playlist = rv.get_playlist_from_shotlist(self, shotlist)
 ##		rv.Rv(playlist).play()

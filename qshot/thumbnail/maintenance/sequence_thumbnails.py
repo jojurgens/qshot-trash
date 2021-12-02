@@ -16,7 +16,7 @@ import datetime
 import qshot.api as api
 ##import qshot.sql.model as m
 import qshot.sql.events
-import qshot.reader_new as read3
+import qshot.gui.readers as rd
 import qshot.thumbnail as thumbnail
 
 def update_thumbnails(projectname, overwrite=True):
@@ -35,9 +35,9 @@ def update_thumbnails(projectname, overwrite=True):
 
 		seqthumb_sourceshot = Path(seq.thumbnail['thumbnail_path']).name[:13] # @SHOTNAME_FAIL
 		try:
-			read3.add_master_version_to_shot(seq.shots, 'date',
-			                            caller='maintenance.sequence_thumbnail',
-			                            inject=True, inject_thumbnail=False,)
+			rdvrs.add_main_version_to_shots(seq.shots, 'date',
+											caller='maintenance.sequence_thumbnail',
+											inject=True, inject_thumbnail=False,)
 		except qshot.exc.DebugError as err:
 			warnings.warn(repr(err))
 			continue
@@ -98,7 +98,7 @@ def set_default_thumbnail(projectname):
 	for q in seqs:
 		if not q._thumbnail:
 			if q.shots:
-				latest_version = read3.add_master_version_to_shot([q.shots[0]],
+				latest_version = rdvrs.add_main_version_to_shots([q.shots[0]],
 																  map_entity=False,
 																  caller='set_default_thumbnail')
 				if latest_version:

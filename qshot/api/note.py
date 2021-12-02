@@ -521,11 +521,11 @@ def set_thumbnail_from_entity(note, attachment=None, commit=True): # from 3.5
 
 	elif note.shots:
 		# this needs a lot of optimization!
-		import qshot.reader_new as read
-		versions = read.add_master_version_to_shot(n['shots'],
-	                                               step = n['step'] or 'date',
-	                                               inject = True)
-		print('add_master_version_to_shot')
+		import qshot.gui.readers as rd
+		versions = rd.add_latest_version_to_shots(n['shots'],
+												  step = n['step'] or 'date',
+												  inject = True)
+		print('add_main_version_to_shots')
 		if versions:
 			setattr(note, '_thumbnail', versions.values()[0].DATA['_thumbnail'])
 			changed = True

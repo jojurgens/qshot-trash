@@ -30,6 +30,7 @@ import qshot.sql.model as m
 import qshot.programs.rv.session as rvsession
 import qshot.programs.rv.rv as rv
 import qshot.programs.rv.qshot_playlist as qshot_playlist
+import qshot.gui.readers as rd
 
 import submit
 
@@ -174,10 +175,10 @@ def get_shots(projectname, steps, seqnames=None, shotnames=None):
 		_found_versions, _found_shots = [], []
 		###print('Step:'+step)
 		_step_shots = [s.copy() for s in shots]
-		read.add_master_version_to_shot(_step_shots, step, inject = True,
-		                                show_selected_step_only = True,
-		                                show_master_only = True,
-		                                caller = 'export_shots_to_mov2')
+		rd.add_latest_version_to_shots(_step_shots, step, inject = True,
+		                               show_selected_step_only = True,
+		                               show_master_only = True,
+		                               caller = 'export_shots_to_mov2')
 
 		for s in _step_shots:
 			##print('  Do %s on %s' % (step, s['code']))

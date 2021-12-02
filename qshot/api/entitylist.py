@@ -355,10 +355,10 @@ class ShotList(EntityList, _TaskMixin):
 	                          inject_thumbnail = False,
 	                          caller = ''):
 		caller += 'ShotList.fetch_master_versions > '
-		import qshot.reader_new as read
-		return read.add_master_version_to_shot(self, step, inject,
-		                                       inject_thumbnail=inject_thumbnail,
-											   columns=columns, caller=caller)
+		import qshot.gui.readers as rd
+		return rd.add_latest_version_to_shots(self, step, inject,
+											  inject_thumbnail=inject_thumbnail,
+											  columns=columns, caller=caller)
 
 	@property
 	def takes(self):

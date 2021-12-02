@@ -362,7 +362,6 @@ class GridLoader(object):
 		# This needs to be cleaned up bigtime of course, but let's leave it as is
 		# for the time being, since it's super stable.
 		# 2021: This has been fixed in another branch, but not merged to devg/master
-		import qshot.reader_new as read3
 		selected_step_only = self.app18.preferences2018.playPrefs\
 		    .get(c.show_selected_step_only, False)
 		parent = self.daddyGrid
@@ -383,13 +382,14 @@ class GridLoader(object):
 			#import qshot.reader_new as rn
 			#rn._add_paths_to_versions(self.project, versiondata)
 
-			versions_all = read3.add_master_version_to_shot(entity_list,
-			                                               self.DADDY.page.step,
-			                                               inject = False,
-			                                               columns = None,
-			                                               map_entity = False,
-			                                               show_selected_step_only=selected_step_only,
-			                                               caller = '_loadVersions - rest_of_shit')
+			versions_all = \
+				rd.add_latest_version_to_shots(entity_list,
+											   self.DADDY.page.step,
+											   inject = False,
+											   columns = None,
+											   map_entity = False,
+											   show_selected_step_only=selected_step_only,
+											   caller = '_loadVersions - rest_of_shit')
 
 			loaded_versions = dict((v['id'],v)
 			                       for v in self.__last_version_fetch.values())
@@ -404,8 +404,8 @@ class GridLoader(object):
 ##				_tm = time.time()
 ##
 ##				# Load the data again, the old way
-##				columns = read3.LOAD_COLUMNS['Version']['main']
-##				versions = read3.add_master_version_to_shot(entity_list,
+##				columns = rd.VERSION_LOAD_COLUMNS['Version']['main']
+##				versions = rd.add_latest_version_to_shots(entity_list,
 ##				                                            self.DADDY.page.step,
 ##				                                            inject = False,
 ##				                                            columns = columns,
@@ -418,24 +418,25 @@ class GridLoader(object):
 				#_tm = time.time()
 				#import qshot.sql.model as m
 				#V = m.Version
-				columns = read3.LOAD_COLUMNS['Version']['thumbnails_only']
+				columns = rd.VERSION_LOAD_COLUMNS['Version']['thumbnails_only']
 			else:
 				# Loading whole versions at once. Use default columns
-				columns = read3.LOAD_COLUMNS['Version']['main']
+				columns = rd.VERSION_LOAD_COLUMNS['Version']['main']
 
 ##			else:
 ##				columns = None # use default
 ##			#	self._loadprog.info(logMsg)
 ##			#	columns = read3.LOAD_COLUMNS['Version']['main']
 
-			versions_all = read3.add_master_version_to_shot(entity_list,
-			                                            self.DADDY.page.step,
-			                                            inject = False,
-			                                            columns = columns,
-			                                            map_entity = False,
-			                                            strategy = strategy,
-		                                                show_selected_step_only=selected_step_only,
-			                                            caller = '_loadVersions')
+			versions_all = \
+				rd.add_latest_version_to_shots(entity_list,
+											   self.DADDY.page.step,
+											   inject = False,
+											   columns = columns,
+											   map_entity = False,
+											   strategy = strategy,
+											   show_selected_step_only=selected_step_only,
+											   caller = '_loadVersions')
 
 ##			if strategy=='thumbnails' and SEPARATE_THUMBNAIL_DEBUG:
 ##				self._loadtime.nag('Loaded Version thumbnails: %i versions, %s sec' % (len(versions_all), round(time.time()-_tm, 3)))
@@ -506,15 +507,14 @@ class GridLoader(object):
 		parent = self.daddyGrid
 		self._loadlog.debug('')
 		tm = time.time()
-		import qshot.reader_new as read3 # lazy import
 
 		tm1 = time.time()
-		columns = read3.LOAD_COLUMNS['Version']['main']
-		versions = read3.add_master_version_to_shot(entity_list,
-		                                            self.DADDY.page.step,
-		                                            inject = False,
-		                                            columns = columns,
-		                                            caller = '_loadVersions')
+		columns = rd.VERSION_LOAD_COLUMNS['Version']['main']
+		versions = rd.add_latest_version_to_shots(entity_list,
+												  self.DADDY.page.step,
+												  inject = False,
+												  columns = columns,
+												  caller = '_loadVersions')
 		tm1 = time.time()-tm1
 		if not versions:
 			return

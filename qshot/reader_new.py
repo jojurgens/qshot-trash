@@ -10,6 +10,8 @@ import qshot.lib.helpers as h
 from qshot.lib.qpath import pathstr
 import qshot.config as CONFIG
 
+# moved to readers.version
+"""
 LOAD_COLUMNS = {
     'Version': {
         'thumbnails_only':  ['id', 'shot_id', 'step', 'newest',
@@ -58,7 +60,7 @@ if CONFIG.VERSIONS_IN_SHOTLIST:
 
 
 class ShotVersions(object):
-	"""Fetch versions on shot"""
+	'''Fetch versions on shot'''
 	def __init__(self, shots, step, inject=False, inject_thumbnail=None,
 	             columns=None, map_entity = False, caller='', strategy='',
 	             show_selected_step_only=None, show_master_only=False, **swallow):
@@ -275,10 +277,10 @@ def add_master_version_to_shot(shots,
 
 
 def READ_find_versions(filters, query_name='q::READ_find_versions'):
-	"""
+	'''
 	Fetches versions for the Version page. Injects some shot data
 	and adds summary column
-	"""
+	'''
 
 	tm = time.time()
 	qq_linked = filters.pop('qq_linked', None)
@@ -307,13 +309,12 @@ def READ_find_versions(filters, query_name='q::READ_find_versions'):
 	_add_data_to_versions(versions, get_summary=True)
 	return versions
 
-
 def _add_data_to_versions(versions, set_project=False, get_summary=False,
                           add_linked_shots = False,
                           extract_errors=False):
-	"""
+	'''
 	Gather various behind-the-scenes setting of data on version in one place.
-	Used by ``ShotVersions``, ``READ_find_versions`` and ``find_playlist``."""
+	Used by ``ShotVersions``, ``READ_find_versions`` and ``find_playlist``.'''
 	import qshot.projectpaths.version_path as version_path
 	import qshot.entities.version.summary as vsummary
 	import qshot.entities.version.model as vmodel
@@ -376,7 +377,7 @@ def _add_data_to_versions(versions, set_project=False, get_summary=False,
 		else:
 			for v in versions:
 				v['shot'] = None
-
+"""
 
 def find_shots(conditions = None,
                project = None,

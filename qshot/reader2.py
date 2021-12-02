@@ -55,6 +55,7 @@ import qshot.config as CONFIG
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 import qshot.config.tasks as config_tasks
+import qshot.gui.readers as rd
 import qshot.reader_new as read3
 
 from qshot import loggers
@@ -151,7 +152,7 @@ if 1:
 		elif entity_type=='Version':
 			if 'project' not in filters:
 				filters['project'] = project
-			result = read3.READ_find_versions(filters, query_name=query_name)
+			result = rd.get_versions(filters, query_name=query_name)
 
 		# PROJECT
 		elif entity_type=='Project':
@@ -342,7 +343,6 @@ def ___________________fetch_linked_tasks(link_type,
 	                  'conform.load_edl._load_tasks',
 	                  '_loadProgressively (instaLoadTasks)'):
 		caller # breakpoint 2015-04-27
-
 	if entity_list\
 	   and (isinstance(entity_list[0], dict)\
 	        or 'Entity' in unicode(entity_list[0])):
