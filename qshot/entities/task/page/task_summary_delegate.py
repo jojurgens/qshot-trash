@@ -244,6 +244,13 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		for k in ('bid_days','days_adjust',
 				  c.TASK_OLDWORKED, c.TASK_OLDREMAIN,
 				  c.TASK_WORKED, c.TASK_REMAIN):
+
+			### BUG: When creating new tasks, TaskEntity is returned rather than
+			### just a dict. And certain virtual hour logging related columns are
+			### only included on tasks when fetcing with readers. doesn't really
+			### matter though - the task won't have any hours logged since it's new!
+			##if not task.get(k, 0):
+			##	task[k] = 0
 			if task.get(k) is None:
 				task[k] = 0
 

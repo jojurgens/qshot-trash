@@ -271,7 +271,7 @@ def _check_input_arguments(args, check_required=True):
 			except:
 				raise TypeError(k)
 
-
+qshot._SPAGHETTI = 'save tasks need total refactor'
 def _deprecated_create_update(step, entities, return_entities=False, **kwargs):
 	"""
 	**This thing here is total shit**
