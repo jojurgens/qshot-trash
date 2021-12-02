@@ -55,7 +55,6 @@ import qshot.config as CONFIG
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 import qshot.config.tasks as config_tasks
-import qshot.reader_new as read3
 
 from qshot import loggers
 PRTIME= loggers.print_timing

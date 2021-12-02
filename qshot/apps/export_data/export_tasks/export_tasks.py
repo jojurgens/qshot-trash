@@ -188,7 +188,7 @@ class TaskExporter(object):
 				raise Exception('%i %s %s' % (len(tasks), len(tasks2), len(tasks3)))
 
 		if link_type=='Asset':
-			tasksworks = taskread._get_taskworks('Asset', tasks)
+			tasksworks, _ = taskread._get_taskworks('Asset', tasks)
 			for t in tasks:
 				tw_for_this_task = tasksworks.get(t.id)
 				merged = taskread._merge_qore_triptex_hours(t, tw_for_this_task)

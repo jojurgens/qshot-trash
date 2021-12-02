@@ -8,7 +8,6 @@ import qshot.config as CONFIG
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 import qshot.config.tasks as config_tasks
-import qshot.reader_new as read3
 from qshot import loggers
 PRTIME= loggers.print_timing
 
@@ -29,10 +28,10 @@ def find_tasks(filters, limit=None, query_name=''):
 	                      caller='reader.find_tasks',
 	                      query_name=query_name,
 	                      **filters)
-	if CONFIG.TASK_LIMIT_BANG:
-		if limit and taskquery.count > limit:
-			taskquery.count.limit(limit)
-			taskquery.count._queryset.query.count()
+	# limit query
+	##	if limit and taskquery.count > limit:
+	##		taskquery.count.limit(limit)
+	##		taskquery.count._queryset.query.count()
 	tm = time.time()
 
 	if tasks:
@@ -52,7 +51,7 @@ def find_tasks(filters, limit=None, query_name=''):
 			if ltyp in ('stupid_tasknote_hack', 'Shot'):
 				taskworks = {}
 			else:
-				taskworks = _get_taskworks(ltyp, tasks_of_type)
+				taskworks, _ = _get_taskworks(ltyp, tasks_of_type)
 
 			for t in tasks_of_type:
 				taskworks_for_this_task = taskworks.get(t['id'], [])
@@ -210,7 +209,6 @@ def fetch_linked_tasks(link_type,
 
 		}
 	return result
-
 
 def _get_taskworks(link_type, tasks):
 	if link_type in ('Sequence', 'Asset'):

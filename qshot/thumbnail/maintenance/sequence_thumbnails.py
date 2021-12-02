@@ -91,16 +91,15 @@ def update_thumbnails(projectname, overwrite=True):
 
 
 def set_default_thumbnail(projectname):
-	import qshot.reader_new as read3
 	seqs = api._fnd('Sequence', project=projectname)
 	seqs.fetch_shots()
 
 	for q in seqs:
 		if not q._thumbnail:
 			if q.shots:
-				latest_version = rdvrs.add_main_version_to_shots([q.shots[0]],
-																  map_entity=False,
-																  caller='set_default_thumbnail')
+				latest_version = rd.add_latest_version_to_shots([q.shots[0]],
+																map_entity=False,
+																caller='set_default_thumbnail')
 				if latest_version:
 					q._thumbnail = latest_version.values()[0]['_thumbnail']
 	if seqs:

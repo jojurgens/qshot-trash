@@ -377,7 +377,6 @@ def _add_data_to_versions(versions, set_project=False, get_summary=False,
 		else:
 			for v in versions:
 				v['shot'] = None
-"""
 
 def find_shots(conditions = None,
                project = None,
@@ -520,3 +519,4 @@ def _find_play_cut_items(entity_type,
 		for t in item['_tasks']:
 			item['task:%s'%t['step']] = t
 	return items
+"""

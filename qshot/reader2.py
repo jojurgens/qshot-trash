@@ -160,7 +160,6 @@ if 1:
 
 		# TASK
 		elif entity_type=='Task':
-			import qshot.gui.readers as rd
 			result = rd.find_tasks(filters, limit=limit, query_name=query_name)
 
 		# ASSETFILE
@@ -197,7 +196,6 @@ if 1:
 
 			result = api._gui_find(entity_type, filters, **args)
 			if entity_type=='TaskWork':
-				import qshot.gui.readers as rd
 				for tw in result:
 					rd._extract_taskwork_metadata(tw)
 			elif entity_type=='Qa_hours':
@@ -208,23 +206,26 @@ if 1:
 		return result
 
 def get_fmhours_normalized(filters):
+	LOG.debug('Filemaker loading hack')
 	for clause in filters.get('conditions', {}).get('conditions', []):
 		filtrs = clause['conditions']
-		for shitfuck in filtrs:
-			if isinstance(shitfuck, (tuple, list)):
-				if shitfuck[0]=='fm_activity_label':
-					shitfuck[0] = 'activity_label'
-				elif shitfuck[0]=='fm_project_name':
-					shitfuck[0] = 'project_name'
-				elif shitfuck[0]=='fm_username':
+		for entry in filtrs:
+			if isinstance(entry, (tuple, list)):
+				if entry[0]=='fm_activity_label':
+					entry[0] = 'activity_label'
+				if entry[0]=='fm_activity_ended':
+					entry[0] = 'activity_label'
+				elif entry[0]=='fm_project_name':
+					entry[0] = 'project_name'
+				elif entry[0]=='fm_username':
 					# Whatever.. deal with this later, man
 					stupidquery = ("SELECT fm FROM User"
 						           " WHERE fm_nickname IN ('%s')"
-						           % "', '".join([x for x in shitfuck[2]]))
+						           % "', '".join([x for x in entry[2]]))
 					fm_id_hack = api.execute_query(stupidquery)
 					if fm_id_hack:
-						shitfuck[0] = 'sheet_employee_id'
-						shitfuck[2] = [x['fm'] for x in fm_id_hack]
+						entry[0] = 'sheet_employee_id'
+						entry[2] = [x['fm'] for x in fm_id_hack]
 
 	import qshot.apps.fmsync.filemaker as fm
 	args = {
@@ -312,13 +313,10 @@ def get_seqnames(project, task_status='',
 		#q['project'] = project
 	return seqs
 
-if __name__=='__main__':
-	get_seqnames({'id': 1003})
-
-
+"""
 # unittest 78393
 # Called by _TaskMixin.fetch_tasks
-def ___________________fetch_linked_tasks(link_type,
+def fetch_linked_tasks(link_type,
                         entity_list,
                         step = None,
                         status = None,
@@ -568,6 +566,7 @@ def count_notes(task_ids): # not in use
 	    WHERE x_note_task.Task_id IN (%s)
 	        AND (Note.closed = 0 OR Note.closed IS NULL)''')
 
+"""
 
 _SEQ_ASSET_QUERY = """
 SELECT Asset_1.id AS "Asset.id",

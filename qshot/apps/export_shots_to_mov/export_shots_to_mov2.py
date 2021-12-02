@@ -148,7 +148,6 @@ def get_shots(projectname, steps, seqnames=None, shotnames=None):
 	shot set to the newest version or the given step. If requesting multiple
 	steps, returns multiple entries for the same shot - one for each step"""
 
-	import qshot.reader_new as read
 	tm = time.time()
 	if seqnames and shotnames:
 		raise qshot.exc.ArgumentError('seqnames and shotnames cant be used simultaneously')

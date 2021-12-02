@@ -53,7 +53,6 @@ LAZY_LOAD_VERSIONS = 100
 
 PRINT_SETTING_DATA = True # entity_grid, delegates, model
 
-TASK_LIMIT_BANG = False # reader_new
 ##QUICKFILTERS = False
 ##FLICKCHARM = False
 
@@ -245,7 +244,6 @@ LAZY_LOAD_VERSIONS = 100
 
 PRINT_SETTING_DATA = True # entity_grid, delegates, model
 
-TASK_LIMIT_BANG = False # reader_new
 ##QUICKFILTERS = False
 ##FLICKCHARM = False
 
