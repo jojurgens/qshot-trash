@@ -24,6 +24,7 @@ class SideBarTabWidget(QtGui.QTabWidget):
 		super(SideBar, self).__init__(parent)
 		self.sideBarWidget = self
 		self.setTabPosition(QtGui.QTabWidget.West)
+		self.gui = self # compatibility with other sidebars
 
 		self.main = MainSideBar(self, **kwargs)
 		self.addTab(self.main.sideBarWidget, qicons.actions.search.QIcon,

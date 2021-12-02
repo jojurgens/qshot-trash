@@ -126,12 +126,15 @@ def execute(*args, **kwargs):
 	qshot.RAISE_HELL('sqh.execute')
 	return sqh._sq_exe(*args, **kwargs)
 
-def replace_sessions(caller='', print_=False, exception=None, _log_warning=True):
+def replace_sessions(caller='', print_=False, exception=None, _log_warning=False):
 	if caller not in ('qload.gui.filelistMainWidget.loadShit', 'Pagemanager.addPage',
 					  'GET_FUCKSHIT' 'api._update_declara2tive'):
 		caller # breakpoint helper
 	if _log_warning:
 		_LOG.warn("Replace SQL session (caller='%s')")
+	else:
+		_LOG.debug("Replace SQL session (caller='%s')")
+
 	if os.getenv('QSHOT_SQLITE'):
 		return
 
@@ -192,7 +195,6 @@ def replace_sessions(caller='', print_=False, exception=None, _log_warning=True)
 	# Remove saved user from LoggedInUser, since it belongs to an expired session?
 	qshot.LoggedInUser.clear()
 	return session.SESSION
-
 
 def setup_many_to_many(First, Second,
                        first_attr='', second_attr='',

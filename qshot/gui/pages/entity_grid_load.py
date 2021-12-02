@@ -339,7 +339,7 @@ class GridLoader(object):
 
 		else:
 			tasks = rd.fetch_linked_tasks(entity_type, entity_list, # fastgrid dont copy entity_list
-			                                 caller='PageGrid._loadTasks')
+										  caller='PageGrid._loadTasks')
 
 			_print_timing_0931(self, tasks, caller)
 

@@ -276,7 +276,7 @@ def normalize_hours(filters=None, qshot_activities=False, filter_days=False,
 	##	print(u'{month}-{day}: {fm_username} - {fm_project_name}/{fm_activity_label}'
 	##	      u' -- {hours}h   {comment}'.format(**row))
 	# Cheap shithack to show ALL activities in QClock gui - not just those for current day
-	# Will refactor this once it works, but right now we need to focus on shipping
+	# This part desperately needs a gigarefactor
 	"""
 	This part works with QClock - I think - but not with the page showing all activities
 	filters2 = filters['conditions'][0]['FILTERHACK2021']
@@ -350,7 +350,7 @@ def get_activities(project_id=None, step_actitivies=None, entity_type='',
 	from qshot import api
 	qs_steps = get_steps_all()
 
-	# Pretty sure TechFix isn't meant to correspond to anyQshot task steps
+	# Pretty sure TechFix isn't meant to correspond to any Qshot task steps
 	# Just ignore quietly for now and deal with it later
 	clauses = ["qs_step IS NOT NULL AND qs_step NOT IN  ('','techfix')"]
 

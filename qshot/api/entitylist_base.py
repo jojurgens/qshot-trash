@@ -483,6 +483,7 @@ class Entity(_basebase):
 
 	def get(self, key, default=_qshot.NULL):
 		# todo: move most of this up to __getattr__
+		# fixme: Should default be None, since that is how dict.get works?
 		if key == 'tasks' and 'tasks' not in self.__dict__:# and hasattr(self, 'tasks') and callable(self.tasks):
 			key = '_tasks'
 		if key=='ID':

@@ -195,7 +195,7 @@ class GuiConfig(object):
 			prj = prj['code']
 
 		try:
-			settings['initial_project'] = self.app18.cache.projects.get(prj)
+			settings['initial_project'] = qshot.api.cache.ProjectCache.get(prj)
 		except qshot.exc.FindOneError:
 			# If spanking new db, no project exists
 			settings['initial_project'] = None

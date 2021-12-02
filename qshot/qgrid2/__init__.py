@@ -42,25 +42,6 @@ from . import preferences
 from .columns import *
 from .controller import *
 
-##def _assert_no_dupe_names():
-##	all_items = []
-##	from types import ModuleType
-##	glob = globals().copy()
-##	for k, v in glob.items():
-##		if k not in ('qshot', 'config', '__builtins__', '_time'):
-##			if isinstance(v, ModuleType):
-##				if getattr(v, '__all__', None):
-##					for x in getattr(v, '__all__'):
-##						print '%s.%s' % (v.__name__, x)
-##						if x in all_items:
-##							print('Duplicate name: %s.%s' % (v.__name__, x))
-##						else:
-##							all_items.append(x)
-##				else:
-##					print 'Module %s has no __all__' % k
-##_assert_no_dupe_names()
-##del _assert_no_dupe_names
-
 from .columns import *
 from .controller import *
 from .data import *

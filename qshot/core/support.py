@@ -32,7 +32,7 @@ class Environment(object):
 		# Look for studio arguments in sys.argvs
 		studio_path, kwargs = cls._parse_sys_argv(kwargs)
 
-		if projectname=='knutsen2':
+		if projectname=='knutsen2': # qvisten hack
 			sys.path.insert(0, r'S:\pipeline\qscripts\studio\studio-2.4')
 			import studio
 			if '2.4' not in str(studio):
