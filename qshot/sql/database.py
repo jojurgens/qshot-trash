@@ -51,6 +51,7 @@ class DatabaseConfig(object):
 	sqlite = _SQLITE
 	sqlite_in_memory = _SQLITE_FILE in (None, '')
 	sqlite_file = _SQLITE_FILE
+	sqlite_events = False
 
 	def __init__(self):
 		self.__dict__ = DatabaseConfig.__shared_state
@@ -71,14 +72,12 @@ class DatabaseConfig(object):
 	         sqlite = None,
 	         sqlite_in_memory = None,
 	         sqlite_file = None,
-	         #sqlite_events = None,
+	         sqlite_events = None,
 	         ):
-		if sqlite is not None:
-			self.__class__.sqlite = sqlite
-		if sqlite_in_memory is not None:
-			self.__class__.sqlite_in_memory = sqlite_in_memory
-		if sqlite_file is not None:
-			self.__class__.sqlite_file = sqlite_file
+		for arg in ('sqlite', 'sqlite_in_memory', 'sqlite_file', 'sqlite_events'):
+			value = locals()[arg]
+			if value is not None:
+				setattr(self.__class__, arg, value)
 
 		if self._inited and not refresh:
 			if sqlite and not self.database=='sqlite':
@@ -87,7 +86,7 @@ class DatabaseConfig(object):
 
 		self.test_db = False
 
-		if sqlite:
+		if self.sqlite:
 			os.environ['QSHOT_SQLITE'] = 'True'
 
 			# Use SqLite instead of MySql. This is only used by unit tests, and for testing gui
@@ -100,7 +99,6 @@ class DatabaseConfig(object):
 
 			##self._in_memory = not self.sqlite_path
 			self.db_name = 'sqlite'
-			self._sqlite_events = sqlite_events or os.getenv('QSHOT_SQLITE_EVENTS') in ('True','1')
 			self.mysql_url = 'sqlite:///:memory:'
 			self.hostname, self.user, self.password, = '','',''
 			self.port =  -1
@@ -110,7 +108,7 @@ class DatabaseConfig(object):
 			self.database = 'mysql'
 			self.sqlite_path = ''
 			self._in_memory = None
-			self._sqlite_events = None
+			self.sqlite_events = None
 
 			db_settings = DATABASE_SETTINGS
 			if _TEST_DB or (self._use_test_db() and not _DATABASE_URL):

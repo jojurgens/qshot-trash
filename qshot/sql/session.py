@@ -149,7 +149,7 @@ def setup_session():
 		# The main session
 		SESSION = init()
 		if qshot.database_config.sqlite:
-			if qshot.database_config._sqlite_events:
+			if qshot.database_config.sqlite_events:
 				_init_events()
 				EVENTLOG_SESSION = SESSION
 			else:

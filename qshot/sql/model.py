@@ -2621,7 +2621,7 @@ _HAS_CUSTOM_COLUMNS = ['Shot']
 
 _dbconf = qshot.database_config
 if not qshot.sql.FLASK_SQA_HACK\
-   and not (_dbconf.sqlite is True and _dbconf._sqlite_events is False):
+   and not (_dbconf.sqlite is True and _dbconf.sqlite_events is False):
 	import session
 	_events._install_table_events(TABLES)
 del cap, t, k, v
