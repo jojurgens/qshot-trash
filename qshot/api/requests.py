@@ -323,3 +323,21 @@ def get_user_task_count_by_step(entity_type, project_id,
 	##print(('get_user_task_count_by_step() took {:.2f} seconds for {} steps'
 	##        .format(tm, len(users))))
 	return users
+
+def qclock_get_user_tasks(user_id):
+	querystr = """
+SELECT tsk.code, tsk.id, tsk.usernames, tsk.projectname, prj.fm AS project_fm_id,
+       tsk.status, tsk.step, usr.shortname, tsk.project_id
+FROM   task AS tsk
+       JOIN `x_task_user` X
+         ON tsk.id = x.task_id
+       JOIN `user` AS usr
+         ON x.user_id = usr.id
+       JOIN Project AS prj
+         ON prj.id = tsk.project_id
+WHERE  usr.id = %i
+       AND tsk.status NOT IN ( 'wtg', 'apr', 'fin', 'omt' )
+	   AND tsk.shot_id IS NULL
+       AND tsk.retired = 0
+       AND prj.status = 'Active'""".strip() % user_id
+	return db.execute_query(querystr)

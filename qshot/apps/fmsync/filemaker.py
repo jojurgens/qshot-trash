@@ -344,7 +344,7 @@ def normalize_hours(filters=None, qshot_activities=False, filter_days=False,
 	print('Got FM stuff in %s' % (time.time()-tm))
 	return migrate
 
-def get_activities(project_id=None, step_actitivies=None, entity_type='',
+def get_activities(project_id=None, qshot_activities=None, entity_type='',
 				   asset_type='', ended=False, sort_steps=False):
 	"""
 	**qshot_activities** - only get activities where qs_entity_type is set,
@@ -364,11 +364,11 @@ def get_activities(project_id=None, step_actitivies=None, entity_type='',
 	if entity_type:
 		clauses.append("qs_entity_type='%s'" % entity_type)
 
-	if step_actitivies is True:
+	if qshot_activities is True:
 		clauses.append("qs_entity_type IS NOT NULL AND qs_entity_type NOT IN ('', '-none')")
 	elif entity_type:
 		clauses.append("qs_entity_type='%s'" % entity_type)
-	elif step_actitivies is False:
+	elif qshot_activities is False:
 		clauses.append("(qs_entity_type IS NULL OR qs_entity_type IN ('', '-none'))")
 
 	if asset_type:
@@ -403,8 +403,8 @@ def get_activities(project_id=None, step_actitivies=None, entity_type='',
 														ac['step_obj'].weight])
 	return activities
 
-def get_ended_activities(step_actitivies=True):
-	activities = get_activities(step_actitivies=step_actitivies,
+def get_ended_activities(qshot_activities=True):
+	activities = get_activities(qshot_activities=qshot_activities,
 	                            ended='ENDED ONLY (SECRET HACK CAUSE IM LAZY)')
 	return activities
 
@@ -451,7 +451,7 @@ if __name__=='__main__':
     #
     #
 	#hoes = api.find('Qa_hours').execute()
-	#ac = get_activities(project_id=138, step_actitivies=True, sort_steps=True)
+	#ac = get_activities(project_id=138, qshot_activities=True, sort_steps=True)
 	#ho = normalize_hours(cond)
 	connect_fm()
 	activities = get_activities()
