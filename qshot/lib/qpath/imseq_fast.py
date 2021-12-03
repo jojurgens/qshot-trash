@@ -32,16 +32,19 @@ class Imseq(object):
 			raise ValueError('No files')
 
 		ffiles = files[:]
+		first_file = files[0].path if hasattr(files[0], 'path') else files[0]
+		last_file = files[-1].path if hasattr(files[-1], 'path') else files[-1]
 
 		base, num, ext, start, end = '', None, '', None, None
 		try:
-			base, num, ext = pathstr.splitnum(files[0].path)
+			pathstr.splitnum(first_file)
+			base, num, ext = pathstr.splitnum(first_file)
 			start = int(num)
 		except Exception as err:
 			raise err.__class__('Could not extract frame number from first file in list: %s' % unicode(err))
 
 		try:
-			end = int(pathstr.splitnum(files[-1].path)[1])
+			end = int(pathstr.splitnum(last_file)[1])
 		except Exception as err:
 			raise err.__class__('Could not extract frame number from last file in list: %s'%unicode(err))
 
@@ -51,7 +54,7 @@ class Imseq(object):
 
 		padding_str = padding(files, '%', errors='warn')
 		if padding_str == -1:
-			path = 'PADDING ERROR:' + files[0].path # breakpoint
+			path = 'PADDING ERROR:' + first_file # breakpoint
 		else:
 			path = ''.join([base, padding_str, ext])
 
@@ -83,7 +86,7 @@ class Imseq(object):
 		              'ext': ext,
 		              'stats': []}
 		for f in files:
-			filestats = f.stat()
+			filestats = Path(f).stat()
 			#self.stats[f.path] = {'filename': f.name,
 			#                      'created_datetime': dt.datetime.fromtimestamp(filestats.st_mtime),
 			#                      'modified_datetime': dt.datetime.fromtimestamp(filestats.st_mtime),
@@ -155,8 +158,10 @@ def padding(files, format=None, errors='strict'):
 	   >>> padding(['001','002','003'], '%')
 	   '%03d'
 	'''
-
-	files = map(pathstr.splitnum, [f.path for f in files])
+	if hasattr(files[0], 'path'):
+		files = map(pathstr.splitnum, [f.path for f in files])
+	else:
+		files = map(pathstr.splitnum, files)
 	lengths = [len(f[1]) for f in files]
 	lengths = set(lengths)
 	if len(lengths)>1:
@@ -213,9 +218,12 @@ def extract_frameranges(files, start=None, end=None):
 			framenums.append(f)
 		else:
 			if hasattr(f, 'path'):
-				# Probably result from fastwalk
-				f = f.path
-			splat = pathstr.splitnum(f)
+				splat = pathstr.splitnum(f.path) # fastwalk object
+			else:
+				splat = pathstr.splitnum(f)
+			#if not splat[1]:
+			#	splat = f.splitnum()
+			#else:
 			framenums.append(int(splat[1]))
 
 	framenums = sorted(set(framenums))
@@ -307,7 +315,8 @@ def extract_sequences(files,
 	# db rv nk; mov mp4 avi etc; .tmp and sooooo on
 	image_files = []
 	for f in files:
-		if any([f.name.lower().endswith(x.lower()) for x in FILETYPES_IMAGE]):
+		f = f.path if hasattr(f, 'path') else f
+		if any([f.lower().endswith(x.lower()) for x in FILETYPES_IMAGE]):
 			image_files.append(f)
 
 	# Split all filepaths at framenumber, then organise them in a dict keyed by
@@ -316,7 +325,8 @@ def extract_sequences(files,
 	#  '/movie/shot/frame.#.jpg': [...]}
 	seqs = {}
 	for f in image_files: #split path by base, framenumber and extension
-		base, num, ext = pathstr.splitnum(f.path)
+		f = f.path if hasattr(f, 'path') else f
+		base, num, ext = pathstr.splitnum(f)
 		if not base:
 			continue
 
@@ -379,9 +389,10 @@ def get_code_from_filepath(projectname, step, shotname, filepath, **kwargs):
 
 def _remove_imagemagick_trash(files):
 	for f in files:
-		if f.name.endswith('+4+300'):
+		filepath = f.path if hasattr(f, 'path') else f
+		if filepath.endswith('+4+300'):
 			try:
-				Path(f.path).remove()
+				Path(filepath).remove()
 			except Exception as err:
 				# Rollbar warn
 				print( 'Failed to remove '+f)

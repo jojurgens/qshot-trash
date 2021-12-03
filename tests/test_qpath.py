@@ -2,7 +2,7 @@
 
 from __future__ import print_function
 import os
-os.environ['RUNNING_UNITTEST'] = 'True'
+#os.environ['RUNNING_UNITTEST'] = 'True'
 
 import unittest
 import doctest
@@ -16,7 +16,7 @@ from qshot.lib.qpath import Path, PathStr, path2str
 testfiles = Path.gettempdir()
 
 
-##def raises(exception, func, *args, **kw):
+##def assert_raises(exception, func, *args, **kw):
 ##	"""This is supposed to exist in nose.tools as assert_raises(), but it
 ##	doesn't.
 ##	"""
@@ -392,7 +392,7 @@ class test_PathStr(unittest.TestCase):
 
 	def test_append_date(self):
 		#Path.append_date
-		#raises(OSError, lambda: Path('hello.txt').append_date(n))
+		#assert_raises(OSError, lambda: Path('hello.txt').append_date(n))
 		import datetime
 		dateString = datetime.datetime.now().strftime('%Y-%m-%d_%H.%M.%S')
 
@@ -820,37 +820,34 @@ class test_PathFunctions(unittest.TestCase):
 		              'q': u'r',
 		              's': [u't', 'u', [u'v', 'x', [u'y', 'z']]]}]
 
+def run_test(cls):
+	suite = unittest.TestLoader().loadTestsFromTestCase(cls)
+	unittest.TextTestRunner(verbosity=3).run(suite)
+
+def run(coverage=False):
+	if coverage:
+		import qshot
+		import coverage
+		cov_dir = Path(qshot.PACKAGE_ROOT, 'coverage', Path(__file__).stem)
+		cov_dir.mkdir()
+		cov = coverage.coverage()
+		cov.start()
+
+	from qshot.lib import qpath
+	#doctest.testmod(m=qpath, verbose=False)
+
+	run_test(test_PathStr)
+	run_test(test_CreateDelete_FilesFolders)
+	run_test(test_Path)
+	run_test(test_WalkList)
+	run_test(test_PathFunctions)
+
+	if coverage:
+		cov.stop()
+		cov.html_report(directory=cov_dir)
+		(cov_dir / 'index.html').startfile()
+
 
 if __name__ == '__main__':
-	unittest.main()
-
-##def run_test(cls):
-##	suite = unittest.TestLoader().loadTestsFromTestCase(cls)
-##	unittest.TextTestRunner(verbosity=3).run(suite)
-##
-##def run(coverage=False):
-##	if coverage:
-##		import qshot
-##		import coverage
-##		cov_dir = Path(qshot.PACKAGE_ROOT, 'coverage', Path(__file__).stem)
-##		cov_dir.mkdir()
-##		cov = coverage.coverage()
-##		cov.start()
-##
-##	from qshot.lib import qpath
-##	#doctest.testmod(m=qpath, verbose=False)
-##
-##	run_test(test_PathStr)
-##	run_test(test_CreateDelete_FilesFolders)
-##	run_test(test_Path)
-##	run_test(test_WalkList)
-##	run_test(test_PathFunctions)
-##
-##	if coverage:
-##		cov.stop()
-##		cov.html_report(directory=cov_dir)
-##		(cov_dir / 'index.html').startfile()
-
-##if __name__ == '__main__':
-##	run(coverage=False)
+	run(coverage=False)
 
