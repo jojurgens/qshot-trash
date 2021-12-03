@@ -21,7 +21,7 @@ def update_movies(dry_run=False, shots=None):#, steps=None):
 			shots = execute_query('SELECT code from Shot'
 								  ' WHERE project_id=1362 AND retired=0 GROUP BY code ORDER BY code')
 			shots = [s['code'] for s in shots]
-			
+
 	from qshot.apps.export_shots_to_mov import export_shots_to_mov2 as ex
 	args = dict(project='2020_partnertrailer',
 				steps='anim,layout,render,light,cache_anim,comp,block'.split(','),
@@ -46,24 +46,24 @@ def copy_dailies(source_movies='', dry_run=False, verbosity=1):
 Running ArntzenSync (tm)
 ._.-._.-._.-._.-._.-._.-._.-._.-._.-._.-._.-._.-._.-._.-._._.-._.-._.-._.-._.-._.-._.-._.-._.-._.-._.-._.-._.
 """)
-	from qshot import Path2
+	from qshot import Path
 	import qshot.sql.model as m
 
-	projectdir = Path2('P:/wiseguy/2020_partnertrailer')
+	projectdir = Path('P:/wiseguy/2020_partnertrailer')
 	#today      = dt.datetime.now() + dt.timedelta(days=1)).strftime('%Y-%m-%d')
 	today      = dt.datetime.now().strftime('%Y-%m-%d')
-	dailiesdir = Path2(projectdir, 'editorial/dailies', today)
-		
+	dailiesdir = Path(projectdir, 'editorial/dailies', today)
+
 	# Figure out net version number, and date of highest existing version
 	version_numbers = {}
 	dailies_newest = {}
-	
-	existing_movies = [x for x in Path2(projectdir, 'editorial/dailies').walk('*.mov', dirs=False)]
+
+	existing_movies = [x for x in Path(projectdir, 'editorial/dailies').walk('*.mov', dirs=False)]
 	for mov in existing_movies:
 		movname = '_'.join(mov.name.split('_')[:3])
 		mov_date = mov.modified().datetime
 		version_number = int(mov.splitnum()[1])
-		
+
 		version_numbers.setdefault(movname, version_number)# mov.modified().datetime))
 		dailies_newest.setdefault(movname, (mov_date, mov))# mov.modified().datetime))
 
@@ -71,28 +71,28 @@ Running ArntzenSync (tm)
 			version_numbers[movname] = version_number
 		if mov_date > dailies_newest[movname][0]:
 			dailies_newest[movname] = (mov_date, mov)
-			
+
 	if verbosity>1:
 		for s in sorted(dailies_newest.keys()):
 			print('%s: %s - %s - %s' % (s, version_numbers[s], dailies_newest[s][0], dailies_newest[s][1]))
-		
-		
-	# Source movies - the Qshot editorial movies we want to publish to dailies		
+
+
+	# Source movies - the Qshot editorial movies we want to publish to dailies
 	if source_movies:
 		if isinstance(source_movies, basestring):
 			source_movies = source_movies.split(',')
-		source_movies = map(Path2, source_movies)
+		source_movies = map(Path, source_movies)
 	else:
 		moviedir   = projectdir / 'editorial/sequences/q001.0/shots'
-		source_movies = [x for x in moviedir.walk('*.mov', dirs=False) 
+		source_movies = [x for x in moviedir.walk('*.mov', dirs=False)
 						 if 'animatic' not in x] #, dir_pattern='*.mov')]
-		
-		
+
+
 	last_operation = ''
 	activities = []
 	count = {'same': 0, 'update': 0, 'skip': 0, 'create': 0}
 	for mov in source_movies:
-		#target = Path2(projectdir, 'editorial/dailies-test', mov.name)
+		#target = Path(projectdir, 'editorial/dailies-test', mov.name)
 		#mov.copy(target)
 		#continue
 		# Check if newest dailies version matches source
@@ -100,7 +100,7 @@ Running ArntzenSync (tm)
 		step = mov.stem.split('_')[2]
 		name = '_'.join(mov.stem.split('_')[:3])
 		source_date = mov.modified().datetime
-		
+
 		if name in dailies_newest:
 			if 'q001.0_s003.0' in name or 'q001.0_s004.0' in name:
 				name # breakpoint
@@ -111,7 +111,7 @@ Running ArntzenSync (tm)
 							  'operation': 'updated',
 							  'shotname': shotname,
 							  'step': step}
-			
+
 			if dailies_date > source_date:
 				diff = (dailies_date - source_date).seconds
 				if diff < 300:
@@ -125,9 +125,9 @@ Running ArntzenSync (tm)
 						  % (name,
 							 source_date.strftime('%Y-%m-%d %H:%M:%S'),
 							 dailies_date.strftime('%Y-%m-%d %H:%M:%S'),
-							 Path2(dailies_mov).name, diff))
+							 Path(dailies_mov).name, diff))
 				last_operation = 'skip'
-				
+
 			elif dailies_date == source_date:
 				if verbosity>1:
 					print('%sSAME   - %s SOURCE: %s / TARGET: %s (%s)'
@@ -135,16 +135,16 @@ Running ArntzenSync (tm)
 							 name,
 							 source_date.strftime('%Y-%m-%d %H:%M:%S'),
 							 dailies_date.strftime('%Y-%m-%d %H:%M:%S'),
-							 Path2(dailies_mov).name))
+							 Path(dailies_mov).name))
 				last_operation = 'same'
-				
+
 			else:
-				target = Path2(dailiesdir, '%s_v%03d.mov' % (name, version_numbers[name] + 1))
+				target = Path(dailiesdir, '%s_v%03d.mov' % (name, version_numbers[name] + 1))
 				activity_entry.update({
 					'operation': 'update',
 					'target': str(target)})
 				activities.append(activity_entry)
-				
+
 				if verbosity:
 					print('\nUPDATE - {name}\n\tSOURCE:   {sourcedate}\n\tPREVIOUS: {dailies_date} ({prev_mov})\n\tTARGET:   {target}'
 						  .format(name = name,
@@ -157,7 +157,7 @@ Running ArntzenSync (tm)
 					mov.copy(target)
 				last_operation = 'update'
 		else:
-			target = Path2(dailiesdir, '%s_v%03d.mov' % (name, 1))
+			target = Path(dailiesdir, '%s_v%03d.mov' % (name, 1))
 			activity_entry.update({
 				'operation': 'update',
 				'target': str(target)})
@@ -171,7 +171,7 @@ Running ArntzenSync (tm)
 				mov.copy(target)
 			last_operation = 'create'
 		count[last_operation] += 1
-		
+
 	for ac in activities:
 		shot = m.Shot.find(m.Shot.code==ac.pop('shotname'), m.Shot.project_id==1362)
 		if shot:
@@ -183,7 +183,7 @@ Running ArntzenSync (tm)
 								  shot_id   = shot[0].id)
 			if not dry_run:
 				activity.add_to_session(True)
-			
+
 	if count['same']:
 		print(('\nSkipped {same} identical movies'
 			   '\nSkipped {skip} movies with date mismatch (version in dailes is newer)'

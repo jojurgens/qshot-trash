@@ -67,8 +67,7 @@ import time, re
 from socket import gethostname
 
 import qshot
-from qshot import odict
-from qshot.lib.qpath import Path2 as Path
+from qshot import odict, Path
 from qshot.config import drives, SYMLINK, TAKES_IN_SHOTDIR
 
 ##if qshot._LOCATION=='oslo':

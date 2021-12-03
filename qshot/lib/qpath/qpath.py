@@ -1221,9 +1221,7 @@ class PathStr(_base):
 	def selectfile(self):
 		if not os.name=='nt':
 			warn('The selectfile command is Windows only')
-			"""
-			dbus-send --session --dest=org.freedesktop.FileManager1 --type=method_call /org/freedesktop/FileManager1 org.freedesktop.FileManager1.ShowItems array:string:"file://foo/bar/" string:""
-			"""
+			# dbus-send --session --dest=org.freedesktop.FileManager1 --type=method_call /org/freedesktop/FileManager1 org.freedesktop.FileManager1.ShowItems array:string:"file://foo/bar/" string:""
 			return
 		if self.exists():
 			import subprocess
@@ -1396,7 +1394,7 @@ class _FileOperations(object):
 		'''Same as `copy``, except it takes the target directory as argument;
 		excluding the file name.'''
 		destination = destination_dir + '/' + self.name
-		if 'dev' in __file__:
+		if 'dev' in __file__.lower():
 			if destination_dir.name == self.name and '.' in self.name and self.isfile():
 				raise Exception("Cannot copy a file into a folder with the same name as the file itself. Use 'Path.copy()' to do this.")
 
@@ -2723,7 +2721,7 @@ class Path(PathStr, _FileOperations, _ReadWrite, _WalkList, _Stat):
 		                              suffix=suffix, prefix=prefix, delete=delete)
 
 		# don't leave the file open; we may want to move it around and shit.
-		# 2021: No why the hell would we wantto do that wioth a tempfile.
+		# 2021: No why the hell would we wantto do that with a tempfile.
 		#       These tempfile methods need a rethink
 		if delete:
 			return tmp
