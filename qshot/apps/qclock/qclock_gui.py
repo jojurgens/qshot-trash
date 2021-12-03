@@ -11,11 +11,6 @@ import os, sys, time
 from datetime import date, timedelta
 _total_time = time.time()
 
-try:
-	import qshot35
-except ImportError:
-	sys.path.append(r'C:\qvisten_pipeline\qshot\qshot-3.5-alpha')
-
 import qshot
 from qshot import application
 from qshot import icons2 as qicons
@@ -30,6 +25,20 @@ import qshot.qt.spyder.icon_manager as ima
 import qshot.lib.debug
 
 from .ui import header_ui, summary_ui
+
+if False:
+	# the following imports aren't actually used here, but we include them to 
+	# make it easy to locate code that is used by various widgets in this gui
+	import qshot.entities.taskwork.page.taskwork_page
+	import qshot.entities.taskwork.page.taskwork_toolbar
+	import qshot.entities.taskwork.page.taskwork_create
+	import qshot.entities.work.page.work_page
+	import qshot.entities.work.page.work_toolbar
+	import qshot.entities.work.page.work_toolbar_qclock
+	import qshot.apps.fmsync.filemaker
+	import qshot.apps.fmsync.sync_hours
+	import qshot.apps.fmsync.sync_hours_maintenance
+	import qshot.apps.fmsync.update_fm_activities
 
 SHOW_OTHER_TASKS = True
 SEPARATE_HEADER_CLASS = False
@@ -66,10 +75,7 @@ class QClockWindow(QtGui.QMainWindow):
 		else:
 			self._setupHeader()
 
-		if qshot.LoggedInUser.shortname.lower()=='julija':
-			self.setWindowTitle(u'CockBlock (Qshot %s)' % qshot.__version__)
-		else:
-			self.setWindowTitle(u'TripleQ (Qshot %s)' % qshot.__version__)
+		self.setWindowTitle(u'QClock (Qshot %s)' % qshot.__version__)
 		self.setWindowIcon(qicons.launcher.clock.QIcon)
 
 		self.innerLayout = QtGui.QVBoxLayout()

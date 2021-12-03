@@ -6,7 +6,7 @@ import os, sys, socket, time, datetime, argparse as _argparse
 #   old: 2.7.10b , maya: 3.0-Maya-beta18e
 #   qdebug: 1.1.0, qpath: 0.9.1, qtemplates: 0.9.4, qtray: 3.0.13
 
-__version__ = '3.6.1b'
+__version__ = '3.6.1c'
 __detailed_version__ = __version__ # backwards compatibility hack
 __doc_version__ = '3.0-beta52a'
 
@@ -195,7 +195,7 @@ if USERNAME=='jo':
 HOSTNAME = socket.gethostname().lower()
 
 DEV = False # USERNAME=='jo.jurgens' and 'dev' in __file__
-DEBUGMODE = USERNAME=='jo.jurgens' and 'dev' in __file__
+DEBUGMODE = USERNAME=='jo.jurgens' and 'dev' in __file__.lower()
 KARDEMOMME_FIXES = HOSTNAME.startswith('kr') # or HOSTNAME=='stasjon109'
 CACHE_THUMBNAILS = HOSTNAME.startswith('kr')
 

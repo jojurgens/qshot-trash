@@ -45,7 +45,8 @@ TOOLTIPS['seqStepCombo'] = TOOLTIPS['assetStepCombo']
 class MegaNiceGui(object):
 
 	def __init__(self, parent):
-		# Moving this frm main MegaToolbar class, so parenting and signals are a bit hacky at the moment
+		# Moving this from main MegaToolbar class, so parenting and signals are 
+		# a bit hacky at the moment
 		signalparent = parent
 		with qtw.VBoxLayout(parent, contentsMargins=0) as mainLayout:
 			with qtw.HBoxLayout(contentsMargins=0):
@@ -401,19 +402,18 @@ class RecentTasksCombo(qtw.Combo):
 		# Remove tasks whose corresponding Qore activity has ended
 		# This needs to be lifted up, but it's a bit of pain since we're
 		# dealing with two different databases
-		ended = []
-		for ac in filemaker.get_ended_activities():
-			ended.append((ac['project_id'], ac['qs_step']))
+		activities = []
+		for ac in filemaker.get_activities(qshot_activities=True): # fixme: cache this
+			if not ac['ended_task']:
+				activity_key = (ac['project_id'], ac['qs_step'])
+				activities.append(activity_key)
 
 		active_recent = []
-		excluded = [] # debug
 		for tw in recent:
 			activity_key = (tw['project']['fm'], tw['step'])
-			if activity_key in ended:
-				excluded.append(tw)
-			else:
+			if activity_key in activities:
 				active_recent.append(tw)
-		return active_recent # [(ex['projectname'], ex['step']) for ex in excluded]
+		return active_recent 
 
 
 
@@ -423,23 +423,27 @@ class UserTasksCombo(RecentTasksCombo):
 		return '{projectname}: {code}'.format(**data)
 
 	def getTasks(self, user_id):
-		query = """
-SELECT tsk.code, tsk.id, tsk.usernames, tsk.projectname, prj.code AS prjcode,
-       tsk.status, tsk.step, usr.shortname, tsk.project_id
-FROM   task AS tsk
-       JOIN `x_task_user` X
-         ON tsk.id = x.task_id
-       JOIN `user` AS usr
-         ON x.user_id = usr.id
-       JOIN Project AS prj
-         ON prj.id = tsk.project_id
-WHERE  usr.id = %i
-       AND tsk.status NOT IN ( 'wtg', 'apr', 'fin', 'omt' )
-	   AND tsk.shot_id IS NULL
-       AND tsk.retired = 0
-       AND prj.status = 'Active'""".strip() % user_id
-		tasks = api.execute_query(query)
-		return tasks
+		from qshot.api import requests 
+		tasks = requests.qclock_get_user_tasks(user_id)	
+		if not tasks:
+			return []
+		
+		# Remove tasks whose corresponding Qore activity has ended, or that
+		# have no corresponding activity
+		# This needs to be lifted up, but it's a bit of pain since we're
+		# dealing with two different databases
+		activities = []
+		for ac in filemaker.get_activities(qshot_activities=True): # fixme: cache this
+			if not ac['ended_task']:
+				activity_key = (ac['project_id'], ac['qs_step'])
+				activities.append(activity_key)
+
+		active_recent = []
+		for t in tasks:
+			activity_key = (t['project_fm_id'], t['step'])
+			if activity_key in activities:
+				active_recent.append(t)
+		return active_recent 
 
 
 def create_taskwork_entry(user, entity, step, date):
