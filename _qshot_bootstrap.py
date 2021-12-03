@@ -196,7 +196,8 @@ HOSTNAME = socket.gethostname().lower()
 
 DEV = False # USERNAME=='jo.jurgens' and 'dev' in __file__
 DEBUGMODE = USERNAME=='jo.jurgens' and 'dev' in __file__.lower()
-KARDEMOMME_FIXES = False
+KARDEMOMME_FIXES = False# = HOSTNAME.startswith('kr') # or HOSTNAME=='stasjon109'
+CACHE_THUMBNAILS = HOSTNAME.startswith('kr')
 
 # Used when saving qt settings. Only update this when the settings need to be cleared.
 # Not entirely sure if this is used, or if we just use __version__
@@ -211,7 +212,7 @@ del _hostapp
 
 # =============================================================================
 
-# QSHOT DEPLOY FUNKINESS 2020
+# QSHOT DEPLOY DRUNKENNESS 2020
 # This is quite a mess while we move to the new deploy system...
 PACKAGE_ROOT = os.path.dirname(__file__)
 
@@ -234,12 +235,12 @@ if deploy_config:
 	DOCS_DIR     = deploy_config.DOCS_DIR
 	DOCS_API_DIR = deploy_config.DOCS_API_DIR
 else:
-	ICONS_DIR    = os.path.join(PACKAGE_ROOT, 'icons').replace('\\', '/')   # ...qshot_deploy/qshot3-x/icons
-	DOCS_DIR     = os.path.join(PACKAGE_ROOT, 'docs/').replace('\\', '/')   # ...qshot_deploy/qshot3-x/docs/
-	DOCS_API_DIR = os.path.join(DOCS_DIR, 'docs_api').replace('\\', '/')    # ...qshot_deploy/qshot3-x/docs/docs_api
+	ICONS_DIR    = os.path.join(PACKAGE_ROOT, 'resources/icons').replace('\\', '/')  
+	DOCS_DIR     = os.path.join(PACKAGE_ROOT, 'docs/').replace('\\', '/')  
+	DOCS_API_DIR = os.path.join(DOCS_DIR, 'docs_api').replace('\\', '/')   
 
-VENDOR_DIR   = os.path.normpath(os.path.join(PACKAGE_ROOT, 'external')) # ...qshot_deploy\qshot3-x\external
-_PACKAGES_DIR = os.path.normpath(os.path.join(PACKAGE_ROOT, 'packages')) # qload, qpath, qsnap -  qshot_deploy\qshot3-x\packages
+VENDOR_DIR   = os.path.normpath(os.path.join(PACKAGE_ROOT, 'external'))  
+_PACKAGES_DIR = os.path.normpath(os.path.join(PACKAGE_ROOT, 'packages'))  
 EXTERNAL_C   = r'C:\qvisten_pipeline\python\py27-x64'
 EXTERNAL_S   = r'S:\pipeline\external\python\site-packages'
 
@@ -288,12 +289,22 @@ def set_sys_path():
 				syspath3.append(p)
 	sys.path = syspath3
 
-EXECUTABLE = 'python'
-for _k in ('mayapy', 'maya', 'houdini', 'hython', 'nuke', 'rv'):
-	if _k in sys.executable.lower():
-		EXECUTABLE = _k
-		break
-del _k
+def _get_executable():
+	EXECUTABLE = 'python'
+	if '2.7' in sys.version:
+		if '64-bit' in sys.version or '64 bit' in sys.version:
+			EXECUTABLE = 'python27-64'
+		else:
+			EXECUTABLE = 'python27-32'
+
+	if 'mayapy' in sys.executable.lower():
+		EXECUTABLE = 'mayapy'
+	else:
+		for _k in ('maya','hiero','nuke','rv'):
+			if _k in sys.executable.lower():
+				EXECUTABLE = _k
+	return EXECUTABLE
+EXECUTABLE = _get_executable()
 
 LOCATION = 'oslo'
 
