@@ -366,7 +366,7 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 
 	def paint(self, painter, option, index):
 		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
-		if colConfigX=='shotcount_text':
+		if colConfigX=='shot_info':
 			itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
 
 		if itemX.isGroupingRow:

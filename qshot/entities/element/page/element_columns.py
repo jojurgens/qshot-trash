@@ -53,7 +53,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		projectname, gridConfig = self.project['code'], self.gridConfig
 		SM = projectname in ('hakkebakke','solan3','kardemommeby')
 		#SHOW_SHOTCOUNT = SM and not gridConfig.get('subtabNameHack')
-		SHOW_SHOTCOUNT = qshot.config.dbconfig.asset_show_shotcount.getbool(projectname)
+		SHOW_SHOTCOUNT = False
 		SEQ_SHOT_STR = 'Seq' if projectname in ('elias','knutsen') else 'Shot'
 
 		PROPTS = self.gridConfig.get('ShotAssetPropertyPanel')
@@ -97,7 +97,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 		    tagEditor.TagColumn1(),
 
-		    ('shotcount_text', SEQ_SHOT_STR+' Count/Length', 'str',    False, {'hidden': False, 'align':'right', 'private': not SHOW_SHOTCOUNT, 'dataSetter': self.dataSetter_shotCount}),
+		    ('shot_info', SEQ_SHOT_STR+' Count/Length', 'str',    False, {'hidden': False, 'align':'right', 'private': not SHOW_SHOTCOUNT, 'dataSetter': self.dataSetter_shotCount}),
 			('screen_time',    SEQ_SHOT_STR+' Length',       'float',  True,  {'hidden': True,  'private': not SHOW_SHOTCOUNT, 'dataSetter': self.dataSetter_screenTime}),
 			('shotcount',      SEQ_SHOT_STR+' Count',        'int',    True,  {'hidden': True,  'private': not SHOW_SHOTCOUNT}),
 
@@ -265,7 +265,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		return {
 		    'value': frames,
 		    'sort': frames,
-		    'display': rowData.get('shotcount_text','')}
+		    'display': rowData.get('shot_info','')}
 
 	def _serializePathMeta(self, rowData):
 		values = self.dataSetter(None, None, None, rowData)
