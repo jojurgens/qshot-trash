@@ -1544,6 +1544,28 @@ for i in range(1, 32):
 	column = sq.Column('sheet_day %i' % i, DECIMAL(11, 2))
 	setattr(Work, 'sheet_day_%i'%i, column)
 
+if qshot._STOPWATCH_DB:
+	class StopWatch(_b.EntityBase, DeclarativeBase):
+		__tablename__ =  'StopWatch'
+		#year        = sq.Column(sq.Integer)
+		#day         = sq.Column(sq.Date)
+		started     = sq.Column(sq.DateTime)
+		stopped     = sq.Column(sq.DateTime)
+		offset      = sq.Column(sq.Float)
+		fm_hours_id = sq.Column(sq.Integer)
+
+		user_id = sq.Column('user_id', sq.Integer, sq.ForeignKey('User.id'))
+		user    = sq.relationship('User',
+								  backref=sq.backref('stopwatch', uselist=False),
+								  primaryjoin = 'StopWatch.user_id==User.id')
+
+		task_id = sq.Column('task_id', sq.Integer, sq.ForeignKey('Task.id'))
+		task    = sq.relationship('Task',
+								  backref=sq.backref('stopwatch', uselist=False),
+								  primaryjoin = 'StopWatch.task_id==Task.id')
+		
+		activity_id = sq.Column(sq.Integer) # not a relation - this is just the filemaker id
+
 # =============================================================================
 
 class Movie(_b.EntityBase, DeclarativeBase,

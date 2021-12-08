@@ -39,12 +39,14 @@ RELX = '_' # backwards compatibility stupidity
 _RELX = '_' # backwards compatibility stupidity
 _ELEMENTS = False #'dev' in __file__.lower()
 _SPAGHETTI = 'fix this ugly crap' # search for this and wheep
-
+_STOPWATCH_GUI = 'dev' in __file__.lower()
+_STOPWATCH_DB = False
 # Some tables have a column named 'entity_type', which tells us what
-# entity type a Versioon is linked to, for example. That's silly, since
-# entity_type is suppsoed to tell us what type the given entuty is. So we
-# will replace all of these coolumns with one nameds link_type., bbut tat
-# will take a while
+# entity type a Version is linked to, for example. That's silly, since
+# entity_type is supposed to tell us what type the given entity is. So we
+# will replace all of these columns with one nameds link_type, but that
+# will take quite a while. In the meantime, try to replace references to
+# columns named 'entity_type' with this constant
 _LINKTYPE = 'entity_type'
 
 

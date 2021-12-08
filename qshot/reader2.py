@@ -238,7 +238,26 @@ def get_fmhours_normalized(filters):
 	for hr in hours:
 		hr['id'] = hr['fm'] + (hr['day'] / 100)
 		#hr['id'] = (hr['fm'] * 100000) + hr['day']
+
+	if qshot._STOPWATCH_DB:
+		add_stopwatch_offset(hours)
 	return hours
+
+if qshot._STOPWATCH_DB:
+	def add_stopwatch_offset(hours):
+		stw = m.StopWatch
+		watches = m.StopWatch.find(stw.user_id==15,
+		                           stw.day=='{year}-{month:2}-18',
+		                           stw.started != None,
+		                           #stw.stopped==None
+		                           )
+		# Match any watch entries to passed hours entries
+		if len(watches)>1:
+			qshot.RAISE_HELL('Too many watches')
+		if watches:
+			fm_hours = [h for h in hours if h['fm']==watches[0].fm_hours_id]
+			fm_hour_value = fm_hours[0]['hours']
+			fm_hours[0]['stopwatch'] = watches[0]
 
 
 def get_dbconfig(filters):
