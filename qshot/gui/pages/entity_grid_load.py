@@ -11,6 +11,7 @@ import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.lib.helpers as h
 import qshot.reader2 as read
+import qshot.gui.readers as rd
 from _init_qt import SPLASHSCREEN
 
 from qshot import loggers
@@ -269,10 +270,10 @@ class GridLoader(object):
 		if entity_type=='Shot' and self.project['code'] == 'kardemommeby': # dbconfig
 			assets = read.shot_fetch_slates(entity_list, self.injectSlates_callback)
 
-		if entity_type=='Asset' and qshot.config.dbconfig.asset_show_shotcount.getbool(self.project['code']):
-			self._loadprog.debug("Do asset/shotcount")
-			assets = read.asset_fetch_shotcount(self.project['code'], entity_list,
-			                                    self._injectShotCount_callback)
+		if entity_type=='Asset':
+			self._loadprog.debug("Get asset/shotcount")
+			assets = rd.summaries.assets_shots(entity_list, self.project['fps'],
+											   self._injectShotCount_callback)
 
 		self._selectRowsAfterLoad(emit_selection_changed=True)
 		self.daddyGrid.finishedLoadingAllSignal.emit()

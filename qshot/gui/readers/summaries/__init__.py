@@ -1,0 +1,1 @@
+from assets_shots import assets_shots

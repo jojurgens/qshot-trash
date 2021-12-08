@@ -210,13 +210,6 @@ Show the Task Status button in the Asset and Shot page toolbars"""
 
 # .............................................................................
 
-asset_show_shotcount = \
-    BooleanConfig(False, true=('elias', 'knutsen', 'odd', 'sabeltann', 'kardemommeby',
-                               'kutoppen', 'kutoppen2', 'knutsen', 'knutsen2'))
-asset_show_shotcount.__doc__ = """\
-Do an extra db query to fetch shot counts etc"""
-# .............................................................................
-
 def _test():
 	from qshot import api
 	api.execute_query('select * from shot where id=-1')

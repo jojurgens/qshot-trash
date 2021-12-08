@@ -1,3 +1,4 @@
+from __future__ import print_function, division
 import time
 
 import qshot
@@ -6,6 +7,7 @@ import qshot.qt as qt
 import qshot.api as api
 from qshot.api.asset import AssetInfo
 import qshot.config.tasks as config_tasks
+import qshot.lib.helpers as h
 import qshot.gui.widgets.tagEditor as tagEditor
 import qshot.gui.columns.icon_columns as icon_columns
 import qshot.gui.columns.status as stepstatus_columns
@@ -52,8 +54,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 	def getColumnsData(self):
 		projectname, gridConfig = self.project['code'], self.gridConfig
 		SM = projectname in ('hakkebakke','solan3','kardemommeby')
-		#SHOW_SHOTCOUNT = SM and not gridConfig.get('subtabNameHack')
-		SHOW_SHOTCOUNT = qshot.config.dbconfig.asset_show_shotcount.getbool(projectname)
 		SEQ_SHOT_STR = 'Seq' if projectname in ('elias','knutsen') else 'Shot'
 
 		PROPTS = self.gridConfig.get('ShotAssetPropertyPanel')
@@ -97,21 +97,12 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 		    tagEditor.TagColumn1(),
 
-		    ('shotcount_text', SEQ_SHOT_STR+' Count/Length', 'str',    False, {'hidden': False, 'align':'right', 'private': not SHOW_SHOTCOUNT, 'dataSetter': self.dataSetter_shotCount}),
-			('screen_time',    SEQ_SHOT_STR+' Length',       'float',  True,  {'hidden': True,  'private': not SHOW_SHOTCOUNT, 'dataSetter': self.dataSetter_screenTime}),
-			('shotcount',      SEQ_SHOT_STR+' Count',        'int',    True,  {'hidden': True,  'private': not SHOW_SHOTCOUNT}),
-
-		    ##{'code': 'technique', 'editable': True, 'hidden': True,
-		    ## 'cellDelegateClass': qgrid_delegates.CompleterDelegate,
-		    ## 'cellDelegateArgs': {
-		    ##     #'listGetter': get_techniques,
-		    ##     'listGetter': lambda *x: getAssetInfo('technique', self.project['id']),
-		    ##     'allow_custom': True,
-		    ##     'whatsThisThing': 'Asset Technique',
-		    ##     'after_delegate_setvalue': lambda *x: self._stuffChanged('technique', *x),
-		    ##     'listWidth': 300
-		    ##    },
-		    ##}
+		    ('shot_info',      'Shots',             'str',    False, {'hidden': False, 'align':'right',
+																	  'dataSetter': self.dataSetter_shotCount,
+																	  'toolTipSetter2019': self._toolTipSetter2019}),
+			('screen_time',    'Shot Length',       'float',  True,  {'hidden': True,  'dataSetter': self.dataSetter_screenTime}),
+			('shot_count',     'Shot Count',        'int',    True,  {'hidden': True}),
+			('tooltip_data',   '',                  'int',    True,  {'hidden': True, 'private': True, 'columnGroup': 'Debug'}),
 		]
 
 		if PROPTS:
@@ -178,9 +169,11 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			                        'sequences': 56,
 			                        'shots': 50,
 			                        'subtype': 50,
+			                        'screen_time': 60,
 			                        'tag_str': 72,
 			                        'url': 72,
 			                        'technique': 50,
+									'shot_info': 70,
 			                        'thumbnail': 25 if self.gridConfig.get('ShotAssetPropertyPanel') else 50,
 			                        'type': 50},
 			'columns_hide': {},
@@ -253,9 +246,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		result = {'value': frames, 'sort': frames}
 
 		if frames > 3600:
-			result['display'] = '{0:.1f} min'.format((float(frames) / 24) / 60)
+			result['display'] = '{0:.1f} min'.format((frames / 24) / 60)
 		else:
-			result['display'] = '{0:01d} sec'.format(frames / 24)
+			result['display'] = '{0:01d} sec'.format(frames // 24)
 		return result
 
 	def dataSetter_shotCount(self, item, rowObject, colConfig, rowData):
@@ -265,7 +258,25 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		return {
 		    'value': frames,
 		    'sort': frames,
-		    'display': rowData.get('shotcount_text','')}
+		    'display': rowData.get('shot_info','')}
+
+	def _toolTipSetter2019(self, item, colConfigX, rowDataX, cellDataX):
+
+		data = rowDataX.get('tooltip_data')
+		if data:
+			return '<br>'.join([' %s ' % q for q in data['seqs']])
+			#if len(data['seqs']) > 3 and len(data['shots']) > 10:
+			#	return '\n'.join([' %s ' % q for q in data['seqs']])
+			#else:
+			#	# List shots with line breaks for each new seq
+			#	shots = []
+			#	for i, s in enumerate(data['shots']):
+			#		if i > 1 and s.split('_')[0] not in shots[-1]:
+			#			shots.extend(['\n', s])
+			#		else:
+			#			shots.append(s)
+            #
+			#	return ' '.join(shots)
 
 	def _serializePathMeta(self, rowData):
 		values = self.dataSetter(None, None, None, rowData)
