@@ -718,7 +718,6 @@ def asset_fetch_shotcount(projectname, assets, callback):
 	for row in query_result:
 		id = row['Asset_id']
 		result['shot_count'][id] += 1
-		result['shot_count'][id] += 1
 		#print result['frames'][id], '+', row['cut_duration'],'=',result['frames'][id] + row['cut_duration']
 		result['frames'][id]     += row['cut_duration']
 
