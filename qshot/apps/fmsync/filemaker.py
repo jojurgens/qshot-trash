@@ -347,9 +347,9 @@ def normalize_hours(filters=None, qshot_activities=False, filter_days=False,
 def get_activities(project_id=None, qshot_activities=None, entity_type='',
 				   asset_type='', ended=False, sort_steps=False):
 	"""
-	**qshot_activities** - only get activities where qs_entity_type is set,
-	meaning it matches a Qshot entity type.
-	**ended** - include activities that have been finished in Qore
+	**qshot_activities** - only get activities where qs_entity_type is set, 
+	meaning it macthes a Qshot entity type.
+	**ended** - include activities that have been inished in Qore
 	"""
 	from qshot.config.tasks import get_steps_all
 	from qshot import api
@@ -415,26 +415,26 @@ class ActivityList(object):
 		return ActivityList([x for x in self if not x['ended']])
 	def active(self):
 		return ActivityList([x for x in self if x['ended']])
-
+	
 class ActivitiesCache(object):
 	_activities = []
 	_fetched = None
-
+	
 	@classmethod
 	def all(cls):
 		if not cls._activities:
 			cls.fetch()
 		elif (dt.datetime.now() - cls._fetched).seconds > 300:
 			cls.fetch()
-		return cls._activities
-
+		return cls._activities			
+			
 	@classmethod
 	def fetch(cls):
 		activities = get_activities()
 		cls._activities = ActivityList(activities)
 		cls._fetched = dt.datetime.now()
 		return cls._activities
-
+	
 	@classmethod
 	def clear(cls):
 		cls._activities = None

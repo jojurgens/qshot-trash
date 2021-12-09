@@ -56,10 +56,8 @@ import qshot
 from qshot import odict, Path
 
 ROOT = 'N:/kardemommeby/feature'
-SLATE_DIR_KRSAND = 'G:/My Drive/dragonframe'
-if socket.gethostname().lower()=='stasjon109':
-	SLATE_DIR = 'G:/.shortcut-targets-by-id/1wrtXa7W3JnURfPxE5h5o2PNeVJWpMaRV/Dragonframe'
-SLATE_DIR_OSLO = ROOT + '/output/shoot'
+SLATE_DIR = r'//qfile01.qvisten.no/storage/kardemommeby/feature/output/shoot'
+SLATE_DIR_OSLO = SLATE_DIR
 SLATE_DIR_LOCAL = 'D:/LocalShoot'
 OSLO = qshot._KARDEMOMME_FIXES
 
@@ -94,8 +92,6 @@ class SlatePaths(odict):
 		self._keys = []
 		self._initial_args = locals().copy()
 		args = self.__dict__
-		if oslo is None:
-			oslo = not socket.gethostname().lower().startswith('kr')
 
 		if not isinstance(arg, basestring):
 			projectname = arg['projectname']

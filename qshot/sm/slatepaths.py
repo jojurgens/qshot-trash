@@ -70,13 +70,8 @@ import qshot
 from qshot import odict, Path
 from qshot.config import drives, SYMLINK, TAKES_IN_SHOTDIR
 
-##if qshot._LOCATION=='oslo':
-##	SLATE_DIR = r'N:/kardemommeby/footage/dragonframe/qshot_tests'
-##else:
-if gethostname().lower().startswith('kr'):
-	SLATE_DIR = 'G:/My Drive/dragonframe'
-else:
-	SLATE_DIR = r'N:/kardemommeby/feature/output/shoot'
+SLATE_DIR = r'//qfile01.qvisten.no/storage/kardemommeby/feature/output/shoot'
+
 
 FULLRES_FORMAT = 'cr2' # nef, tif etc
 TAKE_PADDING = 1

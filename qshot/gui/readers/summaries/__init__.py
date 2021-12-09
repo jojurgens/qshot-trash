@@ -1,1 +1,1 @@
-from assets_shots import assets_shots
+from .assets_shots import assets_shots

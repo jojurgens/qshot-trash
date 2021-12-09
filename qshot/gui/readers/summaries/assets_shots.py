@@ -1,5 +1,14 @@
-from __future__ import print_function, division
-import time
+from __future__ import print_function, division, absolute_import
+
+import os, sys, time
+
+if __name__=='__main__':
+	# absolute imports anti-guido-pattern
+	sys.path.insert(0, '../')
+	import summaries as x
+	bah = x.assets_shots([9885])
+	sys.exit(1)
+
 from qshot import api, constants
 from qshot.sql.helpers import print_query
 from qshot.sql.model import Project, Asset, Sequence, Shot

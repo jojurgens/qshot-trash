@@ -139,7 +139,7 @@ class ProjectConfig(object):
 
 
 _icondir = qshot.Path(qshot.STORAGE, 'misc/project_icons')
-if not qshot.HOSTNAME.startswith('kr') and _icondir.exists():
+if _icondir.exists():
 	PROJECT_ICONS = _icondir.files('*png')
 else:
 	PROJECT_ICONS = []
@@ -199,7 +199,7 @@ def get_project_logo(projectname):
 		return qicons.qvisten.he
 	elif 'kardemommeby' in projectname or projectname=='demo_project':
 		return qicons.qvisten.kardemommeby
-	elif not qshot.HOSTNAME.startswith('kr'):
+	else:
 		icon = [f for f in PROJECT_ICONS if f.stem in projectname]
 		if icon:
 			return qicons.Icon(icon[0])

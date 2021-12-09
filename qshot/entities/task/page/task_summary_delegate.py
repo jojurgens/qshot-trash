@@ -127,7 +127,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 
 		self.drawGrid(painter, option, index, colConfig)
 
-		if task['note_count']:
+		if task.get('note_count'):
 			self._paint_notes_icon(task, r, notes_new_line, option, painter)
 
 	def paintEmptyCell(self, painter, option, index, columnConfig, r):
@@ -211,7 +211,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 				bold = True
 				painter.setPen(TEXTCOLORS['text'])
 
-		has_notes = True if task['note_count'] else False
+		has_notes = True if task.get('note_count') else False
 
 		h = r.height()
 		if task['step'] == 'shoot' and task['usernames'] and h > 30:

@@ -152,10 +152,12 @@ def global_argparse(groups='all', parse=False, name='', experimental=False):
 		return parser
 
 def simple_argparse(echo=False):
-	""" Returns ``sys.argv`` as a dict, and optionally pretty prints args. We
+	"""
+	Returns ``sys.argv`` as a dict, and optionally pretty prints args. We
 	use this in a few places to avoid problems when calling a script with
 	``-h``, which may lead to help being printed too early if argparse
-	arguments are defined in multiple places. """""
+	arguments are defined in multiple places.
+	"""""
 	text = []
 	args = sys.argv[1:]
 	dct = {}
@@ -213,8 +215,8 @@ HOSTNAME = socket.gethostname().lower()
 
 DEV = False # USERNAME=='jo.jurgens' and 'dev' in __file__
 DEBUGMODE = USERNAME=='jo.jurgens' and 'dev' in __file__.lower()
-KARDEMOMME_FIXES = False# = HOSTNAME.startswith('kr') # or HOSTNAME=='stasjon109'
-CACHE_THUMBNAILS = HOSTNAME.startswith('kr')
+KARDEMOMME_FIXES = False
+CACHE_THUMBNAILS = False # kardemommehack because of Aaneruds idiotic 5g crap
 
 # Used when saving qt settings. Only update this when the settings need to be cleared.
 # Not entirely sure if this is used, or if we just use __version__
@@ -265,6 +267,9 @@ EXTERNAL_S   = r'S:\pipeline\external\python\site-packages'
 
 _SYS_PATH_ORIG = None
 def set_sys_path():
+	"""
+	This will all be changed
+	"""
 	if __started__:
 		return
 	global _SYS_PATH_ORIG
@@ -289,10 +294,9 @@ def set_sys_path():
 		syspath2.append(r'S:\pipeline\qscripts\qdebug\qdebug-dev')
 
 	if not any(['/studio/studio' in p.replace('\\', '/') for p in sys.path]):
-		print('Add studio-master to sys.path')
+		if HOSTNAME!='stasjon109':
+			print('Add studio-master to sys.path')
 		syspath2.append(r'S:\pipeline\qscripts\studio\studio-master')
-	##	print('Using studio version: %s' % [p for p in sys.path
-	##										if '/studio/studio' in p.replace('\\', '/')][0] )
 
 	if deploy_config:
 		qs35 = os.path.normpath(deploy_config.ROOT + '/' + deploy_config.QSHOT_API_4_EXPORT)

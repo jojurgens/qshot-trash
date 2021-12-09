@@ -272,8 +272,8 @@ class GridLoader(object):
 
 		if entity_type=='Asset':
 			self._loadprog.debug("Get asset/shotcount")
-			assets = rd.summaries.assets_shots(entity_list, self.project['fps'],
-												 self._injectShotCount_callback)
+			assets = rd.summaries.assets_shots(entity_list, self.project.get('fps') or c.FPS_DEFAULT,
+											   self._injectShotCount_callback)
 
 		self._selectRowsAfterLoad(emit_selection_changed=True)
 		self.daddyGrid.finishedLoadingAllSignal.emit()

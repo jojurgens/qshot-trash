@@ -5,7 +5,7 @@ from .version import LOAD_COLUMNS as VERSION_LOAD_COLUMNS
 from .stuff import get_shots, _get_play_cut_items
 from . import summaries
 
-# Trying to figure stiff out here...
+# Trying to figure stuff out here...
 """
 Query, find, fetch, get
 
