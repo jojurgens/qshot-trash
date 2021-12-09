@@ -1,10 +1,22 @@
-from __future__ import print_function, division
-import time
+from __future__ import print_function, division, absolute_import
+
+import os, sys, time
+
+if __name__=='__main__':
+	# absolute imports anti-guido-pattern
+	sys.path.insert(0, '../')
+	import summaries as x
+	bah = x.assets_shots([9885])
+	sys.exit(1)
+
+
 from qshot import api, constants
 from qshot.sql.helpers import print_query
 from qshot.sql.model import Project, Asset, Sequence, Shot
 
 DEBUG = True
+
+
 
 def resolve_entity_arg(arg):
 	if isinstance(arg, (long, int)):
@@ -167,12 +179,3 @@ def assets_shots(asset_ids, fps=constants.FPS_DEFAULT, callback=None):
 	if callback:
 		callback(result)
 	return result
-
-if __name__=='__main__':
-	##from qshot.reader2 import asset_fetch_shotcount
-	##def callballs(*x):
-	##	x
-	##result_old = asset_fetch_shotcount({'code': 'kardemommeby', 'fps': 24},
-	##								   [{'id': <asset_id>,
-	##									 'project': {'code': 'kardemommeby', 'fps': 24}}], callballs)
-	assets_shots([10324])
