@@ -253,11 +253,6 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 		else:
 			raise NotImplementedError(PAGE_TYPE)
 
-	for entry in playback_shots:
-		if '.dgn' in entry['source']:
-			entry['source'] = _SourcePath(momme_takepath_hack(entry['source']),
-										  'momme_takepath_hack')
-
 	OPTIONS.pop('playback_format', None)
 ##	OPTIONS.pop('rvpush', None) # cleanup
 	OPTIONS = dict((str(k), v) for k,v in OPTIONS.items())
@@ -857,16 +852,3 @@ def _set_handles_sm(play_range, single_cut, version, audio_offset):
 
 	return cut_in, cut_out, audio_offset
 	return play_range, cut_in, audio_offset
-
-import socket
-def momme_takepath_hack(path):
-	path = str(path).replace('\\', '/')
-	path = path.replace('G:/My Drive/slates/', '')\
-		       .replace('N:/kardemommeby/feature/output/shoot/', '')\
-		       .replace('N:/kardemommeby/feature/', '')
-	if socket.gethostname().lower().startswith('kr'):
-		path = 'G:/My Drive/dragonframe/'+path
-	else:
-		path = 'N:/kardemommeby/feature/output/shoot/'+path
-
-	return path

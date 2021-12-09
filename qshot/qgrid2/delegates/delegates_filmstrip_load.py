@@ -36,7 +36,8 @@ def _getThumbnailPath(thumbnail, thumbSize, globalGridOptions):
 	else:
 		path = path_template
 
-	if qshot.HOSTNAME.startswith('kr'):
+	if 0:
+		# local thumbnail cache hack
 		localpath = path.replace('\\', '/')\
 		                .lower()\
 		                .replace('s:/pipeline/qshot_storage2/thumbnails', 'C:/qvisten_pipeline/qshot_thumbnails')
