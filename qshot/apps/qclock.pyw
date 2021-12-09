@@ -13,10 +13,6 @@ if __name__ == '__main__':
 	except:
 		_splashscreen = None
 
-	#from qshot import loggers, __version__
-	#for logname in ('qclock', 'qshot.api'):
-	#	log = loggers.getLogger(logname)
-
 if 'dev' in __file__:
 	from qshot import loggers
 	for logname in ('qshot.qclock', 'qshot.api'):

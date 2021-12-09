@@ -134,6 +134,13 @@ class LoggedInUser(object):
 
 	@classmethod
 	def set_user(cls, user):
+		if isinstance(user, dict):
+			class LoggedInUser(object):
+				def __init__(self, data):
+					self.__dict__ = data.copy()
+				def __getitem__(self, key):
+					return self.__dict__[key]
+			user = LoggedInUser(user)
 		cls.clear()
 		cls._USER = None
 		if isinstance(user, basestring):

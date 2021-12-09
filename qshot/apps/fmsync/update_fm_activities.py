@@ -1,4 +1,6 @@
 from qshot.apps.fmsync import filemaker as fm
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
 
 def shitball(entities, column, value):
 	# Data from QClock looks like this>
@@ -55,4 +57,5 @@ WHERE hr.sheet_employee_id = empl.id
 	#print(u' '.join(statement))
 	#print('\n'+testquery)
 
+	LOG.debug('Update FileMaker')
 	fm.execute_fm_query(' '.join(statement), commit=True)

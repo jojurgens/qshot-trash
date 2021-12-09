@@ -127,12 +127,13 @@ class QClockWindow(QtGui.QMainWindow):
 		return widget
 
 	def load(self, filters=None):
-		LOG.info(unicode(filters))
+		LOG.info('load %s' % filters)
 		self.taskFrame.load(filters)
 		self.workFrame.load(filters)
 		self.refreshSummary()
 
 	def reload(self):
+		LOG.debug('reload')
 		self.taskFrame.page.reloadGridFromPage()
 		self.workFrame.page.reloadGridFromPage()
 		self.refreshSummary()
@@ -148,14 +149,14 @@ class QClockWindow(QtGui.QMainWindow):
 		raise ArithmeticError('Hey ho')
 
 	def setUser(self, user):
-		LOG.info(unicode(user))
+		LOG.debug('setUser %s' % user)
 		self._user = user
 		self.taskFrame.setUser(user)
 		self.workFrame.setUser(user)
 		self.refreshSummary()
 
 	def setDate(self, date):
-		LOG.info(str(date))
+		LOG.debug('setDate %s' % date)
 		self._date = date
 		self.taskFrame.setDate(date)
 		self.workFrame.setDate(date)
@@ -274,6 +275,7 @@ class TaskWorkFrame(QtGui.QFrame):
 
 
 	def load(self, filters=None):
+		LOG.debug('load %s' % filters)
 		if not filters:
 			filters = {
 				'conditions': {
@@ -323,16 +325,19 @@ class TaskWorkFrame(QtGui.QFrame):
 			isinstance(self.page, taskwork_page.Page)
 
 	def setUser(self, user):
+		LOG.debug('setUser %s' % user)
 		self._user = user
 		self.toolbar.megaWidget._setUser(user)
 		self.load()
 
 	def setDate(self, date):
+		LOG.debug('setDate %s' % date)
 		self._date = date
 		self.toolbar.megaWidget._date = date
 		self.load()
 
 	def _userChanged(self, user):
+		LOG.debug('_userChanged %s' % user)
 		self.toolbar.megaWidget._userChanged(user)
 
 	def _makeLabel(self, text):
@@ -412,6 +417,7 @@ class WorkFrame(TaskWorkFrame):
 			             }
 			        ]}}
 
+		LOG.debug('load %s' % filters)
 		self.page.loadManager.gigaLoad(filters)
 
 	def _onSave(self, grid):

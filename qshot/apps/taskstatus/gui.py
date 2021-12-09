@@ -354,7 +354,7 @@ class StatusWidget(QtGui.QWidget):
 
 		self._built = True
 		self.parent().setCursor(Qt.ArrowCursor)
-		self.grid.VIEW.signal_afterGridSelectionChanged.connect(self.selectionChanged)
+		self.grid.VIEW.signal_afterGridSelectionChanged__view.connect(self.selectionChanged)
 
 	def _buildGrids(self):
 		self.getData()

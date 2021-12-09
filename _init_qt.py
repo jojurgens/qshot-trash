@@ -62,12 +62,6 @@ def startup(applyStyle='', getQtModules=False):
 	quickly as possible after startup, without having to load all of qshot.qt.
 	Probably redundant
 	"""
-	# # SYS.ARGV DISABLED! @93483027u
-	## parsed_args = _qshot_bootstrap.parse_args()
-	# Need to figure out way of dealing with unknown args. Using parser.parse_known_args()
-	# fails when flag starts with -h
-	##if applyStyle=='':
-	##	applyStyle = _qshot_bootstrap.parse_args()['style']
 
 	tm = time.time()
 	global QT_VERSION

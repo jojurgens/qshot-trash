@@ -1,5 +1,5 @@
 from qsix import *
-import datetime
+import os, datetime
 import pprint
 import qshot
 from qshot import api
@@ -55,7 +55,12 @@ class MegaNiceGui(object):
 						qtw.Label('Project', styleSheet='color:lightgrey')
 					w = self.projectWidget = ProjectMenuButton2(parent)
 					w.changed.connect(signalparent.setProject)
-					w.setProject(DEFAULT_PROJECT, blockSignals=True)
+					try:
+						from qshot.api import ProjectCache
+						project = ProjectCache.get(os.getenv('PROJECTNAME'))
+					except:
+						project = DEFAULT_PROJECT
+					w.setProject(project, blockSignals=True)
 					lay.addWidget(w)
 
 				# Choose whether to show asset or seq boxes
