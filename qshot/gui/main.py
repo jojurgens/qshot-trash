@@ -39,35 +39,20 @@ if __name__=='__main__':
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 	del(x,imp)
 
-	import _qshot_bootstrap
-	import _init_qt
-
-	parser = _qshot_bootstrap.global_argparse(name='Qshot', experimental=True)
-	ARSE = parser.parse_args()
-
-	_qapp, _SPLASHSCREEN = _init_qt.show_qshot_splashscreen()
-
-	# Start logging as early as possible
-	_qshot_bootstrap.setup_logging()
-	from qshot import loggers
-	loggers.QSHOT_LOGGER.critical('CLEAR_LOG')
-else:
-	import _qshot_bootstrap
-	ARSE = _qshot_bootstrap.global_argparse(parse=True)
-	from qshot import loggers
-	from _init_qt import SPLASHSCREEN as _SPLASHSCREEN
+import _qshot_bootstrap
+ARGS = _qshot_bootstrap.global_argparse()
 
 # ------------------------------------------------------------------------------
 
 import qshot
-from qshot import constants as c
-import _qshot_bootstrap
-import qshot._timing as _timing
 qshot._QGRID_ENTITY = False
 
-_tm = time.time()
-_SPLASHSCREEN.showMessage('Loading Scripts', True)
+import _qshot_bootstrap
+from qshot import constants as c
+from qshot import loggers
+import qshot._timing as _timing
 
+_tm = time.time()
 import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt
 
@@ -87,6 +72,9 @@ import qshot.gui.main_pages
 import qshot.gui.misc as misc
 import qshot.gui.main_config as main_config
 
+ARGS = _qshot_bootstrap.global_argparse(name='Qshot',
+                                        experimental=True, parse=True)
+
 loggers.QSHOT_LOGGER.info('Initial imports in {0:.2f} sec'.format(time.time()-_tm))
 _timing._time_load('main packages - all', _tm)
 _PREFSLOG = loggers.getLogger('qshot.PREFS.gui_main')
@@ -99,8 +87,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 	_log = loggers.getLogger(__name__+'.QshotWindow')
 
 	def __init__(self, parent=None, app=None):
-		self.DICT = self.__dict__
-		import qshot.application
+		if qshot.DEBUGMODE: self.DICT = self.__dict__
 		isinstance(app, qshot.application.QshotApp)
 		super(QshotWindow, self).__init__(parent)
 		self.app = app
@@ -299,7 +286,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 				        ' will not be saved when Qshot quits.')
 			QtGui.QMessageBox.warning(self, 'Demo Warning', msg)
 
-		if ARSE.database:
+		if ARGS.database:
 			msg = ('QShot is running with a test database. Changes will not be'
 				   ' visible in standard Qshot, so go crazy and break things!'
 				   '\nKeep in mind that data may be restored to default at any moment,'
@@ -844,13 +831,15 @@ class PageLoader(object):
 	def _setProject(self, project=None, setPage=True):
 		w = self.w
 		if not project:
-			project = w.config_global['initial_project']
+			# Should use sys.argv, but not supported yyet by QLaunch
+			project = os.getenv('PROJECTNAME',
+								w.config_global['initial_project'])
 
 		if isinstance(project, basestring):
 			try:
 				project = qshot.api.ProjectCache.get(project)
 			except:
-				# Requested project doesnt actually exist. This bug has never actually happened
+				# Requested project doesn't actually exist. Maybe user spelled it wrong.
 				project = qshot.config.projects.default_projects['default']
 		self._log.debug('Set project: %s' % project['code'])
 
@@ -981,34 +970,17 @@ class PageLoader(object):
 
 
 ROLLBAR = False
-def main(splashscreen=_SPLASHSCREEN):
-	import _init_qt
-	if splashscreen and not isinstance(splashscreen, (QtGui.QSplashScreen,
-													  _init_qt._SplashScreenDummy)):
-		raise TypeError('splashscreen')
-
-	_qapp = _init_qt.startup()
+def main():
+	#import _init_qt
+	#if splashscreen and not isinstance(splashscreen, (QtGui.QSplashScreen,
+	#												  _init_qt._SplashScreenDummy)):
+	#	raise TypeError('splashscreen')
+    #
+	#_qapp = _init_qt.startup()
 	import qshot.gui.manage as manage
+	qapp, splashscreen = qshot.gui.manage._showSplashScreen()
 	app, gui = manage.launch(None, splashscreen)
-	_qapp.exec_()
-
-def _run_with_coverage():
-	import coverage
-	from qshot import Path
-	cov_dir = Path(qshot.PACKAGE_ROOT, 'coverage')
-	cov_dir.mkdir()
-	cov_dir = str(cov_dir)
-	cov = coverage.coverage()
-	print('Start Coverage')
-	cov.start()
-
-	res = main()
-	print('Stopped application')
-	cov.stop()
-	print('Generate Coverage report to ' + cov_dir)
-	cov.html_report(directory=cov_dir)
-	print(cov_dir)
-	Path(cov_dir).startfile()
+	qapp.exec_()
 
 if __name__=='__main__':
 	# The gui can be started with sqlite as data source, and optionally with a
@@ -1023,7 +995,4 @@ if __name__=='__main__':
 
 	# Use the test database
 	# -testdb
-	if ARSE.coverage:
-		_run_with_coverage()
-	else:
-		main()
+	main()

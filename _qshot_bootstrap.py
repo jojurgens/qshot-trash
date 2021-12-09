@@ -16,7 +16,7 @@ __copyright__ = 'Jo Jurgens 2012-21'
 __started__ = None
 
 # =============================================================================
-
+_UNKOWN_ARGS_WARNING = False
 def global_argparse(groups='all', parse=False, name='', experimental=False):
 	"""
 	A standardized arg parser with default Qshot arguments that can be reused
@@ -62,6 +62,7 @@ def global_argparse(groups='all', parse=False, name='', experimental=False):
 	    						to use Coverage.
 
 	"""
+	global _UNKOWN_ARGS_WARNING
 	if groups!='all' and isinstance(groups, basestring):
 		if ',' in groups:
 			groups = [x.strip() for x in groups.split(',')]
@@ -72,6 +73,12 @@ def global_argparse(groups='all', parse=False, name='', experimental=False):
 									  " arguments that can be reused by other scripts")
 
 	if groups=='all' or 'gui' in groups:
+		parser.add_argument('-project', type = str.lower) # not in use yet
+		parser.add_argument('-page', type = str) # not in use yet
+		parser.add_argument('-entity', type = str) # not in use yet
+		parser.add_argument('-gui_options', type = str) # not in use yet
+		parser.add_argument('-hhh', '--hhhhhh', type = str) # test
+
 		gr = parser.add_argument_group('QShot Gui')
 		gr.add_argument('-style', default = 'dark',
 						choices = ['dark', 'light'],
@@ -129,10 +136,20 @@ def global_argparse(groups='all', parse=False, name='', experimental=False):
 							action = 'store_true')
 
 			##parser.add_argument('-coverage_path', default='', doc='Not implemented')
+
+	# We need to support unknown args, so that we can assure compatibility with
+	# older versions of Qshot that may not support args passed from other scripts.
+	# For example, app X may be calling Qshot 1.0.1 with arg -foo, wich was
+	# introduced in 1.0.1. But if app X needs to call Qshot 1.0.0, we can't have
+	# it fail because -foo is an unknown argument in that version.
+	args, unknown = parser.parse_known_args()
+	if unknown and not _UNKOWN_ARGS_WARNING:
+		print('Unknown args: %s' % unknown)
+		_UNKOWN_ARGS_WARNING = True
 	if parse:
-		args, unknown = parser.parse_known_args()
 		return args
-	return parser
+	else:
+		return parser
 
 def simple_argparse(echo=False):
 	""" Returns ``sys.argv`` as a dict, and optionally pretty prints args. We
@@ -235,12 +252,12 @@ if deploy_config:
 	DOCS_DIR     = deploy_config.DOCS_DIR
 	DOCS_API_DIR = deploy_config.DOCS_API_DIR
 else:
-	ICONS_DIR    = os.path.join(PACKAGE_ROOT, 'resources/icons').replace('\\', '/')  
-	DOCS_DIR     = os.path.join(PACKAGE_ROOT, 'docs/').replace('\\', '/')  
-	DOCS_API_DIR = os.path.join(DOCS_DIR, 'docs_api').replace('\\', '/')   
+	ICONS_DIR    = os.path.join(PACKAGE_ROOT, 'resources/icons').replace('\\', '/')
+	DOCS_DIR     = os.path.join(PACKAGE_ROOT, 'docs/').replace('\\', '/')
+	DOCS_API_DIR = os.path.join(DOCS_DIR, 'docs_api').replace('\\', '/')
 
-VENDOR_DIR   = os.path.normpath(os.path.join(PACKAGE_ROOT, 'external'))  
-_PACKAGES_DIR = os.path.normpath(os.path.join(PACKAGE_ROOT, 'packages'))  
+VENDOR_DIR   = os.path.normpath(os.path.join(PACKAGE_ROOT, 'external'))
+_PACKAGES_DIR = os.path.normpath(os.path.join(PACKAGE_ROOT, 'packages'))
 EXTERNAL_C   = r'C:\qvisten_pipeline\python\py27-x64'
 EXTERNAL_S   = r'S:\pipeline\external\python\site-packages'
 

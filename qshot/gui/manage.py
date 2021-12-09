@@ -1,23 +1,21 @@
 import os, sys
 
+def _showSplashScreen():
+	from _init_qt import show_qshot_splashscreen
+	_qapp, _SPLASHSCREEN = show_qshot_splashscreen()
+	return _qapp, _SPLASHSCREEN
+
 if __name__=='__main__':
 	import imp; x = os.path.dirname(__file__)
 	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
-	del(x,imp)
-
-	import _qshot_bootstrap
-	parser = _qshot_bootstrap.global_argparse(name='Qshot', experimental=True)
-	ARSE = parser.parse_args()
-
-	from _init_qt import _show_splashscreen
-	_qapp, _splashscreen = _show_splashscreen()
+	_QAPP, _SPLASHSCREEN = _showSplashScreen()
 else:
-	import _qshot_bootstrap
-	ARSE = _qshot_bootstrap.global_argparse(parse=True, name='Qshot', experimental=True)
-	_splashscreen = None
+	_SPLASHSCREEN = None
 
 import _qshot_bootstrap
+ARGS = _qshot_bootstrap.global_argparse(parse=True, name='Qshot', experimental=True)
+
 import qshot
 import qshot.startup
 import qshot.application
@@ -25,7 +23,7 @@ import qshot.qt
 import main
 import misc
 
-if ARSE.create_demo_project:
+if ARGS.create_demo_project:
 	import qshot.startup
 	qshot.startup.create_demo_project()
 
@@ -44,6 +42,7 @@ def launch(parent=None, splashscreen=None, show=True, project='', errorlogger=''
 	                                  errorlogger=errorlogger)
 
 	# Initialize the gui
+	main._SPLASHSCREEN = splashscreen
 	gui = main.QshotWindow(parent=parent, app=appi)
 	appi.global_config = gui.config_global
 
@@ -63,10 +62,46 @@ def launch(parent=None, splashscreen=None, show=True, project='', errorlogger=''
 	qshot.report_message('Started Qshot %s' % qshot.__version__, 'debug')
 	return appi, gui
 
+def _run_with_coverage():
+	import coverage
+	from qshot import Path
+	cov_dir = Path(qshot.PACKAGE_ROOT, 'coverage')
+	cov_dir.mkdir()
+	cov_dir = str(cov_dir)
+	cov = coverage.coverage()
+	print('Start Coverage')
+	cov.start()
+
+	res = launch()
+	print('Stopped application')
+	cov.stop()
+	print('Generate Coverage report to ' + cov_dir)
+	cov.html_report(directory=cov_dir)
+	print(cov_dir)
+	Path(cov_dir).startfile()
+
+
 
 if __name__=='__main__':
-	launch(None, _splashscreen)
-	sys.exit(_qapp.exec_())
+	# The gui can be started with sqlite as data source, and optionally with a
+	# default project already created. The Sqlite database will be an in-memory
+	# database unless path to ``siqlite_file`` is given (use . for the Qshot root folder).
+
+	# -sqlite -sqlite_file . -create_demo_project
+
+	# Override which database to connect to by providing a different MySQL url
+	# -database mysql://qshot_user:brusen-dyrket-Qvisten-99@10.1.0.42:3306/qshot5_dev
+	# -database mysql://root:a@localhost:3306/qshot4 -log_print -loglevel DEBUG
+
+	# Use the test database
+	# -testdb
+	if ARGS.coverage:
+		_run_with_coverage()
+	else:
+		launch(None, _SPLASHSCREEN)
+
+	qapp = qshot.qt.QtGui.QApplication.instance()
+	sys.exit(qapp.exec_())
 
 # https://stackoverflow.com/questions/33563031/dockable-gui-in-maya-with-pyside-clean-up
 
