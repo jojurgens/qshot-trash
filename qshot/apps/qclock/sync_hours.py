@@ -44,6 +44,7 @@ FROM TaskWork
 WHERE TaskWork.retired = FALSE{date_clause}{user_clause}
 	ORDER BY TaskWork.code DESC""".strip()
 
+# FixMe: this overlaps with get_activities(), doesn't it?
 SELECT_FM_ACTIVITY = """
 SELECT id, project_id, Name, label, qs_entity_type,
        qs_step, qs_asset_type, ended_task
@@ -410,13 +411,24 @@ class FilemakerData(object):
 		corresponding activites on a per project basis. For assets, these are
 		grouped by asset type, so that we have separate activities for char:model,
 		char:rig, and so on. So we need to match on just step for sequences -
-		and asset type + step for assets"""
+		and asset type + step for assets.
+		
+		For assets, also get asset activities that DO NOT have asset_type
+		specified. Usually, QClock will try to find an ativity with matching
+		asset type to write to, and fall back to prop for unknown asset types
+		(vehicle, setdress, etc). However, we may have a single activity with no
+		asset type specified for some steps - for example design.
+	
+		FixMe: This overlaps with ``get_activities()``
+		"""
 		logmsg =  '({project[name]}/{step}/{asset_types})'.format(**self.__dict__)
 		if self.asset_types:
 			#assettype_clause = (" AND qs_asset_type='{asstype}', qs_step='{step}'"
 			#					.format(asstype=self.asset_types,
 			#							step=self.step))
-			assettype_clause = (" AND qs_asset_type='%s'" % self.asset_types)
+			assettype_clause = (" AND (qs_asset_type='%s'"
+								" OR qs_asset_type=''"
+								" OR qs_asset_type IS NULL)" % self.asset_types)
 		else:
 			assettype_clause= ''
 
@@ -629,7 +641,9 @@ def get_taskworks(user_id=None, date=''):
 	return data
 
 def _combine_asset_types(taskwork_entry):
-	"""For any asset other than 'char', 'prop' and 'set', replace asset type with 'prop'"""
+	"""
+	For any asset other than 'char', 'prop' and 'set', replace asset type with 'prop'.
+	"""
 	if taskwork_entry['entity_type']=='Asset':
 		if taskwork_entry['Asset.type'].lower() not in ('char', 'prop', 'set'):
 			return 'prop'
