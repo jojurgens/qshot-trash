@@ -1,6 +1,6 @@
 from __future__ import print_function
 from qshot import api
-from qshot.apps.fmsync import sync_hours
+from qshot.apps.qclock import sync_hours
 
 
 def check_sync(user_id=None):

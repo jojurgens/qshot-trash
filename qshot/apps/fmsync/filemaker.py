@@ -3,7 +3,7 @@ from __future__ import print_function
 import time
 import datetime as dt
 import pymysql
-from sync_hours_helpers import _log1, _log2, _log3, _log_error, _log_warn, _log_sql_message
+from qshot.apps.qclock.sync_hours_helpers import _log1, _log2, _log3, _log_error, _log_warn, _log_sql_message
 
 CURSOR = None
 CONNECTION = None
@@ -153,7 +153,7 @@ def execute_fm_query(querystr, commit=False, use_default_connection=True,
 		connection.close()
 	return result
 
-
+'''
 def get_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None,
 			  qshot_activities=False, use_test_db=False):
 	"""
@@ -217,17 +217,17 @@ def get_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None,
 		if get_qshot_projects:
 			fh2['qshot_project'] = qs_projects.get(fh['project_id'],{})
 		fmhours2.append(fh2)
-	return fmhours2
+	return fmhours2'''
 
-
+'''
 def normalize_hours(filters=None, qshot_activities=False, filter_days=False,
 					use_test_db=False, show_all_activities=True):
-	"""
+	" ""
 	Get all qa_hours rows and normalize them into a list of dicts with
 	per-day entries.
 
 	``filters`` should be a Qshot filter list or condition dict.
-	"""
+	"" "
 	tm = time.time()
 	fm_hours = get_hours(filters, qshot_activities=qshot_activities, use_test_db=use_test_db)
 
@@ -342,13 +342,14 @@ def normalize_hours(filters=None, qshot_activities=False, filter_days=False,
 			migrate.append(data)
 
 	print('Got FM stuff in %s' % (time.time()-tm))
-	return migrate
+	return migrate'''
 
+'''
 def get_activities(project_id=None, qshot_activities=None, entity_type='',
 				   asset_type='', ended=False, sort_steps=False):
 	"""
-	**qshot_activities** - only get activities where qs_entity_type is set, 
-	meaning it macthes a Qshot entity type.
+	**qshot_activities** - only get activities where qs_entity_type is set,
+	meaning it matches a Qshot entity type.
 	**ended** - include activities that have been inished in Qore
 	"""
 	from qshot.config.tasks import get_steps_all
@@ -402,58 +403,4 @@ def get_activities(project_id=None, qshot_activities=None, entity_type='',
 														ac['project_id'],
 														ac['step_obj'].weight])
 	return activities
-
-def get_ended_activities(qshot_activities=True):
-	activities = get_activities(qshot_activities=qshot_activities,
-	                            ended='ENDED ONLY (SECRET HACK CAUSE IM LAZY)')
-	return activities
-
-"""
-from UserList import UserList
-class ActivityList(object):
-	def ended(self):
-		return ActivityList([x for x in self if not x['ended']])
-	def active(self):
-		return ActivityList([x for x in self if x['ended']])
-	
-class ActivitiesCache(object):
-	_activities = []
-	_fetched = None
-	
-	@classmethod
-	def all(cls):
-		if not cls._activities:
-			cls.fetch()
-		elif (dt.datetime.now() - cls._fetched).seconds > 300:
-			cls.fetch()
-		return cls._activities			
-			
-	@classmethod
-	def fetch(cls):
-		activities = get_activities()
-		cls._activities = ActivityList(activities)
-		cls._fetched = dt.datetime.now()
-		return cls._activities
-	
-	@classmethod
-	def clear(cls):
-		cls._activities = None
-"""
-if __name__=='__main__':
-	#from qshot import api
-    #
-	#cond = [[u'sheet_employee_id', 'is', 375],
-    #        [u'sheet_year', 'is', 2021],
-    #        [u'sheet_month', 'is', 6]]
-	#api_query = api.QuerySet('Qa_hours',
-	#                         secret_argument='fm_hours',
-	#                         fancyfilters=cond).print_query()
-    #
-    #
-	#hoes = api.find('Qa_hours').execute()
-	#ac = get_activities(project_id=138, qshot_activities=True, sort_steps=True)
-	#ho = normalize_hours(cond)
-	connect_fm()
-	activities = get_activities()
-	ended = get_ended_activities()
-	ended
+"""'''

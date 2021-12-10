@@ -1,50 +1,3 @@
-"""
-
-			sort_column = dconf.playback_by_date__order_by.getconf(entities[0]['projectname'])
-			exclude_steps = dconf.playback_by_date__exclude_steps.getconf(entities[0]['projectname'])
-			shot_versions = sorted(shot_versions, key=lambda v: v['newest'])
-
-			# Exclude a few steps we don't want to show by default when
-			# showing by date (vfx, assetsim, etc)
-			shot_versions = [v for v in shot_versions_all
-		                     if v['step'] not in exclude_steps]
-			if not shot_versions:
-				# Oh darn, we have nothing to show. Very well, show the
-				# ignored suckers after all then
-				shot_versions = shot_versions_all
-
-
-
-			sort_column = dconf.playback_by_date__order_by.getconf(entities[0]['projectname'])
-			exclude_steps = dconf.playback_by_date__exclude_steps.getconf(entities[0]['projectname'])
-				shot_versions = sorted(shot_versions, key=lambda v: v['newest'])
-
-				# Exclude a few steps we don't want to show by default when
-				# showing by date (vfx, assetsim, etc)
-				shot_versions = [v for v in shot_versions_all
-				                 if v['step'] not in exclude_steps]
-				if not shot_versions:
-					# Oh darn, we have nothing to show. Very well, show the
-					# ignored suckers after all then
-					shot_versions = shot_versions_all
-
-
-		if data['projectname'] not in ('kongsberg_uae','elias'):# dbconfig
-			# Show the thumbnails embedded in Shot record, not the thumbnail for
-			# whichever version is loaded subsequently
-			pass
-		else:
-		 .>>
-
-		if dconf.shotlist_load__defer_thumbnails.getbool(data['projectname']):
-			# Show the thumbnails embedded in Shot record, not the thumbnail for
-			# whichever version is loaded subsequently
-			pass
-		else:
-			data['thumbnail'] = 'deferred'
-			try:
-				if sequences:
-"""
 from __future__ import print_function, division
 import time
 import datetime as dt
@@ -65,15 +18,6 @@ from qshot import loggers
 LOADLOG = loggers.getLogger('qshot.LOADING.reader2')
 LOG = loggers.getLogger(__name__)
 
-"""
-Say you have the Qshot api, with the underlying SqlAlchemy database model
-Then on the other side you have the gui, with the Qt views and models
-In the middle you have the layer that receives CRUD requests from the gui, and sends it to the api
-It also does a lot of massaging of data returned from api, like combining data from various columns that will be displayed in a custom column
-
-What woyld you call this? The MVC words are taken and calling it 'requests'
-is confi=using because thats one of the most used Python pacakges already
-"""
 
 if 1:
 	def GET_FUCKSHIT(entity_type, project, filters,
@@ -174,6 +118,8 @@ if 1:
 			result = computer_load.load(filters, query_name=query_name)
 
 		elif entity_type=='Work':# and filters.get('FILEMAKER_SHITHACK'):
+			from  qshot.apps.qclock.readers import get_fmhours_normalized
+			from qshot.apps.qclock.qshot_readers import get_fmhours_normalized
 			shithack = get_fmhours_normalized(filters)
 			return shithack
 
@@ -205,60 +151,6 @@ if 1:
 						if row[k]:
 							row[k] = row[k].capitalize()
 		return result
-
-def get_fmhours_normalized(filters):
-	LOG.debug('Filemaker loading hack')
-	for clause in filters.get('conditions', {}).get('conditions', []):
-		filtrs = clause['conditions']
-		for entry in filtrs:
-			if isinstance(entry, (tuple, list)):
-				if entry[0]=='fm_activity_label':
-					entry[0] = 'activity_label'
-				if entry[0]=='fm_activity_ended':
-					entry[0] = 'activity_label'
-				elif entry[0]=='fm_project_name':
-					entry[0] = 'project_name'
-				elif entry[0]=='fm_username':
-					# Whatever.. deal with this later, man
-					stupidquery = ("SELECT fm FROM User"
-						           " WHERE fm_nickname IN ('%s')"
-						           % "', '".join([x for x in entry[2]]))
-					fm_id_hack = api.execute_query(stupidquery)
-					if fm_id_hack:
-						entry[0] = 'sheet_employee_id'
-						entry[2] = [x['fm'] for x in fm_id_hack]
-
-	import qshot.apps.fmsync.filemaker as fm
-	args = {
-	    'filters': filters.get('conditions'),
-	    'use_test_db': filters.get('use_test_db', False),
-	    'filter_days': filters.get('filter_days'),
-	    'qshot_activities': filters.get('qshot_activities', False)
-	}
-	hours = fm.normalize_hours(**args)
-	for hr in hours:
-		hr['id'] = hr['fm'] + (hr['day'] / 100)
-		#hr['id'] = (hr['fm'] * 100000) + hr['day']
-
-	if qshot._STOPWATCH_DB:
-		add_stopwatch_offset(hours)
-	return hours
-
-if qshot._STOPWATCH_DB:
-	def add_stopwatch_offset(hours):
-		stw = m.StopWatch
-		watches = m.StopWatch.find(stw.user_id==15,
-		                           stw.day=='{year}-{month:2}-18',
-		                           stw.started != None,
-		                           #stw.stopped==None
-		                           )
-		# Match any watch entries to passed hours entries
-		if len(watches)>1:
-			qshot.RAISE_HELL('Too many watches')
-		if watches:
-			fm_hours = [h for h in hours if h['fm']==watches[0].fm_hours_id]
-			fm_hour_value = fm_hours[0]['hours']
-			fm_hours[0]['stopwatch'] = watches[0]
 
 
 def get_dbconfig(filters):

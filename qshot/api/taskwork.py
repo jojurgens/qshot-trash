@@ -101,9 +101,9 @@ def copy_previous_day(user):
 
 	# Fetch all activities from Qore, so we can be sure we don't copy
 	# any activities that have ended
-	import qshot.apps.fmsync.filemaker as fmdb
+	from qshot.apps.qclock import qore_readers
 	ended = []
-	for ac in fmdb.get_ended_activities():
+	for ac in qore_readers.get_ended_activities():
 		ended.append((ac['project_id'], ac['qs_step']))
 
 	# step backwards in database to find last day with entries

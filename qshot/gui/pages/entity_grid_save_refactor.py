@@ -110,7 +110,7 @@ def GRID_onDataChanged(self, column, entities, value, caller='', highlight=False
 		# Tempsolution for saving ours to FileMaker.
 		# This will all be refactored BUGTIME but we need it to work now
 		# 2021-06-21
-		from qshot.apps.fmsync import update_fm_activities
+		from qshot.apps.qclock import update_fm_activities
 		update_fm_activities.shitball(entities, column, value)
 		pg = self.appGrid.page()
 		pg.reloadGridFromPage()

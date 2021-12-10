@@ -8,7 +8,7 @@ import qshot.icons2 as qicons
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt import qtwidgets2 as qtw
 from qshot.gui import toolbar3
-from qshot.apps.fmsync.sync_hours_helpers import _log1, _log2
+from qshot.apps.qclock.sync_hours_helpers import _log1, _log2
 
 from qshot import loggers
 LOG = loggers.getLogger('qshot.qclock.create')

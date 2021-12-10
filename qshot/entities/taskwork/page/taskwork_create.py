@@ -6,14 +6,11 @@ from qshot import api
 import qshot.icons2 as qicons
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt import qtwidgets2 as qtw
-import qshot.qt.style.config.color as colorconf
-import qshot.config.tasks as config_tasks
-from qshot.config import tasks as config_tasks
+from qshot.qt.style.config import color as colorconf
 from qshot.qt.omnibar import entitybar
-from qshot.apps.fmsync import filemaker
 from qshot.gui.widgets.projectmenu import ProjectMenuButton2
-from qshot.gui.widgets.loginWidget import SelectUserButton
-from qshot.apps.fmsync.sync_hours_helpers import _log1, _log2, _log3
+from qshot.apps.qclock.sync_hours_helpers import _log1, _log2, _log3
+from qshot.apps.qclock import qshot_readers as clockread
 
 from qshot import loggers
 LOG = loggers.getLogger('qshot.qclock.create')
@@ -45,7 +42,7 @@ TOOLTIPS['seqStepCombo'] = TOOLTIPS['assetStepCombo']
 class MegaNiceGui(object):
 
 	def __init__(self, parent):
-		# Moving this from main MegaToolbar class, so parenting and signals are 
+		# Moving this from main MegaToolbar class, so parenting and signals are
 		# a bit hacky at the moment
 		signalparent = parent
 		with qtw.VBoxLayout(parent, contentsMargins=0) as mainLayout:
@@ -344,18 +341,7 @@ class AssetLoader(entitybar.EntityLoader):
 
 class StepCombo(qtw.Combo):
 	def setup(self, entity_type, project, asset_type=None):
-		activities = filemaker.get_activities(project['fm'],
-											  entity_type=entity_type,
-											  asset_type=asset_type,
-											  sort_steps=True,
-		                                      ended=False)
-		steps = []
-		stepnames = []
-		for ac in activities:
-			if ac['qs_step'] not in stepnames:
-				steps.append(ac['step_obj'])
-				stepnames.append(ac['qs_step'])
-
+		steps = clockread.taskwork_steps(entity_type, project, asset_type)
 		self.clear()
 		item = QtGui.QStandardItem('')
 		self.model().appendRow(item)
@@ -400,25 +386,7 @@ class RecentTasksCombo(qtw.Combo):
 		self.taskSelectedSignal.emit(data)
 
 	def getTasks(self, user_id):
-		from qshot.sql.model import TaskWork
-		recent = api.find('TaskWork', user_id=user_id,
-		                  qq_group_by=[TaskWork.task_id])
-
-		# Remove tasks whose corresponding Qore activity has ended
-		# This needs to be lifted up, but it's a bit of pain since we're
-		# dealing with two different databases
-		activities = []
-		for ac in filemaker.get_activities(qshot_activities=True): # fixme: cache this
-			if not ac['ended_task']:
-				activity_key = (ac['project_id'], ac['qs_step'])
-				activities.append(activity_key)
-
-		active_recent = []
-		for tw in recent:
-			activity_key = (tw['project']['fm'], tw['step'])
-			if activity_key in activities:
-				active_recent.append(tw)
-		return active_recent 
+		return clockread.recent_tasks(user_id)
 
 
 
@@ -428,28 +396,7 @@ class UserTasksCombo(RecentTasksCombo):
 		return '{projectname}: {code}'.format(**data)
 
 	def getTasks(self, user_id):
-		from qshot.api import requests 
-		tasks = requests.qclock_get_user_tasks(user_id)	
-		if not tasks:
-			return []
-		
-		# Remove tasks whose corresponding Qore activity has ended, or that
-		# have no corresponding activity
-		# This needs to be lifted up, but it's a bit of pain since we're
-		# dealing with two different databases
-		activities = []
-		for ac in filemaker.get_activities(qshot_activities=True): # fixme: cache this
-			if not ac['ended_task']:
-				activity_key = (ac['project_id'], ac['qs_step'])
-				activities.append(activity_key)
-
-		active_recent = []
-		for t in tasks:
-			activity_key = (t['project_fm_id'], t['step'])
-			if activity_key in activities:
-				active_recent.append(t)
-		return active_recent 
-
+		return clockread.user_tasks(user_id)
 
 def create_taskwork_entry(user, entity, step, date):
 	import qshot.api.taskwork

@@ -19,15 +19,13 @@ from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets2 as qtw
 import qshot.qt.gpl.message as msg
-from qshot.entities.taskwork.page import taskwork_page, taskwork_create
-from qshot.entities.work.page import work_page, work_toolbar
 import qshot.qt.spyder.icon_manager as ima
 import qshot.lib.debug
 
-from .ui import header_ui, summary_ui
+from qshot.apps.qclock.ui import header_ui, summary_ui
 
 if False:
-	# the following imports aren't actually used here, but we include them to 
+	# the following imports aren't actually used here, but we include them to
 	# make it easy to locate code that is used by various widgets in this gui
 	import qshot.entities.taskwork.page.taskwork_page
 	import qshot.entities.taskwork.page.taskwork_toolbar
@@ -36,9 +34,11 @@ if False:
 	import qshot.entities.work.page.work_toolbar
 	import qshot.entities.work.page.work_toolbar_qclock
 	import qshot.apps.fmsync.filemaker
-	import qshot.apps.fmsync.sync_hours
-	import qshot.apps.fmsync.sync_hours_maintenance
-	import qshot.apps.fmsync.update_fm_activities
+	import qshot.apps.qclock.sync_hours
+	import qshot.apps.qclock.sync_hours_maintenance
+	import qshot.apps.qclock.update_fm_activities
+	import qshot.apps.qclock.qshot_readers
+	import qshot.apps.qclock.qore_readers
 
 SHOW_OTHER_TASKS = True
 SEPARATE_HEADER_CLASS = qshot.DEBUGMODE
@@ -62,11 +62,11 @@ class QClockWindow(QtGui.QMainWindow):
 			self._user = ''
 		self._popup = None
 
-		self.centralWidget = qtw.Widget(self, 
+		self.centralWidget = qtw.Widget(self,
 		                                styleSheet = "QToolTip {color: black}",
 		                                contentsMargins = (0,0,0,0))
 		self.setCentralWidget(self.centralWidget)
-		
+
 		self.mainLayout = qtw.VBoxLayout(contentsMargins = (0,0,0,0))
 		self.centralWidget.setLayout(self.mainLayout)
 
@@ -137,7 +137,7 @@ class QClockWindow(QtGui.QMainWindow):
 		else:
 			self.header.userCombo.userSelectedSignal.connect(
 				lambda usr: widget._userChanged(usr))
-			
+
 		widget.gridSelectionChangedSignal.connect(self.refreshSummary)
 		widget.dataSavedSignal.connect(self.refreshSummary)
 		return widget
@@ -198,7 +198,7 @@ class QClockWindow(QtGui.QMainWindow):
 
 def submit_to_core(parent, user_id, date, taskwork_rows, callback, message=''):
 	from qshot.qt.widgets.dialogs import TextDialog, showTraceback
-	from qshot.apps.fmsync import sync_hours
+	from qshot.apps.qclock import sync_hours
 
 	if not taskwork_rows:
 		import qshot.reader2 as read2
@@ -288,8 +288,8 @@ class Header(QtGui.QWidget):
 
 		self.ui.datePrevious.clicked.connect(self.ui.dateEdit.stepDown)
 		self.ui.dateNext.clicked.connect(self.ui.dateEdit.stepUp)
-		
-		
+
+
 class TaskWorkFrame(QtGui.QFrame):
 	gridSelectionChangedSignal = QtCore.Signal(dict)
 	dataSavedSignal = QtCore.Signal(dict)
@@ -372,6 +372,7 @@ class TaskWorkFrame(QtGui.QFrame):
 		if self.__class__ is TaskWorkFrame:
 			# The main tolbar contents - with buttons and combos for adding tasks,
 			# is in taskwork_create.MegaNiceToolbar
+			from qshot.entities.taskwork.page import taskwork_page, taskwork_create
 			isinstance(self.toolbar.megaWidget, taskwork_create.MegaNiceToolbar)
 			isinstance(self.page, taskwork_page.Page)
 
@@ -429,6 +430,7 @@ class WorkFrame(TaskWorkFrame):
 		#self.toolbar.useTestDatabase.clicked \ fuck
 		#	.connect(lambda: self.load(self._previousFilters))
 
+		from qshot.entities.work.page import work_page, work_toolbar
 		isinstance(self.toolbar, work_toolbar.ToolBar)
 		isinstance(self.page, work_page.Page)
 		self.page.pageGrid._dataSavedSignal.connect(self._onSave)

@@ -20,8 +20,8 @@ import qshot
 from qshot import api, loggers
 from qshot.sql.model import Activity, TaskWork
 from qshot.apps.fmsync import sync_hours_helpers
-from qshot.apps.fmsync.sync_hours_helpers import _log1, _log2, _log3, _log_error, _log_warn
 from qshot.apps.fmsync.filemaker import execute_fm_query, connect_fm
+from qshot.apps.qclock.sync_hours_helpers import _log1, _log2, _log3, _log_error, _log_warn
 
 DRY_RUN = False
 

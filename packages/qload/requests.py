@@ -56,18 +56,6 @@ def load_sequence_assets(projectname, seqname):
 		assert sorted(ass.id for ass in shot.assets) == sorted(ass.id for ass in dritten[s.id].assets)
 	return result3
 
-##def find_one_projectfile_w_publishevents(id):
-##	LOG.debug('find_one_projectfile_w_publishevents: %s' % id)
-##	result2 = m.ProjectFile.find_one(m.ProjectFile.id==id)
-##	events2 = result2.publish_events[-1]
-##
-##	result3 = api3._fnd('', id=id)
-##	events3 = result3.publish_events[-1]
-##	assert result2.id==result3.id
-##	assert events2.id==events3.id
-##	return result3
-
-
 def snapshot_resolve_entities(entity_type, *args, **kwargs):
 	LOG.debug('snapshot_resolve_entities: %s' % entity_type)
 	result = api.resolve(entity_type, *args, **kwargs)

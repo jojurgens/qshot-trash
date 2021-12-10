@@ -20,6 +20,7 @@ import qshot
 from qshot.api import find
 from qshot.sql.model import Qa_hours
 import qshot.apps.fmsync.filemaker as fm
+from qshot.apps.qclock import qore_readers
 
 DRY_RUN = False
 
@@ -30,7 +31,8 @@ def _ignore_column(col, value):
 	            col not in Qa_hours.columns()])
 
 def sync_table(dry_run=DRY_RUN):
-	fmhours = fm.get_hours(get_qshot_projects=True, get_qshot_users=True)
+	fmhours = qore_readers.get_hours(get_qshot_projects=True,
+	                                 get_qshot_users=True)
 
 	# Find existing Qshot qa_hours
 	qhours = Qa_hours.find()
