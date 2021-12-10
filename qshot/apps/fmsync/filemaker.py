@@ -347,9 +347,20 @@ def normalize_hours(filters=None, qshot_activities=False, filter_days=False,
 def get_activities(project_id=None, qshot_activities=None, entity_type='',
 				   asset_type='', ended=False, sort_steps=False):
 	"""
-	**qshot_activities** - only get activities where qs_entity_type is set, 
+	**qshot_activities**: 
+	Only get activities where qs_entity_type is set, 
 	meaning it macthes a Qshot entity type.
-	**ended** - include activities that have been inished in Qore
+	
+	**ended**:
+	Include activities that have been finished in Qore
+	
+	**asset_type**:	
+	Get activities for given asset type (char, prop, set), but ALSO any
+	asset activities that DO NOT have asset_type specified. Usually, QClock
+	will try to find an activity with matching asset type to write to, and
+	fall back to prop for unknown asset types (vehicle, setdress, etc).
+	However, we may have a single activity with no asset type specified for
+	some steps - for example design
 	"""
 	from qshot.config.tasks import get_steps_all
 	from qshot import api
@@ -367,14 +378,20 @@ def get_activities(project_id=None, qshot_activities=None, entity_type='',
 	if qshot_activities is True:
 		clauses.append("qs_entity_type IS NOT NULL AND qs_entity_type NOT IN ('', '-none')")
 	elif entity_type:
-		clauses.append("qs_entity_type='%s'" % entity_type)
+		entity_type_clause = "qs_entity_type='%s'" % entity_type
+		if entity_type_clause not in clauses:
+			clauses.append(entity_type_clause)
 	elif qshot_activities is False:
 		clauses.append("(qs_entity_type IS NULL OR qs_entity_type IN ('', '-none'))")
 
 	if asset_type:
+		# Get activities for given asset type (char, prop, set), but ALSO any
+		# asset activities that DO NOT have asset_type specified.
 		if asset_type.lower() not in ('char', 'prop', 'set'):
 			asset_type = 'prop'
-		clauses.append("qs_asset_type='%s'" % asset_type)
+		clauses.append("(qs_asset_type='%s'"
+		               " OR qs_asset_type=''"
+		               " OR qs_asset_type IS NULL)" % asset_type)
 
 	if ended=='ENDED ONLY (SECRET HACK CAUSE IM LAZY)':
 		clauses.append("ended_task=1")

@@ -6,6 +6,7 @@ from qshot import api
 import qshot.icons2 as qicons
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt import qtwidgets2 as qtw
+from qshot.qt.widgets.separator import Separator
 import qshot.qt.style.config.color as colorconf
 import qshot.config.tasks as config_tasks
 from qshot.config import tasks as config_tasks
@@ -113,7 +114,6 @@ class MegaNiceGui(object):
 					                                width = 75,
 					                                clicked=lambda: parent._addTaskClicked())
 
-			from qshot.qt.widgets.separator import Separator
 			mainLayout.addWidget(Separator(parent))
 
 			with qtw.HBoxLayout() as recentLayout:
@@ -217,6 +217,7 @@ class MegaNiceToolbar(QtGui.QWidget):
 		self.gui.seqStepCombo.setup('Sequence', project)
 
 	def refreshAssetSteps(self, asset):
+		"""Called each time an asset is seleted"""
 		self.gui.assetStepCombo.setup('Asset', self._project, asset['type'])
 
 	def _toggleAssetSeq(self):
@@ -339,7 +340,7 @@ class AssetLoader(entitybar.EntityLoader):
 
 class StepCombo(qtw.Combo):
 	def setup(self, entity_type, project, asset_type=None):
-		activities = filemaker.get_activities(project['fm'],
+		activities = filemaker.get_activities(project_id=project['fm'],
 											  entity_type=entity_type,
 											  asset_type=asset_type,
 											  sort_steps=True,

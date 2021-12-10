@@ -165,7 +165,7 @@ def showTracebackDialog2(parent, exception, raise_exception=True):
 	dlg.show()
 
 	if raise_exception:
-		error_handling.reraise_exception(exception)
+		error_handling.raise_exception(exception)
 
 
 class TracebackDialog(QtGui.QDialog):
