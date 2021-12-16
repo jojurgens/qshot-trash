@@ -1,6 +1,6 @@
 # -*- coding: utf-8-*-
 
-__version__ = '3.0-beta6'
+__version__ = '3.0'
 
 def launch():
 	from manage import launch

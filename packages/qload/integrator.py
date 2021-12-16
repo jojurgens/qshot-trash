@@ -232,6 +232,9 @@ class SceneOperation(object):
 
 		if operation==HOOKS.reference_pubfile and '_rig' in filepath:
 			namespace = context.entity['code']
+			
+		# Make sure namespace is unique. 
+		namespace = getAvailableNamespace(Path(namespace))
 
 		print("pymel.core.createReference('%s', namespace='%s', ignoreVersion=True)"
 		       % (filepath, namespace))
@@ -243,9 +246,10 @@ class SceneOperation(object):
 				import pymel.core as pc
 				pc.createReference(str(filepath),
 					               ignoreVersion = True,
-					               namespace=str(namespace))
+					               namespace=namespace)
 
 		if c.MAYA or c.MOCK_MAYA:
+			"""
 			if 0:
 				# Not creating Activities yet - need some magic (probably on context)
 				# to figure out the current seq, scene and shot
@@ -293,6 +297,7 @@ class SceneOperation(object):
 				ac = Activity(**ARGS)
 				if c.MAYA:
 					ac.add_to_session(commit=True)
+				"""
 			return True
 		return False
 
@@ -382,3 +387,22 @@ def create_maya_scene(filepath, context, ignore_file_exists_error=True):
 
 def _sceneName():
 	return Path(mc.file(q=True, sceneName=True))
+
+
+def getAvailableNamespace(name):
+	"""Get namespace with next avaiable copy number by checking all existing
+	reference namespaces - including unloaded references. (Karl's bug)"""
+	refs = mc.ls(type='reference')
+	namespaces = []
+	for referenceNode in mc.ls(type='reference'):
+		if referenceNode!='sharedReferenceNode':
+			filePathWithCopyNumber = mc.referenceQuery(referenceNode, filename=True)
+			namespaces.append(mc.file(filePathWithCopyNumber, query=True, namespace=True))
+	newNamespace = name
+	i = 1
+	while newNamespace in namespaces:
+		newNamespace = '%s%i' % (name, i)
+		i += 1
+		if i > 10000:
+			raise Exception('Cannot figure out new namespace')
+	return newNamespace
