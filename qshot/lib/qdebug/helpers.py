@@ -24,22 +24,24 @@ def swallow_stdout():
 		import warnings
 		warnings.filterwarnings("ignore")
 
-def wing(ignore_errors=True):
+def wing(ignore_errors=True, quiet=True):
 	"""Connect to WingIDE's debugger."""
 	if os.getenv('WINGDB_ACTIVE'):
 		return
 	def do_IT(pth):
 		try:
-			print('Importing wingdbstub from %s' % pth)
 			sys.path.insert(0, pth)
 			import wingdbstub
 			print(wingdbstub)
 			wingdbstub.Ensure()
-			print('Connected to Wing IDE')
+			if not quiet:
+				print('Connected to Wing IDE')
 			sys.path.pop(0)
 		except Exception as err:
 			sys.path.pop(0)
-			print('Connecting to WingIDE failed:\n%s' % repr(err))
+			if not quiet:
+				print('Imported wingdbstub from %s' % pth)
+				print('Connecting to WingIDE failed:\n%s' % repr(err))
 			if ignore_errors:
 				return False
 			else:

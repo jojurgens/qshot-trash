@@ -482,9 +482,6 @@ def rename_shots(daddy, daddyWidget=None):
 		daddy.signal_reloadData.emit()
 
 
-
-
-
 def apply_shot_lengths(parent, shots, callback = None):
 	from qshot.editorial import tools
 	msg = ("This will set new in/out points on the shots\n"

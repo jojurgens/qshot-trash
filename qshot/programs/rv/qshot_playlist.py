@@ -224,7 +224,6 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 					version['head'] = version['tail'] = 2
 					version['source_in']  += 2
 					version['source_out'] -= 2
-					reload(fuck)
 					cut = fuck.add_shot_2021(e, version, OPTIONS)
 					if cut:
 						playback_shots.append(cut)
@@ -232,7 +231,6 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 			else:
 				FRAMERANGE_2021 = version.get('blast_version')==1
 				if FRAMERANGE_2021:
-					reload(fuck)
 					cut = fuck.add_shot_2021(e, version, OPTIONS)
 					if cut:
 						playback_shots.append(cut)

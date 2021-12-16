@@ -32,5 +32,6 @@ coverage/
 /examples/args
 /qshot/sql/_test_database.py
 /qshot/sql/credentials.py
+/qshot/apps/fmsync/pymysql
 _snapshots
 /qshot/_trash

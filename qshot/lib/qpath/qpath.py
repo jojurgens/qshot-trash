@@ -2721,7 +2721,7 @@ class Path(PathStr, _FileOperations, _ReadWrite, _WalkList, _Stat):
 		                              suffix=suffix, prefix=prefix, delete=delete)
 
 		# don't leave the file open; we may want to move it around and shit.
-		# 2021: No why the hell would we wantto do that with a tempfile.
+		# 2021: Now, why would we want to do that with a tempfile.
 		#       These tempfile methods need a rethink
 		if delete:
 			return tmp

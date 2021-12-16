@@ -50,33 +50,32 @@ def check_cut_duration(projectname):
 ##			if diff > 30:
 ##				print s.code, 'shot/take: %s/%s - diff: %s' % (s.cut_duration, v.length, diff)
 
+def apply_shot_lengths(startframe, shots, preview=False):
+	changes = []
+	for s in shots:
+		frames = s['cut_duration']
 
-
-def apply_shot_lengths(startframe, shots, preview = False):
-    changes = []
-    for s in shots:
-        frames = s['cut_duration']
-        changes.append({'code': s['code'],
-         'cut_duration': s['cut_duration'],
-         'id': s['id'],
-         'cut_in': startframe,
-         'cut_out': startframe + s['cut_duration'] - 1})
-        startframe += s['cut_duration']
-
-    if preview:
-        text = []
-        for ch in changes:
-            text.append('{code}: {cut_in}-{cut_out}  ({cut_duration})'.format(**ch))
-
-        return '\n'.join(text)
-    else:
-        from qshot.api import find
-        shots = find('Shot', id=[ x['id'] for x in changes ], map_entity=True)
-        changedict = {c['id']:c for c in changes}
-        for s in shots:
-            entry = changedict[s['id']]
-            s.setattr('cut_in', entry['cut_in'])
-            s.setattr('cut_out', entry['cut_out'])
-
-        s.commit()
-        return changes
+		changes.append({
+			'code': s['code'],
+			'cut_duration': s['cut_duration'],
+			'id': s['id'],
+			'cut_in': startframe,
+			'cut_out': startframe + s['cut_duration'] - 1
+		})
+		startframe += s['cut_duration'] # + 1 ?
+	if preview:
+		text = []
+		for ch in changes:
+			text.append('{code}: {cut_in}-{cut_out}  ({cut_duration})'
+						.format(**ch))
+		return '\n'.join(text)
+	else:
+		from qshot.api import find
+		shots = find('Shot', id=[x['id'] for x in changes], map_entity=True)
+		changedict = {c['id']: c for c in changes}
+		for s in shots:
+			entry = changedict[s['id']]
+			s.setattr('cut_in', entry['cut_in'])
+			s.setattr('cut_out', entry['cut_out'])
+		s.commit()
+		return changes

@@ -131,31 +131,27 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		editMenu = QtGui.QMenu(self)
 		editMenu.setTitle('Edit Shots')
 		editMenu.setIcon(ima.icon2('fa.pencil'))
+
 		self.addAction(editMenu.menuAction())
 		makeAction(editMenu, 'Move Selected to Sequence...',
-				       lambda : shot_actions.move_to_sequence(self),
-				       qicons.view.stack_123.getQIcon())
+				   lambda : shot_actions.move_to_sequence(self),
+				   qicons.view.stack_123.getQIcon())
 		makeAction(editMenu, 'Set Sequence Prefix...',
-				       lambda : shot_actions.set_sequence_prefix(self),
-				       qicons.view.stack_123.getQIcon())
-		makeAction(editMenu, 'Renumber Shots...',
-				       lambda : shot_actions.rename_shots(self),
-				       qicons.view.stack_123.getQIcon())
+				   lambda: shot_actions.set_sequence_prefix(self),
+				   qicons.view.stack_123.getQIcon())
+		#makeAction(editMenu, 'Renumber Shots...',
+		#           lambda: shot_actions.rename_shots(self),
+		#           qicons.view.stack_123.getQIcon())
 		editMenu.addSeparator()
-
-
-		#makeAction(editMenu, 'Create Subshots...',
-	    #           lambda: shot_actions.create_subshots(self, self.firstEntity),
-	    #           qicons.shotgun.Shot_duplicate.getQIcon())
-
 
 		def apply_shot_lengths(*x):
 			reload(shot_actions)
-			shot_actions.apply_shot_lengths(self, self.selectedEntities(), self.signal_reloadData.emit)
+			shot_actions.apply_shot_lengths(self, self.selectedEntities(),
+			                                self.signal_reloadData.emit)
 
 		makeAction(editMenu, 'Apply Shot Lengths...',
-		           lambda : apply_shot_lengths(self.APP_HACK.window),
-		           qicons.qshot.shot_length_change.getQIcon())
+				   lambda: apply_shot_lengths(self.APP_HACK.window),
+				   qicons.qshot.shot_length_change.getQIcon())
 
 		makeAction(editMenu, 'Split Shot...',
 	               lambda: shot_actions.split_shot(self, self.firstEntity),
@@ -173,17 +169,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def load_siblings(self, *x):
 		seqs = [s.sourcedata['seqname'] for s in self.selected]
 		self.signal_command.emit('jump_to', {'what': 'Shot', 'sequences': seqs})
-
-##	def search_for_takes_hacky(self):
-##		self.parent().setCursor(Qt.BusyCursor)
-##		QtCore.QTimer.singleShot(10000, lambda: self.parent().setCursor(Qt.ArrowCursor))
-##
-##		import qshot.sm.footage.scan_scene as scan
-##
-##		for sl in self.selected:
-##			scan.find_takes([sl.sourcedata])
-##		self.signal_command.emit('reload_subtab', {'tab': 'Take'})
-##		self.parent().setCursor(Qt.ArrowCursor)
 
 	def scan_versions(self):
 		import qshot.actions.run_script as run_script

@@ -197,6 +197,8 @@ class QClockWindow(QtGui.QMainWindow):
 
 
 def submit_to_core(parent, user_id, date, taskwork_rows, callback, message=''):
+	LOG.debug('submit_to_core user_id={user_id}, date={date} - {count} rows'
+	          .format(count=len(taskwork_rows), **locals()))
 	from qshot.qt.widgets.dialogs import TextDialog, showTraceback
 	from qshot.apps.qclock import sync_hours
 

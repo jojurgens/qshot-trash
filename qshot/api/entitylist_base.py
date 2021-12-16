@@ -435,10 +435,11 @@ class Entity(_basebase):
 		       and self.id == other.id
 
 	def keys(self):
+		"""Dict-like method (Python 2 style). Returns list of keys"""
 		return self._KoLuMnS
 
 	def items(self):
-		"""Dict-like method. Yields key and value"""
+		"""Dict-like method (Python 2 style). Yields pairs of keys and values"""
 		for k,v in self:
 			yield (k, v)
 

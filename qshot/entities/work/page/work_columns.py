@@ -14,8 +14,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		qclock = gridConfig.get('showingInQClock', False)
 		self._columns_config = [
 			# code               name                 dtype       editable hidden/config
-			('id',               '',                  'id',       False,   {'hidden': qclock}),
-			('fm',               '',                  'id',       False,   {'hidden': qclock}),
+			('id',               '',                  'id',       False,   {'hidden': True}),
+			('fm',               '',                  'id',       False,   {'hidden': True}),
 			('code',               '',                'str',      False,   {'hidden': True}),
 			('fm_project_name',   'Project',          'str',      False,   {'hidden': False}),
 			('fm_category_label', 'Category',         'str',      False,   {'hidden': qclock,
