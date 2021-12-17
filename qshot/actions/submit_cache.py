@@ -23,12 +23,18 @@ class Dialog(QtGui.QDialog):
 	_checkBoxState = {'cache': True}
 	_qcacheVersion = QCACHE_DEFAULT_VERSION
 
-	def __init__(self, parent, projectname, shitBalls, env):
+	def __init__(self, parent, projectname, shitBalls, env, qcache_config):
 		super(Dialog, self).__init__(parent)
 		self.setWindowTitle('Submit your Shit')
 		self._shitBalls = shitBalls
 		self._projectname = projectname
 		self._env = env
+
+		qcacheVersions = qcache_config['values'][:]
+		qcacheDefault = qcache_config['versions'].get(projectname,
+													  qcache_config['versions']['default'])
+		if qcacheDefault not in qcacheVersions:
+			qcacheVersions.append(qcacheDefault)
 
 		import qshot.ui.submit_cache_dialog_ui as ui
 		self.ui = ui.Ui_Dialog()
@@ -38,10 +44,12 @@ class Dialog(QtGui.QDialog):
 		self.resize(525, 280)
 
 		self.ui.w_qcache_version.clear()
-		for qcacheVersion in QCACHE_VERSONS:
-			self.ui.w_qcache_version.addItem(qcacheVersion)
-		self.ui.w_qcache_version.setCurrentIndex(QCACHE_VERSONS.index(self._qcacheVersion))
-		self.ui.w_qcache_version.currentIndexChanged.connect(self._build_command)
+		for version in qcacheVersions:
+			self.ui.w_qcache_version.addItem(version)
+		self.ui.w_qcache_version.setCurrentIndex(qcacheVersions.index(qcacheDefault))
+		self.ui.w_qcache_version.currentIndexChanged.connect(self.buildCommand)
+		self.ui.w_qcache_version.setEditable(True)
+		self.ui.w_qcache_version.lineEdit().textChanged.connect(self.buildCommand)
 
 		if self._projectname=='rekorden': # dbconfig - Karijord request
 			self._checkBoxState['runup'] = True
@@ -51,13 +59,13 @@ class Dialog(QtGui.QDialog):
 
 		for name in FLAGS:
 			if name=='assets':
-				self.ui.w_assets.textChanged.connect(self._build_command)
+				self.ui.w_assets.textChanged.connect(self.buildCommand)
 			else:
 				cb = getattr(self.ui, 'w_'+name)
 				cb.setChecked(self._checkBoxState.get(name, False))
-				cb.clicked.connect(self._build_command)
+				cb.clicked.connect(self.buildCommand)
 
-		self._build_command()
+		self.buildCommand()
 
 	def accept(self):
 		options = self.getOptions()
@@ -74,12 +82,15 @@ class Dialog(QtGui.QDialog):
 			result[k] = qth.getValue(self.ui.__dict__['w_'+k])
 		return result
 
-	def _build_command(self):
+	def buildCommand(self):
 		options = self.getOptions()
 		self._saveCheckBoxState()
 		self.__class__._qcacheVersion = self.ui.w_qcache_version.currentText()
+
+		# build_command doesnt work with refresh, so moving to a different file while devving
 		import qshot.actions.bloody_mess as bloody
-		reload(bloody) # build_command doesnt work with refresh, so moving to a diferent file while devving
+		reload(bloody)
+
 		commands = bloody._submit_cache__build_command(self._projectname, self._shitBalls,
 								  options, self._env, self.ui.w_qcache_version.currentText(),
 								  FLAGS, QCACHE_DEFAULT_VERSION)
@@ -90,7 +101,7 @@ class Dialog(QtGui.QDialog):
 		self.__class__._checkBoxState = self.getOptions()
 		#self._checkBoxState['dev'] = self.ui.w_beta.isChecked()
 
-def submit_cache(entities, options=None, widget=None, show_dialog=True, env=None):
+def submit_cache(entities, options=None, widget=None, show_dialog=True):
 	"""
 	Constructs command for submitting cache jobs for given list of entities,
 	and calls corresponding scripts in QCache.
@@ -107,11 +118,13 @@ def submit_cache(entities, options=None, widget=None, show_dialog=True, env=None
 		return
 	projectname = entities[0]['project']['code']
 
-	if not env:
-		env = qshot.core.support.Environment.get('maya', projectname,
-												 very_stupid_maya_qshot_hack=True)
-		env = os.environ.data.copy()
-		qshot.core.support.Environment.restore()
+	env = qshot.core.support.Environment.get('maya', projectname,
+											 very_stupid_maya_qshot_hack=True)
+	env = os.environ.data.copy()
+	import studio.environment.config.packages as pkg
+	reload(pkg)
+	QCACHE = pkg.QCACHE
+	qshot.core.support.Environment.restore()
 
 	import qshot.projectpaths as prp
 	ppaths = prp.ProjectPaths(projectname, entities[0]['seqname'])
@@ -129,12 +142,12 @@ def submit_cache(entities, options=None, widget=None, show_dialog=True, env=None
 		shitBalls[scenePath].append(shot)
 
 	if not show_dialog:
-		commands = _build_command(entities[0]['projectname'], shitBalls, options, env)
+		commands = buildCommand(entities[0]['projectname'], shitBalls, options, env)
 		return _do_submit(commands)
 	else:
-		dialog = Dialog(widget, entities[0]['projectname'], shitBalls, env)
+		dialog = Dialog(widget, entities[0]['projectname'], shitBalls, env, QCACHE)
 		if dialog.exec_():
-			commands = dialog._build_command()
+			commands = dialog.buildCommand()
 			output = _do_submit(commands)
 			if output:
 				import qshot.qt.widgets.dialogs as dlgs
@@ -144,7 +157,7 @@ def submit_cache(entities, options=None, widget=None, show_dialog=True, env=None
 	qshot.core.support.Environment.restore()
 
 """
-def _build_command(projectname, shitBalls, options, env, qcache_version):
+def buildCommand(projectname, shitBalls, options, env, qcache_version):
 	flags = [x for x in FLAGS if options.get(x) and x!='assets']
 	argstring = '--' + (' --'.join(flags)) if flags else ''
 
