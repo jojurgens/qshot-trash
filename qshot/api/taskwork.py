@@ -95,8 +95,9 @@ def find_or_create(user, task=None, entity=None, step='', date=None,
 			return _gui_find_one('TaskWork', id=work.id)
 
 
-def copy_previous_day(user):
-	today = date.today()
+def copy_previous_day(user, day=None, max_previous_days=30):
+	if not day:
+		day = date.today()
 	messages = {'created': [], 'exists': [], 'ended': []}
 
 	# Fetch all activities from Qore, so we can be sure we don't copy
@@ -107,18 +108,18 @@ def copy_previous_day(user):
 		ended.append((ac['project_id'], ac['qs_step']))
 
 	# step backwards in database to find last day with entries
-	day = today
+	prev_day = day
 	i = 0
 	while 1:
 		i += 1
-		if i > 7:
-			return []
-		day = day - timedelta(days=1)
+		if i > max_previous_days:
+			return [None, {'nothing_found': 'Found no entries in the past %i days' % max_previous_days}]
+		prev_day = prev_day - timedelta(days=1)
 		# NotImplementedError: Don't know how to literal-quote value datetime.date(2021, 6, 8)
-		rows = find('TaskWork', date=day.strftime('%Y-%m-%d'), user_id=user['id'])
+		rows = find('TaskWork', date=prev_day.strftime('%Y-%m-%d'), user_id=user['id'])
 		if rows:
 			break
-	assert day != date.today()
+	assert prev_day != day
 
 	new_entries = []
 	for row in rows:
@@ -132,7 +133,7 @@ def copy_previous_day(user):
 				'user': user,
 				'task': {'id': row['task_id']},
 				'step': row['step'],
-				'date': today
+				'date': day
 			}
 			record, is_new = find_or_create(debug = {'return_new': True}, **entry)
 			if is_new:

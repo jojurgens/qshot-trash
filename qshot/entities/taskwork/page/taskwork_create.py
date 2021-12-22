@@ -46,7 +46,7 @@ TOOLTIPS['seqStepCombo'] = TOOLTIPS['assetStepCombo']
 class MegaNiceGui(object):
 
 	def __init__(self, parent):
-		# Moving this from main MegaToolbar class, so parenting and signals are 
+		# Moving this from main MegaToolbar class, so parenting and signals are
 		# a bit hacky at the moment
 		signalparent = parent
 		with qtw.VBoxLayout(parent, contentsMargins=0) as mainLayout:
@@ -249,13 +249,13 @@ class MegaNiceToolbar(QtGui.QWidget):
 		self.gui.userTasksCombo.setup(user['id'])
 
 	def copyPreviousDay(self):
-		new_entries, messages = api.taskwork.copy_previous_day(self._user)
+		new_entries, messages = api.taskwork.copy_previous_day(self._user, self._date)
 		if new_entries:
 			self.createEntrySignal.emit({
 			    'work': new_entries,
 			    'new': True
 			})
-		if messages['ended']:
+		if messages.get('ended'):
 			ended = ['%s/%s' % ac for ac in messages['ended']]
 			msg = ('Could not copy some tasks. The corresponding\n'
 			       'Qore activit{ies} {has} been locked:\n   {activities}'
@@ -263,6 +263,8 @@ class MegaNiceToolbar(QtGui.QWidget):
 			                has = 'has' if len(ended)==1 else 'have',
 			                activities = '\n   '.join(ended))
 			QtGui.QMessageBox.warning(self, 'Closed Activities', msg)
+		elif messages.get('nothing_found'):
+			QtGui.QMessageBox.warning(self, 'Found no Fun', messages['nothing_found'])
 
 	def _addTaskClicked(self):
 		values = self.guiValues()
@@ -414,7 +416,7 @@ class RecentTasksCombo(qtw.Combo):
 			activity_key = (tw['project']['fm'], tw['step'])
 			if activity_key in activities:
 				active_recent.append(tw)
-		return active_recent 
+		return active_recent
 
 
 
@@ -424,11 +426,11 @@ class UserTasksCombo(RecentTasksCombo):
 		return '{projectname}: {code}'.format(**data)
 
 	def getTasks(self, user_id):
-		from qshot.api import requests 
-		tasks = requests.qclock_get_user_tasks(user_id)	
+		from qshot.api import requests
+		tasks = requests.qclock_get_user_tasks(user_id)
 		if not tasks:
 			return []
-		
+
 		# Remove tasks whose corresponding Qore activity has ended, or that
 		# have no corresponding activity
 		# This needs to be lifted up, but it's a bit of pain since we're
@@ -444,7 +446,7 @@ class UserTasksCombo(RecentTasksCombo):
 			activity_key = (t['project_fm_id'], t['step'])
 			if activity_key in activities:
 				active_recent.append(t)
-		return active_recent 
+		return active_recent
 
 
 def create_taskwork_entry(user, entity, step, date):
