@@ -251,13 +251,13 @@ class MegaNiceToolbar(QtGui.QWidget):
 		self.gui.userTasksCombo.setup(user['id'])
 
 	def copyPreviousDay(self):
-		new_entries, messages = api.taskwork.copy_previous_day(self._user)
+		new_entries, messages = api.taskwork.copy_previous_day(self._user, self._date)
 		if new_entries:
 			self.createEntrySignal.emit({
 			    'work': new_entries,
 			    'new': True
 			})
-		if messages['ended']:
+		if messages.get('ended'):
 			ended = ['%s/%s' % ac for ac in messages['ended']]
 			msg = ('Could not copy some tasks. The corresponding\n'
 			       'Qore activit{ies} {has} been locked:\n   {activities}'
@@ -265,6 +265,8 @@ class MegaNiceToolbar(QtGui.QWidget):
 			                has = 'has' if len(ended)==1 else 'have',
 			                activities = '\n   '.join(ended))
 			QtGui.QMessageBox.warning(self, 'Closed Activities', msg)
+		elif messages.get('nothing_found'):
+			QtGui.QMessageBox.warning(self, 'Found No Fun', messages['nothing_found'])
 
 	def _addTaskClicked(self):
 		values = self.guiValues()
