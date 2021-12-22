@@ -27,7 +27,7 @@ import qshot.lib.debug
 from .ui import header_ui, summary_ui
 
 if False:
-	# the following imports aren't actually used here, but we include them to 
+	# the following imports aren't actually used here, but we include them to
 	# make it easy to locate code that is used by various widgets in this gui
 	import qshot.entities.taskwork.page.taskwork_page
 	import qshot.entities.taskwork.page.taskwork_toolbar
@@ -185,7 +185,7 @@ def submit_to_core(parent, user_id, date, taskwork_rows, callback, message=''):
 	if not taskwork_rows:
 		import qshot.reader2 as read2
 		cond = {'conditions': {'conditions': [{'_hello': u'qcock/submit_to_core',
-		                                       'conditions': [['user_id', 'is', 15],
+		                                       'conditions': [['user_id', 'is', user_id],
                                                 ['date', 'is', date]],
                                  'operator': 'all'}]}}
 		taskwork_rows = read2.GET_FUCKSHIT('TaskWork', None, cond)
