@@ -1,3 +1,31 @@
+"""::
+* **project**:
+   Project code or database id
+
+* **steps**:
+   List of steps to submit, separated by spaces. For example ``submit_version.run(project='MyMovie', steps=['anim', 'render', 'comp']`` - or ``$python submit_version.py -project MyMovie -steps anim render comp``. If empty, all steps are submitted - unless ``exclude_steps`` is passed.
+
+* **steps**:
+   List of steps to skip when ``steps`` is empty and we're submitting *all* steps. Note that *animatic* and *shoot* are always skipped.
+
+* **seqs**:
+   List of sequence codes or ids. When passing codes, project must be passed as well.
+
+* **shots**:
+   List of shot codes or ids. When passing codes,, project must be passed as well.
+
+* **version**:
+   List of shot codes or ids. When passing codes,, project must be passed as well.
+
+* **minimum_length:** Don't convert image sequences shorter than this.
+
+* **maximum_length:** Don't convert image sequences shorter than this.
+
+* **overwrite:** Overwrite existing movies - even if they're up to date.
+
+* **ignore_filters:** Don't magically filter which movs don\t need to be submitted.
+"""
+
 from __future__ import print_function, division
 import os, sys, time
 import socket
@@ -27,6 +55,7 @@ MINIMUM_LENGTH = 5
 MAXIMUM_LENGTH = 3000
 
 def get_versions(project, versions, shots, seqs, steps, exclude_steps):
+	"""Find all versions for project - optionally matching shots, sequences or steps"""
 	if versions and all([isinstance(v, (int, long)) for v in versions]):
 		filters = [['id', 'is', versions]]
 	else:
@@ -147,17 +176,12 @@ def filter_versions(versions,
 
 	return submit_versions
 
-def _get_active_jobs():
-	from Deadline.DeadlineConnect import DeadlineCon
-	con = DeadlineCon('deadline.qvisten.no', 8082)
-	jobs = con.Jobs.GetJobsInState(state='Active')
-	rvio_jobs = [x for x in jobs if 'rvio' in x['Props']['Name']]
-	return rvio_jobs
-
-def submit(version, moviepath='', manager='deadline', batchname=None,
-		   force=False, dry_run=False, submit_qshot_job=True, run_qshot_job=False,
-		   active_jobs=None):
+FUCKFAILS = []
+def submit_version_movs(version, moviepath='', manager='deadline', batchname=None,
+						force=False, dry_run=False, submit_qshot_job=True,
+						run_local=False, active_jobs=None, run_qshot_job=False):
 	LOG.info('Submit jobs for %s' % version)
+	active_jobs = active_jobs or []
 	active_jobs_names = [x['Props']['Name'] for x in active_jobs]
 	v = version
 	if (v.path_movie and 'maya' in v.path_movie) \
@@ -177,20 +201,18 @@ def submit(version, moviepath='', manager='deadline', batchname=None,
 	outpath = Path(moviepath or vp.movie_path(v, 'dnxhd'))
 	audio, audio_offset = _get_audio(v)
 	if run_qshot_job:
-		import qshot.apps.export_versions_to_mov.cmd_update_qshot2 as cmd
-		cmd.update_version(version, os.path.normpath(outpath).replace('dnxhd', '%s'))
-		return
-
-	print('-'*100)
-	print('%s (%i-%i) - %s\n%s' % (v.code, v.source_in, v.source_out, v.newest, sourcepath))
+		raise DeprecationWarning('run_qshot_job')
 
 	jobname_rvio = ('{projectname}: version_mov {code} ({length} frame{s}, rvio) - {newest}'
 					.format(s='s' if v.length>1 else '', **v.__dict__))
 	jobname_qshot = ('%s: version_mov %s (qshot)' % (v.projectname, v.code))
 
-	if jobname_rvio + ' dnxhd' in active_jobs_names:
+	if not run_local and jobname_rvio + ' dnxhd' in active_jobs_names:
 		print('Skip job that is already active in Deadline: ' + jobname_rvio + ' dnxhd')
 		return False
+
+	print('-'*100)
+	print('%s (%i-%i) - %s\n%s' % (v.code, v.source_in, v.source_out, v.newest, sourcepath))
 
 	job_extra, plugin_extra = jobtypes._get_extra_info(version)
 	visitor = jobtypes.Visitor(v.project, v, 'version_mov')
@@ -209,13 +231,15 @@ def submit(version, moviepath='', manager='deadline', batchname=None,
 					 plugindata = plugin_extra,
 					 dry_run = dry_run,
 					 visitor = visitor)
-	rvio_job = jobtypes.submit_rvio_job(**rvio_args)
 
-	rvio_args2 = rvio_args.copy()
-##	rvio_args2['jobname'] = jobname_rvio + ' h264'
-##	rvio_args2['codec'] = 'h264'
-##	rvio_args2['dest'] = rvio_args2['dest'].replace('dnxhd', 'h264')
-##	rvio_job2 = jobtypes.submit_rvio_job(**rvio_args2)
+	if run_local:
+		rvio_args['source'] = imgseqpath
+		rvio_job = jobtypes.execute_rvio_job(**rvio_args)
+		if not rvio_job:
+			FUCKFAILS.append(rvio_args)
+			return
+	else:
+		rvio_job = jobtypes.submit_rvio_job(**rvio_args)
 
 	if submit_qshot_job:
 		qshot_args = dict(jobname = jobname_qshot,
@@ -231,11 +255,19 @@ def submit(version, moviepath='', manager='deadline', batchname=None,
 						  plugindata_override = plugin_extra,
 						  dry_run = dry_run,
 						  visitor = visitor)
-		qshot_job = jobtypes.submit_qshot_job(**qshot_args)
-##	else:
-##		qshot_job = None
 
-##	return 1, 2, qshot_job
+		if run_local:
+			jobtypes.execute_qshot_job(v.id, outpath)
+		else:
+			qshot_job = jobtypes.submit_qshot_job(**qshot_args)
+
+
+def _get_active_jobs():
+	from Deadline.DeadlineConnect import DeadlineCon
+	con = DeadlineCon('deadline.qvisten.no', 8082)
+	jobs = con.Jobs.GetJobsInState(state='Active')
+	rvio_jobs = [x for x in jobs if 'rvio' in x['Props']['Name']]
+	return rvio_jobs
 
 def _get_audio(v):
 	if v.audio:
@@ -265,10 +297,17 @@ def run(project, steps=None, seqs='', shots='', versions='',
 		exclude_steps = '', jobname='', batch_name='',
 		overwrite=False, batch_suffix=None, moviepath='',
 		ignore_filters=False, skip_qshot_job=False, run_qshot_job=False,
-		dry_run=False,
-		minimum_length=MINIMUM_LENGTH, maximum_length=MAXIMUM_LENGTH, **swallow):
+		minimum_length=MINIMUM_LENGTH, maximum_length=MAXIMUM_LENGTH,
+		dry_run=False, force=False, run_local=False, **swallow):
 	tm = time.time()
-	active_deadline_jobs = _get_active_jobs()
+
+	# Get list of all active Deadline jobs (pending, failed or running).
+	#We use this to avoid submitting the same mov over and over again if it is
+	#already queued or a previous attempt has failed
+	if force:
+		active_deadline_jobs = []
+	else:
+		active_deadline_jobs = _get_active_jobs()
 
 	# First get all relevant versions from the database, filtered by project, sequence, etc
 	versions = get_versions(project, versions, shots, seqs, steps, exclude_steps)
@@ -276,7 +315,8 @@ def run(project, steps=None, seqs='', shots='', versions='',
 	if not versions:
 		return
 
-	if ignore_filters or run_qshot_job: # mutiually exlusice with checking date or exists, but fuckit for now
+	if ignore_filters or run_qshot_job or force:
+		# Mutually exclusive with checking date or checking i mov exists, but fuckit for now
 		submit_versions = versions
 	else:
 		# Filter out versions that are too short or long, don't have any
@@ -299,11 +339,12 @@ def run(project, steps=None, seqs='', shots='', versions='',
 			#if v.blast_version==1:
 			#	continue # later, gater
 
-			jobs = submit(v, batchname=batch_name,
-			              dry_run=dry_run,
-						  submit_qshot_job=not skip_qshot_job,
-			              run_qshot_job=run_qshot_job,
-						  active_jobs=active_deadline_jobs)
+			jobs = submit_version_movs(v, batchname=batch_name,
+									   dry_run=dry_run,
+									   submit_qshot_job=not skip_qshot_job,
+									   run_qshot_job=run_qshot_job,
+									   active_jobs=active_deadline_jobs,
+									   run_local=run_local)
 			all_jobs.append(jobs)
 
 		print('Submitted %i jobs in %.2f seconds' % (len(all_jobs) * 2, time.time()-tm))
@@ -336,7 +377,7 @@ def _argparse():
 	pr.add_argument('-steps',
 					nargs='*', type=str_to_list,
 					help=('List of steps to submit. All steps will be submitted'
-						  ' if empty, unless listed in `-ignore_steps`'))
+						  ' if empty, unless listed in `-exclude_steps`'))
 	pr.add_argument('-exclude_steps',
 					nargs='*', type=str_to_list,
 					default=SKIP_STEPS,
@@ -367,11 +408,14 @@ def _argparse():
 					help="Don't magically filter which movs dont need to be submitted")
 	pr.add_argument('-skip_qshot_job', action='store_true',
 					help='Just say NO to QShot!')
-	pr.add_argument('-run_qshot_job', action='store_true',
-					help='Run Shot job immdiately in this session, rather than submitting it as a Deadline job')
+	pr.add_argument('-run_local', action='store_true',
+					help='Execute in current Python session, rather than submitting to farm')
+	##pr.add_argument('-run_qshot_job', action='store_true',
+	##				help='Run Shot job immediately in this session, rather than submitting it as a Deadline job')
 	return parser
 
 if __name__=='__main__':
+	print(' '.join(sys.argv))
 	miserable_failure = False
 	try:
 		parser = _argparse()
@@ -385,6 +429,7 @@ if __name__=='__main__':
 		print(traceback.format_exc(tb))
 		miserable_failure = True
 
+	print(FUCKFAILS)
 	if args.sleep:
 		import time
 		time.sleep(args.sleep)

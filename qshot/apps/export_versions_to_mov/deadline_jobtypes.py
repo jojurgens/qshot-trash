@@ -107,6 +107,62 @@ def submit_rvio_job(jobname, source, dest, start, end, batchname='',
 
 	return rvio_job
 
+def execute_rvio_job(source, dest, audio, start, end, fps, codec='dnxhd', width=1920, height=1080, **kwargs):
+	'''"C:\qvisten_pipeline\programfiles\rv\bin\rvio_hw.exe"'
+	[ "N:/heltsuper/feature/output/cache_anim/q003.0/shots/q003.0_s001.0/v001/preview/q003.0_s001.0_cache_anim_v001.999-1057@@@@@.png" "N:/heltsuper/feature/footage/q003.0/audio/q003.0_s001.0_v001.wav" ]
+	-v -err-to-out -outres 1920 1080 -codec "dnxhd" -outparams pix_fmt=yuv422p vcc:b=36000000
+	-o "N:/heltsuper/feature/movies/shots/cache_anim/q003.0/dnxhd/q003.0_s001.0_cache_anim_v001.mov"'''
+	source, dest = Path(source), Path(dest)
+	rvio = r'C:\qvisten_pipeline\programfiles\rv\bin\rvio_hw.exe'
+	currdate = source.modified().datetime if source.exists() else None
+
+	cmd_template = (
+		'"{rvio}"'
+		' [ "{source}" "{audio}" ]'
+		' -v -err-to-out'
+		' -outres {width} {height}'
+		' -codec "dnxhd" -outparams pix_fmt=yuv422p vcc:b=36000000'
+		' -o "{dest}"')
+
+	cmd = cmd_template.format(**locals())
+
+	import time
+	tm = time.time()
+	print(cmd)
+	dest.parent.mkdir()
+	try:
+		import subprocess
+		process = subprocess.Popen(cmd,
+								   stdin=subprocess.PIPE,
+								   stdout=subprocess.PIPE,
+								   stderr=subprocess.STDOUT,
+								   creationflags=0x08000000)
+
+		# print a limited amount
+		progress = [1, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+		for line in iter(process.stdout.readline,''):
+			if 'INFO: MovieFFMpeg:' in line:
+				if 'done' in line:
+					percentage = int(float(line.split('(')[1].split('%')[0]))
+					if percentage in progress:
+						progress.pop(progress.index(percentage))
+						print('    ' + line.rstrip().replace('INFO: MovieFFMpeg: ', ''))
+			else:
+				print('    ' + line.rstrip())
+
+		#assert '100%' in result
+		assert dest.exists() # 'N:/heltsuper/feature/movies/shots/render/q012.0/dnxhd/q012.0_s001.0_render_main-v001.mov, N:/heltsuper/feature/movies/shots/render/q012.0/dnxhd/q012.0_s002.0_render_main-v001.mov
+		if currdate:
+			assert dest.modified().datetime > currdate
+
+		print('Exported %s in %i seconds' % (dest.name, (time.time()-tm)))
+	except Exception as err:
+		print('FITTE')
+		print(repr(err))
+		return False
+	return True
+
+
 
 def submit_qshot_job(jobname, batchname, source, dest, rvio_job, audio, version_id,
 					 fps, jobdata_override, plugindata_override, dry_run=False,
@@ -171,6 +227,10 @@ def submit_qshot_job(jobname, batchname, source, dest, rvio_job, audio, version_
 
 		print('Submit Qshot job %s' % job['_id'])
 		return job
+
+def execute_qshot_job(version, outpath):
+	import qshot.apps.export_versions_to_mov.cmd_update_qshot2 as cmd
+	cmd.update_version(version, os.path.normpath(outpath).replace('dnxhd', '%s'))
 
 def _get_extra_info(version):
 	job_extra = {
