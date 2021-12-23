@@ -169,18 +169,24 @@ play_neighbors = """
 Play the selected shot together with the shots before and after"""[1:]
 
 # -----------------------------
-shot_export_mov_selected = """
-Export all selected shots to Quicktime. Conversion will be run though Qube,
-and the Quicktimes will be saved to the Editorial folder."""[1:]
+shot_export_mov_selected_qube = """
+Ugly old crap system that exports all selected shots to he Editorial folder.
+Conversion is run though Qube"""[1:]
 if _DEV:
-	shot_export_mov_selected += """
+	shot_export_mov_selected_qube += """
 
 shot_actions.batchExportMoviesWindow >
 qshot.apps.export_shots_to_mov.export_shots_to_mov_gui.Window()"""
 
-shot_export_mov = shot_export_mov_selected.replace('all selected shots',
+shot_export_mov_qube = shot_export_mov_selected_qube.replace('all selected shots',
                                                    'all currently displayed shots')
 # -----------------------------
+
+export_editorial_movs = """
+Submit version movs to feature/movies older. These are normally run
+automatically, so this is just in case and mainly for Lars Petter"""
+# -----------------------------
+
 
 create_custom_task = """
 Create custom tasks that are NOT linked to a

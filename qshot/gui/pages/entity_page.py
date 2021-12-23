@@ -1021,6 +1021,16 @@ class EntityPage(object):
 			dlg.submitSessionDialogAccepted.connect(lambda x: exportMovie(self, **x))
 			dlg.show()
 
+		elif what == c.EXPORT_EDITORIAL_MOV:
+			import qshot.apps.export_versions_to_mov.submit_version as sub
+			versions = [x['id'] for x in self.selectedEntities()]
+			name = 'QShot Editorial Movs (%s)' % dt.datetime.now().strftime('%b %d, %H:%M')
+			sub.run(None, #self.ENTITY_LIST2[0]['project'],
+			        versions=versions, batch_name=name, force=True)
+			dlg = gui.SubmitDialog(self.widget, self)
+			dlg.submitSessionDialogAccepted.connect(lambda x: exportMovie(self, **x))
+			dlg.show()
+
 		elif what=='showAddEntitiesWindow':
 			self.__dict__.setdefault('entityPageDialogs', {})
 			key = (args['entity_type'].lower(), self.project['code'])
