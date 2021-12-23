@@ -59,14 +59,17 @@ def update_version(version, moviepath, force=True, metadata=None,
 			mov = Path(moviepath)
 
 		if mov.exists():
-			mov_date = mov.modified().datetime
-			if str(old_date) != str(mov_date).split('.')[0]:
-				print('Update %s\n\t%s >\n\t%s' % (version.code, old_date, mov_date))
-				setattr(version, date_column, mov_date)
+			new_date = mov.modified().datetime
+			if str(old_date) != str(new_date).split('.')[0]: # print('%s, %s' % (str(old_date), str(mov_date).split('.')[0]))
+				print('Update {version[code]} (moviepath)'
+					  '\n\told date: {old_date}'
+					  '\n\tnew date: {new_date}' .format(**locals()))
+				setattr(version, date_column, new_date)
 				setattr(version, exists_column, True)
-				changes[date_column] = (old_date, mov_date)
+				changes[date_column] = (old_date, new_date)
 		elif old_date:
-			print('Missing mov on %s' % version.code)
+			if movformat=='dnxhd':
+				print('Missing %s movie for %s' % (movformat, version.code))
 			setattr(version, date_column, None)
 			setattr(version, exists_column, False)
 			changes[date_column] = (old_date, None)
