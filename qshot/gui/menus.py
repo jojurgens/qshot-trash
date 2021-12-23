@@ -1172,19 +1172,25 @@ class ExportMenuController(QtCore.QObject):
 			    'callback': lambda: self.signal_command.emit(c.EXPORT_QUBE_MOV_SELECTED, {}),
 			    'icon':     qicons.apps.qube,
 				'enabled':  qshot._LOCATION not in ('external','animando'),
-			    'tooltip':  qhelp.shot_export_mov_selected},
+			    'tooltip':  qhelp.shot_export_mov_selected_qube},
 
 			c.EXPORT_QUBE_MOV_ALL: {
 			    'label':    "Export All to Individual Movs",
 			    'callback': lambda: self.signal_command.emit(c.EXPORT_QUBE_MOV_ALL, {}),
 			    'icon':     qicons.apps.qube,
-			    'tooltip':  qhelp.shot_export_mov},
+			    'tooltip':  qhelp.shot_export_mov_qube},
 
 			c.EXPORT_MOV: {
 			    'label':    "Export Movie",
 			    'callback': lambda: self.signal_command.emit(c.EXPORT_MOV, {}),
 			    'icon':     qicons.launcher.QuickTime,
 			    'tooltip':  'Export to Deadline'},
+
+			c.EXPORT_EDITORIAL_MOV: {
+			    'label':    "Export Editorial Movies",
+			    'callback': lambda: self.signal_command.emit(c.EXPORT_EDITORIAL_MOV, {}),
+			    'icon':     qicons.apps.quicktime,
+			    'tooltip':  qhelp.export_editorial_movs},
 
 			c.EXPORT_ENTITYLIST_HTML: {
 			    'label':    'Export '+entity_name+"List WebPage",
@@ -1298,6 +1304,10 @@ class ExportMenu(QtGui.QMenu):
 		if entity_type in ('Shot',):#'Sequence'):
 			self.addSeparator()
 			makeAction(self, **actions[c.SUBMIT_CACHE])
+
+		if entity_type in ('Shot', 'Version'):
+			makeAction(self, **actions[c.EXPORT_EDITORIAL_MOV])
+
 		##if entity_type in ('Shot','Sequence'):
 		##	self.addSeparator()
 		##	makeAction(self, **actions[c.EXPORT_FREDSFUNKYFLYER+'_anim_start'])

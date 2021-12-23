@@ -130,11 +130,11 @@ get_path = extract_path
 def movie_path(version, subdir=''):
 	"""Returns a movie path according to the default path template for given version"""
 	path = ('{projectdir}/movies/shots/{step}/{seqname}/{subdir}/{version}.mov'
-			).format(projectdir = version.project.path_root,
-					 step = version.step,
-					 seqname = version.seqname,
+			).format(projectdir = version['project']['path_root'],
+					 step = version['step'],
+					 seqname = version['seqname'],
 					 subdir = subdir,
-					 version = version.code)
+					 version = version['code'])
 	return _Path(path)
 
 

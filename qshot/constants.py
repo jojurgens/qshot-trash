@@ -140,6 +140,7 @@ SUBMIT_CACHE = 'SUBMIT_CACHE'
 EXPORT_QUBE_MOV_SELECTED = 'export_selected_mov'
 EXPORT_QUBE_MOV_ALL = 'export_all_mov'
 EXPORT_MOV  = 'export_single_mov'
+EXPORT_EDITORIAL_MOV = 'export_editorial_mov'
 
 # dialogs
 DLG_TASKHISTORY = 'task_history'
