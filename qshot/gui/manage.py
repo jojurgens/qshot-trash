@@ -14,7 +14,9 @@ else:
 	_SPLASHSCREEN = None
 
 import _qshot_bootstrap
-ARGS = _qshot_bootstrap.global_argparse(parse=True, name='Qshot', experimental=True)
+_parser = _qshot_bootstrap.global_argparse(name='Qshot', experimental=True)
+ARGS, _ = _parser.parse_known_args()
+del _parser, _
 
 import qshot
 import qshot.startup

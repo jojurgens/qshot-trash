@@ -23,8 +23,8 @@ __copyright__ = 'Jo Jurgens 2012-21'
 __started__ = None
 
 # =============================================================================
-_UNKOWN_ARGS_WARNING = False
-def global_argparse(groups='all', parse=False, name='', experimental=False):
+
+def global_argparse(groups='all', name='', experimental=False):##, skip_help_hack=False):
 	"""
 	A standardized arg parser with default Qshot arguments that can be reused
 	and expanded on by other scripts.::
@@ -69,7 +69,6 @@ def global_argparse(groups='all', parse=False, name='', experimental=False):
 	    						to use Coverage.
 
 	"""
-	global _UNKOWN_ARGS_WARNING
 	if groups!='all' and isinstance(groups, basestring):
 		if ',' in groups:
 			groups = [x.strip() for x in groups.split(',')]
@@ -144,19 +143,7 @@ def global_argparse(groups='all', parse=False, name='', experimental=False):
 
 			##parser.add_argument('-coverage_path', default='', doc='Not implemented')
 
-	# We need to support unknown args, so that we can assure compatibility with
-	# older versions of Qshot that may not support args passed from other scripts.
-	# For example, app X may be calling Qshot 1.0.1 with arg -foo, wich was
-	# introduced in 1.0.1. But if app X needs to call Qshot 1.0.0, we can't have
-	# it fail because -foo is an unknown argument in that version.
-	args, unknown = parser.parse_known_args()
-	if unknown and not _UNKOWN_ARGS_WARNING:
-		print('Unknown args: %s' % unknown)
-		_UNKOWN_ARGS_WARNING = True
-	if parse:
-		return args
-	else:
-		return parser
+	return parser
 
 def simple_argparse(echo=False):
 	"""
@@ -164,6 +151,8 @@ def simple_argparse(echo=False):
 	use this in a few places to avoid problems when calling a script with
 	``-h``, which may lead to help being printed too early if argparse
 	arguments are defined in multiple places.
+
+	FixMe: Don't think we need this any longer.
 	"""""
 	text = []
 	args = sys.argv[1:]

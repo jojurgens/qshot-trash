@@ -40,8 +40,9 @@ if __name__=='__main__':
 	del(x,imp)
 
 import _qshot_bootstrap
-ARGS = _qshot_bootstrap.global_argparse()
-
+_parser = _qshot_bootstrap.global_argparse(name='Qshot', experimental=True)
+ARGS, _ = _parser.parse_known_args()
+del _parser, _
 # ------------------------------------------------------------------------------
 
 import qshot
@@ -71,9 +72,6 @@ import qshot.gui.header as header
 import qshot.gui.main_pages
 import qshot.gui.misc as misc
 import qshot.gui.main_config as main_config
-
-ARGS = _qshot_bootstrap.global_argparse(name='Qshot',
-                                        experimental=True, parse=True)
 
 loggers.QSHOT_LOGGER.info('Initial imports in {0:.2f} sec'.format(time.time()-_tm))
 _timing._time_load('main packages - all', _tm)
