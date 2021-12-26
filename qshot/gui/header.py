@@ -628,7 +628,7 @@ class NoteCountLabel(qshot.qt.widgets.LabelWithMenu):
 	def setup(self, APPX):
 		self.appx = qshot.core.connect_to_app2(self, APPX, 'NoteCountLabel')
 		self._noteCount = None,None
-		sleep_seconds = self.appx.dbconfig.get('NoteCountThread-sleep')
+		sleep_seconds = 30
 		self.noteCountThread = NoteCountThread(self, sleep_seconds)
 		self.noteCountThread.got_count.connect(self.setCount)
 

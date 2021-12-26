@@ -12,18 +12,11 @@ if __name__=='__main__':
 	del(x,imp)
 # ------------------------------------------------------------------------------
 
-from qshot.qt import QtGui,QtCore,Qt
 if __name__=='__main__':
-	import qshot
-	qapp = QtGui.QApplication([])
-	class Splash(QtGui.QSplashScreen):
-		def showMessage(self, message):
-			super(Splash, self).showMessage(message, QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeft, QtCore.Qt.blue)
-	_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot_beta\splashscreens\plunkert_config.jpeg")
+	from _init_qt import show_qshot_splashscreen
+	_qapp, _SPLASHSCREEN = show_qshot_splashscreen('qconfig')
 
-	_SPLASHSCREEN = Splash(_splash_pix)#, QtCore.Qt.WindowStaysOnTopHint)
-	_SPLASHSCREEN.show()
-
+from qshot.qt import QtGui, QtCore, Qt
 import qshot.application
 import qshot.config as CONFIG
 import qshot.icons2 as qicons
@@ -54,6 +47,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		self.toolBar.filters_changed.connect(self.filterData)
 
 	def editPanel(self):
+		return
 		return self.rightPane.tabs['edit']
 
 	def filterData(self, filters):
@@ -167,10 +161,10 @@ class ConfigWindow(QtGui.QMainWindow):
 
 
 from qshot.gui.pages.tabs import tabpanel
-from qshot.qt.widgets.editDataTable import DataTableDialog
+from qshot.qt.widgets.editDataTable import DataTableWidget
 class EditTab(tabpanel.PagePanel):
 	def buildPanel(self):
-		self.content = DataTableDialog(self)
+		self.content = DataTableWidget(self)
 		self.addWidget(self.content)
 		self.content.HACKSHIT_EntityTabWidget_Page = self.HACKSHIT_EntityTabWidget_Page
 		self.content.HACKSHIT_EntityTabWidget = self.HACKSHIT_EntityTabWidget

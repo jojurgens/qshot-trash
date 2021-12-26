@@ -44,6 +44,13 @@ _warnings.filterwarnings('ignore',
                          sqlalchemy.exc.SAWarning)
 
 # -----------------------------------------------------------------------------
+from . import database
+_dbconf = database.DatabaseConfig()
+if not _dbconf._inited:
+	_dbconf.init()
+ELEMENTS = False#_dbconf.test_db or _dbconf.sqlite
+CONFIG2  = _dbconf.test_db or _dbconf.sqlite
+
 
 def commit(events=None):
 	_b.EntityBase.commit(events)
@@ -483,6 +490,7 @@ if qshot._ELEMENTS:
 
 # =============================================================================
 
+
 class Config(_b.EntityBase, DeclarativeBase):
 	__tablename__ =  'Config'
 
@@ -511,6 +519,52 @@ class Config(_b.EntityBase, DeclarativeBase):
 	                              primaryjoin='Config.user_id==User.id',
 	                              backref='dconfig',
 	                              lazy='select')
+
+
+
+if CONFIG2:
+	class Config2(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):#, _b.ProjectLink_mixin):
+		__tablename__ =  'Config2'
+
+		projectname      = sq.Column(sq.String(256),  default='')  #lc
+		category         = sq.Column(sq.String(256),  default='')  #uc
+		key              = sq.Column(sq.String(256),  default='')  #uc
+		code             = sq.Column(sq.String(256),  default='')  #uc
+		value            = sq.Column(sq.Unicode(9999),default=u'') #uc
+		data             = sq.Column(sq.PickleType)
+		datatype         = sq.Column(sq.Unicode(16),  default=u'') #uc
+		qshot            = sq.Column(sq.Boolean,      default=False)
+		project_config   = sq.Column(sq.Boolean,      default=False)
+		environment      = sq.Column(sq.Boolean,      default=False)
+		protected        = sq.Column(sq.Boolean,      default=False)
+		retired          = sq.Column(sq.Boolean,      default=False)
+		type             = sq.Column(sq.Unicode(64),  default=u'') #uc
+		username         = sq.Column(sq.Unicode(64),  default=u'') #uc
+		description      = sq.Column(sq.Unicode(9999),default=u'') #uc
+		#project_id  = sq.Column(sq.Integer, sq.ForeignKey(cap('Project.id')))
+		#project     = sq.orm.relationship(cap('Project'),
+		#                                  primaryjoin='Config.project_id==Project.id',
+		#                                  backref='dconfig',
+		#                                  lazy='select')
+		#user_id = sq.Column(sq.Integer, sq.ForeignKey(cap('User.id')))
+		#user    = sq.orm.relationship(User, # can use both table class and just name here
+		#                              primaryjoin='Config.user_id==User.id',
+		#                              backref='dconfig',
+		#                              lazy='select')
+
+		def __init__(self, code, value=None, datatype='', project=None, **kwargs):
+			if isinstance(value, Project):
+				raise TypeError('value')
+			if value is not None and not datatype:
+				if isinstance(value, (int, long)):
+					datatype = 'int'
+				elif isinstance(value, (list, tuple)):
+					datatype = 'list'
+				elif isinstance(value, basestring):
+					datatype = 'str'
+				#else:
+				#	raise qshot.exc.ArgumentError('Missing datatype')
+			super(Config2, self).__init__(code, project, value=value, datatype=datatype, **kwargs)
 
 # =============================================================================
 
@@ -1563,7 +1617,7 @@ if qshot._STOPWATCH_DB:
 		task    = sq.relationship('Task',
 								  backref=sq.backref('stopwatch', uselist=False),
 								  primaryjoin = 'StopWatch.task_id==Task.id')
-		
+
 		activity_id = sq.Column(sq.Integer) # not a relation - this is just the filemaker id
 
 # =============================================================================
@@ -2211,7 +2265,6 @@ del i, column
 
 
 
-ELEMENTS = False
 if ELEMENTS:
 	class Element(_b.EntityBase, DeclarativeBase,
 				  _b.ProjectLink_mixin,

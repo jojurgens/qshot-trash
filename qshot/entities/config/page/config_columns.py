@@ -8,6 +8,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			('hack',          '.',               'str',       False,  {'width':15, 'hidden':True, 'private':True}),
 			('id',            'id',              'id',        False,  {}),
 		    ('protected',     '\nProtected',      'bool',     True,   {}),
+		    ('deprecated',    '\nDeprecated',     'bool',     True,   {}),
 		    ('qshot',         'Qshot\nConfig',    'bool',     True,   {}),
 		    ('project_config','Project\nConfig',  'bool',     True,   {}),
 		    ('environment',   '\nEnvironment',    'bool',     True,   {}),

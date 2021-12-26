@@ -19,11 +19,13 @@ def launch():
 	global _APP
 	if not _APP:
 		import qshot
+		import qshot.qt.style
 		import qshot.entities.config.page.config_page as config_page
 		print 'Import Qshot Config', round(time.time()-TM, 3)
 		tm = time.time()
 
 		_APP = config_page.ConfigEditorApp()
+		qshot.qt.style.applyQshotStyle()
 		_APP.build_gui()
 		_APP.show()
 		print 'Load Gui', round(time.time()-tm, 3)

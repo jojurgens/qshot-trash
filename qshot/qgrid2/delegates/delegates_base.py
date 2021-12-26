@@ -263,7 +263,8 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 		if item.columnConfig(index).code == 'value' \
 		   and item.itemRowSourceData['entity_type'] == 'Config'\
 		   and item.itemRowSourceData['datatype'] == 'list':
-			value = item.getRowCellValue(index).split(',') # deprecated method, fix later
+			cellData = self.getCellDataX(index)[-1]
+			value = cellData['edit'].split(',')
 			from qshot.qt.widgets.editDataTable import DataTableDialog
 			self.editWidget = DataTableDialog(parent, value)
 			self.editWidget.show()
