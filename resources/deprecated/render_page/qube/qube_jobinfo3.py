@@ -103,7 +103,7 @@ def get_jobs(jobs=None, agenda=True, subjobs=False, status='', resolve_entities=
 		#else:
 		#	job['arnold'] = None
 		if resolve_entities:
-			import qshot.entities.render.qube.resolve as qbresolve
+			import render_page.qube.resolve as qbresolve
 			projectname, shotname, step, rtype = \
 				qbresolve.entities_from_jobname(job['name'], error_level='warn')
 

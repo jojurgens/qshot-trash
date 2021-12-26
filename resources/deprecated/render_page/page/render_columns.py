@@ -11,8 +11,7 @@ import qshot.qgrid.formatters as qgrid_formatters
 import qshot.qgrid.delegates as qgrid_delegates
 import qshot.gui.columns.icon_columns as icon_columns
 from qshot import loggers
-import qshot.entities.render.page.render_menu as render_menu
-from qshot.entities.render.page import _getRenderTypes, QUBE_ICONS, STATUS_ROWCOLORS
+from . import _getRenderTypes, QUBE_ICONS, STATUS_ROWCOLORS
 
 
 class QubeStatusDelegate(qgrid_delegates.BaseDelegate):
@@ -21,7 +20,7 @@ class QubeStatusDelegate(qgrid_delegates.BaseDelegate):
 		self._icons = QUBE_ICONS
 
 	def paint(self, painter, option, index):
-		#import qshot.entities.render.page.SCURVY as SCURVY
+		#import render_page.page.SCURVY as SCURVY
 		painter.save()
 		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
 
@@ -135,6 +134,7 @@ class QubeTextDelegate(qgrid_delegates.BaseDelegate):
 
 class ColumnConfig(qgrid_columns.ColumnConfig2):
 	def __init__(self, project, gridConfig):
+		from . import render_menu
 		self._refactoringStuff(project, gridConfig)
 		SM = project['technique'] == 'Stop Motion'
 

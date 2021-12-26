@@ -21,7 +21,6 @@ import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist
 import qshot.gui.sidebar.sidebar_datebox as sidebar_datebox
-from qshot.entities.shot.page.shot_sidebar_qube import Box_Qube
 
 
 class SideBar(sidebar.SideBar):
@@ -53,8 +52,10 @@ class SideBar(sidebar.SideBar):
 			'boxTitle': 'Shot Data'}
 
 		if dconf.show_render_page.getbool(self.config_page['project']['id']):
+			from  qshot.gui.pages import get_page_module
+			module = get_page_module('Render', '', 'shot_sidebar_qube')
 			bx18['qube']= {
-			    'boxClass': Box_Qube,
+			    'boxClass': module.Box_Qube,
 			    'boxTitle': 'Qube'}
 
 		bx18['version_date']= {

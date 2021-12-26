@@ -1,8 +1,9 @@
+"""
 import os
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.widgets.stateful
 import qshot.gui.explorer.explorer_widget as explorer_widget
-import qshot.entities.render.render_reader as render_reader
+import render_page.render_reader as render_reader
 from qshot import loggers as loggers
 import qshot.gui.pages.tabs as tabs
 
@@ -77,5 +78,4 @@ class RenderExplorerWidget(explorer_widget.ExplorerWidget):
 		[butt.setVisible(True) for butt in butts]
 		if not any([b.isChecked() for b in butts]):
 			self.toolbar.buttons['output'].setChecked(True)
-
-
+"""

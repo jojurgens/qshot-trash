@@ -22,7 +22,6 @@ import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist
 import qshot.gui.sidebar.sidebar_datebox as sidebar_datebox
 import qshot.gui.sidebar.sidebar_filters as sbf
-from qshot.entities.shot.page.shot_sidebar_qube import Box_Qube
 
 
 class SideBar(sidebar.SideBar):

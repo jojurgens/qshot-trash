@@ -11,7 +11,6 @@ import qshot.config as CONFIG
 from qshot import Path
 import qshot.entities.user.find as find
 import qshot.gui.menus
-from qshot.entities.render.page import _getRenderTypeIcon, QUBE_ICONS, STATUS_ROWCOLORS
 
 from qshot import loggers
 

@@ -4,14 +4,12 @@ import qshot.qt.qtwidgets2 as qtw
 from qshot import constants as c
 import qshot.gui.pages.entity_page as entity_page
 import qshot.gui.info as info
-import qshot.entities.render.page.render_menu as render_menu
-import qshot.entities.render.page.scratch as render_scratch
-import qshot.entities.render.render_actions as render_actions
 import qshot.gui.pages.tabs.tabpanel
 
 class LoadManager(entity_page.LoadManager):
 	def gigaLoad(self, filters=None, *args, **kwargs):
 		# Need to get filters over again, in order to resolve sequences to shot ids
+		from . import scratch as render_scratch
 		filters = self.page.sidebar.getSidebarFilters(resolveShots=True)
 		if not filters:
 			return
@@ -32,23 +30,22 @@ class Page(entity_page.EntityPage):
 	page_type = 'Render'
 	_loadManagerClass = LoadManager
 
-	_config_overrides = {
-	    'classes': {
-	        'GridContextMenuX': render_menu.ViewContextMenu,
-	        'GridContextMenuX_module': render_menu
-	    },
-	    'pageConfig2017': {
-	        'has_sidebar': 290,
-	        'has_right_sidebar': True,
-		    'has_subtabs': True,
-	        'sidebar_width': 290,
-	    },
-	    'gridConfig2017': {
-	        'thumbnailRatio': 1.77777777,
-	    }
-	}
-
 	def __init__(self, *args, **kwargs):
+		from  . import render_menu
+		self._config_overrides = {
+			'classes': {
+				'GridContextMenuX': render_menu.ViewContextMenu,
+				'GridContextMenuX_module': render_menu
+			},
+			'pageConfig2017': {
+				'has_sidebar': 290,
+				'has_subtabs': True,
+				'sidebar_width': 290,
+			},
+			'gridConfig2017': {
+				'thumbnailRatio': 1.77777777,
+			}
+		}
 		super(Page, self).__init__(*args, **kwargs)
 
 	def buildPage(self, subtabNameHack=False):
@@ -67,19 +64,21 @@ class Page(entity_page.EntityPage):
 			self.loadManager.gigaLoad(*args, **kwargs)
 
 	def loadSubtab(self, entities, *x, **xx):
+		from . import scratch
 		toolbarFilters = self.toolBar.getFilters()
 
-		render_scratch.loadSubTab(self, entities,
-		                          arnold_only=toolbarFilters['arnold_only'],
-		                          last_7_days=toolbarFilters['last_7_days'],
-		                          exclude_preview=toolbarFilters['exclude_preview'],
-		                          exclude_failed=toolbarFilters['exclude_failed'],
-		                          limit_shots=toolbarFilters['limit_shots_value'] if toolbarFilters['limit_shots'] else 0)
+		scratch.loadSubTab(self, entities,
+						   arnold_only=toolbarFilters['arnold_only'],
+						   last_7_days=toolbarFilters['last_7_days'],
+						   exclude_preview=toolbarFilters['exclude_preview'],
+						   exclude_failed=toolbarFilters['exclude_failed'],
+						   limit_shots=toolbarFilters['limit_shots_value'] if toolbarFilters['limit_shots'] else 0)
 		self._current_filters = entities
 		if self.GUI.isSubTab():
 			self._updateInfoStrip()
 
 	def _command_delegator(self, what, args):
+		from .. import render_actions
 		entities = self._pageSelectedEntities()
 		ids = [x['id'] for x in entities]
 
@@ -97,7 +96,7 @@ class Page(entity_page.EntityPage):
 
 		elif what in (c.qube_block_purge, c.qube_block_finish,
 		              c.qube_unblock, c.qube_kill):
-			import qshot.entities.render.qube.commands as qcmd
+			import render_page.qube.commands as qcmd
 			result = qcmd._gui_command(what, ids, self.widget)
 
 			if what==c.qube_block_finish and result.get('success'):
@@ -121,7 +120,7 @@ class Page(entity_page.EntityPage):
 
 		##elif what=='qube_show_info':
 		##	# Show dialog w host/agenda info
-		##	import qshot.entities.render.qube.arnold_info as arn
+		##	import render_page.qube.arnold_info as arn
 		##	info = arn.main(ids[0], print_=False)
 		##	text = '%s\n%s' % (info[0][1]['host_table'], info[0][1]['agendas_table'])
 		##	import qshot.gui.misc as gmsc

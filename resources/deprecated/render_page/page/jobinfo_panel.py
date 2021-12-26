@@ -1,9 +1,10 @@
+"""
 import qshot
 from qshot import Path
 from qshot.qt import QtCore, QtGui, QtWebKit
 import qshot.icons2 as qicons
-import qshot.entities.render.render_reader as render_reader
-import qshot.entities.render.render_actions as render_actions
+import render_page.render_reader as render_reader
+import render_page.render_actions as render_actions
 import qshot.gui.pages.tabs.tabpanel as tabpanel
 import qshot.ui.qube_info_ui as ui
 from qshot import loggers
@@ -131,3 +132,4 @@ if __name__=='__main__':
 	widget = JobInfoWidget(None, None)
 	widget.show()
 	app.exec_()
+"""

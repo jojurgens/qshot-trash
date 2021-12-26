@@ -7,6 +7,7 @@ import qshot.gui.toolbar3 as tb3
 import qshot.gui.pages.playback as playback
 import qshot.config.tasks as config_tasks
 import qshot.gui.widgets.statusCombo as statusCombo
+import qshot.config.dbconfig as dbconfig
 from qshot import loggers
 
 PLAYBUTTONS = True
@@ -40,12 +41,13 @@ class ToolBar(tb3.ToolBar,
 		else:
 			self.stepCombo = None
 
-		qth.createSpacer(self.mainLayout, 10, 1, False)
-		self.renderDialogButton = \
-		    qtw.PushButton(self, 'Renders',
-		                   icon=qicons.apps.qube,
-		                   clicked = lambda *x: self.signal_command.emit('showRenderDialog', {}),
-		                   parentLayout=self)
+		if dbconfig.show_render_page.getbool(self.config_page.project['id']):
+			qth.createSpacer(self.mainLayout, 10, 1, False)
+			self.renderDialogButton = \
+				qtw.PushButton(self, 'Renders',
+							   icon=qicons.apps.qube,
+							   clicked = lambda *x: self.signal_command.emit('showRenderDialog', {}),
+							   parentLayout=self)
 		qth.createSpacer(self.mainLayout, 10, 1, True)
 
 	def addStepCombo(self):

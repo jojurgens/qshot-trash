@@ -1,5 +1,5 @@
 """
-Collects bunch of info. Used by qshot.entities.render.qube.scripts.qube_set_memorylimit
+Collects bunch of info. Used by render_page.qube.scripts.qube_set_memorylimit
 
 For example: ::
 

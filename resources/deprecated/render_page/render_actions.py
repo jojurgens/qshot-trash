@@ -1,7 +1,7 @@
 from __future__ import print_function
 from qshot import Path
 from qshot.qt import QtGui, QtCore, Qt
-import qshot.entities.render.render_reader as render_reader
+import render_page.render_reader as render_reader
 
 def assprobe(job_ids, copy_files=False):
 	commands = []
@@ -47,7 +47,7 @@ def open_dir(what, jobinfo, widget=None):
 		path.startfile()
 
 def play(ids, widget=None):
-	import qshot.entities.render.qube._qb as qb
+	import render_page.qube._qb as qb
 	exists = []
 	missing = []
 	jobs = qb.jobinfo(id=ids[:10], fields=['agenda'])
