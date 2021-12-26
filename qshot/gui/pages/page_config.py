@@ -1,7 +1,6 @@
 import types
 import qshot
 import qshot.config
-import qshot.gui.pages.page_config
 
 _projects_with_takes = [
 	'solan', 'solan2', 'solan3', 'knerten4', 'knerten5', 'kardemommeby',
@@ -155,7 +154,6 @@ class PageConfig(qshot.sdict):
 		if gridConfig:
 			self.gridConfig.update(gridConfig)
 
-		pcnf = qshot.gui.pages.page_config
 		self._setGridConfig('instaLoadThumbnails', self.is_subtab)
 		self._setGridConfig('enableDragXXX', self.page_type in grid_enableDrag)
 		self._setGridConfig('acceptDropXXX', self.page_type in grid_acceptDrop)

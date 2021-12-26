@@ -25,11 +25,11 @@ from qshot.qt.style.config.color import COLORCONFIG_STEP
 Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
 from qshot.lib.dicts import sdict
 import qshot.gui.menus
-import qshot.gui.pages.page_config
-import _stuff as _stuff
-import entity_page_gui
-import entity_grid
-import entity_grid_save_refactor
+
+from . import _stuff
+from . import page_config
+from . import entity_grid
+from . import entity_grid_save_refactor
 
 from qshot import loggers
 import qshot._timing as _timing
@@ -279,14 +279,13 @@ class EntityPage(object):
 		loggers.timing('Built', 'Init page %s' % self.page_type, tm)
 
 	def _setPageConfig(self, gridConfig, config_page, initialView, subTab, pageArguments):
-		self.config_page = qshot.gui.pages.page_config.PageConfig(
-			                                              owner = self,
-														  config_page_passed = config_page,
-														  subTab = subTab,
-														  gridConfig = gridConfig,
-														  config_global = self.config_global,
-														  config_overrides = self._config_overrides,
-														  pageArguments = pageArguments)
+		self.config_page = page_config.PageConfig(owner = self,
+		                                          config_page_passed = config_page,
+		                                          subTab = subTab,
+		                                          gridConfig = gridConfig,
+		                                          config_global = self.config_global,
+		                                          config_overrides = self._config_overrides,
+		                                          pageArguments = pageArguments)
 
 	def parent(self):
 		return self.widget.parent()
@@ -296,6 +295,7 @@ class EntityPage(object):
 
 	@qshot.catch_errors
 	def buildPage(self, subtabNameHack=False):
+		from . import entity_page_gui
 		guiClass = (self._config_overrides.get('classes',{}).get('gui')\
 		            or entity_page_gui.EntityPage_Gui)
 
@@ -396,7 +396,7 @@ class EntityPage(object):
 								caller='', destroyCache=True, blockSignals=False):
 		args = locals().copy(); args.pop('self')
 		updater = self.PANELS._mainGrid().gridUpdater
-		from qshot.gui.pages.entity_grid import GridInject
+		from .entity_grid import GridInject
 		isinstance(updater, GridInject) # navigation helper
 		updater.updateRows(**args)
 
@@ -770,7 +770,7 @@ class EntityPage(object):
 		Signalled from view (receivedDropShit);  Page.addImage()
 		Overidden by Gallery page to add images to gallery."""
 		self._log.debug('')
-		from qshot.gui.pages.qgrid_dragdrop import pageHandleDrop
+		from .qgrid_dragdrop import pageHandleDrop
 		pageHandleDrop(self, view, rowData, dropped)
 
 	#---------------------------------------------------------------------------
@@ -986,7 +986,7 @@ class EntityPage(object):
 		elif what == 'push_priority_to_tasks':
 			import qshot.api.task as api_task
 			api_task.push_priority_to_tasks(self._pageSelectedEntities())
-			from qshot.gui.pages.tabs.circlejerk import TABNAMES
+			from .tabs.circlejerk import TABNAMES
 			self.sub_tabs.tabs[TABNAMES.task].reloadShitHack()
 
 		elif what == 'push_priority_to_shots':

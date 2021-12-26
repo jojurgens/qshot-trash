@@ -13,7 +13,7 @@ from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.core
 import qshot.gui.readers as rd
-from entity_grid import PageGrid, GridInject
+from . import entity_grid
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
@@ -220,7 +220,7 @@ def _onTakeStatusChanged(self, rows, value):
 
 
 def PAGE_command_delegator(self, what, args):
-	isinstance(self.pageGrid, PageGrid)
+	isinstance(self.pageGrid, entity_grid.PageGrid)
 	if what==c.grSave_saveTask:
 		saveTask2018(self, args)
 
@@ -266,7 +266,7 @@ def PAGE_command_delegator(self, what, args):
 qshot._SPAGHETTI = 'save tasks need total refactor'
 def saveTask2018(self, args):
 	self._log.debug('Save task')
-	isinstance(self.pageGrid.gridUpdater, GridInject)
+	isinstance(self.pageGrid.gridUpdater, entity_grid.GridInject)
 	import qshot.api.task as api_task # lazy import
 	self.widget.setCursor(Qt.BusyCursor)
 	currentSelection = self.selectedEntities()

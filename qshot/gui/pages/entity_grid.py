@@ -6,13 +6,15 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 from qshot import loggers
-import qshot.qgrid.controller as qgrid_controller
-import entity_grid_load
+from qshot import qgrid
+
+from . import get_page_module
+from . import entity_grid_load
 
 C = qshot.constants
 
-class PageGrid(qgrid_controller.Controller):
-	# Class inherits from qgrid_controller.Controller, which serves NO purpose
+class PageGrid(qgrid.Controller):
+	# Class inherits from qgrid.Controller, which serves NO purpose
 	# at the moment. Just considering whether to combine the two
 	_log = loggers.getLogger(__name__+'.PageGrid')
 	_dataSavedSignal = QtCore.Signal(object)
@@ -62,25 +64,26 @@ class PageGrid(qgrid_controller.Controller):
 			if 'columns' in self.modules and callable(self.modules['columns']):
 				columnClass = self.modules['columns']
 			else:
-				module = qshot.core.get_page_module(self.page_type, self.projectname,
-				                                    'columns', modules=self.modules)
+				# for example: qshot/entities/shot/page/shot_columns.ColumnConfig
+				module = get_page_module(self.page_type, self.projectname,
+										 'columns', modules=self.modules)
 				columnClass = module.ColumnConfig
 
 			# this shit, man - classes is passing the module, not the class. Need to refactor
 			# FIXME: ColumnConfig should take argument `project`, not `projectname`
 			columnConfig = columnClass(project, self.gridConfig)
 
-		qgrid_controller.Controller.__init__(self, # super
-		                                     APPX = APPX,
-		                                     parent = self._parent_widget,
-		                                     classes = self.modules,
-		                                     columnConfig = columnConfig.columns,
-		                                     columnConfigVersion = getattr(columnConfig, 'COLUMNCONFIG_VERSION', None),
-		                                     #subtabNameHack = self._subtabNameHack,
-		                                     objectName2018 = objectName2018,
-		                                     logName = logName,
-		                                     addCustomColumns = addCustomColumns,
-		                                     **self.gridConfig)
+		qgrid.Controller.__init__(self, # super
+								  APPX = APPX,
+								  parent = self._parent_widget,
+								  classes = self.modules,
+								  columnConfig = columnConfig.columns,
+								  columnConfigVersion = getattr(columnConfig, 'COLUMNCONFIG_VERSION', None),
+								  #subtabNameHack = self._subtabNameHack,
+								  objectName2018 = objectName2018,
+								  logName = logName,
+								  addCustomColumns = addCustomColumns,
+								  **self.gridConfig)
 		self.signal_modelDataEdited.connect(lambda x: self._onDataChanged(**x))
 
 	def __repr__(self):

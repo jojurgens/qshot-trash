@@ -1,13 +1,13 @@
 import time
 import qshot
 from qshot import constants as c
+from qshot import loggers
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.widgets.stateful2 as stateful2
 from qshot.lib.debug import typecheck
-from qshot.gui.pages.entity_page import EntityPage
-import circlejerk
+from ..entity_page import EntityPage
+from . import circlejerk
 
-from qshot import loggers
 
 """
 How to name these things...
@@ -175,9 +175,10 @@ class PagePanel(stateful2.StatefulSplitter):
 			# goddamn hack - just import explicitely when using custom module locations
 			import qshot.entities.render.page.qube_frames_panel as page_module
 		else:
-			page_module = qshot.core.get_page_module(self._trf_pageType,
-			                                     self.trf_parentPageConfig['projectname'],
-			                                     'page')
+			from qshot.gui.pages import get_page_module
+			page_module = get_page_module(self._trf_pageType,
+										  self.trf_parentPageConfig['projectname'],
+										  'page')
 
 		args = self._pageArgs()
 

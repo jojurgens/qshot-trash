@@ -130,7 +130,8 @@ class Page(entity_page.EntityPage):
 			import qshot.entities.assetfile.page.assetfile_page as page
 		except AttributeError:
 			qshot.report_exception()
-			page = qshot.core.support.get_page_module('assetfile', self.projectname, 'page', None, None)
+			from  qshot.gui.pages import get_page_module
+			page = get_page_module('assetfile', self.projectname, 'page', None, None)
 
 		config_page = self.config_page
 		self._WIDGETNAMEX = config_page['objectName2018']

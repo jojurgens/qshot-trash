@@ -121,7 +121,8 @@ class Details(_shotform_base.Details):
 			import qshot.entities.shot.page.shot_page as page
 		except AttributeError:
 			qshot.report_exception()
-			page = qshot.core.support.get_page_module('shot', self.projectname, 'page', None, None)
+			from  qshot.gui.pages import get_page_module
+			page = get_page_module('shot', self.projectname, 'page', None, None)
 
 		args = dict(
 		        project       = self.config_page['project'],

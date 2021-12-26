@@ -15,6 +15,7 @@ import qshot.sql.helpers as sqh
 
 SPLASHSCREEN.showMessage('qshot.gui.pages.entity_page')
 tm = time.time()
+import qshot.gui.pages
 import qshot.gui.pages.entity_page as entity_page
 tm = _timing._time_load('entity_page', tm)
 import qshot.config as CONFIG
@@ -172,8 +173,7 @@ class PageManager(QtGui.QWidget):
 		    lambda what, p=page: self.signal_showDialog.emit(what, p))
 
 	def _get_module(self, entity_type, projectname):
-		import qshot
-		return qshot.core.get_page_module(entity_type, projectname, 'page')
+		return qshot.gui.pages.get_page_module(entity_type, projectname, 'page')
 
 	def _addPageTabThingy(self, pageSet, pageType, project, pageNumber, layout):
 		self._log.info('Add secondary tab (%s)' % pageType)
@@ -208,8 +208,7 @@ class PageManager(QtGui.QWidget):
 		if entity_type=='Overview':
 			import qshot.entities.project.page.overview as page_module
 		else:
-			import qshot.core
-			page_module = qshot.core.get_page_module(entity_type, project['code'], 'page')
+			page_module = qshot.gui.pages.get_page_module(entity_type, project['code'], 'page')
 
 		if page_module is None:
 			# Hmm.., Maybe user is trying to load some page that has been removed?

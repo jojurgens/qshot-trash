@@ -27,9 +27,11 @@ import qshot.qt.qtwidgets2 as qtw2
 import qshot.icons2 as qicons
 import qshot.gui.menus
 from qshot import loggers
-import qshot.gui.pages.entity_grid as entity_grid
-import qshot.gui.pages.page_layout as page_layout
-import entity_page
+
+from . import get_page_module
+from . import entity_grid as entity_grid
+from . import page_layout as page_layout
+from . import entity_page as entity_page
 
 _time_load = loggers._time_load
 
@@ -164,14 +166,14 @@ class PanelManager(object):
 
 	def _bottomPane(self):
 		widget = self._mainPage().GUI.sub_tabs
-		import qshot.gui.pages.tabs.tabwidget as mod
+		from .tabs import tabwidget as mod
 		isinstance(widget, mod.EntityTabWidget)
 		return widget
 	bottomPane = property(_bottomPane)
 
 	def _rightPane(self):
 		widget = self._mainPage().GUI.rightPane
-		import qshot.gui.pages.tabs.tabwidget as mod
+		from .tabs import tabwidget as mod
 		isinstance(widget, mod.EntityTabWidget)
 		return widget
 	rightPane = property(_rightPane)
@@ -838,7 +840,6 @@ class EntityPage_Gui(object):
 		if hasattr(self, 'PARENT_DETAILS_PAGE'):
 			return self.PARENT_DETAILS_PAGE.DADDY.detailsTabActive()
 		if self.hasMainTabs():
-			#import qshot.gui.pages.entity_page as entity_page
 			currentTab = self.currentMainTab(errors='strict')
 			return 'Details' in currentTab.__class__.__name__ # cheap
 		return False
@@ -883,10 +884,10 @@ class EntityPage_Gui(object):
 		if what=='entity_tabs':
 			# The main EntityTabWidget module may be overridden for some page types,
 			# for example projectfile_entity_tabs
-			module = qshot.core.get_page_module(self.page_type, self.projectname,
-			                                    what, default, modules)
+			module = get_page_module(self.page_type, self.projectname,
+			                                         what, default, modules)
 			if module is None:
-				import qshot.gui.pages.tabs as module
+				from . import tabs as module
 			return module
 
 		if what in self.config_page.classes:
@@ -896,7 +897,7 @@ class EntityPage_Gui(object):
 			warnings.warn('Capitalized class name')
 			return self.config_page.classes[what.capitalize()]
 
-		return qshot.core.get_page_module(self.page_type, self.projectname, what, default)
+		return get_page_module(self.page_type, self.projectname, what, default)
 
 	def _debug_info(self, detailed=True):
 		return self.page._debug_info(detailed)

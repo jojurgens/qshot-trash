@@ -2,8 +2,8 @@ from __future__ import print_function
 from qshot import Path
 from qshot import api
 import qshot.thumbnail
-import qshot.gui.pages.entity_page as entity_page
 from qshot.gui.main_config import _DRAGDROP_GLOBAL_PREFS_HACK
+from . import entity_page
 
 if 1:
 	def pageHandleDrop(self, view, receivingRow, dropped):
