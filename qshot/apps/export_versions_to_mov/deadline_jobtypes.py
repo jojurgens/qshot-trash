@@ -129,6 +129,7 @@ def execute_rvio_job(source, dest, audio, start, end, fps, codec='dnxhd', width=
 	import time
 	tm = time.time()
 	print(cmd)
+	dest.parent.mkdir()
 	try:
 		import subprocess
 		process = subprocess.Popen(cmd,
@@ -150,12 +151,12 @@ def execute_rvio_job(source, dest, audio, start, end, fps, codec='dnxhd', width=
 				print('    ' + line.rstrip())
 
 		#assert '100%' in result
-		assert dest.exists()
+		assert dest.exists() # 'N:/heltsuper/feature/movies/shots/render/q012.0/dnxhd/q012.0_s001.0_render_main-v001.mov, N:/heltsuper/feature/movies/shots/render/q012.0/dnxhd/q012.0_s002.0_render_main-v001.mov
 		if currdate:
 			assert dest.modified().datetime > currdate
 
 		print('Exported %s in %i seconds' % (dest.name, (time.time()-tm)))
-	except:
+	except Exception as err:
 		print('FITTE')
 		print(repr(err))
 		return False

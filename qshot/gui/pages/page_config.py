@@ -18,7 +18,7 @@ has_notes = ['Asset', 'Sequence', 'Shot', 'Take', 'Version',
 auto_load = ('Asset Computer Config Note Project PublishEvent Candidate'
 			 ' PublishFile Render Sequence Task User'
 			 ' Qa_activities Qa_hours TaskWork Work').split(' ')
-show_all_when_no_filters = ('Asset Computer SmUnitSetup SmLightSetup'
+show_all_when_no_filters = ('Asset Computer SmUnitSetup SmLightSetup Element'
 							' Qa_activities Qa_hours TaskWork Work').split(' ')
 page_without_filters = ['Sequence']
 

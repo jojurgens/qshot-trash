@@ -281,7 +281,7 @@ class ColumnConfig2(ColumnConfig):
 		self.settings = self.args = self._setColumnArgs()
 		self._columns_config = self.getColumnsData()
 		if self._insert_tasks_after_column:
-			# qshot specific; maybe this shouldnt be here
+			# qshot specific; maybe this shouldn't be here
 			self.insert_task_columns(insert_after=self._insert_tasks_after_column)
 		self.do_that_thing()
 		self.addExtraStuff()
@@ -321,6 +321,22 @@ class ColumnConfig2(ColumnConfig):
 
 
 class ColumnConfig3(ColumnConfig2):
+
+	def __init__(self, project, gridConfig):
+		self._refactoringStuff(project, gridConfig)
+
+		self.settings = self.args = self._setColumnArgs()
+		self._columns_config = self.getColumnsData()
+		if self._insert_tasks_after_column:
+			# qshot specific; maybe this shouldnt be here
+			self.insert_task_columns(insert_after=self._insert_tasks_after_column)
+		self.createColumnEntries()
+		#self.do_that_thing()
+		self.addExtraStuff()
+		self.setColumnColors()
+		self.setHeaderToolTips()
+
+
 	# More refactor fun
 	def createColumnEntries(self, auditing=True):
 		self.columns = []
@@ -385,8 +401,6 @@ class ColumnConfig3(ColumnConfig2):
 				raise ArithmeticError('Duplicate entries for column %s' % c[0]['code'])
 		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
 
-		self.setColumnColors()
-		self.setHeaderToolTips()
 
 	def _createEntry(self, code, name, datatype, editable, hidden,
 	                 defaultWidths, widthOverrides, **kwargs):

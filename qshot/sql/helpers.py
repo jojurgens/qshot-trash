@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-from __future__ import print_function as _print_function 
+from __future__ import print_function as _print_function
 
 __all__ = ['execute', 'replace_sessions', 'format_query', 'print_query',
            'setup_one_to_many', 'setup_many_to_many', 'equals_or_in']
@@ -213,14 +213,14 @@ def setup_many_to_many(First, Second,
 			  Column('Asset_id', Integer(), ForeignKey('Asset.id'), table=<x_Shot_Asset>),
 			  schema=None)
 	"""
-	from sqlalchemy import Table, Column, Integer, ForeignKey
-	from sqlalchemy.orm import relationship, backref
-	from qshot.sql.base import DeclarativeBase
-	##import qshot.sql.events as events
 
 	# todo: first_attr/second_attr arguments are confusing. second_attr is set on
 	# first table and vice versa
 	# todo 2021: Seriously, it needs to be fixed. Just wasted an hour on this
+
+	from sqlalchemy import Table, Column, Integer, ForeignKey
+	from sqlalchemy.orm import relationship, backref
+	from qshot.sql.base import DeclarativeBase
 
 	x = {}
 	##x['first_name']    = First if isinstance(First, str) else First.__tablename__

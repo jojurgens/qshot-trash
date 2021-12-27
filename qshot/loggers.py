@@ -439,7 +439,7 @@ import _qshot_bootstrap
 _SIMPLE_ARGS = _qshot_bootstrap.simple_argparse()
 
 if _SIMPLE_ARGS.get('loglevel'):
-	QSHOT_LOGGER.level = getattr(logging, _SIMPLE_ARGS['loglevel'].upper()) #py3
+	QSHOT_LOGGER.level = logging._levelNames[_SIMPLE_ARGS['loglevel'].upper()] #py3
 else:
 	QSHOT_LOGGER.level = _getDefaultLevel()
 

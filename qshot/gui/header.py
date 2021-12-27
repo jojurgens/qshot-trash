@@ -36,9 +36,9 @@ _OPTIONS = {
     'button_reload':     _extra_debug_buttons,
     'button_restart':    _extra_debug_buttons2,
     'button_save':       _extra_debug_buttons2,
-    'button_wing':       _extra_debug_buttons,
+    'button_wing':       qshot.DEBUGMODE,
     'button_debugMenu':  False,
-	'button_timing':     _extra_debug_buttons,
+	'button_timing':     qshot.DEBUGMODE,
 	'button_qlaunch':    True,
 	'button_help':       True,
     'note_count_thread': False
