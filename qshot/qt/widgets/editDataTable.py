@@ -10,7 +10,7 @@ from __future__ import print_function
 
 from qshot.qt import QtCore, QtGui
 from qshot import loggers
-__version__ = '0.0.1'
+__version__ = '0.0.2'
 #*******************************************************************
 #
 #*******************************************************************
@@ -233,14 +233,30 @@ class _RowDragTable(QtGui.QTableWidget):
 			self.blockSignals(False)
 
 
+
 class DataTableDialog(QtGui.QWidget):
 	finished = QtCore.Signal(object)
 	dataChangedStr  = QtCore.Signal(unicode)
 	dataChangedList = QtCore.Signal(list)
-	_debug = loggers.getLogger(__name__+'.DataTableDialog').debug
 
 	def __init__(self, parent, data=None):
 		super(DataTableDialog, self).__init__(parent)
+		self.mainLayout = QtGui.QHBoxLayout()
+		self.setLayout(self.mainLayout)
+		self.content = DataTableWidget(self, data)
+		self.content.finished.connect(self.finished)
+		self.content.dataChangedStr.connect(self.dataChangedStr)
+		self.content.dataChangedList.connect(self.dataChangedList)
+
+
+class DataTableWidget(QtGui.QWidget):
+	finished = QtCore.Signal(object)
+	dataChangedStr  = QtCore.Signal(unicode)
+	dataChangedList = QtCore.Signal(list)
+	_debug = loggers.getLogger(__name__+'.DataTableWidget').debug
+
+	def __init__(self, parent, data=None):
+		super(DataTableWidget, self).__init__(parent)
 		self._debug('')
 		self.build()
 		if data:
@@ -361,8 +377,6 @@ class DataTableDialog(QtGui.QWidget):
 		self.finished.emit(self.getData())
 		#self.close()
 
-
-
 #****************************************************************************
 def _demo():
 	import sys
@@ -372,7 +386,7 @@ def _demo():
 	words = words.split(u',')
 	from qshot.qt.darkscheme import applyScheme
 	qapp = QtGui.QApplication(sys.argv)
-	w = DataTableDialog(None, words)
+	w = DataTableWidget(None, words)
 	def callback(what, data):
 		print(what+':', data)
 	w.dataChangedStr.connect(lambda x: callback('dataChangedStr', x))

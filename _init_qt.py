@@ -213,12 +213,14 @@ def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='', apply
 			super(Splash, self).hideEvent(event)
 			self.__class__.VISIBLE = False
 
+	if filename.lower()[-3:] not in ('jpg', 'png'):
+		filename += '.jpg'
 	if qshot_deploy:
 		splashdir = qshot_deploy.SPLASHSCREENS + '/'
 	else:
 		splashdir = os.path.dirname(__file__) + '/splashscreens/'
-	if os.path.exists(splashdir+filename):
-		splash_pix = QtGui.QPixmap(splashdir+filename)
+	if os.path.exists(splashdir + filename):
+		splash_pix = QtGui.QPixmap(splashdir + filename)
 	else:
 		splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\splashscreens\\"+filename)
 

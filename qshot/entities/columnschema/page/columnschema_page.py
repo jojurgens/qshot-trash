@@ -188,10 +188,10 @@ class ColumnSchemaWindow(QtGui.QMainWindow):
 
 
 from qshot.gui.pages.tabs import tabpanel
-from qshot.qt.widgets.editDataTable import DataTableDialog
+from qshot.qt.widgets.editDataTable import DataTableWidget
 class EditTab(tabpanel.PagePanel):
 	def buildPanel(self):
-		self.content = DataTableDialog(self)
+		self.content = DataTableWidget(self)
 		self.addWidget(self.content)
 		self.content.HACKSHIT_EntityTabWidget_Page = self.HACKSHIT_EntityTabWidget_Page
 		self.content.HACKSHIT_EntityTabWidget = self.HACKSHIT_EntityTabWidget

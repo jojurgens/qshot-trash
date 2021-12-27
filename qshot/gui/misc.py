@@ -311,6 +311,14 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		               qicons.icons.colorwheel,
 					   tooltip = 'This doesnt work at all')
 
+		qth.makeAction(experimentsMenu, 'Dayu Widgets...',
+		               self.showDayuWidgets,
+		               qicons.Icon(r"C:\qvisten_pipeline\qshot\vendor\dayu_widgets\dayu_widgets\static\avatar.png").QIcon)
+
+		qth.makeAction(experimentsMenu, 'Apply Dayu Style',
+		               self.applyDayuStyle,
+		               qicons.Icon(r"C:\qvisten_pipeline\qshot\vendor\dayu_widgets\dayu_widgets\static\avatar.png").QIcon)
+
 	def _runCommand(self, popupText, func, *args):
 		if popupText:
 			self.signal_debugMenuCommand.emit('showPopupThing',
@@ -386,6 +394,19 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		import qshot.qt.style.config.editors as ed
 		self._colorEditor = ed.ColorEditor(self.mainWindow)
 		self._colorEditor.show()
+
+	def showDayuWidgets(self):
+		import qshot.qt.dayu_widgets
+		from examples import demo
+		from dayu_widgets import dayu_theme
+		self.demoWidget = demo.MDemo(self.mainWindow.centralWidget())
+		dayu_theme.apply(self.demoWidget)
+		self.demoWidget.show()
+
+	def applyDayuStyle(self):
+		import qshot.qt.dayu_widgets
+		from dayu_widgets import dayu_theme
+		dayu_theme.apply(self.mainWindow)
 
 	def createDatabaseError(self):
 		from qshot.sql.model import Shot
