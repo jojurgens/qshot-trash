@@ -48,8 +48,13 @@ from . import database
 _dbconf = database.DatabaseConfig()
 if not _dbconf._inited:
 	_dbconf.init()
-ELEMENTS = False#_dbconf.test_db or _dbconf.sqlite
+
+ELEMENTS = _dbconf.test_db or _dbconf.sqlite
 CONFIG2  = _dbconf.test_db or _dbconf.sqlite
+if ELEMENTS:
+	__all__.append('Element')
+if CONFIG2:
+	__all__.append('Config2')
 
 
 def commit(events=None):
@@ -68,7 +73,7 @@ class Project(_b.EntityBase, DeclarativeBase,
 	technique    = sq.Column(sq.String(32),     default='')
 	status       = sq.Column(sq.String(32),     default='')
 	description  = sq.Column(sq.Unicode(2000))
-	tag_str      = sq.Column(sq.Unicode(512),   default=u'')
+	tag_str      = sq.Column(sq.Unicode(512),   default=u'') # this should be named tagstr!
 	properties   = sq.Column(sq.Unicode(2048),  default=u'')
 	fm           = sq.Column(sq.Integer,        nullable=True, doc='ID of corresponding entry in FileNaker')
 
@@ -461,33 +466,6 @@ class Assetfile(_b.EntityBase, DeclarativeBase,
 			self.task = task[0] # multitask
 		return step
 
-if qshot._ELEMENTS:
-	class Element(_b.EntityBase, DeclarativeBase,
-				  _b.ProjectLink_mixin,
-				  _b.Thumbnail_mixin):
-		__tablename__ = 'Element'
-
-		name = sq.Column(sq.Unicode(256))
-
-		PISSETRYNE  = sq.Column(sq.Unicode(256), default=u'')
-		element_type= sq.Column(sq.Unicode(256), default=u'')
-		subtype     = sq.Column(sq.Unicode(2000), default=u'')
-		tagstr      = sq.Column(sq.Unicode(2000), default=u'')
-		status      = sq.Column(sq.String(16), default='')
-		description = sq.Column(sq.Text)
-		url         = sq.Column(sq.String(256),
-								   doc=('Link to web page.')) # defer
-
-		# code is absolute path to file; path_base is project relative
-		#path_root      = sq.Column(sq.Unicode(256))
-		path_base     = sq.Column(sq.String(256))
-		#master        = sq.Column(sq.Boolean)
-
-		source_in = sq.Column(sq.Integer)
-		source_out= sq.Column(sq.Integer)
-		head      = sq.Column(sq.Integer)
-		tail      = sq.Column(sq.Integer)
-
 # =============================================================================
 
 
@@ -540,7 +518,7 @@ if CONFIG2:
 		retired          = sq.Column(sq.Boolean,      default=False)
 		type             = sq.Column(sq.Unicode(64),  default=u'') #uc
 		username         = sq.Column(sq.Unicode(64),  default=u'') #uc
-		description      = sq.Column(sq.Unicode(9999),default=u'') #uc
+		description      = sq.Column(sq.Text, default=u'') #uc
 		#project_id  = sq.Column(sq.Integer, sq.ForeignKey(cap('Project.id')))
 		#project     = sq.orm.relationship(cap('Project'),
 		#                                  primaryjoin='Config.project_id==Project.id',
@@ -1889,6 +1867,81 @@ sqh.setup_many_to_many(PublishEvent, ProjectFile, print_=False,
 
 # =============================================================================
 
+
+if ELEMENTS:
+	"""
+	DROP TABLE `qshot4_dev`.`x_note_element`;
+	DROP TABLE `qshot4_dev`.`x_projectfile_element`;
+	DROP TABLE `qshot4_dev`.`x_scene_element`;
+	DROP TABLE `qshot4_dev`.`x_sequence_element`;
+	DROP TABLE `qshot4_dev`.`x_shot_element`;
+	DROP TABLE `qshot4_dev`.`x_asset_element`;
+	DROP TABLE `qshot4_dev`.`x_element_projectfile`;
+	DROP TABLE `qshot4_dev`.`x_element_publishevent`;
+	DROP TABLE `qshot4_dev`.`element`;
+	DROP TABLE `qshot4_dev`.`element`;
+	"""
+	class Element(_b.EntityBase, DeclarativeBase,
+				  _b.ProjectLink_mixin,
+				  _b.Thumbnail_mixin):
+		__tablename__ = 'Element'
+
+		name = sq.Column(sq.Unicode(256))
+		element_type = sq.Column(sq.Unicode(256))
+		subtype      = sq.Column(sq.Unicode(256))
+		status        = sq.Column(sq.String(32))
+		tagstr      = sq.Column(sq.Text)
+		description  = sq.Column(sq.Text)
+		media_type   = sq.Column(sq.Unicode(256)) # image, imagesequence, movie, whatev
+		software     = sq.Column(sq.Unicode(256)) # maya hodini whatev
+
+		# code is absolute path to file; path_base is project relative
+		# Is this path to folder or a specific file?
+		path_base     = sq.Column(sq.String(256))
+		path_main     = sq.Column(sq.String(256))
+		image         = sq.Column(sq.Boolean)
+		image_sequence= sq.Column(sq.Boolean)
+		movie         = sq.Column(sq.Boolean)
+		geometry      = sq.Column(sq.Boolean)
+		other         = sq.Column(sq.Boolean)
+
+		source_in     = sq.Column(sq.Integer)
+		source_out    = sq.Column(sq.Integer)
+		head          = sq.Column(sq.Integer)
+		tail          = sq.Column(sq.Integer)
+		poster_frame  = sq.Column(sq.Integer)
+
+
+		file_created  = sq.Column(sq.DateTime)
+		file_modified = sq.Column(sq.DateTime)
+		file_size     = sq.Column(sq.Integer)
+		file_size_pretty = sq.Column(sq.Float)
+
+##	Assetfile.element = sq.orm.relationship('Element',
+##											back_populates=qshot.constants.GALLERY_FILES,
+##											primaryjoin='Assetfile.element_id==Element.id',
+##											lazy=True)
+##	Assetfile.element_id = sq.Column(sq.Integer, sq.ForeignKey('Element.id'))
+##
+####	Task.element = sq.orm.relationship('Element',
+####									   back_populates='tasks',
+####									   primaryjoin='task.element_id==Element.id',
+####									   lazy=True)
+####	Task.element_id = sq.Column(sq.Integer, sq.ForeignKey('Element.id'))
+##
+	sqh.setup_one_to_many(Element,   Assetfile,  lazy='select',
+	                      many_attr='gallery_items', backref='gallery_items')
+	sqh.setup_one_to_many(Element,   Task,       lazy='select')
+	sqh.setup_many_to_many(Asset,    Element,    lazy='select')
+	sqh.setup_many_to_many(Sequence, Element,    lazy='select')
+	sqh.setup_many_to_many(Scene,    Element,    lazy='select')
+	sqh.setup_many_to_many(Shot,     Element,    lazy='select')
+	sqh.setup_many_to_many(Note,     Element,    lazy='select')
+	# innodb: !
+	sqh.setup_many_to_many(Element, ProjectFile, lazy='select', second_attr='project_files')
+	sqh.setup_many_to_many(Element, PublishEvent,lazy='select', second_attr='publish_events')
+
+
 class Renderjob(_b.EntityBase, DeclarativeBase,
               _b.Thumbnail_mixin):
 	__tablename__ = 'Renderjob'
@@ -2262,140 +2315,6 @@ for i in range(1, 32):
 	##column = sq.Column('sheet_day_%i_flag' % i, sq.Integer)
 	##setattr(Qa_hours, 'sheet_day_%i_flag' % i, column)
 del i, column
-
-
-
-if ELEMENTS:
-	class Element(_b.EntityBase, DeclarativeBase,
-				  _b.ProjectLink_mixin,
-				  _b.Thumbnail_mixin):
-		__tablename__ = 'Element'
-
-		name = sq.Column(sq.Unicode(256))
-
-		# code is absolute path to file; path_base is project relative
-		path_base     = sq.Column(sq.String(256))
-		#master        = sq.Column(sq.Boolean)
-
-		source_in = sq.Column(sq.Integer)
-		source_out= sq.Column(sq.Integer)
-		head      = sq.Column(sq.Integer)
-		tail      = sq.Column(sq.Integer)
-
-	Assetfile.element = sq.orm.relationship('Element',
-											back_populates=qshot.constants.GALLERY_FILES,
-											primaryjoin='Assetfile.element_id==Element.id',
-											lazy=True)
-	Assetfile.element_id = sq.Column(sq.Integer, sq.ForeignKey('Slate.id'))
-
-	Task.element = sq.orm.relationship('Element',
-									   back_populates='tasks',
-									   primaryjoin='task.element_id==Element.id',
-									   lazy=True)
-	Task.element_id = sq.Column(sq.Integer, sq.ForeignKey('Element.id'))
-
-	sqh.setup_many_to_many(Asset,    Element,    lazy='select')
-	sqh.setup_many_to_many(Sequence, Element,    lazy='select')
-	sqh.setup_many_to_many(Scene,    Element,    lazy='select')
-	sqh.setup_many_to_many(Shot,     Element,    lazy='select')
-	sqh.setup_many_to_many(Note,     Element,    lazy='select')
-	sqh.setup_many_to_many(PublishEvent,Element, lazy='select')
-
-
-if 0:
-	pass
-	# ProjectFile
-
-	"""
-	#link_type       = sq.Column(sq.Unicode(32))
-	#link_code       = sq.Column(sq.Unicode(256),
-    #                            info={'no_events': True},
-    #                            doc = ('Helper column - this uses actual entity names (at the time the'
-    #                                   'connection is made). Should not be used in production'))
-	#published       = sq.Column(sq.Boolean,default=False)
-	version         = sq.Column(sq.Integer)
-	#estep            = sq.Column(sq.String(256))
-	category        = sq.Column(sq.String(64))
-	tagstr          = sq.Column(sq.String(2048))
-	file_name       = sq.Column(sq.Unicode(256))
-	file_created    = sq.Column(sq.DateTime)
-	file_modified   = sq.Column(sq.DateTime)
-	file_exists     = sq.Column(sq.Boolean)
-	file_last_seen  = sq.Column(sq.DateTime)
-	file_size_bytes = sq.Column(sq.BigInteger) # long enough?
-	file_size_mb    = sq.Column(sq.Float, info={'no_events': True})
-	file_ext        = sq.Column(sq.String(16))
-	comments        = sq.Column(sq.String(9999))
-	data            = sq.Column(sq.PickleType, info={'no_events': True})
-	audit           = sq.Column(sq.String(256))
-
-	# children - Downstream PublishFile records ( ma > mb )
-	# parents - Upstream PublishFile records ( mb > ma )
-	children = sq.relationship('ProjectFile',
-                                secondary     = _prfile_2_prfile,
-                                primaryjoin   = (id == _prfile_2_prfile.c.parent_id),
-                                secondaryjoin = (id == _prfile_2_prfile.c.child_id),
-                                backref       = 'parents')
-
-
-	# Version
-
-	source_in = sq.Column(sq.Integer)
-	source_out= sq.Column(sq.Integer)
-	head      = sq.Column(sq.Integer)
-	tail      = sq.Column(sq.Integer)
-
-	# todo: why isnt't this unicode
-	name      = sq.Column(sq.VARCHAR(64))
-	shotname  = sq.Column(sq.VARCHAR(64), info={'no_events': True})
-	seqname   = sq.Column(sq.VARCHAR(64), info={'no_events': True})
-	step      = sq.Column(sq.String(16), default='')
-	version_number =sq.Column(sq.Integer, default=0)
-	master    = sq.Column(sq.Boolean, default=False, info={'no_events': True})
-	layer     = sq.Column(sq.String(64), default='')
-	status    = sq.Column(sq.String(16), default='')
-	current   = _DEFERRED(sq.Column(sq.Boolean))
-	length    = sq.Column(sq.Integer)
-	rotate    = sq.Column(sq.Integer)
-	#movie_path = sq.Column(sq.VARCHAR(320), info={'no_events': True}, default='') # same old thing
-
-	path_root = sq.Column(sq.VARCHAR(256))
-	path_base = sq.Column(sq.VARCHAR(256))
-	path_movie = sq.Column(sq.VARCHAR(256))
-	audio        = sq.Column(sq.String(128))
-	audio_offset = sq.Column(sq.Integer, nullable=True)
-
-	oldest    = sq.Column(sq.DateTime)
-	newest    = sq.Column(sq.DateTime)
-	size      = sq.Column(sq.Integer)# defer
-
-	# Tooo much of a good thing:
-	date_proxy   = sq.Column(sq.DateTime)
-	date_fullres = sq.Column(sq.DateTime)
-	date_dnxhd   = sq.Column(sq.DateTime)
-	date_h264    = sq.Column(sq.DateTime)
-	movie_date   = sq.Column(sq.DateTime)
-	has_proxy    = sq.Column(sq.Boolean)
-	has_fullres  = sq.Column(sq.Boolean)
-	has_dnxhd    = sq.Column(sq.Boolean)
-	has_h264     = sq.Column(sq.Boolean)
-	blast_version= sq.Column(sq.Integer)
-	movie_outdated = sq.Column(sq.Boolean)
-
-	#equal_length = _DEFERRED(sq.Column(sq.Boolean))
-	#overshoot    = _DEFERRED(sq.Column(sq.Boolean))
-
-	comment    = sq.Column(sq.VARCHAR(2048))
-	tagstr     = sq.Column(sq.Unicode(512), default=u'')
-	_filetypes      = sq.Column(sq.String(32),  info={'join':   ','})
-	#_id_passes      = sq.Column(sq.VARCHAR(512), info={'join':  ',', 'no_events': True})
-	_render_passes  = sq.Column(sq.VARCHAR(512), info={'join':  ',', 'no_events': True})
-	_errors         = sq.Column(sq.VARCHAR(512), info={'join': ';;', 'no_events': True})
-	_metadata       = sq.Column(sq.VARCHAR(6666), info={'no_events': True, 'eval': 'dict'})
-	missing_frameranges = sq.Column(sq.String(1000))
-	blast_version   = sq.Column(sq.Integer, default=0)
-	"""
-
 
 
 

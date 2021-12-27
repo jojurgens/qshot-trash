@@ -43,32 +43,29 @@ def _refreshSidebar_and_invalidateCache(what, project_id, view, value):
 def afterTagsChanged(view, value):
 	view.topLevelWidget().currentPage().sidebar.boxes['tags'].load()
 
-class ColumnConfig(qgrid_columns.ColumnConfig2):
-	_insert_tasks_after_column = 'shotcount'
+class ColumnConfig(qgrid_columns.ColumnConfig3):
+	_insert_tasks_after_column = 'tag_str'
 
 	def _stuffChanged(self, what, view, value):
 		_refreshSidebar_and_invalidateCache(what, self.project['id'], view, value)
 
 	def getColumnsData(self):
 		projectname, gridConfig = self.project['code'], self.gridConfig
-		SM = projectname in ('hakkebakke','solan3','kardemommeby')
-		#SHOW_SHOTCOUNT = SM and not gridConfig.get('subtabNameHack')
-		SHOW_SHOTCOUNT = False
-		SEQ_SHOT_STR = 'Seq' if projectname in ('elias','knutsen') else 'Shot'
 
-		PROPTS = self.gridConfig.get('ShotAssetPropertyPanel')
-
+		HIDE, SHOW = True, False
+		DBUG = qshot.DEBUGMODE
 		statusColumn = stepstatus_columns.StatusColumn(gridConfig=gridConfig)
 		columns = [
-			('hack',          '.',         'str',      False, {'width':15, 'hidden':True, 'private':True}),
-			('thumbnail',     '',          'thumbnail',False, {}),
-			('id',            '',          'id',       False, {'hidden': True}),
-			('projectname',   'Project',   'str',      False, {'wordwrap': True, 'hidden': projectname != 'All'}),
-		    entity_columns.AssetCodeColumn(),
-			('shortname',     'Short Name', 'str',      True,  {'hidden':not SM}),
+		    # code              name         datatype       edit      show     configs
+
+			('hack',            '.',         'str',         False,    HIDE,    {'width':15, 'private':True}),
+			('thumbnail',       '',          'thumbnail',   False,    SHOW,    {}),
+			('id',              '',          'id',          False,    DBUG,    {}),
+			('projectname',     'Project',   'str',         False,    HIDE,    {'wordwrap': True}),
+			('code',            '',          'str',         False,    SHOW,    {'wordwrap': True}),
 		    statusColumn,
 
-		    {'code': 'type',
+		    {'code': 'element_type',
 		     'editable': True,
 		     'cellDelegateClass': qgrid_delegates.CompleterDelegate,
 		     'html': True, 'wordwrap': True,
@@ -80,10 +77,10 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		        'listWidth': 80
 		     }
 		    },{'code': 'subtype',
-		       'nicename': 'SubType', 'editable': True,
+		       'nicename': 'SubType',
+			   'editable': True,
 		       'cellDelegateClass': qgrid_delegates.CompleterDelegate,
 		       'html': True, 'wordwrap': True,
-		       'hidden': projectname not in AssetInfo().get_projects_with_subtypes() or PROPTS,
 		       'cellDelegateArgs': {
 		           'listGetter': lambda *x: getAssetInfo('subtype', self.project['id']),
 		           'allow_custom': True,
@@ -92,76 +89,25 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		           'listWidth': 150
 		       }
 		    },
-			('description',   '',           'str',      True,  {'hidden': not SM}),
-			#('animatable',    '',           'str',      True,  {'hidden': not SM, 'private': not SM}),
-
+		    # code              name         datatype       edit      show     configs
+			('description',     '',         'str',          True,     SHOW,   {'wordwrap': True}),
 		    tagEditor.TagColumn1(),
 
-		    ('shot_info', SEQ_SHOT_STR+' Count/Length', 'str',    False, {'hidden': False, 'align':'right', 'private': not SHOW_SHOTCOUNT, 'dataSetter': self.dataSetter_shotCount}),
-			('screen_time',    SEQ_SHOT_STR+' Length',       'float',  True,  {'hidden': True,  'private': not SHOW_SHOTCOUNT, 'dataSetter': self.dataSetter_screenTime}),
-			('shotcount',      SEQ_SHOT_STR+' Count',        'int',    True,  {'hidden': True,  'private': not SHOW_SHOTCOUNT}),
-
-		    ##{'code': 'technique', 'editable': True, 'hidden': True,
-		    ## 'cellDelegateClass': qgrid_delegates.CompleterDelegate,
-		    ## 'cellDelegateArgs': {
-		    ##     #'listGetter': get_techniques,
-		    ##     'listGetter': lambda *x: getAssetInfo('technique', self.project['id']),
-		    ##     'allow_custom': True,
-		    ##     'whatsThisThing': 'Element Technique',
-		    ##     'after_delegate_setvalue': lambda *x: self._stuffChanged('technique', *x),
-		    ##     'listWidth': 300
-		    ##    },
-		    ##}
-		]
-
-		if PROPTS:
-			index = columns.index(statusColumn)
-			columns.insert(index, ('SHOT_NAMES',   'Shots',     'str',  False, {}))
-			columns.insert(index+1, (c.CUSTCOL_CLOTHSIM, 'ClothSim off', 'bool', True,  {}))
-			columns.insert(index+1, (c.CUSTCOL_SWORD, 'Sword off', 'bool', True,  {}))
-			columns.insert(index+1, (c.CUSTCOL_HANDS, 'Hands off', 'bool', True,  {}))
-
-		columns.extend([
-		    path_columns.AssetPathColumn(code = 'path_root',
+		    path_columns.AssetPathColumn(code = 'path_base',
 		                                 nicename = 'Root Folder',
 		                                 html = True,
 		                                 cellContextMenu = path_columns.AssetPathMenu,
-		                                 hidden = True,
-										 editable=True,
-		                                 columnGroup = 'Files'),
-		    path_columns.AssetPathColumn(code = 'path_ref',
-		                                 nicename = 'Master File',
-		                                 html = True,
-		                                 cellContextMenu = path_columns.AssetPathMenu,
-										 editable=True,
-		                                 hidden = True,
-		                                 columnGroup = 'Files'),
-			##('_path_meta',      'Path Metadata', 'str',    True,  {'wordwrap': True,
-		    ##                                                       'html':True,
-		    ##                                                       'hidden': True,
-		    ##                                                       'includeInExport': False,
-		    ##                                                       'columnGroup': 'Files'
-		    ##                                                       }),
-            ##
-		    path_columns.AssetPathColumn2(code = 'path',
-		                                  html = True,
-		                                  cellContextMenu = path_columns.AssetPathMenu2,
-		                                  hidden = PROPTS,
-		                                  editable = False,
-		                                  copyText = True,
-		                                  width = 200,
-		                                  columnGroup = 'Files'),
+		                                 hidden = False,
+										 editable=True),
 
-			('root_exists',   'AssetDir Exists',       'int',  True,  {'hidden': True, 'columnGroup': 'Files'}),
-			('root_default',  'AssetDir Default',      'int',  True,  {'hidden': True, 'private': not qshot.DEV, 'columnGroup': 'Files'}),
-			('rig_exists',    'Rig Exists',            'int',  True,  {'hidden': True, 'columnGroup': 'Files'}),
-			('rig_default',   'Rig Default',           'int',  True,  {'hidden': True, 'private': not qshot.DEV, 'columnGroup': 'Files'}),
-
-			('url',           'Url',    'str',        True,  {'wordwrap': True,
-		                                                    'html':True,
-		                                                    'hidden':False}),
-			#('default_sort',  '',          'str',        False, {'wordwrap': True, 'hidden': not IS_DEV}),
-		])
+		    # code              name         datatype       edit      show     configs
+			('image',           '',         'bool',         True,     SHOW,    {}),
+			('image_sequence',  '',         'bool',         True,     SHOW,    {}),
+			('movie',           '',         'bool',         True,     SHOW,    {}),
+			('geometry',        '',         'bool',         True,     SHOW,    {}),
+			('other',           '',         'bool',         True,     SHOW,    {}),
+			('url',           'Url',         'str',         True,     SHOW,    {'wordwrap': True, 'html':True}),
+			]
 		return columns
 
 	def getSettingsData(self):
@@ -265,7 +211,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		return {
 		    'value': frames,
 		    'sort': frames,
-		    'display': rowData.get('shot_info','')}
+		    'display': rowData.get('shotcount_text','')}
 
 	def _serializePathMeta(self, rowData):
 		values = self.dataSetter(None, None, None, rowData)
