@@ -14,7 +14,7 @@ ttime = delegates_filmstrip.ttime
 import qshot.icons2 as _qicons
 TRANSPARENT = _qicons.gui.windows7_maximize
 
-class HtmlBoxDelegate(delegates_filmstrip_load.ThumbnailBaseClass):
+class HtmlBoxDelegate(delegates_filmstrip.FilmStripDelegate):
 
 	FISKEFEST = False
 	_DELEGATE_DRAW_GRID = False
@@ -80,7 +80,7 @@ class HtmlBoxDelegate(delegates_filmstrip_load.ThumbnailBaseClass):
 	def paint(self, painter, option, index):
 		#item, colConfig, rowSourceData, filmstrip, thumbnail = _getData(self, index)
 		itemX, colConfigX, rowDataX, cellDataX, filmstrip, thumbnail \
-		    = delegates_filmstrip._getData(self, index)
+		    = self._getData(index)
 		if itemX is None:
 			#This happened with ClickTest in Maya.
 			# Can't remember to have seen it elsewhere
@@ -99,9 +99,9 @@ class HtmlBoxDelegate(delegates_filmstrip_load.ThumbnailBaseClass):
 		# Do paint
 		if not thumbnail:
 			thumbnail = self._transparentThumbnail
-		delegates_filmstrip._paintFilmStrip(self, painter, option, index,
-	                                        itemX, colConfigX, rowDataX, cellDataX,
-	                                        filmstrip, thumbnail)
+		self._paintFilmStrip(painter, option, index,
+							 itemX, colConfigX, rowDataX, cellDataX,
+							 filmstrip, thumbnail)
 
 		self._TIMING['total+paint'] += ttime()-tm_total
 		self._TIMING['paint'] += ttime()-tm_paint

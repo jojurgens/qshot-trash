@@ -31,6 +31,7 @@ if qshot._timing.OPTIONS['FilmStripDelegate-newTiming']:
 else:
 	TNEW = None
 
+
 class FilmStripDelegate(ThumbnailBaseClass):
 	_guiType = 'QStyledItemDelegate'
 
@@ -39,7 +40,7 @@ class FilmStripDelegate(ThumbnailBaseClass):
 			tm = ttime()
 			tm_entry = TNEW['tt_PAINT_TOTAL']
 
-		itemX, colConfigX, rowDataX, cellDataX, filmstrip, thumbnail = _getData(self, index)
+		itemX, colConfigX, rowDataX, cellDataX, filmstrip, thumbnail = self._getData(index)
 		if itemX.isGroupingRow:
 			return self.paintGroupRow(painter, option, index)
 
@@ -48,7 +49,7 @@ class FilmStripDelegate(ThumbnailBaseClass):
 		painter.fillRect(option.rect, backgroundColor)
 
 		# draw image etc
-		_paintFilmStrip(self, painter, option, index,
+		self._paintFilmStrip(painter, option, index,
 		                itemX, colConfigX, rowDataX, cellDataX, filmstrip, thumbnail)
 		self.drawGrid(painter, option, index, colConfigX,
 		              drawTopGridLine=False, drawBottomLine=True)
@@ -65,23 +66,6 @@ class FilmStripDelegate(ThumbnailBaseClass):
 	def createEditor(self, parent, option, index):
 		# BaseDelegate's createEditor isn't called by PySide for some reason
 		pass
-
-
-class __METHODS:
-	pass
-
-
-
-
-if 1:
-	# The remaining are NOT methods on the class yet. Long Story!
-
-	def do_timing_stuff(key, tm):
-		if TNEW:
-			TNEW[key][0] += 1
-			TNEW[key][1] += ttime() - tm
-
-	def __PAINT(): pass
 
 	def _paintFilmStrip(self, painter, option, index,
 	                    itemX, colConfigX, rowDataX, cellDataX, filmstrip, thumbnail,
@@ -108,7 +92,7 @@ if 1:
 			Figure out scale and offset amount of filmstrip in order to show the
 			correct frame, then return that frame as a QImage/QPixMap."""
 			pixmap, scaleFactor, thumbOrigHeight, thumbOrigWidth, filmstripDebug = \
-			    _getFilmStripFrame(self, RECT, filmstrip)
+			    self._getFilmStripFrame(RECT, filmstrip)
 			#if CINEMASCOPE_HACK:
 			#	thumbOrigHeight = 135
 			#	scaleFactor = 2.39
@@ -122,7 +106,7 @@ if 1:
 
 		elif is_thumbnail:
 			pixmap, scaleFactor, thumbOrigWidth, thumbOrigHeight =\
-			    _get_thumbnail_ShizeSHIT(self, index, RECT, thumbnail)
+			    self._get_thumbnail_ShizeSHIT(index, RECT, thumbnail)
 		else:
 			pixmap = None
 			return
@@ -137,7 +121,7 @@ if 1:
 		if parentIsWidget:
 			borderX2, borderY, borderX1 = 0,0,0
 		else:
-			borderX2, borderY, borderX1 = _getBorders(self, VIEW_TYPE, rectWidth)
+			borderX2, borderY, borderX1 = self._getBorders(VIEW_TYPE, rectWidth)
 		rectWidth = rectWidth - borderX1##-borderX2
 
 		if VIEW_TYPE=='cardView':
@@ -182,9 +166,9 @@ if 1:
 				pixmap = _scaleThumbnail(pixmap, option.rect.width(), option.rect.height(),
 					                     thumbOrigWidth, thumbOrigHeight)
 			else:
-				pixmap = _scalePixmap(pixmap, thumbnail, is_thumbnail, origFactor, finalFactor,
-					                  scaleFactor, thumbOrigWidth, rectWidth, imageHeight,
-					                  thumbOrigHeight)
+				pixmap = self._scalePixmap(pixmap, thumbnail, is_thumbnail, origFactor, finalFactor,
+				                           scaleFactor, thumbOrigWidth, rectWidth, imageHeight,
+				                           thumbOrigHeight)
 				##if CINEMASCOPE_HACK and is_filmstrip:
 				##	print(pixmap.size())
 
@@ -246,19 +230,19 @@ if 1:
 				T['_paintFilmStrip-E'] = ttime()
 
 		if is_filmstrip and self._globalGridOptions2018['show_filmstrip_overlay']:
-			_drawFilmstripDebugOverlay(self, painter, x, y, locals().copy())
+			self,_drawFilmstripDebugOverlay(painter, x, y, locals().copy())
 
 		# temp inline hack - show overlay icon
 		if rowDataX.get('entity_type')==qshot.constants.GALLERY and VIEW_TYPE=='boxView':
-			_paintGalleryIcons(self, index, rowDataX, painter, w, x, y, borderX1, borderY)
+			self._paintGalleryIcons(index, rowDataX, painter, w, x, y, borderX1, borderY)
 
 		if showQuicktimeIcon:
-			_paintQuicktimeIcon(self, painter, w, x, y, borderX1, borderY)
+			self._paintQuicktimeIcon(painter, w, x, y, borderX1, borderY)
 
-		if VIEW_TYPE=='boxView' and _paintWhat(self, 'text', w):
-			_thumbBox_paintText(self, painter, option, index,
-			                    imageHeight, borderX1, borderX2,
-			                    rowDataX)
+		if VIEW_TYPE=='boxView' and self._paintWhat('text', w):
+			self._thumbBox_paintText(painter, option, index,
+			                         imageHeight, borderX1, borderX2,
+			                         rowDataX)
 		elif VIEW_TYPE=='cardView':
 			textWidth = clipRect.width() - imageRect.width() - 10
 			doc, HTML = self._getCardHtml(textWidth, rowDataX, doc=None)
@@ -323,7 +307,9 @@ if 1:
 			        thumbnailData['filmstrip'], thumbnailData['thumbnail'])
 
 
-	def _scalePixmap(pixmap, thumbnail, is_thumbnail, origFactor, finalFactor, scaleFactor,
+	# _scalePixmap, _scaleThumbnail and _get_thumbnail_ShizeSHIT seem to be quite similar
+	# I really can't remember which is which and what is needed when
+	def _scalePixmap(self, pixmap, thumbnail, is_thumbnail, origFactor, finalFactor, scaleFactor,
 		             thumbOrigWidth, rectWidth, imageHeight, thumbOrigHeight): # HtmlBox
 		if TNEW:
 			tm = ttime()
@@ -339,17 +325,16 @@ if 1:
 				# down to target size. This gives better quality, but is twice as slow
 				# Huh - why scale up to 12? Must be a typo
 				pixmap = pixmap.scaled(thumbOrigWidth*12, imageHeight*2)\
-				    .scaled(int(thumbOrigWidth/scaleFactor), imageHeight,
-				            *THUMBNAIL_CONFIG['quality'])
+				               .scaled(int(thumbOrigWidth/scaleFactor), imageHeight,
+				                       *THUMBNAIL_CONFIG['quality'])
 		elif thumbnail:
-			pixmap = _scaleThumbnail(pixmap, rectWidth, imageHeight,
-			                         thumbOrigWidth, thumbOrigHeight)
+			pixmap = self._scaleThumbnail(pixmap, rectWidth, imageHeight,
+			                              thumbOrigWidth, thumbOrigHeight)
 		if TNEW:
 			do_timing_stuff('tt_scalePixmap', tm)
 		return pixmap
 
-
-	def _scaleThumbnail(pixmap, rectWidth, imageHeight, thumbOrigWidth, thumbOrigHeight): # HtmlBox
+	def _scaleThumbnail(self, pixmap, rectWidth, imageHeight, thumbOrigWidth, thumbOrigHeight): # HtmlBox
 		# This will print 'QPixmap::scaled: Pixmap is a null pixmap' if file missing
 		if TNEW:
 			tm = ttime()
@@ -370,7 +355,6 @@ if 1:
 		if TNEW:
 			do_timing_stuff('tt_scaleThumbnail', tm)
 		return pixmap
-
 
 	def _getFilmStripFrame(self, RECT, filmstrip): # HtmlBox
 		"""
@@ -397,7 +381,7 @@ if 1:
 		# TODO 2014-10-20: HANDLE MISSING IMGS HERE - SCALEFACTOR IS NONE
 		# fixme 2018-01-07: Combine _getFilmStripFrame/_getFilmstripCropScale?
 		crop, scaleFactor, filmstripDebug =\
-		    _getFilmstripCropScale(self, RECT, filmstrip, pixmap)
+		    self._getFilmstripCropScale(RECT, filmstrip, pixmap)
 
 		if scaleFactor is None:
 			# Appearantly no filmstrip of given size exists?
@@ -419,9 +403,9 @@ if 1:
 		if TNEW:
 			tm = ttime()
 		try:
-			thumbOrigWidth, thumbOrigHeight = _getSizeFromThumbnailEntity(self, RECT, thumbnail)
+			thumbOrigWidth, thumbOrigHeight = self._getSizeFromThumbnailEntity(RECT, thumbnail)
 		except:
-			thumbOrigWidth, thumbOrigHeight = _getSizeFromThumbnailEntity(self, RECT, thumbnail)
+			thumbOrigWidth, thumbOrigHeight = self._getSizeFromThumbnailEntity(RECT, thumbnail)
 
 		# end of thumbnail size getting
 		thumbnail_path = thumbnail['path']
@@ -441,7 +425,6 @@ if 1:
 
 		#imageHeight = thumbOrigHeight / scaleFactor
 		return pixmap, scaleFactor, thumbOrigWidth, thumbOrigHeight
-
 
 	def _getSizeFromThumbnailEntity(self, RECT, thumbnail): # HtmlBox
 		currentWidth = RECT.width() # - offset if thumbbox
@@ -504,7 +487,7 @@ if 1:
 		""" Decide border (how much space around thumbnail in cell). This varies
 		depending on whether this is grid, box or card view"""
 		if VIEW_TYPE=='boxView':
-			if _paintWhat(self, 'boxBorder', rectWidth):
+			if self._paintWhat('boxBorder', rectWidth):
 				borderX1,borderX2,borderY = 5,5,5
 			else:
 				borderX1,borderX2,borderY = 0,0,0
@@ -515,7 +498,7 @@ if 1:
 		return borderX2, borderY, borderX1
 
 	def _paintGalleryIcons(self, index, data, painter, w, x, y, borderX1, borderY): # HtmlBox ONLY
-		if not _paintWhat(self, 'galleryIcon', w):
+		if not self._paintWhat('galleryIcon', w):
 			return
 		cardView = self.parent().CONTROLLER.viewManager.currentViewType=='cardView'
 
@@ -623,7 +606,6 @@ if 1:
 	"""
 
 	def _paintQuicktimeIcon(self, painter, w, x, y, borderX1, borderY):
-
 		pixmap = qicons.apps.quicktime.getQPixmap()
 		iconRect = QtCore.QRect(x + w - 25,
 		                        y + 5,
@@ -669,7 +651,7 @@ if 1:
 		del(filmstrip, deprecated_pixmap_arg, self, stupidArgumentWeDontNeed)
 		return crop, scaleFactor, locals()
 
-
+	"""
 	def __paintImage(self, painter, option, index, cell, pth=''): # not in use - overlaps with delegates.ImageDelegate
 		if not pth:
 			if isinstance(cell.value, basestring):
@@ -706,7 +688,7 @@ if 1:
 			       self._delegatesSharedConfig['delegateRowHeight'], pth)
 
 		self.drawGrid(painter, option, index, cell._columnConfig)
-
+	"""
 
 	def _drawFilmstripDebugOverlay(self, painter, x, y, kw):
 		font = QtGui.QFont('courier')
@@ -734,7 +716,6 @@ if 1:
 			debug_text = '\n'.join(debug_text)
 			painter.drawText(QtCore.QRect(x + 3, y + 3, 666, 666),
 				             Qt.AlignLeft|Qt.AlignTop, debug_text)
-
 
 	def _thumbBox_paintText(self, painter, option, index, imageHeight,
 	                        borderX1, borderX2, rowDataX): # HtmlBox
@@ -764,18 +745,24 @@ if 1:
 		                 Qt.AlignCenter | Qt.AlignBottom,
 		                 text)
 
-def _paintWhat(self, what, width):
-	MINIMUM_WIDTH = 100
-	if all([what == 'galleryIcon',
-	        self.viewType == 'boxView',
-	        width < MINIMUM_WIDTH]):
-		return False
-	if all([what == 'boxBorder',
-	        self.viewType == 'boxView',
-	        width < MINIMUM_WIDTH]):
-		return False
-	if all([what == 'text',
-	        self.viewType == 'boxView',
-	        width < MINIMUM_WIDTH]):
-		return False
-	return True
+	def _paintWhat(self, what, width):
+		MINIMUM_WIDTH = 100
+		if all([what == 'galleryIcon',
+	            self.viewType == 'boxView',
+	            width < MINIMUM_WIDTH]):
+			return False
+		if all([what == 'boxBorder',
+	            self.viewType == 'boxView',
+	            width < MINIMUM_WIDTH]):
+			return False
+		if all([what == 'text',
+	            self.viewType == 'boxView',
+	            width < MINIMUM_WIDTH]):
+			return False
+		return True
+
+
+def do_timing_stuff(key, tm):
+	if TNEW:
+		TNEW[key][0] += 1
+		TNEW[key][1] += ttime() - tm

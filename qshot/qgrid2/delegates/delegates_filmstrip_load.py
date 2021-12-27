@@ -2,7 +2,7 @@ from __future__ import print_function, absolute_import
 
 import os, time
 from datetime import datetime
-datetime.strptime('20110101','%Y%m%d') # https://stackoverflow.com/questions/16309650/python-importerror-for-strptime-in-spyder-for-windows-7
+ttime = time.time
 
 import qshot
 from qshot import loggers as loggers, Path, STORAGE
@@ -304,3 +304,10 @@ class ThumbnailBaseClass(BaseDelegate):
 		if TNEW:
 			do_timing_stuff('tt_getPixmap', tm)
 		return img
+
+
+
+def do_timing_stuff(key, tm):
+	if TNEW:
+		TNEW[key][0] += 1
+		TNEW[key][1] += ttime() - tm
