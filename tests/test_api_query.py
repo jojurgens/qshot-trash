@@ -10,6 +10,7 @@ import qshot.api
 import qshot.sql.model_sqlite as m
 import qshot.api as api
 import qshot.api.query_condition as query_condition
+import qshot.api.query_helpers as query_helpers
 
 from qshot.lib.helpers import assert_raises, run_test
 _setup_testdata.create_current_user()
@@ -114,10 +115,110 @@ class Test_ManyToOne(unittest.TestCase):
 ## 'is',
 ## [{'code': u'q012.0', 'entity_type': 'Sequence', 'id': 2615}])
 
+class Test_OrderBy(unittest.TestCase):
+	_xx = api.query.QuerySet.order_by
+	def setUp(self):
+		self.project = m.Project('prj')
+		m.Shot('s4', title='123', project=self.project)
+		m.Shot('s1', title='eg',  project=self.project)
+		m.Shot('s3', title='abc', project=self.project)
+		m.Shot('s5', title='012', project=self.project)
+		m.Shot('s6', title='ABC', project=self.project)
+		m.Shot('s2', title='ABC', project=self.project)
+		self.project.add_to_session(True)
+
+	def test_default_sort(self):
+		shots = api.find('Shot', project_id=self.project.id)
+		assert [s.code for s in shots] == ['s1', 's2', 's3', 's4', 's5', 's6']
+
+	def test_order_by(self):
+		shots = api.find('Shot', project_id=self.project.id,
+						 order_by='title')
+		assert [s.code for s in shots] == ['s5', 's4', 's6', 's2', 's3', 's1']
+
+		shots2 = api.find('Shot', project_id=self.project.id,
+						 order_by=('title',))
+		assert [s.code for s in shots2] == ['s5', 's4', 's6', 's2', 's3', 's1']
+
+		shots3 = api.find('Shot', project_id=self.project.id,
+						 order_by=('title','id'))
+		assert [s.code for s in shots3] == ['s5', 's4', 's6', 's2', 's3', 's1']
+
+		shots4 = api.find('Shot', project_id=self.project.id,
+						 order_by=('title','code'))
+		assert [s.code for s in shots4] == ['s5', 's4',
+											's2', 's6',  # !d
+											's3', 's1']
+
+	def test_order_by_asc_desc(self):
+		shots1 = api.find('Shot', project_id=self.project.id,
+						 order_by=('title','asc'))
+		assert [s.code  for s in shots1] == ['s5', 's4', 's6', 's2', 's3', 's1']
+		assert [s.title for s in shots1] == ['012', '123', 'ABC', 'ABC', 'abc', 'eg']
+		assert 'ORDER BY `Shot`.title ASC' in shots1._queryset.format_query()
+
+		shots2 = api.find('Shot', project_id=self.project.id,
+						 order_by=('title','desc'))
+		print([str(s.title) for s in shots2])
+		assert [s.title for s in shots2] == ['eg', 'abc', 'ABC', 'ABC', '123', '012']
+		assert [s.code for s in shots2] == ['s1', 's3', 's6', 's2', 's4', 's5']
+		assert 'ORDER BY `Shot`.title DESC' in shots2._queryset.format_query()
+
+		shots3 = api.find('Shot', project_id=self.project.id,
+						 order_by=(('title','desc'), 'code'))
+		assert [s.code for s in shots3] == ['s1', 's3', 's2', 's6', 's4', 's5']
+		assert shots3._queryset.format_query().endswith('ORDER BY `Shot`.title DESC, `Shot`.code')
+
+		shots4 = api.find('Shot', project_id=self.project.id,
+						 order_by=(('title','desc'), ('code', 'desc')))
+		assert [s.title for s in shots4] == ['eg', 'abc', 'ABC', 'ABC', '123', '012']
+		assert [s.code  for s in shots4] == ['s1', 's3',  's6', 's2', 's4', 's5']
+		assert shots4._queryset.format_query().endswith('ORDER BY `Shot`.title DESC, `Shot`.code DESC')
+
+	def test_instrumented_attributes(self):
+		api.query.QuerySet.order_by
+		from qshot.lib.qdebug import wing
+		wing()
+		shots1 = api.find('Shot', project_id=self.project.id,
+						 order_by=m.Shot.title)
+		assert [s.code  for s in shots1] == ['s5', 's4', 's6', 's2', 's3', 's1']
+
+		shots2a = api.find('Shot', project_id=self.project.id,
+						 order_by=(m.Shot.title, 'desc'))
+		assert [s.code for s in shots2a] == ['s1', 's3', 's6', 's2', 's4', 's5']
+
+		shots2b = api.find('Shot', project_id=self.project.id,
+						 order_by=(m.Shot.title.desc()))
+		assert [s.code for s in shots2b] == ['s1', 's3', 's6', 's2', 's4', 's5']
+
+
+		shots3 = api.find('Shot', project_id=self.project.id,
+						 order_by=(m.Shot.title.desc(), 'code'))
+		assert [s.code for s in shots3] == ['s1', 's3', 's2', 's6', 's4', 's5']
+
+		shots4 = api.find('Shot', project_id=self.project.id,
+						 order_by=(m.Shot.title.desc(), m.Shot.code.desc()))
+		assert [s.title for s in shots4] == ['eg', 'abc', 'ABC', 'ABC', '123', '012']
+		assert [s.code  for s in shots4] == ['s1', 's3',  's6', 's2', 's4', 's5']
+		assert shots4._queryset.format_query().endswith('ORDER BY `Shot`.title DESC, `Shot`.code DESC')
+
+	def test_stupid_input(self):
+		# stupid input:
+		assert_raises(qshot.exc.FilterError, api.find,
+					  'Shot', project_id=self.project.id,
+					  order_by=(m.Shot.title.desc(), 'asc'))
+
+		assert_raises(qshot.exc.FilterError, api.find,
+					  'Shot', project_id=self.project.id,
+					  order_by=('', None, 'title'))
+
 
 def run():
-	run_test(Test_ManyToOne)
-	run_test(test_Api_Query)
+	run_test(Test_OrderBy)
+##	run_test(Test_ManyToOne)
+##	run_test(test_Api_Query)
 
 if __name__=='__main__':
+	from qshot.lib.qdebug import wing
+	wing()
 	run()

@@ -6,23 +6,22 @@ import datetime as dt
 from datetime import date, timedelta
 from copy import deepcopy
 
+import sqlalchemy
 import qshot
-from qshot import constants as c
-from qshot.core.exceptions import ArgumentError
-
+from qshot import ArgumentError, constants as c
+from qshot import loggers
+from qshot.config.debug2 import PRINT_CALLS
 import qshot.lib.helpers as h
 import qshot.sql.helpers as sqh
 import qshot.sql.model as m
 from qshot.sql.model import AND, OR, NOT
 from qshot.sql.schema import SCHEMA
-import _base as api_base
-import query_debug
-import scratch as api_scratch
 from qshot.sql.session import SESSION
 from qshot.config import default_projects as _default_projects
-
-from qshot.config.debug2 import PRINT_CALLS
-from qshot import loggers
+from . import _base as api_base
+from . import query_debug
+from . import scratch as api_scratch
+from . import query_helpers
 log = loggers.getLogger(__name__)
 
 from qsix import *
@@ -239,11 +238,14 @@ class QuerySet(object):
 			log.debug('Add qq_group_by to query')
 			self.group_by(*qq_group_by)
 
-		if order_by: # this should be in Base.query()
+		if isinstance(order_by, sqlalchemy.sql.elements.UnaryExpression):
+			self.order_by(order_by)
+		elif order_by: # this should be in Base.query()
 			log.debug('Add order_by to query')
 			if not isinstance(order_by, (list, tuple)):
 				order_by = [order_by]
 			self.order_by(*order_by)
+
 		elif hasattr(CLS, 'code'):
 			self.order_by(CLS.code)
 
@@ -260,32 +262,66 @@ class QuerySet(object):
 	def group_by(self, *criterion):
 		"""apply one or more GROUP BY criterion to the query and return
 		the newly resulting :class:`.Query`"""
-		# todo: Resolve columns
-		self.query = self.query.group_by(*criterion)
+		self.query = self.query.group_by(*criterion) # todo: Resolve columns
 		return self
 
 	def order_by(self, *columns):
-		#query_debug.RAISE_DEBUG('order_by')
+		"""
+		Add an ``ORDER BY`` clause to the query.
+
+		``columns`` may be a list of
+		``InstrumentedAttribute`` instances - eg ``[table.column1,
+		table.column2.asc()]``, column names or tuples of column names and sort
+		direction.
+
+		TEST THIS: Any of the following arguments are valid: ::
+
+		   .order_by('code', 'asc')
+		   .order_by('seqname', 'shotname')
+		   .order_by(('seqname', 'asc'), 'shotname')
+		   .order_by((Version.seqname, 'asc'), 'shotname')
+		   .order_by((Version.seqname.asc(), ('shotname', 'desc')
+		"""
+		instrumented_attributes = query_helpers.order_by(self.table, *columns)
+		self.query = self.query.order_by(*instrumented_attributes)
+		return self
+
+		from sqlalchemy.sql.elements import UnaryExpression
+		from sqlalchemy.orm.attributes import InstrumentedAttribute
 		cols = []
-		for c in columns:
-			if isinstance(c, (list, tuple)):
-				c = list(c)
-				assert len(c)==2
+		if (isinstance(columns, (list, tuple))
+			and len(columns)==2
+			and isinstance(columns[1], basestring)
+			and columns[1].lower() in ('asc', 'desc')):
+			columns = [columns]
 
-				if isinstance(c[0], str):
-					col = getattr(self.table, c[0])
-				else:
-					col = c[0]
-
-				if c[1].lower().startswith('asc'):
-					col = col.asc()
-				elif c[1].lower().startswith('desc'):
-					col = col.desc()
-				else:
-					raise ArgumentError("Second value in `order_by` entry must be 'asc' or 'desc'")
-				cols.append(col)
+		for entry in columns:
+			if isinstance(entry, (list, tuple)):
+				assert len(entry)==2
+				column, order = entry
 			else:
-				cols.append(c)
+				column, order = entry, ''
+
+			if isinstance(column, UnaryExpression):
+				if order:
+					raise qshot.exc.FilterError("Don't be silly")
+				attr = column
+			elif isinstance(column, InstrumentedAttribute):
+				attr = column
+			elif not column:
+				raise qshot.exc.FilterError('order_by column is empty')
+			elif isinstance(column, str):
+				attr = getattr(self.table, column)
+			else:
+				raise TypeError('Expected string or InstrumentedAttribute - got %s' % type(column))
+
+			if order.lower().startswith('asc'):
+				attr = attr.asc()
+			elif order.lower().startswith('desc'):
+				attr = attr.desc()
+			elif order:
+				raise ArgumentError("Expected 'asc' or 'desc'")
+			cols.append(attr)
 		self.query = self.query.order_by(*cols)
 		return self
 
