@@ -277,7 +277,7 @@ class CreateThumbnailFilmstrip(object):
 				# Deprecating movie version crap. God, how much time was wasted on this
 				use_movie = vpaths._mov_is_newer(entity)
 			else:
-				use_movie = entity.filetypes in qpath.FILETYPES_MOVIE
+				use_movie = entity._filetypes in qpath.FILETYPES_MOVIE
 
 			path = vpaths.get_path(entity, movie=use_movie)
 			filetypes = entity._filetypes.lower().split(',')
@@ -405,7 +405,7 @@ class CreateThumbnailFilmstrip(object):
 				source = self.frames[int(len(self.frames)/2)]
 				num = int(Path(source).splitnum()[1])
 
-			path = self.path % mov if '%' in self.path else self.path
+			path = self.path % 'mov' if '%' in self.path else self.path
 
 			extract = extract_movie_frames(movie = path,
 			                               frames = [num],
