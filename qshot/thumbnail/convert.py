@@ -23,7 +23,8 @@ def convert_thumbnail(source, target,
                       crop=False,
                       rotate=0,
                       print_=True,
-                      error_handling=qshot.thumbnail.ERROR_HANDLING):
+                      error_handling=qshot.thumbnail.ERROR_HANDLING,
+					  thumbnail_callback = None):
 	#LOG.debug('convert_thumbnail: %s, %s, %s' % (source, target, fit))
 	msg = ("convert_thumbnail('{source}', '{target}', '{fit}', {source_width}, "
 	       "{source_height}, {target_width}, {target_height}, fill={fill}, "
@@ -62,7 +63,8 @@ def convert_thumbnail(source, target,
 					                    print_ = print_,
 					                    flagstring = flagstring,
 					                    overwrite = True,
-					                    errors = errors)
+					                    errors = errors,
+										thumbnail_callback=thumbnail_callback)
 					return target
 				else:
 					w, h = target_width, target_height
@@ -83,10 +85,11 @@ def convert_thumbnail(source, target,
 			#	flagstring += ' -rotate %i' % rotate
 
 			LOG.nag('Call imagemagick_convert (2)')
-			imagemagick_convert(source, target,
+			success = imagemagick_convert(source, target,
 			                    define = 'jpeg:size=720x720',
 			                    flagstring = flagstring,
 			                    overwrite = True,
+								thumbnail_callback = thumbnail_callback,
 			                    print_=False)
 			return target
 
@@ -140,7 +143,7 @@ def convert_thumbnail(source, target,
 def imagemagick_convert(source, dest, define='', resize=None, flagstring='',
                         print_=True, overwrite=False, overwrite_older=True,
                         error_handling=qshot.thumbnail.ERROR_HANDLING, mogrify=False,
-                        all_layers=False, **flags):
+                        all_layers=False, thumbnail_callback=None, **flags):
 	'''
 	ImageMagick front end
 
@@ -216,7 +219,7 @@ def imagemagick_convert(source, dest, define='', resize=None, flagstring='',
 	stdout, stderr = process.communicate()
 
 	if not stderr and not Path(dest).exists():
-		stderr = 'Output file doesnt exist'
+		stderr = "Output file doesn't exist"
 	if not stderr and Path(dest).size_kb()==0:
 		stderr = 'Output file too small'
 
@@ -232,7 +235,13 @@ def imagemagick_convert(source, dest, define='', resize=None, flagstring='',
 		LOG.error(stderr)
 		print(cmd)
 		print(stderr)
+		if thumbnail_callback:
+			thumbnail_callback('error', hello='oeido930892',
+							   stdout=stdout, stderr=stderr, command=cmd)
 	else:
-		LOG.info('Created thumbnail {} in {:.2f} seconds'.format(dest.name, time.time()-tm))
+		LOG.info('Created thumbnail {} in {:.2f} seconds'
+				 .format(dest.name, time.time()-tm))
+		thumbnail_callback('success', hello='320292',
+						   stdout=stdout, stderr=stderr, command=cmd)
 
 	return dest

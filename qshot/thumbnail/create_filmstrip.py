@@ -45,14 +45,15 @@ class CreateThumbnailFilmstrip(object):
 	             lazy = False,
 				 ##ext = None,
 	             error_handling = qshot.thumbnail.ERROR_HANDLING,
+				 thumbnail_callback = None,
 				 **swallow
 	             ):
 		# FIXME: Make sure this class has same arguments as create_version_thumbnails()
 		# This class has a lot of empty lines, so that we can add more comments
 		# more easily while stepping through this
 		self.__dict__ = locals().copy()
-		del self.__dict__['self']
-
+		[self.__dict__.pop(k) for k in ('self', 'thumbnail_callback', 'swallow')]
+		self._original_thumbnail_callback = thumbnail_callback
 		if swallow:
 			qshot.RAISE_HELL('Deprecated or wrong args to CreateThumbnailFilmstrip')
 
@@ -426,7 +427,8 @@ class CreateThumbnailFilmstrip(object):
 			        'target_width': w,
 			        'target_height': h,
 			        'rotate': self.rotate,
-			        'print_': self.print_}
+			        'print_': self.print_,
+					'thumbnail_callback': self.thumbnail_callback}
 			func(**args)
 			self.entry['thumbnail_sourceframe'] = int(Path(source).splitnum()[1])
 
@@ -513,6 +515,12 @@ class CreateThumbnailFilmstrip(object):
 			for f in self.frames:
 				Path(f).remove()
 		return self.frames
+
+	def thumbnail_callback(self, result, **kwargs):
+		if self._original_thumbnail_callback:
+			kwargs['SHitBallzz'] = self
+			kwargs['entity'] = self.entity
+			self._original_thumbnail_callback(result, **kwargs)
 
 
 def filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0, print_=False):
@@ -754,7 +762,8 @@ def create_version_thumbnails(versions,
                               commit = True,
                               entity_type='Version',
                               fit = '',
-                              rollbar = False):
+                              rollbar = False,
+							  thumbnail_callback = None):
 	if not isinstance(versions, list):
 		versions = [versions]
 

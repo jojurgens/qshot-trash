@@ -23,6 +23,11 @@ LOG = Path(r'S:\pipeline\qscripts\logs\maintenance\log.txt')\
 def _hash(ent):
 	return '%s/%i' % (ent['code'], ent['id'])
 
+CALLBACK_RESULTS = {'error': [], 'success': []}
+def thumbnail_callback(result, **data):
+	CALLBACK_RESULTS.setdefault(result, [])
+	CALLBACK_RESULTS[result].append(data)
+# print([int(x['entity']['id']) for x in CALLBACK_RESULTS['error']])
 
 IGNORE = [46911, 46912, 46991, 46765, 47548, 40664, 40901, 40900, 40899, 40280, 40897, 46066, 46087, 47456, 48666, 45434, 40501, 40741,
           40765, 40491, 40789, 45737, 48502, 40536,40732, 40539, 43710, 40532,
@@ -159,8 +164,9 @@ def create_missing_thumbnails(projectname, check_exists=False): # create_missing
 	for listofthings in (missing, outdated):
 		for v in listofthings['both']:
 			modify_thumbnail.refresh_thumbnails2('Version', v,
-												  refresh_thumbnail=True,
-												  refresh_filmstrip=True)
+												 thumbnail_callback = thumbnail_callback,
+												 refresh_thumbnail=True,
+												 refresh_filmstrip=True)
 		for what in ('strip', 'thumb'):
 			for v in listofthings[what]:
 				if v not in listofthings['both']:
