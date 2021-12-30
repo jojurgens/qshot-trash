@@ -50,6 +50,10 @@ def extract_path(version, fullres=False, movie=None,
 
 	if movie:
 		path = version['path_movie']
+		if not path:
+			# oh but for fucks sake
+			# 'editorial/qshot_import/animatic01/q120.0_animatic01_v001/q120.0_animatic01_v001_h264.%s'
+			path = version['path_base']
 	else:
 		if not version['path_base']:
 			return (_Path(''), '') if splitroot else _Path('')
