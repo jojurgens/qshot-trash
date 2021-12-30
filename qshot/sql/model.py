@@ -1521,15 +1521,9 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 	status  = sq.Column(sq.String(32))
 	groupname=sq.Column(sq.String(128), info={'no_events': True})
 	_metadata=sq.Column(sq.Text)
-
-##	@sq.orm.validates('hours', 'comment')
-##	def _validate_hours(self, key, value):
-##		if self[key] != value:
-##			self.status = 'dirty'
-##		return value
-
 sqh.setup_one_to_many(Task, TaskWork, backref='taskwork')
 sqh.setup_one_to_many(User, TaskWork, backref='taskwork')
+
 
 class Work(_b.EntityBase, DeclarativeBase):
 	"""
@@ -1538,12 +1532,9 @@ class Work(_b.EntityBase, DeclarativeBase):
 	simply a placeholder to make it possible to build queries that can be used
 	on filemaker.qa_hours. We'll use the standard Qshot api to construct the
 	query, then we extract the clauses from the query string and pad it on to a
-	DIFFERENT query that we'll run wit the FileMaker database. This is so hacky
+	DIFFERENT query that we'll run with the FileMaker database. This is so hacky
 	that words fail me, but actually it works like a charm. Good luck
 	refactoring it though...
-
-	We'll remove this eventually... I don't think we need it any longer, but
-	I'll have to think about it..
 	"""
 	__tablename__ = 'Work'
 	id           = sq.Column(sq.Integer, primary_key=True, info=_noevents)

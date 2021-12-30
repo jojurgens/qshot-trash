@@ -424,6 +424,7 @@ def _argparse():
 	return parser
 
 if __name__=='__main__':
+	print(' '.join(sys.argv))
 	miserable_failure = False
 	try:
 		parser = _argparse()

@@ -20,6 +20,7 @@ if __name__=='__main__':
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # -----------------------------------------------------------------------------
 
+import qshot
 from qshot import loggers
 LOG = loggers.getLogger('qshot.bid_days')
 import qshot.sql.model as m
@@ -36,6 +37,7 @@ def update_bid_days(project, sequences=None, commit=True):
 
 	project = api.resolve('Project', project)
 	LOG.info("update_bid_days on %s" % project.code)
+	print("update_bid_days on %s" % project.code)
 
 	if sequences:
 		seqs = api.resolve('Sequence', sequences, project=project)
@@ -75,7 +77,8 @@ def update_bid_days(project, sequences=None, commit=True):
 		if seq.project.fps:
 			fps = seq.project.fps
 		else:
-			print('FPS not set on project. Using default (%i)' % qshot.constants.FPS_DEFAULT)
+			print('FPS not set on project %s. Using default (%i)'
+				  % (project.code, qshot.constants.FPS_DEFAULT))
 			fps = qshot.constants.FPS_DEFAULT
 
 		# Calculate length of (shots / fps) / sec per day
@@ -139,7 +142,8 @@ def update_bid_days(project, sequences=None, commit=True):
 	# Finally, copy the bid days from seqs to shots
 	copy_seq_to_shot(project.code, commit=commit)
 
-	LOG.debug('Finished update_bid_days in %s sec' % round(time.time()-tm, 3))
+	LOG.debug('Finished update_bid_days on %s in %s sec ' % (round(time.time()-tm, 3), project.code))
+	print('Finished update_bid_days on %s in %s sec ' % (round(time.time()-tm, 3), project.code))
 
 def _set_value(entity, column, value):
 	entity[column] = value
@@ -197,7 +201,6 @@ def copy_seq_to_shot(projectname, commit=True):
 		return result
 	return UPDATES
 
-
 if __name__=='__main__':
-	update_bid_days('heltsuper')
+	update_bid_days(sys.argv[1])
 	print('Done')

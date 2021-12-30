@@ -34,10 +34,12 @@ def update_thumbnails(projectname, overwrite=True):
 		previous_sources = seq_thumbnail.get('source_versions')
 
 		seqthumb_sourceshot = Path(seq.thumbnail['thumbnail_path']).name[:13] # @SHOTNAME_FAIL
+		if not seq.shots:
+			continue
 		try:
-			rdvrs.add_main_version_to_shots(seq.shots, 'date',
-											caller='maintenance.sequence_thumbnail',
-											inject=True, inject_thumbnail=False,)
+			rd.add_latest_version_to_shots(seq.shots, 'date',
+										   caller='maintenance.sequence_thumbnail',
+										   inject=True, inject_thumbnail=False,)
 		except qshot.exc.DebugError as err:
 			warnings.warn(repr(err))
 			continue

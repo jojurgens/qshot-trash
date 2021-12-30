@@ -465,6 +465,7 @@ def _argparse():
 	return parser
 
 if __name__=="__main__":
+	print(' '.join(sys.argv))
 	args = _argparse().parse_args()
 	files = []
 	if args.test:

@@ -98,6 +98,12 @@ class MaintenanceApp(qshot.core.Application):
 			summ.run(prj)
 			sqh.replace_sessions(_log_warning=False)
 
+	def sequence_bid_days(self):
+		import qshot.sql.maintenance.sequence_bid_days as bid
+		for prj in self.projectnames:
+			bid.update_bid_days(prj)
+			sqh.replace_sessions(_log_warning=False)
+
 	def task_set_notecount(self, events=False):
 		return task_set_notecount(events=events)
 
