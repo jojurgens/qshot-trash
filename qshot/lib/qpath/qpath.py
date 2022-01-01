@@ -358,9 +358,9 @@ class PathStr(_base):
 
 	def __eq__(self, other):
 		if other in [(), ('',), (None,), ([],), [''], '']:
-			return str(self) == ''
+			return unicode(self) == ''
 
-		a, b = str(self), str(other)
+		a, b = unicode(self), unicode(other)
 		if all(['/' in a, '\\' not in a, '\\' in b, '/' not in b]):
 			import qshot
 			qshot.RAISE_HELL(u'//\\ %s, %s' % (a, b))
@@ -369,11 +369,11 @@ class PathStr(_base):
 			qshot.RAISE_HELL(u'//\\ %s, %s' % (a, b))
 
 		if Path.options.eq_ignore_slash:
-			self2  = [x for x in str(self).replace('\\','/').split('/') if x]
-			other2 = [x for x in str(other).replace('\\','/').split('/') if x]
+			self2  = [x for x in unicode(self).replace('\\','/').split('/') if x]
+			other2 = [x for x in unicode(other).replace('\\','/').split('/') if x]
 			return self2 == other2
 		else:
-			return str(self) == str(other)
+			return unicode(self) == unicode(other)
 
 	def not_equal(self, other):
 		return not self.equal(other)
@@ -1394,6 +1394,7 @@ class _FileOperations(object):
 		'''Same as `copy``, except it takes the target directory as argument;
 		excluding the file name.'''
 		destination = destination_dir + '/' + self.name
+		destination_dir = Path(destination_dir)
 		if 'dev' in __file__.lower():
 			if destination_dir.name == self.name and '.' in self.name and self.isfile():
 				raise Exception("Cannot copy a file into a folder with the same name as the file itself. Use 'Path.copy()' to do this.")
