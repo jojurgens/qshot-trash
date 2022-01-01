@@ -190,7 +190,7 @@ class Page(entity_page.EntityPage):
 		added, exists, message = \
 		    api.gallery.create_galleryitem(entity, dropped,
 		                                   type=self.step.capitalize(),
-		                                   errors='strict',
+										   errors='report',
 		                                   caller='GalleryPage.receivedDrop > ')
 		self._deprecated_showPopup([message])
 

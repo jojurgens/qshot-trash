@@ -37,11 +37,11 @@ _GALLERY = qshot.constants.GALLERY
 
 def find_galleryitems(fancyfilters=None, conditions=None,
                       query_name='q::api.gallery.find', **swallow):
-	tm = time.time() # fixme: Belongs to reader, not api
+	##tm = time.time() # fixme: Belongs to reader, not api
 
 	find = _fnd(_GALLERY, fancyfilters=fancyfilters,
 	            conditions=conditions, query_name=query_name)
-	query = find._queryset.query
+	##query = find._queryset.query
 	result = find.execute(True)
 
 	for i, e in enumerate(result): # cleanup paths
@@ -68,6 +68,8 @@ def create_galleryitem(
            caller = '',
            **kwargs):
 	##LOG(dropped)
+	if kwargs:
+		qshot.RAISE_HELL('unknown args')
 	import qshot.thumbnail as thumbnail_party # avoid circular import
 	if start_time is None:
 		start_time = time.time()
@@ -79,13 +81,17 @@ def create_galleryitem(
 		qshot.RAISE_HELL("Replace <type 'type'> with ''", verbosity, start_time)
 		raise Exception("<type 'type'>")
 
-	entity_type = entity['entity_type']
+	##entity_type = entity['entity_type']
 	if isinstance(dropped, basestring):
 		dropped = [dropped]
 	files = map(Path, dropped)
 
 	# Exclude items in ``files`` that have already been added to given ``entity``
 	new_files, existing_files = _exclude_existing(entity, files)
+	if existing_files and not new_files:
+		message = 'File%s already added to Gallery' % ('s' if len(existing_files)>1 else '')
+		_log(1, message, verbosity, start_time)
+		return [], existing_files, message
 
 	records = []
 	temp = []
@@ -129,6 +135,7 @@ def create_galleryitem(
 
 		filetype = Path(f).filetype
 		if 'code' not in entity:
+			qshot.RAISE_HELL('code not in entity')
 			# When gallery items are dropped on tasks, we only know the id of the asset/shot.
 			# this needs to be refactored anyway, so that we can link to the task as well.
 			# We could use the Task.link_code property, I guess, but we're not actually passing the whole task
@@ -163,7 +170,7 @@ def create_galleryitem(
 			from socket import gethostname
 			args['comment'] = '\\\\%s\%s' % (gethostname(), str(f).replace(':','').replace('/','\\'))
 
-		user = None
+		##user = None
 		if entity['entity_type']=='Task':
 			link_type = entity['link_type'].lower()
 			args['%s_id' % link_type] = entity['%s_id' % link_type]
@@ -171,7 +178,7 @@ def create_galleryitem(
 			args['link_type']    = entity['link_type']
 
 			# linkname will be wrong - need query, but fix that later
-			link_name    = entity['code']
+			##link_name    = entity['code']
 
 		elif hasattr(AF, entity['entity_type'].lower()+'_id'):
 			# Set relation id manually.  We won't get proper EventLog entries
@@ -182,6 +189,8 @@ def create_galleryitem(
 		else:
 			raise TypeError('Unsupported entity type:' + entity['entity_type'])
 
+		# huh? kwargs keys can't be unicode? Possibly an old leftover Python 2.6 bugfix...
+		"""
 		check_unicode_keywords = {} # raymond bug fix
 		for k,v in args.items():
 			if isinstance(k, unicode):
@@ -202,15 +211,17 @@ def create_galleryitem(
 	if qube_label:
 		qshot.RAISE_HELL('_extract_qube_data')
 
+	exceptions = []
 	if records: # todo: extract thumbnail shit to separate function
 		AF.commit()
 		_log(2, 'Comitted database record %s'%record, verbosity, start_time)
 
 		# create thumbnails and add to database records
-		ERRORS = []
+		##ERRORS = []
 		for record in records:
 			f = Path(record.path)
 			# todo: most of the save_thumbnail() stuff isnt needed here, should use convert_thumbnail()
+			#def do_create_thumbnail(f, record, filetype, start_time, verbosity, projectname, caller):
 			if 1:
 				thumbnail_source = _get_thumbnail_source(f, record, filetype, start_time, verbosity)
 
@@ -222,22 +233,26 @@ def create_galleryitem(
 				            caller = caller,
 				            save_to_database = False)
 
-				if errors=='strict':
-					_log(1, 'thumbnail.create_gallery_thumbnail(**(%s))'%str(args), verbosity, start_time)
+				try:
+					_log(1, u'thumbnail.create_gallery_thumbnail(**(%s))'% args, verbosity, start_time)
 					thumb = thumbnail_party.create_gallery_thumbnail(**args)
-				else:
-					try:
-						_log(1, '\nthumbnail.create_gallery_thumbnail(**(%s))\n'%str(args), verbosity, start_time)
-						thumb = thumbnail_party.create_gallery_thumbnail(**args)
-					except Exception as err:
-						print('THUMBNAIL ERROR 9895: %s' % err)
-						thumb = None
+				except Exception as err:
+					##if errors=='strict':
+					##	# FixMe: Raising here is stupid as we haven't saved
+					##	# the complete database record yet, or copied thes source
+					##	# file. Should do this last....
+					##	qdebug.raise_exception(err)
+					##elif errors=='report':
+					qdebug.report_exception()
+					exceptions.append(err)
+					thumb = None
 
 			if thumb:
 				_log(2, 'Set thumbnail', verbosity, start_time)
 				if verbosity == 3:
-					for k, v in check_unicode_keywords.items():
-						_log(3, '{0:>16} - {1}'.format(k,v), 3)
+					##for k, v in check_unicode_keywords.items():
+					for k, v in args.items():
+						_log(3, u'{0:>16} - {1}'.format(k,v), 3)
 
 				# Copy the source image to qshot storage.
 				# If dropped is movie, we will be copying the extracted image from
@@ -264,9 +279,11 @@ def create_galleryitem(
 	elif existing_files:
 		message = ('File already added', 'Files already added')[len(existing_files)>1]
 	else:
-		message = (u"Something didn't work. Maybe the file is corrupt, or the path contains illegal characters")
+		message = 	"Something didn't work. Maybe the file is corrupt, or the path contains illegal characters"
 
 	_log(1, message, verbosity, start_time)
+	if exceptions:
+		qdebug.raise_exception(exceptions[-1])
 	return records, existing_files, message
 
 def create(*args, **kwargs):
@@ -298,7 +315,6 @@ def folder_hierarchy(conditions, flat=True):
 		for f in files:
 			folder = Path(f.path_origin).parent
 			by_path.setdefault(folder, [])
-			c[folder].append(f)
 		return by_path
 	else:
 		hierarchy = {' Unknown':[]}
@@ -339,6 +355,7 @@ def folder_hierarchy(conditions, flat=True):
 
 def _exclude_existing(entity, files):
 	"""Exclude items in ``files`` that have already been added to given ``entity``."""
+
 	# TODO: Pass list of assetfile records
 	if entity['entity_type'] == 'Task':
 		relation_column = getattr(AF, entity['link_type'].lower()+'_id')
@@ -348,8 +365,7 @@ def _exclude_existing(entity, files):
 	                     AF.link_type==entity['entity_type'],
 	                     include_retired = False)
 
-	assetfiles = dict(((af.code.lower(), str(af.file_modified)), af)\
-	                  for af in assetfiles)
+	assetfiles = {(af.code.lower(), str(af.file_modified)): af for af in assetfiles}
 
 	existing = []
 	new = []
