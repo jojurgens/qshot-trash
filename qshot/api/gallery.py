@@ -9,22 +9,26 @@ from qshot.sql.model import Assetfile as AF
 import qshot.projectpaths.hacks as prp_hacks
 from qshot import Path
 from qshot import loggers
+from qshot.lib import qdebug
 LOG = loggers.getLogger(__name__)
 
 from .find import _fnd
-from ._base import resolve
 
 def _log(level, text, verbosity, start_time=0):
-	if level <= verbosity:
+	try:
+		if level <= verbosity:
+			if start_time:
+				print(u'[qshot.api.gallery] {0:>5}:  {1}'
+					  .format(round(time.time()-start_time, 2), text))
+			else:
+				print(u'[qshot.api.gallery] ' + text)
 		if start_time:
-			print('[qshot.api.gallery] {0:>5}:  {1}'
-			       .format(round(time.time()-start_time, 2), text))
+			LOG.nag(u'{0:>5}:  {1}'.format(round(time.time()-start_time, 2), text))
 		else:
-			print('[qshot.api.gallery] ' + text)
-	if start_time:
-		LOG.nag('{0:>5}:  {1}'.format(round(time.time()-start_time, 2), text))
-	else:
-		LOG.nag(text)
+			LOG.nag(text)
+	except:
+		pass # screw it
+
 
 OVERWRITE = True
 LATEST_SHITBANG_VERSION = True
@@ -108,6 +112,10 @@ def create_galleryitem(
 		else:
 			code = name = f.stem
 
+		# FixMe 2022: Various unicode errors with silly file names.
+		# "うざい.jpg" - doesn't work, for example
+		##try: str(code) except UnicodeEncodeError: code = code.encode('ascii', 'xmlcharrefreplace')
+
 		if entity['entity_type']=='Project':
 			project_id = entity['id']
 			try:
@@ -182,10 +190,12 @@ def create_galleryitem(
 
 		if verbosity == 3:
 			for k, v in check_unicode_keywords.items():
-				_log(3, '{0:>16} - {1}'.format(k,v), 3)
+				_log(3, u'{0:>16} - {1}'.format(k,v), 3)
 
 		record = AF(**check_unicode_keywords)
-		_log(3, 'Created database record %s'%record, verbosity, start_time)
+		"""
+		record = AF(**args)
+		_log(3, u'Created database record %s' % record, verbosity, start_time)
 		AF.session.add(record)
 		records.append(record)
 
@@ -347,9 +357,7 @@ def _exclude_existing(entity, files):
 	# check if files have already been added, based on file name and date
 	for f in files:
 		f = prp_hacks.fix_goddamn_unc_paths_hackadoodle(f)
-		# 2014-08-06 wtf
-		if _is_unicode(f):
-			continue
+
 		if prp_hacks.is_unc_path(f):
 			raise Exception('Cannot handle unc paths, man') # refactor Path, you bitch
 
@@ -360,21 +368,12 @@ def _exclude_existing(entity, files):
 		# needs improvements: unretire if retired entity already exists
 		# comparing by size/date may not work; only compare path - OR only date/hour
 
-		key = (f.stem.lower(), str(file_modified).split('.')[0])
+		key = (f.stem.lower(), unicode(file_modified).split('.')[0])
 		if key in assetfiles:
 			existing.append([f, assetfiles[key]])
 		else:
 			new.append(f)
 	return new, existing
-
-def _is_unicode(f):
-	try:
-		str(f)
-		return False
-	except:
-		print('UNICODE ERROR') # todo: message
-		return True
-
 
 def _get_thumbnail_source(f, record, filetype, start_time, verbosity):
 	"""Use record['path'] as source for thumbnail - unless it's a none-image

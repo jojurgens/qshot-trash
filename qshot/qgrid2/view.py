@@ -566,7 +566,7 @@ class _DragDropMixin(QtCore.QObject):
 					if filename:
 						filepaths.append(filename)
 				else:
-					localFile = unicode(url.toLocalFile())
+					localFile = url.toLocalFile()
 					if not localFile:
 						# QUrl.toLocalFile() just returns an empty string (in PySide and PyQt5)
 						import urllib

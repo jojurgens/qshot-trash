@@ -214,7 +214,7 @@ def dataSetter_summary(item, rowObject, colConfig, rowData):
 
 	return {'value':   data,
 	        'display': text,
-	        'sort':    '{type}{name}'.format(**data)}
+	        'sort':    u'{type}{name}'.format(**data)}
 
 
 def dataSetter_render(item, rowObject, colConfig, rowData):
