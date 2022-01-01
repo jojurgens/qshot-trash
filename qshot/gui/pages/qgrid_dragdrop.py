@@ -62,7 +62,7 @@ if 1:
 		args = dict(projectname = self.projectname,
 		            entity_type = self.page_type,
 		            entity_id = receivingRow['id'],
-		            source = dropped['droppedFiles'][0],
+		            source = dropped['droppedFiles'][0] if isinstance(dropped, dict) else dropped,
 		            fit = fit,
 		            error_callback = lambda *x: self.app18.gui.show_error(*x),
 		            target_width = w,

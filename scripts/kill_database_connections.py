@@ -75,9 +75,8 @@ if __name__=='__main__':
 	args = parser.parse_args()
 
 	if not args.instakill:
-		instant_death = raw_input('Enter 666 if you want to kill ALL database'
-								  '\nconnections from ALL machines IMMEDIATELY.\n'
-								  'Press Enter to continue...')
+		instant_death = raw_input('\nEnter 666 if you want to kill ALL database connections'
+								  ' IMMEDIATELY, or press Enter to continue...')
 		if instant_death== '666':
 			args.instakill = True
 

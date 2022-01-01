@@ -1,3 +1,31 @@
+"""::
+* **project**:
+   Project code or database id
+
+* **steps**:
+   List of steps to submit, separated by spaces. For example ``submit_version.run(project='MyMovie', steps=['anim', 'render', 'comp']`` - or ``$python submit_version.py -project MyMovie -steps anim render comp``. If empty, all steps are submitted - unless ``exclude_steps`` is passed.
+
+* **steps**:
+   List of steps to skip when ``steps`` is empty and we're submitting *all* steps. Note that *animatic* and *shoot* are always skipped.
+
+* **seqs**:
+   List of sequence codes or ids. When passing codes, project must be passed as well.
+
+* **shots**:
+   List of shot codes or ids. When passing codes,, project must be passed as well.
+
+* **version**:
+   List of shot codes or ids. When passing codes,, project must be passed as well.
+
+* **minimum_length:** Don't convert image sequences shorter than this.
+
+* **maximum_length:** Don't convert image sequences shorter than this.
+
+* **overwrite:** Overwrite existing movies - even if they're up to date.
+
+* **ignore_filters:** Don't magically filter which movs don\t need to be submitted.
+"""
+
 from __future__ import print_function, division
 import os, sys, time
 import socket
@@ -271,43 +299,6 @@ def run(project, steps=None, seqs='', shots='', versions='',
 		ignore_filters=False, skip_qshot_job=False, run_qshot_job=False,
 		minimum_length=MINIMUM_LENGTH, maximum_length=MAXIMUM_LENGTH,
 		dry_run=False, force=False, run_local=False, **swallow):
-	"""::
-            -project PROJECT      Project name or id
-            -steps [STEPS [STEPS ...]]
-                                  List of steps to submit. All steps will be submitted
-                                  if empty, unless listed in `-ignore_steps`
-            -exclude_steps [EXCLUDE_STEPS [EXCLUDE_STEPS ...]]
-                                  Steps to ignore (when submitting all steps)
-            -seqs [SEQS [SEQS ...]]
-                                  Sequence ids or names
-            -shots [SHOTS [SHOTS ...]]
-                                  Comma separated list of shot ids or names
-            -versions [VERSIONS [VERSIONS ...]]
-                                  Version ids or names
-            -minimum_length MINIMUM_LENGTH
-                                  Don't convert image sequences shorter than this
-            -maximum_length MAXIMUM_LENGTH
-                                  Don't convert image sequences shorter than this
-            -overwrite            Overwrite existing movies - even if they're up to date
-            -batch_suffix BATCH_SUFFIX
-                                  Added to automatic Deadline batch name
-            -batch_name BATCH_NAME
-                                  Deadline batch name
-            -ignore_filters       Don't magically filter which movs dont need to be
-                                  submitted
-            -skip_qshot_job       Just say NO to QShot!
-            -run_qshot_job        Run Shot job immdiately in this session, rather than
-                                  submitting it as a Deadline job
-
-            Deadline:
-              -batch_id BATCH_ID    Added to Deadline batch name
-              -dry_run              Run whole script without actually submitting anything
-                                    to Deadline
-              -sleep SLEEP          Pause for n seconds after submitting, in order to give
-                                    the user time to read what it says in the command
-                                    prompt. If submit fails, window will remain open.
-              -priority PRIORITY    Deadline job priority
-  """
 	tm = time.time()
 
 	# Get list of all active Deadline jobs (pending, failed or running).
@@ -386,7 +377,7 @@ def _argparse():
 	pr.add_argument('-steps',
 					nargs='*', type=str_to_list,
 					help=('List of steps to submit. All steps will be submitted'
-						  ' if empty, unless listed in `-ignore_steps`'))
+						  ' if empty, unless listed in `-exclude_steps`'))
 	pr.add_argument('-exclude_steps',
 					nargs='*', type=str_to_list,
 					default=SKIP_STEPS,

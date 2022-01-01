@@ -277,6 +277,7 @@ class TaskHtmlTooltip(object):
 				html += '<br><b>Qclock entries:</b><br>'
 				for d in task['timelogs']:
 					d['commentstr'] = ' - %s' % d['comment'] if d['comment'] else ''
+					d['hours'] = d.hours or 0.0
 					html += '{date}, {username}: {hours:.1f} hr{commentstr}<br>'.format(**d)
 
 			if task.get('worked2_days') and task[c.TASK_OLDWORKED]:

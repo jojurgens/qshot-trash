@@ -51,7 +51,7 @@ class FunkyLineEdit(QtGui.QLineEdit):
 		if value is None:
 			text = ''
 		else:
-			text = str(value)
+			text = value
 		self._textWhenFocused = text
 		super(FunkyLineEdit, self).setText(text)
 
