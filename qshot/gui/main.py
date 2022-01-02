@@ -450,7 +450,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 			self._log.debug('')
 			page = self.pageManager.currentPage()
 			if hasattr(page, 'pageGrid'):
-				page.pageGrid.clearSelection(True)
+				page.pageGrid._qg_clearSelection(True)
 
 		self._hotkeyActions = [
 		    ('Ctrl+Space', lambda: self.cmd_play(),     'Play all in Rv'),

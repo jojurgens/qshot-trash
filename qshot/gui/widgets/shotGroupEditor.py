@@ -154,7 +154,7 @@ class Controller(object):
 
 	def _removeEntity(self, *x):
 		self.log.debug('')
-		shots = [s['sourcedata'] for s in self.widget.grid.viewManager.getSelected()]
+		shots = [s['sourcedata'] for s in self.widget.grid.viewManager._vm_getSelected()]
 		group = api_sgroup.remove_entities(self.currentGroup, shots)
 		self.widget.signal_entity_removed.emit()
 
@@ -322,8 +322,8 @@ class Dialog(QtGui.QDialog, ui.Ui_Dialog):
 		                                        thumbnailRatio = 1.77777,
 		                                        columnConfig = columns)
 		self.grid.page_type = 'ShotGroup'
-		self.grid.views.gridView.receivedDropShit.connect(self.signal_receivedDrop)
-		self.grid.views.boxView.receivedDropShit.connect(self.signal_receivedDrop)
+		self.grid.viewManager.gridView.receivedDropShit.connect(self.signal_receivedDrop)
+		self.grid.viewManager.boxView.receivedDropShit.connect(self.signal_receivedDrop)
 
 	def fillCombo(self, listsOfThings):
 		combo = self.combo_group

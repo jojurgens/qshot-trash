@@ -152,7 +152,7 @@ class Details(_shotform_base.Details):
 		layout = self.gui.placeholder_shot_tab.parent().layout()
 		self.gui.placeholder_shot_tab.hide()
 
-		self.gui.grid_mainLayout = self.formGrid.views.setupLayout(self)
+		self.gui.grid_mainLayout = self.formGrid.viewManager.setupLayout(self)
 		layout.addWidget(self.entity_page.toolBar)
 		layout.addLayout(self.gui.grid_mainLayout)
 

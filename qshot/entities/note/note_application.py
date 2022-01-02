@@ -603,7 +603,7 @@ class NoteGuiApp(NoteApplication):
 ##			# Hack: loadingGrid_blockSignals prevents NoteWidget._onGridSelectionChanged()
 ##			#       from firing set_current_note so that we end up with multiple calls
 ##			self.window.loadingGrid_blockSignals = True
-##			self.window.noteGrid.clear()
+##			self.window.noteGrid._clearGrid()
 ##			self.window.box.clearNoteEdit(force_refresh_gui=True)
 ##			# clear clearNoteEdit does this: self.window.box.set_create_note_mode('no_notes', 'NoteWidget.load 2')
 ##			del(self.window.loadingGrid_blockSignals)

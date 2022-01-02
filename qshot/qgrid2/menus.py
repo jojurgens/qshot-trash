@@ -577,7 +577,7 @@ class GroupingMenu(_BaseMenu):
 					step, what = col['step'], x.lower()
 					action.triggered[bool].connect(lambda c, s=step, w=what: \
 						                    self.sig_setTaskGrouping.emit(s,w))
-					action.setText('%s %s' % (col['nicename'],x))
+					action.setText('%s %s' % (col['nicename'],x)).e
 					action.setCheckable(True)
 					if col.get('headerIcon') is not None:
 						action.setIcon(QtGui.QIcon(col['headerIcon']))
@@ -593,7 +593,7 @@ class GroupingMenu(_BaseMenu):
 		for act in self.actions.values():
 			act.setChecked(False)
 		if self.VIEW.CONTROLLER.gridGrouping():
-			groupEntries = self.VIEW.CONTROLLER.grouping2018.groupConf18
+			groupEntries = self.VIEW.CONTROLLER.gridGrouping()
 			if isinstance(groupEntries, basestring):
 				# yeah whatev, bug
 				groupEntries = [{'column': groupEntries}]
@@ -668,7 +668,7 @@ def _groupingCommands(menu, userClickedColumn, columnConfig, forceShowGroupingCo
                        lambda *x: showGroupingDialog(menu, menu.VIEW.CONTROLLER))
 	menu.addSeparator()
 
-	if controller.grouping2018.groupConf18:# or forceShowGroupingCommands:
+	if controller.gridGrouping():# or forceShowGroupingCommands:
 		qth.makeAction(menu, 'Turn off Grouping',
 			           lambda: menu.sig_setGroupingOff.emit(),
 			           icon = ima.icon2('fa.ban'))

@@ -304,9 +304,9 @@ class DemoWindow(QtGui.QMainWindow):
 			columnConfig = COLUMNS
 		)
 
-		self.verticalLayout.addWidget(self.grid.views.views()[0])
-		self.verticalLayout.addWidget(self.grid.views.views()[1])
-		self.grid.views.views()[1].show()
+		self.verticalLayout.addWidget(self.grid.viewManager.views()[0])
+		self.verticalLayout.addWidget(self.grid.viewManager.views()[1])
+		self.grid.viewManager.views()[1].show()
 
 		lay = QtGui.QVBoxLayout()
 		#lay.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding))

@@ -558,7 +558,7 @@ class TreeModel(_TreeModelCore):
 		         data,
 		         columns,
 	             savedSettings = None,
-		         groupConfig='',
+		         #groupConfig='',
 		         sortConfig='',
 		         parent=None,
 		         darkScheme = False,
@@ -584,7 +584,7 @@ class TreeModel(_TreeModelCore):
 		if _UGLY_OLD_GETITEM_METHOD:
 			self.PREVIOUS_GOT_ITEMS2 = []
 
-		self._log.debug('')
+		self._log.nag('')
 		super(TreeModel, self).__init__(parent)
 
 		#self.modelSortTaskBy = sortTasks
@@ -600,14 +600,14 @@ class TreeModel(_TreeModelCore):
 
 		self.modelGroupBy2 = None
 		self.modelSortConfig = sortConfig
-		self.dark = darkScheme
+		#self.dark = darkScheme
 		caller += 'Mod.__init__ > '
 
 		self._initModel(columns, data, caller)
 
 	def _initModel(self, columns, data, caller=''):
 		'''Rebuilds the model (self.rootItem and its children) when the grouping changes'''
-		self._log.debug('')
+		self._log.nag('')
 		self.DATA = data
 		self.COLUMNS = columns
 
@@ -618,22 +618,27 @@ class TreeModel(_TreeModelCore):
 		                         caller='TreeModel._initModel') # move down to store
 		self.setupModelData(caller+'Mod._initModel > ')
 
-	def clear(self, emitLayoutChanged=True):
+	def clear(self, secret=''):
+		if not secret: qshot.RAISE_HELL('Model.clear')
 		# this probably doesnt solve the crash problem
 		self.removeRows(0, self.rowCount())
 		if self.rootItem._store:
 			self.rootItem._store.clear()
 		self.layoutChanged.emit()
+	_modelClear = lambda slf, *x, **xx: slf.clear(secret='skdjkdj', *x, **xx)
 
-	def _modelSetGrouping(self, grouping, caller=''):
+	def setGrouping(self, grouping, caller='', secret=''):
+		if not secret: qshot.RAISE_HELL('Model.setGrouping')
+		# is this actually used?
+		if not secret: qshot.RAISE_HELL('Model.setGrouping')
 		# clear all existing data from model before grouping (stupid)
-		self.clear(emitLayoutChanged=False)
+		self._modelClear()
 
 		self.modelGroupBy2 = grouping
 ##		if self.savedSettings.grouping() and grouping:
 ##			assert self.savedSettings.grouping() == grouping
 		self.setupModelData(caller+'Mod.setGrouping > ')
-
+	_modelSetGrouping = lambda slf, *x, **xx: slf.setGrouping(secret='skdjkdj', *x, **xx)
 
 	##@_timing.model_timing
 	def setupModelData(self, caller):
@@ -660,7 +665,7 @@ class TreeModel(_TreeModelCore):
 	def setSortConfig(self, key, value):
 		self.modelSortConfig[key] = value
 
-	def sort(self, numcol, order=None, _initial_sort=False):
+	def sort(self, numcol, order=None, _initial_sort=False, secret=''):
 		if not self.store.mainStore:
 			return
 		if _initial_sort and self._initial_sort_done:
@@ -720,9 +725,9 @@ class TreeModel(_TreeModelCore):
 
 		if qgrid_config.MODELTEST:
 			self._runModelTest()
+	_modelSort = lambda slf, *x, **xx: slf.sort(*x, **xx)
 
-	_modelSort = sort
-
+	"""
 	def modelGetIndexes(self, colNum=1):
 		'''Returns list of ``QModelIndex``. Not sure what's the difference between
 		``getIndexes`` and ``getAllIndexes``.
@@ -749,7 +754,7 @@ class TreeModel(_TreeModelCore):
 
 	def modelGetItems(self, colNum=1):
 		return [x.internalPointer() for x in self.getIndexes(colNum)]
-
+	"""
 	def _runModelTest(self):
 		import _ModelTest
 		_ModelTest.installModelTest(self)

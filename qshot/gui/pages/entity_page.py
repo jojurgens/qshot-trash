@@ -342,7 +342,7 @@ class EntityPage(object):
 			grid.signal_doubleClick.connect(self.onDoubleClicked)
 
 			# todo 2.0: move to subpage
-			for view in grid.views.views():
+			for view in grid.viewManager.views():
 				view.showingContextMenu.connect(
 					lambda *x: self._on_show_contextmenu(*x))
 
@@ -381,8 +381,8 @@ class EntityPage(object):
 			self.sidebar.sidebar_filters_changed.connect(
 			    lambda: self._on_sidebar_filters_changed())
 
-		self.pageGrid.views.gridView.receivedDropShit.connect(self.receivedDrop)
-		self.pageGrid.views.boxView.receivedDropShit.connect(self.receivedDrop)
+		self.pageGrid.viewManager.gridView.receivedDropShit.connect(self.receivedDrop)
+		self.pageGrid.viewManager.boxView.receivedDropShit.connect(self.receivedDrop)
 
 		if hasattr(self, '_mixin__init_slots_after_build'):
 			# PlaybackMixin._mixin__init_slots_after_build()
@@ -426,7 +426,7 @@ class EntityPage(object):
 		self.loadManager.managerReload(**args)
 
 		# Once load is done, finishedLoadingGrid will be called. This reselects
-		# any still visible rows, which then causes grid.views.currentView._emitSelectionChange
+		# any still visible rows, which then causes grid.viewManager.currentView._emitSelectionChange
 		# to be emitted. When that happens, self.loadSubtabs gets called, which
 		# ensures all visible subpanels are reloaded as well
 
@@ -875,7 +875,7 @@ class EntityPage(object):
 			if hasCustomFilters:
 				self.sidebar.gui.customSearch.clearCustomSearch(blockSignals=False)
 			elif hasattr(self, 'pageGrid'):
-				self.pageGrid.clearSelection(True)
+				self.pageGrid._qg_clearSelection(True)
 
 		elif hotkey=='Backspace':
 			self.hideRows(selected=True)
@@ -1166,7 +1166,7 @@ class EntityPage(object):
 			rows = self.pageGrid.viewUnderMouse().getSelected()
 			raise Exception('not Implemented')
 		else:
-			rows = self.pageGrid.views.currentView.getSelected()
+			rows = self.pageGrid.viewManager.currentView.getSelected()
 
 		if not rows:
 			self.showAppMessage('warn', '', 'Nothing selected.')

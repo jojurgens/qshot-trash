@@ -71,7 +71,7 @@ class _GroupingMixin(object):
 
 	def spanAll(self, state):
 		'''Span all top level entries (grouping rows).'''
-		self._log.debug('')
+		self._log.nag('')
 		if not qshotConfig.MULTI_GROUPING:
 			row_count = self.model().rowCount(QtCore.QModelIndex())
 			for row in range(row_count):
@@ -1758,7 +1758,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 	def showColumn(self, name):
 		"""http://doc.qt.io/qt-4.8/qtreeview.html#showColumn"""
 		col = self.columns().show(name)
-		self._log.debug('%i - show %s/%s (v: %i)' % (id(self), name, col['num'], self.header().visualIndex(col['num'])))
+		self._log.nag('%i - show %s/%s (v: %i)' % (id(self), name, col['num'], self.header().visualIndex(col['num'])))
 		super(TreeView, self).showColumn(col['num'])
 
 	def getColumnWidths(self):

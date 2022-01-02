@@ -228,8 +228,8 @@ class Controller(QtCore.QObject):
 
 		self._setupViews(self.parent())
 
-		self.gridView = self.views.gridView
-		self.boxView = self.views.boxView
+		self.gridView = self.viewManager.gridView
+		self.boxView = self.viewManager.boxView
 		self.cardView = None
 
 		self.applyPreferences()
@@ -272,7 +272,7 @@ class Controller(QtCore.QObject):
 	def afterSort(self, numcol, order, initialSort):
 		self.viewManager.selectRowsById(self._rowSelectionBeforeSort)
 
-	def __selection(): pass
+	def __SELECTION_______________________________(x): pass
 
 	def _selectNextPrevRow(self, which):
 		indexes = self.selectedIndexes() # bah, returns all columns
@@ -292,7 +292,6 @@ class Controller(QtCore.QObject):
 			newRow = rows[0].row()-1
 			if newRow == -1:
 				newRow = self.model().rowCount()-1
-
 			newIndex = self.model().index(newRow, 0)
 
 		self.viewManager.currentView.clearSelection(blockSignals=True)
@@ -319,7 +318,7 @@ class Controller(QtCore.QObject):
 		        for x in self.viewManager.currentView.getSelectedItems()
 		        if not x.isGroupingRow]
 
-	def __views(): pass
+	def __VIEWS___________________________________(x): pass
 
 	def _setupViews(self, parent):
 		self.__log.debug('%s - Setup views' % self._logName)
@@ -342,7 +341,6 @@ class Controller(QtCore.QObject):
 			args['initialView'] = self.args['initialView']
 
 		vm = self.viewManager = _view_manager.ViewManager(**args)
-		self.views = self.viewManager
 
 		for view in self.viewManager.views():
 			view.signal_gridSelectionChanged__view\
@@ -363,7 +361,7 @@ class Controller(QtCore.QObject):
 			signal = view.doubleClicked
 			signal.connect(lambda x, v=view: self.signal_doubleClick.emit(v, x))
 
-		self.mainLayout = self.views.mainLayout
+		self.mainLayout = self.viewManager.mainLayout
 
 		for view in self.viewManager.views():
 			view.signal_command_view.connect(lambda *x: self.signal_command_view.emit(*x))
@@ -373,7 +371,7 @@ class Controller(QtCore.QObject):
 
 	def onSelectionChanged(self, which, indexes):
 		self.__log.debug('')
-		self.views.onSelectionChanged(which, indexes)
+		self.viewManager.onSelectionChanged(which, indexes)
 
 	def onCellRequestRefresh(self, *x):
 		"""Called from lazy cell classes when display value has been set."""
@@ -383,21 +381,32 @@ class Controller(QtCore.QObject):
 		self.__log.debug('%s - Model requested refresh' % self._logName)
 		self.MODEL.layoutChanged.emit()
 
-	def __load(): pass
+	@property
+	def views(self):
+		qshot.RAISE_HELL('Controller.views')
+		return self.viewManager
+
+	def __LOAD____________________________________(x): pass
 
 	def load(self, data=None, emit_layout_changed=True,
-	         inject=False, highlight=None, selectRows=False):
+	         inject=False, highlight=None, slectRows=False, secret=''):
+		# FixMe: When loading grid, this gets called twice.
+		#        First when clearing grid, then when populating. Stupid
+		if not secret:
+			qshot.RAISE_HELL('Controller.load')
 		self.__log.debug2('%s - Load' % self._logName)
 
 		if inject:
+			qshot.RAISE_HELL('Controller.load inject')
 			new_rows = self.DATA.addRows(data) # reloadRefactor
 			self._onDisplayDataBuilt(self.DATA)
-			if selectRows:
+			if slectRows:
 				self.viewManager.selectRowsById([x['id'] for x in data])
 			if highlight:
 				self.DATA.highlightRows(new_rows, highlight)
 		else:
 			data_class = self._classes['Data']
+			isinstance(data, _qgrid_data.DisplayData)
 			DATA = data_class(data,
 							  columns = self.COLUMNS,
 							  gridConfig = (self.gridConfig
@@ -410,12 +419,14 @@ class Controller(QtCore.QObject):
 			isinstance(DATA, _qgrid_data.DisplayData)
 			self._onDisplayDataBuilt(DATA)
 			if highlight:
-				print('Controller.load() - not implemented: highlight')
-			if selectRows:
-				self.viewManager.selectRowsById(selectRows)
-	_loadGrid = load
+				self._log.warn('Controller.load() - not implemented: highlight')
+			if slectRows:
+				self.viewManager.selectRowsById(slectRows)
+	_loadGrid = lambda slf, *x, **xx: slf.load(secret='3e12er2r', *x, **xx)
 
-	def clear(self):
+	def clear(self, secret=''):
+		if not secret:
+			qshot.RAISE_HELL('Controller.clear secret')
 		if self.DATA:
 			if CRASHY.fixClearMethod:
 				# Set new model with no data, then delete the old one Tis is stupid, but
@@ -424,11 +435,12 @@ class Controller(QtCore.QObject):
 			else:
 				# probably gonna crash
 				self.DATA.clear()
-				self.MODEL.clear()
-
-	_clearGrid = clear
+				self.MODEL._modelClear()
+	_clearGrid = lambda slf, *x, **xx: slf.clear(secret='q2qr2', *x, **xx)
 
 	def _onDisplayDataBuilt(self, data):
+		# FixMe: When loading grid, this gets called twice.
+		#        First when clearing grid, then when populating. Stupid
 		previousModel = self.MODEL
 		previousData = self.DATA
 
@@ -478,7 +490,7 @@ class Controller(QtCore.QObject):
 			self.DATA.emitLayoutChanged.connect(lambda: self.MODEL.layoutChanged.emit())
 
 		self.__log.debug('%s - Call views.updateViews()' % self._logName)
-		self.views.updateViews(self.MODEL)
+		self.viewManager.updateViews(self.MODEL)
 
 		if len(data) and self.viewManager.currentViewType=='gridView': # if length is 0, we're just clearing the grid
 			grouping2021 = self.gridGrouping()
@@ -503,6 +515,9 @@ class Controller(QtCore.QObject):
 				self.VIEW._emitSelectionChange('after', caller='Controller._onDisplayDataBuilt')
 			self._initialLoadDone = True
 
+		if qshot.DEBUGMODE:
+			self.viewManager._setDebugToolTip()
+
 	def updateRows(self, rowData, insertNew=False,
 				   selectNewRows=True, scrollToNewRows=True,
 				   highlight=False, emitSelectionChanged=None, caller='', secret=None):
@@ -515,7 +530,7 @@ class Controller(QtCore.QObject):
 		if not secret:
 			qshot.RAISE_HELL('Dont call Rowdata.update directly')
 		if emitSelectionChanged is not None:
-			qshot.RAISE_HELL('pkay this is used')
+			qshot.RAISE_HELL('okay this is used')
 
 		# navigation helpers...
 		from .data import RowDataX, DisplayData
@@ -597,19 +612,20 @@ class Controller(QtCore.QObject):
 			self.MODEL.layoutChanged.emit()
 	'''
 
-	def clearSelection(self, focusedOnly=False):
+	def clearSelection(self, focusedOnly=False, secret=''):
+		if not secret: qshot.RAISE_HELL('Controller.clearSelection')
 		self.__log.debug('%s - clear selection' % self._logName)
-		self.__log.debug('')
 		if not focusedOnly or self.viewManager.gridView.hasFocus():
 			self.viewManager.gridView.clearSelection()
 		if not focusedOnly or self.viewManager.boxView.hasFocus():
 			self.viewManager.boxView.clearSelection()
+	_qg_clearSelection = lambda slf, *x, **xx: slf.clearSelection(secret='d1dd', *x, **xx)
 
-	def __layout(): pass
+	def __LAYOUT__________________________________(x): pass
 
 	def setViewLayout(self, x):
 		self.__log.debug(x)
-		self.views.setLayout(x)
+		self.viewManager._vm_setLayout(x)
 		self.MODEL.layoutChanged.emit()
 
 	def _setupViewButtons(self, viewButtonsController):
@@ -629,7 +645,7 @@ class Controller(QtCore.QObject):
 			    [(ix.row(),ix.column()) for ix in view.visibleIndexes()]
 		viewButtonsController.signal_viewSliderPressed.connect(_storeVisibleRows)
 
-	def __grouping__sorting(): pass
+	def __GROUPING_SORTING________________________(x): pass
 
 	def getSort(self):
 		self.__log.nag('%s - Get sort' % self._logName)
@@ -662,14 +678,8 @@ class Controller(QtCore.QObject):
 		        'num': 0,
 		        'direction': Qt.AscendingOrder}
 
-
-	def _GROUPING______________________________________________________________(x): pass
-
 	def gridGrouping(self):
 		return self.grouping2018.groupConf18
-
-	def refreshGrouping(self):
-		pass
 
 	# The QGrid grouping system is a disgustig mess, but we are leaving it
 	# untouched for a while, until we're 100% certain it's completely stable
@@ -727,7 +737,6 @@ class Controller(QtCore.QObject):
 		if self.viewManager.currentViewType in ('cardView', 'boxView'):
 			return
 		if grouping2018 in (None, False, 'turnOffMotherFucker'):
-
 			self.grouping2018.clearGrouping() # emits signal_groupingChanged
 		else:
 			if isinstance(grouping2018, basestring):
@@ -744,6 +753,8 @@ class Controller(QtCore.QObject):
 				self.grouping2018.setGrouping2018(cleaned, caller)  # emits signal_groupingChanged
 			else:
 				self.grouping2018.clearGrouping()
+
+	def __SETTINGS________________________________(x): pass
 
 	def getPreferences_grid(self):
 		self.__log.nag2('%s - Get preferences' % self._logName)
@@ -800,7 +811,8 @@ class Controller(QtCore.QObject):
 		if self.gridConfig['defaultGrouping']:
 			self.setGroupingNEW(self.gridConfig['defaultGrouping'], 'restorePreferences')
 
-	def __misc_qgrid(): pass
+	def __STUFF___________________________________(x): pass
+
 
 	@property
 	def VIEW(self):

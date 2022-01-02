@@ -222,7 +222,7 @@ def runGalleryTest(window):
 	assList.selectByValue(0, 'Char', clearSelection=True, emitSignals=True)
 
 	galleryGrid = pageGui.sub_tabs.tabs['gallery'].content.pageGrid
-	galleryGrid.viewManager.setLayout('gridView')
+	galleryGrid.viewManager._vm_setLayout('gridView')
 	clickGridTest(window, afterClick=selectGalleryItem)
 
 

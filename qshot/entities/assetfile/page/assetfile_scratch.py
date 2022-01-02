@@ -27,7 +27,7 @@ if 1:
 				    ['link_type', 'is', toolbarFilters['link_type']])
 
 		elif not entities:
-			self.pageGrid.clear()
+			self.pageGrid._clearGrid()
 			return
 		else:
 			if entities[0]['entity_type']=='Project':
@@ -122,7 +122,7 @@ if 1:
 				conditions = link_conditions
 
 		if not conditions:
-			self.pageGrid.clear()
+			self.pageGrid._clearGrid()
 		else:
 			# fixMe: @3038309230 Page._loadGalleryPage has already cleared page
 			#        so need to force load even if filters haven't changed

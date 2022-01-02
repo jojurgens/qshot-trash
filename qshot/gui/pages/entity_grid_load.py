@@ -344,7 +344,6 @@ class GridLoader(object):
 			# inject tasks
 			self.daddyGrid.gridUpdater.injectColumn2017('tasks', tasks['tasks_by_entity'],
 			                                            caller = 'GridLoader._loadTasks')
-			self.DADDY.guiGrid.refreshGrouping()
 			self.repaint()
 
 			_print_timing_1267(self, tasks, TITS)
@@ -609,7 +608,6 @@ class GridLoader(object):
 
 		self.daddyGrid._gridUpdateRows(inject.values(),
 									   caller='GridLoader.injectAssets_callback')
-		self.daddyGrid.refreshGrouping()
 		self.daddyGrid.signal_delayedLoad.emit('assets', data)
 
 	def injectSlates_callback(self, data):
@@ -657,7 +655,6 @@ class GridLoader(object):
 
 		self.daddyGrid._gridUpdateRows(inject.values(),
 									   caller='GridLoader.injectAssets_callback')
-		self.daddyGrid.refreshGrouping()
 		self.daddyGrid.signal_delayedLoad.emit('slates', data) # doesnt do anything, only used by ShotForm
 
 	def _injectShotCount_callback(self, data):
@@ -666,8 +663,6 @@ class GridLoader(object):
 			if col in self.daddyGrid.COLUMNS.getColumnNames():
 				self.daddyGrid.gridUpdater.injectColumn2017(col, data[col],
 				                                         'GridLoader._injectShotCount_callback')
-		# eh...
-		self.daddyGrid.refreshGrouping()
 		self.daddyGrid.signal_delayedLoad.emit('shot_count', data)
 
 
@@ -931,7 +926,7 @@ class GridLoader(object):
 
 			grid._selected_rows = None
 			if emit_selection_changed:
-				grid.views.currentView._emitSelectionChange('afterSelectionChanged', caller='GridLoader.fillGrid')
+				grid.viewManager.currentView._emitSelectionChange('afterSelectionChanged', caller='GridLoader.fillGrid')
 
 
 	@property

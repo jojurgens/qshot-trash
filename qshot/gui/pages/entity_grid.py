@@ -132,15 +132,15 @@ class PageGrid(qgrid.Controller):
 	# The view/view2 method should be deprecated, but needed for backwards compatibility
 	def view(self):
 		qshot.RAISE_HELL('grid.view()')
-		return self.views.currentView
+		return self.viewManager.currentView
 
 	def view2(self):
 		qshot.RAISE_HELL('grid.view2()')
-		return self.views.currentView
+		return self.viewManager.currentView
 
 	# replacing with this, just so we can find the usages more easily
 	def view3(self):
-		return self.views.currentView
+		return self.viewManager.currentView
 
 	def scrollToById(self, ids):
 		self._log.debug('%s - Scroll to id %s' % (self.__name__, ids))

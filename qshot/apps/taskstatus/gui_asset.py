@@ -495,8 +495,8 @@ class StatusWidget(QtGui.QWidget):
 			button.clicked[bool].connect(self.show_text)
 		if SHOW_TOOLBAR:
 			self.verticalLayout.addLayout(self.toolBarLayout)
-		self.verticalLayout.addWidget(self.grid.views.gridView)
-		self.verticalLayout.addWidget(self.grid.views.boxView)
+		self.verticalLayout.addWidget(self.grid.viewManager.gridView)
+		self.verticalLayout.addWidget(self.grid.viewManager.boxView)
 		self.verticalLayout.addLayout(label_hbox)
 		#self.verticalLayout.setContentsMargins(0,0,10,121)
 		#self.resize(600, 600)

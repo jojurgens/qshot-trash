@@ -25,7 +25,7 @@ class NoteLoadManager(entity_page.LoadManager):
 			#self.PAGEDADDY.noteGrid.LOADER.fillGrid(result, caller='NooNONONONON.load')
 			self.PAGEDADDY.pageGrid.LOADER.fillGrid(result, caller='NotePage.load')
 		else:
-			self.PAGEDADDY.pageGrid.clear()
+			self.PAGEDADDY.pageGrid._clearGrid()
 
 		if qshot.debug.test_new_note_queries\
 		   and (not filters

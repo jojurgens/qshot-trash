@@ -157,7 +157,7 @@ class PlaybackMixin(object):
 				# Maybe we don't want to show cursor when using RvPush?
 				qgrid = getattr(self, 'CONTROLLER', getattr(self, 'pageGrid'))
 				self.app18.gui.setBusyCursor(restore=1000,
-				                             widget=qgrid.views.currentView)
+				                             widget=qgrid.viewManager.currentView)
 
 		return rrvv
 	cmd_play = play

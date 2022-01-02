@@ -79,7 +79,7 @@ class DetailsPanel(QtGui.QWidget):
 			layBottom2.addWidget(self.label_frames_week)
 			layBottom3.addWidget(self.label_daysRemaining)
 
-		lay.addWidget(self.grid.views.gridView)
+		lay.addWidget(self.grid.viewManager.gridView)
 		if SHOW_FRAME_CALCULATOR_THINGY:
 			lay.addLayout(layBottom1)
 
@@ -340,13 +340,13 @@ class StatusWidget(QtGui.QWidget):
 
 		self.splitter = QtGui.QSplitter(Qt.Horizontal)
 		self.splitter.setSizePolicy(QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Expanding)
-		self.splitter.addWidget(self.grid.views.gridView)
+		self.splitter.addWidget(self.grid.viewManager.gridView)
 		if self.detailsPanel:
 			self.splitter.addWidget(self.detailsPanel)
 		self.splitter.setSizes([500, 400])
 
 		self.verticalLayout.addWidget(self.splitter)
-		self.verticalLayout.addWidget(self.grid.views.boxView)
+		self.verticalLayout.addWidget(self.grid.viewManager.boxView)
 		from qshot.qt.widgets.separator import Separator
 		self.verticalLayout.addWidget(Separator(self))
 		self.verticalLayout.addLayout(label_hbox)

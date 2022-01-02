@@ -260,7 +260,7 @@ class PageLayout(_Widget):
 					self.centerSplitter_topContentLayout.addWidget(self.centerTabWidget)
 					self.centerTabWidget.addTab(b, self._config['page_type']+' List')
 		else:
-			self.grid_mainLayout = grid.views.setupLayout(self)
+			self.grid_mainLayout = grid.viewManager.setupLayout(self)
 			if _DEBUG_LABEL:
 				self.grid_mainLayout.insertWidget(0, QtGui.QLabel('pageLayout.grid_mainLayout'))
 

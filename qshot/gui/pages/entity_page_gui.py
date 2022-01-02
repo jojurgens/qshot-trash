@@ -379,7 +379,7 @@ class EntityPage_Gui(object):
 
 		self._pageGui_buildGrid(subtabNameHack)
 		self.page_layout.insertGrid(self.guiGrid)
-		self.guiGrid.views.currentView.show()
+		self.guiGrid.viewManager.currentView.show()
 
 		self._built = True
 
@@ -567,7 +567,7 @@ class EntityPage_Gui(object):
 				# problems with inifite recursion on selection signals, so be
 				# careful with this!
 				detailsTab = self.page.PANELS._detailsTab()
-				detailsTab.entity_page.pageGrid.clearSelection()
+				detailsTab.entity_page.pageGrid._qg_clearSelection()
 				detailsTab.select_rows_like_daddy() # infinite selection signal loop, damnit
 			except:
 				pass
