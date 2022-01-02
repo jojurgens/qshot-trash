@@ -86,7 +86,8 @@ class Imseq(object):
 		              'ext': ext,
 		              'stats': []}
 		for f in files:
-			filestats = Path(f).stat()
+			f = Path(f)
+			filestats = f.stat()
 			#self.stats[f.path] = {'filename': f.name,
 			#                      'created_datetime': dt.datetime.fromtimestamp(filestats.st_mtime),
 			#                      'modified_datetime': dt.datetime.fromtimestamp(filestats.st_mtime),
@@ -100,8 +101,9 @@ class Imseq(object):
 
 		# this is just shot - should pass projecct root and such
 		# wait til after hakke
+		# (The above was written in 2016. Now it's 2022)
 		self.__dict__.update(
-		    extract_path_root_base(self.files[0].path))
+		    extract_path_root_base(getattr(self.files[0], 'path', self.files[0])))
 
 	def __repr__(self):
 		try:
