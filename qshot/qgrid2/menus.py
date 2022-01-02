@@ -602,6 +602,9 @@ class GroupingMenu(_BaseMenu):
 				if groupEntry['column'] in self.actions.values():
 					self.actions[groupEntry['column']].setChecked(True)
 
+		self.setEnabled(
+		    self.VIEW.CONTROLLER.viewManager.currentViewType=='gridView')
+
 
 
 class ViewContextMenu(QtGui.QMenu):

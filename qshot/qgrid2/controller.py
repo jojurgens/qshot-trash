@@ -480,14 +480,15 @@ class Controller(QtCore.QObject):
 		self.__log.debug('%s - Call views.updateViews()' % self._logName)
 		self.views.updateViews(self.MODEL)
 
-		grouping2021 = self.gridGrouping()
-		if grouping2021:
-			#self.setGroupingNEW(self.grouping2018.groupConf18,
-			#                    caller='_onDisplayDataBuilt')
-			self.MODEL._modelSetGrouping(grouping2021, caller='')
-			self.gridView._viewSetGrouping(grouping2021)
-			if self.grouping2018.autoCollapseGroups:
-				self.VIEW.collapseAll()
+		if len(data) and self.viewManager.currentViewType=='gridView': # if length is 0, we're just clearing the grid
+			grouping2021 = self.gridGrouping()
+			if grouping2021:
+				#self.setGroupingNEW(self.grouping2018.groupConf18,
+				#                    caller='_onDisplayDataBuilt')
+				self.MODEL._modelSetGrouping(grouping2021, caller='')
+				self.gridView._viewSetGrouping(grouping2021)
+				if self.grouping2018.autoCollapseGroups:
+					self.VIEW.collapseAll()
 
 		self.signal_dataLoaded.emit(self.sourceData())
 
