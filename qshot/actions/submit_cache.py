@@ -47,9 +47,9 @@ class Dialog(QtGui.QDialog):
 		for version in qcacheVersions:
 			self.ui.w_qcache_version.addItem(version)
 		self.ui.w_qcache_version.setCurrentIndex(qcacheVersions.index(qcacheDefault))
-		self.ui.w_qcache_version.currentIndexChanged.connect(self.buildCommand)
+		self.ui.w_qcache_version.currentIndexChanged.connect(self.getCommand)
 		self.ui.w_qcache_version.setEditable(True)
-		self.ui.w_qcache_version.lineEdit().textChanged.connect(self.buildCommand)
+		self.ui.w_qcache_version.lineEdit().textChanged.connect(self.getCommand)
 
 		if self._projectname=='rekorden': # dbconfig - Karijord request
 			self._checkBoxState['runup'] = True
@@ -59,13 +59,13 @@ class Dialog(QtGui.QDialog):
 
 		for name in FLAGS:
 			if name=='assets':
-				self.ui.w_assets.textChanged.connect(self.buildCommand)
+				self.ui.w_assets.textChanged.connect(self.getCommand)
 			else:
 				cb = getattr(self.ui, 'w_'+name)
 				cb.setChecked(self._checkBoxState.get(name, False))
-				cb.clicked.connect(self.buildCommand)
+				cb.clicked.connect(self.getCommand)
 
-		self.buildCommand()
+		self.getCommand()
 
 	def accept(self):
 		options = self.getOptions()
@@ -82,7 +82,7 @@ class Dialog(QtGui.QDialog):
 			result[k] = qth.getValue(self.ui.__dict__['w_'+k])
 		return result
 
-	def buildCommand(self):
+	def getCommand(self):
 		options = self.getOptions()
 		self._saveCheckBoxState()
 		self.__class__._qcacheVersion = self.ui.w_qcache_version.currentText()
@@ -142,12 +142,12 @@ def submit_cache(entities, options=None, widget=None, show_dialog=True):
 		shitBalls[scenePath].append(shot)
 
 	if not show_dialog:
-		commands = buildCommand(entities[0]['projectname'], shitBalls, options, env)
+		commands = getCommand(entities[0]['projectname'], shitBalls, options, env)
 		return _do_submit(commands)
 	else:
 		dialog = Dialog(widget, entities[0]['projectname'], shitBalls, env, QCACHE)
 		if dialog.exec_():
-			commands = dialog.buildCommand()
+			commands = dialog.getCommand()
 			output = _do_submit(commands)
 			if output:
 				import qshot.qt.widgets.dialogs as dlgs
@@ -157,7 +157,7 @@ def submit_cache(entities, options=None, widget=None, show_dialog=True):
 	qshot.core.support.Environment.restore()
 
 """
-def buildCommand(projectname, shitBalls, options, env, qcache_version):
+def getCommand(projectname, shitBalls, options, env, qcache_version):
 	flags = [x for x in FLAGS if options.get(x) and x!='assets']
 	argstring = '--' + (' --'.join(flags)) if flags else ''
 
