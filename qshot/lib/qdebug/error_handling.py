@@ -47,9 +47,9 @@ def catch_errors(func):
 				raise type(e), e, sys.exc_info()[2]
 
 			if config.PRINT_CAUGHT_EXCEPTIONS:
-				print('unction %s raised an exception')
-				reporter._print_error('qdebug.catch_errors',
-									  function_with_wrongness=func)
+				print('function %s raised an exception')
+				print_error('qdebug.catch_errors',
+							function_with_wrongness=func)
 			return
 		return res
 	return catch_errors_wrapper
@@ -105,3 +105,19 @@ def raise_exception(err):
 			raise_exception(err)
 	"""
 	raise type(err), err, sys.exc_info()[2]
+
+def print_error(prefix, exc_info=None, function_with_wrongness=None):
+	if exc_info is None:
+		exc_info = sys.exc_info()
+
+	# FixMe: filter out "qdebug/error_handling", qdebug/reporter.py from simple_traceback
+	trace_text = helpers.simple_traceback()
+	sep = ('# ' + '-'*100)
+	text = [u'{sep}\nError caught by `{prefix}`:'.format(**locals()),
+			('  %s' % '\n  '.join(trace_text))]
+	if function_with_wrongness:
+		text.append(u'Exception raised by `%s`:'
+					% repr(function_with_wrongness).split(' at ')[0]+'>')
+	text.append(repr(exc_info[1]))
+	text.append(sep)
+	print((u'\n'.join(text)))
