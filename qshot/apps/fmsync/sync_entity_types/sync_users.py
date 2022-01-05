@@ -7,7 +7,6 @@
 
 from __future__ import print_function, absolute_import
 import os, sys, imp
-from qshot.apps.fmsync.filemaker import execute_fm_query
 
 #from pprint import pprint
 reload(sys)
@@ -23,6 +22,7 @@ if __name__ == '__main__':
 import qshot
 from qshot import api
 import qshot.sql.model as qmodel
+from qshot.apps.fmsync.filemaker import execute_fm_query
 
 import MySQLdb
 import MySQLdb.cursors
@@ -30,9 +30,11 @@ import MySQLdb.cursors
 META = {
 	"qvisten", "project", "ferie"
 }
-IGNORE = ['admin', 'admin ', 'Demo', 'Testulf Gundersen', 'supervisors.test', 'artist test',
-		  'line.test', 'Timesats Testbruker', 'Gunnleik Rufsen', 'Test Person 1',
-		  'Test Midl. ansatt', None, 'Sam M. Hijazi']
+IGNORE = [
+	'admin', 'admin ', 'Demo', 'Testulf Gundersen', 'supervisors.test',
+	'artist test', 'line.test', 'Timesats Testbruker', 'Gunnleik Rufsen', None,
+	'Test Person 1', 'Test Midl. ansatt', 'Sam M. Hijazi', 'Fredrik Testings',
+	'Jalle Janne']
 
 MANUAL_MAP = {
     "ving_cg_aassets": "ving_cg_asset",
@@ -51,81 +53,6 @@ MAPPING = (
 
 DRY_RUN = False
 
-def match(connection=None, test=True):
-	qs_synced_entities, qs_orphan_entities = _fetch_qs_entities()
-	fm_rows = _fetch_fm_data()
-
-	# Look for fm users with no qs equivalent
-	fm_orphans, fm_matches = [], []
-	for fm_row in fm_rows.values():
-		if fm_row['id'] in qs_synced_entities:
-			fm_matches.append([fm_row,
-							   qs_synced_entities[fm_row['id']]])
-		elif fm_row['shortname'] not in IGNORE:
-			fm_orphans.append(fm_row)
-
-	if fm_orphans:
-		print('Qore Orphans:')
-		for fm_row in fm_orphans:
-			print(u'{id}: {shortname}'.format(**fm_row))
-##			if not DRY_RUN:
-##				new = qmodel.User(fm = fm_row['id'],
-##								  shortname  = (fm_row['nickname'] or '').replace('  ', ' '),
-##								  firstname  = (fm_row['firstname'] or '').replace('  ', ' '),
-##								  middlename = (fm_row['middlename'] or '').replace('  ', ' '),
-##								  lastname   = (fm_row['lastname'] or '').replace('  ', ' '),
-##								  nickname   = (fm_row['fm_nickname'] or '').replace('  ', ' '))
-##				new.add_to_session(commit=True)
-
-	changes = []
-	for fm_row, qs_ent in fm_matches:
-		entity_changes = []
-		for fmcol, qscol in MAPPING:
-			fm_value = fm_row[fmcol]
-			qs_value = qs_ent[qscol]
-
-			if fm_value in ('', None) and qs_value in ('', None):
-				continue
-
-			if fmcol=='name':
-				try:
-					unicode(fm_value)
-				except:
-					continue
-
-			if fm_value != qs_value:
-				entity_changes.append((
-					[fmcol, fm_value],
-					[qscol, qs_value],
-				))
-		"""
-		if fm_row['res_width'] and fm_row['res_height']:
-			res = '{res_width}x{res_height}'.format(**fm_row)
-			if qs_ent.resolution and res != qs_ent.resolution:
-				##if VERBOSITY>1:
-				print('resolution mismatch - %s fm/qs: %s/%s' % (qs_ent.code, res, qs_ent.resolution))
-			elif res != qs_ent.resolution:
-				##if VERBOSITY>1:
-				print('set resolution on %s - fm/qs: %s/%s' % (qs_ent.code, res, qs_ent.fps))
-				##project_entry['resolution'] = res
-		"""
-		if entity_changes:
-			changes.append([(qs_ent['code'], fm_row['id']), entity_changes])
-
-	if changes:
-		for (code, fm), columns in changes:
-			print(u'\n%s (%i)' % (code, fm))
-			for (fmcol, fm_value), (qscol, qs_value) in columns:
-				print(u"   %s: old: '%s' - new: '%s'" % (qscol, qs_value, fm_value))
-	# raw_input do you wanna do shit
-	print('-'*80)
-	if changes and not DRY_RUN:
-		for (code, fm), columns in changes:
-			qs_entity = qs_synced_entities[fm]
-			for (fmcol, fm_value), (qscol, qs_value) in columns:
-				print(code, fm_value)
-				qs_entity.setattr(qscol, fm_value)
-				qs_entity.commit()
 
 def _fetch_qs_entities():
 	qs_entities_all = api.find('User')
@@ -159,5 +86,85 @@ def _fetch_fm_data():
 
 	return {usr['id']: usr for usr in fm_rows}
 
+def sync_qore_qshot_users(connection=None, test=True, interactive=False):
+	qs_synced_entities, qs_orphan_entities = _fetch_qs_entities()
+	fm_rows = _fetch_fm_data()
+
+	# Look for fm users with no qs equivalent
+	fm_orphans, fm_matches = [], []
+	for fm_row in fm_rows.values():
+		if fm_row['id'] in qs_synced_entities:
+			fm_matches.append([fm_row,
+							   qs_synced_entities[fm_row['id']]])
+		elif fm_row['shortname'] not in IGNORE:
+			fm_orphans.append(fm_row)
+
+	changes = []
+	for fm_row, qs_ent in fm_matches:
+		entity_changes = []
+		for fmcol, qscol in MAPPING:
+			#fm_value = (fm_row[fmcol] or '').strip().replace('  ', ' ')
+			fm_value = fm_row[fmcol]
+			qs_value = qs_ent[qscol]
+
+			if fm_value in ('', None) and qs_value in ('', None):
+				continue
+
+			if fmcol=='name':
+				try:
+					unicode(fm_value)
+				except:
+					continue
+
+			if fm_value != qs_value:
+				entity_changes.append((
+					[fmcol, fm_value],
+					[qscol, qs_value],
+				))
+		if entity_changes:
+			changes.append([(qs_ent['code'], fm_row['id']), entity_changes])
+
+	if changes:
+		print('Updating existing users...')
+		for (code, fm), columns in changes:
+			print(u'\n%s (%i)' % (code, fm))
+			for (fmcol, fm_value), (qscol, qs_value) in columns:
+				print(u"   %s: old: '%s' - new: '%s'" % (qscol, qs_value, fm_value))
+
+	print('-'*80)
+	if changes and not DRY_RUN:
+		if interactive:
+			raw_input('Press Enter to apply the changes listed above, or close this window')
+		for (code, fm), columns in changes:
+			qs_entity = qs_synced_entities[fm]
+			for (fmcol, fm_value), (qscol, qs_value) in columns:
+				print("Update %s: %s = '%s'" % (code, qscol, fm_value))
+				qs_entity.setattr(qscol, fm_value)
+				qs_entity.commit()
+
+	if fm_orphans:
+		print('-'*80)
+		print('The following users could not be found in Qshot:\n\t')
+		for fm_row in fm_orphans:
+			print(u'\t{id}: {shortname}'.format(**fm_row))
+		print("""
+If they do exist (remember to check for inactive and long gone users as well),
+just add the FileMaker id listed above for each user. Otherwise, create the
+users and then run this script again to update them with data from Filemaker""")
+
+##			if not DRY_RUN:
+##				new = qmodel.User(fm = fm_row['id'],
+##								  shortname  = (fm_row['nickname'] or '').replace('  ', ' '),
+##								  firstname  = (fm_row['firstname'] or '').replace('  ', ' '),
+##								  middlename = (fm_row['middlename'] or '').replace('  ', ' '),
+##								  lastname   = (fm_row['lastname'] or '').replace('  ', ' '),
+##								  nickname   = (fm_row['fm_nickname'] or '').replace('  ', ' '))
+##				new.add_to_session(commit=True)
+
+run = sync_qore_qshot_users
+
 if __name__ == '__main__':
-	match()
+	while 1:
+		print('\n')
+		sync_qore_qshot_users(interactive=True)
+		raw_input('\nPress Enter to run again, or close this window')
