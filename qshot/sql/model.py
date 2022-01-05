@@ -430,14 +430,6 @@ class Assetfile(_b.EntityBase, DeclarativeBase,
 	data           = sq.Column(sq.PickleType)
 	show_in_project_gallery = sq.Column(sq.Boolean, default=0)
 	tagstr         = sq.Column(sq.Unicode(512), default=u'')
-	##
-	##	element = sq.orm.relationship('Element',
-	##								  backref='gallery_files',
-	##								  primaryjoin='Assetfile.element_id==Element.id',
-	##								  lazy=True)
-	##	element_id = sq.Column(sq.Integer, sq.ForeignKey('Element.id'))
-	####
-	######	element2, element_id2 = one_to_many_2021('Assetfile', 'Element', 'gallery_files2')
 
 	def extract(self, extract_thumbnails=True):
 		data = super(Assetfile, self).extract(extract_thumbnails)
@@ -1393,20 +1385,6 @@ class Task(_b.EntityBase, DeclarativeBase,
 	_note_count = sq.Column(sq.String(256), nullable=True, info={'no_events': True})
 	_metadata   = sq.Column(sq.VARCHAR(9000), info={'no_events': True})
 
-##	element = sq.orm.relationship('Element',
-##								  backref='tasks',
-##								  primaryjoin='Task.element_id==Element.id',
-##								  lazy=True)
-##	element_id = sq.Column(sq.Integer, sq.ForeignKey('Element.id'))
-
-
-##	element = sq.orm.relationship('Element',
-##								  backref='tasks',
-##								  primaryjoin='Task.element_id==Element.id',
-##								  lazy=True)
-##	element_id = sq.Column(sq.Integer, sq.ForeignKey('Element.id'))
-
-
 	@property
 	def note_count(self):
 		try:
@@ -1908,24 +1886,12 @@ if ELEMENTS:
 		file_size     = sq.Column(sq.Integer)
 		file_size_pretty = sq.Column(sq.Float)
 
-##	Assetfile.element = sq.orm.relationship('Element',
-##											back_populates=qshot.constants.GALLERY_FILES,
-##											primaryjoin='Assetfile.element_id==Element.id',
-##											lazy=True)
-##	Assetfile.element_id = sq.Column(sq.Integer, sq.ForeignKey('Element.id'))
-##
-####	Task.element = sq.orm.relationship('Element',
-####									   back_populates='tasks',
-####									   primaryjoin='task.element_id==Element.id',
-####									   lazy=True)
-####	Task.element_id = sq.Column(sq.Integer, sq.ForeignKey('Element.id'))
-##
 	sqh.setup_one_to_many(Element,   Assetfile,  lazy='select',
 	                      many_attr='gallery_items', backref='gallery_items')
-	sqh.setup_one_to_many(Element,   Task,       lazy='select')
+	#sqh.setup_one_to_many(Element,   Task,       lazy='select') UCK
 	sqh.setup_many_to_many(Asset,    Element,    lazy='select')
 	sqh.setup_many_to_many(Sequence, Element,    lazy='select')
-	sqh.setup_many_to_many(Scene,    Element,    lazy='select')
+	#sqh.setup_many_to_many(Scene,    Element,    lazy='select')
 	sqh.setup_many_to_many(Shot,     Element,    lazy='select')
 	sqh.setup_many_to_many(Note,     Element,    lazy='select')
 	# innodb: !
@@ -2502,32 +2468,6 @@ Assetfile.task_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Task.id')))
 # code completion and help() work without running the code
 
 
-# Element
-##Asset.elements, Element.assets = \
-##	sqh.setup_many_to_many(Asset,    Element,    lazy='select',
-##						   return_attrs=True, print_=True)
-
-if qshot._ELEMENTS:
-	Asset.elements, Element.assets = \
-		sqh.setup_many_to_many(Asset,    Element,    lazy='select', return_attrs=True)
-	Sequence.elements, Element.sequences = \
-		sqh.setup_many_to_many(Sequence, Element,    lazy='select', return_attrs=True)
-	Scene.elements, Element.scenes = \
-		sqh.setup_many_to_many(Scene,    Element,    lazy='select', return_attrs=True)
-	Shot.elements, Element.shots = \
-		sqh.setup_many_to_many(Shot,     Element,    lazy='select', return_attrs=True)
-	Note.elements, Element.notes = \
-		sqh.setup_many_to_many(Note,     Element,    lazy='select', return_attrs=True)
-
-	##PublishEvent.elements, Element.publish_events = \
-	##	sqh.setup_many_to_many(PublishEvent, Element,
-	##						   lazy='select', return_attrs=True,
-	##						   first_attr='publish_events')
-    ##
-	ProjectFile.elements, Element.project_files = \
-		sqh.setup_many_to_many(ProjectFile, Element,
-							   lazy='select', return_attrs=True,
-							   first_attr='project_files')
 # -----------------------------------------------------------------------------
 
 # Setup many to one relatonships between various entity types and tasks

@@ -519,8 +519,8 @@ class ProjectNavBar(object):
 		if projectname in ('kardemommeby',): # dbconfig
 			hideOverride.append('Slate')
 
-		#if qshot._ELEMENTS and projectname in ('heltsuper', 'demo_project'): # dbconfig
-		hideOverride.append('Element')
+		if qshot._ELEMENTS:
+			hideOverride.append('Element')
 
 		if projectname in qsconfig.projects.has_takes: # dbconfig
 			LOG.nag('Show Take tab')

@@ -848,6 +848,9 @@ class EntityPage(object):
 			self._logload.debug('EntityPage._initialLoad')
 			if force or self.config_page.auto_load:
 				if self.config_page.page_without_filters:
+					# We don't have any pages without filters now, so maybe this should be
+					# option to load everything when no filters selected. at least on
+					# asset and seq pages
 					filters = {'conditions': [['project_id', 'is', self.project['id']]],
 							   'operator': 'all'}
 				else:
@@ -898,7 +901,8 @@ class EntityPage(object):
 		self.widget.signal_command.emit(operation, args)
 
 	def runCommand(self, name, args=None):
-		# New Command bunny that includes entities and stuff with args and auto discovers what action to run
+		# New Command thing that includes entities and stuff with args and
+		# auto discovers what action to run
 		args = args or {}
 		args = {
 		    'entities': self.entities(),

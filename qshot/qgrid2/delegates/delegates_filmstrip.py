@@ -230,7 +230,7 @@ class FilmStripDelegate(ThumbnailBaseClass):
 				T['_paintFilmStrip-E'] = ttime()
 
 		if is_filmstrip and self._globalGridOptions2018['show_filmstrip_overlay']:
-			self,_drawFilmstripDebugOverlay(painter, x, y, locals().copy())
+			self._drawFilmstripDebugOverlay(painter, x, y, locals().copy())
 
 		# temp inline hack - show overlay icon
 		if rowDataX.get('entity_type')==qshot.constants.GALLERY and VIEW_TYPE=='boxView':

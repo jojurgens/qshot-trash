@@ -408,13 +408,19 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 			if hasattr(page, 'set_focus_searchfield'):
 				page.set_focus_searchfield()
 
-		def open_dir(*x):
+		def openDir(*x):
 			self._log.debug('')
 			page = self.pageManager.currentPage()
 			if hasattr(page, 'cmd_open_dir'):
 				page.cmd_open_dir()
 
-		def hotkey_pressed(key):
+		def dragnDropOptions(*x):
+			self._log.debug('')
+			import qshot.actions.drag_drop.gui as dnd
+			dlg = dnd.DragDropOptionsDialog(self, self.app, '', '')
+			dlg.show()
+
+		def hotkeyPressed(key):
 			self._log.debug(key)
 			# pass on to current page
 			page = self.pageManager.currentPage()
@@ -436,21 +442,19 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 					if handled:
 						return
 
-				##if self.gui.launcher and self.gui.launcher.isVisible():
-				##	self.gui.launcher.hide()
 				for k in ('gallery','note','explorer'):
 					imgViewer = self._dialogs['imageViewers'][k]
 					if imgViewer and imgViewer.isVisible():
 						imgViewer._restoreMainWindow()
 				else:
-					hotkey_pressed('esc')
+					hotkeyPressed('esc')
 
-		def clear_grid_selection():
-			qshot.RAISE_HELL('clear_grid_selection')
-			self._log.debug('')
-			page = self.pageManager.currentPage()
-			if hasattr(page, 'pageGrid'):
-				page.pageGrid._qg_clearSelection(True)
+		##def clear_grid_selection():
+		##	qshot.RAISE_HELL('clear_grid_selection')
+		##	self._log.debug('')
+		##	page = self.pageManager.currentPage()
+		##	if hasattr(page, 'pageGrid'):
+		##		page.pageGrid._qg_clearSelection(True)
 
 		self._hotkeyActions = [
 		    ('Ctrl+Space', lambda: self.cmd_play(),     'Play all in Rv'),
@@ -460,15 +464,16 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		    ('`',      lambda: self._hideThings(),   'Toggle showing bottom and right panels'),
 		    ('|',      lambda: self._hideThings(),   'Toggle showing bottom and right panels'), # same as ` on Norwegian keyboards
 
-		    ('Ctrl+Left',  lambda: hotkey_pressed('Ctrl+Left'),  'Previous Something'),
-		    ('Ctrl+Right', lambda: hotkey_pressed('Ctrl+Right'), 'Next Something'),
+		    ('Ctrl+Left',  lambda: hotkeyPressed('Ctrl+Left'),  'Previous Something'),
+		    ('Ctrl+Right', lambda: hotkeyPressed('Ctrl+Right'), 'Next Something'),
 
 		    ('Alt+Left',  lambda: self.pageLoader.history.go(-1), 'Go to previous page'),
 		    ('Alt+Right', lambda: self.pageLoader.history.go(1), 'Go to previous page'),
 
 		    ('-','-','-'),
 		    ('Ctrl+F',     focusFind, 'Set focus to Search Field. (Type Q, then a sequence number and hit tab or enter)'),
-		    ('Ctrl+O',     open_dir, 'Open folder'),
+		    ('Ctrl+O',     openDir, 'Open folder'),
+		    ('Ctrl+D',     dragnDropOptions, "Drag'n Drop Options"),
 		    ('-','-','-'),
 		    ('Alt+A', lambda: self.setPage('Asset'    , self.project), 'Go to Asset page'),
 		    ('Alt+Q', lambda: self.setPage('Sequence' , self.project), 'Go to Sequence page'),
@@ -489,19 +494,19 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		    ('Esc', escPressed, 'Hide Qtray, disable custom filter or deselect all rows'),
 		    ('Ctrl+Alt+Backspace',  lambda: self._log.debug('CLEAR_LOGVIEW!'), 'Debug stuff'),
 
-		    ('Alt+Backspace', lambda: hotkey_pressed('Backspace'), 'xxx'),
-		    ('Ctrl+Backspace', lambda: hotkey_pressed('Ctrl+Backspace'), 'xxxx'),
+		    ('Alt+Backspace', lambda: hotkeyPressed('Backspace'), 'xxx'),
+		    ('Ctrl+Backspace', lambda: hotkeyPressed('Ctrl+Backspace'), 'xxxx'),
 
-		    ('Ctrl+S',     lambda: hotkey_pressed('Ctrl+S'), 'Save Note'),
-		    ('Ctrl+N',     lambda: hotkey_pressed('Ctrl+N'), 'Create Note'),
-		    ('Ctrl+K',     lambda: hotkey_pressed('Ctrl+K'), 'Close Note'),
-		    ('Ctrl+R',     lambda: hotkey_pressed('Ctrl+R'), 'Reply to Note'),
-		    ('Ctrl+G',     lambda: hotkey_pressed('Ctrl+G'), 'Context dependent'),
-		    #('Ctrl+E',     lambda: hotkey_pressed('Ctrl+E'), 'Context dependent'),
-		    #('Ctrl+D',     lambda: hotkey_pressed('Ctrl+D'), ''),
+		    ('Ctrl+S',     lambda: hotkeyPressed('Ctrl+S'), 'Save Note'),
+		    ('Ctrl+N',     lambda: hotkeyPressed('Ctrl+N'), 'Create Note'),
+		    ('Ctrl+K',     lambda: hotkeyPressed('Ctrl+K'), 'Close Note'),
+		    ('Ctrl+R',     lambda: hotkeyPressed('Ctrl+R'), 'Reply to Note'),
+		    ('Ctrl+G',     lambda: hotkeyPressed('Ctrl+G'), 'Context dependent'),
+		    #('Ctrl+E',     lambda: hotkeyPressed('Ctrl+E'), 'Context dependent'),
+		    #('Ctrl+D',     lambda: hotkeyPressed('Ctrl+D'), ''),
 
-		    ('Ctrl+E',     lambda: hotkey_pressed('Ctrl+E'), 'Export Excel'),
-		    ('Ctrl+M',     lambda: hotkey_pressed('Ctrl+M'), 'Export Quicktime'),
+		    ('Ctrl+E',     lambda: hotkeyPressed('Ctrl+E'), 'Export Excel'),
+		    ('Ctrl+M',     lambda: hotkeyPressed('Ctrl+M'), 'Export Quicktime'),
 
 		    ('Ctrl++',     lambda: self.setFontSize('+'), 'Increase Font Size'),
 		    ('Ctrl+-',     lambda: self.setFontSize('-'), 'Decrease Font Size'),

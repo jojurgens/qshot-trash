@@ -3,6 +3,107 @@ qshot
 
 Now with new and better bugs
 
+##3.7.0
+2022-01-05
+
+* dev:
+  dev
+  Fixes from master:   
+  QGrid cleaning & debug
+  Qgrid: Disable grouping when populating boxView
+  dev
+  qshot_command cleaning
+  api.gallery: Error handling and some cleaning
+  
+  Thumbnails (dev): Hackfix for converting files with זרו in path. Fixed some api.gallery זרו issues
+  Thumbnail: mov path bugfixes
+  Thumbnail: Added callback from convert function
+  Avoid using movs for version thumbnails
+  
+  Maintenance fixes
+  mov paths: Use path_base if path_movie missing
+  api query order_by
+  dev
+  Element page/model works
+  QGRid: Moved all filmstrip functions back into class; fixed FilmStrip label widget
+  Dayu widgets; Qt fixes
+  Moved get_page_module(); cleaning imports
+  Deprecated old Qube render page
+  Simplified global_argparse()
+  Movs: Execute Rvio & Qshot jobs locally
+  Movs: Submit editorial movs directly from gui to Deadline
+  QLoad: Avoid duplicate namespaces; don't use QTemplates
+  Rearranging the furniture
+  Random 3.7 Maya fixes, QLoad/QSnap fixes
+  
+  Bugfix on fetching tasks from submit_to_core() - use correct user id when no entries passed to function
+  QClock: Use day selected in gui when doing 'Copy from Previous'
+  QClock: Moved header to separate class
+  QClock: Filter recent tasks/user tasks by activity active/exists
+  QClock: Moving reader functions to separate Qore & Qshot modules in Qclock, rather than having it spread out all over the place
+  QClock: Include Activity.task_ended. Show ended activities as disabled in Qore Activities list and refuse to save.
+  Started stopwatch
+  Show Qshot actvities in mega activity list
+
+
+  Startup cleaning; allow unkown args to qshot on commandline; set project when gui starts
+  Refactor shot counting on asset page, show seqs in tooltip
+  
+  qpath:   
+  qpath: Fix more issues with imseq_fast.py always expecting ScanDir objects (see also c00e2cf6782b78454e168cc6fd99f06603656a93)
+  qpath: Use unicode when comparing paths
+  Fix *some* issues with imseq_fast.py always expecting ScanDir objects (from qpath standalone, 2020-02-14, 3e253d61928f7869ab1c3302cd8d6cf3c6282f2c) 
+  Combined qpath1 and qpath2, synced with standalone package
+  
+  Add icons & splashscreens from deploy package; delete some unused
+  Moved icons and splashscreens to resources folder
+  dev
+  Read task bugfixes
+  
+  
+  readers cleaning
+  readers: Moved/renamed find_shots() > get_shots(), _get_play_cut_items()
+  readers: Moved version functions  
+  readers: Moved task read functions.
+
+  
+  Some hacky bugfixes - api is returning record or entity when creating tasks, 
+    so we need to reread the task in order to inject bunch of extra columns
+
+  qdebug sys.path and import fixes; synced with standalone qdebug package
+  
+  Delay importing SqlAlcemy until api is actually used, to speed up initial Qshot import
+  Clean qshot/__init__.py a little; removed some debug configs (alpha 43d099284098003921803079daedd2e5b862ed28)
+
+  qshot.sql cleaning
+  Cleanup sql.DatabaseConfig, renamed attrs
+  Elements: Added entity type, page and sql table
+  DatabaseConfig fixes (alpha f7f4b83fda7fbe4e6ad4a1f4a4e33f2deaddd82b)
+  DatabaseConfig sqlite bugfixes
+  Cleanup db configs a bit, start reactor - added api.config2
+  
+  QLoad & QSnap cleaning. Start extracting snapshot to new package
+  Fixed qshot/qstart snapshot & snapshot_log command
+  
+  LoggedInUser: Get user again immediately after clearingds
+  Add some Maya data to RollBar error reports
+  LoggedInUser cleaning and tests
+  
+  b6041ba024a0e0a2067f6ea451f532160c27faef 2021-11-29
+  
+##3.6.2
+Jabuary 3, 2022
+  * Fixed setting step on new notes 
+  * Submit cache: Grab versions and default from studio
+  * Qore: Improved script for syncing Qore user to Qshot. Added interactive mode  
+  * QClock: Get activities for given asset type (char, prop, set), 
+    but ALSO any asset activities that DO NOT have asset_type specified.
+    Usually, QClock will try to find an activity with matching asset type to write
+    to, and fall back to prop for unknown asset types (vehicle, setdress, etc). 
+    However, we may have a single activity with no asset type specified for some steps - for example design
+  * Fixed Shot Page 'Add Assets' command   
+  *  QDebug: Moved/renamed print_error()   Fixed setting step on new notes
+    
 ##3.6.1
 
 * Gather RollBar debug info for delegate fails
