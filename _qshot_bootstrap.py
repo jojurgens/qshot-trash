@@ -1,19 +1,7 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime, argparse as _argparse
 
-# deploy 3.3.6 - 2021-05-05
-#   master: 3.3.6, dev: 3.4-beta5, alpha: 3.5_alpha28c,
-#   old: 2.7.10b , maya: 3.0-Maya-beta18e
-#   qdebug: 1.1.0, qpath: 0.9.1, qtemplates: 0.9.4, qtray: 3.0.13
-
-__version__ = '3.6.2-beta'
-if 'maya' in __file__:
-	# alpha deploy system
-	__version__ += '-maya'
-elif '_qshot35' in __file__:
-	# alpha deploy system
-	__version__ += '-35_build'
-
+__version__ = '3.6.3-beta'
 __detailed_version__ = __version__ # backwards compatibility hack
 __doc_version__ = '3.0-beta52a'
 

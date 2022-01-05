@@ -52,6 +52,9 @@ class ToolBar(tb3.ToolBar,
 
 			self.shotCommandsMenu = ShotCommandsMenu(self, stop_motion)
 			self.shotCommandsMenu.runCommandSignal.connect(self.runCommandSignal)
+			def fuck(*args):
+				self.signal_command.emit(*args)
+			self.shotCommandsMenu.signal_command_from_ShotCommandsMenu.connect(self.signal_command)
 			self.toolbutton.setMenu(self.shotCommandsMenu)
 			self._add_open_dir_button()
 		else:
@@ -145,26 +148,31 @@ class ToolBar(tb3.ToolBar,
 
 class ShotCommandsMenu(QtGui.QMenu):
 	runCommandSignal = QtCore.Signal(str, dict)
+	signal_command_from_ShotCommandsMenu = QtCore.Signal(str, dict)
 
 	def __init__(self, parent, stop_motion):
 		super(ShotCommandsMenu, self).__init__(parent)
 		mainWindow = parent.config_global.mainwindow_instance
 
-		qth.makeAction(self, 'Create Shots beta',
+		qth.makeAction(self, 'Create Shots',
                        lambda *x: self.runCommandSignal.emit(
 						   qshot.actions.show_shot_editor.__name__, {}),
                        qicons.actions.new.getQIcon())
-		qth.makeAction(self, 'Create Shots (old)',
-                       lambda *x: parent.signal_create.emit(),
-                       qicons.actions.new.getQIcon())
+		#qth.makeAction(self, 'Create Shots (old)',
+        #               lambda *x: parent.signal_create.emit(),
+        #               qicons.actions.new.getQIcon())
 
 		self.addSeparator()
 
+		def emitShowAddEntitiesWindow():
+			self.signal_command_from_ShotCommandsMenu.emit(
+			    'showAddEntitiesWindow',
+			    {'entity_type': 'Asset',
+			     'guiMessage': 'Drag assets from this window and drop on the shot you want to add it to'}),
 		qth.makeAction(self, 'Add Assets',
-					   lambda *x: self.signal_command.emit('showAddEntitiesWindow',
-														 {'entity_type': 'Asset',
-														  'guiMessage': 'Drag assets from this window and drop on the shot you want to add it to.\nSelect multiple shots and drop on top of one of them to assign the same assets to all'}),
-                       qicons.actions.link.getQIcon())
+		               emitShowAddEntitiesWindow,
+					   qicons.actions.link.QIcon,
+					   objectName=self.objectName()+'/showAddEntitiesWindow')
 
 		if stop_motion:
 			self.addSeparator()

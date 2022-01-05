@@ -1,6 +1,5 @@
 from __future__ import print_function, absolute_import
-__all__ = ['Reporter', 'report_exception', 'report_message',
-		   'import_rollbar', 'print_error']
+__all__ = ['Reporter', 'report_exception', 'report_message', 'import_rollbar']
 
 import os, sys
 import warnings
@@ -103,7 +102,8 @@ class Reporter(object):
 		if ignore_if_attached and self._original_sys_stderr is not None:
 			return
 		if print_:
-			print_error('qdebug.Reporter', exc_info)
+			from .error_handling import print_error
+			print_error('Reporter.report_rollbar_exception', exc_info)
 
 		payload_data = self._get_extra_data(payload_data) # or should it be extra_data?
 		##extra_data = dict(('ed:'+k,v) for k,v in payload_data.items())
@@ -195,22 +195,6 @@ def report_exception(exc_info=None, project='', extra_data=None,
 	else:
 		args = locals().copy(); del args['project']
 		return Reporter(project).report_exception(**args)
-
-def print_error(prefix, exc_info=None, function_with_wrongness=None):
-	if exc_info is None:
-		exc_info = sys.exc_info()
-
-	# FixMe: filter out "qdebug/error_handling", qdebug/reporter.py from simple_traceback
-	trace_text = helpers.simple_traceback()
-	sep = ('# ' + '-'*100)
-	text = [u'{sep}\nError caught by `{prefix}`:'.format(**locals()),
-			('  %s' % '\n  '.join(trace_text))]
-	if function_with_wrongness:
-		text.append(u'Exception raised by `%s`:'
-					% repr(function_with_wrongness).split(' at ')[0]+'>')
-	text.append(repr(exc_info[1]))
-	text.append(sep)
-	print((u'\n'.join(text)))
 
 
 def import_rollbar(reload_module=False):

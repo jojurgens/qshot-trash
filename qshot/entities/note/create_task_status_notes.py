@@ -2,6 +2,7 @@ from __future__ import print_function
 import logging
 
 import qshot
+import qshot.icons2 as qicons
 from qshot.qt import QtGui,QtCore,Qt
 from qshot.api._base import resolve
 import qshot.entities.note.ui.create_taskstatus_note_dialog_ui as ui
@@ -14,24 +15,24 @@ class CreateTaskStatusNoteDialog(QtGui.QDialog):
 		super(CreateTaskStatusNoteDialog, self).__init__(parent)
 		self.shot = shot
 		self.step = step
-
+		label = {
+			'rej': 'Rejected',
+			'tfix': 'TechFix',
+			'hld': 'Paused'
+		}
 		self.gui = ui.Ui_Dialog()
 		self.gui.setupUi(self)
 
 		self.gui.label_entity_code.setText(shot['code'])
-		self.gui.f_subject.setText('Rejected '+step)
+		self.gui.f_subject.setText(((label.get(status, '')+' ') or '') + step)
 		self.gui.f_content.setFocus()
+		if qshot.DEBUGMODE:
+			self.setWindowTitle('qshot.entities.note.create_task_status_notes')
+		else:
+			self.setWindowTitle('Task Status Note')
+		self.setWindowIcon(qicons.shotgun.rej.QIcon)
 
 	def accept(self):
-		#if qshot.USERNAME.lower() == 'unit':
-		#	user = None
-		#else:
-		#	try:
-		#		user = qshot.LoggedInUser.user
-		#	except Exception as err:
-		#		print 'USERNAME ERROR:',repr(err)
-		#		user = None
-		#
 		LOG.debug('Save note')
 		subject = self.gui.f_subject.text()
 		content = self.gui.f_content.toPlainText()

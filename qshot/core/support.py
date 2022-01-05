@@ -221,7 +221,7 @@ def catch_errors(func):
 			if _DIE_ON_ALL:
 				raise type(e), e, sys.exc_info()[2]
 			elif _PRINT_ERRORS:
-				qdebug.print_errors('catch_errors')
+				qdebug.print_error('catch_errors')
 			# FixMe: RollBar reporting
 			# Careful - we may get thousands of errors - deal with this later
 			return

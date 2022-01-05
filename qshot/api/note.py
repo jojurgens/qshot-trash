@@ -102,14 +102,12 @@ def create(subject        = '',
 	# at the end of this function, so just store it in a dict. This function
 	# only deals with the values that can't be changed once they have been set -
 	# such as linked entities, project, etc
-	data = dict(subject=subject, content=content, author=author, status=status,
-	            closed=closed, type=type)
-	data = dict((k,v) for k,v in data.items() if v not in (None,''))
-
-
+	# Note (ha!) that we do not set step yet. Note need to committed first,
+	# or m.Note._validate_step() will fail
 	data = {
 		'subject': subject, 'content': content, 'author': author,
-		'status': status, 'closed': closed, 'type': type} #, 'ticket': ticket}
+		'status': status, 'closed': closed, 'type': type,
+	} #, 'ticket': ticket}
 	data = {k: v for k,v in data.items() if v not in (None,'')}
 	del subject, content, author, status, closed, type
 
@@ -276,6 +274,9 @@ def create(subject        = '',
 
 	if commit:
 		real_note.commit()
+		if step:
+			real_note.step = step
+			real_note.commit()
 
 	return real_note
 
@@ -309,8 +310,8 @@ def update(note,
 	else:
 		note.author = d['author']
 
-	for k,v in d.items():
-		if k != 'author':
+	for k, v in d.items():
+		if k != 'author' and v is not qshot.NULL:
 			if caller=='create_note' and getattr(note, k, None) not in (None,''):
 				raise Exception('value of %s already set huh bobo' % k)
 			_set_record_value(note, k, v, placeholder_hack=True)
