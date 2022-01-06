@@ -4,17 +4,19 @@ from os.path import dirname, normpath, join as joinpath
 
 def _import_hacks():
 	here = os.path.dirname(__file__)
-	if '/' in here.replace('\\', '/'):
-		root = os.path.dirname(os.path.dirname(here))
-	else:
-		root = os.path.dirname(os.path.dirname(os.getcwd()))
-	sys.path.insert(1, root)
-	return root
+	if '/' not in here.replace('\\', '/'):
+		here = os.path.dirname(os.getcwd())
 
-ROOT = _import_hacks()
+	qshot_root = os.path.dirname(here)
+	deploy_root = os.path.dirname(qshot_root)
+	sys.path.insert(1, deploy_root)
+	sys.path.insert(2, qshot_root)
+	return  qshot_root
+
+_qshotpath = _import_hacks()
+
 import qshot_deploy as qs
 
-_qshotpath = qs.SYS_PATH['qshot']
 COMMANDS = {
 	'logview': qs.SYS_PATH['logview'] +  '/__main__.pyw',
     'gui':            _qshotpath + '/qshot_main.pyw',

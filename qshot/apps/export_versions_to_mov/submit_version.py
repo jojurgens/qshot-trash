@@ -183,7 +183,11 @@ def submit_version_movs(version, moviepath='', manager='deadline', batchname=Non
 	LOG.info('Submit jobs for %s' % version)
 	active_jobs = active_jobs or []
 	active_jobs_names = [x['Props']['Name'] for x in active_jobs]
+
+	if isinstance(version, dict):
+		version = api.resolve('Version', version)
 	v = version
+
 	if (v.path_movie and 'maya' in v.path_movie) \
 	   or (v.path_base and v.path_base.endswith('mov')):
 		# Old style crap. Fucked up, deprecating
@@ -214,6 +218,7 @@ def submit_version_movs(version, moviepath='', manager='deadline', batchname=Non
 	print('-'*100)
 	print('%s (%i-%i) - %s\n%s' % (v.code, v.source_in, v.source_out, v.newest, sourcepath))
 
+	result = []
 	job_extra, plugin_extra = jobtypes._get_extra_info(version)
 	visitor = jobtypes.Visitor(v.project, v, 'version_mov')
 
@@ -240,6 +245,7 @@ def submit_version_movs(version, moviepath='', manager='deadline', batchname=Non
 			return
 	else:
 		rvio_job = jobtypes.submit_rvio_job(**rvio_args)
+		result.append(rvio_job)
 
 	if submit_qshot_job:
 		qshot_args = dict(jobname = jobname_qshot,
@@ -260,6 +266,8 @@ def submit_version_movs(version, moviepath='', manager='deadline', batchname=Non
 			jobtypes.execute_qshot_job(v.id, outpath)
 		else:
 			qshot_job = jobtypes.submit_qshot_job(**qshot_args)
+			result.append(qshot_job)
+	return result
 
 
 def _get_active_jobs():
@@ -306,6 +314,7 @@ def run(project, steps=None, seqs='', shots='', versions='',
 	#already queued or a previous attempt has failed
 	if force:
 		active_deadline_jobs = []
+		exclude_steps = []
 	else:
 		active_deadline_jobs = _get_active_jobs()
 
@@ -345,7 +354,8 @@ def run(project, steps=None, seqs='', shots='', versions='',
 									   run_qshot_job=run_qshot_job,
 									   active_jobs=active_deadline_jobs,
 									   run_local=run_local)
-			all_jobs.append(jobs)
+			if jobs:
+				all_jobs.extend(jobs)
 
 		print('Submitted %i jobs in %.2f seconds' % (len(all_jobs) * 2, time.time()-tm))
 	else:

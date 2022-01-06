@@ -16,9 +16,7 @@ from qshot.qgrid import constants as qgconst
 import qshot.qgrid.controller as qgrid_controller
 
 import qshot
-from qshot import constants as c
-import qshot.core
-from qshot import Path
+from qshot import Path, constants as c, icons2 as qicons
 from qshot.qt import QtCore, QtGui
 import qshot.application
 from qshot.qt.style.config.color import COLORCONFIG_STEP
@@ -1027,13 +1025,36 @@ class EntityPage(object):
 
 		elif what == c.EXPORT_EDITORIAL_MOV:
 			import qshot.apps.export_versions_to_mov.submit_version as sub
-			versions = [x['id'] for x in self.selectedEntities()]
+
+			if self.page_type=='Version':
+				versions = [x['id'] for x in self.selectedEntities()]
+			else:
+				versions = []
+				for shot in self.selectedEntities():
+					if shot['version_latest'] != 'deferred_load':
+						versions.append(shot['version_latest']['id'])
+
 			name = 'QShot Editorial Movs (%s)' % dt.datetime.now().strftime('%b %d, %H:%M')
-			sub.run(None, #self.ENTITY_LIST2[0]['project'],
-			        versions=versions, batch_name=name, force=True)
-			dlg = gui.SubmitDialog(self.widget, self)
-			dlg.submitSessionDialogAccepted.connect(lambda x: exportMovie(self, **x))
-			dlg.show()
+			result = sub.run(None, versions=versions, batch_name=name, force=True)
+
+			if result:
+				import qshot.qt.widgets.dialogs as dlgs
+				joblines = []
+				for job in result:
+					joblines.append('<br><font color=lightgrey>{_id}:</font> '
+					                '<br><font color=lightblue>{Props[Name]}</font>'
+					                .format(**job))
+				message = ('Submitted {count} Deadline jobs to batch'
+				           ' <font color=yellow>{batchname}</font>'
+				           '<br>{jobs}').format(count=len(result),
+				                                batchname=job['Props']['Batch'],
+				                                jobs='<br>'.join(joblines))
+				dlg = dlgs.TextDialog2(self.widget,
+				                       title='How very efficient Qshot can be',
+						               text=message,
+				                       icon=qicons.apps.deadline.QIcon,
+						               html=True, width=666, height=230)
+				dlg.exec_()
 
 		elif what=='showAddEntitiesWindow':
 			self.__dict__.setdefault('entityPageDialogs', {})
