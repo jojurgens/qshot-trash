@@ -9,6 +9,19 @@ commands are just straight Python functions that know nothing about the gui.
 from qshot.qsix import reload
 from qshot import api
 
+
+import dialogs
+import experimental
+
+
+def getAction(name):
+	if '.' in name:
+		module = globals()[name.split('.')[0]]
+		return getattr(module, name.split('.')[1])
+	elif hasattr(experimental, name):
+		return  getattr(experimental, name)
+	return globals()[name]
+	
 def show_shot_editor(parent, project=None, sequence=None, page=None, **kwargs):
     if not sequence and kwargs['entities']:
         sequence = kwargs['entities'][0]['seqname']

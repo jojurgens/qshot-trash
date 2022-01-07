@@ -36,9 +36,13 @@ class ToolBar(QtGui.QToolBar):
 		config_page = None, # type: page_config.PageConfig
 		view_controller = None, # type: entity_grid.PageGrid
 		toolbarParentPage = None, # type: entity_page_gui.EntityPage_Gui
+		commandCallback = None
 		):
 		super(ToolBar, self).__init__(parent)
 		self.app18 = qshot.core.connect_app2018(self, APPX, 'ToolBar')
+		self._commandCallback = commandCallback
+		if not commandCallback:
+			qshot.RAISE_HELL('commandCallback')
 
 		self.DICT = self.__dict__
 		self.view_controller = view_controller
@@ -73,6 +77,8 @@ class ToolBar(QtGui.QToolBar):
 		# apply gui state settings if they have been saved (not sure which toolbas use this)
 		self.apply_settings()
 
+	def _commandCallback(self, *args, **kwargs):
+		self._commandCallback(*args, **kwargs)
 
 	def add_spacer(self, width, height, expanding):
 		qth.createSpacer(self.mainLayout, width, height, expanding)
@@ -105,7 +111,7 @@ class ToolBar(QtGui.QToolBar):
 		if qshot.DEBUGMODE:
 			from qshot.gui.pages.entity_page_gui import PageDebugMenu
 			self._debugButton = qtw.FlatHoverButt2(self, icon=qicons.icons.firebug_16.QIcon,
-				                                   fixedSize=(20,20))
+			                                       fixedSize=(20,20))
 			self._debugButton._PageDebugMenu = PageDebugMenu(self, self.window())
 			self._debugButton.setMenu(self._debugButton._PageDebugMenu)
 			self.addWidget(self._debugButton)

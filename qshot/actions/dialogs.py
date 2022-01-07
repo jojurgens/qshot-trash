@@ -68,9 +68,7 @@ class showScheduleWindow(qshot.Command):
 			shotPage.GRID.inject_column('sched_unit', {args['id']: args['sched_unit']})
 
 
-def showCarlosWindow(parent):
+def showCarlosWindow(parent, entities):
 	import qshot.projects.solan3.carlos_thumbnails as carlos
-	shots = parent.page().ENTITY_LIST2
-	shots = [x['id'] for x in shots]
+	shots = [x['id'] for x in entities]
 	parent._carlosWindow = carlos._showInQshot(parent, shots)
-	#parent._carlosWindow.show()

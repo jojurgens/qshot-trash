@@ -1,5 +1,6 @@
 import os
 import qshot
+import qshot.actions
 import qshot.entities.shot.page.shot_toolbar as shot_toolbar
 import qshot.icons2 as qicons
 import qshot.constants as c
@@ -26,6 +27,11 @@ class ToolBar(shot_toolbar.ToolBar):
 									qicons.actions.link.QIcon,
 									flat=False,
 									objectName=self.objectName()+'/showShotsWindow')
+
+		if qshot.DEBUGMODE:
+			# Link entities command - new and funky
+			qshot.actions.experimental.ShowLinkEntitiesWindow\
+				 .happyAction(self, entity_type='Shot', dragWhat='shots', dropOn='assets')
 
 		widgets.createCommandButton(self.mainLayout, "Open Slate Folder",
 									self.openSlateFolder,

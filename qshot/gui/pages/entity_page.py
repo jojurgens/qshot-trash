@@ -13,6 +13,8 @@ from qshot.qsix import map2
 from qshot import constants as c, icons2 as qicons
 from qshot.qt import QtCore, QtGui, Qt, _import_qtest, qthelpers as qth
 import qshot.application
+import qshot.actions
+import qshot.lib.helpers
 import qshot.gui.menus
 from qshot.qgrid import constants as qgconst
 from qshot.lib import qdebug
@@ -968,7 +970,7 @@ class EntityPage(object):
 			self._command_delegator(qshot.C.EXPORT_CSV, {})
 
 		elif hotkey == 'Ctrl+M':
-			self._command_delegator(c.EXPORT_MOV, {'entities': self.selectedEntities()})
+			self._command_delegator(c.EXPORT_QUBE_MOV_SELECTED,
 
 	def _command_delegator2(self, operation):
 		args = {'entities': self._pageSelectedEntities(),
@@ -976,6 +978,27 @@ class EntityPage(object):
 				'command2': True,
 				'project': self.project}
 		self.widget.signal_command.emit(operation, args)
+
+	def commandCallback(self, what, args=None):
+		args = args or {}
+		standardArgs = {
+		    'parent': self.widget,
+		    'entities': self.entities(),
+		    'selected': self._pageSelectedEntities(),
+		    'page': self,
+		    'project': self.project,
+		}
+		args.update({k:v for k, v in standardArgs.items() if k not in args})
+		if callable(what):
+			func = what
+		else:
+			func = qshot.actions.getAction(what)
+
+		import inspect
+		spec = inspect.getargspec(func)
+		filteredArgs = {k: args[k] for k in spec.args if k!='self' and k in args}
+
+		func(**filteredArgs)
 
 	def runCommand(self, name, args=None):
 		# New Command thing that includes entities and stuff with args and
@@ -1017,6 +1040,8 @@ class EntityPage(object):
 		elif what=='reloadPage':
 			self.reloadGridFromPage(**args)
 
+		# ---------------------------------------------------------------------
+		# oh lord:
 		elif what == 'open_dir':
 			self.cmd_open_dir(args)
 

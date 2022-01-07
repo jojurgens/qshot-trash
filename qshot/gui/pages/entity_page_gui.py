@@ -775,6 +775,7 @@ class EntityPage_Gui(object):
 				#is_subtab = self.is_subtab,
 				view_controller = self.guiGrid,
 				toolbarParentPage = self, # 2016-01-23 # e38378973
+				commandCallback = self.page.commandCallback
 			) # type: qshot.gui.toolbar3.ToolBar # todo: self.classes
 		else:
 			import qshot.gui.toolbar3 as tb3
@@ -783,6 +784,7 @@ class EntityPage_Gui(object):
 				APPX = self.app2018,
 				page = self.page,
 				config_page = self.config_page,
+				commandCallback = self.page._commandCallback
 				view_controller=self.guiGrid
 			) # type: qshot.gui.toolbar3.ToolBar # todo: self.classes
 
