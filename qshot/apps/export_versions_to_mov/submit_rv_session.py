@@ -3,8 +3,7 @@ Simple script to submit an Rv session as an Rvio job
 """
 
 from __future__ import print_function, division, absolute_import
-import os
-import sys
+import os, sys
 import socket
 from datetime import datetime
 
@@ -34,7 +33,7 @@ if sys.version_info.major==2:
 else:
 	FPS_DEFAULT = 24
 
-
+"""
 def _argparse(debug=True):
 	if debug:
 		import _qshot_bootstrap
@@ -96,9 +95,10 @@ def argparse_gui():
 		print('Values:', values)
 	else:
 		print('User cancelled')
+"""
 
 def submit_deadline(sessionfile, output, jobname='', dry_run=False,
-		codec='h264', fps=FPS_DEFAULT, **swallow):
+					codec='h264', fps=FPS_DEFAULT, **swallow):
 	datestr =  datetime.now().strftime('%b %d, %H:%M')
 	#if not output:
 	#	import qshot.projectpaths.movie
@@ -114,10 +114,7 @@ def submit_deadline(sessionfile, output, jobname='', dry_run=False,
 									   'payload_data2': output})
 	return job
 
-
-def run_local(sessionfile, output, codec='h264', fps=FPS_DEFAULT,
-			   dry_run=False, **swallow):
-
+def rvio_command(sessionfile, output, codec='h264', fps=FPS_DEFAULT):
 	command = [
 		r'C:\qvisten_pipeline\programfiles\rv\bin\rvio_hw.exe',
 		sessionfile,
@@ -127,6 +124,29 @@ def run_local(sessionfile, output, codec='h264', fps=FPS_DEFAULT,
 		 ' acc:b=160000 vcc:g=30 vcc:profile=high vcc:bf=0'),
 		'-o '+output]
 	cmdstring = ' '.join(command)
+	return cmdstring
+
+def batch_run_local(sessions, outputdir, codec='h264', fps=FPS_DEFAULT, dry_run=False):
+	commands = []
+	for filename, sessionfile in sessions:
+		cmd = rvio_command(sessionfile, Path(outputdir, filename), codec, fps)
+		commands.append(cmd)
+
+	# Write a bat file with all commands and execute it
+	outputdir = Path(outputdir)
+	outputdir.mkdir()
+
+	bat = Path().tempfile(prefix='qshot_rvio_batch_', suffix='.bat')
+	bat.write('\n'.join(commands))
+	bat.startfile()
+	outputdir.startfile()
+
+
+
+def run_local(sessionfile, output, codec='h264', fps=FPS_DEFAULT,
+			   dry_run=False, **swallow):
+
+	cmdstring = rvio_command(sessionfile, output, codec, fps)
 	print(cmdstring)
 
 	if not dry_run:
@@ -135,9 +155,9 @@ def run_local(sessionfile, output, codec='h264', fps=FPS_DEFAULT,
 			os.makedirs(dirname)
 		os.system('start '+cmdstring)
 		os.startfile(dirname)
-
 	return cmdstring
 
+"""
 if __name__=='__main__':
 	if sys.version_info.major==3:
 		argparse_gui()
@@ -160,3 +180,4 @@ if __name__=='__main__':
 
 		##if miserable_failure:
 		##	raise type(e), e, sys.exc_info()[2]
+"""

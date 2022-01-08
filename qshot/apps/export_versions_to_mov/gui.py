@@ -57,7 +57,7 @@ class SubmitDialog(QtGui.QDialog):
 				qtw.Label('Export as:')
 				self.rb_single = qtw.RadioButton(self, 'Single Movie',
 												 checked=self._exportHow=='single')
-				self.rb_individual = qtw.RadioButton(self, 'Individual Mpvies',
+				self.rb_individual = qtw.RadioButton(self, 'Individual Movies',
 													 checked=self._exportHow=='individual')
 				buttGroup2 = QtGui.QButtonGroup(self)
 				buttGroup2.addButton(self.rb_single)
@@ -101,7 +101,6 @@ class SubmitDialog(QtGui.QDialog):
 												   |QtGui.QDialogButtonBox.Cancel)
 				lay1.addWidget(self.bbox)
 
-
 		self.bbox.accepted.connect(self.accept)
 		self.bbox.rejected.connect(self.reject)
 		self.outWidget.fileNameEdit.setFocus()
@@ -115,7 +114,7 @@ class SubmitDialog(QtGui.QDialog):
 			self.rb_deadline.setChecked(True)
 
 		self.outWidget.fileNameEdit.setDisabled(values['how']=='individual')
-		self.outWidget.fileNameLabel.setEnabled(values['how']=='individual')
+		self.outWidget.fileNameLabel.setDisabled(values['how']=='individual')
 		self.rb_local.setEnabled(values['how']=='individual')
 
 	def _setRunWhereOption(self):
@@ -162,7 +161,7 @@ class SubmitDialog(QtGui.QDialog):
 		values = self.values(validate=True)
 		if values.pop('valid'):
 			self.submitSessionDialogAccepted.emit(values)
-			self.close()
+			# self.close() optional?
 
 	def reject(self):
 		self.values() # call this so that gui settings are stored (hack)

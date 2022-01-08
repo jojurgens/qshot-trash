@@ -1181,7 +1181,7 @@ class ExportMenuController(QtCore.QObject):
 			    'tooltip':  qhelp.shot_export_mov_qube},
 
 			c.EXPORT_MOV: {
-			    'label':    "Export Movie",
+			    'label':    "Export Movie (Ctrl+M)",
 			    'callback': lambda: self.signal_command.emit(c.EXPORT_MOV, {}),
 			    'icon':     qicons.launcher.QuickTime,
 			    'tooltip':  'Export to Deadline'},
@@ -1220,7 +1220,7 @@ class ExportMenuController(QtCore.QObject):
 			    'tooltip':  ('Submit cache jobs for selected shots to Deadline')},
 
 		    c.EXPORT_CSV: {
-			    'label':    'Export to Excel',
+			    'label':    'Export to Excel/CSV (Ctrl+E)',
 			    'callback': lambda: self.exportExcel2019(),
 			    'icon':     qicons.logos.MicrosoftExcel,
 			    'tooltip':  ('Export visible data to CSV, Excel and similar')},

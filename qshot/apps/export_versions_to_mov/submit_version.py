@@ -323,8 +323,8 @@ def run(project, steps=None, seqs='', shots='', versions='',
 	tm = time.time()
 
 	# Get list of all active Deadline jobs (pending, failed or running).
-	#We use this to avoid submitting the same mov over and over again if it is
-	#already queued or a previous attempt has failed
+	# We use this to avoid submitting the same mov over and over again if it is
+	# already queued or a previous attempt has failed
 	if force:
 		active_deadline_jobs = []
 		exclude_steps = []
