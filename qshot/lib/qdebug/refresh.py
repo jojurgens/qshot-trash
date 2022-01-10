@@ -154,8 +154,7 @@ def ignore_hack(module):
     if any([x in modname for x in ('entities.version.model', 'sql.model', 'sql.base')]):
         return True
 
-    if any([fnmatch.fnmatch(modfile, x) for x in ('*qpublish*plugins*','*python*site-packages*')]):
-        ##print "    Ignore '%s'" % modfile
+    if any([fnmatch.fnmatch(modfile, x) for x in ('*qpublish*plugins*','*python*site-packages*',)]):
         return True
 
     return any([modname in ('PySide', 'PyQt4', 'wingdbstub', 'wingdb'),
@@ -166,7 +165,7 @@ def ignore_hack(module):
 # Public functions
 #############################################################################
 
-def refresh(logger=None):
+def refresh(logger=None, secret=''):
     """ Reload edited modules & update existing objects to new versions
 
         Check for edited python files for modules that are live in the
@@ -184,6 +183,8 @@ def refresh(logger=None):
         without a lengthy restart.
 
     """
+    if 'qshot' in __file__ and not secret:
+        raise ArithmeticError('Dont call this directly')
     import time
     tm = time.time()
     refresher = Refresher(logger or None)
@@ -195,7 +196,7 @@ def refresh(logger=None):
         import qshot.gui.pages
         qshot.gui.pages._MODULES.clear()
 
-    print('Refreshed code in {:2f}'.format(time.time()-tm))
+    print('QDebug: Refreshed code in {:2f}'.format(time.time()-tm))
 
 #############################################################################
 # Public classes

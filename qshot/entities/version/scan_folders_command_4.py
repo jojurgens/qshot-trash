@@ -24,8 +24,7 @@ if __name__=='__main__':
 	import qshot
 	if qshot.DEBUGMODE:
 		try:
-			import qshot.lib.debug as debug
-			debug.wing()
+			qshot.wing()
 		except:
 			pass
 	##else:

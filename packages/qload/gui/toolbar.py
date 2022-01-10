@@ -201,11 +201,11 @@ class DebugMenu(qshot.gui.misc.DebugMenu):
 				       qicons.actions.undo_grey_16)
 
 		qth.makeAction(self, 'Reload Scripts',
-				       lambda: self.signal_command.emit('reload_scripts',{}),
+				       lambda: qshot.refresh,
 				       qicons.actions.refresh)
 
 		qth.makeAction(self, 'Wing Debug',
-				       lambda: self.signal_command.emit('wing_debug',{}),
+				       lambda: qshot.wing(),
 				       r"C:\qvisten_pipeline\qshot\qshot\apps\qtray\icons\wingIDE.png")
 
 		qth.makeAction(self, 'Show Log Window',

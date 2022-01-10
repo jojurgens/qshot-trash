@@ -135,6 +135,7 @@ def extract_thumbnail(*args, **kwargs): # backwards compatibility
 	return extract_thumbnail(*args, **kwargs)
 
 class DebugHelpers(object):
+	# DEPRECATE!
 	"""Bunch of helper methods to add RollBar reporting and some useful buttons to a widget"""
 	def __init__(self, *args, **kwargs):
 		import qshot.lib.debug
@@ -146,9 +147,6 @@ class DebugHelpers(object):
 		c.CMD_SHOW_LOGWINDOW # ide helper
 		qshot.lib.debug.show_logwindow()
 
-	def wing_debug(self, *x): # deprecate?
-		self._module.wing()
-
 	def build_reload_button(self, parent, layout): # deprecate?
 		return self._module.build_reload_button(parent, layout)
 
@@ -158,9 +156,6 @@ class DebugHelpers(object):
 	def build_logwindow_button(self, parent, layout): # deprecate?
 		return self._module.build_logwindow_button(parent, layout)
 
-	def reload_scripts(self, *x): # deprecate?
-		self._module.reload_scripts()
-
 	def add_errorlogger(self, which='rollbar', attach=False):
 		if _qshot_bootstrap._IS_NUKE:
 			raise Exception('RollBar cannot be used with Nuke')
@@ -169,13 +164,15 @@ class DebugHelpers(object):
 			errorlogger.attach_rollbar()
 		return errorlogger
 
-def wing():
-	import qshot.lib.debug
-	qshot.lib.debug.wing()
-
 def refresh():
-	import qshot.lib.debug
-	qshot.lib.debug.reload_scripts()
+	qdebug.refresh(secret='qshot.core.support')
+
+	# Some Qshot modules are imported by magic and then cached, so need
+	# to clear the cache as well
+	import qshot.core.support
+	qshot.core.support._MODULES.clear()
+	print('-'*100)
+
 
 
 def report_message(message, level='info', extra_data=None,

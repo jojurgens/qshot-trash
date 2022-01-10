@@ -20,7 +20,8 @@ from _qshot_bootstrap import (__version__, __doc_version__,
 from .lib.qpath import Path, PathStr
 from . import startup as _startup
 from .startup import LoggedInUser, get_environment
-from .core.support import (wing, refresh, report_message, report_exception,
+from .lib.qdebug import wing
+from .core.support import (refresh, report_message, report_exception,
 						   STORAGE, storage, PRINT, _entity_hash, _NO_VALUE, NULL)
 
 from .sql.database import DatabaseConfig
@@ -220,18 +221,8 @@ class Command(object):
 		six.reraise(*_sys.exc_info())
 
 	def show_traceback(self, exception):
-		from qshot.qt import QtGui
-		message = u'%s: %s' % (exception.__class__.__name__,
-	                          unicode(exception))
-
-		from qshot.lib.qdebug import format_traceback
-		stack = format_traceback(exception)
-
-		import qshot.sm.qtake.window as crui
-		from qshot.lib.qdebug.widgets import TracebackDialog
-		TracebackDialog(self.parent, 'Fail fail fail',
-						message, more_text='\n'.join(stack))
-		self.raise_exception(exception)
+		from qshot.lib.qdebug.widgets import showTracebackDialog
+		dlg = showTracebackDialog(self.parent)
 
 	def registerGuiToMainWindow(self, what, gui):
 		self.__log.debug('%s %s' % (what, gui))

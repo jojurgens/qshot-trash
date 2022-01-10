@@ -30,7 +30,7 @@ if 1:
 		if self.gridColors2016['colors_updated_by_gui']:
 			self.cachedColors()
 		if not self._cachedColors:
-			# the contents of this is lost when running qshot.lib.refresh
+			# the contents of this is lost when running qdebug.refresh()
 			self.cachedColors()
 		COLORS = self._cachedColors
 		COLORS2 = self._cachedColors2

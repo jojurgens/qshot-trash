@@ -29,7 +29,6 @@ if __name__=='__main__':
 import qshot
 from qshot import loggers
 import qshot.core.application
-import qshot.lib.refresh
 import qshot.qt
 import qshot.qt.style
 import qshot.gui.misc
@@ -93,7 +92,7 @@ def launch(parent=None, show=True, project=_PROJECTNAME):
 
 def reload_app(current):
 	from qshot.qt import QtCore
-	qshot.lib.refresh.refresh()
+	qshot.refresh()
 	restarts = application.QloadApp.__restarts__
 
 	app = application.QloadApp(parent_app = current._parent_app,

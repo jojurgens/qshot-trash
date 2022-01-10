@@ -500,7 +500,6 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 				('Alt+G',          lambda: window.setPage(qshot.constants.GALLERY, window.project), 'Go to Gallery page'),
 				('-','-','-'),
 				('F1',             lambda: window.setPage('Help'), 'Show Help'),
-				('F4',             qshot.lib.debug.reload_scripts, 'Reload'),
 				('Ctrl+R',         window.reloadPage, 'Reload'),
 				('-','-','-'),
 				('Esc',            self.escPressed, 'Hide Qtray, disable custom filter or deselect all rows'),
@@ -934,8 +933,7 @@ class PageLoader(object):
 	def _reloadPage(self, reloadScripts=False):
 		self._log.debug('')
 		if reloadScripts:
-			import qshot.core.support
-			qshot.core.support.reload_scripts()
+			qshot.refresh()
 		self.w.currentPage().reloadGridFromPage(emit_selection_changed=True)
 
 	def setDirtyPage(self, page_type, projectname):

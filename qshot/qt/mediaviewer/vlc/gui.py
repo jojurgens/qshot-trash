@@ -93,8 +93,7 @@ class PlayerWidget(QtGui.QWidget):
 		self.gui.stopButton.clicked.connect(self.stop)
 		self.gui.fullScreenButton.clicked.connect(self.toggleFullScreen)
 
-		from qshot.lib.debug import reload_scripts
-		self.gui.audioButton.clicked.connect(reload_scripts)
+		self.gui.audioButton.clicked.connect(qshot.refresh)
 
 		self.settingsMenu = SettingsMenu(self)
 		self.gui.settingsButton.setMenu(self.settingsMenu)
