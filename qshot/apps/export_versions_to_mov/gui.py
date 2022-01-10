@@ -110,21 +110,16 @@ class SubmitDialog(QtGui.QDialog):
 
 	def refresh(self):
 		values = self.values()
-		if values['how']=='individual':
-			self.rb_deadline.setChecked(True)
-
 		self.outWidget.fileNameEdit.setDisabled(values['how']=='individual')
 		self.outWidget.fileNameLabel.setDisabled(values['how']=='individual')
-		self.rb_local.setEnabled(values['how']=='individual')
 
 	def _setRunWhereOption(self):
-		if self.rb_local.isChecked():
-			self.rb_h264.setChecked(True)
-			self.rb_dnxhd.setDisabled(True)
-			##self.localRunWarning.show()
-		else:
-			self.rb_dnxhd.setEnabled(True)
-			##self.localRunWarning.hide()
+		return
+		##if self.rb_local.isChecked():
+		##	self.rb_h264.setChecked(True)
+		##	self.rb_dnxhd.setDisabled(True)
+		##else:
+		##	self.rb_dnxhd.setEnabled(True)
 
 	def values(self, validate=False):
 		SubmitDialog._exportWhat = 'all' if self.rb_all.isChecked() else 'selected'

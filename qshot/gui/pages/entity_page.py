@@ -1367,9 +1367,19 @@ def _exportSingleMov(self, what, codec, outputdir, filename, run_where, how):
 	# FixMe: totally gotta merge _exportIndividualMovs and _exportSingleMov
 	from qshot import Path
 	import qshot.apps.export_versions_to_mov.submit_rv_session as sub
+	import qshot.gui.pages.playback as plb
 
-	rv, session = self.getRvSession(slectedOnly=what=='selected')
-	shotcount = len(self.ENTITY_LIST2 if what=='all' else self.selectedEntities())
+	rv = plb.do_rv(self.page_type,
+	               entities = self.ENTITY_LIST2 if what=='all' else self.selectedEntities(),
+	               step = self.step,# or getattr(self, 'step', None),
+	               #quicktime_TEMP_HACK2=False,
+	               playback_settings = self.app18.preferences2018.playPrefs,
+	               error_callback = self.app18.gui.show_error
+	               )
+	session = rv.playlist.get_input(rvpush=False)
+
+	#rv, session = self.getRvSession(slectedOnly=what=='selected')
+	#shotcount = len(self.ENTITY_LIST2 if what=='all' else self.selectedEntities())
 
 	if run_where=='deadline':
 		jobname = ('%s - %s (Qshot Rvio - %i shot%s)'

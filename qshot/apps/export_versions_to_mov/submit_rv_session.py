@@ -115,14 +115,21 @@ def submit_deadline(sessionfile, output, jobname='', dry_run=False,
 	return job
 
 def rvio_command(sessionfile, output, codec='h264', fps=FPS_DEFAULT):
+	if codec=='h264':
+		codec_str =  ('-codec "libx264" -outparams pix_fmt=yuv420p vcc:b=2000000'
+					  ' acc:b=160000 vcc:g=30 vcc:profile=high vcc:bf=0')
+	else:
+		codec_str = ('-codec "dnxhd" -outparams pix_fmt=yuv422p vcc:b=36000000'
+					 ' -outres 1920 1080 ')
+
 	command = [
 		r'C:\qvisten_pipeline\programfiles\rv\bin\rvio_hw.exe',
 		sessionfile,
 		'-fps %s' % fps,
 		'-v',
-		('-codec "libx264" -outparams pix_fmt=yuv420p vcc:b=2000000'
-		 ' acc:b=160000 vcc:g=30 vcc:profile=high vcc:bf=0'),
-		'-o '+output]
+		codec_str,
+		'-o '+output
+	]
 	cmdstring = ' '.join(command)
 	return cmdstring
 
@@ -140,7 +147,6 @@ def batch_run_local(sessions, outputdir, codec='h264', fps=FPS_DEFAULT, dry_run=
 	bat.write('\n'.join(commands))
 	bat.startfile()
 	outputdir.startfile()
-
 
 
 def run_local(sessionfile, output, codec='h264', fps=FPS_DEFAULT,
