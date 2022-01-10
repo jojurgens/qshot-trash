@@ -294,10 +294,10 @@ class _OutputSettingsWidget(QtGui.QGroupBox):
 		self.setLayout(vbox)
 		if showFilename:
 			hbox1 = QtGui.QHBoxLayout()
-			lab = QtGui.QLabel("File Name:")
+			self.fileNameLabel = QtGui.QLabel("File Name:")
 			from qshot.qt.widgets.lineEdit2 import FunkyLineEdit
 			self.fileNameEdit = FunkyLineEdit(self)
-			hbox1.addWidget(lab)
+			hbox1.addWidget(self.fileNameLabel)
 			hbox1.addWidget(self.fileNameEdit)
 			vbox.addLayout(hbox1)
 

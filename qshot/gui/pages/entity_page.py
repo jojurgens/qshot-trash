@@ -888,8 +888,7 @@ class EntityPage(object):
 			self._command_delegator(qshot.C.EXPORT_CSV, {})
 
 		elif hotkey == 'Ctrl+M':
-			self._command_delegator(c.EXPORT_QUBE_MOV_SELECTED,
-			                        {'entities': self.selectedEntities()})
+			self._command_delegator(c.EXPORT_MOV, {'entities': self.selectedEntities()})
 
 	def _command_delegator2(self, operation):
 		args = {'entities': self._pageSelectedEntities(),
@@ -1297,13 +1296,94 @@ def __onSwitchTabsRight(self, tabnum):
 		except:
 			pass
 
-
-def exportMovie(self, what, codec, outputdir, filename, run_where):
+# Move this!
+def exportMovie(self, what, codec, outputdir, filename, run_where, how):
+	# FixMe: totally gotta merge _exportIndividualMovs and _exportSingleMov
 	from qshot import Path
 	import qshot.apps.export_versions_to_mov.submit_rv_session as sub
+	if how=='individual':
+		_exportIndividualMovs(self, what, codec, outputdir, filename, run_where, how)
+	else:
+		_exportSingleMov(self, what, codec, outputdir, filename, run_where, how)
 
-	rv, session = self.getRvSession(slectedOnly=what=='selected')
-	shotcount = len(self.ENTITY_LIST2 if what=='all' else self.selectedEntities())
+def _exportIndividualMovs(self, what, codec, outputdir, filename, run_where, how):
+	# FixMe: totally gotta merge _exportIndividualMovs and _exportSingleMov
+	from qshot import Path
+	import qshot.qt.widgets.dialogs as dlgs
+	import qshot.apps.export_versions_to_mov.submit_rv_session as sub_rv
+
+	# This whole function is just a quick hack that uses the current grid
+	# selection to build an Rv session that is then sent tp Deadline.
+	# So when exporting individual movs, we need to select one row at a time
+	shotcount = len(self.ENTITY_LIST2) if what=='all' else len(self.selectedEntities())
+
+	jobs, sessions, commands = [], [], []
+	currentSelection = self.pageGrid.selectedItems()
+	if what=='all':
+		rows = self.ENTITY_LIST2
+	else:
+		rows = self.selectedEntities()
+		if not rows:
+			QtGui.QMessageBox.warning(self.widget, 'Warny Warn Warn', 'Nothing Selected')
+			return
+
+	rows = self.ENTITY_LIST2 if what=='all' else self.selectedEntities()
+	for row in rows:
+		self.pageGrid.viewManager.selectRowsById([row['id']]) # seriously? Is this really necessary?
+		##print(self.pageGrid.selectedItems()[0].itemData['id'])
+
+		rv, session = self.getRvSession(slectedOnly=True)
+		rvcut = rv.playlist.cuts[0]
+		if rvcut['_entity']['entity_type']=='Shot':  # ixme slate element gallery take
+			filename = rvcut['_entity']['code'] + '_' + rvcut['_version']['step']
+		else:
+			filename = rvcut['_entity']['code'] # version
+
+		if run_where=='deadline':
+			# Submit right away if this is going to run in Deadline.
+			jobname = ('%s - %s (Qshot Rvio)' % (self.projectname, filename))
+			job = sub_rv.submit_deadline(session,
+			                             Path(outputdir, filename + '.mov'),
+			                             jobname=jobname,
+			                             codec=codec,
+			                             fps=self.project.fps)
+			jobs.append(job['_id'])
+		else:
+			# For local runs, we'll build a bat file with Rvio commands and execute that
+			sessions.append((filename + '.mov', session))
+
+	self.pageGrid.viewManager.selectRowsById([it.itemData['id'] for it in currentSelection])
+
+	if run_where=='deadline':
+		dlg = dlgs.TextDialog2(self.widget,
+			                   text=('Submitted %i Deadline job<br>'
+			                         '<font color=lightblue>%s</font>'
+			                         '<br>Job id: <font color=lightblue>%s</font> etc'
+			                         '<br><br>Saved Rv session file <font color=lightblue>%s</font> etc'
+			                         % (len(jobs), jobname, job['_id'], session)),
+			                   html=True, width=450, height=230)
+		dlg.exec_()
+	else:
+		sub_rv.batch_run_local(sessions, outputdir, codec, self.project.fps)
+
+
+def _exportSingleMov(self, what, codec, outputdir, filename, run_where, how):
+	# FixMe: totally gotta merge _exportIndividualMovs and _exportSingleMov
+	from qshot import Path
+	import qshot.apps.export_versions_to_mov.submit_rv_session as sub
+	import qshot.gui.pages.playback as plb
+
+	rv = plb.do_rv(self.page_type,
+	               entities = self.ENTITY_LIST2 if what=='all' else self.selectedEntities(),
+	               step = self.step,# or getattr(self, 'step', None),
+	               #quicktime_TEMP_HACK2=False,
+	               playback_settings = self.app18.preferences2018.playPrefs,
+	               error_callback = self.app18.gui.show_error
+	               )
+	session = rv.playlist.get_input(rvpush=False)
+
+	#rv, session = self.getRvSession(slectedOnly=what=='selected')
+	#shotcount = len(self.ENTITY_LIST2 if what=='all' else self.selectedEntities())
 
 	if run_where=='deadline':
 		jobname = ('%s - %s (Qshot Rvio - %i shot%s)'

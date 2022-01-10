@@ -201,10 +201,17 @@ def submit_version_movs(version, moviepath='', manager='deadline', batchname=Non
 		# Fix erroryness
 		imgseqpath = imgseqpath.replace(imgseqpath.ext, '.'+imgseqpath.ext2[1:])
 
-	sourcepath =  os.path.normpath(imgseqpath) % v.source_in
+	if '%' in imgseqpath:
+		sourcepath =  os.path.normpath(imgseqpath) % v.source_in
+	else:
+		sourcepath = os.path.normpath(imgseqpath) # probably mov. rvpiss fix
+
 	outpath = Path(moviepath or vp.movie_path(v, 'dnxhd'))
 	audio, audio_offset = _get_audio(v)
+
 	if run_qshot_job:
+		#import qshot.apps.export_versions_to_mov.cmd_update_qshot2 as cmd
+		#cmd.update_version(version, os.path.normpath(outpath).replace('dnxhd', '%s'))
 		raise DeprecationWarning('run_qshot_job')
 
 	jobname_rvio = ('{projectname}: version_mov {code} ({length} frame{s}, rvio) - {newest}'
@@ -236,6 +243,13 @@ def submit_version_movs(version, moviepath='', manager='deadline', batchname=Non
 					 plugindata = plugin_extra,
 					 dry_run = dry_run,
 					 visitor = visitor)
+
+	if sourcepath.lower().endswith('.mov'):
+		# rvpiss
+		rvio_job = jobtypes.deadline_and_rvio_can_go_fuck_themself(**rvio_args)
+		return rvio_job
+	else:	
+		rvio_job = jobtypes.submit_rvio_job(**rvio_args)
 
 	if run_local:
 		rvio_args['source'] = imgseqpath
@@ -310,8 +324,8 @@ def run(project, steps=None, seqs='', shots='', versions='',
 	tm = time.time()
 
 	# Get list of all active Deadline jobs (pending, failed or running).
-	#We use this to avoid submitting the same mov over and over again if it is
-	#already queued or a previous attempt has failed
+	# We use this to avoid submitting the same mov over and over again if it is
+	# already queued or a previous attempt has failed
 	if force:
 		active_deadline_jobs = []
 		exclude_steps = []
