@@ -165,7 +165,7 @@ def ignore_hack(module):
 # Public functions
 #############################################################################
 
-def refresh(logger=None, secret=''):
+def refresh(logger=None):
     """ Reload edited modules & update existing objects to new versions
 
         Check for edited python files for modules that are live in the
@@ -183,8 +183,6 @@ def refresh(logger=None, secret=''):
         without a lengthy restart.
 
     """
-    if 'qshot' in __file__ and not secret:
-        raise ArithmeticError('Dont call this directly')
     import time
     tm = time.time()
     refresher = Refresher(logger or None)
