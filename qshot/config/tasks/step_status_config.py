@@ -54,7 +54,7 @@ from qshot.config.tasks.projects import old_stuff as old_stuff
 STEP_STATUS_CONFIG = _(
     # pipeline steps that have footage which can be played in rv
     playable_steps = ['animatic', 'animatic1', 'animatic2', 'animatic3', 'animatic2d',
-                      'layout','block','anim','sim','light','render',CLEAN,
+                      'layout','block','anim','anim2d','sim','light','render',CLEAN,
                       'denoise', VFX,'comp','geotrack','plate','mocap',
                       'shoot', 'clean','slap', 'offline', 'color2d',
                       'water','cache_anim','assetsim', 'preview', 'previz', 'cache_previz',

@@ -30,6 +30,7 @@ PIPELINE_STEPS = _(
                           'layout',
                           'block',
                           'anim',
+                          'anim2d',
                           'cache_anim',
                           'assetsim',
                           'vfx',
