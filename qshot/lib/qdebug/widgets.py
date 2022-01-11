@@ -77,15 +77,18 @@ def build_debug_button(what, parent, parentLayout):
 
 def build_reload_button(parent, parentLayout=None):
 	return build_debug_button('reload', parent, parentLayout)
+#makeReloadButton = build_reload_button
 
 def build_wing_button(parent, parentLayout=None):
 	return build_debug_button('wing', parent, parentLayout)
+#makeWingButton = build_wing_button
 
 def build_tooltip_button(parent, parentLayout):
 	return build_debug_button('tooltips', parent, parentLayout)
 
 def build_logwindow_button(parent, parentLayout=None):
 	return build_debug_button('log', parent, parentLayout)
+#makeLogWindowButton = build_logwindow_button
 
 def build_exception_button(parent, parentLayout=None):
 	return build_debug_button('exception', parent, parentLayout)

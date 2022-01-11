@@ -53,7 +53,6 @@ def catch_errors(func):
 			return
 		return res
 	return catch_errors_wrapper
-
 if config.REPORT_RAISED_HELL:
 	_raise_hell_reporter = None
 
@@ -66,11 +65,9 @@ def RAISE_HELL(message, force=False, exception_class=None, echo=False):
 	To make errors raise an eception, set ``qdebug.config.DIE_ON_RAISE_HELL=True``
 	or call with ``force=True``.
 	"""
-	if config.DIE_ON_RAISE_HELL or force:
+	if config.DIE_ON_RAISE_HELL or force: #  config.REPORT_RAISED_HELL?
 		if exception_class is None:
-			class HellRaiser(Exception):
-				pass
-			exception_class = HellRaiser
+			exception_class = DebugError
 		raise exception_class(message)
 	else:
 		if config.REPORT_RAISED_HELL:
@@ -78,6 +75,8 @@ def RAISE_HELL(message, force=False, exception_class=None, echo=False):
 			if _raise_hell_reporter is None:
 				_raise_hell_reporter = reporter.Reporter()
 			_raise_hell_reporter.report_message('raised hell: %s' % message, level='warning')
+		# FixMe: RollBar reporting - use _REPORTED_MESSAGES
+		# Careful - we may get thousands of errors here - deal with this later
 
 		if echo:
 			_log.warn('Debug error: '+message)

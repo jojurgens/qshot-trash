@@ -17,12 +17,12 @@ from _qshot_bootstrap import (__version__, __doc_version__,
                               KARDEMOMME_FIXES as _KARDEMOMME_FIXES,
                               _NO_GUI_PY3_HACK)
 
-from .lib.qpath import Path, PathStr
 from . import startup as _startup
 from .startup import LoggedInUser, get_environment
-from .lib.qdebug import wing
-from .core.support import (refresh, report_message, report_exception,
+from .core.support import (#wing, #refresh, report_message, report_exception,
 						   STORAGE, storage, PRINT, _entity_hash, _NO_VALUE, NULL)
+from .lib.qpath import Path, PathStr
+from .lib.qdebug import wing, refresh, report_message, report_exception, RAISE_HELL, catch_errors
 
 from .sql.database import DatabaseConfig
 database_config = DatabaseConfig()
@@ -69,8 +69,12 @@ from . import core
 from .config import debug2 as debug
 from .core import exceptions as exc
 from .core.exceptions import ArgumentError
-from .core import (connect_to_app2, connect_app2018, connect_app, get_app,
-				   RAISE_HELL, deprecation_warning, catch_errors, swallow)
+from .core import (connect_to_app2, connect_app2018,
+				   #RAISE_HELL,
+				   #deprecation_warning,
+				   #catch_errors,
+				   #swallow
+				   )
 
 #-------------------------------------------------------------------------------
 
@@ -172,9 +176,8 @@ class Command(object):
 			from qshot.qt import QtGui
 			QtGui.QMessageBox.warning(self.parent, 'Warning',
 			                          message, QtGui.QMessageBox.Ok)
-
-			"""
-					if level=='info':
+		"""
+		if level=='info':
 			QtGui.QMessageBox.information(self.parent, title or 'Qshot',
 			                              message, QtGui.QMessageBox.Ok)
 		elif 'warn' in level:
@@ -185,7 +188,8 @@ class Command(object):
 			box = QtGui.QMessageBox.create
 			title = title or 'Error'
 			QtGui.QMessageBox.warning(self.parent, title or 'Warning',
-			                          message, QtGui.QMessageBox.Ok)"""
+			                          message, QtGui.QMessageBox.Ok)
+		"""
 
 	def messageBox(self, level, message, title=''):
 		self.__log.debug('%s %s' % (level, message))

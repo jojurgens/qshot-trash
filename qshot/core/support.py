@@ -1,16 +1,34 @@
-from __future__ import print_function, absolute_import
+from __future__ import print_function
+from __future__ import absolute_import
 import six
 
-__all__ = ['catch_errors', 'swallow', 'RAISE_HELL', 'deprecation_warning',
-           'report_exception', 'report_message', 'compatibility', 'extract_thumbnail']
 
+__all__ = [#'catch_errors',
+		   #'swallow',
+		   #'RAISE_HELL',
+		   #'deprecation_warning',
+           #'report_exception', 'report_message',
+		   'get_page_module',
+		   'compatibility',
+           'extract_thumbnail'
+		   ]
 import os, sys
 import warnings
 import traceback
 import _qshot_bootstrap
+
 from qshot.lib import qdebug
+
+# Most of this stuff has been moved to qdebug...
+##if not _qshot_bootstrap.DEBUGMODE:
+##	# Most of this stuff has been moved to qdebug...
+##	from qshot.lib.qdebug import RAISE_HELL
+##	from qshot.lib.qdebug import wing
+##	from qshot.lib.qdebug import refresh
+##	from qshot.lib.qdebug import report_message, report_exception
+##report_exception
+##report_message
 import qshot
-from qshot import Path
 from qshot import loggers
 import qshot.constants as c
 
@@ -155,7 +173,6 @@ class DebugHelpers(object):
 
 	def build_logwindow_button(self, parent, layout): # deprecate?
 		return self._module.build_logwindow_button(parent, layout)
-
 	def add_errorlogger(self, which='rollbar', attach=False):
 		if _qshot_bootstrap._IS_NUKE:
 			raise Exception('RollBar cannot be used with Nuke')
@@ -164,6 +181,7 @@ class DebugHelpers(object):
 			errorlogger.attach_rollbar()
 		return errorlogger
 
+"""
 def refresh():
 	qdebug.refresh(secret='qshot.core.support')
 
@@ -172,9 +190,9 @@ def refresh():
 	import qshot.core.support
 	qshot.core.support._MODULES.clear()
 	print('-'*100)
+"""
 
-
-
+'''
 def report_message(message, level='info', extra_data=None,
                    request=None, payload_data=None):
 	"""
@@ -202,7 +220,6 @@ def report_exception(exc_info=None, extra_data=None,
 		args = locals().copy()
 		qdebug.Reporter('qshot').report_exception(**args)
 
-
 def catch_errors(func):
 	""" ::
 
@@ -218,7 +235,7 @@ def catch_errors(func):
 			res = func(*args, **kw)
 		except Exception as e:
 			if _DIE_ON_ALL:
-				six.reraise(*sys.exc_info())
+				raise type(e), e, sys.exc_info()[2]
 			elif _PRINT_ERRORS:
 				qdebug.print_error('catch_errors')
 			# FixMe: RollBar reporting
@@ -226,29 +243,27 @@ def catch_errors(func):
 			return
 		return res
 	return catch_errors_wrapper
+'''
+##def swallow(func):
+##	def swallow_wrapper(*args, **kw):
+##		try:
+##			res = func(*args, **kw)
+##		except Exception as e:
+##			if _DIE_DONT_SWALLOW:
+##				raise type(e), e, sys.exc_info()[2]
+##			elif _PRINT_ERRORS:
+##				print(u'Swallowed error % ' % repr(err))
+##			return
+##		return res
+##	return swallow_wrapper
 
-def swallow(func):
-	def swallow_wrapper(*args, **kw):
-		try:
-			res = func(*args, **kw)
-		except Exception as e:
-			if _DIE_DONT_SWALLOW:
-				six.reraise(*sys.exc_info())
-			elif _PRINT_ERRORS:
-				print(u'Swallowed error % ' % repr(err))
-			return
-		return res
-	return swallow_wrapper
-
+'''
 _raise_hell_logger = None
-
 def RAISE_HELL(message, force=False, exception_class=None, echo=False):
 	"""
 	Raise an exception when running in dev mode (from qshot-dev folder).
 	Otherwise, just keep on truckin'. This is mainly to catch none-critical
 	errors, for example Qshot 2 trash that should be be removed."""
-	if os.getenv('RUNNING_UNITTEST'):
-		return
 	if _DIE_ON_RAISE_HELL or force:
 		if exception_class is None:
 			from .exceptions import DebugError as exception_class
@@ -263,16 +278,23 @@ def RAISE_HELL(message, force=False, exception_class=None, echo=False):
 
 		if echo:
 			print('Debug error: '+message)
+'''
+##def deprecation_warning(message, force=False, echo=False):
+##	if _DIE_ON_RAISE_HELL or force:
+##		raise DeprecationWarning(message)
+##	else:
+##		print('DEPRECATION WARNING: %s' % message)
 
-def deprecation_warning(message, force=False, echo=False):
-	if _DIE_ON_RAISE_HELL or force:
-		raise DeprecationWarning(message)
-	else:
-		print('DEPRECATION WARNING: %s' % message)
+_MODULES = {}
+def get_page_module(page_type, projectname, what, default=None, modules=None):
+	qshot.RAISE_HELL('Old get_page_module')
+	from qshot.gui.pages import get_page_module
+	return get_page_module(page_type, projectname, what, default, modules)
 
 STORAGE = 'S:/pipeline/qshot_storage2'
 
 def storage(what=''):
+	from qshot import Path
 	what = what or ''
 	if qshot.database_config.test_db:
 		storage = 'c:/qvisten_pipeline/qshot_storage'

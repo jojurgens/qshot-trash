@@ -5,6 +5,8 @@ import os, sys
 import qshot
 from qshot import Path
 
+'''
+
 def wing(ignore_errors=True, quiet=True):
 	"""Connect to WingIDE's debugger."""
 	if os.getenv('WINGDB_ACTIVE'):
@@ -67,6 +69,12 @@ def swallow_stdout():
 	sys.stdout = SwallowStdOut()
 
 
+'''
+
+
+from qshot.lib.qdebug.widgets import (build_debug_button, build_logwindow_button,
+									  build_reload_button, build_wing_button)
+'''
 def build_debug_button(what, parent, parentLayout):
 	"""
 	Create Qt buttons that can be added to any gui for Wing debug, reloading
@@ -88,7 +96,7 @@ def build_debug_button(what, parent, parentLayout):
 		'tooltips': qicons.icons.info_12.QIcon
 	}
 	signal = {
-	    'wing': wing,
+	    'wing': qshot.wing,
 	    'reload': qshot.refresh,
 	    'log': lambda *x: show_logwindow(),
 		'tooltips': lambda: qth.addWidgetToolTips(parent)
@@ -113,6 +121,8 @@ def build_tooltip_button(parent, parentLayout):
 
 def build_logwindow_button(parent, parentLayout=None):
 	return build_debug_button('log', parent, parentLayout)
+'''
+
 
 def show_logwindow(level=10, socket=True):
 	from qshot import loggers
@@ -124,6 +134,7 @@ def show_logwindow(level=10, socket=True):
 	widgets.show_logwindow()
 
 
+'''
 def build_debugbar(parent, app=None):
 	from qshot.qt import QtGui, QtCore, Qt
 	import qshot.qt.qtwidgets2 as qtw2
@@ -156,7 +167,6 @@ def build_debugbar(parent, app=None):
 				build_tooltip_button(self, self.buttonLayout)
 				build_logwindow_button(self, self.buttonLayout)
 	return DebugBar(parent, app)
-
 
 def show_stacktrace(parent, err,
                     message2='',
@@ -210,6 +220,7 @@ def list_callable(filename, public_only=True, print_names=False, all_string=Fals
 		else:
 			print(sorted([o[0] for o in result]))
 	return result
+'''
 
 def pprintTooltip(widget, data, hello):
 	"""Add a prettyprinted tooltip to Qt widget."""
@@ -221,7 +232,7 @@ def pprintTooltip(widget, data, hello):
 	except Exception as err:
 		widget.setToolTip('_set_pprintTooltip error: %s>' % repr(err))
 
-
+"""
 def typecheck(value, objtype, required=False, name=''):
 	if 'application.Application' in str(objtype) and 'qclock.app' in str(value):
 		return True
@@ -230,6 +241,7 @@ def typecheck(value, objtype, required=False, name=''):
 	elif value not in (None, qshot.NULL):
 		if not isinstance(value, objtype):
 			raise TypeError('Argument is %s - expected %s' % (type(value), objtype))
+"""
 
 def run_with_coverage(func):
 	def wrapper(*args, **kw):

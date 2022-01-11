@@ -15,7 +15,7 @@ RAISE_CAUGHT_EXCEPTIONS  = False
 REPORT_CAUGHT_EXCEPTIONS = False
 PRINT_CAUGHT_EXCEPTIONS  = True
 
-DIE_ON_RAISE_HELL = 'dev' in __file__.lower()
+DIE_ON_RAISE_HELL = 'dev' in __file__
 REPORT_RAISED_HELL = False
 
 # Set the default RollBar project
