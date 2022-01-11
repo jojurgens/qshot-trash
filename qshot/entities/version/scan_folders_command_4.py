@@ -27,8 +27,6 @@ if __name__=='__main__':
 			qshot.wing()
 		except:
 			pass
-	##else:
-	##	qshot.attach_rollbar(swallow_stdout=False)
 
 # ------------------------------------------------------------------------------
 ##import qshot.sql.model as m

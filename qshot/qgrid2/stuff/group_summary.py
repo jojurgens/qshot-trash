@@ -8,6 +8,7 @@ import qshot.lib.helpers as h
 
 # FixMe: Move elsewhere. Maybe as part o CoolumnConfig - though this probably
 # ought to be a row level thing
+#@qshot.catch_errors
 def doGroupColSummary(columnNames, ROWDATA):
 	if not ROWDATA or 'entity_type' not in ROWDATA[0]:
 		return {}

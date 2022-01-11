@@ -17,7 +17,7 @@ import qshot.sql
 from qshot.core.exceptions import (FilterError, DatabaseError, UniqueNameError,
                                    QueryError, QueryRefactorError, FindOneError,
                                    NothingFoundError)
-from qshot.lib.debug import typecheck
+from qshot.lib.qdebug import typecheck
 
 DEFAULT_PROJECT_COLUMNS = ('Project.id', 'Project.code', 'Project.status',
                            'Project.path_root', 'Project.path_unc',

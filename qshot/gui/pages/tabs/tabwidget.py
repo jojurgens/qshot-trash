@@ -4,7 +4,7 @@ import warnings
 import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
-from qshot.lib.debug import typecheck
+from qshot.lib.qdebug import typecheck
 
 from .circlejerk import *
 from .circlejerk import __LazyWidgetBase, __EntityTabWidgetBase, _SPLITTABWIDGET

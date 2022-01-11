@@ -4,7 +4,7 @@ from qshot import constants as c
 from qshot import loggers
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.widgets.stateful2 as stateful2
-from qshot.lib.debug import typecheck
+from qshot.lib.qdebug import typecheck
 from ..entity_page import EntityPage
 from . import circlejerk
 

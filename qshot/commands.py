@@ -85,7 +85,7 @@ if __name__=='__main__':
 
 
 def get_versiondir(version, *x, **xx):
-	qshot.deprecation_warning('get_versiondir')
+	qshot.RAISE_HELL('DEPRECATED: get_versiondir')
 	return Path(version['path_root'], version['path_base']).parent
 
 	#s3 = get_shotdir('knutsen', 'q002.0_s001.0', projectpaths=pp)

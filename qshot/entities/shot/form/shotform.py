@@ -322,7 +322,7 @@ class Details(_shotform_base.Details):
 		elif what=='show_qtake':
 			self.mainPage.widget.signal_command.emit('show_qtake', kwargs)
 		else:
-			qshot.deprecation_warning('_receive_command_from_view')
+			qshot.RAISE_HELL('DEPRECATED: _receive_command_from_view')
 
 	def controller(self):
 		return self.formGrid
