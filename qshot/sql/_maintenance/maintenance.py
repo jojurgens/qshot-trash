@@ -141,6 +141,12 @@ class MaintenanceApp(qshot.core.Application):
 		for prj in self.projectnames:
 			version_set_shotseqname(prj, events=events)
 
+	def version_set_sizes(self, events=False):
+		from qshot.entities.version.mediainfo import basj
+		for prj in self.projectnames:
+			basj(prj, events=events)
+			sqh.replace_sessions(_log_warning=False)
+
 	def set_sm_dop_animator(self, projectname='solan3'):
 		import maintenance_sm
 		maintenance_sm.set_sm_animator_dop(projectname)

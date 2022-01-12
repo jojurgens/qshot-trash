@@ -8,6 +8,7 @@ from PIL import Image
 from qshot.thumbnail.image import ImageInfo
 
 def basj(projectname, versions=None, events=False, commit=True):
+	event_state = qshot.sql.events.NO_EVENTS2
 	qshot.sql.events.NO_EVENTS2 = not events
 	if not versions:
 		versions = api.find('Version', [['projectname', 'is', projectname],
@@ -20,24 +21,33 @@ def basj(projectname, versions=None, events=False, commit=True):
 	for i, v in enumerate(versions):
 		path = v._path2022(insert_framenumber=True)
 		if path.exists():
-			info = set_version_info(path, v)
+			info = set_version_info(v, path)
 			count += 1
 
 			if count % 25 == 0:
-				print('%i of %i: %s' % (i+1, len(versions), v.code))
+				print('%s - %i of %i: %s' % (projectname, i+1, len(versions), v.code))
 			if count > 0 and count % 100 == 0:
 				v.commit()
 			result.append((v, info))
-	v.commit()
+
+	if result:
+		v.commit()
 
 	##for k in sorted(ImageInfo._timing.keys()):
 	##	print('{name:<12}: count: {count:>4}, average: {average}'
 	##		  .format(name=k, **info._timing[k]))
 
+	qshot.sql.events.NO_EVENTS2 = event_state
 	return result
 
-def set_version_info(path, v):
+def set_version_info(v, path=''):
+	if path:
+		path = Path(path)
+	else:
+		path = v._path2022(insert_framenumber=True)
+
 	if path.ext2 in FILETYPES_MOVIE:
+		print('Check mov: %s' % path)
 		meta = v.metadata
 		info = vid.MediaInfo(path)
 		meta['media'] = {
@@ -50,11 +60,14 @@ def set_version_info(path, v):
 			_setattr(v, 'width', info.width)
 			_setattr(v, 'height', info.height)
 		else:
+			_setattr(v, 'width', -1)
+			_setattr(v, 'height', -1)
 			meta['media']['width'] = info.width
 			meta['media']['heght'] = info.width
 		_setattr(v, '_metadata', str(meta))
 	else:
 		try:
+			print('Check img: %s' % path)
 			info = ImageInfo(path)
 		except IOError:
 			_setattr(v, 'width', -1)
