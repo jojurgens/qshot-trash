@@ -97,8 +97,9 @@ def argparse_gui():
 		print('User cancelled')
 """
 
-def submit_deadline(sessionfile, output, jobname='', dry_run=False,
-					codec='h264', fps=FPS_DEFAULT, **swallow):
+def submit_deadline(sessionfile, output, jobname='',
+					codec='h264', width=None, height=None, fps=FPS_DEFAULT,
+					 dry_run=False, **swallow):
 	datestr =  datetime.now().strftime('%b %d, %H:%M')
 	#if not output:
 	#	import qshot.projectpaths.movie
@@ -114,10 +115,16 @@ def submit_deadline(sessionfile, output, jobname='', dry_run=False,
 									   'payload_data2': output})
 	return job
 
-def rvio_command(sessionfile, output, codec='h264', fps=FPS_DEFAULT):
+def rvio_command(sessionfile, output, codec='h264',
+				 width=None, height=None, fps=FPS_DEFAULT):
 	if codec=='h264':
 		codec_str =  ('-codec "libx264" -outparams pix_fmt=yuv420p vcc:b=2000000'
 					  ' acc:b=160000 vcc:g=30 vcc:profile=high vcc:bf=0')
+		if width and height:
+			# Make sure dimensions are divisible by 2, or conversion will fail
+			width = width // 2 * 2
+			height = height // 2 * 2
+			codec_str += ' -outres %i %i ' % (width, height)
 	else:
 		codec_str = ('-codec "dnxhd" -outparams pix_fmt=yuv422p vcc:b=36000000'
 					 ' -outres 1920 1080 ')
@@ -128,15 +135,16 @@ def rvio_command(sessionfile, output, codec='h264', fps=FPS_DEFAULT):
 		'-fps %s' % fps,
 		'-v',
 		codec_str,
-		'-o '+output
+		'-o "%s"' % output
 	]
 	cmdstring = ' '.join(command)
 	return cmdstring
 
-def batch_run_local(sessions, outputdir, codec='h264', fps=FPS_DEFAULT, dry_run=False):
+def batch_run_local(local_jobs, outputdir, codec='h264', dry_run=False):
 	commands = []
-	for filename, sessionfile in sessions:
-		cmd = rvio_command(sessionfile, Path(outputdir, filename), codec, fps)
+	for entry in local_jobs:
+		cmd = rvio_command(entry['sessionfile'], Path(outputdir, entry['filename']), codec,
+						   entry['width'], entry['height'], entry['fps'])
 		commands.append(cmd)
 
 	# Write a bat file with all commands and execute it
@@ -149,10 +157,11 @@ def batch_run_local(sessions, outputdir, codec='h264', fps=FPS_DEFAULT, dry_run=
 	outputdir.startfile()
 
 
-def run_local(sessionfile, output, codec='h264', fps=FPS_DEFAULT,
-			   dry_run=False, **swallow):
+def run_local(sessionfile, output, codec='h264',
+			  width=None, height=None, fps=FPS_DEFAULT,
+			  dry_run=False, **swallow):
 
-	cmdstring = rvio_command(sessionfile, output, codec, fps)
+	cmdstring = rvio_command(sessionfile, output, codec, width, height, fps)
 	print(cmdstring)
 
 	if not dry_run:

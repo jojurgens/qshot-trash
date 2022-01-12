@@ -47,9 +47,10 @@ LOAD_COLUMNS = {
                  'Version.audio',
                  'Version.audio_offset',
                  'Version.blast_version',
-
 				 'Version.date_proxy',
-				 'Version.date_dnxhd'
+				 'Version.date_dnxhd',
+                 'Version.width',
+				 'Version.height'
                  ]
     }
 }
