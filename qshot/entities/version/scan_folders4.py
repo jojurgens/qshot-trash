@@ -28,7 +28,6 @@ FILETYPES = ('exr', 'dpx', 'jpg', 'jpeg', 'png',
 EMPTY_DIRS = []
 TOO_SHORT = []
 TIMING = {}
-NEW_FUCKSHITTERS = []
 
 def _timing(func):
 	def wrapper(*args, **kwargs):
@@ -76,10 +75,6 @@ def CODE(projectname, step, shotname, path):
 	return versiondir, code, layer
 
 def extract_layer_name(projectname, step, shotname, path, versiondir):
-	"""
-	Big and messy function that figures out the layer name for given version -
-	usually by parsing the name of the parent folder. This contains a lot of
-	obsolete code from Knutsen, and needs a big cleanup as soon as possible"""
 	if step not in ('render','color2d') and versiondir.startswith('v') and len(versiondir)==4:
 		# comp only has v00x as folder name
 		# playblasts do too, but apperently that's set elsewhere as well
@@ -88,34 +83,8 @@ def extract_layer_name(projectname, step, shotname, path, versiondir):
 	if versiondir.startswith('custom'):
 		layer = versiondir.split('-v')[0] # breakpoint 2016-10-25
 		# pretty sure we have a bug here - should be elif below
-	if step=='water'\
-	   or versiondir.startswith('fx_') \
-	   or versiondir.startswith('fix_'):
-		layer = versiondir.split('-v')[0]
-	elif versiondir.startswith('main-custom'):
-		layer = versiondir.split('main-')[1].split('-v')[0]
-	elif 'fog'in versiondir.lower():
-		layer = 'fog'
-	elif 'cloud' in versiondir.lower():
-		layer = 'cloud'
-	elif 'rain'in versiondir.lower():
-		layer = 'rain'
-	elif 'splash'in versiondir.lower():
-		layer = 'splash'
-	elif 'main-bg'in versiondir.lower():
-		layer = 'bg'
-	elif 'volum'in versiondir.lower():
-		layer = 'volume'
-	elif 'smoke'in versiondir.lower():
-		layer = 'smoke'
-	elif 'preview' in versiondir.lower():
+	if 'test' in versiondir.lower():
 		layer = 'test'
-	elif 'test' in versiondir.lower():
-		layer = 'test'
-	elif 'part' in versiondir.lower():
-		layer = 'test'
-	elif versiondir.startswith('main-fix_'):
-		layer = versiondir.split('main-')[1].split('-v')[0]
 	elif '-v'in versiondir:
 		layer = versiondir[:versiondir.find('-v')]
 	elif '_v'in versiondir:
@@ -140,7 +109,6 @@ class SearchShotFolder(object):
 	EMPTY_DIRS = EMPTY_DIRS
 	TOO_SHORT = TOO_SHORT
 	TIMING = TIMING
-	NEW_FUCKSHITTERS = NEW_FUCKSHITTERS
 
 	def __init__(self, step, shot,
 	             projectdir='',
@@ -223,28 +191,27 @@ class SearchShotFolder(object):
 				return None
 		else:
 			# Find children of the main render folder. This ought to be the versions
-			if 1:
-				renderdir = self.get_renderdir()
-				if not renderdir:
-					return None
-				if self.step=='cache_anim':
-					# damnit
-					render_subdirs = [Path(renderdir, 'v001/preview')]
+			renderdir = self.get_renderdir()
+			if not renderdir:
+				return None
+			if self.step=='cache_anim':
+				# damnit
+				render_subdirs = [Path(renderdir, 'v001/preview')]
 
-					# Also add Raymond's new spline thing (kardemomme 2021)
-					render_subdirs.append(Path(renderdir, 'step_vs_spline/v001/preview'))
+				# Also add Raymond's new spline thing (kardemomme 2021)
+				render_subdirs.append(Path(renderdir, 'step_vs_spline/v001/preview'))
 
-				else:
-					render_subdirs = renderdir.dirs() # where exactly do we do name matching - maybe have project hooks
+			else:
+				render_subdirs = renderdir.dirs() # where exactly do we do name matching - maybe have project hooks
 
-					# NEWSTRUCTURE
-					if self.step in ('vfx', 'assetsim', 'clothsim', 'hairsim'): # dammit, need a config for this!
-						subdirs2 = []
-						for subdir in render_subdirs:
-							if (subdir / 'preview').exists():
-								subdirs2.append(subdir / 'preview')
-						render_subdirs = subdirs2
-						LOG.nag2('Cheap vfx/assetsim hack 2 - subirs: %s' % ', '.join(render_subdirs))
+				# NEWSTRUCTURE
+				if self.step in ('vfx', 'assetsim', 'clothsim', 'hairsim'): # dammit, need a config for this!
+					subdirs2 = []
+					for subdir in render_subdirs:
+						if (subdir / 'preview').exists():
+							subdirs2.append(subdir / 'preview')
+					render_subdirs = subdirs2
+					LOG.nag2('Cheap vfx/assetsim hack 2 - subirs: %s' % ', '.join(render_subdirs))
 
 		if dirname_match:
 			if '*' not in dirname_match:
@@ -331,7 +298,7 @@ def	find_versions_on_disk(step,
 		fileversion = extract_filesystem_version(imseqs, step, metadata)
 
 		if fileversion:
-##			_check_version_errors(fileversion, step)
+			##_check_version_errors(fileversion, step)
 			fileversions.append(fileversion)
 			LOG.info(('Found %i files - fullres: %i, proxy: %i' \
 			          % (len(files),
@@ -394,9 +361,7 @@ def extract_filesystem_version(imseqs, step='',
 
 		if not beauty:
 			# probably some strangely named shot, so use whichever files were found
-			# N:\elias\footage\q061.0\shots\q061.0_s034.0\output_render\custom_normal-v002
-			# only filename: q061.0_s034.0-custom_normal-v002.8501.exr
-			beauty = [imseqs[0]] # damnit
+			beauty = [imseqs[0]]
 		version = qversion.FileSystemVersion('code', 'name',
 		                                     beauty, render_passes,
 		                                     metadata = metadata)
@@ -442,8 +407,6 @@ def extract_render_passes(imseqs):
 			else:
 				render_passes.setdefault(passname, [])
 				render_passes[passname].append(imq)
-		#if render_passes:
-		#	raise Exception('render_passes')
 
 	return render_passes, beauty
 
@@ -533,7 +496,6 @@ def save_versions(projectdir,
 			db_version = Version(**db_version_args)
 			db_version.__NEW__ = True
 			db_versions_new.append(db_version)
-			NEW_FUCKSHITTERS.append(db_version)
 
 			LOG.important(("CREATE VERSION: code='{code}', layer='{layer}', step='{step}',"
 			               " project='{project.code}', shot='{shot.code}', take={take}")
@@ -548,26 +510,17 @@ def save_versions(projectdir,
 			db_version.__NEW__ = False
 			db_versions_updated.append(db_version)
 
-			# hackety splat - still fixing water
-			##if step=='water':
-			##	db_version.name, db_version.code, db_version.layer = \
-			##	    CODE(v.metadata['projectname'], 'water', v.metadata['shotname'], v.path_base)
-
-		version_args = dict(#days         = len(v.dates['days']),
-						source_out   = v.end, # clean up!
-						#equal_length = v.equal_length,
+		version_args = dict(
+						source_out   = v.end,
 						_errors      = v.errors,
-						_filetypes   = v.filetypes, #!!!
-						length       = v.length, #!
+						_filetypes   = v.filetypes,
+						length       = v.length,
 						missing_frameranges = v.missing_frameranges,
 						path_root    = v.path_root,
 						path_base    = v.path_base,
 						source_in    = v.start,
 						size         = v.size,
-						rotate       = rotate,
-						# why did I do this
-						#master       = [False, True][master is True],
-						#age_difference = v.dates['age_difference'].seconds
+						rotate       = rotate
 						)
 		if db_version.path_movie and 'mov' not in version_args['_filetypes']:
 			version_args['_filetypes'].append('mov')
@@ -578,39 +531,21 @@ def save_versions(projectdir,
 				version_args['sequence_id'] = shot.sequence_id
 				UPDATES.append(['sequence_id', shot.sequence_id])
 
-		##if os.getenv('QBJOBID'):
-		##	if db_version.comment:
-		##		comments = db_version.comment.split(';')
-		##	else:
-		##		comments = []
-		##	comments.append('job:%s' % os.getenv('QBJOBID'))
-		##	version_args['comment'] = ';'.join(sorted(set(comments)))
-
 		if 'sequence' in version_args and 'sequence_id' in version_args and not sequence:
 			# old bugfix - what the hell is this for
 			del(version_args['sequence'])
 
 		if v.dates['newest']: # str(v.dates['newest']).split('.')[0], str(db_version.newest)
-			if not db_version.__NEW__\
-			   and project.code=='elias'\
-			   and v.dates['newest'].date() in (dt.date(2016, 9, 26), dt.date(2016, 9, 27)):
-				if '#6:Wrong Date' not in version_args['_errors']:
-					version_args['_errors'].append('#6:Wrong Date')
-			elif not db_version.newest \
-			     or (v.dates['newest'].strftime('%Y-%m-%d %H.%M.%S')\
-			         != db_version.newest.strftime('%Y-%m-%d %H.%M.%S')):
+			if not db_version.newest \
+			   or (v.dates['newest'].strftime('%Y-%m-%d %H.%M.%S')\
+				   != db_version.newest.strftime('%Y-%m-%d %H.%M.%S')):
 				db_version.newest = v.dates['newest']
 				UPDATES.append(('newest', v.dates['newest']))
 
 		if v.dates['oldest']: # str(v.dates['oldest']).split('.')[0], str(db_version.oldest)
-			if not db_version.__NEW__\
-			   and project.code=='elias'\
-			   and v.dates['oldest'].date() in (dt.date(2016, 9, 26), dt.date(2016, 9, 27)):
-				if '#6:Wrong Date' not in version_args['_errors']:
-					version_args['_errors'].append('#6:Wrong Date')
-			elif not db_version.oldest \
-			     or (v.dates['oldest'].strftime('%Y-%m-%d %H.%M.%S')\
-			         != db_version.oldest.strftime('%Y-%m-%d %H.%M.%S')):
+			if not db_version.oldest \
+			   or (v.dates['oldest'].strftime('%Y-%m-%d %H.%M.%S')\
+				   != db_version.oldest.strftime('%Y-%m-%d %H.%M.%S')):
 				db_version.oldest = v.dates['oldest']
 				UPDATES.append(('oldest', v.dates['oldest']))
 
@@ -634,8 +569,6 @@ def save_versions(projectdir,
 				if db_version[key] != ','.join(value)\
 				   and not (not db_version[key] and not value):
 					db_version[key] = value
-				#elif db_version[key] is not None:
-				#	db_version[key] = None
 			else:
 				value_db = db_version[key];SARDIN=key,value
 				if value_db != value:
@@ -654,6 +587,11 @@ def save_versions(projectdir,
 	if not versions:
 		return [],[]
 	set_master(versions, step, take)
+
+	versions_wo_dimensions = [v for v in versions if not v.width]
+	from qshot.entities.version.mediainfo import set_version_info
+	for v in versions_wo_dimensions:
+		set_version_info(v)
 
 	if commit:
 		Version.session.commit()

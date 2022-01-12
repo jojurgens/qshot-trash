@@ -12,7 +12,6 @@ def basj(projectname, versions=None, events=False, commit=True):
 	qshot.sql.events.NO_EVENTS2 = not events
 	if not versions:
 		versions = api.find('Version', [['projectname', 'is', projectname],
-										['step', 'is_not', ['animatic','animatic2d']],
 										['width', 'is', 0]
 										])
 	result = []
@@ -89,5 +88,6 @@ def _setattr(v, col, value):
 		v[col] = value
 
 if __name__=='__main__':
-	basj('kardemommeby')
+	basj('kutoppen2')
+	print('Done')
 	# C:\Python27\lib\site-packages\PIL\Image.py:2731: DecompressionBombWarning: Image size (97653348 pixels) exceeds limit of 89478485 pixels, could be decompression bomb DOS attack.
