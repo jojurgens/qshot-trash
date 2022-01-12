@@ -43,9 +43,9 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 	tail      = sq.Column(sq.Integer)
 	length    = sq.Column(sq.Integer)
 	rotate    = sq.Column(sq.Integer)
-	# movie     = sq.Column(sq.Boolean, default=False) no dont, thats a link to movie table
-	#movie_path = sq.Column(sq.VARCHAR(320), info={'no_events': True}, default='') # same old thing
-
+	width     = sq.Column(sq.Integer, default=0)
+	height    = sq.Column(sq.Integer, default=0)
+	deep      = sq.Column(sq.Boolean, default=False)
 
 	path_root = sq.Column(sq.VARCHAR(256))
 	path_base = sq.Column(sq.VARCHAR(256))
@@ -202,65 +202,11 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 			self.length = None
 		self._log.debug("Version._set_duration(%s, %s) >  %s" % (source_in, source_out, self.length))
 
-	if 1:
-		def pathXX(self, fullres=False, splitroot=False):
-			# todo: misc overriding project root location though env vars
-			if not self.project:
-				return ''
-			project_root = self.project.path_root
-
-			if not self.path_base:
-				return ''
-
-			if ':' in self.path_base:
-				path = self.path_base
-			else:
-				if splitroot:
-					path = self.path_base
-				else:
-					path = os.path.normpath(os.path.join(project_root, self.path_base))
-
-			# 2016-02-18 - this needs fixing other places too im sure
-			# If fullres is True but now exr/dpx exists, OBVIOUSLY we will return the lowres
-			BOING = 0
-			if fullres:
-				if 'dpx' in self._filetypes:
-					result = path[:-2]+'dpx'; BOING=1
-				elif 'exr' in self._filetypes:
-					result = path[:-2]+'exr'; BOING=2
-				elif 'tif' in self._filetypes:
-					result = path[:-2]+'tif'; BOING=3
-				else:
-					result = path # error!
-			elif 'jpg' in self._filetypes:
-				result = path[:-2]+'jpg'; BOING=4
-			elif 'jpeg' in self._filetypes:
-				result = path[:-2]+'jpeg'; BOING=5
-			elif 'png' in self._filetypes:
-				result = path[:-2]+'png'; BOING=6
-			elif self._filetypes:
-				# couldnt find any proxy image format; just use whatever is there
-				# todo: what if there are several fullres formats - exr AND dpx
-				result = path[:-2] + self.filetypes[0]; BOING=7
-			else:
-				result = ''; BOING=8
-
-			if not result.startswith('\\'):
-				result = result.replace('\\','/')
-			if qshot.DEBUGMODE:
-				import qshot.projectpaths.version_path as version_path
-				result2 = version_path.get_path(self, fullres=fullres,
-												splitroot=splitroot,
-												take_proxy=None)
-				if splitroot:
-					assert result2 == project_root, result
-				else:
-					assert result2 == result
-
-			if splitroot:
-				return project_root, result
-			else:
-				return result
+	def path(self, fullres=False, splitroot=False, insert_framenumber=False):
+		import qshot.projectpaths.version_path as version_path
+		return version_path.get_path(self, fullres=fullres, splitroot=splitroot,
+									 insert_framenumber=insert_framenumber)
+	_path2022 = path
 
 	@property
 	def errors(self):
@@ -289,10 +235,12 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 
 	@property
 	def passes(self): #  todo: call it passes or render_passes or renderpasses
+		qshot.RAISE_HELL('Version.passes')
 		return self._render_passes and self._render_passes.split(',') or []
 
 	@property
 	def parent(self):
+		qshot.RAISE_HELL('Version.parent')
 		path = self.pathXX()
 		if path:
 			return _qpath.Path(path).parent or ''
@@ -301,8 +249,8 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 		import qshot.projectpaths.version_path as vpath
 		data = super(Version, self).extract(extract_thumbnails)
 		data.update({
-			'path_fullres': vpath.get_path(self, fullres=True), # deprecate pathXX()
-			'path_proxy':   vpath.get_path(self, fullres=False), # deprecate pathXX()
+			'path_fullres': vpath.get_path(self, fullres=True),
+			'path_proxy':   vpath.get_path(self, fullres=False),
 			'filetypes':    self._filetypes and self._filetypes.split(',') or [],
 			'errors':       self.errors,
 			'__i3oi230j':   '2jseikwj',
@@ -318,34 +266,3 @@ def _extract_error_list(version):
 		if e.startswith(qshot.constants.TAG_SEPARATOR):
 			err[i] = e[3:]
 	return err
-
-def pathXX_deprecated(version, fullres=False):
-	if not version['project']:
-		qshot.RAISE_HELL('Version.project')
-	project_root = version['project']['path_root']
-	if not version['path_base']:
-		return ''
-
-	if ':' in version['path_base']:
-		path = version['path_base']
-	else:
-		path = os.path.normpath(os.path.join(project_root, version['path_base']))
-
-	if fullres:
-		if 'dpx' in version['_filetypes']:
-			return path[:-2]+'dpx'
-		if 'exr' in version['_filetypes']:
-			return path[:-2]+'exr'
-	elif 'jpg' in version['_filetypes']:
-		return path[:-2]+'jpg'
-	elif 'jpeg' in version['_filetypes']:
-		return path[:-2]+'jpeg'
-	elif 'png' in version['_filetypes']:
-		return path[:-2]+'png'
-	elif version['_filetypes']:
-		version['_filetypes'].split(',')[0]
-		# couldnt find any proxy image format; just use whatever is there
-		# todo: what if there are several fullres formats - exr AND dpx
-		return path[:-2]+version['_filetypes'].split(',')[0]
-
-	return ''

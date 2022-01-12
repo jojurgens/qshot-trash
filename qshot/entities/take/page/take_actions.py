@@ -258,8 +258,8 @@ def rv_compare(widget, what):
 			QtGui.QMessageBox.warning(widget, 'Error', errors,
 			                          QtGui.QMessageBox.Ok)
 			return
-		first = denoise[0].pathXX()
-		second = cleanup[0].pathXX()
+		first = denoise[0]._path2022()
+		second = cleanup[0]._path2022()
 
 	elif what == 'wipe_selected':
 		first_version = slected[0]['version_latest']

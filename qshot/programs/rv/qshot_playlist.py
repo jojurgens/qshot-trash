@@ -560,7 +560,7 @@ def _add_take(entities, OPTIONS):
 		    'cut_in':  v['source_in'],
 		    'cut_out': v['source_out'],
 		    'rotate':  v.get('rotate'),
-		    'source':  _SourcePath(v.pathXX(), '_add_take > v.pathXX'),
+		    'source':  _SourcePath(v._path2022(), '_add_take > v.pathXX'),
 		    'audio':   _AudioPath(take.audio, 'take'),
 		    # todo 2014-06-13: cleanup audio_offset
 		    # todo 2020-08-29: maybe it's time to cleanup audio_offset now

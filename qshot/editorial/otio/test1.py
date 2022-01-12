@@ -33,7 +33,7 @@ def make_clips(track, cuts):
 			    opentime.RationalTime(start, FPS),
 			    opentime.RationalTime(end-start+1, FPS)
 			)
-		media = schema.ExternalReference(media, 
+		media = schema.ExternalReference(media,
 		                                 available_range=source_range)
 
 		clip = schema.Clip(name=name, media_reference=media, source_range=timerange2)
@@ -77,5 +77,5 @@ timeline.range_of_child
 	#shotlist = []
 	#for it in Cutlist.playitems:
 		#isinstance(it, PlayItem)
-		#shotlist.append((it.shotname, it.source_in, it.source_out, it.version.pathXX()))
+		#shotlist.append((it.shotname, it.source_in, it.source_out, it.version.path()))
 	#make_clips(track, shotlist)

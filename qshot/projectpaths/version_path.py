@@ -12,7 +12,8 @@ def extract_path(version, fullres=False, movie=None,
 			 take_proxy ='1k',
 			 take_fullres = 'jpg',
 			 check_exists = False,
-			 compatibility = False):
+			 compatibility = False,
+			 insert_framenumber = False):
 	"""Extract the full path to given version. This is done by combining
 	``path_base`` (usuallly a relative path) with either the project's root
 	folder, or the version's ``path_root value when it has been set.
@@ -118,11 +119,14 @@ def extract_path(version, fullres=False, movie=None,
 			name = '_'.join(path.parent.name.split('_')[:-1])
 			hq_path = _Path(path.up(2), name+'_feed/hq/', path.name)
 			if check_exists:
+				from qshot import RAISE_HELL
+				RAISE_HELL('DEPRECATED ARG: check_exists')
 				if hq_path.parent.exists():
 					result = hq_path
 			else:
 				result = hq_path
-
+	if insert_framenumber and '%0' in result:
+		result = result % version['source_in']
 	return (_Path(root), result) if splitroot else _Path(root, result)
 
 get_path = extract_path

@@ -438,14 +438,16 @@ class VersionEntity(Entity):
 	def take(self):
 		return self._get_parent('Take')
 
-	@qshot.catch_errors
-	def path(self, fullres=False, splitroot=False):
-		# fastgrid
+	#@qshot.catch_errors
+	def path(self, fullres=False, splitroot=False, insert_framenumber=False):
 		try:
 			import qshot.projectpaths.version_path as version_path
-			return version_path.get_path(self, fullres=fullres, splitroot=splitroot)
+			return version_path.get_path(self, fullres=fullres, splitroot=splitroot,
+										 insert_framenumber=insert_framenumber)
 		except Exception as err:
 			return repr(err)
+	_path2022 = path
+
 
 	def edit_info(self, separator=''):
 		import version
@@ -462,6 +464,13 @@ class VersionEntity(Entity):
 	@property
 	def render_passes(self):
 		return (self._render_passes or '').split(',')
+
+	@property
+	def metadata(self):
+		if self._metadata:
+			from qshot import Path
+			return eval(self._metadata)
+		return {}
 
 ##	def play(self):
 ##		import qshot.programs.rv.rv as qrv
