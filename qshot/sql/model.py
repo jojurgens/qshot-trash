@@ -2496,7 +2496,6 @@ TABLE_IDS = {
     'Movie':         19,
     'Media':         20,
     'Version':       21,
-    'Versionfiles':  22,
     'Retired':       23,
     'Activity':      24,
     'ProjectFile':   25,

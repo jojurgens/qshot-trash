@@ -59,7 +59,6 @@ TASK_LIMIT_BANG = False # reader_new
 
 ##ASSET_SUBTASKS = False
 ##TOTAL_THUMBNAIL_REFACTOR = 'qshit-dev' in __file__
-##VERSION_PATHXX_SPLIT_ROOT = 'qshit-dev' in __file__
 ##THUMBNAILS_REFACTOR_2_5 = 'qshit-dev' in __file__
 VERSIONS_IN_SHOTLIST = True # shit, this was off all this time!
 

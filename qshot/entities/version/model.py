@@ -233,18 +233,6 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 		if filetypestring != self._filetypes:
 			self._filetypes = filetypestring
 
-	@property
-	def passes(self): #  todo: call it passes or render_passes or renderpasses
-		qshot.RAISE_HELL('Version.passes')
-		return self._render_passes and self._render_passes.split(',') or []
-
-	@property
-	def parent(self):
-		qshot.RAISE_HELL('Version.parent')
-		path = self.pathXX()
-		if path:
-			return _qpath.Path(path).parent or ''
-
 	def extract(self, extract_thumbnails=True):
 		import qshot.projectpaths.version_path as vpath
 		data = super(Version, self).extract(extract_thumbnails)
