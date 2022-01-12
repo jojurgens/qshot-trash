@@ -106,6 +106,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 																	   'columnGroup': 'Files'}),
 		    ('_render_passes', 'Render Passes', 'str',      False,    {'hidden': True, 'columnGroup': 'Files'}),
 		    ('_filetypes',     'File Types',    'str',      False,    {'hidden': True, 'columnGroup': 'Files'}),
+		    ('width',          '',              'int',      False,    {'hidden': True, 'columnGroup': 'Files'}),
+		    ('height',         '',              'int',      False,    {'hidden': True, 'columnGroup': 'Files'}),
+		    ('deep',           '',              'bool',     False,    {'hidden': True, 'columnGroup': 'Files'}),
 
 		    ('missing_frameranges', 'Missing',  'str',      DEV,      {'hidden': True, 'private': not DEV, 'columnGroup': 'Files'}),
 		    ('path_root',      '',              'str',      True,     {'wordwrap': False, 'hidden': True,  'columnGroup': 'Files', 'showCellTooltip': True}),
