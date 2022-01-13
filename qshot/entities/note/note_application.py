@@ -88,9 +88,14 @@ class NoteContext(qshot.context.Context):
 
 	def get_notes(self, closed=False):
 		self._log.nag('Fetch notes from db (NoteApplication.find_notes_by_linked_entity)')
-		notes = self.appx.find_notes_by_linked_entity(self.entity_type,
-		                                             self.entity,
-		                                             force_include_notes=self._force_include_notes)
+		FIND = self.appx.find_notes_by_linked_entity
+		if self.entity_type=='PlayItem':
+			# Find notes on the version that this PlayItem uses
+			notes = FIND('Version', {'entity_type': 'Version', 'id': self.entity['version_id']},
+			             force_include_notes=self._force_include_notes)
+		else:
+			notes = FIND(self.entity_type, self.entity,
+			             force_include_notes=self._force_include_notes)
 		if closed:
 			return notes
 		else:

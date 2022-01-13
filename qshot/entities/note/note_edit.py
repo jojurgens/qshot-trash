@@ -430,16 +430,30 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 	def _loadVersionGalleryLinkButtons(self, note):
 		self._versionButton.clear()
 		self._assetfileButton.clear()
+		linkType = note['linked_entity_type']
 		# show hide buttons for linked entities (Version, Assetfile)
-		if self.NoteApp.context.entity_type == 'Version':
-			self._versionButton.loadAttachment(self.NoteApp.context.entity)
+		if self.NoteApp.context.entity_type in ('Version', 'PlayItem'):
+			# No point showing the button on versions, since that version is what is selected?
+			## self._versionButton.loadAttachment(self.NoteApp.context.entity)
+			#self._assetfileButton.hide()
+			return
+
+		elif self.NoteApp.context.entity_type=='PlayItem':
+			self._versionButton.loadAttachment(self.NoteApp.context.entity.version)
+			#self._assetfileButton.show()
+
+		elif self.NoteApp.context.entity_type=='Shot':
+			self._assetfileButton.loadAttachment(self.NoteApp.context.entity['version_latest'])
+
 		elif self.NoteApp.context.entity_type == 'Assetfile':
 			self._assetfileButton.loadAttachment(self.NoteApp.context.entity)
+
 		elif note.get('versions'):
 			if len(note['versions'])>1:
 				warnings.warn('Note is connected to more than 1 version')
 				self._log.warn('Note is connected to more than 1 version')
 			self._versionButton.loadAttachment(note['versions'][0])
+
 		elif note.get('assetfiles'):
 			# Versions are added as Gallery links, so make sure we dont make
 			# both buttons visible.
@@ -567,9 +581,10 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		gui = self.gui
 		creating_new_note = self.STATE=='create_note'
 		if not creating_new_note:
-			data = {'id': self._note_values['id'],
-			        'subject': gui.f_subject_edit.text(),
-			        'content': gui.f_content_edit.toPlainText()}
+			data = {
+				'id': self._note_values['id'],
+				'subject': gui.f_subject_edit.text(),
+				'content': gui.f_content_edit.toPlainText()}
 
 			self.set_create_note_mode('read_note')
 			try:
@@ -579,12 +594,23 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 				self.NoteApp.raise_exception(err)
 		else:
 
-			data = {'author':    qshot.LoggedInUser.name.capitalize(),
+			data = {
+				'author':    qshot.LoggedInUser.name.capitalize(),
+				'subject':   self.DADDY.newNoteBox.f_subject.text(),
+				'content':   self.DADDY.newNoteBox.f_content.toPlainText()
+			}
+			if self.NoteApp.context.entity_type=='PlayItem':
+				data.update({
+			        'link_type': 'Version',
+			        'link_ids':  self.NoteApp.context.entity['version_id'],
+					'step':      self.NoteApp.context.entity.version['step']
+				})
+			else:
+				data.update({
 			        'link_type': self.NoteApp.context.entity_type,
 			        'link_ids':  self.NoteApp.context['id'],
-			        'subject':   self.DADDY.newNoteBox.f_subject.text(),
-			        'content':   self.DADDY.newNoteBox.f_content.toPlainText(),
-			        'step':      str(gui.combo_step.get_value())}
+					'step':      str(gui.combo_step.get_value())
+				})
 
 			if not data['subject'] and not data['content']:
 				QtGui.QMessageBox.warning(self, "Nothing to save",

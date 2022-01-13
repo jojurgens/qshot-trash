@@ -1,5 +1,6 @@
 import types
 import qshot
+from qshot import constants as c
 import qshot.config
 import qshot.gui.pages.page_config
 
@@ -9,7 +10,8 @@ has_subtabs = ('Task Shot Asset Assetfile Computer Movie Note Playlist Slate Ren
 			   ' Project PublishFile Sequence Task Version SmUnitSetup SmLightSetup').split(' ')
 
 has_notes = ['Asset', 'Sequence', 'Shot', 'Take', 'Version',
-			 'Task', 'Note', 'Assetfile', 'Slate', 'Render']
+			 'Task', 'Note', 'Assetfile', 'Slate', 'Render',
+			 c.PLAYLIST_PAGETYPE]
 
 auto_load = ('Asset Computer Config Note Project PublishEvent Candidate'
 			 ' PublishFile Render Sequence Task User'

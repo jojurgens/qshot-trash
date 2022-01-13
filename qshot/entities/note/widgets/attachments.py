@@ -575,7 +575,7 @@ class LinkedImageButton(QtGui.QPushButton):
 		if self.attachments:
 			thumbnail = self.attachments[0][-1]
 		else:
-			thumbnail = self.entity['thumbnail']
+			thumbnail = qshot.thumbnail.extract_thumbnail(self.entity)
 
 		if thumbnail and thumbnail['thumbnail_path']:
 			img = thumbnail['thumbnail_path']
