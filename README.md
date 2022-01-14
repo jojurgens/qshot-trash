@@ -3,6 +3,22 @@ qshot
 
 Now with new and better bugs
 
+##3.6.3
+* Submit mov fixes - stuff works
+* Versions: Run mediainfo on new versions (scan_folders)
+* Versions: Run mediainfo on all versions (maintenance script)
+* Versions: Takin' out the trash
+* Version.path() methods cleanup; deleted old pathXX()
+* Versions: Store width/height, media metadata; added ImageInfo class
+* 3.6.2c - HeltSuper anim2d step
+* Movs: Lot more fixes
+* Movs: Fixes to individual editorial mov exports, executing locally
+* Movs: Individual editorial mov exports
+* Movs: Submit editorial movs directly from gui to Deadline
+* qshot_command cleaning, added submit_versions command
+* Movs: Execute Rvio & Qshot jobs locally
+
+
 ##3.6.1
 
 * Gather RollBar debug info for delegate fails

@@ -57,27 +57,19 @@ def get_shotdir(*args, **swallow):
 	"""
 
 	# a bunch of argument magic
-	projectname, seqname, shotname = '','',''
-##	if db not in (None,False,True,1,0):
-##		args = [db] + list(args)
-##		db = None
-	if len(args)==1:
-		projectname = args[0]['projectname']
-		seqname = args[0]['seqname']
-		shotname = args[0]['code']
-
-	elif isinstance(args[0], basestring):
+	if isinstance(args[0], basestring):
 		projectname = args[0]
 		if len(args)==3 and isinstance(args[1], basestring) and isinstance(args[2], basestring):
 			seqname, shotname = args[1:]
 		elif len(args)==2 and isinstance(args[1], basestring):
 			shotname = args[1]
 			seqname = shotname.split('_')[0]
+	else:
+		projectname = args[0]['projectname']
+		seqname = args[0]['seqname']
+		shotname = args[0]['code']
 
-	import time
-	tm = time.time()
 	projectpaths = prp.ProjectPaths(projectname, seqname, shotname)
-	#print 'projectpaths',round(time.time()-tm, 3)
 	return projectpaths.get('shotdir')
 
 

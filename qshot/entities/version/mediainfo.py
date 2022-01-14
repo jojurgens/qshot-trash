@@ -88,6 +88,9 @@ def _setattr(v, col, value):
 		v[col] = value
 
 if __name__=='__main__':
-	basj('kutoppen2')
+	print('\nheltsuper')
+	basj('heltsuper')
+	print('kardemommeby')
+	basj('kardemommeby')
 	print('Done')
 	# C:\Python27\lib\site-packages\PIL\Image.py:2731: DecompressionBombWarning: Image size (97653348 pixels) exceeds limit of 89478485 pixels, could be decompression bomb DOS attack.
