@@ -353,15 +353,25 @@ class LinkedTasksTab(PagePanel):
 
 		elif page_type=='Movie':
 			shot_ids = list(set([x['shot_id'] for x in data]))
-			result = api._gui_find('Task', ['shot_id','is',shot_ids])
+			result = rd.find_tasks([['shot_id','is',shot_ids]])
 
 		elif page_type=='Version':
 			shot_ids = list(set([x['shot_id'] for x in data]))
-			result = api._gui_find('Task', ['shot_id','is',shot_ids])
+			result = rd.find_tasks([['shot_id','is',shot_ids]])
+
+		elif page_type=='PlayItem':
+			shot_id = data[0]['shot_id']
+			if not shot_id:
+				# hmm... why aren't shot_id set on PlayItems?
+				shot_id = data[0]['version']['shot_id']
+			result = rd.find_tasks([['shot_id','is',shot_id]])
 
 		elif page_type=='Take':
 			print('Take page tasks disabled')
 			return
+
+		else:
+			raise Exception('Unsupported page type: %s' % page_type)
 
 		if not result:#.execute(True):
 			self.content.clear()

@@ -15,6 +15,8 @@ from qshot import Path
 import qshot.config as CONFIG
 from qshot.config import drives
 import qshot.projectpaths
+import qshot.projectpaths.assetpath2 as ap2
+import qshot.projectpaths.version_path as vp
 from qshot import loggers
 from qshot import api
 
@@ -75,6 +77,8 @@ if 1:
 			elif entity_type=='Version':
 				# Version supports common prefix.Should do this on all types
 				set_thing = set_version(self, what, data)
+			#elif entity_type=='PlayItem':
+			#	set_thing = set_version(self, what, [x['version'] for x in data])
 			else:
 				self.hide_widgets()
 			return
@@ -99,10 +103,12 @@ if 1:
 			set_thing = set_take(self, what, data, step=step, **kwargs)
 		elif entity_type==qshot.constants.GALLERY:
 			set_thing = set_assetfile(self, what, data, step=step, **kwargs)
-		elif entity_type=='Movie': # 2.4 only
+		elif entity_type=='Movie':
 			set_thing = set_movie(self, what, data)
-		elif entity_type=='Version': # 2.4 only
+		elif entity_type=='Version':
 			set_thing = set_version(self, what, data)
+		elif entity_type=='PlayItem':
+			set_thing = set_version(self, what, [data[0]['version']])
 
 		if set_thing:
 			self.show_widgets()
@@ -121,7 +127,6 @@ if 1:
 
 	def set_asset(self, what, dev, data, step=''):
 		_log.debug(what)
-		import qshot.projectpaths.assetpath2 as ap2
 		path = ap2.ap2_assetdir_from_entity(data[0], step, db=False)
 		return self.chdir(path, showHideWidgets=False,
 		                  go_up_to_existing_parent=True)
@@ -173,10 +178,10 @@ if 1:
 
 		import qshot.actions.open_dir_2021 as opdir
 		paths = []
-		all_paths = sorted(set([opdir.get_versionpath(x, movie=movie)
+		all_paths = sorted(set([vp.extract_path(x, movie=movie)
 								for x in data]))
 
-		for path, x, xx in all_paths:
+		for path in all_paths:
 			if path:
 				if movie:
 					paths.append(path)
@@ -185,7 +190,6 @@ if 1:
 
 		if not paths:
 			# Nothing found. Get the default path instead
-			import qshot.projectpaths.version_path as vp
 			for x in data:
 				if (x['path_base'] and not movie) or (x['path_movie'] and movie):
 					pth = vp.get_path(x, movie=movie)
