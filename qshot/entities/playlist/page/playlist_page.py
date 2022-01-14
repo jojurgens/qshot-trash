@@ -19,6 +19,7 @@ class Page(entity_page.EntityPage, playback.PlaybackMixin):
 	        'GridContextMenuX': qshot.gui.menus.ViewContextMenu,
 	        'GridContextMenuX_module': qshot.gui.menus
 	    },
+
 	    'gridConfig2017': {
 	        'thumbnailRatio': 1.77777777,
 	        'gridConfig (page) hello': 398392,
@@ -30,11 +31,14 @@ class Page(entity_page.EntityPage, playback.PlaybackMixin):
 	        'has_sidebar': True,
 	        'has_right_sidebar': True,
 	        'auto_load': False,
-	        #'side_tabs': [('CustomTabTest', {'class': CustomTabTest,
-	        #                                 'code': 'CustomTabTest',
-	        #                                 'name': 'CustomTabTest',
-	        #                                 'icon': qicons.actions.edit_document.QIcon,
-	        #                                 'args': {}})]
+	        'side_tabs': [
+	            ('Form', {'class': version_form.Form,
+	                      'trf_pageType': 'Version',
+	                      'trf_hello': 'f3fqf',
+	                      'code': 'version',
+	                      'name': 'Version Data',
+	                      'icon': 'qicons.actions.edit_document'
+						  })]
 	    }
 	}
 	#_refactor_page_constructor = True

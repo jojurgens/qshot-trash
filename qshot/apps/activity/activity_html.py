@@ -114,8 +114,8 @@ class ActivityHtml(object):
 			self.querystr = self.taskwork_activitity_query()
 		elif entity_type=='Slate':
 			self.querystr = self.slate_activitity_query()
-		elif entity_type=='Version':
-			self.querystr = self.versions_activitity_query()
+		elif entity_type in ('Version', 'PlayItem'):
+			self.querystr = self.versions_activitity_query(entity_type)
 		else:
 			self.querystr = self.entity_activity_query()
 
@@ -145,15 +145,17 @@ class ActivityHtml(object):
 		         .format(link_id=self.entities[0]['id']))
 		return query
 
-	def versions_activitity_query(self):
-		query = (('SELECT id, _thumbnail, name, `group`, entity_code, text, '
-		          '\n       created_by_str, created_at, data'
-		          '\n  FROM Activity'
-		          '\n  WHERE shot_id = {shot_id}'
-		          "\n    AND (version_id is not NULL OR `group`='version_purge')"
-		          '\n    AND hide=0')
-		         .format(**self.entities[0]))
-		return query
+	def versions_activitity_query(self, entity_type):
+		version = (self.entities[0] if entity_type == 'Version'
+				   else self.entities[0]['version'])
+		querystr = (
+			'SELECT id, _thumbnail, name, `group`, entity_code, text, '
+			'\n       created_by_str, created_at, data'
+			'\n  FROM Activity'
+			'\n  WHERE shot_id = {shot_id}'
+			"\n    AND (version_id is not NULL OR `group`='version_purge')"
+			'\n    AND hide=0').format(**version)
+		return querystr
 
 	def slate_activitity_query(self):
 		query = (('SELECT id, _thumbnail, name, `group`, entity_code, text, '
