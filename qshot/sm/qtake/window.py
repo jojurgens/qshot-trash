@@ -106,8 +106,8 @@ class QTakeWindow(QtGui.QMainWindow):
 		self.gui = windowlayout_ui.Ui_MainWindow()
 		self.gui.setupUi(self)
 
-		import qshot.lib.debug
-		dbg = qshot.lib.debug.build_debugbar(self)
+		from qshot.lib.qdebug import widgets
+		dbg = widgets.DebugBar(self)
 		self.gui.horizontalLayout_4.addWidget(dbg)
 
 		self.form = slateform.SlateForm(self)

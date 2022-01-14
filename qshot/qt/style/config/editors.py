@@ -6,6 +6,7 @@ from qshot.qt.widgets.separator import Separator
 import qshot.qt.projexui
 import qshot.qt.projexui.widgets.xtreewidget.xtreewidget as xtree
 from color import COLORCONFIG_STEP
+from qshot.lib import qdebug
 import editors_scratch
 import qshot.api.cache as cache
 
@@ -296,9 +297,8 @@ class ColorEditor(QtGui.QMainWindow ):
 		                                         parentLayout=self.lay2)
 		self.lay2.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
 		                                    QtGui.QSizePolicy.Minimum))
-		import qshot.lib.debug
-		self.reloadButton = qshot.lib.debug.build_reload_button(self, self.lay2)
-		self.wingButton = qshot.lib.debug.build_wing_button(self, self.lay2)
+		self.reloadButton = qdebug.widgets.makeReloadButton(self, self.lay2)
+		self.wingButton = qdebug.widgets.makeWingButton(self, self.lay2)
 
 		#self.lay.addWidget(self.combo)
 		self.lay.addLayout(self.lay2)

@@ -263,6 +263,8 @@ def run_with_coverage(func):
 		return res
 	return wrapper
 
+from qshot.lib.qdebug.testdata import ANIMALS
+"""
 # Various data used when debugging stuff
 ANIMALS = '''aardvark alligator anteater antelope ape armadillo ass baboon
 	badger bat bear beaver bighorn bison boar buffalo bull bunny burro camel
@@ -292,3 +294,4 @@ THINGS = ['accessories', 'accessory', 'airplane', 'animal', 'appliance',
           'medical', 'minor', 'misc', 'money', 'nature', 'none', 'robot', 'scene',
           'setdress', 'stationary', 'stationery', 'tool', 'toy', 'trash',
           'vegetation', 'vehicle', 'weapon']
+"""

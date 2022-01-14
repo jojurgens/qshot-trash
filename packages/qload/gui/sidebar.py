@@ -5,6 +5,7 @@ import warnings
 
 import qshot
 from qshot import Path
+from qshot.lib import qdebug
 import qshot.qt
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
@@ -14,7 +15,6 @@ import qshot.qt.projexui.widgets.xtreewidget.xtreewidget as xtree
 import qshot.config.tasks.status as cnf_status
 import qshot.gui.widgets.projectmenu as projectmenu
 from qshot.qt.widgets.lineEdit import ClearableLineEdit
-import qshot.lib.debug as qsdebug
 
 from qload import load
 
@@ -57,8 +57,8 @@ class SideBar(QtGui.QWidget):
 		if self.appx._gui_settings['sidebar_show_debug_buttons']:
 			debugButtons = QtGui.QHBoxLayout()
 			if WITH(debugButtons):
-				wingButton = qsdebug.build_reload_button(self)
-				reloadButton = qsdebug.build_wing_button(self)
+				wingButton = qdebug.widgets.makeWingButton(self)
+				reloadButton = qdebug.widgets.makeReloadButton(self)
 				debugButtons.addWidget(wingButton)
 				debugButtons.addWidget(reloadButton)
 				debugButtons.addItem(QtGui.QSpacerItem(1, 1,

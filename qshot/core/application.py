@@ -328,13 +328,9 @@ class Application(object):
 				func()
 
 		elif operation==c.CMD_SHOW_LOGWINDOW:
-			# Let's call methods explicitely instead of all this funky magic. It's
-			# rather annoying to not be able to find the actual place where the call
-			# is passed on to the correct function. Auto-detecting functions based
-			# on naming and funcky and nice and all, but sometimes explicit is
-			# better than implicit (or something like that)
 			self.gui.setBusyCursor(restore=2000)
-			self.debug.show_logwindow()
+			import qshot.lib.debug
+			qshot.lib.debug.show_logwindow()
 
 		elif self._commands and operation in self._commands._commands:
 			self._execute_with_catch(self._commands._execute_command, operation, **args)

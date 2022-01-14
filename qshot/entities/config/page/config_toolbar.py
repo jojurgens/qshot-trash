@@ -39,9 +39,8 @@ class ToolBar(ToolBar):
 
 	def add_view_buttons(self):
 		super(ToolBar, self).add_view_buttons()
-		from qshot.lib.debug import build_reload_button
-		butt = build_reload_button(self)
-		self.addWidget(butt)
+		from qshot.lib.qdebug.widgets import makeReloadButton
+		makeReloadButton(self, self)
 
 	def _emitChanged(self, *x):
 		text = self.searchLine.text()

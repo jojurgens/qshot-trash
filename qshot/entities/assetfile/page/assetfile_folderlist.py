@@ -4,6 +4,7 @@ import time
 import sys, os
 import qshot
 from qshot import Path
+from qshot.lib import qdebug
 import qshot.qt
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.projexui
@@ -44,8 +45,8 @@ class FolderBrowseWidget(QtGui.QWidget):
 		if qshot.DEBUGMODE:
 			debugButtons = QtGui.QHBoxLayout()
 			if _with(debugButtons):
-				wingButton = qsdebug.build_reload_button(self)
-				reloadButton = qsdebug.build_wing_button(self)
+				reloadButton = qdebug.widgets.makeReloadButton(self)
+				wingButton = qdebug.widgets.makeWingButton(self)
 				debugButtons.addWidget(wingButton)
 				debugButtons.addWidget(reloadButton)
 				debugButtons.addItem(QtGui.QSpacerItem(1, 1,

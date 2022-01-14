@@ -2,13 +2,13 @@ from __future__ import division, print_function as _print_function
 import sys
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
+from qshot.lib import qdebug
 import qshot.qt.qtwidgets as qtw
 import qshot.qt.qtwidgets2 as qtw2
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.qt.spyder.icon_manager as ima
 import qshot.gui.misc
-import qshot.lib.debug
 
 from qload.actions import _ACTIONS, _tooltip
 from qload.constants import HOOKS
@@ -114,15 +114,15 @@ class QLoadToolBar(QtGui.QToolBar):
 				l = QtGui.QLabel(' ')
 				l.setMaximumHeight(10)
 				self.addWidget(l)
-			self.reloadButton = qshot.lib.debug.build_reload_button(self)
+			self.reloadButton = qdebug.widgets.makeReloadButton(self)
 			self.addWidget(self.reloadButton)
 			labl()
 
-			self.wingButton = qshot.lib.debug.build_wing_button(self)
+			self.wingButton = qdebug.widgets.makeWingButton(self)
 			self.addWidget(self.wingButton)
 			labl()
 
-			self.logButton = qshot.lib.debug.build_logwindow_button(self)
+			self.logButton = qdebug.widgets.makeLogWindowButton(self)
 			self.addWidget(self.logButton)
 			labl()
 
