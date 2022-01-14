@@ -16,114 +16,12 @@ import qshot.qt.qtwidgets2 as qtw
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
-class open_slatefolder(qshot.Command):
-	LOG.info('')
-	_lazy = False
-	_extra_report_data = ['entity_info', 'takefolder']
-
-	def main(self):
-		self.paths = []
-		self.slates = self.get_slates()
-		self.warnings = []
-		self.result = []
-
-		for slate in self.slates:
-			paths = self.get_paths(slate)
-			if paths.scene_dir.exists():
-				self.result.append(paths.scene_dir)
-				paths.scene_dir.startfile()
-			else:
-				self.warnings.append(paths.scene_dir)
-		if self.warnings:
-			self.warning('Could not find %s' % ', '.join(self.warnings))
-
-	def get_slates(self):
-		if 'shots' in self.args:
-			shot = self.args['shots'][0]
-		else:
-			shot = self.parent.first.sourcedata
-		shot = api.resolve('Shot', shot)
-		slates = shot.slates
-		if slates:
-			return slates
-		return []
-
-	def get_paths(self, slate):
-		import qshot.sm.slatepaths
-		return qshot.sm.slatepaths.get_paths(slate)
-
-class open_takefolder(qshot.Command): # deprecated on kardemomme
-	LOG.info('')
-	_extra_report_data = ['entity_info', 'takefolder']
-
-	def main(self):
-		self.paths = self.get_paths()
-		if self.paths is False:
-			return
-		if self.paths is None:
-			raise Exception('No paths')
-
-		ERRLOG = self.entity_info = self.parent._debug_info()
-		path = self.takefolder = self.paths['scene_dir'].replace('//','/')
-
-		if not path.exists():
-			self.warning('Cannot find %s' % path)
-		else:
-			path.startfile()
-
-	def get_paths(self):
-		if 'shots' in self.args:
-			entity = self.args['shots'][0]
-		else:
-			entity = self.parent.first.sourcedata
-
-		if entity['entity_type'] == 'Cut': # CutPage hack 38292
-			entity = entity['shot']
-
-		if entity['entity_type'] == 'Shot':
-			filters = [['shots>Shot.id', 'is', [entity['id']]],
-			           ['status', 'is_not', 'planned']]
-			takequery = api._fnd('Take', fancyfilters=filters)
-			#take = api._fnd('Shot', id=parent.first.sourcedata['id'], joinedload=['takes'])
-			if not takequery.records:
-				self.warning('This shot has no takes')
-				return False
-
-			take = takequery.data[0]
-		else:
-			take = entity
-
-		import qshot.sm.takepaths as dragpaths
-		paths = dragpaths.get_paths(**take)
-		paths = dragpaths.local_machine_hack(paths)
-		self.take, self.entity, self.filters, self.paths = take, entity, filters, paths
-		return paths
-
 
 class __export_html_shotlist(qshot.Command):
 	LOG.info('')
 	def main(self):
 		pth = qshot.ROOT+ "/projects/hakkebakke/scripts/export_breakdown_shotlist.pyw"
 		os.startfile(pth)
-
-
-class launch_dragonframe(open_takefolder):
-	LOG.info('')
-##	# equivalent action in take_menu
-##	def get_paths():
-##		take = menu.first.sourcedata
-##		import qshot.sm.takepaths as dragpaths
-##		return dragpaths.get_paths(**menu.first.sourcedata)
-
-	def main(self):
-		path = self.get_paths()['scene_dir'].replace('//','/')
-		if not path.exists():
-			QtGui.QMessageBox.warning(menu, 'Error',
-				                      'Cannot find %s'%path,
-				                      QtGui.QMessageBox.Ok)
-		else:
-			import subprocess
-			subprocess.Popen('"C:\Program Files (x86)\DZED\Dragonframe\Dragonframe.exe" "%s"' % path)
 
 
 def launch_xsheet(menu, kill=False, texteditor=False):
@@ -303,6 +201,8 @@ def apply_audio(menu):
 
 def _create_take_action(menu):
 	"""Called from ShotMenu"""
+	import qshot.actions.open_dir_2021 as opdir
+
 	is_shot = menu.first.sourcedata['entity_type']=='Shot' # not Cut or something - CutPage hack 38292
 	if menu.first.sourcedata['entity_type']=='Slate':
 		return
@@ -319,11 +219,11 @@ def _create_take_action(menu):
 	from qshot.sm import _GRINI_MOVIES
 	if menu.first.sourcedata['projectname'] in _GRINI_MOVIES:
 		qth.makeAction(menu, 'Open Dragon Project Folder',
-						lambda *x: open_slatefolder(menu),
+						lambda *x: opdir.open_slatefolder(menu),
 						qicons.apps.dragon_framefolder_16)
 	else:
 		qth.makeAction(menu, 'Open Slate Folder',
-						lambda *x: open_slatefolder(menu),
+						lambda *x: opdir.open_slatefolder(menu),
 						qicons.apps.dragon_framefolder_16)
 
 	ac, _ = opendir_actions_2021.makeVersionFolderActions(menu, versions, imseqOnly=True)
@@ -341,8 +241,8 @@ def _create_take_action(menu):
 		qth.makeAction(menu, 'Create Slate', createSlate,
 					   qicons.film.camera_negative)
 
-
-		#solan_search_for_comp_versions(menu)
+		# Older SM stuff
+		"""
 		if menu.first.sourcedata['projectname']!=qshot.KARDEMOMMEBY:
 			dragonMenu = QtGui.QMenu(menu)
 			dragonMenu.setTitle("Dragonframe")
@@ -369,7 +269,7 @@ def _create_take_action(menu):
 
 			import qshot.sm.nuke.nuke_sm_actions as nukeactions
 			nukeactions.buildMenu(menu, menu.first.sourcedata)
-
+		"""
 	menu.addSeparator()
 
 def errorMessage(parent, error):

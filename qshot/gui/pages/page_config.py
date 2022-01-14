@@ -1,5 +1,6 @@
 import types
 import qshot
+from qshot import constants as c
 import qshot.config
 
 _projects_with_takes = [
@@ -9,11 +10,13 @@ _projects_with_takes = [
 
 has_sidebar = 'Task Shot Asset Cut Movie Note Playlist Project Take Version Sequence Element'.split(' ')
 
-has_subtabs = ('Task Shot Asset Assetfile Computer Movie Note Playlist Slate Render User'
-			   ' Project PublishFile Sequence Task Version SmUnitSetup SmLightSetup Element').split(' ')
+has_subtabs = ('Task Shot Asset Assetfile Computer Movie Note Playlist Slate Render User' +\
+			   ' Project PublishFile Sequence Task Version SmUnitSetup SmLightSetup Element ' +\
+			   c.PLAYLIST_PAGETYPE).split(' ')
 
 has_notes = ['Asset', 'Sequence', 'Shot', 'Take', 'Version',
-			 'Task', 'Note', 'Assetfile', 'Slate', 'Render', 'Element']
+			 'Task', 'Note', 'Assetfile', 'Slate', 'Render',
+			 c.PLAYLIST_PAGETYPE, 'Element']
 
 auto_load = ('Asset Computer Config Note Project PublishEvent Candidate'
 			 ' PublishFile Render Sequence Task User'
@@ -23,11 +26,11 @@ show_all_when_no_filters = ('Asset Computer SmUnitSetup SmLightSetup Element'
 page_without_filters = ['Sequence']
 
 
-has_movie       = ['Movie', 'Cut', 'Task']
+has_movie       = ['Movie', 'Cut', 'Task', c.PLAYLIST_PAGETYPE]
 has_text_search = ['Project', 'Asset', 'Shot', 'Task', 'Note', 'Version', 'Slate']
 has_add_entity  = ['Shot', 'User','Asset','Sequence','Take', 'Task']
 has_edit_entity = ['Take']
-has_open_dir    = ['Asset','Sequence','Take','Shot','Version', 'Slate']
+has_open_dir    = ['Asset', 'Sequence', 'Take', 'Shot', 'Version', 'Slate', c.PLAYLIST_PAGETYPE]
 has_tabs        = ['Shot']
 has_retire      = ['Asset', 'Shot', 'Version', 'Task', 'Take', 'TaskWork', 'Sequence']
 ##if _USERNAME in ('jo', 'carl', 'arnfinn', 'martin.a', 'sylvia'):
@@ -61,24 +64,26 @@ grid_thumbnailRatio = {
 }
 
 subtabs_explorer = ('Project', 'Asset', 'Sequence',  'Shot', 'Task', 'Take',
-					'Movie', 'Version', 'Slate', 'Assetfile', 'Render', 'Element')
+					'Movie', 'Version', 'Slate', 'Assetfile', 'Render',
+					c.PLAYLIST_PAGETYPE, 'Element')
 subtabs_versions = ('Shot', 'Task', 'Take', 'Movie')
 subtabs_gallery  = ('Project', 'Asset', 'Sequence', 'Task', 'Shot', 'Assetfile',
-					'Slate', 'SmUnitSetup', 'SmLightSetup', 'Element')
+					'Slate', 'SmUnitSetup', 'SmLightSetup')
 subtabs_tasks    = ('Asset','Shot', 'Take', 'Version', 'Movie', 'Assetfile',
-					'Task', 'Sequence', 'User', 'Element')
-subtabs_linked_asset_shot = ('Asset', 'Shot', 'Element')
+					'Task', 'Sequence', 'User', c.PLAYLIST_PAGETYPE, 'Element')
+subtabs_linked_asset_shot = ('Asset', 'Shot')
 subtabs_info     = ('Shot', 'Asset', 'Sequence', 'Version', 'Task',
-					'Movie', 'Slate', 'TaskWork', 'Element')
+					'Movie', 'Slate', 'TaskWork', c.PLAYLIST_PAGETYPE, 'Element')
 if qshot.USERNAME in qshot.config._GDPR:
 	subtabs_work     = ('Asset', 'Sequence', 'User', 'Task')
 else:
 	subtabs_work = []
 
 
-CONFIGS = {_k: _v for _k, _v in globals().items()
-		   if not _k.startswith('_')
-		   and not isinstance(_v, types.ModuleType)}
+CONFIGS = {}
+for _k, _v in globals().items():
+	if not _k.startswith('_') and not isinstance(_v, types.ModuleType):
+		CONFIGS[_k] = _v
 CONFIGS['HAS_NOTES'] = has_notes
 
 

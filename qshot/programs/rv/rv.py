@@ -29,21 +29,22 @@ RV_DEFAULTS = {
 }
 
 
-
+"""
 def resolve_version_paths(version, playback_format='proxy'):
 	if playback_format=='fullres':
 		if 'path_fullres' not in version: # breakppoint 2015-11-16
 			# resolve paths and add to each version entry
 			import qshot.entities.version.model as versionmodel
-			version['path_fullres'] = versionmodel.pathXX_deprecated(version, True) # breakpoint 2018-04-23
+			version['path_fullres'] = versionmodel.path-XX_deprecated(version, True) # breakpoint 2018-04-23
 		version['source_path'] = version['path_fullres']
 	elif playback_format=='proxy':
 		if 'path_proxy' not in version:
 			# resolve paths and add to each version entry
 			import qshot.entities.version.model as versionmodel
-			version['path_proxy'] = versionmodel.pathXX_deprecated(version, False) # breakpoint 2018-04-23
+			version['path_proxy'] = versionmodel.path-XX_deprecated(version, False) # breakpoint 2018-04-23
 		version['source_path'] = version['path_proxy']
 	return version
+"""
 IMSEQ_UNC = False
 RVPUSH_TAG = str(randint(1000, 9999))
 

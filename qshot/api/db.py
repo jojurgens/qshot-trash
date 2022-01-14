@@ -214,7 +214,6 @@ def execute_query(statement,
 	# todo: Do we need to support precommit with existing connections?
 	# todo: Passing connection not working, we dont get cursor
 	# test with c:\qvisten_pipeline\qshit-dev\qshot\sql\_maintenance\maintenance_2_6_x.py
-	reuse_connection = connection is not None
 	def EXECUTE(cursor, x):
 		tm = time.time()
 		if _dbconfig.sqlite:
@@ -260,7 +259,7 @@ def execute_query(statement,
 	operation = _get_operation(statement, _kdowbfpo2bfol)
 
 	tm = time.time()
-	if not _dbconfig.sqlite:# and not reuse_connection:
+	if not _dbconfig.sqlite:
 		cursor = EXECUTE(cursor, "SET NAMES 'utf8'")
 
 	timing['start'] = time.time() - tm

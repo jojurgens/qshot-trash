@@ -14,12 +14,99 @@ if not os.path.exists(IMAGEMAGICK):
 	IMAGEMAGICK = env.getenv('IMAGEMAGICK')
 IMAGEMAGICK = IMAGEMAGICK+'/'
 
+OIOTOOL = r'S:\pipeline\programfiles\openImageIO\lib64\oiiotool.exe'
 
-if thumb_config:
-	try:
-		from  PIL import Image, ImageEnhance
-	except:
-		pass # still debugging this, so doesnt matter
+try:
+	import PIL as pil
+except:
+	pil = None
+
+class ImageInfo(object):
+	_timing = {
+		'pil':      {'count': 0, 'average': 0, 'times': []},
+		'immagick': {'count': 0, 'average': 0, 'times': []},
+		'oiiotool': {'count': 0, 'average': 0, 'times': []},
+	}
+	def _timeit(what):
+		def decorator(func):
+			def wrapper(slf):
+				tm = time.time()
+				info = func(slf)
+				tm = time.time()-tm
+
+				tmdata = slf._timing[what]
+				tmdata['count'] += 1
+				tmdata['times'].append(tm)
+				tmdata['average'] = sum(tmdata['times']) / tmdata['count']
+
+				return info
+			return wrapper
+		return decorator
+
+
+	def __init__(self, path):
+		self.path = path
+		self.width = self.height = self.deep = self.data = None
+		if path.ext2=='exr':
+			self.oiiotool()
+		else:
+			if pil:
+				self.pil()
+			else:
+				self.immagick()
+
+	@_timeit('oiiotool')
+	def oiiotool(self):
+		info = exr_info(self.path)
+		self.width, self.height = info.pop('width'), info.pop('height')
+		self.deep = info.pop('deep')
+		self.data = info
+		return self
+
+	@_timeit('pil')
+	def pil(self):
+		im = pil.Image.open(self.path)
+		self.width, self.height = im._size
+		return self
+
+	@_timeit('immagick')
+	def immagick(self):
+		info = identify(self.path)
+		self.width, self.height = info.pop('width'), info.pop('height')
+		self.data = {}
+		return self
+
+
+def exr_info(path):
+	cmd = '%s --info "%s"' % (OIOTOOL, path)
+	process = subprocess.Popen(cmd, shell=False,
+	                           stdin = subprocess.PIPE,
+	                           stdout=subprocess.PIPE,
+	                           stderr=subprocess.PIPE,
+	                           creationflags=0x08000000)
+	stdout, stderr = process.communicate()
+	if not stdout:
+		if 'OpenImageIO could not open' in stderr:
+			raise IOError(stderr)
+		else:
+			raise Exception(stderr)
+
+	# 930 x  390, 6 channel, deep float/float/float/half/float/float openexr
+	# 930 x  390, 3 channel, uint8 jpeg
+
+	text = stdout.split(' : ')[1].strip().replace('  ', ' ')
+	data = {
+		'width':    int(text.split(' ')[0]),                 # 123 x 456
+		'height':   int(text.split(' ')[2].split(',')[0]),   # 123 x 456
+		'channels': int(text.split(',')[1].strip().split(' ')[0]), # 6 channel, 3 channel
+		'format':   text.split(',')[-1].strip(),
+		'deep':     ' deep ' in text
+	}
+	return data
+
+##if __name__=='__main__':
+##	oiiotool(r"N:\heltsuper\feature\output\render\q012.0\shots\q012.0_s013.0\main-v008\q012.0_s013.0-main-v008.beauty.13001.exr")
+##	oiiotool(r"N:\heltsuper\feature\output\render\q012.0\shots\q012.0_s013.0\main-v008\q012.0_s013.0-main-v008.13001.exr")
 
 def identify(img, errors='strict'):
 	'''http://www.imagemagick.org/script/identify.php'''
@@ -136,15 +223,15 @@ def convert(source, dest, define='', resize=None, flagstring='',  prnt=False,
 		size = (320, 320)
 		tm = time.time()
 
-##		#enhancer = ImageEnhance.Sharpness(im)
+##		#enhancer = pil.ImageEnhance.Sharpness(im)
 ##		#img2 = enhancer.enhance(1.7)
 ##		im.save(dest)
 		# https://github.com/charlesthk/python-resize-image/blob/master/resizeimage/resizeimage.py
-		image = Image.open(source)
+		image = pil.Image.open(source)
 		img_format = 'png'
 		img = image.copy()
-		img.thumbnail((size[0], size[1]), Image.LANCZOS)
-		background = Image.new('RGBA', (size[0], size[1]), (255, 255, 255, 0))
+		img.thumbnail((size[0], size[1]), pil.Image.LANCZOS)
+		background = pil.Image.new('RGBA', (size[0], size[1]), (255, 255, 255, 0))
 		img_position = (
 			int(math.ceil((size[0] - img.size[0]) / 2)),
 			int(math.ceil((size[1] - img.size[1]) / 2))
@@ -219,8 +306,8 @@ def resize_contain(image, size):
 	"""
 	img_format = image.format
 	img = image.copy()
-	img.thumbnail((size[0], size[1]), Image.LANCZOS)
-	background = Image.new('RGBA', (size[0], size[1]), (255, 255, 255, 0))
+	img.thumbnail((size[0], size[1]), pil.Image.LANCZOS)
+	background = pil.Image.new('RGBA', (size[0], size[1]), (255, 255, 255, 0))
 	img_position = (
         int(math.ceil((size[0] - img.size[0]) / 2)),
         int(math.ceil((size[1] - img.size[1]) / 2))
@@ -247,7 +334,7 @@ def resize_width(image, size):
 	img = image.copy()
 	img_size = img.size
 	new_height = int(math.ceil((width / img_size[0]) * img_size[1]))
-	img.thumbnail((width, new_height), Image.LANCZOS)
+	img.thumbnail((width, new_height), pil.Image.LANCZOS)
 	img.format = img_format
 	return img
 
@@ -266,7 +353,7 @@ def resize_height(image, size):
 	img = image.copy()
 	img_size = img.size
 	new_width = int(math.ceil((height / img_size[1]) * img_size[0]))
-	img.thumbnail((new_width, height), Image.LANCZOS)
+	img.thumbnail((new_width, height), pil.Image.LANCZOS)
 	img.format = img_format
 	return img
 

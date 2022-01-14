@@ -484,7 +484,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 				('Ctrl+F',         self.focusFind, 'Set focus to Search Field. (Type Q, then a sequence number and hit tab or enter)'),
 				('Ctrl+O',         self.openDir, 'Open folder'),
 
-				('Ctrl+D',     dragnDropOptions, "Drag'n Drop Options"),
+			    ('Ctrl+D',         self.dragnDropOptions, "Drag'n Drop Options"),
 				('-','-','-'),
 				('Alt+A',          lambda: window.setPage('Asset'    , window.project), 'Go to Asset page'),
 				('Alt+Q',          lambda: window.setPage('Sequence' , window.project), 'Go to Sequence page'),

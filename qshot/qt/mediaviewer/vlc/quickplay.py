@@ -81,6 +81,8 @@ class PopupPlayer(QtGui.QMainWindow):
 
 		if entity['entity_type']=='Shot':
 			newest = entity['Version>newest']
+		elif entity['entity_type']=='PlayItem':
+			newest = entity['version']['newest']
 		else:
 			newest = entity['newest']
 

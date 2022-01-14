@@ -14,14 +14,14 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		qclock = gridConfig.get('showingInQClock', False)
 		self._columns_config = [
 			# code               name                 dtype       editable hidden/config
-			('id',               '',                  'id',       False,   {'hidden': True}),
-			('fm',               '',                  'id',       False,   {'hidden': True}),
-			('code',               '',                'str',      False,   {'hidden': True}),
-			('fm_project_name',   'Project',          'str',      False,   {'hidden': False}),
+			('id',               '',                  'id',       False,   True),
+			('fm',               '',                  'id',       False,   True),
+			('code',               '',                'str',      False,   True),
+			('fm_project_name',   'Project',          'str',      False,   False),
 			('fm_category_label', 'Category',         'str',      False,   {'hidden': qclock,
 																			'dataSetter': self.dataSetter_capitalize}),
 			('fm_activity_label', 'Activity',         'str',      False,   {'dataSetter': self.dataSetter_capitalize}),
-			('fm_username',       'User',             'str',      False,   {'hidden': qclock}),
+			('fm_username',       'User',             'str',      False,   qclock),
 			#('year',               '',                'int',      False,   True),
 			#('month',              '',                'int',      False,   True),
 			#('day',                '',                'int',      False,   True),
@@ -29,7 +29,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 																			'dataSetter': self.dataSetter_date}),
 			('hours',              '',                'float',    True,    {'singleClick': qclock, 'multiEdit':False}),
 			('comment',            '',                'str',      True,    {'singleClick': qclock, 'multiEdit':False}),
-			('status',             '',                'str',      False,   {'hidden': qclock}),
+			('status',             '',                'str',      False,   qclock),
 			('fm_project_id',      '',                'int',      False,   auditing),
 			('fm_employee_id',     '',                'int',      False,   auditing),
 			('fm_activity_id',     '',                'int',      False,   auditing),

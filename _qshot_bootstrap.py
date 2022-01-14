@@ -1,7 +1,7 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime, argparse as _argparse
 
-__version__ = '3.6.3-beta'
+__version__ = '3.7.0-beta'
 __detailed_version__ = __version__ # backwards compatibility hack
 __doc_version__ = '3.0-beta52a'
 
@@ -53,7 +53,7 @@ def global_argparse(groups='all', name='', experimental=False):##, skip_help_hac
 	      -loglevel {NAG,DEBUG,INFO,WARN}
 	      -coverage             Run with Coverage. Output is saved to main Qshot
 	    						folder unless -coverage_path is given. Note that this
-	    						must be implemented manually in each script tat wants
+	    						must be implemented manually in each script that wants
 	    						to use Coverage.
 
 	"""

@@ -112,8 +112,12 @@ def removeFromPlaylist(page, items):
 			retire_playitem(it)
 		page.reloadGridFromPage()
 
-def renamePlaylist(page, items):
-	playlist = Playlist.find_one(Playlist.id==items[0]['playlist_id'])
+def renamePlaylist(page):
+	slected = page.sidebar.boxes['sbrev_playlists'].content.selectedEntities()
+	if not slected:
+		QtGui.QMessageBox.warning(page.widget, 'Warny Warn', 'Nothing Selected')
+		return
+	playlist = Playlist.find_one(Playlist.id==slected[0]['id'])
 	text, ok = QtGui.QInputDialog.getText(page.widget, 'Rename Playlist',
 										'Enter name:', QtGui.QLineEdit.Normal,
 										playlist.code)
@@ -126,8 +130,12 @@ def renamePlaylist(page, items):
 		box.content.reload()
 		box.content.selectSequences([{'id': playlist.id, 'code': playlist.code}])
 
-def deletePlaylist(page, items):
-	playlist = Playlist.find_one(Playlist.id==items[0]['playlist_id'])
+def deletePlaylist(page):
+	slected = page.sidebar.boxes['sbrev_playlists'].content.selectedEntities()
+	if not slected:
+		QtGui.QMessageBox.warning(page.widget, 'Warny Warn', 'Nothing Selected')
+		return
+	playlist = Playlist.find_one(Playlist.id==slected[0]['id'])
 	reply = QtGui.QMessageBox.question(page.widget, 'Delete Playlist',
 									   "Are you sure you want to delete the playlist '<b>%s</b>'?" % playlist.code,
 									   QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
@@ -155,3 +163,17 @@ def reloadSidebar(page):
 	sb = page.sidebar
 	box = sb.sideBarWidget.boxes['sbrev_playlists']
 	box.content.reload()
+
+def createPlaylist(page):
+	from  datetime import datetime
+	from qshot.sql.model import Project, Playlist
+	project = Project.find_one(Project.id==page.project['id'])
+	playlist = Playlist(
+		code = datetime.now().strftime('%A, %b %d - %H:%M'),
+		project = project
+	)
+	playlist.add_to_session(True)
+	sb = page.sidebar
+	box = sb.sideBarWidget.boxes['sbrev_playlists']
+	box.content.reload()
+	box.content.selectSequences([playlist.id], blockSignals=False) # doesnt work

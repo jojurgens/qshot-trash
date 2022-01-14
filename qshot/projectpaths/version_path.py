@@ -12,7 +12,9 @@ def extract_path(version, fullres=False, movie=None,
 			 take_proxy ='1k',
 			 take_fullres = 'jpg',
 			 check_exists = False,
-			 compatibility = False):
+			 compatibility = False,
+			 insert_framenumber = False,
+			 get_editorial_movs = False):
 	"""Extract the full path to given version. This is done by combining
 	``path_base`` (usuallly a relative path) with either the project's root
 	folder, or the version's ``path_root value when it has been set.
@@ -48,12 +50,19 @@ def extract_path(version, fullres=False, movie=None,
 	else:
 		root = version['project']['path_root']
 
+	path = ''
 	if movie:
-		path = version['path_movie']
-		if not path:
-			# oh but for fucks sake
-			# 'editorial/qshot_import/animatic01/q120.0_animatic01_v001/q120.0_animatic01_v001_h264.%s'
-			path = version['path_base']
+		if version['path_movie']:
+			path = version['path_movie']
+		else:
+			# Sometimes the mov has been stored on path_base *tis was a bug for a wile in 2021)
+			if version['_filetypes'] == 'mov':
+				path = version['path_base']
+				if path.endswith('.%s'):
+					path = path % version['_filetypes']
+		if not path and get_editorial_movs:
+			# 2022 hack
+			path = movie_path(version, 'dnxhd')
 	else:
 		if not version['path_base']:
 			return (_Path(''), '') if splitroot else _Path('')
@@ -124,11 +133,14 @@ def extract_path(version, fullres=False, movie=None,
 			name = '_'.join(path.parent.name.split('_')[:-1])
 			hq_path = _Path(path.up(2), name+'_feed/hq/', path.name)
 			if check_exists:
+				from qshot import RAISE_HELL
+				RAISE_HELL('DEPRECATED ARG: check_exists')
 				if hq_path.parent.exists():
 					result = hq_path
 			else:
 				result = hq_path
-
+	if insert_framenumber and '%0' in result:
+		result = result % version['source_in']
 	return (_Path(root), result) if splitroot else _Path(root, result)
 
 get_path = extract_path

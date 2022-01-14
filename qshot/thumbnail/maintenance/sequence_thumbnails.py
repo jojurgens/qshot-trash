@@ -27,6 +27,8 @@ def update_thumbnails(projectname, overwrite=True):
 	seqs.fetch_shots()
 
 	for seq in seqs:
+		if not seq.shots:
+			continue
 		if not seq._thumbnail:
 			print('Warning: No thumbnail has been set on %s' % seq)
 			continue

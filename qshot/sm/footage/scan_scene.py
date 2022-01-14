@@ -376,7 +376,7 @@ def _create_version(project, shot, TAKE, takedata, exposure_dir, step='shoot'):
 def very_cheap_exposure_hack(db_versions):
 	changed = False
 	for v in db_versions:
-		frame = v.pathXX()
+		frame = v._path2022()
 		if '%jpg' in frame:
 			print("%jpg in frame 2020-09")
 			frame = frame.replace('%jpg', 'jpg')

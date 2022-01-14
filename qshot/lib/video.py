@@ -105,11 +105,12 @@ class MediaInfo(sdict):
 
 		#if 'codec_id' in rekeyed:
 		rekeyed['codec_name'] = rekeyed.get('codec_id')
-		if rekeyed['codec_name']=='avc1':
+		if rekeyed.get('codec_id_hint', '').startswith('DNx'):
+			rekeyed['codec_name'] = rekeyed['codec_id_hint']
+		elif rekeyed['codec_name'] in ('avc1', 'sowt'):
 			rekeyed['codec_name'] = 'h264'
 		elif info.get('Format')=='MPEG-4':
 			rekeyed['codec_name']='MPEG-4'
-
 
 		for k in ('height', 'width'):
 			if k in rekeyed:

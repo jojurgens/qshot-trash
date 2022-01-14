@@ -22,6 +22,7 @@ _PREFSLOG = loggers.getLogger('qshot.PREFS.sidebar_box')
 class Box2(q.QFrame):
 	signal_box_changed_2015 = QtCore.Signal(object)
 	signal_boxChanged_2018 = QtCore.Signal()
+	signal_command_from_box = QtCore.Signal(str, dict)
 	_boxType = None
 
 	def __init__(self, parent, boxObjectName, config_page,

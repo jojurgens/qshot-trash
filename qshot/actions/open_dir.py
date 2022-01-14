@@ -13,17 +13,17 @@ def open_dir(app, window, page, entities, selected_task_step=''): # app/gui depe
 
 	entity_type = api.get_entity_type(entities)
 	if entity_type=='Version':
-		#qshot.RAISE_HELL('This is just soooo deprecated')
+		qshot.RAISE_HELL('This is just soooo deprecated')
 		# this gets used by version page's toolbar opendir.it should use something else
 		pass
 
 	paths = []
 
 	if entity_type in ('Shot', 'Version','Cut'):
-		from qshot.sm import _GRINI_MOVIES
+		"""
 		if entity_type == 'Shot' \
 	       and entities[0]['project']['technique'] == 'Stop Motion' \
-	       and entities[0]['project']['code'] in _GRINI_MOVIES:
+	       and entities[0]['project']['code'] in qshot.GRINIMOVIES:
 			import qshot.entities.take.page.take_actions as take_actions
 			take_actions.open_shot_folder(page.widget, page._pageSelectedEntities())
 			return
@@ -32,6 +32,7 @@ def open_dir(app, window, page, entities, selected_task_step=''): # app/gui depe
 			entities = [x['shot'] for x in page._pageSelectedEntities()]
 			take_actions.open_shot_folder(window, entities)
 			return
+		"""
 		missing = []
 
 		def callback(missing, entity_type, entity, projectpaths, path, result):
