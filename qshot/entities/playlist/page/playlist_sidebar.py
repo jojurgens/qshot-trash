@@ -5,31 +5,22 @@ from qshot import loggers
 import qshot
 from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt
-import qshot.config.tasks as config_tasks
+import qshot.qt.qtwidgets2 as qtw
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 
 class SideBar(sidebar.SideBar):
-	page_type = 'VaginaMonokkel' # do we need this?
+	page_type = 'VaginaMonokkel'
 	_log = loggers.getLogger('qshot.SIDEBAR.SideBar(PlayItem)')
 
 	def _boxConfig2018(self):
 		bx18 = qshot.odict()
 
+		bx18['editPlayLists'] = {'boxClass': EditPlaylistBox,
+							   'boxTitle': 'Edit/Create'}
 		bx18[c.sbrev_playlists] = {'boxClass': Box_PlayLists,
 		                           'boxTitle': 'PlayLists'}
-
-		#statuses = config_tasks.get_statuses('Version', self.config_page['projectname'])
-		#statuses = [(st.name, st.icon) for st in statuses]
-		#self._boxConfig2018
-		#bx18[c.sbrev_status] = {
-		#    'boxClass': StatusBox,
-		#    'boxCode': c.sbrev_status,
-		#    'boxTitle': 'Status',
-		#    'values': statuses,
-		#    'boxSuper': 'ListFilterBox'
-		#}
 		self.setBoxDefaults(bx18)
 		return bx18
 
@@ -57,42 +48,6 @@ class SideBar(sidebar.SideBar):
 		return {}
 
 
-class StatusBox(sidebar_box2.ListFilterBox):
-
-	def buildBox(self):
-		super(StatusBox, self).buildBox()
-		self.hidePurgedCheckbox = QtGui.QCheckBox('Hide purge/omit')
-		self.mainLayout.addWidget(self.hidePurgedCheckbox)
-		self.hidePurgedCheckbox.clicked.connect(
-		    lambda *x: self.signal_box_changed_2015.emit())
-
-	def getCondition(self, caller='?', ignore=None, returnEmpty=False):
-		statuses = [config_tasks.STATUSES.get(x.text()).code \
-			        for x in self.listWidget.selectedItems()]
-		if statuses:
-			#23796 OMT OMIT
-			for i, st in enumerate(statuses):
-				if st == 'Omit':
-					statuses[i] = 'omt'
-			if statuses:
-				return ['status','is', statuses]
-			elif not statuses and hasattr(self, 'hidePurgedCheckbox')\
-			   and self.hidePurgedCheckbox.isChecked():
-				return ['status','is_not', ['purge','purged']]
-
-	def saveBoxSettings(self, caller=''): # version.Status
-		settings = {'hide_purged': self.hidePurgedCheckbox.isChecked()}
-		super(StatusBox, self).saveBoxSettings(caller='StatusBox.saveBoxSettings',
-		                                       settings=settings)
-	@qshot.swallow
-	def applyBoxSettings(self): # version.Status
-		super(StatusBox, self).applyBoxSettings()
-		qshot.RAISE_HELL('applyBoxSettings')
-		settings = self.boxSettings()
-		if 'hide_purged' in settings:
-			qth.setValue(self.hidePurgedCheckbox, settings['hide_purged'], True)
-
-
 class PlayListWidget(sidebar_seqlist.SeqListWidget):
 	sidebar_seqlist.SeqListWidget.fetchEntities # ide shortcut
 
@@ -117,3 +72,34 @@ class PlayListWidget(sidebar_seqlist.SeqListWidget):
 
 class Box_PlayLists(sidebar_seqlist.Box_SeqList):
 	listWidgetClass = PlayListWidget
+
+class EditPlaylistBox(sidebar_box2.Box2):
+
+	def buildBox(self):
+		with qtw.VBoxLayout(self) as self.mainLayout:
+			self.mainLayout.setContentsMargins(5, 10, 5, 10) # l t r b
+			self.setLayout(self.mainLayout)
+
+			qtw.PushButton(' Create PlayList ',
+							  ##styleSheet='QPushButton {\n	padding: 7px;\n	font-weight: bold;\n    background: #4479BA;\n    color:  white;\n    border: solid 1px #20538D;\n    border-radius: 4px;\n }\nQPushButton::hover {\n    background: orange;\n	color: black;\n }\nQPushButton::disabled {\n    background:  rgb(85,85,85);\n	color:  rgb(125,125,125);\n }',
+							  styleSheet = 'QPushButton {\n	padding: 7px;\n	font-weight: bold;\n    background: rgb(100,100,100);\n    color: #FFF;\n    border: solid 1px #20538D;\n    border-radius: 4px;\n }\nQPushButton::hover {\n    background: orange;\n	color: black;\n }\nQPushButton::checked {\n    background: red;\n	color: white;\n }\nQPushButton::disabled {\n    background:  rgb(85,85,85);\n	color:  rgb(125,125,125);\n }',
+							  clicked = lambda: self.signal_command_from_box.emit('createPlaylist', {}),
+							  )
+			with qtw.HBoxLayout():
+				qtw.PushButton(' Rename Playlist ',
+							   styleSheet = 'QPushButton {\n	padding: 7px;\n	font-weight: bold;\n    background: rgb(100,100,100);\n    color: #FFF;\n    border: solid 1px #20538D;\n    border-radius: 4px;\n }\nQPushButton::hover {\n    background: orange;\n	color: black;\n }\nQPushButton::checked {\n    background: red;\n	color: white;\n }\nQPushButton::disabled {\n    background:  rgb(85,85,85);\n	color:  rgb(125,125,125);\n }',
+							   clicked = lambda x: self.signal_command_from_box.emit('renamePlaylist', {}),
+							  )
+				qtw.PushButton(' Delete Playlist ',
+							  styleSheet = 'QPushButton {\n	padding: 7px;\n	font-weight: bold;\n    background: rgb(100,100,100);\n    color: #FFF;\n    border: solid 1px #20538D;\n    border-radius: 4px;\n }\nQPushButton::hover {\n    background: orange;\n	color: black;\n }\nQPushButton::checked {\n    background: red;\n	color: white;\n }\nQPushButton::disabled {\n    background:  rgb(85,85,85);\n	color:  rgb(125,125,125);\n }',
+							  clicked = lambda x: self.signal_command_from_box.emit('deletePlaylist', {}),
+							  )
+
+	def hasFilters(self):
+		return False
+
+	def getBoxFilters(self):
+		return {}
+
+	def getGuiValues(self):
+		return {}
