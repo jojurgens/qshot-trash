@@ -378,6 +378,9 @@ class EntityPage(object):
 		if self.sidebar:
 			self.sidebar.sidebar_filters_changed.connect(
 			    lambda: self._on_sidebar_filters_changed())
+			if hasattr(self.sidebar, 'signal_from_sidebar'):
+				self.sidebar.signal_from_sidebar.connect(
+					lambda *x: self._command_delegator(*x))
 
 		self.pageGrid.views.gridView.receivedDropShit.connect(self.receivedDrop)
 		self.pageGrid.views.boxView.receivedDropShit.connect(self.receivedDrop)

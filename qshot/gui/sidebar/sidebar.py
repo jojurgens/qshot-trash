@@ -22,6 +22,7 @@ class SideBarGui(_SideBarGui_base):
 	showClearButton = True
 
 	sidebar_filters_changed = QtCore.pyqtSignal()
+	signal_from_sidebar = QtCore.Signal(str, dict)
 
 	@property
 	def app18(self):
@@ -479,6 +480,10 @@ class SideBar(object):
 				    lambda b=box: b.clearSelection(blockSignals=False))
 			else:
 				print('Missing accordion: %s' % code)
+
+			if hasattr(box, 'signal_command_from_box'):
+				box.signal_command_from_box.connect(
+					lambda *x: self.gui.signal_from_sidebar.emit(*x))
 
 		self.SEARCH_FIELD_UGLY_HACK.funkyTextEditDone.connect(
 	                            lambda x: self._onSidebarTextSearch())
