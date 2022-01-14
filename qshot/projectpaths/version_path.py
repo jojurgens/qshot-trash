@@ -13,7 +13,8 @@ def extract_path(version, fullres=False, movie=None,
 			 take_fullres = 'jpg',
 			 check_exists = False,
 			 compatibility = False,
-			 insert_framenumber = False):
+			 insert_framenumber = False,
+			 get_editorial_movs = False):
 	"""Extract the full path to given version. This is done by combining
 	``path_base`` (usuallly a relative path) with either the project's root
 	folder, or the version's ``path_root value when it has been set.
@@ -47,8 +48,19 @@ def extract_path(version, fullres=False, movie=None,
 	else:
 		root = version['project']['path_root']
 
+	path = ''
 	if movie:
-		path = version['path_movie']
+		if version['path_movie']:
+			path = version['path_movie']
+		else:
+			# Sometimes the mov has been stored on path_base *tis was a bug for a wile in 2021)
+			if version['_filetypes'] == 'mov':
+				path = version['path_base']
+				if path.endswith('.%s'):
+					path = path % version['_filetypes']
+		if not path and get_editorial_movs:
+			# 2022 hack
+			path = movie_path(version, 'dnxhd')
 	else:
 		if not version['path_base']:
 			return (_Path(''), '') if splitroot else _Path('')
@@ -131,12 +143,12 @@ def extract_path(version, fullres=False, movie=None,
 
 get_path = extract_path
 
-def movie_path(version, subdir=''):
+def movie_path(version, subdir='dnxhd'):
 	"""Returns a movie path according to the default path template for given version"""
 	path = ('{projectdir}/movies/shots/{step}/{seqname}/{subdir}/{version}.mov'
 			).format(projectdir = version['project']['path_root'],
 					 step = version['step'],
-					 seqname = version['seqname'],
+					 seqname = version.get('seqname', version['code'].split('_')[0]),
 					 subdir = subdir,
 					 version = version['code'])
 	return _Path(path)
