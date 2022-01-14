@@ -116,12 +116,16 @@ class QshotApp(qshot.core.Application):
 		if not entities:
 			self.gui.show_warning('Nothing selected.')
 			return
-		import qshot.actions.open_dir as ac
-		ac.open_dir(app = self,
-	                window = self.window,
-	                page = self.window.currentPage(),
-	                entities = entities,
-		            selected_task_step = selected_task_step)
+		if entities[0]['entity_type']=='Version':
+			import qshot.actions.open_dir_2021 as ac
+			ac.open_dir_2021(entities)
+		else:
+			import qshot.actions.open_dir as ac
+			ac.open_dir(app = self,
+						window = self.window,
+						page = self.window.currentPage(),
+						entities = entities,
+						selected_task_step = selected_task_step)
 
 
 class Gui(qshot.core.Gui):

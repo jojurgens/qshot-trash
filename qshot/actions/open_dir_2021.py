@@ -7,8 +7,14 @@ import warnings
 
 import qshot
 from qshot import api, Path, _entity_hash, constants as c
+from qshot.qt import QtGui, QtCore, Qt
+import qshot.icons2 as qicons
 import qshot.projectpaths.assetpath2 as ap2
 import qshot.projectpaths.fix_paths as fixpt
+import qshot.projectpaths.version_path as vp
+
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
 
 qshot.constants.actions.openDir
 
@@ -26,47 +32,21 @@ def handle_error(text, title, exception_class=None, callback=None):
 		exception_class = exception_class or Exception
 		raise exception_class(text)
 
-def open_dir_2021(entities, selected_task_step='', movie=False):
-	# Not in use We're only using OpenVersionFoldersAction from version menu now
-	# Everythubg else is using ugly old open_dir.py stuff
+def open_dir_2021(entities, movie=False):
+	# This is the nice new one. Everything else is using ugly old open_dir.py stuff
 	if not entities:
 		handle_warning('No entities specified')
 		return
 
-	entity_type = api.get_entity_type(entities)
-	paths, missing = [], []
-
-	for e in entities:
-		path, isdir, exists = get_versionpath(e, movie=movie, check_exists=False)
-		if not exists:
-			missing.append(path)
-		elif isdir:
+	paths = [_get_versionpath(e, movie=movie) for e in entities]
+	#if len(paths) etc
+	for path, isdir in paths[:25]:
+		if isdir:
+			LOG.info('Open %s' % path)
 			path.startfile()
 		else:
+			LOG.info('Show %s' % path)
 			path.selectfile()
-
-
-def get_versionpath(version, movie=False, check_exists=False):
-	projectdir = version['project']['path_root']
-	path, isdir, exists = '', None, None
-	if movie:
-		if version['path_movie']:
-			path = fixpt.join_projectdir(projectdir, version['path_movie'])
-			isdir = False
-	else:
-		if version['path_base']:
-			path = fixpt.join_projectdir(projectdir, version['path_base'])
-			path = path.parent
-			isdir = True
-		else:
-			return '', None, False
-	if check_exists:
-		exists = path.exists()
-	return path, isdir, None
-
-
-from qshot.qt import QtGui, QtCore, Qt
-import qshot.icons2 as qicons
 
 class OpenVersionFoldersAction(QtGui.QAction):
 	# Experiment with using actual Qt QActions directly
@@ -79,22 +59,21 @@ class OpenVersionFoldersAction(QtGui.QAction):
 		elif movie:
 			self.setIcon(qicons.folders.folder_mov.QIcon)
 		else:
-			## qicons.actions.nounproject_folder_open.QIcon
 			self.setIcon(qicons.folders.folder_imseq.QIcon)
 
 		self.setText(label)
 		self.triggered.connect(self.execute)
-		self._paths = [get_versionpath(v, movie, False) for v in versions]
+		self._paths = [_get_versionpath(v, movie) for v in versions]
 
 		if versions:
-			self._thread = _CheckVersionExists(self, self._paths)
+			self._thread = _CheckVersionExists(self, self._paths[:])
 			self._thread.missing.connect(self.pathsMissing)
 			self._thread.start()
 		else:
 			self.setDisabled(True)
 
 	def execute(self, dryRun=False):
-		for path, isdir, xx in self._paths:
+		for path, isdir in self._paths:
 			if isdir:
 				path.startfile()
 			else:
@@ -122,10 +101,10 @@ class _CheckVersionExists(QtCore.QThread):
 
 	def start(self):
 		missing = []
-		for path, x, xx in self._paths:
+		for path, isdir in self._paths:
 			if not path:
 				missing.append('x')
-			elif not path.exists():
+			elif not path.parent.exists():
 				missing.append(path)
 		if missing:
 			self.missing.emit(missing)
@@ -139,7 +118,6 @@ def makeVersionFolderActions(menu, entities, imseqOnly=False):
 	else:
 		versions = entities
 
-	from qshot.actions.open_dir_2021 import OpenVersionFoldersAction
 	ac1 = OpenVersionFoldersAction(menu, "Current Version - Image Sequence",
 										versions)
 	menu.addAction(ac1)
@@ -153,23 +131,112 @@ def makeVersionFolderActions(menu, entities, imseqOnly=False):
 		ac2 = None
 	return ac1, ac2
 
+def _get_versionpath(version, movie=False):
+	path = vp.extract_path(version, movie=movie, get_editorial_movs=True)
+	if path.ext2 in qshot.lib.qpath.FILETYPES_MOVIE:
+		return path, False
+	else:
+		return path.parent, True
+
+
+class open_slatefolder(qshot.Command):
+	_lazy = False
+	_extra_report_data = ['entity_info', 'takefolder']
+
+	def main(self):
+		self.paths = []
+		self.slates = self.get_slates()
+		self.warnings = []
+		self.result = []
+
+		for slate in self.slates:
+			paths = self.get_paths(slate)
+			if paths.scene_dir.exists():
+				self.result.append(paths.scene_dir)
+				paths.scene_dir.startfile()
+			else:
+				self.warnings.append(paths.scene_dir)
+		if self.warnings:
+			self.warning('Could not find %s' % ', '.join(self.warnings))
+
+	def get_slates(self):
+		if 'shots' in self.args:
+			shot = self.args['shots'][0]
+		else:
+			shot = self.parent.first.sourcedata
+		shot = api.resolve('Shot', shot)
+		slates = shot.slates
+		if slates:
+			return slates
+		return []
+
+	def get_paths(self, slate):
+		import qshot.sm.slatepaths
+		return qshot.sm.slatepaths.get_paths(slate)
 
 """
+class open_takefolder(qshot.Command): # deprecated on kardemomme
+	LOG.info('')
+	_extra_report_data = ['entity_info', 'takefolder']
 
+	def main(self):
+		self.paths = self.get_paths()
+		if self.paths is False:
+			return
+		if self.paths is None:
+			raise Exception('No paths')
 
+		ERRLOG = self.entity_info = self.parent._debug_info()
+		path = self.takefolder = self.paths['scene_dir'].replace('//','/')
 
-def _get_version_paths(versions, check_exists=False):
-	if not versions:
-		return []
-	import qshot.projectpaths.version_path as vpath
+		if not path.exists():
+			self.warning('Cannot find %s' % path)
+		else:
+			path.startfile()
 
-	paths = []
-	for v in versions:
-		filepath = vpath.extract_path(v)
-		if check_exists and not filepath.exists():
-			continue
-		paths.append(filepath)
-	parentdirs = list(set([p.parent for p in paths]))
-	return parentdirs
+	def get_paths(self):
+		if 'shots' in self.args:
+			entity = self.args['shots'][0]
+		else:
+			entity = self.parent.first.sourcedata
 
+		if entity['entity_type'] == 'Cut': # CutPage hack 38292
+			entity = entity['shot']
+
+		if entity['entity_type'] == 'Shot':
+			filters = [['shots>Shot.id', 'is', [entity['id']]],
+			           ['status', 'is_not', 'planned']]
+			takequery = api._fnd('Take', fancyfilters=filters)
+			#take = api._fnd('Shot', id=parent.first.sourcedata['id'], joinedload=['takes'])
+			if not takequery.records:
+				self.warning('This shot has no takes')
+				return False
+
+			take = takequery.data[0]
+		else:
+			take = entity
+
+		import qshot.sm.takepaths as dragpaths
+		paths = dragpaths.get_paths(**take)
+		paths = dragpaths.local_machine_hack(paths)
+		self.take, self.entity, self.filters, self.paths = take, entity, filters, paths
+		return paths
+
+class launch_dragonframe(open_takefolder):
+	LOG.info('')
+##	# equivalent action in take_menu
+##	def get_paths():
+##		take = menu.first.sourcedata
+##		import qshot.sm.takepaths as dragpaths
+##		return dragpaths.get_paths(**menu.first.sourcedata)
+
+	def main(self):
+		path = self.get_paths()['scene_dir'].replace('//','/')
+		if not path.exists():
+			QtGui.QMessageBox.warning(menu, 'Error',
+				                      'Cannot find %s'%path,
+				                      QtGui.QMessageBox.Ok)
+		else:
+			import subprocess
+			subprocess.Popen('"C:\Program Files (x86)\DZED\Dragonframe\Dragonframe.exe" "%s"' % path)
 """

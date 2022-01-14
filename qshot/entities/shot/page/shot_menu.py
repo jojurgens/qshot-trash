@@ -339,13 +339,13 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 
 			elif key=='takedir':
 				def open_takedir_command():
-					shot_actions.open_takefolder(self, shots=slected)
+					opdir.open_takefolder(self, shots=slected)
 				makeAction(self, name,
 				           callback = lambda: open_takedir_command(),
 				           icon = self._icons.get('takedir', self._icons['default']),)
 			elif key=='slatedir':
 				def open_slatedir_command():
-					shot_actions.open_slatefolder(self, shots=slected)
+					opdir.open_slatefolder(self, shots=slected)
 				makeAction(self, name,
 				           callback = lambda: open_slatedir_command(),
 				           icon = self._icons.get('takedir', self._icons['default']),)
