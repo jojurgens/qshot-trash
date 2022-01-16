@@ -249,11 +249,14 @@ def ap2_default_folders(parent_dir, step, assetname,
 
 	return sorted(folders)
 
-def default_files_so_fucking_deprecated(asset, steps=None, flatten=False):
+def default_files_so_fucking_deprecated(asset, steps=None,
+                                        flatten=False, serializable=False):
 	# FiMe> Do we actually need to pass whole asset here? Wouldnt root dir be enough?
 	# This function needs a rethink. How data is retirned is pretty unintuitive.
 	# I think it's only QLoad that uses this anyway
 	from qshot.config.tasks import get_steps
+	ordered_dict = dict if serializable else qshot.odict()
+	sorted_dict  = dict if serializable else qshot.sdict()
 	return_list = True
 	if isinstance(steps, basestring):
 		steps = [steps]
@@ -262,26 +265,32 @@ def default_files_so_fucking_deprecated(asset, steps=None, flatten=False):
 		steps = get_steps('Asset', asset['project']['code'])
 	##if safe:
 	##	assetname = util.str_safe(assetname)
-	paths = qshot.odict()
+	paths = {} if serializable else qshot.odict()
 	for step in steps:
 		if step in ('design', 'texture', 'sculpt'):
-			files = qshot.sdict(dev=[], publish={})
+			files = ordered_dict(dev=[], publish={})
 		else:
 			# def ap2_assetdir_from_entity(asset, step='', default_devfile=False,
             #                default_pubfile=False, db=True):
 
 			dev, pub = (assetpath_from_entity(asset, step, default_devfile=True),
 						assetpath_from_entity(asset, step, default_pubfile=True))
-			for f in (dev, pub):
-				f.step = str(step)
-				f._is_file = True
-				f._isdir = False
-			dev.is_master = True
-			dev.is_public = False
-			pub.is_master = False
-			pub.is_public = True
+			if serializable:
+				files = {
+				    'dev': str(dev), #[str(x) for x in dev],
+				    'pub': str(pub), #[str(x) for x in pub]
+				}
+			else:
+				for f in (dev, pub):
+					f.step = str(step)
+					f._is_file = True
+					f._isdir = False
+				dev.is_master = True
+				dev.is_public = False
+				pub.is_master = False
+				pub.is_public = True
 
-			files = qshot.sdict(dev = [dev], publish = [pub])
+				files = qshot.sdict(dev = [dev], publish = [pub])
 		paths[str(step)] = files
 
 	if flatten:
