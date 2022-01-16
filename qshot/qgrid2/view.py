@@ -326,23 +326,27 @@ class _DragDropMixin(QtCore.QObject):
 		entity_type = slected[0]['entity_type']
 		mimeData.setData('entity_type', entity_type)
 
-		if not (entity_type in ('Shot', 'Take', 'Version')
-		        and dragOptions['Shot']=='nukeReadNode'):
-			# Set text to entity code, so that we can drag drop into mails etc
-			# Note that if urls are added to the MimeData, that takes precedense
-			mimeData.setText(', '.join([x['code'] for x in slected]))
+		##if not (entity_type in ('Shot', 'Take', 'Version')
+		##        and dragOptions['Shot']=='nukeReadNode'):
+		##	# Set text to entity code, so that we can drag drop into mails etc
+		##	# Note that if urls are added to the MimeData, that takes precedense
+		##	mimeData.setText(', '.join([x['code'] for x in slected]))
 
 		# In addition to various Qshot data, we will add files (usually
 		# thumbnails or version frames) or Nuke ReadNodes
+		if entity_type=='Asset':
+			qshot_pyfile = self._getQshotDataText(slected)
+			mimeData.setUrls([QtCore.QUrl.fromLocalFile(qshot_pyfile)])
+
 		if entity_type in ('Shot', 'Take', 'Version'):
-			if dragOptions['Shot']=='nukeReadNode':
-				text = dnd._setupNukeDrag(entity_type, slected)
-				mimeData.setText(text)
-			else:
-				files = dnd._setupVersionDragFiles(entity_type, dragOptions['Shot'],
-				                                   slected)
-				if files:
-					mimeData.setUrls(map(QtCore.QUrl.fromLocalFile, files))
+			#if dragOptions['Shot']=='nukeReadNode':
+			#	text = dnd._setupNukeDrag(entity_type, slected)
+			#	mimeData.setText(text)
+			#else:
+			files = dnd._setupVersionDragFiles(entity_type, dragOptions['Shot'],
+											   slected)
+			if files:
+				mimeData.setUrls(map(QtCore.QUrl.fromLocalFile, files))
 
 		elif entity_type == 'Movie':
 			paths = [os.path.normpath(x['path_base']) for x in slected]
@@ -357,7 +361,15 @@ class _DragDropMixin(QtCore.QObject):
 		# Removed a lot of filthy hack code to drag'n drop assets into Maya.
 		# This has to be redone in a more professional way that works with QLoad.
 		# Last version of code in Git 8f115e27a94d6bc45e16c601bf7c7312a20edc3c
+
+##		# trying in a new way - drag drop qshot json data to Maya/Nuke:
+##		qshotJson = self._getQshotDataText(slected)
+##		mimeData.setText(qshotJson)
 		return mimeData, pixmap
+
+	def _getQshotDataText(self, slected):
+		import qshot.actions.drag_data as dr
+		return dr.getDragData(slected)
 
 	def _getDragImage(self, slected, indexAt):
 		QImage, QPainter, QRect, QColor = (QtGui.QImage, QtGui.QPainter,
