@@ -369,7 +369,7 @@ class _DragDropMixin(QtCore.QObject):
 
 	def _getQshotDataText(self, slected):
 		import qshot.actions.drag_data as dr
-		return dr.getDragData(slected)
+		return dr.getMayaDragData(slected)
 
 	def _getDragImage(self, slected, indexAt):
 		QImage, QPainter, QRect, QColor = (QtGui.QImage, QtGui.QPainter,

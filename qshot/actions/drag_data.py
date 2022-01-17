@@ -18,12 +18,56 @@ def onMayaDroppedPythonFile(objectUnderMouse):
 """
 
 def getMayaDragData(entities):
-	# I could be wrong, but it seems that Maya has no way of accessing
-	# custom data. For example, MExternalDropCallback.formats() shows
-	# ['qgrid_dragdrop/qshot_version', 'qgrid_dragdrop/dragSource'...]
-	# but there seems to be no way to access this. So we have to set the
-	# text value to json list of dragged entities
-	# https://help.autodesk.com/view/MAYAUL/2022/ENU/?guid=Maya_SDK_cpp_ref_class_m_external_drop_data_html
+	"""
+	Builds a Python file with data that can be drag and dropped into Maya.
+
+	The file contains the relevant entity data and paths to dev and published
+	versions of all standard Maya files. This file is eval'ed when the user
+	drops it on Maya's viewport. It calls this function with the Qshot data,
+	and the name of the object under the mouse cursor - if any.
+
+	The Python file that is dropped into maya looks someting like this (abbreviated)... ::
+
+
+        from qscripts.apps.maya import qload_commands
+
+        DATA = {'entities': [{'code': u'boyGenericA',
+                       'entity_type': 'Asset',
+                       'files': {'model': {'dev': 'N:/heltsuper/feature/asset/Char/boyGenericA/model/dev/boyGenericA_model.ma',
+                                           'pub': 'N:/heltsuper/feature/asset/Char/boyGenericA/model/boyGenericA_model.mb'},
+                                 'rig': {'dev': 'N:/heltsuper/feature/asset/Char/boyGenericA/rig/dev/boyGenericA_rig.ma',
+                                         'pub': 'N:/heltsuper/feature/asset/Char/boyGenericA/rig/boyGenericA_rig.mb'},
+								...},
+                       'id': 11060,
+                       'subtype': u'Extra',
+                       'type': u'Char'}],
+         'entity_type': 'Asset',
+         'ids': '11060',
+         'names': u'boyGenericA',
+         'project': {'code': u'heltsuper', 'entity_type': 'Project', 'id': 1007
+                     'path_root': u'N:/heltsuper/feature',
+                     'path_unc': u'//qfile02.qvisten.no/heltsuper/feature'},
+         'qshot_dragndrop': True,
+         'steps': [{'code': 'model',
+                    'icon': 'C:/qvisten_pipeline/QSHOT_DEPLOY-DEV/icons/qshot/step/model.png',
+                    'name': 'Model'},
+                   {'code': 'rig',
+                    'icon': 'C:/qvisten_pipeline/QSHOT_DEPLOY-DEV/icons/qshot/step/rig.png',
+                    'name': 'Rig'},
+					...
+					}
+
+        def onMayaDroppedPythonFile(objectUnderMouse):
+            qload_commands.handleDrop(DATA, objectUnderMouse)
+
+
+	"""
+	# I tried to do this by hooking into ``OpenMayaUI.MExternalDropCallback``,
+	# but that doesn't work well enough. It cannot get hold of custom MimeData,
+	# and when dragging text, the callback only gets called the moment the
+	# mouse cursor enters the viewPort, whereas we want the drop callback to
+	# be executed when the user releases the mouse button.
+
 	entity_data = []
 	for e in entities:
 		if e['entity_type']=='Asset':
