@@ -311,6 +311,10 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		               qicons.icons.colorwheel,
 					   tooltip = 'This doesnt work at all')
 
+		qth.makeAction(experimentsMenu, 'QtAwesome...',
+		               self.showQtAwesome)
+
+
 		qth.makeAction(experimentsMenu, 'Dayu Widgets...',
 		               self.showDayuWidgets,
 		               qicons.Icon(r"C:\qvisten_pipeline\qshot\vendor\dayu_widgets\dayu_widgets\static\avatar.png").QIcon)
@@ -396,12 +400,20 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		self._colorEditor.show()
 
 	def showDayuWidgets(self):
-		import qshot.qt.dayu_widgets
+		import dayu_widgets
+		examples_syspath = os.path.dirname(dayu_widgets.__file__)
+		if examples_syspath not in sys.path:
+			sys.path.append(examples_syspath)
 		from examples import demo
 		from dayu_widgets import dayu_theme
 		self.demoWidget = demo.MDemo(self.mainWindow.centralWidget())
 		dayu_theme.apply(self.demoWidget)
 		self.demoWidget.show()
+
+	def showQtAwesome(self):
+		from qshot.qt.qtawesome.icon_browser import IconBrowser
+		self._qtAwesome = IconBrowser(self.mainWindow)
+		self._qtAwesome.show()
 
 	def applyDayuStyle(self):
 		import qshot.qt.dayu_widgets

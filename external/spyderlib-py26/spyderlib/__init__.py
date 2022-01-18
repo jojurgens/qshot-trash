@@ -27,6 +27,10 @@ FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 OTHER DEALINGS IN THE SOFTWARE.
 """
 
+import qshot
+qshot.RAISE_HELL('Totally deprecated')
+qshot.report_message(level='warn', 'Stupid old SPyder package imported')
+
 __version__ = '2.2.4'
 __license__ = __doc__
 __project_url__ = 'http://code.google.com/p/spyderlib'

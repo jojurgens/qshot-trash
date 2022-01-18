@@ -22,6 +22,8 @@ def _maya_startup(maya_mel):
 	This is called from Maya's usersetup. We must pass the maya.mel module here,
 	to avoid confusion with qshot.maya. Can probably be fixed in a smarter way."""
 	# I think most of this is outdated - fixes to get PyQt to work in Maya2016 and older
+	from  qshot import RAISE_HELL
+	RAISE_HELL('_maya_startup')
 	import _qshot_bootstrap
 	for i, x in enumerate(sys.path):
 		if x in (r'C:\Python27\Lib\site-packages',

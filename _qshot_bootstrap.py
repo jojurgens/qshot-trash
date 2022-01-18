@@ -238,12 +238,15 @@ if deploy_config:
 	ICONS_DIR    = deploy_config.ICONS_DIR
 	DOCS_DIR     = deploy_config.DOCS_DIR
 	DOCS_API_DIR = deploy_config.DOCS_API_DIR
+	VENDOR_2022  = deploy_config.VENDOR
 else:
 	ICONS_DIR    = os.path.join(PACKAGE_ROOT, 'resources/icons').replace('\\', '/')
 	DOCS_DIR     = os.path.join(PACKAGE_ROOT, 'docs/').replace('\\', '/')
 	DOCS_API_DIR = os.path.join(DOCS_DIR, 'docs_api').replace('\\', '/')
+	VENDOR_2022  = r'C:\qvisten_pipeline\qshot\vendor'
 
 VENDOR_DIR   = os.path.normpath(os.path.join(PACKAGE_ROOT, 'external'))
+NEW_VENDOR_DIR= os.path.normpath(os.path.join(PACKAGE_ROOT, 'external'))
 _PACKAGES_DIR = os.path.normpath(os.path.join(PACKAGE_ROOT, 'packages'))
 EXTERNAL_C   = r'C:\qvisten_pipeline\python\py27-x64'
 EXTERNAL_S   = r'S:\pipeline\external\python\site-packages'
@@ -262,21 +265,24 @@ def set_sys_path():
 
 	syspath2 = [sys.path[0], PACKAGE_ROOT]
 
-	syspath2.append(VENDOR_DIR)   # ...qshot_deploy\qshot3-x\external
-	syspath2.append(EXTERNAL_C)   # C:\qvisten_pipeline\python\py27-x64
+	syspath2.append(VENDOR_2022)   # ...qshot_deploy\qshot3-x\external
+	syspath2.append(VENDOR_DIR)    # ...qshot_deploy\qshot3-x\external
+	syspath2.append(EXTERNAL_C)    # C:\qvisten_pipeline\python\py27-x64
 	syspath2.append(_PACKAGES_DIR) # ...qshot_deploy\qshot3-x\packages
 
-	if deploy_config:
-		# Add the Qshot specific versions of a few packages. These also exist
-		# under S:/pipeline/qscripts, but we use the shot deploy versions here
-		for pkg in ('qdebug', 'qtemplates', 'qpath'):
-			if not any([pkg in f for f in sys.path]):
-				syspath2.append(deploy_config.SYS_PATH[pkg])
-	else:
-		# Brutal hacking - figure out how to do this w studio.env later
-		syspath2.append(r'S:\pipeline\qscripts\qtemplates\qtemplates-dev')
-		syspath2.append(r'S:\pipeline\qscripts\qpath\qpath-dev')
-		syspath2.append(r'S:\pipeline\qscripts\qdebug\qdebug-dev')
+	if 'dev' not in __file__:
+		# Deprecating tis old piss
+		if deploy_config:
+			# Add the Qshot specific versions of a few packages. These also exist
+			# under S:/pipeline/qscripts, but we use the shot deploy versions here
+			for pkg in ('qdebug', 'qtemplates', 'qpath'):
+				if not any([pkg in f for f in sys.path]):
+					syspath2.append(deploy_config.SYS_PATH[pkg])
+		else:
+			# Brutal hacking - figure out how to do this w studio.env later
+			syspath2.append(r'S:\pipeline\qscripts\qtemplates\qtemplates-dev')
+			syspath2.append(r'S:\pipeline\qscripts\qpath\qpath-dev')
+			syspath2.append(r'S:\pipeline\qscripts\qdebug\qdebug-dev')
 
 	if not any(['/studio/studio' in p.replace('\\', '/') for p in sys.path]):
 		if HOSTNAME!='stasjon109':
