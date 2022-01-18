@@ -17,21 +17,26 @@ DRY_RUN = False
 if DRY_RUN:
 	m.Sequence.commit = None
 
-def assets_timeofday(projectname):
+def assets_timeofday(projectname_or_seqs=None):
 	no_events = qshot.sql.events.NO_EVENTS2
 	qshot.sql.events.NO_EVENTS2 = True
 
-	seqs = Sequence.find(Sequence.projectname==projectname, precommit=False)
+	if isinstance(projectname_or_seqs, basestring):
+		seqs = Sequence.find(Sequence.projectname==projectname_or_seqs,
+							 precommit=False)
+	else:
+		seqs = qshot.api.resolve('Sequence', projectname_or_seqs, precommit=False)
 	if not seqs:
 		return
 
 	updates = []
 	for seq in seqs:
 		prnt = []
+		# FixMe: query all shots with assets befor looping to make queries faster
 		shots = Shot.find(Shot.sequence_id==seq.id,
 						  joinedload=['assets'],
 						  precommit=False)
-		#print seq.code
+
 		chars, sets, tod = [], [], []
 		for s in shots:
 			chars.extend([ass.code for ass in s.assets if ass.type.lower()=='char'])
@@ -39,7 +44,9 @@ def assets_timeofday(projectname):
 			if s.time_of_day:
 				tod.append(s.time_of_day)
 
-		chars, sets, tod = ', '.join(sorted(set(chars))), ', '.join(sorted(set(sets))), ', '.join(sorted(set(tod)))
+		chars, sets, tod = (', '.join(sorted(set(chars))),
+							', '.join(sorted(set(sets))),
+							', '.join(sorted(set(tod))))
 		sets = sets[:880]
 
 		for column, new_value in [('char_names', chars),
@@ -56,12 +63,13 @@ def assets_timeofday(projectname):
 				print('%s: %s' % (column, new_value))
 			print( '-' * 80)
 
-	if not DRY_RUN:
+	if updates and not DRY_RUN:
 		for seq, column, current_value, new_value in updates:
 			seq[column] = new_value
 
 		seq.commit()
 	qshot.sql.events.NO_EVENTS2 = no_events
+	return updates
 
 def shotnames_shotlengths(projectname, commit=not DRY_RUN, events=False):
 	no_events = qshot.sql.events.NO_EVENTS2

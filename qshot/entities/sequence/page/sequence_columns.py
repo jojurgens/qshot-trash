@@ -24,14 +24,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('thumbnail',     '',   'filmstrip',   False,   {'hidden': False}),
 			('id',            '',          'id',   False,   {'hidden': True}),
 		    qshot.gui.columns.status.StatusColumn(width=20, gridConfig = gridConfig),
-
 			('code',          'Name',      'str',  True,   {'wordwrap': False}),
-
 			('title',         '',          'str',  True,   {}),
-			#('current_step',         '',          'str',  True,   {}),
-
 		    current_step.CurrentStepColumn(width=100, gridConfig=gridConfig),
-
 			('production_order','Priority',  'int',  True, {'cellDelegateClass': entity_columns.PriorityDelegate,
 		                                                  'visible': not SM}),
 			('sequence_type',   'Type',      'str',  True, {}),
@@ -41,15 +36,12 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('audio',          '',          'str',  True,  {'wordwrap': True, 'hidden': True}),
 			('seq_grouping',   '',          'str',  True,  {'hidden': True}),
 
-##			('asset_count',    '',          'int',  False, {'hidden': True}),
 			('shot_count',     '',          'int',  DEV, {}),
 		    entity_columns.NoteCountColumn('_note_count'),
 
 			('location',       '',         'str',      True   , {'wordwrap': True}),
-##		    ('int_ext',        'Int/Ext',  'str',      True   , {}),
 		    ('time_of_day',    '',         'str',      True   , {}),
-		    ('char_names',    ['Chars','Puppets'][SM],
-		                                   'str',      False  , {'hidden': 'solan2' not in projectname}),
+		    ('char_names',    'Chars',     'str',      False  , {}),
 
 			('description',   '',          'str',  True,   {'wordwrap': True,
 		                                                    'lineBreaks': True,
@@ -60,7 +52,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 	def getSettingsData(self):
 		settings = {
 		    'defaultColumnWidths': {' ': 0,
-		                            'asset_count': 50,
 		                            'char_names': 228,
 		                            'code': 68,
 		                            'cut_duration': 48,
@@ -68,7 +59,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                            'hack': 0,
 		                            'id': 31,
 		                            'location': 123,
-		                            'movie_date': 71,
 		                            'seconds': 36,
 		                            'shot_count': 49,
 		                            'status': 30,
@@ -100,63 +90,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			                                            width = 66,
 			                                            editable = False)
 			self._columns_config.insert(i+y, task_column)
-
-	def fistfuck(self):
-		qshot.RAISE_HELL('sldslkdlskd')
-		tooltips = {}
-		no_grouping = ['code', 'thumbnail','id','hack','path_ref','path_thumbnail','path_thumbnail_source',]
-		columns_width = {' ': 0,
-		                 'asset_count': 50,
-		                 'char_names': 228,
-		                 'code': 68,
-		                 'cut_duration': 48,
-		                 'description': 222,
-		                 'hack': 0,
-		                 'id': 31,
-		                 'location': 123,
-		                 'seconds': 36,
-		                 'shot_count': 49,
-		                 'status': 80,
-		                 'task:cleanup': 27,
-		                 'task:comp': 27,
-		                 'task:shoot': 27,
-		                 'task:vfx': 27,
-		                 'thumbnail': 50,
-		                 'time_of_day': 75,
-		                 'title': 173}
-		columns_hide = {}
-
-		self.columns = []
-		columnconfig = []
-		for entry in _columns_config:
-			if isinstance(entry, (list,tuple)):
-				code, name, datatype, editable, config = entry
-				config = config or {}
-
-				col = {
-					'code':     code,
-					'name':     code,
-					'grouping': code not in  no_grouping,
-					'nicename': name or self.get_nicename(code),
-					'datatype': datatype,
-					'editable': editable,
-					'hidden':   config.get('hidden', False),
-					'tooltip':  config.get('tooltip', tooltips.get(code, ''))
-				}
-				if config:
-					col.update(config)
-
-				if code in columns_width:
-					col['width'] = columns_width[code]
-
-				self.columns.append(col)
-			else:
-				if not isinstance(entry, qgrid_columns.Column):
-					raise TypeError(str(entry))
-				self.columns.append(entry)
-
-		self._add_auditing_columns()
-		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
 
 	def dataSetter_seconds(self, x, xx, colConfig, rowData):
 		# the seconds column is kind'a redundant, since we can just calculate based on cut_duration
