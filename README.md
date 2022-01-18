@@ -4,6 +4,22 @@ qshot
 Now with new and better bugs
 
 ##3.6.3
+* Fixed LinkedVersionButton
+* Cleaning seq stuf - thumbnails, columns
+* Sequnce.seconds bugfixes
+* 3.6.3-beta5 - fix QGrid int sorting
+* 3.6.3-beta4
+* Drag Drop assets to Maya
+* Get serializable assetpaths
+* entity_hash() - specify extra columns
+* PlayList fixes
+* PlayList: Cleanup sidebar & toolbar - move some buttons to sidebar - 'Add Shots' button
+* PlayList: Show version activities
+* Add command signals from box/sidebar
+* Cleanup opendir command - improve getting version path; moved open_takefolder(), open_slatefolder()
+* Version path mov fixes - check if mov is set on path_base, fallback to editorial movs; movie_path() defaults to dnxhd and gets seqname from shotname
+* PlayList notes; Fixed LinkedVersion button on shot page etc
+
 * Submit mov fixes - stuff works
 * Versions: Run mediainfo on new versions (scan_folders)
 * Versions: Run mediainfo on all versions (maintenance script)
