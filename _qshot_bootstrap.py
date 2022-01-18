@@ -3,7 +3,7 @@ import os, sys, socket, time, datetime, argparse as _argparse
 
 __version__ = '3.7.0-beta'
 __detailed_version__ = __version__ # backwards compatibility hack
-__doc_version__ = '3.0-beta52a'
+__doc_version__ = '3.6.3-beta6'
 
 __author__ = 'Jo Jurgens'
 __email__ = 'jo@qvisten.no'
@@ -201,6 +201,7 @@ DEV = False # USERNAME=='jo.jurgens' and 'dev' in __file__
 DEBUGMODE = USERNAME=='jo.jurgens' and 'dev' in __file__.lower()
 KARDEMOMME_FIXES = False
 CACHE_THUMBNAILS = False # kardemommehack because of Aaneruds idiotic 5g crap
+RELEASE_NOTES = 'https://qvisten.atlassian.net/wiki/spaces/QP/blog/2022/01/18/1680539649/Qshot+2022-01'
 
 # Used when saving qt settings. Only update this when the settings need to be cleared.
 # Not entirely sure if this is used, or if we just use __version__

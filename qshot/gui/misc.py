@@ -662,15 +662,18 @@ class Message(QtGui.QDialog):
 
 
 class HelpPage(QtGui.QWidget):
-	_url = ('file:///%s/intro.html' % _qshot_bootstrap.DOCS_DIR).replace('\\', '/')
+	urls = {
+		'Help': ('file:///%s/intro.html' % _qshot_bootstrap.DOCS_DIR).replace('\\', '/'),
+		'ReleaseNotes': _qshot_bootstrap.RELEASE_NOTES
+	}
 
-	def __init__(self, parent):
+	def __init__(self, parent, what):
 		super(HelpPage, self).__init__(parent)
-		LOG.debug(self._url)
+		LOG.debug(what)
 		assert parent is not None
 		self.config_page = {'auto_load': True} # hacky schmacky
-		self.page_type = 'Help'
-		self.setObjectName('HelpPage')
+		self.page_type = what
+		self.setObjectName(what+'Page')
 		if qshot.EXECUTABLE in ('nuke','houdini'):
 			return
 		import qshot.qt.QtWebKit as QtWebKit
@@ -680,7 +683,9 @@ class HelpPage(QtGui.QWidget):
 			self.webview = QtWebKit.QWebView(self)
 			layout.addWidget(self.webview)
 			#self.webview.settings().setAttribute(QWebSettings.PluginsEnabled, True);
-			self.webview.setUrl(QtCore.QUrl(self._url))
+			url = self.urls[what]
+			self.webview.setUrl(QtCore.QUrl(url))
+
 	def _onShow(self):
 		pass
 

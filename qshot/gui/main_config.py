@@ -159,9 +159,11 @@ class GuiConfig(object):
 		##	# such a goddamn hack
 		##	self._deleteOutdatedSettings(qsettings, settings)
 
-		##if settings.get('doc_version') != qshot.__doc_version__:
-		##	# Show docs on startup if they have been updated since last session
-		##	settings.pop('initial_page', None)
+		# When Release notes have been updated, show them the first 3 times Qshot is started
+		settings.setdefault('docs_shown', 0)
+		if settings.get('doc_version') != qshot.__doc_version__ or settings['docs_shown'] < 4:
+			settings['docs_shown'] += 1
+			settings['initial_page'] = 'ReleaseNotes'
 
 		if os.getenv('QSHOT_SQLITE'):
 			settings.pop('initial_page', None)
@@ -199,10 +201,6 @@ class GuiConfig(object):
 		except qshot.exc.FindOneError:
 			# If spanking new db, no project exists
 			settings['initial_project'] = None
-
-##		if os.getenv('QSHOT_SQLITE'):
-##			settings.pop('initial_project', None)
-##			settings.pop('initial_page', None)
 
 		_fix_string_bools(settings)
 		self.savedQsettings = settings
