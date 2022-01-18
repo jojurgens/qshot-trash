@@ -154,7 +154,6 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		self._log.debug('Execute ui file')
 
 		self.gui = header.Header(self, self.app)
-		self.gui.appCommand.connect(lambda *x: self.app.app_command(*x))
 		self.statusbar_contents = header.StatusBarContents(self, self.statusBar())
 		self.pageManager = qshot.gui.main_pages.PageManager(self.gui.centralwidget, self.app)
 		self.dialogManager = qshot.gui.main_pages.DialogManager(self)
@@ -772,6 +771,10 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 			qttests.runGalleryTest(self)
 		elif what=='_showPlayerPopup':
 			self._showPlayerPopup(**args)
+		elif what=='show_release_notes':
+			import webbrowser
+			webbrowser.open(_qshot_bootstrap.RELEASE_NOTES)
+			self.config_global.savedQsettings['release_notes_shown'] = True
 		else:
 			self.app.execute_command(what, args)
 

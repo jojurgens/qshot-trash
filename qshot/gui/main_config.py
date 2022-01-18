@@ -160,10 +160,9 @@ class GuiConfig(object):
 		##	self._deleteOutdatedSettings(qsettings, settings)
 
 		# When Release notes have been updated, show them the first 3 times Qshot is started
-		settings.setdefault('docs_shown', 0)
-		if settings.get('doc_version') != qshot.__doc_version__ or settings['docs_shown'] < 4:
-			settings['docs_shown'] += 1
-			settings['initial_page'] = 'ReleaseNotes'
+		settings.setdefault('release_notes_shown', True)
+		if settings.get('doc_version') != qshot.__doc_version__:
+			settings['release_notes_shown'] = False
 
 		if os.getenv('QSHOT_SQLITE'):
 			settings.pop('initial_page', None)

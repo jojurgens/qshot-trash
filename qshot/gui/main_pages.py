@@ -27,7 +27,7 @@ class PageManager(QtGui.QWidget):
 	    'standalone_pages': ('Help', 'Project', 'MyTasks', 'Tasks', 'ColumnSchema',
 	                         'User', 'Note', 'Ticket', 'Candidate', 'Computer',
 	                         'SmUnitSetup', 'SmLightSetup', 'TaskWork', 'Work',
-	                         'Qa_activities', 'Qa_hours', 'ReleaseNotes'),
+	                         'Qa_activities', 'Qa_hours'),
 	    #'Help': None,
 	    #'Project': None,
 	    #'MyTasks': None,
@@ -130,7 +130,7 @@ class PageManager(QtGui.QWidget):
 			                            select_initial_entity=select_initial_entity)
 			self.pages[etype][project['code']] = page
 
-		if etype in ('Help', 'ReleaseNotes'):
+		if etype=='Help':
 			self.stackedLayout.addWidget(page)
 			return page
 		else:
@@ -192,19 +192,16 @@ class PageManager(QtGui.QWidget):
 		self._connectSlots(page)
 
 		self.setCursor(Qt.ArrowCursor)
-
 	def addPage(self, entity_type, project=None, pageNumber=0, **kwargs):
 		import qshot
 		sqh.replace_sessions(caller='Pagemanager.addPage') # Reconnect before adding page in Qshot gui
 		tm = time.time()
 		self._log.debug('Build %s page' % entity_type)
-
 		if isinstance(project, basestring):
 			raise TypeError('project')
-
-		if entity_type in ('Help', 'ReleaseNotes'):
+		if entity_type=='Help':
 			import qshot.gui.misc
-			page = qshot.gui.misc.HelpPage(self, entity_type)
+			page = qshot.gui.misc.HelpPage(self)
 			self.pages['Help'] = page
 			return page
 
@@ -333,7 +330,7 @@ class PageManager(QtGui.QWidget):
 		self.stackedLayout.currentWidget().hide()
 		self.window().repaint()
 
-		if page_type in ('Help', 'ReleaseNotes'):
+		if page_type=='Help':
 			self.stackedLayout.setCurrentWidget(page)
 			if 'python' in qshot.EXECUTABLE:
 				headerWidget.setActive(True)

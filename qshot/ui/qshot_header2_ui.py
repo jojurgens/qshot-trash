@@ -77,7 +77,7 @@ class Ui_MainWindow(object):
 		self.logoButton.setText(_fromUtf8(""))
 
 		icon1 = QtGui.QIcon()
-		icon1.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/QSHOT_DEPLOY-DEV/qshot-3.5-source/icons/icons/qvisten/rulletrappen.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon1.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/QSHOT_DEPLOY-DEV/qshot/icons/icons/qvisten/rulletrappen.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.logoButton.setIcon(icon1)
 		self.logoButton.setIconSize(QtCore.QSize(48, 48))
 		self.logoButton.setFlat(True)
@@ -1309,7 +1309,7 @@ class Ui_MainWindow(object):
 "QPushButton:hover{color:orange;}"))
 
 		icon3 = QtGui.QIcon()
-		icon3.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/QSHOT_DEPLOY-DEV/qshot-3.5-source/icons/qshot/entities/User.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon3.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/QSHOT_DEPLOY-DEV/qshot/icons/qshot/entities/User.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.login_button.setIcon(icon3)
 		self.login_button.setIconSize(QtCore.QSize(14, 14))
 		self.login_button.setFlat(True)
@@ -1389,7 +1389,7 @@ class Ui_MainWindow(object):
 		self.subTopBar_scrollArea.setObjectName(_fromUtf8("subTopBar_scrollArea"))
 
 		self.subTopBar_widgetContents = QtGui.QWidget()
-		self.subTopBar_widgetContents.setGeometry(QtCore.QRect(0, 0, 1277, 24))
+		self.subTopBar_widgetContents.setGeometry(QtCore.QRect(0, 0, 1283, 24))
 		self.subTopBar_widgetContents.setObjectName(_fromUtf8("subTopBar_widgetContents"))
 
 		self.horizontalLayout_9 = QtGui.QHBoxLayout(self.subTopBar_widgetContents)
@@ -1464,7 +1464,7 @@ class Ui_MainWindow(object):
 		self.horizontalLayout_9.addWidget(self.pageLinkSep_Asset)
 
 		self.pageLink_Element = QtGui.QPushButton(self.subTopBar_widgetContents)
-		self.pageLink_Element.setMinimumSize(QtCore.QSize(57, 0))
+		self.pageLink_Element.setMinimumSize(QtCore.QSize(63, 0))
 		self.pageLink_Element.setMaximumSize(QtCore.QSize(57, 24))
 
 		font = QtGui.QFont()
@@ -1930,7 +1930,15 @@ class Ui_MainWindow(object):
 		self.horizontalLayout_11.addWidget(self.restartDismissButton_2)
 		self.verticalLayout.addWidget(self.restartWarningWidget)
 
-		self.url_frame = QtGui.QFrame(self.centralwidget)
+		self.releaseNotesWidget = QtGui.QWidget(self.centralwidget)
+		self.releaseNotesWidget.setMaximumSize(QtCore.QSize(16777215, 35))
+		self.releaseNotesWidget.setStyleSheet(_fromUtf8("background-color: rgb(255, 255, 127);"))
+		self.releaseNotesWidget.setObjectName(_fromUtf8("releaseNotesWidget"))
+
+		self.horizontalLayout_13 = QtGui.QHBoxLayout(self.releaseNotesWidget)
+		self.horizontalLayout_13.setObjectName(_fromUtf8("horizontalLayout_13"))
+
+		self.url_frame = QtGui.QFrame(self.releaseNotesWidget)
 		self.url_frame.setFrameShape(QtGui.QFrame.NoFrame)
 		self.url_frame.setFrameShadow(QtGui.QFrame.Raised)
 		self.url_frame.setObjectName(_fromUtf8("url_frame"))
@@ -1938,10 +1946,42 @@ class Ui_MainWindow(object):
 		self.horizontalLayout_8 = QtGui.QHBoxLayout(self.url_frame)
 		self.horizontalLayout_8.setContentsMargins(-1, 1, 9, 0)
 		self.horizontalLayout_8.setObjectName(_fromUtf8("horizontalLayout_8"))
-		self.verticalLayout.addWidget(self.url_frame)
+		self.horizontalLayout_13.addWidget(self.url_frame)
 
-		spacerItem12 = QtGui.QSpacerItem(30, 10, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.verticalLayout.addItem(spacerItem12)
+		spacerItem12 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_13.addItem(spacerItem12)
+
+		self.releaseNotesIcon = QtGui.QLabel(self.releaseNotesWidget)
+		self.releaseNotesIcon.setText(_fromUtf8(""))
+		self.releaseNotesIcon.setPixmap(QtGui.QPixmap(_fromUtf8(":/misc/very_happy")))
+		self.releaseNotesIcon.setObjectName(_fromUtf8("releaseNotesIcon"))
+		self.horizontalLayout_13.addWidget(self.releaseNotesIcon)
+
+		self.releaseNotesLabel = QtGui.QLabel(self.releaseNotesWidget)
+
+		font = QtGui.QFont()
+		font.setPointSize(10)
+		self.releaseNotesLabel.setFont(font)
+		self.releaseNotesLabel.setStyleSheet(_fromUtf8("color:red"))
+		self.releaseNotesLabel.setObjectName(_fromUtf8("releaseNotesLabel"))
+		self.horizontalLayout_13.addWidget(self.releaseNotesLabel)
+
+		self.releaseNotesButton = QtGui.QPushButton(self.releaseNotesWidget)
+		self.releaseNotesButton.setMaximumSize(QtCore.QSize(999999, 25))
+
+		font = QtGui.QFont()
+		font.setPointSize(10)
+		font.setBold(True)
+		font.setWeight(75)
+		self.releaseNotesButton.setFont(font)
+		self.releaseNotesButton.setStyleSheet(_fromUtf8("color:black"))
+		self.releaseNotesButton.setFlat(True)
+		self.releaseNotesButton.setObjectName(_fromUtf8("releaseNotesButton"))
+		self.horizontalLayout_13.addWidget(self.releaseNotesButton)
+		self.verticalLayout.addWidget(self.releaseNotesWidget)
+
+		spacerItem13 = QtGui.QSpacerItem(30, 10, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.verticalLayout.addItem(spacerItem13)
 		MainWindow.setCentralWidget(self.centralwidget)
 
 		self.statusBar = QtGui.QStatusBar(MainWindow)
@@ -2029,6 +2069,8 @@ class Ui_MainWindow(object):
 		self.restartLabel_2.setText(_translate("MainWindow", "Qshot has been updated   ", None))
 		self.restartButton_2.setText(_translate("MainWindow", "Restart", None))
 		self.restartDismissButton_2.setText(_translate("MainWindow", "x", None))
+		self.releaseNotesLabel.setText(_translate("MainWindow", "Qshot as been updated!", None))
+		self.releaseNotesButton.setText(_translate("MainWindow", "Show What\'s New", None))
 		self.menuCreate.setTitle(_translate("MainWindow", "Create", None))
 		self.actionCreateAsset.setText(_translate("MainWindow", "Asset", None))
 		self.actionCreateSequence.setText(_translate("MainWindow", "Sequence", None))

@@ -96,12 +96,9 @@ Now with new and better bugs
 * Fixed LinkedVersionButton
 * Cleaning seq stuf - thumbnails, columns
 * Sequnce.seconds bugfixes
-* 3.6.3-beta5 - fix QGrid int sorting
-* 3.6.3-beta4
 * Drag Drop assets to Maya
 * Get serializable assetpaths
 * entity_hash() - specify extra columns
-* PlayList fixes
 * PlayList: Cleanup sidebar & toolbar - move some buttons to sidebar - 'Add Shots' button
 * PlayList: Show version activities
 * Add command signals from box/sidebar

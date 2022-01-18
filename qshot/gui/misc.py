@@ -683,9 +683,8 @@ class HelpPage(QtGui.QWidget):
 			self.webview = QtWebKit.QWebView(self)
 			layout.addWidget(self.webview)
 			#self.webview.settings().setAttribute(QWebSettings.PluginsEnabled, True);
-			url = self.urls[what]
+			url = self.urls['Help']
 			self.webview.setUrl(QtCore.QUrl(url))
-
 	def _onShow(self):
 		pass
 
