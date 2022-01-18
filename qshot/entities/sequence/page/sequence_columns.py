@@ -18,7 +18,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 	def getColumnsData(self):
 		projectname, gridConfig = self.project['code'], self.gridConfig
 		SM = projectname.startswith('solan') or projectname=='hakkebakke'
-		KNUTSEN = projectname == 'knutsen'
+
 		columns = [
 			('hack',          '.',         'str',  False,   {'width':15, 'hidden':True, 'private':True}),
 			('thumbnail',     '',   'filmstrip',   False,   {'hidden': False}),
@@ -37,7 +37,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('sequence_type',   'Type',      'str',  True, {}),
 		    tagEditor.TagColumn1(),
 			('cut_duration',   'Frames',    'int',  DEV, {}),
-			('seconds',        '',          'int',  DEV, {}),
+			('seconds',        '',          'int',  DEV,   {'dataSetter': self.dataSetter_seconds}),
 			('audio',          '',          'str',  True,  {'wordwrap': True, 'hidden': True}),
 			('seq_grouping',   '',          'str',  True,  {'hidden': True}),
 
@@ -45,20 +45,15 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('shot_count',     '',          'int',  DEV, {}),
 		    entity_columns.NoteCountColumn('_note_count'),
 
-			('location',       '',         'str',      True   , {'wordwrap': True, 'hidden': KNUTSEN}),
+			('location',       '',         'str',      True   , {'wordwrap': True}),
 ##		    ('int_ext',        'Int/Ext',  'str',      True   , {}),
-		    ('time_of_day',    '',         'str',      True   , {'hidden': KNUTSEN}),
+		    ('time_of_day',    '',         'str',      True   , {}),
 		    ('char_names',    ['Chars','Puppets'][SM],
 		                                   'str',      False  , {'hidden': 'solan2' not in projectname}),
 
 			('description',   '',          'str',  True,   {'wordwrap': True,
 		                                                    'lineBreaks': True,
-		                                                    'showCellTooltip': True}),
-			#('color1',          '',      'str',  False,   {'cellDelegateClass': entity_columns._SeqColorDelegate,}),
-			#('color2',          '',      'str',  False,   {'cellDelegateClass': entity_columns._SeqColorDelegate_BoldAgainstWhite,}),
-
-##			('path_root',      '',          'str',  True,  {'wordwrap': True,
-##		                                                    'hidden': False}),
+		                                                    'showCellTooltip': True})
 		]
 		return columns
 
@@ -107,6 +102,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			self._columns_config.insert(i+y, task_column)
 
 	def fistfuck(self):
+		qshot.RAISE_HELL('sldslkdlskd')
 		tooltips = {}
 		no_grouping = ['code', 'thumbnail','id','hack','path_ref','path_thumbnail','path_thumbnail_source',]
 		columns_width = {' ': 0,
@@ -159,6 +155,14 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 					raise TypeError(str(entry))
 				self.columns.append(entry)
 
-
 		self._add_auditing_columns()
 		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
+
+	def dataSetter_seconds(self, x, xx, colConfig, rowData):
+		# the seconds column is kind'a redundant, since we can just calculate based on cut_duration
+		# And it's varchar in database or some bizarre reason...
+		seconds = rowData['seconds']
+		seconds = int(seconds) if seconds else 0
+		return {
+		    'value': seconds,
+		    'display': str(seconds)}

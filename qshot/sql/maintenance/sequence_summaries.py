@@ -13,18 +13,24 @@ import qshot.sql.model as m
 import qshot.sql.events
 from qshot import api
 
+DRY_RUN = False
+if DRY_RUN:
+	m.Sequence.commit = None
+
 def assets_timeofday(projectname):
 	no_events = qshot.sql.events.NO_EVENTS2
 	qshot.sql.events.NO_EVENTS2 = True
 
-	seqs = Sequence.find(Sequence.projectname==projectname)
+	seqs = Sequence.find(Sequence.projectname==projectname, precommit=False)
 	if not seqs:
 		return
 
 	updates = []
 	for seq in seqs:
 		prnt = []
-		shots = Shot.find(Shot.sequence_id==seq.id, joinedload=['assets'])
+		shots = Shot.find(Shot.sequence_id==seq.id,
+						  joinedload=['assets'],
+						  precommit=False)
 		#print seq.code
 		chars, sets, tod = [], [], []
 		for s in shots:
@@ -50,22 +56,24 @@ def assets_timeofday(projectname):
 				print('%s: %s' % (column, new_value))
 			print( '-' * 80)
 
-	for seq, column, current_value, new_value in updates:
-		seq[column] = new_value
+	if not DRY_RUN:
+		for seq, column, current_value, new_value in updates:
+			seq[column] = new_value
 
-	seq.commit()
+		seq.commit()
 	qshot.sql.events.NO_EVENTS2 = no_events
 
-def shotnames_shotlengths(projectname, commit=True, events=False):
+def shotnames_shotlengths(projectname, commit=not DRY_RUN, events=False):
 	no_events = qshot.sql.events.NO_EVENTS2
 	qshot.sql.events.NO_EVENTS2 = True
 
 	seqs = m.Sequence.find(m.Sequence.projectname==projectname,
-						   joinedload=['shots'])
+						   joinedload=['shots'],
+						   precommit=False)
 	if not seqs:
 		return
 
-	api.sequence.set_length('', seqs, commit=False)
+	api.sequence.set_length('', seqs, commit=False, dry_run=DRY_RUN)
 
 	if commit:
 		m.Sequence.commit()

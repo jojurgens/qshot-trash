@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-from __future__ import print_function
+from __future__ import print_function, division
 from qsix import *
 Str2 = Unicode
 from six import integer_types
@@ -573,7 +573,7 @@ class Sequence(_b.EntityBase, DeclarativeBase,
 	time_of_day = sq.Column(sq.Unicode(256))
 	shot_count  = sq.Column(sq.Integer, nullable=True)
 	cut_duration = sq.Column(sq.Integer, nullable=True)
-	seconds     = sq.Column(sq.Integer, nullable=True)
+	seconds     = sq.Column(sq.Integer, nullable=True) # it's varchar in database. should be deprecated anyway
 	audio          = sq.Column(sq.String(256), default='')
 	seq_grouping   = sq.Column(sq.String(256), default='') # hakkebakke
 	production_order = sq.Column(sq.Integer, default=0)
@@ -594,19 +594,20 @@ class Sequence(_b.EntityBase, DeclarativeBase,
 			self.status = 'fin'
 		return value
 
-	@property
-	def note_count(self):
-		try:
-			return eval(self._note_count)
-		except:
-			return {}
+	@sq.orm.validates('cut_duration')
+	def _validate_audio(self, key, value):
+		if not value:
+			self.seconds = 0
+		else:
+			self.seconds = value / self.project.fps or qshot.constants.FPS_DEFAULT
+		return value
 
 	@property
 	def note_count(self):
 		try:
 			return eval(self._note_count)
 		except:
-			return{}
+			return {}
 
 # =============================================================================
 
@@ -868,6 +869,7 @@ class Shot(_b.EntityBase, DeclarativeBase,
 
 	@property
 	def anim_days(self):
+		qshot.RAISE_HELL('anim_days')
 		if self.cut_duration and self.sec_per_day:
 			return (self.cut_duration / self.project.fps or qshot.constants.FPS_DEFAULT) / self.sec_per_day
 		return 0
