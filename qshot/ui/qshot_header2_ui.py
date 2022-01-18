@@ -1228,7 +1228,7 @@ class Ui_MainWindow(object):
 		self.horizontalLayout_10.addWidget(self.pushButton_5)
 
 		self.label_4 = QtGui.QLabel(self.clickAlotWidget)
-		self.label_4.setStyleSheet(_fromUtf8("color:red"))
+		self.label_4.setStyleSheet(_fromUtf8("color:red;font-size:15px;font-weight:bold"))
 		self.label_4.setObjectName(_fromUtf8("label_4"))
 		self.horizontalLayout_10.addWidget(self.label_4)
 
@@ -1389,7 +1389,7 @@ class Ui_MainWindow(object):
 		self.subTopBar_scrollArea.setObjectName(_fromUtf8("subTopBar_scrollArea"))
 
 		self.subTopBar_widgetContents = QtGui.QWidget()
-		self.subTopBar_widgetContents.setGeometry(QtCore.QRect(0, 0, 1188, 24))
+		self.subTopBar_widgetContents.setGeometry(QtCore.QRect(0, 0, 1283, 24))
 		self.subTopBar_widgetContents.setObjectName(_fromUtf8("subTopBar_widgetContents"))
 
 		self.horizontalLayout_9 = QtGui.QHBoxLayout(self.subTopBar_widgetContents)
@@ -1462,6 +1462,37 @@ class Ui_MainWindow(object):
 		self.pageLinkSep_Asset.setFlat(True)
 		self.pageLinkSep_Asset.setObjectName(_fromUtf8("pageLinkSep_Asset"))
 		self.horizontalLayout_9.addWidget(self.pageLinkSep_Asset)
+
+		self.pageLink_Element = QtGui.QPushButton(self.subTopBar_widgetContents)
+		self.pageLink_Element.setMinimumSize(QtCore.QSize(63, 0))
+		self.pageLink_Element.setMaximumSize(QtCore.QSize(57, 24))
+
+		font = QtGui.QFont()
+		font.setPointSize(10)
+		font.setBold(False)
+		font.setWeight(50)
+		font.setKerning(True)
+		self.pageLink_Element.setFont(font)
+		self.pageLink_Element.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.pageLink_Element.setCheckable(True)
+		self.pageLink_Element.setChecked(False)
+		self.pageLink_Element.setFlat(True)
+		self.pageLink_Element.setObjectName(_fromUtf8("pageLink_Element"))
+		self.horizontalLayout_9.addWidget(self.pageLink_Element)
+
+		self.pageLinkSep_Element = QtGui.QPushButton(self.subTopBar_widgetContents)
+		self.pageLinkSep_Element.setMaximumSize(QtCore.QSize(10, 16777215))
+
+		font = QtGui.QFont()
+		font.setFamily(_fromUtf8("Modern"))
+		font.setPointSize(10)
+		self.pageLinkSep_Element.setFont(font)
+		self.pageLinkSep_Element.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.pageLinkSep_Element.setStyleSheet(_fromUtf8("color: grey;\n"
+"background-color: transparent"))
+		self.pageLinkSep_Element.setFlat(True)
+		self.pageLinkSep_Element.setObjectName(_fromUtf8("pageLinkSep_Element"))
+		self.horizontalLayout_9.addWidget(self.pageLinkSep_Element)
 
 		self.pageLink_Slate = QtGui.QPushButton(self.subTopBar_widgetContents)
 		self.pageLink_Slate.setMinimumSize(QtCore.QSize(57, 0))
@@ -1899,7 +1930,15 @@ class Ui_MainWindow(object):
 		self.horizontalLayout_11.addWidget(self.restartDismissButton_2)
 		self.verticalLayout.addWidget(self.restartWarningWidget)
 
-		self.url_frame = QtGui.QFrame(self.centralwidget)
+		self.releaseNotesWidget = QtGui.QWidget(self.centralwidget)
+		self.releaseNotesWidget.setMaximumSize(QtCore.QSize(16777215, 35))
+		self.releaseNotesWidget.setStyleSheet(_fromUtf8("background-color: rgb(255, 255, 127);"))
+		self.releaseNotesWidget.setObjectName(_fromUtf8("releaseNotesWidget"))
+
+		self.horizontalLayout_13 = QtGui.QHBoxLayout(self.releaseNotesWidget)
+		self.horizontalLayout_13.setObjectName(_fromUtf8("horizontalLayout_13"))
+
+		self.url_frame = QtGui.QFrame(self.releaseNotesWidget)
 		self.url_frame.setFrameShape(QtGui.QFrame.NoFrame)
 		self.url_frame.setFrameShadow(QtGui.QFrame.Raised)
 		self.url_frame.setObjectName(_fromUtf8("url_frame"))
@@ -1907,10 +1946,42 @@ class Ui_MainWindow(object):
 		self.horizontalLayout_8 = QtGui.QHBoxLayout(self.url_frame)
 		self.horizontalLayout_8.setContentsMargins(-1, 1, 9, 0)
 		self.horizontalLayout_8.setObjectName(_fromUtf8("horizontalLayout_8"))
-		self.verticalLayout.addWidget(self.url_frame)
+		self.horizontalLayout_13.addWidget(self.url_frame)
 
-		spacerItem12 = QtGui.QSpacerItem(30, 10, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.verticalLayout.addItem(spacerItem12)
+		spacerItem12 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_13.addItem(spacerItem12)
+
+		self.releaseNotesIcon = QtGui.QLabel(self.releaseNotesWidget)
+		self.releaseNotesIcon.setText(_fromUtf8(""))
+		self.releaseNotesIcon.setPixmap(QtGui.QPixmap(_fromUtf8(":/misc/very_happy")))
+		self.releaseNotesIcon.setObjectName(_fromUtf8("releaseNotesIcon"))
+		self.horizontalLayout_13.addWidget(self.releaseNotesIcon)
+
+		self.releaseNotesLabel = QtGui.QLabel(self.releaseNotesWidget)
+
+		font = QtGui.QFont()
+		font.setPointSize(10)
+		self.releaseNotesLabel.setFont(font)
+		self.releaseNotesLabel.setStyleSheet(_fromUtf8("color:red"))
+		self.releaseNotesLabel.setObjectName(_fromUtf8("releaseNotesLabel"))
+		self.horizontalLayout_13.addWidget(self.releaseNotesLabel)
+
+		self.releaseNotesButton = QtGui.QPushButton(self.releaseNotesWidget)
+		self.releaseNotesButton.setMaximumSize(QtCore.QSize(999999, 25))
+
+		font = QtGui.QFont()
+		font.setPointSize(10)
+		font.setBold(True)
+		font.setWeight(75)
+		self.releaseNotesButton.setFont(font)
+		self.releaseNotesButton.setStyleSheet(_fromUtf8("color:black"))
+		self.releaseNotesButton.setFlat(True)
+		self.releaseNotesButton.setObjectName(_fromUtf8("releaseNotesButton"))
+		self.horizontalLayout_13.addWidget(self.releaseNotesButton)
+		self.verticalLayout.addWidget(self.releaseNotesWidget)
+
+		spacerItem13 = QtGui.QSpacerItem(30, 10, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.verticalLayout.addItem(spacerItem13)
 		MainWindow.setCentralWidget(self.centralwidget)
 
 		self.statusBar = QtGui.QStatusBar(MainWindow)
@@ -1918,7 +1989,7 @@ class Ui_MainWindow(object):
 		MainWindow.setStatusBar(self.statusBar)
 
 		self.menuBar = QtGui.QMenuBar(MainWindow)
-		self.menuBar.setGeometry(QtCore.QRect(0, 0, 1363, 21))
+		self.menuBar.setGeometry(QtCore.QRect(0, 0, 1363, 23))
 		self.menuBar.setObjectName(_fromUtf8("menuBar"))
 
 		self.menuCreate = QtGui.QMenu(self.menuBar)
@@ -1969,6 +2040,8 @@ class Ui_MainWindow(object):
 		self.pageLinkSep_Overview.setText(_translate("MainWindow", "|", None))
 		self.pageLink_Asset.setText(_translate("MainWindow", "Assets", None))
 		self.pageLinkSep_Asset.setText(_translate("MainWindow", "|", None))
+		self.pageLink_Element.setText(_translate("MainWindow", "Elements", None))
+		self.pageLinkSep_Element.setText(_translate("MainWindow", "|", None))
 		self.pageLink_Slate.setText(_translate("MainWindow", "Slates", None))
 		self.pageLinkSep_Slate.setText(_translate("MainWindow", "|", None))
 		self.pageLink_Sequence.setText(_translate("MainWindow", "Sequences", None))
@@ -1996,6 +2069,8 @@ class Ui_MainWindow(object):
 		self.restartLabel_2.setText(_translate("MainWindow", "Qshot has been updated   ", None))
 		self.restartButton_2.setText(_translate("MainWindow", "Restart", None))
 		self.restartDismissButton_2.setText(_translate("MainWindow", "x", None))
+		self.releaseNotesLabel.setText(_translate("MainWindow", "Qshot as been updated!", None))
+		self.releaseNotesButton.setText(_translate("MainWindow", "Show What\'s New", None))
 		self.menuCreate.setTitle(_translate("MainWindow", "Create", None))
 		self.actionCreateAsset.setText(_translate("MainWindow", "Asset", None))
 		self.actionCreateSequence.setText(_translate("MainWindow", "Sequence", None))

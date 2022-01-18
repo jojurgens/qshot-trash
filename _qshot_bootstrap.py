@@ -195,6 +195,7 @@ DEV = False # USERNAME=='jo.jurgens' and 'dev' in __file__
 DEBUGMODE = USERNAME=='jo.jurgens' and 'dev' in __file__.lower()
 KARDEMOMME_FIXES = False
 CACHE_THUMBNAILS = False # kardemommehack because of Aaneruds retarded 5g crap
+RELEASE_NOTES = 'https://qvisten.atlassian.net/wiki/spaces/QP/blog/2022/01/18/1680539649/Qshot+2022-01'
 
 # Used when saving qt settings. Only update this when the settings need to be cleared.
 # Not entirely sure if this is used, or if we just use __version__

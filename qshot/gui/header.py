@@ -46,8 +46,6 @@ _OPTIONS = {
 
 class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 	signal_command = QtCore.Signal(str, object)
-	appCommand = QtCore.pyqtSignal(str, dict)
-	"""A signal that is passed all the way up to the App and executed there"""
 
 	def __init__(self, parent, APPX):
 		super(Header, self).__init__(parent)
@@ -101,6 +99,15 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 		super(Header, self).setupUi(parent)
 		self.noteCountLabel.hide()
 		self.restartWarningWidget.hide()
+
+		self.releaseNotesWidget.setVisible(
+			not self.appx.global_config.savedQsettings.get('release_notes_shown')
+		)
+		def showReleaseNotes():
+			self.signal_command.emit('show_release_notes', {})
+			self.releaseNotesWidget.hide()
+		self.releaseNotesButton.clicked.connect(showReleaseNotes)
+
 		self.clickAlotWidget.hide()
 		self.clickTestStopButton.clicked.connect(lambda: self._toggleClickTestWidget(False))
 
