@@ -1,6 +1,8 @@
 # -*- coding: utf-8-*-
-from __future__ import print_function, absolute_import
+from __future__ import print_function, absolute_import, division
 import time
+from random import randint
+
 import qshot
 import qshot.config as CONFIG
 import qshot.sql.model as m
@@ -59,19 +61,14 @@ def create(*args, **kwargs):
 	qshot.RAISE_HELL('renamed function create')
 	return create_sequence(*args, **kwargs)
 
-def set_length(projectname, seqs=None, preview=False, commit=True,
-			   precommit=False, dry_run=False, randomize=False, **kwargs): # fixme: Move this to maintenance
-	"""Set te combined length o all shots as lengh of sequence"""
+def set_length(projectname, seqs=None, commit=True,
+			   precommit=False, dry_run=False, randomize=False,  **kwargs): # fixme: Move this to maintenance?
+	"""Set the combined length of all shots as lengh of sequence"""
 	# FixMe: Make this a maintenance script
 	# ToDo: Use api
 	# ToDo: Should shot count include 0 length shots
-	YELLOW, CYAN, RESET = [kwargs.get(x, '') for x in ('YELLOW', 'CYAN', 'RESET')]
+	YELLOW, CYAN, RESET = [kwargs.get(x, '') for x in ('YELLOW', 'CYAN', 'RESET')] # colored output
 
-	if randomize:
-		# just set random numbers
-		from random import randint
-
-	tm = time.time()
 	changes = []
 	if not seqs:
 		seqs = m.Sequence.find(m.Sequence.projectname==projectname,
@@ -91,7 +88,6 @@ def set_length(projectname, seqs=None, preview=False, commit=True,
 		else:
 			# When counting shots, we include shots with 0 length
 			# [(s.cut_duration, s.retired, s.status) for s in seq.shots]
-
 			shots2 = [s for s in seq.shots
 					  if s.cut_duration and not s.retired and s.status!='omt']
 			shot_count = len(shots2)
@@ -110,14 +106,18 @@ def set_length(projectname, seqs=None, preview=False, commit=True,
 			print(msg)
 			changes.append([seq, 'shot_count', shot_count])
 
-	if changes:
-		if preview:
-			raise qshot.exc.ArgumentError("Cannot update database when 'preview' is True")
+		seconds = seq_length // (seq.project.fps or qshot.constants.FPS_DEFAULT)
+		if str(seconds) != str(seq.seconds): # it's varchar in database. whatthe flying fuck
+			msg = (seq.projectname+ ': ' + YELLOW + ('%s: '%seq.code) + CYAN +
+				   ('Change seconds from %s to %s'
+					% (seq.seconds, seconds)) + RESET)
+			print(msg)
+			changes.append([seq, 'seconds', seconds])
 
-		if not dry_run and changes:
-			for seq, attr, value in changes:
-				setattr(seq, attr, value)
-			_log.debug('Commit changes to sequence lengths')
+	if changes and not dry_run:
+		for seq, attr, value in changes:
+			setattr(seq, attr, value)
+		_log.debug('Commit changes to sequence lengths')
 		if commit:
 			m.Sequence.commit()
 	else:

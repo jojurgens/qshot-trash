@@ -335,7 +335,7 @@ def PRINT(text, error_text='', flush=False, what='', dev=False):
 			print('Print error: ' + err.message)
 
 def _entity_hash(entities, update_entity=True, include_projectname=True,
-                 include_name=True, minimal=False):
+                 include_name=True, minimal=False, extra_columns=None):
 	if not entities:
 		return entities
 
@@ -346,8 +346,9 @@ def _entity_hash(entities, update_entity=True, include_projectname=True,
 
 	hashes = []
 	for entity in entities:
+		entity_type = entity['entity_type']
 		data = entity if isinstance(entity, dict) else entity.__dict__
-		if '_HASH' in data:
+		if '_HASH' in data and not extra_columns:
 			hashes.append(entity['_HASH'])
 		else:
 			if hasattr(entity, '__tablename__'):
@@ -363,25 +364,31 @@ def _entity_hash(entities, update_entity=True, include_projectname=True,
 			    'code': entity['code'],
 			    'id': None if ent_id is None else int(ent_id)
 			}
-			if 'name' in data and include_name and entity['entity_type']!='Slate':
+			if 'name' in data and include_name and entity_type!='Slate':
 				hush['name'] = data['name']
 
 			if include_projectname and 'projectname' in data:
 				hush['projectname'] = data['projectname']
 
-			if entity['entity_type']=='User':
+			if entity_type=='User':
 				hush['shortname'] = data['shortname']
 				hush['fm'] = data.get('fm')
 
-			if entity['entity_type']=='Project':
+			if entity_type=='Project':
 				hush['fm'] = data.get('fm')
 
-			if update_entity and '_HASH' not in data:
+			if update_entity and '_HASH' not in data and not extra_columns:
 				entity['_HASH'] = hush
+
+			if extra_columns:
+				for k in extra_columns:
+					hush[k] = entity[k]
 			hashes.append(hush)
+
 	if minimal:
 		for i, woof in enumerate(hashes):
 			hashes[i] = {'type': woof['entity_type'], 'id': woof['id']}
+
 	if return_one:
 		return hashes[0]
 	return hashes

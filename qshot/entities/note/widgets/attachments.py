@@ -739,24 +739,50 @@ class LinkedImageButton(QtGui.QPushButton):
 		#return self.entity['entity_type'] != 'Version'
 
 
-class LinkedVersionButton(LinkedImageButton):
-	pass
 
 class LinkedAssetfileButton(LinkedImageButton):
 	_height = 155
 
+	def show(self):
+		# This is just for setting breakpoint
+		LinkedImageButton.show(self) # super
+
 	def _paintVersionInfo(self, painter, thumbnailWidth, ):
 		painter.setPen(self._painting['infoPen'])
 		x,y,w,ht = self._versionInfoRectNumbers(thumbnailWidth)
-
-		painter.drawText(x, y, w, ht,
+		if self.entity['entity_type']=='Version':
+			qshot.RAISE_HELL('Version on AssetFile button')
+			painter.drawText(x, y, w, ht,
+							 Qt.AlignLeft | Qt.AlignTop,
+							 self._prettyDate(self.entity['newest']))
+			painter.drawText(x, y+18, w, ht,
+							 Qt.AlignLeft | Qt.AlignTop,
+							 '%i frames' % (self.entity['length']))
+		else:
+			painter.drawText(x, y, w, ht,
 				         Qt.AlignLeft | Qt.AlignTop,
 		                 self._prettyDate(self.entity['file_modified']))
+			painter.drawText(x, y+18, w, ht,
+							 Qt.AlignLeft | Qt.AlignTop,
+							 '(added by %s, %s)' % (self.entity['created_by_str'],
+													self._prettyDate(self.entity['created_at'])))
 
+class LinkedVersionButton(LinkedImageButton):
+	_height = 100
+
+	def show(self):
+		# This is just for setting breakpoint
+		LinkedImageButton.show(self) # super
+
+	def _paintVersionInfo(self, painter, thumbnailWidth, ):
+		painter.setPen(self._painting['infoPen'])
+		x,y,w,ht = self._versionInfoRectNumbers(thumbnailWidth)
+		painter.drawText(x, y, w, ht,
+						 Qt.AlignLeft | Qt.AlignTop,
+						 self._prettyDate(self.entity['newest']))
 		painter.drawText(x, y+18, w, ht,
-				         Qt.AlignLeft | Qt.AlignTop,
-				         '(added by %s, %s)' % (self.entity['created_by_str'],
-		                                        self._prettyDate(self.entity['created_at'])))
+						 Qt.AlignLeft | Qt.AlignTop,
+						 '%i frames' % (self.entity['length']))
 
 class AttachedFilesWidget(QtGui.QWidget):
 	openAttachedFile = QtCore.Signal(dict)

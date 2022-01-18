@@ -443,7 +443,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			#self._assetfileButton.show()
 
 		elif self.NoteApp.context.entity_type=='Shot':
-			self._assetfileButton.loadAttachment(self.NoteApp.context.entity['version_latest'])
+			self._versionButton.loadAttachment(self.NoteApp.context.entity['version_latest'])
 
 		elif self.NoteApp.context.entity_type == 'Assetfile':
 			self._assetfileButton.loadAttachment(self.NoteApp.context.entity)

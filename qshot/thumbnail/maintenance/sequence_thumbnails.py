@@ -54,7 +54,9 @@ def update_thumbnails(projectname, overwrite=True):
 				if s.version_latest['_thumbnail']:
 					shot_thumbnails.append(qshot.thumbnail.extract_thumbnail(s.version_latest))
 					source_versions.append(s.version_latest['id'])
-			if s.code == seqthumb_sourceshot and s.version_latest['_thumbnail']:
+			if (s.code == seqthumb_sourceshot
+				and s.version_latest
+				and s.version_latest['_thumbnail']):
 				# This is the shot that is used for the thumbnail (not filmstrip).
 				# Update it with the latest version's thumbnail
 				seq_thumbnail = qshot.thumbnail.extract_thumbnail(s.version_latest)
@@ -99,13 +101,15 @@ def set_default_thumbnail(projectname):
 	seqs.fetch_shots()
 
 	for q in seqs:
-		if not q._thumbnail:
-			if q.shots:
-				latest_version = rd.add_latest_version_to_shots([q.shots[0]],
-																map_entity=False,
-																caller='set_default_thumbnail')
-				if latest_version:
-					q._thumbnail = latest_version.values()[0]['_thumbnail']
+		if not q._thumbnail and q.shots:
+			versions = rd.add_latest_version_to_shots(q.shots,
+													  map_entity=False,
+													  caller='set_default_thumbnail')
+			for v in sorted(versions.values(), key=lambda x: x['code']):
+				if v['_thumbnail']:
+					q.setattr('_thumbnail', v['_thumbnail'])
+					break
+
 	if seqs:
 		q.commit()
 
@@ -113,8 +117,6 @@ def run(projectname):
 	set_default_thumbnail(projectname)
 	update_thumbnails(projectname)
 
-
 if __name__=='__main__':
-	prj = sys.argv[1]
-	run(prj)
+	run(sys.argv[1])
 	print('Done')

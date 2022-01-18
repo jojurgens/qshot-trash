@@ -16,7 +16,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		columns = [
 			('hack',                   '.',                 'str',    False,    {'hidden':True, 'private':True}),
 			('id',                     'Qshot id',          'int',    False,    HIDDEN),
-			('fm',                     'FM id',             'int',    False,    HIDDEN),
+			('fm',                     'FM id',             'int',    True,    HIDDEN),
 			('fm_note',                 'FM note',          'str',    False,    HIDDEN),
 			('category',              '',                  'str',    True,     {}),
 			('code',                  '',                  'str',    EDIT,     HIDDEN),

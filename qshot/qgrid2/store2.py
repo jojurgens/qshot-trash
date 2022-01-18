@@ -128,7 +128,10 @@ class RowStore(object):
 			elif 'sort' in cellDataX:
 				sortValue = cellDataX['sort']
 			else:
-				sortValue = cellDataX['display']
+				if colConfig.datatype in ('float', 'int'):
+					sortValue = cellDataX['value'] or 0
+				else:
+					sortValue = cellDataX['display']
 			sortDict[sortValue, i] = item
 
 		if _TIMING:
