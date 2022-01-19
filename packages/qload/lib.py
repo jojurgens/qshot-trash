@@ -4,7 +4,7 @@ import sys
 import __main__
 import logging
 import qshot
-from qpath import Path
+from qshot import Path
 from qload import constants as c
 
 if c.MAYA:

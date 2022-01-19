@@ -13,7 +13,7 @@ from qshot.qt import QtGui, QtCore, Qt
 tm = time.time()
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
-from qshot.lib.qpath import Path
+from qshot import Path
 import qshot.qt.spyder.lib.qthelpers as spy
 import qshot.qt.spyder.explorer2019 as spyder_explorer
 import qshot.qt.spyder.icon_manager as ima

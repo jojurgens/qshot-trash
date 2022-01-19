@@ -6,7 +6,7 @@ import qshot
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
 from qshot.sql.model import Project
-from qshot.lib.qpath import Path
+from qshot import Path
 import pprint
 
 from qshot import loggers

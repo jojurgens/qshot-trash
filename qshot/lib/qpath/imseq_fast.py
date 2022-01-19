@@ -1,7 +1,7 @@
 from __future__ import print_function
 import os
 
-from qshot.lib.qpath import Path
+from qshot import Path
 import qshot.lib.qpath.pathstr as pathstr
 from qshot.lib.qpath import FILETYPES_IMAGE
 

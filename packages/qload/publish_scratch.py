@@ -1,7 +1,7 @@
 from __future__ import division, print_function as _print_function
 import os, sys
 from copy import deepcopy
-from qpath import Path
+from qshot import Path
 import qshot
 from qshot.qt import QtGui,QtCore,Qt
 

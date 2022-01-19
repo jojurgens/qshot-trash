@@ -271,7 +271,7 @@ def set_sys_path():
 	syspath2.append(_PACKAGES_DIR) # ...qshot_deploy\qshot3-x\packages
 
 	if 'dev' not in __file__:
-		# Deprecating tis old piss
+		# Deprecating this old piss
 		if deploy_config:
 			# Add the Qshot specific versions of a few packages. These also exist
 			# under S:/pipeline/qscripts, but we use the shot deploy versions here

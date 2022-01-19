@@ -11,7 +11,7 @@ import qshot.scratch
 import qshot.config as CONFIG
 import qshot.config.environment as qenv
 from qshot import loggers
-from qshot.lib.qpath import Path
+from qshot import Path
 from qshot.lib.dicts import sdict
 from qshot.programs.rv import _AudioPath
 

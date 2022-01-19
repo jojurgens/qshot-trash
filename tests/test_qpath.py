@@ -11,7 +11,7 @@ from random import randint
 
 sys.path.append('../')
 from qshot.lib.helpers import raises, run_test, assert_raises
-from qshot.lib.qpath import Path, PathStr, path2str
+from qshot import Path, PathStr, path2str
 
 testfiles = Path.gettempdir()
 

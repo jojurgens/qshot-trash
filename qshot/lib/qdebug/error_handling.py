@@ -9,8 +9,6 @@ from . import helpers
 from . import reporter
 _log = logging.getLogger('qdebug')
 
-# import sys;sys.path.append(r'S:\pipeline\qscripts\qdebug\qdebug-dev');import qdebug.error_handling
-
 class DebugError(Exception):
 	pass
 

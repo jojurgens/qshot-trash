@@ -5,7 +5,7 @@ import time, datetime, logging
 
 from qshot.qt import QtCore, QtGui, Qt
 from qshot import constants as c
-from qshot.lib.qpath import Path
+from qshot import Path
 import qshot.qt.qthelpers as qth
 import qshot.qt.widgets as widgets
 from qshot.gui.main_config import SettingsMenu

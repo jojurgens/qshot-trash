@@ -3,7 +3,7 @@ from __future__ import division, print_function as _print_function # has divisio
 import logging
 import qshot
 import qshot.constants as c
-from qpath import Path
+from qshot import Path
 import qshot.api as api
 import qshot.api as api
 import qshot.sql.model as m

@@ -4,7 +4,7 @@ import sys, os
 import warnings
 
 import qshot
-from qpath import Path
+from qshot import Path
 import qshot.qt
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
@@ -318,10 +318,10 @@ def demo(parent=None, app=None):
 		qapp = None
 	else:
 		qapp = QtGui.QApplication([])
-		
+
 	app = App()
 	app.gui.apply_dark_scheme()
-	
+
 	app.window = SideBar(None, app)
 	app.set_project({'code': 'kardemommeby', 'id': 1008})
 

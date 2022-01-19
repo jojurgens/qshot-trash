@@ -1,5 +1,5 @@
 import time, sys
-from qpath import Path
+from qshot import Path
 from qshot35.qt import QtGui, QtCore, Qt, set_windows_app_id
 from qshot35 import loggers
 import qshot35.icons2 as qicons

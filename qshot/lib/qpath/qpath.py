@@ -2856,7 +2856,7 @@ class TimeFloat(float):
 	'''
 	Usage: ::
 
-	   >> from qshot.lib.qpath import Path
+	   >> from qshot import Path
 	   >> p = Path('c:/Python25/python.exe')
 
 	   >> p.created()

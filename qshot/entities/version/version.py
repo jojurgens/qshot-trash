@@ -5,7 +5,7 @@ import datetime as dt
 import qshot.config.naming as qname
 import qshot.lib.helpers as h
 from qshot.lib.timedate import epoch_to_datetime
-from qshot.lib.qpath import Path
+from qshot import Path
 
 from qshot import loggers
 LOG = loggers.getLogger('qshot.entities.version.version')

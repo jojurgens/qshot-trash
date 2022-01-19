@@ -28,7 +28,7 @@ import qshot.core.application
 import qshot.core.gui
 import qshot.core.preferences
 from qload import __version__
-from qpath import Path
+from qshot import Path
 from qshot import loggers
 import qshot.lib.helpers as h
 

@@ -4,7 +4,7 @@ import os
 import fnmatch
 import qshot
 import qshot.context
-from qpath import Path
+from qshot import Path
 
 from qload.constants import HOOKS
 from qload import constants as c
@@ -232,8 +232,8 @@ class SceneOperation(object):
 
 		if operation==HOOKS.reference_pubfile and '_rig' in filepath:
 			namespace = context.entity['code']
-			
-		# Make sure namespace is unique. 
+
+		# Make sure namespace is unique.
 		namespace = getAvailableNamespace(Path(namespace))
 
 		print("pymel.core.createReference('%s', namespace='%s', ignoreVersion=True)"

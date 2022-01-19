@@ -1,7 +1,7 @@
 """
  
  
-from qshot.lib.qpath import Path
+from qshot import Path
 asses = []
 for ass in Path(r'N:\asset_library\EXTW_rigs\Main Characters').files('*.ma'):
 	name = ass.stem.split('_Rig')[0]	

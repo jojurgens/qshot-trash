@@ -753,7 +753,7 @@ for i, s in enumerate(shots):
 '''
 import imp
 from pprint import pformat
-from qshot.lib.qpath import Path
+from qshot import Path
 from qshot.lib.dicts import sdict
 import qshot.programs.maya.commands as qcm
 shots = getShots()

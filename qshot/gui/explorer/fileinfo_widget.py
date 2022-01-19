@@ -5,7 +5,7 @@ tm = time.time()
 
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
-from qshot.lib.qpath import Path
+from qshot import Path
 import qshot.config as CONFIG
 from qshot import loggers
 import qshot.projectpaths

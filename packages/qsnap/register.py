@@ -18,7 +18,7 @@ except ImportError:
 		safe_dump = None
 	sys.path.pop(-1)
 
-from qpath import Path
+from qshot import Path
 from qshot35 import sdict
 import qshot35.api._base as api_base
 import qshot35.projectpaths.resolve_path2 as res

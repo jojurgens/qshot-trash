@@ -30,7 +30,7 @@ else:
 	import qshot.programs.maya._fake_pymel.pymel.all as p
 	import qshot.programs.maya._fake_pymel.maya.cmds as m
 
-from qshot.lib.qpath import Path
+from qshot import Path
 
 
 import qscripts

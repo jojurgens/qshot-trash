@@ -11,7 +11,7 @@ from qshot.qt import QtGui, QtCore, Qt, NoCrashThread
 import qshot.qt.widgets
 import qshot.icons2 as qicons
 import qshot.qt.spyder.icon_manager as ima
-from qshot.lib.qpath import Path
+from qshot import Path
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.actions.dialogs as acdialogs

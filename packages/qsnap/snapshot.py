@@ -11,7 +11,7 @@ if MAYA:
 
 import snapshot_widget # local imports first (long story)
 import qshot35
-from qpath import Path
+from qshot import Path
 from qshot35.qt import QtGui, QtCore, Qt, getWindowParent
 import qshot35.lib.helpers as h
 from qshot35.thumbnail import DEFAULT_THUMBNAILS, DEFAULT_THUMBNAIL_FILES
