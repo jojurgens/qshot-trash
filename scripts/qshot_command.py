@@ -1,7 +1,7 @@
 from __future__ import print_function
 import os, sys, time
 from os.path import dirname, normpath, join as joinpath
-
+print (123)
 def _import_hacks():
 	here = os.path.dirname(__file__)
 	if '/' not in here.replace('\\', '/'):
@@ -14,11 +14,17 @@ def _import_hacks():
 	return  qshot_root
 
 _qshotpath = _import_hacks()
-
+print(_qshotpath)
 import qshot_deploy as qs
 
+def _hello(*x):
+	print('HELLO from '+ __file__)
+	print('sys.path:')
+	print('\t' + '\n\t'.join(sys.path))
+	
 COMMANDS = {
-	'logview': qs.SYS_PATH['logview'] +  '/__main__.pyw',
+	'hello':          _hello,
+	'logview':        qs.SYS_PATH['logview'] +  '/__main__.pyw',
     'gui':            _qshotpath + '/qshot_main.pyw',
     'status':         _qshotpath + '/qshot/apps/taskstatus/taskstatus.pyw',
 	'submit_version': _qshotpath + '/qshot/apps/export_versions_to_mov/submit_version.py',
@@ -26,10 +32,11 @@ COMMANDS = {
 	'killdb':         _qshotpath + '/scripts/kill_database_connections.py'
 }
 for _k, _v in COMMANDS.items():
-	COMMANDS[_k] = os.path.normpath(_v)
-	if _v.endswith('.py') or _v.endswith('.pyw'):
-		if not os.path.exists(_v):
-			print('Missing %s' % _v)
+	if isinstance(_v, basestring):
+		COMMANDS[_k] = os.path.normpath(_v)
+		if _v.endswith('.py') or _v.endswith('.pyw'):
+			if not os.path.exists(_v):
+				print('Missing %s' % _v)
 
 
 def command_help(arg_error=False):
@@ -40,8 +47,8 @@ def command_help(arg_error=False):
 	if arg_error:
 		print('\nERROR:\nMissing argument\n\n')
 	print('Use the qshot command with any of the following arguments:\n')
-	args = sorted([k for k,v in COMMANDS.items()
-	               if not v.startswith('http')])
+	args = sorted([k for k, v in COMMANDS.items()
+	               if not str(v).startswith('http')])
 	print('    ' + '\n    '.join(sorted(COMMANDS.keys())))
 	print('For example, use `qshot gui` to show the main Qshot window')
 	print('Use -h for additional help info about each command')
@@ -102,12 +109,17 @@ def main():
 
 	elif arg in COMMANDS:
 		args = sys.argv[2:]
-		cmd = 'python %s %s' % (COMMANDS[arg], ' '.join(sys.argv[2:]))
-		print(cmd)
-		os.system(cmd)
+		if callable(COMMANDS[arg]):
+			COMMANDS[arg](*args)
+		else:
+			cmd = 'python %s %s' % (COMMANDS[arg], ' '.join(sys.argv[2:]))
+			print('execute command: ' + cmd)
+			os.system(cmd)
 
 	else:
 		command_help(True)
 
 if __name__=='__main__':
+	# python qshot_command.py hello
+	#submit_version -project kardemommeby -run_local
 	main()
