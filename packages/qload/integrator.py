@@ -2,6 +2,7 @@ from __future__ import division, print_function as _print_function
 
 import os
 import fnmatch
+from qscripts.apps.maya import qload_commands as qcm
 import qshot
 import qshot.context
 from qshot import Path
@@ -125,9 +126,8 @@ class SceneOperation(object):
 			return filepath.selectfile()
 
 		if c.MAYA:
-			self._log.debug("# maya: qshot.programs.maya.scene.openFile('%s')" % filepath)
-			import qshot.programs.maya.scene as scene
-			return scene.openFile(filepath)
+			qcm.openFile(str(filepath))
+			return True
 
 		if c.NUKE:
 			self._log.debug("# nuke: nuke.scriptOpen('%s')" % filepath)
@@ -154,10 +154,7 @@ class SceneOperation(object):
 		if not options:
 			filepath = self.ma_mb_hack(filepath)
 		if c.MAYA:
-			import pymel.core as pc
-			pc.importFile(str(filepath),
-			              namespace=filepath.stem,
-			              ignoreVersion=True)
+			qcm.importFile(str(filepath))
 			return True
 		raise NotImplementedError('import_file')
 
@@ -190,10 +187,7 @@ class SceneOperation(object):
 		return True
 
 	def integrator_reference_file(self, filepath, context, operation=HOOKS.reference_default):
-		# C:\Program Files\Autodesk\Maya2018\Python\Lib\site-packages\pymel\core\system.py
-		##if operation==HOOKS.reference_pubfile and '/dev/' in filepath:
-		##	# goddamnit - the filepath that is set on Context is the default dev ma file
-		##	operation = 'FUCKING_CONTEXT_PATH_HACK'
+		_LOG.debug('integrator_reference_file')
 		if operation==HOOKS.reference_default or (operation==HOOKS.reference_pubfile
 												  and '/dev/' in filepath):
 			# Reference the rig mb file, for the active asset, regardless of which
@@ -205,21 +199,7 @@ class SceneOperation(object):
 			assert len(files)==1
 			assert isinstance(files[0], basestring)
 			filepath = files[0]
-			##try:
-			##	filepath = files[0]['pub']['path']
-			##	filepath # breakpoint
-			##except:
-			##	# where the hell does this bug come from, suddenly get_default_paths
-			##	# returns just the pathsl, and not... whatever it used to return
-			##	filepath = files[0]
 			operation = HOOKS.reference_pubfile
-		##elif filepath in (None, '', '.'):
-		##	# What the Hell - it's suppsoed to be set on context, but sometimes it isnt
-		##	# Something to do with selecting first cell after load
-		##	files = context._context_default_files('work', context.step)
-		##	assert len(files)==1
-		##	assert isinstance(files[0], basestring)
-		##	filepath = files[0]
 
 		filepath = Path(filepath)
 		if not filepath.exists():
@@ -243,71 +223,16 @@ class SceneOperation(object):
 			if not c.MAYA:
 				Path(filepath).selectfile()
 			else:
-				import pymel.core as pc
-				pc.createReference(str(filepath),
-					               ignoreVersion = True,
-					               namespace=namespace)
+				qcm.createReference(str(filepath))
 
 		if c.MAYA or c.MOCK_MAYA:
-			"""
-			if 0:
-				# Not creating Activities yet - need some magic (probably on context)
-				# to figure out the current seq, scene and shot
-				scene = Path(_sceneName())
-				scene = qshot.api.findNOTINUSE('Scene', project_id=context.project.id,
-											   code=scene.stem.replace('_anim',''))
-				if scene:
-					scene = scene[0]
-				else:
-					return True
-
-				from qshot.sql.model import Activity
-				data = {
-				    'entity':    {'code': context.entity['code'],
-				                  'id': context.entity['id'],
-				                  'type': context.entity['entity_type']},
-				    'task':      None,
-				    'reference_file':  str(filepath),
-				    'reference_file_date': filepath.modified().datetime,
-				    'operation': operation,
-				    'scene':     scene,
-				    'scene_date':scene.modified().datetime,
-				    'qshot_version': qshot.__version__
-				}
-				if context.task:
-					data['task'] = {'code': context.task['code'],
-					                'step': context.task['step'],
-					                'id': context.task['id']}
-
-				ARGS = dict(code=('Referenced %s into %s'
-				           % (filepath.name,scene.name)),
-				            name  = 'Referenced asset %s' % scene.name,
-				            text = ("Referenced %s into %s" % (filepath, scene)),
-				            group = 'maya_create_reference',
-				            project_id    = context.project.id,
-				            projectname   = context.project.code,
-				            entity_type   = 'Scene',
-				            entity_code   = scene['code'],
-				            entity_id     = scene['id'],
-				            sequence_id   = None,
-				            sequence_code = None,
-				            #user_name     = qshot.LoggedInUser.name,
-				            created_by_id  = qshot.LoggedInUser.id, # BUGFIX ALERT!
-				            data = data)
-				ac = Activity(**ARGS)
-				if c.MAYA:
-					ac.add_to_session(commit=True)
-				"""
 			return True
 		return False
-
-
 	def integrator_save_file(self, filepath, context):
 		if c.NUKE:
 			self._log.debug("# nuke: nuke.scriptSave()")
 			return nuke.scriptSave()
 		raise NotImplementedError('save')
-
 
 	def integrator_save_as(self, targetpath, context):
 		"""Save currently open file as target file"""
@@ -388,21 +313,51 @@ def create_maya_scene(filepath, context, ignore_file_exists_error=True):
 def _sceneName():
 	return Path(mc.file(q=True, sceneName=True))
 
+# Save activity record to Qshot when creating references
+# Not in use yet - we need some magic (probably on context) to figure out the current seq, scene and shot
+"""
+	scene = Path(_sceneName())
+	scene = qshot.api.findNOTINUSE('Scene', project_id=context.project.id,
+								   code=scene.stem.replace('_anim',''))
+	if scene:
+		scene = scene[0]
+	else:
+		return True
 
-def getAvailableNamespace(name):
-	"""Get namespace with next avaiable copy number by checking all existing
-	reference namespaces - including unloaded references. (Karl's bug)"""
-	refs = mc.ls(type='reference')
-	namespaces = []
-	for referenceNode in mc.ls(type='reference'):
-		if referenceNode!='sharedReferenceNode':
-			filePathWithCopyNumber = mc.referenceQuery(referenceNode, filename=True)
-			namespaces.append(mc.file(filePathWithCopyNumber, query=True, namespace=True))
-	newNamespace = name
-	i = 1
-	while newNamespace in namespaces:
-		newNamespace = '%s%i' % (name, i)
-		i += 1
-		if i > 10000:
-			raise Exception('Cannot figure out new namespace')
-	return newNamespace
+	from qshot.sql.model import Activity
+	data = {
+		'entity':    {'code': context.entity['code'],
+					  'id': context.entity['id'],
+					  'type': context.entity['entity_type']},
+		'task':      None,
+		'reference_file':  str(filepath),
+		'reference_file_date': filepath.modified().datetime,
+		'operation': operation,
+		'scene':     scene,
+		'scene_date':scene.modified().datetime,
+		'qshot_version': qshot.__version__
+	}
+	if context.task:
+		data['task'] = {'code': context.task['code'],
+						'step': context.task['step'],
+						'id': context.task['id']}
+
+	ARGS = dict(code=('Referenced %s into %s'
+			   % (filepath.name,scene.name)),
+				name  = 'Referenced asset %s' % scene.name,
+				text = ("Referenced %s into %s" % (filepath, scene)),
+				group = 'maya_create_reference',
+				project_id    = context.project.id,
+				projectname   = context.project.code,
+				entity_type   = 'Scene',
+				entity_code   = scene['code'],
+				entity_id     = scene['id'],
+				sequence_id   = None,
+				sequence_code = None,
+				#user_name     = qshot.LoggedInUser.name,
+				created_by_id  = qshot.LoggedInUser.id, # BUGFIX ALERT!
+				data = data)
+	ac = Activity(**ARGS)
+	if c.MAYA:
+		ac.add_to_session(commit=True)
+"""
