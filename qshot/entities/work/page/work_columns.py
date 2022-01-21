@@ -14,34 +14,36 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		qclock = gridConfig.get('showingInQClock', False)
 		self._columns_config = [
 			# code               name                 dtype       editable hidden/config
-			('id',               '',                  'id',       False,   True),
-			('fm',               '',                  'id',       False,   True),
-			('code',               '',                'str',      False,   True),
-			('fm_project_name',   'Project',          'str',      False,   False),
-			('fm_category_label', 'Category',         'str',      False,   {'hidden': qclock,
-																			'dataSetter': self.dataSetter_capitalize}),
-			('fm_activity_label', 'Activity',         'str',      False,   {'dataSetter': self.dataSetter_capitalize}),
-			('fm_username',       'User',             'str',      False,   qclock),
-			#('year',               '',                'int',      False,   True),
-			#('month',              '',                'int',      False,   True),
-			#('day',                '',                'int',      False,   True),
-			('date',               '',                'date',     False,   {'hidden': qclock,
-																			'dataSetter': self.dataSetter_date}),
-			('hours',              '',                'float',    True,    {'singleClick': qclock, 'multiEdit':False}),
-			('comment',            '',                'str',      True,    {'singleClick': qclock, 'multiEdit':False}),
-			('status',             '',                'str',      False,   qclock),
-			('fm_project_id',      '',                'int',      False,   auditing),
-			('fm_employee_id',     '',                'int',      False,   auditing),
-			('fm_activity_id',     '',                'int',      False,   auditing),
-			('fm_activity_ended',  '',                'bool',     False,   auditing),
-			('user_id',            '',                'int',      False,   auditing),
-		    ('task_id',            '',                'int',      False,   auditing),
-		    ('qs_meta',            'Metadata',        'str',      False,  {'hidden': True,
+			['id',               '',                  'id',       False,   True],
+			['fm',               '',                  'id',       False,   True],
+			['code',               '',                'str',      False,   True],
+			['fm_project_name',   'Project',          'str',      False,   False],
+			['fm_category_label', 'Category',         'str',      False,   {'hidden': qclock,
+																			'dataSetter': self.dataSetter_capitalize}],
+			['fm_activity_label', 'Activity',         'str',      False,   {'dataSetter': self.dataSetter_capitalize}],
+			['fm_username',       'User',             'str',      False,   qclock],
+			#('year',               '',                'int',      False,   True],
+			#('month',              '',                'int',      False,   True],
+			#('day',                '',                'int',      False,   True],
+			['date',               '',                'date',     False,   {'hidden': qclock,
+																			'dataSetter': self.dataSetter_date}],
+			['hours',              '',                'float',    True,    {'singleClick': qclock, 'multiEdit':False}],
+			['comment',            '',                'str',      True,    {'singleClick': qclock, 'multiEdit':False}],
+			['status',             '',                'str',      False,   qclock],
+			['fm_project_id',      '',                'int',      False,   auditing],
+			['fm_employee_id',     '',                'int',      False,   auditing],
+			['fm_activity_id',     '',                'int',      False,   auditing],
+			['fm_activity_ended',  '',                'bool',     False,   auditing],
+			['user_id',            '',                'int',      False,   auditing],
+		    ['task_id',            '',                'int',      False,   auditing],
+		    ['qs_meta',            'Metadata',        'str',      False,  {'hidden': True,
 																		   'columnGroup': 'Auditing',
 																		   'showCellTooltip': True,
-																		   'dataSetter': self.metadata_dataSetter})
+																		   'dataSetter': self.metadata_dataSetter}]
 		]
 		for col in self._columns_config:
+			if col[-1] in (True, False):
+				col[-1] = {'hidden': col[-1]}
 			col[-1]['cellDelegateClass'] = WorkDelegate
 			col[-1]['validateColumn'] = workValidator
 

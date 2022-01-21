@@ -34,3 +34,6 @@ coverage/
 /qshot/sql/credentials.py
 temp.py
 /qshot/apps/fmsync/pymysql
+/qshot/apps/skattefunn/*.pickle
+/qshot/apps/skattefunn/*.csv
+/qshot/apps/skattefunn/*.json

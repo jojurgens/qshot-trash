@@ -738,6 +738,9 @@ class LinkedImageButton(QtGui.QPushButton):
 		return False
 		#return self.entity['entity_type'] != 'Version'
 
+	def _debug_info(self, detailed=True):
+		return {'# entity': qshot._entity_hash(self.entity)}
+
 
 
 class LinkedAssetfileButton(LinkedImageButton):
