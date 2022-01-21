@@ -255,8 +255,8 @@ def default_files_so_fucking_deprecated(asset, steps=None,
 	# This function needs a rethink. How data is retirned is pretty unintuitive.
 	# I think it's only QLoad that uses this anyway
 	from qshot.config.tasks import get_steps
-	ordered_dict = dict if serializable else qshot.odict()
-	sorted_dict  = dict if serializable else qshot.sdict()
+	ordered_dict = dict if serializable else qshot.odict
+	sorted_dict  = dict if serializable else qshot.sdict
 	return_list = True
 	if isinstance(steps, basestring):
 		steps = [steps]

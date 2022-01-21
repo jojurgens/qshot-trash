@@ -337,4 +337,6 @@ class Page(entity_page.EntityPage):
 		else:
 			# guess this is the main Gallery page, so attempt to reload contents
 			# of 'Related Tasks' tab
-			self.sub_tabs.tabs['Task'].content.reloadGridFromPage()
+			subTab = self.sub_tabs.tabs['Task'].content
+			if subTab:
+				subTab.reloadGridFromPage()

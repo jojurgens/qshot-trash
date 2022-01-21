@@ -127,6 +127,9 @@ def create(subject        = '',
 	del(assets, sequences, shots, takes, versions, assetfiles)
 	linked = dict((k,v) for k,v in linked.items() if v)
 
+	if step=='None':
+		qshot.RAISE_HELL('Step is string with much wrongness')
+		step = ''
 
 	# Set the note's code automatically to a sanitized version of the subject or content text
 	# todo 2017-04: Maybe project/entity/date would be better?

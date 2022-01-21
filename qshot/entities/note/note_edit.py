@@ -609,7 +609,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 				data.update({
 			        'link_type': self.NoteApp.context.entity_type,
 			        'link_ids':  self.NoteApp.context['id'],
-					'step':      str(gui.combo_step.get_value())
+					'step':      str(gui.combo_step.get_value() or '')
 				})
 
 			if not data['subject'] and not data['content']:

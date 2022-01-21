@@ -294,6 +294,8 @@ def fetch_linked_tasks(link_type,
 	return result
 
 def _get_taskworks(link_type, tasks):
+	if not tasks:
+		return {}, None
 	if link_type in ('Sequence', 'Asset'):
 		taskwork_query = ('SELECT id, hours, comment, username, date, task_id'
 		                  ' FROM TaskWork WHERE task_id IN (%s)'

@@ -6,7 +6,7 @@ tm = time.time()
 import _qshot_bootstrap
 import qshot as _qshot
 from qshot.lib.dicts import sdict as _sdict
-from qshot import Path
+from qshot.lib.qpath import Path # must use full path here, not `from qshot import Path`!
 
 _ROOT = Path(_qshot_bootstrap.ICONS_DIR+'/')
 

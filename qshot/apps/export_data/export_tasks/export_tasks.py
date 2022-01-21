@@ -479,7 +479,7 @@ if __name__=="__main__":
 										args.output_dir, show_file=False)
 			exporter, writer, fp2 = run('omniplan', 'Sequence', prj.code,
 										args.output_dir, show_file=False)
-			files.extend([f1, fp2])
+			files.extend([fp1, fp2])
 	else:
 		for project in args.project:
 			for entity_type in args.entity_type:

@@ -198,8 +198,9 @@ class SideBar(sidebar.SideBar):
 	def __filters(self): pass
 	# ==========================================================================
 
-	def filtersChanged(self, caller='', resize_boxes_after_load=False,
-		                forceSavedValues=None):#, changed_what):
+	def filtersChanged(self, caller='SideBar.filtersChangedHoHey',
+					   resize_boxes_after_load=False,
+					   forceSavedValues=None):#, changed_what):
 
 		# Set self.loading to True, to avoid multiple loads. Use a timer to
 		# reset this, in case something goes wrong
@@ -381,7 +382,7 @@ class SideBar(sidebar.SideBar):
 			"""
 			pass
 
-		elif caller not in ('ShowWhatBoxes', '_DebugBox', 'clearSidebarFilters'):
+		elif caller not in ('ShowWhatBoxes', '_DebugBox', 'clearSidebarFilters', 'SideBar.filtersChangedHoHey'):
 			qshot.RAISE_HELL('_loadFilterBoxes %s' % caller)
 
 		self._log.notice("SideBar.loadFilterBoxes - caller: '%s'" % caller)

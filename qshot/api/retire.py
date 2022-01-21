@@ -501,6 +501,10 @@ class RetireEntity(object):
 class RetireTask(RetireEntity):
 	entity_type = 'Task'
 
+	# FixMe 2022: Should we retire notes when retiring tasks?
+	# Or keep the note linked to the entity...
+	retire_notes = False
+
 	def _columns(self):
 		columns = [('usernames',   ''  , {}),
 			       ('asset',       None, {'o2m': True, 'link_type': 'Asset'}),
@@ -510,8 +514,15 @@ class RetireTask(RetireEntity):
 			       ('project',     None, {'o2m': True, 'link_type': 'Project'}),
 			       ('files',       []  , {'m2m': True, 'link_type': 'Assetfile'}),
 			       ('users',       []  , {'m2m': True, 'link_type': 'User'}),
-			       ('notes',       []  , {'m2m': True, 'link_type': 'Note',
-		                                  'retire_children': retire_note})]
+
+		           # FixMe 2022: Should we retire notes when retiring tasks?
+		           # Or keep the note linked to the entity...
+			       ##('notes',       []  , {'m2m': True, 'link_type': 'Note',
+		           ##                       'retire_children': retire_note})
+		           ]
+		if self.retire_notes:
+			columns.append(('notes', [], {'m2m': True, 'link_type': 'Note',
+			                              'retire_children': retire_note}))
 		return columns
 
 	def retire(self, commit=True):
@@ -523,13 +534,13 @@ class RetireTask(RetireEntity):
 
 		DEBUG = {
 			'before': [rec.project, rec.asset, rec.shot, rec.usernames, rec.users,
-		               rec.users, rec.files, rec.notes]
+		               rec.users, rec.files]
 		}
 		self._unset_values() #FIXME: Figure out how to deal with notes that are linked to multiple things
 		DEBUG['values_after'] = [rec.usernames, rec.project, rec.projectname,
 	                             rec.asset, rec.shot, rec.scene, rec.sequence,
-	                             rec.users, rec.files, rec.notes]
-		assert DEBUG['values_after'] == ['', None, None, None, None, None, None, [], [], []]
+	                             rec.users, rec.files]
+		assert DEBUG['values_after'] == ['', None, None, None, None, None, None, [], []]
 
 		if commit:
 			rec.commit(catch_errors=False)
