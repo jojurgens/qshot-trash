@@ -4,6 +4,7 @@ __all__ = ['StepStatusTypeButtons', 'ButtonMenu', 'CreateNoteDialog', 'ClosedNot
 import qshot
 import qshot.qt
 from qshot.qt import QtCore, QtGui
+import qshot.qt.qtwidgets2 as qtw
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.qt.spyder.icon_manager as ima
@@ -238,15 +239,17 @@ class CreateNoteDialog(QtGui.QDialog):
 		super(CreateNoteDialog, self).accept()
 
 
-class ClosedNotesCheckBox(QtGui.QCheckBox):
+class ClosedNotesCheckBox(qtw.CheckBox):
 	def show(self):
-		if self._alwaysHide:
+		if getattr(self, '_alwaysHide', False):
+			qshot.RAISE_HELL('redundant')
 			super(ClosedNotesCheckBox, self).setVisible(False)
 		else:
 			super(ClosedNotesCheckBox, self).show()
 
 	def setVisible(self, state):
-		if self._alwaysHide:
+		if getattr(self, '_alwaysHide', False):
+			qshot.RAISE_HELL('redundant')
 			super(ClosedNotesCheckBox, self).setVisible(False)
 		else:
 			super(ClosedNotesCheckBox, self).setVisible(state)

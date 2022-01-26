@@ -1,4 +1,5 @@
 from qshot.qt import QtGui, QtCore, Qt
+import qshot.qt.qtwidgets2 as qtw
 import qshot.icons2 as qicons
 
 
@@ -72,13 +73,13 @@ class _NoteScrollArea(QtGui.QScrollArea):
 		super(_NoteScrollArea, self).setVisible(state)
 
 
-class _NoteWidget(QtGui.QWidget):
-	def show(self):
-		super(_NoteWidget, self).show()
-	def hide(self):
-		super(_NoteWidget, self).hide()
-	def setVisible(self, state):
-		super(_NoteWidget, self).setVisible(state)
+class _NoteWidget(qtw.Widget):
+	##def show(self):
+	##	super(_NoteWidget, self).show()
+	##def hide(self):
+	##	super(_NoteWidget, self).hide()
+	##def setVisible(self, state):
+	##	super(_NoteWidget, self).setVisible(state)
 
 	def setObjectName(self, name):
 		super(_NoteWidget, self).setObjectName(name)

@@ -32,6 +32,7 @@ if __name__=='__main__':
 
 import qshot.api.note as api_note
 import qshot.entities.note.__init__ as note_init
+from qshot.entities.note import Constants as c
 import qshot.entities.note.note_sidepanel as note_sidepanel
 import qshot.entities.note.note_scratch as note_scratch
 
@@ -91,7 +92,18 @@ class NoteContext(qshot.context.Context):
 		FIND = self.appx.find_notes_by_linked_entity
 		if self.entity_type=='PlayItem':
 			# Find notes on the version that this PlayItem uses
-			notes = FIND('Version', {'entity_type': 'Version', 'id': self.entity['version_id']},
+			#try:
+			linked_entity = {
+			    'entity_type': 'Version',
+			    'id': self.entity['version_id'],
+			    #'shot_id': self.entity['shot_id']
+			    }
+			if self.entity['shot_id']:
+				linked_entity['shot_id'] = self.entity['shot_id']
+			else:
+				# Huh, PlayItems only linked to version and not to shot? Must be bug
+				linked_entity['shot_id'] = self.entity['version']['shot_id']
+			notes = FIND('Version', linked_entity,
 			             force_include_notes=self._force_include_notes)
 		else:
 			notes = FIND(self.entity_type, self.entity,
@@ -331,13 +343,12 @@ class NoteApplication(qshot.core.Application):
 			# not just for that task's step
 
 			shotnotes = (self.window.show_shotnotes_checkBox.isChecked()
-		                 if link_type=='Sequence' else False)
+		                 if link_type in ('Sequence', 'Version', 'PlayItem') else False)
 
-			notes = api_note.find_notes_by_linked_entity(
-			    link_type, linked_entity,
-			    caller=caller, extract=True,
-			    force_include_notes = force_include_notes,
-			    include_shotnotes_with_sequence = shotnotes)
+			notes = api_note.find_notes_by_linked_entity(link_type, linked_entity,
+			                                             caller=caller, extract=True,
+			                                             force_include_notes = force_include_notes,
+			                                             include_shotnotes_with_sequence = shotnotes)
 
 		for n in notes:
 			for k in ('versions','tasks','assetfiles'):
@@ -577,9 +588,7 @@ class NoteGuiApp(NoteApplication):
 			self.open_note()
 		elif what=='close_note':
 			self.close_note()
-		elif what=='toggle_show_closed':
-			self.refresh_context()
-		elif what=='refresh_context':
+		elif what in (c.TOGGLE_SHOW_CLOSED, c.TOGGLE_SHOW_SHOTNOTES, 'refresh_context'):
 			self.refresh_context()
 		elif what=='set_current_note':
 			self.set_current_note(args)
