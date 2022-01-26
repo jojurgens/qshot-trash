@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function, absolute_import
+from qsix import *
 
 __all__ = ['create_note', 'set_step', 'attach_image', 'save_annotated_image',
            'remove_annotated_image', 'find_notes_by_linked_entity']
@@ -139,7 +140,7 @@ def create(subject        = '',
 	else:
 		code = h.str_safe(data.get('content') or 'note')
 	try:
-		code = project['code'] + '/' + linked.values()[0][0].code + '/' + code
+		code = project['code'] + '/' + viewvalues(linked)[0][0].code + '/' + code
 	except:
 		pass
 	code = code[:255]
@@ -189,7 +190,7 @@ def create(subject        = '',
 		_get_linked_entity_from_tasks(tasks, linked)
 	'''
 
-	if not ticket and not any([len(x) for x in linked.values()]):
+	if not ticket and not any([len(x) for x in viewvalues(linked)]):
 		# todo 2017-04:: Allow notes that are only linked to project, user etc
 		raise qshot.exc.SchemaError(u'Notes must be linked to an entity')
 
@@ -531,7 +532,7 @@ def set_thumbnail_from_entity(note, attachment=None, commit=True): # from 3.5
 												  inject = True)
 		print('add_main_version_to_shots')
 		if versions:
-			setattr(note, '_thumbnail', versions.values()[0].DATA['_thumbnail'])
+			setattr(note, '_thumbnail', viewvalues(versions)[0].DATA['_thumbnail'])
 			changed = True
 
 	elif note.assets:
@@ -623,11 +624,14 @@ def find_notes_by_linked_entity(link_type,
 	except:
 		_log.debug(link_type)
 
-	if link_type=='Cut':
-		# Cut page displays Shot notes
-		link_type = 'Shot'
+	Note, Shot = m.Note, m.Shot
+
+	##if link_type=='Cut':
+	##	# Cut page displays Shot notes
+	##	link_type = 'Shot'
 	if link_type=='Note':
-		return
+		qshot.RAISE_HELL('Hey, you!')
+
 	if isinstance(parent_entity, (int,long)):
 		raise TypeError('parent_entity is int')
 
@@ -635,11 +639,11 @@ def find_notes_by_linked_entity(link_type,
 		# fottland request 2014-09-18
 		link_type, linked_id = _get_linked_task_entity(parent_entity)
 	else:
-		if parent_entity['entity_type'] == 'Cut':
-			# Cut page displays Shot notes
-			linked_id = parent_entity['shot']['id']
-		else:
-			linked_id = parent_entity['id']
+		##if parent_entity['entity_type'] == 'Cut':
+		##	# Cut page displays Shot notes
+		##	linked_id = parent_entity['shot']['id']
+		##else:
+		linked_id = parent_entity['id']
 
 	table = m.TABLES[link_type]
 	if link_type=='Shot':
@@ -649,6 +653,21 @@ def find_notes_by_linked_entity(link_type,
 		query = Note.query(joinedload=['tasks','assetfiles'])
 
 	query = query.join(table.notes)
+
+	#if (include_shotnotes_with_sequence
+	#	and link_type=='Version'
+	#	and parent_entity['shot_id']):
+	#	# We should actually join on both Shot and Version here, but that turned
+	#	# into a horribly complex and much too heavy query. I'm sure there's a
+	#	# better way to do this (or at least refactor to use subquery!), but
+	#	# right now we just wanna make Arnten happy, so let's wing it
+	#	shotnotes_query = (Note.query(Note.id)#, Note.subject, Shot.id, Shot.code)
+	#						   .join(Shot.notes)
+	#						   .filter(Shot.id==parent_entity['shot_id']))
+	#	shotnotes_ids = shotnotes_query.all()
+	#	force_include_notes = force_include_notes or []
+	#	force_include_notes.extend([x[0] for x in shotnotes_ids])
+
 	if force_include_notes:
 		query = query.filter(m.or_(table.id==linked_id,
 		                           Note.id.in_(force_include_notes)))
@@ -660,14 +679,22 @@ def find_notes_by_linked_entity(link_type,
 		return query
 
 	notes = query.all()
+	if (include_shotnotes_with_sequence
+		and link_type=='Version'
+		and parent_entity['shot_id']):
+		shotnotes_query = Note.query(joinedload=['versions', 'tasks', 'assetfiles', 'sequences'])\
+	                          .join(Shot.notes)\
+	                          .filter(Shot.id==parent_entity['shot_id'])
+		shotnotes = shotnotes_query.all()
+		notes.extend(shotnotes)
 
 	if link_type == 'Shot' and 'sequence_id' in parent_entity:
 		# Show sequence notes on shots. I kind'a think that this is happening
 		# elsewhere as well, but no time to deal with it
-		seqnotes = m.Note.query(joinedload=['versions', 'tasks', 'assetfiles', 'sequences'])\
-	                     .join(m.Sequence.notes)\
-	                     .filter(m.Sequence.id==parent_entity['sequence_id'])
-		seqnotes = seqnotes.all()
+		seqnotes_query = Note.query(joinedload=['versions', 'tasks', 'assetfiles', 'sequences'])\
+	                         .join(m.Sequence.notes)\
+	                         .filter(m.Sequence.id==parent_entity['sequence_id'])
+		seqnotes = seqnotes_query.all()
 		for n in seqnotes:
 			# Cheap hack to tell the NoteSummaryDelegate to paint the seqname
 			n.SEQNOTE_ON_SHOTS_HACK_2021 = n.sequences[0].code
@@ -683,8 +710,10 @@ def find_notes_by_linked_entity(link_type,
 			n.SHOTNOTE_ON_SEQ_HACK_2021 = n.shots[0].code
 		notes.extend(shotnotes)
 
-	notes2 = [x.extract() for x in notes]
-	notes3 = NoteList(notes2)
+	notes2 = {}
+	for note in notes:
+		notes2[note.id] = note.extract()
+	notes3 = NoteList(viewvalues(notes2))
 	tm_notes = time.time()-tm
 
 	# fetch replies linked to the notes we got. The Note panel needs this in order

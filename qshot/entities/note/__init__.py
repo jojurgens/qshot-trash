@@ -106,3 +106,7 @@ class ReplyWidget:
 			replybox.setStyleSheet('background-color:orange')
 
 """
+
+class Constants:
+	TOGGLE_SHOW_CLOSED = 'toggle_show_closed'
+	TOGGLE_SHOW_SHOTNOTES = 'toggle_show_shotnotes'

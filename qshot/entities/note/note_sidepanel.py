@@ -3,16 +3,18 @@ from __future__ import print_function
 import sys
 import qshot
 from qshot import sdict
-import qshot.entities.note.widgets.text
-import qshot.qgrid.constants as qgconst
 from qshot.qt import QtCore, QtGui, Qt
+import qshot.qt.qtwidgets2 as qtw
+import qshot.qgrid.constants as qgconst
 import qshot.config.tasks as config_tasks
 import qshot.gui.pages.entity_grid as grid
 import qshot.entities.note.__init__ as note_init
+from qshot.entities.note import Constants as c
 import qshot.entities.note.note_edit as note_edit
 import qshot.entities.note.widgets.new_note as new_note
 import qshot.entities.note.widgets.crap as crap_widgets
 import qshot.entities.note.widgets as note_widgets
+import qshot.entities.note.widgets.text
 
 BUTTONS_BOTTOM = ['button_screenGrab', 'button_toolsMenu']
 
@@ -184,42 +186,51 @@ class NoteWidget(crap_widgets._NoteWidget):
 			self.setStyleSheet('background: rgb(85, 76, 61)')
 
 		self.noteGrid = self._build_grid()
+		pageType = self.config_page['page_type']
 
-		if self.config_page['page_type'] != 'Note':
-			splitterTopFrame = crap_widgets._NoteWidget(self)
-			splitterTopFrame.setObjectName(self.objectName()+'/splitterTopFrame-2393h')
-			splitterTopLayout = qvBoxLayout(None, 'splitterTopLayout')
-			splitterTopFrame.setLayout(splitterTopLayout)
-			splitterTopLayout.addWidget(self.headerWidget)
-			splitterTopLayout.addWidget(self.noteGrid.gridView)
-			splitterTopFrame.setContentsMargins(0,0,0,0)
-			splitterTopLayout.setContentsMargins(0,0,0,0)
-			if DEBUG_COLORS:
-				splitterTopFrame.setStyleSheet('background-color: rgb(70, 95, 57)')
+		if pageType != 'Note':
+			objName = self.objectName()
+			with crap_widgets._NoteWidget(self,
+										  objectName = objName+'/splitterTopFrame-2393h',
+										  contentsMargins = (0,0,0,0)
+										  ) as splitterTopFrame:
+				with qtw.VBoxLayout(objectName = objName+'/splitterTopLayout',
+									contentsMargins = (0,0,0,0)) as splitterTopLayout:
+					if DEBUG_COLORS:
+						splitterTopFrame.setStyleSheet('background-color: rgb(70, 95, 57)')
 
-			cb = self.show_closed_notes_checkBox = \
-				note_widgets.ClosedNotesCheckBox('Show Closed Notes')
-			cb.setObjectName(self.objectName()+'/show_closed_notes_checkBox-292n')
-			cb._alwaysHide = self.config_page['page_type'] == 'Note'
-			cb.clicked[bool].connect(lambda *x: self.note_signal.emit('toggle_show_closed',{}))
-			cb.setFocusPolicy(Qt.NoFocus)
+					splitterTopLayout.addWidget(self.headerWidget)
+					splitterTopLayout.addWidget(self.noteGrid.gridView)
 
-			checkBoxesBelowGrid = QtGui.QHBoxLayout()
-			checkBoxesBelowGrid.setContentsMargins(0,0,0,5)
-			splitterTopLayout.addLayout(checkBoxesBelowGrid)
-			checkBoxesBelowGrid.addWidget(cb)
-			checkBoxesBelowGrid.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
-															QtGui.QSizePolicy.Minimum))
+					with qtw.HBoxLayout(contentsMargins=(0,0,0,5),
+										parentLayout=splitterTopLayout) as checkBoxesBelowGrid:
 
-			if self.config_page['page_type'] == 'Sequence':
-				cb = self.show_shotnotes_checkBox = \
-					QtGui.QCheckBox('Show Shot Notes')
-				cb.setToolTip('Show notes on all shots that belong to sequence, as well as notes on selected sequence')
-				cb.setObjectName(self.objectName()+'/show_shotnotes_checkBox-292n')
-				cb.setChecked(False)
-				cb.clicked[bool].connect(lambda *x: self.note_signal.emit('toggle_show_closed',{}))
-				cb.setFocusPolicy(Qt.NoFocus)
-				checkBoxesBelowGrid.addWidget(cb)
+						self.show_closed_notes_checkBox = \
+							note_widgets.ClosedNotesCheckBox(self, text = 'Show Closed Notes',
+															 objectName = objName+'/show_closed_notes_checkBox-292n',
+															 clicked = lambda *x: self.note_signal.emit(c.TOGGLE_SHOW_CLOSED,{}),
+															 focusPolicy = Qt.NoFocus,
+															 parentLayout = checkBoxesBelowGrid)
+						self.show_closed_notes_checkBox._alwaysHide = pageType == 'Note' # redundant!
+
+						checkBoxesBelowGrid.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
+																		QtGui.QSizePolicy.Minimum))
+
+						if pageType in ('Sequence', 'Version', 'PlayItem'):
+							##cb = self.show_shotnotes_checkBox = \
+							##	QtGui.QCheckBox('Show Shit Notes')
+							tip = ('Show notes on all shots in sequence,'
+								   ' together with notes on selected sequence'
+								   if pageType=='Sequence'
+								   else 'Show all notes on the shot this version belongs to')
+
+							self.show_shotnotes_checkBox = \
+								qtw.CheckBox(self, text = 'Show Shot Notes',
+											 toolTip = tip,
+											 objectName = objName+'/show_shotnotes_checkBox-292n',
+											 clicked = lambda *x: self.note_signal.emit(c.TOGGLE_SHOW_SHOTNOTES,{}),
+											 focusPolicy = Qt.NoFocus,
+											 parentLayout = checkBoxesBelowGrid)
 
 		self._build_editbox()
 		self.widgets['edit_area'] = self.edit_area
@@ -232,7 +243,7 @@ class NoteWidget(crap_widgets._NoteWidget):
 		self.box.gui._mainWidget.layout().insertWidget(0, self.newNoteBox)
 		self.edit_area.set_create_note_mode('no_entity', 'NoteWidget.build')
 
-		if self.config_page['page_type'] == 'Note':
+		if pageType == 'Note':
 			self.mainLayout.addWidget(self.headerWidget)
 			self.mainLayout.addWidget(self.edit_area)
 			self.noteGrid.gridView.hide()
