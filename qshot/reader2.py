@@ -226,7 +226,8 @@ def get_fmhours_normalized(filters):
 	args = {
 	    'filters': filters.get('conditions'),
 	    'use_test_db': filters.get('use_test_db', False),
-	    'filter_days': filters.get('filter_days')
+	    'filter_days': filters.get('filter_days'),
+	    'add_missing_days': filters.get('add_missing_days')
 	}
 	hours = fm.normalize_hours(**args)
 	for hr in hours:
