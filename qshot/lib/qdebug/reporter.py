@@ -10,7 +10,7 @@ _PRINT_ERRORS = True
 try:
 	import _qshot_bootstrap
 	_IS_NUKE = _qshot_bootstrap._IS_NUKE
-except ImportError:
+except:
 	_IS_NUKE = 'nuke' in sys.executable.lower()
 
 

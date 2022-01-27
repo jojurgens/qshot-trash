@@ -20,9 +20,16 @@ else:
 from . reporter import *
 from . error_handling import *
 from . helpers import *
-from . refresh import refresh
 from . format_traceback import format_traceback
 from . import testdata
+
+try:
+	from . refresh import refresh
+except ImportError as err:
+	# This fails in Maya 2022
+	def refresh():
+		print('Failed to import refresh.py')
+		print('Original error was: %s' % repr(err))
 
 def _no_rollbar_fallback(x):
     from .reporter import _no_rollbar_fallback

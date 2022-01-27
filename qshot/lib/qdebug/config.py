@@ -11,17 +11,20 @@ ROLLBAR_TOKENS = {
 	'deadline': 'b3edf02f067f44d09fdeeae20040d9b5'
 }
 RAISE_CAUGHT_EXCEPTIONS  = False
-REPORT_CAUGHT_EXCEPTIONS = True
+REPORT_CAUGHT_EXCEPTIONS = False
 PRINT_CAUGHT_EXCEPTIONS  = True
 
 DIE_ON_RAISE_HELL = False
-REPORT_RAISED_HELL = True
+REPORT_RAISED_HELL = False
 
 # Set the default RollBar project
 if os.getenv('ROLLBAR_PROJECT'):
 	ROLLBAR_PROJECT = os.getenv('ROLLBAR_PROJECT')
 elif 'maya' in sys.executable.lower():
 	ROLLBAR_PROJECT = 'qscripts'
+elif 'qshot' in __file__:
+	# Running the version of QDebug that ships with Qshot
+	ROLLBAR_PROJECT = os.getenv('ROLLBAR_PROJECT', 'qshot')
 else:
 	ROLLBAR_PROJECT = os.getenv('ROLLBAR_PROJECT', 'qdebug')
 

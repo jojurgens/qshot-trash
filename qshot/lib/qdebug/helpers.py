@@ -1,8 +1,5 @@
 from __future__ import print_function, absolute_import
 import os, sys
-##_PY3 = sys.version_info.major==3
-##if not _PY3:
-##	from . refresh import refresh
 
 def swallow_stdout():
 	"""
@@ -175,24 +172,6 @@ def typecheck(value, objtype, required=False, name=''):
 	elif value and not isinstance(value, objtype):
 		raise TypeError('Argument is %s - expected %s' % (type(value), objtype))
 
-##def typecheck_list(x, list_content=None):
-##	if not isinstance(x, list):
-##		raise TypeError('Expected list; got %s' % type(x))
-##	if list_content and x:
-##		for xx in x:
-##			if not isinstance(xx, list_content):
-##				for ,  in enumerate():
-##					if isinstance(list_content, (list,tup;
-##				expect = [str(type(t)).split("'")[1]
-##				raise TypeError('Expected list of %s; found %s'
-##				                % (str(type(x)).split("'")[1],
-##				                   str(type(xx)).split("'")[1]))
-
-##def typecheck_int_long(x):
-##	if not isinstance(x, (int,long)):
-##		raise TypeError('Expected int; got %s' % type(x))
-
-
 def address(obj, address_only=True):
 	"""Return object address as a string: ``'<classname @ address>'``"""
 	if address_only:
@@ -200,21 +179,63 @@ def address(obj, address_only=True):
 	return "<%s @ %s>" % (obj.__class__.__name__,
 		                  hex(id(obj)).upper().replace('X', 'x'))
 
-def list_callable(filename, public_only=True, print_names=False, all_string=False):
+def resolve_pyc(filepath):
+	if sys.version_info.major > 2:
+		# Not tested
+		filepath = filepath.replace('\\', '/')\
+			               .replace('/__pycache__/', '')\
+			               .split('.cpython-3')[0]+'.py'
+	else:
+		filepath = filepath.replace('.pyc', '.py').replace('.PYC', '.PY')
+	return filepath
+
+def print_sys_argv(indent=10):
+	"""Formats sys.argvs so that each argument is on a new line"""
+	text = []
+	args = sys.argv[1:]
+
+	if len(args)>1:
+		y = 0
+		for x in args:
+			if y > len(args)-1:
+				break
+			elif y==len(args)-1:
+				this, next_ =  args[y], ''
+			else:
+				this, next_ =  args[y], args[y+1]
+				
+			if y!=len(args)-1 and next_.startswith('-'):
+				y += 1
+				text.append(this)
+			elif y==len(args)-1:
+				text.append(this)
+				break
+			else:
+				key, value = this, next_.strip()
+				if ' ' in value:
+					value = '"%s"' % value
+				text.append('%s %s' % ((key, value)))
+				y = y+2
+	prefix = '\n' + (' ' * indent)
+	print('python %s%s%s' % (sys.argv[0], prefix, prefix.join(text)))
+	
+	
+def list_callable(filepath, public_only=True, print_names=False, all_string=False):
 	"""http://stackoverflow.com/questions/139180/listing-all-functions-in-a-python-module"""
 	# print sorted([x[0] for x in list_callable(r'c:\qvisten_pipeline\qshot-dev\qshot\lib\debug.py')])
 
 	import ast
-	import sys
+	filepath = resolve_pyc(filepath)
+	
 	def top_level_functions(body):
 		return (f for f in body
 		        if isinstance(f, ast.FunctionDef) or isinstance(f, ast.ClassDef))
 
-	def parse_ast(filename):
-		with open(filename, "rt") as file:
-			return ast.parse(file.read(), filename=filename)
+	def parse_ast(filepath):
+		with open(filepath, "rt") as file:
+			return ast.parse(file.read(), filename=filepath)
 
-	tree = parse_ast(filename)
+	tree = parse_ast(filepath)
 	result = []
 	for func in top_level_functions(tree.body):
 		if public_only is False or not func.name.startswith('_'):
@@ -225,3 +246,11 @@ def list_callable(filename, public_only=True, print_names=False, all_string=Fals
 		else:
 			print(sorted([o[0] for o in result]))
 	return result
+	
+"""
+list_callable() can be quite useful for populating ``__all``, so that we 
+don't have to make sure that we remember to include all new none-private functions.
+See how much time we save here? Make sure you use that time for something valuable!
+"""
+import qsix
+__all__ = sorted([x[0] for x in list_callable(__file__)])
