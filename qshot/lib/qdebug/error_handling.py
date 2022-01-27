@@ -1,5 +1,5 @@
 from __future__ import print_function, absolute_import
-__all__ = ['catch_errors', 'RAISE_HELL', 'raise_exception', 'print_error', 'DebugError']
+__all__ = ['catch_errors', 'RAISE_HELL', 'raise_exception', 'print_error']
 
 import sys
 import traceback

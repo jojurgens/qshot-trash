@@ -362,6 +362,7 @@ def _get_linked_entity_from_tasks(tasks, linked):
 
 def _link_note_to_version(note, versions, note_step, auto_create_tasks):
 	_log.debug('')
+	note.versions = versions
 	note.shots = [x.shot for x in versions]
 	note.linked_entity_type = 'Shot' # eggghh
 	note.link_code = ','.join([x.code for x in versions])
@@ -646,12 +647,14 @@ def find_notes_by_linked_entity(link_type,
 		linked_id = parent_entity['id']
 
 	table = m.TABLES[link_type]
-	if link_type=='Shot':
-		# xeftt1
-		query = Note.query(joinedload=['versions','tasks','assetfiles'])
-	else:
-		query = Note.query(joinedload=['tasks','assetfiles'])
 
+	joined_load = ['tasks', 'assetfiles'] # xeftt1
+	if link_type=='Shot':
+		joinedload=['versions', 'tasks', 'assetfiles']
+	elif link_type=='Version':
+		joinedload=['shots', 'versions', 'tasks']
+
+	query = Note.query(joinedload=joinedload)
 	query = query.join(table.notes)
 
 	#if (include_shotnotes_with_sequence
@@ -691,17 +694,19 @@ def find_notes_by_linked_entity(link_type,
 	if link_type == 'Shot' and 'sequence_id' in parent_entity:
 		# Show sequence notes on shots. I kind'a think that this is happening
 		# elsewhere as well, but no time to deal with it
-		seqnotes_query = Note.query(joinedload=['versions', 'tasks', 'assetfiles', 'sequences'])\
-	                         .join(m.Sequence.notes)\
-	                         .filter(m.Sequence.id==parent_entity['sequence_id'])
-		seqnotes = seqnotes_query.all()
+		seqnotes = m.Note.query(joinedload=['versions', 'tasks', 'assetfiles', 'sequences'],
+								precommit=False)\
+	                     .join(m.Sequence.notes)\
+	                     .filter(m.Sequence.id==parent_entity['sequence_id'])
+		seqnotes = seqnotes.all()
 		for n in seqnotes:
 			# Cheap hack to tell the NoteSummaryDelegate to paint the seqname
 			n.SEQNOTE_ON_SHOTS_HACK_2021 = n.sequences[0].code
 		notes.extend(seqnotes)
 
 	elif link_type == 'Sequence' and include_shotnotes_with_sequence:
-		shotnotes = m.Note.query(joinedload=['versions', 'tasks', 'assetfiles', 'shots'])\
+		shotnotes = m.Note.query(joinedload=['versions', 'tasks', 'assetfiles', 'shots'],
+								precommit=False)\
 	                      .join(m.Shot.notes)\
 	                      .filter(m.Shot.sequence_id==linked_id)
 		shotnotes = shotnotes.all()

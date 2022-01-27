@@ -792,7 +792,7 @@ class ExportMovieWindow(FunkyWindow):
 					except:
 						shotdata[-1]['seconds'] = ''
 
-				self.CONTROLLER.load(shotdata)
+				self.CONTROLLER._loadGrid(shotdata)
 
 				def select_rows_by_id(ids):
 					indexes = []
@@ -1086,7 +1086,7 @@ class ExportMovieWindow(FunkyWindow):
 				'data': DisplayData},
 			columnConfig = COLUMNS)
 		controller = qgrid_controller.Controller(**args)
-		controller.views.setAcceptDrops(True)
+		controller.viewManager.setAcceptDrops(True)
 
 		controller.signal_modelDataEdited.connect(self._on_data_changed)
 		return controller

@@ -2,7 +2,6 @@ from __future__ import division, print_function as _print_function
 
 import os
 import fnmatch
-from qscripts.apps.maya import qload_commands as qcm
 import qshot
 import qshot.context
 from qshot import Path
@@ -13,6 +12,7 @@ from qload import lib
 
 if c.MAYA:
 	import maya.cmds as mc
+	from qscripts.apps.maya import qload_commands as qcm
 elif qshot.EXECUTABLE == 'nuke':
 	import nuke
 

@@ -208,6 +208,11 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 									 insert_framenumber=insert_framenumber)
 	_path2022 = path
 
+	def pathXX(self, *x, **xx):
+		qshot.RAISE_HELL('Very deprecated')
+		qshot.report_message("Someone is calling ugly old Version.pathXX() on %s" % qshot._entity_hash(self))
+		return self.path(*x, **xx)
+
 	@property
 	def errors(self):
 		return _extract_error_list(self)
@@ -232,6 +237,19 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 		filetypestring =  ','.join([t.strip() for t in types if t.strip()])
 		if filetypestring != self._filetypes:
 			self._filetypes = filetypestring
+
+	@property
+	def passes(self):
+		#  todo: name this `passes` or `render_passes` or `renderpasses`
+		# Tried deprecating this, but qnuke/qread needs it!
+		return self._render_passes and self._render_passes.split(',') or []
+
+	@property
+	def parent(self):
+		# Probably deprecated, but not taking any chanses with qnuke/qread
+		path = self.path()
+		if path:
+			return _qpath.Path(path).parent or ''
 
 	def extract(self, extract_thumbnails=True):
 		import qshot.projectpaths.version_path as vpath
