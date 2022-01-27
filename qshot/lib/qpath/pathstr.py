@@ -1,3 +1,5 @@
+from __future__ import print_function, absolute_import, division
+
 import os
 os_path = os.path
 
@@ -96,8 +98,3 @@ def size_pretty(path, size=None):
 			continue
 		else:
 			return round(size/float(lim/2**10),2).__str__()+' '+suf
-
-if __name__=='__main__':
-	nonum    = splitnum('/sgs/sh/ls')
-	numlast = splitnum('/sgs/sh/asds123')
-	numfirst  = splitnum('123/sgs/sh/sd')

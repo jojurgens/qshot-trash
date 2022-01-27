@@ -1,9 +1,9 @@
-from __future__ import print_function
+from __future__ import print_function, absolute_import, division
 import os
 
-from qshot import Path
-import qshot.lib.qpath.pathstr as pathstr
-from qshot.lib.qpath import FILETYPES_IMAGE
+from . import Path
+from . import pathstr
+from . import FILETYPES_IMAGE
 
 from qshot import loggers
 import qshot.lib.helpers as h
@@ -412,7 +412,7 @@ def __remove_duplicates(files):
 					files_no_dupes.append(f)
 	else:
 		files = sorted(set(files), key=lambda f: f) # get rid of duplicates
-
+"""
 if __name__=='__main__':
 	import doctest
 	try:
@@ -448,3 +448,4 @@ if __name__=='__main__':
 	walker = Walk(tempdir)
 	seqs = walker.all()
 	versions = find_versions(seqs)
+"""

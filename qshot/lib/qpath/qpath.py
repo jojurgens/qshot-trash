@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-from __future__ import print_function, division
+from __future__ import print_function, absolute_import, division
 
 __all__ = ['FILELIST', '_FileOperations', 'Path', 'PathMissing', 'PathStr',
            '_ReadWrite', '_Stat', 'TimeFloat', '_WalkList',
@@ -17,12 +17,11 @@ import os
 import posixpath
 import ntpath
 from warnings import warn
-import pathstr as _pathstr
+
+from . import pathstr as _pathstr
+
 if os.name=='nt':
-	try:
-		import windows as _windows
-	except ImportError:
-		_windows = None
+	from . import windows as _windows
 
 _base = unicode # linux?
 
@@ -2966,133 +2965,3 @@ def path2str(data):
 	if is_tuple:
 		return tuple(data)
 	return data
-
-
-if __name__=='__main__':
-	_posix_join = posixpath.join
-	_nt_join = ntpath.join
-
-
-	assert Path('C:\\FOO/BAR') == 'C:/FOO/BAR'
-	assert Path('C:\\FOO/BAR') == 'C:/FOO/BAR'
-	assert Path('C:\\FOO', 'BAR') == 'C:/FOO/BAR'
-	assert Path('C:\\FOO', 'BAR') == 'C:/FOO/BAR'
-
-	for p in (
-		    ['C:foo', 'bar'],
-		    ['C:/foo', 'bar'],
-		    ['C:\\foo', 'bar'],
-		    ['C:\\foo', '/bar'],
-		    ['C:\\foo', '\\bar'],
-		    ['C:\\foo', 'D:/bar'],
-		    ['\\foo', 'bar'],
-		    ['\\foo', 'bar'],
-		    ['//foo', '//bar']):
-		print('\n%s\n%s\n%s' % (p, _posix_join(*p), _nt_join(*p)))
-
-	a, b = Path('C:', 'foo', 'bar'), Path(u'C:\\foo\\bar')
-	a, b = Path('C:/foo/bar'), Path(u'C:\\foo\\bar')
-	assert a == b
-
-	Path(r'C:\foo/bar', backslash='convert')
-	Path(r'C:\foo/bar', backslash='preserve')
-	Path(r'C:\foo/bar', backslash='force')
-	Path(r'C:\foo/bar', backslash='smart')
-
-	def assert_paths(arglist):
-		results = []
-		for args, expect, policy in arglist:
-			if isinstance(args, (list, tuple)):
-				pth = Path(backslash=policy, *args)
-			else:
-				pth = Path(args, backslash=policy)
-			assert pth==expect, AssertionError("Expected '%s', got '%s'" % (expect, pth))
-			results.append([args, expect, pth])
-		return results
-
-	args_convert = [
-	    ['a:/foo',       'a:/foo',      Path.bs_convert],
-	    ['a:/foo/',      'a:/foo/',     Path.bs_convert],
-	    ['b:\\foo',      'b:/foo',      Path.bs_convert],
-	    #['c:foo/bar',    'c:/foo/bar',  Path.bs_convert],
-	    ['d:\\foo/bar',  'd:/foo/bar',  Path.bs_convert],
-	    [r'\\foo\bar',   '//foo/bar',   Path.bs_convert],
-	    [r'/foo\bar',    '/foo/bar',    Path.bs_convert],
-
-	    [['k:',     'foo/bar'],    'k:/foo/bar', Path.bs_convert],
-	    [['l:',     'foo/bar'],    'l:/foo/bar', Path.bs_convert],
-	    [['l',      'foo/bar'],    'l/foo/bar',  Path.bs_convert],
-	    [['m:\\foo', 'bar'],       'm:/foo/bar', Path.bs_convert],
-	    [[r'\\foo',  'bar'],       '//foo/bar',  Path.bs_convert],
-	]
-	assert_paths(args_convert)
-
-	import copy
-	args_force = copy.deepcopy(args_convert)
-	for entry in args_force:
-		entry[1] = entry[1].replace('/', '\\')
-		entry[2] = Path.bs_force
-	assert_paths(args_force)
-
-	args_preserve = copy.deepcopy(args_convert)
-	for entry in args_force:
-		entry[1] = entry[0]
-		entry[2] = Path.bs_preserve
-	assert_paths(args_preserve)
-
-	import doctest
-	doctest.testmod(verbose=True)
-	print('tests passed')
-
-	p = Path('c:\\myProject')#, 'c:/DILDOBANANA/asset/balle/boll.mb')
-
-
-
-	p = Path(r'c:\program files')
-	print(p.contains('C:/PRO'))
-	print(p.contains('C://PRO'))
-	p.contains('C:/PRO')
-	print(1, Path(__file__).append_date())
-	print(2, Path('/foo/bar.txt').append_date(date_of=__file__))
-	try:
-		print(3, Path('C:/foo/bar.txt').append_date())
-	except WindowsError, OSError:
-		pass
-	print(4, Path('C:/foo/bar.txt').append_date(date_of=__file__))
-
-
-if __name__ == '__main__':
-	print(sorted([x for x in globals().copy()\
-				  if not x.startswith('_')
-				  and callable(globals()[x])]))
-
-
-##def dirs_equal(dir1, dir2, shallow=True):
-##	"""
-##	Compare two directories recursively. Files in each directory are
-##	assumed to be equal if their names and contents are equal.
-##
-##	@param dir1: First directory path
-##	@param dir2: Second directory path
-##	@param shallow: If true, do comparison based solely on stat() information
-##
-##	@return: True if the directory trees are the same and
-##	    there were no errors while accessing the directories or files,
-##	    False otherwise.
-##	"""
-##	import filecmp
-##	print 'compare %s\n        %s' % (dir1.replace('/','\\'), dir2.replace('/','\\'))
-##	dirs_cmp = filecmp.dircmp(dir1, dir2)
-##	if len(dirs_cmp.left_only)>0 or len(dirs_cmp.right_only)>0 or \
-##	   len(dirs_cmp.funny_files)>0:
-##		return False
-##	(_, mismatch, errors) =  filecmp.cmpfiles(
-##		dir1, dir2, dirs_cmp.common_files, shallow=shallow)
-##	if len(mismatch)>0 or len(errors)>0:
-##		return False
-##	for common_dir in dirs_cmp.common_dirs:
-##		new_dir1 = os.path.join(dir1, common_dir)
-##		new_dir2 = os.path.join(dir2, common_dir)
-##		if not dirs_equal(new_dir1, new_dir2):
-##			return False
-##	return True

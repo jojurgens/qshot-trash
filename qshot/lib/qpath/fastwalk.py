@@ -76,7 +76,7 @@ iterating over a directory with FindNextFile.)
 
 
 """
-from __future__ import print_function
+from __future__ import print_function, absolute_import, division
 
 #from qshot import Path
 #from qshot.lib.qpath.fastwalk import fastwalk
@@ -101,7 +101,7 @@ from __future__ import print_function
 import ctypes
 import os
 import stat
-
+import time
 
 if os.name == 'nt':
     from ctypes import wintypes
@@ -271,9 +271,11 @@ def fastwalk(top, subdirs=True):
                 yield x
 
 
-import time
-from qshot.lib.qpath import FILETYPES_IMAGE, FILETYPES_MOVIE
 def walk_images(rootdir):
+    try:
+        from . import FILETYPES_IMAGE, FILETYPES_MOVIE
+    except: # bloody absolute imports
+        from qpath import FILETYPES_IMAGE, FILETYPES_MOVIE
     filetypes = FILETYPES_IMAGE + FILETYPES_MOVIE
     for root, dirs, files in fastwalk(rootdir):
         whatwewant = [root+'\\'+f for f,st in files if f.split('.')[-1].lower() in filetypes]
@@ -331,7 +333,7 @@ if __name__ == '__main__':
             pass
     elapsed2 = time.clock() - time0
     print('os.walk:  time/size %s %s' % (elapsed2, size))
-    print('ours was %s %s times faster' % (elapsed2 / elapsed1))
+    print('ours was %s times faster' % (elapsed2 / elapsed1))
 
 ##dir_p = isdir_stat('walktest')
 ##p = _readdir(dir_p)
