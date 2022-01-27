@@ -30,6 +30,7 @@ SELECT empl.shortname  AS `employee.name`,
        ac.id    AS `activity.id`,
        ac.Name  AS `activity.name`,
        ac.label AS `activity.label`,
+       ac.number AS `activity.number`,
        ac.ended_task AS `activity.ended_task`,
        ac.category_label AS `activity.category_label`,
        ac.qs_entity_type AS `activity.qs_entity_type`,
@@ -221,17 +222,45 @@ def get_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None,
 
 '''
 def normalize_hours(filters=None, qshot_activities=False, filter_days=False,
-					use_test_db=False, show_all_activities=True):
-	" ""
-	Get all qa_hours rows and normalize them into a list of dicts with
+					use_test_db=False, show_all_activities=True,
+                    add_missing_days=False):
+	args = locals().copy()
+	args.pop('add_missing_days')
+
+	NEW = normalize_hours_NEW(add_missing_days=True, **args)
+
+	# New spaghetti that helps us untangle old spaghetti...
+	# Get results using old method
+	import qshot.apps.fmsync.filemaker_old  as old
+	OLD = old.normalize_hours(**args)
+
+	if OLD != NEW:
+		from qshot.lib.qdebug.helpers import compare_dicts
+		for i, old_result in enumerate(OLD):
+			new_result = NEW[i]
+			if old_result != new_result:
+				compare_dicts(old_result, new_result, prefix = '[%i]' % i)
+				compare_dicts(new_result, old_result, prefix = '[%i]' % i)
+
+	if not add_missing_days:
+		# Do it again or real
+		NEW = normalize_hours_NEW(add_missing_days=False, **args)
+	return NEW
+
+
+def normalize_hours_NEW(filters=None, qshot_activities=False, filter_days=False,
+					use_test_db=False, show_all_activities=True,
+                    add_missing_days=False):
+	"""
+	Get all qa_hours rows and flatten them into a list of dicts with
 	per-day entries.
 
 	``filters`` should be a Qshot filter list or condition dict.
-	"" "
+	"""
 	tm = time.time()
 	fm_hours = get_hours(filters, qshot_activities=qshot_activities, use_test_db=use_test_db)
 
-	migrate = []
+	flattened = []
 	for row in fm_hours:
 		if filter_days:
 			# The original qa_hours table contains all days as columns, whereas here,
@@ -248,6 +277,7 @@ def normalize_hours(filters=None, qshot_activities=False, filter_days=False,
 			comment = (row['sheet_day_%i_text' % d] or '').strip()
 			if hours or comment:
 				data = {
+				    #'_row':              row,
 					'entity_type':      'QoreEntry',
 					'fm':                row['id'],
 					'code':              row['code'],
@@ -259,6 +289,8 @@ def normalize_hours(filters=None, qshot_activities=False, filter_days=False,
 					'comment':           comment,
 					'status':            'inserted',
 					'fm_activity_id':    row['sheet_activity_id'],
+				    'fm_activity_number':row['activity']['number'],
+					'fm_activity_name':  row['activity']['name']  or row['activity_label'],
 					'fm_activity_label': row['activity']['label'] or row['activity_label'],
 					'fm_category_label': row['activity']['category_label'],
 				    'fm_activity_ended': row['activity']['ended_task'] in (1, True),
@@ -270,92 +302,93 @@ def normalize_hours(filters=None, qshot_activities=False, filter_days=False,
 				}
 				data['key'] = (int(row['id']), d)
 				row_entries.append(data)
-		migrate.extend(row_entries)
+		flattened.extend(row_entries)
 
-	##for row in migrate:
+	if add_missing_days:
 	##	print(u'{month}-{day}: {fm_username} - {fm_project_name}/{fm_activity_label}'
 	##	      u' -- {hours}h   {comment}'.format(**row))
 	# Cheap shithack to show ALL activities in QClock gui - not just those for current day
 	# This part desperately needs a gigarefactor
-	"""
-	This part works with QClock - I think - but not with the page showing all activities
-	filters2 = filters['conditions'][0]['FILTERHACK2021']
-	cond2 = {
-		'conditions': [
-			{
-				'conditions': filters2,
-				'operator': 'all'
-			}
-		]
-	}
-	"""
-	# Ehhh... why are we getting hours over again here?
-	cond2 = filters
-	if filters:
-		filters2 = filters['conditions'][0]
-		if isinstance(filters2, dict) and 'FILTERHACK2021' in filters2:
-			filters2 = filters['conditions'][0]['FILTERHACK2021']
-			cond2 = {
-				'conditions': [
-					{
-						'conditions': filters2,
-						'operator': 'all'
-					}
-				]
-			}
+		#  {'conditions': [['sheet_day_26', 'is_not', (None, 0)],
+		#                  ['sheet_day_26_text', 'is_not',  (None, '')]]
+		#   'operator': 'any'
+		#
+		# Whereas now we want to get everythig for the whole month...
+		#   {'conditions': [['sheet_day_26', 'is', (None, 0)],
+        #                   ['sheet_day_26_text', 'is', (None, '')]]
 
-	fm_hours2 = get_hours(cond2, qshot_activities=qshot_activities,
-						 use_test_db=use_test_db)
+		# This is awfully confusing, I know. But it was written in panic when
+		# we had to ship tis shit. So we're slowly untangling it now...
 
-	row_ids = [x['fm'] for x in migrate]
-	for row in fm_hours2:
-		if row['id'] not in row_ids:
-			if filters:
-				day = filters['conditions'][0].get('HACK__DAY', 1)
-			else:
-				day = 1
-			data = {
-				'entity_type':      'QoreEntry',
-				'fm':                row['id'],
-				'code':              row['code'],
-				'date':              dt.date(row['sheet_year'],
-											 row['sheet_month'],
-											 day),
-				'year':              row['sheet_year'],
-				'month':             row['sheet_month'],
-				'day':               day,
-				'hours':             0,
-				'comment':           '',
-				'status':            'placeholder',
-				'fm_activity_id':    row['sheet_activity_id'],
-				'fm_activity_label': row['activity']['label'] or row['activity_label'],
-				'fm_activity_ended': row['activity']['ended_task'] in (1, True),
-				'fm_category_label': row['activity']['category_label'],
-				'fm_project_id':     row['project_id'],
-				'fm_employee_id':    row['sheet_employee_id'],
-				'fm_project_name':   row['project_name'],
-				'fm_username':       row['employee']['nickname'],
-				'user_id':           row['qshot_user'].get('id')
-			}
-			data['key'] = (int(row['id']), day)
-			row_ids.append(row['id'])
-			migrate.append(data)
+		# Shoud just get everything at once, and filter it manually
+
+		cond2 = filters
+		if filters:
+			filters2 = filters['conditions'][0]
+			if isinstance(filters2, dict) and 'FILTERHACK2021' in filters2:
+				filters2 = filters['conditions'][0]['FILTERHACK2021']
+				cond2 = {
+					'conditions': [
+					    {
+					        'conditions': filters2,
+					        'operator': 'all'
+					    }
+					]
+				}
+
+		fm_hours2 = get_hours(cond2, qshot_activities=qshot_activities,
+			                 use_test_db=use_test_db)
+
+		row_ids = [x['fm'] for x in flattened]
+		for row in fm_hours2:
+			if row['id'] not in row_ids:
+				if filters:
+					day = filters['conditions'][0].get('HACK__DAY', 1)
+				else:
+					day = 1
+				data = {
+					'entity_type':      'QoreEntry',
+					'fm':                row['id'],
+					'code':              row['code'],
+					'date':              dt.date(row['sheet_year'],
+					                             row['sheet_month'],
+					                             day),
+					'year':              row['sheet_year'],
+					'month':             row['sheet_month'],
+					'day':               day,
+					'hours':             0,
+					'comment':           '',
+					'status':            'placeholder',
+					'fm_activity_id':    row['sheet_activity_id'],
+					'fm_activity_number':row['activity']['number'],
+					'fm_activity_name':  row['activity']['name']  or row['activity_label'],
+					'fm_activity_label': row['activity']['label'] or row['activity_label'],
+					'fm_activity_ended': row['activity']['ended_task'] in (1, True),
+					'fm_category_label': row['activity']['category_label'],
+					'fm_project_id':     row['project_id'],
+					'fm_employee_id':    row['sheet_employee_id'],
+					'fm_project_name':   row['project_name'],
+					'fm_username':       row['employee']['nickname'],
+					'user_id':           row['qshot_user'].get('id')
+				}
+				data['key'] = (int(row['id']), day)
+				row_ids.append(row['id'])
+				flattened.append(data)
 
 	print('Got FM stuff in %s' % (time.time()-tm))
-	return migrate'''
+	return flattened
 
-'''
 def get_activities(project_id=None, qshot_activities=None, entity_type='',
 				   asset_type='', ended=False, sort_steps=False):
 	"""
-	**qshot_activities**: 
-	Only get activities where qs_entity_type is set, 
+	**qshot_activities**:
+	Only get activities where qs_entity_type is set,
 	meaning it macthes a Qshot entity type.
-	
+
 	**ended**:
 	Include activities that have been finished in Qore
-	
-	**asset_type**:	
+
+	**asset_type**:
 	Get activities for given asset type (char, prop, set), but ALSO any
 	asset activities that DO NOT have asset_type specified. Usually, QClock
 	will try to find an activity with matching asset type to write to, and

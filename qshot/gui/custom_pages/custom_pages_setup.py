@@ -17,6 +17,10 @@ class CustomPagesMenu(QtGui.QMenu):
 		self._header = header
 
 		if qshot.USERNAME in qshot.config._GDPR:
+			qth.makeAction(self, '    Skattefunn',
+				lambda: self._setPageHack('Skattefunn', None),
+				qicons.icons.heart.QIcon)
+
 			qth.makeAction(self, '    QClock TimeLogs',
 				lambda: self._setPageHack('TaskWork', None),
 				qicons.launcher.clock.QIcon)

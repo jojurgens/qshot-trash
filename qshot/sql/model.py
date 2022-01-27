@@ -2195,7 +2195,6 @@ class CustomColumn(Base, DeclarativeBase, _b.ProjectLink_mixin):
 
 sqh.setup_one_to_many(ColumnSchema, CustomColumn, one_attr='schema')
 sqh.setup_one_to_many(Shot, CustomColumn)
-##sqh.setup_one_to_many(Asset, CustomColumn)
 
 class SchemaColumnDefault(Base, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  'SchemaColumnDefault'
@@ -2216,14 +2215,9 @@ class Qa_activities(Base, DeclarativeBase):
 	code                = sq.Column(sq.String(1000))
 	Name                = sq.Column(sq.String(1000))
 	Number              = sq.Column(sq.Integer)
-	#Starting_date       = sq.Column('Starting date', Date, comment=u'Not used in any part yet')
-	#Ending_date         = sq.Column('Ending date', Date, comment=u'Not used in any part yet')
 	Billable            = sq.Column(sq.Integer)
 	ended_task          = sq.Column(sq.Integer)
 	Hours               = sq.Column(sq.Integer)
-	#Hours_price         = sq.Column('Hours price', sq.Integer, comment=u'deprecated')
-	#Hours_cost          = sq.Column('Hours cost', sq.Integer, comment=u'deprecated')
-	#Hours_total_fixed   = sq.Column('Hours total fixed', DECIMAL(11, 2), comment=u'Static field to store the hours of a project')
 	imported_hours      = sq.Column(DECIMAL(11, 2))
 	activitiesstudio_id = sq.Column(sq.Integer)
 	description         = sq.Column(sq.String(64))
@@ -2275,6 +2269,27 @@ for i in range(1, 32):
 	##setattr(Qa_hours, 'sheet_day_%i_flag' % i, column)
 del i, column
 
+
+
+
+
+class Skattefunn(Base, DeclarativeBase):
+	__tablename__ = 'Skattefunn'
+
+	id          = sq.Column(sq.Integer, primary_key=True)
+	projectname = sq.Column(sq.Unicode(128))
+	ac_label    = sq.Column(sq.Unicode(235))
+	ac_number   = sq.Column(sq.Integer)
+	comment     = sq.Column(sq.Unicode(1234))
+	username    = sq.Column(sq.Unicode(128))
+	date        = sq.Column(sq.Date)
+	hours       = sq.Column(sq.Float)
+	fm          = sq.Column(sq.Integer)
+	tt          = sq.Column(sq.Integer)
+	key         = sq.Column(sq.String(32))
+	year        = sq.Column(sq.Integer)
+	month       = sq.Column(sq.Integer)
+	day         = sq.Column(sq.Integer)
 
 
 # *****************************************************************************

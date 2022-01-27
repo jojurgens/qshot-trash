@@ -443,7 +443,7 @@ class WorkFrame(TaskWorkFrame):
 			self._previousFilters = filters
 		else:
 			filters = {
-				'FILEMAKER_SHITHACK': True,
+				'add_missing_days': True,
 				'use_test_db': self.toolbar.useTestDatabase.isChecked(),
 				'filter_days': [self._date.day],
 				'conditions': {
