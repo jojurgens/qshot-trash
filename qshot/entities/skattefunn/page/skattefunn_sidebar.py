@@ -1,9 +1,9 @@
 from qsix import *
-from qshot import odict, loggers, api
+from qshot import odict, loggers
 from qshot.api import GigaCache
-import qshot.config.tasks as config_tasks
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
+import qshot.gui.sidebar.sidebar_box_projex as sidebar_box_projex
 import qshot.gui.sidebar.sidebar_datebox as sidebar_datebox
 import qshot.apps.fmsync.filemaker as fm
 
@@ -18,7 +18,8 @@ class SideBar(sidebar.SideBar):
 		bx18 = odict()
 
 		bx18['projectname'] = {
-		    'boxClass': sidebar_box2.ListFilterBox,
+		    #'boxClass': sidebar_box2.ListFilterBox,
+		    'boxClass': sidebar_box_projex.XTreeFilterBox,
 		    'boxTitle': 'Project',
 		    'values': GigaCache.get_columnvalues('Skattefunn', 'projectname'),
 		    'boxSuper': 'ListFilterBox',
@@ -26,7 +27,7 @@ class SideBar(sidebar.SideBar):
 		}
 
 		bx18['ac_label'] = {
-		    'boxClass': sidebar_box2.ListFilterBox,
+		    'boxClass': sidebar_box_projex.XTreeFilterBox,
 		    'boxTitle': 'Activity',
 		    'values': GigaCache.get_columnvalues('Skattefunn', 'ac_label'),
 		    'boxSuper': 'ListFilterBox',
@@ -34,7 +35,7 @@ class SideBar(sidebar.SideBar):
 		}
 
 		bx18['username'] = {
-		    'boxClass': sidebar_box2.ListFilterBox,
+		    'boxClass': sidebar_box_projex.XTreeFilterBox,
 		    'boxTitle': 'Users',
 			'values': GigaCache.get_columnvalues('Skattefunn', 'username'),
 		    'boxSuper': 'ListFilterBox',
