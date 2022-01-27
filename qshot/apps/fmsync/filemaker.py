@@ -220,8 +220,34 @@ def get_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None,
 		fmhours2.append(fh2)
 	return fmhours2
 
-
 def normalize_hours(filters=None, qshot_activities=False, filter_days=False,
+					use_test_db=False, show_all_activities=True,
+                    add_missing_days=False):
+	args = locals().copy()
+	args.pop('add_missing_days')
+
+	NEW = normalize_hours_NEW(add_missing_days=True, **args)
+
+	# New spaghetti that helps us untangle old spaghetti...
+	# Get results using old method
+	import qshot.apps.fmsync.filemaker_old  as old
+	OLD = old.normalize_hours(**args)
+
+	if OLD != NEW:
+		from qshot.lib.qdebug.helpers import compare_dicts
+		for i, old_result in enumerate(OLD):
+			new_result = NEW[i]
+			if old_result != new_result:
+				compare_dicts(old_result, new_result, prefix = '[%i]' % i)
+				compare_dicts(new_result, old_result, prefix = '[%i]' % i)
+
+	if not add_missing_days:
+		# Do it again or real
+		NEW = normalize_hours_NEW(add_missing_days=False, **args)
+	return NEW
+
+
+def normalize_hours_NEW(filters=None, qshot_activities=False, filter_days=False,
 					use_test_db=False, show_all_activities=True,
                     add_missing_days=False):
 	"""
@@ -250,7 +276,7 @@ def normalize_hours(filters=None, qshot_activities=False, filter_days=False,
 			comment = (row['sheet_day_%i_text' % d] or '').strip()
 			if hours or comment:
 				data = {
-				    '_row':              row,
+				    #'_row':              row,
 					'entity_type':      'QoreEntry',
 					'fm':                row['id'],
 					'code':              row['code'],
@@ -277,25 +303,22 @@ def normalize_hours(filters=None, qshot_activities=False, filter_days=False,
 				row_entries.append(data)
 		flattened.extend(row_entries)
 
-	##for row in flattened:
-	##	print(u'{month}-{day}: {fm_username} - {fm_project_name}/{fm_activity_label}'
-	##	      u' -- {hours}h   {comment}'.format(**row))
-	# Cheap shithack to show ALL activities in QClock gui - not just those for current day
-	# Will refactor this once it works, but right now we need to focus on shipping
-	"""
-	This part works with QClock - I think - but not with the page showing all activities
-	filters2 = filters['conditions'][0]['FILTERHACK2021']
-	cond2 = {
-		'conditions': [
-			{
-				'conditions': filters2,
-				'operator': 'all'
-			}
-		]
-	}
-	"""
 	if add_missing_days:
-		# Ehhh... why are we getting hours over again here?
+		# Some kind of ugly QClock hack. Don't remember exactly
+		# I think the above gets us hours for one specific day
+		#  {'conditions': [['sheet_day_26', 'is_not', (None, 0)],
+		#                  ['sheet_day_26_text', 'is_not',  (None, '')]]
+		#   'operator': 'any'
+		#
+		# Whereas now we want to get everythig for the whole month...
+		#   {'conditions': [['sheet_day_26', 'is', (None, 0)],
+        #                   ['sheet_day_26_text', 'is', (None, '')]]
+
+		# This is awfully confusing, I know. But it was written in panic when
+		# we had to ship tis shit. So we're slowly untangling it now...
+
+		# Shoud just get everything at once, and filter it manually
+
 		cond2 = filters
 		if filters:
 			filters2 = filters['conditions'][0]
@@ -335,6 +358,7 @@ def normalize_hours(filters=None, qshot_activities=False, filter_days=False,
 					'status':            'placeholder',
 					'fm_activity_id':    row['sheet_activity_id'],
 					'fm_activity_number':row['activity']['number'],
+					'fm_activity_name':  row['activity']['name']  or row['activity_label'],
 					'fm_activity_label': row['activity']['label'] or row['activity_label'],
 					'fm_activity_ended': row['activity']['ended_task'] in (1, True),
 					'fm_category_label': row['activity']['category_label'],

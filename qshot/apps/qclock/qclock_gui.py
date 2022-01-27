@@ -27,7 +27,7 @@ import qshot.lib.debug
 from .ui import header_ui, summary_ui
 
 if False:
-	# the following imports aren't actually used here, but we include them to 
+	# the following imports aren't actually used here, but we include them to
 	# make it easy to locate code that is used by various widgets in this gui
 	import qshot.entities.taskwork.page.taskwork_page
 	import qshot.entities.taskwork.page.taskwork_toolbar
@@ -380,7 +380,7 @@ class WorkFrame(TaskWorkFrame):
 			self._previousFilters = filters
 		else:
 			filters = {
-				'FILEMAKER_SHITHACK': True,
+				'add_missing_days': True,
 				'use_test_db': self.toolbar.useTestDatabase.isChecked(),
 				'filter_days': [self._date.day],
 				'conditions': {
