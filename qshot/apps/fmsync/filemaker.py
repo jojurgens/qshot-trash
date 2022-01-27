@@ -218,9 +218,9 @@ def get_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None,
 		if get_qshot_projects:
 			fh2['qshot_project'] = qs_projects.get(fh['project_id'],{})
 		fmhours2.append(fh2)
-	return fmhours2'''
+	return fmhours2
 
-'''
+
 def normalize_hours(filters=None, qshot_activities=False, filter_days=False,
 					use_test_db=False, show_all_activities=True,
                     add_missing_days=False):

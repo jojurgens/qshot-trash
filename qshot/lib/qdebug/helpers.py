@@ -246,11 +246,79 @@ def list_callable(filepath, public_only=True, print_names=False, all_string=Fals
 		else:
 			print(sorted([o[0] for o in result]))
 	return result
-	
-"""
-list_callable() can be quite useful for populating ``__all``, so that we 
-don't have to make sure that we remember to include all new none-private functions.
-See how much time we save here? Make sure you use that time for something valuable!
-"""
-import qsix
-__all__ = sorted([x[0] for x in list_callable(__file__)])
+
+def compare_dicts(a, b, prefix, raise_on_error=False,
+				  ignore_missing_1=False, ignore_missing_2=False):
+	def report_error(key, expect, result, errors=None, raise_on_errors=True):
+		if key.endswith('.cpus') or key.endswith('.priority'):
+			# Oh, never mind
+			return
+		print ('\n* Mismatch:   %s:'
+			   '\n*   Expected: %s'
+			   '\n*   Got:      %s' % (key, expect, result))
+		if raise_on_errors:
+			raise AssertionError(key)
+		else:
+			if errors is not None:
+				errors.append([key, expect, result])
+			else:
+				print(key)
+
+	def compare_values(a, b, compare_case=True, compare_slashes=True):
+		if isinstance(a, basestring):
+			return _compare_str(a, b)
+		else:
+			return a == b
+
+	def compare_textlist(elements, result):
+		# Should use a regex for this, but I have enough roblems aready
+		wrongs = []
+		for chunk in elements:
+			if not _compare_str(chunk, result):
+				wrongs.append(chunk)
+			#if '*' in chunk:
+			#	if not fnmatch(result, '*'+chunk+'*'):
+			#		wrongs.append(chunk)
+			#elif chunk not in result:
+			#	wrongs.append(chunk)
+		return wrongs
+
+	def _compare_str(token, full_text):
+		result = None
+		if '|' in token:
+			result = any([_compare_str(x, full_text) for x in token.split('|')])
+		elif '*' in token:
+			result = fnmatch(full_text, '*'+token+'*')
+		elif '!' in token:
+			result = token.replace('!', '/') in full_text.replace('\\', '/')
+		else:
+			result = token in full_text
+		return result
+
+	def do_compare(a, b, errors, prefix, raise_on_error, ignore_missing_1, ignore_missing_2):
+		for k in sorted(a.keys()):
+			if isinstance(a[k], dict):
+				compare_dicts(a[k], b[k], errors, prefix+'.'+k)
+			else:
+				##if isinstance(a[k], basestring):
+				##	a[k] = a[k].replace('  ',' ') # Couldn't get rid of an extra space in Arnold cmdline
+				##	b[k] = b[k].replace('  ',' ')
+
+				if k not in a and ignore_missing_1:
+					continue
+				elif k not in a:
+					raise KeyError("Missing expected key '%s' in first dict" % k)
+
+				if k not in b and ignore_missing_2:
+					continue
+				elif k not in b:
+					# FixMe: Hasndle this eror klike other errors - don't just raise
+					raise KeyError("Missing expected key '%s' in second dict" % k)
+
+				if not compare_values(a[k], b[k]):
+					##if k not in ('PYTHONPATH','QSHOT_VERSION','MAYA_PLUGIN_PATH_REFACTOR','MAYA_PLUG_IN_PATH'):
+					report_error(prefix+'.'+k, a[k], b[k], errors, raise_on_error)
+
+	errors = []
+	do_compare(a, b, errors, prefix, raise_on_error, ignore_missing_1, ignore_missing_2)
+	return errors

@@ -108,9 +108,10 @@ def get_fmhours_normalized(filters):
 
 	args = {
 	    'filters': filters.get('conditions'),
-	    'use_test_db': filters.get('use_test_db', False),
+	    'use_test_db': filters.get('use_test_db'),
 	    'filter_days': filters.get('filter_days'),
-	    'qshot_activities': filters.get('qshot_activities', False)
+		'add_missing_days': filters.get('add_missing_days'),
+	    'qshot_activities': filters.get('qshot_activities')
 	}
 	hours = qore_readers.normalize_hours(**args)
 	for hr in hours:

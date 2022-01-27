@@ -679,7 +679,7 @@ class HelpPage(QtGui.QWidget):
 		'ReleaseNotes': _qshot_bootstrap.RELEASE_NOTES
 	}
 
-	def __init__(self, parent, what):
+	def __init__(self, parent, what='Help'):
 		super(HelpPage, self).__init__(parent)
 		LOG.debug(what)
 		assert parent is not None

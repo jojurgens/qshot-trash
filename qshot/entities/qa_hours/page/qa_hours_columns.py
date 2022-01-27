@@ -99,7 +99,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		day = colConfigX.code.split(' ')[-1]
 		data = {
 			'code': (u'{sheet_year}/{sheet_month:1d}<br>'
-					 '{project name} - {username}'
+					 '{project_name} - {username}'
 					   .format(**rowDataX)),
 			'hours': rowDataX['sheet_day_'+day],
 			'comment': rowDataX['sheet_day_%s_text' % day] or '',
