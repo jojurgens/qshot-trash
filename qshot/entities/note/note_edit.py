@@ -438,21 +438,15 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			#self._assetfileButton.hide()
 			return
 
-		elif self.NoteApp.context.entity_type=='PlayItem':
-			self._versionButton.loadAttachment(self.NoteApp.context.entity.version)
-			#self._assetfileButton.show()
-
-		elif self.NoteApp.context.entity_type=='Shot':
-			self._versionButton.loadAttachment(self.NoteApp.context.entity['version_latest'])
-
-		elif self.NoteApp.context.entity_type == 'Assetfile':
-			self._assetfileButton.loadAttachment(self.NoteApp.context.entity)
-
-		elif note.get('versions'):
+		elif self.NoteApp.context.entity_type in ('Shot', 'PlayItem'):
 			if len(note['versions'])>1:
 				warnings.warn('Note is connected to more than 1 version')
 				self._log.warn('Note is connected to more than 1 version')
-			self._versionButton.loadAttachment(note['versions'][0])
+			if note.get('versions'):
+				self._versionButton.loadAttachment(note['versions'][0])
+
+		elif self.NoteApp.context.entity_type == 'Assetfile':
+			self._assetfileButton.loadAttachment(self.NoteApp.context.entity)
 
 		elif note.get('assetfiles'):
 			# Versions are added as Gallery links, so make sure we dont make
