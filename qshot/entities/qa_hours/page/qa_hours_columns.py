@@ -96,10 +96,10 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		self.do_that_thing()
 
 	def _toolTipSetter2019(self, item, colConfigX, rowDataX, cellDataX):
-		day = colConfigX.code.split(' ')[-1]
+		day = colConfigX.code.split('_')[-1]
 		data = {
 			'code': (u'{sheet_year}/{sheet_month:1d}<br>'
-					 '{project name} - {username}'
+					 '{project_name} - {username}'
 					   .format(**rowDataX)),
 			'hours': rowDataX['sheet_day_'+day],
 			'comment': rowDataX['sheet_day_%s_text' % day] or '',

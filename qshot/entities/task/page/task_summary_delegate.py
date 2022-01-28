@@ -128,7 +128,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		self.drawGrid(painter, option, index, colConfig)
 
 		if task.get('note_count'):
-			self._paint_notes_icon(task, r, notes_new_line, option, painter)
+			self._paint_notes_icon(task, r, notes_new_line, option, painter, name_offset)
 
 	def paintEmptyCell(self, painter, option, index, columnConfig, r):
 		fontColor, backgroundColor = self.getColors2019(painter, option, index, columnConfig)
@@ -155,7 +155,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 				painter.drawPixmap((option.rect.left() + 6),
 								   option.rect.y()+2, pixmap)
 
-	def _paint_notes_icon(self, task, r, notes_new_line, option, painter):
+	def _paint_notes_icon(self, task, r, notes_new_line, option, painter, name_offset):
 		if task['note_count']['open']:
 			if task['note_count']['open_todo']:
 				note_icon = qicons.qshot.note_yellow_10.getQPixmap()

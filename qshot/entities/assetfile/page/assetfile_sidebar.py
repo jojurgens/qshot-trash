@@ -22,7 +22,8 @@ class SideBarTabWidget(QtGui.QTabWidget):
 
 	def __init__(self, parent, **kwargs):#, secretArgument=None):
 		super(SideBar, self).__init__(parent)
-		self.sideBarWidget = self
+		self.sideBarWidget = self # compatibility hack
+		self.gui = self # compatibility hack
 		self.setTabPosition(QtGui.QTabWidget.West)
 
 		self.main = MainSideBar(self, **kwargs)

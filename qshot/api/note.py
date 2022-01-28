@@ -644,7 +644,7 @@ def find_notes_by_linked_entity(link_type,
 
 	table = m.TABLES[link_type]
 
-	joined_load = ['tasks', 'assetfiles'] # xeftt1
+	joinedload = ['tasks', 'assetfiles'] # xeftt1
 	if link_type=='Shot':
 		joinedload=['versions', 'tasks', 'assetfiles']
 	elif link_type=='Version':
