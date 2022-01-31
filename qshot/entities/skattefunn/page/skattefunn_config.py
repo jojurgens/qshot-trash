@@ -15,7 +15,20 @@ COLORS = {
 	'sporing':    ('teal', 'white')
 	}
 
-
+NAMES = [
+	['prototype2'  , u'Prototype'          , u'Prototype V2'                                             ],
+	['beta1'       , u'Beta 1'             , u'BETA V1 - Produksjon'                                     ],
+	['debrief'     , u'Debrief Beta 1'     , u'Debrief på BETA V1'                                       ],
+	['stabil'      , u'Stabil løsning'     , u'Utvikling av en mer stabil løsning'                       ],
+	['beta2'       , u'Beta 2'             , u'BETA V2 - Produksjon'                                     ],
+	['sende_data'  , u'Sende data'         , u'Standardisere metoden for å sende data til prosessering'  ],
+	['prioritere'  , u'Prioritering'       , u'Prioritere rekkefølgen på prosesserings oppgavene'        ],
+	['log'         , u'Logging'            , u'Overvåkning og logging'                                   ],
+	['rapport'     , u'apportering'        , u'Data rapportering/integrering'                            ],
+	['sky'         , u'Skytjenester'       , u'Integrasjon mot sky tjenesteleverandører'                 ],
+	['sporing'     , u'Data-avhengigheter' , u'Sporing av data-avhengigheter'                            ]
+]
+NAMES_DICT = {x[0]: {'key': x[0], 'display': x[1], 'full': x[2]} for x in NAMES}
 
 
 TOOLTIPS = {
@@ -75,7 +88,7 @@ videre dekning for prosjektet.</p>
     <p dir="ltr" role="presentation"><strong id="docs-internal-guid-f0074bca-7fff-8d97-d1ad-2a073008f498">Skalerbarhet<br />
       </strong>Sikre at prosseseringsjobber kan sendes til alt fra en enkelt maskin til hundrevis eller tusenvis av maskiner i skyen. Vi må automatisere skalering av antall maskiner, samt oppsett av maskiner, for å sikre at alle maskiner opererer i samme miljø. Vi må kunne kjøre automatiserte tester på maskinene for å kontrollere at alle fungerer likt, og kunne avdekke flaskehalser på et tidlig tidspunkt.</p>""",
 
-	'prioritere': u"""<h3 dir="ltr"><strong id="docs-internal-guid-bcce1d65-7fff-730f-d7b1-a5c66ea7a1ec">Prioritere rekkefølgen på prosesserings oppgavene.&nbsp;</strong></h3>
+	'prioritere': u"""<h3 dir="ltr"><strong>Prioritere rekkefølgen på prosesserings oppgavene.&nbsp;</strong></h3>
 <p dir="ltr">Alle jobber som blir sendt inn i prosesserings køen må få satt priorititet. Systemet som skal prioritere må kunne ta avgjørelser basert på inndata informasjon - alt fra deadline, til ressurs kabal over antall prosesserings enheter og tilgjengelighet. Systemet må kunne oppdatere prioriteter underveis, slik at endringer i eksterne data - som tidsfrister - påvirker prioritering av jobber som kjører eller står i kø</p>
 <p dir="ltr">FOU utfordringer<br />
   Hvordan skal systemet vite hva som skal prioriteres? Hvordan velge mellom flere likt prioriterte jobber. På hvilke måter kan vi basere prioritering på informasjon fra andre systemer, for eksempel planleggingsdata fra scheduling-systemet. Hvordan kan vi identifisere tidligere jobber som ligner, og sette prioritet basert på hvor lang tid disse tok, hvor mange feil, etc? På hvilke måter kan vi bruke AI/maskinlæring for å finspisse hvordan avgjørelsene om prioritet tas</p>

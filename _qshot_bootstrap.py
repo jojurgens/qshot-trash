@@ -1,7 +1,7 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime, argparse as _argparse
 
-__version__ = '3.6.3f'
+__version__ = '3.6.x'
 __detailed_version__ = __version__ # backwards compatibility hack
 __doc_version__ = '3.6.3'
 
@@ -196,7 +196,7 @@ HOSTNAME = socket.gethostname().lower()
 # has been disabled or a very long while, so we are keeping it off, to
 # avoid unintended side effects due to changes that have been made since.
 # All occurences of qshot.DEV will be replaced with the stuff below
-DEV = USERNAME=='jo.jurgens' and 'dev' in __file__
+DEV = False #USERNAME=='jo.jurgens' and 'dev' in __file__
 
 
 # Enable stuff that may fail

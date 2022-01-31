@@ -31,7 +31,7 @@ class XTreeWidgetDelegate(QtGui.QItemDelegate):
 
         # set custom properties
         self._gridPen           = QtGui.QPen()
-        self._showGrid          = True
+        self._showGrid          = False
         self._showGridColumns   = True
         self._showGridRows      = True
         self._extendsTree       = True
@@ -271,7 +271,6 @@ class XTreeWidgetDelegate(QtGui.QItemDelegate):
                     rect    | <QtCore.QRect>
                     index   | <QtGui.QModelIndex>
         """
-        return # jj hack
         if not self.showGrid():
             return
 

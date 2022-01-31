@@ -8,21 +8,22 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 	def __init__(self, project, gridConfig):
 		self._columns_config = [
 			('id',                 '',                'id',       False,  {'hidden': True}),
-			('fm',                 '',                'int',       False,  {'hidden': True}),
-			('sheet_month',        'Month',           'int',       True,  {'hidden': False}),
+			('fm',                 '',                'int',      False,  {'hidden': True}),
+			('sheet_month',        'Month',           'int',      True,   {'hidden': False}),
 			('project_name',       'Project',         'str',      False,  {}),
 			('username',           'User',            'str',      False,  {}),
 			('project_id',         'Prj Id',          'int',      False,  {'hidden': True}),
 
-			('sheet_activity_id',  '',                'int',       False,  {'hidden': True}),
-			('sheet_employee_id',  '',                'int',       False,  {'hidden': True}),
+			('sheet_activity_id',  '',                'int',      False,  {'hidden': True}),
+			('sheet_employee_id',  '',                'int',      False,  {'hidden': True}),
 
-			('activity_name',      'Activity',        'str',       False,  {}),
-			('activity_label',     'Category',        'str',       False,  {}),
+			('activity_name',      'Activity',        'str',      False,  {}),
+			('activity_label',     'Category',        'str',      False,  {}),
+		    #('shittyRowHeightHack',' ',             'filmstrip',  False,  {'width':30}),
 
-			('approve_hr',         '',                'float',     True,   {'hidden': True}),
-			('days_locked',        '',                'str',       True,   {'hidden': True}),
-			('billable',           '',                'bool',      True,   {'hidden': True}),
+			('approve_hr',         '',                'float',    True,   {'hidden': True}),
+			('days_locked',        '',                'str',      True,   {'hidden': True}),
+			('billable',           '',                'bool',     True,   {'hidden': True}),
 
 		]
 		for i in range(1, 32):
@@ -101,8 +102,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			'code': (u'{sheet_year}/{sheet_month:1d}<br>'
 					 '{project_name} - {username}'
 					   .format(**rowDataX)),
-			'hours': rowDataX['sheet_day_'+day],
-			'comment': rowDataX['sheet_day_%s_text' % day] or '',
+			'hours': rowDataX.get('sheet_day_'+day, rowDataX[day]),
+			'comment': rowDataX.get('sheet_day_%s_text' % day, rowDataX[day+'_text']) or '',
 			#'flag': rowDataX['sheet_day_%s_flag' % day]
 			}
 

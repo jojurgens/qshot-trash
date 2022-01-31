@@ -8,28 +8,19 @@ import qshot
 from qshot import constants as c
 from qshot import loggers
 import qshot.config as CONFIG
-import qshot.qt.projexui
-import projexui.widgets.xtreewidget.xtreewidget as xtree
+import qshot.qt.projexui.xtreewidget as xtree
+#import projexui.widgets.xtreewidget.xtreewidget as xtree
 
 import qshot.qgrid.methods as qgrid_methods
-##import qshot.qt.qthelpers as qth
-##import qshot.qt.qtwidgets2 as qtw
-##import qshot.qt.widgets.lineEdit as qtline
-##import qshot.lib.debug
-##import qshot.gui.sidebar.sidebar_comborow as comborow
-##import qshot.gui.sidebar.sidebar_widgets as sbwidgets
 import qshot.gui.sidebar.sidebar_filters as sbf
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 
+MAIN_COLUMN = 1
 _PREFSLOG = loggers.getLogger('qshot.PREFS.sidebar_box')
-
-
-
 class XTreeFilterBox(sidebar_box2.Box2):
 	"""
-	A QFrame with a listwidget. The box class itself has only a few some
-	standard methods. Subclasof Box2"""
-	# used by Version step, Project page boxes
+	Copy of ListFilterBox. Cleani out various trash, then we'll make it more standalone
+	"""
 	signal_boxfilters_changed = QtCore.pyqtSignal()
 
 	def __init__(self, parent,
@@ -113,18 +104,18 @@ class XTreeFilterBox(sidebar_box2.Box2):
 	def set_box_dirty(self, state=None):
 		if qshot.DEV2022:
 			return # Cant remember what this is for
-		 self._log.debug('')
-		 if state is None:
-		 	self.dirty = len(self.listWidget.selectedItems()) > 0
-		 else:
-		 	self.dirty = state
+		self._log.debug('')
+		if state is None:
+		   self.dirty = len(self.listWidget.selectedItems()) > 0
+		else:
+		   self.dirty = state
 
 	def hasFilters(self):
 		self._log.debug('')
-		return len(self.listWidget.selectedItems())>0
+		return len(self.listWidget.selectedItems()) > 0
 
 	def selectedText(self):
-		return [x.text(0) for x in self.listWidget.selectedItems()]
+		return [x.text(MAIN_COLUMN) for x in self.listWidget.selectedItems()]
 
 	def onSelectionChanged(self, data):
 		self.signal_boxChanged_2018.emit()
@@ -140,7 +131,7 @@ class XTreeFilterBox(sidebar_box2.Box2):
 		self.searchLine.setPlaceholderText('Filter Items')
 		self.mainLayout.addWidget(self.searchLine)
 
-		self.listWidget = XListFilterWidget(self, self.what, self.values)
+		self.listWidget = XTreeFilterWidget(self, self.what, self.values)
 		self.listWidget._selectionChanged.connect(self.onSelectionChanged)
 
 		self.mainLayout.addWidget(self.listWidget)
@@ -148,10 +139,12 @@ class XTreeFilterBox(sidebar_box2.Box2):
 		self.searchLine.textChanged.connect(lambda x: self.listWidget.filterItems(x))
 
 	def loadListFilterBox(self, values):
+		qshot.RAISE_HELL("Hey, you")
 		self._log.debug('')
 		self.listWidget.load(values)
 
 	def loadBox(self, values):
+		qshot.RAISE_HELL("Nice")
 		self._log.debug('')
 		self.listWidget.load(values)
 
@@ -168,7 +161,7 @@ class XTreeFilterBox(sidebar_box2.Box2):
 
 	def _getSettingsData(self):
 		_PREFSLOG.debug('Get prefs on %s' % self)
-		selected = [x.data(0, Qt.UserRole) for x in self.listWidget.selectedItems()]
+		selected = [x.data(MAIN_COLUMN, Qt.UserRole) for x in self.listWidget.selectedItems()]
 		settings = {'listWidgetSelection': selected}
 		return settings
 
@@ -184,7 +177,7 @@ class XTreeFilterBox(sidebar_box2.Box2):
 		try:
 			_PREFSLOG.debug(unicode(settings))
 			if settings['listWidgetSelection']:
-				self.listWidget.selectByValue(0, settings['listWidgetSelection'],
+				self.listWidget.selectByValue(MAIN_COLUMN, settings['listWidgetSelection'],
 					                          blockSignals=True)
 				self.set_box_dirty(True)
 			else:
@@ -198,19 +191,26 @@ class XTreeFilterBox(sidebar_box2.Box2):
 			self.signal_boxfilters_changed.emit()
 
 
-class XListFilterWidget(xtree.XTreeWidget):
-	"""This class is just total shit"""
+class XTreeFilterWidget(xtree.XTreeWidget):
 	#signal_selectionChanged = QtCore.Signal(str)
-	_log = loggers.getLogger('qshot.SIDEBAR.XListFilterWidget')
+	_log = loggers.getLogger('qshot.SIDEBAR.XTreeFilterWidget')
 
 	def __init__(self, parent, what, values):
-		super(XListFilterWidget, self).__init__(parent)
+		super(XTreeFilterWidget, self).__init__(parent)
 		self._log.debug('')
 		assert isinstance(what, basestring)
 		self.DICT = self.__dict__
 		self.what = what
-		self.scrollBarWidgets
+##		self.scrollBarWidgets
+		#self.setFilteredColumns([0])
 		self.header().hide()
+
+
+		self.setMouseTracking(True)
+		self._hoverHack = True
+		self.setHoverMode(xtree.XTreeWidget.HoverMode.HoverItems)
+		self.setHoverBackground(QtGui.QBrush(QtGui.QColor('darkgreen')))
+
 ##		self.setMovement(QtGui.QListWidget.Static);
 ##		self.setResizeMode(QtGui.QListWidget.Adjust)
 		self.setSelectionMode(QtGui.QAbstractItemView.ExtendedSelection)
@@ -218,7 +218,7 @@ class XListFilterWidget(xtree.XTreeWidget):
 		self.previous_selection = []
 		self.BLOCK_YOU_FUCKER = False
 
-		self.populate(values)
+		self._populateXListFilterWidget(values)
 
 	def populate(self, values):
 		self._log.debug('loadListFilterWidget %i values' % len(values))
@@ -243,9 +243,16 @@ class XListFilterWidget(xtree.XTreeWidget):
 			else:
 				name, iconpath = entry
 
-
-			item = QtGui.QTreeWidgetItem(self, [name])
-			item.setData(0, Qt.UserRole, entry)
+			# Not totaly sure about this - XTreeWidget displays first column but
+			# filters on second? We're supposed to be able to call self.setFilteredColumns([0]),
+			# but does that work?
+			item = QtGui.QTreeWidgetItem(self, [entry, entry])
+			# This has the same effect
+			#item.setData(0, Qt.DisplayRole, entry)
+			#item.setData(1, Qt.EditRole, entry)
+			#item.setData(0, Qt.UserRole, {'fuckBall': entry})
+			# second columns is used for filtering??
+			#item.setData(1, Qt.DisplayRole, entry)
 
 ##			item = QtGui.QListWidgetItem(self)
 ##			item.setText(name)
@@ -256,11 +263,13 @@ class XListFilterWidget(xtree.XTreeWidget):
 ##				icon = QtGui.QIcon()
 ##				icon.addPixmap(QtGui.QPixmap(iconpath))
 ##				item.setIcon(icon)
+	_populateXListFilterWidget = lambda slf, *x: slf.populate(*x)
 
 	def load(self, values):
 		self.loadListFilterWidget(values)
 
 	def selectedShitBang(self):
+		qshot.RAISE_HELL("Deprecayed")
 		self._log.nag('')
 		return [x.DADADATA for x in self.selectedItems()]
 
@@ -268,7 +277,7 @@ class XListFilterWidget(xtree.XTreeWidget):
 		blocked = self.signalsBlocked()
 		if blockSignals:
 			self.blockSignals(True)
-		super(XListFilterWidget, self).clearSelection()
+		super(XTreeFilterWidget, self).clearSelection()
 		self.blockSignals(blocked)
 
 	def selectionChanged(self, selected, deselected):
@@ -297,8 +306,8 @@ class XListFilterWidget(xtree.XTreeWidget):
 			self.BLOCK_YOU_FUCKER = True
 
 			selectedIndexes = self.selectedIndexes()
-			selectedText = sorted([x.text(0) for x in self.selectedItems()])
-			selectedData = sorted([x.data(0, Qt.UserRole) for x in self.selectedItems()])
+			selectedText = sorted([x.text(MAIN_COLUMN) for x in self.selectedItems()])
+			selectedData = sorted([x.data(MAIN_COLUMN, Qt.UserRole) for x in self.selectedItems()])
 
 			if len(selectedText)==1 and selectedText!=self.previous_selection:
 				self.clearSelection()
@@ -315,12 +324,13 @@ class XListFilterWidget(xtree.XTreeWidget):
 
 	def selectByValue(self, column, values,
 					  blockSignals=True, emitSignals=False, clearSelection=False):
+		qshot.RAISE_HELL("Not implemented, man")
 		if clearSelection:
 			self.clearSelection(blockSignals=True)
 		indexes = []
 		model = self.model()
 		for rownum in range(model.rowCount()):
-			index = model.index(rownum, 0)
+			index = model.index(rownum, MAIN_COLUMN)
 			if index.data() in values:
 				indexes.append(index)
 		self._log.debug(u'%i indexes - values=%s' % (len(indexes), unicode(values)))
@@ -328,3 +338,9 @@ class XListFilterWidget(xtree.XTreeWidget):
 		qgrid_methods.selectIndexes(self, indexes, blockSignals=True)
 		if emitSignals:
 			self._emitSelectionChanged()
+
+##class XTreeFilterDelegate(xtree.XTreeWidgetDelegate):
+##	"""Some overrides that will probably be merged into original ``xtree.XTreeWidgetDelegate``"""
+##	pass
+
+

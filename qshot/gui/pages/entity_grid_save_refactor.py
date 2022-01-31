@@ -107,8 +107,8 @@ def GRID_onDataChanged(self, column, entities, value, caller='', highlight=False
 
 	if entity_type=='QoreEntry':
 		# TOTAL HACK SHITBANG OH MY GOD
-		# Tempsolution for saving ours to FileMaker.
-		# This will all be refactored BUGTIME but we need it to work now
+		# Temp solution for saving hours to FileMaker.
+		# This will all be refactored BIGTIME but we need it to work now
 		# 2021-06-21
 		from qshot.apps.fmsync import update_fm_activities
 		update_fm_activities.shitball(entities, column, value)
