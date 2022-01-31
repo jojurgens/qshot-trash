@@ -119,16 +119,16 @@ class MegaNiceGui(object):
 			with qtw.HBoxLayout() as recentLayout:
 				self.copyPrevButton = qtw.PushButton(parent, ' Copy previous day ',
 				                                     icon = qicons.arrow.thin_right_12.QIcon,
-				                                     clicked = signalparent.copyPreviousDay)
+				                                     clicked = lambda: signalparent.copyPreviousDay())
 				recentLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
 				                                       QtGui.QSizePolicy.Minimum))
 				qtw.Label(parent, 'Recent:', tip=TOOLTIPS['recentTasksCombo'])
 				self.recentTasksCombo = RecentTasksCombo(parent)
-				self.recentTasksCombo.taskSelectedSignal.connect(signalparent._taskSelected)
+				self.recentTasksCombo.taskSelectedSignal.connect(lambda: signalparent._taskSelected())
 
 				qtw.Label(parent, '  My Tasks:', tip=TOOLTIPS['userTasksCombo'])
 				self.userTasksCombo = UserTasksCombo(parent)
-				self.userTasksCombo.taskSelectedSignal.connect(signalparent._taskSelected)
+				self.userTasksCombo.taskSelectedSignal.connect(lambda: signalparent._taskSelected())
 
 		for k, w in self.__dict__.items():
 			if k in TOOLTIPS:

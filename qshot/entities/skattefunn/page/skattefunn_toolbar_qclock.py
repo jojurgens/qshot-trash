@@ -12,10 +12,8 @@ from qshot.config import tasks as config_tasks
 from qshot.qt.omnibar.entitybar import buildEntityBar
 from qshot.apps.fmsync import filemaker
 from qshot.gui import toolbar3
-from qshot.gui.widgets.projectmenu import ProjectMenuButton2
-from qshot.gui.widgets.loginWidget import SelectUserButton
 from qshot.apps.fmsync.sync_hours_helpers import _log1, _log2, _log3
-
+import qshot.entities.taskwork.page.taskwork_create as twcreate
 from qshot import loggers
 LOG = loggers.getLogger('qshot.qclock.create')
 LOG.setLevel(loggers.NAG)
@@ -27,19 +25,9 @@ DEFAULT_PROJECT = {'code': 'kardemommeby',
 				   'name': 'Kardemommeby'}
 
 
-class MegaNiceGui(object):
-
+class MegaNiceGui(twcreate.MegaNiceGui):
 	def __init__(self, parent):
-		# Moving this frm main MegaToolbar class, so parenting and signals are a bit hacky at the moment
-		signalparent = parent
-		with qtw.HBoxLayout(parent, contentsMargins=0) as mainLayout:
-			#qtw.Label(parent, 'Project:')
-			#cmb = qtw.Combo(parent)
-            #
-			#qtw.Label(parent, '  Activity:')
-			#cmb = qtw.Combo(parent)
-			qtw.Label(parent, 'Activities must be added in Qore first (thi is stil beta, sorry)',
-			          styleSheet='color:orange')
+		pass
 
 
 class MegaNiceToolbar(QtGui.QWidget):

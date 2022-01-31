@@ -109,7 +109,7 @@ class TaskStepColumn(qgrid_columns.Column):
 	_defaults = {
 		'datatype': 'str',
 		'name': 'step',
-		'editable': qshot.DEV,
+		'editable': qshot.DEBUGMODE,
 		'hidden': False,
 		'nicename': 'Step',
 		'cellDelegateClass': icon_columns.IconTextDelegate,

@@ -34,38 +34,48 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			['fm',               '',                  'id',       False,   True],
 			['tt',               '',                  'id',       False,   True],
 			['source',           '',                  'str',      False,   {'dataSetter': self.dataSetter_source}],
-			['code',             '',                  'str',      False,   False],
-			['key',              '',                  'str',      False,   False],
-			['projectname',      'Project',           'str',      False,   {'dataSetter': self.dataSetter_capitalize}],
+			['code',             '',                  'str',      False,   True],
+			['key',              '',                  'str',      False,   True],
+			['project',          '',                  'str',      False,   {'dataSetter': self.dataSetter_capitalize}],
 			['ac_label',         'Activity',          'str',      False,   {'dataSetter': self.dataSetter_capitalize}],
-			['ac_number',        'Activity Number',   'str',      False,   True],
-			['username',         'User',              'str',      False,   False],
-			['date',             '',                  'date',     False,   False],
+			['ac_number',        'Activity Number',   'int',      False,   True],
+			['username',         'User',              'str',      False,   {'dataSetter': self.dataSetter_user}],
+			['date',             '',                  'date',     False,   {'dataSetter': self.dataSetter_date}],
 			['month',            '',                  'int',      False,   True],
 			['day',              '',                  'int',      False,   True],
-			['hours',            'Hours',             'float',    False,   False],
-			['comment',          '',                  'str',      False,   False],
+			['hours',            'Logged\nHours',     'float',    False,   False],
+			['ignore',           '',                  'bool',     True,    False],
+			['skattefunny',      'Skatte\nFunny',     'bool',     True,    False],
+			['skattehours',      'Skatte\nHours',     'float',     True,    False],
+			['skatteactivity',   'Skatte\nActivity',  'bool',     True,    False],
+			['comment',          'tt/qore\nComment',   'str',     False,   False],
+			['skattecomment',    'Skatte\nComment',    'str',     False,   False],
 		]
+
 		for col in self._columns_config:
 			if col[-1] in (True, False):
 				col[-1] = {'hidden': col[-1]}
-			col[-1]['cellDelegateClass'] = WorkDelegate
-			col[-1]['validateColumn'] = workValidator
+			if col[2] != 'bool':
+				col[-1]['cellDelegateClass'] = SkatteFunnyDelegate
+			col[-1]['validateColumn'] = rowValidator
 
 		self.args = {
 		    'gridConfig': gridConfig or {},
 		    'no_grouping': [],
-		    'defaultColumnWidths': {' ': 30,
-									'code': 100,
-									'comment': 175,
+		    'defaultColumnWidths': {'ac_label': 204,
+									'code': 72,
+									'comment': 654,
 									'created_at': 86,
-									'fm_activity_id': 62,
-									'fm_activity_label': 199,
-									'fm_employee_id': 59,
-									'fm_project_name': 150,
-									'fm_username': 70,
-									'date': 80,
-									'hours': 49},
+									'date': 65,
+									'day': 20,
+									'fm': 38,
+									'hours': 38,
+									'month': 25,
+									'project': 116,
+									'skatteactivity': 147,
+									'skattecomment': 10,
+									'source': 37,
+									'username': 49},
 		    'columns_hide': {},
 		    'tooltips': {}
 		}
@@ -74,6 +84,10 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 	def dataSetter_source(self, x, xx, colConfigX, rowDataX):
 		what = 'tt' if rowDataX['tt'] else 'qr'
 		return {'value': what, 'display': what}
+
+	def dataSetter_user(self, x, xx, colConfigX, rowDataX):
+		user = rowDataX['username']
+		return {'value': user, 'display': user.split(' ')[0]}
 
 	def dataSetter_date(self, x, xx, colConfigX, rowDataX):
 		value = date(rowDataX['year'], rowDataX['month'], rowDataX['day'])
@@ -115,23 +129,24 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			return qgrid_columns.EMPTY_CELL
 
 
-def workValidator(widget, rowData, value):
-	if rowData.get('fm_activity_ended'):
-		QtGui.QMessageBox.warning(widget, 'Ended Activity',
-								  'This activity has been closed in Qore',
-								  QtGui.QMessageBox.Ok)
-		return False, value, ''
+def rowValidator(widget, rowData, value):
 	return True, value, ''
 
-class WorkDelegate(qgrid_delegates.BaseDelegate):
+class SkatteFunnyDelegate(qgrid_delegates.BaseDelegate):
 	def __init__(self, *args, **kwargs):
-		super(WorkDelegate, self).__init__(*args, **kwargs)
+		super(SkatteFunnyDelegate, self).__init__(*args, **kwargs)
 		self._grey = QtGui.QColor(150,150,150)
+		self._highlighted = QtGui.QColor('yellow')
+		self._error = QtGui.QColor('red')
 
 	def getColors2019(self, painter, option, index, columnConfig,
                      itemX=None, colConfigX=None, rowDataX=None, cellDataX=None):
 		args = {k: v for k, v in locals().items() if k!='self'}
-		fontColor, bgColor = super(WorkDelegate, self).getColors2019(**args)
-		if rowDataX.get('fm_activity_ended'):
+		fontColor, bgColor = super(SkatteFunnyDelegate, self).getColors2019(**args)
+		if rowDataX['ignore'] and rowDataX['skattefunny']:
+			fontColor = self._error
+		elif rowDataX['skattefunny']:
+			fontColor = self._highlighted
+		elif rowDataX['ignore']:
 			fontColor = self._grey
 		return fontColor, bgColor
