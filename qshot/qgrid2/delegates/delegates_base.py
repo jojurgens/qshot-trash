@@ -414,6 +414,11 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 	                  fontColor, marginLeft=0, marginRight=0,
 	                  horizontalAlign=None, verticalAlign=Qt.AlignTop):
 		"""Paint unicode text into the cell. Usually called by ``paint()``."""
+		if marginRight: qshot.RAISE_HELL('marginRight')
+		if marginLeft: qshot.RAISE_HELL('marginLeft')
+		if horizontalAlign: qshot.RAISE_HELL('horizontalAlign')
+		if verticalAlign!=Qt.AlignTop:
+			qshot.RAISE_HELL('verticalAlign')
 		if TIMING:
 			tm = time.time()
 		if cellDataX=='':
@@ -461,7 +466,7 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 		# painter.setClipRect(rect.x(), rect.y(), rect.width()-2, height)
 		painter.drawText(rect.x() + 2 + marginLeft,
 				         rect.y() + 2,
-				         rect.width() - 4 - (marginLeft + marginRight),
+				         rect.width() - 10 - (marginLeft + marginRight),
 				         height - 4, # not -10, because the row might not be high enough for this
 				         verticalAlign | horizontalAlign,
 				         value_display)
