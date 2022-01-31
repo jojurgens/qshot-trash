@@ -53,29 +53,29 @@ class SideBar(sidebar.SideBar):
 			filters = {'conditions': {'conditions': [{'operator': 'all', 'conditions': []}]}} # trust me, this has been refactored in another branch
 			conds = filters['conditions']['conditions'][0]['conditions']
 
-		tbf = self._toolBarWidgetsHackSchmack()
-		dayrange = [None, None]
-		if tbf['fromDateEnabled']:
-			conds.extend([
-				['date',  kw.larger_or_equal, tbf['fromDate']],
-				#['month', kw.larger_or_equal, tbf['fromDate'].month]
-			])
-			#dayrange[0] = tbf['day'].day
-
-		if tbf['toDateEnabled']:
-			conds.extend([
-				['date',  kw.smaller_or_equal, tbf['toDate'].year],
-				#['month', kw.smaller_or_equal, tbf['toDate'].month]
-			])
-			#dayrange[1] = tbf['day'].day
-
-		if dayrange[0] and dayrange[1]:
-			filters['filter_days'] = range(dayrange[0], dayrange[1]+1)
-		elif dayrange[0]:
-			filters['filter_days'] = range(dayrange[0], 32)
-		elif dayrange[1]:
-			filters['filter_days'] = range(1, dayrange[1]+1)
-
+		#tbf = self._toolBarWidgetsHackSchmack()
+		#dayrange = [None, None]
+		#if tbf['fromDateEnabled']:
+		#	conds.extend([
+		#		['date',  kw.larger_or_equal, tbf['fromDate']],
+		#		#['month', kw.larger_or_equal, tbf['fromDate'].month]
+		#	])
+		#	#dayrange[0] = tbf['day'].day
+        #
+		#if tbf['toDateEnabled']:
+		#	conds.extend([
+		#		['date',  kw.smaller_or_equal, tbf['toDate'].year],
+		#		#['month', kw.smaller_or_equal, tbf['toDate'].month]
+		#	])
+		#	#dayrange[1] = tbf['day'].day
+        #
+		#if dayrange[0] and dayrange[1]:
+		#	filters['filter_days'] = range(dayrange[0], dayrange[1]+1)
+		#elif dayrange[0]:
+		#	filters['filter_days'] = range(dayrange[0], 32)
+		#elif dayrange[1]:
+		#	filters['filter_days'] = range(1, dayrange[1]+1)
+        #
 		#filters['use_test_db'] = tbf['useTestDatabase']
 		if filters=={'conditions': {'conditions': [{'conditions': [], 'operator': 'all'}]}}:
 			return {}
