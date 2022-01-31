@@ -17,11 +17,11 @@ class SideBar(sidebar.SideBar):
 
 		bx18 = odict()
 
-		bx18['projectname'] = {
+		bx18['project'] = {
 		    #'boxClass': sidebar_box2.ListFilterBox,
 		    'boxClass': sidebar_box_projex.XTreeFilterBox,
 		    'boxTitle': 'Project',
-		    'values': GigaCache.get_columnvalues('Skattefunn', 'projectname'),
+		    'values': GigaCache.get_columnvalues('Skattefunn', 'project'),
 		    'boxSuper': 'ListFilterBox',
 			'height': 200
 		}
@@ -77,4 +77,6 @@ class SideBar(sidebar.SideBar):
 			filters['filter_days'] = range(1, dayrange[1]+1)
 
 		#filters['use_test_db'] = tbf['useTestDatabase']
+		if filters=={'conditions': {'conditions': [{'conditions': [], 'operator': 'all'}]}}:
+			return {}
 		return filters
