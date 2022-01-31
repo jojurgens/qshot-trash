@@ -1,3 +1,4 @@
+from qshot import constants as c
 import qshot.gui.pages.entity_page as entity_page
 import qshot.entities.movie.page.movie_menu as movie_menu
 
@@ -7,9 +8,8 @@ class Page(entity_page.EntityPage):
 	page_type = 'SmLightSetup'
 
 	_config_overrides = {
-	    'classes': {
-	        'GridContextMenuX': movie_menu.ViewContextMenu,
-	        'GridContextMenuX_module': movie_menu
+	    c.PAGE_CLASSES: {
+	        c.QGRID_MENU: movie_menu.ViewContextMenu
 	    },
 	    'pageConfig2017': {
 	        'has_sidebar': True,

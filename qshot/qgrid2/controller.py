@@ -11,6 +11,7 @@ from qshot.qt.QtCore import Qt
 import qshot
 import qshot.config as _qsconfig
 import qshot._timing
+from qshot import constants as c
 from . import config as _qgrid_config
 from . import view as _qgrid_view
 from . import view_manager as _view_manager
@@ -228,14 +229,14 @@ class Controller(QtCore.QObject):
 		self._classes = classes and classes or {}
 
 		# fix uppercase stupidity
+		if any([x in self._classes for x in ('view', 'model', 'data', 'columnlist', 'ColumnList')]):
+			qshot.RAISE_HELL('classes lowercase')
 		self._classes.update({
-			'View':    self._classes.get('View',    self._classes.get('view',    _qgrid_view.TreeView)),
-			'Model':   self._classes.get('Model',   self._classes.get('model',   _qgrid_model.TreeModel)),
-			'Data':    self._classes.get('Data',    self._classes.get('data',    _qgrid_data.DisplayData)),
-			'Columns': self._classes.get('ColumnList', self._classes.get('columnlist', _qgrid_columns.ColumnList)),
-
-			'GridContextMenuX':        self._classes.get('GridContextMenuX',       _qgrid_menus.ViewContextMenu),
-			'GridContextMenuX_module': self._classes.get('GridContextMenuX_module',_qgrid_menus) # temp hack
+			c.QGRID_VIEW:    self._classes.get(c.QGRID_VIEW,    self._classes.get('view',    _qgrid_view.TreeView)),
+			c.QGRID_MODEL:   self._classes.get(c.QGRID_MODEL,   self._classes.get('model',   _qgrid_model.TreeModel)),
+			c.QGRID_DATA:    self._classes.get(c.QGRID_DATA,    self._classes.get('data',    _qgrid_data.DisplayData)),
+			c.QGRID_COLUMNS: self._classes.get(c.QGRID_COLUMNS, self._classes.get('columnlist', _qgrid_columns.ColumnList)),
+			c.QGRID_MENU:       self._classes.get(c.QGRID_MENU,       _qgrid_menus.ViewContextMenu),
 		})
 		self._initColumns(columnConfig)
 		self.DATA = None #self._setupData(data)
@@ -265,7 +266,7 @@ class Controller(QtCore.QObject):
 	def __model(): pass
 
 	def _initColumns(self, columnConfig):
-		cls = self._classes['Columns']
+		cls = self._classes[c.QGRID_COLUMNS]
 		self._log.debug('%s - Create columns (%s)' % (self._logName, cls))
 		self.COLUMNS = cls(columnConfig, None,
 		                   self.savedSettings.get('columnOrder'),

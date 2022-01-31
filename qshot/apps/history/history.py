@@ -146,8 +146,9 @@ class TaskHistory(QtGui.QWidget):
 		                       objectName2018 = 'qshot_eventlog-'+self.what,
 		                       columnConfig = columns,
 		                       classes = {
-		                           'GridContextMenuX': TaskHistoryContextMenu
-		                           })
+		                           c.QGRID_MENU: TaskHistoryContextMenu
+		                           }
+		                       )
 		#data = data)
 
 	def query(self, **kwargs):

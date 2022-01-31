@@ -1,3 +1,4 @@
+from qshot import constants as c
 from qshot.lib.qpath import pathstr
 import qshot.gui.pages.entity_page as entity_page
 import qshot.gui.pages.playback
@@ -10,9 +11,8 @@ class Page(entity_page.EntityPage, qshot.gui.pages.playback.PlaybackMixin):
 	page_type = 'Version'
 
 	_config_overrides = {
-	    'classes': {
-	        'GridContextMenuX': version_menu.ViewContextMenu,
-	        'GridContextMenuX_module': version_menu
+	    c.PAGE_CLASSES: {
+	        c.QGRID_MENU: version_menu.ViewContextMenu
 	    },
 	    'pageConfig2017': {
 	        'sidebar_width': 300,

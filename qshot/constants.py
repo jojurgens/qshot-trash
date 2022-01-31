@@ -166,3 +166,20 @@ TASK_WORKED = 'worked_total_days'
 TASK_REMAIN = 'remain_total_days'
 
 QGRID_UPDATEROWS = True
+
+
+# Cleaning up system for definining class and module overrides for Qgrid and pages
+QGRID_CLASSES = 'classes'
+QGRID_VIEW = 'View'
+QGRID_MODEL = 'Model'
+QGRID_DATA = 'Data'
+QGRID_COLUMNS = 'Columns'
+QGRID_MENU = 'GridContextMenuX'
+QGRID_DEFAULT_MENU = 'GridContextMenuX'
+
+
+PAGE_CLASSES = 'classes'
+PAGE_CLASSES_WITH_OVERRIDES = 'classes'
+PAGE_GRID = 'grid'
+PAGE_SUBTABS = 'entity_tabs'
+PAGE_TOOLBAR = 'toolbar'

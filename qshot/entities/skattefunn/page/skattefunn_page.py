@@ -20,9 +20,10 @@ class Page(entity_page.EntityPage):
 	        'sidebar_width': 300
 	    },
 
-	    'classes': {
-	        'GridContextMenuX': qshot.gui.menus.ViewContextMenu,
-	        'GridContextMenuX_module': qshot.gui.menus
+	    c.PAGE_CLASSES: {
+			c.QGRID_VIEW: OhManThisIsConfusing, # picked up by EntityPage_Gui
+			c.PAGE_GRID: PageGrid, # picked up by EntityPage_Gui
+	        c.QGRID_DEFAULT_MENU: qshot.gui.menus.ViewContextMenu # shouldnt need this
 	    },
 	}
 	def _command_delegator(self, what, args):

@@ -1,6 +1,7 @@
 
 import weakref
 import qshot
+from qshot import constants as c
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.entities.shot.page.shot_page as shot_page
@@ -12,9 +13,8 @@ class Page(shot_page.Page):# EntityPage
 	page_type = 'Take'
 
 	_config_overrides = {
-	    'classes': {
-	        'GridContextMenuX': take_menu.ViewContextMenu,
-	        'GridContextMenuX_module': take_menu
+	    c.PAGE_CLASSES: {
+	        c.QGRID_MENU: take_menu.ViewContextMenu
 	    },
 	    'gridConfig2017': {
 	        'thumbnailRatio': 1.77777777,

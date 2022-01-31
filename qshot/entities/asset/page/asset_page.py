@@ -1,4 +1,5 @@
 import qshot
+from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.gui.pages.entity_page as entity_page
 import qshot.entities.asset.page.asset_menu as asset_menu
@@ -9,9 +10,8 @@ class Page(entity_page.EntityPage):
 	page_type = 'Asset'
 
 	_config_overrides = {
-	    'classes': {
-	        'GridContextMenuX': asset_menu.ViewContextMenu,
-	        'GridContextMenuX_module': asset_menu
+	    c.PAGE_CLASSES: {
+			c.QGRID_MENU: asset_menu.ViewContextMenu
 	    },
 	    'gridConfig2017': {
 	        'thumbnailRatio': 1,

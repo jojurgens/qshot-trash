@@ -1,6 +1,7 @@
 from __future__ import print_function
 import time
 import qshot
+from qshot import constants as c
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
 import qshot.gui.pages.entity_page as entity_page
@@ -45,9 +46,8 @@ class TestPanel(QtGui.QWidget):
 class Page(entity_page.EntityPage):
 	page_type = 'Candidate'
 	_config_overrides = {
-	    'classes': {
-	        'GridContextMenuX': menu.ViewContextMenu,
-	        'GridContextMenuX_module': menu
+	    c.PAGE_CLASSES: {
+	        c.QGRID_MENU: menu.ViewContextMenu
 	    },
 	    'pageConfig2017': {
 	        'has_right_sidebar': True,

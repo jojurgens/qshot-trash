@@ -4,6 +4,7 @@ import pprint
 import warnings
 
 import qshot
+from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.gui.pages.entity_page as entity_page
 import qshot.gui.pages.entity_page_gui as entity_page_gui
@@ -113,9 +114,8 @@ class Page(entity_page.EntityPage, playback.PlaybackMixin):
 	_loadManagerClass = NoteLoadManager
 
 	_config_overrides = {
-	    'classes': {
-	        'GridContextMenuX': note_menu.ViewContextMenu,
-	        'GridContextMenuX_module': note_menu
+	    c.PAGE_CLASSES: {
+	        c.QGRID_MENU: note_menu.ViewContextMenu
 	    },
 	    'pageConfig2017': {
 	        'sidebar_width': 200,

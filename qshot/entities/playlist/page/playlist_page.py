@@ -1,4 +1,5 @@
 import qshot
+from qshot import constants as c
 import qshot.gui.pages.entity_page as entity_page
 import qshot.gui.pages.playback as playback
 import qshot.entities.playlist.page.playlist_menu as playlist_menu
@@ -16,10 +17,7 @@ class Page(entity_page.EntityPage, playback.PlaybackMixin):
 	page_type = qshot.constants.PLAYLIST_PAGETYPE
 
 	_config_overrides = {
-	    'classes': {
-	        'GridContextMenuX': qshot.gui.menus.ViewContextMenu,
-	        'GridContextMenuX_module': qshot.gui.menus
-	    },
+	    c.PAGE_CLASSES: {c.QGRID_DEFAULT_MENU: qshot.gui.menus.ViewContextMenu},
 
 	    'gridConfig2017': {
 	        'thumbnailRatio': 1.77777777,
