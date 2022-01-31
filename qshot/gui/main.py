@@ -25,6 +25,11 @@ Fix Show Selected
 "Mark" shots
 """
 
+# 2022
+"""
+EntityWIndow closes when Esc pressed (Skattefunn)
+"""
+
 import os, sys, time
 import warnings
 import weakref

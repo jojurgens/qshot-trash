@@ -1672,13 +1672,15 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		keyPress = QtCore.QEvent.KeyPress
 		if event.type() == keyPress:
 			if event.modifiers() and event.key() == Qt.Key_A:
+				self._log.debug('Select all')
 				self.selectAll()
 			elif event.key() == Qt.Key_Escape and self.hasFocus():
+				self._log.debug('Clear Selection')
 				self.clearSelection()
 			elif event.key() in (Qt.Key_F2, Qt.Key_Enter):
+				self._log.debug('Edit column under mouse')
 				pos = self.mapFromGlobal(self.cursor().pos())
 				indexAt = self.indexAt(QtCore.QPoint(pos.x(),pos.y()-self.header().height()))
-				print('HOTKEY EDIT')
 				self.edit(indexAt)
 		if not self.isEditing:
 			super(TreeView, self).keyPressEvent(event)
