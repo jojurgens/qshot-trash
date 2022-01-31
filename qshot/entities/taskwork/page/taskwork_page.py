@@ -6,6 +6,7 @@ if __name__ == '__main__':
 	while os.path.basename(_x) != 'qshot': _x = os.path.dirname(_x)
 	_imp.load_module('startup', *_imp.find_module('startup', [_x])).startup()
 
+from qshot import constants as c
 import qshot.entities.taskwork.page.taskwork_menu as menu
 import qshot.gui.pages.entity_page as entity_page
 from qshot import loggers
@@ -20,9 +21,8 @@ class Page(entity_page.EntityPage):
 	        'sidebar_width': 300
 	    },
 
-	    'classes': {
-	        'GridContextMenuX': menu.ViewContextMenu,
-	        'GridContextMenuX_module': menu
+	    c.PAGE_CLASSES: {
+	        c.QGRID_MENU: menu.ViewContextMenu
 	    },
 	}
 	def _command_delegator(self, what, args):

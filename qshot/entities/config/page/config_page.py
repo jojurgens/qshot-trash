@@ -24,6 +24,7 @@ if __name__=='__main__':
 	_SPLASHSCREEN = Splash(_splash_pix)#, QtCore.Qt.WindowStaysOnTopHint)
 	_SPLASHSCREEN.show()
 
+from qshot import constants as c
 import qshot.application
 import qshot.config as CONFIG
 import qshot.icons2 as qicons
@@ -45,9 +46,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	    'pageConfig2017': {
 	        'has_right_sidebar': True,
 	        },
-	    'classes': {
-	        'GridContextMenuX': config_menu.ViewContextMenu,
-	        'GridContextMenuX_module': config_menu
+	    c.PAGE_CLASSES: {
+	        c.QGRID_MENU: config_menu.ViewContextMenu
 	    },
 	}
 	def _afterBuild(self):

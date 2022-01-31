@@ -167,11 +167,6 @@ class LoadManager(object):
 		return {'-page': self.page._debug_info()}
 
 
-_DEFAULT_CLASSES = {
-    'GridContextMenuX': qshot.gui.menus.ViewContextMenu,
-    'GridContextMenuX_module': qshot.gui.menus,
-}
-
 class EntityPage(object):
 	_logbuild = loggers.getLogger(loggers.EXTRA_LOGGERS_NAMES['build']+'.EntityPage')
 	_logload = loggers.getLogger(loggers.EXTRA_LOGGERS_NAMES['load']+'.EntityPage')
@@ -180,10 +175,7 @@ class EntityPage(object):
 	_loadManagerClass = LoadManager
 	_PAGES_BY_NAMES = {}
 	_config_overrides  = {
-	    'classes': {
-	        'GridContextMenuX': qshot.gui.menus.ViewContextMenu,
-	        'GridContextMenuX_module': qshot.gui.menus
-	    }
+	    c.PAGE_CLASSES: {c.QGRID_DEFAULT_MENU: qshot.gui.menus.ViewContextMenu},
 	}
 
 	def __init__(self, parent, APPX, project,
@@ -294,7 +286,7 @@ class EntityPage(object):
 
 	@qshot.catch_errors
 	def buildPage(self, subtabNameHack=False):
-		guiClass = (self._config_overrides.get('classes',{}).get('gui')\
+		guiClass = (self._config_overrides.get(c.PAGE_CLASSES,{}).get('gui')\
 		            or entity_page_gui.EntityPage_Gui)
 
 		self.GUI = guiClass(self, APPX=self.app18,
@@ -855,7 +847,7 @@ class EntityPage(object):
 					filters = None
 				self.loadManager.gigaLoad(filters, caller='_initialLoad>')
 				self.config_page['auto_load'] = -1
-			elif self.sidebar and self.sidebar.hasFilters():
+			elif hasattr(self, 'sidebar') and self.sidebar and self.sidebar.hasFilters():
 				self.loadManager.gigaLoad(None, caller='_initialLoad() - hasFilters')
 				self.config_page['auto_load'] = -1
 

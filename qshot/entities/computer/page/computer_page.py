@@ -1,6 +1,7 @@
 import os, sys, time
 TM_TOTAL = TM_IMPORT = time.time()
 
+from qshot import constants as c
 import qshot.gui.pages.entity_page as entity_page
 import qshot.entities.computer.page.form.computer_form as form
 import qshot.entities.computer.page.computer_menu as computer_menu
@@ -20,9 +21,8 @@ class Page(entity_page.EntityPage):
 	                      'name': 'Machine Info',
 	                      'icon': 'shotgun.User'})]
 	    },
-	    'classes': {
-	        'GridContextMenuX': computer_menu.ViewContextMenu,
-	        'GridContextMenuX_module': computer_menu
+	    c.PAGE_CLASSES: {
+	        c.QGRID_MENU: computer_menu.ViewContextMenu
 	    },
 	    'gridConfig2017': {
 	        'htmlHeaders': True

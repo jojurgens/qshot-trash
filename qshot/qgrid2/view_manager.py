@@ -5,6 +5,7 @@ __all__ = ['ViewManager']
 import os, time
 import warnings
 import qshot
+from qshot import constants as c
 from qshot.qt import QtGui, QtCore
 from qshot import loggers
 from . import view as _qgrid_view
@@ -55,7 +56,7 @@ class ViewManager(object):
 		args = {
 			'parent': self._parent,
 			'controller': self.controller,
-			'classes': self.classes,
+			c.QGRID_CLASSES: self.classes,
 			'model': self.controller.MODEL,
 		    'gridConfig': self.gridConfig
 		    }

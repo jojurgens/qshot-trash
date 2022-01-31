@@ -33,9 +33,8 @@ class Page(entity_page.EntityPage):
 	_loadManagerClass = LoadManager
 
 	_config_overrides = {
-	    'classes': {
-	        'GridContextMenuX': render_menu.ViewContextMenu,
-	        'GridContextMenuX_module': render_menu
+	    c.PAGE_CLASSES: {
+	        c.QGRID_MENU: render_menu.ViewContextMenu
 	    },
 	    'pageConfig2017': {
 	        'has_sidebar': 290,

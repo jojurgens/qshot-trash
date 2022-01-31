@@ -11,6 +11,7 @@ import os, time
 import cPickle
 
 import qshot
+from qshot import constants as c
 from qshot import Path
 import qshot.icons2 as qicons
 from qshot.qt import QtGui, QtCore, Qt
@@ -1223,11 +1224,11 @@ class _ViewBase(_DragDropMixin):
 			# Clicked column has a custom contextmenu. This is set in the column config
 			menu = first.kolumnConfig.cellContextMenu(self, self.getAppHack())
 
-		elif self._classes.get('GridContextMenuX'):
+		elif self._classes.get(c.QGRID_MENU):
 			# Entity type has custom menu class. Note that this is overridden by
 			# the cell specific option above (first.columnConfig.cellContextMenu)
 			# TODO: clean this up a lot better later
-			func = self._classes['GridContextMenuX']
+			func = self._classes[c.QGRID_MENU]
 			menu = func(self, self.getAppHack())
 
 		if not _qgrid_config.CRASHY.disableMousePressSignalsFromView:

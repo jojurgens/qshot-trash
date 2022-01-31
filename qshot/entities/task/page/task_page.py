@@ -1,6 +1,6 @@
 import os, sys, time
 _total_time = time.time()
-
+from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.gui.pages.entity_page as entity_page
 import qshot.gui.pages.playback
@@ -15,10 +15,8 @@ class Page(entity_page.EntityPage,
 	page_type = 'Task'
 
 	_config_overrides = {
-	    'classes': {
-	        'GridContextMenuX': task_menu.ViewContextMenu,
-	        'GridContextMenuX_module': task_menu,
-	        'hello': '2dfq2ewqf (%s)' % __file__,
+	    c.PAGE_CLASSES: {
+	        c.QGRID_MENU: task_menu.ViewContextMenu
 	    },
 	    'pageConfig2017': {
 	        'sidebar_width': 240,

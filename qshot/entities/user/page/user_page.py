@@ -1,5 +1,6 @@
 import logging
 from qshot.qt import QtCore, QtGui
+from qshot import constants as c
 import qshot.icons2 as qicons
 import qshot.gui.pages.entity_page
 import qshot.gui.menus
@@ -10,10 +11,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	_log = logging.getLogger(__name__)
 
 	_config_overrides = {
-	    'classes': {
-	        'GridContextMenuX': qshot.gui.menus.ViewContextMenu,
-	        'GridContextMenuX_module': qshot.gui.menus
-	    },
+	    c.PAGE_CLASSES: {c.QGRID_DEFAULT_MENU: qshot.gui.menus.ViewContextMenu},
 	    'pageConfig2017': {
 	        'has_right_sidebar': False,
 	        'auto_load': True,

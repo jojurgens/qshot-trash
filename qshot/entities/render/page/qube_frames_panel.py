@@ -1,6 +1,7 @@
 import os, sys
 import datetime as dt
 import qshot
+from qshot import constants as c
 import qshot.lib.helpers as h
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.config as CONFIG
@@ -79,7 +80,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):#import qshot.qgrid.grid_delegat
 					entry.width = columns_width[entry.code]
 				self.columns.append(entry)
 
-		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
+		self.columns_by_name = dict([(col['name'], col) for col in self.columns])
 		self._add_auditing_columns(private=True)
 
 
@@ -87,10 +88,9 @@ class Page(entity_page.EntityPage):
 	page_type = 'QubeFrames'
 
 	_config_overrides = {
-	    'classes': {
-	        #'GridContextMenuX': projectfile_menu.ViewContextMenu,
-	        #'GridContextMenuX_module': projectfile_menu,
-	        'columns': ColumnConfig
+	    c.PAGE_CLASSES_WITH_OVERRIDES: {
+	        c.QGRID_MENU: None,
+	        c.QGRID_COLUMNS: ColumnConfig
 	        },
 	    'config': {
 	        'auto_load': True,

@@ -109,7 +109,7 @@ class PageConfig(qshot.sdict):
 			else:
 				self[k] = v
 
-		self.classes = config_overrides.get('classes', {})
+		self.classes = config_overrides.get(c.PAGE_CLASSES, {})
 		self.is_subtab = subTab
 
 		pageConfig = config_overrides.get('pageConfig2017', {})

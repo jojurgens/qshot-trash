@@ -23,7 +23,7 @@ class PageGrid(qgrid_controller.Controller):
 	             project = None,
 	             projectname = '',
 	             parent_widget = None,
-	             modules = None,
+	             modules = None, # actually contains classes? Confusink
 	             gridConfig = None,
 	             subtabNameHack = None,
 	             columnConfig = None,
@@ -60,6 +60,7 @@ class PageGrid(qgrid_controller.Controller):
 
 		if not columnConfig:
 			if 'columns' in self.modules and callable(self.modules['columns']):
+				qshot.RAISE_HELL("'columns' in self.modules")
 				columnClass = self.modules['columns']
 			else:
 				module = qshot.core.get_page_module(self.page_type, self.projectname,
