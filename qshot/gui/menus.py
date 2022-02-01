@@ -133,8 +133,8 @@ class MainMenuBar(object):
 			self.createDialog.show()
 
 
-class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
-	_log = loggers.getLogger(__name__+'.ViewContextMenu')
+class _ViewContextMenuOld(qshot.qt.widgets.MenuWithTips):
+	_log = loggers.getLogger(__name__+'._ViewContextMenuOld')
 
 	signal_play = QtCore.pyqtSignal()
 	signal_play_selected = QtCore.pyqtSignal()
@@ -151,6 +151,7 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 	signal_thumbnail_command = QtCore.pyqtSignal(str)
 
 	def __init__(self, parent, APPX):
+		# TODO: Get rid o idiotic app dependency
 		tm = time.time()
 		self._log.debug('menu init start')
 		self.DICT = self.__dict__
@@ -164,7 +165,7 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 		assert hasattr(self.parentPage, 'pageGrid')
 
 		self._mouseClickPosition = QtGui.QCursor.pos()
-		super(ViewContextMenu, self).__init__(parent)
+		super(_ViewContextMenuOld, self).__init__(parent)
 
 		self.hovered.connect(self.showActionToolTip)
 		# Remove darkened background on disabled menu items
@@ -583,6 +584,33 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 			self.setPalette(palette)
 		except Exception as err:
 			print('pyside error 393931 %s' % err)
+
+
+"""
+Some ViewContextMenu methods and sub classes depend on qshot.core.Application.
+That's completely stupid - a menu should just send a signal upstairs or
+have the required data or callbacks passed to it. Getting rid of this will
+take a while, so for ow, we just run without app on menu in dev mode, and
+deal with any errors that pop up before completely removing app
+"""
+class _ViewContextMenu2020(_ViewContextMenuOld):
+	# same as _ViewContextMenuOld, but with no idiotic dependency on app
+	_log = loggers.getLogger(__name__+'._ViewContextMenu2020')
+
+	def __init__(self, parent, APPX=None):
+		_ViewContextMenuOld.__init__(self, parent, None)
+		for oldPiss in ('app', 'appx', 'APPX'):
+			self.__dict__.pop(oldPiss, None)
+
+if 'dev' in __file__:
+	# Use nicer new one that has no app dependency. This may fail with some menus
+	class ViewContextMenu(_ViewContextMenu2020):
+		pass
+else:
+	# Use silly old one in production
+	class ViewContextMenu(ViewContextMenu2020):
+		pass
+
 
 
 class ThumbnailMenu(QtGui.QMenu):
@@ -1152,8 +1180,9 @@ class ExportMenuController(QtCore.QObject):
 		self.DICT = self.__dict__
 
 		# This is rebuilt every time it's shown, so don't connect to App
-		self.appx = qshot.core.connect_to_app2(self, APPX, 'ExportMenuController',
-		                                       persistent=False)
+		if isinstance(self, _ViewContextMenuOld):
+			self.appx = qshot.core.connect_to_app2(self, APPX, 'ExportMenuController',
+				                                   persistent=False)
 		self.where = where
 		self.actions = None
 		self.entity_type = entity_type

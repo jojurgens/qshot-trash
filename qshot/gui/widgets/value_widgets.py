@@ -5,23 +5,26 @@ import qshot.qt.qthelpers as qth
 import qshot.qt.spyder.icon_manager as ima
 
 class ValueWidgetBase(QtCore.QObject):
+	dataFormat = 'entity' # data is list o entity dicts
+	displayKey = None # if data is list or dict, which list index/dict key to use for gui display
+	saveKey = None # if data is list or dict, which list index/dict key to use when saving
 
-	def getValues(self):
+	def fetchData(self):
 		# TODO: Combine defaults and actual values in database, if allowed overrides blaaah
-		entity = self.entities[0]
+		entity = self._entities[0]
 		defaults = api.GigaCache.get_column_defaults(entity['project_id'],
 													 entity['entity_type'],
-													 self.columnName)
+													 self._columnName)
 		existing_values = api.GigaCache.get_columnvalues(entity['entity_type'],
-														 self.columnName,
+														 self._columnName,
 														 entity['project_id']) # bah. different argument order
 		all_values = sorted(set(defaults or [] + existing_values))
 		return all_values
 
 	def emitSave(self, value):
 		args = {
-			'colname': self.columnName,
-			'ids': [e['id'] for e in self.entities],
+			'colname': self._columnName,
+			'ids': [e['id'] for e in self._entities],
 			'value': value}
 		self.signal_command.emit('save_multiple', args)
 
@@ -33,13 +36,13 @@ class ValueWidgetBase(QtCore.QObject):
 
 	def addedValue(self, value):
 		self.signal_command.emit('save_multiple',
-								 {'colname': self.columnName,
-								  'ids': [e['id'] for e in self.entities],
+								 {'colname': self._columnName,
+								  'ids': [e['id'] for e in self._entities],
 								  'value': value})
 		# Clear cache
-		api.GigaCache.get_columnvalues(self.entities[0]['entity_type'],
-									   self.columnName,
-									   self.entities[0]['project_id'],
+		api.GigaCache.get_columnvalues(self._entities[0]['entity_type'],
+									   self._columnName,
+									   self._entities[0]['project_id'],
 									   refresh=True)
 
 
@@ -49,19 +52,39 @@ class CellValueMenu(QtGui.QMenu, ValueWidgetBase):
 	parent QGrid"""
 	signal_command = QtCore.Signal(str, dict)
 
-	def __init__(self, view, *args, **kwargs):
+	def __init__(self, view, dataFormat='entity', displayKey=None, saveKey=None,
+				 columnName='', data=None, showAddAction=True):
+		"""
+		* ``dataFormat``: Format of each data entry. Defailt is `entity`
+		* ``displayKey``: if data is list or dict, which list index/dict key to use for gui display
+		* ``saveKey``: if data is list or dict, which list index/dict key to use when saving
+		"""
 		QtGui.QMenu.__init__(self, view)
 		selected = view.getSelected()
-		self.entities = [x.sourcedata for x in selected]
-		self.columnName = selected[0].kolumnConfig.code
+		self._entities = [x.sourcedata for x in selected]
+		self._columnName = columnName or selected[0].kolumnConfig.code
+		self._data = data
+		self._showAddAction = showAddAction
+		self._dataFormat = dataFormat
+		self._displayKey = displayKey
+		self._saveKey = saveKey
+		self.populate()
 
-		values = self.getValues()
-		for value in values:
-			callback = lambda x, v=value: self.emitSave(v)
-			qth.makeAction(self, value, callback)
-		self.addSeparator()
-		qth.makeAction(self, 'Add New Value', self.addValue, ima.icon2('plus'))
-		qth.makeAction(self, 'Clear', lambda x: self.emitSave(''), ima.icon2('minus'))
+	def populate(self):
+		self.clear()
+		data = self._data or self.fetchData()
+		for value in data:
+			if self._dataFormat=='entity':
+				callback = lambda x, v=value: self.emitSave(v)
+				qth.makeAction(self, value, callback)
+			else:
+				# assuming it's dict or list
+				callback = lambda x, v=value[self._saveKey]: self.emitSave(v)
+				qth.makeAction(self, value[self._displayKey], callback, value.get('icon'))
+		if self._showAddAction:
+			self.addSeparator()
+			qth.makeAction(self, 'Add New Value', self.addValue, ima.icon2('plus'))
+			qth.makeAction(self, 'Clear', lambda x: self.emitSave(''), ima.icon2('minus'))
 
 
 class AddValueDialog(QtGui.QDialog):
@@ -86,18 +109,24 @@ class AddValueDialog(QtGui.QDialog):
 		self.close()
 
 
-if __name__=='__main__':
-	class _Mock(object):
-		def __init__(self):
-			self.columnConfig = self
-			self.code = 'time_of_day'
-		def getSelected(self):
-			return [self]
-
-
-	qapp = QtGui.QApplication([])
-	butt = QtGui.QPushButton('Hey ho')
-	menu = CellValueMenu('kardemommeby', 'Shot', 'time_of_day')
-	butt.setMenu(menu)
-	butt.show()
-	qapp.exec_()
+##if __name__=='__main__':
+##	class _Mock(QtGui.QPushButton):
+##		def __init__(self):
+##			super(_Mock, self).__init__()
+##			self.columnConfig = self
+##			self.code = 'time_of_day'
+##			self.setText('Hey Ho')
+##		def getSelected(self):
+##			return [self]
+##
+##
+##	qapp = QtGui.QApplication([])
+##	butt = QtGui.QPushButton('hey!')
+##	menu = CellValueMenu(butt,
+##						 displayKey=1,
+##						 saveKey=0,
+##						 dataFormat='list',
+##						 data=[('a', 'A'), ('b', 'B'), ('c', 'C')])
+##	butt.setMenu(menu)
+##	butt.show()
+##	qapp.exec_()
