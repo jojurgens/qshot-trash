@@ -13,11 +13,12 @@ except ImportError:
 
 from _qshot_bootstrap import (__version__, __doc_version__,
                               __detailed_version__, __deploy__, deploy_config,
-                              USERNAME, HOSTNAME, EXECUTABLE, DEV, DEBUGMODE, __id__,  __id2__,
+                              USERNAME, HOSTNAME, EXECUTABLE, DEV, DEV2022, DEBUGMODE,
+                              __id__,  __id2__,
                               ROOT, PACKAGE_ROOT, VENDOR_DIR,
                               LOCATION as _LOCATION, GUI_STYLE as _GUI_STYLE,
                               KARDEMOMME_FIXES as _KARDEMOMME_FIXES,
-							  CACHE_THUMBNAILS as _CACHE_THUMBNAILS)
+                              CACHE_THUMBNAILS as _CACHE_THUMBNAILS)
 
 ##def MAGIC_SYS_PATH_HACK():
 ##	# Some ugly sys.path hacking - which we're generally trying to avoid -

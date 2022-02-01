@@ -114,9 +114,6 @@ class TabConfig(splitTabManager.SplitTabManager):
 
 	def _addLinkedAssetSeqShot(self):
 		TABS = self.tabs['bottom']
-		def tooltip(tab, tip):
-			if qshot.DEV:
-				tab.setToolTip(tip)
 		self._project = self._pageConfig['project']
 		link_asset_seq  = self._project['code'] in config_projects.link_asset_seq
 

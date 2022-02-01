@@ -252,7 +252,7 @@ TASK_LIMIT_BANG = False # reader_new
 # page emits page_selected
 ##CRASH_BANG_BOOM = _socket.gethostname().lower() in ('knut','stasjon70','stasjon75')
 
-SHOW_GRID_FOCUS = False
+SHOW_GRID_FOCUS = qshot.DEBUGMODE
 
 # debug and beta settings
 RAISE_ON_THUMBNAIL_FAIL = False

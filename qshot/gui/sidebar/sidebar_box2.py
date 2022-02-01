@@ -526,7 +526,7 @@ class ListFilterBox(Box2):
 				self.listWidget.clearSelection(blockSignals=True)
 		except Exception as err:
 			_PREFSLOG.exception(err)
-			if qshot.DEV:
+			if qshot.DEV2022:
 				self.app18.raise_exception(err)
 
 		if not blockSignals:

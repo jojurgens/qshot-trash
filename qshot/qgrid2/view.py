@@ -816,13 +816,13 @@ class _ViewBase(_DragDropMixin):
 		return self.CONTROLLER.appGrid
 
 	def _focusInEvent(self, event):
-		if qshotConfig.SHOW_GRID_FOCUS or qshot.DEV:
+		if qshotConfig.SHOW_GRID_FOCUS:
 			self.setStyleSheet('{focused}{header}'.format(**self._styleSheets))
 		# 0: Not focused, 1: focused, 2: set after first mousePress
 		self._focused = 1
 
 	def _focusOutEvent(self, event):
-		if qshotConfig.SHOW_GRID_FOCUS or qshot.DEV:
+		if qshotConfig.SHOW_GRID_FOCUS:
 			self.setStyleSheet('{focused}{noFocus}'.format(**self._styleSheets))
 		# 0: Not focused, 1: focused, 2: set after first mousePress
 		self._focused = 0

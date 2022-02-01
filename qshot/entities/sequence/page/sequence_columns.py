@@ -10,14 +10,14 @@ import qshot.gui.columns.status
 import qshot.gui.widgets.tagEditor as tagEditor
 import qshot.qgrid.columns as qgrid_columns
 import qshot.icons2 as qicons
-DEV = qshot.DEV
+
 
 class ColumnConfig(qgrid_columns.ColumnConfig2):
 	_insert_tasks_after_column = 'location'
 
 	def getColumnsData(self):
 		projectname, gridConfig = self.project['code'], self.gridConfig
-		SM = projectname.startswith('solan') or projectname=='hakkebakke'
+		EDIT = qshot.DEBUGMODE # enables editing on some columns
 
 		columns = [
 			('hack',          '.',         'str',  False,   {'width':15, 'hidden':True, 'private':True}),
@@ -27,16 +27,15 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('code',          'Name',      'str',  True,   {'wordwrap': False}),
 			('title',         '',          'str',  True,   {}),
 		    current_step.CurrentStepColumn(width=100, gridConfig=gridConfig),
-			('production_order','Priority',  'int',  True, {'cellDelegateClass': entity_columns.PriorityDelegate,
-		                                                  'visible': not SM}),
+			('production_order','Priority',  'int',  True, {'cellDelegateClass': entity_columns.PriorityDelegate}),
 			('sequence_type',   'Type',      'str',  True, {}),
 		    tagEditor.TagColumn1(),
-			('cut_duration',   'Frames',    'int',  DEV, {}),
-			('seconds',        '',          'int',  DEV,   {'dataSetter': self.dataSetter_seconds}),
+			('cut_duration',   'Frames',    'int',  EDIT,  {}),
+			('seconds',        '',          'int',  EDIT,  {'dataSetter': self.dataSetter_seconds}),
 			('audio',          '',          'str',  True,  {'wordwrap': True, 'hidden': True}),
 			('seq_grouping',   '',          'str',  True,  {'hidden': True}),
 
-			('shot_count',     '',          'int',  DEV, {}),
+			('shot_count',     '',          'int',  EDIT,  {}),
 		    entity_columns.NoteCountColumn('_note_count'),
 
 			('location',       '',         'str',      True   , {'wordwrap': True}),

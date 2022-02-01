@@ -339,7 +339,7 @@ STORAGE = 'S:/pipeline/qshot_storage2'
 
 def storage(what=''):
 	what = what or ''
-	if qshot.DEV and qshot.database_config.test_db:
+	if qshot.database_config.test_db:
 		storage = 'c:/qvisten_pipeline/qshot_storage'
 	elif 'elias' in what:
 		storage = STORAGE+'/animando'
@@ -355,7 +355,7 @@ def storage(what=''):
 
 
 def PRINT(text, error_text='', flush=False, what='', dev=False):
-	if dev and not qshot.DEV:
+	if dev and not qshot.DEV2022:
 		return
 	if what:
 		what # breakpoint 2018-04-03

@@ -102,12 +102,13 @@ class XTreeFilterBox(sidebar_box2.Box2):
 		                    'value': values}}
 
 	def set_box_dirty(self, state=None):
-		qshot.RAISE_HELL("Hey, you")
-		self._log.debug('')
-		if state is None:
-			self.dirty = len(self.listWidget.selectedItems()) > 0
-		else:
-			self.dirty = state
+		if qshot.DEV2022:
+			return # Cant remember what this is for
+		 self._log.debug('')
+		 if state is None:
+		 	self.dirty = len(self.listWidget.selectedItems()) > 0
+		 else:
+		 	self.dirty = state
 
 	def hasFilters(self):
 		self._log.debug('')
@@ -183,7 +184,7 @@ class XTreeFilterBox(sidebar_box2.Box2):
 				self.listWidget.clearSelection(blockSignals=True)
 		except Exception as err:
 			_PREFSLOG.exception(err)
-			if qshot.DEV:
+			if qshot.DEV2022:
 				self.app18.raise_exception(err)
 
 		if not blockSignals:
