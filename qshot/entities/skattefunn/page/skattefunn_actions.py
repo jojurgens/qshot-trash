@@ -7,7 +7,7 @@ def onKeyPress(page, args):
 	elif key=='Backspace':
 		ac.setIgnored(page)
 
-def makeFunny(page):
+def makeFunny(page, emitSaved=True):
 	from qshot.entities.skattefunn.page.skattefunn_page import Page
 	isinstance(page, Page) # wing
 
@@ -23,4 +23,12 @@ def makeFunny(page):
 			# This whole data saving is a travesty. but it's better in a branch
 			# we'll be switching to soon - seriously
 			result = save.GRID_onDataChanged(page.pageGrid, 'skattehours', [row], row['hours'])
+	if emitSaved:
+		page.pageGrid._emit_layoutChanged()
+
+
+def	setActivity(page, colname, ids, value):
+	makeFunny(page, emitSaved=False)
+	entities = page.selectedEntities()
+	save.GRID_onDataChanged(page.pageGrid, 'skatteactivity', entities, value)
 	page.pageGrid._emit_layoutChanged()
