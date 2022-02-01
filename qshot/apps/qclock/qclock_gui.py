@@ -126,7 +126,7 @@ class QClockWindow(QtGui.QMainWindow):
 		self.ui.userCombo.userSelectedSignal.connect(
 			lambda usr: widget._userChanged(usr))
 		widget.gridSelectionChangedSignal.connect(self.refreshSummary)
-		widget.dataSavedSignal.connect(self.refreshSummary)
+		widget.dataSavedSignal.connect(lambda *x: self.refreshSummary())
 		return widget
 
 	def load(self, filters=None):
@@ -239,7 +239,7 @@ def submit_to_core(parent, user_id, date, taskwork_rows, callback, message=''):
 
 class TaskWorkFrame(QtGui.QFrame):
 	gridSelectionChangedSignal = QtCore.Signal(dict)
-	dataSavedSignal = QtCore.Signal(dict)
+	dataSavedSignal = QtCore.Signal(object, dict)
 	_qshotClass = application.EntityWindow.taskwork
 	_title = 'Qshot Tasks'
 	_what = 'Tasks'
@@ -310,7 +310,7 @@ class TaskWorkFrame(QtGui.QFrame):
 		self.page = w.page
 
 		self.grid.signal_gridSelectionChanged.connect(self.gridSelectionChangedSignal)
-		self.grid._dataSavedSignal.connect(self.dataSavedSignal)
+		self.grid._dataSavedSignal.connect(lambda *x: self.dataSavedSignal.emit(*x))
 		self.innerLayout.addWidget(self.toolbar)
 		self.innerLayout.addWidget(self.grid.VIEW)
 
@@ -411,7 +411,7 @@ class WorkFrame(TaskWorkFrame):
 
 		self.page.loadManager.gigaLoad(filters)
 
-	def _onSave(self, grid):
+	def _onSave(self, grid, args):
 		self.showPopupMessageSignal.emit('Data saved to Qore')
 		self.load()
 

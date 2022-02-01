@@ -116,8 +116,6 @@ def GRID_onDataChanged(self, column, entities, value, caller='', highlight=False
 		pg.reloadGridFromPage()
 		return
 
-
-
 	result = self.appGrid.api.set_column_value(entity_type = entity_type,
 	                                           ids = ids,
 	                                           column = column,
@@ -146,6 +144,7 @@ def GRID_onDataChanged(self, column, entities, value, caller='', highlight=False
 	self._log.debug('%s - Save done - update grid' % self._logName)
 	self.gridUpdater.updateRows(changed, highlight=len(changed)>1, caller='save_refactor.GRID_onDataChanged')
 	self.appGrid.window.setCursor(Qt.ArrowCursor)
+	return result
 
 
 def _disgustingCustomColumnHack(self, colname, entities, value):
