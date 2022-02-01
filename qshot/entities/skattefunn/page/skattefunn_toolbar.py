@@ -8,13 +8,13 @@ from qshot.entities.skattefunn.page import skattefunn_config as conf
 
 class ToolBar(toolbar3.ToolBar):
 	page_type = 'Skattefunn'
-	shitHackSignal = QtCore.Signal()
 
 	def _addToolBarItems(self):
 		def makeButton(label, key):
 			return qtw.PushButton(label, width=50,
 								  toolTip=conf.TOOLTIPS[key],
 								  parentLayout=self.mainLayout,
+								  clicked = lambda *x: self.signal_command.emit('clickaButt', {'value': key}),
 								  styleSheet='background-color:{}; color:{}'.format(*conf.COLORS[key]))
 
 		for label, key in (['Realtime:  ', None],

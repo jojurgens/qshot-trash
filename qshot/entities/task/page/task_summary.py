@@ -105,7 +105,7 @@ class TaskSummaryColumn(qgrid_columns.Column):
 		tip = self._html.task_summary(cellDataX['value'])
 
 		# Add delegate timing info to tooltip when debugging
-		if qshot.DEV:
+		if qshot.DEBUGMODE:
 			import qshot._timing as qtime
 			tip += '<br>Built tooltip in {0:.2f} seconds<br>'.format(time.time()-tm)
 			if qtime.OPTIONS['tx-task_summary']:

@@ -968,7 +968,7 @@ class PageLoader(object):
 			self._log.exception(err)
 			self._setPage('Help')
 
-			if qshot.DEV:
+			if qshot.DEBUGMODE:
 				self.w.app.raise_exception(err)
 
 	def toggleProject(self, *x):

@@ -331,7 +331,7 @@ class NoteWidget(crap_widgets._NoteWidget):
 			self.box.gui.f_subject_edit.setFocus(True)
 		if hotkey=='Ctrl+G':
 			self.set_focus_to_grid()
-		if hotkey=='Ctrl+D' and qshot.DEV:
+		if hotkey=='Ctrl+D' and qshot.DEBUGMODE:
 			reply = QtGui.QMessageBox.question(self,
 						                       'Did  you mean to press Control-S',
 						                       'Do you want to duplicate the selected note? NOT IMPLEMENTED!',

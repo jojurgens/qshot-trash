@@ -11,7 +11,7 @@ import qshot.lib.debug
 import qshot.lib.debug as libdebug
 
 SHOW_BOX_DEBUG_WIDGETS = False
-SHOW_DEBUG_WIDGET = qshot.DEV
+SHOW_DEBUG_WIDGET = qshot.DEV2022
 SHOW_BOOKMARK_WIDGET = False
 MY_TASKS_ONLY = True
 THREADED_LOAD = True
