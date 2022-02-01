@@ -9,6 +9,7 @@ __all__ = ['TreeView', 'ListView', '_ViewBase']
 
 import os, time
 import cPickle
+import inspect
 
 import qshot
 from qshot import constants as c
@@ -1222,7 +1223,16 @@ class _ViewBase(_DragDropMixin):
 
 		elif first.kolumnConfig.cellContextMenu and not controlKeyDown:
 			# Clicked column has a custom contextmenu. This is set in the column config
-			menu = first.kolumnConfig.cellContextMenu(self, self.getAppHack())
+			# ToDo: This shouldnt take app as argument
+			""" # Refactor ugliness @#  (tm)  # - - - - - - -  */ * / * */  *+ -q11 """
+			if qshot.DEV2022:
+				# Refactor ugliness - getting rid of app argument to menus
+				menu = first.kolumnConfig.cellContextMenu(self)
+			else:
+				try:
+					menu = first.kolumnConfig.cellContextMenu(self)
+				except:
+					menu = first.kolumnConfig.cellContextMenu(self, self.getAppHack())
 
 		elif self._classes.get(c.QGRID_MENU):
 			# Entity type has custom menu class. Note that this is overridden by
