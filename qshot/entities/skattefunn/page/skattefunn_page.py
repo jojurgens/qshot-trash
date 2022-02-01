@@ -58,18 +58,20 @@ class Page(entity_page.EntityPage):
 	    },
 	}
 
-	def buildPage(self, subtabNameHack=False):
-		super(Page, self).buildPage(subtabNameHack=subtabNameHack)
-		if self.sidebar:
-			# Hack schmack
-			self.sidebar._toolBarWidgetsHackSchmack = self.gui.toolBar.guiValues
-			self.gui.toolBar.shitHackSignal \
-				.connect(lambda: self.sidebar.sidebar_filters_changed.emit())
+	def gridSaved(self, grid, args):
+		if args['column'] in ('skattehours', 'skatteactivity'):
+			ac.makeFunny(self)
 
 	def _command_delegator(self, what, args):
 		if what=='KeyPress':
 			reload(ac)
 			ac.onKeyPress(self, args)
+		elif what=='clickaButt':
+			ac.setActivity(self, colname='skatteactivity',
+						   ids = [x['id'] for x in self.selectedEntities()],
+						   value = args['value'])
+		elif what == 'save_multiple':
+			ac.setActivity(self, **args)
 		else:
 			super(Page, self)._command_delegator(what, args)
 

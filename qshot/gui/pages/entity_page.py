@@ -329,6 +329,7 @@ class EntityPage(object):
 			# A lot of filthy old mess here. Putting verified signal/slots first
 			grid = self.pageGrid
 			grid.finishedLoadingAllSignal.connect(self.finishedLoadingGrid)
+			grid._dataSavedSignal.connect(lambda *x: self.gridSaved(*x))
 			grid.signal_doubleClick.connect(self.onDoubleClicked)
 
 			# todo 2.0: move to subpage
@@ -383,7 +384,10 @@ class EntityPage(object):
 		# Try to expand panels when gui shown. Didnt work
 		##self.widget.signal_widgetShown.connect(self._onShow)
 
-	def __grid(self): pass
+	def _grid____________________(self): pass
+
+	def gridSaved(self, grid, args):
+		pass
 
 	def _updateGridRowsFromPage(self, updatedEntities, highlight=False,
 								caller='', destroyCache=True, blockSignals=False):
@@ -431,7 +435,6 @@ class EntityPage(object):
 		if self.GUI.mainTabs.get('entityForm'):
 			self.GUI.mainTabs['entityForm']._load_shot_grid(self.ENTITY_LIST2,
 						                                    slected)
-
 
 		if self.GUI.hasMainTabs() and hasattr(self.GUI.tab_details, '_load_shot_grid'):
 			self.GUI.tab_details._load_shot_grid(self.ENTITY_LIST2,
