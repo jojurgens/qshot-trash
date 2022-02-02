@@ -126,7 +126,7 @@ def BuildBoxQuery__FIND(what, taskSidebarGuiValues, logger):
 	query = api._gui_find('Task', **args)
 	isinstance(query, api.TaskList) # Wing
 
-	##if qshot.DEV:
+	##if qshot.DEV2022
 	##	import pprint
 	##	tip = ('qshot.entities.task.page.task_sidebar_box.BuildBoxQuery\n<pre>%s\n\n%s</pre>' \
 	##           % (query._queryset.format_query(),

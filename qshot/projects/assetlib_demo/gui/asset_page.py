@@ -37,5 +37,5 @@ class Page(asset_page.Page):
 	__log = loggers.getLogger(__name__+'-assetlib_demo.Page')
 	_loadManagerClass = LoadManager
 	_config_overrides = asset_page.Page._config_overrides.copy()
-	_config_overrides['classes'] = _config_overrides['classes'].copy()
-	_config_overrides['classes']['gui'] = EntityPage_Gui
+	_config_overrides[c.PAGE_CLASSES] = _config_overrides[c.PAGE_CLASSES].copy()
+	_config_overrides[c.PAGE_CLASSES]['gui'] = EntityPage_Gui

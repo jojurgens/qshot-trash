@@ -27,6 +27,13 @@ TEST_DATABASE_SETTINGS = {
 	'port': 3306,
 	'db_name': 'qshot4_dev'
 }
+LOCAL_DATABASE_SETTINGS = {
+	'hostname': 'localhost',
+	'user': 'root',
+	'password': 'a',
+	'port': 3306,
+	'db_name': 'qshot4'
+}
 
 if _DATABASE_URL:
 	import re
@@ -111,7 +118,11 @@ class DatabaseConfig(object):
 			self.sqlite_events = None
 
 			db_settings = DATABASE_SETTINGS
-			if _TEST_DB or (self._use_test_db() and not _DATABASE_URL):
+			if self._use_local_db():
+				self.test_db = True
+				db_settings = LOCAL_DATABASE_SETTINGS
+
+			elif _TEST_DB or (self._use_test_db() and not _DATABASE_URL):
 				self.test_db = True
 				db_settings = TEST_DATABASE_SETTINGS
 
@@ -156,6 +167,11 @@ class DatabaseConfig(object):
 				'{hostname}:{port}/{db_name}'
 				).format(pw=pw, **self.__dict__)
 
+	def _use_local_db(self):
+		if os.path.exists(os.path.dirname(__file__)+'/_test_database.py'):
+			from . import _test_database
+			return getattr(_test_database, 'USE_LOCAL_DB', False)
+
 	def _use_test_db(self):
 		# DAAAANGEEEEROUS OH MY GOD WE ALL GONNA DIIIIIEEEEE
 		TESTDB = False
@@ -168,9 +184,9 @@ class DatabaseConfig(object):
 				# test_db. Having the entire studio using the test db for two
 				# days is a bad idea (only happened once, though)
 				import qshot
-				if not (qshot.USERNAME in ('jo.jurgens', 'benjamin.bruheim')
+				if not (qshot.USERNAME in ('jo.jurgens',)
 						and '-dev' in __file__.lower()
-				         and qshot.HOSTNAME in ['stasjon70', 'stasjon60', 'stasjon109', 'joju']):
+				         and qshot.HOSTNAME in ['stasjon70', 'stasjon109', 'joju']):
 					TESTDB = False
 		return TESTDB
 

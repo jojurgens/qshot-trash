@@ -33,9 +33,8 @@ class Page(entity_page.EntityPage):
 	def __init__(self, *args, **kwargs):
 		from  . import render_menu
 		self._config_overrides = {
-			'classes': {
-				'GridContextMenuX': render_menu.ViewContextMenu,
-				'GridContextMenuX_module': render_menu
+			c.PAGE_CLASSES: {
+				c.QGRID_MENU: render_menu.ViewContextMenu
 			},
 			'pageConfig2017': {
 				'has_sidebar': 290,

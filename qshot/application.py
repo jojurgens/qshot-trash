@@ -331,7 +331,8 @@ class EntityWindow(QtGui.QDialog):
 
 	def showEvent(self, event):
 		super(EntityWindow, self).showEvent(event)
-		self.page.loadManager.gigaLoad(self.conditions)
+		if self.conditions or self.page.config_page.auto_load:
+			self.page.loadManager.gigaLoad(self.conditions)
 
 	def close(self):
 		if self.hideOnClose:
@@ -340,6 +341,7 @@ class EntityWindow(QtGui.QDialog):
 
 	@classmethod
 	def launch(cls, pageClass, exec_=True, icon=None, windowTitle='', **kwargs):
+		qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
 		qshot._RUNNING_QLOAD_FILTHY_MAP_ENTITY_HACK = True # auto map entity
 		try:
 			from qshot.qt.launch import launch
@@ -361,7 +363,7 @@ class EntityWindow(QtGui.QDialog):
 		if exec_:
 			from qshot.qt import set_windows_app_id
 			set_windows_app_id('EntityWindow')
-			QtGui.qApp.exec_()
+			qapp.exec_()
 		return instance
 
 	@classmethod

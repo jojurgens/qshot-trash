@@ -93,7 +93,7 @@ class LogTab(tabs.PagePanel):
 				                       APPX = parent.appx,
 				                       lazy = False,
 				                       objectName2018 = '%s/%s' % (self.objectName(), TABNAMES.qload_eventLog),
-				                       classes = {'GridContextMenuX': Menu},
+				                       classes = {c.QGRID_MENU: Menu},
 				                       columnConfig = [{'code': 'id', 'private':True, 'width':30},
 				                                       {'code': 'time',      'nicename':'Time'},
 				                                       {'code': 'operation', 'nicename':'Operation'},

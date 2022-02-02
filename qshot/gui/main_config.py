@@ -127,8 +127,7 @@ class GuiConfig(object):
 			return
 
 		if any (['QVariant' in str(x) for x in settings2.values()]):
-			if qshot.DEV:
-				raise TypeError("GuiConfig: Corrupt QSettings")
+			qshot.RAISE_HELL("GuiConfig: Corrupt QSettings")
 			self.app18.report_message('Saved QSettings (2) contains QVariant. Restoring to default')
 			qsettings2.clear()
 

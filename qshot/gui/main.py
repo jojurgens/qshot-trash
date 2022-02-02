@@ -25,6 +25,11 @@ Fix Show Selected
 "Mark" shots
 """
 
+# 2022
+"""
+EntityWIndow closes when Esc pressed (Skattefunn)
+"""
+
 import os, sys, time
 import warnings
 import weakref
@@ -967,7 +972,7 @@ class PageLoader(object):
 			self._log.exception(err)
 			self._setPage('Help')
 
-			if qshot.DEV:
+			if qshot.DEBUGMODE:
 				self.w.app.raise_exception(err)
 
 	def toggleProject(self, *x):

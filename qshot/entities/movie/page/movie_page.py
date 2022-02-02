@@ -7,9 +7,8 @@ class Page(Page):# EntityPage
 	page_type = 'Movie'
 
 	_config_overrides = {
-	    'classes': {
-	        'GridContextMenuX': movie_menu.ViewContextMenu,
-	        'GridContextMenuX_module': movie_menu
+	    c.PAGE_CLASSES: {
+	        c.QGRID_MENU: movie_menu.ViewContextMenu
 	    },
 	    'pageConfig2017': {
 	        'sidebar_width': 300

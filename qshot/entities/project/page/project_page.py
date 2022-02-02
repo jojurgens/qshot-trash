@@ -2,6 +2,7 @@ from __future__ import print_function
 import os, time
 
 from qshot.qt import Qt, QtCore, QtGui
+from qshot import constants as c
 from qshot import Path
 import qshot.gui.pages.entity_page as entity_page
 from qshot.lib.qpath import pathstr
@@ -18,9 +19,8 @@ _debug = loggers.getLogger(__name__).debug
 class Page(entity_page.EntityPage):
 	page_type = 'Project'
 	_config_overrides = {
-	    'classes': {
-	        'GridContextMenuX': project_menu.ViewContextMenu,
-	        'GridContextMenuX_module': project_menu
+	    c.PAGE_CLASSES: {
+	        c.QGRID_MENU: project_menu.ViewContextMenu
 	    },
 	    'pageConfig2017': {
 	        'has_details': True,
@@ -159,10 +159,10 @@ def pretty_number(n):
 	"""Converts a number to a nicely formatted string.
 	   Example: 6874 => '6,874'."""
 	l = []
-	for i, c in enumerate(str(n)[::-1]):
+	for i, x in enumerate(str(n)[::-1]):
 		if i%3==0 and i!=0:
 			l += ','
-		l += c
+		l += x
 	return "".join(l[::-1])
 
 def __on_grid_selection_changed(self, view, rows):

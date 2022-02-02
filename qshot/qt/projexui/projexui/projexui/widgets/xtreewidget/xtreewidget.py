@@ -268,10 +268,12 @@ class XTreeWidget(QtGui.QTreeWidget):
                 else:
                     filteredColumns = self._filteredColumns
 
-##                print "item.data(0, QtCore.Qt.DisplayRole)", item.data(0, QtCore.Qt.DisplayRole)
-##                print "item.data(0, QtCore.Qt.EditRole)   ", item.data(0, QtCore.Qt.EditRole)
-##                print "item.data(1, QtCore.Qt.DisplayRole)", item.data(1, QtCore.Qt.DisplayRole)
-##                print "item.data(1, QtCore.Qt.EditRole)   ", item.data(1, QtCore.Qt.EditRole)
+                ##print("item.data(0, QtCore.Qt.DisplayRole)", item.data(0, QtCore.Qt.DisplayRole))
+                ##print("item.data(0, QtCore.Qt.EditRole)   ", item.data(0, QtCore.Qt.EditRole)   )
+                ##print("item.data(0, QtCore.Qt.UserRole)   ", item.data(0, QtCore.Qt.UserRole)   )
+                ##print("item.data(1, QtCore.Qt.DisplayRole)", item.data(1, QtCore.Qt.DisplayRole))
+                ##print("item.data(1, QtCore.Qt.EditRole)   ", item.data(1, QtCore.Qt.EditRole)   )
+                ##print("item.data(1, QtCore.Qt.UserRole)   ", item.data(1, QtCore.Qt.UserRole)   )
 
                 for column in filteredColumns:
                     # determine the check text based on case sensitivity
@@ -931,7 +933,12 @@ class XTreeWidget(QtGui.QTreeWidget):
                     autoExpand      | <bool>
                     caseSensitive   | <bool>
         """
-        print('filterItems %s' % terms)
+        # joju:
+		# Not totaly sure about this - XTreeWidget displays first column but
+		# filters on second? We're supposed to be able to call self.setFilteredColumns([0]),
+		# but does that work?
+		# I think `filterColumnsHack` is a very oold hack to deal wit this, but I'm not completely sure
+
         # create a dictionary of options
         if type(terms) != dict:
             terms = {'*': nativestring(terms)}
@@ -962,7 +969,7 @@ class XTreeWidget(QtGui.QTreeWidget):
                 terms['*'] = keywords
 
         # filter out any columns that are not being searched
-        if filterColumnsHack:
+        if filterColumnsHack: # Deprecating!
             filtered_columns = filterColumnsHack
         else:
             filtered_columns = self.filteredColumns()

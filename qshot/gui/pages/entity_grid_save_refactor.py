@@ -107,16 +107,14 @@ def GRID_onDataChanged(self, column, entities, value, caller='', highlight=False
 
 	if entity_type=='QoreEntry':
 		# TOTAL HACK SHITBANG OH MY GOD
-		# Tempsolution for saving ours to FileMaker.
-		# This will all be refactored BUGTIME but we need it to work now
+		# Temp solution for saving hours to FileMaker.
+		# This will all be refactored BIGTIME but we need it to work now
 		# 2021-06-21
 		from qshot.apps.qclock import update_fm_activities
 		update_fm_activities.shitball(entities, column, value)
 		pg = self.appGrid.page()
 		pg.reloadGridFromPage()
 		return
-
-
 
 	result = self.appGrid.api.set_column_value(entity_type = entity_type,
 	                                           ids = ids,
@@ -146,6 +144,7 @@ def GRID_onDataChanged(self, column, entities, value, caller='', highlight=False
 	self._log.debug('%s - Save done - update grid' % self._logName)
 	self.gridUpdater.updateRows(changed, highlight=len(changed)>1, caller='save_refactor.GRID_onDataChanged')
 	self.appGrid.window.setCursor(Qt.ArrowCursor)
+	return result
 
 
 def _disgustingCustomColumnHack(self, colname, entities, value):

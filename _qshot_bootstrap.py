@@ -197,8 +197,21 @@ if USERNAME=='jo':
 	USERNAME = 'jo.jurgens'
 HOSTNAME = socket.gethostname().lower()
 
-DEV = False # USERNAME=='jo.jurgens' and 'dev' in __file__
-DEBUGMODE = USERNAME=='jo.jurgens' and 'dev' in __file__.lower()
+# The DEV property enables some experimental functionality, and avoids
+# error catching is some areas, so that bugs are easier to discover. It
+# has been disabled or a very long while, so we are keeping it off, to
+# avoid unintended side effects due to changes that have been made since.
+# All occurences of qshot.DEV will be replaced with the stuff below
+DEV = False #USERNAME=='jo.jurgens' and 'dev' in __file__
+
+
+# Enable stuff that may fail
+DEV2022 = USERNAME=='jo.jurgens' and 'dev' in __file__
+
+# Friendly debug stuff and gui helpers without side effects
+DEBUGMODE = DEV2022
+
+
 KARDEMOMME_FIXES = False
 CACHE_THUMBNAILS = False # kardemommehack because of Aaneruds idiotic 5g crap
 RELEASE_NOTES = 'https://qvisten.atlassian.net/wiki/spaces/QP/blog/2022/01/18/1680539649/Qshot+2022-01'
@@ -238,7 +251,7 @@ if deploy_config:
 	ICONS_DIR    = deploy_config.ICONS_DIR
 	DOCS_DIR     = deploy_config.DOCS_DIR
 	DOCS_API_DIR = deploy_config.DOCS_API_DIR
-	VENDOR_2022  = deploy_config.VENDOR
+	VENDOR_2022  = getattr(deploy_config, 'VENDOR', r'C:\qvisten_pipeline\qshot\vendor')
 else:
 	ICONS_DIR    = os.path.join(PACKAGE_ROOT, 'resources/icons').replace('\\', '/')
 	DOCS_DIR     = os.path.join(PACKAGE_ROOT, 'docs/').replace('\\', '/')

@@ -20,9 +20,8 @@ class Page(entity_page.EntityPage):
 	page_type = 'Assetfile'
 
 	_config_overrides = {
-	    'classes': {
-	        'GridContextMenuX': assetfile_menu.ViewContextMenu,
-	        'GridContextMenuX_module': assetfile_menu
+	    c.PAGE_CLASSES: {
+	        c.QGRID_MENU: assetfile_menu.ViewContextMenu
 	    },
 	    'pageConfig2017': {
 	        'has_right_sidebar': True,

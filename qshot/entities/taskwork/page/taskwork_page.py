@@ -1,6 +1,7 @@
 import os, sys, datetime
 from qshot import loggers
 
+from qshot import constants as c
 import qshot.entities.taskwork.page.taskwork_menu as menu
 import qshot.gui.pages.entity_page as entity_page
 from qshot import loggers
@@ -15,9 +16,8 @@ class Page(entity_page.EntityPage):
 	        'sidebar_width': 300
 	    },
 
-	    'classes': {
-	        'GridContextMenuX': menu.ViewContextMenu,
-	        'GridContextMenuX_module': menu
+	    c.PAGE_CLASSES: {
+	        c.QGRID_MENU: menu.ViewContextMenu
 	    },
 	}
 	def _command_delegator(self, what, args):

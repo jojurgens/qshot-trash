@@ -414,7 +414,7 @@ class EntityPage_Gui(object):
 
 	def _buildRightPane(self):
 		self._log.debug('/START _buildRightPane (%s)' % (self.parentName2018))
-		cls = self._get_module('entity_tabs').EntityTabWidget
+		cls = self._get_module(c.PAGE_SUBTABS).EntityTabWidget
 		panel = cls(self.widget, self.app2018,
 		            side = 'right',
 		            SUBTAB_ARGS = {'config_page':self.config_page,
@@ -447,7 +447,7 @@ class EntityPage_Gui(object):
 				           'config_page': self.config_page,
 				           'config_global': self.config_global}
 
-			module = self._get_module('entity_tabs')
+			module = self._get_module(c.PAGE_SUBTABS)
 			subTabs = module.EntityTabWidget(self.widget, self.app2018, SUBTAB_ARGS,
 			                                  HACK_SHIT_daddy_Page = self.page,
 			                                  hideOnTearOff = parentWidget,
@@ -628,7 +628,7 @@ class EntityPage_Gui(object):
 
 	def _pageGui_buildGrid(self, subtabNameHack=None):
 		self._log.debug('/START _pageGui_buildGrid (%s)' % self.parentName2018)
-		module = self._get_module('grid', entity_grid)
+		module = self._get_module(c.PAGE_GRID, entity_grid)
 
 		args = dict(DADDY          = self,
 		            APPX           = self.app2018,
@@ -646,7 +646,8 @@ class EntityPage_Gui(object):
 		            )
 		args['gridConfig']['subtabNameHack'] = subtabNameHack
 
-		self.guiGrid = module.PageGrid(**args)
+		cls = module if callable(module) else module.PageGrid
+		self.guiGrid = cls(**args)
 		self.gridLoader = self.guiGrid.LOADER
 		self._log.debug('/END _pageGui_buildGrid (%s)' % (self.parentName2018))
 
@@ -878,10 +879,14 @@ class EntityPage_Gui(object):
 		# Maybe this should be a central config, or per pageType config or something.
 		# Really ought to be much more automatic - at least for EntityTabs
 
+		# 2022-01-31
+		# Putting modules in self.config_page.classes is conusing. Should have
+		# a method that returns the class rather than the module
+
 		import qshot # wtf
 		modules = self.config_page.classes
 
-		if what=='entity_tabs':
+		if what==c.PAGE_SUBTABS:
 			# The main EntityTabWidget module may be overridden for some page types,
 			# for example projectfile_entity_tabs
 			module = get_page_module(self.page_type, self.projectname,
@@ -894,7 +899,7 @@ class EntityPage_Gui(object):
 			return self.config_page.classes[what]
 
 		elif what.capitalize() in self.config_page.classes:
-			warnings.warn('Capitalized class name')
+			self._log.warn('Capitalized class name')
 			return self.config_page.classes[what.capitalize()]
 
 		return get_page_module(self.page_type, self.projectname, what, default)

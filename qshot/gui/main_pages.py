@@ -418,7 +418,7 @@ class PageManager(QtGui.QWidget):
 		widget = self.stackedLayout.currentWidget()
 		if isinstance(widget, PageSet):
 			currentTab = widget.currentWidget() # EntityPage_mainWidget
-			page = currentTab.page
+			page = getattr(currentTab, 'page', None)
 		else:
 			try:
 				page = self.stackedLayout.currentWidget().daddy

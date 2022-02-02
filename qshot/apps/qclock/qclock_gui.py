@@ -139,7 +139,7 @@ class QClockWindow(QtGui.QMainWindow):
 				lambda usr: widget._userChanged(usr))
 
 		widget.gridSelectionChangedSignal.connect(self.refreshSummary)
-		widget.dataSavedSignal.connect(self.refreshSummary)
+		widget.dataSavedSignal.connect(lambda *x: self.refreshSummary())
 		return widget
 
 	def load(self, filters=None):
@@ -294,7 +294,7 @@ class Header(QtGui.QWidget):
 
 class TaskWorkFrame(QtGui.QFrame):
 	gridSelectionChangedSignal = QtCore.Signal(dict)
-	dataSavedSignal = QtCore.Signal(dict)
+	dataSavedSignal = QtCore.Signal(object, dict)
 	_qshotClass = application.EntityWindow.taskwork
 	_title = 'Qshot Tasks'
 	_what = 'Tasks'
@@ -367,7 +367,7 @@ class TaskWorkFrame(QtGui.QFrame):
 		self.page = w.page
 
 		self.grid.signal_gridSelectionChanged.connect(self.gridSelectionChangedSignal)
-		self.grid._dataSavedSignal.connect(self.dataSavedSignal)
+		self.grid._dataSavedSignal.connect(lambda *x: self.dataSavedSignal.emit(*x))
 		self.innerLayout.addWidget(self.toolbar)
 		self.innerLayout.addWidget(self.grid.VIEW)
 
@@ -475,7 +475,7 @@ class WorkFrame(TaskWorkFrame):
 		LOG.debug('load %s' % filters)
 		self.page.loadManager.gigaLoad(filters)
 
-	def _onSave(self, grid):
+	def _onSave(self, grid, args):
 		self.showPopupMessageSignal.emit('Data saved to Qore')
 		self.load()
 

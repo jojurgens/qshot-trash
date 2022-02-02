@@ -12,10 +12,7 @@ class ToolBar(qshot.entities.work.page.work_toolbar.ToolBar):
 	_log = loggers.getLogger(__name__+'.ToolBar')
 
 	def _addToolBarItems(self):
-		lab = qtw.Label(self, 'Qore Calendar    ',
-		                styleSheet='color:rgb(200,200,200);font-weight:bold; font-size:14px',
-						parentLayout=self.mainLayout)
-		self.mainLayout.addWidget(lab)
+		self.mainLayout.addWidget(qtw.Label('                             '))
 		self.buildDateWidgets()
 
 		qtw.Label(self,
@@ -28,7 +25,6 @@ class ToolBar(qshot.entities.work.page.work_toolbar.ToolBar):
 
 		l = qtw.Label("  This page shows Qshot's cached copy of Filemaker's data",
 					  parentLayout=self.mainLayout)#. It is safe to edit stuff here")
-		#self.mainLayout.addWidget(l)
 
 	def sync(self):
 		cmd = qshot._PYTHON + ' %s/apps/fmsync/mirror_fm_tables/mirror_qa_hours.py -sleep 5' % qshot.ROOT

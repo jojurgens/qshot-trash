@@ -478,10 +478,13 @@ class GroupingStore(object):
 			tooltip = '<b>%s:</b>: %s' % (path.replace('>','.').replace('@','>'), grp['value'])
 			del(path, x)
 
-			if qshot.DEV:
+			if qshot.DEV2022:
 				entitiesInGroup = [x.itemRowSourceData for x in childItems if not x.isGroupingRow]
-				groupSummaryData = doGroupColSummary(self.COLUMNS.getColumnNames(),
-				                                     entitiesInGroup)
+				if entitiesInGroup:
+					groupSummaryData = doGroupColSummary(self.COLUMNS.getColumnNames(),
+														 entitiesInGroup)
+				else:
+					groupSummaryData = {}
 			else:
 				try:
 					entitiesInGroup = [x.itemRowSourceData for x in childItems if not x.isGroupingRow]

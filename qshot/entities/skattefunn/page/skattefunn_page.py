@@ -6,9 +6,40 @@ if __name__ == '__main__':
 	while os.path.basename(_x) != 'qshot': _x = os.path.dirname(_x)
 	_imp.load_module('startup', *_imp.find_module('startup', [_x])).startup()
 
+from qshot.qt import QtGui, QtCore, Qt
+from qshot import constants as c
 import qshot.gui.menus
 import qshot.gui.pages.entity_page as entity_page
+import qshot.gui.pages.entity_grid as entity_grid
+import qshot.qgrid.view as qgrid_view
+import qshot.entities.skattefunn.page.skattefunn_actions as ac
 from qshot import loggers
+
+class PageGrid(entity_grid.PageGrid):
+	def __init__(self, *args, **kwargs):
+		super(PageGrid, self).__init__(*args, **kwargs)
+
+	def keyPressEvent(self, event):
+		"""http://doc.qt.io/qt-4.8/qwidget.html#keyPressEvent"""
+		self._log.debug('')
+		if event.type() == QtCore.QEvent.KeyPress:
+			if event.key() in (Qt.Key_F2, Qt.Key_Enter, Qt.Key_Return):
+				self.signal_command_view.emit('KeyPress', {'key': 'Enter'})
+				return
+		super(TreeView, self).keyPressEvent(event)
+
+class OhManThisIsConfusing(qgrid_view.TreeView):
+	def __init__(self, *args, **kwargs):
+		super(OhManThisIsConfusing, self).__init__(*args, **kwargs)
+
+	def keyPressEvent(self, event):
+		"""http://doc.qt.io/qt-4.8/qwidget.html#keyPressEvent"""
+		self._log.debug('')
+		if event.type() == QtCore.QEvent.KeyPress:
+			if event.key() in (Qt.Key_F2, Qt.Key_Enter, Qt.Key_Return):
+				self.signal_command_view.emit('KeyPress', {'key': 'Enter'})
+				return
+		super(OhManThisIsConfusing, self).keyPressEvent(event)
 
 class Page(entity_page.EntityPage):
 	page_type = 'Skattefunn'
@@ -20,50 +51,36 @@ class Page(entity_page.EntityPage):
 	        'sidebar_width': 300
 	    },
 
-	    'classes': {
-	        'GridContextMenuX': qshot.gui.menus.ViewContextMenu,
-	        'GridContextMenuX_module': qshot.gui.menus
+	    c.PAGE_CLASSES: {
+			c.QGRID_VIEW: OhManThisIsConfusing, # picked up by EntityPage_Gui
+			c.PAGE_GRID: PageGrid, # picked up by EntityPage_Gui
+	        c.QGRID_DEFAULT_MENU: qshot.gui.menus.ViewContextMenu # shouldnt need this
 	    },
 	}
-	def _command_delegator(self, what, args):
-		if what=='created_taskwork':
-			ids = [x['id'] for x in args['work']]
-			if not self.ENTITY_LIST2:
-				self.reloadGridFromPage()
-				#self.pageGrid._slectRowsById(ids, emitSelectionChanged=True)
-			else:
-				# This is implemented in separate branch, but may cause some crashing:
-				##try:
-				##	self.pageGrid._gridUpdateRows([args['work']], insertNew=True,
-				##								  caller='TaskWork.'+what)
-				##except AttributeError:
-				##	try:
-				##		self._updateGridRowsFromPage([args['work']],
-				##									 caller='TaskWork.'+what)
-				##	except:
-				##		# A whole bunch of incompatibility issues that we'll deal
-				##		# with when everything else is stable
-				##		self.reloadGridFromPage(include_ids = [args['work']['id']],
-				##								select_rows = [args['work']['id']])
-				if args['new']:
-					# Temp fix for refreshing model after inserting or updating row
-					self.pageGrid._onDisplayDataBuilt(self.pageGrid.DATA)
 
-			self.pageGrid.scrollToById(ids)
-			self.pageGrid._slectRowsById(ids, emitSelectionChanged=True)
+	def gridSaved(self, grid, args):
+		if args['column'] in ('skattehours', 'skatteactivity'):
+			ac.makeFunny(self)
+
+	def _command_delegator(self, what, args):
+		if what=='KeyPress':
+			reload(ac)
+			ac.onKeyPress(self, args)
+		elif what=='clickaButt':
+			ac.setActivity(self, colname='skatteactivity',
+						   ids = [x['id'] for x in self.selectedEntities()],
+						   value = args['value'])
+		elif what == 'save_multiple':
+			ac.setActivity(self, **args)
 		else:
 			super(Page, self)._command_delegator(what, args)
 
-	def buildPage(self, subtabNameHack=False):
-		super(Page, self).buildPage(subtabNameHack=subtabNameHack)
-		if self.sidebar:
-			# Hack schmack
-			self.sidebar._toolBarWidgetsHackSchmack = self.gui.toolBar.guiValues
-			self.gui.toolBar.shitHackSignal \
-				.connect(lambda: self.sidebar.sidebar_filters_changed.emit())
-
 
 if __name__=='__main__':
+	# FixMe: Dies if you press Esc
 	import qshot.application
-	qshot.application.EntityWindow.taskwork()
-
+	qshot.application.EntityWindow.launch(
+		Page,
+	    auto_load=True,
+		windowTitle = 'ShittyFun'
+	)

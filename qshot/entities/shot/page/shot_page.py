@@ -17,9 +17,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	page_type = 'Shot'
 
 	_config_overrides = {
-	    'classes': {
-	        'GridContextMenuX': shot_menu.ViewContextMenu,
-	        'GridContextMenuX_module': shot_menu
+	    c.PAGE_CLASSES: {
+	        c.QGRID_MENU: shot_menu.ViewContextMenu
 	    },
 	    'pageConfig2017': {
 	        'sidebar_width': 300

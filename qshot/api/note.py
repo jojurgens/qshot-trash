@@ -648,7 +648,7 @@ def find_notes_by_linked_entity(link_type,
 
 	table = m.TABLES[link_type]
 
-	joined_load = ['tasks', 'assetfiles'] # xeftt1
+	joinedload = ['tasks', 'assetfiles'] # xeftt1
 	if link_type=='Shot':
 		joinedload=['versions', 'tasks', 'assetfiles']
 	elif link_type=='Version':
@@ -685,20 +685,21 @@ def find_notes_by_linked_entity(link_type,
 	if (include_shotnotes_with_sequence
 		and link_type=='Version'
 		and parent_entity['shot_id']):
-		shotnotes_query = Note.query(joinedload=['versions', 'tasks', 'assetfiles', 'sequences'])\
-	                          .join(Shot.notes)\
-	                          .filter(Shot.id==parent_entity['shot_id'])
+		shotnotes_query = Note.query(joinedload=['versions', 'tasks', 'assetfiles', 'sequences'],
+		                            precommit=False)\
+		                      .join(Shot.notes)\
+		                      .filter(Shot.id==parent_entity['shot_id'])
 		shotnotes = shotnotes_query.all()
 		notes.extend(shotnotes)
 
 	if link_type == 'Shot' and 'sequence_id' in parent_entity:
 		# Show sequence notes on shots. I kind'a think that this is happening
 		# elsewhere as well, but no time to deal with it
-		seqnotes = m.Note.query(joinedload=['versions', 'tasks', 'assetfiles', 'sequences'],
-								precommit=False)\
-	                     .join(m.Sequence.notes)\
-	                     .filter(m.Sequence.id==parent_entity['sequence_id'])
-		seqnotes = seqnotes.all()
+		seqnotes_query = Note.query(joinedload=['versions', 'tasks', 'assetfiles', 'sequences'],
+		                            precommit=False)\
+		                 .join(m.Sequence.notes)\
+		                 .filter(m.Sequence.id==parent_entity['sequence_id'])
+		seqnotes = seqnotes_query.all()
 		for n in seqnotes:
 			# Cheap hack to tell the NoteSummaryDelegate to paint the seqname
 			n.SEQNOTE_ON_SHOTS_HACK_2021 = n.sequences[0].code

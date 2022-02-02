@@ -1,8 +1,8 @@
 import os
 import weakref
 from qshot.qt import QtGui
-import qshot.entities.shot.page.shot_page as shot_page
 import qshot.constants as c
+import qshot.entities.shot.page.shot_page as shot_page
 import qshot.entities.slate.page.slate_menu as slate_menu
 import qshot.entities.slate.form.slate_form as form
 import qshot.entities.slate.page.slate_actions as ac
@@ -14,9 +14,8 @@ class Page(shot_page.Page):# EntityPage
 	page_type = 'Slate'
 
 	_config_overrides = {
-	    'classes': {
-	        'GridContextMenuX': slate_menu.ViewContextMenu,
-	        'GridContextMenuX_module': slate_menu
+	    c.PAGE_CLASSES: {
+	        c.QGRID_MENU: slate_menu.ViewContextMenu
 	    },
 	    'pageConfig2017': {
 	        'has_right_sidebar': True,

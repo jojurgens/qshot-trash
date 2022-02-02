@@ -1,4 +1,5 @@
 from qshot.qt import QtGui,QtCore,Qt
+from qshot import constants as c
 import qshot.gui.pages.entity_page
 import projectfile_scratch as scratch
 from qshot.config import default_projects
@@ -18,12 +19,11 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	page_type = 'PublishFile'
 	_log = loggers.getLogger(__name__+'.Page')
 	_config_overrides = {
-	    'classes': {
-	        'GridContextMenuX': projectfile_menu.ViewContextMenu,
-	        'GridContextMenuX_module': projectfile_menu,
-	        'columns': projectfile_columns,
-	        'entity_tabs': projectfile_entity_tabs,
-	        'toolbar': projectfile_toolbar,
+	    c.PAGE_CLASSES_WITH_OVERRIDES: {
+	        c.QGRID_MENU: projectfile_menu.ViewContextMenu,
+	        c.QGRID_COLUMNS: projectfile_columns,
+	        c.PAGE_SUBTABS: projectfile_entity_tabs,
+	        c.PAGE_TOOLBAR: projectfile_toolbar,
 	    },
 	    'pageConfig2017': {
 	        'sidebar_width': 300,

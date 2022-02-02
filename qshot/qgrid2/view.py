@@ -9,8 +9,10 @@ __all__ = ['TreeView', 'ListView', '_ViewBase']
 
 import os, time
 import cPickle
+import inspect
 
 import qshot
+from qshot import constants as c
 from qshot import Path
 import qshot.icons2 as qicons
 from qshot.qt import QtGui, QtCore, Qt
@@ -813,13 +815,13 @@ class _ViewBase(_DragDropMixin):
 		return self.CONTROLLER.appGrid
 
 	def _focusInEvent(self, event):
-		if qshotConfig.SHOW_GRID_FOCUS or qshot.DEV:
+		if qshotConfig.SHOW_GRID_FOCUS:
 			self.setStyleSheet('{focused}{header}'.format(**self._styleSheets))
 		# 0: Not focused, 1: focused, 2: set after first mousePress
 		self._focused = 1
 
 	def _focusOutEvent(self, event):
-		if qshotConfig.SHOW_GRID_FOCUS or qshot.DEV:
+		if qshotConfig.SHOW_GRID_FOCUS:
 			self.setStyleSheet('{focused}{noFocus}'.format(**self._styleSheets))
 		# 0: Not focused, 1: focused, 2: set after first mousePress
 		self._focused = 0
@@ -1220,13 +1222,22 @@ class _ViewBase(_DragDropMixin):
 
 		elif first.kolumnConfig.cellContextMenu and not controlKeyDown:
 			# Clicked column has a custom contextmenu. This is set in the column config
-			menu = first.kolumnConfig.cellContextMenu(self, self.getAppHack())
+			# ToDo: This shouldnt take app as argument
+			""" # Refactor ugliness @#  (tm)  # - - - - - - -  */ * / * */  *+ -q11 """
+			if qshot.DEV2022:
+				# Refactor ugliness - getting rid of app argument to menus
+				menu = first.kolumnConfig.cellContextMenu(self)
+			else:
+				try:
+					menu = first.kolumnConfig.cellContextMenu(self)
+				except:
+					menu = first.kolumnConfig.cellContextMenu(self, self.getAppHack())
 
-		elif self._classes.get('GridContextMenuX'):
+		elif self._classes.get(c.QGRID_MENU):
 			# Entity type has custom menu class. Note that this is overridden by
 			# the cell specific option above (first.columnConfig.cellContextMenu)
 			# TODO: clean this up a lot better later
-			func = self._classes['GridContextMenuX']
+			func = self._classes[c.QGRID_MENU]
 			menu = func(self, self.getAppHack())
 
 		if not _qgrid_config.CRASHY.disableMousePressSignalsFromView:
@@ -1670,13 +1681,15 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		keyPress = QtCore.QEvent.KeyPress
 		if event.type() == keyPress:
 			if event.modifiers() and event.key() == Qt.Key_A:
+				self._log.debug('Select all')
 				self.selectAll()
 			elif event.key() == Qt.Key_Escape and self.hasFocus():
+				self._log.debug('Clear Selection')
 				self.clearSelection()
 			elif event.key() in (Qt.Key_F2, Qt.Key_Enter):
+				self._log.debug('Edit column under mouse')
 				pos = self.mapFromGlobal(self.cursor().pos())
 				indexAt = self.indexAt(QtCore.QPoint(pos.x(),pos.y()-self.header().height()))
-				print('HOTKEY EDIT')
 				self.edit(indexAt)
 		if not self.isEditing:
 			super(TreeView, self).keyPressEvent(event)

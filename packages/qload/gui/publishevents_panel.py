@@ -11,6 +11,7 @@ if __name__=='__main__':
 
 
 import qshot
+from qshot import constants as c
 from qshot import Path
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
@@ -159,10 +160,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	page_type = 'PublishEvent'
 
 	_config_overrides = {
-	    'classes': {
-	        'GridContextMenuX': ViewContextMenu,
-	        #'GridContextMenuX_module': version_menu,
-	        'columns': ColumnConfig
+	    c.PAGE_CLASSES_WITH_OVERRIDES: {
+	        c.QGRID_MENU: ViewContextMenu,
+	        c.QGRID_COLUMNS: ColumnConfig
 	    },
 	    'pageConfig2017': {
 	        'sidebar_width': 280,

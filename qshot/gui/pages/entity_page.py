@@ -167,11 +167,6 @@ class LoadManager(object):
 		return {'-page': self.page._debug_info()}
 
 
-_DEFAULT_CLASSES = {
-    'GridContextMenuX': qshot.gui.menus.ViewContextMenu,
-    'GridContextMenuX_module': qshot.gui.menus,
-}
-
 class EntityPage(object):
 	_logbuild = loggers.getLogger(loggers.EXTRA_LOGGERS_NAMES['build']+'.EntityPage')
 	_logload = loggers.getLogger(loggers.EXTRA_LOGGERS_NAMES['load']+'.EntityPage')
@@ -180,10 +175,7 @@ class EntityPage(object):
 	_loadManagerClass = LoadManager
 	_PAGES_BY_NAMES = {}
 	_config_overrides  = {
-	    'classes': {
-	        'GridContextMenuX': qshot.gui.menus.ViewContextMenu,
-	        'GridContextMenuX_module': qshot.gui.menus
-	    }
+	    c.PAGE_CLASSES: {c.QGRID_DEFAULT_MENU: qshot.gui.menus.ViewContextMenu},
 	}
 
 	def __init__(self, parent, APPX, project,
@@ -294,7 +286,7 @@ class EntityPage(object):
 	@qshot.catch_errors
 	def buildPage(self, subtabNameHack=False):
 		from . import entity_page_gui
-		guiClass = (self._config_overrides.get('classes',{}).get('gui')\
+		guiClass = (self._config_overrides.get(c.PAGE_CLASSES,{}).get('gui')\
 		            or entity_page_gui.EntityPage_Gui)
 
 		self.GUI = guiClass(self, APPX=self.app18,
@@ -337,6 +329,7 @@ class EntityPage(object):
 			# A lot of filthy old mess here. Putting verified signal/slots first
 			grid = self.pageGrid
 			grid.finishedLoadingAllSignal.connect(self.finishedLoadingGrid)
+			grid._dataSavedSignal.connect(lambda *x: self.gridSaved(*x))
 			grid.signal_doubleClick.connect(self.onDoubleClicked)
 
 			# todo 2.0: move to subpage
@@ -391,7 +384,10 @@ class EntityPage(object):
 		# Try to expand panels when gui shown. Didnt work
 		##self.widget.signal_widgetShown.connect(self._onShow)
 
-	def __grid(self): pass
+	def _grid____________________(self): pass
+
+	def gridSaved(self, grid, args):
+		pass
 
 	def _updateGridRowsFromPage(self, updatedEntities, highlight=False,
 								caller='', destroyCache=True, blockSignals=False):
@@ -439,7 +435,6 @@ class EntityPage(object):
 		if self.GUI.mainTabs.get('entityForm'):
 			self.GUI.mainTabs['entityForm']._load_shot_grid(self.ENTITY_LIST2,
 						                                    slected)
-
 
 		if self.GUI.hasMainTabs() and hasattr(self.GUI.tab_details, '_load_shot_grid'):
 			self.GUI.tab_details._load_shot_grid(self.ENTITY_LIST2,
@@ -578,13 +573,15 @@ class EntityPage(object):
 
 	def _setPageContextTest(self, entities):
 		# Testing this for now to figure out how to use it
-		if qshot.DEV:
-			if entities:
+		if qshot.DEBUGMODE:
+			if entities and self.page_type not in ("Skattefunn",):
 				from qshot.context import Context
 				self.context = Context(entities[0])
-				self.app18.window.setWindowTitle(self.context.shortname())
+				if qshot.DEV2022:
+					self.app18.window.setWindowTitle(self.context.shortname())
 			else:
-				self.app18.window.setWindowTitle('')
+				if qshot.DEV2022:
+					self.app18.window.setWindowTitle('')
 				self.context = None
 
 	#---------------------------------------------------------------------------
@@ -858,7 +855,7 @@ class EntityPage(object):
 					filters = None
 				self.loadManager.gigaLoad(filters, caller='_initialLoad>')
 				self.config_page['auto_load'] = -1
-			elif self.sidebar and self.sidebar.hasFilters():
+			elif hasattr(self, 'sidebar') and self.sidebar and self.sidebar.hasFilters():
 				self.loadManager.gigaLoad(None, caller='_initialLoad() - hasFilters')
 				self.config_page['auto_load'] = -1
 
