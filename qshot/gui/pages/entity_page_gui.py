@@ -883,13 +883,13 @@ class EntityPage_Gui(object):
 		# a method that returns the class rather than the module
 
 		import qshot # wtf
-		modules = self.config_page.classes
+##		#modules = self.config_page.classes
 
 		if what==c.PAGE_SUBTABS:
 			# The main EntityTabWidget module may be overridden for some page types,
 			# for example projectfile_entity_tabs
 			module = qshot.core.get_page_module(self.page_type, self.projectname,
-			                                    what, default, modules)
+			                                    what, default)#, modules)
 			if module is None:
 				import qshot.gui.pages.tabs as module
 			return module

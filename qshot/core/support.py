@@ -281,14 +281,17 @@ def deprecation_warning(message, force=False, echo=False):
 		print('DEPRECATION WARNING: %s' % message)
 
 _MODULES = {}
-def get_page_module(page_type, projectname, what, default=None, modules=None):
+def get_page_module(page_type, projectname, what, default=None): #, modules=None):
 	import qshot
-	# c:\Python27\Lib\site-packages\numpy\_import_tools.py
-	import os
-	if modules and what in modules:
-		return modules[what]
-	import imp
-	page_type = page_type.lower()
+	import os, imp
+	# PageGrid and EntityPage_Gui+_This seems to be classes. Confusing Renaming argument to entity_grid and deprecating this
+##	if modules:
+
+##	if modules and what in modules:
+##		return modules[what]
+
+	page_type, what = page_type.lower(), what.lower()
+
 	if page_type=='mytasks':
 		page_type = 'task'
 	elif page_type=='playitem':
@@ -335,6 +338,7 @@ def get_page_module(page_type, projectname, what, default=None, modules=None):
 	if not module:
 		return default
 	return module
+
 STORAGE = 'S:/pipeline/qshot_storage2'
 
 def storage(what=''):

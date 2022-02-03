@@ -173,7 +173,7 @@ QGRID_CLASSES = 'classes'
 QGRID_VIEW = 'View'
 QGRID_MODEL = 'Model'
 QGRID_DATA = 'Data'
-QGRID_COLUMNS = 'Columns'
+QGRID_COLUMNS = 'Columns' # must be lower!
 QGRID_MENU = 'GridContextMenuX'
 QGRID_DEFAULT_MENU = 'GridContextMenuX'
 
