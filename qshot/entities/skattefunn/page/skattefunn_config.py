@@ -15,19 +15,34 @@ COLORS = {
 	'sporing':    ('teal', 'white')
 	}
 
+HOTKEYS = {
+	'prototype2': ('', '1'),
+	'beta1'     : ('', '2'),
+	'debrief'   : ('', '3'),
+	'stabil'    : ('', '4'),
+	'beta2'     : ('', '5'),
+	'sende_data': ('alt', '1'),
+	'log'       : ('alt', '2'),
+	'rapport'   : ('alt', '3'),
+	'sky'       : ('alt', '4'),
+	'sporing'   : ('alt', '5'),
+	'prioritere': ('alt', '6'),
+}
+
 NAMES = [
 	['prototype2'  , u'Prototype'          , u'Prototype V2'                                             ],
 	['beta1'       , u'Beta 1'             , u'BETA V1 - Produksjon'                                     ],
 	['debrief'     , u'Debrief Beta 1'     , u'Debrief på BETA V1'                                       ],
 	['stabil'      , u'Stabil løsning'     , u'Utvikling av en mer stabil løsning'                       ],
 	['beta2'       , u'Beta 2'             , u'BETA V2 - Produksjon'                                     ],
-	['sende_data'  , u'Sende data'         , u'Standardisere metoden for å sende data til prosessering'  ],
+	['sende_data'  , u'Sende data'         , u'Standardisere sending av data til prosessering'  ],
 	['prioritere'  , u'Prioritering'       , u'Prioritere rekkefølgen på prosesserings oppgavene'        ],
 	['log'         , u'Logging'            , u'Overvåkning og logging'                                   ],
-	['rapport'     , u'apportering'        , u'Data rapportering/integrering'                            ],
+	['rapport'     , u'Rapportering'        , u'Data rapportering/integrering'                            ],
 	['sky'         , u'Skytjenester'       , u'Integrasjon mot sky tjenesteleverandører'                 ],
 	['sporing'     , u'Data-avhengigheter' , u'Sporing av data-avhengigheter'                            ]
 ]
+
 NAMES_DICT = {x[0]: {'key': x[0], 'display': x[1], 'full': x[2]} for x in NAMES}
 
 

@@ -1,19 +1,45 @@
 from qsix import *
 import qshot
+from qshot import api
 from qshot.qt import QtGui
 import qshot.qt.qtwidgets2 as qtw
 from qshot import odict, loggers
 from qshot.api import GigaCache
+
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 import qshot.gui.sidebar.sidebar_box_projex as sidebar_box_projex
 import qshot.gui.sidebar.sidebar_datebox as sidebar_datebox
 import qshot.apps.fmsync.filemaker as fm
 
+import sqlalchemy as sqa
+import qshot.sql.model as m
+
+
+def funky_sqla_select(column, **filters):
+	select_column = getattr(m.Skattefunn, column)
+	query = (sqa.select([select_column])
+			           .group_by(select_column)
+			           .order_by(select_column))
+
+	for column, value in filters.items():
+		column = getattr(m.Skattefunn, column)
+		query = query.where(column==value)
+
+	print(query)
+	resultproxy = m.Skattefunn.session.execute(query)
+	result = [x[0] for x in resultproxy if x[0]]
+	result = sorted(set(result), key=unicode.lower)
+	return result
+
 
 class SideBar(sidebar.SideBar):
 	page_type = 'Skattefunn'
 	_log = loggers.getLogger('qshot.SIDEBAR.SideBar(Skattefunn)')
+
+	def __init__(self, *args, **kwargs):
+		self.getterArgs = None
+		sidebar.SideBar.__init__(self, *args, **kwargs) # super
 
 	def _boxConfig2018(self):
 		pageConf = self.config_page
@@ -27,19 +53,21 @@ class SideBar(sidebar.SideBar):
 			'boxHeight': 80 # not height!
 		}
 
-		bx18['project'] = {
+		bx18['projectname'] = {
 		    #'boxClass': sidebar_box2.ListFilterBox,
 		    'boxClass': sidebar_box_projex.XTreeFilterBox,
 		    'boxTitle': 'Project',
-		    'values': GigaCache.get_columnvalues('Skattefunn', 'project'),
+			'dataGetter': lambda **xx: funky_sqla_select('projectname', **xx),
+			#'entity_type': 'Skattefunn',
+			#'column': 'projectname',
 		    'boxSuper': 'ListFilterBox',
 			'height': 200
 		}
 
-		bx18['ac_label'] = {
+		bx18['hrs_label'] = {
 		    'boxClass': sidebar_box_projex.XTreeFilterBox,
 		    'boxTitle': 'Activity',
-		    'values': GigaCache.get_columnvalues('Skattefunn', 'ac_label'),
+			'dataGetter': lambda **xx: funky_sqla_select('hrs_label', **xx),
 		    'boxSuper': 'ListFilterBox',
 			'height': 300
 		}
@@ -47,11 +75,35 @@ class SideBar(sidebar.SideBar):
 		bx18['username'] = {
 		    'boxClass': sidebar_box_projex.XTreeFilterBox,
 		    'boxTitle': 'Users',
-			'values': GigaCache.get_columnvalues('Skattefunn', 'username'),
+			'dataGetter': funky_sqla_select,
+			'dataGetter': lambda **xx: funky_sqla_select('username', **xx),
 		    'boxSuper': 'ListFilterBox',
 			'height': 300
 		}
 		return bx18
+
+	def _afterSideBarBuild(self):
+		self.populateBoxes()
+
+	def populateBoxes(self, forceRefresh=False):
+		# Experiment
+		getterArgs = {}
+		if self.boxes.stuff.funnyOnly.isChecked():
+			getterArgs['skattefunny'] = True
+		if self.boxes.stuff.hideIgnored.isChecked():
+			getterArgs['ignore'] = False
+
+		if self.getterArgs != getterArgs or forceRefresh:
+			for box in self.boxes.values():
+				if hasattr(box, '_populateXListFilterBox'):
+					funky_sqla_select
+					isinstance(box, sidebar_box_projex.XTreeFilterBox)
+					box._populateXListFilterBox(**getterArgs)
+		self.getterArgs = getterArgs
+
+	def _emit_filters_changed(self, *x):
+		self.populateBoxes()
+		sidebar.SideBar._emit_filters_changed(self) # super
 
 	def getSidebarFilters(self, caller=''): # overridden by task_sidebar
 		from qshot.api import Keywords as kw
@@ -62,9 +114,11 @@ class SideBar(sidebar.SideBar):
 		else:
 			filters = {'conditions': {'conditions': [{'operator': 'all', 'conditions': []}]}} # trust me, this has been refactored in another branch
 			conds = filters['conditions']['conditions'][0]['conditions']
+
 		if filters=={'conditions': {'conditions': [{'conditions': [], 'operator': 'all'}]}}:
-			#qshot.RAISE_HELL('empty conditions')
-			return {}
+			# Sow everything when no ilters active
+			# Tis loads
+			return {'conditions': {'conditions': [{'conditions': [['id', 'is_not', -1]], 'operator': 'all'}]}}
 		return filters
 
 
@@ -73,6 +127,7 @@ class Box_ComboFilters(sidebar_box2.ComboFilterBox):
 		sidebar_box2.ComboFilterBox.buildBox(self)
 
 		self.hideIgnored = qtw.CheckBox(self, 'Hide Ignored',
+										checked = True,
 		                                clicked = self.signal_boxChanged_2018,
 		                                parentLayout = self.mainLayout)
 
@@ -114,7 +169,7 @@ class Box_ComboFilters(sidebar_box2.ComboFilterBox):
 		if not cond and (hideIgnored or funnyOnly):
 			cond = {'conditions': [], 'operator': 'all'}
 
-		if cond and len(cond['conditions'][0][2])>1:
+		if cond and cond['conditions'] and len(cond['conditions'][0][2])>1:
 			# Some kind'a bug when selecting multiple months - something to do with the old bobby hack
 			# To painful to try to explain... I believe this is fixed in 3.8
 			months = [x['code'] for x in cond['conditions'][0][2]]

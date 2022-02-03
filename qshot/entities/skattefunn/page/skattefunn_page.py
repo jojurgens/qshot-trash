@@ -13,6 +13,8 @@ import qshot.gui.pages.entity_page as entity_page
 import qshot.gui.pages.entity_grid as entity_grid
 import qshot.qgrid.view as qgrid_view
 import qshot.entities.skattefunn.page.skattefunn_actions as ac
+import qshot.entities.skattefunn.page.skattefunn_config as conf
+import qshot.entities.skattefunn.page.skattefunn_menu as menu
 from qshot import loggers
 
 class PageGrid(entity_grid.PageGrid):
@@ -33,11 +35,24 @@ class OhManThisIsConfusing(qgrid_view.TreeView):
 		super(OhManThisIsConfusing, self).__init__(*args, **kwargs)
 
 	def keyPressEvent(self, event):
-		"""http://doc.qt.io/qt-4.8/qwidget.html#keyPressEvent"""
-		self._log.debug('')
+		hotkeys = [key.lower() for code, (modifier, key) in conf.HOTKEYS.items()]
+
 		if event.type() == QtCore.QEvent.KeyPress:
-			if event.key() in (Qt.Key_F2, Qt.Key_Enter, Qt.Key_Return):
-				self.signal_command_view.emit('KeyPress', {'key': 'Enter'})
+			eventData = {
+				'control': True if QtGui.QApplication.keyboardModifiers() & Qt.ControlModifier else False,
+				'alt':     True if QtGui.QApplication.keyboardModifiers() & Qt.AltModifier else False,
+			    'key': None
+			}
+			if event.key() in (Qt.Key_Enter, Qt.Key_Return):
+				eventData['key'] = 'Enter'
+			elif event.key() in (Qt.Key_Backspace, Qt.Key_Delete):
+				eventData['key'] = 'Delete'
+			else:
+				char = QtGui.QKeySequence(event.key()).toString().lower()
+				if char in hotkeys:
+					eventData['key'] = char
+			if eventData['key']:
+				self.signal_command_view.emit('KeyPress', eventData)
 				return
 		super(OhManThisIsConfusing, self).keyPressEvent(event)
 
@@ -54,9 +69,13 @@ class Page(entity_page.EntityPage):
 	    c.PAGE_CLASSES: {
 			c.QGRID_VIEW: OhManThisIsConfusing, # picked up by EntityPage_Gui
 			c.PAGE_GRID: PageGrid, # picked up by EntityPage_Gui
-	        c.QGRID_DEFAULT_MENU: qshot.gui.menus.ViewContextMenu # shouldnt need this
+	        c.QGRID_MENU: menu.ViewContextMenu
 	    },
 	}
+	def _init_slots_after_build(self):
+		super(Page, self)._init_slots_after_build()
+		self.pageGrid.signal_dataLoaded.connect(
+				lambda *x: self.pageGrid.VIEW.setFocus(True))
 
 	def gridSaved(self, grid, args):
 		if args['column'] in ('skattehours', 'skatteactivity'):
