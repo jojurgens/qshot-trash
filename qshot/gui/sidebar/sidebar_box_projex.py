@@ -26,6 +26,7 @@ class XTreeFilterBox(sidebar_box2.Box2):
 	def __init__(self, parent,
 	             what = '',
 	             values = None,
+	             dataGetter = None,
 	             height = None,
 	             boxObjectName = '',
 	             setHeightFromItemCount = True,
@@ -48,9 +49,8 @@ class XTreeFilterBox(sidebar_box2.Box2):
 				raise qshot.exc.ArgumentError('what')
 
 		self.values = values
-##		self.dirty = False
 		self.what = what
-##		self.unknownArgs = kwargs
+		self.dataGetter = dataGetter
 
 		sidebar_box2.Box2.__init__(self,
 								   parent = parent, # super
@@ -75,6 +75,16 @@ class XTreeFilterBox(sidebar_box2.Box2):
 				height = 70
 			self.listWidget.setMinimumHeight(height)
 			self.listWidget.setMaximumHeight(height)
+
+	def populate(self, values=None, dataGetter=None, **kwargs):
+		values = values or []
+		if not values:
+			if dataGetter:
+				values = dataGetter(**kwargs)
+			elif self.dataGetter:
+				values = self.dataGetter(**kwargs)
+		self.listWidget._populateXListFilterWidget(values)
+	_populateXListFilterBox = lambda slf, *x, **xx: slf.populate(*x, **xx)
 
 	def getCondition(self, caller='?', ignore=None, returnEmpty=False):
 		#self._log.nag2('')
@@ -221,9 +231,16 @@ class XTreeFilterWidget(xtree.XTreeWidget):
 		self._populateXListFilterWidget(values)
 
 	def populate(self, values):
-		self._log.debug('loadListFilterWidget %i values' % len(values))
+		#self.clear()
+##
+##		# Doing some funky niceness here - passing a callable for getting values
+##		# Still trying this out, so it's a bit messy
+##		if callable(values):
+##			values = values()
+##		self.values = values or []
+##		self._log.debug('loadListFilterWidget %i values' % len(self.values))
+##
 		self.clear()
-		self.values = values
 		if not values:
 			return
 
@@ -246,7 +263,7 @@ class XTreeFilterWidget(xtree.XTreeWidget):
 			# Not totaly sure about this - XTreeWidget displays first column but
 			# filters on second? We're supposed to be able to call self.setFilteredColumns([0]),
 			# but does that work?
-			item = QtGui.QTreeWidgetItem(self, [entry, entry])
+			item = xtree.XTreeWidgetItem(self, [entry, entry])
 			# This has the same effect
 			#item.setData(0, Qt.DisplayRole, entry)
 			#item.setData(1, Qt.EditRole, entry)
@@ -294,7 +311,8 @@ class XTreeFilterWidget(xtree.XTreeWidget):
 		if modifiers == QtCore.Qt.ShiftModifier:
 			# qt4/5 - Shift selection caused crashing in PySide at some point.
 			self.model().layoutChanged.emit()
-			self._emitSelectionChanged.emit()
+			selectedData = sorted([x.data(MAIN_COLUMN, Qt.UserRole) for x in self.selectedItems()])
+			self._selectionChanged.emit(selectedData)
 			return
 		else:
 			if self.signalsBlocked():

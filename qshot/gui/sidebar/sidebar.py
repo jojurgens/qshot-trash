@@ -305,7 +305,7 @@ class SideBar(object):
 		self._log.debug('Finished building sidebar')
 
 	def _afterSideBarBuild(self):
-		self
+		pass
 
 	def get_standard_filters(self, caller=''): # used by task_sidebar
 		assert isinstance(caller, basestring), TypeError('caller')
