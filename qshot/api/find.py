@@ -125,8 +125,10 @@ def _fnd(entity_type,
 
 	if project in (qshot._NO_VALUE, 0, -1, ''):
 		raise ArgumentError('project')
-	elif project and project not in ('NO_PROJECT', 'qvisten_assets',
-	                                 'qvisten_characters', 'qvisten_stopmotion'):
+	elif (entity_type!='Skattefunn'
+		  and project
+		  and project not in ('NO_PROJECT', 'qvisten_assets',
+							  'qvisten_characters', 'qvisten_stopmotion')):
 		# Add the project argument to filters or conditions. Note that if neither
 		# is passed, this will create a condition with the project filter added.
 		# It may also fire off a database query - if user is passing project name
