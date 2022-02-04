@@ -2306,6 +2306,18 @@ class Skattefunn(Base, DeclarativeBase):
 	sourcedata    = sq.Column(sq.Text)
 
 
+class GitLog(Base, DeclarativeBase):
+	__tablename__ = 'GitLog'
+	id          = sq.Column(sq.Integer, primary_key=True, info={'no_events': True})
+	repo        = sq.Column(sq.String(16))
+	code        = sq.Column(sq.String(256))
+	retired	    = sq.Column(sq.Boolean, default=0)
+	sha         = sq.Column(sq.String(256))
+	author      = sq.Column(sq.String(64))
+	date        = sq.Column(sq.DateTime)
+	message     = sq.Column(sq.VARCHAR(2222))
+
+
 # *****************************************************************************
 # *****************************************************************************
 
