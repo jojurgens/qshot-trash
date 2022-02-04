@@ -147,7 +147,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			'display': '',
 			'display': datestr,
 			'cellData-hello':   '1ee',
-			'group': date.strftime(value, '%m'),
+			'group': date.strftime(value, '%A, %b %d'),
 			'groupSort': value, # this not working - shows month number not string
 			'sort': date.strftime(value, '%Y-%m-%d')
 		}

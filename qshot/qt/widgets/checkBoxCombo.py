@@ -215,7 +215,7 @@ class CheckBoxCombo(QComboBox):
 				#		# support path and QIcon here
 				#		item.setIcon(row['icon'].getQIcon())
 				#elif hasattr(row, 'code'):
-				item = QtGui.QStandardItem(row['name'])
+				item = QtGui.QStandardItem(row.get('name', row['code']))
 				item.DATA = row
 				##row['ITEM_oh_yes_deprecate_this'] = item
 				##row['item_oh_yes_deprecate_this'] = item

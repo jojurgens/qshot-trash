@@ -26,7 +26,7 @@ class PageManager(QtGui.QWidget):
 	    'standalone_pages': ('Help', 'Project', 'MyTasks', 'Tasks', 'ColumnSchema',
 	                         'User', 'Note', 'Ticket', 'Candidate', 'Computer',
 	                         'SmUnitSetup', 'SmLightSetup', 'TaskWork', 'Work',
-	                         'Qa_activities', 'Qa_hours', 'Skattefunn'),
+	                         'Qa_activities', 'Qa_hours', 'Skattefunn', 'GitLog'),
 	    #'Help': None,
 	    #'Project': None,
 	    #'MyTasks': None,

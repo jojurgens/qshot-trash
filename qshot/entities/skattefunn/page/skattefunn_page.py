@@ -66,7 +66,7 @@ class Page(entity_page.EntityPage):
 	        'sidebar_width': 300
 	    },
 
-	    c.PAGE_CLASSES: {
+	    c.PAGE_CLASSES_WITH_OVERRIDES: {
 			c.QGRID_VIEW: OhManThisIsConfusing, # picked up by EntityPage_Gui
 			c.PAGE_GRID: PageGrid, # picked up by EntityPage_Gui
 	        c.QGRID_MENU: menu.ViewContextMenu

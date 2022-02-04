@@ -4,11 +4,11 @@ from qshot import constants as c
 import qshot.config
 import qshot.gui.pages.page_config
 
-has_sidebar = 'Task Shot Asset Cut Movie Note Playlist Project Take Version Sequence'.split(' ')
+has_sidebar = 'Task Shot Asset Cut Movie Note Playlist Project Take Version Sequence '.split(' ')
 
 has_subtabs = ('Task Shot Asset Assetfile Computer Movie Note Playlist Slate Render User' +\
 			   ' Project PublishFile Sequence Task Version SmUnitSetup SmLightSetup ' +\
-			   c.PLAYLIST_PAGETYPE).split(' ')
+			   c.PLAYLIST_PAGETYPE + ' Skattefunn').split(' ')
 
 has_notes = ['Asset', 'Sequence', 'Shot', 'Take', 'Version',
 			 'Task', 'Note', 'Assetfile', 'Slate', 'Render',

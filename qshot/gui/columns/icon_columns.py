@@ -62,7 +62,7 @@ class IconTextDelegate(qgrid_delegates.BaseDelegate):
 		elif cellDataX.get('offsetText') in (0, False):
 			textPos = [rect.x()+2, rect.y()+2]
 		if drawText:
-			painter.drawText(textPos[0], textPos[1], width-2, height-2,
+			painter.drawText(textPos[0], textPos[1], width-10, height-2,
 		                     Qt.AlignLeft | Qt.AlignTop, value)
 		painter.restore()
 

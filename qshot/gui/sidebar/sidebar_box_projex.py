@@ -231,21 +231,9 @@ class XTreeFilterWidget(xtree.XTreeWidget):
 		self._populateXListFilterWidget(values)
 
 	def populate(self, values):
-		#self.clear()
-##
-##		# Doing some funky niceness here - passing a callable for getting values
-##		# Still trying this out, so it's a bit messy
-##		if callable(values):
-##			values = values()
-##		self.values = values or []
-##		self._log.debug('loadListFilterWidget %i values' % len(self.values))
-##
 		self.clear()
 		if not values:
 			return
-
-##		typItem = QtGui.QTreeWidgetItem(self, ['basj'])
-##		self.showr
 
 		for entry in values:
 			if entry in (None, ''):
@@ -270,17 +258,38 @@ class XTreeFilterWidget(xtree.XTreeWidget):
 			#item.setData(0, Qt.UserRole, {'fuckBall': entry})
 			# second columns is used for filtering??
 			#item.setData(1, Qt.DisplayRole, entry)
-
-##			item = QtGui.QListWidgetItem(self)
-##			item.setText(name)
-##			if isinstance(entry,dict):
-##				item.DADADATA = entry
-
-##			if iconpath:
-##				icon = QtGui.QIcon()
-##				icon.addPixmap(QtGui.QPixmap(iconpath))
-##				item.setIcon(icon)
 	_populateXListFilterWidget = lambda slf, *x: slf.populate(*x)
+	"""
+	gitlog with icons. fix later
+
+		for entry in values:
+			if entry in (None, ''):
+				name = 'unknown'
+				iconpath = None
+			elif isinstance(entry, basestring):
+				name = entry
+				iconpath = None
+			elif isinstance(entry,dict):
+				name = entry['name']
+				iconpath = entry.get('icon')
+			else:
+				name, iconpath = entry
+
+			# Not totaly sure about this - XTreeWidget displays first column but
+			# filters on second? We're supposed to be able to call self.setFilteredColumns([0]),
+			# but does that work?
+			item = xtree.XTreeWidgetItem(self, [name])
+			item.setData(1, Qt.UserRole, entry)
+			if iconpath:
+				item.setIcon(0, iconpath.QIcon)
+			# This has the same effect
+			#item.setData(0, Qt.DisplayRole, entry)
+			#item.setData(1, Qt.EditRole, entry)
+			#item.setData(0, Qt.UserRole, {'fuckBall': entry})
+			# second columns is used for filtering??
+			#item.setData(1, Qt.DisplayRole, entry)
+	_populateXListFilterWidget = lambda slf, *x: slf.populate(*x)
+	"""
 
 	def load(self, values):
 		self.loadListFilterWidget(values)
@@ -299,12 +308,9 @@ class XTreeFilterWidget(xtree.XTreeWidget):
 
 	def selectionChanged(self, selected, deselected):
 		"""
-		void QAbstractItemView::selectionChanged ( const QItemSelection & selected,
-		                                           const QItemSelection & deselected ) [virtual protected slot]
-
 		This slot is called when the selection is changed. The previous selection
-		(which may be empty), is specified by deselected, and the new selection by
-		selected.
+		(which may be empty), is specified by ``deselected``, and the new selection by
+		``selected``.
 		"""
 		self._log.nag('')
 		modifiers = QtGui.QApplication.keyboardModifiers()

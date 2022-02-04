@@ -7,6 +7,7 @@ from qshot.qt import QtGui, Qt
 import qshot.icons2 as qicons
 import qshot.qgrid.columns as qgrid_columns
 import qshot.gui.columns.icon_columns as icon_columns
+import qshot.entities.gitlog.page.gitlog_config as conf
 
 
 import qshot.icons2 as QIcons
@@ -15,13 +16,17 @@ FM_ICON = qicons.logos.filemaker_16.QPixmap
 
 class ColumnConfig(qgrid_columns.ColumnConfig3):
 
+	_repoIcons   = {x['code']: x['icon'].QPixmap for x in conf.REPOS}#.scaled(16, 16, Qt.IgnoreAspectRatio, Qt.SmoothTransformation) for x in conf.REPOS}
+	_authorIcons = {x['code']: x['icon'].QPixmap.scaled(16, 16, Qt.IgnoreAspectRatio, Qt.SmoothTransformation) for x in conf.AUTHORS}
+
 	def getColumnsData(self):
 		conf = [
 			# code             name     dtype     editable   hidden/config
 			['repo',           '',      'str',    False,     {'dataSetter': self.setRepo,
 															  'cellDelegateClass': icon_columns.IconTextDelegate}],
 			['code',           '',      'str',    False,     True],
-			['author',         '',      'str',    False,     {'dataSetter': self.setAuthor}],
+			['author',         '',      'str',    False,     {'dataSetter': self.setAuthor,
+															  'cellDelegateClass': icon_columns.IconTextDelegate}],
 			['date',           '',      'str',    False,     {'dataSetter': self.setDate}],
 			['sha',            '',      'str',    False,     True],
 			['message',        '',      'str',    False,     {'dataSetter': self.setMessage}],
@@ -41,12 +46,13 @@ class ColumnConfig(qgrid_columns.ColumnConfig3):
 		value = value.replace('mohrsen', 'Frode')
 		return {
 			'value': value,
-			'display': value
+			'display': value,
+			'icon': self._authorIcons.get(rowData['author'])
 		}
 
 	def setMessage(self, x, xx, colConfig, rowData):
-		msg = rowData['message'].replace('\n', ' - ')
-		if msg.startswith('Merge'):
+		msg = rowData['message'].strip().replace('\n', ' - ')
+		if msg.startswith('merge'):
 			msg = 'Merge'
 
 		return {
@@ -67,23 +73,12 @@ class ColumnConfig(qgrid_columns.ColumnConfig3):
 			'sort': str(date)
 		}
 
-	_icons = {
-		'qshot_releases':  qicons.qshot_logo.QPixmap,
-		'qshot':     qicons.qshot_logo.QPixmap,
-		'studio':    qicons.qvisten.qvistenGreen.QPixmap,
-		'qcache':    qicons.qshot.watermark.QPixmap,
-		'qscripts':  qicons.apps.maya.QPixmap,
-		'qnuke':     qicons.apps.nuke14.QPixmap,
-		'qudini':    qicons.logos.houdini_16.QPixmap,
-		'qpublish':  qicons.qshot.qpublish16.QPixmap,
-		'light_toolbox':  qicons.qshot.info.QPixmap
-	}
 	def setRepo(self, x, xx, colConfig, rowData):
 		value = rowData['repo']
 		return {
 			'value': value,
 			'display': value,
-			'pixmap': self._icons.get(value)
+			'pixmap': self._repoIcons.get(value)
 	}
 
 from qshot.qt import QtGui

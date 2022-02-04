@@ -19,7 +19,7 @@ except ImportError as err:
 	qshot_deploy = None
 
 _PRINT_TIMING = True
-_SPLASHSCREEN_PATH = 'qshot_beta_37.jpg'
+_SPLASHSCREEN_PATH = 'qshot_3.0_beta47.jpg'
 
 # Choose which version of Qt to use. The default is PyQt4, but this is
 # switched automatically to PySide when running in Rv, and PySide2 in Maya,
@@ -229,10 +229,14 @@ def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='', apply
 		splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\splashscreens\\"+filename)
 
 	# Resize the image if needed
-	##screen = QtGui.QDesktopWidget().screenGeometry()
-	##if QtGui.QDesktopWidget().screenGeometry().width() < 2000:
-	##	splash_pix = splash_pix.scaled(500, 600,
-    ##                                   Qt.KeepAspectRatio, Qt.SmoothTransformation)
+	screen = QtGui.QDesktopWidget().screenGeometry()
+	if QtGui.QDesktopWidget().screenGeometry().width() < 2000:
+		splash_pix = splash_pix.scaled(600, 700,
+                                       Qt.KeepAspectRatio, Qt.SmoothTransformation)
+
+	#transform = QtGui.QTransform().rotate(-90)
+	#splash_pix = splash_pix.transformed(transform, QtCore.Qt.SmoothTransformation)
+
 	SPLASH = Splash(splash_pix)
 	SPLASH.show()
 
