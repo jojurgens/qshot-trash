@@ -16,8 +16,8 @@ FM_ICON = qicons.logos.filemaker_16.QPixmap
 
 class ColumnConfig(qgrid_columns.ColumnConfig3):
 
-	_repoIcons   = {x['code']: x['icon'].QPixmap for x in conf.REPOS}#.scaled(16, 16, Qt.IgnoreAspectRatio, Qt.SmoothTransformation) for x in conf.REPOS}
-	_authorIcons = {x['code']: x['icon'].QPixmap.scaled(16, 16, Qt.IgnoreAspectRatio, Qt.SmoothTransformation) for x in conf.AUTHORS}
+	_repoIcons   = {x['code']: x['icon'].QPixmap for x in conf.REPOS if x}#.scaled(16, 16, Qt.IgnoreAspectRatio, Qt.SmoothTransformation) for x in conf.REPOS}
+	_authorIcons = {x['code']: x['icon'].QPixmap.scaled(16, 16, Qt.IgnoreAspectRatio, Qt.SmoothTransformation) for x in conf.AUTHORS if x}
 
 	def getColumnsData(self):
 		conf = [
@@ -68,7 +68,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig3):
 			'value': date,
 			'display': datestr,
 			'cellData-hello':   '1qedee',
-			'group': date.strftime('%B'),
+			'group': date.strftime('%A, %b %d'),
 			'groupSort': str(date), # this not working - shows month number not string
 			'sort': str(date)
 		}

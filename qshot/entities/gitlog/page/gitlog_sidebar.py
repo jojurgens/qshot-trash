@@ -21,22 +21,25 @@ class SideBar(sb.SideBar):
 		    'boxTitle': 'Stuff',
 			'boxHeight': 80 # not height!
 		}
+		def getData(data):
+			return [x['code'] for x in data if x]
 
 		bx18['repo'] = {
 		    #'boxClass': sidebar_box2.ListFilterBox,
 		    'boxClass': sidebar_box_projex.XTreeFilterBox,
 		    'boxTitle': 'Repository',
-			'dataGetter': lambda *x: [x['code'] for x in conf.REPOS],
+			'dataGetter': lambda: getData(conf.REPOS),
 			#'entity_type': 'GitLog',
 			#'column': 'projectname',
 		    'boxSuper': 'ListFilterBox',
-			'height': 200
+			'height': 200,
+		    'width': 190
 		}
 
 		bx18['author'] = {
 		    'boxClass': sidebar_box_projex.XTreeFilterBox,
 		    'boxTitle': 'Author',
-			'dataGetter': lambda *x: [x['code'] for x in conf.AUTHORS],
+			'dataGetter': lambda: getData(conf.AUTHORS),
 		    'boxSuper': 'ListFilterBox',
 			'height': 300
 		}

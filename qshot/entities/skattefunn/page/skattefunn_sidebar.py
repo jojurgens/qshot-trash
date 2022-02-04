@@ -1,3 +1,4 @@
+from  datetime import datetime
 from qsix import *
 import qshot
 from qshot import api
@@ -6,6 +7,7 @@ import qshot.qt.qtwidgets2 as qtw
 from qshot import odict, loggers
 from qshot.api import GigaCache
 
+import qshot.qt.spyder.icon_manager as ima
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 import qshot.gui.sidebar.sidebar_box_projex as sidebar_box_projex
@@ -50,7 +52,7 @@ class SideBar(sidebar.SideBar):
 		    #'boxClass': sidebar_box2.ListFilterBox,
 		    'boxClass': Box_ComboFilters,
 		    'boxTitle': 'Stuff',
-			'boxHeight': 80 # not height!
+			'boxHeight': 120 # not height!
 		}
 
 		bx18['projectname'] = {
@@ -123,17 +125,10 @@ class SideBar(sidebar.SideBar):
 
 
 class Box_ComboFilters(sidebar_box2.ComboFilterBox):
-	def buildBox(self):
-		sidebar_box2.ComboFilterBox.buildBox(self)
-
-		self.hideIgnored = qtw.CheckBox(self, 'Hide Ignored',
-										checked = True,
-		                                clicked = self.signal_boxChanged_2018,
-		                                parentLayout = self.mainLayout)
-
-		self.funnyOnly = qtw.CheckBox(self, 'Only Show Skattefunn Entries',
-		                              clicked = self.signal_boxChanged_2018,
-		                              parentLayout = self.mainLayout)
+	def __init__(self, *args, **kwargs):
+		sidebar_box2.ComboFilterBox.__init__(self, *args, **kwargs)
+		self.gitLog = None
+		self.gitLogSelection = None
 
 	def _getFilterRowConfigs(self):
 		"""Config for what combos to show in box"""
@@ -158,11 +153,43 @@ class Box_ComboFilters(sidebar_box2.ComboFilterBox):
 		self._applyRowDefaults(filterRowConfigs)
 		return filterRowConfigs
 
+	def buildBox(self):
+		sidebar_box2.ComboFilterBox.buildBox(self)
+
+		self.hideIgnored = qtw.CheckBox(self, 'Hide Ignored',
+										checked = True,
+		                                clicked = self.signal_boxChanged_2018,
+		                                parentLayout = self.mainLayout)
+
+		self.funnyOnly = qtw.CheckBox(self, 'Only Show Skattefunn Entries',
+		                              clicked = self.signal_boxChanged_2018,
+		                              parentLayout = self.mainLayout)
+
+
+		import qshot.qt.widgets as widgets
+		widgets.createCommandButton(self.mainLayout, "Filter by Git Log",
+									self.babababa,
+									ima.icon2('github'),
+									flat=False,
+									objectName=self.objectName()+'/showGItLogWIndow')
+
+	def babababa(self):
+		if not self.gitLog:
+			from qshot.application import EntityWindow
+
+			from qshot.entities.gitlog.page import gitlog_page as page
+			self.gitLog = EntityWindow.launch(page.Page, parent=None, width=900, height=1000, hideOnClose=True)
+			self.gitLog.page.pageGrid.signal_afterGridSelectionChanged.connect(self.gitLogSelectionChanged)
+
+		self.gitLog.show()
+		self.gitLog.raise_()
+
+	def gitLogSelectionChanged(self, args):
+		self.gitLogSelection = args['selectedRowsData']
+		self.signal_boxChanged_2018.emit()
+
 	def getCondition(self, caller='?', ignore=None, returnEmpty=False):
 		cond = sidebar_box2.ComboFilterBox.getCondition(self, caller, ignore, returnEmpty)
-		#if monthCondition and len(monthCondition['conditions'][0][2])>1:
-		#	months = [x['code'] for x in cond['conditions'][0][2]]
-		#	monthCondition = {'comditions': [['month', 'is', ]]}
 
 		hideIgnored = self.hideIgnored.isChecked()
 		funnyOnly = self.funnyOnly.isChecked()
@@ -180,5 +207,9 @@ class Box_ComboFilters(sidebar_box2.ComboFilterBox):
 
 		if self.funnyOnly.isChecked():
 			cond['conditions'].append(['skattefunny', 'is', True])
+
+		if self.gitLogSelection:
+			date = self.gitLogSelection[0]['date']
+			cond['conditions'].append(['date', 'is', date.strftime('%Y-%m-%d')])
 
 		return cond
