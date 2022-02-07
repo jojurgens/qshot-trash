@@ -7,32 +7,59 @@ import qshot.qt.qtwidgets2 as qtw
 from qshot import odict, loggers
 from qshot.api import GigaCache
 
+import qshot.icons2 as qicons
 import qshot.qt.spyder.icon_manager as ima
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 import qshot.gui.sidebar.sidebar_box_projex as sidebar_box_projex
 import qshot.gui.sidebar.sidebar_datebox as sidebar_datebox
 import qshot.apps.fmsync.filemaker as fm
+import qshot.entities.gitlog.page.gitlog_config as gitlog_config
+
 
 import sqlalchemy as sqa
 import qshot.sql.model as m
 
 
-def funky_sqla_select(column, **filters):
-	select_column = getattr(m.Skattefunn, column)
-	query = (sqa.select([select_column])
-			           .group_by(select_column)
-			           .order_by(select_column))
+def funky_sqla_select(columns, **filters):
+	if not isinstance(columns, (list, tuple)):
+		columns = [columns]
+	select_columns = [getattr(m.Skattefunn, col) for col in columns]
 
-	for column, value in filters.items():
-		column = getattr(m.Skattefunn, column)
-		query = query.where(column==value)
+	query = (sqa.select(select_columns)
+			           .group_by(select_columns[0])
+			           .order_by(select_columns[0]))
 
-	print(query)
+	for filter_column, value in filters.items():
+		filter_column = getattr(m.Skattefunn, filter_column)
+		query = query.where(filter_column==value)
+
 	resultproxy = m.Skattefunn.session.execute(query)
-	result = [x[0] for x in resultproxy if x[0]]
-	result = sorted(set(result), key=unicode.lower)
+
+	result = []
+	for x in resultproxy:
+		if x[0]:
+			entry = {'code': x[0]}
+			# procrastinating...
+			icon = None
+			if columns[-1] == 'project_id':
+				if x[1]:
+					project = api.ProjectCache.get(x['project_id'])
+					icon = api.project.get_project_icon(project)
+					#entry['icon'] = icon.QIcon if icon else qicons.shotgun.Project.QIcon
+				if not icon:
+					if 'kardemomme' in (x[0] or '').lower():
+						icon = api.project.get_project_icon({'code': 'kardemommeby'})
+					elif 'kutoppen' in (x[0] or '').lower():
+						icon = api.project.get_project_icon({'code': 'kutoppen'})
+					elif 'aukrust' in (x[0] or '').lower():
+						icon = api.project.get_project_icon({'code': 'aukrust'})
+					else:
+						icon = qicons.shotgun.Project
+				entry['icon'] = icon.QIcon
+			result.append(entry)
 	return result
+
 
 
 class SideBar(sidebar.SideBar):
@@ -59,7 +86,7 @@ class SideBar(sidebar.SideBar):
 		    #'boxClass': sidebar_box2.ListFilterBox,
 		    'boxClass': sidebar_box_projex.XTreeFilterBox,
 		    'boxTitle': 'Project',
-			'dataGetter': lambda **xx: funky_sqla_select('projectname', **xx),
+			'dataGetter': lambda **xx: funky_sqla_select(['projectname', 'project_id'], **xx),
 			#'entity_type': 'Skattefunn',
 			#'column': 'projectname',
 		    'boxSuper': 'ListFilterBox',

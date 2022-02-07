@@ -9,7 +9,6 @@ from qshot import constants as c
 from qshot import loggers
 import qshot.config as CONFIG
 import qshot.qt.projexui.xtreewidget as xtree
-#import projexui.widgets.xtreewidget.xtreewidget as xtree
 
 import qshot.qgrid.methods as qgrid_methods
 import qshot.gui.sidebar.sidebar_filters as sbf
@@ -17,9 +16,10 @@ import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 
 MAIN_COLUMN = 1
 _PREFSLOG = loggers.getLogger('qshot.PREFS.sidebar_box')
+
 class XTreeFilterBox(sidebar_box2.Box2):
 	"""
-	Copy of ListFilterBox. Cleani out various trash, then we'll make it more standalone
+	Copy of ListFilterBox. Cleaning out various trash, then we'll make it more standalone
 	"""
 	signal_boxfilters_changed = QtCore.pyqtSignal()
 
@@ -211,18 +211,13 @@ class XTreeFilterWidget(xtree.XTreeWidget):
 		assert isinstance(what, basestring)
 		self.DICT = self.__dict__
 		self.what = what
-##		self.scrollBarWidgets
-		#self.setFilteredColumns([0])
 		self.header().hide()
-
 
 		self.setMouseTracking(True)
 		self._hoverHack = True
 		self.setHoverMode(xtree.XTreeWidget.HoverMode.HoverItems)
 		self.setHoverBackground(QtGui.QBrush(QtGui.QColor('darkgreen')))
 
-##		self.setMovement(QtGui.QListWidget.Static);
-##		self.setResizeMode(QtGui.QListWidget.Adjust)
 		self.setSelectionMode(QtGui.QAbstractItemView.ExtendedSelection)
 		self.setFocusPolicy(Qt.NoFocus)
 		self.previous_selection = []
@@ -234,16 +229,15 @@ class XTreeFilterWidget(xtree.XTreeWidget):
 		self.clear()
 		if not values:
 			return
-
 		for entry in values:
 			if entry in (None, ''):
-				name = 'unknown'
+				entry = 'unknown'
 				iconpath = None
 			elif isinstance(entry, basestring):
 				name = entry
 				iconpath = None
-			elif isinstance(entry,dict):
-				name = entry['name']
+			elif isinstance(entry, dict):
+				name = entry.get('name', entry['code'])
 				iconpath = entry.get('icon')
 			else:
 				name, iconpath = entry
@@ -251,45 +245,18 @@ class XTreeFilterWidget(xtree.XTreeWidget):
 			# Not totaly sure about this - XTreeWidget displays first column but
 			# filters on second? We're supposed to be able to call self.setFilteredColumns([0]),
 			# but does that work?
-			item = xtree.XTreeWidgetItem(self, [entry, entry])
-			# This has the same effect
-			#item.setData(0, Qt.DisplayRole, entry)
-			#item.setData(1, Qt.EditRole, entry)
-			#item.setData(0, Qt.UserRole, {'fuckBall': entry})
-			# second columns is used for filtering??
-			#item.setData(1, Qt.DisplayRole, entry)
-	_populateXListFilterWidget = lambda slf, *x: slf.populate(*x)
-	"""
-	gitlog with icons. fix later
-
-		for entry in values:
-			if entry in (None, ''):
-				name = 'unknown'
-				iconpath = None
-			elif isinstance(entry, basestring):
-				name = entry
-				iconpath = None
-			elif isinstance(entry,dict):
-				name = entry['name']
-				iconpath = entry.get('icon')
-			else:
-				name, iconpath = entry
-
-			# Not totaly sure about this - XTreeWidget displays first column but
-			# filters on second? We're supposed to be able to call self.setFilteredColumns([0]),
-			# but does that work?
-			item = xtree.XTreeWidgetItem(self, [name])
-			item.setData(1, Qt.UserRole, entry)
+			item = xtree.XTreeWidgetItem(self, [name, name])
+			item.setFixedHeight(20)
 			if iconpath:
-				item.setIcon(0, iconpath.QIcon)
+				item.setIcon(0, iconpath)
+
 			# This has the same effect
 			#item.setData(0, Qt.DisplayRole, entry)
 			#item.setData(1, Qt.EditRole, entry)
-			#item.setData(0, Qt.UserRole, {'fuckBall': entry})
+			#item.setData(0, Qt.UserRole, {'code': entry})
 			# second columns is used for filtering??
 			#item.setData(1, Qt.DisplayRole, entry)
 	_populateXListFilterWidget = lambda slf, *x: slf.populate(*x)
-	"""
 
 	def load(self, values):
 		self.loadListFilterWidget(values)
@@ -362,9 +329,3 @@ class XTreeFilterWidget(xtree.XTreeWidget):
 		qgrid_methods.selectIndexes(self, indexes, blockSignals=True)
 		if emitSignals:
 			self._emitSelectionChanged()
-
-##class XTreeFilterDelegate(xtree.XTreeWidgetDelegate):
-##	"""Some overrides that will probably be merged into original ``xtree.XTreeWidgetDelegate``"""
-##	pass
-
-
