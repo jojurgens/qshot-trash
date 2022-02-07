@@ -16,11 +16,11 @@ COLORS = {
 	}
 
 HOTKEYS = {
-	'prototype2': ('', '1'),
-	'beta1'     : ('', '2'),
-	'debrief'   : ('', '3'),
-	'stabil'    : ('', '4'),
-	'beta2'     : ('', '5'),
+	'prototype2': ('control', '1'),
+	'beta1'     : ('control', '2'),
+	'debrief'   : ('control', '3'),
+	'stabil'    : ('control', '4'),
+	'beta2'     : ('control', '5'),
 	'sende_data': ('alt', '1'),
 	'log'       : ('alt', '2'),
 	'rapport'   : ('alt', '3'),

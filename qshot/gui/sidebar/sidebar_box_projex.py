@@ -6,6 +6,7 @@ q = QtGui
 
 import qshot
 from qshot import constants as c
+import qshot.icons2 as qicons
 from qshot import loggers
 import qshot.config as CONFIG
 import qshot.qt.projexui.xtreewidget as xtree
@@ -34,6 +35,7 @@ class XTreeFilterBox(sidebar_box2.Box2):
 	             maximumHeight = None,
 	             appPrefsPassToBox = None,
 	             config_page = None,
+	             showFilterBar = True,
 	             **kwargs):
 		if qshot.DEBUGMODE: self.DICT = self.__dict__
 
@@ -51,6 +53,7 @@ class XTreeFilterBox(sidebar_box2.Box2):
 		self.values = values
 		self.what = what
 		self.dataGetter = dataGetter
+		self.showFilterBar = showFilterBar
 
 		sidebar_box2.Box2.__init__(self,
 								   parent = parent, # super
@@ -137,16 +140,18 @@ class XTreeFilterBox(sidebar_box2.Box2):
 
 		from qshot.qt.widgets.lineEdit import ClearableLineEdit
 
-		self.searchLine = ClearableLineEdit(self)
-		self.searchLine.setPlaceholderText('Filter Items')
-		self.mainLayout.addWidget(self.searchLine)
+		if self.showFilterBar:
+			self.searchLine = ClearableLineEdit(self)
+			self.searchLine.setPlaceholderText('Filter Items')
+			self.mainLayout.addWidget(self.searchLine)
 
 		self.listWidget = XTreeFilterWidget(self, self.what, self.values)
 		self.listWidget._selectionChanged.connect(self.onSelectionChanged)
 
 		self.mainLayout.addWidget(self.listWidget)
 
-		self.searchLine.textChanged.connect(lambda x: self.listWidget.filterItems(x))
+		if self.showFilterBar:
+			self.searchLine.textChanged.connect(lambda x: self.listWidget.filterItems(x))
 
 	def loadListFilterBox(self, values):
 		qshot.RAISE_HELL("Hey, you")
@@ -177,28 +182,29 @@ class XTreeFilterBox(sidebar_box2.Box2):
 
 	def appPrefs_boxApplyState(self, settings=None, blockSignals=True, caller=''): # Box_SeqList
 		_PREFSLOG.debug('')
-		settings = settings or self._appPrefsPassToBox
-		assert isinstance(settings, (type(None), dict))
-		assert isinstance(blockSignals, bool)
-		assert isinstance(caller, basestring)
-		if not settings:
-			_PREFSLOG.debug('No settings saved')
-			return
-		try:
-			_PREFSLOG.debug(unicode(settings))
-			if settings['listWidgetSelection']:
-				self.listWidget.selectByValue(MAIN_COLUMN, settings['listWidgetSelection'],
-					                          blockSignals=True)
-				self.set_box_dirty(True)
-			else:
-				self.listWidget.clearSelection(blockSignals=True)
-		except Exception as err:
-			_PREFSLOG.exception(err)
-			if qshot.DEV2022:
-				self.app18.raise_exception(err)
-
-		if not blockSignals:
-			self.signal_boxfilters_changed.emit()
+		return
+		##settings = settings or self._appPrefsPassToBox
+		##assert isinstance(settings, (type(None), dict))
+		##assert isinstance(blockSignals, bool)
+		##assert isinstance(caller, basestring)
+		##if not settings:
+		##	_PREFSLOG.debug('No settings saved')
+		##	return
+		##try:
+		##	_PREFSLOG.debug(unicode(settings))
+		##	if settings['listWidgetSelection']:
+		##		self.listWidget.selectByValue(MAIN_COLUMN, settings['listWidgetSelection'],
+		##			                          blockSignals=True)
+		##		self.set_box_dirty(True)
+		##	else:
+		##		self.listWidget.clearSelection(blockSignals=True)
+		##except Exception as err:
+		##	_PREFSLOG.exception(err)
+		##	if qshot.DEV2022:
+		##		self.app18.raise_exception(err)
+        ##
+		##if not blockSignals:
+		##	self.signal_boxfilters_changed.emit()
 
 
 class XTreeFilterWidget(xtree.XTreeWidget):
@@ -229,10 +235,12 @@ class XTreeFilterWidget(xtree.XTreeWidget):
 		self.clear()
 		if not values:
 			return
+
 		for entry in values:
 			if entry in (None, ''):
-				entry = 'unknown'
-				iconpath = None
+				continue
+				#name = 'unknown'
+				#iconpath = None
 			elif isinstance(entry, basestring):
 				name = entry
 				iconpath = None
@@ -242,13 +250,20 @@ class XTreeFilterWidget(xtree.XTreeWidget):
 			else:
 				name, iconpath = entry
 
-			# Not totaly sure about this - XTreeWidget displays first column but
+			# Not totally sure about this - XTreeWidget displays first column but
 			# filters on second? We're supposed to be able to call self.setFilteredColumns([0]),
 			# but does that work?
 			item = xtree.XTreeWidgetItem(self, [name, name])
 			item.setFixedHeight(20)
+			item.setData(MAIN_COLUMN, Qt.UserRole, entry)
 			if iconpath:
-				item.setIcon(0, iconpath)
+				if isinstance(iconpath, qicons.Icon):
+					icon = iconpath.getQIcon()
+				elif isinstance(iconpath, basestring):
+					icon = qicons.Icon(iconpath).getQIcon()
+				else:
+					icon = iconpath
+				item.setIcon(0, icon)
 
 			# This has the same effect
 			#item.setData(0, Qt.DisplayRole, entry)
@@ -260,6 +275,9 @@ class XTreeFilterWidget(xtree.XTreeWidget):
 
 	def load(self, values):
 		self.loadListFilterWidget(values)
+
+	def selectedData(self):
+		return [x.data(MAIN_COLUMN, Qt.UserRole) for x in self.selectedItems()]
 
 	def selectedShitBang(self):
 		qshot.RAISE_HELL("Deprecayed")
@@ -313,19 +331,18 @@ class XTreeFilterWidget(xtree.XTreeWidget):
 		self.previous_selection = selectedText
 		self._selectionChanged.emit(selectedData)
 
-	def selectByValue(self, column, values,
-					  blockSignals=True, emitSignals=False, clearSelection=False):
-		qshot.RAISE_HELL("Not implemented, man")
-		if clearSelection:
-			self.clearSelection(blockSignals=True)
+	def selectByValue(self, values):#, emitSignals=True):
 		indexes = []
 		model = self.model()
+		# Row data will always be dicts, but whether these include an `id` entry
+		# or just `code` may vary. For now, we'll just match on code
+		codes = [x['code'] for x in values]
+		self.selectedItems
 		for rownum in range(model.rowCount()):
-			index = model.index(rownum, MAIN_COLUMN)
-			if index.data() in values:
+			item = model.index(rownum, MAIN_COLUMN).internalPointer()
+			data = item.data(Qt.UserRole)
+			if rowData['code'] in codes:
 				indexes.append(index)
-		self._log.debug(u'%i indexes - values=%s' % (len(indexes), unicode(values)))
+		#self._log.debug(u'%i indexes - values=%s' % (len(indexes), unicode(values)))
 
 		qgrid_methods.selectIndexes(self, indexes, blockSignals=True)
-		if emitSignals:
-			self._emitSelectionChanged()

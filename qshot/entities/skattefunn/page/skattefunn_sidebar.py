@@ -1,4 +1,5 @@
-from  datetime import datetime
+# coding: utf-8
+from datetime import datetime
 from qsix import *
 import qshot
 from qshot import api
@@ -15,6 +16,7 @@ import qshot.gui.sidebar.sidebar_box_projex as sidebar_box_projex
 import qshot.gui.sidebar.sidebar_datebox as sidebar_datebox
 import qshot.apps.fmsync.filemaker as fm
 import qshot.entities.gitlog.page.gitlog_config as gitlog_config
+import qshot.entities.skattefunn.page.skattefunn_config as skattefunn_config
 
 
 import sqlalchemy as sqa
@@ -79,7 +81,7 @@ class SideBar(sidebar.SideBar):
 		    #'boxClass': sidebar_box2.ListFilterBox,
 		    'boxClass': Box_ComboFilters,
 		    'boxTitle': 'Stuff',
-			'boxHeight': 120 # not height!
+			'boxHeight': 150 # not height!
 		}
 
 		bx18['projectname'] = {
@@ -98,7 +100,7 @@ class SideBar(sidebar.SideBar):
 		    'boxTitle': 'Activity',
 			'dataGetter': lambda **xx: funky_sqla_select('hrs_label', **xx),
 		    'boxSuper': 'ListFilterBox',
-			'height': 300
+			'height': 200
 		}
 
 		bx18['username'] = {
@@ -159,6 +161,27 @@ class Box_ComboFilters(sidebar_box2.ComboFilterBox):
 
 	def _getFilterRowConfigs(self):
 		"""Config for what combos to show in box"""
+		filterRowConfigs = []
+
+		# Delmål
+		activities = []
+		for code, shortname, name in skattefunn_config.NAMES:
+			pixmap = QtGui.QPixmap(12, 12)
+			pixmap.fill(QtGui.QColor(skattefunn_config.COLORS[code][0]));
+			icon = QtGui.QIcon()
+			icon.addPixmap(pixmap)
+			activities.append({
+				'code': code,
+				'icon': icon
+			})
+		filterRowConfigs.append({
+		    'code': 'skatteactivity',
+		    'label': u'Delmål',
+		    'operator': ['is','is_not'],
+		    'values': activities
+		})
+
+		# Month combo
 		import calendar
 		months = []
 		for i in range(1, 13):
@@ -167,12 +190,12 @@ class Box_ComboFilters(sidebar_box2.ComboFilterBox):
 			    'name': calendar.month_name[i],
 			    'shortName': calendar.month_abbr[i].lower()
 			})
-		filterRowConfigs = [{
+		filterRowConfigs.append({
 		    'code': 'month',
 		    'label': 'Month',
 		    'operator': ['is','is_not'],
 		    'values': months
-		}]
+		})
 
 		for entry in filterRowConfigs:
 			# Searching for records with or without given values is too hard on Asset search
@@ -220,7 +243,7 @@ class Box_ComboFilters(sidebar_box2.ComboFilterBox):
 
 		hideIgnored = self.hideIgnored.isChecked()
 		funnyOnly = self.funnyOnly.isChecked()
-		if not cond and (hideIgnored or funnyOnly):
+		if not cond:# and (hideIgnored or funnyOnly):
 			cond = {'conditions': [], 'operator': 'all'}
 
 		if cond and cond['conditions'] and len(cond['conditions'][0][2])>1:
@@ -239,4 +262,6 @@ class Box_ComboFilters(sidebar_box2.ComboFilterBox):
 			date = self.gitLogSelection[0]['date']
 			cond['conditions'].append(['date', 'is', date.strftime('%Y-%m-%d')])
 
+		if cond == {'conditions': [], 'operator': 'all'}:
+			return {}
 		return cond

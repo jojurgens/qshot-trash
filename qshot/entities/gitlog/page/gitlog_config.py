@@ -1,12 +1,12 @@
 import qshot.icons2 as qicons
 
 AUTHORS = [
-    {'code': 'Jo Jurgens',       'name': 'Jo',       'icon': qicons.stupid.clown},
-    {'code': 'raymond',          'name': 'Raymond',  'icon': qicons.stupid.sausage},
-    {'code': 'Henrik Dyrkorn',   'name': 'Dyrkorn',  'icon': qicons.stupid.santa},
-    {'code': 'Karl Erlandsen',   'name': 'Karl',     'icon': qicons.stupid.ladybug},
-    {'code': 'mohrsen',          'name': 'Frode',    'icon': qicons.stupid.fish},
-    {'code': 'Benjamin Bruheim', 'name': 'Benjamin', 'icon': qicons.stupid.snowman},
+    {'code': 'Jo Jurgens',       'icon': qicons.stupid.clown},
+    {'code': 'Raymond Kreppene', 'icon': qicons.stupid.sausage},
+    {'code': 'Henrik Dyrkorn',   'icon': qicons.stupid.santa},
+    {'code': 'Karl Erlandsen',   'icon': qicons.stupid.ladybug},
+    {'code': 'Frode Mohrsen',    'icon': qicons.stupid.fish},
+    {'code': 'Benjamin Bruheim', 'icon': qicons.stupid.snowman},
 ]
 
 
@@ -18,5 +18,5 @@ REPOS = [
     {'code': 'qnuke',         'name': 'Qnuke',        'icon': qicons.apps.nuke},
     {'code': 'qudini',        'name': 'Qudini',       'icon': qicons.logos.houdini_16},
     {'code': 'qpublish',      'name': 'Qpublish',     'icon': qicons.qshot.qpublish16},
-    {'code': 'light_toolbox', 'name': 'Light Toolbox','icon': qicons.qshot.info}
+    {'code': 'light_toolbox', 'name': 'Light_Toolbox','icon': qicons.qshot.info}
 ]

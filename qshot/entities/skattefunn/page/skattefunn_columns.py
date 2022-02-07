@@ -40,7 +40,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			['hours',            'TT/Qore\nHours',    'float',    False,   False],
 			['ignore',           '',                  'bool',     True,    False],
 			['skattefunny',      'Skatte\nFunny',     'bool',     True,    False],
-			['skattehours',      'Skatte\nHours',     'float',    True,    True],
+			['skattehours',      'Skatte\nHours',     'float',    True,    {'singleClick': True}],
 			['skatteactivity',   u'Skatte\nDelmål',   'str',      True,    {'dataSetter': self.dataSetter_activity,
 																			'cellContextMenu': activityMenuFactory,
 																			'showMenuOnDoubleClick': True,

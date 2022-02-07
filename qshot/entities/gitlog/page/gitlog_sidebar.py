@@ -22,15 +22,15 @@ class SideBar(sb.SideBar):
 			'boxHeight': 80 # not height!
 		}
 		def getData(data):
-			return [x['code'] for x in data if x]
+			# extra data being inserted here. probly by toolbar combo somewhere
+			# deal with it later
+			return [x for x in data if x]
 
 		bx18['repo'] = {
-		    #'boxClass': sidebar_box2.ListFilterBox,
 		    'boxClass': sidebar_box_projex.XTreeFilterBox,
 		    'boxTitle': 'Repository',
 			'dataGetter': lambda: getData(conf.REPOS),
-			#'entity_type': 'GitLog',
-			#'column': 'projectname',
+		    'showFilterBar': False,
 		    'boxSuper': 'ListFilterBox',
 			'height': 200,
 		    'width': 190
@@ -41,6 +41,7 @@ class SideBar(sb.SideBar):
 		    'boxTitle': 'Author',
 			'dataGetter': lambda: getData(conf.AUTHORS),
 		    'boxSuper': 'ListFilterBox',
+		    'showFilterBar': False,
 			'height': 300
 		}
 		return bx18

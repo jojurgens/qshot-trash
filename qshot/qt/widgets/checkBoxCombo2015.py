@@ -243,7 +243,10 @@ class CheckBoxCombo(QComboBox):
 				##row.ITEM = item
 				##row.item = item
 				if row['icon']:
-					item.setIcon(row['icon'].getQIcon())
+					if isinstance(row['icon'], QIcon):
+						item.setIcon(row['icon'])
+					else:
+						item.setIcon(row['icon'].getQIcon())
 				if not row['checkable']:
 					item.setFlags(Qt.ItemIsEnabled)
 				else:
