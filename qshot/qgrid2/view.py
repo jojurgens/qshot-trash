@@ -184,7 +184,9 @@ class _DragDropMixin(QtCore.QObject):
 			self._popupMessage.hide()
 			self._popupMessage.showWhileMouseDown = False
 
-		if indexAt.isValid():
+		# Activate editor immediately if clicking with left button and
+		# `singleClick` is True on clicked column
+		if event.button() == Qt.LeftButton and indexAt.isValid():
 			item = indexAt.internalPointer()
 			if item and not item.isGroupingRow:
 				colConfig = item.columnConfig(indexAt)
@@ -842,17 +844,38 @@ class _ViewBase(_DragDropMixin):
 		                  for item in self.getSelectedItems()
 		                  if not item.isGroupingRow]
 
-		if _qgrid_config.INSTACLICK_CHECKBOX and isinstance(self, TreeView):
-			# Just act immediately when clicking checkboxes, rather than waiting
-			# for second click. Requiring another click was done to avoid accidental
-			# value changes when focusing the grid, but it's just bloody annoying
-			# and makes the user (me!) think that he checkBox isn't working
-			indexAt = self.indexAt(event.pos())
-			cbRect, cursLocPos, hovering = \
-		        delegates.checkBoxRect(self, self.visualRect(indexAt))
-			if hovering:
-				item = indexAt.internalPointer()
-				if not item.isGroupingRow:
+		if event.button() == Qt.LeftButton:
+			# CheckBox stuff
+			if _qgrid_config.INSTACLICK_CHECKBOX and isinstance(self, TreeView):
+				# Just act immediately when clicking checkboxes, rather than waiting
+				# for second click. Requiring another click was done to avoid accidental
+				# value changes when focusing the grid, but it's just bloody annoying
+				# and makes the user (me!) think that he checkBox isn't working
+				indexAt = self.indexAt(event.pos())
+				cbRect, cursLocPos, hovering = \
+					delegates.checkBoxRect(self, self.visualRect(indexAt))
+				if hovering:
+					item = indexAt.internalPointer()
+					if not item.isGroupingRow:
+						colConfigX, rowDataX, cellDataX = item.rowInfo(['col','row','cell'],
+																	   index2017=indexAt,
+																	   caller='_ViewBase._mouseReleaseEvent')
+
+						if colConfigX.datatype=='bool':
+							self.model().modelDataEdited.emit({'column': colConfigX.code,
+															   'rows':   [rowDataX],
+															   'value':  not cellDataX['value'],
+															   'caller': 'Model.setData'})
+							self.model().layoutChanged.emit()
+			elif self._focused==2 and isinstance(self, TreeView):
+				# Possible bug: What happens if releasing a drop
+				# self._focused==2 means that this is the second time user clicks the grid.
+				# This is to avoid accidentally setting vakues when focusing the grid.
+				indexAt = self.indexAt(event.pos())
+				cbRect, cursLocPos, hovering = \
+					delegates.checkBoxRect(self, self.visualRect(indexAt))
+				if hovering:
+					item = indexAt.internalPointer()
 					colConfigX, rowDataX, cellDataX = item.rowInfo(['col','row','cell'],
 																   index2017=indexAt,
 																   caller='_ViewBase._mouseReleaseEvent')
@@ -862,24 +885,7 @@ class _ViewBase(_DragDropMixin):
 														   'rows':   [rowDataX],
 														   'value':  not cellDataX['value'],
 														   'caller': 'Model.setData'})
-		elif self._focused==2 and isinstance(self, TreeView):
-			# Possible bug: What happens if releasing a drop
-			# self._focused==2 means that this is the second time user clicks the grid.
-			# This is to avoid accidentally setting vakues when focusing the grid.
-			indexAt = self.indexAt(event.pos())
-			cbRect, cursLocPos, hovering = \
-		        delegates.checkBoxRect(self, self.visualRect(indexAt))
-			if hovering:
-				item = indexAt.internalPointer()
-				colConfigX, rowDataX, cellDataX = item.rowInfo(['col','row','cell'],
-				                                               index2017=indexAt,
-				                                               caller='_ViewBase._mouseReleaseEvent')
-
-				if colConfigX.datatype=='bool':
-					self.model().modelDataEdited.emit({'column': colConfigX.code,
-				                                       'rows':   [rowDataX],
-				                                       'value':  not cellDataX['value'],
-				                                       'caller': 'Model.setData'})
+						self.model().layoutChanged.emit()
 		# 0: Not focused, 1: focused, 2: set after first mousePress
 		self._focused = 2
 
