@@ -29,19 +29,18 @@ class ToolBar(toolbar3.ToolBar):
 								  styleSheet = 'background-color:{}; color:{}'.format(*conf.COLORS[code]))
 
 		for label, code in (['Realtime:  ', None],
-						   ['Proto',      'prototype2'],
-						   ['Beta 1',     'beta1'],
-						   ['Debrief',    'debrief'],
-						   ['Stabil',     'stabil'],
-						   ['Beta 2',      'beta2'],
-						   ['   Batch:  ', None],
-						   ['Send',       'sende_data'],
-						   ['Log',        'log'],
-						   ['Rapport',    'rapport'],
-						   ['Sky',        'sky'],
-						   ['DataAvh',    'sporing'],
-						   ['Prio',       'prioritere'],
-						   ):
+							['Beta 1',     'beta1'],
+							['Debrief',    'debrief'],
+							['Stabil',     'stabil'],
+							['Beta 2',      'beta2'],
+							['   Batch:  ', None],
+							['Send',       'sende_data'],
+							['Log',        'log'],
+							['Rapport',    'rapport'],
+							['Sky',        'sky'],
+							['DataAvh',    'sporing'],
+							['Prio',       'prioritere'],
+							):
 			if not code:
 				qtw.Label(label, parentLayout=self.mainLayout,
 						  styleSheet='font-weight:bold;font-size:12px')

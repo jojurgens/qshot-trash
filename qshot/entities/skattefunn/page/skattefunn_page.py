@@ -75,7 +75,7 @@ class Page(entity_page.EntityPage):
 	def _init_slots_after_build(self):
 		super(Page, self)._init_slots_after_build()
 		self.pageGrid.signal_dataLoaded.connect(
-				lambda *x: self.pageGrid.VIEW.setFocus(True))
+				lambda *x: self.pageGrid.VIEW.setFocus())
 
 	def gridSaved(self, grid, args):
 		if args['column'] in ('skattehours', 'skatteactivity'):
