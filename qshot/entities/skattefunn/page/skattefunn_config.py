@@ -2,7 +2,6 @@
 
 
 COLORS = {
-	'prototype2': ('yellow', 'black'),
 	'beta1':      ('lightblue', 'black'),
 	'debrief':    ('orange', 'black'),
 	'stabil':     ('lightgreen', 'black'),
@@ -16,11 +15,10 @@ COLORS = {
 	}
 
 HOTKEYS = {
-	'prototype2': ('control', '1'),
-	'beta1'     : ('control', '2'),
-	'debrief'   : ('control', '3'),
-	'stabil'    : ('control', '4'),
-	'beta2'     : ('control', '5'),
+	'beta1'     : ('control', '1'),
+	'debrief'   : ('control', '2'),
+	'stabil'    : ('control', '3'),
+	'beta2'     : ('control', '4'),
 	'sende_data': ('alt', '1'),
 	'log'       : ('alt', '2'),
 	'rapport'   : ('alt', '3'),
@@ -30,7 +28,6 @@ HOTKEYS = {
 }
 
 NAMES = [
-	['prototype2'  , u'Prototype'          , u'Prototype V2'                                             ],
 	['beta1'       , u'Beta 1'             , u'BETA V1 - Produksjon'                                     ],
 	['debrief'     , u'Debrief Beta 1'     , u'Debrief på BETA V1'                                       ],
 	['stabil'      , u'Stabil løsning'     , u'Utvikling av en mer stabil løsning'                       ],

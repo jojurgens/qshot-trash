@@ -51,7 +51,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		page_settings = self.config_global.savedQsettings\
 		    ['pages']['Shot'].get(self.projectname)
 		if not page_settings:
-			self._log.error('Page has no saved settings')
+			self._log.warn('Page has no saved settings')
 			step = ''
 		else:
 			step = page_settings['step']
