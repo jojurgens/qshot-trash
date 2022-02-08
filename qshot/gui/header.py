@@ -152,19 +152,21 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 		debugMenu.signal_debugMenuCommand.connect(self.signal_command)
 		self.menuBar.addMenu(debugMenu)
 
-	# junior version, no top header - not currently in use
-	##if self._parent.config_global.junior or qshot.EXECUTABLE in ('hiero','puke','rv'):
-	##	self.top_navBar_scrollArea.hide()
-	##	self.widget.setMaximumHeight(30)
-	##	self.nextButton.hide()
-	##	self.previousButton.hide()
-	##	self.linkButton.hide()
-	##	self.horizontalLayout_4.addWidget(self.toolButton)
-	##	self.toolButton.setIcon(qicons.actions.config.QIcon)
-	##	self.appx.gui.set_widget_stylesheet('header_toolButton', self.toolButton)
+	def makeMinimalGui(self):
+		# Junior version, without top header
+		# FixMe - buttons to select top pages - projects, users, tasks etc
+		self.top_navBar_scrollArea.hide()
+		self.widget.setMaximumHeight(30)
+		self.nextButton.hide()
+		self.previousButton.hide()
+		self.horizontalLayout_4.addWidget(self.toolButton)
+		self.toolButton.setIcon(qicons.actions.config.QIcon)
+		self.releaseNotesWidget.hide()
+		self.appx.gui.set_widget_stylesheet('header_toolButton', self.toolButton)
 
 	def openProjectDir(self):
 		LOG.debug('')
+		self.makeMinimalGui()
 		qscommands.open_projectdir(self._parent.project, self.widget)
 
 	"""
