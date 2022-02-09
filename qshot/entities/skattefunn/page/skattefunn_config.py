@@ -42,6 +42,28 @@ NAMES = [
 
 NAMES_DICT = {x[0]: {'key': x[0], 'display': x[1], 'full': x[2]} for x in NAMES}
 
+u""" Et av de største tidstyvene for en filmproduksjon er en tiden fra en
+artist begynner å lage et bilde, til en regissør har mulighet til å
+kommentere på et ferdig bilde. Målet er at artisten skal kunne jobbe i
+sitt verktøy, enten det er fysisk eller virtuelt med en regissør og se
+på det kreative arbeidet i sanntid.
+
+Del en handler om det fysiske, hvor vi skal plassere virtuelle objekter i
+sanntid, på toppen av det fysiske. Dette skal forskes på med
+produksjonen KardemommeBy, hvor vi håper at vi kan ha enkelte dukker i
+3D, fremfor fysisk. Vi kan det fysiske, da dette ble gjort under Flåklypa
+Filmene, men vi har ikke gjort dette virtuelt.
+
+Del to handler om artister og deres programvare hvor vi ønsker å kunne
+skape en samarbeidsplattform i realtid, på tvers av software og roller i
+selskapet.
+
+Felles - Vi må begrense oss til bruk av samme visnings teknologi. Dette er
+en avgrensning av mulighetene, men det tvinger studioet til å sette en
+standard. Det er ønskelig at visnings teknologien er open-source.
+
+
+"""
 
 TOOLTIPS = {
 	'prototype2': u"""<h3>Prototype V2 (Aug-Okt 2020)</h3>
