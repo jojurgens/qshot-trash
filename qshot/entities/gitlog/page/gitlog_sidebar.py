@@ -19,7 +19,7 @@ class SideBar(sb.SideBar):
 		    #'boxClass': sidebar_box2.ListFilterBox,
 		    'boxClass': Box_ComboFilters,
 		    'boxTitle': 'Stuff',
-			'boxHeight': 80 # not height!
+			'boxHeight': 50 # not height!
 		}
 		def getData(data):
 			# extra data being inserted here. probly by toolbar combo somewhere
@@ -32,7 +32,7 @@ class SideBar(sb.SideBar):
 			'dataGetter': lambda: getData(conf.REPOS),
 		    'showFilterBar': False,
 		    'boxSuper': 'ListFilterBox',
-			'height': 200,
+			'height': 250,
 		    'width': 190
 		}
 
@@ -42,7 +42,7 @@ class SideBar(sb.SideBar):
 			'dataGetter': lambda: getData(conf.AUTHORS),
 		    'boxSuper': 'ListFilterBox',
 		    'showFilterBar': False,
-			'height': 300
+			'height': 100
 		}
 		return bx18
 

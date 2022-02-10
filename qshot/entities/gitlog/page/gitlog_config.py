@@ -4,7 +4,7 @@ AUTHORS = [
     {'code': 'Jo Jurgens',       'icon': qicons.stupid.clown},
     {'code': 'Raymond Kreppene', 'icon': qicons.stupid.sausage},
     {'code': 'Henrik Dyrkorn',   'icon': qicons.stupid.santa},
-    {'code': 'Karl Erlandsen',   'icon': qicons.stupid.ladybug},
+    {'code': 'Karl Erlandsen',   'icon': qicons.stupid.duck},
     {'code': 'Frode Mohrsen',    'icon': qicons.stupid.fish},
     {'code': 'Benjamin Bruheim', 'icon': qicons.stupid.snowman},
 ]
@@ -18,5 +18,9 @@ REPOS = [
     {'code': 'qnuke',         'name': 'Qnuke',        'icon': qicons.apps.nuke},
     {'code': 'qudini',        'name': 'Qudini',       'icon': qicons.logos.houdini_16},
     {'code': 'qpublish',      'name': 'Qpublish',     'icon': qicons.qshot.qpublish16},
-    {'code': 'light_toolbox', 'name': 'Light_Toolbox','icon': qicons.qshot.info}
+    {'code': 'light_toolbox', 'name': 'Light_Toolbox','icon': qicons.qshot.info},
+    {'code': 'qtemplates',    'name': 'Qtemplates',   'icon': qicons.filetypes.xml},
+    {'code': 'qcam',          'name': 'Qcam',         'icon': qicons.film.camera_negative},
+    {'code': 'qrigmanager',   'name': 'QRigManager',  'icon': qicons.qshot.action_pose},
+    {'code': 'qrig',          'name': 'Qrig',         'icon': qicons.qshot.rig}
 ]

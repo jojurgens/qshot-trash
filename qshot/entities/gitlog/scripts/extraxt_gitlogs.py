@@ -1,6 +1,5 @@
 # coding: utf-8
 import sys
-##if sys.version_info.major==2:
 
 REPOS = [
     {'name': 'studio',
@@ -27,7 +26,17 @@ REPOS = [
     {'name': 'light_toolbox',
      'path': r'S:\pipeline\qscripts\light_toolbox\light_toolbox-dev'},
     {'name': 'qudini',
-     'path': r'S:\pipeline\qscripts\qudini\qudini-dev'}
+     'path': r'S:\pipeline\qscripts\qudini\qudini-dev'},
+    {'name': 'qcam',
+     'path': r'S:\pipeline\qscripts\qcam\qcam-dev'},
+    {'name': 'qtemplates',
+     'path': r'S:\pipeline\qscripts\qtemplates\qtemplates-dev'},
+    {'name': 'qrigmanager',
+     'path': r'S:\pipeline\qscripts\qrigmanager\qrigmanager-v1.0'},
+    {'name': 'qrig',
+     'path': r'C:\qvisten_pipeline\qrig'},
+
+
 ]
 
 CACHE = r'c:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\entities\skattefunn\scripts\gitlogs.pickle'

@@ -176,8 +176,20 @@ class XTreeFilterBox(sidebar_box2.Box2):
 
 	def _getSettingsData(self):
 		_PREFSLOG.debug('Get prefs on %s' % self)
-		selected = [x.data(MAIN_COLUMN, Qt.UserRole) for x in self.listWidget.selectedItems()]
-		settings = {'listWidgetSelection': selected}
+		selected = [x.data(MAIN_COLUMN, Qt.UserRole)
+		            for x in self.listWidget.selectedItems()]
+		selected2 = []
+		for entry in selected:
+			if isinstance(entry, basestring):
+				selected2.append(entry)
+			else:
+				selected2.append({
+				    'code': entry['code'],
+				    'id': entry.get('id'),
+				    'entity_type': entry.get('entity_type')
+				})
+
+		settings = {'listWidgetSelection': selected2}
 		return settings
 
 	def appPrefs_boxApplyState(self, settings=None, blockSignals=True, caller=''): # Box_SeqList

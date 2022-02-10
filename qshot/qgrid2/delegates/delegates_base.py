@@ -416,7 +416,7 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 		"""Paint unicode text into the cell. Usually called by ``paint()``."""
 		if marginRight: qshot.RAISE_HELL('marginRight')
 		if marginLeft: qshot.RAISE_HELL('marginLeft')
-		if horizontalAlign: qshot.RAISE_HELL('horizontalAlign')
+		#if horizontalAlign: qshot.RAISE_HELL('horizontalAlign') - ProgressBarDelegate uses this
 		if verticalAlign!=Qt.AlignTop:
 			qshot.RAISE_HELL('verticalAlign')
 		if TIMING:
