@@ -49,8 +49,8 @@ _dbconf = database.DatabaseConfig()
 if not _dbconf._inited:
 	_dbconf.init()
 
-ELEMENTS = _dbconf.test_db or _dbconf.sqlite
-CONFIG2  = _dbconf.test_db or _dbconf.sqlite
+ELEMENTS = False #_dbconf.test_db or _dbconf.sqlite
+CONFIG2  = False #_dbconf.test_db or _dbconf.sqlite
 if ELEMENTS:
 	__all__.append('Element')
 if CONFIG2:

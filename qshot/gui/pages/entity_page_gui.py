@@ -637,7 +637,7 @@ class EntityPage_Gui(object):
 		            projectname    = self.config_page['projectname'],
 		            #name           = self.config_page['name'],
 		            parent_widget  = self.widget,
-		            modules        = self.config_page.classes,
+		            classes_or_modules = self.config_page.classes,
 		            gridConfig     = self.config_page['gridConfig'],
 		            objectName2018 = self.parentName2018+'/grd',
 		            addCustomColumns=self.page_type=='Shot',

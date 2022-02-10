@@ -416,7 +416,6 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		self._qtAwesome.show()
 
 	def applyDayuStyle(self):
-		import qshot.qt.dayu_widgets
 		from dayu_widgets import dayu_theme
 		dayu_theme.apply(self.mainWindow)
 

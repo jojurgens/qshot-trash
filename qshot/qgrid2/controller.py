@@ -206,10 +206,10 @@ class Controller(QtCore.QObject):
 		if any([x in self._classes for x in ('view', 'model', 'data', 'columnlist', 'ColumnList')]):
 			qshot.RAISE_HELL('classes lowercase')
 		self._classes.update({
-			c.QGRID_VIEW:    self._classes.get(c.QGRID_VIEW,    self._classes.get('view',    _qgrid_view.TreeView)),
-			c.QGRID_MODEL:   self._classes.get(c.QGRID_MODEL,   self._classes.get('model',   _qgrid_model.TreeModel)),
-			c.QGRID_DATA:    self._classes.get(c.QGRID_DATA,    self._classes.get('data',    _qgrid_data.DisplayData)),
-			c.QGRID_COLUMNS: self._classes.get(c.QGRID_COLUMNS, self._classes.get('columnlist', _qgrid_columns.ColumnList)),
+			c.QGRID_VIEW:       self._classes.get(c.QGRID_VIEW,       self._classes.get('view',    _qgrid_view.TreeView)),
+			c.QGRID_MODEL:      self._classes.get(c.QGRID_MODEL,      self._classes.get('model',   _qgrid_model.TreeModel)),
+			c.QGRID_DATA:       self._classes.get(c.QGRID_DATA,       self._classes.get('data',    _qgrid_data.DisplayData)),
+			c.QGRID_COLUMNLIST: self._classes.get(c.QGRID_COLUMNLIST, self._classes.get('columnlist', _qgrid_columns.ColumnList)),
 			c.QGRID_MENU:       self._classes.get(c.QGRID_MENU,       _qgrid_menus.ViewContextMenu),
 		})
 		self._initColumns(columnConfig)
@@ -240,7 +240,7 @@ class Controller(QtCore.QObject):
 	def __model(): pass
 
 	def _initColumns(self, columnConfig):
-		cls = self._classes[c.QGRID_COLUMNS]
+		cls = self._classes[c.QGRID_COLUMNLIST]
 		self.__log.debug('%s - Create columns (%s)' % (self._logName, cls))
 		self.COLUMNS = cls(columnConfig, None,
 		                   self.savedSettings.get('columnOrder'),

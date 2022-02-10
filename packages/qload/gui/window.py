@@ -332,7 +332,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		if name=='publishEvents':
 			return  self.fileList.rightPane.tabs[TABNAMES.publishEvents]
 		elif name == 'explorer':
-			return self.fileList.sub_tabs.tabs[TABNAMES.explore]
+			return self.fileList.sub_tabs.tabs.get(TABNAMES.explore)
 		elif name == 'childFiles':
 			return self.fileList.sub_tabs.tabs[TABNAMES.qload_relatedFiles]
 		elif name == 'log':
@@ -358,6 +358,8 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 	def panelVisible(self, name):
 		panel = self.getTab(name)
+		if not panel:
+			return False
 		if name in ('publishEvents','notes'):
 			return panel.isVisible() and panel.width() > 20 and panel.width() > 20
 		if name in ('explorer','childFiles','log'):
@@ -379,6 +381,9 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 	def logEntry(self, operation, data):
 		if filelist.DEPR_OLD:
 			return
+		pass
+	"""
+
 		self._log.nag2('logEntry %s' % operation)
 		data = data or {}
 		data = data.copy()
@@ -394,6 +399,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			if not hasattr(self, '_logEntriesHACK'):
 				self._logEntriesHACK = []
 			self._logEntriesHACK.append(data)
+	"""
 
 	def getPrefs2020(self):
 		return {

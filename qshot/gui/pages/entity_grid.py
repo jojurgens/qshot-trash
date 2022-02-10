@@ -25,7 +25,7 @@ class PageGrid(qgrid.Controller):
 	             project = None,
 	             projectname = '',
 	             parent_widget = None,
-	             modules = None, # actually contains classes? Confusink
+	             classes_or_modules = None,
 	             gridConfig = None,
 	             subtabNameHack = None,
 	             columnConfig = None,
@@ -40,9 +40,8 @@ class PageGrid(qgrid.Controller):
 		assert isinstance(projectname, basestring)
 		assert isinstance(parent_widget, QtGui.QWidget)
 		#assert gridConfig is None or isinstance(gridConfig, dict)
-		assert modules is None or isinstance(modules, dict)
-		##if modules:
-		##	qshot.RAISE_HELL('Deprecated modules argument')
+		assert classes_or_modules is None or isinstance(classes_or_modules, dict)
+		classes = classes_or_modules or {}
 
 		assert (isinstance(APPX, qshot.core.application.Application)
 		        or any([x in str(APPX) for x in ('PublishApp', 'QcutApp', 'QshotApp')]))
@@ -51,11 +50,11 @@ class PageGrid(qgrid.Controller):
 		# keep them in a separate class for the time being
 		self.gridUpdater = GridInject(self)
 
+		# can we deprecate any of these?
 		self.gridConfig = gridConfig
 		self.page_type = page_type
 		self.projectname = projectname
 		self._parent_widget = parent_widget
-		self.modules = modules or {}
 		self._selected_rows = []
 		self._subtabNameHack = subtabNameHack
 		self.__name__ = logName
@@ -64,21 +63,19 @@ class PageGrid(qgrid.Controller):
 		                                          pageType=self.page_type, DADDY=DADDY)
 
 		if not columnConfig:
-			#if 'Columns' in self.modules and callable(self.modules['columns']):
-			#	qshot.RAISE_HELL("'Columns' in self.modules")
-			#	columnClass = self.modules['Columns']
-			#else:
-			module = get_page_module(self.page_type, self.projectname, c.QGRID_COLUMNS)
-			columnClass = module.ColumnConfig
+			if c.QGRID_COLUMNCONFIG in classes:
+				columnClass = classes[c.QGRID_COLUMNCONFIG]
+			else:
+				module = get_page_module(self.page_type, self.projectname, c.QGRID_COLUMNCONFIG)
+				columnClass = module.ColumnConfig
 
-			# this shit, man - classes is passing the module, not the class. Need to refactor
 			# FIXME: ColumnConfig should take argument `project`, not `projectname`
 			columnConfig = columnClass(project, self.gridConfig)
 
 		qgrid.Controller.__init__(self, # super
 								  APPX = APPX,
 								  parent = self._parent_widget,
-								  classes = self.modules,
+								  classes = classes,
 								  columnConfig = columnConfig.columns,
 								  columnConfigVersion = getattr(columnConfig, 'COLUMNCONFIG_VERSION', None),
 								  #subtabNameHack = self._subtabNameHack,

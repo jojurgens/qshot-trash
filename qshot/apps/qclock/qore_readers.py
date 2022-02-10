@@ -1,3 +1,5 @@
+# -*- coding: utf-8-*-
+
 import time
 import datetime as dt
 from qshot import _entity_hash
@@ -146,8 +148,10 @@ def normalize_hours(filters=None, qshot_activities=False, filter_days=False,
 		for i, old_result in enumerate(OLD):
 			new_result = NEW[i]
 			if old_result != new_result:
-				compare_dicts(old_result, new_result, prefix = '[%i]' % i)
-				compare_dicts(new_result, old_result, prefix = '[%i]' % i)
+				compare_dicts(old_result, new_result, prefix = '[%i]' % i,
+				              ignore_missing_1=True)
+				compare_dicts(new_result, old_result, prefix = '[%i]' % i,
+				              ignore_missing_2=True)
 
 	if not add_missing_days:
 		# Do it again or real
@@ -205,12 +209,12 @@ def normalize_hours_NEW(filters=None, qshot_activities=False, filter_days=False,
 					# .........................................................
 					# Arntzen Party:
 				    # Activity_name er navnet fra NFI malen f.eks SET MODEL. Label er stort
-				    # sett det samme, men kan være døpt om av linje til noe annet fornuftig
+				    # sett det samme, men kan vÃ¦re dÃ¸pt om av linje til noe annet fornuftig
 				    # hvis vi vil spesifisere.
 				    #
-				    # Det er label som syns i menyer i Qore. Det kan f.eks være Plakat til
-				    # trykk På den måten kan vi ha flere SET MODEL aktiviteter, og holde
-				    # kontroll på ulike oppgaver vi gir artistene
+				    # Det er label som syns i menyer i Qore. Det kan f.eks vÃ¦re Plakat til
+				    # trykk PÃ¥ den mÃ¥ten kan vi ha flere SET MODEL aktiviteter, og holde
+				    # kontroll pÃ¥ ulike oppgaver vi gir artistene
 				    'hrs_activity_name':  killme('hrs_name', row['activity_name']),
 				    'fm_activity_name':   killme('ac_name', row['activity']['name']),		   #  or row['activity_label']),
 

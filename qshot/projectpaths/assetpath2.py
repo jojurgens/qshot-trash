@@ -268,7 +268,7 @@ def default_files_so_fucking_deprecated(asset, steps=None,
 	paths = {} if serializable else qshot.odict()
 	for step in steps:
 		if step in ('design', 'texture', 'sculpt'):
-			files = ordered_dict(dev=[], publish={})
+			files = sorted_dict(dev=[], publish={})
 		else:
 			# def ap2_assetdir_from_entity(asset, step='', default_devfile=False,
             #                default_pubfile=False, db=True):

@@ -162,7 +162,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	_config_overrides = {
 	    c.PAGE_CLASSES_WITH_OVERRIDES: {
 	        c.QGRID_MENU: ViewContextMenu,
-	        c.QGRID_COLUMNS: ColumnConfig
+	        c.QGRID_COLUMNCONFIG: ColumnConfig
 	    },
 	    'pageConfig2017': {
 	        'sidebar_width': 280,
@@ -185,7 +185,7 @@ def _standalone(filepath, parent=None, config_global=None):
 
 	class SnapshotHistoryApp(qshot.core.Application):
 		id_2018 =  qshot.__id__[0], qshot.__id__[1]+'-edekodkep0'
-		
+
 	app = SnapshotHistoryApp()
 
 	if not config_global:

@@ -203,7 +203,7 @@ def print_sys_argv(indent=10):
 				this, next_ =  args[y], ''
 			else:
 				this, next_ =  args[y], args[y+1]
-				
+
 			if y!=len(args)-1 and next_.startswith('-'):
 				y += 1
 				text.append(this)
@@ -218,15 +218,15 @@ def print_sys_argv(indent=10):
 				y = y+2
 	prefix = '\n' + (' ' * indent)
 	print('python %s%s%s' % (sys.argv[0], prefix, prefix.join(text)))
-	
-	
+
+
 def list_callable(filepath, public_only=True, print_names=False, all_string=False):
 	"""http://stackoverflow.com/questions/139180/listing-all-functions-in-a-python-module"""
 	# print sorted([x[0] for x in list_callable(r'c:\qvisten_pipeline\qshot-dev\qshot\lib\debug.py')])
 
 	import ast
 	filepath = resolve_pyc(filepath)
-	
+
 	def top_level_functions(body):
 		return (f for f in body
 		        if isinstance(f, ast.FunctionDef) or isinstance(f, ast.ClassDef))
@@ -312,7 +312,7 @@ def compare_dicts(a, b, prefix, raise_on_error=False,
 				if k not in b and ignore_missing_2:
 					continue
 				elif k not in b:
-					# FixMe: Hasndle this eror klike other errors - don't just raise
+					# FixMe: Handle this eror like other errors - don't just raise
 					raise KeyError("Missing expected key '%s' in second dict" % k)
 
 				if not compare_values(a[k], b[k]):

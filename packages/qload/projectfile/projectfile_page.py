@@ -21,7 +21,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	_config_overrides = {
 	    c.PAGE_CLASSES_WITH_OVERRIDES: {
 	        c.QGRID_MENU: projectfile_menu.ViewContextMenu,
-	        c.QGRID_COLUMNS: projectfile_columns,
+	        c.QGRID_COLUMNCONFIG: projectfile_columns.ColumnConfig,
 	        c.PAGE_SUBTABS: projectfile_entity_tabs,
 	        c.PAGE_TOOLBAR: projectfile_toolbar,
 	    },
