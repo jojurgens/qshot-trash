@@ -2,7 +2,6 @@
 
 
 COLORS = {
-	'prototype2': ('yellow', 'black'),
 	'beta1':      ('lightblue', 'black'),
 	'debrief':    ('orange', 'black'),
 	'stabil':     ('lightgreen', 'black'),
@@ -15,21 +14,56 @@ COLORS = {
 	'sporing':    ('teal', 'white')
 	}
 
+HOTKEYS = {
+	'beta1'     : ('control', '1'),
+	'debrief'   : ('control', '2'),
+	'stabil'    : ('control', '3'),
+	'beta2'     : ('control', '4'),
+	'sende_data': ('alt', '1'),
+	'log'       : ('alt', '2'),
+	'rapport'   : ('alt', '3'),
+	'sky'       : ('alt', '4'),
+	'sporing'   : ('alt', '5'),
+	'prioritere': ('alt', '6'),
+}
+
 NAMES = [
-	['prototype2'  , u'Prototype'          , u'Prototype V2'                                             ],
 	['beta1'       , u'Beta 1'             , u'BETA V1 - Produksjon'                                     ],
 	['debrief'     , u'Debrief Beta 1'     , u'Debrief på BETA V1'                                       ],
 	['stabil'      , u'Stabil løsning'     , u'Utvikling av en mer stabil løsning'                       ],
 	['beta2'       , u'Beta 2'             , u'BETA V2 - Produksjon'                                     ],
-	['sende_data'  , u'Sende data'         , u'Standardisere metoden for å sende data til prosessering'  ],
+	['sende_data'  , u'Sende data'         , u'Standardisere sending av data til prosessering'  ],
 	['prioritere'  , u'Prioritering'       , u'Prioritere rekkefølgen på prosesserings oppgavene'        ],
 	['log'         , u'Logging'            , u'Overvåkning og logging'                                   ],
-	['rapport'     , u'apportering'        , u'Data rapportering/integrering'                            ],
+	['rapport'     , u'Rapportering'        , u'Data rapportering/integrering'                            ],
 	['sky'         , u'Skytjenester'       , u'Integrasjon mot sky tjenesteleverandører'                 ],
 	['sporing'     , u'Data-avhengigheter' , u'Sporing av data-avhengigheter'                            ]
 ]
+
 NAMES_DICT = {x[0]: {'key': x[0], 'display': x[1], 'full': x[2]} for x in NAMES}
 
+u""" Et av de største tidstyvene for en filmproduksjon er en tiden fra en
+artist begynner å lage et bilde, til en regissør har mulighet til å
+kommentere på et ferdig bilde. Målet er at artisten skal kunne jobbe i
+sitt verktøy, enten det er fysisk eller virtuelt med en regissør og se
+på det kreative arbeidet i sanntid.
+
+Del en handler om det fysiske, hvor vi skal plassere virtuelle objekter i
+sanntid, på toppen av det fysiske. Dette skal forskes på med
+produksjonen KardemommeBy, hvor vi håper at vi kan ha enkelte dukker i
+3D, fremfor fysisk. Vi kan det fysiske, da dette ble gjort under Flåklypa
+Filmene, men vi har ikke gjort dette virtuelt.
+
+Del to handler om artister og deres programvare hvor vi ønsker å kunne
+skape en samarbeidsplattform i realtid, på tvers av software og roller i
+selskapet.
+
+Felles - Vi må begrense oss til bruk av samme visnings teknologi. Dette er
+en avgrensning av mulighetene, men det tvinger studioet til å sette en
+standard. Det er ønskelig at visnings teknologien er open-source.
+
+
+"""
 
 TOOLTIPS = {
 	'prototype2': u"""<h3>Prototype V2 (Aug-Okt 2020)</h3>

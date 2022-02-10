@@ -34,13 +34,16 @@ class PageGrid(qgrid.Controller):
 	             logName = '',
 	             **swallow):
 		import qshot.api
+		import qshot.core.application
+		from qshot.gui.pages import get_page_module
 		assert isinstance(page_type, basestring)
 		assert isinstance(projectname, basestring)
 		assert isinstance(parent_widget, QtGui.QWidget)
 		#assert gridConfig is None or isinstance(gridConfig, dict)
 		assert modules is None or isinstance(modules, dict)
+		##if modules:
+		##	qshot.RAISE_HELL('Deprecated modules argument')
 
-		import qshot.core.application
 		assert (isinstance(APPX, qshot.core.application.Application)
 		        or any([x in str(APPX) for x in ('PublishApp', 'QcutApp', 'QshotApp')]))
 
@@ -61,14 +64,12 @@ class PageGrid(qgrid.Controller):
 		                                          pageType=self.page_type, DADDY=DADDY)
 
 		if not columnConfig:
-			if 'columns' in self.modules and callable(self.modules['columns']):
-				qshot.RAISE_HELL("'columns' in self.modules")
-				columnClass = self.modules['columns']
-			else:
-				# for example: qshot/entities/shot/page/shot_columns.ColumnConfig
-				module = get_page_module(self.page_type, self.projectname,
-										 'columns', modules=self.modules)
-				columnClass = module.ColumnConfig
+			#if 'Columns' in self.modules and callable(self.modules['columns']):
+			#	qshot.RAISE_HELL("'Columns' in self.modules")
+			#	columnClass = self.modules['Columns']
+			#else:
+			module = get_page_module(self.page_type, self.projectname, c.QGRID_COLUMNS)
+			columnClass = module.ColumnConfig
 
 			# this shit, man - classes is passing the module, not the class. Need to refactor
 			# FIXME: ColumnConfig should take argument `project`, not `projectname`

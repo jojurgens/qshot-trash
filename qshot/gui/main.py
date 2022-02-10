@@ -342,22 +342,24 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 	#@qshot.catch_errors
 	def setFontSize(self, x='', processEvents=True):
 		self._log.debug('')
+		DEFAULT_SIZE = 11
 		cnf = self.config_global
 		if not getattr(QtGui, 'qApp', None):
 			return # pyside
 		font = QtGui.QApplication.font();
 		size = font.pixelSize()
 		if not x:
-			if getattr(cnf, 'fontSize', None):
-				size = int(cnf.fontSize)
-				if size==-1:
-					cnf.fontSize=None
-					return
-			else:
-				return
+			return
+			#if getattr(cnf, 'fontSize', None):
+			#	size = int(cnf.fontSize)
+			#	if size==-1:
+			#		cnf.fontSize=None
+			#		return
+			#else:
+			#	return
 		else:
 			if size == -1:
-				size = 11
+				size = DEFAULT_SIZE
 			if x=='+':
 				size += 1
 			elif x=='-':
@@ -367,43 +369,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		font.setPixelSize(size)
 		QtGui.qApp.setFont(font)
 		print('setFontSize(%i)' % size)
-		if x=='-1':
-			cnf.fontSize = None
-		else:
-			cnf.fontSize = str(size)
-
-##		styleSheet = self.pages.styleSheet()
-##		if styleSheet:
-##			styleSheet = styleSheet.replace('font-size:%ipx' % cnf.fontSize, '')
-##			self.pages.setStyleSheet(styleSheet)
-
-		if processEvents:
-			self.repaint()
-
-##	def setFontSize(self, x=''):
-##		cnf = self.config_global
-##		DEFAULT_SIZE = 11
-##		if (x == '-' and  cnf.fontSize==DEFAULT_SIZE+1)\
-##		   or (x == '+' and cnf.fontSize==DEFAULT_SIZE-1):
-##			x = 'restore'
-##
-##		if x in (-1, '', 'restore'):
-##			styleSheet = self.pages.styleSheet()
-##			if styleSheet:
-##				styleSheet = styleSheet.replace('font-size:%ipx' % cnf.fontSize, '')
-##				self.pages.setStyleSheet(styleSheet)
-##			cnf.fontSize = None
-##		else:
-##			if x and not cnf.fontSize:
-##				cnf.fontSize = DEFAULT_SIZE
-##			if x=='+':
-##				cnf.fontSize += 1
-##			elif x=='-':
-##				cnf.fontSize -= 1
-##
-##			if cnf.fontSize:
-##				self.pages.setStyleSheet('font-size:%ipx' % cnf.fontSize)
-
+		#self.pages.styleSheet().replace('font-size:%ipx' % cnf.fontSize, '')
 
 	# Refactor - this class will be moved out soon, but keeping it here now for diffing
 	class HotKeys(object):

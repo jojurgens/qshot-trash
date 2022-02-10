@@ -21,7 +21,7 @@ FM_SYNC_SIGNATURE = "fm_sync.py ({})".format(FM_SYNC_VERSION)
 #           3: Print entries with no changes
 VERBOSITY = 1
 TEST_DATABASE = False
-DRY_RUN = True
+DRY_RUN = False
 """
 
 TODO:
@@ -356,6 +356,8 @@ class FMSyncBase:
 			for k, v in diff_dict.items():
 				setattr(new_record, k, v)
 			new_record.add_to_session()
+			if not new_record.code:
+				new_record.code = 'NO CODE'
 			new_record.commit()
 		return new_record
 

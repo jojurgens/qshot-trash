@@ -240,6 +240,12 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		return bold
 
 	def _paintDays(self, painter, option, task, r, TEXTCOLORS):
+		"""
+		This code is a bucket of evil, due to the change from Tripletex to Qore
+		for logging hours in 2021. We need to display data from Tripletex on
+		older projects, from Triplete AND Qore on Kardemommeby, and then from
+		Qore only on newer projects.
+		"""
 		pen = TEXTCOLORS['daysRemainingPen']
 		for k in ('bid_days','days_adjust',
 				  c.TASK_OLDWORKED, c.TASK_OLDREMAIN,

@@ -1,13 +1,20 @@
+# coding: utf-8
+
 import json, pprint
 from datetime import date, timedelta
 import qshot
 from qshot.qt import QtGui, Qt
 import qshot.qgrid.columns as qgrid_columns
+import qshot.gui.columns.icon_columns as icon_columns
 import qshot.qgrid.delegates as qgrid_delegates
 import qshot.qgrid.formatters as frm
 import qshot.gui.widgets.value_widgets as value_widgets
 import qshot.entities.skattefunn.page.skattefunn_config as conf
 import qshot.entities.skattefunn.page.skattefunn_actions as ac
+
+import qshot.icons2 as qicons
+TT_ICON = qicons.logos.tripletex_16.QPixmap
+FM_ICON = qicons.logos.filemaker_16.QPixmap
 
 class ColumnConfig(qgrid_columns.ColumnConfig):
 
@@ -16,62 +23,88 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		qclock = gridConfig.get('showingInQClock', False)
 		self._columns_config = [
 			# code               name                 dtype       editable hidden/config
-			['id',               '',                  'id',       False,   True],
-			['fm',               '',                  'id',       False,   True],
-			['tt',               '',                  'id',       False,   True],
-			['source',           '',                  'str',      False,   {'dataSetter': self.dataSetter_source}],
-			['code',             '',                  'str',      False,   True],
-			['key',              '',                  'str',      False,   True],
-			['project',          '',                  'str',      False,   {'dataSetter': self.dataSetter_capitalize}],
-			['ac_label',         'Activity',          'str',      False,   {'dataSetter': self.dataSetter_capitalize}],
-			['ac_number',        'Activity Number',   'int',      False,   True],
-			['username',         'User',              'str',      False,   {'dataSetter': self.dataSetter_user}],
+			['source',           ' ',                 'str',      False,   {'dataSetter': self.dataSetter_source,
+																			'cellDelegateClass': icon_columns.IconTextDelegate}],
+			['projectname',      '',                  'str',      False,   False],
+			['ac_category',      'Activity\nCategory','str',      False,   True],
+			['ac_label',         'Activity\nLabel',   'str',      False,   True],
+			['hrs_label',        'Label',             'str',      False,   False],
+			['ac_name',          'Activity\nName',    'str',      False,   True],
+			['hrs_name',         'Name',              'str',      False,   True],
+			['ac_id',            'Activity\nId',      'int',      False,   True],
+			['ac_number',        'Activity\nNumber',  'int',      False,   True],
+			['username',         'User',              'str',      False,   False],#{'dataSetter': self.dataSetter_user}],
 			['date',             '',                  'date',     False,   {'dataSetter': self.dataSetter_date}],
-			['month',            '',                  'int',      False,   True],
+			['month',            '',                  'int',      False,   {'dataSetter': self.dataSetter_month}],
 			['day',              '',                  'int',      False,   True],
 			['hours',            'TT/Qore\nHours',    'float',    False,   False],
 			['ignore',           '',                  'bool',     True,    False],
 			['skattefunny',      'Skatte\nFunny',     'bool',     True,    False],
-			['skattehours',      'Skatte\nHours',     'float',    True,    True],#'validateColumn': self.setSkatteHours}],
-			['skatteactivity',   'Skatte\nActivity',  'str',      True,    {'dataSetter': self.dataSetter_activity,
+			['skattehours',      'Skatte\nHours',     'float',    True,    {'singleClick': True}],
+			['skatteactivity',   u'Skatte\nDelmål',   'str',      True,    {'dataSetter': self.dataSetter_activity,
 																			'cellContextMenu': activityMenuFactory,
 																			'showMenuOnDoubleClick': True,
 																			'cellDelegateClass': ActivityDelegate}],
 			['comment',          'TT/Qore\nComment',   'str',     False,   False],
 			['skattecomment',    'Skatte\nComment',    'str',     True,    False],
+
+			['code',             '',                  'str',      False,   {'hidden': True, 'columnGroup': 'Auditing'}],
+			['id',               'Qshot\nid',         'id',       False,   {'hidden': True, 'columnGroup': 'Auditing'}],
+			['fm',               'Qa_hours\nid',      'id',       False,   {'hidden': True, 'columnGroup': 'Auditing'}],
+			['tt',               'tt csv\nline',      'id',       False,   {'hidden': True, 'columnGroup': 'Auditing'}],
+			['key',              '',                  'str',      False,   {'hidden': True, 'columnGroup': 'Auditing'}],
+			['user_id',          'User\nid',         'int',       False,   {'hidden': True, 'columnGroup': 'Auditing'}],
+			['user_fm',          'User\nfm',         'int',       False,   {'hidden': True, 'columnGroup': 'Auditing'}],
+			['project_id',       'Project\nid',      'int',       False,   {'hidden': True, 'columnGroup': 'Auditing'}],
+			['project_fm',        'User\nfm',        'int',       False,   {'hidden': True, 'columnGroup': 'Auditing'}],
 		]
 
 		for col in self._columns_config:
-			if col[-1] in (True, False):
-				col[-1] = {'hidden': col[-1]}
-			if col[2] != 'bool' and not col[-1].get('cellDelegateClass'):
-				col[-1]['cellDelegateClass'] = SkatteFunnyDelegate
+			if isinstance(col, list):
+				code, name, dtype, editable, config = col
+				if config in (True, False):
+					config = col[-1] = {'hidden': col[-1]}
+				if dtype != 'bool' and not col[-1].get('cellDelegateClass'):
+					col[-1]['cellDelegateClass'] = SkatteFunnyDelegate
+				if (dtype=='str' and 'dataSetter' not in config
+					and code not in ('source', 'skatteactivity', 'comment', 'skattecomment')):
+					config['dataSetter'] = self.dataSetter_capitalize
 
 		self.args = {
 		    'gridConfig': gridConfig or {},
 		    'no_grouping': [],
-		    'defaultColumnWidths': {'ac_label': 204,
-									'code': 72,
+		    'defaultColumnWidths': {'ac_label': 215,
+									'hrs_label': 215,
+									'ac_name': 215,
+									'hrs_name': 215,
+									'ac_number': 58,
+									'ac_category': 51,
+									'ac_number': 58,
+									'code': 407,
 									'comment': 654,
-									'created_at': 86,
+									'created_at': 80,
+									'created_by_str': 59,
 									'date': 65,
-									'day': 20,
-									'fm': 38,
-									'hours': 38,
-									'month': 25,
-									'project': 116,
-									'skatteactivity': 147,
-									'skattecomment': 10,
-									'source': 37,
-									'username': 49},
+									'day': 37,
+									'fm': 44,
+									'hours': 46,
+									'ignore': 37,
+									'key': 52,
+									'month': 37,
+									'projectname': 177,
+									'skatteactivity': 158,
+									'skattecomment': 99,
+									'skattefunny': 42,
+									'skattehours': 46,
+									'source': 25,
+									'tt': 41,
+									'updated_at': 60,
+									'updated_by_str': 61,
+									'username': 70},
 		    'columns_hide': {},
 		    'tooltips': {}
 		}
 		self.do_that_thing()
-
-##	def setSkatteHours(self, widget, rowData, value):
-##		if not rowData['skattefunny']:
-##			set
 
 	def dataSetter_activity(self, x, xx, colConfigX, rowDataX):
 		value = rowDataX['skatteactivity']
@@ -86,11 +119,23 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 
 	def dataSetter_source(self, x, xx, colConfigX, rowDataX):
 		what = 'tt' if rowDataX['tt'] else 'qr'
-		return {'value': what, 'display': what}
+		return {
+			'value': what,
+			'display': '',
+			'group': 'Tripletex' if what=='tt' else 'Qore',
+			'pixmap': TT_ICON if what=='tt' else FM_ICON
+		}
 
 	def dataSetter_user(self, x, xx, colConfigX, rowDataX):
 		user = rowDataX['username']
-		return {'value': user, 'display': user.split(' ')[0]}
+		return {'value': user, 'display': (user or '').split(' ')[0]}
+
+	def dataSetter_month(self, x, xx, colConfigX, rowDataX):
+		return {
+			'value': rowDataX['month'],
+			'group': rowDataX['date'].strftime('%m'),
+			'display': rowDataX['date'].strftime('%b')
+		}
 
 	def dataSetter_date(self, x, xx, colConfigX, rowDataX):
 		value = date(rowDataX['year'], rowDataX['month'], rowDataX['day'])
@@ -99,9 +144,10 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 
 		return {
 			'value': value,
+			'display': '',
 			'display': datestr,
 			'cellData-hello':   '1ee',
-			'group': date.strftime(value, '%m'),
+			'group': date.strftime(value, '%A, %b %d'),
 			'groupSort': value, # this not working - shows month number not string
 			'sort': date.strftime(value, '%Y-%m-%d')
 		}
@@ -110,8 +156,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		value = rowDataX[colConfigX.code] or ''
 		return {
 			'value': value,
-			'display': value.capitalize()
+			'display': value.capitalize() if isinstance(value, basestring) else 'KRISEPIKK'
 		}
+
 
 class SkatteFunnyDelegate(qgrid_delegates.BaseDelegate):
 	def __init__(self, *args, **kwargs):
@@ -167,6 +214,7 @@ class ActivityDelegate(qgrid_delegates.BaseDelegate):
 			                 Qt.AlignLeft | Qt.AlignTop,
 			                 cellDataX['display'])
 
+
 def activityMenuFactory(view):
 	values = []
 	for key, display, _ in conf.NAMES:
@@ -187,3 +235,56 @@ def activityMenuFactory(view):
 									   data = values)
 	return menu
 
+
+
+
+##from qshot import api
+##class ProjectColumn(qgrid_columns.Column):
+##	# based on TaskProjectColumn
+##	_projectIcons = {}
+##	_projectIcons_notScaled = {}
+##	_iconScale = 14
+##	_iconScaleBig = 18
+##
+##	def __init__(self, *args, **kwargs):
+##		self._defaults = {
+##			'datatype': '  str',
+##			'name':        'projectname',
+##			'nicename':    'Project',
+##			'copyable':    True,
+##			'cellDelegateClass': icon_columns.IconTextDelegate_scaleIcon
+##		}
+##		super(ProjectColumn, self).__init__(*args, **kwargs)
+##
+##	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
+##		projectname = rowDataX['projectname']
+##		if rowDataX['project_id']:
+##			if projectname not in self._projectIcons:
+##				if projectname:
+##					icon = api.project.get_project_icon({'code': projectname,
+##														 'id': rowDataX['project_id']})
+##				else:
+##					icon = None
+##					projectname = ''
+##
+##				if icon:
+##					icon = icon.QPixmap
+##					self._projectIcons_notScaled[projectname] \
+##						= icon.scaled(self._iconScaleBig, self._iconScaleBig,
+##									  Qt.IgnoreAspectRatio,Qt.SmoothTransformation)
+##
+##					self._projectIcons[projectname] \
+##						= icon.scaled(self._iconScale, self._iconScale,
+##									  Qt.IgnoreAspectRatio,Qt.SmoothTransformation)
+##				else:
+##					self._projectIcons[projectname] = None
+##					self._projectIcons_notScaled[projectname] = None
+##
+##		entry = {'value':   projectname,
+##				 'display': projectname.capitalize().replace('_',' '),
+##				 'group':   projectname,
+##				 'sort':    projectname,
+##				 'pixmap':  self._projectIcons.get(projectname),
+##				 'pixmap_big':  self._projectIcons_notScaled.get(projectname),
+##				 'hello':   'e0ejf0e'}
+##		return entry

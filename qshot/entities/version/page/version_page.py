@@ -43,7 +43,7 @@ class Page(entity_page.EntityPage, qshot.gui.pages.playback.PlaybackMixin):
 			# for reference purposes. Just some dirty sys.path hacking
 			if not self._renderPageDialog or 1:
 				from qshot.gui.pages import get_page_module
-				render_page = get_page_module.get_page_module('Render', 'xx', 'page')
+				render_page = get_page_module('Render', 'xx', 'page')
 
 				self._renderPageDialog = \
 				    render_page.VersionRendersDialog(self.widget, self.app18, self.project)

@@ -47,6 +47,9 @@ class TabConfig(splitTabManager.SplitTabManager):
 		if pageType == 'Slate':
 			self._addSlateStuff()
 
+		if self._pageType=='Skattefunn':
+			TABS.append(['GitLog', self._addGitLogTab])
+
 		if pageType=='Sequence':
 			TABS.append([TABNAMES.shotsLinkedToSeq,
 			             {'class': panels.LinkedShotsTab,
@@ -99,6 +102,17 @@ class TabConfig(splitTabManager.SplitTabManager):
 		                             'title': 'QLoad',
 		                             'icon': qicons.qshot.load4_grey.QIcon,
 		                             'trf_hello': '23e2'}])
+
+	# SidebarRight tabs
+	def _addGitLogTab(self):
+		tabs = self.tabs['bottom']
+		tabs.append(['GitLogTab',
+		             {'class': qshot.gui.pages.tabs.tabpanels.GitLogTab,
+		              'trf_pageType': 'GitLog',
+		              'code': 'GitLogTab',
+		              'title': 'Git Log',
+		              'icon': ima.icon2('fa.github'),
+		              'trf_hello': '1e2e2ew1'}])
 
 	def _addLinkedAssetSeqShot(self):
 		TABS = self.tabs['bottom']

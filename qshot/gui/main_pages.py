@@ -27,7 +27,7 @@ class PageManager(QtGui.QWidget):
 	    'standalone_pages': ('Help', 'Project', 'MyTasks', 'Tasks', 'ColumnSchema',
 	                         'User', 'Note', 'Ticket', 'Candidate', 'Computer',
 	                         'SmUnitSetup', 'SmLightSetup', 'TaskWork', 'Work',
-	                         'Qa_activities', 'Qa_hours', 'Skattefunn'),
+	                         'Qa_activities', 'Qa_hours'),
 	    #'Help': None,
 	    #'Project': None,
 	    #'MyTasks': None,
@@ -286,7 +286,11 @@ class PageManager(QtGui.QWidget):
 		if previous_page:
 			previous_page_project = getattr(previous_page, 'projectname', None)
 			if previous_pagetype=='Help':
-				self.window().gui._updateProjectButton(project)
+				try:
+					self.window().gui._updateProjectButton(project)
+				except:
+					# fails in Nuke
+					pass
 			# dont try to load page if it is already selected
 			if previous_pagetype=='Task' and page_type=='MyTasks':# blahhrgggh - probably redundant
 				##self._log.debug('same page 0')

@@ -166,6 +166,10 @@ def normalize_hours_NEW(filters=None, qshot_activities=False, filter_days=False,
 	"""
 	# This is probably possible to do much more efficently in Pandas.
 	# but trying to remember the syntax gives me nose bleeds
+	def killme(x, y):
+		# Arntzen Party
+		return y
+		return x + ': ' + y
 
 	tm = time.time()
 	fm_hours = get_hours(filters, qshot_activities=qshot_activities, use_test_db=use_test_db)
@@ -198,16 +202,30 @@ def normalize_hours_NEW(filters=None, qshot_activities=False, filter_days=False,
 					'hours':             hours,
 					'comment':           comment,
 					'status':            'inserted',
-					'fm_activity_id':    row['sheet_activity_id'],
-				    'fm_activity_number':row['activity']['number'],
-					'fm_activity_name':  row['activity']['name']  or row['activity_label'],
-					'fm_activity_label': row['activity']['label'] or row['activity_label'],
+					# .........................................................
+					# Arntzen Party:
+				    # Activity_name er navnet fra NFI malen f.eks SET MODEL. Label er stort
+				    # sett det samme, men kan være døpt om av linje til noe annet fornuftig
+				    # hvis vi vil spesifisere.
+				    #
+				    # Det er label som syns i menyer i Qore. Det kan f.eks være Plakat til
+				    # trykk På den måten kan vi ha flere SET MODEL aktiviteter, og holde
+				    # kontroll på ulike oppgaver vi gir artistene
+				    'hrs_activity_name':  killme('hrs_name', row['activity_name']),
+				    'fm_activity_name':   killme('ac_name', row['activity']['name']),		   #  or row['activity_label']),
+
+					'hrs_activity_label': killme('hr_label', row['activity_label']),
+					'fm_activity_label':  killme('ac_label', row['activity']['label']),		# or row['activity_label']),
+					# .........................................................
+
+					'fm_activity_id':	 row['sheet_activity_id'],
+					'fm_activity_number':row['activity']['number'],
 					'fm_category_label': row['activity']['category_label'],
-				    'fm_activity_ended': row['activity']['ended_task'] in (1, True),
-					'fm_project_id':     row['project_id'],
-					'fm_employee_id':    row['sheet_employee_id'],
+					'fm_activity_ended': row['activity']['ended_task'] in (1, True),
+					'fm_project_id':	 row['project_id'],
+					'fm_employee_id':	 row['sheet_employee_id'],
 					'fm_project_name':   row['project_name'],
-					'fm_username':       row['employee']['nickname'],
+					'fm_username':	     row['employee']['nickname'],
 					'user_id':           row['qshot_user'].get('id')
 				}
 				data['key'] = (int(row['id']), d)
@@ -269,10 +287,16 @@ def normalize_hours_NEW(filters=None, qshot_activities=False, filter_days=False,
 					'hours':             0,
 					'comment':           '',
 					'status':            'placeholder',
+
+					'hrs_activity_name': killme('*hrs_name', row['activity_name']),
+					'fm_activity_name':  killme('*ac_name', row['activity']['name']),#  or row['activity_label']),
+
+					'hrs_activity_label': killme('*hr_label', row['activity_label']),
+					'fm_activity_label':  killme('*ac_label', row['activity']['label']),# or row['activity_label']),
+
+
 					'fm_activity_id':    row['sheet_activity_id'],
 					'fm_activity_number':row['activity']['number'],
-					'fm_activity_name':  row['activity']['name']  or row['activity_label'],
-					'fm_activity_label': row['activity']['label'] or row['activity_label'],
 					'fm_activity_ended': row['activity']['ended_task'] in (1, True),
 					'fm_category_label': row['activity']['category_label'],
 					'fm_project_id':     row['project_id'],

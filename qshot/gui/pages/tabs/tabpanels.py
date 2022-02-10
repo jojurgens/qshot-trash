@@ -277,6 +277,37 @@ class LinkedVersionsTab(PagePanel):
 			super(LinkedVersionsTab, self).loadPanel(parentPageData, secretArg)
 
 
+
+class GitLogTab(LinkedVersionsTab):
+	__debug = loggers.getLogger(__name__+'.GitLogTab').debug
+
+	def buildPanel(self):
+		super(LinkedVersionsTab, self).buildPanel()
+		self.content.GUI.toolBar.toolbarFiltersChanged\
+			                                   .connect(self.onToolbarFiltersChanged)
+
+	def onToolbarFiltersChanged(self):
+		parentPageSelected = self.parentSelectedEntities()
+		if parentPageSelected:
+			self.loadPanel(parentPageSelected, secretArg='strutsetryne')
+
+	def loadPanel(self, parentPageData, secretArg=''):
+		date = parentPageData[0]['date']
+		filters = [['date', 'startswith', date]]
+
+		for what in ('author', 'repo'):
+			slected = getattr(self.content.GUI.toolBar, what+'Combo').getCheckedData()
+			if len(slected)==1:
+				filters.append([what, 'is', slected[0]['code']])
+			elif len(slected) > 1:
+				filters.append([what, 'is', [x['code'] for x in slected]])
+
+		data = api._gui_find('GitLog', filters)
+		if data:
+			self.content.pageGrid.LOADER.fillGrid(data, caller='GitLogTab.loadPanel')
+		else:
+			self.content._clearPage()
+
 class LinkedTasksTab(PagePanel):
 	_log = loggers.getLogger(__name__+'.LinkedTasks')
 

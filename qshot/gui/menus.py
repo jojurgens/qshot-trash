@@ -608,7 +608,7 @@ if 'dev' in __file__:
 		pass
 else:
 	# Use silly old one in production
-	class ViewContextMenu(ViewContextMenu2020):
+	class ViewContextMenu(_ViewContextMenu2020):
 		pass
 
 

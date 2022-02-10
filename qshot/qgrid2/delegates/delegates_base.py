@@ -418,7 +418,7 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 		"""Paint unicode text into the cell. Usually called by ``paint()``."""
 		if marginRight: qshot.RAISE_HELL('marginRight')
 		if marginLeft: qshot.RAISE_HELL('marginLeft')
-		if horizontalAlign: qshot.RAISE_HELL('horizontalAlign')
+		#if horizontalAlign: qshot.RAISE_HELL('horizontalAlign') - ProgressBarDelegate uses this
 		if verticalAlign!=Qt.AlignTop:
 			qshot.RAISE_HELL('verticalAlign')
 		if TIMING:
@@ -791,7 +791,7 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 					for col, sumValue in groupColSummary.items():
 						colNum = view.CONTROLLER.COLUMNS.getColNum(col, errors='ignore')
 						if colNum is not None:
-							rect = QtCore.QRect(header.sectionViewportPosition(colNum)-26, 5,
+							rect = QtCore.QRect(header.sectionViewportPosition(colNum)-30, 5,
 								                header.sectionSize(colNum), 20)
 
 							pen = QtGui.QPen(QtGui.QColor('lightblue')) # light if light theme

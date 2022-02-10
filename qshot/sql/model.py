@@ -2271,14 +2271,17 @@ del i, column
 
 
 
-
-
 class Skattefunn(Base, DeclarativeBase):
 	__tablename__ = 'Skattefunn'
 
 	id            = sq.Column(sq.Integer, primary_key=True)
-	project       = sq.Column(sq.Unicode(128))
+	projectname   = sq.Column(sq.Unicode(128))
+	ac_id         = sq.Column(sq.Integer)
+	ac_category   = sq.Column(sq.Unicode(235))
+	ac_name       = sq.Column(sq.Unicode(235))
+	hrs_name      = sq.Column(sq.Unicode(235))
 	ac_label      = sq.Column(sq.Unicode(235))
+	hrs_label      = sq.Column(sq.Unicode(235))
 	ac_number     = sq.Column(sq.Integer)
 	comment       = sq.Column(sq.Unicode(1234))
 	username      = sq.Column(sq.Unicode(128))
@@ -2296,6 +2299,24 @@ class Skattefunn(Base, DeclarativeBase):
 	skattefunny   = sq.Column(sq.Boolean, default=False)
 	skatteactivity= sq.Column(sq.String(128), default='')
 	skattecomment = sq.Column(sq.Unicode(1234), default=u'')
+	user_id       = sq.Column(sq.Integer)
+	user_fm       = sq.Column(sq.Integer)
+	project_id    = sq.Column(sq.Integer)
+	project_id    = sq.Column(sq.Integer)
+	project_fm    = sq.Column(sq.Integer)
+	sourcedata    = sq.Column(sq.Text)
+
+
+class GitLog(Base, DeclarativeBase):
+	__tablename__ = 'GitLog'
+	id          = sq.Column(sq.Integer, primary_key=True, info={'no_events': True})
+	repo        = sq.Column(sq.String(16))
+	code        = sq.Column(sq.String(256))
+	retired	    = sq.Column(sq.Boolean, default=0)
+	sha         = sq.Column(sq.String(256))
+	author      = sq.Column(sq.String(64))
+	date        = sq.Column(sq.DateTime)
+	message     = sq.Column(sq.VARCHAR(2222))
 
 
 # *****************************************************************************

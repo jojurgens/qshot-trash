@@ -6,6 +6,7 @@ from qshot.qt import QtGui
 import qshot.config
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
+import qshot.qt.spyder.icon_manager as ima
 CUSTOM_PAGE_DIR = os.path.dirname(__file__)
 
 
@@ -15,6 +16,9 @@ class CustomPagesMenu(QtGui.QMenu):
 		super(CustomPagesMenu, self).__init__(parent)
 
 		self._header = header
+		qth.makeAction(self, '    Skattefunn',
+	        lambda: self._setPageHack('Skattefunn', None),
+	        qicons.icons.heart.QIcon)
 
 		if qshot.USERNAME in qshot.config._GDPR:
 			qth.makeAction(self, '    Skattefunn',
@@ -34,6 +38,9 @@ class CustomPagesMenu(QtGui.QMenu):
 			qth.makeAction(self, '    Qore Activities',
 				lambda: self._setPageHack('Qa_activities', None),
 				qicons.logos.filemaker.QIcon)
+		qth.makeAction(self, '    Git Log',
+	        lambda: self._setPageHack('GitLog', None),
+	        ima.icon2('github'))
 		self.addSeparator()
 
 		#qth.makeAction(self, 'KMB Unit Setup',
@@ -55,6 +62,7 @@ class CustomPagesMenu(QtGui.QMenu):
 		qth.makeAction(self, 'Qvisten Assets',
 				       lambda: self._setPageHack('Asset',
 										qshot.config.default_projects['qvisten_assets']))
+
 
 
 		##qth.makeAction(self, 'Api Documentation',

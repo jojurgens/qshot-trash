@@ -135,15 +135,16 @@ def cycleAllPages(window):
 	#for i, tab in enumerate(page.sub_tabs.tabs):
 	#	page.sub_tabs.setCurrentIndex(i)
 
-	window.setProject(CONFIG.default_projects['big_buck_bunny'])
+	window.setProject(CONFIG.default_projects['kardemommeby'])
 	QTest.mouseClick(window.gui.pageLink_Overview, Qt.LeftButton)
 	testAsset()
 	setPage('Sequence')
+	setPage('Slate')
 	setPage('Shot')
-	#setPage('Take')
+	setPage('Take')
 	setPage('Version')
 	setPage(qshot.constants.GALLERY)
-	setPage('Movie')
+	setPage('Playlist')
 
 def clickXlistWidgetTest(widget, visibleOnly=True, clicks=666):
 	from random import randint

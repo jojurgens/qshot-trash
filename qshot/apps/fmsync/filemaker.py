@@ -12,11 +12,6 @@ if TEST_DATABASE:
 	print('FILEMAKER TEST_DATABASE')
 
 
-"""
-2021-06-21 21:54
-FM: Found 3 row in 60.91 seconds with query "SELECT * FROM Qa_activities WHERE qs_step IS NOT NULL AND qs_step != '' AND project_id=138 AND qs_entity_type='Sequence' AND qs_entity_type='Sequence' AND ended_task=0"
-++ lots more hangs until 21:57
-"""
 
 # Shows all qa_hours, with names merged in from qa_employees_safe and qa_activities
 FM_HOURS_QUERY = """
@@ -220,31 +215,30 @@ def get_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None,
 		fmhours2.append(fh2)
 	return fmhours2
 
-
 def normalize_hours(filters=None, qshot_activities=False, filter_days=False,
 					use_test_db=False, show_all_activities=True,
                     add_missing_days=False):
 	args = locals().copy()
-	args.pop('add_missing_days')
+	#args.pop('add_missing_days')
 
-	NEW = normalize_hours_NEW(add_missing_days=True, **args)
-
-	# New spaghetti that helps us untangle old spaghetti...
-	# Get results using old method
-	import qshot.apps.fmsync.filemaker_old  as old
-	OLD = old.normalize_hours(**args)
-
-	if OLD != NEW:
-		from qshot.lib.qdebug.helpers import compare_dicts
-		for i, old_result in enumerate(OLD):
-			new_result = NEW[i]
-			if old_result != new_result:
-				compare_dicts(old_result, new_result, prefix = '[%i]' % i)
-				compare_dicts(new_result, old_result, prefix = '[%i]' % i)
-
-	if not add_missing_days:
-		# Do it again or real
-		NEW = normalize_hours_NEW(add_missing_days=False, **args)
+	#NEW = normalize_hours_NEW(add_missing_days=True, **args)
+    #
+	## New spaghetti that helps us untangle old spaghetti...
+	## Get results using old method
+	#import qshot.apps.fmsync.filemaker_old  as old
+	#OLD = old.normalize_hours(**args)
+    #
+	#if OLD != NEW:
+	#	from qshot.lib.qdebug.helpers import compare_dicts
+	#	for i, old_result in enumerate(OLD):
+	#		new_result = NEW[i]
+	#		if old_result != new_result:
+	#			compare_dicts(old_result, new_result, prefix = '[%i]' % i)
+	#			compare_dicts(new_result, old_result, prefix = '[%i]' % i)
+    #
+	#if not add_missing_days:
+	#	# Do it again or real
+	NEW = normalize_hours_NEW(**args)
 	return NEW
 
 
@@ -257,6 +251,10 @@ def normalize_hours_NEW(filters=None, qshot_activities=False, filter_days=False,
 
 	``filters`` should be a Qshot filter list or condition dict.
 	"""
+	def killme(x, y):
+		# Arntzen Party
+		return y
+		return x + ': ' + y
 	tm = time.time()
 	fm_hours = get_hours(filters, qshot_activities=qshot_activities, use_test_db=use_test_db)
 
@@ -285,13 +283,28 @@ def normalize_hours_NEW(filters=None, qshot_activities=False, filter_days=False,
 					'year':              row['sheet_year'],
 					'month':             row['sheet_month'],
 					'day':               d,
-					'hours':             hours,
-					'comment':           comment,
-					'status':            'inserted',
-					'fm_activity_id':    row['sheet_activity_id'],
+				    'hours':             hours,
+				    'comment':           comment,
+				    'status':            'inserted',
+
+				    # .........................................................
+				    # Arntzen Party:
+				    # Activity_name er navnet fra NFI malen f.eks SET MODEL. Label er stort
+				    # sett det samme, men kan være døpt om av linje til noe annet fornuftig
+				    # hvis vi vil spesifisere.
+				    #
+				    # Det er label som syns i menyer i Qore. Det kan f.eks være Plakat til
+				    # trykk På den måten kan vi ha flere SET MODEL aktiviteter, og holde
+				    # kontroll på ulike oppgaver vi gir artistene
+				    'hrs_activity_name': killme('hrs_name', row['activity_name']),
+				    'fm_activity_name':  killme('ac_name', row['activity']['name']),           #  or row['activity_label']),
+
+				    'hrs_activity_label': killme('hr_label', row['activity_label']),
+				    'fm_activity_label':  killme('ac_label', row['activity']['label']),        # or row['activity_label']),
+				    # .........................................................
+
+				    'fm_activity_id':    row['sheet_activity_id'],
 				    'fm_activity_number':row['activity']['number'],
-					'fm_activity_name':  row['activity']['name']  or row['activity_label'],
-					'fm_activity_label': row['activity']['label'] or row['activity_label'],
 					'fm_category_label': row['activity']['category_label'],
 				    'fm_activity_ended': row['activity']['ended_task'] in (1, True),
 					'fm_project_id':     row['project_id'],
@@ -305,10 +318,8 @@ def normalize_hours_NEW(filters=None, qshot_activities=False, filter_days=False,
 		flattened.extend(row_entries)
 
 	if add_missing_days:
-	##	print(u'{month}-{day}: {fm_username} - {fm_project_name}/{fm_activity_label}'
-	##	      u' -- {hours}h   {comment}'.format(**row))
-	# Cheap shithack to show ALL activities in QClock gui - not just those for current day
-	# This part desperately needs a gigarefactor
+		# Some kind of ugly QClock hack. Don't remember exactly
+		# I think the above gets us hours for one specific day
 		#  {'conditions': [['sheet_day_26', 'is_not', (None, 0)],
 		#                  ['sheet_day_26_text', 'is_not',  (None, '')]]
 		#   'operator': 'any'
@@ -359,10 +370,16 @@ def normalize_hours_NEW(filters=None, qshot_activities=False, filter_days=False,
 					'hours':             0,
 					'comment':           '',
 					'status':            'placeholder',
+
+					'hrs_activity_name': killme('*hrs_name', row['activity_name']),
+					'fm_activity_name':  killme('*ac_name', row['activity']['name']),#  or row['activity_label']),
+
+					'hrs_activity_label': killme('*hr_label', row['activity_label']),
+					'fm_activity_label':  killme('*ac_label', row['activity']['label']),# or row['activity_label']),
+
+
 					'fm_activity_id':    row['sheet_activity_id'],
 					'fm_activity_number':row['activity']['number'],
-					'fm_activity_name':  row['activity']['name']  or row['activity_label'],
-					'fm_activity_label': row['activity']['label'] or row['activity_label'],
 					'fm_activity_ended': row['activity']['ended_task'] in (1, True),
 					'fm_category_label': row['activity']['category_label'],
 					'fm_project_id':     row['project_id'],
@@ -453,4 +470,4 @@ def get_activities(project_id=None, qshot_activities=None, entity_type='',
 														ac['project_id'],
 														ac['step_obj'].weight])
 	return activities
-"""'''
+'''

@@ -98,7 +98,7 @@ def _normpath(path):
 	# todo: UNC paths
 	if not path:
 		return path
-	path = str(os.path.normpath(path))
+	path = unicode(os.path.normpath(path))
 	if path=='.':
 		path = ''
 	path = path.replace('\\','/')

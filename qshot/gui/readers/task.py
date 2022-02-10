@@ -268,8 +268,25 @@ def fetch_linked_tasks(link_type,
 				key = (sequence_id, t['step'])
 				task_timelogs = taskworks.get(key, [])
 
-			###t.update(_merge_qore_triptex_hours(t, task_timelogs)) __THIS_MAY_BE_BROKEN_merge_qore_triptex_hours
-			t.update(_merge_taskwork_data(t, task_timelogs))
+			merge_hours = _merge_qore_triptex_hours(t, task_timelogs)
+			t.update(merge_hours)
+		else:
+			# 2020-02
+			# This is an older task with Tripletex days only
+			# Add columns excpected by TaskSummary delegate
+			whored, remaining = t['worked'] or 0, t['remaining'] or 0
+			ugly_merge_placeholder = {
+			    'timelogs':     [],
+			    'worked1_hours':      whored * 7.5,
+			    'worked2_hours':      whored * 7.5,
+			    'worked1_days':       whored,
+			    'worked2_days':       whored,
+			    'worked_total_hours': whored * 7.5,
+			    'worked_total_days':  whored,
+			    'remain_total_hours': remaining * 7.5,
+			    'remain_total_days':  remaining
+			}
+			t.update(ugly_merge_placeholder)
 
 		#tasks_by_entity.setdefault(parent_entity['id'], [])
 		tasks_by_entity[parent_entity['id']].append(t)
@@ -351,7 +368,49 @@ def _get_seqshot_taskworks(tasks):
 		taskworks[key].append(tl)
 	return shots_seqs, taskworks
 
+
+
+
+def _merge_qore_triptex_hours_on_linked_tasks(t, task_timelogs):
+	"""
+	This code is a bucket of evil, due to the change from Tripletex to Qore
+	for logging hours in 2021. We need to display data from Tripletex on
+	older projects, from Triplete AND Qore on Kardemommeby, and then from
+	Qore only on newer projects.
+	"""
+	worked1 = (t['worked'] or 0) * HRS_PER_DAY
+	if 1:#task_timelogs:
+		worked2 = sum([(tw['hours'] or 0) for tw in task_timelogs])
+		remain2_days = (t['bid_days'] or 0) + (t['days_adjust'] or 0) - ((worked1 + worked2) / 7.5)
+		values = {
+			'timelogs':     task_timelogs,
+			'worked1_hours': worked1,
+			'worked2_hours': worked2,
+			'worked1_days': worked1 / HRS_PER_DAY,
+			'worked2_days': worked2 / HRS_PER_DAY,
+			'worked_total_hours': worked1 + worked2,
+			'worked_total_days': (worked1 + worked2) / HRS_PER_DAY5,
+			'remain_total_hours': remain2_days * HRS_PER_DAY,
+			'remain_total_days': remain2_days}
+	##else:
+	##	worked2 = worked1
+	##	remain2_days = (t['remaining'] or 0)# / 7.5
+	##	values = {
+	##		'timelogs':     task_timelogs,
+	##		'worked1_hours': worked1,
+	##		'worked2_hours': worked2,
+	##		'worked1_days': worked1 / 7.5,
+	##		'worked2_days': worked2 / 7.5,
+	##		'worked_total_hours': worked1 + worked2,
+	##		'worked_total_days': (worked1 + worked2) / 7.5,
+	##		'remain_total_hours': remain2_days * 7.5,
+	##		'remain_total_days': remain2_days}
+	return values
+#_merge_taskwork_data = _merge_qore_triptex_hours_on_linked_tasks
+
 def _merge_taskwork_data(t, task_timelogs):
+	# dev version, master version above is newer (I think)
+	qshot.RAISE_HELL('_merge_taskwork_data')
 	worked1 = (t['worked'] or 0) * HRS_PER_DAY
 	if 1:#task_timelogs:
 		worked2 = sum([(tw['hours'] or 0) for tw in task_timelogs])
@@ -422,6 +481,7 @@ def _fetch_more_taskdata(task_id):
 	return api.execute_query(query)[0]
 
 def _extract_taskwork_metadata(row, inject=True):
+	qshot.RAISE_HELL('hey yous')
 	import json
 	data = {'asset_id': None, 'asset_type': None, 'task_status': None}
 	if row['_metadata']:
