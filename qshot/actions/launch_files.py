@@ -34,6 +34,39 @@ def qstart_command(app, projectname, filepath, parent=None, show_popup=True):
 def mayascene(projectname, filepath, parent=None):
 	qstart_command('maya', projectname, filepath)
 
+def asset_usd(step, asset, parent=None):
+	"""
+	model, rig
+	{projectdir}/assets/{assettype}/{assetname}/{step}/{assetname}_{step}.usd
+
+	look
+	{projectdir}/assets/{assettype}/{assetname}/look/{variation}/{version}/{assetname}_standin.usd
+	"""
+	look_tpl = ('{project[path_root]}/asset/{type}/{code}/look/{variation}/'
+				'{version}/{code}_standin.usd')
+	model_rig_tpl = '{project[path_root]}/asset/{type}/{code}/{step}/{code}_{step}.usd'
+	path_tpl = look_tpl if step=='look' else model_rig_tpl
+
+	if step=='look':
+		variation = '__default'
+		# cheap hack
+		lookdir = path_tpl.split('{variation}')[0] + '/__default'
+		lookdir = Path(lookdir.format(**asset))
+		if lookdir.exists():
+			subdirs = [p.name for p in lookdir.dirs()]
+			versions = [x for x in subdirs if x.startswith('v')]
+			if versions:
+				version = versions[-1]
+			else:
+				version = 'UNKNOWN'
+		else:
+			version = 'UNKNOWN'
+	else:
+		variation = version = ''
+
+	path = path_tpl.format(step=step, version=version, variation=variation, **asset)
+	_launch_usdview(parent, asset, path)
+
 def cache_usd(what, entity, parent=None):
 	if entity['entity_type']=='Shot':
 		seqname = entity['seqname']
@@ -52,15 +85,16 @@ def cache_usd(what, entity, parent=None):
 											  what = what,
 											  layer = 'main',
 											  version = 'v001'))
-	if not os.path.exists(path):
-		path += 'a'
+	_launch_usdview(parent, entity, path)
+
+def _launch_usdview(parent, asset, path):
 	if os.path.exists(path):
-		cmd = 'qstart usdview %s -file %s' % (entity['project']['code'], path)
+		cmd = 'start qstart usdview %s -file %s' % (asset['project']['code'], path)
 		print(cmd)
 		process = subprocess.Popen(cmd, shell=True)
 
 		app = qshot.core.get_app_from_parent(parent)
-		app.gui.showPopupThing('Opening UsdView...', 1000, aboveMouse=True)
+		app.gui.showPopupThing('Opening %s' % parent, 2000, aboveMouse=True)
 	else:
 		QtGui.QMessageBox.warning(parent, 'Damn', 'Could not find file: %s' % path)
 

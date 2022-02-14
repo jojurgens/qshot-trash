@@ -1,25 +1,28 @@
 from qshot import loggers
-import qshot.qt.qthelpers as qth
-import qshot.icons2 as qicons
-import qshot.gui.menus
-import qshot.actions.playback
+from qshot.qt import qthelpers as qth
+from qshot import icons2 as qicons
+from qshot.gui import menus
+from qshot.actions import playback
+from qshot.actions import launch_files
 
 
-class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
+class ViewContextMenu(menus.ViewContextMenu):
 	_log = loggers.getLogger(__name__+'.ViewContextMenu')
 
 	def add_items(self):
 		self._log.debug('')
-		qth.makeAction(self, 'Open Asset Folder', self._openDirCommand,
+		qth.makeAction(self, 'Open Asset Folder',
+					   lambda x: self.signal_command.emit('open_dir_2018', {}),
 		               icon = qicons.actions.nounproject_folder_open)
+		self.addSeparator()
 
-		qth.makeAction(self, 'Play All Shots',
-					   lambda *x: qshot.actions.playback.play_asset_shots(self.parentPage, self.selectedEntities()[0]),
+		for step in ('model', 'look', 'rig'):
+			qth.makeAction(self, "Open %s Usd" % step.capitalize(),
+						   lambda x, st=step: launch_files.asset_usd(st, self.selectedEntities()[0], self),
+						   icon = qicons.logos.usd)
+		self.addSeparator()
+
+		qth.makeAction(self, 'Play All Shots with Asset',
+					   lambda *x: playback.play_asset_shots(self.parentPage, self.selectedEntities()[0]),
 		               icon = qicons.film.play_smallArrow_darktheme)
-
-	def _openDirCommand(self): # @open_dir_2018
-		# When emitting `signal_command`, it will be picked up by
-		# Page._command_delegator and passed on to App.
-		# ...but we bypass that and call App directly - for now, anyway
-		# No... we ought to pass along page, which gets a bit tricky pretty fast with subtabs and all
-		self.signal_command.emit('open_dir_2018', {})
+		self.addSeparator()
