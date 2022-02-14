@@ -341,9 +341,11 @@ class FMSyncBase:
 			if hasattr(record, "updated_by_str"):
 				record.updated_by_str = FM_SYNC_SIGNATURE
 			for k, v in diff_dict.items():
+				#if k=='primary_owner_name' and not record.comments:
 				if k!='primary_owner_name':
+					#record.comments = record.primary_owner_name
 					setattr(record, k, v)
-			record.add_to_session()
+			#record.add_to_session()
 			record.commit()
 		return record
 
