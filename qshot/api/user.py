@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function, absolute_import
+import sys
 
 __all__ = ['create_user', 'resolve_username']
 
@@ -12,7 +13,7 @@ from . _base import UniqueNameError
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
-def create_user(firstname, lastname, shortname, email,
+def create_user(firstname='', lastname='', shortname='', email='',
 				login='', code='', fm=None, active=True, assign_tasks=True,
 				assert_unique=True, commit=True, **kwargs):
 	"""
@@ -30,7 +31,7 @@ def create_user(firstname, lastname, shortname, email,
 	``kwargs`` - any additional values to set on user's database record. ::
 
 	   create_user('Bobby', 'Bang', shortname='bobby.b', email='bobby.bang@qvisten.no', fm=123)
-	   $ qshot create_user bobby bang bobby.b bobby.bang@qvisten.no --description "Junior animator and CEO" --fm 123
+	   $ qshot create_user --firstname bobby --lastname bang --email bobby.bang@qvisten.no --description "Junior animator and CEO" --fm 123
 
 	Here's a more or less complete list of what values may be added to the user record: ::
 
@@ -56,6 +57,9 @@ def create_user(firstname, lastname, shortname, email,
         ===================  ============   ===========================================
 
 	"""
+	## from qshot import wing
+	## wing()
+
 	User = _m.User
 	loggers.addStdoutHandler(LOG, format_template='create_user: %(message)s')
 	LOG.setLevel(loggers.DEBUG)
@@ -63,6 +67,7 @@ def create_user(firstname, lastname, shortname, email,
 	name = kwargs.pop('name', '')
 	if not name:
 		name = kwargs.pop('name', '%s %s' % (firstname, lastname))
+		name = ' '.join([x.capitalize() for x in name.split(' ')])
 		LOG.debug('Setting `name` to %s (firstname+lastname)' % name)
 
 	if not login:
@@ -75,7 +80,7 @@ def create_user(firstname, lastname, shortname, email,
 	if shortname:
 		shortname = shortname.capitalize()
 	else:
-		shortname = shortname.capitalize() + '.'+lastname[0].lower()
+		shortname = firstname.capitalize() + '.'+lastname[0].lower()
 		LOG.debug("Setting shortname to %s" % shortname)
 
 	if not code:
@@ -87,24 +92,31 @@ def create_user(firstname, lastname, shortname, email,
 		for colname in ('shortname', 'code', 'email', 'login', 'fm', 'name'):
 			col = getattr(User, colname)
 			value = locals()[colname]
-			if User.find(col==code):
-				raise UniqueNameError("A user with %s '%s' already exists" % (colname, code))
-
+			if value:
+				if User.find(col==value):
+					raise UniqueNameError("A user with %s '%s' already exists" % (colname, value))
+			
 	record = User(firstname=firstname, lastname=lastname,
 	              name=name, code=code, shortname=shortname,
 	              login=login, email=email, fm=fm,
 	              **kwargs)
-
+		
 	if commit:
-		record.add_to_session()
-		record.commit()
-		LOG.info('Created %s' % record)
-
-		# Clear various caches, so that the new user is included next time the cache is used
-		import qshot.entities.user.find as usrfind
-		usrfind.CachedQueries().clear()
+		_commit_user(record)
 	return record
 
+def _commit_user(record):
+	record.add_to_session()
+	record.commit()
+	LOG.info('Committed %s' % record)
+
+	# Clear various caches, so that the new user is included next time the cache is used
+	import qshot.entities.user.find as usrfind
+	import qshot.api.cache as cache
+	usrfind.CachedQueries().clear()
+	cache.GigaCache.clear('User')
+	
+	
 def create(*args, **kwargs):
 	qshot.RAISE_HELL('renamed function create')
 	return create_user(*args, **kwargs)

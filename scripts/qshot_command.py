@@ -1,7 +1,8 @@
 from __future__ import print_function
 import os, sys, time
 from os.path import dirname, normpath, join as joinpath
-print (123)
+##print('[qshot_command.py] sys.argv: ' + ' '.join(sys.argv))
+
 def _import_hacks():
 	here = os.path.dirname(__file__)
 	if '/' not in here.replace('\\', '/'):
@@ -14,11 +15,11 @@ def _import_hacks():
 	return  qshot_root
 
 _qshotpath = _import_hacks()
-print(_qshotpath)
 import qshot_deploy as qs
 
 def _hello(*x):
 	print('HELLO from '+ __file__)
+	print(u'ARGS: %s' % unicode(sys.argv[1:]))
 	print('sys.path:')
 	print('\t' + '\n\t'.join(sys.path))
 	
@@ -89,8 +90,24 @@ def snapshot_history(path=''):
 	path = path or sys.argv[2]
 	panel.standalone(path, splashscreen=splash[1])
 
+def args_to_string(script, args):
+	import string
+	_ASCII = list(string.ascii_letters + string.digits + '_.-/')
+	
+	cmd = [script]
+	for arg in args:
+		if arg and (arg.startswith('-') or all([x.isdigit() for x in arg])):
+			cmd.append(arg)
+		else:
+			if any([x not in _ASCII for x in arg]):
+				cmd.append('"%s"' % arg)
+			else:
+				cmd.append(arg)
+				
+	cmd = ' '.join(cmd)
+	return cmd
+
 def main():
-	print(sys.argv)
 	if sys.argv[1] == 'snapshot':
 		snapshot()
 		return
@@ -109,12 +126,11 @@ def main():
 		os.system("taskkill /im tortoisegitproc.exe /f")
 
 	elif arg in COMMANDS:
-		args = sys.argv[2:]
 		if callable(COMMANDS[arg]):
-			COMMANDS[arg](*args)
+			COMMANDS[arg](*sys.argv[2:])
 		else:
-			cmd = 'python %s %s' % (COMMANDS[arg], ' '.join(sys.argv[2:]))
-			print('execute command: ' + cmd)
+			cmd = 'python ' + args_to_string(COMMANDS[arg], sys.argv[2:])
+			print('\nExecuting command:\n%s\n' % cmd)
 			os.system(cmd)
 
 	else:
@@ -122,5 +138,6 @@ def main():
 
 if __name__=='__main__':
 	# python qshot_command.py hello
-	#submit_version -project kardemommeby -run_local
+	# python qshot_command.py submit_version -project kardemommeby -run_local
+	# python qshot_command.py create_user --firstname bobby --lastname bang --email "bobby.bang@qvisten.no" --description "Junior animator and CEO" --fm 123
 	main()

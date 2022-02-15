@@ -663,6 +663,15 @@ class GigaCache(object):
 			                  'time_query': round(time.time()-tm, 3)}
 		return cls._data[key]['data']
 
+	@classmethod
+	def clear(cls, entity_type):
+		if entity_type:
+			for key in cls._data.keys():
+				if key[0] == entity_type:
+					cls._data.pop(key)
+		else:
+			del cls._data[:]
+
 
 def _test1():
 	p = ProjectCache()
