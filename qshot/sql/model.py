@@ -1220,6 +1220,17 @@ class Reply(_b.EntityBase, DeclarativeBase):
 	written_by     = sq.Column(sq.String(10))
 	status         = sq.Column(sq.String(16))
 	content        = sq.Column(sq.String(4444))
+	mail_sent      = sq.Column(sq.Boolean)
+
+##	def __init__(self, *args, **kwargs):
+##		super(Reply, self).__init__(*args, **kwargs)
+##
+##	def commit(self, *args, **kwargs):
+##		super(Reply, self).commit(*args, **kwargs)
+##		if not self.mail_sent:
+##			import qshot.api.mail
+##			qshot.api.mail.send_mail_when_reply_added(self)
+
 sqh.setup_one_to_many(Note, Reply)
 
 # =============================================================================

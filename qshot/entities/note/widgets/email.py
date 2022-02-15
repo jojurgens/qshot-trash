@@ -26,6 +26,7 @@ class EmailForm(QtGui.QWidget):
 		from spinner_overlay import Overlay
 		self.overlay = Overlay(self)
 		self.overlay.hide()
+		self._restoreTimer = None
 
 	def resizeEvent(self, event):
 		self.overlay.resize(event.size())
@@ -76,46 +77,42 @@ class EmailForm(QtGui.QWidget):
 			return
 
 		self.setSendingMailState(True)
-		##recipients = [{'email':'jo@qvisten.no'},
-		##              {'email':'jojurgens@gmail.com'}]
 
 		args = {
 		    #'note_id': self.currentNoteId(),
 		    'recipients': recipients,
 		    'comment': self.ui.email_comment.text(),
 		    'qt_widget': self,
-		    'callback': lambda: self.setSendingMailState(False),
+		    'callback': lambda: self.setSendingMailState(state=False, confirm=True),
 		    'error_callback': self._onMailSendError
 		}
-		import qshot.api.mail as mail
-		##thread = mail.send_note_mail(**args)
-		##self.noteApp2018._threads.append(weakref.proxy(thread))
-
-		# @093 Signals to App experiment
 		self.sig2018_sendMail.emit(args)
+
 	def cancelMail(self):
 		self.setSendingMailState(False)
 
-	def setSendingMailState(self, state):
-##		self._restoreTimer = \
-##		    QtCore.QTimer.singleShot(10000, lambda: self.setSendingMailState(False))
-####		for widget in ('label_email_to', 'email_recipients', 'email_comment',
-####				       'button_send_mail'):
-####			getattr(self.ui, widget).setDisabled(state)
+	def setSendingMailState(self, state, confirm=False):
+		if self._restoreTimer:
+			self._restoreTimer.killTimer()
+			self._restoreTimer = None
 
 		if state:
 			self.overlay.show()
+			self._restoreTimer = QtCore.QTimer.singleShot(2000,
+										lambda: self.setSendingMailState(False))
 			#self.ui.spinnerWidget.show()
 			#self.ui.spinnerWidget.startAnimation()
 		else:
 			self.hide()
+			#self.ui.spinnerWidget.hide()
 			self.overlay.hide()
 			if hasattr(self.overlay, 'timer'):
 				self.overlay.killTimer(self.overlay.timer)
 			self.ui.email_comment.setText('')
 			self.ui.email_recipients.clear()
-			#self.ui.spinnerWidget.hide()
-			#self.ui.spinnerWidget.stopAnimation()
+		if confirm:
+			self.noteApp2018.gui.showPopupThing('Mail sent', timeout=1000,
+												parent=self.parent())
 
 	def _onMailSendError(self, error): # merge to notes
 		self.setSendingMailState(False)

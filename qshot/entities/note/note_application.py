@@ -423,6 +423,7 @@ class NoteApplication(qshot.core.Application):
 		note = self.context.current_note
 		import qshot.api.mail as mail
 		mailer = mail.send_note_mail(note, recipients,
+		                             qthread = qt_widget is not None,
 	                                 qt_widget = qt_widget,
 	                                 callback = callback,
 	                                 error_callback = error_callback,
