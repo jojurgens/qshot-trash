@@ -54,13 +54,19 @@ def APP_save(self,
 		_note_replies =  Note.replies
 		NOTE.commit()
 
+		# send reply mail
+		from qshot.api import mail
+		mail.send_reply_mail(reply, qthread=True,
+							 qt_widget=self._parent_widget)
+
 		if 'replies' not in NOTE.__dict__:
 			# 2017-03-09 strange new bug - suddenly replies are removed from
 			# note after it has been committed.
-			NOTE.replies
+			# No, wait. Is it stupid replace_session?
 			if 'replies' not in NOTE.__dict__:
 				qshot.RAISE_HELL('NOTE.replies')
 		SAVED_ENTITY = NOTE
+
 
 	elif action=='create note':
 		assert id is None

@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function, absolute_import
+import sys
 
 __all__ = ['create_user', 'resolve_username']
 
@@ -9,58 +10,117 @@ import qshot.sql.model as _m
 User = _m.User
 from . _base import UniqueNameError
 
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
 
-def create_user(firstname, lastname='', code='', shortname='', assert_unique=True, commit=True, **kwargs):
-	name = kwargs.pop('name', '%s %s' % (firstname, lastname))
-	U = User
+def create_user(firstname='', lastname='', shortname='', email='',
+				login='', code='', fm=None, active=True, assign_tasks=True,
+				assert_unique=True, commit=True, **kwargs):
+	"""
+	Create a user in database.
+
+	``shortname`` is what will be displayed in Qshot gui. Usually this is
+	first name, or first name and first letter of surname - eg Mickey.m.
+	This must be lowercase and ASCII characters only
+
+	``login`` - the user's computer name. This is usually the same as the
+	name part of the email address, so passing ``email`` is usually enough.
+
+	``fm`` - The user's id in FileMaker (Qvisten only).
+
+	``kwargs`` - any additional values to set on user's database record. ::
+
+	   create_user('Bobby', 'Bang', shortname='bobby.b', email='bobby.bang@qvisten.no', fm=123)
+	   $ qshot create_user --firstname bobby --lastname bang --email bobby.bang@qvisten.no --description "Junior animator and CEO" --fm 123
+
+	Here's a more or less complete list of what values may be added to the user record: ::
+
+
+        ===================  ============   ===========================================
+        name                 type           Description
+        ===================  ============   ===========================================
+        **active**           *Boolean*      User is currently working
+        **assign_tasks**     *Boolean*      Show user name in task menus
+        **code**             *String*       Internal
+        **email**            *String*       User's work email
+        **email_private**    *String*       User's private email. This may be deprecated because of GDPR
+        **firstname**        *String*
+        **fm**               *Integer*      Qvisten only. The user's id in FileMaker
+        **info**             *String*       Usually the user's job title
+        **lastname**         *Unicode*
+        **location**         *String*       Oslo, external, Kristiansand, etc
+        **login**            *String*       Computer user name. This is what is used to automatically log in the user in Qshot gui
+        **long_gone**        *Boolean*      User hasn't worked for Qvisten in a long while. Will be hidden in gui by default
+        **name**             *Unicode*
+        **phone**            *String*
+        **shortname**        *Unicode*
+        ===================  ============   ===========================================
+
+	"""
+	## from qshot import wing
+	## wing()
+
+	User = _m.User
+	loggers.addStdoutHandler(LOG, format_template='create_user: %(message)s')
+	LOG.setLevel(loggers.DEBUG)
+
+	name = kwargs.pop('name', '')
+	if not name:
+		name = kwargs.pop('name', '%s %s' % (firstname, lastname))
+		name = ' '.join([x.capitalize() for x in name.split(' ')])
+		LOG.debug('Setting `name` to %s (firstname+lastname)' % name)
+
+	if not login:
+		if email:
+			login = email.split('@')[0]
+			LOG.debug('Setting `login` to same as `email` - %s' % login)
+		else:
+			raise qshot.ArgumentError('Missing login')
+
+	if shortname:
+		shortname = shortname.capitalize()
+	else:
+		shortname = firstname.capitalize() + '.'+lastname[0].lower()
+		LOG.debug("Setting shortname to %s" % shortname)
+
 	if not code:
-		# todo: merge code and shortname
+		# todo: merge code and shortname, or maybe login
 		import qshot.lib.helpers as _h
 		code = _h.str_safe(name).lower()
 
 	if assert_unique:
-		if U.find(U.code==code):
-			raise UniqueNameError("A user with code '%s' already exists" % code)
-		if U.find(U.name==name):
-			raise UniqueNameError("A user with name '%s' already exists" % name)
-		if shortname and U.find(U.shortname==shortname):
-			raise UniqueNameError("A user with shortname '%s' already exists" % shortname)
-
-	if U.find(U.code==code):
-		raise UniqueNameError("A user with code '%s' already exists" % code)
-	if U.find(U.name==name):
-		raise UniqueNameError("A user with name '%s' already exists" % name)
-	#if U.find(U.email==email):
-	#	raise UniqueNameError("A user with email '%s' already exists" % email)
-
-	shortname = shortname.lower() or firstname.lower()
-	if U.find(U.shortname==shortname):
-		shortname += '.'+lastname[0].lower()
-		if U.find(U.shortname==shortname):
-			shortname = '%s_%s' % (firstname, lastname)
-			if U.find(U.shortname==shortname):
-				raise UniqueNameError("A user with the shortname '%s' already exists" % code)
-
-
-	entity = User(firstname = firstname,
-	              lastname = lastname,
-	              name = name,
-	              code = code,
-	              shortname = shortname.capitalize(),
+		for colname in ('shortname', 'code', 'email', 'login', 'fm', 'name'):
+			col = getattr(User, colname)
+			value = locals()[colname]
+			if value:
+				if User.find(col==value):
+					raise UniqueNameError("A user with %s '%s' already exists" % (colname, value))
+			
+	record = User(firstname=firstname, lastname=lastname,
+	              name=name, code=code, shortname=shortname,
+	              login=login, email=email, fm=fm,
 	              **kwargs)
-
-	entity.add_to_session()
+		
 	if commit:
-		entity.commit()
+		_commit_user(record)
+	return record
 
-		import qshot.entities.user.find as usrfind
-		usrfind.CachedQueries().clear()
+def _commit_user(record):
+	record.add_to_session()
+	record.commit()
+	LOG.info('Committed %s' % record)
 
-	return entity
-
+	# Clear various caches, so that the new user is included next time the cache is used
+	import qshot.entities.user.find as usrfind
+	import qshot.api.cache as cache
+	usrfind.CachedQueries().clear()
+	cache.GigaCache.clear('User')
+	
+	
 def create(*args, **kwargs):
 	qshot.RAISE_HELL('renamed function create')
 	return create_user(*args, **kwargs)
+
 
 ##def get_user(arg, users):
 ##	"""

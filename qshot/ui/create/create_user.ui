@@ -6,9 +6,14 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>257</width>
-    <height>267</height>
+    <width>280</width>
+    <height>373</height>
    </rect>
+  </property>
+  <property name="font">
+   <font>
+    <pointsize>9</pointsize>
+   </font>
   </property>
   <property name="windowTitle">
    <string>MainWindow</string>
@@ -18,16 +23,22 @@
   </property>
   <widget class="QWidget" name="centralwidget">
    <layout class="QVBoxLayout" name="verticalLayout">
+    <property name="spacing">
+     <number>8</number>
+    </property>
     <item>
      <layout class="QFormLayout" name="formLayout">
       <property name="fieldGrowthPolicy">
        <enum>QFormLayout::AllNonFixedFieldsGrow</enum>
       </property>
+      <property name="verticalSpacing">
+       <number>8</number>
+      </property>
       <item row="0" column="0">
        <widget class="QLabel" name="label_firstname">
         <property name="minimumSize">
          <size>
-          <width>62</width>
+          <width>70</width>
           <height>0</height>
          </size>
         </property>
@@ -46,7 +57,7 @@
        <widget class="QLabel" name="label_lastname">
         <property name="minimumSize">
          <size>
-          <width>62</width>
+          <width>70</width>
           <height>0</height>
          </size>
         </property>
@@ -62,10 +73,29 @@
        <widget class="QLineEdit" name="field_lastname"/>
       </item>
       <item row="2" column="0">
+       <widget class="QLabel" name="label_shortname">
+        <property name="minimumSize">
+         <size>
+          <width>70</width>
+          <height>0</height>
+         </size>
+        </property>
+        <property name="text">
+         <string>Short Name</string>
+        </property>
+        <property name="alignment">
+         <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+        </property>
+       </widget>
+      </item>
+      <item row="2" column="1">
+       <widget class="QLineEdit" name="f_shortname"/>
+      </item>
+      <item row="3" column="0">
        <widget class="QLabel" name="label_working">
         <property name="minimumSize">
          <size>
-          <width>62</width>
+          <width>70</width>
           <height>0</height>
          </size>
         </property>
@@ -77,7 +107,7 @@
         </property>
        </widget>
       </item>
-      <item row="2" column="1">
+      <item row="3" column="1">
        <widget class="QCheckBox" name="field_working">
         <property name="checked">
          <bool>true</bool>
@@ -85,10 +115,49 @@
        </widget>
       </item>
       <item row="4" column="0">
+       <widget class="QLabel" name="label_qshot_user">
+        <property name="minimumSize">
+         <size>
+          <width>70</width>
+          <height>0</height>
+         </size>
+        </property>
+        <property name="text">
+         <string>Qshot User</string>
+        </property>
+        <property name="alignment">
+         <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+        </property>
+       </widget>
+      </item>
+      <item row="4" column="1">
+       <widget class="QCheckBox" name="field_qshot_user"/>
+      </item>
+      <item row="5" column="0">
+       <widget class="QLabel" name="label_assign_tasks">
+        <property name="minimumSize">
+         <size>
+          <width>70</width>
+          <height>0</height>
+         </size>
+        </property>
+        <property name="text">
+         <string>Assign Tasks</string>
+        </property>
+       </widget>
+      </item>
+      <item row="5" column="1">
+       <widget class="QCheckBox" name="field_assign_tasks">
+        <property name="checked">
+         <bool>true</bool>
+        </property>
+       </widget>
+      </item>
+      <item row="6" column="0">
        <widget class="QLabel" name="label_location">
         <property name="minimumSize">
          <size>
-          <width>62</width>
+          <width>70</width>
           <height>0</height>
          </size>
         </property>
@@ -100,7 +169,7 @@
         </property>
        </widget>
       </item>
-      <item row="4" column="1">
+      <item row="6" column="1">
        <widget class="QComboBox" name="field_location">
         <property name="currentIndex">
          <number>0</number>
@@ -127,11 +196,11 @@
         </item>
        </widget>
       </item>
-      <item row="5" column="0">
+      <item row="8" column="0">
        <widget class="QLabel" name="label_email">
         <property name="minimumSize">
          <size>
-          <width>62</width>
+          <width>70</width>
           <height>0</height>
          </size>
         </property>
@@ -143,14 +212,14 @@
         </property>
        </widget>
       </item>
-      <item row="5" column="1">
+      <item row="8" column="1">
        <widget class="QLineEdit" name="field_email"/>
       </item>
-      <item row="6" column="0">
+      <item row="9" column="0">
        <widget class="QLabel" name="field_email_private">
         <property name="minimumSize">
          <size>
-          <width>62</width>
+          <width>70</width>
           <height>0</height>
          </size>
         </property>
@@ -162,14 +231,14 @@
         </property>
        </widget>
       </item>
-      <item row="6" column="1">
+      <item row="9" column="1">
        <widget class="QLineEdit" name="label_email_private"/>
       </item>
-      <item row="7" column="0">
+      <item row="10" column="0">
        <widget class="QLabel" name="label_phone">
         <property name="minimumSize">
          <size>
-          <width>62</width>
+          <width>70</width>
           <height>0</height>
          </size>
         </property>
@@ -181,41 +250,47 @@
         </property>
        </widget>
       </item>
-      <item row="7" column="1">
+      <item row="10" column="1">
        <widget class="QLineEdit" name="field_phone"/>
       </item>
-      <item row="8" column="0">
-       <widget class="QLabel" name="label_info">
+      <item row="11" column="0">
+       <widget class="QLabel" name="loginNameLabel">
         <property name="minimumSize">
          <size>
-          <width>62</width>
+          <width>70</width>
           <height>0</height>
          </size>
         </property>
         <property name="text">
-         <string>Info</string>
+         <string>Job Title</string>
         </property>
         <property name="alignment">
          <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
         </property>
        </widget>
       </item>
-      <item row="8" column="1">
-       <widget class="QLineEdit" name="field_info"/>
+      <item row="11" column="1">
+       <widget class="QLineEdit" name="field_description"/>
       </item>
-      <item row="3" column="0">
-       <widget class="QLabel" name="label_assign_tasks">
+      <item row="7" column="0">
+       <widget class="QLabel" name="label_login">
+        <property name="minimumSize">
+         <size>
+          <width>70</width>
+          <height>0</height>
+         </size>
+        </property>
         <property name="text">
-         <string>Assign Tasks</string>
+         <string>Computer
+Username</string>
+        </property>
+        <property name="alignment">
+         <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
         </property>
        </widget>
       </item>
-      <item row="3" column="1">
-       <widget class="QCheckBox" name="field_assign_tasks">
-        <property name="checked">
-         <bool>true</bool>
-        </property>
-       </widget>
+      <item row="7" column="1">
+       <widget class="QLineEdit" name="field_login"/>
       </item>
      </layout>
     </item>

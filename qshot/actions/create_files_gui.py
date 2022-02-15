@@ -18,10 +18,10 @@ from qshot.qt import qthelpers as qth
 from qshot import icons2 as qicons
 from qshot.sql.model import Asset
 from qshot.projectpaths import assetpath2
-from . import bloody_mess
-from . import create_files
-from . import launch_files
 
+from qshot.actions import bloody_mess
+from qshot.actions import create_files
+from qshot.actions import launch_files
 
 
 def taskMenu_seqFileFolderCommands(parent):

@@ -290,7 +290,6 @@ class CreateTask(CreateEntity):
 		self._afterSave(entity)
 
 
-
 class CreateConfig(CreateEntity):
 	entity_type = 'Config'
 
@@ -371,8 +370,12 @@ class CreateColumnSchema(CreateEntity):
 class CreateUsers(CreateEntity):
 	entity_type = 'User'
 	ui_file = create_user_ui
+	required = ['firstname', 'lastname', 'shortname', 'email', 'login']
 
 	def saveEntities(self):
+		if not self.validate():
+			QtGui.QMessageBox.warning(self, 'Incomplete', 'Missing required values')
+			return
 		values = self.getValues()
 		values.pop('project', None)
 		try:
@@ -386,6 +389,19 @@ class CreateUsers(CreateEntity):
 			self._restoreAfterSave()
 			return
 		self._afterSave(entity)
+
+	def validate(self):
+		ok = True
+		values = self.getValues()
+		for k in self.required:
+			label = self.gui.__dict__['label_'+k]
+			if not values[k]:
+				label.setStyleSheet('color:red')
+				ok = False
+			else:
+				label.setStyleSheet('')
+		return ok
+
 
 class CreateSequence(CreateEntity):
 	entity_type = 'Sequence'
@@ -631,6 +647,6 @@ if __name__=='__main__':
 	app = QtGui.QApplication([])
 	##widget = DialogWrapper(None, None, 'ColumnSchema',
 	##                       project='sabeltann', entityData={'link_type': 'Shot'})
-	widget = DialogWrapper(None, None, 'Asset', project='kutoppen2')
+	widget = DialogWrapper(None, None, 'User', project='kutoppen2')
 	widget.show()
 	app.exec_()

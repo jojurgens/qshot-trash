@@ -73,6 +73,8 @@ class CustomPagesMenu(QtGui.QMenu):
 		from  qshot.gui import main_pages
 		if pageType not in main_pages.PageManager.pages['standalone_pages']:
 			qshot.RAISE_HELL('Not a standalone page')
+			return
+
 		# Yeah, I know. Use signals for this
 		self._header._parent.setPage(pageType, project,
 		                             newStyleCustomPage2017=newStyleCustomPage2017, caller='PagesMenu')

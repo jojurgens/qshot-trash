@@ -111,8 +111,52 @@ Bug fixes:
     Combined qpath1 and qpath2, synced with standalone package
   
   
+##3.6.4
+beta 7:
+* Note email mega update. Send reply mails; attach thumbnails and image fixes; refactor and cleaning
+* Launch asset usd files in UsdView
+* Cleanup and improve api.create_user(); added more fields to Create User dialog; added create user script
+* Task Reader: Inject extra `worked/remaining` columns on tasks with Tripletex hours only, as TaskSummary delegate expects them (3.6.4-beta4)
+* Show Qshot gui in Nuke panel
+* Qgrid: Don't activate singleCLick edit or set checkBox value unless clicking with left mouse button
+* Skattefunn gui tweaks, filters, projex fixes
+* Projex icons; row height
+
+* Filter Skattefunn by Git Log
+* Added GitLog tab/page
+
+* Module load bugfixes - deprecate `modules` (actually, classes) argument to get_page_module()
+* Sidebar - Trying out diferent ways of populating Projex boxes.
+* Skattefunn MegaPage
+* Skattfunn: Qore/Tripletex import fix and cleanup. Dealing with confusing Qore columns -  Activity/Hours name and label
+* Connect grid._dataSavedSignal to Page.gridSaved
+* Debug levels
+* Improve CellValueMenu; start removing app argument to context menus
+* Fun with Skattefunn
+* Qgrid: Increase text right margins
+* Cleaning up system for definining class and module overrides for Qgrid and pages
+* SideBar box reactor: New Box widget based on Projex XTreeWidget; general cleaning
+* FileMaker: Adding new spaghetti to help us untangle all the old spaghetti
+* Cleaning filemaker.normalize_hours() - make filling extra days optional
+* Added Skattefunn stuff
+
 
 ##3.6.3
+* 3.6.3f - Show shot notes on versions/playitems
+* 3.6.3d 
+  - Fixed loading versions on notes
+  - Restored some deprecated methods on Version model, to avoid backwards compatibility
+    issues with other packages that still use them
+* 3.6.3b
+  - Don't retire notes when retiring tasks
+  - Repaired export_tasks.py -all
+  - Fix Gallery page reload error
+  - Added _debug_info() to Attachment button
+  - Tweak Work columns visibility
+  - Fixed _get_taskworks() ailing when no tasks passed
+  - Fixed annoying qdebug.print_error() error
+  - Don't set note step to 'None'
+
 * Fixed LinkedVersionButton
 * Cleaning seq stuf - thumbnails, columns
 * Sequnce.seconds bugfixes

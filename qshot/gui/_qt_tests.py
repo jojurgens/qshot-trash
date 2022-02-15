@@ -75,20 +75,17 @@ def cycleAllPages(window):
 		view.selectRows(0)
 		QtGui.QApplication.processEvents() # ok
 		QTest.mouseClick(view, Qt.RightButton)
-		#except:
-		#	pass
+		QtGui.QApplication.processEvents()
+
 		if page.sub_tabs:
 			view = page.pageGrid.view3()
-			#try: # 2.6 new
 			# attempt to make SubTab visible by setting QSplitter sizes
 			splitter = page.GUI.page_layout.centerSplitter
 			hSplitSize = splitter.sizes()
 			if hSplitSize[1] < 40:
 				splitter.setSizes([hSplitSize[0]/2,hSplitSize[0]/2])
 				QtGui.QApplication.processEvents()
-##			except:
-##				pass
-##			try:
+
 			# attempt to make RightTab visible by setting QSplitter sizes
 			splitter = page.GUI.page_layout.mainSplitter
 			vSplitSize = splitter.sizes()
@@ -96,8 +93,6 @@ def cycleAllPages(window):
 			if vSplitSize[1] < 40:
 				splitter.setSizes([vSplitSize[0]/2,vSplitSize[0]/2])
 				QtGui.QApplication.processEvents()
-##			except:
-##				pass
 
 			# todo: Fix load when tab is first shown
 			for i, tab in enumerate(page.sub_tabs.tabs.values()):
