@@ -46,7 +46,7 @@ TOOLTIPS['seqStepCombo'] = TOOLTIPS['assetStepCombo']
 class MegaNiceGui(object):
 
 	def __init__(self, parent):
-		# Moving this from main MegaToolbar class, so parenting and signals are 
+		# Moving this from main MegaToolbar class, so parenting and signals are
 		# a bit hacky at the moment
 		signalparent = parent
 		with qtw.VBoxLayout(parent, contentsMargins=0) as mainLayout:
@@ -124,11 +124,11 @@ class MegaNiceGui(object):
 				                                       QtGui.QSizePolicy.Minimum))
 				qtw.Label(parent, 'Recent:', tip=TOOLTIPS['recentTasksCombo'])
 				self.recentTasksCombo = RecentTasksCombo(parent)
-				self.recentTasksCombo.taskSelectedSignal.connect(lambda: signalparent._taskSelected())
+				self.recentTasksCombo.taskSelectedSignal.connect(lambda x: signalparent._taskSelected(x))
 
 				qtw.Label(parent, '  My Tasks:', tip=TOOLTIPS['userTasksCombo'])
 				self.userTasksCombo = UserTasksCombo(parent)
-				self.userTasksCombo.taskSelectedSignal.connect(lambda: signalparent._taskSelected())
+				self.userTasksCombo.taskSelectedSignal.connect(lambda x: signalparent._taskSelected(x))
 
 		for k, w in self.__dict__.items():
 			if k in TOOLTIPS:
@@ -249,7 +249,7 @@ class MegaNiceToolbar(QtGui.QWidget):
 		self.gui.userTasksCombo.setup(user['id'])
 
 	def copyPreviousDay(self):
-		new_entries, messages = api.taskwork.copy_previous_day(self._user)
+		new_entries, messages = api.taskwork.copy_previous_day(self._user, self._date)
 		if new_entries:
 			self.createEntrySignal.emit({
 			    'work': new_entries,
@@ -297,8 +297,7 @@ class MegaNiceToolbar(QtGui.QWidget):
 			})
 
 	def _taskSelected(self, task):
-		# FixMe> Check if TaskWork entry already exists for curent day
-		#guiValues = self.guiValues()
+		# FixMe: Check if TaskWork entry already exists for current day
 		args = {
 		    'user': qshot._entity_hash(self._user),
 		    'entity': {'entity_type': 'Task', 'id': task.get('task_id', task.get('id'))},
@@ -414,7 +413,7 @@ class RecentTasksCombo(qtw.Combo):
 			activity_key = (tw['project']['fm'], tw['step'])
 			if activity_key in activities:
 				active_recent.append(tw)
-		return active_recent 
+		return active_recent
 
 
 
@@ -424,11 +423,11 @@ class UserTasksCombo(RecentTasksCombo):
 		return '{projectname}: {code}'.format(**data)
 
 	def getTasks(self, user_id):
-		from qshot.api import requests 
-		tasks = requests.qclock_get_user_tasks(user_id)	
+		from qshot.api import requests
+		tasks = requests.qclock_get_user_tasks(user_id)
 		if not tasks:
 			return []
-		
+
 		# Remove tasks whose corresponding Qore activity has ended, or that
 		# have no corresponding activity
 		# This needs to be lifted up, but it's a bit of pain since we're
@@ -444,7 +443,7 @@ class UserTasksCombo(RecentTasksCombo):
 			activity_key = (t['project_fm_id'], t['step'])
 			if activity_key in activities:
 				active_recent.append(t)
-		return active_recent 
+		return active_recent
 
 
 def create_taskwork_entry(user, entity, step, date):
