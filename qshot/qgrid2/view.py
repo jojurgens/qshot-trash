@@ -856,7 +856,7 @@ class _ViewBase(_DragDropMixin):
 					delegates.checkBoxRect(self, self.visualRect(indexAt))
 				if hovering:
 					item = indexAt.internalPointer()
-					if not item.isGroupingRow:
+					if item and not item.isGroupingRow:
 						colConfigX, rowDataX, cellDataX = item.rowInfo(['col','row','cell'],
 																	   index2017=indexAt,
 																	   caller='_ViewBase._mouseReleaseEvent')

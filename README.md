@@ -4,34 +4,32 @@ qshot
 Now with new and better bugs
 
 ##3.6.4
-beta 7:
+
 * Note email mega update. Send reply mails; attach thumbnails and image fixes; refactor and cleaning
 * Launch asset usd files in UsdView
 * Cleanup and improve api.create_user(); added more fields to Create User dialog; added create user script
-* Task Reader: Inject extra `worked/remaining` columns on tasks with Tripletex hours only, as TaskSummary delegate expects them (3.6.4-beta4)
-* Show Qshot gui in Nuke panel
-* Qgrid: Don't activate singleCLick edit or set checkBox value unless clicking with left mouse button
-* Skattefunn gui tweaks, filters, projex fixes
-* Projex icons; row height
-
-* Filter Skattefunn by Git Log
-* Added GitLog tab/page
-
-* Module load bugfixes - deprecate `modules` (actually, classes) argument to get_page_module()
-* Sidebar - Trying out diferent ways of populating Projex boxes.
-* Skattefunn MegaPage
-* Skattfunn: Qore/Tripletex import fix and cleanup. Dealing with confusing Qore columns -  Activity/Hours name and label
-* Connect grid._dataSavedSignal to Page.gridSaved
-* Debug levels
-* Improve CellValueMenu; start removing app argument to context menus
-* Fun with Skattefunn
-* Qgrid: Increase text right margins
-* Cleaning up system for definining class and module overrides for Qgrid and pages
-* SideBar box reactor: New Box widget based on Projex XTreeWidget; general cleaning
-* FileMaker: Adding new spaghetti to help us untangle all the old spaghetti
-* Cleaning filemaker.normalize_hours() - make filling extra days optional
-* Added Skattefunn stuff
-
+* Skattefunn
+  - Mega Skattefunn page for logging hours
+  - Qore/Tripletex import fix and cleanup. Dealing with confusing Qore columns -  Activity/Hours name and label
+  - Added GitLog tab/page
+* QClock: 
+  - Fixed adding 'Recent' and 'My Tasks' 
+  - Make 'Copy previous day' work on any old day
+  - Task Reader: Inject extra `worked/remaining` columns on tasks with Tripletex hours only, as TaskSummary delegate expects them (3.6.4-beta4)
+  - FileMaker: Adding new spaghetti to help us untangle all the old spaghetti
+  - Cleaning filemaker.normalize_hours() - make filling extra days optional  
+* Gui
+  - Disable 'Add Custom Column' option
+  - Show Qshot gui in Nuke panel
+  - SideBar box refactor: New Box widget based on Projex XTreeWidget; general cleaning
+  - Fixed connecting TaskStatus row selection to updating asset/shot page task filters
+* Qgrid
+  - Don't activate singleCLick edit or set checkBox value unless clicking with left mouse button
+  - Increase text right margins
+  - Cleaning up system for definining class and module overrides for Qgrid and pages
+  - Improve CellValueMenu; start removing app argument to context menus
+  - Connect grid._dataSavedSignal to Page.gridSaved
+  - Module load bugfixes - deprecate `modules` (actually, classes) argument to get_page_module()
 
 ##3.6.3
 * 3.6.3f - Show shot notes on versions/playitems

@@ -418,6 +418,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self.gui.stepStatusTypeButtonsWidget.refreshMenus(note)
 
 		# Load replies and show/hide widgets
+		self._debug_info()
 		self.load_replies(note.get('replies',[]))
 
 		# Load and show/hide widgets for attachments and linked versions and gallery items
@@ -780,17 +781,17 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		return self.gui.add_reply_textedit.isVisible()
 
 	def _debug_info(self, detailed=True):
-		#note = self._note_values.copy()
-		#del(note['project'], note['thumbnail'])
 		errlog = {
-		    'ERRLOG:current_note': self._note_values['ID'] if self._note_values else None,
-		    #'ERRLOG:current_note_id': self._note_values['id'],
+			'ERRLOG:widget_top_parent': self.DADDY,
+		    'ERRLOG:current_note': qshot._entity_hash(self._note_values) if self._note_values else None,
 		    'ERRLOG:context': self._CONTEXT._ID,
-		    'ERRLOG:context.entity': self._CONTEXT.entity['ID'],
-		    'ERRLOG:noteBox_subject': self.gui.f_subject_edit.toPlainText(),
-		    'ERRLOG:noteBox_content': self.gui.f_content_edit.toPlainText()}
-		if detailed:
-			errlog.update(self.DADDY._debug_info(detailed=False))
+		    'ERRLOG:context.entity': qshot._entity_hash(self._CONTEXT.entity),
+		    'ERRLOG:noteBox_subject': self.gui.f_subject_edit.text(),
+		    'ERRLOG:noteBox_content': self.gui.f_content_edit.toPlainText()
+		}
+		#if detailed:
+		#	errlog.update(self.DADDY._debug_info(detailed=False))
+		#	except Exception
 		return errlog
 
 
