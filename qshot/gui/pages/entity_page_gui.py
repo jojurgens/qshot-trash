@@ -638,7 +638,7 @@ class EntityPage_Gui(object):
 		            modules        = self.config_page.classes,
 		            gridConfig     = self.config_page['gridConfig'],
 		            objectName2018 = self.parentName2018+'/grd',
-		            addCustomColumns=self.page_type=='Shot',
+		            addCustomColumns=self.page_type=='Shot' and qshot.DEV2022,
 		            logName        =  (('%sPage' if self.config_page['is_subtab']
 		                                else '%sSubTab') % self.config_page['page_type'])
 		            )
