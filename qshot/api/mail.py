@@ -56,7 +56,7 @@ class Email(object):
 		html            : HTML body ('text' will be included as alternative)
 		attachments     : List of attachments - if the item is a subclass of MIMEBase
 						  this is inserted directly, otherwise it is assumed to be
-						  a filename and a MIME attachment craeted guessing the
+						  a filename and a MIME attachment created guessing the
 						  content-type (for detailed control of the attachment
 						  parameters create these separately)
 		sender          : Value for the 'From' header (e.g. Foo Bar <info@example.com>).
@@ -73,7 +73,7 @@ class Email(object):
 		    'to':         ', '.join(self.recipient_addresses),
 		    'sender':     '%s/Qshot <%s>' % (user.name,
 		                                     qshot.config.MAIL[0]),
-		    'reply_to':   '%s <%s>, %s' % (user.name, user.email, qshot.config.MAIL[0]),
+		    'reply_to':   '%s <%s>' % (user.name, user.email),#, qshot.config.MAIL[0]),
 		    'subject':    subject,
 		    'text':       body_text,
 		    'html':       body_html,
