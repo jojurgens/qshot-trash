@@ -95,8 +95,8 @@ def find_or_create(user, task=None, entity=None, step='', date=None,
 			return _gui_find_one('TaskWork', id=work.id)
 
 
-def copy_previous_day(user):
-	today = date.today()
+def copy_previous_day(user, target_date=None):
+	target_date or date.today()
 	messages = {'created': [], 'exists': [], 'ended': []}
 
 	# Fetch all activities from Qore, so we can be sure we don't copy
@@ -107,7 +107,7 @@ def copy_previous_day(user):
 		ended.append((ac['project_id'], ac['qs_step']))
 
 	# step backwards in database to find last day with entries
-	day = today
+	day = target_date
 	i = 0
 	while 1:
 		i += 1
@@ -132,7 +132,7 @@ def copy_previous_day(user):
 				'user': user,
 				'task': {'id': row['task_id']},
 				'step': row['step'],
-				'date': today
+				'date': target_date
 			}
 			record, is_new = find_or_create(debug = {'return_new': True}, **entry)
 			if is_new:
