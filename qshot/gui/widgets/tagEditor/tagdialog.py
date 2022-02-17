@@ -16,6 +16,9 @@ class TagDialog(QtGui.QDialog):
 	             dataClass = None,
 	             setDefaultCompleter = True, **kwargs):
 		super(TagDialog, self).__init__(parent)
+		if APPX is None:
+			# FixMe: Do we actually need app here? It's being passed to TagEditor4
+			APPX = qshot.core.get_app_from_parent(self)
 		self.appx = qshot.core.connect_to_app2(self, APPX, 'TagDialog')
 
 		self.resize(197, 143)

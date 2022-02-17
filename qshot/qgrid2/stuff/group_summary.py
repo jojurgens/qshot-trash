@@ -9,6 +9,8 @@ import qshot.lib.helpers as h
 # FixMe: Move elsewhere. Maybe as part o CoolumnConfig - though this probably
 # ought to be a row level thing
 def doGroupColSummary(columnNames, ROWDATA):
+	if not ROWDATA or 'entity_type' not in ROWDATA[0]:
+		return {}
 	result = {}
 	sourcedata = ROWDATA[0]
 
@@ -56,7 +58,7 @@ def doGroupColSummary(columnNames, ROWDATA):
 
 	elif sourcedata['entity_type']=='Skattefunn':
 		result['skattehours'] = sum([x['skattehours'] for x in ROWDATA if x['skattehours']])
-		result['hours'] = sum([x['hours'] for x in ROWDATA if x['hours']])
+		result['hours']       = sum([x['hours'] for x in ROWDATA if x['hours']])
 
 	elif sourcedata['entity_type']=='Version':
 		result['length'] = result['_html_summary_frames'] = \

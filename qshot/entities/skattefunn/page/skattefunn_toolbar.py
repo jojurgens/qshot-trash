@@ -28,8 +28,9 @@ class ToolBar(toolbar3.ToolBar):
 								  clicked = lambda *x: self.signal_command.emit('clickaButt', {'value': code}),
 								  styleSheet = 'background-color:{}; color:{}'.format(*conf.COLORS[code]))
 
-		for label, code in (['Realtime:  ', None],
-							['Beta 1',     'beta1'],
+		qtw.Label('  RealTime: ', parentLayout=self.mainLayout,
+				  toolTip = conf.REALTIME_TEXT)
+		for label, code in (['Beta 1',     'beta1'],
 							['Debrief',    'debrief'],
 							['Stabil',     'stabil'],
 							['Beta 2',      'beta2'],
@@ -42,8 +43,7 @@ class ToolBar(toolbar3.ToolBar):
 							['Prio',       'prioritere'],
 							):
 			if not code:
-				qtw.Label(label, parentLayout=self.mainLayout,
-						  styleSheet='font-weight:bold;font-size:12px')
+				qtw.Label(label, parentLayout=self.mainLayout)
 			else:
 				hotKey = conf.HOTKEYS.get(code)
 				#if hotKey:

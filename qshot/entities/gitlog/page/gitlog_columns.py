@@ -27,7 +27,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig3):
 			['code',           '',      'str',    False,     True],
 			['author',         '',      'str',    False,     {'dataSetter': self.setAuthor,
 															  'cellDelegateClass': icon_columns.IconTextDelegate}],
-			['date',           '',      'str',    False,     {'dataSetter': self.setDate}],
+			['date',           '',      'date',   False,     {'dataSetter': self.setDate}],
 			['sha',            '',      'str',    False,     True],
 			['message',        '',      'str',    False,     {'dataSetter': self.setMessage}],
 		]
