@@ -1,5 +1,5 @@
 # coding: utf-8
-
+from __future__ import division
 import json, pprint
 from datetime import date, timedelta
 import qshot
@@ -40,7 +40,14 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			['hours',            'TT/Qore\nHours',    'float',    False,   False],
 			['ignore',           '',                  'bool',     True,    False],
 			['skattefunny',      'Skatte\nFunny',     'bool',     True,    False],
-			['skattehours',      'Skatte\nHours',     'float',    True,    {'singleClick': True}],
+			['skattehours',      'Skatte\nHours',     'float',    True,    {'singleClick': True,
+																			'cellContextMenu': skattehoursMenuFactory,
+																			'cellDelegateClass': SkatteHoursDelegate
+																			}],
+			['skatteproject',   u'Skatte\nProject',   'str',      True,    {#'dataSetter': self.dataSetter_skatteProject,
+																			'cellContextMenu': projectMenuFactory,
+																			'showMenuOnDoubleClick': True,
+																			'cellDelegateClass': ProjectDelegate}],
 			['skatteactivity',   u'Skatte\nDelmål',   'str',      True,    {'dataSetter': self.dataSetter_activity,
 																			'cellContextMenu': activityMenuFactory,
 																			'showMenuOnDoubleClick': True,
@@ -93,6 +100,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 									'month': 37,
 									'projectname': 177,
 									'skatteactivity': 158,
+									'skatteproject': 60,
 									'skattecomment': 99,
 									'skattefunny': 42,
 									'skattehours': 46,
@@ -160,11 +168,31 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		}
 
 
+class SkatteHoursDelegate(qgrid_delegates.BaseDelegate):
+	def __init__(self, *args, **kwargs):
+		super(SkatteHoursDelegate, self).__init__(*args, **kwargs)
+		self._grey = QtGui.QColor(150,150,150)
+		self._highlighted = QtGui.QColor('yellow')
+		self._error = QtGui.QColor('red')
+
+	def getColors2019(self, painter, option, index, columnConfig,
+                     itemX=None, colConfigX=None, rowDataX=None, cellDataX=None):
+		args = {k: v for k, v in locals().items() if k!='self'}
+		fontColor, bgColor = super(SkatteHoursDelegate, self).getColors2019(**args)
+		if rowDataX['ignore'] and rowDataX['skattefunny']:
+			fontColor = self._error
+		elif rowDataX['skattefunny']:
+			fontColor = self._highlighted
+		elif rowDataX['ignore']:
+			fontColor = self._grey
+		return fontColor, bgColor
+
+
 class SkatteFunnyDelegate(qgrid_delegates.BaseDelegate):
 	def __init__(self, *args, **kwargs):
 		super(SkatteFunnyDelegate, self).__init__(*args, **kwargs)
 		self._grey = QtGui.QColor(150,150,150)
-		self._highlighted = QtGui.QColor('yellow')
+		self._highlighted = QtGui.QColor('lightblue')
 		self._error = QtGui.QColor('red')
 
 	def getColors2019(self, painter, option, index, columnConfig,
@@ -215,11 +243,31 @@ class ActivityDelegate(qgrid_delegates.BaseDelegate):
 			                 cellDataX['display'])
 
 
+class ProjectDelegate(qgrid_delegates.BaseDelegate):
+	def __init__(self, *args, **kwargs):
+		super(ProjectDelegate, self).__init__(*args, **kwargs)
+		self._colors = {
+			'batch':     QtGui.QBrush(QtGui.QColor(80, 104, 166)),
+			'realtime':  QtGui.QBrush(QtGui.QColor(159, 79, 79)),
+			'fontColor': QtGui.QColor('white'),
+		}
+	def getColors2019(self, painter, option, index,  columnConfig,
+	                           itemX, colConfigX, rowDataX, cellDataX):
+		value = rowDataX[colConfigX.code]
+		fontColor, backgroundColor = super(ProjectDelegate, self)\
+			.getColors2019(painter, option, index, colConfigX)
+
+		fontColor = self._colors['fontColor']
+		if value:
+			backgroundColor = self._colors[value]
+		return fontColor, backgroundColor
+
+
 def activityMenuFactory(view):
 	values = []
 	for key, display, _ in conf.NAMES:
 		pixmap = QtGui.QPixmap(12, 12)
-		pixmap.fill(QtGui.QColor(conf.COLORS[key][0]));
+		pixmap.fill(QtGui.QColor(conf.COLORS[key][0]))
 		icon = QtGui.QIcon()
 		icon.addPixmap(pixmap)
 		values.append({
@@ -236,6 +284,55 @@ def activityMenuFactory(view):
 	return menu
 
 
+def projectMenuFactory(view):
+	values = []
+	for name, color in [('batch', 'lightblue'),
+						('realtime', 'lightgreen')]:
+		pixmap = QtGui.QPixmap(12, 12)
+		pixmap.fill(QtGui.QColor(color))
+		icon = QtGui.QIcon()
+		icon.addPixmap(pixmap)
+		values.append({
+			'key': name,
+			'display': name,
+			'icon': icon
+		})
+	menu = value_widgets.CellValueMenu(view,
+									   dataFormat = 'dict',
+									   displayKey = 'display',
+									   saveKey = 'key',
+									   showAddAction = False,
+									   data = values)
+	return menu
+
+def skattehoursMenuFactory(view):
+	values = []
+	for i in range(1, 11)[::-1]:
+		v = i * 10
+		values.append({
+			'value': v,
+			'display': '%i %%' % v
+		})
+	class Bababababa(value_widgets.CellValueMenu):
+		# fix later - CellValueMenu should take selected cell as argument, and callable as value
+		def emitSave(self, value):
+			for e in self._entities:
+				if e['skattehours']:
+					newValue = e['hours'] / 100 * value
+					# Fix batch save later
+					self.signal_command.emit('youFuckingMoron', {
+						'colname': 'skattehours',
+						'ids': [e['id']],
+						'value': str(newValue), #'%i: %s (%s)' % (e['id'], newValue, value)})
+						})
+
+	menu = Bababababa(view,
+					  dataFormat = 'dict',
+					  displayKey = 'display',
+					  saveKey = 'value',
+					  showAddAction = False,
+					  data = values)
+	return menu
 
 
 ##from qshot import api

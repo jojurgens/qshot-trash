@@ -26,7 +26,6 @@ class EntityTypeColumn(qgrid_columns.Column):
     }
 	def __init__(self, code='', nicename='', datatype='str',
 	             entityTypeColumn='', **kwargs):
-		##assert entityTypeColumn and isinstance(entityTypeColumn, basestring)
 		super(EntityTypeColumn, self).__init__(code, nicename, datatype, **kwargs)
 		self._entityTypeColumn = entityTypeColumn
 
@@ -90,10 +89,6 @@ class AssetCodeColumn(qgrid_columns.Column):
 			else:
 				html = '<font color=lightgrey>%s</font>' % text
 
-
-		#self.value_display = text
-		#self.value_sort = self.value or 'zzzzzz'
-
 		entry = {'value':   text,
 		         'display': html,
 		         'group':   html,
@@ -119,10 +114,11 @@ class AssetCodeColumn(qgrid_columns.Column):
 
 COLORSTYLE = 3
 class PriorityDelegate(qgrid_delegates.BaseDelegate):
+	# 2022-02: Removed a lot of trash, alternative color schemes etc
+	# last seen in 2d18aaac22aeb00819714bf9ff45d0f5867753a8
 
 	def __init__(self, *args, **kwargs):
 		super(PriorityDelegate, self).__init__(*args, **kwargs)
-
 		self._colors = {
 		    'darkGrey': QtGui.QColor('darkgrey'),
 		    'orange':   QtGui.QColor('orange'),
@@ -133,62 +129,6 @@ class PriorityDelegate(qgrid_delegates.BaseDelegate):
 		    'darkGrey': QtGui.QColor('darkgrey')
 		}
 
-##	_colorRange = []
-##	def defineColors(self):
-##		self._grey = QtGui.QColor(150,150,150)
-##		from colour import Color
-##
-##		start = Color("yellow")
-##		middle = Color('orange')
-##		end = Color('darkgrey')
-##		##colorRange = list(start.range_to(middle,20))
-##		##colorRange.extend(list(middle.range_to(end,81)))
-##
-##		colorRange = list(start.range_to(end,101))
-##
-##		for c in colorRange:
-##			self._colorRange.append(c.get_hex())
-
-##	# Trying out a few different alternatives for colors here...
-##	if COLORSTYLE==1:
-##		def getColors2019(self, painter, option, index, columnConfig,
-##	                     itemX=None, colConfigX=None, rowDataX=None, cellDataX=None):
-##			fontColor, bgColor = qgrid_delegates.BaseDelegate.getColors(self, painter, option, index, data)
-##
-##			if not self._colorRange:
-##				self.defineColors()
-##
-##			if int(cellDataX['value']) > 100:
-##				priorityColor = self._grey
-##			else:
-##				try:
-##					priorityColor = self._colorRange[int(cellDataX['value'])]
-##				except:
-##					priorityColor = self._colorRange[0]
-##
-##			fontColor = QtGui.QColor(priorityColor)
-##			return fontColor, bgColor
-##
-##	if COLORSTYLE==2:
-##		def getColors2019(self, painter, option, index, columnConfig,
-##	                     itemX=None, colConfigX=None, rowDataX=None, cellDataX=None):
-##			PriorityDelegate._colorRange = []
-##			fontColor, bgColor = qgrid_delegates.BaseDelegate.getColors2019(self, painter, option, index, columnConfig,
-##			                                                                itemX, colConfigX, rowDataX, cellDataX)
-##			data = data or index.internalPointer().itemData[index.column()]
-##			if not self._colorRange:
-##				self.defineColors()
-##			prio = int(cellDataX['value'])
-##			if prio < 11:
-##				start = Color("yellow")
-##				end = Color('orange')
-##				colorRange = list(start.range_to(end,11))
-##				return  QtGui.QColor(33,33,33), QtGui.QColor(colorRange[prio].get_hex())
-##			else:
-##				priorityColor = self._colorRange[int(cellDataX['value'])]
-##				return QtGui.QColor(priorityColor), bgColor
-##
-##	if COLORSTYLE == 3:
 	def getColors2019(self, painter, option, index, columnConfig,
                      itemX=None, colConfigX=None, rowDataX=None, cellDataX=None):
 		PriorityDelegate._colorRange = []
@@ -201,54 +141,13 @@ class PriorityDelegate(qgrid_delegates.BaseDelegate):
 		elif prio < 4:
 			return  self._colors['black'], self._colors['orange']
 		elif prio < 16:
-##			start = self._colors['yellow']
-##			end = self._colors['orange']
-##			colorRange = list(start.range_to(end,10))
-			return  self._colors['yellow'], bgColor#QtGui.QColor(colorRange[prio].get_hex())
-##		elif prio < 20:
-##			return  QtGui.QColor('yellow'), bgColor
+			return  self._colors['yellow'], bgColor
 		elif prio < 31:
 			return  self._colors['orange'], bgColor
 		elif prio < 60:
 			return  self._colors['grey200'], bgColor
 		else:
 			return  QtGui.QColor('darkgrey'), bgColor
-
-##	if COLORSTYLE == 4:
-##		def getColors(self, painter, option, index, data=None, alternatingRowColors=-1, hover=-1):
-##			PriorityDelegate._colorRange = []
-##			fontColor, bgColor = qgrid_delegates.BaseDelegate.getColors2019(self, painter, option, index, columnConfig,
-##			                                                                itemX, colConfigX, rowDataX, cellDataX)
-##			#if not self._colorRange:
-##			self.defineColors()
-##			prio = int(cellDataX['value'])
-##			if prio < 11:
-##				start = Color("yellow")
-##				end = Color('orange')
-##				colorRange = list(start.range_to(end,10))
-##				return  QtGui.QColor('red'), bgColor#QtGui.QColor(colorRange[prio].get_hex())
-##			elif prio < 20:
-##				return  QtGui.QColor('yellow'), bgColor
-##			elif prio < 30:
-##				return  QtGui.QColor('orange'), bgColor
-##			elif prio < 60:
-##				return  fontColor, bgColor
-##			else:
-##				return  QtGui.QColor('grey'), bgColor
-##
-##		if int(cellDataX['value']) > 100:
-##			priorityColor = self._grey
-##		elif int(cellDataX['value']) < 20:
-##			priorityColor = self._colorRange[int(cellDataX['value'])]
-##			return  QtGui.QColor(33,33,33), QtGui.QColor(priorityColor)
-##		else:
-##			try:
-##				priorityColor = self._colorRange[int(cellDataX['value'])]
-##			except:
-##				priorityColor = self._colorRange[0]
-##		# return  QtGui.QColor(33,33,33), QtGui.QColor(priorityColor)
-##		fontColor = QtGui.QColor(priorityColor)
-##		return QtGui.QColor(priorityColor), bgColor
 
 
 class ShotNameDelegate(qgrid_delegates.BaseDelegate):
