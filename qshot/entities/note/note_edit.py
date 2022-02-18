@@ -784,11 +784,14 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		errlog = {
 			'ERRLOG:widget_top_parent': self.DADDY,
 		    'ERRLOG:current_note': qshot._entity_hash(self._note_values) if self._note_values else None,
-		    'ERRLOG:context': self._CONTEXT._ID,
-		    'ERRLOG:context.entity': qshot._entity_hash(self._CONTEXT.entity),
 		    'ERRLOG:noteBox_subject': self.gui.f_subject_edit.text(),
 		    'ERRLOG:noteBox_content': self.gui.f_content_edit.toPlainText()
 		}
+		if hasattr(self, '_CONTEXT'):
+			errlog.update = ({
+				'ERRLOG:context': self._CONTEXT._ID,
+				'ERRLOG:context.entity': qshot._entity_hash(self._CONTEXT.entity)
+				})
 		#if detailed:
 		#	errlog.update(self.DADDY._debug_info(detailed=False))
 		#	except Exception
