@@ -28,6 +28,7 @@ Fix Show Selected
 # 2022
 """
 EntityWIndow closes when Esc pressed (Skattefunn)
+delegate getColors2019 receives colConfig argument twice with different names!
 """
 
 import os, sys, time

@@ -2308,6 +2308,7 @@ class Skattefunn(Base, DeclarativeBase):
 	ignore        = sq.Column(sq.Boolean, default=False)
 	skattehours   = sq.Column(sq.Float, default=0)
 	skattefunny   = sq.Column(sq.Boolean, default=False)
+	skatteproject = sq.Column(sq.String(16), default='')
 	skatteactivity= sq.Column(sq.String(128), default='')
 	skattecomment = sq.Column(sq.Unicode(1234), default=u'')
 	user_id       = sq.Column(sq.Integer)

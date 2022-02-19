@@ -42,6 +42,47 @@ NAMES = [
 
 NAMES_DICT = {x[0]: {'key': x[0], 'display': x[1], 'full': x[2]} for x in NAMES}
 
+REALTIME_TEXT = u"""<p>Et av de største tidstyvene for en filmproduksjon er en tiden fra en artist begynner å lage et bilde, til en regissør har mulighet til å kommentere på et ferdig bilde. </p>
+  <p>Målet er at artisten skal kunne jobbe i sitt verktøy, enten det er fysisk eller virtuelt med en regissør og se på det kreative arbeidet i sanntid.
+  </p>
+  </p>
+<p>Vi skal <strong>plassere virtuelle objekter i sanntid</strong>, på toppen av det fysiske. Dette skal forskes på med produksjonen KardemommeBy, hvor vi håper at vi kan ha <strong>enkelte dukker i 3D</strong>, fremfor fysisk. </p>
+<p>Del to handler om artister og deres programvare hvor vi ønsker å kunne skape en <strong>samarbeidsplattform i realtid, på tvers av software og roller</strong> i selskapet.</p>
+<p><strong>Felles</strong><br>
+Vi må begrense oss til bruk av <strong>samme visnings teknologi</strong>. Dette er en avgrensning av mulighetene, men det tvinger studioet til å <strong>sette en standard</strong>. Det er ønskelig at visnings teknologien er <strong>open-source</strong>.<br>
+</p>
+<p><strong>Hovedmål -&nbsp;</strong>&nbsp;Hva skal dere utvikle? Beskriv kort sluttresultatet:</p>
+<p>Vi skal kunne gjennom et kamera, eller skjerm <strong>kunne se 3D objekter på fysiske objekter</strong>. Eksempelvis så skal vi kunne plassere Tobias i tårnet sitt. Hvor tårnet er fysisk, og Tobias er virtuell.</p>
+<p>Vi skal kunne <strong>benytte samme filer og samme teknologi</strong> på tvers av delene i prosjektbeskrivelsen. <u>Vi skal kunne ha en artist som sitter i Oslo og jobber der, oppdatere Tobias i sanntid på serveren, mens en fotograf som er i Kristiansand Dyrepark skal kunne ser at Tobias blir oppdatert i tårnet</u>.</p>
+<ul>
+  <li>Vi må tidlig identifisere felles programvare og filer, og hvor vi kan ha en felles  plattform.</li>
+  <li>Jobbe med forskjellige sanntids motorer, leke og lage idèr på hvordan vi kan gjennomføre. </li>
+  <li>Teste forskjellige realtime motorer.    </li>
+  <li>Få inn et prosjekt som vi kan bygge en sanntids prototype arbeidsflyt.    </li>
+  <li>Teste Unity og Unreal.</li>
+</ul>
+<p>DevOps rutiner. Roadmap og Debrief - Vi skal bygge opp Agile rutiner for vedlikehold. Vi skal bygge opp en backlog fra BETA V2, og sette systemet smått i drift.<br>
+</p>
+<p><strong>Utfordinger</strong></p>
+<ul>
+  <li>  Når vi viser bildene på kino,  kan vi ikke “jukse” på samme måte som når det bare vises på en mindre  TV.</li>
+  <li> Kjempe mot <strong>låste filformater</strong> og skjulte nedlastings mekanismer mot spesifikke bokser, utstyr.</li>
+  <li>Løse måten vi skal <strong>spore lokasjonen til det fysiske</strong>, som Tobias sitt tårn, og kamera, får å så putte inn 3D figurene, med riktige skygger og lys. Det blir en utfordring!<br>
+  </li>
+</ul>
+<p><strong>Hva er nytt eller forbedret ved varen, tjenesten eller produksjonsprosessen.</strong></p>
+<p> Det å kutte ned tid fra noe lages, til noe kan bedømmes vil skape for oss en helt ny arena vi kan jobbe på. Vi kan kanskje doble antallet produksjoner som vi gjennomfører med de få ansatte vi har.</p>
+<p>Hvis vi klarer å plassere Tobias i tårnet i sanntid, så kan vi også begynne å se på andre 3D objekter i sanntid, for andre formål. </p>
+<p><strong>Kommersiell eller annen nytte </strong><br>
+  Bedriften vil vesentlig senke sin produksjonstid, og <strong>artister og regissører kan samarbeide i sanntid</strong>.</p>
+<p><strong>Ny kunnskap og nye ferdigheter</strong></p>
+<ul>
+  <li>  Et interchange file-format, som kan vise 3D innhold til alle roller i sanntid.</li>
+  <li> Vi skal ha fått det visningsformatet og visnings systemet til å fungere på proprietære løsninger.</li>
+  <li> Sanntids konfigurasjonene som vi har laget, skal lett kunne leve på flere produksjoner om<br>
+    hverandre.</li>
+  <li> Vi skal ha bygget det på en ny og modulær måte, som gjør at vi kan lett holde systemet oppdatert.</li>
+</ul>"""
 u""" Et av de største tidstyvene for en filmproduksjon er en tiden fra en
 artist begynner å lage et bilde, til en regissør har mulighet til å
 kommentere på et ferdig bilde. Målet er at artisten skal kunne jobbe i
@@ -61,8 +102,6 @@ selskapet.
 Felles - Vi må begrense oss til bruk av samme visnings teknologi. Dette er
 en avgrensning av mulighetene, men det tvinger studioet til å sette en
 standard. Det er ønskelig at visnings teknologien er open-source.
-
-
 """
 
 TOOLTIPS = {

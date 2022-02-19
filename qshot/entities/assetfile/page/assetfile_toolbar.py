@@ -5,7 +5,6 @@ import qshot
 from qshot import constants as c
 import qshot.icons2 as qicons
 import qshot.qt.spyder.icon_manager as ima
-import qshot.gui.widgets.statusCombo as cbCombo
 from qshot.qt.widgets.misc import FlatHoverButt
 import qshot.qt.qthelpers as qth
 import qshot.lib.helpers as h

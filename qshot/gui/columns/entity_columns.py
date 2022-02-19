@@ -26,7 +26,6 @@ class EntityTypeColumn(qgrid_columns.Column):
     }
 	def __init__(self, code='', nicename='', datatype='str',
 	             entityTypeColumn='', **kwargs):
-		##assert entityTypeColumn and isinstance(entityTypeColumn, basestring)
 		super(EntityTypeColumn, self).__init__(code, nicename, datatype, **kwargs)
 		self._entityTypeColumn = entityTypeColumn
 
@@ -114,10 +113,11 @@ class AssetCodeColumn(qgrid_columns.Column):
 
 
 class PriorityDelegate(qgrid_delegates.BaseDelegate):
+	# 2022-02: Removed a lot of trash, alternative color schemes etc
+	# last seen in 2d18aaac22aeb00819714bf9ff45d0f5867753a8
 	# deleted a lot of alternative color schemes - git 812a9c9db1e3fb9bef7be158582a21be42a46010
 	def __init__(self, *args, **kwargs):
 		super(PriorityDelegate, self).__init__(*args, **kwargs)
-
 		self._colors = {
 		    'darkGrey': QtGui.QColor('darkgrey'),
 		    'orange':   QtGui.QColor('orange'),
@@ -139,9 +139,9 @@ class PriorityDelegate(qgrid_delegates.BaseDelegate):
 		elif prio < 4:
 			return  self._colors['black'], self._colors['orange']
 		elif prio < 16:
-			##start = self._colors['yellow']
-			##end = self._colors['orange']
-			##colorRange = list(start.range_to(end,10))
+##			start = self._colors['yellow']
+##			end = self._colors['orange']
+##			colorRange = list(start.range_to(end,10))
 			return  self._colors['yellow'], bgColor
 		elif prio < 31:
 			return  self._colors['orange'], bgColor

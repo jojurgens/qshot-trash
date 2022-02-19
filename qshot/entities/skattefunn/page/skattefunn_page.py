@@ -91,6 +91,8 @@ class Page(entity_page.EntityPage):
 						   value = args['value'])
 		elif what == 'save_multiple':
 			ac.setActivity(self, **args)
+		elif what == 'youFuckingMoron':
+			super(Page, self)._command_delegator('save_multiple', args)
 		else:
 			super(Page, self)._command_delegator(what, args)
 

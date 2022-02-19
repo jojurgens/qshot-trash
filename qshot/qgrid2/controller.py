@@ -203,7 +203,7 @@ class Controller(QtCore.QObject):
 		self._classes = classes and classes or {}
 
 		# fix uppercase stupidity
-		if any([x in self._classes for x in ('view', 'model', 'data', 'columnlist', 'ColumnList')]):
+		if any([x in self._classes for x in ('view', 'model', 'data', 'columnlist')]):
 			qshot.RAISE_HELL('classes lowercase')
 		self._classes.update({
 			c.QGRID_VIEW:       self._classes.get(c.QGRID_VIEW,       self._classes.get('view',    _qgrid_view.TreeView)),

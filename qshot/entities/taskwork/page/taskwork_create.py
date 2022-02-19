@@ -126,11 +126,11 @@ class MegaNiceGui(object):
 				                                       QtGui.QSizePolicy.Minimum))
 				qtw.Label(parent, 'Recent:', tip=TOOLTIPS['recentTasksCombo'])
 				self.recentTasksCombo = RecentTasksCombo(parent)
-				self.recentTasksCombo.taskSelectedSignal.connect(lambda: signalparent._taskSelected())
+				self.recentTasksCombo.taskSelectedSignal.connect(lambda x: signalparent._taskSelected(x))
 
 				qtw.Label(parent, '  My Tasks:', tip=TOOLTIPS['userTasksCombo'])
 				self.userTasksCombo = UserTasksCombo(parent)
-				self.userTasksCombo.taskSelectedSignal.connect(lambda: signalparent._taskSelected())
+				self.userTasksCombo.taskSelectedSignal.connect(lambda x: signalparent._taskSelected(x))
 
 		for k, w in self.__dict__.items():
 			if k in TOOLTIPS:
@@ -301,8 +301,7 @@ class MegaNiceToolbar(QtGui.QWidget):
 			})
 
 	def _taskSelected(self, task):
-		# FixMe> Check if TaskWork entry already exists for curent day
-		#guiValues = self.guiValues()
+		# FixMe: Check if TaskWork entry already exists for current day
 		args = {
 		    'user': qshot._entity_hash(self._user),
 		    'entity': {'entity_type': 'Task', 'id': task.get('task_id', task.get('id'))},
