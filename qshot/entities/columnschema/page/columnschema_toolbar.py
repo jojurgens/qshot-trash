@@ -25,7 +25,7 @@ class ToolBar(ToolBar):
 		                                      objectName = self.objectName()+'/createButton',
 		                                      text = 'Add Column',
 		                                      icon = qicons.actions.new.getQIcon(),
-		                                      clicked = self.showAddColumnDialog,
+		                                      clicked = lambda *x: self.showAddColumnDialog(),
 		                                      parentLayout = lay)
 
 		self.add_spacer(20,1,False)

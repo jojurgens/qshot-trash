@@ -202,11 +202,11 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		## index = index[0] + 1
 		## self._columns_config.insert(index, ('sm_anim', 'Rv Comment', 'str', True, {'hidden': True}))
 
-		assert c.CUSTOM_COLUMNS # ide helper
 		self._addCustomColumns()
 		return self._columns_config
 
 	def _addCustomColumns(self):
+		assert c.CUSTOM_COLUMNS # ide helper
 		from qshot.api import ColumnSchemaCache
 		schema = ColumnSchemaCache.get('Shot', self.project['code'])
 
@@ -217,7 +217,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			code = prop.code.split('/')[-1]
 			##if code not in columnNames:
 			entry = [code, prop.name, prop.datatype, True,
-		             {'hidden': True,# not prop.default_visible,
+		             {'hidden': True, # not prop.default_visible,
 			          'private': False, #not prop.gui_visible,
 			          'columnGroup': prop.category or 'Custom Columns'
 			          }]

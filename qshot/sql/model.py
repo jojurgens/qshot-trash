@@ -1222,15 +1222,6 @@ class Reply(_b.EntityBase, DeclarativeBase):
 	content        = sq.Column(sq.String(4444))
 	mail_sent      = sq.Column(sq.Boolean)
 
-##	def __init__(self, *args, **kwargs):
-##		super(Reply, self).__init__(*args, **kwargs)
-##
-##	def commit(self, *args, **kwargs):
-##		super(Reply, self).commit(*args, **kwargs)
-##		if not self.mail_sent:
-##			import qshot.api.mail
-##			qshot.api.mail.send_mail_when_reply_added(self)
-
 sqh.setup_one_to_many(Note, Reply)
 
 # =============================================================================
@@ -2120,6 +2111,7 @@ class ColumnSchema(Base, DeclarativeBase, _b.ProjectLink_mixin):
 	ColumnSchema = None
 
 	id = sq.Column(sq.Integer, primary_key=True, info={'no_events': True})
+	code            = sq.Column(sq.String(256))
 	name            = sq.Column(sq.String(256),   nullable=False)
 	link_type       = sq.Column(sq.String(16),    nullable=False)
 	datatype        = sq.Column(sq.String(16),    nullable=False)
