@@ -86,10 +86,10 @@ QFM_USER_MAP = (
 class SQLCredentials:
 	if TEST_DATABASE:
 		from qshot.sql.database import DATABASE_SETTINGS
-		ip = DATABASE_SETTINGS['mysql_hostname']
-		user = DATABASE_SETTINGS['mysql_user']
-		pw = DATABASE_SETTINGS['mysql_password']
-		db = 'qshot4_dev'
+		ip = DATABASE_SETTINGS['hostname']
+		user = DATABASE_SETTINGS['user']
+		pw = DATABASE_SETTINGS['password']
+		db = DATABASE_SETTINGS['db_name']
 	else:
 		ip = "mysql.kvart.no"
 		user = "qa_filemaker_jo"

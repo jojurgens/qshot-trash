@@ -1,40 +1,42 @@
-from __future__ import print_function
-from __future__ import absolute_import
+from __future__ import print_function, absolute_import
 import os, sys
 import socket
 
 import _qshot_bootstrap
+import qshot
 SIMPLE_ARGS = _qshot_bootstrap.simple_argparse()
 
 _SQLITE = SIMPLE_ARGS.get('sqlite') or os.getenv('QSHOT_SQLITE') in ('True','1')
 _SQLITE_FILE = SIMPLE_ARGS.get('sqlite_file')
 _SQLITE_IN_MEMORY = _SQLITE and not _SQLITE_FILE
 _DATABASE_URL = SIMPLE_ARGS.get('database')
-_TESTDB_ARG = SIMPLE_ARGS.get('testdb')
+_TEST_DB = SIMPLE_ARGS.get('testdb')
 
-##	sys.path.insert(1, r'S:\pipeline\qscripts\studio')
-##	from database_settings import DATABASE_SETTINGS
-##	sys.path.pop(1)
 DATABASE_SETTINGS = {
-	'mysql_hostname': '10.1.0.42',
-	'mysql_user': 'qshot_user',
-	'mysql_password': 'brusen-dyrket-Qvisten-99',
-	'mysql_port': 3306,
+	'hostname': '10.1.0.42',
+	'user': 'qshot_user',
+	'password': 'brusen-dyrket-Qvisten-99',
+	'port': 3306,
+	'db_name': 'qshot4'
+}
+TEST_DATABASE_SETTINGS = {
+	'hostname': '10.1.0.42',
+	'user': 'qshot_root',
+	'password': 'eieren-grilla-duden-558',
+	'port': 3306,
+	'db_name': 'qshot4_dev'
+}
+LOCAL_DATABASE_SETTINGS = {
+	'hostname': 'localhost',
+	'user': 'root',
+	'password': 'a',
+	'port': 3306,
 	'db_name': 'qshot4'
 }
 
-# Database details are in one central file, so that all version of Qshot
-# can switch db simultaneously
-DATABASE_SETTINGS.update({
-	'qube_hostname': 'qb.qvisten.no',
-	'qube_user': 'qube_readonly-go-to-hell',
-	'qube_password': '',
-	'qube_port': 3306
-})
-
 if _DATABASE_URL:
 	import re
-	m = re.match('mysql://(.*?):(.*?)@(.*?)/(.*)', _DATABASE_URL) # fime> fails on hostnames without . (localhost)
+	m = re.match('mysql://(.*?):(.*?)@(.*?)/(.*)', _DATABASE_URL) # fixme: fails on hostnames without . (localhost)
 	user, password, server, db = m.groups() # ARSE.database
 	if ':' in server:
 		server, port = server.split(':')
@@ -42,24 +44,29 @@ if _DATABASE_URL:
 		port = 3306 # let's just assume...
 
 	DATABASE_SETTINGS.update({
-		'mysql_hostname': server,
-		'mysql_user': user,
-		'mysql_password': password,
-		'mysql_port': int(port),
+		'hostname': server,
+		'user': user,
+		'password': password,
+		'port': int(port),
 		'db_name': db
 	})
 
 
 class DatabaseConfig(object):
-	__borg = {}
+	__shared_state = {}
+	sqlite = _SQLITE
+	sqlite_in_memory = _SQLITE_FILE in (None, '')
+	sqlite_file = _SQLITE_FILE
+	sqlite_events = False
 
 	def __init__(self):
-		self.__dict__ = DatabaseConfig.__borg
+		self.__dict__ = DatabaseConfig.__shared_state
+		self._inited = False
 
 	def __repr__(self):
-		if hasattr(self, '_mysql_user'):
-			return (('<DatabaseConfig mysql://{_mysql_user}:{_mysql_password}'
-			       ' {_mysql_hostname}:{_mysql_port}/{_db_name})'
+		if hasattr(self, 'user'):
+			return (('<DatabaseConfig mysql://{user}:{password}'
+			       ' {hostname}:{port}/{db_name})'
 		           ' at {address}>'
 			       ).format(address = hex(id(self)).upper().replace('X', 'x'),
 		                    **self.__dict__))
@@ -68,103 +75,101 @@ class DatabaseConfig(object):
 
 	def init(self, caller='',
 	         refresh = False,
-	         sqlite = _SQLITE,
-	         sqlite_in_memory = _SQLITE_FILE in (None, ''),
-	         sqlite_file = _SQLITE_FILE,
+	         sqlite = None,
+	         sqlite_in_memory = None,
+	         sqlite_file = None,
 	         sqlite_events = None,
 	         ):
-		if DatabaseConfig.__borg and not refresh:
-			if sqlite and not self._DATABASE=='sqlite':
+		for arg in ('sqlite', 'sqlite_in_memory', 'sqlite_file', 'sqlite_events'):
+			value = locals()[arg]
+			if value is not None:
+				setattr(self.__class__, arg, value)
+
+		if self._inited and not refresh:
+			if sqlite and not self.database=='sqlite':
 				raise RuntimeError("This class has already been inited.")
 			return self
 
 		self.test_db = False
 
-		self.qube_hostname = DATABASE_SETTINGS['qube_hostname']
-		self.qube_user     = DATABASE_SETTINGS['qube_user']
-		self.qube_password = DATABASE_SETTINGS['qube_password']
-		self.qube_port     = DATABASE_SETTINGS['qube_port']
-		self.qube_test_database = False
-
-		if sqlite:
+		if self.sqlite:
 			os.environ['QSHOT_SQLITE'] = 'True'
 
 			# Use SqLite instead of MySql. This is only used by unit tests, and for testing gui
-			self._DATABASE = 'sqlite'
+			self.database = 'sqlite'
 			if sqlite_file=='.':
 				import qshot
 				sqlite_file = os.path.join(qshot.PACKAGE_ROOT, 'qshot.db')
-			self._sqlite_path = sqlite_file
+			self.sqlite_path = sqlite_file
 			self._in_memory = sqlite_in_memory
 
-			##self._in_memory = not self._sqlite_path
-			self._db_name = 'sqlite'
-			self._sqlite_events = sqlite_events or os.getenv('QSHOT_SQLITE_EVENTS') in ('True','1')
-			self._mysql_url = 'sqlite:///:memory:'
-			self._mysql_hostname, self._mysql_user, self._mysql_password, = '','',''
-			self._mysql_port =  -1
-			print(self._mysql_url)
+			##self._in_memory = not self.sqlite_path
+			self.db_name = 'sqlite'
+			self.mysql_url = 'sqlite:///:memory:'
+			self.hostname, self.user, self.password, = '','',''
+			self.port =  -1
+			print(self.mysql_url)
 			self.test_db = True
 		else:
-			self._DATABASE = 'mysql'
-			self._sqlite_path = ''
+			self.database = 'mysql'
+			self.sqlite_path = ''
 			self._in_memory = None
-			self._sqlite_events = None
+			self.sqlite_events = None
 
-			# Select MySQL server
-			self._db_name = DATABASE_SETTINGS['db_name']
-
-			if _TESTDB_ARG or (self._use_test_db() and not _DATABASE_URL):
+			db_settings = DATABASE_SETTINGS
+			if self._use_local_db():
 				self.test_db = True
-				self._mysql_hostname = '10.1.0.42'
-				self._mysql_user = 'qshot_user'
-				self._mysql_password = 'brusen-dyrket-Qvisten-99'
-				self._mysql_port = 3306
-				self._db_name = 'qshot4_dev'
-			else:
-				self._mysql_hostname = DATABASE_SETTINGS['mysql_hostname']
-				self._mysql_user     = DATABASE_SETTINGS['mysql_user']
-				self._mysql_password = DATABASE_SETTINGS['mysql_password']
-				self._mysql_port     = DATABASE_SETTINGS['mysql_port']
+				db_settings = LOCAL_DATABASE_SETTINGS
 
-			self._mysql_url = ('mysql://{_mysql_user}:{_mysql_password}'
-			                  '@{_mysql_hostname}:{_mysql_port}/{_db_name}'
+			elif _TEST_DB or (self._use_test_db() and not _DATABASE_URL):
+				self.test_db = True
+				db_settings = TEST_DATABASE_SETTINGS
+
+			self.hostname = db_settings['hostname']
+			self.user     = db_settings['user']
+			self.password = db_settings['password']
+			self.port     = db_settings['port']
+			self.db_name  = db_settings['db_name']
+
+			self.mysql_url = ('mysql://{user}:{password}'
+			                  '@{hostname}:{port}/{db_name}'
 			                  ).format(**self.__dict__)
 
 			if self.test_db:
-				print(('Using test database -  mysql://{_mysql_user}:<password>'
-					   '{_mysql_hostname}:{_mysql_port}/{_db_name}'
+				print(('Using test database -  mysql://{user}:<password>'
+					   '{hostname}:{port}/{db_name}'
 					   ).format(**self.__dict__))
 
 		# I have no idea why I named the mysql attrs with underscore, should
 		# change that everywhere, but for now, allow both
-		for k in ('mysql_hostname', 'mysql_user', 'mysql_password',
-		          'mysql_port', 'mysql_url'):
-			setattr(self, k, getattr(self, '_'+k))
-		return self
+		for k in ('hostname', 'user', 'password',
+		          'port', 'mysql_url'):
+			setattr(self, k, getattr(self, k))
+		self._inited = True
 
 	def _get(self, key):
+		qshot.RAISE_HELL('Database._get')
 		if not self.__dict__:
 			self.init()
 		return getattr(self, key)
 
-	@property
-	def database(self):
-		return self._get('_DATABASE')
-
-	@property
-	def hostname(self):
-		return self._get('_mysql_hostname')
-
-	@property
-	def sqlite(self):
-		return self._get('_DATABASE')=='sqlite'
+	##@property
+	##def sqlite(self):
+	##	#qshot.RAISE_HELL('Database.sqlite')
+	##	if not self._inited:
+	##		self.init()
+	##	return self.database=='sqlite'
 
 	def url(self, show_password=False): # silly name, `mysql_url` was taken
-		pw = self._mysql_password if show_password else '<password>'
-		return ('mysql://{_mysql_user}:{pw}'
-				'{_mysql_hostname}:{_mysql_port}/{_db_name}'
+		pw = self.password if show_password else '<password>'
+		return ('mysql://{user}:{pw}'
+				'{hostname}:{port}/{db_name}'
 				).format(pw=pw, **self.__dict__)
+
+	def _use_local_db(self):
+		if os.path.exists(os.path.dirname(__file__)+'/_test_database.py'):
+			from . import _test_database
+			return getattr(_test_database, 'USE_LOCAL_DB', False)
 
 	def _use_test_db(self):
 		# DAAAANGEEEEROUS OH MY GOD WE ALL GONNA DIIIIIEEEEE
@@ -178,32 +183,23 @@ class DatabaseConfig(object):
 				# test_db. Having the entire studio using the test db for two
 				# days is a bad idea (only happened once, though)
 				import qshot
-				if not (qshot.USERNAME in ('jo.jurgens', 'benjamin.bruheim')
+				if not (qshot.USERNAME in ('jo.jurgens',)
 						and '-dev' in __file__.lower()
-				         and qshot.HOSTNAME in ['stasjon70', 'stasjon60', 'stasjon109', 'joju']):
+				         and qshot.HOSTNAME in ['stasjon70', 'stasjon109', 'joju']):
 					TESTDB = False
 		return TESTDB
 
 	def get_config(self):
+		qshot.RAISE_HELL('Database.get_config')
 		return {
-	        'database':            self._DATABASE,
+	        'database':            self.database,
 	        'in_memory':           self._in_memory,
 	        'test_db':             self.test_db,
-	        'sqlite_path':         self._sqlite_path,
-	        'db_name':             self._db_name,
-	        'mysql_hostname':      self.mysql_hostname,
-	        'mysql_password':      self.mysql_password,
-	        'mysql_port':          self.mysql_port,
-	        'mysql_url':           self._mysql_url,
-	        'mysql_user':          self.mysql_user
+	        'sqlite_path':         self.sqlite_path,
+	        'db_name':             self.db_name,
+	        'hostname':      self.hostname,
+	        'password':      self.password,
+	        'port':          self.port,
+	        'mysql_url':           self.mysql_url,
+	        'user':          self.user
 		}
-
-if __name__=='__main__':
-	dbconf = DatabaseConfig()
-	print(dbconf)
-	dbconf.init()
-	print(dbconf,'\n')
-	for k in sorted(dbconf.__dict__.keys()):
-		if not k.startswith('_mysql_'):
-			print('{0:.<25}{1}'.format(k, dbconf.__dict__[k]))
-	dbconf.get_config()

@@ -55,11 +55,11 @@ DEFAULT_IGNORE = {'elias': {'Shot': ['q501.0', 'q504.0', 'q505.0', 'q666.6', 'q7
 
 def execute_query(querystring):
 	dbcnf = qshot.database_config
-	db = MySQLdb.connect(host = dbcnf.mysql_hostname,
-	                     port = dbcnf.mysql_port,
-	                     user = dbcnf.mysql_user,
-	                     passwd = dbcnf.mysql_password,
-	                     db = dbcnf._db_name,
+	db = MySQLdb.connect(host = dbcnf.hostname,
+	                     port = dbcnf.port,
+	                     user = dbcnf.user,
+	                     passwd = dbcnf.password,
+	                     db = dbcnf.db_name,
 	                     cursorclass=MySQLdb.cursors.DictCursor)
 	cursor = db.cursor()
 	cursor.execute(querystring)

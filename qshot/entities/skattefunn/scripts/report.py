@@ -1,5 +1,8 @@
 import os, sys
-import pandas as pd, numpy as np
+try:
+    import pandas as pd, numpy as np
+except:
+    pass
 from qshot.api import execute_query
 
 def aggfunc(vals):

@@ -49,10 +49,10 @@ class Credentials(object):
 	@classmethod
 	def qshot_test(cls):
 		from qshot.sql.database import DATABASE_SETTINGS
-		ip = DATABASE_SETTINGS['mysql_hostname']
-		user = DATABASE_SETTINGS['mysql_user']
-		pw = DATABASE_SETTINGS['mysql_password']
-		db = 'qshot4'#+'_dev'
+		ip = DATABASE_SETTINGS['hostname']
+		user = DATABASE_SETTINGS['user']
+		pw = DATABASE_SETTINGS['password']
+		db = DATABASE_SETTINGS['db_name']
 		return [ip, user, pw, db]
 
 	@classmethod

@@ -4,6 +4,7 @@ import time
 import logging
 import datetime as dt
 
+from . import _sqlalchemy_imports as sq # This needs to be imported BEFORE any SqlAlchemy stuff because Maya
 import qshot.sql
 import base
 
@@ -39,8 +40,8 @@ _dbconfig = qshot.database_config
 _dbconfig.init(caller='session')
 
 def init(database  = _dbconfig.database,
-         in_memory = _dbconfig._in_memory,
-         sqlite_path = _dbconfig._sqlite_path,
+         in_memory = _dbconfig.sqlite_in_memory,
+         sqlite_path = _dbconfig.sqlite_path,
          echo      = False,
          create    = False,
          event_logging = True):
@@ -51,7 +52,7 @@ def init(database  = _dbconfig.database,
 	if database == 'sqlite':
 		if sqlite_path:
 			if in_memory:
-				raise qshot.ArgumentError("sqlite_path and in_memory can't both be True")
+				raise qshot.ArgumentError("sqlite_path and sqlite_in_memory can't both be True")
 			url_sqlite = 'sqlite:///' + sqlite_path
 			create =  not os.path.exists(sqlite_path)
 			engine = sqlalchemy.create_engine(url_sqlite, echo=echo)
@@ -66,7 +67,7 @@ def init(database  = _dbconfig.database,
 		else:
 			poolclass = None
 
-		engine = sqlalchemy.create_engine(_dbconfig._mysql_url+CHARSET,
+		engine = sqlalchemy.create_engine(_dbconfig.mysql_url+CHARSET,
 		                                  echo = echo,
 		                                  poolclass = poolclass,
 		                                  convert_unicode = True)
@@ -148,7 +149,7 @@ def setup_session():
 		# The main session
 		SESSION = init()
 		if qshot.database_config.sqlite:
-			if qshot.database_config._sqlite_events:
+			if qshot.database_config.sqlite_events:
 				_init_events()
 				EVENTLOG_SESSION = SESSION
 			else:
