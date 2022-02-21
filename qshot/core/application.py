@@ -647,16 +647,17 @@ def get_app_from_parent(widget):
 			if hasattr(widget, damn_mess):
 				APP = getattr(widget, damn_mess)
 				isinstance(APP, Application)
-				if not APP:
+				if APP is not None and not APP:
 					raise RuntimeError('APP')
-				return APP
+				if APP:
+					return APP
 
 		widget = widget.parent()
 		if widget is None:
 			return None
 		i += 1
 		if i==100:
-			raise RuntimeError('APP')
+			raise RuntimeError('Failed to get app from parent')
 
 def connect_to_app2(widget, app=None, name='', persistent=True):
 	#if not app:
