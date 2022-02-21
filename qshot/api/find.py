@@ -383,6 +383,7 @@ def _inject_project_condition_or_filterfucker(project, conditions, fancyfilters)
 	passed, this will create a condition with the project filter added. It
 	may also fire off a databasse query, if user is passing project name and
 	project doesn't exist in ProjectCache."""
+	from . import cache
 	if project == 'NO_PROJECT':
 		# Dirty gui hack, just pretend that everything is okay
 		return conditions, fancyfilters, project

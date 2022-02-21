@@ -441,6 +441,7 @@ def find_shots(conditions = None,
 				          shortname=True, decimals=1)
 
 	if len(shotlist):
+		# FixMe: Check if project has any custom columns
 		assert c.CUSTOM_COLUMNS # ide helper
 		shotlist.fetch_custom_columns()
 	return shotlist

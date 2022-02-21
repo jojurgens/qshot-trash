@@ -2137,6 +2137,7 @@ class CustomColumn(Base, DeclarativeBase, _b.ProjectLink_mixin):
 	bool_value       = sq.Column(sq.Boolean)
 	date_value       = sq.Column(sq.Date, nullable=True)
 	datetime_value   = sq.Column(sq.DateTime, nullable=True)
+	retired          = sq.Column(sq.Boolean, default=False)
 
 	def __init__(self, schema, value, shot=None, asset=None, project=None):
 		super(CustomColumn, self).__init__()

@@ -280,15 +280,9 @@ class TabConfig(splitTabManager.SplitTabManager):
 			TABS.append(['Project Details', self._addProjectDetailsTab])
 
 		if self._pageType == 'Render':
-			##def lazyLoadJobInfoPanel(*x, **xx):
-			##	from qshot.entities.render.page.jobinfo_panel import JobInfoPanel
-			##	return JobInfoPanel(*x, **xx)
-			##lazyLoadJobInfoPanel._tabRefactor = True
-			#if 0:
 			from qshot.entities.render.page.jobinfo_panel import JobInfoPanel
 			TABS.append(['jobinfo',
-				         {#'class': lazyLoadJobInfoPanel,
-			              'class': 'qshot.entities.render.page.jobinfo_panel.JobInfoPanel',
+				         {'class': 'qshot.entities.render.page.jobinfo_panel.JobInfoPanel',
 				          'trf_pageType': 'jobinfo',
 				          'code': 'render',
 				          'title': 'Job Info',
@@ -308,7 +302,8 @@ class TabConfig(splitTabManager.SplitTabManager):
 
 		# Attempt at editing Shot/asset properties in an Asset list.
 		# Way too much hassle - will have to wait!
-		if self._pageType=='Shot':# and self._pageConfig['projectname']=='sabeltann':
+		# 2022: Still waiting...
+		if self._pageType=='Shot' and self._pageConfig['projectname']=='sabeltann':
 			# bigtime hacking
 			TABS.append([TABNAMES.shotPage_assetPropertyPanel,
 	                     {'class': panels.ShotAssetPropertyPanel,
@@ -318,16 +313,6 @@ class TabConfig(splitTabManager.SplitTabManager):
 	                      'icon': qicons.gui.grid.QIcon,
 	                      'trf_hello': 'sk23-9dsq',
 	                      'trf_tabConfig': {'linked_entity_type': 'Shot'}}])
-
-##		if (qshot._CUSTOM_COLUMNS
-##		    and self._pageType in ('Shot', 'Asset', 'Sequence')):
-##			TABS.append(['Vagina',
-##				        {'class': 'qshot.gui.widgets.data_panel.DataPanel',
-##			             'trf_pageType': 'CustomColumn',
-##			             'code': 'DataPanel',
-##			             'title': 'Properties',
-##			             'icon': 'qicons.filetypes.mov',
-##			             'trf_hello': '5d85w2'}])
 
 		if self._pageType == 'Config':
 			import qshot.entities.config.page.config_page as page

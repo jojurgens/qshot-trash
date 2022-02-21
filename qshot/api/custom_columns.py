@@ -6,16 +6,13 @@ __all__ = ['ColumnSchemaError', 'ColumnSchemaCache',
 # 38601 36832 36830 36828
 import time
 from fnmatch import fnmatch
-from sqlalchemy import select
 
 import qshot
 from qshot import constants as c
 import qshot.sql.model as m
 from qshot.sql.model import CustomColumn, ColumnSchema
 
-from _all import db, resolve_one # circle jerk: cache
-from . import cache
-from .find import _fnd
+from ._base import resolve_one # circle jerk: cache
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
@@ -32,6 +29,7 @@ class ColumnSchemaCache(object):
 
 	@classmethod
 	def get(self, link_type, project, column_name='', refresh=False, return_dict=False):
+		from . import cache, db
 		if not isinstance(project, cache.CachedEntity):
 			project = cache.ProjectCache.get(project)
 		key = (project.code, link_type)
@@ -83,6 +81,7 @@ class ColumnSchemaCache(object):
 def get_schema(link_type, project, code, datatype='', name='',
                default_value=None, default_visible=True, gui_visible=True,
                create_missing=False, commit=COMMIT, **args):
+	from . import cache
 	project = cache.ProjectCache.get(project)
 
 	code = get_column_name(link_type, project, code)
@@ -173,6 +172,7 @@ def set_data(entity, schema, value, add_to_session=True, commit=COMMIT):
 	return propt
 
 def fetch(entitylist, inject=True):
+	from .find import _fnd
 	enttype = entitylist[0]['entity_type']
 	if enttype != 'Shot':
 		return
@@ -278,16 +278,15 @@ def fetch(entitylist, inject=True):
 
 def _resolve_entities(asset_ids, entitylist, schemas):
 	# Make sure we have all affected assets in cache
+	from . import cache
 	assets = cache.AssetCache.get(set(asset_ids), columns=['project_id'])
 	assets = dict((x['id'], x) for x in assets)
-	# Ugly hack - make it so that ed80h
 
 	for ent in entitylist:
 		for entry in schemas:
 			if entry['datatype'] == 'assetlist':
 				code = entry['code']
 				colname = code.split('/')[-1]
-				listvalue = ent[colname]
 				hackadoodle = []
 				for ass_id in ent[colname]:
 					hackadoodle.append(
@@ -298,8 +297,6 @@ def _resolve_entities(asset_ids, entitylist, schemas):
 
 def _convert_datatype(datatype, data, key='value', in_place=True):
 	if data[key]=='' and datatype in ('int', 'float', 'bool'):
-		# qshot.RAISE_HELL('CustomColumn value doesnt match schema datatype')
-		# Doesnt really matter, does it?
 		return None
 	if datatype=='str':
 		value = data[key]

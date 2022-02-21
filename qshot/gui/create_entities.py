@@ -72,9 +72,9 @@ class CreateEntity(qtwindow.MainWindow):
 			w.setProject(project['code'])
 			w.setText(project.get('name', project['code']))
 
-	def initSlots(self):
+	def connectSignals(self):
 		if hasattr(self.gui, 'saveButton'):
-			self.gui.saveButton.clicked[bool].connect(self.saveEntities)
+			self.gui.saveButton.clicked.connect(lambda *x: self.saveEntities())
 		else:
 			self.gui.buttonBox.accepted.connect(self.saveEntities)
 
@@ -177,7 +177,6 @@ class CreateEntity(qtwindow.MainWindow):
 		self.gui.saveButton.setDisabled(True)
 		self.before_save.emit()
 		return self.getValues()
-		#entities = self.saveEntities(**values)
 
 	def _afterSave(self, entities, showMessage=True):
 		if not isinstance(entities, (list,tuple)):
@@ -328,10 +327,10 @@ class CreateColumnSchema(CreateEntity):
 			self.gui.f_code.setText(code)
 
 	def saveEntities(self):
-		import qshot.api.properties as custcol
+		import qshot.api.custom_columns as custcol
 		values = self._beforeSave()
 		project = api.resolve_one('Project', values['project'])
-		code = custcol.get_column_name(values['link_type'], project, values['code'])
+		code = custcol.get_custom_column_name(values['link_type'], project, values['code'])
 		datatype = ('assetlist' if values['datatype']=='Asset List'
 		            else values['datatype'].split('(')[-1].split(')')[0])
 		#kwargs.update(locals().copy())
