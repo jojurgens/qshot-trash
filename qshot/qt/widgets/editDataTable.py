@@ -83,13 +83,11 @@ class _RowDragTable(QtGui.QTableWidget):
 		if event.mimeData().hasFormat(_DragTableMimeData.MIME_TYPE):
 			event.acceptProposedAction()
 
-
 	def dragMoveEvent(self, event):
 		if event.mimeData().hasFormat(_DragTableMimeData.MIME_TYPE):
 			event.accept()
 		else:
 			event.ignore()
-
 
 	def dropEvent(self, event):
 		self._debug('')
@@ -117,7 +115,6 @@ class _RowDragTable(QtGui.QTableWidget):
 					self.setRowHeight(i, 20)
 
 
-
 	def keyPressEvent(self, event):
 		# ??? someone seems to process key down events, intercept here ....
 		if event.key() == QtCore.Qt.Key_Up:
@@ -129,7 +126,6 @@ class _RowDragTable(QtGui.QTableWidget):
 				event.ignore()
 				return
 		QtGui.QTableWidget.keyPressEvent(self, event)
-
 
 	def keyReleaseEvent(self, event):
 		if event.key() == QtCore.Qt.Key_Delete:
@@ -148,7 +144,6 @@ class _RowDragTable(QtGui.QTableWidget):
 				return
 		QtGui.QTableWidget.keyReleaseEvent(self, event)
 
-
 	def mouseMoveEvent(self, event):
 		if self.dragStartPosition is None:
 			return QtGui.QTableWidget.mousePressEvent(self, event)
@@ -165,17 +160,14 @@ class _RowDragTable(QtGui.QTableWidget):
 			drag.setMimeData(mimeData)
 			dropAction = drag.start(QtCore.Qt.MoveAction)
 
-
 	def mousePressEvent(self, event):
 		if event.button() == QtCore.Qt.LeftButton:
 			self.dragStartPosition = QtCore.QPoint(event.pos())	# copy here
 		return QtGui.QTableWidget.mousePressEvent(self, event)
 
-
 	def mouseReleaseEvent(self, event):
 		self.dragStartPosition = None
 		return QtGui.QTableWidget.mouseReleaseEvent(self, event)
-
 
 	###################################################
 	## methods
@@ -187,7 +179,6 @@ class _RowDragTable(QtGui.QTableWidget):
 			self.removeRow(index)
 		return index
 
-
 	def swapItem(self, rowFrom, colFrom, rowTo, colTo):
 		self._debug('')
 		itemFrom = self.takeItem(rowFrom, colFrom)
@@ -195,13 +186,11 @@ class _RowDragTable(QtGui.QTableWidget):
 		self.setItem(rowTo, colTo, itemFrom)
 		self.setItem(rowFrom, colFrom, itemTo)
 
-
 	def swapRow(self, rowFrom, rowTo):
 		self._debug('')
 		for i in range(self.columnCount() ):
 			self.swapItem(rowFrom, i, rowTo, i)
 		self.rowMoved.emit(rowFrom, rowTo)
-
 
 	def moveCurrentRowDown(self):
 		self._debug('')
@@ -211,7 +200,6 @@ class _RowDragTable(QtGui.QTableWidget):
 			if index < count -1:
 				self.swapRow(index, index +1)
 				self.selectRow(index +1)
-
 
 	def moveCurrentRowUp(self):
 		self._debug('')
@@ -233,19 +221,35 @@ class _RowDragTable(QtGui.QTableWidget):
 			self.blockSignals(False)
 
 
-class DataTableDialog(QtGui.QWidget):
+
+class DataTableDialog(QtGui.QDialog):
 	finished = QtCore.Signal(object)
 	dataChangedStr  = QtCore.Signal(unicode)
 	dataChangedList = QtCore.Signal(list)
-	_debug = loggers.getLogger(__name__+'.DataTableDialog').debug
 
 	def __init__(self, parent, data=None):
 		super(DataTableDialog, self).__init__(parent)
+		self.mainLayout = QtGui.QHBoxLayout()
+		self.setLayout(self.mainLayout)
+		self.content = DataTableWidget(self, data)
+		self.content.finished.connect(self.finished)
+		self.content.dataChangedStr.connect(self.dataChangedStr)
+		self.content.dataChangedList.connect(self.dataChangedList)
+		self.mainLayout.addWidget(self.content)
+
+
+class DataTableWidget(QtGui.QWidget):
+	finished = QtCore.Signal(object)
+	dataChangedStr  = QtCore.Signal(unicode)
+	dataChangedList = QtCore.Signal(list)
+	_debug = loggers.getLogger(__name__+'.DataTableWidget').debug
+
+	def __init__(self, parent, data=None):
+		super(DataTableWidget, self).__init__(parent)
 		self._debug('')
 		self.build()
 		if data:
 			self.load(data)
-##		self.resize(300, 450)
 		self.setWindowTitle('Edit data')
 
 	def load(self, data):
@@ -257,7 +261,6 @@ class DataTableDialog(QtGui.QWidget):
 		self._debug('')
 		self.textArea.setPlainText('')
 		self.table.clear()
-
 
 	def build(self):
 		self._debug('')
@@ -293,9 +296,10 @@ class DataTableDialog(QtGui.QWidget):
 		lay2.addWidget(self.insertButton)
 ##		lay2.addWidget(self.cancelButton)
 
-		mainLay = QtGui.QVBoxLayout(self)
-		mainLay.addLayout(lay1)
-		mainLay.addLayout(lay2)
+		self.mainLayout = QtGui.QVBoxLayout(self)
+		self.mainLayout.addLayout(lay1)
+		self.mainLayout.addLayout(lay2)
+		self.setLayout(self.mainLayout)
 
 	def fillTable(self, data):
 		self._debug('')
@@ -372,12 +376,14 @@ def _demo():
 	words = words.split(u',')
 	from qshot.qt.darkscheme import applyScheme
 	qapp = QtGui.QApplication(sys.argv)
+
 	w = DataTableDialog(None, words)
 	def callback(what, data):
 		print(what+':', data)
 	w.dataChangedStr.connect(lambda x: callback('dataChangedStr', x))
 	w.dataChangedList.connect(lambda x: callback('dataChangedList', x))
 	w.finished.connect(lambda x: callback('finished', x))
+	w.resize(600, 300)
 
 	applyScheme(w)
 	w.show()
