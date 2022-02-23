@@ -100,7 +100,6 @@ class ToolBar(ToolBar):
 
 		self.dialog = cr.DialogWrapper(self, self.app18, 'ColumnSchema',
 		                               project=project,
-		                               showRestartMessage = False,
 		                               entityData={'link_type': 'Shot'})
 		self.dialog._window.after_save.connect(lambda *x: self.signal_reload_grid.emit())
 		self.dialog.show()

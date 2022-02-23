@@ -110,14 +110,15 @@ def get_schema(link_type, project, code, datatype='', name='',
 			raise qshot.exc.ArgumentError('datatype not specified')
 
 		args.update({
-		    'link_type': link_type, 'code': code, 'name': name,
-		    'datatype': datatype, 'default_value':  default_value,
-		    'gui_visible': gui_visible, 'default_visible':  default_visible,
+		    'project':        resolve_one('Project', project),
+		    'link_type':      link_type,
+		    'code':           code,
+		    'name':           name,
+		    'datatype':       datatype,
+		    'default_value':  default_value,
+		    'gui_visible':    gui_visible,
+		    'default_visible':default_visible,
 		})
-		if isinstance(project, (int, long)):
-			args['project_id'] = project
-		else:
-			args['project_id'] = project['id']
 
 		schema = ColumnSchema(**args)
 		if commit:
