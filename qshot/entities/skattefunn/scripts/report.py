@@ -25,13 +25,17 @@ def get_pivots():
     pivots = []
 
 
+    piv = pd.pivot_table(df,
+                   values='hours',
+                   index=['project'],
+                   columns=['user'], aggfunc=aggfunc , margins=True)
+    pivots.append(['Total', piv.replace(np.nan, '-')])
+
     piv = pd.pivot_table(df[df.project=='realtime'],
                    values='hours',
                    index=['project', 'activity'],
                    columns=['user'], aggfunc=aggfunc , margins=True)
     pivots.append(['Realtime Hours', piv.replace(np.nan, '-')])
-
-
 
     piv = pd.pivot_table(df[df.project=='batch'],
                    values='hours',
@@ -39,11 +43,12 @@ def get_pivots():
                    columns=['user'], aggfunc=aggfunc , margins=True)
     pivots.append(['Batch Hours', piv.replace(np.nan, '-')])
 
+
     piv = pd.pivot_table(df,
                    values='hours',
-                   index=['project'],
-                   columns=['user'], aggfunc=aggfunc , margins=True)
-    pivots.append(['Total', piv.replace(np.nan, '-')])
+                   index=['user'],
+                   columns=['qproject'], aggfunc=aggfunc , margins=True)
+    pivots.append(['By User', piv.replace(np.nan, '-')])
 
 
     piv = pd.pivot_table(df,

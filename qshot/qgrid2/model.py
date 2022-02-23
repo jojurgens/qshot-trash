@@ -61,7 +61,7 @@ class TreeItem(object):
 		# `index` is required if colConfigX isnt passed;
 
 		# FIXME: This is very similar to getRowData
-		#        getRowData() is in RowData() and also returns item and also returns item
+		#        getRowData() is in RowData() and also returns item
 		#        rowInfo() is on TreeItem, so it just passes the item
 		itemX, colConfigX, rowDataX, cellDataX = \
 		    self.rowObject.getRowData(index2017, self, colConfigX, caller=caller)
@@ -351,6 +351,8 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 
 		In the future we should reimplement normal updating of the model here,
 		to make it work outside Qshot
+
+		FixMe: At what point is layoutChanged emitted?
 		"""
 		self.modelDataEdited.emit({'column': colConfigX.code,
 		                           'rows':   [rowDataX],
