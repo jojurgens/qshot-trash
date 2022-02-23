@@ -62,7 +62,7 @@ QFM_USER_PRETTIFY = {
 QFM_COMPUTER_MAP = (
 	("name", "code"),
 	("name", "name"),
-	("description", "primary_owner_name"), # prettify
+	#("description", "primary_owner_name"), # prettify
 	("ip", "ip_address"),
 	("location", "location"),
 	("cpu", "processor_type"),
