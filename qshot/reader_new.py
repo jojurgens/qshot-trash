@@ -387,25 +387,26 @@ def find_shots(conditions = None,
                include_ids = None,
                caller = '',
                query_name = ''):
+	args = locals().copy()
 	tm = time.time()
 
 	# bug 2015-07-06: conditions are emptied during query execution
-	args = dict(conditions = conditions,
-		        fancyfilters = fancyfilters,
-		        include_ids = include_ids,
-		        project = project,
-		        #sequences = sequences,
-		        qq_linked = qq_linked,
-		        text_search = text_search,
-	            caller = caller,
-		        query_name = query_name)
+	#args = dict(
+	#	conditions   = conditions,
+	#	fancyfilters = fancyfilters,
+	#	include_ids  = include_ids,
+	#	project      = project,
+	#	qq_linked    = qq_linked,
+	#	text_search  = text_search,
+	#	caller       = caller,
+	#	query_name   = query_name)
+	##args = {k: locals()[k] for k in ['caller', 'conditions', 'fancyfilters',
+	##								 'include_ids', 'project', 'qq_linked',
+	##								 'query_name', 'text_search']}
 
 	# do query
-	shotlist = api._gui_find('Shot', **args)
+	shotlist = api._gui_find('Shot', add_custom_columns=True, **args)
 	isinstance(shotlist, api.ShotList)
-
-##	import reader4
-##	shotlist = reader4.find_2018_w_properties('Shot', **args)
 
 	for entity in shotlist:
 		#func = entity.update_data if qshot._QGRID_ENTITY else entity.update
@@ -440,10 +441,10 @@ def find_shots(conditions = None,
 				h.sec2str(float(entity['cut_duration']) / 24,
 				          shortname=True, decimals=1)
 
-	if len(shotlist):
-		# FixMe: Check if project has any custom columns
-		assert c.CUSTOM_COLUMNS # ide helper
-		shotlist.fetch_custom_columns()
+	#if len(shotlist):
+	#	# FixMe: Check if project has any custom columns
+	#	assert c.CUSTOM_COLUMNS # ide helper
+	#	shotlist.fetch_custom_columns()
 	return shotlist
 
 def find_cutitems(**kwargs):
