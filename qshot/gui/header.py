@@ -470,10 +470,10 @@ class ProjectNavBar(object):
 	"""
 
 	class _ProjectMenuHackbang(projectmenu.ProjectMenu):
-		signal_select_shit = QtCore.pyqtSignal(object, str)
-		def _on_project_selected(self, project, icon):
+		headerProjectMenuChanged = QtCore.pyqtSignal(object, str)
+		def _projectSelected(self, project, icon):
 			name = project['name'].replace('&','&&')
-			self.signal_select_shit.emit(project, self.ENTITY_TYPE)
+			self.headerProjectMenuChanged.emit(project, self.ENTITY_TYPE)
 
 	def __init__(self, header):
 		self._header = header
@@ -483,9 +483,6 @@ class ProjectNavBar(object):
 		for k, widget in self._header.__dict__.items():
 			if k.startswith('pageLink_'):
 				pageType = k.split('_')[-1]
-				#for pageType in qshot.gui.main_pages.PageManager.pages.keys():
-				#button = getattr(header, 'pageLink_'+pageType, None)
-				#if button:
 				self._buttons[pageType] = widget
 				widget.clicked[bool].connect(lambda x, t=pageType: \
 					                         self._mainWindow.setPage(t))
@@ -497,7 +494,7 @@ class ProjectNavBar(object):
 
 	def _setupProjectMenu(self):
 		self._projectMenu = self._ProjectMenuHackbang(self._header.centralwidget, None)
-		self._projectMenu.signal_select_shit.connect(self.switchSHIT)
+		self._projectMenu.headerProjectMenuChanged.connect(self.switchSHIT)
 
 	def _setupPageButtonMenu(self):
 		menu = custom_pages.CustomPagesMenu(self._header.pageLink_Pages,

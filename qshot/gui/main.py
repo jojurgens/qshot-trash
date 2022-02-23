@@ -208,7 +208,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 
 	def _setupSignals(self):
 		self.gui.signal_command.connect(self._command_delegator)
-		self.gui.projectMenu.project_menu_changed.connect(self.setProject)
+		self.gui.projectMenu.projectMenuChanged.connect(self.setProject)
 
 		self.gui.logoButton.clicked[bool].connect(self.pageLoader.toggleProject)
 		self.gui.logoButton.setStyleSheet('background-color: transparent')
