@@ -537,10 +537,6 @@ class ProjectNavBar(object):
 			LOG.nag('Show Render tab')
 			hideOverride.append('Render')
 
-		if projectname in qsconfig.projects.has_review:
-			LOG.nag('Show Review/Playlist tabs')
-			hideOverride.append('Playlist')
-
 		if qshot._PLAYLIST:
 			hideOverride.append('Playlist')
 		#if projectname in qsconfig.projects.has_cutlists:

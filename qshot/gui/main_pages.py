@@ -729,14 +729,12 @@ class DialogManager(QtCore.QObject):
 	they are restored one the user goes back to that dialog's project/page.
 	"""
 	_perPageVisibility = {
-	    'playlistEditor': ['Shot', 'Version'],
 	    'setSails': ['Shot']
 	}
 	def __init__(self, window):
 		super(DialogManager, self).__init__(window)
 		self.window = window
 		self.dialogs = {
-		    'playlistEditor': {},
 		    'setSails': {}
 		}
 
@@ -785,12 +783,6 @@ class DialogManager(QtCore.QObject):
 						# Store current visibility, so that dialogs are restored corrrectly
 						entry['visible'] = entry['dialog'].isVisible()
 						entry['dialog'].hide()
-
-	def playlistEditor(self, page):
-		import qshot.gui.widgets.playListEditor as editor
-		dlg = editor.Dialog(self.window, page.app18, page.project,
-	                        closeOnEscape=False, hideOnClose=True)
-		return dlg
 
 	def setSails(self, page):
 		import qshot.projects.sabeltann as sabeltann
