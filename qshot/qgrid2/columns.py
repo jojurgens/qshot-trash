@@ -52,6 +52,10 @@ class ColumnConfig(object):
 		check_dupes = []
 		default_widths = self.args.get('defaultColumnWidths')
 		width_overrides = None
+
+		if getattr(self, 'gridConfig', {}).get('custom_columns'):
+			self._addCustomColumns(self.gridConfig['custom_columns'])
+
 		for entry in self._columns_config:
 			# Column config can be a tuple or a full ColumnConfig instance.
 			# We'll handle those separately.
@@ -112,11 +116,34 @@ class ColumnConfig(object):
 		for c in check_dupes.values():
 			if len(c)>1:
 				print(c)
-				raise ArithmeticError('Duplicate entries for column %s' % c[0]['code'])
-		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
+				qshot.RAISE_HELL('Duplicate entries for column %s' % c[0]['code'])
 
+		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
 		self.setColumnColors()
 		self.setHeaderToolTips()
+
+	def _addCustomColumns(self, columns, insertIndex=None):
+		assert qshot.constants.CUSTOM_COLUMNS # ide helper
+
+		if getattr(self, '_insertCustomColumnsAfter', ''):
+			insertIndex = [i for i, x in enumerate(self._columns_config)
+						   if x.code==self._insertCustomColumnsAfter][0]
+		else:
+			insertIndex = insertIndex or len(self._columns_config)
+
+		for col in columns:
+			if col['datatype']=='assetlist':
+				import qshot.gui.widgets.tagEditor as tagEditor
+				qshot.constants.CUSTCOL_CLOTHSIM
+
+				clothInsertIndex = [i for i, x in enumerate(self._columns_config)
+				                    if isinstance(x, tagEditor.AssetColumn)][0]
+
+				col = tagEditor.AssetColumn(**col)
+				self._columns_config.insert(clothInsertIndex, col)
+			else:
+				self._columns_config.insert(insertIndex, col)
+			insertIndex += 1
 
 	def _add_auditing_columns(self, DEPRECATE_datatype=None, defaultWidths=None,
 	                          widthOverrides=None, private=False):#, insertAfter=None):
@@ -212,7 +239,6 @@ class ColumnConfig(object):
 					tip = tipclass.get(name)
 					if tip:
 						col['headerToolTip'] = tip
-
 
 	def _thumbnailDataColumn(self, returnConfig=False):
 		from qshot.qt.color import Color2
@@ -357,7 +383,6 @@ class ColumnConfig3(ColumnConfig2):
 				if code in check_dupes:
 					qshot.RAISE_HELL('Duplicate entries for column %s' % code)
 					continue
-
 
 				if entry.code in default_widths:
 					entry.width = default_widths[entry.code]

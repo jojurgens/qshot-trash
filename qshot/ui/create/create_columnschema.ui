@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>305</width>
-    <height>416</height>
+    <width>299</width>
+    <height>418</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -17,6 +17,11 @@
    <layout class="QVBoxLayout" name="verticalLayout">
     <item>
      <widget class="QWidget" name="widget" native="true">
+      <property name="font">
+       <font>
+        <pointsize>9</pointsize>
+       </font>
+      </property>
       <layout class="QVBoxLayout" name="verticalLayout_2">
        <item>
         <widget class="QLabel" name="label_title">
@@ -41,15 +46,18 @@
           <enum>QFormLayout::AllNonFixedFieldsGrow</enum>
          </property>
          <item row="1" column="0">
-          <widget class="QLabel" name="nameLabel">
+          <widget class="QLabel" name="l_name">
            <property name="minimumSize">
             <size>
-             <width>53</width>
+             <width>60</width>
              <height>0</height>
             </size>
            </property>
            <property name="text">
             <string>Name</string>
+           </property>
+           <property name="alignment">
+            <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
            </property>
           </widget>
          </item>
@@ -60,12 +68,15 @@
           <widget class="QLabel" name="l_code">
            <property name="minimumSize">
             <size>
-             <width>53</width>
+             <width>60</width>
              <height>0</height>
             </size>
            </property>
            <property name="text">
             <string>Code</string>
+           </property>
+           <property name="alignment">
+            <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
            </property>
           </widget>
          </item>
@@ -76,37 +87,63 @@
           <widget class="QLabel" name="l_link_type">
            <property name="minimumSize">
             <size>
-             <width>53</width>
+             <width>60</width>
              <height>0</height>
             </size>
            </property>
            <property name="text">
             <string>Link Type</string>
            </property>
+           <property name="alignment">
+            <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+           </property>
           </widget>
          </item>
          <item row="3" column="1">
           <widget class="QComboBox" name="f_link_type">
            <property name="enabled">
-            <bool>false</bool>
+            <bool>true</bool>
            </property>
+           <item>
+            <property name="text">
+             <string/>
+            </property>
+           </item>
+           <item>
+            <property name="text">
+             <string>Asset</string>
+            </property>
+           </item>
+           <item>
+            <property name="text">
+             <string>Sequence</string>
+            </property>
+           </item>
            <item>
             <property name="text">
              <string>Shot</string>
             </property>
            </item>
+           <item>
+            <property name="text">
+             <string>Version</string>
+            </property>
+           </item>
           </widget>
          </item>
          <item row="4" column="0">
-          <widget class="QLabel" name="typeLabel">
+          <widget class="QLabel" name="l_datatype">
            <property name="minimumSize">
             <size>
-             <width>53</width>
+             <width>60</width>
              <height>0</height>
             </size>
            </property>
            <property name="text">
             <string>Data Type</string>
+           </property>
+           <property name="alignment">
+            <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
            </property>
           </widget>
          </item>
@@ -140,15 +177,18 @@
           </widget>
          </item>
          <item row="5" column="0">
-          <widget class="QLabel" name="categoryLabel">
+          <widget class="QLabel" name="l_category">
            <property name="minimumSize">
             <size>
-             <width>53</width>
+             <width>60</width>
              <height>0</height>
             </size>
            </property>
            <property name="text">
             <string>Category</string>
+           </property>
+           <property name="alignment">
+            <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
            </property>
           </widget>
          </item>
@@ -159,12 +199,15 @@
           <widget class="QLabel" name="l_project">
            <property name="minimumSize">
             <size>
-             <width>53</width>
+             <width>60</width>
              <height>0</height>
             </size>
            </property>
            <property name="text">
             <string>Project</string>
+           </property>
+           <property name="alignment">
+            <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
            </property>
           </widget>
          </item>
@@ -183,8 +226,17 @@
           <layout class="QVBoxLayout" name="verticalLayout_3">
            <item>
             <widget class="QLabel" name="l_description">
+             <property name="minimumSize">
+              <size>
+               <width>60</width>
+               <height>0</height>
+              </size>
+             </property>
              <property name="text">
               <string>Description</string>
+             </property>
+             <property name="alignment">
+              <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
              </property>
             </widget>
            </item>

@@ -115,6 +115,20 @@ class CreateEntity(qtwindow.MainWindow):
 		#values['project'] = self.project
 		return values
 
+	def validate(self, showWarning=True):
+		ok = True
+		values = self.getValues()
+		for k in self.required:
+			label = self.gui.__dict__.get('label_'+k, self.gui.__dict__.get('l_'+k))
+			if not values[k]:
+				label.setStyleSheet('color:red')
+				ok = False
+			else:
+				label.setStyleSheet('')
+		if not ok and showWarning:
+			QtGui.QMessageBox.warning(self, 'Incomplete Data', 'Missing required values')
+		return ok
+
 	def clear(self, *x):
 		for lineEdit in self.findChildren(QtGui.QLineEdit):
 			self.setValue(lineEdit, '')
@@ -302,6 +316,7 @@ class CreateConfig(CreateEntity):
 class CreateColumnSchema(CreateEntity):
 	entity_type = 'ColumnSchema'
 	ui_file = create_columnschema_ui
+	required = ['code', 'datatype', 'link_type', 'name', 'project']
 
 	def __init__(self, parent, APPX, project=None, standalone=False,
 	             entityData=None, closeWhenDone=False, showRestartMessage=True):
@@ -330,6 +345,8 @@ class CreateColumnSchema(CreateEntity):
 			self.gui.f_code.setText(code)
 
 	def saveEntities(self):
+		if not self.validate():
+			return
 		import qshot.api.custom_columns as custcol
 		values = self._beforeSave()
 		project = api.resolve_one('Project', values['project'])
@@ -381,7 +398,6 @@ class CreateUsers(CreateEntity):
 
 	def saveEntities(self):
 		if not self.validate():
-			QtGui.QMessageBox.warning(self, 'Incomplete', 'Missing required values')
 			return
 		values = self.getValues()
 		values.pop('project', None)
@@ -396,18 +412,6 @@ class CreateUsers(CreateEntity):
 			self._restoreAfterSave()
 			return
 		self._afterSave(entity)
-
-	def validate(self):
-		ok = True
-		values = self.getValues()
-		for k in self.required:
-			label = self.gui.__dict__['label_'+k]
-			if not values[k]:
-				label.setStyleSheet('color:red')
-				ok = False
-			else:
-				label.setStyleSheet('')
-		return ok
 
 
 class CreateSequence(CreateEntity):

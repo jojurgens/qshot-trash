@@ -615,8 +615,7 @@ class EntityPage_Gui(object):
 		toolbar.signal_command.connect( lambda *x: self.page._command_delegator(*x))
 		toolbar.signal_command2.connect( lambda x: self.page._command_delegator2(x))
 		toolbar.runCommandSignal.connect(lambda *x: self.page.runCommand(*x))
-		# Try to expand panels when gui shown. Didnt work
-		## toolbar.signal_showDialog.connect(lambda x: self.widget.signal_showDialog.emit(x))
+		toolbar.signal_showDialog.connect(lambda x: self.widget.signal_showDialog.emit(x))
 
 		self._log.debug('/END _buildToolBar (%s)' % (self.parentName2018))
 
@@ -638,7 +637,7 @@ class EntityPage_Gui(object):
 		            modules        = self.config_page.classes,
 		            gridConfig     = self.config_page['gridConfig'],
 		            objectName2018 = self.parentName2018+'/grd',
-		            addCustomColumns=self.page_type=='Shot' and qshot.DEV2022,
+		            addCustomColumns=self.page_type in qshot.sql.model._HAS_CUSTOM_COLUMNS,
 		            logName        =  (('%sPage' if self.config_page['is_subtab']
 		                                else '%sSubTab') % self.config_page['page_type'])
 		            )

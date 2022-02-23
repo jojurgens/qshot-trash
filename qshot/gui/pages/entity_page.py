@@ -996,16 +996,10 @@ class EntityPage(object):
 					pass # yes, really
 
 		elif what == 'addCustomColumn':
-			if self.page_type=='Shot':
-				import qshot.gui.create_entities as cr
-				gui = cr.show_dialog(self.widget, self.app18, 'ColumnSchema',
-				                     project = self.projectname,
-				                     entityData={'link_type': self.pageType})
-			else:
-				self.showAppMessage('warn', '',
-				                    ("Custom columns have only been implemented"
-				                     " for shots\nCan't do much here. Sorry, dude"))
-				return
+			import qshot.gui.create_entities as cr
+			gui = cr.show_dialog(self.widget, self.app18, 'ColumnSchema',
+		                         project = self.projectname,
+		                         entityData={'link_type': self.page_type})
 
 		elif what == c.EXPORT_CSV:
 			self.pageGrid.exportGridData(visibleOnly = True,

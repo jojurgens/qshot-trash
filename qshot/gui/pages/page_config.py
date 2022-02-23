@@ -139,8 +139,9 @@ class PageConfig(qshot.sdict):
 				self[k] = None
 		del(pageArguments_novalue)
 
-		self.has_right_sidebar = any([self.has_details, self.has_notes, self.has_movie,
-									  self.side_tabs, self.subtabs_info])
+		if not self.has_right_sidebar:
+			self.has_right_sidebar = any([self.has_details, self.has_notes, self.has_movie,
+										  self.side_tabs, self.subtabs_info])
 
 	def __repr__(self):
 		return '<PageConfig (%s/%s) at %s>' % (self.page_type, self.projectname,
@@ -159,6 +160,45 @@ class PageConfig(qshot.sdict):
 		self._setGridConfig('acceptDropXXX', self.page_type in grid_acceptDrop)
 		self._setGridConfig('acceptEntityDrop', grid_acceptEntityDrop.get(self.page_type, []))
 		self._setGridConfig('thumbnailRatio', grid_thumbnailRatio.get(self.page_type, 1))
+
+		# .....................................................................
+		# 2022-00 Add custom columns. I have no idea where to put this, so just using
+		# gridConfig for now, since that means less refactor crap, and we need
+		# to wait for the other qgrid branches to be merged in before doing it
+		# properly
+
+		assert c.CUSTOM_COLUMNS # ide helper
+		self.gridConfig['custom_columns'] = []
+		if self.project['code']!='NO_PROJECT':
+			from qshot.api import ColumnSchemaCache
+			schema = ColumnSchemaCache.get(self.page_type, self.project['code'])
+			if schema:
+				for prop in schema:
+					code = prop.code.split('/')[-1]
+					##if code not in columnNames:
+					entry = {
+						'code': code,
+						'nicename': prop.name,
+						'datatype': prop.datatype,
+						'editable': prop.datatype!='assetlist',
+						'hidden': True, # not prop.default_visible,
+						'private': False, #not prop.gui_visible,
+						'columnGroup': prop.category or 'Custom Columns'
+					}
+					self.gridConfig['custom_columns'].append(entry)
+				#if prop.datatype=='assetlist':
+				#	c.CUSTCOL_CLOTHSIM
+				#	clothInsertIndex = [i for i, x in enumerate(self._columns_config)
+				#	                    if isinstance(x, tagEditor.AssetColumn)][0]
+				#	col = tagEditor.AssetColumn(code=code,
+				#	                            editable=False,
+				#	                            nicename=prop.name,
+				#	                            **entry[-1])
+				#	self._columns_config.insert(clothInsertIndex, col)
+				#else:
+				#	self._columns_config.insert(insertIndex, entry)
+				#insertIndex += 1
+
 
 	def _setGridConfig(self, key, value):
 		if key not in self.gridConfig:
