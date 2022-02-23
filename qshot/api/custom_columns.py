@@ -175,10 +175,8 @@ def set_data(entity, schema, value, add_to_session=True, commit=COMMIT):
 def fetch(entitylist, inject=True):
 	from .find import _fnd
 	enttype = entitylist[0]['entity_type']
-	if enttype != 'Shot':
-		return
 
-	# This fails if Shotlist contains shots from different projects,
+	# This fails if entitylist contains shots from different projects,
 	# but that's very rare, so don't care
 	schemas = ColumnSchemaCache.get(enttype, entitylist[0]['project_id'])
 
@@ -209,7 +207,7 @@ def fetch(entitylist, inject=True):
         #   'knerten5/Shot/focal_length': {'code': 'knerten5/Shot/focal_length',
         #                                   ...
         #                                   'value': '25'}
-		parent_id = col['shot_id']
+		parent_id = col[pk]
 		colname = col['code']
 		cols_per_shot.setdefault(parent_id, {})
 		cols_per_shot[parent_id][colname] = col
@@ -254,7 +252,7 @@ def fetch(entitylist, inject=True):
 		#s['_property_schema'] = {}
 		for col_schema in schemas:
 			code = col_schema['code'] # CustomColumns are named {projctname}/{entity_type}/{colname}
-			colname = code.split('/')[-1] # breakpoint: colname in ('sword_belt','hands','cloth_sim')
+			colname = code.split('/')[-1]
 
 			if code in cols_per_shot.get(s['id'], {}):
 				# CustomColumn record exists for current column on current entity
@@ -297,14 +295,34 @@ def _resolve_entities(asset_ids, entitylist, schemas):
 				ent[colname] = hackadoodle
 
 def _convert_datatype(datatype, data, key='value', in_place=True):
+	def handle_errors(datatype, value):
+		if datatype in ('int', 'float'):
+			# Maybe someone changed this from bool to int
+			if data[key]=='True':
+				return 1
+			elif data[key]=='False':
+				return 0
+			else:
+				# Maybe user changed datatype from str to int. If so, just remove the value.
+				# We need a validator for this - or separate columns for each datatype,
+				# but let's just hope no one does anything as silly as this
+				return None
+		return None
+
 	if data[key]=='' and datatype in ('int', 'float', 'bool'):
 		return None
 	if datatype=='str':
 		value = data[key]
 	elif datatype=='int':
-		value = int(data[key])
+		try:
+			value = int(data[key])
+		except:
+			value = handle_errors('int', data[key])
 	elif datatype=='float':
-		value = float(data[key])
+		try:
+			value = float(data[key])
+		except:
+			value = handle_errors('float', data[key])
 	elif datatype=='bool':
 		value = data[key] in ('True', '1')
 	elif datatype=='assetlist':

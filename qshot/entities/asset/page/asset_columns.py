@@ -47,6 +47,7 @@ def afterTagsChanged(view, value):
 
 class ColumnConfig(qgrid_columns.ColumnConfig2):
 	_insert_tasks_after_column = 'shotcount'
+	_insertCustomColumnsAfter = 'tagstr'
 
 	def _stuffChanged(self, what, view, value):
 		_refreshSidebar_and_invalidateCache(what, self.project['id'], view, value)
