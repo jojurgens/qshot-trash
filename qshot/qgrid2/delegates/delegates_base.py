@@ -257,21 +257,24 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 		self._log.debug('')
 		tm = time.time()
 		item = index.internalPointer()
+		item, colConfigX, rowDataX, cellDataX = item.rowObject.getRowData(index, item)
 		if item.isGroupingRow:
 			return
 
 		if item.columnConfig(index).code == 'value' \
-		   and item.itemRowSourceData['entity_type'] == 'Config'\
-		   and item.itemRowSourceData['datatype'] == 'list':
-			cellData = self.getCellDataX(index)[-1]
-			value = cellData['edit'].split(',')
+		   and rowDataX['entity_type'] == 'Config'\
+		   and rowDataX['datatype'] == 'list':
+			value = cellDataX['value'].split(',')
 			from qshot.qt.widgets.editDataTable import DataTableDialog
 			self.editWidget = DataTableDialog(parent, value)
 			self.editWidget.show()
 
-			def whenDOne(x):
-				self.parent().model().setData(index, u','.join(x), QtCore.Qt.EditRole)
-			self.editWidget.finished.connect(whenDOne)
+			def editFinished(values):
+				model = self.parent().model()
+				text = u','.join([x.strip() for x in values if x.strip()])
+				model.setData(index, text, QtCore.Qt.EditRole)
+				model.layoutChanged.emit()
+			self.editWidget.finished.connect(editFinished)
 			return
 
 		if not self.columnSingle:

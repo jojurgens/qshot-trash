@@ -489,6 +489,7 @@ def showEntityHistoryDialog(parent, entity_type, entity_id, standalone=False, co
 		    'width': column_widths.get(code, 50)
 		})
 
+# FixMe: Show history for custom columns
 ##	assert c.CUSTOM_COLUMNS # ide helper
 ##	if column and column in entity.get(qshot.constants.properties, {}):
 ##		from qshot.api import ColumnSchemaCache

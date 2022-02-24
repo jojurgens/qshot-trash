@@ -72,6 +72,6 @@ def showSetSailsWindow(parent, pageSet):
 	dlg = SetSails(parent)
 	dlg.setSail.connect(lambda letter, state: buttonCallback(dlg, letter, state))
 	pageSet.subPage_gridSelectionChanged.connect(dlg.setCheckedButtons)
-	dlg.setCheckedButtons({qgconst.SL_ROWDATA: pageSet.currentPage().selectedEntities()})
+	dlg.setCheckedButtons({qgconst.SL_ROWDATA: parent.page().selectedEntities()})
 	dlg.show()
 	return dlg

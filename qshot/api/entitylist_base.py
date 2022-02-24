@@ -1003,10 +1003,9 @@ class EntityList(_List_BaseClass, _basebase):
 		return self
 
 	def fetch_custom_columns(self):
-		if (self.entity_type in m._HAS_CUSTOM_COLUMNS
-		    and len(self)):
-			import qshot.api.properties
-			qshot.api.properties.fetch(self)
+		if len(self) and self.entity_type in m._HAS_CUSTOM_COLUMNS:
+			import qshot.api.custom_columns
+			qshot.api.custom_columns.fetch_custom_columns(self)
 
 	def expire(self):
 		"""Remove references to the ``QuerySet``, ``ConnectionWrapper``, close any

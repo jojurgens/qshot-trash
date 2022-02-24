@@ -1204,7 +1204,7 @@ class Note(_b.EntityBase, DeclarativeBase,
 	def set_thumbnail(self, attachment=None):
 		def equal(ent1, ent2):
 			return ent1.thumbnail.get('thumbnail_created_at') \
-			       == ent2.get('thumbnail_created_at')
+			       == enprojt2.get('thumbnail_created_at')
 		n = self
 		attachment = attachment or n.attachment
 		if attachment:
@@ -2120,92 +2120,6 @@ class Thumbnail(_b.EntityBase, DeclarativeBase):
 
 # =============================================================================
 
-class ColumnSchema(Base, DeclarativeBase, _b.ProjectLink_mixin):
-	__tablename__ =  'ColumnSchema'
-	ColumnSchema = None
-
-	id = sq.Column(sq.Integer, primary_key=True, info={'no_events': True})
-	name            = sq.Column(sq.String(256),   nullable=False)
-	link_type       = sq.Column(sq.String(16),    nullable=False)
-	datatype        = sq.Column(sq.String(16),    nullable=False)
-	description     = sq.Column(sq.Unicode(2048), default=u'')
-	category        = sq.Column(sq.Unicode(666),  default=u'')
-	default_value   = sq.Column(sq.Unicode(666),  default=u'')
-	default_visible = sq.Column(sq.Boolean, default=False)
-	gui_visible     = sq.Column(sq.Boolean, default=True)
-
-	def __repr__(self):
-		return Str2("%s('%s', id=%s)"  % (self.__tablename__, self.code, self.id))
-
-
-class CustomColumn(Base, DeclarativeBase, _b.ProjectLink_mixin):
-	__tablename__ =  'CustomColumn'
-
-	id               = sq.Column(sq.Integer, primary_key=True, info={'no_events': True})
-	code             = sq.Column(sq.String(256), default='')
-	#datatype        = sq.Column(sq.String(16), nullable=False)
-	value            = sq.Column(sq.Unicode(9999))
-	int_value        = sq.Column(sq.Integer)
-	float_value      = sq.Column(sq.Float)
-	bool_value       = sq.Column(sq.Boolean)
-	date_value       = sq.Column(sq.Date, nullable=True)
-	datetime_value   = sq.Column(sq.DateTime, nullable=True)
-
-	def __init__(self, schema, value, shot=None, asset=None, project=None):
-		super(CustomColumn, self).__init__()
-		for etype, entity in (('shot', shot), ('asset',asset),
-	                          ('project',project)):
-			if isinstance(entity, integer_types):
-				setattr(self, etype+'_id', entity)
-			else:
-				setattr(self, etype, entity)
-
-		self.schema   = schema
-		self.code     = schema.code
-		self.value    = value
-
-	def __repr__(self):
-		try:
-			return Str2("%s('%s'='%s')" \
-		               % (self.__tablename__, self.code, self.value))
-		except UnicodeEncodeError:
-			return ("%s('%s'=<unicode>)" \
-		            % (self.__class__.__name__, self.code))
-
-	@sq.orm.validates('value')
-	def validate_value(self, key, value):
-		if self.schema.datatype=='int':
-			self.int_value = value
-		elif self.schema.datatype=='float':
-			self.float_value = value
-		elif self.schema.datatype=='bool':
-			self.bool_value = value
-		elif self.schema.datatype=='date':
-			self.date_value = value
-		elif self.schema.datatype=='datetime':
-			self.datetime_value = value
-		elif self.schema.datatype=='assetlist':
-			if isinstance(value, (list, tuple)):
-				value = ','.join(map(Str2, value))
-			elif isinstance(value, integer_types):
-				value = Str2(value)
-			elif not isinstance(value, Basestring):
-				raise TypeError('assetlist')
-		elif self.schema.datatype!='str':
-			raise qshot.exc.SchemaError("Unknown datatype '%s'" % self.schema.datatype)
-		return Unicode(value)
-
-sqh.setup_one_to_many(ColumnSchema, CustomColumn, one_attr='schema')
-sqh.setup_one_to_many(Shot, CustomColumn)
-
-class SchemaColumnDefault(Base, DeclarativeBase, _b.ProjectLink_mixin):
-	__tablename__ =  'SchemaColumnDefault'
-	id          = sq.Column(sq.Integer, primary_key=True, info={'no_events': True})
-	entity_type = sq.Column(sq.String(32))
-	column_name = sq.Column(sq.String(64))
-	datatype    = sq.Column(sq.String(64))
-	values      = sq.Column(sq.Text)
-
 
 class Qa_activities(Base, DeclarativeBase):
 	__tablename__ = 'Qa_activities'
@@ -2321,6 +2235,108 @@ class GitLog(Base, DeclarativeBase):
 	date        = sq.Column(sq.DateTime)
 	message     = sq.Column(sq.VARCHAR(2222))
 
+
+class ColumnSchema(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
+	__tablename__ =  'ColumnSchema'
+	#ColumnSchema = None
+
+	#id = sq.Column(sq.Integer, primary_key=True, info={'no_events': True})
+	#code            = sq.Column(sq.String(256))
+	name            = sq.Column(sq.String(256),   nullable=False)
+	link_type       = sq.Column(sq.String(16),    nullable=False)
+	datatype        = sq.Column(sq.String(16),    nullable=False)
+	description     = sq.Column(sq.Unicode(2048), default=u'')
+	category        = sq.Column(sq.Unicode(666),  default=u'')
+	default_value   = sq.Column(sq.Unicode(666),  default=u'')
+	default_visible = sq.Column(sq.Boolean, default=False)
+	gui_visible     = sq.Column(sq.Boolean, default=True)
+
+	def __repr__(self):
+		return Str2("%s('%s', id=%s)"  % (self.__tablename__, self.code, self.id))
+
+
+class SchemaColumnDefault(Base, DeclarativeBase, _b.ProjectLink_mixin):
+	__tablename__ =  'SchemaColumnDefault'
+	id          = sq.Column(sq.Integer, primary_key=True, info={'no_events': True})
+	entity_type = sq.Column(sq.String(32))
+	column_name = sq.Column(sq.String(64))
+	datatype    = sq.Column(sq.String(64))
+	values      = sq.Column(sq.Text)
+
+
+class CustomColumn(Base, DeclarativeBase, _b.ProjectLink_mixin):
+	__tablename__ =  'CustomColumn'
+
+	id               = sq.Column(sq.Integer, primary_key=True, info={'no_events': True})
+	code             = sq.Column(sq.String(256), default='')
+	value            = sq.Column(sq.Unicode(19999))
+	int_value        = sq.Column(sq.Integer)
+	float_value      = sq.Column(sq.Float)
+	bool_value       = sq.Column(sq.Boolean)
+	date_value       = sq.Column(sq.Date, nullable=True)
+	datetime_value   = sq.Column(sq.DateTime, nullable=True)
+	retired          = sq.Column(sq.Boolean, default=False)
+
+	def __init__(self, schema, value, project=None, **kwargs):
+		super(CustomColumn, self).__init__()
+		linked_entities = {'project': project}
+		supported_types = [x.lower() for x in _HAS_CUSTOM_COLUMNS]
+
+		for colname in kwargs.keys():
+			if colname in supported_types:
+				linked_entities[colname] = kwargs.pop(colname)
+		if kwargs:
+			raise qshot.exc.SchemaError('Unknown column: %s' % ', '.join(kwargs.keys()))
+
+		for etype, entity in linked_entities.items():
+			if isinstance(entity, integer_types):
+				setattr(self, etype+'_id', entity)
+			else:
+				setattr(self, etype, entity)
+
+		self.schema   = schema
+		self.code     = schema.code
+		self.value    = value
+
+	def __repr__(self):
+		try:
+			return Str2("%s('%s'='%s')" \
+		               % (self.__tablename__, self.code, self.value))
+		except UnicodeEncodeError:
+			return ("%s('%s'=<unicode>)" \
+		            % (self.__class__.__name__, self.code))
+
+	@sq.orm.validates('value')
+	def validate_value(self, key, value):
+		if self.schema.datatype=='int':
+			self.int_value = value
+		elif self.schema.datatype=='float':
+			self.float_value = value
+		elif self.schema.datatype=='bool':
+			self.bool_value = value
+		elif self.schema.datatype=='date':
+			self.date_value = value
+		elif self.schema.datatype=='datetime':
+			self.datetime_value = value
+		elif self.schema.datatype=='assetlist':
+			if isinstance(value, (list, tuple)):
+				value = ','.join(map(Str2, value))
+			elif isinstance(value, integer_types):
+				value = Str2(value)
+			elif not isinstance(value, Basestring):
+				raise TypeError('assetlist')
+		elif self.schema.datatype!='str':
+			raise qshot.exc.SchemaError("Unknown datatype '%s'" % self.schema.datatype)
+		return Unicode(value)
+
+sqh.setup_one_to_many(ColumnSchema, CustomColumn, one_attr='schema')
+
+_HAS_CUSTOM_COLUMNS = ['Asset', 'Sequence', 'Shot', 'Version', 'Take']
+def _setup_custom_columns():
+	for typ in _HAS_CUSTOM_COLUMNS:
+		table = globals()[typ]
+		sqh.setup_one_to_many(table, CustomColumn)
+_setup_custom_columns()
 
 # *****************************************************************************
 # *****************************************************************************
@@ -2587,7 +2603,7 @@ _PROJECTABLE = [t for t in viewvalues(TABLES) if issubclass(t, _b.ProjectLink_mi
 _HAS_THUMBNAIL = dict((t.__tablename__,t)
                       for t in viewvalues(TABLES) if issubclass(t, _b.Thumbnail_mixin))
 _HAS_THUMBNAIL['PublishEvent'] = PublishEvent
-_HAS_CUSTOM_COLUMNS = ['Shot']
+
 # -----------------------------------------------------------------------------
 
 _dbconf = qshot.database_config

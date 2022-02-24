@@ -15,9 +15,7 @@ PRTIME= loggers.print_timing
 _NO_VALUE = qshot._NO_VALUE
 import qshot.config.dbconfig as dconf
 from qshot import loggers
-LOADLOG = loggers.getLogger('qshot.LOADING.reader2')
 LOG = loggers.getLogger(__name__)
-
 
 if 1:
 	def GET_FUCKSHIT(entity_type, project, filters,
@@ -78,7 +76,6 @@ if 1:
 			result = api._gui_find('Sequence', filters,
 			                       projectname = projectname,
 			                       query_name=query_name)
-			result.execute(True, caller)
 
 		# TAKE
 		elif entity_type=='Assetfile':

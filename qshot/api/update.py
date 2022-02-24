@@ -16,6 +16,7 @@ from qshot.lib.debug import typecheck
 import qshot.sql.model as m
 import qshot.sql.events
 import qshot.sql.helpers as sqh
+from . import custom_columns
 
 from qshot import loggers
 import qshot._timing as _timing
@@ -397,8 +398,7 @@ def set_column_value(entity_type, ids, column, value, return_type='dict'):
 			# custcols for entities that have actually changed, and reusing
 			# previously fetched cols for the remaining
 			assert qc.CUSTOM_COLUMNS # ide helper
-			import properties as api_custcol
-			api_custcol.fetch(result)
+			custom_columns.fetch(result)
 	else:
 		raise qshot.exc.ArgumentError('Missing return_type')
 
@@ -427,13 +427,14 @@ def _set_record_value(record, column, value, validate=True, placeholder_hack=Fal
 		# When no column with given name exists on table, see if it is a custom colum
 		# ToDo: Optionally pass CustomColumn info rather than always having to get it here
 		from qshot.api import ColumnSchemaCache
-		import properties as api_custcol
+		from . import custom_columns
+		qshot.constants.CUSTOM_COLUMNS
 		schema = ColumnSchemaCache.get(record.entity_type, record.project, column)
 		if schema:
 			# Set CustomColumn value ------------------------------------------
 			# This will either create a new CustomColumn record, or update the existing one
 			LOG.debug('Set custom column value on %s' % schema.code)
-			custcol = api_custcol.set_data(record, schema, value, commit=False)
+			custcol = custom_columns.set_data(record, schema, value, commit=False)
 			return {
 		        'current_value': qshot.NULL,
 		        qc.api_customcolumn: custcol

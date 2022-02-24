@@ -55,6 +55,7 @@ class VersionMasterDelegate(qgrid_delegates.CheckBoxDelegate):
 	"""
 
 class ColumnConfig(qgrid_columns.ColumnConfig3):
+	_insertCustomColumnsAfter = 'tagstr'
 
 	def __init__(self, project, gridConfig=None, **swallow):
 		self.project = project

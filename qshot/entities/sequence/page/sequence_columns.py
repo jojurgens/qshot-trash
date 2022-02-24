@@ -14,6 +14,7 @@ import qshot.icons2 as qicons
 
 class ColumnConfig(qgrid_columns.ColumnConfig2):
 	_insert_tasks_after_column = 'location'
+	_insertCustomColumnsAfter = 'tagstr'
 
 	def getColumnsData(self):
 		projectname, gridConfig = self.project['code'], self.gridConfig

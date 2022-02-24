@@ -29,6 +29,7 @@ def get_layers(parent, option, index):
 
 class ColumnConfig(qgrid_columns.ColumnConfig):
 	_log = loggers.getLogger(__name__ + '.ColumnConfig')
+	_insertCustomColumnsAfter = 'tagstr'
 
 	def __init__(self, project, gridConfig):
 		self._log.debug('')

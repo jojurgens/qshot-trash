@@ -263,7 +263,8 @@ class TabConfig(splitTabManager.SplitTabManager):
 
 		# Attempt at editing Shot/asset properties in an Asset list.
 		# Way too much hassle - will have to wait!
-		if self._pageType=='Shot':# and self._pageConfig['projectname']=='sabeltann':
+		# 2022: Still waiting...
+		if self._pageType=='Shot' and self._pageConfig['projectname']=='sabeltann':
 			# bigtime hacking
 			TABS.append([TABNAMES.shotPage_assetPropertyPanel,
 	                     {'class': panels.ShotAssetPropertyPanel,
@@ -273,16 +274,6 @@ class TabConfig(splitTabManager.SplitTabManager):
 	                      'icon': qicons.gui.grid.QIcon,
 	                      'trf_hello': 'sk23-9dsq',
 	                      'trf_tabConfig': {'linked_entity_type': 'Shot'}}])
-
-##		if (qshot._CUSTOM_COLUMNS
-##		    and self._pageType in ('Shot', 'Asset', 'Sequence')):
-##			TABS.append(['Vagina',
-##				        {'class': 'qshot.gui.widgets.data_panel.DataPanel',
-##			             'trf_pageType': 'CustomColumn',
-##			             'code': 'DataPanel',
-##			             'title': 'Properties',
-##			             'icon': 'qicons.filetypes.mov',
-##			             'trf_hello': '5d85w2'}])
 
 		if self._pageType == 'Config':
 			import qshot.entities.config.page.config_page as page

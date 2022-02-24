@@ -154,6 +154,7 @@ def debug_query_arguments_stupidity(kwargs, secret_argument, query_name,
 		if not any([query_name.startswith(x) for x in ('q::task.sidebar.BuildBoxQuery',)])\
 		and query_name not in ('q::task.sidebar.BuildBoxQuery',
 		                       'q::tripletex',
+		                       'q::fetchCustomColumns',
 		                       'q::reader.add_latest_version_to_shot',
 		                       'q::reader2.load_takes>versions',
 		                       'q::reader2.load_takes>versions',

@@ -52,7 +52,7 @@ class Credentials(object):
 		ip = DATABASE_SETTINGS['hostname']
 		user = DATABASE_SETTINGS['user']
 		pw = DATABASE_SETTINGS['password']
-		db = 'qshot4'#+'_dev'
+		db = DATABASE_SETTINGS['db_name']
 		return [ip, user, pw, db]
 
 	@classmethod

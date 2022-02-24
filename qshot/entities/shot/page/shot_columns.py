@@ -25,6 +25,7 @@ WORDWRAP = True
 
 class ColumnConfig(qgrid_columns.ColumnConfig2):
 	_insert_tasks_after_column = 'audio_offset'
+	_insertCustomColumnsAfter = 'tagstr'
 	entity_type = 'Shot'
 
 	def getColumnsData(self):
@@ -202,37 +203,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		## index = index[0] + 1
 		## self._columns_config.insert(index, ('sm_anim', 'Rv Comment', 'str', True, {'hidden': True}))
 
-		assert c.CUSTOM_COLUMNS # ide helper
-		self._addCustomColumns()
 		return self._columns_config
-
-	def _addCustomColumns(self):
-		from qshot.api import ColumnSchemaCache
-		schema = ColumnSchemaCache.get('Shot', self.project['code'])
-
-		insertIndex = [i for i,x in enumerate(self._columns_config)
-		               if isinstance(x, version_cell.VersionColumn)][0]
-
-		for prop in schema:
-			code = prop.code.split('/')[-1]
-			##if code not in columnNames:
-			entry = [code, prop.name, prop.datatype, True,
-		             {'hidden': True,# not prop.default_visible,
-			          'private': False, #not prop.gui_visible,
-			          'columnGroup': prop.category or 'Custom Columns'
-			          }]
-			if prop.datatype=='assetlist':
-				c.CUSTCOL_CLOTHSIM
-				clothInsertIndex = [i for i, x in enumerate(self._columns_config)
-				                    if isinstance(x, tagEditor.AssetColumn)][0]
-				col = tagEditor.AssetColumn(code=code,
-				                            editable=False,
-				                            nicename=prop.name,
-				                            **entry[-1])
-				self._columns_config.insert(clothInsertIndex, col)
-			else:
-				self._columns_config.insert(insertIndex, entry)
-			insertIndex += 1
 
 	def _addEditorialColumns(self, insertAfter='', insertBefore='',
 	                         cut=True, edit=True, play=False, source=False, audio=True,

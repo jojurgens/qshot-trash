@@ -25,7 +25,7 @@ class ToolBar(ToolBar):
 		                                      objectName = self.objectName()+'/createButton',
 		                                      text = 'Add Column',
 		                                      icon = qicons.actions.new.getQIcon(),
-		                                      clicked = self.showAddColumnDialog,
+		                                      clicked = lambda *x: self.showAddColumnDialog(),
 		                                      parentLayout = lay)
 
 		self.add_spacer(20,1,False)
@@ -100,7 +100,6 @@ class ToolBar(ToolBar):
 
 		self.dialog = cr.DialogWrapper(self, self.app18, 'ColumnSchema',
 		                               project=project,
-		                               showRestartMessage = False,
 		                               entityData={'link_type': 'Shot'})
 		self.dialog._window.after_save.connect(lambda *x: self.signal_reload_grid.emit())
 		self.dialog.show()

@@ -1,7 +1,6 @@
 # FIXME: columnschema_page.py & config_page.py are mainly the same code and should be combined
-from __future__ import print_function
-import time
-import os,sys
+from __future__ import print_function, absolute_import
+import os, time
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
 	import imp; x = os.path.dirname(__file__)
@@ -19,17 +18,15 @@ if __name__=='__main__':
 			super(Splash, self).showMessage(message, QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeft, QtCore.Qt.blue)
 	_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot_beta\splashscreens\plunkert_config.jpeg")
 
-	_SPLASHSCREEN = Splash(_splash_pix)#, QtCore.Qt.WindowStaysOnTopHint)
+	_SPLASHSCREEN = Splash(_splash_pix)
 	_SPLASHSCREEN.show()
 
 from qshot import constants as c
 import qshot.application
-import qshot.config as CONFIG
 import qshot.icons2 as qicons
 import qshot.api.duplicate
 import qshot.gui.pages.entity_page
 import qshot.gui.main_config as main_config
-import qshot.qt.darkscheme as scheme
 import qshot.entities.columnschema.page.columnschema_menu as columnschema_menu
 from qshot.entities.columnschema.page.__init__ import _SHOW_ALL_PROJECTS_HACK
 

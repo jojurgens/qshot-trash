@@ -27,6 +27,7 @@ def launch():
 		_APP = config_page.ConfigEditorApp()
 		qshot.qt.style.applyQshotStyle()
 		_APP.build_gui()
+		_APP.window.resize(1400, 1000)
 		_APP.show()
 		print 'Load Gui', round(time.time()-tm, 3)
 		print 'Total:', round(time.time()-TM, 3)
@@ -34,6 +35,11 @@ def launch():
 		_splashscreen.deleteLater()
 	else:
 		_APP.window.show()
+
+	if qshot.DEBUGMODE:
+		from qshot.lib.qdebug.widgets import make_debug_hotkeys
+		make_debug_hotkeys(_APP.window)
+
 	return _APP
 qshot_config = launch
 
