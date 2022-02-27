@@ -20,6 +20,8 @@ class ToolBar(toolbar3.ToolBar):
 					   clicked = self.showReport)
 
 		def makeButton(label, code, hotKey, width=50):
+			if 'Unknown' in code:
+				width = 60
 			return qtw.PushButton(label, width = width,
 								  toolTip = conf.TOOLTIPS[code],
 								  parentLayout = self.mainLayout,
@@ -31,7 +33,7 @@ class ToolBar(toolbar3.ToolBar):
 		for label, code in (['Beta 1',     'beta1'],
 							['Debrief',    'debrief'],
 							['Stabil',     'stabil'],
-							['Beta 2',      'beta2'],
+							['Unknown1',   'Unknown1'],
 							['   Batch:  ', None],
 							['Send',       'sende_data'],
 							['Log',        'log'],
@@ -39,6 +41,7 @@ class ToolBar(toolbar3.ToolBar):
 							['Sky',        'sky'],
 							['DataAvh',    'sporing'],
 							['Prio',       'prioritere'],
+							['Unknown2',   'Unknown2'],
 							):
 			if not code:
 				qtw.Label(label, parentLayout=self.mainLayout)
@@ -82,13 +85,13 @@ class ReportDialog(QtGui.QDialog):
 
 	def refresh(self):
 		reload(report)
-		text = report.generate()
+		text = report.generate_html()
 		self.webview.setHtml(text)
 
 	def saveReport(self):
 		import qshot.entities.skattefunn.scripts.report as report
 		reload(report)
-		text = report.generate()
+		text = report.generate_html()
 		from qshot import Path
 		htmlfile = Path(r'c:\qvisten_pipeline\qshot_dump\shittyfun_report.html')
 		htmlfile.write(text)
