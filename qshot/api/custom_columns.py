@@ -236,20 +236,19 @@ def fetch(entitylist, inject=True):
 		# corresponding `foo` CustomColumn record - OR we set it to 'bar' on
 		# any shot that has no CustomColumn entry for `foo`.
 		#
-		#    {'_properties': {u'lens': {'_original_value': u'Cooke S4/i 32mm',
-		#                               'code': u'knerten5/Shot/lens',
-		#                               'entity_type': 'CustomColumn',
-		#                               'id': 18139L,
-		#                               'schema': <CachedEntity (ColumnSchema/knerten5/Shot/lens/403) at 0x17070d48>,
-		#                               'shot_id': 41613L,
-		#                               'value': u'Cooke S4/i 32mm'}},
+		#    {'_custom_columns': {u'lens': {'_original_value': u'Cooke S4/i 32mm',
+		#                                   'code': u'knerten5/Shot/lens',
+		#                                   'entity_type': 'CustomColumn',
+		#                                   'id': 18139L,
+		#                                   'schema': <CachedEntity (ColumnSchema/knerten5/Shot/lens/403) at 0x17070d48>,
+		#                                   'shot_id': 41613L,
+		#                                   'value': u'Cooke S4/i 32mm'}},
 		#     ...
 		#     'code': u'q003.0_s001.0',
 		#     'lens': u'Cooke S4/i 32mm',
 		#     ...
 
-		s['_properties'] = {}
-		#s['_property_schema'] = {}
+		s['_custom_columns'] = {}
 		for col_schema in schemas:
 			code = col_schema['code'] # CustomColumns are named {projctname}/{entity_type}/{colname}
 			colname = code.split('/')[-1]
@@ -257,16 +256,20 @@ def fetch(entitylist, inject=True):
 			if code in cols_per_shot.get(s['id'], {}):
 				# CustomColumn record exists for current column on current entity
 				col = cols_per_shot[s['id']][code]
-				s['_properties'][colname] = col
+				s['_custom_columns'][colname] = col
 
 				_convert_datatype(col['schema']['datatype'], col)['value']
 				s[colname] = col['value']
 
 			else:
-				# No value exists for current column on this entity. Use default
-				# value, as defined in ColumnSchema
-				s['_properties'][colname] = None
-				s[colname] = col_schema['default_value']
+				if col_schema.datatype=='list':
+					s['_custom_columns'][colname] = None
+					# Refactor coming up here so we can have default values on lists
+					s[colname] = ''
+				else:
+					# No value exists for current column on this entity.
+					# Use default value, as defined in ColumnSchema
+					s[colname] = col_schema['default_value']
 
 			if s[colname] and col_schema['datatype']=='assetlist':
 				asset_ids.extend(s[colname])
@@ -337,6 +340,8 @@ def _convert_datatype(datatype, data, key='value', in_place=True):
 	elif datatype in ('date','datetime'):
 		qshot.RAISE_HELL('date/daatetime')
 		value = None
+	else:
+		value = data[key]
 
 	if in_place:
 		data['_original_'+key] = data[key]

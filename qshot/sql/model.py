@@ -2324,7 +2324,7 @@ class CustomColumn(Base, DeclarativeBase, _b.ProjectLink_mixin):
 				value = Str2(value)
 			elif not isinstance(value, Basestring):
 				raise TypeError('assetlist')
-		elif self.schema.datatype!='str':
+		elif self.schema.datatype not in ('str', 'list'):
 			raise qshot.exc.SchemaError("Unknown datatype '%s'" % self.schema.datatype)
 		return Unicode(value)
 

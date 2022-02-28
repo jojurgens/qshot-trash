@@ -60,6 +60,7 @@ class CellValueMenu(QtGui.QMenu, ValueWidgetBase):
 		* ``saveKey``: if data is list or dict, which list index/dict key to use when saving
 		"""
 		QtGui.QMenu.__init__(self, view)
+		if qshot.DEBUGMODE: self.DICT = self.__dict__
 		selected = view.getSelected()
 		self._entities = [x.sourcedata for x in selected]
 		self._columnName = columnName or selected[0].kolumnConfig.code
@@ -109,6 +110,39 @@ class AddValueDialog(QtGui.QDialog):
 		self.close()
 
 
+
+class CustomListMenu(QtGui.QMenu):
+	# Trying out a slightly different way of doing the above
+	REFACTOR_MENUS_2022 = True
+
+	signal_command = QtCore.Signal(str, dict)
+
+	def __init__(self, parent, columnConfig, entities, **kwargs):
+		super(CustomListMenu, self).__init__(parent)
+		if qshot.DEBUGMODE: self.DICT = self.__dict__
+		self._columnConfig = columnConfig
+		self._entities = entities
+		self.populate()
+
+	def populate(self):
+		schema = self._columnConfig.customColumnSchema
+		values = schema.default_value.split(',')
+
+		for value in values:
+			if value=='-':
+				self.addSeparator()
+			else:
+				qth.makeAction(self, value, callback=lambda x, v=value: self.emitSave(v))
+
+	def emitSave(self, value):
+		args = {
+			'colname': self._columnConfig.code,
+			'ids': [e['id'] for e in self._entities],
+			'value': value}
+		self.signal_command.emit('save_multiple', args)
+
+
+
 ##if __name__=='__main__':
 ##	class _Mock(QtGui.QPushButton):
 ##		def __init__(self):
@@ -121,7 +155,7 @@ class AddValueDialog(QtGui.QDialog):
 ##
 ##
 ##	qapp = QtGui.QApplication([])
-##	butt = QtGui.QPushButton('hey!')
+##	butt = _Mock()
 ##	menu = CellValueMenu(butt,
 ##						 displayKey=1,
 ##						 saveKey=0,

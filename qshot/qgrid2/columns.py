@@ -124,14 +124,28 @@ class ColumnConfig(object):
 
 	def _addCustomColumns(self, columns, insertIndex=None):
 		assert qshot.constants.CUSTOM_COLUMNS # ide helper
-
+		insertIndex = None
 		if getattr(self, '_insertCustomColumnsAfter', ''):
-			insertIndex = [i for i, x in enumerate(self._columns_config)
-						   if x.code==self._insertCustomColumnsAfter][0]
-		else:
+			for i, x in enumerate(self._columns_config):
+				code = x[0] if isinstance(x, (list, tuple)) else x.code
+				if code==self._insertCustomColumnsAfter:
+					insertIndex = i+1
+					break
+		if not insertIndex:
 			insertIndex = insertIndex or len(self._columns_config)
 
 		for col in columns:
+			if col['datatype']=='list':
+				from qshot.gui.widgets.value_widgets import CustomListMenu
+				col['cellContextMenu'] = CustomListMenu
+				#col['cellContextMenuArgs'] = {
+				#	'dataFormat': 'str',
+				#	'separator': ',',
+				#	'columnSchema': piss,
+				#	}
+				col['showMenuOnDoubleClick'] = True
+				col['cellContextMenuArgs']['PissPUNK'] = 456
+
 			if col['datatype']=='assetlist':
 				import qshot.gui.widgets.tagEditor as tagEditor
 				qshot.constants.CUSTCOL_CLOTHSIM

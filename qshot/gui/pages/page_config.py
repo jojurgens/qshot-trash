@@ -160,7 +160,9 @@ class PageConfig(qshot.sdict):
 		self._setGridConfig('acceptDropXXX', self.page_type in grid_acceptDrop)
 		self._setGridConfig('acceptEntityDrop', grid_acceptEntityDrop.get(self.page_type, []))
 		self._setGridConfig('thumbnailRatio', grid_thumbnailRatio.get(self.page_type, 1))
+		self._addCustomColumns()
 
+	def _addCustomColumns(self):
 		# .....................................................................
 		# 2022-00 Add custom columns. I have no idea where to put this, so just using
 		# gridConfig for now, since that means less refactor crap, and we need
@@ -171,33 +173,36 @@ class PageConfig(qshot.sdict):
 		self.gridConfig['custom_columns'] = []
 		if self.project['code']!='NO_PROJECT':
 			from qshot.api import ColumnSchemaCache
-			schema = ColumnSchemaCache.get(self.page_type, self.project['code'])
-			if schema:
-				for prop in schema:
-					code = prop.code.split('/')[-1]
+			schemas = ColumnSchemaCache.get(self.page_type, self.project['code'])
+			if schemas:
+				for schema in schemas:
+					code = schema.code.split('/')[-1]
 					##if code not in columnNames:
 					entry = {
 						'code': code,
-						'nicename': prop.name,
-						'datatype': prop.datatype,
-						'editable': prop.datatype!='assetlist',
-						'hidden': True, # not prop.default_visible,
-						'private': False, #not prop.gui_visible,
-						'columnGroup': prop.category or 'Custom Columns'
+						'nicename': schema.name,
+						'datatype': schema.datatype,
+						'editable': schema.datatype!='assetlist',
+						'hidden': not schema.default_visible,
+						'private': not schema.gui_visible,
+						'columnGroup': schema.category or 'Custom Columns',
+						'customColumnSchema': schema
 					}
 					self.gridConfig['custom_columns'].append(entry)
-				#if prop.datatype=='assetlist':
-				#	c.CUSTCOL_CLOTHSIM
-				#	clothInsertIndex = [i for i, x in enumerate(self._columns_config)
-				#	                    if isinstance(x, tagEditor.AssetColumn)][0]
-				#	col = tagEditor.AssetColumn(code=code,
-				#	                            editable=False,
-				#	                            nicename=prop.name,
-				#	                            **entry[-1])
-				#	self._columns_config.insert(clothInsertIndex, col)
-				#else:
-				#	self._columns_config.insert(insertIndex, entry)
-				#insertIndex += 1
+					if schema.datatype=='list':
+						entry['cellContextMenuArgs'] = {'shitBallz': 123}
+				##if schema.datatype=='assetlist':
+				##	c.CUSTCOL_CLOTHSIM
+				##	clothInsertIndex = [i for i, x in enumerate(self._columns_config)
+				##	                    if isinstance(x, tagEditor.AssetColumn)][0]
+				##	col = tagEditor.AssetColumn(code=code,
+				##	                            editable=False,
+				##	                            nicename=prop.name,
+				##	                            **entry[-1])
+				##	self._columns_config.insert(clothInsertIndex, col)
+				##else:
+				##	self._columns_config.insert(insertIndex, entry)
+				##insertIndex += 1
 
 
 	def _setGridConfig(self, key, value):
@@ -205,3 +210,7 @@ class PageConfig(qshot.sdict):
 			if key=='thumbnailRatio' and not value:
 				value = 1
 			self.gridConfig[key] = value
+##
+##def reactionaryRefactorFactory(view, schema, **kwargs):
+##	# We're going to reactor how contextmenus are called, so this is a temp solution
+##	kwargs

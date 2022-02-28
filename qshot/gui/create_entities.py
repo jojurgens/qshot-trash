@@ -335,6 +335,21 @@ class CreateColumnSchema(CreateEntity):
 		qth.setValue(self.gui.f_link_type,
 		             self._entityData.get('link_type', 'Shot'))
 
+	def _setupSignals(self):
+		super(CreateColumnSchema, self)._setupSignals()
+		self.gui.f_datatype.currentIndexChanged.connect(self.refreshGui)
+		self.gui.editListValuesButton.clicked.connect(self._showListEditor)
+
+	def refreshGui(self):
+		dataType = self.dataType()
+		for dt in ('str', 'bool', 'int', 'float'):
+			label = getattr(self.gui, 'l_default_'+dt)
+			widget = getattr(self.gui, 'default_'+dt)
+			label.setVisible(dt==dataType)
+			widget.setVisible(dt==dataType)
+		self.gui.editListValuesButton.setVisible(dataType=='list')
+		self.gui.default_list.setVisible(dataType=='list')
+
 	def _nameEdited(self, text):
 		code = h.str_safe(text).lower()
 		while code and code[0].isdigit():
@@ -344,6 +359,33 @@ class CreateColumnSchema(CreateEntity):
 		if not self.gui.f_code.EDITED:
 			self.gui.f_code.setText(code)
 
+	def dataType(self):
+		typ = qth.getComboValue(self.gui.f_datatype)
+		if typ=='Asset List':
+			return assetlist
+		else:
+			return typ.split('(')[-1].split(')')[0].lower()
+
+	def _showListEditor(self):
+		words = [x.strip()
+				 for x in self.gui.default_list.toPlainText().split(',')
+				 if x.strip()]
+		from qshot.qt.widgets.editDataTable import DataTableDialog
+		self.listEdit = DataTableDialog(self, words)
+		self.listEdit.show()
+		def finshedEditing(x):
+			self.gui.default_list.setPlainText(u','.join(x))
+			self.listEdit.close()
+		self.listEdit.finished.connect(finshedEditing)
+
+	def getValues(self):
+		values = super(CreateColumnSchema, self).getValues()
+		values['datatype'] = self.dataType()
+		for typ in ('str', 'int', 'float', 'bool', 'list'):
+			if self.dataType()==typ:
+				values['default_value'] = qth.getValue(getattr(self.gui, 'default_' + typ))
+		return values
+
 	def saveEntities(self):
 		if not self.validate():
 			return
@@ -351,8 +393,6 @@ class CreateColumnSchema(CreateEntity):
 		values = self._beforeSave()
 		project = api.resolve_one('Project', values['project'])
 		code = custcol.get_column_name(values['link_type'], project, values['code'])
-		datatype = ('assetlist' if values['datatype']=='Asset List'
-		            else values['datatype'].split('(')[-1].split(')')[0])
 
 		entity = custcol.ColumnSchemaCache.get(values['link_type'], project,
 		                                       column_name=code, refresh=True)
