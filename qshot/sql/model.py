@@ -2109,16 +2109,9 @@ class Thumbnail(_b.EntityBase, DeclarativeBase):
 
 class Qa_activities(Base, DeclarativeBase):
 	__tablename__ = 'Qa_activities'
-	"""
-	ALTER TABLE `qshot4`.`qa_activities` ADD COLUMN `qs_projectname` VARCHAR(123) NULL AFTER `payment_type`;
-	ALTER TABLE `qshot4`.`qa_activities` ADD COLUMN `fm_projectname` VARCHAR(123) NULL AFTER `qs_projectname`;
-	ALTER TABLE `qshot4`.`qa_activities` ADD COLUMN `fm` INT(11) NULL AFTER `fm_projectname`;
-	ALTER TABLE `qshot4`.`qa_activities` ADD COLUMN `code` VARCHAR(666) NULL AFTER `fm`;
-	"""
-
 	id                  = sq.Column(sq.Integer, primary_key=True)
 	fm                  = sq.Column(sq.Integer)
-	created             = sq.Column(TIMESTAMP, nullable=False) # , server_default=text("current_timestamp()")
+	created             = sq.Column(TIMESTAMP, nullable=False)
 	project_id          = sq.Column(sq.Integer)
 	code                = sq.Column(sq.String(1000))
 	Name                = sq.Column(sq.String(1000))
@@ -2139,18 +2132,10 @@ class Qa_activities(Base, DeclarativeBase):
 
 class Qa_hours(Base, DeclarativeBase):
 	__tablename__ = 'Qa_hours'
-	"""
-	ALTER TABLE `qshot4`.`qa_hours` ADD COLUMN `username` VARCHAR(123) NULL AFTER `payment_type`;
-	ALTER TABLE `qshot4`.`qa_hours` ADD COLUMN `category_label` VARCHAR(123) NULL AFTER `username`;
-	ALTER TABLE `qshot4`.`qa_hours` ADD COLUMN `fm` INT(11) NULL AFTER `category_label`;
-	ALTER TABLE `qshot4`.`qa_hours` ADD COLUMN `code` VARCHAR(123) NULL AFTER `fm`;
-	ALTER TABLE `qshot4`.`qa_hours` ADD COLUMN `created_at` DATETIME NULL AFTER `code`, ADD COLUMN `updated_at` DATETIME NULL AFTER `created_at`, ADD COLUMN `created_by` INT NULL AFTER `updated_at`, ADD COLUMN `updated_by` INT NULL AFTER `created_by`, ADD COLUMN `created_by_str` VARCHAR(123) NULL AFTER `updated_by`, ADD COLUMN `retired` TINYINT(1) DEFAULT 0 NULL AFTER `created_by_str`;
-	"""
-
 	id                = sq.Column(sq.Integer, primary_key=True, info=_noevents)
 	fm                = sq.Column(sq.Integer, info=_noevents)
 	code              = sq.Column(sq.Unicode(256), info=_noevents)
-	created           = sq.Column(TIMESTAMP, nullable=False, info=_noevents)#, server_default=text("current_timestamp()"))
+	created           = sq.Column(TIMESTAMP, nullable=False, info=_noevents)
 	sheet_month       = sq.Column(sq.Integer, info=_noevents)
 	sheet_activity_id = sq.Column(sq.Integer, info=_noevents)
 	sheet_employee_id = sq.Column(sq.Integer, info=_noevents)
@@ -2267,11 +2252,12 @@ class CustomColumn(Base, DeclarativeBase, _b.ProjectLink_mixin):
 	id               = sq.Column(sq.Integer, primary_key=True, info={'no_events': True})
 	code             = sq.Column(sq.String(256), default='')
 	value            = sq.Column(sq.Unicode(19999))
-	int_value        = sq.Column(sq.Integer)
-	float_value      = sq.Column(sq.Float)
-	bool_value       = sq.Column(sq.Boolean)
-	date_value       = sq.Column(sq.Date, nullable=True)
-	datetime_value   = sq.Column(sq.DateTime, nullable=True)
+	number_value     = sq.Column(sq.Float)
+	#int_value        = sq.Column(sq.Integer)
+	#float_value      = sq.Column(sq.Float)
+	#bool_value       = sq.Column(sq.Boolean)
+	date_value       = sq.Column(sq.DateTime)
+	#datetime_value   = sq.Column(sq.DateTime, nullable=True)
 	retired          = sq.Column(sq.Boolean, default=False)
 
 	def __init__(self, schema, value, project=None, **kwargs):

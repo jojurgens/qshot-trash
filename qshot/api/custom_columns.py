@@ -1,7 +1,7 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function
 __all__ = ['ColumnSchemaError', 'ColumnSchemaCache',
-           'get_custom_column_schema', 'set_custom_column', 'fetch_custom_columns']
+           'get_schema', 'fetch_custom_columns']
 
 # 38601 36832 36830 36828
 import time
@@ -43,7 +43,10 @@ class ColumnSchemaCache(object):
 				sch['project'] = project
 				sch['entity_type'] = 'ColumnSchema'
 				# Cast `default_value` to correct type (always stored as string in db)
-				_convert_datatype(sch['datatype'], sch, key='default_value')
+				if sch['datatype'] in ('date', 'datetime'):
+					sch['default_value'] = None
+				else:
+					_convert_datatype(sch['datatype'], sch, key='default_value')
 
 			# Cast to cache.CachedEntity
 			schemas = map(cache.CachedEntity, schemas)
@@ -78,12 +81,12 @@ class ColumnSchemaCache(object):
 		cls._schemas_by_project.clear()
 
 
-def get_schema(link_type, project, code, datatype='', label='',
+def get_schema(project, link_type, code, datatype='', label='',
                default_value=None, default_visible=False, gui_visible=True,
                create_missing=False, commit=COMMIT, sqla_record=False, **args):
 	from . import cache, resolve
 
-	project = cache.ProjectCache.get(project)
+	project = cache.ProjectCache.get(project) # sometimes redundant when passing project record
 
 	code = get_column_name(link_type, project, code)
 
@@ -145,7 +148,9 @@ def get_column_name(link_type, projectname, code):
 		code = '%s/%s/%s' % (projectname.lower(), link_type, code.lower())
 	return code
 
-def set_data(entity, schema, value, add_to_session=True, commit=COMMIT):
+_set_custom_column_value = lambda *x, **xx: set_value(*x, **xx) # internal use only, to make locating usages easier
+
+def set_value(entity, schema, value, add_to_session=True, commit=COMMIT, resolved=False):
 	"""
 	``entity`` - a resolvable entity, hash or database id
 
@@ -158,30 +163,49 @@ def set_data(entity, schema, value, add_to_session=True, commit=COMMIT):
 	"""
 	# todo: preserve db connection
 	# Removed resolving schemas based on their names - sha1: 8bd6111f5cd8a92674e3a126f1fdcb73b6e8e032
-	entity = resolve_one(entity['entity_type'], entity)
+	if not resolved:
+		entity = resolve_one(entity['entity_type'], entity)
 
 	# Look for existing custom column entry on entity and use that - or create new one
-	propts = [x for x in entity[c.CUSTOM_COLUMNS] if x.code==schema.code]
-	if len(propts) > 1:
+	custcols = [x for x in entity[c.CUSTOM_COLUMNS] if x.code==schema.code]
+	if len(custcols) > 1:
 		raise qshot.exc.FindOneError("Found more than one CustomColumn named '%s' on entity '%s'"
 		                             % (schema.code, entity.code))
-	elif propts:
-		# Use existing property
-		propt = propts[0]
-		propt.value = value
+	elif custcols:
+		# Use existing
+		custcol = custcols[0]
 	else:
-		# Create new property
+		# Create new
+		if not resolved:
+			schema = resolve_one('ColumnSchema', schema)
 		args = {
-		    'schema': resolve_one('ColumnSchema', schema),
+		    'schema': schema,
 		    'project': entity.project,
-		    'value': value,
+		    'value': None,
 		    entity.entity_type.lower(): entity
 		}
-		propt = CustomColumn(**args)
-		if add_to_session or commit:
-			propt.add_to_session(commit)
+		custcol = CustomColumn(**args)
+		if add_to_session:
+			custcol.add_to_session()
 
-	return propt
+	# Set the value
+	if schema.datatype in ('int', 'float'):
+		if value is not None:
+			assert isinstance(value, (int, long, float)), TypeError('Expected int, long, float')
+		custcol.number_value = value
+	elif schema.datatype in ('date', 'datetime'):
+		if value:
+			custcol.value = value.strftime('%Y-%m-%d' if schema.datatype=='date'
+			                               else '%Y-%m-%d %H.%M.%S')
+		custcol.date_value = value
+	else:
+		custcol.value = value
+
+	if commit:
+		custcol.commit()
+	return custcol
+##def _add_extra_columns(datatype, value):
+##	if datatype in ('float', 'int')
 
 def fetch(entitylist, inject=True):
 	from .find import _fnd
@@ -194,7 +218,7 @@ def fetch(entitylist, inject=True):
 	tm = time.time()
 	pk = enttype.lower()+'_id'
 	coldata = _fnd('CustomColumn',
-				   columns=['code', 'value', 'id', pk],
+				   columns=['code', 'value', 'date_value', 'id', pk],
 				   fancyfilters=[[pk, 'is', [x['id'] for x in entitylist]]],
 				   query_name = 'q::fetchCustomColumns')
 	coldata.execute()
@@ -349,8 +373,7 @@ def _convert_datatype(datatype, data, key='value', in_place=True):
 		else:
 			value = []
 	elif datatype in ('date','datetime'):
-		#qshot.RAISE_HELL('date/daatetime')
-		value = str(data[key])
+		value = data['date_value']
 	else:
 		value = data[key]
 
@@ -360,7 +383,4 @@ def _convert_datatype(datatype, data, key='value', in_place=True):
 		return data
 	else:
 		return value
-
-get_custom_column_schema = get_schema
-set_custom_column = set_data
 fetch_custom_columns = fetch

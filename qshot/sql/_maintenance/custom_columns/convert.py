@@ -1,3 +1,4 @@
+
 from __future__ import absolute_import
 
 import sys
@@ -39,22 +40,11 @@ qshot.sql.events.NO_EVENTS2 = True
 ##		propschema = records[0]
 ##	return propschema
 
-def create_custcols(link_type, project, column_schema, schema_only=False,
-					description='', tagstr='', column_label='', category='', commit=True):
+def create_custcols(project, link_type, datatype, orig_colname,
+					column_code='', column_label='',
+					description='', tagstr='', category='',
+					schema_only=False, commit=True):
 	table = TABLES[link_type]
-	datatypes = {'Boolean': 'bool', 'Unicode': 'str', 'Date': 'date', 'Integer': 'int'}
-	datatype = datatypes[column_schema['type']]
-	orig_colname = column_schema['name']
-
-	schema = api.custom_columns.get_schema(link_type, project, orig_colname, datatype,
-										   name = column_label,
-										   category = category or 'Custom Columns',
-										   tagstr = tagstr,
-										   description = description,
-										   label = column_label,
-										   create_missing = True,
-										   sqla_record = True,
-										   commit = False)
 
 	if datatype == 'str':
 		value_clause = "{0} IS NOT NULL AND {0}!=''".format(orig_colname)
@@ -63,7 +53,7 @@ def create_custcols(link_type, project, column_schema, schema_only=False,
 	else:
 		value_clause = "{0} IS NOT NULL".format(orig_colname)
 
-	querystr = ('SELECT id, code, {orig_colname} FROM Shot'
+	querystr = ('SELECT id, code, {orig_colname} FROM {link_type}'
 				' WHERE {value_clause} AND project_id={project[id]}'
 				' AND retired=0'.format(**locals()))
 	rows = api.execute_query(querystr)
@@ -84,36 +74,51 @@ def create_custcols(link_type, project, column_schema, schema_only=False,
 ##			(link_type, project, code, datatype='', name='',
 ##               default_value=None, default_visible=True, gui_visible=True,
 ##               create_missing=False, commit=COMMIT, **args):
-	schema
 
+
+	schema = api.custom_columns.get_schema(project, link_type, column_code, datatype,
+										   label = column_label,
+										   name = column_label,
+										   category = category or 'Custom Columns',
+										   tagstr = tagstr,
+										   description = description,
+										   create_missing = True,
+										   sqla_record = True,
+										   commit = False)
 	records = []
 	for row in rows:
-		column_args = {
+		value_args = {
 			'schema': schema,
-			link_type.lower(): sqla_records[row['id']],
+			'entity': sqla_records[row['id']],
+			#link_type.lower(): sqla_records[row['id']],
 			'value': row[orig_colname],
-			'project': project,
+			#'project': project,
+			'resolved': True,
+			'commit': False
 		}
-		custcol = CustomColumn(**column_args)
-		records.append(custcol)
+		col = api.custom_columns._set_custom_column_value(**value_args)
+		#custcol = CustomColumn(**column_args)
+		records.append(col)
 	if commit:
 		[rec.add_to_session() for rec in records]
 		CustomColumn.commit()
 	return schema, records
 
-def find_projects_with_column(column):
-	querystr = 'SELECT projectname, project_id, COUNT(id) AS count FROM Shot WHERE %s AND retired=0 GROUP BY project_id'
-	shitquery = "SELECT projectname, id, code, {0} FROM Shot WHERE %s AND projectname='' AND retired=0".format(column['name'])
-	if column['type'] == 'Unicode':
-		querystr  = querystr  % ("{0} IS NOT NULL AND {0}!=''".format(column['name']))
-		shitquery = shitquery % ("{0} IS NOT NULL AND {0}!=''".format(column['name']))
+def find_projects_with_column(orig_colname, datatype):
+	querystr = ('SELECT projectname AS code, project_id AS id, COUNT(id) AS count'
+				' FROM Shot'
+				' WHERE %s AND retired=0 GROUP BY project_id')
+	shitquery = "SELECT projectname, id, code, {0} FROM Shot WHERE %s AND projectname='' AND retired=0".format(orig_colname)
+	if datatype == 'Unicode':
+		querystr  = querystr  % ("{0} IS NOT NULL AND {0}!=''".format(orig_colname))
+		shitquery = shitquery % ("{0} IS NOT NULL AND {0}!=''".format(orig_colname))
 
-	elif column['type'] == 'Boolean':
-		querystr = querystr   % ("{0} IS NOT NULL AND {0}!=0".format(column['name']))
-		shitquery = shitquery % ("{0} IS NOT NULL AND {0}!=0".format(column['name']))
+	elif datatype == 'Boolean':
+		querystr = querystr   % ("{0} IS NOT NULL AND {0}!=0".format(orig_colname))
+		shitquery = shitquery % ("{0} IS NOT NULL AND {0}!=0".format(orig_colname))
 	else:
-		querystr  = querystr  % ("{0} IS NOT NULL".format(column['name']))
-		shitquery = shitquery % ("{0} IS NOT NULL".format(column['name']))
+		querystr  = querystr  % ("{0} IS NOT NULL".format(orig_colname))
+		shitquery = shitquery % ("{0} IS NOT NULL".format(orig_colname))
 
 	result = api.execute_query(querystr)
 	return querystr, shitquery, result
@@ -133,37 +138,55 @@ def find_all(colnames, echo=False):
 				print '\t{projectname:.<25}{COUNT(id):.>5}'.format(**row)
 	return things
 
-def do_it(column_code, column_label='', category='', tagstr='', description=''):
-	existiong_cust_colums = api.custom_columns.ColumnSchema.get
-	colschema = shot_columns.COLUMNS[column_code]
-	_, __, projects_w_column = find_projects_with_column(colschema)
+def do_it(link_type, datatype, orig_colname,
+		  column_code='', column_label='',
+		  category='', tagstr='', description='', projects=None):
+	if not projects:
+		_, __, projects = find_projects_with_column(orig_colname, datatype)
+
+	column_code = column_code or orig_colname
+	column_label = column_label or ' '.join([x.capitalize() for x in column_code.split('_')])
 
 	result = []
-	for projectentry in projects_w_column:
-		if not projectentry['project_id']:
-			projectentry
-		elif projectentry['projectname'] in ('solan3_purgatory', 'solan2_animatic3', 'solan2_animatic4', 'solan2_animatic2',
-											 'hakkebakke_purgatory', 'solan1_textless2', 'solan2_animatic35'):
+	for project in projects:
+		if not project['id']:
+			project
+		elif project['code'] in ('solan3_purgatory', 'solan2_animatic3', 'solan2_animatic4', 'solan2_animatic2',
+								 'hakkebakke_purgatory', 'solan1_textless2', 'solan2_animatic35'):
 			continue
 		else:
-			schema_code = api.custom_columns.get_column_name('Shot', projectentry['projectname'], column_code)
+			schema_code = api.custom_columns.get_column_name('Shot', project['code'], column_code)
 			existing_schema = api.find('ColumnSchema', code=schema_code)
 			if existing_schema:
 				return
-			project = api.resolve('Project', projectentry['project_id'])
-			schema, custcols = create_custcols('Shot', project,
-											   column_schema = shot_columns.COLUMNS[column_code],
-											   tagstr=tagstr, category=category,
+			project = api.resolve('Project', project['id'])
+			schema, custcols = create_custcols(project, link_type, datatype,
+											   orig_colname, column_code, column_label,
+											   tagstr = tagstr,
+											   category = category or 'Custom Columns',
 											   description = description,
-											   column_label = column_label,
 											   commit=False)
 			result.append([schema, custcols])
 	CustomColumn.commit()
-
+# q026.0_s004.3
 if __name__=='__main__':
+	# sm_rig, take names
+	##projects = Project.find(Project.code=='knerten4')
+	###     link_type, datatype, orig_col,  code,        label,
+	##do_it('Shot',   'str',     'sm_rig',  'take_name', '',
+	##	  projects = Project.find(Project.code=='knerten4'),
+	##	  #tagstr='Stop Motion',
+	##	  description="Database column 'sm_rig' deprecated 2022-03-01")
+
+	# TOTALLY DELETE:
 	# sm_puppet_count, sched_setup_time, sm_shoot_comment, sched_setup_time, _color
 	# comp_week, path_root, published, sched_anim, shortname, sm_anm_cuts, sm_anm_source
 	# sm_breakdown_status
+
+	#     link_type, datatype, orig_col,  code,        label,
+	do_it('Shot',   'date',     'sched_date',  '', 'Scheduled Date',
+		  tagstr='Stop Motion',
+		  description="Database column 'sm_rig' deprecated 2018-08-01")
 
 ##	do_it('sched_date',
 ##		  column_label='Scheduled Date',
@@ -204,11 +227,11 @@ if __name__=='__main__':
 	#	  column_label='Cheese',
 	#	  tagstr='Stop Motion',
 	#	  description='Who has the Cheese')
-	do_it('sm_passes', # should have diferent name on knerten?
-		  column_label='Passes',
-		  tagstr='Stop Motion',
-		  description='Very old database column')
-	do_it('sm_puppet',
-		  column_label='Puppet Info',
-		  tagstr='Stop Motion',
-		  description='Very old database column')
+##	do_it('sm_passes', # should have diferent name on knerten?
+##		  column_label='Passes',
+##		  tagstr='Stop Motion',
+##		  description='Very old database column')
+##	do_it('sm_puppet',
+##		  column_label='Puppet Info',
+##		  tagstr='Stop Motion',
+##		  description='Very old database column')
