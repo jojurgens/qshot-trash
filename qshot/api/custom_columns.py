@@ -78,60 +78,71 @@ class ColumnSchemaCache(object):
 		cls._schemas_by_project.clear()
 
 
-def get_schema(link_type, project, code, datatype='', name='',
-               default_value=None, default_visible=True, gui_visible=True,
-               create_missing=False, commit=COMMIT, **args):
-	from . import cache
+def get_schema(link_type, project, code, datatype='', label='',
+               default_value=None, default_visible=False, gui_visible=True,
+               create_missing=False, commit=COMMIT, sqla_record=False, **args):
+	from . import cache, resolve
+
 	project = cache.ProjectCache.get(project)
 
 	code = get_column_name(link_type, project, code)
 
-	schema_cache = ColumnSchemaCache.get(link_type, project, return_dict=True)
-	if code not in schema_cache:
+	schema = ColumnSchemaCache.get(link_type, project, code, return_dict=False)
+	if not schema:
 		# Try once more, but refresh cache first - in case schema has just been created
-		schema_cache = ColumnSchemaCache.get(link_type, project,
-		                                             refresh=True, return_dict=True)
-	schema = schema_cache.get(code)
+		schema = ColumnSchemaCache.get(link_type, project, code,
+		                               refresh=True, return_dict=False)
+	#schema = schema_cache.get(code)
 	#schema = ColumnSchema.find(ColumnSchema.code==code, precommit=False)
 
 	#if len(schema) > 1:
 	#	raise qshot.exc.FindOneError('Found more than one ColumnSchema named '+code)
-	if not schema and not create_missing:
-		raise ColumnSchemaError("No ColumnSchema named '%s' exists" % code)
-	elif not schema:
+	if schema and sqla_record:
+		schema = resolve('ColumnSchema', schema)
+	if not schema:
+		if not datatype:
+			raise qshot.exc.ArgumentError('datatype not specified')
+		if not create_missing:
+			raise ColumnSchemaError("No ColumnSchema named '%s' exists" % code)
 		if not fnmatch(code, '%s/%s/*' % (project.code, link_type)):
 			if '/' in code or project.code.lower() in code or link_type in code:
 				raise ColumnSchemaError('Incorrect ColumnSchema name')
 			code = '%s/%s/%s' % (project.code.lower(), link_type, code.lower())
 
-		if not name:
-			name = code.split('/')[-1]
-		if not datatype:
-			raise qshot.exc.ArgumentError('datatype not specified')
 
 		args.update({
 		    'project':        resolve_one('Project', project),
 		    'link_type':      link_type,
 		    'code':           code,
-		    'name':           name,
+		    'name':           label or code.split('/')[-1],
 		    'datatype':       datatype,
 		    'default_value':  default_value,
 		    'gui_visible':    gui_visible,
 		    'default_visible':default_visible,
 		})
+		unknown_columns = []
+		for col in args.keys():
+			if col not in ColumnSchema.columns():
+				unknown_columns.append(col)
+		if unknown_columns:
+			raise qshot.exc.SchemaError(
+			    'Unknown column%s: %s' % ('s' if len(unknown_columns)>1 else '',
+			                              ', '.join(unknown_columns)))
 
 		schema = ColumnSchema(**args)
+
 		if commit:
 			schema.add_to_session(True)
 		ColumnSchemaCache.clear()
-
 	return schema
 
-def get_column_name(link_type, project, code):
-	if not fnmatch(code, '%s/%s/*' % (project.code, link_type)):
-		if '/' in code or project.code.lower() in code or link_type in code:
+def get_column_name(link_type, projectname, code):
+	if not isinstance(projectname, basestring):
+		projectname = projectname['code']
+	if not fnmatch(code, '%s/%s/*' % (projectname, link_type)):
+		if '/' in code or projectname.lower() in code or link_type in code:
 			raise qshot.exc.SchemaError('Incorrect ColumnSchema name')
-		code = '%s/%s/%s' % (project.code.lower(), link_type, code.lower())
+		code = '%s/%s/%s' % (projectname.lower(), link_type, code.lower())
 	return code
 
 def set_data(entity, schema, value, add_to_session=True, commit=COMMIT):
@@ -338,8 +349,8 @@ def _convert_datatype(datatype, data, key='value', in_place=True):
 		else:
 			value = []
 	elif datatype in ('date','datetime'):
-		qshot.RAISE_HELL('date/daatetime')
-		value = None
+		#qshot.RAISE_HELL('date/daatetime')
+		value = str(data[key])
 	else:
 		value = data[key]
 

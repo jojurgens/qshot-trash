@@ -2237,18 +2237,16 @@ class GitLog(Base, DeclarativeBase):
 
 class ColumnSchema(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  'ColumnSchema'
-	#ColumnSchema = None
-
-	#id = sq.Column(sq.Integer, primary_key=True, info={'no_events': True})
-	#code            = sq.Column(sq.String(256))
 	name            = sq.Column(sq.String(256),   nullable=False)
 	link_type       = sq.Column(sq.String(16),    nullable=False)
 	datatype        = sq.Column(sq.String(16),    nullable=False)
 	description     = sq.Column(sq.Unicode(2048), default=u'')
+	tagstr          = sq.Column(sq.Unicode(1234), default=u'')
 	category        = sq.Column(sq.Unicode(666),  default=u'')
 	default_value   = sq.Column(sq.Unicode(666),  default=u'')
 	default_visible = sq.Column(sq.Boolean, default=False)
 	gui_visible     = sq.Column(sq.Boolean, default=True)
+	editable        = sq.Column(sq.Boolean, default=True)
 
 	def __repr__(self):
 		return Str2("%s('%s', id=%s)"  % (self.__tablename__, self.code, self.id))
