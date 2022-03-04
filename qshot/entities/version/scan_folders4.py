@@ -119,7 +119,7 @@ class SearchShotFolder(object):
 	             search_subdirs = True,
 	             isDragNDropHack = False):
 		self.step          = step
-		self.shot          = shot
+		self._shot          = shot
 		self.shotname      = shot.code
 		self.project       = shot.project
 		self.projectname   = shot.project.code
@@ -130,8 +130,8 @@ class SearchShotFolder(object):
 			raise Exception('renderdir/path_template')
 		self.renderdir     = renderdir
 		self.path_template = path_template
-		self.subdirs       = subdirs
-		self.metadata_qube = metadata
+		self._subdirs       = subdirs
+		self._metadata_qube = metadata
 		self.search_subdirs = search_subdirs
 
 		self.metadata = {'projectname':   self.projectname,
@@ -185,11 +185,15 @@ class SearchShotFolder(object):
 	                          get_dates=True,
 	                          get_size=True,
 	                          dirname_match=''):
+		"""The actual scanning is done by the standalone `find_versions_on_disk`
+		unctuion. Here we just figure out what olders to scan"""
 		if not self.search_subdirs: # knerten4 take hack, I think
 			render_subdirs = self.get_renderdir()
 			if not render_subdirs:
 				return None
 		else:
+			# 2022: This part is reeeeeally hacky and will be completely rewritten
+
 			# Find children of the main render folder. This ought to be the versions
 			renderdir = self.get_renderdir()
 			if not renderdir:
@@ -760,7 +764,7 @@ def scan_shot(project,
                                search_subdirs = search_subdirs,
                                isDragNDropHack = isDragNDropHack)
 
-	versions_on_disk = scanner.find_versions_on_disk()#dirname_match='*main-v013')
+	versions_on_disk = scanner.find_versions_on_disk()
 	sys.stdout.flush()
 
 	if not versions_on_disk:
