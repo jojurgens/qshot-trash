@@ -10,7 +10,32 @@ import datetime as dt
 import socket
 import warnings
 
+if __name__=='__main__':
+	import os, imp
+	x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot':
+		x = os.path.dirname(x)
+	startup = imp.load_module('startup', *imp.find_module('startup', [x]))
+	startup.startup()
+	del imp, startup
+
+	import _qshot_bootstrap
+	#_qshot_bootstrap.STDOUT_TO_LOGGING = True
+	_qshot_bootstrap.setup_logging(level=20,
+	                               add_socket_handler=True,
+	                               add_stdout_handler=True,
+	                               format_template='%(levelname)6s: %(funcName)s: %(message)s')
+
+	import qshot
+	if qshot.DEBUGMODE:
+		try:
+			import qshot.lib.debug as debug
+			debug.wing()
+		except:
+			pass
+
 import qshot
+import _qshot_bootstrap
 from qshot import Path
 from qshot.sql.model import Version
 import qshot.api._base as api
@@ -105,7 +130,13 @@ def extract_layer_name(projectname, step, shotname, path, versiondir):
 
 # -----------------------------------------------------------------------------
 
-class SearchShotFolder(object):
+# scan_shot > HackyPathCrappy (SF) >  SF.run()
+#                                         SF.get_renderdir() > qversion.get_path_template() # returns render_dir
+#                                         SF.get_renderdir() > SF.get_subdirs(render_dir) #
+#                                         SF.run2() > find_versions_on_disk()
+#
+
+class HackyPathCrappy(object):
 	EMPTY_DIRS = EMPTY_DIRS
 	TOO_SHORT = TOO_SHORT
 	TIMING = TIMING
@@ -119,7 +150,7 @@ class SearchShotFolder(object):
 	             search_subdirs = True,
 	             isDragNDropHack = False):
 		self.step          = step
-		self._shot          = shot
+		self._shot         = shot
 		self.shotname      = shot.code
 		self.project       = shot.project
 		self.projectname   = shot.project.code
@@ -130,8 +161,8 @@ class SearchShotFolder(object):
 			raise Exception('renderdir/path_template')
 		self.renderdir     = renderdir
 		self.path_template = path_template
-		self._subdirs       = subdirs
-		self._metadata_qube = metadata
+		self._SUBDIRS       = subdirs
+		#self._metadata_qube = metadata
 		self.search_subdirs = search_subdirs
 
 		self.metadata = {'projectname':   self.projectname,
@@ -180,13 +211,14 @@ class SearchShotFolder(object):
 		else:
 			return renderdir
 
-	def find_versions_on_disk(self,
-	                          minimum_length = 1, # project config
-	                          get_dates=True,
-	                          get_size=True,
-	                          dirname_match=''):
+	# moving this to main function soon, but keeping it here in order to preserve diffing
+	def run(self,
+			minimum_length = 1, # project config
+			get_dates=True,
+			get_size=True,
+			dirname_match=''):
 		"""The actual scanning is done by the standalone `find_versions_on_disk`
-		unctuion. Here we just figure out what olders to scan"""
+		function. Here we just figure out what folders to scan"""
 		if not self.search_subdirs: # knerten4 take hack, I think
 			render_subdirs = self.get_renderdir()
 			if not render_subdirs:
@@ -198,6 +230,13 @@ class SearchShotFolder(object):
 			renderdir = self.get_renderdir()
 			if not renderdir:
 				return None
+			self._SUBDIRS = self.get_subdirs(renderdir, dirname_match)
+			return self.find_versions_on_disk2(self._SUBDIRS)
+
+	def get_subdirs(self, renderdir, dirname_match):
+		# Splitting find_versions_on_disk() into several functions but doing it in
+		# this ugly way to preserve diffing until refactor is done
+		if 1:
 			if self.step=='cache_anim':
 				# damnit
 				render_subdirs = [Path(renderdir, 'v001/preview')]
@@ -227,14 +266,15 @@ class SearchShotFolder(object):
 					LOG.debug('Matched render folder by name: %s' % subdir.name)
 					matched_dirs.append(subdir)
 			render_subdirs = matched_dirs
+		return render_subdirs
 
+	def find_versions_on_disk2(self, render_subdirs):
 		args = locals().copy()
 		del(args['self'])
 		LOG.debug('Found %i render folders' % len(render_subdirs))
-		self.versions, self.files = \
+		self.versions, self._FILES = \
 		    find_versions_on_disk(self.step, metadata=self.metadata, **args)
 		return self.versions
-
 
 @_timing
 def	find_versions_on_disk(step,
@@ -716,8 +756,6 @@ def scan_sequence(projectname, step='', seqname='', shotnames=None, callback=Non
 
 	return found_versions
 
-MORE_THAN_ONE = []
-
 @_timing
 def scan_shot(project,
               shot,
@@ -759,20 +797,16 @@ def scan_shot(project,
 	LOG.info('Resolved shot: %s' % shot)
 
 	# do the scan
-	scanner = SearchShotFolder(step, shot, metadata=metadata,
+	scanner = HackyPathCrappy(step, shot, metadata=metadata,
                                renderdir = renderdir,
                                search_subdirs = search_subdirs,
                                isDragNDropHack = isDragNDropHack)
-
-	versions_on_disk = scanner.find_versions_on_disk()
+	versions_on_disk = scanner.run()
 	sys.stdout.flush()
 
 	if not versions_on_disk:
 		LOG.info('No %s versions on %s' % (step, shot))
 		return []
-
-	if len(versions_on_disk)>1:
-		MORE_THAN_ONE.append((shot, versions_on_disk))
 
 	# save versions on current shot
 	db_versions_new, db_versions_updated = \
@@ -818,5 +852,44 @@ def _VERSION_DROP_HACK_(shot, dropped):
 	          isDragNDropHack=True)
 
 if __name__=='__main__':
-	LOG.info('scan_shot start')
-	scan_shot(*sys.argv[1:])
+	print('"' + '"'.join(sys.argv) + '"')
+	print('-' * 100)
+	args = sys.argv
+	print('"' + '" "'.join(sys.argv) + '"')
+	print('-' * 100)
+
+
+	def str_to_list(value):
+		if value:
+			if value.endswith(','):
+				value = value[:-1]
+			if all([x.isdigit() for x in value]):
+				return int(value)
+		return value
+
+	# -project heltsuper -shots q001.0_s006.0 q001.0_s007.0
+	parser = _qshot_bootstrap.global_argparse(['database', 'logging'])
+	parser.add_argument('-project', type=str)
+	parser.add_argument('-shots', nargs='*', type=str_to_list)
+	#parser.add_argument('-versions', nargs='*', type=str_to_list)
+	parser.add_argument('-steps', nargs='*', type=str_to_list, required=True)
+	parser.add_argument('-refresh_thumnbnails', action='store_true')
+	parser.add_argument('-refresh_filmstrip', action='store_true')
+	parser.add_argument('-metadata', type=str)
+	args = parser.parse_args()
+
+	project = api.resolve('Project', args.project)
+	shots, versions = None, None
+	if args.shots:
+		shots = api.resolve_entities('Shot', args.shots, project=project,
+									 joinedload=['versions','sequence'])
+	else:
+		shots = [s for s in project.shots if not s.retired]
+	#if args.versions:
+	#	versions = api.resolve('Versions', args.versions, project=project)
+	found_versions = []
+	for shot in shots:
+		for step in args.steps:
+			result = scan_shot(project, shot, step, metadata=args.metadata)
+			found_versions.extend(result)
+	found_versions
