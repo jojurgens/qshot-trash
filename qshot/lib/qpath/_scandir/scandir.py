@@ -31,24 +31,15 @@ if 'maya' in sys.executable.lower():
     _scandir = None
 else:
     try:
-        import _py27_win32._scandir as _scandir
+        import _py27_win64._scandir as _scandir
     except ImportError as err:
-        print('scandir: %s' % repr(err))
-        try:
-            import _py27_win64._scandir as _scandir
-        except ImportError as err:
-            print('scandir: %s' % repr(err))
-            _scandir = None
+        print('scandir dll error: %s' % repr(err))
+        _scandir = None
 
 try:
     import ctypes
 except ImportError:
     ctypes = None
-
-if _scandir is None:
-    print('_scandir is None')
-if ctypes is None:
-    print('ctypes is None')
 
 if _scandir is None and ctypes is None:
     import warnings
@@ -402,7 +393,6 @@ if sys.platform == 'win32':
         scandir_c = _scandir.scandir
 
     if _scandir is not None:
-        print('Using scandir_c')
         scandir = scandir_c
     elif ctypes is not None:
         print('Using scandir_python')
@@ -626,8 +616,8 @@ def _walk(top, topdown=True, onerror=None, followlinks=False, win32=WIN32):
             return
 
         try:
-            if entry.name in ('.git','.svn', '.mayaSwatches'): # jj
-                continue
+            #if entry.name in ('.git','.svn', '.mayaSwatches'): # jj
+            #    continue
             is_dir = entry.is_dir()
         except OSError:
             # If is_dir() raises an OSError, consider that the entry is not

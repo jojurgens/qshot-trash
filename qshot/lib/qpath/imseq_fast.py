@@ -213,7 +213,7 @@ def extract_frameranges(files, start=None, end=None):
 			framenums.append(f)
 		else:
 			if hasattr(f, 'path'):
-				# Probably result from fastwalk
+				# Probably result from scandir
 				f = f.path
 			splat = pathstr.splitnum(f)
 			framenums.append(int(splat[1]))
