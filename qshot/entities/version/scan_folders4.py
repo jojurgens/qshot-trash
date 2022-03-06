@@ -325,7 +325,7 @@ def get_subdir_files(subdir):
 def extract_filesystem_version(imseqs, step='',
                                metadata=None,
                                version_class=None, extract_passes=True):
-	'''Extracts version from a list of image sequences (``qpath.imseq.Imseq``),
+	'''Extracts version from a list of image sequences (``qpath.imseq.FileSequence``),
 	or a list of files.
 
 	Returns a list of `qpath.imseq.FileSystemVersion`` objects, unless an alternate

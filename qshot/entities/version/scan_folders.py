@@ -41,6 +41,7 @@ from qshot.sql.model import Version
 import qshot.api._base as api
 import qshot.entities.version.version as qversion
 import qshot.lib.qpath.imseq_fast as qpath_imseq
+from qshot.lib.qpath import scandir
 import qshot.sql.model as m
 import qshot.thumbnail
 

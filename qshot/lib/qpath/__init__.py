@@ -12,4 +12,4 @@ from .qpath1 import Path as Path1
 from .qpath2 import Path as Path2
 
 from ._scandir.scandir import scandir, walk as scandir_walk
-from .imseq_fast import Imseq
+from .imseq_fast import FileSequence, extract_sequences, extract_frameranges
