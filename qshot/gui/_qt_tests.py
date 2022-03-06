@@ -35,7 +35,7 @@ class EditColumnTest(object):
 		return page, view
 
 	def editAssetDescription(self):
-		page, view = self.setPage('Asset', qshot.config.default_projects['big_buck_bunny'])
+		page, view = self.setPage('Asset', qshot.config.default_projects['kardemommeby'])
 		view.showColumn('description')
 
 		# Double click and write into description cell
@@ -140,6 +140,18 @@ def cycleAllPages(window):
 	setPage('Version')
 	setPage(qshot.constants.GALLERY)
 	setPage('Playlist')
+
+	setPage('Skattefunn')
+	if qshot.USERNAME in qshot.config._GDPR:
+		setPage('TaskWork')
+		setPage('Work')
+		#setPage('Qa_hours')
+		#setPage('Qa_activities')
+	setPage('GitLog')
+	setPage('SmLightSetup')
+	setPage('ColumnSchema')
+	setPage('Computer')
+	setPage('Help')
 
 def clickXlistWidgetTest(widget, visibleOnly=True, clicks=666):
 	from random import randint

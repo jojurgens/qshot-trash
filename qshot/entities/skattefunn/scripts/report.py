@@ -25,11 +25,17 @@ def get_pivots():
     pivots = []
 
 
-    piv = pd.pivot_table(df,
+    piv = pd.pivot_table(df[df.project.isin(['realtime', 'batch'])],
                    values='hours',
                    index=['project'],
                    columns=['user'], aggfunc=aggfunc , margins=True)
     pivots.append(['Total', piv.replace(np.nan, '-')])
+
+    piv = pd.pivot_table(df[~df.project.isin(['realtime', 'batch'])],
+                   values='hours',
+                   index=['project'],
+                   columns=['user'], aggfunc=aggfunc , margins=True)
+    pivots.append(['Maybe Baby', piv.replace(np.nan, '-')])
 
     piv = pd.pivot_table(df[df.project=='realtime'],
                    values='hours',
@@ -51,7 +57,7 @@ def get_pivots():
 
     return pivots
 
-def generate():
+def generate_html():
     pivots = get_pivots()
     pivots_html = []
     for label, piv in pivots:
@@ -87,3 +93,10 @@ def generate():
     """ % '\n<br>'.join(pivots_html)
     html = html.replace('<table border="1" class="dataframe">', '<table class="table table-hover" style="font-size: small">')
     return html
+
+if __name__=='__main__':
+    pivots = get_pivots()
+    for label, piv in pivots:
+        print('-'*100)
+        print(label)
+        print(piv)

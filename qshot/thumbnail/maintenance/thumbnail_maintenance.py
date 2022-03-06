@@ -88,6 +88,8 @@ def create_missing_thumbnails(projectname, check_exists=False): # create_missing
 	for v in versions:
 		if v.id in IGNORE:
 			continue
+		if v._filetypes=='exr':
+			continue
 		#if v.length == 1: # huh, not thumbnail?
 		#	continue # FIXME: Generate single frame thumb here
 		match_length = True
@@ -271,7 +273,7 @@ def _argparse():
 	parser.add_argument('-p', '--projects',
 						type=lambda x: x.split(','),
 						help='Check thumbnails on specific projects (comma separated list)')
-	parser.add_argument('-k', '--kardemommeby', action='store_true',
+	parser.add_argument('-kmb', '--kardemommeby', action='store_true',
 						help='Check thumbnails on Kardemommeby')
 	parser.add_argument('-hes', '--heltsuper', action='store_true',
 						help='Check thumbnails on Helt Super')
@@ -313,5 +315,6 @@ if __name__=='__main__':
 		else:
 			break
 
+	#update_thumbdata(prj)
 
 

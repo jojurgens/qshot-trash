@@ -5001,7 +5001,7 @@ proj.launch-config = {loc('../../../QSCRIPTS/studio/studio-master/scripts/git_up
          '')),
                       loc('apps/export_data/export_tasks/export_tasks.py'): ('p'\
         'roject',
-        (u'all C:\\qvisten_pipeline\\QSHOT_DEPLOY-DEV\\qshot-dev\\qshot\\apps\\export_data\\export_tasks',
+        (u'-all -output_dir C:\\qvisten_pipeline\\QSHOT_DEPLOY-DEV\\qshot-dev\\qshot\\apps\\export_data\\export_tasks',
          '')),
                       loc('apps/export_shots_to_mov/export_shots_to_mov.py'): ('p'\
         'roject',
@@ -5035,6 +5035,13 @@ proj.launch-config = {loc('../../../QSCRIPTS/studio/studio-master/scripts/git_up
                       loc('entities/version/purge_frames.py'): ('project',
         (u' 191510 193603 198911 195820 193843',
          '')),
+                      loc('entities/version/scan_folders.py'): ('project',
+        (u'-project heltsuper -shots q001.0_s006.0 q001.0_s007.0 -steps render',
+         '')),
+                      loc('entities/version/scan_folders_command_4.py'): ('p'\
+        'roject',
+        (u'heltsuper render q001.0_s006.0 q001.0_s007.0',
+         '')),
                       loc('gui/__init__.py'): ('project',
         (u'c:\\qvisten_pipeline\\USD\\usd_19.11\\less_simple_light_test.usd_rop2.usd',
          '')),
@@ -5058,6 +5065,10 @@ proj.launch-config = {loc('../../../QSCRIPTS/studio/studio-master/scripts/git_up
                       loc('sql/schema.py'): ('project',
         (u'Shot',
          '')),
+                      loc('thumbnail/maintenance/sequence_thumbnails.py'): ('p'\
+        'roject',
+        (u'heltsuper',
+         '')),
                       loc('../web/django/manage.py'): ('project',
         (u'runserver',
          '')),
@@ -5068,6 +5079,10 @@ proj.launch-config = {loc('../../../QSCRIPTS/studio/studio-master/scripts/git_up
                       loc('../../../Users/Jo/Desktop/flask-sqlacodegen/sqlacodegen/main.py'): ('p'\
         'roject',
         (u'mysql://root:a@localhost:3306/pfx_dw',
+         '')),
+                      loc('../../../qshot/scripts/qshot_command.py'): ('proj'\
+        'ect',
+        (u'update',
          '')),
                       loc('file:S:/pipeline/qscripts/qscripts/qscripts-dev/qscripts/apps/arnold/assprobe/move_to_cloud.py'): ('p'\
         'roject',

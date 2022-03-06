@@ -558,11 +558,6 @@ class _FormBase(object):
 		self.daddy.setCursor(Qt.ArrowCursor)
 
 	def _setMultiSelectMode(self):
-		# shot1: billy, bobby
-		# shot2: billy
-		# shot3: billy, benny
-		# muti select: billy, bobby*, benny*
-
 		self.gui.multiSelectWarning.setText('Multiple Shots\nSelected')
 		self.gui.singleShot.setChecked(False)
 		self.clearForm(disableGui=False)

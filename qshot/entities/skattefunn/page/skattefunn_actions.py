@@ -57,6 +57,7 @@ def makeBoring(page, emitSaved=True):
 	# fucking evil crap. This works better in some refactor branch...
 	save.GRID_onDataChanged(page.pageGrid, 'skattefunny', entities, False)
 	save.GRID_onDataChanged(page.pageGrid, 'skattehours', entities, 0)
+	save.GRID_onDataChanged(page.pageGrid, 'skatteproject', entities, '')
 	save.GRID_onDataChanged(page.pageGrid, 'skatteactivity', entities, '')
 	if emitSaved:
 		page.pageGrid._emit_layoutChanged()
@@ -66,7 +67,7 @@ def setIgnored(page, value, slectedOnly=True):
 	if entities:
 		if any([x['skattefunny'] or x['skatteactivity'] or x['skattehours'] for x in entities]):
 			reply = QMessageBox.question(page.widget, 'Ignore Skattefunn entries?',
-										 "Some o these rows have Skattefunn data. Sure you wanna ignore them?",
+										 "Some of these rows have Skattefunn data. Sure you wanna ignore them?",
 										 QMessageBox.Yes |QMessageBox.No,
 										 QMessageBox.Yes)
 			if reply==QMessageBox.No:
@@ -78,4 +79,14 @@ def	setActivity(page, colname, ids, value):
 	makeFunny(page, emitSaved=False)
 	entities = page.selectedEntities()
 	save.GRID_onDataChanged(page.pageGrid, colname, entities, value)
+
+	if colname!='skatteproject':
+		if value=='Unknown1':
+			save.GRID_onDataChanged(page.pageGrid, 'skatteproject', entities, 'REALLY?')
+		elif value=='Unknown2':
+			save.GRID_onDataChanged(page.pageGrid, 'skatteproject', entities, 'BASJ?')
+		elif value in ('beta1', 'debrsief', 'stabil', 'beta2'):
+			save.GRID_onDataChanged(page.pageGrid, 'skatteproject', entities, 'realtime')
+		else:
+			save.GRID_onDataChanged(page.pageGrid, 'skatteproject', entities, 'batch')
 	page.pageGrid._emit_layoutChanged()
