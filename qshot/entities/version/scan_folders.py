@@ -130,14 +130,22 @@ def extract_layer_name(projectname, step, shotname, path, versiondir):
 
 
 # -----------------------------------------------------------------------------
+""" ::
 
-# scan_shot > HackyPathCrappy (SF) >  SF.run()
-#                                         SF.get_renderdir() > qversion.get_path_template() # returns render_dir
-#                                         SF.get_renderdir() > SF.get_subdirs(render_dir) #
-#                                         SF.run2() > find_versions_on_disk()
-#
+   scan_shot > HackyPathCrappy (SF) > SF.run()
+                                          SF.get_renderdir() > qversion.get_path_template() # returns render_dir
+                                          SF.get_renderdir() > SF.get_subdirs(render_dir) #
+                                          SF.run2() > find_versions_on_disk() |
+                                                                              |
+                                                <-----------------------------|
+            find_versions_on_disk(subdirs)
+                        get_subdir_files(subdir)
+                              scandir(subdir)
+						qpath_imseq.extract_sequences()
+						extract_filesystem_version() - returns qversion.FileSystemVersion
+"""
 
-class HackyPathCrappy(object):
+class UglyCodeNeedsToDie(object):
 	EMPTY_DIRS = EMPTY_DIRS
 	TOO_SHORT = TOO_SHORT
 	TIMING = TIMING
@@ -151,7 +159,7 @@ class HackyPathCrappy(object):
 	             search_subdirs = True,
 	             isDragNDropHack = False):
 		self.step          = step
-		self._shot         = shot
+		self._shot          = shot
 		self.shotname      = shot.code
 		self.project       = shot.project
 		self.projectname   = shot.project.code
@@ -162,8 +170,8 @@ class HackyPathCrappy(object):
 			raise Exception('renderdir/path_template')
 		self.renderdir     = renderdir
 		self.path_template = path_template
-		self._SUBDIRS       = subdirs
-		#self._metadata_qube = metadata
+		self._subdirs       = subdirs
+		self._metadata_qube = metadata
 		self.search_subdirs = search_subdirs
 
 		self.metadata = {'projectname':   self.projectname,
@@ -173,12 +181,13 @@ class HackyPathCrappy(object):
 		                 'cut_out':       shot.cut_out,
 		                 'path_template': self.path_template,
 		                 'step':          self.step}
+if 1:
+	def get_renderdir(projectname, seqname, shotname, projectdir, step,
+					  path_template='', check_exists=True):
+		self = qshot.sdict(**locals())
+		self.metadata = {}
 
-	def get_renderdir(self):
-		if self.renderdir:
-			LOG.debug('Renderdir: %s' % self.renderdir)
-			return self.renderdir
-		else:
+		if 1:
 			if not self.path_template:
 				# Use template system to get the render output path -
 				# eg G:/hakkebakke/footage/q001.0/shots/q001.0_s004.0/output_comp/VERSION/q001.0_s004.0_comp_VERSION.%04d.jpeg
@@ -188,7 +197,7 @@ class HackyPathCrappy(object):
 			                                     self.seqname,
 			                                     self.shotname,
 			                                     step,
-			                                     projectdir=self.project.path_root)
+			                                     projectdir=projectdir)
 
 				#"N:\knutsen2 \output\assetsim\q015.0\shots\q015.0_s001.0\main-v001\preview\q015.0_s001.0-assetsim-main-v001.00976.jpg"
 				# NEWSTRUCTURE Here we start switching over to the new system.# This is gonna be a mess
@@ -206,39 +215,42 @@ class HackyPathCrappy(object):
 
 		LOG.debug('Renderdir: %s' % renderdir)
 
-		if not renderdir.exists():
+		if check_exists and not renderdir.exists():
 			# parent of version dir doesn't exist, abort
 			return None
 		else:
 			return renderdir
+"""
+	def find_subdirs(self,
+					 minimum_length = 1, # project config
+					 get_dates=True,
+					 get_size=True,
+					 dirname_match=''):
 
-	# moving this to main function soon, but keeping it here in order to preserve diffing
-	def run(self,
-			minimum_length = 1, # project config
-			get_dates=True,
-			get_size=True,
-			dirname_match=''):
-		"""The actual scanning is done by the standalone `find_versions_on_disk`
-		function. Here we just figure out what folders to scan"""
-		if not self.search_subdirs: # knerten4 take hack, I think
-			render_subdirs = self.get_renderdir()
-			if not render_subdirs:
-				return None
-		else:
-			# 2022: This part is reeeeeally hacky and will be completely rewritten
+		Search for render subfolders
 
-			# Find children of the main render folder. This ought to be the versions
-			renderdir = self.get_renderdir()
-			if not renderdir:
-				return None
-			self._SUBDIRS = self.get_subdirs(renderdir, dirname_match)
-			return self.find_versions_on_disk2(self._SUBDIRS)
+		#if not self.search_subdirs: # knerten4 take hack, I think
+		#	render_subdirs = self.get_renderdir()
+		#	if not render_subdirs:
+		#		return None
+		#else:
+		# 2022: This part is reeeeeally hacky and will be completely rewritten
 
-	def get_subdirs(self, renderdir, dirname_match):
+		## Find children of the main render folder. This ought to be the versions
+		#if not self.renderdir:
+		#	self.get_renderdir()
+		#if not renderdir:
+		#	return None
+		subdirs = get_subdirs(renderdir, dirname_match)
+		#return self.find_versions_on_disk2(self._SUBDIRS)
+		return renderdir, self._subdirs
+"""
+if 1:
+	def get_subdirs(step, renderdir, dirname_match):
 		# Splitting find_versions_on_disk() into several functions but doing it in
 		# this ugly way to preserve diffing until refactor is done
 		if 1:
-			if self.step=='cache_anim':
+			if step=='cache_anim':
 				# damnit
 				render_subdirs = [Path(renderdir, 'v001/preview')]
 
@@ -249,7 +261,7 @@ class HackyPathCrappy(object):
 				render_subdirs = renderdir.dirs() # where exactly do we do name matching - maybe have project hooks
 
 				# NEWSTRUCTURE
-				if self.step in ('vfx', 'assetsim', 'clothsim', 'hairsim'): # dammit, need a config for this!
+				if step in ('vfx', 'assetsim', 'clothsim', 'hairsim'): # dammit, need a config for this!
 					subdirs2 = []
 					for subdir in render_subdirs:
 						if (subdir / 'preview').exists():
@@ -269,13 +281,13 @@ class HackyPathCrappy(object):
 			render_subdirs = matched_dirs
 		return render_subdirs
 
-	def find_versions_on_disk2(self, render_subdirs):
-		args = locals().copy()
-		del(args['self'])
-		LOG.debug('Found %i render folders' % len(render_subdirs))
-		self.versions, self._FILES = \
-		    find_versions_on_disk(self.step, metadata=self.metadata, **args)
-		return self.versions
+##	def find_versions_on_disk2(self, render_subdirs):
+##		args = locals().copy()
+##		del(args['self'])
+##		LOG.debug('Found %i render folders' % len(render_subdirs))
+##		self.versions, self._FILES = \
+##		    find_versions_on_disk(self.step, metadata=self._METADATA, **args)
+##		return self.versions
 
 @_timing
 def	find_versions_on_disk(step,
@@ -284,8 +296,7 @@ def	find_versions_on_disk(step,
                           minimum_length = 1, # dbconfig
                           get_dates=True,
                           get_size=True,
-                          exclude_filetypes=None,
-                          **swallow):
+                          exclude_filetypes=None):
 	""" For example: ::
 
 	  {'exclude_filetypes': None,
@@ -302,33 +313,33 @@ def	find_versions_on_disk(step,
 		                  Path(u'G:/hakkebakke/footage/q001.0/shots/q001.0_s004.0/output_comp/v001 - Copy')],
 	   'step': 'comp'}
 	"""
-	for k in ('cut_in','cut_out','prnt'):
-		if swallow.get(k):
-			qshot.RAISE_HELL('Deprecated argument to find_versions_on_disk: %s' % k)
-
 	if not render_subdirs:
-		return [], []
+		raise TypeError('render_subdirs')
 	if isinstance(render_subdirs, basestring):
 		render_subdirs = [render_subdirs]
 	render_subdirs = map(Path, render_subdirs)
 
 	fileversions, files = [], []
 	for i, subdir in enumerate(render_subdirs):
-		# Loop through the renderdirs that were discovered by find_versiondirs()
+##		# Loop through the renderdirs that were discovered by find_versiondirs()
 		LOG.notice('Scanning %i of %i subdirs: %s' % (i+1, len(render_subdirs), subdir))
 
 		if not subdir.exists():
 			LOG.warn('Missing folder: %s' % subdir)
 			continue
 
-		tm = time.time()
-		files = get_subdir_files(subdir)
+		scanner = scandir(subdir)
+		files = [x for x in scanner]
 
 		if not files:
 			# Add to list of empty folders. This isnt't returned - handle it however you like
 			LOG.info('empty subdir: '+subdir)
 			EMPTY_DIRS.append(subdir)
 			continue
+
+		# Suddenly the server started returning files in none-alphabetical order!
+		# This has been fixed, but just in case...
+		files = sorted(files, key=lambda f: unicode(f))
 
 		# extract image sequences from list of files
 		imseqs = qpath_imseq.extract_sequences(files,
@@ -352,16 +363,6 @@ def	find_versions_on_disk(step,
 	LOG.important('Found %i fileversions: %s'
 	              % (len(fileversions), ', '.join([Path(x.path_base).stem for x in fileversions])))
 	return fileversions, files
-
-@_timing
-def get_subdir_files(subdir):
-	import qshot.lib.qpath._scandir.scandir as scandir
-	scanner = scandir.scandir(subdir)
-	files = [x for x in scanner]
-
-	# Suddenly the QFile02 server started returning files in none-alphabetical order!
-	files_sorted = sorted(files, key=lambda f: unicode(f))
-	return files_sorted
 
 def extract_filesystem_version(imseqs, step='',
                                metadata=None,
@@ -423,8 +424,8 @@ def extract_render_passes(imseqs):
 	render_passes, beauty = None, None
 	#2015-11-30 - extract passes no matter what? Here we're checking if a beauty exists first. Not sure
 	# temp fix for outline
-	if any(['beauty' in imq['name'] for imq in imseqs])\
-	   or any(['outline' in imq['name'] for imq in imseqs]):
+	if any(['beauty' in imq.name for imq in imseqs])\
+	   or any(['outline' in imq.name for imq in imseqs]):
 		render_passes = {}
 		beauty = []
 
@@ -766,7 +767,7 @@ def scan_shot(project,
               callback_before=None,
               callback_after=None,
               metadata = None,
-
+			  dirname_match = '',
               # only tested with knerten4 takes
               renderdir = r'',
               search_subdirs = True,
@@ -798,11 +799,37 @@ def scan_shot(project,
 	LOG.info('Resolved shot: %s' % shot)
 
 	# do the scan
-	scanner = HackyPathCrappy(step, shot, metadata=metadata,
-                               renderdir = renderdir,
-                               search_subdirs = search_subdirs,
-                               isDragNDropHack = isDragNDropHack)
-	versions_on_disk = scanner.run()
+	if 0:
+		paths = HackyPathCrappy(step, shot, metadata=metadata,
+								renderdir = renderdir,
+								search_subdirs = search_subdirs,
+								isDragNDropHack = isDragNDropHack)
+		paths.run()
+
+	if not renderdir:
+		renderdir = get_renderdir(projectname = shot.project.code,
+								  seqname = shot.sequence.code,
+								  shotname = shot.code,
+								  projectdir = shot.project.path_root,
+								  step = step)
+	if search_subdirs:
+		search_dirs = get_subdirs(step, renderdir, dirname_match)
+
+	if not search_dirs:
+		return []
+
+	metadata = {
+		'project':  qshot._entity_hash(shot.project),
+		'sequence': qshot._entity_hash(shot.sequence, include_projectname=False),
+		'shot':     qshot._entity_hash(shot, include_projectname=False,
+										extra_columns=['cut_in', 'cut_out']),
+		'step':     step
+	}
+
+	versions_on_disk, files = find_versions_on_disk(step,
+													render_subdirs=search_dirs,
+													metadata=metadata)
+
 	sys.stdout.flush()
 
 	if not versions_on_disk:
