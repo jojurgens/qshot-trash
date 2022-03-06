@@ -72,6 +72,8 @@ def create_missing_thumbnails(projectname, check_exists=False): # create_missing
 	for v in versions:
 		if v.id in IGNORE:
 			continue
+		if v._filetypes=='exr':
+			continue
 		#if v.length == 1: # huh, not thumbnail?
 		#	continue # FIXME: Generate single frame thumb here
 		FUCKBALLS.append(v.id)
@@ -256,12 +258,14 @@ def _argparse():
 	parser.add_argument('-p', '--projects',
 						type=lambda x: x.split(','),
 						help='Check thumbnails on specific projects (comma separated list)')
-	parser.add_argument('-k', '--kardemommeby', action='store_true',
+	parser.add_argument('-kmb', '--kardemommeby', action='store_true',
 						help='Check thumbnails on Kardemommeby')
+	parser.add_argument('-hes', '--heltsuper', action='store_true',
+						help='Check thumbnails on Helt Super')
 	parser.add_argument('-a', '--all', action='store_true',
 						help='Check all active projects')
 	parser.add_argument('-a2', '--all2', action='store_true',
-						help='Check all active projects except Kardemommeby')
+						help='Check all active projects except Kardemommeby and Heltsuper')
 	parser.add_argument('-ex', '--check_exists', action='store_true',
 						help='Check if thumbnail files exist on disk (slow)')
 	parser.add_argument('-sl', '--sleep', type=int, default=0,
@@ -276,13 +280,14 @@ if __name__=='__main__':
 		if args.projects:
 			for prj in args.projects:
 				main(prj, exists)
-				#update_thumbdata(prj)
 		elif args.kardemommeby:
 			main('kardemommeby', exists)
+		elif args.heltsuper:
+			main('heltsuper', exists)
 		else:
 			if args.all2:
 				projects = api.find('Project', [['status', 'is', 'Active'],
-												['code', 'is_not', ['kardemommeby']]])
+												['code', 'is_not', ['kardemommeby', 'heltsuper']]])
 			else:
 				projects = api.find('Project', status='Active')
 			for prj in projects:
@@ -295,5 +300,6 @@ if __name__=='__main__':
 		else:
 			break
 
+	#update_thumbdata(prj)
 
 

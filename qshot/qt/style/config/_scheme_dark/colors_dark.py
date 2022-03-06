@@ -31,8 +31,13 @@ if _qshot._GUI_STYLE == '2x':
 		'rowLightNot_rgb': (57,57,57),
 	}
 else:
-	_BASE   = 45   # list background, tab stripe, button borders
-	_WINDOW = 53   # general background color
+	if qshot.DEBUGMODE:
+		_BASE   = 35   # list background, tab stripe, button borders
+		_WINDOW = 43   # general background color
+	else:
+		_BASE   = 45   # list background, tab stripe, button borders
+		_WINDOW = 53   # general background color
+	
 	_TEXT   = 220
 	_BUTTON = 80
 

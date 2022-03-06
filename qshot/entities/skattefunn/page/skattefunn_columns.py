@@ -309,11 +309,10 @@ def projectMenuFactory(view):
 
 def skattehoursMenuFactory(view):
 	values = []
-	for i in range(1, 11)[::-1]:
-		v = i * 10
+	for i in (100,90,80,75,70,60,50,40,30,25,20,10):
 		values.append({
-			'value': v,
-			'display': '%i %%' % v
+			'value': i,
+			'display': '%i %%' % i
 		})
 	class Bababababa(value_widgets.CellValueMenu):
 		# fix later - CellValueMenu should take selected cell as argument, and callable as value
