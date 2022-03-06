@@ -262,7 +262,7 @@ class PathStr(_base):
 		if kwargs:
 			self.__dict__.update(kwargs)
 
-		# We need this for compatibility wit scandir.DirEntry:
+		# We need this for compatibility with scandir.DirEntry:
 		self.path = unicode(self)
 
 	def __repr__(self):

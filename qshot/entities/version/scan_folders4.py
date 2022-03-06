@@ -104,6 +104,21 @@ def extract_layer_name(projectname, step, shotname, path, versiondir):
 
 
 # -----------------------------------------------------------------------------
+"""
+Old system: ::
+
+   scan_shot > SearchShotFolder (SF) > SF.run()
+                                          SF.get_renderdir() > qversion.get_path_template() # returns render_dir
+                                          SF.get_renderdir() > SF.get_subdirs(render_dir) #
+                                          SF.run2() > find_versions_on_disk() |
+                                                                              |
+                                                <-----------------------------|
+            find_versions_on_disk(subdirs)
+                        get_subdir_files(subdir)
+                              scandir(subdir)
+						qpath_imseq.extract_sequences()
+						extract_filesystem_version() - returns qversion.FileSystemVersion
+"""
 
 class SearchShotFolder(object):
 	EMPTY_DIRS = EMPTY_DIRS

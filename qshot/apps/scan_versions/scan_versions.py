@@ -10,40 +10,17 @@ import datetime as dt
 import socket
 import warnings
 
-if __name__=='__main__':
-	import os, imp
-	x = os.path.dirname(__file__)
-	while os.path.basename(x) != 'qshot':
-		x = os.path.dirname(x)
-	startup = imp.load_module('startup', *imp.find_module('startup', [x]))
-	startup.startup()
-	del imp, startup
-
-	import _qshot_bootstrap
-	#_qshot_bootstrap.STDOUT_TO_LOGGING = True
-	_qshot_bootstrap.setup_logging(level=20,
-	                               add_socket_handler=True,
-	                               add_stdout_handler=True,
-	                               format_template='%(levelname)6s: %(funcName)s: %(message)s')
-
-	import qshot
-	if qshot.DEBUGMODE:
-		try:
-			import qshot.lib.debug as debug
-			debug.wing()
-		except:
-			pass
-
 import qshot
 import _qshot_bootstrap
 from qshot import Path
 from qshot.sql.model import Version
 import qshot.api._base as api
-import qshot.entities.version.version as qversion
-import qshot.lib.qpath.imseq_fast as qpath_imseq
 from qshot.lib.qpath import scandir
 import qshot.sql.model as m
 import qshot.thumbnail
+
+import qshot.lib.qpath.file_sequence as file_sequence
+from . filesystem_version import FileSystemVersion, get_path_template
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
@@ -130,57 +107,6 @@ def extract_layer_name(projectname, step, shotname, path, versiondir):
 
 
 # -----------------------------------------------------------------------------
-""" ::
-
-   scan_shot > HackyPathCrappy (SF) > SF.run()
-                                          SF.get_renderdir() > qversion.get_path_template() # returns render_dir
-                                          SF.get_renderdir() > SF.get_subdirs(render_dir) #
-                                          SF.run2() > find_versions_on_disk() |
-                                                                              |
-                                                <-----------------------------|
-            find_versions_on_disk(subdirs)
-                        get_subdir_files(subdir)
-                              scandir(subdir)
-						qpath_imseq.extract_sequences()
-						extract_filesystem_version() - returns qversion.FileSystemVersion
-"""
-
-class UglyCodeNeedsToDie(object):
-	EMPTY_DIRS = EMPTY_DIRS
-	TOO_SHORT = TOO_SHORT
-	TIMING = TIMING
-
-	def __init__(self, step, shot,
-	             projectdir='',
-	             renderdir='',
-	             path_template='',
-	             subdirs=False,
-	             metadata = None,
-	             search_subdirs = True,
-	             isDragNDropHack = False):
-		self.step          = step
-		self._shot          = shot
-		self.shotname      = shot.code
-		self.project       = shot.project
-		self.projectname   = shot.project.code
-		self.seqname       = shot.seqname
-		self.versions      = []
-		if not isDragNDropHack \
-		   and (renderdir or path_template) and 'knerten4' not in renderdir:
-			raise Exception('renderdir/path_template')
-		self.renderdir     = renderdir
-		self.path_template = path_template
-		self._subdirs       = subdirs
-		self._metadata_qube = metadata
-		self.search_subdirs = search_subdirs
-
-		self.metadata = {'projectname':   self.projectname,
-		                 'seqname':       self.seqname,
-		                 'shotname':      self.shotname,
-		                 'cut_in':        shot.cut_in,
-		                 'cut_out':       shot.cut_out,
-		                 'path_template': self.path_template,
-		                 'step':          self.step}
 if 1:
 	def get_renderdir(projectname, seqname, shotname, projectdir, step,
 					  path_template='', check_exists=True):
@@ -193,11 +119,11 @@ if 1:
 				# eg G:/hakkebakke/footage/q001.0/shots/q001.0_s004.0/output_comp/VERSION/q001.0_s004.0_comp_VERSION.%04d.jpeg
 
 				step = 'render' if self.step=='preview' else self.step # cheap ugly hack
-				tpl = qversion.get_path_template(self.projectname,
-			                                     self.seqname,
-			                                     self.shotname,
-			                                     step,
-			                                     projectdir=projectdir)
+				tpl = get_path_template(self.projectname,
+										self.seqname,
+										self.shotname,
+										step,
+										projectdir=projectdir)
 
 				#"N:\knutsen2 \output\assetsim\q015.0\shots\q015.0_s001.0\main-v001\preview\q015.0_s001.0-assetsim-main-v001.00976.jpg"
 				# NEWSTRUCTURE Here we start switching over to the new system.# This is gonna be a mess
@@ -220,32 +146,7 @@ if 1:
 			return None
 		else:
 			return renderdir
-"""
-	def find_subdirs(self,
-					 minimum_length = 1, # project config
-					 get_dates=True,
-					 get_size=True,
-					 dirname_match=''):
 
-		Search for render subfolders
-
-		#if not self.search_subdirs: # knerten4 take hack, I think
-		#	render_subdirs = self.get_renderdir()
-		#	if not render_subdirs:
-		#		return None
-		#else:
-		# 2022: This part is reeeeeally hacky and will be completely rewritten
-
-		## Find children of the main render folder. This ought to be the versions
-		#if not self.renderdir:
-		#	self.get_renderdir()
-		#if not renderdir:
-		#	return None
-		subdirs = get_subdirs(renderdir, dirname_match)
-		#return self.find_versions_on_disk2(self._SUBDIRS)
-		return renderdir, self._subdirs
-"""
-if 1:
 	def get_subdirs(step, renderdir, dirname_match):
 		# Splitting find_versions_on_disk() into several functions but doing it in
 		# this ugly way to preserve diffing until refactor is done
@@ -280,14 +181,6 @@ if 1:
 					matched_dirs.append(subdir)
 			render_subdirs = matched_dirs
 		return render_subdirs
-
-##	def find_versions_on_disk2(self, render_subdirs):
-##		args = locals().copy()
-##		del(args['self'])
-##		LOG.debug('Found %i render folders' % len(render_subdirs))
-##		self.versions, self._FILES = \
-##		    find_versions_on_disk(self.step, metadata=self._METADATA, **args)
-##		return self.versions
 
 @_timing
 def	find_versions_on_disk(step,
@@ -342,7 +235,7 @@ def	find_versions_on_disk(step,
 		files = sorted(files, key=lambda f: unicode(f))
 
 		# extract image sequences from list of files
-		imseqs = qpath_imseq.extract_sequences(files,
+		imseqs = file_sequence.extract_sequences(files,
 		                                       minimum_length = minimum_length,
 		                                       get_size = get_size,
 		                                       get_date = get_dates,
@@ -408,13 +301,13 @@ def extract_filesystem_version(imseqs, step='',
 		if not beauty:
 			# probably some strangely named shot, so use whichever files were found
 			beauty = [imseqs[0]]
-		version = qversion.FileSystemVersion('code', 'name',
+		version = FileSystemVersion('code', 'name',
 		                                     beauty, render_passes,
 		                                     metadata = metadata)
 
 	else:
-		version = qversion.FileSystemVersion('CODE', name, imseqs,
-		                                     metadata=metadata)
+		version = FileSystemVersion('CODE', name, imseqs,
+									metadata=metadata)
 
 
 	return version
@@ -878,46 +771,3 @@ def _VERSION_DROP_HACK_(shot, dropped):
 	          renderdir = dropped,
 	          search_subdirs=False, # hm - maybe a gui option for this, or a separate batch function
 	          isDragNDropHack=True)
-
-if __name__=='__main__':
-	print('"' + '"'.join(sys.argv) + '"')
-	print('-' * 100)
-	args = sys.argv
-	print('"' + '" "'.join(sys.argv) + '"')
-	print('-' * 100)
-
-
-	def str_to_list(value):
-		if value:
-			if value.endswith(','):
-				value = value[:-1]
-			if all([x.isdigit() for x in value]):
-				return int(value)
-		return value
-
-	# -project heltsuper -shots q001.0_s006.0 q001.0_s007.0
-	parser = _qshot_bootstrap.global_argparse(['database', 'logging'])
-	parser.add_argument('-project', type=str)
-	parser.add_argument('-shots', nargs='*', type=str_to_list)
-	#parser.add_argument('-versions', nargs='*', type=str_to_list)
-	parser.add_argument('-steps', nargs='*', type=str_to_list, required=True)
-	parser.add_argument('-refresh_thumnbnails', action='store_true')
-	parser.add_argument('-refresh_filmstrip', action='store_true')
-	parser.add_argument('-metadata', type=str)
-	args = parser.parse_args()
-
-	project = api.resolve('Project', args.project)
-	shots, versions = None, None
-	if args.shots:
-		shots = api.resolve_entities('Shot', args.shots, project=project,
-									 joinedload=['versions','sequence'])
-	else:
-		shots = [s for s in project.shots if not s.retired]
-	#if args.versions:
-	#	versions = api.resolve('Versions', args.versions, project=project)
-	found_versions = []
-	for shot in shots:
-		for step in args.steps:
-			result = scan_shot(project, shot, step, metadata=args.metadata)
-			found_versions.extend(result)
-	found_versions

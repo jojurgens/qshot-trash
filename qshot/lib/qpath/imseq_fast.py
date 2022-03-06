@@ -1,20 +1,22 @@
-from __future__ import print_function, absolute_import
+# older version of file_sequence.py, used by scan_folders_4
+from __future__ import print_function
 import os
+
+from qshot.lib.qpath import Path
+import qshot.lib.qpath.pathstr as pathstr
+from qshot.lib.qpath import FILETYPES_IMAGE
 
 from qshot import loggers
 import qshot.lib.helpers as h
 from qshot.lib.helpers import group_ranges, range_str
 import qshot.lib.timedate as timedate
-
-from .qpath2 import Path
-from qshot.lib.qpath import FILETYPES_IMAGE
 MINIMUM_LENGTH = 12
 
-class FileSequence(object):
+class Imseq(object):
 	'''::
 
 	  >>> files = ['a/x.%02d.exr'%i for i in range(100)]
-	  >>> imseq = FileSequence(files)
+	  >>> imseq = Imseq(files)
 	  >>> {'name': imseq.name, 'start': imseq.start, 'end': imseq.end, 'length': imseq.length}
 	  {'start': 0, 'length': 100, 'end': 99, 'name': 'x'}
 	  >>> imseq.files[0]
@@ -22,28 +24,25 @@ class FileSequence(object):
 	  >>> imseq.frameranges['existing_frameranges_str']
 	  '0-99'
 
-	  # expand a path template to FileSequence object -- NOT IMPLEMENTED, but close
-	  imseq1 = FileSequence('/server/shot1.%02d.exr', 1, 100)
+	  # expand a path template to ImSeq object -- NOT IMPLEMENTED, but close
+	  imseq1 = Imseq('/server/shot1.%02d.exr', 1, 100)
 	'''
 	_placeholder = False
 	def __init__(self, files, start=None, end=None):
-		from . import pathstr
 		if not files:
 			raise ValueError('No files')
 
-		# FixMe: Better way of dealing with scandir DirEntry instances vs str and qpath
-		first_file = files[0].path if hasattr(files[0], 'path') else files[0]
-		last_file  = files[-1].path if hasattr(files[-1], 'path') else files[-1]
+		ffiles = files[:]
 
 		base, num, ext, start, end = '', None, '', None, None
 		try:
-			base, num, ext = pathstr.splitnum(first_file)
+			base, num, ext = pathstr.splitnum(files[0].path)
 			start = int(num)
 		except Exception as err:
 			raise err.__class__('Could not extract frame number from first file in list: %s' % unicode(err))
 
 		try:
-			end = int(pathstr.splitnum(last_file)[1])
+			end = int(pathstr.splitnum(files[-1].path)[1])
 		except Exception as err:
 			raise err.__class__('Could not extract frame number from last file in list: %s'%unicode(err))
 
@@ -53,19 +52,21 @@ class FileSequence(object):
 
 		padding_str = padding(files, '%', errors='warn')
 		if padding_str == -1:
-			path = 'PADDING ERROR:' + first_file # breakpoint
+			path = 'PADDING ERROR:' + files[0].path # breakpoint
 		else:
 			path = ''.join([base, padding_str, ext])
 
-		self.files       = files
-		self.name       = filename
-		self.filetype   = ext.lower()[1:]
-		self.path       = path
-		self.start      = start
-		self.end        = end
-		self.length     = end-start+1
-		self.frameranges= extract_frameranges(files, start, end)
-		self.padding    = padding(files, errors='warn')
+		self.__dict__.update({
+			'files':          files,
+			'name':           filename,
+			'start':          start,
+			'end':            end,
+			'length':         end-start+1,
+		    'frameranges':    extract_frameranges(files, start, end),
+			'filetype':       ext.lower()[1:],
+			'path':           path,
+			'padding':        padding(files, errors='warn')
+		})
 
 		"""
 		st_mode - protection bits,
@@ -79,10 +80,9 @@ class FileSequence(object):
 		st_mtime - time of most recent content modification,
 		st_ctime - platform dependent; time of most recent metadata change on Unix, or the time of creation on Windows)
 		"""
-		self.stats = {
-			'filename': filename,
-			'ext': ext,
-			'stats': []}
+		self.stats = {'filename': filename,
+		              'ext': ext,
+		              'stats': []}
 		for f in files:
 			filestats = f.stat()
 			#self.stats[f.path] = {'filename': f.name,
@@ -98,25 +98,20 @@ class FileSequence(object):
 
 		# this is just shot - should pass projecct root and such
 		# wait til after hakke
-		base, num, ext = pathstr.splitnum(first_file, '%')
-		path_full = ''.join([base, num, ext])
-
-		import qshot.projectpaths.resolve_path as resolve_path
-		self.path_root, self.path_base = resolve_path.split_project(path_full)
-		self.path_full = resolve_path._normpath(path_full)
+		self.__dict__.update(
+		    extract_path_root_base(self.files[0].path))
 
 	def __repr__(self):
 		try:
-			return "FileSequence('{path}', {start}, {end})".format(**self.__dict__)
+			return "ImSeq('{path}', {start}, {end})".format(**self.__dict__)
 		except UnicodeEncodeError:
-			print('FileSequence.__repr__ UnicodeEncodeError')
+			print('ImSeq.__repr__ UnicodeEncodeError')
 
 	def __getitem__(self, key):
 		if isinstance(key, int):
 			return self.files[i]
 		raise AttributeError("AttributeError: '%s' object has no attribute '%s'"\
 		                     % (self.__class__.__name__, key))
-
 	def get_dates(self, clear_cache=False):
 		epochs = [x[1] for x in self.stats['stats']]
 		return timedate.get_dates(epochs=epochs)
@@ -161,7 +156,6 @@ def padding(files, format=None, errors='strict'):
 	   >>> padding(['001','002','003'], '%')
 	   '%03d'
 	'''
-	from . import pathstr
 
 	files = map(pathstr.splitnum, [f.path for f in files])
 	lengths = [len(f[1]) for f in files]
@@ -209,7 +203,6 @@ def extract_frameranges(files, start=None, end=None):
 	   'overshoot':             [3, 4]}
 
 	'''
-	from . import pathstr
 	framenums = []
 	missing_frames = []
 	missing_frameranges = ''
@@ -221,7 +214,7 @@ def extract_frameranges(files, start=None, end=None):
 			framenums.append(f)
 		else:
 			if hasattr(f, 'path'):
-				# Probably result from scandir
+				# Probably result from fastwalk
 				f = f.path
 			splat = pathstr.splitnum(f)
 			framenums.append(int(splat[1]))
@@ -263,24 +256,47 @@ def extract_sequences(files,
                       return_split = False,
                       get_size = False,
                       get_date = False,
-                      class_ = FileSequence,
+                      class_ = Imseq,
                       exclude_filetypes = None):
 	'''Finds image sequences in a list of files.
 
-	Returns a :class:`qshot.lib.qpath.imseq.FileSequence` object unless a different
+	Returns a :class:`qshot.lib.qpath.imseq.Imseq` object unless a different
 	class is passed through ``class_``. Returns a dict if ``class_`` is None.
 
 	``files`` argument can be a list of files, or the output from ``scandir.walk``
 	'''
-	from . import FILETYPES_IMAGE, pathstr
-	# Hack: Remove '+4+300' files created by ImageMagick
+	# 3.0
+	"""
+	# Check for duplicate entries. This makes no sense on Windows, but is
+	# possible on Linux if files have same name but different case
+	_strip_dupes = set([f.lower() for f in files])
+	if len(_strip_dupes) != len(files):
+		raise RuntimeError("Duplicate entries in 'files'") # len(_strip_dupes), len(files)
+
+	if exclude_filetypes and not isinstance(exclude_filetypes, (list, tuple, set)):
+		raise TypeError('exclude_filetypes must be list')
+	if not isinstance(files,  (list, tuple, set)):
+		raise TypeError('files must be list')
+
+	# modify `files` if it's from scandir.walk()
+	if len(files)==3 and isinstance(files[0], basestring) \
+	   and isinstance(files[1], list) and isinstance(files[2], list):
+		f, ff = None, []
+		for f in files[2]:
+			ff.append('%s/%s' % (files[0], f))
+		files = ff
+		del(f, ff)
+
+	if not files:
+		return []
+	"""
+	# Remove '+4+300' files created by ImageMagick
 	_remove_imagemagick_trash(files)
 
 	if exclude_filetypes and not isinstance(exclude_filetypes, (list, tuple)):
 		raise TypeError('exclude_filetypes must be list')
 
-	if not isinstance(files,  (list, tuple, set)):
-		raise TypeError('files must be list')
+	assert isinstance(files, (list, tuple))
 
 	# Only include files that are of type defined in FILETYPES_IMAGE
 	# These are defined in qpath and are currently:
@@ -300,11 +316,12 @@ def extract_sequences(files,
 	# {'/movie/shot/frame.#.exr': [...],
 	#  '/movie/shot/frame.#.jpg': [...]}
 	seqs = {}
-	for f in image_files:
+	for f in image_files: #split path by base, framenumber and extension
 		base, num, ext = pathstr.splitnum(f.path)
 		if not base:
 			continue
 
+		# dict key is file path with # as placeholder for frame number
 		key = '%s#%s' % (base, ext)
 		seqs.setdefault(key, [])
 		if return_split:
@@ -316,14 +333,13 @@ def extract_sequences(files,
 	imseqs = []
 	for seq in seqs.values():
 		if len(seq) >= minimum_length:
-			imseq = FileSequence(seq)
+			imseq = Imseq(seq)
 			imseqs.append(imseq)
 
 	return sorted(imseqs, key=lambda x: x.path.lower())
 
 
-"""def _extract_path_root_base(filepath):
-	from . import pathstr
+def extract_path_root_base(filepath):
 	base, num, ext = pathstr.splitnum(filepath, '%')
 	path_full = ''.join([base, num, ext])
 
@@ -333,8 +349,8 @@ def extract_sequences(files,
 	    'path_root': path_root,
 	    'path_base': path_base,
 	    'path_full': resolve._normpath(path_full)
-	}"""
-"""
+	}
+
 def get_code_from_filepath(projectname, step, shotname, filepath, **kwargs):
 	filepath = Path(filepath)
 	code = filepath.splitnum()[0].stem
@@ -361,15 +377,29 @@ def get_code_from_filepath(projectname, step, shotname, filepath, **kwargs):
 	print(code + ' ' +  filepath)
 
 	return code
-"""
+
 def _remove_imagemagick_trash(files):
 	for f in files:
 		if f.name.endswith('+4+300'):
 			try:
 				Path(f.path).remove()
 			except Exception as err:
-				print('Failed to remove '+f)
+				# Rollbar warn
+				print( 'Failed to remove '+f)
 
+def __remove_duplicates(files):
+	# Check for duplicate entries. This is not needed on Windows, but is
+	# possible on Linux if files have same name but different case
+	if os.name=='posix':
+		if isinstance(files[0], (list,tuple)):
+			# test this!
+			files = sorted(files, key=lambda f: f[0])
+			files_no_dupes = {}
+			for f in files:
+				if f.path not in files_no_dupes:
+					files_no_dupes.append(f)
+	else:
+		files = sorted(set(files), key=lambda f: f) # get rid of duplicates
 
 if __name__=='__main__':
 	import doctest
@@ -378,4 +408,31 @@ if __name__=='__main__':
 		print('doctests passed')
 	except:
 		print('doctests failed')
-	_demo()
+
+
+	import string
+	import random
+	def randstr():
+		return ''.join(random.choice(
+		    string.ascii_uppercase + string.digits) for x in range(random.randint(10,100)))
+
+	#with Path().tempdir() as tempdir:
+	#for i in range(1,):
+	tempdir = Path().tempdir()
+	for i in range(1,21):
+		tempdir.mkfile('a/x.%02d.exr'%i).write(randstr())
+		tempdir.mkfile('a/x.%02d.jpg'%i).write(randstr())
+		tempdir.mkfile('b/x.%02d.exr'%i).write(randstr())
+		tempdir.mkfile('b/x.%02d.jpg'%i).write(randstr())
+
+	files = [f for f in tempdir.walk()]
+	#tempdir.mkfile('b/y.%02d.exr').write(randstr())
+	#tempdir.mkfile('b/y.%02d.jpg').write(randstr())
+
+	#files = Walk(tempdir).all()
+	imseqs = extract_sequences(files)
+	tempdir.rmtree()
+
+	walker = Walk(tempdir)
+	seqs = walker.all()
+	versions = find_versions(seqs)

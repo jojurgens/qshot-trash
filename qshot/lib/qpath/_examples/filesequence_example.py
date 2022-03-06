@@ -1,7 +1,7 @@
 import sys
 sys.path.insert(0, '../../')
 from qpath import Path, scandir, scandir_walk
-from qpath.imseq_fast import extract_sequences
+from qpath.file_sequence import extract_sequences
 
 def scandir_imseqs():
 	import string
