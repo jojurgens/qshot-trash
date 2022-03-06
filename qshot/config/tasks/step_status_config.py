@@ -46,6 +46,7 @@ from qshot.config.tasks.projects import reven as conf_reven
 from qshot.config.tasks.projects import knutsen2 as conf_knutsen2
 from qshot.config.tasks.projects import kutoppen2 as conf_kutoppen2
 from qshot.config.tasks.projects import olsenbanden_2016 as conf_olsen
+from qshot.config.tasks.projects import kajsakavat as conf_kajsakavat
 from qshot.config.tasks.projects import test_project as conf_test_project
 from qshot.config.tasks.projects.old_stuff import _STATUS_DEFAULT, CLEAN, VFX
 from qshot.config.tasks.projects import old_stuff as old_stuff
@@ -184,8 +185,8 @@ STEP_STATUS_CONFIG = _(
         kutoppen2 = conf_kutoppen2.PIPELINE_STEPS,
         olsenbanden_2016 = conf_olsen.PIPELINE_STEPS,
         olsenbanden_2017 = conf_olsen.PIPELINE_STEPS,
-        qshot_test_project = conf_test_project.PIPELINE_STEPS
-
+        qshot_test_project = conf_test_project.PIPELINE_STEPS,
+        kajsakavat = conf_kajsakavat.PIPELINE_STEPS,
     ) # end tasks
 )
 

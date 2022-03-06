@@ -163,6 +163,13 @@ class Box_ComboFilters(sidebar_box2.ComboFilterBox):
 		"""Config for what combos to show in box"""
 		filterRowConfigs = []
 
+   		filterRowConfigs.append({
+		    'code': 'skatteproject',
+		    'label': u'SkatteProject',
+		    'operator': ['is','is_not'],
+		    'values': ['batch', 'realtime', 'BASJ?', 'REALLY?']
+		})
+
 		# Delmål
 		activities = []
 		for code, shortname, name in skattefunn_config.NAMES:

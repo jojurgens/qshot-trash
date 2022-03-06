@@ -113,9 +113,12 @@ class Config(object):
 		if res['datatype'] == 'bool':
 			res['value'] = res['value'] == '1'
 		if res['datatype'] == 'list':
+			# ToDo: This ought to be JSON data
 			res['value'] = res['value'].split(',')
 			for i, v in enumerate(res['value']):
-				if all([x.isdigit() for x in v]):
+				if v in (None, ''):
+					value = None
+				elif all([x.isdigit() for x in v]):
 					res['value'][i] = int(v)
 				elif all([x in ('0','1','2','3','4','5','6','7','8','9','0','.') for x in v]):
 					res['value'][i] = float(v)
