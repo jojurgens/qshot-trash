@@ -295,10 +295,14 @@ def extract_filesystem_version(imseqs, step='', metadata=None,
 		if extract_passes:
 			# Qvisten specific - extract render passes based on file name
 			render_passes, beauty = extract_render_passes(imseqs)
+			if render_passes == 'FUCK':
+				##extract_render_passes(imseqs) # once more, with feeling (for debugging)
+				return []
 		else:
 			render_passes, beauty = None, None, imseqs
 		if not beauty:
 			# probably some strangely named shot, so use whichever files were found
+			qshot.RAISE_HELL('No beauty')
 			beauty = [imseqs[0]]
 		fsversion = FileSystemVersion('code', 'name',
 									beauty, render_passes,
@@ -316,37 +320,170 @@ def extract_render_passes(imseqs):
 	render_passes, beauty = None, None
 	#2015-11-30 - extract passes no matter what? Here we're checking if a beauty exists first. Not sure
 	# temp fix for outline
-	if any(['beauty' in imq.name for imq in imseqs])\
-	   or any(['outline' in imq.name for imq in imseqs]):
-		render_passes = {}
-		beauty = []
+	#if any(['beauty' in imq.name for imq in imseqs]):
+	#	#or any(['outline' in imq.name for imq in imseqs]):
+	#	qshot.RAISE_HELL('Go to hell')
+	#	# Old style naming - exr/jpg are named beauty
+	#	render_passes = {}
+	#	beauty = []
+    #
+	#	for imq in imseqs:
+	#		chunks = imq['files'][0].name.split('.')
+	#		passname = chunks[-3].split('-')[-1]
+	#		if passname=='beauty':
+	#			beauty.append(imq)
+	#		else:
+	#			render_passes.setdefault(passname, [])
+	#			render_passes[passname].append(imq)
+	#	render_passes
+	#else:
+	##Wif 1:
+	beauty, main, aovs = [], [], {}
+	# Newer style naming - name of main aov does not have anay aov suffix, like beauty
+	#  [u'q001.0_s006.0-main-v001',
+	#   u'q001.0_s006.0-main-v001',
+	#   u'q001.0_s006.0-main-v001.bnc_lgt_aov',
+	#   u'q001.0_s006.0-main-v001.crypto_asset',
+	#   u'q001.0_s006.0-main-v001.crypto_material',
+	#   u'q001.0_s006.0-main-v001.crypto_object',
+	#   u'q001.0_s006.0-main-v001.diffuse_albedo',
+	#   u'q001.0_s006.0-main-v001.fill_lgt_aov',
+	#   u'q001.0_s006.0-main-v001.key_lgt_aov',
+	#   u'q001.0_s006.0-main-v001.N',
+	#   u'q001.0_s006.0-main-v001.P',
+	#   u'q001.0_s006.0-main-v001.Pref',
+	#   u'q001.0_s006.0-main-v001.rim_lgt_aov']
+	# (?<=-v\d{3}.)[\w-]+
+	# (?<=-v\d{3}\.)[\w-]+
+	import re
 
-		for imq in imseqs:
-			chunks = imq['files'][0].name.split('.')
-			passname = chunks[-3].split('-')[-1]
-			if passname=='beauty':
+	for imq in imseqs: # imq = imseqs[0]
+		search = re.search("(?<=-v\d{3}\.)[\w-]+", imq.name)
+		if search:
+			group = search.group()
+			if group=='beauty':
 				beauty.append(imq)
 			else:
-				render_passes.setdefault(passname, [])
-				render_passes[passname].append(imq)
+				aovs.setdefault(group, [])
+				aovs[group].append(imq)
+		else:
+			main.append(imq)
 
-	elif qshot.DEV:
-		# Let's see if we ever hit this
-		# Well, we finally did on N:\elias\footage\q061.0\shots\q061.0_s034.0\output_render\custom_normal-v002
-		# Folder contains q061.0_s034.0-custom_normal-v002.8501.exr - no beauty
-		render_passes = {}
-		beauty = []
-
-		for imq in imseqs:
-			chunks = imq['files'][0].name.split('.')
-			passname = chunks[-3].split('-')[-1]
-			if passname=='beauty':
-				beauty.append(imq)
+	if main and beauty:
+		if len(main)==2 and len(beauty)==1:
+			return 'FUCK', 'PISS'
+		elif len(main)==1 and len(beauty)==2:
+			return 'FUCK', 'SHIT'
+		elif len(main)==1 and len(beauty)==1:
+			assert len(main[0].files) == len(beauty[0].files)
+			assert main[0].frameranges['existing']  == beauty[0].frameranges['existing']
+			#print('%s %s\n%s %s' % (main[0].path, main[0].padding,
+			#                        beauty[0].path, beauty[0].padding))
+			if main[0].filetype=='exr' and beauty[0].filetype=='jpg':
+				this_is_just_fucking_madness(main[0], beauty[0])
+			elif main[0].filetype=='jpg' and beauty[0].filetype=='exr':
+				this_is_just_fucking_madness(beauty[0], main[0])
 			else:
-				render_passes.setdefault(passname, [])
-				render_passes[passname].append(imq)
+				fuckYou()
+				## main:   q410.0_s032.0-main-v001.%05d.exr
+				## beauty: q410.0_s032.0-main-v001.beauty.%04d.jpga
+				#for b in beauty:
+				#	for f in b.files: # f = beauty[0].files[0]
+				#		if b.padding != main[0].padding:
+				#			f = Path(f.path)
+				#			root, num, ext = f.splitnum()
+				#			num = str(int(num)).rjust(main[0].padding, '0')
+				#			new_name = '%s%s%s' % (root.replace('.beauty', ''), num, ext)
+				#		else:
+				#			new_name = f.replace('.beauty', '')
+				#print(f.name)
+				#print(Path(new_name).name)
+				#print(Path(main[0].files[-1]).name)
+				#print('-'*100)
+				return 'FUCK', 'SHIT'
+			return 'FUCK', 'DOUBLEFUCK'
+	elif main:
+		if sorted([x.filetype for x in main]) != ['exr', 'jpg']:
+			return 'FUCK', 'DAMNNIT'
+		elif len(main)==2:
+			return 'FUCK', main
+		else:
+			qshot.RAISE_HELL('Now what the fuck...')
+	elif beauty:
+		if sorted([x.filetype for x in beauty]) != ['exr', 'jpg']:
+			return 'FUCK', 'Oh darn'
+	return 'FUCK', beauty
 
-	return render_passes, beauty
+FUCKBALLS = []
+def this_is_just_fucking_madness(EXR, JPG):
+	assert len(EXR.files) == len(JPG.files)
+	assert EXR.frameranges['existing']  == JPG.frameranges['existing']
+	#print('%s %s\n%s %s' % (EXR.path, EXR.padding,
+	#                        JPG.path, JPG.padding))
+	assert EXR.filetype=='exr' and JPG.filetype=='jpg'
+	# main:   q410.0_s032.0-main-v001.%05d.exr
+	# beauty: q410.0_s032.0-main-v001.beauty.%04d.jpga
+	#for b in beauty:
+	iWantToKillMyself = []
+	for f in JPG.files: # f = JPG.files[0]
+		f = Path(f.path)
+		#if JPG.padding != EXR.padding:
+		root, num, ext = f.splitnum()
+		num = str(int(num)).rjust(EXR.padding, '0')
+		if 'beauty' in EXR.name and 'beauty' not in JPG.name:
+			# exr WITH beauty, jpg WITHOUT beauty:
+			# q012.0_s001.0-main-v006.beauty.01001.exr
+			# q012.0_s001.0-main-v006.01001.jpg
+			new_name = '%sbeauty.%s%s' % (root, num, ext)
+		elif 'beauty' not in EXR.name and 'beauty' in JPG.name:
+			# EXR without beauty, JPG with beauty
+			new_name = '%s%s%s' % (root.replace('.beauty', ''), num, ext)
+		else:
+			raise Exception('Now what the fuck')
+		iWantToKillMyself.append((f.str, new_name))
+	print(f.name, '>')
+	print(Path(new_name).name)
+	print(Path(EXR.files[-1]).name)
+	DO_IT = True
+	FUCKBALLS.append([f.created().str, EXR.path.parent.str, EXR.files[0].name, JPG.files[0].name])
+	if DO_IT:
+		import pprint
+		log = Path(f).parent / '.rename.txt'
+		log.write('iWantToKillMyself=%s' % pprint.pformat(iWantToKillMyself))
+		for old, new in iWantToKillMyself:
+			Path(old).rename(new)
+	print('-'*100)
+
+
+##			#suix = = imq.name.split('main-')[-1]
+##			#import rea
+##			#match = re.s("(?<=-v\d{3}\.)[\w-]+", imq.name)
+##			#
+##			#if len(aov)==4:
+##			#	print('beauty:', aov)
+##			#	main.append(imq)
+##			#else:
+##			#	version, aovname = aov.split('.')
+##			#	print('version/beauty:', (version, aovname))
+##			#	aovs.append(imq)
+##
+##	"""if qshot.DEV:
+##		# Let's see if we ever hit this
+##		# Well, we finally did on N:\elias\footage\q061.0\shots\q061.0_s034.0\output_render\custom_normal-v002
+##		# Folder contains q061.0_s034.0-custom_normal-v002.8501.exr - no beauty
+##		render_passes = {}
+##		beauty = []
+##
+##		for imq in imseqs:
+##			chunks = imq['files'][0].name.split('.')
+##			passname = chunks[-3].split('-')[-1]
+##			if passname=='beauty':
+##				beauty.append(imq)
+##			else:
+##				render_passes.setdefault(passname, [])
+##				render_passes[passname].append(imq)"""
+##
+##	return render_passes, beauty
 
 def _make_path_relative(projectdir, path_full):
 	path_root = projectdir
@@ -414,6 +551,7 @@ def save_versions(projectdir,
 
 		if db_version is None:
 			LOG.important('Create new version')
+			continue
 			# 2015-02-27: only set code,layer,step,project shot etc on NEW versions
 			if isDragNDropHack:
 				code = Path(filesystem_versions[0].files[0]).splitnum('%', True).name
@@ -501,6 +639,10 @@ def save_versions(projectdir,
 						UPDATES.append(('render_passes', passes))
 						db_version._render_passes = passes
 
+		if db_version._filetypes=='exr' and v.filetypes==[u'exr', u'jpg']:
+			# 2022 shithack
+			db_version.REFRESH_FUCKING_THUMBNAIL = True
+
 		for key, value in version_args.items():
 			if key in ('_errors', '_filetypes'):
 				if db_version[key] != ','.join(value)\
@@ -540,6 +682,7 @@ def save_versions(projectdir,
 	return db_versions_new, db_versions_updated
 
 def set_master(versions, step, take=None, commit=False):
+	return
 	shot_ids = [v.shot_id for v in versions]
 	shot_ids = [v.shot_id for v in versions if v.shot_id is not None]
 	if len(set(shot_ids)) > 1:
@@ -686,8 +829,8 @@ def scan_shot(project,
 
 	if callable(callback_before):
 		callback_before(shot)
-	LOG.info('Resolved project: %s' % project)
-	LOG.info('Resolved shot: %s' % shot)
+	LOG.debug('Resolved project: %s' % project)
+	LOG.debug('Resolved shot: %s' % shot)
 
 	# do the scan
 	if 0:
@@ -747,17 +890,23 @@ def scan_shot(project,
 	if callable(callback_after):
 		callback_after(shot, db_versions_new + db_versions_updated)
 
+	if any([hasattr(v, 'REFRESH_FUCKING_THUMBNAIL') for v in db_versions_new + db_versions_updated]):
+		create_thumbnails = True
+
 	if create_thumbnails or refresh_thumbnail:
 		import qshot.thumbnail as thumbnail_party
 		for version in db_versions_new + db_versions_updated:
 			LOG.debug('Call create_filmstrip')
+			refresh_thumbnail = hasattr(version, 'REFRESH_FUCKING_THUMBNAIL')
 			try:
 				# Damnit - some bug with having function in thumbnail/__init__.py
 				# with same name as module (create_filmstrip)
+
 				thumbnail_party.create_filmstrip2([version],
 												  refresh=refresh_thumbnail)
 			except Exception as err:
 				print(repr(err))
+				qshot.RAISE_HELL(err)
 				# report_+exception here!
 			sys.stdout.flush()
 
