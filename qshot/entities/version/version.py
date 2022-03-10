@@ -65,7 +65,7 @@ class FileSystemVersion(object):
 		self.code         = code or imseqs[0].name
 		self.name         = name or self.code
 		self.metadata     = metadata or {}
-		self._placeholder = placeholder
+		self._placeholder = placeholder # what's this for?
 		self.render_passes = render_passes or {}
 		self.args = {
 		    'requires_fullres': requires_fullres,

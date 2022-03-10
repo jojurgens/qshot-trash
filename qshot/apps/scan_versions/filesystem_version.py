@@ -56,7 +56,6 @@ class FileSystemVersion(object):
 	             requires_fullres = True,
 	             requires_proxy = True,
 	             requires_one_imseq_per_type=True):
-		####self._log.debug(str(locals()))
 
 		for (key, default) in self._defaults.items():
 			if isinstance(default, list):
@@ -68,7 +67,6 @@ class FileSystemVersion(object):
 		self.code         = code or imseqs[0].name
 		self.name         = name or self.code
 		self.metadata     = metadata or {}
-		self._placeholder = placeholder
 		self.render_passes = render_passes or {}
 		self.args = {
 		    'requires_fullres': requires_fullres,

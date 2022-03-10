@@ -2,7 +2,7 @@
 
 """Creates versions in Qshot by scanning a folder structure, looking for image sequneces.
 This is fairly tied up to the Qvisten pipeline."""
-from __future__ import print_function
+from __future__ import print_function, absolute_import, division
 
 SAVED_NEW = []
 import os, sys, time
@@ -25,6 +25,8 @@ from . filesystem_version import FileSystemVersion, get_path_template
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 LOG.info(__file__)
+
+
 FILETYPES = ('exr', 'dpx', 'jpg', 'jpeg', 'png',
              'tga',  'cr2', 'nef', 'arw', 'tif', 'tiff') #  todo: move to config
 
@@ -148,7 +150,7 @@ if 1:
 			return renderdir
 
 	def get_subdirs(step, renderdir, dirname_match):
-		# Splitting find_versions_on_disk() into several functions but doing it in
+		# Splitting find_filesystem_versions() into several functions but doing it in
 		# this ugly way to preserve diffing until refactor is done
 		if 1:
 			if step=='cache_anim':
@@ -180,10 +182,11 @@ if 1:
 					LOG.debug('Matched render folder by name: %s' % subdir.name)
 					matched_dirs.append(subdir)
 			render_subdirs = matched_dirs
+		LOG.debug('Found %i render subdirs to scan' % len(render_subdirs))
 		return render_subdirs
 
-@_timing
-def	find_versions_on_disk(step,
+#@_timing
+def	find_filesystem_versions(step,
                           render_subdirs,
                           metadata=None,
                           minimum_length = 1, # dbconfig
@@ -214,8 +217,8 @@ def	find_versions_on_disk(step,
 
 	fileversions, files = [], []
 	for i, subdir in enumerate(render_subdirs):
-##		# Loop through the renderdirs that were discovered by find_versiondirs()
-		LOG.notice('Scanning %i of %i subdirs: %s' % (i+1, len(render_subdirs), subdir))
+		# Loop through the renderdirs that were discovered by find_versiondirs()
+		LOG.debug('Scanning %i of %i subdirs: %s' % (i+1, len(render_subdirs), subdir))
 
 		if not subdir.exists():
 			LOG.warn('Missing folder: %s' % subdir)
@@ -223,6 +226,7 @@ def	find_versions_on_disk(step,
 
 		scanner = scandir(subdir)
 		files = [x for x in scanner]
+		LOG.debug('Found %i files' % len(files))
 
 		if not files:
 			# Add to list of empty folders. This isnt't returned - handle it however you like
@@ -236,13 +240,13 @@ def	find_versions_on_disk(step,
 
 		# extract image sequences from list of files
 		imseqs = file_sequence.extract_sequences(files,
-		                                       minimum_length = minimum_length,
-		                                       get_size = get_size,
-		                                       get_date = get_dates,
-		                                       exclude_filetypes = exclude_filetypes)
+												 minimum_length = minimum_length,
+												 get_size = get_size,
+												 get_date = get_dates,
+												 exclude_filetypes = exclude_filetypes)
 
 		if not imseqs:
-			#PR INT('no imseqs found (%i files)'  % len(files)flush=)
+			LOG.info('no imseqs found (%i files)'  % len(files))
 			continue
 		fileversion = extract_filesystem_version(imseqs, step, metadata)
 
@@ -253,12 +257,11 @@ def	find_versions_on_disk(step,
 			          % (len(files),
 			             fileversion._fullres and len(fileversion._fullres[0].files) or 0,
 			             fileversion._proxy   and len(fileversion._proxy[0].files)   or 0)))
-	LOG.important('Found %i fileversions: %s'
+	LOG.info('Found %i fileversions: %s'
 	              % (len(fileversions), ', '.join([Path(x.path_base).stem for x in fileversions])))
 	return fileversions, files
 
-def extract_filesystem_version(imseqs, step='',
-                               metadata=None,
+def extract_filesystem_version(imseqs, step='', metadata=None,
                                version_class=None, extract_passes=True):
 	'''Extracts version from a list of image sequences (``qpath.imseq.Imseq``),
 	or a list of files.
@@ -270,7 +273,6 @@ def extract_filesystem_version(imseqs, step='',
 	'''
 	# TODO: Handle multiple versions per folder?
 	# TODO: ImSeq, this and FileSystemVersion need merging 2019-04-24
-
 	if not imseqs:
 		raise ValueError('no imseqs')
 
@@ -279,38 +281,35 @@ def extract_filesystem_version(imseqs, step='',
 
 	# Make sure that all passed file belong to the same folder
 	parentdirs = [os.path.dirname(imq.files[0].path) for imq in imseqs]
-
 	if len(set(parentdirs))>1:
 		raise ValueError('All image sequences must belong to the same folder')
-	del(parentdirs, imq)
 
 	# User must have passed list of files, not list of Imseqs
-	if isinstance(imseqs[0], basestring):
+	if isinstance(imseqs[0], basestring): # or DirEntry
 		raise TypeError('Expected list of image sequences; got list of strings')
+	del parentdirs, imq
 
 	name = os.path.basename(os.path.dirname(imseqs[0].files[0].path))
 
 	if step in ('light', 'render', 'preview'):
 		if extract_passes:
 			# Qvisten specific - extract render passes based on file name
-			imseqsss = imseqs[:]
 			render_passes, beauty = extract_render_passes(imseqs)
 		else:
 			render_passes, beauty = None, None, imseqs
-
 		if not beauty:
 			# probably some strangely named shot, so use whichever files were found
 			beauty = [imseqs[0]]
-		version = FileSystemVersion('code', 'name',
-		                                     beauty, render_passes,
-		                                     metadata = metadata)
+		fsversion = FileSystemVersion('code', 'name',
+									beauty, render_passes,
+									metadata = metadata)
 
 	else:
-		version = FileSystemVersion('CODE', name, imseqs,
+		fsversion = FileSystemVersion('CODE', name, imseqs,
 									metadata=metadata)
 
 
-	return version
+	return fsversion
 
 def extract_render_passes(imseqs):
 	"""Extract passes (beauty, zdepth, etc) from a list of image sequence"""
@@ -367,9 +366,9 @@ def _make_path_relative(projectdir, path_full):
 		path_base = path_base.replace('.'+ext, '.%s')
 	return path_root, path_base
 
-@_timing
+#@_timing
 def save_versions(projectdir,
-                  versions_on_disk,
+                  filesystem_versions,
                   db_versions = None,
                   code = None,
                   name = None,
@@ -402,7 +401,7 @@ def save_versions(projectdir,
 		db_version_dict = db_versions
 	del(db_versions)
 
-	for v in versions_on_disk:
+	for v in filesystem_versions:
 		v.path_root, v.path_base = _make_path_relative(projectdir, v.path_full)
 
 		# todo 2014-10-03 normalize, use some qpath.compare function?
@@ -412,12 +411,12 @@ def save_versions(projectdir,
 			step = getattr(v, 'step', 'STEP')
 		if step == 'light':
 			step = 'render'
-		qshot.wing()
+
 		if db_version is None:
 			LOG.important('Create new version')
 			# 2015-02-27: only set code,layer,step,project shot etc on NEW versions
 			if isDragNDropHack:
-				code = Path(versions_on_disk[0].files[0]).splitnum('%', True).name
+				code = Path(filesystem_versions[0].files[0]).splitnum('%', True).name
 				name = code
 				layer = 'unknown'
 			name, code, layer = args['name'],args['code'],args['layer']
@@ -504,12 +503,11 @@ def save_versions(projectdir,
 
 		for key, value in version_args.items():
 			if key in ('_errors', '_filetypes'):
-				#if value:
 				if db_version[key] != ','.join(value)\
 				   and not (not db_version[key] and not value):
 					db_version[key] = value
 			else:
-				value_db = db_version[key];SARDIN=key,value
+				value_db = db_version[key]; SARDIN=key,value
 				if value_db != value:
 					db_version[key] = value
 					if key != 'master'\
@@ -610,7 +608,7 @@ def set_master(versions, step, take=None, commit=False):
 	if commit:
 		Version.commit()
 
-@_timing
+#@_timing
 def scan_sequence(projectname, step='', seqname='', shotnames=None, callback=None):
 	# find given project in db
 	project = api.resolve('Project', projectname)
@@ -651,7 +649,7 @@ def scan_sequence(projectname, step='', seqname='', shotnames=None, callback=Non
 
 	return found_versions
 
-@_timing
+#@_timing
 def scan_shot(project,
               shot,
               step,
@@ -719,20 +717,20 @@ def scan_shot(project,
 		'step':     step
 	}
 
-	versions_on_disk, files = find_versions_on_disk(step,
+	filesystem_versions, files = find_filesystem_versions(step,
 													render_subdirs=search_dirs,
 													metadata=metadata)
 
 	sys.stdout.flush()
 
-	if not versions_on_disk:
+	if not filesystem_versions:
 		LOG.info('No %s versions on %s' % (step, shot))
 		return []
 
 	# save versions on current shot
 	db_versions_new, db_versions_updated = \
 	    save_versions(projectdir = project.path_root,
-	                  versions_on_disk = versions_on_disk,
+	                  filesystem_versions = filesystem_versions,
 	                  db_versions = shot.versions,
 	                  step = step,
 	                  project = project,
