@@ -142,6 +142,11 @@ if 1:
 			self.metadata['path_template'] = self.path_template
 
 		LOG.debug('Renderdir: %s' % renderdir)
+		#if PURGE_HACK:
+		#	renderdir = renderdir.replace('N:/', '//qfile01/storage/purgatory/')
+		#	if renderdir.exists():
+		#		return renderdir
+		#	return None
 
 		if check_exists and not renderdir.exists():
 			# parent of version dir doesn't exist, abort
@@ -302,6 +307,7 @@ def extract_filesystem_version(imseqs, step='', metadata=None,
 			render_passes, beauty = None, None, imseqs
 		if not beauty:
 			# probably some strangely named shot, so use whichever files were found
+			return []
 			qshot.RAISE_HELL('No beauty')
 			beauty = [imseqs[0]]
 		fsversion = FileSystemVersion('code', 'name',
@@ -315,46 +321,11 @@ def extract_filesystem_version(imseqs, step='', metadata=None,
 
 	return fsversion
 
+FITTEFUCK = []
 def extract_render_passes(imseqs):
 	"""Extract passes (beauty, zdepth, etc) from a list of image sequence"""
 	render_passes, beauty = None, None
-	#2015-11-30 - extract passes no matter what? Here we're checking if a beauty exists first. Not sure
-	# temp fix for outline
-	#if any(['beauty' in imq.name for imq in imseqs]):
-	#	#or any(['outline' in imq.name for imq in imseqs]):
-	#	qshot.RAISE_HELL('Go to hell')
-	#	# Old style naming - exr/jpg are named beauty
-	#	render_passes = {}
-	#	beauty = []
-    #
-	#	for imq in imseqs:
-	#		chunks = imq['files'][0].name.split('.')
-	#		passname = chunks[-3].split('-')[-1]
-	#		if passname=='beauty':
-	#			beauty.append(imq)
-	#		else:
-	#			render_passes.setdefault(passname, [])
-	#			render_passes[passname].append(imq)
-	#	render_passes
-	#else:
-	##Wif 1:
 	beauty, main, aovs = [], [], {}
-	# Newer style naming - name of main aov does not have anay aov suffix, like beauty
-	#  [u'q001.0_s006.0-main-v001',
-	#   u'q001.0_s006.0-main-v001',
-	#   u'q001.0_s006.0-main-v001.bnc_lgt_aov',
-	#   u'q001.0_s006.0-main-v001.crypto_asset',
-	#   u'q001.0_s006.0-main-v001.crypto_material',
-	#   u'q001.0_s006.0-main-v001.crypto_object',
-	#   u'q001.0_s006.0-main-v001.diffuse_albedo',
-	#   u'q001.0_s006.0-main-v001.fill_lgt_aov',
-	#   u'q001.0_s006.0-main-v001.key_lgt_aov',
-	#   u'q001.0_s006.0-main-v001.N',
-	#   u'q001.0_s006.0-main-v001.P',
-	#   u'q001.0_s006.0-main-v001.Pref',
-	#   u'q001.0_s006.0-main-v001.rim_lgt_aov']
-	# (?<=-v\d{3}.)[\w-]+
-	# (?<=-v\d{3}\.)[\w-]+
 	import re
 
 	for imq in imseqs: # imq = imseqs[0]
@@ -375,47 +346,36 @@ def extract_render_passes(imseqs):
 		elif len(main)==1 and len(beauty)==2:
 			return 'FUCK', 'SHIT'
 		elif len(main)==1 and len(beauty)==1:
-			assert len(main[0].files) == len(beauty[0].files)
-			assert main[0].frameranges['existing']  == beauty[0].frameranges['existing']
+			FITTEFUCK.append((main[0].files[0].name, beauty[0].files[0].name, beauty[0].path.parent))
+			#return 'FUCK', 'BURN IN HELL'
+			if not len(main[0].files) == len(beauty[0].files):
+				return 'FUCK', 'YOU'
+			if not main[0].frameranges['existing']  == beauty[0].frameranges['existing']:
+				return 'FUCK', 'YOU'
 			#print('%s %s\n%s %s' % (main[0].path, main[0].padding,
 			#                        beauty[0].path, beauty[0].padding))
 			if main[0].filetype=='exr' and beauty[0].filetype=='jpg':
 				this_is_just_fucking_madness(main[0], beauty[0])
 			elif main[0].filetype=='jpg' and beauty[0].filetype=='exr':
-				this_is_just_fucking_madness(beauty[0], main[0])
+				this_is_just_fucking_madness(beauty[0], main[0], DO_IT=True)
 			else:
-				fuckYou()
-				## main:   q410.0_s032.0-main-v001.%05d.exr
-				## beauty: q410.0_s032.0-main-v001.beauty.%04d.jpga
-				#for b in beauty:
-				#	for f in b.files: # f = beauty[0].files[0]
-				#		if b.padding != main[0].padding:
-				#			f = Path(f.path)
-				#			root, num, ext = f.splitnum()
-				#			num = str(int(num)).rjust(main[0].padding, '0')
-				#			new_name = '%s%s%s' % (root.replace('.beauty', ''), num, ext)
-				#		else:
-				#			new_name = f.replace('.beauty', '')
-				#print(f.name)
-				#print(Path(new_name).name)
-				#print(Path(main[0].files[-1]).name)
-				#print('-'*100)
+				print('fuckYou()')
 				return 'FUCK', 'SHIT'
 			return 'FUCK', 'DOUBLEFUCK'
 	elif main:
 		if sorted([x.filetype for x in main]) != ['exr', 'jpg']:
 			return 'FUCK', 'DAMNNIT'
 		elif len(main)==2:
-			return 'FUCK', main
+			return aovs, main
 		else:
 			qshot.RAISE_HELL('Now what the fuck...')
 	elif beauty:
 		if sorted([x.filetype for x in beauty]) != ['exr', 'jpg']:
 			return 'FUCK', 'Oh darn'
-	return 'FUCK', beauty
+	return aovs, beauty
 
 FUCKBALLS = []
-def this_is_just_fucking_madness(EXR, JPG):
+def this_is_just_fucking_madness(EXR, JPG, DO_IT=True):
 	assert len(EXR.files) == len(JPG.files)
 	assert EXR.frameranges['existing']  == JPG.frameranges['existing']
 	#print('%s %s\n%s %s' % (EXR.path, EXR.padding,
@@ -444,16 +404,21 @@ def this_is_just_fucking_madness(EXR, JPG):
 	print(f.name, '>')
 	print(Path(new_name).name)
 	print(Path(EXR.files[-1]).name)
-	DO_IT = True
+
 	FUCKBALLS.append([f.created().str, EXR.path.parent.str, EXR.files[0].name, JPG.files[0].name])
 	if DO_IT:
 		import pprint
 		log = Path(f).parent / '.rename.txt'
 		log.write('iWantToKillMyself=%s' % pprint.pformat(iWantToKillMyself))
 		for old, new in iWantToKillMyself:
-			Path(old).rename(new)
+			old = Path(old)
+			try:
+				Path(old).rename(new)
+			except WindowsError as err:
+				print(old, '\n', repr(err))
+				return
 	print('-'*100)
-
+# corrupt: N:\kardemommeby\feature\output\render\q009.0\shots\q009.0_s021.0\char_line02-v001
 
 ##			#suix = = imq.name.split('main-')[-1]
 ##			#import rea
@@ -535,6 +500,7 @@ def save_versions(projectdir,
 				db_version_dict[v.path_base.lower()] = v
 		#dict((v.path_base.lower(), v) for v in db_versions)
 	else:
+		qshot.RAISE_HELL('I have no idea if this happens')
 		db_version_dict = db_versions
 	del(db_versions)
 
@@ -551,7 +517,9 @@ def save_versions(projectdir,
 
 		if db_version is None:
 			LOG.important('Create new version')
-			continue
+			FUCK = False
+			if FUCK:
+				return []
 			# 2015-02-27: only set code,layer,step,project shot etc on NEW versions
 			if isDragNDropHack:
 				code = Path(filesystem_versions[0].files[0]).splitnum('%', True).name
@@ -559,8 +527,8 @@ def save_versions(projectdir,
 				layer = 'unknown'
 			name, code, layer = args['name'],args['code'],args['layer']
 			if (name,code,layer) == (None, None, None):
-				name, code, layer = CODE(v.metadata['projectname'], step,
-				                         v.metadata['shotname'], v.path_base)
+				name, code, layer = CODE(project.code, step,
+				                         shot.code, v.path_base)
 			db_version_args = dict(code = code,
 			                       name = name,
 			                       layer = layer,
@@ -665,7 +633,8 @@ def save_versions(projectdir,
 	versions = db_versions_new + db_versions_updated
 	if not versions:
 		return [],[]
-	set_master(versions, step, take)
+	if db_versions_new:
+		set_master(versions, step, take)
 
 	versions_wo_dimensions = [v for v in versions if not v.width]
 	from qshot.entities.version.mediainfo import set_version_info
@@ -682,7 +651,6 @@ def save_versions(projectdir,
 	return db_versions_new, db_versions_updated
 
 def set_master(versions, step, take=None, commit=False):
-	return
 	shot_ids = [v.shot_id for v in versions]
 	shot_ids = [v.shot_id for v in versions if v.shot_id is not None]
 	if len(set(shot_ids)) > 1:
@@ -832,20 +800,15 @@ def scan_shot(project,
 	LOG.debug('Resolved project: %s' % project)
 	LOG.debug('Resolved shot: %s' % shot)
 
-	# do the scan
-	if 0:
-		paths = HackyPathCrappy(step, shot, metadata=metadata,
-								renderdir = renderdir,
-								search_subdirs = search_subdirs,
-								isDragNDropHack = isDragNDropHack)
-		paths.run()
-
 	if not renderdir:
 		renderdir = get_renderdir(projectname = shot.project.code,
 								  seqname = shot.sequence.code,
 								  shotname = shot.code,
 								  projectdir = shot.project.path_root,
 								  step = step)
+		if not renderdir: # doesn't exist
+			return []
+
 	if search_subdirs:
 		search_dirs = get_subdirs(step, renderdir, dirname_match)
 
@@ -865,6 +828,7 @@ def scan_shot(project,
 													metadata=metadata)
 
 	sys.stdout.flush()
+# convert.exe: Empty input file `N:/heltsuper/feature/output/render/q040.0/shots/q040.0_s002.0/main-v003/q040.0_s002.0-main-v003.beauty.02001.jpg' @ error/jpeg.c/JPEGErrorHandler/315.
 
 	if not filesystem_versions:
 		LOG.info('No %s versions on %s' % (step, shot))
