@@ -485,7 +485,11 @@ def save_versions(projectdir,
                   commit = True,
                   isDragNDropHack = False):
 	args = locals().copy()
+	[args.pop(k) for k in ('projectdir', 'filesystem_versions', 'db_versions', 'step', 'isDragNDropHack')]
+	del code, name, layer, project, sequence, shot, take, master, rotate
 
+	db_versions2 = [v for v in db_versions if v.step in ('preview', 'render')]
+	versions_on_disk = filesystem_versions
 	db_versions_new = []
 	db_versions_updated = []
 
@@ -500,35 +504,58 @@ def save_versions(projectdir,
 				db_version_dict[v.path_base.lower()] = v
 		#dict((v.path_base.lower(), v) for v in db_versions)
 	else:
-		qshot.RAISE_HELL('I have no idea if this happens')
 		db_version_dict = db_versions
 	del(db_versions)
 
-	for v in filesystem_versions:
+	for v in versions_on_disk:
+# Ugly refactor bonanza............................................................#
+		doDangDang(v, db_versions_new, db_versions_updated, projectdir,            #
+				   step, args, db_version_dict)                                    #
+                                                                                   #
+	x = save_versions_part_deux(db_versions_new, db_versions_updated,              #
+	                            step, args, commit)                                #
+	return x                                                                       #
+                                                                                   #
+def doDangDang(v, db_versions_new, db_versions_updated, projectdir,                #
+			   step, args, db_version_dict,                                        #
+			   ):                                                                  #
+	# Refactoring this to a separate method, but keeping it inline weaved together #
+	# with save_versions so that we can diff against older code"""                 #
+	if 1:                                                                          #
+# end Ugly refactor bonanza .......................................................#
+		# Wy the fuck: FileSystemVersion has wrong path_root/path_base
+		# v.path_root = N:/kardemommeby
+		# v.path_base = feature/output/render/q003.0/shots/q003.0_s003.0/char1-v001/q003.0_s003.0-char1-v001.%05d.%s
+		# fix later
 		v.path_root, v.path_base = _make_path_relative(projectdir, v.path_full)
-
 		# todo 2014-10-03 normalize, use some qpath.compare function?
-		db_version = db_version_dict.get(v.path_base.lower())
-		if not step:
-			# pretty sure FileSystemVersion no longer has step attr
-			step = getattr(v, 'step', 'STEP')
-		if step == 'light':
-			step = 'render'
 
-		if db_version is None:
-			LOG.important('Create new version')
-			FUCK = False
-			if FUCK:
-				return []
+# Ugly refactor bonanza............................................................#
+		doDangDang_theSequel(v, db_versions_new, db_versions_updated, projectdir,  #
+							 step, args, db_version_dict)                          #
+                                                                                   #
+def create_new_version(v, db_versions_new, step, args):                            #
+	# Separating one giant function into many, but keeping them weaved             #
+	# into another in order to preserve diffing until done                         #
+	code = args['code']; name = args['name']; layer = args['layer'];               #
+	project = args['project']; sequence = args['sequence']    #                    #
+	shot = args['shot']; take = args['take']                                       #
+	v.metadata.update({                                                            #
+		'projectname': args['project'].code,                                       #
+		'shotname': args['shot'].code                                              #
+		})                                                                         #
+	if 1:                                                                          #
+		if 1:                                                                      #
+# end Ugly refactor bonanza .......................................................#
 			# 2015-02-27: only set code,layer,step,project shot etc on NEW versions
-			if isDragNDropHack:
-				code = Path(filesystem_versions[0].files[0]).splitnum('%', True).name
-				name = code
-				layer = 'unknown'
+			##if isDragNDropHack:
+			##	code = Path(versions_on_disk[0].files[0]).splitnum('%', True).name
+			##	name = code
+			##	layer = 'unknown'
 			name, code, layer = args['name'],args['code'],args['layer']
 			if (name,code,layer) == (None, None, None):
-				name, code, layer = CODE(project.code, step,
-				                         shot.code, v.path_base)
+				name, code, layer = CODE(v.metadata['projectname'], step,
+				                         v.metadata['shotname'], v.path_base)
 			db_version_args = dict(code = code,
 			                       name = name,
 			                       layer = layer,
@@ -546,10 +573,40 @@ def save_versions(projectdir,
 			              .format(**db_version_args))
 			del(db_version_args)
 
-			if commit:
-				Version.session.add(db_version)
+			#if commit:
+			Version.session.add(db_version)
+			return db_version
 
-		else:
+# Ugly refactor bonanza...........................................................#
+def doDangDang_theSequel(v, db_versions_new, db_versions_updated, projectdir,     #
+						 step, args, db_version_dict):                            #
+	# Separating one giant function into many, but keeping them weaved            #
+	# into another in order to preserve diffing until done                        #
+	fv = v # changing to this, but want to preserve as much diff as possible      #
+	rotate = args['rotate']                                                       #
+	sequence, shot = args['sequence'], args['shot']                               #
+	parentdir = Path(v.path_base).parent.lower()                                  #
+	db_version = db_version_dict.get(parentdir)                                   #
+	if db_version and len(db_version)>1:                                          #
+		raise Exception('Duplicate')                                              #
+	elif db_version:                                                              #
+		db_version = db_version[0]                                                #
+                                                                                  #
+	if 1:                                                                         #
+		BEFORE = {}
+		if db_version is None:                                                    #
+			db_version = create_new_version(v, db_versions_new, step, args)       #
+		else:                                                                     #
+			BEFORE = db_version.DATA.copy()                                       #
+                                                                                  #
+			CHANGED_PATH = (fv.path_base.lower()!=db_version.path_base.lower()    #
+							and Path(db_version.path_base).parent.lower()==parentdir)
+			if CHANGED_PATH:                                                      #
+				qshot._BREAKPOINT                                                 #
+			else:                                                                 #
+				qshot._BREAKPOINT # no path change                                #
+# end Ugly refactor bonanza ......................................................#
+
 			LOG.important('Update version %s' % db_version)
 			db_version.__NEW__ = False
 			db_versions_updated.append(db_version)
@@ -629,6 +686,10 @@ def save_versions(projectdir,
 			if not db_version.__NEW__:
 				LOG.important('UPDATED %s' % db_version)
 			LOG.info('    %s' % ', '.join(keys_values))
+
+
+	#[doDangDang(v, db_versions_new, db_versions_updated) for v in filesystem_versions]
+	# *************************************************************************
 
 	versions = db_versions_new + db_versions_updated
 	if not versions:
@@ -882,3 +943,22 @@ def _VERSION_DROP_HACK_(shot, dropped):
 	          renderdir = dropped,
 	          search_subdirs=False, # hm - maybe a gui option for this, or a separate batch function
 	          isDragNDropHack=True)
+
+# def doDangDang_theSequel
+"""if not sequence and shot:
+	if db_version.sequence_id != shot.sequence_id:
+		#version_args['sequence_id'] = shot.sequence_id
+		UPDATES.extend([
+			['sequence_id', shot.sequence_id],
+			['seqname', shot.sequence.code]])
+		LOG.debug('  Change sequence_id %s > %s' % (db_version.sequence_id, shot.sequence_id))
+		LOG.debug('  Change seqname %s > %s' % (db_version.sequence_id, shot.sequence_id))"""
+
+"""for colname in ('newest', 'oldest'):
+	if v.dates[colname]:
+		db_datestr = db_version[colname].strftime('%Y-%m-%d %H.%M.%S') if db_version else ''
+		fv_datestr = v.dates[colname].strftime('%Y-%m-%d %H.%M.%S')
+		if db_datestr != fv_datestr:
+			#db_version.newest = v.dates['newest']
+			UPDATES.append((colname, fv.dates[colname]))
+			LOG.debug('  Change newest %s > %s' % (db_datestr, fv_datestr))"""
