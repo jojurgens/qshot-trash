@@ -50,6 +50,9 @@ sys.stdout.flush()
 
 print(sys.argv[1:])
 
+class ExtractAovError(Exception):
+	pass
+
 def CODE(projectname, step, shotname, path):
 	"""	Big and messy function that figures out the name, code and layer for given
 	version. This contains a lot of obsolete code from Knutsen, and needs a
@@ -306,7 +309,6 @@ def extract_filesystem_version(imseqs, step='', metadata=None,
 		else:
 			render_passes, beauty = None, None, imseqs
 		if not beauty:
-			# probably some strangely named shot, so use whichever files were found
 			return []
 			qshot.RAISE_HELL('No beauty')
 			beauty = [imseqs[0]]
@@ -342,52 +344,63 @@ def extract_render_passes(imseqs):
 
 	if main and beauty:
 		if len(main)==2 and len(beauty)==1:
-			return 'FUCK', 'PISS'
+			if not sorted([x.filetype for x in main]) == ['exr', 'jpg']:
+				return handle_error('Not exr/jpg 1', locals())
+			if main[0].frameranges['existing'] != main[1].frameranges['existing']:
+				return handle_error('exr/jpg frames mismatch (%i/%i)'
+				                    % (len(main[0].frameranges['existing']),
+				                       len(main[1].frameranges['existing'])), locals())
+			return aovs, main
+
 		elif len(main)==1 and len(beauty)==2:
-			return 'FUCK', 'SHIT'
+			if not sorted([x.filetype for x in beauty]) == ['exr', 'jpg']:
+				return handle_error('Not exr/jpg 2', locals())
+			if beauty[0].frameranges['existing'] != beauty[1].frameranges['existing']:
+				return handle_error('exr/jpg frames mismatch (%i/%i)'
+				                    % (len(beauty[0].frameranges['existing']),
+				                       len(beauty[1].frameranges['existing'])), locals())
+			# q009.0_s021.0-char_line02-v002.%05d
+			return aovs, beauty
+
 		elif len(main)==1 and len(beauty)==1:
-			FITTEFUCK.append((main[0].files[0].name, beauty[0].files[0].name, beauty[0].path.parent))
-			#return 'FUCK', 'BURN IN HELL'
+			if main[0].name == 'q009.0_s021.0-char_line02-v001':
+				return [], []
 			if not len(main[0].files) == len(beauty[0].files):
-				return 'FUCK', 'YOU'
+				return handle_error('Shitty error 8981', locals())
 			if not main[0].frameranges['existing']  == beauty[0].frameranges['existing']:
-				return 'FUCK', 'YOU'
-			#print('%s %s\n%s %s' % (main[0].path, main[0].padding,
-			#                        beauty[0].path, beauty[0].padding))
+				return handle_error('Shitty error 1221', locals())
 			if main[0].filetype=='exr' and beauty[0].filetype=='jpg':
-				this_is_just_fucking_madness(main[0], beauty[0])
+				return handle_error('this_is_just_fucking_madness 1', locals())
+				#this_is_just_fucking_madness(main[0], beauty[0])
 			elif main[0].filetype=='jpg' and beauty[0].filetype=='exr':
-				this_is_just_fucking_madness(beauty[0], main[0], DO_IT=True)
+				return handle_error('this_is_just_fucking_madness 2', locals())
+				#this_is_just_fucking_madness(beauty[0], main[0], DO_IT=True)
 			else:
-				print('fuckYou()')
-				return 'FUCK', 'SHIT'
-			return 'FUCK', 'DOUBLEFUCK'
+				return handle_error('Unknown error 7356', locals())
+			return handle_error('Shitty error 81698', locals())
 	elif main:
 		if sorted([x.filetype for x in main]) != ['exr', 'jpg']:
-			return 'FUCK', 'DAMNNIT'
+			return handle_error('Did not find pair of exr and jpg', locals())
 		elif len(main)==2:
 			return aovs, main
 		else:
 			qshot.RAISE_HELL('Now what the fuck...')
 	elif beauty:
 		if sorted([x.filetype for x in beauty]) != ['exr', 'jpg']:
-			return 'FUCK', 'Oh darn'
+			return handle_error('Shitty error 3469', locals())
 	return aovs, beauty
 
-FUCKBALLS = []
+def handle_error(message, args):
+	message = '%s: %s' % (message, args['imseqs'][0]['path'])
+	raise ExtractAovError(message)
+
 def this_is_just_fucking_madness(EXR, JPG, DO_IT=True):
 	assert len(EXR.files) == len(JPG.files)
 	assert EXR.frameranges['existing']  == JPG.frameranges['existing']
-	#print('%s %s\n%s %s' % (EXR.path, EXR.padding,
-	#                        JPG.path, JPG.padding))
 	assert EXR.filetype=='exr' and JPG.filetype=='jpg'
-	# main:   q410.0_s032.0-main-v001.%05d.exr
-	# beauty: q410.0_s032.0-main-v001.beauty.%04d.jpga
-	#for b in beauty:
 	iWantToKillMyself = []
 	for f in JPG.files: # f = JPG.files[0]
 		f = Path(f.path)
-		#if JPG.padding != EXR.padding:
 		root, num, ext = f.splitnum()
 		num = str(int(num)).rjust(EXR.padding, '0')
 		if 'beauty' in EXR.name and 'beauty' not in JPG.name:
@@ -405,7 +418,7 @@ def this_is_just_fucking_madness(EXR, JPG, DO_IT=True):
 	print(Path(new_name).name)
 	print(Path(EXR.files[-1]).name)
 
-	FUCKBALLS.append([f.created().str, EXR.path.parent.str, EXR.files[0].name, JPG.files[0].name])
+	#FUCKBALLS.append([f.created().str, EXR.path.parent.str, EXR.files[0].name, JPG.files[0].name])
 	if DO_IT:
 		import pprint
 		log = Path(f).parent / '.rename.txt'
@@ -419,36 +432,6 @@ def this_is_just_fucking_madness(EXR, JPG, DO_IT=True):
 				return
 	print('-'*100)
 # corrupt: N:\kardemommeby\feature\output\render\q009.0\shots\q009.0_s021.0\char_line02-v001
-
-##			#suix = = imq.name.split('main-')[-1]
-##			#import rea
-##			#match = re.s("(?<=-v\d{3}\.)[\w-]+", imq.name)
-##			#
-##			#if len(aov)==4:
-##			#	print('beauty:', aov)
-##			#	main.append(imq)
-##			#else:
-##			#	version, aovname = aov.split('.')
-##			#	print('version/beauty:', (version, aovname))
-##			#	aovs.append(imq)
-##
-##	"""if qshot.DEV:
-##		# Let's see if we ever hit this
-##		# Well, we finally did on N:\elias\footage\q061.0\shots\q061.0_s034.0\output_render\custom_normal-v002
-##		# Folder contains q061.0_s034.0-custom_normal-v002.8501.exr - no beauty
-##		render_passes = {}
-##		beauty = []
-##
-##		for imq in imseqs:
-##			chunks = imq['files'][0].name.split('.')
-##			passname = chunks[-3].split('-')[-1]
-##			if passname=='beauty':
-##				beauty.append(imq)
-##			else:
-##				render_passes.setdefault(passname, [])
-##				render_passes[passname].append(imq)"""
-##
-##	return render_passes, beauty
 
 def _make_path_relative(projectdir, path_full):
 	path_root = projectdir
@@ -468,7 +451,7 @@ def _make_path_relative(projectdir, path_full):
 		path_base = path_base.replace('.'+ext, '.%s')
 	return path_root, path_base
 
-#@_timing
+@_timing
 def save_versions(projectdir,
                   filesystem_versions,
                   db_versions = None,
@@ -501,7 +484,16 @@ def save_versions(projectdir,
 			if not v.path_base:
 				LOG.warn('VERSION ERROR: %s' % v)
 			else:
-				db_version_dict[v.path_base.lower()] = v
+				# 2022: key used to be all of path_base, but changing this to only
+				# match on parent folder, since registered ilename may have changed
+				# (beauty/main)
+				parentdir = Path(v.path_base).parent.lower()
+				#if parentdir in db_version_dict:
+				#	#print(db_version_dict[parentdir])
+				#	#print(v)
+				#	raise Exception('Duplicate version: %s' % parentdir)
+				db_version_dict.setdefault(parentdir, [])
+				db_version_dict[parentdir].append(v)
 		#dict((v.path_base.lower(), v) for v in db_versions)
 	else:
 		db_version_dict = db_versions
@@ -588,13 +580,16 @@ def doDangDang_theSequel(v, db_versions_new, db_versions_updated, projectdir,   
 	parentdir = Path(v.path_base).parent.lower()                                  #
 	db_version = db_version_dict.get(parentdir)                                   #
 	if db_version and len(db_version)>1:                                          #
-		raise Exception('Duplicate')                                              #
+		#raise Exception('Duplicate')                                              #
+		return
 	elif db_version:                                                              #
 		db_version = db_version[0]                                                #
                                                                                   #
+
 	if 1:                                                                         #
 		BEFORE = {}
 		if db_version is None:                                                    #
+			return
 			db_version = create_new_version(v, db_versions_new, step, args)       #
 		else:                                                                     #
 			BEFORE = db_version.DATA.copy()                                       #
@@ -611,13 +606,18 @@ def doDangDang_theSequel(v, db_versions_new, db_versions_updated, projectdir,   
 			db_version.__NEW__ = False
 			db_versions_updated.append(db_version)
 
+		if fv.path_base == db_version.path_base:
+			return
+		if 'beauty' not in db_version.path_base:# and 'beauty' in fv.path_base:
+			return
+		print('%s\n%s' % (db_version.path_base, fv.path_base))
 		version_args = dict(
 						source_out   = v.end,
 						_errors      = v.errors,
 						_filetypes   = v.filetypes,
 						length       = v.length,
 						missing_frameranges = v.missing_frameranges,
-						path_root    = v.path_root,
+						#path_root    = v.path_root,
 						path_base    = v.path_base,
 						source_in    = v.start,
 						size         = v.size,
@@ -664,7 +664,7 @@ def doDangDang_theSequel(v, db_versions_new, db_versions_updated, projectdir,   
 						UPDATES.append(('render_passes', passes))
 						db_version._render_passes = passes
 
-		if db_version._filetypes=='exr' and v.filetypes==[u'exr', u'jpg']:
+		if db_version._filetypes=='exr' and fv.filetypes==[u'exr', u'jpg']:
 			# 2022 shithack
 			db_version.REFRESH_FUCKING_THUMBNAIL = True
 
@@ -674,7 +674,7 @@ def doDangDang_theSequel(v, db_versions_new, db_versions_updated, projectdir,   
 				   and not (not db_version[key] and not value):
 					db_version[key] = value
 			else:
-				value_db = db_version[key]; SARDIN=key,value
+				value_db = db_version[key]
 				if value_db != value:
 					db_version[key] = value
 					if key != 'master'\
@@ -687,10 +687,50 @@ def doDangDang_theSequel(v, db_versions_new, db_versions_updated, projectdir,   
 				LOG.important('UPDATED %s' % db_version)
 			LOG.info('    %s' % ', '.join(keys_values))
 
+		AFTER = {}
+		for k, v in BEFORE.items():
+			#if k=='path_root' and v in ('N:/kardemommeby/feature', 'N:/heltsuper/feature'):
+			#	db_version.path_root = ''
+			if v!= db_version[k]:
+				AFTER[k] = (v, db_version[k])
+		if AFTER:
+			print('UPDATED VERSION:\n %s' % db_version)
+			import pprint
+			print(pprint.pformat(AFTER))
+			TAG = 'pathfix'#-round2'
+			#if TAG in db_version.tagstr:
+			#	db_version.tagstr
+			if 'path_base' in AFTER and TAG not in db_version.tagstr:
+				if db_version.tagstr and db_version.tagstr!='beauty':
+					db_version.tagstr += '#'+TAG
+				else:
+					db_version.tagstr = TAG
+			_add_metadata(db_version, AFTER)
+			qshot._BREAKPOINT
 
 	#[doDangDang(v, db_versions_new, db_versions_updated) for v in filesystem_versions]
 	# *************************************************************************
+def _add_metadata(db_version, data):
+	from qshot.lib.qpath.pathstr import size_pretty
+	if 'size' in data:
+		data['size'] = (
+		    size_pretty('', data['size'][0]) if data['size'][0] else None,
+		    size_pretty('', data['size'][1]) if data['size'][1] else None)
+	if 'path_base' in data:
+		data['filenames'] = (
+		    Path(data['path_base'][0]).name if data['path_base'][0] else None,
+		    Path(data['path_base'][1]).name if data['path_base'][1] else None)
+		data.pop('path_base')
+	if db_version._metadata:
+		metadata = eval(db_version._metadata)
+		metadata['scan'] = data
+	else:
+		metadata = {'scan': data}
+	db_version._metadata = unicode(metadata)
+	return metadata
 
+
+def save_versions_part_deux(db_versions_new, db_versions_updated, step, take, commit):
 	versions = db_versions_new + db_versions_updated
 	if not versions:
 		return [],[]
@@ -710,6 +750,75 @@ def doDangDang_theSequel(v, db_versions_new, db_versions_updated, projectdir,   
 ##		LOG.info('\n'.join(['[SCAN_VERSIONS] Created %s' % v for v in db_versions_new]))
 
 	return db_versions_new, db_versions_updated
+
+def set_master(versions, step, take=None, commit=False):
+	shot_ids = [v.shot_id for v in versions]
+	shot_ids = [v.shot_id for v in versions if v.shot_id is not None]
+	if len(set(shot_ids)) > 1:
+		raise qshot.exc.ArgumentError('Versions belong to more than one shot')
+
+	versions = sorted(versions, key=lambda x: x.code)
+	versions.reverse()
+
+	if step == 'render':
+		exclude = ('purge','purged','omt','missing')
+		# todo, master per layer
+		found_master = False
+		current_master = None
+		main_versions = [v for v in versions if v.layer == 'main']
+		extra_layers = [v for v in versions if v.layer != 'main']
+
+		if any([v.master is True for v in extra_layers]):
+			for v in extra_layers:
+				LOG.info('set_master: Version is master, but is not master layer: %s' % v)
+				v.master = False
+		if all([v.status in ('purge','purged','omt','missing') for v in main_versions])\
+		   and not any([v.master for v in main_versions]):
+			if main_versions:
+				LOG.info('set_master: All master layer versions are purge/omit; use last one: %s' % v)
+				# silly man, maybe there ISNT any main folder - knutsen q087.0_s029.0
+				main_versions[0].master = True
+				if commit:
+					Version.commit()
+			else:
+				LOG.info('set_master: Found no master versions on shot %s' % versions[0].shot_id)
+
+			return
+
+		for v in main_versions:
+			if v.layer == 'main':
+				if v.status in ('purge','purged','omt','missing'):
+					if v.master:
+						LOG.info('set_master: Unset master on version with status %s: %s)' % (v.status,v))
+				else:
+					if found_master:
+						if v.master is True:
+							LOG.info('set_master: Unset old master on %s; new master is %s' % (v, current_master))
+							v.master = False
+					else:
+						# first decent version
+						# todo: check length
+						if v.master in (False, None):
+							LOG.info('set_master: Set MASTER: %s' % v)
+							v.master = True
+						found_master = True
+						current_master = v
+	else:
+		if versions[0].project.technique.lower() == 'stop motion' and take:
+			# Always set master version to the main take.
+			try:
+				versions[0].master = take.main
+			except:
+				LOG.info('set_master: Failed to set version.master to Take.main (%s)' % take.main)
+			#if 'anim1' in versions[0].code or step=='comp':
+			#	versions[0].master = True
+		elif v.step=='sim':
+			versions[0].master = None
+		else:
+			if not versions[0].master:
+				versions[0].master = True # hnggggh, takes
+	if commit:
+		Version.commit()
 
 def set_master(versions, step, take=None, commit=False):
 	shot_ids = [v.shot_id for v in versions]
@@ -836,14 +945,14 @@ def scan_shot(project,
               search_subdirs = True,
               isDragNDropHack = False):
 	"""Search a single shot for new versions of given step (anim, render, comp) etc"""
-	printdata = locals().copy()
-	for k in ('project', 'shot'):
-		printdata[k] = printdata[k]['code'] \
-	        if (printdata[k] and not isinstance(printdata[k], basestring)) else project
+	#printdata = locals().copy()
+	#for k in ('project', 'shot'):
+	#	printdata[k] = printdata[k]['code'] \
+	#        if (printdata[k] and not isinstance(printdata[k], basestring)) else project
 	msg = (u"scan_shot(project='{project}', shot='{shot}, step={step}),"
-           u" renderdir='{renderdir}'").format(**printdata)
+           u" renderdir='{renderdir}'").format(**locals())
 	LOG.important(msg)
-	del(printdata, msg)
+	del msg
 
 	# --------------------------------------------------------------------------
 	tm = time.time()
