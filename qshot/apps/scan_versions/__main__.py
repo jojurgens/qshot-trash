@@ -1,5 +1,4 @@
 import os, sys, imp, time
-from qshot import loggers
 
 def arseparse():
 	# -project rekorden -shots q002.0_s001.0 -steps render
@@ -65,6 +64,7 @@ if __name__=='__main__':
 	startup.startup()
 
 	import _qshot_bootstrap
+	from qshot import loggers
 	_SIMPLE_ARGS = _qshot_bootstrap.simple_argparse()
 	#_qshot_bootstrap.STDOUT_TO_LOGGING = True
 	_qshot_bootstrap.setup_logging(level=_SIMPLE_ARGS.get('loglevel', loggers.NOTICE),

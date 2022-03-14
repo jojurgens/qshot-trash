@@ -1,7 +1,20 @@
 # -*- coding: utf-8-*-
 
-"""Creates versions in Qshot by scanning a folder structure, looking for image sequneces.
-This is fairly tied up to the Qvisten pipeline."""
+"""
+Creates versions in Qshot by scanning a folder structure, looking for image sequneces.
+This is fairly tied up to the Qvisten pipeline.
+"""
+
+# *
+#   **
+#      ***
+#         This code is ugly as sin because we're in the middle of a refactor here.
+#            Will be cleaned up once we know it's stable - but keeping uglinness
+#         for now in order to facilitate diffing and blame
+#      ***
+#   **
+# *
+
 from __future__ import print_function, absolute_import, division
 
 SAVED_NEW = []
@@ -675,7 +688,7 @@ def save_versions_3(v, db_versions_new, db_versions_updated, projectdir,     #
 						UPDATES.append(('render_passes', passes))
 						db_version._render_passes = passes
 
-		if db_version._filetypes=='exr' and fv.filetypes==[u'exr', u'jpg']:
+		if db_version._filetypes in ('exr', 'jpg') and fv.filetypes==[u'exr', u'jpg']:
 			# 2022 shithack
 			db_version.REFRESH_FUCKING_THUMBNAIL = True
 
