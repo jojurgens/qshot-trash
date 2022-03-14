@@ -24,8 +24,6 @@ from . filesystem_version import FileSystemVersion, get_path_template
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
-LOG.info(__file__)
-
 
 FILETYPES = ('exr', 'dpx', 'jpg', 'jpeg', 'png',
              'tga',  'cr2', 'nef', 'arw', 'tif', 'tiff') #  todo: move to config
@@ -323,7 +321,7 @@ def extract_filesystem_version(imseqs, step='', metadata=None,
 
 	return fsversion
 
-FITTEFUCK = []
+DIE_DIE_DIE = False # testing error reporting
 def extract_render_passes(imseqs):
 	"""Extract passes (beauty, zdepth, etc) from a list of image sequence"""
 	render_passes, beauty = None, None
@@ -350,6 +348,8 @@ def extract_render_passes(imseqs):
 				return handle_error('exr/jpg frames mismatch (%i/%i)'
 				                    % (len(main[0].frameranges['existing']),
 				                       len(main[1].frameranges['existing'])), locals())
+			if DIE_DIE_DIE:
+				return handle_error('FUCK YOU', locals())
 			return aovs, main
 
 		elif len(main)==1 and len(beauty)==2:
@@ -360,39 +360,50 @@ def extract_render_passes(imseqs):
 				                    % (len(beauty[0].frameranges['existing']),
 				                       len(beauty[1].frameranges['existing'])), locals())
 			# q009.0_s021.0-char_line02-v002.%05d
+			if DIE_DIE_DIE:
+				return handle_error('FUCK YOU 2', locals())
 			return aovs, beauty
 
 		elif len(main)==1 and len(beauty)==1:
 			if main[0].name == 'q009.0_s021.0-char_line02-v001':
 				return [], []
 			if not len(main[0].files) == len(beauty[0].files):
-				return handle_error('Shitty error 8981', locals())
+				return handle_error('Total Fail 8981', locals())
 			if not main[0].frameranges['existing']  == beauty[0].frameranges['existing']:
-				return handle_error('Shitty error 1221', locals())
+				return handle_error('Total Fail 1221', locals())
 			if main[0].filetype=='exr' and beauty[0].filetype=='jpg':
-				return handle_error('this_is_just_fucking_madness 1', locals())
+				return handle_error('this_is_just_madness 1', locals())
 				#this_is_just_fucking_madness(main[0], beauty[0])
 			elif main[0].filetype=='jpg' and beauty[0].filetype=='exr':
-				return handle_error('this_is_just_fucking_madness 2', locals())
+				return handle_error('this_is_just_madness 2', locals())
 				#this_is_just_fucking_madness(beauty[0], main[0], DO_IT=True)
 			else:
 				return handle_error('Unknown error 7356', locals())
-			return handle_error('Shitty error 81698', locals())
+			return handle_error('Total Fail 81698', locals())
 	elif main:
 		if sorted([x.filetype for x in main]) != ['exr', 'jpg']:
 			return handle_error('Did not find pair of exr and jpg', locals())
 		elif len(main)==2:
+			if DIE_DIE_DIE:
+				return handle_error('FUCK YOU 3', locals())
 			return aovs, main
 		else:
-			qshot.RAISE_HELL('Now what the fuck...')
+			handle_error('Shit got sick...', locals())
 	elif beauty:
 		if sorted([x.filetype for x in beauty]) != ['exr', 'jpg']:
-			return handle_error('Shitty error 3469', locals())
+			return handle_error('Total Fail 3469', locals())
+	if DIE_DIE_DIE:
+		return handle_error('FUCK YOU 4', locals())
 	return aovs, beauty
 
 def handle_error(message, args):
 	message = '%s: %s' % (message, args['imseqs'][0]['path'])
-	raise ExtractAovError(message)
+	try:
+		raise ExtractAovError(message)
+	except Exception as err:
+		qshot.report_exception()
+	LOG.critical(message)
+	return 'FUCK', message
 
 def this_is_just_fucking_madness(EXR, JPG, DO_IT=True):
 	assert len(EXR.files) == len(JPG.files)
@@ -501,14 +512,14 @@ def save_versions(projectdir,
 
 	for v in versions_on_disk:
 # Ugly refactor bonanza............................................................#
-		doDangDang(v, db_versions_new, db_versions_updated, projectdir,            #
-				   step, args, db_version_dict)                                    #
+		save_versions_2(v, db_versions_new, db_versions_updated, projectdir,       #
+		                step, args, db_version_dict)                               #
                                                                                    #
-	x = save_versions_part_deux(db_versions_new, db_versions_updated,              #
-	                            step, args, commit)                                #
+	x = save_versions_4(db_versions_new, db_versions_updated,                      #
+	                    step, args, commit)                                        #
 	return x                                                                       #
                                                                                    #
-def doDangDang(v, db_versions_new, db_versions_updated, projectdir,                #
+def save_versions_2(v, db_versions_new, db_versions_updated, projectdir,           #
 			   step, args, db_version_dict,                                        #
 			   ):                                                                  #
 	# Refactoring this to a separate method, but keeping it inline weaved together #
@@ -523,7 +534,7 @@ def doDangDang(v, db_versions_new, db_versions_updated, projectdir,             
 		# todo 2014-10-03 normalize, use some qpath.compare function?
 
 # Ugly refactor bonanza............................................................#
-		doDangDang_theSequel(v, db_versions_new, db_versions_updated, projectdir,  #
+		save_versions_3(v, db_versions_new, db_versions_updated, projectdir,  #
 							 step, args, db_version_dict)                          #
                                                                                    #
 def create_new_version(v, db_versions_new, step, args):                            #
@@ -570,7 +581,7 @@ def create_new_version(v, db_versions_new, step, args):                         
 			return db_version
 
 # Ugly refactor bonanza...........................................................#
-def doDangDang_theSequel(v, db_versions_new, db_versions_updated, projectdir,     #
+def save_versions_3(v, db_versions_new, db_versions_updated, projectdir,     #
 						 step, args, db_version_dict):                            #
 	# Separating one giant function into many, but keeping them weaved            #
 	# into another in order to preserve diffing until done                        #
@@ -580,7 +591,7 @@ def doDangDang_theSequel(v, db_versions_new, db_versions_updated, projectdir,   
 	parentdir = Path(v.path_base).parent.lower()                                  #
 	db_version = db_version_dict.get(parentdir)                                   #
 	if db_version and len(db_version)>1:                                          #
-		#raise Exception('Duplicate')                                              #
+		#raise Exception('Duplicate')                                             #
 		return
 	elif db_version:                                                              #
 		db_version = db_version[0]                                                #
@@ -589,7 +600,6 @@ def doDangDang_theSequel(v, db_versions_new, db_versions_updated, projectdir,   
 	if 1:                                                                         #
 		BEFORE = {}
 		if db_version is None:                                                    #
-			return
 			db_version = create_new_version(v, db_versions_new, step, args)       #
 		else:                                                                     #
 			BEFORE = db_version.DATA.copy()                                       #
@@ -602,15 +612,16 @@ def doDangDang_theSequel(v, db_versions_new, db_versions_updated, projectdir,   
 				qshot._BREAKPOINT # no path change                                #
 # end Ugly refactor bonanza ......................................................#
 
+
 			LOG.important('Update version %s' % db_version)
 			db_version.__NEW__ = False
 			db_versions_updated.append(db_version)
 
-		if fv.path_base == db_version.path_base:
-			return
-		if 'beauty' not in db_version.path_base:# and 'beauty' in fv.path_base:
-			return
-		print('%s\n%s' % (db_version.path_base, fv.path_base))
+		##if fv.path_base == db_version.path_base:
+		##	return
+		##if 'beauty' not in db_version.path_base:# and 'beauty' in fv.path_base:
+		##	return
+		##print('%s\n%s' % (db_version.path_base, fv.path_base))
 		version_args = dict(
 						source_out   = v.end,
 						_errors      = v.errors,
@@ -697,7 +708,7 @@ def doDangDang_theSequel(v, db_versions_new, db_versions_updated, projectdir,   
 			print('UPDATED VERSION:\n %s' % db_version)
 			import pprint
 			print(pprint.pformat(AFTER))
-			TAG = 'pathfix'#-round2'
+			TAG = 'pathfix-03.14'#-round2'
 			#if TAG in db_version.tagstr:
 			#	db_version.tagstr
 			if 'path_base' in AFTER and TAG not in db_version.tagstr:
@@ -708,7 +719,7 @@ def doDangDang_theSequel(v, db_versions_new, db_versions_updated, projectdir,   
 			_add_metadata(db_version, AFTER)
 			qshot._BREAKPOINT
 
-	#[doDangDang(v, db_versions_new, db_versions_updated) for v in filesystem_versions]
+	#[save_versions_2(v, db_versions_new, db_versions_updated) for v in filesystem_versions]
 	# *************************************************************************
 def _add_metadata(db_version, data):
 	from qshot.lib.qpath.pathstr import size_pretty
@@ -730,7 +741,7 @@ def _add_metadata(db_version, data):
 	return metadata
 
 
-def save_versions_part_deux(db_versions_new, db_versions_updated, step, take, commit):
+def save_versions_4(db_versions_new, db_versions_updated, step, take, commit):
 	versions = db_versions_new + db_versions_updated
 	if not versions:
 		return [],[]
@@ -1053,7 +1064,7 @@ def _VERSION_DROP_HACK_(shot, dropped):
 	          search_subdirs=False, # hm - maybe a gui option for this, or a separate batch function
 	          isDragNDropHack=True)
 
-# def doDangDang_theSequel
+# def save_versions_3
 """if not sequence and shot:
 	if db_version.sequence_id != shot.sequence_id:
 		#version_args['sequence_id'] = shot.sequence_id

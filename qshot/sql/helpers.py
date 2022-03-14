@@ -126,12 +126,15 @@ def execute(*args, **kwargs):
 	qshot.RAISE_HELL('sqh.execute')
 	return sqh._sq_exe(*args, **kwargs)
 
-def replace_sessions(caller='', print_=False, exception=None, _log_warning=True):
+def replace_sessions(caller='', print_=False, exception=None, _log_warning=False):
 	if caller not in ('qload.gui.filelistMainWidget.loadShit', 'Pagemanager.addPage',
 					  'GET_FUCKSHIT' 'api._update_declara2tive'):
 		caller # breakpoint helper
-	if _log_warning:
-		_LOG.warn("Replace SQL session (caller='%s')")
+
+	msg = ("Replace SQL session (caller='%s')" % caller
+		   if caller else "Replace SQL session")
+	_LOG.warn(msg) if _log_warning else _LOG.debug(msg)
+
 	if os.getenv('QSHOT_SQLITE'):
 		return
 
