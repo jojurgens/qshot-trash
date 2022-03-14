@@ -170,7 +170,7 @@ class ProcessWidget(QtGui.QWidget):
 		                           % (self._executable, ' '.join(command))), True)
 		self._addLine(self.output, '<font color=white><br>', True)
 
-# ------------------------------------------------------------------------------
+		# ---------------------------------------------------------------------
 		# DO IT!
 		# for example:
 		# C:\qvisten_pipeline\programfiles\video\ffmpeg\ffmpeg\bin\ffmpeg.exe
@@ -180,7 +180,7 @@ class ProcessWidget(QtGui.QWidget):
 		_LOG.debug('Start process: %s, %s' % (self._executable, command))
 		self.process.start(self._executable, command)
 		# DID IT
-# ------------------------------------------------------------------------------
+		# ---------------------------------------------------------------------
 
 	def handleOutput(self):
 		text = self.process.readAll()

@@ -1,5 +1,4 @@
 # -*- coding: utf-8-*-
-
 """Creates versions in Qshot by scanning a folder structure, looking for image sequneces.
 This is fairly tied up to the Qvisten pipeline."""
 from __future__ import print_function
@@ -15,7 +14,7 @@ from qshot import Path
 from qshot.sql.model import Version
 import qshot.api._base as api
 import qshot.entities.version.version as qversion
-import qshot.lib.qpath.imseq_fast as qpath_imseq
+import qshot.lib.qpath.file_sequence as file_sequence
 import qshot.sql.model as m
 import qshot.thumbnail
 
@@ -116,7 +115,7 @@ Old system: ::
             find_versions_on_disk(subdirs)
                         get_subdir_files(subdir)
                               scandir(subdir)
-						qpath_imseq.extract_sequences()
+						file_sequence.extract_sequences()
 						extract_filesystem_version() - returns qversion.FileSystemVersion
 """
 
@@ -305,11 +304,11 @@ def	find_versions_on_disk(step,
 			continue
 
 		# extract image sequences from list of files
-		imseqs = qpath_imseq.extract_sequences(files,
-		                                       minimum_length = minimum_length,
-		                                       get_size = get_size,
-		                                       get_date = get_dates,
-		                                       exclude_filetypes = exclude_filetypes)
+		imseqs = file_sequence.extract_sequences(files,
+												 minimum_length = minimum_length,
+												 get_size = get_size,
+												 get_date = get_dates,
+												 exclude_filetypes = exclude_filetypes)
 
 		if not imseqs:
 			#PR INT('no imseqs found (%i files)'  % len(files)flush=)

@@ -15,7 +15,7 @@ from __future__ import print_function
 import qshot.sql.model as m
 from qshot.sql.model import Project, Sequence, Shot, Take, Version
 from qshot import Path
-import qshot.lib.qpath.imseq_fast as imseq_fast
+import qshot.lib.qpath.file_sequence as file_sequence
 from qshot.lib.qpath.fastwalk import fastwalk
 import qshot.lib.qpath._scandir.scandir as scandir
 import qshot.entities.version.scan_folders4 as scanfolders
@@ -68,7 +68,7 @@ class ImportTakes(object):
 			scanner = scandir.scandir(layer)
 			files = [x for x in scanner]
 
-			imseqs = imseq_fast.extract_sequences(files,
+			imseqs = file_sequence.extract_sequences(files,
 		                                          minimum_length = 1,
 		                                          get_size = False,
 		                                          get_date = True,

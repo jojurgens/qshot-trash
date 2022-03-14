@@ -123,7 +123,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def setup_version_actions(self):
 		self.makeAction('Search for new versions',
-	                    self.scan_versions,
+	                    self.showScanVersionsDialog,
 	                    qicons.actions.search,
 		                enabled=qshot._LOCATION!='external')
 
@@ -174,20 +174,10 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		seqs = [s.sourcedata['seqname'] for s in self.selected]
 		self.signal_command.emit('jump_to', {'what': 'Shot', 'sequences': seqs})
 
-##	def search_for_takes_hacky(self):
-##		self.parent().setCursor(Qt.BusyCursor)
-##		QtCore.QTimer.singleShot(10000, lambda: self.parent().setCursor(Qt.ArrowCursor))
-##
-##		import qshot.sm.footage.scan_scene as scan
-##
-##		for sl in self.selected:
-##			scan.find_takes([sl.sourcedata])
-##		self.signal_command.emit('reload_subtab', {'tab': 'Take'})
-##		self.parent().setCursor(Qt.ArrowCursor)
-
-	def scan_versions(self):
-		import qshot.actions.run_script as run_script
-		run_script.scan_versions(self.selected)
+	def showScanVersionsDialog(self):
+		import qshot.apps.scan_versions.gui as gui
+		rows = self.selectedEntities()
+		gui.main(self.parentPage.widget, rows[0]['project'], rows)
 
 	@qshot.catch_errors
 	def setup_path_actions(self):

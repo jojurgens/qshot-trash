@@ -12,16 +12,16 @@ import qshot
 import qshot.icons2 as qicons
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qtwidgets2 as qtw
-import qshot.apps.footage.scan_footage as scan_footage
+import qshot.apps.scan_versions.gui as scan_gui
 import qshot.apps.export_versions_to_mov.submit_rv_session as submit_rv_session
 
 
-class _OutputSettingsWidget(scan_footage._OutputSettingsWidget):
+class _OutputSettingsWidget(scan_gui._OutputSettingsWidget):
 	"""Used by Deadline Rv session exporter - this will become the new
 	version of this widget, but we dont wanna break stuff in the meantime
 	"""
 	def __init__(self, *args, **kwargs):
-		scan_footage._OutputSettingsWidget.__init__(self, *args, **kwargs)
+		scan_gui._OutputSettingsWidget.__init__(self, *args, **kwargs)
 		self.outputEditorial.hide()
 		self.outputDailies.setChecked(True)
 		self._onChecked()

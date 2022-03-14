@@ -514,7 +514,7 @@ def get_path_template(projectname, seqname, shotname, step, version='VERSION',
 if __name__=='__main__':
 	Path.path = Path.str
 	files = [Path('a/x.%02d.exr' % i).write('') for i in range(20)]
-	from qshot.lib.qpath.imseq_fast import extract_sequences
+	from qshot.lib.qpath.file_sequence import extract_sequences
 	imseqs = extract_sequences(files)
 	v = FileSystemVersion(None, None, imseqs)
 
