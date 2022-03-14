@@ -10,26 +10,6 @@ NOTEBOOK_PATH = "C:/Python27/Scripts/jupyter-notebook.exe"
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
-def scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
-	project = rows[0]['sourcedata']['project']
-	shots = []
-	for row in rows:
-		shots.append({'id': row['sourcedata']['id'],
-		              'code': row['sourcedata']['code'],
-		              'project': project})
-
-	args = {'project': project,
-		    'shots': shots,
-	        'seqs': None,
-	        'what': 'export_versions_dialog'}
-	pickle = Path().tempfile(suffix='.pcl').write(args, pickle=True)
-
-	command = ('{python} {root}/apps/footage/'
-	           'scan_footage_window.pyw "{pickle}"').format(python = qshot._PYTHON,
-	                                                        root = qshot.ROOT,
-	                                                        pickle = pickle)
-
-	_run(command)
 
 def omniplan_dump(entity_type, projectname):
 	command = os.path.normpath(

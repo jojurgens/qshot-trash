@@ -43,10 +43,6 @@ class Window(QtGui.QDialog):
 			self.project = shots[0]['project']
 
 		self.WHAT = what
-		"""if what=='export_movie_dialog':
-			self._windowTitle = 'Export Quicktime'
-			self._label = 'Exporting %i Shots'
-		else:"""
 		self._windowTitle = 'VersionScanner'
 		self._label = 'Search for Versions in %i Shots'
 		if qshot.DEBUGMODE:
@@ -100,17 +96,6 @@ class Window(QtGui.QDialog):
 		self._sysArgvLineEdit.setReadOnly(True)
 		self.mainLayout.addWidget(self._sysArgvLineEdit)
 
-		#self.processWidget.layout().addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
-		#                                          QtGui.QSizePolicy.Minimum))
-
-		#if self.WHAT=='scan_versions':
-		#	self.processWidget.hide()
-
-		"""if self.WHAT=='export_movie_dialog':
-			self.outputSettings = _OutputSettingsWidget(self , self.project)
-			self.processWidget.verticalLayout.addWidget(self.outputSettings)
-			self.outputSettings.valueChanged.connect(self.valueChanged)"""
-
 		title = QtGui.QLabel(self._label % len(self.shots))
 		if title:
 			title.setStyleSheet('font-size:12px;font-weight:bold')
@@ -124,7 +109,6 @@ class Window(QtGui.QDialog):
 ##			self.info.hide()
 
 		self.processWidget.finished.connect(self.onProcessFinished)
-		#self.setLayout(lay)
 
 		self._buildControlPanel()
 		qth.addObjectNames(self)
@@ -151,14 +135,6 @@ class Window(QtGui.QDialog):
 	def _addControlPanelBoxes(self, lay2):
 		self._addStepCheckBoxes(lay2)
 		lay2.addWidget(Separator(self))
-		"""if self.WHAT=='export_movie_dialog':
-			self._addExportWhatCheckBoxes(lay2)
-			lay2.addWidget(Separator(self))
-			self.w_submitQube = QtGui.QRadioButton('Export to Qube')
-			self.w_submitQube.setChecked(True)
-			self.w_runLocal = QtGui.QRadioButton('Run Locally')
-			lay2.addWidget(self.w_submitQube)
-			lay2.addWidget(self.w_runLocal)"""
 
 	def _addExportWhatCheckBoxes(self, layout):
 		for code, label, default in [('create', 'Create missing', True),
@@ -211,24 +187,6 @@ class Window(QtGui.QDialog):
 			if step not in ('create','update','overwrite')\
 		        and widget.isChecked():
 					steps.append(step)
-
-		"""if self.WHAT=='export_movie_dialog':
-			seqs  = map(str, [x['code'] for x in self.seqs] )  if self.seqs  else None
-			shots = map(str, [x['code'] for x in self.shots])  if self.shots else None
-
-			args = {
-				'project':     str(self.project['code']),
-				'steps':       map(str, steps),
-				'seqs':        seqs,
-				'shots':       shots,
-				'output_dir':  self.outputSettings.path(),
-				'create_new':  self.checkBoxes['create'].isChecked(),
-				'update_changed': self.checkBoxes['update'].isChecked(),
-				'overwrite_unchanged': self.checkBoxes['overwrite'].isChecked(),
-			    'execute_local': self.w_runLocal.isChecked()
-			}
-			result = args
-		else:"""
 		result = {'steps':steps}
 		LOG.debug(str(result))
 		return result
@@ -259,13 +217,13 @@ class Window(QtGui.QDialog):
 
 	def settings(self):
 		return QtCore.QSettings(*self._app_id)\
-		       .value('export_shots_to_mov-'+self.project['code'], {})
+		       .value('scan_versions_gui-'+self.project['code'], {})
 
 	def saveSettings(self):
 		LOG.debug('')
 		values = dict((k, cb.isChecked()) for k,cb in self.checkBoxes.items())
 		QtCore.QSettings(*self._app_id)\
-		    .setValue('export_shots_to_mov-'+self.project['code'], values)
+		    .setValue('scan_versions_gui-'+self.project['code'], values)
 
 	def applySettings(self, settings=None):
 		LOG.debug('')
@@ -418,21 +376,6 @@ class BatchGuiApp(qshot.core.Application):
 	def compile_command(self):
 		LOG.debug('')
 		values = self.window.getValues()
-		"""if self.WHAT=='export_movie_dialog':
-			pyscript = qshot.ROOT + r'\apps\export_shots_to_mov\export_shots_to_mov2.py'
-			flags =  [pyscript,
-					  '-project',
-					  values.pop('project')]
-			for k in ('steps', 'seqs', 'shots'):
-				v = values.pop(k)
-				if v:
-					flags.extend(['-'+k, ','.join(v)])
-
-			for k, v in values.items():
-				if v not in (None, ''):
-					flags.extend(['-'+k, str(v)])
-			commands = [flags]
-		else:"""
 		commands = scan_versions_command(self.shots, values['steps'],
 										 self.project['code'])
 		for c in commands:
@@ -440,25 +383,12 @@ class BatchGuiApp(qshot.core.Application):
 		return commands
 
 	def _validate_command(self):
-		"""if self.WHAT=='export_movie_dialog' and not self.window.getValues()['execute_local']:
-			if self.window.outputSettings.path().lower().startswith('c:'):
-				msg = ('Your output folder appears to be on your local C drive. '
-				       'This will probably not work, as the movie conversion will '
-				       'be run on the renderfarm.You should set the conversion to '
-					   'run locally.\nDo you want to continue?')
-
-				#from qshot.qt.QtGui import QMessageBox
-				#reply = QMessageBox.question(self, 'Local output', msg,
-				#							 QMessageBox.Yes | QMessageBox.No,
-				#							 QMessageBox.Yes)
-				#return reply == QMessageBox.Yes
-				return self.gui.show_question(msg)"""
 		return True
 
 
 def main(parent, project, shots):
 	app = BatchGuiApp(None, parent, project=project, shots=shots,
-					  what='export_versions_dialog')
+					  what='scan_versions_gui')
 	app.build_gui()
 	from qshot.qt.style import applyQshotStyle
 	applyQshotStyle(app.window)
@@ -477,7 +407,3 @@ def main(parent, project, shots):
 ##	applyQshotStyle(appx.window)
 ##	appx.window.show()
 ##	qapp.exec_()
-
-
-# Deprecated old code for scanning plates on SM movies, using scan_plate_footage
-# c82c735b68a1d5db51dcb17c5e6ba20102befcb0
