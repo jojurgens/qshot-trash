@@ -8,6 +8,8 @@ def arseparse():
 	parser.add_argument('-shots', nargs='*', type=str_to_list)
 	#parser.add_argument('-versions', nargs='*', type=str_to_list)
 	parser.add_argument('-steps', nargs='*', type=str_to_list, required=True)
+	parser.add_argument('-render_rootdir', type=str)
+	parser.add_argument('-render_dirs', nargs='*', type=str_to_list)
 	#parser.add_argument('-refresh_thumnbnails', action='store_true')
 	#parser.add_argument('-refresh_filmstrip', action='store_true')
 	parser.add_argument('-metadata', type=str)
@@ -42,7 +44,9 @@ def run(project, shots, steps, metadata=None):
 	for shot_id in shot_ids:
 		for step in args.steps:
 			try:
-				result = scan.scan_shot(project_id, shot_id, step, metadata=args.metadata)
+				result = scan.scan_shot(project_id, shot_id, step, metadata=args.metadata,
+										render_rootdir=args.render_rootdir,
+										render_dirs=args.render_dirs)
 				found_versions.extend(result)
 			except scan.ExtractAovError as err:
 				ERRORS.append(err)

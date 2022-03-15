@@ -124,8 +124,8 @@ def extract_layer_name(projectname, step, shotname, path, versiondir):
 
 # -----------------------------------------------------------------------------
 if 1:
-	def get_renderdir(projectname, seqname, shotname, projectdir, step,
-					  path_template='', check_exists=True):
+	def get_render_rootdir(projectname, seqname, shotname, projectdir, step,
+	                       path_template='', check_exists=True):
 		self = qshot.sdict(**locals())
 		self.metadata = {}
 
@@ -721,7 +721,7 @@ def save_versions_3(v, db_versions_new, db_versions_updated, projectdir,     #
 			print('UPDATED VERSION:\n %s' % db_version)
 			import pprint
 			print(pprint.pformat(AFTER))
-			TAG = 'pathfix-03.14'#-round2'
+			TAG = 'pathfix-03.16'#-round2'
 			#if TAG in db_version.tagstr:
 			#	db_version.tagstr
 			if 'path_base' in AFTER and TAG not in db_version.tagstr:
@@ -965,8 +965,8 @@ def scan_shot(project,
               metadata = None,
 			  dirname_match = '',
               # only tested with knerten4 takes
-              renderdir = r'',
-              search_subdirs = True,
+              render_rootdir = '',
+              render_dirs = None,
               isDragNDropHack = False):
 	"""Search a single shot for new versions of given step (anim, render, comp) etc"""
 	#printdata = locals().copy()
@@ -974,7 +974,7 @@ def scan_shot(project,
 	#	printdata[k] = printdata[k]['code'] \
 	#        if (printdata[k] and not isinstance(printdata[k], basestring)) else project
 	msg = (u"scan_shot(project='{project}', shot='{shot}, step={step}),"
-           u" renderdir='{renderdir}'").format(**locals())
+           u" render_rootdir='{render_rootdir}', render_dirs={render_dirs}").format(**locals())
 	LOG.important(msg)
 	del msg
 
@@ -994,19 +994,19 @@ def scan_shot(project,
 	LOG.debug('Resolved project: %s' % project)
 	LOG.debug('Resolved shot: %s' % shot)
 
-	if not renderdir:
-		renderdir = get_renderdir(projectname = shot.project.code,
-								  seqname = shot.sequence.code,
-								  shotname = shot.code,
-								  projectdir = shot.project.path_root,
-								  step = step)
-		if not renderdir: # doesn't exist
-			return []
+	if not render_dirs:
+		if not render_rootdir:
+			render_rootdir = get_render_rootdir(projectname = shot.project.code,
+				                                seqname = shot.sequence.code,
+				                                shotname = shot.code,
+				                                projectdir = shot.project.path_root,
+				                                step = step)
+			if not render_rootdir: # doesn't exist
+				return []
 
-	if search_subdirs:
-		search_dirs = get_subdirs(step, renderdir, dirname_match)
+		render_dirs = get_subdirs(step, render_rootdir, dirname_match)
 
-	if not search_dirs:
+	if not render_dirs:
 		return []
 
 	metadata = {
@@ -1018,8 +1018,8 @@ def scan_shot(project,
 	}
 
 	filesystem_versions, files = find_filesystem_versions(step,
-													render_subdirs=search_dirs,
-													metadata=metadata)
+	                                                      render_subdirs=render_dirs,
+	                                                      metadata=metadata)
 
 	sys.stdout.flush()
 # convert.exe: Empty input file `N:/heltsuper/feature/output/render/q040.0/shots/q040.0_s002.0/main-v003/q040.0_s002.0-main-v003.beauty.02001.jpg' @ error/jpeg.c/JPEGErrorHandler/315.
