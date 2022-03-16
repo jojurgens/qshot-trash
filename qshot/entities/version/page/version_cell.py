@@ -14,6 +14,7 @@ import qshot.entities.version.summary as summary
 import qshot.qgrid.data as qgrid_data
 import qshot.qgrid.delegates as qgrid_delegates
 import qshot.qgrid.columns as qgrid_columns
+from version_metadata import _extract_metadata, dataSetter_playblast, dataSetter_date, dataSetter_versionMetaData
 
 _COLORS = {
     'grey': Color2('grey'),
@@ -240,136 +241,6 @@ def dataSetter_versionSize(itemX, rowObjectX, colConfigX, rowDataX):
 		entry['groupSort'] = value
 	return entry
 
-def _extract_metadata(version):
-	if 'metadata' not in version:
-		if version['_metadata']:
-			version['metadata'] = eval(version['_metadata'])
-			metadata = deepcopy(version['metadata'])
-			if metadata.keys()==['mov_conversion']:
-				metadata = metadata['mov_conversion']
-
-			camera = metadata.get('camera', {})
-			if camera.get('horizontalFilmAperture'):
-				camera['aspectRatio'] = round(camera.pop('horizontalFilmAperture')
-											  / camera.pop('verticalFilmAperture'), 2)
-				#camera['filmAperture'] = '%s/%s' % (camera.pop('horizontalFilmAperture'),
-				#									camera.pop('verticalFilmAperture'))
-			else:
-				camera['aspectRatio'] = ''
-
-			if metadata.get('width'):
-				metadata['dimensions'] = '{width}x{height}'.format(**metadata)
-			else:
-				metadata['dimensions'] = ''
-
-			if metadata.get('camera', {}).get('focalLength'):
-				metadata['camera']['focalLength'] = round(metadata['camera']['focalLength'], 1)
-		else:
-			version['metadata'] = {}
-	return version['metadata']
-
-def dataSetter_playblast(x, xx, colConfigX, rowDataX):
-	metadata = _extract_metadata(rowDataX)
-
-	if not metadata:
-		return qgrid_columns.EMPTY_CELL
-
-	col = colConfigX.code
-	if '.' in col:
-		x, y = col.split('.')
-		value = metadata.get(x, {}).get(y, None)
-	else:
-		value = metadata.get(col)
-
-	if value is None:
-		return qgrid_columns.EMPTY_CELL
-	else:
-		data = {k: value for k in ('value', 'edit', 'sort')}
-		data['display'] = str(value) if value is not None else ''
-		return data
-
-
-def dataSetter_date(x, xx, colConfigX, rowDataX):
-	value = rowDataX[colConfigX.code]
-	if value:
-		return {
-			'value': value,
-			'display': str(value),
-			'group': str(value).split(' ')[0],
-			'hello':'wdd1'
-		}
-	else:
-		return {
-			'value': None,
-			'display': '',
-			'hello':'wdd1b'
-		}
-
-	metadata = _extract_metadata(rowDataX)
-
-	if not metadata:
-		return qgrid_columns.EMPTY_CELL
-
-	col = colConfigX.code
-	if '.' in col:
-		x, y = col.split('.')
-		value = metadata.get(x, {}).get(y, None)
-	else:
-		value = metadata.get(col)
-
-	if value is None:
-		return qgrid_columns.EMPTY_CELL
-	else:
-		data = {k: value for k in ('value', 'edit', 'sort')}
-		data['display'] = str(value) if value is not None else ''
-		return data
-
-
-def dataSetter_versionMetaData(x, xx, colConfigX, rowDataX):
-	try:
-		data = _extract_metadata(rowDataX['version'])
-	except:
-		data = _extract_metadata(rowDataX)
-
-	if not data:
-		return qgrid_columns.EMPTY_CELL
-	try:
-		import jinja2
-	except:
-		return {
-			'value': '',
-			'display': '<pre>%s</pre>' % pprint.pformat(data),
-			'hello':'4jr03h'}
-
-	TEMPLATE = """<table style="width:100%" border=0>
-	   {% for key, value in data.items() %}
-		<tr>
-			<th align={{ align }} valign=top width=15> {{ key }}: </th>
-			<td> {{ value }} </td>
-		</tr>
-	   {% endfor %}
-	</table>"""
-
-	tpl = jinja2.Template(TEMPLATE)
-	html = tpl.render(data=data)
-
-	templatedata = {}
-	displaydata = data.copy()
-	if 'width' in displaydata.keys():
-		displaydata['width/height'] = '%i/%i' % (displaydata.pop('width'),
-												 displaydata.pop('height'))
-	for k, v in sorted(displaydata.items()):
-		if isinstance(v, dict):
-			templatedata[k] = jinja2.Template(TEMPLATE).render(data=v, align='left')
-		else:
-			templatedata[k] = v
-	html = jinja2.Template(TEMPLATE).render(data=templatedata, align='right')
-	text = pprint.pformat(data)
-
-	entry = {'value': text,
-	         'sort': data.get('maya_scene'),
-	         'display': html}
-	return entry
 
 
 class VersionErrorCell(qgrid_data.Cell):
