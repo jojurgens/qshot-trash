@@ -37,6 +37,8 @@ from . filesystem_version import FileSystemVersion, get_path_template
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
+LOG._important = LOG.info # temp hack
+LOG._notice = LOG.info
 
 FILETYPES = ('exr', 'dpx', 'jpg', 'jpeg', 'png',
              'tga',  'cr2', 'nef', 'arw', 'tif', 'tiff') #  todo: move to config
@@ -506,7 +508,7 @@ def save_versions(projectdir,
 		db_version_dict = {}
 		for v in db_versions:
 			if not v.path_base:
-				LOG.warn('VERSION ERROR: %s' % v)
+				LOG.debug('path_base not set on %s' % v)
 			else:
 				# 2022: key used to be all of path_base, but changing this to only
 				# match on parent folder, since registered ilename may have changed
@@ -584,7 +586,7 @@ def create_new_version(v, db_versions_new, step, args):                         
 			db_version.__NEW__ = True
 			db_versions_new.append(db_version)
 
-			LOG.important(("CREATE VERSION: code='{code}', layer='{layer}', step='{step}',"
+			LOG._important(("CREATE VERSION: code='{code}', layer='{layer}', step='{step}',"
 			               " project='{project.code}', shot='{shot.code}', take={take}")
 			              .format(**db_version_args))
 			del(db_version_args)
@@ -626,7 +628,7 @@ def save_versions_3(v, db_versions_new, db_versions_updated, projectdir,     #
 # end Ugly refactor bonanza ......................................................#
 
 
-			LOG.important('Update version %s' % db_version)
+			LOG._important('UPDATE VERSION %s' % db_version)
 			db_version.__NEW__ = False
 			db_versions_updated.append(db_version)
 
@@ -708,7 +710,7 @@ def save_versions_3(v, db_versions_new, db_versions_updated, projectdir,     #
 		if UPDATES and db_version.id:
 			keys_values = ['%s=%s' % (key,value) for (key,value) in sorted(UPDATES)]
 			if not db_version.__NEW__:
-				LOG.important('UPDATED %s' % db_version)
+				LOG._important('UPDATED %s' % db_version)
 			LOG.info('    %s' % ', '.join(keys_values))
 
 		AFTER = {}
@@ -729,12 +731,12 @@ def save_versions_3(v, db_versions_new, db_versions_updated, projectdir,     #
 					db_version.tagstr += '#'+TAG
 				else:
 					db_version.tagstr = TAG
-			_add_metadata(db_version, AFTER)
+			_add_scan_metadata(db_version, AFTER)
 			qshot._BREAKPOINT
 
 	#[save_versions_2(v, db_versions_new, db_versions_updated) for v in filesystem_versions]
 	# *************************************************************************
-def _add_metadata(db_version, data):
+def _add_scan_metadata(db_version, data):
 	from qshot.lib.qpath.pathstr import size_pretty
 	if 'size' in data:
 		data['size'] = (
@@ -912,7 +914,7 @@ def set_master(versions, step, take=None, commit=False):
 				versions[0].master = True # hnggggh, takes
 	if commit:
 		Version.commit()
-
+		
 #@_timing
 def scan_sequence(projectname, step='', seqname='', shotnames=None, callback=None):
 	# find given project in db
@@ -958,8 +960,8 @@ def scan_sequence(projectname, step='', seqname='', shotnames=None, callback=Non
 def scan_shot(project,
               shot,
               step,
-              create_thumbnails=False,
-              refresh_thumbnail=False,
+              create_thumbnails=None,
+              refresh_thumbnail=None,
               callback_before=None,
               callback_after=None,
               metadata = None,
@@ -967,6 +969,9 @@ def scan_shot(project,
               # only tested with knerten4 takes
               render_rootdir = '',
               render_dirs = None,
+              set_version_status = '',
+              set_task_status = '',
+              manifest = '',
               isDragNDropHack = False):
 	"""Search a single shot for new versions of given step (anim, render, comp) etc"""
 	#printdata = locals().copy()
@@ -975,7 +980,7 @@ def scan_shot(project,
 	#        if (printdata[k] and not isinstance(printdata[k], basestring)) else project
 	msg = (u"scan_shot(project='{project}', shot='{shot}, step={step}),"
            u" render_rootdir='{render_rootdir}', render_dirs={render_dirs}").format(**locals())
-	LOG.important(msg)
+	LOG._important(msg)
 	del msg
 
 	# --------------------------------------------------------------------------
@@ -1016,7 +1021,7 @@ def scan_shot(project,
 										extra_columns=['cut_in', 'cut_out']),
 		'step':     step
 	}
-
+	
 	filesystem_versions, files = find_filesystem_versions(step,
 	                                                      render_subdirs=render_dirs,
 	                                                      metadata=metadata)
@@ -1039,6 +1044,57 @@ def scan_shot(project,
 	                  shot = shot,
 	                  isDragNDropHack = isDragNDropHack)
 	sys.stdout.flush()
+	
+	
+	if set_version_status or set_task_status:
+		for v in db_versions_new + db_versions_updated:
+			if set_version_status:
+				LOG.info("Set version status to '%s' on %s" % (set_version_status, v))
+				v.status = set_version_status
+			if set_task_status:
+				tasks = [t for t in v.shot.tasks if t.step==step and not t.retired]			
+				del t, v
+				if tasks:
+					if len(tasks) > 1:
+						LOG.warn('More than one task exists - cannot set status: %s' % tasks)
+						break
+					task = tasks[0]
+					#LOG.debug('Updating existing task')
+				else:
+					from qshot.api.task import create
+					task = create(shot, step=step)
+					LOG.info('INFO: Created new task')
+					
+				LOG.info("INFO: Set status to '%s' on %s" % (set_task_status, task))
+				task.status = set_task_status
+		
+				if hasattr(task, 'comment'):
+					if os.getenv('ID'):
+						task.comment = 'Status set by Deadline job %s' % os.getenv('ID')
+					elif task.comment and task.comment.startswith('Status set by Deadline'):
+						task.comment = None
+						
+						
+	if manifest:
+		import json
+		with open(manifest, 'r') as f:
+			manifest_data = json.load(f)
+		qshot_info = manifest_data.get('qshot_info', {})
+		qshot_info['qshot'] = qshot.__version__
+		for v in db_versions_new + db_versions_updated:			
+			if v._metadata:
+				metadata = eval(v._metadata)
+				metadata.setdefault('rendersubmit', [])
+				if not any([x.get('arnold_job', x.get('arnjob'))==qshot_info.get('arnold_job', qshot_info.get('arnjob'))
+				            for x in metadata['rendersubmit']]):
+					metadata['rendersubmit'].append(qshot_info)
+			else:
+				metadata = {'rendersubmit': [qshot_info]}
+			v._metadata = unicode(metadata)
+			
+	if any([set_version_status, set_task_status, manifest]):
+		Version.commit()
+	
 ##	for v in db_versions_new + db_versions_updated:
 ##		LOG.info('%s %s, %s files' % (v, v.newest, v.length))
 ##
@@ -1051,7 +1107,7 @@ def scan_shot(project,
 	if any([hasattr(v, 'REFRESH_FUCKING_THUMBNAIL') for v in db_versions_new + db_versions_updated]):
 		create_thumbnails = True
 
-	if create_thumbnails or refresh_thumbnail:
+	if (create_thumbnails is not False and db_versions_new) or refresh_thumbnail:
 		import qshot.thumbnail as thumbnail_party
 		for version in db_versions_new + db_versions_updated:
 			LOG.debug('Call create_filmstrip')
@@ -1059,7 +1115,6 @@ def scan_shot(project,
 			try:
 				# Damnit - some bug with having function in thumbnail/__init__.py
 				# with same name as module (create_filmstrip)
-
 				thumbnail_party.create_filmstrip2([version],
 												  refresh=refresh_thumbnail)
 			except Exception as err:

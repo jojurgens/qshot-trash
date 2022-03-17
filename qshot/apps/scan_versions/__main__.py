@@ -1,4 +1,6 @@
 import os, sys, imp, time
+import json
+import studio.path_mapping as paths
 
 def arseparse():
 	# -project rekorden -shots q002.0_s001.0 -steps render
@@ -10,10 +12,11 @@ def arseparse():
 	parser.add_argument('-steps', nargs='*', type=str_to_list, required=True)
 	parser.add_argument('-render_rootdir', type=str)
 	parser.add_argument('-render_dirs', nargs='*', type=str_to_list)
+	parser.add_argument('-set_status', type=str)
+	parser.add_argument('-manifest', type=str)
+	parser.add_argument('-wing', action='store_true')
 	#parser.add_argument('-refresh_thumnbnails', action='store_true')
 	#parser.add_argument('-refresh_filmstrip', action='store_true')
-	parser.add_argument('-metadata', type=str)
-	parser.add_argument('-wing', action='store_true')
 	return parser
 
 def str_to_list(value):
@@ -25,7 +28,8 @@ def str_to_list(value):
 	return value
 ERRORS = []
 
-def run(project, shots, steps, metadata=None):
+def run(project, shots, steps, render_rootdir='', render_dirs=None, set_status='', 
+		manifest='', **swallow):
 	project = api.resolve('Project', args.project)
 	shots, versions = None, None
 
@@ -39,14 +43,21 @@ def run(project, shots, steps, metadata=None):
 	# Trow away the SqlAlchemy instances, as we will reconnects session for each shot
 	project_id = project.id
 	shot_ids = [s.id for s in shots]
-
+	if render_rootdir:
+		render_rootdir = paths.driveletter(render_rootdir)
+	if render_dirs:
+		render_dirs = map(paths.driveletter, render_dirs)
+		
 	found_versions = []
 	for shot_id in shot_ids:
-		for step in args.steps:
+		for step in steps:
 			try:
-				result = scan.scan_shot(project_id, shot_id, step, metadata=args.metadata,
-										render_rootdir=args.render_rootdir,
-										render_dirs=args.render_dirs)
+				result = scan.scan_shot(project_id, shot_id, step,
+										render_rootdir = render_rootdir,
+										render_dirs = render_dirs, 
+										set_version_status = set_status,
+										set_task_status = 'view',
+										manifest = manifest)
 				found_versions.extend(result)
 			except scan.ExtractAovError as err:
 				ERRORS.append(err)
@@ -97,7 +108,7 @@ if __name__=='__main__':
 	args = arseparse().parse_args()
 	if args.wing or qshot.DEBUGMODE:
 		qshot.wing()
-	run(args.project, args.shots, args.steps, args.metadata)
+	run(**args.__dict__)
 
 ##	"""
 ##	rekorden 891

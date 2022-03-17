@@ -273,7 +273,7 @@ def extract_sequences(files,
 
 	``files`` argument can be a list of files, or the output from ``scandir.walk``
 	'''
-	LOG.debug('Extracting file sequences from list of %i files' % len(files))
+	LOG.nag('Extracting file sequences from list of %i files' % len(files))
 	from . import FILETYPES_IMAGE, pathstr
 	# Hack: Remove '+4+300' files created by ImageMagick
 	_remove_imagemagick_trash(files)
@@ -318,7 +318,7 @@ def extract_sequences(files,
 		if return_split:
 			seqs[key].append(f)
 		seqs[key].append(f)
-
+		
 	# Check length of each sequence of files and return FileSequence
 	# instances for those that meet the minimum_length requirement
 	imseqs = []
