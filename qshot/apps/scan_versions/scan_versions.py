@@ -19,7 +19,7 @@ from __future__ import print_function, absolute_import, division
 
 SAVED_NEW = []
 import os, sys, time
-import datetime as dt
+import datetime # need this or eval
 import socket
 import warnings
 
@@ -914,7 +914,7 @@ def set_master(versions, step, take=None, commit=False):
 				versions[0].master = True # hnggggh, takes
 	if commit:
 		Version.commit()
-		
+
 #@_timing
 def scan_sequence(projectname, step='', seqname='', shotnames=None, callback=None):
 	# find given project in db
@@ -1021,7 +1021,7 @@ def scan_shot(project,
 										extra_columns=['cut_in', 'cut_out']),
 		'step':     step
 	}
-	
+
 	filesystem_versions, files = find_filesystem_versions(step,
 	                                                      render_subdirs=render_dirs,
 	                                                      metadata=metadata)
@@ -1044,15 +1044,15 @@ def scan_shot(project,
 	                  shot = shot,
 	                  isDragNDropHack = isDragNDropHack)
 	sys.stdout.flush()
-	
-	
+
+
 	if set_version_status or set_task_status:
 		for v in db_versions_new + db_versions_updated:
 			if set_version_status:
 				LOG.info("Set version status to '%s' on %s" % (set_version_status, v))
 				v.status = set_version_status
 			if set_task_status:
-				tasks = [t for t in v.shot.tasks if t.step==step and not t.retired]			
+				tasks = [t for t in v.shot.tasks if t.step==step and not t.retired]
 				del t, v
 				if tasks:
 					if len(tasks) > 1:
@@ -1064,24 +1064,24 @@ def scan_shot(project,
 					from qshot.api.task import create
 					task = create(shot, step=step)
 					LOG.info('INFO: Created new task')
-					
+
 				LOG.info("INFO: Set status to '%s' on %s" % (set_task_status, task))
 				task.status = set_task_status
-		
+
 				if hasattr(task, 'comment'):
 					if os.getenv('ID'):
 						task.comment = 'Status set by Deadline job %s' % os.getenv('ID')
 					elif task.comment and task.comment.startswith('Status set by Deadline'):
 						task.comment = None
-						
-						
+
+
 	if manifest:
 		import json
 		with open(manifest, 'r') as f:
 			manifest_data = json.load(f)
 		qshot_info = manifest_data.get('qshot_info', {})
 		qshot_info['qshot'] = qshot.__version__
-		for v in db_versions_new + db_versions_updated:			
+		for v in db_versions_new + db_versions_updated:
 			if v._metadata:
 				metadata = eval(v._metadata)
 				metadata.setdefault('rendersubmit', [])
@@ -1091,10 +1091,10 @@ def scan_shot(project,
 			else:
 				metadata = {'rendersubmit': [qshot_info]}
 			v._metadata = unicode(metadata)
-			
+
 	if any([set_version_status, set_task_status, manifest]):
 		Version.commit()
-	
+
 ##	for v in db_versions_new + db_versions_updated:
 ##		LOG.info('%s %s, %s files' % (v, v.newest, v.length))
 ##
@@ -1104,26 +1104,52 @@ def scan_shot(project,
 	if callable(callback_after):
 		callback_after(shot, db_versions_new + db_versions_updated)
 
-	if any([hasattr(v, 'REFRESH_FUCKING_THUMBNAIL') for v in db_versions_new + db_versions_updated]):
-		create_thumbnails = True
-
-	if (create_thumbnails is not False and db_versions_new) or refresh_thumbnail:
-		import qshot.thumbnail as thumbnail_party
-		for version in db_versions_new + db_versions_updated:
-			LOG.debug('Call create_filmstrip')
-			refresh_thumbnail = hasattr(version, 'REFRESH_FUCKING_THUMBNAIL')
-			try:
-				# Damnit - some bug with having function in thumbnail/__init__.py
-				# with same name as module (create_filmstrip)
-				thumbnail_party.create_filmstrip2([version],
-												  refresh=refresh_thumbnail)
-			except Exception as err:
-				print(repr(err))
-				qshot.RAISE_HELL(err)
-				# report_+exception here!
-			sys.stdout.flush()
+	I_HATE_THUMBNAILS(create_thumbnails, refresh_thumbnail,
+	                  db_versions_new, db_versions_updated)
 
 	return db_versions_new + db_versions_updated
+
+def I_HATE_THUMBNAILS(create_thumbnails, refresh_thumbnail,
+                      db_versions_new, db_versions_updated):
+	if create_thumbnails is not False and db_versions_new:
+		[create_refresh_thumbnails(v, 'New version') for v in db_versions_new]
+
+	if refresh_thumbnail is True:
+		[create_refresh_thumbnails(v, 'Force refresh') for v in db_versions_updated]
+	elif refresh_thumbnail is not False:
+		for v in db_versions_updated:
+			if hasattr(v, 'REFRESH_FUCKING_THUMBNAIL'):
+				create_refresh_thumbnails(v, 'Fix exr/jpg')
+			else:
+				thumb = qshot.thumbnail.extract_thumbnail(v)
+				if not thumb:
+					create_refresh_thumbnails(v, 'No thumbnail data')
+				if 'filmstrip_path' not in thumb:
+					create_refresh_thumbnails(v, 'filmstrip_path missing')
+				elif 'thumbnail_path' not in thumb:
+					create_refresh_thumbnails(v, 'thumbnail_path missing')
+				else:
+					filmstrip = Path(thumb['filmstrip_path'] % 320)
+					if not filmstrip.exists():
+						create_refresh_thumbnails(v, 'filmstrip does not exist')
+						continue
+					thumb128 = Path(thumb['thumbnail_path'] % 128)
+					if not thumb128.exists():
+						create_refresh_thumbnails(v, 'thumbnail does not exist')
+
+def create_refresh_thumbnails(v, why):
+	print('-' * 100)
+	LOG.info('Create/refresh thumbnail: %s on %s' % (why, v.code))
+	import qshot.thumbnail as thumbnail_party
+	try:
+		# Damnit - some bug with having function in thumbnail/__init__.py
+		# with same name as module (create_filmstrip)
+		thumbnail_party.create_filmstrip2([v], refresh=True)
+	except Exception as err:
+		print(repr(err))
+		qshot.RAISE_HELL(err)
+	print('-' * 100)
+	sys.stdout.flush()
 
 def _VERSION_DROP_HACK_(shot, dropped):
 	scan_shot(project=shot['project'], shot=shot,

@@ -1,5 +1,9 @@
 import os, sys, imp, time
 import json
+try:
+	import studio
+except:
+	sys.path.append(r'S:\pipeline\qscripts\studio\studio-master')
 import studio.path_mapping as paths
 
 def arseparse():
@@ -12,7 +16,8 @@ def arseparse():
 	parser.add_argument('-steps', nargs='*', type=str_to_list, required=True)
 	parser.add_argument('-render_rootdir', type=str)
 	parser.add_argument('-render_dirs', nargs='*', type=str_to_list)
-	parser.add_argument('-set_status', type=str)
+	parser.add_argument('-set_version_status', type=str)
+	parser.add_argument('-set_task_status', type=str)
 	parser.add_argument('-manifest', type=str)
 	parser.add_argument('-wing', action='store_true')
 	#parser.add_argument('-refresh_thumnbnails', action='store_true')
@@ -28,7 +33,8 @@ def str_to_list(value):
 	return value
 ERRORS = []
 
-def run(project, shots, steps, render_rootdir='', render_dirs=None, set_status='', 
+def run(project, shots, steps, render_rootdir='', render_dirs=None,
+		set_version_status='', set_task_status='',
 		manifest='', **swallow):
 	project = api.resolve('Project', args.project)
 	shots, versions = None, None
@@ -47,16 +53,16 @@ def run(project, shots, steps, render_rootdir='', render_dirs=None, set_status='
 		render_rootdir = paths.driveletter(render_rootdir)
 	if render_dirs:
 		render_dirs = map(paths.driveletter, render_dirs)
-		
+
 	found_versions = []
 	for shot_id in shot_ids:
 		for step in steps:
 			try:
 				result = scan.scan_shot(project_id, shot_id, step,
 										render_rootdir = render_rootdir,
-										render_dirs = render_dirs, 
-										set_version_status = set_status,
-										set_task_status = 'view',
+										render_dirs = render_dirs,
+										set_version_status = set_version_status,
+										set_task_status = set_task_status,
 										manifest = manifest)
 				found_versions.extend(result)
 			except scan.ExtractAovError as err:

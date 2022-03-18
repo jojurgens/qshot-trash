@@ -2,6 +2,7 @@ from __future__ import division
 import time
 import pprint
 import json
+import datetime # need this or eval
 
 try:
 	import jinja
@@ -9,6 +10,7 @@ except:
 	jinja = None
 
 import qshot
+from qshot import Path
 from qshot import qgrid
 
 from qshot import loggers
