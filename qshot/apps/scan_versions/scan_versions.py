@@ -411,15 +411,6 @@ def extract_render_passes(imseqs):
 		return handle_error('FUCK YOU 4', locals())
 	return aovs, beauty
 
-def handle_error(message, args):
-	message = '%s: %s' % (message, args['imseqs'][0]['path'])
-	try:
-		raise ExtractAovError(message)
-	except Exception as err:
-		qshot.report_exception()
-	LOG.critical(message)
-	return 'FUCK', message
-
 def this_is_just_fucking_madness(EXR, JPG, DO_IT=True):
 	assert len(EXR.files) == len(JPG.files)
 	assert EXR.frameranges['existing']  == JPG.frameranges['existing']
@@ -458,6 +449,15 @@ def this_is_just_fucking_madness(EXR, JPG, DO_IT=True):
 				return
 	print('-'*100)
 # corrupt: N:\kardemommeby\feature\output\render\q009.0\shots\q009.0_s021.0\char_line02-v001
+
+def handle_error(message, args):
+	message = '%s: %s' % (message, args['imseqs'][0]['path'])
+	try:
+		raise ExtractAovError(message)
+	except Exception as err:
+		qshot.report_exception()
+	LOG.critical(message)
+	return 'FUCK', message
 
 def _make_path_relative(projectdir, path_full):
 	path_root = projectdir
@@ -531,7 +531,7 @@ def save_versions(projectdir,
 		                step, args, db_version_dict)                               #
                                                                                    #
 	x = save_versions_4(db_versions_new, db_versions_updated,                      #
-	                    step, args, commit)                                        #
+	                    step, args['take'], commit)                                #
 	return x                                                                       #
                                                                                    #
 def save_versions_2(v, db_versions_new, db_versions_updated, projectdir,           #
@@ -757,6 +757,7 @@ def _add_scan_metadata(db_version, data):
 
 
 def save_versions_4(db_versions_new, db_versions_updated, step, take, commit):
+	LOG.info('save_versions_4 %s %s %s' % (step, take, commit))
 	versions = db_versions_new + db_versions_updated
 	if not versions:
 		return [],[]
@@ -900,6 +901,8 @@ def set_master(versions, step, take=None, commit=False):
 						current_master = v
 	else:
 		if versions[0].project.technique.lower() == 'stop motion' and take:
+			print('ssdksjkdjskdj')
+			print(take)
 			# Always set master version to the main take.
 			try:
 				versions[0].master = take.main
@@ -960,19 +963,22 @@ def scan_sequence(projectname, step='', seqname='', shotnames=None, callback=Non
 def scan_shot(project,
               shot,
               step,
-              create_thumbnails=None,
-              refresh_thumbnail=None,
               callback_before=None,
               callback_after=None,
               metadata = None,
 			  dirname_match = '',
-              # only tested with knerten4 takes
               render_rootdir = '',
               render_dirs = None,
               set_version_status = '',
               set_task_status = '',
               manifest = '',
-              isDragNDropHack = False):
+              isDragNDropHack = False,
+              
+              create_thumbnails = None,
+              refresh_thumbnail = None,
+              skip_thumbnails = False, 
+              thumbnails_only = False,
+              ):
 	"""Search a single shot for new versions of given step (anim, render, comp) etc"""
 	#printdata = locals().copy()
 	#for k in ('project', 'shot'):
@@ -981,8 +987,6 @@ def scan_shot(project,
 	msg = (u"scan_shot(project='{project}', shot='{shot}, step={step}),"
            u" render_rootdir='{render_rootdir}', render_dirs={render_dirs}").format(**locals())
 	LOG._important(msg)
-	del msg
-
 	# --------------------------------------------------------------------------
 	tm = time.time()
 
@@ -1044,53 +1048,19 @@ def scan_shot(project,
 	                  shot = shot,
 	                  isDragNDropHack = isDragNDropHack)
 	sys.stdout.flush()
-
+	all_versions = db_versions_new + db_versions_updated
+	
+	if thumbnails_only:
+		for v in (all_versions):
+			create_refresh_thumbnails(v, 'Bigtime thumbnail refactor, ho hey')
+		Version.commit()
+		return
 
 	if set_version_status or set_task_status:
-		for v in db_versions_new + db_versions_updated:
-			if set_version_status:
-				LOG.info("Set version status to '%s' on %s" % (set_version_status, v))
-				v.status = set_version_status
-			if set_task_status:
-				tasks = [t for t in v.shot.tasks if t.step==step and not t.retired]
-				del t, v
-				if tasks:
-					if len(tasks) > 1:
-						LOG.warn('More than one task exists - cannot set status: %s' % tasks)
-						break
-					task = tasks[0]
-					#LOG.debug('Updating existing task')
-				else:
-					from qshot.api.task import create
-					task = create(shot, step=step)
-					LOG.info('INFO: Created new task')
-
-				LOG.info("INFO: Set status to '%s' on %s" % (set_task_status, task))
-				task.status = set_task_status
-
-				if hasattr(task, 'comment'):
-					if os.getenv('ID'):
-						task.comment = 'Status set by Deadline job %s' % os.getenv('ID')
-					elif task.comment and task.comment.startswith('Status set by Deadline'):
-						task.comment = None
-
+		_set_statuses(all_versions, set_version_status, set_task_status, step, shot)
 
 	if manifest:
-		import json
-		with open(manifest, 'r') as f:
-			manifest_data = json.load(f)
-		qshot_info = manifest_data.get('qshot_info', {})
-		qshot_info['qshot'] = qshot.__version__
-		for v in db_versions_new + db_versions_updated:
-			if v._metadata:
-				metadata = eval(v._metadata)
-				metadata.setdefault('rendersubmit', [])
-				if not any([x.get('arnold_job', x.get('arnjob'))==qshot_info.get('arnold_job', qshot_info.get('arnjob'))
-				            for x in metadata['rendersubmit']]):
-					metadata['rendersubmit'].append(qshot_info)
-			else:
-				metadata = {'rendersubmit': [qshot_info]}
-			v._metadata = unicode(metadata)
+		_extract_data_from_manifest(all_versions, manifest)
 
 	if any([set_version_status, set_task_status, manifest]):
 		Version.commit()
@@ -1104,10 +1074,68 @@ def scan_shot(project,
 	if callable(callback_after):
 		callback_after(shot, db_versions_new + db_versions_updated)
 
-	I_HATE_THUMBNAILS(create_thumbnails, refresh_thumbnail,
-	                  db_versions_new, db_versions_updated)
+	if not skip_thumbnails and not (create_thumbnails, refresh_thumbnail) == (False, False):
+		I_HATE_THUMBNAILS(create_thumbnails, refresh_thumbnail,
+		                  db_versions_new, db_versions_updated)
 
 	return db_versions_new + db_versions_updated
+
+def _extract_data_from_manifest(versions, manifest):
+	import json
+	manifest = Path(manifest)
+	if not manifest.exists():
+		LOG.debug('Manifest does not exist (%s)' % manifest.bslash)
+		manifest_data = {}
+	else:
+		try:
+			with open(manifest, 'r') as f:
+				manifest_data = json.load(f)
+		except Exception as err:
+			LOG.error('Failed to read manifest: %s' % repr(err))
+			manifest_data = {}
+		
+	qshot_info = manifest_data.get('qshot_info', {})
+	qshot_info['qshot'] = qshot.__version__
+	
+	for v in versions:
+		if v._metadata:
+			metadata = eval(v._metadata)
+			metadata.setdefault('rendersubmit', [])
+			if not any([x.get('arnold_job', x.get('arnjob'))==qshot_info.get('arnold_job', qshot_info.get('arnjob'))
+			            for x in metadata['rendersubmit']]):
+				metadata['rendersubmit'].append(qshot_info)
+		else:
+			metadata = {'rendersubmit': [qshot_info]}
+		v._metadata = unicode(metadata)
+
+def _set_statuses(versions, set_version_status, set_task_status, step, shot):
+	for v in versions:
+		if set_version_status:
+			LOG.info("Set version status to '%s' on %s" % (set_version_status, v))
+			v.status = set_version_status
+		if set_task_status:
+			tasks = [t for t in v.shot.tasks if t.step==step and not t.retired]
+			del t, v
+			if tasks:
+				if len(tasks) > 1:
+					LOG.warn('More than one task exists - cannot set status: %s' % tasks)
+					break
+				task = tasks[0]
+				#LOG.debug('Updating existing task')
+			else:
+				from qshot.api.task import create
+				task = create(shot, step=step)
+				LOG.info('Created new task')
+
+			LOG.info("Set status to '%s' on %s" % (set_task_status, task))
+			task.status = set_task_status
+
+			if hasattr(task, 'comment'):
+				if os.getenv('ID'):
+					task.comment = 'Status set by Deadline job %s' % os.getenv('ID')
+				elif task.comment and task.comment.startswith('Status set by Deadline'):
+					task.comment = None
+					
 
 def I_HATE_THUMBNAILS(create_thumbnails, refresh_thumbnail,
                       db_versions_new, db_versions_updated):

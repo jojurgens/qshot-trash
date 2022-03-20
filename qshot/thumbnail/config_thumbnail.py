@@ -1,12 +1,13 @@
 import os
 import qshot
+import _qshot_bootstrap
 #from  qshot.icons2 import _ROOT as ICONS_ROOT
 ICONS_ROOT = qshot.STORAGE + '/misc/filetypes'
 import qshot.config.environment as _env
 
 
 PILLOW = False
-IMAGEMAGICK =  _env.getenv('IMAGEMAGICK_LOCAL', _env.getenv('IMAGEMAGICK', True), True, 'warn')
+IMAGEMAGICK = _qshot_bootstrap.locate_imagemagick()
 
 IMAGEMAGICK_FILETYPES = ['dng','exr']
 """Filetypes that Pillow can't handle"""

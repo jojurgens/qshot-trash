@@ -1,5 +1,7 @@
 import os, sys, imp, time
 import json
+if not os.path.exists('S:/pipeline'):
+	raise OSError('Cannot find S:/pipeline')
 try:
 	import studio
 except:
@@ -19,7 +21,10 @@ def arseparse():
 	parser.add_argument('-set_version_status', type=str)
 	parser.add_argument('-set_task_status', type=str)
 	parser.add_argument('-manifest', type=str)
+	parser.add_argument('-thumbnail_only', action='store_true')
+	parser.add_argument('-skip_thumbnails', action='store_true')
 	parser.add_argument('-wing', action='store_true')
+
 	#parser.add_argument('-refresh_thumnbnails', action='store_true')
 	#parser.add_argument('-refresh_filmstrip', action='store_true')
 	return parser
@@ -34,8 +39,8 @@ def str_to_list(value):
 ERRORS = []
 
 def run(project, shots, steps, render_rootdir='', render_dirs=None,
-		set_version_status='', set_task_status='',
-		manifest='', **swallow):
+		set_version_status='', set_task_status='', thumbnails_only=False,
+		manifest='', skip_thumbnails = None, **swallow):
 	project = api.resolve('Project', args.project)
 	shots, versions = None, None
 
@@ -63,6 +68,8 @@ def run(project, shots, steps, render_rootdir='', render_dirs=None,
 										render_dirs = render_dirs,
 										set_version_status = set_version_status,
 										set_task_status = set_task_status,
+										thumbnails_only = thumbnails_only,
+										skip_thumbnails = skip_thumbnails,
 										manifest = manifest)
 				found_versions.extend(result)
 			except scan.ExtractAovError as err:
@@ -78,28 +85,26 @@ def run(project, shots, steps, render_rootdir='', render_dirs=None,
 
 
 if __name__=='__main__':
+	if '-wing' in sys.argv:
+		qshot.wing()
 	x = os.path.dirname(__file__)
 	while os.path.basename(x) != 'qshot':
 		x = os.path.dirname(x)
 	startup = imp.load_module('startup', *imp.find_module('startup', [x]))
 	startup.startup()
 
+	import qshot # QShot must be imported AFTER running qshot.startup!
+	print(qshot)
 	import _qshot_bootstrap
 	from qshot import loggers
+
 	_SIMPLE_ARGS = _qshot_bootstrap.simple_argparse()
 	#_qshot_bootstrap.STDOUT_TO_LOGGING = True
 	_qshot_bootstrap.setup_logging(level=_SIMPLE_ARGS.get('loglevel', loggers.NOTICE),
 	                               add_socket_handler=True,
 	                               add_stdout_handler=True,
 	                               format_template='%(levelname)6s: %(funcName)s: %(message)s')
-
-	import qshot
-	if qshot.DEBUGMODE:
-		try:
-			import qshot.lib.debug as debug
-			debug.wing()
-		except:
-			pass
+	
 	from qshot import api
 	import qshot.apps.scan_versions.scan_versions as scan
 	reload(scan)
@@ -112,40 +117,6 @@ if __name__=='__main__':
 	print('-' * 100)
 
 	args = arseparse().parse_args()
-	if args.wing or qshot.DEBUGMODE:
-		qshot.wing()
 	run(**args.__dict__)
 
-##	"""
-##	rekorden 891
-##	elkompis 108
-##	supersilly_pilot 5
-##	likefintsomfor 2
-##	accellerator 12
-##	aukrust_preshow 21
-##	battlefield 5
-##	traktorbanen 172
-##	aukrustdoku 198
-##	2020_partnertrailer 124
-##	"""
-##	from qshot.sql.model import Version
-##	projects = 'kardemommeby heltsuper'.split(' ')
-##	projects = 'rekorden elkompis supersilly_pilot likefintsomfor accellerator aukrust_preshow battlefield traktorbanen aukrustdoku 2020_partnertrailer'.split(' ')
-##	versions = Version.find(Version.projectname.in_(projects),
-##							#Version.id.in_([197573]),
-##							Version._filetypes=='exr',
-##							#Version.tagstr!='exr ok',
-##							joinedload=['shot'],
-##							precommit=False)
-##	shots = {v.shot.id: v.shot for v in versions}
-##
-##	found_versions = []
-##	for shotname in sorted(shots):
-##		for step in ['render', 'preview']:
-##			try:
-##				result = scan_shot(versions[0].project, shots[shotname], step, metadata={})
-##				found_versions.extend(result)
-##			except Exception as err:
-##				print(repr(err))
-##	found_versions
-##	time.sleep(600)
+# -project heltsuper -steps render -shots q901.0_s001.0 -loglevel DEBUG -skip_thumbnails -set_task_status rev -set_version_status view -manifest "\\qfile02.qvisten.no\heltsuper\feature\output\render\q901.0\shots\q901.0_s001.0\\main-v054\_submitdata_2022-03-18_15.34.52.json" -render_dirs "//qfile02.qvisten.no/heltsuper/feature/output/render/q901.0/shots/q901.0_s001.0//main-v054"

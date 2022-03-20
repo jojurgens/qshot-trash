@@ -9,10 +9,9 @@ import qshot.thumbnail.config_thumbnail as thumb_config
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
-IMAGEMAGICK = env.getenv('IMAGEMAGICK_LOCAL')#, check_exists=True, errors='ignore')
-if not os.path.exists(IMAGEMAGICK):
-	IMAGEMAGICK = env.getenv('IMAGEMAGICK')
-IMAGEMAGICK = IMAGEMAGICK+'/'
+
+import _qshot_bootstrap
+IMAGEMAGICK = _qshot_bootstrap.locate_imagemagick() + '/'
 
 OIOTOOL = r'S:\pipeline\programfiles\openImageIO\lib64\oiiotool.exe'
 

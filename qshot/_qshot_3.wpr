@@ -4977,6 +4977,18 @@ proj.launch-config = {loc('../../../QSCRIPTS/studio/studio-master/scripts/git_up
         'roject',
         (u'C:\\qvisten_pipeline\\QSCRIPTS',
          '')),
+                      loc('../../../Users/Jo/Desktop/flask-sqlacodegen/sqlacodegen/main.py'): ('p'\
+        'roject',
+        (u'mysql://root:a@localhost:3306/pfx_dw',
+         '')),
+                      loc('../../../qscripts/qscripts-dev/qscripts/apps/arnold/assprobe/move_to_cloud.py'): ('p'\
+        'roject',
+        (u'219291',
+         '')),
+                      loc('../../../qscripts/qscripts-dev/qscripts/apps/arnold/assprobe/move_to_hq.py'): ('p'\
+        'roject',
+        (u'220806',
+         '')),
                       loc('../../GIGAPY-2017/STALKER/stalker_pyramid/setup.py'): ('p'\
         'roject',
         (u'install',
@@ -5069,23 +5081,10 @@ proj.launch-config = {loc('../../../QSCRIPTS/studio/studio-master/scripts/git_up
         'roject',
         (u' hakkebakke 1',
          '')),
-                      loc('../../../Users/Jo/Desktop/flask-sqlacodegen/sqlacodegen/main.py'): ('p'\
-        'roject',
-        (u'mysql://root:a@localhost:3306/pfx_dw',
-         '')),
-                      loc('../../../qshot/scripts/qshot_command.py'): ('proj'\
-        'ect',
+                      loc('../../scripts/qshot_command.py'): ('project',
         (u'update',
          '')),
-                      loc('file:S:/pipeline/qscripts/qscripts/qscripts-dev/qscripts/apps/arnold/assprobe/move_to_cloud.py'): ('p'\
-        'roject',
-        (u'219291',
-         '')),
-                      loc('file:S:/pipeline/qscripts/qscripts/qscripts-dev/qscripts/apps/arnold/assprobe/move_to_hq.py'): ('p'\
-        'roject',
-        (u'220806',
-         '')),
-                      loc('file:s:/pipeline/qscripts/studio/studio-dev/studio/environment/environment.py'): ('p'\
+                      loc('../../../studio/studio-dev/studio/environment/environment.py'): ('p'\
         'roject',
         (u'maya knutsen2   -qrender3 dev -file "N:\\knutsen2\\footage\\q058.0\\light\\q058.0_light.ma"',
          ''))}
