@@ -154,7 +154,7 @@ def ignore_hack(module):
     if any([x in modname for x in ('entities.version.model', 'sql.model', 'sql.base')]):
         return True
 
-    if any([fnmatch.fnmatch(modfile, x) for x in ('*qpublish*plugins*',)]):
+    if any([fnmatch.fnmatch(modfile, x) for x in ('*qpublish*plugins*','*python*site-packages*')]):
         ##print "    Ignore '%s'" % modfile
         return True
 
@@ -188,6 +188,13 @@ def refresh(logger=None):
     tm = time.time()
     refresher = Refresher(logger or None)
     refresher.refresh()
+
+    if 'qshot' in __file__:
+		# Some Qshot modules are imported by magic and then cached, so need
+		# to clear the cache as well
+		import qshot.core.support
+		qshot.core.support._MODULES.clear()
+
     print('Refreshed code in {:2f}'.format(time.time()-tm))
 
 #############################################################################

@@ -22,6 +22,9 @@ if os.getenv('ROLLBAR_PROJECT'):
 	ROLLBAR_PROJECT = os.getenv('ROLLBAR_PROJECT')
 elif 'maya' in sys.executable.lower():
 	ROLLBAR_PROJECT = 'qscripts'
+elif 'qshot' in __file__:
+	# Running the version of QDebug that ships with Qshot
+	ROLLBAR_PROJECT = os.getenv('ROLLBAR_PROJECT', 'qshot')
 else:
 	ROLLBAR_PROJECT = os.getenv('ROLLBAR_PROJECT', 'qdebug')
 

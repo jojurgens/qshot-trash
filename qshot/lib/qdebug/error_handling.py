@@ -1,5 +1,5 @@
 from __future__ import print_function, absolute_import
-__all__ = ['catch_errors', 'RAISE_HELL', 'raise_exception', 'print_error']
+__all__ = ['catch_errors', 'RAISE_HELL', 'raise_exception', 'print_error', 'DebugError']
 
 import sys
 import traceback
@@ -8,8 +8,6 @@ from . import config
 from . import helpers
 from . import reporter
 _log = logging.getLogger('qdebug')
-
-# import sys;sys.path.append(r'S:\pipeline\qscripts\qdebug\qdebug-dev');import qdebug.error_handling
 
 class DebugError(Exception):
 	pass
@@ -47,18 +45,11 @@ def catch_errors(func):
 				raise type(e), e, sys.exc_info()[2]
 
 			if config.PRINT_CAUGHT_EXCEPTIONS:
-				print('function %s raised an exception')
 				print_error('qdebug.catch_errors',
 							function_with_wrongness=func)
 			return
 		return res
 	return catch_errors_wrapper
-
-##def catch_errors2(report = config.REPORT_CAUGHT_EXCEPTIONS,
-##				  raise_exception = config.RAISE_CAUGHT_EXCEPTIONS,
-##				  echo = config.PRINT_CAUGHT_EXCEPTIONS):
-##	def decorator(function):
-##		def wrapper(*args, **kwargs):
 
 if config.REPORT_RAISED_HELL:
 	_raise_hell_reporter = None
@@ -91,18 +82,18 @@ def RAISE_HELL(message, force=False, exception_class=None, echo=False):
 
 def raise_exception(err):
 	"""
-	Re-raise an exception with the original message and traceback.
+    Re-raise an exception with the original message and traceback.
 
-	This is equivalent to ``raise type(err), err, sys.exc_info()[2]` `in Python 2.7: ::
+    This is equivalent to ``raise type(err), err, sys.exc_info()[2]``in Python 2.7: ::
 
-	    try:
-		    # Do something that creates an exception
-	        str('There is' + 1 + 'mistake here')
-	    except Exception ass err:
-		    # First handle the error
-			my_error_handling()
-			# Then re-raise the original exception
-			raise_exception(err)
+        try:
+            # Do something that creates an exception
+            str('There is' + 1 + 'mistake here')
+        except Exception ass err:
+            # First handle the error
+            my_error_handling()
+            # Then re-raise the original exception
+            raise_exception(err)
 	"""
 	raise type(err), err, sys.exc_info()[2]
 

@@ -24,22 +24,24 @@ def swallow_stdout():
 		import warnings
 		warnings.filterwarnings("ignore")
 
-def wing(ignore_errors=True):
+def wing(ignore_errors=True, quiet=True):
 	"""Connect to WingIDE's debugger."""
 	if os.getenv('WINGDB_ACTIVE'):
 		return
 	def do_IT(pth):
 		try:
-			print('Importing wingdbstub from %s' % pth)
 			sys.path.insert(0, pth)
 			import wingdbstub
 			print(wingdbstub)
 			wingdbstub.Ensure()
-			print('Connected to Wing IDE')
+			if not quiet:
+				print('Connected to Wing IDE')
 			sys.path.pop(0)
 		except Exception as err:
 			sys.path.pop(0)
-			print('Connecting to WingIDE failed:\n%s' % repr(err))
+			if not quiet:
+				print('Imported wingdbstub from %s' % pth)
+				print('Connecting to WingIDE failed:\n%s' % repr(err))
 			if ignore_errors:
 				return False
 			else:
@@ -198,21 +200,63 @@ def address(obj, address_only=True):
 	return "<%s @ %s>" % (obj.__class__.__name__,
 		                  hex(id(obj)).upper().replace('X', 'x'))
 
-def list_callable(filename, public_only=True, print_names=False, all_string=False):
+def resolve_pyc(filepath):
+	if sys.version_info.major > 2:
+		# Not tested
+		filepath = filepath.replace('\\', '/')\
+			               .replace('/__pycache__/', '')\
+			               .split('.cpython-3')[0]+'.py'
+	else:
+		filepath = filepath.replace('.pyc', '.py').replace('.PYC', '.PY')
+	return filepath
+
+def print_sys_argv(indent=10):
+	"""Formats sys.argvs so that each argument is on a new line"""
+	text = []
+	args = sys.argv[1:]
+
+	if len(args)>1:
+		y = 0
+		for x in args:
+			if y > len(args)-1:
+				break
+			elif y==len(args)-1:
+				this, next_ =  args[y], ''
+			else:
+				this, next_ =  args[y], args[y+1]
+				
+			if y!=len(args)-1 and next_.startswith('-'):
+				y += 1
+				text.append(this)
+			elif y==len(args)-1:
+				text.append(this)
+				break
+			else:
+				key, value = this, next_.strip()
+				if ' ' in value:
+					value = '"%s"' % value
+				text.append('%s %s' % ((key, value)))
+				y = y+2
+	prefix = '\n' + (' ' * indent)
+	print('python %s%s%s' % (sys.argv[0], prefix, prefix.join(text)))
+	
+	
+def list_callable(filepath, public_only=True, print_names=False, all_string=False):
 	"""http://stackoverflow.com/questions/139180/listing-all-functions-in-a-python-module"""
 	# print sorted([x[0] for x in list_callable(r'c:\qvisten_pipeline\qshot-dev\qshot\lib\debug.py')])
 
 	import ast
-	import sys
+	filepath = resolve_pyc(filepath)
+	
 	def top_level_functions(body):
 		return (f for f in body
 		        if isinstance(f, ast.FunctionDef) or isinstance(f, ast.ClassDef))
 
-	def parse_ast(filename):
-		with open(filename, "rt") as file:
-			return ast.parse(file.read(), filename=filename)
+	def parse_ast(filepath):
+		with open(filepath, "rt") as file:
+			return ast.parse(file.read(), filename=filepath)
 
-	tree = parse_ast(filename)
+	tree = parse_ast(filepath)
 	result = []
 	for func in top_level_functions(tree.body):
 		if public_only is False or not func.name.startswith('_'):
@@ -223,3 +267,11 @@ def list_callable(filename, public_only=True, print_names=False, all_string=Fals
 		else:
 			print(sorted([o[0] for o in result]))
 	return result
+	
+"""
+list_callable() can be quite useful for populating ``__all``, so that we 
+don't have to make sure that we remember to include all new none-private functions.
+See how much time we save here? Make sure you use that time for something valuable!
+"""
+import qsix
+__all__ = sorted([x[0] for x in list_callable(__file__)])

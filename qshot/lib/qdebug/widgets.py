@@ -2,7 +2,9 @@
 from __future__ import print_function, absolute_import
 import os, sys
 
-if 'maya' in sys.executable:
+from . import _IN_QSHOT
+
+if 'maya' in sys.executable.lower() and not _IN_QSHOT:
 	import qshot35 as qshot
 	import qshot35.icons2 as qicons
 	from qshot35.qt import QtGui, QtCore, Qt
