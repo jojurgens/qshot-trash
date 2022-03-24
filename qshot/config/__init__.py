@@ -11,9 +11,9 @@ from qshot.config._stupid_gui_config import look
 MAIL = ['qshotmail@gmail.com', 'Qvisten123']
 #MAIL = ['qshotmegamailreporterwoohoo@gmail.com', 'Qvisten123']
 
-_GDPR = ('jo.jurgens', 'raymond.kreppene',
-		 'arnfinn.moseng', 'fredrik.arntzen',
-		 'sylvia.clausen')
+_GDPR = ('jo.jurgens', 'raymond.kreppene', 'arnfinn.moseng', 'martin.aaberge',
+		 'fredrik.arntzen', 'sylvia.clausen', 'mia.skare', 'marte.brekken',
+		 'daniel.skovli')
 
 SYMLINK = 'C:/qvisten/'
 TAKES_IN_SHOTDIR = True
