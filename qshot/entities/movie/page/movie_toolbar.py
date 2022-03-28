@@ -14,10 +14,6 @@ class ToolBar(ToolBar):
 		butt.clicked.connect(lambda: self.signal_command2.emit('scan_movies'))
 		butt.setToolTip(qshot.ROOT + '/api/movie.py ' + self.config_page['projectname'])
 		self.addWidget(butt)
-##		butt = QtGui.QPushButton('Convert Quicktimes')
-##		butt.setIcon(qicons.shotgun.dlvr.getQIcon())
-##		butt.clcked.connect(self.convert_quicktimes)
-##		self.addWidget(butt)
 
 ##	def scan_movies(self, commandOnly=False):
 ##		from qshot import Path
@@ -25,19 +21,6 @@ class ToolBar(ToolBar):
 ##		if commandOnly:
 ##			return cmd
 ##		bat = Path().tempfile(suffix='.bat').write(cmd)
-##		print bat
-##		if qshot.USERNAME in ('jo','joju'):
-##			clipboard = QtGui.QApplication.clipboard()
-##			clipboard.setText(cmd)
-##		bat.startfile()
-##
-##	def convert_quicktimes(self, *x):
-##		from qshot import Path
-##		cmd = (r'C:\Python2x\python.exe '
-##		       r'c:\qvisten_pipeline\qshot_beta\qshot\apps\export_shots_to_mov\export_shots_to_mov_command.py %s')\
-##		       % self.config_page['projectname']
-##		bat = Path().tempfile(suffix='.bat').write(cmd)
-##		print cmd
 ##		print bat
 ##		if qshot.USERNAME in ('jo','joju'):
 ##			clipboard = QtGui.QApplication.clipboard()

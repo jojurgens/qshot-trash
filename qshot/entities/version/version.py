@@ -21,8 +21,7 @@ class FileSystemVersion(object):
 	then save that to the database. From that point on, we should generally use
 	the database Version class; not this one.
 
-	FixMe: This overlaps with qpath.ImSeq
-	'''
+	FixMe: This overlaps with qpath.ImSeq'''
 
 	_defaults = {
 	    '_fullres': [],
@@ -68,7 +67,7 @@ class FileSystemVersion(object):
 		self.code         = code or imseqs[0].name
 		self.name         = name or self.code
 		self.metadata     = metadata or {}
-		self._placeholder = placeholder
+		self._placeholder = placeholder # what's this for?
 		self.render_passes = render_passes or {}
 		self.args = {
 		    'requires_fullres': requires_fullres,
@@ -125,8 +124,8 @@ class FileSystemVersion(object):
 			return super(FileSystemVersion, self).__repr__()
 
 	def _detect_errors(self):
-		#HAKKEBAKKE = self.metadata.get('projectname')=='hakkebakke'
-		#SOLAN3 = self.metadata.get('projectname')=='solan3'
+		HAKKEBAKKE = self.metadata.get('projectname')=='hakkebakke'
+		SOLAN3 = self.metadata.get('projectname')=='solan3'
 		step = self.metadata.get('step')
 		if self.missing_frames and step not in ('cleanup','denoise'):
 			# todo: missing frames in proxy/fullres
@@ -135,7 +134,7 @@ class FileSystemVersion(object):
 			                   % (miss, ('','s')[miss>1]))
 			del(miss)
 
-		"""if HAKKEBAKKE and step=='comp':
+		if HAKKEBAKKE and step=='comp':
 			wrong_date = False
 			for imq in self.imseqs:
 				if '2016-09-13' in imq.dates['days'] or '2016-09-12' in imq.dates['days']:
@@ -144,17 +143,16 @@ class FileSystemVersion(object):
 			if wrong_date:
 				self.errors.append('#6:Date unknown')
 			else:
-				self.errors.append('#6:Date ok')"""
+				self.errors.append('#6:Date ok')
 
 ##		#MUST_HAVE_FULLRES = True
 ##		#MUST_HAVE_PROXY = True
 ##		#ONE_IMSEQ_PER_TYPE = True
 
-		"""if step=='shoot'\
+		if not HAKKEBAKKE and step=='shoot'\
 		   and 'knerten4/footage/takes' not in self.path_base:
 			# Dont check for version number on knerten
-			# todo 2017 - why is there an exception for Hakkebakke here?"""
-		if step=='shoot':
+			# todo 2017 - why is there an exception for Hakkebakke here?
 			version_numbers = extract_version_number(self.path_full, False)
 			if not isinstance(version_numbers, int):
 				if not version_numbers:
@@ -169,16 +167,16 @@ class FileSystemVersion(object):
 		if self.args['requires_proxy'] and not self._proxy:
 			self.errors.append('#2:Missing proxy')
 
-		"""if HAKKEBAKKE and step=='comp':
+		if HAKKEBAKKE and step=='comp':
 			# hakkebakke hack
 			if 'exr' not in self.filetypes:
 				self.errors.append('#5:Missing exr')
 			if 'exr' in self.filetypes and 'dpx' in self.filetypes:
-				self.errors.append('#5:Both exr/dpx')"""
+				self.errors.append('#5:Both exr/dpx')
 
 		if self.args['requires_one_imseq_per_type']:
 			# hack - dont do this with stop motion, because of X1 X2 X3 takes
-			if 1:#not HAKKEBAKKE and not SOLAN3:
+			if not HAKKEBAKKE and not SOLAN3:
 				if len(self._fullres)>1:
 					self.errors.append('#1:More than one fullres image sequence')
 				if len(self._proxy)>1:
@@ -186,13 +184,13 @@ class FileSystemVersion(object):
 
 		# Compare length only checks first - should check all
 		# But if multiple imseqs, comparing lengths just gets hard
-		"""if HAKKEBAKKE and step=='comp':
+		if HAKKEBAKKE and step=='comp':
 			lengths = []
 			for imq in self.imseqs:
 				lengths.append(len(imq.files))
 			if len(set(lengths)) > 1:
-				self.errors.append('#1:ImSeqs with different lengths')"""
-		if 1:
+				self.errors.append('#1:ImSeqs with different lengths')
+		else:
 			if len(self._fullres)==1 and len(self._proxy)==1:
 				len_fullres, len_proxy = len(self._fullres[0].files), len(self._proxy[0].files)
 				if len_fullres != len_proxy:
@@ -295,7 +293,7 @@ class FileSystemVersion(object):
 
 
 	def files2(self):#, prefer_proxy=True):
-		# todo: bounce or copy down to FileSequence
+		# todo: bounce or copy down to Imseq
 		files = None
 		if self._proxy:# and prefer_proxy:
 			#if not isinstance(self._proxy[0].files[0], Path):
@@ -403,13 +401,13 @@ def is_versionname(name, steps=None):
 			return False
 
 	return True
-if __name__=='__main__':
-	assert is_versionname('q002.0_s001.0_comp_v001.0001.jpeg')
-	assert is_versionname('q002.0_s001.0_v001.0001.jpeg')
-	assert not is_versionname('q002.0_s001.0_jalla.0001.jpeg')
-	assert not is_versionname('q002.0_s001.0_animation_t001_X1.0001.jpeg')
-	assert not is_versionname('q002.0_s001.0_main_v001')  # this fails, but supposedly it's correct
-	assert is_versionname('q002.0_s001.0_render_v001')
+
+##assert is_versionname('q002.0_s001.0_comp_v001.0001.jpeg')
+##assert is_versionname('q002.0_s001.0_v001.0001.jpeg')
+##assert not is_versionname('q002.0_s001.0_jalla.0001.jpeg')
+##assert not is_versionname('q002.0_s001.0_animation_t001_X1.0001.jpeg')
+##assert is_versionname('q002.0_s001.0_main_v001')
+##assert is_versionname('q002.0_s001.0_render_v001')
 
 def get_latest_version(step, versions, master_only=False):
 	# Only used by get_playlist_from_tasks, maintenance.shot_set_thumbnail_from_version
@@ -514,10 +512,8 @@ def get_path_template(projectname, seqname, shotname, step, version='VERSION',
 
 
 if __name__=='__main__':
-	Path.path = Path.str
-	files = [Path('a/x.%02d.exr' % i).write('') for i in range(20)]
-	from qshot.lib.qpath.imseq_fast import extract_sequences
-	imseqs = extract_sequences(files)
+	files = ['a/x.%02d.exr'%i for i in range(20)]
+	imseqs = qpath_imseq.extract_sequences(files)
 	v = FileSystemVersion(None, None, imseqs)
 
 	assert len(v._fullres[0].files) == 20

@@ -122,6 +122,9 @@ def execute_fm_query(querystr, commit=False, use_default_connection=True,
 		cursor = connection.cursor()
 		close = True
 
+	if querystr=='SELECT * FROM qa_employees_safe WHERE id=None':
+		raise Exception("User does not exist in Qore, or user's Filemaker id has not been set in Qshot")
+
 	try:
 		cursor.execute(querystr)
 	except:
@@ -129,7 +132,10 @@ def execute_fm_query(querystr, commit=False, use_default_connection=True,
 		connect_fm()
 		cursor = CURSOR
 		connection = CONNECTION
-		cursor.execute(querystr)
+		try:
+			cursor.execute(querystr)
+		except Exception as err:
+			raise Exception('Query error: `%s` - %s' % (querystr, repr(err)))
 	result = cursor.fetchall()
 
 	if not quiet:

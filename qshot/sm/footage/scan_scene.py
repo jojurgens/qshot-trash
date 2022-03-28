@@ -314,7 +314,7 @@ def _read_xml_data(xmlfile):
 def _create_version(project, shot, TAKE, takedata, exposure_dir, step='shoot'):
 	# todo: alway use hq for proxy - maybe have fullres, proxy, lowres or something?
 
-	import qshot.entities.version.scan_folders4 as scan
+	import qshot.sm.footage._deprecated.old_scan_folders as scan
 	args = dict(step = step,
 	            render_subdirs = exposure_dir,
 	            metadata       = None,

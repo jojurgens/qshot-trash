@@ -156,14 +156,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	def __commands(self): pass
 
 	def _command_delegator(self, what, args):
-		if what in (c.EXPORT_QUBE_MOV_SELECTED, c.EXPORT_QUBE_MOV_ALL):
-			if what == c.EXPORT_QUBE_MOV_ALL:
-				entities = self.ENTITY_LIST2
-			else:
-				entities = self.selectedEntities()
-			super(Page, self)._command_delegator('export_movies',
-												 {'entities': entities})
-		elif what=='rename_shots':
+		if what=='rename_shots':
 			import qshot.entities.shot.form_old.shitform_scratch as details_scratch
 			details_scratch.rename_shots(self)
 

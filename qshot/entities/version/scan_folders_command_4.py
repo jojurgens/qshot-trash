@@ -1,6 +1,8 @@
 # EVIL CODE. TO BE DEPRECATED
 from __future__ import print_function
 import sys, time
+from qshot.apps.scan_versions import scan_shot
+
 # ------------------------------------------------------------------------------
 # set sys.path
 if __name__=='__main__':
@@ -14,7 +16,7 @@ if __name__=='__main__':
 
 	import _qshot_bootstrap
 	#_qshot_bootstrap.STDOUT_TO_LOGGING = True
-	_qshot_bootstrap.setup_logging(level=20,
+	_qshot_bootstrap.setup_logging(level=10,
 	                               add_socket_handler=True,
 	                               add_stdout_handler=True,
 	                               format_template='%(levelname)6s: %(funcName)s: %(message)s')
@@ -30,14 +32,14 @@ if __name__=='__main__':
 	##	qshot.attach_rollbar(swallow_stdout=False)
 
 # ------------------------------------------------------------------------------
-import qshot.sql.model as m
-import qshot.entities.version.scan_folders4 as scan
-import qshot.thumbnail as thumbnail_party
+##import qshot.sql.model as m
+##import qshot.entities.version.scan_folders4 as scan
+##import qshot.thumbnail as thumbnail_party
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
-
+"""
 TM = time.time()
 DO_SCAN = True
 DO_THUMBNAILS = True
@@ -80,7 +82,7 @@ def main(projects, steps=None, shotnames=None,
 		#thumbnail_party.refresh_thumbnails('Version', found_versions)
 	print('.'*100)
 	LOG.important('FINISHED SCANNING IN %i SECONDS' % (time.time()-tm))
-
+"""
 
 if __name__=='__main__':
 	print('"' + '"'.join(sys.argv) + '"')
@@ -111,7 +113,6 @@ if __name__=='__main__':
 	else:
 		raise ValueError('No project specified')
 
-	projects = projects.split(',')
 	steps = steps and steps.split(',')
 	shotnames = shots.replace(' ','').split(',')
 	if shotnames == ['']:
@@ -119,8 +120,6 @@ if __name__=='__main__':
 
 	if metadata and len(shotnames)>1:
 		print('WARNING: Metadata shouldnt be passsed with multiple shots')
-	try:
-		main(projects, steps, shotnames, metadata=metadata)
-	except Exception as err:
-		qshot.report_exception()
-		raise type(err), err, sys.exc_info()[2]
+	for shot in shotnames:
+		for step in steps:
+			scan_shot(projects, shot, step, metadata=metadata)

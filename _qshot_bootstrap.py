@@ -499,6 +499,13 @@ def bootstrap_sqalchemy():
 		warnings.filterwarnings("ignore", message=annoying_warning)
 	return sqlalchemy
 
+def locate_imagemagick():
+	local_dir = 'C:/qvisten_pipeline/programfiles/graphics/ImageMagick-6.7.6-OpenEXR-1.6.1'
+	server_dir = 'S:/pipeline/programfiles/graphics/ImageMagick-6.7.6-OpenEXR-1.6.1'
+	if os.path.exists(local_dir):
+		return local_dir
+	else:
+		return server_dir
 
 
 ##if __name__=='__main__':

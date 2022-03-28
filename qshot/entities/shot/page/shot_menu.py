@@ -123,7 +123,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def setup_version_actions(self):
 		self.makeAction('Search for new versions',
-	                    self.scan_versions,
+	                    self.showScanVersionsDialog,
 	                    qicons.actions.search,
 		                enabled=qshot._LOCATION!='external')
 
@@ -169,10 +169,10 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def load_siblings(self, *x):
 		seqs = [s.sourcedata['seqname'] for s in self.selected]
 		self.signal_command.emit('jump_to', {'what': 'Shot', 'sequences': seqs})
-
-	def scan_versions(self):
-		import qshot.actions.run_script as run_script
-		run_script.scan_versions(self.selected)
+	def showScanVersionsDialog(self):
+		import qshot.apps.scan_versions.gui as gui
+		rows = self.selectedEntities()
+		gui.main(self.parentPage.widget, rows[0]['project'], rows)
 
 	@qshot.catch_errors
 	def setup_path_actions(self):

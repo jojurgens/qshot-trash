@@ -11,6 +11,7 @@ from qshot.lib.helpers import group_ranges, range_str
 import qshot.lib.timedate as timedate
 
 MINIMUM_LENGTH = 12
+LOG = loggers.getLogger(__name__)
 
 class FileSequence(object):
 	'''::
@@ -27,7 +28,6 @@ class FileSequence(object):
 	  # expand a path template to FileSequence object -- NOT IMPLEMENTED, but close
 	  imseq1 = FileSequence('/server/shot1.%02d.exr', 1, 100)
 	'''
-	_placeholder = False
 	def __init__(self, files, start=None, end=None):
 		from . import pathstr
 		if not files:
@@ -60,10 +60,11 @@ class FileSequence(object):
 		else:
 			path = ''.join([base, padding_str, ext])
 
-		self.files       = files
+		self.files      = files
 		self.name       = filename
 		self.filetype   = ext.lower()[1:]
-		self.path       = path
+		self.path       = Path(path)
+		self.parentdir  = self.path.parent
 		self.start      = start
 		self.end        = end
 		self.length     = end-start+1
@@ -108,10 +109,11 @@ class FileSequence(object):
 		import qshot.projectpaths.resolve_path as resolve_path
 		self.path_root, self.path_base = resolve_path.split_project(path_full)
 		self.path_full = resolve_path._normpath(path_full)
+		LOG.nag('Inited %s' % repr(self))
 
 	def __repr__(self):
 		try:
-			return "FileSequence('{path}', {start}, {end})".format(**self.__dict__)
+			return "<FileSequence {path} {start}-{end}>".format(**self.__dict__)
 		except UnicodeEncodeError:
 			print('FileSequence.__repr__ UnicodeEncodeError')
 
@@ -191,8 +193,6 @@ def padding(files, format=None, errors='strict'):
 	return lenght
 
 
-
-
 def extract_frameranges(files, start=None, end=None):
 	'''
 	Given a list of numbered files, or numbers, returns list of missing and
@@ -260,6 +260,7 @@ def extract_frameranges(files, start=None, end=None):
 	    'overshoot_ranges':     overshoot_frameranges,
 	    'overshoot_ranges_str': range_str(overshoot_frameranges),
 	}
+	#LOG.debug('Extracted frame ranges')
 	return result
 
 def extract_sequences(files,
@@ -276,6 +277,7 @@ def extract_sequences(files,
 
 	``files`` argument can be a list of files, or the output from ``scandir.walk``
 	'''
+	LOG.nag('Extracting file sequences from list of %i files' % len(files))
 
 	# Hack: Remove '+4+300' files created by ImageMagick
 	_remove_imagemagick_trash(files)
@@ -288,17 +290,23 @@ def extract_sequences(files,
 
 	# Only include files that are of type defined in FILETYPES_IMAGE
 	# These are defined in qpath and are currently:
-	# jpg jpeg png psd gif tif tiff tga dpx exr iff bmp dib cr2 nef dng jp2 jpx
+	# jpg jpeg png psd gif tif tiff tga dpx exr iff bmp dib cr2 nef dng jp2 jpx tx
 	#
 	# Could it be useful to only exclude filetypes, so that we don't miss out on
 	# file types we haven't thought of? And what about cache files?
 	# Exclude files would need to include...
 	# db rv nk; mov mp4 avi etc; .tmp and sooooo on
 	image_files = []
+	excluded = []
 	for f in files:
 		f = f.path if hasattr(f, 'path') else f
 		if any([f.lower().endswith(x.lower()) for x in FILETYPES_IMAGE]):
 			image_files.append(f)
+		else:
+			excluded.append(f)
+	if excluded:
+		excluded_types = ', '.join(sorted(set([os.path.splitext(f)[-1] for f in excluded])))
+		LOG.debug('Excluded %i files (%s)' % (len(excluded), excluded_types))
 
 	# Split all filepaths at framenumber, then organise them in a dict keyed by
 	# the path without frame number. For example:
@@ -316,57 +324,18 @@ def extract_sequences(files,
 			seqs[key].append(f)
 		seqs[key].append(f)
 
-	# Check length of each sequence of files and return those that meet the
-	# minimum_length requirement
+	# Check length of each sequence of files and return FileSequence
+	# instances for those that meet the minimum_length requirement
 	imseqs = []
 	for seq in seqs.values():
 		if len(seq) >= minimum_length:
 			imseq = FileSequence(seq)
 			imseqs.append(imseq)
 
+	LOG.debug('Extraced %i file sequences from list of %i files'
+			  % (len(imseqs), len(files)))
 	return sorted(imseqs, key=lambda x: x.path.lower())
 
-
-"""def _extract_path_root_base(filepath):
-	from . import pathstr
-	base, num, ext = pathstr.splitnum(filepath, '%')
-	path_full = ''.join([base, num, ext])
-
-	import qshot.projectpaths.resolve_path as resolve
-	path_root, path_base = resolve.split_project(path_full)
-	return {
-	    'path_root': path_root,
-	    'path_base': path_base,
-	    'path_full': resolve._normpath(path_full)
-	}"""
-"""
-def get_code_from_filepath(projectname, step, shotname, filepath, **kwargs):
-	filepath = Path(filepath)
-	code = filepath.splitnum()[0].stem
-
-	# arnold render
-	# todo: only beauty ha png, right? so make sure we're always using that
-	code = code.replace('-beauty','')
-
-	version_name = filepath.parent.stem
-	if shotname not in code:
-		code = shotname+'_'+code
-	if shotname in version_name:
-		version_name = version_name.replace(shotname, '')
-	if step not in code:
-		code += '_'+step
-	if step+'_' in version_name:
-		version_name = version_name.replace(step+'_', '')
-	if '_'+step in version_name:
-		version_name = version_name.replace('_'+step, '')
-	if version_name not in code:
-		code += '_'+version_name
-
-	code = code.replace('__','_')
-	print(code + ' ' +  filepath)
-
-	return code
-"""
 def _remove_imagemagick_trash(files):
 	for f in files:
 		if f.name.endswith('+4+300'):
@@ -374,13 +343,3 @@ def _remove_imagemagick_trash(files):
 				Path(f.path).remove()
 			except Exception as err:
 				print('Failed to remove '+f)
-
-
-if __name__=='__main__':
-	import doctest
-	try:
-		doctest.testmod(verbose=False, raise_on_error=True)
-		print('doctests passed')
-	except:
-		print('doctests failed')
-	_demo()

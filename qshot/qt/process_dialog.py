@@ -11,7 +11,13 @@ http://www.qtcentre.org/threads/23273-pyqt-4-readyReadStandardOutput-singal-only
 from __future__ import print_function
 
 import sys, time
-
+# Aborted attempt at getting nice line colors
+"""
+if sys.version_info.major == 2:
+    from cgi import escape
+elif sys.version_info.major == 3:
+    from html import escape
+"""
 if __name__ == '__main__':
 	if len(sys.argv) > 1:
 		print(sys.argv[1])
@@ -170,7 +176,7 @@ class ProcessWidget(QtGui.QWidget):
 		                           % (self._executable, ' '.join(command))), True)
 		self._addLine(self.output, '<font color=white><br>', True)
 
-# ------------------------------------------------------------------------------
+		# ---------------------------------------------------------------------
 		# DO IT!
 		# for example:
 		# C:\qvisten_pipeline\programfiles\video\ffmpeg\ffmpeg\bin\ffmpeg.exe
@@ -180,7 +186,7 @@ class ProcessWidget(QtGui.QWidget):
 		_LOG.debug('Start process: %s, %s' % (self._executable, command))
 		self.process.start(self._executable, command)
 		# DID IT
-# ------------------------------------------------------------------------------
+		# ---------------------------------------------------------------------
 
 	def handleOutput(self):
 		text = self.process.readAll()
@@ -217,6 +223,53 @@ class ProcessWidget(QtGui.QWidget):
 		# not the real one so we have to set it with setTextCursor() method
 		# https://stackoverflow.com/questions/46040253/pyqt5-scroll-to-qtextedits-cursor
 		widget.setTextCursor(cursor)
+
+	# Aborted attempt at getting nice line colors
+	"""def _addLine(self, widget, text, html=False):
+		print('-'*100)
+		print(text)
+		print('.'*100)
+		cursor = widget.textCursor()
+		cursor.movePosition(cursor.End)
+		if html:
+			cursor.insertHtml(text)
+		else:
+			if text.startswith('urllib3.connectionpool'):
+				return # RollBar
+			html = True
+			prefix = text.upper().strip().split(' ')[0].strip()
+
+			text2 = escape(text.rstrip())
+			text2 = text2.replace('  ', '&nbsp;&nbsp;')
+			text2 = text2.replace('\n', '<br>')
+			text2 = text2.replace('\r', '<br>')
+			if prefix.startswith('CRITICAL'):
+				if 'CLEAR_LOG' in text:
+					return
+				text3 = '<font color=red weight=bold>%s</font>' % text2
+			elif prefix.startswith('WARN'):
+				text3 = '<font color=red>%s</font>' % text2
+			elif prefix.startswith('NOTICE'):
+				text3 = '<font color=yellow>%s</font>' % text2
+			elif prefix.startswith('INFO'):
+				text3 = '<font color=lightgreen>%s</font>' % text2
+			elif prefix.startswith('DEBUG'):
+				text3 = '<font color=lightgrey>%s</font>' % text2
+			elif prefix.startswith('NAG'):
+				text3 = '<font color=grey>%s</font>' % text2
+			else:
+				html = False
+			if html:
+				cursor.insertHtml(text3 + '<br>**')
+			else:
+				cursor.insertText(text)
+
+		widget.ensureCursorVisible()
+
+		# The QTextEdit's textCursor() method returns a COPY of its cursor,
+		# not the real one so we have to set it with setTextCursor() method
+		# https://stackoverflow.com/questions/46040253/pyqt5-scroll-to-qtextedits-cursor
+		widget.setTextCursor(cursor)"""
 
 	def commandDone(self, exitCode):
 		_LOG.debug('Command finished')
@@ -319,6 +372,20 @@ def run(parent, commands, autoRun=True, autoClose=False,
 	return dialog, widget
 
 if __name__ == '__main__':
+	# Aborted attempt at getting nice line colors
+	"""loggers.addStdoutHandler(_LOG)
+	_LOG.setLevel(1)
+	_LOG.info(__file__)
+	_LOG.critical('CRITICAL')
+	_LOG.error('ERROR')
+	_LOG.warn('WARNY WARN')
+	_LOG.notice('NOTICE')
+	_LOG.info('INFO')
+	_LOG.debug('DEBUG')
+	_LOG.nag('NAG')
+	_LOG.nag2('NAG')"""
+
+
 	commands = [[__file__, 'hello %i' % i] for i in range(10)]
 	qapp = QtGui.QApplication([])
 	dialog, widget = run(None, commands,

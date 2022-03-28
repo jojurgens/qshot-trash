@@ -136,10 +136,10 @@ class Gui(qshot.core.Gui):
 			import qshot.entities.note.note_application as nt
 			self._notes = nt.NoteApplication(self)
 		return self._notes
-
+	"""
 	def _show_shabang_kaboohm(self, operation, args):
 		entities = args['entities']
-		import qshot.apps.footage.scan_footage as scan_footage
+		import qshot.apps.scan_versions.gui as gui
 
 		project = {'id':entities[0]['project']['id'],
 		           'code':entities[0]['project']['code'],
@@ -147,8 +147,8 @@ class Gui(qshot.core.Gui):
 		entities = [{'id':x['id'],
 		             'code':x['code']} for x in entities]
 
-		app = scan_footage.BatchGuiApp(self.app, self.window, project, # APP OK 2018-10-27
-		                                what = operation, shots = entities)
+		app = gui.BatchGuiApp(self.app, self.window, project, # APP OK 2018-10-27
+							  what = operation, shots = entities)
 		app.build_gui()
 		self.register_thing('BatchGuiApp', app)
 		app.window.show()
@@ -158,7 +158,7 @@ class Gui(qshot.core.Gui):
 
 	def export_movies(self, args):
 		return self._show_shabang_kaboohm('export_movie_dialog', args)
-
+	"""
 	def show_qload(self, parent, showSplashScreen=True, exec_=True):
 		if showSplashScreen:
 			from qshot.core.application import _show_splashscreen

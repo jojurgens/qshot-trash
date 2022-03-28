@@ -261,8 +261,9 @@ class PathStr(_base):
 		if kwargs:
 			self.__dict__.update(kwargs)
 
-		# We need this for compatibility wit scandir.DirEntry:
-		self.path = unicode(self)
+		# We need this for compatibility with scandir.DirEntry:
+		if not hasattr(self, 'path'):
+			self.path = unicode(self)
 
 	def __repr__(self):
 		return '%s(%r)' % (self.__class__.__name__, _base(self))

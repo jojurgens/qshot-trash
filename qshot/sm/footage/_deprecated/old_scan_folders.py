@@ -1,6 +1,5 @@
 # -*- coding: utf-8-*-
 # EVIL CODE. TO BE DEPRECATED
-
 """Creates versions in Qshot by scanning a folder structure, looking for image sequneces.
 This is fairly tied up to the Qvisten pipeline."""
 
@@ -18,7 +17,7 @@ from qshot import Path
 from qshot.sql.model import Version
 import qshot.api._base as api
 import qshot.entities.version.version as qversion
-import qshot.lib.qpath.imseq_fast as qpath_imseq
+import qshot.lib.qpath.file_sequence as file_sequence
 import qshot.sql.model as m
 import qshot.thumbnail
 
@@ -107,6 +106,21 @@ def extract_layer_name(projectname, step, shotname, path, versiondir):
 
 
 # -----------------------------------------------------------------------------
+"""
+Old system: ::
+
+   scan_shot > SearchShotFolder (SF) > SF.run()
+                                          SF.get_renderdir() > qversion.get_path_template() # returns render_dir
+                                          SF.get_renderdir() > SF.get_subdirs(render_dir) #
+                                          SF.run2() > find_versions_on_disk() |
+                                                                              |
+                                                <-----------------------------|
+            find_versions_on_disk(subdirs)
+                        get_subdir_files(subdir)
+                              scandir(subdir)
+						file_sequence.extract_sequences()
+						extract_filesystem_version() - returns qversion.FileSystemVersion
+"""
 
 class SearchShotFolder(object):
 	EMPTY_DIRS = EMPTY_DIRS
@@ -293,11 +307,11 @@ def	find_versions_on_disk(step,
 			continue
 
 		# extract image sequences from list of files
-		imseqs = qpath_imseq.extract_sequences(files,
-		                                       minimum_length = minimum_length,
-		                                       get_size = get_size,
-		                                       get_date = get_dates,
-		                                       exclude_filetypes = exclude_filetypes)
+		imseqs = file_sequence.extract_sequences(files,
+												 minimum_length = minimum_length,
+												 get_size = get_size,
+												 get_date = get_dates,
+												 exclude_filetypes = exclude_filetypes)
 
 		if not imseqs:
 			#PR INT('no imseqs found (%i files)'  % len(files)flush=)
@@ -369,6 +383,8 @@ def extract_filesystem_version(imseqs, step='',
 			# Qvisten specific - extract render passes based on file name
 			imseqsss = imseqs[:]
 			render_passes, beauty = extract_render_passes(imseqs)
+			if render_passes=='FUCK':
+				return False
 		else:
 			render_passes, beauty = None, None, imseqs
 
@@ -389,39 +405,61 @@ def extract_filesystem_version(imseqs, step='',
 def extract_render_passes(imseqs):
 	"""Extract passes (beauty, zdepth, etc) from a list of image sequence"""
 	render_passes, beauty = None, None
-	#2015-11-30 - extract passes no matter what? Here we're checking if a beauty exists first. Not sure
-	# temp fix for outline
-	if any(['beauty' in imq['name'] for imq in imseqs])\
-	   or any(['outline' in imq['name'] for imq in imseqs]):
-		render_passes = {}
-		beauty = []
+	beauty, main, aovs = [], [], {}
+	import re
 
-		for imq in imseqs:
-			chunks = imq['files'][0].name.split('.')
-			passname = chunks[-3].split('-')[-1]
-			if passname=='beauty':
+	for imq in imseqs: # imq = imseqs[0]
+		search = re.search("(?<=-v\d{3}\.)[\w-]+", imq.name)
+		if search:
+			group = search.group()
+			if group=='beauty':
 				beauty.append(imq)
 			else:
-				render_passes.setdefault(passname, [])
-				render_passes[passname].append(imq)
-
-	elif qshot.DEV:
-		# Let's see if we ever hit this
-		# Well, we finally did on N:\elias\footage\q061.0\shots\q061.0_s034.0\output_render\custom_normal-v002
-		# Folder contains q061.0_s034.0-custom_normal-v002.8501.exr - no beauty
-		render_passes = {}
-		beauty = []
-
-		for imq in imseqs:
-			chunks = imq['files'][0].name.split('.')
-			passname = chunks[-3].split('-')[-1]
-			if passname=='beauty':
-				beauty.append(imq)
+				aovs.setdefault(group, [])
+				aovs[group].append(imq)
+		else:
+			main.append(imq)
+	import qshot
+	qshot.wing()
+	if main and beauty:
+		qshot.RAISE_HELL('main and beauty')
+		if len(main)==2 and len(beauty)==1:
+			if (sorted([x.filetype for x in main]) == ['exr', 'jpg']
+				and main[0].frameranges['existing'] == main[1].frameranges['existing']):
+				return aovs, main
+			return 'FUCK', 'PISS'
+		elif len(main)==1 and len(beauty)==2:
+			if (sorted([x.filetype for x in beauty]) == ['exr', 'jpg']
+				and beauty[0].frameranges['existing'] == beauty[1].frameranges['existing']):
+				return aovs, beauty
+			return 'FUCK', 'SHIT'
+		elif len(main)==1 and len(beauty)==1:
+			if main[0].name == 'q009.0_s021.0-char_line02-v001':
+				return 'FUCK', 'CORRUPT'
+			if not len(main[0].files) == len(beauty[0].files):
+				return 'FUCK', 'YOU'
+			if not main[0].frameranges['existing']  == beauty[0].frameranges['existing']:
+				return 'FUCK', 'YOU'
+			if main[0].filetype=='exr' and beauty[0].filetype=='jpg':
+				qshot.RAISE_HELL("this_is_just_fucking_madness(main[0], beauty[0])")
+				return 'FUCK', 'SHIT'
+			elif main[0].filetype=='jpg' and beauty[0].filetype=='exr':
+				qshot.RAISE_HELL("this_is_just_fucking_madness(beauty[0], main[0], DO_IT=True)")
+				return 'FUCK', 'SHIT'
 			else:
-				render_passes.setdefault(passname, [])
-				render_passes[passname].append(imq)
-
-	return render_passes, beauty
+				return 'FUCK', 'SHIT'
+			return 'FUCK', 'DOUBLEFUCK'
+	elif main:
+		if sorted([x.filetype for x in main]) != ['exr', 'jpg']:
+			return 'FUCK', 'DAMNNIT'
+		elif len(main)==2:
+			return aovs, main
+		else:
+			qshot.RAISE_HELL('Now what the fuck...')
+	elif beauty:
+		if sorted([x.filetype for x in beauty]) != ['exr', 'jpg']:
+			return 'FUCK', 'Oh darn'
+	return aovs, beauty
 
 def _make_path_relative(projectdir, path_full):
 	path_root = projectdir

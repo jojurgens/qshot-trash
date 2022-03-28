@@ -213,6 +213,9 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 
 		# todo: head/tail (from version)
 		if e['entity_type']=='Shot':
+			# I'm, relatively certain that add_shot_2021 is used when playling
+			# cache_anim and blasts, while the older add_shot is used or renders,
+			# comp etc
 			version = e['version_latest']
 			if version=='deferred_load':
 				continue
@@ -267,6 +270,11 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 
 
 def _add_shot(playback_shots, entities, e, OPTIONS):
+	# I'm, relatively certain that add_shot_2021 is used when playling
+	# cache_anim and blasts, while the older add_shot is used or renders,
+	# comp etc
+	# ToDo: Merge this crap. Merge add_shot() and add_version()
+
 	import qshot
 	if OPTIONS.get('skip_omit') and e['status']=='omt':
 		# Skip shots whose status has been set to Omit
@@ -460,11 +468,12 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 	playback_shots[-1]
 
 def _add_version(playback_shots, version, OPTIONS):
+	# ToDo: Merge add_shot() and add_version()
 	source, audio, audio_offset_frames = None, None, 0
 	play_movie = False
 
 	if OPTIONS['format']=='fullres':
-		source = _SourcePath(version['path_fullres'], '_add_shot > fullres')
+		pass #source = _SourcePath(version['path_fullres'], '_add_shot > fullres')
 
 	elif version['path_movie'] and OPTIONS['prioritize_mov']:
 		# This is the same code as in _add_shot - we'll merge it once both are stable
@@ -513,7 +522,6 @@ def _add_version(playback_shots, version, OPTIONS):
 			audio = _AudioOffset(0, 'No fucking audio fuck fuck fuck')
 			audio_offset = _AudioOffset(0, 'No fucking audio offset fuck fuck fuck')
 		else:
-			source = _SourcePath(version['path_proxy'], '_add_shot > path_proxy')
 			audio = _AudioPath(version['audio'] or '', 'version-audio2')
 			audio_offset = _AudioOffset(version['audio_offset'] or 0, 'version-audio2')
 			cut_in, cut_out = (_FrameNumber(version['source_in'], 'version:source_in'),
