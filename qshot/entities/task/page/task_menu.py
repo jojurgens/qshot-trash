@@ -257,7 +257,8 @@ class TaskSummaryMenu(_TaskSummaryMenu_base,
 		#self._log.debug('')
 		self.parent_menu = self
 		self.DICT = self.__dict__
-		self.appx = APPX
+		if APPX:
+			self.appx = APPX
 		self.selected = parent.getSelected()
 		self.selectedItems = parent.getSelectedItems()
 		self.single = len(self.selected)==1

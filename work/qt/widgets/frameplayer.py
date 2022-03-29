@@ -389,16 +389,11 @@ if __name__=='__main__':
 	mainWidget.show()
 
 	playlist = []
-	for p in (
-	    r'N:\kutoppen\output\render\q012.0\shots\q012.0_s001.0\main-v005',
-	    #r'N:\kutoppen\output\render\q012.0\shots\q012.0_s002.0\main-v016',
-	    #r'N:\kutoppen\output\render\q012.0\shots\q012.0_s003.0\main-v003',
-
-	    ):
+	for p in (r"N:\2019_sabeltann\output\comp\q026.0\shots\q026.0_s031.0\v001",):
 		from qshot import Path
 		p = Path(p)
 		if p.exists():
-			frames = Path(p).files('*.png')
+			frames = Path(p).files('*.jpg')
 			frames = map(str, frames)
 			print len(frames)
 			#frames = map(lambda i: frames[i],filter(lambda i: i%2 == 0,range(len(frames))))

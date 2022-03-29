@@ -9,10 +9,9 @@ import qshot.thumbnail.config_thumbnail as thumb_config
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
-IMAGEMAGICK = env.getenv('IMAGEMAGICK_LOCAL')#, check_exists=True, errors='ignore')
-if not os.path.exists(IMAGEMAGICK):
-	IMAGEMAGICK = env.getenv('IMAGEMAGICK')
-IMAGEMAGICK = IMAGEMAGICK+'/'
+
+import _qshot_bootstrap
+IMAGEMAGICK = _qshot_bootstrap.locate_imagemagick() + '/'
 
 OIOTOOL = r'S:\pipeline\programfiles\openImageIO\lib64\oiiotool.exe'
 
@@ -43,7 +42,6 @@ class ImageInfo(object):
 			return wrapper
 		return decorator
 
-
 	def __init__(self, path):
 		self.path = path
 		self.width = self.height = self.deep = self.data = None
@@ -54,6 +52,10 @@ class ImageInfo(object):
 				self.pil()
 			else:
 				self.immagick()
+
+	def __repr__(self):
+		return '<%s %s %ix%i>' % (self.__class__.__name__,
+										 self.path, self.width. self.height)
 
 	@_timeit('oiiotool')
 	def oiiotool(self):

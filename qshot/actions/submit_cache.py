@@ -51,12 +51,6 @@ class Dialog(QtGui.QDialog):
 		self.ui.w_qcache_version.setEditable(True)
 		self.ui.w_qcache_version.lineEdit().textChanged.connect(self.getCommand)
 
-		if self._projectname=='rekorden': # dbconfig - Karijord request
-			self._checkBoxState['runup'] = True
-		if self._projectname=='rekorden': # dbconfig
-			# Karijord hack - isnt this the same as above?
-			self.ui.w_runup.setChecked(True)
-
 		for name in FLAGS:
 			if name=='assets':
 				self.ui.w_assets.textChanged.connect(self.getCommand)

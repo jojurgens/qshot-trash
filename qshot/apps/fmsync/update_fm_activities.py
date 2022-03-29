@@ -48,6 +48,8 @@ WHERE hr.sheet_employee_id = empl.id
 	if column=='comment':
 		statement.append(u"sheet_day_{0}_text='{1}'".format(entry['day'], value))
 	else:
+		if isinstance(value, basestring) and ',' in value:
+			value = value.replace(',', '.')
 		statement.append(u"sheet_day_{0}={1}".format(entry['day'], value))
 	#if len(entities)==1:
 	statement.append(u'WHERE id=%i' % entry['fm'])

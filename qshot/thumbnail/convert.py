@@ -155,6 +155,8 @@ def imagemagick_convert(source, dest, define='', resize=None, flagstring='',
 	at least on Linux.
 
 	'''
+	if not Path(IMAGEMAGICK).exists():
+		raise OSError('Canot find %s' % IMAGEMAGICK)
 	# todo: How to handle overwrite/existing file_
 	tm = time.time()
 	source = Path(source)

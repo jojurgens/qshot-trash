@@ -1,17 +1,22 @@
 # -*- coding: utf-8-*-
+PROJECTS = {
 
+
+}
 
 COLORS = {
 	'beta1':      ('lightblue', 'black'),
 	'debrief':    ('orange', 'black'),
 	'stabil':     ('lightgreen', 'black'),
-	'beta2':      ('pink', 'black'),
+	'beta2':      ('lightgrey', 'black'),
+	'Unknown1':   ('pink', 'black'),
 	'sende_data': ('purple', 'white'),
 	'prioritere': ('blue', 'white'),
 	'log':        ('green', 'white'),
 	'rapport':    ('brown', 'white'),
 	'sky':        ('fuchsia', 'white'),
-	'sporing':    ('teal', 'white')
+	'sporing':    ('teal', 'white'),
+	'Unknown2':   ('pink', 'black'),
 	}
 
 HOTKEYS = {
@@ -32,15 +37,18 @@ NAMES = [
 	['debrief'     , u'Debrief Beta 1'     , u'Debrief på BETA V1'                                       ],
 	['stabil'      , u'Stabil løsning'     , u'Utvikling av en mer stabil løsning'                       ],
 	['beta2'       , u'Beta 2'             , u'BETA V2 - Produksjon'                                     ],
-	['sende_data'  , u'Sende data'         , u'Standardisere sending av data til prosessering'  ],
+	['Unknown1'    , u'Unknown1'           , u'Unknown1'                                                 ],
+	['sende_data'  , u'Sende data'         , u'Standardisere sending av data til prosessering'           ],
 	['prioritere'  , u'Prioritering'       , u'Prioritere rekkefølgen på prosesserings oppgavene'        ],
 	['log'         , u'Logging'            , u'Overvåkning og logging'                                   ],
-	['rapport'     , u'Rapportering'        , u'Data rapportering/integrering'                            ],
+	['rapport'     , u'Rapportering'        , u'Data rapportering/integrering'                           ],
 	['sky'         , u'Skytjenester'       , u'Integrasjon mot sky tjenesteleverandører'                 ],
-	['sporing'     , u'Data-avhengigheter' , u'Sporing av data-avhengigheter'                            ]
+	['sporing'     , u'Data-avhengigheter' , u'Sporing av data-avhengigheter'                            ],
+	['Unknown2'    , u'Unknown2'           , u'Unknown2'                                                 ],
 ]
 
 NAMES_DICT = {x[0]: {'key': x[0], 'display': x[1], 'full': x[2]} for x in NAMES}
+
 
 REALTIME_TEXT = u"""<p>Et av de største tidstyvene for en filmproduksjon er en tiden fra en artist begynner å lage et bilde, til en regissør har mulighet til å kommentere på et ferdig bilde. </p>
   <p>Målet er at artisten skal kunne jobbe i sitt verktøy, enten det er fysisk eller virtuelt med en regissør og se på det kreative arbeidet i sanntid.
@@ -105,6 +113,8 @@ standard. Det er ønskelig at visnings teknologien er open-source.
 """
 
 TOOLTIPS = {
+	'Unknown1': 'Possibly include on Realtime',
+	'Unknown2': 'Possibly include on Batch',
 	'prototype2': u"""<h3>Prototype V2 (Aug-Okt 2020)</h3>
 <p>Vi skal nå teste med mer fysisk hardware som vi må kjøpe eller leie inn til
   prosjektet. Vi må teste utfallet med de sanntids motorene som kommer fra

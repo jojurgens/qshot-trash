@@ -788,7 +788,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		    'ERRLOG:noteBox_content': self.gui.f_content_edit.toPlainText()
 		}
 		if hasattr(self, '_CONTEXT'):
-			errlog.update = ({
+			errlog.update({
 				'ERRLOG:context': self._CONTEXT._ID,
 				'ERRLOG:context.entity': qshot._entity_hash(self._CONTEXT.entity)
 				})

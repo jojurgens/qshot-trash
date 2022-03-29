@@ -247,9 +247,10 @@ class ProjectDelegate(qgrid_delegates.BaseDelegate):
 	def __init__(self, *args, **kwargs):
 		super(ProjectDelegate, self).__init__(*args, **kwargs)
 		self._colors = {
-			'batch':     QtGui.QBrush(QtGui.QColor(80, 104, 166)),
-			'realtime':  QtGui.QBrush(QtGui.QColor(159, 79, 79)),
-			'fontColor': QtGui.QColor('white'),
+			'batch':     (QtGui.QBrush(QtGui.QColor('lightblue')),  QtGui.QColor('black')),
+			'realtime':  (QtGui.QBrush(QtGui.QColor('lightgreen')), QtGui.QColor('black')),
+			'BASJ?':     (QtGui.QBrush(QtGui.QColor('blue')),  QtGui.QColor('white')),
+			'REALLY?':   (QtGui.QBrush(QtGui.QColor('green')), QtGui.QColor('white')),
 		}
 	def getColors2019(self, painter, option, index,  columnConfig,
 	                           itemX, colConfigX, rowDataX, cellDataX):
@@ -257,9 +258,8 @@ class ProjectDelegate(qgrid_delegates.BaseDelegate):
 		fontColor, backgroundColor = super(ProjectDelegate, self)\
 			.getColors2019(painter, option, index, colConfigX)
 
-		fontColor = self._colors['fontColor']
 		if value:
-			backgroundColor = self._colors[value]
+			backgroundColor, fontColor = self._colors[value]
 		return fontColor, backgroundColor
 
 
@@ -287,7 +287,9 @@ def activityMenuFactory(view):
 def projectMenuFactory(view):
 	values = []
 	for name, color in [('batch', 'lightblue'),
-						('realtime', 'lightgreen')]:
+						('realtime', 'lightgreen'),
+						('BASJ?', 'blue'),
+						('REALLY?', 'green')]:
 		pixmap = QtGui.QPixmap(12, 12)
 		pixmap.fill(QtGui.QColor(color))
 		icon = QtGui.QIcon()
@@ -307,11 +309,10 @@ def projectMenuFactory(view):
 
 def skattehoursMenuFactory(view):
 	values = []
-	for i in range(1, 11)[::-1]:
-		v = i * 10
+	for i in (100,90,80,75,70,60,50,40,30,25,20,10):
 		values.append({
-			'value': v,
-			'display': '%i %%' % v
+			'value': i,
+			'display': '%i %%' % i
 		})
 	class Bababababa(value_widgets.CellValueMenu):
 		# fix later - CellValueMenu should take selected cell as argument, and callable as value
@@ -333,55 +334,3 @@ def skattehoursMenuFactory(view):
 					  showAddAction = False,
 					  data = values)
 	return menu
-
-
-##from qshot import api
-##class ProjectColumn(qgrid_columns.Column):
-##	# based on TaskProjectColumn
-##	_projectIcons = {}
-##	_projectIcons_notScaled = {}
-##	_iconScale = 14
-##	_iconScaleBig = 18
-##
-##	def __init__(self, *args, **kwargs):
-##		self._defaults = {
-##			'datatype': '  str',
-##			'name':        'projectname',
-##			'nicename':    'Project',
-##			'copyable':    True,
-##			'cellDelegateClass': icon_columns.IconTextDelegate_scaleIcon
-##		}
-##		super(ProjectColumn, self).__init__(*args, **kwargs)
-##
-##	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
-##		projectname = rowDataX['projectname']
-##		if rowDataX['project_id']:
-##			if projectname not in self._projectIcons:
-##				if projectname:
-##					icon = api.project.get_project_icon({'code': projectname,
-##														 'id': rowDataX['project_id']})
-##				else:
-##					icon = None
-##					projectname = ''
-##
-##				if icon:
-##					icon = icon.QPixmap
-##					self._projectIcons_notScaled[projectname] \
-##						= icon.scaled(self._iconScaleBig, self._iconScaleBig,
-##									  Qt.IgnoreAspectRatio,Qt.SmoothTransformation)
-##
-##					self._projectIcons[projectname] \
-##						= icon.scaled(self._iconScale, self._iconScale,
-##									  Qt.IgnoreAspectRatio,Qt.SmoothTransformation)
-##				else:
-##					self._projectIcons[projectname] = None
-##					self._projectIcons_notScaled[projectname] = None
-##
-##		entry = {'value':   projectname,
-##				 'display': projectname.capitalize().replace('_',' '),
-##				 'group':   projectname,
-##				 'sort':    projectname,
-##				 'pixmap':  self._projectIcons.get(projectname),
-##				 'pixmap_big':  self._projectIcons_notScaled.get(projectname),
-##				 'hello':   'e0ejf0e'}
-##		return entry

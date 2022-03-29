@@ -71,7 +71,7 @@ from qshot import odict
 from qshot.lib.qpath import Path2 as Path
 from qshot.config import drives, SYMLINK, TAKES_IN_SHOTDIR
 
-SLATE_DIR = r'//qfile01.qvisten.no/storage/kardemommeby/feature/output/shoot'
+SLATE_DIR = r'N:/kardemommeby/feature/output/shoot'
 
 
 FULLRES_FORMAT = 'cr2' # nef, tif etc

@@ -19,6 +19,10 @@ if 0:
 
 
 def add_shot_2021(shot, version, options):
+	# I'm, relatively certain that add_shot_2021 is used when playling
+	# cache_anim and blasts, while the older add_shot is used or renders,
+	# comp etc
+	# ToDo: Merge this crap. Merge add_shot() and add_version()
 	if options.get('skip_omit') and shot['status']=='omt':
 		# Skip shots whose status has been set to Omit
 		return

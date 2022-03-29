@@ -1,8 +1,7 @@
 from __future__ import print_function
 
 from qshot import api, Path
-from qshot.lib.qpath.fastwalk import fastwalk
-from qshot.lib.qpath.imseq_fast import extract_sequences
+from qshot.lib.qpath.file_sequence import extract_sequences
 from qshot.lib.qpath._scandir.scandir import scandir
 from datetime import datetime, timedelta
 fromtimestamp = datetime.fromtimestamp

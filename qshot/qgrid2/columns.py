@@ -115,8 +115,9 @@ class ColumnConfig(object):
 			check_dupes[c['code']].append(c)
 		for c in check_dupes.values():
 			if len(c)>1:
-				print(c)
-				qshot.RAISE_HELL('Duplicate entries for column %s' % c[0]['code'])
+				msg = 'Duplicate entries for column %s' % c[0]['code']
+				print(msg)
+				qshot.RAISE_HELL(msg)
 
 		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
 		self.setColumnColors()
@@ -487,7 +488,7 @@ class Column(DictMixin):
 	    'editable': False,         # bool       False      Make column editable.
 	    'copyText': True,          # bool       False      Show readOnly editor on none-editable columns.
 	    'grouping': True,          # bool       True       Grouping enabled for this column.
-	    'columnGroup': None,       #
+	    'columnGroup': None,       #                       Put in submenu in column/groupiong menus
 	    'hidden': False,           # bool       False      Column is hidden by default.
 	    'private': False,          # bool       False      Column is invisible.
 	    'width': 50,               # int        50         Width of column.
@@ -515,25 +516,30 @@ class Column(DictMixin):
 
 	    'isGroupingRow': False,    # bool       False      Internal use only.
 	    'cellContextMenu': None,   # class                 Class to use for context menu.
+	    'cellContextMenuArgs': None, # dict                Args that will be passed to context menu.
 	    'draggable': False,        # bool       False      Allow dragging row when grabbing this column. Dragging must be enabled on the view
+	    'fontConfig': {},          # dict                  qfont, bold
+	    'setters': {},             # dict                  Only used once?
+	    'showMenuOnDoubleClick': False, # bool  False      Show context menu when dovle clicking cell
 
-	    'fontConfig': {},
-	    'setters': {},
-	    'showMenuOnDoubleClick': False,
-
-	    'colorOverrides2019': None, # not in use
-	    'auditing': None, # put in auditing columnGroup. Why do we need an arg for this?
-	    'groupHack': None, # dont remember
-	    'hideZero': False,
-	    'step': None, # task columns only
-	    'offsetLeft': None, # hardly used
-	    'offsetTop': None,  # hardly used
-	    'grouping': True,
-	    'cellDelegateArgs': None,
-	    'isFileName': False, # PathCell only - but might wanna use it
-	    'cellProgressBar': False,
-	    'includeInExport': True # include columns when exporting to Excel
+	    'colorOverrides2019': None, # dict                 not in use?
+	    'auditing': None,           # bool?     False?     Put in auditing columnGroup. Why do we need an arg for this?
+	    'groupHack': None,          # ?                    Don't remember. Probably not in use
+	    'hideZero': False,          # bool      False      Don't display 0 in int and float columns
+	    'step': None,               # ?                    Task columns only. Not sure if we need it
+	    'offsetLeft': None,         # int                  Delegate offset value. Hardly used
+	    'offsetTop': None,          # int                  Delegate offset value. Hardly used
+	    'grouping': True,           # bool      True       Enable grouping
+	    'cellDelegateArgs': None,   # bool                 Additional args passed to custom delegates
+	    'isFileName': False,        # bool      False      PathCell only - but might wanna use it
+	    'cellProgressBar': False,   # bool      False      Seq status colums. Not sure if this is used
+	    'includeInExport': True,    # bool      True       Include columns when exporting to Excel
+		'customColumnSchema': None, # dict
 	}
+	# Undocumented:
+	# cellContextMenu_args customColumn dataGetter dataSetter delegate forceVisible
+	# showMenuOnSingleClick showTooltip toolTipSetter2019 tooltip validateColumn
+	# visible yet_another_color_config
 
 	_emptyPlaceholder = {
 			'value': '',

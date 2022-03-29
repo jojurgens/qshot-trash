@@ -23,9 +23,9 @@ class Model(sgr.Model):
 		return  Qt.ItemIsEditable | Qt.ItemIsEnabled | Qt.ItemIsSelectable | Qt.TextAlignmentRole
 
 def qshot_versions():
-	from qshot.sql.helpers import execute
+	from qshot.api import execute_query
 	tm = time.time()
-	shotdata = execute("""
+	shotdata = execute_query("""
 SELECT Shot.code AS Name, Sequence.code AS seqname, Sequence.title as seqtitle,
        Shot.cut_duration AS LENGTH, COUNT(Version.id) AS Versions
 FROM Shot
@@ -68,8 +68,8 @@ class View(sgr.View):
 if __name__=='__main__':
 	import time
 	qapp = QtGui.QApplication([])
-	#view5 = qshot_versions()
-	#view5.show()
+	view5 = qshot_versions()
+	view5.show()
 
 
 	qapp.exec_()

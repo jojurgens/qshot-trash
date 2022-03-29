@@ -93,7 +93,12 @@ def text_search(self, entity_type, text, hacky_args=None):
 			wildcard_text = wildcard_text.replace('*','%')
 			if not wildcard_text.endswith('%'):
 				wildcard_text += '%'
-			q = q.filter(m.TABLES[entity_type].code.like(wildcard_text+'%'))
+			if entity_type=='Version':
+				q = q.filter(m.or_(
+					m.Version.code.like(wildcard_text),
+					m.Version.path_base.like('%'+text+'%')))
+			else:
+				q = q.filter(m.TABLES[entity_type].code.like(wildcard_text+'%'))
 			return q
 
 	q = self.query
