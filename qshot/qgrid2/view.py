@@ -279,7 +279,7 @@ class _DragDropMixin(QtCore.QObject):
 			indexes = [indexAt]
 			slected = [itemAt.sourceData] # Gallery fail 2021-09-07
 		else:
-			indexes = self.getSelected()
+			indexes = self._getTooMuchSelectionData()
 			slected = [x.sourcedata for x in indexes]
 
 		if not slected:
@@ -1014,7 +1014,7 @@ class _ViewBase(_DragDropMixin):
 		"""
 		# Todo: I don't think signal_afterGridSelectionChanged__view is emitted after CLEARING
 		# selection, whereas signal_gridSelectionChanged__view is
-		selected = self.getSelected()
+		selected = self._getTooMuchSelectionData()
 		rowdata = [x['sourcedata'] for x in selected]
 		if _qgrid_config.CRASHY.emitLessSelectionData:
 			args = {
@@ -1115,7 +1115,7 @@ class _ViewBase(_DragDropMixin):
 	# Sep 2017: qshot.QGRID_SELECTIONCHANGED_DRASTIC_REFACTOR was added in May 2017;
 	# removed old code and made this the new default
 
-	def getSelected(self):
+	def getSelected(self, secret=''):
 		# TODO: ? Get selected column number. This remains the same when columns
 		#         are reordered. Maybe it's SelectionModel, dunno
 		# TODO: ? The last selection is returned when in fact nothing is selected
@@ -1175,6 +1175,7 @@ class _ViewBase(_DragDropMixin):
 		if time.time()-TM > 0.2:
 			print('Get selection %s' % (time.time()-TM))
 		return rows
+	_getTooMuchSelectionData = lambda slf: slf.getSelected('sljdowdiwjidjwijd')
 
 	def getSelectedIndexes(self, caller=''): # rename
 		if LOGLEVELS['View.getSelectedIndexes']:
@@ -1198,7 +1199,7 @@ class _ViewBase(_DragDropMixin):
 			# what's the point passing the position anyway
 			globalPosition = self.viewport().mapToGlobal(position)
 
-		selected = self.getSelected()
+		selected = self._getTooMuchSelectionData()
 		if not selected:
 			# Show default qgrid menu when nothing is selected
 			try:
@@ -1227,17 +1228,24 @@ class _ViewBase(_DragDropMixin):
 			menu = self._setupViewContextMenu(self, '')
 
 		elif first.kolumnConfig.cellContextMenu and not controlKeyDown:
+			menuClass = first.kolumnConfig.cellContextMenu
 			# Clicked column has a custom contextmenu. This is set in the column config
-			# ToDo: This shouldnt take app as argument
-			""" # Refactor ugliness @#  (tm)  # - - - - - - -  */ * / * */  *+ -q11 """
-			if qshot.DEV2022:
-				# Refactor ugliness - getting rid of app argument to menus
-				menu = first.kolumnConfig.cellContextMenu(self)
+			if getattr(menuClass, 'REFACTOR_MENUS_2022', False):
+				kwargs = first.kolumnConfig.cellContextMenuArgs or {}
+				menu = menuClass(self, first.kolumnConfig,
+								 [x.sourcedata for x in selected],
+								 **kwargs)
 			else:
-				try:
-					menu = first.kolumnConfig.cellContextMenu(self)
-				except:
-					menu = first.kolumnConfig.cellContextMenu(self, self.getAppHack())
+				# ToDo: This shouldnt take app as argument
+				""" # Refactor ugliness @#  (tm)  # - - - - - - -  */ * / * */  *+ -q11 """
+				if qshot.DEV2022:
+					# Refactor ugliness - getting rid of app argument to menus
+					menu = menuClass(self)
+				else:
+					try:
+						menu = menuClass(self)
+					except:
+						menu = menuClass(self, self.getAppHack())
 
 		elif self._classes.get(c.QGRID_MENU):
 			# Entity type has custom menu class. Note that this is overridden by
@@ -1252,6 +1260,8 @@ class _ViewBase(_DragDropMixin):
 			if hasattr(menu, 'signal_command'):
 				menu.signal_command.connect(
 					lambda *x: self.signal_command_view.emit(*x))
+			else:
+				qshot.RAISE_HELL('No signal_command')
 
 		menu.exec_(globalPosition)
 

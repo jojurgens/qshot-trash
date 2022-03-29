@@ -1,7 +1,7 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function
 __all__ = ['ColumnSchemaError', 'ColumnSchemaCache',
-           'get_custom_column_schema', 'set_custom_column', 'fetch_custom_columns']
+           'get_schema', 'fetch_custom_columns']
 
 # 38601 36832 36830 36828
 import time
@@ -43,7 +43,10 @@ class ColumnSchemaCache(object):
 				sch['project'] = project
 				sch['entity_type'] = 'ColumnSchema'
 				# Cast `default_value` to correct type (always stored as string in db)
-				_convert_datatype(sch['datatype'], sch, key='default_value')
+				if sch['datatype'] in ('date', 'datetime'):
+					sch['default_value'] = None
+				else:
+					_convert_datatype(sch['datatype'], sch, key='default_value')
 
 			# Cast to cache.CachedEntity
 			schemas = map(cache.CachedEntity, schemas)
@@ -78,63 +81,76 @@ class ColumnSchemaCache(object):
 		cls._schemas_by_project.clear()
 
 
-def get_schema(link_type, project, code, datatype='', name='',
-               default_value=None, default_visible=True, gui_visible=True,
-               create_missing=False, commit=COMMIT, **args):
-	from . import cache
-	project = cache.ProjectCache.get(project)
+def get_schema(project, link_type, code, datatype='', label='',
+               default_value=None, default_visible=False, gui_visible=True,
+               create_missing=False, commit=COMMIT, sqla_record=False, **args):
+	from . import cache, resolve
+
+	project = cache.ProjectCache.get(project) # sometimes redundant when passing project record
 
 	code = get_column_name(link_type, project, code)
 
-	schema_cache = ColumnSchemaCache.get(link_type, project, return_dict=True)
-	if code not in schema_cache:
+	schema = ColumnSchemaCache.get(link_type, project, code, return_dict=False)
+	if not schema:
 		# Try once more, but refresh cache first - in case schema has just been created
-		schema_cache = ColumnSchemaCache.get(link_type, project,
-		                                             refresh=True, return_dict=True)
-	schema = schema_cache.get(code)
+		schema = ColumnSchemaCache.get(link_type, project, code,
+		                               refresh=True, return_dict=False)
+	#schema = schema_cache.get(code)
 	#schema = ColumnSchema.find(ColumnSchema.code==code, precommit=False)
 
 	#if len(schema) > 1:
 	#	raise qshot.exc.FindOneError('Found more than one ColumnSchema named '+code)
-	if not schema and not create_missing:
-		raise ColumnSchemaError("No ColumnSchema named '%s' exists" % code)
-	elif not schema:
+	if schema and sqla_record:
+		schema = resolve('ColumnSchema', schema)
+	if not schema:
+		if not datatype:
+			raise qshot.exc.ArgumentError('datatype not specified')
+		if not create_missing:
+			raise ColumnSchemaError("No ColumnSchema named '%s' exists" % code)
 		if not fnmatch(code, '%s/%s/*' % (project.code, link_type)):
 			if '/' in code or project.code.lower() in code or link_type in code:
 				raise ColumnSchemaError('Incorrect ColumnSchema name')
 			code = '%s/%s/%s' % (project.code.lower(), link_type, code.lower())
 
-		if not name:
-			name = code.split('/')[-1]
-		if not datatype:
-			raise qshot.exc.ArgumentError('datatype not specified')
 
 		args.update({
 		    'project':        resolve_one('Project', project),
 		    'link_type':      link_type,
 		    'code':           code,
-		    'name':           name,
+		    'name':           label or code.split('/')[-1],
 		    'datatype':       datatype,
 		    'default_value':  default_value,
 		    'gui_visible':    gui_visible,
 		    'default_visible':default_visible,
 		})
+		unknown_columns = []
+		for col in args.keys():
+			if col not in ColumnSchema.columns():
+				unknown_columns.append(col)
+		if unknown_columns:
+			raise qshot.exc.SchemaError(
+			    'Unknown column%s: %s' % ('s' if len(unknown_columns)>1 else '',
+			                              ', '.join(unknown_columns)))
 
 		schema = ColumnSchema(**args)
+
 		if commit:
 			schema.add_to_session(True)
 		ColumnSchemaCache.clear()
-
 	return schema
 
-def get_column_name(link_type, project, code):
-	if not fnmatch(code, '%s/%s/*' % (project.code, link_type)):
-		if '/' in code or project.code.lower() in code or link_type in code:
+def get_column_name(link_type, projectname, code):
+	if not isinstance(projectname, basestring):
+		projectname = projectname['code']
+	if not fnmatch(code, '%s/%s/*' % (projectname, link_type)):
+		if '/' in code or projectname.lower() in code or link_type in code:
 			raise qshot.exc.SchemaError('Incorrect ColumnSchema name')
-		code = '%s/%s/%s' % (project.code.lower(), link_type, code.lower())
+		code = '%s/%s/%s' % (projectname.lower(), link_type, code.lower())
 	return code
 
-def set_data(entity, schema, value, add_to_session=True, commit=COMMIT):
+_set_custom_column_value = lambda *x, **xx: set_value(*x, **xx) # internal use only, to make locating usages easier
+
+def set_value(entity, schema, value, add_to_session=True, commit=COMMIT, resolved=False):
 	"""
 	``entity`` - a resolvable entity, hash or database id
 
@@ -147,30 +163,49 @@ def set_data(entity, schema, value, add_to_session=True, commit=COMMIT):
 	"""
 	# todo: preserve db connection
 	# Removed resolving schemas based on their names - sha1: 8bd6111f5cd8a92674e3a126f1fdcb73b6e8e032
-	entity = resolve_one(entity['entity_type'], entity)
+	if not resolved:
+		entity = resolve_one(entity['entity_type'], entity)
 
 	# Look for existing custom column entry on entity and use that - or create new one
-	propts = [x for x in entity[c.CUSTOM_COLUMNS] if x.code==schema.code]
-	if len(propts) > 1:
+	custcols = [x for x in entity[c.CUSTOM_COLUMNS] if x.code==schema.code]
+	if len(custcols) > 1:
 		raise qshot.exc.FindOneError("Found more than one CustomColumn named '%s' on entity '%s'"
 		                             % (schema.code, entity.code))
-	elif propts:
-		# Use existing property
-		propt = propts[0]
-		propt.value = value
+	elif custcols:
+		# Use existing
+		custcol = custcols[0]
 	else:
-		# Create new property
+		# Create new
+		if not resolved:
+			schema = resolve_one('ColumnSchema', schema)
 		args = {
-		    'schema': resolve_one('ColumnSchema', schema),
+		    'schema': schema,
 		    'project': entity.project,
-		    'value': value,
+		    'value': None,
 		    entity.entity_type.lower(): entity
 		}
-		propt = CustomColumn(**args)
-		if add_to_session or commit:
-			propt.add_to_session(commit)
+		custcol = CustomColumn(**args)
+		if add_to_session:
+			custcol.add_to_session()
 
-	return propt
+	# Set the value
+	if schema.datatype in ('int', 'float'):
+		if value is not None:
+			assert isinstance(value, (int, long, float)), TypeError('Expected int, long, float')
+		custcol.number_value = value
+	elif schema.datatype in ('date', 'datetime'):
+		if value:
+			custcol.value = value.strftime('%Y-%m-%d' if schema.datatype=='date'
+			                               else '%Y-%m-%d %H.%M.%S')
+		custcol.date_value = value
+	else:
+		custcol.value = value
+
+	if commit:
+		custcol.commit()
+	return custcol
+##def _add_extra_columns(datatype, value):
+##	if datatype in ('float', 'int')
 
 def fetch(entitylist, inject=True):
 	from .find import _fnd
@@ -183,7 +218,7 @@ def fetch(entitylist, inject=True):
 	tm = time.time()
 	pk = enttype.lower()+'_id'
 	coldata = _fnd('CustomColumn',
-				   columns=['code', 'value', 'id', pk],
+				   columns=['code', 'value', 'date_value', 'id', pk],
 				   fancyfilters=[[pk, 'is', [x['id'] for x in entitylist]]],
 				   query_name = 'q::fetchCustomColumns')
 	coldata.execute()
@@ -236,20 +271,19 @@ def fetch(entitylist, inject=True):
 		# corresponding `foo` CustomColumn record - OR we set it to 'bar' on
 		# any shot that has no CustomColumn entry for `foo`.
 		#
-		#    {'_properties': {u'lens': {'_original_value': u'Cooke S4/i 32mm',
-		#                               'code': u'knerten5/Shot/lens',
-		#                               'entity_type': 'CustomColumn',
-		#                               'id': 18139L,
-		#                               'schema': <CachedEntity (ColumnSchema/knerten5/Shot/lens/403) at 0x17070d48>,
-		#                               'shot_id': 41613L,
-		#                               'value': u'Cooke S4/i 32mm'}},
+		#    {'_custom_columns': {u'lens': {'_original_value': u'Cooke S4/i 32mm',
+		#                                   'code': u'knerten5/Shot/lens',
+		#                                   'entity_type': 'CustomColumn',
+		#                                   'id': 18139L,
+		#                                   'schema': <CachedEntity (ColumnSchema/knerten5/Shot/lens/403) at 0x17070d48>,
+		#                                   'shot_id': 41613L,
+		#                                   'value': u'Cooke S4/i 32mm'}},
 		#     ...
 		#     'code': u'q003.0_s001.0',
 		#     'lens': u'Cooke S4/i 32mm',
 		#     ...
 
-		s['_properties'] = {}
-		#s['_property_schema'] = {}
+		s['_custom_columns'] = {}
 		for col_schema in schemas:
 			code = col_schema['code'] # CustomColumns are named {projctname}/{entity_type}/{colname}
 			colname = code.split('/')[-1]
@@ -257,16 +291,20 @@ def fetch(entitylist, inject=True):
 			if code in cols_per_shot.get(s['id'], {}):
 				# CustomColumn record exists for current column on current entity
 				col = cols_per_shot[s['id']][code]
-				s['_properties'][colname] = col
+				s['_custom_columns'][colname] = col
 
 				_convert_datatype(col['schema']['datatype'], col)['value']
 				s[colname] = col['value']
 
 			else:
-				# No value exists for current column on this entity. Use default
-				# value, as defined in ColumnSchema
-				s['_properties'][colname] = None
-				s[colname] = col_schema['default_value']
+				if col_schema.datatype=='list':
+					s['_custom_columns'][colname] = None
+					# Refactor coming up here so we can have default values on lists
+					s[colname] = ''
+				else:
+					# No value exists for current column on this entity.
+					# Use default value, as defined in ColumnSchema
+					s[colname] = col_schema['default_value']
 
 			if s[colname] and col_schema['datatype']=='assetlist':
 				asset_ids.extend(s[colname])
@@ -335,8 +373,9 @@ def _convert_datatype(datatype, data, key='value', in_place=True):
 		else:
 			value = []
 	elif datatype in ('date','datetime'):
-		qshot.RAISE_HELL('date/daatetime')
-		value = None
+		value = data['date_value']
+	else:
+		value = data[key]
 
 	if in_place:
 		data['_original_'+key] = data[key]
@@ -344,7 +383,4 @@ def _convert_datatype(datatype, data, key='value', in_place=True):
 		return data
 	else:
 		return value
-
-get_custom_column_schema = get_schema
-set_custom_column = set_data
 fetch_custom_columns = fetch

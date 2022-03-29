@@ -5,7 +5,7 @@ Taken from ProjexUi
 
 BUG: Stuff disappears if you drag it down to the last, empty placeholder row
 """
-from __future__ import print_function
+from __future__ import print_function, absolute_import, division
 
 
 from qshot.qt import QtCore, QtGui
@@ -248,8 +248,7 @@ class DataTableWidget(QtGui.QWidget):
 		super(DataTableWidget, self).__init__(parent)
 		self._debug('')
 		self.build()
-		if data:
-			self.load(data)
+		self.load(data)
 		self.setWindowTitle('Edit data')
 
 	def load(self, data):
@@ -301,7 +300,7 @@ class DataTableWidget(QtGui.QWidget):
 		self.mainLayout.addLayout(lay2)
 		self.setLayout(self.mainLayout)
 
-	def fillTable(self, data):
+	def fillTable(self, data, addFirstDefault=True):
 		self._debug('')
 		t = self.table
 		t.blockSignals(True)
@@ -317,6 +316,12 @@ class DataTableWidget(QtGui.QWidget):
 			emptyItem = QtGui.QTableWidgetItem('')
 			t.setItem(i+1, 0, emptyItem)
 			t.setRowHeight(i+1, 20)
+		elif addFirstDefault:
+			t.setRowCount(1)
+			emptyItem = QtGui.QTableWidgetItem('')
+			t.setItem(0, 0, emptyItem)
+			t.setRowHeight(0, 20)
+
 		t.blockSignals(False)
 
 	def insertRow(self, *x):

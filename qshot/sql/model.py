@@ -2123,10 +2123,9 @@ class Thumbnail(_b.EntityBase, DeclarativeBase):
 
 class Qa_activities(Base, DeclarativeBase):
 	__tablename__ = 'Qa_activities'
-
 	id                  = sq.Column(sq.Integer, primary_key=True)
 	fm                  = sq.Column(sq.Integer)
-	created             = sq.Column(TIMESTAMP, nullable=False) # , server_default=text("current_timestamp()")
+	created             = sq.Column(TIMESTAMP, nullable=False)
 	project_id          = sq.Column(sq.Integer)
 	code                = sq.Column(sq.String(1000))
 	Name                = sq.Column(sq.String(1000))
@@ -2147,11 +2146,10 @@ class Qa_activities(Base, DeclarativeBase):
 
 class Qa_hours(Base, DeclarativeBase):
 	__tablename__ = 'Qa_hours'
-
 	id                = sq.Column(sq.Integer, primary_key=True, info=_noevents)
 	fm                = sq.Column(sq.Integer, info=_noevents)
 	code              = sq.Column(sq.Unicode(256), info=_noevents)
-	created           = sq.Column(TIMESTAMP, nullable=False, info=_noevents)#, server_default=text("current_timestamp()"))
+	created           = sq.Column(TIMESTAMP, nullable=False, info=_noevents)
 	sheet_month       = sq.Column(sq.Integer, info=_noevents)
 	sheet_activity_id = sq.Column(sq.Integer, info=_noevents)
 	sheet_employee_id = sq.Column(sq.Integer, info=_noevents)
@@ -2238,18 +2236,16 @@ class GitLog(Base, DeclarativeBase):
 
 class ColumnSchema(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  'ColumnSchema'
-	#ColumnSchema = None
-
-	#id = sq.Column(sq.Integer, primary_key=True, info={'no_events': True})
-	#code            = sq.Column(sq.String(256))
 	name            = sq.Column(sq.String(256),   nullable=False)
 	link_type       = sq.Column(sq.String(16),    nullable=False)
 	datatype        = sq.Column(sq.String(16),    nullable=False)
 	description     = sq.Column(sq.Unicode(2048), default=u'')
+	tagstr          = sq.Column(sq.Unicode(1234), default=u'')
 	category        = sq.Column(sq.Unicode(666),  default=u'')
 	default_value   = sq.Column(sq.Unicode(666),  default=u'')
 	default_visible = sq.Column(sq.Boolean, default=False)
 	gui_visible     = sq.Column(sq.Boolean, default=True)
+	editable        = sq.Column(sq.Boolean, default=True)
 
 	def __repr__(self):
 		return Str2("%s('%s', id=%s)"  % (self.__tablename__, self.code, self.id))
@@ -2270,11 +2266,12 @@ class CustomColumn(Base, DeclarativeBase, _b.ProjectLink_mixin):
 	id               = sq.Column(sq.Integer, primary_key=True, info={'no_events': True})
 	code             = sq.Column(sq.String(256), default='')
 	value            = sq.Column(sq.Unicode(19999))
-	int_value        = sq.Column(sq.Integer)
-	float_value      = sq.Column(sq.Float)
-	bool_value       = sq.Column(sq.Boolean)
-	date_value       = sq.Column(sq.Date, nullable=True)
-	datetime_value   = sq.Column(sq.DateTime, nullable=True)
+	number_value     = sq.Column(sq.Float)
+	#int_value        = sq.Column(sq.Integer)
+	#float_value      = sq.Column(sq.Float)
+	#bool_value       = sq.Column(sq.Boolean)
+	date_value       = sq.Column(sq.DateTime)
+	#datetime_value   = sq.Column(sq.DateTime, nullable=True)
 	retired          = sq.Column(sq.Boolean, default=False)
 
 	def __init__(self, schema, value, project=None, **kwargs):
@@ -2325,7 +2322,7 @@ class CustomColumn(Base, DeclarativeBase, _b.ProjectLink_mixin):
 				value = Str2(value)
 			elif not isinstance(value, Basestring):
 				raise TypeError('assetlist')
-		elif self.schema.datatype!='str':
+		elif self.schema.datatype not in ('str', 'list'):
 			raise qshot.exc.SchemaError("Unknown datatype '%s'" % self.schema.datatype)
 		return Unicode(value)
 
