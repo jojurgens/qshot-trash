@@ -1,4 +1,4 @@
-from __future__ import print_function
+from __future__ import print_function, division
 
 import os, sys
 import qshot
@@ -89,7 +89,7 @@ def swallow_stdout():
 	Disable stdout (printing). This is reccomended when running with Pythonw,
 	as printing can sometimes cause 'Bad File Descriptor' errors.
 	"""
-	class SwallowStdOut:
+	class SwallowStdOut(object):
 		def write(self, string):
 			pass
 		def close(self):
@@ -209,6 +209,8 @@ def show_stacktrace(parent, err,
 	if raise_exception:
 		raise type(err), err, sys.exc_info()[2]
 
+from future.utils import raise_
+
 def list_callable(filename, public_only=True, print_names=False, all_string=False):
 	"""http://stackoverflow.com/questions/139180/listing-all-functions-in-a-python-module"""
 	# print sorted([x[0] for x in list_callable(r'c:\qvisten_pipeline\qshot-dev\qshot\lib\debug.py')])
@@ -291,7 +293,7 @@ ANIMALS = '''aardvark alligator anteater antelope ape armadillo ass baboon
 	tapir tiger toad turtle walrus warthog waterbuck weasel whale wildcat
 	wolf wolverine wombat woodchuck'''
 ANIMALS = ANIMALS.replace('\n', ' ').split(' ')
-ANIMALS = sorted([w.strip().replace('@',' ') for w in ANIMALS if w], key=str.lower)
+ANIMALS = sorted([w.strip().replace('@',' ') for w in ANIMALS if w])
 
 THINGS = ['accessories', 'accessory', 'airplane', 'animal', 'appliance',
           'architecture', 'background', 'bike', 'building', 'car', 'cargo',

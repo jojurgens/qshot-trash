@@ -1,7 +1,7 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function
 __all__ = ['main','QshotWindow']
-
+from qshot.qsix import *
 
 # BUGS March 2020
 """
@@ -140,8 +140,8 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 
 	def _build(self):
 		if qshot.LoggedInUser.name == 'Unknown User':
-			import widgets.loginWidget as login
-			dlg = login.LoginDialog(self)
+			from qshot.gui.widgets.loginWidget import LoginDialog
+			dlg = LoginDialog(self)
 			dlg.userSelectedSignal.connect(qshot.LoggedInUser.set_user)
 			dlg.exec_()
 
@@ -672,7 +672,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 				if 'textSearch' in args:
 					page.setTextSearch(args['textSearch'])
 				else:
-					ids = 'id:%s' % ','.join(map(str, args['shot_ids']))
+					ids = 'id:%s' % ','.join(MAP(str, args['shot_ids']))
 					page.setCustomSearch(ids)
 
 			QtGui.QApplication.processEvents() # ok
@@ -688,12 +688,12 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 				sb.clear_filters(blockSignals=True)
 
 				statuses = []
-				for statuslist in steps_statuses.values():
+				for statuslist in viewvalues(steps_statuses):
 					statuses.extend(statuslist)
 				statuses = list(set(statuses))
 
 				conditions = [['projectname', 'is', [projectname]],
-							  ['step', 'is', steps_statuses.keys()],
+							  ['step', 'is', viewkeys(steps_statuses)],
 							  ['status', 'is', statuses],
 							  ['link_type','is',entity_type]]
 				page.load({'conditions': {'conditions': conditions,
