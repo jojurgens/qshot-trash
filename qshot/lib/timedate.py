@@ -1,6 +1,6 @@
 from __future__ import print_function
 from __future__ import division
-from qsix import *
+from qshot.qsix import *
 import time
 import os
 #from datetime import *

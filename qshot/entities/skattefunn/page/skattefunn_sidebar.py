@@ -1,6 +1,6 @@
 # coding: utf-8
 from datetime import datetime
-from qsix import *
+from qshot.qsix import *
 import qshot
 from qshot import api
 from qshot.qt import QtGui

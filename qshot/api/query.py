@@ -24,7 +24,7 @@ from . import scratch as api_scratch
 from . import query_helpers
 log = loggers.getLogger(__name__)
 
-from qsix import *
+from qshot.qsix import *
 
 
 # ToDo: Check out:

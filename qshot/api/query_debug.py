@@ -1,5 +1,5 @@
 from __future__ import print_function
-from qsix import *
+from qshot.qsix import *
 import os
 import pprint
 import qshot

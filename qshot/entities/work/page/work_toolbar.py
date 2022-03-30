@@ -1,4 +1,4 @@
-from qsix import *
+from qshot.qsix import *
 from datetime import datetime, date
 from calendar import monthrange
 import pprint

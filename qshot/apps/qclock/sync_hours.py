@@ -15,7 +15,7 @@ if __name__ == '__main__':
 	_imp.load_module('startup', *_imp.find_module('startup', [_x])).startup()
 	del _here, _x, _imp
 
-from qsix import *
+from qshot.qsix import *
 import qshot
 from qshot import api, loggers
 from qshot.sql.model import Activity, TaskWork

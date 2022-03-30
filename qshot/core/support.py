@@ -1,6 +1,6 @@
 from __future__ import print_function
 from __future__ import absolute_import
-import qsix
+import qshot.qsix
 
 __all__ = ['catch_errors', 'swallow', 'RAISE_HELL', 'deprecation_warning',
            'report_exception', 'report_message', 'get_page_module', 'compatibility',
@@ -79,7 +79,7 @@ class Environment(object):
 					#print('%s = %s' % (flag.replace('-', ''), value))
 					studio_args[flag.replace('-', '')] = value
 
-			for k, v in qsix.viewitems(studio_args):
+			for k, v in qshot.qsix.viewitems(studio_args):
 				if k not in kwargs:
 					kwargs[k] = v
 		return studio_path, kwargs

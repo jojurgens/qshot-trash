@@ -1,6 +1,6 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function
-from qsix import *
+from qshot.qsix import *
 
 __all__ = ['RequiredFieldMissing', 'Base', 'EntityBase', 'ProjectLink_mixin',
            'SequenceLink_mixin', 'ShotLink_mixin', 'Thumbnail_mixin']

@@ -4,7 +4,7 @@
 from __future__ import print_function
 from __future__ import division
 from __future__ import absolute_import
-from qsix import *
+from qshot.qsix import *
 
 import os, sys, time
 from fnmatch import fnmatch
