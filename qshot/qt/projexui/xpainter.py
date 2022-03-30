@@ -32,7 +32,7 @@ from projexui._qt_hack import QtGui
 class XPainter(QtGui.QPainter):
     def __init__(self, device):
         super(XPainter, self).__init__()
-
+        
         # store a reference to the paint device
         self._device = device
 
