@@ -14,7 +14,7 @@ import logging
 import time
 
 import projex
-#from projex import errors
+#from qshot.qt.projexui.projex import errors
 
 # create the logger
 logger = logging.getLogger(__name__)
@@ -29,7 +29,7 @@ def abstractmethod(classname='', info=''):
     to define interfaces to classes, but signal developers that to use a \
     particular method, the class needs to be sub-classed and modified.
                 
-    :usage      |from projex.decorators import abstractmethod
+    :usage      |from qshot.qt.projexui.projex.decorators import abstractmethod
                 |
                 |class A(object):
                 |   @abstractmethod('A')
@@ -96,7 +96,7 @@ def __deprecatedmethod(classname='', info=''):
     end of a minor release cycle and will be cleaned during a 
     major release upgrade.
     
-    :usage      |from projex.decorators import deprecated
+    :usage      |from qshot.qt.projexui.projex.decorators import deprecated
                 |
                 |class A(object):
                 |   @deprecatedmethod('A', 'Use A.printout instead')
@@ -169,7 +169,7 @@ def __profiler(sorting=('tottime',), stripDirs=True,
     :param      path        <str>
     :param      autoclean   <bool>
     
-    :usage      |from projex.decorators import profiler
+    :usage      |from qshot.qt.projexui.projex.decorators import profiler
                 |
                 |class A:
                 |   @profiler() # must be called as a method

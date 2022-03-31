@@ -13,13 +13,13 @@ __license__         = 'LGPL'
 __maintainer__      = 'Projex Software'
 __email__           = 'team@projexsoftware.com'
 
-from projexui._qt_hack import QtGui, QtCore, unwrapVariant, wrapVariant
+from qshot.qt.projexui._qt_hack import QtGui, QtCore, unwrapVariant, wrapVariant
 
 import projex.sorting
 import projex.text
-from projex.text import nativestring
+from qshot.qt.projexui.projex.text import nativestring
 
-from projexui import resources
+from qshot.qt.projexui import resources
 
 class XTreeWidgetItem(QtGui.QTreeWidgetItem):
     SortRole        = QtCore.Qt.ItemDataRole(128)

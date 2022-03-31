@@ -34,9 +34,9 @@ from qshot.qt.QtGui import QApplication,\
                               QWidget,\
                               QSplitter
 
-from projexui.xpainter import XPainter
-from projex.enum import enum
-import projexui.resources
+from qshot.qt.projexui.xpainter import XPainter
+from qshot.qt.projexui.projex.enum import enum
+import qshot.qt.projexui.resources
 
 class XLoaderProgressBar(QProgressBar):
     def __init__( self, parent ):
@@ -454,7 +454,7 @@ class XLoaderWidget(QWidget):
             loader.deleteLater()
 
 if __name__=='__main__':
-    from projexui.qt import QtGui
+    from qshot.qt.projexui.qt import QtGui
     app = QtGui.QApplication([])
     widget = XLoaderWidget(None)
     widget.show()

@@ -174,7 +174,7 @@ class SplitterHandle(QtGui.QSplitterHandle):
 # handle to collapse or maximize the pane. Loosk ugly and we don't need
 # those arrows, but might be useful in the future
 ##import qshot.qt.projexui
-##from projexui.widgets.xsplitter import XSplitter, XSplitter
+##from qshot.qt.projexui.widgets.xsplitter import XSplitter, XSplitter
 
 class _SplitterWithCustomHandle(QtGui.QSplitter):
 	def createHandle(self):

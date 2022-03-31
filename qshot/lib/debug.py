@@ -209,8 +209,6 @@ def show_stacktrace(parent, err,
 	if raise_exception:
 		raise type(err), err, sys.exc_info()[2]
 
-from future.utils import raise_
-
 def list_callable(filename, public_only=True, print_names=False, all_string=False):
 	"""http://stackoverflow.com/questions/139180/listing-all-functions-in-a-python-module"""
 	# print sorted([x[0] for x in list_callable(r'c:\qvisten_pipeline\qshot-dev\qshot\lib\debug.py')])

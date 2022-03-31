@@ -3,8 +3,8 @@ Defines the enum class type that can be used to generate
 enumerated types 
 """
 
-# use the text module from projex
-from projex import text
+# use the text module from qshot.qt.projexui.projex
+from qshot.qt.projexui.projex import text
 
 
 class enum(dict):
@@ -13,7 +13,7 @@ class enum(dict):
     """ 
     Class for generating enumerated types. 
     
-    :usage      |>>> from projex.enum import enum
+    :usage      |>>> from qshot.qt.projexui.projex.enum import enum
                 |>>> TestType = enum( 'Value1', 'Value2', 'Value3' )
                 |>>> TestType.Value1 | TestType.Value2
                 |3
@@ -168,7 +168,7 @@ class enum(dict):
                     key   | <str>     | new key for the value
                     value | <variant> | if None is supplied, it will be auto-assigned
         
-        :usage      |>>> from projex.enum import enum
+        :usage      |>>> from qshot.qt.projexui.projex.enum import enum
                     |>>> Types = enum('Integer', 'Boolean')
                     |>>> Types.Integer
                     |1

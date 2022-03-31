@@ -27,8 +27,8 @@ COPY_PASTE_TAGS = True
 LOGGING = True
 from qshot import loggers
 
-#import projexui
-#from projex.text import nativestring
+#import qshot.qt.projexui
+#from qshot.qt.projexui.projex.text import nativestring
 nativestring = unicode
 from qshot.qt.QtCore import Signal, Slot, Property
 from qshot.qt.QtCore import QSize,\

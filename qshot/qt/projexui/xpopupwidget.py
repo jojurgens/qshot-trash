@@ -49,7 +49,7 @@ from qshot.qt.QtGui    import QAbstractButton,\
 from qshot.qt.projexui.xpainter import XPainter
 from qshot.qt.projexui.enum import enum
 import qshot.icons2 as qicons2
-##from projex.decorators import deprecatedmethod
+##from qshot.qt.projexui.projex.decorators import deprecatedmethod
 
 #import qshot.qt.projexui.resources
 

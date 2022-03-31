@@ -72,7 +72,7 @@ class Base(object):
 	def __init__(self, **kwargs):
 		self._log.nag('')
 		##try:
-		##	self._log.debug(Unicode(kwargs)) # unicode!
+		##	self._log.debug(unicode(kwargs)) # unicode!
 		##except:
 		##	self._log.debug('%s.__init__(?)' % self.__class__.__name__)
 		columns = self.__table__.columns._data
@@ -117,7 +117,7 @@ class Base(object):
 			join_list = []
 			for i, linked_entity in enumerate(value):
 				if not isinstance(linked_entity, Basestring):
-					join_list.append(Unicode(linked_entity))
+					join_list.append(unicode(linked_entity))
 				else:
 					join_list.append(linked_entity)
 
@@ -208,12 +208,12 @@ class Base(object):
 		if not cls._SESSION:
 			import qshot.sql.session
 			cls._SESSION.append(qshot.sql.session.SESSION)
-			msg = 'init session (%s)' % Unicode(cls._SESSION).split(' ')[-1][:-1]
+			msg = 'init session (%s)' % unicode(cls._SESSION).split(' ')[-1][:-1]
 			cls._log.nag(msg, classname=cls.__name__)
 
 		import qshot.sql
 		if qshot.sql.PRINT_SESSION_ID:
-			print('get', Unicode(cls._SESSION).split(' ')[-1][:-1])
+			print('get', unicode(cls._SESSION).split(' ')[-1][:-1])
 
 		return cls._SESSION[0]
 
@@ -386,7 +386,7 @@ class Base(object):
 				v = kwargs[k]
 				if v == -1:
 					raise qshot.exc.ArgumentError(k)
-				elif 'InstrumentedAttribute' in Unicode(type(v)):
+				elif 'InstrumentedAttribute' in unicode(type(v)):
 					kwargs[k] = [v]
 				elif v == qshot._NO_VALUE:
 					raise Exception('v == qshot._NO_VALUE')
@@ -524,7 +524,7 @@ class Base(object):
 		svette = {}
 		for k in dir(class_):
 			attr = getattr(class_, k)
-			if 'InstrumentedAttribute' in Unicode(type(attr)):
+			if 'InstrumentedAttribute' in unicode(type(attr)):
 				svette[k] = attr
 		return svette
 
@@ -919,9 +919,9 @@ class Thumbnail_mixin(object):
 
 		for k,v in viewitems(data):
 			if isinstance(v, (datetime.date, datetime.datetime)):
-				data[k] = Unicode(v)
+				data[k] = unicode(v)
 			if isinstance(v, Path):
-				data[k] = Unicode(v)
+				data[k] = unicode(v)
 
 		# 2021-02 - Finally changing to json for thumbnail columns
 		#data['json'] = 1
@@ -929,7 +929,7 @@ class Thumbnail_mixin(object):
 		#data2 = json.loads(text)
 		#self._thumbnail2 = text
 
-		return Unicode(data)
+		return unicode(data)
 
 if __name__=='__main__':
 	from qshot.lib.debug import list_callable, list_callable2

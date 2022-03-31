@@ -355,7 +355,7 @@ def check_type(app, prefix, data):
 	from qshot.qt import QtCore, Qt
 	if data is None:
 		return None
-	if isinstance(data, (basestring, int, Long, float, dt.date, dt.datetime, QtCore.QByteArray)):
+	if isinstance(data, (basestring, int, long, float, dt.date, dt.datetime, QtCore.QByteArray)):
 		return data
 
 	if isinstance(data, (list, tuple, dict)):

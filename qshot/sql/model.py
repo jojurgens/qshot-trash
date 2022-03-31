@@ -1,7 +1,6 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function, division
 from qshot.qsix import *
-Str2 = Unicode
 from six import integer_types
 
 __all__ = ['Activity', 'Asset', 'Assetfile', 'Audiofile', 'Candidate', 'Computer',
@@ -236,7 +235,7 @@ class User(_b.EntityBase, DeclarativeBase,
 		name = self.login if self.login else (self.shortname if self.shortname else self.code)
 		return u"<%s(login='%s', id=%s) at %s>"\
 		       % (self.__class__.__name__, self.login, self.id,
-		          Str2(hex(id(self)).upper().replace('X', 'x'))[0:-1])
+		          unicode(hex(id(self)).upper().replace('X', 'x'))[0:-1])
 
 	@sq.orm.validates('firstname')
 	def _validate_firstname(self, key, value):
@@ -365,7 +364,7 @@ class Asset(_b.EntityBase, DeclarativeBase,
 		except:
 			pass
 
-		self._path_meta = Str2(meta)
+		self._path_meta = unicode(meta)
 		return meta
 
 	@sq.orm.validates('type')
@@ -621,7 +620,7 @@ class Sequence(_b.EntityBase, DeclarativeBase,
 
 	@sq.orm.validates('tagstr')
 	def _validate_audio(self, key, value):
-		if Str2(value).lower()=='final':
+		if unicode(value).lower()=='final':
 			self.status = 'fin'
 		return value
 
@@ -876,7 +875,7 @@ class Shot(_b.EntityBase, DeclarativeBase,
 				#(basestring, int, float, long dt.date, dt.datetime)
 				if v is not None \
 				   and not isinstance(v, types):
-					value[k] = Str2(v)
+					value[k] = unicode(v)
 			self._metadata = Unicode(value)
 		else:
 			metadata = eval(self._metadata) if self._metadata else {}
@@ -1214,7 +1213,7 @@ class Note(_b.EntityBase, DeclarativeBase,
 				attached = eval(attachment)[0][0]
 				note_thumb=qshot.thumbnail.extract_thumbnail(n)
 				if note_thumb != attached:
-					n._thumbnail = Str2(attached)
+					n._thumbnail = unicode(attached)
 					return
 			except:
 				pass
@@ -1814,7 +1813,7 @@ class ProjectFile(_b.EntityBase, DeclarativeBase,
 	def _validate_data(self, key, value):
 		# code is usually the entire absolute path.
 		# We extract path_base from it, unless it already has been set
-		value = Str2(value).replace('\\','/')
+		value = unicode(value).replace('\\','/')
 		if not self.path_base:
 			import qshot.projectpaths.resolve_path as resolve_path
 			self.path_base = resolve_path.chop_project(value, self.project.path_root)
@@ -2248,7 +2247,7 @@ class ColumnSchema(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	editable        = sq.Column(sq.Boolean, default=True)
 
 	def __repr__(self):
-		return Str2("%s('%s', id=%s)"  % (self.__tablename__, self.code, self.id))
+		return unicode("%s('%s', id=%s)"  % (self.__tablename__, self.code, self.id))
 
 
 class SchemaColumnDefault(Base, DeclarativeBase, _b.ProjectLink_mixin):
@@ -2297,7 +2296,7 @@ class CustomColumn(Base, DeclarativeBase, _b.ProjectLink_mixin):
 
 	def __repr__(self):
 		try:
-			return Str2("%s('%s'='%s')" \
+			return unicode("%s('%s'='%s')" \
 		               % (self.__tablename__, self.code, self.value))
 		except UnicodeEncodeError:
 			return ("%s('%s'=<unicode>)" \
@@ -2317,9 +2316,9 @@ class CustomColumn(Base, DeclarativeBase, _b.ProjectLink_mixin):
 			self.datetime_value = value
 		elif self.schema.datatype=='assetlist':
 			if isinstance(value, (list, tuple)):
-				value = ','.join(map(Str2, value))
+				value = ','.join(map(unicode, value))
 			elif isinstance(value, integer_types):
-				value = Str2(value)
+				value = unicode(value)
 			elif not isinstance(value, Basestring):
 				raise TypeError('assetlist')
 		elif self.schema.datatype not in ('str', 'list'):

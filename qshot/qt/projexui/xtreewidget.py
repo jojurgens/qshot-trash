@@ -28,11 +28,11 @@ import __init__
 ##  import projex.enum
 ##  import projex.text
 ##
-##  import projexui.resources
-##  import projexui.xexporter
-##  ##from projexui.widgets.xpopupwidget import XPopupWidget
-##  import projexui.xpainter
-##  from projexui.widgets.xtreewidget import *
+##  import qshot.qt.projexui.resources
+##  import qshot.qt.projexui.xexporter
+##  ##from qshot.qt.projexui.widgets.xpopupwidget import XPopupWidget
+##  import qshot.qt.projexui.xpainter
+##  from qshot.qt.projexui.widgets.xtreewidget import *
 ##
 ##  for import_time, name, caller in sorted(IMPORTS):
 ##    print round(import_time, 3), name, caller
@@ -40,7 +40,7 @@ import __init__
 
 
 tm = time.time()
-import projexui.widgets.xtreewidget.xtreewidget as xtree
+import qshot.qt.projexui.widgets.xtreewidget.xtreewidget as xtree
 XTreeWidget         = xtree.XTreeWidget
 XTreeWidgetItem     = xtree.XTreeWidgetItem
 XTreeWidgetDelegate = xtree.XTreeWidgetDelegate
