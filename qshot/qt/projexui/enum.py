@@ -203,7 +203,7 @@ class enum(dict):
 
         :return     <list> [ <str>, .. ]
         """
-        keys = self.keys()
+        keys = self.keys() # py3 custom dict
         keys.sort(lambda x, y: cmp(self[x], self[y]))
         return [ text.pretty(key) for key in keys ]
 
@@ -226,7 +226,7 @@ class enum(dict):
 
         :return     <int>
         """
-        keys    = self.keys()
+        keys    = self.keys() # py3 custom dict
         labels  = [ text.pretty(key) for key in keys ]
         if ( label in labels ):
             return self[keys[labels.index(label)]]

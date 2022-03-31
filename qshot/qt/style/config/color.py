@@ -2,6 +2,7 @@
 # cleaning this up is a lot of work as long as we need to support Qshot 2, so
 # leave it for now.
 from __future__ import print_function
+from six import viewkeys, viewvalues, viewitems
 
 import time
 from copy import deepcopy
@@ -363,7 +364,7 @@ class StepColorConfig(object):
 
 		setScheme = schemeName or stepconfig['_default']
 		self._currentSchemeFucker = self.SCHEMES[setScheme]
-		self._scheme_order = sorted(self.SCHEMES.keys())
+		self._scheme_order = sorted(SCHEMES.keys())
 		self._protected_schemes = stepconfig['_protected_schemes']
 		self._default_scheme = stepconfig['_default']
 

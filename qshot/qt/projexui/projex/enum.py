@@ -1,6 +1,6 @@
 """
-Defines the enum class type that can be used to generate 
-enumerated types 
+Defines the enum class type that can be used to generate
+enumerated types
 """
 
 # use the text module from qshot.qt.projexui.projex
@@ -10,9 +10,9 @@ from qshot.qt.projexui.projex import text
 class enum(dict):
     C_TYPES = ['EnumType']
 
-    """ 
-    Class for generating enumerated types. 
-    
+    """
+    Class for generating enumerated types.
+
     :usage      |>>> from qshot.qt.projexui.projex.enum import enum
                 |>>> TestType = enum( 'Value1', 'Value2', 'Value3' )
                 |>>> TestType.Value1 | TestType.Value2
@@ -36,9 +36,9 @@ class enum(dict):
         Same as __getitem__.  This will cast the inputted key to its corresponding
         value in the enumeration.  This works for both numeric and alphabetical
         values.
-        
+
         :param      key | <str> || <int>
-        
+
         :return     <int> || <str>
         """
         return self[key]
@@ -49,7 +49,7 @@ class enum(dict):
         lookups by value as well as by key.  If the inputted
         type is an integer, then a string is returned.   If the
         lookup is a string, then an integer is returned
-        
+
         :param      key     <str> || <int>
         :return     <int> || <key>
         """
@@ -99,7 +99,7 @@ class enum(dict):
     def add(self, key, value=None):
         """
         Adds the new key to this enumerated type.
-        
+
         :param      key | <str>
         """
         if value is None:
@@ -112,7 +112,7 @@ class enum(dict):
     def all(self):
         """
         Returns all the values joined together.
-        
+
         :return     <int>
         """
         out = 0
@@ -123,7 +123,7 @@ class enum(dict):
     def base(self, value, recurse=True):
         """
         Returns the root base for the given value from this enumeration.
-        
+
         :param      value   | <variant>
                     recurse | <bool>
         """
@@ -139,11 +139,11 @@ class enum(dict):
         the inputted text.  This will result in a comma separated
         list of labels for the value, or the blank text provided if
         no text is found.
-        
+
         :param      value  | <variant>
                     blank  | <str>
                     joiner | <str>
-        
+
         :return     <str>
         """
         if value is None:
@@ -163,11 +163,11 @@ class enum(dict):
         it as a new viable option from the system, however, it will also
         register its base information so you can use enum.base to retrieve
         the root type.
-        
+
         :param      base  | <variant> | value for this enumeration
                     key   | <str>     | new key for the value
                     value | <variant> | if None is supplied, it will be auto-assigned
-        
+
         :usage      |>>> from qshot.qt.projexui.projex.enum import enum
                     |>>> Types = enum('Integer', 'Boolean')
                     |>>> Types.Integer
@@ -196,7 +196,7 @@ class enum(dict):
     def labels(self):
         """
         Return a list of "user friendly" labels.
-        
+
         :return     <list> [ <str>, .. ]
         """
         return [self._labels.get(value) or text.pretty(key)
@@ -218,7 +218,7 @@ class enum(dict):
     def text(self, value, default=''):
         """
         Returns the text for the inputted value.
-        
+
         :return     <str>
         """
         for key, val in self.items():
@@ -231,10 +231,10 @@ class enum(dict):
         Determine a given value based on the inputted label.
 
         :param      label   <str>
-        
+
         :return     <int>
         """
-        keys = self.keys()
+        keys = self.keys() # py3 custom dict
         labels = [text.pretty(key) for key in keys]
         if label in labels:
             return self[keys[labels.index(label)]]

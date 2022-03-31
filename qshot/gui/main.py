@@ -1,7 +1,9 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function
-__all__ = ['main','QshotWindow']
+from six import viewkeys, viewvalues, viewitems, viewvalues
 from qshot.qsix import *
+
+__all__ = ['main','QshotWindow']
 
 # BUGS March 2020
 """

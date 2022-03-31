@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function
+from six import viewkeys, viewvalues, viewitems
 from qshot.qsix import *
 
 __all__ = ['RequiredFieldMissing', 'Base', 'EntityBase', 'ProjectLink_mixin',

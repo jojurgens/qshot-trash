@@ -23,6 +23,7 @@ Note: Avoid using ``GROUP BY`` in these queries. With big tables, that is
 actually a lot slower than just fetching everything.
 """
 from __future__ import print_function
+from six import viewkeys, viewvalues, viewitems
 
 import time
 import qshot
@@ -92,13 +93,13 @@ class BooleanConfig(object):
 		result = api.execute_query(querystr)
 		if not result:
 			return []
-		column = result[0].keys()[0]
+
+		column = list(result[0])[0] # fuck python 3
 		result = sorted(set([x[column] for x in result
 		                     if x[column] not in ('',None)]))
 		if qshot.debug.PRINTING.truthy_query:
 			print('Truthy query: {0:.2f} sec - {1}'.format(time.time()-tm, querystr))
 		return result
-
 
 # .............................................................................
 

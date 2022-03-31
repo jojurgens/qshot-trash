@@ -4,7 +4,9 @@
 from __future__ import print_function
 from __future__ import division
 from __future__ import absolute_import
+from six import viewkeys, viewvalues, viewitems
 from qshot.qsix import *
+
 
 import os, sys, time
 from fnmatch import fnmatch
@@ -202,9 +204,9 @@ def strip_silly(text, scandinavian=False):
 
 	safeText = []
 	for c in text:
-		if c in viewkeys(replaceStrings):
+		if c in replaceStrings.keys():
 			safeText.append(replaceStrings[c])
-		elif c in viewkeys(replaceStrings_upper):
+		elif c in replaceStrings_upper.keys():
 			safeText.append(replaceStrings_upper[c])
 		else:
 			safeText.append(c)

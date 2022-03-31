@@ -1,3 +1,4 @@
+from six import viewkeys, viewvalues, viewitems
 import datetime as dt
 import qshot
 from qshot.qt import QtGui
@@ -329,7 +330,7 @@ class CopyPasteShotData(ShotFormCommand):
 		if not paste:
 			self._result = 'Nothing to paste'
 		else:
-			shots = api.resolve('Shot', paste.keys())
+			shots = api.resolve('Shot', viewkeys(paste))
 			for s in shots:
 				paste_shotdata = paste.get(s['id'], {})
 				for col, value in paste_shotdata.items():

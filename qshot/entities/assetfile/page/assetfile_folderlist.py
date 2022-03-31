@@ -1,4 +1,6 @@
 from __future__ import print_function
+from six import viewkeys, viewvalues, viewitems
+
 import time
 import sys, os
 import qshot
@@ -194,7 +196,7 @@ class FolderTreeWidget(xtree.XTreeWidget):
 		##		fileItem = QtGui.QTreeWidgetItem(rootItem, [fname])
 		##		#fileItem.setData(0, 0, {'type': 'asset_category', 'data': f})
 		##else:
-		foldernames = sorted([x for x in entries.keys()])
+		foldernames = sorted([x for x in entries.keys())])
 		for fname in foldernames:
 			folderItem = QtGui.QTreeWidgetItem(rootItem)
 			if fname.endswith(':'):

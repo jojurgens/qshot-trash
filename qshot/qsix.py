@@ -22,6 +22,7 @@
 #  projexui._qt_hack
 #  from future.utils import raise_ - tab error
 
+
 import sys
 from six import integer_types
 from six import viewitems, viewkeys, viewvalues
@@ -38,3 +39,28 @@ def MAP(typ, values):
 
 def RANGE(*values):
 	return list(range(*values))
+
+
+"""
+dict.keys(), dict.values() and dict.items() all return iterators in py3
+
+a = {'a':1, 'b': 2}
+py2: a.keys() > ['a', 'b']
+py3: a.keys() > dict_keys(['a', 'b'])
+
+This does not need to be cahnged as long as the result is iterated. All of these are okay
+for x in a: ...
+[x for x in a]
+sorted(a)
+list(a)
+set(a)
+
+Other cases must be fixed, preferably using six.viewkeys(), six.viewvalues(), six.viewitems()
+
+foo = a.keys() > foo = viewkeys(a)
+
+It is NOT reccomended to run any auto conversion on this, as it will make the code very ugly
+for x in a.keys():...
+becomes
+for x in list(a.keys())
+"""

@@ -1,4 +1,5 @@
 # Some of this may be outdated
+from six import viewkeys, viewvalues, viewitems
 
 PROPERTY_LIST_TEMPLATE = u"""
 PROPERTY_LIST_TEMPLATE

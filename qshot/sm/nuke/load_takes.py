@@ -184,7 +184,7 @@ def load_qread(qread, take, exposure, ok):
 
 def get_paths(take, errors):
 	try:
-		paths = take_paths.get_paths(**take) # sorted(paths.keys())
+		paths = take_paths.get_paths(**take)
 	except Exception as err:
 		errors.append(u'Failed to resolve file paths on take %s.\nThe error was:\n%s'\
 		              % (take['code'], repr(err)))

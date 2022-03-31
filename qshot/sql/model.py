@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function, division
+from six import viewvalues
 from qshot.qsix import *
 from six import integer_types
 
