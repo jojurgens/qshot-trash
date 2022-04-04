@@ -18,6 +18,9 @@ LOADLOG = loggers.getLogger('qshot.qgrid.filmstrip.ThumbLoad')
 LOADLOG.setLevel(qgridconfig.LOGLEVELS['qshot.qgrid.filmstrip'])
 _DEBUG_PRINTING = qshot.debug.PRINTING.filmstrip_refreshThread
 
+EMIT_DATACHANGED_ON_THUMBNAIL_LOAD = True
+THUMBNAIL_REFRESH_THREAD = False
+
 import qshot._timing
 if qshot._timing.OPTIONS['FilmStripDelegate-newTiming']:
 	TNEW = qshot._timing.MAIN_TIMING['FilmStripDelegate-newTiming']
@@ -221,7 +224,12 @@ class ThumbnailBaseClass(BaseDelegate):
 			self._loadedPixmaps2[(pathTemplate, thumbOrigWidth)] = pathTemplate
 
 		index = self.parent().model().index(row, column)
-		self.parent().model().dataChanged.emit(index, index)
+		if EMIT_DATACHANGED_ON_THUMBNAIL_LOAD:
+			# This is necessary in order to update view with loaded thumbnails
+			# without aving to move the mouse across. Needs to be optimized,
+			# though, as it fires off a huge amount of changed signals when
+			# scrolling trogh a lot of rows
+			self.parent().model().dataChanged.emit(index, index)
 
 		LOADLOG.nag2('Reset RefreshThread timer')
 		if self._pixmapRefreshThread.timePassed == 0:
@@ -232,6 +240,10 @@ class ThumbnailBaseClass(BaseDelegate):
 			self._pixmapRefreshThread.timePassed = time.time()
 
 	def refresh(self, timePassed):
+		if not THUMBNAIL_REFRESH_THREAD:
+			return
+
+		print("THUMBNAIL REFRESH")
 		# Force a refresh when thumbnails are ready
 		view = self.parent()
 		view.REFRESH_THREAD_TIMING = timePassed
@@ -240,11 +252,11 @@ class ThumbnailBaseClass(BaseDelegate):
 			indexes = view.visibleIndexes()
 
 			if indexes:
-				view.model().dataChanged.emit(indexes[0], indexes[-1])
+				view.model().layotChanged.emit()#indexes[0], indexes[-1])
 
 			if qshot.debug.PRINTING.filmstrip_layoutChanged:
 				print('Emit layoutChanged: {0:.2f} - ({1})'
-					  .format(timePassed, view.CONTROLLER.objectName()))
+			          .format(timePassed, view.CONTROLLER.objectName()))
 		else:
 			LOADLOG.nag2('View hidden: <%s>' % view.objectName())
 

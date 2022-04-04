@@ -31,6 +31,7 @@ if CRASHY.trackItems:
 	_ALL_FUCKING_ITEMS = []
 
 class TreeItem(object):
+	_COUNT_CALLS = False
 	def __init__(self, rowObject, parent=None, root=False, displayData=None,
 	             isGroupingRow=False, caller=''):
 		if caller not in ('TreeModel._initModel',
@@ -57,6 +58,7 @@ class TreeItem(object):
 	            colName='',
 	            index2017=None,
 	            caller=''):
+		if self._COUNT_CALLS: self._countCalls('rowInfo')
 		# FIXME: Perhaps need a better name for this method. But it should be as unique as possible
 		# `index` is required if colConfigX isnt passed;
 
@@ -100,11 +102,13 @@ class TreeItem(object):
 
 	@property
 	def childItems(self):
+		if self._COUNT_CALLS: self._countCalls('childItems')
 		if self._store:
 			return self._store.items
 		return []
 
 	def appendChild(self, item):
+		if self._COUNT_CALLS: self._countCalls('appendChild')
 		if not item:
 			item
 		self.childItems.append(item)
@@ -118,6 +122,7 @@ class TreeItem(object):
 		return self._store
 
 	def setData(self, column, value):
+		if self._COUNT_CALLS: self._countCalls('setData')
 		if column < 0 or column >= len(self.itemData):
 			if _DIE_ON_EXCEPTIONS:
 				raise ModelFuckFail('column < 0 or column >= len(self.itemData)')
@@ -130,7 +135,9 @@ class TreeItem(object):
 	def __sourceData(self):
 		assert self.itemRowSourceData is self.rowObject._rowSourceData18
 		return self.itemRowSourceData
+
 	def columnConfig(self, key=None, caller=''):
+		if self._COUNT_CALLS: self._countCalls('columnConfig')
 		if self.isGroupingRow:
 			return None
 		return self.DATA.columns.get(key)
@@ -146,6 +153,7 @@ class TreeItem(object):
 
 	##@_timing.model_timing
 	def child(self, row):
+		if self._COUNT_CALLS: self._countCalls('child')
 		assert isinstance(row, int), 'Argument must be int'
 		if row < 0: # ModelTest
 			# Return empty index when called with negative numbers.
@@ -164,6 +172,7 @@ class TreeItem(object):
 		return self.child(self.childCount()-1)
 
 	def childCount(self):
+		if self._COUNT_CALLS: self._countCalls('childCount')
 		return len(self.childItems)
 
 	def childNumber(self):
@@ -172,6 +181,7 @@ class TreeItem(object):
 
 		There's a big bad bug here with GroupItems
 		"""
+		if self._COUNT_CALLS: self._countCalls('childNumber')
 		if self.parentItem != None:
 			try:
 				return self.parentItem.childItems.index(self)
@@ -190,9 +200,11 @@ class TreeItem(object):
 				return 0
 
 	def columnCount(self):
+		if self._COUNT_CALLS: self._countCalls('columnCount')
 		return len(self.itemData)
 
 	def parent(self):
+		if self._COUNT_CALLS: self._countCalls('parent')
 		if not hasattr(self, 'parentItem'):
 			"""
 			Fatal Python error: GC object already tracked
@@ -210,6 +222,7 @@ class TreeItem(object):
 		return self.parentItem
 
 	def setParent(self, item):
+		if self._COUNT_CALLS: self._countCalls('setParent')
 		if not item:
 			item
 		self.parentItem = item
@@ -221,6 +234,14 @@ class TreeItem(object):
 			self.childItems.pop(position)
 		return True
 
+	_COUNTDATA = {}
+	def _countCalls(self, name):
+		if self._COUNT_CALLS:
+			if name not in self._COUNTDATA:
+				self._COUNTDATA[name] = 0
+			self._COUNTDATA[name] += 1
+			if self._COUNTDATA[name] % 1000 == 0:
+				print('TreeItem.%s: %i' % (name, self._COUNTDATA[name]))
 
 class RootItem(TreeItem):
 	def __init__(self, *args, **kwargs):
