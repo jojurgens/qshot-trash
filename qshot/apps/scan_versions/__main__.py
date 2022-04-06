@@ -1,12 +1,33 @@
 import os, sys, imp, time
 import json
+import logging
+LOG = logging.getLogger(__name__)
+
+# Stupid hack to force using 'qshot' as username when this runs from Deadline
+if os.getenv('ID'):
+	os.environ['USERNAME'] = 'qshot'
+
+
+##LOG = logging.getLogger('qshot.apps.scan_versions')
+##
+##if not LOG.handlers:
+##	handler = logging.StreamHandler()
+##	handler.setFormatter(logging.Formatter('SCAN_VERSION: %(message)s  # %(filename)s, line %(lineno)s'))
+##	LOG.addHandler(handler)
+
+print(u'\n\n.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:.\n')
+print('python %s' % ' '.join(sys.argv).replace('/', '\\'))
+print(u'.................................................................................................................................')
+
 if not os.path.exists('S:/pipeline'):
 	raise OSError('Cannot find S:/pipeline')
 try:
 	import studio
 except:
 	sys.path.append(r'S:\pipeline\qscripts\studio\studio-master')
+import studio
 import studio.path_mapping as paths
+LOG.debug('Imported studio: %s' % studio)
 
 def arseparse():
 	# -project rekorden -shots q002.0_s001.0 -steps render
@@ -36,6 +57,7 @@ def str_to_list(value):
 		if all([x.isdigit() for x in value]):
 			return int(value)
 	return value
+
 ERRORS = []
 
 def run(project, shots, steps, render_rootdir='', render_dirs=None,
@@ -48,16 +70,20 @@ def run(project, shots, steps, render_rootdir='', render_dirs=None,
 	if args.shots:
 		shots = api.resolve_entities('Shot', args.shots, project=project,
 									 joinedload=['versions','sequence'])
-	else:
+		LOG.debug('Resolved shots: %s' % shots)
+	else: # fixme: This will run on all shots in movie. Maybe too agressive?
 		shots = [s.id for s in project.shots if not s.retired]
+		LOG.debug('Using shot ids: %s' % shots)
 
-	# Trow away the SqlAlchemy instances, as we will reconnects session for each shot
+	# Trow away the SqlAlchemy instances, as we will reconnect session for each shot
 	project_id = project.id
 	shot_ids = [s.id for s in shots]
 	if render_rootdir:
 		render_rootdir = paths.driveletter(render_rootdir)
+		LOG.debug('render_rootdir: %s' % render_rootdir)
 	if render_dirs:
 		render_dirs = map(paths.driveletter, render_dirs)
+		LOG.debug('render_dirs: %s' % render_dirs)
 
 	found_versions = []
 	for shot_id in shot_ids:
@@ -85,6 +111,7 @@ def run(project, shots, steps, render_rootdir='', render_dirs=None,
 
 
 if __name__=='__main__':
+
 	if '-wing' in sys.argv:
 		qshot.wing()
 	x = os.path.dirname(__file__)
@@ -94,29 +121,26 @@ if __name__=='__main__':
 	startup.startup()
 
 	import qshot # QShot must be imported AFTER running qshot.startup!
-	print(qshot)
 	import _qshot_bootstrap
 	from qshot import loggers
 
 	_SIMPLE_ARGS = _qshot_bootstrap.simple_argparse()
 	#_qshot_bootstrap.STDOUT_TO_LOGGING = True
-	_qshot_bootstrap.setup_logging(level=_SIMPLE_ARGS.get('loglevel', loggers.NOTICE),
-	                               add_socket_handler=True,
-	                               add_stdout_handler=True,
-	                               format_template='%(levelname)6s: %(funcName)s: %(message)s')
-	
+	_qshot_bootstrap.setup_logging(level=_SIMPLE_ARGS.get('loglevel', loggers.DEBUG),
+	                               add_socket_handler = True,
+	                               add_stdout_handler = True,
+	                               format_template='%(levelname)6s: %(message)s # %(filename)s, %(funcName)s(), line %(lineno)s')
+	LOG.debug('Imported Qshot: %s' % qshot)
+
 	from qshot import api
 	import qshot.apps.scan_versions.scan_versions as scan
 	reload(scan)
 	#--------------------------------------------------------------------------
 
-	print('"' + '"'.join(sys.argv) + '"')
-	print('-' * 100)
-	args = sys.argv
-	print('"' + '" "'.join(sys.argv) + '"')
-	print('-' * 100)
-
 	args = arseparse().parse_args()
 	run(**args.__dict__)
 
-# -project heltsuper -steps render -shots q901.0_s001.0 -loglevel DEBUG -skip_thumbnails -set_task_status rev -set_version_status view -manifest "\\qfile02.qvisten.no\heltsuper\feature\output\render\q901.0\shots\q901.0_s001.0\\main-v054\_submitdata_2022-03-18_15.34.52.json" -render_dirs "//qfile02.qvisten.no/heltsuper/feature/output/render/q901.0/shots/q901.0_s001.0//main-v054"
+"""
+-project heltsuper -steps cache_anim -shots q901.0_s001.0 -loglevel DEBUG -skip_thumbnails -manifest "//qfile02.qvisten.no/heltsuper/feature/output/cache_anim/q901.0/shots/q901.0_s001.0/main/v001/preview/_submitdata_2022-04-07_21.19.57.json" -render_dirs "//qfile02.qvisten.no/heltsuper/feature/output/cache_anim/q901.0/shots/q901.0_s001.0/main/v001/preview"
+-project heltsuper -steps cache_anim -shots q901.0_s001.0 -loglevel DEBUG -skip_thumbnails -manifest "//qfile02.qvisten.no/heltsuper/feature/output/cache_anim/q901.0/shots/q901.0_s001.0/main/v001/preview/_submitdata_2022-04-07_21.19.57.json" -render_dirs "//qfile02.qvisten.no/heltsuper/feature/output/cache_anim/q901.0/shots/q901.0_s001.0/main/v001/preview" -set_version_status rev -set_task_status view
+"""

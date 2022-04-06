@@ -462,7 +462,7 @@ def setup_logging(level=0,
 			loggers.addStdoutHandler(logger='qshot',
 			                          format_template = format_template or loggers._FORMATTING_TEMPLATE)
 
-	loggers.QSHOT_LOGGER.critical('CLEAR_LOG')
+	#loggers.QSHOT_LOGGER.critical('CLEAR_LOG')
 	return level
 
 def setup_test_environment():
