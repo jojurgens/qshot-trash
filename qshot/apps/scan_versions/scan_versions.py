@@ -19,7 +19,7 @@ from __future__ import print_function, absolute_import, division
 
 SAVED_NEW = []
 import os, sys, time
-import datetime # need this or eval
+import datetime # need this for eval
 import socket
 import warnings
 
@@ -57,11 +57,6 @@ def _timing(func):
 		TIMING[funcname]['time'] += time.time()-tm
 		return result
 	return wrapper
-
-print(__file__)
-sys.stdout.flush()
-
-print(sys.argv[1:])
 
 class ExtractAovError(Exception):
 	pass
@@ -1113,7 +1108,7 @@ def _extract_data_from_manifest(versions, manifest):
 def _set_statuses(versions, set_version_status, set_task_status, step, shot):
 	for v in versions:
 		if set_version_status:
-			LOG.info("Set version status to '%s' on %s" % (set_version_status, v))
+			LOG.info("INFO: Set version status to '%s' on %s" % (set_version_status, v))
 			v.status = set_version_status
 		if set_task_status:
 			tasks = [t for t in v.shot.tasks if t.step==step and not t.retired]
@@ -1123,20 +1118,25 @@ def _set_statuses(versions, set_version_status, set_task_status, step, shot):
 					LOG.warn('More than one task exists - cannot set status: %s' % tasks)
 					break
 				task = tasks[0]
-				#LOG.debug('Updating existing task')
+				LOG.debug('INFO: Updating existing task')
 			else:
 				from qshot.api.task import create
 				task = create(shot, step=step)
-				LOG.info('Created new task')
+				LOG.info('INFO: Created new task')
 
-			LOG.info("Set status to '%s' on %s" % (set_task_status, task))
-			task.status = set_task_status
-
-			if hasattr(task, 'comment'):
-				if os.getenv('ID'):
-					task.comment = 'Status set by Deadline job %s' % os.getenv('ID')
-				elif task.comment and task.comment.startswith('Status set by Deadline'):
-					task.comment = None
+			if task.status == set_task_status:
+				LOG.info("INFO: %s already has status %s" % (task, set_task_status))
+			else:
+				LOG.info("INFO: Set task status to '%s'" % set_task_status)
+				task.status = set_task_status
+				
+				if hasattr(task, 'comment'):
+					if os.getenv('ID'):
+						task.comment = ("Status set to %s by job %s/qshot-scan_versions on %s" 
+							            % (set_task_status, os.getenv('ID'), datetime.datetime.now()))
+					elif task.comment and task.comment.startswith('Status set by Deadline'):
+						task.comment = None
+        LOG.info('INFO: Finished updating %s' % task)
 					
 
 def I_HATE_THUMBNAILS(create_thumbnails, refresh_thumbnail,
