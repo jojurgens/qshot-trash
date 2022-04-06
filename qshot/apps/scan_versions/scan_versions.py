@@ -1103,6 +1103,8 @@ def _extract_data_from_manifest(versions, manifest):
 			metadata.setdefault('rendersubmit', [])
 			if not any([x.get('arnold_job', x.get('arnjob'))==qshot_info.get('arnold_job', qshot_info.get('arnjob'))
 			            for x in metadata['rendersubmit']]):
+				# Only store complete data for the last submit - metadata just gets too big otherwise
+				metadata['rendersubmit'] = [{'arnold_job': x.get('arnold_job'), 'date': x.get('date')} for x in metadata['rendersubmit']]
 				metadata['rendersubmit'].append(qshot_info)
 		else:
 			metadata = {'rendersubmit': [qshot_info]}
