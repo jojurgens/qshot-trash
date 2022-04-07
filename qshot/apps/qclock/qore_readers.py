@@ -136,27 +136,31 @@ def normalize_hours(filters=None, qshot_activities=False, filter_days=False,
 	args = locals().copy()
 	args.pop('add_missing_days')
 
-	NEW = normalize_hours_NEW(add_missing_days=True, **args)
-
-	# New spaghetti that helps us untangle old spaghetti...
-
 	import qshot.apps.fmsync.filemaker_old  as old
 	OLD = old.normalize_hours(**args)
 
-	if OLD != NEW:
-		from qshot.lib.qdebug.helpers import compare_dicts
-		for i, old_result in enumerate(OLD):
-			new_result = NEW[i]
-			if old_result != new_result:
-				compare_dicts(old_result, new_result, prefix = '[%i]' % i,
-				              ignore_missing_1=True)
-				compare_dicts(new_result, old_result, prefix = '[%i]' % i,
-				              ignore_missing_2=True)
+	# New spaghetti that helps us untangle old spaghetti...
+	if 0 and 'dev' in __file__:
+		NEW = normalize_hours_NEW(add_missing_days=True, **args)
+		OLD = old.normalize_hours(**args)
 
-	if not add_missing_days:
-		# Do it again or real
-		NEW = normalize_hours_NEW(add_missing_days=False, **args)
-	return NEW
+		if  OLD != NEW:
+			from qshot.lib.qdebug.helpers import compare_dicts
+			for i, old_result in enumerate(OLD):
+				new_result = NEW[i]
+				if old_result != new_result:
+					compare_dicts(old_result, new_result, prefix = '[%i]' % i,
+						          ignore_missing_1=True)
+					compare_dicts(new_result, old_result, prefix = '[%i]' % i,
+						          ignore_missing_2=True)
+
+		if not add_missing_days:
+			# Do it again or real
+			NEW = normalize_hours_NEW(add_missing_days=False, **args)
+		return NEW
+	else:
+		return OLD
+
 
 
 def normalize_hours_NEW(filters=None, qshot_activities=False, filter_days=False,
@@ -172,8 +176,8 @@ def normalize_hours_NEW(filters=None, qshot_activities=False, filter_days=False,
 	# but trying to remember the syntax gives me nose bleeds
 	def killme(x, y):
 		# Arntzen Party
-		return y
-		return x + ': ' + y
+		#return y
+		return '%s:%s' % (x, y)
 
 	tm = time.time()
 	fm_hours = get_hours(filters, qshot_activities=qshot_activities, use_test_db=use_test_db)
@@ -215,11 +219,15 @@ def normalize_hours_NEW(filters=None, qshot_activities=False, filter_days=False,
 				    # Det er label som syns i menyer i Qore. Det kan f.eks være Plakat til
 				    # trykk På den måten kan vi ha flere SET MODEL aktiviteter, og holde
 				    # kontroll på ulike oppgaver vi gir artistene
-				    'hrs_activity_name':  killme('hrs_name', row['activity_name']),
-				    'fm_activity_name':   killme('ac_name', row['activity']['name']),		   #  or row['activity_label']),
+				    'hrs_activity_name':  row['activity_name'],
+					'hrs_activity_label': row['activity_label'],
 
-					'hrs_activity_label': killme('hr_label', row['activity_label']),
-					'fm_activity_label':  killme('ac_label', row['activity']['label']),		# or row['activity_label']),
+				    # Should NOT use  activity_label if row['activity']['name'] is empty,
+				    # but leave it so we don't break anything right before release
+				    'fm_activity_name':   row['activity']['name'] or row['activity_label'],
+
+				    # same...s
+					'fm_activity_label':  row['activity']['label'] or row['activity_label'],
 					# .........................................................
 
 					'fm_activity_id':	 row['sheet_activity_id'],
@@ -282,9 +290,7 @@ def normalize_hours_NEW(filters=None, qshot_activities=False, filter_days=False,
 					'entity_type':      'QoreEntry',
 					'fm':                row['id'],
 					'code':              row['code'],
-					'date':              dt.date(row['sheet_year'],
-					                             row['sheet_month'],
-					                             day),
+					'date':              dt.date(row['sheet_year'], row['sheet_month'], day),
 					'year':              row['sheet_year'],
 					'month':             row['sheet_month'],
 					'day':               day,
@@ -292,22 +298,24 @@ def normalize_hours_NEW(filters=None, qshot_activities=False, filter_days=False,
 					'comment':           '',
 					'status':            'placeholder',
 
-					'hrs_activity_name': killme('*hrs_name', row['activity_name']),
-					'fm_activity_name':  killme('*ac_name', row['activity']['name']),#  or row['activity_label']),
+					'hrs_activity_name': row['activity_name'],
+					'fm_activity_name':  row['activity']['name'],
 
-					'hrs_activity_label': killme('*hr_label', row['activity_label']),
-					'fm_activity_label':  killme('*ac_label', row['activity']['label']),# or row['activity_label']),
+					'hrs_activity_label':row['activity_label'],
+					'fm_activity_label': row['activity']['label'],
 
 
 					'fm_activity_id':    row['sheet_activity_id'],
 					'fm_activity_number':row['activity']['number'],
-					'fm_activity_ended': row['activity']['ended_task'] in (1, True),
 					'fm_category_label': row['activity']['category_label'],
 					'fm_project_id':     row['project_id'],
 					'fm_employee_id':    row['sheet_employee_id'],
 					'fm_project_name':   row['project_name'],
 					'fm_username':       row['employee']['nickname'],
-					'user_id':           row['qshot_user'].get('id')
+					'user_id':           row['qshot_user'].get('id'),
+
+				    # Thisng we don't want, but move slow and stop breaking things!
+					'fm_activity_ended': row['activity']['ended_task'] in (1, True),
 				}
 				data['key'] = (int(row['id']), day)
 				row_ids.append(row['id'])

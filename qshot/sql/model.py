@@ -60,6 +60,10 @@ if CONFIG2:
 def commit(events=None):
 	_b.EntityBase.commit(events)
 
+#from qshot.sql.users_projects.project import Project
+#from qshot.sql.users_projects.user import User
+
+
 class Project(_b.EntityBase, DeclarativeBase,
               _b.Thumbnail_mixin):
 	__tablename__ =  cap('Project')
