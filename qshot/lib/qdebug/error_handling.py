@@ -1,5 +1,5 @@
 from __future__ import print_function, absolute_import
-__all__ = ['catch_errors', 'RAISE_HELL', 'raise_exception', 'print_error']
+__all__ = ['catch_errors', 'RAISE_HELL', 'raise_exception', 'print_error', 'DebugError']
 
 import sys
 import traceback
@@ -45,7 +45,6 @@ def catch_errors(func):
 				raise type(e), e, sys.exc_info()[2]
 
 			if config.PRINT_CAUGHT_EXCEPTIONS:
-				print('function %s raised an exception')
 				print_error('qdebug.catch_errors',
 							function_with_wrongness=func)
 			return

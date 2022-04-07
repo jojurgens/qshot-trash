@@ -59,6 +59,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 			('status_changed_by', '',             'str',   False,  {'hidden':qclock}),
 			('status_changed',    '',             'date',  False,  {'hidden':qclock, 'width':75}),
+			('comment',           'Status Info',  'str',   False,  {'hidden':True}),
 
 		]
 		##('start_date', ...  {'cellDelegateClass': icon_columns.IconTextDelegate, 'cellContextMenu': task_menu.TaskDateMenu,

@@ -16,9 +16,6 @@ class CustomPagesMenu(QtGui.QMenu):
 		super(CustomPagesMenu, self).__init__(parent)
 
 		self._header = header
-		qth.makeAction(self, '    Skattefunn',
-	        lambda: self._setPageHack('Skattefunn', None),
-	        qicons.icons.heart.QIcon)
 
 		if qshot.USERNAME in qshot.config._GDPR:
 			qth.makeAction(self, '    QClock TimeLogs',
@@ -27,13 +24,17 @@ class CustomPagesMenu(QtGui.QMenu):
 			qth.makeAction(self, '    Qore Timelogs',
 				lambda: self._setPageHack('Work', None),
 				qicons.logos.filemaker.QIcon)
-
-			qth.makeAction(self, '    Qore TimeSheet',
+			self.addSeparator()
+			qth.makeAction(self, '    Qore TimeSheet Test',
 				lambda: self._setPageHack('Qa_hours', None),
 				qicons.icons.calendar.QIcon)
-			qth.makeAction(self, '    Qore Activities',
+			qth.makeAction(self, '    Qore Activities Test',
 				lambda: self._setPageHack('Qa_activities', None),
 				qicons.logos.filemaker.QIcon)
+			self.addSeparator()
+			qth.makeAction(self, '    ShittyFun',
+			               lambda: self._setPageHack('Skattefunn', None),
+			               qicons.icons.heart.QIcon)
 		qth.makeAction(self, '    Git Log',
 	        lambda: self._setPageHack('GitLog', None),
 	        ima.icon2('github'))

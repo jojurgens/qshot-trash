@@ -203,7 +203,7 @@ def print_sys_argv(indent=10):
 				this, next_ =  args[y], ''
 			else:
 				this, next_ =  args[y], args[y+1]
-
+				
 			if y!=len(args)-1 and next_.startswith('-'):
 				y += 1
 				text.append(this)
@@ -218,8 +218,8 @@ def print_sys_argv(indent=10):
 				y = y+2
 	prefix = '\n' + (' ' * indent)
 	print('python %s%s%s' % (sys.argv[0], prefix, prefix.join(text)))
-
-
+	
+	
 def list_callable(filepath, public_only=True, print_names=False, all_string=False):
 	"""http://stackoverflow.com/questions/139180/listing-all-functions-in-a-python-module"""
 	# print sorted([x[0] for x in list_callable(r'c:\qvisten_pipeline\qshot-dev\qshot\lib\debug.py')])
@@ -322,3 +322,10 @@ def compare_dicts(a, b, prefix, raise_on_error=False,
 	errors = []
 	do_compare(a, b, errors, prefix, raise_on_error, ignore_missing_1, ignore_missing_2)
 	return errors
+	
+"""
+list_callable() can be quite useful for populating ``__all``, so that we 
+don't have to make sure that we remember to include all new none-private functions.
+See how much time we save here? Make sure you use that time for something valuable!
+"""
+__all__ = sorted([x[0] for x in list_callable(__file__)])
