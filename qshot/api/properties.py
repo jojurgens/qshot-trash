@@ -298,6 +298,7 @@ def _convert_datatype(datatype, data, key='value', in_place=True):
 	if data[key]=='' and datatype in ('int', 'float', 'bool'):
 		#qshot.RAISE_HELL('CustomColumn value doesnt match schema datatype') Doesnt really matter, does it?
 		return None
+	value = None
 	if datatype=='str':
 		value = data[key]
 	elif datatype=='int':
@@ -317,7 +318,6 @@ def _convert_datatype(datatype, data, key='value', in_place=True):
 			value = []
 	elif datatype in ('date','datetime'):
 		qshot.RAISE_HELL('date/daatetime')
-		value = None
 
 	if in_place:
 		data['_original_'+key] = data[key]
