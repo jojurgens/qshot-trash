@@ -1,3 +1,4 @@
+# EVIL CODE. TO BE DEPRECATED
 from __future__ import print_function
 import sys, time
 from qshot.apps.scan_versions import scan_shot
@@ -38,15 +39,21 @@ if __name__=='__main__':
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
-"""
-TM = time.time()
-DO_SCAN = True
-DO_THUMBNAILS = True
-REFRESH_THUMBNAIL = False
+
 
 def main(projects, steps=None, shotnames=None,
-            do_scan=DO_SCAN, do_thumbnails=DO_THUMBNAILS,
+            do_scan=True, do_thumbnails=True,
             metadata = None):
+	# This is the OLD main() - which is called from
+	# c:\qvisten_pipeline\qshot\qshot\entities\version\scan_folders_command_4.py
+	# Removing as soon as Qshot has been updated
+	import qshot.sql.model as m
+	import qshot.thumbnail as thumbnail_party
+	TM = time.time()
+	DO_SCAN = True
+	DO_THUMBNAILS = True
+	REFRESH_THUMBNAIL = False
+
 	LOG.important('projects=%s, steps=%s, shotnames=%s' % (projects, steps, shotnames))
 	if isinstance(projects, basestring):
 		projects = [projects]
@@ -72,16 +79,16 @@ def main(projects, steps=None, shotnames=None,
 					              % (projectname, step, ', '.join(shotnames)))
 
 					found_versions.extend(
-				        scan.scan_shot(None, shot, step, metadata=metadata))
+				        scan_shot(None, shot, step, metadata=metadata))
 
 	if do_thumbnails and found_versions:
 		print('thumbnail_party.create_filmstrip2')
-		thumbnail_party.create_filmstrip2(found_versions, refresh=REFRESH_THUMBNAIL)
+		thumbnail_party.create_filmstrip2(found_versions, refresh=False)
 		#print('DRA TIL HELVETE')
 		#thumbnail_party.refresh_thumbnails('Version', found_versions)
 	print('.'*100)
 	LOG.important('FINISHED SCANNING IN %i SECONDS' % (time.time()-tm))
-"""
+
 
 if __name__=='__main__':
 	print('"' + '"'.join(sys.argv) + '"')

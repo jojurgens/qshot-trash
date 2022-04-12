@@ -3,7 +3,7 @@ import qshot
 from qshot import Path
 from qshot.context import Context
 import qshot.projectpaths.assetpath2 as asp2
-import qtemplates
+##import qtemplates
 
 __all__ = ['create_mayafile']
 
