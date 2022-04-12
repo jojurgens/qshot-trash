@@ -10,7 +10,7 @@ This is fairly tied up to the Qvisten pipeline.
 #      ***
 #         This code is ugly as sin because we're in the middle of a refactor here.
 #            Will be cleaned up once we know it's stable - but keeping uglinness
-#         for now in order to facilitate diffing and blame
+#         for now in order to make diffing and blame easier
 #      ***
 #   **
 # *
@@ -968,10 +968,10 @@ def scan_shot(project,
               set_task_status = '',
               manifest = '',
               isDragNDropHack = False,
-              
+
               create_thumbnails = None,
               refresh_thumbnail = None,
-              skip_thumbnails = False, 
+              skip_thumbnails = False,
               thumbnails_only = False,
               ):
 	"""Search a single shot for new versions of given step (anim, render, comp) etc"""
@@ -1044,7 +1044,7 @@ def scan_shot(project,
 	                  isDragNDropHack = isDragNDropHack)
 	sys.stdout.flush()
 	all_versions = db_versions_new + db_versions_updated
-	
+
 	if thumbnails_only:
 		for v in (all_versions):
 			create_refresh_thumbnails(v, 'Bigtime thumbnail refactor, ho hey')
@@ -1088,10 +1088,10 @@ def _extract_data_from_manifest(versions, manifest):
 		except Exception as err:
 			LOG.error('Failed to read manifest: %s' % repr(err))
 			manifest_data = {}
-		
+
 	qshot_info = manifest_data.get('qshot_info', {})
 	qshot_info['qshot'] = qshot.__version__
-	
+
 	for v in versions:
 		if v._metadata:
 			metadata = eval(v._metadata)
@@ -1129,15 +1129,15 @@ def _set_statuses(versions, set_version_status, set_task_status, step, shot):
 			else:
 				LOG.info("INFO: Set task status to '%s'" % set_task_status)
 				task.status = set_task_status
-				
+
 				if hasattr(task, 'comment'):
 					if os.getenv('ID'):
-						task.comment = ("Status set to %s by job %s/qshot-scan_versions on %s" 
+						task.comment = ("Status set to %s by job %s/qshot-scan_versions on %s"
 							            % (set_task_status, os.getenv('ID'), datetime.datetime.now()))
 					elif task.comment and task.comment.startswith('Status set by Deadline'):
 						task.comment = None
         LOG.info('INFO: Finished updating %s' % task)
-					
+
 
 def I_HATE_THUMBNAILS(create_thumbnails, refresh_thumbnail,
                       db_versions_new, db_versions_updated):
