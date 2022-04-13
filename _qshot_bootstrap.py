@@ -261,7 +261,6 @@ else:
 VENDOR_DIR   = os.path.normpath(os.path.join(PACKAGE_ROOT, 'external'))
 NEW_VENDOR_DIR= os.path.normpath(os.path.join(PACKAGE_ROOT, 'external'))
 _PACKAGES_DIR = os.path.normpath(os.path.join(PACKAGE_ROOT, 'packages'))
-EXTERNAL_C   = r'C:\qvisten_pipeline\python\py27-x64'
 EXTERNAL_S   = r'S:\pipeline\external\python\site-packages'
 
 # =============================================================================
@@ -280,8 +279,10 @@ def set_sys_path():
 
 	syspath2.append(VENDOR_2022)   # ...qshot_deploy\qshot3-x\external
 	syspath2.append(VENDOR_DIR)    # ...qshot_deploy\qshot3-x\external
-	syspath2.append(EXTERNAL_C)    # C:\qvisten_pipeline\python\py27-x64
-	syspath2.append(_PACKAGES_DIR) # ...qshot_deploy\qshot3-x\packages
+	if 'qshot-3.5-' in __file__ or not _IS_MAYA:
+		# DO NOT add qload/qsnap to path unless using the Maya beta release!
+		# This will be removed once 3.5 beta becomes the main branch
+		syspath2.append(_PACKAGES_DIR) # ...qshot_deploy\qshot3-x\packages
 
 	if 'dev' not in __file__:
 		# Deprecating this old piss
@@ -313,6 +314,8 @@ def set_sys_path():
 			if p not in syspath3:
 				syspath3.append(p)
 	sys.path = syspath3
+	
+	bootstrap_sqalchemy()
 
 def _get_executable():
 	EXECUTABLE = 'python'
@@ -478,15 +481,14 @@ def setup_test_environment():
 	return user
 
 def bootstrap_sqalchemy():
-	try:
-		import MySQLdb
-	except ImportError:
-		sys.path.append(EXTERNAL_C)
-		import MySQLdb
-
 	if any([_IS_MAYA, _IS_HOUDINI, _IS_NUKE]):
 		# SqlAlchemy 1.x crashes in Maya and Nuke, unless it has been built against it.
 		# So for now, we'll use 0.9.8
+		try:
+			import MySQLdb
+		except ImportError:
+			sys.path.append(r'S:\pipeline\qscripts\vendor\python')
+			import MySQLdb
 		sys.path.insert(1, r'C:\qvisten_pipeline\qs'+'hot\qshot_2.7.9\external\sqlalchemy')
 
 	import sqlalchemy

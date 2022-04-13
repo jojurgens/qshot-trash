@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-from __future__ import print_function, absolute_import, division
+from __future__ import print_function,  division # NOT absolute_import because Maya
 
 __all__ = ['FILELIST', '_FileOperations', 'Path', 'PathMissing', 'PathStr',
            '_ReadWrite', '_Stat', 'TimeFloat', '_WalkList',
@@ -18,7 +18,11 @@ import posixpath
 import ntpath
 from warnings import warn
 
-from . import pathstr as _pathstr
+try:
+	from . import pathstr as _pathstr
+except:
+	# Avoid bizarre Maya import error
+	import pathstr as _pathstr
 
 if os.name=='nt':
 	from . import windows as _windows

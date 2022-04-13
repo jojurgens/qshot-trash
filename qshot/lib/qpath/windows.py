@@ -1,7 +1,11 @@
 from __future__ import print_function, absolute_import, division
 import os, sys
 import tempfile
-import win32file
+try:
+	import win32file
+except ImportError:
+	#print('Could not import win32file')
+	pass
 
 def samefile(filename1, filename2):
 	def get_read_handle(filename):

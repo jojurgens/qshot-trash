@@ -4967,7 +4967,12 @@ proj.file-list = [loc('../manage.py'),
                   loc('sm/qtake/ui/windowlayout.ui'),
                   loc('../qshot_main.pyw'),
                   loc('../_init_qt.py'),
-                  loc('../_qshot_bootstrap.py')]
+                  loc('../_qshot_bootstrap.py'),
+                  loc('file:S:/pipeline/qscripts/qscripts/qscripts-dev/qscripts/apps/maya/events.py'),
+                  loc('file:S:/pipeline/qscripts/qscripts/qscripts-dev/qscripts/apps/maya/startup/maya_overrides.py'),
+                  loc('file:S:/pipeline/qscripts/qscripts/qscripts-dev/qscripts/apps/maya/startup/menus/menu_scene.py'),
+                  loc('file:S:/pipeline/qscripts/qscripts/qscripts-dev/qscripts/apps/maya/startup/menus/menu_shots.py'),
+                  loc('file:S:/pipeline/qscripts/qscripts/qscripts-dev/qscripts/commands.py')]
 proj.file-type = 'shared'
 proj.launch-config = {loc('../../../QSCRIPTS/studio/studio-master/scripts/git_update.py'): ('p'\
         'roject',
@@ -5086,10 +5091,6 @@ proj.launch-config = {loc('../../../QSCRIPTS/studio/studio-master/scripts/git_up
         'roject',
         (u'mysql://root:a@localhost:3306/pfx_dw',
          '')),
-                      loc('../../../qshot/scripts/qshot_command.py'): ('proj'\
-        'ect',
-        (u'update',
-         '')),
                       loc('file:S:/pipeline/qscripts/qscripts/qscripts-dev/qscripts/apps/arnold/assprobe/move_to_cloud.py'): ('p'\
         'roject',
         (u'219291',
@@ -5097,6 +5098,10 @@ proj.launch-config = {loc('../../../QSCRIPTS/studio/studio-master/scripts/git_up
                       loc('file:S:/pipeline/qscripts/qscripts/qscripts-dev/qscripts/apps/arnold/assprobe/move_to_hq.py'): ('p'\
         'roject',
         (u'220806',
+         '')),
+                      loc('../../../qshot/scripts/qshot_command.py'): ('proj'\
+        'ect',
+        (u'update',
          '')),
                       loc('file:s:/pipeline/qscripts/studio/studio-dev/studio/environment/environment.py'): ('p'\
         'roject',

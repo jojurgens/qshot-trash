@@ -29,8 +29,16 @@ if ARGS.create_demo_project:
 	import qshot.startup
 	qshot.startup.create_demo_project()
 
+QSHOT_APP_WINDOW = None
 def launch(parent=None, splashscreen=None, show=True,
 		   project='', errorlogger='', panel=False):
+	global QSHOT_APP_WINDOW
+
+	if QSHOT_APP_WINDOW:
+		# We only allow one instance of the gui
+		QSHOT_APP_WINDOW[1].show()
+		return QSHOT_APP_WINDOW
+
 	if _qshot_bootstrap._IS_NUKE and panel:
 		return _showInNuke()
 
@@ -43,19 +51,24 @@ def launch(parent=None, splashscreen=None, show=True,
 		parent = qshot.qt.getWindowParent()
 
 	# First initialize the application
-	appi = qshot.application.QshotApp(widget=parent,
-	                                  id_2018=(qshot.__id2__, 'QshotWindow'),
-	                                  errorlogger=errorlogger)
+	app = qshot.application.QshotApp(widget=parent,
+									 id_2018=(qshot.__id2__, 'QshotWindow'),
+									 errorlogger=errorlogger)
 
 	# Initialize the gui
-	main._SPLASHSCREEN = splashscreen
-	gui = main.QshotWindow(parent=parent, app=appi)
-	appi.global_config = gui.config_global
+	if splashscreen:
+		main._SPLASHSCREEN = splashscreen
+	else:
+		from _init_qt import _SplashScreenDummy
+		main._SPLASHSCREEN = _SplashScreenDummy()
 
-	appi.window = gui
+	gui = main.QshotWindow(parent=parent, app=app)
+	app.global_config = gui.config_global
+
+	app.window = gui
 	#if _qshot_bootstrap.WINDOW_APP_GUI_REFACTOR:
 	#	gui.window = gui
-	#	appi.gui = gui
+	#	app.gui = gui
 	gui._build()
 
 	# Show it
@@ -63,13 +76,14 @@ def launch(parent=None, splashscreen=None, show=True,
 		splashscreen.hide()
 		splashscreen.deleteLater()
 
+	QSHOT_APP_WINDOW = [app, gui]
 	if _qshot_bootstrap._IS_NUKE:
 		return gui
 	else:
 		if show:
 			gui.show()
 		qshot.report_message('Started Qshot %s' % qshot.__version__, 'debug')
-		return appi, gui
+		return app, gui
 
 def _run_with_coverage():
 	import coverage

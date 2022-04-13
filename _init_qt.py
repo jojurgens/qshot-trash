@@ -123,6 +123,8 @@ class _SplashScreenDummy(object):
 SPLASHSCREEN = _SplashScreenDummy()
 
 def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='', applyStyle='qshot'):
+	if 'python' not in sys.executable.lower():
+		return _SplashScreenDummy()
 	tm = time.time()
 	VERSION_COLOR = (44,44,44)
 	# Do the very first initial import of Qt modules.
@@ -232,7 +234,6 @@ def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='', apply
 
 	#transform = QtGui.QTransform().rotate(-90)
 	#splash_pix = splash_pix.transformed(transform, QtCore.Qt.SmoothTransformation)
-
 	SPLASH = Splash(splash_pix)
 	SPLASH.show()
 

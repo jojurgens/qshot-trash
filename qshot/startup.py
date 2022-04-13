@@ -16,30 +16,6 @@ def startup():
 		_qshot_bootstrap.set_sys_path()
 		_qshot_bootstrap.__started__ = dt.datetime.now()
 
-
-def _maya_startup(maya_mel):
-	"""
-	This is called from Maya's usersetup. We must pass the maya.mel module here,
-	to avoid confusion with qshot.maya. Can probably be fixed in a smarter way."""
-	# I think most of this is outdated - fixes to get PyQt to work in Maya2016 and older
-	from  qshot import RAISE_HELL
-	RAISE_HELL('_maya_startup')
-	import _qshot_bootstrap
-	for i, x in enumerate(sys.path):
-		if x in (r'C:\Python27\Lib\site-packages',
-		         r'C:\qvisten_pipeline\python\py27-x64',
-		         r'C:\qvisten_pipeline\python\py27-x64\PyQt-maya2014',
-		         r'C:\qvisten_pipeline\python\py27-x64\PyQt-maya2016',
-		         _qshot_bootstrap.EXTERNAL_C):
-			sys.path.pop(i)
-	sys.path.insert(1, _qshot_bootstrap.EXTERNAL_C)
-
-	if 'scripts/others' in maya_mel.eval('whatIs performFileDropAction'):
-		import qshot.programs.maya.maya_overrides as ovr
-		ovr.performFileDropAction()
-		print('performFileDropAction:',maya_mel.eval('whatIs performFileDropAction'),'# 39831')
-
-
 # ------------------------------------------------------------------------------
 
 class LoggedInUser(object):
