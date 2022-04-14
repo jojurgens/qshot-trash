@@ -100,13 +100,8 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 		self.noteCountLabel.hide()
 		self.restartWarningWidget.hide()
 
-		self.releaseNotesWidget.setVisible(
-			not self.appx.global_config.savedQsettings.get('release_notes_shown')
-		)
-		def showReleaseNotes():
-			self.signal_command.emit('show_release_notes', {})
-			self.releaseNotesWidget.hide()
-		self.releaseNotesButton.clicked.connect(showReleaseNotes)
+		# Disabled release notes popup. Need to figure out a better way
+		self.releaseNotesWidget.hide()
 
 		self.clickAlotWidget.hide()
 		self.clickTestStopButton.clicked.connect(lambda: self._toggleClickTestWidget(False))

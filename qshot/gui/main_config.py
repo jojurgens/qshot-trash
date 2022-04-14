@@ -152,16 +152,6 @@ class GuiConfig(object):
 					print('ERROR Config.get_saved_settings:', repr(err))
 
 		settings['last_version_used'] = qshot.__version__.split(' ')[0]
-		# QS2, APRIL 2018
-		##if settings.get('last_version_used') != qshot.__version__.split(' ')[0]:
-		##	settings['last_version_used'] = qshot.__version__.split(' ')[0]
-		##	# such a goddamn hack
-		##	self._deleteOutdatedSettings(qsettings, settings)
-
-		# When Release notes have been updated, show them the first 3 times Qshot is started
-		settings.setdefault('release_notes_shown', True)
-		if settings.get('doc_version') != qshot.__doc_version__:
-			settings['release_notes_shown'] = False
 
 		if os.getenv('QSHOT_SQLITE'):
 			settings.pop('initial_page', None)
