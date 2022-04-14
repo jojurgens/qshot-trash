@@ -117,10 +117,9 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 ##		               icon = qicons.filetypes.folder)
 
 		self.addSeparator()
+		app = qshot.core.get_app_from_parent(self)
+		page = app.page().page_type
 
-		page = self.APP_HACK.page().page_type
-		# this disappeared in 3.0:
-		##callback = self.signal_set_dirty.emit
 		if any([x['show_in_project_gallery'] for x in entities]):
 			self.makeAction("Remove From Project Gallery",
 				            lambda: self.add_remove_project_gallery(False))
@@ -163,26 +162,10 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			self.signal_command.emit(c.MEDIAVIEWER_INJECT_VALUE, # this no workie
 			                         {'entities': entities,
 			                          'columnName': 'show_in_project_gallery'})
-			# This disappeared in 3.0
-			##self.signal_set_dirty.emit({'page_type': 'Overview',
-			##                            'projectname': entities[0]['projectname']})
 			# This is broken:
 			self.signal_command.emit('setDirtyPage',
 		                               {'page_type': 'Overview',
 		                                'projectname': entities[0]['projectname']})
-
-	##def __project_gallery_add_remove(widget, entities, operation, uuid): # 3.0
-	##	entities = entities or widget._menuSelectedEntities()
-	##	updates = [{'id': x['id'],
-	##                'show_in_project_gallery': operation=='add'} for x in entities]
-	##
-	##	db.batch_update(qshot.constants.GALLERY, updates)
-	####	['project_gallery-%s'%operation, uuid, entities])
-	##
-	##	if widget:
-	##		widget.signal_command.emit('setDirtyPage',
-	##	                               {'page_type': 'Overview',
-	##	                                'projectname': entities[0]['projectname']})
 
 	def openSourceFile(self):
 		ass_action.open_sourcefile(widget=self,
