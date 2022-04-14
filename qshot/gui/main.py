@@ -620,7 +620,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		self._log.debug('')
 		page = self.pageManager.currentPage()
 		currentPage =  page
-		if CONFIG.use_view_under_mouse:
+		if CONFIG.use_view_under_mouse: # False
 			viewUnderMouse = page.pageGrid.viewUnderMouse()
 			viewUnderMouse.signal_command.emit('play', {'slectedOnly':slected_only})
 		else:

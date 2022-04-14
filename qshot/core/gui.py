@@ -20,7 +20,6 @@ class Gui(object):
 			misc.show_database_error(self.app.window, self.app, what, err)
 		qshot.sql.EXCEPTION_CALLBACK = exception_callback_hack
 
-	#if not _qshot_bootstrap.WINDOW_APP_GUI_REFACTOR:
 	@property
 	def window(self):
 		return self.app.window

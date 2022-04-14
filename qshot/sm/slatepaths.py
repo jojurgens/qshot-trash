@@ -68,7 +68,6 @@ from socket import gethostname
 
 import qshot
 from qshot import odict, Path
-from qshot.config import drives, SYMLINK, TAKES_IN_SHOTDIR
 
 SLATE_DIR = r'N:/kardemommeby/feature/output/shoot'
 

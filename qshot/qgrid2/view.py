@@ -73,14 +73,6 @@ class _GroupingMixin(object):
 
 	def spanAll(self, state):
 		'''Span all top level entries (grouping rows).'''
-		self._log.nag('')
-		if not qshotConfig.MULTI_GROUPING:
-			row_count = self.model().rowCount(QtCore.QModelIndex())
-			for row in range(row_count):
-				self.setFirstColumnSpanned(row, QtCore.QModelIndex(), state)
-			return
-
-		# moved back from qgrid/scratch.py - unchanged since May 2016
 		model = self.model()
 		rowCount = model.rowCount
 		INDEXES = []

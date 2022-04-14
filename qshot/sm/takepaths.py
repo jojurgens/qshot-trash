@@ -156,7 +156,7 @@ class _TakePathCache(object):
 		self._cached_shots[projectname][shotname] = data
 
 CACHE = _TakePathCache()
-
+TAKES_IN_SHOTDIR = True
 def get_paths(projectname = '',
               seqname = '',
               shotname = '',

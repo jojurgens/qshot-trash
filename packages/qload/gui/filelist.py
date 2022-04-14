@@ -16,7 +16,7 @@ _RIGHTPANEL_TABS = True
 class GroupedViewWidget(QtGui.QWidget):
 	def __init__(self, parent, app):
 		super(GroupedViewWidget, self).__init__(parent)
-		self.app = qshot.core.connect_to_app2020(self, app, 'GroupedViewWidget')
+		self.app = qshot.core.connect_app(self, app, 'GroupedViewWidget')
 		self._firstShown = False
 		self.mainLayout = QtGui.QVBoxLayout(self)
 		self.setLayout(self.mainLayout)

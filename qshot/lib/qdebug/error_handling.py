@@ -19,7 +19,7 @@ def catch_errors(func):
     By default, when exceptions occur in decorated functions,
     the traceback is printed and the error is passed to ErrorLogger.report_exception().
 
-    if `qshot.config.DEBUG_SETTINGS['raise_caught_exceptions']` is True, the
+    if `config.RAISE_CAUGHT_EXCEPTIONS` is True, the
     exception will be raised. This is recommended for dev environments.
     """
 	# Note that tracebacks aren't really working here - it swallows what

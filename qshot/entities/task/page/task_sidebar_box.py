@@ -262,39 +262,6 @@ class TaskFilterBox(QtGui.QFrame):
 		self.set_box_dirty(None, None, [])
 		self.grid.VIEW.blockSignals(False)
 
-##	def select_rows(self, ids, wut='debug'):
-##		self._log.debug('maintain selection: %s' % ids)
-##
-####		indexes = []
-####		view = self.grid.VIEW
-####		indexes = view.getIndexes()
-####		select_indexes = []
-##
-####		key = 'id'
-####		if all([isinstance(id, basestring) for id in ids]):
-####			key = 'code'
-####
-####		for index in self.grid.VIEW.getIndexes():
-####			item = index.internalPointer()
-####			id = item.getRow-CellValue('id')
-####			if not isinstance(id, (long, int)):
-####				id # brekpoint 2016-05-18
-####			if isinstance(id, basestring) and 'SORTHACK' in id:
-####				id = id.split('-')[-1]
-####			if id in ids:
-####				select_indexes.append(index)
-####
-####		#if wut==c.t_steps_shot:
-####			#print '@sdsd', select_indexes
-####		#else:
-####			#return
-##		self.grid.VIEW.selectRows(select_indexes,
-##		                          blockSignals=CONFIG.INFINITE_TASK_LOAD_FIX)
-##		if self.what=='project':
-##			self
-##			QtGui.QApplication.processEvents()
-##			self # breakpoint 2017-02-08
-
 	def set_box_dirty(self, x=None, y=None, selection=None):
 		if selection is not None:
 			self.dirty = len(selection)>0
