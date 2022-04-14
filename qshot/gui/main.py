@@ -744,10 +744,6 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 			qttests.runGalleryTest(self)
 		elif what=='_showPlayerPopup':
 			self._showPlayerPopup(**args)
-		elif what=='show_release_notes':
-			import webbrowser
-			webbrowser.open(_qshot_bootstrap.RELEASE_NOTES)
-			self.config_global.savedQsettings['release_notes_shown'] = True
 		else:
 			self.app.execute_command(what, args)
 
