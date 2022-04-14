@@ -31,8 +31,14 @@ if ARGS.create_demo_project:
 
 QSHOT_APP_WINDOW = None
 def launch(parent=None, splashscreen=None, show=True,
-		   project='', errorlogger='', panel=False):
+		   projectname='', page='',
+		   errorlogger='', panel=False):
 	global QSHOT_APP_WINDOW
+
+	if not projectname:
+		projectname = ARGS.project or os.getenv('PROJECTNAME', '')
+	if not page:
+		page = ARGS.page
 
 	if QSHOT_APP_WINDOW:
 		# We only allow one instance of the gui
@@ -62,13 +68,11 @@ def launch(parent=None, splashscreen=None, show=True,
 		from _init_qt import _SplashScreenDummy
 		main._SPLASHSCREEN = _SplashScreenDummy()
 
-	gui = main.QshotWindow(parent=parent, app=app)
+	gui = main.QshotWindow(parent=parent, app=app,
+						   projectname=projectname, page=page)
 	app.global_config = gui.config_global
 
 	app.window = gui
-	#if _qshot_bootstrap.WINDOW_APP_GUI_REFACTOR:
-	#	gui.window = gui
-	#	app.gui = gui
 	gui._build()
 
 	# Show it

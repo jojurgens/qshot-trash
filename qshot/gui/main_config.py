@@ -73,6 +73,7 @@ class GuiConfig(object):
 	def __init__(self, parent, app,
 	             clear_settings=False,
 	             standalone=False,
+				 projectname='', page='',
 	             app_id=None,):
 		self.__dict__ = self.__shared_state
 		# When restarting app, we will need it to set global_config to this object
@@ -93,7 +94,7 @@ class GuiConfig(object):
 		if clear_settings:
 			self.savedQsettings = {}
 		else:
-			self.get_saved_settings()
+			self.get_saved_settings(projectname, page)
 		self.set_defaults()
 
 	def __repr__(self):
@@ -129,7 +130,7 @@ class GuiConfig(object):
 			self.app18.report_message('Saved QSettings (2) contains QVariant. Restoring to default')
 			qsettings2.clear()
 
-	def get_saved_settings(self):
+	def get_saved_settings(self, projectname='', page=''):
 		tm = time.time()
 		_PREFSLOG.debug('')
 		if QT_VERSION=='PyQt4':
@@ -151,8 +152,8 @@ class GuiConfig(object):
 
 		settings['last_version_used'] = qshot.__version__.split(' ')[0]
 
-		if os.getenv('QSHOT_SQLITE'):
-			settings.pop('initial_page', None)
+		if page:
+			settings['initial_page'] = page
 
 		if settings.get('initial_page')=='Candidate':
 			# Avoid getting password question when starting Qshot
@@ -173,17 +174,16 @@ class GuiConfig(object):
 		global _DRAGDROP_GLOBAL_PREFS_HACK
 		_DRAGDROP_GLOBAL_PREFS_HACK = settings['dragDrop']
 
-		if os.getenv('QSHOT_SQLITE'):
-			prj = 'demo_project' # fix another day
-		else:
-			prj  = settings.get('initial_project',
-								qshot.config.default_projects['default']['code'])
-
-		if isinstance(prj, dict):
-			prj = prj['code']
+		if not projectname:
+			projectname = os.getenv('PROJECTNAME')
+			if not projectname:
+				projectname = settings.get('initial_project',
+										  qshot.config.default_projects['default']['code'])
+		if isinstance(projectname, dict):
+			projectname = projectname['code']
 
 		try:
-			settings['initial_project'] = qshot.api.cache.ProjectCache.get(prj)
+			settings['initial_project'] = qshot.api.cache.ProjectCache.get(projectname)
 		except qshot.exc.FindOneError:
 			# If spanking new db, no project exists
 			settings['initial_project'] = None

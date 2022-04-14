@@ -22,7 +22,7 @@ XMultiTagEdit - shitty, tabbing is broken (focusNextPrevChild)
 Refresh checkBoxCombo on select (eg tags, asset combos need to show newly created items)
 Selection lost when sorting
 Fix Show Selected
-"Mark" shots
+##"Mark" shots
 """
 
 # 2022
@@ -91,19 +91,21 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 	_windowTitle = 'Qshot %s' % qshot.__version__.replace('_', ' ')
 	_log = loggers.getLogger(__name__+'.QshotWindow')
 
-	def __init__(self, parent=None, app=None):
+	def __init__(self, parent=None, app=None, projectname='', page=''):
 		if qshot.DEBUGMODE: self.DICT = self.__dict__
 		isinstance(app, qshot.application.QshotApp)
 		super(QshotWindow, self).__init__(parent)
 		self.app = app
 
 		# Group windows separately in Windows Taskbar, instead of under one Python icon
-		qshot.qt.set_windows_app_id('Qshot3')
+		qshot.qt.set_windows_app_id('Qshot3-%s' % qshot.EXECUTABLE)
 
 		self._hotkeyActions = None
 
 		self.config_global = main_config.GuiConfig(self, app=app,
-		                                           clear_settings=False)
+		                                           clear_settings=False,
+												   projectname=projectname,
+												   page=page)
 
 		self.config_global.mainwindow_instance = self
 		self.config_global.junior = False
@@ -954,11 +956,12 @@ class PageLoader(object):
 		else:
 			self._setProject(alternate)
 
-def main():
+def launch(**kwargs):
 	import qshot.gui.manage as manage
 	qapp, splashscreen = qshot.gui.manage._showSplashScreen()
-	app, gui = manage.launch(None, splashscreen)
+	app, gui = manage.launch(None, splashscreen, **kwargs)
 	qapp.exec_()
+main = launch
 
 if __name__=='__main__':
 	# The gui can be started with sqlite as data source, and optionally with a
@@ -973,4 +976,4 @@ if __name__=='__main__':
 
 	# Use the test database
 	# -testdb
-	main()
+	launch()
