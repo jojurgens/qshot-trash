@@ -48,10 +48,15 @@ _PYSIDE2 = QT_VERSION=='PySide2'
 _PYSIDE  = _PYSIDE1 or _PYSIDE2
 _QT5     = _PYQT5 or _PYSIDE2
 
-##if QT_VERSION =='PySide2':
-##	# Strange PySide2 behaviour - it must be imported before (most) other modules
-##	# Not sure if this is still an issue (2018-11-08)
-##	from PySide2 import QtCore, QtWidgets, QtGui
+# Now that we know which Python version to use, we need to set the
+# QT_PREFERRED_BINDING env var This is used by Qt.py. While Qshot uses its
+# own Qt wrapper (which is much less fancy than Qt.py - but it works and I
+# have enough to do already), some vendor stuthat Qsot uses may rely on
+# Qt.py - or the equivalent Spyder wrapper whose name I always forget.
+# The reccomended way to do this is to define a json file and set
+# QT_PREFERRED_BINDING_JSON, but I can't be bothered at this point. Sorry
+# about that, Marcus
+os.environ['QT_PREFERRED_BINDING'] = QT_VERSION
 
 # ------------------------------------------------------------------------------
 

@@ -312,12 +312,15 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 					   tooltip = 'This doesnt work at all')
 
 		qth.makeAction(experimentsMenu, 'QtAwesome...',
-		               self.showQtAwesome)
-
+		               self.showQtAwesome,
+					   tooltip=('Demo app for the Qt implememtation of FontAwesome.\n%s'
+								% os.path.normpath(qshot.ROOT + '/qt/qtawesome')))
 
 		qth.makeAction(experimentsMenu, 'Dayu Widgets...',
 		               self.showDayuWidgets,
-		               qicons.Icon(r"C:\qvisten_pipeline\qshot\vendor\dayu_widgets\dayu_widgets\static\avatar.png").QIcon)
+		               qicons.Icon(r"C:\qvisten_pipeline\qshot\vendor\dayu_widgets\dayu_widgets\static\avatar.png").QIcon,
+					   tooltip = ('Demo app for Dayu Widgets.'
+								  '\nC:\qvisten_pipeline\qshot\vendor\dayu_widgets'))
 
 		qth.makeAction(experimentsMenu, 'Apply Dayu Style',
 		               self.applyDayuStyle,
