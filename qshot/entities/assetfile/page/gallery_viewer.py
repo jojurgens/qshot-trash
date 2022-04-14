@@ -406,7 +406,7 @@ class SettingsContextMenu(QtGui.QMenu):
 	def __init__(self, parent, app):
 		super(SettingsContextMenu, self).__init__(parent)
 		self.setTitle("Viewer Settings")
-		self.app18 = app # Don't connect menu to app; it is recreated every time it is shown
+		self.app18 = app or qshot.core.get_app_from_parent(self) # Don't connect menu to app; it is recreated every time it is shown
 		if hasattr(self.app18.global_config, 'mediaviewer'):
 			conf = self.app18.global_config.mediaviewer
 			qth.makeAction(self, 'Show in Separate Window',

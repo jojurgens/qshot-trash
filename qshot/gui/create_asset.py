@@ -177,6 +177,7 @@ assets of the same type at the same time.
 		thumbnail = kwargs.pop('thumbnail')
 		code = kwargs.pop('code')
 		codes = [x.strip() for x in code.split(',')]
+		kwargs['project'] = self.project
 
 		existing = m.Asset.find(m.Asset.code.in_(codes), m.Asset.project==self.project)
 		if len(existing)==1: # [x['code'] for x in existing]

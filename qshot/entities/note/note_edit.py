@@ -440,11 +440,18 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			return
 
 		elif self.NoteApp.context.entity_type in ('Shot', 'PlayItem'):
-			if len(note['versions'])>1:
-				warnings.warn('Note is connected to more than 1 version')
-				self._log.warn('Note is connected to more than 1 version')
-			if note.get('versions'):
-				self._versionButton.loadAttachment(note['versions'][0])
+			if 'versions' not in note:
+				try:
+					raise qshot.exc.DebugError('that pesky note/versions bug just happened')
+				except:
+					qshot.RAISE_HELL('that pesky/note versions bug just happened')
+					qshot.report_exception()
+			else:
+				if len(note['versions'])>1:
+					warnings.warn('Note is connected to more than 1 version')
+					self._log.warn('Note is connected to more than 1 version')
+				elif note['versions']:
+					self._versionButton.loadAttachment(note['versions'][0])
 
 		elif self.NoteApp.context.entity_type == 'Assetfile':
 			self._assetfileButton.loadAttachment(self.NoteApp.context.entity)
