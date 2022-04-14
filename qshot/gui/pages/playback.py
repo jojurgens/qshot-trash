@@ -171,15 +171,17 @@ class PlaybackMixin(object):
 			self.app18.show_error(err.__class__.__name__, unicode(err))
 			return None, None
 
-
-
 _TIPS = qshot.gui.tooltips.PlaybackTips
 
 class PlaybackSettingsMenu(SettingsMenu):
 	_log = logging.getLogger(__name__+'.PlaybackSettingsMenu')
 	_what = 'playback'
+	def __init__(self, parent, project):
+		self.project = project
+		super(PlaybackSettingsMenu, self).__init__(parent)
 
 	def build(self):
+		app = qshot.get_app(self)
 		settings = self._menuSettings()
 		self._actions_rvpush()
 		self.addSeparator()
@@ -201,7 +203,7 @@ class PlaybackSettingsMenu(SettingsMenu):
 
 		self._actions_playbackFormat()
 
-		if self.config_page['project'] in qshot.sm._GRINI_MOVIES:
+		if self.project['code'] in qshot.sm._GRINI_MOVIES: # dbconfig
 			self._actions_dragonTakes()
 			self._actions_matte()
 
@@ -812,8 +814,7 @@ if __name__=='__main__':
 	app = QshotApp(id_2018=[qshot.__id2__,'Demo/TagDialog'])
 	applyStyle()
 
-	menu = PlaybackSettingsMenu(None, app,
-								{'project': {'code': 'kardemommeby'}})
+	menu = PlaybackSettingsMenu(None)
 
 
 	def onClicked(*x):

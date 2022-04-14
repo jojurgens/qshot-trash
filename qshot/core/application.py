@@ -4,8 +4,8 @@ from __future__ import absolute_import
 import qsix
 from qsix import *
 __all__ = ['Api', 'AppRegistry', 'Application', 'Cache', 'Commands', 'Gui',
-           'connect_app2018', 'connect_to_app2', 'connect_to_app2020',
-           'get_app_from_parent', 'restart_app']
+           'connect_app2018', 'connect_to_app2', 'connect_app',
+           'get_app_from_parent', 'get_app', 'restart_app']
 
 import os, sys
 import inspect
@@ -646,7 +646,7 @@ def __helpers(): pass
 ##		print 'Found %i class instances' % len(objects)
 ##		ob1000 = objects[:1000]
 
-def get_app_from_parent(widget):
+def get_app_from_parent(widget, require_app=True):
 	i = 0
 	while 1:
 		for damn_mess in ('app','APP','appx','app2018','app18'):
@@ -663,7 +663,11 @@ def get_app_from_parent(widget):
 			return None
 		i += 1
 		if i==100:
-			raise RuntimeError('Failed to get app from parent')
+			if not require_app:
+				return None
+			raise RuntimeError('Could not get app from parent')
+get_app = get_app_from_parent
+
 
 def connect_to_app2(widget, app=None, name='', persistent=True):
 	#if not app:
@@ -718,6 +722,24 @@ def connect_app2018(thing, app=None, name='', signals=None,
 		##			warnings.warn("You ain't got mail") # disappeared in a refactor
 		##		return
 		raise NotImplementedError('app signals')
+	return app
+
+
+def connect_app(thing, app=None, name='', require_app=True):
+	app = app or get_app_from_parent(thing, require_app=require_app)
+	# Should we enforce objectName on everything? Stupid maybe...
+	if not name:
+		if hasattr(thing, 'objectName'):
+			if callable(thing.objectName):
+				name = thing.objectName()
+			else:
+				name = thing.objectName
+		else:
+			name = thing.__class__.__name__
+	if not name:
+		raise AttributeError('Could not determine name')
+
+	app.register_widget(name or thing.objectName(), thing)
 	return app
 
 def restart_app(current):

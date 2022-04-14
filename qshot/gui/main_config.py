@@ -5,11 +5,9 @@ import qshot
 from qshot import C
 from qshot.qt import QtGui, QtCore, Qt, QT_VERSION
 import qshot.qt.qthelpers as qth
-import qshot.icons2 as qicons
 import qshot.config as CONFIG
 from qshot.qt import QtCore
-from qshot.lib.dicts import DictMixin
-from qshot.core.preferences import check_type, set_preference_value
+from qshot.core.preferences import set_preference_value
 
 from qshot import loggers
 _PREFSLOG = loggers.getLogger('qshot.PREFS.main_config')
@@ -407,12 +405,12 @@ class SettingsMenu(QtGui.QMenu):
 	_what = 'playback'
 	settingChanged = QtCore.Signal(dict)
 
-	def __init__(self, parent, app, config_page):
+	def __init__(self, parent, **kwargs):
 		super(SettingsMenu, self).__init__(parent)
-		self.DICT = self.__dict__
+		if kwargs:
+			qshot.RAISE_HELL('SettingsMenu need no kwargs')
+		if qshot.DEBUGMODE: self.DICT = self.__dict__
 		self.setTearOffEnabled(True)
-		self.app18 = qshot.connect_app2018(self, app)
-		self.config_page = config_page
 		self._actions = {}
 		self._actionGroups = {}
 		self.build()
@@ -420,11 +418,12 @@ class SettingsMenu(QtGui.QMenu):
 			qshot.RAISE_HELL('setValue method')
 
 	def settings(self):
+		app = qshot.core.get_app(self)
 		try:
 			if self._what=='playback':
-				return self.app18.preferences2018.playPrefs
+				return app.preferences2018.playPrefs
 			else:
-				return self.app18.global_config.savedQsettings[self._what]
+				return app.global_config.savedQsettings[self._what]
 		except AttributeError:
 			return {}
 	_menuSettings = settings

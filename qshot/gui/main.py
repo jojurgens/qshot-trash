@@ -954,16 +954,7 @@ class PageLoader(object):
 		else:
 			self._setProject(alternate)
 
-
-
-ROLLBAR = False
 def main():
-	#import _init_qt
-	#if splashscreen and not isinstance(splashscreen, (QtGui.QSplashScreen,
-	#												  _init_qt._SplashScreenDummy)):
-	#	raise TypeError('splashscreen')
-    #
-	#_qapp = _init_qt.startup()
 	import qshot.gui.manage as manage
 	qapp, splashscreen = qshot.gui.manage._showSplashScreen()
 	app, gui = manage.launch(None, splashscreen)

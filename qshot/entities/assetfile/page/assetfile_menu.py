@@ -117,13 +117,14 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 ##		               icon = qicons.filetypes.folder)
 
 		self.addSeparator()
-		app = qshot.core.get_app_from_parent(self)
-		page = app.page().page_type
+		app = qshot.get_app(self) # parent mainPage, not subtab page!
+		pageType = app.page().page_type
+
 
 		if any([x['show_in_project_gallery'] for x in entities]):
 			self.makeAction("Remove From Project Gallery",
 				            lambda: self.add_remove_project_gallery(False))
-		elif page != 'Overview':
+		elif pageType != 'Overview':
 			self.makeAction("Add to Main Project Gallery",
 				            lambda: self.add_remove_project_gallery(True))
 
@@ -131,7 +132,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.addSeparator()
 
 		from qshot.entities.assetfile.page.gallery_viewer import SettingsContextMenu # avoid circular
-		self.settingsMenu = SettingsContextMenu(self, self.APP_HACK)
+		self.settingsMenu = SettingsContextMenu(self)
 		self.addMenu(self.settingsMenu)
 		self.addSeparator()
 

@@ -188,8 +188,8 @@ assets of the same type at the same time.
 		elif existing:
 			err1 = ', '.join(["'%s'"%e.code for e in existing[:-1]])
 			self.showError('Duplicate name error',
-			                "Assets named %s and '%s' already exist"\
-			                % (err1, existing[-1].code))
+			               "Assets named %s and '%s' already exist"\
+			               % (err1, existing[-1].code))
 			self._restoreAfterSave()
 			return
 

@@ -96,7 +96,7 @@ class PlayerWidget(QtGui.QWidget):
 		from qshot.lib.debug import reload_scripts
 		self.gui.audioButton.clicked.connect(reload_scripts)
 
-		self.settingsMenu = SettingsMenu(self, self.app18)
+		self.settingsMenu = SettingsMenu(self)
 		self.gui.settingsButton.setMenu(self.settingsMenu)
 
 		self.timer = QTimer(self)

@@ -432,7 +432,7 @@ class LinkedImageButton(QtGui.QPushButton):
 		self._log.nag('')
 		self.entity = None
 		self._hover = False
-		self.app = qshot.connect_app2018(self, app)
+		self.app = qshot.connect_app2018(self, app) # APP NOT OK
 		self.DICT = self.__dict__
 		self._playIcon = qicons.Icon(qshot.ROOT+r'\qt\tank\playback_label\play_icon.png').QPixmap
 		self._playIconInactive = qicons.Icon(qshot.ROOT+r'\qt\tank\playback_label\play_icon_inactive.png').QPixmap

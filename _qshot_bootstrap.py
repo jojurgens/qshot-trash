@@ -1,7 +1,7 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime, argparse as _argparse
 
-__version__ = '3.7.0-beta2'
+__version__ = '3.7.0-beta3'
 __detailed_version__ = __version__ # backwards compatibility hack
 __doc_version__ = '3.6.3'
 
@@ -314,7 +314,7 @@ def set_sys_path():
 			if p not in syspath3:
 				syspath3.append(p)
 	sys.path = syspath3
-	
+
 	bootstrap_sqalchemy()
 
 def _get_executable():

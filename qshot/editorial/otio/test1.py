@@ -11,7 +11,7 @@ try:
 	import qshot
 except ImportError:
 	import sys
-	sys.path.append(r'C:\qvisten_pipeline\qshot-dev')
+	sys.path.append(r'C:\qvisten_pipeline\qshot\qshot-master')
 
 #from  opentimelineio. import adapters, schema
 #timeline = adapters.read_from_file(r"N:\sabeltann\editorial\qshot_import\q000.0_v001\q000.0.edl")
@@ -48,17 +48,17 @@ track2 = schema.Track(name='Track2')
 timeline.tracks.append(track2)
 
 shotlist2 = (
-    ('s1', 1, 95,    "/movie/animatic2.mov"),
-    ('s2', 96, 205,  "/movie/animatic2.mov"),
-    ('s3', 206, 300, "/movie/animatic2.mov"))
+    ('s1', 1, 163, r"N:\kardemommeby\feature\movies\shots\comp\q002.5\dnxhd\q002.5_s001.0_comp_v002.mov"),
+    ('s2', 1, 85,  r"N:\kardemommeby\feature\movies\shots\comp\q002.5\dnxhd\q002.5_s002.0_comp_v001.mov"),
+    ('s3', 1, 53,  r"N:\kardemommeby\feature\movies\shots\comp\q002.5\dnxhd\q002.5_s003.0_comp_v001.mov"))
 make_clips(track1, shotlist2)
-make_clips(track2, shotlist2)
+#make_clips(track2, shotlist2)
 
 for clip in timeline.each_clip():
 	print(clip)
 
-adapters.write_to_file(timeline, "something.otio")
-adapters.write_to_file(timeline, "something.xml")
+adapters.write_to_file(timeline, r"C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-master\qshot\editorial\otio\test1.otio")
+#adapters.write_to_file(timeline, r"C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-master\qshot\editorial\otio\test1.xml")
 
 import gui
 gui.main(timeline)

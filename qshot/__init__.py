@@ -60,8 +60,8 @@ from . import core
 from .config import debug2 as debug
 from .core import exceptions as exc
 from .core.exceptions import ArgumentError
-from .core import (connect_to_app2, connect_app2018, RAISE_HELL, deprecation_warning,
-				   catch_errors, swallow)
+from .core import (connect_to_app2, connect_app2018, connect_app, get_app,
+				   RAISE_HELL, deprecation_warning, catch_errors, swallow)
 
 #-------------------------------------------------------------------------------
 
