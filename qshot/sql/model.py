@@ -72,8 +72,9 @@ def commit(events=None):
 
 #from qshot.sql.users_projects.project import Project
 #from qshot.sql.users_projects.user import User
+from qshot.sql.users_projects import *
 
-
+"""
 class Project(_b.EntityBase, DeclarativeBase,
               _b.Thumbnail_mixin):
 	__tablename__ =  cap('Project')
@@ -180,7 +181,7 @@ class Project(_b.EntityBase, DeclarativeBase,
 
 	@sq.orm.validates('code')
 	def _validate_code(self, key, value):
-		"""Update ``projectname`` value on all entitities that are linked to this project"""
+		'''Update ``projectname`` value on all entitities that are linked to this project'''
 		if value=='default':
 			raise qshot.exc.ArgumentError("A project's code cannot be 'default'")
 		old_value = self.code
@@ -203,9 +204,9 @@ class Project(_b.EntityBase, DeclarativeBase,
 					print('Update projectname on %i %ss' \
 					      % (len(entities), entities[0].entity_type.lower()))
 		return value
-
+"""
 # =============================================================================
-
+"""
 class User(_b.EntityBase, DeclarativeBase,
            _b.Thumbnail_mixin):
 	__tablename__ =  cap('User')
@@ -268,7 +269,7 @@ class User(_b.EntityBase, DeclarativeBase,
 		if not self.code:
 			self.code = _str_safe(value)
 		return value
-
+"""
 # =============================================================================
 
 class Candidate(_b.EntityBase, DeclarativeBase,
@@ -2441,7 +2442,7 @@ sqh.setup_one_to_many(Version, CutItem,  backref='cut_items')
 x_Shot_Asset      = sqh.setup_many_to_many(Shot,      Asset,     lazy='select')
 x_Sequence_Asset  = sqh.setup_many_to_many(Sequence,  Asset,     lazy='select')
 x_Scene_Asset     = sqh.setup_many_to_many(Scene,     Asset,     lazy='select')
-x_Project_User    = sqh.setup_many_to_many(Project,   User,      lazy='select')
+##x_Project_User    = sqh.setup_many_to_many(Project,   User,      lazy='select')
 x_Task_User       = sqh.setup_many_to_many(Task,      User,      lazy_first='subquery', lazy_second='select')
 x_Shot_Take       = sqh.setup_many_to_many(Shot,      Take,      lazy='select')
 x_Note_Asset      = sqh.setup_many_to_many(Note,      Asset,     lazy='select')
