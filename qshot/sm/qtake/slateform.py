@@ -48,11 +48,8 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 		self.gui.w_hdri._setStuff(self.DADDY.app, 'hdri')
 		self.gui.w_setup._setStuff(self.DADDY.app, 'setup')
 		self.gui.createLightSetupButton.clicked.connect(self.createLightSetup)
-		self.gui.createUnitSetupButton.clicked.connect(self.createUnitSetup)
-		self.gui.openUnitSetupFolderButton.clicked.connect(lambda *x: self.openSetupdir('unit'))
 		self.gui.openLightSetupFolderButton.clicked.connect(lambda *x: self.openSetupdir('light'))
 		self.gui.warningLabel.hide()
-		self.gui.openUnitSetupFolderButton.setIcon(qicons.actions.nounproject_folder_open.QIcon)
 		self.gui.openLightSetupFolderButton.setIcon(qicons.actions.nounproject_folder_open.QIcon)
 
 		self.gui.w_status.hide()
@@ -296,17 +293,6 @@ Do you still want to resume shooting?"""
 		dlg.setupCreated.connect(onLightSetupCreated)
 		dlg.exec_()
 
-	def createUnitSetup(self):
-		self._log.debug('')
-		def onUnitSetupCreated(setup):
-			self.gui.w_setup.populate(self.DADDY.app, 'setup')
-			self.gui.w_setup.setValue(setup['code'])
-
-		import qshot.entities.smunitsetup.page.smunitsetup_actions as ac
-		dlg = ac.CreateUnitSetupDialog(self)
-		dlg.setupCreated.connect(onUnitSetupCreated)
-		dlg.exec_()
-
 	def openSetupdir(self, what):
 		self._log.debug('')
 		self.DADDY.app.open_setupdir(what)
@@ -341,7 +327,7 @@ class SetupCombo(QtGui.QComboBox):
 	def _setStuff(self, app, column):
 		self.app = app
 		self.column = column
-		self.enttype = 'SmLightSetup' if column in ('hdri', 'lightsetup_id') else 'SmUnitSetup'
+		self.enttype = 'SmLightSetup'
 
 	def populate(self, app, column):
 		lightSetups = qshot.api.find(self.enttype, projectname='kardemommeby', map_entity=False)

@@ -975,21 +975,6 @@ class Slate(_b.EntityBase, DeclarativeBase,
 			raise qshot.exc.UserError('Assets, sequences and takes must be added to slate by api')
 		return value
 
-class SmUnitSetup(_b.EntityBase, DeclarativeBase,
-				 _b.ProjectLink_mixin,
-				 _b.Thumbnail_mixin):
-	__tablename__ = 'SmUnitSetup'
-	status     = sq.Column(sq.String(16), default='')
-	location   = sq.Column(sq.String(128), default='')
-	unit       = sq.Column(sq.Integer)
-	version    = sq.Column(sq.Integer)
-	comments   = sq.Column(sq.Text)
-	seqnames   = sq.Column(sq.String(1024), default='')
-	seqnames   = sq.Column(sq.String(256), default='')
-	slatenames = sq.Column(sq.String(1024), default='')
-	slate_count= sq.Column(sq.Integer)
-	path       = sq.Column(sq.String(256), default='')
-
 class SmLightSetup(_b.EntityBase, DeclarativeBase,
 				   _b.ProjectLink_mixin,
 				   _b.Thumbnail_mixin):
@@ -2411,10 +2396,7 @@ x_Slate_Shot     = sqh.setup_many_to_many(Slate, Shot, lazy='select')
 x_Slate_Note     = sqh.setup_many_to_many(Slate, Note, lazy='select')
 sqh.setup_one_to_many(Slate, Shotgroup)
 sqh.setup_one_to_many(Slate, Take)
-sqh.setup_one_to_many(SmUnitSetup, Slate)
 sqh.setup_one_to_many(SmLightSetup, Slate)
-#sqh.setup_one_to_many(StudioSetup, Slate)
-x_UnitSetup_Asset  = sqh.setup_many_to_many(SmUnitSetup, Asset, lazy='select')
 
 
 # ..............................................................................
@@ -2481,16 +2463,6 @@ Assetfile.slate = sq.orm.relationship(cap('Slate'),
                                      lazy=True)
 Assetfile.slate_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Slate.id')))
 
-# Gallery > SmUnitSetup
-setattr(SmUnitSetup, qshot.constants.GALLERY_FILES,
-        sq.orm.relationship(cap('Assetfile'),
-                            back_populates = 'unitsetup',
-                            lazy=True))
-Assetfile.unitsetup = sq.orm.relationship('SmUnitSetup',
-                                     back_populates=qshot.constants.GALLERY_FILES,
-                                     primaryjoin='Assetfile.smunitsetup_id==SmUnitSetup.id',
-                                     lazy=True)
-Assetfile.smunitsetup_id = sq.Column(sq.Integer, sq.ForeignKey('SmUnitSetup.id'))
 
 # Gallery > SmLightSetup
 setattr(SmLightSetup, qshot.constants.GALLERY_FILES,
@@ -2589,7 +2561,6 @@ TABLE_IDS = {
 	'ProcessedEvent':34,
 	'SchemaColumnDefault': 35,
 	'SmLightSetup':  36,
-	'SmUnitSetup':   37,
    }
 
 # -----------------------------------------------------------------------------

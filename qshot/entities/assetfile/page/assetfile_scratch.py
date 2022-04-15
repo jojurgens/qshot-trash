@@ -52,8 +52,8 @@ if 1:
 					link_clauses2 = [{'conditions': clause, 'operator': 'all'} for clause in link_clauses]
 					link_conditions = {'conditions': link_clauses2, 'operator': 'any'}
 			else:
-				links = dict((x,[]) for x in ('asset', 'shot', 'sequence', 'slate',
-											  'smlightsetup', 'smunitsetup'))
+				links = dict((x,[]) for x in ('asset', 'shot', 'sequence',
+											  'slate', 'smlightsetup'))
 				if entities[0]['entity_type']=='Assetfile':
 					# This is the 'Related images' tab in the Gallery page.
 					# Show related images (other items belonging to the same Assetfile
@@ -76,8 +76,7 @@ if 1:
 						links['shot'].extend([s['id'] for s in shots])
 					else:
 						for entity in entities:
-							for typ in ('Asset', 'Sequence', 'Shot', 'Slate',
-										'SmLightSetup', 'SmUnitSetup'):
+							for typ in ('Asset', 'Sequence', 'Shot', 'Slate', 'SmLightSetup'):
 								if entity['entity_type']==typ:
 									links[typ.lower()].append(entity['id'])
 

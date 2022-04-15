@@ -11,7 +11,7 @@ _projects_with_takes = [
 has_sidebar = 'Task Shot Asset Cut Movie Note Playlist Project Take Version Sequence Element'.split(' ')
 
 has_subtabs = ('Task Shot Asset Assetfile Computer Movie Note Playlist Slate Render User' +\
-			   ' Project PublishFile Sequence Task Version SmUnitSetup SmLightSetup Element ' +\
+			   ' Project PublishFile Sequence Task Version SmLightSetup Element ' +\
 			   c.PLAYLIST_PAGETYPE + ' Skattefunn').split(' ')
 
 has_notes = ['Asset', 'Sequence', 'Shot', 'Take', 'Version',
@@ -21,7 +21,7 @@ has_notes = ['Asset', 'Sequence', 'Shot', 'Take', 'Version',
 auto_load = ('Asset Computer Config Note Project PublishEvent Candidate'
 			 ' PublishFile Render Sequence Task User'
 			 ' Qa_activities Qa_hours TaskWork Work').split(' ')
-show_all_when_no_filters = ('Asset Computer SmUnitSetup SmLightSetup Element'
+show_all_when_no_filters = ('Asset Computer SmLightSetup Element'
 							' Qa_activities Qa_hours TaskWork Work').split(' ')
 page_without_filters = ['Sequence']
 
@@ -68,7 +68,7 @@ subtabs_explorer = ('Project', 'Asset', 'Sequence',  'Shot', 'Task', 'Take',
 					c.PLAYLIST_PAGETYPE, 'Element')
 subtabs_versions = ('Shot', 'Task', 'Take', 'Movie')
 subtabs_gallery  = ('Project', 'Asset', 'Sequence', 'Task', 'Shot', 'Assetfile',
-					'Slate', 'SmUnitSetup', 'SmLightSetup')
+					'Slate', 'SmLightSetup')
 subtabs_tasks    = ('Asset','Shot', 'Take', 'Version', 'Movie', 'Assetfile',
 					'Task', 'Sequence', 'User', c.PLAYLIST_PAGETYPE, 'Element')
 subtabs_linked_asset_shot = ('Asset', 'Shot')

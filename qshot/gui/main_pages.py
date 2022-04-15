@@ -26,7 +26,7 @@ class PageManager(QtGui.QWidget):
 	pages = {
 	    'standalone_pages': ['Help', 'Project', 'MyTasks', 'Tasks', 'ColumnSchema',
 	                         'User', 'Note', 'Ticket', 'Candidate', 'Computer',
-	                         'SmUnitSetup', 'SmLightSetup', 'TaskWork', 'Work',
+	                         'SmLightSetup', 'TaskWork', 'Work',
 	                         'Qa_activities', 'Qa_hours', 'Skattefunn'],
 
 	    'Note': {},
@@ -690,7 +690,6 @@ class PageSet(QtGui.QTabWidget):
 		            .replace('Overviews', 'Overview')\
 		            .replace('Cutlists', 'Editorial')\
 		            .replace('Columnschemas', 'Custom Columns')\
-		            .replace('SmUnitSetups', 'Unit Setup')\
 		            .replace('SmLightSetups', 'Light Setup')
 
 	def tabObjectName(self, index):

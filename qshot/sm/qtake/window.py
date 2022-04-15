@@ -351,36 +351,6 @@ if __name__=='__main__':
 		'status': 'wtg',
 		'entity_type': 'Slate'
 	}
-##	SLATE.update({
-##	    'focal_length': 35.0,
-##	    'focus_dist': 123.456,
-##	    'lens': 'LENS',
-##		'smlightsetup_id': 1,
-##		'smunitsetup_id': None,
-##	    'lighting_camera': 'DOP',
-##	    'machine': 'MACHINE',
-##		'rotate': 1,
-##		'camera': 'CAM',
-##		'aperture': 'AP',
-##		'camera_assistant': 'CAMASS',
-##		'animator': 'ANIM',
-##		'unit': -1
-##	})
-	SLATE.update({
-##	    'focal_length': None,
-##	    'focus_dist': None,
-##	    'lens': '',
-##		'smlightsetup_id': None,
-##		'smunitsetup_id': None,
-##	    'lighting_camera': '',
-##	    'machine': '',
-##		'rotate': 0,
-##		'camera': '',
-##		'aperture': '',
-##		'camera_assistant': '',
-##		'animator': 'ANIM',
-##		'unit': -1
-	})
 	from qshot.qt.style import applyQshotStyle
 
 	window = QTakeWindow(parent=None, slate=SLATE)

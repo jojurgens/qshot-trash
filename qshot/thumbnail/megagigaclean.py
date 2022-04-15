@@ -68,7 +68,6 @@ TABLES = [
 	'shot',
 	'slate',
 	'smlightsetup',
-	'smunitsetup',
 	'take',
 	'task',
 	'user',

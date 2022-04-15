@@ -40,9 +40,6 @@ class CustomPagesMenu(QtGui.QMenu):
 	        ima.icon2('github'))
 		self.addSeparator()
 
-		#qth.makeAction(self, 'KMB Unit Setup',
-	    #               lambda: self._setPageHack('SmUnitSetup', None))
-
 		qth.makeAction(self, 'KMB Light Setup/HDRI',
 	                   lambda: self._setPageHack('SmLightSetup', None))
 

@@ -35,7 +35,7 @@ config = {
         },
     'Slate': {
         'parents': ['Project', 'Sequence', 'Shot', 'Asset',
-					'Shotgroup', 'SmUnitSetup', 'SmLightSetup'],
+					'Shotgroup', 'SmLightSetup'],
         'children': ['Take', 'Note', 'Assetfile'],
         },
     'Version': {
@@ -94,12 +94,8 @@ def _unlink_parents(rec):
 		unlink('Take', [('take', None),('takes', []),
 		                ('takename', ''), ('takenames', '')])
 
-	if 'SmUnitSetup' in parents:
-		# remove from rec.smunitsetup.slatenames
-		unlink('SmUnitSetup', [('smunitsetup', None), ('setup', '')])
-
 	if 'SmLightSetup' in parents:
-		# remove from rec.smunitsetup.slatenames
+		# remove from rec.smlightsetup.slatenames
 		unlink('SmLightSetup', [('smlightsetup', None), ('hdri', '')])
 
 	if 'Shotgroup' in parents:
@@ -721,7 +717,6 @@ def retire_slate(rec, commit=True, force=False):
 						 'files': rec.files,
 						 'shotgroups': rec.shotgroups,
 						 'smlightsetup': rec.smlightsetup_id,
-						 'smunitsetup': rec.smunitsetup_id,
 						 'project': rec.project_id,
 						 'notes': [x.id for x in rec.notes],
 						 'tasks': [x.id for x in rec.tasks],
