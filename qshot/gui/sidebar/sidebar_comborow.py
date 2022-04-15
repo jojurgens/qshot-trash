@@ -1,5 +1,3 @@
-from qshot.qsix import *
-
 import warnings
 import qshot
 from qshot.qt import QtGui, QtCore, Qt

@@ -1,4 +1,3 @@
-from qshot.qsix import *
 import qshot
 from qshot import constants as c
 import qshot.icons2 as qicons

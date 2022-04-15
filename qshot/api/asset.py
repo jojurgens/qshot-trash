@@ -1,5 +1,4 @@
 from __future__ import absolute_import
-from qshot.qsix import *
 __all__ = ['AssetInfo',  'create_asset']
 
 import time

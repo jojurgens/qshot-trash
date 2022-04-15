@@ -210,7 +210,7 @@ class Command(object):
 
 	def raise_exception(self, err):
 		self.__log.error(repr(err))
-		raise type(err), err, _x.qsix.exc_info()[2]
+		raise type(err), err, sys.exc_info()[2]
 
 	def show_traceback(self, exception):
 		from qshot.qt import QtGui

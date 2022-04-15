@@ -24,9 +24,6 @@ from . import scratch as api_scratch
 from . import query_helpers
 log = loggers.getLogger(__name__)
 
-from qshot.qsix import *
-
-
 # ToDo: Check out:
 # https://github.com/absent1706/sqlalchemy-mixins/blob/master/sqlalchemy_mixins/smartquery.py
 

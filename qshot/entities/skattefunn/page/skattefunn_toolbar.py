@@ -1,7 +1,7 @@
 # -*- coding: utf-8-*-
 
 from __future__ import absolute_import
-from qshot.qsix import *
+
 import qshot.icons2 as qicons
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt import qtwidgets2 as qtw

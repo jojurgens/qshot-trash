@@ -1,6 +1,4 @@
-from __future__ import print_function
-from __future__ import absolute_import
-import qshot.qsix
+from __future__ import print_function, absolute_import
 
 __all__ = ['catch_errors', 'swallow', 'RAISE_HELL', 'deprecation_warning',
            'report_exception', 'report_message', 'compatibility', 'extract_thumbnail']

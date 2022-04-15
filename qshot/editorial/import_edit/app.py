@@ -1,6 +1,5 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function
-from qshot.qsix import *
 
 __all__ = ['Importer', 'ImportEdl'] # , 'KnertenImportApp', 'SabeltannImportApp']
 

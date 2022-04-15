@@ -1,4 +1,3 @@
-from qshot.qsix import *
 from qshot import odict, loggers, api
 import qshot.config.tasks as config_tasks
 import qshot.gui.sidebar.sidebar as sidebar

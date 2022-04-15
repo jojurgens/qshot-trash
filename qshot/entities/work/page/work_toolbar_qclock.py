@@ -1,6 +1,6 @@
-from qshot.qsix import *
 import datetime
 import pprint
+
 import qshot
 from qshot import api
 import qshot.icons2 as qicons
