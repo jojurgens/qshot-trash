@@ -134,15 +134,6 @@ def _init_events(): # huh?
 		if str(args[0].original_exception) == "OperationalError(2006, 'MySQL server has gone away')":
 			print('CONNECTION ERROR')
 
-
-def _make_things_fail():
-	"""Purposely do something that will invalidate the session.
-	This is to test Qshot's automatic reconnect functionality."""
-	import model
-	shot = model.Shot(code=[1,2,3])
-	shot.add_to_session()
-	shot.commit(auto_reconnect=False)
-
 def setup_session():
 	global SESSION, EVENTLOG_SESSION
 	if not qshot.sql.FLASK_SQA_HACK and not os.getenv('CREATING_DB', None):

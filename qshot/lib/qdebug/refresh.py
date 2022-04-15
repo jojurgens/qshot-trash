@@ -192,8 +192,8 @@ def refresh(logger=None):
     if 'qshot' in __file__:
 		# Some Qshot modules are imported by magic and then cached, so need
 		# to clear the cache as well
-		import qshot.core.support
-		qshot.core.support._MODULES.clear()
+		import qshot.gui.pages
+		qshot.gui.pages._MODULES.clear()
 
     print('Refreshed code in {:2f}'.format(time.time()-tm))
 

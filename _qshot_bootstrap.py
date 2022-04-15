@@ -468,7 +468,7 @@ def setup_logging(level=0,
 	#loggers.QSHOT_LOGGER.critical('CLEAR_LOG')
 	return level
 
-def setup_test_environment():
+def setup_test_environment(default_username):
 	from qshot.sql.database import DatabaseConfig
 	os.environ['QSHOT_SQLITE'] = 'True'
 	os.environ['RUNNING_UNITTEST'] = 'True'

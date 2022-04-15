@@ -1,3 +1,4 @@
+import sys
 from qshot import Path
 
 _MODULES = {}

@@ -641,7 +641,7 @@ class EntityBase(Base):
 	created_at     = sq.Column(sq.DateTime,   nullable=True, info={'no_events': True})
 	updated_at     = sq.Column(sq.DateTime,   nullable=True, info={'no_events': True})
 
-	retired	= sq.Column(sq.Boolean, nullable=False, default=0,
+	retired	= sq.Column(sq.Boolean, default=0,
 	                    doc = ('If 1, record should be considered deleted. '
 	                           'If 2, record should be omitted from most queries.'))
 

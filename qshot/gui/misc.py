@@ -276,7 +276,7 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		               lambda *x: self.createDatabaseError(),
 		               qicons.icons.bug)
 
-		qth.makeAction(errorMenu, 'Destroy Session',
+		qth.makeAction(errorMenu, 'Destroy SQlAlchemy Session',
 		               lambda *x: self.destroySession(),
 		               qicons.icons.bug,
 		               tooltip = _TIPS.destroySession)
@@ -429,10 +429,16 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		shot.commit(auto_reconnect=False)
 
 	def destroySession(self):
-		from qshot.sql.session import _make_things_fail, SESSION
+		"""
+		Purposely do something that will invalidate the session.
+		This is to test Qshot's automatic reconnect functionality."""
+		from qshot.sql.session import SESSION
 		SESSION.SHOW_DIALOG_HACK = self.appx.gui.show_info
+		from qshot.sql.model import Shot
 		try:
-			_make_things_fail()
+			shot = Shot(code=[1,2,3])
+			shot.add_to_session()
+			shot.commit(auto_reconnect=False)
 		except Exception as err:
 			self.appx.gui.show_traceback(err)
 
@@ -454,44 +460,6 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		except Exception as err:
 			import qshot.lib.debug
 			qshot.lib.debug.show_stacktrace(self, err)
-
-##	def findByAddress(self):
-##		w = qth.findByAddress(self._parent().parent())
-##		if w:
-##			print w, w.objectName()
-
-	def showPaletteEditor(self, *x):
-		import qshot.qt.style.config.gui as guiconfig3
-		self.colorConfigGui = guiconfig3.showColorConfigGui(self.mainWindow)
-
-	def showDictEditor(self):
-		if not any(['spyderlib-py26' in p for p in sys.path]):
-			sys.path.append(qshot.VENDOR_DIR+'/spyderlib-py26')
-		import spyderlib.widgets.dicteditor as dicteditor
-
-		settings = self.mainWindow().config_global.savedQsettings
-		from copy import deepcopy
-		settingss = {'views':{},'widgets':{}}
-		for k,v in settings.items():
-			if k.startswith('views'):
-				try:
-					settingss['views'][k] = deepcopy(v)
-				except:
-					settingss['views'][k] = str(v)
-			elif k.startswith('widgets/'):
-				continue
-##				try:
-##					settingss['widgets'][k] = deepcopy(v)
-##				except:
-##					settingss['widgets'][k] = str(v)
-			else:
-				try:
-					settingss[k] = deepcopy(v)
-				except:
-					settingss[k] = str(v)
-		self._dicteditor_dialog = dicteditor.DictEditor()
-		self._dicteditor_dialog.setup(settingss)
-		self._dicteditor_dialog.show()
 
 def show_database_connections(parent):
 	import qshot.sql.database_connections as conn

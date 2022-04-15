@@ -199,7 +199,8 @@ class QClockWindow(QtGui.QMainWindow):
 def submit_to_core(parent, user_id, date, taskwork_rows, callback, message=''):
 	LOG.debug('submit_to_core user_id={user_id}, date={date} - {count} rows'
 	          .format(count=len(taskwork_rows), **locals()))
-	from qshot.qt.widgets.dialogs import TextDialog, showTraceback
+	from qshot.lib.qdebug.widgets import showTracebackDialog2
+	from qshot.qt.widgets.dialogs import TextDialog
 	from qshot.apps.qclock import sync_hours
 
 	if not taskwork_rows:
@@ -233,7 +234,7 @@ def submit_to_core(parent, user_id, date, taskwork_rows, callback, message=''):
 			QtGui.QMessageBox.critical(parent, 'Sync Error', msg)
 			return
 		else:
-			showTraceback(parent, err, True)
+			showTracebackDialog2(parent, err, True)
 
 	if not syncer.qs_hours:
 		QtGui.QMessageBox.information(parent, 'Nada', 'Nothing to do here')
@@ -247,7 +248,7 @@ def submit_to_core(parent, user_id, date, taskwork_rows, callback, message=''):
 			syncer.sync()
 			callback()
 		except Exception as err:
-			showTraceback(parent, err, True)
+			showTracebackDialog2(parent, err, True)
 
 	reply = TextDialog(parent, 'Sync to Qore',
 					   headerText=message or ('Do you want to submit the following changes?'),

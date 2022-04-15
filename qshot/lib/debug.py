@@ -80,8 +80,8 @@ def reload_scripts():
 
 	# Some Qshot modules are imported by magic and then cached, so need
 	# to clear the cache as well
-	import qshot.core.support
-	qshot.core.support._MODULES.clear()
+	import qshot.gui.pages
+	qshot.gui.pages._MODULES.clear()
 	print('-'*100)
 
 def swallow_stdout():

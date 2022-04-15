@@ -144,20 +144,19 @@ class Gui(object):
 		and the exception text. Then re-raise the actual exception.
 		"""
 		# todo: Show a slightly more friendly gui, with traceback text hidden by default.
-		exception_message = unicode(exception)
-		message = unicode('%s: %s' % (exception.__class__.__name__, exception_message))
+		message = unicode('%s: %s' % (exception.__class__.__name__, exception.message))
 
 		from qshot.lib.qdebug import format_traceback
 		stack = format_traceback(exception)
 
 		if 'stacktrace_window' not in self.app.registry.things:
-			import qshot.qt.widgets.dialogs as dialogs
-			dlg = dialogs.showTraceback(self.window, exception, raise_exception)
+			from qshot.lib.qdebug.widgets import showTracebackDialog2
+			dlg = showTracebackDialog2(self.window, exception, raise_exception)
 			dlg.resize(700, 350)
 			self.app.registry.things['stacktrace_window'] = dlg
 
 		dlg = self.app.registry.things['stacktrace_window']
-		dlg.update(exception.__class__.__name__, exception_message, '\n'.join(stack))
+		dlg.update(exception.__class__.__name__, exception.message, '\n'.join(stack))
 		dlg.show()
 
 		self.app.raise_exception(exception)

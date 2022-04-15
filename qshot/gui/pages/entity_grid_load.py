@@ -149,7 +149,9 @@ class GridLoader(object):
 			try:
 				assert filters[0][1] in ('is', 'is_not')
 			except:
-				qshot.RAISE_HELL('wrong filters') # fuck this
+				if qshot.DEBUGMODE:
+					import warnings
+					warnings.warn('GridLoader._setCurrentFilters() WRONG filters')
 		if isinstance(filters, (list, dict)):
 			# Sometimes the filters object is cleared during load,
 			# so store a copy of it rather than the original object
