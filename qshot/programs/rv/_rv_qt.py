@@ -69,7 +69,7 @@ class ProjexUi(QtGui.QDockWidget):
 
 		import wing
 
-		import projexui.xtreewidget.xtreewidget as xtreewidget
+		import qshot.qt.projexui.xtreewidget.xtreewidget as xtreewidget
 		self._widget = xtreewidget._demo()
 		self.setWidget(self._widget)
 

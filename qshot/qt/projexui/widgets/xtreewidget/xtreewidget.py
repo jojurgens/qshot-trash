@@ -28,20 +28,20 @@ if __name__=='__main__':
     sys.path.append(r'c:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\qt\projexui\projex')
     sys.path.append(r'c:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\qt\projexui\projexui')
 
-from projexui._qt_hack import QtGui, QtCore, Signal, Slot, Property, wrapVariant, unwrapVariant
+from qshot.qt.projexui._qt_hack import QtGui, QtCore, Signal, Slot, Property, wrapVariant, unwrapVariant
 ##from xml.etree import ElementTree
 
 import projex.sorting
 
-from projex.enum import enum
+from qshot.qt.projexui.projex.enum import enum
 import projex.text
-from projex.text import nativestring
+from qshot.qt.projexui.projex.text import nativestring
 
-from projexui import resources
+from qshot.qt.projexui import resources
 
-from projexui.xexporter import XExporter
-##from projexui.widgets.xpopupwidget import XPopupWidget
-from projexui.xpainter import XPainter
+from qshot.qt.projexui.xexporter import XExporter
+##from qshot.qt.projexui.widgets.xpopupwidget import XPopupWidget
+from qshot.qt.projexui.xpainter import XPainter
 
 from xtreewidgetdelegate import XTreeWidgetDelegate
 from xtreewidgetitem import XTreeWidgetItem
@@ -586,8 +586,8 @@ class XTreeWidget(QtGui.QTreeWidget):
         single argument for a list of items and then return a QMimeData \
         instance.
 
-        :usage      |from projexui.qt.QtCore import QMimeData, QWidget
-                    |from projexui.widgets.xtreewidget import XTreeWidget
+        :usage      |from qshot.qt.projexui.qt.QtCore import QMimeData, QWidget
+                    |from qshot.qt.projexui.widgets.xtreewidget import XTreeWidget
                     |
                     |def collectData(tree, items):
                     |   data = QMimeData()
@@ -668,7 +668,7 @@ class XTreeWidget(QtGui.QTreeWidget):
         Returns a drag and drop filter method.  If set, the method should \
         accept 2 arguments: a QWidget and a drag/drop event and process it.
 
-        :usage      |from projexui.qt.QtCore import QEvent
+        :usage      |from qshot.qt.projexui.qt.QtCore import QEvent
                     |
                     |class MyWidget(QWidget):
                     |   def __init__( self, parent ):

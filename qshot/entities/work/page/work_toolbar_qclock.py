@@ -1,4 +1,4 @@
-from qsix import *
+from qshot.qsix import *
 import datetime
 import pprint
 import qshot

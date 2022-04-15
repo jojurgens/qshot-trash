@@ -69,7 +69,7 @@ xsheet_root         G:/solan3/footage/q004.0/xsheets
 
 """
 from __future__ import print_function
-from qsix import *
+from qshot.qsix import *
 
 import time, re
 from socket import gethostname

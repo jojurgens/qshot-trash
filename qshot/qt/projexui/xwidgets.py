@@ -1,1 +1,1 @@
-from projexui.widgets import xtreewidget
+from qshot.qt.projexui.widgets import xtreewidget

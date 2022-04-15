@@ -4,7 +4,8 @@
 from __future__ import print_function
 from __future__ import division
 from __future__ import absolute_import
-from qsix import *
+from six import viewkeys, viewvalues, viewitems
+
 
 import os, sys, time
 from fnmatch import fnmatch
@@ -137,7 +138,7 @@ def range_str(*numbers):
 
 	range_strs = []
 	for r in ranges:
-		if isinstance(r, (int, Long, float)):
+		if isinstance(r, (int, long, float)):
 			r = [r]
 		if len(r)==1:
 			range_strs.append(str(r[0]))
@@ -202,9 +203,9 @@ def strip_silly(text, scandinavian=False):
 
 	safeText = []
 	for c in text:
-		if c in viewkeys(replaceStrings):
+		if c in replaceStrings.keys():
 			safeText.append(replaceStrings[c])
-		elif c in viewkeys(replaceStrings_upper):
+		elif c in replaceStrings_upper.keys():
 			safeText.append(replaceStrings_upper[c])
 		else:
 			safeText.append(c)

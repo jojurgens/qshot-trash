@@ -1,6 +1,7 @@
 from __future__ import print_function
 from __future__ import absolute_import
-from qsix import *
+from six import viewkeys, viewvalues, viewitems
+from qshot.qsix import *
 
 __all__ = ['Preferences']
 import time
@@ -102,9 +103,9 @@ class Preferences(object):
 		# Todo: When creating a NEW MultiPage, reuse the prefs for the CURRENTLY visible page
 		if key in self.__dict__:
 			x = self.__dict__[key]
-		elif hasattr(self, 'children') and key in viewkeys(self.children):
+		elif hasattr(self, 'children') and key in self.children.keys():
 			x = self.children[key]
-		elif hasattr(self, 'widgets') and key in viewkeys(self.widgets):
+		elif hasattr(self, 'widgets') and key in self.widgets.keys():
 			x = self.widgets[key]
 		elif default != self._marker:
 			x = default
@@ -212,7 +213,7 @@ class Preferences(object):
 		for item in self._app.registry.connected_list:
 			if hasattr(item, 'getPrefs2020'):
 				prefs = item.getPrefs2020()
-			if any([k in viewkeys(data) for k in viewkeys(prefs)]):
+			if any([k in data.keys() for k in prefs.keys()]):
 				qshot.RAISE_HELL('Duplicate prefs entry: %s' % k)
 
 		self._settings.save(data)
@@ -249,7 +250,7 @@ class Preferences(object):
 		for item in self._app.registry.connected_list:
 			if hasattr(item, 'getPrefs2020'):
 				prefs = item.getPrefs2020()
-				#if any([k in self.__dict__.keys() for k in prefs.keys()]):
+				#if any([k in viewkeys(self.__dict__) for k in prefs.keys()]):
 				#	qshot.RAISE_HELL('Duplicate prefs entry: %s' % k)
 				for k, v in viewitems(prefs):
 					setattr(self, k, v)
@@ -355,7 +356,7 @@ def check_type(app, prefix, data):
 	from qshot.qt import QtCore, Qt
 	if data is None:
 		return None
-	if isinstance(data, (basestring, int, Long, float, dt.date, dt.datetime, QtCore.QByteArray)):
+	if isinstance(data, (basestring, int, long, float, dt.date, dt.datetime, QtCore.QByteArray)):
 		return data
 
 	if isinstance(data, (list, tuple, dict)):
@@ -439,7 +440,6 @@ def _demo():
 
 	from .application import Application
 	app = Application(id_2018=('AppTest', 'PrefsTest'))
-	viewkeys(app.preferences2018)
 
 	obj1 = SomeObject(app)
 	obj2 = AnotherObject(app)

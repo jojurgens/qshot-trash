@@ -1,7 +1,7 @@
 # -*- coding: utf-8-*-
 
 """
-Taken from ProjexUi
+Taken from qshot.qt.projexui
 
 BUG: Stuff disappears if you drag it down to the last, empty placeholder row
 """

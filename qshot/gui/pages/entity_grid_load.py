@@ -1,4 +1,5 @@
 from __future__ import print_function
+
 import time
 import pprint
 from copy import deepcopy
@@ -375,7 +376,7 @@ class GridLoader(object):
 ##			           'size', 'length', 'path_root', 'path_base', '_filetypes',
 ##			           'source_in', 'source_out', 'project_id', 'shot_id', 'step']
 
-			#ids = map(str, loaded_versions.keys())
+			#ids = map(str, loaded_versions.ke ys())
 			#query = 'SELECT %s FROM Version WHERE id IN (%s)' % (','.join(columns), ','.join(ids))
 			#versiondata = execute(query)
 			#rn._add_paths_to_versions(self.project, versiondata)
@@ -626,7 +627,7 @@ class GridLoader(object):
 
 		self._loadlog.debug('')
 		inject = {}
-		#columns = data.values()[0][0].keys()
+		#columns = data.values()[0][0].k eys()
 		for this_id, linked in data.items():
 			entry = inject[this_id] = {'id': this_id}
 			#entry['slates'] = joiny('code', linked)
@@ -1072,3 +1073,4 @@ class _LogTiming:
 		for level, msg in messages:
 			record = self.log._log(level, msg, None)#, frame=-2)
 		return messages
+

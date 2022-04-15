@@ -14,10 +14,10 @@ __maintainer__      = 'Projex Software'
 __email__           = 'team@projexsoftware.com'
 
 import projex
-from projex.enum import enum
-from projex.decorators import abstractmethod
+from qshot.qt.projexui.projex.enum import enum
+from qshot.qt.projexui.projex.decorators import abstractmethod
 
-from projexui.exporters import __plugins__
+from qshot.qt.projexui.exporters import __plugins__
 
 class XExporter(object):
     Flags = enum('SupportsTree')

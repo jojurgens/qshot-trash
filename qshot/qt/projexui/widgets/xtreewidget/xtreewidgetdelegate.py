@@ -13,16 +13,16 @@ __license__         = 'LGPL'
 __maintainer__      = 'Projex Software'
 __email__           = 'team@projexsoftware.com'
 
-from projexui._qt_hack import QtCore, QtGui, unwrapVariant
+from qshot.qt.projexui._qt_hack import QtCore, QtGui, unwrapVariant
 
 import datetime
 
-from projex.lazymodule import LazyModule
-from projex.text import nativestring
-from projexui import resources
+from qshot.qt.projexui.projex.lazymodule import LazyModule
+from qshot.qt.projexui.projex.text import nativestring
+from qshot.qt.projexui import resources
 
 from xtreewidgetitem import XTreeWidgetItem
-xtreewidget = LazyModule('projexui.widgets.xtreewidget')
+xtreewidget = LazyModule('qshot.qt.projexui.widgets.xtreewidget')
 
 class XTreeWidgetDelegate(QtGui.QItemDelegate):
     """ Delegate for additional features to the XTreeWidget. """

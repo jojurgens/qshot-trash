@@ -1,8 +1,7 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function
 from __future__ import absolute_import
-import qsix
-from qsix import *
+
 __all__ = ['Api', 'AppRegistry', 'Application', 'Cache', 'Commands', 'Gui',
            'connect_app2018', 'connect_to_app2', 'connect_app',
            'get_app_from_parent', 'get_app', 'restart_app']
@@ -193,7 +192,7 @@ class Application(object):
 		Returns a context for the given entity - and task and version when passed.
 		The context is *not* set as the app-wide context.
 		Use ``Application.set_context()`` for that."""
-		if isinstance(entity, (basestring, int, Long)):
+		if isinstance(entity, (basestring, int, long)):
 			raise TypeError('Not enough information to resolve entity')
 		elif isinstance(entity, (list, tuple, set)):
 			raise TypeError('Need a single entity as argument')
@@ -257,7 +256,7 @@ class Application(object):
 			from qshot.api import Entity, cache
 			if isinstance(project, (Entity, cache.CachedEntity)):
 				self.project = project
-			elif isinstance(project, (dict, basestring, int, Long)):
+			elif isinstance(project, (dict, basestring, int, long)):
 				##import qshot.api.cache as api_cache
 				##projectcache = api_cache.ProjectCache()
 				##if not isinstance(project, (basestring, int, long)):
@@ -354,14 +353,14 @@ class Application(object):
 			try:
 				func(*args, **kwargs)
 			except UserWarning as err:
-				self.gui.show_warning(Str(err))
+				self.gui.show_warning(str(err))
 			except Exception as err:
 				err_name = err.__class__.__name__
 				if 'IntegratorFileMissingError' in err_name\
 				   or 'IntegratorFolderMissingError' in err_name:
-					self.gui.show_warning(Str(err))
+					self.gui.show_warning(str(err))
 				else:
-					self.gui.show_error(Str(err), err_name)
+					self.gui.show_error(str(err), err_name)
 					self.raise_exception(err)
 
 	def _execute_qload_command(self, operation, args):

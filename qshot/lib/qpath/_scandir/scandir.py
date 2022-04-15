@@ -31,7 +31,7 @@ if 'maya' in sys.executable.lower():
     _scandir = None
 else:
     try:
-        import _py27_win64._scandir as _scandir
+        from ._py27_win64 import _scandir as _scandir
     except ImportError as err:
         print('scandir dll error: %s' % repr(err))
         _scandir = None
@@ -138,7 +138,7 @@ class GenericDirEntry(object):
     __repr__ = __str__
 
 
-def _scandir_generic(path=unicode('.')):
+def _scandir_generic(path='.'):
     """Like os.listdir(), but yield DirEntry objects instead of returning
     a list of names.
     """
@@ -147,7 +147,7 @@ def _scandir_generic(path=unicode('.')):
 
 
 if IS_PY3 and sys.platform == 'win32':
-    def scandir_generic(path=unicode('.')):
+    def scandir_generic(path='.'):
         if isinstance(path, bytes):
             raise TypeError("os.scandir() doesn't support bytes path on Windows, use Unicode instead")
         return _scandir_generic(path)
@@ -336,7 +336,7 @@ if sys.platform == 'win32':
             exc.filename = filename
             return exc
 
-        def _scandir_python(path=unicode('.')):
+        def _scandir_python(path='.'):
             """Like os.listdir(), but yield DirEntry objects instead of returning
             a list of names.
             """
@@ -381,7 +381,7 @@ if sys.platform == 'win32':
                     raise win_error(ctypes.GetLastError(), path)
 
         if IS_PY3:
-            def scandir_python(path=unicode('.')):
+            def scandir_python(path='.'):
                 if isinstance(path, bytes):
                     raise TypeError("os.scandir() doesn't support bytes path on Windows, use Unicode instead")
                 return _scandir_python(path)
@@ -539,7 +539,7 @@ elif sys.platform.startswith(('linux', 'darwin', 'sunos5')) or 'bsd' in sys.plat
             exc.filename = filename
             return exc
 
-        def scandir_python(path=unicode('.')):
+        def scandir_python(path='.'):
             """Like os.listdir(), but yield DirEntry objects instead of returning
             a list of names.
             """

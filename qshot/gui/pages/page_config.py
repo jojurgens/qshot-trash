@@ -127,11 +127,11 @@ class PageConfig(qshot.sdict):
 				self[k] = v
 
 		# Apply entity_type specific overrides
-		for k, types in CONFIGS.items():
+		for k, ent_types in CONFIGS.items():
 			if k not in self:
 				override = pageArguments.pop(k, None)
 				if override is None:
-					self[k] = self.page_type in types
+					self[k] = self.page_type in ent_types
 				else:
 					self[k] = override
 

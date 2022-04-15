@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 from __future__ import print_function, absolute_import, unicode_literals
+
 import os, sys
 import json
 from pprint import pformat
@@ -15,7 +16,7 @@ if __name__ == '__main__':
 	_imp.load_module('startup', *_imp.find_module('startup', [_x])).startup()
 	del _here, _x, _imp
 
-from qsix import *
+from qshot.qsix import *
 import qshot
 from qshot import api, loggers
 from qshot.sql.model import Activity, TaskWork
@@ -71,7 +72,7 @@ class ShitShakerSync(object):
 		self.qs_hours = get_taskworks(user_id, date)
 
 		self.syncers = []
-		for key in sorted(viewkeys(self.qs_hours)):
+		for key in sorted(self.qs_hours.keys()):
 			# Translate multiple hour entries referring to a project/(assettype)/step/user/day
 			# in QShot, to a day entry in the corresponding Filemaker row.
 			ho = SyncRow(self.qs_hours[key])
@@ -412,13 +413,13 @@ class FilemakerData(object):
 		grouped by asset type, so that we have separate activities for char:model,
 		char:rig, and so on. So we need to match on just step for sequences -
 		and asset type + step for assets.
-		
+
 		For assets, also get asset activities that DO NOT have asset_type
 		specified. Usually, QClock will try to find an ativity with matching
 		asset type to write to, and fall back to prop for unknown asset types
 		(vehicle, setdress, etc). However, we may have a single activity with no
 		asset type specified for some steps - for example design.
-	
+
 		FixMe: This overlaps with ``get_activities()``
 		"""
 		logmsg =  '({project[name]}/{step}/{asset_types})'.format(**self.__dict__)

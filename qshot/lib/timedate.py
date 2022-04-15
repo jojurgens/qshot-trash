@@ -1,6 +1,5 @@
 from __future__ import print_function
 from __future__ import division
-from qsix import *
 import time
 import os
 #from datetime import *
@@ -481,7 +480,7 @@ def sec2str(t, pretty=True, shortname=False, microseconds=None, decimals=None, s
     """
 	if t==0:
 		return '0 seconds'
-	if isinstance(t, (int, Long)):
+	if isinstance(t, (int, long)):
 		t = float(t)
 
 	if t < 10 and microseconds is None:

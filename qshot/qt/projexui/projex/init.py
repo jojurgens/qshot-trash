@@ -48,7 +48,7 @@ def __environ():
 
     :return     <projex.envmanager.EnvManager> || None
     """
-    from projex.envmanager import EnvManager
+    from qshot.qt.projexui.projex.envmanager import EnvManager
 
     return EnvManager.current()
 

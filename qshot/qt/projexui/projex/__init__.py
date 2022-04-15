@@ -29,7 +29,7 @@ __version__ = '{0}.{1}.{2}'.format(*__version_info__)
 
 # ------------------------------------------------------------------------------
 
-from projex.init import *
+from qshot.qt.projexui.projex.init import *
 import logging
 
 # define a new level for logging

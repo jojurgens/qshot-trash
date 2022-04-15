@@ -17,7 +17,7 @@ def natural(a, b):
     
     :return     <int> 1 || 0 || -1
     
-    :usage      |>>> from projex import sorting
+    :usage      |>>> from qshot.qt.projexui.projex import sorting
                 |>>> a = [ 'test1', 'test2', 'test10', 'test20', 'test09' ]
                 |>>> a.sort()
                 |>>> print a
@@ -76,7 +76,7 @@ def __versional(a, b):
     
     :return     <int> 1 || 0 || -1
     
-    :usage      |>>> from projex import sorting
+    :usage      |>>> from qshot.qt.projexui.projex import sorting
                 |>>> a = [ 'test-1.1.2', 'test-1.02', 'test-1.2', 'test-1.18' ]
                 |>>> a.sort()
                 |>>> print a

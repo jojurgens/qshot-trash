@@ -28,7 +28,7 @@ model.
 
 """
 __version__ = '1.0.0b2-dev'
-
+from six import viewkeys, viewvalues, viewitems
 import datetime
 import inspect
 

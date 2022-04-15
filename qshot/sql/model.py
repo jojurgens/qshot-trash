@@ -1,8 +1,6 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function, division
-from qsix import *
-Str2 = Unicode
-from six import integer_types
+from six import viewitems
 
 __all__ = ['Activity', 'Asset', 'Assetfile', 'Audiofile', 'Candidate', 'Computer',
            'Config', 'Media', 'Movie', 'Note', 'Project', 'ProjectFile', 'PublishEvent',
@@ -240,7 +238,7 @@ class User(_b.EntityBase, DeclarativeBase,
 		name = self.login if self.login else (self.shortname if self.shortname else self.code)
 		return u"<%s(login='%s', id=%s) at %s>"\
 		       % (self.__class__.__name__, self.login, self.id,
-		          Str2(hex(id(self)).upper().replace('X', 'x'))[0:-1])
+		          unicode(hex(id(self)).upper().replace('X', 'x'))[0:-1])
 
 	@sq.orm.validates('firstname')
 	def _validate_firstname(self, key, value):
@@ -369,7 +367,7 @@ class Asset(_b.EntityBase, DeclarativeBase,
 		except:
 			pass
 
-		self._path_meta = Str2(meta)
+		self._path_meta = unicode(meta)
 		return meta
 
 	@sq.orm.validates('type')
@@ -625,7 +623,7 @@ class Sequence(_b.EntityBase, DeclarativeBase,
 
 	@sq.orm.validates('tagstr')
 	def _validate_audio(self, key, value):
-		if Str2(value).lower()=='final':
+		if unicode(value).lower()=='final':
 			self.status = 'fin'
 		return value
 
@@ -835,7 +833,7 @@ class Shot(_b.EntityBase, DeclarativeBase,
 
 	@sq.orm.validates('sched_unit')
 	def _validate_sched_unit(self, key, value):
-		if isinstance(value, (int, Long)) and value < 0:
+		if isinstance(value, (int, long)) and value < 0:
 			value = None
 		return value
 
@@ -876,11 +874,11 @@ class Shot(_b.EntityBase, DeclarativeBase,
 		if not key and isinstance(value, dict):
 			# replace existing metadata
 			for k, v in value.items():
-				types = [Basestring, int, Long, float, dt.date, dt.datetime]
+				types = [basestring, int, long, float, dt.date, dt.datetime]
 				#(basestring, int, float, long dt.date, dt.datetime)
 				if v is not None \
 				   and not isinstance(v, types):
-					value[k] = Str2(v)
+					value[k] = unicode(v)
 			self._metadata = Unicode(value)
 		else:
 			metadata = eval(self._metadata) if self._metadata else {}
@@ -1203,7 +1201,7 @@ class Note(_b.EntityBase, DeclarativeBase,
 				attached = eval(attachment)[0][0]
 				note_thumb=qshot.thumbnail.extract_thumbnail(n)
 				if note_thumb != attached:
-					n._thumbnail = Str2(attached)
+					n._thumbnail = unicode(attached)
 					return
 			except:
 				pass
@@ -1409,7 +1407,7 @@ class Task(_b.EntityBase, DeclarativeBase,
 	@sq.orm.validates('step')
 	def _validate_step(self, key, value):
 		if value:
-			if not isinstance(value, Basestring):
+			if not isinstance(value, basestring):
 				if isinstance(value, dict):
 					value = value['code']
 				elif hasattr(value, 'code'):
@@ -1803,7 +1801,7 @@ class ProjectFile(_b.EntityBase, DeclarativeBase,
 	def _validate_data(self, key, value):
 		# code is usually the entire absolute path.
 		# We extract path_base from it, unless it already has been set
-		value = Str2(value).replace('\\','/')
+		value = unicode(value).replace('\\','/')
 		if not self.path_base:
 			import qshot.projectpaths.resolve_path as resolve_path
 			self.path_base = resolve_path.chop_project(value, self.project.path_root)
@@ -2237,7 +2235,7 @@ class ColumnSchema(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	editable        = sq.Column(sq.Boolean, default=True)
 
 	def __repr__(self):
-		return Str2("%s('%s', id=%s)"  % (self.__tablename__, self.code, self.id))
+		return unicode("%s('%s', id=%s)"  % (self.__tablename__, self.code, self.id))
 
 
 class SchemaColumnDefault(Base, DeclarativeBase, _b.ProjectLink_mixin):
@@ -2275,7 +2273,7 @@ class CustomColumn(Base, DeclarativeBase, _b.ProjectLink_mixin):
 			raise qshot.exc.SchemaError('Unknown column: %s' % ', '.join(kwargs.keys()))
 
 		for etype, entity in linked_entities.items():
-			if isinstance(entity, integer_types):
+			if isinstance(entity, (int, long)):
 				setattr(self, etype+'_id', entity)
 			else:
 				setattr(self, etype, entity)
@@ -2286,7 +2284,7 @@ class CustomColumn(Base, DeclarativeBase, _b.ProjectLink_mixin):
 
 	def __repr__(self):
 		try:
-			return Str2("%s('%s'='%s')" \
+			return unicode("%s('%s'='%s')" \
 		               % (self.__tablename__, self.code, self.value))
 		except UnicodeEncodeError:
 			return ("%s('%s'=<unicode>)" \
@@ -2306,10 +2304,10 @@ class CustomColumn(Base, DeclarativeBase, _b.ProjectLink_mixin):
 			self.datetime_value = value
 		elif self.schema.datatype=='assetlist':
 			if isinstance(value, (list, tuple)):
-				value = ','.join(map(Str2, value))
-			elif isinstance(value, integer_types):
-				value = Str2(value)
-			elif not isinstance(value, Basestring):
+				value = ','.join(map(unicode, value))
+			elif isinstance(value, (int, long)):
+				value = unicode(value)
+			elif not isinstance(value, basestring):
 				raise TypeError('assetlist')
 		elif self.schema.datatype not in ('str', 'list'):
 			raise qshot.exc.SchemaError("Unknown datatype '%s'" % self.schema.datatype)
@@ -2570,10 +2568,10 @@ for k, v in viewitems(locals().copy()):
 	if hasattr(v, '__tablename__'):
 		TABLES[k] = v
 
-_PROJECTABLE = [t for t in viewvalues(TABLES) if issubclass(t, _b.ProjectLink_mixin)]
+_PROJECTABLE = [t for t in TABLES.values() if issubclass(t, _b.ProjectLink_mixin)]
 
 _HAS_THUMBNAIL = dict((t.__tablename__,t)
-                      for t in viewvalues(TABLES) if issubclass(t, _b.Thumbnail_mixin))
+                      for t in TABLES.values() if issubclass(t, _b.Thumbnail_mixin))
 _HAS_THUMBNAIL['PublishEvent'] = PublishEvent
 
 # -----------------------------------------------------------------------------

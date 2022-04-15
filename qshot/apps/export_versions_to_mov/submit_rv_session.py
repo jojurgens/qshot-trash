@@ -18,7 +18,7 @@ if sys.version_info.major==2:
 		_imp.load_module('startup', *_imp.find_module('startup', [_x])).startup()
 		del _here, _x, _imp
 
-	import qsix
+	import qshot.qsix
 	import qshot
 	from qshot import Path
 	try:

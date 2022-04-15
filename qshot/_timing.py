@@ -1,8 +1,9 @@
 from __future__ import print_function
+from six import viewkeys, viewvalues, viewitems
+
 import time
 import traceback
 import pprint
-from qsix import *
 
 # timing QGRID_STORE constants, not in much use yet
 QGRID_STORE = 'qgrid_store'
@@ -277,8 +278,8 @@ def printTiming2016(do_print=True, clear=False):
 				_print_table(name, MAIN_TIMING[name],
 				             do_print=do_print)
 				if clear:
-					for k in viewkeys(MAIN_TIMING[name]):
-						if isinstance(MAIN_TIMING[name][k], (int,Long,float)):
+					for k in MAIN_TIMING[name].keys():
+						if isinstance(MAIN_TIMING[name][k], (int,long,float)):
 							MAIN_TIMING[name][k] = 0
 						else:
 							MAIN_TIMING[name][k] = [0, 0]
@@ -380,7 +381,7 @@ def _print_table(label, data, show_calls=True, minimum=0.049, do_print=True):
 				table_has_rows = True
 			else:
 				skip += 1
-		elif isinstance(x, (int, float, Long)):
+		elif isinstance(x, (int, float, long)):
 			# Old style, only one value instead of [calls, time]
 			timed = x
 			if timed > minimum:

@@ -1,4 +1,4 @@
-from qsix import *
+from qshot.qsix import *
 from qshot import odict, loggers
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2

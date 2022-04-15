@@ -13,14 +13,14 @@ __license__         = 'LGPL'
 __maintainer__      = 'Projex Software'
 __email__           = 'team@projexsoftware.com'
 
-from projexui._qt_hack import QtGui, QtCore
+from qshot.qt.projexui._qt_hack import QtGui, QtCore
 
-from projex.lazymodule import LazyModule
-from projexui.widgets.xloaderwidget import XLoaderWidget
+from qshot.qt.projexui.projex.lazymodule import LazyModule
+from qshot.qt.projexui.widgets.xloaderwidget import XLoaderWidget
 
 from xtreewidgetitem import XTreeWidgetItem
 
-xtreewidget = LazyModule('projexui.widgets.xtreewidget')
+xtreewidget = LazyModule('qshot.qt.projexui.widgets.xtreewidget')
 
 class XLoaderItem(XTreeWidgetItem):
     def __lt__(self, other):

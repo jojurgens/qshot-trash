@@ -1,4 +1,6 @@
 from __future__ import print_function
+from six import viewkeys, viewvalues, viewitems
+
 __all__ = ['Entity','EntityList']
 
 import time, sys
@@ -166,7 +168,7 @@ class _basebase(object):
 			this_by_id = dict((s.id,s) for s in self)
 		else:
 			this_by_id = {self.id: self}
-		this_ids = this_by_id.keys()
+		this_ids = viewkeys(this_by_id)
 
 		if not this_ids:
 			import qshot.api as api
@@ -972,7 +974,7 @@ class EntityList(_List_BaseClass, _basebase):
 ##				else:
 ##					_qshot._QGRID_ENTITY # breakpoint
 ##				else:
-##					x['_KoLuMnS'] = x.keys()
+##					x['_KoLuMnS'] = x.k eys()
 		self._timing['init entities'] = round(time.time()-tm, 3)
 
 		tm = time.time()

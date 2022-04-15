@@ -1,6 +1,4 @@
 from __future__ import absolute_import, print_function
-from six import (string_types, text_type, integer_types, binary_type,
-				 viewitems, viewkeys, viewvalues)
 
 __all__ = ['create', 'update', 'find_or_create',
 		   'push_priority_to_tasks', 'linked_entity']
@@ -166,7 +164,7 @@ def update(tasks,
 	"""
 	Helper function for updating multiple tasks with the same values at once.
 	"""
-	kw.update(dict((k,v) for k,v in viewitems(locals().copy())
+	kw.update(dict((k,v) for k,v in locals().copy().items()
 	               if k not in ('commit','kw','tasks','artist')))
 	kw = dict((k,v) for k,v in kw.items() if v!=NULL)
 	for k in ('entity','step','pipeline_task','project'):

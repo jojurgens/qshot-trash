@@ -1,9 +1,10 @@
 from __future__ import print_function
+from six import viewkeys, viewvalues, viewitems
+
 __all__ = ['create_version', 'duplicate_version']
 
 import os
 from sqlalchemy.sql.expression import _BinaryExpression
-from six import viewitems
 import qshot
 from qshot import Path
 import qshot.config.tasks as _config_tasks
@@ -117,7 +118,7 @@ def add_movie_to_version(version, filepath, metadata=None, update_version=True,
 	mov_date = filepath.modified().datetime
 	for k, v in (('_filetypes', filetypes),
 				 ('path_movie', str(filepath2)),
-				 ('movie_date', mov_date)): 
+				 ('movie_date', mov_date)):
 		if version[k] != v:
 			PRINT('Change %s - new: %s, version: %s' % (k, v, version[k]))
 			changes[k] = v
