@@ -553,7 +553,7 @@ class Ui_Form(object):
 from qshot.qt.tank.tk_framework_qtwidgets.tags_completer import SgTagsEditorWidget
 from qshot.gui.widgets.tagEditor import TagEditor4
 from qshot.qt.widgets.auto_resizing_text_edit import AutoResizingTextEdit
-from qshot.entities.shot.form_old.shitform_widgets import LineEdit
+from qshot.gui.form.form_widgets import LineEdit
 
 if __name__ == "__main__":
 	import sys

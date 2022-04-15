@@ -302,7 +302,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			shot_columns_sm.addSmContextMenus(self)
 
 	def getSettingsData(self):
-		# This includes the sm columns, which are defined in qshot.entities.shot.form_old.extend
 		settings = {
 		    'no_grouping': ['id','project_id', 'sequence_id',
 		                    #'seconds','cut_in', 'cut_out', 'edit_in', 'edit_out',

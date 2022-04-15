@@ -877,7 +877,6 @@ __designer_plugins__ = [XMultiTagEdit]
 
 if __name__=='__main__':
     from qshot.lib.debug import ANIMALS
-    import qshot.entities.shot.form_old.shitform_widgets as dw
     from qshot.qt import QtGui
     qapp = QtGui.QApplication([])
     widget = XMultiTagEdit(None)

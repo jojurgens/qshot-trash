@@ -731,7 +731,7 @@ class Ui_Frame(object):
 		self.w_rotate.setText(_translate("Frame", "Rotate", None))
 
 from qshot.entities.shot.form.shotform_widgets import ComboBox
-from qshot.entities.shot.form_old.shitform_widgets import LineEdit
+from qshot.gui.form.form_widgets import LineEdit
 from qshot.gui.widgets.tagEditor import TagEditor3
 from qshot.qt.widgets.auto_resizing_text_edit import AutoResizingTextEdit
 

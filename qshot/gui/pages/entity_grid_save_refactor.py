@@ -225,8 +225,8 @@ def PAGE_command_delegator(self, what, args):
 
 	elif what=='save_multiple':
 		if self.page_type=='Shot':
-			import qshot.entities.shot.form_old.shitform_scratch as scratch
-			scratch.save_MULTI_SHITBANG(self, **args)
+			qshot.RAISE_HELL('_uglyOldMultiSaveShots')
+			_uglyOldMultiSaveShots(self, **args)
 		else:
 			data = []
 			for id in args['ids']:
@@ -254,13 +254,31 @@ def PAGE_command_delegator(self, what, args):
 		'rows': [{'code': u'08_a-team_019_comp', 'entity_type': 'Task', 'id': 7687L}],
 		'value': 'hand'}
 		"""
-##		if self.page_type=='Shot':
-##			import qshot.entities.shot.form_old.shitform_scratch as scratch
-##			scratch.save_MULTI_SHITBANG(self, **args)
 		GRID_onDataChanged(self.pageGrid, caller='save'+'_multiple_jan2017', **args)
 		if 'tm' in args:
 			print('_command_delegator SAVE',round(time.time()-args['tm'], 3), 'sec:')
 
+def _uglyOldMultiSaveShots(self, colname, ids, value):
+	# Worthless shit code, gonna refactor
+	LOG('')
+	data = []
+	for id in ids:
+		data.append({'entity_type': 'Shot', 'id': id})
+
+	goToHellYouPieceOfShit = getattr(self, 'formGrid', self.pageGrid)
+	goToHellYouPieceOfShit._onDataChanged(colname, data, value,
+										  caller = 'details_scratch.save_MULTI_SHITBANG')
+	try:
+		name = self.formGrid.COLUMNS[colname]['nicename']
+		try:
+			if len(ids)==1:
+				self.form.show_message(['Saved %s on 1 shot' % name])
+			else:
+				self.form.show_message(['Saved %s on %i shots' % (name, len(ids))])
+		except Exception as err:
+			print(err)
+	except:
+		pass
 
 qshot._SPAGHETTI = 'save tasks need total refactor'
 def saveTask2018(self, args):

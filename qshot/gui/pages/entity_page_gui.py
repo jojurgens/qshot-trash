@@ -988,26 +988,6 @@ class PageDebugMenu(QtGui.QMenu):
 		for w, h in [(1366,738), (1680,1000), (1920, 1160), (2560, 1160)]:
 			qth.makeAction(subMenu, 'Resize %ix%i' % (w, h),
 				           lambda x, w=w, h=h: self.window.resize(w,h))
-##		qth.makeAction(subMenu, 'Resize 1280x994',
-##	                   lambda x: w.resize(1280,994))
-##		qth.makeAction(subMenu, 'Resize 1366x738',
-##	                   lambda x: w.resize(1366,738))
-##		qth.makeAction(subMenu, 'Resize 1680x1000',
-##	                   lambda x: w.resize(1680,1000))
-##		qth.makeAction(subMenu, 'Resize 1920x1160',
-##	                   lambda x: w.resize(1920, 1160))
-##		qth.makeAction(subMenu, 'Resize 2560x1160',
-##	                   lambda x: w.resize(2560, 1160))
-##
-##		def angelsQuickFix():
-##			import qshot.entities.shot.form_old.shitform_scratch
-##			menu.x = qshot.entities.shot.form_old.shitform_scratch.AngelsQuickFix(self.mainWindow())
-##		qth.makeAction(subMenu, "Angel's WidthFix", lambda x: angelsQuickFix())
-
-
-		##qth.makeAction(testingMenu, 'Find Widget by Address',
-		##               lambda *x: qth.findByAddress(),
-		##               qicons.icons.info_12)
 
 	def _addToggleWidgetsActions(self):
 		ic = self._icon

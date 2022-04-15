@@ -45,7 +45,7 @@ OLD_SM = ['solan', 'solan2', 'solan3', 'hakkebakke']
 _ASSET_TYPES = ['char', 'prop', 'set', 'setdress',
 				'setprop', 'setext', 'vfx', 'vehicle']
 
-import _shotform_base
+import _shitform_base
 
 if 0:
 	# Navigation helpers...
@@ -63,7 +63,7 @@ if 0:
 	__x.EntityPage_Gui.hasMainTabs() and not self.isFormTab()
 
 
-class Details(_shotform_base.Details):
+class Details(_shitform_base.Details):
 	page_type = None
 	_scratch = scratch
 	_thumbnail_format = '16:9'
@@ -75,7 +75,7 @@ class Details(_shotform_base.Details):
 	_resized  = QtCore.pyqtSignal()
 
 	def __repr__(self):
-		rpr = _shotform_base.Details.__repr__(self)
+		rpr = _shitform_base.Details.__repr__(self)
 		if self.current_entity:
 			try:
 				rpr += ' (%s/%s)' % (self.current_entity['projectname'],

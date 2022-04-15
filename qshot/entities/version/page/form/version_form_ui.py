@@ -643,7 +643,7 @@ class Ui_Form(object):
 "<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-size:8pt;\">100 </span></p></td></tr></table></td></tr></table></body></html>", None))
 		self.tabWidget.setTabText(self.tabWidget.indexOf(self.tab_2), _translate("Form", " MetaData  ", None))
 
-from qshot.entities.shot.form_old.shitform_widgets import LineEdit
+from qshot.gui.form.form_widgets import LineEdit
 
 if __name__ == "__main__":
 	import sys

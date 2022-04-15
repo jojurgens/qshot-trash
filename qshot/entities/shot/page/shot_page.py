@@ -156,15 +156,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	def __commands(self): pass
 
 	def _command_delegator(self, what, args):
-		if what=='rename_shots':
-			import qshot.entities.shot.form_old.shitform_scratch as details_scratch
-			details_scratch.rename_shots(self)
-
-		elif what=='move_shots':
-			import qshot.entities.shot.form_old.shitform_scratch as details_scratch
-			details_scratch.move_shots(self)
-
-		elif what == c.SUBMIT_CACHE:
+		if what == c.SUBMIT_CACHE:
 			entities = args.pop('entities', self._pageSelectedEntities())
 			try:
 				import qshot.actions.submit_cache
