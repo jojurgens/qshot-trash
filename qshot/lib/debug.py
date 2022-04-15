@@ -139,11 +139,10 @@ def build_logwindow_button(parent, parentLayout=None):
 	return build_debug_button('log', parent, parentLayout)
 
 def show_logwindow(level=10, socket=True):
-	import logging
+	from qshot import loggers
 	if socket:
-		from qshot import loggers
 		loggers.addSocketHandler()
-	logging.getLogger('qshot').setLevel(level)
+	loggers.getLogger('qshot').setLevel(level)
 
 	from qshot.lib.qdebug import widgets
 	widgets.show_logwindow()

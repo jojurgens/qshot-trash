@@ -3,6 +3,7 @@ from __future__ import print_function
 import datetime as dt
 import qshot
 from qshot import api
+from qshot import loggers
 from qshot.sql.model import Reply, Note
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
@@ -10,8 +11,7 @@ NULL = qshot.NULL
 from qshot.entities.note import CSS
 import qshot.entities.note.__init__ as note_init
 
-import logging
-LOG = logging.getLogger(__name__)
+LOG = loggers.getLogger(__name__)
 
 def APP_save(self,
              id = None,

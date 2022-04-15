@@ -1,6 +1,6 @@
 # todo 2015-09-04: Ensure no fuckups in the future if children can be linked to multiple things
 from __future__ import print_function
-import logging
+from qshot import loggers
 import qshot
 from qshot.sql.model import *
 import qshot.sql.model as m
@@ -8,7 +8,7 @@ from qshot.sql.model import Retired
 from qshot.lib.helpers import unicode_hack
 from _base import resolve_entity, resolve_entities
 
-LOG = logging.getLogger(__name__)
+LOG = loggers.getLogger(__name__)
 
 config = {
     'Asset': {
@@ -46,7 +46,7 @@ config = {
 DELETES = []
 def _prnt(rec):
 	msg = unicode('Delete ' + unicode_hack(rec.__repr__()))
-	LOG._log(logging.INFO, msg, None)
+	LOG._log(loggers.INFO, msg, None)
 	try:
 		print(msg)
 	except:

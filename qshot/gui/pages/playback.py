@@ -1,7 +1,7 @@
 s__all__ = ['PlaybackButtons', 'PlaybackMixin', 'PlaybackOptionsMenu', 'PlaybackStepCombo',
            'do_playlist', 'do_rv', 'export_quicktime_command', 'select_rv_djv']
 
-import time, datetime, logging
+import time, datetime
 
 from qshot.qt import QtCore, QtGui, Qt
 from qshot import constants as c
@@ -16,11 +16,11 @@ import qshot.gui.toolbar3 as tb3
 import qshot.gui.menus
 import qshot.gui.tooltips
 import qshot.sm
-
-LOG = logging.getLogger(__name__)
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
 
 class PlaybackMixin(object):
-	_log = logging.getLogger(__name__+'.PlaybackMixin')
+	_log = loggers.getLogger(__name__+'.PlaybackMixin')
 
 	_rvpush_tag = str(int(time.time()))
 
@@ -174,7 +174,7 @@ class PlaybackMixin(object):
 _TIPS = qshot.gui.tooltips.PlaybackTips
 
 class PlaybackSettingsMenu(SettingsMenu):
-	_log = logging.getLogger(__name__+'.PlaybackSettingsMenu')
+	_log = loggers.getLogger(__name__+'.PlaybackSettingsMenu')
 	_what = 'playback'
 	def __init__(self, parent, project):
 		self.project = project
@@ -465,7 +465,7 @@ class PlaybackSettingsMenu(SettingsMenu):
 
 
 class PlaybackButtons(object):
-	_log = logging.getLogger(__name__+'.PlaybackButtons')
+	_log = loggers.getLogger(__name__+'.PlaybackButtons')
 
 	def addPlayButton(self, owner, layout, label='Play', w=25, h=20): # w 60
 		self.play_button = widgets.createIconButton(

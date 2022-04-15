@@ -2,6 +2,7 @@ from __future__ import print_function
 import os, time, sys
 from functools import partial
 import weakref
+
 import qshot
 import _qshot_bootstrap
 import qshot.core
@@ -357,9 +358,9 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		menu.addMenu(subMenu)
 
 		def logLevels():
-			import logging
+			from qshot import loggers
 
-			levels = [(k, v) for k, v in sorted(logging._levelNames.items())
+			levels = [(k, v) for k, v in sorted(loggers._levelNames.items())
 			          if isinstance(k, int) and k>0]
 			self._log.info(', '.join([x[1] for x in levels]))
 			for level, name in levels:

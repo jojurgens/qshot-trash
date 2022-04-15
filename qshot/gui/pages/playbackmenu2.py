@@ -1,6 +1,6 @@
 #from playback import *
 
-import time, datetime, logging
+import time, datetime
 
 from qshot.qt import QtCore, QtGui, Qt
 from qshot import constants as c
@@ -97,7 +97,7 @@ class SettingsMenu(qshot.qt.widgets.MenuWithTips):
 
 
 class PlaybackSettingsMenu(SettingsMenu):
-	_log = logging.getLogger(__name__+'.PlaybackSettingsMenu')
+	_log = loggers.getLogger(__name__+'.PlaybackSettingsMenu')
 	_what = 'playPrefs'
 	#_what = 'playback'
 

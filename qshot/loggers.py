@@ -198,9 +198,15 @@ class QshotLogger(logging.getLoggerClass()):
 		self._log(NOTICE, u' '.join(args), [])
 
 
-logging.setLoggerClass(QshotLogger)
+##logging.setLoggerClass(QshotLogger) # NO NO NO!
 
 QSHOT_LOGGER = logging.getLogger('qshot')
+
+# Avoid passing log events up to the root logger, so that we don't get duplicate
+# log messages being printed in cases where both the Qshot logger and the root
+# logger have an stdout handler.
+# https://docs.python.org/2/library/logging.html#logging.Logger.propagate
+QSHOT_LOGGER.propagate = False
 
 def _getDefaultLevel():
 	if os.getenv('LOGLEVEL') not in ('', '0'):
@@ -213,33 +219,40 @@ def _getDefaultLevel():
 		logLevel = WARN
 	return logLevel
 
-if not os.getenv('QSHOT_LOGGER_PROPAGATE'):
-	# Avoid passing log events up to the root logger, so that we don't get duplicate
-	# log messages being printed in cases where both the Qshot logger and the root
-	# logger have an stdout handler.
-	# https://docs.python.org/2/library/logging.html#logging.Logger.propagate
-	QSHOT_LOGGER.propagate = False
-_LOGGERS = {'qshot': QSHOT_LOGGER}
 
 def getLogger(name, level=0):
-	logger = logging.getLogger(name)
+	# Some butt ugly hacking to use QShot logger
+	# on all loggers inited by this function
+	current_class = Logger.manager.loggerClass
+
+	Logger.manager.loggerClass = QshotLogger
+	logger = Logger.manager.getLogger(name)
+
+	# restore
+	Logger.manager.loggerClass = current_class
+
 	if level:
 		logger.setLevel(level)
-	_LOGGERS[name] = logger
+##	_LOGGERS[name] = logger
 	return logger
+
+if 'dev' in __file__:
+	log1 = logging.getLogger('PythonLoggingSucks')
+	log2 = getLogger('ThisSucksYToo')
+	assert 'QshotLogger' not in str(log1)
+	assert 'QshotLogger' in str(log2)
 
 # Various loggers that are disabled by default, to avoid insane amounts of
 # logging on things we usually don't need to see
-getLogger('qshot.PREFS').setLevel(WARN)
+getLogger('qshot.PREFS', WARN)
 
-LOADLOG = getLogger('qshot.LOADING.load')
-getLogger('qshot.LOADING').setLevel(WARN)
+LOADLOG = getLogger('qshot.LOADING.load', WARN)
 
 for x in _EXTRA_LOGGERS:
 	getLogger('qshot.'+x).setLevel(INFO)
 
 def setLevel(level):
-	#qshot.RAISE_HELL('QSHOT_LOGGER.setLevel')
+	qshot.RAISE_HELL('QSHOT_LOGGER.setLevel')
 	QSHOT_LOGGER.setLevel(level)
 
 def addSocketHandler(logger=None, format_template=_FORMATTING_TEMPLATE):

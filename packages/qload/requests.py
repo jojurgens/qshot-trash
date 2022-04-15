@@ -1,10 +1,10 @@
 from __future__ import division, print_function as _print_function
 
-import logging
 from qshot import api
+from qshot import loggers
 import qshot.sql.model as m
 import qload
-LOG = logging.getLogger(__name__)
+LOG = loggers.getLogger(__name__)
 
 def do_query(entity_type, *args, **kwargs):
 	LOG.debug('find %s' % entity_type)
@@ -37,7 +37,7 @@ def load_seqlist_shots(projectname):
 def publishevents_by_path(path_full):
 	LOG.debug('publishevents_by_path: %s' % path_full)
 	path_full = path_full.replace('\\', '/')
-	result = api._gui_find('PublishEvent', 
+	result = api._gui_find('PublishEvent',
 						  [['path_full', 'contains', '%s%%' % path_full]])
 	return result
 

@@ -1,7 +1,7 @@
 from __future__ import division, print_function as _print_function # has division
 
-import logging
 import qshot
+from qshot import loggers
 import qshot.constants as c
 from qshot import Path
 import qshot.api as api
@@ -12,7 +12,7 @@ import qload
 from qload import publish_scratch
 from qload import requests
 
-LOG = logging.getLogger(__name__)
+LOG = loggers.getLogger(__name__)
 
 
 class DefaultFile(qshot.sdict):

@@ -1,10 +1,11 @@
 from __future__ import print_function
 
 import time
-import logging
 import datetime as dt
 
 from . import _sqlalchemy_imports as sq # This needs to be imported BEFORE any SqlAlchemy stuff because Maya
+
+from qshot import loggers
 import qshot.sql
 import base
 
@@ -33,7 +34,7 @@ else:
 
 	CHARSET = '?charset=utf8'
 
-_LOG = logging.getLogger(__name__)
+_LOG = loggers.getLogger(__name__)
 
 # ------------------------------------------------------------------------------
 _dbconfig = qshot.database_config

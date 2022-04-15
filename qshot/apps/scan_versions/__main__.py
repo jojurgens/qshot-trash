@@ -1,7 +1,7 @@
 import os, sys, imp, time
 import json
-import logging
-LOG = logging.getLogger(__name__)
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
 
 # Stupid hack to force using 'qshot' as username when this runs from Deadline
 if os.getenv('ID'):
