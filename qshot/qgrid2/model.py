@@ -618,8 +618,6 @@ class TreeModel(_TreeModelCore):
 		self._controller = controller
 
 		self.objectName2018 = QtGui.setObjectName2018(self, objectName2018)
-		if qsconfig.debug2.PYSIDE_CRASH:
-			qtdb.monitor_qobject_lifetime(self)
 
 		self.modelGroupBy2 = None
 		self.modelSortConfig = sortConfig

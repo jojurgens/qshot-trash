@@ -847,13 +847,6 @@ def copy_path(filenames):
 	clipboard.setText('\n'.join(filenames))
 	_log.debug(unicode(filenames))
 
-
-##def maya_filecommand(action, path, save=True):
-##	_log.debug('%s %s'  %(action, path))
-##	from qshot.programs.maya import MayaConnection
-##	maya = MayaConnection()
-##	maya.send(action, path=path, save=save)
-
 def demo(rootdir):
 	from qshot.qt.window import MainWindow
 
@@ -869,34 +862,6 @@ def demo(rootdir):
 			self.setCentralWidget(ex)
 
 	Demo.launch(dark=True)
-
-##if __name__ == "__main__":
-##	import time
-##	tm = time.time()
-##	from qshot.qt.spyder.lib.qthelpers import qapplication
-##	from qshot.core import Application
-##	print 'import shit:',time.time()-tm
-##	tm = time.time()
-##	qapp = qapplication()
-##
-##	class APP(Application):
-##		__id__ = ('dsd','sd')
-##		__name__ = 'sdsldkslkd'
-##
-##	test = ExplorerWidget(None, APPX=qapp,
-##	                      rootdir=os.path.dirname(os.path.dirname(ex.__file__)),
-##		                  SUBTAB_ARGS={'page_type':'Shot',
-##		                               'app_id': 's;ldkslk',
-##		                               'projectname':'pelle2'})
-##	test.resize(900, 900)
-##	test.show()
-##
-##	from qshot.qt.darkscheme import applyScheme
-##	applyScheme(test)
-##
-##	print 'show shit:',time.time()-tm
-##
-##	qapp.exec_()
 
 if __name__=='__main__':
 	qapp = QtGui.QApplication([])

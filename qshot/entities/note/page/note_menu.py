@@ -10,7 +10,6 @@ from qshot import loggers
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	_log = loggers.getLogger(__name__+'.ViewContextMenu')
 
-	#signal_note_saved  = QtCore.pyqtSignal(list, str)
 	signal_note_closed = QtCore.pyqtSignal(list, str)
 	signal_note_opened = QtCore.pyqtSignal(list, str)
 

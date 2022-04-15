@@ -187,12 +187,6 @@ class FilmStripButton(QtGui.QPushButton, FilmStripMixin):
 		super(FilmStripButton, self).setIcon(path)
 		self._thumbnail = None
 
-##class Widget(QtGui.QWidget):
-##	def resizeEvent(self, event):
-##		super(Widget, self).resizeEvent(event)
-##		self.LA_____________BEL.fitHeight()
-
-
 if __name__=='__main__':
 	import datetime
 	_THUMBNAIL = {

@@ -26,7 +26,7 @@ class PublishEventList(xtree.XTreeWidget):
 	def __init__(self, parent, app):
 		super(PublishEventList, self).__init__(parent)
 		self._log.info('')
-		self.app = qshot.core.connect_to_app2020(self, app, 'PublishEventList')
+		self.app = qshot.core.connect_app2018(self, app, 'PublishEventList')
 		prefs = self.app.preferences2018
 
 		headerItem = QtGui.QTreeWidgetItem([x['name'] for x in self._columns])

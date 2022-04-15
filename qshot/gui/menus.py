@@ -29,7 +29,6 @@ class MainMenuBar(object):
 		self.createMenu = parent.menuCreate # already defined in ui, stupid
 
 		# Set up create actions
-		##parent.actionCreateProject.triggered.connect(lambda: self.createEntity('Project'))
 		parent.actionCreateUser.triggered.connect(lambda: self.createEntity('User'))
 		parent.actionCreateAsset.triggered.connect(lambda: self.createEntity('Asset'))
 		##parent.actionCreateSequence.triggered.connect(lambda: self.createEntity('Sequence'))
@@ -353,29 +352,6 @@ class _ViewContextMenuOld(qshot.qt.widgets.MenuWithTips):
 			                self.retire,
 			                qicons.actions.kill,
 			                tooltip = qhelp.delete_entity)
-
-		# Embed Step/Status menus in Task boxView contextMenu. Broken
-		##if isinstance(self.parent(), QtGui.QListView):
-		##	# Embed Step/Status menus in Task boxView contextMenu. Broken
-		##	if self.entity_type=='Task':
-		##		import qshot.entities.task.page.task_menu as task_menu
-		##
-		##		class TaskMenuInAnotherMenu_boom_boom(task_menu._TaskSummaryMenu_base):
-		##			def __init__(self, DADDY):
-		##				self.IN_BOX = True
-		##				self.selected = DADDY.selected
-		##				self.first = DADDY.first
-		##				self.link_type = DADDY.firstEntity['link_type']
-		##				self.step = DADDY.firstEntity['step']
-		##				self.columnConfig = self.first.kolumnConfig
-		##				self.projectname = DADDY.firstEntity['projectname']
-		##				self.setup_menu(parent_menu=DADDY)
-		##
-		##			def makeAction(self, *args, **kwargs):
-		##				return makeAction(self, *args, **kwargs)
-		##
-		##		TaskMenuInAnotherMenu_boom_boom(self)
-		##		self.addSeparator()
 
 		url = self.first.sourcedata.get('url', '')
 
@@ -1272,10 +1248,6 @@ class ExportMenuController(QtCore.QObject):
 		self._log.debug('')
 		self.appx.gui.setBusyCursor()
 		shots = self.appx.selectedEntities(None)
-##		if 'assets' not in shots[0]:
-##			QtGui.QMessageBox.warning(self, 'Not so fast',
-##			                          'Please wait until assets have loaded',
-##			                          QtGui.QMessageBox.Ok)
 		import qshot.projects.solan3.carlos_thumbnails as carlos
 		carlos._showInQshot(self.appx.window, shots)
 		self.appx.gui.setArrowCursor()
@@ -1295,7 +1267,6 @@ class ExportMenu(QtGui.QMenu):
 
 	def __init__(self, parent, entity_type, actions):
 		super(ExportMenu, self).__init__(parent)
-		#isinstance(actions, ExportMenuController.actions)
 		self.DICT = self.__dict__
 		self.useSelectedRows = False
 
@@ -1313,14 +1284,6 @@ class ExportMenu(QtGui.QMenu):
 
 		if entity_type in ('Shot', 'Version'):
 			makeAction(self, **actions[c.EXPORT_EDITORIAL_MOV])
-
-		##if entity_type in ('Shot','Sequence'):
-		##	self.addSeparator()
-		##	makeAction(self, **actions[c.EXPORT_FREDSFUNKYFLYER+'_anim_start'])
-		##	makeAction(self, **actions[c.EXPORT_FREDSFUNKYFLYER+'_anim_end'])
-		##	makeAction(self, **actions[c.EXPORT_FREDSFUNKYFLYER+'_light_start'])
-		##	makeAction(self, **actions[c.EXPORT_FREDSFUNKYFLYER+'_light_end'])
-		##	self.addSeparator()
 
 		self.addSeparator()
 

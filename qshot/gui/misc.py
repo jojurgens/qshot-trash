@@ -599,12 +599,6 @@ def show_about_qshot(parent):
 			self.verticalLayout_2 = QtGui.QVBoxLayout(self)
 			self.horizontalLayout_2 = QtGui.QHBoxLayout()
 
-			# Show splascreen in About dialog. Silly
-			##self.spalshLabel = QtGui.QLabel(self)
-			##import _init_qt
-			##self.spalshLabel.setPixmap(_init_qt.splashScreenPixmap())
-			##self.verticalLayout_2.addWidget(self.spalshLabel)
-
 			self.tabWidget = QtGui.QTabWidget(self)
 			self.tab1 = QtGui.QWidget()
 			self.horizontalLayout_3 = QtGui.QHBoxLayout(self.tab1)
@@ -642,7 +636,6 @@ def show_about_qshot(parent):
 
 	message = qshot.get_environment()['text']
 	release_log = Path(qshot.PACKAGE_ROOT+'/CHANGELOG.md').read()
-	#message += '\n\n' + ('-'*100) + '\nRELEASE LOG:\n' + release_log
 	dialog = AboutDialog(parent)
 	dialog.plainTextEdit1.setPlainText(message)
 	dialog.plainTextEdit1.setStyleSheet('font: 10pt')
@@ -696,7 +689,6 @@ class HelpPage(QtGui.QWidget):
 			layout = QtGui.QVBoxLayout(self)
 			self.webview = QtWebKit.QWebView(self)
 			layout.addWidget(self.webview)
-			#self.webview.settings().setAttribute(QWebSettings.PluginsEnabled, True);
 			url = self.urls['Help']
 			self.webview.setUrl(QtCore.QUrl(url))
 	def _onShow(self):

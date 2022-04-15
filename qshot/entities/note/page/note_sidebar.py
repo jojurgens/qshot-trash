@@ -134,13 +134,5 @@ class SideBar(sidebar.SideBar):
 		}
 		return filters
 
-	def appPrefs_sidebarGetState(self, *args, **kwargs): # SideBar
+	def appPrefs_sidebarGetState(self, *args, **kwargs): 
 		return
-
-
-##if __name__ == '__main__':
-##	sidebar._demo(SideBar, qshot.sdict(**{'projectname': 'kutoppen',
-##	                                      'project': {'code':'kutoppen','id':999,
-##	                                                  'technique':'3d'},
-##	                                      'name':'kutoppen',
-##	                                      'page_type':'Note'}))

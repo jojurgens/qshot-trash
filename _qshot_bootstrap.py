@@ -12,7 +12,7 @@ __started__ = None
 
 # =============================================================================
 
-def global_argparse(groups='all', name='', experimental=False):##, skip_help_hack=False):
+def global_argparse(groups='all', name='', experimental=False):
 	"""
 	A standardized arg parser with default Qshot arguments that can be reused
 	and expanded on by other scripts.::

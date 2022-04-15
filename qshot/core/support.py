@@ -3,8 +3,7 @@ from __future__ import absolute_import
 import qsix
 
 __all__ = ['catch_errors', 'swallow', 'RAISE_HELL', 'deprecation_warning',
-           'report_exception', 'report_message', 'get_page_module', 'compatibility',
-           'extract_thumbnail']
+           'report_exception', 'report_message', 'compatibility', 'extract_thumbnail']
 import os, sys
 import warnings
 import traceback
@@ -268,70 +267,6 @@ def deprecation_warning(message, force=False, echo=False):
 		raise DeprecationWarning(message)
 	else:
 		print('DEPRECATION WARNING: %s' % message)
-
-_MODULES = {}
-def get_page_module(page_type, projectname, what, default=None): #, modules=None):
-	qshot.RAISE_HELL('Old get_page_module')
-	from qshot.gui.pages import get_page_module
-	return get_page_module(page_type, projectname, what, default)
-	"""
-	import qshot
-	import os, imp
-	# PageGrid and EntityPage_Gui+_This seems to be classes. Confusing Renaming argument to entity_grid and deprecating this
-##	if modules:
-
-##	if modules and what in modules:
-##		return modules[what]
-
-	page_type, what = page_type.lower(), what.lower()
-
-	if page_type=='mytasks':
-		page_type = 'task'
-	elif page_type=='playitem':
-		# Some tricky hacking here - the PlayList and CutList pages display
-		# Play/CutLists in sidebar, but the grid contents are Play/CutItems.
-		# All very silly, I\m afraid
-		page_type = 'playlist'
-	elif page_type=='cutitem':
-		page_type = 'cutlist'
-	#elif page_type in ('editorial', 'playitem'):
-	#	page_type = 'playlist' # PlayList/PlayItem hack #93810
-
-	# Look in qshot/projects/gui for an override module.
-	# This is only on a page by page basis at this point; for example, we can
-	# have a file named asset_entitytab in order to override the EntityTabs on
-	# the asset page; but we can't override the EntityTabs for every page in the
-	# current project
-	project_override_dir = (qshot.ROOT + '/projects/%s/gui' % projectname)
-	module_name = '%s_%s' % (page_type, what)
-	if Path(project_override_dir, module_name+'.py').exists():
-		key = '%s-%s' % (projectname, module_name)
-		if key in _MODULES:
-			return _MODULES[key]
-		module = imp.load_module(module_name,
-		                         *imp.find_module(module_name, [project_override_dir]))
-		_MODULES['%s-%s' % (projectname, module_name)] = module
-		return module
-	module = None
-	shitdir = qshot.ROOT + '/entities/{page_type}/page'.format(**locals()).lower()
-	module_path = '%s/%s_%s.py' % (shitdir, page_type, what)
-
-	# @import_error_wtf
-	# Module name must use '/' instead of '.' - otherwise we get some strange
-	# errors when importing the same modules with standard Python `import`
-	module_name = shitdir.split('qshot')[-1]
-	module_name = 'qshot%s/%s_%s' % (module_name, page_type, what)
-
-	if module_name in _MODULES:
-		module = _MODULES[module_name]
-	elif os.path.exists(module_path):
-		module = imp.load_module(module_name,
-		                         *imp.find_module(page_type+'_'+what, [shitdir]))
-		_MODULES[module_name] = module
-	if not module:
-		return default
-	return module
-	"""
 
 STORAGE = 'S:/pipeline/qshot_storage2'
 
