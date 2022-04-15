@@ -148,7 +148,7 @@ class ShotVersions(object):
 
 		if self.step in ('date', 'animsteps', 'rendersteps'):
 			# Figure out which version to show if prioritizing by date
-			versions = versions_by_date.values()
+			versions = list(versions_by_date.values())
 		elif self.step == 'step':
 			# Same, if prioritizing by step
 			versions = self._select_versions_by_step(all_versions_by_shot)

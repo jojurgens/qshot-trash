@@ -569,7 +569,7 @@ class Api(object):
 			return [task]
 		else:
 			for t in tasks:
-				for k,v in viewitems(kwargs):
+				for k,v in kwargs.items():
 					print('set_task_value', t,k,v)
 					setattr(t, k, v)
 			tasks[0].commit()

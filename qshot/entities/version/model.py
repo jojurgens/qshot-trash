@@ -1,5 +1,4 @@
 # -*- coding: utf-8-*-
-from six import viewkeys, viewvalues, viewitems
 import os
 
 try:
@@ -101,7 +100,7 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 			raise TypeError('path_root (second argument)')
 		super(Version, self).__init__(**loc)
 
-		column_names = viewkeys(self.columns())
+		column_names = list(self.columns().keys())
 		self.code, self.path_root, self.path_base = code, path_root, path_base
 
 		if not code:

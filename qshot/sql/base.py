@@ -1,7 +1,5 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function
-from six import viewkeys, viewvalues, viewitems
-from qshot.qsix import *
 
 __all__ = ['RequiredFieldMissing', 'Base', 'EntityBase', 'ProjectLink_mixin',
            'SequenceLink_mixin', 'ShotLink_mixin', 'Thumbnail_mixin']
@@ -86,7 +84,7 @@ class Base(object):
 				qshot.RAISE_HELL('code already set')
 			self.code = kwargs.pop('code')
 
-		for k, v in viewitems(kwargs):
+		for k, v in kwargs.items():
 			# sq.Column config for each entry passed as named argument
 			# Note that sq.backref attrs are not included
 			column = columns.get(k)
@@ -158,7 +156,7 @@ class Base(object):
 		qshot._entity_hash(self)
 		data = {'id': self.id, 'entity_type': self.__tablename__.capitalize()}
 
-		keys = sorted(viewkeys(self.__dict__))
+		keys = sorted(self.__dict__.keys())
 		for k in keys:
 			if k=='notes' and self.notes:
 				data['notes'] = [n.extract() for n in self.notes]
@@ -170,7 +168,7 @@ class Base(object):
 					data[k].append(linked_extracted)
 
 			elif k not in ('DATA', '_sa_instance_state', '_cached_data'):
-				if isinstance(self.__dict__[k], integer_types):
+				if isinstance(self.__dict__[k], (int, long)):
 					data[k] = int(self.__dict__[k])
 				else:
 					data[k] = self.__dict__[k]
@@ -192,7 +190,7 @@ class Base(object):
 
 		if simplified:
 			# Return entity hashes, not whole entity
-			for k, v in viewitems(data):
+			for k, v in data.items():
 				if isinstance(data[k], dict) and k not in ('_HASH', 'thumbnail'):
 					data[k] = data[k]['_HASH']
 				elif isinstance(data[k], list):
@@ -918,7 +916,7 @@ class Thumbnail_mixin(object):
 		data.pop('thumbnail', None)
 		data.pop('filmstrip', None)
 
-		for k,v in viewitems(data):
+		for k,v in data.items():
 			if isinstance(v, (datetime.date, datetime.datetime)):
 				data[k] = unicode(v)
 			if isinstance(v, Path):

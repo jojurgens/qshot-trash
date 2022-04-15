@@ -627,7 +627,7 @@ class GridLoader(object):
 
 		self._loadlog.debug('')
 		inject = {}
-		#columns = data.values()[0][0].k eys()
+		#columns = list(data.values())[0][0].k eys()
 		for this_id, linked in data.items():
 			entry = inject[this_id] = {'id': this_id}
 			#entry['slates'] = joiny('code', linked)

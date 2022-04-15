@@ -65,7 +65,7 @@ class test_Model_Task(unittest.TestCase):
 		#if os.getenv('QSHOT_SQLITE'):
 		#	warnings.warn('test_validator_user cannot run when using sqlite')
 		users = _setup_testdata.create_users({}, commit=False)
-		users = users['users'].values()
+		users = list(users['users'].values())
 
 		# Add user to new uncommitted task. Task.usernames will be set by
 		# events.before_insert()

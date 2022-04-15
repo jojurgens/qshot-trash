@@ -76,7 +76,7 @@ def do_the_shit(TASKS, projectname, commit=False, dry_run=False):
 			continue
 
 		all_shot_statuses = []
-		seq = seqtasks_all.values()[0]['_seq']
+		seq = list(seqtasks_all.values())[0]['_seq']
 
 		for step_code in sorted(seqtasks_all.keys()):
 			if step_code in ('fx', 'xsheet', 'edit', 'slap', 'colkey'): # dbconfig
@@ -230,7 +230,7 @@ def get_sequence_status(all_shot_statuses, projectname=''):
 	# Todo: Deal with all statuses being Omit or ONE other thing - sabel q006.0 - ['omt', 'omt', 'omt', 'wtg', 'omt', 'wtg', 'wtg', 'wtg', 'wtg']
 	all_shot_statuses = list(set([st for st in all_shot_statuses if st!='purge']))
 
-	#seq = seqtasks_all.values()[0]['_seq']
+	#seq = list(seqtasks_all.values())[0]['_seq']
 	_WAITING, _WORKING, _FINAL, _NOT_FINAL = \
 	    STATUS_WAITING, STATUS_WORKING, STATUS_FINAL, STATUS_NOT_FINAL
 	WISHLIST = _FINAL + ['wish']

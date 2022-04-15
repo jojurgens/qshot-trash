@@ -95,7 +95,7 @@ class _ChangePreview(sdict):
 			self.existing_shots = []
 			self.create_shots_count = len(cuts)
 		else:
-			self.existing_shots = shots.values()
+			self.existing_shots = list(shots.values())
 			self.create_shots_count = len(cuts) - len(shots)
 		self.existing_sequence = sequence
 		self.create_sequence = imp._seqname if sequence is None else False

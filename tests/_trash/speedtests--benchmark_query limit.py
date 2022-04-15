@@ -1,5 +1,3 @@
-from six import viewkeys, viewvalues, viewitems
-
 from qshot.sql.helpers import execute
 from qshot.sql.model import Task, Shot
 S = Shot

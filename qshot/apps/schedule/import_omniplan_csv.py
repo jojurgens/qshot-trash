@@ -1,5 +1,5 @@
 from __future__ import print_function, division
-from six import viewkeys, viewvalues, viewitems
+
 import os
 import time
 import csv
@@ -253,7 +253,7 @@ class TaskImporter(object):
 			# Setting relations isn't supported in Qshot 3.0 - only in 3.1/3.5 alpha
 			# So we need to do it separately with SqlAlchemy
 			#user_ids = set([tsk[0]['id'] for tsk in user_changes.values() if x])
-			user_changes_ids = viewkeys(user_changes)
+			user_changes_ids = list(user_changes)
 			db_tasks = m.Task.find(m.Task.id.in_(user_changes_ids),
 			                       precommit=qshot.constants.precommit_false)
 			db_tasks = dict((tsk.id, tsk) for tsk in db_tasks)

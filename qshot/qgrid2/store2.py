@@ -364,7 +364,7 @@ class GroupingStore(object):
 			for subGroup in groupDefinition['children'].values():
 				children.append(self._createGroupItem(subGroup, None, 'anal'))
 		else:
-			children = groupDefinition['children'].values()
+			children = list(groupDefinition['children'].values())
 
 		if _TIMING:
 			tm = time.time()
@@ -419,7 +419,7 @@ class GroupingStore(object):
 ##				                                                   parentItem=groupItem,
 ##				                                                   caller='_createGroupItem recurse >')
 ##
-##				childStore = RowStore(groupDefinition['children'].values(), None,
+##				childStore = RowStore(list(groupDefinition['children'].values()), None,
 ##				                     self.COLUMNS, self.savedSettings)
 ##				self.flatGroupList.rowStores.append(childStore)
 ##				childGroup.setStore(childStore)
@@ -427,7 +427,7 @@ class GroupingStore(object):
 ####		else:
 ##			# 2016-08-27 - old sorting here, totally broken so deprecated
 ####			##-			print id(groupItem), [c.get('task:comp').value['status'] for c in groupDefinition['children'].values()]
-####			children = groupDefinition['children'].values()
+####			children = list(groupDefinition['children'].values())
 ####			try:
 ####				children_sorted = sorted(children, key = lambda c: c.getSortValue('code'))
 ####			except:
@@ -436,7 +436,7 @@ class GroupingStore(object):
 ####
 ####			#children_sorted = [children[0].getSortValue('code'])
 ####			for c in children_sorted: # sort here?
-####				groupItem.appendChild(c)# = groupDefinition['children'].values()
+####				groupItem.appendChild(c)# = list(groupDefinition['children'].values())
 	def _doCreateGroupItem(self, groupDefinition, childItems):
 		if LOGLEVELS['store._doCreateGroupItem']: # multi level grouping only?
 			self._log.nag('')

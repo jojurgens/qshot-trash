@@ -117,7 +117,8 @@ DEFAULT_THUMBNAILS = {
                   'default_thumbnail_category': 'maya_file'},
 
 }
-DEFAULT_THUMBNAIL_FILES = dict((os.path.basename(x['thumbnail_path']), x) for x in DEFAULT_THUMBNAILS.values())
+DEFAULT_THUMBNAIL_FILES = dict((os.path.basename(x['thumbnail_path']), x)
+							   for x in DEFAULT_THUMBNAILS.values())
 
 
 ##DEFAULT_THUMBNAIL_STRINGS = {

@@ -297,7 +297,7 @@ class NoteApplication(qshot.core.Application):
 	         callback = None, refresh_context=True, caller='',
 	         commit=True):
 		self._log.info("Save Note, id:{id}, link_type:{link_type}, subject='{subject}'")
-		#loc = dict((k,v) for k,v in viewitems(locals().copy()) if v is not NULL and k!='self')
+		#loc = dict((k,v) for k,v in locals().copy().items() if v is not NULL and k!='self')
 		result = note_scratch.APP_save(**locals())
 
 		if self.signals:

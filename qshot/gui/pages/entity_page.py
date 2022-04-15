@@ -220,7 +220,7 @@ class EntityPage(object):
 	             ):
 		"""Refactoring the EntityPage constructor. Only here for now, since this is where I need it"""
 		pageArguments = \
-		    dict((k,v) for k,v in viewitems(locals().copy())
+		    dict((k,v) for k,v in locals().copy().items()
 		         if k not in ('self','parent','APPX','project','app_id','config_page',
 		                      'gridConfig','subTab',   'initialView','parentPage','objectName2018'))
 		tm = time.time()

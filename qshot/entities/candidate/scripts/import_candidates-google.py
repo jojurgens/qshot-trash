@@ -93,7 +93,7 @@ def read_goog():
 	spreadsheetId = '12v8VR6Do6q4ipHc7P1b5Bl0falkd2oAL9nc6Ioy6kGE'
 	rangeName = 'Skjemasvar 1!A1:O'
 
-	values = service.spreadsheets().values()
+	values = list(service.spreadsheets()).values()
 	result = values.get(spreadsheetId=spreadsheetId,
                         range=rangeName).execute()
 	values = result.get('values', [])

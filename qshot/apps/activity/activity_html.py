@@ -267,7 +267,7 @@ def filter_result(entity_type, first_parent, result):
 		else:
 			other_fuckers.append(x)
 
-	filtered = task_fuckers.values() + other_fuckers
+	filtered = list(task_fuckers.values()) + other_fuckers
 	filtered.extend(publishes.values())
 	filtered = sorted(filtered, key=lambda x: x['created_at'])
 	filtered.reverse()

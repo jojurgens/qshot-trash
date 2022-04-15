@@ -45,7 +45,6 @@ The usual dict methods all return dict content alphabetized by key: ::
 '''
 # TODO: `sorted` will fail if mixing string and numbers in Python 3
 from __future__ import print_function
-from six import viewkeys, viewvalues, viewitems
 
 import sys, time
 import qshot
@@ -90,18 +89,18 @@ class BasicDict(object):
 
 	def keys(self):
 		return sorted([x for x in self.__dict__.keys()])
-	def viewkeys(self):
-		return sorted([x for x in self.__dict__.keys()])
+	#def viewkeys(self):
+	#	return sorted([x for x in self.__dict__.keys()])
 
 	def values(self):
 		return [self.__dict__[k] for k in self.keys()]
-	def viewvalues(self):
-		return [self.__dict__[k] for k in self.keys()]
+	#def viewvalues(self):
+	#	return [self.__dict__[k] for k in self.keys()]
 
 	def items(self):
 		return [(k, self.__dict__[k]) for k in self.keys()]
-	def viewitems(self):
-		return [(k, self.__dict__[k]) for k in self.keys()]
+	#def viewitems(self):
+	#	return [(k, self.__dict__[k]) for k in self.keys()]
 
 
 	def clear(self):

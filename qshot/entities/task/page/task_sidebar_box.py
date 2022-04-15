@@ -1,5 +1,4 @@
 # -*- coding: utf-8 -*-
-from six import viewkeys, viewvalues, viewitems
 
 import datetime as dt
 import warnings
@@ -214,7 +213,7 @@ class TaskFilterBox(QtGui.QFrame):
 		# QGrid by default. We only want to restore selection after reloading a box
 		# where user has already selected something.
 		if restoreSelection and self.previous_selection_by_id:
-			ids = viewkeys(self.previous_selection_by_id)
+			ids = list(self.previous_selection_by_id.keys())
 			self.boxGridController._slectRowsById(ids, emitSelectionChanged=False)
 
 		self.grid.viewManager._vm_blockSignals(False)

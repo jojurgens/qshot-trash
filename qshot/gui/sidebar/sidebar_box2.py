@@ -103,7 +103,8 @@ class Box2(q.QFrame):
 
 	def clearSelection(self, blockSignals=False):
 		self._log.debug('')
-		widgets = self.widgets.values() if isinstance(self.widgets, dict) else self.widgets
+		widgets = (list(self.widgets.values())
+				   if isinstance(self.widgets, dict) else self.widgets)
 		for widget in widgets: # Gallery sidebar is different
 			if isinstance(widget, qtline.ClearableLineEdit):
 				widget.clear(blockSignals=True)

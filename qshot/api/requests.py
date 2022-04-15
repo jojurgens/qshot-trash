@@ -1,5 +1,4 @@
 from __future__ import print_function, absolute_import
-from qshot.qsix import *
 
 import time
 import qshot
@@ -129,7 +128,7 @@ def getTags(entity_type, project_id, querystr=''):
 				tags.setdefault(t, [])
 				tags[t].append(entry['id'])
 	values = []
-	for t, ids in viewitems(tags):
+	for t, ids in tags.items():
 		values.append({'count': len(ids), 'value': t})
 	return sorted([x['value'] for x in values], key=lambda x: x.lower())
 
@@ -149,7 +148,7 @@ def _take_sidebar__get_stuff(column, projectname):
 					tags.setdefault(t, [])
 					tags[t].append(entry['id'])
 		values = []
-		for t, ids in viewitems(tags):
+		for t, ids in tags.items():
 			values.append({'count': len(ids), 'value': t})
 		return sorted([x['value'] for x in values], key=lambda x: x.lower())
 
@@ -169,7 +168,7 @@ def _sidebar_get_stuff(entity_type, column, projectname): # todo: merge w above
 				tags.setdefault(t, [])
 				tags[t].append(entry['id'])
 	values = []
-	for t, ids in viewitems(tags):
+	for t, ids in tags.items():
 		values.append({'count': len(ids), 'value': t})
 	return sorted([x['value'] for x in values], key=lambda x: x.lower())
 
@@ -259,7 +258,7 @@ def get_users_per_step(entity_type='', project_id='', step='', count=True,
 	##	data = db.execute_query(querystr)
 	##	#USERS_BY_STEP[project['id']] = dict((x['link_type'] for x in data)
 
-	if not isinstance(project_id, integer_types):
+	if not isinstance(project_id, (int, long)):
 		raise TypeError('project_id')
 	tm = time.time()
 

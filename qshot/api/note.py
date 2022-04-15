@@ -140,7 +140,7 @@ def create(subject        = '',
 	else:
 		code = h.str_safe(data.get('content') or 'note')
 	try:
-		code = project['code'] + '/' + viewvalues(linked)[0][0].code + '/' + code
+		code = project['code'] + '/' + list(linked.values())[0][0].code + '/' + code
 	except:
 		pass
 	code = code[:255]
@@ -190,7 +190,7 @@ def create(subject        = '',
 		_get_linked_entity_from_tasks(tasks, linked)
 	'''
 
-	if not ticket and not any([len(x) for x in viewvalues(linked)]):
+	if not ticket and not any([len(x) for x in linked.values()]):
 		# todo 2017-04:: Allow notes that are only linked to project, user etc
 		raise qshot.exc.SchemaError(u'Notes must be linked to an entity')
 
@@ -533,7 +533,7 @@ def set_thumbnail_from_entity(note, attachment=None, commit=True): # from 3.5
 												  inject = True)
 		print('add_main_version_to_shots')
 		if versions:
-			setattr(note, '_thumbnail', viewvalues(versions)[0].DATA['_thumbnail'])
+			setattr(note, '_thumbnail', list(versions.values())[0].DATA['_thumbnail'])
 			changed = True
 
 	elif note.assets:
@@ -694,7 +694,7 @@ def find_notes_by_linked_entity(link_type,
 	notes2 = {}
 	for note in notes:
 		notes2[note.id] = note.extract()
-	notes3 = NoteList(viewvalues(notes2))
+	notes3 = NoteList(list(notes2.values()))
 	tm_notes = time.time()-tm
 
 	# fetch replies linked to the notes we got. The Note panel needs this in order

@@ -128,7 +128,7 @@ def get_paths(arg = '',
 	del arg, moved
 
 	args = odict()
-	for k, v in viewitems(locals().copy()):
+	for k, v in locals().copy().items():
 		if k in ('SHOT_BASED','args', '_initial_args'):
 			continue
 		elif SHOT_BASED and k=='slatecode':

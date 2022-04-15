@@ -1,5 +1,4 @@
 from __future__ import print_function
-from six import viewkeys, viewvalues, viewitems
 
 __all__ = ['create_version', 'duplicate_version']
 
@@ -89,7 +88,7 @@ def create_version(project, shot, step, layer='main', filepath='',
 		data['path_movie'] = path_relative
 	data.update(kwargs)
 
-	for k, v in viewitems(data):
+	for k, v in data.items():
 		if version[k] != v and v not in (None, ''):
 			try:
 				version[k] = v
@@ -151,7 +150,7 @@ def add_movie_to_version(version, filepath, metadata=None, update_version=True,
 		import pprint
 		pprint.pprint(changes)
 	if commit and changes:
-		for k, v in viewitems(changes):
+		for k, v in changes.items():
 			PRINT('set Version.%s=%s' % (k, v))
 			version[k] = v
 		PRINT('commit')

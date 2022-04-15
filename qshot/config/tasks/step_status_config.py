@@ -29,7 +29,6 @@ tasks:
 
 """
 from __future__ import print_function
-from six import viewkeys, viewvalues, viewitems
 
 from qshot.lib.dicts import sdict, odict
 _ = sdict
@@ -105,7 +104,7 @@ STEP_STATUS_CONFIG = _(
             # they're sorted chronologically:
             steps = _(
                 # Absolutely ALL steps on each entity type
-                Asset    = viewkeys(conf2017.STEP2017),
+                Asset    = list(conf2017.STEP2017.keys()),
 
                 Sequence = ('animatic', 'animatic1', 'animatic2', 'animatic3', 'editorial',
                             'setup', 'solve', 'layout','block','anim','focus',

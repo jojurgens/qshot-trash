@@ -201,7 +201,7 @@ class MegaNiceToolbar(QtGui.QWidget):
 
 	def setProject(self, project):
 		self._project = project
-		for project_id, bar in viewitems(self.entityBarWidgets):
+		for project_id, bar in self.entityBarWidgets.items():
 			bar.setVisible(project_id == project['id'])
 		if project['id'] not in self.entityBarWidgets:
 			omnibar = entitybar.buildEntityBar(self, 'Asset', project['code'],

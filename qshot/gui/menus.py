@@ -753,7 +753,7 @@ class ThumbnailMenu(QtGui.QMenu):
 		import qshot.gui.readers as rd
 		latest_version = rd.add_latest_version_to_shots([shot], map_entity=False,
 		                                                caller='use_as_seqthumb')
-		seq._thumbnail = latest_version.values()[0]['_thumbnail']
+		seq._thumbnail = list(latest_version.values())[0]['_thumbnail']
 		seq.session.commit()
 
 		self.signal_command.emit('set_dirty', {'page_type': 'Sequence',

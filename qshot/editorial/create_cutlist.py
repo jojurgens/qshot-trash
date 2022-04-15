@@ -117,7 +117,7 @@ def _create_list(list_type, name, project, sequence, shots, versions,
 	    shots = shots,
 	    status = 'rdy',
 	    sequences = [sequence],
-	    versions = versions.values(),
+	    versions = list(versions.values()),
 	    _thumbnail = items[0]._thumbnail,
 	    duration = sum([x.duration for x in items])
 	)

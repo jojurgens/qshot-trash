@@ -65,7 +65,7 @@ class Form(object):
 		if not self.current_entity:
 			return
 
-		values = values or self.widget.values()
+		values = values or list(self.widget.values())
 		changed_values=	{}
 		for k, v in values.items():
 			if k not in self.current_entity:
@@ -328,7 +328,7 @@ class FormWidget(QtGui.QFrame):
 
 	def emitChanged(self):
 		if not self._loadingForm:
-			values = self.values()
+			values = list(self.values())
 			self.formChanged.emit(self.values())
 
 	def showPopupMessage(self, text, timeout=2000, force=False):

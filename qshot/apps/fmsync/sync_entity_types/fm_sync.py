@@ -266,7 +266,7 @@ class FMSyncBase:
 
 	def _get_all_sql_stmt(self):
 		"Get SQL statements to get all entries"
-		keys = self.unique_fm_keys()
+		keys = list(self.unique_fm_keys())
 		stmt = "SELECT {} FROM {}".format(', '.join(keys), self.table)
 		return stmt
 
@@ -296,7 +296,7 @@ class FMSyncBase:
 		for fm_key, func in self.qfm_prettify.items():
 			if not fm_key in self.unique_fm_keys():
 				continue
-			fm_key_idx = self.unique_fm_keys().index(fm_key)
+			fm_key_idx = self.unique_fm_keys().index(fm_key) # py3?
 			for row in results:
 				row[fm_key_idx] = func(row[fm_key_idx])
 		return results

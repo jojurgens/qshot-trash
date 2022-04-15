@@ -1,5 +1,4 @@
 from __future__ import print_function
-from six import viewkeys, viewvalues, viewitems
 
 import os
 import time, datetime

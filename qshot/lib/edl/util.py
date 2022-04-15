@@ -5,6 +5,7 @@ from qshot.lib.edl.timecode import FPS
 from qshot.lib.dicts import sdict
 
 
+
 '''
 Misc utility functions for parsing EDL's.
 
@@ -192,7 +193,7 @@ def merge(first, second):
 		in_out = '%s-%s' % (ed.edit_in, ed.edit_out)
 		merged[in_out] = ed
 
-	merged_cuts = merged.values()
+	merged_cuts = list(merged.values())
 	return EditList(merged_cuts)
 
 def prettykey(edits):

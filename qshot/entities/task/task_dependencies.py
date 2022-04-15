@@ -82,7 +82,7 @@ if __name__=='__main__':
 		'thing_rig'   : {'entity': 'thing', 'step': 'rig',    'status': 'wtg'},
 	}
 
-	tasklist = TASKS.values()
+	tasklist = list(TASKS.values())
 	assert parent_task(tasklist, TASKS['bobby_model'])  == TASKS['bobby_design']
 	assert parent_task(tasklist, TASKS['bobby_cloth'])  == TASKS['bobby_model']
 	assert parent_task(tasklist, TASKS['bobby_fx'])     == TASKS['bobby_cloth']

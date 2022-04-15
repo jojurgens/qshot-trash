@@ -26,7 +26,7 @@ def check_initial_args(entity_type = '',
 	Trying to figure out what arguments are actually still in use - and where,
 	so just raise an exception if `query_name` is unknown.
 	"""
-	for k, v in viewitems(locals().copy()):
+	for k, v in locals().copy().items():
 		if v in (qshot._NO_VALUE, -1):
 			raise QueryRefactorError('qshot._NO_VALUE')
 
@@ -81,7 +81,7 @@ def check_initial_args_OLD(entity_type = '',
 	Trying to figure out what arguments are actually still in use - and where,
 	so just raise an exception if `query_name` is unknown.
 	"""
-	for k, v in viewitems(locals().copy()):
+	for k, v in locals().copy().items():
 		if v in (qshot._NO_VALUE, -1):
 			raise RuntimeError('qshot._NO_VALUE')
 

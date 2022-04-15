@@ -4,7 +4,6 @@
 from __future__ import print_function
 from __future__ import division
 from __future__ import absolute_import
-from six import viewkeys, viewvalues, viewitems
 
 
 import os, sys, time
@@ -22,7 +21,7 @@ def list_unique(data, preserve_order=True, idfun=None):
 		unique = {}
 		for d in data :
 			unique[d] = 1
-		return viewkeys(unique)
+		return list(unique.keys())
 
 	if idfun is None:
 		def idfun(x): return x
@@ -198,7 +197,7 @@ def strip_silly(text, scandinavian=False):
 		u'ß': 'ss'
 	}
 	replaceStrings_upper = {}
-	for k, v in viewitems(replaceStrings):
+	for k, v in replaceStrings.items():
 		replaceStrings_upper[k.upper()] = v.upper()
 
 	safeText = []
@@ -339,7 +338,7 @@ def wordwrap(text, width=79, remove_existing_breaks=False):
 
 def dict_update(orig, new):
 	"""Add data to dict, exluding keys that already exist"""
-	for k, v in viewitems(new):
+	for k, v in new.items():
 		if k not in orig:
 			orig[k] = v
 	return orig

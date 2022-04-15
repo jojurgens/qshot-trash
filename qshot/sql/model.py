@@ -1,6 +1,5 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function, division
-from six import viewitems
 
 __all__ = ['Activity', 'Asset', 'Assetfile', 'Audiofile', 'Candidate', 'Computer',
            'Config', 'Media', 'Movie', 'Note', 'Project', 'ProjectFile', 'PublishEvent',
@@ -2564,7 +2563,7 @@ TABLE_IDS = {
 # -----------------------------------------------------------------------------
 
 TABLES = {}
-for k, v in viewitems(locals().copy()):
+for k, v in locals().copy().items():
 	if hasattr(v, '__tablename__'):
 		TABLES[k] = v
 

@@ -134,7 +134,7 @@ def batch_update(entity_type,
 
 ##	if return_records:
 ##		if declarative:
-##			result['records'] = entities_by_id.values()
+##			result['records'] = list(entities_by_id.values())
 ##		else:
 ##			ids = list(set([x['id'] for x in changes]))
 ##			result['records'] = api.find(entity_type, id=ids).records

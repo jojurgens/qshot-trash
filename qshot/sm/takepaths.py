@@ -196,7 +196,7 @@ def get_paths(projectname = '',
 	args = odict()
 	args['_args'] = 'get_audio=%s, shot=%s' % (get_audio, shot)
 	args['_cache_accessed'] = 0
-	for k, v in viewitems(locals().copy()):
+	for k, v in locals().copy().items():
 		if k not in ('args','swallow','hostname'):
 			args[k] = v
 

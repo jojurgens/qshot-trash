@@ -78,7 +78,7 @@ def get_playlist_from_tasks(tasks, proxy, error_callback=None):
 		if entity_type=='Task':
 			shot = shots[t['shot_id']]
 		else:
-			shot = shots.values()[0] # only supporting first selected note for now
+			shot = list(shots.values())[0] # only supporting first selected note for now
 
 		#versions_w_matching_step = [v for v in shot['versions'] if v['step']==step]
 		step = t['step'].lower()

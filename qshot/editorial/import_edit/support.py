@@ -59,7 +59,7 @@ def _update_attr(entity, key, value, dry_run=False, changes=None,
 def _extract_shotdata(shots, strip_thumbnails=False):
 	pickleshots = {}
 	if isinstance(shots, dict):
-		shots = shots.values()
+		shots = list(shots.values())
 	for s in shots:
 		if 'project' not in s.DATA:
 			s.project

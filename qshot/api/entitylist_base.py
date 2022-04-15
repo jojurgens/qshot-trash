@@ -1,5 +1,4 @@
 from __future__ import print_function
-from six import viewkeys, viewvalues, viewitems
 
 __all__ = ['Entity','EntityList']
 
@@ -168,7 +167,7 @@ class _basebase(object):
 			this_by_id = dict((s.id,s) for s in self)
 		else:
 			this_by_id = {self.id: self}
-		this_ids = viewkeys(this_by_id)
+		this_ids = list(this_by_id.keys())
 
 		if not this_ids:
 			import qshot.api as api
@@ -596,7 +595,7 @@ class Entity(_basebase):
 		if not self._UPDATES:
 			warnings.warn('No changes to save')
 			return {}
-		result = _db.batch_update2(self._UPDATES.values(),
+		result = _db.batch_update2(list(self._UPDATES.values()),
 		                           events = events,
 		                           callback = callback,
 		                           commit_for_real = commit_for_real,

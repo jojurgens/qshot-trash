@@ -19,7 +19,7 @@ def setup_versions():
 		    s1_c_v1_o = m.Version(path_root='X:', path_base='%s-shot1/v001/shot1_myComp.#.exr'%x,   status='old',     step='comp',   code='s1_c_v1_o', project=project),
 		    s1_c_v2_o = m.Version(path_root='X:', path_base='%s-shot1/v002/shot1_myComp.#.exr'%x,   status='old',     step='comp',   code='s1_c_v2_o', project=project),
 		    s1_c_v3_c = m.Version(path_root='X:', path_base='%s-shot1/v003/shot1_myComp.#.exr'%x,   status='current', step='comp',   code='s1_c_v3_c', project=project))
-	s1.versions = _versions_s1.values()
+	s1.versions = list(_versions_s1.values())
 
 	s2 = m.Shot(x+'shot2', project=project)# _dont_set_project=True)
 	_versions_s2 = dict(
@@ -29,14 +29,14 @@ def setup_versions():
 		    s2_c_v1_o = m.Version(path_root='X:', path_base='%s-shot2/v001/shot2_myComp.#.exr'%x,   status='old',     step='comp',   code='s2_c_v1_o', project=project),
 		    s2_c_v2_o = m.Version(path_root='X:', path_base='%s-shot2/v002/shot2_myComp.#.exr'%x,   status='old',     step='comp',   code='s2_c_v2_o', project=project),
 		    s2_c_v3_c = m.Version(path_root='X:', path_base='%s-shot2/v003/shot2_myComp.#.exr'%x,   status='current', step='comp',   code='s2_c_v3_c', project=project))
-	s2.versions = _versions_s2.values()
+	s2.versions = list(_versions_s2.values())
 
 	s3 = m.Shot(x+'shot2', project=project)
 	_versions_s3 = dict(
 		    s3_r_v1_o = m.Version(path_root='X:', path_base='%s-shot3/v001/shot3_myRender.#.exr'%x, status='old',     step='render', code='s3_r_v1_o', project=project),
 		    s3_c_v1_o = m.Version(path_root='X:', path_base='%s-shot3/v001/shot3_myComp.#.exr'%x,   status='old',     step='comp',   code='s3_c_v1_o',  project=project),
 		    s3_c_v2_c = m.Version(path_root='X:', path_base='%s-shot3/v002/shot3_myComp.#.exr'%x,   status='current', step='comp',   code='s3_c_v2_c', project=project))
-	s3.versions = _versions_s3.values()
+	s3.versions = list(_versions_s3.values())
 
 	project.session.add_all([s1, s2, s3])
 	project.session.commit()

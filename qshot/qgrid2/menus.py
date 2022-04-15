@@ -775,7 +775,7 @@ class DebugMenu(QtGui.QMenu):
 		if key=='pixmap_thread' and value:
 			for view in self.parent().VIEW.CONTROLLER.viewManager.views():
 				if hasattr(view, 'delegates'):
-					delegates = view.delegates.values()
+					delegates = list(view.delegates.values())
 				else:
 					delegates = [view.delegate]
 				for d in delegates:

@@ -78,7 +78,7 @@ class Environment(object):
 					#print('%s = %s' % (flag.replace('-', ''), value))
 					studio_args[flag.replace('-', '')] = value
 
-			for k, v in qshot.qsix.viewitems(studio_args):
+			for k, v in studio_args.items():
 				if k not in kwargs:
 					kwargs[k] = v
 		return studio_path, kwargs

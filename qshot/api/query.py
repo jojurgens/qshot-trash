@@ -64,7 +64,7 @@ class QuerySet(object):
 	             **kwargs):
 		#-----------------------------------------------------------------------
 		# Various debugging stuff
-		_initial_args = dict((k,v) for k,v in viewitems(locals().copy()) if k!='self')
+		_initial_args = dict((k,v) for k,v in locals().copy().items() if k!='self')
 		query_debug.check_initial_args(_initial_args)
 		query_debug.check_initial_args_OLD(_initial_args)
 		query_debug.print_at_beginning(**_initial_args)
@@ -89,7 +89,7 @@ class QuerySet(object):
 			# hacky StopMotion arguments, for example - so deepcopy it to preserve the original
 			conditions = deepcopy(conditions)
 
-		self.args = dict((k,v) for k,v in viewitems(locals().copy()) if v is not None)
+		self.args = dict((k,v) for k,v in locals().copy().items() if v is not None)
 		del(self.args['self'])
 		self._result, self._rows, self._size_total, self._size = None, None, None, None
 		self.entity_type = entity_type
