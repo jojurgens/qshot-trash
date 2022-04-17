@@ -1,6 +1,7 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
 
+from __future__ import print_function
 import sys
 import qshot
 from qshot import Path
@@ -110,7 +111,7 @@ def _extract_node(node, data, NOTES, xmlfile=''):
             entry = notes._attributes
             if 'name' not in entry:
                 msg = 'xml read fail: %s' % xmlfile
-                print msg
+                print(msg)
                 # Got 33 000 of these on messages on Rollbar, so let's turn it off
                 # and wait for the SM people to complain about Qshot not updating
                 ##qshot.report_message(msg)
@@ -239,5 +240,5 @@ if __name__=='__main__':
     data = read(r"N:\solan2\footage\q349.7\takes\q349-7_s001-0.dgn\q349-7_s001-0_Take_anim1-t3\take.xml")
     tm = round(time.time()-tm, 3)
     import pprint
-    print pprint.pformat(data)
-    print tm
+    print(pprint.pformat(data))
+    print(tm)

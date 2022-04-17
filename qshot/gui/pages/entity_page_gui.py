@@ -393,7 +393,7 @@ class EntityPage_Gui(object):
 			self.page_layout.insertToolbar(self.toolBar)
 
 		# The Details tab must be built last - which is silly and should be changed
-		if self.hasMainTabs():
+		if self.hasMainTabs() and not self.isFormTab():
 			self._buildDetailsTab()
 		self._hideStuff()
 

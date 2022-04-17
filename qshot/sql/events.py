@@ -53,7 +53,6 @@ from qshot.sql.events_record import EventLog, DISABLE_META_COLUMN
 if qshot.database_config.sqlite:
 	NO_EVENTS2 = not qshot.database_config.sqlite_events
 else:
-	# huh? NO_EVENTS2 = qshot.database_config.sqlite_events is not True
 	NO_EVENTS2 = False
 
 _COUNT_NOTES = False

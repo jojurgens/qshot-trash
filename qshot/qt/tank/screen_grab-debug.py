@@ -8,6 +8,7 @@
 # agreement to the Shotgun Pipeline Toolkit Source Code License. All rights
 # not expressly granted therein are reserved by Shotgun Software Inc.
 from  __future__ import division
+from __future__ import print_function
 import tempfile
 import sys
 import os
@@ -669,7 +670,7 @@ class ScreenGrabDialog(QtGui.QDialog):
 		super(ScreenGrabDialog, self).reject()
 
 	def resizeEvent(self, event):
-		print self.width(), self.height()
+		print(self.width(), self.height())
 
 
 if __name__=='__main__':
@@ -682,10 +683,10 @@ if __name__=='__main__':
 	dlg = ScreenGrabDialog(None, '16:9')
 	applyScheme(dlg)
 	def onCapture(image):
-		print image
+		print(image)
 	dlg._gui.screenGrabButton.grabbedImage.connect(onCapture)
 	dlg.capture()
-	print dlg.exec_()
+	print(dlg.exec_())
 ##    def capture(button):
 ##
 ##        capture = screen_capture()

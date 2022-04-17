@@ -410,6 +410,9 @@ def is_versionname(name, steps=None):
 ##assert is_versionname('q002.0_s001.0_render_v001')
 
 def get_latest_version(step, versions, master_only=False):
+	import qshot
+	if qshot.core._raise_39('get_latest_version'):
+		return
 	# Only used by get_playlist_from_tasks, maintenance.shot_set_thumbnail_from_version
 	versions_all = versions[:]# debug
 	if not versions:

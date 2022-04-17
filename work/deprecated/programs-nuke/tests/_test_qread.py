@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os
 
 
@@ -53,10 +54,10 @@ class Test_Qread(object):
 		for knob_name, expect_value in expect_values.items():
 			current_value = read.readnodes['beauty'][knob_name].value()
 			if expect_value != current_value:
-				print "ERROR: knob '%(knob_name)s': Expected '%(expect_value)s'; got '%(current_value)s'" % locals()
+				print("ERROR: knob '%(knob_name)s': Expected '%(expect_value)s'; got '%(current_value)s'" % locals())
 				1
 			else:
-				print "YEAH!: knob '%(knob_name)s' = '%(expect_value)s'" % locals()
+				print("YEAH!: knob '%(knob_name)s' = '%(expect_value)s'" % locals())
 
 			##			if TEST_FILES_ON_DISK:
 			##				assert current_value == expect_value, \

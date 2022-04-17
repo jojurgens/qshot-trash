@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os,sys,time
 from qshot.qt import QtGui
 from simpleGrid import setupView, dictReader
@@ -60,7 +61,7 @@ def _example3():
 		 'children': ('design', 'model', 'texture', 'shading', 'shapes', 'rig',
 		              'skin', 'fur', 'cloth')}]
 	view = setupView(None, headers, data, 'fancy')
-	print 'Im gonna crash now'
+	print('Im gonna crash now')
 	return view
 
 def _example4_dragon(xmlfile):
@@ -110,7 +111,7 @@ def loremIpsum(sizes):
 		view.setWindowTitle('%i rows' % length)
 		view.show()
 		views.append(view)
-		print '%i rows: %s sec' % (length, round(time.time()-tm, 3))
+		print('%i rows: %s sec' % (length, round(time.time()-tm, 3)))
 		return views
 
 if __name__=='__main__':

@@ -1,13 +1,12 @@
 from __future__ import print_function, absolute_import
 
 
-class _x:
-	import os
-	import sys
+import os as _os
+import sys as _sys
 
-	import _qshot_bootstrap
-	if not _qshot_bootstrap._SYS_PATH_ORIG:
-		_qshot_bootstrap.set_sys_path()
+import _qshot_bootstrap
+if not _qshot_bootstrap._SYS_PATH_ORIG:
+	_qshot_bootstrap.set_sys_path()
 
 from _qshot_bootstrap import (__version__, __doc_version__,
                               __detailed_version__, __deploy__, deploy_config,
@@ -15,7 +14,8 @@ from _qshot_bootstrap import (__version__, __doc_version__,
                               __id__,  __id2__,
                               ROOT, PACKAGE_ROOT, VENDOR_DIR,
                               LOCATION as _LOCATION, GUI_STYLE as _GUI_STYLE,
-                              KARDEMOMME_FIXES as _KARDEMOMME_FIXES)
+                              KARDEMOMME_FIXES as _KARDEMOMME_FIXES,
+                              _NO_GUI_PY3_HACK)
 
 from .sql.database import DatabaseConfig
 database_config = DatabaseConfig()
@@ -38,6 +38,7 @@ _NOCOMMIT = False
 _BREAKPOINT = True
 RELX = '_' # backwards compatibility stupidity
 _RELX = '_' # backwards compatibility stupidity
+_FILTER_ARG_REACTOR = False
 _ELEMENTS = False #'dev' in __file__.lower()
 _SPAGHETTI = 'fix this ugly crap' # search for this and wheep
 _STOPWATCH_GUI = 'dev' in __file__.lower()
@@ -65,8 +66,8 @@ from .core import (connect_to_app2, connect_app2018, connect_app, get_app,
 
 #-------------------------------------------------------------------------------
 
-_PYTHON  = 'C:/python27/python.exe'  if _x.os.name=='nt' else 'python'
-_PYTHONW = 'C:/python27/pythonw.exe' if _x.os.name=='nt' else 'python'
+_PYTHON  = 'C:/python27/python.exe'  if _os.name=='nt' else 'python'
+_PYTHONW = 'C:/python27/pythonw.exe' if _os.name=='nt' else 'python'
 
 # =============================================================================
 
@@ -197,9 +198,7 @@ class Command(object):
 
 	def report(self, message='', level='info', **extra_data):
 		self.__log.debug('%s %s' % (level, message))
-		import sys,pprint
-		#if shitbang:
-		#	message += '\n' + pprint.pformat(shitbang)
+		import pprint
 		message = message or self.__class__.__name__
 		if self._extra_report_data:
 			for k in self._extra_report_data:
@@ -210,7 +209,7 @@ class Command(object):
 
 	def raise_exception(self, err):
 		self.__log.error(repr(err))
-		raise type(err), err, sys.exc_info()[2]
+		raise type(err), err, _sys.exc_info()[2]
 
 	def show_traceback(self, exception):
 		from qshot.qt import QtGui

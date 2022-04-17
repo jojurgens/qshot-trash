@@ -1,3 +1,4 @@
+from __future__ import print_function
 import sys
 
 if 'maya' in sys.executable:
@@ -99,7 +100,7 @@ def find(project, seq, shot, version=None):
 			raise qshot.exc.FindOneError('No matching version found for %s' % shot.code)
 
 		if len(versions)>1:
-			print 'WARNING: More than one master version: %s' % ', '.join([v.code for v in versions])
+			print('WARNING: More than one master version: %s' % ', '.join([v.code for v in versions]))
 		version = versions[0]
 
 	return project, seq, shot, version
@@ -182,7 +183,7 @@ class SceneSetup(object):
 
 	def main(self, chars='knerten'):
 		if not self.shot:
-			print 'Shot data not found'
+			print('Shot data not found')
 			return
 
 		# Import the track fbx from SynthEyes or whatever
@@ -210,7 +211,7 @@ class SceneSetup(object):
 		p.saveFile()
 
 		p.select(p.ls('track:*_trackingHeadPivot'))
-		print 'Happy Monkey'
+		print('Happy Monkey')
 
 
 	def setPlaybackRange(self):
@@ -380,13 +381,13 @@ def importImagePlane(path_imseq, shotStartFrame, imseqStartFrame):
 		command = ('createImportedImagePlane %s "%s" "image"'
 		           % (self.mPanel, path_imseq))
 		command = str(command).replace('\\', '/')
-		print command
+		print(command)
 		mel.eval(command)
 	except:
 		command = ('createImportedImagePlane {"%s"} "%s" "image"'
 		           % (camera, path_imseq))
 		command = str(command).replace('\\', '/')
-		print command
+		print(command)
 		mel.eval(command)
 
 	imPlaneNode = m.ls(type='imagePlane')[0]
@@ -467,7 +468,7 @@ def referenceAssets(chars, assetfile):
 		           % (operation, first, second)+
 		           '. It\'s posssible that the reference wasn\'t loaded properly.\n'+
 		           'If the rest of the scene works, create this constraint manually or try again')
-		print '\n'+'*'*80+ '\n' + message + '\n' + '*'*80 + '\n'
+		print('\n'+'*'*80+ '\n' + message + '\n' + '*'*80 + '\n')
 		m.confirmDialog(t='Error', m=message)
 
 	if isinstance(chars, basestring):
@@ -608,7 +609,7 @@ def _print_args(func, args, kwargs, prefix='', indent=0):
 		else:
 			text.append("%s=%s" % (k,v))
 
-	print  '%s%s%s(%s)' % (' '*indent, prefix, func, ', '.join(text))
+	print('%s%s%s(%s)' % (' '*indent, prefix, func, ', '.join(text)))
 
 
 

@@ -1,3 +1,4 @@
+from __future__ import print_function
 from simpleGrid import QtCore, QtGui, Qt
 import simpleGrid as sgr
 
@@ -34,7 +35,7 @@ LEFT OUTER JOIN `Sequence` ON Sequence.id=Shot.sequence_id
 WHERE Shot.projectname='knutsen' AND Shot.retired=0
 GROUP BY Shot.sequence_id, Shot.code
 ORDER BY Shot.code""")
-	print 'SHOTS', round(time.time()-tm, 3)
+	print('SHOTS', round(time.time()-tm, 3))
 	shots = {}
 	for s in shotdata:
 		key = '%s - %s' % (s['seqname'], s['seqtitle'])

@@ -127,6 +127,8 @@ def execute(*args, **kwargs):
 	return sqh._sq_exe(*args, **kwargs)
 
 def replace_sessions(caller='', print_=False, exception=None, _log_warning=False):
+	if os.getenv('QSHOT_SQLITE'):
+		return
 	if caller not in ('qload.gui.filelistMainWidget.loadShit', 'Pagemanager.addPage',
 					  'GET_FUCKSHIT' 'api._update_declara2tive'):
 		caller # breakpoint helper
@@ -134,8 +136,6 @@ def replace_sessions(caller='', print_=False, exception=None, _log_warning=False
 	       if caller else "Replace SQL session")
 	_LOG.warn(msg) if _log_warning else _LOG.debug(msg)
 
-	if os.getenv('QSHOT_SQLITE'):
-		return
 
 	assert exception is None or isinstance(exception, Exception), TypeError
 	assert caller is None or isinstance(caller, basestring), TypeError
@@ -145,7 +145,7 @@ def replace_sessions(caller='', print_=False, exception=None, _log_warning=False
 	import session
 	from base import Base
 	import events
-	old_session = str(session.SESSION).split(' at')[-1].split('>')[0]
+	old_session = str(session.SESSION).split(' at')[-1].split('>')[0].strip()
 
 	# Remove all object instances from session and close it.
 	# `expunge_all()` supposedly deletes all objects, but some batch scripts
@@ -201,7 +201,7 @@ def setup_many_to_many(First, Second,
                        join_table = None,
                        lazy='subquery', lazy_first='', lazy_second='',
                        print_=False,
-					   return_attrs=False):
+                       return_attrs=False):
 	"""Set up a many to many relationship. ::
 
 	    >>> from qshot.model import Shot, Asset

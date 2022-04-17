@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os, sys, time, imp, uuid
 
 if __name__=='__main__':
@@ -227,7 +228,7 @@ def submit_movie(take_name, exr_path, movie_path, audio, audio_offset,
 		            r'-outfps 24  -codec "avc1"  -quality 1.0  -outgamma 1.0  '
 		            '-rthreads 6 -overlay frameburn .4 1 15 -resize 1280 720 -v '
 		            r'-o "{movie_path}"').format(**locals())
-	print 'rvio command:\n%s\n' % rvio_command
+	print('rvio command:\n%s\n' % rvio_command)
 	Path(movie_path).parent.mkdir()
 
 	jobname = str('solan3: denoise %s_x%s (rvio, %s)' % (take_name, exposure, USERNAME))

@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os, imp
 """
 from qshot.qt import QtCore, QtGui
@@ -74,7 +75,7 @@ class ''' + script[1]
 	from qshot.lib.qpath import Path
 	for f in Path().files('*.ui'):
 		doIt(f, f.replace('.ui', '_ui.py'))
-	print 'Done'
+	print('Done')
 
 
 """

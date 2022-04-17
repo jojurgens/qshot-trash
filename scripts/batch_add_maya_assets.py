@@ -16,6 +16,7 @@ for f in Path(r'S:\pipeline\resources\MayaRigs').walk():
 		print f
 		FILES.append(f)
 """
+from __future__ import print_function
 
 
 def bloink(scene='', focalLength=False, startfile=True):
@@ -58,7 +59,7 @@ def bloink(scene='', focalLength=False, startfile=True):
 
 #Y = 65; len(FILES)
 if __name__=='__main__':
-	print FILES[Y]
+	print(FILES[Y])
 	bloink(startfile=0)
 	Y += 1
 	bloink(FILES[Y].fslash, True, True)

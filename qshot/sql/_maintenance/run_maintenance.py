@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os, sys, time, imp
 import datetime as dt
 
@@ -10,17 +11,17 @@ imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
 def PRINT(text, separator=True):
 	if separator:
-		print '*' * 100
-	print text
+		print('*' * 100)
+	print(text)
 	sys.stdout.flush()
 
-print PRINT(' '.join(sys.argv), separator=False)
-print PRINT("User: '%s'\n%s"
+print(PRINT(' '.join(sys.argv), separator=False))
+print(PRINT("User: '%s'\n%s"
             % (os.getenv('USER', os.getenv('USERNAME')),
                dt.datetime.now().strftime('%A %d %b, %H:%M:%S')),
-            separator=False)
-print PRINT(','.join(sys.path), separator=False)
-print PRINT('-'*100, separator=False)
+            separator=False))
+print(PRINT(','.join(sys.path), separator=False))
+print(PRINT('-'*100, separator=False))
 # ------------------------------------------------------------------------------
 
 # set sys.path
@@ -39,7 +40,7 @@ import qshot.sql.helpers as sqh
 
 def main():
 	#qshot.wing()
-	print sys.argv
+	print(sys.argv)
 	tm = None
 	TM = time.time()
 	what = sys.argv[1:] or ['all']

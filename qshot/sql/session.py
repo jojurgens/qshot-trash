@@ -43,6 +43,7 @@ _dbconfig.init(caller='session')
 def init(database  = _dbconfig.database,
          in_memory = _dbconfig.sqlite_in_memory,
          sqlite_path = _dbconfig.sqlite_path,
+         sqlite_overwrite = False,
          echo      = False,
          create    = False,
          event_logging = True):
@@ -55,7 +56,7 @@ def init(database  = _dbconfig.database,
 			if in_memory:
 				raise qshot.ArgumentError("sqlite_path and sqlite_in_memory can't both be True")
 			url_sqlite = 'sqlite:///' + sqlite_path
-			create =  not os.path.exists(sqlite_path)
+			create = sqlite_overwrite or not os.path.exists(sqlite_path)
 			engine = sqlalchemy.create_engine(url_sqlite, echo=echo)
 		else:
 			engine = sqlalchemy.create_engine('sqlite:///:memory:', echo=echo)
@@ -76,6 +77,7 @@ def init(database  = _dbconfig.database,
 	if create:
 		# todo: check if table exists
 		tm = time.time()
+		import base
 		import model
 		base.DeclarativeBase.metadata.create_all(engine)
 		##print('DeclarativeBase.metadata.create_all(engine) - {:.2f} sec'.format(time.time()-tm)

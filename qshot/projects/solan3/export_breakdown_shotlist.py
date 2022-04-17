@@ -1,5 +1,6 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
+from __future__ import print_function
 import os,sys
 sys.path.append('C:\qvisten_pipeline\qshot\qshot\projects\hakkebakke\scripts\export_breakdown_shotlist.pyw')
 sys.path.append(os.path.dirname(__file__))
@@ -44,7 +45,7 @@ def shot_entry(shot):
 	                   puppets =  u' '.join(puppets))
 
 def write(write_all=False):
-	print 'write', write_all
+	print('write', write_all)
 	from qshot.sql.model import Shot
 	from export_breakdown_shotlist_html import HEADER
 	new = []
@@ -59,16 +60,16 @@ def write(write_all=False):
 		new_seqs = []
 		for q in seqs:
 			if not Path(OUT_DIR, '%s.html' % q.code).exists():
-				print Path(OUT_DIR, '%s.html' % q.code)
+				print(Path(OUT_DIR, '%s.html' % q.code))
 				new_seqs.append(q)
 
 	for seq in new_seqs:
 		shots = seq.shots
 		HTML = [HEADER]
 		HTML.append(seq_entry(shots[0]))
-		print '-'*80
-		print seq
-		print [s.code for s in shots]
+		print('-'*80)
+		print(seq)
+		print([s.code for s in shots])
 		hr = False
 		X = 7
 		BREAKS = 3
@@ -86,16 +87,16 @@ def write(write_all=False):
 		outfile = Path(OUT_DIR+'/%s.html' % seq.code)
 		if not write_all:
 			if Path(OUT_DIR+'/old/%s.html' % seq.code).exists():
-				print 'Already exists:',outfile.name
+				print('Already exists:',outfile.name)
 				exist.append(outfile.name)
 				continue
-		print outfile
-		print
+		print(outfile)
+		print()
 		try:
 			outfile.write('\n\n'.join(HTML))
 			new.append(outfile.name)
 		except Exception as err:
-			print err
+			print(err)
 			errors.append(outfile.name)
 
 	return new, exist, errors

@@ -36,7 +36,6 @@ class ToolBar(QtGui.QWidget):
 				css = ('background-color: rgb(%i, %i, %i)'\
 				       % (color[0],color[1],color[2]))
 				
-			print css
 			butt.setStyleSheet(css)
 		
 		

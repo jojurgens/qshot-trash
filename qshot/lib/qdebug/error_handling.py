@@ -71,7 +71,7 @@ def RAISE_HELL(message, force=False, exception_class=None, echo=False):
 		raise exception_class(message)
 	else:
 		if config.REPORT_RAISED_HELL:
-			global _raise_hell_logger
+			global _raise_hell_logger, _raise_hell_reporter
 			if _raise_hell_reporter is None:
 				_raise_hell_reporter = reporter.Reporter()
 			_raise_hell_reporter.report_message('raised hell: %s' % message, level='warning')

@@ -13,7 +13,6 @@ from . import _sqlalchemy_imports as sq # This needs to be imported BEFORE any S
 from sqlalchemy.orm.collections import InstrumentedList
 
 import qshot
-from qshot import C
 from qshot.core.exceptions import ArgumentError
 import qshot.config
 import qshot.lib.helpers as h
@@ -38,7 +37,7 @@ if FLASK_SQA_HACK:
 	import _flask_sqlalchemy as flsqa
 	FLASK_APP = flsqa.App()
 	# http://flask-sqlalchemy.pocoo.org/2.3/config/
-	FLASK_APP.config['SQLALCHEMY_DATABASE_URI'] = 'mysql://root:a@localhost:3306/qshotxxx4'
+	FLASK_APP.config['SQLALCHEMY_DATABASE_URI'] = 'mysql://root:a@localhost:3306/qshot4'
 	FLASK_APP.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 	FLASK_SQA = flsqa.SQLAlchemy(FLASK_APP)
@@ -207,7 +206,7 @@ class Base(object):
 		if not cls._SESSION:
 			import qshot.sql.session
 			cls._SESSION.append(qshot.sql.session.SESSION)
-			msg = 'init session (%s)' % unicode(cls._SESSION).split(' ')[-1][:-1]
+			msg = 'init session (%s)' % str(cls._SESSION).split(' ')[-1][:-1]
 			cls._log.nag(msg, classname=cls.__name__)
 
 		import qshot.sql
@@ -385,7 +384,7 @@ class Base(object):
 				v = kwargs[k]
 				if v == -1:
 					raise qshot.exc.ArgumentError(k)
-				elif 'InstrumentedAttribute' in unicode(type(v)):
+				elif 'InstrumentedAttribute' in str(type(v)):
 					kwargs[k] = [v]
 				elif v == qshot._NO_VALUE:
 					raise Exception('v == qshot._NO_VALUE')
@@ -523,7 +522,7 @@ class Base(object):
 		svette = {}
 		for k in dir(class_):
 			attr = getattr(class_, k)
-			if 'InstrumentedAttribute' in unicode(type(attr)):
+			if 'InstrumentedAttribute' in str(type(attr)):
 				svette[k] = attr
 		return svette
 
@@ -567,8 +566,8 @@ class Base(object):
 	@classmethod
 	def get_column_info_all(cls):
 		data = {}
-		for c in cls.columns():
-			data[c] = cls.get_column_info(c)
+		for col in cls.columns():
+			data[col] = cls.get_column_info(col)
 		return data
 
 	def _validate_int(self, key, set_zero_to_none=False):
@@ -708,11 +707,11 @@ class EntityBase(Base):
 	           % (self.__class__.__name__, self.code, self.id)
 		if columns:
 			columns_str = []
-			for c in columns:
-				v = self[c]
+			for col in columns:
+				v = self[col]
 				if isinstance(v, basestring):
 					v = "'%s'" % v
-				columns_str.append('%s=%s' % (c, v))
+				columns_str.append('%s=%s' % (col, v))
 			text += ', %s)' % ', '.join(columns_str)
 		else:
 			text += ')'

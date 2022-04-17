@@ -24,7 +24,7 @@ def update_thumbnails(projectname, overwrite=True):
 	qshot.sql.events.NO_EVENTS2 = True
 
 	seqs = api._fnd('Sequence', project=projectname)
-	seqs.fetch_shots()
+	seqs.fetch_shots() # prefetch
 
 	for seq in seqs:
 		if not seq.shots:

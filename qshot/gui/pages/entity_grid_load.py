@@ -30,6 +30,7 @@ else:
 SEPARATE_THUMBNAIL_LOAD = True
 SEPARATE_THUMBNAIL_DEBUG = False
 STREAMLINED_VERSION_LOADING_BETA = False
+BETA35 = qshot.__version__.startswith('3.9')
 
 class GridLoader(object):
 	_loadlog = loggers.getLogger('qshot.LOADING.load')
@@ -167,9 +168,9 @@ class GridLoader(object):
 		tm = time.time()
 
 		entity_list = self.GET_FUCKSHIT(filters,
-		                                    caller = caller + 'PageGrid._loadProgressively > ',
-		                                    query_name = ('q::GridLoader._loadProgressively %s'\
-		                                                  % self.pageType))
+		                                caller = caller + 'PageGrid._loadProgressively > ',
+		                                query_name = ('q::GridLoader._loadProgressively %s'\
+		                                              % self.pageType))
 		x = self._logTiming.loadProgressively(entity_list, entity_type, TITS, tm)
 
 		if not entity_list:
@@ -330,7 +331,7 @@ class GridLoader(object):
 												  caller='_loadTasks2')
 			self._loadtime.debug('GET TASK SHIT: {0:.2f} sec'.format(time.time()-tm))
 			for e in entity_list:
-				if qshot._QGRID_ENTITY:
+				if not BETA35 and qshot._QGRID_ENTITY:
 					e.set_relationship_attr('tasks', tasks.get(e['id']), [])
 				else:
 					e['tasks'] = result['tasks_by_entity'].get(e['id'], [])
@@ -437,6 +438,7 @@ class GridLoader(object):
 											   show_selected_step_only=selected_step_only,
 											   caller = '_loadVersions')
 
+
 ##			if strategy=='thumbnails' and SEPARATE_THUMBNAIL_DEBUG:
 ##				self._loadtime.nag('Loaded Version thumbnails: %i versions, %s sec' % (len(versions_all), round(time.time()-_tm, 3)))
 
@@ -528,6 +530,8 @@ class GridLoader(object):
 				shots_by_id[shot_id]['version_latest'] = version
 
 				if CONFIG.VERSIONS_IN_SHOTLIST:
+					if BETA35:
+						qshot.RAISE_HELL('qshot._QGRID_ENTITY')
 					if qshot._QGRID_ENTITY:
 						for c in version._KoLuMnS:
 							shots_by_id[shot_id]['Version>'+c] = version[c]
@@ -809,17 +813,35 @@ class GridLoader(object):
 	             highlight=0, highlightColor=None):
 		# FixMe: rename `inject` to append_rows or something
 		grid = self.daddyGrid
+		if BETA35:
+			from qshot.api import EntityList
+			if not isinstance(entities, (EntityList, list, type(None))):
+				qshot.RAISE_HELL('entities')
+			#       or 'api.note.NoteList' in str(entities.__class__) \
+			#       or 'api.entities' in str(entities.__class__)
+			#       or 'api._entities.entities' in str(entitylist.__class__)
+		else:
+			pass
+		##from qshot import api
+		##if not isinstance(entities, (api.EntityList, api.NoteList,
+		##                             list, tuple, set, type(None))):
+		##	qshot.RAISE_HELL('entities')
+
 		assert isinstance(inject, bool)
 		assert emit_selection_changed is None or isinstance(emit_selection_changed, bool)
 		assert isinstance(caller, str)
 		assert isinstance(selectRows, (type(None), list, tuple))
 		assert isinstance(highlight, int)
 
+		try:
+			entity_count = entities._listcount()
+		except:
+			entity_count = len(entities)
 		_msg =  ('%s.fillGrid() - %s entities; called from %s' \
-		            % (self.__class__.__name__, len(entities), caller))
+					% (self.__class__.__name__, entity_count, caller))
 		self._loadlog.debug(_msg); del _msg
 
-		if not entities:
+		if not entity_count:
 			if inject or injectDataIntoRows:
 				raise Exception('CHECK THIS: inject no data; clear controller/sourcedata')
 

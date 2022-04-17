@@ -20,11 +20,21 @@ if 1:
 			if not conditions:
 				conditions = {'conditions': {'conditions': [], 'operator': 'all'}}
 
-			conditions['conditions']['conditions'].append(
-			    ['project_id', 'is', self.project['id']])
-			if not conditions.pop('folderPanelHack', None):
+			if toolbarFilters['link_type']=='Project':
+				# From api branch - not tested, so...
+				qshot.RAISE_HELL('test this!')
+				conditions['conditions']['conditions'].extend([
+					{'conditions': [['link_type', 'is', 'Project'],
+									['project_id', 'is', self.project['id']],
+				                    ['show_in_project_gallery', 'is', True]],
+				     'operator': 'any'}])
+			else:
 				conditions['conditions']['conditions'].append(
-				    ['link_type', 'is', toolbarFilters['link_type']])
+				    ['project_id', 'is', self.project['id']])
+
+				if not conditions.pop('folderPanelHack', None):
+					conditions['conditions']['conditions'].append(
+					    ['link_type', 'is', toolbarFilters['link_type']])
 
 		elif not entities:
 			self.pageGrid._clearGrid()

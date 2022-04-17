@@ -70,7 +70,10 @@ class LoggedInUser(object):
 	def _set_user_properties(cls, user):
 		from qshot.core.support import _entity_hash
 		cls._USER = user
-		cls._userdata = user.extract()
+		if hasattr(user, 'extract'):
+			cls._userdata = user.extract()
+		else:
+			cls._userdata = user.__dict__
 		cls._userhash = _entity_hash(user)
 		return user
 	_set_user_properties = classmethod(_set_user_properties)
@@ -250,8 +253,8 @@ def get_environment(sys_path=True, minimal=False):
 	try:
 		import qshot.qt
 		data.update({
-	            'qt_binding': qshot.qt.__version__,
-	            'qt_binding_path': qshot.qt.__versiondata__['binding_path']})
+		    'qt_binding': qshot.qt.__version__,
+		    'qt_binding_path': qshot.qt.__versiondata__['binding_path']})
 		usr = LoggedInUser.user
 		data['user'] = u'%s (%s/%s)' % (usr.name_os, usr.shortname, usr.id)
 	except:

@@ -55,7 +55,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    ('code',            'Name',     'str',      True,   {'wordwrap': False,
 		                                                        'cellDelegateClass': entity_columns.ShotNameDelegate,
 		                                                         'multiEdit': False}),
-		    ('title',          '',         'str',       True,   {'hidden': dconf.grid_shot__show_title.getbool(projectname),
+		    ('title',          '',         'str',      True,    {'hidden': dconf.grid_shot__show_title.getbool(projectname),
 		                                                         'wordwrap': WORDWRAP,
 		                                                         'multiEdit': True,
 		                                                         'columnGroup': 'Main'}),
@@ -74,7 +74,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    tagEditor.TagColumn4('var_groom', nicename='Var Groom', hidden=True),
 		    tagEditor.TagColumn4('var_look',  nicename='Var Look', hidden=True),
 
-			('set',             'Set',          'str',  False,      {'private': not dconf.grid_shot__show_set.getbool(projectname),
+			('set',         'Set',          'str',  False,      {'private': not dconf.grid_shot__show_set.getbool(projectname),
 		                                                         'textColor': Color2(look.colors.asset.set2) if SM else None}),
 
 			('location',    ('Location' if SM else 'Cut Name'),
@@ -193,6 +193,21 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			# Add a whole lot of stop motion specific columns
 			import qshot.entities.shot.page.shot_columns_sm as shot_columns_sm
 			shot_columns_sm.addSmColumns(self)
+
+		# from api branch. Guess this is done elsewhere...
+		"""
+		else:
+			index = [i for i,x in enumerate(self._columns_config)
+				     if isinstance(x, (list, tuple)) and x[0] == 'time_of_day']
+			index = index[0] + 1
+			self._columns_config.insert(index, ('sec_per_day', 'Anim Sec/Day', 'float', True, {})) # 'columnGroup': 'Schedule',
+
+			self._columns_config.insert(index, ('priority', '', 'int', True,
+				                                {'cellDelegateClass': entity_columns.PriorityDelegate})) # 'columnGroup': 'Schedule',
+
+			self._columns_config.insert(index+1, ('anim_days', '', 'float', False,
+				                                  {'dataSetter': self.dataSetter_anim_days})) # 'columnGroup': 'Schedule',
+		"""
 
 		# Insert editorial columns. For now, Review inherits this class and uses those columns as well
 		self._addEditorialColumns(insertAfter='slate_count')

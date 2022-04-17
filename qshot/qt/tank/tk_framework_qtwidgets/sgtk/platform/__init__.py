@@ -1,3 +1,4 @@
+from __future__ import print_function
 from qshot import sdict
 
 class HackaDoodle(sdict):
@@ -23,7 +24,7 @@ class current_bundle(object):
 			return search_completer
 
 	def log_debug(self, text):
-		print text
+		print(text)
 
 	style_constants = {
 	    'SG_HIGHLIGHT_COLOR': 'pink'

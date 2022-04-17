@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
 # ------------------------------------------------------------------------------
+from __future__ import print_function
 if __name__=='__main__':
 	import os,sys,imp; x = os.path.dirname(__file__)
 	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
@@ -56,17 +57,17 @@ def fetch_devices(opener=None):
 def main():
 	tm = time.time()
 	opener = login()
-	print 'Connect:',round(time.time()-tm, 3)
+	print('Connect:',round(time.time()-tm, 3))
 
 	tm = time.time()
 	users = fetch_users(opener)
 	Path(CACHE, 'users.pcw').write(users, pickle=True)
-	print 'Users:',round(time.time()-tm, 3)
+	print('Users:',round(time.time()-tm, 3))
 
-	print 'Fetching computers info'
+	print('Fetching computers info')
 	devices = fetch_devices(opener)
 	Path(CACHE, 'devices.pcw').write(devices, pickle=True)
-	print 'Computers:',round(time.time()-tm, 3)
+	print('Computers:',round(time.time()-tm, 3))
 	return users, devices
 
 if __name__=='__main__':

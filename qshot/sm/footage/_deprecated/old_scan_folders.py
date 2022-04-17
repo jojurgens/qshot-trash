@@ -524,7 +524,7 @@ def save_versions(projectdir,
 			step = getattr(v, 'step', 'STEP')
 		if step == 'light':
 			step = 'render'
-		qshot.wing()
+
 		if db_version is None:
 			LOG.important('Create new version')
 			# 2015-02-27: only set code,layer,step,project shot etc on NEW versions
@@ -555,7 +555,6 @@ def save_versions(projectdir,
 
 			if commit:
 				Version.session.add(db_version)
-
 		else:
 			LOG.important('Update version %s' % db_version)
 			db_version.__NEW__ = False

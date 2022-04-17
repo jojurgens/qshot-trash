@@ -254,6 +254,9 @@ class Preferences(object):
 					setattr(self, k, v)
 
 		# Settings are stored on Preferences object. Should probably store it on one attr
+		#data = self.__dict__.copy() # Settings are stored on Preferences object. Should probably store it on one attr
+		#[data.pop(k) for k in viewkeys(data) if k.startswith('_')] # Remove stuff on this class that are NOT actually prefs
+
 		data = {}
 		for k, v in self.__dict__.items():
 			if not k.startswith('_'): # Skip stuff on this class that are NOT actually prefs

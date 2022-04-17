@@ -212,11 +212,75 @@ slate_merge = """
 Merge the selected slates into one. If one slate has takes already, that one will be used as the new merged slate.
 Shots assigned to the other slates will be assigned to the merged slate, and the original slates will be deleted."""
 
+
+
+class COLUMNS:
+	class Shot:
+		cut_duration = ('The length of the shot in frames, excluding handles.',
+		                'This is set automatically whenever Cut In/Out is changed')
+
+		seconds = ('The length of the shot in seconds (at 24 fps), excluding handles.',
+		           ' This is set automatically whenever Cut In/Out is changed')
+
+		cut_in =  ('The start frame of the shot - relative to the frame numbers in the source footage.',
+		           ' This number is used on all image sequences.',
+		           (' On 3d productions that use the Camera Sequencer in Maya, this is'
+		            ' the same as the frame numbers in the Maya timeline. The first shot in each'
+		            ' sequence will have usually have <i>Cut In</i> 1001 and <i>Edit In</i> 0'))
+
+		cut_out =  ('The end frame of the shot - relative to the frame numbers in the source footage.',
+		            (' On 3d productions that use the Camera Sequencer in Maya, this is the same as'
+		             ' the frame numbers in the Maya timeline. The first shot in each'
+		             ' sequence will have usually have <i>Cut In</i> 1001 and <i>Edit In</i> 0'))
+
+		edit_in = ('The start frame of the shot, relative to the whole sequence or movie. ',
+		           ('On 3d productions that use the Camera Sequencer in Maya, '
+		            'this is the same as the frame numbers in the Sequencer timeline. The first shot in each '
+		            'sequence will have usually have <i>Cut In</i> 1001 and <i>Edit In</i> 0'))
+
+		edit_out = ('The end frame of the shot, relative to the whole sequence or movie. ',
+		           ('On 3d productions that use the Camera Sequencer in Maya, '
+		            'this is the same as the frame numbers in the Sequencer timeline. The first shot in each '
+		            'sequence will have usually have <i>Cut In</i> 1001 and <i>Edit In</i> 0'))
+		version_latest = ('The most recent playblast/render of the shot, depending on what '
+		                  'is set in the Playback Step menu. This decides which version is loaded in Rv.'
+		                  'If a specific step is selected, this column will display the newest version '
+		                  'for that step.  If playback is set to Date, Qshot will simply load the '
+		                  'most recent version, no matter which step. If it is set to Step, Qshot will '
+		                  'use the highest step for which a version exists, even if newer version exist for lower steps')
+
+	class Task:
+		bid_days    = 'The estimated time each task should take'
+		days_adjust = 'Adds or subtracts time from the Bid Days value'
+		worked      = 'The number of days that has been spent on a task'
+		remaining   = 'The number of scheduled days that remain on a task step'
+
+		all_sched_columns = """<hr><b>Bid Days:</b><br>
+The estimated time each task should take. For shot tasks, this indicates the
+total amount of work for the entire sequence - not each individual shot. This
+estimate is usually made by the production manager.
+<br>
+<br>
+<b>Days Adjust:</b><br>
+Adds or subtracts time from the Bid Days value. The total amount of time given
+to a task is <i>Bid Days + Days Adjust.</i><br>
+<br>
+<br>
+<b>Worked Days:</b>
+The number of days that has been spent on a task  - or on the corresonding
+step for <i>all</i> shots in a sequence. These numbers are extracted from Tripletex.
+
+<b>Remaining Days:</b>
+The number of days that remain on a task step - or on that step for <i>all</i> shots in a
+sequence. This is calculated by subtracting the number of <i>Worked</i>
+days from the value of <i>Bid Days + Days Adjust.</i>.
+"""
 class ProjectColumns:
 	path_root = """
 The project root folder. Equivalent to the PROJECTDIR environment variable.
 This should be the folder where the asset, footage, output, etc folders are located.
 This is set as the project's PROJEDTDIR variable.""".strip()
+	projectunc = "UNC equivalent to path_root. This is set as the projects's PROJECTUNC environment variable"
 	path_unc = "UNC equivalent to path_root. This is set as the projects's PROJECTUNC environment variable"
 	maya_version = 'Value for MAYA_VERSION environment variable'
 
@@ -250,6 +314,7 @@ class ColumnTips:
 		This number is used to alculate the number of bid days for the shot/sequence."""
 
 		anim_days = 'Automatically calculated number that shows how long one would expect it to take to animate this shot - based on estimated seconds per day divided by shot length'
+
 		_editorial = """
 			The in/out points of the shot.
 			<br><br>

@@ -115,11 +115,12 @@ class TaskSummaryColumn(qgrid_columns.Column):
 		return tip
 
 	def dataSetter(self, item, rowObjectX, colConfigX, rowDataX): # compat  - 3.0 only
-		if '_tasks' not in rowDataX\
-		   or not rowDataX['_tasks']:
+		taskcol = qshot.RELX+'tasks'
+		if (taskcol not in rowDataX
+		   or rowDataX[taskcol] in (None, 'deferred_load')):
 			return self._emptyPlaceholder
 
-		tasks = dict((x['step'],x) for x in rowDataX['_tasks'])
+		tasks = dict((x['step'], x) for x in rowDataX[taskcol])
 		task = tasks.get(colConfigX.step)
 
 		if not task:

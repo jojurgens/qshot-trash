@@ -1,7 +1,24 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime, argparse as _argparse
 
+if sys.version_info.major==3:
+	import pymysql
+	pymysql.install_as_MySQLdb()
+	_NO_GUI_PY3_HACK = True
+else:
+	_NO_GUI_PY3_HACK = False
 __version__ = '3.7.0-beta3'
+
+if 'maya' in __file__:
+	# alpha deploy system
+	__version__ += '-maya'
+elif '_qshot35' in __file__:
+	# alpha deploy system
+	__version__ += '-35_build'
+elif 'qshot-3.5-source' in __file__:
+	# alpha deploy system
+	__version__ += '-alpha'
+
 __detailed_version__ = __version__ # backwards compatibility hack
 __doc_version__ = '3.6.3'
 

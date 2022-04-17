@@ -1,3 +1,4 @@
+from __future__ import print_function
 import sys
 # ------------------------------------------------------------------------------
 # set sys.path
@@ -122,7 +123,7 @@ class FinishShoot(object):
 				if take['status']=='omt':
 					continue
 				take = take.extract()
-				print 'Submit %s' % take
+				print('Submit %s' % take)
 				submitjobs = denoise.submit(take,
 			                                dependencies=jobs[0],
 			                                local_take=False,

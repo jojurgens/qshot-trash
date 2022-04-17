@@ -9,6 +9,7 @@
 
  License: MIT License - http://www.opensource.org/licenses/mit-license.php
 """
+from __future__ import print_function
 
 import os
 from xml.sax import make_parser, handler
@@ -259,5 +260,5 @@ if __name__=='__main__':
     data = extract(r"D:\solan2\footage\q004.0\takes\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim-t1\take.xml")
     tm = round(time.time()-tm, 3)
     import pprint
-    print pprint.pformat(data)
-    print tm
+    print(pprint.pformat(data))
+    print(tm)

@@ -90,14 +90,12 @@ class BooleanConfig(object):
 		from  qshot import api
 		tm = time.time()
 		result = api.execute_query(querystr)
-		if not result:
-			return []
-
-		column = list(result[0])[0] # fuck python 3
-		result = sorted(set([x[column] for x in result
-		                     if x[column] not in ('',None)]))
-		if qshot.debug.PRINTING.truthy_query:
-			print('Truthy query: {0:.2f} sec - {1}'.format(time.time()-tm, querystr))
+		if result:
+			column = list(result[0])[0] # fuck python 3
+			result = sorted(set([x[column] for x in result
+			                     if x[column] not in ('',None)]))
+			if qshot.debug.PRINTING.truthy_query:
+				print('Truthy query: {0:.2f} sec - {1}'.format(time.time()-tm, querystr))
 		return result
 
 # .............................................................................

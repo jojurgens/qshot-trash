@@ -1,4 +1,5 @@
 # -*- coding: utf-8-*-
+from __future__ import print_function
 import os
 import nuke
 import qshot
@@ -9,7 +10,7 @@ import qshot.sm.takepaths as take_paths
 IS_GUI = os.getenv('QUBE', False)
 if not IS_GUI:
 	def prnt(x):
-		print x
+		print(x)
 	nuke.message = prnt
 
 from qshot import loggers
@@ -24,9 +25,9 @@ def main(projectname, shotname='',
 	sets the output paths on the writeNodes
 	"""
 	#DEBUG('CLEAR_LOGVIEW')
-	print '-'*100
-	print '[QSHOT]',__file__
-	print '[QSHOT] Executing qshot.apps.sm_nuke.load_footage.load_footage() (%s)' % __file__
+	print('-'*100)
+	print('[QSHOT]',__file__)
+	print('[QSHOT] Executing qshot.apps.sm_nuke.load_footage.load_footage() (%s)' % __file__)
 	filepath = Path(os.getenv('NUKE_FILENAME',
 	                          nuke.root().knob('name').value()))
 
@@ -38,7 +39,7 @@ def main(projectname, shotname='',
 
 	for k,v in os.environ.items():
 		if k.startswith('NUKE'):
-			print k,v
+			print(k,v)
 	INFO('    Nuke filepath:' + filepath)
 
 	# Fetch takes and versions for current shot
@@ -158,17 +159,17 @@ def load_qread(qread, take, exposure, ok, force=False):
 	if qread['q_footage_loaded'].value():
 		if force:
 			INFO('       q_footage_loaded is True on %s; replacing' % take)
-			print 'Footage already loaded on %s; replacing' % take
+			print('Footage already loaded on %s; replacing' % take)
 		else:
 			INFO('      q_footage_loaded is True on %s; aborting' % take)
-			print 'Footage already loaded on %s; aborting' % take
+			print('Footage already loaded on %s; aborting' % take)
 			return
 
 	plate_path = get_plate_path(take, exposure)
 	plate_path = find_higher_version(plate_path)
 
 	ok.append('%s: %s\n%s' % (qread.name(), take['code'], plate_path.replace('%04d.%s','#.exr')))
-	print ok[-1]
+	print(ok[-1])
 
 ##	if exposure == 2 and 'v001' not in plate_path:
 ##		# check if theres actually an x2 file in the
@@ -300,7 +301,7 @@ def log(message):
 
 def errorMessage(text):
 	if not IS_GUI:
-		print text
+		print(text)
 	else:
 		class LongMessagePanel:
 			'''

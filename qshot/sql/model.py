@@ -19,9 +19,10 @@ from ._sqlalchemy_imports import not_, and_, or_, deferred as _DEFERRED
 from ._sqlalchemy_imports import not_ as NOT, and_ as AND, or_ as OR
 
 import qshot
+from qshot.gui.tooltips import COLUMNS as _HELP
+import qshot.gui.tooltips as tooltips
 from qshot.lib.helpers import str_safe as _str_safe
 import qshot.lib.qpath as _qpath
-import qshot.gui.tooltips as tooltips
 
 from qshot.sql import capitalize as cap
 from qshot.sql import lowercase as low
@@ -317,7 +318,7 @@ class Asset(_b.EntityBase, DeclarativeBase,
 		                    doc=('Distinguish between diferent asset categories, '
 		                         'such as *char, prop, set, vehicle* and *setdress*'))
 	subtype     = sq.Column(sq.Unicode(2000),
-		                    doc=('This will  probably be deprecated in favour of using *tags*.'))
+		                    doc=('This will probably be deprecated in favour of using tags.'))
 	tagstr      = sq.Column(sq.Unicode(2000), default=u'')
 	projectname = sq.Column(sq.Unicode(64),
 		                    doc = 'Same as project.code')
@@ -328,8 +329,9 @@ class Asset(_b.EntityBase, DeclarativeBase,
 	path_root      = sq.Column(sq.Unicode(256),
 		                       doc = 'The path to the main asset folder') # defer
 	path_ref       = sq.Column(sq.Unicode(256),
-		                       doc =('The path to the main Maya scene that is '
-		                             'referenced into animation scenes')) # defer
+		                       doc =('The path to the main Maya scene that is'
+		                             ' referenced into animation scenes.'
+		                             ' This column will be deprecated.')) # defer
 	url            = sq.Column(sq.String(256),
 		                       doc=('Link to web page.')) # defer
 	_path_meta     = sq.Column(sq.VARCHAR(666), doc='Decrepating')
@@ -684,16 +686,16 @@ class Shot(_b.EntityBase, DeclarativeBase,
 	# has_dialogue = _DEFERRED(sq.Column(sq.Boolean, default=0)) need this as a custom column on kutoppen
 	screenplay   = _DEFERRED(sq.Column(sq.Text, default=u''))
 
-	cut_duration = sq.Column(sq.Integer, default=0)
-	cut_in       = sq.Column(sq.Integer, default=0)
-	cut_order    = sq.Column(sq.Integer, default=0)
-	cut_out      = sq.Column(sq.Integer, default=0)
+	cut_duration = sq.Column(sq.Integer, default=0, doc=_HELP.Shot.cut_duration[0])
+	cut_in       = sq.Column(sq.Integer, default=0, doc=_HELP.Shot.cut_in[0])
+	cut_order    = sq.Column(sq.Integer, default=0, doc='Not in use')
+	cut_out      = sq.Column(sq.Integer, default=0, doc=_HELP.Shot.cut_out[0])
 
 	##play_in       = sq.Column(sq.Integer, default=0)
 	##play_out      = sq.Column(sq.Integer, default=0)
 
-	edit_in      = sq.Column(sq.Integer, default=0)
-	edit_out     = sq.Column(sq.Integer, default=0)
+	edit_in      = sq.Column(sq.Integer, default=0, doc=_HELP.Shot.edit_in[0])
+	edit_out     = sq.Column(sq.Integer, default=0, doc=_HELP.Shot.edit_out[0])
 	cut_data     = _DEFERRED(sq.Column(sq.PickleType))
 	fps          = _DEFERRED(sq.Column(sq.Integer, default=0))
 	rotate       = _DEFERRED(sq.Column(sq.Integer, default=0))
@@ -884,12 +886,12 @@ class Shot(_b.EntityBase, DeclarativeBase,
 			metadata[key] = key
 
 	@property
-	def data(self):
+	def  data(self):
 		if self._metadata:
 			return eval(self._metadata)
 		else:
 			return {}
-
+	"""
 	def resolve_audio(self):
 		# This doens;t belog here at all!
 		if self.audio:
@@ -898,6 +900,7 @@ class Shot(_b.EntityBase, DeclarativeBase,
 			else:
 				return os.path.join(self.project.path_root, self.audio)
 		return None
+	"""
 
 	@property
 	def anim_days(self):
@@ -1089,7 +1092,7 @@ class Note(_b.EntityBase, DeclarativeBase,
 			all_tasks.extend([t for t in self.tasks if t not in tasks])
 
 		if len(set([t.step for t in all_tasks])) != 1:
-			raise Exception('Tasks with different step')
+			raise Exception('Can only assign tasks with same step to a note')
 
 		task_entities = [t.entity for t in all_tasks]
 		task_entities = list(set(task_entities))
@@ -1352,10 +1355,10 @@ class Task(_b.EntityBase, DeclarativeBase,
 	start_date  = sq.Column(sq.DateTime, nullable=True)
 	due_date    = sq.Column(sq.DateTime, nullable=True)
 
-	bid_days    = sq.Column(sq.Float, nullable=True)
-	days_adjust = sq.Column(sq.Float, nullable=True)
-	worked      = sq.Column(sq.Float, nullable=True)
-	remaining   = sq.Column(sq.Float, nullable=True)
+	bid_days    = sq.Column(sq.Float, nullable=True, doc=_HELP.Task.bid_days)
+	days_adjust = sq.Column(sq.Float, nullable=True, doc=_HELP.Task.days_adjust)
+	worked      = sq.Column(sq.Float, nullable=True, doc=_HELP.Task.worked)
+	remaining   = sq.Column(sq.Float, nullable=True, doc=_HELP.Task.remaining)
 
 ##	bid2        = sq.Column(sq.Float, default=0) # Sylvia's old hack from Sabeltann
 ##	bid_adjust2  = sq.Column(sq.Float, default=0)
@@ -1429,7 +1432,7 @@ class Task(_b.EntityBase, DeclarativeBase,
 			self.usernames = ''
 			_usernames_debug = caller+' 2'
 		elif self.users:
-			self.usernames = ','.join([x.shortname for x in self.users])
+			self.usernames = ','.join(sorted(set([x.shortname for x in self.users])))
 			_usernames_debug = caller+' 3'
 		if self.usernames is None:
 			# todo: need this on all not_null columns
@@ -1736,8 +1739,8 @@ class PublishEvent(_b.EntityBase, DeclarativeBase,
 # many2many link to same table
 # http://docs.sqlalchemy.org/en/latest/orm/join_conditions.html#self-referential-many-to-many-relationship
 _prfile_2_prfile = sq.Table('x_projectfile_self', DeclarativeBase.metadata,
-                       sq.Column("parent_id", sq.Integer, sq.ForeignKey("ProjectFile.id"), primary_key=True),
-                       sq.Column("child_id",  sq.Integer, sq.ForeignKey("ProjectFile.id"), primary_key=True))
+                            sq.Column("parent_id", sq.Integer, sq.ForeignKey("ProjectFile.id"), primary_key=True),
+                            sq.Column("child_id",  sq.Integer, sq.ForeignKey("ProjectFile.id"), primary_key=True))
 
 # =============================================================================
 
@@ -1922,7 +1925,9 @@ class Renderjob(_b.EntityBase, DeclarativeBase,
 	tm_timecomplete   = sq.Column(sq.Integer)
 	project_done      = sq.Column(sq.Integer, index=True, default=0)
 	lastupdate        = sq.Column(sq.Integer)
-	priority          = sq.Column(sq.Integer, default=-1)
+
+	if qshot.config.debug2.RENDERJOB_PRIORITY:
+		priority = sq.Column(sq.Integer, default=-1)
 
 
 # =============================================================================
@@ -1971,8 +1976,8 @@ Media.version_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Version.id')))
 # =============================================================================
 
 class Retired(_b.EntityBase, DeclarativeBase):
-	__tablename__ = 'retired'
-	entity_type     = sq.Column(sq.String(16), default='')
+	__tablename__ = 'Retired'
+	entity_type     = sq.Column(sq.String(16), default='') # This column must be renamed!
 	projectname     = sq.Column(sq.String(256), default='')
 	code            = sq.Column(sq.Unicode(256), default=u'')
 	restored        = sq.Column(sq.Boolean, default=False)
@@ -1990,7 +1995,7 @@ class Activity(_b.EntityBase, DeclarativeBase,
 	projectname = sq.Column(sq.String(64),  default='', info={'no_events': True})
 	project_id  = sq.Column(sq.Integer,                  info={'no_events': True})
 
-	entity_type = sq.Column(sq.String(32),               info={'no_events': True})
+	entity_type = sq.Column(sq.String(32),               info={'no_events': True}) # This column must be renamed!
 	entity_code = sq.Column(sq.String(255),  default='', info={'no_events': True})
 	entity_id   = sq.Column(sq.Integer,                  info={'no_events': True})
 
@@ -2020,8 +2025,10 @@ class Activity(_b.EntityBase, DeclarativeBase,
 	#                    user_id, user_name, version_code
 	@sq.orm.validates('data')
 	def _validate_data(self, key, value):
+		# Can't pickle <class 'qshot.lib.qpath.qpath.Path'>: it's not the same
+		# object as qshot.lib.qpath.qpath.Path)
 		try:
-			from qshot.lib.qpath import path2str
+			from qshot.lib.qpath.qpath import path2str
 			return path2str(value)
 		except:
 			return value
@@ -2031,7 +2038,7 @@ class Activity(_b.EntityBase, DeclarativeBase,
 
 class ProcessedEvent(_b.EntityBase, DeclarativeBase):
 	__tablename__ = 'ProcessedEvent'
-	entity_type        = sq.Column(sq.String(32), info={'no_events': True})
+	entity_type        = sq.Column(sq.String(32), info={'no_events': True}) # This column must be renamed!
 	entity_id          = sq.Column(sq.Integer, info={'no_events': True})
 	project_id         = sq.Column(sq.Integer, info={'no_events': True})
 	action             = sq.Column(sq.Unicode(256), info={'no_events': True})
@@ -2042,7 +2049,7 @@ class ProcessedEvent(_b.EntityBase, DeclarativeBase):
 class Thumbnail(_b.EntityBase, DeclarativeBase):
 	"""Not in use yet, but should be"""
 	__tablename__ = 'Thumbnail'
-	entity_type          = sq.Column(sq.String(16), default='')
+	entity_type          = sq.Column(sq.String(16), default='') # This column must be renamed!
 	ext                  = sq.Column(sq.String(12), default='')
 	moved                = sq.Column(sq.Boolean)
 	ext                  = sq.Column(sq.String(12), default='')
@@ -2305,7 +2312,7 @@ class CustomColumn(Base, DeclarativeBase, _b.ProjectLink_mixin):
 			if isinstance(value, (list, tuple)):
 				value = ','.join(map(unicode, value))
 			elif isinstance(value, (int, long)):
-				value = unicode(value)
+				value = str(value)
 			elif not isinstance(value, basestring):
 				raise TypeError('assetlist')
 		elif self.schema.datatype not in ('str', 'list'):

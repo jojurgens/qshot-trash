@@ -80,3 +80,8 @@ PRINT_CALLS = {
 
 # 2019
 AUTO_LINK_NOTE_TASKS = 'validator' # duplicate_method, validator, event, False
+
+RENDERJOB_PRIORITY = True
+API_ITER_FIX = True
+API_GETITEM_FIX = False
+MM_PRINT = False

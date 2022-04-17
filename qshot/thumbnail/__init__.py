@@ -94,7 +94,10 @@ def extract_thumbnail(entity, sql=False, inject=False, minimal=False): # thumb-j
 		thumbnail['thumbnail'] = dict((k.replace('thumbnail_',''), v) \
 		                              for k,v in thumbnail.items() if k.startswith('thumbnail_'))
 	if inject:
-		entity['thumbnail'] = thumbnail
+		if isinstance(entity, qshot.api.Entity):
+			entity.__dict__['thumbnail'] = thumbnail
+		else:
+			entity['thumbnail'] = thumbnail
 	return thumbnail
 
 

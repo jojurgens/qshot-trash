@@ -14,7 +14,7 @@ def main():
 	tm = time.time()
 	pycs = Path(qshot.PACKAGE_ROOT).walk(pattern='*.pyc', dirs=False)
 	files = []
-	
+
 	for f in pycs:
 		files.append(f.fslash.str)
 		f.remove()

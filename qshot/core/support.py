@@ -18,7 +18,10 @@ _DIE_DONT_SWALLOW  = qshot.USERNAME  in ('jo', 'jo.jurgens')
 _DIE_ON_RAISE_HELL = qshot.USERNAME  in ('jo', 'jo.jurgens') and not os.getenv('RUNNING_UNITTEST')
 
 class Environment(object):
-	_original_env = os.environ.data.copy()
+	if sys.version_info.major==3:
+		_original_env = os.environ._data.copy()
+	else:
+		_original_env = os.environ.data.copy()
 	_original_syspath = sys.path[:]
 
 	@classmethod
@@ -245,6 +248,8 @@ def RAISE_HELL(message, force=False, exception_class=None, echo=False):
 	Raise an exception when running in dev mode (from qshot-dev folder).
 	Otherwise, just keep on truckin'. This is mainly to catch none-critical
 	errors, for example Qshot 2 trash that should be be removed."""
+	if os.getenv('RUNNING_UNITTEST'):
+		return
 	if _DIE_ON_RAISE_HELL or force:
 		if exception_class is None:
 			from .exceptions import DebugError as exception_class
@@ -337,22 +342,24 @@ def _entity_hash(entities, update_entity=True, include_projectname=True,
 
 	hashes = []
 	for entity in entities:
-		entity_type = entity['entity_type']
-		data = entity if isinstance(entity, dict) else entity.__dict__
-		if '_HASH' in data and not extra_columns:
-			hashes.append(entity['_HASH'])
+		if hasattr(entity, '_sa_instance_state'): # sqlalchemy
+			data = entity.__dict__
+			assert 'id' in data # wtf - fails during unittesting
+			entity_type = entity.__tablename__
 		else:
-			if hasattr(entity, '__tablename__'):
-				etype = getattr(entity, '__tablename__')
-				#name = getattr(entity, 'name')
+			if isinstance(entity, dict):
+				data = entity
 			else:
-				etype = entity[c.ENTITY_TYPE]
-				#name = entity.get('name')
+				data = entity.__dict__
+			entity_type = data['entity_type']
 
-			ent_id = entity['id']
+		if '_HASH' in data:
+			hashes.append(data['_HASH'])
+		else:
+			ent_id = data['id'] # wtf - fails during unittesting
 			hush = {
-			    c.HASH_TYPE: etype,
-			    'code': entity['code'],
+			    c.HASH_TYPE: entity_type,
+			    'code': data['code'],
 			    'id': None if ent_id is None else int(ent_id)
 			}
 			if 'name' in data and include_name and entity_type!='Slate':
@@ -373,7 +380,7 @@ def _entity_hash(entities, update_entity=True, include_projectname=True,
 
 			if extra_columns:
 				for k in extra_columns:
-					hush[k] = entity[k]
+					hush[k] = data[k]
 			hashes.append(hush)
 
 	if minimal:

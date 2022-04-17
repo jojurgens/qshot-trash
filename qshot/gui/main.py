@@ -1,7 +1,5 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function
-from six import viewkeys, viewvalues, viewitems, viewvalues
-from qshot.qsix import *
 
 __all__ = ['main','QshotWindow']
 
@@ -32,6 +30,11 @@ Fix Show Selected
 EntityWIndow closes when Esc pressed (Skattefunn)
 delegate getColors2019 receives colConfig argument twice with different names!
 Tasks with days_adjust show correctly in Task Summary but not in Task grid (task_summary_delegate,line 297)
+
+
+# deprecate
+__project_gallery_add_remove
+edit_in_photoshop
 """
 
 import os, sys, time
@@ -61,6 +64,7 @@ import _qshot_bootstrap
 from qshot import constants as c
 from qshot import loggers
 import qshot._timing as _timing
+qshot._RUNNING_GUI = True
 
 _tm = time.time()
 import qshot.qt

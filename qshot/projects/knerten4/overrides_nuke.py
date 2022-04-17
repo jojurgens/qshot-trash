@@ -1,10 +1,11 @@
+from __future__ import print_function
 import nuke
 from _debug import wing
 from qshot import Path
 
 
 def onScriptLoad(quiet=False):
-	print 'NUKE KNERTEN OVERRIDE'
+	print('NUKE KNERTEN OVERRIDE')
 	readNodes = [x for x in nuke.allNodes() if x.Class()=='Read']
 	replaced = []
 	missing = []

@@ -26,6 +26,7 @@ through Dragon, and want it to become q001.0_s001.0_anim1_t1:
 # Do the import
 # Refresh Qshot, check the take in Rv and finish it in Qshot
 """
+from __future__ import print_function
 import sys
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
@@ -129,7 +130,7 @@ class ImportTakeProgressWidget(process_dialog.ProcessWidget):
 			command.append('-dry_run')
 		#           '{projectname} {seqname} {shotname} {layer} {takenum} "{sourcedir}" {dry_run}')\
 		#    .format(**args)
-		print ' '.join(map(str, command))
+		print(' '.join(map(str, command)))
 		self.process.start(qshot._PYTHON, command)
 
 
