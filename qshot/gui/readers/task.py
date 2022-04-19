@@ -179,6 +179,9 @@ def fetch_linked_tasks(link_type,
 	elif isinstance(columns, (list,tuple)) and columns:
 		columns = ','.join(columns)
 	elif not columns:
+		assert c.TASK_OLDREMAIN=='remaining'
+		assert c.TASK_OLDWORKED=='worked'
+
 		columns = ('id, code, step, status, usernames, %s, status_changed,'
 		           ' status_changed_by, _note_count, projectname,'
 		           ' bid_days, days_adjust, %s, %s'
@@ -221,20 +224,23 @@ def fetch_linked_tasks(link_type,
 
 	if tasks:
 		taskworks, shots_seqs = _get_taskworks(link_type, tasks)
-		if False and link_type in ('Sequence', 'Asset'): # diff anchor
-			taskwork_query = ('SELECT id, hours, comment, username, date, task_id'
-							  ' FROM TaskWork WHERE task_id IN (%s)'
-							  % ', '.join([ str(t['id']) for t in tasks]))
-			taskworklist = api.execute_query(taskwork_query,
-											 query_name='q::reader._fetch_linked_tasks #32627')
-			taskworks = {}
-			for tw in taskworklist:
-				taskworks.setdefault(tw['task_id'], [])
-				taskworks[tw['task_id']].append(tw)
-			return taskworks, None
-		elif False:
-			shots_seqs, taskworks = _get_seqshot_taskworks(tasks)
-			return (taskworks, shots_seqs)
+
+		# The following is NOT in use here, but keeping it for diffing against 3.6
+		if False:
+			if  link_type in ('Sequence', 'Asset'):
+				taskwork_query = ('SELECT id, hours, comment, username, date, task_id'
+								  ' FROM TaskWork WHERE task_id IN (%s)'
+								  % ', '.join([ str(t['id']) for t in tasks]))
+				taskworklist = api.execute_query(taskwork_query,
+												 query_name='q::reader._fetch_linked_tasks #32627')
+				taskworks = {}
+				for tw in taskworklist:
+					taskworks.setdefault(tw['task_id'], [])
+					taskworks[tw['task_id']].append(tw)
+			else:
+				# 3.6: _get_seqs_shots
+				# 3.7: _get_seqshot_taskworks
+				shots_seqs, taskworks = _get_seqshot_taskworks(tasks)
 
 	entity_list = dict((x['id'],x) for x in entity_list)
 	for t in tasks:
@@ -268,6 +274,9 @@ def fetch_linked_tasks(link_type,
 				key = (sequence_id, t['step'])
 				task_timelogs = taskworks.get(key, [])
 
+			# Evil Tripletex/Qore hack
+			# 3.6: _merge_qore_triptex_hours_on_linked_tasks
+			# 3.7: _merge_qore_triptex_hours
 			merge_hours = _merge_qore_triptex_hours(t, task_timelogs)
 			t.update(merge_hours)
 		else:
@@ -369,15 +378,13 @@ def _get_seqshot_taskworks(tasks):
 	return shots_seqs, taskworks
 
 
-
-
 def _merge_qore_triptex_hours_on_linked_tasks(t, task_timelogs):
-	"""
+	'''
 	This code is a bucket of evil, due to the change from Tripletex to Qore
 	for logging hours in 2021. We need to display data from Tripletex on
-	older projects, from Triplete AND Qore on Kardemommeby, and then from
+	older projects, from Tripletex AND Qore on Kardemommeby, and then from
 	Qore only on newer projects.
-	"""
+	'''
 	worked1 = (t['worked'] or 0) * HRS_PER_DAY
 	if 1:#task_timelogs:
 		worked2 = sum([(tw['hours'] or 0) for tw in task_timelogs])
@@ -392,52 +399,6 @@ def _merge_qore_triptex_hours_on_linked_tasks(t, task_timelogs):
 			'worked_total_days': (worked1 + worked2) / HRS_PER_DAY5,
 			'remain_total_hours': remain2_days * HRS_PER_DAY,
 			'remain_total_days': remain2_days}
-	##else:
-	##	worked2 = worked1
-	##	remain2_days = (t['remaining'] or 0)# / 7.5
-	##	values = {
-	##		'timelogs':     task_timelogs,
-	##		'worked1_hours': worked1,
-	##		'worked2_hours': worked2,
-	##		'worked1_days': worked1 / 7.5,
-	##		'worked2_days': worked2 / 7.5,
-	##		'worked_total_hours': worked1 + worked2,
-	##		'worked_total_days': (worked1 + worked2) / 7.5,
-	##		'remain_total_hours': remain2_days * 7.5,
-	##		'remain_total_days': remain2_days}
-	return values
-#_merge_taskwork_data = _merge_qore_triptex_hours_on_linked_tasks
-
-def _merge_taskwork_data(t, task_timelogs):
-	# dev version, master version above is newer (I think)
-	qshot.RAISE_HELL('_merge_taskwork_data')
-	worked1 = (t['worked'] or 0) * HRS_PER_DAY
-	if 1:#task_timelogs:
-		worked2 = sum([(tw['hours'] or 0) for tw in task_timelogs])
-		remain2_days = (t['bid_days'] or 0) + (t['days_adjust'] or 0) - ((worked1 + worked2) / HRS_PER_DAY)
-		values = {
-			'timelogs':     task_timelogs,
-			'worked1_hours': worked1,
-			'worked2_hours': worked2,
-			'worked1_days': worked1 / HRS_PER_DAY,
-			'worked2_days': worked2 / HRS_PER_DAY,
-			'worked_total_hours': worked1 + worked2,
-			'worked_total_days': (worked1 + worked2) / HRS_PER_DAY,
-			'remain_total_hours': remain2_days * HRS_PER_DAY,
-			'remain_total_days': remain2_days}
-	##else:
-	##	worked2 = worked1
-	##	remain2_days = (t['remaining'] or 0)# / HRS_PER_DAY
-	##	values = {
-	##		'timelogs':     task_timelogs,
-	##		'worked1_hours': worked1,
-	##		'worked2_hours': worked2,
-	##		'worked1_days': worked1 / HRS_PER_DAY,
-	##		'worked2_days': worked2 / HRS_PER_DAY,
-	##		'worked_total_hours': worked1 + worked2,
-	##		'worked_total_days': (worked1 + worked2) / HRS_PER_DAY,
-	##		'remain_total_hours': remain2_days * HRS_PER_DAY,
-	##		'remain_total_days': remain2_days}
 	return values
 
 def _merge_qore_triptex_hours(t, task_timelogs):
@@ -450,9 +411,8 @@ def _merge_qore_triptex_hours(t, task_timelogs):
 	remain1_hours = remain1_days / HRS_PER_DAY # Alas, this fucktard column is in days as well
 
 	if task_timelogs:
-		# While with the funcky new Arntzen system, we have hours - since we
-		# track hours, not days in Qore. Just too bad that idiot Jurgens
-		# decided to track work by days back on Knutsen 1
+		# Qore track hours, not days - whereas that idiot Jurgens decided to
+		# track work by days when he implemented tasks back on Knutsen 1
 		worked2_hours = sum([tw['hours'] or 0 for tw in task_timelogs ])
 		remain2_hours = (total_bid * HRS_PER_DAY) - worked2_hours
 	else:
@@ -480,7 +440,7 @@ def _fetch_more_taskdata(task_id):
 	return api.execute_query(query)[0]
 
 def _extract_taskwork_metadata(row, inject=True):
-	## qshot.RAISE_HELL('hey yous') used by qclock
+	qshot.RAISE_HELL('hey yous') # used by qclock
 	import json
 	data = {'asset_id': None, 'asset_type': None, 'task_status': None}
 	if row['_metadata']:

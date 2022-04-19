@@ -249,6 +249,7 @@ def fetch_linked_tasks(link_type,
 	                  'conform.load_edl._load_tasks',
 	                  '_loadProgressively (instaLoadTasks)'):
 		caller # breakpoint 2015-04-27
+
 	if entity_list\
 	   and (isinstance(entity_list[0], dict)\
 	        or 'Entity' in unicode(entity_list[0])):
@@ -326,6 +327,8 @@ def fetch_linked_tasks(link_type,
 				taskworks.setdefault(tw['task_id'], [])
 				taskworks[tw['task_id']].append(tw)
 		else:
+			# 3.6: _get_seqs_shots
+			# 3.7: _get_seqshot_taskworks
 			shots_seqs, taskworks = _get_seqs_shots(tasks)
 
 	entity_list = dict((x['id'],x) for x in entity_list)
@@ -361,6 +364,8 @@ def fetch_linked_tasks(link_type,
 				task_timelogs = taskworks.get(key, [])
 
 			# Evil Tripletex/Qore hack
+			# 3.6: _merge_qore_triptex_hours_on_linked_tasks
+			# 3.7: _merge_qore_triptex_hours
 			merge_hours = _merge_qore_triptex_hours_on_linked_tasks(t, task_timelogs)
 			t.update(merge_hours)
 		else:
@@ -401,6 +406,8 @@ def fetch_linked_tasks(link_type,
 
 		}
 	return result
+
+# _get_taskworks - not on 3.6:
 def _get_taskworks(link_type, tasks):
 	if link_type in ('Sequence', 'Asset'):
 		taskwork_query = ('SELECT id, hours, comment, username, date, task_id'
@@ -459,6 +466,7 @@ def _get_seqs_shots(tasks):
 	return shots_seqs, taskworks
 
 
+HRS_PER_DAY = 7.5
 def _merge_qore_triptex_hours_on_linked_tasks(t, task_timelogs):
 	'''
 	This code is a bucket of evil, due to the change from Tripletex to Qore
@@ -466,7 +474,7 @@ def _merge_qore_triptex_hours_on_linked_tasks(t, task_timelogs):
 	older projects, from Triplete AND Qore on Kardemommeby, and then from
 	Qore only on newer projects.
 	'''
-	worked1 = (t['worked'] or 0) * 7.5
+	worked1 = (t['worked'] or 0) * HRS_PER_DAY
 	if 1:#task_timelogs:
 		worked2 = sum([(tw['hours'] or 0) for tw in task_timelogs])
 		remain2_days = (t['bid_days'] or 0) + (t['days_adjust'] or 0) - ((worked1 + worked2) / 7.5)
@@ -474,25 +482,12 @@ def _merge_qore_triptex_hours_on_linked_tasks(t, task_timelogs):
 			'timelogs':     task_timelogs,
 			'worked1_hours': worked1,
 			'worked2_hours': worked2,
-			'worked1_days': worked1 / 7.5,
-			'worked2_days': worked2 / 7.5,
+			'worked1_days': worked1 / HRS_PER_DAY,
+			'worked2_days': worked2 / HRS_PER_DAY,
 			'worked_total_hours': worked1 + worked2,
-			'worked_total_days': (worked1 + worked2) / 7.5,
-			'remain_total_hours': remain2_days * 7.5,
+			'worked_total_days': (worked1 + worked2) / HRS_PER_DAY5,
+			'remain_total_hours': remain2_days * HRS_PER_DAY,
 			'remain_total_days': remain2_days}
-	##else:
-	##	worked2 = worked1
-	##	remain2_days = (t['remaining'] or 0)# / 7.5
-	##	values = {
-	##		'timelogs':     task_timelogs,
-	##		'worked1_hours': worked1,
-	##		'worked2_hours': worked2,
-	##		'worked1_days': worked1 / 7.5,
-	##		'worked2_days': worked2 / 7.5,
-	##		'worked_total_hours': worked1 + worked2,
-	##		'worked_total_days': (worked1 + worked2) / 7.5,
-	##		'remain_total_hours': remain2_days * 7.5,
-	##		'remain_total_days': remain2_days}
 	return values
 _merge_taskwork_data = _merge_qore_triptex_hours_on_linked_tasks
 
