@@ -16,54 +16,6 @@ import qshot.config.dbconfig as dconf
 
 HRS_PER_DAY = 7.5 # dbconfig
 
-
-# diff anchors -------------------------------------------------------------
-if 1:
-	def GET_FUCKSHIT(entity_type, project, filters,
-	                 step = '',
-	                 limit = None,
-	                 caller = '',
-	                 query_name = ''):
-		caller += 'reader.GET_FUCKSHIT > '
-		return result
-
-def get_fmhours_normalized(filters):
-	pass
-
-def get_dbconfig(filters):
-	query = 'SELECT * FROM Config WHERE retired=0'
-	"""
-	predicates = []
-	if filters and filters.get('text'):
-		if filters['column']:
-			predicates.append("%s LIKE '%%%s%%'" % (filters['column'], filters['text']))
-		else:
-			for k in ('projectname','category','code','description','value'):
-				predicates.append("%s LIKE '%%%s%%'" % (k, filters['text']))
-			#query += ' OR '.join(predicates)
-	if predicates:
-		query += ' AND ' +  ' OR '.join(predicates)
-
-	data = api.execute_query(query)
-	for d in data:
-		d['entity_type'] = 'Config'
-	"""
-	return data
-
-
-def get_seqnames(project, task_status='',
-                 order_by='code', show_omit=False):
-	pass # diff anchor
-
-if __name__=='__main__':
-	get_seqnames({'id': 1003})
-
-# end of diff anchors -------------------------------------------------------
-
-# unittest 78393
-# Called by _TaskMixin.fetch_tasks
-
-
 qshot._SPAGHETTI = 'Merge find_tasks and _fetch_linked_tasks'
 def find_tasks(filters, limit=None, query_name=''):
 	"""
@@ -82,10 +34,6 @@ def find_tasks(filters, limit=None, query_name=''):
 	                      caller='reader.find_tasks',
 	                      query_name=query_name,
 	                      **filters)
-	# limit query
-	##	if limit and taskquery.count > limit:
-	##		taskquery.count.limit(limit)
-	##		taskquery.count._queryset.query.count()
 	tm = time.time()
 
 	if tasks:
@@ -106,20 +54,6 @@ def find_tasks(filters, limit=None, query_name=''):
 				taskworks = {}
 			else:
 				taskworks, _ = _get_taskworks(ltyp, tasks_of_type)
-
-				if False and link_type in ('Sequence', 'Asset'): # diff anchor
-					taskwork_query = ('SELECT id, hours, comment, username, date, task_id'
-									  ' FROM TaskWork WHERE task_id IN (%s)'
-									  % ', '.join([ str(t['id']) for t in tasks]))
-					taskworklist = api.execute_query(taskwork_query, query_name='q::reader._fetch_linked_tasks #32627')
-					taskworks = {}
-					for tw in taskworklist:
-						taskworks.setdefault(tw['task_id'], [])
-						taskworks[tw['task_id']].append(tw)
-					return taskworks, None
-				elif False:
-					shots_seqs, taskworks = _get_seqshot_taskworks(tasks)
-					return (taskworks, shots_seqs)
 
 			for t in tasks_of_type:
 				taskworks_for_this_task = taskworks.get(t['id'], [])
@@ -150,11 +84,6 @@ def fetch_linked_tasks(link_type,
 
 	if not entity_list:
 		return empty_return
-	if caller not in ('_TaskMixin.fetch_tasks','PageGrid._loadTasks',
-	                  'Gid._loadProgressively',
-	                  'conform.load_edl._load_tasks',
-	                  '_loadProgressively (instaLoadTasks)'):
-		caller # breakpoint 2015-04-27
 
 	if entity_list\
 	   and (isinstance(entity_list[0], dict)\
@@ -225,23 +154,6 @@ def fetch_linked_tasks(link_type,
 	if tasks:
 		taskworks, shots_seqs = _get_taskworks(link_type, tasks)
 
-		# The following is NOT in use here, but keeping it for diffing against 3.6
-		if False:
-			if  link_type in ('Sequence', 'Asset'):
-				taskwork_query = ('SELECT id, hours, comment, username, date, task_id'
-								  ' FROM TaskWork WHERE task_id IN (%s)'
-								  % ', '.join([ str(t['id']) for t in tasks]))
-				taskworklist = api.execute_query(taskwork_query,
-												 query_name='q::reader._fetch_linked_tasks #32627')
-				taskworks = {}
-				for tw in taskworklist:
-					taskworks.setdefault(tw['task_id'], [])
-					taskworks[tw['task_id']].append(tw)
-			else:
-				# 3.6: _get_seqs_shots
-				# 3.7: _get_seqshot_taskworks
-				shots_seqs, taskworks = _get_seqshot_taskworks(tasks)
-
 	entity_list = dict((x['id'],x) for x in entity_list)
 	for t in tasks:
 		parent_entity = entity_list[t[link_id_column]]
@@ -259,9 +171,7 @@ def fetch_linked_tasks(link_type,
 		    'project':      parent_entity['project'],
 		    'link_type':    link_type,
 		    'entity':       parent_entity,
-		    #'link_id':      parent_entity['id'],
 		    link_type.lower()+'name': parent_entity['code'], # shotname, seqname, assetname etc
-		    #'------891st34---'+link_type.lower(): parent_entity # shot, sequence, asset, etc
 		})
 		if taskworks:
 			if t['link_type'] in ('Asset', 'Sequence'):
@@ -274,13 +184,9 @@ def fetch_linked_tasks(link_type,
 				key = (sequence_id, t['step'])
 				task_timelogs = taskworks.get(key, [])
 
-			# Evil Tripletex/Qore hack
-			# 3.6: _merge_qore_triptex_hours_on_linked_tasks
-			# 3.7: _merge_qore_triptex_hours
 			merge_hours = _merge_qore_triptex_hours(t, task_timelogs)
 			t.update(merge_hours)
 		else:
-			# 2020-02
 			# This is an older task with Tripletex days only
 			# Add columns excpected by TaskSummary delegate
 			whored, remaining = t['worked'] or 0, t['remaining'] or 0
@@ -297,7 +203,6 @@ def fetch_linked_tasks(link_type,
 			}
 			t.update(ugly_merge_placeholder)
 
-		#tasks_by_entity.setdefault(parent_entity['id'], [])
 		tasks_by_entity[parent_entity['id']].append(t)
 
 		if inject:
@@ -351,9 +256,6 @@ def _get_seqshot_taskworks(tasks):
 
 	# Then get the seq tasks, since timelogs are connected to the seq tasks,
 	# not the shot tasks that we are dealing with here
-	#taskwork_query = ("SELECT id, hours, comment, username, date, task_id"
-	#				  " FROM TaskWork WHERE sequence_id IN (%s) AND step IN ('%s')"
-	#				  %  (", ".join(seq_ids), "', '".join(steps)))
 	seqtask_query = ("SELECT id FROM task"
 					 " WHERE sequence_id IN (%s) AND step IN ('%s')"
 					  %  (", ".join(seq_ids), "', '".join(steps)))
@@ -431,7 +333,6 @@ def _merge_qore_triptex_hours(t, task_timelogs):
 		for k in values:
 			values[k] = 0
 	values['timelogs'] = task_timelogs
-	#values['timelogs'] = 'task_timelogs'
 	return values
 
 def _fetch_more_taskdata(task_id):
