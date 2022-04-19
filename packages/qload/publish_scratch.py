@@ -98,7 +98,6 @@ def APP_execute_command(self, operation, args, __superclass_hack):
 		self.window.addWidgetToolTips()
 
 	elif operation=='subTabs_lazyWidgetBuilt':
-		# @8474874 goddamm laziness: Connect signals later
 		self.window._onSubtabBuilt(**args)
 
 	elif hasattr(self, operation):

@@ -7,6 +7,9 @@ if sys.version_info.major==3:
 	_NO_GUI_PY3_HACK = True
 else:
 	_NO_GUI_PY3_HACK = False
+
+
+
 __version__ = '3.7.0-beta3'
 
 if 'maya' in __file__:

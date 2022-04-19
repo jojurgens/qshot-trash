@@ -177,10 +177,8 @@ class Page(entity_page.EntityPage):
 		filename.copy(target, overwrite=True)
 		self.load_image(cache=False)
 
-
-
 	def _set_projectdata(self):
-		values = qshot.core.compatibility.copy_data(self.project)
+		values = self.project.copy()
 		self.detailsTabHack.loadForm([values])
 
 		self.gui.label.setText(u'''

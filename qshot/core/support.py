@@ -344,7 +344,6 @@ def _entity_hash(entities, update_entity=True, include_projectname=True,
 	for entity in entities:
 		if hasattr(entity, '_sa_instance_state'): # sqlalchemy
 			data = entity.__dict__
-			assert 'id' in data # wtf - fails during unittesting
 			entity_type = entity.__tablename__
 		else:
 			if isinstance(entity, dict):
@@ -356,7 +355,7 @@ def _entity_hash(entities, update_entity=True, include_projectname=True,
 		if '_HASH' in data:
 			hashes.append(data['_HASH'])
 		else:
-			ent_id = data['id'] # wtf - fails during unittesting
+			ent_id = entity['id'] # wtf - data['id'] fails
 			hush = {
 			    c.HASH_TYPE: entity_type,
 			    'code': data['code'],

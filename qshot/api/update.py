@@ -141,6 +141,7 @@ def batch_update(entity_type,
 ##			print [r._thumbnail for r in result['records']]
 
 
+
 def batch_update2(changes,
                   activity = None,
                   precommit = qc.precommit,

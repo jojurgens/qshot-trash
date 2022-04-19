@@ -369,7 +369,6 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		qth._addWidgetToolTips(self)
 
 	def _onSubtabBuilt(self, tabLayout, tabName, tabLabel, lazyWidget, tabWidget):
-		# @8474874 goddamm laziness: Connect signals later
 		self._log.debug('')
 		if tabName == 'log' and hasattr(self, '_logEntriesHACK') and not filelist.DEPR_OLD:
 			for entry in self._logEntriesHACK:

@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-from __future__ import print_function,  division # NOT absolute_import because Maya
+from __future__ import print_function,  division # NOT absolute_import because Maya/Houdini
 
 __all__ = ['FILELIST', '_FileOperations', 'Path', 'PathMissing', 'PathStr',
            '_ReadWrite', '_Stat', 'TimeFloat', '_WalkList',
@@ -21,7 +21,7 @@ from warnings import warn
 try:
 	from . import pathstr as _pathstr
 except:
-	# Avoid bizarre Maya import error
+	# Avoid bizarre Maya/Houdini import error
 	import pathstr as _pathstr
 
 if os.name=='nt':

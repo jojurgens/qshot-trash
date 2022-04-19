@@ -458,10 +458,7 @@ class EntityPage(object):
 			self.GUI.detailsTab().clearGrid()
 
 	def subTabBuilt2018(self, tabLayout, tabName, tabLabel, lazyWidget, tabWidget):
-		##self.app18.gui.showPopupThing('# x1923: Built %s' % tabLabel, 3000,
-		##                             underMouse=True, closable=True,
-		##                             dev=True)
-		# @8474874 laziness: Connect signals later
+		# Call App. Qload uses this - not sure if we need it
 		args = locals().copy(); del args['self']
 		self.app18.execute_command('subTabs_lazyWidgetBuilt', args)
 

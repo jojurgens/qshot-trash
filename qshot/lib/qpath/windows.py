@@ -4,7 +4,7 @@ import tempfile
 try:
 	import win32file
 except ImportError:
-	#print('Could not import win32file')
+	# NOt really important, so let's keep mum about it
 	pass
 
 def samefile(filename1, filename2):

@@ -2317,7 +2317,7 @@ class CustomColumn(Base, DeclarativeBase, _b.ProjectLink_mixin):
 				raise TypeError('assetlist')
 		elif self.schema.datatype not in ('str', 'list'):
 			raise qshot.exc.SchemaError("Unknown datatype '%s'" % self.schema.datatype)
-		return Unicode(value)
+		return unicode(value)
 
 sqh.setup_one_to_many(ColumnSchema, CustomColumn, one_attr='schema')
 
