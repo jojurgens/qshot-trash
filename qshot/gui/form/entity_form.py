@@ -6,28 +6,37 @@ find that match a key in the data being passed.
 To save the form, call Form.get_values(), which collects all input data in any
 `w_*` widgets. Then do your own magic with the collected data.
 """
-from __future__ import print_function
+from __future__ import print_function, absolute_import
 import os
 from functools import partial
 import warnings
 import datetime as dt
 
 import qshot
+from qshot import loggers
 from qshot import constants as c
-from qshot.qt import QtCore, QtGui, Qt
+from qshot.qt import QtGui, QtCore, Qt
+from qshot.qt import QtCore as qc
+from qshot.qt import QtGui as qg
 import qshot.qt.qthelpers as qth
 from qshot.gui.widgets.tagEditor import TagEditor4 # TagEditor3
 from qshot.qt.tank.tk_framework_qtwidgets.tags_completer import SgTagsEditorWidget
 from qshot.qt.widgets.auto_resizing_text_edit import AutoResizingTextEdit
 import qshot.qt.widgets.lineEdit2 as lineEdit2
 from qshot.api.cache import GigaCache
+from qshot.gui.form import form_save # from .
+
+from . import form_save
 
 _STRFTIME='%Y-%m-%d %H:%M'
 
 class Form(object):
+	_log = loggers.getLogger(__name__+'.Form')
+
 	entity_type = None
 	uiClass = None
 	_formWidgetClass = None # set at the end of this script, after FormWidget class has been declared
+	_saveClass = form_save.FormSaver
 	_tabRefactor = True
 	_comboColumns = []
 
@@ -42,6 +51,8 @@ class Form(object):
 		self.populateWidgets()
 
 	def loadForm(self, rows, **xx):
+		if not isinstance(rows, (list, tuple)):
+			rows = [rows]
 		if len(rows) == 1:
 			self.widget.populate(rows[0])
 			self.current_entity = rows[0]
@@ -74,7 +85,7 @@ class Form(object):
 			if k in ('id', 'ID', '_thumbnail', 'thumbnail', 'code'):
 				continue
 			if self.current_entity[k] != v\
-               and not (self.current_entity[k] in ('',None) and v in ('',None)):
+               and not (self.current_entity[k] in ('', None) and v in ('', None)):
 				changed_values[k] = v
 
 		if changed_values:
@@ -131,10 +142,11 @@ class Form(object):
 		if hasattr(self.widget.gui, 'w_tagstr'):
 			# fix this to support multiple tag columns
 			# Should populate only on first focus
-			##self.formValues['tagstr'] = GigaCache.get_columnvalues(self.entity_type, 'tagstr')
-			##completer = QtGui.QCompleter(self.formValues['tagstr'], self.widget.gui.w_tagstr)
-			##self.widget.gui.w_tagstr.setCompleter(None, self.formValues['tagstr'])
-			##self._setupCompleters()
+			#self.formValues['tagstr'] = GigaCache.get_columnvalues(self.entity_type, 'tagstr')
+			#completer = qt.QCompleter(self.formValues['tagstr'], self.widget.gui.w_tagstr)
+			#self.widget.gui.w_tagstr.setCompleter(None, self.formValues['tagstr'])
+			#self._setupCompleters()
+
 			# Arguments that are passed to the QCompleter and used by the loader
 			# need to deal w project id and other column names here
 			loaderArgs = {
@@ -144,13 +156,15 @@ class Form(object):
 			self.widget.gui.w_tagstr.setCompleter(loaderArgs=loaderArgs)
 
 
-class FormWidget(QtGui.QFrame):
-	formChanged = QtCore.Signal(dict)
-	formSaved = QtCore.Signal(dict)
+class FormWidget(qg.QFrame):
+	_log = loggers.getLogger(__name__+'.FormWidget')
+
+	formChanged = qc.Signal(dict)
+	formSaved = qc.Signal(dict)
 	_titleColumn = 'name'
 
 	def __init__(self, parent, daddy, uiClass):
-		QtGui.QFrame.__init__(self, parent)
+		qg.QFrame.__init__(self, parent)
 		self.DICT = self.__dict__
 		self.daddy = daddy
 		isinstance(daddy, Form)
@@ -201,7 +215,7 @@ class FormWidget(QtGui.QFrame):
 
 	def clearFormWidget(self):
 		self._loadingForm = True
-		QtCore.QTimer.singleShot(1000, lambda: setattr(self, '_loadingForm', False))
+		qc.QTimer.singleShot(1000, lambda: setattr(self, '_loadingForm', False))
 		for name, widget in self.widgets.items():
 			self.setWidgetValue(widget, name, None)
 		if hasattr(self.gui, 'titleLabel'):
@@ -212,7 +226,7 @@ class FormWidget(QtGui.QFrame):
 		self.current_entity = values
 		self._initialValues = values
 		self._loadingForm = True
-		QtCore.QTimer.singleShot(1000, lambda: setattr(self, '_loadingForm', False))
+		qc.QTimer.singleShot(1000, lambda: setattr(self, '_loadingForm', False))
 
 		if not values:
 			self.clearFormWidget(self)
@@ -221,19 +235,19 @@ class FormWidget(QtGui.QFrame):
 		for name, widget in self.widgets.items():
 			name, value = self._getValue(name, values)
 			self.setWidgetValue(widget, name, value)
-			if isinstance(widget, QtGui.QLineEdit):
+			if isinstance(widget, qg.QLineEdit):
 				widget.setCursorPosition(0)
 		self.gui.titleLabel.setText(values[self._titleColumn])
 		self._loadingForm = False
 
 	def fillCombos(self, values):
 		self._loadingForm = True
-		QtCore.QTimer.singleShot(1000, lambda: setattr(self, '_loadingForm', False))
+		qc.QTimer.singleShot(1000, lambda: setattr(self, '_loadingForm', False))
 		for k, columnValues in values.items():
 			widget = getattr(self.gui, 'w_'+k, None)
 			if widget is None:
 				print('fillCombo ERROR: w_'+k)
-			elif isinstance(widget, QtGui.QComboBox):
+			elif isinstance(widget, qg.QComboBox):
 				widget.addItem('')
 				for entry in columnValues:
 					widget.addItem(entry)
@@ -241,17 +255,16 @@ class FormWidget(QtGui.QFrame):
 
 	def setWidgetValue(self, widget, name, value):
 		onOffCheckBox = getattr(self, 'cb_'+name, None)
-		onOff = onOffCheckBox.checked() if onOffCheckBox else None
 
 		if value is None:
-			if isinstance(widget, QtGui.QLineEdit):
+			if isinstance(widget, qg.QLineEdit):
 				qth.setValue2(widget, '')
-			elif isinstance(widget, (QtGui.QSpinBox, QtGui.QDoubleSpinBox)):
+			elif isinstance(widget, (qg.QSpinBox, qg.QDoubleSpinBox)):
 				qth.setValue2(widget, -1)
 				widget._defaultValue = None
-			elif isinstance(widget, (QtGui.QDateEdit, QtGui.QDateTimeEdit)):
-				date = QtCore.QDateTime(QtCore.QDate(1900, 1, 1),
-										QtCore.QTime(0, 0, 0))
+			elif isinstance(widget, (qg.QDateEdit, qg.QDateTimeEdit)):
+				date = qc.QDateTime(qc.QDate(1900, 1, 1),
+										qc.QTime(0, 0, 0))
 				widget.setDateTime(date)
 				widget._defaultValue = None
 				widget.setEnabled(False)
@@ -259,15 +272,15 @@ class FormWidget(QtGui.QFrame):
 					onOffCheckBox.setChecked(False)
 			return
 
-		if isinstance(widget, (QtGui.QDateEdit, QtGui.QDateTimeEdit)):
+		if isinstance(widget, (qg.QDateEdit, qg.QDateTimeEdit)):
 			widget.setEnabled(True)
 
 		if isinstance(widget, SgTagsEditorWidget):
 			widget.add_tag
-		elif (isinstance(widget, QtGui.QTextBrowser)
-			  or (isinstance(widget, QtGui.QTextEdit) and widget.acceptRichText())):
+		elif (isinstance(widget, qg.QTextBrowser)
+			  or (isinstance(widget, qg.QTextEdit) and widget.acceptRichText())):
 			widget.setHtml(value)
-		elif isinstance(widget, QtGui.QComboBox):
+		elif isinstance(widget, qg.QComboBox):
 			if value in (None,'',' ','  ','   '):
 				widget.setCurrentIndex(0)
 			else:
@@ -287,9 +300,9 @@ class FormWidget(QtGui.QFrame):
 		values = {}
 		changedValues = {}
 		for name, widget in self.widgets.items():
-			if isinstance(widget, lineEdit2.FunkyLineEdit):
-				if not widget.validate(showMessage=True):
-					return {}
+			#if isinstance(widget, lineEdit2.FunkyLineEdit):
+			#	if not widget.validate(showMessage=True):
+			#		return {}
 			onOffCheckBox = getattr(self.gui, 'cb_'+name, None)
 			if onOffCheckBox:
 				if onOffCheckBox.isChecked():
@@ -346,19 +359,7 @@ class FormWidget(QtGui.QFrame):
 		self._popupMessageWidget = PopupMessageWidget(self)
 		self._popupMessageWidget.showMessage(text, timeout=timeout)
 		pos = self.x()+self.width()-20 - self._popupMessageWidget.width()
-		self._popupMessageWidget.updatePosition(QtCore.QPoint(pos,0))
-
-	##	if self.pconfig.HOTKEYS:
-	##		hotkey = self.pconfig.CONFIG.get(name,
-	##	                    self.pconfig.CONFIG.get('f_'+name, {})).get('hotkey')
-	##
-	##		if hotkey:
-	##			def focusBunny(widget):
-	##				widget.setFocus()
-	##			action = QtGui.QAction(DADDY)
-	##			action.setShortcut(hotkey)
-	##			action.triggered[bool].connect(lambda x, w=widget: focusBunny(w)) # pyobfuscate
-	##			DADDY.addAction(action)
+		self._popupMessageWidget.updatePosition(qc.QPoint(pos,0))
 
 	def _connectWidgetsToSave(self):
 		"""Adapted from messy ugly ``ShotDetails`` - trying to clean up this damn mess"""
@@ -369,15 +370,15 @@ class FormWidget(QtGui.QFrame):
 
 		for name, widget in self.widgets.items():
 			if isinstance(widget, (form_widgets.ComboBox,
-		                           QtGui.QSpinBox,
-		                           QtGui.QDoubleSpinBox)):
+		                           qg.QSpinBox,
+		                           qg.QDoubleSpinBox)):
 				# The ComboBox custom widgets emits signals for changes to lineEdit as well.
 				# Use this for all editable combos
 				# do we need editFinished or does it emit currentIndexChanged
 				##print('Connect form combo ' + widget.objectName())
 				widget.valueChanged.connect(lambda *x: self.emitChanged())
 
-			elif isinstance(widget, QtGui.QComboBox):
+			elif isinstance(widget, qg.QComboBox):
 				##print('Connect standard combo ' + widget.objectName())
 				widget.currentIndexChanged[str].connect(lambda *x: self.emitChanged())
 
@@ -390,7 +391,7 @@ class FormWidget(QtGui.QFrame):
 				##print('Connect custom lineEdit ' + widget.objectName())
 				widget.looseFocus.connect(lambda: self.emitChanged())
 
-			elif isinstance(widget, (QtGui.QCheckBox)):
+			elif isinstance(widget, (qg.QCheckBox)):
 				##print('Connect custom checkBox ' + widget.objectName())
 				widget.toggled[bool].connect(lambda *x: self.emitChanged())
 
@@ -405,7 +406,7 @@ class FormWidget(QtGui.QFrame):
 			elif isinstance(widget, auto_resizing_text_edit.AutoResizingTextEdit):
 				widget.looseFocus.connect(lambda *x: self.emitChanged())
 
-			elif not isinstance(widget, QtGui.QLabel):#f isinstance(QtGui.QWidget) and hasattr(widget, 'setText'):
+			elif not isinstance(widget, qg.QLabel):#f isinstance(qg.QWidget) and hasattr(widget, 'setText'):
 				print("98981 - unsupported widget type: '%s' (%s)" \
 					  % (name, str(widget)))
 
@@ -444,16 +445,16 @@ class FormWidget(QtGui.QFrame):
 ##		values = [row[name] for row in rows]
 ##		multiple_values = not all([v==values[0] for v in values[1:]])
 ##		if multiple_values:
-##			if isinstance(widget, QtGui.QLineEdit):
+##			if isinstance(widget, qg.QLineEdit):
 ##				widget.setText('multiple values')
 ##
-##			elif isinstance(widget, QtGui.QComboBox):
+##			elif isinstance(widget, qg.QComboBox):
 ##				widget._QCombo_setMultiValue(widget, True)
 ##
 ##			else:
 ##				print('multiple_values', name, widget)
 ##		else:
-##			if isinstance(widget, QtGui.QComboBox):
+##			if isinstance(widget, qg.QComboBox):
 ##				widget._QCombo_setMultiValue(widget, False)
 ##			qth.setValue(widget, rows[0][name])
 ##
@@ -463,7 +464,7 @@ Form._formWidgetClass = FormWidget
 
 def _demo(formclass):
 	from qshot.qt.style import applyStyle
-	app = QtGui.QApplication([])
+	app = qg.QApplication([])
 	widget = formclass(None, None)
 	applyStyle()
 	widget.show()

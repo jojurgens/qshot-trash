@@ -12,7 +12,7 @@ import qshot.entities.project.page.project_menu as project_menu
 import qshot.entities.project.page.project_details as project_details
 import qshot.projectpaths.fix_paths as fix_paths
 from qshot.qgrid import constants as qgconst
-
+from qshot.entities.project.form import project_form
 from qshot import loggers
 _debug = loggers.getLogger(__name__).debug
 
@@ -25,6 +25,14 @@ class Page(entity_page.EntityPage):
 	    'pageConfig2017': {
 	        'has_details': True,
 	        'siderbar_width': 200,
+	        'side_tabs': [
+	            ('Form', {'class': project_form.Form,
+	                      'trf_pageType': 'Booooooo',
+	                      'trf_hello': '3disw-s',
+	                      'code': 'slate',
+	                      'name': 'Project Details Beta',
+	                      'icon': 'shotgun.User'}),
+			]
 	    }
 	}
 	_log = loggers.getLogger(__name__ + '.Page')

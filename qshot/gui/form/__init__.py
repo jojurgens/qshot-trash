@@ -1,3 +1,11 @@
+import qshot
+if qshot._ENTITY_FORM == 1:
+	from . import entity_form
+	from .entity_form import Form
+else:
+	from . import entity_form2 as entity_form
+	from .entity_form2 import Form
+
 if __name__=='__main__':
 	import os,sys, imp
 	x = os.path.dirname(__file__)

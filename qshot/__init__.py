@@ -44,6 +44,7 @@ _STOPWATCH_GUI = 'dev' in __file__.lower()
 _STOPWATCH_DB = False
 _FEED = False
 _LAST_UGLY_MOV_PLAYBACK_FIX = False
+_ENTITY_FORM = 2
 
 _RUNNING_QCLOCK2 = False
 _SHOW_NEW_QCLOCK_PAGE = True

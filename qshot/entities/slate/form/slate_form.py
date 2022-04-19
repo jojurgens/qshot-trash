@@ -1,5 +1,9 @@
-from qshot.gui.form import entity_form
-import slate_form_ui
+import qshot
+if qshot._ENTITYFORM2:
+	from qshot.gui.form import entity_form2 as entity_form
+else:
+	from qshot.gui.form import entity_form
+from qshot.entities.slate.form import slate_form_ui # from .
 
 
 class Form(entity_form.Form):

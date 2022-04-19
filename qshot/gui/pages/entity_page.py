@@ -454,6 +454,12 @@ class EntityPage(object):
 		args = locals().copy(); del args['self']
 		self.app18.execute_command('subTabs_lazyWidgetBuilt', args)
 
+		# Connect the formSaved signal from forms to grid's _onDataChanged(),
+		# so that we can update data in grid when it is canged in form.
+		# ToDo: Make thinsg go the other ay as well.
+		if hasattr(tabWidget, 'widget') and hasattr(tabWidget.widget, 'formSaved'):
+			tabWidget.widget.formSaved.connect(lambda x: self.pageGrid._onDataChanged(**x))
+
 	def getPageFilters(self, caller='?'):
 		self._log.debug('')
 		self._logload.debug('EntityPage.getPageFilters')

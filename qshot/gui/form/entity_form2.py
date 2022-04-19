@@ -1,0 +1,492 @@
+"""
+Create a form design in Qt Designer, where each form widgets is prefixed with
+`w_`. Qshot automatically populates the form with values for all widget it can
+find that match a key in the data being passed.
+
+To save the form, call Form.get_values(), which collects all input data in any
+`w_*` widgets. Then do your own magic with the collected data.
+"""
+from __future__ import print_function
+import os
+from functools import partial
+import warnings
+import datetime as dt
+
+import qshot
+from qshot import loggers
+from qshot import constants as c
+from qshot.qt import QtCore, QtGui, Qt
+from qshot.qt import QtCore as qc
+from qshot.qt import QtGui as qg
+import qshot.qt.qthelpers as qth
+from qshot.gui.widgets.tagEditor import TagEditor3, TagEditor4
+from qshot.qt.tank.tk_framework_qtwidgets.tags_completer import SgTagsEditorWidget
+from qshot.qt.widgets.auto_resizing_text_edit import AutoResizingTextEdit
+import qshot.qt.widgets.lineEdit2 as lineEdit2
+from qshot.api.cache import GigaCache
+from qshot.gui.form import form_save # from .
+from qshot.sql.schema import SCHEMA
+
+from . import form_save
+
+_STRFTIME='%Y-%m-%d %H:%M'
+
+class Form(object):
+	_log = loggers.getLogger(__name__+'.Form')
+
+	entity_type = 'Project'
+	uiClass = None
+	_formWidgetClass = None # set at the end of this script, after FormWidget class has been declared
+	_saveClass = form_save.FormSaver
+	_tabRefactor = True
+	_comboColumns = []
+
+	def __init__(self, parent, app, **swallow):
+		self.appx = app
+		self.schema = SCHEMA[self.entity_type]
+		self.current_entity = None # is this used?
+		self._initialValues = None
+		self._columns = {}
+		self.formValues = {}
+
+		self.widget = self._formWidgetClass(parent, self, self.uiClass,
+											self.entity_type, self.schema)
+		self.widget.formChanged.connect(lambda x: self.saveForm(x))
+		self.populateWidgets()
+
+	def loadForm(self, rows, **xx):
+		if not isinstance(rows, (list, tuple)):
+			rows = [rows]
+		if len(rows) == 1:
+			self.widget.populate(rows[0])
+			self.current_entity = rows[0]
+			self.widget.setEnabled(True)
+		else:
+			self.widget._clearFormWidget()
+			self.current_entity = None
+			self.widget.setEnabled(False)
+
+	def clearForm(self):
+		self.loadForm([])
+
+	@qshot.catch_errors
+	def columns(self, refresh=False):
+		if not self._columns or refresh:
+			self.appx.page().pageGrid.COLUMNS
+			self._columns = self.appx.page().pageGrid.COLUMNS
+		return self._columns
+
+	def saveForm(self, values=None):
+		if not self.current_entity:
+			return
+
+		values = values or list(self.widget.values())
+		changed_values=	{}
+		for k, v in values.items():
+			if k not in self.schema:
+				qshot.PRINT('Column %s not in schema (value: %s)' % (k, v))
+				continue
+			if k in ('id', 'ID', '_thumbnail', 'thumbnail', 'code'):
+				continue
+			if self.current_entity[k] != v\
+               and not (self.current_entity[k] in ('', None) and v in ('', None)):
+				changed_values[k] = v
+
+		if changed_values:
+			from qshot import api
+			changed_values.update({
+				'entity_type': self.entity_type,
+				'id': self.current_entity['id']})
+			result = api.batch_update2([changed_values]) # todo: return whole record
+
+			try:
+				import pprint
+				pprint.pprint(result)
+			except  UnicodeEncodeError:
+				pass
+			changed_columns = [x['code'] for x in result['changed']]
+
+			if result['changed']:
+				for column, data in result['changed'][0]['columns'].items():
+					self.current_entity[column] = data['new_value']
+					change_entry = {
+						'column': column,
+						'rows': [self.current_entity],
+						'value': data['new_value'],
+						'highlight': True
+					}
+					self.widget.formSaved2.emit(change_entry)
+				self.loadForm(self.current_entity)
+			self.widget.showPopupMessage('Saved %s' % ', '.join(sorted(changed_columns)))
+
+
+	def show(self):
+		import qshot.qt.darkscheme
+		qshot.qt.darkscheme.applyScheme(self.widget)
+		self.widget.show()
+
+	# A few QWidget type methods, to save ourself some hassle, since certain
+	# other parts of QShot expects this to be a widget class
+	def isVisible(self):
+		return self.widget.isVisible()
+	def width(self):
+		return self.widget.width()
+	def height(self):
+		return self.widget.height()
+	def objectName(self):
+		return self.widget.objectName()
+	@property
+	def content(self):
+		return self.widget
+
+	def populateWidgets(self):
+		for k in self._comboColumns:
+			self.formValues[k] = GigaCache.get_columnvalues(self.entity_type, k)
+
+		# Populate combos with values for corresponding columns in database
+		self.widget.fillCombos(self.formValues)
+
+		if hasattr(self.widget.gui, 'w_tagstr'):
+			# fix this to support multiple tag columns
+			# Should populate only on first focus
+			#self.formValues['tagstr'] = GigaCache.get_columnvalues(self.entity_type, 'tagstr')
+			#completer = qt.QCompleter(self.formValues['tagstr'], self.widget.gui.w_tagstr)
+			#self.widget.gui.w_tagstr.setCompleter(None, self.formValues['tagstr'])
+			#self._setupCompleters()
+
+			# Arguments that are passed to the QCompleter and used by the loader
+			# need to deal w project id and other column names here
+			loaderArgs = {
+				'column': 'tagstr',
+				'entity_type': self.entity_type,
+				'project_id': None}
+			try:
+				self.widget.gui.w_tagstr.setCompleter(loaderArgs=loaderArgs)
+			except:
+				pass
+
+class FormWidget(qg.QFrame):
+	_log = loggers.getLogger(__name__+'.FormWidget')
+
+	formChanged = qc.Signal(dict)
+	formSaved2 = qc.Signal(dict)
+	_titleColumn = 'name'
+
+	def __init__(self, parent, daddy, uiClass, entity_type, schema):
+		qg.QFrame.__init__(self, parent)
+		self.DICT = self.__dict__
+		self.DADDY = daddy
+		isinstance(daddy, Form)
+		self._popupMessageWidget = None
+		self._loadingForm = False
+		self.entity_type = entity_type
+		self.schema = schema
+
+		self.build(uiClass)
+
+		if hasattr(self.gui, 'messageBox'):
+			self.gui.messageBox.hide()
+		for w in self.gui.__dict__.values():
+			if isinstance(w, AutoResizingTextEdit):
+				w.setMaximumHeight(100)
+		if self.entity_type=='Candidate':
+			self.gui.w_comment.setMaximumHeight(200)
+			self.gui.w_main_text.setMaximumHeight(200)
+
+		# All widgets in the ui file that we inted to populate with data are
+		# prefixed with w_
+		self.widgets = dict((name[2:], widget) \
+                            for name, widget in self.gui.__dict__.items() \
+                            if name.startswith('w_'))
+
+		self._connectWidgetsToSave()
+		import qshot.lib.qdebug.widgets as w
+		w.make_debug_hotkeys(self)
+
+	def build(self, uiClass):
+		self.gui = uiClass()
+		self.gui.setupUi(self)
+
+	# --------------------------------------------------------------------------
+	# LOAD FORM
+
+	def populate(self, values):
+		self.current_entity = values
+		self._initialValues = values
+		self._loadingForm = True
+		qc.QTimer.singleShot(1000, lambda: setattr(self, '_loadingForm', False))
+
+		if not values:
+			self._clearFormWidget(self)
+			return
+
+		for name, widget in self.widgets.items():
+			name, value = self._getValue(name, values)
+			self.setWidgetValue(widget, name, value)
+			if isinstance(widget, qg.QLineEdit):
+				widget.setCursorPosition(0)
+
+		if hasattr(self.gui, 'titleLabel'):
+			self.gui.titleLabel.setText(values[self._titleColumn])
+
+		if ('thumbnail' in values
+			and values['thumbnail'] != 'not_extracted'
+			and hasattr(self.gui, 'thumbnailButton')):
+			self.gui.thumbnailButton.setThumbnail(values['thumbnail'])
+
+		self._loadingForm = False
+
+	def clear(self):
+		self._loadingForm = True
+		qc.QTimer.singleShot(1000, lambda: setattr(self, '_loadingForm', False))
+		for name, widget in self.widgets.items():
+			self.setWidgetValue(widget, name, None)
+		if hasattr(self.gui, 'titleLabel'):
+			self.gui.titleLabel.setText('')
+		self._loadingForm = False
+	_clearFormWidget = lambda slf: slf.clear()
+
+	def fillCombos(self, values):
+		self._loadingForm = True
+		qc.QTimer.singleShot(1000, lambda: setattr(self, '_loadingForm', False))
+		for k, columnValues in values.items():
+			widget = getattr(self.gui, 'w_'+k, None)
+			if widget is None:
+				print('fillCombo ERROR: w_'+k)
+			elif isinstance(widget, qg.QComboBox):
+				widget.addItem('')
+				for entry in columnValues:
+					widget.addItem(entry)
+		self._loadingForm = False
+
+	def setWidgetValue(self, widget, name, value):
+		onOffCheckBox = getattr(self, 'cb_'+name, None)
+
+		if value is None:
+			if isinstance(widget, (qg.QLabel,
+								   qg.QLineEdit)):
+				widget.setText('')
+			elif isinstance(widget, qg.QComboBox):
+				if widget.lineEdit():
+					widget.lineEdit().setText('')
+				else:
+					widget.setCurrentIndex(0)
+			elif isinstance(widget, (qg.QSpinBox,
+									 qg.QDateEdit,
+									 qg.QDateTimeEdit,
+									 qg.QDoubleSpinBox)):
+				widget.lineEdit().setText('')
+			elif isinstance(widget, qg.QLineEdit):
+				widget.setText(value)
+			if isinstance(widget, (qg.QDateEdit, qg.QDateTimeEdit)) and onOffCheckBox:
+				onOffCheckBox.setChecked(False)
+			return
+
+		if (isinstance(widget, qg.QTextBrowser)
+			  or (isinstance(widget, qg.QTextEdit) and widget.acceptRichText())):
+			widget.setHtml(value)
+		elif isinstance(widget, qg.QComboBox):
+			if value in (None,'',' ','  ','   '):
+				widget.setCurrentIndex(0)
+			else:
+				if self.schema[name]['type'] in ('Integer', 'TinyInt', 'Float'):
+					value = str(value)
+				qth.setComboValue(widget, value, blockSignals=None, addMissing=True)
+		else:
+			qth.setValue2(widget, value)
+
+		widget._defaultValue = value
+
+	def _getValue(self, name, values):
+		return name, values.get(name)
+
+	# --------------------------------------------------------------------------
+	# SAVE FORM
+
+	def values(self, changed=False, changedDetailed=False):
+		"""
+		Get dict of values in form. Get only changed values if ``changed``,
+		or both new and original value if ``changeDetailed``.
+		"""
+		values = {}
+		changedValues = {}
+		changedValuesDetailed = {}
+		for name, widget in self.widgets.items():
+			#if isinstance(widget, lineEdit2.FunkyLineEdit):
+			#	if not widget.validate(showMessage=True):
+			#		return {}
+			onOffCheckBox = getattr(self.gui, 'cb_'+name, None)
+			if onOffCheckBox:
+				if onOffCheckBox.isChecked():
+					values[name] = qth.getValue(widget)
+			elif (isinstance(widget, qg.QComboBox)
+				  and self.schema[name]['type'] in ('Integer', 'Float')):
+				comboValue = qth.getComboValue(widget)
+				if comboValue:
+					if self.schema[name]['type'] == 'Float':
+						values[name] = float(comboValue)
+					else:
+						values[name] = int(comboValue)
+			elif isinstance(widget, SgTagsEditorWidget):
+				values[name] = c.TAG_SEPARATOR.join(widget.get_value())
+			elif isinstance(widget, TagEditor3):
+				values[name] = c.TAG_SEPARATOR.join(widget.tags())
+			elif hasattr(widget, 'getValue'):
+				values[name] = widget.getValue()
+			else:
+				try:
+					values[name] = qth.getValue(widget)
+				except Exception as err:
+					print('Error on widget w_%s: %s' % (name, repr(err)))
+
+		if not self._initialValues:
+			warnings.warn('_initialValues is None? Has anything been loaded in the form yet?')
+			return
+
+		for k,v in values.items():
+			if k not in self._initialValues:
+				warnings.warn('key not found in _initialValues: %s' % k)
+				continue
+			if v != self._initialValues[k]:
+				if not (self._initialValues[k] is None and v==''):
+					changedValues[k] = v
+					changedValuesDetailed[k] = [self._initialValues[k], v]
+		if changed:
+			return changedValues
+		elif changedDetailed:
+			return changedValuesDetailed
+		else:
+			return values
+	_getFormWidgetValues = lambda slf, *x, **xx: slf.values(*x, **xx)
+
+	def emitChanged(self):
+		if not self._loadingForm:
+			values = self._getFormWidgetValues(changed=True)
+			if values:
+				self.formChanged.emit(values)
+
+	def showPopupMessage(self, text, timeout=2000, force=False):
+		from qshot.qt.gpl.message import PopupMessageWidget
+		if self._popupMessageWidget:
+			self._popupMessageWidget.hide()
+			self._popupMessageWidget.deleteLater()
+		if isinstance(text, (list, tuple)):
+			text = '<br>'.join(text)
+		self._popupMessageWidget = PopupMessageWidget(self)
+		self._popupMessageWidget.showMessage(text, timeout=timeout)
+		pos = self.x()+self.width()-20 - self._popupMessageWidget.width()
+		self._popupMessageWidget.updatePosition(qc.QPoint(pos,0))
+
+	def _connectWidgetsToSave(self):
+		"""Adapted from messy ugly ``ShotDetails`` - trying to clean up this damn mess"""
+		import qshot.gui.form.form_widgets as form_widgets
+		from qshot.gui.widgets.tagEditor import TagEditor3
+		import qshot.qt.widgets.auto_resizing_text_edit as auto_resizing_text_edit
+		from qshot.qt.widgets.lineEdit2 import FunkyLineEdit
+
+		for name, widget in self.widgets.items():
+			if hasattr(widget, 'isReadOnly') and widget.isReadOnly():
+				continue
+			if isinstance(widget, qg.QLabel):
+				continue
+
+			if isinstance(widget, (qg.QPlainTextEdit,
+								   qg.QTextEdit)):
+				#widget.editingFinished.connect(lambda: self.emitChanged())
+				print('FORM SIGNALS NOT IMPLEMENTED: %s' % widget.__class__.__name__)
+				continue
+
+			if isinstance(widget, (form_widgets.FormComboBox,
+		                           qg.QSpinBox,
+		                           qg.QDoubleSpinBox)):
+				# The ComboBox custom widgets emits signals for changes to lineEdit as well.
+				# Use this for all editable combos
+				# do we need editFinished or does it emit currentIndexChanged
+				widget.valueChanged.connect(lambda *x: self.emitChanged())
+
+			elif isinstance(widget, qg.QComboBox):
+				widget.currentIndexChanged[str].connect(lambda *x: self.emitChanged())
+
+			elif isinstance(widget, FunkyLineEdit):
+					widget.funkyTextDone_notTested.connect(lambda: self.emitChanged())
+
+			elif isinstance(widget, qg.QLineEdit):
+				widget.editingFinished.connect(lambda: self.emitChanged())
+
+			elif isinstance(widget, (qg.QDateEdit, qg.QDateTimeEdit)):
+				widget.dateChanged.connect(lambda: self.emitChanged())
+
+			elif isinstance(widget, (form_widgets.FormCompletionTextEdit,
+		                             form_widgets.FormLineEdit)):
+				widget.looseFocus.connect(lambda: self.emitChanged())
+
+			elif isinstance(widget, (qg.QCheckBox)):
+				widget.toggled[bool].connect(lambda *x: self.emitChanged())
+
+			elif isinstance(widget, (TagEditor3)):
+				widget.valueChanged.connect(lambda *x: self.emitChanged())
+
+			elif isinstance(widget, (TagEditor4)):
+				widget.valueChanged.connect(lambda *x: self.emitChanged())
+
+			elif isinstance(widget, auto_resizing_text_edit.AutoResizingTextEdit):
+				widget.looseFocus.connect(lambda *x: self.emitChanged())
+
+			else:
+				qshot.RAISE_HELL("98981 - unsupported widget type: '%s' (%s)" \
+								 % (name, str(widget)))
+
+##def widgetLostFocus(self, widget, value):
+##	"""Called when ``looseFocus`` is emitted by the EditWidgets.
+##	This fires off ``saveForm``."""
+##	key = widget.objectName()[2:]
+##	self._log.debug(key)
+##
+##	if widget._defaultValue in (None, '') and value in (None,''):
+##		return
+##	if widget._defaultValue != value:
+##		self.DADDY.saveForm(widget, value)
+##	elif key == 'sm_prop_anim' and (widget._defaultValue or value):
+##		print('SKIP %s: old/new value: %s/%s' % (key, widget._defaultValue, value))
+
+
+##	if hasattr(self.gui,'title_label'):
+##		if self.multi_selected:
+##			self.gui.title_label.setText('%i Projects selected'%len(rows))
+##		else:
+##			name, year = rows[0]['name'], rows[0]['year']
+##			if year and year not in name:
+##				name = '%s (%s)' % (name, year)
+##			self.gui.title_label.setText(name)
+##
+##	self.gui.f_id.setText(','.join(map(str, [row['id'] for row in rows])))
+
+##def set_widget_value(self, name, widget, rows):
+##	if self.multi_selected:
+##		values = [row[name] for row in rows]
+##		multiple_values = not all([v==values[0] for v in values[1:]])
+##		if multiple_values:
+##			if isinstance(widget, qg.QLineEdit):
+##				widget.setText('multiple values')
+##
+##			elif isinstance(widget, qg.QComboBox):
+##				widget._QCombo_setMultiValue(widget, True)
+##
+##			else:
+##				print('multiple_values', name, widget)
+##		else:
+##			if isinstance(widget, qg.QComboBox):
+##				widget._QCombo_setMultiValue(widget, False)
+##			qth.setValue(widget, rows[0][name])
+##
+##	else:
+
+Form._formWidgetClass = FormWidget
+
+def _demo(formclass):
+	from qshot.qt.style import applyStyle
+	app = qg.QApplication([])
+	widget = formclass(None, None)
+	applyStyle()
+	widget.show()
+	app.exec_()
