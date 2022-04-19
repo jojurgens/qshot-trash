@@ -11,8 +11,8 @@ if __name__ == '__main__':
 	imp.load_module('startup', *imp.find_module('startup', [_x])).startup()
 
 # import order us very important here:
-from qshot.sql.users_projects.department import Department, DepartmentUser, Role
-from qshot.sql.users_projects.user_assoc_keywords import Keyword, UserKeyword
+from qshot.sql.users_projects._work.department import Department, DepartmentUser, Role
+from qshot.sql.users_projects._work.user_assoc_keywords import Keyword, UserKeyword
 from qshot.sql.users_projects.demo import billy, bobby, benny
 
 # Demo1 sets up session with a few project and user records
@@ -36,7 +36,7 @@ bobby_anim_artist     = DepartmentUser(department=anim_dpt,   title='Extra ANima
 print(billy.department_role)
 billy.commit()
 
-i
+
 import qshot.gui.main
 qshot.gui.main.launch(projectname='MyMovie', page='Project')
 

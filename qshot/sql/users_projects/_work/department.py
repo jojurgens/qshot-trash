@@ -18,12 +18,7 @@ from sqlalchemy.ext.associationproxy import association_proxy
 Base = base.DeclarativeBase
 
 
-from . import User
-
-
-##User.keywords = association_proxy('user_keywords', 'keyword')
-
-
+from qshot.sql.users_projects import User
 
 
 
@@ -32,10 +27,10 @@ class Department(base.DeclarativeBase):
     __auto_name__ = False
     __tablename__ = "Departments"
     __mapper_args__ = {"polymorphic_identity": "Department"}
+
     department_id = Column(
         "id",
         Integer,
-        #ForeignKey("Entities.id"),
         primary_key=True
     )
 

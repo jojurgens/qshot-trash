@@ -42,6 +42,6 @@ pr2.users = [bobby, benny]
 Project.commit()
 
 
-if __name__ == '__main__':
-	import qshot.gui.main
-	qshot.gui.main.launch(projectname='MyMovie', page='Project')
+# Run Qshot with the test database we ust created
+import qshot.gui.main
+qshot.gui.main.launch(projectname='MyMovie', page='Project')

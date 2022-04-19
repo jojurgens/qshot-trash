@@ -18,7 +18,7 @@ from sqlalchemy.ext.associationproxy import association_proxy
 Base = base.DeclarativeBase
 
 
-from . import User
+from qshot.sql.users_projects import User
 
 User.keywords = association_proxy('user_keywords', 'keyword')
 
