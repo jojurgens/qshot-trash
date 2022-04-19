@@ -441,8 +441,7 @@ def _merge_taskwork_data(t, task_timelogs):
 	return values
 
 def _merge_qore_triptex_hours(t, task_timelogs):
-	"""Custom solution osed by export_tasks.py"""
-	total_bid = t['bid_days'] or 0 + (t['days_adjust'] or 0)
+	total_bid = (t['bid_days'] or 0) + (t['days_adjust'] or 0)
 
 	# old tripletex `worked` is given in days FOR FUCKS SAKE
 	worked1_days = (t[c.TASK_OLDWORKED] or 0)
