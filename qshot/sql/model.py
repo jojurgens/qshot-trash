@@ -2321,11 +2321,12 @@ class CustomColumn(Base, DeclarativeBase, _b.ProjectLink_mixin):
 
 sqh.setup_one_to_many(ColumnSchema, CustomColumn, one_attr='schema')
 
-_HAS_CUSTOM_COLUMNS = ['Asset', 'Sequence', 'Shot', 'Version', 'Take']
+_HAS_CUSTOM_COLUMNS = ['Project', 'Asset', 'Sequence', 'Shot', 'Version', 'Take']
 def _setup_custom_columns():
 	for typ in _HAS_CUSTOM_COLUMNS:
-		table = globals()[typ]
-		sqh.setup_one_to_many(table, CustomColumn)
+		if typ != 'Project':
+			table = globals()[typ]
+			sqh.setup_one_to_many(table, CustomColumn)
 _setup_custom_columns()
 
 # *****************************************************************************

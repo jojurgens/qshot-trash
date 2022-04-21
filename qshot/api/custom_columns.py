@@ -3,7 +3,6 @@ from __future__ import print_function
 __all__ = ['ColumnSchemaError', 'ColumnSchemaCache',
            'get_schema', 'fetch_custom_columns']
 
-# 38601 36832 36830 36828
 import time
 from fnmatch import fnmatch
 
@@ -30,17 +29,27 @@ class ColumnSchemaCache(object):
 	@classmethod
 	def get(self, link_type, project, column_name='', refresh=False, return_dict=False):
 		from . import cache, db
-		if not isinstance(project, cache.CachedEntity):
-			project = cache.ProjectCache.get(project)
-		key = (project.code, link_type)
+		if link_type=='Project':
+			key = 'Project'
+		else:
+			if project and not isinstance(project, cache.CachedEntity):
+				project = cache.ProjectCache.get(project)
+				key = (project.code, link_type)
+
 		if refresh or key not in self._schemas:
-			querystr = ("SELECT * FROM ColumnSchema"
-				        " WHERE link_type='%s'"
-				        " AND project_id=%i AND retired=0") % (link_type, project.id)
+			if link_type == 'Project':
+				querystr = ("SELECT * FROM ColumnSchema"
+				            " WHERE link_type='%s' AND retired=0") % link_type
+			else:
+				querystr = ("SELECT * FROM ColumnSchema"
+				            " WHERE link_type='%s'"
+				            " AND project_id=%i AND retired=0") % (link_type, project['id'])
 			schemas = db.execute_query(querystr)
+
 			for sch in schemas:
 				# Add some extra data to each schema record
-				sch['project'] = project
+				if link_type != 'Project':
+					sch['project'] = project
 				sch['entity_type'] = 'ColumnSchema'
 				# Cast `default_value` to correct type (always stored as string in db)
 				if sch['datatype'] in ('date', 'datetime'):
@@ -60,8 +69,8 @@ class ColumnSchemaCache(object):
 				if entry['code'] in schema_dict:
 					raise RuntimeError('duplicate schema key: %s' % entry['code'])
 				schema_dict[entry['code']] = entry
-
-			self._schemas_by_project[project.code] = schema_dict
+			if link_type!='Project':
+				self._schemas_by_project[project.code] = schema_dict
 			self._schemas_by_code.update(schema_dict)
 
 		if column_name and return_dict:
@@ -88,16 +97,13 @@ def get_schema(project, link_type, code, datatype='', label='',
 
 	project = cache.ProjectCache.get(project) # sometimes redundant when passing project record
 
-	code = get_column_name(link_type, project, code)
+	code = get_column_name(link_type, project.code, code)
 
 	schema = ColumnSchemaCache.get(link_type, project, code, return_dict=False)
 	if not schema:
 		# Try once more, but refresh cache first - in case schema has just been created
 		schema = ColumnSchemaCache.get(link_type, project, code,
 		                               refresh=True, return_dict=False)
-	#schema = schema_cache.get(code)
-	#schema = ColumnSchema.find(ColumnSchema.code==code, precommit=False)
-
 	#if len(schema) > 1:
 	#	raise qshot.exc.FindOneError('Found more than one ColumnSchema named '+code)
 	if schema and sqla_record:
@@ -107,14 +113,10 @@ def get_schema(project, link_type, code, datatype='', label='',
 			raise qshot.exc.ArgumentError('datatype not specified')
 		if not create_missing:
 			raise ColumnSchemaError("No ColumnSchema named '%s' exists" % code)
-		if not fnmatch(code, '%s/%s/*' % (project.code, link_type)):
-			if '/' in code or project.code.lower() in code or link_type in code:
-				raise ColumnSchemaError('Incorrect ColumnSchema name')
-			code = '%s/%s/%s' % (project.code.lower(), link_type, code.lower())
 
-
+		# FixMe: Extract column creation to separate function.
+		# Having it here is ridiculous
 		args.update({
-		    'project':        resolve_one('Project', project),
 		    'link_type':      link_type,
 		    'code':           code,
 		    'name':           label or code.split('/')[-1],
@@ -123,6 +125,9 @@ def get_schema(project, link_type, code, datatype='', label='',
 		    'gui_visible':    gui_visible,
 		    'default_visible':default_visible,
 		})
+		if link_type != 'Project':
+			args['project'] = resolve_one('Project', project)
+
 		unknown_columns = []
 		for col in args.keys():
 			if col not in ColumnSchema.columns():
@@ -140,6 +145,8 @@ def get_schema(project, link_type, code, datatype='', label='',
 	return schema
 
 def get_column_name(link_type, projectname, code):
+	if link_type=='Project':
+		return 'Project/%s' % (code.lower())
 	if not isinstance(projectname, basestring):
 		projectname = projectname['code']
 	if not fnmatch(code, '%s/%s/*' % (projectname, link_type)):
@@ -180,8 +187,8 @@ def set_value(entity, schema, value, add_to_session=True, commit=COMMIT, resolve
 			schema = resolve_one('ColumnSchema', schema)
 		args = {
 		    'schema': schema,
-		    'project': entity.project,
-		    'value': None,
+		    'project': getattr(entity, 'project', None),
+		    'value': None, # value is set further down in this method
 		    entity.entity_type.lower(): entity
 		}
 		custcol = CustomColumn(**args)
@@ -193,6 +200,7 @@ def set_value(entity, schema, value, add_to_session=True, commit=COMMIT, resolve
 		if value is not None:
 			assert isinstance(value, (int, long, float)), TypeError('Expected int, long, float')
 		custcol.number_value = value
+		custcol.value = str(value)
 	elif schema.datatype in ('date', 'datetime'):
 		if value:
 			custcol.value = value.strftime('%Y-%m-%d' if schema.datatype=='date'
@@ -204,16 +212,18 @@ def set_value(entity, schema, value, add_to_session=True, commit=COMMIT, resolve
 	if commit:
 		custcol.commit()
 	return custcol
-##def _add_extra_columns(datatype, value):
-##	if datatype in ('float', 'int')
 
 def fetch(entitylist, inject=True):
 	from .find import _fnd
 	enttype = entitylist[0]['entity_type']
-
-	# This fails if entitylist contains shots from different projects,
-	# but that's very rare, so don't care
-	schemas = ColumnSchemaCache.get(enttype, entitylist[0]['project_id'])
+	if enttype=='Project':
+		# Most tables have custom columns on a per-project page, but the Project
+		# type obvisouly doesnt
+		schemas = ColumnSchemaCache.get('Project', None)
+	else:
+		# This fails if entitylist contains shots from different projects,
+		# but that's very rare, so don't care
+		schemas = ColumnSchemaCache.get(enttype, entitylist[0]['project_id'])
 
 	tm = time.time()
 	pk = enttype.lower()+'_id'
@@ -256,7 +266,9 @@ def fetch(entitylist, inject=True):
 		errors = sorted(set(errors))
 		msg = ('No ColumnSchema exists for propert%s %s'
 		       % ('y' if len(errors)==1 else 'ies', ', '.join(errors)))
-		qshot.RAISE_HELL(msg, 'critical')
+		# Most likely error is schema has been deleted. Need to clean that up,
+		# but just live with it for now
+		## qshot.RAISE_HELL(msg, 'critical')
 		qshot.report_message(msg, 'critical')
 
 	asset_ids = []

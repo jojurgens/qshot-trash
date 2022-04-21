@@ -137,31 +137,6 @@
            <property name="enabled">
             <bool>true</bool>
            </property>
-           <item>
-            <property name="text">
-             <string/>
-            </property>
-           </item>
-           <item>
-            <property name="text">
-             <string>Asset</string>
-            </property>
-           </item>
-           <item>
-            <property name="text">
-             <string>Sequence</string>
-            </property>
-           </item>
-           <item>
-            <property name="text">
-             <string>Shot</string>
-            </property>
-           </item>
-           <item>
-            <property name="text">
-             <string>Version</string>
-            </property>
-           </item>
           </widget>
          </item>
          <item row="6" column="1">

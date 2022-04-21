@@ -335,6 +335,10 @@ class CreateColumnSchema(CreateEntity):
 		    lambda *x: setattr(self.gui.f_code, 'EDITED', True))
 		self.gui.f_code.EDITED = False
 
+		self.gui.f_link_type.addItem('')
+		for typ in qshot.sql.model._HAS_CUSTOM_COLUMNS:
+			self.gui.f_link_type.addItem(typ)
+
 		self.gui.f_project.setProject(self.project)
 		qth.setValue(self.gui.f_link_type,
 		             self._entityData.get('link_type', 'Shot'))
@@ -346,6 +350,7 @@ class CreateColumnSchema(CreateEntity):
 	def _setupSignals(self):
 		super(CreateColumnSchema, self)._setupSignals()
 		self.gui.f_datatype.currentIndexChanged.connect(self.refreshGui)
+		self.gui.f_link_type.currentIndexChanged.connect(self.refreshGui)
 		self.gui.editListValuesButton.clicked.connect(self._showListEditor)
 
 	def refreshGui(self):
@@ -355,8 +360,10 @@ class CreateColumnSchema(CreateEntity):
 			widget = getattr(self.gui, 'default_'+dt)
 			label.setVisible(dt==dataType)
 			widget.setVisible(dt==dataType)
+
 		self.gui.editListValuesButton.setVisible(dataType=='list')
 		self.gui.default_list.setVisible(dataType=='list')
+		self.gui.f_project.setEnabled(self.gui.f_link_type.currentText()!='Project')
 
 	def _nameEdited(self, text):
 		code = h.str_safe(text).lower()
@@ -388,6 +395,8 @@ class CreateColumnSchema(CreateEntity):
 
 	def getValues(self):
 		values = super(CreateColumnSchema, self).getValues()
+		if values['link_type']=='Project':
+			assert 'Project' not in values
 		values['datatype'] = self.dataType()
 		for typ in ('str', 'int', 'float', 'bool', 'list'):
 			if self.dataType()==typ:
@@ -400,10 +409,9 @@ class CreateColumnSchema(CreateEntity):
 		import qshot.api.custom_columns as custcol
 		values = self._beforeSave()
 		project = api.resolve_one('Project', values['project'])
-		code = custcol.get_column_name(values['link_type'], project, values['code'])
 
 		entity = custcol.ColumnSchemaCache.get(values['link_type'], project,
-		                                       column_name=code, refresh=True)
+		                                       column_name=values['code'], refresh=True)
 		if entity:
 			QtGui.QMessageBox.warning(self, 'Column Exists',
 			                          "A column named '%s' already exists on this project" % code,

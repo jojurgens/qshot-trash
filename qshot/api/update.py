@@ -429,7 +429,9 @@ def _set_record_value(record, column, value, validate=True, placeholder_hack=Fal
 		# ToDo: Optionally pass CustomColumn info rather than always having to get it here
 		from qshot.api import ColumnSchemaCache
 		qshot.constants.CUSTOM_COLUMNS
-		schema = ColumnSchemaCache.get(record.entity_type, record.project, column)
+		schema = ColumnSchemaCache.get(record.entity_type,
+		                               getattr(record, 'project', None),
+		                               column)
 		if schema:
 			# Set CustomColumn value ------------------------------------------
 			# This will either create a new CustomColumn record, or update the existing one
