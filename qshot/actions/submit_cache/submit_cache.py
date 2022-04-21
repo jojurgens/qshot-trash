@@ -1,3 +1,4 @@
+from __future__ import print_function, absolute_import
 import os, sys
 
 try:
@@ -9,24 +10,36 @@ except ImportError:
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 	del x, imp
 	import qshot
-from qshot import helpers as h
+
+from qshot import Path, helpers as h
 from qshot.qt import QtGui, QtCore
 import qshot.qt.qthelpers as qth
 
-_RUN_IN_SUBPROCESS = False
-FLAGS = ('cache', 'assetsim', 'runup', 'groom', 'assets')
+try:
+	from . import submit_cache_dialog_ui as ui
+except ValueError:
+	# Fuck Python 3
+	sys.path.insert(0, '../')
+	from submit_cache import submit_cache_dialog_ui as ui
+	sys.path.pop(0)
 
-QCACHE_VERSONS = ('1.8.1', '1.8.2', '1.8.3', 'dev')
-QCACHE_DEFAULT_VERSION = '1.8.2'
+_RUN_IN_SUBPROCESS = False
+FLAGS = ('cache', 'assetsim', 'runup', 'groom', 'assets',
+		 'stichGroom', 'stichAssetsim')
+
+#-sg,   --stichGroom, Submit groom stich job
+#-sa,   --stichAssetsim, Submit assetsim stich job
+
+QCACHE_DEFAULT_VERSION = '1.8.5' # I think this is overriden by studio.env setting
 
 class Dialog(QtGui.QDialog):
 	_checkBoxState = {'cache': True}
 	_qcacheVersion = QCACHE_DEFAULT_VERSION
 
-	def __init__(self, parent, projectname, shitBalls, env, qcache_config):
+	def __init__(self, parent, projectname, mayaScenes, env, qcache_config):
 		super(Dialog, self).__init__(parent)
 		self.setWindowTitle('Submit your Shit')
-		self._shitBalls = shitBalls
+		self._mayaScenes = mayaScenes
 		self._projectname = projectname
 		self._env = env
 
@@ -36,7 +49,6 @@ class Dialog(QtGui.QDialog):
 		if qcacheDefault not in qcacheVersions:
 			qcacheVersions.append(qcacheDefault)
 
-		import qshot.ui.submit_cache_dialog_ui as ui
 		self.ui = ui.Ui_Dialog()
 		self.ui.setupUi(self)
 		self.ui.buttonBox.accepted.connect(self.accept)
@@ -85,9 +97,9 @@ class Dialog(QtGui.QDialog):
 		import qshot.actions.bloody_mess as bloody
 		reload(bloody)
 
-		commands = bloody._submit_cache__build_command(self._projectname, self._shitBalls,
-								  options, self._env, self.ui.w_qcache_version.currentText(),
-								  FLAGS, QCACHE_DEFAULT_VERSION)
+		commands = build_commands(self._projectname, self._mayaScenes,
+								  options, self._env,
+								  self.ui.w_qcache_version.currentText())
 		self.ui.scenePath.setPlainText('\n\n'.join(commands))
 		return commands
 
@@ -124,22 +136,22 @@ def submit_cache(entities, options=None, widget=None, show_dialog=True):
 	ppaths = prp.ProjectPaths(projectname, entities[0]['seqname'])
 	animpath = ppaths.get('animdir')
 
-	shitBalls = {}
+	maya_scenes = {}
 	for shot in entities:
-		scenePath = animpath / shot['scenename']
+		scenePath = Path(animpath, shot['scenename'])
 		if not scenePath[-2:].lower() in ('ma', 'mb'):
 			scenePath += '.ma'
 		if not scenePath.exists():
 			fuck, boing = scenePath.splitext()
 			scenePath = fuck+'_anim'+boing
-		shitBalls.setdefault(scenePath, [])
-		shitBalls[scenePath].append(shot)
+		maya_scenes.setdefault(scenePath, [])
+		maya_scenes[scenePath].append(shot)
 
 	if not show_dialog:
-		commands = getCommand(entities[0]['projectname'], shitBalls, options, env)
+		commands = getCommand(entities[0]['projectname'], maya_scenes, options, env)
 		return _do_submit(commands)
 	else:
-		dialog = Dialog(widget, entities[0]['projectname'], shitBalls, env, QCACHE)
+		dialog = Dialog(widget, entities[0]['projectname'], maya_scenes, env, QCACHE)
 		if dialog.exec_():
 			commands = dialog.getCommand()
 			output = _do_submit(commands)
@@ -150,18 +162,17 @@ def submit_cache(entities, options=None, widget=None, show_dialog=True):
 				textDialog.exec_()
 	qshot.core.support.Environment.restore()
 
-"""
-def getCommand(projectname, shitBalls, options, env, qcache_version):
+
+def build_commands(projectname, maya_scenes, options, env, qcache_version):
 	flags = [x for x in FLAGS if options.get(x) and x!='assets']
 	argstring = '--' + (' --'.join(flags)) if flags else ''
 
 	commands = []
-	for scenePath, shots in sorted(shitBalls.items()):
+	for scenePath, shots in sorted(maya_scenes.items()):
 		env = env.copy()
 		env['QCACHE_VERSION'] = qcache_version or QCACHE_DEFAULT_VERSION
 		submitscript = (r'{MAIN_SCRIPTDIR}\qcache\qcache-{QCACHE_VERSION}'
 						r'\qcache\submit\submit_cache_to_qube.py').format(**env)
-		#submitscript = "S:\pipeline\qscripts\qcache\qcache_1.6.2\scripts\submit_cache.py"
 
 		if not os.path.exists(submitscript):
 			return ["QCache %s could not be found. Please select another version" % qcache_version]
@@ -186,7 +197,6 @@ def getCommand(projectname, shitBalls, options, env, qcache_version):
 			cmd += ' --bootstrap'
 		commands.append(str(cmd))
 	return commands
-"""
 
 def _do_submit(commands):
 	output = []
