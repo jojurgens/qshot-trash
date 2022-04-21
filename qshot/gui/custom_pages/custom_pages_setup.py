@@ -17,15 +17,15 @@ class CustomPagesMenu(QtGui.QMenu):
 
 		self._header = header
 
-		qth.makeAction(self, 'KMB Light Setup/HDRI',
-	                   lambda: self._setPageHack('SmLightSetup', None))
-
 		qth.makeAction(self, 'Custom Columns',
 	                   lambda: self._setPageHack('ColumnSchema', None))
 
 		qth.makeAction(self, 'Computers',
 	                   lambda: self._setPageHack('Computer', None))
 		self.addSeparator()
+
+		qth.makeAction(self, 'KMB Light Setup/HDRI',
+	                   lambda: self._setPageHack('SmLightSetup', None))
 
 		qth.makeAction(self, 'Qvisten Assets',
 				       lambda: self._setPageHack('Asset',

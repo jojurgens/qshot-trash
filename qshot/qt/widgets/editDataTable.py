@@ -15,26 +15,19 @@ __version__ = '0.0.2'
 #
 #*******************************************************************
 class _DragTableMimeData(QtCore.QMimeData):
-
-	#_debug = loggers.getLogger(__name__+'._DragTableMimeData').debug
 	MIME_TYPE = '{e336d7ec-309f-11dc-a5f6-d5c266d865d5}'
 
 	def __init__(self, data):
-		#self._debug('')
 		QtCore.QMimeData.__init__(self)
-
 		self._data = data
 
 	def formats(self):
-		#self._debug('')
 		return [self.MIME_TYPE]
 
 	def hasFormat(self, mimeType):
-		#self._debug('')
 		return mimeType == self.MIME_TYPE
 
 	def data(self, mimeType):
-		#self._debug('')
 		if mimeType == self.MIME_TYPE:
 			return self._data
 
@@ -56,14 +49,14 @@ class _RowDragTable(QtGui.QTableWidget):
 	"Del" = deletes the current row
 	"""
 	rowMoved = QtCore.Signal(int, int)
-	_debug = loggers.getLogger(__name__+'._RowDragTable').debug
+	_log = loggers.getLogger(__name__+'._RowDragTable')
 
 	def __init__(self, parent, canDelete=True):
 		"""
 		@param parent: parent widget
 		@param canDelete: if True the user may hit "Del" to remove the current row
 		"""
-		self._debug('')
+		self._log.debug('')
 		QtGui.QTableWidget.__init__(self, parent)
 		self.setSelectionBehavior(self.SelectRows)	# required
 		self.setSelectionMode(self.SingleSelection)	# required
@@ -90,7 +83,7 @@ class _RowDragTable(QtGui.QTableWidget):
 			event.ignore()
 
 	def dropEvent(self, event):
-		self._debug('')
+		self._log.debug('')
 		if event.mimeData().hasFormat(_DragTableMimeData.MIME_TYPE):
 			indexFrom = event.mimeData().data(_DragTableMimeData.MIME_TYPE)
 
@@ -113,7 +106,6 @@ class _RowDragTable(QtGui.QTableWidget):
 
 				for i in range(self.rowCount()):
 					self.setRowHeight(i, 20)
-
 
 	def keyPressEvent(self, event):
 		# ??? someone seems to process key down events, intercept here ....
@@ -173,27 +165,27 @@ class _RowDragTable(QtGui.QTableWidget):
 	## methods
 	###################################################
 	def deleteCurrentRow(self):
-		self._debug('')
+		self._log.debug('')
 		index = self.currentRow()
 		if index > -1:
 			self.removeRow(index)
 		return index
 
 	def swapItem(self, rowFrom, colFrom, rowTo, colTo):
-		self._debug('')
+		self._log.debug('')
 		itemFrom = self.takeItem(rowFrom, colFrom)
 		itemTo = self.takeItem(rowTo, colTo)
 		self.setItem(rowTo, colTo, itemFrom)
 		self.setItem(rowFrom, colFrom, itemTo)
 
 	def swapRow(self, rowFrom, rowTo):
-		self._debug('')
+		self._log.debug('')
 		for i in range(self.columnCount() ):
 			self.swapItem(rowFrom, i, rowTo, i)
 		self.rowMoved.emit(rowFrom, rowTo)
 
 	def moveCurrentRowDown(self):
-		self._debug('')
+		self._log.debug('')
 		index = self.currentRow()
 		if index > -1:
 			count = self.rowCount()
@@ -202,14 +194,14 @@ class _RowDragTable(QtGui.QTableWidget):
 				self.selectRow(index +1)
 
 	def moveCurrentRowUp(self):
-		self._debug('')
+		self._log.debug('')
 		index = self.currentRow()
 		if index > 0:
 			self.swapRow(index, index -1)
 			self.selectRow(index -1)
 
 	def onTextChanged(self, row, col):
-		self._debug('')
+		self._log.debug('')
 		count = self.rowCount()
 		#if row
 		if row == count-1:
@@ -219,7 +211,6 @@ class _RowDragTable(QtGui.QTableWidget):
 			self.setItem(count, 0, emptyItem)
 			self.setRowHeight(count, 20)
 			self.blockSignals(False)
-
 
 
 class DataTableDialog(QtGui.QDialog):
@@ -242,27 +233,27 @@ class DataTableWidget(QtGui.QWidget):
 	finished = QtCore.Signal(object)
 	dataChangedStr  = QtCore.Signal(unicode)
 	dataChangedList = QtCore.Signal(list)
-	_debug = loggers.getLogger(__name__+'.DataTableWidget').debug
+	_log = loggers.getLogger(__name__+'.DataTableWidget')
 
 	def __init__(self, parent, data=None):
 		super(DataTableWidget, self).__init__(parent)
-		self._debug('')
+		self._log.debug('')
 		self.build()
 		self.load(data)
 		self.setWindowTitle('Edit data')
 
 	def load(self, data):
-		self._debug('')
+		self._log.debug('')
 		self.textArea.setPlainText(','.join(data))
 		self.fillTable(data)
 
 	def clear(self):
-		self._debug('')
+		self._log.debug('')
 		self.textArea.setPlainText('')
 		self.table.clear()
 
 	def build(self):
-		self._debug('')
+		self._log.debug('')
 		t = self.table = _RowDragTable(self)
 		t.horizontalHeader().hide()
 		t.setColumnCount(1)
@@ -301,7 +292,7 @@ class DataTableWidget(QtGui.QWidget):
 		self.setLayout(self.mainLayout)
 
 	def fillTable(self, data, addFirstDefault=True):
-		self._debug('')
+		self._log.debug('')
 		t = self.table
 		t.blockSignals(True)
 		t.clear()
@@ -325,7 +316,7 @@ class DataTableWidget(QtGui.QWidget):
 		t.blockSignals(False)
 
 	def insertRow(self, *x):
-		self._debug('')
+		self._log.debug('')
 		indexes = self.table.selectedIndexes()
 		if indexes:
 			currentRow = self.table.selectedIndexes()[0].row()
@@ -336,7 +327,7 @@ class DataTableWidget(QtGui.QWidget):
 		self.table.selectRow(currentRow)
 
 	def getData(self, *x):
-		self._debug('')
+		self._log.debug('')
 		data = []
 		for i in range(self.table.rowCount()-1):
 			item = self.table.item(i, 0)
@@ -345,11 +336,11 @@ class DataTableWidget(QtGui.QWidget):
 		return data
 
 	def getValue(self, *x): # unclear, improve this
-		self._debug('')
+		self._log.debug('')
 		return u','.join(self.getData())
 
 	def onTextChanged(self):
-		self._debug('')
+		self._log.debug('')
 		text = self.textArea.toPlainText()
 		data = text.split(u',')
 		self.fillTable(data)
@@ -357,7 +348,7 @@ class DataTableWidget(QtGui.QWidget):
 		self.dataChangedList.emit(data)
 
 	def encodeText(self):
-		self._debug('')
+		self._log.debug('')
 		data = []
 		for i in range(self.table.rowCount()-1):
 			item = self.table.item(i, 0)
@@ -366,7 +357,7 @@ class DataTableWidget(QtGui.QWidget):
 		self.textArea.setPlainText(','.join(data))
 
 	def onOkay(self):
-		self._debug('')
+		self._log.debug('')
 		self.finished.emit(self.getData())
 		#self.close()
 

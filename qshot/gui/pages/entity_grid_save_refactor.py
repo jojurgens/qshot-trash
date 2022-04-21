@@ -225,7 +225,6 @@ def PAGE_command_delegator(self, what, args):
 
 	elif what=='save_multiple':
 		if self.page_type=='Shot':
-			qshot.RAISE_HELL('_uglyOldMultiSaveShots')
 			_uglyOldMultiSaveShots(self, **args)
 		else:
 			data = []
@@ -260,7 +259,7 @@ def PAGE_command_delegator(self, what, args):
 
 def _uglyOldMultiSaveShots(self, colname, ids, value):
 	# Worthless shit code, gonna refactor
-	LOG('')
+	LOG.debug('_uglyOldMultiSaveShots')
 	data = []
 	for id in ids:
 		data.append({'entity_type': 'Shot', 'id': id})

@@ -3,6 +3,8 @@ from qshot import api
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.qt.spyder.icon_manager as ima
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
 
 class ValueWidgetBase(QtCore.QObject):
 	dataFormat = 'entity' # data is list o entity dicts
@@ -22,6 +24,7 @@ class ValueWidgetBase(QtCore.QObject):
 		return all_values
 
 	def emitSave(self, value):
+		LOG.debug(self.__class__.__name__ + '.emitSave()')
 		args = {
 			'colname': self._columnName,
 			'ids': [e['id'] for e in self._entities],
@@ -60,7 +63,9 @@ class CellValueMenu(QtGui.QMenu, ValueWidgetBase):
 		* ``saveKey``: if data is list or dict, which list index/dict key to use when saving
 		"""
 		QtGui.QMenu.__init__(self, view)
+		LOG.debug(self.__class__.__name__)
 		if qshot.DEBUGMODE: self.DICT = self.__dict__
+
 		selected = view.getSelected()
 		self._entities = [x.sourcedata for x in selected]
 		self._columnName = columnName or selected[0].kolumnConfig.code
@@ -93,6 +98,7 @@ class AddValueDialog(QtGui.QDialog):
 
 	def __init__(self, parent):
 		super(AddValueDialog, self).__init__(parent)
+		LOG.debug(self.__class__.__name__)
 		layout = QtGui.QVBoxLayout(self)
 		self.setLayout(layout)
 		self.inputField = QtGui.QLineEdit()
@@ -105,6 +111,7 @@ class AddValueDialog(QtGui.QDialog):
 		layout.addWidget(self.butt)
 
 	def save(self, *x):
+		LOG.debug(self.__class__.__name__ + '.save()')
 		import qshot.qt.qthelpers as qth
 		self.addedValue.emit(qth.getValue(self.inputField))
 		self.close()
@@ -119,6 +126,7 @@ class CustomListMenu(QtGui.QMenu):
 
 	def __init__(self, parent, columnConfig, entities, **kwargs):
 		super(CustomListMenu, self).__init__(parent)
+		LOG.debug(self.__class__.__name__)
 		if qshot.DEBUGMODE: self.DICT = self.__dict__
 		self._columnConfig = columnConfig
 		self._entities = entities

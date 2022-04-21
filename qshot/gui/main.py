@@ -470,13 +470,6 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 				else:
 					self.hotkeyPressed('esc')
 
-		##def clear_grid_selection():
-		##	qshot.RAISE_HELL('clear_grid_selection')
-		##	self._log.debug('')
-		##	page = self.pageManager.currentPage()
-		##	if hasattr(page, 'pageGrid'):
-		##		page.pageGrid._qg_clearSelection(True)
-
 		def setup(self):
 			window = self.window
 			self._hotkeyActions = [
