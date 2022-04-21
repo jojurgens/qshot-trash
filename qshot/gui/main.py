@@ -39,7 +39,7 @@ edit_in_photoshop
 
 Hit by the bus info:
 
-Older Qshot verso
+Older Qshot versions
 Qshot 2.7.9
    Comtains a lot of stop motion functionality used at Grini that was never
    ported to Qshot 3. This was still needed during Kardemomme shoot, but will

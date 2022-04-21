@@ -10,7 +10,7 @@ else:
 
 
 
-__version__ = '3.7.0-beta5'
+__version__ = '3.7.0-beta6'
 
 if 'maya' in __file__:
 	# alpha deploy system
@@ -27,7 +27,7 @@ __doc_version__ = '3.6.3'
 
 __author__ = 'Jo Jurgens'
 __email__ = 'jo@qvisten.no'
-__copyright__ = 'Jo Jurgens 2012-21'
+__copyright__ = 'Jo Jurgens 2012-22'
 __started__ = None
 
 # =============================================================================
