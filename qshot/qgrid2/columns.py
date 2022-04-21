@@ -23,6 +23,7 @@ __all__ = ['ColumnConfig', 'ColumnConfig2',  'ColumnConfig3',
 
 import warnings
 import qshot
+from qshot import constants as const
 from qshot.qt import QtGui, QtCore, Qt
 from qshot import sdict
 import qshot.lib.helpers as h
@@ -54,8 +55,8 @@ class ColumnConfig(object):
 		default_widths = self.args.get('defaultColumnWidths')
 		width_overrides = None
 
-		if getattr(self, 'gridConfig', {}).get('custom_columns'):
-			self._addCustomColumns(self.gridConfig['custom_columns'])
+		if getattr(self, 'gridConfig', {}).get(const.CUSTOM_COLUMNS_GRIDCONFIG):
+			self._addCustomColumns(self.gridConfig[const.CUSTOM_COLUMNS_GRIDCONFIG])
 
 		for entry in self._columns_config:
 			# Column config can be a tuple or a full ColumnConfig instance.
@@ -104,32 +105,32 @@ class ColumnConfig(object):
 			self.applyOverrides(entry)
 			self.columns.append(entry)
 
-		if auditing and 'created_by_str' not in [c['code'] for c in self.columns]:
+		if auditing and 'created_by_str' not in [col['code'] for col in self.columns]:
 			self._add_auditing_columns(None, default_widths, width_overrides)
 
 		for col in self.columns:
 			if col.get('private'):
 				col['hidden'] = True
 
-		check_dupes = dict((c['code'],[]) for c in self.columns)
-		for c in self.columns:
-			check_dupes[c['code']].append(c)
-		for c in check_dupes.values():
-			if len(c)>1:
-				msg = 'Duplicate entries for column %s' % c[0]['code']
+		check_dupes = dict((col['code'],[]) for col in self.columns)
+		for col in self.columns:
+			check_dupes[col['code']].append(col)
+		for col in check_dupes.values():
+			if len(col)>1:
+				msg = 'Duplicate entries for column %s' % col[0]['code']
 				print(msg)
 				qshot.RAISE_HELL(msg)
 
-		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
+		self.columns_by_name = dict([(col['name'], col) for col in self.columns])
 		self.setColumnColors()
 		self.setHeaderToolTips()
 
 	def _addCustomColumns(self, columns, insertIndex=None):
-		assert qshot.constants.CUSTOM_COLUMNS # ide helper
+		assert const.CUSTOM_COLUMNS # ide helper
 		if not insertIndex:
 			if getattr(self, '_insertCustomColumnsAfter', ''):
 				for i, x in enumerate(self._columns_config):
-					code = x[0] if isinstance(x, (list, tuple)) else x.code
+					code = x[0] if isinstance(x, (list, tuple)) else x['code']
 					if code==self._insertCustomColumnsAfter:
 						insertIndex = i+1
 						break
@@ -140,13 +141,7 @@ class ColumnConfig(object):
 			if col['datatype']=='list':
 				from qshot.gui.widgets.value_widgets import CustomListMenu
 				col['cellContextMenu'] = CustomListMenu
-				#col['cellContextMenuArgs'] = {
-				#	'dataFormat': 'str',
-				#	'separator': ',',
-				#	'columnSchema': piss,
-				#	}
 				col['showMenuOnDoubleClick'] = True
-				col['cellContextMenuArgs']['PissPUNK'] = 456
 
 			if col['datatype']=='assetlist':
 				import qshot.gui.widgets.tagEditor as tagEditor

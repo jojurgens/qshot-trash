@@ -75,6 +75,8 @@ class Controller(QtCore.QObject):
 	             sort2016 = None,
 	             defaultSorting = None,
 
+				 showCustomColumns = False,
+
 	             instaLoadThumbnails   = False,
 		         alternatingRowColors = _qgrid_config.delegate_defaults['alternatingRowColors'],
 		         highlightSelectedRow = _qgrid_config.delegate_defaults['highlightSelectedRow'],
@@ -98,7 +100,6 @@ class Controller(QtCore.QObject):
 	             dark = True,
 	             focusShit = True,
 		         thumbnailRatio = 1,
-	             addCustomColumns = False,
 	             htmlHeaders = False,
 
 		         lazy = False,
@@ -164,7 +165,7 @@ class Controller(QtCore.QObject):
 
 		    'config_page':config_page,
 		    'focusShit':  focusShit,
-		    'addCustomColumns': addCustomColumns,
+		    c.CUSTOM_COLUMS_ENABLED: showCustomColumns,
 
 			'delegates':  {
 		        'instaLoadThumbnails': instaLoadThumbnails,

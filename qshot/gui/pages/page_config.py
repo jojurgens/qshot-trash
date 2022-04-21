@@ -175,9 +175,13 @@ class PageConfig(qshot.sdict):
 		# properly
 
 		assert c.CUSTOM_COLUMNS # ide helper
-		self.gridConfig['custom_columns'] = []
-		if self.project['code']!='NO_PROJECT':
+		self.gridConfig[c.CUSTOM_COLUMS_ENABLED] \
+		    = self.page_type in qshot.sql.model._HAS_CUSTOM_COLUMNS
+
+ 		if self.gridConfig[c.CUSTOM_COLUMS_ENABLED]:
 			from qshot.api import ColumnSchemaCache
+			self.gridConfig[c.CUSTOM_COLUMNS_GRIDCONFIG] = []
+
 			schemas = ColumnSchemaCache.get(self.page_type, self.project['code'])
 			if schemas:
 				for schema in schemas:
@@ -191,9 +195,9 @@ class PageConfig(qshot.sdict):
 						'hidden': not schema.default_visible,
 						'private': not schema.gui_visible,
 						'columnGroup': schema.category or 'Custom Columns',
-						'customColumnSchema': schema
+						'customColumnSchema': schema.__dict__
 					}
-					self.gridConfig['custom_columns'].append(entry)
+					self.gridConfig[c.CUSTOM_COLUMNS_GRIDCONFIG].append(entry)
 					if schema.datatype=='list':
 						entry['cellContextMenuArgs'] = {'shitBallz': 123}
 				##if schema.datatype=='assetlist':

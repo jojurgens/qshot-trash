@@ -16,7 +16,7 @@ import qshot.icons2 as qicons
 import qshot.config as QCONFIG
 import qshot.qt.spyder.icon_manager as ima
 
-from qshot import loggers
+from qshot import loggers, constants as c
 
 _iconDir = qshot.ROOT + '/qgrid2/icons/10/'
 _viewIcons = {
@@ -70,7 +70,8 @@ class ViewMenu(_BaseMenu):
 	sig_setGroupingOff = QtCore.pyqtSignal()
 	sig_expandGroups = QtCore.pyqtSignal()
 	sig_collapseGroups = QtCore.pyqtSignal()
-	sig_addCustomColumn = QtCore.Signal()
+
+	_customColumnsSignalFromMenu = QtCore.Signal(str)
 
 	TIMING = loggers.MAIN_TIMING['menu']
 	_log = loggers.getLogger('qshot.qgrid.menus.ViewMenu')
@@ -141,10 +142,11 @@ class ViewMenu(_BaseMenu):
 		self.addSeparator()
 
 		# Colummn visibility subMenu
-		action = self.columnsMenu()
-		action.sig_showHideColumns.connect(lambda *x: self.sig_showHideColumns.emit(*x))
-		action.sig_addCustomColumn.connect(lambda: self.sig_addCustomColumn.emit())
-		action.setIcon(icons['columnVisibility'].getQIcon())
+		colMenu = self.columnsMenu()
+		colMenu.sig_showHideColumns.connect(lambda *x: self.sig_showHideColumns.emit(*x))
+		colMenu._customColumnsSignalFromColumnsMenu.connect(
+		    lambda x: self._customColumnsSignalFromMenu.emit(x))
+		colMenu.setIcon(icons['columnVisibility'].getQIcon())
 
 		if userClickedColumn:
 			qth.makeAction(self, 'Hide '+columnConfig['nicename'],
@@ -253,7 +255,7 @@ class ColumnsMenu(_BaseMenu):
 	_log = loggers.getLogger('qshot.qgrid.menus.ColumnsMenu')
 
 	sig_showHideColumns = QtCore.Signal(str, list)
-	sig_addCustomColumn = QtCore.Signal()
+	_customColumnsSignalFromColumnsMenu = QtCore.Signal(str)
 
 	def __init__(self, parent, APP_HACK, columns, title='',
 	             showRestoreAction=True, gridConfig2019=None):
@@ -316,14 +318,15 @@ class ColumnsMenu(_BaseMenu):
 			menu._MEMBERS.append(col.code)
 			self.actions[col['code']] = action
 
-		for menu,action in members:
+		for menu, action in members:
 			menu.addAction(action)
 
-		#cnt = self.parent().CONTROLLER
-		if self.gridConfig2019['addCustomColumns']:
+		if self.gridConfig2019.get(c.CUSTOM_COLUMS_ENABLED):
 			self.addSeparator()
 			qth.makeAction(self, 'Add Custom Column...',
-				           lambda: self.sig_addCustomColumn.emit())
+				           lambda: self._customColumnsSignalFromColumnsMenu.emit(c.CUSTOM_COLUMN_ADD))
+			qth.makeAction(self, 'Edit Custom Columns...',
+				           lambda: self._customColumnsSignalFromColumnsMenu.emit(c.CUSTOM_COLUMNS_EDIT))
 
 		if QCONFIG.debug['show_menu_labels']:
 			self.addAction('m-7133')

@@ -1273,8 +1273,8 @@ class _ViewBase(_DragDropMixin):
 		menu.sig_showHideColumns.connect(lambda *x: self.showHideColumns(*x))
 		menu.sig_setGlobalGridOption.connect(lambda x: self.setGlobalGridOption(**x))
 		#menu.sig_restoreGridDefaults.connect(self.CONTROLLER.__restoreDefaults)
-		menu.sig_addCustomColumn.connect(
-		    lambda: self.CONTROLLER.signal_command_view.emit('addCustomColumn', {}))
+		menu._customColumnsSignalFromMenu.connect(
+		    lambda what: self.CONTROLLER.signal_command_view.emit(what, {}))
 		menu.sig_sortTaskColumn.connect( lambda *x: self._sortTaskColumnHack(*x))
 
 		if (_qgrid_config.CONTEXT_SIGNALS

@@ -995,11 +995,28 @@ class EntityPage(object):
 				except:
 					pass # yes, really
 
-		elif what == 'addCustomColumn':
+		elif what == c.CUSTOM_COLUMN_ADD:
 			import qshot.gui.create_entities as cr
 			gui = cr.show_dialog(self.widget, self.app18, 'ColumnSchema',
 		                         project = self.projectname,
 		                         entityData={'link_type': self.page_type})
+
+
+		elif what == c.CUSTOM_COLUMNS_EDIT:
+			# Embedding page in dialog causes some issues with saving main window
+			# geometry, so just show the ColumnSchema page for now
+			##import qshot.entities.columnschema.page.columnschema_page as page
+			##dlg = page.ColumnSchemaWindow(self.widget, s-
+			#+++++++++++++++++++++++++++++++++++++++++++++++++++++++++elf.app18)
+			##dlg.buildWindow(self.project, 'entity_type')
+			##dlg.page.toolBar.projectButton.setProject(self.project)
+			##label = QtGui.QLabel('Changes made here sometimes only take effect after restarting Qshot')
+			##label.setStyleSheet('color:lightgrey;font-size:11px')
+			##dlg.page.gui.page_layout.grid_mainLayout.insertWidget(1, label)
+			##dlg.show()
+			##self._pageWindows[c.EDIT_CUSTOM_COLUMNS] = dlg
+			page = self.app18.window.setPage('ColumnSchema')
+			page.toolBar.projectButton.setProject(self.project)
 
 		elif what == c.EXPORT_CSV:
 			self.pageGrid.exportGridData(visibleOnly = True,
