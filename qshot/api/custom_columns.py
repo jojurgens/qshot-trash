@@ -271,8 +271,7 @@ def fetch(entitylist, inject=True):
 		       % ('y' if len(errors)==1 else 'ies', ', '.join(errors)))
 		# Most likely error is schema has been deleted. Need to clean that up,
 		# but just live with it for now
-		## qshot.RAISE_HELL(msg, 'critical')
-		qshot.report_message(msg, 'critical')
+		qshot.report_message(msg, 'debug')
 
 	asset_ids = []
 	for s in entitylist:
