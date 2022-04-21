@@ -5,6 +5,7 @@ import qshot.gui.columns.status
 EDIT = True
 _MAYA = False#'maya' in sys.executable
 import qshot
+from qshot import qgrid
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt.color import Color2
 import qshot.icons2 as qicons
@@ -14,11 +15,8 @@ import qshot.gui.widgets.tagEditor as tagEditor
 import qshot.gui.columns.icon_columns as icon_columns
 import qshot.gui.columns.editorial_columns as editorial_columns
 from qshot.entities.version.page.version_cell import VersionErrorsColumn, EntityCell, VersionMasterDelegate, VersionColumn
-import qshot.qgrid.delegates as qgrid_delegates
-import qshot.qgrid.data as qgrid_data
-import qshot.qgrid.columns as qgrid_columns
 
-class TakeColorDelegate(qgrid_delegates.BaseDelegate):
+class TakeColorDelegate(qgrid.delegates.BaseDelegate):
 	def getColors(self, painter, option, index, data=None, alternatingRowColors=-1, hover=-1):
 		item, cell = cell or index.internalPointer().itemData[index.column()]
 		fontColor, backgroundColor = \
@@ -37,7 +35,7 @@ class TakeColorDelegate(qgrid_delegates.BaseDelegate):
 
 EDIT = qshot.USERNAME == 'jo.jurgens'
 
-class VersionMasterDelegate(qgrid_delegates.CheckBoxDelegate):
+class VersionMasterDelegate(qgrid.delegates.CheckBoxDelegate):
 	iconOn  = qicons.gui.checkbox_12_green
 	iconOff = qicons.gui.transparent
 	"""
@@ -50,11 +48,11 @@ class VersionMasterDelegate(qgrid_delegates.CheckBoxDelegate):
 		cell = self.getData(index, True)
 		icon = self._icons[1 if cell.value else 0]
 		# DONT Call CheckboxDelegate.paint, call that class' parent's paint method
-		qgrid_delegates.ImageDelegate.paint(self, painter, option,
+		qgrid.delegates.ImageDelegate.paint(self, painter, option,
 		                                          index, cell, icon)
 	"""
 
-class ColumnConfig(qgrid_columns.ColumnConfig3):
+class ColumnConfig(qgrid.columns.ColumnConfig3):
 	_insertCustomColumnsAfter = 'tagstr'
 
 	def __init__(self, project, gridConfig=None, **swallow):
@@ -99,10 +97,10 @@ class ColumnConfig(qgrid_columns.ColumnConfig3):
 		    ('name',                    '',                 'str',      True,   SM,     {'private': SM,
 		                                                                                 'html': True,
 		                                                                                 'cellClass': TakeCodeCell,
-		                                                                                 'cellDelegateClass':qgrid_delegates.HtmlDelegate}),
+		                                                                                 'cellDelegateClass':qgrid.delegates.HtmlDelegate}),
 		    ('code',                    '',                 'str',      False,  K5,     {'html': True,
 		                                                                                 'cellClass': TakeCodeCell,
-		                                                                                 'cellDelegateClass':qgrid_delegates.HtmlDelegate}),
+		                                                                                 'cellDelegateClass':qgrid.delegates.HtmlDelegate}),
 		    ('takenum',                 'Take num',         'int',       False, HIDE,   {'cellDelegateClass': TakeColorDelegate,
 		                                                                                 'private': NOT_SM}),
 		    ('layer',                   '',                 'str',      True,   SHOW,   {'cellDelegateClass':TakeColorDelegate}),
@@ -184,7 +182,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig3):
 		shot_columns.setColumnColors(self)
 
 
-class TakeCodeCell(qgrid_data.Cell):
+class TakeCodeCell(qgrid.data.Cell):
 	def setCellData(self):
 		# slate: A056 take: C016 date: 160331 R10R
 		# A056C016_160331_R10R

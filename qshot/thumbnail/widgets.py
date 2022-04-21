@@ -10,16 +10,15 @@ imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # ------------------------------------------------------------------------------
 
 import qshot
+from qshot import qgrid
 from  qshot import Path
 import qshot.icons2 as qicons
 from qshot.qt import QtCore, QtGui, Qt
-from qshot.qgrid.delegates import delegates_filmstrip
-from qshot.qgrid2.delegates import delegates_filmstrip_mixin
 imageWidth = 240
 frames = 20
 TNEW = None
 
-class FilmStripMixin(delegates_filmstrip_mixin.FilmStripDelegateMixin):
+class FilmStripMixin(qgrid.delegates.FilmStripDelegateMixin):
 
 	class _Option(object):
 		# The FilmStrip delegate normally works with QStyledItemDelegates, so it

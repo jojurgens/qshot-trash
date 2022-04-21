@@ -230,7 +230,7 @@ class TreeView(QtGui.QTreeView):
 
 	def setDelegates(self, grid=True, thumbnail=True):
 		return
-##	import qshot.qgrid.grid_delegate as dlgt
+##	import qshot.qgrid3.grid_delegate as dlgt
 ##		if grid:
 ##			self.setItemDelegate(dlgt.GridDelegate(self))
 ##

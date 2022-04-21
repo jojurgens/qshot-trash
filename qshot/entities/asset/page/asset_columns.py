@@ -3,21 +3,17 @@ import time
 
 import qshot
 from qshot import constants as c
+from qshot import qgrid
 import qshot.qt as qt
 import qshot.api as api
 from qshot.api.asset import AssetInfo
 import qshot.config.tasks as config_tasks
-import qshot.lib.helpers as h
 import qshot.gui.widgets.tagEditor as tagEditor
-import qshot.gui.columns.icon_columns as icon_columns
 import qshot.gui.columns.status as stepstatus_columns
 import qshot.entities.task.page.task_summary as task_summary
 import qshot.gui.columns.entity_columns as entity_columns
 import qshot.gui.columns.path_columns as path_columns
 from qshot.config._stupid_gui_config import COLORS
-import qshot.qgrid.delegates as qgrid_delegates
-import qshot.qgrid.data as qgrid_data
-import qshot.qgrid.columns as qgrid_columns
 
 EDIT = True
 _MAYA = False #'maya' in sys.executable
@@ -45,7 +41,7 @@ def _refreshSidebar_and_invalidateCache(what, project_id, view, value):
 def afterTagsChanged(view, value):
 	view.topLevelWidget().currentPage().sidebar.boxes['tags'].load()
 
-class ColumnConfig(qgrid_columns.ColumnConfig2):
+class ColumnConfig(qgrid.columns.ColumnConfig2):
 	_insert_tasks_after_column = 'shotcount'
 	_insertCustomColumnsAfter = 'tagstr'
 
@@ -70,7 +66,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 		    {'code': 'type',
 		     'editable': True,
-		     'cellDelegateClass': qgrid_delegates.CompleterDelegate,
+		     'cellDelegateClass': qgrid.delegates.CompleterDelegate,
 		     'html': True, 'wordwrap': True,
 		     'cellDelegateArgs': {
 		        'listGetter': lambda *x: getAssetInfo('type', self.project['id']),
@@ -81,7 +77,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		     }
 		    },{'code': 'subtype',
 		       'nicename': 'SubType', 'editable': True,
-		       'cellDelegateClass': qgrid_delegates.CompleterDelegate,
+		       'cellDelegateClass': qgrid.delegates.CompleterDelegate,
 		       'html': True, 'wordwrap': True,
 		       'hidden': projectname not in AssetInfo().get_projects_with_subtypes() or PROPTS,
 		       'cellDelegateArgs': {
@@ -241,7 +237,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 	def dataSetter_screenTime(self, item, rowObject, colConfig, rowData):
 		frames = rowData.get('screen_time')
 		if not frames:
-			return qgrid_columns.EMPTY_CELL
+			return qgrid.columns.EMPTY_CELL
 
 		result = {'value': frames, 'sort': frames}
 
@@ -254,7 +250,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 	def dataSetter_shotCount(self, item, rowObject, colConfig, rowData):
 		frames = rowData.get('screen_time')
 		if not frames:
-			return qgrid_columns.EMPTY_CELL
+			return qgrid.columns.EMPTY_CELL
 		return {
 		    'value': frames,
 		    'sort': frames,
@@ -280,7 +276,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 	def _serializePathMeta(self, rowData):
 		values = self.dataSetter(None, None, None, rowData)
-		if values is qgrid_columns.EMPTY_CELL:
+		if values is qgrid.columns.EMPTY_CELL:
 			return 0
 		else:
 			return values['value']['open']

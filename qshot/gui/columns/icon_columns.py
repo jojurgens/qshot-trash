@@ -2,6 +2,7 @@
 import time
 
 import qshot
+from qshot import qgrid
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.config.tasks as config_tasks
 import qshot.icons2 as qicons
@@ -10,7 +11,7 @@ import qshot.qgrid.delegates as qgrid_delegates
 import qshot.qgrid.columns as qgrid_columns
 
 
-class IconTextDelegate(qgrid_delegates.BaseDelegate):
+class IconTextDelegate(qgrid.delegates.BaseDelegate):
 	# FixMe: IconTextDelegate and ImageDelegate kind'a overlap
 	narrowColumn_iconOnly = 35
 	narrowColumn_textBelow = False

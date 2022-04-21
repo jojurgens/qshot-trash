@@ -1,10 +1,9 @@
 import time
 import qshot
+from qshot import qgrid
 import qshot.gui.columns.status
 import qshot.icons2 as qicons
 import qshot.config as CONFIG
-import qshot.qgrid.delegates as qgrid_delegates
-import qshot.qgrid.columns as qgrid_columns
 from qshot.entities.version.page.version_cell import (VersionErrorsColumn, EntityCell,
                                                       VersionMasterDelegate)
 import qshot.entities.version.page.version_cell as version_cell
@@ -27,7 +26,7 @@ def get_layers(parent, option, index):
 	                                  project['technique'])
 
 
-class ColumnConfig(qgrid_columns.ColumnConfig):
+class ColumnConfig(qgrid.columns.ColumnConfig):
 	_log = loggers.getLogger(__name__ + '.ColumnConfig')
 	_insertCustomColumnsAfter = 'tagstr'
 
@@ -62,7 +61,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    ('shotname',        'Shot',             'str',    False,    {'hidden': True, 'wordwrap': True, 'cellClass':EntityCell}),
 		    ('step',            '',                 'str',    True,     {'hidden': True, 'wordwrap': True}),
 		    ('layer',           'Layer',            'str',  True, {
-		        'cellDelegateClass': qgrid_delegates.ComboDelegate,
+		        'cellDelegateClass': qgrid.delegates.ComboDelegate,
 		        'validateColumn': layerValidator,
 		        'cellDelegateArgs': {
 		            'listGetter': get_layers,
@@ -237,7 +236,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 
 				self.columns.append(col)
 			else:
-				if not isinstance(entry, qgrid_columns.Column):
+				if not isinstance(entry, qgrid.columns.Column):
 					raise TypeError(str(entry))
 				self.columns.append(entry)
 				entry.width = columns_width.get(entry.code, 0)

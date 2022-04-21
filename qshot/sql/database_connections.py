@@ -5,9 +5,7 @@ from qshot import api
 import qshot.core
 from qshot.qt import QtGui, Qt, QtCore
 import qshot.icons2 as qicons
-from qshot.qgrid2.controller import Controller
-from qshot.qgrid2.grouping import GroupingControl, GroupingDialog
-
+from qshot.qgrid import Controller
 
 def connectionDialog(parent=None):
 	processlist = api.execute_query('SHOW PROCESSLIST')

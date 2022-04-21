@@ -1,8 +1,6 @@
 import qshot
+from qshot import qgrid
 from qshot.qt import QtGui, QtCore, Qt
-import qshot.qt.qthelpers as qth
-import qshot.qgrid.columns as qgrid_columns
-import qshot.qgrid.delegates as qgrid_delegates
 import qshot.config.tasks as config_tasks
 
 
@@ -29,7 +27,7 @@ STEP_PROGRESS_SM = {
     'comp':	  90
 }
 
-class CurrentStepColumn(qgrid_columns.Column):
+class CurrentStepColumn(qgrid.columns.Column):
 	def __init__(self, *args, **kwargs):
 		self._defaults = {
 			'datatype': 'status',
@@ -44,7 +42,7 @@ class CurrentStepColumn(qgrid_columns.Column):
 		super(CurrentStepColumn, self).__init__(*args, **kwargs)
 
 
-class CurrentStepDelegate(qgrid_delegates.BaseDelegate):
+class CurrentStepDelegate(qgrid.delegates.BaseDelegate):
 	"""Used on sequence page"""
 	def __init__(self, *args, **kwargs):
 		super(CurrentStepDelegate, self).__init__(*args, **kwargs)

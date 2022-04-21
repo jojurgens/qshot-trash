@@ -10,10 +10,9 @@ We\re keeping all 3 for a while until we're certain the new one is stable
 Please see shotform_assetboxes.py for some leftover code
 """
 import qshot
+from qshot import qgrid
 import qshot.constants as c
 from qshot.qt import Qt, QtGui, QtCore
-import qshot.qgrid.columns as qgrid_columns
-import qshot.qgrid.delegates as qgrid_delegates
 from . import projex_multitagedit
 
 from qshot import loggers
@@ -188,7 +187,7 @@ class TagEditor4(projex_multitagedit.XMultiTagEdit):
 # ------------------------------------------------------------------------------
 # QGRID TAG CELLS
 
-class TagColumn4(qgrid_columns.Column):
+class TagColumn4(qgrid.columns.Column):
 	def __init__(self, *args, **kwargs):
 		self._defaults = self._defaults()
 		super(TagColumn4, self).__init__(*args, **kwargs)
@@ -250,7 +249,7 @@ class TagColumn4(qgrid_columns.Column):
 		return values['display']
 
 
-class TagDelegate4(qgrid_delegates.HtmlDelegate):
+class TagDelegate4(qgrid.delegates.HtmlDelegate):
 	_cachedTags = {}
 	_editorClass = TagEditor4
 

@@ -11,6 +11,7 @@ from qshot.qt.QtCore import Qt
 import qshot
 import qshot.config as _qsconfig
 import qshot._timing
+from qshot import constants as c
 from . import config as _qgrid_config
 from . import view as _qgrid_view
 from . import view_manager as _view_manager
@@ -24,38 +25,12 @@ from . import constants as qgconst
 from . config import CRASHY
 
 from qshot import loggers
-_LOGLEVEL = _qgrid_config.LOGLEVELS['store']
-
-_HEADER_STATE = False
-DATA_THREAD = False
-
-
-if DATA_THREAD:
-	_base_class = QtCore.QThread
-else:
-	_base_class = QtCore.QObject
-
-class _DataLoader(_base_class):
-	data_inited = QtCore.Signal(object, object)
-
-	def push(self, columns, data_class, data, gridConfig):
-		self._columns = columns
-		self._data = data
-		self._data_class = data_class
-		self._gridConfig = gridConfig
-
-	def run(self):
-		data = self._data_class(self._data,
-		                        columns = self._columns,
-		                        gridConfig = self._gridConfig,
-		                        requestRefreshCallback = None,
-		                        controller = None)
-		self.data_inited.emit(data)
-
 
 class Controller(QtCore.QObject):
-	_log = loggers.getLogger(__name__)
-	_log.setLevel(_LOGLEVEL)
+	# Use __log, not __log as we may want to see log statements from subclasses
+	# of this even if qgrid logger is disabled
+	__log = loggers.getLogger('qshot.qgrid.Controller')
+	__log.setLevel(_qgrid_config.LOGLEVELS['qshot.qgrid.controller'])
 
 	signal_command_view = QtCore.Signal(str, dict)
 	'''Any kind of command that may be emitted from a context menu. Use this to
@@ -100,6 +75,8 @@ class Controller(QtCore.QObject):
 	             sort2016 = None,
 	             defaultSorting = None,
 
+				 showCustomColumns = False,
+
 	             instaLoadThumbnails   = False,
 		         alternatingRowColors = _qgrid_config.delegate_defaults['alternatingRowColors'],
 		         highlightSelectedRow = _qgrid_config.delegate_defaults['highlightSelectedRow'],
@@ -123,7 +100,6 @@ class Controller(QtCore.QObject):
 	             dark = True,
 	             focusShit = True,
 		         thumbnailRatio = 1,
-	             addCustomColumns = False,
 	             htmlHeaders = False,
 
 		         lazy = False,
@@ -132,8 +108,8 @@ class Controller(QtCore.QObject):
 	             **swallow
 		         ):
 
-		self._log.debug('Init Grid controller (%s)' % objectName2018)
-		self.DICT = self.__dict__
+		self.__log.debug('Init Grid controller (%s)' % objectName2018)
+		if qshot.DEBUGMODE: self.DICT = self.__dict__
 		super(Controller, self).__init__(parent)
 		QtGui.setObjectName2018(self, objectName2018)
 		self._logName = logName or objectName2018
@@ -165,7 +141,7 @@ class Controller(QtCore.QObject):
 		del(self._initialArguments['self'])
 
 		if not objectName2018:
-			self._log.warn('You must define a unique name for this group of views')
+			self.__log.warn('You must define a unique name for this group of views')
 
 		self._subtabNameHack = subtabNameHack
 		self.gridView = None
@@ -189,7 +165,7 @@ class Controller(QtCore.QObject):
 
 		    'config_page':config_page,
 		    'focusShit':  focusShit,
-		    'addCustomColumns': addCustomColumns,
+		    c.CUSTOM_COLUMS_ENABLED: showCustomColumns,
 
 			'delegates':  {
 		        'instaLoadThumbnails': instaLoadThumbnails,
@@ -228,14 +204,14 @@ class Controller(QtCore.QObject):
 		self._classes = classes and classes or {}
 
 		# fix uppercase stupidity
+		if any([x in self._classes for x in ('view', 'model', 'data', 'columnlist')]):
+			qshot.RAISE_HELL('classes lowercase')
 		self._classes.update({
-			'View':    self._classes.get('View',    self._classes.get('view',    _qgrid_view.TreeView)),
-			'Model':   self._classes.get('Model',   self._classes.get('model',   _qgrid_model.TreeModel)),
-			'Data':    self._classes.get('Data',    self._classes.get('data',    _qgrid_data.DisplayData)),
-			'Columns': self._classes.get('ColumnList', self._classes.get('columnlist', _qgrid_columns.ColumnList)),
-
-			'GridContextMenuX':        self._classes.get('GridContextMenuX',       _qgrid_menus.ViewContextMenu),
-			'GridContextMenuX_module': self._classes.get('GridContextMenuX_module',_qgrid_menus) # temp hack
+			c.QGRID_VIEW:       self._classes.get(c.QGRID_VIEW,       self._classes.get('view',    _qgrid_view.TreeView)),
+			c.QGRID_MODEL:      self._classes.get(c.QGRID_MODEL,      self._classes.get('model',   _qgrid_model.TreeModel)),
+			c.QGRID_DATA:       self._classes.get(c.QGRID_DATA,       self._classes.get('data',    _qgrid_data.DisplayData)),
+			c.QGRID_COLUMNLIST: self._classes.get(c.QGRID_COLUMNLIST, self._classes.get('columnlist', _qgrid_columns.ColumnList)),
+			c.QGRID_MENU:       self._classes.get(c.QGRID_MENU,       _qgrid_menus.ViewContextMenu),
 		})
 		self._initColumns(columnConfig)
 		self.DATA = None #self._setupData(data)
@@ -249,31 +225,31 @@ class Controller(QtCore.QObject):
 				self._loadGrid(data)
 
 	def build(self):
-		self._log.debug('%s - Build' % self._logName)
+		self.__log.debug('%s - Build' % self._logName)
 		tm = time.time()
 
 		self._setupViews(self.parent())
 
-		self.gridView = self.views.gridView
-		self.boxView = self.views.boxView
+		self.gridView = self.viewManager.gridView
+		self.boxView = self.viewManager.boxView
 		self.cardView = None
 
 		self.applyPreferences()
-		self._log.debug('Initialized view controller in %s seconds' % round(time.time()-tm, 3))
+		self.__log.debug('Initialized view controller in %s seconds' % round(time.time()-tm, 3))
 	_buildGrid = build
 
 	def __model(): pass
 
 	def _initColumns(self, columnConfig):
-		cls = self._classes['Columns']
-		self._log.debug('%s - Create columns (%s)' % (self._logName, cls))
+		cls = self._classes[c.QGRID_COLUMNLIST]
+		self.__log.debug('%s - Create columns (%s)' % (self._logName, cls))
 		self.COLUMNS = cls(columnConfig, None,
 		                   self.savedSettings.get('columnOrder'),
 		                   gridConfig = self.gridConfig)
 		isinstance(self.COLUMNS, _qgrid_columns.ColumnList) # wing ide
 
 	def _setupModel(self, caller=''):
-		self._log.debug('%s - Instance model (%s)' % (self._logName, self._classes['Model']))
+		self.__log.debug('%s - Instance model (%s)' % (self._logName, self._classes['Model']))
 		caller += 'Cntr._setupModel > '
 		model = self._classes['Model'](
 			                  controller = self,
@@ -298,7 +274,7 @@ class Controller(QtCore.QObject):
 	def afterSort(self, numcol, order, initialSort):
 		self.viewManager.selectRowsById(self._rowSelectionBeforeSort)
 
-	def __selection(): pass
+	def __SELECTION_______________________________(x): pass
 
 	def _selectNextPrevRow(self, which):
 		indexes = self.selectedIndexes() # bah, returns all columns
@@ -318,7 +294,6 @@ class Controller(QtCore.QObject):
 			newRow = rows[0].row()-1
 			if newRow == -1:
 				newRow = self.model().rowCount()-1
-
 			newIndex = self.model().index(newRow, 0)
 
 		self.viewManager.currentView.clearSelection(blockSignals=True)
@@ -345,10 +320,10 @@ class Controller(QtCore.QObject):
 		        for x in self.viewManager.currentView.getSelectedItems()
 		        if not x.isGroupingRow]
 
-	def __views(): pass
+	def __VIEWS___________________________________(x): pass
 
 	def _setupViews(self, parent):
-		self._log.debug('%s - Setup views' % self._logName)
+		self.__log.debug('%s - Setup views' % self._logName)
 		whichView = self.savedSettings.get('currentView', self.args['initialView'])
 
 		args = dict(
@@ -368,7 +343,6 @@ class Controller(QtCore.QObject):
 			args['initialView'] = self.args['initialView']
 
 		vm = self.viewManager = _view_manager.ViewManager(**args)
-		self.views = self.viewManager
 
 		for view in self.viewManager.views():
 			view.signal_gridSelectionChanged__view\
@@ -389,7 +363,7 @@ class Controller(QtCore.QObject):
 			signal = view.doubleClicked
 			signal.connect(lambda x, v=view: self.signal_doubleClick.emit(v, x))
 
-		self.mainLayout = self.views.mainLayout
+		self.mainLayout = self.viewManager.mainLayout
 
 		for view in self.viewManager.views():
 			view.signal_command_view.connect(lambda *x: self.signal_command_view.emit(*x))
@@ -398,61 +372,63 @@ class Controller(QtCore.QObject):
 		vm.gridView.hideColumn(' ')
 
 	def onSelectionChanged(self, which, indexes):
-		self._log.debug('')
-		self.views.onSelectionChanged(which, indexes)
+		self.__log.debug('')
+		self.viewManager.onSelectionChanged(which, indexes)
 
 	def onCellRequestRefresh(self, *x):
 		"""Called from lazy cell classes when display value has been set."""
 		# TODO: use dataChanged?
 		# TODO: This can cause obscene slowdown if called by thumbnail from Gallery page, and maybe some others
 		# called by Cell.__getattr__
-		self._log.debug('%s - Model requested refresh' % self._logName)
+		self.__log.debug('%s - Model requested refresh' % self._logName)
 		self.MODEL.layoutChanged.emit()
 
-	def __load(): pass
+	@property
+	def views(self):
+		qshot.RAISE_HELL('Controller.views')
+		return self.viewManager
+
+	def __LOAD____________________________________(x): pass
 
 	def load(self, data=None, emit_layout_changed=True,
-	         inject=False, highlight=None, selectRows=False, **DEPRECATE_KWARGS):
-		self._log.debug2('%s - Load' % self._logName)
-		if DEPRECATE_KWARGS:
-			qshot.RAISE_HELL('Controller.load got kwargs %s' % DEPRECATE_KWARGS)
+	         inject=False, highlight=None, slectRows=False, secret=''):
+		# FixMe: When loading grid, this gets called twice.
+		#        First when clearing grid, then when populating. Stupid
+		if not secret:
+			qshot.RAISE_HELL('Controller.load')
+		self.__log.debug2('%s - Load' % self._logName)
 
 		if inject:
+			qshot.RAISE_HELL('Controller.load inject')
 			new_rows = self.DATA.addRows(data) # reloadRefactor
 			self._onDisplayDataBuilt(self.DATA)
-			if selectRows:
+			if slectRows:
 				self.viewManager.selectRowsById([x['id'] for x in data])
 			if highlight:
 				self.DATA.highlightRows(new_rows, highlight)
 		else:
-			if DATA_THREAD:
-				def onShitDone(data):
-					self.DATA = data
-				self.thread = _DataLoader(self)
-				self.thread.push(self.COLUMNS, self._classes['Data'],
-					             data, self.gridConfig)
-				self.thread.data_inited.connect(onShitDone)
-				self.thread.start()
-			else:
-				data_class = self._classes['Data']
-				DATA = data_class(data,
-					              columns = self.COLUMNS,
-					              gridConfig = (self.gridConfig
-												if CRASHY.setOnData_gridConfig
-												else None),
-					              requestRefreshCallback = (self.onCellRequestRefresh
-															if CRASHY.setOnData_requestRefreshCallback
-															else None),
-					              controller = None)
-				isinstance(DATA, _qgrid_data.DisplayData)
-				self._onDisplayDataBuilt(DATA)
-				if highlight:
-					print('Controller.load() - not implemented: highlight')
-				if selectRows:
-					self.viewManager.selectRowsById(selectRows)
-	_loadGrid = load
+			data_class = self._classes['Data']
+			isinstance(data, _qgrid_data.DisplayData)
+			DATA = data_class(data,
+							  columns = self.COLUMNS,
+							  gridConfig = (self.gridConfig
+											if CRASHY.setOnData_gridConfig
+											else None),
+							  requestRefreshCallback = (self.onCellRequestRefresh
+														if CRASHY.setOnData_requestRefreshCallback
+														else None),
+							  controller = None)
+			isinstance(DATA, _qgrid_data.DisplayData)
+			self._onDisplayDataBuilt(DATA)
+			if highlight:
+				self._log.warn('Controller.load() - not implemented: highlight')
+			if slectRows:
+				self.viewManager.selectRowsById(slectRows)
+	_loadGrid = lambda slf, *x, **xx: slf.load(secret='3e12er2r', *x, **xx)
 
-	def clear(self):
+	def clear(self, secret=''):
+		if not secret:
+			qshot.RAISE_HELL('Controller.clear secret')
 		if self.DATA:
 			if CRASHY.fixClearMethod:
 				# Set new model with no data, then delete the old one Tis is stupid, but
@@ -461,11 +437,12 @@ class Controller(QtCore.QObject):
 			else:
 				# probably gonna crash
 				self.DATA.clear()
-				self.MODEL.clear()
-
-	_clearGrid = clear
+				self.MODEL._modelClear()
+	_clearGrid = lambda slf, *x, **xx: slf.clear(secret='q2qr2', *x, **xx)
 
 	def _onDisplayDataBuilt(self, data):
+		# FixMe: When loading grid, this gets called twice.
+		#        First when clearing grid, then when populating. Stupid
 		previousModel = self.MODEL
 		previousData = self.DATA
 
@@ -514,17 +491,18 @@ class Controller(QtCore.QObject):
 		if CRASHY.dataEmitLayoutChanged:
 			self.DATA.emitLayoutChanged.connect(lambda: self.MODEL.layoutChanged.emit())
 
-		self._log.debug('%s - Call views.updateViews()' % self._logName)
-		self.views.updateViews(self.MODEL)
+		self.__log.debug('%s - Call views.updateViews()' % self._logName)
+		self.viewManager.updateViews(self.MODEL)
 
-		grouping2021 = self.gridGrouping()
-		if grouping2021:
-			#self.setGroupingNEW(self.grouping2018.groupConf18,
-			#                    caller='_onDisplayDataBuilt')
-			self.MODEL._modelSetGrouping(grouping2021, caller='')
-			self.gridView._viewSetGrouping(grouping2021)
-			if self.grouping2018.autoCollapseGroups:
-				self.VIEW.collapseAll()
+		if len(data) and self.viewManager.currentViewType=='gridView': # if length is 0, we're just clearing the grid
+			grouping2021 = self.gridGrouping()
+			if grouping2021:
+				#self.setGroupingNEW(self.grouping2018.groupConf18,
+				#                    caller='_onDisplayDataBuilt')
+				self.MODEL._modelSetGrouping(grouping2021, caller='')
+				self.gridView._viewSetGrouping(grouping2021)
+				if self.grouping2018.autoCollapseGroups:
+					self.VIEW.collapseAll()
 
 		self.signal_dataLoaded.emit(self.sourceData())
 
@@ -539,6 +517,9 @@ class Controller(QtCore.QObject):
 				self.VIEW._emitSelectionChange('after', caller='Controller._onDisplayDataBuilt')
 			self._initialLoadDone = True
 
+		if qshot.DEBUGMODE:
+			self.viewManager._setDebugToolTip()
+
 	def updateRows(self, rowData, insertNew=False,
 				   selectNewRows=True, scrollToNewRows=True,
 				   highlight=False, emitSelectionChanged=None, caller='', secret=None):
@@ -551,7 +532,7 @@ class Controller(QtCore.QObject):
 		if not secret:
 			qshot.RAISE_HELL('Dont call Rowdata.update directly')
 		if emitSelectionChanged is not None:
-			qshot.RAISE_HELL('pkay this is used')
+			qshot.RAISE_HELL('okay this is used')
 
 		# navigation helpers...
 		from .data import RowDataX, DisplayData
@@ -566,7 +547,7 @@ class Controller(QtCore.QObject):
 		# populated grid, use GridLoader.load17(), which will do the actual
 		# database query and then passs the results to here
 		# FixMe: Clear cache -- FixMeMeMe - does it really have to be the complete data?
-		self._log.debug('updateRows (%i entities), caller: %s' % (len(rowData), caller))
+		self.__log.debug('updateRows (%i entities), caller: %s' % (len(rowData), caller))
 
 		if not isinstance(rowData, (list, tuple)) and 'entitylist' not in str(type(rowData)):
 			rowData = [rowData]
@@ -633,23 +614,24 @@ class Controller(QtCore.QObject):
 			self.MODEL.layoutChanged.emit()
 	'''
 
-	def clearSelection(self, focusedOnly=False):
-		self._log.debug('%s - clear selection' % self._logName)
-		self._log.debug('')
+	def clearSelection(self, focusedOnly=False, secret=''):
+		if not secret: qshot.RAISE_HELL('Controller.clearSelection')
+		self.__log.debug('%s - clear selection' % self._logName)
 		if not focusedOnly or self.viewManager.gridView.hasFocus():
 			self.viewManager.gridView.clearSelection()
 		if not focusedOnly or self.viewManager.boxView.hasFocus():
 			self.viewManager.boxView.clearSelection()
+	_qg_clearSelection = lambda slf, *x, **xx: slf.clearSelection(secret='d1dd', *x, **xx)
 
-	def __layout(): pass
+	def __LAYOUT__________________________________(x): pass
 
 	def setViewLayout(self, x):
-		self._log.debug(x)
-		self.views.setLayout(x)
+		self.__log.debug(x)
+		self.viewManager._vm_setLayout(x)
 		self.MODEL.layoutChanged.emit()
 
 	def _setupViewButtons(self, viewButtonsController):
-		self._log.nag('%s - Setup view buttons (%s)' % (self._logName, viewButtonsController))
+		self.__log.nag('%s - Setup view buttons (%s)' % (self._logName, viewButtonsController))
 		self._widgets['viewButtons'] = viewButtonsController
 		if not self._widgets['toolBar']:
 			self._widgets['toolBar'] = viewButtonsController.parent()
@@ -665,47 +647,41 @@ class Controller(QtCore.QObject):
 			    [(ix.row(),ix.column()) for ix in view.visibleIndexes()]
 		viewButtonsController.signal_viewSliderPressed.connect(_storeVisibleRows)
 
-	def __grouping__sorting(): pass
+	def __GROUPING_SORTING________________________(x): pass
 
 	def getSort(self):
-		self._log.nag('%s - Get sort' % self._logName)
+		self.__log.nag('%s - Get sort' % self._logName)
 		if hasattr(self, 'MODEL'):
-			self._log.nag('%s - Get sort 1' % self._logName)
+			self.__log.nag('%s - Get sort 1' % self._logName)
 			return self.MODEL.modelSortConfig
 
 		if 'SORT_FIELD' in self.COLUMNS: # AHCK
-			self._log.nag('%s - Get sort 2' % self._logName)
+			self.__log.nag('%s - Get sort 2' % self._logName)
 			return {'name': 'SORT_FIELD',
 			        'num': self.COLUMNS.get('SORT_FIELD')['num'],
 			        'direction': Qt.AscendingOrder}
 
 		if self.savedSettings.sort2016:
-			self._log.nag('%s - Get sort 3' % self._logName)
+			self.__log.nag('%s - Get sort 3' % self._logName)
 			if 'direction' not in self.savedSettings.sort2016: # PySide2 issue
-				self._log.warn('direction missing from saved sortConfig')
+				self.__log.warn('direction missing from saved sortConfig')
 				self.savedSettings.sort2016['direction'] = Qt.AscendingOrder
 			return self.savedSettings.sort2016
 		else:
 			for sortKey in ('code', 'name', 'Name'):
 				if sortKey in self.COLUMNS.getColumnNames():
 					colnum = self.COLUMNS.get(sortKey)['num']
-					self._log.debug('do initial model sort by %s/%i' % (sortKey,colnum))
+					self.__log.debug('do initial model sort by %s/%i' % (sortKey,colnum))
 					return  {'name': sortKey,
 					         'num': self.COLUMNS.get(sortKey)['num'],
 					         'direction':Qt.AscendingOrder}
-		self._log.nag('%s - Get sort 4' % self._logName)
+		self.__log.nag('%s - Get sort 4' % self._logName)
 		return {'name':None,
 		        'num': 0,
 		        'direction': Qt.AscendingOrder}
 
-
-	def _GROUPING______________________________________________________________(x): pass
-
 	def gridGrouping(self):
 		return self.grouping2018.groupConf18
-
-	def refreshGrouping(self):
-		pass
 
 	# The QGrid grouping system is a disgustig mess, but we are leaving it
 	# untouched for a while, until we're 100% certain it's completely stable
@@ -713,7 +689,7 @@ class Controller(QtCore.QObject):
 	# refactor this whole thing big time"""
 
 	def _setMultiGrouping(self, level, thing):
-		self._log.debug('%s - Set multi grouping (%s, %s)' % (self._logName, level, thing))
+		self.__log.debug('%s - Set multi grouping (%s, %s)' % (self._logName, level, thing))
 		currentGrouping = self.gridGrouping() or []
 		if isinstance(thing, basestring):
 			thing = {'column': thing, 'groupSort': [],
@@ -751,7 +727,7 @@ class Controller(QtCore.QObject):
 
 	def setGroupingNEW(self, grouping2018, caller=''):
 		# FixMe: Various bugs when saved column does not exist (eg Task.link)
-		self._log.debug('%s - Set multi grouping (%s)' % (self._logName, grouping2018))
+		self.__log.debug('%s - Set multi grouping (%s)' % (self._logName, grouping2018))
 		if hasattr(self.MODEL, 'GROUPING_2015'):
 			qshot.RAISE_HELL('self.MODEL.GROUPING_2015')
 
@@ -763,7 +739,6 @@ class Controller(QtCore.QObject):
 		if self.viewManager.currentViewType in ('cardView', 'boxView'):
 			return
 		if grouping2018 in (None, False, 'turnOffMotherFucker'):
-
 			self.grouping2018.clearGrouping() # emits signal_groupingChanged
 		else:
 			if isinstance(grouping2018, basestring):
@@ -781,8 +756,10 @@ class Controller(QtCore.QObject):
 			else:
 				self.grouping2018.clearGrouping()
 
+	def __SETTINGS________________________________(x): pass
+
 	def getPreferences_grid(self):
-		self._log.nag2('%s - Get preferences' % self._logName)
+		self.__log.nag2('%s - Get preferences' % self._logName)
 		if getattr(self, '_RESTORE_DEFAULTS', False):
 			return qshot.constants.restore_defaults
 
@@ -790,7 +767,7 @@ class Controller(QtCore.QObject):
 		return self.savedSettings.getAll()
 
 	def applyPreferences(self, *x):
-		self._log.debug('%s - Apply preferences' % self._logName)
+		self.__log.debug('%s - Apply preferences' % self._logName)
 		self.COLUMNS.setColumnsVisibility(self.savedSettings.columnsHidden,
 		                                  self.savedSettings.columnsVisible)
 		self.gridView._columnHideHack()
@@ -799,7 +776,7 @@ class Controller(QtCore.QObject):
 		self.gridView.setColumnWidths()
 
 	def __restoreDefaults(self): # deprecating
-		self._log.info('%s - Apply preferences' % self._logName)
+		self.__log.info('%s - Apply preferences' % self._logName)
 		self._RESTORE_DEFAULTS = True
 		self.savedSettings.setDefaults(preserve=['currentView',
 		                                         'autoCollapseGroups','selected'])
@@ -836,7 +813,8 @@ class Controller(QtCore.QObject):
 		if self.gridConfig['defaultGrouping']:
 			self.setGroupingNEW(self.gridConfig['defaultGrouping'], 'restorePreferences')
 
-	def __misc_qgrid(): pass
+	def __STUFF___________________________________(x): pass
+
 
 	@property
 	def VIEW(self):
@@ -864,4 +842,3 @@ class Controller(QtCore.QObject):
 		                                  selectColumns=True, deleteLater=True)
 		self._widgets['copyDataDialog'].append(weakref.proxy(dialog))
 		return dialog
-

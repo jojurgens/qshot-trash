@@ -1,15 +1,14 @@
 import qshot
+from qshot import qgrid
 from qshot.qt import QtGui,Qt,QtCore
 import qshot.icons2 as qicons
 from qshot.config._stupid_gui_config import COLORS
-import qshot.qgrid.columns as qgrid_columns
-import qshot.qgrid.delegates as qgrid_delegates
 import icon_columns
 
 from colour import Color # path may need to be set by qshot.startup(), so import this last
 
 
-class EntityTypeColumn(qgrid_columns.Column):
+class EntityTypeColumn(qgrid.columns.Column):
 	_defaults = {
         'datatype': 'str',
         #'name': 'code',
@@ -41,7 +40,7 @@ class EntityTypeColumn(qgrid_columns.Column):
 		return entry
 
 
-class AssetCodeColumn(qgrid_columns.Column):
+class AssetCodeColumn(qgrid.columns.Column):
 	def __init__(self, *args, **kwargs):
 		self._defaults = {
 			'datatype': 'str',
@@ -112,7 +111,7 @@ class AssetCodeColumn(qgrid_columns.Column):
 		return True, value, ''
 
 
-class PriorityDelegate(qgrid_delegates.BaseDelegate):
+class PriorityDelegate(qgrid.delegates.BaseDelegate):
 	# 2022-02: Removed a lot of trash, alternative color schemes etc
 	# last seen in 2d18aaac22aeb00819714bf9ff45d0f5867753a8
 	# deleted a lot of alternative color schemes - git 812a9c9db1e3fb9bef7be158582a21be42a46010
@@ -130,7 +129,7 @@ class PriorityDelegate(qgrid_delegates.BaseDelegate):
 
 	def getColors2019(self, painter, option, index, columnConfig,
                      itemX=None, colConfigX=None, rowDataX=None, cellDataX=None):
-		fontColor, bgColor = qgrid_delegates.BaseDelegate.getColors2019(self, painter, option, index, columnConfig,
+		fontColor, bgColor = qgrid.delegates.BaseDelegate.getColors2019(self, painter, option, index, columnConfig,
 	                                                                    itemX, colConfigX, rowDataX, cellDataX)
 		prio = 666 if cellDataX['value'] is None else cellDataX['value']
 
@@ -151,7 +150,7 @@ class PriorityDelegate(qgrid_delegates.BaseDelegate):
 			return  QtGui.QColor('darkgrey'), bgColor
 
 
-class ShotNameDelegate(qgrid_delegates.BaseDelegate):
+class ShotNameDelegate(qgrid.delegates.BaseDelegate):
 	# deleted a lot of different attemots at color stuff here - 00af568949435f5932caf68ba86f6d48efe4788b
 	_cachedColors3 = {
 		'lightgrey': QtGui.QColor(160, 160, 160).toRgb(),
@@ -226,7 +225,7 @@ class ShotNameDelegate(qgrid_delegates.BaseDelegate):
 ##
 ##		note_count
 
-class NoteCountDelegate(qgrid_delegates.BaseDelegate):
+class NoteCountDelegate(qgrid.delegates.BaseDelegate):
 	def paint(self, painter, option, index):
 		super(NoteCountDelegate, self).paint(painter, option, index)
 		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
@@ -237,7 +236,7 @@ class NoteCountDelegate(qgrid_delegates.BaseDelegate):
 			painter.drawPixmap(pos, option.rect.y()+3, cellDataX['pixmap'])
 
 
-class NoteCountColumn(qgrid_columns.Column):
+class NoteCountColumn(qgrid.columns.Column):
 	_defaults = {
         'datatype': 'str',
         'align': 'right',
@@ -276,11 +275,11 @@ class NoteCountColumn(qgrid_columns.Column):
 
 			}
 		else:
-			return qgrid_columns.EMPTY_CELL
+			return qgrid.columns.EMPTY_CELL
 
 	def serializeColumnValue(self, rowData):
 		values = self.dataSetter(None, None, None, rowData)
-		if values is qgrid_columns.EMPTY_CELL:
+		if values is qgrid.columns.EMPTY_CELL:
 			return 0
 		else:
 			return values['value']['open']

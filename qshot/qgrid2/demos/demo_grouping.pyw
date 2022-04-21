@@ -2,7 +2,7 @@ import _bootstrap
 import qshot.core
 from qshot.qt import QtGui, Qt, QtCore
 import qshot.icons2 as qicons
-from qshot.qgrid2.controller import Controller
+from qshot.qgrid2 import Controller
 from qshot.qgrid2.grouping import GroupingControl, GroupingDialog
 
 

@@ -1,13 +1,13 @@
 import qshot
 from qshot import loggers
+from qshot import qgrid
 from qload.projectfile import projectfile_scratch
-import qshot.qgrid.columns as qgrid_columns
 import projectfile_cell
 
 from qshot import loggers
 
 
-class PublishFileSummaryColumn(qgrid_columns.Column):
+class PublishFileSummaryColumn(qgrid.columns.Column):
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
 		data = rowDataX.copy()
 		siblings = itemX.DATA.gridRows18
@@ -50,7 +50,7 @@ def toolTipSetter2019(item, colConfigX, rowDataX, cellDataX):
 
 _SETTERS = {'toolTipSetter2019': toolTipSetter2019}
 
-class __UIP_PKPOKUHI(qgrid_columns.ColumnConfig):
+class __UIP_PKPOKUHI(qgrid.columns.ColumnConfig):
 	# Long story, don't ask
 	_log = loggers.getLogger(__name__ + '.ColumnConfig')
 
@@ -103,7 +103,7 @@ class __UIP_PKPOKUHI(qgrid_columns.ColumnConfig):
 
 				self.columns.append(col)
 			else:
-				if not isinstance(entry, qgrid_columns.Column):
+				if not isinstance(entry, qgrid.columns.Column):
 					raise TypeError(str(entry))
 				if entry.code in columnWidths:
 					entry.width = columnWidths[entry.code]

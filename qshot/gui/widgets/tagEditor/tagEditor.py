@@ -12,12 +12,11 @@ Please see shotform_assetboxes.py for some leftover code
 
 import qshot
 from qshot import api
+from qshot import qgrid
 from qshot.qt import Qt, QtGui as QtGui, QtCore as QtCore
 import qshot.constants as c
 import qshot.qt.projexui.xmultitagedit as xmultitagedit
 from qshot.config._stupid_gui_config import COLORS
-import qshot.qgrid.columns as qgrid_columns
-import qshot.qgrid.delegates as qgrid_delegates
 
 from qshot import loggers
 COMPLETER_DEFAULT_MINIMUMWIDTH = 200
@@ -128,7 +127,7 @@ class TagEditor1(xmultitagedit.XMultiTagEdit):
 # ------------------------------------------------------------------------------
 # QGRID TAG CELLS
 
-class TagColumn1(qgrid_columns.Column):
+class TagColumn1(qgrid.columns.Column):
 	def __init__(self, *args, **kwargs):
 		self._defaults = self._defaults()
 		super(TagColumn1, self).__init__(*args, **kwargs)
@@ -247,7 +246,7 @@ class AssetColumn(TagColumn1):
 		return ', '.join([x['code'] for x in values['value']])
 
 
-class _TagDelegate(qgrid_delegates.HtmlDelegate):
+class _TagDelegate(qgrid.delegates.HtmlDelegate):
 	_cachedTags = {}
 	_editorClass = TagEditor1
 

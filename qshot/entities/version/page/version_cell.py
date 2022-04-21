@@ -6,14 +6,12 @@ import json
 from copy import deepcopy
 
 import qshot
+from qshot import qgrid
 from qshot import Path, constants as c
 from qshot.lib.qpath import pathstr
 from qshot.qt.color import Color2
 import qshot.icons2 as qicons
 import qshot.entities.version.summary as summary
-import qshot.qgrid.data as qgrid_data
-import qshot.qgrid.delegates as qgrid_delegates
-import qshot.qgrid.columns as qgrid_columns
 from version_metadata import _extract_metadata, dataSetter_playblast, dataSetter_date, dataSetter_versionMetaData
 
 _COLORS = {
@@ -25,7 +23,7 @@ _COLORS = {
 from qshot import loggers
 NAG = qshot.config.debug2.ANNOYING_LOGGING['Version.cell']
 
-class VersionErrorsColumn(qgrid_columns.Column):
+class VersionErrorsColumn(qgrid.columns.Column):
 	_defaults = {
 	    'datatype':   'str',
 	    'html':       True,
@@ -73,7 +71,7 @@ class VersionErrorsColumn(qgrid_columns.Column):
 		}
 
 
-class VersionColumn(qgrid_columns.Column):
+class VersionColumn(qgrid.columns.Column):
 	_log = loggers.getLogger('qshot.entities.version.page.version_cell.VersionColumn')
 
 	_defaults = {
@@ -166,7 +164,7 @@ class VersionColumn(qgrid_columns.Column):
 		return version['path_fullres'] or version['path_proxy']
 
 
-class EntityCell(qgrid_data.Cell):
+class EntityCell(qgrid.data.Cell):
 	_required_keys = ('backgroundColor',)
 
 	def setCellData(self):
@@ -185,7 +183,7 @@ class EntityCell(qgrid_data.Cell):
 		self._cellTime = time.time()-tm
 
 
-class VersionMasterDelegate(qgrid_delegates.CheckBoxDelegate):
+class VersionMasterDelegate(qgrid.delegates.CheckBoxDelegate):
 	_icons = {}
 	# custom icon disabled
 	def paint(self, painter, option, index):
@@ -200,7 +198,7 @@ class VersionMasterDelegate(qgrid_delegates.CheckBoxDelegate):
 		cellDataX['display'] = self._icons[step]
 
 		# DONT Call CheckboxDelegate.paint, call that class' parent's paint method
-		qgrid_delegates.ImageDelegate.paint(self, painter, option, index,
+		qgrid.delegates.ImageDelegate.paint(self, painter, option, index,
 		                                    self._icons[step] )
 
 	def _get_master_icon(self, step):
@@ -243,7 +241,7 @@ def dataSetter_versionSize(itemX, rowObjectX, colConfigX, rowDataX):
 
 
 
-class VersionErrorCell(qgrid_data.Cell):
+class VersionErrorCell(qgrid.data.Cell):
 	def set_data(self):
 		tm = time.time()
 

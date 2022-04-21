@@ -5,6 +5,7 @@ import datetime as dt
 from random import randint
 
 import qshot
+from qshot import qgrid
 from qshot import constants as c
 from qshot.qt import QtGui, Qt, QtCore
 import qshot.icons2 as qicons
@@ -12,8 +13,6 @@ import qshot.config as CONFIG
 import qshot.config._stupid_gui_config as CONFIG2
 import qshot.qt.style.config.color as colorconf
 import qshot.lib.timedate as timedate
-import qshot.qgrid as qgrid
-import qshot.qgrid.delegates as qgrid_delegates
 
 
 from qshot import loggers
@@ -44,7 +43,7 @@ PAINT_DAYS_REMAINING = True
 PAINT_EMPTY = False
 
 
-class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
+class TaskSummaryDelegate(qgrid.delegates.BaseDelegate):
 	_log = loggers.getLogger(__name__+'.TaskSummaryDelegate')
 	_stepColorTest = True
 	_taskColors = {}

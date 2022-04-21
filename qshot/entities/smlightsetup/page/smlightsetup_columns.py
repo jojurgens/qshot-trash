@@ -1,9 +1,8 @@
 import time
 import qshot
+from qshot import qgrid
 import qshot.gui.columns.icon_columns as icon_columns
 import qshot.gui.columns.status
-import qshot.qgrid.columns as qgrid_columns
-import qshot.qgrid.data as qgrid_data
 from qshot.lib.qpath import pathstr
 
 
@@ -21,7 +20,7 @@ def fileSize_dataSetter(itemX, rowObjectX, colConfigX, rowDataX):
 	return entry
 
 
-class ColumnConfig(qgrid_columns.ColumnConfig):
+class ColumnConfig(qgrid.columns.ColumnConfig):
 
 	def __init__(self, project, gridConfig):
 		self._columns_config = [

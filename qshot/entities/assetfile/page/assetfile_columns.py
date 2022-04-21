@@ -2,21 +2,17 @@ import sys, time
 _MAYA = False#'maya' in sys.executable
 
 import qshot
-import qshot.config.tasks as config_tasks
+from qshot import qgrid
 from qshot.qt.color import Color2
 import qshot.lib.helpers as h
 import qshot.gui.columns.status as stepstatus_columns
-import qshot.qgrid.columns as qgrid_columns
-import qshot.qgrid.data as qgrid_data
-import qshot.entities.task.page.task_menu as task_menu
 import qshot.gui.widgets.tagEditor as tagEditor
 from qshot.gui.columns.status import StatusColumn
 import qshot.gui.columns.icon_columns as icon_columns
-import qshot.gui.columns.entity_columns as entity_columns
 import qshot.icons2 as qicons
 
 
-class ColumnConfig(qgrid_columns.ColumnConfig2):
+class ColumnConfig(qgrid.columns.ColumnConfig2):
 	def __init__(self, project, gridConfig):
 		self._refactoringStuff(project, gridConfig)
 		_audit_column = {'hidden': True,
@@ -128,7 +124,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 				self.columns.append(col)
 			else:
-				if not isinstance(entry, qgrid_columns.Column):
+				if not isinstance(entry, qgrid.columns.Column):
 					raise TypeError(str(entry))
 				self.columns.append(entry)
 				if entry.code in _widths:
@@ -153,7 +149,7 @@ class LinkColumn(StatusColumn):
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
 		value = rowDataX[self.code]
 		if not value:
-			return qgrid_columns.EMPTY_CELL
+			return qgrid.columns.EMPTY_CELL
 
 		icon = None
 		if value[qshot.constants.HASH_TYPE]=='Task':
@@ -223,7 +219,7 @@ def dataSetter_render(item, rowObject, colConfig, rowData):
 	#def tr(k, v):
 	#	return '<tr><td><b>%s:</b></td><td>%s</td></tr>' % (k, v)
 	if not rowData['data']:
-		return qgrid_columns.EMPTY_CELL
+		return qgrid.columns.EMPTY_CELL
 
 	data = rowData['data'].copy()
 

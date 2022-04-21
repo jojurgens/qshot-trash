@@ -1,9 +1,8 @@
 import qshot
+from qshot import qgrid
 from qshot import Path, loggers
 from qshot.qt import QtGui
 import qshot.icons2 as qicons
-import qshot.qgrid.data as qgrid_data
-import qshot.qgrid.columns as qgrid_columns
 import qshot.gui.menus
 from qshot.projectpaths.resolve_path import _normpath
 
@@ -62,7 +61,7 @@ class PathContextMenu(qshot.gui.menus.ViewContextMenu):
 		return Path(path)
 
 
-class PathColumn(qgrid_columns.Column):
+class PathColumn(qgrid.columns.Column):
 	_defaults = {
 		'datatype': 'str',
 	    'editable': True,
@@ -108,7 +107,7 @@ class PathColumn(qgrid_columns.Column):
 class AssetPathColumn(PathColumn):
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
 		entry = super(AssetPathColumn, self).dataSetter(itemX, rowObjectX, colConfigX, rowDataX)
-		if isinstance(entry, qgrid_columns._EmptyCellValues):
+		if isinstance(entry, qgrid.columns._EmptyCellValues):
 			return entry
 
 		code = colConfigX.code

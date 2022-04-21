@@ -1,13 +1,11 @@
 import json, pprint
 from datetime import date, timedelta
-import qshot
-from qshot.qt import QtGui
-from qshot.entities.task.page import task_columns
-import qshot.qgrid.columns as qgrid_columns
-import qshot.qgrid.delegates as qgrid_delegates
-import qshot.qgrid.formatters as frm
 
-class ColumnConfig(qgrid_columns.ColumnConfig):
+import qshot
+from qshot import qgrid
+from qshot.qt import QtGui
+
+class ColumnConfig(qgrid.columns.ColumnConfig):
 
 	def __init__(self, project, gridConfig):
 		auditing = {'hidden': True, 'columnGroup': 'Auditing'}
@@ -103,7 +101,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			     'display': text
 		}
 		else:
-			return qgrid_columns.EMPTY_CELL
+			return qgrid.columns.EMPTY_CELL
 
 
 def workValidator(widget, rowData, value):
@@ -114,7 +112,7 @@ def workValidator(widget, rowData, value):
 		return False, value, ''
 	return True, value, ''
 
-class WorkDelegate(qgrid_delegates.BaseDelegate):
+class WorkDelegate(qgrid.delegates.BaseDelegate):
 	def __init__(self, *args, **kwargs):
 		super(WorkDelegate, self).__init__(*args, **kwargs)
 		self._grey = QtGui.QColor(150,150,150)

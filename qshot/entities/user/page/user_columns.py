@@ -1,9 +1,9 @@
 import qshot
+from qshot import qgrid
 from qshot import loggers
-import qshot.qgrid.columns as qgrid_columns
 
 
-class ColumnConfig(qgrid_columns.ColumnConfig):
+class ColumnConfig(qgrid.columns.ColumnConfig):
 	_log = loggers.getLogger(__name__ + '.ColumnConfig')
 
 	def __init__(self, project, gridConfig):
@@ -85,7 +85,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 
 				self.columns.append(col)
 			else:
-				#if not isinstance(entry, qgrid_columns.ColumnConfig):
+				#if not isinstance(entry, qgrid.columns.ColumnConfig):
 				#	raise TypeError(str(entry))
 				if entry.code in columns_width:
 					entry.width = columns_width[entry.code]

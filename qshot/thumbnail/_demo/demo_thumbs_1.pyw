@@ -4,20 +4,17 @@ from random import randint
 import datetime
 import qshot
 import qshot.core
+from qshot import qgrid
 from qshot import Path
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 
-from qshot.qgrid.controller import Controller
-import qshot.qgrid.columns as qgrid_columns
-import qshot.qgrid.data as qgrid_data
-from qshot.qgrid.delegates import BaseDelegate
 
 IMAGEWIDTH = 240
 FRAMES = 20
 
 
-class FilmStripDelegateOld(BaseDelegate):
+class FilmStripDelegateOld(qgrid.delegates.BaseDelegate):
 	def paint(self, painter, option, index):
 		data = index.internalPointer()
 
@@ -138,7 +135,7 @@ class FilmStripDelegateOld(BaseDelegate):
 
 
 
-class FilmStripColumn(qgrid_columns.Column):
+class FilmStripColumn(qgrid.columns.Column):
 	_defaults = {
 	    'name': 'FilmStrip',
 	    'nicename': 'FilmStrip',
@@ -296,7 +293,7 @@ class DemoWindow(QtGui.QMainWindow):
 
 		app = qshot.core.Application(
 		    id_2018=[qshot.__id2__,'Demo/Thumbnails'])
-		self.grid = Controller(
+		self.grid = qgrid.Controller(
 		    objectName2018 = 'qGrid Demo',
 		    # initialView = 'boxView',
 		    APPX = app,

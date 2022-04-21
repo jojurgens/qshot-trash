@@ -14,11 +14,11 @@ imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
 import datetime as dt
 import qshot
+from qshot import qgrid
 from qshot import api
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.lib.helpers
-from qshot.qgrid.controller import Controller
 
 """ EVENTS
 
@@ -541,7 +541,7 @@ def showEntityHistoryDialog(parent, entity_type, entity_id, standalone=False, co
 				return super(HistoryWindow, self).event(event)
 	histWindow = HistoryWindow(mainWindow)
 
-	grid = qgrid_controller.Controller(histWindow,
+	grid = qgrid.controller.Controller(histWindow,
 	                                   APPX=app,
 	                                   lazy = False,
 	                                   objectName2018 = 'qshot_eventlog3',

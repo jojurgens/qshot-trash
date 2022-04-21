@@ -4,8 +4,8 @@ we don't inherit from QtGui.QStyledItemDelegate - so that the class can be
 used as a mixin with other types of widgets, such as QLabel. There's
 probaly a smnarter way to achieve this, but I'm lazy
 """
-
 from __future__ import print_function, absolute_import
+__all__ = ['FilmStripDelegateMixin']
 
 import os, time
 ttime = time.time

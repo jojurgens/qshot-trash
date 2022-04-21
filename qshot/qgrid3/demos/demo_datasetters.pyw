@@ -5,8 +5,7 @@ from random import randint
 import _bootstrap
 from qshot.qt import QtGui, Qt, QtCore
 import qshot.core
-from qshot.qgrid2.controller import Controller
-from qshot.qgrid2.columns import Column
+from qshot.qgrid3 import Controller, Column
 
 DATA = []
 for i in range(30):

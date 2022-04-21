@@ -23,10 +23,12 @@ __all__ = ['ColumnConfig', 'ColumnConfig2',  'ColumnConfig3',
 
 import warnings
 import qshot
+from qshot import constants as const
 from qshot.qt import QtGui, QtCore, Qt
 from qshot import sdict
 import qshot.lib.helpers as h
 from qshot.lib.dicts import DictMixin
+from . import config as qgrid_config
 
 from qshot import loggers
 CRAZY_LOGGING = False
@@ -52,6 +54,10 @@ class ColumnConfig(object):
 		check_dupes = []
 		default_widths = self.args.get('defaultColumnWidths')
 		width_overrides = None
+
+		if getattr(self, 'gridConfig', {}).get(const.CUSTOM_COLUMNS_GRIDCONFIG):
+			self._addCustomColumns(self.gridConfig[const.CUSTOM_COLUMNS_GRIDCONFIG])
+
 		for entry in self._columns_config:
 			# Column config can be a tuple or a full ColumnConfig instance.
 			# We'll handle those separately.
@@ -99,24 +105,56 @@ class ColumnConfig(object):
 			self.applyOverrides(entry)
 			self.columns.append(entry)
 
-		if auditing and 'created_by_str' not in [c['code'] for c in self.columns]:
+		if auditing and 'created_by_str' not in [col['code'] for col in self.columns]:
 			self._add_auditing_columns(None, default_widths, width_overrides)
 
 		for col in self.columns:
 			if col.get('private'):
 				col['hidden'] = True
 
-		check_dupes = dict((c['code'],[]) for c in self.columns)
-		for c in self.columns:
-			check_dupes[c['code']].append(c)
-		for c in check_dupes.values():
-			if len(c)>1:
-				print(c)
-				raise ArithmeticError('Duplicate entries for column %s' % c[0]['code'])
-		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
+		check_dupes = dict((col['code'],[]) for col in self.columns)
+		for col in self.columns:
+			check_dupes[col['code']].append(col)
+		for col in check_dupes.values():
+			if len(col)>1:
+				msg = 'Duplicate entries for column %s' % col[0]['code']
+				print(msg)
+				qshot.RAISE_HELL(msg)
 
+		self.columns_by_name = dict([(col['name'], col) for col in self.columns])
 		self.setColumnColors()
 		self.setHeaderToolTips()
+
+	def _addCustomColumns(self, columns, insertIndex=None):
+		assert const.CUSTOM_COLUMNS # ide helper
+		if not insertIndex:
+			if getattr(self, '_insertCustomColumnsAfter', ''):
+				for i, x in enumerate(self._columns_config):
+					code = x[0] if isinstance(x, (list, tuple)) else x['code']
+					if code==self._insertCustomColumnsAfter:
+						insertIndex = i+1
+						break
+			else:
+				insertIndex = len(self._columns_config)
+
+		for col in columns:
+			if col['datatype']=='list':
+				from qshot.gui.widgets.value_widgets import CustomListMenu
+				col['cellContextMenu'] = CustomListMenu
+				col['showMenuOnDoubleClick'] = True
+
+			if col['datatype']=='assetlist':
+				import qshot.gui.widgets.tagEditor as tagEditor
+				qshot.constants.CUSTCOL_CLOTHSIM
+
+				clothInsertIndex = [i for i, x in enumerate(self._columns_config)
+				                    if isinstance(x, tagEditor.AssetColumn)][0]
+
+				col = tagEditor.AssetColumn(**col)
+				self._columns_config.insert(clothInsertIndex, col)
+			else:
+				self._columns_config.insert(insertIndex, col)
+			insertIndex += 1
 
 	def _add_auditing_columns(self, DEPRECATE_datatype=None, defaultWidths=None,
 	                          widthOverrides=None, private=False):#, insertAfter=None):
@@ -167,7 +205,6 @@ class ColumnConfig(object):
 		return col
 
 	def applyOverrides(self, entry):
-		# Deprecate this?
 		# 2016-02-03 passing overrides in a new, maybe cleaner way
 		if not getattr(self, 'gridConfig', None):
 			return
@@ -213,7 +250,6 @@ class ColumnConfig(object):
 					tip = tipclass.get(name)
 					if tip:
 						col['headerToolTip'] = tip
-
 
 	def _thumbnailDataColumn(self, returnConfig=False):
 		from qshot.qt.color import Color2
@@ -281,7 +317,7 @@ class ColumnConfig2(ColumnConfig):
 		self.settings = self.args = self._setColumnArgs()
 		self._columns_config = self.getColumnsData()
 		if self._insert_tasks_after_column:
-			# qshot specific; maybe this shouldnt be here
+			# qshot specific; maybe this shouldn't be here
 			self.insert_task_columns(insert_after=self._insert_tasks_after_column)
 		self.do_that_thing()
 		self.addExtraStuff()
@@ -321,6 +357,22 @@ class ColumnConfig2(ColumnConfig):
 
 
 class ColumnConfig3(ColumnConfig2):
+
+	def __init__(self, project, gridConfig):
+		self._refactoringStuff(project, gridConfig)
+
+		self.settings = self.args = self._setColumnArgs()
+		self._columns_config = self.getColumnsData()
+		if self._insert_tasks_after_column:
+			# qshot specific; maybe this shouldnt be here
+			self.insert_task_columns(insert_after=self._insert_tasks_after_column)
+		self.createColumnEntries()
+		#self.do_that_thing()
+		self.addExtraStuff()
+		self.setColumnColors()
+		self.setHeaderToolTips()
+
+
 	# More refactor fun
 	def createColumnEntries(self, auditing=True):
 		self.columns = []
@@ -359,7 +411,6 @@ class ColumnConfig3(ColumnConfig2):
 					qshot.RAISE_HELL('Duplicate entries for column %s' % code)
 					continue
 
-
 				if entry.code in default_widths:
 					entry.width = default_widths[entry.code]
 
@@ -385,8 +436,6 @@ class ColumnConfig3(ColumnConfig2):
 				raise ArithmeticError('Duplicate entries for column %s' % c[0]['code'])
 		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
 
-		self.setColumnColors()
-		self.setHeaderToolTips()
 
 	def _createEntry(self, code, name, datatype, editable, hidden,
 	                 defaultWidths, widthOverrides, **kwargs):
@@ -449,7 +498,7 @@ class Column(DictMixin):
 	    'editable': False,         # bool       False      Make column editable.
 	    'copyText': True,          # bool       False      Show readOnly editor on none-editable columns.
 	    'grouping': True,          # bool       True       Grouping enabled for this column.
-	    'columnGroup': None,       #
+	    'columnGroup': None,       #                       Put in submenu in column/groupiong menus
 	    'hidden': False,           # bool       False      Column is hidden by default.
 	    'private': False,          # bool       False      Column is invisible.
 	    'width': 50,               # int        50         Width of column.
@@ -477,25 +526,30 @@ class Column(DictMixin):
 
 	    'isGroupingRow': False,    # bool       False      Internal use only.
 	    'cellContextMenu': None,   # class                 Class to use for context menu.
+	    'cellContextMenuArgs': None, # dict                Args that will be passed to context menu.
 	    'draggable': False,        # bool       False      Allow dragging row when grabbing this column. Dragging must be enabled on the view
+	    'fontConfig': {},          # dict                  qfont, bold
+	    'setters': {},             # dict                  Only used once?
+	    'showMenuOnDoubleClick': False, # bool  False      Show context menu when dovle clicking cell
 
-	    'fontConfig': {},
-	    'setters': {},
-	    'showMenuOnDoubleClick': False,
-
-	    'colorOverrides2019': None, # not in use
-	    'auditing': None, # put in auditing columnGroup. Why do we need an arg for this?
-	    'groupHack': None, # dont remember
-	    'hideZero': False,
-	    'step': None, # task columns only
-	    'offsetLeft': None, # hardly used
-	    'offsetTop': None,  # hardly used
-	    'grouping': True,
-	    'cellDelegateArgs': None,
-	    'isFileName': False, # PathCell only - but might wanna use it
-	    'cellProgressBar': False,
-	    'includeInExport': True # include columns when exporting to Excel
+	    'colorOverrides2019': None, # dict                 not in use?
+	    'auditing': None,           # bool?     False?     Put in auditing columnGroup. Why do we need an arg for this?
+	    'groupHack': None,          # ?                    Don't remember. Probably not in use
+	    'hideZero': False,          # bool      False      Don't display 0 in int and float columns
+	    'step': None,               # ?                    Task columns only. Not sure if we need it
+	    'offsetLeft': None,         # int                  Delegate offset value. Hardly used
+	    'offsetTop': None,          # int                  Delegate offset value. Hardly used
+	    'grouping': True,           # bool      True       Enable grouping
+	    'cellDelegateArgs': None,   # bool                 Additional args passed to custom delegates
+	    'isFileName': False,        # bool      False      PathCell only - but might wanna use it
+	    'cellProgressBar': False,   # bool      False      Seq status colums. Not sure if this is used
+	    'includeInExport': True,    # bool      True       Include columns when exporting to Excel
+		'customColumnSchema': None, # dict
 	}
+	# Undocumented:
+	# cellContextMenu_args customColumn dataGetter dataSetter delegate forceVisible
+	# showMenuOnSingleClick showTooltip toolTipSetter2019 tooltip validateColumn
+	# visible yet_another_color_config
 
 	_emptyPlaceholder = {
 			'value': '',
@@ -581,7 +635,8 @@ class Column(DictMixin):
 
 
 class ColumnList(DictMixin):
-	_log = loggers.getLogger(__name__+'.ColumnList')
+	_log = loggers.getLogger('qshot.qgrid.ColumnList')
+	_log.setLevel(qgrid_config.LOGLEVELS['qshot.qgrid.ColumnList'])
 
 	def __init__(self, columns=None, data=None, columnOrder=None, gridConfig=None):
 		self._log.debug('')
@@ -711,7 +766,7 @@ class ColumnList(DictMixin):
 		return not self.isHidden(name)
 
 	def hide(self, name):
-		self._log.debug('')
+		self._log.nag('')
 		col = self.get(name)
 		col['hidden'] = True # emit
 		return col

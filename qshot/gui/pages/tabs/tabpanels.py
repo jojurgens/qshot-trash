@@ -466,7 +466,7 @@ class GalleryPanel(PagePanel):
 		p.EntityPage._onSubTabSelectionChanged
 
 		# Emits object, object, object, list - (subtab, subpage, view, entities)
-		from qshot.qgrid2.config import CRASHY
+		from qshot.qgrid.config import CRASHY
 		if CRASHY.emitLessSelectionData:
 			args = (self, self.content, object(), data[qgconst.SL_ROWDATA])
 		else:
@@ -499,7 +499,6 @@ class LinkedAssetsTab(PagePanel):
 			ids = [d['id'] for d in parentPageData]
 
 		condition = api.requests.assets_linked_to_seqshots(linktype, ids)
-
 		self.content.pageGrid.LOADER.load17(condition)
 
 

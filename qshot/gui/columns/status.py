@@ -1,13 +1,12 @@
 import qshot
+from qshot import qgrid
 from qshot import loggers
 import qshot.config.tasks as config_tasks
-from qshot.qgrid import delegates as qgrid_delegates
-import qshot.qgrid.columns as qgrid_columns
 import qshot.gui.columns.icon_columns as icon_columns
 from qshot.gui.menus import ViewContextMenu, QtCore
 from qshot.qt import Qt, qthelpers as qth
 
-class StatusDelegate(qgrid_delegates.BaseDelegate):
+class StatusDelegate(qgrid.delegates.BaseDelegate):
 	def paint(self, painter, option, index):
 		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
 
@@ -46,7 +45,7 @@ class StatusDelegate(qgrid_delegates.BaseDelegate):
 						     cellDataX['display'])
 
 
-class StatusColumn(qgrid_columns.Column):
+class StatusColumn(qgrid.columns.Column):
 	def __init__(self, *args, **kwargs):
 		self._defaults = self.statusStepThingsDefaults()
 		self._statuses = {}

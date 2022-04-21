@@ -3,7 +3,7 @@ The Completer widget is a piece of shit and needs to be updated or replaced.
 """
 import _bootstrap
 from qshot.qt import QtGui, QtCore, Qt
-from qshot.qgrid2.delegates import BaseDelegate
+from qshot.qgrid3.delegates import BaseDelegate
 from qshot.lib.debug import ANIMALS
 from _demo_delegates import MouseTrackingDelegate
 

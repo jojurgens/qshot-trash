@@ -3,6 +3,7 @@
 __all__ = ['NoteIconDelegate', 'NoteSummaryDelegate']
 import os
 import qshot
+from qshot import qgrid
 from qshot.qt import QtCore, QtGui, Qt, PainterSaveRestore
 from qshot.qt.QtCore import QSize
 from qshot.qt.QtGui import QColor, QPen, QBrush
@@ -251,7 +252,7 @@ class NoteSummaryDelegate(NoteIconDelegate):
 		return rightTextOffset, rightTextStart
 
 
-class NoteThumbnailDelegate(qgrid_delegates.FilmStripDelegate):
+class NoteThumbnailDelegate(qgrid.delegates.FilmStripDelegate):
 	def __init__(self, *args, **kwargs):
 		super(NoteThumbnailDelegate, self).__init__(*args, **kwargs)
 		self._pen = QPen(QColor(*_GRID_COLOR))
@@ -295,7 +296,7 @@ def _delegate_drawGrid(self, painter, option, index, drawTopGridLine=False):
 		painter.drawLine(QtCore.QLine(x, b, r, b))
 
 
-class NoteTextDelegate(qgrid_delegates.BaseDelegate):
+class NoteTextDelegate(qgrid.delegates.BaseDelegate):
 	def getColors2019(self, painter, option, index, columnConfig,
 	                  itemX=None, colConfigX=None, rowDataX=None, cellDataX=None):
 		fc,bg = super(NoteTextDelegate, self).getColors2019(
@@ -305,7 +306,7 @@ class NoteTextDelegate(qgrid_delegates.BaseDelegate):
 			fc = QtGui.QColor(1,170,170).toRgb()
 		return fc, bg
 
-class NoteHtmlDelegate(qgrid_delegates.HtmlDelegate):
+class NoteHtmlDelegate(qgrid.delegates.HtmlDelegate):
 	pass
 
 for cls in (NoteIconDelegate, #NoteThumbnailDelegate,

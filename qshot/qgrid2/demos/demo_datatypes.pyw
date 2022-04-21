@@ -5,11 +5,11 @@ import _bootstrap
 
 import qshot
 from qshot.qt import QtCore, QtGui
+from qshot.qgrid2 import Controller
 import qshot.icons2 as qicons
 from qshot import Path
 from qshot.lib.dicts import sdict
 from qshot.qt.color import Color2
-from qshot.qgrid2.controller import Controller
 class QgridDemoApp(qshot.core.Application):
 	pass
 

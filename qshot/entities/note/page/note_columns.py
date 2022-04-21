@@ -1,13 +1,11 @@
 import time, os, sys
+from qshot import qgrid
 import qshot.lib.helpers as h
 import qshot.icons2 as qicons
-import qshot.config.tasks as config_tasks
-import qshot.qgrid.columns as qgrid_columns
 import qshot.entities.task.page.task_columns as task_columns # @import_error_wtf 2019-10-10
-import qshot.gui.columns.icon_columns as icon_columns
 import qshot.entities.note.page.note_delegates as note_delegates
 
-class ColumnConfig(qgrid_columns.ColumnConfig):
+class ColumnConfig(qgrid.columns.ColumnConfig):
 
 	def _config(self, gridConfig):
 		#from qshot.qt.color import Color2
@@ -105,7 +103,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 					col.update(config)
 				self.columns.append(col)
 			else:
-				if not isinstance(entry, qgrid_columns.Column):
+				if not isinstance(entry, qgrid.columns.Column):
 					raise TypeError(str(entry))
 				self.columns.append(entry)
 
@@ -153,7 +151,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			if seq:
 				result = dict((k, seq) for k in ('value','sort','display','group'))
 				return result
-		return qgrid_columns.EMPTY_CELL
+		return qgrid.columns.EMPTY_CELL
 
 
 	def _greyIfClosed(self, key, item, rowObject, colConfig, rowData):

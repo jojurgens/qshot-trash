@@ -1,6 +1,5 @@
 
-from qshot.qgrid.columns import Column
-import qshot.qgrid.columns as qgrid_columns
+from qshot import qgrid
 from qshot import loggers
 from qshot.gui.widgets import tagEditor
 from qshot.gui.columns.misc_columns import InterestDelegate
@@ -9,7 +8,7 @@ import qshot.entities.candidate
 
 
 IS_DEV = False
-class ColumnConfig(qgrid_columns.ColumnConfig):
+class ColumnConfig(qgrid.columns.ColumnConfig):
 	_log = loggers.getLogger(__name__ + '.ColumnConfig')
 
 	def __init__(self, project, gridConfig, **swallow):
@@ -103,7 +102,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 
 				self.columns.append(col)
 			else:
-				#if not isinstance(entry, qgrid_columns.ColumnConfig):
+				#if not isinstance(entry, qgrid.columns.ColumnConfig):
 				#	raise TypeError(str(entry))
 				if entry.code in columns_width:
 					entry.width = columns_width[entry.code]

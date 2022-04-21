@@ -1,6 +1,6 @@
 import qshot
+from qshot import qgrid
 from qshot import constants as c
-import qshot.qgrid.columns as qgrid_columns
 from qshot.qt.color import Color2
 import qshot.config as CONFIG
 from qshot.config import dbconfig as dconf
@@ -23,7 +23,7 @@ _MAYA = False#'maya' in sys.executable
 
 WORDWRAP = True
 
-class ColumnConfig(qgrid_columns.ColumnConfig2):
+class ColumnConfig(qgrid.columns.ColumnConfig2):
 	_insert_tasks_after_column = 'audio_offset'
 	_insertCustomColumnsAfter = 'tagstr'
 	entity_type = 'Shot'
@@ -460,7 +460,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		if rowData['cut_duration'] and rowData['sec_per_day']:
 			value = (rowData['cut_duration'] / fps) / rowData['sec_per_day']
 		else:
-			return qgrid_columns.EMPTY_CELL
+			return qgrid.columns.EMPTY_CELL
 
 		return {'value':   value,
 	            'display': '%s d' % round(value, 1),

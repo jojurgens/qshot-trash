@@ -3,9 +3,9 @@
 import json, pprint
 from datetime import date, timedelta
 import qshot
+from qshot import qgrid
 from qshot.qt import QtGui, Qt
 import qshot.icons2 as qicons
-import qshot.qgrid.columns as qgrid_columns
 import qshot.gui.columns.icon_columns as icon_columns
 import qshot.entities.gitlog.page.gitlog_config as conf
 
@@ -14,7 +14,7 @@ import qshot.icons2 as QIcons
 TT_ICON = qicons.logos.tripletex_16.QPixmap
 FM_ICON = qicons.logos.filemaker_16.QPixmap
 
-class ColumnConfig(qgrid_columns.ColumnConfig3):
+class ColumnConfig(qgrid.columns.ColumnConfig3):
 
 	_repoIcons   = {x['code']: x['icon'].QPixmap for x in conf.REPOS if x}#.scaled(16, 16, Qt.IgnoreAspectRatio, Qt.SmoothTransformation) for x in conf.REPOS}
 	_authorIcons = {x['code']: x['icon'].QPixmap.scaled(16, 16, Qt.IgnoreAspectRatio, Qt.SmoothTransformation) for x in conf.AUTHORS if x}

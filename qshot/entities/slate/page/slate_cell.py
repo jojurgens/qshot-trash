@@ -1,15 +1,13 @@
 import time
 import datetime as dt
+
 import qshot
+from qshot import qgrid
 from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.lib.qpath import pathstr
 from qshot.qt.color import Color2
 import qshot.icons2 as qicons
-import qshot.entities.version.summary as summary
-import qshot.qgrid.data as qgrid_data
-import qshot.qgrid.delegates as qgrid_delegates
-import qshot.qgrid.columns as qgrid_columns
 import qshot.api.slate
 
 _COLORS = {
@@ -21,7 +19,7 @@ _COLORS = {
 from qshot import loggers
 NAG = qshot.config.debug2.ANNOYING_LOGGING['Version.cell']
 
-class SlateNameColumn(qgrid_columns.Column):
+class SlateNameColumn(qgrid.columns.Column):
     _defaults = {
 	    'datatype':   'str',
 	    'code':       'name',
@@ -51,7 +49,7 @@ class SlateNameColumn(qgrid_columns.Column):
 		entry['display'] = (' / '.join(tokens))
 		return entry
 
-class CountDelegate(qgrid_delegates.BaseDelegate):
+class CountDelegate(qgrid.delegates.BaseDelegate):
 	def __init__(self, *args, **kwargs):
 		super(CountDelegate, self).__init__(*args, **kwargs)
 
@@ -68,7 +66,7 @@ class CountDelegate(qgrid_delegates.BaseDelegate):
 	def getColors2019(self, painter, option, index, columnConfig,
                      itemX=None, colConfigX=None, rowDataX=None, cellDataX=None):
 
-		fontColor, bgColor = qgrid_delegates.BaseDelegate.getColors2019(
+		fontColor, bgColor = qgrid.delegates.BaseDelegate.getColors2019(
 		    self, painter, option, index, columnConfig, itemX, colConfigX, rowDataX, cellDataX)
 
 		if colConfigX.code=='code' and rowDataX['code'].startswith('z'):

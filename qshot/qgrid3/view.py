@@ -9,8 +9,10 @@ __all__ = ['TreeView', 'ListView', '_ViewBase']
 
 import os, time
 import cPickle
+import inspect
 
 import qshot
+from qshot import constants as c
 from qshot import Path
 import qshot.icons2 as qicons
 from qshot.qt import QtGui, QtCore, Qt
@@ -30,7 +32,6 @@ from . config import LOGLEVELS
 from . config import CRASHY
 
 from qshot import loggers
-_LOGLEVEL = _qgrid_config.LOGLEVELS['view']
 
 # ==============================================================================
 
@@ -72,14 +73,6 @@ class _GroupingMixin(object):
 
 	def spanAll(self, state):
 		'''Span all top level entries (grouping rows).'''
-		self._log.debug('')
-		if not qshotConfig.MULTI_GROUPING:
-			row_count = self.model().rowCount(QtCore.QModelIndex())
-			for row in range(row_count):
-				self.setFirstColumnSpanned(row, QtCore.QModelIndex(), state)
-			return
-
-		# moved back from qgrid/scratch.py - unchanged since May 2016
 		model = self.model()
 		rowCount = model.rowCount
 		INDEXES = []
@@ -182,7 +175,9 @@ class _DragDropMixin(QtCore.QObject):
 			self._popupMessage.hide()
 			self._popupMessage.showWhileMouseDown = False
 
-		if indexAt.isValid():
+		# Activate editor immediately if clicking with left button and
+		# `singleClick` is True on clicked column
+		if event.button() == Qt.LeftButton and indexAt.isValid():
 			item = indexAt.internalPointer()
 			if item and not item.isGroupingRow:
 				colConfig = item.columnConfig(indexAt)
@@ -276,7 +271,7 @@ class _DragDropMixin(QtCore.QObject):
 			indexes = [indexAt]
 			slected = [itemAt.sourceData] # Gallery fail 2021-09-07
 		else:
-			indexes = self.getSelected()
+			indexes = self._getTooMuchSelectionData()
 			slected = [x.sourcedata for x in indexes]
 
 		if not slected:
@@ -326,23 +321,27 @@ class _DragDropMixin(QtCore.QObject):
 		entity_type = slected[0]['entity_type']
 		mimeData.setData('entity_type', entity_type)
 
-		if not (entity_type in ('Shot', 'Take', 'Version')
-		        and dragOptions['Shot']=='nukeReadNode'):
-			# Set text to entity code, so that we can drag drop into mails etc
-			# Note that if urls are added to the MimeData, that takes precedense
-			mimeData.setText(', '.join([x['code'] for x in slected]))
+		##if not (entity_type in ('Shot', 'Take', 'Version')
+		##        and dragOptions['Shot']=='nukeReadNode'):
+		##	# Set text to entity code, so that we can drag drop into mails etc
+		##	# Note that if urls are added to the MimeData, that takes precedense
+		##	mimeData.setText(', '.join([x['code'] for x in slected]))
 
 		# In addition to various Qshot data, we will add files (usually
 		# thumbnails or version frames) or Nuke ReadNodes
+		if entity_type=='Asset':
+			qshot_pyfile = self._getQshotDataText(slected)
+			mimeData.setUrls([QtCore.QUrl.fromLocalFile(qshot_pyfile)])
+
 		if entity_type in ('Shot', 'Take', 'Version'):
-			if dragOptions['Shot']=='nukeReadNode':
-				text = dnd._setupNukeDrag(entity_type, slected)
-				mimeData.setText(text)
-			else:
-				files = dnd._setupVersionDragFiles(entity_type, dragOptions['Shot'],
-				                                   slected)
-				if files:
-					mimeData.setUrls(map(QtCore.QUrl.fromLocalFile, files))
+			#if dragOptions['Shot']=='nukeReadNode':
+			#	text = dnd._setupNukeDrag(entity_type, slected)
+			#	mimeData.setText(text)
+			#else:
+			files = dnd._setupVersionDragFiles(entity_type, dragOptions['Shot'],
+											   slected)
+			if files:
+				mimeData.setUrls(map(QtCore.QUrl.fromLocalFile, files))
 
 		elif entity_type == 'Movie':
 			paths = [os.path.normpath(x['path_base']) for x in slected]
@@ -357,7 +356,15 @@ class _DragDropMixin(QtCore.QObject):
 		# Removed a lot of filthy hack code to drag'n drop assets into Maya.
 		# This has to be redone in a more professional way that works with QLoad.
 		# Last version of code in Git 8f115e27a94d6bc45e16c601bf7c7312a20edc3c
+
+##		# trying in a new way - drag drop qshot json data to Maya/Nuke:
+##		qshotJson = self._getQshotDataText(slected)
+##		mimeData.setText(qshotJson)
 		return mimeData, pixmap
+
+	def _getQshotDataText(self, slected):
+		import qshot.actions.drag_data as dr
+		return dr.getMayaDragData(slected)
 
 	def _getDragImage(self, slected, indexAt):
 		QImage, QPainter, QRect, QColor = (QtGui.QImage, QtGui.QPainter,
@@ -567,7 +574,7 @@ class _DragDropMixin(QtCore.QObject):
 					if filename:
 						filepaths.append(filename)
 				else:
-					localFile = unicode(url.toLocalFile())
+					localFile = url.toLocalFile()
 					if not localFile:
 						# QUrl.toLocalFile() just returns an empty string (in PySide and PyQt5)
 						import urllib
@@ -802,13 +809,13 @@ class _ViewBase(_DragDropMixin):
 		return self.CONTROLLER.appGrid
 
 	def _focusInEvent(self, event):
-		if qshotConfig.SHOW_GRID_FOCUS or qshot.DEV:
+		if qshotConfig.SHOW_GRID_FOCUS:
 			self.setStyleSheet('{focused}{header}'.format(**self._styleSheets))
 		# 0: Not focused, 1: focused, 2: set after first mousePress
 		self._focused = 1
 
 	def _focusOutEvent(self, event):
-		if qshotConfig.SHOW_GRID_FOCUS or qshot.DEV:
+		if qshotConfig.SHOW_GRID_FOCUS:
 			self.setStyleSheet('{focused}{noFocus}'.format(**self._styleSheets))
 		# 0: Not focused, 1: focused, 2: set after first mousePress
 		self._focused = 0
@@ -828,17 +835,38 @@ class _ViewBase(_DragDropMixin):
 		                  for item in self.getSelectedItems()
 		                  if not item.isGroupingRow]
 
-		if _qgrid_config.INSTACLICK_CHECKBOX and isinstance(self, TreeView):
-			# Just act immediately when clicking checkboxes, rather than waiting
-			# for second click. Requiring another click was done to avoid accidental
-			# value changes when focusing the grid, but it's just bloody annoying
-			# and makes the user (me!) think that he checkBox isn't working
-			indexAt = self.indexAt(event.pos())
-			cbRect, cursLocPos, hovering = \
-		        delegates.checkBoxRect(self, self.visualRect(indexAt))
-			if hovering:
-				item = indexAt.internalPointer()
-				if not item.isGroupingRow:
+		if event.button() == Qt.LeftButton:
+			# CheckBox stuff
+			if _qgrid_config.INSTACLICK_CHECKBOX and isinstance(self, TreeView):
+				# Just act immediately when clicking checkboxes, rather than waiting
+				# for second click. Requiring another click was done to avoid accidental
+				# value changes when focusing the grid, but it's just bloody annoying
+				# and makes the user (me!) think that he checkBox isn't working
+				indexAt = self.indexAt(event.pos())
+				cbRect, cursLocPos, hovering = \
+					delegates.checkBoxRect(self, self.visualRect(indexAt))
+				if hovering:
+					item = indexAt.internalPointer()
+					if item and not item.isGroupingRow:
+						colConfigX, rowDataX, cellDataX = item.rowInfo(['col','row','cell'],
+																	   index2017=indexAt,
+																	   caller='_ViewBase._mouseReleaseEvent')
+
+						if colConfigX.datatype=='bool':
+							self.model().modelDataEdited.emit({'column': colConfigX.code,
+															   'rows':   [rowDataX],
+															   'value':  not cellDataX['value'],
+															   'caller': 'Model.setData'})
+							self.model().layoutChanged.emit()
+			elif self._focused==2 and isinstance(self, TreeView):
+				# Possible bug: What happens if releasing a drop
+				# self._focused==2 means that this is the second time user clicks the grid.
+				# This is to avoid accidentally setting vakues when focusing the grid.
+				indexAt = self.indexAt(event.pos())
+				cbRect, cursLocPos, hovering = \
+					delegates.checkBoxRect(self, self.visualRect(indexAt))
+				if hovering:
+					item = indexAt.internalPointer()
 					colConfigX, rowDataX, cellDataX = item.rowInfo(['col','row','cell'],
 																   index2017=indexAt,
 																   caller='_ViewBase._mouseReleaseEvent')
@@ -848,24 +876,7 @@ class _ViewBase(_DragDropMixin):
 														   'rows':   [rowDataX],
 														   'value':  not cellDataX['value'],
 														   'caller': 'Model.setData'})
-		elif self._focused==2 and isinstance(self, TreeView):
-			# Possible bug: What happens if releasing a drop
-			# self._focused==2 means that this is the second time user clicks the grid.
-			# This is to avoid accidentally setting vakues when focusing the grid.
-			indexAt = self.indexAt(event.pos())
-			cbRect, cursLocPos, hovering = \
-		        delegates.checkBoxRect(self, self.visualRect(indexAt))
-			if hovering:
-				item = indexAt.internalPointer()
-				colConfigX, rowDataX, cellDataX = item.rowInfo(['col','row','cell'],
-				                                               index2017=indexAt,
-				                                               caller='_ViewBase._mouseReleaseEvent')
-
-				if colConfigX.datatype=='bool':
-					self.model().modelDataEdited.emit({'column': colConfigX.code,
-				                                       'rows':   [rowDataX],
-				                                       'value':  not cellDataX['value'],
-				                                       'caller': 'Model.setData'})
+						self.model().layoutChanged.emit()
 		# 0: Not focused, 1: focused, 2: set after first mousePress
 		self._focused = 2
 
@@ -995,7 +1006,7 @@ class _ViewBase(_DragDropMixin):
 		"""
 		# Todo: I don't think signal_afterGridSelectionChanged__view is emitted after CLEARING
 		# selection, whereas signal_gridSelectionChanged__view is
-		selected = self.getSelected()
+		selected = self._getTooMuchSelectionData()
 		rowdata = [x['sourcedata'] for x in selected]
 		if _qgrid_config.CRASHY.emitLessSelectionData:
 			args = {
@@ -1016,14 +1027,14 @@ class _ViewBase(_DragDropMixin):
 		msg = ('%s - emit %%s selectionChange (%i rows selected)'
 		       % (self.objectName(), len(rowdata)))
 		if what=='emitSelectionChanged':
-			self._log.debug2(msg % 'ON')
+			self._log.nag(msg % 'ON')
 			self.signal_gridSelectionChanged__view.emit(args)
 			# QuickFix: This is called with emitSelectionChanged after CLEARING
 			# selection, but not with afterSelectionChanged. So just call that from here.
 			if not len(rowdata):
 				self._emitSelectionChange('afterSelectionChanged', '_emitSelectionChange')
 		elif what=='afterSelectionChanged':
-			self._log.debug2(msg % 'AFTER')
+			self._log.nag(msg % 'AFTER')
 			self.signal_afterGridSelectionChanged__view.emit(args)
 
 	def __getRows(): pass
@@ -1032,6 +1043,7 @@ class _ViewBase(_DragDropMixin):
 	# not `getIndexes()`, etc
 
 	def cellUnderMouse(self):
+		# not much used, and seems to fail when selecting the lowest part of a row
 		indexAt = self.indexAt(self.mapFromGlobal(QtGui.QCursor.pos()))
 		if not indexAt.isValid():
 			return None
@@ -1095,7 +1107,7 @@ class _ViewBase(_DragDropMixin):
 	# Sep 2017: qshot.QGRID_SELECTIONCHANGED_DRASTIC_REFACTOR was added in May 2017;
 	# removed old code and made this the new default
 
-	def getSelected(self):
+	def getSelected(self, secret=''):
 		# TODO: ? Get selected column number. This remains the same when columns
 		#         are reordered. Maybe it's SelectionModel, dunno
 		# TODO: ? The last selection is returned when in fact nothing is selected
@@ -1155,6 +1167,7 @@ class _ViewBase(_DragDropMixin):
 		if time.time()-TM > 0.2:
 			print('Get selection %s' % (time.time()-TM))
 		return rows
+	_getTooMuchSelectionData = lambda slf: slf.getSelected('sljdowdiwjidjwijd')
 
 	def getSelectedIndexes(self, caller=''): # rename
 		if LOGLEVELS['View.getSelectedIndexes']:
@@ -1178,7 +1191,7 @@ class _ViewBase(_DragDropMixin):
 			# what's the point passing the position anyway
 			globalPosition = self.viewport().mapToGlobal(position)
 
-		selected = self.getSelected()
+		selected = self._getTooMuchSelectionData()
 		if not selected:
 			# Show default qgrid menu when nothing is selected
 			try:
@@ -1207,14 +1220,30 @@ class _ViewBase(_DragDropMixin):
 			menu = self._setupViewContextMenu(self, '')
 
 		elif first.kolumnConfig.cellContextMenu and not controlKeyDown:
+			menuClass = first.kolumnConfig.cellContextMenu
 			# Clicked column has a custom contextmenu. This is set in the column config
-			menu = first.kolumnConfig.cellContextMenu(self, self.getAppHack())
+			if getattr(menuClass, 'REFACTOR_MENUS_2022', False):
+				kwargs = first.kolumnConfig.cellContextMenuArgs or {}
+				menu = menuClass(self, first.kolumnConfig,
+								 [x.sourcedata for x in selected],
+								 **kwargs)
+			else:
+				# ToDo: This shouldnt take app as argument
+				""" # Refactor ugliness @#  (tm)  # - - - - - - -  */ * / * */  *+ -q11 """
+				if qshot.DEV2022:
+					# Refactor ugliness - getting rid of app argument to menus
+					menu = menuClass(self)
+				else:
+					try:
+						menu = menuClass(self)
+					except:
+						menu = menuClass(self, self.getAppHack())
 
-		elif self._classes.get('GridContextMenuX'):
+		elif self._classes.get(c.QGRID_MENU):
 			# Entity type has custom menu class. Note that this is overridden by
 			# the cell specific option above (first.columnConfig.cellContextMenu)
 			# TODO: clean this up a lot better later
-			func = self._classes['GridContextMenuX']
+			func = self._classes[c.QGRID_MENU]
 			menu = func(self, self.getAppHack())
 
 		if not _qgrid_config.CRASHY.disableMousePressSignalsFromView:
@@ -1223,6 +1252,8 @@ class _ViewBase(_DragDropMixin):
 			if hasattr(menu, 'signal_command'):
 				menu.signal_command.connect(
 					lambda *x: self.signal_command_view.emit(*x))
+			else:
+				qshot.RAISE_HELL('No signal_command')
 
 		menu.exec_(globalPosition)
 
@@ -1242,8 +1273,8 @@ class _ViewBase(_DragDropMixin):
 		menu.sig_showHideColumns.connect(lambda *x: self.showHideColumns(*x))
 		menu.sig_setGlobalGridOption.connect(lambda x: self.setGlobalGridOption(**x))
 		#menu.sig_restoreGridDefaults.connect(self.CONTROLLER.__restoreDefaults)
-		menu.sig_addCustomColumn.connect(
-		    lambda: self.CONTROLLER.signal_command_view.emit('addCustomColumn', {}))
+		menu._customColumnsSignalFromMenu.connect(
+		    lambda what: self.CONTROLLER.signal_command_view.emit(what, {}))
 		menu.sig_sortTaskColumn.connect( lambda *x: self._sortTaskColumnHack(*x))
 
 		if (_qgrid_config.CONTEXT_SIGNALS
@@ -1285,6 +1316,14 @@ class _ViewBase(_DragDropMixin):
 			                    self.y()+10)
 		self._popupMessage.updatePosition(pos)
 		return self._popupMessage
+
+
+	def _debug_info(self):
+		# Cheap hack: Try to grab some debug info from the parent page. This
+		# is added to RollBar error reports, so we can tell which page/grid the
+		# error originates from
+		data = self.CONTROLLER.parent().page._debug_info()
+		return data
 
 _DOUBLE_HEADER = 1
 class _TreeViewHeader(QtGui.QHeaderView):
@@ -1334,8 +1373,8 @@ class _TreeViewHeader(QtGui.QHeaderView):
 
 
 class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
-	_log = loggers.getLogger(__name__+'.TreeView')
-	_log.setLevel(_LOGLEVEL)
+	_log = loggers.getLogger('qshot.qgrid.store..TreeView')
+	_log.setLevel(_qgrid_config.LOGLEVELS['qshot.qgrid.view'])
 
 	__all_instances = []
 
@@ -1650,13 +1689,15 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		keyPress = QtCore.QEvent.KeyPress
 		if event.type() == keyPress:
 			if event.modifiers() and event.key() == Qt.Key_A:
+				self._log.debug('Select all')
 				self.selectAll()
 			elif event.key() == Qt.Key_Escape and self.hasFocus():
+				self._log.debug('Clear Selection')
 				self.clearSelection()
 			elif event.key() in (Qt.Key_F2, Qt.Key_Enter):
+				self._log.debug('Edit column under mouse')
 				pos = self.mapFromGlobal(self.cursor().pos())
 				indexAt = self.indexAt(QtCore.QPoint(pos.x(),pos.y()-self.header().height()))
-				print('HOTKEY EDIT')
 				self.edit(indexAt)
 		if not self.isEditing:
 			super(TreeView, self).keyPressEvent(event)
@@ -1750,7 +1791,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 	def showColumn(self, name):
 		"""http://doc.qt.io/qt-4.8/qtreeview.html#showColumn"""
 		col = self.columns().show(name)
-		self._log.debug('%i - show %s/%s (v: %i)' % (id(self), name, col['num'], self.header().visualIndex(col['num'])))
+		self._log.nag('%i - show %s/%s (v: %i)' % (id(self), name, col['num'], self.header().visualIndex(col['num'])))
 		super(TreeView, self).showColumn(col['num'])
 
 	def getColumnWidths(self):
@@ -1900,8 +1941,8 @@ class ListView(QtGui.QListView, _ViewBase):
 	signal_requestResize = QtCore.pyqtSignal(int)
 	mousePressed = QtCore.pyqtSignal(object)
 
-	_log = loggers.getLogger(__name__+'.ListView')
-	_log.setLevel(_LOGLEVEL)
+	_log = loggers.getLogger('qshot.qgrid.ListView')
+	_log.setLevel(_qgrid_config.LOGLEVELS['qshot.qgrid.view'])
 
 	def __init__(self, parent,
 	             controller = None,

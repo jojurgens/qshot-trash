@@ -3,10 +3,9 @@ from __future__ import division
 import json, pprint
 from datetime import date, timedelta
 import qshot
+from qshot import qgrid
 from qshot.qt import QtGui, Qt
-import qshot.qgrid.columns as qgrid_columns
 import qshot.gui.columns.icon_columns as icon_columns
-import qshot.qgrid.delegates as qgrid_delegates
 import qshot.qgrid.formatters as frm
 import qshot.gui.widgets.value_widgets as value_widgets
 import qshot.entities.skattefunn.page.skattefunn_config as conf
@@ -16,7 +15,7 @@ import qshot.icons2 as qicons
 TT_ICON = qicons.logos.tripletex_16.QPixmap
 FM_ICON = qicons.logos.filemaker_16.QPixmap
 
-class ColumnConfig(qgrid_columns.ColumnConfig):
+class ColumnConfig(qgrid.columns.ColumnConfig):
 
 	def __init__(self, project, gridConfig):
 		auditing = {'hidden': True, 'columnGroup': 'Auditing'}
@@ -117,7 +116,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 	def dataSetter_activity(self, x, xx, colConfigX, rowDataX):
 		value = rowDataX['skatteactivity']
 		if not value:
-			return qgrid_columns.EMPTY_CELL
+			return qgrid.columns.EMPTY_CELL
 		else:
 			return {
 				'value': value,
@@ -168,7 +167,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		}
 
 
-class SkatteHoursDelegate(qgrid_delegates.BaseDelegate):
+class SkatteHoursDelegate(qgrid.delegates.BaseDelegate):
 	def __init__(self, *args, **kwargs):
 		super(SkatteHoursDelegate, self).__init__(*args, **kwargs)
 		self._grey = QtGui.QColor(150,150,150)
@@ -188,7 +187,7 @@ class SkatteHoursDelegate(qgrid_delegates.BaseDelegate):
 		return fontColor, bgColor
 
 
-class SkatteFunnyDelegate(qgrid_delegates.BaseDelegate):
+class SkatteFunnyDelegate(qgrid.delegates.BaseDelegate):
 	def __init__(self, *args, **kwargs):
 		super(SkatteFunnyDelegate, self).__init__(*args, **kwargs)
 		self._grey = QtGui.QColor(150,150,150)
@@ -208,7 +207,7 @@ class SkatteFunnyDelegate(qgrid_delegates.BaseDelegate):
 		return fontColor, bgColor
 
 
-class ActivityDelegate(qgrid_delegates.BaseDelegate):
+class ActivityDelegate(qgrid.delegates.BaseDelegate):
 	def __init__(self, *args, **kwargs):
 		super(ActivityDelegate, self).__init__(*args, **kwargs)
 		self._brushes = {}
@@ -243,7 +242,7 @@ class ActivityDelegate(qgrid_delegates.BaseDelegate):
 			                 cellDataX['display'])
 
 
-class ProjectDelegate(qgrid_delegates.BaseDelegate):
+class ProjectDelegate(qgrid.delegates.BaseDelegate):
 	def __init__(self, *args, **kwargs):
 		super(ProjectDelegate, self).__init__(*args, **kwargs)
 		self._colors = {

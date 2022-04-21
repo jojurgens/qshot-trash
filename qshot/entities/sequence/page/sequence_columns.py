@@ -1,18 +1,17 @@
 import sys
 import qshot
+from qshot import qgrid
 import qshot.config as CONFIG
 import qshot.config.tasks as config_tasks
-import qshot.gui.columns.icon_columns as icon_columns
 import qshot.gui.columns.current_step as current_step
 import qshot.gui.columns.entity_columns as entity_columns
 import qshot.entities.task.page.task_summary as task_summary
 import qshot.gui.columns.status
 import qshot.gui.widgets.tagEditor as tagEditor
-import qshot.qgrid.columns as qgrid_columns
 import qshot.icons2 as qicons
 
 
-class ColumnConfig(qgrid_columns.ColumnConfig2):
+class ColumnConfig(qgrid.columns.ColumnConfig2):
 	_insert_tasks_after_column = 'location'
 	_insertCustomColumnsAfter = 'tagstr'
 

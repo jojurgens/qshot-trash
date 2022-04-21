@@ -1,13 +1,12 @@
 import qshot
-import qshot.qgrid.columns as qgrid_columns
+from qshot import qgrid
 import qshot.icons2 as qicons
 from qshot import loggers
 from qshot.gui.columns.path_columns import PathColumn
 import qshot.gui.columns.icon_columns as icon_columns
-import qshot.gui.tooltips as tooltips
 
 
-class ColumnConfig(qgrid_columns.ColumnConfig2):
+class ColumnConfig(qgrid.columns.ColumnConfig2):
 	_insertCustomColumnsAfter = 'year'
 
 	_log = loggers.getLogger(__name__ + '.ColumnConfig')
@@ -79,7 +78,7 @@ import qshot.api.config as api_config
 DBCONFIG = api_config.Config2()
 import qshot.entities.project.page.project_sidebar as sb # obviously we will move config when we can be bothered
 
-class ProjectStatusColumn(qgrid_columns.Column):
+class ProjectStatusColumn(qgrid.columns.Column):
 	_icons = {}
 	_defaults = {
 	    'datatype':          'str',

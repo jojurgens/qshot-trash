@@ -1,14 +1,13 @@
 import time
 import qshot
-from qshot.qt import QtGui,QtCore,Qt
+from qshot import qgrid
+from qshot.qt import QtGui, QtCore, Qt
 import qshot.config.tasks as config_tasks
 import qshot.icons2 as qicons
 import qshot.gui.columns.icon_columns as icon_columns
-import qshot.qgrid.data as qgrid_data
-import qshot.qgrid.delegates as qgrid_delegates
 
 
-class ProjectFilesIconCell(qgrid_data.Cell):
+class ProjectFilesIconCell(qgrid.data.Cell):
 
 	def __init__(self, *args, **kwargs):
 		self._steps = config_tasks.get_steps_all()
@@ -74,7 +73,7 @@ def _delegate_getColors(data, fontColor, backgroundColor):
 			fontColor = QtGui.QColor('#7ab6f4') # blue
 	return fontColor, backgroundColor
 
-class ProjectFileDelegate(qgrid_delegates.BaseDelegate):
+class ProjectFileDelegate(qgrid.delegates.BaseDelegate):
 	def getColors(self, painter, option, index, data, *args, **kwargs):
 		fontColor, backgroundColor = \
 		    super(ProjectFileDelegate, self).getColors(painter, option, index, data, **kwargs)

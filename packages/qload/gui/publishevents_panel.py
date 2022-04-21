@@ -11,6 +11,7 @@ if __name__=='__main__':
 
 
 import qshot
+from qshot import qgrid
 from qshot import constants as c
 from qshot import Path
 from qshot.qt import QtGui, QtCore, Qt

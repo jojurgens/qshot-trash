@@ -1,5 +1,6 @@
 import qshot
 from qshot import api
+from qshot import qgrid
 from qshot.qt import QtGui, Qt, QtCore, set_windows_app_id
 import qshot.icons2 as qicons
 
@@ -19,7 +20,7 @@ from qshot import loggers
 import qshot.qgrid.controller as qgrid_controller
 import qshot.qgrid.delegates as qgrid_delegates
 
-class SummaryDelegate(qgrid_delegates.HtmlDelegate):
+class SummaryDelegate(qgrid.delegates.HtmlDelegate):
 	def paintText(self, painter, option, index, fontColor, data, text):
 		self.columnSingle['html'] = True
 		if qshot.DEV:
@@ -314,7 +315,7 @@ class Dialog(QtGui.QDialog, ui.Ui_Dialog):
 		        'cellDelegateClass': SummaryDelegate
 		    }]
 
-		self.grid = qgrid_controller.Controller(self,
+		self.grid = qgrid.controller.Controller(self,
 		                                        APPX = self.app18,
 		                                        lazy = False,
 		                                        acceptDropXXX = True,

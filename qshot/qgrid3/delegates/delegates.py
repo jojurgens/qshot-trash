@@ -561,7 +561,7 @@ class ProgressBarDelegate(BaseDelegate):
 
 		painter.save();
 		painter.translate(option.rect.topLeft());
-		bar.render(painter);
+		bar.render(painter) # PySide 2 error
 		painter.restore()
 
 		self.paintText2019(painter, option, index, colConfigX, rowDataX, cellDataX,

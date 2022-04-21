@@ -1,10 +1,9 @@
 from datetime import date
 import qshot
+from qshot import qgrid
 from qshot.qt import QtGui
-import qshot.qgrid.columns as qgrid_columns
-import qshot.qgrid.delegates as qgrid_delegates
 
-class ColumnConfig(qgrid_columns.ColumnConfig):
+class ColumnConfig(qgrid.columns.ColumnConfig):
 	def __init__(self, project, gridConfig):
 		self._columns_config = [
 			('id',                 '',                'id',       False,  {'hidden': True}),
@@ -123,7 +122,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			'hello':   'sw2os09se'
 		}
 
-class DayDelegate(qgrid_delegates.BaseDelegate):
+class DayDelegate(qgrid.delegates.BaseDelegate):
 
 	def __init__(self, *args, **kwargs):
 		super(DayDelegate, self).__init__(*args, **kwargs)
@@ -142,7 +141,7 @@ class DayDelegate(qgrid_delegates.BaseDelegate):
 
 	def getColors2019(self, painter, option, index, columnConfig,
                      itemX=None, colConfigX=None, rowDataX=None, cellDataX=None):
-		fontColor, bgColor = qgrid_delegates.BaseDelegate.getColors2019(self, painter, option, index, columnConfig,
+		fontColor, bgColor = qgrid.delegates.BaseDelegate.getColors2019(self, painter, option, index, columnConfig,
 	                                                                    itemX, colConfigX, rowDataX, cellDataX)
 		day = colConfigX.code.split(' ')[-1]
 		today = date.today()

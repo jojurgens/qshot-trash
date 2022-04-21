@@ -4,6 +4,7 @@ import time
 import pprint
 
 import qshot
+from qshot import qgrid
 from qshot import constants as c
 import qshot.icons2 as qicons
 import qshot.gui.info
@@ -12,7 +13,6 @@ import qshot.reader2 as read
 import qshot.gui.readers.task as reader_tasks
 import qshot.config.tasks as config_tasks
 import qshot.lib.timedate as timedate
-import qshot.qgrid.columns as qgrid_columns
 from task_summary_delegate import TaskSummaryDelegate
 
 from qshot import loggers
@@ -71,7 +71,7 @@ if 1:
 			raise KeyError('TaskSummaryCell.get_sort_value(%s)' % what)
 
 
-class TaskSummaryColumn(qgrid_columns.Column):
+class TaskSummaryColumn(qgrid.columns.Column):
 	def __init__(self, step, **kwargs):
 		import task_menu
 		self._defaults = {

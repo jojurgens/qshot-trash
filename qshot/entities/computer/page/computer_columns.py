@@ -1,10 +1,10 @@
 from __future__ import print_function
 import qshot
+from qshot import qgrid
 import qshot.icons2 as qicons
-import qshot.qgrid.columns as qgrid_columns
 import qshot.gui.widgets.tagEditor as tagEditor
 
-class ColumnConfig(qgrid_columns.ColumnConfig2):
+class ColumnConfig(qgrid.columns.ColumnConfig2):
 	def getColumnsData(self):
 		('name','device_type','owner',
 		 'ip_address','last_boot_up_time','location','manufacturer',

@@ -1,11 +1,9 @@
 import time
 import qshot
 from qshot import Path
+from qshot import qgrid
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
-import qshot.qgrid.data as qgrid_data
-import qshot.qgrid.columns as qgrid_columns
-import qshot.qgrid.delegates as qgrid_delegates
 import qshot.gui.menus
 
 
@@ -38,7 +36,7 @@ def dataSetter_seconds(item, rowObject, colConfig, rowData):
 ##		self._cellTime = time.time()-tm
 
 
-class TimeCodeDelegate(qgrid_delegates.BaseDelegate):
+class TimeCodeDelegate(qgrid.delegates.BaseDelegate):
 	pass
 ##	def createEditor(self, parent, option, index):
 ##		item = index.internalPointer()
@@ -62,7 +60,7 @@ class TimeCodeDelegate(qgrid_delegates.BaseDelegate):
 ##		super(TimeCodeDelegate, self).setModelData(spinBox, model, index)
 
 
-class TimeCodeColumn(qgrid_columns.Column):
+class TimeCodeColumn(qgrid.columns.Column):
 	showTimeCode = False
 	_defaults = {
 		'datatype': 'int',
@@ -102,7 +100,7 @@ class TimeCodeColumn(qgrid_columns.Column):
 ##		v.showPopupMessage('Reload for changes to take effect')
 
 
-class EditSummaryDelegate(qgrid_delegates.BaseDelegate):
+class EditSummaryDelegate(qgrid.delegates.BaseDelegate):
 	def __init__(self, *args, **kwargs):
 		super(EditSummaryDelegate, self).__init__(*args, **kwargs)
 		self._pens = {
@@ -172,7 +170,7 @@ class EditSummaryDelegate(qgrid_delegates.BaseDelegate):
 ##		editor.setValue(value)
 
 
-class EditSummaryColumn(qgrid_columns.Column):
+class EditSummaryColumn(qgrid.columns.Column):
 	_defaults = {'code': 'edit_summary',
 	             'cellDelegateClass': EditSummaryDelegate,
 	             'width': 150}

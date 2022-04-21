@@ -1,22 +1,18 @@
 from __future__ import print_function
 import os, sys
 import qshot
+from qshot import qgrid
 from qshot import api, constants as c
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 from qshot.qt.color import Color2
-import qshot.qgrid.columns as qgrid_columns
-import qshot.qgrid.delegates as qgrid_delegates
-import qshot.config._stupid_gui_config as QCONFIG2
 import qshot.config.tasks as config_tasks
 import qshot.gui.columns.icon_columns as icon_columns
 from qshot.gui.columns.status import StatusColumn
 import qshot.gui.columns.entity_columns as entity_columns
-from qshot.entities.version.page.version_cell import VersionColumn, VersionErrorsColumn
 import qshot.entities.task.page.task_menu as task_menu
-import qshot.entities.task.page.task_summary as task_summary
 
-class ColumnConfig(qgrid_columns.ColumnConfig2):
+class ColumnConfig(qgrid.columns.ColumnConfig2):
 	entity_type = 'Task'
 	def getColumnsData(self):
 		gridConfig = self.gridConfig
@@ -106,7 +102,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		return settings
 
 
-class TaskStepColumn(qgrid_columns.Column):
+class TaskStepColumn(qgrid.columns.Column):
 	_defaults = {
 		'datatype': 'str',
 		'name': 'step',
@@ -218,7 +214,7 @@ class TaskCodeColumn(TaskStepColumn):
 		return True, value, ''
 
 
-class TaskProjectColumn(qgrid_columns.Column):
+class TaskProjectColumn(qgrid.columns.Column):
 	_projectIcons = {}
 	_projectIcons_notScaled = {}
 	_iconScale = 14
@@ -301,7 +297,7 @@ class TaskLinkColumn(entity_columns.EntityTypeColumn):
 		return entry
 
 
-class TaskNoteCountDelegate(qgrid_delegates.BaseDelegate):
+class TaskNoteCountDelegate(qgrid.delegates.BaseDelegate):
 	def __init__(self, *args, **kwargs):
 		self._icon_grey   = qicons.qshot.note_10.getQPixmap()
 		self._icon_yellow = qicons.qshot.note_yellow_10.getQPixmap()
@@ -328,7 +324,7 @@ class TaskNoteCountDelegate(qgrid_delegates.BaseDelegate):
 
 
 # merge this w ProjectStatus and shit
-class TaskUserColumn(qgrid_columns.Column):
+class TaskUserColumn(qgrid.columns.Column):
 	_defaults = {
 		'datatype': 'str',
 		'code': 'usernames',

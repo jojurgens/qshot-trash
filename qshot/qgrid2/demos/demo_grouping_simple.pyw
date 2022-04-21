@@ -3,7 +3,7 @@ import qshot.core
 from qshot.qt import QtGui, Qt, QtCore
 import qshot.qt.qtwidgets2 as qtw2
 import qshot.icons2 as qicons
-from qshot.qgrid2.controller import Controller
+from qshot.qgrid2 import Controller
 from qshot.qgrid2.grouping import GroupingControl, GroupingDialog
 import qshot.qgrid2.toolbar as qgrid_toolbar
 

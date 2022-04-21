@@ -1,8 +1,7 @@
 import qshot
-from qshot.entities.task.page import task_columns
-import qshot.qgrid.columns as qgrid_columns
+from qshot import qgrid
 
-class ColumnConfig(qgrid_columns.ColumnConfig):
+class ColumnConfig(qgrid.columns.ColumnConfig):
 	def __init__(self, project, gridConfig):
 		self._columns_config = [
 			('id',              '',                  'id',       False,  {'hidden':True}),
@@ -53,7 +52,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 
 import qshot.qgrid.delegates as qgrid_delegates
 from qshot.qt import QtGui
-class ActivityDelegate(qgrid_delegates.BaseDelegate):
+class ActivityDelegate(qgrid.delegates.BaseDelegate):
 
 	def __init__(self, *args, **kwargs):
 		super(ActivityDelegate, self).__init__(*args, **kwargs)
@@ -72,7 +71,7 @@ class ActivityDelegate(qgrid_delegates.BaseDelegate):
 
 	def getColors2019(self, painter, option, index, columnConfig,
                      itemX=None, colConfigX=None, rowDataX=None, cellDataX=None):
-		fontColor, bgColor = qgrid_delegates.BaseDelegate.getColors2019(self, painter, option, index, columnConfig,
+		fontColor, bgColor = qgrid.delegates.BaseDelegate.getColors2019(self, painter, option, index, columnConfig,
 	                                                                    itemX, colConfigX, rowDataX, cellDataX)
 
 		if rowDataX['ended_task']==1:

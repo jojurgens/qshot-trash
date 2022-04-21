@@ -2,7 +2,7 @@ from __future__ import print_function, absolute_import
 
 import os, time
 from datetime import datetime
-datetime.strptime('20110101','%Y%m%d') # https://stackoverflow.com/questions/16309650/python-importerror-for-strptime-in-spyder-for-windows-7
+ttime = time.time
 
 import qshot
 from qshot import loggers as loggers, Path, STORAGE
@@ -14,9 +14,12 @@ THUMBCONF = qgridconfig.THUMBNAIL_CONFIG
 
 
 from qshot import loggers
-LOADLOG = loggers.getLogger(__name__+'.ThumbLoad')
-LOADLOG.setLevel(qgridconfig.LOGLEVELS['filmstrip'])
+LOADLOG = loggers.getLogger('qshot.qgrid.filmstrip.ThumbLoad')
+LOADLOG.setLevel(qgridconfig.LOGLEVELS['qshot.qgrid.filmstrip'])
 _DEBUG_PRINTING = qshot.debug.PRINTING.filmstrip_refreshThread
+
+EMIT_DATACHANGED_ON_THUMBNAIL_LOAD = True
+THUMBNAIL_REFRESH_THREAD = False
 
 import qshot._timing
 if qshot._timing.OPTIONS['FilmStripDelegate-newTiming']:
@@ -84,7 +87,7 @@ class _PixmapThread(QtCore.QThread):
 						self.loadedPixmap.emit(None, 0, row, col)
 						self.LOADED[key] = False
 					else:
-						LOADLOG.nag('LoadThread - Emit: %s' % pathTemplate)
+						LOADLOG.nag2('LoadThread - Emit: %s' % pathTemplate)
 						self.loadedPixmap.emit(pathTemplate, thumbSize, row, col)
 						if qgridconfig.USE_QIMAGE:
 							self.LOADED[key] = pixmap
@@ -221,9 +224,14 @@ class ThumbnailBaseClass(BaseDelegate):
 			self._loadedPixmaps2[(pathTemplate, thumbOrigWidth)] = pathTemplate
 
 		index = self.parent().model().index(row, column)
-		self.parent().model().dataChanged.emit(index, index)
+		if EMIT_DATACHANGED_ON_THUMBNAIL_LOAD:
+			# This is necessary in order to update view with loaded thumbnails
+			# without aving to move the mouse across. Needs to be optimized,
+			# though, as it fires off a huge amount of changed signals when
+			# scrolling trogh a lot of rows
+			self.parent().model().dataChanged.emit(index, index)
 
-		LOADLOG.nag('Reset RefreshThread timer')
+		LOADLOG.nag2('Reset RefreshThread timer')
 		if self._pixmapRefreshThread.timePassed == 0:
 			self._pixmapRefreshThread.timePassed = time.time()
 			##print('START THREAD')
@@ -232,6 +240,10 @@ class ThumbnailBaseClass(BaseDelegate):
 			self._pixmapRefreshThread.timePassed = time.time()
 
 	def refresh(self, timePassed):
+		if not THUMBNAIL_REFRESH_THREAD:
+			return
+
+		print("THUMBNAIL REFRESH")
 		# Force a refresh when thumbnails are ready
 		view = self.parent()
 		view.REFRESH_THREAD_TIMING = timePassed
@@ -240,11 +252,11 @@ class ThumbnailBaseClass(BaseDelegate):
 			indexes = view.visibleIndexes()
 
 			if indexes:
-				view.model().dataChanged.emit(indexes[0], indexes[-1])
+				view.model().layotChanged.emit()#indexes[0], indexes[-1])
 
 			if qshot.debug.PRINTING.filmstrip_layoutChanged:
 				print('Emit layoutChanged: {0:.2f} - ({1})'
-					  .format(timePassed, view.CONTROLLER.objectName()))
+			          .format(timePassed, view.CONTROLLER.objectName()))
 		else:
 			LOADLOG.nag2('View hidden: <%s>' % view.objectName())
 
@@ -304,3 +316,10 @@ class ThumbnailBaseClass(BaseDelegate):
 		if TNEW:
 			do_timing_stuff('tt_getPixmap', tm)
 		return img
+
+
+
+def do_timing_stuff(key, tm):
+	if TNEW:
+		TNEW[key][0] += 1
+		TNEW[key][1] += ttime() - tm

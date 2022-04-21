@@ -1,10 +1,11 @@
 import json, pprint
 import qshot
+from qshot import qgrid
 from qshot.entities.task.page import task_columns
 import qshot.qgrid.columns as qgrid_columns
 import qshot.qgrid.formatters as frm
 
-class ColumnConfig(qgrid_columns.ColumnConfig):
+class ColumnConfig(qgrid.columns.ColumnConfig):
 
 	def __init__(self, project, gridConfig):
 		qclock = gridConfig.get('showingInQClock', False)
@@ -67,4 +68,4 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			     'display': text
 		}
 		else:
-			return qgrid_columns.EMPTY_CELL
+			return qgrid.columns.EMPTY_CELL

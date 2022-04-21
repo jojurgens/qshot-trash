@@ -1,15 +1,16 @@
 import qshot
+from qshot import qgrid
 from qshot.qt import QtGui, Qt
 import qshot.icons2 as qicons
 import qshot.qgrid.delegates as qgrid_delegates
 
 
-class AssetCheckBoxDelegate(qgrid_delegates.CheckBoxDelegate):
+class AssetCheckBoxDelegate(qgrid.delegates.CheckBoxDelegate):
 	iconOn  = qicons.gui.checkbox_12_grey
 	iconOff = qicons.gui.transparent
 
 
-class TimeOfDayDelegate(qgrid_delegates.BaseDelegate):
+class TimeOfDayDelegate(qgrid.delegates.BaseDelegate):
 
 	def paint(self, painter, option, index):
 		r = option.rect
