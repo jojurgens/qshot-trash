@@ -1,19 +1,21 @@
 import qshot
+from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets2 as qtw
 from qshot.qt.widgets.lineEdit2 import FunkyLineEdit
 from qshot.gui.widgets.projectmenu import ProjectMenuButton2
-from qshot.entities.shot.page.shot_toolbar import *
 import qshot.qgrid.menus as qgrid_menus
-import qshot.qgrid.toolbar as qgrid_toolbar
 import qshot.icons2 as qicons
 from qshot.entities.columnschema.page.__init__ import _SHOW_ALL_PROJECTS_HACK
+from qshot.entities.shot.page.shot_toolbar import *
+
 
 class ToolBar(ToolBar):
 	page_type = 'ColumnSchema'
 	filters_changed = QtCore.Signal(dict)
 	_searchColumns = ['code', 'name', 'link_type', 'datatype',
-	                  'description', 'category', 'projectname']
+	                  'description', 'category', 'projectname',
+					  'list_values']
 
 	_log = loggers.getLogger(__name__+'.ToolBar')
 
@@ -29,6 +31,21 @@ class ToolBar(ToolBar):
 		                                      parentLayout = lay)
 
 		self.add_spacer(20,1,False)
+		lay.addWidget(QtGui.QLabel('       Search:   '))
+
+		self.searchColumnsCombo = qtw.Combo(self,
+											tip = 'Select which columns to search in',
+											items = ['All columns'] + self._searchColumns,
+											parentLayout = lay,
+											currentIndexChanged = self._emitChanged)
+		self.add_spacer(20,1,False)
+
+		self.searchLine = FunkyLineEdit(self,
+										delay = 0.1,
+										placeholderText = 'Search text',
+										maximumWidth = 220,
+										funkyTextEditDone = self._emitChanged,
+										parentLayout = lay)
 
 		lay.addWidget(QtGui.QLabel('  Project: '))
 		self.projectButton = ProjectMenuButton2(self,
@@ -37,24 +54,14 @@ class ToolBar(ToolBar):
 		self.projectButton.changed.connect(self._emitChanged)
 		self.mainLayout.addWidget(self.projectButton)
 
-		lay.addWidget(QtGui.QLabel('   Search: '))
+		lay.addWidget(QtGui.QLabel('  Link Type: '))
+		self.linkType = qtw.Combo(self,
+								  items = [''] + qshot.sql.model._HAS_CUSTOM_COLUMNS,
+								  currentIndexChanged = self._emitChanged,
+								  parentLayout = self.mainLayout)
 
-		self.searchLine = FunkyLineEdit(self)
-		self.searchLine.setDelay(0.1)
-		self.searchLine.setPlaceholderText('')
-		self.searchLine.setMaximumWidth(220)
-		self.searchLine.funkyTextEditDone.connect(self._emitChanged)
-		lay.addWidget(self.searchLine)
 
 		lay.addWidget(QtGui.QLabel('  '))
-
-		self.searchColumnsCombo = QtGui.QComboBox()
-		self.searchColumnsCombo.setToolTip('Select which columns to search in')
-		self.searchColumnsCombo.setStatusTip('Select which columns to search in')
-		for x in ['All'] + self._searchColumns:
-			self.searchColumnsCombo.addItem(x)
-		lay.addWidget(self.searchColumnsCombo)
-		self.searchColumnsCombo.currentIndexChanged.connect(self._emitChanged)
 
 	def add_view_buttons(self):
 		super(ToolBar, self).add_view_buttons()
@@ -64,22 +71,24 @@ class ToolBar(ToolBar):
 
 	def getCondition(self, *x):
 		project = self.projectButton.project()
-		if project['code']=='All':
-			filters = [['project_id', 'is_not', -1]]
-		else:
-			filters = [['project_id', 'is', project['id']]]
+		linkType = self.linkType.currentText()
+		filters = []
+		if linkType:
+			filters.append(['link_type', 'is', linkType])
+
+		if linkType != 'Project' and project['code']!='All':
+			filters.append(['project_id', 'is', project['id']])
+
 		cond = {
 		    'conditions': filters,
 		    'operator': 'all',
 		    'hello': 1233023
 		}
-
 		text = self.searchLine.text()
 		if text:
-			column = self.searchColumnsCombo.currentText().lower()
-			if column == 'all':
-				filters = [[x, 'is', text]
-				           for x in self._searchColumns]
+			column = self.searchColumnsCombo.currentText()
+			if column == 'All columns':
+				filters = [[x, 'contains', text] for x in self._searchColumns]
 				cond['conditions'].append({'conditions': filters,
 				                           'operator': 'any',
 				                           'hello': 3029201})
@@ -89,6 +98,7 @@ class ToolBar(ToolBar):
 
 	def _emitChanged(self, *x):
 		cond = self.getCondition()
+		self._log.debug(unicode(cond))
 		self.filters_changed.emit(cond)
 
 	def showAddColumnDialog(self):
