@@ -777,7 +777,6 @@ def	retire_columnschema(rec, commit=True):
 	if commit:
 		rec.commit()
 
-
 def retire_message(entity_type, code, operation='delete', wrap_length=79):
 	from qshot.lib.helpers import wordwrap
 	if isinstance(code, basestring):
@@ -785,10 +784,31 @@ def retire_message(entity_type, code, operation='delete', wrap_length=79):
 	#s = ['','s'][len(code)>1]
 	#this_these = ['this','these'][len(code)>1]
 	#names = ', '.join(code)
+
+	children = {
+	    'Asset':    'tasks and notes',
+	    'Sequence': 'shots, tasks and notes',
+	    'Shot':     'versions, tasks and notes',
+	    'Take':     'versions',
+	    'Slate':    'takes and shoot versions',}
+
+	string_formatting = {
+	    'type':       entity_type.lower(),
+	    'this_these': ['this', 'these'][len(code)>1],
+	    'it_them':    ['it', 'them'][len(code)>1],
+	    's':          ['', 's'][len(code)>1],
+	    'names':      ', '.join(code),
+	    'code':       code,
+	    'children': children.get(entity_type,'')
+	}
 	if entity_type=='ColumnSchema':
-		return ('Are you sure you want to delete this column?'
-		        ' The data on it will remain in the database, but you will'
-		        ' have to ask pipe nicely to bring it back')
+		return ('Are you sure you want to delete {this_these} column{s}?'
+		        ' The data on {it_them} will remain in the database, but you will'
+		        ' have to ask pipe nicely to bring {it_them} back.'
+		        '<br><br>'
+		        'Note that you can turn off \'Visible\nin Gui\' on columns, '
+		        ' in which case they will still exist, but will no longer be '
+		        ' shown in the Qshot gui.'.format(**string_formatting))
 	if operation=='delete':
 		message = (
 			"Are you sure you want to delete the {type}{s} <b>{names}</b>? "
@@ -832,17 +852,7 @@ def retire_message(entity_type, code, operation='delete', wrap_length=79):
 ##	           'Shot': 'project, sequence and scenes',
 ##	           'Take': 'shots',
 ##	           }
-	children ={'Asset': 'tasks and notes',
-		       'Sequence': 'shots, tasks and notes',
-		       'Shot': 'versions, tasks and notes',
-		       'Take': 'versions',
-		       'Slate': 'takes and shoot versions',}
-	message = unicode(message).format(type = entity_type.lower(),
-	                                  this_these = ['this','these'][len(code)>1],
-	                                  s = ['','s'][len(code)>1],
-	                                  names = ', '.join(code),
-	                                  code = code,
-	                                  children = children.get(entity_type,''))
+	message = unicode(message).format(**string_formatting)
 	return wordwrap(message, wrap_length)
 
 

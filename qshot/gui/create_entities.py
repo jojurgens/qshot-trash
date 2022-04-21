@@ -395,6 +395,7 @@ class CreateColumnSchema(CreateEntity):
 
 	def getValues(self):
 		values = super(CreateColumnSchema, self).getValues()
+		values['code'] = h.str_safe(values['code'].strip())
 		if values['link_type']=='Project':
 			assert 'Project' not in values
 		values['datatype'] = self.dataType()

@@ -35,6 +35,39 @@ Tasks with days_adjust show correctly in Task Summary but not in Task grid (task
 # deprecate
 __project_gallery_add_remove
 edit_in_photoshop
+
+
+Hit by the bus info:
+
+Older Qshot verso
+Qshot 2.7.9
+   Comtains a lot of stop motion functionality used at Grini that was never
+   ported to Qshot 3. This was still needed during Kardemomme shoot, but will
+   now be removed from QLaucnh and Qshot deploy
+Qshot-Maya
+   Still used in a limited number of scripts that run in Maya.
+   This is the C:/qvisten_pipeline/qshot-maya folder.
+   To be deprecated in the next couple of weeks
+Qshot 3.5-beta
+   1 year old Qshot version with earlier version of API 2.0. This is only used
+   inside Maya, and will remain in use until 3.9 is released
+
+In development:
+
+Qshot 3.6.5
+  The current default relase (C:/qvisten_pipeline/qshot-master)
+Qshot 3.7.0
+  Now being beta tested by a few artists. A lot of reactor and cleaning + Custom Columns
+Qshot 3.8
+  Will start beta testing as soon as 3.7 is released.  A lot of refactor and cleaning
+Qshot 3.9
+  Much improved API 2.0. Once this is released, real work on Qshot for Python 3 can start
+  QClock 2.0 will be developed against this version
+QShot 4 (fall 2022)
+  Python 3 release (?)
+Qshot 4.1 (late 2022, early 2023?)
+  Split Qshot into more packages - at least separate packages for api/database,
+  general gui stuff and QGrid (the QTreeView that is used everywhere)
 """
 
 import os, sys, time

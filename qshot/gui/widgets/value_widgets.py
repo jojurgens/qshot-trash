@@ -126,7 +126,7 @@ class CustomListMenu(QtGui.QMenu):
 
 	def populate(self):
 		schema = self._columnConfig.customColumnSchema
-		values = schema.default_value.split(',')
+		values = schema['default_value'].split(',')
 
 		for value in values:
 			if value=='-':

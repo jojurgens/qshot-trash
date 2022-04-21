@@ -139,7 +139,7 @@ class ConfigEditorApp(qshot.application.QshotApp):
 	id_2018 = ('Qshot ColumnSchemaWindow', '2.4')
 
 	def build_gui(self, parent=None):
-		"""Implement in subclass"""
+		#Implement in subclass
 		self.window = ColumnSchemaWindow(parent, self)
 		self.window.buildWindow()
 		self.gui.apply_dark_scheme()

@@ -650,7 +650,7 @@ class NoteGuiApp(NoteApplication):
 
 	def _i_haz_paste_lol(self):
 		try:
-			pasta = Path.gettempdir() / 'qshot_note_paste'
+			pasta = Path.gettempdir() + '/qshot_note_paste'
 			if pasta.exists():
 				mod = pasta.modified().datetime
 				if (dt.datetime.now() - mod).seconds > (60*60*8):

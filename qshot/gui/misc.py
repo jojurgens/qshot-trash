@@ -389,11 +389,11 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 
 		qth.makeAction(subMenu, 'Rollbar: Report Exception',
 		               lambda *x: self.reportException(),
-		               qicons._ROOT/'logos/rollbar.ico')
+		               qicons._ROOT + '/logos/rollbar.ico')
 
 		qth.makeAction(subMenu, 'RollBar: Send Message',
 		               lambda *x: self.appx.report_message('hello'),
-		               qicons._ROOT/'logos/rollbar.ico')
+		               qicons._ROOT + '/logos/rollbar.ico')
 
 		qth.makeAction(subMenu, 'Show StackTrace',
 		               lambda *x: self.showStackTrace())
@@ -604,7 +604,7 @@ def show_about_qshot(parent):
 			print(self.width(), self.height())
 
 	message = qshot.get_environment()['text']
-	release_log = Path(qshot.PACKAGE_ROOT+'/CHANGELOG.md').read()
+	release_log = Path(qshot.PACKAGE_ROOT, 'CHANGELOG.md').read()
 	dialog = AboutDialog(parent)
 	dialog.plainTextEdit1.setPlainText(message)
 	dialog.plainTextEdit1.setStyleSheet('font: 10pt')

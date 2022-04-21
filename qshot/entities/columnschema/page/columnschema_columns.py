@@ -5,19 +5,19 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 
 	def __init__(self, project, gridConfig):
 		self._columns_config = [
-			('hack',           '.',               'str',  False,  {'width':15, 'hidden':True, 'private':True}),
-			('id',             '\nId',            'id',   False,  {}),
-		    ('code',           '\nCode',          'str',  True,   {}),
-		    ('name',           'Gui\nLabel',      'str',  True,   {}),
-		    ('link_type',      'Link\nType',      'str',  qshot.DEBUGMODE,   {}),
-		    ('datatype',       'Data\nType',      'str',  qshot.DEBUGMODE,   {}),
-		    ('category',       '\nCategory',      'str',  True,   {}),
-		    ('default_value',  'Default\nValue',  'str',  True,   {}),
-		    ('default_visible','Default\nVisible', 'bool',  True,   {}),
-		    ('description',    '\nDescription',   'str',  True,   {}),
-		    ('projectname',    'Project\nName',   'str',  True,   {}),
+			('hack',            '.',                'str',  False,  {'width':15, 'hidden':True, 'private':True}),
+			('id',              '\nId',             'id',   False,  {}),
+		    ('code',            '\nCode',           'str',  True,   {'hidden': True}),
+		    ('name',            'Gui\nLabel',       'str',  True,   {}),
+		    ('link_type',       'Link\nType',       'str',  qshot.DEBUGMODE,   {}),
+		    ('datatype',        'Data\nType',       'str',  qshot.DEBUGMODE,   {}),
+		    ('category',        '\nCategory',       'str',  True,   {}),
+		    ('default_value',   'Default\nValue',   'str',  True,   {}),
+		    ('default_visible', 'Default\nVisible', 'bool', True,  {}),
+		    ('gui_visible',     'Visible\nin Gui',  'bool', True,  {}),
+		    ('description',     '\nDescription',    'str',  True,   {}),
+		    ('projectname',     'Project\nName',    'str',  True,   {}),
 		]
-		#('entity_type',   'Entity\nType',          'str',      False,  {'hidden':True}),
 		self.args = {
 		    'gridConfig': gridConfig or {},
 		    'no_grouping': [],
@@ -37,3 +37,5 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    }
 		}
 		self.do_that_thing()
+		self.columns_by_name['created_by_str']['hidden'] = False
+		self.columns_by_name['created_at']['hidden'] = False

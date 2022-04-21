@@ -185,6 +185,8 @@ class PageConfig(qshot.sdict):
 			schemas = ColumnSchemaCache.get(self.page_type, self.project['code'])
 			if schemas:
 				for schema in schemas:
+					if not schema.gui_visible:
+						continue
 					code = schema.code.split('/')[-1]
 					##if code not in columnNames:
 					entry = {

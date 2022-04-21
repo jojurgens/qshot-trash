@@ -341,7 +341,6 @@ def _fetch_more_taskdata(task_id):
 	return api.execute_query(query)[0]
 
 def _extract_taskwork_metadata(row, inject=True):
-	qshot.RAISE_HELL('hey yous') # used by qclock
 	import json
 	data = {'asset_id': None, 'asset_type': None, 'task_status': None}
 	if row['_metadata']:

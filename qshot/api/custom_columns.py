@@ -34,7 +34,7 @@ class ColumnSchemaCache(object):
 		else:
 			if project and not isinstance(project, cache.CachedEntity):
 				project = cache.ProjectCache.get(project)
-				key = (project.code, link_type)
+			key = (project.code, link_type)
 
 		if refresh or key not in self._schemas:
 			if link_type == 'Project':
@@ -90,8 +90,9 @@ class ColumnSchemaCache(object):
 		cls._schemas_by_project.clear()
 
 
-def get_schema(project, link_type, code, datatype='', label='',
+def get_schema(project, link_type, code, datatype='', name='', category='',
                default_value=None, default_visible=False, gui_visible=True,
+               description='',
                create_missing=False, commit=COMMIT, sqla_record=False, **args):
 	from . import cache, resolve
 
@@ -119,10 +120,12 @@ def get_schema(project, link_type, code, datatype='', label='',
 		args.update({
 		    'link_type':      link_type,
 		    'code':           code,
-		    'name':           label or code.split('/')[-1],
+		    'name':           name or code.split('/')[-1].replace('_', ' ').capitalize(),
 		    'datatype':       datatype,
 		    'default_value':  default_value,
 		    'gui_visible':    gui_visible,
+		    'description':    description,
+		    'category':       category,
 		    'default_visible':default_visible,
 		})
 		if link_type != 'Project':

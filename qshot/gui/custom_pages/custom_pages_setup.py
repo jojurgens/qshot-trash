@@ -17,34 +17,8 @@ class CustomPagesMenu(QtGui.QMenu):
 
 		self._header = header
 
-		if qshot.USERNAME in qshot.config._GDPR:
-			qth.makeAction(self, '    QClock TimeLogs',
-				lambda: self._setPageHack('TaskWork', None),
-				qicons.launcher.clock.QIcon)
-			qth.makeAction(self, '    Qore Timelogs',
-				lambda: self._setPageHack('Work', None),
-				qicons.logos.filemaker.QIcon)
-			self.addSeparator()
-			qth.makeAction(self, '    Qore TimeSheet Test',
-				lambda: self._setPageHack('Qa_hours', None),
-				qicons.icons.calendar.QIcon)
-			qth.makeAction(self, '    Qore Activities Test',
-				lambda: self._setPageHack('Qa_activities', None),
-				qicons.logos.filemaker.QIcon)
-			self.addSeparator()
-			qth.makeAction(self, '    ShittyFun',
-			               lambda: self._setPageHack('Skattefunn', None),
-			               qicons.icons.heart.QIcon)
-		qth.makeAction(self, '    Git Log',
-	        lambda: self._setPageHack('GitLog', None),
-	        ima.icon2('github'))
-		self.addSeparator()
-
 		qth.makeAction(self, 'KMB Light Setup/HDRI',
 	                   lambda: self._setPageHack('SmLightSetup', None))
-
-		qth.makeAction(self, 'Job Applications',
-	                   lambda: self._setPageHack('Candidate', None))
 
 		qth.makeAction(self, 'Custom Columns',
 	                   lambda: self._setPageHack('ColumnSchema', None))
@@ -56,6 +30,34 @@ class CustomPagesMenu(QtGui.QMenu):
 		qth.makeAction(self, 'Qvisten Assets',
 				       lambda: self._setPageHack('Asset',
 										qshot.config.default_projects['qvisten_assets']))
+
+		if qshot.USERNAME in qshot.config._GDPR:
+			qth.makeAction(self, '    QClock TimeLogs',
+				lambda: self._setPageHack('TaskWork', None),
+				qicons.launcher.clock.QIcon)
+			qth.makeAction(self, '    Qore Timelogs',
+				lambda: self._setPageHack('Work', None),
+				qicons.logos.filemaker.QIcon)
+			self.addSeparator()
+
+			qth.makeAction(self, '    Qore TimeSheet Test',
+				lambda: self._setPageHack('Qa_hours', None),
+				qicons.icons.calendar.QIcon)
+			qth.makeAction(self, '    Qore Activities Test',
+				lambda: self._setPageHack('Qa_activities', None),
+				qicons.logos.filemaker.QIcon)
+			self.addSeparator()
+
+			qth.makeAction(self, '    ShittyFun',
+			               lambda: self._setPageHack('Skattefunn', None),
+			               qicons.icons.heart.QIcon)
+			qth.makeAction(self, '    Git Log',
+				lambda: self._setPageHack('GitLog', None),
+				ima.icon2('github'))
+			self.addSeparator()
+
+			qth.makeAction(self, 'Job Applications',
+						   lambda: self._setPageHack('Candidate', None))
 
 
 
