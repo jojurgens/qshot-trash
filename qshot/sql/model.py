@@ -2239,6 +2239,7 @@ class ColumnSchema(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	default_visible = sq.Column(sq.Boolean, default=False)
 	gui_visible     = sq.Column(sq.Boolean, default=True)
 	editable        = sq.Column(sq.Boolean, default=True)
+	list_values     = sq.Column(sq.Text)
 
 	def __repr__(self):
 		return unicode("%s('%s', id=%s)"  % (self.__tablename__, self.code, self.id))

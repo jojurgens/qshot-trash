@@ -313,12 +313,12 @@ def fetch(entitylist, inject=True):
 			else:
 				if col_schema.datatype=='list':
 					s['_custom_columns'][colname] = None
-					# Refactor coming up here so we can have default values on lists
-					s[colname] = ''
-				else:
-					# No value exists for current column on this entity.
-					# Use default value, as defined in ColumnSchema
-					s[colname] = col_schema['default_value']
+				#	# Refactor coming up here so we can have default values on lists
+				#	s[colname] = ''
+				#else:
+				# No value exists for current column on this entity.
+				# Use default value, as defined in ColumnSchema
+				s[colname] = col_schema['default_value']
 
 			if s[colname] and col_schema['datatype']=='assetlist':
 				asset_ids.extend(s[colname])

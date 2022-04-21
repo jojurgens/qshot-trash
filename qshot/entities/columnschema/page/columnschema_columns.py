@@ -1,7 +1,9 @@
 import qshot
-import qshot.qgrid.columns as qgrid_columns
+from qshot.qt import QtGui, QtCore, Qt
+from qshot import qgrid
+from qshot.qt.widgets.editDataTable import DataTableDialog
 
-class ColumnConfig(qgrid_columns.ColumnConfig):
+class ColumnConfig(qgrid.columns.ColumnConfig):
 
 	def __init__(self, project, gridConfig):
 		self._columns_config = [
@@ -17,6 +19,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    ('gui_visible',     'Visible\nin Gui',  'bool', True,  {}),
 		    ('description',     '\nDescription',    'str',  True,   {}),
 		    ('projectname',     'Project\nName',    'str',  True,   {}),
+			('list_values',     'List\nValues',     'str',  True,   {'cellDelegateClass': ListValueDelegate}),
+
 		]
 		self.args = {
 		    'gridConfig': gridConfig or {},
@@ -39,3 +43,23 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		self.do_that_thing()
 		self.columns_by_name['created_by_str']['hidden'] = False
 		self.columns_by_name['created_at']['hidden'] = False
+
+
+class ListValueDelegate(qgrid.delegates.BaseDelegate):
+	def createEditor(self, parent, option, index):
+		item = index.internalPointer()
+		item, colConfigX, rowDataX, cellDataX = item.rowObject.getRowData(index, item)
+		if item.isGroupingRow:
+			return
+
+		value = cellDataX['value'].split(',')
+		self.editWidget = DataTableDialog(parent, value)
+		self.editWidget.show()
+
+		def editFinished(values):
+			model = self.parent().model()
+			text = u','.join([x.strip() for x in values if x.strip()])
+			model.setData(index, text, QtCore.Qt.EditRole)
+			model.layoutChanged.emit()
+		self.editWidget.finished.connect(editFinished)
+		return
