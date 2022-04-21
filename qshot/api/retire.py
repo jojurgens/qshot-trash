@@ -177,6 +177,8 @@ def retire(entity_type, records, force=False):
 			retire_take(rec, commit=False)
 		elif entity_type=='Slate':
 			retire_slate(rec, commit=False, force=force)
+		elif entity_type=='ColumnSchema':
+			retire_columnschema(rec, commit=False)
 		elif entity_type=='Task':
 			retire_task(rec, commit=False)
 		elif entity_type=='Note':
@@ -185,6 +187,8 @@ def retire(entity_type, records, force=False):
 			retire_version(rec, commit=False)
 		elif entity_type=='TaskWork':
 			retire_taskwork(rec, commit=False)
+		elif entity_type=='ColumnSchema':
+			retire_columnschema(rec, commit=False)
 		else:
 			raise NotImplementedError(entity_type)
 
@@ -764,6 +768,15 @@ def restore_take(id):
 	take.code = take.code.replace('(RETIRED)','')
 	take.commit(catch_errors=False)
 
+def	retire_columnschema(rec, commit=True):
+	rec.code += '(RETIRED)'
+	rec.retired = True
+	for col in rec.customcolumns:
+		col.retired = True
+		col.code += '(RETIRED)'
+	if commit:
+		rec.commit()
+
 
 def retire_message(entity_type, code, operation='delete', wrap_length=79):
 	from qshot.lib.helpers import wordwrap
@@ -772,6 +785,10 @@ def retire_message(entity_type, code, operation='delete', wrap_length=79):
 	#s = ['','s'][len(code)>1]
 	#this_these = ['this','these'][len(code)>1]
 	#names = ', '.join(code)
+	if entity_type=='ColumnSchema':
+		return ('Are you sure you want to delete this column?'
+		        ' The data on it will remain in the database, but you will'
+		        ' have to ask pipe nicely to bring it back')
 	if operation=='delete':
 		message = (
 			"Are you sure you want to delete the {type}{s} <b>{names}</b>? "
@@ -871,43 +888,9 @@ def restore_shots():
 		Shot.commit(catch_errors=False)
 """
 
-
-##  RESTORE TAKES
-##  	takes = Take.find(Take.id.in_([10277, 10280, 10281, 10278, 10279]))
-##  	slate = Slate.find_one(Slate.id==769)
-##  	Slate._API_UPDATE_SLATE = True
-##  	shot = slate.shots[0]
-##  	slate.takes = takes
-##  	shot.takes = takes
-##  	slate.takecount = len(takes)
-##  	for t in takes:
-##  		t.sequence = shot.sequence
-##  		t.seqname = shot.seqname
-##  		t.project = shot.project
-##  		t.projectname = shot.projectname
-##  	Slate.commit()
-
-__all__ = sorted([x for x in globals().copy() if x.startswith('retire')
-                  or x.startswith('purge')
-                  or x.startswith('restore')])
-
-if __name__=='__main__':
-	retire_version(151431)
-
-##if __name__=='__main__':
-##	from qshot.sql.model import Task
-##	from qshot.api.retire import retire_task
-##	from qshot.api.retire import retire_note
-##	tasks = Task.find(Task.id.in_([143036]))
-##	for t in tasks:
-##		for n in t.notes:
-##			retire_note(n, True)
-##		#retire_task(t, False)
-##		#Task.commit()
-
 """
 def fix_retired_tasks(entities):
-	fuckdirty = False
+	dirty = False
 	for x in entities:
 		#tasks.extend(s.tasks)
 		for t in x.tasks:
@@ -937,6 +920,10 @@ def fix_retired_tasks(entities):
 				if t.notes:
 					t.notes = []
 					print('task has notes:', [x.id for x in t.notes])
-				fuckdirty = True
-	return fuckdirty
+				dirty = True
+	return dirty
 """
+
+__all__ = sorted([x for x in globals().copy() if x.startswith('retire')
+                  or x.startswith('purge')
+                  or x.startswith('restore')])

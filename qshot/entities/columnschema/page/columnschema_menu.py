@@ -16,8 +16,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		                                {'firstSelected': self.first.sourcedata,
 		                                 'selected': [x.sourcedata for x in self.selected]}),
 		               enabled = False)
-		qth.makeAction(self, 'Delete Entry',
-		               lambda: self.signal_command.emit('delete_entry',
-		                                {'firstSelected': self.first.sourcedata,
-		                                 'selected': [x.sourcedata for x in self.selected]}))
+		qth.makeAction(self, 'Delete Column',
+		               lambda: self._delete_or_purge('delete'))
 		self.addSeparator()
