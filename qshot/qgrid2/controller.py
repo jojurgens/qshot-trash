@@ -277,26 +277,23 @@ class Controller(QtCore.QObject):
 	def __SELECTION_______________________________(x): pass
 
 	def _selectNextPrevRow(self, which):
-		indexes = self.selectedIndexes() # bah, returns all columns
-		indexes = dict((x.row(),x) for x in indexes)
-		rows = []
-		for r in sorted(indexes.keys()):
-			rows.append(indexes[r])
-		if not rows:
-			return
-
-		if which == 'next':
-			newRow = rows[-1].row()+1
-			if newRow >= self.model().rowCount():
-				newRow = 0 # cycle from top
-			newIndex = self.model().index(newRow, 0)
+		selectedRowNumbers = [idx.row() for idx in self.selectedIndexes()]
+		selectedRowNumbers = sorted(set(selectedRowNumbers))
+		if not selectedRowNumbers:
+			newIndex = self.model().index(0, 0)
 		else:
-			newRow = rows[0].row()-1
-			if newRow == -1:
-				newRow = self.model().rowCount()-1
-			newIndex = self.model().index(newRow, 0)
+			if which == 'next':
+				newRow = selectedRowNumbers[-1] + 1
+				if newRow >= self.model().rowCount():
+					newRow = 0 # cycle from top
+				newIndex = self.model().index(newRow, 0)
+			else:
+				newRow = selectedRowNumbers[0] + 1
+				if newRow == -1:
+					newRow = self.model().rowCount()-1
+				newIndex = self.model().index(newRow, 0)
 
-		self.viewManager.currentView.clearSelection(blockSignals=True)
+		self.viewManager.currentView.clearSelection()
 		self.viewManager.selectRows([newIndex])
 
 	def selectNext(self):
