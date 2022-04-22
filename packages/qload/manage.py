@@ -10,8 +10,6 @@ except ImportError:
 
 def _setup_logging():
 	from qshot import loggers
-	#loggers.setLevel(loggers.WARN)
-	#qload_logger = loggers.getLogger(__name__)
 	rootlogger = loggers.getLogger('')
 
 	qloadLogger = loggers.getLogger('qload')
@@ -21,24 +19,6 @@ def _setup_logging():
 	qshotLogger = loggers.getLogger('qshot')
 	qshotLogger.setLevel(loggers.WARN)
 	loggers.addSocketHandler(qshotLogger)
-
-	### Add StdOut handler
-	##loggers.addStdoutHandler(qloadLogger, ('%(name)s - %(lineno)s : '
-	##                                       '%(funcName)s - %(message)s (%(levelname)s) -  %(pathname)s'))
-	##loggers.addStdoutHandler(qshotLogger, ('%(name)s - %(lineno)s : '
-	##                                       '%(funcName)s - %(message)s (%(levelname)s) -  %(pathname)s'))
-	##qshotLogger.nag2( 'qshot nag2')
-	##qloadLogger.nag2( 'qload nag2')
-	##qshotLogger.nag(  'qshot nag')
-	##qloadLogger.nag(  'qload nag')
-	##qshotLogger.debug('qshot debug')
-	##qloadLogger.debug('qload debug')
-	##qshotLogger.info( 'qshot info')
-	##qloadLogger.info( 'qload info')
-	##qshotLogger.notice( 'qshot notice')
-	##qloadLogger.notice( 'qload notice')
-	##qshotLogger.warn( 'qshot warn')
-	##qloadLogger.warn( 'qload warn')
 
 if __name__=='__main__':
 	sys.path.pop(0)
@@ -63,7 +43,7 @@ LOG = loggers.getLogger(__name__)
 if 'dev' in __file__:
 	_setup_logging()
 
-_PROJECTNAME = os.getenv('PROJECTNAME', 'kutoppen2')
+_PROJECTNAME = os.getenv('PROJECTNAME', 'heltsuper')
 
 
 def launch(parent=None, show=True, project=_PROJECTNAME):

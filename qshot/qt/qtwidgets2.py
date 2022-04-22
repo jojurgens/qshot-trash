@@ -55,20 +55,27 @@ from __future__ import print_function
 import qshot
 import qshot.qt
 from qshot.qt import QtGui, QtCore, Qt
-if qshot.qt.QT_VERSION=='PySide2':
-	import PySide2
-_FUNKY_PARENTING = True
-_PRINTING = False
+
+PRINT_SETATTR = False
+PRINT_HIERARCHY = False
 
 class Base(object):
 	_LAYOUTS = []
 	_CURRENT_WIDGET = None
 
 	def __init__(self, objectName='', parentLayout=None, tip='', signals=None, extra=None, **kwargs):
+		name = kwargs.pop('name', None)
+		if objectName or name:
+			self.setObjectName(objectName or name)
+
 		self._validateArguments()
-		if objectName:
-			self.setObjectName(objectName)
-		self._print(' # %s' % self)
+
+
+		if PRINT_HIERARCHY:
+			if self._LAYOUTS:
+				print('#%s%s' % ('    '*len(self._LAYOUTS), self))
+			else:
+				print('# %s' % self)
 
 		# ---------------------------------------------------------------------
 
@@ -80,9 +87,15 @@ class Base(object):
 					parentLayout.addLayout(self)
 			else:
 				parentLayout.addWidget(self)
-		elif _FUNKY_PARENTING and self._LAYOUTS:
+
+		elif self._LAYOUTS:
 			if isinstance(self, QtGui.QLayout):
-				self._LAYOUTS[-1].addLayout(self)
+				if not self.parent():
+					# Not 100% about whether to check for a parent, but doing
+					# so helps us avoid warnings saying
+					# 'QLayout::addChildLayout: layout "" already has a parent'
+					self._LAYOUTS[-1].addLayout(self)
+					self._LAYOUTS[-1].addLayout(self)
 			else:
 				if isinstance(self, QtGui.QSpacerItem):
 					self._LAYOUTS[-1].addItem(self)
@@ -110,22 +123,15 @@ class Base(object):
 			kwargs.pop('buttonGroup').addButton(self)
 
 		for k, v in kwargs.items():
-			k
-			#if 'function <lambda>' in str(v):
-			#	signal = getattr(self, k)
-			#	self._print('.%s.connect(%s)' % (k, v), '  ')
-			#	signal.connect(v)
-			#	continue
 			name = str(getattr(self, k, None))
 			if 'bound signal' in name or 'SignalInstance' in name:
 				# If signals are just passed as normal arguments, eg clicked=widget.buttonClicked
 				# we will try our best to figure out that the argument is a signal.
 				# This has not been tested that much
 				signal = getattr(self, k)
-				self._print('.%s.connect(%s)' % (k, v), '  ')
+				self._print('.%s.connect(%s)' % (k, v))
 				signal.connect(v)
 				continue
-
 
 			func, funcName = self._getFunction(k, kwargs, v)
 			if func==-1:
@@ -133,9 +139,9 @@ class Base(object):
 					self.blockSignals(False)
 				return
 			if isinstance(v, basestring):
-				self._print(".set%s('%s')" % (funcName, v), '   ')
+				self._print(".%s('%s')" % (funcName, v))
 			else:
-				self._print(".set%s(%s)" % (funcName, v), '   ')
+				self._print(".%s(%s)" % (funcName, v))
 
 			if isinstance(v, (list,tuple)):
 				# Just stupidly attempt to call methods that may or may not take
@@ -172,31 +178,7 @@ class Base(object):
 		else:
 			return ("<%s object at %s>" % (self.__class__.__name__, address))
 
-
-
 	def _getFunction(self, k, kwargs, v):
-		# Old version - keeping it for reference for a while
-		"""
-		K = k[0].upper() + k[1:]
-		if not hasattr(self, k):
-			if k in ('fixedWidth','fixedHeight','fixedSize'):
-				# these only have setters
-				pass
-			elif k=='margins' and hasattr(self, 'setContentsMargins'):
-				if isinstance(v, int):
-					self.setContentsMargins(v,v,v,v)
-				elif v is not None:
-					self.setContentsMargins(*v)
-				continue
-			elif not hasattr(self, 'is'+K):
-				if k!='visible':
-					raise AttributeError(k)
-
-		if not hasattr(self, 'set'+K):
-			raise AttributeError(k)
-
-		func = getattr(self, 'set'+K)
-		"""
 		setter = 'set' + k[0].upper() + k[1:]
 		if hasattr(self, setter):
 			return getattr(self, setter), setter
@@ -216,13 +198,13 @@ class Base(object):
 		else:
 			raise AttributeError(k)
 
-	def _print(self, text='', prefix=''):
-		if _PRINTING:
-			print("{depth}{prefix}<{className} '{objectName}'>{text}"
+	def _print(self, text='', prefix='  '):
+		if PRINT_SETATTR:
+			print(u"# {depth}{prefix}{className}{text}"
 				  .format(prefix=prefix,
-				          depth=('  '*len(self._LAYOUTS)),
+				          depth=('    ' * len(self._LAYOUTS)),
 				          className=self.__class__.__name__,
-				          objectName=self.objectName(), text=text))
+				          objectName=self.objectName(), text=text.replace('\n', '\\n')))
 
 	def __enter__(self):
 		return self
@@ -251,14 +233,7 @@ class Base(object):
 			assert isinstance(parentLayout, (QtGui.QWidget, QtGui.QLayout)), TypeError('parentLayout')
 
 
-
 class _LayoutBase(Base):
-	##def __init__(self, **kwargs):
-	##	super(_LayoutBase, self).__init__(**kwargs)
-	##	if Base._CURRENT_WIDGET:
-	##		Base._CURRENT_WIDGET.setLayout(self)
-	##		Base._CURRENT_WIDGET = None
-
 	def addWidgets(self, *widgets):
 		if len(widgets)==1 and isinstance(widgets[0], (list,tuple)):
 			widgets = widgets[0]
@@ -266,13 +241,13 @@ class _LayoutBase(Base):
 			self.addWidget(w)
 
 	def __enter__(self):
-		##self._print(" ENTER (%i _LAYOUTS)" % len(Base._LAYOUTS))
+		#self._print(" ENTER (%i _LAYOUTS)" % len(Base._LAYOUTS))
 		Base._LAYOUTS.append(self)
 		return self
 
 	def __exit__(self, *x):
 		Base._LAYOUTS.pop(-1)
-		##self._print(" LEAVE (%i _LAYOUTS)" % len(Base._LAYOUTS))
+		#self._print(" LEAVE (%i _LAYOUTS)" % len(Base._LAYOUTS))
 
 
 class HBoxLayout(QtGui.QHBoxLayout, _LayoutBase):
@@ -290,10 +265,6 @@ class VBoxLayout(QtGui.QVBoxLayout, _LayoutBase):
 	def __init__(self, parent=None, deprecatedArg='', **kwargs):
 		if parent is None and Base._CURRENT_WIDGET:
 			parent = Base._CURRENT_WIDGET
-			#Base._CURRENT_WIDGET = None
-##		if Base._CURRENT_WIDGET:
-##			Base._CURRENT_WIDGET.setLayout(self)
-##			Base._CURRENT_WIDGET = None
 
 		if deprecatedArg:
 			qshot.RAISE_HELL('deprecatedArg (objectName)')
@@ -324,9 +295,6 @@ class Combo(QtGui.QComboBox, Base):
 	             **kwargs):
 		QtGui.QComboBox.__init__(self, parent)
 		Base.__init__(self, parentLayout=parentLayout, tip=tip, signals=signals, **kwargs)
-
-		#if currentIndexChanged:
-		#	self.currentIndexChanged.connect(currentIndexChanged)
 
 		if items:
 			self.blockSignals(True)
@@ -402,7 +370,6 @@ class Label(QtGui.QLabel, Base):
 		Base.__init__(self, text=text, **kwargs)
 
 
-
 class LineEdit(QtGui.QLineEdit, Base):
 	def __init__(self, parent, text='', **kwargs):
 		if isinstance(parent, basestring):
@@ -447,26 +414,6 @@ class DialogButtonBox(QtGui.QDialogButtonBox, Base):
 		kwargs['standardButtons'] = standardButtons
 		Base.__init__(self, **kwargs)
 
-##		kwargs.update(locals())
-##		del(kwargs['self'], kwargs['kwargs'])
-##		_Base.__init__(self, **kwargs)
-##
-##		if kwargs['maximum'] is not None and kwargs['maximum'] < kwargs['value'] \
-##		   or kwargs['maximum'] is None and kwargs['value']>99:
-##			kwargs['maximum'] = kwargs['value']
-##
-##		if kwargs['minimum'] is not None and kwargs['minimum'] > kwargs['value']\
-##		   or kwargs['minimum'] is None and kwargs['value'] < 0:
-##			kwargs['minimum'] = kwargs['value']
-##
-##		self.set(self.setMinimum, kwargs['minimum'])
-##		self.set(self.setMaximum, kwargs['maximum'])
-##		self.set(self.setSuffix, kwargs['suffix'])
-##
-##		if kwargs.get('onChanged'):
-##			self.valueChanged.connect(kwargs['onChanged'])
-
-
 
 class SpacerItem(QtGui.QSpacerItem, Base):
 	def __init__(self, parent=None, width=1, height=1, expandWidth=False, expandHeight=False, **kwargs):
@@ -491,7 +438,7 @@ class SpacerItem(QtGui.QSpacerItem, Base):
 
 		QtGui.QSpacerItem.__init__(self, width, height, horPolicy, vertPolicy)
 		Base.__init__(self, **kwargs)
-		#QtGui.QSpacerItem
+
 
 def _demo():
 	def onClicked(*x):
@@ -499,12 +446,12 @@ def _demo():
 
 	from qshot.qt import qtwidgets2 as qtw
 	with qtw.Widget() as widget:
-		with qtw.VBoxLayout(objectName='1') as lay1:
+		with qtw.VBoxLayout(objectName='1'):
 			qtw.PushButton('a1', objectName='a1',
 						   styleSheet='background:yellow',
 						   width=30, height=20,
 						   clicked=onClicked)
-			with qtw.HBoxLayout(objectName='2') as lay2:
+			with qtw.HBoxLayout(objectName='2'):
 				qtw.PushButton('b1', objectName='b1',
 							   styleSheet='background:orange',
 							   checkable = True,
@@ -515,6 +462,11 @@ def _demo():
 							   signals = [['clicked',onClicked]])
 			qtw.PushButton('a2', objectName='a2',
 						   styleSheet='background:lightblue')
+			qtw.LineEdit('Hello')
+			with qtw.HBoxLayout(objectName='3'):
+				qtw.CheckBox(widget, 'a')
+				qtw.CheckBox(widget, 'b')
+				qtw.CheckBox(widget, 'c')
 	return widget
 
 if __name__=='__main__':
