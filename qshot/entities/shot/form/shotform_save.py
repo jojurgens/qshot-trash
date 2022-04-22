@@ -27,67 +27,6 @@ import qshot.ui.icons_gui.gui_qrc
 class SaveError(Exception):
 	pass
 
-"""
-def __after_grid_selection_changed(self, view, rows):
-	LOG('')
-	if not rows:
-		if hasattr(self, 'PARENT_DETAILS_PAGE'):
-			self.PARENT_DETAILS_PAGE._clearPage() # breakpoint 2015-09-12
-		elif hasattr(self, 'tab_details') and hasattr(self.tab_details, 'child_widget'):
-			qshot.RAISE_HELL('self.solan_hacktab')
-			self.solan_hacktab.page.GRID
-		else:
-			self.clear()
-##		elif hasattr(self, 'tab_details') and hasattr(self.tab_details, 'child_widget'):
-##			self.solan_hacktab.page.GRID
-
-		return
-	ITEMS = [r.treeItemx for r in rows] # emitIndexes - fastgrid
-	selection_ids = [it.getRowCellValue('id') for it in ITEMS] # deprecated method, fix later
-
-	if getattr(self, 'solan_hacktab', None):
-		raise Exception('solan_hacktab')
-		try:
-			codes = [r.sourcedata['code'] for r in rows]
-			right_rows = [e['id'] for e in self.solan_hacktab.page.ENTITY_LIST2
-				          if e['code'] in codes]
-			self.solan_hacktab.page.GRID._slectRowsById(right_rows, emitSelectionChanged=True)
-		except:
-			pass
-
-	if self._parentPage:
-		# Row was clicked on ShotDetails subpage. We're supposed to select the
-		# corresponding row in the main grid, but that isn't working properly, so
-		# we end up emptying the Details page grid. Just disable it for now -
-		# syncing beween the main shotlist and the details page needs to be redone
-		# completely.
-		##self._parentPage.GRID._slectRowsById(selection_ids, emitSelectionChanged=True)
-		self.PARENT_DETAILS_PAGE._loadShotPanel(rows[0].sourcedata)
-		pass
-	else:
-		#elif hasattr(self, 'tab_details') and hasattr(self.tab_details, 'GRID'):
-		try:
-			self.tab_details.GRID
-		except:
-			return # hack - ShotDetails not built yet
-		other_side_selection = [x.get('id')['value']
-		                         for x in self.tab_details.GRID.view3().getSelectedItems()]
-		same_selection = sorted(selection_ids) == sorted(other_side_selection)
-		if not same_selection:
-			self.tab_details.GRID._slectRowsById(selection_ids, emitSelectionChanged=False)
-
-		# set-entity is called in other ways too, but we need this for the gridCombo
-		# TODO: this will set the entity when page isnt visible, fix that (visibility)
-		if len(rows)>1:
-			self.tab_details.disable()
-		else:
-			self.tab_details._loadShotPanel(rows[0].sourcedata)
-
-		# 3i93jd QuickScrub
-		self._after_grid_selection_changed_DATA(view, rows,
-		                                        thisSuckerIsCalledByDetailsTab=True)
-"""
-
 def save_assets_scratch(self, widget, asset_type, value):
 	#TagEditor.tagListChanged.emit > AssetBox.assetBoxChanged.emit > AssetTab.assetBoxChanged.emit...
 	#	Details.saveAssets > scratch.save_assets_scratch > assetboxes.save_asset_mainfunction()
@@ -117,19 +56,7 @@ def save_assets_scratch(self, widget, asset_type, value):
 	if created_new:
 		# Add assets that were created to completers
 		self.form._setupCompleters(refresh=True)
-		# todo: Restore previous, eh, no
-		#self.reloadPanels(reloadGrid=True)
 	_tagEditor_setFocus(widget)
-
-
-def _tagEditor_setFocus(widget):
-	LOG('')
-	if hasattr(widget, 'createItem'):
-		editItem = widget.createItem()
-		if editItem:
-			widget.setFocus()
-			widget.setCurrentItem(editItem)
-			widget.editItem(editItem)
 
 
 def save(self, widget, colname, value):
@@ -205,25 +132,6 @@ def save(self, widget, colname, value):
 			tageditor.application_refreshTagWidgets(self.app18, colname, self.current_entity,
 													value.split(qshot.constants.TAG_SEPARATOR))
 
-##	except Exception as err:
-##		message = ('Failed to save data. A debug report has been sent to Jo.\n\n'
-##		           'Please note that you should not switch shots until the latest\n'
-##		           'asset assignment has been saved. \n'
-##		           'If this problem continues, please restart Qshot.'
-##		           '\n\nError: %s' % repr(err))
-##		QtGui.QMessageBox.critical(self, 'Error', message,
-##		                           QtGui.QMessageBox.Ok)
-##		del(message)
-##		self.reloadPanels(reloadGrid=True)
-##
-##		# raise --------------------------------
-##		# add some extra debug stuff (RollBar etc)
-##		_entity = self.current_entity['ID']
-##		vaffel = dict((k,v) for k,v in self.__dict__.items()
-##					  if isinstance(v, (basestring, int, long, float, bool)))
-##		del(k,v)
-##		raise SaveError, '%s (%s)' % (err.args[0], err.__class__.__name__), sys.exc_info()[2]
-
 
 def _restorePreviousSelection(self):
 	self.formGrid.reload(select_rows=[self.current_entity['id']])
@@ -249,36 +157,6 @@ def save_MULTI_SHITBANG(self, colname, ids, value):
 	except Exception as err:
 		print(err)
 
-
-
-
-##def _refresh_tags_after_save(self, value):
-##	LOG('')
-##	import qshot.api.cache as api_cache
-##	project_id = self.config_page['project']['id']
-##	tags = api_cache.Tags.get('Shot', project_id)
-##	saved_tags = [x for x in value.split('#') if x]
-##
-##	if any([x not in tags for x in saved_tags]) or not saved_tags:
-##		# fetch tags from database
-##		tags = api_cache.Tags.get('Shot', project_id, refresh=True)
-##
-##		# add tags to filterBox combo
-##		combo = self.mainPage.sidebar.boxes['sm_misc'].f_tagstr
-##		combo.blockSignals(True)
-##		combo.clear()
-##		combo.addItem('')
-##		for tag in tags:
-##			combo.addItem(tag)
-##		combo.blockSignals(False)
-##
-##		# reset completer
-##		try:
-##			self.gui.f_tagstr.setCompleter(tags, 'Shot', caller='Details._setup_completers')
-##		except:
-##			print "FAIL: self.gui.f_tagstr.setCompleter"
-
-
 def wheelEvent(self, event):
 	LOG('')
 	# Cheap hack to ensure that anything currently being edited is saved
@@ -292,6 +170,7 @@ def wheelEvent(self, event):
 
 def _on_hotkey_pressed(self, hotkey):
 	LOG('')
+	qshot.RAISE_HELL('_on_hotkey_pressed')
 	# Cheap hack to ensure that anything currently being edited is saved
 	self.gui.gridCombo.combo.setFocus(True)
 	if hotkey=='Ctrl+Left':
@@ -326,3 +205,13 @@ def copyPasteClear(self, operation, args=None):
 		ac.copy_paste(operation, slectedShots, self, args)
 	else:
 		raise KeyError('Unknown operation: %s' % operation)
+
+
+def _tagEditor_setFocus(widget):
+	LOG('')
+	if hasattr(widget, 'createItem'):
+		editItem = widget.createItem()
+		if editItem:
+			widget.setFocus()
+			widget.setCurrentItem(editItem)
+			widget.editItem(editItem)

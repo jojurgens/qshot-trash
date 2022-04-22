@@ -738,6 +738,7 @@ class EntityPage(object):
 		if hasattr(self, '_afterGridSelectionChangedSlot'):
 			# Reroute calls to another method - this is just so we can set
 			# breakpoints in one place
+			qshot.RAISE_HELL('_afterGridSelectionChangedSlot')
 			self._afterGridSelectionChangedSlot(gridSelectionData)
 			return
 

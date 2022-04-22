@@ -89,6 +89,52 @@ class Ui_Form(object):
 		self.multiSelectWarning.setObjectName(_fromUtf8("multiSelectWarning"))
 		self.horizontalLayout_2.addWidget(self.multiSelectWarning)
 
+		self.gridCombo_2 = GridSelectCombo(self.titleHeader_widget)
+		self.gridCombo_2.setMinimumSize(QtCore.QSize(165, 0))
+
+		palette = QtGui.QPalette()
+
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 10))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Button, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 10))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Base, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 10))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Window, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 10))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Button, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 10))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Base, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 10))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Window, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 10))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Button, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 10))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Base, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 10))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Window, brush)
+		self.gridCombo_2.setPalette(palette)
+		self.gridCombo_2.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.gridCombo_2.setStyleSheet(_fromUtf8("font-size: 8pt"))
+		self.gridCombo_2.setObjectName(_fromUtf8("gridCombo_2"))
+		self.horizontalLayout_2.addWidget(self.gridCombo_2)
+
 		self.editButton_clear = QtGui.QPushButton(self.titleHeader_widget)
 		self.editButton_clear.setMinimumSize(QtCore.QSize(60, 25))
 		self.editButton_clear.setMaximumSize(QtCore.QSize(80, 16777215))
@@ -213,7 +259,7 @@ class Ui_Form(object):
 		self.scrollArea.setObjectName(_fromUtf8("scrollArea"))
 
 		self.scrollAreaWidgetContents = QtGui.QWidget()
-		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 561, 674))
+		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 732, 674))
 		self.scrollAreaWidgetContents.setObjectName(_fromUtf8("scrollAreaWidgetContents"))
 
 		self.verticalLayout_4 = QtGui.QVBoxLayout(self.scrollAreaWidgetContents)
@@ -1714,7 +1760,7 @@ class Ui_Form(object):
 		self.shotList_scrollArea.setObjectName(_fromUtf8("shotList_scrollArea"))
 
 		self.shotList_scrollArea_2 = QtGui.QWidget()
-		self.shotList_scrollArea_2.setGeometry(QtCore.QRect(0, 0, 384, 725))
+		self.shotList_scrollArea_2.setGeometry(QtCore.QRect(0, 0, 246, 725))
 		self.shotList_scrollArea_2.setObjectName(_fromUtf8("shotList_scrollArea_2"))
 
 		self.horizontalLayout_8 = QtGui.QHBoxLayout(self.shotList_scrollArea_2)
@@ -2182,6 +2228,7 @@ class Ui_Form(object):
 		self.f_code.setText(_translate("Form", "q001.0_s001.0", None))
 		self.multiSelectWarning.setText(_translate("Form", "Multiple Shots\n"
 "Selected", None))
+		self.gridCombo_2.setStatusTip(_translate("Form", "Select shot to display, out of the list of shots that match the current filters.", None))
 		self.editButton_clear.setText(_translate("Form", "Clear   ", None))
 		self.editButton_copy.setText(_translate("Form", "Copy", None))
 		self.editButton_paste.setText(_translate("Form", "Paste    ", None))

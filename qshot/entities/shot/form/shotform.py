@@ -18,7 +18,7 @@ import qshot.gui.misc
 import qshot.gui.widgets.tagEditor as tagEditor
 import qshot.gui.misc
 from qshot.entities.shot.form.config import getPageConfig
-import qshot.entities.shot.form.shotform_scratch as scratch
+import qshot.entities.shot.form.shotform_save as shotform_save
 import qshot.gui.misc
 import qshot.config._stupid_gui_config
 import shotform_assetboxes
@@ -81,8 +81,8 @@ class Details(_shotform_base.Details):
 		if not hasattr(self.gui, 'assetTab'):
 			self.gui.assetTab = _StupidPlaceholderHack('assetTab')
 
-		for name in ('stupidStuff', 'titleWidget', 'shotList_header', 'gridCombo',
-					 'singleShot', 'multiSelectWarning'):
+		for name in ('stupidStuff', 'titleWidget', 'shotList_header',
+					 'singleShot', 'multiSelectWarning', 'gridCombo'):
 			if hasattr(self.gui, name):
 				getattr(self.gui, name).hide()
 			else:
@@ -197,14 +197,6 @@ class Details(_shotform_base.Details):
 		if not force:
 			if self.current_entity and self.current_entity['id'] == entity['id']:
 				return
-##				# Angel's ShotGroup bug:
-##				# Ok, there's definitively a bug here. Seems the controller is emitting
-##				# afterSelectionChanged too early, so we can't be sure we get the data
-##				# that was just fetched. At least this happens when adding shots to a
-##				# shotgroup. This one is probably gonna be real hard to figure out, so
-##				# just have a hack for it now
-##				if entity['shotgroup_id'] and not self.current_entity['shotgroup_id']:
-##					print "Angel's bug ShotGroup bug!"
 
 		self.current_entity = entity
 		if entity:
@@ -283,7 +275,6 @@ class Details(_shotform_base.Details):
 			self.formGrid._slectRowsById([x['id'] for x in selected_in_daddy_grid], emitSelectionChanged=False)
 			self._loadShotPanel(selected_in_daddy_grid[0])
 		else:
-			#self.formGrid.viewManager.selectRows([0])
 			self.formGrid.viewManager.selectRows(0, blockSignals=False)
 			try:
 				self._loadShotPanel(self.mainPage.ENTITY_LIST2[0], force=True)
@@ -294,6 +285,7 @@ class Details(_shotform_base.Details):
 
 	def _on_parent_grid_injected_column(self, colname, data):
 		"""Called when Controller.shotlist signal_injectedColumn is emitted"""
+		qshot.RAISE_HELL('hello there')
 		self.formGrid.inject_column(colname, data)
 
 	def _on_parentGrid_delayedLoad(self, colname, data):
@@ -307,30 +299,26 @@ class Details(_shotform_base.Details):
 		##	shotform_assetboxes.loadAssetBoxes(self, currentEntityAssets)
 		pass
 
-
 	def __save():pass
 
 	def copyPasteClear(self, operation, args=None):
-		reload(scratch)
-		scratch.copyPasteClear(self, operation, args)
+		shotform_save.copyPasteClear(self, operation, args)
 
 	def saveAssets(self, widget, assetType, value):
-		scratch.save_assets_scratch(self, widget, assetType, value)
+		shotform_save.save_assets_scratch(self, widget, assetType, value)
 
 	def save(self, widget, value):
 		self._log.debug('')
 		if self.setting_initial_values:
 			return
-		if RELOAD: reload(scratch) # ok
-		scratch.save(self, widget, widget.objectName().replace('f_',''), value)
+		shotform_save.save(self, widget, widget.objectName().replace('f_',''), value)
 
 
 	def __gui_misc(): pass
 
 	def _receive_command_from_view(self, what, kwargs):
 		if what=='save_multiple':
-			if RELOAD: reload(scratch) # ok
-			scratch.save_MULTI_SHITBANG(self, **kwargs)
+			shotform_save.save_MULTI_SHITBANG(self, **kwargs)
 		elif what=='show_qtake':
 			self.mainPage.widget.signal_command.emit('show_qtake', kwargs)
 		else:
@@ -341,13 +329,13 @@ class Details(_shotform_base.Details):
 
 	if _ENABLE_WHEEL_NAV:
 		def wheelEvent(self, event):
-			return scratch.wheelEvent(self, event)
+			return shotform_save.wheelEvent(self, event)
 
 		def _onChildWheelEvent(self, event, widget):
-			return scratch.wheelEvent(self, event)
+			return shotform_save.wheelEvent(self, event)
 
 	def _on_hotkey_pressed(self, hotkey):
-		return scratch._on_hotkey_pressed(self, hotkey)
+		return shotform_save._on_hotkey_pressed(self, hotkey)
 
 	def _command_delegator(self, what, args):
 		if what=='save_multiple_sep2014':
@@ -361,8 +349,7 @@ class Details(_shotform_base.Details):
 			self.reloadPanels(reloadGrid=True, caller='save_multiple_sep2014')
 
 		elif what=='save_multiple':
-			if RELOAD: reload(scratch) # ok
-			scratch.save_MULTI_SHITBANG(self, **args)
+			shotform_save.save_MULTI_SHITBANG(self, **args)
 		else:
 			self.mainPage.widget.signal_command.emit(what, args)
 
@@ -917,11 +904,11 @@ class Form(_FormBase):
 				# Use this for all editable combos
 				# do we need editFinished or does it emit currentIndexChanged
 				widget.valueChanged.connect(
-					lambda combo, value, key=name: scratch.save(self.daddy, combo, key, value))
+					lambda combo, value, key=name: shotform_save.save(self.daddy, combo, key, value))
 
 			elif isinstance(widget, QtGui.QComboBox):
 				widget.currentIndexChanged[str].connect(
-					lambda value, n=name, w=widget: scratch.save(self.daddy, w, n, value))
+					lambda value, n=name, w=widget: shotform_save.save(self.daddy, w, n, value))
 
 			elif isinstance(widget, (details_widgets.CompletionTextEdit,
 				                     details_widgets.LineEdit)):
