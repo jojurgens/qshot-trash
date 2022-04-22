@@ -9,7 +9,7 @@ except:
 	import json as _json
 
 import qshot
-from qshot import api, Path
+from qshot import Path
 import qshot.lib.helpers as h
 import qshot.config as CONFIG
 
@@ -94,6 +94,7 @@ def extract_thumbnail(entity, sql=False, inject=False, minimal=False): # thumb-j
 		thumbnail['thumbnail'] = dict((k.replace('thumbnail_',''), v) \
 		                              for k,v in thumbnail.items() if k.startswith('thumbnail_'))
 	if inject:
+		from qshot import api
 		if isinstance(entity, qshot.api.Entity):
 			entity.__dict__['thumbnail'] = thumbnail
 		else:

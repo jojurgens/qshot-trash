@@ -252,7 +252,7 @@ class QCustomDelegate (QtGui.QItemDelegate):
 		elif column == 1:
 			key = index.model().data(index, QtCore.Qt.EditRole)
 			if qshot.qt._PYSIDE:
-				# PySide/PyQt incmpatibility - tuple is cast to list
+				# PySide/PyQt incompatibility - tuple is cast to list
 				key = tuple(key)
 
 			if key in ('Favorites','Recent','References','Sequences'):
@@ -335,3 +335,47 @@ def demo(parent=None, app=None):
 
 if __name__=='__main__':
 	demo()
+
+# fetch_assets_tasks - add pixmaps to task entity data (hackety splot)
+##	for typ, assets in assets_sorted.items():
+##		for ass in assets:
+##			for task in ass._tasks:
+##				# move this to task entity
+##
+##				task['step_icon'] = config_tasks.get_step_icon(task['step'])
+##				try:
+##					task['step_icon'].QPixmap
+##				except:
+##					task['step_icon']
+##
+##				name, icon, weight = config_tasks.get_status_name_icon_weight(task['status'])
+##				task['status_icon'] = icon
+##
+####		# Use dicts with only main data, instead of complete entities
+####		#
+####		for typ in sorted(assets_sorted):
+####			assets = sorted(assets_sorted[typ], key=lambda x: x.code.lower())
+####			assets_sorted[typ] = assets
+####			asstasks = []
+####			for i, asset in enumerate(assets):
+####				assetdata = dict((k,asset[k]) for k in ('id','code','type','entity_type', 'project'))
+####				assetdata['tasks'] = []
+####				for task in asset.tasks:
+####					taskdata = dict((k,task[k]) for k in ('id','code','step','status',
+####										                  'usernames','link_type', 'entity_type'))
+####					assetdata['tasks'].append(taskdata)
+####				assetdata['tasks'] = config_tasks.sort_tasks_by_step(assetdata['tasks'])
+####				assets[i] = assetdata
+####
+##	for assets1 in assets_sorted.values():
+##		for ass in assets1:
+##			for task in ass['tasks']:
+##				task['step_icon'] = config_tasks.get_step_icon(task['step'])
+##				try:
+##					task['step_icon'].QPixmap
+##				except:
+##					task['step_icon']
+##
+##				name, icon, weight = config_tasks.get_status_name_icon_weight(task['status'])
+##				task['status_icon'] = icon
+##	return assets_sorted

@@ -535,6 +535,8 @@ class Api(object):
 		                            group_by, order_by, _secret_arg='3jkedjeie')
 
 	def set_column_value(self, entity_type, ids, column, value, return_type):
+		import qshot
+		qshot.RAISE_HELL('App.set_column_value')
 		self._log.debug('app set %s.%s value' % (entity_type, column))
 		args = locals().copy(); del args['self'], args['return_type']
 		if not self._db:

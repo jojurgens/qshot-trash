@@ -9,6 +9,7 @@ Set qshot.config.debug2.grid_save_refactor to True to enable this.
 from __future__ import print_function
 import datetime as dt
 import qshot
+from qshot import api
 from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.core
@@ -88,10 +89,7 @@ def GRID_onDataChanged(self, column, entities, value, caller='', highlight=False
 	isinstance(self.appGrid, qshot.core.Application)
 
 	self.appGrid.window.setCursor(Qt.BusyCursor)
-
-	if entity_type == 'Take' and column=='status' and entities[0]['projectname']!=qshot.KARDEMOMMEBY:
-		self._log.debug('%s - Return _onTakeStatusChanged()' % self._logName)
-		return _onTakeStatusChanged(self, rows, value)
+	# Deprecated call to set_take_statusm used on Grini movies but not on KMB
 
 	# -------------------------------------------------------------------------
 	if (column in (c.CUSTCOL_CLOTHSIM, c.CUSTCOL_HANDS, c.CUSTCOL_SWORD)
@@ -101,9 +99,6 @@ def GRID_onDataChanged(self, column, entities, value, caller='', highlight=False
 	# -------------------------------------------------------------------------
 
 	self._log.debug('%s - Tell app to save stuff on %s/%s' % (self._logName, entity_type, ids))
-
-
-
 
 	if entity_type=='QoreEntry':
 		# TOTAL HACK SHITBANG OH MY GOD
@@ -116,11 +111,11 @@ def GRID_onDataChanged(self, column, entities, value, caller='', highlight=False
 		pg.reloadGridFromPage()
 		return
 
-	result = self.appGrid.api.set_column_value(entity_type = entity_type,
-	                                           ids = ids,
-	                                           column = column,
-	                                           value = value,
-	                                           return_type = 'dict')
+	result = api.set_column_value(entity_type = entity_type,
+								  ids = ids,
+								  column = column,
+								  value = value,
+								  return_type = 'dict')
 
 	# Move this to app: Returning only the changed columns AS WELL AS any
 	# other affected columns - eg frames/seconds when changing cut_in/out
@@ -165,11 +160,11 @@ def _disgustingCustomColumnHack(self, colname, entities, value):
 	checkedAssets = [id for id, state in checkboxValues.items() if state]
 
 	self._log.debug('Call appGrid.api.set_column_value to set %s = %s')
-	result = self.appGrid.api.set_column_value('Shot',
-	                                           ids = shot_ids,
-	                                           column = colname,
-	                                           value = checkedAssets,
-	                                           return_type = 'dict')
+	result = api.set_column_value('Shot',
+								  ids = shot_ids,
+								  column = colname,
+								  value = checkedAssets,
+								  return_type = 'dict')
 
 	# inject changed value
 	changed = [{
@@ -204,18 +199,6 @@ def _disgustingCustomColumnHack(self, colname, entities, value):
 	                                         caller='save_refactor._disgustingCustomColumnHack')
 	self.appGrid.window.setCursor(Qt.ArrowCursor)
 	shotpage.pageGrid.view3().repaint()
-
-
-def _onTakeStatusChanged(self, rows, value):
-	import qshot.programs.dragon.commands as take_commands
-	changed = False
-	for row in rows:
-		changed_shot, changed_status = \
-	        take_commands.set_take_status(row, value, widget=self.view3())
-		if changed_shot or changed_status:
-			changed = True
-	if not changed:
-		return
 
 
 def PAGE_command_delegator(self, what, args):

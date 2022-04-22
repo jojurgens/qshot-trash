@@ -192,7 +192,7 @@ def do_condition(E, condition, cond_joins):
 			raise qshot.exc.QueryError('predicate is None')
 
 		if expr_list is None or expr_list == []:
-			qshot.RAISE_HELL('no expressions')
+			#qshot.RAISE_HELL('no expressions')
 			return None
 
 		if len(expr_list)==1:

@@ -311,23 +311,6 @@ def _update_declarative(entity_type, changes, events, commit, precommit):
 	return result
 
 
-def select(table, columns, where, group_by='', order_by='code', _secret_arg=None):
-	LOG.debug("table='%s', columns='%s', where='%s'" % (table, columns, where))
-	if _secret_arg != '3jkedjeie':
-		print('api.request.select called') # breakpoint 2016-03-12
-	if 'retired' not in where.lower():
-		if where:
-			where += ' AND retired=0'
-		else:
-			where = 'retired=0'
-	query = 'SELECT {0} FROM {1} WHERE {2}'.format(columns, table, where)
-	if group_by:
-		query += ' GROUP BY '+group_by
-	if order_by:
-		query += ' ORDER BY '+order_by
-	return execute(query)
-
-
 def set_column_value(entity_type, ids, column, value, return_type='dict'):
 	"""
 	Set a value on a record in the database. This is only for simple operations
@@ -358,40 +341,8 @@ def set_column_value(entity_type, ids, column, value, return_type='dict'):
 		changes.append({'entity_type': entity_type, 'id': id, column: value})
 
 	result = batch_update2(changes, precommit=False)
-	#records = [x['record'] for x in result[constants.CHANGED2]]
-
-	# old verson that does this directly, rather than using batch_update2
-	"""
-	import qshot.sql.model as model
-	table = model.TABLES[entity_type]
-
-	if isinstance(ids, (int, long)):
-		records = table.find(table.id==ids)
-	elif len(ids)==1:
-		records = table.find(table.id==ids[0])
-	else:
-		records = table.find(table.id.in_(ids))
-
-	if not records:
-		raise qshot.exc.NothingFoundError('found nothing')
-
-	for rec in records:
-		setattr(rec, column, value)
-	table.commit()
-	"""
-
 	# Todo: Return record, entity or just dict? Current default is just dicts.
 	if return_type=='dict':
-##		extracted = []
-##		for entry in result[qc.api_changedvalue]:
-##			qshot._CUSTOM_COLUMNS # ide helper
-##			data = entry['record'].extract()
-##			##if entry[qc.api_customcolumn]:
-##			##	print('custom_column', data['code'])
-##			##	from properties import fetch_custom_columns
-##			if entity_type=='Shot':
-##				from properties import fetch_custom_columns
-##				fetch_custom_columns(entitylist)
 		result = [r['record'].extract() for r in result[constants.CHANGED2]]
 
 		if result and entity_type in m._HAS_CUSTOM_COLUMNS:

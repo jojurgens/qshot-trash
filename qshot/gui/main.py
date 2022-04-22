@@ -791,7 +791,8 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		if player and player.isVisible() and player.settings['auto_load']:
 			player.close()
 			return
-
+		if not selected:
+			return
 		entity = selected[0]
 		import qshot.projectpaths.version_path as vp
 		try:
@@ -839,8 +840,8 @@ class PageLoader(object):
 		# buttons are hidden in the gui, so the user won't have access to the
 		# functionality except with alt-left, alt-right
 		try:
-			from qshot.gui._gui_deprecated import History
-			self.history = History(self)
+			from qshot.gui.misc import PageHistory
+			self.history = PageHistory(self)
 		except ImportError:
 			pass # Doesn't matter at all if it fails
 

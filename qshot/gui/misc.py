@@ -687,6 +687,55 @@ class FontSizeMenu(QtGui.QMenu):
 		LOG.debug(size)
 		self.signal_setFontSize.emit(size)
 
+
+class PageHistory(object):
+	"""
+	Ths History functionality is supposed to let us go back and forth between
+	pages, but it's a bit worthless as long as we don't also allow history on
+	age filters. We'll keep it as a reminder though - the arrow buttons are
+	hidden in the gui, so the use won't have access to the functionality
+	except with alt-left, alt-right
+	"""
+	def __init__(self, loader):
+		self.loader = loader
+		self.history = []
+		self.history_current = 0
+		self.window = loader.w
+
+	def add(self, pageType, project):
+		if self.history_current != -1:
+			self.history = self.history[:self.history_current+1]
+			self.history_current = -1
+		if not self.history or self.history[-1] != (pageType, project):
+			self.history.append((pageType, project))
+
+		tip = []
+		for i,h in enumerate(self.history):
+			project = h[1]
+			if project:
+				tip.append('%i: %s/%s' % (i,h[0],project['code']))
+			else:
+				tip.append('%i: %s/%s' % (i,h[0],'None'))
+
+		self.window.gui.nextButton.setStyleSheet('color:yellow')
+		self.window.gui.previousButton.setStyleSheet('color:yellow')
+		self.window.gui.nextButton.setToolTip('\n'.join(tip))
+		self.window.gui.previousButton.setToolTip('\n'.join(tip))
+
+	def go(self, where):
+		#self._log.debug('history_go')
+		if (self.history_current, where) == (-1, 1):
+			return
+		try:
+			page, project = self.history[self.history_current + where]
+		except IndexError:
+			return
+		print('%s/%s -- %s/%s' % (self.history_current + where,
+		                          len(self.history), project, page))
+		self.loader._setPage(page, project, addToHistory=False)
+		self.history_current = self.history_current + where
+
+
 def runTest(what, window):
 	import _qt_tests
 	reload(_qt_tests)
