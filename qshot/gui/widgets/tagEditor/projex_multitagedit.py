@@ -45,7 +45,6 @@ from qshot.qt.QtGui import QListWidgetItem,\
      QColor,\
      QApplication
 
-##from qshot.qt.projexui import resources
 from qshot.qt.projexui.xlistwidget import XListWidget
 
 #------------------------------------------------------------------------------

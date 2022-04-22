@@ -18,14 +18,11 @@ __email__           = 'team@projexsoftware.com'
 import cStringIO
 import os
 import logging
-import projex
-import projex.text
+from qshot.qt.projexui import projex
+import qshot.qt.projexui.projex.text as projex_text
 import subprocess
 import sys
 
-##from xml.etree import ElementTree
-
-from qshot.qt.projexui.projex.text import nativestring
 import qshot.qt.projexui
 import qshot.qt.projexui._qt_hack
 from qshot.qt.projexui._qt_hack import QtCore
@@ -139,7 +136,7 @@ class XResourceManager(object):
             # if the resource file is out dated, then save and generate it
             if outdated and len(xroot):
                 logger.info('Generating {0} resource file..'.format(xml_file))
-                projex.text.xmlindent(xroot)
+                projex_text.xmlindent(xroot)
                 ElementTree.ElementTree(xroot).write(xml_file)
 
                 projexui.buildResourceFile(xml_file, py_file)
@@ -189,7 +186,7 @@ class XResourceManager(object):
                 return ''
 
         # determine the filepath location
-        relpath = os.path.normpath(nativestring(relpath))
+        relpath = os.path.normpath(projex_text.nativestring(relpath))
         rscpath = self.resourcePath()
 
         if useFilepath is None:
@@ -354,7 +351,7 @@ class XResourceManager(object):
         # use a QFile
         if isinstance(f, QtCore.QFile):
             if f.open(QtCore.QFile.ReadOnly):
-                data = nativestring(f.readAll())
+                data = projex_text.nativestring(f.readAll())
                 f.close()
             else:
                 data = ''

@@ -13,13 +13,10 @@ import os
 import logging
 import time
 
-import projex
-#from qshot.qt.projexui.projex import errors
-
-# create the logger
+from qshot.qt.projexui import projex
 logger = logging.getLogger(__name__)
 
-# A
+# 
 # ------------------------------------------------------------------------------
 
 
@@ -28,7 +25,7 @@ def abstractmethod(classname='', info=''):
     Defines a particular method as being abstract.  Abstract methods are used \
     to define interfaces to classes, but signal developers that to use a \
     particular method, the class needs to be sub-classed and modified.
-                
+
     :usage      |from qshot.qt.projexui.projex.decorators import abstractmethod
                 |
                 |class A(object):
@@ -95,7 +92,7 @@ def __deprecatedmethod(classname='', info=''):
     Code that is deprecated will only be supported through the 
     end of a minor release cycle and will be cleaned during a 
     major release upgrade.
-    
+
     :usage      |from qshot.qt.projexui.projex.decorators import deprecated
                 |
                 |class A(object):

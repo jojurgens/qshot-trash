@@ -36,7 +36,7 @@ from qshot.qt.QtGui import QApplication,\
 
 from qshot.qt.projexui.xpainter import XPainter
 from qshot.qt.projexui.projex.enum import enum
-import qshot.qt.projexui.resources
+from qshot.qt.projexui import resources
 
 class XLoaderProgressBar(QProgressBar):
     def __init__( self, parent ):
@@ -364,7 +364,7 @@ class XLoaderWidget(QWidget):
         :return     <QMovie>
         """
         if not XLoaderWidget.MOVIE:
-            filename = projexui.resources.find('img/ajax_loader.gif')
+            filename = resources.find('img/ajax_loader.gif')
             XLoaderWidget.MOVIE = QMovie()
             XLoaderWidget.MOVIE.setFileName(filename)
             XLoaderWidget.MOVIE.start()
@@ -454,7 +454,7 @@ class XLoaderWidget(QWidget):
             loader.deleteLater()
 
 if __name__=='__main__':
-    from qshot.qt.projexui.qt import QtGui
+    from qshot.qt import QtGui
     app = QtGui.QApplication([])
     widget = XLoaderWidget(None)
     widget.show()
