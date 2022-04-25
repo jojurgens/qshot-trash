@@ -100,7 +100,7 @@ class QClockWindow(QtGui.QMainWindow):
 
 		self.summaryWidget = SummaryWidget(self)
 		self.innerLayout.addWidget(self.summaryWidget)
-		self.settings = self.app.preferences2018
+##		self.settings = self.app.preferences2018
 
 		self.statusBar = QtGui.QStatusBar(self)
 		self.setStatusBar(self.statusBar)
@@ -199,7 +199,6 @@ class QClockWindow(QtGui.QMainWindow):
 def submit_to_core(parent, user_id, date, taskwork_rows, callback, message=''):
 	LOG.debug('submit_to_core user_id={user_id}, date={date} - {count} rows'
 	          .format(count=len(taskwork_rows), **locals()))
-	from qshot.lib.qdebug.widgets import showTracebackDialog2
 	from qshot.qt.widgets.dialogs import TextDialog
 	from qshot.apps.qclock import sync_hours
 
@@ -234,7 +233,8 @@ def submit_to_core(parent, user_id, date, taskwork_rows, callback, message=''):
 			QtGui.QMessageBox.critical(parent, 'Sync Error', msg)
 			return
 		else:
-			showTracebackDialog2(parent, err, True)
+			from qshot.lib.qdebug.widgets import showTracebackDialog
+			showTracebackDialog(parent, err, True)
 
 	if not syncer.qs_hours:
 		QtGui.QMessageBox.information(parent, 'Nada', 'Nothing to do here')
@@ -367,8 +367,10 @@ class TaskWorkFrame(QtGui.QFrame):
 		self.toolbar = w.page.PANELS.mainPage.toolBar
 		self.page = w.page
 
-		self.grid.signal_gridSelectionChanged.connect(self.gridSelectionChangedSignal)
-		self.grid._dataSavedSignalFromPageGrid.connect(lambda *x: self._dataSavedSignalFromPageGrid.emit(*x))
+		self.grid.signal_gridSelectionChanged.connect(
+			self.gridSelectionChangedSignal)
+		self.grid._dataSavedSignalFromPageGrid.connect(
+		    lambda *x: self.dataSavedSignal.emit(*x))
 		self.innerLayout.addWidget(self.toolbar)
 		self.innerLayout.addWidget(self.grid.VIEW)
 
