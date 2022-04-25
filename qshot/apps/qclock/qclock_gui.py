@@ -368,7 +368,7 @@ class TaskWorkFrame(QtGui.QFrame):
 		self.page = w.page
 
 		self.grid.signal_gridSelectionChanged.connect(self.gridSelectionChangedSignal)
-		self.grid._dataSavedSignal.connect(lambda *x: self.dataSavedSignal.emit(*x))
+		self.grid._dataSavedSignalFromPageGrid.connect(lambda *x: self._dataSavedSignalFromPageGrid.emit(*x))
 		self.innerLayout.addWidget(self.toolbar)
 		self.innerLayout.addWidget(self.grid.VIEW)
 
@@ -436,7 +436,7 @@ class WorkFrame(TaskWorkFrame):
 		from qshot.entities.work.page import work_page, work_toolbar
 		isinstance(self.toolbar, work_toolbar.ToolBar)
 		isinstance(self.page, work_page.Page)
-		self.page.pageGrid._dataSavedSignal.connect(self._onSave)
+		self.page.pageGrid._dataSavedSignalFromPageGrid.connect(self._onSave)
 
 	def load(self, filters=None):
 		LOG.info('load WorkFrame: %s (Qore activities)' % filters)

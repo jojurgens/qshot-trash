@@ -328,7 +328,7 @@ class EntityPage(object):
 			# A lot of filthy old mess here. Putting verified signal/slots first
 			grid = self.pageGrid
 			grid.finishedLoadingAllSignal.connect(self.finishedLoadingGrid)
-			grid._dataSavedSignal.connect(lambda *x: self.gridSaved(*x))
+			grid._dataSavedSignalFromPageGrid.connect(lambda *x: self.gridSaved(*x))
 			grid.signal_doubleClick.connect(self.onDoubleClicked)
 
 			# todo 2.0: move to subpage
@@ -570,7 +570,7 @@ class EntityPage(object):
 	def _setPageContextTest(self, entities):
 		# Testing this for now to figure out how to use it
 		if qshot.DEBUGMODE:
-			if entities and self.page_type not in ('Skattefunn', 'work'):
+			if entities and self.page_type not in ('Skattefunn', 'Work', 'QoreEntry'):
 				from qshot.context import Context
 				self.context = Context(entities[0])
 				if qshot.DEV2022:
