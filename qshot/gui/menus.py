@@ -1211,6 +1211,12 @@ class ExportMenuController(QtCore.QObject):
 			    'icon':     qicons.apps.deadline,
 			    'tooltip':  ('Submit cache jobs for selected shots to Deadline')},
 
+			c.SUBMIT_CACHE_BETA: {
+			    'label':    'Submit Cache Beta',
+			    'callback': self.submitCacheBeta,
+			    'icon':     qicons.apps.deadline,
+			    'tooltip':  ('Submit cache jobs for selected shots to Deadline')},
+
 		    c.EXPORT_CSV: {
 			    'label':    'Export to Excel/CSV (Ctrl+E)',
 			    'callback': lambda: self.exportExcel2019(),
@@ -1243,6 +1249,10 @@ class ExportMenuController(QtCore.QObject):
 	def submitCache(self):
 		self._log.debug('')
 		self.signal_command.emit(c.SUBMIT_CACHE, {})#{'headers': headers, 'data': data})
+
+	def submitCacheBeta(self):
+		self._log.debug('')
+		self.signal_command.emit(c.SUBMIT_CACHE_BETA, {})#{'headers': headers, 'data': data})
 
 	def exportAnnotatedThumbnails(self):
 		self._log.debug('')
@@ -1281,6 +1291,7 @@ class ExportMenu(QtGui.QMenu):
 			makeAction(self, **actions[c.EXPORT_EDL])
 			self.addSeparator()
 			makeAction(self, **actions[c.SUBMIT_CACHE])
+			makeAction(self, **actions[c.SUBMIT_CACHE_BETA])
 
 		if entity_type in ('Shot', 'Version'):
 			makeAction(self, **actions[c.EXPORT_EDITORIAL_MOV])
