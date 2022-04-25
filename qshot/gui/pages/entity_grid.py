@@ -17,7 +17,7 @@ class PageGrid(qgrid.Controller):
 	# Class inherits from qgrid.Controller, which serves NO purpose
 	# at the moment. Just considering whether to combine the two
 	_log = loggers.getLogger(__name__+'.PageGrid')
-	_dataSavedSignal = QtCore.Signal(object, dict)
+	_dataSavedSignalFromPageGrid = QtCore.Signal(object, dict)
 	finishedLoadingAllSignal = QtCore.Signal()
 
 	def __init__(self, APPX, DADDY,
@@ -81,7 +81,7 @@ class PageGrid(qgrid.Controller):
 								  objectName2018 = objectName2018,
 								  logName = logName,
 								  **self.gridConfig)
-		self.signal_modelDataEdited.connect(lambda x: self._onDataChanged(**x))
+		self.signal_modelDataEdited.connect(self._onDataChanged)
 
 	def __repr__(self):
 		rpr = super(PageGrid, self).__repr__()
@@ -100,24 +100,35 @@ class PageGrid(qgrid.Controller):
 	# big bug: This query is goddamn slow if the sequences have no tasks! 2014-05-02
 	def __save(): pass
 
-	def _onDataChanged(self, column, rows, value, caller='', highlight=False, hello=''):
+	def _onDataChanged(self, data):
 		"""
 		2020: Does anything other than ShotForm actually use this?
+		2022: Oh yes it does
 
 		Usually signalled by Controller.signal_modelDataEdited - as well as Page
 		'save _multiple`', 'save _multiple_sep2014', 'save _multiple_jan2017'.
 		This calls APP.set_column_value(), then passes the result on to updateRows().
+
+		Example: ::
+
+		    {'caller': 'Model.setData',
+		    'column': 'hours',
+		    'rows': [{'code': u'2022/4 - Pipeline / IT-Drift - Jo J. - Py3',
+		             'entity_type': 'QoreEntry',
+			         'id': 12624}],
+		    'value': u'2'}
+
 		"""
 		# We really need a method like this on Page itself, to make it easy to
 		# to set values without having to dig through obscure private methods.
 		# Like when we want a custom gui to set values and have the grid update immediately.
-		self._log.debug('%s - Data changed (%s)' % (self.__name__, column))
+		# column, rows, value, caller, highlight, hello=''
+		self._log.debug('%s - Data changed (%s)' % (self.__name__, data['column']))
+		data['entities'] = data.pop('rows') # so much ugliness
 
 		import entity_grid_save_refactor as save
-		result = save.GRID_onDataChanged(self, column, rows, value,
-										 caller, highlight, hello)
-		self._dataSavedSignal.emit(self, {'column': column, 'rows': rows,
-										  'value': value, 'result': result})
+		result = save.GRID_onDataChanged(self, **data)
+		self._dataSavedSignalFromPageGrid.emit(self, data)
 
 	def _emit_layoutChanged(self):
 		self._log.debug('')
