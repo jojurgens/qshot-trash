@@ -1,3 +1,12 @@
+"""
+Refactoring QClock gui so that as much database logic as possible is
+lifted to the parent app, whereas the gui knows as little as possible
+about what happens outside.
+
+This has the old and new ways of doing things interleaved, with
+qshot.apps.qclock.config.APP_REFACTOR deciding what version of the system
+to use.
+"""
 # -*- coding: utf-8 -*-
 from __future__ import print_function, absolute_import, division
 
@@ -48,9 +57,13 @@ HIDE_QSHOT_TASKS = False #'dev' in __file__ # testing something
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
-class QClockWindow(QtGui.QMainWindow):
+class QClockWindow2(QtGui.QMainWindow):
+	dateChangedSignal = QtCore.Signal(object)
+	userChangedSignal = QtCore.Signal(object)
+	submitSignal = QtCore.Signal(dict)
+
 	def __init__(self, parent, app):
-		super(QClockWindow, self).__init__(parent)
+		super(QClockWindow2, self).__init__(parent)
 		set_windows_app_id('QClock')
 		self.setWindowIcon(qicons.launcher.tripleclock.QIcon)
 
@@ -74,7 +87,12 @@ class QClockWindow(QtGui.QMainWindow):
 
 		if SEPARATE_HEADER_CLASS:
 			self.header = Header(self, self._user, self._date)
-			if not cnf.APP_REFACTOR:
+			if cnf.APP_REFACTOR:
+				self.header.dateChanged.connect(self.dateChangedSignal)
+				self.header.userChanged.connect(self.userChangedSignal)
+				self.header.submitClicked.connect(self.submit)
+				#self.header.reloadClicked.connect(self.reload)
+			else:
 				self.header.dateChanged.connect(self.setDate)
 				self.header.userChanged.connect(self.setUser)
 				self.header.submitClicked.connect(self.submit)
@@ -85,7 +103,7 @@ class QClockWindow(QtGui.QMainWindow):
 		else:
 			self._setupHeader()
 
-		self.setWindowTitle(u'QClock (Qshot %s)' % qshot.__version__)
+		self.setWindowTitle(u'QClock Beta (Qshot %s)' % qshot.__version__)
 		self.setWindowIcon(qicons.launcher.clock.QIcon)
 
 		self.innerLayout = QtGui.QVBoxLayout()
@@ -116,7 +134,7 @@ class QClockWindow(QtGui.QMainWindow):
 		@property
 		def _user(self):
 			return self.app.user
-
+	"""
 	if not SEPARATE_HEADER_CLASS:
 		def _setupHeader(self):
 			self.header = header_ui.Ui_Form()
@@ -129,17 +147,25 @@ class QClockWindow(QtGui.QMainWindow):
 			user, date = self._user, self._date
 			if user:
 				self.header.userCombo.setup(user['login'])
-			self.header.userCombo.userSelectedSignal.connect(self.setUser)
 
 			qth.setValue(self.header.dateEdit, date)
-			self.header.dateEdit.dateChanged.connect(lambda x: self.setDate(x.toPyDate()))
 			self.header.dateEdit.setMaximumDate(date.today())
+
+			if cnf.APP_REFACTOR:
+				self.header.userCombo.userSelectedSignal\
+				    .connect(self.userChanged)
+				self.header.dateEdit.dateChanged\
+				    .connect(lambda x: self.dateChanged(x.toPyDate()))
+			else:
+				self.header.userCombo.userSelectedSignal.connect(self.setUser)
+				self.header.dateEdit.dateChanged.connect(lambda x: self.setDate(x.toPyDate()))
+
 			self.header.submitButton.clicked.connect(self.submit)
 			self.header.reloadButton.clicked.connect(self.reload)
 
 			self.header.datePrevious.clicked.connect(self.header.dateEdit.stepDown)
 			self.header.dateNext.clicked.connect(self.header.dateEdit.stepUp)
-
+	"""
 	def _setupQshotFrame(self, cls):
 		widget = cls(self, self._user, self._date)
 		self.innerLayout.addWidget(widget)
@@ -159,8 +185,8 @@ class QClockWindow(QtGui.QMainWindow):
 ##			self
 
 	def setContext(self, context):
-		#self.date = date
-		#self.user = user
+		self.context = context
+		self.header.setContext(context)
 		self.taskFrame.contextChanged(context)
 		self.workFrame.contextChanged(context)
 		self.refreshSummary()
@@ -203,15 +229,6 @@ class QClockWindow(QtGui.QMainWindow):
 			self.workFrame.setDate(date)
 			self.refreshSummary()
 
-	def submit(self):
-		LOG.debug('Submit Qshot tasks to Qore')
-		def callback():
-			self.showPopupMessage('Synced hours')
-			self.reload()
-		submit_to_core(self, self._user['id'], self._date,
-		               self.taskFrame.page.ENTITY_LIST2,
-		               callback)
-
 	def showPopupMessage(self, text, timeout=1500):
 		if self._popup:
 			self._popup.hide()
@@ -219,6 +236,61 @@ class QClockWindow(QtGui.QMainWindow):
 		self._popup = msg.PopupMessageWidget(self)
 		self._popup.showMessage(text, timeout=1500)
 		self._popup.updatePosition(QtCore.QPoint((self.width()//2), 20))
+
+	def submit(self):
+		LOG.debug('Submit Qshot tasks to Qore')
+		if not cnf.APP_REFACTOR:
+			def callback():
+				self.showPopupMessage('Synced hours')
+				self.reload()
+			submit_to_core(self, self._user['id'], self._date,
+				           self.taskFrame.page.ENTITY_LIST2,
+				           callback)
+			return
+
+		parent = self
+
+		all_work = list(self.context.tasks) + self.context.activities
+		total = sum([float(t['hours'] or 0) for t in all_work])
+
+		if total >= 9:
+			reply = QtGui.QMessageBox.question(parent,
+		                                       'Working too hard?',
+		                                       ("You have logged %.1f hours today."
+		                                        "\nAre you sure this number is correct?" % total),
+		                                       QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+		                                       QtGui.QMessageBox.Yes)
+			if reply==QtGui.QMessageBox.No:
+				return
+
+		self.submitSignal.emit({
+		    'success': self._submitSuccessCallback,
+		    'warn': self._submitWarningCallback,
+		    'error': self._submitErrorCallback
+		})
+
+	def _submitSuccessCallback(self, message=''):
+		#QtGui.QMessageBox.information(self, 'Happy FuckMonkey', message)
+		self.showPopupMessage('Synced hours')
+
+	def _submitWarningCallback(self, message):
+		from qshot.qt.widgets.dialogs import TextDialog
+		dlg = TextDialog(self, 'Sync to Qore',
+		                 headerText = 'Syncing at least some of the tasks failed',
+		                 text='<pre>%s</pre>' % message,
+		                 html=True)
+		dlg.resize(1000, 300)
+		dlg.exec_()
+
+	def _submitErrorCallback(self, exception):
+		if exception.message=='Duplicate rows error':
+			msg = ("Failed to sync hours. This might be because you have duplicate"
+		           " rows for the same activity in Qore. Please go to the"
+		           " Qore web page and delete any extra rows there.")
+			QtGui.QMessageBox.critical(self, 'Sync Error', msg)
+		else:
+			from qshot.lib.qdebug.widgets import showTracebackDialog2
+			showTracebackDialog2(self, exception, True)
 
 
 def submit_to_core(parent, user_id, date, taskwork_rows, callback, message=''):
@@ -297,7 +369,7 @@ class Header(QtGui.QWidget):
 
 		self.header.setupUi(self)
 		if cnf.APP_REFACTOR:
-			self.ui.label.setText('Q-COCK 1.5')
+			self.ui.label.setText('QCock beta')
 		else:
 			self.ui.label.setText('QPISS')
 
@@ -319,6 +391,10 @@ class Header(QtGui.QWidget):
 
 		self.ui.datePrevious.clicked.connect(self.ui.dateEdit.stepDown)
 		self.ui.dateNext.clicked.connect(self.ui.dateEdit.stepUp)
+
+	def setContext(self, context):
+		qth.setValue(self.ui.dateEdit, context.date, blockSignals=True)
+		# FixMe: refresh user
 
 
 class TaskWorkFrame(QtGui.QFrame):
@@ -378,6 +454,7 @@ class TaskWorkFrame(QtGui.QFrame):
 
 	def injectQshot(self):
 		"""
+		Very hacky:
 		Creates a standalone TaskWork page, which is what we use as the main
 		task list in the QClock gui. By default, this is parented to a
 		window, but we'll reparent the widgets we want from it into the QClock
@@ -637,7 +714,7 @@ def show(filters=None, parent=None, standalone=True, splashscreen=None):
 	#style.applyQshotStyle()
 	#qshot.wing()
 
-	window = QClockWindow(parent, app)
+	window = QClockWindow2(parent, app)
 	window.resize(570, 741)
 
 	if filters:
