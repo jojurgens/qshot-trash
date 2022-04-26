@@ -140,7 +140,7 @@ if 1:
 
 				#"N:\knutsen2 \output\assetsim\q015.0\shots\q015.0_s001.0\main-v001\preview\q015.0_s001.0-assetsim-main-v001.00976.jpg"
 				# NEWSTRUCTURE Here we start switching over to the new system.# This is gonna be a mess
-				if self.step in ('vfx', 'assetsim', 'hairsim', 'clothsim'):
+				if self.step in ('vfx', 'assetsim', 'hairsim', 'clothsim', 'anim2d'):
 					LOG.nag2('Cheap vfx/assetsim hack')
 					tpl = tpl.replace('\\','/').split('/{layer}-VERSION')[0] # KILL ME!
 
@@ -185,6 +185,8 @@ if 1:
 					for subdir in render_subdirs:
 						if (subdir / 'preview').exists():
 							subdirs2.append(subdir / 'preview')
+						else:
+							subdirs2.append(subdir)
 					render_subdirs = subdirs2
 					LOG.nag2('Cheap vfx/assetsim hack 2 - subirs: %s' % ', '.join(render_subdirs))
 

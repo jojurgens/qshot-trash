@@ -56,7 +56,7 @@ STEP_STATUS_CONFIG = _(
     playable_steps = ['animatic', 'animatic1', 'animatic2', 'animatic3', 'animatic2d',
                       'layout','block','anim','anim2d','sim','light','render',CLEAN,
                       'denoise', VFX,'comp','geotrack','plate','mocap',
-                      'shoot', 'clean','slap', 'offline', 'color2d',
+                      'shoot', 'clean','slap', 'offline', 'color2d', 'anim2d',
                       'water','cache_anim','assetsim', 'preview', 'previz', 'cache_previz',
                       'clothsim', 'fursim', 'hairsim', 'prep', 'prodlight', 'colkey'],
 

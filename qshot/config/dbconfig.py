@@ -103,7 +103,8 @@ class BooleanConfig(object):
 playback_by_date__exclude_steps = \
     ConfigEntry([], odd=['color2d'],
                 sabeltann=('vfx', 'assetsim', 'hairsim', 'clothsim'),
-                elias=['water'])
+                elias=['water'],
+                heltsuper=['vfx', 'anim2d'])
 playback_by_date__exclude_steps.__doc__ = """\
 Playable steps that should be ignored (unless nothing else is available) when
 showing versions prioritized by date in shotlist. Usually vfx, cloth sim and

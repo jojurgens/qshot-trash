@@ -314,6 +314,7 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 		if cut:
 			playback_shots.append(cut)
 			return cut
+
 	# -------------------------------------------------------------------------
 
 	# GET IN/OUT
@@ -356,6 +357,12 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 			else:
 				cut_in, cut_out = (_FrameNumber(e['cut_in'], 'Shot.cut_in'),
 				                   _FrameNumber(e['cut_out'], 'Shot.cut_out'))
+
+	# Another ugly hack, to make Julija happy
+	if (version['projectname'] == 'heltsuper'
+	    and version['step'] in ('anim2d', 'vfx')
+	    and version['source_in']==0):
+		cut_in, cut_out = version['source_in'], version['source_out']
 
 	# -------------------------------------------------------------------------
 
