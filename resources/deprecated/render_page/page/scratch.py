@@ -56,7 +56,7 @@ def getfuckingQubeFilters(self, caller='', resolveShots=None):
 		filters.extend(qbfilters['conditions'])
 
 	rbox = self.boxes['rendertype']
-	selectedTypes = rbox.listWidget.selectedShitBang()
+	selectedTypes = [x.DADADATA for x in rbox.listWidget.selectedItems()]
 	selectedTypeCodes = [x['code'] for x in selectedTypes]
 
 	if selectedTypeCodes==['* All Renders']:

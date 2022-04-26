@@ -688,7 +688,7 @@ class FontSizeMenu(QtGui.QMenu):
 		self.signal_setFontSize.emit(size)
 
 def runTest(what, window):
-	import _qt_tests
+	from . import _qt_tests
 	reload(_qt_tests)
 	if what=='main':
 		_qt_tests.cycleAllPages(window)

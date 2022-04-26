@@ -6,7 +6,7 @@ from qshot.entities.shot.page.shot_sidebar import *
 import qshot.entities.shot.page.shot_sidebar as shot_sidebar
 import qshot.config.tasks as config_tasks
 import qshot.sql.helpers as sqh
-import qshot.entities.shot.page.shot_sidebar_qube as qubebox
+from . import shot_sidebar_qube as qubebox
 from . import scratch as render_scratch
 
 from qshot import loggers

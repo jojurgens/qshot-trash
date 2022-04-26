@@ -36,23 +36,17 @@ class ScrollBar(QtGui.QScrollBar):
 
 
 APPLICATION_STYLESHEET = """
-         QStatusBar::item {
-             border: 0px solid black; }
-         /*QMenu{
-             background-color: yellow;
-             color: black;
-         }
-         QMenu::tearoff{
-             background-color: green;
-         }*/
-		 QMenu::separator{
-                   height:1px;
-                   background:rgb(80,80,80);
-                   margin-left:5px;
-                   margin-right:5px;
-                   margin-top:3px;
-                   margin-bottom:3px;
-                   }"
+	QStatusBar::item {
+		border: 0px solid black; }
+
+	QMenu::separator{
+			  height:1px;
+			  background:rgb(80,80,80);
+			  margin-left:5px;
+			  margin-right:5px;
+			  margin-top:3px;
+			  margin-bottom:3px;
+			  }
 """
 
 # Used in delegate editors

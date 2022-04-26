@@ -595,7 +595,8 @@ class _ListFilterWidget(QtGui.QListWidget):
 		self.loadListFilterWidget(values)
 
 	def selectedShitBang(self):
-		qshot.RAISE_HELL('Well, hello there')
+		#if 'render' not in str(self.parent()):
+		#	qshot.RAISE_HELL('Well, hello there')
 		self._log.nag('')
 		return [x.DADADATA for x in self.selectedItems()]
 
