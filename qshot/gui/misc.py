@@ -404,11 +404,15 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		self._colorEditor.show()
 
 	def showDayuWidgets(self):
+		# Force Qt.py to use same Qt as QShot
+		os.environ['QT_PREFERRED_BINDING'] = qshot.qt.QT_VERSION
 		import dayu_widgets
+		os.environ.pop('QT_PREFERRED_BINDING')
 		examples_syspath = os.path.dirname(dayu_widgets.__file__)
 		if examples_syspath not in sys.path:
-			sys.path.append(examples_syspath)
+			sys.path.insert(0, examples_syspath)
 		from examples import demo
+		sys.path.pop(0)
 		from dayu_widgets import dayu_theme
 		self.demoWidget = demo.MDemo(self.mainWindow.centralWidget())
 		dayu_theme.apply(self.demoWidget)
