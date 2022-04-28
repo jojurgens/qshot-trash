@@ -13,10 +13,7 @@ import os
 import logging
 import time
 
-import projex
-#from qshot.qt.projexui.projex import errors
-
-# create the logger
+from qshot.qt.projexui import projex
 logger = logging.getLogger(__name__)
 
 # A

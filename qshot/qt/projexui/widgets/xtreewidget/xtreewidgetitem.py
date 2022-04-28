@@ -15,10 +15,8 @@ __email__           = 'team@projexsoftware.com'
 
 from qshot.qt.projexui._qt_hack import QtGui, QtCore, unwrapVariant, wrapVariant
 
-import projex.sorting
-import projex.text
+from qshot.qt.projexui.projex import sorting
 from qshot.qt.projexui.projex.text import nativestring
-
 from qshot.qt.projexui import resources
 
 class XTreeWidgetItem(QtGui.QTreeWidgetItem):

@@ -109,7 +109,7 @@ class SubmitDialog(QtGui.QDialog):
 		self.refresh()
 
 	def refresh(self):
-		values = list(self.values())
+		values = self.values() # not a dict!
 		self.outWidget.fileNameEdit.setDisabled(values['how']=='individual')
 		self.outWidget.fileNameLabel.setDisabled(values['how']=='individual')
 

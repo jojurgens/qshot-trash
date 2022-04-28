@@ -31,10 +31,9 @@ if __name__=='__main__':
 from qshot.qt.projexui._qt_hack import QtGui, QtCore, Signal, Slot, Property, wrapVariant, unwrapVariant
 ##from xml.etree import ElementTree
 
-import projex.sorting
 
 from qshot.qt.projexui.projex.enum import enum
-import projex.text
+import qshot.qt.projexui.projex.text as projex_text
 from qshot.qt.projexui.projex.text import nativestring
 
 from qshot.qt.projexui import resources
@@ -491,9 +490,9 @@ class XTreeWidget(QtGui.QTreeWidget):
         if name in columns:
             return columns.index(name)
         else:
-            check = projex.text.underscore(name)
+            check = projex_text.underscore(name)
             for i, column in enumerate(columns):
-                if projex.text.underscore(column) == check:
+                if projex_text.underscore(column) == check:
                     return i
         return -1
 
