@@ -48,8 +48,16 @@ Now with new and better bugs
 ##3.7.0
 Repaired and improved CustomColumns 
 Notes: Show shot notes on versions/playitems
-
 Elements: Added entity type, page and sql table
+
+Last fixes:
+* Hacky fixes to find vfx & anim2d imgseqs on Helt Super
+* Added beta option for submitting cache with QSubmit
+* Moved and cleaned submit_cache.py; added stichGroom, stichAssetsim flags
+* Added ColumnSchema.list_values; fixed editing in dialog and display in grid
+* Fix & clean ColumnSchema toolbar and search
+
+
 
 Custom Columns:
 
