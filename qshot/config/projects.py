@@ -26,13 +26,14 @@ def show_movie_panel(pagetype, projectname):
 	return True # fix this later - need to check which projects do have movies
 
 def show_activity_panel(pagetype, project_id):
-	from qshot import api
+	from qshot import api, _FEED
 	if pagetype=='Task':
 		return True
 	if pagetype not in ('Asset', 'Sequence', 'Shot', 'Version', 'Version'):
 		return False
 	if 'show_activity_panel' not in _CHECK_DB_STUFF:
-		querystr = 'SELECT project_id FROM Activity GROUP BY project_id'
+		table = 'Feed' if _FEED else 'Activity'
+		querystr = 'SELECT project_id FROM %s GROUP BY project_id' % table
 		ids = [x['project_id'] for x in api.execute_query(querystr)]
 		_CHECK_DB_STUFF['show_activity_panel'] = ids
 	return project_id in _CHECK_DB_STUFF['show_activity_panel']

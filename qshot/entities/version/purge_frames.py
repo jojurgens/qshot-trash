@@ -13,10 +13,15 @@ if __name__=='__main__':
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # ------------------------------------------------------------------------------
 
-
+import qshot
 from qshot import Path, __version__, USERNAME, constants as c
 from qshot.api._base import resolve
 import qshot.sql.model as m
+if qshot._FEED:
+	from qshot.sql.model import Feed as FEEDTABLE
+else:
+	from qshot.sql.model import Activity as FEEDTABLE
+
 
 RESULT_CODES = {
     0: ('No errors occurred, and no copying was done. '
@@ -193,7 +198,7 @@ def purge_version(action, entity):
 		activity_args['code'] = actioned+'_ass_%i' % entity.id
 		activity_args['group'] = 'ass_purge'
 
-	activity = m.Activity(**activity_args)
+	activity = FEEDTABLE(**activity_args)
 	activity.add_to_session()
 
 	if ASS:
@@ -223,7 +228,7 @@ def set_ass_tag(what, version):
 			version.commit()
 
 def register_already_purged_version(version, qshot_version, dest, sourcedir, destdir):
-	activity = m.Activity(code = 'version_already_purged_%i' % version.id,
+	activity = FEEDTABLE(code = 'version_already_purged_%i' % version.id,
 				          name = 'Version already purged, but Qshot not updated',
 				          project_id = version.project_id,
 				          projectname = version.projectname,

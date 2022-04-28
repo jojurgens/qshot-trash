@@ -3,7 +3,6 @@ import qshot
 import _qshot_bootstrap
 from qshot.qt import QtCore, QtGui, QtWebKit
 
-
 class ActivityTab(QtGui.QWidget):
 	def __init__(self, parent, APPX, addTabCallback, config_page):
 		super(ActivityTab, self).__init__(parent)

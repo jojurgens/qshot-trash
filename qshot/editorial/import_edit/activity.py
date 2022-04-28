@@ -1,4 +1,9 @@
-from qshot.sql.model import Activity
+import qshot
+
+if qshot._FEED:
+	from qshot.sql.model import Feed as TABLE
+else:
+	from qshot.sql.model import Activity as TABLE
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
@@ -52,7 +57,7 @@ class SaveActivities(object):
 		if not self.dry_run:
 			for ac in self.shot_activities:
 				ac.add_to_session()
-			Activity.commit()
+			TABLE.commit()
 
 	def _create_sequence_activity(self):#, updated, create_versions, shots_created, shots_deleted, paths_edl):
 		seq = self.sequence
@@ -87,7 +92,7 @@ class SaveActivities(object):
 		                        'logfile': self.paths_logfile
 		                        }
 		                    )
-		record = Activity(**seq_activity)
+		record = TABLE(**seq_activity)
 		if not self.dry_run:
 			record.add_to_session()
 			record.commit()
@@ -124,5 +129,5 @@ class SaveActivities(object):
 		                         shot_id       = shot.id,
 		                         text          = text,
 		                         data          = data)
-			shot_activity = Activity(**shot_activity)
+			shot_activity = TABLE(**shot_activity)
 			return shot_activity

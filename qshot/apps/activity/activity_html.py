@@ -10,6 +10,11 @@ from qshot.config.tasks import STATUSES, get_steps_all
 from qshot.apps.activity.batch_update import ACTIONS, _get_status_name
 STEPS = get_steps_all()
 
+if qshot._FEED:
+	FEED = 'Feed'
+else:
+	FEED = 'Activity'
+
 _TODAY = dt.date.today()
 
 STYLE = {
@@ -127,22 +132,22 @@ class ActivityHtml(object):
 		link_id = entity[entity['link_type'].lower()+'_id']
 		query = (('SELECT id, _thumbnail, name, `group`, entity_code, text, '
 		          '\n       created_by_str, created_at, data'
-		          '\n  FROM Activity'
+		          '\n  FROM {table}'
 		          '\n  WHERE {link_type}_id = {link_id}'
 		          '\n    AND `group`="task_status"'
 		          '\n    AND hide=0')
-		         .format(link_id=link_id, **entity))
+		         .format(table=FEED, link_id=link_id, **entity))
 		return query
 
 	def taskwork_activitity_query(self):
 		entity = self.entities[0]
 		query = ("SELECT id, _thumbnail, name, `group`, entity_code, text, "
 		          "\n       created_by_str, created_at, data"
-		          "\n  FROM Activity"
+		          '\n  FROM {table}'
 		          "\n  WHERE entity_type = 'TaskWork'"
 		          "\n    AND code LIKE '%|{link_id}|%'"
 		          "\n    AND hide=0"
-		         .format(link_id=self.entities[0]['id']))
+		         .format(table=FEED, link_id=self.entities[0]['id']))
 		return query
 
 	def versions_activitity_query(self, entity_type):
@@ -151,20 +156,20 @@ class ActivityHtml(object):
 		querystr = (
 			'SELECT id, _thumbnail, name, `group`, entity_code, text, '
 			'\n       created_by_str, created_at, data'
-			'\n  FROM Activity'
+		          '\n  FROM {table}'
 			'\n  WHERE shot_id = {shot_id}'
 			"\n    AND (version_id is not NULL OR `group`='version_purge')"
-			'\n    AND hide=0').format(**version)
+			'\n    AND hide=0').format(table=FEED, **version)
 		return querystr
 
 	def slate_activitity_query(self):
 		query = (('SELECT id, _thumbnail, name, `group`, entity_code, text, '
 		          '\n       created_by_str, created_at, data'
-		          '\n  FROM Activity'
+		          '\n  FROM {table}'
 		          '\n  WHERE (entity_type="Slate" AND entity_id={id})'
 		          '\n    OR  (entity_type="Take" AND entity_code LIKE "{code}_%")'
 		          '\n    AND hide=0')
-		         .format(**self.entities[0]))
+		         .format(table=FEED, **self.entities[0]))
 		return query
 
 	def entity_activity_query(self):
@@ -191,17 +196,18 @@ class ActivityHtml(object):
 
 		query = ('SELECT id, _thumbnail, name, `group`, entity_code, text, created_by_str,'
 		         '\n created_at, data, shotname'
-		         '\n FROM Activity WHERE {id_column} = {id} '
+		         '\n FROM {table} WHERE {id_column} = {id} '
 				 '{more_clauses}'
 		         '\n ORDER BY created_at DESC'
-			     .format(id_column=id_column,
+			     .format(table=FEED,
+						 id_column=id_column,
 						 id=ids[0],
 						 more_clauses=more_clauses))
 		# ' `text` NOT LIKE "%%to Omit"' # no damnit, NULL and stuff
 		# test only showing publishes
 		##query = ('SELECT id, _thumbnail, name, `group`, entity_code, text, created_by_str,'
 		##         ' created_at, data, shotname'
-		##         ' FROM Activity WHERE `group`="asset_published" ORDER BY created_at DESC LIMIT 20')
+		##         ' FROM FEED WHERE `group`="asset_published" ORDER BY created_at DESC LIMIT 20')
 		return query
 
 	def make_ugly_html(self, querystr):
@@ -258,7 +264,7 @@ def filter_result(entity_type, first_parent, result):
 					continue
 				#task_fuckers.setdefault(x['data']['task_step'], [])
 				if entity_type=='Task' and x['data']['task_step']==first_parent['step']:
-					# If the Activity panel is showing on the Task page, we'll want
+					# If the FEED panel is showing on the Task page, we'll want
 					# to show *all* activities for selected step, and the latest
 					# activity for other steps
 					task_fuckers[x['id']] = x

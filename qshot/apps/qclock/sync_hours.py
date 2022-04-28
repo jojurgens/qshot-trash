@@ -18,10 +18,15 @@ if __name__ == '__main__':
 
 import qshot
 from qshot import api, loggers
-from qshot.sql.model import Activity, TaskWork
+from qshot.sql.model import TaskWork
 from qshot.apps.fmsync.filemaker import execute_fm_query, connect_fm
 from qshot.apps.qclock.sync_hours_helpers\
      import _log1, _log2, _log3, _log_error, _log_warn
+
+if qshot._FEED:
+	from qshot.sql.model import Feed as FEEDTABLE
+else:
+	from qshot.sql.model import Activity as FEEDTABLE
 
 DRY_RUN = False
 
@@ -679,7 +684,7 @@ def save_activity(syncrow, report_text):
 		}
 
 	id_hack = '|%s|' % '|'.join([str(tw['id']) for tw in syncrow.taskworks])
-	activity = Activity(code = id_hack,
+	activity = FEEDTABLE(code = id_hack,
 						group = 'sync_fm_hours',
 						text = report_text,
 						entity_id = syncrow.taskworks[0]['id'],

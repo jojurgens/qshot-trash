@@ -18,6 +18,11 @@ import qshot.sql.events
 import qshot.sql.helpers as sqh
 from . import custom_columns
 
+if qshot._FEED:
+	from qshot.sql.model import Feed as FEEDTABLE
+else:
+	from qshot.sql.model import Activity as FEEDTABLE
+
 from qshot import loggers
 import qshot._timing as _timing
 LOG = loggers.getLogger('qshot.api.update')
@@ -114,9 +119,8 @@ def batch_update(entity_type,
 			activity['code'] = activity['name']
 		if not activity.get('name'):
 			activity['name'] = activity['code']
-		from qshot.sql.model import Activity
 
-		activity_record = Activity(**activity)
+		activity_record = FEEDTABLE(**activity)
 		activity_record.add_to_session()
 
 	if commit_for_real: # hack hack hack

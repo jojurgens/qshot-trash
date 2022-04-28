@@ -3,7 +3,11 @@ __all__ = ['create_take', 'update_take']
 
 import socket, os
 import qshot
-import qshot.sql.model as m #import Project, Shot, Take, Activity
+import qshot.sql.model as m
+if qshot._FEED:
+	from qshot.sql.model import Feed as FEEDTABLE
+else:
+	from qshot.sql.model import Activity as FEEDTABLE
 
 import _base as base
 from find import find_one
@@ -125,7 +129,7 @@ def _take_created_activity(hostname, layer, takenum, kwargs, code, project, take
 	data = {'layer': layer, 'takenum': takenum, 'lens': kwargs.get('lens'), 'machine': hostname}
 	data['qshot_environment'] = qshot.get_environment(sys_path=False)
 
-	activity = m.Activity('Created Take: %s/%s/%i' % (project.code, code, shots[0].id),
+	activity = FEEDTABLE('Created Take: %s/%s/%i' % (project.code, code, shots[0].id),
 						name = 'Created Take: %s, take %s' % (data['layer'],data['takenum']),
 						project_id = project.id,
 						projectname = project.code,

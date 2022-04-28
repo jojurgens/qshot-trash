@@ -2032,6 +2032,56 @@ class Activity(_b.EntityBase, DeclarativeBase,
 			return path2str(value)
 		except:
 			return value
+		# =============================================================================
+
+if qshot._FEED:
+	class Feed(_b.EntityBase, DeclarativeBase,
+				   _b.Thumbnail_mixin):
+		__tablename__ = 'Feed'
+		code        = sq.Column(sq.Text, default='', info={'no_events': True})
+		name        = sq.Column(sq.Text, default='', info={'no_events': True})
+
+		projectname = sq.Column(sq.String(64),  default='', info={'no_events': True})
+		project_id  = sq.Column(sq.Integer,                  info={'no_events': True})
+
+		entity_type = sq.Column(sq.String(32),               info={'no_events': True}) # This column must be renamed!
+		entity_code = sq.Column(sq.String(255),  default='', info={'no_events': True})
+		entity_id   = sq.Column(sq.Integer,                  info={'no_events': True})
+
+		#asset_code= sq.Column(sq.String(64),  default='')
+		asset_id  = sq.Column(sq.Integer,     nullable=True,  info={'no_events': True})
+		sequence_code= sq.Column(sq.String(255),  default='',  info={'no_events': True})
+		sequence_id  = sq.Column(sq.Integer,     nullable=True,  info={'no_events': True})
+		shotname    = sq.Column(sq.String(256),  default='',  info={'no_events': True})
+		shot_code   = sq.Column(sq.String(256),  default='',  info={'no_events': True})
+		shot_id      = sq.Column(sq.Integer,                  info={'no_events': True})
+		take_code    = sq.Column(sq.String(256),   default='', info={'no_events': True})
+		take_id      = sq.Column(sq.Integer,                  info={'no_events': True})
+		version_code = sq.Column(sq.String(256),  default='', info={'no_events': True})
+		version_id   = sq.Column(sq.Integer,                  info={'no_events': True})
+		publishevent_id = sq.Column(sq.Integer,              info={'no_events': True})
+		event_id     = sq.Column(sq.Integer,                  info={'no_events': True})
+
+		cutlist_id     = sq.Column(sq.Integer,                  info={'no_events': True})
+		playlist_id     = sq.Column(sq.Integer,                  info={'no_events': True})
+
+		group        = sq.Column(sq.String(64),               info={'no_events': True})
+		text         = sq.Column(sq.Text,                     info={'no_events': True})
+		data         = sq.Column(sq.PickleType,               info={'no_events': True})
+		date1        = sq.Column(sq.DateTime,                 info={'no_events': True})
+
+		# delete db columns: sg, description, gallery_code, gallery_id, note_id, Playlist_id, task_id
+		#                    user_id, user_name, version_code
+		@sq.orm.validates('data')
+		def _validate_data(self, key, value):
+			# Can't pickle <class 'qshot.lib.qpath.qpath.Path'>: it's not the same
+			# object as qshot.lib.qpath.qpath.Path)
+			try:
+				from qshot.lib.qpath.qpath import path2str
+				return path2str(value)
+			except:
+				return value
+	__all__.append('Feed')
 
 # =============================================================================
 

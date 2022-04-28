@@ -19,9 +19,15 @@ if __name__=='__main__':
 # ------------------------------------------------------------------------------
 
 import qshot
+if qshot._FEED:
+	from qshot.sql.model import Feed as FEEDTABLE
+	FEED = 'Feed'
+else:
+	from qshot.sql.model import Activity as FEEDTABLE
+	FEED = 'Activity'
+
 import qshot.icons2 as qicons
 from qshot import sdict, Path, api
-from qshot.sql.model import Activity
 import qshot.sql.events
 import qshot.sql.helpers as sqh
 from qshot.api.cache import ProjectCache
@@ -127,9 +133,9 @@ def create_batch_update_activity(changes, result, what, uuid='', entities=None):
 
 
 def shot_created(project):
-	"""Batch create Activity records for when shots are created.
+	"""Batch create FUCK records for when shots are created.
 
-	Information is extracted from the EventLog, so a new Activity will not be
+	Information is extracted from the EventLog, so a new FUCK will not be
 	created automatically when renaming a shot"""
 	group = 'shot_created'
 	action = ACTIONS[group]
@@ -143,9 +149,9 @@ def shot_created(project):
 	                            " created_by_id, sequence_id, seqname, created_at"
 	                            " FROM Shot WHERE %s retired=0") % project_clause)
 
-	activities = api.execute_query(("SELECT shot_id FROM Activity "
+	activities = api.execute_query(("SELECT shot_id FROM %s "
 	                                " WHERE %s retired=0 "
-	                                " AND `group`='%s'") % (project_clause, group))
+	                                " AND `group`='%s'") % (FEED, project_clause, group))
 	activities = [x['shot_id'] for x in activities]
 	print('shot_created: Found %i shots, %i activities' % (len(shots), len(activities)))
 
@@ -155,7 +161,7 @@ def shot_created(project):
 			continue
 		code = action['code'].format(projectname=project.code,
 		                             code=shot['code'], id=shot['id'])
-		activity = Activity(code,
+		activity = FEEDTABLE(code,
 		                    group = group,
 		                    #_thumbnail = versions.get(shot['id'], ''),
 		                    name = action['name'],
@@ -180,16 +186,16 @@ def shot_created(project):
 			print('shot_created%s: %s (created_at=%s)'% (' (dry run)' if DRY_RUN else '',
 			                                             ac, ac.created_at))
 		if not DRY_RUN:
-			Activity.commit()
+			FEEDTABLE.commit()
 	qshot.sql.events .NO_EVENTS2 = False
 	return new_records
 
 
 def shot_renamed(project):
 	"""
-	Create Activity records for cases where shots are renamed.
+	Create FUCK records for cases where shots are renamed.
 
-	Information is extracted from the EventLog, so a new Activity will not be
+	Information is extracted from the EventLog, so a new FUCK will not be
 	created automatically when renaming a shot"""
 	qshot.sql.events .NO_EVENTS2 = True
 	group = 'shot_renamed'
@@ -225,9 +231,9 @@ def shot_renamed(project):
 	shots = map(sdict, shots)
 	shots = dict((x.id, x) for x in shots)
 
-	activities = api.execute_query(("SELECT event_id from Activity "
+	activities = api.execute_query(("SELECT event_id from %s "
 	                                "WHERE project_id=%i AND `group`='%s'")
-	                               % (project.id, group))
+	                               % (FEED, project.id, group))
 	activities = [x['event_id'] for x in activities]
 
 	new_records = []
@@ -245,7 +251,7 @@ def shot_renamed(project):
 		text = action['text'].format(**event)
 
 
-		activity = Activity(code,
+		activity = FEEDTABLE(code,
 		                    name           = action['name'],
 		                    group          = group,
 		                    event_id       = event['id'],
@@ -261,15 +267,14 @@ def shot_renamed(project):
 			                                             ac, ac.created_at))
 
 	if new_records and not DRY_RUN:
-		Activity.commit()
+		FEEDTABLE.commit()
 	qshot.sql.events .NO_EVENTS2 = False
 	return new_records
 
 
 def __version_fix_newest(projectname=''):
 	qshot.sql.events .NO_EVENTS2 = True
-	# hack fix, sync Activity.updated, Version.newest
-	from qshot.sql.model import Activity
+	# hack fix, sync FEEDTABLE.updated, Version.newest
 
 	group = 'version_created'
 	action = ACTIONS[group]
@@ -282,8 +287,8 @@ def __version_fix_newest(projectname=''):
 	                              % (project_clause)))
 	print('%i VERSIONS' % len(versions))
 
-	activities = Activity.find(Activity.projectname==projectname,
-	                           Activity.group=='version_created')
+	activities = FEEDTABLE.find(FEEDTABLE.projectname==projectname,
+	                           FEEDTABLE.group=='version_created')
 	activities = dict((x.version_id,x) for x in activities)
 	print('%i ACTIVITIES' % len(activities))
 	for i,v in enumerate(versions):
@@ -329,7 +334,7 @@ def version_created(project):
 			                                    year = version['newest'].strftime('%Y'))
 			version_data['activity_created_by'] = 'batch %s' %qshot.__version__
 
-			activity = Activity(action['code'].format(projectname=project.code, **version),
+			activity = FEEDTABLE(action['code'].format(projectname=project.code, **version),
 			                        group       = group,
 			                        name        = ACTIONS[group]['name'].format(**version),
 			                        _thumbnail  = version['_thumbnail'],
@@ -356,20 +361,20 @@ def version_created(project):
 			         activity, activity.created_at))
 
 	if new_records and not DRY_RUN:
-		Activity.commit()
+		FEEDTABLE.commit()
 	qshot.sql.events.NO_EVENTS2 = False
 	return new_records
 
 
 def version_updated(project):
 	"""Extract activities from EventLog"""
-	# We don't create a new Activity for Version updates, since this would
+	# We don't create a new FUCK for Version updates, since this would
 	# just give us thousand of nearly identical activities. Instead, we simply
-	# update the existing Activity with the date and current length of the
+	# update the existing FUCK with the date and current length of the
 	# version
 
 	# fixme: What's date1?
-	# DELETE FROM Activity WHERE  projectname='hakkebakke' AND NAME='Created Version'
+	# DELETE FROM FUCK WHERE  projectname='hakkebakke' AND NAME='Created Version'
 	qshot.sql.events .NO_EVENTS2 = True
 	group = 'version_created' # version_created() and version_updated() both use group name 'version_created'. Not quite sure why
 	action = ACTIONS[group]
@@ -385,8 +390,8 @@ def version_updated(project):
 	versions = api.execute_query(("SELECT %s FROM VERSION WHERE newest > created_at %s")
 	                             % (version_columns, project_clause))
 
-	activities = Activity.query().filter(Activity.projectname==project.code,
-	                                     Activity.group=='version_created')
+	activities = FEEDTABLE.query().filter(FEEDTABLE.projectname==project.code,
+	                                     FEEDTABLE.group=='version_created')
 	##from qshot.sql.helpers import print_query
 	##print_query(activities)
 	activities = dict((x.version_id, x) for x in activities.all())
@@ -417,13 +422,13 @@ def version_updated(project):
 			print('%s %s' % (ac.name, ac.text))
 
 	if updated:
-		Activity.commit()
+		FEEDTABLE.commit()
 	qshot.sql.events.NO_EVENTS2 = False
 	return updated
 
 def take_shoot(projectname):
 	"""Extract activities from EventLog"""
-	# DELETE FROM Activity WHERE  projectname='hakkebakke' AND NAME='Created Version'
+	# DELETE FROM FUCK WHERE  projectname='hakkebakke' AND NAME='Created Version'
 	qshot.sql.events .NO_EVENTS2 = True
 	group = 'version_created'
 	action = ACTIONS[group]
@@ -442,9 +447,9 @@ def take_shoot(projectname):
 		else:
 			take_shot_ids[t.id] = None
 
-	activities = Activity.find(Activity.group=='take_shoot',
-	                           Activity.code.notlike('Finished%'),
-	                           Activity.projectname=='solan3')
+	activities = FEEDTABLE.find(FEEDTABLE.group=='take_shoot',
+	                           FEEDTABLE.code.notlike('Finished%'),
+	                           FEEDTABLE.projectname=='solan3')
 	by_take = {}
 	for ac in activities:
 		if ac.entity_id in by_take:
@@ -459,7 +464,7 @@ def take_shoot(projectname):
 		ac = by_take.get(take.id)
 		UPDATE = False
 		if not ac:
-			ac = Activity('take_shoot %s' % take.code,
+			ac = FEEDTABLE('take_shoot %s' % take.code,
 			              group = 'take_shoot',
 			              name        = '',
 			              _thumbnail  = take['_thumbnail'],
@@ -521,7 +526,7 @@ def take_shoot(projectname):
 				updated_records.append(ac)
 
 	if not DRY_RUN:
-		Activity.commit(catch_errors=False)
+		FEEDTABLE.commit(catch_errors=False)
 	qshot.sql.events.NO_EVENTS2 = False
 	return new_records, updated_records
 
@@ -554,7 +559,7 @@ def shot_length_changed(project):
 		if (event['created_at'], event['entity_id']) in activities:
 			continue
 		projectcache = ProjectCache()
-		activity   =   Activity(code,
+		activity   =   FEEDTABLE(code,
 		                        name        = ACTION['name'],
 		                        group       = group,
 		                        entity_type = 'Shot',
@@ -577,7 +582,7 @@ def shot_length_changed(project):
 		                                         ACTION['text'].format(**event)))
 
 	if new_records and not DRY_RUN:
-		Activity.commit()
+		FEEDTABLE.commit()
 	qshot.sql.events .NO_EVENTS2 = False
 	return new_records
 
@@ -652,14 +657,15 @@ class TaskStatus(object):
 
 	def get_latest_activity_id(self):
 		"""
-		Get the EventLog id for the latest event that has been saved as an Activity.
-		We will create Activity entries for all events newr than that one.
+		Get the EventLog id for the latest event that has been saved as an FUCK.
+		We will create FUCK entries for all events newr than that one.
 		"""
-		querystr = ("SELECT event_id FROM Activity"
+		querystr = ("SELECT event_id FROM {table}"
 		            "\n WHERE `group`='task_status'"
 		            "\n AND {link_type}_id IS NOT NULL {project_clause}"
 		            "\n ORDER BY event_id DESC LIMIT 1"
-		            ).format(link_type = self.link_type.lower(),
+		            ).format(table = FEED,
+							 link_type = self.link_type.lower(),
 		                     project_clause = (" AND project_id=%s " % self.project['id']
 		                                       if self.project else ''))
 		latest_logged = api.execute_query(querystr)
@@ -671,7 +677,7 @@ class TaskStatus(object):
 	def get_events(self, start_at=None):
 		"""
 		Get all task EventLog records whose id is higher than the latest one that
-		has been registered as an Activity.
+		has been registered as an FUCK.
 		"""
 		start_at = start_at or self.get_latest_activity_id()
 
@@ -693,8 +699,8 @@ class TaskStatus(object):
 
 	def execute(self, start_at=None, latest_only=True):
 		if start_at or not latest_only:
-			activity_query = ('SELECT event_id FROM Activity WHERE project_id=%i AND `group`="task_status"'
-			                  % self.project['id'])
+			activity_query = ('SELECT event_id FROM %s WHERE project_id=%i AND `group`="task_status"'
+			                  % (FEED, self.project['id']))
 			activities = api.execute_query(activity_query)
 			activities = [x['event_id'] for x in activities]
 		else:
@@ -713,7 +719,7 @@ class TaskStatus(object):
 		booger = 0
 		for i,e in enumerate(events):
 			if activities and e['id'] in activities:
-				# An Activity entry already exists for this event
+				# An FUCK entry already exists for this event
 				print('SKIP %s %s %s' % (e['task_code'], e['created_at'], e['user']))
 				continue
 
@@ -736,7 +742,7 @@ class TaskStatus(object):
 			text = '{task_code} - {User} {action} status on {step_name} to {new_status_name}'.format(**e)
 
 			name = 'Changed status on Task %s/%s' % (e['projectname'], e['task_code'])
-			activity = Activity(name,
+			activity = FEEDTABLE(name,
 			                    group = 'task_status',
 			                    entity_type = 'Shot',
 			                    entity_code = e['task_code'],
@@ -754,7 +760,7 @@ class TaskStatus(object):
 				activity.asset_id = e['linked_entity_id']
 
 			new_activities.append(activity)
-			qshot.PRINT(name, 'Activity on task %s' % e['task_id'])
+			qshot.PRINT(name, 'FUCK on task %s' % e['task_id'])
 
 			for k in ('new_status_name','projectname','step_name','User'):
 				activity.data.pop(k,'')
@@ -768,7 +774,7 @@ class TaskStatus(object):
 					activity.commit()
 
 		if not self.dry_run and new_activities:
-			Activity.commit()
+			FEEDTABLE.commit()
 		self.new_activities = new_activities
 		self.result = {
 		    'activity_count': len(new_activities),
@@ -793,7 +799,9 @@ WHERE  ( `publishevent`.retired != 1 OR `publishevent`.retired IS NULL )
        AND `publishevent`.link_type = 'Asset'"""
 	publishes = api.execute_query(querystr)
 
-	activities = api.execute_query("SELECT publishevent_id FROM Activity WHERE publishevent_id IS NOT NULL")
+	activities = api.execute_query("SELECT publishevent_id"
+								   "FROM %s WHERE publishevent_id IS NOT NULL"
+								   % FEED)
 	activities = [x['publishevent_id'] for x in activities]
 
 	new_records = []
@@ -821,14 +829,14 @@ WHERE  ( `publishevent`.retired != 1 OR `publishevent`.retired IS NULL )
 			             created_at     = pub['created_at'],
 			             created_by_id  = pub['created_by_id'])
 
-			activity = Activity(**data)
+			activity = FEEDTABLE(**data)
 			if not DRY_RUN:
 				activity.add_to_session()
 			new_records.append(activity)
 			print('%s: %s' % (group, activity))
 
 	if new_records and not DRY_RUN:
-		Activity.commit()
+		FEEDTABLE.commit()
 	qshot.sql.events.NO_EVENTS2 = False
 	return new_records
 

@@ -137,7 +137,12 @@ def export_shot_audio(audio_seq    = '',
 
 def _create_audiofile_db_record(shot, audio_data, commit=True):
 	import qshot
-	from qshot.sql.model import Shot, Audiofile, Activity
+	from qshot.sql.model import Shot, Audiofile
+	if qshot._FEED:
+		from qshot.sql.model import Feed as FEEDTABLE
+	else:
+		from qshot.sql.model import Activity as FEEDTABLE
+
 ##	cut = audio_data
 ##	cut.pop('shot', None)
 ##	if cut['length_audio'] < MINIMUM_AUDIO_LENGTH:
@@ -233,7 +238,7 @@ def _create_audiofile_db_record(shot, audio_data, commit=True):
 	data['audiofile_record_id'] = audiofile.id
 
 	[data.pop(k,None) for k in ('movieproc','rvio','result','audio_seq_date_str')]
-	activity = 	Activity('Exported audio %s/%s: %s' % (shot.projectname, shot.code, audio_name),
+	activity = 	FEEDTABLE('Exported audio %s/%s: %s' % (shot.projectname, shot.code, audio_name),
 	                    name='Exported audio',
 	                    project_id = shot.project_id,
 	                    projectname = shot.projectname,

@@ -175,7 +175,10 @@ def create_xsheet(projectname, xsheet_path,
 	return xsheet_path
 
 def _create_xsheet_activity(shot, xsheet_path, data, commit=True):
-	from qshot.sql.model import Activity
+	if qshot._FEED:
+		from qshot.sql.model import Feed as FEEDTABLE
+	else:
+		from qshot.sql.model import Activity as FEEDTABLE
 	shot.xsheet_created = xsheet_path.created().datetime
 
 	lines = []
@@ -190,7 +193,7 @@ def _create_xsheet_activity(shot, xsheet_path, data, commit=True):
 	        '{xsheet_path}').format(**data)
 
 	data['qshot_environment'] = qshot.get_environment(sys_path=False)
-	activity = 	Activity('Created Xsheet for %s/%s/%i' % (shot.projectname, shot.code, shot.id),
+	activity = 	FEEDTABLE('Created Xsheet for %s/%s/%i' % (shot.projectname, shot.code, shot.id),
 	                    name = 'Created Xsheet',
 	                    project_id = shot.project_id,
 	                    projectname = shot.projectname,

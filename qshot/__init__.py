@@ -43,6 +43,7 @@ _ELEMENTS = False #'dev' in __file__.lower()
 _SPAGHETTI = 'fix this ugly crap' # search for this and wheep
 _STOPWATCH_GUI = 'dev' in __file__.lower()
 _STOPWATCH_DB = False
+_FEED = True
 # Some tables have a column named 'entity_type', which tells us what
 # entity type a Version is linked to, for example. That's silly, since
 # entity_type is supposed to tell us what type the given entity is. So we

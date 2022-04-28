@@ -27,7 +27,11 @@ from qshot import Path, api
 import qshot.sm.footage.scan_scene as scan
 import qshot.sm.takepaths as take_paths
 import qshot.sm.slatepaths as slatepaths
-from qshot.sql.model import Activity
+
+if qshot._FEED:
+	from qshot.sql.model import Feed as FEEDTABLE
+else:
+	from qshot.sql.model import Activity as FEEDTABLE
 
 def _print(x):
 	print(x)
@@ -314,7 +318,7 @@ def _create_activity(slate, sourcedir, take, dry_run):
 	    }
 	}
 	if not dry_run:
-		ac = Activity(**activity_data)
+		ac = FEEDTABLE(**activity_data)
 		ac.add_to_session()
 		ac.commit()
 

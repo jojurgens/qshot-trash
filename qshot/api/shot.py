@@ -12,6 +12,11 @@ from sqlalchemy.sql.expression import _BinaryExpression
 import qshot.sql.helpers as sqh
 import qshot.config.tasks as config_tasks
 
+if qshot._FEED:
+	from qshot.sql.model import Feed as FEEDTABLE
+else:
+	from qshot.sql.model import Activity as FEEDTABLE
+
 from . import _base as base
 from . import db
 
@@ -552,7 +557,7 @@ def link_shots(parent, children, commit=True):
 	parent.children.extend(children)
 
 	for s in [parent] + children:
-		activity= m.Activity('link_shots_%s_%s' % (parent.id, '_'.join(map(str, [x.id for x in children]))),
+		activity= FEEDTABLE('link_shots_%s_%s' % (parent.id, '_'.join(map(str, [x.id for x in children]))),
 							 group = 'link_shots',
 							 #_thumbnail = versions.get(shot['id'], ''),
 							 name = 'Link Shots',
@@ -623,7 +628,7 @@ def create_subshots(parent, childnames, copy_animatic=True):
 	[c.duplicate._set_id() for c in children] # This
 	child_hashes = [c.duplicate.ID for c in children]
 
-	activity = m.Activity('duplicate_shot_%s_%s' % (parent.id, child_ids),
+	activity = FEEDTABLE('duplicate_shot_%s_%s' % (parent.id, child_ids),
 						  group = 'duplicate_shot',
 						  name = 'Duplicate Shot',
 						  text = 'Duplicated shot %s as %s' % (parent.code, child_names),
@@ -636,7 +641,7 @@ def create_subshots(parent, childnames, copy_animatic=True):
 
 	for child in children:
 		s = child.duplicate
-		activity = m.Activity('duplicate_shot_%s_%s' % (parent.id, s.id),
+		activity = FEEDTABLE('duplicate_shot_%s_%s' % (parent.id, s.id),
                               group = 'duplicate_shot',
                               name = 'Duplicate Shots',
                               text = 'Duplicated shot %s. New shot: %s' % (parent.code, s.code),

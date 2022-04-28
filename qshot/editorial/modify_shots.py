@@ -14,7 +14,7 @@ del(imp, startup)
 
 import qshot
 from qshot.api._base import resolve
-from qshot.sql.model import Project, Sequence, Shot, Version, Activity
+from qshot.sql.model import Project, Sequence, Shot, Version
 
 
 DONT_COPY_COLUMNS = ['id','sg','code','project_id', 'projectname', 'retired',
