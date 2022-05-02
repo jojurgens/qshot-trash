@@ -325,7 +325,8 @@ class EntityWindow(QtGui.QDialog):
 		            objectName2018 = 'standalone/%s' %  pageClass.page_type,
 		            **kwargs)
 		self.page = pageClass(**args)
-		self.app18.window = self
+		if not qclock_app_hack:
+			self.app18.window = self
 		self.mainLayout = QtGui.QHBoxLayout(self)
 		self.mainLayout.addWidget(self.page.widget)
 		self.page.buildPage()

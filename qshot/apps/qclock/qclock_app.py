@@ -4,7 +4,9 @@ from __future__ import print_function, absolute_import, division
 
 if __name__ == '__main__':
 	# Python 3 absolute imports go to hell
+	import qshot
 	from qshot.apps.qclock import qclock_app
+	from qshot.apps.qclock import config as cnf
 	qclock_app.window_factory()
 	sys.exit(0)
 
@@ -13,21 +15,9 @@ from datetime import date, timedelta
 _total_time = time.time()
 
 import qshot
-from qshot.core import application2
-from qshot.lib import qdebug
-from qshot import application
-from qshot import icons2 as qicons
-from qshot.qt.window2 import FunkyWindow
-from qshot.qt.widgets import separator
 from qshot.qt import QtGui, QtCore, Qt
-import qshot.qt.qthelpers as qth
-import qshot.qt.qtwidgets2 as qtw
-import qshot.qt.gpl.message as msg
-import qshot.qt.spyder.icon_manager as ima
 
 from .ui import header_ui, summary_ui
-from . import config
-config.APP_REFACTOR = True
 from . import config as cnf
 from . import qshot_readers
 from . import qore_readers
@@ -45,8 +35,6 @@ if False:
 	import qshot.apps.qclock.sync_hours
 	import qshot.apps.qclock.sync_hours_maintenance
 	import qshot.apps.qclock.update_fm_activities
-	import qshot.apps.qclock.qshot_readers
-	import qshot.apps.qclock.qore_readers
 
 SHOW_OTHER_TASKS = True
 SEPARATE_HEADER_CLASS = qshot.DEBUGMODE

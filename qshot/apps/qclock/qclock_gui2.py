@@ -1,20 +1,15 @@
+# -*- coding: utf-8 -*-
+
 """
 Refactoring QClock gui so that as much database logic as possible is
 lifted to the parent app, whereas the gui knows as little as possible
 about what happens outside.
 
 This has the old and new ways of doing things interleaved, with
-qshot.apps.qclock.config.APP_REFACTOR deciding what version of the system
+qshot.apps.qclock.config.USE_APP deciding what version of the system
 to use.
 """
-# -*- coding: utf-8 -*-
 from __future__ import print_function, absolute_import, division
-
-if __name__ == '__main__':
-	# Python 3 absolute imports go to hell
-	from qshot.apps.qclock import qclock_gui2
-	qclock_gui2.show()
-	sys.exit(0)
 
 import os, sys, time
 from datetime import date, timedelta
@@ -167,7 +162,7 @@ class QClockWindow2(QtGui.QMainWindow):
 			self.header.dateNext.clicked.connect(self.header.dateEdit.stepUp)
 	"""
 	def _setupQshotFrame(self, cls):
-		widget = cls(self, self._user, self._date)
+		widget = cls(self, self.app, self._user, self._date)
 		self.innerLayout.addWidget(widget)
 		if SEPARATE_HEADER_CLASS:
 			self.header.userChanged.connect(
@@ -239,7 +234,7 @@ class QClockWindow2(QtGui.QMainWindow):
 
 	def submit(self):
 		LOG.debug('Submit Qshot tasks to Qore')
-		if not cnf.APP_REFACTOR:
+		if not cnf.USE_APP:
 			def callback():
 				self.showPopupMessage('Synced hours')
 				self.reload()
@@ -368,10 +363,8 @@ class Header(QtGui.QWidget):
 		self.ui = self.header = header_ui.Ui_Form()
 
 		self.header.setupUi(self)
-		if cnf.APP_REFACTOR:
-			self.ui.label.setText('QCock beta')
-		else:
-			self.ui.label.setText('QPISS')
+		self.ui.label.setText(u'KuKlåkk beta')
+		self.ui.widget.setStyleSheet('background-color:#60141e')
 
 		#self.mainLayout.addLayout(self.ui.mainLayout)
 		self.header.widget.setFixedHeight(72)
