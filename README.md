@@ -45,12 +45,30 @@ Now with new and better bugs
 * Thumbnail configs
 
 
+## 3.7.1
+* Refactoring QClock gui so that as much database logic as possible is lifted 
+  to the parent app, whereas the gui knows as little as possible about what happens outside.
+* Startig QClock 1.2 refactor - with refactored app and new FunkyWindow from beta branch
+* Renamed PageGrid._dataSavedSignal > `_dataSavedSignalFromPageGrid`
+* Fixes
+* Repairing GridCombo
+* Takin' out the trash - Deprecated csv_widget.py, swagger demo, entity_lists.py
+  (standalone Qload sidebar), old linkButton/menu and bookmarkMenu. usdView test
+* ShotForm cleaning
+* Fix ProjexUi imports
+* QGrid imports
+
+
 ##3.7.0
 Repaired and improved CustomColumns 
 Notes: Show shot notes on versions/playitems
 Elements: Added entity type, page and sql table
 
+
+
 Last fixes:
+* Hacky fixes to find vfx & anim2d imgseqs on Helt Super
+* Added beta option for submitting cache with QSubmit
 * Hacky fixes to find vfx & anim2d imgseqs on Helt Super
 * Added beta option for submitting cache with QSubmit
 * Moved and cleaned submit_cache.py; added stichGroom, stichAssetsim flags

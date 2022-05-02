@@ -13,9 +13,9 @@ _DATABASE_URL = SIMPLE_ARGS.get('database')
 _TEST_DB = SIMPLE_ARGS.get('testdb')
 
 try:
-	sys.path.insert(1, "\\qfile02\pipeline\pipeline\qscripts\studio")
+	sys.path.insert(0, r"\\qfile02\pipeline\pipeline\qscripts\studio")
 	from database_settings import DATABASE_SETTINGS
-	sys.path.pop(1)
+	sys.path.pop(0)
 except Exception as err:
 	print(repr(err))
 	# Fallback to hard coded defaults

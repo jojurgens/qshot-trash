@@ -421,6 +421,7 @@ class ProjectPaths(_properties_mixin.ProjectPaths_Properties_mixin):
 
 	@property
 	def output(self):
+		qshot.RAISE_HELL('deprecated (uses footage folder)')
 		return Output(self.projectname, self.projectdir, self.seqname, self.shotname)
 
 	@property
@@ -591,7 +592,7 @@ class Output(_properties_mixin.Output_PropertiesMixin):
 
 
 def get_stupid_outputdir_hack_2022(entity, step, layer='main'):
-	pth = ('{projectdir}/feature/output/{step}/{seq}/shots/{shot}'
+	pth = ('{projectdir}/output/{step}/{seq}/shots/{shot}'
 		   .format(projectdir=entity['project']['path_root'],
 				   step = step,
 				   seq = entity['seqname'],
