@@ -9,6 +9,8 @@ from qshot.api import find
 from qshot.apps.fmsync import filemaker as fm
 from qshot.apps.qclock.sync_hours_helpers\
      import _log1, _log2, _log3, _log_error, _log_warn, _log_sql_message
+from . import config as clockconfig
+_USE_PASS_APP = clockconfig.PASS_APP_TO_PAGES and qshot._RUNNING_QCLOCK2
 
 
 """
@@ -114,7 +116,7 @@ def get_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None,
 
 def normalize_hours(filters=None, qshot_activities=False, filter_days=False,
 					use_test_db=False, show_all_activities=True,
-                    add_missing_days=False):
+                    add_missing_days=False, query_name=''):
 	"""
 	Flatten the spreadsheet-type schema in Qore's Qa_hours table into a list
 	with one entry per user/day/activity: ::
@@ -133,6 +135,9 @@ def normalize_hours(filters=None, qshot_activities=False, filter_days=False,
         bar      3        z
 
 	"""
+	if _USE_PASS_APP and not query_name:
+		qshot.RAISE_HELL('query name')
+
 	args = locals().copy()
 	args.pop('add_missing_days')
 
@@ -165,7 +170,7 @@ def normalize_hours(filters=None, qshot_activities=False, filter_days=False,
 
 def normalize_hours_NEW(filters=None, qshot_activities=False, filter_days=False,
                         use_test_db=False, show_all_activities=True,
-                        add_missing_days=False):
+                        add_missing_days=False, query_name=''):
 	"""
 	Get all qa_hours rows and flatten them into a list of dicts with
 	per-day entries.

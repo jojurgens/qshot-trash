@@ -404,11 +404,9 @@ class TaskWorkFrame(QtGui.QFrame):
 	_title = 'Qshot Tasks'
 	_what = 'Tasks'
 
-	def __init__(self, parent, user, date, showSubmitButton=False, app=None):
+	def __init__(self, parent, app, user, date, showSubmitButton=False):
 		super(TaskWorkFrame, self).__init__(parent)
-		if cnf.APP_REFACTOR:
-			self.app = None
-		#else:
+		self.app = app
 		self._user = user
 		self._date = date
 
@@ -460,26 +458,26 @@ class TaskWorkFrame(QtGui.QFrame):
 		window, but we'll reparent the widgets we want from it into the QClock
 		layout,  and keep the original parent window hidden
 		"""
-		w = self._qshotClass(has_sidebar=False,
-							 has_details=False,
-							 auto_load=True,
-							 viewLayout_box = True,
-							 viewLayout_card = True,
-							 has_tabs = False,
-							 hasDetailsForm = None,
-							 has_subtabs=False,
-							 exec_=False,
-							 show=False,
-							 gridConfig={
-								 'showSwitchWidget': False,
-								 'showingInQClock': True})
+		args = dict(has_sidebar=False,
+		            has_details=False,
+		            auto_load=True,
+		            viewLayout_box = True,
+		            viewLayout_card = True,
+		            has_tabs = False,
+		            hasDetailsForm = None,
+		            has_subtabs=False,
+		            exec_=False,
+		            show=False,
+		            gridConfig={
+		                'showSwitchWidget': False,
+		                'showingInQClock': True})
+		if cnf.PASS_APP_TO_PAGES:
+			args['QCLOCK_OVERRIDE_APP'] = self.app
+		w = self._qshotClass(**args)
 
 		self.grid = w.page.PANELS._mainGrid()
 		self.toolbar = w.page.PANELS.mainPage.toolBar
 		self.page = w.page
-		if cnf.APP_REFACTOR:
-			#self.grid.signal_modelDataEdited.disconnect(
-			#	self.grid._onDataChanged)
 
 			self.grid._dataSavedSignalFromPageGrid.connect(
 			    lambda *x: self.dataSavedSignal.emit(*x))
@@ -616,7 +614,8 @@ class WorkFrame(TaskWorkFrame):
 
 	def _onSave(self, grid, args):
 		self.showPopupMessageSignal.emit('Data saved to Qore')
-		self.load()
+		if not cnf.USE_APP:
+			self.load()
 
 class SummaryWidget(QtGui.QWidget):
 	tooMuchStuff = False

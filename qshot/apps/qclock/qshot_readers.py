@@ -4,12 +4,16 @@ Queries to Qore/Filemaker can be found in apps/fmsync/filemaker.py, and sync_hou
 """
 import qshot
 from qshot import api
+import qshot.apps.qclock.config as clockconfig
 from qshot.apps.qclock import qore_readers
 
+_USE_PASS_APP = clockconfig.PASS_APP_TO_PAGES and qshot._RUNNING_QCLOCK2
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
-def taskwork_steps(entity_type, project, asset_type):
+def taskwork_steps(entity_type, project, asset_type, query_name=''):
+	if _USE_PASS_APP and not query_name:
+		qshot.RAISE_HELL('query name')
 	activities = qore_readers.get_activities(project['fm'],
 											 entity_type=entity_type,
 											 asset_type=asset_type,
@@ -24,7 +28,9 @@ def taskwork_steps(entity_type, project, asset_type):
 			stepnames.append(ac['qs_step'])
 	return steps
 
-def recent_tasks(user_id):
+def recent_tasks(user_id, query_name=''):
+	if _USE_PASS_APP and not query_name:
+		qshot.RAISE_HELL('query name')
 	from qshot.sql.model import TaskWork
 	recent = api.find('TaskWork', user_id=user_id,
 					  qq_group_by=[TaskWork.task_id])
@@ -45,7 +51,9 @@ def recent_tasks(user_id):
 			active_recent.append(tw)
 	return active_recent
 
-def user_tasks(user_id):
+def user_tasks(user_id, query_name=''):
+	if _USE_PASS_APP and not query_name:
+		qshot.RAISE_HELL('query name')
 	querystr = """
 SELECT tsk.code, tsk.id, tsk.usernames, tsk.projectname, prj.fm AS project_fm_id,
        tsk.status, tsk.step, usr.shortname, tsk.project_id
@@ -84,7 +92,10 @@ WHERE  usr.id = %i
 	return active_recent
 
 
-def get_fmhours_normalized(filters):
+def get_fmhours_normalized(filters, query_name=''):
+	if _USE_PASS_APP and not query_name:
+		qshot.RAISE_HELL('query name')
+
 	LOG.debug('Filemaker loading hack')
 	for clause in filters.get('conditions', {}).get('conditions', []):
 		filtrs = clause['conditions']
@@ -111,7 +122,8 @@ def get_fmhours_normalized(filters):
 	    'use_test_db': filters.get('use_test_db'),
 	    'filter_days': filters.get('filter_days'),
 		'add_missing_days': filters.get('add_missing_days'),
-	    'qshot_activities': filters.get('qshot_activities')
+	    'qshot_activities': filters.get('qshot_activities'),
+		'query_name': query_name
 	}
 	hours = qore_readers.normalize_hours(**args)
 	for hr in hours:

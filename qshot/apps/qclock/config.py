@@ -1,6 +1,6 @@
-USE_APP = True # run with QshotApp
-PASS_APP_TO_PAGES = True # pass QshotApp to pages
-STANDALONE_APP = True # don't inherit from core.application2
+USE_APP = True              # run with QshotApp
+PASS_APP_TO_PAGES = True    # pass QshotApp to pages
+STANDALONE_APP = True       # don't inherit from core.application2
 
 import qshot
 if USE_APP:

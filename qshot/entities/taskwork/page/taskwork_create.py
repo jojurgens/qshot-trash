@@ -11,6 +11,7 @@ from qshot.qt.omnibar import entitybar
 from qshot.gui.widgets.projectmenu import ProjectMenuButton2
 from qshot.apps.qclock.sync_hours_helpers import _log1, _log2, _log3
 from qshot.apps.qclock import qshot_readers as clockread
+from qshot.apps.qclock import config as clockconf
 
 from qshot import loggers
 LOG = loggers.getLogger('qshot.qclock.create')
@@ -342,7 +343,11 @@ class AssetLoader(entitybar.EntityLoader):
 
 class StepCombo(qtw.Combo):
 	def setup(self, entity_type, project, asset_type=None):
-		steps = clockread.taskwork_steps(entity_type, project, asset_type)
+		if qshot._RUNNING_QCLOCK2 and clockconf.PASS_APP_TO_PAGES:
+			app = qshot.get_app(self)
+			steps = app.api.get_task_steps(entity_type, project, asset_type)
+		else:
+			steps = clockread.taskwork_steps(entity_type, project, asset_type)
 		self.clear()
 		item = QtGui.QStandardItem('')
 		self.model().appendRow(item)
@@ -387,7 +392,11 @@ class RecentTasksCombo(qtw.Combo):
 		self.taskSelectedSignal.emit(data)
 
 	def getTasks(self, user_id):
-		return clockread.recent_tasks(user_id)
+		if qshot._RUNNING_QCLOCK2 and clockconf.PASS_APP_TO_PAGES:
+			app = qshot.get_app(self)
+			return app.api.get_recent_tasks(user_id)
+		else:
+			return clockread.recent_tasks(user_id)
 
 
 
@@ -397,7 +406,11 @@ class UserTasksCombo(RecentTasksCombo):
 		return '{projectname}: {code}'.format(**data)
 
 	def getTasks(self, user_id):
-		return clockread.user_tasks(user_id)
+		if qshot._RUNNING_QCLOCK2 and clockconf.PASS_APP_TO_PAGES:
+			app = qshot.get_app(self)
+			return app.api.get_user_tasks(user_id)
+		else:
+			return clockread.user_tasks(user_id)
 
 def create_taskwork_entry(user, entity, step, date):
 	import qshot.api.taskwork

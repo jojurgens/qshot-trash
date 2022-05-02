@@ -28,6 +28,9 @@ import qshot.qt.spyder.icon_manager as ima
 from .ui import header_ui, summary_ui
 from . import config
 config.APP_REFACTOR = True
+from . import config as cnf
+from . import qshot_readers
+from . import qore_readers
 
 if False:
 	# the following imports aren't actually used here, but we include them to
@@ -192,9 +195,19 @@ class Api(_api_baseclass):
 
 	def fetch_activitity_hours(self, filters):
 		from qshot.apps.qclock.qshot_readers import get_fmhours_normalized
-		shithack = get_fmhours_normalized(filters)
+		shithack = get_fmhours_normalized(filters, query_name='App.api.fetch_activitity_hours')
 		return shithack
 
+	def get_task_steps(self, entity_type, project, asset_type):
+		return qshot_readers.taskwork_steps(entity_type, project, asset_type,
+											query_name='App.api.get_task_steps')
+
+	def get_recent_tasks(self, user_id):
+		return qshot_readers.recent_tasks(user_id,
+										  query_name='App.api.get_recent_tasks')
+
+	def get_user_tasks(self, user_id):
+		return qshot_readers.user_tasks(user_id, query_name='App.api.get_user_tasks')
 
 class Context(object):
 	def __init__(self, date, user, activities, tasks):
