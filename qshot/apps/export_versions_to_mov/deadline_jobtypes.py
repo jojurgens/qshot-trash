@@ -29,7 +29,7 @@ def submit_rvio_job(jobname, source, dest, start, end, batchname='',
 					codec='dnxhd', fps=24.0,
 					audio='', audio_offset=0.0, version_id=None,
 					jobdata=None, plugindata=None, dry_run=False,
-					visitor=None):
+					visitor=None, delete_when_done=False):
 	if not dry_run:
 		from Deadline.DeadlineConnect import DeadlineCon
 		con = DeadlineCon('deadline.qvisten.no', 8082)
@@ -49,6 +49,8 @@ def submit_rvio_job(jobname, source, dest, start, end, batchname='',
 		'Priority':   80,
 		'LimitGroups': 'rvio',
 	})
+	if delete_when_done:
+		jobdata['OnJobComplete'] = 'Delete'
 
 	plugindata = {
 		'Layer0Input1': source,
@@ -167,7 +169,7 @@ def execute_rvio_job(source, dest, audio, start, end, fps, codec='dnxhd', width=
 
 def submit_qshot_job(jobname, batchname, source, dest, rvio_job, audio, version_id,
 					 fps, jobdata_override, plugindata_override, dry_run=False,
-					 visitor=None, audio_offset=None):
+					 visitor=None, audio_offset=None, delete_when_done=False):
 	connection = DeadlineCon('deadline.qvisten.no', 8082)
 	if audio:
 		audio_args = ' -audio "%s"' % audio
@@ -199,6 +201,8 @@ def submit_qshot_job(jobname, batchname, source, dest, rvio_job, audio, version_
 		'JobDependency0': rviojob_id,
 		'EnvironmentKeyValue0': r'PYTHONPATH=S:\pipeline\qscripts\qshot'
 	})
+	if delete_when_done:
+		jobdata['OnJobComplete'] = 'Delete'
 	plugindata = {
 		'ScriptFile': r'S:\pipeline\qscripts\qshot\qshot-3.7.0\qshot\apps\export_versions_to_mov\cmd_update_qshot2.py',
 		'Arguments': qshot_args,

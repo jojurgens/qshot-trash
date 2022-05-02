@@ -179,7 +179,8 @@ def filter_versions(versions,
 FUCKFAILS = []
 def submit_version_movs(version, moviepath='', manager='deadline', batchname=None,
 						force=False, dry_run=False, submit_qshot_job=True,
-						run_local=False, active_jobs=None, run_qshot_job=False):
+						run_local=False, active_jobs=None, run_qshot_job=False,
+						number=None, total_count=None):
 	LOG.info('Submit jobs for %s' % version)
 	active_jobs = active_jobs or []
 	active_jobs_names = [x['Props']['Name'] for x in active_jobs]
@@ -223,7 +224,9 @@ def submit_version_movs(version, moviepath='', manager='deadline', batchname=Non
 		return False
 
 	print('-'*100)
-	print('%s (%i-%i) - %s\n%s' % (v.code, v.source_in, v.source_out, v.newest, sourcepath))
+	count = ('%i of %i: ' % (number, total_count)) if number else ''
+	print('%s%s (%i-%i) - %s\n%s' % (count, v.code, v.source_in, v.source_out,
+									 v.newest, sourcepath))
 
 	result = []
 	job_extra, plugin_extra = jobtypes._get_extra_info(version)
@@ -242,13 +245,14 @@ def submit_version_movs(version, moviepath='', manager='deadline', batchname=Non
 					 jobdata = job_extra,
 					 plugindata = plugin_extra,
 					 dry_run = dry_run,
-					 visitor = visitor)
+					 visitor = visitor,
+					 delete_when_done = True)
 
 	if sourcepath.lower().endswith('.mov'):
 		# rvpiss
 		rvio_job = jobtypes.deadline_and_rvio_can_go_fuck_themself(**rvio_args)
 		return rvio_job
-	else:	
+	else:
 		rvio_job = jobtypes.submit_rvio_job(**rvio_args)
 
 	if run_local:
@@ -274,7 +278,8 @@ def submit_version_movs(version, moviepath='', manager='deadline', batchname=Non
 						  jobdata_override = job_extra,
 						  plugindata_override = plugin_extra,
 						  dry_run = dry_run,
-						  visitor = visitor)
+						  visitor = visitor,
+						  delete_when_done = True)
 
 		if run_local:
 			jobtypes.execute_qshot_job(v.id, outpath)
@@ -352,12 +357,12 @@ def run(project, steps=None, seqs='', shots='', versions='',
 		if not batch_name:
 			batch_name = ('{prj}: version_mov ({date}){batch_suffix}'
 						 .format(prj = versions[0].projectname,
-								 date = datetime.now().strftime('%b %d'),
+								 date = datetime.now().strftime('%b %d %H:00'),
 								 batch_suffix = (' # %s' % batch_suffix) if batch_suffix else ''))
 		print('Submitting %i versions...\n' % len(submit_versions))
 		LOG.debug('Submitting %i versions' % len(submit_versions))
 
-		for v in submit_versions:
+		for i, v in enumerate(submit_versions):
 			# more mov filtering fuck hack
 			#if v.blast_version==1:
 			#	continue # later, gater
@@ -367,7 +372,8 @@ def run(project, steps=None, seqs='', shots='', versions='',
 									   submit_qshot_job=not skip_qshot_job,
 									   run_qshot_job=run_qshot_job,
 									   active_jobs=active_deadline_jobs,
-									   run_local=run_local)
+									   run_local=run_local,
+									   number=i+1, total_count=len(submit_versions))
 			if jobs:
 				all_jobs.extend(jobs)
 
@@ -398,6 +404,8 @@ def _argparse():
 
 	pr.add_argument('-project', default='', type=str_to_list,
 					help='Project name or id')
+	pr.add_argument('-other_projects', action='store_true',
+					help='Submkit all active projects except Kardemommeby and Helt Super')
 	pr.add_argument('-steps',
 					nargs='*', type=str_to_list,
 					help=('List of steps to submit. All steps will be submitted'
@@ -444,9 +452,18 @@ if __name__=='__main__':
 	try:
 		parser = _argparse()
 		args = parser.parse_args()
-		#if args.check_date or args.check_exists and args
+
 		# DO IT:
-		run(**args.__dict__)
+		if args.other_projects:
+			args2 = args.__dict__.copy()
+			del args2['project'], args2['other_projects']
+			projects = api.find('Project', [['status', 'is', 'active'],
+											['code', 'is_not', ['kardemommeby', 'heltsuper']]])
+			for prj in projects:
+				run(project=prj['code'], **args2)
+		else:
+			run(**args.__dict__)
+
 	except Exception as err:
 		import traceback
 		ex_type, ex, tb = sys.exc_info()
