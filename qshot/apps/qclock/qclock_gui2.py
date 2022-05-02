@@ -68,7 +68,7 @@ class QClockWindow2(QtGui.QMainWindow):
 		self.setWindowIcon(qicons.launcher.tripleclock.QIcon)
 
 		self.app = app
-		if not cnf.APP_REFACTOR:
+		if not cnf.USE_APP:
 			self._date = date.today()
 			try:
 				self._user = qshot.LoggedInUser.data
@@ -87,7 +87,7 @@ class QClockWindow2(QtGui.QMainWindow):
 
 		if SEPARATE_HEADER_CLASS:
 			self.header = Header(self, self._user, self._date)
-			if cnf.APP_REFACTOR:
+			if cnf.USE_APP:
 				self.header.dateChanged.connect(self.dateChangedSignal)
 				self.header.userChanged.connect(self.userChangedSignal)
 				self.header.submitClicked.connect(self.submit)
@@ -121,13 +121,13 @@ class QClockWindow2(QtGui.QMainWindow):
 
 		self.summaryWidget = SummaryWidget(self)
 		self.innerLayout.addWidget(self.summaryWidget)
-		if not cnf.APP_REFACTOR:
-			self.settings = self.app.preferences2018
+		if not cnf.USE_APP:
+			self.settings = None
 
 		self.statusBar = QtGui.QStatusBar(self)
 		self.setStatusBar(self.statusBar)
 
-	if cnf.APP_REFACTOR:
+	if cnf.USE_APP:
 		@property
 		def _date(self):
 			return self.app.date
@@ -151,7 +151,7 @@ class QClockWindow2(QtGui.QMainWindow):
 			qth.setValue(self.header.dateEdit, date)
 			self.header.dateEdit.setMaximumDate(date.today())
 
-			if cnf.APP_REFACTOR:
+			if cnf.USE_APP:
 				self.header.userCombo.userSelectedSignal\
 				    .connect(self.userChanged)
 				self.header.dateEdit.dateChanged\
@@ -180,7 +180,7 @@ class QClockWindow2(QtGui.QMainWindow):
 		widget.dataSavedSignal.connect(lambda *x: self.refreshSummary())
 		return widget
 
-##	if cnf.APP_REFACTOR:
+##	if cnf.USE_APP:
 ##		def _onDataChanged(self, column, rows, value, caller='', highlight=False, hello=''):
 ##			self
 
@@ -191,7 +191,7 @@ class QClockWindow2(QtGui.QMainWindow):
 		self.workFrame.contextChanged(context)
 		self.refreshSummary()
 
-	if not cnf.APP_REFACTOR:
+	if not cnf.USE_APP:
 		def load(self, filters=None):
 			LOG.info('load %s' % filters)
 			self.taskFrame.load(filters)
@@ -214,7 +214,7 @@ class QClockWindow2(QtGui.QMainWindow):
 	def _fuckFail(self):
 		raise ArithmeticError('Hey ho')
 
-	if not cnf.APP_REFACTOR:
+	if not cnf.USE_APP:
 		def setUser(self, user):
 			LOG.debug('setUser %s' % user)
 			self._user = user
@@ -432,7 +432,7 @@ class TaskWorkFrame(QtGui.QFrame):
 		self.injectQshot()
 		self.toggleToolbar(hide=True)
 
-	if cnf.APP_REFACTOR:
+	if cnf.USE_APP:
 		def contextChanged(self, context):
 			self.page.pageGrid.LOADER.fillGrid(context.tasks)
 	else:
@@ -496,7 +496,8 @@ class TaskWorkFrame(QtGui.QFrame):
 			isinstance(self.page, taskwork_page.Page)
 
 
-##	if cnf.APP_REFACTOR:
+
+##	if cnf.USE_APP:
 ##		def _onDataChanged(self, column, rows, value, caller='', highlight=False, hello=''):
 ##			# We really need a method like this on Page itself, to make it easy to
 ##			# to set values without having to dig through obscure private methods.
@@ -513,14 +514,14 @@ class TaskWorkFrame(QtGui.QFrame):
 		LOG.debug('setUser %s' % user)
 		self._user = user
 		self.toolbar.megaWidget._setUser(user)
-		if not cnf.APP_REFACTOR:
+		if not cnf.USE_APP:
 			self.load()
 
 	def setDate(self, date):
 		LOG.debug('setDate %s' % date)
 		self._date = date
 		self.toolbar.megaWidget._date = date
-		if not cnf.APP_REFACTOR:
+		if not cnf.USE_APP:
 			self.load()
 
 	def _userChanged(self, user):
@@ -570,7 +571,7 @@ class WorkFrame(TaskWorkFrame):
 		isinstance(self.page, work_page.Page)
 		self.page.pageGrid._dataSavedSignalFromPageGrid.connect(self._onSave)
 
-	if cnf.APP_REFACTOR:
+	if cnf.USE_APP:
 		def contextChanged(self, context):
 			self.page.pageGrid.LOADER.fillGrid(context.activities)
 	else:

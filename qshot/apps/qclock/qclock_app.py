@@ -223,19 +223,22 @@ def window_factory(parent=None, filters=None):
 
 	from qshot.qt import style
 	import qshot.apps.qclock.qclock_gui2 as gui
-	config.APP_REFACTOR = True
-	reload(gui) # gui code must be reloaded after we've changed APP_REFACTOR to True
+	reload(gui) # gui code must be reloaded after we've changed USE_APP to True
 
-	app = QClockApp()
-	style.applyQshotStyle()
+	if cnf.USE_APP:
+		app = QClockApp()
+		style.applyQshotStyle()
+	else:
+		app = None
 
 	window = gui.QClockWindow2(None, app)
-	window.app = app
-	app.window = window
-	window.dateChangedSignal.connect(lambda x: app.set_context(date=x))
-	window.userChangedSignal.connect(lambda x: app.set_context(user=x))
-	window.submitSignal.connect(
-		lambda x: app.sync_tasks(x['success'], x['warn'], x['error']))
+	if cnf.USE_APP:
+		window.app = app
+		app.window = window
+		window.dateChangedSignal.connect(lambda x: app.set_context(date=x))
+		window.userChangedSignal.connect(lambda x: app.set_context(user=x))
+		window.submitSignal.connect(
+			lambda x: app.sync_tasks(x['success'], x['warn'], x['error']))
 	window.resize(570, 741)
 
 	if filters:
@@ -244,7 +247,7 @@ def window_factory(parent=None, filters=None):
 	from qshot.lib.qdebug import widgets
 	widgets.make_debug_hotkeys(window)
 
-	if not APP_REFACTOR:
+	if not cnf.USE_APP:
 		for hotkey, callback in [('F5', window.reload),
 			                     ('Ctrl+R', window.reload),
 			                     ('Ctrl+E', window._fuckFail)]:
@@ -254,7 +257,10 @@ def window_factory(parent=None, filters=None):
 			window.addAction(action)
 
 	window.show()
-	app.set_context()
+	if cnf.USE_APP:
+		app.set_context()
+	else:
+		window.load()
 	if not parent:
 		qapp.exec_()
 	return app, window
