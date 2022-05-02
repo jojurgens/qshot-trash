@@ -70,6 +70,15 @@ def taskMenu_seqFileFolderCommands(parent):
 					   icon = qicons.logos.usd)
 		parent.addSeparator()
 
+	if step in ('anim2d', 'vfx', 'render', 'comp'):
+		from qshot.projectpaths import projectpaths
+		pth = projectpaths.get_stupid_outputdir_hack_2022(entity, step)
+		qth.makeAction(parent,
+					   'Create/Open Output Folder',
+					   lambda *x: Path(pth).mkdir().startfile(),
+					   icon = qicons.filetypes.folder)
+		return
+
 	if step not in ('previz', 'layout', 'block', 'anim'):
 		return
 
@@ -84,9 +93,7 @@ def taskMenu_seqFileFolderCommands(parent):
 		folder_exist = animfile.parent.exists()
 
 	qth.makeAction(parent,
-	               'Open Anim Folder',# % step.capitalize(),
-				   #lambda *x: parent.signal_command.emit('open_dir_2018',
-	               #                                      {'selected_task_step': step}),
+	               'Open Anim Folder',
 	               lambda *x: animfile.parent.startfile(),
 	               icon = qicons.filetypes.folder,
 				   tooltip = animfile.parent,
