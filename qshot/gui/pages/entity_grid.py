@@ -7,6 +7,8 @@ import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 from qshot import loggers
 from qshot import qgrid
+import qshot.apps.qclock.config as qclockconf
+
 
 from . import get_page_module
 from . import entity_grid_load
@@ -43,7 +45,7 @@ class PageGrid(qgrid.Controller):
 		classes = classes_or_modules or {}
 
 		assert (isinstance(APPX, qshot.core.application.Application)
-		        or any([x in str(APPX) for x in ('PublishApp', 'QcutApp', 'QshotApp')]))
+		        or any([x in str(APPX) for x in ('PublishApp', 'QcutApp', 'QshotApp', 'QClockApp')]))
 
 		# The methods in GridInject really belong to the main PageGrid class, but we
 		# keep them in a separate class for the time being

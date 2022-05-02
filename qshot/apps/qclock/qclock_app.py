@@ -52,9 +52,20 @@ HIDE_QSHOT_TASKS = False #'dev' in __file__ # testing something
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
-APP_REFACTOR = 'dev' in __file__
 
-class QClockApp(object):
+if cnf.STANDALONE_APP:
+	_app_baseclass = object
+	_api_baseclass = object
+	class _AppConfigHAck(qshot.sdict):
+		pass
+else:
+	from qshot.core import application2
+	_app_baseclass = application2.Application2
+	_api_baseclass = application2.Api2
+
+
+
+class QClockApp(_app_baseclass):
 	_name = 'QClock'
 	_version = 1.2
 
@@ -70,6 +81,14 @@ class QClockApp(object):
 		self.activities = None
 		self.tasks = None
 		self.api = Api(self)
+
+		if cnf.STANDALONE_APP:
+			self.app_id = self._id
+			self.preferences2018 = None
+			self.global_config = _AppConfigHAck(app_id=self._id,
+												preferences2018 = None,
+												savedQsettings = {'qgrid': {}})
+
 
 	def set_context(self, date=None, user=None, tasks=None, activities=None):
 		self.date = date or self.date
@@ -141,7 +160,30 @@ class QClockApp(object):
 		elif success_callback:
 			success_callback(unicode(result.report()))
 
-class Api(application2.Api2):
+	def register_widget(self, *args, **kwargs):
+		# compatibility hack
+		pass
+
+
+class Api(_api_baseclass):
+	if cnf.STANDALONE_APP:
+		def __init__(self, app):
+			self.app = app
+
+		def find(self, *args, **kwargs):
+			return qshot.api._gui_find(*args, **kwargs)
+
+		def find_one(self, *args, **kwargs):
+			return qshot.api._gui_find_one(*args, **kwargs)
+
+		def set_column_value(self, entity_type, ids, column, value, return_type):
+			#self._log.debug('app set %s.%s value' % (entity_type, column))
+			args = locals().copy(); del args['self'], args['return_type']
+			from qshot.api import db
+			result = db.set_column_value(**args)
+			#self.app.gui.data_changed(what='set_column_value', **args)
+			return result
+
 	def sync_tasks(self, context):
 		from . import sync_hours
 		syncer = sync_hours.ShitShakerSync(context.user['id'], context.date)
