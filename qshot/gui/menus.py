@@ -863,7 +863,9 @@ class CopyMenu(QtGui.QMenu):
 		makeAction(self, 'Copy Names to Python List',
 		           lambda *x: self.copyPythonList('code'))
 		makeAction(self, 'Copy Ids to Python List',
-		           lambda *x: self.copyPythonList('id'))
+		           lambda *x: self.copyPythonList('id_list'))
+		makeAction(self, 'Copy Ids as Text',
+		           lambda *x: self.copyPythonList('id_str'))
 		makeAction(self, 'Copy Data to Python Dict', self.copyPythonDict)
 		self.addSeparator()
 
@@ -926,9 +928,14 @@ class CopyMenu(QtGui.QMenu):
 		self._log.debug(statement[:100])
 
 	def copyPythonList(self, key):
-		values = [x[key] for x in self.getData()]
+		if key in ('id_list', 'id_str'):
+			values = [x['id'] for x in self.getData()]
+		else:
+			values = [x[key] for x in self.getData()]
 		if all([isinstance(x, long) for x in values]):
 			values = map(int, values)
+		if key=='id_str':
+			values = ' '.join(map(str, values))
 		self.setClipBoard(str(values))
 		self._log.debug(str(values)[:100])
 
@@ -1211,6 +1218,12 @@ class ExportMenuController(QtCore.QObject):
 			    'icon':     qicons.apps.deadline,
 			    'tooltip':  ('Submit cache jobs for selected shots to Deadline')},
 
+			c.SUBMIT_CACHE_BETA: {
+			    'label':    'Submit Cache Beta',
+			    'callback': self.submitCacheBeta,
+			    'icon':     qicons.apps.deadline,
+			    'tooltip':  ('Submit cache jobs for selected shots to Deadline')},
+
 		    c.EXPORT_CSV: {
 			    'label':    'Export to Excel/CSV (Ctrl+E)',
 			    'callback': lambda: self.exportExcel2019(),
@@ -1243,6 +1256,10 @@ class ExportMenuController(QtCore.QObject):
 	def submitCache(self):
 		self._log.debug('')
 		self.signal_command.emit(c.SUBMIT_CACHE, {})#{'headers': headers, 'data': data})
+
+	def submitCacheBeta(self):
+		self._log.debug('')
+		self.signal_command.emit(c.SUBMIT_CACHE_BETA, {})#{'headers': headers, 'data': data})
 
 	def exportAnnotatedThumbnails(self):
 		self._log.debug('')
@@ -1281,6 +1298,7 @@ class ExportMenu(QtGui.QMenu):
 			makeAction(self, **actions[c.EXPORT_EDL])
 			self.addSeparator()
 			makeAction(self, **actions[c.SUBMIT_CACHE])
+			makeAction(self, **actions[c.SUBMIT_CACHE_BETA])
 
 		if entity_type in ('Shot', 'Version'):
 			makeAction(self, **actions[c.EXPORT_EDITORIAL_MOV])

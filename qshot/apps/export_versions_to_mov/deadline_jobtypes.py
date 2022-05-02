@@ -12,7 +12,7 @@ _JOB_DEFAULTS =  {
 		'Plugin': 'RVIO',
 		'Pool':  'windows',
 		'Group': 'rvio',
-		'UserName': os.getenv('USERNAME', os.getenv('USER')),
+		#'UserName': os.getenv('USERNAME', os.getenv('USER')),
 		'MachineName': socket.gethostname(),
 		'OverrideJobFailureDetection':  True,
 		'FailureDetectionJobErrors':    10, #  number of errors it takes to trigger a job failure
@@ -47,6 +47,7 @@ def submit_rvio_job(jobname, source, dest, start, end, batchname='',
 		'OutputFilename1': source.name,
 		'BatchName': batchname,
 		'Priority':   80,
+		'LimitGroups': 'rvio',
 	})
 
 	plugindata = {
@@ -191,7 +192,7 @@ def submit_qshot_job(jobname, batchname, source, dest, rvio_job, audio, version_
 	jobdata = _JOB_DEFAULTS.copy()
 	jobdata.update({
 		'Name':    jobname,
-		'Plugin': 'Python',
+		'Plugin': 'Qshot',
 		'Group': '',
 		'Priority':   95,
 		'BatchName': batchname,
@@ -199,7 +200,7 @@ def submit_qshot_job(jobname, batchname, source, dest, rvio_job, audio, version_
 		'EnvironmentKeyValue0': r'PYTHONPATH=S:\pipeline\qscripts\qshot'
 	})
 	plugindata = {
-		'ScriptFile': r'S:\pipeline\qscripts\qshot\qshot-dev\qshot\apps\export_versions_to_mov\cmd_update_qshot2.py',
+		'ScriptFile': r'S:\pipeline\qscripts\qshot\qshot-3.7.0\qshot\apps\export_versions_to_mov\cmd_update_qshot2.py',
 		'Arguments': qshot_args,
 		'Version': 2.7,
 		'custom.NisseDildo': 666,

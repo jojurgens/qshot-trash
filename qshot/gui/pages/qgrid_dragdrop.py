@@ -336,7 +336,7 @@ def _setupVersionDragFiles(entity_type, what, entities):
 					files.append(parent.str).a
 
 		elif what.startswith('thumbnail'):
-			if 'thumbnail' not in version:
+			if 'thumbnail' not in version or version['thumbnail']=='not_extracted':
 				try:
 					version['thumbnail'] = qshot.thumbnail.extract_thumbnail(version)
 				except:

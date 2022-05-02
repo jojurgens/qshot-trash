@@ -1,20 +1,21 @@
 import os, sys, imp, time
 import json
+
+if __name__=='__main__':
+	# Add this version of Qshot to top of sys.path when running this file directly
+	x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot':
+		x = os.path.dirname(x)
+	startup = imp.load_module('startup', *imp.find_module('startup', [x]))
+	startup.startup()
+	
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
-
+	
 # Stupid hack to force using 'qshot' as username when this runs from Deadline
 if os.getenv('ID'):
 	os.environ['USERNAME'] = 'qshot'
-
-
-##LOG = logging.getLogger('qshot.apps.scan_versions')
-##
-##if not LOG.handlers:
-##	handler = logging.StreamHandler()
-##	handler.setFormatter(logging.Formatter('SCAN_VERSION: %(message)s  # %(filename)s, line %(lineno)s'))
-##	LOG.addHandler(handler)
-
+	
 print(u'\n\n.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:.\n')
 print('python %s' % ' '.join(sys.argv).replace('/', '\\'))
 print(u'.................................................................................................................................')

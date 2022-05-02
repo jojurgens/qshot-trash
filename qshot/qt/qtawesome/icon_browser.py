@@ -67,6 +67,21 @@ class IconBrowser(QtWidgets.QMainWindow):
         lyt.addWidget(self._comboBox)
         lyt.addWidget(self._lineEdit)
 
+        self._scale = QtWidgets.QSlider()
+        self._scale.setOrientation(QtCore.Qt.Horizontal)
+        self._scale.setMinimum(5)
+        self._scale.setMaximum(30)
+        self._scale.setInvertedAppearance(True)
+        self._scale.setValue(VIEW_COLUMNS)
+        def setScale(value):
+            global VIEW_COLUMNS
+            VIEW_COLUMNS = value
+            self._proxyModel.layoutChanged.emit()
+            QtWidgets.QApplication.processEvents()
+            self._listView.resizeEvent(-1)
+        self._scale.valueChanged.connect(setScale)
+        lyt.addWidget(self._scale)
+
         searchBarFrame = QtWidgets.QFrame(self)
         searchBarFrame.setLayout(lyt)
 
@@ -170,7 +185,8 @@ class IconListView(QtWidgets.QListView):
         self.setGridSize(QtCore.QSize(tileWidth, tileWidth))
         self.setIconSize(QtCore.QSize(iconWidth, iconWidth))
 
-        return super(IconListView, self).resizeEvent(event)
+        if event!=-1:
+            return super(IconListView, self).resizeEvent(event)
 
 
 class IconModel(QtCore.QStringListModel):
@@ -195,6 +211,9 @@ class IconModel(QtCore.QStringListModel):
         -------
         Any
         """
+        #if role == QtCore.Qt.DisplayRole:
+        #    name = super(IconModel, self).data(index, QtCore.Qt.DisplayRole)
+        #    return name.split('.')[-1]
         if role == QtCore.Qt.DecorationRole:
             iconString = self.data(index, role=QtCore.Qt.DisplayRole)
             return qtawesome.icon(iconString, color=self._iconColor)

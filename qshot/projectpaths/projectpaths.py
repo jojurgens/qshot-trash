@@ -590,7 +590,13 @@ class Output(_properties_mixin.Output_PropertiesMixin):
 			return self.projectdir + '/footage'
 
 
-
+def get_stupid_outputdir_hack_2022(entity, step, layer='main'):
+	pth = ('{projectdir}/feature/output/{step}/{seq}/shots/{shot}'
+		   .format(projectdir=entity['project']['path_root'],
+				   step = step,
+				   seq = entity['seqname'],
+				   shot = entity['code']))
+	return pth
 
 ##if __name__=='__main__':
 ##	ppaths = ProjectPaths('odd', 'q001.0', 'q001.0_s001.0', step='layout')
