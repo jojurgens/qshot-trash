@@ -1,6 +1,11 @@
-import os
+import os, sys
 os.environ['QSHOT_SQLITE'] = 'True'
 
+_PY3 = sys.version_info.major==3
+if _PY3:
+	def MAP(typ, values):
+		return list(map(typ, values))
+	
 import unittest
 import doctest
 
@@ -37,7 +42,7 @@ class Test_Functions(unittest.TestCase):
 		assert imq.padding(entr('a0001','a0010','a0100'), '%') == '%04d'
 
 	def test_extract_frameranges(self):
-		##frames = map(FakeFastWalkHack,
+		##frames = MAP(FakeFastWalkHack,
 		##             ['/movie/frame.%04d.exr'%i for i in (1,2,3,6,7,10,11,12)])
 		frames = ['/movie/frame.%04d.exr'%i for i in (1,2,3,6,7,10,11,12)]
 		frameranges = imq.extract_frameranges(frames)
@@ -84,7 +89,7 @@ class Test_Functions(unittest.TestCase):
 		files.extend(['a/bar.%02d.png'%i for i in range(100)])
 
 		tempdir, files = tempfiles(files)
-		files = map(Path, files)
+		files = MAP(Path, files)
 
 		imseqs = imq.extract_sequences(files)
 		tempdir.rmtree()
@@ -104,7 +109,7 @@ class Test_Functions(unittest.TestCase):
 ##	def test_extract_sequence__duplicate_entries(self):
 ##		files = ['a/x.%02d.exr'%i for i in range(100)]
 ##		files += files
-##		files = map(Path, files)
+##		files = MAP(Path, files)
 ##		x = assert_raises(RuntimeError, imq.extract_sequences, files,
 ##		                  error_message="Duplicate entries in 'files'",
 ##						  _remove_imagemagick_trash_hack=False)
@@ -139,9 +144,9 @@ class Test_FileSequence(unittest.TestCase):
 
 		assert len(imseq.files) == 94
 		for what, expect in {
-			'existing_ranges': [range(0,10), range(15,22), range(23,100)],
+			'existing_ranges': [list(range(0,10)), list(range(15,22)), list(range(23,100))],
 			'existing_ranges_str': '0-9, 15-21, 23-99',
-			'existing': range(0,10) + range(15,22) + range(23,100),
+			'existing': list(range(0,10)) + list(range(15,22)) + list(range(23,100)),
 			'missing_ranges': [[10, 11, 12, 13, 14], [22]],
 			'missing_ranges_str': '10-14, 22',
 			'missing': [10, 11, 12, 13, 14, 22],

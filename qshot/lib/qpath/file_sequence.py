@@ -1,17 +1,26 @@
 from __future__ import print_function, absolute_import
-import os
+import os, sys
+import logging
+
+_PY3 = sys.version_info.major==3
+if _PY3:
+	#basestring = str
+	unicode = str
+	long = int
+	def MAP(typ, values):
+		return list(map(typ, values))
+	## todo: ntpath.splitunc
+
 
 from . import Path
 from . import pathstr
 from . import FILETYPES_IMAGE
 
-from qshot import loggers
-import qshot.lib.helpers as h
 from qshot.lib.helpers import group_ranges, range_str
 import qshot.lib.timedate as timedate
 
 MINIMUM_LENGTH = 12
-LOG = loggers.getLogger(__name__)
+LOG = logging.getLogger(__name__)
 
 class FileSequence(object):
 	'''::
@@ -105,11 +114,11 @@ class FileSequence(object):
 		# wait til after hakke
 		base, num, ext = pathstr.splitnum(first_file, '%')
 		path_full = ''.join([base, num, ext])
-
-		import qshot.projectpaths.resolve_path as resolve_path
-		self.path_root, self.path_base = resolve_path.split_project(path_full)
-		self.path_full = resolve_path._normpath(path_full)
-		LOG.nag('Inited %s' % repr(self))
+		if not _PY3:
+			import qshot.projectpaths.resolve_path as resolve_path
+			self.path_root, self.path_base = resolve_path.split_project(path_full)
+			self.path_full = resolve_path._normpath(path_full)
+			#LOG.nag('Inited %s' % repr(self))
 
 	def __repr__(self):
 		try:
@@ -168,9 +177,9 @@ def padding(files, format=None, errors='strict'):
 	   '%03d'
 	'''
 	if hasattr(files[0], 'path'):
-		files = map(pathstr.splitnum, [f.path for f in files])
+		files = MAP(pathstr.splitnum, [f.path for f in files])
 	else:
-		files = map(pathstr.splitnum, files)
+		files = MAP(pathstr.splitnum, files)
 	lengths = [len(f[1]) for f in files]
 	lengths = set(lengths)
 	if len(lengths)>1:
@@ -277,7 +286,7 @@ def extract_sequences(files,
 
 	``files`` argument can be a list of files, or the output from ``scandir.walk``
 	'''
-	LOG.nag('Extracting file sequences from list of %i files' % len(files))
+	#LOG.nag('Extracting file sequences from list of %i files' % len(files))
 
 	# Hack: Remove '+4+300' files created by ImageMagick
 	_remove_imagemagick_trash(files)

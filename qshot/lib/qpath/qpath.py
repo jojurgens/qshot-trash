@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-from __future__ import print_function,  division # NOT absolute_import because Maya/Houdini
+from __future__ import print_function,  division, absolute_import
 
 __all__ = ['FILELIST', '_FileOperations', 'Path', 'PathMissing', 'PathStr',
            '_ReadWrite', '_Stat', 'TimeFloat', '_WalkList',
@@ -18,16 +18,25 @@ import posixpath
 import ntpath
 from warnings import warn
 
-try:
-	from . import pathstr as _pathstr
-except:
-	# Avoid bizarre Maya/Houdini import error
-	import pathstr as _pathstr
+from . import pathstr as _pathstr
+
+_PY3 = sys.version_info.major==3
+if _PY3:
+	basestring = str
+	unicode = str
+	long = int
+	def MAP(typ, values):
+		return list(map(typ, values))
+	# todo: ntpath.splitunc
+else:
+	MAP = map
 
 if os.name=='nt':
 	from . import windows as _windows
-
-_base = unicode # linux?
+if sys.version_info.major==2:
+	_base = unicode # linux?
+else:
+	_base = str
 
 FILELIST = list
 _getcwd = os.getcwd
@@ -266,7 +275,7 @@ class PathStr(_base):
 			self.__dict__.update(kwargs)
 
 		# We need this for compatibility with scandir.DirEntry:
-		if not hasattr(self, 'path'):
+		if 'path' not in self.__dict__:
 			self.path = unicode(self)
 
 	def __repr__(self):
@@ -282,7 +291,7 @@ class PathStr(_base):
 			s = os.path.splitdrive(s)[1]
 			return s != '' and s[:1] in '/\\'
 
-		p = map(_base, p)
+		p = MAP(_base, p)
 
 		#Auto-add : in drive letter paths. Too much magic, maybe...
 		if class_.options.equal_ignore_case:
@@ -763,7 +772,7 @@ class PathStr(_base):
 		elif str(self)=='.':
 			return ('', '.')
 		elif self.startswith(sep+sep):
-			root, rest = ntpath.splitunc(self)
+			root, rest = ntpath.splitunc(self) # py3 fail
 		elif self[0].isalpha() and self[1]==':':
 			root, rest = self[:2], self[2:]
 		else:
@@ -931,9 +940,7 @@ class PathStr(_base):
 	# The rest of this class is mainly from Orendorff
 
 	def __getattr__(self, key, value=None):
-		##if key=='realpath':
-		##	return self.__class__(os_path.realpath(self), self._backslash)
-
+		# This doesnt work with hasattr, at least not on py3
 		# Lets just be nice and allow usage of some standard os_path functions.
 		if key=='dirname':
 			return self.parent
@@ -1159,13 +1166,14 @@ class PathStr(_base):
 	but then we'll loose most of the Git Blame history"""
 
 	# --- Modifying operations on files
-
+	"""
 	def touch(self):
 		'''Set the access/modified times of this file to the current time.'''
 		fd = os.open(self, os.O_WRONLY | os.O_CREAT, 0666) # py3 incmpatible
 		os.close(fd)
 		os.utime(self, None)
 		return self #jj
+	"""
 
 	#def remove(self): ?
 	#	os.remove(self)
@@ -1876,8 +1884,10 @@ class _ReadWrite(object):
 			raise Exception("'%s' is a directory. Cannot write." % self)
 		if not os.path.exists(self):
 			self.mkfile()
-		return file(self, mode)
-
+		if _PY3:
+			return open(self, mode)
+		else:
+			return file(self, mode)
 
 	def _bytes(self):
 		""" Open this file, read all bytes, return them as a string. """
@@ -2644,7 +2654,7 @@ class Path(PathStr, _FileOperations, _ReadWrite, _WalkList, _Stat):
 	def ___util(self):
 		'''Just a helper for easier IDE navigation, sorry/'''
 		pass
-
+	"""
 	def set_time(self, offset=0, now=True,
 	              cr=False, md=True, ac=False,
 	              d=False, h=False, m=False, s=False):
@@ -2708,6 +2718,16 @@ class Path(PathStr, _FileOperations, _ReadWrite, _WalkList, _Stat):
 
 		wf.SetFileTime(x, C, A, M)
 		return self.created(), self.modified(), self.accessed()
+	"""
+	def set_time(self, arg):
+		import datetime, time
+		if isinstance(arg, basestring):
+			target_date = Path(arg).modified().datetime
+		elif isinstance(arg, datetime.datetime):
+			target_date = arg
+		mod_time = time.mktime(target_date.timetuple())
+		os.utime(self, (mod_time, mod_time))
+		return self
 
 	#@classmethod # cannot use w contextmanager
 	def tempfile(class_, prefix='python_temp_', suffix='.temp', delete=False):
@@ -2725,8 +2745,16 @@ class Path(PathStr, _FileOperations, _ReadWrite, _WalkList, _Stat):
 		  assert tmp.exists() is False
 		'''
 		import tempfile
-		tmp = tempfile.NamedTemporaryFile(mode='w+b', bufsize=-1,
-		                              suffix=suffix, prefix=prefix, delete=delete)
+		args = {
+		'mode': 'w+b',
+		    #bufsize=-1,
+		    'suffix': suffix,
+		    'prefix': prefix,
+		    'delete': delete
+		}
+		if not _PY3:
+			args['bufsize'] = -1
+		tmp = tempfile.NamedTemporaryFile(**args)
 
 		# don't leave the file open; we may want to move it around and shit.
 		# 2021: Now, why would we want to do that with a tempfile.

@@ -46,38 +46,38 @@ def hardlink(this, other):
 ##
 ##symlink(r"E:\_sync\N\x", "E:\_sync\N\y")
 
-def test_samefile():
-	# Tim Golden:
-	# This bit of the example will only work on Win2k+; it
-	#  was the only way I could reasonably produce two different
-	#  files which were the same file, without knowing anything
-	#  about your drives, network etc.
-	#
-	filename1 = sys.executable
-	filename2 = tempfile.mktemp(".exe")
-	win32file.CreateHardLink(filename2, filename1, None)
-	print(filename1 +' '+ filename2 +'\n' + samefile(filename1, filename2))
-
-	filename1 = r"N:\knutsen2\output\comp\q008.0\shots\q008.0_s003.0\v001\q008.0_s003.0_comp_v001.03001.jpg"
-	filename2 = r"E:\_sync\N\knutsen2\output\comp\q008.0\shots\q008.0_s003.0\v001\q008.0_s003.0_comp_v001.03001.jpg"
-	print(filename1+' '+filename2 + '\n' + samefile(filename1, filename2))
-
-	#filename2 = r"\\joju\N\knutsen2\output\comp\q008.0\shots\q008.0_s003.0\v001\q008.0_s003.0_comp_v001.03001.jpg"
-	filename2 = r"\\qfile02\knutsen2\output\comp\q008.0\shots\q008.0_s003.0\v001\q008.0_s003.0_comp_v001.03001.jpg"
-	print(filename1+' '+filename2 + '\n' + samefile(filename1, filename2))
-
-def test_hardlink():
-	source = tempfile.NamedTemporaryFile(prefix='qpath-test-', mode='w', delete=False)
-	source.write('hellasasdasdos')
-	source.close()
-	hardlink(source.name, source.name+'-LINK')
-
-	try:
-		hardlink(source.name, source.name+'-LINK')
-		raise Exception('This should have raised OSError')
-	except OSError:
-		pass
-
-if __name__=='__main__':
-	test_samefile()
-	test_hardlink()
+##def test_samefile():
+##	# Tim Golden:
+##	# This bit of the example will only work on Win2k+; it
+##	#  was the only way I could reasonably produce two different
+##	#  files which were the same file, without knowing anything
+##	#  about your drives, network etc.
+##	#
+##	filename1 = sys.executable
+##	filename2 = tempfile.mktemp(".exe")
+##	win32file.CreateHardLink(filename2, filename1, None)
+##	print(filename1 +' '+ filename2 +'\n' + samefile(filename1, filename2))
+##
+##	filename1 = r"N:\knutsen2\output\comp\q008.0\shots\q008.0_s003.0\v001\q008.0_s003.0_comp_v001.03001.jpg"
+##	filename2 = r"E:\_sync\N\knutsen2\output\comp\q008.0\shots\q008.0_s003.0\v001\q008.0_s003.0_comp_v001.03001.jpg"
+##	print(filename1+' '+filename2 + '\n' + samefile(filename1, filename2))
+##
+##	#filename2 = r"\\joju\N\knutsen2\output\comp\q008.0\shots\q008.0_s003.0\v001\q008.0_s003.0_comp_v001.03001.jpg"
+##	filename2 = r"\\qfile02\knutsen2\output\comp\q008.0\shots\q008.0_s003.0\v001\q008.0_s003.0_comp_v001.03001.jpg"
+##	print(filename1+' '+filename2 + '\n' + samefile(filename1, filename2))
+##
+##def test_hardlink():
+##	source = tempfile.NamedTemporaryFile(prefix='qpath-test-', mode='w', delete=False)
+##	source.write('hellasasdasdos')
+##	source.close()
+##	hardlink(source.name, source.name+'-LINK')
+##
+##	try:
+##		hardlink(source.name, source.name+'-LINK')
+##		raise Exception('This should have raised OSError')
+##	except OSError:
+##		pass
+##
+##if __name__=='__main__':
+##	test_samefile()
+##	test_hardlink()

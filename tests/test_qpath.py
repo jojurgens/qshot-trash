@@ -5,33 +5,20 @@ import os
 #os.environ['RUNNING_UNITTEST'] = 'True'
 
 import unittest
-import doctest
+from fnmatch import fnmatch
 import os, sys
 from random import randint
 
+_PY3 = sys.version_info.major==3
+if _PY3:
+	basestring = str
+	unicode = str
 sys.path.append('../')
-from qshot.lib.helpers import raises, run_test, assert_raises
+from qshot.lib.helpers import assert_raises
 from qshot.lib.qpath import Path, PathStr, path2str
 
 testfiles = Path.gettempdir()
 
-
-##def assert_raises(exception, func, *args, **kw):
-##	"""This is supposed to exist in nose.tools as assert_raises(), but it
-##	doesn't.
-##	"""
-##	try:
-##		func(*args, **kw)
-##	except exception:
-##		return True
-##	except Exception, e:
-##		tup = exception.__name__, e.__class__.__name__, e
-##		raise AssertionError("expected %s, caught %s: %s" % tup)
-##	else:
-##		raise AssertionError("function didn't raise %s" % exception.__name__)
-
-##class test_BackSlash(unittest.TestCase):
-##	def test_constructor(self):
 
 class test_PathStr(unittest.TestCase):
 
@@ -322,8 +309,10 @@ class test_PathStr(unittest.TestCase):
 		if os.name == 'nt':
 			assert pw.splitall() == [u'S:/', u'scripts', u'jjScripts_beta', u'qbrain', u'suppa.txt']
 			## FUCK THIS assert pw.splitunc() == (u'', u'S:/scripts/jjScripts_beta/qbrain/suppa.txt')
-			Path(u'//qfile02/pipeline/qscripts/qscripts_current/resources/unittest').splitunc() \
-		            == (u'', u'//qfile02/pipeline/qscripts/qscripts_current/resources/unittest')
+			if not _PY3:
+				pth = u'//qfile02/pipeline/qscripts/qscripts_current/resources/unittest'
+				expect = (u'', u'//qfile02/pipeline/qscripts/qscripts_current/resources/unittest')
+				Path(pth).splitunc() == expect
 		else:
 			# todo: how to handle winm path splitting on line, etc
 			assert pw.splitall() == ['', 'S:', 'scripts', 'jjScripts_beta', 'qbrain', 'suppa.txt']
@@ -340,15 +329,17 @@ class test_PathStr(unittest.TestCase):
 		       == ('c:', '/foo/bar')
 		assert p.parent.parent == 'c:'
 
-		p2 = Path('//server/shared_folder/foo')
+		if not _PY3:
+			p2 = Path('//server/shared_folder/foo')
 
-		assert os.path.splitdrive(p2) \
-		       == p2.splitunc() \
-		       == os.path.splitdrive(p2) \
-		       == (u'//server/shared_folder', u'/foo')
+			assert os.path.splitdrive(p2) \
+				   == p2.splitunc() \
+				   == os.path.splitdrive(p2) \
+				   == (u'//server/shared_folder', u'/foo')
 
 		assert Path('c:/foo').splitroot()  == ('c:', '/foo')
-		assert Path('//server/shared_folder/foo').splitroot()  == ('//server/shared_folder', '/foo')
+		if not _PY3:
+			assert Path('//server/shared_folder/foo').splitroot()  == ('//server/shared_folder', '/foo')
 		assert Path('').splitroot()  == ('', '')
 		assert Path('.').splitroot()  == ('', '.')
 		assert Path('/foo/bar').splitroot() == ('', '/foo/bar')
@@ -369,7 +360,7 @@ class test_PathStr(unittest.TestCase):
 		assert Path('x:/','y','z') == 'x:/y/z'
 		assert Path('x:\\','y','z') == 'x:/y/z'
 
- 		assert Path('x:\\y','z') == 'x:/y/z'
+		assert Path('x:\\y','z') == 'x:/y/z'
 		assert Path('x:\\y','z') == 'x:/y/z'
 
 		assert Path('x:/y/z').bslash == r'x:\y\z'
@@ -377,7 +368,6 @@ class test_PathStr(unittest.TestCase):
 		assert Path(r'x:\y\z').fslash == r'x:/y/z'
 		assert Path(r'x:\y\z', backslash=Path.bs_force) == r'x:\y\z'
 		assert Path(r'x:\y\z', backslash=Path.bs_force).fslash == r'x:/y/z'
-		apply
 
 	def test_equal(self):
 		first, second = 'C:/a/b/c', 'C:/a/b//c'
@@ -512,7 +502,6 @@ class test_CreateDelete_FilesFolders(unittest.TestCase):
 			f.rmdir()
 
 	def test_mkfile(self):
-		from qshot.lib.helpers import assert_raises
 		os_error = WindowsError if os.name=='nt' else OSError
 
 		tempdir = Path.gettempdir()
@@ -533,14 +522,14 @@ class test_CreateDelete_FilesFolders(unittest.TestCase):
 
 		f.remove()
 		f.parent.rmdir()
-
-	def test_tempfile(self):
-		with Path().tempfile(delete=True) as tmp:
-			tmp.write('abc')
-			txt = tmp.read()
-			assert Path(tmp.name).exists()
-			#assert txt == 'abc'
-		assert Path(tmp.name).exists() is False
+	if not _PY3:
+		def test_tempfile(self):
+			with Path().tempfile(delete=True) as tmp:
+				tmp.write('abc')
+				txt = tmp.read()
+				assert Path(tmp.name).exists()
+				#assert txt == 'abc'
+			assert Path(tmp.name).exists() is False
 
 		tmp = Path().tempfile()
 		tmp.write('abc')
@@ -583,22 +572,23 @@ class test_CreateDelete_FilesFolders(unittest.TestCase):
 
 class test_Path(unittest.TestCase):
 
-	def test_cpickle_readwrite(self):
-		dct = {'a':randint(0, 9999),'b':randint(0, 9999),'c':randint(0, 9999)}
-		pcl = Path(testfiles, 'pickle.pcl').write(dct, pickle=True)
-		reread = pcl.read(pickle=True)
-		assert reread == dct
-		readWrong = pcl.read(pickle=False)
-		assert isinstance(readWrong, unicode)
-
-	def test_cpickle(self):
-		path = Path('hello, banana')
-		path.abcdefg = 123456
-		with Path().tempfile().write(path, pickle=True) as pcl:
-			reread  = pcl.read(pickle=True)
-			pass
-		assert reread == 'hello, banana'
-		assert reread.abcdefg == 123456
+	if not _PY3:
+		def test_cpickle_readwrite(self):
+			dct = {'a':randint(0, 9999),'b':randint(0, 9999),'c':randint(0, 9999)}
+			pcl = Path(testfiles, 'pickle.pcl').write(dct, pickle=True)
+			reread = pcl.read(pickle=True)
+			assert reread == dct
+			readWrong = pcl.read(pickle=False)
+			assert isinstance(readWrong, unicode)
+			
+		def test_cpickle(self):
+			path = Path('hello, banana')
+			path.abcdefg = 123456
+			with Path().tempfile().write(path, pickle=True) as pcl:
+				reread  = pcl.read(pickle=True)
+				pass
+			assert reread == 'hello, banana'
+			assert reread.abcdefg == 123456
 
 	def __test_zip_files(self):
 		#print 'test_zip_files disabled'
@@ -609,22 +599,22 @@ class test_Path(unittest.TestCase):
 		#zipfile.ZipInfo(zipf)
 		[f.remove() for f in files]
 		zipf.remove()
-
-	def test_age(self):
-		print('test_age disabled')
-		global TEST_FILES
-		#return
-		if not os.name == 'nt':
-			return False
-		tmp_1 = Path().tempfile()
-		import time
-		#time.sleep(1)
-		tmp_2 = Path().tempfile()
-		tmp_1.set_time(-120)  # BUGGY!!!
-		created1 = tmp_1.created().datetime
-		created2 = tmp_2.created().datetime
-		modified1 = tmp_1.modified().datetime
-		modified2 = tmp_2.modified().datetime
+	if not _PY3:
+		def test_age(self):
+			print('test_age disabled')
+			global TEST_FILES
+			#return
+			if not os.name == 'nt':
+				return False
+			tmp_1 = Path().tempfile()
+			import time
+			#time.sleep(1)
+			tmp_2 = Path().tempfile()
+			tmp_1.set_time(-120)  # BUGGY!!!
+			created1 = tmp_1.created().datetime
+			created2 = tmp_2.created().datetime
+			modified1 = tmp_1.modified().datetime
+			modified2 = tmp_2.modified().datetime
 
 		assert tmp_1.older(tmp_2) is True
 		assert tmp_2.older(tmp_1) is False
@@ -702,10 +692,10 @@ class test_Path(unittest.TestCase):
 		textfile = Path().tempfile().write(u'ěščřžýáíéæøå')
 		text = textfile.read()
 		assert u'ěščřžýáíéæøå' in text
-
-		text_noencoding = textfile.read(encoding=None)
-		assert u'ěščřžýáíéæøå' in unicode(text_noencoding, 'utf8')
-		assert isinstance(text_noencoding, str)
+		if not _PY3:
+			text_noencoding = textfile.read(encoding=None)
+			assert u'ěščřžýáíéæøå' in unicode(text_noencoding, 'utf8')
+			assert isinstance(text_noencoding, str)
 
 ##	def test_created(self):
 ##		f = Path().tempfile()
@@ -787,38 +777,38 @@ class test_WalkList(unittest.TestCase):
 		assert Path().listdir(['*a*jpg','b*jpg'], fast=True)  == [u'/a.jpg', u'/b.jpg']
 		assert Path().listdir(['*a*jpg','b*jpg', '*a*exr','b*exr'], fast=True) ==[u'/a.exr', u'/a.jpg', u'/b.exr', u'/b.jpg']
 
-
-class test_PathFunctions(unittest.TestCase):
-	def test_path2str(self):
-		data = [Path(u'a'), [Path(u'b'), {'x': {'y': [Path(u'foo'), (Path(u'bar'), 123)]}}]]
-		path2str(data)
-		assert data == [u'a', [u'b', {'x': {'y': [u'foo', (u'bar', 123)]}}]]
-
-		x = [Path(u'a'),
-		     's',
-		     {'tuples': (1, 2, Path('t1'), (Path('t2'), Path('t3')))},
-		     [Path(u'a'), 's', [Path(u'k'), 'b']],
-		     {'c': {Path(u'd'): Path(u'e'),
-		            'dct': {},
-		            'f': Path(u'g'),
-		            'h': [Path(u'i'), 'j', [Path(u'k'), 's', [Path(u'l'), 'm']]]},
-		      'n': {},
-		      Path(u'o'): Path(u'p'),
-		      'q': Path(u'r'),
-		      's': [Path(u't'), 'u', [Path(u'v'), 'x', [Path(u'y'), 'z']]]}]
-		path2str(x)
-		assert x == [u'a',
-		             's',
-		             {'tuples': (1, 2, u't1', (u't2', u't3'))},
-		             [u'a', 's', [u'k', 'b']],
-		             {'c': {u'd': u'e',
-		                    'dct': {},
-		                    'f': u'g',
-		                    'h': [u'i', 'j', [u'k', 's', [u'l', 'm']]]},
-		              'n': {},
-		              u'o': u'p',
-		              'q': u'r',
-		              's': [u't', 'u', [u'v', 'x', [u'y', 'z']]]}]
+if not _PY3:
+	class test_PathFunctions(unittest.TestCase):
+		def test_path2str(self):
+			data = [Path(u'a'), [Path(u'b'), {'x': {'y': [Path(u'foo'), (Path(u'bar'), 123)]}}]]
+			path2str(data)
+			assert data == [u'a', [u'b', {'x': {'y': [u'foo', (u'bar', 123)]}}]]
+	
+			x = [Path(u'a'),
+				 's',
+				 {'tuples': (1, 2, Path('t1'), (Path('t2'), Path('t3')))},
+				 [Path(u'a'), 's', [Path(u'k'), 'b']],
+				 {'c': {Path(u'd'): Path(u'e'),
+						'dct': {},
+						'f': Path(u'g'),
+						'h': [Path(u'i'), 'j', [Path(u'k'), 's', [Path(u'l'), 'm']]]},
+				  'n': {},
+				  Path(u'o'): Path(u'p'),
+				  'q': Path(u'r'),
+				  's': [Path(u't'), 'u', [Path(u'v'), 'x', [Path(u'y'), 'z']]]}]
+			path2str(x)
+			assert x == [u'a',
+						 's',
+						 {'tuples': (1, 2, u't1', (u't2', u't3'))},
+						 [u'a', 's', [u'k', 'b']],
+						 {'c': {u'd': u'e',
+								'dct': {},
+								'f': u'g',
+								'h': [u'i', 'j', [u'k', 's', [u'l', 'm']]]},
+						  'n': {},
+						  u'o': u'p',
+						  'q': u'r',
+						  's': [u't', 'u', [u'v', 'x', [u'y', 'z']]]}]
 
 def run_test(cls):
 	suite = unittest.TestLoader().loadTestsFromTestCase(cls)
@@ -840,7 +830,8 @@ def run(coverage=False):
 	run_test(test_CreateDelete_FilesFolders)
 	run_test(test_Path)
 	run_test(test_WalkList)
-	run_test(test_PathFunctions)
+	if not _PY3:
+		run_test(test_PathFunctions)
 
 	if coverage:
 		cov.stop()
