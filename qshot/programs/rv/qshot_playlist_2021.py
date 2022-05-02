@@ -18,6 +18,28 @@ if 0:
 	return OPTIONS, playback_shots
 
 
+def get_rid_of_stupid_aanerud_crap(shot, version):
+	if not qshot._LAST_UGLY_MOV_PLAYBACK_FIX:
+		return False
+	try:
+		metadata = eval(version['_metadata'])
+	except:
+		return False
+	if 'converted_mov' not in metadata:
+		return False
+	entry = {
+		'_entity': shot or version,
+		'_version':version,
+		'code':    version['code'],
+		'cut_in':  _FrameNumber(version['source_in'], 'version:converted_mov:source_in'),
+		'cut_out': _FrameNumber(version['source_out'], 'version:converted_mov:source_out'),
+		'source':  _SourcePath(metadata['new_path'], 'version:converted_mov:source_out'),
+		'audio':   _AudioPath(metadata['new_audio'], 'version:converted_mov-audio'),
+		'audio_offset_frames': _AudioOffset(0, 'version:converted_mov-audio_offset'),
+		'hello-2sd2': 'je02w-02j'
+	}
+	return entry
+
 def add_shot_2021(shot, version, options):
 	# I'm, relatively certain that add_shot_2021 is used when playling
 	# cache_anim and blasts, while the older add_shot is used or renders,

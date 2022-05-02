@@ -213,33 +213,40 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 
 		# todo: head/tail (from version)
 		if e['entity_type']=='Shot':
-			# I'm, relatively certain that add_shot_2021 is used when playling
-			# cache_anim and blasts, while the older add_shot is used or renders,
-			# comp etc
-			version = e['version_latest']
-			if version=='deferred_load':
-				continue
-			if version['step'] == 'cache_anim':
-				# Special hack for cache anim, since (almost) they all have handles
-				if (version['source_in'] == e['cut_in'] - 2
-				    and version['source_out'] == e['cut_out'] + 2):
-					version = version.copy()
-					version['head'] = version['tail'] = 2
-					version['source_in']  += 2
-					version['source_out'] -= 2
-					cut = fuck.add_shot_2021(e, version, OPTIONS)
-					if cut:
-						playback_shots.append(cut)
-						continue
+			if e['version_latest']['blast_version']==66:
+				idiotic_hack = fuck.get_rid_of_stupid_aanerud_crap(e, e['version_latest'])
+				if idiotic_hack:
+					playback_shots.append(idiotic_hack)
 			else:
-				FRAMERANGE_2021 = version.get('blast_version')==1
-				if FRAMERANGE_2021:
-					cut = fuck.add_shot_2021(e, version, OPTIONS)
-					if cut:
-						playback_shots.append(cut)
-						continue
+				# *****************************************************************
 
-			_add_shot(playback_shots, entities, e, OPTIONS)
+				# I'm, relatively certain that add_shot_2021 is used when playling
+				# cache_anim and blasts, while the older add_shot is used or renders,
+				# comp etc
+				version = e['version_latest']
+				if version=='deferred_load':
+					continue
+				if version['step'] == 'cache_anim':
+					# Special hack for cache anim, since (almost) they all have handles
+					if (version['source_in'] == e['cut_in'] - 2
+						and version['source_out'] == e['cut_out'] + 2):
+						version = version.copy()
+						version['head'] = version['tail'] = 2
+						version['source_in']  += 2
+						version['source_out'] -= 2
+						cut = fuck.add_shot_2021(e, version, OPTIONS)
+						if cut:
+							playback_shots.append(cut)
+							continue
+				else:
+					FRAMERANGE_2021 = version.get('blast_version')==1
+					if FRAMERANGE_2021:
+						cut = fuck.add_shot_2021(e, version, OPTIONS)
+						if cut:
+							playback_shots.append(cut)
+							continue
+
+				_add_shot(playback_shots, entities, e, OPTIONS)
 
 		elif PAGE_TYPE == 'Version':
 			_add_version(playback_shots, e, OPTIONS)
@@ -477,6 +484,13 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 def _add_version(playback_shots, version, OPTIONS):
 	# ToDo: Merge add_shot() and add_version()
 	source, audio, audio_offset_frames = None, None, 0
+
+	if version['blast_version']==66:
+		idiotic_hack = fuck.get_rid_of_stupid_aanerud_crap(None, version)
+		if idiotic_hack:
+			playback_shots.append(idiotic_hack)
+			return
+
 	play_movie = False
 
 	if OPTIONS['format']=='fullres':

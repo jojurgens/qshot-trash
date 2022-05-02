@@ -58,7 +58,8 @@ LOAD_COLUMNS = {
                  'Version.width',
 				 'Version.height',
 				 'Version.date_proxy',
-				 'Version.date_dnxhd'
+				 'Version.date_dnxhd',
+				 'Version._metadata'
                  ]
     }
 }
