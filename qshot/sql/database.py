@@ -12,13 +12,20 @@ _SQLITE_IN_MEMORY = _SQLITE and not _SQLITE_FILE
 _DATABASE_URL = SIMPLE_ARGS.get('database')
 _TEST_DB = SIMPLE_ARGS.get('testdb')
 
-DATABASE_SETTINGS = {
-	'hostname': '10.1.0.42',
-	'user': 'qshot_user',
-	'password': 'brusen-dyrket-Qvisten-99',
-	'port': 3306,
-	'db_name': 'qshot4'
-}
+try:
+	sys.path.insert(1, "\\qfile02\pipeline\pipeline\qscripts\studio")
+	from database_settings import DATABASE_SETTINGS
+	sys.path.pop(1)
+except Exception as err:
+	print(repr(err))
+	# Fallback to hard coded defaults
+	DATABASE_SETTINGS = {
+		'hostname': '10.1.0.42',
+		'user': 'qshot_user',
+		'password': 'brusen-dyrket-Qvisten-99',
+		'port': 3306,
+		'db_name': 'qshot4'
+	}
 TEST_DATABASE_SETTINGS = {
 	'hostname': '10.1.0.42',
 	'user': 'qshot_root',
