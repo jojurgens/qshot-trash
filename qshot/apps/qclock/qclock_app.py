@@ -67,6 +67,7 @@ class QClockApp(_app_baseclass):
 		if not cnf.STANDALONE_APP:
 			super(QClockApp, self).__init__()
 		self._id = (self._name, self._version)
+		self._children = []
 
 		self.date = date.today()
 		try:
@@ -94,7 +95,12 @@ class QClockApp(_app_baseclass):
 		    'tasks': tasks or self.fetch_tasks()
 		    }
 		self.context = Context(**args)
-		self.window.setContext(self.context)
+		#self.window.setContext(self.context)
+		for child in self._children:
+			if hasattr(child, 'contextChanged'):
+				print('SET CONTEXT', child)
+				#if isinstance(child, QtCore.QObject)
+				child.contextChanged(self.context)
 
 	def fetch_tasks(self):
 		filters = {
@@ -105,7 +111,8 @@ class QClockApp(_app_baseclass):
 	                                ['date', 'is', self.date]],
 	                 'operator': 'all'}]}}
 		result = self.api.find('TaskWork', filters, map_entity=False)
-		return result
+		result.execute()
+		return result._raw or []
 
 	def fetch_activitity_hours(self, filters=None):
 		filters = {
@@ -154,9 +161,20 @@ class QClockApp(_app_baseclass):
 		elif success_callback:
 			success_callback(unicode(result.report()))
 
-	def register_widget(self, *args, **kwargs):
-		# compatibility hack
-		pass
+	def connect(self, child):
+		if child not in self._children:
+			self._children.append(child)
+		return self
+
+	def register_widget(self, objectName, widget, *x, **xx):
+		"""Same as ``App.connect()``. Provided for backwards compatibility"""
+		self.connect(widget)
+
+##		# compatibility hack
+##		pass
+##
+##def connect_app(app, child):
+##	app._children.append(child)
 
 
 class Api(_api_baseclass):
@@ -207,11 +225,24 @@ class Api(_api_baseclass):
 
 
 class Context(object):
+	_count = 0
 	def __init__(self, date, user, activities, tasks):
 		self.date = date
 		self.user = user
 		self.activities = activities
 		self.tasks = tasks
+		self.__class__._count += 1
+
+	def __str__(self):
+		text = '%s - %s - %i tasks, %i activities [%i]' % (self.user['shortname'],
+														 self.date.strftime('%A, %b %d'),
+														 len(self.tasks),
+														 len(self.activities),
+														 self._count)
+		return text
+
+	def __repr__(self):
+		return '<Context %s at %s>' % (self.__str__(),  hex(int(id(self))))
 
 
 def window_factory(parent=None, filters=None):

@@ -25,9 +25,11 @@ import qshot.qt.qtwidgets2 as qtw
 import qshot.qt.gpl.message as msg
 import qshot.qt.spyder.icon_manager as ima
 import qshot.lib.debug
+
+from . import qclock_app
 from . import config as cnf
 
-from qshot.apps.qclock.ui import header_ui, summary_ui
+from .ui import header_ui, summary_ui
 
 if False:
 	# the following imports aren't actually used here, but we include them to
@@ -62,8 +64,8 @@ class QClockWindow2(QtGui.QMainWindow):
 		set_windows_app_id('QClock')
 		self.setWindowIcon(qicons.launcher.tripleclock.QIcon)
 
-		self.app = app
-		self._popup = None
+		isinstance(app, qclock_app.QClockApp)
+		self.app = app.connect(self)
 
 		self.centralWidget = qtw.Widget(self,
 		                                styleSheet = "QToolTip {color: black}",
@@ -101,6 +103,9 @@ class QClockWindow2(QtGui.QMainWindow):
 		self.summaryWidget = SummaryWidget(self)
 		self.innerLayout.addWidget(self.summaryWidget)
 
+		self.contextLabel = ContextLabel(self, self.app)
+		self.innerLayout.addWidget(self.contextLabel)
+
 		self.statusBar = QtGui.QStatusBar(self)
 		self.setStatusBar(self.statusBar)
 
@@ -113,23 +118,16 @@ class QClockWindow2(QtGui.QMainWindow):
 		self.header.userChanged.connect(
 	        lambda usr: widget._userChanged(usr))
 
-		widget.gridSelectionChangedSignal.connect(self.refreshSummary)
-##		widget.dataSavedSignal.connect(lambda *x: self.refreshSummary())
+		#widget.gridSelectionChangedSignal.connect(self.refreshSummary)
 		return widget
 
-	def setContext(self, context):
+	def contextChanged(self, context):
 		self.context = context
-		self.header.setContext(context)
-		self.taskFrame.contextChanged(context)
-		self.workFrame.contextChanged(context)
-		self.refreshSummary()
-
-	def refreshSummary(self):
-		self.summaryWidget.refresh(tasks = self.taskFrame.page.ENTITY_LIST2,
-								   tasksSelected = self.taskFrame.page.selectedEntities(),
-								   activities = self.workFrame.page.ENTITY_LIST2,
-								   activitiesSelected = self.workFrame.page.selectedEntities(),
-		                           date = self.app.date)
+		self.summaryWidget.refresh(tasks = context.tasks,
+								   tasksSelected = None, #self.taskFrame.page.selectedEntities(),
+								   activities = context.activities,
+								   activitiesSelected = None, #self.workFrame.page.selectedEntities(),
+		                           date = context.date)
 
 	def _fuckFail(self):
 		raise ArithmeticError('Hey ho')
@@ -303,9 +301,10 @@ class TaskWorkFrame(QtGui.QFrame):
 
 	def __init__(self, parent, app, user, date, showSubmitButton=False):
 		super(TaskWorkFrame, self).__init__(parent)
-		self.app = app
-		self._user = user
-		self._date = date
+		isinstance(app, qclock_app.QClockApp)
+		self.app = app.connect(self)
+		#self._user = user
+		#self._date = date
 
 		self.setFrameShape(QtGui.QFrame.NoFrame)
 		with qtw.VBoxLayout(self) as self.mainLayout:
@@ -333,6 +332,10 @@ class TaskWorkFrame(QtGui.QFrame):
 		self.page.pageGrid.LOADER.fillGrid(context.tasks)
 
 	def buildPage(self):
+		"""Build a Qshot page for the panel's entity type"""
+		# Note: while mkost of QClock is designed to be a standalone as
+		# possible,  this part digs deep into Qshot's internal spaghetti.
+		# So wait for Jo to wake up if you get stuck here...
 		args = {
 		    'auto_load': False,
 		    'gridConfig': {'showSwitchWidget': False, 'showingInQClock': True},
@@ -348,9 +351,6 @@ class TaskWorkFrame(QtGui.QFrame):
 		page = self._pageClass(parent=self,
 		                       APPX=self.app,
 		                       project=qshot.config.default_projects['NO_PROJECT'],
-		                       #classes = {
-		                       #    qshot.constants.PAGE_GRID: Grid,
-		                       #    },
 		                       **args)
 		isinstance(page, qshot.gui.pages.entity_page.EntityPage)
 		page.config_page.has_right_sidebar = False # must be forced, fix later
@@ -360,13 +360,6 @@ class TaskWorkFrame(QtGui.QFrame):
 		self.page = page
 		self.toolbar.hide()
 
-		## disconnect signal to normal QWshot grid's save handling and replace with qclock spscific one
-		## Original is in entity_grid_save_refactor.py
-		#self.grid.signal_modelDataEdited.disconnect(self.grid._onDataChanged)
-		#self.grid.signal_modelDataEdited.connect(self._modelDataEdited)
-
-		#self.grid._dataSavedSignalFromPageGrid.connect(
-	    #    lambda *x: self.dataSavedSignal.emit(*x))
 		self.grid.SHITBALL_PARTY.connect(lambda x: self._modelDataEdited(x))
 		self.grid.signal_gridSelectionChanged.connect(
 		    self.gridSelectionChangedSignal)
@@ -378,10 +371,7 @@ class TaskWorkFrame(QtGui.QFrame):
 		if self.page.gui.rightPane:
 			self.page.gui.rightPane.hide()
 
-	#def _modelDataEdited(self, data):
-	def _modelDataEdited(self, data):#column, entities, value, caller='', highlight=False, hello=''):
-		#self.dataSavedSignalFromQlockPanel.emit(self._what, data)
-		#	column = data['column']
+	def _modelDataEdited(self, data):
 		result = self.app.api.set_column_value(entity_type = data['rows'][0]['entity_type'],
 		                                      ids = [x['id'] for x in data['rows']],
 		                                      column = data['column'],
@@ -397,25 +387,7 @@ class TaskWorkFrame(QtGui.QFrame):
 				            data['column']: row[data['column']]})
 
 		# Update the source data and delete any cached attributes on each row.
-		# Todo: highligh cells
-		#self._log.debug('%s - Save done - update grid' % self._logName)
 		self.page.pageGrid.gridUpdater.updateRows(changed, caller='qclock._modelDataEdited')
-		#self.appGrid.window.setCursor(Qt.ArrowCursor)
-		#Wreturn result
-
-
-##	if cnf.USE_APP:
-##		def _onDataChanged(self, column, rows, value, caller='', highlight=False, hello=''):
-##			# We really need a method like this on Page itself, to make it easy to
-##			# to set values without having to dig through obscure private methods.
-##			# Like when we want a custom gui to set values and have the grid update immediately.
-##			#self._log.debug('%s - Data changed (%s)' % (self.__name__, column))
-##			if not getattr(self, '_qclockRerouteSaveHack', False):
-##				import entity_grid_save_refactor as save
-##				result = save.GRID_onDataChanged(self, column, rows, value,
-##					                             caller, highlight, hello)
-##			self._dataSavedSignal.emit(self, {'column': column, 'rows': rows,
-##				                              'value': value, 'result': result})
 
 	def _userChanged(self, user):
 		LOG.debug('_userChanged %s' % user)
@@ -428,7 +400,6 @@ class TaskWorkFrame(QtGui.QFrame):
 		font.setBold(True)
 		font.setWeight(75)
 		label.setFont(font)
-		#self.mainLayout.addWidget(label)
 		return label
 
 	def toggleToolbar(self, show=None, hide=None):
@@ -473,14 +444,9 @@ class WorkFrame(TaskWorkFrame):
 		self.app.api.update_fm_activities(data['rows'], data['column'], data['value'])
 
 class SummaryWidget(QtGui.QWidget):
-	tooMuchStuff = False
 
 	def __init__(self, parent):
 		super(SummaryWidget, self).__init__(parent)
-		#if self.tooMuchStuff:
-		#	self.ui = summary_ui.Ui_Form()
-		#	self.ui.setupUi(self)
-		#else:
 		self.ui = self
 		self.mainLayout = QtGui.QHBoxLayout(self)
 
@@ -494,7 +460,7 @@ class SummaryWidget(QtGui.QWidget):
 		self.mainLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
 		                                          QtGui.QSizePolicy.Minimum))
 
-		self.l_total = QtGui.QLabel( 'balle')
+		self.l_total = QtGui.QLabel('')
 		font = QtGui.QFont()
 		font.setPointSize(13)
 		self.l_total.setFont(font)
@@ -502,29 +468,7 @@ class SummaryWidget(QtGui.QWidget):
 		self.mainLayout.addWidget(self.l_total)
 
 	def refresh(self, tasks, tasksSelected, activities, activitiesSelected, date):
-		#if self.tooMuchStuff:
-		#	if len(tasksSelected)==1:
-		#		task = tasksSelected[0]
-		#		adjust = task['days_adjust'] or 0
-		#		bid = (task['bid_days'] or 0) + adjust
-		#		worked = task['worked'] or 0
-		#		remain = bid - worked
-        #
-		#		self.ui.l_linkname.setText(task['code'])
-		#		self.ui.l_bid_days.setText('Bid Days: %.1f d' % bid)
-		#		self.ui.l_total_worked.setText('Total Worked: %.1f d' % worked)
-		#		self.ui.l_remaining.setText('Remaining: %.1f d' % remain)
-		#	else:
-		#		for l in ('l_linkname', 'l_bid_days', 'l_total_worked', 'l_remaining'):
-		#			getattr(self.ui, l).setText('')
-        #
-		#	if tasksSelected:
-		#		totalSelected = sum([(t['worked2'] or 0) for t in tasksSelected])
-		#		self.ui.l_selected.setText('Selected: %.1f hrs' % totalSelected)
-		#	else:
-		#		self.ui.l_selected.setText('')
-		allRows = tasks + activities
-		slectedRows = tasksSelected + activitiesSelected
+		allRows = tasks +  activities
 		if allRows:
 			totaTotal = sum([(float(t['hours']) or 0) for t in allRows if t['hours']])
 			if totaTotal < 8:
@@ -533,11 +477,20 @@ class SummaryWidget(QtGui.QWidget):
 				color = '<font color=orange>'
 			else:
 				color = '<font color=red>'
-
 			self.ui.l_total.setText('Total: %s%.1f hrs' % (color, totaTotal))
 		else:
 			self.ui.l_total.setText('')
 		self.l_date.setText(date.strftime('%A, %b %d'))
+
+
+class ContextLabel(QtGui.QLabel):
+	def __init__(self, parent, app):
+		super(ContextLabel, self).__init__(parent)
+		self.app = app.connect(self)
+		self.setStyleSheet('color:grey')
+
+	def contextChanged(self, context):
+		self.setText('  Context: ' + str(context))
 
 
 import qshot.gui.pages.entity_grid as gr
@@ -553,60 +506,3 @@ class Grid(gr.PageGrid):
 		straight up to app. This is just a feeble attempt at untangling 12 years of
 		spaghetti"""
 		self.SHITBALL_PARTY.emit(data)
-
-
-def show(filters=None, parent=None, standalone=True, splashscreen=None):
-	from qshot.core.application import Application
-	if standalone:
-		app = Application(errorlogger='',  # rollbar
-						  id_2018=('qclock', '1.0'))
-		qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
-		from qshot.qt import style
-		style.applyQshotStyle()
-##		appStyle = qapp.styleSheet()
-##		appStyle += """
-##		QLineEdit {{
-##			border: 1px solid rgb({0},{0},{0});
-##		}}
-##		QComboBox {{
-##			border: 1px solid rgb({0},{0},{0});
-##			background-color: 1px solid rgb(55,55,55);
-##		}}
-##		QPushButton {{
-##			border: 1px solid rgb({0},{0},{0});
-##		}}
-##		""".format(75)
-##		qapp.setStyleSheet(appStyle)
-	else:
-		app = qshot.core.get_app_from_parent(parent)
-
-	#style.applyQshotStyle()
-	#qshot.wing()
-
-	window = QClockWindow2(parent, app)
-	window.resize(570, 741)
-
-	if filters:
-		window.load(filters)
-
-	if standalone:
-		app.window = window
-		from qshot.lib.qdebug import widgets
-		widgets.make_debug_hotkeys(window)
-
-		for hotkey, callback in [('F5', window.reload),
-								 ('Ctrl+R', window.reload),
-								 ('Ctrl+E', window._fuckFail)]:
-			action = QtGui.QAction(window)
-			action.setShortcut(hotkey)
-			action.triggered.connect(callback)
-			window.addAction(action)
-
-		window.load()
-		window.show()
-		if splashscreen:
-			splashscreen.hide()
-			splashscreen.deleteLater()
-
-		sys.exit(qapp.exec_())
-	return window
