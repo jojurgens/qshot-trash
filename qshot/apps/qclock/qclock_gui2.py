@@ -63,13 +63,6 @@ class QClockWindow2(QtGui.QMainWindow):
 		self.setWindowIcon(qicons.launcher.tripleclock.QIcon)
 
 		self.app = app
-		if not cnf.USE_APP:
-			self._date = date.today()
-			try:
-				self._user = qshot.LoggedInUser.data
-			except:
-				self._user = ''
-
 		self._popup = None
 
 		self.centralWidget = qtw.Widget(self,
@@ -80,23 +73,14 @@ class QClockWindow2(QtGui.QMainWindow):
 		self.mainLayout = qtw.VBoxLayout(contentsMargins = (0,0,0,0))
 		self.centralWidget.setLayout(self.mainLayout)
 
-		if SEPARATE_HEADER_CLASS:
-			self.header = Header(self, self._user, self._date)
-			if cnf.USE_APP:
-				self.header.dateChanged.connect(self.dateChangedSignal)
-				self.header.userChanged.connect(self.userChangedSignal)
-				self.header.submitClicked.connect(self.submit)
-				#self.header.reloadClicked.connect(self.reload)
-			else:
-				self.header.dateChanged.connect(self.setDate)
-				self.header.userChanged.connect(self.setUser)
-				self.header.submitClicked.connect(self.submit)
-				self.header.reloadClicked.connect(self.reload)
-			#self.mainLayout.addLayout(self.header.ui.mainLayout)
-			self.header.ui.widget.setFixedHeight(80)
-			self.mainLayout.addWidget(self.header)
-		else:
-			self._setupHeader()
+		self.header = Header(self, self.app.user, self.app.date)
+		self.header.dateChanged.connect(self.dateChangedSignal)
+		self.header.userChanged.connect(self.userChangedSignal)
+		self.header.submitClicked.connect(self.submit)
+		#self.header.reloadClicked.connect(self.reload)
+		#self.mainLayout.addLayout(self.header.ui.mainLayout)
+		self.header.ui.widget.setFixedHeight(80)
+		self.mainLayout.addWidget(self.header)
 
 		self.setWindowTitle(u'QClock Beta (Qshot %s)' % qshot.__version__)
 		self.setWindowIcon(qicons.launcher.clock.QIcon)
@@ -116,8 +100,6 @@ class QClockWindow2(QtGui.QMainWindow):
 
 		self.summaryWidget = SummaryWidget(self)
 		self.innerLayout.addWidget(self.summaryWidget)
-		if not cnf.USE_APP:
-			self.settings = None
 
 		self.statusBar = QtGui.QStatusBar(self)
 		self.setStatusBar(self.statusBar)
@@ -125,62 +107,15 @@ class QClockWindow2(QtGui.QMainWindow):
 		##from qshot.qt.qthelpers import addWidgetToolTips
 		##addWidgetToolTips(self)
 
-	if cnf.USE_APP:
-		@property
-		def _date(self):
-			return self.app.date
-		@property
-		def _user(self):
-			return self.app.user
-	"""
-	if not SEPARATE_HEADER_CLASS:
-		def _setupHeader(self):
-			self.header = header_ui.Ui_Form()
-			self.header.setupUi(self)
-			self.mainLayout.addLayout(self.header.mainLayout)
-			self.header.widget.setFixedHeight(72)
-
-			self.header.logoButton.setIcon(qicons.launcher.clock.QIcon)
-			#self.header.widget.setStyleSheet('background-color:#243961')
-			user, date = self._user, self._date
-			if user:
-				self.header.userCombo.setup(user['login'])
-
-			qth.setValue(self.header.dateEdit, date)
-			self.header.dateEdit.setMaximumDate(date.today())
-
-			if cnf.USE_APP:
-				self.header.userCombo.userSelectedSignal\
-				    .connect(self.userChanged)
-				self.header.dateEdit.dateChanged\
-				    .connect(lambda x: self.dateChanged(x.toPyDate()))
-			else:
-				self.header.userCombo.userSelectedSignal.connect(self.setUser)
-				self.header.dateEdit.dateChanged.connect(lambda x: self.setDate(x.toPyDate()))
-
-			self.header.submitButton.clicked.connect(self.submit)
-			self.header.reloadButton.clicked.connect(self.reload)
-
-			self.header.datePrevious.clicked.connect(self.header.dateEdit.stepDown)
-			self.header.dateNext.clicked.connect(self.header.dateEdit.stepUp)
-	"""
 	def _setupQshotFrame(self, cls):
-		widget = cls(self, self.app, self._user, self._date)
+		widget = cls(self, self.app, self.app.user, self.app.date)
 		self.innerLayout.addWidget(widget)
-		if SEPARATE_HEADER_CLASS:
-			self.header.userChanged.connect(
-				lambda usr: widget._userChanged(usr))
-		else:
-			self.header.userCombo.userSelectedSignal.connect(
-				lambda usr: widget._userChanged(usr))
+		self.header.userChanged.connect(
+	        lambda usr: widget._userChanged(usr))
 
 		widget.gridSelectionChangedSignal.connect(self.refreshSummary)
 ##		widget.dataSavedSignal.connect(lambda *x: self.refreshSummary())
 		return widget
-
-##	if cnf.USE_APP:
-##		def _onDataChanged(self, column, rows, value, caller='', highlight=False, hello=''):
-##			self
 
 	def setContext(self, context):
 		self.context = context
@@ -189,43 +124,15 @@ class QClockWindow2(QtGui.QMainWindow):
 		self.workFrame.contextChanged(context)
 		self.refreshSummary()
 
-	if not cnf.USE_APP:
-		def load(self, filters=None):
-			LOG.info('load %s' % filters)
-			self.taskFrame.load(filters)
-			self.workFrame.load(filters)
-			self.refreshSummary()
-
-		def reload(self):
-			LOG.debug('reload')
-			self.taskFrame.page.reloadGridFromPage()
-			self.workFrame.page.reloadGridFromPage()
-			self.refreshSummary()
-
 	def refreshSummary(self):
 		self.summaryWidget.refresh(tasks = self.taskFrame.page.ENTITY_LIST2,
 								   tasksSelected = self.taskFrame.page.selectedEntities(),
 								   activities = self.workFrame.page.ENTITY_LIST2,
 								   activitiesSelected = self.workFrame.page.selectedEntities(),
-		                           date = self._date)
+		                           date = self.app.date)
 
 	def _fuckFail(self):
 		raise ArithmeticError('Hey ho')
-
-	if not cnf.USE_APP:
-		def setUser(self, user):
-			LOG.debug('setUser %s' % user)
-			self._user = user
-			self.taskFrame.setUser(user)
-			self.workFrame.setUser(user)
-			self.refreshSummary()
-
-		def setDate(self, date):
-			LOG.debug('setDate %s' % date)
-			self._date = date
-			self.taskFrame.setDate(date)
-			self.workFrame.setDate(date)
-			self.refreshSummary()
 
 	def showPopupMessage(self, text, timeout=1500):
 		if self._popup:
@@ -237,14 +144,7 @@ class QClockWindow2(QtGui.QMainWindow):
 
 	def submit(self):
 		LOG.debug('Submit Qshot tasks to Qore')
-		if not cnf.USE_APP:
-			def callback():
-				self.showPopupMessage('Synced hours')
-				self.reload()
-			submit_to_core(self, self._user['id'], self._date,
-				           self.taskFrame.page.ENTITY_LIST2,
-				           callback)
-			return
+		#self.showPopupMessage('Synced hours')
 
 		parent = self
 
@@ -431,23 +331,8 @@ class TaskWorkFrame(QtGui.QFrame):
 		self.injectQshot()
 		self.toggleToolbar(hide=True)
 
-	if cnf.USE_APP:
-		def contextChanged(self, context):
-			self.page.pageGrid.LOADER.fillGrid(context.tasks)
-	else:
-		def load(self, filters=None):
-			LOG.debug('load %s' % filters)
-			if not filters:
-				filters = {
-					'conditions': {
-					    'conditions': [
-					        {'_hello': u'qcock/e729',
-					         'conditions': [['user_id', 'is', self._user['id']],
-					                        ['date', 'is', self._date]],
-					         'operator': 'all'}]}}
-
-			LOG.info('load TaskWorkFrame: %s' % filters)
-			self.page.loadManager.gigaLoad(filters)
+	def contextChanged(self, context):
+		self.page.pageGrid.LOADER.fillGrid(context.tasks)
 
 	def injectQshot(self):
 		"""
@@ -588,20 +473,6 @@ class TaskWorkFrame(QtGui.QFrame):
 ##			self._dataSavedSignal.emit(self, {'column': column, 'rows': rows,
 ##				                              'value': value, 'result': result})
 
-	def setUser(self, user):
-		LOG.debug('setUser %s' % user)
-		self._user = user
-		self.toolbar.megaWidget._setUser(user)
-		if not cnf.USE_APP:
-			self.load()
-
-	def setDate(self, date):
-		LOG.debug('setDate %s' % date)
-		self._date = date
-		self.toolbar.megaWidget._date = date
-		if not cnf.USE_APP:
-			self.load()
-
 	def _userChanged(self, user):
 		LOG.debug('_userChanged %s' % user)
 		self.toolbar.megaWidget._userChanged(user)
@@ -652,78 +523,14 @@ class WorkFrame(TaskWorkFrame):
 		isinstance(self.page, work_page.Page)
 		self.page.pageGrid._dataSavedSignalFromPageGrid.connect(self._onSave)
 
-	if cnf.USE_APP:
-		def contextChanged(self, context):
-			self.page.pageGrid.LOADER.fillGrid(context.activities)
-	else:
-		def load(self, filters=None):
-			LOG.info('load WorkFrame: %s (Qore activities)' % filters)
-			if filters:
-				self._previousFilters = filters
-			else:
-				filters = {
-					'add_missing_days': True,
-					'use_test_db': self.toolbar.useTestDatabase.isChecked(),
-					'filter_days': [self._date.day],
-					'conditions': {
-					    'conditions': [
-					        {'_hello': u'qcock/12w1',
-					         'conditions': [['sheet_employee_id', 'is', self._user['fm']],
-					                        ['sheet_year', 'is', self._date.year],
-					                        ['sheet_month', 'is', self._date.month],
-					                        {'conditions': [
-					                            ['sheet_day_%i' % self._date.day, 'is_not', (None, 0)],
-					                            ['sheet_day_%i_text' % self._date.day, 'is_not', (None, '')]],
-					                         'operator': 'any'
-					                         }],
-					         'operator': 'all',
-					         'HACK__DAY': self._date.day,
-					         'FILTERHACK2021':[
-					             ['sheet_employee_id', 'is', self._user['fm']],
-					             ['sheet_year', 'is', self._date.year],
-					             ['sheet_month', 'is', self._date.month],
-					             {'conditions': [
-					                 ['sheet_day_%i' % self._date.day, 'is', (None, 0)],
-					                 ['sheet_day_%i_text' % self._date.day, 'is', (None, '')]],
-					              'operator': 'all'
-					              }],
-					         'operator': 'all'
-					         }
-					    ]}}
-
-			LOG.debug('load %s' % filters)
-			self.page.loadManager.gigaLoad(filters)
+	def contextChanged(self, context):
+		self.page.pageGrid.LOADER.fillGrid(context.activities)
 
 	def _onSave(self, grid, args):
 		self.showPopupMessageSignal.emit('Data saved to Qore')
-		if not cnf.USE_APP:
-			self.load()
 
 	def _modelDataEdited(self, data):
 		self.app.api.update_fm_activities(data['rows'], data['column'], data['value'])
-		#self.dataSavedSignalFromQlockPanel.emit(self._what, data)
-##		#	column = data['column']
-##		#self.app.
-##		result = self.app.api.set_column_value(entity_type = data['rows'][0]['entity_type'],
-##		                                      ids = [x['id'] for x in data['rows']],
-##		                                      column = column,
-##		                                      value = data['value'],
-##		                                      return_type = 'dict')
-##
-##		# Move this to app: Returning only the changed columns AS WELL AS any
-##		# other affected columns - eg frames/seconds when changing cut_in/out
-##		changed = []
-##		for ent in result:
-##			changed.append({'entity_type': ent['entity_type'],
-##				            'id': ent['id'],
-##				            column: ent[column]})
-##
-##		# Update the source data and delete any cached attributes on each row.
-##		# Todo: highligh cells
-##		#self._log.debug('%s - Save done - update grid' % self._logName)
-##		self.page.pageGrid.gridUpdater.updateRows(changed, caller='qclock._modelDataEdited')
-##		#self.appGrid.window.setCursor(Qt.ArrowCursor)
-##		#Wreturn result
 
 class SummaryWidget(QtGui.QWidget):
 	tooMuchStuff = False

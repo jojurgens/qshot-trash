@@ -169,10 +169,10 @@ class Application2(object):
 		else:
 			self.project = None
 
-	def __repr__(self):
-		return "<%s (%s/%s) at %s>" \
-		       % (self.__class__.__name__, self.id_2018[0],
-		          self.id_2018[1], hex(int(id(self))))
+##	def __repr__(self):
+##		return "<%s (%s/%s) at %s>" \
+##		       % (self.__class__.__name__, self.id_2018[0],
+##		          self.id_2018[1], hex(int(id(self))))
 
 	def register_widget(self, name, widget, persistent=True):
 		# FIXME: `not persistent` not implemented (though kind'a pointless)

@@ -36,6 +36,8 @@ if False:
 	import qshot.apps.qclock.sync_hours_maintenance
 	import qshot.apps.qclock.update_fm_activities
 
+
+qshot._RUNNING_QCLOCK2 = True
 SHOW_OTHER_TASKS = True
 SEPARATE_HEADER_CLASS = qshot.DEBUGMODE
 HIDE_QSHOT_TASKS = False #'dev' in __file__ # testing something
@@ -204,6 +206,7 @@ class Api(_api_baseclass):
 	def get_user_tasks(self, user_id):
 		return qshot_readers.user_tasks(user_id, query_name='App.api.get_user_tasks')
 
+
 class Context(object):
 	def __init__(self, date, user, activities, tasks):
 		self.date = date
@@ -220,20 +223,16 @@ def window_factory(parent=None, filters=None):
 	import qshot.apps.qclock.qclock_gui2 as gui
 	reload(gui) # gui code must be reloaded after we've changed USE_APP to True
 
-	if cnf.USE_APP:
-		app = QClockApp()
-		style.applyQshotStyle()
-	else:
-		app = None
+	app = QClockApp()
+	style.applyQshotStyle()
 
 	window = gui.QClockWindow2(None, app)
-	if cnf.USE_APP:
-		window.app = app
-		app.window = window
-		window.dateChangedSignal.connect(lambda x: app.set_context(date=x))
-		window.userChangedSignal.connect(lambda x: app.set_context(user=x))
-		window.submitSignal.connect(
-			lambda x: app.sync_tasks(x['success'], x['warn'], x['error']))
+	window.app = app
+	app.window = window
+	window.dateChangedSignal.connect(lambda x: app.set_context(date=x))
+	window.userChangedSignal.connect(lambda x: app.set_context(user=x))
+	window.submitSignal.connect(
+		lambda x: app.sync_tasks(x['success'], x['warn'], x['error']))
 	window.resize(570, 741)
 
 	if filters:
@@ -242,20 +241,9 @@ def window_factory(parent=None, filters=None):
 	from qshot.lib.qdebug import widgets
 	widgets.make_debug_hotkeys(window)
 
-	if not cnf.USE_APP:
-		for hotkey, callback in [('F5', window.reload),
-			                     ('Ctrl+R', window.reload),
-			                     ('Ctrl+E', window._fuckFail)]:
-			action = QtGui.QAction(window)
-			action.setShortcut(hotkey)
-			action.triggered.connect(callback)
-			window.addAction(action)
-
 	window.show()
-	if cnf.USE_APP:
-		app.set_context()
-	else:
-		window.load()
+	app.set_context() # force loadsing gui with current date/user
+
 	if not parent:
 		qapp.exec_()
 	return app, window
