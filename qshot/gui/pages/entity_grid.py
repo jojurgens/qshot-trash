@@ -269,6 +269,7 @@ class GridInject(object):
 						  'shot_actions.addAssets',
 						  'slate.Page.slateUpdated',
 						  'slate.Page.takeUpdated',
+						  'qclock._modelDataEdited',
 						  'saveTask2018'):
 			qshot.RAISE_HELL('updateRows')
 

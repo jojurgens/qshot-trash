@@ -570,7 +570,7 @@ class EntityPage(object):
 	def _setPageContextTest(self, entities):
 		# Testing this for now to figure out how to use it
 		if qshot.DEBUGMODE:
-			if entities and self.page_type not in ('Skattefunn', 'Work', 'QoreEntry'):
+			if entities and self.page_type not in ('Skattefunn', 'Work', 'QoreEntry', 'TaskWork'):
 				from qshot.context import Context
 				self.context = Context(entities[0])
 				if qshot.DEV2022:

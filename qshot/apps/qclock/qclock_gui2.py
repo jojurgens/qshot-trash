@@ -122,6 +122,9 @@ class QClockWindow2(QtGui.QMainWindow):
 		self.statusBar = QtGui.QStatusBar(self)
 		self.setStatusBar(self.statusBar)
 
+		##from qshot.qt.qthelpers import addWidgetToolTips
+		##addWidgetToolTips(self)
+
 	if cnf.USE_APP:
 		@property
 		def _date(self):
@@ -172,7 +175,7 @@ class QClockWindow2(QtGui.QMainWindow):
 				lambda usr: widget._userChanged(usr))
 
 		widget.gridSelectionChangedSignal.connect(self.refreshSummary)
-		widget.dataSavedSignal.connect(lambda *x: self.refreshSummary())
+##		widget.dataSavedSignal.connect(lambda *x: self.refreshSummary())
 		return widget
 
 ##	if cnf.USE_APP:
@@ -478,9 +481,15 @@ class TaskWorkFrame(QtGui.QFrame):
 		self.toolbar = w.page.PANELS.mainPage.toolBar
 		self.page = w.page
 
-			self.grid._dataSavedSignalFromPageGrid.connect(
-			    lambda *x: self.dataSavedSignal.emit(*x))
-
+		#if cnf.USE_APP and not cnf.CREATE_PAGE_DIRECTLY:
+		#	# disconnect signal to normal QWshot grid's save handling and replace with qclock spscific one
+		#	# Original is in entity_grid_save_refactor.py
+		#	self.grid.signal_modelDataEdited.disconnect(self.grid._onDataChanged)
+		#	self.grid.signal_modelDataEdited.connect(lambda *x: self._modelDataEdited(*x))
+        #
+		#	self.grid._dataSavedSignalFromPageGrid.connect(
+		#	    lambda *x: self.dataSavedSignal.emit(*x))
+        #
 		self.grid.signal_gridSelectionChanged.connect(
 		    self.gridSelectionChangedSignal)
 
@@ -491,8 +500,8 @@ class TaskWorkFrame(QtGui.QFrame):
 			# The main tolbar contents - with buttons and combos for adding tasks,
 			# is in taskwork_create.MegaNiceToolbar
 			from qshot.entities.taskwork.page import taskwork_page, taskwork_create
-			isinstance(self.toolbar.megaWidget, taskwork_create.MegaNiceToolbar)
-			isinstance(self.page, taskwork_page.Page)
+##			isinstance(self.toolbar.megaWidget, taskwork_create.MegaNiceToolbar)
+##			isinstance(self.page, taskwork_page.Page)
 
 	def buildPage(self):
 		args = {
@@ -505,9 +514,14 @@ class TaskWorkFrame(QtGui.QFrame):
 		    'viewLayout_card': False
 		}
 		# FixMe: Passing classes to Page is anbsolute spaghetti terror
+		classes = self._pageClass._config_overrides['classes']#.copy() # ugly old spaghetti
+		classes[qshot.constants.PAGE_GRID] = Grid
 		page = self._pageClass(parent=self,
 		                       APPX=self.app,
 		                       project=qshot.config.default_projects['NO_PROJECT'],
+		                       #classes = {
+		                       #    qshot.constants.PAGE_GRID: Grid,
+		                       #    },
 		                       **args)
 		isinstance(page, qshot.gui.pages.entity_page.EntityPage)
 		page.config_page.has_right_sidebar = False # must be forced, fix later
@@ -616,6 +630,9 @@ class TaskWorkFrame(QtGui.QFrame):
 
 class WorkFrame(TaskWorkFrame):
 	_qshotClass = application.EntityWindow.work
+	if cnf.CREATE_PAGE_DIRECTLY:
+		from qshot.entities.work.page.work_page import Page as _pageClass
+
 	_title = 'Qore Activities'
 	_what = 'Activities'
 	showPopupMessageSignal = QtCore.Signal(unicode)

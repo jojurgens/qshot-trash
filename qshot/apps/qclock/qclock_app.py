@@ -47,12 +47,14 @@ LOG = loggers.getLogger(__name__)
 if cnf.STANDALONE_APP:
 	_app_baseclass = object
 	_api_baseclass = object
-	class _AppConfigHAck(qshot.sdict):
-		pass
 else:
 	from qshot.core import application2
 	_app_baseclass = application2.Application2
 	_api_baseclass = application2.Api2
+
+if cnf.STANDALONE_APP or cnf.PASS_APP_TO_PAGES:
+	class _AppConfigHAck(qshot.sdict):
+		pass
 
 
 
@@ -73,7 +75,7 @@ class QClockApp(_app_baseclass):
 		self.tasks = None
 		self.api = Api(self)
 
-		if cnf.STANDALONE_APP:
+		if cnf.STANDALONE_APP or cnf.PASS_APP_TO_PAGES:
 			self.app_id = self._id
 			self.preferences2018 = None
 			self.global_config = _AppConfigHAck(app_id=self._id,

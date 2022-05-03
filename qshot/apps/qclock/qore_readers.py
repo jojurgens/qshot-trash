@@ -2,13 +2,12 @@
 
 import time
 import datetime as dt
-from qshot import _entity_hash
+import qshot
 from qshot import api
 from qshot.api import find
 
 from qshot.apps.fmsync import filemaker as fm
-from qshot.apps.qclock.sync_hours_helpers\
-     import _log1, _log2, _log3, _log_error, _log_warn, _log_sql_message
+from .sync_hours_helpers import _log1, _log2, _log3, _log_error, _log_warn, _log_sql_message
 from . import config as clockconfig
 _USE_PASS_APP = clockconfig.PASS_APP_TO_PAGES and qshot._RUNNING_QCLOCK2
 
@@ -84,10 +83,10 @@ def get_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None,
 	fmhours = fm.execute_fm_query(querystr, use_test_db=use_test_db)
 
 	if get_qshot_users:
-		qs_users = {x['fm']: _entity_hash(x)
+		qs_users = {x['fm']: qshot._entity_hash(x)
 		            for x in api.find('User', [['fm', 'is_not', None]])}
 	if get_qshot_projects:
-		qs_projects = {x['fm']: _entity_hash(x)
+		qs_projects = {x['fm']: qshot._entity_hash(x)
 		               for x in api.find('Project', [['fm', 'is_not', None]])}
 
 	fmhours2 = []
@@ -145,7 +144,7 @@ def normalize_hours(filters=None, qshot_activities=False, filter_days=False,
 	OLD = old.normalize_hours(**args)
 
 	# New spaghetti that helps us untangle old spaghetti...
-	if 0 and 'dev' in __file__:
+	if 'dev' in __file__:
 		NEW = normalize_hours_NEW(add_missing_days=True, **args)
 		OLD = old.normalize_hours(**args)
 
