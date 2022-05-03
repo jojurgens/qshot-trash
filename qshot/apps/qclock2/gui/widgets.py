@@ -1,0 +1,93 @@
+# -*- coding: utf-8 -*-
+
+from qshot import icons2 as qicons
+from qshot.apps.qclock.ui import header_ui
+from qshot.qt import QtGui, QtCore, qthelpers as qth
+
+class Header(QtGui.QWidget):
+	submitClicked = QtCore.Signal()
+	reloadClicked = QtCore.Signal()
+	dateChanged = QtCore.Signal(object)
+	userChanged = QtCore.Signal(object)
+
+	def __init__(self, parent, user, date):
+		super(Header, self).__init__(parent)
+		self.setFixedHeight(88)
+		self.ui = self.header = header_ui.Ui_Form()
+
+		self.header.setupUi(self)
+		self.ui.label.setText(u'KuKlåkk beta')
+		self.ui.widget.setStyleSheet('background-color:#60141e')
+
+		#self.mainLayout.addLayout(self.ui.mainLayout)
+		self.header.widget.setFixedHeight(72)
+
+		self.ui.logoButton.setIcon(qicons.stupid.clown.QIcon)
+		#user, date = self._user, self._date
+		if user:
+			self.ui.userCombo.setup(user['login'])
+		self.ui.userCombo.userSelectedSignal.connect(self.userChanged)
+
+		qth.setValue(self.ui.dateEdit, date)
+		self.ui.dateEdit.dateChanged.connect(
+		    lambda x: self.dateChanged.emit(x.toPyDate()))
+		self.ui.dateEdit.setMaximumDate(date.today())
+		self.ui.submitButton.clicked.connect(self.submitClicked)
+		self.ui.reloadButton.clicked.connect(self.reloadClicked)
+
+		self.ui.datePrevious.clicked.connect(self.ui.dateEdit.stepDown)
+		self.ui.dateNext.clicked.connect(self.ui.dateEdit.stepUp)
+
+	def setContext(self, context):
+		qth.setValue(self.ui.dateEdit, context.date, blockSignals=True)
+		# FixMe: refresh user
+
+
+class SummaryWidget(QtGui.QWidget):
+
+	def __init__(self, parent):
+		super(SummaryWidget, self).__init__(parent)
+		self.ui = self
+		self.mainLayout = QtGui.QHBoxLayout(self)
+
+		self.l_date = QtGui.QLabel(self)
+		font = QtGui.QFont()
+		font.setPointSize(8)
+		self.l_date.setFont(font)
+		self.l_date.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.mainLayout.addWidget(self.l_date)
+
+		self.mainLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
+		                                          QtGui.QSizePolicy.Minimum))
+
+		self.l_total = QtGui.QLabel('')
+		font = QtGui.QFont()
+		font.setPointSize(13)
+		self.l_total.setFont(font)
+		self.l_total.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.mainLayout.addWidget(self.l_total)
+
+	def refresh(self, tasks, tasksSelected, activities, activitiesSelected, date):
+		allRows = tasks +  activities
+		if allRows:
+			totaTotal = sum([(float(t['hours']) or 0) for t in allRows if t['hours']])
+			if totaTotal < 8:
+				color = ''
+			elif totaTotal < 12:
+				color = '<font color=orange>'
+			else:
+				color = '<font color=red>'
+			self.ui.l_total.setText('Total: %s%.1f hrs' % (color, totaTotal))
+		else:
+			self.ui.l_total.setText('')
+		self.l_date.setText(date.strftime('%A, %b %d'))
+
+
+class ContextLabel(QtGui.QLabel):
+	def __init__(self, parent, app):
+		super(ContextLabel, self).__init__(parent)
+		self.app = app.connect(self)
+		self.setStyleSheet('color:grey')
+
+	def contextChanged(self, context):
+		self.setText('  Context: ' + str(context))

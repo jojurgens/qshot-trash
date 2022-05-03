@@ -8,7 +8,6 @@ from qshot.api import find
 
 from qshot.apps.fmsync import filemaker as fm
 from .sync_hours_helpers import _log1, _log2, _log3, _log_error, _log_warn, _log_sql_message
-from . import config as clockconfig
 
 
 """

@@ -5,9 +5,8 @@ from __future__ import print_function, absolute_import, division
 if __name__ == '__main__':
 	# Python 3 absolute imports go to hell
 	import qshot
-	from qshot.apps.qclock import qclock_app
-	from qshot.apps.qclock import config as cnf
-	qclock_app.window_factory()
+	from qshot.apps.qclock2 import app
+	app.window_factory()
 	sys.exit(0)
 
 import os, sys, time
@@ -17,10 +16,10 @@ _total_time = time.time()
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 
-from .ui import header_ui, summary_ui
+from qshot.apps.qclock import qshot_readers
+from qshot.apps.qclock import qore_readers
+from qshot.apps.qclock.ui import header_ui, summary_ui
 from . import config as cnf
-from . import qshot_readers
-from . import qore_readers
 
 if False:
 	# the following imports aren't actually used here, but we include them to
@@ -170,12 +169,6 @@ class QClockApp(_app_baseclass):
 		"""Same as ``App.connect()``. Provided for backwards compatibility"""
 		self.connect(widget)
 
-##		# compatibility hack
-##		pass
-##
-##def connect_app(app, child):
-##	app._children.append(child)
-
 
 class Api(_api_baseclass):
 	if cnf.STANDALONE_APP:
@@ -197,7 +190,7 @@ class Api(_api_baseclass):
 			return result
 
 	def sync_tasks(self, context):
-		from . import sync_hours
+		from qshot.apps.qclock import sync_hours
 		syncer = sync_hours.ShitShakerSync(context.user['id'], context.date)
 		syncer.sync()
 		return syncer
@@ -245,18 +238,18 @@ class Context(object):
 		return '<Context %s at %s>' % (self.__str__(),  hex(int(id(self))))
 
 
-def window_factory(parent=None, filters=None):
+def window_factory(parent=None, filters=None, splashscreen=None):
 	if not parent:
 		qapp = QtGui.QApplication([])
 
 	from qshot.qt import style
-	import qshot.apps.qclock.qclock_gui2 as gui
-	reload(gui) # gui code must be reloaded after we've changed USE_APP to True
+	from .gui import window as win
+	reload(win) # gui code must be reloaded after we've changed USE_APP to True
 
 	app = QClockApp()
 	style.applyQshotStyle()
 
-	window = gui.QClockWindow2(None, app)
+	window = win.QClockWindow2(None, app)
 	window.app = app
 	app.window = window
 	window.dateChangedSignal.connect(lambda x: app.set_context(date=x))
@@ -272,7 +265,11 @@ def window_factory(parent=None, filters=None):
 	widgets.make_debug_hotkeys(window)
 
 	window.show()
-	app.set_context() # force loadsing gui with current date/user
+	app.set_context() # force loading gui with current date/user
+
+	if splashscreen:
+		splashscreen.hide()
+		splashscreen.deleteLater()
 
 	if not parent:
 		qapp.exec_()
