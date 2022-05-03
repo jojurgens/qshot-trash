@@ -396,6 +396,9 @@ class TaskWorkFrame(QtGui.QFrame):
 	_qshotClass = application.EntityWindow.taskwork
 	_title = 'Qshot Tasks'
 	_what = 'Tasks'
+	if cnf.CREATE_PAGE_DIRECTLY:
+		from qshot.entities.taskwork.page.taskwork_page import Page as _pageClass
+
 
 	def __init__(self, parent, app, user, date, showSubmitButton=False):
 		super(TaskWorkFrame, self).__init__(parent)
@@ -451,6 +454,9 @@ class TaskWorkFrame(QtGui.QFrame):
 		window, but we'll reparent the widgets we want from it into the QClock
 		layout,  and keep the original parent window hidden
 		"""
+		if cnf.PASS_APP_TO_PAGES and cnf.CREATE_PAGE_DIRECTLY:# and self._what=='Tasks':
+			self.buildPage()
+			return
 		args = dict(has_sidebar=False,
 		            has_details=False,
 		            auto_load=True,
@@ -488,6 +494,46 @@ class TaskWorkFrame(QtGui.QFrame):
 			isinstance(self.toolbar.megaWidget, taskwork_create.MegaNiceToolbar)
 			isinstance(self.page, taskwork_page.Page)
 
+	def buildPage(self):
+		args = {
+		    'auto_load': False,
+		    'gridConfig': {'showSwitchWidget': False, 'showingInQClock': True},
+		    'has_right_sidebar': False,
+		    'has_sidebar': False,
+		    'objectName2018': 'QClock2/TaskWork',
+		    'viewLayout_box': False,
+		    'viewLayout_card': False
+		}
+		# FixMe: Passing classes to Page is anbsolute spaghetti terror
+		page = self._pageClass(parent=self,
+		                       APPX=self.app,
+		                       project=qshot.config.default_projects['NO_PROJECT'],
+		                       **args)
+		isinstance(page, qshot.gui.pages.entity_page.EntityPage)
+		page.config_page.has_right_sidebar = False # must be forced, fix later
+		page.buildPage()
+		self.grid = page.PANELS._mainGrid()
+		self.toolbar = page.PANELS.mainPage.toolBar
+		self.page = page
+		self.toolbar.hide()
+
+		## disconnect signal to normal QWshot grid's save handling and replace with qclock spscific one
+		## Original is in entity_grid_save_refactor.py
+		#self.grid.signal_modelDataEdited.disconnect(self.grid._onDataChanged)
+		#self.grid.signal_modelDataEdited.connect(self._modelDataEdited)
+
+		#self.grid._dataSavedSignalFromPageGrid.connect(
+	    #    lambda *x: self.dataSavedSignal.emit(*x))
+
+		self.grid.signal_gridSelectionChanged.connect(
+		    self.gridSelectionChangedSignal)
+
+		self.innerLayout.addWidget(self.toolbar)
+		self.innerLayout.addWidget(self.grid.VIEW)
+
+		# Some stupid page arg bug - fix later
+		if self.page.gui.rightPane:
+			self.page.gui.rightPane.hide()
 
 
 ##	if cnf.USE_APP:
