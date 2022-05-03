@@ -392,7 +392,7 @@ class Header(QtGui.QWidget):
 
 class TaskWorkFrame(QtGui.QFrame):
 	gridSelectionChangedSignal = QtCore.Signal(dict)
-	dataSavedSignal = QtCore.Signal(object, dict)
+	dataSavedSignalFromQlockPanel = QtCore.Signal(str, object)
 	_qshotClass = application.EntityWindow.taskwork
 	_title = 'Qshot Tasks'
 	_what = 'Tasks'
@@ -524,7 +524,7 @@ class TaskWorkFrame(QtGui.QFrame):
 
 		#self.grid._dataSavedSignalFromPageGrid.connect(
 	    #    lambda *x: self.dataSavedSignal.emit(*x))
-
+		self.grid.SHITBALL_PARTY.connect(lambda x: self._modelDataEdited(x))
 		self.grid.signal_gridSelectionChanged.connect(
 		    self.gridSelectionChangedSignal)
 
@@ -534,6 +534,31 @@ class TaskWorkFrame(QtGui.QFrame):
 		# Some stupid page arg bug - fix later
 		if self.page.gui.rightPane:
 			self.page.gui.rightPane.hide()
+
+	#def _modelDataEdited(self, data):
+	def _modelDataEdited(self, data):#column, entities, value, caller='', highlight=False, hello=''):
+		#self.dataSavedSignalFromQlockPanel.emit(self._what, data)
+		#	column = data['column']
+		result = self.app.api.set_column_value(entity_type = data['rows'][0]['entity_type'],
+		                                      ids = [x['id'] for x in data['rows']],
+		                                      column = data['column'],
+		                                      value = data['value'],
+		                                      return_type = 'dict')
+
+		# Move this to app: Returning only the changed columns AS WELL AS any
+		# other affected columns - eg frames/seconds when changing cut_in/out
+		changed = []
+		for row in result:
+			changed.append({'entity_type': row['entity_type'],
+				            'id': row['id'],
+				            data['column']: row[data['column']]})
+
+		# Update the source data and delete any cached attributes on each row.
+		# Todo: highligh cells
+		#self._log.debug('%s - Save done - update grid' % self._logName)
+		self.page.pageGrid.gridUpdater.updateRows(changed, caller='qclock._modelDataEdited')
+		#self.appGrid.window.setCursor(Qt.ArrowCursor)
+		#Wreturn result
 
 
 ##	if cnf.USE_APP:
@@ -657,6 +682,32 @@ class WorkFrame(TaskWorkFrame):
 		if not cnf.USE_APP:
 			self.load()
 
+	def _modelDataEdited(self, data):
+		self.app.api.update_fm_activities(data['rows'], data['column'], data['value'])
+		#self.dataSavedSignalFromQlockPanel.emit(self._what, data)
+##		#	column = data['column']
+##		#self.app.
+##		result = self.app.api.set_column_value(entity_type = data['rows'][0]['entity_type'],
+##		                                      ids = [x['id'] for x in data['rows']],
+##		                                      column = column,
+##		                                      value = data['value'],
+##		                                      return_type = 'dict')
+##
+##		# Move this to app: Returning only the changed columns AS WELL AS any
+##		# other affected columns - eg frames/seconds when changing cut_in/out
+##		changed = []
+##		for ent in result:
+##			changed.append({'entity_type': ent['entity_type'],
+##				            'id': ent['id'],
+##				            column: ent[column]})
+##
+##		# Update the source data and delete any cached attributes on each row.
+##		# Todo: highligh cells
+##		#self._log.debug('%s - Save done - update grid' % self._logName)
+##		self.page.pageGrid.gridUpdater.updateRows(changed, caller='qclock._modelDataEdited')
+##		#self.appGrid.window.setCursor(Qt.ArrowCursor)
+##		#Wreturn result
+
 class SummaryWidget(QtGui.QWidget):
 	tooMuchStuff = False
 
@@ -723,6 +774,21 @@ class SummaryWidget(QtGui.QWidget):
 		else:
 			self.ui.l_total.setText('')
 		self.l_date.setText(date.strftime('%A, %b %d'))
+
+
+import qshot.gui.pages.entity_grid as gr
+
+class Grid(gr.PageGrid):
+	SHITBALL_PARTY = QtCore.Signal(dict)
+	def __init__(self, *args, **kwargs):
+		super(Grid, self).__init__(*args, **kwargs)
+
+	def _onDataChanged(self, data):
+		"""
+		Intercept standard Qshot saving functionality and just push signal
+		straight up to app. This is just a feeble attempt at untangling 12 years of
+		spaghetti"""
+		self.SHITBALL_PARTY.emit(data)
 
 
 def show(filters=None, parent=None, standalone=True, splashscreen=None):

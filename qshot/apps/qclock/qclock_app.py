@@ -181,6 +181,11 @@ class Api(_api_baseclass):
 		syncer.sync()
 		return syncer
 
+	def update_fm_activities(self, entities, column, value):
+		from qshot.apps.qclock import update_fm_activities
+		update_fm_activities.shitball(entities, column, value)
+		self.app.set_context() # jada jada
+
 	def fetch_activitity_hours(self, filters):
 		from qshot.apps.qclock.qshot_readers import get_fmhours_normalized
 		shithack = get_fmhours_normalized(filters, query_name='App.api.fetch_activitity_hours')
