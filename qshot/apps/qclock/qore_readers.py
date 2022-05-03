@@ -9,7 +9,6 @@ from qshot.api import find
 from qshot.apps.fmsync import filemaker as fm
 from .sync_hours_helpers import _log1, _log2, _log3, _log_error, _log_warn, _log_sql_message
 from . import config as clockconfig
-_USE_PASS_APP = clockconfig.PASS_APP_TO_PAGES and qshot._RUNNING_QCLOCK2
 
 
 """
@@ -134,7 +133,7 @@ def normalize_hours(filters=None, qshot_activities=False, filter_days=False,
         bar      3        z
 
 	"""
-	if _USE_PASS_APP and not query_name:
+	if qshot._RUNNING_QCLOCK2 and not query_name:
 		qshot.RAISE_HELL('query name')
 
 	args = locals().copy()

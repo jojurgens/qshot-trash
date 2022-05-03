@@ -116,7 +116,7 @@ def GRID_onDataChanged(self, column, entities, value, caller='', highlight=False
 
 		from qshot.apps.qclock import update_fm_activities, config
 		update_fm_activities.shitball(entities, column, value)
-		if not qshot._RUNNING_QCLOCK2 and config.PASS_APP_TO_PAGES: #or config.STANDALONE_APP
+		if not qshot._RUNNING_QCLOCK2:
 			pg = self.appGrid.page()
 			pg.reloadGridFromPage()
 		return

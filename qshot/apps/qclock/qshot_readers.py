@@ -4,15 +4,13 @@ Queries to Qore/Filemaker can be found in apps/fmsync/filemaker.py, and sync_hou
 """
 import qshot
 from qshot import api
-import qshot.apps.qclock.config as clockconfig
 from qshot.apps.qclock import qore_readers
 
-_USE_PASS_APP = clockconfig.PASS_APP_TO_PAGES and qshot._RUNNING_QCLOCK2
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
 def taskwork_steps(entity_type, project, asset_type, query_name=''):
-	if _USE_PASS_APP and not query_name:
+	if qshot._RUNNING_QCLOCK2 and not query_name:
 		qshot.RAISE_HELL('query name')
 	activities = qore_readers.get_activities(project['fm'],
 											 entity_type=entity_type,
@@ -29,7 +27,7 @@ def taskwork_steps(entity_type, project, asset_type, query_name=''):
 	return steps
 
 def recent_tasks(user_id, query_name=''):
-	if _USE_PASS_APP and not query_name:
+	if qshot._RUNNING_QCLOCK2 and not query_name:
 		qshot.RAISE_HELL('query name')
 	from qshot.sql.model import TaskWork
 	recent = api.find('TaskWork', user_id=user_id,
@@ -52,7 +50,7 @@ def recent_tasks(user_id, query_name=''):
 	return active_recent
 
 def user_tasks(user_id, query_name=''):
-	if _USE_PASS_APP and not query_name:
+	if qshot._RUNNING_QCLOCK2 and not query_name:
 		qshot.RAISE_HELL('query name')
 	querystr = """
 SELECT tsk.code, tsk.id, tsk.usernames, tsk.projectname, prj.fm AS project_fm_id,
@@ -93,7 +91,7 @@ WHERE  usr.id = %i
 
 
 def get_fmhours_normalized(filters, query_name=''):
-	if _USE_PASS_APP and not query_name:
+	if qshot._RUNNING_QCLOCK2 and not query_name:
 		qshot.RAISE_HELL('query name')
 
 	LOG.debug('Filemaker loading hack')

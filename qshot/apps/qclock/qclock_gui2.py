@@ -299,9 +299,7 @@ class TaskWorkFrame(QtGui.QFrame):
 	_qshotClass = application.EntityWindow.taskwork
 	_title = 'Qshot Tasks'
 	_what = 'Tasks'
-	if cnf.CREATE_PAGE_DIRECTLY:
-		from qshot.entities.taskwork.page.taskwork_page import Page as _pageClass
-
+	from qshot.entities.taskwork.page.taskwork_page import Page as _pageClass
 
 	def __init__(self, parent, app, user, date, showSubmitButton=False):
 		super(TaskWorkFrame, self).__init__(parent)
@@ -328,65 +326,11 @@ class TaskWorkFrame(QtGui.QFrame):
 			self.mainLayout.addLayout(self.innerLayout)
 			self.innerLayout.setContentsMargins(20, 0, 0, 0)
 
-		self.injectQshot()
+		self.buildPage()
 		self.toggleToolbar(hide=True)
 
 	def contextChanged(self, context):
 		self.page.pageGrid.LOADER.fillGrid(context.tasks)
-
-	def injectQshot(self):
-		"""
-		Very hacky:
-		Creates a standalone TaskWork page, which is what we use as the main
-		task list in the QClock gui. By default, this is parented to a
-		window, but we'll reparent the widgets we want from it into the QClock
-		layout,  and keep the original parent window hidden
-		"""
-		if cnf.PASS_APP_TO_PAGES and cnf.CREATE_PAGE_DIRECTLY:# and self._what=='Tasks':
-			self.buildPage()
-			return
-		args = dict(has_sidebar=False,
-		            has_details=False,
-		            auto_load=True,
-		            viewLayout_box = True,
-		            viewLayout_card = True,
-		            has_tabs = False,
-		            hasDetailsForm = None,
-		            has_subtabs=False,
-		            exec_=False,
-		            show=False,
-		            gridConfig={
-		                'showSwitchWidget': False,
-		                'showingInQClock': True})
-		if cnf.PASS_APP_TO_PAGES:
-			args['QCLOCK_OVERRIDE_APP'] = self.app
-		w = self._qshotClass(**args)
-
-		self.grid = w.page.PANELS._mainGrid()
-		self.toolbar = w.page.PANELS.mainPage.toolBar
-		self.page = w.page
-
-		#if cnf.USE_APP and not cnf.CREATE_PAGE_DIRECTLY:
-		#	# disconnect signal to normal QWshot grid's save handling and replace with qclock spscific one
-		#	# Original is in entity_grid_save_refactor.py
-		#	self.grid.signal_modelDataEdited.disconnect(self.grid._onDataChanged)
-		#	self.grid.signal_modelDataEdited.connect(lambda *x: self._modelDataEdited(*x))
-        #
-		#	self.grid._dataSavedSignalFromPageGrid.connect(
-		#	    lambda *x: self.dataSavedSignal.emit(*x))
-        #
-		self.grid.signal_gridSelectionChanged.connect(
-		    self.gridSelectionChangedSignal)
-
-		self.innerLayout.addWidget(self.toolbar)
-		self.innerLayout.addWidget(self.grid.VIEW)
-
-		if self.__class__ is TaskWorkFrame:
-			# The main tolbar contents - with buttons and combos for adding tasks,
-			# is in taskwork_create.MegaNiceToolbar
-			from qshot.entities.taskwork.page import taskwork_page, taskwork_create
-##			isinstance(self.toolbar.megaWidget, taskwork_create.MegaNiceToolbar)
-##			isinstance(self.page, taskwork_page.Page)
 
 	def buildPage(self):
 		args = {
@@ -501,8 +445,7 @@ class TaskWorkFrame(QtGui.QFrame):
 
 class WorkFrame(TaskWorkFrame):
 	_qshotClass = application.EntityWindow.work
-	if cnf.CREATE_PAGE_DIRECTLY:
-		from qshot.entities.work.page.work_page import Page as _pageClass
+	from qshot.entities.work.page.work_page import Page as _pageClass
 
 	_title = 'Qore Activities'
 	_what = 'Activities'
@@ -513,11 +456,8 @@ class WorkFrame(TaskWorkFrame):
 		self._previousFilters = None
 		self.toogleToolbarButton.hide()
 
-	def injectQshot(self, *args, **kwargs):
-		super(WorkFrame, self).injectQshot(*args, **kwargs)
-		#self.toolbar.useTestDatabase.clicked \ fuck
-		#	.connect(lambda: self.load(self._previousFilters))
-
+	def buildPage(self, *args, **kwargs):
+		super(WorkFrame, self).buildPage(*args, **kwargs)
 		from qshot.entities.work.page import work_page, work_toolbar
 		isinstance(self.toolbar, work_toolbar.ToolBar)
 		isinstance(self.page, work_page.Page)

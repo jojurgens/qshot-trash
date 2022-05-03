@@ -54,18 +54,18 @@ else:
 	_app_baseclass = application2.Application2
 	_api_baseclass = application2.Api2
 
-if cnf.STANDALONE_APP or cnf.PASS_APP_TO_PAGES:
-	class _AppConfigHAck(qshot.sdict):
+if cnf.STANDALONE_APP:
+	class _AppConfigHack(qshot.sdict):
 		pass
-
 
 
 class QClockApp(_app_baseclass):
 	_name = 'QClock'
 	_version = 1.2
 
-	def __init__(self, window=None):
-		#super(QClockApp, self).__init__(window)
+	def __init__(self):
+		if not cnf.STANDALONE_APP:
+			super(QClockApp, self).__init__()
 		self._id = (self._name, self._version)
 
 		self.date = date.today()
@@ -77,13 +77,12 @@ class QClockApp(_app_baseclass):
 		self.tasks = None
 		self.api = Api(self)
 
-		if cnf.STANDALONE_APP or cnf.PASS_APP_TO_PAGES:
+		if cnf.STANDALONE_APP:
 			self.app_id = self._id
 			self.preferences2018 = None
-			self.global_config = _AppConfigHAck(app_id=self._id,
+			self.global_config = _AppConfigHack(app_id=self._id,
 												preferences2018 = None,
 												savedQsettings = {'qgrid': {}})
-
 
 	def set_context(self, date=None, user=None, tasks=None, activities=None):
 		self.date = date or self.date

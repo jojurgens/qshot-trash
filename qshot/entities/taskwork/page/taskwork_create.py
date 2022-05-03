@@ -343,7 +343,7 @@ class AssetLoader(entitybar.EntityLoader):
 
 class StepCombo(qtw.Combo):
 	def setup(self, entity_type, project, asset_type=None):
-		if qshot._RUNNING_QCLOCK2 and clockconf.PASS_APP_TO_PAGES:
+		if qshot._RUNNING_QCLOCK2:
 			app = qshot.get_app(self)
 			steps = app.api.get_task_steps(entity_type, project, asset_type)
 		else:
@@ -392,7 +392,7 @@ class RecentTasksCombo(qtw.Combo):
 		self.taskSelectedSignal.emit(data)
 
 	def getTasks(self, user_id):
-		if qshot._RUNNING_QCLOCK2 and clockconf.PASS_APP_TO_PAGES:
+		if qshot._RUNNING_QCLOCK2:
 			app = qshot.get_app(self)
 			return app.api.get_recent_tasks(user_id)
 		else:
@@ -406,7 +406,7 @@ class UserTasksCombo(RecentTasksCombo):
 		return '{projectname}: {code}'.format(**data)
 
 	def getTasks(self, user_id):
-		if qshot._RUNNING_QCLOCK2 and clockconf.PASS_APP_TO_PAGES:
+		if qshot._RUNNING_QCLOCK2:
 			app = qshot.get_app(self)
 			return app.api.get_user_tasks(user_id)
 		else:
