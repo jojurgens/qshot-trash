@@ -118,6 +118,11 @@ if 1:
 			shithack = get_fmhours_normalized(filters)
 			return shithack
 
+		elif entity_type==qshot.constants.QCLOCK_DATA:
+			import qshot.apps.qclock2.merge_data as rd
+			reload(rd)
+			return rd.shitBallzsBanana(filters, query_name)
+
 		# OTHERS
 		else:
 			if entity_type=='Render':
