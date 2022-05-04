@@ -3,7 +3,40 @@ qshot
 
 Now with new and better bugs
 
-##3.8.0
+##3.8.0 alpha
+
+**QClock 1.x**
+So much happiness
+
+**QGrid columns**
+Combine all ColumnConfig classes
+
+**Entity Form**
+Mega improve stuff
+
+**Qgrid store**
+* Subchildren test
+* Renamed TreeItem methods; count calls
+* Renamed properties on GroupDefinition, GroupRow
+* Commented out timing and logging code. 
+  Collapsed commented stuff to a single line. Looks ugly, but it was too much
+  in the way, and we'll need it later
+* Renamed some classes, added more classes to make things clearer
+* Cleaning and removed old trash
+
+
+**QtWindow**
+* FunkyWindow - new default window class.
+  Qshot, QCock, TaskStatus, QLoad windows inherit from it
+* Copied most methods from qshot/core/gui.py to FunkyWindow
+* Replace calls to app.gui methods with app.window
+* Qt/app applyStyle()
+* Added demos; DebugMenu
+* Cleanup qtwidgets2
+* QtWindow: Deprecated old qshot/qt/window.py - renamed to windowDeprecated.py
+
+
+##3.8.0 beta
 
 **Drag'n Drop**
 * Drag assets to Maya. Asset Builds a Python file with data containing the relevant 

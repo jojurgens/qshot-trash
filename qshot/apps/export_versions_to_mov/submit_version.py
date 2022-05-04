@@ -248,13 +248,6 @@ def submit_version_movs(version, moviepath='', manager='deadline', batchname=Non
 					 visitor = visitor,
 					 delete_when_done = True)
 
-	if sourcepath.lower().endswith('.mov'):
-		# rvpiss
-		rvio_job = jobtypes.deadline_and_rvio_can_go_fuck_themself(**rvio_args)
-		return rvio_job
-	else:
-		rvio_job = jobtypes.submit_rvio_job(**rvio_args)
-
 	if run_local:
 		rvio_args['source'] = imgseqpath
 		rvio_job = jobtypes.execute_rvio_job(**rvio_args)

@@ -10,7 +10,7 @@ except ImportError:
 
 _JOB_DEFAULTS =  {
 		'Plugin': 'RVIO',
-		'Pool':  'windows',
+		'Pool':  'win',
 		'Group': 'rvio',
 		#'UserName': os.getenv('USERNAME', os.getenv('USER')),
 		'MachineName': socket.gethostname(),

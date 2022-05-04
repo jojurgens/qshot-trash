@@ -15,7 +15,7 @@ def undo_aaneruds_stupid_crap(version_id, projectname, seqname, step, source, de
 	jobname = '%s: version_mov %s (%%s)'  % (projectname, name)
 
 	batchname = projectname + ' convert %s %s (rvio)' % (seqname, step)
-	batchname = projectname + ' convert rvio ***/2&^%#$(*W#{}|AQ)#^%!^('
+	batchname = projectname + ' convert rvio ---bl-o-c-k @#(@)@!_'
 
 	source, dest = Path(source), Path(dest)
 	jobdata = jobtypes._JOB_DEFAULTS.copy()
@@ -81,6 +81,11 @@ def undo_aaneruds_stupid_crap(version_id, projectname, seqname, step, source, de
 
 def fuckUglyHack(version):
 	mov = Path(version['path_movie_resolved'])
+	if not mov:
+		if version['path_proxy'].endswith('.mov'):
+			return version['path_proxy'], True
+		else:
+			return version['path_proxy'], False
 	if version['path_proxy']:
 		if mov == version['path_proxy']:
 			CONVERT = mov # path_proxy is already set to mov
@@ -129,6 +134,8 @@ def run(ids):
 
 		if v._metadata and 'converted_mov' in v._metadata:
 			continue
+		if 'output' in v['path_proxy']:
+			continue
 
 		#if v.path_movie:
 		path_movie, is_mov = fuckUglyHack(v)
@@ -140,6 +147,9 @@ def run(ids):
 			                            path_movie)
 		sourcepath = sourcepath.replace('dnxhd', 'maya')
 		outpath = vp._ugly_mayamov_hack__output_path(v.shot, v)
+		if not outpath: #'photojpg' not in v.code and 'DUPLICATE' not in v.code
+			outpath = vp._ugly_mayamov_hack__output_path(v.shot, v)
+			continue
 
 		#if '.mov' not in sourcepath:
 		#	print('FUCK NO', sourcepath)
@@ -170,5 +180,7 @@ def run(ids):
 		undo_aaneruds_stupid_crap(v.id, v.projectname, v.seqname, v.step, sourcepath, outpath)
 
 if __name__=='__main__':
-	ids = map(int, sys.argv[1:])
+	from qshot.api import execute_query
+	querystr = "SELECT id from Version WHERE projectname='heltsuper' and Step ='anim'"
+	ids = [x['id'] for x in execute_query(querystr)]
 	run(ids)
