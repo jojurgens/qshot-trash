@@ -18,8 +18,9 @@ if 0:
 	return OPTIONS, playback_shots
 
 
-def get_rid_of_stupid_aanerud_crap(shot, version):
-	if not qshot._LAST_UGLY_MOV_PLAYBACK_FIX:
+def get_rid_of_stupid_aanerud_crap(shot, version, OPTIONS):
+	qshot._LAST_UGLY_MOV_PLAYBACK_FIX
+	if not OPTIONS.get('fuck_mov_playback'):
 		return False
 	try:
 		metadata = eval(version['_metadata'])

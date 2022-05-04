@@ -305,6 +305,11 @@ class PlaybackSettingsMenu(SettingsMenu):
 		                  #self._actionGroups['fastloadmov'],
 		                  checked = PLAYBACK['animatic_imseq'],
 		                  checkable = True)
+		self.createAction('Big Fix (beta)', 'fuck_mov_playback',
+		                  lambda x: self.setSettingsValue('fuck_mov_playback', x),
+		                  #self._actionGroups['fastloadmov'],
+		                  checked = PLAYBACK['fuck_mov_playback'],
+		                  checkable = True)
 
 	# Matte settings - Stop motion only
 	def _actions_matte(self):

@@ -265,6 +265,7 @@ class QshotPreferences(qshot.core.preferences.Preferences):
 				'play_handles':     False,
 	            'hEllO':            'QshotPreferences.playPrefs',
 				'no_more_stupid_mayamovs': True,
+				'fuck_mov_playback': True,
 	            'filter_steps':     None,
 	            'filter_step_groups':{
 	                'anim': ['previs', 'layout', 'block', 'anim'],

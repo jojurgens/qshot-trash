@@ -145,27 +145,6 @@ def get_playlist_from_tasks(tasks, proxy, error_callback=None):
 		playlist.append(entry)
 	return playlist
 
-### used by task playback - BROKEN
-##def _task_get_version(e, proxy=True):
-##	if e['audio']:
-##		audio = e['audio']
-##		audio_offset = e['audio_offset']
-##	elif e.get('shot'):
-##		audio = e['shot']['audio']
-##		audio_offset = e['shot']['audio_offset'] or 0
-##		audio_offset = audio_offset - (e['shot']['cut_in']-e['source_in'])
-##	else:
-##		audio, audio_offset = None,None
-##	return {
-##	    'code': e['shot']['code'],
-##	    'cut_in': e['source_in'],
-##	    'cut_out': e['source_out'],
-##	    'source': e['path_proxy'],
-##	    'audio': audio,
-##	    'audio_offset_frames': audio_offset,
-##	    'hello-2sd2': '23-dmk'
-##	}
-
 
 def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
                                quicktime_TEMP_HACK=False,
@@ -214,10 +193,11 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 		# todo: head/tail (from version)
 		if e['entity_type']=='Shot':
 			if e['version_latest']['blast_version']==66:
-				idiotic_hack = fuck.get_rid_of_stupid_aanerud_crap(e, e['version_latest'])
+				idiotic_hack = fuck.get_rid_of_stupid_aanerud_crap(e, e['version_latest'], OPTIONS)
 				if idiotic_hack:
 					playback_shots.append(idiotic_hack)
-			else:
+					continue
+			if 1:
 				# *****************************************************************
 
 				# I'm, relatively certain that add_shot_2021 is used when playling
