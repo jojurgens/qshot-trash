@@ -351,9 +351,12 @@ class Context(object):
 		return '<Context %s at %s>' % (self.__str__(),  hex(int(id(self))))
 
 
-def window_factory(parent=None, filters=None, splashscreen=None):
+def window_factory(parent=None, filters=None, splashscreen=True):
 	if not parent:
 		qapp = QtGui.QApplication([])
+	if splashscreen is True:
+		import _init_qt
+		qapp, splashscreen = _init_qt.show_qshot_splashscreen('qclock_beta.jpg')
 
 	from qshot.qt import style
 	from .gui import window as win
@@ -369,7 +372,11 @@ def window_factory(parent=None, filters=None, splashscreen=None):
 	window.userChangedSignal.connect(lambda x: app.set_context(user=x))
 	window.submitSignal.connect(
 		lambda x: app.sync_tasks(x['success'], x['warn'], x['error']))
-	window.resize(570, 741)
+
+	if cnf.SHOW_NEW_QCLOCK_PAGE:
+		window.resize(1200, 800)
+		window.centerOnScreen()
+	window.setWindowTitle('sdfgsewgh3wh')
 
 	if filters:
 		window.load(filters)

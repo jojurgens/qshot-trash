@@ -6,6 +6,7 @@ if __name__ == '__main__':
 	import qshot
 	from qshot.apps.qclock2 import app
 	app.window_factory()
+	import sys
 	sys.exit(0)
 
 import time
@@ -19,6 +20,7 @@ import qshot.qt.gpl.message as msg
 import qshot.lib.debug
 
 from .. import app as qclock_app
+from .. import config
 from . import panels, widgets
 
 if False:
@@ -37,8 +39,6 @@ if False:
 	import qshot.apps.qclock.qshot_readers
 	import qshot.apps.qclock.qore_readers
 
-SHOW_OTHER_TASKS = True
-SEPARATE_HEADER_CLASS = qshot.DEBUGMODE
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
@@ -55,9 +55,7 @@ class QClockWindow2(window2.FunkyWindow):
 
 		isinstance(app, qclock_app.QClockApp)
 		self.app = app.connect(self)
-
-		self.setWindowTitle('QKuk Beta (Qshot %s)' % qshot.__version__)
-		self.setWindowIcon(qicons.stupid.clown.QIcon)
+		self._popup = None
 
 		with qtw.Widget(self,
 						styleSheet = "QToolTip {color: black}",
@@ -88,14 +86,18 @@ class QClockWindow2(window2.FunkyWindow):
 						self.contextLabel = widgets.ContextLabel(self, self.app)
 						self.oldGuiLayout.addWidget(self.contextLabel)
 
-				self.newGui = self._setupQshotFrame(panels.ShinyNewGui,
-													self.mainLayout)
+				if config.SHOW_NEW_QCLOCK_PAGE:
+					self.newGui = self._setupQshotFrame(panels.ShinyNewGui,
+														self.mainLayout)
+
+		self.setWindowIcon(qicons.stupid.clown.QIcon)
 
 		self.statusBar = QtGui.QStatusBar(self)
 		self.setStatusBar(self.statusBar)
-		self._popup = None
-		##from qshot.qt.qthelpers import addWidgetToolTips
-		##addWidgetToolTips(self)
+
+		if config.ADD_WIDGET_TOOLTIPS:
+			from qshot.qt.qthelpers import addWidgetToolTips
+			addWidgetToolTips(self)
 
 	def _buildHeader(self):
 		header = widgets.Header(self, self.app.user, self.app.date)
@@ -123,9 +125,6 @@ class QClockWindow2(window2.FunkyWindow):
 								   activities = context.activities,
 								   activitiesSelected = None, #self.workFrame.page.selectedEntities(),
 		                           date = context.date)
-
-	def _fuckFail(self):
-		raise ArithmeticError('Hey ho')
 
 	def showPopupMessage(self, text, timeout=1500):
 		if self._popup:
