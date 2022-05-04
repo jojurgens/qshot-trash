@@ -57,24 +57,29 @@ if cnf.STANDALONE_APP:
 	class _AppConfigHack(qshot.sdict):
 		pass
 
-
 class QClockApp(_app_baseclass):
 	_name = 'QClock'
 	_version = 1.2
 
-	def __init__(self):
+	def __init__(self, user=None, date=None, week=None):
 		if not cnf.STANDALONE_APP:
 			super(QClockApp, self).__init__()
 		self._id = (self._name, self._version)
 		self._children = []
 
-		self.date = date.today()
-		try:
-			self.user = qshot.LoggedInUser.data
-		except:
-			self.user = ''
-		self.activities = None
-		self.tasks = None
+		self.date =  date or dt.date.today()
+		self.week = week or self.date.isocalendar()[1]
+		if not user:
+			try:
+				self.user = qshot.LoggedInUser.data
+			except:
+				self.user = ''
+
+		#self.activities = None
+		#self.tasks = None
+		self.context = None
+		self.logged_in_user = qshot.startup.LoggedInUser.user._HASH
+
 		self.api = Api(self)
 
 		if cnf.STANDALONE_APP:
@@ -84,22 +89,80 @@ class QClockApp(_app_baseclass):
 												preferences2018 = None,
 												savedQsettings = {'qgrid': {}})
 
-	def set_context(self, date=None, user=None, tasks=None, activities=None):
-		self.date = date or self.date
+	def set_context(self, date=None, user=None, week=None,
+					tasks=None, activities=None, qclock_entries=None):
+		if week:
+			if date:
+				raise qshot.exc.ArgumentError('Cannot pass both week and date')
+			from qshot.lib.helpers import days_in_week
+			dates = days_in_week(None, week)
+			self.date = dates[0]
+			self.week = week
+		else:
+			self.date = date or self.date
+			self.week = self.date.isocalendar()[1]
+
 		self.user = user or self.user
+
 		args = {
-		    'date': date or self.date,
-		    'user': user or self.user,
+		    'date': self.date,
+		    'user': self.user,
+		    'week': self.week,
 		    'activities': activities or self.fetch_activitity_hours(),
 		    'tasks': tasks or self.fetch_tasks()
 		    }
 		self.context = Context(**args)
+		self.push_context()
 		#self.window.setContext(self.context)
+
+	#def set_date(self, week, date)
+
+	def push_context(self):
+		"""
+		Each time context changes, we iter through all child objects that have
+		registered themselves with the app by calling app.connect().
+		Any object that has a method named either ``contextChanged`` or ``context_changed`` are called with the context.
+		It is then up to the
+		"""
 		for child in self._children:
-			if hasattr(child, 'contextChanged'):
-				print('SET CONTEXT', child)
-				#if isinstance(child, QtCore.QObject)
-				child.contextChanged(self.context)
+			func = getattr(child, 'contextChanged', getattr(child, 'context_changed', None))
+			if func:
+				blocked = None
+				if hasattr(child, 'blockSignasls'):
+					# For Qt widgets, we need to avoid infinite signal loops
+					# by blocking signals on it before calling ``contextChanged``.
+					# In cases where we do want the child's signals to be emitted,
+					# that needs to be handled in the child's method.
+					blocked = child.signalsBlocked()
+					child.blockSignals(True)
+
+				# Call the contextChanged/context_changed method
+				func(self.context)
+
+				if blocked is not None:
+					# Restore signals where applicable
+					child.blockSignals(blocked)
+
+	def connect(self, child):
+		if child not in self._children:
+			self._children.append(child)
+		return self
+
+	def register_widget(self, objectName, widget, *x, **xx):
+		"""Same as ``App.connect()``. Provided for backwards compatibility"""
+		self.connect(widget)
+
+	def something_happened(self, what_did, **kwargs):
+		"""
+		Lazy ass hack to pass signals all the way up to app, without having to
+		chain a million QSignals. Haven't decided yet how to do this properly,
+		or if something like this ought to be supported in any case.
+		"""
+		if what_did=='week_changed':
+			self.set_context(week=kwargs['week'])
+
+	def get_qclock_entries(self):
+		return self.api.get_qclock_entries(self.user, self.week)
 
 	def fetch_tasks(self):
 		filters = {
@@ -160,15 +223,6 @@ class QClockApp(_app_baseclass):
 		elif success_callback:
 			success_callback(unicode(result.report()))
 
-	def connect(self, child):
-		if child not in self._children:
-			self._children.append(child)
-		return self
-
-	def register_widget(self, objectName, widget, *x, **xx):
-		"""Same as ``App.connect()``. Provided for backwards compatibility"""
-		self.connect(widget)
-
 
 class Api(_api_baseclass):
 	if cnf.STANDALONE_APP:
@@ -219,11 +273,14 @@ class Api(_api_baseclass):
 
 class Context(object):
 	_count = 0
-	def __init__(self, date, user, activities, tasks):
+	def __init__(self, week, date, user, qclock_entries, activities, tasks):
+		#self._context_created = dt.datetime.now()
 		self.date = date
 		self.user = user
+		self.qclock_entries = qclock_entries
 		self.activities = activities
 		self.tasks = tasks
+		self.week = week
 		self.__class__._count += 1
 
 	def __str__(self):
