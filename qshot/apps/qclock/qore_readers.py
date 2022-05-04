@@ -310,11 +310,11 @@ def normalize_hours_NEW(filters=None, qshot_activities=False,
 					'comment':           '',
 					'status':            'placeholder',
 
-					'hrs_activity_name': row['activity_name'],
-					'fm_activity_name':  row['activity']['name'],
+					'hrs_activity_name': row['activity_name']    or row['activity_label'],
+					'fm_activity_name':  row['activity']['name'] or row['activity_label'],
 
 					'hrs_activity_label':row['activity_label'],
-					'fm_activity_label': row['activity']['label'],
+					'fm_activity_label': row['activity']['label'] or row['activity_label'],
 
 
 					'fm_activity_id':    row['sheet_activity_id'],
