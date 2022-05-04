@@ -82,15 +82,16 @@ class QClockApp(_app_baseclass):
 
 		self.api = Api(self)
 
-		if cnf.STANDALONE_APP:
-			self.app_id = self._id
-			self.preferences2018 = None
-			self.global_config = _AppConfigHack(app_id=self._id,
-												preferences2018 = None,
-												savedQsettings = {'qgrid': {}})
+		# Compatibility hacks
+		self.app_id = self._id
+		self.preferences2018 = None
+		self.global_config = _AppConfigHack(app_id=self._id,
+											preferences2018 = None,
+											savedQsettings = {'qgrid': {}})
 
-	def set_context(self, date=None, user=None, week=None,
+	def set_context(self, date=None, user=None, week=None, force=False,
 					tasks=None, activities=None, qclock_entries=None):
+		tm = time.time()
 		if week:
 			if date:
 				raise qshot.exc.ArgumentError('Cannot pass both week and date')
@@ -109,8 +110,8 @@ class QClockApp(_app_baseclass):
 		    'user': self.user,
 		    'week': self.week,
 			#'qclock_entries': qclock_entries or self.get_qclock_entries(),
-		    'activities': activities or self.fetch_activitity_hours(),
-		    'tasks': tasks or self.fetch_tasks()
+		    #'activities': activities or self.api.get_activitity_hours(self.user, self.),
+		    #'tasks': tasks or self.get_task_hours()
 		    }
 
 		# Fetch data from QCore and/or Qshot database if the relevant context
@@ -118,18 +119,35 @@ class QClockApp(_app_baseclass):
 		# it on every context change
 		if qclock_entries:
 			args['qclock_entries'] = qclock_entries
-		elif (not self.context
-			  or self.context.week != self.week
-			  or self.context.user != self.user):
-			args['qclock_entries'] = self.get_qclock_entries()
+		elif force or (not self.context
+					   or self.context.week != self.week
+					   or self.context.user != self.user):
+			args['qclock_entries'] = self.api.get_qclock_entries(self.user, self.week)
 		else:
 			args['qclock_entries'] = self.context.qclock_entries
 
-		self.context = Context(**args)
-		self.push_context()
-		#self.window.setContext(self.context)
+		if activities:
+			args['activities'] = activities
+		if tasks:
+			args['tasks'] = tasks
 
-	#def set_date(self, week, date)
+		if force or (not self.context
+					 or self.context.date != self.date
+					 or self.context.user != self.user):
+			if not activities:
+				args['activities'] = self.api.get_activitity_hours(None, self.user,
+																   date=self.date)
+			if not tasks:
+				args['tasks'] = self.api.get_task_hours(user=self.user,
+														date=self.date)
+
+
+		self.context = Context(**args)
+		msg = ('Set Context `{}` in {:.1f} seconds'
+			   .format(self.context, time.time()-tm))
+		self._log.info(msg)
+		print(msg)
+		self.push_context()
 
 	def push_context(self):
 		"""
@@ -172,58 +190,12 @@ class QClockApp(_app_baseclass):
 		chain a million QSignals. Haven't decided yet how to do this properly,
 		or if something like this ought to be supported in any case.
 		"""
+		self._log.debug(what_did)
 		if what_did=='week_changed':
-			self.set_context(week=kwargs['week'])
-
-	def get_qclock_entries(self):
-		return self.api.get_qclock_entries(self.user, self.week)
-
-	def fetch_tasks(self):
-		filters = {
-	        'conditions': {
-	            'conditions': [
-	                {'_hello': u'qcock/e729',
-	                 'conditions': [['user_id', 'is', self.user['id']],
-	                                ['date', 'is', self.date]],
-	                 'operator': 'all'}]}}
-		result = self.api.find('TaskWork', filters, map_entity=False)
-		result.execute()
-		return result._raw or []
-
-	def fetch_activitity_hours(self, filters=None):
-		filters = {
-		    'add_missing_days': True,
-		    #'use_test_db': self.toolbar.useTestDatabase.isChecked(),
-		    'filter_days': [self.date.day],
-		    'conditions': {
-		        'conditions': [
-		            {'_hello': u'qcock/12w1',
-		             'conditions': [['sheet_employee_id', 'is', self.user['fm']],
-		                            ['sheet_year', 'is', self.date.year],
-		                            ['sheet_month', 'is', self.date.month],
-		                            {'conditions': [
-		                                ['sheet_day_%i' % self.date.day, 'is_not', (None, 0)],
-		                                ['sheet_day_%i_text' % self.date.day, 'is_not', (None, '')]],
-		                             'operator': 'any'
-		                             }],
-		             'operator': 'all',
-		             'HACK__DAY': self.date.day,
-		             'FILTERHACK2021':[
-		                 ['sheet_employee_id', 'is', self.user['fm']],
-		                 ['sheet_year', 'is', self.date.year],
-		                 ['sheet_month', 'is', self.date.month],
-		                 {'conditions': [
-		                     ['sheet_day_%i' % self.date.day, 'is', (None, 0)],
-		                     ['sheet_day_%i_text' % self.date.day, 'is', (None, '')]],
-		                  'operator': 'all'
-		                  }],
-		             'operator': 'all'
-		             }
-		        ]}}
-		data = self.api.fetch_activitity_hours(filters)
-		return data
+			self.set_context(week=kwargs['week'], force=True)
 
 	def sync_tasks(self, success_callback=None, warning_callback=None, error_callback=None):
+		self._log.info('')
 		try:
 			result = self.api.sync_tasks(self.context)
 		except Exception as err:
@@ -257,36 +229,101 @@ class Api(_api_baseclass):
 			#self.app.gui.data_changed(what='set_column_value', **args)
 			return result
 
+
 	def sync_tasks(self, context):
+		self._log.debug(str(context))
 		from qshot.apps.qclock import sync_hours
-		syncer = sync_hours.ShitShakerSync(context.user['id'], context.date)
+		syncer = sync_hours.ShitShakerSync(context.user['id'], context.date) # Evil code warning!
 		syncer.sync()
 		return syncer
 
+	def get_task_hours(self, user, date):
+		self._log.debug('%s %s' % (user['shortname'], date))
+		"""
+		Get task work entries from Qshot's database. This is more or less what
+		QClock 2 will work with.
+		"""
+		filters = {
+	        'conditions': {
+	            'conditions': [
+	                {'_hello': u'qcock/e729',
+	                 'conditions': [['user_id', 'is', user['id']],
+	                                ['date', 'is', date]],
+	                 'operator': 'all'}]}}
+		result = self.find('TaskWork', filters, map_entity=False)
+		result.execute()
+		return result._raw or []
+
+	# Qore Activities .........................................................
 	def get_qclock_entries(self, user, week):
+		self._log.debug('%s %i' % (user['shortname'], week))
+		"""
+		Fetch data formatted the way it will be in Qclock 2. This is currently
+		used for the week view.
+		"""
 		from . import merge_data
-		data = merge_data.shitBallzsBanana(user=user, week=week)
+		data = merge_data.shitBallzsBanana(user=user, week=week) # Evil code warning!
 		return data
 
-	def update_fm_activities(self, entities, column, value):
-		from qshot.apps.qclock import update_fm_activities
-		update_fm_activities.shitball(entities, column, value)
-		self.app.set_context() # jada jada
+	def _activity_hours_filters(self, user, date):
+		filters = {
+		    'add_missing_days': True,
+		    'filter_days': [date.day],
+		    'conditions': {
+		        'conditions': [
+		            {'_hello': u'qcock/12w1',
+		             'conditions': [['sheet_employee_id', 'is', user['fm']],
+		                            ['sheet_year', 'is', date.year],
+		                            ['sheet_month', 'is', date.month],
+		                            {'conditions': [
+		                                ['sheet_day_%i' % date.day, 'is_not', (None, 0)],
+		                                ['sheet_day_%i_text' % date.day, 'is_not', (None, '')]],
+		                             'operator': 'any'
+		                             }],
+		             'operator': 'all',
+		             'HACK__DAY': date.day,
+		             'FILTERHACK2021':[
+		                 ['sheet_employee_id', 'is', user['fm']],
+		                 ['sheet_year', 'is', date.year],
+		                 ['sheet_month', 'is', date.month],
+		                 {'conditions': [
+		                     ['sheet_day_%i' % date.day, 'is', (None, 0)],
+		                     ['sheet_day_%i_text' % date.day, 'is', (None, '')]],
+		                  'operator': 'all'
+		                  }],
+		             'operator': 'all'
+		             }
+		        ]}}
+		return filters
 
-	def fetch_activitity_hours(self, filters):
+	def get_activitity_hours(self, filters, user=None, date=None):
+		self._log.debug('')
+		if not filters:
+			filters = self._activity_hours_filters(user, date)
 		from qshot.apps.qclock.qshot_readers import get_fmhours_normalized
-		shithack = get_fmhours_normalized(filters, query_name='App.api.fetch_activitity_hours')
+		shithack = get_fmhours_normalized(filters, query_name='App.api.get_activitity_hours') # Evil code warning!
 		return shithack
 
+	def update_fm_activities(self, entities, column, value):
+		self._log.debug('%s = %s' % (column, value))
+		"""Save data back to Qore"""
+		from qshot.apps.qclock import update_fm_activities
+		update_fm_activities.shitball(entities, column, value)
+		self.app.set_context(force=True) # jada jada
+
+	# Qshot stuff..............................................................
 	def get_task_steps(self, entity_type, project, asset_type):
+		self._log.debug('%s %s %s' % (entity_type, project['code'], asset_type))
 		return qshot_readers.taskwork_steps(entity_type, project, asset_type,
 											query_name='App.api.get_task_steps')
 
 	def get_recent_tasks(self, user_id):
+		self._log.debug(str(user_id))
 		return qshot_readers.recent_tasks(user_id,
 										  query_name='App.api.get_recent_tasks')
 
 	def get_user_tasks(self, user_id):
+		self._log.debug(str(user_id))
 		return qshot_readers.user_tasks(user_id, query_name='App.api.get_user_tasks')
 
 
