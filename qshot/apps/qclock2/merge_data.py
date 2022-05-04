@@ -53,15 +53,15 @@ def get_fm_week(user_fm, week):
     return fm_hours
 
 from qshot import api, constants as c
-def shitBallzsBanana(filters, query_name):
-    shitshaker = get_fm_week(375, WEEK)
-
+def shitBallzsBanana(user, week):
+    shitshaker = get_fm_week(user['fm'], week)
     rows = {}
     default_row = {day: 0 for day in ('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun')}
     default_row.update({
         '_thumbnail': None,
         'type': 'Qore Activity',
-        'entity_type': c.QCLOCK_DATA
+        'entity_type': c.QCLOCK_DATA,
+        'fetched': datetime.datetime.now()
     })
     for hr in shitshaker:
         rows.setdefault(hr['fm'], default_row.copy())

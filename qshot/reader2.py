@@ -121,7 +121,7 @@ if 1:
 		elif entity_type==qshot.constants.QCLOCK_DATA:
 			import qshot.apps.qclock2.merge_data as rd
 			reload(rd)
-			return rd.shitBallzsBanana(filters, query_name)
+			return rd.shitBallzsBanana(375, 18)
 
 		# OTHERS
 		else:

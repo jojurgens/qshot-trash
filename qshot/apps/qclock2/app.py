@@ -108,9 +108,23 @@ class QClockApp(_app_baseclass):
 		    'date': self.date,
 		    'user': self.user,
 		    'week': self.week,
+			#'qclock_entries': qclock_entries or self.get_qclock_entries(),
 		    'activities': activities or self.fetch_activitity_hours(),
 		    'tasks': tasks or self.fetch_tasks()
 		    }
+
+		# Fetch data from QCore and/or Qshot database if the relevant context
+		# values have changed. These are expensive operations, so we can't do
+		# it on every context change
+		if qclock_entries:
+			args['qclock_entries'] = qclock_entries
+		elif (not self.context
+			  or self.context.week != self.week
+			  or self.context.user != self.user):
+			args['qclock_entries'] = self.get_qclock_entries()
+		else:
+			args['qclock_entries'] = self.context.qclock_entries
+
 		self.context = Context(**args)
 		self.push_context()
 		#self.window.setContext(self.context)
@@ -248,6 +262,11 @@ class Api(_api_baseclass):
 		syncer = sync_hours.ShitShakerSync(context.user['id'], context.date)
 		syncer.sync()
 		return syncer
+
+	def get_qclock_entries(self, user, week):
+		from . import merge_data
+		data = merge_data.shitBallzsBanana(user=user, week=week)
+		return data
 
 	def update_fm_activities(self, entities, column, value):
 		from qshot.apps.qclock import update_fm_activities

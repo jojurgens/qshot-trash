@@ -93,10 +93,10 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		return {'value': value, 'display': display}
 
 	def titleDataSetter(self, x, xx, colConfigX, rowDataX):
-		#u'<font color=grey>{hrs_activity_name}</font><br>'
 		html = (u'<b><font color=lightblue>{fm_project_name}</font></b><br>'
 				u'<font color=lightgrey>{hrs_activity_label}</font><br>'
-				.format(**rowDataX))
+				'<font color=grey>{fetchedstr}</font><br>'
+				.format(fetchedstr=rowDataX['fetched'].strftime('%H:%M:%S'), **rowDataX))
 		return {'value': html, 'display': html, 'group': rowDataX['fm_project_name']}
 
 from qshot.qt import QtGui, QtCore, Qt

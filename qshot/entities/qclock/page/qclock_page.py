@@ -1,15 +1,4 @@
 import os, sys, datetime
-if __name__ == '__main__':
-	sys.argv = list(sys.argv)
-	sys.argv.extend(['-style', 'light'])
-
-
-	_here = os.path.dirname(__file__)
-	if _here == '': _here = os.getcwd()
-	import imp as _imp; _x = os.path.dirname(_here)
-	while os.path.basename(_x) != 'qshot': _x = os.path.dirname(_x)
-	_imp.load_module('startup', *_imp.find_module('startup', [_x])).startup()
-
 from qshot import constants as c
 from qshot import loggers
 import qshot.gui.menus
@@ -27,7 +16,7 @@ class Page(entity_page.EntityPage):
 			'auto_load': True,
 	        'side_tabs': [
 	            ('Form', {'class': form.Form,
-	                      'trf_pageType': 'Version',
+	                      'trf_pageType': qshot.constants.QCLOCK_DATA,
 	                      'trf_hello': 'f3fqf',
 	                      'code': 'version',
 	                      'name': 'Version Data',
@@ -37,12 +26,6 @@ class Page(entity_page.EntityPage):
 
 	    c.PAGE_CLASSES: {c.QGRID_DEFAULT_MENU: qshot.gui.menus.ViewContextMenu},
 	}
-
-	def buildPage(self, subtabNameHack=False):
-		super(Page, self).buildPage(subtabNameHack=subtabNameHack)
-		self.sidebar._toolBarWidgetsHackSchmack = self.gui.toolBar.guiValues
-		self.gui.toolBar.shitHackSignal \
-			.connect(lambda: self.sidebar.sidebar_filters_changed.emit())
 
 
 if __name__=='__main__':
