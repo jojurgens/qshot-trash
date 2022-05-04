@@ -165,7 +165,8 @@ def normalize_hours(filters=None, qshot_activities=False, filter_days=False,
 
 
 
-def normalize_hours_NEW(filters=None, qshot_activities=False, filter_days=False,
+def normalize_hours_NEW(filters=None, qshot_activities=False,
+                        filter_days=False, filter_dates=None,
                         use_test_db=False, show_all_activities=True,
                         add_missing_days=False, query_name=''):
 	"""
@@ -197,6 +198,15 @@ def normalize_hours_NEW(filters=None, qshot_activities=False, filter_days=False,
 
 		row_entries = []
 		for d in days:
+			from calendar import monthrange
+			num_days = monthrange(2022, row['sheet_month'])[1]
+			if d > num_days:
+				continue
+			date = dt.date(row['sheet_year'], row['sheet_month'], d)
+			if filter_dates:
+				# more fine grained filtering used by QClock 2
+				if date not in filter_dates:
+					continue
 			hours = row['sheet_day_%i' % d]
 			comment = (row['sheet_day_%i_text' % d] or '').strip()
 			if hours or comment:
