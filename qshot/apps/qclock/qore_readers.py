@@ -111,58 +111,65 @@ def get_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None,
 	return fmhours2
 
 
-def normalize_hours(filters=None, qshot_activities=False, filter_days=False,
-					use_test_db=False, show_all_activities=True,
-                    add_missing_days=False, query_name=''):
-	"""
-	Flatten the spreadsheet-type schema in Qore's Qa_hours table into a list
-	with one entry per user/day/activity: ::
+_COMPARE_TO_OLD = False
+if _COMPARE_TO_OLD:
+	def normalize_hours(filters=None, qshot_activities=False, filter_days=False,
+		                use_test_db=False, show_all_activities=True,
+		                add_missing_days=False, query_name=''):
+		"""
+		Flatten the spreadsheet-type schema in Qore's Qa_hours table into a list
+		with one entry per user/day/activity: ::
 
-        thing     day1      day2      day3
-        foo       a         b         c
-        bobby     x         y         z
+			thing     day1      day2      day3
+			foo       a         b         c
+			bobby     x         y         z
 
 
-        thing    day      value
-        foo      1        a
-        foo      2        b
-        foo      3        c
-        bar      1        x
-        bar      2        y
-        bar      3        z
+			thing    day      value
+			foo      1        a
+			foo      2        b
+			foo      3        c
+			bar      1        x
+			bar      2        y
+			bar      3        z
 
-	"""
-	if qshot._RUNNING_QCLOCK2 and not query_name:
-		qshot.RAISE_HELL('query name')
+		"""
+		if qshot._RUNNING_QCLOCK2 and not query_name:
+			qshot.RAISE_HELL('query name')
 
-	args = locals().copy()
-	args.pop('add_missing_days')
+		args = locals().copy()
+		args.pop('add_missing_days')
 
-	import qshot.apps.fmsync.filemaker_old  as old
-	OLD = old.normalize_hours(**args)
-
-	# New spaghetti that helps us untangle old spaghetti...
-	if 'dev' in __file__:
-		NEW = normalize_hours_NEW(add_missing_days=True, **args)
+		import qshot.apps.fmsync.filemaker_old  as old
 		OLD = old.normalize_hours(**args)
 
-		if  OLD != NEW:
-			from qshot.lib.qdebug.helpers import compare_dicts
-			for i, old_result in enumerate(OLD):
-				new_result = NEW[i]
-				if old_result != new_result:
-					compare_dicts(old_result, new_result, prefix = '[%i]' % i,
-						          ignore_missing_1=True)
-					compare_dicts(new_result, old_result, prefix = '[%i]' % i,
-						          ignore_missing_2=True)
+		# New spaghetti that helps us untangle old spaghetti...
+		if 'dev' in __file__:
+			NEW = normalize_hours_NEW(add_missing_days=True, **args)
+			OLD = old.normalize_hours(**args)
 
-		if not add_missing_days:
-			# Do it again or real
-			NEW = normalize_hours_NEW(add_missing_days=False, **args)
-		return NEW
-	else:
-		return OLD
+			if  OLD != NEW:
+				from qshot.lib.qdebug.helpers import compare_dicts
+				for i, old_result in enumerate(OLD):
+					new_result = NEW[i]
+					if old_result != new_result:
+						compare_dicts(old_result, new_result, prefix = '[%i]' % i,
+							          ignore_missing_1=True)
+						compare_dicts(new_result, old_result, prefix = '[%i]' % i,
+							          ignore_missing_2=True)
 
+			if not add_missing_days:
+				# Do it again or real
+				NEW = normalize_hours_NEW(add_missing_days=False, **args)
+			return NEW
+		else:
+			return OLD
+else:
+	def normalize_hours(filters=None, qshot_activities=False, filter_days=False,
+		                use_test_db=False, show_all_activities=True,
+		                add_missing_days=False, query_name=''):
+		args = locals().copy()
+		return normalize_hours_NEW(**args)
 
 
 def normalize_hours_NEW(filters=None, qshot_activities=False,
