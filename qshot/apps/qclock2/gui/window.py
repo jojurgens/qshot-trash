@@ -1,22 +1,25 @@
 # -*- coding: utf-8 -*-
-
 from __future__ import print_function, absolute_import, division
 
+if __name__ == '__main__':
+	# Python 3 absolute imports go to hell
+	import qshot
+	from qshot.apps.qclock2 import app
+	app.window_factory()
+	sys.exit(0)
+
 import time
-
-
 _total_time = time.time()
 
 import qshot
 from qshot import icons2 as qicons
-from qshot.qt import QtGui, QtCore, set_windows_app_id
+from qshot.qt import QtGui, QtCore, set_windows_app_id, window2
 import qshot.qt.qtwidgets2 as qtw
 import qshot.qt.gpl.message as msg
 import qshot.lib.debug
 
 from .. import app as qclock_app
-from .panels import TaskWorkFrame, WorkFrame
-from .widgets import Header, SummaryWidget, ContextLabel
+from . import panels, widgets
 
 if False:
 	# the following imports aren't actually used here, but we include them to
@@ -36,12 +39,11 @@ if False:
 
 SHOW_OTHER_TASKS = True
 SEPARATE_HEADER_CLASS = qshot.DEBUGMODE
-HIDE_QSHOT_TASKS = False #'dev' in __file__ # testing something
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
-class QClockWindow2(QtGui.QMainWindow):
+class QClockWindow2(window2.FunkyWindow):
 	dateChangedSignal = QtCore.Signal(object)
 	userChangedSignal = QtCore.Signal(object)
 	submitSignal = QtCore.Signal(dict)
@@ -54,54 +56,60 @@ class QClockWindow2(QtGui.QMainWindow):
 		isinstance(app, qclock_app.QClockApp)
 		self.app = app.connect(self)
 
-		self.centralWidget = qtw.Widget(self,
-		                                styleSheet = "QToolTip {color: black}",
-		                                contentsMargins = (0,0,0,0))
-		self.setCentralWidget(self.centralWidget)
-
-		self.mainLayout = qtw.VBoxLayout(contentsMargins = (0,0,0,0))
-		self.centralWidget.setLayout(self.mainLayout)
-
-		self.header = Header(self, self.app.user, self.app.date)
-		self.header.dateChanged.connect(self.dateChangedSignal)
-		self.header.userChanged.connect(self.userChangedSignal)
-		self.header.submitClicked.connect(self.submit)
-		#self.header.reloadClicked.connect(self.reload)
-		#self.mainLayout.addLayout(self.header.ui.mainLayout)
-		self.header.ui.widget.setFixedHeight(80)
-		self.mainLayout.addWidget(self.header)
-
-		self.setWindowTitle(u'QKuk Beta (Qshot %s)' % qshot.__version__)
+		self.setWindowTitle('QKuk Beta (Qshot %s)' % qshot.__version__)
 		self.setWindowIcon(qicons.stupid.clown.QIcon)
 
-		self.innerLayout = QtGui.QVBoxLayout()
-		w = 15
-		self.innerLayout.setContentsMargins(w,w,w,w)
-		self.mainLayout.addLayout(self.innerLayout)
+		with qtw.Widget(self,
+						styleSheet = "QToolTip {color: black}",
+						contentsMargins = (0,0,0,0))\
+			 as self.centralWidget:
+			self.setCentralWidget(self.centralWidget)
 
-		self.taskFrame = self._setupQshotFrame(TaskWorkFrame)
-		self.workFrame = self._setupQshotFrame(WorkFrame)
-		self.workFrame.showPopupMessageSignal.connect(self.showPopupMessage)
-		if HIDE_QSHOT_TASKS:
-			self.taskFrame.hide()
-		else:
-			self.workFrame.setMaximumHeight(200)
+			with qtw.HBoxLayout(contentsMargins=(0,0,0,0)) as self.mainLayout:
+				with qtw.Widget(self,
+								contentsMargins = (0,0,0,0),
+								maximumWidth=550):
+					w = 15
+					with qtw.VBoxLayout(contentsMargins=(0,0,0,0)) as self.oldGuiLayout:
+						self.header = self._buildHeader()
+						self.oldGuiLayout.addWidget(self.header)
 
-		self.summaryWidget = SummaryWidget(self)
-		self.innerLayout.addWidget(self.summaryWidget)
+						with qtw.VBoxLayout(contentsMargins = (w,w,w,w)):
+							self.taskFrame = self._setupQshotFrame(panels.TaskWorkFrame,
+																   self.oldGuiLayout)
+							self.workFrame = self._setupQshotFrame(panels.WorkFrame,
+																   self.oldGuiLayout)
+							self.workFrame.showPopupMessageSignal.connect(self.showPopupMessage)
+							self.workFrame.setMaximumHeight(200)
 
-		self.contextLabel = ContextLabel(self, self.app)
-		self.innerLayout.addWidget(self.contextLabel)
+						self.summaryWidget = widgets.SummaryWidget(self)
+						self.oldGuiLayout.addWidget(self.summaryWidget)
+
+						self.contextLabel = widgets.ContextLabel(self, self.app)
+						self.oldGuiLayout.addWidget(self.contextLabel)
+
+				self.newGui = self._setupQshotFrame(panels.ShinyNewGui,
+													self.mainLayout)
 
 		self.statusBar = QtGui.QStatusBar(self)
 		self.setStatusBar(self.statusBar)
-
+		self._popup = None
 		##from qshot.qt.qthelpers import addWidgetToolTips
 		##addWidgetToolTips(self)
 
-	def _setupQshotFrame(self, cls):
+	def _buildHeader(self):
+		header = widgets.Header(self, self.app.user, self.app.date)
+		header.dateChanged.connect(self.dateChangedSignal)
+		header.userChanged.connect(self.userChangedSignal)
+		header.submitClicked.connect(self.submit)
+		#header.reloadClicked.connect(self.reload)
+		#self.mainLayout.addLayout(header.ui.mainLayout)
+		header.ui.widget.setFixedHeight(80)
+		return header
+
+	def _setupQshotFrame(self, cls, layout):
 		widget = cls(self, self.app, self.app.user, self.app.date)
-		self.innerLayout.addWidget(widget)
+		layout.addWidget(widget)
 		self.header.userChanged.connect(
 	        lambda usr: widget._userChanged(usr))
 

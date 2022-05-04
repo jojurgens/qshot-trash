@@ -11,6 +11,7 @@ LOG = loggers.getLogger(__name__)
 class TaskWorkFrame(QtGui.QFrame):
 	gridSelectionChangedSignal = QtCore.Signal(dict)
 	dataSavedSignalFromQlockPanel = QtCore.Signal(str, object)
+	_hideToolBar = True
 	_qshotClass = application.EntityWindow.taskwork
 	_title = 'Qshot Tasks'
 	_what = 'Tasks'
@@ -20,8 +21,6 @@ class TaskWorkFrame(QtGui.QFrame):
 		super(TaskWorkFrame, self).__init__(parent)
 		isinstance(app, qclock_app.QClockApp)
 		self.app = app.connect(self)
-		#self._user = user
-		#self._date = date
 
 		self.setFrameShape(QtGui.QFrame.NoFrame)
 		with qtw.VBoxLayout(self) as self.mainLayout:
@@ -43,7 +42,8 @@ class TaskWorkFrame(QtGui.QFrame):
 			self.innerLayout.setContentsMargins(20, 0, 0, 0)
 
 		self.buildPage()
-		self.toggleToolbar(hide=True)
+		if self._hideToolBar:
+			self.toggleToolbar(hide=True)
 
 	def contextChanged(self, context):
 		self.page.pageGrid.LOADER.fillGrid(context.tasks)
@@ -75,7 +75,7 @@ class TaskWorkFrame(QtGui.QFrame):
 		self.grid = page.PANELS._mainGrid()
 		self.toolbar = page.PANELS.mainPage.toolBar
 		self.page = page
-		self.toolbar.hide()
+		#self.toolbar.hide()
 
 		self.grid.SHITBALL_PARTY.connect(lambda x: self._modelDataEdited(x))
 		self.grid.signal_gridSelectionChanged.connect(
@@ -107,7 +107,7 @@ class TaskWorkFrame(QtGui.QFrame):
 		self.page.pageGrid.gridUpdater.updateRows(changed, caller='qclock._modelDataEdited')
 
 	def _userChanged(self, user):
-		LOG.debug('_userChanged %s' % user)
+		qshot.RAISE_HELL('_userChanged %s' % user)
 		self.toolbar.megaWidget._userChanged(user)
 
 	def _makeLabel(self, text):
@@ -158,6 +158,17 @@ class WorkFrame(TaskWorkFrame):
 
 	def _modelDataEdited(self, data):
 		self.app.api.update_fm_activities(data['rows'], data['column'], data['value'])
+
+
+class ShinyNewGui(TaskWorkFrame):
+	_hideToolBar = False
+	from qshot.entities.qclock.page.qclock_page import Page as _pageClass
+
+	def contextChanged(self, context):
+		self.page.pageGrid.LOADER.fillGrid(context.qclock_entries)
+
+	def toggleToolbar(self, show=None, hide=None):
+		pass
 
 
 class Grid(gr.PageGrid):
