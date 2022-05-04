@@ -7,8 +7,6 @@ import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 from qshot import loggers
 from qshot import qgrid
-import qshot.apps.qclock.config as qclockconf
-
 
 from . import get_page_module
 from . import entity_grid_load

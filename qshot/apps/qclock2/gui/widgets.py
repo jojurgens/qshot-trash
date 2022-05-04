@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 
+import qshot
 from qshot import icons2 as qicons
 from qshot.apps.qclock.ui import header_ui
 from qshot.qt import QtGui, QtCore, qthelpers as qth
@@ -14,6 +15,8 @@ class Header(QtGui.QWidget):
 		super(Header, self).__init__(parent)
 		self.setFixedHeight(88)
 		self.ui = self.header = header_ui.Ui_Form()
+		app = qshot.get_app(self)
+		app.connect(self)
 
 		self.header.setupUi(self)
 		self.ui.label.setText(u'KuKlåkk beta')
@@ -38,7 +41,7 @@ class Header(QtGui.QWidget):
 		self.ui.datePrevious.clicked.connect(self.ui.dateEdit.stepDown)
 		self.ui.dateNext.clicked.connect(self.ui.dateEdit.stepUp)
 
-	def setContext(self, context):
+	def contextChanged(self, context):
 		qth.setValue(self.ui.dateEdit, context.date, blockSignals=True)
 		# FixMe: refresh user
 

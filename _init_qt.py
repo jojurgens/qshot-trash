@@ -223,9 +223,9 @@ def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='', apply
 
 	# Resize the image if needed
 	screen = QtGui.QDesktopWidget().screenGeometry()
-	if QtGui.QDesktopWidget().screenGeometry().width() < 2000:
-		splash_pix = splash_pix.scaled(600, 700,
-                                       Qt.KeepAspectRatio, Qt.SmoothTransformation)
+	#if QtGui.QDesktopWidget().screenGeometry().width() < 2000:
+	#	splash_pix = splash_pix.scaled(600, 700,
+    #                                   Qt.KeepAspectRatio, Qt.SmoothTransformation)
 
 	#transform = QtGui.QTransform().rotate(-90)
 	#splash_pix = splash_pix.transformed(transform, QtCore.Qt.SmoothTransformation)

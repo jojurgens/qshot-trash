@@ -3,7 +3,6 @@ from qshot import loggers2 as loggers
 from qshot.qt import qtwidgets2 as qtw
 from qshot.gui import toolbar3
 from qshot.entities.taskwork.page.taskwork_create import MegaNiceToolbar
-import qshot.apps.qclock.config as qclockconf
 
 class ToolBar(toolbar3.ToolBar):
 	page_type = 'TaskWork'

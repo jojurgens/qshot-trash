@@ -89,6 +89,7 @@ class TaskWorkFrame(QtGui.QFrame):
 			self.page.gui.rightPane.hide()
 
 	def _modelDataEdited(self, data):
+		LOG.info('_modelDataEdited')
 		result = self.app.api.set_column_value(entity_type = data['rows'][0]['entity_type'],
 		                                      ids = [x['id'] for x in data['rows']],
 		                                      column = data['column'],
@@ -173,6 +174,7 @@ class ShinyNewGui(TaskWorkFrame):
 
 class Grid(gr.PageGrid):
 	SHITBALL_PARTY = QtCore.Signal(dict)
+
 	def __init__(self, *args, **kwargs):
 		super(Grid, self).__init__(*args, **kwargs)
 
@@ -181,4 +183,6 @@ class Grid(gr.PageGrid):
 		Intercept standard Qshot saving functionality and just push signal
 		straight up to app. This is just a feeble attempt at untangling 12 years of
 		spaghetti"""
+		#app = qshot.get_app(self)
+		#app.something_happened('data_changed', data)
 		self.SHITBALL_PARTY.emit(data)

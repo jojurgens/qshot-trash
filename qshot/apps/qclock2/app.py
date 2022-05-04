@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 from __future__ import print_function, absolute_import, division
-
+# tues 11
+# wed 12
 
 if __name__ == '__main__':
 	# Python 3 absolute imports go to hell
@@ -10,7 +11,7 @@ if __name__ == '__main__':
 	sys.exit(0)
 
 import os, sys, time
-from datetime import date, timedelta
+import datetime as dt
 _total_time = time.time()
 
 import qshot
@@ -37,9 +38,6 @@ if False:
 
 
 qshot._RUNNING_QCLOCK2 = True
-SHOW_OTHER_TASKS = True
-SEPARATE_HEADER_CLASS = qshot.DEBUGMODE
-HIDE_QSHOT_TASKS = False #'dev' in __file__ # testing something
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
@@ -53,9 +51,8 @@ else:
 	_app_baseclass = application2.Application2
 	_api_baseclass = application2.Api2
 
-if cnf.STANDALONE_APP:
-	class _AppConfigHack(qshot.sdict):
-		pass
+class _AppConfigHack(qshot.sdict):
+	pass
 
 class QClockApp(_app_baseclass):
 	_name = 'QClock'
@@ -156,6 +153,7 @@ class QClockApp(_app_baseclass):
 		Any object that has a method named either ``contextChanged`` or ``context_changed`` are called with the context.
 		It is then up to the
 		"""
+		self._log.info('Push context `%s`' % self.context)
 		for child in self._children:
 			func = getattr(child, 'contextChanged', getattr(child, 'context_changed', None))
 			if func:
@@ -177,6 +175,7 @@ class QClockApp(_app_baseclass):
 
 	def connect(self, child):
 		if child not in self._children:
+			self._log.debug('Connected child %s to app' % child)
 			self._children.append(child)
 		return self
 
@@ -211,6 +210,8 @@ class QClockApp(_app_baseclass):
 
 
 class Api(_api_baseclass):
+	_log = loggers.getLogger(__name__+'.Api')
+
 	if cnf.STANDALONE_APP:
 		def __init__(self, app):
 			self.app = app

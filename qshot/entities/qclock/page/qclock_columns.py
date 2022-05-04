@@ -57,9 +57,10 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			('code', '', 'str', False, {'wordwrap': True }),#{'dataSetter': self.code_dataSetter}),
 			('  ', '', 'str', True, {})
 		])
-##		for col in self._columns_config:
-##			if '' not in col[-1]:
-##				col[-1]['cellDelegateClass'] = QClockDelegate
+		for col in self._columns_config:
+			if col[0] not in ('shittyRowHeightHack', 'title',
+							'mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'):
+				col[-1]['hidden'] = True
 
 		self.args = {
 		    'gridConfig': gridConfig or {},
@@ -70,10 +71,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 				'fm_category_label': 51,
 				'hrs_activity_label': 67,
 				'hrs_activity_name': 67,
-				'title': 106},
-		    'columns_hide': [c[0] for c in self._columns_config
-							 if c[0] not in ('shittyRowHeightHack', 'title',
-											 'mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun')],
+				'title': 188},
+		    'columns_hide': [],
 		    'tooltips': {}
 		}
 		self.do_that_thing()
