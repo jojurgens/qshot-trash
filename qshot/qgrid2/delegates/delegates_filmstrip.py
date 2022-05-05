@@ -468,14 +468,26 @@ class FilmStripDelegate(ThumbnailBaseClass):
 
 		if not thumbOrigHeight:
 			if thumbOrigWidth:
-				#qgridconfig.THUMBNAIL_SIZES
-				thumbOrigHeight = { 64:  36,
+				# We've removed some of the thumbnail sizes, but they're still stored
+				# on the thumbnail entries in the database. So fall back to the
+				# nearest thumbnail size that does exist
+				if thumbOrigWidth ==  64:
+					thumbOrigWidth = 128
+				if thumbOrigWidth == 150:
+					thumbOrigWidth = 128
+				if thumbOrigWidth == 240:
+					thumbOrigWidth = 320
+				if thumbOrigWidth == 512:
+					thumbOrigWidth = 720
+
+				thumbOrigHeight = { ##64:  36,  # deprecated thumbnail size
 				                    128:  72,
-				                    150:  150, # pelle2 uses this
-				                    240: 135,
+				                    ##150: 150, # deprecated thumbnail size - pelle2 used this
+				                    ##240: 135, # deprecated thumbnail size
 				                    320: 180,
-				                    512: 288,
-				                    720: 405}[thumbOrigWidth]
+				                    #512: 288, # deprecated thumbnail size+
+				                    720: 405
+				                    }[thumbOrigWidth]
 			else:
 				thumbOrigHeight = 111
 		if not thumbOrigWidth:

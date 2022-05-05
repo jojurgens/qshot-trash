@@ -466,7 +466,7 @@ if __name__ == "__main__":
 	player.setDeferredMovie(r"N:\kutoppen\editorial\sequences\q031.0\shots\comp\q031.0_s039.0_comp.mov")
 
 	_thumbnail = """{'filmstrip_sizes': '320', 'f-rev': '2.6.10g',
-	                 'thumbnail_sizes': '64,128,240,320,512,720',
+	                 'thumbnail_sizes': '128,320,720',
 	                 'thumbnail_created_at': datetime.datetime(2017, 12, 28, 13, 0, 20, 891000),
 	                 'filmstrip_framenums': [1501, 1504, 1507, 1510, 1513, 1516, 1519, 1522, 1525, 1528, 1531, 1534, 1537, 1540, 1543, 1546],
 	                 'filmstrip_created_at': datetime.datetime(2017, 12, 28, 13, 0, 20, 891000),

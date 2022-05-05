@@ -26,9 +26,11 @@ import qshot.sql.helpers as sqh
 from qshot.projectpaths import version_path as vpaths
 import convert
 import paths as tpaths
+import config_thumbnail as tconfig
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
+
 
 class CreateThumbnailFilmstrip(object):
 	def __init__(self, entity,
@@ -194,7 +196,7 @@ class CreateThumbnailFilmstrip(object):
 				self.entry.update({
 					'thumbnail_path':    self.path_thumbnail,
 					'thumbnail_sourceframe':  None,
-					'thumbnail_sizes':   ','.join(map(str, [64, 128, 240, 320, 512, 720])),
+					'thumbnail_sizes':   ','.join(map(str, tconfig.THUMBNAIL_SIZES)),
 					'thumbnail_created_at': datetime.datetime.now(),
 					't-rev': qshot.__version__})
 
@@ -418,8 +420,7 @@ class CreateThumbnailFilmstrip(object):
 		if not source:
 			return
 
-		func = convert.convert_thumbnail
-		for w,h in ((64,36),(128,72),(128,72),(240,135),(320,180),(512,288),(720,405)):
+		for w,h in tconfig.THUMBNAIL_WIDTH_HEIGHT:
 			args = {'source': source,
 			        'target': self.path_thumbnail % w,
 			        'source_width': 1280,
@@ -429,7 +430,7 @@ class CreateThumbnailFilmstrip(object):
 			        'rotate': self.rotate,
 			        'print_': self.print_,
 					'thumbnail_callback': self.thumbnail_callback}
-			func(**args)
+			convert.convert_thumbnail(**args)
 			self.entry['thumbnail_sourceframe'] = int(Path(source).splitnum()[1])
 
 		if self.is_movie:
@@ -499,7 +500,7 @@ class CreateThumbnailFilmstrip(object):
 
 			self.frames = [f[0] for f in self.frames]
 
-		for w, h in ((320,180),):#(512,288),):#, (720,480)):
+		for w, h in ((320,180),):# (720,480)):
 			self.montage_result = filmstrip_montage(self.entry, w, h,
 			                                        self.frames,
 			                                        self.path_filmstrip,
@@ -681,7 +682,6 @@ def filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0, print_=False):
 ##	##if stderr:
 ##	##	result
 ##
-##	# {'filmstrip_sizes': '320', 't-rev': '3.0-beta55-dev10', 'thumbnail_created_at': '2020-04-03 20:41:30.458000', 'thumbnail_sizes': '64,128,240,320,512,720', 'f-rev': '3.0-beta55-dev10', 'filmstrip_path': u'S:/pipeline/qshot_storage2/thumbnails/kutoppen2/Version/151000/150922/q075.0_s001.0_filmstrip_%i.jpg', 'ext': 'jpg', 'filmstrip_framenums': [999, 1013, 1027, 1041, 1055, 1069, 1083, 1097, 1111, 1125, 1139, 1153, 1167, 1181, 1195, 1209], 'source': u'N:/kutoppen2/footage/q075.0/shots/q075.0_s001.0/output_anim/v001/q075.0_s001.0_anim_v001.%05d.jpg', 'source_in': 999L, 'filmstrip_gapsize': 14L, 'thumbnail_sourceframe': 1111, 'filmstrip_created_at': '2020-04-03 20:41:30.458000', 'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/kutoppen2/Version/151000/150922/q075.0_s001.0_thumbnail_%i.jpg', 'source_out': 1214L, 'filmstrip_frames': 16}
 
 
 
