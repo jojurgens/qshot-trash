@@ -2,22 +2,26 @@ import types
 import qshot
 from qshot import constants as c
 import qshot.config
-import qshot.gui.pages.page_config
 
-has_sidebar = 'Task Shot Asset Cut Movie Note Playlist Project Take Version Sequence '.split(' ')
+_projects_with_takes = [
+	'solan', 'solan2', 'solan3', 'knerten4', 'knerten5', 'kardemommeby',
+	'hakkebakke_pilot', 'hakkebakke', 'goretex_lucywalker',
+	'hakkebakke_purgatory', 'solan3_purgatory']
+
+has_sidebar = 'Task Shot Asset Cut Movie Note Playlist Project Take Version Sequence Element'.split(' ')
 
 has_subtabs = ('Task Shot Asset Assetfile Computer Movie Note Playlist Slate Render User' +\
-			   ' Project PublishFile Sequence Task Version SmUnitSetup SmLightSetup ' +\
+			   ' Project PublishFile Sequence Task Version SmLightSetup Element ' +\
 			   c.PLAYLIST_PAGETYPE + ' Skattefunn').split(' ')
 
 has_notes = ['Asset', 'Sequence', 'Shot', 'Take', 'Version',
 			 'Task', 'Note', 'Assetfile', 'Slate', 'Render',
-			 c.PLAYLIST_PAGETYPE]
+			 c.PLAYLIST_PAGETYPE, 'Element']
 
 auto_load = ('Asset Computer Config Note Project PublishEvent Candidate'
 			 ' PublishFile Render Sequence Task User'
 			 ' Qa_activities Qa_hours TaskWork Work').split(' ')
-show_all_when_no_filters = ('Asset Computer SmUnitSetup SmLightSetup'
+show_all_when_no_filters = ('Asset Computer SmLightSetup Element'
 							' Qa_activities Qa_hours TaskWork Work').split(' ')
 page_without_filters = ['Sequence']
 
@@ -33,8 +37,10 @@ has_retire      = ['Asset', 'Shot', 'Version', 'Task', 'Take', 'TaskWork', 'Sequ
 ##	menu_retire.append('Sequence')
 has_editMenu    = ['Shot']
 
-grid_enableDrag = ['Asset', 'Assetfile', 'Version', 'Shot', 'Note', 'Movie', 'PublishFile', 'Take', 'Slate']
-grid_acceptDrop = ['Asset', 'Assetfile', 'Sequence','Shot', 'Movie', 'Project', 'PublishFile', 'User', 'Slate']
+grid_enableDrag = ['Asset', 'Assetfile', 'Version', 'Shot', 'Note', 'Movie',
+				   'PublishFile', 'Take', 'Slate', 'Element']
+grid_acceptDrop = ['Asset', 'Assetfile', 'Sequence','Shot', 'Movie', 'Project',
+				   'PublishFile', 'User', 'Slate', 'Element']
 grid_acceptEntityDrop = {
 	# What kind of entity types can be dropped into various pages
 	'Slate': ['Shot', 'Sequence', 'Slate'],
@@ -59,15 +65,15 @@ grid_thumbnailRatio = {
 
 subtabs_explorer = ('Project', 'Asset', 'Sequence',  'Shot', 'Task', 'Take',
 					'Movie', 'Version', 'Slate', 'Assetfile', 'Render',
-					c.PLAYLIST_PAGETYPE)
+					c.PLAYLIST_PAGETYPE, 'Element')
 subtabs_versions = ('Shot', 'Task', 'Take', 'Movie')
 subtabs_gallery  = ('Project', 'Asset', 'Sequence', 'Task', 'Shot', 'Assetfile',
-					'Slate', 'SmUnitSetup', 'SmLightSetup')
+					'Slate', 'SmLightSetup')
 subtabs_tasks    = ('Asset','Shot', 'Take', 'Version', 'Movie', 'Assetfile',
-					'Task', 'Sequence', 'User', c.PLAYLIST_PAGETYPE)
+					'Task', 'Sequence', 'User', c.PLAYLIST_PAGETYPE, 'Element')
 subtabs_linked_asset_shot = ('Asset', 'Shot')
 subtabs_info     = ('Shot', 'Asset', 'Sequence', 'Version', 'Task',
-					'Movie', 'Slate', 'TaskWork', c.PLAYLIST_PAGETYPE)
+					'Movie', 'Slate', 'TaskWork', c.PLAYLIST_PAGETYPE, 'Element')
 if qshot.USERNAME in qshot.config._GDPR:
 	subtabs_work     = ('Asset', 'Sequence', 'User', 'Task')
 else:
@@ -121,11 +127,11 @@ class PageConfig(qshot.sdict):
 				self[k] = v
 
 		# Apply entity_type specific overrides
-		for k, types in CONFIGS.items():
+		for k, ent_types in CONFIGS.items():
 			if k not in self:
 				override = pageArguments.pop(k, None)
 				if override is None:
-					self[k] = self.page_type in types
+					self[k] = self.page_type in ent_types
 				else:
 					self[k] = override
 
@@ -139,8 +145,9 @@ class PageConfig(qshot.sdict):
 				self[k] = None
 		del(pageArguments_novalue)
 
-		self.has_right_sidebar = any([self.has_details, self.has_notes, self.has_movie,
-									  self.side_tabs, self.subtabs_info])
+		if not self.has_right_sidebar:
+			self.has_right_sidebar = any([self.has_details, self.has_notes, self.has_movie,
+										  self.side_tabs, self.subtabs_info])
 
 	def __repr__(self):
 		return '<PageConfig (%s/%s) at %s>' % (self.page_type, self.projectname,
@@ -153,15 +160,68 @@ class PageConfig(qshot.sdict):
 		if gridConfig:
 			self.gridConfig.update(gridConfig)
 
-		pcnf = qshot.gui.pages.page_config
 		self._setGridConfig('instaLoadThumbnails', self.is_subtab)
 		self._setGridConfig('enableDragXXX', self.page_type in grid_enableDrag)
 		self._setGridConfig('acceptDropXXX', self.page_type in grid_acceptDrop)
 		self._setGridConfig('acceptEntityDrop', grid_acceptEntityDrop.get(self.page_type, []))
 		self._setGridConfig('thumbnailRatio', grid_thumbnailRatio.get(self.page_type, 1))
+		self._addCustomColumns()
+
+	def _addCustomColumns(self):
+		# .....................................................................
+		# 2022-00 Add custom columns. I have no idea where to put this, so just using
+		# gridConfig for now, since that means less refactor crap, and we need
+		# to wait for the other qgrid branches to be merged in before doing it
+		# properly
+
+		assert c.CUSTOM_COLUMNS # ide helper
+		self.gridConfig[c.CUSTOM_COLUMS_ENABLED] \
+		    = self.page_type in qshot.sql.model._HAS_CUSTOM_COLUMNS
+
+ 		if self.gridConfig[c.CUSTOM_COLUMS_ENABLED]:
+			from qshot.api import ColumnSchemaCache
+			self.gridConfig[c.CUSTOM_COLUMNS_GRIDCONFIG] = []
+
+			schemas = ColumnSchemaCache.get(self.page_type, self.project['code'])
+			if schemas:
+				for schema in schemas:
+					if not schema.gui_visible:
+						continue
+					code = schema.code.split('/')[-1]
+					##if code not in columnNames:
+					entry = {
+						'code': code,
+						'nicename': schema.name,
+						'datatype': schema.datatype,
+						'editable': schema.datatype!='assetlist',
+						'hidden': not schema.default_visible,
+						'private': not schema.gui_visible,
+						'columnGroup': schema.category or 'Custom Columns',
+						'customColumnSchema': schema.__dict__
+					}
+					self.gridConfig[c.CUSTOM_COLUMNS_GRIDCONFIG].append(entry)
+					if schema.datatype=='list':
+						entry['cellContextMenuArgs'] = {'shitBallz': 123}
+				##if schema.datatype=='assetlist':
+				##	c.CUSTCOL_CLOTHSIM
+				##	clothInsertIndex = [i for i, x in enumerate(self._columns_config)
+				##	                    if isinstance(x, tagEditor.AssetColumn)][0]
+				##	col = tagEditor.AssetColumn(code=code,
+				##	                            editable=False,
+				##	                            nicename=prop.name,
+				##	                            **entry[-1])
+				##	self._columns_config.insert(clothInsertIndex, col)
+				##else:
+				##	self._columns_config.insert(insertIndex, entry)
+				##insertIndex += 1
+
 
 	def _setGridConfig(self, key, value):
 		if key not in self.gridConfig:
 			if key=='thumbnailRatio' and not value:
 				value = 1
 			self.gridConfig[key] = value
+##
+##def reactionaryRefactorFactory(view, schema, **kwargs):
+##	# We're going to reactor how contextmenus are called, so this is a temp solution
+##	kwargs

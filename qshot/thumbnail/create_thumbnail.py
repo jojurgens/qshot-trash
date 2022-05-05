@@ -12,8 +12,6 @@ import qshot.config.environment as env
 from . import config_thumbnail as thumb_config
 from . import image
 
-IMAGEMAGICK = env.getenv('IMAGEMAGICK_LOCAL', env.getenv('IMAGEMAGICK', True), True, 'warn')
-
 from qshot import loggers
 _LOG = loggers.getLogger(__name__)
 
@@ -214,8 +212,8 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
         'thumbnail_fit': fit,
         'thumbnail_date': Path(convert).modified().str,
         'thumbnail_sizes': [size],
-        'thumbnail_origin': str(source).replace('//','/'),
-        'thumbnail_source': str(source).replace('//','/'),
+        'thumbnail_origin': source.str.replace('//','/'),
+        'thumbnail_source': source.str.replace('//','/'),
         'thumbnail_source_dimensions': (sizes['source_width'], sizes['source_height']),
         'thumbnail_source_filesize': source.size_kb(),
         'thumbnail_source_date': source.modified().str
@@ -503,6 +501,7 @@ def copy_source_image(projectname, entity_type, entity_id, source,
 	return source_backup
 
 def _fix_none_ascii_names(source, error_callback):
+	return True
 	try:
 		str(source)
 	except Exception as err:

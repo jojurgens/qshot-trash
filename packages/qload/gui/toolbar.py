@@ -179,7 +179,7 @@ class QLoadToolBar(QtGui.QToolBar):
 		for ac in self._actions.values():
 			ac.setText(ac._TEXT)
 		if self.width() < self.sizeHint().width():
-			actions = self._actions.values()
+			actions = list(self._actions.values())
 			actions.reverse()
 			i = 0
 			while self.width() < self.sizeHint().width() and i<len(self._actions):

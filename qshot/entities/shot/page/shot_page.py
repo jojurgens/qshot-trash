@@ -2,6 +2,7 @@ import time
 from warnings import warn
 
 import qshot
+from qshot import Path
 from qshot import constants as c
 import qshot.config as CONFIG
 import qshot.config.tasks as config_tasks
@@ -156,19 +157,24 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	def __commands(self): pass
 
 	def _command_delegator(self, what, args):
-		if what=='rename_shots':
-			import qshot.entities.shot.form_old.shitform_scratch as details_scratch
-			details_scratch.rename_shots(self)
+		if what == c.SUBMIT_CACHE:
+			import qshot # stupid python
+			import qshot.actions.submit_cache as sub
+			if Path(qshot.ROOT, 'actions/submit_cache.pyc').exists():
+				Path(qshot.ROOT, 'actions/submit_cache.pyc').remove()
 
-		elif what=='move_shots':
-			import qshot.entities.shot.form_old.shitform_scratch as details_scratch
-			details_scratch.move_shots(self)
-
-		elif what == c.SUBMIT_CACHE:
 			entities = args.pop('entities', self._pageSelectedEntities())
 			try:
-				import qshot.actions.submit_cache
-				qshot.actions.submit_cache.submit_cache(entities, widget=self.widget)
+				import qshot.actions.submit_cache as sub
+				sub.submit_cache(entities, widget=self.widget)
+			except Exception as err:
+				self.app18.window.show_traceback(err, raise_exception=True)
+
+		elif what == c.SUBMIT_CACHE_BETA:
+			entities = args.pop('entities', self._pageSelectedEntities())
+			try:
+				import qshot.actions.submit_cache as sub
+				sub.submit_cache_beta(entities, widget=self.widget)
 			except Exception as err:
 				self.app18.window.show_traceback(err, raise_exception=True)
 

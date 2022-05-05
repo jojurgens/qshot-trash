@@ -54,7 +54,7 @@ for i in range(5):
 	print 'Shot columns: %s seconds' % (round(time.time()-TM, 3))
 
 	TM = time.time()
-	columns = Shot.columns(relationships=False).keys()
+	columns = viewkeys(Shot.columns(relationships=False))
 	tats = execute('SELECT %s FROM Shot WHERE retired=0 AND project_id=408' % ','.join(columns))
 	print 'Shot execute1: %s seconds (%i columns)' % (round(time.time()-TM, 3), len(columns))
 

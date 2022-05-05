@@ -39,26 +39,9 @@ class Exporter(object):
 		self._writers = {}
 
 	def fetch(self, **filters):
-		records, tasks = [], []
-		entity_type = self.entity_type
-
 		entities = api._fnd('Shot', projectname=self.projectname)
 		self.entity_ids
 		entities.fetch_custom_columns()
-		#q = entities._queryset.query
-		#q = q.filter(Shot.projectname=='fitta')
-		#entities._queryset.query = q
-
-		#if self.limit:
-		#	query = query.limit(self.limit)
-		#if filters:
-		#	query = query.filter(**filters)
-		#if self.entity_ids:
-		#	query = query.filter(table.id.in_(self.entity_ids))
-
-		##import qshot.sql.helpers as sqh; sqh.print_query(query)
-		#records = query.all()
-
 		self.entities = entities
 		return self
 

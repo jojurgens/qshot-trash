@@ -6,7 +6,7 @@ import _bootstrap
 import qshot
 from qshot.qt import QtCore, QtGui
 import qshot.icons2 as qicons
-from qshot.lib.qpath import Path
+from qshot import Path
 from qshot.lib.dicts import sdict
 from qshot.qt.color import Color2
 from qshot.qgrid2.controller import Controller

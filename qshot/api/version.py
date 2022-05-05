@@ -1,9 +1,9 @@
 from __future__ import print_function
+
 __all__ = ['create_version', 'duplicate_version']
 
 import os
 from sqlalchemy.sql.expression import _BinaryExpression
-from six import viewitems
 import qshot
 from qshot import Path
 import qshot.config.tasks as _config_tasks
@@ -88,7 +88,7 @@ def create_version(project, shot, step, layer='main', filepath='',
 		data['path_movie'] = path_relative
 	data.update(kwargs)
 
-	for k, v in viewitems(data):
+	for k, v in data.items():
 		if version[k] != v and v not in (None, ''):
 			try:
 				version[k] = v
@@ -117,7 +117,7 @@ def add_movie_to_version(version, filepath, metadata=None, update_version=True,
 	mov_date = filepath.modified().datetime
 	for k, v in (('_filetypes', filetypes),
 				 ('path_movie', str(filepath2)),
-				 ('movie_date', mov_date)): 
+				 ('movie_date', mov_date)):
 		if version[k] != v:
 			PRINT('Change %s - new: %s, version: %s' % (k, v, version[k]))
 			changes[k] = v
@@ -150,7 +150,7 @@ def add_movie_to_version(version, filepath, metadata=None, update_version=True,
 		import pprint
 		pprint.pprint(changes)
 	if commit and changes:
-		for k, v in viewitems(changes):
+		for k, v in changes.items():
 			PRINT('set Version.%s=%s' % (k, v))
 			version[k] = v
 		PRINT('commit')

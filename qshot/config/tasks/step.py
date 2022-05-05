@@ -216,7 +216,7 @@ class Steps3(_Steps):
 			if not entity_type:
 				print('ERROR: Steps3 called with entity_type None')
 				return []
-			steps = self[entity_type].values()
+			steps = list(self[entity_type].values())
 
 		if playable and entity_type=='Shot':
 			if projectcode in STEP_STATUS_CONFIG.playable_steps_2:
@@ -285,7 +285,7 @@ def sort_tasks_by_step(entities):
 
 def get_steps(entity_type, projectname='', playable=False):
 	if entity_type=='stupid_tasknote_hack':
-		steps = STEPS3._all.values()
+		steps = list(STEPS3._all.values())
 	else:
 		if projectname in ('Asset','Sequence','Shot'):
 			raise qshot.exc.ArgumentError('entity_type argument goes first')

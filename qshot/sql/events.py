@@ -51,9 +51,8 @@ from base import DeclarativeBase, RequiredFieldMissing
 from qshot.sql.events_record import EventLog, DISABLE_META_COLUMN
 
 if qshot.database_config.sqlite:
-	NO_EVENTS2 = not qshot.database_config._sqlite_events
+	NO_EVENTS2 = not qshot.database_config.sqlite_events
 else:
-	# huh? NO_EVENTS2 = qshot.database_config._sqlite_events is not True
 	NO_EVENTS2 = False
 
 _COUNT_NOTES = False
@@ -213,6 +212,8 @@ def before_insert(mapper, connection, target):
 	if 'code' in columnnames and not target.code:
 		# make config option?: and getattr(conf, '_require_code', True)
 		raise RequiredFieldMissing("%s: 'code' not set" % target)
+	if not isinstance(target, qshot.sql.base.EntityBase):
+		return
 
 	# If ``project_id`` is not set on the target, and a project is required,
 	# ``RequiredFieldMissing`` is raised.

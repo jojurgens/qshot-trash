@@ -95,30 +95,30 @@ def find_or_create(user, task=None, entity=None, step='', date=None,
 			return _gui_find_one('TaskWork', id=work.id)
 
 
-def copy_previous_day(user, target_date=None):
-	target_date or date.today()
+def copy_previous_day(user, target_date=None, max_previous_days=30):
+	target_date = target_date or date.today()
 	messages = {'created': [], 'exists': [], 'ended': []}
 
 	# Fetch all activities from Qore, so we can be sure we don't copy
 	# any activities that have ended
-	import qshot.apps.fmsync.filemaker as fmdb
+	from qshot.apps.qclock import qore_readers
 	ended = []
-	for ac in fmdb.get_ended_activities():
+	for ac in qore_readers.get_ended_activities():
 		ended.append((ac['project_id'], ac['qs_step']))
 
 	# step backwards in database to find last day with entries
-	day = target_date
+	prev_day = target_date
 	i = 0
 	while 1:
 		i += 1
-		if i > 7:
-			return []
-		day = day - timedelta(days=1)
+		if i > max_previous_days:
+			return [None, {'nothing_found': 'Found no entries in the past %i days' % max_previous_days}]
+		prev_day = prev_day - timedelta(days=1)
 		# NotImplementedError: Don't know how to literal-quote value datetime.date(2021, 6, 8)
-		rows = find('TaskWork', date=day.strftime('%Y-%m-%d'), user_id=user['id'])
+		rows = find('TaskWork', date=prev_day.strftime('%Y-%m-%d'), user_id=user['id'])
 		if rows:
 			break
-	assert day != date.today()
+	assert prev_day != target_date
 
 	new_entries = []
 	for row in rows:

@@ -1,6 +1,5 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function, absolute_import
-from qsix import *
 
 __all__ = ['create_note', 'set_step', 'attach_image', 'save_annotated_image',
            'remove_annotated_image', 'find_notes_by_linked_entity']
@@ -140,7 +139,7 @@ def create(subject        = '',
 	else:
 		code = h.str_safe(data.get('content') or 'note')
 	try:
-		code = project['code'] + '/' + viewvalues(linked)[0][0].code + '/' + code
+		code = project['code'] + '/' + list(linked.values())[0][0].code + '/' + code
 	except:
 		pass
 	code = code[:255]
@@ -527,13 +526,13 @@ def set_thumbnail_from_entity(note, attachment=None, commit=True): # from 3.5
 
 	elif note.shots:
 		# this needs a lot of optimization!
-		import qshot.reader_new as read
-		versions = read.add_master_version_to_shot(n['shots'],
-	                                               step = n['step'] or 'date',
-	                                               inject = True)
-		print('add_master_version_to_shot')
+		import qshot.gui.readers as rd
+		versions = rd.add_latest_version_to_shots(n['shots'],
+												  step = n['step'] or 'date',
+												  inject = True)
+		print('add_main_version_to_shots')
 		if versions:
-			setattr(note, '_thumbnail', viewvalues(versions)[0].DATA['_thumbnail'])
+			setattr(note, '_thumbnail', list(versions.values())[0].DATA['_thumbnail'])
 			changed = True
 
 	elif note.assets:
@@ -543,31 +542,6 @@ def set_thumbnail_from_entity(note, attachment=None, commit=True): # from 3.5
 
 	if commit and changed:
 		note.commit()
-
-##def __filepath_unicode_check(widget, path):pass
-##	try:
-##		str(path)
-##	except:
-##		if any([x in path.lower() for x in (u'æ',u'ø',u'å')]):
-##			message =  u'The imågæ ør følder påth cøntåins illægål chåråctærs'
-##		else:
-##			message =  (u'The image or folder path contains illegal characters.<br>'
-##			            'Only use A to Z, underscore, hyphen and numbers')
-##
-##		try:
-##			chars = []
-##			for x in path:
-##				try:
-##					str(x)
-##					chars.append(x)
-##				except:
-##					chars.append(u'<font color=orange>%s</font>'%x)
-##			message += '<br><br>' + ''.join(chars)
-##		except:
-##			pass
-##
-##		QtGui.QMessageBox.critical(widget, "You KNOW that's not allowed!",
-##		                           message, QtGui.QMessageBox.Ok)
 
 
 from UserList import UserList
@@ -686,7 +660,7 @@ def find_notes_by_linked_entity(link_type,
 		and link_type=='Version'
 		and parent_entity['shot_id']):
 		shotnotes_query = Note.query(joinedload=['versions', 'tasks', 'assetfiles', 'sequences'],
-		                             precommit=False)\
+		                            precommit=False)\
 		                      .join(Shot.notes)\
 		                      .filter(Shot.id==parent_entity['shot_id'])
 		shotnotes = shotnotes_query.all()
@@ -696,9 +670,9 @@ def find_notes_by_linked_entity(link_type,
 		# Show sequence notes on shots. I kind'a think that this is happening
 		# elsewhere as well, but no time to deal with it
 		seqnotes_query = Note.query(joinedload=['versions', 'tasks', 'assetfiles', 'sequences'],
-								precommit=False)\
-	                     .join(m.Sequence.notes)\
-	                     .filter(m.Sequence.id==parent_entity['sequence_id'])
+		                            precommit=False)\
+		                 .join(m.Sequence.notes)\
+		                 .filter(m.Sequence.id==parent_entity['sequence_id'])
 		seqnotes = seqnotes_query.all()
 		for n in seqnotes:
 			# Cheap hack to tell the NoteSummaryDelegate to paint the seqname
@@ -719,7 +693,7 @@ def find_notes_by_linked_entity(link_type,
 	notes2 = {}
 	for note in notes:
 		notes2[note.id] = note.extract()
-	notes3 = NoteList(viewvalues(notes2))
+	notes3 = NoteList(list(notes2.values()))
 	tm_notes = time.time()-tm
 
 	# fetch replies linked to the notes we got. The Note panel needs this in order

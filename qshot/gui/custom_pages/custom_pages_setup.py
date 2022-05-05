@@ -17,6 +17,20 @@ class CustomPagesMenu(QtGui.QMenu):
 
 		self._header = header
 
+		qth.makeAction(self, 'Custom Columns',
+	                   lambda: self._setPageHack('ColumnSchema', None))
+
+		qth.makeAction(self, 'Computers',
+	                   lambda: self._setPageHack('Computer', None))
+		self.addSeparator()
+
+		qth.makeAction(self, 'KMB Light Setup/HDRI',
+	                   lambda: self._setPageHack('SmLightSetup', None))
+
+		qth.makeAction(self, 'Qvisten Assets',
+				       lambda: self._setPageHack('Asset',
+										qshot.config.default_projects['qvisten_assets']))
+
 		if qshot.USERNAME in qshot.config._GDPR:
 			qth.makeAction(self, '    QClock TimeLogs',
 				lambda: self._setPageHack('TaskWork', None),
@@ -25,6 +39,7 @@ class CustomPagesMenu(QtGui.QMenu):
 				lambda: self._setPageHack('Work', None),
 				qicons.logos.filemaker.QIcon)
 			self.addSeparator()
+
 			qth.makeAction(self, '    Qore TimeSheet Test',
 				lambda: self._setPageHack('Qa_hours', None),
 				qicons.icons.calendar.QIcon)
@@ -32,33 +47,17 @@ class CustomPagesMenu(QtGui.QMenu):
 				lambda: self._setPageHack('Qa_activities', None),
 				qicons.logos.filemaker.QIcon)
 			self.addSeparator()
+
 			qth.makeAction(self, '    ShittyFun',
 			               lambda: self._setPageHack('Skattefunn', None),
 			               qicons.icons.heart.QIcon)
-		qth.makeAction(self, '    Git Log',
-	        lambda: self._setPageHack('GitLog', None),
-	        ima.icon2('github'))
-		self.addSeparator()
+			qth.makeAction(self, '    Git Log',
+				lambda: self._setPageHack('GitLog', None),
+				ima.icon2('github'))
+			self.addSeparator()
 
-		#qth.makeAction(self, 'KMB Unit Setup',
-	    #               lambda: self._setPageHack('SmUnitSetup', None))
-
-		qth.makeAction(self, 'KMB Light Setup/HDRI',
-	                   lambda: self._setPageHack('SmLightSetup', None))
-
-		qth.makeAction(self, 'Job Applications',
-	                   lambda: self._setPageHack('Candidate', None))
-
-		qth.makeAction(self, 'Custom Columns',
-	                   lambda: self._setPageHack('ColumnSchema', None))
-
-		qth.makeAction(self, 'Computers',
-	                   lambda: self._setPageHack('Computer', None))
-		self.addSeparator()
-
-		qth.makeAction(self, 'Qvisten Assets',
-				       lambda: self._setPageHack('Asset',
-										qshot.config.default_projects['qvisten_assets']))
+			qth.makeAction(self, 'Job Applications',
+						   lambda: self._setPageHack('Candidate', None))
 
 
 
@@ -74,6 +73,8 @@ class CustomPagesMenu(QtGui.QMenu):
 		from  qshot.gui import main_pages
 		if pageType not in main_pages.PageManager.pages['standalone_pages']:
 			qshot.RAISE_HELL('Not a standalone page')
+			return
+
 		# Yeah, I know. Use signals for this
 		self._header._parent.setPage(pageType, project,
 		                             newStyleCustomPage2017=newStyleCustomPage2017, caller='PagesMenu')

@@ -2,8 +2,8 @@ from __future__ import print_function
 from qshot import Path
 from qshot import api
 import qshot.thumbnail
-import qshot.gui.pages.entity_page as entity_page
 from qshot.gui.main_config import _DRAGDROP_GLOBAL_PREFS_HACK
+from . import entity_page
 
 if 1:
 	def pageHandleDrop(self, view, receivingRow, dropped):
@@ -62,7 +62,7 @@ if 1:
 		args = dict(projectname = self.projectname,
 		            entity_type = self.page_type,
 		            entity_id = receivingRow['id'],
-		            source = dropped['droppedFiles'][0],
+		            source = dropped['droppedFiles'][0] if isinstance(dropped, dict) else dropped,
 		            fit = fit,
 		            error_callback = lambda *x: self.app18.gui.show_error(*x),
 		            target_width = w,
@@ -336,7 +336,7 @@ def _setupVersionDragFiles(entity_type, what, entities):
 					files.append(parent.str).a
 
 		elif what.startswith('thumbnail'):
-			if 'thumbnail' not in version:
+			if 'thumbnail' not in version or version['thumbnail']=='not_extracted':
 				try:
 					version['thumbnail'] = qshot.thumbnail.extract_thumbnail(version)
 				except:

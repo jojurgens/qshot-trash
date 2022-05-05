@@ -187,7 +187,7 @@ if __name__=='__main__':
 			cProfile.run("main()", filename=r"C:\qvisten_pipeline\qshot-dev\profile.prof")
 			os.system(r"C:\Python27\Scripts\snakeviz.exe C:\qvisten_pipeline\qshot-dev\profile.prof")
 	elif 'coverage' in sys.argv:
-		from qpath import Path
+		from qshot.lib.qpath import Path
 		import coverage
 		cov_dir = Path(__file__).parent / 'coverage/test_data'
 		cov_dir.mkdir()

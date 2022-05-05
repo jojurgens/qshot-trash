@@ -1,4 +1,5 @@
 from __future__ import print_function
+
 import datetime as dt
 from warnings import warn
 
@@ -88,7 +89,7 @@ class SideBarGui(_SideBarGui_base):
 			self._log.info('Restore box order old/new: %i/%i items - old: %s - new: %s'
 			               % (len(boxOrder), len(boxes.keys()),
 			                  sorted(map(str, boxOrder)), sorted(boxes.keys())))
-			boxOrder = boxes.keys()
+			boxOrder = list(boxes.keys())
 
 		self.boxes = qshot.odict()
 		for code in boxOrder:

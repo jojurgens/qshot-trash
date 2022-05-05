@@ -28,7 +28,7 @@ Name               Type     Default    Help
 **folder_icon**    *bool*   True       Show Dragon icons on folders. Windows only.
 =================  =======  ========== ============================================================================
 """
-from __future__ import print_function as _print_function
+from __future__ import print_function
 import os
 import qshot
 from qshot import Path

@@ -16,22 +16,39 @@ Finally, we'll give a quick introduction of the api, to give an idea of how it w
 Introduction
 =========================
 
-Qshot offers two layers of control for interacting with the database. The top level is the api, which provides a number of functions for finding, creating and updating database records. The lower level is the database model.
+TLDR: ::
+
+    >>> import _qshot_bootstrap
+    >>> _qshot_bootstrap.setup_test_environment()
+    sqlite:///:memory:
+    >>>
+    >>> import qshot.sql.model as m
+    >>> movie = m.Project('MyMovie')
+    >>> movie.add_to_session(commit=True)
+    >>>
+    >>> movie
+    Project(name='MyMovie', code='MyMovie', id=1)
+    >>>
+    >>> m.Project.find()
+    [Project(name='MyMovie', code='MyMovie', id=1)]
+
+
+Qshot offers two layers of control for interacting with the database. The top level is the api, which provides a number of functions for finding, creating and updating database records. The lower level is the SqlAlchemy database model.
 
 The api interacts with the model, but hides most of the database related functionality from the user. It is designed to work with Qshot's gui, and is in most cases significantly faster than the model.
 
-The model gives us much more fine grained control than the api, but requires a greater understanding of SqlAlchemy in particular, and databases design in general.
+The model gives us much more fine grained control than the api, but requires a greater understanding of SqlAlchemy in particular, and database design in general.
 
-A lot of tasks are far easier to achieve with the api than with the model, but the design of the api has not been finished yet - and there are many areas that are incomplete - so it is bound to change a great deal in the near future. The model will largely remain as it is now, so ensuring forward compatibility is a lot easier with it than with the api.
+Common tasks are mostly easier to achieve with the api than with the model, but the design of the api has not been finished yet - and there are some areas that are incomplete - so it is bound to change a great deal in the near future. The model will largely remain as it is now, so ensuring forward compatibility is a lot easier with it than with the api.
 
-In this article, we'll give a basic introduction to the model and certain parts of SqlAlchemy. SqlAchemy is a gigantic system - one of the largest and most complex ever wrtten in Python - and can be quite dificult to learn. While Qshot's model makes things a lite easier, you should still expect to spend quite a lot of time figuring out how it works. Reading the `documentation <http://docs.sqlalchemy.org/en/rel_0_9/orm/tutorial.html>`_ - which is very good and quite incomprehensible at times ;-) - is a must.
+In this tutorial, we'll give a basic introduction to the model and certain parts of SqlAlchemy. SqlAchemy is a gigantic system - one of the largest and most complex ever wrtten in Python - and can be quite dificult to learn. While Qshot's model makes things a lite easier, you should still expect to spend quite a lot of time figuring out how it works. Reading the `documentation <http://docs.sqlalchemy.org/en/rel_0_9/orm/tutorial.html>`_ - which is very good and quite incomprehensible at times ;-) - is a must.
 
 
 Using SqlLite for testing
 ------------------------------
 
  .. WARNING::
-   Read the section on :ref:`my-reference-label`., or you may DESTROY Qshot.
+   When learning how to use Qshot's model and api, it is strongly reccomended that you use eiher the test database or a temp SqLite version of it, rather than interacting directly with the production database. Read the section on :ref:`my-reference-label`.
 
 TLDR: Put this at the beginning of you script while testing: ::
 
@@ -49,14 +66,20 @@ So anyway... What this means is that SqlAlchemy gives us a very Pythonic way of 
 
 A standard SQL operation may look something like this
 
-    >>> shot = my_query_function("SELECT * FROM Shot WHERE projectname='my_movie' AND code='seq1_shot1''")[0]
+    >>> shot = execute_query(
+    ...           "SELECT * FROM Shot "
+    ...           "WHERE projectname='my_movie'"
+    ...           "  AND code='seq1_shot1''")[0]
     >>> if shot['length'] > 800:
-    ...     my_query_function("UPDATE SHOT SET description='A very long shot' WHERE id=%i" % shot['id'])
+    ...     execute_query("UPDATE SHOT "
+                          "  SET description='A very long shot'"
+                          " WHERE id=%i" % shot['id'])
 
 With SqlAlchemy, tables are represented by classes, and all SQL statements can be written in a much more Pythonic, object oriented way: ::
 
    >>> from qshot.sql.model import *
-   >>> shot = Shot.find_by(projectname='my_movie', code='seq1_shot1')[0]
+   >>> shot = Shot.find_by(projectname='my_movie',
+   ...                     code='seq1_shot1')[0]
    >>> if shot.length > 800:
    ...     shot.description = 'A very long shot'
    ...     shot.commit()

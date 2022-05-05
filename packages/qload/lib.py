@@ -2,9 +2,10 @@ from __future__ import division, print_function as _print_function
 
 import sys
 import __main__
-import logging
+
 import qshot
-from qpath import Path
+from qshot import Path
+from qshot import loggers
 from qload import constants as c
 
 if c.MAYA:
@@ -12,7 +13,7 @@ if c.MAYA:
 elif c.MAYAPY:
 	import pymel.core as pc
 
-LOG = logging.getLogger(__name__)
+LOG = loggers.getLogger(__name__)
 
 def is_loaded_in_hostapp(projectfile, caller=''):
 	"""Gui display helper - highlight entry if it's actually open in Maya"""

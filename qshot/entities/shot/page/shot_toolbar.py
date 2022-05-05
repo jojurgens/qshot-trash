@@ -4,7 +4,7 @@ import qshot
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
-from qshot.lib.qpath import Path
+from qshot import Path
 import qshot.gui.toolbar3 as tb3
 import qshot.gui.pages.playback as playback
 import qshot.qt.widgets as widgets
@@ -67,7 +67,7 @@ class ToolBar(tb3.ToolBar,
 		qth.createSpacer(self.mainLayout, 10, 1, False)
 		self.addPlayButton(None, self.mainLayout, label='')
 		self.addPlaySelectedButton(None, self.mainLayout, label='')
-		if qshot._QUICKPLAY and self.page_type in ('Shot', 'Versoon'):
+		if self.page_type in ('Shot', 'Versoon'):
 			self.addQuickPlayButton(None, self.mainLayout, label='')
 
 		qth.createSpacer(self.mainLayout, 1, 1, False)
@@ -78,8 +78,6 @@ class ToolBar(tb3.ToolBar,
 
 		self.addPlaybackOptionsButton()
 		self.addWidget(QtGui.QLabel('    '))
-		if qshot.config.projects.has_review:
-			self._addPlaylistButton()
 
 		if projectname == 'sabeltann': # dbconfig
 			self._addSetSailsButton()
@@ -105,14 +103,6 @@ class ToolBar(tb3.ToolBar,
 		if self.stepCombo.getValue() != step:
 			self._log.debug(step)
 			self.stepCombo.setValue(step, blockSignals)
-
-	def _addPlaylistButton(self):
-		# Not in use
-		b = widgets.createCommandButton(self.mainLayout, 'Playlists',
-		                                lambda *x: self.signal_showDialog.emit('playlistEditor'),
-		                                qicons.shotgun.MocapSetup.QIcon, flat=False,
-		                                objectName=self.objectName()+'/PlaylistButton')
-		self.playlistButton = b
 
 	def _addSetSailsButton(self): # sabeltann specific
 		import qshot.projects.sabeltann as sabeltann

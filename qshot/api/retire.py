@@ -1,6 +1,6 @@
 # todo 2015-09-04: Ensure no fuckups in the future if children can be linked to multiple things
 from __future__ import print_function
-import logging
+from qshot import loggers
 import qshot
 from qshot.sql.model import *
 import qshot.sql.model as m
@@ -8,7 +8,7 @@ from qshot.sql.model import Retired
 from qshot.lib.helpers import unicode_hack
 from _base import resolve_entity, resolve_entities
 
-LOG = logging.getLogger(__name__)
+LOG = loggers.getLogger(__name__)
 
 config = {
     'Asset': {
@@ -35,7 +35,7 @@ config = {
         },
     'Slate': {
         'parents': ['Project', 'Sequence', 'Shot', 'Asset',
-					'Shotgroup', 'SmUnitSetup', 'SmLightSetup'],
+					'Shotgroup', 'SmLightSetup'],
         'children': ['Take', 'Note', 'Assetfile'],
         },
     'Version': {
@@ -46,7 +46,7 @@ config = {
 DELETES = []
 def _prnt(rec):
 	msg = unicode('Delete ' + unicode_hack(rec.__repr__()))
-	LOG._log(logging.INFO, msg, None)
+	LOG._log(loggers.INFO, msg, None)
 	try:
 		print(msg)
 	except:
@@ -94,12 +94,8 @@ def _unlink_parents(rec):
 		unlink('Take', [('take', None),('takes', []),
 		                ('takename', ''), ('takenames', '')])
 
-	if 'SmUnitSetup' in parents:
-		# remove from rec.smunitsetup.slatenames
-		unlink('SmUnitSetup', [('smunitsetup', None), ('setup', '')])
-
 	if 'SmLightSetup' in parents:
-		# remove from rec.smunitsetup.slatenames
+		# remove from rec.smlightsetup.slatenames
 		unlink('SmLightSetup', [('smlightsetup', None), ('hdri', '')])
 
 	if 'Shotgroup' in parents:
@@ -181,6 +177,8 @@ def retire(entity_type, records, force=False):
 			retire_take(rec, commit=False)
 		elif entity_type=='Slate':
 			retire_slate(rec, commit=False, force=force)
+		elif entity_type=='ColumnSchema':
+			retire_columnschema(rec, commit=False)
 		elif entity_type=='Task':
 			retire_task(rec, commit=False)
 		elif entity_type=='Note':
@@ -189,6 +187,8 @@ def retire(entity_type, records, force=False):
 			retire_version(rec, commit=False)
 		elif entity_type=='TaskWork':
 			retire_taskwork(rec, commit=False)
+		elif entity_type=='ColumnSchema':
+			retire_columnschema(rec, commit=False)
 		else:
 			raise NotImplementedError(entity_type)
 
@@ -721,7 +721,6 @@ def retire_slate(rec, commit=True, force=False):
 						 'files': rec.files,
 						 'shotgroups': rec.shotgroups,
 						 'smlightsetup': rec.smlightsetup_id,
-						 'smunitsetup': rec.smunitsetup_id,
 						 'project': rec.project_id,
 						 'notes': [x.id for x in rec.notes],
 						 'tasks': [x.id for x in rec.tasks],
@@ -769,6 +768,14 @@ def restore_take(id):
 	take.code = take.code.replace('(RETIRED)','')
 	take.commit(catch_errors=False)
 
+def	retire_columnschema(rec, commit=True):
+	rec.code += '(RETIRED)'
+	rec.retired = True
+	for col in rec.customcolumns:
+		col.retired = True
+		col.code += '(RETIRED)'
+	if commit:
+		rec.commit()
 
 def retire_message(entity_type, code, operation='delete', wrap_length=79):
 	from qshot.lib.helpers import wordwrap
@@ -777,6 +784,31 @@ def retire_message(entity_type, code, operation='delete', wrap_length=79):
 	#s = ['','s'][len(code)>1]
 	#this_these = ['this','these'][len(code)>1]
 	#names = ', '.join(code)
+
+	children = {
+	    'Asset':    'tasks and notes',
+	    'Sequence': 'shots, tasks and notes',
+	    'Shot':     'versions, tasks and notes',
+	    'Take':     'versions',
+	    'Slate':    'takes and shoot versions',}
+
+	string_formatting = {
+	    'type':       entity_type.lower(),
+	    'this_these': ['this', 'these'][len(code)>1],
+	    'it_them':    ['it', 'them'][len(code)>1],
+	    's':          ['', 's'][len(code)>1],
+	    'names':      ', '.join(code),
+	    'code':       code,
+	    'children': children.get(entity_type,'')
+	}
+	if entity_type=='ColumnSchema':
+		return ('Are you sure you want to delete {this_these} column{s}?'
+		        ' The data on {it_them} will remain in the database, but you will'
+		        ' have to ask pipe nicely to bring {it_them} back.'
+		        '<br><br>'
+		        'Note that you can turn off \'Visible\nin Gui\' on columns, '
+		        ' in which case they will still exist, but will no longer be '
+		        ' shown in the Qshot gui.'.format(**string_formatting))
 	if operation=='delete':
 		message = (
 			"Are you sure you want to delete the {type}{s} <b>{names}</b>? "
@@ -820,17 +852,7 @@ def retire_message(entity_type, code, operation='delete', wrap_length=79):
 ##	           'Shot': 'project, sequence and scenes',
 ##	           'Take': 'shots',
 ##	           }
-	children ={'Asset': 'tasks and notes',
-		       'Sequence': 'shots, tasks and notes',
-		       'Shot': 'versions, tasks and notes',
-		       'Take': 'versions',
-		       'Slate': 'takes and shoot versions',}
-	message = unicode(message).format(type = entity_type.lower(),
-	                                  this_these = ['this','these'][len(code)>1],
-	                                  s = ['','s'][len(code)>1],
-	                                  names = ', '.join(code),
-	                                  code = code,
-	                                  children = children.get(entity_type,''))
+	message = unicode(message).format(**string_formatting)
 	return wordwrap(message, wrap_length)
 
 
@@ -876,43 +898,9 @@ def restore_shots():
 		Shot.commit(catch_errors=False)
 """
 
-
-##  RESTORE TAKES
-##  	takes = Take.find(Take.id.in_([10277, 10280, 10281, 10278, 10279]))
-##  	slate = Slate.find_one(Slate.id==769)
-##  	Slate._API_UPDATE_SLATE = True
-##  	shot = slate.shots[0]
-##  	slate.takes = takes
-##  	shot.takes = takes
-##  	slate.takecount = len(takes)
-##  	for t in takes:
-##  		t.sequence = shot.sequence
-##  		t.seqname = shot.seqname
-##  		t.project = shot.project
-##  		t.projectname = shot.projectname
-##  	Slate.commit()
-
-__all__ = sorted([x for x in globals().copy() if x.startswith('retire')
-                  or x.startswith('purge')
-                  or x.startswith('restore')])
-
-if __name__=='__main__':
-	retire_version(151431)
-
-##if __name__=='__main__':
-##	from qshot.sql.model import Task
-##	from qshot.api.retire import retire_task
-##	from qshot.api.retire import retire_note
-##	tasks = Task.find(Task.id.in_([143036]))
-##	for t in tasks:
-##		for n in t.notes:
-##			retire_note(n, True)
-##		#retire_task(t, False)
-##		#Task.commit()
-
 """
 def fix_retired_tasks(entities):
-	fuckdirty = False
+	dirty = False
 	for x in entities:
 		#tasks.extend(s.tasks)
 		for t in x.tasks:
@@ -942,6 +930,10 @@ def fix_retired_tasks(entities):
 				if t.notes:
 					t.notes = []
 					print('task has notes:', [x.id for x in t.notes])
-				fuckdirty = True
-	return fuckdirty
+				dirty = True
+	return dirty
 """
+
+__all__ = sorted([x for x in globals().copy() if x.startswith('retire')
+                  or x.startswith('purge')
+                  or x.startswith('restore')])

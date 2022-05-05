@@ -1,5 +1,4 @@
-from qsix import *
-import datetime
+import os, datetime
 import pprint
 import qshot
 from qshot import api
@@ -7,14 +6,11 @@ import qshot.icons2 as qicons
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt import qtwidgets2 as qtw
 from qshot.qt.widgets.separator import Separator
-import qshot.qt.style.config.color as colorconf
-import qshot.config.tasks as config_tasks
-from qshot.config import tasks as config_tasks
+from qshot.qt.style.config import color as colorconf
 from qshot.qt.omnibar import entitybar
-from qshot.apps.fmsync import filemaker
 from qshot.gui.widgets.projectmenu import ProjectMenuButton2
-from qshot.gui.widgets.loginWidget import SelectUserButton
-from qshot.apps.fmsync.sync_hours_helpers import _log1, _log2, _log3
+from qshot.apps.qclock.sync_hours_helpers import _log1, _log2, _log3
+from qshot.apps.qclock import qshot_readers as clockread
 
 from qshot import loggers
 LOG = loggers.getLogger('qshot.qclock.create')
@@ -57,7 +53,12 @@ class MegaNiceGui(object):
 						qtw.Label('Project', styleSheet='color:lightgrey')
 					w = self.projectWidget = ProjectMenuButton2(parent)
 					w.changed.connect(signalparent.setProject)
-					w.setProject(DEFAULT_PROJECT, blockSignals=True)
+					try:
+						from qshot.api import ProjectCache
+						project = ProjectCache.get(os.getenv('PROJECTNAME'))
+					except:
+						project = DEFAULT_PROJECT
+					w.setProject(project, blockSignals=True)
 					lay.addWidget(w)
 
 				# Choose whether to show asset or seq boxes
@@ -199,7 +200,7 @@ class MegaNiceToolbar(QtGui.QWidget):
 
 	def setProject(self, project):
 		self._project = project
-		for project_id, bar in viewitems(self.entityBarWidgets):
+		for project_id, bar in self.entityBarWidgets.items():
 			bar.setVisible(project_id == project['id'])
 		if project['id'] not in self.entityBarWidgets:
 			omnibar = entitybar.buildEntityBar(self, 'Asset', project['code'],
@@ -255,7 +256,7 @@ class MegaNiceToolbar(QtGui.QWidget):
 			    'work': new_entries,
 			    'new': True
 			})
-		if messages['ended']:
+		if messages.get('ended'):
 			ended = ['%s/%s' % ac for ac in messages['ended']]
 			msg = ('Could not copy some tasks. The corresponding\n'
 			       'Qore activit{ies} {has} been locked:\n   {activities}'
@@ -263,6 +264,8 @@ class MegaNiceToolbar(QtGui.QWidget):
 			                has = 'has' if len(ended)==1 else 'have',
 			                activities = '\n   '.join(ended))
 			QtGui.QMessageBox.warning(self, 'Closed Activities', msg)
+		elif messages.get('nothing_found'):
+			QtGui.QMessageBox.warning(self, 'Found No Fun', messages['nothing_found'])
 
 	def _addTaskClicked(self):
 		values = self.guiValues()
@@ -339,18 +342,7 @@ class AssetLoader(entitybar.EntityLoader):
 
 class StepCombo(qtw.Combo):
 	def setup(self, entity_type, project, asset_type=None):
-		activities = filemaker.get_activities(project_id=project['fm'],
-											  entity_type=entity_type,
-											  asset_type=asset_type,
-											  sort_steps=True,
-		                                      ended=False)
-		steps = []
-		stepnames = []
-		for ac in activities:
-			if ac['qs_step'] not in stepnames:
-				steps.append(ac['step_obj'])
-				stepnames.append(ac['qs_step'])
-
+		steps = clockread.taskwork_steps(entity_type, project, asset_type)
 		self.clear()
 		item = QtGui.QStandardItem('')
 		self.model().appendRow(item)
@@ -395,25 +387,7 @@ class RecentTasksCombo(qtw.Combo):
 		self.taskSelectedSignal.emit(data)
 
 	def getTasks(self, user_id):
-		from qshot.sql.model import TaskWork
-		recent = api.find('TaskWork', user_id=user_id,
-		                  qq_group_by=[TaskWork.task_id])
-
-		# Remove tasks whose corresponding Qore activity has ended
-		# This needs to be lifted up, but it's a bit of pain since we're
-		# dealing with two different databases
-		activities = []
-		for ac in filemaker.get_activities(qshot_activities=True): # fixme: cache this
-			if not ac['ended_task']:
-				activity_key = (ac['project_id'], ac['qs_step'])
-				activities.append(activity_key)
-
-		active_recent = []
-		for tw in recent:
-			activity_key = (tw['project']['fm'], tw['step'])
-			if activity_key in activities:
-				active_recent.append(tw)
-		return active_recent
+		return clockread.recent_tasks(user_id)
 
 
 
@@ -423,28 +397,7 @@ class UserTasksCombo(RecentTasksCombo):
 		return '{projectname}: {code}'.format(**data)
 
 	def getTasks(self, user_id):
-		from qshot.api import requests
-		tasks = requests.qclock_get_user_tasks(user_id)
-		if not tasks:
-			return []
-
-		# Remove tasks whose corresponding Qore activity has ended, or that
-		# have no corresponding activity
-		# This needs to be lifted up, but it's a bit of pain since we're
-		# dealing with two different databases
-		activities = []
-		for ac in filemaker.get_activities(qshot_activities=True): # fixme: cache this
-			if not ac['ended_task']:
-				activity_key = (ac['project_id'], ac['qs_step'])
-				activities.append(activity_key)
-
-		active_recent = []
-		for t in tasks:
-			activity_key = (t['project_fm_id'], t['step'])
-			if activity_key in activities:
-				active_recent.append(t)
-		return active_recent
-
+		return clockread.user_tasks(user_id)
 
 def create_taskwork_entry(user, entity, step, date):
 	import qshot.api.taskwork

@@ -16,7 +16,7 @@ import config_thumbnail as thumb_config
 
 def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
                         refresh_thumbnail=True, refresh_filmstrip=True,
-                        ignore_final_purge_omit=False):
+                        ignore_final_purge_omit=False, thumbnail_callback=None):
 	import qshot
 	tm = time.time()
 	RESULT, ERRORS = [], []
@@ -77,7 +77,8 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 		        'refresh':  True,
 		        'rotate':  rotate,
 		        'create_thumbnail': refresh_thumbnail,
-		        'create_filmstrip': refresh_filmstrip}
+		        'create_filmstrip': refresh_filmstrip,
+				'thumbnail_callback': thumbnail_callback}
 		cr_strip.create(**args)
 
 		if shots_wo_versions:

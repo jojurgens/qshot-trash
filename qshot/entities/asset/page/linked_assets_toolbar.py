@@ -2,7 +2,7 @@ import qshot
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
-from qshot.lib.qpath import Path
+from qshot import Path
 import qshot.gui.toolbar3 as tb3
 #from qshot.gui.toolbar import *
 import qshot.gui.toolbar3 as tb3

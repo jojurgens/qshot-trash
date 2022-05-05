@@ -27,8 +27,8 @@ COPY_PASTE_TAGS = True
 LOGGING = True
 from qshot import loggers
 
-#import projexui
-#from projex.text import nativestring
+#import qshot.qt.projexui
+#from qshot.qt.projexui.projex.text import nativestring
 nativestring = unicode
 from qshot.qt.QtCore import Signal, Slot, Property
 from qshot.qt.QtCore import QSize,\
@@ -877,7 +877,6 @@ __designer_plugins__ = [XMultiTagEdit]
 
 if __name__=='__main__':
     from qshot.lib.debug import ANIMALS
-    import qshot.entities.shot.form_old.shitform_widgets as dw
     from qshot.qt import QtGui
     qapp = QtGui.QApplication([])
     widget = XMultiTagEdit(None)

@@ -1,10 +1,5 @@
 import os, sys, datetime
-if __name__ == '__main__':
-	_here = os.path.dirname(__file__)
-	if _here == '': _here = os.getcwd()
-	import imp as _imp; _x = os.path.dirname(_here)
-	while os.path.basename(_x) != 'qshot': _x = os.path.dirname(_x)
-	_imp.load_module('startup', *_imp.find_module('startup', [_x])).startup()
+from qshot import loggers
 
 from qshot import constants as c
 import qshot.entities.taskwork.page.taskwork_menu as menu

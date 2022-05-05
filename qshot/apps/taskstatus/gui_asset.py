@@ -55,11 +55,11 @@ DEFAULT_IGNORE = {'elias': {'Shot': ['q501.0', 'q504.0', 'q505.0', 'q666.6', 'q7
 
 def execute_query(querystring):
 	dbcnf = qshot.database_config
-	db = MySQLdb.connect(host = dbcnf.mysql_hostname,
-	                     port = dbcnf.mysql_port,
-	                     user = dbcnf.mysql_user,
-	                     passwd = dbcnf.mysql_password,
-	                     db = dbcnf._db_name,
+	db = MySQLdb.connect(host = dbcnf.hostname,
+	                     port = dbcnf.port,
+	                     user = dbcnf.user,
+	                     passwd = dbcnf.password,
+	                     db = dbcnf.db_name,
 	                     cursorclass=MySQLdb.cursors.DictCursor)
 	cursor = db.cursor()
 	cursor.execute(querystring)
@@ -495,8 +495,8 @@ class StatusWidget(QtGui.QWidget):
 			button.clicked[bool].connect(self.show_text)
 		if SHOW_TOOLBAR:
 			self.verticalLayout.addLayout(self.toolBarLayout)
-		self.verticalLayout.addWidget(self.grid.views.gridView)
-		self.verticalLayout.addWidget(self.grid.views.boxView)
+		self.verticalLayout.addWidget(self.grid.viewManager.gridView)
+		self.verticalLayout.addWidget(self.grid.viewManager.boxView)
 		self.verticalLayout.addLayout(label_hbox)
 		#self.verticalLayout.setContentsMargins(0,0,10,121)
 		#self.resize(600, 600)
@@ -637,8 +637,8 @@ class StatusWidget(QtGui.QWidget):
 
 	def initSlots(self):
 		#self.grid.VIEW.signal_selectionChanged_DATA.connect(self.selectionChanged)
-		self.grid.VIEW.signal_gridSelectionChanged__view.connect(self._afterSelectionChanged)
-
+		self.grid.VIEW.signal_afterGridSelectionChanged__view\
+			.connect(self._afterSelectionChanged)
 
 	def selectionChanged(self, view, rows):
 		shots, frames, percent = 0,0,0

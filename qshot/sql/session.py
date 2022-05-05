@@ -1,9 +1,11 @@
 from __future__ import print_function
 
 import time
-import logging
 import datetime as dt
 
+from . import _sqlalchemy_imports as sq # This needs to be imported BEFORE any SqlAlchemy stuff because Maya
+
+from qshot import loggers
 import qshot.sql
 import base
 
@@ -32,15 +34,16 @@ else:
 
 	CHARSET = '?charset=utf8'
 
-_LOG = logging.getLogger(__name__)
+_LOG = loggers.getLogger(__name__)
 
 # ------------------------------------------------------------------------------
 _dbconfig = qshot.database_config
 _dbconfig.init(caller='session')
 
 def init(database  = _dbconfig.database,
-         in_memory = _dbconfig._in_memory,
-         sqlite_path = _dbconfig._sqlite_path,
+         in_memory = _dbconfig.sqlite_in_memory,
+         sqlite_path = _dbconfig.sqlite_path,
+         sqlite_overwrite = False,
          echo      = False,
          create    = False,
          event_logging = True):
@@ -51,9 +54,9 @@ def init(database  = _dbconfig.database,
 	if database == 'sqlite':
 		if sqlite_path:
 			if in_memory:
-				raise qshot.ArgumentError("sqlite_path and in_memory can't both be True")
+				raise qshot.ArgumentError("sqlite_path and sqlite_in_memory can't both be True")
 			url_sqlite = 'sqlite:///' + sqlite_path
-			create =  not os.path.exists(sqlite_path)
+			create = sqlite_overwrite or not os.path.exists(sqlite_path)
 			engine = sqlalchemy.create_engine(url_sqlite, echo=echo)
 		else:
 			engine = sqlalchemy.create_engine('sqlite:///:memory:', echo=echo)
@@ -66,7 +69,7 @@ def init(database  = _dbconfig.database,
 		else:
 			poolclass = None
 
-		engine = sqlalchemy.create_engine(_dbconfig._mysql_url+CHARSET,
+		engine = sqlalchemy.create_engine(_dbconfig.mysql_url+CHARSET,
 		                                  echo = echo,
 		                                  poolclass = poolclass,
 		                                  convert_unicode = True)
@@ -74,6 +77,7 @@ def init(database  = _dbconfig.database,
 	if create:
 		# todo: check if table exists
 		tm = time.time()
+		import base
 		import model
 		base.DeclarativeBase.metadata.create_all(engine)
 		##print('DeclarativeBase.metadata.create_all(engine) - {:.2f} sec'.format(time.time()-tm)
@@ -133,22 +137,13 @@ def _init_events(): # huh?
 		if str(args[0].original_exception) == "OperationalError(2006, 'MySQL server has gone away')":
 			print('CONNECTION ERROR')
 
-
-def _make_things_fail():
-	"""Purposely do something that will invalidate the session.
-	This is to test Qshot's automatic reconnect functionality."""
-	import model
-	shot = model.Shot(code=[1,2,3])
-	shot.add_to_session()
-	shot.commit(auto_reconnect=False)
-
 def setup_session():
 	global SESSION, EVENTLOG_SESSION
 	if not qshot.sql.FLASK_SQA_HACK and not os.getenv('CREATING_DB', None):
 		# The main session
 		SESSION = init()
 		if qshot.database_config.sqlite:
-			if qshot.database_config._sqlite_events:
+			if qshot.database_config.sqlite_events:
 				_init_events()
 				EVENTLOG_SESSION = SESSION
 			else:

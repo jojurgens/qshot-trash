@@ -1,13 +1,13 @@
-from __future__ import print_function
+from __future__ import print_function, absolute_import
 
 import time
 import qshot
 from qshot import constants as c
 import qshot.sql.model as m
 
-import db
-import _base
-from find import _fnd
+from . import db
+from . import _base
+from .find import _fnd
 
 from qshot import loggers
 LOG = loggers.getLogger('qshot.api.requests')
@@ -80,6 +80,36 @@ def _asset_sidebar__get_stuff(column, projectname, asset_types=None):
 		         ' GROUP BY `{c}`')\
 		    .format(c=column, prj=projectname, predicate=predicate)
 	shit = db.execute_query(query, query_name = 'q::_asset_sidebar__get_stuff')
+	return shit
+
+def _element_sidebar__get_stuff(column, projectname, element_types=None):
+	LOG.debug(column)
+
+
+	if column == 'tags':
+		querystr = ('SELECT tagstr, id FROM Element '
+		            'WHERE projectname="%s" AND retired = 0 '
+		            'GROUP BY `tagstr`') % projectname
+		return getTags('', '', querystr)
+
+	if element_types and len(element_types)==1:
+		clause = "AND element_type='%s'" % element_types[0]
+	elif element_types:
+		element_types_list = []
+		for a in element_types:
+			element_types_list.append('"%s"'%a)
+		clause = "AND element_type IN (%s)" % ', '.join(element_types_list)
+	else:
+		clause = ''
+
+	query = ('SELECT `{c}` AS value, COUNT(`{c}`) AS count'
+	         ' FROM Element'
+	         ' WHERE retired=0'
+	         ' AND projectname="{prj}"'
+	         ' {clause}'
+	         ' GROUP BY `{c}`')\
+		    .format(c=column, prj=projectname, clause=clause)
+	shit = db.execute_query(query, query_name = 'q::_element_sidebar__get_stuff')
 	return shit
 
 def getTags(entity_type, project_id, querystr=''):
@@ -228,7 +258,7 @@ def get_users_per_step(entity_type='', project_id='', step='', count=True,
 	##	data = db.execute_query(querystr)
 	##	#USERS_BY_STEP[project['id']] = dict((x['link_type'] for x in data)
 
-	if not isinstance(project_id, (int,long)):
+	if not isinstance(project_id, (int, long)):
 		raise TypeError('project_id')
 	tm = time.time()
 

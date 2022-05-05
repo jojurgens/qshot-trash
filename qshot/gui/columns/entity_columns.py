@@ -112,11 +112,10 @@ class AssetCodeColumn(qgrid_columns.Column):
 		return True, value, ''
 
 
-COLORSTYLE = 3
 class PriorityDelegate(qgrid_delegates.BaseDelegate):
 	# 2022-02: Removed a lot of trash, alternative color schemes etc
 	# last seen in 2d18aaac22aeb00819714bf9ff45d0f5867753a8
-
+	# deleted a lot of alternative color schemes - git 812a9c9db1e3fb9bef7be158582a21be42a46010
 	def __init__(self, *args, **kwargs):
 		super(PriorityDelegate, self).__init__(*args, **kwargs)
 		self._colors = {
@@ -131,7 +130,6 @@ class PriorityDelegate(qgrid_delegates.BaseDelegate):
 
 	def getColors2019(self, painter, option, index, columnConfig,
                      itemX=None, colConfigX=None, rowDataX=None, cellDataX=None):
-		PriorityDelegate._colorRange = []
 		fontColor, bgColor = qgrid_delegates.BaseDelegate.getColors2019(self, painter, option, index, columnConfig,
 	                                                                    itemX, colConfigX, rowDataX, cellDataX)
 		prio = 666 if cellDataX['value'] is None else cellDataX['value']
@@ -141,6 +139,9 @@ class PriorityDelegate(qgrid_delegates.BaseDelegate):
 		elif prio < 4:
 			return  self._colors['black'], self._colors['orange']
 		elif prio < 16:
+##			start = self._colors['yellow']
+##			end = self._colors['orange']
+##			colorRange = list(start.range_to(end,10))
 			return  self._colors['yellow'], bgColor
 		elif prio < 31:
 			return  self._colors['orange'], bgColor
@@ -151,7 +152,7 @@ class PriorityDelegate(qgrid_delegates.BaseDelegate):
 
 
 class ShotNameDelegate(qgrid_delegates.BaseDelegate):
-	_colorRange = {}
+	# deleted a lot of different attemots at color stuff here - 00af568949435f5932caf68ba86f6d48efe4788b
 	_cachedColors3 = {
 		'lightgrey': QtGui.QColor(160, 160, 160).toRgb(),
 		'grey': QtGui.QColor('grey').toRgb(),
@@ -175,11 +176,8 @@ class ShotNameDelegate(qgrid_delegates.BaseDelegate):
 		# We used to have a lot of code here for counting the different types of shots
 		# Last seen in bd5a4d25e8f8102cc154e3ac053fc2ddb7ee09a3
 
-		#if rowDataX['status'] == 'omt':
 		fontColor = (self._cachedColors3['lightgrey'] if rowDataX['status'] == 'omt'
 					 else self._cachedColors3['text'])
-		#else:
-		#	fontColor = self._cachedColors3['text']
 		painter.setPen(fontColor)
 
 		r = option.rect

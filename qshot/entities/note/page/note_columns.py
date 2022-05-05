@@ -134,8 +134,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    'group': u'{link_code} / ({projectname})'.format(**data),
 		    'pixmap':  self._entityTypeIcons.get(data['linked_entity_type'])
 		}
-		#if rowData['closed']:
-		#	result['display'] = '<font color=yellow>%s</font>' % result['display']
 		return result
 
 	def _get_entity(self, item, rowObject, colConfig, rowData):

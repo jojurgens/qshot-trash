@@ -65,7 +65,7 @@ class Form(object):
 		if not self.current_entity:
 			return
 
-		values = values or self.widget.values()
+		values = values or list(self.widget.values())
 		changed_values=	{}
 		for k, v in values.items():
 			if k not in self.current_entity:
@@ -328,7 +328,7 @@ class FormWidget(QtGui.QFrame):
 
 	def emitChanged(self):
 		if not self._loadingForm:
-			values = self.values()
+			values = list(self.values())
 			self.formChanged.emit(self.values())
 
 	def showPopupMessage(self, text, timeout=2000, force=False):
@@ -357,13 +357,13 @@ class FormWidget(QtGui.QFrame):
 
 	def _connectWidgetsToSave(self):
 		"""Adapted from messy ugly ``ShotDetails`` - trying to clean up this damn mess"""
-		import qshot.entities.shot.form_old.shitform_widgets as details_widgets
+		import qshot.gui.form.form_widgets as form_widgets
 		from qshot.gui.widgets.tagEditor import TagEditor3
 		import qshot.qt.widgets.auto_resizing_text_edit as auto_resizing_text_edit
 		from qshot.qt.widgets.lineEdit2 import FunkyLineEdit
 
 		for name, widget in self.widgets.items():
-			if isinstance(widget, (details_widgets.ComboBox,
+			if isinstance(widget, (form_widgets.ComboBox,
 		                           QtGui.QSpinBox,
 		                           QtGui.QDoubleSpinBox)):
 				# The ComboBox custom widgets emits signals for changes to lineEdit as well.
@@ -380,8 +380,8 @@ class FormWidget(QtGui.QFrame):
 					##print('Connect FunkyLineEdit ' + widget.objectName())
 					widget.funkyTextDone_notTested.connect(lambda: self.emitChanged())
 
-			elif isinstance(widget, (details_widgets.CompletionTextEdit,
-		                             details_widgets.LineEdit)):
+			elif isinstance(widget, (form_widgets.CompletionTextEdit,
+		                             form_widgets.LineEdit)):
 				##print('Connect custom lineEdit ' + widget.objectName())
 				widget.looseFocus.connect(lambda: self.emitChanged())
 

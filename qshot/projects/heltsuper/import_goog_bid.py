@@ -12,7 +12,6 @@ if __name__ == '__main__':
 	_imp.load_module('startup', *_imp.find_module('startup', [_x])).startup()
 	del _here, _x, _imp
 
-from qsix import *
 from qshot import api
 from qshot.sql.model import Asset, Task
 
@@ -40,7 +39,7 @@ def _get_missing_assets(rows):
 
 	missing = []
 	case_mismatch = []
-	for code, data in viewitems(csv_assets):
+	for code, data in csv_assets.items():
 		if code not in qs_assetnames:
 			if code in qs_assetnames_lower:
 				case_mismatch.append(code)

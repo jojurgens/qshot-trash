@@ -104,11 +104,13 @@ _INSANE_LOGGING = False
 PRINT_MODEL_ERRORS = False
 
 LOGLEVELS = {
-	'controller': loggers.NOTICE,
-	'model':      loggers.NOTICE,
-    'view':       loggers.NOTICE,
-	'store':      loggers.NOTICE,
-	'filmstrip':  loggers.NOTICE,
+	'qshot.qgrid.controller':  loggers.NOTICE,
+	'qshot.qgrid.model':       loggers.NOTICE,
+    'qshot.qgrid.view':        loggers.NOTICE,
+	'qshot.qgrid.store':       loggers.NOTICE,
+	'qshot.qgrid.filmstrip':   loggers.NOTICE,
+	'qshot.qgrid.ColumnList':  loggers.NOTICE,
+	'qshot.qgrid.ViewManager': loggers.NOTICE,
 
     'view_mouseMoveEvent': CRAZY_LOGGING,
     'View.getSelected': CRAZY_LOGGING,

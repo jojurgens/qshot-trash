@@ -1,3 +1,4 @@
+from __future__ import print_function
 
 import os,sys,imp, time
 # ------------------------------------------------------------------------------
@@ -26,20 +27,20 @@ if __name__=='__main__':
 
 
 	import subprocess
-	print 'Build qrc...'
+	print('Build qrc...')
 	args = {'pyrrc': PYRRC, 'qshot_root': qshot.ROOT}
 	cmd1 = (r'"{pyrrc}" '
 	       r'-o "{qshot_root}\ui\icons\qrc.py" '
 	       r'   "{qshot_root}\ui\icons\qrc.qrc"').format(**args)
-	print cmd1
+	print(cmd1)
 	pr1 = subprocess.Popen(cmd1)
 	pr1.communicate()
-	print '-'*100
+	print('-'*100)
 
 	cmd2 = (r'"{pyrrc}" '
 	       r'-o "{qshot_root}\ui\icons_gui\gui_qrc.py" '
 	       r'   "{qshot_root}\ui\icons_gui\gui.qrc"').format(**args)
-	print cmd2
+	print(cmd2)
 	pr2 = subprocess.Popen(cmd2)
 	# wait for the processes to finish before replacing text in them
 	pr2.communicate()
@@ -49,5 +50,5 @@ if __name__=='__main__':
 		f = Path(f)
 		text = f.read().replace('from PyQt4 import QtCore', 'from qshot.qt import QtCore')
 		f.write(text)
-	print 'Done'
+	print('Done')
 	time.sleep(2)

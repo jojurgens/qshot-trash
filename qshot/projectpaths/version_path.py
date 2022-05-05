@@ -27,6 +27,8 @@ def extract_path(version, fullres=False, movie=None,
 	the smaller version in the *feed/hq* folder instead. Or something like that
 	"""
 	# todo: Misc overriding project root location though env vars
+	# todo: Various issues with arnold names on Kardemomme
+	# todo: Option to resolve %s in file names
 
 	# screw this: totally too much hassle
 	## Usually, the movie will just be an export of the image sequence, but

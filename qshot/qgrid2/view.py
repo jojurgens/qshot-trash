@@ -32,7 +32,6 @@ from . config import LOGLEVELS
 from . config import CRASHY
 
 from qshot import loggers
-_LOGLEVEL = _qgrid_config.LOGLEVELS['view']
 
 # ==============================================================================
 
@@ -74,14 +73,6 @@ class _GroupingMixin(object):
 
 	def spanAll(self, state):
 		'''Span all top level entries (grouping rows).'''
-		self._log.debug('')
-		if not qshotConfig.MULTI_GROUPING:
-			row_count = self.model().rowCount(QtCore.QModelIndex())
-			for row in range(row_count):
-				self.setFirstColumnSpanned(row, QtCore.QModelIndex(), state)
-			return
-
-		# moved back from qgrid/scratch.py - unchanged since May 2016
 		model = self.model()
 		rowCount = model.rowCount
 		INDEXES = []
@@ -280,7 +271,7 @@ class _DragDropMixin(QtCore.QObject):
 			indexes = [indexAt]
 			slected = [itemAt.sourceData] # Gallery fail 2021-09-07
 		else:
-			indexes = self.getSelected()
+			indexes = self._getTooMuchSelectionData()
 			slected = [x.sourcedata for x in indexes]
 
 		if not slected:
@@ -583,7 +574,7 @@ class _DragDropMixin(QtCore.QObject):
 					if filename:
 						filepaths.append(filename)
 				else:
-					localFile = unicode(url.toLocalFile())
+					localFile = url.toLocalFile()
 					if not localFile:
 						# QUrl.toLocalFile() just returns an empty string (in PySide and PyQt5)
 						import urllib
@@ -1015,7 +1006,7 @@ class _ViewBase(_DragDropMixin):
 		"""
 		# Todo: I don't think signal_afterGridSelectionChanged__view is emitted after CLEARING
 		# selection, whereas signal_gridSelectionChanged__view is
-		selected = self.getSelected()
+		selected = self._getTooMuchSelectionData()
 		rowdata = [x['sourcedata'] for x in selected]
 		if _qgrid_config.CRASHY.emitLessSelectionData:
 			args = {
@@ -1036,14 +1027,14 @@ class _ViewBase(_DragDropMixin):
 		msg = ('%s - emit %%s selectionChange (%i rows selected)'
 		       % (self.objectName(), len(rowdata)))
 		if what=='emitSelectionChanged':
-			self._log.debug2(msg % 'ON')
+			self._log.nag(msg % 'ON')
 			self.signal_gridSelectionChanged__view.emit(args)
 			# QuickFix: This is called with emitSelectionChanged after CLEARING
 			# selection, but not with afterSelectionChanged. So just call that from here.
 			if not len(rowdata):
 				self._emitSelectionChange('afterSelectionChanged', '_emitSelectionChange')
 		elif what=='afterSelectionChanged':
-			self._log.debug2(msg % 'AFTER')
+			self._log.nag(msg % 'AFTER')
 			self.signal_afterGridSelectionChanged__view.emit(args)
 
 	def __getRows(): pass
@@ -1116,7 +1107,7 @@ class _ViewBase(_DragDropMixin):
 	# Sep 2017: qshot.QGRID_SELECTIONCHANGED_DRASTIC_REFACTOR was added in May 2017;
 	# removed old code and made this the new default
 
-	def getSelected(self):
+	def getSelected(self, secret=''):
 		# TODO: ? Get selected column number. This remains the same when columns
 		#         are reordered. Maybe it's SelectionModel, dunno
 		# TODO: ? The last selection is returned when in fact nothing is selected
@@ -1176,6 +1167,7 @@ class _ViewBase(_DragDropMixin):
 		if time.time()-TM > 0.2:
 			print('Get selection %s' % (time.time()-TM))
 		return rows
+	_getTooMuchSelectionData = lambda slf: slf.getSelected('sljdowdiwjidjwijd')
 
 	def getSelectedIndexes(self, caller=''): # rename
 		if LOGLEVELS['View.getSelectedIndexes']:
@@ -1199,7 +1191,7 @@ class _ViewBase(_DragDropMixin):
 			# what's the point passing the position anyway
 			globalPosition = self.viewport().mapToGlobal(position)
 
-		selected = self.getSelected()
+		selected = self._getTooMuchSelectionData()
 		if not selected:
 			# Show default qgrid menu when nothing is selected
 			try:
@@ -1228,17 +1220,24 @@ class _ViewBase(_DragDropMixin):
 			menu = self._setupViewContextMenu(self, '')
 
 		elif first.kolumnConfig.cellContextMenu and not controlKeyDown:
+			menuClass = first.kolumnConfig.cellContextMenu
 			# Clicked column has a custom contextmenu. This is set in the column config
-			# ToDo: This shouldnt take app as argument
-			""" # Refactor ugliness @#  (tm)  # - - - - - - -  */ * / * */  *+ -q11 """
-			if qshot.DEV2022:
-				# Refactor ugliness - getting rid of app argument to menus
-				menu = first.kolumnConfig.cellContextMenu(self)
+			if getattr(menuClass, 'REFACTOR_MENUS_2022', False):
+				kwargs = first.kolumnConfig.cellContextMenuArgs or {}
+				menu = menuClass(self, first.kolumnConfig,
+								 [x.sourcedata for x in selected],
+								 **kwargs)
 			else:
-				try:
-					menu = first.kolumnConfig.cellContextMenu(self)
-				except:
-					menu = first.kolumnConfig.cellContextMenu(self, self.getAppHack())
+				# ToDo: This shouldnt take app as argument
+				""" # Refactor ugliness @#  (tm)  # - - - - - - -  */ * / * */  *+ -q11 """
+				if qshot.DEV2022:
+					# Refactor ugliness - getting rid of app argument to menus
+					menu = menuClass(self)
+				else:
+					try:
+						menu = menuClass(self)
+					except:
+						menu = menuClass(self, self.getAppHack())
 
 		elif self._classes.get(c.QGRID_MENU):
 			# Entity type has custom menu class. Note that this is overridden by
@@ -1253,6 +1252,8 @@ class _ViewBase(_DragDropMixin):
 			if hasattr(menu, 'signal_command'):
 				menu.signal_command.connect(
 					lambda *x: self.signal_command_view.emit(*x))
+			else:
+				qshot.RAISE_HELL('No signal_command')
 
 		menu.exec_(globalPosition)
 
@@ -1272,8 +1273,8 @@ class _ViewBase(_DragDropMixin):
 		menu.sig_showHideColumns.connect(lambda *x: self.showHideColumns(*x))
 		menu.sig_setGlobalGridOption.connect(lambda x: self.setGlobalGridOption(**x))
 		#menu.sig_restoreGridDefaults.connect(self.CONTROLLER.__restoreDefaults)
-		menu.sig_addCustomColumn.connect(
-		    lambda: self.CONTROLLER.signal_command_view.emit('addCustomColumn', {}))
+		menu._customColumnsSignalFromMenu.connect(
+		    lambda what: self.CONTROLLER.signal_command_view.emit(what, {}))
 		menu.sig_sortTaskColumn.connect( lambda *x: self._sortTaskColumnHack(*x))
 
 		if (_qgrid_config.CONTEXT_SIGNALS
@@ -1372,8 +1373,8 @@ class _TreeViewHeader(QtGui.QHeaderView):
 
 
 class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
-	_log = loggers.getLogger(__name__+'.TreeView')
-	_log.setLevel(_LOGLEVEL)
+	_log = loggers.getLogger('qshot.qgrid.store..TreeView')
+	_log.setLevel(_qgrid_config.LOGLEVELS['qshot.qgrid.view'])
 
 	__all_instances = []
 
@@ -1790,7 +1791,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 	def showColumn(self, name):
 		"""http://doc.qt.io/qt-4.8/qtreeview.html#showColumn"""
 		col = self.columns().show(name)
-		self._log.debug('%i - show %s/%s (v: %i)' % (id(self), name, col['num'], self.header().visualIndex(col['num'])))
+		self._log.nag('%i - show %s/%s (v: %i)' % (id(self), name, col['num'], self.header().visualIndex(col['num'])))
 		super(TreeView, self).showColumn(col['num'])
 
 	def getColumnWidths(self):
@@ -1940,8 +1941,8 @@ class ListView(QtGui.QListView, _ViewBase):
 	signal_requestResize = QtCore.pyqtSignal(int)
 	mousePressed = QtCore.pyqtSignal(object)
 
-	_log = loggers.getLogger(__name__+'.ListView')
-	_log.setLevel(_LOGLEVEL)
+	_log = loggers.getLogger('qshot.qgrid.ListView')
+	_log.setLevel(_qgrid_config.LOGLEVELS['qshot.qgrid.view'])
 
 	def __init__(self, parent,
 	             controller = None,

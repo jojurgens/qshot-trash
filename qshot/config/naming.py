@@ -1,4 +1,4 @@
-""" 
+"""
 This script is very old and includes out of date we o longer need,.
 But it does get used here and there. Should probably move this somewhere,
 though ot quite sure where yet
@@ -185,7 +185,7 @@ def pad(num, errors='strict'):
 
 # NOT TESTED!
 def get_versionname_from_path(path):
-	from qpath import Path
+	from qshot import Path
 	path = Path(path)
 	version_name = path.parent.name
 	if '#' in path:

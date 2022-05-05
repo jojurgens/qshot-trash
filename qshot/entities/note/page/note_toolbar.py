@@ -10,7 +10,6 @@ class ToolBar(shot_toolbar.ToolBar):
 	page_type = 'Note'
 
 	sig_note_filters_changed = QtCore.pyqtSignal() # deprecate this
-	signal_mark_notes_as_read = QtCore.pyqtSignal()# deprecate this
 
 	def _addToolBarItems(self):
 		self.addPlaySelectedButton(None, self.mainLayout, label='')

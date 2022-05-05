@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
 
+from __future__ import print_function
 TEMPLATE = u"""
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
@@ -170,7 +171,7 @@ def get_shots_by_unit(week):
 def main(week, startfile=True):
     tm = time.time()
     shots_by_unit = get_shots_by_unit(week)
-    print 'FETCH SHOTS', round(time.time()-tm, 3)
+    print('FETCH SHOTS', round(time.time()-tm, 3))
 
     # wtf
 ##    card_htmlfile = Path(__file__).parent / 'shotcard.html'
@@ -194,7 +195,7 @@ def main(week, startfile=True):
                 pages[-1]['html'].append((u'<br><div style="margin-left:12px; '
                                          'color: #0000ff"><b>%s</b></div>') % date.strftime('%A'))
                 for shot in shots:
-                    print '----',shot.get('extra_layers')
+                    print('----',shot.get('extra_layers'))
                     add_page(pages, unit, week)
                     card_data = get_shotcard_html_data(shot)
                     pages[-1]['shots'].append(shot)

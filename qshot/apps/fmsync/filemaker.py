@@ -3,7 +3,8 @@ from __future__ import print_function
 import time
 import datetime as dt
 import pymysql
-from sync_hours_helpers import _log1, _log2, _log3, _log_error, _log_warn, _log_sql_message
+from qshot.apps.qclock.sync_hours_helpers\
+     import _log1, _log2, _log3, _log_error, _log_warn, _log_sql_message
 
 CURSOR = None
 CONNECTION = None
@@ -49,10 +50,10 @@ class Credentials(object):
 	@classmethod
 	def qshot_test(cls):
 		from qshot.sql.database import DATABASE_SETTINGS
-		ip = DATABASE_SETTINGS['mysql_hostname']
-		user = DATABASE_SETTINGS['mysql_user']
-		pw = DATABASE_SETTINGS['mysql_password']
-		db = 'qshot4'#+'_dev'
+		ip = DATABASE_SETTINGS['hostname']
+		user = DATABASE_SETTINGS['user']
+		pw = DATABASE_SETTINGS['password']
+		db = DATABASE_SETTINGS['db_name']
 		return [ip, user, pw, db]
 
 	@classmethod
@@ -155,7 +156,7 @@ def execute_fm_query(querystr, commit=False, use_default_connection=True,
 		connection.close()
 	return result
 
-
+'''
 def get_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None,
 			  qshot_activities=False, use_test_db=False):
 	"""
@@ -423,7 +424,7 @@ def get_activities(project_id=None, qshot_activities=None, entity_type='',
 	from qshot import api
 	qs_steps = get_steps_all()
 
-	# Pretty sure TechFix isn't meant to correspond to anyQshot task steps
+	# Pretty sure TechFix isn't meant to correspond to any Qshot task steps
 	# Just ignore quietly for now and deal with it later
 	clauses = ["qs_step IS NOT NULL AND qs_step NOT IN  ('','techfix')"]
 
@@ -476,58 +477,4 @@ def get_activities(project_id=None, qshot_activities=None, entity_type='',
 														ac['project_id'],
 														ac['step_obj'].weight])
 	return activities
-
-def get_ended_activities(qshot_activities=True):
-	activities = get_activities(qshot_activities=qshot_activities,
-	                            ended='ENDED ONLY (SECRET HACK CAUSE IM LAZY)')
-	return activities
-
-"""
-from UserList import UserList
-class ActivityList(object):
-	def ended(self):
-		return ActivityList([x for x in self if not x['ended']])
-	def active(self):
-		return ActivityList([x for x in self if x['ended']])
-
-class ActivitiesCache(object):
-	_activities = []
-	_fetched = None
-
-	@classmethod
-	def all(cls):
-		if not cls._activities:
-			cls.fetch()
-		elif (dt.datetime.now() - cls._fetched).seconds > 300:
-			cls.fetch()
-		return cls._activities
-
-	@classmethod
-	def fetch(cls):
-		activities = get_activities()
-		cls._activities = ActivityList(activities)
-		cls._fetched = dt.datetime.now()
-		return cls._activities
-
-	@classmethod
-	def clear(cls):
-		cls._activities = None
-"""
-if __name__=='__main__':
-	#from qshot import api
-    #
-	#cond = [[u'sheet_employee_id', 'is', 375],
-    #        [u'sheet_year', 'is', 2021],
-    #        [u'sheet_month', 'is', 6]]
-	#api_query = api.QuerySet('Qa_hours',
-	#                         secret_argument='fm_hours',
-	#                         fancyfilters=cond).print_query()
-    #
-    #
-	#hoes = api.find('Qa_hours').execute()
-	#ac = get_activities(project_id=138, qshot_activities=True, sort_steps=True)
-	#ho = normalize_hours(cond)
-	connect_fm()
-	activities = get_activities()
-	ended = get_ended_activities()
-	ended
+'''

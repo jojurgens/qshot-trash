@@ -5,11 +5,9 @@ import qshot
 from qshot import C
 from qshot.qt import QtGui, QtCore, Qt, QT_VERSION
 import qshot.qt.qthelpers as qth
-import qshot.icons2 as qicons
 import qshot.config as CONFIG
 from qshot.qt import QtCore
-from qshot.lib.dicts import DictMixin
-from qshot.core.preferences import check_type, set_preference_value
+from qshot.core.preferences import set_preference_value
 
 from qshot import loggers
 _PREFSLOG = loggers.getLogger('qshot.PREFS.main_config')
@@ -75,6 +73,7 @@ class GuiConfig(object):
 	def __init__(self, parent, app,
 	             clear_settings=False,
 	             standalone=False,
+				 projectname='', page='',
 	             app_id=None,):
 		self.__dict__ = self.__shared_state
 		# When restarting app, we will need it to set global_config to this object
@@ -95,7 +94,7 @@ class GuiConfig(object):
 		if clear_settings:
 			self.savedQsettings = {}
 		else:
-			self.get_saved_settings()
+			self.get_saved_settings(projectname, page)
 		self.set_defaults()
 
 	def __repr__(self):
@@ -131,7 +130,7 @@ class GuiConfig(object):
 			self.app18.report_message('Saved QSettings (2) contains QVariant. Restoring to default')
 			qsettings2.clear()
 
-	def get_saved_settings(self):
+	def get_saved_settings(self, projectname='', page=''):
 		tm = time.time()
 		_PREFSLOG.debug('')
 		if QT_VERSION=='PyQt4':
@@ -152,9 +151,8 @@ class GuiConfig(object):
 					print('ERROR Config.get_saved_settings:', repr(err))
 
 		settings['last_version_used'] = qshot.__version__.split(' ')[0]
-
-		if os.getenv('QSHOT_SQLITE'):
-			settings.pop('initial_page', None)
+		if page:
+			settings['initial_page'] = page
 
 		if settings.get('initial_page')=='Candidate':
 			# Avoid getting password question when starting Qshot
@@ -175,17 +173,16 @@ class GuiConfig(object):
 		global _DRAGDROP_GLOBAL_PREFS_HACK
 		_DRAGDROP_GLOBAL_PREFS_HACK = settings['dragDrop']
 
-		if os.getenv('QSHOT_SQLITE'):
-			prj = 'demo_project' # fix another day
-		else:
-			prj  = settings.get('initial_project',
-								qshot.config.default_projects['default']['code'])
-
-		if isinstance(prj, dict):
-			prj = prj['code']
+		if not projectname:
+			projectname = os.getenv('PROJECTNAME')
+			if not projectname:
+				projectname = settings.get('initial_project',
+										  qshot.config.default_projects['default']['code'])
+		if isinstance(projectname, dict):
+			projectname = projectname['code']
 
 		try:
-			settings['initial_project'] = self.app18.cache.projects.get(prj)
+			settings['initial_project'] = qshot.api.cache.ProjectCache.get(projectname)
 		except qshot.exc.FindOneError:
 			# If spanking new db, no project exists
 			settings['initial_project'] = None
@@ -407,12 +404,12 @@ class SettingsMenu(QtGui.QMenu):
 	_what = 'playback'
 	settingChanged = QtCore.Signal(dict)
 
-	def __init__(self, parent, app, config_page):
+	def __init__(self, parent, **kwargs):
 		super(SettingsMenu, self).__init__(parent)
-		self.DICT = self.__dict__
+		if kwargs:
+			qshot.RAISE_HELL('SettingsMenu need no kwargs')
+		if qshot.DEBUGMODE: self.DICT = self.__dict__
 		self.setTearOffEnabled(True)
-		self.app18 = qshot.connect_app2018(self, app)
-		self.config_page = config_page
 		self._actions = {}
 		self._actionGroups = {}
 		self.build()
@@ -420,11 +417,12 @@ class SettingsMenu(QtGui.QMenu):
 			qshot.RAISE_HELL('setValue method')
 
 	def settings(self):
+		app = qshot.core.get_app(self)
 		try:
 			if self._what=='playback':
-				return self.app18.preferences2018.playPrefs
+				return app.preferences2018.playPrefs
 			else:
-				return self.app18.global_config.savedQsettings[self._what]
+				return app.global_config.savedQsettings[self._what]
 		except AttributeError:
 			return {}
 	_menuSettings = settings

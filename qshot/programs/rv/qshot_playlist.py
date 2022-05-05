@@ -78,7 +78,7 @@ def get_playlist_from_tasks(tasks, proxy, error_callback=None):
 		if entity_type=='Task':
 			shot = shots[t['shot_id']]
 		else:
-			shot = shots.values()[0] # only supporting first selected note for now
+			shot = list(shots.values())[0] # only supporting first selected note for now
 
 		#versions_w_matching_step = [v for v in shot['versions'] if v['step']==step]
 		step = t['step'].lower()
@@ -227,7 +227,6 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 					version['head'] = version['tail'] = 2
 					version['source_in']  += 2
 					version['source_out'] -= 2
-					reload(fuck)
 					cut = fuck.add_shot_2021(e, version, OPTIONS)
 					if cut:
 						playback_shots.append(cut)
@@ -235,7 +234,6 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 			else:
 				FRAMERANGE_2021 = version.get('blast_version')==1
 				if FRAMERANGE_2021:
-					reload(fuck)
 					cut = fuck.add_shot_2021(e, version, OPTIONS)
 					if cut:
 						playback_shots.append(cut)
@@ -316,6 +314,7 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 		if cut:
 			playback_shots.append(cut)
 			return cut
+
 	# -------------------------------------------------------------------------
 
 	# GET IN/OUT
@@ -358,6 +357,12 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 			else:
 				cut_in, cut_out = (_FrameNumber(e['cut_in'], 'Shot.cut_in'),
 				                   _FrameNumber(e['cut_out'], 'Shot.cut_out'))
+
+	# Another ugly hack, to make Julija happy
+	if (version['projectname'] == 'heltsuper'
+	    and version['step'] in ('anim2d', 'vfx')
+	    and version['source_in']==0):
+		cut_in, cut_out = version['source_in'], version['source_out']
 
 	# -------------------------------------------------------------------------
 

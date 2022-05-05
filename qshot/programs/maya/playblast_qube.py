@@ -6,7 +6,7 @@ import os, sys, time
 import socket
 from fnmatch import fnmatch
 from socket import gethostname
-from qshot.lib.qpath import Path #!
+from qshot import Path #!
 try:
 	import qrender.submit.renderargs as ra
 	import qrender.submit.submit as qsubmit

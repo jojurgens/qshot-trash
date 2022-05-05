@@ -28,11 +28,11 @@ def kill(hosts, count, my_machine=False, instakill=False):
 	dbconfig = qshot.database_config
 	dbconfig.init('api.db.connect')
 	dbconfig = {
-		    'host':        dbconfig._mysql_hostname,
-		    'port':        dbconfig._mysql_port,
-		    'user':        dbconfig._mysql_user,
-		    'passwd':      dbconfig._mysql_password,
-		    'db':          dbconfig._db_name,
+		    'host':        dbconfig.hostname,
+		    'port':        dbconfig.port,
+		    'user':        dbconfig.user,
+		    'passwd':      dbconfig.password,
+		    'db':          dbconfig.db_name,
 		    'use_unicode': True,
 		    'charset':    'utf8',
 		    #'cursorclass': MySQLdb.cursors.DictCursor
@@ -75,9 +75,8 @@ if __name__=='__main__':
 	args = parser.parse_args()
 
 	if not args.instakill:
-		instant_death = raw_input('Enter 666 if you want to kill ALL database'
-								  '\nconnections from ALL machines IMMEDIATELY.\n'
-								  'Press Enter to continue...')
+		instant_death = raw_input('\nEnter 666 if you want to kill ALL database connections'
+								  ' IMMEDIATELY, or press Enter to continue...')
 		if instant_death== '666':
 			args.instakill = True
 

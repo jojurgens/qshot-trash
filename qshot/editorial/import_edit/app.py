@@ -1,6 +1,5 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function
-from qsix import *
 
 __all__ = ['Importer', 'ImportEdl'] # , 'KnertenImportApp', 'SabeltannImportApp']
 
@@ -424,7 +423,7 @@ class Importer(object):
 		length = shot.cut_duration # store length BEFORE any cut changes are applied
 		#changed['length'] =  [shot.cut_duration]
 		self._log.debug('Apply cut data: %s' % ', '.join(
-            ['%s=%s' % (k,change_values[k]) for k in sorted(change_values.keys())]))
+            ['%s=%s' % (k, change_values[k]) for k in sorted(change_values.keys()))]))
 
 		for key, new_value in change_values.items():
 			self.visitors.set_attr(self.app, shot, key, new_value,
@@ -560,7 +559,7 @@ class ImportEdl(object):
                  dry_run = False):
 		##super(ImportEdl, self).__init__(project=project)
 		"""__init__ sets a whole bunch of values on self () and instances visitors, Importer and reads edl."""
-		loc = dict((k, v) for k, v in viewitems(locals().copy())
+		loc = dict((k, v) for k, v in locals().copy().items()
 				   if k not in ('self',) and v not in (None, ''))
 		LOG.info('ImportEdl(**%s)' % loc)
 
@@ -759,7 +758,7 @@ ImportEdl(project='{project}',
 		shots = self.importer.shots_all
 		if not shots:
 			# Let's assume we've already created all the shots
-			shots = self.importer.shots.values()
+			shots = list(self.importer.shots.values())
 
 		args = dict(project = self.importer.project,
                     sequence = self.importer.sequence,
@@ -785,7 +784,7 @@ ImportEdl(project='{project}',
 		shots = self.importer.shots_all
 		if not shots:
 			# Let's assume we've already created all the shots
-			shots = self.importer.shots.values()
+			shots = list(self.importer.shots.values())
 
 		tm_total = time.time()
 		from qshot.thumbnail import create_filmstrip2

@@ -10,7 +10,7 @@ import os
 import socket
 from qshot.lib.dicts import odict
 from qshot.lib.helpers import list_cleanup
-from qshot.lib.qpath import Path
+from qshot import Path
 
 TEMPLATE = odict()
 tpl = TEMPLATE

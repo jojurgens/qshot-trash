@@ -16,6 +16,7 @@ from qshot.lib.debug import typecheck
 import qshot.sql.model as m
 import qshot.sql.events
 import qshot.sql.helpers as sqh
+from . import custom_columns
 
 from qshot import loggers
 import qshot._timing as _timing
@@ -133,11 +134,12 @@ def batch_update(entity_type,
 
 ##	if return_records:
 ##		if declarative:
-##			result['records'] = entities_by_id.values()
+##			result['records'] = list(entities_by_id.values())
 ##		else:
 ##			ids = list(set([x['id'] for x in changes]))
 ##			result['records'] = api.find(entity_type, id=ids).records
 ##			print [r._thumbnail for r in result['records']]
+
 
 
 def batch_update2(changes,
@@ -212,6 +214,7 @@ def _update_declarative(entity_type, changes, events, commit, precommit):
 	# Todo: Option to pass actual SqlAlchemy records, in cases where we've
 	# already fetched those in script calling this function
 	# Todo: Maybe merge this with set_value()
+	LOG.info(u'Update %s: ' % changes)
 	sqh.replace_sessions(caller='api._update_declarative')
 	kwargs = locals().copy()
 	del(entity_type, changes, events, commit)
@@ -396,8 +399,7 @@ def set_column_value(entity_type, ids, column, value, return_type='dict'):
 			# custcols for entities that have actually changed, and reusing
 			# previously fetched cols for the remaining
 			assert qc.CUSTOM_COLUMNS # ide helper
-			import properties as api_custcol
-			api_custcol.fetch(result)
+			custom_columns.fetch(result)
 	else:
 		raise qshot.exc.ArgumentError('Missing return_type')
 
@@ -413,7 +415,7 @@ def _set_record_value(record, column, value, validate=True, placeholder_hack=Fal
 	the value directly on the record, but we route as many record updates as
 	possible through this, in order to keep track of what changes are made by
 	all parts of Qshot."""
-	LOG.warn(u"  _set_record_value(%s, %s, %s')" % (record, column, value))
+	LOG.info(u"_set_record_value(%s, %s, %s')" % (record, column, value))
 	if value == qshot.NULL:
 		return qshot.NULL, None
 
@@ -426,13 +428,15 @@ def _set_record_value(record, column, value, validate=True, placeholder_hack=Fal
 		# When no column with given name exists on table, see if it is a custom colum
 		# ToDo: Optionally pass CustomColumn info rather than always having to get it here
 		from qshot.api import ColumnSchemaCache
-		import properties as api_custcol
-		schema = ColumnSchemaCache.get(record.entity_type, record.project, column)
+		qshot.constants.CUSTOM_COLUMNS
+		schema = ColumnSchemaCache.get(record.entity_type,
+		                               getattr(record, 'project', None),
+		                               column)
 		if schema:
 			# Set CustomColumn value ------------------------------------------
 			# This will either create a new CustomColumn record, or update the existing one
 			LOG.debug('Set custom column value on %s' % schema.code)
-			custcol = api_custcol.set_data(record, schema, value, commit=False)
+			custcol = custom_columns._set_custom_column_value(record, schema, value, commit=False)
 			return {
 		        'current_value': qshot.NULL,
 		        qc.api_customcolumn: custcol

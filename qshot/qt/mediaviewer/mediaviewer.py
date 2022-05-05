@@ -371,7 +371,6 @@ class ToolBar(QtGui.QToolBar):
 		super(ToolBar, self).__init__(parent)
 		self.DICT = self.__dict__
 		self._parentWindow = parentWindow
-		self.app18 = qshot.connect_app2018(self, app)
 		self._viewer = viewer
 		self._actions = {}
 		self.build(separateWindow)

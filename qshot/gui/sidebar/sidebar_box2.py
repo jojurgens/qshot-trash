@@ -93,6 +93,7 @@ class Box2(q.QFrame):
 		return self.getCondition('hasFilters') != {}
 
 	def extraFilterData(self):
+		qshot.RAISE_HELL('Well, hello there')
 		return {}
 
 	def __misc(self): pass
@@ -103,7 +104,8 @@ class Box2(q.QFrame):
 
 	def clearSelection(self, blockSignals=False):
 		self._log.debug('')
-		widgets = self.widgets.values() if isinstance(self.widgets, dict) else self.widgets
+		widgets = (list(self.widgets.values())
+				   if isinstance(self.widgets, dict) else self.widgets)
 		for widget in widgets: # Gallery sidebar is different
 			if isinstance(widget, qtline.ClearableLineEdit):
 				widget.clear(blockSignals=True)
@@ -121,6 +123,7 @@ class Box2(q.QFrame):
 			self.onChanged()
 
 	def _add_label_widget_pair(self, label, widget, clearButton=False):
+		qshot.RAISE_HELL('Well, hello there')
 		self._log.nag('')
 		row = _WidgetRow(self, label, widget, clearButton)
 		self.mainLayout.addWidget(row)
@@ -128,6 +131,7 @@ class Box2(q.QFrame):
 		return row
 
 	def _hackSaveJustThisBox(self):
+		qshot.RAISE_HELL('Well, hello there')
 		_PREFSLOG.debug('Save just one box hack')
 		self._appPrefsPassToBox = self.getBoxSettings()
 
@@ -330,6 +334,7 @@ class ComboFilterBox(Box2):
 
 	def _buildComboBox(self, values):
 		"""Build a normal combo, rather than a ``ClearableComboWidget``. Used by Tagstr"""
+		qshot.RAISE_HELL('Well, hello there')
 		self._log.nag('')
 		# only used by tagstr combo
 		combo = q.QComboBox(self)
@@ -370,6 +375,7 @@ class ComboFilterBox(Box2):
 						               blockSignals=True,
 						               setChecked=True)
 		if not blockSignals:
+			qshot.RAISE_HELL('Well, hello there')
 			self.onChanged()
 
 
@@ -470,7 +476,7 @@ class ListFilterBox(Box2):
 			self.dirty = state
 
 	def hasFilters(self):
-		self._log.debug('')
+		self._log.nag('')
 		return len(self.listWidget.selectedItems())>0
 
 	def selectedText(self):
@@ -487,6 +493,7 @@ class ListFilterBox(Box2):
 		self.mainLayout.setContentsMargins(5,15,5,5)
 
 	def loadListFilterBox(self, values):
+		qshot.RAISE_HELL('Well, hello there')
 		self._log.debug('')
 		self.listWidget.load(values)
 
@@ -584,9 +591,12 @@ class _ListFilterWidget(QtGui.QListWidget):
 				item.setIcon(icon)
 
 	def load(self, values):
+		qshot.RAISE_HELL('Well, hello there')
 		self.loadListFilterWidget(values)
 
 	def selectedShitBang(self):
+		#if 'render' not in str(self.parent()):
+		#	qshot.RAISE_HELL('Well, hello there')
 		self._log.nag('')
 		return [x.DADADATA for x in self.selectedItems()]
 
@@ -676,6 +686,7 @@ class TaskFilterBox(Box2):
 		return self.content.hasFilters()
 
 	def setValues(self, step, user, status):
+		qshot.RAISE_HELL('Well, hello there')
 		self.content.setValues(step, user, status)
 
 	def clearSelection(self, blockSignals=False):
@@ -696,6 +707,7 @@ class TaskFilterBox(Box2):
 		return filters
 
 	def getGuiValues(self): # eh? w
+		qshot.RAISE_HELL('Well, hello there')
 		qshot.RAISE_HELL('TaskBox getGuiValues')
 
 
@@ -741,6 +753,7 @@ class TagFilterBox(ListFilterBox):
 			#                    parentLayout=self.bottomLayout)
 
 	def load(self, values):
+		qshot.RAISE_HELL('Well, hello there')
 		if self._useTagEditor:
 			for tag in values:
 				self.listWidget.addTag(tag)

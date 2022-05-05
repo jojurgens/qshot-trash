@@ -432,7 +432,7 @@ class LinkedImageButton(QtGui.QPushButton):
 		self._log.nag('')
 		self.entity = None
 		self._hover = False
-		self.app = qshot.connect_app2018(self, app)
+		self.app = qshot.connect_app2018(self, app) # APP NOT OK
 		self.DICT = self.__dict__
 		self._playIcon = qicons.Icon(qshot.ROOT+r'\qt\tank\playback_label\play_icon.png').QPixmap
 		self._playIconInactive = qicons.Icon(qshot.ROOT+r'\qt\tank\playback_label\play_icon_inactive.png').QPixmap
@@ -476,7 +476,7 @@ class LinkedImageButton(QtGui.QPushButton):
 ##
 ##		self.config_global = main_config.Config(self)
 ##		self.page_type = 'Shot'
-##		read2.add_master_version_to_shot(shotlist, inject=True)
+##		rd.add_latest_version_to_shots(shotlist, inject=True)
 ##
 ##		playback, playlist = rv.get_playlist_from_shotlist(self, shotlist)
 ##		rv.Rv(playlist).play()

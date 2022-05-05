@@ -1,5 +1,4 @@
 from __future__ import print_function
-from qsix import *
 
 __all__ = ['EntityPage', 'EntityPage', 'LoadManager', 'EntityPage_mainWidget']
 
@@ -23,11 +22,11 @@ from qshot.qt.style.config.color import COLORCONFIG_STEP
 Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
 from qshot.lib.dicts import sdict
 import qshot.gui.menus
-import qshot.gui.pages.page_config
-import _stuff as _stuff
-import entity_page_gui
-import entity_grid
-import entity_grid_save_refactor
+
+from . import _stuff
+from . import page_config
+from . import entity_grid
+from . import entity_grid_save_refactor
 
 from qshot import loggers
 import qshot._timing as _timing
@@ -56,7 +55,7 @@ class LoadManager(object):
 
 	def gigaLoad(self, filters=None, clear=True, force=False, inject=None,
 	             caller='', injectRows2018=False, **swallow):
-		self._logload.debug("gigaLoad()")
+		self._logload.debug("gigaLoad %s - caller: %s" % (filters, caller))
 		caller += 'gigaLoad > '
 		if swallow:
 			qshot.RAISE_HELL('swallow')
@@ -220,7 +219,7 @@ class EntityPage(object):
 	             ):
 		"""Refactoring the EntityPage constructor. Only here for now, since this is where I need it"""
 		pageArguments = \
-		    dict((k,v) for k,v in viewitems(locals().copy())
+		    dict((k,v) for k,v in locals().copy().items()
 		         if k not in ('self','parent','APPX','project','app_id','config_page',
 		                      'gridConfig','subTab',   'initialView','parentPage','objectName2018'))
 		tm = time.time()
@@ -269,14 +268,13 @@ class EntityPage(object):
 		loggers.timing('Built', 'Init page %s' % self.page_type, tm)
 
 	def _setPageConfig(self, gridConfig, config_page, initialView, subTab, pageArguments):
-		self.config_page = qshot.gui.pages.page_config.PageConfig(
-			                                              owner = self,
-														  config_page_passed = config_page,
-														  subTab = subTab,
-														  gridConfig = gridConfig,
-														  config_global = self.config_global,
-														  config_overrides = self._config_overrides,
-														  pageArguments = pageArguments)
+		self.config_page = page_config.PageConfig(owner = self,
+		                                          config_page_passed = config_page,
+		                                          subTab = subTab,
+		                                          gridConfig = gridConfig,
+		                                          config_global = self.config_global,
+		                                          config_overrides = self._config_overrides,
+		                                          pageArguments = pageArguments)
 
 	def parent(self):
 		return self.widget.parent()
@@ -286,6 +284,7 @@ class EntityPage(object):
 
 	@qshot.catch_errors
 	def buildPage(self, subtabNameHack=False):
+		from . import entity_page_gui
 		guiClass = (self._config_overrides.get(c.PAGE_CLASSES,{}).get('gui')\
 		            or entity_page_gui.EntityPage_Gui)
 
@@ -333,7 +332,7 @@ class EntityPage(object):
 			grid.signal_doubleClick.connect(self.onDoubleClicked)
 
 			# todo 2.0: move to subpage
-			for view in grid.views.views():
+			for view in grid.viewManager.views():
 				view.showingContextMenu.connect(
 					lambda *x: self._on_show_contextmenu(*x))
 
@@ -375,8 +374,8 @@ class EntityPage(object):
 				self.sidebar.signal_from_sidebar.connect(
 					lambda *x: self._command_delegator(*x))
 
-		self.pageGrid.views.gridView.receivedDropShit.connect(self.receivedDrop)
-		self.pageGrid.views.boxView.receivedDropShit.connect(self.receivedDrop)
+		self.pageGrid.viewManager.gridView.receivedDropShit.connect(self.receivedDrop)
+		self.pageGrid.viewManager.boxView.receivedDropShit.connect(self.receivedDrop)
 
 		if hasattr(self, '_mixin__init_slots_after_build'):
 			# PlaybackMixin._mixin__init_slots_after_build()
@@ -393,7 +392,7 @@ class EntityPage(object):
 								caller='', destroyCache=True, blockSignals=False):
 		args = locals().copy(); args.pop('self')
 		updater = self.PANELS._mainGrid().gridUpdater
-		from qshot.gui.pages.entity_grid import GridInject
+		from .entity_grid import GridInject
 		isinstance(updater, GridInject) # navigation helper
 		updater.updateRows(**args)
 
@@ -423,7 +422,7 @@ class EntityPage(object):
 		self.loadManager.managerReload(**args)
 
 		# Once load is done, finishedLoadingGrid will be called. This reselects
-		# any still visible rows, which then causes grid.views.currentView._emitSelectionChange
+		# any still visible rows, which then causes grid.viewManager.currentView._emitSelectionChange
 		# to be emitted. When that happens, self.loadSubtabs gets called, which
 		# ensures all visible subpanels are reloaded as well
 
@@ -445,7 +444,7 @@ class EntityPage(object):
 	@qshot.catch_errors
 	def clearSubtabs(self):
 		# this only affects bottom subtabs, or what?
-		self._log.debug('')
+		self._log.nag('')
 		if not self.GUI.sub_tabs is self.sub_tabs: qshot.RAISE_HELL('subtabs')
 		if not self.PANELS.bottomPane is self.sub_tabs: qshot.RAISE_HELL('subtabs')
 
@@ -459,10 +458,7 @@ class EntityPage(object):
 			self.GUI.detailsTab().clearGrid()
 
 	def subTabBuilt2018(self, tabLayout, tabName, tabLabel, lazyWidget, tabWidget):
-		##self.app18.gui.showPopupThing('# x1923: Built %s' % tabLabel, 3000,
-		##                             underMouse=True, closable=True,
-		##                             dev=True)
-		# @8474874 laziness: Connect signals later
+		# Call App. Qload uses this - not sure if we need it
 		args = locals().copy(); del args['self']
 		self.app18.execute_command('subTabs_lazyWidgetBuilt', args)
 
@@ -574,7 +570,7 @@ class EntityPage(object):
 	def _setPageContextTest(self, entities):
 		# Testing this for now to figure out how to use it
 		if qshot.DEBUGMODE:
-			if entities and self.page_type not in ("Skattefunn",):
+			if entities and self.page_type not in ('Skattefunn', 'work'):
 				from qshot.context import Context
 				self.context = Context(entities[0])
 				if qshot.DEV2022:
@@ -768,7 +764,7 @@ class EntityPage(object):
 		Signalled from view (receivedDropShit);  Page.addImage()
 		Overidden by Gallery page to add images to gallery."""
 		self._log.debug('')
-		from qshot.gui.pages.qgrid_dragdrop import pageHandleDrop
+		from .qgrid_dragdrop import pageHandleDrop
 		pageHandleDrop(self, view, rowData, dropped)
 
 	#---------------------------------------------------------------------------
@@ -846,6 +842,9 @@ class EntityPage(object):
 			self._logload.debug('EntityPage._initialLoad')
 			if force or self.config_page.auto_load:
 				if self.config_page.page_without_filters:
+					# We don't have any pages without filters now, so maybe this should be
+					# option to load everything when no filters selected. at least on
+					# asset and seq pages
 					filters = {'conditions': [['project_id', 'is', self.project['id']]],
 							   'operator': 'all'}
 				else:
@@ -873,7 +872,7 @@ class EntityPage(object):
 			if hasCustomFilters:
 				self.sidebar.gui.customSearch.clearCustomSearch(blockSignals=False)
 			elif hasattr(self, 'pageGrid'):
-				self.pageGrid.clearSelection(True)
+				self.pageGrid._qg_clearSelection(True)
 
 		elif hotkey=='Backspace':
 			self.hideRows(selected=True)
@@ -895,7 +894,8 @@ class EntityPage(object):
 		self.widget.signal_command.emit(operation, args)
 
 	def runCommand(self, name, args=None):
-		# New Command bunny that includes entities and stuff with args and auto discovers what action to run
+		# New Command thing that includes entities and stuff with args and
+		# auto discovers what action to run
 		args = args or {}
 		args = {
 		    'entities': self.entities(),
@@ -983,7 +983,7 @@ class EntityPage(object):
 		elif what == 'push_priority_to_tasks':
 			import qshot.api.task as api_task
 			api_task.push_priority_to_tasks(self._pageSelectedEntities())
-			from qshot.gui.pages.tabs.circlejerk import TABNAMES
+			from .tabs.circlejerk import TABNAMES
 			self.sub_tabs.tabs[TABNAMES.task].reloadShitHack()
 
 		elif what == 'push_priority_to_shots':
@@ -995,17 +995,28 @@ class EntityPage(object):
 				except:
 					pass # yes, really
 
-		elif what == 'addCustomColumn':
-			if self.page_type=='Shot':
-				import qshot.gui.create_entities as cr
-				gui = cr.show_dialog(self.widget, self.app18, 'ColumnSchema',
-				                     project = self.projectname,
-				                     entityData={'link_type': self.pageType})
-			else:
-				self.showAppMessage('warn', '',
-				                    ("Custom columns have only been implemented"
-				                     " for shots\nCan't do much here. Sorry, dude"))
-				return
+		elif what == c.CUSTOM_COLUMN_ADD:
+			import qshot.gui.create_entities as cr
+			gui = cr.show_dialog(self.widget, self.app18, 'ColumnSchema',
+		                         project = self.projectname,
+		                         entityData={'link_type': self.page_type})
+
+
+		elif what == c.CUSTOM_COLUMNS_EDIT:
+			# Embedding page in dialog causes some issues with saving main window
+			# geometry, so just show the ColumnSchema page for now
+			##import qshot.entities.columnschema.page.columnschema_page as page
+			##dlg = page.ColumnSchemaWindow(self.widget, s-
+			#+++++++++++++++++++++++++++++++++++++++++++++++++++++++++elf.app18)
+			##dlg.buildWindow(self.project, 'entity_type')
+			##dlg.page.toolBar.projectButton.setProject(self.project)
+			##label = QtGui.QLabel('Changes made here sometimes only take effect after restarting Qshot')
+			##label.setStyleSheet('color:lightgrey;font-size:11px')
+			##dlg.page.gui.page_layout.grid_mainLayout.insertWidget(1, label)
+			##dlg.show()
+			##self._pageWindows[c.EDIT_CUSTOM_COLUMNS] = dlg
+			page = self.app18.window.setPage('ColumnSchema')
+			page.toolBar.projectButton.setProject(self.project)
 
 		elif what == c.EXPORT_CSV:
 			self.pageGrid.exportGridData(visibleOnly = True,
@@ -1186,7 +1197,7 @@ class EntityPage(object):
 			rows = self.pageGrid.viewUnderMouse().getSelected()
 			raise Exception('not Implemented')
 		else:
-			rows = self.pageGrid.views.currentView.getSelected()
+			rows = self.pageGrid.viewManager.currentView.getSelected()
 
 		if not rows:
 			self.showAppMessage('warn', '', 'Nothing selected.')

@@ -1,11 +1,12 @@
 import os, sys
 from qshot.qt import Qt, QtCore, QtGui, QApplicationContext, QT_VERSION
 import qshot.qt.qthelpers as qth
+import qshot.qt.qtwidgets2 as qtw
 from qshot.qt.delayedSignalProxy import SignalProxy
 import qshot.icons2 as qicons
 
 
-class FunkyLineEdit(QtGui.QLineEdit):
+class FunkyLineEdit(qtw.LineEdit):
 	'''
 	LineEdit with a clear button. Clicking it will clear the field, or reset
 	the text to ``self.defaultText`` if that has been set.
@@ -23,8 +24,8 @@ class FunkyLineEdit(QtGui.QLineEdit):
 	funkyTextEdited = QtCore.Signal(unicode) # same as standard textEdited signal, just different name to make it easier to find usage
 
 	def __init__(self, parent=None, minimumEmitLength=3, delay=None,
-				 highlight=True, showClearButton=True):
-		super(FunkyLineEdit, self).__init__(parent)
+				 highlight=True, showClearButton=True, **kwargs):
+		super(FunkyLineEdit, self).__init__(parent, **kwargs)
 		self.defaultText = ''
 		self._textWhenFocused = None
 		self.textEdited.connect(self.onTextEdited)
@@ -51,7 +52,7 @@ class FunkyLineEdit(QtGui.QLineEdit):
 		if value is None:
 			text = ''
 		else:
-			text = str(value)
+			text = value
 		self._textWhenFocused = text
 		super(FunkyLineEdit, self).setText(text)
 

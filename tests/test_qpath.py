@@ -1,21 +1,22 @@
-#!/usr/bin/python
 # -*- coding: utf-8-*-
 
 from __future__ import print_function
 import os
-os.environ['QSHOT_SQLITE'] = 'True'
+#os.environ['RUNNING_UNITTEST'] = 'True'
 
 import unittest
 import doctest
 import os, sys
 from random import randint
-from qshot.lib.helpers import raises, run_test
-from qshot.lib.qpath.qpath1 import Path, PathStr, path2str
+
+sys.path.append('../')
+from qshot.lib.helpers import raises, run_test, assert_raises
+from qshot.lib.qpath import Path, PathStr, path2str
 
 testfiles = Path.gettempdir()
 
 
-##def raises(exception, func, *args, **kw):
+##def assert_raises(exception, func, *args, **kw):
 ##	"""This is supposed to exist in nose.tools as assert_raises(), but it
 ##	doesn't.
 ##	"""
@@ -52,22 +53,20 @@ class test_PathStr(unittest.TestCase):
 
 		assert PathStr('c:') == 'c:'
 
-		if os.name == 'nt':
-			assert PathStr('c:\\') == 'c:\\' # not desired result!
+		#if os.name == 'nt':
+		assert PathStr('c:/', backslash=True) == 'c:\\' # not desired result!
+		assert PathStr('c', 'dir', 'dir2', backslash=True) == r'c\dir\dir2'
+		assert PathStr(r'\\server\dir\\dir2/dir3', backslash=True) == r'\\server\dir\dir2\dir3'
+		assert PathStr(r'/lib/whatever', backslash=True) == r'\lib\whatever' # NOOOO, should be on Linux too
 
-			assert PathStr('c:/', backslash=True) == 'c:\\' # not desired result!
-			assert PathStr('c', 'dir', 'dir2', backslash=True) == r'c\dir\dir2'
-			assert PathStr(r'\\server\dir\\dir2/dir3') == PathStr(u'\\\\server\\dir\\\\dir2\\dir3')
-			assert PathStr(r'/lib/whatever', backslash=True) == r'\lib\whatever' # NOOOO, should be on Linux too
-
-			assert PathStr('c://\\dir\\dir2/dir3') == r'c:\\\dir\dir2\dir3'
-			assert PathStr(r'\\server\dir\\dir2/dir3') == r'\\server\dir\\dir2\dir3' # god
-			"""
-			#this is all so LOL
-			assert PathStr(r'\\server\dir\\dir2/dir3', backslash=True) == r'\\server\dir\dir2\dir3'
-			assert PathStr('c://\\dir\\dir2/dir3', backslash=True) == r'c:\dir\dir2\dir3'
-			assert PathStr(r'/lib/whatever', backslash=True) == r'\lib\whatever' # NOOOO, should be on Linux too
-			assert PathStr('c://\\dir\\dir2/dir3//dir4') == 'c:/dir/dir2/dir3/dir4'
+		assert PathStr('c://\\dir\\dir2/dir3') == r'c:/dir/dir2/dir3'
+		assert PathStr(r'\\server\dir\\dir2/dir3') == r'//server/dir/dir2/dir3'
+		"""
+		#this is all so LOL
+		assert PathStr(r'\\server\dir\\dir2/dir3', backslash=True) == r'\\server\dir\dir2\dir3'
+		assert PathStr('c://\\dir\\dir2/dir3', backslash=True) == r'c:\dir\dir2\dir3'
+		assert PathStr(r'/lib/whatever', backslash=True) == r'\lib\whatever' # NOOOO, should be on Linux too
+		assert PathStr('c://\\dir\\dir2/dir3//dir4') == 'c:/dir/dir2/dir3/dir4'
 
 
 		assert PathStr('c') / 'dir' / 'dir2' == 'c/dir/dir2'
@@ -79,11 +78,34 @@ class test_PathStr(unittest.TestCase):
 
 		assert PathStr('c', backslash=True) / 'dir' / 'dir2' == 'c/dir/dir2' # BUG!
 
-		#assert raises(TypeError, lambda: Path('a', wromg_arg=1))
-		assert raises(TypeError, lambda: Path({}))
-		#assert raises(TypeError, lambda: Path(None, None))
-		assert raises(TypeError, lambda: Path('a','b',[1,2,3,4]))
+		#assert_raises(TypeError, lambda: Path('a', wromg_arg=1))
+		assert_raises(TypeError, lambda: Path({}))
+		#assert_raises(TypeError, lambda: Path(None, None))
+		assert_raises(TypeError, lambda: Path('a','b',[1,2,3,4]))
 		"""
+
+	def test_trailing_slash(self):
+		assert PathStr('c:\\',           backslash=Path.bs_convert) == 'c:/'
+		assert PathStr('c:\\foo/bar/',   backslash=Path.bs_convert) == 'c:/foo/bar/'
+		assert PathStr('c:\\foo/bar/\\', backslash=Path.bs_convert) == 'c:/foo/bar/'
+
+		assert PathStr('c:\\',           backslash=Path.bs_preserve) == 'c:\\'
+		assert PathStr('c:\\foo/bar/',   backslash=Path.bs_preserve) == 'c:\\foo/bar/'
+		assert PathStr('c:\\foo/bar/\\', backslash=Path.bs_preserve) == 'c:\\foo/bar/\\'
+
+		assert PathStr('c:\\',           backslash=Path.bs_smart) == 'c:\\'
+		assert PathStr('c:\\foo/bar/',   backslash=Path.bs_smart) == 'c:\\foo\\bar\\'
+		assert PathStr('c:\\foo/bar/\\', backslash=Path.bs_smart) == 'c:\\foo\\bar\\'
+
+		assert PathStr('c:\\',           backslash=Path.bs_force) == 'c:\\'
+		assert PathStr('c:\\foo/bar/',   backslash=Path.bs_force) == 'c:\\foo\\bar\\'
+		assert PathStr('c:\\foo/bar/\\', backslash=Path.bs_force) == 'c:\\foo\\bar\\'
+
+		assert PathStr('//server/foo/bart/',    backslash=Path.bs_convert) \
+		       == PathStr('//server/foo/bart/', backslash=Path.bs_convert) \
+		       == r'//server/foo/bart/'
+		assert PathStr('//server/foo/bart/',    backslash=Path.bs_convert)
+
 
 	def test_join(self):
 		assert Path('').join('a','b','c') == u'a/b/c'
@@ -102,17 +124,42 @@ class test_PathStr(unittest.TestCase):
 			assert os.path.join('e', 'a:', 'b', 'c') == 'a:b\\c'
 
 		# just fokkin die on absolute path
-		assert raises(ValueError, lambda: Path('e').join('a:/','b','c'))
+		##assert_raises(ValueError, lambda: Path('e').join('a:/','b','c'))
 
-		assert Path('a:').join('a','b','c') == u'a:/a/b/c'
+		p = Path('x:')
+		assert p.join('a','b','c') == u'x:/a/b/c'
 		assert Path('lib').join('a','b','c') == u'lib/a/b/c' # hmmmm
 		assert Path('/lib').join('a','b','c') == u'/lib/a/b/c'
-		assert Path('//unc').join('a','b','c') == u'\\\\unc\\a\\b\\c'
+		assert Path('//unc').join('a','b','c') == u'//unc/a/b/c'
+		assert Path('//unc').join('a','b','c').bslash == u'\\\\unc\\a\\b\\c'
+
+		assert p.join('/f', '', '', 'x') == 'x:/f/x'
+
+	def test_args_starting_with_slash(self):
+		assert Path('foo', '/bar') == 'foo/bar'
+
+		Path.options.args_starting_with_slash = 'raise'
+		assert_raises(ValueError, Path, 'foo', '/bar',
+		              error_message='*starts with slash*')
+		Path.options.args_starting_with_slash = 'fix'
+
+	def test_join_args_starting_with_slash(self):
+		p = Path('foo', '/bar')
+		assert p.join('f') == 'foo/bar/f'
+		assert p.join('//f') == 'foo/bar/f'
+
+		Path.options.args_starting_with_slash = 'raise'
+		assert_raises(ValueError, Path, 'foo', '/bar',
+		              error_message='*starts with slash*')
+		Path.options.args_starting_with_slash = 'fix'
+
+		assert p.join('/f') == 'foo/bar/f'
+
 
 	def test_add_div(self):
 		assert Path('a') + 'b' == Path(u'ab')
-		assert raises(TypeError, lambda: Path('e') + None)
-		assert raises(TypeError, lambda: Path('e') + [])
+		assert_raises(TypeError, lambda: Path('e') + None)
+		assert_raises(TypeError, lambda: Path('e') + [])
 		assert Path('a') * 2 == 'aa'
 		assert Path('a') / 'b' / 'c' == 'a/b/c'
 		assert (Path('a') / 'b' / 'c') == 'a/b/c'
@@ -122,10 +169,8 @@ class test_PathStr(unittest.TestCase):
 		p += 'b'
 		assert p == 'ab'
 
-
-	def test_splitall(self):
-		print('DISABLED TEST: test_splitall')
-		return
+	"""
+	def test_1splitall(self):
 		if not os.name == 'nt':
 			# print 'test_splitall not testable on posix yet'
 			return
@@ -138,8 +183,8 @@ class test_PathStr(unittest.TestCase):
 		a_unc = Path(p_unc).splitall()
 		a_incomplete1 = Path(p_incomplete1).splitall()
 		a_incomplete2 = Path(p_incomplete2).splitall()
-		assert (a_driveLetter[0], a_driveLetter[1]) == (u'S:\\', u'scripts')
-		assert (a_unc[0], a_unc[1]) == (r'\\networkdrive', u'scripts')
+		assert (a_driveLetter[0], a_driveLetter[1]) == (u'S:/', u'scripts')
+		assert (a_unc[0], a_unc[1]) == (r'//networkdrive', u'scripts')
 		assert (a_incomplete1[0], a_incomplete1[1]) == (u'scripts', u'qbrain')
 		assert (a_incomplete2[0], a_incomplete2[1]) == (a_incomplete1[0], a_incomplete1[1])
 
@@ -159,46 +204,47 @@ class test_PathStr(unittest.TestCase):
 		Path('S:', *a_incomplete1) == u'S:/scripts/qbrain'
 		#p.join(['S:', a_incomplete1[0]])
 
+
 	def test_splitroot_splitdrive(self):
 		# this is so full of shit, so just skip it for now
 		return
-		'''
-##		TODO:
-##		Really not sure about this. It does keep default os.path. behaviour, but...
-##
-##		Needs more nt/posix testing
+		TODO:
+		Really not sure about this. It does keep default os.path. behaviour, but...
 
-##		if os.name == 'nt':
-##			Path(r'//server/projects/myProject/file').splitroot()
-##
-##			assert Path(r'S:\dir1\dir2').splitroot() == [u'S://', u'dir1/dir2'] # not desired result
-##			assert Path(r'S:\dir1\dir2').splitdrive() == [u'S:', u'/dir1/dir2']
-##
-##			#assert Path(r'\dir1\dir2').splitroot() == [u'dir1', u'/dir2']
-##			assert Path(r'\dir1\dir2').splitroot() == [u'dir1/', u'dir2']
-##			assert Path(r'\dir1\dir2').splitdrive() == [u'', '/dir1/dir2']
-##
-##			assert Path(r'\\drive\share\dir1\dir2').splitroot() \
-##			       == [r'\\drive\share'], r'/dir1/dir2')
-##			assert Path(r'\\drive\share\dir1\dir2').splitdrive() \
-##			       == ['', '\\\\drive\\share\\dir1\\dir2'] # # not desired result
-##
-##			assert Path(r'//drive/share/dir1/dir2').splitroot() \
-##			       == (r'\\drive\share', r'\dir1\dir2')
-##			assert Path('a/b/c').splitroot() == (u'a', u'/b/c')
-##
-##			assert Path(r'\\networkdrive\share\dir1\dir2').splitroot() \
-##			    == (r'\\networkdrive\share', u'\dir1\dir2')
-##			assert Path(r'\\networkdrive\share\dir1\dir2').splitdrive() \
-##			    == ('', r'\\networkdrive\share\dir1\dir2')
-##
-##		else:
-##			raise NotImplemented, 'linux not tested'
-##			p = Path(r'/home/snerk/scripts/jjScripts_beta/qbrain/base.py')
-##			splitroot_drive,  splitroot_path= p.splitroot()
-##			splitdrive_drive, splitdrive_path = Path(p).splitdrive()
-##			pass
-		'''
+		Needs more nt/posix testing
+
+		if os.name == 'nt':
+			Path(r'//server/projects/myProject/file').splitroot()
+
+			assert Path(r'S:\dir1\dir2').splitroot() == [u'S://', u'dir1/dir2'] # not desired result
+			assert Path(r'S:\dir1\dir2').splitdrive() == [u'S:', u'/dir1/dir2']
+
+			#assert Path(r'\dir1\dir2').splitroot() == [u'dir1', u'/dir2']
+			assert Path(r'\dir1\dir2').splitroot() == [u'dir1/', u'dir2']
+			assert Path(r'\dir1\dir2').splitdrive() == [u'', '/dir1/dir2']
+
+			assert Path(r'\\drive\share\dir1\dir2').splitroot() \
+			       == [r'\\drive\share'], r'/dir1/dir2')
+			assert Path(r'\\drive\share\dir1\dir2').splitdrive() \
+			       == ['', '\\\\drive\\share\\dir1\\dir2'] # # not desired result
+
+			assert Path(r'//drive/share/dir1/dir2').splitroot() \
+			       == (r'\\drive\share', r'\dir1\dir2')
+			assert Path('a/b/c').splitroot() == (u'a', u'/b/c')
+
+			assert Path(r'\\networkdrive\share\dir1\dir2').splitroot() \
+			    == (r'\\networkdrive\share', u'\dir1\dir2')
+			assert Path(r'\\networkdrive\share\dir1\dir2').splitdrive() \
+			    == ('', r'\\networkdrive\share\dir1\dir2')
+
+		else:
+			raise NotImplemented, 'linux not tested'
+			p = Path(r'/home/snerk/scripts/jjScripts_beta/qbrain/base.py')
+			splitroot_drive,  splitroot_path= p.splitroot()
+			splitdrive_drive, splitdrive_path = Path(p).splitdrive()
+			pass
+
+	"""
 
 	def test_splitnum(self):
 		p = Path(r'P:\1881\plate\borre_hand\hand001_0000199.png')
@@ -209,11 +255,10 @@ class test_PathStr(unittest.TestCase):
 		assert p.splitnum('%',  join=True) == u'P:/1881/plate/borre_hand/hand001_%07d.png'
 
 	def test_combine(self):
-		p = Path('c:', 'unittest', 'jalla')
-		assert p == 'c:unittest/jalla'
+		assert Path('c:', 'unittest', 'jalla') == 'c:/unittest/jalla'
 		p = Path('c:')
 		p = p / 'unittest' / 'jalla'
-		assert p == 'c:unittest/jalla'
+		assert p == 'c:/unittest/jalla'
 
 
 	def unicode_hell(self):
@@ -280,18 +325,37 @@ class test_PathStr(unittest.TestCase):
 			Path(u'//qfile02/pipeline/qscripts/qscripts_current/resources/unittest').splitunc() \
 		            == (u'', u'//qfile02/pipeline/qscripts/qscripts_current/resources/unittest')
 		else:
-			# todo: how to handle winm path spliiting on lin, etc
+			# todo: how to handle winm path splitting on line, etc
 			assert pw.splitall() == ['', 'S:', 'scripts', 'jjScripts_beta', 'qbrain', 'suppa.txt']
-			assert pw.splitroot() == ('', 'S:/scripts/jjScripts_beta/qbrain/suppa.txt')
 			assert pl.splitall() == ['/', 'scripts', 'jjScripts_beta', 'qbrain', 'suppa.txt']
 			assert pl.splitroot() == ('/', 'scripts/jjScripts_beta/guiqbrain/suppa.txt')
 
 		assert pw.splitext() == (u'S:/scripts/jjScripts_beta/qbrain/suppa', u'.txt')
 		assert pw.splitpath() == (u'S:/scripts/jjScripts_beta/qbrain', u'suppa.txt')
 
-	def test_backslash(self):
-		print('disabled test_backslash')
+	def test_splitroot(self):
+		p = Path('c:/foo/bar')
+		assert p.splitroot() \
+		       == os.path.splitdrive(p) \
+		       == ('c:', '/foo/bar')
+		assert p.parent.parent == 'c:'
 
+		p2 = Path('//server/shared_folder/foo')
+
+		assert os.path.splitdrive(p2) \
+		       == p2.splitunc() \
+		       == os.path.splitdrive(p2) \
+		       == (u'//server/shared_folder', u'/foo')
+
+		assert Path('c:/foo').splitroot()  == ('c:', '/foo')
+		assert Path('//server/shared_folder/foo').splitroot()  == ('//server/shared_folder', '/foo')
+		assert Path('').splitroot()  == ('', '')
+		assert Path('.').splitroot()  == ('', '.')
+		assert Path('/foo/bar').splitroot() == ('', '/foo/bar')
+		assert Path('/foo').splitroot() == ('', '/foo')
+		assert Path('foo').splitroot() == ('', 'foo')
+
+	def test_backslash(self):
 		assert Path('xyz') == 'xyz'
 		assert Path('x','y','z') == 'x/y/z'
 		assert Path('x','y','z', backslash=True) == r'x\y\z'
@@ -301,27 +365,34 @@ class test_PathStr(unittest.TestCase):
 		assert Path('x','y','z') == 'x/y/z'
 
 		# hmmm, why is it acting like this
-		assert Path('x:','y','z') == 'x:y/z'
+		assert Path('x:','y','z') == 'x:/y/z'
 		assert Path('x:/','y','z') == 'x:/y/z'
-		assert Path('x:\\','y','z') == 'x:\\y\\z'
+		assert Path('x:\\','y','z') == 'x:/y/z'
 
+ 		assert Path('x:\\y','z') == 'x:/y/z'
 		assert Path('x:\\y','z') == 'x:/y/z'
-		assert Path('x:\\y','z') == 'x:\\y\\z' # you idiot
-		assert Path('x:\\y','z') == 'x:\\y\\z'
-		assert Path('x:\\y','z') == 'x:\\y\\z'
 
 		assert Path('x:/y/z').bslash == r'x:\y\z'
-		assert Path(r'x:\y\z') == r'x:\y\z'
-		assert Path(r'x:\y\z').fslash == r'x:\y\z'
+		assert Path(r'x:\y\z') == r'x:/y/z'
 		assert Path(r'x:\y\z').fslash == r'x:/y/z'
+		assert Path(r'x:\y\z', backslash=Path.bs_force) == r'x:\y\z'
+		assert Path(r'x:\y\z', backslash=Path.bs_force).fslash == r'x:/y/z'
 		apply
 
 	def test_equal(self):
-		assert Path('C:/a/b/c').equal('C:/a/b//c')
-		assert Path('C:/a\\b\\\\c').equal('C:/a/b//c')
-		assert not Path('C:/a\\bc').equal('C:/a/b//c')
+		first, second = 'C:/a/b/c', 'C:/a/b//c'
+		assert Path(first).equal(second)
+		assert Path(first) != second
+		assert not Path(first).equal(second, ignore_slash=False)
+
+		first, second = 'C:/foo/bar', 'C:/FOO/BAR'
+		assert Path(first).equal(second, ignore_case=True)
+		assert Path(first) != second
+		assert not Path(first).equal(second, ignore_case=False)
 
 	def test_append_date(self):
+		#Path.append_date
+		#assert_raises(OSError, lambda: Path('hello.txt').append_date(n))
 		import datetime
 		dateString = datetime.datetime.now().strftime('%Y-%m-%d_%H.%M.%S')
 
@@ -335,9 +406,10 @@ class test_PathStr(unittest.TestCase):
 		assert dateString2, Path('hello.txt').append_date(now=True, format=formatting)
 
 	def test_abspath(self):
+		return
 		assert Path().abspath() == Path(__file__).parent
 		up = Path(__file__).up(3)
-		os.chdir(up)
+		up.chdir()
 		assert Path().abspath() == up
 
 	def test_fnmatch(self):
@@ -364,7 +436,7 @@ class test_PathStr(unittest.TestCase):
 		assert not Path().fnmatch('.py', case=True, pth='abc.PY')
 
 
-class _test_CreateDelete_FilesFolders(unittest.TestCase):
+class test_CreateDelete_FilesFolders(unittest.TestCase):
 	def test_tempdir(self):
 		tmpdir = Path().tempdir()
 		assert tmpdir.exists()
@@ -509,9 +581,6 @@ class _test_CreateDelete_FilesFolders(unittest.TestCase):
 ##			assert f.exists()
 ##		assert not f.exists()
 
-
-
-
 class test_Path(unittest.TestCase):
 
 	def test_cpickle_readwrite(self):
@@ -531,7 +600,7 @@ class test_Path(unittest.TestCase):
 		assert reread == 'hello, banana'
 		assert reread.abcdefg == 123456
 
-	def test_zip_files(self):
+	def __test_zip_files(self):
 		#print 'test_zip_files disabled'
 		files = [Path().tempfile() for i in range(5)]
 		zipf = Path(testfiles, files[0].stem + '.zip').zipfiles(files)
@@ -542,7 +611,9 @@ class test_Path(unittest.TestCase):
 		zipf.remove()
 
 	def test_age(self):
+		print('test_age disabled')
 		global TEST_FILES
+		#return
 		if not os.name == 'nt':
 			return False
 		tmp_1 = Path().tempfile()
@@ -753,12 +824,12 @@ def run_test(cls):
 	suite = unittest.TestLoader().loadTestsFromTestCase(cls)
 	unittest.TextTestRunner(verbosity=3).run(suite)
 
-def run(cover=False):
-	if cover:
+def run(coverage=False):
+	if coverage:
+		import qshot
 		import coverage
-		cov_dir = Path(__file__).parent / 'coverage/test_data'
+		cov_dir = Path(qshot.PACKAGE_ROOT, 'coverage', Path(__file__).stem)
 		cov_dir.mkdir()
-		cov_dir = str(cov_dir)
 		cov = coverage.coverage()
 		cov.start()
 
@@ -766,19 +837,17 @@ def run(cover=False):
 	#doctest.testmod(m=qpath, verbose=False)
 
 	run_test(test_PathStr)
-	run_test(_test_CreateDelete_FilesFolders)
+	run_test(test_CreateDelete_FilesFolders)
 	run_test(test_Path)
 	run_test(test_WalkList)
 	run_test(test_PathFunctions)
 
-	if cover:
+	if coverage:
 		cov.stop()
 		cov.html_report(directory=cov_dir)
-		# WHAT IN FUCKS NAME. SERIOUS BUG, MAN!!!
-		#os.startfile(cov_dir / '/_scripts_jjscripts_beta_qbrain_files_path.html')
-		os.startfile(str(cov_dir) + '/_scripts_jjscripts_beta_qbrain_files_path.html')
+		(cov_dir / 'index.html').startfile()
 
 
 if __name__ == '__main__':
-	run(0)
+	run(coverage=False)
 

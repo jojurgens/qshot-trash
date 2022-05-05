@@ -27,9 +27,11 @@ import qshot.qt.qtwidgets2 as qtw2
 import qshot.icons2 as qicons
 import qshot.gui.menus
 from qshot import loggers
-import qshot.gui.pages.entity_grid as entity_grid
-import qshot.gui.pages.page_layout as page_layout
-import entity_page
+
+from . import get_page_module
+from . import entity_grid as entity_grid
+from . import page_layout as page_layout
+from . import entity_page as entity_page
 
 _time_load = loggers._time_load
 
@@ -164,14 +166,14 @@ class PanelManager(object):
 
 	def _bottomPane(self):
 		widget = self._mainPage().GUI.sub_tabs
-		import qshot.gui.pages.tabs.tabwidget as mod
+		from .tabs import tabwidget as mod
 		isinstance(widget, mod.EntityTabWidget)
 		return widget
 	bottomPane = property(_bottomPane)
 
 	def _rightPane(self):
 		widget = self._mainPage().GUI.rightPane
-		import qshot.gui.pages.tabs.tabwidget as mod
+		from .tabs import tabwidget as mod
 		isinstance(widget, mod.EntityTabWidget)
 		return widget
 	rightPane = property(_rightPane)
@@ -377,7 +379,7 @@ class EntityPage_Gui(object):
 
 		self._pageGui_buildGrid(subtabNameHack)
 		self.page_layout.insertGrid(self.guiGrid)
-		self.guiGrid.views.currentView.show()
+		self.guiGrid.viewManager.currentView.show()
 
 		self._built = True
 
@@ -391,7 +393,7 @@ class EntityPage_Gui(object):
 			self.page_layout.insertToolbar(self.toolBar)
 
 		# The Details tab must be built last - which is silly and should be changed
-		if self.hasMainTabs():
+		if self.hasMainTabs() and not self.isFormTab():
 			self._buildDetailsTab()
 		self._hideStuff()
 
@@ -565,7 +567,7 @@ class EntityPage_Gui(object):
 				# problems with inifite recursion on selection signals, so be
 				# careful with this!
 				detailsTab = self.page.PANELS._detailsTab()
-				detailsTab.entity_page.pageGrid.clearSelection()
+				detailsTab.entity_page.pageGrid._qg_clearSelection()
 				detailsTab.select_rows_like_daddy() # infinite selection signal loop, damnit
 			except:
 				pass
@@ -615,8 +617,7 @@ class EntityPage_Gui(object):
 		toolbar.signal_command.connect( lambda *x: self.page._command_delegator(*x))
 		toolbar.signal_command2.connect( lambda x: self.page._command_delegator2(x))
 		toolbar.runCommandSignal.connect(lambda *x: self.page.runCommand(*x))
-		# Try to expand panels when gui shown. Didnt work
-		## toolbar.signal_showDialog.connect(lambda x: self.widget.signal_showDialog.emit(x))
+		toolbar.signal_showDialog.connect(lambda x: self.widget.signal_showDialog.emit(x))
 
 		self._log.debug('/END _buildToolBar (%s)' % (self.parentName2018))
 
@@ -635,10 +636,9 @@ class EntityPage_Gui(object):
 		            projectname    = self.config_page['projectname'],
 		            #name           = self.config_page['name'],
 		            parent_widget  = self.widget,
-		            modules        = self.config_page.classes,
+		            classes_or_modules = self.config_page.classes,
 		            gridConfig     = self.config_page['gridConfig'],
 		            objectName2018 = self.parentName2018+'/grd',
-		            addCustomColumns=self.page_type=='Shot' and qshot.DEV2022,
 		            logName        =  (('%sPage' if self.config_page['is_subtab']
 		                                else '%sSubTab') % self.config_page['page_type'])
 		            )
@@ -839,7 +839,6 @@ class EntityPage_Gui(object):
 		if hasattr(self, 'PARENT_DETAILS_PAGE'):
 			return self.PARENT_DETAILS_PAGE.DADDY.detailsTabActive()
 		if self.hasMainTabs():
-			#import qshot.gui.pages.entity_page as entity_page
 			currentTab = self.currentMainTab(errors='strict')
 			return 'Details' in currentTab.__class__.__name__ # cheap
 		return False
@@ -882,16 +881,12 @@ class EntityPage_Gui(object):
 		# Putting modules in self.config_page.classes is conusing. Should have
 		# a method that returns the class rather than the module
 
-		import qshot # wtf
-##		#modules = self.config_page.classes
-
 		if what==c.PAGE_SUBTABS:
 			# The main EntityTabWidget module may be overridden for some page types,
 			# for example projectfile_entity_tabs
-			module = qshot.core.get_page_module(self.page_type, self.projectname,
-			                                    what, default)#, modules)
+			module = get_page_module(self.page_type, self.projectname, what, default)
 			if module is None:
-				import qshot.gui.pages.tabs as module
+				from . import tabs as module
 			return module
 
 		if what in self.config_page.classes:
@@ -901,7 +896,7 @@ class EntityPage_Gui(object):
 			self._log.warn('Capitalized class name')
 			return self.config_page.classes[what.capitalize()]
 
-		return qshot.core.get_page_module(self.page_type, self.projectname, what, default)
+		return get_page_module(self.page_type, self.projectname, what, default)
 
 	def _debug_info(self, detailed=True):
 		return self.page._debug_info(detailed)
@@ -992,26 +987,6 @@ class PageDebugMenu(QtGui.QMenu):
 		for w, h in [(1366,738), (1680,1000), (1920, 1160), (2560, 1160)]:
 			qth.makeAction(subMenu, 'Resize %ix%i' % (w, h),
 				           lambda x, w=w, h=h: self.window.resize(w,h))
-##		qth.makeAction(subMenu, 'Resize 1280x994',
-##	                   lambda x: w.resize(1280,994))
-##		qth.makeAction(subMenu, 'Resize 1366x738',
-##	                   lambda x: w.resize(1366,738))
-##		qth.makeAction(subMenu, 'Resize 1680x1000',
-##	                   lambda x: w.resize(1680,1000))
-##		qth.makeAction(subMenu, 'Resize 1920x1160',
-##	                   lambda x: w.resize(1920, 1160))
-##		qth.makeAction(subMenu, 'Resize 2560x1160',
-##	                   lambda x: w.resize(2560, 1160))
-##
-##		def angelsQuickFix():
-##			import qshot.entities.shot.form_old.shitform_scratch
-##			menu.x = qshot.entities.shot.form_old.shitform_scratch.AngelsQuickFix(self.mainWindow())
-##		qth.makeAction(subMenu, "Angel's WidthFix", lambda x: angelsQuickFix())
-
-
-		##qth.makeAction(testingMenu, 'Find Widget by Address',
-		##               lambda *x: qth.findByAddress(),
-		##               qicons.icons.info_12)
 
 	def _addToggleWidgetsActions(self):
 		ic = self._icon

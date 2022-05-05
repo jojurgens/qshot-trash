@@ -285,18 +285,19 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		REMAIN_ERROR = False
 		if BID and WORKED:
 			# check for some very old bug, probably gone by now
+			# No, it's NOT - Tasks with days_adjust show correctly in Task Summary but not in Task grid
 			result = BID + ADJUST - WORKED # oops
 			stupid_decimals = round(result, 2) - round(REMAIN, 2)
-			if stupid_decimals > 0.1 or stupid_decimals < -0.1:
-				REMAIN_ERROR = True
-				taskname = task['code'],task['id']
-				print("remain mismatch: bid:{BID:.1f} + adj:{ADJUST:.1f} - wor:{WORKED:.1f} = {result} (db: {REMAIN}) on {taskname}".format(**locals()))
-				bid_text = 'ERROR: %s/%s' % (round(result, 1), round(REMAIN, 1))
+			##if qshot.DEV2022 and 0 and stupid_decimals > 0.1 or stupid_decimals < -0.1:
+			##	REMAIN_ERROR = True
+			##	taskname = task['code'],task['id']
+			##	print("remain mismatch: bid:{BID:.1f} + adj:{ADJUST:.1f} - wor:{WORKED:.1f} = {result} (db: {REMAIN}) on {taskname}".format(**locals()))
+			##	bid_text = 'ERROR: %s/%s' % (round(result, 1), round(REMAIN, 1))
+			##else:
+			if result > 0:
+				bid_text += '\nResult: +{0:.1f}'.format(REMAIN)
 			else:
-				if result > 0:
-					bid_text += '\nResult: +{0:.1f}'.format(REMAIN)
-				else:
-					bid_text += '\nResult: {0:.1f}'.format(REMAIN)
+				bid_text += '\nResult: {0:.1f}'.format(REMAIN)
 
 		if REMAIN_ERROR:
 			pen =  TEXTCOLORS['errorPen']

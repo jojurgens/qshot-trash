@@ -5,9 +5,9 @@ import qshot.config.projects as config_projects
 import qshot.qt.spyder.icon_manager as ima
 import qshot.qt.widgets.splitTabManager as splitTabManager
 
-from  circlejerk import *
-from circlejerk import _GALLERY
-import tabpanels as panels
+from .circlejerk import *
+from .circlejerk import _GALLERY
+from . import tabpanels as panels
 
 from qshot import loggers
 
@@ -35,10 +35,10 @@ class TabConfig(splitTabManager.SplitTabManager):
 		if pconf.subtabs_explorer:
 			self.addExplorerTab(TABS)
 
-		##if qshot.DEBUGMODE and pageType=='Asset' and qshot.DEBUGMODE and 'deploy' in __file__.lower():
-		##	self._addQload()
+		if qshot.DEBUGMODE and pageType=='Asset' and qshot.DEBUGMODE and 'deploy' in __file__.lower():
+			self._addQload()
 
-		if pageType in ('Asset', 'Shot'):
+		if pageType in ('Asset', 'Shot', 'Element'):
 			assert pconf.subtabs_linked_asset_shot
 			self._addLinkedAssetSeqShot()
 		else:
@@ -48,7 +48,7 @@ class TabConfig(splitTabManager.SplitTabManager):
 			self._addSlateStuff()
 
 		if self._pageType=='Skattefunn':
-			TABS.append(['Kuk', self._addGitLogTab])
+			TABS.append(['GitLog', self._addGitLogTab])
 
 		if pageType=='Sequence':
 			TABS.append([TABNAMES.shotsLinkedToSeq,
@@ -83,20 +83,8 @@ class TabConfig(splitTabManager.SplitTabManager):
 		                  'icon': qicons.shotgun.Shot.QIcon,
 		                  'trf_hello': '32fq2'}])
 
-
-			TABS.append([TABNAMES.take,
-		                 {'class': 'qshot.entities.render.page.render_page.RenderTab',
-		                  'trf_pageType': 'Render',
-			              'code': TABNAMES.render,
-		                  'title': 'Render', 'icon': qicons.logos.qube_artistview.QIcon,
-			              'trf_hello': '5ha34'}])
-
-
 	def addExplorerTab(self, TABS):
-		if self._pageType=='Render':
-			className = 'qshot.entities.render.page.render_explorer_panel.RenderExplorerPanel'
-		else:
-			className = 'qshot.gui.explorer.explorer_tab.ExploreTab'
+		className = 'qshot.gui.explorer.explorer_tab.ExploreTab'
 
 		TABS.append([TABNAMES.explore,
 					 {'class': className,
@@ -124,7 +112,7 @@ class TabConfig(splitTabManager.SplitTabManager):
 		              'code': 'GitLogTab',
 		              'title': 'Git Log',
 		              'icon': ima.icon2('fa.github'),
-		              'trf_hello': '1e2eew1'}])
+		              'trf_hello': '1e2e2ew1'}])
 
 	def _addLinkedAssetSeqShot(self):
 		TABS = self.tabs['bottom']
@@ -258,45 +246,12 @@ class TabConfig(splitTabManager.SplitTabManager):
 		                      icon = 'qshot.Note',
 		                      trf_hello = 'f3442')
 
-#One has to jump between the Workers, Running Instances and Jobs tabs all the time - as all contain important info
-
-	# SidebarRight tabs
-	def _addQubeTab(self):
-		import qshot.entities.render.page.qube_frames_panel as qubetab
-		tabs = self.tabs['bottom']
-		tabs.append(['QubeFramesTab',
-		             {'class': qubetab.QubeFramesTab,
-		              'trf_pageType': 'QubeFramesTab',
-		              'code': 'QubeFramesTab',
-		              'title': 'Work/Frames',
-		              'icon': 'qicons.apps.qube_grey',
-		              'trf_hello': '5st3a'}])
-
 	def addRightTabs(self):
 		TABS = self.tabs['bottom']
 		pageConfig = self._pageConfig
 
 		if self._pageType == 'Project':
 			TABS.append(['Project Details', self._addProjectDetailsTab])
-
-		if self._pageType == 'Render':
-			##def lazyLoadJobInfoPanel(*x, **xx):
-			##	from qshot.entities.render.page.jobinfo_panel import JobInfoPanel
-			##	return JobInfoPanel(*x, **xx)
-			##lazyLoadJobInfoPanel._tabRefactor = True
-			#if 0:
-			from qshot.entities.render.page.jobinfo_panel import JobInfoPanel
-			TABS.append(['jobinfo',
-				         {#'class': lazyLoadJobInfoPanel,
-			              'class': 'qshot.entities.render.page.jobinfo_panel.JobInfoPanel',
-				          'trf_pageType': 'jobinfo',
-				          'code': 'render',
-				          'title': 'Job Info',
-				          'icon': 'qicons.logos.qube_artistview',
-			              'trf_hello': '96er9'}])
-
-		if self._pageType in  ('Qube', 'Render'):
-			TABS.append(['Kuk', self._addQubeTab])
 
 		if pageConfig.has_notes:
 			TABS.append(['Note', self._addNoteTab])
@@ -308,7 +263,8 @@ class TabConfig(splitTabManager.SplitTabManager):
 
 		# Attempt at editing Shot/asset properties in an Asset list.
 		# Way too much hassle - will have to wait!
-		if self._pageType=='Shot':# and self._pageConfig['projectname']=='sabeltann':
+		# 2022: Still waiting...
+		if self._pageType=='Shot' and self._pageConfig['projectname']=='sabeltann':
 			# bigtime hacking
 			TABS.append([TABNAMES.shotPage_assetPropertyPanel,
 	                     {'class': panels.ShotAssetPropertyPanel,
@@ -318,16 +274,6 @@ class TabConfig(splitTabManager.SplitTabManager):
 	                      'icon': qicons.gui.grid.QIcon,
 	                      'trf_hello': 'sk23-9dsq',
 	                      'trf_tabConfig': {'linked_entity_type': 'Shot'}}])
-
-##		if (qshot._CUSTOM_COLUMNS
-##		    and self._pageType in ('Shot', 'Asset', 'Sequence')):
-##			TABS.append(['Vagina',
-##				        {'class': 'qshot.gui.widgets.data_panel.DataPanel',
-##			             'trf_pageType': 'CustomColumn',
-##			             'code': 'DataPanel',
-##			             'title': 'Properties',
-##			             'icon': 'qicons.filetypes.mov',
-##			             'trf_hello': '5d85w2'}])
 
 		if self._pageType == 'Config':
 			import qshot.entities.config.page.config_page as page

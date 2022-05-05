@@ -1,7 +1,7 @@
 from __future__ import division, print_function as _print_function
 import os, sys
 from copy import deepcopy
-from qpath import Path
+from qshot import Path
 import qshot
 from qshot.qt import QtGui,QtCore,Qt
 
@@ -98,7 +98,6 @@ def APP_execute_command(self, operation, args, __superclass_hack):
 		self.window.addWidgetToolTips()
 
 	elif operation=='subTabs_lazyWidgetBuilt':
-		# @8474874 goddamm laziness: Connect signals later
 		self.window._onSubtabBuilt(**args)
 
 	elif hasattr(self, operation):

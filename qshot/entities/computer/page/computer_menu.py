@@ -20,16 +20,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		                self.retire,
 		                icon = qicons.actions.kill)
 
-##		menu = QtGui.QMenu('Deploy Qshot')
-##		self.addMenu(menu)
-##		qth.makeAction(menu, "Qshot 2.7.8")
-##		qth.makeAction(menu, "Qshot 2.7.9")
-##		qth.makeAction(menu, "Qshot 3.0 beta51")
-##		qth.makeAction(menu, "Qshot 3.0 beta52")
-##		self.makeAction("asdfasdfsdf",
-##		                self.retire,
-##		                icon = qicons.actions.kill)
-
 		self.addSeparator()
 		self.makeAction("ssh",
 		                lambda x: actions.ssh([c['code'] for c in self._menuSelectedEntities()]),

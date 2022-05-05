@@ -162,7 +162,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	_config_overrides = {
 	    c.PAGE_CLASSES_WITH_OVERRIDES: {
 	        c.QGRID_MENU: ViewContextMenu,
-	        c.QGRID_COLUMNS: ColumnConfig
+	        c.QGRID_COLUMNCONFIG: ColumnConfig
 	    },
 	    'pageConfig2017': {
 	        'sidebar_width': 280,
@@ -180,10 +180,12 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 def _standalone(filepath, parent=None, config_global=None):
 	import datetime
 	import qload.load as load
-	files = load.loadSnapshotList(filepath, None, True)
+	files = load.loadSnapshotList(filepath, just_the_path=None,
+								  fuckingHackOhMyGod=True)
 
 	class SnapshotHistoryApp(qshot.core.Application):
-		__id__ =  qshot.__id__[0], qshot.__id__[1]+'-edekodkep0'
+		id_2018 =  qshot.__id__[0], qshot.__id__[1]+'-edekodkep0'
+
 	app = SnapshotHistoryApp()
 
 	if not config_global:
@@ -191,12 +193,10 @@ def _standalone(filepath, parent=None, config_global=None):
 		config_global = GuiConfig(parent, app)
 
 	page = Page(parent, app,
-                #app_id = ('qScripts', 'PublishEventPage'),
-                project = _default_projects['no_project'],
-                projectname = _default_projects['no_project']['code'],
-                config_global = config_global)
+	            objectName2018 = 'PublishEventsPanel',
+                project = _default_projects['NO_PROJECT'])
 	page.buildPage()
-	page.pageGrid.LOADER._afterLoad(files)
+	page.pageGrid.LOADER.fillGrid(files)
 	app.window = page.widget
 	app.gui.apply_dark_scheme()
 	app.window.resize(500, 700)
@@ -242,4 +242,4 @@ def standalone_maya(filepath, config_global=None):
 	return dialog
 
 if __name__=='__main__':
-	standalone(sys.argv[-1])
+	dlg = standalone(sys.argv[-1]) # "N:\kardemommeby\feature\footage\q032.0\anim\q032.0_anim.ma"

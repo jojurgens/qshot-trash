@@ -1,3 +1,4 @@
+from __future__ import print_function
 import sys
 import qshot
 import _qshot_bootstrap
@@ -309,7 +310,7 @@ def launch_nukefile(filepath, nuke_version=9, nukeX=False, assist=False, **swall
 	batfile = launcher_config.PROGRAMS['nuke'][what]['execute']
 
 	cmd = r'%s "%s"' % (batfile, filepath)
-	print cmd
+	print(cmd)
 	subprocess.Popen(cmd)
 
 

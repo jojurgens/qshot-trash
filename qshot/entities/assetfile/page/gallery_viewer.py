@@ -20,7 +20,11 @@ class GalleryViewer(mediaviewer.MediaViewer):
 
 	def __init__(self, *args, **kwargs):
 		self.__log.debug('')
-		self._separateWindow = kwargs.pop('separateWindow', False)
+		if 'separateWindow' in kwargs:
+			self._separateWindow = kwargs.pop('separateWindow', False)
+		else:
+			app = kwargs['app']
+			self._separateWindow = app.global_config.mediaviewer.get(c.mediaviewer_separate_window)
 		mediaviewer.MediaViewer.__init__(self, *args, **kwargs) # super
 		self._statusChanged = []
 
@@ -94,10 +98,7 @@ class ToolBar(mediaviewer.ToolBar):
 	__log = loggers.getLogger(__name__+'.ToolBar')
 
 	def build(self, separateWindow=False):
-		##self.__log.nag('')
 		self.setMaximumHeight(30)
-		separateWindow = ((separateWindow or
-		                   self.app18.global_config.mediaviewer.get(c.mediaviewer_separate_window)))
 		if not separateWindow:
 			self._returnToParentButton()
 		self._addNavButtons()
@@ -111,7 +112,7 @@ class ToolBar(mediaviewer.ToolBar):
 			butt.setFlat(False)
 			butt.setFocusPolicy(Qt.NoFocus)
 			self.addWidget(butt)
-			self.settingsMenu = ToolbarSettingsMenu(butt, self.app18)
+			self.settingsMenu = ToolbarSettingsMenu(butt)
 			butt.setMenu(self.settingsMenu)
 		self.setStyleSheet("QToolButton:checked {background-color:rgb(100,100,100)}")
 
@@ -120,7 +121,7 @@ class ToolBar(mediaviewer.ToolBar):
 		butt = QtGui.QPushButton('Return to Qshot (esc) ')
 		butt.setIcon(qicons.Icon(mediaviewer.ICONDIR+'return.png').QIcon)
 		butt.clicked.connect(lambda: self.parent()._restoreMainWindow())
-		self.app18.gui.set_widget_stylesheet('blueButton', butt)
+		#self.app18.gui.set_widget_stylesheet('blueButton', butt)
 		self.addWidget(butt)
 
 	def _statusButtons(self):
@@ -381,10 +382,6 @@ class WindowList(object):
 import qshot.gui.main_config as main_config
 class ToolbarSettingsMenu(main_config.SettingsMenu):
 	_what = 'mediaviewer'
-	def __init__(self, parent, app):
-		qshot.constants.app_check_need
-		super(ToolbarSettingsMenu, self).__init__(parent, app, None)
-		self.app18 = qshot.connect_app2018(self, app) # app_check_need
 
 	def build(self):
 		settings = self.settings()
@@ -403,12 +400,12 @@ class ToolbarSettingsMenu(main_config.SettingsMenu):
 		reuse.setEnabled(separateWindow)
 
 class SettingsContextMenu(QtGui.QMenu):
-	def __init__(self, parent, app):
+	def __init__(self, parent):
 		super(SettingsContextMenu, self).__init__(parent)
 		self.setTitle("Viewer Settings")
-		self.app18 = app # Don't connect menu to app; it is recreated every time it is shown
-		if hasattr(self.app18.global_config, 'mediaviewer'):
-			conf = self.app18.global_config.mediaviewer
+		app = qshot.get_app(parent)
+		if hasattr(app.global_config, 'mediaviewer'):
+			conf = app.global_config.mediaviewer
 			qth.makeAction(self, 'Show in Separate Window',
 				           callback = lambda x: self.setValue(c.mediaviewer_separate_window, x),
 				           checkable = True,
@@ -422,7 +419,8 @@ class SettingsContextMenu(QtGui.QMenu):
 			qth.makeAction(self, 'ERROR j48s')
 
 	def setValue(self, key, value):
-		self.app18.global_config.mediaviewer[key] = value
+		app = qshot.get_app(self)
+		app.global_config.mediaviewer[key] = value
 
 
 if __name__ == '__main__':

@@ -2,6 +2,8 @@ from __future__ import print_function
 import datetime
 import qshot
 from qshot.qt import QtCore, QtGui,Qt
+from qshot.thumbnail.config_thumbnail import THUMBNAIL_SIZES
+THUMBNAIL_SIZES_STR = ','.join(map(str, THUMBNAIL_SIZES))
 
 PROJECT = {'code': u'knutsen',
            'id': 408,
@@ -9,7 +11,10 @@ PROJECT = {'code': u'knutsen',
            'technique': u'3d'}
 NOTES = [
   {'ID': {'code': u'Regi_Feedback', 'id': 5990L, 'type': 'Note'},
-  '_thumbnail': u"{'filmstrip_sizes': '320', 'thumbnail_sizes': '64,128,240,320,512,720', 'thumbnail_path': u'S:/pipeline/qshot_storage/thumbnails/Version/12547//q005.0_s001.0_thumbnail_%i.jpg', 'source_out': 1136L, 'created_at': datetime.datetime(2014, 9, 8, 22, 43, 25, 174000), 'filmstrip_path': u'S:/pipeline/qshot_storage/thumbnails/Version/12547//q005.0_s001.0_filmstrip_%i.jpg', 'source_in': 987L, 'thumbnail_sourceframe': 1057, 'source': Path(u'N:/knutsen/footage/q005.0/shots/q005.0_s001.0/output_sim/v001/q005.0_s001.0_sim_v001.%05d.%s'), 'ext': u'jpg', 'filmstrip_gapsize': 10L, 'filmstrip_frames': 15}",
+  '_thumbnail': (u"{{'filmstrip_sizes': '320', 'thumbnail_sizes': '{}', 'thumbnail_path': u'S:/pipeline/qshot_storage/thumbnails/Version/12547//q005.0_s001.0_thumbnail_%i.jpg',"
+				 u" 'source_out': 1136L, 'created_at': datetime.datetime(2014, 9, 8, 22, 43, 25, 174000), 'filmstrip_path': u'S:/pipeline/qshot_storage/thumbnails/Version/"
+				 u"12547//q005.0_s001.0_filmstrip_%i.jpg', 'source_in': 987L, 'thumbnail_sourceframe': 1057, 'source': Path(u'N:/knutsen/footage/q005.0/shots/q005.0_s001.0/"
+				 u"output_sim/v001/q005.0_s001.0_sim_v001.%05d.%s'), 'ext': u'jpg', 'filmstrip_gapsize': 10L, 'filmstrip_frames': 15}}").format(THUMBNAIL_SIZES_STR),
   'attachment': None,
   'author': u'Hege',
   'closed': True,

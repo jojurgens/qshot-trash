@@ -25,6 +25,7 @@ WORDWRAP = True
 
 class ColumnConfig(qgrid_columns.ColumnConfig2):
 	_insert_tasks_after_column = 'audio_offset'
+	_insertCustomColumnsAfter = 'tagstr'
 	entity_type = 'Shot'
 
 	def getColumnsData(self):
@@ -54,7 +55,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    ('code',            'Name',     'str',      True,   {'wordwrap': False,
 		                                                        'cellDelegateClass': entity_columns.ShotNameDelegate,
 		                                                         'multiEdit': False}),
-		    ('title',          '',         'str',       True,   {'hidden': dconf.grid_shot__show_title.getbool(projectname),
+		    ('title',          '',         'str',      True,    {'hidden': dconf.grid_shot__show_title.getbool(projectname),
 		                                                         'wordwrap': WORDWRAP,
 		                                                         'multiEdit': True,
 		                                                         'columnGroup': 'Main'}),
@@ -73,7 +74,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    tagEditor.TagColumn4('var_groom', nicename='Var Groom', hidden=True),
 		    tagEditor.TagColumn4('var_look',  nicename='Var Look', hidden=True),
 
-			('set',             'Set',          'str',  False,      {'private': not dconf.grid_shot__show_set.getbool(projectname),
+			('set',         'Set',          'str',  False,      {'private': not dconf.grid_shot__show_set.getbool(projectname),
 		                                                         'textColor': Color2(look.colors.asset.set2) if SM else None}),
 
 			('location',    ('Location' if SM else 'Cut Name'),
@@ -193,6 +194,21 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			import qshot.entities.shot.page.shot_columns_sm as shot_columns_sm
 			shot_columns_sm.addSmColumns(self)
 
+		# from api branch. Guess this is done elsewhere...
+		"""
+		else:
+			index = [i for i,x in enumerate(self._columns_config)
+				     if isinstance(x, (list, tuple)) and x[0] == 'time_of_day']
+			index = index[0] + 1
+			self._columns_config.insert(index, ('sec_per_day', 'Anim Sec/Day', 'float', True, {})) # 'columnGroup': 'Schedule',
+
+			self._columns_config.insert(index, ('priority', '', 'int', True,
+				                                {'cellDelegateClass': entity_columns.PriorityDelegate})) # 'columnGroup': 'Schedule',
+
+			self._columns_config.insert(index+1, ('anim_days', '', 'float', False,
+				                                  {'dataSetter': self.dataSetter_anim_days})) # 'columnGroup': 'Schedule',
+		"""
+
 		# Insert editorial columns. For now, Review inherits this class and uses those columns as well
 		self._addEditorialColumns(insertAfter='slate_count')
 
@@ -202,37 +218,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		## index = index[0] + 1
 		## self._columns_config.insert(index, ('sm_anim', 'Rv Comment', 'str', True, {'hidden': True}))
 
-		assert c.CUSTOM_COLUMNS # ide helper
-		self._addCustomColumns()
 		return self._columns_config
-
-	def _addCustomColumns(self):
-		from qshot.api import ColumnSchemaCache
-		schema = ColumnSchemaCache.get('Shot', self.project['code'])
-
-		insertIndex = [i for i,x in enumerate(self._columns_config)
-		               if isinstance(x, version_cell.VersionColumn)][0]
-
-		for prop in schema:
-			code = prop.code.split('/')[-1]
-			##if code not in columnNames:
-			entry = [code, prop.name, prop.datatype, True,
-		             {'hidden': True,# not prop.default_visible,
-			          'private': False, #not prop.gui_visible,
-			          'columnGroup': prop.category or 'Custom Columns'
-			          }]
-			if prop.datatype=='assetlist':
-				c.CUSTCOL_CLOTHSIM
-				clothInsertIndex = [i for i, x in enumerate(self._columns_config)
-				                    if isinstance(x, tagEditor.AssetColumn)][0]
-				col = tagEditor.AssetColumn(code=code,
-				                            editable=False,
-				                            nicename=prop.name,
-				                            **entry[-1])
-				self._columns_config.insert(clothInsertIndex, col)
-			else:
-				self._columns_config.insert(insertIndex, entry)
-			insertIndex += 1
 
 	def _addEditorialColumns(self, insertAfter='', insertBefore='',
 	                         cut=True, edit=True, play=False, source=False, audio=True,
@@ -331,7 +317,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			shot_columns_sm.addSmContextMenus(self)
 
 	def getSettingsData(self):
-		# This includes the sm columns, which are defined in qshot.entities.shot.form_old.extend
 		settings = {
 		    'no_grouping': ['id','project_id', 'sequence_id',
 		                    #'seconds','cut_in', 'cut_out', 'edit_in', 'edit_out',

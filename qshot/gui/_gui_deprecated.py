@@ -83,7 +83,7 @@ class Page:
 			self._log.debug('cancelled; page not visible')
 		else:
 			self._log.debug('call controller.views.setLayout')
-			self.pageGrid.views.setLayout(which)
+			self.pageGrid.viewMananager._vm_setLayout(which)
 
 class Linkmenu(QtGui.QMenu):
 	copyLink = QtCore.Signal()

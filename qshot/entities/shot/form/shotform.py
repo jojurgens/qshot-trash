@@ -72,10 +72,7 @@ class Details(_shotform_base.Details):
 		# Note: Details.gui and Form.gui are the same (hacky)
 
 		self._log.debug('Details._setupUi')
-		if self.projectname in ('hakkebakke', 'solan', 'solan2', 'solan3'):
-			import qshot.entities.shot.form.ui.shotform_old_ui as shotform_ui
-		else:
-			import qshot.entities.shot.form.ui.shot_form_kardemommeby_ui as shotform_ui
+		import qshot.entities.shot.form.ui.shot_form_kardemommeby_ui as shotform_ui
 
 		self.gui = shotform_ui.Ui_Form()
 		self.gui.setupUi(self)
@@ -121,7 +118,8 @@ class Details(_shotform_base.Details):
 			import qshot.entities.shot.page.shot_page as page
 		except AttributeError:
 			qshot.report_exception()
-			page = qshot.core.support.get_page_module('shot', self.projectname, 'page', None, None)
+			from  qshot.gui.pages import get_page_module
+			page = get_page_module('shot', self.projectname, 'page', None, None)
 
 		args = dict(
 		        project       = self.config_page['project'],
@@ -151,7 +149,7 @@ class Details(_shotform_base.Details):
 		layout = self.gui.placeholder_shot_tab.parent().layout()
 		self.gui.placeholder_shot_tab.hide()
 
-		self.gui.grid_mainLayout = self.formGrid.views.setupLayout(self)
+		self.gui.grid_mainLayout = self.formGrid.viewManager.setupLayout(self)
 		layout.addWidget(self.entity_page.toolBar)
 		layout.addLayout(self.gui.grid_mainLayout)
 
@@ -812,8 +810,17 @@ class Form(_FormBase):
 			self.gui.button_shot.setMenu(self.editMenu)
 
 		if hasattr(self.gui, 'optionsButton'):
-			menu = DebugMenu(self.gui.optionsButton, self)
-			self.gui.optionsButton.setMenu(menu)
+			if qshot.DEBUGMODE:
+				class DebugMenu(QtGui.QMenu):
+					def __init__(self, parent, form):
+						QtGui.QMenu.__init__(self, parent)
+						qth.makeAction(self, 'Destroy Everything (beta)')#, lambda: form.clearForm(disableGui=False))
+						if not qshot.DEBUGMODE:
+							parent.hide()
+				menu = DebugMenu(self.gui.optionsButton, self)
+				self.gui.optionsButton.setMenu(menu)
+			else:
+				self.gui.optionsButton.hide()
 
 	def _setupCombos(self):
 		def fillCombo(name, data):
@@ -851,10 +858,6 @@ class Form(_FormBase):
 				box._setupAssetBox(assets)
 
 	def __events(): pass
-
-	# Old SM
-	##def _on_take_edited(self, *x):
-	##	scr.on_take_created(self, *x)
 
 	def _connect_slots(self):
 		daddy = self.daddy
@@ -1007,16 +1010,6 @@ class Form(_FormBase):
 
 	def _debug_info(self):
 		return self.daddy._debug_info()
-
-
-
-class DebugMenu(QtGui.QMenu):
-	def __init__(self, parent, form):
-		QtGui.QMenu.__init__(self, parent)
-		isinstance(form, Form)
-		qth.makeAction(self, 'Destroy Everything (beta)')#, lambda: form.clearForm(disableGui=False))
-		if not qshot.DEBUGMODE:
-			parent.hide()
 
 def showUsd(parent, insertPosition, parentLayout, button):
 	import qshot.gui.usdview

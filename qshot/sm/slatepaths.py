@@ -61,15 +61,12 @@ xsheet_root         G:/solan3/footage/q004.0/xsheets
 
 """
 from __future__ import print_function
-from qsix import *
 
 import time, re
 from socket import gethostname
 
 import qshot
-from qshot import odict
-from qshot.lib.qpath import Path2 as Path
-from qshot.config import drives, SYMLINK, TAKES_IN_SHOTDIR
+from qshot import odict, Path
 
 SLATE_DIR = r'N:/kardemommeby/feature/output/shoot'
 
@@ -130,7 +127,7 @@ def get_paths(arg = '',
 	del arg, moved
 
 	args = odict()
-	for k, v in viewitems(locals().copy()):
+	for k, v in locals().copy().items():
 		if k in ('SHOT_BASED','args', '_initial_args'):
 			continue
 		elif SHOT_BASED and k=='slatecode':

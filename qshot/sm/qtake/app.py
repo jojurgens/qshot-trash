@@ -34,7 +34,7 @@ class Qtake(object):
 		address = hex(int(id(self)))
 		rpr = super(Qtake, self).__repr__().split(' object')
 		return '%s (%s) object%s' % (rpr[0], self.slate['code'], rpr[1])
-		
+
 
 	def paths2(self, layer='Beauty', takenum=1, local_shoot=None, moved=None, oslo=None):
 		import qshot.sm.slatepaths2 as slatepaths2
@@ -268,7 +268,7 @@ class Qtake(object):
 		takes = api.find('Take', id=ids, map_entity=True)
 		for t in takes:
 			t.setattr('status', status)
-		changes = t._UPDATES.values()
+		changes = list(t._UPDATES.values())
 		t.commit()
 		return changes
 

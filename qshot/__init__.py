@@ -1,14 +1,11 @@
-from __future__ import print_function
-from __future__ import absolute_import
+from __future__ import print_function, absolute_import
+
+
 import os as _os
 import sys as _sys
-import qsix as _qsix
 
-try:
-	# just try to import something from deploy packages dir to see if sys.path is set correctly
-	import qtray as _qtray
-except ImportError:
-	import _qshot_bootstrap
+import _qshot_bootstrap
+if not _qshot_bootstrap._SYS_PATH_ORIG:
 	_qshot_bootstrap.set_sys_path()
 
 from _qshot_bootstrap import (__version__, __doc_version__,
@@ -18,33 +15,12 @@ from _qshot_bootstrap import (__version__, __doc_version__,
                               ROOT, PACKAGE_ROOT, VENDOR_DIR,
                               LOCATION as _LOCATION, GUI_STYLE as _GUI_STYLE,
                               KARDEMOMME_FIXES as _KARDEMOMME_FIXES,
-                              CACHE_THUMBNAILS as _CACHE_THUMBNAILS)
-
-##def MAGIC_SYS_PATH_HACK():
-##	# Some ugly sys.path hacking - which we're generally trying to avoid -
-##	# but we really do need it here
-##	#opd = os.path.dirname
-##	#rootdir = opd(opd(__file__))
-##
-##	#sys.path.insert(1, rootdir) # sys.path hack allowed
-##	import _qshot_bootstrap
-##	_qshot_bootstrap.set_sys_path()
-##
-##	# This code gets hit multiple times, so we end up with multiple entries
-##	# for rootdir in sys.path nless we clean things up
-##	syspath2 = []
-##	for p in _sys.path:
-##		if p not in syspath2:
-##			syspath2.append(p)
-##	_sys.path = syspath2
-##
-##MAGIC_SYS_PATH_HACK()
-
+                              _NO_GUI_PY3_HACK)
 
 from .sql.database import DatabaseConfig
 database_config = DatabaseConfig()
 
-from .lib.qpath import Path, PathStr, Path1, Path2
+from .lib.qpath import Path, PathStr
 from . import startup as _startup
 from .startup import LoggedInUser, get_environment
 from .core.support import (wing, refresh, report_message, report_exception,
@@ -55,32 +31,28 @@ del(_startup, DatabaseConfig)
 
 # ==============================================================================
 
-import time as _time
-_tm = _time.time()
 
 _QGRID = 2 #if 'dev' in __file__ else 2
-REVIEW = False
-_SLATES = True
 _QGRID_ENTITY = True
 _NOCOMMIT = False
 _BREAKPOINT = True
 RELX = '_' # backwards compatibility stupidity
 _RELX = '_' # backwards compatibility stupidity
-QCLOCK_HACK = True
 _FILTER_ARG_REACTOR = False
-_PLAYLIST  = True # 'dev' in __file__
-_QUICKPLAY = True # 'dev' in __file__
-
+_ELEMENTS = False #'dev' in __file__.lower()
+_SPAGHETTI = 'fix this ugly crap' # search for this and wheep
+_STOPWATCH_GUI = 'dev' in __file__.lower()
+_STOPWATCH_DB = False
 # Some tables have a column named 'entity_type', which tells us what
-# entity type a Versioon is linked to, for example. That's silly, since
-# entity_type is suppsoed to tell us what type the given entuty is. So we
-# will replace all of these coolumns with one nameds link_type., bbut tat
-# will take a while
+# entity type a Version is linked to, for example. That's silly, since
+# entity_type is supposed to tell us what type the given entity is. So we
+# will replace all of these columns with one nameds link_type, but that
+# will take quite a while. In the meantime, try to replace references to
+# columns named 'entity_type' with this constant
 _LINKTYPE = 'entity_type'
 
 
 KARDEMOMMEBY = 'kardemommeby' # last couple of hacks
-GRINIMOVIES = ('solan', 'solan2', 'solan3', 'hakkebakke')
 
 from .lib import helpers as helpers
 from qshot.lib.dicts import sdict, odict
@@ -89,17 +61,16 @@ from . import core
 from .config import debug2 as debug
 from .core import exceptions as exc
 from .core.exceptions import ArgumentError
-from .core import (connect_to_app2, connect_app2018, RAISE_HELL, deprecation_warning,
-				   catch_errors, swallow)
+from .core import (connect_to_app2, connect_app2018, connect_app, get_app,
+				   RAISE_HELL, deprecation_warning, catch_errors, swallow)
 
 #-------------------------------------------------------------------------------
-def __SCRIPT_PATHS(): pass
+
 _PYTHON  = 'C:/python27/python.exe'  if _os.name=='nt' else 'python'
 _PYTHONW = 'C:/python27/pythonw.exe' if _os.name=='nt' else 'python'
 
 # =============================================================================
 
-def __SHORTCUT_FUNCTIONS(): pass
 
 def assetdir(project, asset, step=''):
 	import qshot.projectpaths.assetpath_old as assetpath_old
@@ -121,12 +92,12 @@ def qshot(*args, **kwargs):
 	app, window = manage.launch()
 	return app, window
 
-def qload():
+def qload(): # deprecate
 	print('import qshot; qshot.qload()')
 	import qload.manage as mng
 	return mng.launch()
 
-def snapshot(sourcefile='', gui=True, **kwargs):
+def snapshot(sourcefile='', gui=True, **kwargs): # deprecate
 	kwargstring = (', **%s'%kwargs) if kwargs else ''
 	PRINT(("import qshot; qshot.snapshot(sourcefile='%s', gui=%s%s)"
 	       % (sourcefile.replace('\\','/'), gui, kwargstring)),
@@ -143,14 +114,6 @@ def snapshot(sourcefile='', gui=True, **kwargs):
 		snap.main(sourcefile, dialog=gui, **kwargs)
 	else:
 		snap.main(sourcefile, dialog=gui, **kwargs)
-
-def moviedrop(startfile=True):
-	import os
-	import qshot.apps.export_movie.gui as export_movie_gui
-	if startfile:
-		os.startfile(export_movie_gui.__file__)
-	else:
-		export_movie_gui.main()
 
 from . import loggers
 class Command(object):
@@ -235,9 +198,7 @@ class Command(object):
 
 	def report(self, message='', level='info', **extra_data):
 		self.__log.debug('%s %s' % (level, message))
-		import sys,pprint
-		#if shitbang:
-		#	message += '\n' + pprint.pformat(shitbang)
+		import pprint
 		message = message or self.__class__.__name__
 		if self._extra_report_data:
 			for k in self._extra_report_data:
@@ -271,17 +232,3 @@ class Command(object):
 
 from . import constants
 from . import constants as C
-
-if __name__=='__main__':
-	#import qshot
-	#things = []
-	#for k in sorted(dir(qshot)):
-	#	if not k.startswith('__'):
-	#		things.append('%s %s' % (str(type(getattr(qshot,k))).rjust(20), k))
-	#print('\n'.join(sorted(things)))
-	import qshot
-	things = []
-	for k in sorted(globals()):
-		if not k.startswith('__'):
-			things.append('%s %s' % (str(type(globals()[k])).rjust(20), k))
-	print('\n'.join(sorted(things)))

@@ -15,6 +15,7 @@ import qshot.sql.helpers as sqh
 
 SPLASHSCREEN.showMessage('qshot.gui.pages.entity_page')
 tm = time.time()
+import qshot.gui.pages
 import qshot.gui.pages.entity_page as entity_page
 tm = _timing._time_load('entity_page', tm)
 import qshot.config as CONFIG
@@ -23,27 +24,17 @@ _PREFSLOG = loggers.getLogger('qshot.PREFS.main_pages')
 
 class PageManager(QtGui.QWidget):
 	pages = {
-	    'standalone_pages': ('Help', 'Project', 'MyTasks', 'Tasks', 'ColumnSchema',
+	    'standalone_pages': ['Help', 'Project', 'MyTasks', 'Tasks', 'ColumnSchema',
 	                         'User', 'Note', 'Ticket', 'Candidate', 'Computer',
-	                         'SmUnitSetup', 'SmLightSetup', 'TaskWork', 'Work',
-	                         'Qa_activities', 'Qa_hours', 'Skattefunn', 'GitLog'),
-	    #'Help': None,
-	    #'Project': None,
-	    #'MyTasks': None,
-	    #'Ticket': None,
-	    #'User': None,
-	    #'SmUnitSetup': None,
-	    #'SmLightSetup': None,
-	    #'Computer': None,
-	    #'ColumnSchema': None,
-	    #'Candidate': None,
-	    #'TaskWork': None,
+	                         'SmLightSetup', 'TaskWork', 'Work',
+	                         'Qa_activities', 'Qa_hours', 'Skattefunn'],
 
 	    'Note': {},
 	    'Cut': {},
 	    'Task': {},
 	    'Overview': {},
 	    'Asset': {},
+	    'Element': {},
 	    'Slate': {},
 	    'Sequence': {},
 	    'Scene': {},
@@ -171,8 +162,7 @@ class PageManager(QtGui.QWidget):
 		    lambda what, p=page: self.signal_showDialog.emit(what, p))
 
 	def _get_module(self, entity_type, projectname):
-		import qshot
-		return qshot.core.get_page_module(entity_type, projectname, 'page')
+		return qshot.gui.pages.get_page_module(entity_type, projectname, 'page')
 
 	def _addPageTabThingy(self, pageSet, pageType, project, pageNumber, layout):
 		self._log.info('Add secondary tab (%s)' % pageType)
@@ -207,8 +197,7 @@ class PageManager(QtGui.QWidget):
 		if entity_type=='Overview':
 			import qshot.entities.project.page.overview as page_module
 		else:
-			import qshot.core
-			page_module = qshot.core.get_page_module(entity_type, project['code'], 'page')
+			page_module = qshot.gui.pages.get_page_module(entity_type, project['code'], 'page')
 
 		if page_module is None:
 			# Hmm.., Maybe user is trying to load some page that has been removed?
@@ -701,7 +690,6 @@ class PageSet(QtGui.QTabWidget):
 		            .replace('Overviews', 'Overview')\
 		            .replace('Cutlists', 'Editorial')\
 		            .replace('Columnschemas', 'Custom Columns')\
-		            .replace('SmUnitSetups', 'Unit Setup')\
 		            .replace('SmLightSetups', 'Light Setup')
 
 	def tabObjectName(self, index):
@@ -729,14 +717,12 @@ class DialogManager(QtCore.QObject):
 	they are restored one the user goes back to that dialog's project/page.
 	"""
 	_perPageVisibility = {
-	    'playlistEditor': ['Shot', 'Version'],
 	    'setSails': ['Shot']
 	}
 	def __init__(self, window):
 		super(DialogManager, self).__init__(window)
 		self.window = window
 		self.dialogs = {
-		    'playlistEditor': {},
 		    'setSails': {}
 		}
 
@@ -785,12 +771,6 @@ class DialogManager(QtCore.QObject):
 						# Store current visibility, so that dialogs are restored corrrectly
 						entry['visible'] = entry['dialog'].isVisible()
 						entry['dialog'].hide()
-
-	def playlistEditor(self, page):
-		import qshot.gui.widgets.playListEditor as editor
-		dlg = editor.Dialog(self.window, page.app18, page.project,
-	                        closeOnEscape=False, hideOnClose=True)
-		return dlg
 
 	def setSails(self, page):
 		import qshot.projects.sabeltann as sabeltann

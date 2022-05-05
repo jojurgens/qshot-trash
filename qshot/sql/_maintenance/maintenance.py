@@ -1,3 +1,4 @@
+# MERGE MESS
 from __future__ import division, print_function
 
 import os
@@ -96,6 +97,12 @@ class MaintenanceApp(qshot.core.Application):
 		import qshot.sql.maintenance.sequence_summaries as summ
 		for prj in self.projectnames:
 			summ.run(prj)
+			sqh.replace_sessions(_log_warning=False)
+
+	def sequence_bid_days(self):
+		import qshot.sql.maintenance.sequence_bid_days as bid
+		for prj in self.projectnames:
+			bid.update_bid_days(prj)
 			sqh.replace_sessions(_log_warning=False)
 
 	def task_set_notecount(self, events=False):

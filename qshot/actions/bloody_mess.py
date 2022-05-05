@@ -8,44 +8,6 @@ import qshot.api.db as db
 import qshot.projectpaths.assetpath2 as assetpath2
 
 
-def _submit_cache__build_command(projectname, shitBalls, options, env, qcache_version,
-								 FLAGS, QCACHE_DEFAULT_VERSION):
-	flags = [x for x in FLAGS if options.get(x) and x!='assets']
-	argstring = '--' + (' --'.join(flags)) if flags else ''
-
-	commands = []
-	for scenePath, shots in sorted(shitBalls.items()):
-		env = env.copy()
-		env['QCACHE_VERSION'] = qcache_version or QCACHE_DEFAULT_VERSION
-		submitscript = (r'{MAIN_SCRIPTDIR}\qcache\qcache-{QCACHE_VERSION}'
-						r'\qcache\submit\submit_cache_to_qube.py').format(**env)
-		#submitscript = "S:\pipeline\qscripts\qcache\qcache_1.6.2\scripts\submit_cache.py"
-
-		if not os.path.exists(submitscript):
-			return ["QCache %s could not be found. Please select another version" % qcache_version]
-
-		if options.get('assets'):
-			assets = options.get('assets').strip().replace(' ',',').replace(',,',',')
-			assets = ' --assets %s ' % assets
-		else:
-			assets = ''
-		cmd = [r'c:\python27\python.exe {submitscript}',
-			   (' --projectname "{project}"' if qcache_version != '1.7.6' else ''),
-			   ' --shots "{shots}"',
-			   ' --animfile "{scene}"',
-			   ' {flags}{assets}']
-		cmd = ' '.join(cmd).format(submitscript = submitscript,
-								   project = projectname,
-								   shots =  ','.join([s['code'] for s in shots]),
-								   flags = argstring,
-								   scene = scenePath,
-								   assets = assets)
-		if qcache_version != '1.7.6':
-			cmd += ' --bootstrap'
-		commands.append(str(cmd))
-	return commands
-
-
 def resolve_asset_db_path(asset, assetdir_only=False):
 	# This only uses path info stored on asset
 	# todo: Misc overriding project root location though env vars

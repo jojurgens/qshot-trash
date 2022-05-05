@@ -3,6 +3,182 @@ qshot
 
 Now with new and better bugs
 
+##3.8.0
+
+**Drag'n Drop**
+* Drag assets to Maya. Asset Builds a Python file with data containing the relevant 
+  entity data and paths to dev and published versions of all standard Maya files. 
+  This file is eval'ed when the user drops it on Maya's viewport.
+* Setup drag
+* Cleaning
+* Moved drag'n drop functionality for all entity types; deprecated Page.receivedDrop(). 
+  Split things up nicely in separate handleDroppedFiles() and handleDroppeEntities() methods.
+* Moved qgrid.View._getDragImage() to setup_drag.makeDragPixmap()
+* Improved drag dropping entities on to other entities. Link assets to shots,
+  shots to assets, etc
+* Mega refactor
+* New qshot.actions.drag_drop package. Starting to gather all drag'n drop 
+  functionality there. QGrid supports both old and new systems for the time being.
+* Options dialog
+* Starting megarefactor! Cleaning up various messy old stuff
+
+**QGrid Update Rows**
+* Method name aliases, cleaning
+* Merged `_updateRowsOnController` (only used for updating thumbnails) with `Controller.updateRows()`
+* Constants + some general cleaning
+* refactor...
+ - Merged/deleted old trash and ONLY use Controller.updateRows()/_gridUpdateRows().
+ - Renamed GridInject > GridUpdater.
+ - Moved scrollToById() to ViewManager.
+ - Deleted insertGridRows()
+
+**Thumbnails**
+* Don't raise in production use when adding items to gallery and
+  the thumbnail conversion failed. It's better to still have the gui refresh
+* Divided CreateFilmstrip.__init__() into multiple methods
+* Filmstrip: 
+  - Extract methods for getting length and output paths
+  - Count files in gallery image sequence; Assetfile filmstrips work
+* Spaghetti cleanup
+* Extract calls to subprocess
+* Double number of frames in filmstrip!
+* Thumbnail configs
+
+
+##3.7.0
+Repaired and improved CustomColumns 
+Notes: Show shot notes on versions/playitems
+Elements: Added entity type, page and sql table
+
+Last fixes:
+* Hacky fixes to find vfx & anim2d imgseqs on Helt Super
+* Added beta option for submitting cache with QSubmit
+* Moved and cleaned submit_cache.py; added stichGroom, stichAssetsim flags
+* Added ColumnSchema.list_values; fixed editing in dialog and display in grid
+* Fix & clean ColumnSchema toolbar and search
+
+
+
+Custom Columns:
+
+* CustomColumns: Converting deprecated columns; improve setting values; added support for date
+* QGrid: Better way of passing/calling contextMenu; passing args to contextMenu
+* CustomColumns: Script to convert deprecated shot columns to Custom Columns
+* CustomColumns: List datatype, with menu
+* CustomColumns fixes
+* CustomColumns: Added support for multiple entity types
+* CustomColumns: api.find() - Auto fetch custom columns when querying from gui
+* Cleanup ProjectMenuButton, ProjectMenu
+* Deleted PlayListEditor
+
+Gui
+* Fixed editDataTable
+* Dayu widgets; Qt fixes
+* Deprecated old Qube render page
+* Refactor shot counting on asset page, show seqs in tooltip
+
+Fixes:
+ - Sync QDebug 1.1.2 with Qshot 3.7.0-beta1
+ - Don't retire notes when retiring tasks.
+ - Repaired export_tasks.py -all
+ - Fix Gallery page reload error
+ - Added _debug_info() to Attachment button
+ - Tweak Work columns visibility
+ - Fixed _get_taskworks() ailing when no tasks passed
+ - Fixed annoying qdebug.print_error() error
+ - Don't set note step to 'None'
+
+* Final attempt at cleaning up and refactoring resolve_path before we begin 
+  extracting it to a standalone package
+* From Maya branch (3.5_alpha29f) - Switch QLoad to using qscript/apps/maya/qload_command.py
+  for reference, import, open operations
+  
+* readers cleaning
+  - Moved/renamed find_shots() > get_shots(), _get_play_cut_items()
+  - Moved version and task functions  
+  
+Api
+  - query order_by
+  - Some hacky bugfixes - api is returning record or entity when creating tasks, 
+  - so we need to reread the task in order to inject bunch of extra columns
+  - DatabaseConfig fixes (alpha f7f4b83fda7fbe4e6ad4a1f4a4e33f2deaddd82b)
+  - DatabaseConfig sqlite bugfixes
+  - Cleanup db configs a bit, start reactor - added api.config2    
+  - Cleanup sql.DatabaseConfig, renamed attrs  
+
+  
+QGrid 
+  - Disable grouping when populating boxView
+  - api.gallery: Error handling and some cleaning
+  - QGRid: Moved all filmstrip functions back into class; fixed FilmStrip label widget
+  - QGrid: Disable thumbnail refresh thread, print/count calls on TreeItem
+  
+Thumbnails (dev): 
+  Hackfix for converting files with זרו in path. Fixed some api.gallery זרו issues
+  Added callback from convert function
+  Avoid using movs for version thumbnails
+  
+Movs:
+  - Execute Rvio & Qshot jobs locally
+  - Submit editorial movs directly from gui to Deadline
+  - mov paths: Use path_base if path_movie missing
+
+Startup
+  - qdebug sys.path and import fixes; synced with standalone qdebug package
+  - Delay importing SqlAlcemy until api is actually used, to speed up initial Qshot import
+  - qshot_command cleaning
+  - Allow unkown args to qshot on commandline; set project when gui starts
+  - Moved icons and splashscreens to resources folder
+  - Clean qshot/__init__.py a little; removed some debug configs (alpha 43d099284098003921803079daedd2e5b862ed28)
+  - Simplified global_argparse()
+  - LoggedInUser: Get user again immediately after clearing
+  - Add some Maya data to RollBar error reports
+  - LoggedInUser cleaning and tests
+  - Moved get_page_module(); cleaning imports
+
+QLoad: Avoid duplicate namespaces; don't use QTemplates
+Random 3.7 Maya fixes, QLoad/QSnap fixes
+  QLoad & QSnap cleaning. Start extracting snapshot to new package
+Fixed qshot/qstart snapshot & snapshot_log command
+
+QClock: 
+  Use day selected in gui when doing 'Copy from Previous'
+  Moved header to separate class
+  Filter recent tasks/user tasks by activity active/exists
+  Moving reader functions to separate Qore & Qshot modules in Qclock, rather 
+  than having it spread out all over the place
+  Include Activity.task_ended. Show ended activities as disabled in Qore Activities 
+  list and refuse to save.
+  Show Qshot actvities in mega activity list
+  Bugfix on fetching tasks from submit_to_core() - use correct user id when no entries passed to function
+
+qpath:
+  Fix more issues with imseq_fast.py always expecting ScanDir objects (see also c00e2cf6782b78454e168cc6fd99f06603656a93)
+  Use unicode when comparing paths
+  Fix *some* issues with imseq_fast.py always expecting ScanDir objects (from qpath standalone, 2020-02-14, 3e253d61928f7869ab1c3302cd8d6cf3c6282f2c) 
+  Combined qpath1 and qpath2, synced with standalone package
+    
+#------------------------------------------------------------------------------
+    
+##3.6.5
+Total refactor of Scan Versions
+* Fixed multiple problems with identifying jpg and exr correctly
+* Set versions and task status when scan_versions is called from QCache/Deadline
+* Separate thumbnail job, when called from Deadline
+* Scan specific renderdirs only
+* Saving metadata fixes
+* Versions metadata - added render info html; split version_cell.py and version_metadata.py
+* Rv: Fix playing EXR versions
+* Use new scan_versions in gui; deprecated old scanner (but keeping it for scanning 
+  stop motion takes as that has not been tested with the new scanner yet)
+
+* Synced QDebug 1.1.3 with Qshot's version (3.6.5)
+* Enable hidden QClock pages for a few users
+* QClock: Show better error message when user does not exist in Qore
+* Bugfixes; improve refreshing thumbnails
+* Deleted old Qube mov exporter
+
+  
 ##3.6.4
 
 * Note email mega update. Send reply mails; attach thumbnails and image fixes; refactor and cleaning
@@ -74,7 +250,19 @@ Now with new and better bugs
 * qshot_command cleaning, added submit_versions command
 * Movs: Execute Rvio & Qshot jobs locally
 
-
+##3.6.2
+Jabuary 3, 2022
+  * Fixed setting step on new notes 
+  * Submit cache: Grab versions and default from studio
+  * Qore: Improved script for syncing Qore user to Qshot. Added interactive mode  
+  * QClock: Get activities for given asset type (char, prop, set), 
+    but ALSO any asset activities that DO NOT have asset_type specified.
+    Usually, QClock will try to find an activity with matching asset type to write
+    to, and fall back to prop for unknown asset types (vehicle, setdress, etc). 
+    However, we may have a single activity with no asset type specified for some steps - for example design
+  * Fixed Shot Page 'Add Assets' command   
+  *  QDebug: Moved/renamed print_error()   Fixed setting step on new notes
+    
 ##3.6.1
 
 * Gather RollBar debug info for delegate fails

@@ -79,7 +79,7 @@ class LogTab(tabs.PagePanel):
 				qth.makeAction(self, 'Clear', self.clearLog)
 
 			def clearLog(self):
-				self.parent().pageGrid.clear()
+				self.parent().pageGrid._clearGrid()
 
 
 		class Tab(QtGui.QWidget):

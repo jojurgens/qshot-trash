@@ -9,7 +9,7 @@ import qshot.icons2 as qicons2
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
 import qshot.qt.gpl.message  as message
-from qshot.lib.qpath import Path
+from qshot import Path
 import qshot.sql.model as m
 import qshot.entities.shot.form.shotform_widgets as details_widgets
 import qshot.gui.widgets.tagEditor as tagEditor2

@@ -67,46 +67,47 @@ class ViewButtonsController(QtCore.QObject):
 			butts['reload'].clicked[bool].connect(lambda x: \
 		                                          self.parent().signal_reload_grid.emit())
 			# column vis menu
-			menu = qgrid_menus.ColumnsMenu(self.buttonWidget,
+			colMenu = qgrid_menus.ColumnsMenu(self.buttonWidget,
 			                               viewController.appGrid,
 			                               viewController.COLUMNS,
 			                               gridConfig2019 = viewController.gridConfig)
-			menu.sig_showHideColumns.connect(
+			colMenu.sig_showHideColumns.connect(
 			    lambda *x: viewController.gridView.showHideColumns(*x))
 
-			# ugly hack - to much hassle connecting this in a more sensible way
-			menu.sig_addCustomColumn.connect(
-			    lambda: self.signal_from_qgrid_toolbar.emit('addCustomColumn',{}))
+			# Custom column signals are kicked up to page
+			colMenu._customColumnsSignalFromColumnsMenu.connect(
+			    lambda operation: self.signal_from_qgrid_toolbar.emit(operation, {}))
 
-			butts['setColumnVisibility'].setMenu(menu)
+			butts['setColumnVisibility'].setMenu(colMenu)
 
 			# -----------------------------------------------------------------
 			# column vis menu
-			menu = qgrid_menus.SortingMenu(self.buttonWidget,
-			                               viewController.appGrid,
-			                               viewController.COLUMNS,
-			                               bloodyButtonhack = butts['setSorting'],
-			                               gridConfig2019 = viewController.gridConfig)
-			menu.sig_setSorting.connect(viewController.gridView.sort)
-			menu.sig_setSortOrder.connect(viewController.gridView.setSortOrder)
+			sortMenu = qgrid_menus.SortingMenu(self.buttonWidget,
+											   viewController.appGrid,
+											   viewController.COLUMNS,
+											   bloodyButtonhack = butts['setSorting'],
+											   gridConfig2019 = viewController.gridConfig)
+			sortMenu.sig_setSorting.connect(viewController.gridView.sort)
+			sortMenu.sig_setSortOrder.connect(viewController.gridView.setSortOrder)
 
-			butts['setSorting'].setMenu(menu)
+			butts['setSorting'].setMenu(sortMenu)
 
 			# -----------------------------------------------------------------
 
 			# groupingMenu
-			menu = qgrid_menus.GroupingMenu(self.buttonWidget,
-			                                viewController.appGrid,
-			                                viewController.COLUMNS, '',
-			                                viewController.gridView,
-			                                forceShowGroupingCommands = True)
-			butts['setGrouping'].setMenu(menu)
+			groupMenu = qgrid_menus.GroupingMenu(self.buttonWidget,
+												 viewController.appGrid,
+												 viewController.COLUMNS, '',
+												 viewController.gridView,
+												 forceShowGroupingCommands = True)
+			butts['setGrouping'].setMenu(groupMenu)
 
-			menu.sig_setGrouping.connect(    lambda colName: viewController.setGroupingNEW(colName))
-			menu.sig_setTaskGrouping.connect(lambda step, what: viewController.setTaskGrouping(step, what))
-			menu.sig_setGroupingOff.connect( lambda *x: viewController.setGroupingNEW('turnOffMotherFucker'))
-			menu.sig_expandGroups.connect(   lambda *x: viewController.gridView.expandGroups(*x))
-			menu.sig_collapseGroups.connect( lambda *x: viewController.gridView.collapseGroups(*x))
+			groupMenu.sig_setGrouping.connect(    lambda colName: viewController.setGroupingNEW(colName))
+			groupMenu.sig_setTaskGrouping.connect(lambda step, what: viewController.setTaskGrouping(step, what))
+			groupMenu.sig_setGroupingOff.connect( lambda *x: viewController.setGroupingNEW('turnOffMotherFucker'))
+			groupMenu.sig_expandGroups.connect(   lambda *x: viewController.gridView.expandGroups(*x))
+			groupMenu.sig_collapseGroups.connect( lambda *x: viewController.gridView.collapseGroups(*x))
+
 		self.buttons['setView_cards'].hide() # completely broken html templates, fuck it for now
 
 	def on_something_clicked(self, what):

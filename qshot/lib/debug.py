@@ -1,25 +1,27 @@
-from __future__ import print_function
+from __future__ import print_function, division
 
 import os, sys
 import qshot
 from qshot import Path
 
-def wing(ignore_errors=True):
+def wing(ignore_errors=True, quiet=True):
 	"""Connect to WingIDE's debugger."""
 	if os.getenv('WINGDB_ACTIVE'):
 		return
 	def do_IT(pth):
 		try:
-			print('Importing wingdbstub from %s' % pth)
 			sys.path.insert(0, pth)
 			import wingdbstub
 			print(wingdbstub)
 			wingdbstub.Ensure()
-			print('Connected to Wing IDE')
+			if not quiet:
+				print('Connected to Wing IDE')
 			sys.path.pop(0)
 		except Exception as err:
 			sys.path.pop(0)
-			print('Connecting to WingIDE failed:\n%s' % repr(err))
+			if not quiet:
+				print('Imported wingdbstub from %s' % pth)
+				print('Connecting to WingIDE failed:\n%s' % repr(err))
 			if ignore_errors:
 				return False
 			else:
@@ -27,7 +29,7 @@ def wing(ignore_errors=True):
 		return True
 
 	if os.getenv('WINGHOME'):
-		# Not that WINGHOME is only set when the deugger is running.
+		# Note that WINGHOME is only set when the deugger is running.
 		# So if we want to use a specific version of Wing when executing in
 		# standalone Python or from Debug / Debug Environment, we need to set
 		# this env var somewhere - like in Project Properties when launching as
@@ -78,8 +80,8 @@ def reload_scripts():
 
 	# Some Qshot modules are imported by magic and then cached, so need
 	# to clear the cache as well
-	import qshot.core.support
-	qshot.core.support._MODULES.clear()
+	import qshot.gui.pages
+	qshot.gui.pages._MODULES.clear()
 	print('-'*100)
 
 def swallow_stdout():
@@ -87,7 +89,7 @@ def swallow_stdout():
 	Disable stdout (printing). This is reccomended when running with Pythonw,
 	as printing can sometimes cause 'Bad File Descriptor' errors.
 	"""
-	class SwallowStdOut:
+	class SwallowStdOut(object):
 		def write(self, string):
 			pass
 		def close(self):
@@ -137,11 +139,10 @@ def build_logwindow_button(parent, parentLayout=None):
 	return build_debug_button('log', parent, parentLayout)
 
 def show_logwindow(level=10, socket=True):
-	import logging
+	from qshot import loggers
 	if socket:
-		from qshot import loggers
 		loggers.addSocketHandler()
-	logging.getLogger('qshot').setLevel(level)
+	loggers.getLogger('qshot').setLevel(level)
 
 	from qshot.lib.qdebug import widgets
 	widgets.show_logwindow()
@@ -289,7 +290,7 @@ ANIMALS = '''aardvark alligator anteater antelope ape armadillo ass baboon
 	tapir tiger toad turtle walrus warthog waterbuck weasel whale wildcat
 	wolf wolverine wombat woodchuck'''
 ANIMALS = ANIMALS.replace('\n', ' ').split(' ')
-ANIMALS = sorted([w.strip().replace('@',' ') for w in ANIMALS if w], key=str.lower)
+ANIMALS = sorted([w.strip().replace('@',' ') for w in ANIMALS if w])
 
 THINGS = ['accessories', 'accessory', 'airplane', 'animal', 'appliance',
           'architecture', 'background', 'bike', 'building', 'car', 'cargo',

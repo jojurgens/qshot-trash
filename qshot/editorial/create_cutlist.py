@@ -15,7 +15,6 @@ from qshot import Path, api
 from qshot.sql.model import Sequence, Shot, Playlist, PlayItem, Version, Cutlist, CutItem
 from qshot.sql.helpers import print_query
 from qshot.lib.helpers import run_test
-import qshot.reader_new as read4
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
@@ -118,7 +117,7 @@ def _create_list(list_type, name, project, sequence, shots, versions,
 	    shots = shots,
 	    status = 'rdy',
 	    sequences = [sequence],
-	    versions = versions.values(),
+	    versions = list(versions.values()),
 	    _thumbnail = items[0]._thumbnail,
 	    duration = sum([x.duration for x in items])
 	)

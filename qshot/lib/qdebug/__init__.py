@@ -1,3 +1,5 @@
+# Qdebug is released as a separate package, but is also available
+# as part of Qshot
 _IN_QSHOT = 'lib/qdebug' in __file__
 if _IN_QSHOT:
 	from qshot import __version__

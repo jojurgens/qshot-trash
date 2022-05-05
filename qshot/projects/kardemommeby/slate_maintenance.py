@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 from __future__ import print_function
+
 import time
 
 if __name__=='__main__':
@@ -9,7 +10,6 @@ if __name__=='__main__':
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 	del(x,imp)
 
-from qsix import *
 from qshot import api
 import qshot.api.slate as api_slate
 from qshot.sql.model import Slate, Shot, Task, Take, Note
@@ -249,8 +249,8 @@ def set_slate_dates(project_id, in_progress=False, ignore_task_status=True):
 		for t in sl.takes:
 			start_times[t.started] = t
 			finish_times[t.finished] = t
-		start_times  = sorted([dt for dt in viewkeys(start_times) if dt])
-		finish_times = sorted([dt for dt in viewkeys(finish_times) if dt])
+		start_times  = sorted([dt for dt in start_times if dt])
+		finish_times = sorted([dt for dt in finish_times if dt])
 
 		if start_times and sl.shoot_start != start_times[0]:
 			print(u'    Set start date on %s to %s' % (sl.code, start_times[0]))

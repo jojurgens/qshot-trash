@@ -1,9 +1,10 @@
+from __future__ import print_function
 from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 from qshot.qt.widgets.separator import Separator
 import qshot.qt.projexui
-import projexui.widgets.xtreewidget.xtreewidget as xtree
+import qshot.qt.projexui.widgets.xtreewidget.xtreewidget as xtree
 from color import COLORCONFIG_STEP
 import editors_scratch
 import qshot.api.cache as cache
@@ -393,7 +394,7 @@ class ColorEditor(QtGui.QMainWindow ):
 					schemeName = schemeName[:-1] + str(num)
 				else:
 					schemeName += ' 1'
-				print i, schemeName
+				print(i, schemeName)
 				if schemeName not in self.colorConfig.schemeOrder:
 					break
 				i += 1

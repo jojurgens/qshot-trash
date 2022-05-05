@@ -14,10 +14,12 @@ from  qshot import Path
 import qshot.icons2 as qicons
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.qgrid.delegates import delegates_filmstrip
+from qshot.qgrid2.delegates import delegates_filmstrip_mixin
 imageWidth = 240
 frames = 20
+TNEW = None
 
-class FilmStripMixin(object):
+class FilmStripMixin(delegates_filmstrip_mixin.FilmStripDelegateMixin):
 
 	class _Option(object):
 		# The FilmStrip delegate normally works with QStyledItemDelegates, so it
@@ -62,8 +64,7 @@ class FilmStripMixin(object):
 		self._option.rect.rect = self.rect()
 		painter.begin(self)
 
-		delegates_filmstrip._paintFilmStrip(
-		                    self, painter, self._option,
+		self._paintFilmStrip(painter, self._option,
 		                    index = None, itemX = None, colConfigX = None,
 		                    rowDataX = {}, cellDataX = None,
 		                    thumbnail = self._thumbnail,
@@ -142,7 +143,6 @@ class FilmStripMixin(object):
 	def isUnderCursor(self, *x):
 		return self._isUnderCursor
 
-
 class FilmStripLabel(QtGui.QLabel, FilmStripMixin):
 	_guiType = 'QLabel'
 	delegateConfig = {}
@@ -186,12 +186,6 @@ class FilmStripButton(QtGui.QPushButton, FilmStripMixin):
 	def setIcon(self, path):
 		super(FilmStripButton, self).setIcon(path)
 		self._thumbnail = None
-
-##class Widget(QtGui.QWidget):
-##	def resizeEvent(self, event):
-##		super(Widget, self).resizeEvent(event)
-##		self.LA_____________BEL.fitHeight()
-
 
 if __name__=='__main__':
 	import datetime

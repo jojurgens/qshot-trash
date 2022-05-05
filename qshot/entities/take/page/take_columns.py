@@ -55,6 +55,7 @@ class VersionMasterDelegate(qgrid_delegates.CheckBoxDelegate):
 	"""
 
 class ColumnConfig(qgrid_columns.ColumnConfig3):
+	_insertCustomColumnsAfter = 'tagstr'
 
 	def __init__(self, project, gridConfig=None, **swallow):
 		self.project = project
@@ -79,10 +80,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig3):
 		                 'columnGroup': 'Auditing'}
 
 		HIDE, SHOW = True, False
-		hide, show = False, True
-		sm, not_sm = SM, NOT_SM
 		self._columns_config = [
-		    # code                      name                            edit     show   configs
+		    # code                      name                datatype     edit   show   configs
 
 		    ('thumbnail',               '',                 'filmstrip', False, SHOW,   {}),
 		    ('id',                      '',                 'int',       False, SHOW,   {}),

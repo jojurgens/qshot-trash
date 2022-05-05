@@ -1,5 +1,5 @@
-import logging
 import qshot
+from qshot import loggers
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qtwidgets2 as qtw
 from qshot.entities.shot.page.shot_toolbar import *
@@ -19,7 +19,7 @@ qb_hostState_str = {
 
 class ToolBar(ToolBar):
 	page_type = 'Computer'
-	_log = logging.getLogger(__name__+'.ToolBar')
+	_log = loggers.getLogger(__name__+'.ToolBar')
 
 	def _addToolBarItemsFirst(self):
 		pass

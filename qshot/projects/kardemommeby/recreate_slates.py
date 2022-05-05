@@ -1,3 +1,4 @@
+from __future__ import print_function
 import qshot.api.slate as api_slate
 from qshot.sql.model import Shot, Slate
 
@@ -13,9 +14,9 @@ if __name__=='__main__':
 			or 'q666' in sl.shotnames):
 			continue
 		if sl.takes:
-			print 'takes', sl
+			print('takes', sl)
 		elif sl.retired:
-			print 'retired', sl
+			print('retired', sl)
 			sl.status = 'rej'
 		else:
 			sl.code = sl.code.replace('slate', 'zlate')

@@ -34,20 +34,6 @@ class ToolBar(ToolBar):
 		lay.addWidget(self.searchColumnsCombo)
 		self.searchColumnsCombo.currentIndexChanged.connect(self._emitChanged)
 
-##		self.cb_all       = QtGui.QRadioButton('All ')
-##		self.cb_ok        = QtGui.QRadioButton('Ok ')
-##		self.cb_errors    = QtGui.QRadioButton('Errors ')
-##		self.cb_not_fin   = QtGui.QRadioButton('Not Final ')
-##		self.cb_all.setChecked(True)
-##		#self.cb_head_tail = QtGui.QCheckBox('Head/Tail ')
-##
-##		for cb in (self.cb_all, self.cb_ok, self.cb_errors, self.cb_not_fin):#, self.cb_head_tail):
-##			lay.addWidget(cb)
-##			#cb.setChecked(True)
-##			cb.setFocusPolicy(Qt.NoFocus)
-##			cb.clcked.connect(self._emitChanged)
-
-
 	def add_last(self):
 		pass
 

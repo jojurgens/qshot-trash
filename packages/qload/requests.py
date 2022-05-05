@@ -1,10 +1,10 @@
 from __future__ import division, print_function as _print_function
 
-import logging
 from qshot import api
+from qshot import loggers
 import qshot.sql.model as m
 import qload
-LOG = logging.getLogger(__name__)
+LOG = loggers.getLogger(__name__)
 
 def do_query(entity_type, *args, **kwargs):
 	LOG.debug('find %s' % entity_type)
@@ -37,7 +37,8 @@ def load_seqlist_shots(projectname):
 def publishevents_by_path(path_full):
 	LOG.debug('publishevents_by_path: %s' % path_full)
 	path_full = path_full.replace('\\', '/')
-	result = api._gui_find('PublishEvent', [['path_full', 'contains', '%s%%' % path_full]])
+	result = api._gui_find('PublishEvent',
+						  [['path_full', 'contains', '%s%%' % path_full]])
 	return result
 
 def load_sequence_assets(projectname, seqname):
@@ -54,18 +55,6 @@ def load_sequence_assets(projectname, seqname):
 	for id, shot in basjen:
 		assert sorted(ass.id for ass in shot.assets) == sorted(ass.id for ass in dritten[s.id].assets)
 	return result3
-
-##def find_one_projectfile_w_publishevents(id):
-##	LOG.debug('find_one_projectfile_w_publishevents: %s' % id)
-##	result2 = m.ProjectFile.find_one(m.ProjectFile.id==id)
-##	events2 = result2.publish_events[-1]
-##
-##	result3 = api3._fnd('', id=id)
-##	events3 = result3.publish_events[-1]
-##	assert result2.id==result3.id
-##	assert events2.id==events3.id
-##	return result3
-
 
 def snapshot_resolve_entities(entity_type, *args, **kwargs):
 	LOG.debug('snapshot_resolve_entities: %s' % entity_type)

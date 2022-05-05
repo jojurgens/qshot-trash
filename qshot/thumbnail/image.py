@@ -245,7 +245,8 @@ def convert(source, dest, define='', resize=None, flagstring='',  prnt=False,
 		print('='*100)
 	else:
 		tm = time.time()
-		cmd = IMAGEMAGICK+exe+ u' {define} "{source}"{psd_layer} {flagString} "{dest}"'.format(**locals())
+		sourcefile, unicode_hack = _ugly_unicode_path_hack(source)
+		cmd = IMAGEMAGICK+exe+ u' {define} "{sourcefile}"{psd_layer} {flagString} "{dest}"'.format(**locals())
 		LOG.info(cmd)
 		import subprocess
 		process = subprocess.Popen(cmd.strip(), shell=True,
@@ -272,10 +273,29 @@ def convert(source, dest, define='', resize=None, flagstring='',  prnt=False,
 				raise RuntimeError(stderr.strip())
 			else:
 				return RuntimeError(stderr.strip())
+	if unicode_hack:
+		sourcefile.remove()
 
 	if prnt:
 		print('convert %s %s %s' % (source, flagString, dest))
 	return dest
+
+def _ugly_unicode_path_hack(pth):
+	"""
+	Subprocess barfs on none-ascii characters in file name. Life is too short
+	to deal with this, so just make a copy of the sucker with a legit filename
+	when that is the case.
+	"""
+	try:
+		str(pth)
+		return pth, False
+	except:
+		pass
+	pth = Path(pth)
+	import tempfile
+	temp = tempfile.gettempdir() + '/qshot_thumbnail_temp' + pth.ext
+	copied = pth.copy(temp)
+	return copied, True
 
 # -----------------------------------------------------------------------------
 # https://github.com/charlesthk/python-resize-image/blob/master/resizeimage/resizeimage.py

@@ -1,23 +1,23 @@
 import os, sys
 
+def _showSplashScreen():
+	from _init_qt import show_qshot_splashscreen
+	_qapp, _SPLASHSCREEN = show_qshot_splashscreen()
+	return _qapp, _SPLASHSCREEN
+
 if __name__=='__main__':
 	import imp; x = os.path.dirname(__file__)
 	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
-	del(x,imp)
-
-	import _qshot_bootstrap
-	parser = _qshot_bootstrap.global_argparse(name='Qshot', experimental=True)
-	ARSE = parser.parse_args()
-
-	from _init_qt import _show_splashscreen
-	_qapp, _splashscreen = _show_splashscreen()
+	_QAPP, _SPLASHSCREEN = _showSplashScreen()
 else:
-	import _qshot_bootstrap
-	ARSE = _qshot_bootstrap.global_argparse(parse=True, name='Qshot', experimental=True)
-	_splashscreen = None
+	_SPLASHSCREEN = None
 
 import _qshot_bootstrap
+_parser = _qshot_bootstrap.global_argparse(name='Qshot', experimental=True)
+ARGS, _ = _parser.parse_known_args()
+del _parser, _
+
 import qshot
 import qshot.startup
 import qshot.application
@@ -25,12 +25,26 @@ import qshot.qt
 import main
 import misc
 
-if ARSE.create_demo_project:
+if ARGS.create_demo_project:
 	import qshot.startup
 	qshot.startup.create_demo_project()
 
+QSHOT_APP_WINDOW = None
 def launch(parent=None, splashscreen=None, show=True,
-		   project='', errorlogger='', panel=False):
+		   projectname='', page='',
+		   errorlogger='', panel=False):
+	global QSHOT_APP_WINDOW
+
+	if not projectname:
+		projectname = ARGS.project or os.getenv('PROJECTNAME', '')
+	if not page:
+		page = ARGS.page
+
+	if QSHOT_APP_WINDOW:
+		# We only allow one instance of the gui
+		QSHOT_APP_WINDOW[1].show()
+		return QSHOT_APP_WINDOW
+
 	if _qshot_bootstrap._IS_NUKE and panel:
 		return _showInNuke()
 
@@ -43,18 +57,22 @@ def launch(parent=None, splashscreen=None, show=True,
 		parent = qshot.qt.getWindowParent()
 
 	# First initialize the application
-	appi = qshot.application.QshotApp(widget=parent,
-	                                  id_2018=(qshot.__id2__, 'QshotWindow'),
-	                                  errorlogger=errorlogger)
+	app = qshot.application.QshotApp(widget=parent,
+									 id_2018=(qshot.__id2__, 'QshotWindow'),
+									 errorlogger=errorlogger)
 
 	# Initialize the gui
-	gui = main.QshotWindow(parent=parent, app=appi)
-	appi.global_config = gui.config_global
+	if splashscreen:
+		main._SPLASHSCREEN = splashscreen
+	else:
+		from _init_qt import _SplashScreenDummy
+		main._SPLASHSCREEN = _SplashScreenDummy()
 
-	appi.window = gui
-	#if _qshot_bootstrap.WINDOW_APP_GUI_REFACTOR:
-	#	gui.window = gui
-	#	appi.gui = gui
+	gui = main.QshotWindow(parent=parent, app=app,
+						   projectname=projectname, page=page)
+	app.global_config = gui.config_global
+
+	app.window = gui
 	gui._build()
 
 	# Show it
@@ -62,18 +80,55 @@ def launch(parent=None, splashscreen=None, show=True,
 		splashscreen.hide()
 		splashscreen.deleteLater()
 
+	QSHOT_APP_WINDOW = [app, gui]
 	if _qshot_bootstrap._IS_NUKE:
 		return gui
 	else:
 		if show:
 			gui.show()
 		qshot.report_message('Started Qshot %s' % qshot.__version__, 'debug')
-		return appi, gui
+		return app, gui
+
+def _run_with_coverage():
+	import coverage
+	from qshot import Path
+	cov_dir = Path(qshot.PACKAGE_ROOT, 'coverage')
+	cov_dir.mkdir()
+	cov_dir = str(cov_dir)
+	cov = coverage.coverage()
+	print('Start Coverage')
+	cov.start()
+
+	res = launch()
+	print('Stopped application')
+	cov.stop()
+	print('Generate Coverage report to ' + cov_dir)
+	cov.html_report(directory=cov_dir)
+	print(cov_dir)
+	Path(cov_dir).startfile()
+
 
 
 if __name__=='__main__':
-	launch(None, _splashscreen)
-	sys.exit(_qapp.exec_())
+	# The gui can be started with sqlite as data source, and optionally with a
+	# default project already created. The Sqlite database will be an in-memory
+	# database unless path to ``siqlite_file`` is given (use . for the Qshot root folder).
+
+	# -sqlite -sqlite_file . -create_demo_project
+
+	# Override which database to connect to by providing a different MySQL url
+	# -database mysql://qshot_user:brusen-dyrket-Qvisten-99@10.1.0.42:3306/qshot5_dev
+	# -database mysql://root:a@localhost:3306/qshot4 -log_print -loglevel DEBUG
+
+	# Use the test database
+	# -testdb
+	if ARGS.coverage:
+		_run_with_coverage()
+	else:
+		launch(None, _SPLASHSCREEN)
+
+	qapp = qshot.qt.QtGui.QApplication.instance()
+	sys.exit(qapp.exec_())
 
 # -----------------------------------------------------------------------------
 # Experiments...

@@ -10,7 +10,7 @@ _PRINT_ERRORS = True
 try:
 	import _qshot_bootstrap
 	_IS_NUKE = _qshot_bootstrap._IS_NUKE
-except ImportError:
+except:
 	_IS_NUKE = 'nuke' in sys.executable.lower()
 
 
@@ -59,10 +59,6 @@ class Reporter(object):
 		return self._rollbar_module
 
 	def attach_rollbar(self):
-		##if self._rollbar_module is False:
-		##	raise RuntimeError("Rollbar wasn't inited correctly")
-		##if sys.excepthook is not self.report_exception:
-		##	raise RuntimeError('Rollbar already attached')
 		sys.excepthook = lambda *x: self.report_exception(x, print_=True)
 
 	def report_exception(self, exc_info=None, extra_data=None,
@@ -148,15 +144,7 @@ class Reporter(object):
 			_no_rollbar_fallback(exc_info)
 
 		payload_data = self._get_extra_data(payload_data) # or should it be extra_data?
-
-		# This just looks messy in RollBar web page
-		##from . mport simple_traceback
-		##extra_data = extra_data or {}
-		##extra_data['x-traceback'] = '\n'.join(simple_traceback())
-
-		instance = self.rollbar
-		result = self.rollbar.report_message(message, level, request, extra_data, payload_data)
-		return result
+		return self.rollbar.report_message(message, level, request, extra_data, payload_data)
 
 	def _get_extra_data(self, extra_data):
 		extra_data = extra_data or {}
@@ -167,10 +155,11 @@ class Reporter(object):
 				from qscripts import __version__ as qscripts_version
 				from studio import __version__ as studio_version
 			except ImportError:
-				__version__ = 'NA'
+				qscripts_version = studio_version = 'NA'
 			extra_data.update({
 			    'maya_scene': p.sceneName(),
-			    'qscripts_version': __version__
+			    'qscripts_version': qscripts_version,
+			    'studio_version': studio_version,
 			})
 		##import qshot
 		##env = qshot.get_environment()

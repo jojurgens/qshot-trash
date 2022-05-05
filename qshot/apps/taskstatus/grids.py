@@ -98,12 +98,6 @@ class StatusGrid(Controller):
 					pass
 		return ColumnConfig()
 
-	def load(self, data, *args, **kwargs):
-		# 2019-03-18 96fbde4948438b4dd00f1a6e296296d426e9cf9c:
-		# Removed functionality for preserving collapsed groups when reloading
-		super(StatusGrid, self).load(data, *args, **kwargs)
-		self.setDefaultGrouping()
-
 	def setDefaultGrouping(self, column=COL.step):
 		self.setGroupingNEW(column, caller='StatusWidget')
 

@@ -1,4 +1,5 @@
 from __future__ import print_function
+
 import time
 import sys, os
 import qshot
@@ -7,7 +8,7 @@ import qshot.qt
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.projexui
 import qshot.config.tasks.status as cnf_status
-import projexui.widgets.xtreewidget.xtreewidget as xtree
+import qshot.qt.projexui.widgets.xtreewidget.xtreewidget as xtree
 from qshot import loggers
 import qshot.gui.widgets.projectmenu as projectmenu
 from qshot.qt.widgets.lineEdit import ClearableLineEdit

@@ -10,16 +10,17 @@ if __name__=='__main__':
 
 	import _qshot_bootstrap
 	parser = _qshot_bootstrap.global_argparse(name='Qshot', experimental=True)
-	ARSE = parser.parse_args()
-
+	ARSE, _ = parser.parse_known_args()
 
 	import _init_qt
 	_qapp = _init_qt.startup(applyStyle='dark')
 	_qapp, _splashscreen = _init_qt._show_splashscreen()
 else:
 	import _qshot_bootstrap
-	ARSE = _qshot_bootstrap.global_argparse(parse=True, name='Qshot', experimental=True)
+	parser = _qshot_bootstrap.global_argparse(name='Qshot', experimental=True)
+	ARSE, _ = parser.parse_known_args()
 	_splashscreen = None
+del parser, _
 
 import _qshot_bootstrap
 import qshot

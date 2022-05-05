@@ -16,34 +16,11 @@ def startup():
 		_qshot_bootstrap.set_sys_path()
 		_qshot_bootstrap.__started__ = dt.datetime.now()
 
-
-def _maya_startup(maya_mel):
-	"""
-	This is called from Maya's usersetup. We must pass the maya.mel module here,
-	to avoid confusion with qshot.maya. Can probably be fixed in a smarter way."""
-	# I think most of this is outdated - fixes to get PyQt to work in Maya2016 and older
-	import _qshot_bootstrap
-	for i, x in enumerate(sys.path):
-		if x in (r'C:\Python27\Lib\site-packages',
-		         r'C:\qvisten_pipeline\python\py27-x64',
-		         r'C:\qvisten_pipeline\python\py27-x64\PyQt-maya2014',
-		         r'C:\qvisten_pipeline\python\py27-x64\PyQt-maya2016',
-		         _qshot_bootstrap.EXTERNAL_C):
-			sys.path.pop(i)
-	sys.path.insert(1, _qshot_bootstrap.EXTERNAL_C)
-
-	if 'scripts/others' in maya_mel.eval('whatIs performFileDropAction'):
-		import qshot.programs.maya.maya_overrides as ovr
-		ovr.performFileDropAction()
-		print('performFileDropAction:',maya_mel.eval('whatIs performFileDropAction'),'# 39831')
-
-
 # ------------------------------------------------------------------------------
 
 class LoggedInUser(object):
-	FAEN_I_HELVETE = True
 	if _qshot_bootstrap.HOSTNAME=='adnoctum':
-		_USERNAME = 'eva'
+		_USERNAME = 'eva' # qvisten hack
 	else:
 		_USERNAME = _qshot_bootstrap.USERNAME
 	_USER = None
@@ -61,9 +38,13 @@ class LoggedInUser(object):
 			# Do not precommit this query - User may be fetched by an SqlAlchemy
 			# event in the middle of another commit!
 			users = User.find(User.login==cls._USERNAME, precommit=False)
-			if len(users)==1:
-				cls._set_user_properties(users[0])
+			if not users:
+				# Once more, with feeling
+				users = User.find(User.email==cls._USERNAME+'@qvisten.no',
+				                  precommit=False)
 
+			if len(users)==1:
+				return cls._set_user_properties(users[0])
 			else:
 				users = User.find(User.shortname=='Unknown User',
 				                  precommit=False)
@@ -83,12 +64,16 @@ class LoggedInUser(object):
 						default_user = create_default_user(name='qshot')
 						return cls._set_user_properties(default_user)
 		return cls._USER
-	_get_user = classmethod(_get_user)
+	_get_user = classmethod(_get_user) # huh, why not just @classmethod?
 
+	# @classmethod - really, what's wrong with this
 	def _set_user_properties(cls, user):
 		from qshot.core.support import _entity_hash
 		cls._USER = user
-		cls._userdata = user.extract()
+		if hasattr(user, 'extract'):
+			cls._userdata = user.extract()
+		else:
+			cls._userdata = user.__dict__
 		cls._userhash = _entity_hash(user)
 		return user
 	_set_user_properties = classmethod(_set_user_properties)
@@ -122,13 +107,31 @@ class LoggedInUser(object):
 	shortname  = _ClassProperty(_get_user_shortname, None)
 	data       = _ClassProperty(_get_userdata, None)
 
+	class LoggedInUserData(object):
+		def __init__(self, data):
+			self.__dict__ = data.copy()
+		def __getitem__(self, key):
+			return self.__dict__[key]
+
 	@classmethod
 	def set_user(cls, user):
+		if isinstance(user, dict):
+			class LoggedInUser(object):
+				def __init__(self, data):
+					self.__dict__ = data.copy()
+				def __getitem__(self, key):
+					return self.__dict__[key]
+			user = LoggedInUser(user)
+		cls.clear()
 		cls._USER = None
 		if isinstance(user, basestring):
 			cls._USERNAME = user
 		else:
+			if isinstance(user, dict):
+				user = cls.LoggedInUserData(user)
+
 			cls._USERNAME = user['login']
+			cls._USER = user
 		return cls._get_user()
 
 	@classmethod
@@ -137,13 +140,28 @@ class LoggedInUser(object):
 		# an expired session. Though seriously, why would we need cls._USER to
 		# be an SqlAlchemy instance?
 		cls._USER = None
+		if hasattr(cls, '_userdata'):
+			del cls._userdata, cls._userhash
 
 		# Get user again immediately. Up until now, we've done this lazily when
 		# it's needed, but there are some edge cases where a new Sqlalchemy record
-		# gets created and THEN the user is fetched by the before_insert event,
-		# wich may lead to problems with the new sqa instance not being
-		# committed yet
+		# gets created and THEN the user is fetched during record creation in
+		# order to set the created_by property. This may lead to problems with
+		# the new sqa instance not being committed yet
 		cls._get_user()
+
+	@classmethod
+	def _refetch_from_db(cls):
+		"""Fetch SqlAlchemy record for currently logged in user"""
+		# The _USER property on this class is an SqlAlchemy instance, which causes
+		# some problems every now and then when session is replaced and the user
+		# record belongs to a closed session. There are ways to deal with this,
+		# but really, this ought to just be boring dict data in any case. So we
+		# will gradually switch to using _userdata dict everywhere and then just
+		# fetch the user from db when we need it
+		usr = User.find_one(User.id==cls.id, precommit=False)
+		cls._set_user_properties(cls)
+		return usr
 
 
 def create_default_user(name='unittest-user', commit=False):
@@ -235,8 +253,8 @@ def get_environment(sys_path=True, minimal=False):
 	try:
 		import qshot.qt
 		data.update({
-	            'qt_binding': qshot.qt.__version__,
-	            'qt_binding_path': qshot.qt.__versiondata__['binding_path']})
+		    'qt_binding': qshot.qt.__version__,
+		    'qt_binding_path': qshot.qt.__versiondata__['binding_path']})
 		usr = LoggedInUser.user
 		data['user'] = u'%s (%s/%s)' % (usr.name_os, usr.shortname, usr.id)
 	except:

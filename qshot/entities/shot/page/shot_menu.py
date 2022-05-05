@@ -131,31 +131,27 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		editMenu = QtGui.QMenu(self)
 		editMenu.setTitle('Edit Shots')
 		editMenu.setIcon(ima.icon2('fa.pencil'))
+
 		self.addAction(editMenu.menuAction())
 		makeAction(editMenu, 'Move Selected to Sequence...',
-				       lambda : shot_actions.move_to_sequence(self),
-				       qicons.view.stack_123.getQIcon())
+				   lambda : shot_actions.move_to_sequence(self),
+				   qicons.view.stack_123.getQIcon())
 		makeAction(editMenu, 'Set Sequence Prefix...',
-				       lambda : shot_actions.set_sequence_prefix(self),
-				       qicons.view.stack_123.getQIcon())
-		makeAction(editMenu, 'Renumber Shots...',
-				       lambda : shot_actions.rename_shots(self),
-				       qicons.view.stack_123.getQIcon())
+				   lambda: shot_actions.set_sequence_prefix(self),
+				   qicons.view.stack_123.getQIcon())
+		#makeAction(editMenu, 'Renumber Shots...',
+		#           lambda: shot_actions.rename_shots(self),
+		#           qicons.view.stack_123.getQIcon())
 		editMenu.addSeparator()
-
-
-		#makeAction(editMenu, 'Create Subshots...',
-	    #           lambda: shot_actions.create_subshots(self, self.firstEntity),
-	    #           qicons.shotgun.Shot_duplicate.getQIcon())
-
 
 		def apply_shot_lengths(*x):
 			reload(shot_actions)
-			shot_actions.apply_shot_lengths(self, self.selectedEntities(), self.signal_reloadData.emit)
+			shot_actions.apply_shot_lengths(self, self.selectedEntities(),
+			                                self.signal_reloadData.emit)
 
 		makeAction(editMenu, 'Apply Shot Lengths...',
-		           lambda : apply_shot_lengths(self.APP_HACK.window),
-		           qicons.qshot.shot_length_change.getQIcon())
+				   lambda: apply_shot_lengths(self.APP_HACK.window),
+				   qicons.qshot.shot_length_change.getQIcon())
 
 		makeAction(editMenu, 'Split Shot...',
 	               lambda: shot_actions.split_shot(self, self.firstEntity),
@@ -173,7 +169,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def load_siblings(self, *x):
 		seqs = [s.sourcedata['seqname'] for s in self.selected]
 		self.signal_command.emit('jump_to', {'what': 'Shot', 'sequences': seqs})
-
 	def showScanVersionsDialog(self):
 		import qshot.apps.scan_versions.gui as gui
 		rows = self.selectedEntities()
@@ -273,7 +268,8 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 		    ('','','',''),]
 
 		if stop_motion:
-			if slected[0]['project']['code'] in qshot.GRINIMOVIES:
+			from qshot.sm import _GRINI_MOVIES
+			if slected[0]['project']['code'] in _GRINI_MOVIES:
 				actions.extend([
 					('Comp Folder',     'compdir',         '', shotSelected),
 					('','','',''),

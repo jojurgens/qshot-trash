@@ -1,6 +1,9 @@
 # -*- coding: utf-8-*-
+# EVIL CODE. TO BE DEPRECATED
 """Creates versions in Qshot by scanning a folder structure, looking for image sequneces.
 This is fairly tied up to the Qvisten pipeline."""
+
+
 from __future__ import print_function
 
 SAVED_NEW = []
@@ -357,7 +360,10 @@ def extract_filesystem_version(imseqs, step='',
 		raise TypeError('imseqs')
 
 	# Make sure that all passed file belong to the same folder
-	parentdirs = [os.path.dirname(imq.files[0].path) for imq in imseqs]
+	try:
+		parentdirs = [os.path.dirname(imq.files[0].path) for imq in imseqs]
+	except AttributeError:
+		parentdirs = [os.path.dirname(imq.files[0]) for imq in imseqs]
 
 	if len(set(parentdirs))>1:
 		raise ValueError('All image sequences must belong to the same folder')
@@ -367,7 +373,10 @@ def extract_filesystem_version(imseqs, step='',
 	if isinstance(imseqs[0], basestring):
 		raise TypeError('Expected list of image sequences; got list of strings')
 
-	name = os.path.basename(os.path.dirname(imseqs[0].files[0].path))
+	try:
+		name = os.path.basename(os.path.dirname(imseqs[0].files[0].path))
+	except AttributeError:
+		name = os.path.basename(os.path.dirname(imseqs[0].files[0]))
 
 	if step in ('light', 'render', 'preview'):
 		if extract_passes:
@@ -515,7 +524,7 @@ def save_versions(projectdir,
 			step = getattr(v, 'step', 'STEP')
 		if step == 'light':
 			step = 'render'
-		qshot.wing()
+
 		if db_version is None:
 			LOG.important('Create new version')
 			# 2015-02-27: only set code,layer,step,project shot etc on NEW versions
@@ -546,7 +555,6 @@ def save_versions(projectdir,
 
 			if commit:
 				Version.session.add(db_version)
-
 		else:
 			LOG.important('Update version %s' % db_version)
 			db_version.__NEW__ = False

@@ -69,7 +69,6 @@ xsheet_root         G:/solan3/footage/q004.0/xsheets
 
 """
 from __future__ import print_function
-from qsix import *
 
 import time, re
 from socket import gethostname
@@ -87,14 +86,16 @@ ROOT = 'N:/kardemommeby/feature'
 
 
 
+
 def _get_db_audio(paths, shot, replacement_string):
+	from  . import _GRINI_MOVIES
 	dgn_parent = ROOT+'editorial/sequences/'
 	#AUDIO_SEQ  = dgn_parent+"{0}/audio/q006.0_animatic1_v003_%s.wav".format(shot.seqname)
 	AUDIO_SEQ  = shot['sequence']['audio']
 	if not AUDIO_SEQ:
 		return ('','')
 	AUDIO_SEQ = AUDIO_SEQ.replace('VoMuFx', '%s').replace('VoMu', '%s').replace('Vo', '%s')
-	if shot['projectname'] in ('solan','solan2','hakkebakke'):
+	if shot['projectname'] in _GRINI_MOVIES:
 		AUDIO_SHOT = dgn_parent+"{0}/audio/shots/%s_v%03d_%s.wav".format(shot.seqname)
 	else:
 		AUDIO_SHOT = "{audio_output_dir}/%s_v%03d_%s.wav".format(**paths)
@@ -154,7 +155,7 @@ class _TakePathCache(object):
 		self._cached_shots[projectname][shotname] = data
 
 CACHE = _TakePathCache()
-
+TAKES_IN_SHOTDIR = True
 def get_paths(projectname = '',
               seqname = '',
               shotname = '',
@@ -194,7 +195,7 @@ def get_paths(projectname = '',
 	args = odict()
 	args['_args'] = 'get_audio=%s, shot=%s' % (get_audio, shot)
 	args['_cache_accessed'] = 0
-	for k, v in viewitems(locals().copy()):
+	for k, v in locals().copy().items():
 		if k not in ('args','swallow','hostname'):
 			args[k] = v
 

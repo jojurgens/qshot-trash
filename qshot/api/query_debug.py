@@ -1,5 +1,4 @@
 from __future__ import print_function
-from qsix import *
 import os
 import pprint
 import qshot
@@ -26,7 +25,7 @@ def check_initial_args(entity_type = '',
 	Trying to figure out what arguments are actually still in use - and where,
 	so just raise an exception if `query_name` is unknown.
 	"""
-	for k, v in viewitems(locals().copy()):
+	for k, v in locals().copy().items():
 		if v in (qshot._NO_VALUE, -1):
 			raise QueryRefactorError('qshot._NO_VALUE')
 
@@ -81,7 +80,7 @@ def check_initial_args_OLD(entity_type = '',
 	Trying to figure out what arguments are actually still in use - and where,
 	so just raise an exception if `query_name` is unknown.
 	"""
-	for k, v in viewitems(locals().copy()):
+	for k, v in locals().copy().items():
 		if v in (qshot._NO_VALUE, -1):
 			raise RuntimeError('qshot._NO_VALUE')
 
@@ -154,7 +153,8 @@ def debug_query_arguments_stupidity(kwargs, secret_argument, query_name,
 		if not any([query_name.startswith(x) for x in ('q::task.sidebar.BuildBoxQuery',)])\
 		and query_name not in ('q::task.sidebar.BuildBoxQuery',
 		                       'q::tripletex',
-		                       'q::reader.add_master_version_to_shot',
+		                       'q::fetchCustomColumns',
+		                       'q::reader.add_latest_version_to_shot',
 		                       'q::reader2.load_takes>versions',
 		                       'q::reader2.load_takes>versions',
 		                       'q::ShotVersionDateBox',
@@ -182,7 +182,7 @@ def validate_project_argument(project, entity_type, query_name, CLS):
        and entity_type not in ('Project','Note','Task',qshot.constants.GALLERY) \
        and 'project_id' in CLS.columns() \
 	   and not any([query_name.startswith(x) for x in ('q::GridLoader._loadProgressively',)])\
-       and query_name not in ('q::add_master_version_to_shot',
+       and query_name not in ('q::reader.add_latest_version_to_shot',
                               'q::fetch_many_to_many',
                               'q::fetch_children',
                               'q::_fetch_one_to_many',

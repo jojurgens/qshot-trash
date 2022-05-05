@@ -1,10 +1,7 @@
-from __future__ import print_function
-from __future__ import absolute_import
-import qsix
+from __future__ import print_function, absolute_import
 
 __all__ = ['catch_errors', 'swallow', 'RAISE_HELL', 'deprecation_warning',
-           'report_exception', 'report_message', 'get_page_module', 'compatibility',
-           'extract_thumbnail']
+           'report_exception', 'report_message', 'compatibility', 'extract_thumbnail']
 import os, sys
 import warnings
 import traceback
@@ -21,7 +18,10 @@ _DIE_DONT_SWALLOW  = qshot.USERNAME  in ('jo', 'jo.jurgens')
 _DIE_ON_RAISE_HELL = qshot.USERNAME  in ('jo', 'jo.jurgens') and not os.getenv('RUNNING_UNITTEST')
 
 class Environment(object):
-	_original_env = os.environ.data.copy()
+	if sys.version_info.major==3:
+		_original_env = os.environ._data.copy()
+	else:
+		_original_env = os.environ.data.copy()
 	_original_syspath = sys.path[:]
 
 	@classmethod
@@ -32,7 +32,7 @@ class Environment(object):
 		# Look for studio arguments in sys.argvs
 		studio_path, kwargs = cls._parse_sys_argv(kwargs)
 
-		if projectname=='knutsen2':
+		if projectname=='knutsen2': # qvisten hack
 			sys.path.insert(0, r'S:\pipeline\qscripts\studio\studio-2.4')
 			import studio
 			if '2.4' not in str(studio):
@@ -79,7 +79,7 @@ class Environment(object):
 					#print('%s = %s' % (flag.replace('-', ''), value))
 					studio_args[flag.replace('-', '')] = value
 
-			for k, v in qsix.viewitems(studio_args):
+			for k, v in studio_args.items():
 				if k not in kwargs:
 					kwargs[k] = v
 		return studio_path, kwargs
@@ -204,17 +204,6 @@ def report_exception(exc_info=None, extra_data=None,
 		qdebug.Reporter('qshot').report_exception(**args)
 
 
-def _print_error(prefix, exc_info=None):
-	if exc_info is None:
-		exc_info = sys.exc_info()
-	trace_text = qdebug.simple_traceback(exc_info[2])
-	print('{sep}\nError caught by `{prefix}`:\nTraceback: {trace}\n{err}\n{sep}'
-	      .format(sep = ('# ' + '-'*100),
-	              err = exc_info[1],
-	              prefix = prefix,
-	              trace = ('# %s' % '\n# '.join(trace_text))))
-
-
 def catch_errors(func):
 	""" ::
 
@@ -259,6 +248,8 @@ def RAISE_HELL(message, force=False, exception_class=None, echo=False):
 	Raise an exception when running in dev mode (from qshot-dev folder).
 	Otherwise, just keep on truckin'. This is mainly to catch none-critical
 	errors, for example Qshot 2 trash that should be be removed."""
+	if os.getenv('RUNNING_UNITTEST'):
+		return
 	if _DIE_ON_RAISE_HELL or force:
 		if exception_class is None:
 			from .exceptions import DebugError as exception_class
@@ -279,65 +270,6 @@ def deprecation_warning(message, force=False, echo=False):
 		raise DeprecationWarning(message)
 	else:
 		print('DEPRECATION WARNING: %s' % message)
-
-_MODULES = {}
-def get_page_module(page_type, projectname, what, default=None): #, modules=None):
-	import qshot
-	import os, imp
-	# PageGrid and EntityPage_Gui+_This seems to be classes. Confusing Renaming argument to entity_grid and deprecating this
-##	if modules:
-
-##	if modules and what in modules:
-##		return modules[what]
-
-	page_type, what = page_type.lower(), what.lower()
-
-	if page_type=='mytasks':
-		page_type = 'task'
-	elif page_type=='playitem':
-		# Some tricky hacking here - the PlayList and CutList pages display
-		# Play/CutLists in sidebar, but the grid contents are Play/CutItems.
-		# All very silly, I\m afraid
-		page_type = 'playlist'
-	elif page_type=='cutitem':
-		page_type = 'cutlist'
-	#elif page_type in ('editorial', 'playitem'):
-	#	page_type = 'playlist' # PlayList/PlayItem hack #93810
-
-	# Look in qshot/projects/gui for an override module.
-	# This is only on a page by page basis at this point; for example, we can
-	# have a file named asset_entitytab in order to override the EntityTabs on
-	# the asset page; but we can't override the EntityTabs for every page in the
-	# current project
-	project_override_dir = (qshot.ROOT + '/projects/%s/gui' % projectname)
-	module_name = '%s_%s' % (page_type, what)
-	if Path(project_override_dir, module_name+'.py').exists():
-		key = '%s-%s' % (projectname, module_name)
-		if key in _MODULES:
-			return _MODULES[key]
-		module = imp.load_module(module_name,
-		                         *imp.find_module(module_name, [project_override_dir]))
-		_MODULES['%s-%s' % (projectname, module_name)] = module
-		return module
-	module = None
-	shitdir = qshot.ROOT + '/entities/{page_type}/page'.format(**locals()).lower()
-	module_path = '%s/%s_%s.py' % (shitdir, page_type, what)
-
-	# @import_error_wtf
-	# Module name must use '/' instead of '.' - otherwise we get some strange
-	# errors when importing the same modules with standard Python `import`
-	module_name = shitdir.split('qshot')[-1]
-	module_name = 'qshot%s/%s_%s' % (module_name, page_type, what)
-
-	if module_name in _MODULES:
-		module = _MODULES[module_name]
-	elif os.path.exists(module_path):
-		module = imp.load_module(module_name,
-		                         *imp.find_module(page_type+'_'+what, [shitdir]))
-		_MODULES[module_name] = module
-	if not module:
-		return default
-	return module
 
 STORAGE = 'S:/pipeline/qshot_storage2'
 
@@ -410,22 +342,23 @@ def _entity_hash(entities, update_entity=True, include_projectname=True,
 
 	hashes = []
 	for entity in entities:
-		entity_type = entity['entity_type']
-		data = entity if isinstance(entity, dict) else entity.__dict__
-		if '_HASH' in data and not extra_columns:
-			hashes.append(entity['_HASH'])
+		if hasattr(entity, '_sa_instance_state'): # sqlalchemy
+			data = entity.__dict__
+			entity_type = entity.__tablename__
 		else:
-			if hasattr(entity, '__tablename__'):
-				etype = getattr(entity, '__tablename__')
-				#name = getattr(entity, 'name')
+			if isinstance(entity, dict):
+				data = entity
 			else:
-				etype = entity[c.ENTITY_TYPE]
-				#name = entity.get('name')
+				data = entity.__dict__
+			entity_type = data['entity_type']
 
-			ent_id = entity['id']
+		if '_HASH' in data:
+			hashes.append(data['_HASH'])
+		else:
+			ent_id = entity['id'] # wtf - data['id'] fails
 			hush = {
-			    c.HASH_TYPE: etype,
-			    'code': entity['code'],
+			    c.HASH_TYPE: entity_type,
+			    'code': data['code'],
 			    'id': None if ent_id is None else int(ent_id)
 			}
 			if 'name' in data and include_name and entity_type!='Slate':
@@ -446,7 +379,7 @@ def _entity_hash(entities, update_entity=True, include_projectname=True,
 
 			if extra_columns:
 				for k in extra_columns:
-					hush[k] = entity[k]
+					hush[k] = data[k]
 			hashes.append(hush)
 
 	if minimal:

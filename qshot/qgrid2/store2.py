@@ -29,8 +29,8 @@ else:
 _SKIP_QSHOT_CRAP = True
 
 class RowStore(object):
-	_log = loggers.getLogger(__name__+'.RowStore')
-	_log.setLevel(LOGLEVELS['store'])
+	_log = loggers.getLogger('qshot.qgrid.store.RowStore')
+	_log.setLevel(LOGLEVELS['qshot.qgrid.store'])
 
 	def __init__(self, items, displayData, columns, savedSettings):
 		"""
@@ -184,10 +184,10 @@ class NoGroupingStore(RowStore):
 
 
 class GroupingStore(object):
-	_log = loggers.getLogger(__name__+'.GroupingStore')
-	_logTime = loggers.getLogger(__name__+'.GroupingStore-time')
-	_log.setLevel(LOGLEVELS['store'])
-	_logTime.setLevel(LOGLEVELS['store'])
+	_log = loggers.getLogger('qshot.qgrid.store.GroupingStore')
+	_logTime = loggers.getLogger('qshot.qgrid.store.GroupingStore-time')
+	_log.setLevel(LOGLEVELS['qshot.qgrid.store'])
+	_logTime.setLevel(LOGLEVELS['qshot.qgrid.store'])
 
 	def __init__(self, displayData, rootItem, modelGroupBy2, columns, savedSettings, lazy=False):
 		"""
@@ -198,7 +198,7 @@ class GroupingStore(object):
 		"""
 		msg = ('Init GroupingStore (%i rows)'
 		       % len(displayData) if displayData is not None else None)
-		self._log.info(msg)
+		self._log.debug(msg)
 
 		self.DATA = displayData
 		self.rootItem = rootItem
@@ -278,14 +278,14 @@ class GroupingStore(object):
 					item._store._rowStoreSort(parent, numcol, direction, is_summary_column)
 
 	def setupGrouping(self, caller='GroupingStore'):
-		self._log.info('')
+		self._log.debug('')
 		tm_total = time.time()
 		parents = [self.rootItem]
 		tm = time.time()
 		# flatGroupList contains all groups, including subgroups inside groups,
 		# in a single, flat hierarchy
 		self.flatGroupList = _FlatGroupList(self.mainStore.items, self.modelGroupBy2, self.COLUMNS)
-		self._logTime.info('setupGrouping > setupGrouping {0:.2f} sec'.format(time.time()-tm))
+		self._logTime.debug('setupGrouping > setupGrouping {0:.2f} sec'.format(time.time()-tm))
 
 		topGroups = [g for g in self.flatGroupList.groups.values()
 					 if g['groupLevel']==0]
@@ -348,8 +348,8 @@ class GroupingStore(object):
 				_TIMING['GroupingStore 1x _createGroupItem total'][0] += 1
 				_TIMING['GroupingStore 1x _createGroupItem total'][1] += time.time()-tmg
 
-		self._logTime.info('setupGrouping > _createGroupItem: {0:.2f} sec'.format(time.time()-tm))
-		self._logTime.info('setupGrouping total: {0:.2f} sec'.format(time.time()-tm_total))
+		self._logTime.debug('setupGrouping > _createGroupItem: {0:.2f} sec'.format(time.time()-tm))
+		self._logTime.debug('setupGrouping total: {0:.2f} sec'.format(time.time()-tm_total))
 		if _TIMING:
 			_TIMING['GroupingStore 1z setupGrouping total'] = time.time()-tm_total
 
@@ -364,7 +364,7 @@ class GroupingStore(object):
 			for subGroup in groupDefinition['children'].values():
 				children.append(self._createGroupItem(subGroup, None, 'anal'))
 		else:
-			children = groupDefinition['children'].values()
+			children = list(groupDefinition['children'].values())
 
 		if _TIMING:
 			tm = time.time()
@@ -419,7 +419,7 @@ class GroupingStore(object):
 ##				                                                   parentItem=groupItem,
 ##				                                                   caller='_createGroupItem recurse >')
 ##
-##				childStore = RowStore(groupDefinition['children'].values(), None,
+##				childStore = RowStore(list(groupDefinition['children'].values()), None,
 ##				                     self.COLUMNS, self.savedSettings)
 ##				self.flatGroupList.rowStores.append(childStore)
 ##				childGroup.setStore(childStore)
@@ -427,7 +427,7 @@ class GroupingStore(object):
 ####		else:
 ##			# 2016-08-27 - old sorting here, totally broken so deprecated
 ####			##-			print id(groupItem), [c.get('task:comp').value['status'] for c in groupDefinition['children'].values()]
-####			children = groupDefinition['children'].values()
+####			children = list(groupDefinition['children'].values())
 ####			try:
 ####				children_sorted = sorted(children, key = lambda c: c.getSortValue('code'))
 ####			except:
@@ -436,7 +436,7 @@ class GroupingStore(object):
 ####
 ####			#children_sorted = [children[0].getSortValue('code'])
 ####			for c in children_sorted: # sort here?
-####				groupItem.appendChild(c)# = groupDefinition['children'].values()
+####				groupItem.appendChild(c)# = list(groupDefinition['children'].values())
 	def _doCreateGroupItem(self, groupDefinition, childItems):
 		if LOGLEVELS['store._doCreateGroupItem']: # multi level grouping only?
 			self._log.nag('')
@@ -552,8 +552,8 @@ class GroupDefinition(sdict):
 
 class _FlatGroupList(object):
 	"""Contains all groups, including subgroups inside groups, in a single, flat hierarchy"""
-	_log = loggers.getLogger(__name__+'._FlatGroupList')
-	_log.setLevel(LOGLEVELS['store'])
+	_log = loggers.getLogger('qshot.qgrid.store._FlatGroupList')
+	_log.setLevel(LOGLEVELS['qshot.qgrid.store'])
 
 	def __init__(self, items, modelGroupBy2, columns):
 		self._log.debug('')

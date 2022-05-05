@@ -47,6 +47,7 @@ def afterTagsChanged(view, value):
 
 class ColumnConfig(qgrid_columns.ColumnConfig2):
 	_insert_tasks_after_column = 'shotcount'
+	_insertCustomColumnsAfter = 'tagstr'
 
 	def _stuffChanged(self, what, view, value):
 		_refreshSidebar_and_invalidateCache(what, self.project['id'], view, value)
@@ -54,7 +55,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 	def getColumnsData(self):
 		projectname, gridConfig = self.project['code'], self.gridConfig
 		SM = projectname in ('hakkebakke','solan3','kardemommeby')
-		SEQ_SHOT_STR = 'Seq' if projectname in ('elias','knutsen') else 'Shot'
 
 		PROPTS = self.gridConfig.get('ShotAssetPropertyPanel')
 

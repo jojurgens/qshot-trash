@@ -1,4 +1,5 @@
 from __future__ import print_function
+
 __all__ = ['Entity','EntityList']
 
 import time, sys
@@ -166,7 +167,7 @@ class _basebase(object):
 			this_by_id = dict((s.id,s) for s in self)
 		else:
 			this_by_id = {self.id: self}
-		this_ids = this_by_id.keys()
+		this_ids = list(this_by_id.keys())
 
 		if not this_ids:
 			import qshot.api as api
@@ -435,10 +436,11 @@ class Entity(_basebase):
 		       and self.id == other.id
 
 	def keys(self):
+		"""Dict-like method (Python 2 style). Returns list of keys"""
 		return self._KoLuMnS
 
 	def items(self):
-		"""Dict-like method. Yields key and value"""
+		"""Dict-like method (Python 2 style). Yields pairs of keys and values"""
 		for k,v in self:
 			yield (k, v)
 
@@ -483,6 +485,7 @@ class Entity(_basebase):
 
 	def get(self, key, default=_qshot.NULL):
 		# todo: move most of this up to __getattr__
+		# fixme: Should default be None, since that is how dict.get works?
 		if key == 'tasks' and 'tasks' not in self.__dict__:# and hasattr(self, 'tasks') and callable(self.tasks):
 			key = '_tasks'
 		if key=='ID':
@@ -592,7 +595,7 @@ class Entity(_basebase):
 		if not self._UPDATES:
 			warnings.warn('No changes to save')
 			return {}
-		result = _db.batch_update2(self._UPDATES.values(),
+		result = _db.batch_update2(list(self._UPDATES.values()),
 		                           events = events,
 		                           callback = callback,
 		                           commit_for_real = commit_for_real,
@@ -970,7 +973,7 @@ class EntityList(_List_BaseClass, _basebase):
 ##				else:
 ##					_qshot._QGRID_ENTITY # breakpoint
 ##				else:
-##					x['_KoLuMnS'] = x.keys()
+##					x['_KoLuMnS'] = x.k eys()
 		self._timing['init entities'] = round(time.time()-tm, 3)
 
 		tm = time.time()
@@ -1001,10 +1004,9 @@ class EntityList(_List_BaseClass, _basebase):
 		return self
 
 	def fetch_custom_columns(self):
-		if (self.entity_type in m._HAS_CUSTOM_COLUMNS
-		    and len(self)):
-			import qshot.api.properties
-			qshot.api.properties.fetch(self)
+		if len(self) and self.entity_type in m._HAS_CUSTOM_COLUMNS:
+			import qshot.api.custom_columns
+			qshot.api.custom_columns.fetch_custom_columns(self)
 
 	def expire(self):
 		"""Remove references to the ``QuerySet``, ``ConnectionWrapper``, close any

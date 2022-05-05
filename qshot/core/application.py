@@ -1,11 +1,10 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function
 from __future__ import absolute_import
-import qsix
-from qsix import *
+
 __all__ = ['Api', 'AppRegistry', 'Application', 'Cache', 'Commands', 'Gui',
-           'connect_app2018', 'connect_to_app2', 'connect_to_app2020',
-           'get_app_from_parent', 'restart_app']
+           'connect_app2018', 'connect_to_app2', 'connect_app',
+           'get_app_from_parent', 'get_app', 'restart_app']
 
 import os, sys
 import inspect
@@ -13,12 +12,13 @@ import warnings
 import imp
 
 import _qshot_bootstrap
+from qshot.lib import qdebug
+from qshot import loggers
 from .support import DebugHelpers
 from . import exceptions as exc
 from . import preferences as prefs
 from .preferences import CONSTANTS as prefconst
 from .gui import Gui
-from qshot.lib import qdebug
 
 class AppRegistry(object):
 	def __init__(self, app):
@@ -49,9 +49,8 @@ class AppRegistry(object):
 		self.styled_widgets = {}
 		self.cache = {}
 
-
 class Application(object):
-	_log = lambda x: x
+	_log = loggers.getLogger(__name__+'.Application')
 	_classes = {
 	    'api': 'Api',
 	    'registry': AppRegistry,
@@ -78,6 +77,7 @@ class Application(object):
 		assert isinstance(self.id_2018, (list, tuple)) and len(self.id_2018)==2
 		self.app_id = id_2018
 		self.__id__ = id_2018
+		self._log.info('Init %s' % self)
 
 		# ---------------------------------------------------------------------
 		self.debug = _init_class('debug', self)
@@ -175,7 +175,7 @@ class Application(object):
 
 	def set_context(self, entity, project=None, task=None, version=None,
 	                step='', path='', **swallow):
-		#self._log.debug('set_context %s' % entity)
+		self._log.debug('set_context %s' % entity)
 		from qshot.context import Context
 		if isinstance(entity, Context):
 			self.context = entity
@@ -192,7 +192,7 @@ class Application(object):
 		Returns a context for the given entity - and task and version when passed.
 		The context is *not* set as the app-wide context.
 		Use ``Application.set_context()`` for that."""
-		if isinstance(entity, (basestring, int, Long)):
+		if isinstance(entity, (basestring, int, long)):
 			raise TypeError('Not enough information to resolve entity')
 		elif isinstance(entity, (list, tuple, set)):
 			raise TypeError('Need a single entity as argument')
@@ -212,10 +212,11 @@ class Application(object):
 		return context
 
 	def clear_context(self):
-		#self._log.debug('')
+		self._log.debug('')
 		self.context = None
 
 	def context_from_path(self, path, caller='', errors='strict', set_context=False):
+		self._log.debug(path)
 		# maybe all this context stuff belongs in qshot.__init__
 		import qshot.context
 		ctx = qshot.context.context_from_path(path, caller=caller, errors=errors)
@@ -224,6 +225,7 @@ class Application(object):
 		return ctx
 
 	def entity_from_path(self, path, errors='strict', caller='', set_context=False):
+		self._log.debug(path)
 		import qshot.context
 		ctx = qshot.context.context_from_path(path, caller=caller, errors=errors)
 		if set_context:
@@ -254,7 +256,7 @@ class Application(object):
 			from qshot.api import Entity, cache
 			if isinstance(project, (Entity, cache.CachedEntity)):
 				self.project = project
-			elif isinstance(project, (dict, basestring, int, Long)):
+			elif isinstance(project, (dict, basestring, int, long)):
 				##import qshot.api.cache as api_cache
 				##projectcache = api_cache.ProjectCache()
 				##if not isinstance(project, (basestring, int, long)):
@@ -282,6 +284,7 @@ class Application(object):
 			self.gui._show_messagebox(**args)
 
 	def execute_command(self, operation, args=None):
+		self._log.debug(operation)
 		from qshot import constants as c
 		try:
 			import qload.constants as qload_const
@@ -297,6 +300,7 @@ class Application(object):
 				ERRLOG_error = err
 
 		if operation=='subTabs_lazyWidgetBuilt':
+			# Qload uses this - not sure if we need it
 			return
 
 		func = None
@@ -350,14 +354,14 @@ class Application(object):
 			try:
 				func(*args, **kwargs)
 			except UserWarning as err:
-				self.gui.show_warning(Str(err))
+				self.gui.show_warning(str(err))
 			except Exception as err:
 				err_name = err.__class__.__name__
 				if 'IntegratorFileMissingError' in err_name\
 				   or 'IntegratorFolderMissingError' in err_name:
-					self.gui.show_warning(Str(err))
+					self.gui.show_warning(str(err))
 				else:
-					self.gui.show_error(Str(err), err_name)
+					self.gui.show_error(str(err), err_name)
 					self.raise_exception(err)
 
 	def _execute_qload_command(self, operation, args):
@@ -504,6 +508,7 @@ Application._gui_class = Gui
 
 
 class Api(object):
+	_log = loggers.getLogger(__name__+'.Api')
 	data_source = 'api'
 	def __init__(self, app):
 		self.app = app # app ok
@@ -525,12 +530,12 @@ class Api(object):
 
 	def select(self, table, columns, where, group_by='', order_by='code'):
 		"""Execute an Sql query - table, columns, where, group_by, order_by"""
-		qshot
 		import qshot; qshot.RAISE_HELL('app.api.find')
 		return self._db.select(table, columns, where,
 		                            group_by, order_by, _secret_arg='3jkedjeie')
 
 	def set_column_value(self, entity_type, ids, column, value, return_type):
+		self._log.debug('app set %s.%s value' % (entity_type, column))
 		args = locals().copy(); del args['self'], args['return_type']
 		if not self._db:
 			from qshot import api
@@ -554,6 +559,7 @@ class Api(object):
 		return self._api.find_one(*args, **kwargs)
 
 	def set_task_value(self, link_type, link_id, step, **kwargs):
+		self._log.debug('Set value on task')
 		from qshot.sql.model import Task
 		link_column = getattr(Task, link_type.lower()+'_id')
 		tasks = Task.find(link_column==link_id, Task.step==step)
@@ -564,7 +570,7 @@ class Api(object):
 			return [task]
 		else:
 			for t in tasks:
-				for k,v in viewitems(kwargs):
+				for k,v in kwargs.items():
 					print('set_task_value', t,k,v)
 					setattr(t, k, v)
 			tasks[0].commit()
@@ -640,7 +646,7 @@ def __helpers(): pass
 ##		print 'Found %i class instances' % len(objects)
 ##		ob1000 = objects[:1000]
 
-def get_app_from_parent(widget):
+def get_app_from_parent(widget, require_app=True):
 	i = 0
 	while 1:
 		for damn_mess in ('app','APP','appx','app2018','app18'):
@@ -657,7 +663,11 @@ def get_app_from_parent(widget):
 			return None
 		i += 1
 		if i==100:
-			raise RuntimeError('Failed to get app from parent')
+			if not require_app:
+				return None
+			raise RuntimeError('Could not get app from parent')
+get_app = get_app_from_parent
+
 
 def connect_to_app2(widget, app=None, name='', persistent=True):
 	#if not app:
@@ -667,7 +677,7 @@ def connect_to_app2(widget, app=None, name='', persistent=True):
 
 	# this doesnt work properly with restarting:
 	if not isinstance(app, Application) \
-	   and not any([x in str(app) for x in ('PublishApp','QcutApp','QshotApp')]):
+	   and not any([x in str(app) for x in ('PublishApp', 'QcutApp', 'QshotApp', 'QloadApp')]):
 		raise TypeError('app')
 
 	if not name:
@@ -712,6 +722,24 @@ def connect_app2018(thing, app=None, name='', signals=None,
 		##			warnings.warn("You ain't got mail") # disappeared in a refactor
 		##		return
 		raise NotImplementedError('app signals')
+	return app
+
+
+def connect_app(thing, app=None, name='', require_app=True):
+	app = app or get_app_from_parent(thing, require_app=require_app)
+	# Should we enforce objectName on everything? Stupid maybe...
+	if not name:
+		if hasattr(thing, 'objectName'):
+			if callable(thing.objectName):
+				name = thing.objectName()
+			else:
+				name = thing.objectName
+		else:
+			name = thing.__class__.__name__
+	if not name:
+		raise AttributeError('Could not determine name')
+
+	app.register_widget(name or thing.objectName(), thing)
 	return app
 
 def restart_app(current):

@@ -86,14 +86,22 @@ class BasicDict(object):
 	def __len__(self):
 		return len(self.keys())
 
+
 	def keys(self):
 		return sorted([x for x in self.__dict__.keys()])
+	#def viewkeys(self):
+	#	return sorted([x for x in self.__dict__.keys()])
 
 	def values(self):
 		return [self.__dict__[k] for k in self.keys()]
+	#def viewvalues(self):
+	#	return [self.__dict__[k] for k in self.keys()]
 
 	def items(self):
-		return [(k,self.__dict__[k]) for k in self.keys()]
+		return [(k, self.__dict__[k]) for k in self.keys()]
+	#def viewitems(self):
+	#	return [(k, self.__dict__[k]) for k in self.keys()]
+
 
 	def clear(self):
 		for key in self.keys():
@@ -307,7 +315,7 @@ class DictMixin(DictMixin_python_orig):
 		return cmp(self.__dict__, other)
 
 	def keys(self):
-		return self.__dict__.keys()
+		return [k for k in self.__dict__]
 
 	def copy(self):
 		return self.__class__(**self.__dict__.copy())
@@ -444,12 +452,13 @@ class sdict(DictMixin):
 		# TODO: Do we really want case insensitive by default?
 		keys = sorted(self.__dict__.keys())
 
-		if lowercase and not all([isinstance(k, (int,long,float)) for k in self.__dict__.keys()]):
+		if lowercase and not all([isinstance(k, (int, long, float))
+								  for k in self.__dict__.keys()]):
 			# Hmmm... I think class is supposed to fail if all the keys are int or long,
 			# but we do get dicts where t
 			value_list = [(k.lower(),k) for k in sorted(self.__dict__.keys())]
 			return [k[1] for k in sorted(value_list)]
-		return sorted(self.__dict__.keys())
+		return sorted(viewkeys(self.__dict__))
 
 	def values(self):
 		return [self.__dict__[k] for k in self.keys()]
@@ -531,6 +540,8 @@ class odict(sdict):
 
 	def keys(self):
 		return self._keys
+	def viewkeys(self):
+		return self._keys
 
 	def pop(self, key, default=_MARKER):
 		if default is _MARKER:
@@ -564,7 +575,7 @@ class odict(sdict):
 				self._keys.append(key)
 
 	def values(self):
-		return map(self.get, self._keys)
+		return list(map(self.get, self._keys)) # py2 style
 
 	def pprint(self):
 		from pprint import pformat

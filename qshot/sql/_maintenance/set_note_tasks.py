@@ -1,3 +1,4 @@
+from __future__ import print_function
 import warnings
 import qshot
 from qshot import api
@@ -65,7 +66,7 @@ def __link_tasks_to_note(note, tasks, append=False):
 
 	all_tasks = tasks
 	if append:
-		print 'NOT TESTED e30ejd'
+		print('NOT TESTED e30ejd')
 		tasks = tasks[:]
 		#all_tasks.extend(note.tasks)
 		all_tasks.extend([t for t in note.tasks if t not in tasks])
@@ -84,7 +85,7 @@ def __link_tasks_to_note(note, tasks, append=False):
 		raise Exception('no matching tasks')
 
 	if append:
-		print 'NOT TESTED e30ejd'
+		print('NOT TESTED e30ejd')
 		note.tasks.extend([t for t in tasks if t not in note.tasks]) # new ones first or last?
 	else:
 		note.tasks = tasks

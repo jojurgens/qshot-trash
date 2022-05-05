@@ -23,15 +23,9 @@ else:
 	import qshot.qt.window as qtwin
 	from qshot import loggers
 
-try:
-	from . import error_handling
-	from . import format_traceback
-	from . import helpers
-except ValueError:
-	sys.path.insert(0, '../')
-	from qdebug import error_handling, format_traceback, helpers, refresh
-	sys.path.pop(0)
-
+from . import error_handling
+from . import format_traceback
+from . import helpers
 
 def build_debug_button(what, parent, parentLayout):
 	"""
@@ -156,18 +150,19 @@ def showTracebackDialog2(parent, exception, raise_exception=True):
 	"""
 	# todo: Show a slightly more friendly gui, with traceback text hidden by default.
 	#from .format_traceback import format_traceback
-	exception_message = unicode(exception)
-	message = unicode('%s: %s' % (exception.__class__.__name__, exception_message))
+	message = unicode('%s: %s' % (exception.__class__.__name__,
+	                              exception.message))
 
 	text = format_traceback(exception)
 	dlg = TracebackDialog(parent)#, showDialog=False)
 	dlg.resize(700, 350)
 
-	dlg.update(exception.__class__.__name__, exception_message, '\n'.join(text))
+	dlg.update(exception.__class__.__name__, exception.message, '\n'.join(text))
 	dlg.show()
 
 	if raise_exception:
 		error_handling.raise_exception(exception)
+	return dlg
 
 
 class TracebackDialog(QtGui.QDialog):

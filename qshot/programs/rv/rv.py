@@ -2,7 +2,7 @@ from __future__ import print_function
 __all__ = ['PlayList', 'Rv', 'kill']
 
 
-import sys, os, logging
+import os, sys
 from random import randint
 
 import qshot
@@ -11,11 +11,11 @@ import qshot.scratch
 import qshot.config as CONFIG
 import qshot.config.environment as qenv
 from qshot import loggers
-from qshot.lib.qpath import Path
+from qshot import Path
 from qshot.lib.dicts import sdict
 from qshot.programs.rv import _AudioPath
 
-LOG = logging.getLogger(__name__)
+LOG = loggers.getLogger(__name__)
 
 import qshot.programs.rv.qshot_playlist as qshot_playlist
 

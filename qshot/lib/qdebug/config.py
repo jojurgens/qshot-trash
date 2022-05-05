@@ -11,11 +11,11 @@ ROLLBAR_TOKENS = {
 	'deadline': 'b3edf02f067f44d09fdeeae20040d9b5'
 }
 RAISE_CAUGHT_EXCEPTIONS  = False
-REPORT_CAUGHT_EXCEPTIONS = True
+REPORT_CAUGHT_EXCEPTIONS = False
 PRINT_CAUGHT_EXCEPTIONS  = True
 
-DIE_ON_RAISE_HELL = False
-REPORT_RAISED_HELL = True
+DIE_ON_RAISE_HELL = 'dev' in __file__.lower()
+REPORT_RAISED_HELL = False
 
 # Set the default RollBar project
 if os.getenv('ROLLBAR_PROJECT'):

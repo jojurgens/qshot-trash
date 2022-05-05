@@ -13,7 +13,7 @@ from qshot.qt import QtGui, QtCore, Qt
 tm = time.time()
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
-from qshot.lib.qpath import Path
+from qshot import Path
 import qshot.qt.spyder.lib.qthelpers as spy
 import qshot.qt.spyder.explorer as spyder_explorer
 import qshot.qt.spyder.icon_manager as ima
@@ -26,6 +26,7 @@ import qshot.gui.explorer as ex
 from qshot.gui.explorer import _x
 import qshot.gui.explorer.explorer_widget_scratch as scratch
 import qshot.gui.explorer.fileinfo_widget as fileinfo_widget
+import qshot.sm
 
 from qshot import loggers
 _log = loggers.getLogger(ex._LOGNAME+'.command')
@@ -588,7 +589,7 @@ class ToolBar(QtGui.QToolBar):
 			names_codes = (('Sequence','seqdir'),('Shot','shotdir'),
 						   ('Comp','compdir'),('Comp Output','output_comp'),
 						   ('Plate','plate'), ('grShots','grShots'))
-		elif projectname in ('solan2','solan3','hakkebakke'):
+		elif projectname in qshot.sm._GRINI_MOVIES:
 			names_codes = (('Sequence','seq_dir'),
 						   ('Shot','shot_dir'),
 						   ('Takes','scene_dir'),
@@ -618,7 +619,7 @@ class ToolBar(QtGui.QToolBar):
 		projectname = self.SUBTAB_ARGS['projectname']
 
 		names_codes = []
-		if projectname in ('solan2','solan3','hakkebakke'):
+		if projectname in qshot.sm._GRINI_MOVIES:
 			names_codes = (('Sequence','seqdir'),
 						   ('X-Sheets','xsheet'),
 						   ('Editorial','editorial'),
@@ -846,13 +847,6 @@ def copy_path(filenames):
 	clipboard.setText('\n'.join(filenames))
 	_log.debug(unicode(filenames))
 
-
-##def maya_filecommand(action, path, save=True):
-##	_log.debug('%s %s'  %(action, path))
-##	from qshot.programs.maya import MayaConnection
-##	maya = MayaConnection()
-##	maya.send(action, path=path, save=save)
-
 def demo(rootdir):
 	from qshot.qt.window import MainWindow
 
@@ -868,34 +862,6 @@ def demo(rootdir):
 			self.setCentralWidget(ex)
 
 	Demo.launch(dark=True)
-
-##if __name__ == "__main__":
-##	import time
-##	tm = time.time()
-##	from qshot.qt.spyder.lib.qthelpers import qapplication
-##	from qshot.core import Application
-##	print 'import shit:',time.time()-tm
-##	tm = time.time()
-##	qapp = qapplication()
-##
-##	class APP(Application):
-##		__id__ = ('dsd','sd')
-##		__name__ = 'sdsldkslkd'
-##
-##	test = ExplorerWidget(None, APPX=qapp,
-##	                      rootdir=os.path.dirname(os.path.dirname(ex.__file__)),
-##		                  SUBTAB_ARGS={'page_type':'Shot',
-##		                               'app_id': 's;ldkslk',
-##		                               'projectname':'pelle2'})
-##	test.resize(900, 900)
-##	test.show()
-##
-##	from qshot.qt.darkscheme import applyScheme
-##	applyScheme(test)
-##
-##	print 'show shit:',time.time()-tm
-##
-##	qapp.exec_()
 
 if __name__=='__main__':
 	qapp = QtGui.QApplication([])

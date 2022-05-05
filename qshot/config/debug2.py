@@ -54,9 +54,6 @@ show_big_buck_bunny = False
 sidebarBoxes_saveRestoreButtons = False
 """ Save/restore prefs buttons in each Sidebar box"""
 
-# Do extra query using old find notes function, to assert that results are the same
-test_new_note_queries = False
-
 qube_queries = _LOCATION=='oslo'
 
 # 2018-12-17 - Tried to auto-fetch custom columns, but ran into a few
@@ -83,3 +80,8 @@ PRINT_CALLS = {
 
 # 2019
 AUTO_LINK_NOTE_TASKS = 'validator' # duplicate_method, validator, event, False
+
+RENDERJOB_PRIORITY = True
+API_ITER_FIX = True
+API_GETITEM_FIX = False
+MM_PRINT = False

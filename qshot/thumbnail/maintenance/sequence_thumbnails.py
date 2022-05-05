@@ -16,7 +16,7 @@ import datetime
 import qshot.api as api
 ##import qshot.sql.model as m
 import qshot.sql.events
-import qshot.reader_new as read3
+import qshot.gui.readers as rd
 import qshot.thumbnail as thumbnail
 
 def update_thumbnails(projectname, overwrite=True):
@@ -24,7 +24,7 @@ def update_thumbnails(projectname, overwrite=True):
 	qshot.sql.events.NO_EVENTS2 = True
 
 	seqs = api._fnd('Sequence', project=projectname)
-	seqs.fetch_shots()
+	seqs.fetch_shots() # prefetch
 
 	for seq in seqs:
 		if not seq.shots:
@@ -36,10 +36,12 @@ def update_thumbnails(projectname, overwrite=True):
 		previous_sources = seq_thumbnail.get('source_versions')
 
 		seqthumb_sourceshot = Path(seq.thumbnail['thumbnail_path']).name[:13] # @SHOTNAME_FAIL
+		if not seq.shots:
+			continue
 		try:
-			read3.add_master_version_to_shot(seq.shots, 'date',
-			                            caller='maintenance.sequence_thumbnail',
-			                            inject=True, inject_thumbnail=False,)
+			rd.add_latest_version_to_shots(seq.shots, 'date',
+										   caller='maintenance.sequence_thumbnail',
+										   inject=True, inject_thumbnail=False,)
 		except qshot.exc.DebugError as err:
 			warnings.warn(repr(err))
 			continue
@@ -95,15 +97,14 @@ def update_thumbnails(projectname, overwrite=True):
 
 
 def set_default_thumbnail(projectname):
-	import qshot.reader_new as read3
 	seqs = api._fnd('Sequence', project=projectname)
 	seqs.fetch_shots()
 
 	for q in seqs:
 		if not q._thumbnail and q.shots:
-			versions = read3.add_master_version_to_shot(q.shots,
-														map_entity=False,
-														caller='set_default_thumbnail')
+			versions = rd.add_latest_version_to_shots(q.shots,
+													  map_entity=False,
+													  caller='set_default_thumbnail')
 			for v in sorted(versions.values(), key=lambda x: x['code']):
 				if v['_thumbnail']:
 					q.setattr('_thumbnail', v['_thumbnail'])

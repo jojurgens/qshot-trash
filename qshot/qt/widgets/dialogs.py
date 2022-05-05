@@ -213,16 +213,6 @@ def showMessageBox(parent, level, title, message=''):
 ##	else:
 ##		self.app.report_exception()
 
-def showTraceback(parent, exception, raise_exception=False):
-	"""
-	Show a big and scary dialog to the user displaying a complete traceback
-	and the exception text. Then re-raise the actual exception.
-	"""
-	from qshot.lib.qdebug.widgets import showTracebackDialog2
-	showTracebackDialog2(parent, exception, raise_exception=raise_exception)
-
-
-
 if __name__ == "__main__":
 	app = QtGui.QApplication([])
 

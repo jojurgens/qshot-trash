@@ -177,6 +177,7 @@ assets of the same type at the same time.
 		thumbnail = kwargs.pop('thumbnail')
 		code = kwargs.pop('code')
 		codes = [x.strip() for x in code.split(',')]
+		kwargs['project'] = self.project
 
 		existing = m.Asset.find(m.Asset.code.in_(codes), m.Asset.project==self.project)
 		if len(existing)==1: # [x['code'] for x in existing]
@@ -187,8 +188,8 @@ assets of the same type at the same time.
 		elif existing:
 			err1 = ', '.join(["'%s'"%e.code for e in existing[:-1]])
 			self.showError('Duplicate name error',
-			                "Assets named %s and '%s' already exist"\
-			                % (err1, existing[-1].code))
+			               "Assets named %s and '%s' already exist"\
+			               % (err1, existing[-1].code))
 			self._restoreAfterSave()
 			return
 

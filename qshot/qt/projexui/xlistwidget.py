@@ -22,9 +22,9 @@ __email__           = 'team@projexsoftware.com'
 import re
 import weakref
 
-#from projex.text import nativestring
+#from qshot.qt.projexui.projex.text import nativestring
 nativestring = unicode
-##from projexui import resources
+##from qshot.qt.projexui import resources
 from qshot.qt import QtCore, QtGui
 from qshot.qt.projexui.xpainter import XPainter
 

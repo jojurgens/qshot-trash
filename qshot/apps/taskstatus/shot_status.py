@@ -325,7 +325,7 @@ class ShotStatus(object):
 ##
 ##		# I really have NO idea..
 ####		if not STEP_STATUS_CLASSES:.
-####			sum_per_step_status = dict((x[4:],{}) for x in self._make_dict('sum').keys())
+####			sum_per_step_status = dict((x[4:],{}) for x in self._make_dict('sum').k eys())
 
 		for STEP in self.tasks_by_step.values():
 ##			if TOTAL_FRAMES_DEBUG:

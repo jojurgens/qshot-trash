@@ -990,7 +990,7 @@ main</string>
   <customwidget>
    <class>LineEdit</class>
    <extends>QLineEdit</extends>
-   <header>qshot.entities.shot.form_old.shitform_widgets</header>
+   <header>qshot.gui.form.form_widgets</header>
   </customwidget>
   <customwidget>
    <class>SgTagsEditorWidget</class>

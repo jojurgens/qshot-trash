@@ -188,7 +188,8 @@ def _taskMenu_assetCommands(parent=None):
 	Called by Asset contextmenu when right clicking tasks, and by Task context menu.
 	"""
 	def launch_file(parent, entity, step):
-		mayafile = _get_asset_paths(entities[0], step, default_devfile=True).values()[0][2]
+		assetpaths = _get_asset_paths(entities[0], step, default_devfile=True)
+		mayafile = list(assetpaths.values())[0][2]
 		if not mayafile.exists():
 			create_asset_step_files(parent, parent.selected)
 		if mayafile.exists():

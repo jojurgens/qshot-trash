@@ -30,7 +30,6 @@ tasks:
 """
 from __future__ import print_function
 
-
 from qshot.lib.dicts import sdict, odict
 _ = sdict
 from qshot.config.tasks import step_status_config_2017 as conf2017
@@ -57,7 +56,7 @@ STEP_STATUS_CONFIG = _(
     playable_steps = ['animatic', 'animatic1', 'animatic2', 'animatic3', 'animatic2d',
                       'layout','block','anim','anim2d','sim','light','render',CLEAN,
                       'denoise', VFX,'comp','geotrack','plate','mocap',
-                      'shoot', 'clean','slap', 'offline', 'color2d',
+                      'shoot', 'clean','slap', 'offline', 'color2d', 'anim2d',
                       'water','cache_anim','assetsim', 'preview', 'previz', 'cache_previz',
                       'clothsim', 'fursim', 'hairsim', 'prep', 'prodlight', 'colkey'],
 
@@ -105,7 +104,7 @@ STEP_STATUS_CONFIG = _(
             # they're sorted chronologically:
             steps = _(
                 # Absolutely ALL steps on each entity type
-                Asset    = conf2017.STEP2017.keys(),
+                Asset    = list(conf2017.STEP2017.keys()),
 
                 Sequence = ('animatic', 'animatic1', 'animatic2', 'animatic3', 'editorial',
                             'setup', 'solve', 'layout','block','anim','focus',
@@ -116,23 +115,24 @@ STEP_STATUS_CONFIG = _(
                             'animatic',
                             'animatic1', 'animatic2', 'animatic3',
                             'setup', 'solve',
-							'previz', 'cache_previz',
-							'breakdown', 'xsheet','shoot', 'denoise',
+                            'previz', 'cache_previz',
+                            'breakdown', 'xsheet','shoot', 'denoise',
                             'layout',
                             'block',
                             'bgsketch', 'projection',
                             'anim',
                             'anim', 'cache_anim', 'water',
-							 'prep', 'prodlight',
+                            'prep', 'prodlight',
                             #'block2d', 'anim2d', 'clean2d', 'color2d', 'bglayout', 'bgcolor',
                             'colkey', 'focus', 'sim', 'assetsim', 'clothsim', 'hairsim',
-							'vfx', VFX,
+                            'vfx', VFX,
 
                             # light/render/comp
                             'preview', 'light', 'render', CLEAN, 'slap','comp'),
 
                 Cut =      ('shoot', 'anim', 'light','render', CLEAN, 'comp'),
-                Take     = ('anim', 'render', CLEAN)
+                Take     = ('anim', 'render', CLEAN),
+                Element  = ('design', 'production', 'make_nice')
             )
         ),
         # DEFAULT TASKS

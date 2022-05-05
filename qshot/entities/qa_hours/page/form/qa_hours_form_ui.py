@@ -177,7 +177,7 @@ class Ui_Form(object):
 		self.l_code.setText(_translate("Form", "Category", None))
 		self.groupBox_2.setTitle(_translate("Form", "Days", None))
 
-from qshot.entities.shot.form_old.shitform_widgets import LineEdit
+from qshot.gui.form.form_widgets import LineEdit
 
 if __name__ == "__main__":
 	import sys

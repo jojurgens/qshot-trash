@@ -10,7 +10,8 @@ def load_takes(self, projectname, filters, step, load_id):
 		filters['fancyfilters'].append(['status','is_not', 'planned'])
 
 	result_takes = api._fnd('Take', filters, load_id = load_id,
-	                        query_name='q::load_takes', map_entity=False)
+							map_entity=False,
+							query_name='q::load_takes')
 	if not result_takes:
 		self.parent.clear()
 		return
@@ -33,7 +34,8 @@ def load_takes(self, projectname, filters, step, load_id):
 						take['Shot>'+k] = take['shots'][0][k]
 
 	__tm_load_shot = time.time()
-	self.fillGrid(result_takes, emit_selection_changed=False,
+	self.fillGrid(result_takes,
+				  emit_selection_changed=False,
 				  caller='TATATATTATATA.load_takes')
 	__tm_load_shot = time.time()-tm
 

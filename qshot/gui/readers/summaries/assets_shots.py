@@ -9,14 +9,11 @@ if __name__=='__main__':
 	bah = x.assets_shots([9885])
 	sys.exit(1)
 
-
 from qshot import api, constants
 from qshot.sql.helpers import print_query
 from qshot.sql.model import Project, Asset, Sequence, Shot
 
-DEBUG = True
-
-
+DEBUG = False
 
 def resolve_entity_arg(arg):
 	if isinstance(arg, (long, int)):
@@ -179,3 +176,6 @@ def assets_shots(asset_ids, fps=constants.FPS_DEFAULT, callback=None):
 	if callback:
 		callback(result)
 	return result
+
+if __name__=='__main__':
+	assets_shots([10324])

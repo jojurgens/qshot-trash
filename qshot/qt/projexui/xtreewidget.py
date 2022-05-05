@@ -5,42 +5,9 @@ import qshot
 from qshot.qt import QtGui,QtCore,Qt
 
 import inspect
-import __init__
-##IMPORTS = []
-##
-##def _track_imports():
-##  import __builtin__
-##  original_import_builtin = __builtin__.__import__
-##  def newimp(name, *x):
-##    tm = time.time()
-##    caller = inspect.currentframe().f_back
-##    imported = original_import_builtin(name, *x)
-##    IMPORTS.append([time.time()-tm, name, caller.f_globals.get('__name__')])
-##    #print round(time.time()-tm, 3), name, caller.f_globals.get('__name__')
-##    return imported
-##
-##  __builtin__.__import__ = newimp
-##
-##if __name__=='__main__':
-##  _track_imports()
-##
-##  import projex.sorting
-##  import projex.enum
-##  import projex.text
-##
-##  import projexui.resources
-##  import projexui.xexporter
-##  ##from projexui.widgets.xpopupwidget import XPopupWidget
-##  import projexui.xpainter
-##  from projexui.widgets.xtreewidget import *
-##
-##  for import_time, name, caller in sorted(IMPORTS):
-##    print round(import_time, 3), name, caller
-
-
 
 tm = time.time()
-import projexui.widgets.xtreewidget.xtreewidget as xtree
+import qshot.qt.projexui.widgets.xtreewidget.xtreewidget as xtree
 XTreeWidget         = xtree.XTreeWidget
 XTreeWidgetItem     = xtree.XTreeWidgetItem
 XTreeWidgetDelegate = xtree.XTreeWidgetDelegate
@@ -48,11 +15,8 @@ XTreeWidgetDelegate = xtree.XTreeWidgetDelegate
 def assetList(parent, projectname, cached=False):
 
 	widget = xtree.XTreeWidget(parent)
-	#isinstance(widget, XTreeWidget)
-	#widget.se
 	header = QtGui.QTreeWidgetItem(['',"Name"])
 	widget.setHeaderItem(header)
-	#widget.header().hide()
 
 	widget.setColumnWidth(0, 40)
 	widget.setMouseTracking(True)
@@ -63,7 +27,6 @@ def assetList(parent, projectname, cached=False):
 
 
 	loadAssetList(widget, projectname, cached)
-	#root = QtGui.QTreeWidgetItem(widget, ["root"])
 	return widget
 
 def loadAssetList(widget, project, cached=False):

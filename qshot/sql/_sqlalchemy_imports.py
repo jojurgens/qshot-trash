@@ -1,3 +1,10 @@
+try:
+	import sqlalchemy
+except ImportError:
+	# sys.path hacking for Maya and Nuke
+	import _qshot_bootstrap
+	_qshot_bootstrap.bootstrap_sqalchemy()
+
 import sqlalchemy
 from sqlalchemy import not_, or_, and_, or_
 from sqlalchemy import or_ as OR, and_ as AND, not_ as NOT

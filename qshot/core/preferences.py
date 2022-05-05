@@ -1,6 +1,5 @@
 from __future__ import print_function
 from __future__ import absolute_import
-from qsix import *
 
 __all__ = ['Preferences']
 import time
@@ -52,14 +51,14 @@ class Preferences(object):
 		# have been set already, to faciliate code completion and such. This has
 		# the same effect as just defining defaults in a dict, so the saved
 		# settings will always win
-		for k, v in viewitems(self._settings.settings()):
+		for k, v in self._settings.settings().items():
 			self.__dict__[k] = v
 
 		self._stateful_widgets = {}
 
 		if preference_defaults: # Set any defaults that have no saved value
 			preference_defaults = deepcopy(preference_defaults)
-			for k, v in viewitems(deepcopy(self._preference_defaults)):
+			for k, v in deepcopy(self._preference_defaults).items():
 				if k not in preference_defaults:
 					preference_defaults[k] = v
 		else:
@@ -80,7 +79,7 @@ class Preferences(object):
 
 
 	def _apply_defaults(self, prefs, defaults):
-		for k, v in viewitems(defaults):
+		for k, v in defaults.items():
 			if isinstance(v, dict):
 				if k in prefs:
 					self._apply_defaults(prefs[k], v)
@@ -102,9 +101,9 @@ class Preferences(object):
 		# Todo: When creating a NEW MultiPage, reuse the prefs for the CURRENTLY visible page
 		if key in self.__dict__:
 			x = self.__dict__[key]
-		elif hasattr(self, 'children') and key in viewkeys(self.children):
+		elif hasattr(self, 'children') and key in self.children.keys():
 			x = self.children[key]
-		elif hasattr(self, 'widgets') and key in viewkeys(self.widgets):
+		elif hasattr(self, 'widgets') and key in self.widgets.keys():
 			x = self.widgets[key]
 		elif default != self._marker:
 			x = default
@@ -117,7 +116,7 @@ class Preferences(object):
 		return x
 
 	def keys(self):
-		return viewkeys(self.__dict__)
+		return list(self.__dict__)
 
 	def __getitem__(self, key):
 		return self.__dict__[key]
@@ -193,7 +192,7 @@ class Preferences(object):
 
 		if self._stateful_widgets:
 			qshot.RAISE_HELL('_stateful_widgets')
-		for name, widget in viewitems(self._stateful_widgets):
+		for name, widget in self._stateful_widgets.items():
 			self.widgets[name] = widget.statefulSettings()
 		if 'sidebars' in data:
 			qshot.RAISE_HELL('PREFS SIDEBAR')
@@ -212,7 +211,7 @@ class Preferences(object):
 		for item in self._app.registry.connected_list:
 			if hasattr(item, 'getPrefs2020'):
 				prefs = item.getPrefs2020()
-			if any([k in viewkeys(data) for k in viewkeys(prefs)]):
+			if any([k in data.keys() for k in prefs.keys()]):
 				qshot.RAISE_HELL('Duplicate prefs entry: %s' % k)
 
 		self._settings.save(data)
@@ -251,12 +250,15 @@ class Preferences(object):
 				prefs = item.getPrefs2020()
 				#if any([k in self.__dict__.keys() for k in prefs.keys()]):
 				#	qshot.RAISE_HELL('Duplicate prefs entry: %s' % k)
-				for k, v in viewitems(prefs):
+				for k, v in prefs.items():
 					setattr(self, k, v)
 
 		# Settings are stored on Preferences object. Should probably store it on one attr
+		#data = self.__dict__.copy() # Settings are stored on Preferences object. Should probably store it on one attr
+		#[data.pop(k) for k in viewkeys(data) if k.startswith('_')] # Remove stuff on this class that are NOT actually prefs
+
 		data = {}
-		for k, v in viewitems(self.__dict__):
+		for k, v in self.__dict__.items():
 			if not k.startswith('_'): # Skip stuff on this class that are NOT actually prefs
 				data[k] = v
 		self._settings.save(data)
@@ -288,7 +290,7 @@ class Preferences(object):
 
 	def _fix_string_bools(self, data):
 		if isinstance(data, dict):
-			for k,v in viewitems(data):
+			for k,v in data.items():
 				if v in ('true','True'):
 					##print 'SETTING',k,v, '>', True
 					data[k] = True
@@ -323,9 +325,9 @@ class QtSettings(object):
 		if not self._saved_settings:
 			self._saved_settings = {}
 		elif echo:
-			print(viewkeys(self._saved_settings))
-			print(viewkeys(self._saved_settings.get('children', {})))
-			print(viewkeys(self._saved_settings.get('widgets', {})))
+			print(list(self._saved_settings.keys()))
+			print(list(self._saved_settings.keys().get('children', {})))
+			print(list(self._saved_settings.keys().get('widgets', {})))
 		_PREFSLOG.debug('Got QSettings in {:.2f} seconds'.format(time.time()-tm))
 		return self._saved_settings
 
@@ -337,7 +339,7 @@ class QtSettings(object):
 		_PREFSLOG.nag('Saving settings')
 		tm = time.time()
 		self._saved_settings.setdefault('children', {})
-		for k, v in viewitems(data):
+		for k, v in data.items():
 			saved = set_preference_value(self._app, self._qsettings, 'prefs.%s' % k, k, v)
 			self._saved_settings[k] = saved
 
@@ -355,7 +357,7 @@ def check_type(app, prefix, data):
 	from qshot.qt import QtCore, Qt
 	if data is None:
 		return None
-	if isinstance(data, (basestring, int, Long, float, dt.date, dt.datetime, QtCore.QByteArray)):
+	if isinstance(data, (basestring, int, long, float, dt.date, dt.datetime, QtCore.QByteArray)):
 		return data
 
 	if isinstance(data, (list, tuple, dict)):
@@ -371,7 +373,7 @@ def check_type(app, prefix, data):
 
 		elif isinstance(data, dict):
 			cleaned = {}
-			for k, v in viewitems(data):
+			for k, v in data.items():
 				result = check_type(app, '%s.%s' % (prefix, k), v)
 				if result is not None:
 					cleaned[k] = result
@@ -439,7 +441,6 @@ def _demo():
 
 	from .application import Application
 	app = Application(id_2018=('AppTest', 'PrefsTest'))
-	viewkeys(app.preferences2018)
 
 	obj1 = SomeObject(app)
 	obj2 = AnotherObject(app)

@@ -5,7 +5,7 @@ tm = time.time()
 
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
-from qshot.lib.qpath import Path
+from qshot import Path
 import qshot.config as CONFIG
 from qshot import loggers
 import qshot.projectpaths
@@ -426,13 +426,8 @@ class InfoTreeWidget(QtGui.QTreeWidget):
 
 class CodePanel(QtGui.QWidget):
 	def buildWidget(self):
-		try:
-			import pyqode_hack
-		except:
-			sys.path.append(qshot.VENDOR_DIR)
-			import pyqode_hack
-
-		self.panel = pyqode_hack.EditorPanel(self)
+		from qshot.qt import pyqode
+		self.panel = pyqode.CodePanel(self)
 		layout = QtGui.QVBoxLayout(self)
 		layout.addWidget(self.panel)
 		self.setLayout(layout)

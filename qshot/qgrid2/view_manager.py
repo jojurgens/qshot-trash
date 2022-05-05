@@ -11,12 +11,14 @@ from qshot import loggers
 from . import view as _qgrid_view
 from . import methods as _qgrid_methods
 from . config import CRASHY
+from . import config as _qgrid_config
 
 
 _icons = os.path.dirname(__file__) + '/ui/icons/'
 
 class ViewManager(object):
-	_log = loggers.getLogger(__name__)
+	_log = loggers.getLogger('qshot.qgrid.ViewManager')
+	_log.setLevel(_qgrid_config.LOGLEVELS['qshot.qgrid.ViewManager'])
 
 	def __init__(self, parent,
 	             globalGridOptions2018 = None,
@@ -37,7 +39,7 @@ class ViewManager(object):
 		self.classes = classes
 		self.controller = controller
 		self.gridConfig = gridConfig
-		self.which = ''
+		self.currentViewType = ''
 		self.GROUPINGCOCK = None
 		self.currentView = None
 		self._parentName2018 = parentName2018
@@ -45,7 +47,7 @@ class ViewManager(object):
 		self.setupTreeViews()
 		if setupLayout:
 			self.setupLayout(parent)
-		self.setLayout(initialView)
+		self._vm_setLayout(initialView)
 
 	def views(self):
 		self._log.nag('')
@@ -129,18 +131,18 @@ class ViewManager(object):
 
 		return self.mainLayout
 
-	def setLayout(self, which):
+	def setLayout(self, which, secret=''):
+		if not secret: qshot.RAISE_HELL('ViewManager.setLayout')
 		self._log.nag('')
 		which = which or 'gridView'
 
-		if which==self.which:
+		if which==self.currentViewType:
 			if which=='gridView':
 				self.currentView = self.gridView
 			elif which in ('boxView', 'cardView'):
 				self.currentView = self.boxView
 			return
 
-		self.which = which
 		self.currentViewType = which
 
 		if which=='gridView':
@@ -177,10 +179,11 @@ class ViewManager(object):
 			# TODO: update view totally, don't crash with persistent model pain?
 			grouping = self.controller.gridGrouping()
 			if grouping:
-				self.controller.MODEL.clear(emitLayoutChanged=False)
+				self.controller.MODEL._modelClear()
 				self.controller.MODEL.modelGroupBy2 = None
 				self.controller.MODEL.setupModelData(caller='ViewManager.setLayout')
 				self._treeViewGrouping = grouping
+	_vm_setLayout = lambda slf, *x, **xx: slf.setLayout(secret='21erq', *x, **xx)
 
 	def view(self): return self.controller.VIEW
 	def data(self): return self.controller.DATA
@@ -199,20 +202,28 @@ class ViewManager(object):
 
 	def __view_commands():pass
 
-	def getSelected(self):
+	def getSelected(self, secret=''):
+		if not secret: qshot.RAISE_HELL('ViewManager.getSelected')
 		return self.currentView.getSelected()
+	_vm_getSelected = lambda slf, *x, **xx: slf.getSelected(secret='skdjkdj', *x, **xx)
 
-	def getIndexes(self):
+	def getIndexes(self, secret=''):
+		if not secret: qshot.RAISE_HELL('ViewManager.getIndexes')
 		return self.currentView.getIndexes()
+	_vm_getIndexes = lambda slf, *x, **xx: slf.getIndexes(secret='d1dd', *x, **xx)
 
-	def getSelectedIndexes(self):
+	def getSelectedIndexes(self, secret=''):
+		if not secret: qshot.RAISE_HELL('ViewManager.getSelectedIndexes')
 		return self.currentView.getSelectedIndexes()
+	_vm_getSelectedIndexes = lambda slf, *x, **xx: slf.getSelectedIndexes(secret='d1d1d', *x, **xx)
 
 	def setAcceptDrops(self, *x):
 		[v.setAcceptDrops(*x) for v in self.views()]
 
-	def setSelectionMode(self, mode):
+	def setSelectionMode(self, mode, secret=''):
+		if not secret: qshot.RAISE_HELL('ViewManager.setSelectionMode')
 		[v.setSelectionMode(mode) for v in self.views()]
+	_vm_setSelectionMode = lambda slf, *x, **xx: slf.setSelectionMode(secret='qddeq1d', *x, **xx)
 
 	def selectRows(self, *args, **kwargs):
 		"""Select rows by index or row number"""
@@ -250,6 +261,7 @@ class ViewManager(object):
 			indexes = ids
 		_qgrid_methods.selectIndexes(self.currentView, indexes,
 		                             blockSignals=not emitSelectionChanged)
+
 	# reloadRefactor
 	def scrollToById(self, ids):
 		assert qshot.constants.QGRID_UPDATEROWS
@@ -276,17 +288,63 @@ class ViewManager(object):
 		if scrollToIndex:
 			view.scrollTo(scrollToIndex, QtGui.QAbstractItemView.EnsureVisible)
 
-
 	def selectRowsByKey(self, key, values, blockSignals=False):
 		_qgrid_methods.selectRows(self, key, values, blockSignals)
 
-	def selectAll(self):
+	def selectAll(self, secret=''):
+		if not secret: qshot.RAISE_HELL('ViewManager.selectAll')
 		self.currentView.selectAll()
+	_vm_selectAll = lambda slf, *x, **xx: slf.selectAll(secret='qddqdq', *x, **xx)
 
-	def clearSelection(self):
-		if not focusedOnly or self.currentView.hasFocus():
-			self.currentView.clearSelection()
+	##def clearSelection(self):
+	##	if not focusedOnly or self.currentView.hasFocus():
+	##		self.currentView.clearSelection()
 
-	def blockSignals(self, state):
+	def blockSignals(self, state, secret=''):
+		if not secret: qshot.RAISE_HELL('ViewManager.blockSignals')
 		self.gridView.blockSignals(state)
 		self.boxView.blockSignals(state)
+	_vm_blockSignals = lambda slf, *x, **xx: slf.blockSignals(secret='dqd122', *x, **xx)
+
+	def _setDebugToolTip(self):
+		tips = []
+		for what, view in [('grid', self.gridView),
+						   (' box', self.boxView)]:
+			model = view.model()
+			tips.append('''
+			<h3>{what} view:</h3>
+			<br><b>{view}</b> {view_id} {view_name}
+			<br><b>{model}</b>
+			<br>{model_id} / {model_name}
+			<br>model grouping: {model_grouping}
+			<br>model sorting: {model_grouping}
+			<br><b>{grp}</b>
+			<br>{grp_id} / {grp_name}
+			'''.format(what      = what,
+					   view      = str(view).replace('<', '&lt;').replace('>', '&gt;'),
+					   view_id   = id(view),
+					   view_name = view.objectName(),
+					   model      = str(model).replace('<', '&lt;').replace('>', '&gt;'),
+					   model_id   = id(model),
+					   model_name = model.objectName(),
+					   model_grouping = model.modelGroupBy2,
+					   model_sorting = model.modelSortConfig,
+					   grp        = str(model.store).replace('<', '&lt;').replace('>', '&gt;'),
+					   grp_id     = id(model),
+					   grp_name   = model.objectName()
+					   ).strip())
+		def tr(k,v):
+			return u'<tr> <td><b>%s</b></td> <td>%s</td> </tr>' % (k,v)
+		gridConfigs = ['<table>']
+		for k in sorted(self.controller.gridConfig):
+			gridConfigs.append(tr(k, unicode(self.gridConfig[k])[:100]))
+		gridConfigs.append('</table>')
+		tips.append('''
+		<h3>Controller:</h3>
+			<br>grouping: {ctrl_grouping}
+		<h4>GridConfig:</h4>
+			<br>grid config: {gridconfig}'''
+					.format(ctrl_grouping = self.controller.gridGrouping(),
+							gridconfig = '\n'.join(gridConfigs)))
+		self.gridView.setToolTip('\n'.join(tips))
+		self.boxView.setToolTip('\n'.join(tips))

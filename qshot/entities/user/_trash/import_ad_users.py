@@ -133,7 +133,7 @@ if __name__=='__main__':
 # joke
 """
 def add_value_to_dict_if_not_already_there(dikt, key, value):
-	keys = dikt.keys()
+	keys = dikt.k eys()
 	already_exists = []
 	for key in keys:
 		if dikt.has_key(key):

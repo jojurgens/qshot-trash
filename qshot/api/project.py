@@ -198,7 +198,7 @@ def get_project_logo(projectname):
 	elif 'kardemomme' in projectname or projectname=='demo_project':
 		return qicons.qvisten.kardemommeby
 	else:
-		icon = [f for f in PROJECT_ICONS if f.stem in projectname]
+		icon = [f for f in PROJECT_ICONS if f.stem.lower() in projectname]
 		if icon:
 			return qicons.Icon(icon[0])
 

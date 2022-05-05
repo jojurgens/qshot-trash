@@ -8,19 +8,19 @@ from qshot.config._stupid_gui_config import look, css_color
 colors = look['colors']
 
 from qshot import Path
-qss = Path(__file__).parent / 'qss'
+qss = Path(__file__).parent + '/qss'
 
-CHECKBOX       = (qss / 'QCheckBox.qss').read()
-RADIOBUTTON    = (qss / 'QRadioButton.qss').read()
-DARK_SCROLLBAR = (qss / 'QScrollBar.qss').read()
-DARK_COMBO     = (qss / 'QComboBox.qss').read()
-TREEVIEW       = (qss / 'QTreeView.qss').read()
-QHEADER        = (qss / 'QHeaderView.qss').read()
-DARK_TABS      = (qss / 'QTabWidget.qss').read()
-#PUSHBUTTON     = (qss / 'QPushButton.qss').read()
-#LIGHT_TABS     = (qss / 'QTabWidget-light.qss').read()
-SHOTGUN        = ''#(qss / 'shotgun.qss').read()
-QSPLITTER      = '' # (qss / 'trash.qss').read() > pyqt5 ugly qsplitter
+CHECKBOX       = Path(qss, 'QCheckBox.qss').read()
+RADIOBUTTON    = Path(qss, 'QRadioButton.qss').read()
+DARK_SCROLLBAR = Path(qss, 'QScrollBar.qss').read()
+DARK_COMBO     = Path(qss, 'QComboBox.qss').read()
+TREEVIEW       = Path(qss, 'QTreeView.qss').read()
+QHEADER        = Path(qss, 'QHeaderView.qss').read()
+DARK_TABS      = Path(qss, 'QTabWidget.qss').read()
+#PUSHBUTTON     = Path(qss, 'QPushButton.qss').read()
+#LIGHT_TABS     = Path(qss, 'QTabWidget-light.qss').read()
+SHOTGUN        = ''#Path(qss, 'shotgun.qss').read()
+QSPLITTER      = '' #Path(qss, 'trash.qss').read() > pyqt5 ugly qsplitter
 
 
 class ScrollBar(QtGui.QScrollBar):
@@ -36,23 +36,17 @@ class ScrollBar(QtGui.QScrollBar):
 
 
 APPLICATION_STYLESHEET = """
-         QStatusBar::item {
-             border: 0px solid black; }
-         /*QMenu{
-             background-color: yellow;
-             color: black;
-         }
-         QMenu::tearoff{
-             background-color: green;
-         }*/
-		 QMenu::separator{
-                   height:1px;
-                   background:rgb(80,80,80);
-                   margin-left:5px;
-                   margin-right:5px;
-                   margin-top:3px;
-                   margin-bottom:3px;
-                   }"
+	QStatusBar::item {
+		border: 0px solid black; }
+
+	QMenu::separator{
+			  height:1px;
+			  background:rgb(80,80,80);
+			  margin-left:5px;
+			  margin-right:5px;
+			  margin-top:3px;
+			  margin-bottom:3px;
+			  }
 """
 
 # Used in delegate editors

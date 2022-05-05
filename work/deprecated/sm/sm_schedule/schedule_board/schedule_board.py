@@ -1,5 +1,6 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
+from __future__ import print_function
 import time
 import datetime as dt
 
@@ -246,7 +247,7 @@ class ScheduleBoard(QtGui.QMainWindow):
 		self.setValues(shots)
 		for row in self.unit_horizontal_rows.values():
 			row.fitHeight()
-		print 'LOAD', round(time.time()-tm, 3)
+		print('LOAD', round(time.time()-tm, 3))
 		self.setCursor(Qt.ArrowCursor)
 
 
@@ -278,14 +279,14 @@ class ScheduleBoard(QtGui.QMainWindow):
 		self.setCursor(Qt.ArrowCursor)
 
 	def removeShot(self, day, unit, shot):
-		print 'removeShot', day, unit, shot
+		print('removeShot', day, unit, shot)
 		shot.sched_date = None
 		shot.sched_unit = None
 		shot.commit()
 		self.reload()
 
 	def moveShot(self, direction, unit_shots, shot):
-		print direction, unit_shots, shot
+		print(direction, unit_shots, shot)
 		currentIndex = unit_shots.index(shot)
 		if direction == 'up':
 			unit_shots.insert(currentIndex-1, unit_shots.pop(currentIndex))
@@ -331,7 +332,7 @@ class ScheduleBoard(QtGui.QMainWindow):
 
 	def resizeEvent(self, event):
 		super(ScheduleBoard, self).resizeEvent(event)
-		print self.width()
+		print(self.width())
 
 	def showEvent(self, event):
 		super(ScheduleBoard, self).showEvent(event)
@@ -565,7 +566,7 @@ class UnitBox(QtGui.QFrame):
 
 		for i,s in enumerate(shots):
 			if i >2:
-				print 'not enough'
+				print('not enough')
 				continue
 
 			self._boxes[i].setShot(s)

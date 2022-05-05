@@ -329,7 +329,7 @@ class CopyPasteShotData(ShotFormCommand):
 		if not paste:
 			self._result = 'Nothing to paste'
 		else:
-			shots = api.resolve('Shot', paste.keys())
+			shots = api.resolve('Shot', list(paste.keys()))
 			for s in shots:
 				paste_shotdata = paste.get(s['id'], {})
 				for col, value in paste_shotdata.items():
@@ -419,7 +419,9 @@ class CopyPasteShotData(ShotFormCommand):
 
 		# Get all assets we're pasting from db, and shots we're pasting on
 		assets_db = dict((x.id, x) for x in m.Asset.find(m.Asset.id.in_(asset_ids)))
-		shots_db  = dict((x.id, x) for x in m.Shot.find(m.Shot.id.in_(paste.keys()), joinedload=['assets']))
+		shot_ids = list(paste.keys())
+		shots_db  = dict((x.id, x) for x in m.Shot.find(m.Shot.id.in_(shot_ids),
+														joinedload=['assets']))
 
 		#if not self._dry_run:
 		for shot_id, assets_to_paste in paste.items():

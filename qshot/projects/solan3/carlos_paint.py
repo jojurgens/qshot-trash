@@ -1,3 +1,4 @@
+from __future__ import print_function
 import datetime
 import datetime as dt
 import time
@@ -132,7 +133,7 @@ def paintImage(self, paintEvent, shot, saveImage=1):
 	painter.end()
 	if saveImage:
 		pth = r'C:/qvisten_pipeline/qshot_thumbnail/' + shot['code']+'.png'
-		print 'EXPORT', pth
+		print('EXPORT', pth)
 		img.save(pth)
 	painter.begin(self)
 	pixmap = QtGui.QPixmap(img)

@@ -11,7 +11,7 @@ import qshot.lib.helpers as hlp
 from qshot.lib.dicts import odict, sdict
 from qshot import loggers
 
-from qshot.lib.qpath import Path
+from qshot import Path
 import projectpaths_template
 import _properties_mixin
 PATH = Path
@@ -590,7 +590,13 @@ class Output(_properties_mixin.Output_PropertiesMixin):
 			return self.projectdir + '/footage'
 
 
-
+def get_stupid_outputdir_hack_2022(entity, step, layer='main'):
+	pth = ('{projectdir}/output/{step}/{seq}/shots/{shot}'
+		   .format(projectdir=entity['project']['path_root'],
+				   step = step,
+				   seq = entity['seqname'],
+				   shot = entity['code']))
+	return pth
 
 ##if __name__=='__main__':
 ##	ppaths = ProjectPaths('odd', 'q001.0', 'q001.0_s001.0', step='layout')

@@ -24,7 +24,7 @@ def getPageConfig(projectname, refresh=False):
 	elif projectname=='reven':
 		import qshot.entities.shot.form.config.old .shitform_cnf_reven as pageConfig
 	else:
-		import qshot.entities.shot.form.config.old.shitform_cnf_hitler as pageConfig
+		import qshot.entities.shot.form.config.old.shitform_cnf_default as pageConfig
 	if refresh:
 		reload(pageConfig) # ok
 	return pageConfig

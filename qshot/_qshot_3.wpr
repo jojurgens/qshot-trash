@@ -4967,7 +4967,12 @@ proj.file-list = [loc('../manage.py'),
                   loc('sm/qtake/ui/windowlayout.ui'),
                   loc('../qshot_main.pyw'),
                   loc('../_init_qt.py'),
-                  loc('../_qshot_bootstrap.py')]
+                  loc('../_qshot_bootstrap.py'),
+                  loc('file:S:/pipeline/qscripts/qscripts/qscripts-dev/qscripts/apps/maya/events.py'),
+                  loc('file:S:/pipeline/qscripts/qscripts/qscripts-dev/qscripts/apps/maya/startup/maya_overrides.py'),
+                  loc('file:S:/pipeline/qscripts/qscripts/qscripts-dev/qscripts/apps/maya/startup/menus/menu_scene.py'),
+                  loc('file:S:/pipeline/qscripts/qscripts/qscripts-dev/qscripts/apps/maya/startup/menus/menu_shots.py'),
+                  loc('file:S:/pipeline/qscripts/qscripts/qscripts-dev/qscripts/commands.py')]
 proj.file-type = 'shared'
 proj.launch-config = {loc('../../../QSCRIPTS/studio/studio-master/scripts/git_update.py'): ('p'\
         'roject',
@@ -4976,18 +4981,6 @@ proj.launch-config = {loc('../../../QSCRIPTS/studio/studio-master/scripts/git_up
                       loc('../../../QSCRIPTS/studio/studio-master/scripts/local_checkout.py'): ('p'\
         'roject',
         (u'C:\\qvisten_pipeline\\QSCRIPTS',
-         '')),
-                      loc('../../../Users/Jo/Desktop/flask-sqlacodegen/sqlacodegen/main.py'): ('p'\
-        'roject',
-        (u'mysql://root:a@localhost:3306/pfx_dw',
-         '')),
-                      loc('../../../qscripts/qscripts-dev/qscripts/apps/arnold/assprobe/move_to_cloud.py'): ('p'\
-        'roject',
-        (u'219291',
-         '')),
-                      loc('../../../qscripts/qscripts-dev/qscripts/apps/arnold/assprobe/move_to_hq.py'): ('p'\
-        'roject',
-        (u'220806',
          '')),
                       loc('../../GIGAPY-2017/STALKER/stalker_pyramid/setup.py'): ('p'\
         'roject',
@@ -5041,11 +5034,24 @@ proj.launch-config = {loc('../../../QSCRIPTS/studio/studio-master/scripts/git_up
                       loc('apps/history/history.py'): ('project',
         (u'Task kutoppen',
          '')),
+                      loc('apps/scan_versions/__main__.py'): ('project',
+        (u'-project kardemommeby -steps render preview -shots q027.0_s001.0 -loglevel DEBUG',
+         '')),
+                      loc('apps/scan_versions/scan_versions.py'): ('project',
+        (u'-project kardemommeby -steps render preview -shots q027.0_s001.0 -loglevel DEBUG',
+         '')),
                       loc('apps/schedule/tripletex/importer.py'): ('project',
         (u'kutoppen2',
          '')),
                       loc('entities/version/purge_frames.py'): ('project',
         (u' 191510 193603 198911 195820 193843',
+         '')),
+                      loc('entities/version/scan_folders.py'): ('project',
+        (u'-project heltsuper -shots q001.0_s006.0 q001.0_s007.0 -steps render',
+         '')),
+                      loc('entities/version/scan_folders_command_4.py'): ('p'\
+        'roject',
+        (u'heltsuper render q001.0_s006.0 q001.0_s007.0',
          '')),
                       loc('gui/__init__.py'): ('project',
         (u'c:\\qvisten_pipeline\\USD\\usd_19.11\\less_simple_light_test.usd_rop2.usd',
@@ -5081,10 +5087,23 @@ proj.launch-config = {loc('../../../QSCRIPTS/studio/studio-master/scripts/git_up
         'roject',
         (u' hakkebakke 1',
          '')),
-                      loc('../../scripts/qshot_command.py'): ('project',
+                      loc('../../../Users/Jo/Desktop/flask-sqlacodegen/sqlacodegen/main.py'): ('p'\
+        'roject',
+        (u'mysql://root:a@localhost:3306/pfx_dw',
+         '')),
+                      loc('file:S:/pipeline/qscripts/qscripts/qscripts-dev/qscripts/apps/arnold/assprobe/move_to_cloud.py'): ('p'\
+        'roject',
+        (u'219291',
+         '')),
+                      loc('file:S:/pipeline/qscripts/qscripts/qscripts-dev/qscripts/apps/arnold/assprobe/move_to_hq.py'): ('p'\
+        'roject',
+        (u'220806',
+         '')),
+                      loc('../../../qshot/scripts/qshot_command.py'): ('proj'\
+        'ect',
         (u'update',
          '')),
-                      loc('../../../studio/studio-dev/studio/environment/environment.py'): ('p'\
+                      loc('file:s:/pipeline/qscripts/studio/studio-dev/studio/environment/environment.py'): ('p'\
         'roject',
         (u'maya knutsen2   -qrender3 dev -file "N:\\knutsen2\\footage\\q058.0\\light\\q058.0_light.ma"',
          ''))}

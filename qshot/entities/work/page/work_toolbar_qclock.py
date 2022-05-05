@@ -1,6 +1,6 @@
-from qsix import *
 import datetime
 import pprint
+
 import qshot
 from qshot import api
 import qshot.icons2 as qicons
@@ -14,7 +14,7 @@ from qshot.apps.fmsync import filemaker
 from qshot.gui import toolbar3
 from qshot.gui.widgets.projectmenu import ProjectMenuButton2
 from qshot.gui.widgets.loginWidget import SelectUserButton
-from qshot.apps.fmsync.sync_hours_helpers import _log1, _log2, _log3
+from qshot.apps.qclock.sync_hours_helpers import _log1, _log2, _log3
 
 from qshot import loggers
 LOG = loggers.getLogger('qshot.qclock.create')

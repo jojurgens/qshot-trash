@@ -6,7 +6,7 @@ tm = time.time()
 import _qshot_bootstrap
 import qshot as _qshot
 from qshot.lib.dicts import sdict as _sdict
-from qshot.lib.qpath import Path
+from qshot.lib.qpath import Path # must use full path here, not `from qshot import Path`!
 
 _ROOT = Path(_qshot_bootstrap.ICONS_DIR+'/')
 
@@ -466,7 +466,7 @@ def randomIcon():
 					if isinstance(v2, Icon):
 						_ALL_ICONS[k2] = v2
 	if not _RANDOM_ICONS:
-		_RANDOM_ICONS = _ALL_ICONS.values()
+		_RANDOM_ICONS = list(_ALL_ICONS.values())
 	from random import randint
 	rand = randint(0, len(_RANDOM_ICONS)-1)
 	return _RANDOM_ICONS.pop(randint(0, rand))

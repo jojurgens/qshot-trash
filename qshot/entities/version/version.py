@@ -5,7 +5,7 @@ import datetime as dt
 import qshot.config.naming as qname
 import qshot.lib.helpers as h
 from qshot.lib.timedate import epoch_to_datetime
-from qshot.lib.qpath import Path
+from qshot import Path
 
 from qshot import loggers
 LOG = loggers.getLogger('qshot.entities.version.version')
@@ -19,7 +19,9 @@ class FileSystemVersion(object):
 
 	Usually, we will find a collection of image sequences, sort them into versions,
 	then save that to the database. From that point on, we should generally use
-	the database Version class; not this one.'''
+	the database Version class; not this one.
+
+	FixMe: This overlaps with qpath.ImSeq'''
 
 	_defaults = {
 	    '_fullres': [],
@@ -408,6 +410,9 @@ def is_versionname(name, steps=None):
 ##assert is_versionname('q002.0_s001.0_render_v001')
 
 def get_latest_version(step, versions, master_only=False):
+	import qshot
+	if qshot.core._raise_39('get_latest_version'):
+		return
 	# Only used by get_playlist_from_tasks, maintenance.shot_set_thumbnail_from_version
 	versions_all = versions[:]# debug
 	if not versions:

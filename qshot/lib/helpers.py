@@ -4,7 +4,7 @@
 from __future__ import print_function
 from __future__ import division
 from __future__ import absolute_import
-from qsix import *
+
 
 import os, sys, time
 from fnmatch import fnmatch
@@ -21,7 +21,7 @@ def list_unique(data, preserve_order=True, idfun=None):
 		unique = {}
 		for d in data :
 			unique[d] = 1
-		return viewkeys(unique)
+		return list(unique.keys())
 
 	if idfun is None:
 		def idfun(x): return x
@@ -137,7 +137,7 @@ def range_str(*numbers):
 
 	range_strs = []
 	for r in ranges:
-		if isinstance(r, (int, Long, float)):
+		if isinstance(r, (int, long, float)):
 			r = [r]
 		if len(r)==1:
 			range_strs.append(str(r[0]))
@@ -197,14 +197,14 @@ def strip_silly(text, scandinavian=False):
 		u'ß': 'ss'
 	}
 	replaceStrings_upper = {}
-	for k, v in viewitems(replaceStrings):
+	for k, v in replaceStrings.items():
 		replaceStrings_upper[k.upper()] = v.upper()
 
 	safeText = []
 	for c in text:
-		if c in viewkeys(replaceStrings):
+		if c in replaceStrings.keys():
 			safeText.append(replaceStrings[c])
-		elif c in viewkeys(replaceStrings_upper):
+		elif c in replaceStrings_upper.keys():
 			safeText.append(replaceStrings_upper[c])
 		else:
 			safeText.append(c)
@@ -338,7 +338,7 @@ def wordwrap(text, width=79, remove_existing_breaks=False):
 
 def dict_update(orig, new):
 	"""Add data to dict, exluding keys that already exist"""
-	for k, v in viewitems(new):
+	for k, v in new.items():
 		if k not in orig:
 			orig[k] = v
 	return orig
@@ -356,7 +356,7 @@ class TimeFloat(float):
 	"""
     Usage: ::
 
-       >> from qshot.lib.qpath import Path
+       >> from qshot import Path
        >> p = Path('c:/Python25/python.exe')
 
        >> p.created()

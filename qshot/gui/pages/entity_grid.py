@@ -6,13 +6,15 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 from qshot import loggers
-import qshot.qgrid.controller as qgrid_controller
-import entity_grid_load
+from qshot import qgrid
+
+from . import get_page_module
+from . import entity_grid_load
 
 C = qshot.constants
 
-class PageGrid(qgrid_controller.Controller):
-	# Class inherits from qgrid_controller.Controller, which serves NO purpose
+class PageGrid(qgrid.Controller):
+	# Class inherits from qgrid.Controller, which serves NO purpose
 	# at the moment. Just considering whether to combine the two
 	_log = loggers.getLogger(__name__+'.PageGrid')
 	_dataSavedSignal = QtCore.Signal(object, dict)
@@ -23,24 +25,23 @@ class PageGrid(qgrid_controller.Controller):
 	             project = None,
 	             projectname = '',
 	             parent_widget = None,
-	             modules = None, # actually contains classes? Confusink
+	             classes_or_modules = None,
 	             gridConfig = None,
 	             subtabNameHack = None,
 	             columnConfig = None,
 	             objectName2018  = None,
-	             addCustomColumns = False,
 	             logName = '',
 	             **swallow):
 		import qshot.api
+		import qshot.core.application
+		from qshot.gui.pages import get_page_module
 		assert isinstance(page_type, basestring)
 		assert isinstance(projectname, basestring)
 		assert isinstance(parent_widget, QtGui.QWidget)
 		#assert gridConfig is None or isinstance(gridConfig, dict)
-		assert modules is None or isinstance(modules, dict)
-		##if modules:
-		##	qshot.RAISE_HELL('Deprecated modules argument')
+		assert classes_or_modules is None or isinstance(classes_or_modules, dict)
+		classes = classes_or_modules or {}
 
-		import qshot.core.application
 		assert (isinstance(APPX, qshot.core.application.Application)
 		        or any([x in str(APPX) for x in ('PublishApp', 'QcutApp', 'QshotApp')]))
 
@@ -48,11 +49,11 @@ class PageGrid(qgrid_controller.Controller):
 		# keep them in a separate class for the time being
 		self.gridUpdater = GridInject(self)
 
+		# can we deprecate any of these?
 		self.gridConfig = gridConfig
 		self.page_type = page_type
 		self.projectname = projectname
 		self._parent_widget = parent_widget
-		self.modules = modules or {}
 		self._selected_rows = []
 		self._subtabNameHack = subtabNameHack
 		self.__name__ = logName
@@ -61,29 +62,25 @@ class PageGrid(qgrid_controller.Controller):
 		                                          pageType=self.page_type, DADDY=DADDY)
 
 		if not columnConfig:
-			#if 'Columns' in self.modules and callable(self.modules['columns']):
-			#	qshot.RAISE_HELL("'Columns' in self.modules")
-			#	columnClass = self.modules['Columns']
-			#else:
-			module = qshot.core.get_page_module(self.page_type, self.projectname,
-												c.QGRID_COLUMNS)#, modules=self.modules)
-			columnClass = module.ColumnConfig
+			if c.QGRID_COLUMNCONFIG in classes:
+				columnClass = classes[c.QGRID_COLUMNCONFIG]
+			else:
+				module = get_page_module(self.page_type, self.projectname, c.QGRID_COLUMNCONFIG)
+				columnClass = module.ColumnConfig
 
-			# this shit, man - classes is passing the module, not the class. Need to refactor
 			# FIXME: ColumnConfig should take argument `project`, not `projectname`
 			columnConfig = columnClass(project, self.gridConfig)
 
-		qgrid_controller.Controller.__init__(self, # super
-		                                     APPX = APPX,
-		                                     parent = self._parent_widget,
-		                                     classes = self.modules,
-		                                     columnConfig = columnConfig.columns,
-		                                     columnConfigVersion = getattr(columnConfig, 'COLUMNCONFIG_VERSION', None),
-		                                     #subtabNameHack = self._subtabNameHack,
-		                                     objectName2018 = objectName2018,
-		                                     logName = logName,
-		                                     addCustomColumns = addCustomColumns,
-		                                     **self.gridConfig)
+		qgrid.Controller.__init__(self, # super
+								  APPX = APPX,
+								  parent = self._parent_widget,
+								  classes = classes,
+								  columnConfig = columnConfig.columns,
+								  columnConfigVersion = getattr(columnConfig, 'COLUMNCONFIG_VERSION', None),
+								  #subtabNameHack = self._subtabNameHack,
+								  objectName2018 = objectName2018,
+								  logName = logName,
+								  **self.gridConfig)
 		self.signal_modelDataEdited.connect(lambda x: self._onDataChanged(**x))
 
 	def __repr__(self):
@@ -133,15 +130,15 @@ class PageGrid(qgrid_controller.Controller):
 	# The view/view2 method should be deprecated, but needed for backwards compatibility
 	def view(self):
 		qshot.RAISE_HELL('grid.view()')
-		return self.views.currentView
+		return self.viewManager.currentView
 
 	def view2(self):
 		qshot.RAISE_HELL('grid.view2()')
-		return self.views.currentView
+		return self.viewManager.currentView
 
 	# replacing with this, just so we can find the usages more easily
 	def view3(self):
-		return self.views.currentView
+		return self.viewManager.currentView
 
 	def scrollToById(self, ids):
 		self._log.debug('%s - Scroll to id %s' % (self.__name__, ids))
@@ -252,15 +249,15 @@ class GridInject(object):
 		[{'entity_type': 'Shot', 'id': 28272, 'title': 'Foo'},
 		 {'entity_type': 'Shot', 'id': 28277, 'title': 'Barf'}]
 		 """
-		#if caller not in ('GridLoader.injectAssets_callback',
-		#				  'PageGrid.onDataChanged',
-		#				  'save_refactor.GRID_onDataChanged',
-		#				  'save_refactor._disgustingCustomColumnHack',
-		#				  'shot_actions.addAssets',
-		#				  'slate.Page.slateUpdated',
-		#				  'slate.Page.takeUpdated',
-		#				  'saveTask2018'):
-		#	qshot.RAISE_HELL('updateRows')
+		if caller not in ('GridLoader.injectAssets_callback',
+						  'PageGrid.onDataChanged',
+						  'save_refactor.GRID_onDataChanged',
+						  'save_refactor._disgustingCustomColumnHack',
+						  'shot_actions.addAssets',
+						  'slate.Page.slateUpdated',
+						  'slate.Page.takeUpdated',
+						  'saveTask2018'):
+			qshot.RAISE_HELL('updateRows')
 
 		if not isinstance(updatedEntities, (list, tuple)):
 			updatedEntities = [updatedEntities]
@@ -273,10 +270,6 @@ class GridInject(object):
 
 		self._log.debug('updateRows (%i entities), caller: %s' % (len(updatedEntities), caller))
 		self.daddyGrid.DATA.updateRows(updatedEntities)
-##		sourceData = self.daddyGrid.sourceData()
-
-	## Deleted GridInject.updateRows_OLD_STYLE()
-	##  last seen in a74e5548fc3f0e7fb499d387faa53d1e68632af3 - last changed May 2018
 
 	def updateThumbnail(self, id, thumbnail):
 		row = {'id': id}
@@ -330,25 +323,6 @@ class GridInject(object):
 			dataNewStyle.append({'id': id, key: value})
 		self.daddyGrid.DATA.updateRows(dataNewStyle, secret='skdjksjd')
 		return
-
-	## Deleted GridInject.__injectColumn2017_OLD_STYLE()
-	##  last seen in a74e5548fc3f0e7fb499d387faa53d1e68632af3 - last changed May 2018
-
-
-	##def destroyCache(self, column, ids):#, load_id=None, highlight=False):
-	##	"""
-	##	Destroy the cached value for given column. This is useful for columns
-	##	whose displayed value are a combination of other columns (for example
-	##	version summary). When the values change in the source columns, the
-	##	,display value for the summary column needs to be recalculated. Deleting
-	##	the cache forces it to be re-evaluated.
-	##	"""
-	##	for row in self.daddyGrid.DATA.gridRows18:
-	##		if row['id'] in ids and row._rowCachedAttributes18:
-	##			# If any of the columns being injected are already stored as
-	##			# cached attributes (on task columns, for example), remove them
-	##			# so that they are set again with the new data
-	##			row._rowCachedAttributes18.pop(column, None)
 
 	def _debug_info(self):
 		return {'ERRLOG': 'not implemented'}

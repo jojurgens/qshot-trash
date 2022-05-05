@@ -16,7 +16,7 @@ import qshot.icons2 as qicons
 import qshot.config as QCONFIG
 import qshot.qt.spyder.icon_manager as ima
 
-from qshot import loggers
+from qshot import loggers, constants as c
 
 _iconDir = qshot.ROOT + '/qgrid2/icons/10/'
 _viewIcons = {
@@ -70,10 +70,11 @@ class ViewMenu(_BaseMenu):
 	sig_setGroupingOff = QtCore.pyqtSignal()
 	sig_expandGroups = QtCore.pyqtSignal()
 	sig_collapseGroups = QtCore.pyqtSignal()
-	sig_addCustomColumn = QtCore.Signal()
+
+	_customColumnsSignalFromMenu = QtCore.Signal(str)
 
 	TIMING = loggers.MAIN_TIMING['menu']
-	_log = loggers.getLogger(__name__+'.ViewMenu')
+	_log = loggers.getLogger('qshot.qgrid.menus.ViewMenu')
 
 	def __init__(self, parent, appGrid, view, columns, gridConfig=None,
 				 tearOff=True, itemAt=None):
@@ -141,10 +142,11 @@ class ViewMenu(_BaseMenu):
 		self.addSeparator()
 
 		# Colummn visibility subMenu
-		action = self.columnsMenu()
-		action.sig_showHideColumns.connect(lambda *x: self.sig_showHideColumns.emit(*x))
-		action.sig_addCustomColumn.connect(lambda: self.sig_addCustomColumn.emit())
-		action.setIcon(icons['columnVisibility'].getQIcon())
+		colMenu = self.columnsMenu()
+		colMenu.sig_showHideColumns.connect(lambda *x: self.sig_showHideColumns.emit(*x))
+		colMenu._customColumnsSignalFromColumnsMenu.connect(
+		    lambda x: self._customColumnsSignalFromMenu.emit(x))
+		colMenu.setIcon(icons['columnVisibility'].getQIcon())
 
 		if userClickedColumn:
 			qth.makeAction(self, 'Hide '+columnConfig['nicename'],
@@ -250,10 +252,10 @@ class ViewMenu(_BaseMenu):
 
 
 class ColumnsMenu(_BaseMenu):
-	_log = loggers.getLogger(__name__+'.ColumnsMenu')
+	_log = loggers.getLogger('qshot.qgrid.menus.ColumnsMenu')
 
 	sig_showHideColumns = QtCore.Signal(str, list)
-	sig_addCustomColumn = QtCore.Signal()
+	_customColumnsSignalFromColumnsMenu = QtCore.Signal(str)
 
 	def __init__(self, parent, APP_HACK, columns, title='',
 	             showRestoreAction=True, gridConfig2019=None):
@@ -316,14 +318,15 @@ class ColumnsMenu(_BaseMenu):
 			menu._MEMBERS.append(col.code)
 			self.actions[col['code']] = action
 
-		for menu,action in members:
+		for menu, action in members:
 			menu.addAction(action)
 
-		#cnt = self.parent().CONTROLLER
-		if self.gridConfig2019['addCustomColumns']:
+		if self.gridConfig2019.get(c.CUSTOM_COLUMS_ENABLED):
 			self.addSeparator()
 			qth.makeAction(self, 'Add Custom Column...',
-				           lambda: self.sig_addCustomColumn.emit())
+				           lambda: self._customColumnsSignalFromColumnsMenu.emit(c.CUSTOM_COLUMN_ADD))
+			qth.makeAction(self, 'Edit Custom Columns...',
+				           lambda: self._customColumnsSignalFromColumnsMenu.emit(c.CUSTOM_COLUMNS_EDIT))
 
 		if QCONFIG.debug['show_menu_labels']:
 			self.addAction('m-7133')
@@ -412,7 +415,7 @@ class ColumnsMenu(_BaseMenu):
 class SortingMenu(ColumnsMenu):
 	sig_setSorting = QtCore.Signal(str, int)
 	sig_setSortOrder = QtCore.Signal(int)
-	_log = loggers.getLogger(__name__+'.SortingMenu')
+	_log = loggers.getLogger('qshot.qgrid.menus.SortingMenu')
 
 	icons = [qicons.actions.sort_az,
 	         qicons.actions.sort_za]
@@ -500,7 +503,7 @@ class GroupingMenu(_BaseMenu):
 	sig_expandGroups    = QtCore.pyqtSignal()
 	sig_collapseGroups  = QtCore.pyqtSignal()
 
-	_log = loggers.getLogger(__name__+'.GroupingMenu')
+	_log = loggers.getLogger('qshot.qgrid.menus.GroupingMenu')
 
 	def __init__(self, parent, appGrid, columns, title='', view=None,
 	             columnsOnly=False, forceShowGroupingCommands=False):
@@ -577,7 +580,7 @@ class GroupingMenu(_BaseMenu):
 					step, what = col['step'], x.lower()
 					action.triggered[bool].connect(lambda c, s=step, w=what: \
 						                    self.sig_setTaskGrouping.emit(s,w))
-					action.setText('%s %s' % (col['nicename'],x))
+					action.setText('%s %s' % (col['nicename'],x)).e
 					action.setCheckable(True)
 					if col.get('headerIcon') is not None:
 						action.setIcon(QtGui.QIcon(col['headerIcon']))
@@ -593,7 +596,7 @@ class GroupingMenu(_BaseMenu):
 		for act in self.actions.values():
 			act.setChecked(False)
 		if self.VIEW.CONTROLLER.gridGrouping():
-			groupEntries = self.VIEW.CONTROLLER.grouping2018.groupConf18
+			groupEntries = self.VIEW.CONTROLLER.gridGrouping()
 			if isinstance(groupEntries, basestring):
 				# yeah whatev, bug
 				groupEntries = [{'column': groupEntries}]
@@ -602,11 +605,14 @@ class GroupingMenu(_BaseMenu):
 				if groupEntry['column'] in self.actions.values():
 					self.actions[groupEntry['column']].setChecked(True)
 
+		self.setEnabled(
+		    self.VIEW.CONTROLLER.viewManager.currentViewType=='gridView')
+
 
 
 class ViewContextMenu(QtGui.QMenu):
 	signal_showDialog = QtCore.pyqtSignal()
-	_log = loggers.getLogger(__name__+'.ViewContextMenu')
+	_log = loggers.getLogger('qshot.qgrid.menus.ViewContextMenu')
 
 	def __init__(self, parent, *x, **xx):
 		assert parent is not None
@@ -665,7 +671,7 @@ def _groupingCommands(menu, userClickedColumn, columnConfig, forceShowGroupingCo
                        lambda *x: showGroupingDialog(menu, menu.VIEW.CONTROLLER))
 	menu.addSeparator()
 
-	if controller.grouping2018.groupConf18:# or forceShowGroupingCommands:
+	if controller.gridGrouping():# or forceShowGroupingCommands:
 		qth.makeAction(menu, 'Turn off Grouping',
 			           lambda: menu.sig_setGroupingOff.emit(),
 			           icon = ima.icon2('fa.ban'))
@@ -689,7 +695,7 @@ def showGroupingDialog(parent, grid):
 
 
 class TaskDisplayMenu(QtGui.QMenu):
-	_log = loggers.getLogger(__name__+'.TaskDisplayMenu')
+	#_log = loggers.getLogger('qshot.qgrid.menus.TaskDisplayMenu')
 
 	def __init__(self, parent):
 		super(TaskDisplayMenu, self).__init__(parent)
@@ -717,7 +723,7 @@ class TaskDisplayMenu(QtGui.QMenu):
 
 
 class DebugMenu(QtGui.QMenu):
-	_log = loggers.getLogger(__name__+'.DebugMenu')
+	#_log = loggers.getLogger('qshot.qgrid.menus.DebugMenu')
 
 	def __init__(self, parent, config):
 		super(DebugMenu, self).__init__(parent)
@@ -770,10 +776,14 @@ class DebugMenu(QtGui.QMenu):
 			value = not self.config[key]
 		self.config[key] = value
 		if key=='pixmap_thread' and value:
-			# hack
-			for d in self.parent().VIEW	.delegates.values():
-				if hasattr(d, '_setupPixmapThread'):
-					d._setupPixmapThread()
+			for view in self.parent().VIEW.CONTROLLER.viewManager.views():
+				if hasattr(view, 'delegates'):
+					delegates = list(view.delegates.values())
+				else:
+					delegates = [view.delegate]
+				for d in delegates:
+					if hasattr(d, '_setupPixmapThread'):
+						d._setupPixmapThread()
 
 
 	def makeAction2(self, parent, *args, **kwargs):

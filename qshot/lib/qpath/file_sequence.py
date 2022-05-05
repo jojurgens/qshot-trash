@@ -1,13 +1,15 @@
 from __future__ import print_function, absolute_import
 import os
 
+from . import Path
+from . import pathstr
+from . import FILETYPES_IMAGE
+
 from qshot import loggers
 import qshot.lib.helpers as h
 from qshot.lib.helpers import group_ranges, range_str
 import qshot.lib.timedate as timedate
 
-from .qpath2 import Path
-from qshot.lib.qpath import FILETYPES_IMAGE
 MINIMUM_LENGTH = 12
 LOG = loggers.getLogger(__name__)
 
@@ -33,10 +35,11 @@ class FileSequence(object):
 
 		# FixMe: Better way of dealing with scandir DirEntry instances vs str and qpath
 		first_file = files[0].path if hasattr(files[0], 'path') else files[0]
-		last_file  = files[-1].path if hasattr(files[-1], 'path') else files[-1]
+		last_file = files[-1].path if hasattr(files[-1], 'path') else files[-1]
 
 		base, num, ext, start, end = '', None, '', None, None
 		try:
+			pathstr.splitnum(first_file)
 			base, num, ext = pathstr.splitnum(first_file)
 			start = int(num)
 		except Exception as err:
@@ -85,6 +88,7 @@ class FileSequence(object):
 			'ext': ext,
 			'stats': []}
 		for f in files:
+			f = Path(f)
 			filestats = f.stat()
 			#self.stats[f.path] = {'filename': f.name,
 			#                      'created_datetime': dt.datetime.fromtimestamp(filestats.st_mtime),
@@ -163,9 +167,10 @@ def padding(files, format=None, errors='strict'):
 	   >>> padding(['001','002','003'], '%')
 	   '%03d'
 	'''
-	from . import pathstr
-
-	files = map(pathstr.splitnum, [f.path for f in files])
+	if hasattr(files[0], 'path'):
+		files = map(pathstr.splitnum, [f.path for f in files])
+	else:
+		files = map(pathstr.splitnum, files)
 	lengths = [len(f[1]) for f in files]
 	lengths = set(lengths)
 	if len(lengths)>1:
@@ -209,7 +214,6 @@ def extract_frameranges(files, start=None, end=None):
 	   'overshoot':             [3, 4]}
 
 	'''
-	from . import pathstr
 	framenums = []
 	missing_frames = []
 	missing_frameranges = ''
@@ -274,7 +278,7 @@ def extract_sequences(files,
 	``files`` argument can be a list of files, or the output from ``scandir.walk``
 	'''
 	LOG.nag('Extracting file sequences from list of %i files' % len(files))
-	from . import FILETYPES_IMAGE, pathstr
+
 	# Hack: Remove '+4+300' files created by ImageMagick
 	_remove_imagemagick_trash(files)
 
@@ -295,12 +299,13 @@ def extract_sequences(files,
 	image_files = []
 	excluded = []
 	for f in files:
-		if any([f.name.lower().endswith(x.lower()) for x in FILETYPES_IMAGE]):
+		f = f.path if hasattr(f, 'path') else f
+		if any([f.lower().endswith(x.lower()) for x in FILETYPES_IMAGE]):
 			image_files.append(f)
 		else:
 			excluded.append(f)
 	if excluded:
-		excluded_types = ', '.join(sorted(set([os.path.splitext(f.path)[-1] for f in excluded])))
+		excluded_types = ', '.join(sorted(set([os.path.splitext(f)[-1] for f in excluded])))
 		LOG.debug('Excluded %i files (%s)' % (len(excluded), excluded_types))
 
 	# Split all filepaths at framenumber, then organise them in a dict keyed by
@@ -308,8 +313,8 @@ def extract_sequences(files,
 	# {'/movie/shot/frame.#.exr': [...],
 	#  '/movie/shot/frame.#.jpg': [...]}
 	seqs = {}
-	for f in image_files:
-		base, num, ext = pathstr.splitnum(f.path)
+	for f in image_files: #split path by base, framenumber and extension
+		base, num, ext = pathstr.splitnum(f)
 		if not base:
 			continue
 
@@ -318,7 +323,7 @@ def extract_sequences(files,
 		if return_split:
 			seqs[key].append(f)
 		seqs[key].append(f)
-		
+
 	# Check length of each sequence of files and return FileSequence
 	# instances for those that meet the minimum_length requirement
 	imseqs = []

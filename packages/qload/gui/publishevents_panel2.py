@@ -8,7 +8,7 @@ import qshot.qt.projexui
 import qshot.thumbnail
 import qshot.qgrid.formatters
 
-import projexui.widgets.xtreewidget.xtreewidget as xtree
+import qshot.qt.projexui.widgets.xtreewidget.xtreewidget as xtree
 import qload.load
 from qload import publish_scratch
 import qload.gui.publishevents_panel
@@ -26,7 +26,7 @@ class PublishEventList(xtree.XTreeWidget):
 	def __init__(self, parent, app):
 		super(PublishEventList, self).__init__(parent)
 		self._log.info('')
-		self.app = qshot.core.connect_to_app2020(self, app, 'PublishEventList')
+		self.app = qshot.core.connect_app2018(self, app, 'PublishEventList')
 		prefs = self.app.preferences2018
 
 		headerItem = QtGui.QTreeWidgetItem([x['name'] for x in self._columns])

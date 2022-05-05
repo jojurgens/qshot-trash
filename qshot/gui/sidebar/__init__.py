@@ -26,3 +26,13 @@ class _SideBarGui_base(_stateful.StatefulScrollArea):
 		self.boxes = {}
 		self.accordions = daddy.accordions #  oh dear lord
 		self.SEARCH_FIELD_UGLY_HACK = daddy.SEARCH_FIELD_UGLY_HACK # ibid
+
+
+# TODO TODO TODOODELIDOO
+"""
+ListFilterBox should take dicts as well as strings
+
+Can we speciy db column. Sometime we want multiple boxes or same column -
+sidebar_filters.ComboFilterBox__getCondition
+No, wait, it's boxCode - whick makes no sense whatsoever
+"""

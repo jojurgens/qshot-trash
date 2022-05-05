@@ -210,7 +210,6 @@ if 1:
 		_log.debug(what)
 		path = data[0]['path_base']
 		self.treewidget.selectionModel()
-		#self.s
 		return self.chdir(Path(path).parent, showHideWidgets=False,
 		                  go_up_to_existing_parent=True)
 

@@ -2,6 +2,7 @@ from __future__ import print_function
 import os, time, sys
 from functools import partial
 import weakref
+
 import qshot
 import _qshot_bootstrap
 import qshot.core
@@ -11,7 +12,7 @@ from qshot.qt import QtGui, QtCore, Qt, NoCrashThread
 import qshot.qt.widgets
 import qshot.icons2 as qicons
 import qshot.qt.spyder.icon_manager as ima
-from qshot.lib.qpath import Path
+from qshot import Path
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.actions.dialogs as acdialogs
@@ -276,7 +277,7 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		               lambda *x: self.createDatabaseError(),
 		               qicons.icons.bug)
 
-		qth.makeAction(errorMenu, 'Destroy Session',
+		qth.makeAction(errorMenu, 'Destroy SQlAlchemy Session',
 		               lambda *x: self.destroySession(),
 		               qicons.icons.bug,
 		               tooltip = _TIPS.destroySession)
@@ -311,6 +312,21 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		               qicons.icons.colorwheel,
 					   tooltip = 'This doesnt work at all')
 
+		qth.makeAction(experimentsMenu, 'QtAwesome...',
+		               self.showQtAwesome,
+					   tooltip=('Demo app for the Qt implememtation of FontAwesome.\n%s'
+								% os.path.normpath(qshot.ROOT + '/qt/qtawesome')))
+
+		qth.makeAction(experimentsMenu, 'Dayu Widgets...',
+		               self.showDayuWidgets,
+		               qicons.Icon(r"C:\qvisten_pipeline\qshot\vendor\dayu_widgets\dayu_widgets\static\avatar.png").QIcon,
+					   tooltip = ('Demo app for Dayu Widgets.'
+								  '\nC:\qvisten_pipeline\qshot\vendor\dayu_widgets'))
+
+		qth.makeAction(experimentsMenu, 'Apply Dayu Style',
+		               self.applyDayuStyle,
+		               qicons.Icon(r"C:\qvisten_pipeline\qshot\vendor\dayu_widgets\dayu_widgets\static\avatar.png").QIcon)
+
 	def _runCommand(self, popupText, func, *args):
 		if popupText:
 			self.signal_debugMenuCommand.emit('showPopupThing',
@@ -342,9 +358,9 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		menu.addMenu(subMenu)
 
 		def logLevels():
-			import logging
+			from qshot import loggers
 
-			levels = [(k, v) for k, v in sorted(logging._levelNames.items())
+			levels = [(k, v) for k, v in sorted(loggers._levelNames.items())
 			          if isinstance(k, int) and k>0]
 			self._log.info(', '.join([x[1] for x in levels]))
 			for level, name in levels:
@@ -373,11 +389,11 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 
 		qth.makeAction(subMenu, 'Rollbar: Report Exception',
 		               lambda *x: self.reportException(),
-		               qicons._ROOT/'logos/rollbar.ico')
+		               qicons._ROOT + '/logos/rollbar.ico')
 
 		qth.makeAction(subMenu, 'RollBar: Send Message',
 		               lambda *x: self.appx.report_message('hello'),
-		               qicons._ROOT/'logos/rollbar.ico')
+		               qicons._ROOT + '/logos/rollbar.ico')
 
 		qth.makeAction(subMenu, 'Show StackTrace',
 		               lambda *x: self.showStackTrace())
@@ -387,6 +403,30 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		self._colorEditor = ed.ColorEditor(self.mainWindow)
 		self._colorEditor.show()
 
+	def showDayuWidgets(self):
+		# Force Qt.py to use same Qt as QShot
+		os.environ['QT_PREFERRED_BINDING'] = qshot.qt.QT_VERSION
+		import dayu_widgets
+		os.environ.pop('QT_PREFERRED_BINDING')
+		examples_syspath = os.path.dirname(dayu_widgets.__file__)
+		if examples_syspath not in sys.path:
+			sys.path.insert(0, examples_syspath)
+		from examples import demo
+		sys.path.pop(0)
+		from dayu_widgets import dayu_theme
+		self.demoWidget = demo.MDemo(self.mainWindow.centralWidget())
+		dayu_theme.apply(self.demoWidget)
+		self.demoWidget.show()
+
+	def showQtAwesome(self):
+		from qshot.qt.qtawesome.icon_browser import IconBrowser
+		self._qtAwesome = IconBrowser(self.mainWindow)
+		self._qtAwesome.show()
+
+	def applyDayuStyle(self):
+		from dayu_widgets import dayu_theme
+		dayu_theme.apply(self.mainWindow)
+
 	def createDatabaseError(self):
 		from qshot.sql.model import Shot
 		shot = Shot(code=[1,2,3])
@@ -394,10 +434,16 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		shot.commit(auto_reconnect=False)
 
 	def destroySession(self):
-		from qshot.sql.session import _make_things_fail, SESSION
+		"""
+		Purposely do something that will invalidate the session.
+		This is to test Qshot's automatic reconnect functionality."""
+		from qshot.sql.session import SESSION
 		SESSION.SHOW_DIALOG_HACK = self.appx.gui.show_info
+		from qshot.sql.model import Shot
 		try:
-			_make_things_fail()
+			shot = Shot(code=[1,2,3])
+			shot.add_to_session()
+			shot.commit(auto_reconnect=False)
 		except Exception as err:
 			self.appx.gui.show_traceback(err)
 
@@ -419,44 +465,6 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		except Exception as err:
 			import qshot.lib.debug
 			qshot.lib.debug.show_stacktrace(self, err)
-
-##	def findByAddress(self):
-##		w = qth.findByAddress(self._parent().parent())
-##		if w:
-##			print w, w.objectName()
-
-	def showPaletteEditor(self, *x):
-		import qshot.qt.style.config.gui as guiconfig3
-		self.colorConfigGui = guiconfig3.showColorConfigGui(self.mainWindow)
-
-	def showDictEditor(self):
-		if not any(['spyderlib-py26' in p for p in sys.path]):
-			sys.path.append(qshot.VENDOR_DIR+'/spyderlib-py26')
-		import spyderlib.widgets.dicteditor as dicteditor
-
-		settings = self.mainWindow().config_global.savedQsettings
-		from copy import deepcopy
-		settingss = {'views':{},'widgets':{}}
-		for k,v in settings.items():
-			if k.startswith('views'):
-				try:
-					settingss['views'][k] = deepcopy(v)
-				except:
-					settingss['views'][k] = str(v)
-			elif k.startswith('widgets/'):
-				continue
-##				try:
-##					settingss['widgets'][k] = deepcopy(v)
-##				except:
-##					settingss['widgets'][k] = str(v)
-			else:
-				try:
-					settingss[k] = deepcopy(v)
-				except:
-					settingss[k] = str(v)
-		self._dicteditor_dialog = dicteditor.DictEditor()
-		self._dicteditor_dialog.setup(settingss)
-		self._dicteditor_dialog.show()
 
 def show_database_connections(parent):
 	import qshot.sql.database_connections as conn
@@ -564,12 +572,6 @@ def show_about_qshot(parent):
 			self.verticalLayout_2 = QtGui.QVBoxLayout(self)
 			self.horizontalLayout_2 = QtGui.QHBoxLayout()
 
-			# Show splascreen in About dialog. Silly
-			##self.spalshLabel = QtGui.QLabel(self)
-			##import _init_qt
-			##self.spalshLabel.setPixmap(_init_qt.splashScreenPixmap())
-			##self.verticalLayout_2.addWidget(self.spalshLabel)
-
 			self.tabWidget = QtGui.QTabWidget(self)
 			self.tab1 = QtGui.QWidget()
 			self.horizontalLayout_3 = QtGui.QHBoxLayout(self.tab1)
@@ -606,8 +608,7 @@ def show_about_qshot(parent):
 			print(self.width(), self.height())
 
 	message = qshot.get_environment()['text']
-	release_log = Path(qshot.PACKAGE_ROOT+'/CHANGELOG.md').read()
-	#message += '\n\n' + ('-'*100) + '\nRELEASE LOG:\n' + release_log
+	release_log = Path(qshot.PACKAGE_ROOT, 'CHANGELOG.md').read()
 	dialog = AboutDialog(parent)
 	dialog.plainTextEdit1.setPlainText(message)
 	dialog.plainTextEdit1.setStyleSheet('font: 10pt')
@@ -641,15 +642,18 @@ class Message(QtGui.QDialog):
 
 
 class HelpPage(QtGui.QWidget):
-	_url = ('file:///%s/intro.html' % _qshot_bootstrap.DOCS_DIR).replace('\\', '/')
+	urls = {
+		'Help': ('file:///%s/intro.html' % _qshot_bootstrap.DOCS_DIR).replace('\\', '/'),
+		'ReleaseNotes': _qshot_bootstrap.RELEASE_NOTES
+	}
 
-	def __init__(self, parent):
+	def __init__(self, parent, what='Help'):
 		super(HelpPage, self).__init__(parent)
-		LOG.debug(self._url)
+		LOG.debug(what)
 		assert parent is not None
 		self.config_page = {'auto_load': True} # hacky schmacky
-		self.page_type = 'Help'
-		self.setObjectName('HelpPage')
+		self.page_type = what
+		self.setObjectName(what+'Page')
 		if qshot.EXECUTABLE in ('nuke','houdini'):
 			return
 		import qshot.qt.QtWebKit as QtWebKit
@@ -658,8 +662,8 @@ class HelpPage(QtGui.QWidget):
 			layout = QtGui.QVBoxLayout(self)
 			self.webview = QtWebKit.QWebView(self)
 			layout.addWidget(self.webview)
-			#self.webview.settings().setAttribute(QWebSettings.PluginsEnabled, True);
-			self.webview.setUrl(QtCore.QUrl(self._url))
+			url = self.urls['Help']
+			self.webview.setUrl(QtCore.QUrl(url))
 	def _onShow(self):
 		pass
 
@@ -688,7 +692,7 @@ class FontSizeMenu(QtGui.QMenu):
 		self.signal_setFontSize.emit(size)
 
 def runTest(what, window):
-	import _qt_tests
+	from . import _qt_tests
 	reload(_qt_tests)
 	if what=='main':
 		_qt_tests.cycleAllPages(window)

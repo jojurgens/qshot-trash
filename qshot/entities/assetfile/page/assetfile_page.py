@@ -176,12 +176,13 @@ class Page(entity_page.EntityPage):
 			return
 
 		if link_type=='Project':
-			if isinstance(self.config_page['project'], dict):
-				entity = self.config_page['project'].copy()
-			else:
-				entity = self.config_page['project'].__dict__.copy()
-			entity.update({'entity_type': 'Project',
-			               'projectname': entity['name']})
+			entity = self.HACKSHIT_EntityTabWidget_Page._pageSelectedEntities()[0]
+			##if isinstance(self.config_page['project'], dict):
+			##	entity = self.config_page['project'].copy()
+			##else:
+			##	entity = self.config_page['project'].__dict__.copy()
+			##entity.update({'entity_type': 'Project',
+			##               'projectname': entity['name']})
 		else:
 			entity = self._taskpage_bugfix()[0]
 		self._log.debug('Entity: %s' % qshot._entity_hash(entity))
@@ -189,7 +190,7 @@ class Page(entity_page.EntityPage):
 		added, exists, message = \
 		    api.gallery.create_galleryitem(entity, dropped,
 		                                   type=self.step.capitalize(),
-		                                   errors='strict',
+										   errors='report',
 		                                   caller='GalleryPage.receivedDrop > ')
 		self._deprecated_showPopup([message])
 

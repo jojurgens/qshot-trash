@@ -103,8 +103,8 @@ class ShotList(UserList):
 
 		if existing_shots:
 			qs_shots = {s['id']: s for s in api.find('Shot',
-													 id=existing_shots.keys(),
-													 map_entity=True)}
+													 id = sorted(existing_shots.keys()),
+													 map_entity = True)}
 		else:
 			qs_shots = {}
 

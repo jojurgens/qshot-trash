@@ -5,9 +5,10 @@ from  __future__ import print_function as _pr
 
 import time
 import warnings
-import logging
+
 import qshot
 from qshot import Path
+from qshot import loggers
 import qshot.qt
 from qshot.qt import QtGui, QtCore, Qt, QtWebKit
 import qshot.qt.qtwidgets2 as qtw
@@ -18,7 +19,7 @@ import qshot.projectpaths.projectpaths as prp
 
 
 class InfoPanel(QtGui.QWidget):
-	_log = logging.getLogger(__name__+'.InfoPanel')
+	_log = loggers.getLogger(__name__+'.InfoPanel')
 
 	def __init__(self, parent, app18, noteApp18=None, objectName='InfoPanel',
 	             parentPageType='', **swallow):
@@ -160,7 +161,7 @@ class InfoPanel(QtGui.QWidget):
 
 
 class WebViewPanel(QtGui.QTabWidget): # removed in 2.7 branch
-	_log = logging.getLogger(__name__+'.WebViewPanel')
+	_log = loggers.getLogger(__name__+'.WebViewPanel')
 	def __init__(self, parent, objectName, parentPageType):
 		super(WebViewPanel, self).__init__(parent)
 		self.setObjectName(objectName)
@@ -201,7 +202,7 @@ class WebViewPanel(QtGui.QTabWidget): # removed in 2.7 branch
 
 
 class ActivityView(QtWebKit.QWebView):
-	_log = logging.getLogger(__name__+'.ActivityView')
+	_log = loggers.getLogger(__name__+'.ActivityView')
 
 	def __init__(self, parent, config_page=None):
 		super(ActivityView, self).__init__(parent)
@@ -258,7 +259,7 @@ class ActivityView(QtWebKit.QWebView):
 
 
 class MovieInfoView(ActivityView):
-	_log = logging.getLogger(__name__+'.MovieInfoView')
+	_log = loggers.getLogger(__name__+'.MovieInfoView')
 
 	def _getHtml(self, entities, page):
 		return self.loadMovieInfo(entities[0])
@@ -321,7 +322,7 @@ class MovieInfoView(ActivityView):
 
 
 class StatusView(ActivityView):
-	_log = logging.getLogger(__name__+'.StatusView')
+	_log = loggers.getLogger(__name__+'.StatusView')
 	def _getHtml(self, entities, page):
 		return self.getSelectionSummary(page, taskInfo=True)
 

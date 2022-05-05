@@ -53,8 +53,7 @@ import time, re
 import socket
 
 import qshot
-from qshot import odict
-from qshot.lib.qpath import Path2 as Path
+from qshot import odict, Path
 
 ROOT = 'N:/kardemommeby/feature'
 SLATE_DIR = r'//qfile01.qvisten.no/storage/kardemommeby/feature/output/shoot'

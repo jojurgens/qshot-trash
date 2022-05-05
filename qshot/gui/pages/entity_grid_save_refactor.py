@@ -13,7 +13,7 @@ from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.core
 import qshot.gui.readers as rd
-from entity_grid import PageGrid, GridInject
+from . import entity_grid
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
@@ -110,7 +110,7 @@ def GRID_onDataChanged(self, column, entities, value, caller='', highlight=False
 		# Temp solution for saving hours to FileMaker.
 		# This will all be refactored BIGTIME but we need it to work now
 		# 2021-06-21
-		from qshot.apps.fmsync import update_fm_activities
+		from qshot.apps.qclock import update_fm_activities
 		update_fm_activities.shitball(entities, column, value)
 		pg = self.appGrid.page()
 		pg.reloadGridFromPage()
@@ -219,14 +219,13 @@ def _onTakeStatusChanged(self, rows, value):
 
 
 def PAGE_command_delegator(self, what, args):
-	isinstance(self.pageGrid, PageGrid)
+	isinstance(self.pageGrid, entity_grid.PageGrid)
 	if what==c.grSave_saveTask:
 		saveTask2018(self, args)
 
 	elif what=='save_multiple':
 		if self.page_type=='Shot':
-			import qshot.entities.shot.form_old.shitform_scratch as scratch
-			scratch.save_MULTI_SHITBANG(self, **args)
+			_uglyOldMultiSaveShots(self, **args)
 		else:
 			data = []
 			for id in args['ids']:
@@ -254,18 +253,36 @@ def PAGE_command_delegator(self, what, args):
 		'rows': [{'code': u'08_a-team_019_comp', 'entity_type': 'Task', 'id': 7687L}],
 		'value': 'hand'}
 		"""
-##		if self.page_type=='Shot':
-##			import qshot.entities.shot.form_old.shitform_scratch as scratch
-##			scratch.save_MULTI_SHITBANG(self, **args)
 		GRID_onDataChanged(self.pageGrid, caller='save'+'_multiple_jan2017', **args)
 		if 'tm' in args:
 			print('_command_delegator SAVE',round(time.time()-args['tm'], 3), 'sec:')
 
+def _uglyOldMultiSaveShots(self, colname, ids, value):
+	# Worthless shit code, gonna refactor
+	LOG.debug('_uglyOldMultiSaveShots')
+	data = []
+	for id in ids:
+		data.append({'entity_type': 'Shot', 'id': id})
 
+	goToHellYouPieceOfShit = getattr(self, 'formGrid', self.pageGrid)
+	goToHellYouPieceOfShit._onDataChanged(colname, data, value,
+										  caller = 'details_scratch.save_MULTI_SHITBANG')
+	try:
+		name = self.formGrid.COLUMNS[colname]['nicename']
+		try:
+			if len(ids)==1:
+				self.form.show_message(['Saved %s on 1 shot' % name])
+			else:
+				self.form.show_message(['Saved %s on %i shots' % (name, len(ids))])
+		except Exception as err:
+			print(err)
+	except:
+		pass
 
+qshot._SPAGHETTI = 'save tasks need total refactor'
 def saveTask2018(self, args):
 	self._log.debug('Save task')
-	isinstance(self.pageGrid.gridUpdater, GridInject)
+	isinstance(self.pageGrid.gridUpdater, entity_grid.GridInject)
 	import qshot.api.task as api_task # lazy import
 	self.widget.setCursor(Qt.BusyCursor)
 	currentSelection = self.selectedEntities()

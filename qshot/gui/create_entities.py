@@ -63,7 +63,7 @@ class CreateEntity(qtwindow.MainWindow):
 		self.gui = self.ui_file.Ui_MainWindow()
 		self.gui.setupUi(self)
 		if hasattr(self.gui, 'testButton'):
-			self.gui.testButton.hide()
+			self.gui.testButton.setVisible(qshot.DEBUGMODE)
 
 	def insertProjectMenu(self, project, layout, index):
 		w = self.gui.f_project = qshot.gui.widgets.projectmenu.ProjectMenuButton(self)
@@ -72,9 +72,9 @@ class CreateEntity(qtwindow.MainWindow):
 			w.setProject(project['code'])
 			w.setText(project.get('name', project['code']))
 
-	def initSlots(self):
+	def _setupSignals(self):
 		if hasattr(self.gui, 'saveButton'):
-			self.gui.saveButton.clicked[bool].connect(self.saveEntities)
+			self.gui.saveButton.clicked.connect(lambda *x: self.saveEntities())
 		else:
 			self.gui.buttonBox.accepted.connect(self.saveEntities)
 
@@ -111,13 +111,31 @@ class CreateEntity(qtwindow.MainWindow):
 			if hasattr(widget, 'getValue'):
 				values[k] = widget.getValue()
 			else:
-				values[k] = self.getValue(widget) # qt.MainWindow method
-		values['project'] = self.project
+				values[k] = qth.getValue(widget)
 		return values
 
+	def validate(self, showWarning=True):
+		ok = True
+		values = self.getValues()
+		for k in self.required:
+			label = self.gui.__dict__.get('label_'+k, self.gui.__dict__.get('l_'+k))
+			if not values[k]:
+				label.setStyleSheet('color:red')
+				ok = False
+			else:
+				label.setStyleSheet('')
+		if not ok and showWarning:
+			QtGui.QMessageBox.warning(self, 'Incomplete Data', 'Missing required values')
+		return ok
+
 	def clear(self, *x):
-		for lineEdit in self.findChildren(QtGui.QLineEdit):
-			self.setValue(lineEdit, '')
+		for name, widget in self.gui.__dict__.items():
+			if isinstance(widget, QtGui.QLineEdit):
+				qth.setValue2(widget, '')
+			if isinstance(widget, QtGui.QComboBox):
+				qth.setComboValue(widget, 0, True)
+			if isinstance(widget, projectmenu.ProjectMenuButton2):
+				widget.clearProject()
 
 	def test(self):
 		from random import randint
@@ -177,7 +195,6 @@ class CreateEntity(qtwindow.MainWindow):
 		self.gui.saveButton.setDisabled(True)
 		self.before_save.emit()
 		return self.getValues()
-		#entities = self.saveEntities(**values)
 
 	def _afterSave(self, entities, showMessage=True):
 		if not isinstance(entities, (list,tuple)):
@@ -197,7 +214,8 @@ class CreateEntity(qtwindow.MainWindow):
 		if self._closeWhenDone:
 			self.close()
 		else:
-			self.showMessage('Created '+typ, text)
+			if showMessage:
+				self.showMessage('Created '+typ, text)
 			self._restoreAfterSave()
 
 	def _restoreAfterSave(self):
@@ -302,9 +320,10 @@ class CreateConfig(CreateEntity):
 class CreateColumnSchema(CreateEntity):
 	entity_type = 'ColumnSchema'
 	ui_file = create_columnschema_ui
+	required = ['code', 'datatype', 'link_type', 'name', 'project']
 
 	def __init__(self, parent, APPX, project=None, standalone=False,
-	             entityData=None, closeWhenDone=False, showRestartMessage=False):
+	             entityData=None, closeWhenDone=False, showRestartMessage=True):
 		super(CreateColumnSchema, self).__init__(parent, APPX, project,
 		                                         standalone, entityData, closeWhenDone)
 		self._showRestartMessage = showRestartMessage
@@ -316,55 +335,130 @@ class CreateColumnSchema(CreateEntity):
 		    lambda *x: setattr(self.gui.f_code, 'EDITED', True))
 		self.gui.f_code.EDITED = False
 
+		self.gui.f_link_type.addItem('')
+		for typ in qshot.sql.model._HAS_CUSTOM_COLUMNS:
+			self.gui.f_link_type.addItem(typ)
+
 		self.gui.f_project.setProject(self.project)
 		qth.setValue(self.gui.f_link_type,
 		             self._entityData.get('link_type', 'Shot'))
+		self.refreshGui()
+		if qshot.DEBUGMODE:
+			from qshot.lib.qdebug.widgets import build_reload_button
+			build_reload_button(self, parentLayout=self.gui.horizontalLayout_5)
+
+	def _setupSignals(self):
+		super(CreateColumnSchema, self)._setupSignals()
+		self.gui.f_datatype.currentIndexChanged.connect(self.refreshGui)
+		self.gui.f_link_type.currentIndexChanged.connect(self.refreshGui)
+		self.gui.editListValuesButton.clicked.connect(self._showListEditor)
+
+	def refreshGui(self):
+		dataType = self.dataType()
+		for dt in ('str', 'bool', 'int', 'float'):
+			label = getattr(self.gui, 'l_default_'+dt)
+			widget = getattr(self.gui, 'default_'+dt)
+			label.setVisible(dt==dataType)
+			widget.setVisible(dt==dataType)
+
+		self.gui.editListValuesButton.setVisible(dataType=='list')
+		self.gui.default_list.setVisible(dataType=='list')
+		self.gui.f_project.setEnabled(self.gui.f_link_type.currentText()!='Project')
 
 	def _nameEdited(self, text):
 		code = h.str_safe(text).lower()
+		while code and code[0].isdigit():
+			code = code[1:]
 		if code==self.gui.f_code.text():
 			self.gui.f_code.EDITED = False
 		if not self.gui.f_code.EDITED:
 			self.gui.f_code.setText(code)
 
+	def dataType(self):
+		typ = qth.getComboValue(self.gui.f_datatype)
+		if typ=='Asset List':
+			return assetlist
+		else:
+			return typ.split('(')[-1].split(')')[0].lower()
+
+	def _showListEditor(self):
+		words = [x.strip()
+				 for x in self.gui.default_list.toPlainText().split(',')
+				 if x.strip()]
+		from qshot.qt.widgets.editDataTable import DataTableDialog
+		self.listEdit = DataTableDialog(self, words)
+		self.listEdit.show()
+		def finshedEditing(x):
+			self.gui.default_list.setPlainText(u','.join(x))
+			self.listEdit.close()
+		self.listEdit.finished.connect(finshedEditing)
+
+	def getValues(self):
+		values = super(CreateColumnSchema, self).getValues()
+		values['code'] = h.str_safe(values['code'].strip())
+		if values['link_type']=='Project':
+			assert 'Project' not in values
+		values['datatype'] = self.dataType()
+		for typ in ('str', 'int', 'float', 'bool', 'list'):
+			if self.dataType()==typ:
+				values['default_value'] = qth.getValue(getattr(self.gui, 'default_' + typ))
+		return values
+
 	def saveEntities(self):
-		import qshot.api.properties as custcol
+		if not self.validate():
+			return
+		import qshot.api.custom_columns as custcol
 		values = self._beforeSave()
 		project = api.resolve_one('Project', values['project'])
-		code = custcol.get_column_name(values['link_type'], project, values['code'])
-		datatype = ('assetlist' if values['datatype']=='Asset List'
-		            else values['datatype'].split('(')[-1].split(')')[0])
-		#kwargs.update(locals().copy())
-		#del kwargs['self'], kwargs['custcol'], kwargs['kwargs']
 
 		entity = custcol.ColumnSchemaCache.get(values['link_type'], project,
-		                                       column_name=code,
-		                                       refresh=True)
+		                                       column_name=values['code'], refresh=True)
 		if entity:
 			QtGui.QMessageBox.warning(self, 'Column Exists',
 			                          "A column named '%s' already exists on this project" % code,
 			                          QtGui.QMessageBox.Ok)
+			self._restoreAfterSave()
 			return
 
-		args = {
-		    'code': code,
-		    'project': project,
-		    'name': values['name'],
-		    'category': values['category'],
-		    'datatype': datatype,
+		args = {k: values[k] for k in ('code', 'project', 'name', 'category',
+									   'link_type', 'default_value', 'description')}
+		args.update({
+		    'datatype':        self.dataType(),
 		    'default_visible': values['default_visible'] and not values['gui_hidden'],
-		    'description': values['description'],
-		    'gui_visible': not values.pop('gui_hidden'),
-		    'link_type': values['link_type']
-		}
-		entity = custcol.get_custom_column_schema(create_missing=True,
-		                                          commit=True, **args)
+		    'gui_visible':     not values.pop('gui_hidden'),
+		})
+		try:
+			entity = custcol.get_schema(create_missing=True,
+										commit=True, **args)
+		except Exception as err:
+			QtGui.QMessageBox.critical(self, 'Create Column Error', str(err))
+			qshot.lib.qdebug.raise_exception(err)
+			self._restoreAfterSave()
+			return
+
 		if self._showRestartMessage:
 			QtGui.QMessageBox.information(self, 'Created Column',
-		                              ("Created %s\n\nPlease restart Qshot, then go to the\n"
-		                               "columns menu to make your new column visible") % entity,
+		                              ("Created %s\n\n"
+									   "You might need to restart Qshot in order to make the new column visible") % entity,
 		                              QtGui.QMessageBox.Ok)
 		self._afterSave(entity, showMessage=not self._showRestartMessage)
+
+	def test(self):
+		from random import randint
+		for name in ('f_category', 'f_code', 'f_name', 'default_str'):
+			getattr(self.gui, name).setText(h.str_random())
+		self.gui.f_project.setProject('qshot_test_project')
+		if self.gui.f_datatype.currentText()=="List":
+			text =','.join([h.str_random() for i in range(randint(1, 10))])
+			self.gui.default_list.setPlainText(text)
+		else:
+			self.gui.f_link_type.setCurrentIndex(1)
+			self.gui.f_datatype.setCurrentIndex(1)
+		import pprint
+		values = self.getValues()
+		values['project'] = values['project'].code
+		valuesText = pprint.pformat(values).replace(" u'", " '")
+		QtGui.QMessageBox.information(self, 'Data', '<pre>%s</pre>' % valuesText)
 
 
 class CreateUsers(CreateEntity):
@@ -374,7 +468,6 @@ class CreateUsers(CreateEntity):
 
 	def saveEntities(self):
 		if not self.validate():
-			QtGui.QMessageBox.warning(self, 'Incomplete', 'Missing required values')
 			return
 		values = self.getValues()
 		values.pop('project', None)
@@ -389,18 +482,6 @@ class CreateUsers(CreateEntity):
 			self._restoreAfterSave()
 			return
 		self._afterSave(entity)
-
-	def validate(self):
-		ok = True
-		values = self.getValues()
-		for k in self.required:
-			label = self.gui.__dict__['label_'+k]
-			if not values[k]:
-				label.setStyleSheet('color:red')
-				ok = False
-			else:
-				label.setStyleSheet('')
-		return ok
 
 
 class CreateSequence(CreateEntity):
@@ -625,7 +706,7 @@ class DialogWrapper(QtGui.QDialog):
 	    'ColumnSchema': CreateColumnSchema,
 	    'User': CreateUsers,
 	    }
-	def __init__(self, parent, app, entity_type='Asset', project='', closeWhenDone=False, **kwargs):
+	def __init__(self, parent, app, entity_type='', project='', closeWhenDone=False, **kwargs):
 		super(DialogWrapper, self).__init__(parent)
 		if entity_type=='Asset':
 			import create_asset
@@ -645,8 +726,12 @@ class DialogWrapper(QtGui.QDialog):
 
 if __name__=='__main__':
 	app = QtGui.QApplication([])
-	##widget = DialogWrapper(None, None, 'ColumnSchema',
-	##                       project='sabeltann', entityData={'link_type': 'Shot'})
-	widget = DialogWrapper(None, None, 'User', project='kutoppen2')
+	widget = DialogWrapper(None, None, 'ColumnSchema',
+	                       project='solan2',
+						   entityData={'link_type': 'Shot'})
 	widget.show()
+	app.exec_()
+
+	widget2 = DialogWrapper(None, None, 'User', project='kutoppen2')
+	widget2.show()
 	app.exec_()

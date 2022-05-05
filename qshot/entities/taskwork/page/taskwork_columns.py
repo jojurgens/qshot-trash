@@ -18,7 +18,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			('groupname','Group',    'str',      False,   {'hidden': True}),
 			('code',         '',     'str',      False,   {'wordwrap': True}),
 			('name',         '',     'str',      False,   {'wordwrap': True, 'hidden': True}),
-		    ('date',         '',     'date',     True,    {'dataSetter': self.date_dataSetter}),
+		    ('date',         '',     'date',     False,    {'dataSetter': self.date_dataSetter}),
 		    ('username',     '',     'str',      False,   qclock),
 		    ('hours',        '',     'float',    True,    {'singleClick': True}),
 		    ('project_id',   '',     'int',      False,   {'hidden': True}),
@@ -28,7 +28,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			('asset_type',   '',     'str',      False,   {'hidden': True}),
 			('task_status',  '',     'str',      False,   {'hidden': True}),
 		    ('status', 'Sync Status','str',      True,    qclock),
-		    ('comment',      '',     'str',      True,    {'singleClick': True}),
+		    ('comment',      'Comment (optional)',
+									 'str',      True,    {'singleClick': True}),
 		    ('_metadata',    '',     'str',      False,   {'hidden': True,
 														   'html': True,
 														   'showCellTooltip': True, # broken?

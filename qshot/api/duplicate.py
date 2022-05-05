@@ -138,14 +138,17 @@ class DuplicateEntity(object):
 
 		if columns:
 			if columns_ignore:
-				raise qshot.exc.ArgumentError("Cannot pass 'columns_ignore' when also passing 'columns'")
-			columns = dict((x, db_columns[x]) for x in db_columns.keys() if x in columns)
+				raise qshot.exc.ArgumentError("Cannot pass 'columns_ignore'"
+											  " when also passing 'columns'")
+			columns = dict((x, db_columns[x]) for x in db_columns.keys()
+						   if x in columns)
 
 		if not columns:
 			if not columns_ignore:
 				columns_ignore = (COLUMNS_IGNORE['all']
 				                  + COLUMNS_IGNORE.get(self.entity_type, []))
-			columns = dict((x, db_columns[x]) for x in db_columns.keys() if x not in columns_ignore)
+			columns = dict((x, db_columns[x]) for x in db_columns.keys()
+						   if x not in columns_ignore)
 
 		return columns, columns_ignore
 
@@ -173,7 +176,7 @@ class DuplicateEntity(object):
 
 		print('-' * 120)
 		print(self.duplicate)
-		columns = sorted(set(self.columns.keys()+self.values.keys()))
+		columns = sorted(set(self.columns.keys() + self.values.keys()))
 		for colname in columns:# sorted(self.columns.keys()):
 			value = data.get(colname)
 			if value not in ('', None) and value != getattr(self.duplicate, colname):

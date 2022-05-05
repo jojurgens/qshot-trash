@@ -1,5 +1,4 @@
 from __future__ import absolute_import
-from qsix import *
 __all__ = ['AssetInfo',  'create_asset']
 
 import time
@@ -40,7 +39,7 @@ def create_asset(code, type='',
 	   UniqueNameError: An Asset named 'monkey' already exists on project 'my_happy_project'
 	"""
 	LOG.notice('Create Asset')
-	args = dict((k,v) for k,v in viewitems(locals().copy())
+	args = dict((k,v) for k,v in locals().copy().items()
 	                  if k not in ('assert_unique', 'add_to_session', 'commit',
 	                               'kwargs', 'project', 'code'))
 	args.update(kwargs)

@@ -16,7 +16,7 @@ import qshot.qt.qtwidgets2 as qtw2
 from qshot import loggers
 from . import menus as qgrid_menus
 from . config import CRASHY
-LOG = loggers.getLogger(__name__)
+LOG = loggers.getLogger('qshot.qgrid.grouping')
 
 
 class Grouping2018(object):
@@ -33,7 +33,7 @@ class Grouping2018(object):
 		isinstance(grid, Controller)
 
 	def setGrouping2018(self, groupConf18, caller=''):
-		LOG.info(str(groupConf18))
+		LOG.debug(str(groupConf18))
 		# FIXME: Seems this is getting called more than once during startup
 		if groupConf18 == [{'column': u'false', 'groupSort': [], 'rowSort': []}]:
 			# some bug with preference saving

@@ -29,7 +29,6 @@ class MainMenuBar(object):
 		self.createMenu = parent.menuCreate # already defined in ui, stupid
 
 		# Set up create actions
-		##parent.actionCreateProject.triggered.connect(lambda: self.createEntity('Project'))
 		parent.actionCreateUser.triggered.connect(lambda: self.createEntity('User'))
 		parent.actionCreateAsset.triggered.connect(lambda: self.createEntity('Asset'))
 		##parent.actionCreateSequence.triggered.connect(lambda: self.createEntity('Sequence'))
@@ -354,29 +353,6 @@ class _ViewContextMenuOld(qshot.qt.widgets.MenuWithTips):
 			                qicons.actions.kill,
 			                tooltip = qhelp.delete_entity)
 
-		# Embed Step/Status menus in Task boxView contextMenu. Broken
-		##if isinstance(self.parent(), QtGui.QListView):
-		##	# Embed Step/Status menus in Task boxView contextMenu. Broken
-		##	if self.entity_type=='Task':
-		##		import qshot.entities.task.page.task_menu as task_menu
-		##
-		##		class TaskMenuInAnotherMenu_boom_boom(task_menu._TaskSummaryMenu_base):
-		##			def __init__(self, DADDY):
-		##				self.IN_BOX = True
-		##				self.selected = DADDY.selected
-		##				self.first = DADDY.first
-		##				self.link_type = DADDY.firstEntity['link_type']
-		##				self.step = DADDY.firstEntity['step']
-		##				self.columnConfig = self.first.kolumnConfig
-		##				self.projectname = DADDY.firstEntity['projectname']
-		##				self.setup_menu(parent_menu=DADDY)
-		##
-		##			def makeAction(self, *args, **kwargs):
-		##				return makeAction(self, *args, **kwargs)
-		##
-		##		TaskMenuInAnotherMenu_boom_boom(self)
-		##		self.addSeparator()
-
 		url = self.first.sourcedata.get('url', '')
 
 		if url:
@@ -608,7 +584,7 @@ if 'dev' in __file__:
 		pass
 else:
 	# Use silly old one in production
-	class ViewContextMenu(_ViewContextMenuOld):
+	class ViewContextMenu(_ViewContextMenu2020):
 		pass
 
 
@@ -774,10 +750,10 @@ class ThumbnailMenu(QtGui.QMenu):
 		import qshot.sql.model as m
 		shot = m.Shot.find_one(m.Shot.id==data['id'])
 		seq = m.Sequence.find_one(m.Sequence.id==data['sequence_id'])
-		import qshot.reader_new as read3
-		latest_version = read3.add_master_version_to_shot([shot], map_entity=False,
-		                                                  caller='use_as_seqthumb')
-		seq._thumbnail = latest_version.values()[0]['_thumbnail']
+		import qshot.gui.readers as rd
+		latest_version = rd.add_latest_version_to_shots([shot], map_entity=False,
+		                                                caller='use_as_seqthumb')
+		seq._thumbnail = list(latest_version.values())[0]['_thumbnail']
 		seq.session.commit()
 
 		self.signal_command.emit('set_dirty', {'page_type': 'Sequence',
@@ -887,7 +863,9 @@ class CopyMenu(QtGui.QMenu):
 		makeAction(self, 'Copy Names to Python List',
 		           lambda *x: self.copyPythonList('code'))
 		makeAction(self, 'Copy Ids to Python List',
-		           lambda *x: self.copyPythonList('id'))
+		           lambda *x: self.copyPythonList('id_list'))
+		makeAction(self, 'Copy Ids as Text',
+		           lambda *x: self.copyPythonList('id_str'))
 		makeAction(self, 'Copy Data to Python Dict', self.copyPythonDict)
 		self.addSeparator()
 
@@ -950,9 +928,14 @@ class CopyMenu(QtGui.QMenu):
 		self._log.debug(statement[:100])
 
 	def copyPythonList(self, key):
-		values = [x[key] for x in self.getData()]
+		if key in ('id_list', 'id_str'):
+			values = [x['id'] for x in self.getData()]
+		else:
+			values = [x[key] for x in self.getData()]
 		if all([isinstance(x, long) for x in values]):
 			values = map(int, values)
+		if key=='id_str':
+			values = ' '.join(map(str, values))
 		self.setClipBoard(str(values))
 		self._log.debug(str(values)[:100])
 
@@ -1235,6 +1218,12 @@ class ExportMenuController(QtCore.QObject):
 			    'icon':     qicons.apps.deadline,
 			    'tooltip':  ('Submit cache jobs for selected shots to Deadline')},
 
+			c.SUBMIT_CACHE_BETA: {
+			    'label':    'Submit Cache Beta',
+			    'callback': self.submitCacheBeta,
+			    'icon':     qicons.apps.deadline,
+			    'tooltip':  ('Submit cache jobs for selected shots to Deadline')},
+
 		    c.EXPORT_CSV: {
 			    'label':    'Export to Excel/CSV (Ctrl+E)',
 			    'callback': lambda: self.exportExcel2019(),
@@ -1268,14 +1257,14 @@ class ExportMenuController(QtCore.QObject):
 		self._log.debug('')
 		self.signal_command.emit(c.SUBMIT_CACHE, {})#{'headers': headers, 'data': data})
 
+	def submitCacheBeta(self):
+		self._log.debug('')
+		self.signal_command.emit(c.SUBMIT_CACHE_BETA, {})#{'headers': headers, 'data': data})
+
 	def exportAnnotatedThumbnails(self):
 		self._log.debug('')
 		self.appx.gui.setBusyCursor()
 		shots = self.appx.selectedEntities(None)
-##		if 'assets' not in shots[0]:
-##			QtGui.QMessageBox.warning(self, 'Not so fast',
-##			                          'Please wait until assets have loaded',
-##			                          QtGui.QMessageBox.Ok)
 		import qshot.projects.solan3.carlos_thumbnails as carlos
 		carlos._showInQshot(self.appx.window, shots)
 		self.appx.gui.setArrowCursor()
@@ -1295,7 +1284,6 @@ class ExportMenu(QtGui.QMenu):
 
 	def __init__(self, parent, entity_type, actions):
 		super(ExportMenu, self).__init__(parent)
-		#isinstance(actions, ExportMenuController.actions)
 		self.DICT = self.__dict__
 		self.useSelectedRows = False
 
@@ -1310,17 +1298,10 @@ class ExportMenu(QtGui.QMenu):
 			makeAction(self, **actions[c.EXPORT_EDL])
 			self.addSeparator()
 			makeAction(self, **actions[c.SUBMIT_CACHE])
+			makeAction(self, **actions[c.SUBMIT_CACHE_BETA])
 
 		if entity_type in ('Shot', 'Version'):
 			makeAction(self, **actions[c.EXPORT_EDITORIAL_MOV])
-
-		##if entity_type in ('Shot','Sequence'):
-		##	self.addSeparator()
-		##	makeAction(self, **actions[c.EXPORT_FREDSFUNKYFLYER+'_anim_start'])
-		##	makeAction(self, **actions[c.EXPORT_FREDSFUNKYFLYER+'_anim_end'])
-		##	makeAction(self, **actions[c.EXPORT_FREDSFUNKYFLYER+'_light_start'])
-		##	makeAction(self, **actions[c.EXPORT_FREDSFUNKYFLYER+'_light_end'])
-		##	self.addSeparator()
 
 		self.addSeparator()
 

@@ -1,5 +1,5 @@
 from __future__ import print_function
-import logging
+from qshot import loggers
 
 import qshot
 import qshot.icons2 as qicons
@@ -7,7 +7,7 @@ from qshot.qt import QtGui,QtCore,Qt
 from qshot.api._base import resolve
 import qshot.entities.note.ui.create_taskstatus_note_dialog_ui as ui
 
-LOG = logging.getLogger(__name__)
+LOG = loggers.getLogger(__name__)
 
 class CreateTaskStatusNoteDialog(QtGui.QDialog):
 	create_taskstatus_note = QtCore.Signal(object, unicode, unicode, unicode, unicode)

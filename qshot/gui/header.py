@@ -31,14 +31,14 @@ _extra_debug_buttons = False #qshot.USERNAME in ('jo', 'jo.jurgens') or 'dev' in
 _extra_debug_buttons2 = False
 _OPTIONS = {
     'button_duplicate':  _extra_debug_buttons2,
-    'button_logwindow':  _extra_debug_buttons2,
+    'button_logwindow':  qshot.DEBUGMODE,
     'button_tooltip':    _extra_debug_buttons2,
     'button_reload':     _extra_debug_buttons,
     'button_restart':    _extra_debug_buttons2,
     'button_save':       _extra_debug_buttons2,
-    'button_wing':       _extra_debug_buttons,
+    'button_wing':       qshot.DEBUGMODE,
     'button_debugMenu':  False,
-	'button_timing':     _extra_debug_buttons,
+	'button_timing':     qshot.DEBUGMODE,
 	'button_qlaunch':    True,
 	'button_help':       True,
     'note_count_thread': False
@@ -326,7 +326,7 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 						                      'font-weight:bold; text-align:right')
 			self.test_db_warning.setText(' - '.join(warnings))
 		#else:
-		#	self.test_db_warning.setText('database: %s' % qshot.database_config._mysql_hostname)
+		#	self.test_db_warning.setText('database: %s' % qshot.database_config.hostname)
 
 		if dev_version or qshot.database_config.test_db:
 			self.test_db_warning.setToolTip(path+'\n'+qshot.get_environment()['text'])
@@ -465,10 +465,10 @@ class ProjectNavBar(object):
 	"""
 
 	class _ProjectMenuHackbang(projectmenu.ProjectMenu):
-		signal_select_shit = QtCore.pyqtSignal(object, str)
-		def _on_project_selected(self, project, icon):
+		headerProjectMenuChanged = QtCore.pyqtSignal(object, str)
+		def _projectSelected(self, project, icon):
 			name = project['name'].replace('&','&&')
-			self.signal_select_shit.emit(project, self.ENTITY_TYPE)
+			self.headerProjectMenuChanged.emit(project, self.ENTITY_TYPE)
 
 	def __init__(self, header):
 		self._header = header
@@ -478,9 +478,6 @@ class ProjectNavBar(object):
 		for k, widget in self._header.__dict__.items():
 			if k.startswith('pageLink_'):
 				pageType = k.split('_')[-1]
-				#for pageType in qshot.gui.main_pages.PageManager.pages.keys():
-				#button = getattr(header, 'pageLink_'+pageType, None)
-				#if button:
 				self._buttons[pageType] = widget
 				widget.clicked[bool].connect(lambda x, t=pageType: \
 					                         self._mainWindow.setPage(t))
@@ -492,7 +489,7 @@ class ProjectNavBar(object):
 
 	def _setupProjectMenu(self):
 		self._projectMenu = self._ProjectMenuHackbang(self._header.centralwidget, None)
-		self._projectMenu.signal_select_shit.connect(self.switchSHIT)
+		self._projectMenu.headerProjectMenuChanged.connect(self.switchSHIT)
 
 	def _setupPageButtonMenu(self):
 		menu = custom_pages.CustomPagesMenu(self._header.pageLink_Pages,
@@ -508,7 +505,7 @@ class ProjectNavBar(object):
 		projectname = (project['code'] if project else None)
 		LOG.nag('projectChanged %s' % projectname)
 		hideTabs = ['Home', 'Task', 'Scene', 'Cutlist', 'Playlist',
-		            'Cut', 'Take', 'Movie', 'Render', 'Slate']
+		            'Cut', 'Take', 'Movie', 'Render', 'Slate', 'Element']
 
 		goToHell = (
 			'2020_for_our_air 2020_partnertrailer accellerator aukrustdoku'
@@ -523,7 +520,10 @@ class ProjectNavBar(object):
 		if projectname in ('kardemommeby',): # dbconfig
 			hideOverride.append('Slate')
 
-		if projectname in qsconfig.projects.has_takes:
+		if qshot._ELEMENTS:
+			hideOverride.append('Element')
+
+		if projectname in qsconfig.projects.has_takes: # dbconfig
 			LOG.nag('Show Take tab')
 			hideOverride.append('Take')
 			dbconfig.show_render_page.getbool(1003)
@@ -532,12 +532,7 @@ class ProjectNavBar(object):
 			LOG.nag('Show Render tab')
 			hideOverride.append('Render')
 
-		if projectname in qsconfig.projects.has_review:
-			LOG.nag('Show Review/Playlist tabs')
-			hideOverride.append('Playlist')
-
-		if qshot._PLAYLIST:
-			hideOverride.append('Playlist')
+		hideOverride.append('Playlist')
 		#if projectname in qsconfig.projects.has_cutlists:
 		#	LOG.nag('Show Cutlist tabs')
 		#	hideOverride.append('Cutlist')
@@ -550,12 +545,11 @@ class ProjectNavBar(object):
 				if name in hideOverride:
 					widget.show()
 
-		if qshot._PLAYLIST:
-			self._header.pageLinkSep_Movie.show()
-			self._header.pageLinkSep_Playlist.hide()
-			self._header.pageLink_Playlist.setText('Playlists')
-			self._header.pageLink_Playlist.setMinimumSize(QtCore.QSize(55, 0))
-			self._header.pageLink_Playlist.setMaximumSize(QtCore.QSize(55, 24))
+		self._header.pageLinkSep_Movie.show()
+		self._header.pageLinkSep_Playlist.hide()
+		self._header.pageLink_Playlist.setText('Playlists')
+		self._header.pageLink_Playlist.setMinimumSize(QtCore.QSize(55, 0))
+		self._header.pageLink_Playlist.setMaximumSize(QtCore.QSize(55, 24))
 
 		# Just hide back/forwards buttons by removing the icon. We'll still
 		# have them in the gui to maintain the spacing
@@ -631,7 +625,7 @@ class NoteCountLabel(qshot.qt.widgets.LabelWithMenu):
 	def setup(self, APPX):
 		self.appx = qshot.core.connect_to_app2(self, APPX, 'NoteCountLabel')
 		self._noteCount = None,None
-		sleep_seconds = self.appx.dbconfig.get('NoteCountThread-sleep')
+		sleep_seconds = 30
 		self.noteCountThread = NoteCountThread(self, sleep_seconds)
 		self.noteCountThread.got_count.connect(self.setCount)
 

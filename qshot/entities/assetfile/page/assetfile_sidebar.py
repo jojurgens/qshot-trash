@@ -25,6 +25,7 @@ class SideBarTabWidget(QtGui.QTabWidget):
 		self.sideBarWidget = self # compatibility hack
 		self.gui = self # compatibility hack
 		self.setTabPosition(QtGui.QTabWidget.West)
+		self.gui = self # compatibility with other sidebars
 
 		self.main = MainSideBar(self, **kwargs)
 		self.addTab(self.main.sideBarWidget, qicons.actions.search.QIcon,

@@ -35,16 +35,7 @@ _ICONS2 = {
         ('sticky',  'Sticky', qicons.Icon(_iconpath+'/sticky.png')),
         ('comment', 'Info',   qicons.Icon(_iconpath+'/info.png')),
         ('todo',    'ToDo',   qicons.Icon(_iconpath+'/todo.png'))
-    ],
-    #'status': [
-    #    #('unread', 'Unread',      qicons.shotgun.rdy),
-    #    ('ready',   'Ready',        qicons.shotgun.rdy),
-    #    ('ip',     'In Progress', qicons.shotgun.ip),
-    #    ('rev',    'To Approval', qicons.shotgun.rev),
-    #    ('apr',    'Approved',    qicons.shotgun.apr),
-    #    ('apr',    'Rejected',    qicons.shotgun.rej),
-    #    ('closed', 'Closed',      qicons.shotgun.omt)
-    #]
+    ]
 }
 _GRID_COLOR = (180,180,180)
 _GRID_LINE_WIDTH = 0.4
@@ -114,64 +105,16 @@ class NoteIconDelegate(icon_columns.IconTextDelegate):
 			if index.row()%2==0:
 				# dark/light are wrong!
 				backgroundColor = self.cachedColors('brush_rowLight')  # 57
-				#backgroundColor = self.cachedColors('note:rowLight')  # 57
 				self.__colorWhere = 7
 				returnBrush = False
 			else:
 				backgroundColor = self.cachedColors('brush_rowDark')  # 65
-				#backgroundColor = self.cachedColors('note:rowDark')  # 65
 				returnBrush = False
 				self.__colorWhere = 8
 
 		if returnBrush:
 			return fontColor, backgroundColor.qbrush
 		return fontColor, backgroundColor
-
-
-##	def cachedColors(self, color=''):
-##		import qshot.config._stupid_gui_config as config_gui
-##		gridColors = config_gui.look['colors']['grid_note']
-##		if not hasattr(self, '_cach2edColors'):
-##			self._cachedColors = {
-##			    'rowSelected':     Color2(gridColors['rowSelected']),
-##			    'rowHover':        Color2(gridColors['rowHover']),
-##			    'fontColor':       Color2(gridColors['text']).qcolor.toRgb(),
-##			    'font_QColor':     Color2(gridColors['text']).qcolor,
-##
-##			    'rowLight': Color2(gridColors['rowLight']),
-##			    'rowDark':  Color2(gridColors['rowDark']),
-##
-##			    'brush_rowLight': QBrush(QColor(*gridColors['rowLight'])),
-##			    'brush_rowDark':  QBrush(QColor(*gridColors['rowDark'])),
-##
-##			    'note:rowLight': Color2(gridColors['rowLight']),
-##			    'note:rowDark':  Color2(gridColors['rowDark']),
-##
-##			    'rowLightRefactor': Color2(gridColors['rowLight']),
-##			    'rowDarkRefactor':  Color2(gridColors['rowDark']),
-##
-##			    #'note:rowLight': Color2(gridColors['rowLight']),
-##			    #'note:rowDark':  Color2(gridColors['rowDark']),
-##
-##			    'gridLines':        Color2(gridColors['gridLines']),
-##			    'textDimmed':       QColor(175,175,175),
-##			    'veryDimmed':       QColor(140,140,140)
-##			}
-##			# hard coded hack to use lighter hover and selection colors if light gui
-##			if gridColors['rowDark'][0] > 150 or gridColors['rowDark'][0] > 150:
-##				self._cachedColors['rowHover'] = Color2(gridColors['light:rowHover'])
-##				self._cachedColors['rowSelected'] = Color2(gridColors['light:rowSelected'])
-##
-##			self._cachedColors['rowSelectedDark']       = self._cachedColors['rowSelected'].hsvChange(200, 0, 10)
-##			self._cachedColors['rowSelected_hover']     = self._cachedColors['rowSelected'].hsvChange(0, 10, 23)
-##			self._cachedColors['rowSelectedDark_hover'] = self._cachedColors['rowSelectedDark'].hsvChange(0, 10, 23)
-##			self._cachedColors['rowVerticalSelect']     = self._cachedColors['rowSelected'].hsvChange(0, 20, 0)
-##			self._cachedColors['rowVerticalSelectDark'] = self._cachedColors['rowSelected'].hsvChange(0, 20, 10)
-##
-##		if color:
-##			return self._cachedColors[color]
-##		else:
-##			return self._cachedColors
 
 
 class NoteSummaryDelegate(NoteIconDelegate):
@@ -314,17 +257,6 @@ class NoteThumbnailDelegate(qgrid_delegates.FilmStripDelegate):
 		self._pen = QPen(QColor(*_GRID_COLOR))
 		self._pen.setWidthF(_GRID_LINE_WIDTH)
 
-##	def paint(self, painter, option, index):
-##		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
-##		if 'thumbnail' in rowDataX:
-##			thumb = rowDataX['thumbnail']
-##		else:
-##			thumb = qshot.thumbnail.extract_thumbnail(rowDataX, inject=True, sql=)
-##		#if thumb in ('', 'not_extracted'):
-##		#	self.paintBackground(painter, option, index, colConfigX)
-##		#else:
-##		super(NoteThumbnailDelegate, self).paint(painter, option, index)
-
 	def drawGrid(self, painter, option, index, colConfigX,
 	             drawTopGridLine=False, drawBottomLine=False):
 		with PainterSaveRestore(painter):
@@ -332,7 +264,6 @@ class NoteThumbnailDelegate(qgrid_delegates.FilmStripDelegate):
 			lines = []
 			rect = option.rect
 			x,y,r,b = rect.x(), rect.y(), rect.right(), rect.bottom()
-			#lines.append(QtCore.QLine(x, b, r, b))
 			painter.drawLine(QtCore.QLine(x, b, r, b))
 
 def _delegate_init(self, *args, **kwargs):
@@ -361,7 +292,6 @@ def _delegate_drawGrid(self, painter, option, index, drawTopGridLine=False):
 		lines = []
 		rect = option.rect
 		x,y,r,b = rect.x(), rect.y(), rect.right(), rect.bottom()
-		##lines.append(QtCore.QLine(x, b, r, b))
 		painter.drawLine(QtCore.QLine(x, b, r, b))
 
 
@@ -387,19 +317,3 @@ for cls in (NoteIconDelegate, #NoteThumbnailDelegate,
 		cls.__init__ = _delegate_init
 	cls.sizeHint = _delegate_sizeHint
 	cls.drawGrid = _delegate_drawGrid
-
-##def _delegate_getColors2019(self, painter, option, index, columnConfig,
-##                   itemX=None, colConfigX=None, rowDataX=None, cellDataX=None):
-##	#itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
-##	x = qgrid_delegates.BaseDelegate.getColors2019(
-##	                                self, painter, option, index, columnConfig,
-##	                                itemX, colConfigX, rowDataX, cellDataX)
-##	fontColor, backgroundColor = x
-##	if rowDataX and rowDataX['closed']:
-##		fontColor = QtGui.QColor('grey').toRgb()
-##	return fontColor, backgroundColor
-##
-##for cls in (NoteIconDelegate,
-##            NoteThumbnailDelegate, NoteTextDelegate, NoteHtmlDelegate):
-##	cls.getColors2019 = _delegate_getColors2019
-##NoteSummaryDelegate.getColors2019 = qgrid_delegates.BaseDelegate.getColors2019

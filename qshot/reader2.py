@@ -1,50 +1,3 @@
-"""
-
-			sort_column = dconf.playback_by_date__order_by.getconf(entities[0]['projectname'])
-			exclude_steps = dconf.playback_by_date__exclude_steps.getconf(entities[0]['projectname'])
-			shot_versions = sorted(shot_versions, key=lambda v: v['newest'])
-
-			# Exclude a few steps we don't want to show by default when
-			# showing by date (vfx, assetsim, etc)
-			shot_versions = [v for v in shot_versions_all
-		                     if v['step'] not in exclude_steps]
-			if not shot_versions:
-				# Oh darn, we have nothing to show. Very well, show the
-				# ignored suckers after all then
-				shot_versions = shot_versions_all
-
-
-
-			sort_column = dconf.playback_by_date__order_by.getconf(entities[0]['projectname'])
-			exclude_steps = dconf.playback_by_date__exclude_steps.getconf(entities[0]['projectname'])
-				shot_versions = sorted(shot_versions, key=lambda v: v['newest'])
-
-				# Exclude a few steps we don't want to show by default when
-				# showing by date (vfx, assetsim, etc)
-				shot_versions = [v for v in shot_versions_all
-				                 if v['step'] not in exclude_steps]
-				if not shot_versions:
-					# Oh darn, we have nothing to show. Very well, show the
-					# ignored suckers after all then
-					shot_versions = shot_versions_all
-
-
-		if data['projectname'] not in ('kongsberg_uae','elias'):# dbconfig
-			# Show the thumbnails embedded in Shot record, not the thumbnail for
-			# whichever version is loaded subsequently
-			pass
-		else:
-		 .>>
-
-		if dconf.shotlist_load__defer_thumbnails.getbool(data['projectname']):
-			# Show the thumbnails embedded in Shot record, not the thumbnail for
-			# whichever version is loaded subsequently
-			pass
-		else:
-			data['thumbnail'] = 'deferred'
-			try:
-				if sequences:
-"""
 from __future__ import print_function, division
 import time
 import datetime as dt
@@ -55,23 +8,14 @@ import qshot.config as CONFIG
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 import qshot.config.tasks as config_tasks
-import qshot.reader_new as read3
 
 from qshot import loggers
 PRTIME= loggers.print_timing
 
 _NO_VALUE = qshot._NO_VALUE
 import qshot.config.dbconfig as dconf
-
-"""
-Say you have the Qshot api, with the underlying SqlAlchemy model
-Then on the other side you have the gui, with the Qt views and models
-In the middle you have the layer that receives CRUD requests from the gui, and sends it to the api
-It also does a lot of massaging of data returned from api, like combining data from various columns that will be displayed in a custom column
-
-What woyld you call this? The MVC words are taken and calling it 'requests'
-is confi=using because thats one of the most used Python pacakges already
-"""
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
 
 if 1:
 	def GET_FUCKSHIT(entity_type, project, filters,
@@ -79,9 +23,11 @@ if 1:
 	                 limit = None,
 	                 caller = '',
 	                 query_name = ''):
+		import qshot.gui.readers as rd
+
 		caller += 'reader.GET_FUCKSHIT > '
-		if not qshot.DEBUGMODE:
-			sqh.replace_sessions(caller='GET_FUCKSHIT', print_=False, _log_warning=False) # reconnect before running main QShot gui load
+		LOG.debug('%s %s' % (entity_type, filters))
+		sqh.replace_sessions(caller='GET_FUCKSHIT', print_=False, _log_warning=False) # reconnect before running main QShot gui load
 
 		if entity_type == 'Config':
 			return get_dbconfig(filters)
@@ -105,31 +51,30 @@ if 1:
 		# SHOT
 		if entity_type=='Shot':
 			try:
-				result = read3.find_shots(project = projectname,
-										  caller = caller,
-										  query_name = query_name,
-										  **filters)
+				result = rd.get_shots(project = projectname,
+									  caller = caller,
+									  query_name = query_name,
+									  **filters)
 			except TypeError:
 				# Slate shot tab fail
-				result = read3.find_shots(project = projectname,
-										  caller = caller,
-										  query_name = query_name,
-										  conditions=filters)
+				result = rd.get_shots(project = projectname,
+									  caller = caller,
+									  query_name = query_name,
+									  conditions=filters)
 
 
 		elif entity_type in (qshot.constants.CUTLIST_PAGETYPE,
 		                     qshot.constants.PLAYLIST_PAGETYPE):
-			result = read3._find_play_cut_items(entity_type=entity_type,
-			                                    conditions = filters,
-			                                    project = projectname,
-			                                    caller = caller,
-			                                    query_name = query_name)
+			result = rd._get_play_cut_items(entity_type=entity_type,
+											conditions = filters,
+											project = projectname,
+											caller = caller,
+											query_name = query_name)
 		# SEQUENCE
 		elif entity_type=='Sequence':
 			result = api._gui_find('Sequence', filters,
 			                       projectname = projectname,
 			                       query_name=query_name)
-			result.execute(True, caller)
 
 		# TAKE
 		elif entity_type=='Assetfile':
@@ -147,7 +92,7 @@ if 1:
 		elif entity_type=='Version':
 			if 'project' not in filters:
 				filters['project'] = project
-			result = read3.READ_find_versions(filters, query_name=query_name)
+			result = rd.get_versions(filters, query_name=query_name)
 
 		# PROJECT
 		elif entity_type=='Project':
@@ -156,7 +101,6 @@ if 1:
 
 		# TASK
 		elif entity_type=='Task':
-			import qshot.gui.readers as rd
 			result = rd.find_tasks(filters, limit=limit, query_name=query_name)
 
 		# ASSETFILE
@@ -170,6 +114,7 @@ if 1:
 			result = computer_load.load(filters, query_name=query_name)
 
 		elif entity_type=='Work':# and filters.get('FILEMAKER_SHITHACK'):
+			from qshot.apps.qclock.qshot_readers import get_fmhours_normalized
 			shithack = get_fmhours_normalized(filters)
 			return shithack
 
@@ -193,7 +138,6 @@ if 1:
 
 			result = api._gui_find(entity_type, filters, **args)
 			if entity_type=='TaskWork':
-				import qshot.gui.readers as rd
 				for tw in result:
 					rd._extract_taskwork_metadata(tw)
 			elif entity_type=='Qa_hours':
@@ -202,38 +146,6 @@ if 1:
 						if row[k]:
 							row[k] = row[k].capitalize()
 		return result
-
-def get_fmhours_normalized(filters):
-	for clause in filters.get('conditions', {}).get('conditions', []):
-		filtrs = clause['conditions']
-		for shitfuck in filtrs:
-			if isinstance(shitfuck, (tuple, list)):
-				if shitfuck[0]=='fm_activity_label':
-					shitfuck[0] = 'activity_label'
-				elif shitfuck[0]=='fm_project_name':
-					shitfuck[0] = 'project_name'
-				elif shitfuck[0]=='fm_username':
-					# Whatever.. deal with this later, man
-					stupidquery = ("SELECT fm FROM User"
-						           " WHERE fm_nickname IN ('%s')"
-						           % "', '".join([x for x in shitfuck[2]]))
-					fm_id_hack = api.execute_query(stupidquery)
-					if fm_id_hack:
-						shitfuck[0] = 'sheet_employee_id'
-						shitfuck[2] = [x['fm'] for x in fm_id_hack]
-
-	import qshot.apps.fmsync.filemaker as fm
-	args = {
-	    'filters': filters.get('conditions'),
-	    'use_test_db': filters.get('use_test_db', False),
-	    'filter_days': filters.get('filter_days'),
-	    'add_missing_days': filters.get('add_missing_days')
-	}
-	hours = fm.normalize_hours(**args)
-	for hr in hours:
-		hr['id'] = hr['fm'] + (hr['day'] / 100)
-		#hr['id'] = (hr['fm'] * 100000) + hr['day']
-	return hours
 
 
 def get_dbconfig(filters):
@@ -308,287 +220,6 @@ def get_seqnames(project, task_status='',
 			q['status'] = 'wtg'
 		#q['project'] = project
 	return seqs
-
-if __name__=='__main__':
-	get_seqnames({'id': 1003})
-
-
-# unittest 78393
-# Called by _TaskMixin.fetch_tasks
-def _fetch_linked_tasks(link_type,
-                        entity_list,
-                        step = None,
-                        status = None,
-                        user = None,
-                        inject = False,
-                        columns = None,
-                        caller = '',
-                        prnt = False,
-                        _return_locals = False):
-	# used by EntityGrid._load_progressively()
-	tm = time.time() # asset page
-
-	# caller is expecting list of tasks to inject on each selected entity, so we need to make sure that it returns something for every entity - even if nothing found
-	tasks_by_entity = dict((x['id'], []) for x in entity_list)
-	empty_return = {'tasks_by_entity': tasks_by_entity}
-
-	if not entity_list:
-		return empty_return
-	if caller not in ('_TaskMixin.fetch_tasks','PageGrid._loadTasks',
-	                  'Gid._loadProgressively',
-	                  'conform.load_edl._load_tasks',
-	                  '_loadProgressively (instaLoadTasks)'):
-		caller # breakpoint 2015-04-27
-
-	if entity_list\
-	   and (isinstance(entity_list[0], dict)\
-	        or 'Entity' in unicode(entity_list[0])):
-		ids = [int(x['id']) for x in entity_list]
-	elif isinstance(entity_list[0], (int, long)):
-		ids = map(int, entity_list)
-	else:
-		raise TypeError('entity_list must be dict, EntityList, list of entities or ids')
-
-	if inject:
-		for e in entity_list:
-			e['tasks'] = []
-	if not ids:
-		return empty_return
-	del empty_return
-
-	link_id_column = '%s_id' % link_type.lower()
-
-	if columns=='all':
-		columns = '*'
-	elif isinstance(columns, (list,tuple)) and columns:
-		columns = ','.join(columns)
-	elif not columns:
-		columns = ('id, code, step, status, usernames, %s, status_changed,'
-		           ' status_changed_by, _note_count, projectname,'
-		           ' bid_days, days_adjust, remaining, worked') % link_id_column
-		if link_type=='Shot':
-			columns += ', sequence_id'
-
-	if step is not None:
-		if isinstance(step, (list,tuple)):
-			step = 'AND step in (%s)' % ("'" + "', '".join(step) + "'")
-		else:
-			step = "AND step = '%s'" % step
-	else:
-		step = ''
-
-	if status is not None:
-		if isinstance(status, (list,tuple)):
-			status = 'AND status in (%s)' % ("'" + "', '".join(status) + "'")
-		else:
-			status = "AND status = '%s'" % status
-	else:
-		status = ''
-
-	query = ('SELECT {columns} '
-	         '\n FROM `Task`'
-	         '\n WHERE retired = 0'
-	         '\n {step}'
-	         '\n {status}'
-	         '\n AND {link_id_column} IN ({ids}) ORDER BY code').format(
-	             columns = columns,
-	             step = step,
-	             status = status,
-	             link_id_column = link_id_column,
-	             ids = ','.join(map(str, ids)))
-	query = query.replace('\n \n','\n')
-	tm = time.time()
-	tasks = api.execute_query(query, query_name = 'q::reader._fetch_linked_tasks #348239')
-	if prnt:
-		print('* Linked tasks query', round(time.time()-tm, 3))
-	#if not tasks:
-	#	for e in entity_list:
-	#		e['']
-    #
-	if tasks:
-		if link_type in ('Sequence', 'Asset'):
-			taskwork_query = ('SELECT id, hours, comment, username, date, task_id'
-							  ' FROM TaskWork WHERE task_id IN (%s)'
-							  %  ', '.join([str(t['id']) for t in tasks]))
-			taskworklist = api.execute_query(taskwork_query,
-											 query_name = 'q::reader._fetch_linked_tasks #32627')
-			taskworks = {}
-			for tw in taskworklist:
-				taskworks.setdefault(tw['task_id'], [])
-				taskworks[tw['task_id']].append(tw)
-		else:
-			shots_seqs, taskworks = _get_seqs_shots(tasks)
-
-	entity_list = dict((x['id'],x) for x in entity_list)
-	for t in tasks:
-		parent_entity = entity_list[t[link_id_column]]
-		if '_note_count' in t:
-			note_count = (eval(t['_note_count'])
-			              if t['_note_count'] else None)
-		else:
-			note_count = None
-
-		t.update({
-		    'entity_type': 'Task',
-		    'hello':       '393012',
-		    'note_count':   note_count,
-		    'projectname':  parent_entity['projectname'],
-		    'project':      parent_entity['project'],
-		    'link_type':    link_type,
-		    'entity':       parent_entity,
-		    #'link_id':      parent_entity['id'],
-		    link_type.lower()+'name': parent_entity['code'], # shotname, seqname, assetname etc
-		    #'------891st34---'+link_type.lower(): parent_entity # shot, sequence, asset, etc
-		})
-		if taskworks:
-			if t['link_type'] in ('Asset', 'Sequence'):
-				task_timelogs = taskworks.get(t['id'], [])
-			else:
-				# The timelogs are linked to sequence tasks, while here we're dealing
-				# with tasks linked to shots. We need to find all corresponding shot
-				# tasks for shots in each sequence
-				sequence_id = shots_seqs[t['shot_id']] # dict saved above of shots/seqs
-				key = (sequence_id, t['step'])
-				task_timelogs = taskworks.get(key, [])
-
-			# Evil Tripletex/Qore hack
-			merge_hours = _merge_qore_triptex_hours_on_linked_tasks(t, task_timelogs)
-			t.update(merge_hours)
-		else:
-			# This is an older task with Tripletex days only
-			# Add columns excpected by TaskSummary delegate
-			whored, remaining = t['worked'] or 0, t['remaining'] or 0
-			ugly_merge_placeholder = {
-			    'timelogs':     [],
-			    'worked1_hours':      whored * 7.5,
-			    'worked2_hours':      whored * 7.5,
-			    'worked1_days':       whored,
-			    'worked2_days':       whored,
-			    'worked_total_hours': whored * 7.5,
-			    'worked_total_days':  whored,
-			    'remain_total_hours': remaining * 7.5,
-			    'remain_total_days':  remaining
-			}
-			t.update(ugly_merge_placeholder)
-
-		#tasks_by_entity.setdefault(parent_entity['id'], [])
-		tasks_by_entity[parent_entity['id']].append(t)
-
-		if inject:
-			parent_entity['tasks'] = tasks_by_entity.get(parent_entity['id'], [])
-
-	for id in entity_list.keys():
-		if id not in tasks_by_entity:
-			tasks_by_entity[id] = []
-
-	result = {'data':     tasks,
-	          'tasks_by_entity': tasks_by_entity,
-	          'columns':  columns,
-	          'querystr': query,
-	          'timing':   time.time()-tm,
-	          'date':     dt.datetime.now(),
-	          'count':    len(tasks),
-	          'hello':    '093kspuja'
-
-		}
-	return result
-
-def _get_seqs_shots(tasks):
-	# taskworks are linked to seqs, so we need an extra query here, damnit
-	steps = list(set(t['step'] for t in tasks))
-	shot_ids = list(set(t['shot_id'] for t in tasks))
-
-	# I'm too busy and lazy to do this with a join query at the moment
-	# so first get the seqs that these shots
-	seq_shot_query = ('SELECT sequence_id, id FROM Shot WHERE id IN (%s)'
-					  % ', '.join(map(str, shot_ids)))
-	seqs_shots = api.execute_query(seq_shot_query)
-	seq_ids = list(set([str(s['sequence_id']) for s in seqs_shots]))
-	shots_seqs = {s['id']: s['sequence_id'] for s in seqs_shots}
-
-	# Then get the seq tasks, since timelogs are connected to the seq tasks,
-	# not the shot tasks that we are dealing with here
-	#taskwork_query = ("SELECT id, hours, comment, username, date, task_id"
-	#				  " FROM TaskWork WHERE sequence_id IN (%s) AND step IN ('%s')"
-	#				  %  (", ".join(seq_ids), "', '".join(steps)))
-	seqtask_query = ("SELECT id FROM task"
-					 " WHERE sequence_id IN (%s) AND step IN ('%s')"
-					  %  (", ".join(seq_ids), "', '".join(steps)))
-	seqtasks = api.execute_query(seqtask_query,
-								 query_name = 'q::reader._fetch_linked_tasks #32628')
-	if not seqtasks:
-		return [], {}
-
-	taskwork_query = ("SELECT tw.id, tw.hours, tw.comment, tw.username, tw.date,"
-					  " tw.task_id, tw.groupname, tw.step, tw.code, t.sequence_id"
-					  " FROM TaskWork AS tw, Task AS t"
-					  " WHERE tw.task_id=t.id AND task_id IN (%s)"
-					  %  ', '.join([str(t['id']) for t in seqtasks]))
-	seq_timelogs = api.execute_query(taskwork_query,
-									 query_name = 'q::reader._fetch_linked_tasks #32627')
-
-	taskworks = {}
-	for tl in seq_timelogs:
-		key = (tl['sequence_id'], tl['step'])
-		taskworks.setdefault(key, [])
-		taskworks[key].append(tl)
-
-	return shots_seqs, taskworks
-
-
-def _merge_qore_triptex_hours_on_linked_tasks(t, task_timelogs):
-	"""
-	This code is a bucket of evil, due to the change from Tripletex to Qore
-	for logging hours in 2021. We need to display data from Tripletex on
-	older projects, from Triplete AND Qore on Kardemommeby, and then from
-	Qore only on newer projects.
-	"""
-	worked1 = (t['worked'] or 0) * 7.5
-	if 1:#task_timelogs:
-		worked2 = sum([(tw['hours'] or 0) for tw in task_timelogs])
-		remain2_days = (t['bid_days'] or 0) + (t['days_adjust'] or 0) - ((worked1 + worked2) / 7.5)
-		values = {
-			'timelogs':     task_timelogs,
-			'worked1_hours': worked1,
-			'worked2_hours': worked2,
-			'worked1_days': worked1 / 7.5,
-			'worked2_days': worked2 / 7.5,
-			'worked_total_hours': worked1 + worked2,
-			'worked_total_days': (worked1 + worked2) / 7.5,
-			'remain_total_hours': remain2_days * 7.5,
-			'remain_total_days': remain2_days}
-	##else:
-	##	worked2 = worked1
-	##	remain2_days = (t['remaining'] or 0)# / 7.5
-	##	values = {
-	##		'timelogs':     task_timelogs,
-	##		'worked1_hours': worked1,
-	##		'worked2_hours': worked2,
-	##		'worked1_days': worked1 / 7.5,
-	##		'worked2_days': worked2 / 7.5,
-	##		'worked_total_hours': worked1 + worked2,
-	##		'worked_total_days': (worked1 + worked2) / 7.5,
-	##		'remain_total_hours': remain2_days * 7.5,
-	##		'remain_total_days': remain2_days}
-	return values
-_merge_taskwork_data = _merge_qore_triptex_hours_on_linked_tasks
-
-def _fetch_more_taskdata(task_id):
-	# called by task_summary.task_summary() > task_tooltip
-	query = ('SELECT code, _metadata, '
-	         'start_date, due_date, worked, remaining '
-	         'FROM `Task` WHERE id = %i ' % task_id)
-	return api.execute_query(query)[0]
-
-
-def count_notes(task_ids): # not in use
-	api.execute_query('''
-	SELECT Note.id, Note.type, Note.closed
-	    FROM Note
-	    INNER JOIN x_note_task
-	    ON x_note_task.Note_id=Note.id
-	    WHERE x_note_task.Task_id IN (%s)
-	        AND (Note.closed = 0 OR Note.closed IS NULL)''')
 
 
 _SEQ_ASSET_QUERY = """

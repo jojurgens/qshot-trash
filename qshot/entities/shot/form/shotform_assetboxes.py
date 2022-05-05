@@ -12,7 +12,6 @@ import qshot.gui.widgets.tagEditor
 from qshot.config._stupid_gui_config import COLORS
 import qshot.qt.qthelpers as qth
 import qshot.gui.pages.entity_page
-import shotform_actions
 
 
 from qshot import loggers
@@ -50,7 +49,8 @@ class AssetTab(QtGui.QWidget):
 				assets_by_type.setdefault(k, [])
 				assets_by_type[k].append(ass)
 
-		import shotform_actions as ac
+
+		import qshot.entities.shot.form.shotform_actions as ac
 		form.gui.copyAssetButton.clicked.connect(lambda:  self.copyPasteClear.emit(ac.COPY_ASSETS, {}))
 		form.gui.pasteAssetButton.clicked.connect(lambda: self.copyPasteClear.emit(ac.PASTE_ASSETS, {}))
 		form.gui.clearAssetButton.clicked.connect(lambda: self.copyPasteClear.emit(ac.CLEAR_ASSETS, {}))

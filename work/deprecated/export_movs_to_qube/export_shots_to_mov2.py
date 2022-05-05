@@ -30,6 +30,7 @@ import qshot.sql.model as m
 import qshot.programs.rv.session as rvsession
 import qshot.programs.rv.rv as rv
 import qshot.programs.rv.qshot_playlist as qshot_playlist
+import qshot.gui.readers as rd
 
 import submit
 
@@ -147,7 +148,6 @@ def get_shots(projectname, steps, seqnames=None, shotnames=None):
 	shot set to the newest version or the given step. If requesting multiple
 	steps, returns multiple entries for the same shot - one for each step"""
 
-	import qshot.reader_new as read
 	tm = time.time()
 	if seqnames and shotnames:
 		raise qshot.exc.ArgumentError('seqnames and shotnames cant be used simultaneously')
@@ -174,10 +174,10 @@ def get_shots(projectname, steps, seqnames=None, shotnames=None):
 		_found_versions, _found_shots = [], []
 		###print('Step:'+step)
 		_step_shots = [s.copy() for s in shots]
-		read.add_master_version_to_shot(_step_shots, step, inject = True,
-		                                show_selected_step_only = True,
-		                                show_master_only = True,
-		                                caller = 'export_shots_to_mov2')
+		rd.add_latest_version_to_shots(_step_shots, step, inject = True,
+		                               show_selected_step_only = True,
+		                               show_master_only = True,
+		                               caller = 'export_shots_to_mov2')
 
 		for s in _step_shots:
 			##print('  Do %s on %s' % (step, s['code']))
@@ -578,65 +578,15 @@ ex.main(project = '{project}',
 	##	LOG.nag(line)
 
 	shotrecords = get_shots(project, steps, seqs, shots)
-	if 'animatic' in steps and project=='sabeltann':
-		LOG.debug('Cheap hack for submitting Avid codec animatic')
-		puters = ['hallofframe', 'justinbieber01', 'rb11', 'rb13', 'rb14', 'rb16', 'rb17', 'rb19', 'rb20', 'rb22', 'rb23',
-		          'rb25', 'rb26', 'rb28', 'rws02', 'rws04', 'sm01', 'stasjon100', 'stasjon102', 'stasjon103',
-		          'stasjon104', 'stasjon106', 'stasjon109', 'stasjon110', 'stasjon112', 'stasjon113', 'stasjon49',
-		          'stasjon52', 'stasjon53', 'stasjon58', 'stasjon64', 'stasjon68', 'stasjon70', 'stasjon71', 'stasjon73',
-		          'stasjon75', 'stasjon76', 'stasjon77', 'stasjon79', 'stasjon80', 'stasjon82', 'stasjon83', 'stasjon85',
-		          'stasjon88', 'stasjon89', 'stasjon91', 'stasjon92', 'stasjon94', 'stasjon96', 'stasjon97', 'stasjon98']
-
-		# I HATE YOU: 'rws07',
-		import qshot.entities.render.qube._qb as qb
-		available = sorted([x['name'].lower() for x in qb.hostinfo()])
-		puters = [x for x in puters if x in available]
-
-		renderargs = {
-		    'hosts': ','.join(puters),
-		    'groups': '',
-		    'omitgroups': '',
-		    'package': {'#boing': 'custom args hey bollalooba'}
-		}
-	else:
-		renderargs = {}
-
-	# test arg order:
-	##export_quicktime('Shot', 'shotrecords', 'output_dir',
-    ##                      'create_new', 'update_changed', 'overwrite_unchanged',
-    ##                      'qube', 'execute_local',  renderargs = 'renderargs')
 
 	result = export_quicktime('Shot', shotrecords, output_dir,
 	                          create_new, update_changed, overwrite_unchanged,
 	                          qube = qube,
 	                          execute_local = execute_local,
 	                          execute_local_main_thread = execute_local_main_thread,
-	                          renderargs = renderargs,
+	                          renderargs = {},
 	                          dry_run=dry_run)
 	return result
-
-	# Quick'n dirty hack to test which machines can render DNxHR
-	##from qshot.api import find
-	##comps = find('Computer', [['comprank_group','is_not', 0]],
-	##             order_by=[('comprank_group', 'desc')])
-	##for puter in comps:
-	##	puter = puter['code']
-	##		renderargs = {
-	##			'hosts': str(puter),
-	##			'name': 'rvio test avid codec - %s' % puter,
-	##			'groups': '',
-	##			'omitgroups': '',
-	##			'package': {'#boing': 'custom args hey bollalooba'}
-	##		}
-	##		try:
-	##			result = export_quicktime('Shot', shotrecords, output_dir,
-	##				                      create_new, update_changed, overwrite_unchanged,
-	##				                      batch, qube,
-	##				                      renderargs = renderargs,
-	##				                      extra_rv_args_hack = {'movie_name': str(puter)})
-	##		except Exception as err:
-	##			print(err)
-
 
 # -project knutsen2 -steps anim,render,comp,preview -shots q017.0_s002.0,q017.0_s005.0,q017.0_s004.0 -overwrite_unchanged True -output_dir -update_changed True -execute_local False -create_new True
 

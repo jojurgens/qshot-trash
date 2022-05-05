@@ -45,7 +45,7 @@ from qshot.qt.QtGui import QListWidgetItem,\
      QColor,\
      QApplication
 
-##from projexui import resources
+##from qshot.qt.projexui import resources
 from qshot.qt.projexui.xlistwidget import XListWidget
 
 #------------------------------------------------------------------------------
@@ -968,7 +968,6 @@ ASSETS = ('accordion,apple,apple_2,apple_3,apple_cake,apple_cake_box,apple_cake_
 'wheat_wet_grain_silo,wheelbarrow,wooden_crate,wooden_spoon_baking,zebragutten,zebrajenta')
 
 if __name__=='__main__':
-    import qshot.entities.shot.form_old.shitform_widgets as dw
     from qshot.qt import QtGui
     qapp = QtGui.QApplication([])
     widget = XMultiTagEdit(None)

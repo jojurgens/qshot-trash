@@ -355,8 +355,13 @@ class Context(object):
 		##	else:
 		##		paths = files['dev']
 		##else:
-		import qtemplates.asset as asp
-		paths = asp.default_files(self.entity, steps=steps, flatten=True)
+		######################################import qtemplates.asset as asp
+		######################################paths = asp.default_files(self.entity, steps=steps, flatten=True)
+		
+		import qshot.projectpaths.assetpath2 as asp
+		reload(asp)
+		paths = asp.default_files_so_fucking_deprecated(self.entity, steps=steps, flatten=True)
+			
 		if what in ('master', 'work', 'dev'):
 			return [f for f in paths if f.is_master]
 		elif what in ('pub', 'public', 'publish'):

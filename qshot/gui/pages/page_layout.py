@@ -216,7 +216,7 @@ class PageLayout(_Widget):
 
 			if WITH(self.mainSplitter):
 				self._addSplitter_mainVertical_leftSplitter()
-				if qshot.REVIEW:
+				if getattr(qshot, 'RV_REVIEW', None):
 					from qshot.apps.review import review_ui
 					widget = self.reviewWidget = QtGui.QWidget()
 					widget.ui = review_ui.Ui_Form()
@@ -260,7 +260,7 @@ class PageLayout(_Widget):
 					self.centerSplitter_topContentLayout.addWidget(self.centerTabWidget)
 					self.centerTabWidget.addTab(b, self._config['page_type']+' List')
 		else:
-			self.grid_mainLayout = grid.views.setupLayout(self)
+			self.grid_mainLayout = grid.viewManager.setupLayout(self)
 			if _DEBUG_LABEL:
 				self.grid_mainLayout.insertWidget(0, QtGui.QLabel('pageLayout.grid_mainLayout'))
 

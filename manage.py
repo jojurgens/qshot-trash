@@ -4,7 +4,7 @@
 Examples: ::
 
    python manage.py -createdb
-   python manage.py  -create_default_user -create_project "My First Movie!"
+   python manage.py -create_default_user -create_project "My First Movie!"
 
 * Creates the database tables
 * Creates an empty project
@@ -27,7 +27,11 @@ if __name__=='__main__':
 
 	gr.add_argument('-createdb',
 					action = 'store_true',
-					help = ("Create all database tables. An empty database must be created manuall first in MySQL"))
+					help = ("Create all database tables. An empty database must"
+							" be created manually first in MySQL. If this has"
+							" already been run and the database tables exist,"
+							" any NEW table will be added, whereas new columns"
+							" on existing tables must be added manually"))
 	"""
 	INSERT INTO `qshot4`.`config` (`code`, `value`, `datatype`, `retired`) VALUES ('project_statuses', 'Pitch,Active,On Hold,Done,Cleanup,Ready to Archive,Archive,Test', 'list', '0');
 	INSERT INTO `qshot4`.`config` (`code`, `value`, `datatype`, `retired`) VALUES ('project_types', 'Commercial,Design,Feature Film,Illustration,Misc,Music Video,Short Film,Promotion,Reversioning,Stills,Tv Series,Web/App', 'list', '0');
@@ -58,6 +62,7 @@ if __name__=='__main__':
 
 	gr.add_argument('-create_default_user',
 					action = 'store_true')
+	
 	gr.add_argument('-create_project', type=unicode, default='',
 					help='Create an empty project with given name')
 

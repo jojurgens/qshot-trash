@@ -1,3 +1,4 @@
+from __future__ import print_function
 import datetime
 import datetime as dt
 from qshot import Path
@@ -23,7 +24,7 @@ def get_shots(seqname='', use_cache=_USE_CACHE):
 
 		SHOTS = _extract_shotdata([s.__dict__ for s in shotdata])
 		SHOTS = sorted(SHOTS, key=lambda x: x['code'])
-		print 'queries', round(time.time()-tm, 3)
+		print('queries', round(time.time()-tm, 3))
 		_CACHE.write(SHOTS, pickle=True)
 
 	return SHOTS

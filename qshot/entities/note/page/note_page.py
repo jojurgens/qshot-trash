@@ -19,37 +19,16 @@ class NoteLoadManager(entity_page.LoadManager):
 
 	def gigaLoad(self, filters=None, clear=True, force=False, inject=None,
 	             caller='', injectRows2018=False, **swallow):
-		#self._log.info(str(len(rows))+' rows')
 		import qshot.entities.note.page.note_page_scratch as scratch
 		result = scratch.find_notes(filters=filters, add_project=True)
 		if result:
-			#self.PAGEDADDY.noteGrid.LOADER.fillGrid(result, caller='NooNONONONON.load')
 			self.PAGEDADDY.pageGrid.LOADER.fillGrid(result, caller='NotePage.load')
 		else:
-			self.PAGEDADDY.pageGrid.clear()
-
-		if qshot.debug.test_new_note_queries\
-		   and (not filters
-		        or (not filters['text_search']
-		            and not filters['link_code']
-		            and not filters['note_created_enable'])):
-			# Do extra query using old find notes function, to assert that results are the same
-			import qshot.entities.note.page.note_page_scratch_old as scratch_old
-			if not filters:
-				filters = scratch.DEFAULT_FILTERS
-			result_old = scratch_old.find_notes_old(None, filters, add_project=True)
-			if len(result) == len(result_old):
-				if not sorted([x['id'] for x in result]) == sorted([x['id'] for x in result_old]):
-					qshot.RAISE_HELL('Old new note match: %i/%i' % (len(result), len(result_old)))
-				#self._log.debug('Old new note match: %i/%i' % (len(result), len(result_old)))
-			else:
-				qshot.RAISE_HELL('Old new note query mismatch: %i/%i' % (len(result), len(result_old)))
-				result_old = scratch_old.find_notes_old(None, filters, add_project=True)
+			self.PAGEDADDY.pageGrid._clearGrid()
 
 
 class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
 
-	#@qshot.catch_errors
 	def buildPageGui(self):
 		super(EntityPage_Gui, self).buildPageGui()
 
@@ -70,16 +49,12 @@ class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
 			self.reloadGridFromPage(caller, force_load=ids,
 			                        emit_selection_changed=True)
 
-		#def request_reload(ids, caller):
-		#	print "NoteWidget requested reload on %s. Emitted by '%s'" % (ids, caller)
-		#	self.pageGrid.load(caller=caller)
 		self._notePanel.signal_note_saved.connect(request_reload)
 		self._notePanel.signal_note_closed.connect(request_reload)
 		self._notePanel.signal_note_opened.connect(request_reload)
 		return self._notePanel
 
-	def _set_toolbar(self):#, width=None, height=None):
-		#self.__log.debug('')
+	def _set_toolbar(self):
 		toolbar_module = self._get_module(self.projectname, 'toolbar')
 		if toolbar_module:
 			toolbar = toolbar_module.ToolBar(self.widget,  page=self.page,
@@ -134,44 +109,11 @@ class Page(entity_page.EntityPage, playback.PlaybackMixin):
 	def buildPageGui(self, subtabNameHack=False):
 		super(Page, self).buildPageGui(subtabNameHack=subtabNameHack)
 		self.toolBar.sig_note_filters_changed.connect(self.load)# deprecate this
-		"""
-					warnings.warn(repr(err))
-			tm = time.time()
-			rollbar = qshot.get_rollbar()
-			rollbar.report_message('warning: self.toolBar.sig_note_filters_changed.connect failed',
-			                       'warning',
-				                   payload_data = {'PAYLOAD': 123,'PAYLOAD2':3939},
-				                   extra_data = self._debug_info(detailed=True))
-			print('RULLEBAR', round(time.time()-tm, 3))
-		"""
 
 	def reload(self):
 		filters = self.sidebar.get_filters('reload')
 		#ids = [x['id'] for x in
 		self.load(filters=filters)
-
-##		tm = time.time()
-### try something stupid
-####		from werkzeug.test import create_environ
-####		environ = create_environ('/foo', 'http://localhost:8080/')
-####		from werkzeug.wrappers import Request
-####		request = Request(environ)
-####		data = unicode(re)
-####		request.from_values(
-####		    query_string='foo=bar&blah=blafasel',
-####		    content_length=len(data),
-####		    input_stream=StringIO(data),
-####		    content_type='application/x-www-form-urlencoded',
-####		    method='GET')
-##		rollbar = qshot.get_rollbar()
-##		rollbar.report_message('asdasdasdas23er2er', 'info',
-##		                       extra_data = {'extra_data':23838},
-##	                           payload_data = {'page': self._debug_info(detailed=True),
-##		                                       'toolbar': str(self.toolBar)})
-##		print('RULLEBAR', round(time.time()-tm, 3))
-
-##	def reloadGridFromPage(self, *args, **kwargs):
-##		self.load(*args, **kwargs)
 
 	def _after_grid_selection_changed(self, view, rows):
 		self._log.debug('')(str(len(rows))+' rows')
@@ -206,10 +148,6 @@ class Page(entity_page.EntityPage, playback.PlaybackMixin):
 			self.pageGrid.reload(caller=caller, force_load=ids,
 								 emit_selection_changed=True)
 
-		#def request_reload(ids, caller):
-		#	print("NoteWidget requested reload on %s. Emitted by '%s'" % (ids, caller))
-		#	self.pageGrid.load(caller=caller)
-		#self.note_widget.signal_noteOpenCloseSave.connect(lambda *x: self._onNoteOpenClose(*x))
 		self.note_widget.signal_note_saved.connect(lambda *x: request_reload(*x))
 		self.note_widget.signal_note_closed.connect(
 		    lambda *x: self._onNoteOpenClose('closed', *x))

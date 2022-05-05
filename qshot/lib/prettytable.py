@@ -494,7 +494,6 @@ you can use list slicing notation:
 new_table = old_table[0:5]
 """
 from __future__ import print_function
-from qsix import *
 
 __version__ = "0.7.2"
 
@@ -553,7 +552,7 @@ class PrettyTable(object):
         ## padding_width=1, left_pad_width=0, right_pad_width=0,
         ## vertical_char='|', horizontal_char='-', junction_char='+',
         ## sortby='', sort_key='', valign='', reversesort=None):
-        ##	kwargs = dict((k,v) for k,v in viewitems(locals().copy())
+        ##	kwargs = dict((k,v) for k,v in locals().copy().items()
         ##			      if v not in (None,'') and k not in ('self','field_names'))
     def __init__(self, field_names=None, **kwargs):
 

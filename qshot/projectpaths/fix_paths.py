@@ -31,9 +31,10 @@ def fix_path(entity_type, operation, column, entities, text, text2=''):
 			if old_path != new_path:
 				if new_path.startswith('/'):
 					new_path = new_path[1:]
-				updates.append({'entity_type': entity_type,
-					            'id': ent['id'],
-					            column: new_path})
+				updates.append({
+				    'entity_type': entity_type,
+				    'id': ent['id'],
+				    column: new_path})
 
 	if updates:
 		import qshot.api.db as db

@@ -39,8 +39,12 @@ class Page(entity_page.EntityPage, qshot.gui.pages.playback.PlaybackMixin):
 
 	def _command_delegator(self, what, args):
 		if what=='showRenderDialog':
+			# This shit is deprecated, but we still want to be able to use it
+			# for reference purposes. Just some dirty sys.path hacking
 			if not self._renderPageDialog or 1:
-				import qshot.entities.render.page.render_page as render_page
+				from qshot.gui.pages import get_page_module
+				render_page = get_page_module('Render', 'xx', 'page')
+
 				self._renderPageDialog = \
 				    render_page.VersionRendersDialog(self.widget, self.app18, self.project)
 			self._renderPageDialog.show()

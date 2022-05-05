@@ -200,9 +200,11 @@ if __name__=='__main__':
 
     # create the pydot graph object by autoloading all tables via a bound metadata object
     graph = create_schema_graph(metadata=MetaData('mysql://root:a@localhost:3306/qshot4'),
-       show_datatypes=False, # The image would get nasty big if we'd show the datatypes
-       show_indexes=False, # ditto for indexes
-       rankdir='LR', # From left to right (instead of top to bottom)
-       concentrate=False # Don't try to join the relation lines together
+                                show_datatypes=False, # The image would get nasty big if we'd show the datatypes
+                                show_indexes=False, # ditto for indexes
+                                rankdir='LR', # From left to right (instead of top to bottom)
+                                concentrate=False # Don't try to join the relation lines together
     )
-    graph.write_png(r'C:\Users\joju\OneDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_2_2\qshot\sql\util\dbschema.png') # write out the file
+    graph.prog = r"C:\qvisten_pipeline\programfiles\graphics\graphviz-2.38\bin\dot.exe"
+    graph.write_png(r'C:\qvisten_pipeline\qshot-dev\qshot\sql\util\dbschema.png',
+                    prog=r"C:\qvisten_pipeline\programfiles\graphics\graphviz-2.38\bin\dot.exe") # write out the file

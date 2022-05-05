@@ -115,11 +115,12 @@ class TaskSummaryColumn(qgrid_columns.Column):
 		return tip
 
 	def dataSetter(self, item, rowObjectX, colConfigX, rowDataX): # compat  - 3.0 only
-		if '_tasks' not in rowDataX\
-		   or not rowDataX['_tasks']:
+		taskcol = qshot.RELX+'tasks'
+		if (taskcol not in rowDataX
+		   or rowDataX[taskcol] in (None, 'deferred_load')):
 			return self._emptyPlaceholder
 
-		tasks = dict((x['step'],x) for x in rowDataX['_tasks'])
+		tasks = dict((x['step'], x) for x in rowDataX[taskcol])
 		task = tasks.get(colConfigX.step)
 
 		if not task:
@@ -277,6 +278,7 @@ class TaskHtmlTooltip(object):
 				html += '<br><b>Qclock entries:</b><br>'
 				for d in task['timelogs']:
 					d['commentstr'] = ' - %s' % d['comment'] if d['comment'] else ''
+					d['hours'] = d['hours'] or 0.0
 					html += '{date}, {username}: {hours:.1f} hr{commentstr}<br>'.format(**d)
 
 			if task.get('worked2_days') and task[c.TASK_OLDWORKED]:

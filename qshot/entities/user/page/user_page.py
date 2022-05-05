@@ -1,4 +1,4 @@
-import logging
+from qshot import loggers
 from qshot.qt import QtCore, QtGui
 from qshot import constants as c
 import qshot.icons2 as qicons
@@ -8,7 +8,7 @@ import qshot.entities.user.form.user_form as form
 
 class Page(qshot.gui.pages.entity_page.EntityPage):
 	page_type = 'User'
-	_log = logging.getLogger(__name__)
+	_log = loggers.getLogger(__name__)
 
 	_config_overrides = {
 	    c.PAGE_CLASSES: {c.QGRID_DEFAULT_MENU: qshot.gui.menus.ViewContextMenu},

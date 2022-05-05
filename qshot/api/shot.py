@@ -71,10 +71,10 @@ def create(*args, **kwargs):
 def linked_tasks(shots): # not in use yet
 	"""Given a list of shots, fetches tasks for each shot and adds them to
 	``shot.tasks`` on each shot. Returns  a ``TaskList`` of all matching tasks found."""
-	import qshot.reader2 as read
+	import qshot.gui.readers as rd
 	from entitylist import TaskList
 
-	tasks_by_shot = read._fetch_linked_tasks('Shot', self, inject=False)
+	tasks_by_shot = rd.fetch_linked_tasks('Shot', self, inject=False)
 	TM = time.time()
 	tm = time.time()
 	tasks = []
@@ -125,11 +125,11 @@ def linked_master_versions(shots, step='date',
 	"""Fetches the latest version for each shot and adds it shot shot.version_latest."""
 
 	caller += 'ShotQueryResult.fetch_master_versions > '
-	import qshot.reader_new as read
-	return read.add_master_version_to_shot(shots, step, inject,
-	                                       #inject_thumbnail,
-	                                       columns='this_is_so_lame_but_need_it_for_backwards_compatibility',
-	                                       caller=caller)
+	import qshot.gui.readers as rd
+	return rd.add_latest_version_to_shots(shots, step, inject,
+										  #inject_thumbnail,
+										  columns='this_is_so_lame_but_need_it_for_backwards_compatibility',
+										  caller=caller)
 
 def apply_audio(shots, audiopath):
 	#raise NotImplementedError('audio')
@@ -536,8 +536,8 @@ def get_neighbors(shot, versions=False):
 		buddies = shots[idx-1], shots[idx+1]
 
 	if versions:
-		import qshot.reader_new as read
-		read.add_master_version_to_shot([buddy for buddy in buddies if buddy],
+		import qshot.gui.readers as rd
+		rd.add_latest_version_to_shots([buddy for buddy in buddies if buddy],
 		                                step='date', inject=True, map_entity=True)
 	return buddies
 

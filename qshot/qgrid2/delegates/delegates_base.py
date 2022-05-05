@@ -42,7 +42,6 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 	Derived from blurdev.gui.delegates.griddelegate. Setters, getters and editor
 	functionality have been removed.
 	'''
-	_log = loggers.getLogger(__name__+'GridDelegate')
 	_pixmapCache = QtGui.QPixmapCache
 	_DELEGATE_DRAW_GRID = qgridconfig.DRAW_GRID
 	cellValuePlaceholder = 0
@@ -73,6 +72,8 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 			TIMING['BaseDelegate.getColors-total'][1] += time.time()-tm
 
 		QtGui.QStyledItemDelegate.__init__(self, parent)
+
+		self._log = loggers.getLogger('qshot.qgrid.delegates.' + self.__class__.__name__)
 		self.DICT = self.__dict__
 		self.CALLS = 0
 		self._parent = parent
@@ -256,20 +257,24 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 		self._log.debug('')
 		tm = time.time()
 		item = index.internalPointer()
+		item, colConfigX, rowDataX, cellDataX = item.rowObject.getRowData(index, item)
 		if item.isGroupingRow:
 			return
 
 		if item.columnConfig(index).code == 'value' \
-		   and item.itemRowSourceData['entity_type'] == 'Config'\
-		   and item.itemRowSourceData['datatype'] == 'list':
-			value = item.getRowCellValue(index).split(',') # deprecated method, fix later
+		   and rowDataX['entity_type'] == 'Config'\
+		   and rowDataX['datatype'] == 'list':
+			value = cellDataX['value'].split(',')
 			from qshot.qt.widgets.editDataTable import DataTableDialog
 			self.editWidget = DataTableDialog(parent, value)
 			self.editWidget.show()
 
-			def whenDOne(x):
-				self.parent().model().setData(index, u','.join(x), QtCore.Qt.EditRole)
-			self.editWidget.finished.connect(whenDOne)
+			def editFinished(values):
+				model = self.parent().model()
+				text = u','.join([x.strip() for x in values if x.strip()])
+				model.setData(index, text, QtCore.Qt.EditRole)
+				model.layoutChanged.emit()
+			self.editWidget.finished.connect(editFinished)
 			return
 
 		if not self.columnSingle:

@@ -1,4 +1,5 @@
 from __future__ import print_function
+
 import time
 import pprint
 from copy import deepcopy
@@ -10,7 +11,7 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.lib.helpers as h
-import qshot.reader2 as read
+import qshot.reader2 as read2
 import qshot.gui.readers as rd
 from _init_qt import SPLASHSCREEN
 
@@ -29,6 +30,7 @@ else:
 SEPARATE_THUMBNAIL_LOAD = True
 SEPARATE_THUMBNAIL_DEBUG = False
 STREAMLINED_VERSION_LOADING_BETA = False
+BETA35 = qshot.__version__.startswith('3.9')
 
 class GridLoader(object):
 	_loadlog = loggers.getLogger('qshot.LOADING.load')
@@ -149,7 +151,9 @@ class GridLoader(object):
 			try:
 				assert filters[0][1] in ('is', 'is_not')
 			except:
-				qshot.RAISE_HELL('wrong filters') # fuck this
+				if qshot.DEBUGMODE:
+					import warnings
+					warnings.warn('GridLoader._setCurrentFilters() WRONG filters')
 		if isinstance(filters, (list, dict)):
 			# Sometimes the filters object is cleared during load,
 			# so store a copy of it rather than the original object
@@ -164,9 +168,9 @@ class GridLoader(object):
 		tm = time.time()
 
 		entity_list = self.GET_FUCKSHIT(filters,
-		                                    caller = caller + 'PageGrid._loadProgressively > ',
-		                                    query_name = ('q::GridLoader._loadProgressively %s'\
-		                                                  % self.pageType))
+		                                caller = caller + 'PageGrid._loadProgressively > ',
+		                                query_name = ('q::GridLoader._loadProgressively %s'\
+		                                              % self.pageType))
 		x = self._logTiming.loadProgressively(entity_list, entity_type, TITS, tm)
 
 		if not entity_list:
@@ -193,11 +197,11 @@ class GridLoader(object):
 		if self._instantLoadRelations('Task', entity_list):
 			self._loadprog.debug('Instaload tasks')
 			self._loadTasks(instantLoad=True, TITS=TITS, entity_list=entity_list,
-			                read=read, entity_type=entity_type, caller=caller)
+			                entity_type=entity_type, caller=caller)
 		else:
 			self._loadprog.debug("Delayed load tasks - set entity.tasks='deferred_load'")
 			for e in entity_list:
-				# reader_new.find_shots() adds tasks = 'deferred_load'
+				# rd.get_shots() adds tasks = 'deferred_load'
 				# This does not happen on assets. Maybe fix some day
 				if 'tasks' in e:
 					if e['tasks'] != 'deferred_load':
@@ -258,17 +262,17 @@ class GridLoader(object):
 		if not self._instantLoadRelations('Task', entity_list):
 			self._loadprog.debug("Do tasks")
 			self._loadTasks(instantLoad=False, entity_list=entity_list,
-			                read=read, entity_type=entity_type,
+			                entity_type=entity_type,
 			                caller=caller, TITS=TITS)
 
 		_print_timing_5621(TITS, entity_type)
 
 		if entity_type=='Shot' and self.project['code'] != 'knutsen': # dbconfig
 			self._loadprog.debug("Do assets")
-			assets = read.shot_fetch_assets(entity_list, self.injectAssets_callback)
+			assets = read2.shot_fetch_assets(entity_list, self.injectAssets_callback)
 
 		if entity_type=='Shot' and self.project['code'] == 'kardemommeby': # dbconfig
-			assets = read.shot_fetch_slates(entity_list, self.injectSlates_callback)
+			assets = read2.shot_fetch_slates(entity_list, self.injectSlates_callback)
 
 		if entity_type=='Asset':
 			self._loadprog.debug("Get asset/shotcount")
@@ -291,8 +295,6 @@ class GridLoader(object):
 		"""
 		grouping = self.daddyGrid.gridGrouping()
 		if what=='Task':
-			#grouping, sorting = self.daddyGrid.grouping(), "parent.CONTROLLER.sorting()"
-			# seq_has_tasks = self.app18.dbconfig.get_projects_with('sequence_has_tasks', True)
 			import qshot.config.tasks.step_status_config as cnf
 			if self.project['code'] in cnf.NO_TASKS:
 				return None
@@ -317,7 +319,7 @@ class GridLoader(object):
 		raise NotImplementedError('_instantLoadRelations')
 
 
-	def _loadTasks(self, instantLoad, entity_list, read, entity_type, caller, TITS):
+	def _loadTasks(self, instantLoad, entity_list, entity_type, caller, TITS):
 		if instantLoad:
 			if _TIMING:
 				TITS.tm = time.time()
@@ -325,11 +327,11 @@ class GridLoader(object):
 			self._loadlog.debug('fetch tasks right away; sorting by '+\
 			                self.daddyGrid.model().modelSortConfig['name'].split(':')[-1])
 			tm = time.time()
-			result = read._fetch_linked_tasks(entity_type, entity_list,
-			                                  caller='_loadTasks2')
+			result = rd.fetch_linked_tasks(entity_type, entity_list,
+												  caller='_loadTasks2')
 			self._loadtime.debug('GET TASK SHIT: {0:.2f} sec'.format(time.time()-tm))
 			for e in entity_list:
-				if qshot._QGRID_ENTITY:
+				if not BETA35 and qshot._QGRID_ENTITY:
 					e.set_relationship_attr('tasks', tasks.get(e['id']), [])
 				else:
 					e['tasks'] = result['tasks_by_entity'].get(e['id'], [])
@@ -338,15 +340,14 @@ class GridLoader(object):
 				_print_timing_8371(self, entity_list)
 
 		else:
-			tasks = read._fetch_linked_tasks(entity_type, entity_list, # fastgrid dont copy entity_list
-			                                 caller='PageGrid._loadTasks')
+			tasks = rd.fetch_linked_tasks(entity_type, entity_list, # fastgrid dont copy entity_list
+										  caller='PageGrid._loadTasks')
 
 			_print_timing_0931(self, tasks, caller)
 
 			# inject tasks
 			self.daddyGrid.gridUpdater.injectColumn2017('tasks', tasks['tasks_by_entity'],
 			                                            caller = 'GridLoader._loadTasks')
-			self.DADDY.guiGrid.refreshGrouping()
 			self.repaint()
 
 			_print_timing_1267(self, tasks, TITS)
@@ -362,7 +363,6 @@ class GridLoader(object):
 		# This needs to be cleaned up bigtime of course, but let's leave it as is
 		# for the time being, since it's super stable.
 		# 2021: This has been fixed in another branch, but not merged to devg/master
-		import qshot.reader_new as read3
 		selected_step_only = self.app18.preferences2018.playPrefs\
 		    .get(c.show_selected_step_only, False)
 		parent = self.daddyGrid
@@ -377,19 +377,19 @@ class GridLoader(object):
 ##			           'size', 'length', 'path_root', 'path_base', '_filetypes',
 ##			           'source_in', 'source_out', 'project_id', 'shot_id', 'step']
 
-			#ids = map(str, loaded_versions.keys())
+			#ids = map(str, loaded_versions.ke ys())
 			#query = 'SELECT %s FROM Version WHERE id IN (%s)' % (','.join(columns), ','.join(ids))
 			#versiondata = execute(query)
-			#import qshot.reader_new as rn
 			#rn._add_paths_to_versions(self.project, versiondata)
 
-			versions_all = read3.add_master_version_to_shot(entity_list,
-			                                               self.DADDY.page.step,
-			                                               inject = False,
-			                                               columns = None,
-			                                               map_entity = False,
-			                                               show_selected_step_only=selected_step_only,
-			                                               caller = '_loadVersions - rest_of_shit')
+			versions_all = \
+				rd.add_latest_version_to_shots(entity_list,
+											   self.DADDY.page.step,
+											   inject = False,
+											   columns = None,
+											   map_entity = False,
+											   show_selected_step_only=selected_step_only,
+											   caller = '_loadVersions - rest_of_shit')
 
 			loaded_versions = dict((v['id'],v)
 			                       for v in self.__last_version_fetch.values())
@@ -404,8 +404,8 @@ class GridLoader(object):
 ##				_tm = time.time()
 ##
 ##				# Load the data again, the old way
-##				columns = read3.LOAD_COLUMNS['Version']['main']
-##				versions = read3.add_master_version_to_shot(entity_list,
+##				columns = rd.VERSION_LOAD_COLUMNS['Version']['main']
+##				versions = rd.add_latest_version_to_shots(entity_list,
 ##				                                            self.DADDY.page.step,
 ##				                                            inject = False,
 ##				                                            columns = columns,
@@ -418,24 +418,26 @@ class GridLoader(object):
 				#_tm = time.time()
 				#import qshot.sql.model as m
 				#V = m.Version
-				columns = read3.LOAD_COLUMNS['Version']['thumbnails_only']
+				columns = rd.VERSION_LOAD_COLUMNS['Version']['thumbnails_only']
 			else:
 				# Loading whole versions at once. Use default columns
-				columns = read3.LOAD_COLUMNS['Version']['main']
+				columns = rd.VERSION_LOAD_COLUMNS['Version']['main']
 
 ##			else:
 ##				columns = None # use default
 ##			#	self._loadprog.info(logMsg)
 ##			#	columns = read3.LOAD_COLUMNS['Version']['main']
 
-			versions_all = read3.add_master_version_to_shot(entity_list,
-			                                            self.DADDY.page.step,
-			                                            inject = False,
-			                                            columns = columns,
-			                                            map_entity = False,
-			                                            strategy = strategy,
-		                                                show_selected_step_only=selected_step_only,
-			                                            caller = '_loadVersions')
+			versions_all = \
+				rd.add_latest_version_to_shots(entity_list,
+											   self.DADDY.page.step,
+											   inject = False,
+											   columns = columns,
+											   map_entity = False,
+											   strategy = strategy,
+											   show_selected_step_only=selected_step_only,
+											   caller = '_loadVersions')
+
 
 ##			if strategy=='thumbnails' and SEPARATE_THUMBNAIL_DEBUG:
 ##				self._loadtime.nag('Loaded Version thumbnails: %i versions, %s sec' % (len(versions_all), round(time.time()-_tm, 3)))
@@ -506,15 +508,14 @@ class GridLoader(object):
 		parent = self.daddyGrid
 		self._loadlog.debug('')
 		tm = time.time()
-		import qshot.reader_new as read3 # lazy import
 
 		tm1 = time.time()
-		columns = read3.LOAD_COLUMNS['Version']['main']
-		versions = read3.add_master_version_to_shot(entity_list,
-		                                            self.DADDY.page.step,
-		                                            inject = False,
-		                                            columns = columns,
-		                                            caller = '_loadVersions')
+		columns = rd.VERSION_LOAD_COLUMNS['Version']['main']
+		versions = rd.add_latest_version_to_shots(entity_list,
+												  self.DADDY.page.step,
+												  inject = False,
+												  columns = columns,
+												  caller = '_loadVersions')
 		tm1 = time.time()-tm1
 		if not versions:
 			return
@@ -529,6 +530,8 @@ class GridLoader(object):
 				shots_by_id[shot_id]['version_latest'] = version
 
 				if CONFIG.VERSIONS_IN_SHOTLIST:
+					if BETA35:
+						qshot.RAISE_HELL('qshot._QGRID_ENTITY')
 					if qshot._QGRID_ENTITY:
 						for c in version._KoLuMnS:
 							shots_by_id[shot_id]['Version>'+c] = version[c]
@@ -612,7 +615,6 @@ class GridLoader(object):
 
 		self.daddyGrid._gridUpdateRows(inject.values(),
 									   caller='GridLoader.injectAssets_callback')
-		self.daddyGrid.refreshGrouping()
 		self.daddyGrid.signal_delayedLoad.emit('assets', data)
 
 	def injectSlates_callback(self, data):
@@ -629,7 +631,7 @@ class GridLoader(object):
 
 		self._loadlog.debug('')
 		inject = {}
-		#columns = data.values()[0][0].keys()
+		#columns = list(data.values())[0][0].k eys()
 		for this_id, linked in data.items():
 			entry = inject[this_id] = {'id': this_id}
 			#entry['slates'] = joiny('code', linked)
@@ -660,7 +662,6 @@ class GridLoader(object):
 
 		self.daddyGrid._gridUpdateRows(inject.values(),
 									   caller='GridLoader.injectAssets_callback')
-		self.daddyGrid.refreshGrouping()
 		self.daddyGrid.signal_delayedLoad.emit('slates', data) # doesnt do anything, only used by ShotForm
 
 	def _injectShotCount_callback(self, data):
@@ -669,8 +670,6 @@ class GridLoader(object):
 			if col in self.daddyGrid.COLUMNS.getColumnNames():
 				self.daddyGrid.gridUpdater.injectColumn2017(col, data[col],
 				                                         'GridLoader._injectShotCount_callback')
-		# eh...
-		self.daddyGrid.refreshGrouping()
 		self.daddyGrid.signal_delayedLoad.emit('shot_count', data)
 
 
@@ -814,17 +813,35 @@ class GridLoader(object):
 	             highlight=0, highlightColor=None):
 		# FixMe: rename `inject` to append_rows or something
 		grid = self.daddyGrid
+		if BETA35:
+			from qshot.api import EntityList
+			if not isinstance(entities, (EntityList, list, type(None))):
+				qshot.RAISE_HELL('entities')
+			#       or 'api.note.NoteList' in str(entities.__class__) \
+			#       or 'api.entities' in str(entities.__class__)
+			#       or 'api._entities.entities' in str(entitylist.__class__)
+		else:
+			pass
+		##from qshot import api
+		##if not isinstance(entities, (api.EntityList, api.NoteList,
+		##                             list, tuple, set, type(None))):
+		##	qshot.RAISE_HELL('entities')
+
 		assert isinstance(inject, bool)
 		assert emit_selection_changed is None or isinstance(emit_selection_changed, bool)
 		assert isinstance(caller, str)
 		assert isinstance(selectRows, (type(None), list, tuple))
 		assert isinstance(highlight, int)
 
+		try:
+			entity_count = entities._listcount()
+		except:
+			entity_count = len(entities)
 		_msg =  ('%s.fillGrid() - %s entities; called from %s' \
-		            % (self.__class__.__name__, len(entities), caller))
+					% (self.__class__.__name__, entity_count, caller))
 		self._loadlog.debug(_msg); del _msg
 
-		if not entities:
+		if not entity_count:
 			if inject or injectDataIntoRows:
 				raise Exception('CHECK THIS: inject no data; clear controller/sourcedata')
 
@@ -934,7 +951,7 @@ class GridLoader(object):
 
 			grid._selected_rows = None
 			if emit_selection_changed:
-				grid.views.currentView._emitSelectionChange('afterSelectionChanged', caller='GridLoader.fillGrid')
+				grid.viewManager.currentView._emitSelectionChange('afterSelectionChanged', caller='GridLoader.fillGrid')
 
 
 	@property
@@ -1078,3 +1095,4 @@ class _LogTiming:
 		for level, msg in messages:
 			record = self.log._log(level, msg, None)#, frame=-2)
 		return messages
+

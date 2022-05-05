@@ -75,20 +75,17 @@ def cycleAllPages(window):
 		view.selectRows(0)
 		QtGui.QApplication.processEvents() # ok
 		QTest.mouseClick(view, Qt.RightButton)
-		#except:
-		#	pass
+		QtGui.QApplication.processEvents()
+
 		if page.sub_tabs:
 			view = page.pageGrid.view3()
-			#try: # 2.6 new
 			# attempt to make SubTab visible by setting QSplitter sizes
 			splitter = page.GUI.page_layout.centerSplitter
 			hSplitSize = splitter.sizes()
 			if hSplitSize[1] < 40:
 				splitter.setSizes([hSplitSize[0]/2,hSplitSize[0]/2])
 				QtGui.QApplication.processEvents()
-##			except:
-##				pass
-##			try:
+
 			# attempt to make RightTab visible by setting QSplitter sizes
 			splitter = page.GUI.page_layout.mainSplitter
 			vSplitSize = splitter.sizes()
@@ -96,8 +93,6 @@ def cycleAllPages(window):
 			if vSplitSize[1] < 40:
 				splitter.setSizes([vSplitSize[0]/2,vSplitSize[0]/2])
 				QtGui.QApplication.processEvents()
-##			except:
-##				pass
 
 			# todo: Fix load when tab is first shown
 			for i, tab in enumerate(page.sub_tabs.tabs.values()):
@@ -135,15 +130,16 @@ def cycleAllPages(window):
 	#for i, tab in enumerate(page.sub_tabs.tabs):
 	#	page.sub_tabs.setCurrentIndex(i)
 
-	window.setProject(CONFIG.default_projects['big_buck_bunny'])
+	window.setProject(CONFIG.default_projects['kardemommeby'])
 	QTest.mouseClick(window.gui.pageLink_Overview, Qt.LeftButton)
 	testAsset()
 	setPage('Sequence')
+	setPage('Slate')
 	setPage('Shot')
-	#setPage('Take')
+	setPage('Take')
 	setPage('Version')
 	setPage(qshot.constants.GALLERY)
-	setPage('Movie')
+	setPage('Playlist')
 
 	setPage('Skattefunn')
 	if qshot.USERNAME in qshot.config._GDPR:
@@ -234,7 +230,7 @@ def runGalleryTest(window):
 	assList.selectByValue(0, 'Char', clearSelection=True, emitSignals=True)
 
 	galleryGrid = pageGui.sub_tabs.tabs['gallery'].content.pageGrid
-	galleryGrid.viewManager.setLayout('gridView')
+	galleryGrid.viewManager._vm_setLayout('gridView')
 	clickGridTest(window, afterClick=selectGalleryItem)
 
 

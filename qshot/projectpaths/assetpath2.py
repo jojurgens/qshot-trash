@@ -1,9 +1,30 @@
 """
 Much simplified version of ``assetpath``, which just has way too much magic
 """
-from __future__ import print_function
-from six import *
 
+from __future__ import print_function
+
+
+# IMPORTANT! This is used elsewere:
+"""
+qscripts/qscripts-dev/qscripts/apps/maya/events.py
+#38:                import qshot.projectpaths.assetpath2 as asp2
+62:                             import qshot.projectpaths.assetpath2 as asp2
+	def first_load(self):
+		if self.entity_type == 'Asset':
+			if self.step=='model':
+				p.sphere()
+			elif self.step=='look':
+				# get the path to the asset/model/asset_model.mb file and
+				# reference it withou a namespace
+				import qshot.projectpaths.assetpath2 as asp2
+				model_mb = asp2.assetpath_from_entity(self.entity_id, 'model', default_pubfile=True)
+				p.createReference(str(model_mb), defaultNamespace=True)
+ap2_assetdir_from_entity = ap2_assetdir_from_entity
+-------------------------------------------------------------------------------
+
+195:                            import qshot.projectpaths.assetpath2 as asp2
+"""
 import os, time
 from resolve_path import ResolvePathError
 import qshot
@@ -84,6 +105,7 @@ def _resolve(entity):
 
 def ap2_assetdir_from_entity(asset, step='', default_devfile=False,
                              default_pubfile=False, db=True):
+	# This is used by `qscripts/apps/maya/events.py`!!!
 	tm = time.time()
 	if db:
 		asset = _resolve(asset)
@@ -95,7 +117,7 @@ def ap2_assetdir_from_entity(asset, step='', default_devfile=False,
 	asset_root = (asset.get('path_root') or '').replace('\\','/')
 
 	ARGS = {'projectdir':projectdir,
-	        #'type': asset['type'],
+	        'type': asset['type'], # enabled in Maya branch
 	        'code': asset['code'],
 	        'step': step,
 	        'sep': constants.STEP_SEPARATOR}
@@ -111,8 +133,7 @@ def ap2_assetdir_from_entity(asset, step='', default_devfile=False,
 	else:
 		if not projectdir:
 			raise ResolvePathError('need projectdir')
-		asset_root2 = ('{projectdir}/asset/{type}/{code}'
-					   .format(type=asset['type'], **ARGS))
+		asset_root2 = ('{projectdir}/asset/{type}/{code}'.format(**ARGS))
 
 	if step:
 		# Return the step folder - usually <asset_dir>/<step> -
@@ -268,7 +289,7 @@ def default_files_so_fucking_deprecated(asset, steps=None,
 	paths = {} if serializable else qshot.odict()
 	for step in steps:
 		if step in ('design', 'texture', 'sculpt'):
-			files = ordered_dict(dev=[], publish={})
+			files = sorted_dict(dev=[], publish={})
 		else:
 			# def ap2_assetdir_from_entity(asset, step='', default_devfile=False,
             #                default_pubfile=False, db=True):
@@ -353,6 +374,7 @@ def ap2_default_files2(asset, steps): # , safe=True
 			paths['dev']     = [Path(parent_dir, 'dev/{ass}{sep}{step}.ma'.format(**format_args))]
 			paths['publish'] = [Path(parent_dir, '{ass}{sep}{step}.mb'.format(**format_args))]
 	return paths
+
 
 def _test_default_files():
 	project_root = _TEST_DATA['project_root']

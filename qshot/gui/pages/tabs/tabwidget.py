@@ -6,8 +6,8 @@ from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
 from qshot.lib.debug import typecheck
 
-from circlejerk import *
-from circlejerk import __LazyWidgetBase, __EntityTabWidgetBase, _SPLITTABWIDGET
+from .circlejerk import *
+from .circlejerk import __LazyWidgetBase, __EntityTabWidgetBase, _SPLITTABWIDGET
 
 from qshot import loggers
 

@@ -10,7 +10,7 @@ This is fairly tied up to the Qvisten pipeline.
 #      ***
 #         This code is ugly as sin because we're in the middle of a refactor here.
 #            Will be cleaned up once we know it's stable - but keeping uglinness
-#         for now in order to facilitate diffing and blame
+#         for now in order to make diffing and blame easier
 #      ***
 #   **
 # *
@@ -19,7 +19,7 @@ from __future__ import print_function, absolute_import, division
 
 SAVED_NEW = []
 import os, sys, time
-import datetime # need this or eval
+import datetime # need this for eval
 import socket
 import warnings
 
@@ -57,11 +57,6 @@ def _timing(func):
 		TIMING[funcname]['time'] += time.time()-tm
 		return result
 	return wrapper
-
-print(__file__)
-sys.stdout.flush()
-
-print(sys.argv[1:])
 
 class ExtractAovError(Exception):
 	pass
@@ -145,7 +140,7 @@ if 1:
 
 				#"N:\knutsen2 \output\assetsim\q015.0\shots\q015.0_s001.0\main-v001\preview\q015.0_s001.0-assetsim-main-v001.00976.jpg"
 				# NEWSTRUCTURE Here we start switching over to the new system.# This is gonna be a mess
-				if self.step in ('vfx', 'assetsim', 'hairsim', 'clothsim'):
+				if self.step in ('vfx', 'assetsim', 'hairsim', 'clothsim', 'anim2d'):
 					LOG.nag2('Cheap vfx/assetsim hack')
 					tpl = tpl.replace('\\','/').split('/{layer}-VERSION')[0] # KILL ME!
 
@@ -190,6 +185,8 @@ if 1:
 					for subdir in render_subdirs:
 						if (subdir / 'preview').exists():
 							subdirs2.append(subdir / 'preview')
+						else:
+							subdirs2.append(subdir)
 					render_subdirs = subdirs2
 					LOG.nag2('Cheap vfx/assetsim hack 2 - subirs: %s' % ', '.join(render_subdirs))
 
@@ -301,7 +298,7 @@ def extract_filesystem_version(imseqs, step='', metadata=None,
 		raise TypeError('imseqs')
 
 	# Make sure that all passed file belong to the same folder
-	parentdirs = [os.path.dirname(imq.files[0].path) for imq in imseqs]
+	parentdirs = [os.path.dirname(imq.files[0]) for imq in imseqs]
 	if len(set(parentdirs))>1:
 		raise ValueError('All image sequences must belong to the same folder')
 
@@ -310,7 +307,7 @@ def extract_filesystem_version(imseqs, step='', metadata=None,
 		raise TypeError('Expected list of image sequences; got list of strings')
 	del parentdirs, imq
 
-	name = os.path.basename(os.path.dirname(imseqs[0].files[0].path))
+	name = os.path.basename(os.path.dirname(imseqs[0].files[0]))
 
 	if step in ('light', 'render', 'preview'):
 		if extract_passes:
@@ -973,10 +970,10 @@ def scan_shot(project,
               set_task_status = '',
               manifest = '',
               isDragNDropHack = False,
-              
+
               create_thumbnails = None,
               refresh_thumbnail = None,
-              skip_thumbnails = False, 
+              skip_thumbnails = False,
               thumbnails_only = False,
               ):
 	"""Search a single shot for new versions of given step (anim, render, comp) etc"""
@@ -1049,7 +1046,7 @@ def scan_shot(project,
 	                  isDragNDropHack = isDragNDropHack)
 	sys.stdout.flush()
 	all_versions = db_versions_new + db_versions_updated
-	
+
 	if thumbnails_only:
 		for v in (all_versions):
 			create_refresh_thumbnails(v, 'Bigtime thumbnail refactor, ho hey')
@@ -1093,16 +1090,18 @@ def _extract_data_from_manifest(versions, manifest):
 		except Exception as err:
 			LOG.error('Failed to read manifest: %s' % repr(err))
 			manifest_data = {}
-		
+
 	qshot_info = manifest_data.get('qshot_info', {})
 	qshot_info['qshot'] = qshot.__version__
-	
+
 	for v in versions:
 		if v._metadata:
 			metadata = eval(v._metadata)
 			metadata.setdefault('rendersubmit', [])
 			if not any([x.get('arnold_job', x.get('arnjob'))==qshot_info.get('arnold_job', qshot_info.get('arnjob'))
 			            for x in metadata['rendersubmit']]):
+				# Only store complete data for the last submit - metadata just gets too big otherwise
+				metadata['rendersubmit'] = [{'arnold_job': x.get('arnold_job'), 'date': x.get('date')} for x in metadata['rendersubmit']]
 				metadata['rendersubmit'].append(qshot_info)
 		else:
 			metadata = {'rendersubmit': [qshot_info]}
@@ -1111,7 +1110,7 @@ def _extract_data_from_manifest(versions, manifest):
 def _set_statuses(versions, set_version_status, set_task_status, step, shot):
 	for v in versions:
 		if set_version_status:
-			LOG.info("Set version status to '%s' on %s" % (set_version_status, v))
+			LOG.info("INFO: Set version status to '%s' on %s" % (set_version_status, v))
 			v.status = set_version_status
 		if set_task_status:
 			tasks = [t for t in v.shot.tasks if t.step==step and not t.retired]
@@ -1121,21 +1120,26 @@ def _set_statuses(versions, set_version_status, set_task_status, step, shot):
 					LOG.warn('More than one task exists - cannot set status: %s' % tasks)
 					break
 				task = tasks[0]
-				#LOG.debug('Updating existing task')
+				LOG.debug('INFO: Updating existing task')
 			else:
 				from qshot.api.task import create
 				task = create(shot, step=step)
-				LOG.info('Created new task')
+				LOG.info('INFO: Created new task')
 
-			LOG.info("Set status to '%s' on %s" % (set_task_status, task))
-			task.status = set_task_status
+			if task.status == set_task_status:
+				LOG.info("INFO: %s already has status %s" % (task, set_task_status))
+			else:
+				LOG.info("INFO: Set task status to '%s'" % set_task_status)
+				task.status = set_task_status
 
-			if hasattr(task, 'comment'):
-				if os.getenv('ID'):
-					task.comment = 'Status set by Deadline job %s' % os.getenv('ID')
-				elif task.comment and task.comment.startswith('Status set by Deadline'):
-					task.comment = None
-					
+				if hasattr(task, 'comment'):
+					if os.getenv('ID'):
+						task.comment = ("Status set to %s by job %s/qshot-scan_versions on %s"
+							            % (set_task_status, os.getenv('ID'), datetime.datetime.now()))
+					elif task.comment and task.comment.startswith('Status set by Deadline'):
+						task.comment = None
+        LOG.info('INFO: Finished updating %s' % task)
+
 
 def I_HATE_THUMBNAILS(create_thumbnails, refresh_thumbnail,
                       db_versions_new, db_versions_updated):

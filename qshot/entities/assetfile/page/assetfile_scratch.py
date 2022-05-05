@@ -20,14 +20,24 @@ if 1:
 			if not conditions:
 				conditions = {'conditions': {'conditions': [], 'operator': 'all'}}
 
-			conditions['conditions']['conditions'].append(
-			    ['project_id', 'is', self.project['id']])
-			if not conditions.pop('folderPanelHack', None):
+			if toolbarFilters['link_type']=='Project':
+				# From api branch - not tested, so...
+				qshot.RAISE_HELL('test this!')
+				conditions['conditions']['conditions'].extend([
+					{'conditions': [['link_type', 'is', 'Project'],
+									['project_id', 'is', self.project['id']],
+				                    ['show_in_project_gallery', 'is', True]],
+				     'operator': 'any'}])
+			else:
 				conditions['conditions']['conditions'].append(
-				    ['link_type', 'is', toolbarFilters['link_type']])
+				    ['project_id', 'is', self.project['id']])
+
+				if not conditions.pop('folderPanelHack', None):
+					conditions['conditions']['conditions'].append(
+					    ['link_type', 'is', toolbarFilters['link_type']])
 
 		elif not entities:
-			self.pageGrid.clear()
+			self.pageGrid._clearGrid()
 			return
 		else:
 			if entities[0]['entity_type']=='Project':
@@ -52,8 +62,8 @@ if 1:
 					link_clauses2 = [{'conditions': clause, 'operator': 'all'} for clause in link_clauses]
 					link_conditions = {'conditions': link_clauses2, 'operator': 'any'}
 			else:
-				links = dict((x,[]) for x in ('asset', 'shot', 'sequence', 'slate',
-											  'smlightsetup', 'smunitsetup'))
+				links = dict((x,[]) for x in ('asset', 'shot', 'sequence',
+											  'slate', 'smlightsetup'))
 				if entities[0]['entity_type']=='Assetfile':
 					# This is the 'Related images' tab in the Gallery page.
 					# Show related images (other items belonging to the same Assetfile
@@ -76,8 +86,7 @@ if 1:
 						links['shot'].extend([s['id'] for s in shots])
 					else:
 						for entity in entities:
-							for typ in ('Asset', 'Sequence', 'Shot', 'Slate',
-										'SmLightSetup', 'SmUnitSetup'):
+							for typ in ('Asset', 'Sequence', 'Shot', 'Slate', 'SmLightSetup'):
 								if entity['entity_type']==typ:
 									links[typ.lower()].append(entity['id'])
 
@@ -122,7 +131,7 @@ if 1:
 				conditions = link_conditions
 
 		if not conditions:
-			self.pageGrid.clear()
+			self.pageGrid._clearGrid()
 		else:
 			# fixMe: @3038309230 Page._loadGalleryPage has already cleared page
 			#        so need to force load even if filters haven't changed

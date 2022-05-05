@@ -12,6 +12,7 @@ from qshot.qgrid.controller import Controller
 import qshot.qgrid.columns as qgrid_columns
 import qshot.qgrid.data as qgrid_data
 from qshot.qgrid.delegates import BaseDelegate
+import qshot.thumbnail.config_thumbnail as tconf
 
 IMAGEWIDTH = 240
 FRAMES = 20
@@ -159,7 +160,7 @@ COLUMNS = [
         'datatype': 'image',
         'editable': False,
         'width': IMAGEWIDTH,
-        'thumbnail_sizes': [(64,36),(128,72),(320,180)],
+        'thumbnail_sizes': tconf.THUMBNAIL_WIDTH_HEIGHT,
         'image_ratio': 1.7777 #16:9
     },{
         'code': 'icon',
@@ -304,9 +305,9 @@ class DemoWindow(QtGui.QMainWindow):
 			columnConfig = COLUMNS
 		)
 
-		self.verticalLayout.addWidget(self.grid.views.views()[0])
-		self.verticalLayout.addWidget(self.grid.views.views()[1])
-		self.grid.views.views()[1].show()
+		self.verticalLayout.addWidget(self.grid.viewManager.views()[0])
+		self.verticalLayout.addWidget(self.grid.viewManager.views()[1])
+		self.grid.viewManager.views()[1].show()
 
 		lay = QtGui.QVBoxLayout()
 		#lay.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding))

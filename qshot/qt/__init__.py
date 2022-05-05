@@ -12,7 +12,7 @@ done by merging the contents of QtWidgets and QtGui into one module.
 
 * PyQt4 is the only officially supported Qt binding.
 * PySide probably works, but should be avoided.
-* PySide2 pretty much works, but is less stable than PyQt4
+* PySide2 pretty much works, but is less stable than PyQt4 with Python2
 * PyQt5 will be supported once QShot is ported to Python 3
 
    >>> import _qshot_bootstrap
@@ -46,8 +46,6 @@ The same goes for finding the main Maya window: ::
 
 When importing PyQt4, Qshot automatically sets ``sip.api`` to version 2.
 
-* Maya 2020: 5.12.5
-* Maya 2019: 2.0.0~alpha0
 """
 from __future__ import print_function
 __all__ = ['BlockAppSignals', 'NoCrashThread',
@@ -57,12 +55,13 @@ __all__ = ['BlockAppSignals', 'NoCrashThread',
            'QT_VERSION', '_PYQT4', '_PYQT5', '_PYSIDE1', '_QT5']
 
 import os as _os, sys as _sys
-import logging as _logging
+
 import qshot as _qshot
+from qshot import loggers as _loggers
 import _qshot_bootstrap
 from _init_qt import (QT_VERSION, _PYQT4, _PYQT5,
                       _PYSIDE1, _PYSIDE2, _PYSIDE, _QT5)
-_LOG = _logging.getLogger('qshot.qt')
+_LOG = _loggers.getLogger('qshot.qt')
 
 # -----------------------------------------------------------------------------
 
@@ -262,8 +261,8 @@ def sipboken():
 def isdeleted(widget):
 	if '_SplashScreenDummy' in str(widget):
 		return None
-	if not isinstance(widget, QtGui.QWidget):
-		raise TypeError('%s not an instance of QWidget' % widget)
+	if not isinstance(widget, (QtCore.QObject, QtGui.QWidget)):
+		raise TypeError('%s not an instance of QObject or QWidget' % widget)
 	if _PYQT4 or _PYQT5:
 		return sipboken().isdeleted(widget)
 	else:
@@ -278,7 +277,7 @@ def loadUi(path, parent):
 		uifile.open(QtCore.QFile.ReadOnly)
 		return loader.load(uifile, parent)
 	else:
-		import logging
+		import logging # ok
 		import PyQt4.uic as uic
 		currentLevel = uic.properties.logger.level
 		uic.properties.logger.setLevel(logging.WARNING)

@@ -1,8 +1,8 @@
 from __future__ import print_function
+
 import time
 import traceback
 import pprint
-from qsix import *
 
 # timing QGRID_STORE constants, not in much use yet
 QGRID_STORE = 'qgrid_store'
@@ -268,7 +268,7 @@ def printTiming2016(do_print=True, clear=False):
 	# called by printTiming button in header
 	from qshot import loggers
 	import pprint
-	for name, enabled in viewitems(OPTIONS):
+	for name, enabled in OPTIONS.items():
 		if enabled:
 			##if name not in MAIN_TIMING:
 			##	print 'Cant find timing data for', name
@@ -277,8 +277,8 @@ def printTiming2016(do_print=True, clear=False):
 				_print_table(name, MAIN_TIMING[name],
 				             do_print=do_print)
 				if clear:
-					for k in viewkeys(MAIN_TIMING[name]):
-						if isinstance(MAIN_TIMING[name][k], (int,Long,float)):
+					for k in MAIN_TIMING[name].keys():
+						if isinstance(MAIN_TIMING[name][k], (int,long,float)):
 							MAIN_TIMING[name][k] = 0
 						else:
 							MAIN_TIMING[name][k] = [0, 0]
@@ -364,7 +364,7 @@ def _print_table(label, data, show_calls=True, minimum=0.049, do_print=True):
 	skip = 0
 	minimum = 0
 	table_has_rows = False
-	for colname, x in viewitems(data):
+	for colname, x in data.items():
 		if isinstance(x, list) and len(x)==2:
 			if colname=='all cells init':
 				continue
@@ -380,7 +380,7 @@ def _print_table(label, data, show_calls=True, minimum=0.049, do_print=True):
 				table_has_rows = True
 			else:
 				skip += 1
-		elif isinstance(x, (int, float, Long)):
+		elif isinstance(x, (int, float, long)):
 			# Old style, only one value instead of [calls, time]
 			timed = x
 			if timed > minimum:
@@ -431,7 +431,7 @@ def model_timing(func):
 			if not MODEL_TIMING['print_simple']:
 				print('-'*80)
 				print('MODEL_TIMING:')
-			prints = [(v[1], v[0], k) for k, v in viewitems(MODEL_TIMING)
+			prints = [(v[1], v[0], k) for k, v in MODEL_TIMING.items()
 			          if k not in ('count', 'print', 'print_every_n', 'print_simple') and v[1]]
 			for timing, count, what in sorted(prints):
 				print_line(timing, count, what)

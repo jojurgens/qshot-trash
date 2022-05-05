@@ -67,6 +67,7 @@ def _fnd(entity_type,
          secret         = '',
          map_entity     = None,
          include_retired= False,
+		 add_custom_columns = False,
          **kwargs
          ):
 	_log.debug('FIND %s, %s, %s, %s' % (entity_type, magic, fancyfilters, conditions))
@@ -180,11 +181,9 @@ def _fnd(entity_type,
 	ARGS.update(kwargs)
 
 	QUERY_ARGS = {}
-	for k in ('conditions', 'text_search', 'sequences', 'fancyfilters',
-	          'columns', 'column_names', 'qq_group_by', 'order_by', 'caller', 'query_name',
-	          'project', 'joinedload', 'expressions', 'qq_linked', 'custom_filters',
-	          'goddamn_linked_task_hack', 'map_entity', 'include_retired',
-			  ):
+	for k in ('conditions', 'text_search', 'fancyfilters', 'add_custom_columns',
+	          'columns', 'qq_group_by', 'order_by', 'caller', 'query_name',
+	          'project', 'expressions', 'qq_linked', 'map_entity', 'include_retired'):
 		if k in ARGS:
 			QUERY_ARGS[k] = ARGS.pop(k)
 
@@ -225,6 +224,10 @@ def _fnd(entity_type,
 	result = queryresult_class(queryset, initial_args, columns,
 	                           load_id, extract_thumbnails,
 	                           map_entity=map_entity)
+
+	if add_custom_columns and entity_type in m._HAS_CUSTOM_COLUMNS:
+		c.CUSTOM_COLUMNS
+		result.fetch_custom_columns()
 	return result
 
 def _raise_on_unknown_kwargs(ARGS, TABLE, k, v):
@@ -232,7 +235,7 @@ def _raise_on_unknown_kwargs(ARGS, TABLE, k, v):
 	allow_args = ['tm', 'magic', 'secret', 'load_id', 'extract_thumbnails',
 	              'goddamn_linked_task_hack','query_magic', 'include_ids',
 	              '_secret_arg', 'x', 'v', 'QUERY_ARGS', 'include_ids_2021',
-				  'gui_query']
+				  'gui_query', 'add_custom_colums', 'custom_filters', 'joinedload' ]
 	column_kwargs = dict((k,v) for k, v in ARGS.items() if k not in allow_args)
 
 	for k, v in column_kwargs.items():
@@ -330,7 +333,8 @@ def _resolve_magic_argument(magic, expressions, fancyfilters, conditions, text_s
 def _gui_find(*args, **kwargs):
 	"""Route all queries from Qshot gui through here, to simplify debugging"""
 	kwargs.pop('map_entity', None)
-	return _fnd(map_entity=False, *args, **kwargs)
+	kwargs.pop('add_custom_columns', None)
+	return _fnd(map_entity=False, add_custom_columns=True, *args, **kwargs)
 
 def _gui_find_one(*args, **kwargs):
 	"""Route all queries from Qshot gui through here, to simplify debugging"""
@@ -383,6 +387,7 @@ def _inject_project_condition_or_filterfucker(project, conditions, fancyfilters)
 	passed, this will create a condition with the project filter added. It
 	may also fire off a databasse query, if user is passing project name and
 	project doesn't exist in ProjectCache."""
+	from . import cache
 	if project == 'NO_PROJECT':
 		# Dirty gui hack, just pretend that everything is okay
 		return conditions, fancyfilters, project

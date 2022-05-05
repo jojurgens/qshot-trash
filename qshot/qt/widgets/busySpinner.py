@@ -378,7 +378,7 @@ class Spinner(busySpinner.Busy_Indicator_Widget):
 		#self.set_thread_counter(thread_manager)
 
 	def set_label_and_tooltip(self, thread_manager):
-		running_threads = thread_manager.running_threads.values()
+		running_threads = list(thread_manager.running_threads.values())
 		count = len(running_threads)
 		self._label.setText(['',str(count)][count>1])
 

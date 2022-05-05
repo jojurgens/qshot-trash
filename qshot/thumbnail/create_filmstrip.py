@@ -17,7 +17,7 @@ from qshot.lib import qpath
 import qshot.thumbnail
 import paths
 import qshot.config.environment as qenv
-IMAGEMAGICK = qenv.get_imagemagick()
+from config_thumbnail import IMAGEMAGICK
 
 from qshot import PRINT
 import qshot.api as api# import resolve_entity, resolve
@@ -26,9 +26,11 @@ import qshot.sql.helpers as sqh
 from qshot.projectpaths import version_path as vpaths
 import convert
 import paths as tpaths
+import config_thumbnail as tconfig
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
+
 
 class CreateThumbnailFilmstrip(object):
 	def __init__(self, entity,
@@ -45,14 +47,15 @@ class CreateThumbnailFilmstrip(object):
 	             lazy = False,
 				 ##ext = None,
 	             error_handling = qshot.thumbnail.ERROR_HANDLING,
+				 thumbnail_callback = None,
 				 **swallow
 	             ):
 		# FIXME: Make sure this class has same arguments as create_version_thumbnails()
 		# This class has a lot of empty lines, so that we can add more comments
 		# more easily while stepping through this
 		self.__dict__ = locals().copy()
-		del self.__dict__['self']
-
+		[self.__dict__.pop(k) for k in ('self', 'thumbnail_callback', 'swallow')]
+		self._original_thumbnail_callback = thumbnail_callback
 		if swallow:
 			qshot.RAISE_HELL('Deprecated or wrong args to CreateThumbnailFilmstrip')
 
@@ -193,7 +196,7 @@ class CreateThumbnailFilmstrip(object):
 				self.entry.update({
 					'thumbnail_path':    self.path_thumbnail,
 					'thumbnail_sourceframe':  None,
-					'thumbnail_sizes':   ','.join(map(str, [64, 128, 240, 320, 512, 720])),
+					'thumbnail_sizes':   ','.join(map(str, tconfig.THUMBNAIL_SIZES)),
 					'thumbnail_created_at': datetime.datetime.now(),
 					't-rev': qshot.__version__})
 
@@ -271,7 +274,12 @@ class CreateThumbnailFilmstrip(object):
 		elif entity.entity_type=='Version':
 			# Need to figure out whether it's the mov or the imseq we need
 			# to generate version for
-			use_movie = vpaths._mov_is_newer(entity)
+			use_movie = False
+			if entity.step in ('block', 'anim') and entity.projectname=='kardemommeby':
+				# Deprecating movie version crap. God, how much time was wasted on this
+				use_movie = vpaths._mov_is_newer(entity)
+			else:
+				use_movie = entity._filetypes in qpath.FILETYPES_MOVIE
 
 			path = vpaths.get_path(entity, movie=use_movie)
 			filetypes = entity._filetypes.lower().split(',')
@@ -399,7 +407,7 @@ class CreateThumbnailFilmstrip(object):
 				source = self.frames[int(len(self.frames)/2)]
 				num = int(Path(source).splitnum()[1])
 
-			path = self.path % mov if '%' in self.path else self.path
+			path = self.path % 'mov' if '%' in self.path else self.path
 
 			extract = extract_movie_frames(movie = path,
 			                               frames = [num],
@@ -412,8 +420,7 @@ class CreateThumbnailFilmstrip(object):
 		if not source:
 			return
 
-		func = convert.convert_thumbnail
-		for w,h in ((64,36),(128,72),(128,72),(240,135),(320,180),(512,288),(720,405)):
+		for w,h in tconfig.THUMBNAIL_WIDTH_HEIGHT:
 			args = {'source': source,
 			        'target': self.path_thumbnail % w,
 			        'source_width': 1280,
@@ -421,8 +428,9 @@ class CreateThumbnailFilmstrip(object):
 			        'target_width': w,
 			        'target_height': h,
 			        'rotate': self.rotate,
-			        'print_': self.print_}
-			func(**args)
+			        'print_': self.print_,
+					'thumbnail_callback': self.thumbnail_callback}
+			convert.convert_thumbnail(**args)
 			self.entry['thumbnail_sourceframe'] = int(Path(source).splitnum()[1])
 
 		if self.is_movie:
@@ -492,7 +500,7 @@ class CreateThumbnailFilmstrip(object):
 
 			self.frames = [f[0] for f in self.frames]
 
-		for w, h in ((320,180),):#(512,288),):#, (720,480)):
+		for w, h in ((320,180),):# (720,480)):
 			self.montage_result = filmstrip_montage(self.entry, w, h,
 			                                        self.frames,
 			                                        self.path_filmstrip,
@@ -508,6 +516,12 @@ class CreateThumbnailFilmstrip(object):
 			for f in self.frames:
 				Path(f).remove()
 		return self.frames
+
+	def thumbnail_callback(self, result, **kwargs):
+		if self._original_thumbnail_callback:
+			kwargs['SHitBallzz'] = self
+			kwargs['entity'] = self.entity
+			self._original_thumbnail_callback(result, **kwargs)
 
 
 def filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0, print_=False):
@@ -668,7 +682,6 @@ def filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0, print_=False):
 ##	##if stderr:
 ##	##	result
 ##
-##	# {'filmstrip_sizes': '320', 't-rev': '3.0-beta55-dev10', 'thumbnail_created_at': '2020-04-03 20:41:30.458000', 'thumbnail_sizes': '64,128,240,320,512,720', 'f-rev': '3.0-beta55-dev10', 'filmstrip_path': u'S:/pipeline/qshot_storage2/thumbnails/kutoppen2/Version/151000/150922/q075.0_s001.0_filmstrip_%i.jpg', 'ext': 'jpg', 'filmstrip_framenums': [999, 1013, 1027, 1041, 1055, 1069, 1083, 1097, 1111, 1125, 1139, 1153, 1167, 1181, 1195, 1209], 'source': u'N:/kutoppen2/footage/q075.0/shots/q075.0_s001.0/output_anim/v001/q075.0_s001.0_anim_v001.%05d.jpg', 'source_in': 999L, 'filmstrip_gapsize': 14L, 'thumbnail_sourceframe': 1111, 'filmstrip_created_at': '2020-04-03 20:41:30.458000', 'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/kutoppen2/Version/151000/150922/q075.0_s001.0_thumbnail_%i.jpg', 'source_out': 1214L, 'filmstrip_frames': 16}
 
 
 
@@ -749,7 +762,8 @@ def create_version_thumbnails(versions,
                               commit = True,
                               entity_type='Version',
                               fit = '',
-                              rollbar = False):
+                              rollbar = False,
+							  thumbnail_callback = None):
 	if not isinstance(versions, list):
 		versions = [versions]
 

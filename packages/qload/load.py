@@ -3,7 +3,7 @@ import datetime as dt
 import qshot
 import qshot.api as api
 import qshot.constants as qc
-from qpath import Path
+from qshot import Path
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 from qshot.config.tasks.step import STEPS3
@@ -38,7 +38,7 @@ def load_filelist(entities, filters, order_by='code'):
 
 		if path_root.endswith('/feature') and path_base.startswith('feature/'):
 			# Ugly hack to deal with new style folder structure - like on Kardemomme
-			# This should be handled by qtemplates, but no time to fi that at the moment
+			# This should be handled by qtemplates, but no time to fix that at the moment
 			path_base = path_base[len('feature/'):]
 		db_files_by_entity[f['asset_id']][path_base] = f
 
@@ -162,10 +162,13 @@ def load_custom_filelist(app, what):
 
 	entries = []
 	for f in files:
-		ctx = qshot.context.context_from_path(f)
-		ctx_files = load_filelist([ctx.entity],
-		                          filters={'step': [ctx.step]})
-		entries.extend(ctx_files)
+		try:
+			ctx = qshot.context.context_from_path(f)
+			ctx_files = load_filelist([ctx.entity],
+				                      filters={'step': [ctx.step]})
+			entries.extend(ctx_files)
+		except qshot.core.exceptions.FindOneError as err:
+			qshot.report_exception()
 	if what!='Recent':
 		entries = sorted(entries, key=lambda x: x['dev_path'])
 	return entries
@@ -187,7 +190,7 @@ def _thumbnail_hack(f, is_maya_file, only_pub_exists):
 
 if 1:
 	def loadSnapshotList(sourceData, just_the_path=False,
-	                     fuckingHackOhMyGod=None):
+	                     fuckingHackOhMyGod=None, map_entity=None):
 		publishevents1 = []
 		dirpath_relative = None
 		path_full = None

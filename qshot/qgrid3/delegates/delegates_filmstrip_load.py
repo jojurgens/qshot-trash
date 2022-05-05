@@ -27,6 +27,7 @@ else:
 _QImageOrPixmap = QtGui.QImage if qgridconfig.USE_QIMAGE else QtGui.QPixmap
 
 def _getThumbnailPath(thumbnail, thumbSize, globalGridOptions):
+	# removed local tumbnail cache hack - 538d0e84a75b5f15e4286daad4465e54020a8317
 	if isinstance(thumbnail, basestring):
 		path_template = thumbnail # when called from thread - fix later
 	else:
@@ -35,47 +36,6 @@ def _getThumbnailPath(thumbnail, thumbSize, globalGridOptions):
 		path = path_template % thumbSize
 	else:
 		path = path_template
-
-	if 0:
-		# local thumbnail cache hack
-		localpath = path.replace('\\', '/')\
-		                .lower()\
-		                .replace('s:/pipeline/qshot_storage2/thumbnails', 'C:/qvisten_pipeline/qshot_thumbnails')
-
-		if not os.path.exists(localpath):
-			path = Path(path)
-			if path.exists():
-				try:
-					Path(path).copy(localpath)
-					print('Copy '+localpath)
-				except Exception as err:
-					print(repr(err))
-			else:
-				print('Missing '+path)
-		else:
-			if not thumbnail or not thumbnail.get('created_at'):
-				return localpath
-
-			localfiledate = Path(localpath).modified().datetime
-			if isinstance(thumbnail['created_at'], datetime):
-				thumb_created = thumbnail['created_at']
-			else:
-				thumb_created = datetime.strptime(thumbnail['created_at'].split('.')[0],
-				                                  '%Y-%m-%d %H:%M:%S')
-			if thumb_created > localfiledate:
-				path = Path(path)
-				if path.exists():
-					try:
-						for f in Path(localpath).parent.files():
-							f.remove()
-						path.copy(localpath, copy2=False)
-						print('Replace '+localpath)
-					except Exception as err:
-						print(repr(err))
-				else:
-					print('Missing '+path)
-
-		return localpath
 	return path
 
 

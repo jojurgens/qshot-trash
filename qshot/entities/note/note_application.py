@@ -1,5 +1,4 @@
 from __future__ import print_function
-from qsix import *
 
 """BUGS:
 * When reverting/deleting attachments, doesn't update until switch entity (sometimes)
@@ -297,7 +296,7 @@ class NoteApplication(qshot.core.Application):
 	         callback = None, refresh_context=True, caller='',
 	         commit=True):
 		self._log.info("Save Note, id:{id}, link_type:{link_type}, subject='{subject}'")
-		#loc = dict((k,v) for k,v in viewitems(locals().copy()) if v is not NULL and k!='self')
+		#loc = dict((k,v) for k,v in locals().copy().items() if v is not NULL and k!='self')
 		result = note_scratch.APP_save(**locals())
 
 		if self.signals:
@@ -618,7 +617,7 @@ class NoteGuiApp(NoteApplication):
 ##			# Hack: loadingGrid_blockSignals prevents NoteWidget._onGridSelectionChanged()
 ##			#       from firing set_current_note so that we end up with multiple calls
 ##			self.window.loadingGrid_blockSignals = True
-##			self.window.noteGrid.clear()
+##			self.window.noteGrid._clearGrid()
 ##			self.window.box.clearNoteEdit(force_refresh_gui=True)
 ##			# clear clearNoteEdit does this: self.window.box.set_create_note_mode('no_notes', 'NoteWidget.load 2')
 ##			del(self.window.loadingGrid_blockSignals)
@@ -651,7 +650,7 @@ class NoteGuiApp(NoteApplication):
 
 	def _i_haz_paste_lol(self):
 		try:
-			pasta = Path.gettempdir() / 'qshot_note_paste'
+			pasta = Path.gettempdir() + '/qshot_note_paste'
 			if pasta.exists():
 				mod = pasta.modified().datetime
 				if (dt.datetime.now() - mod).seconds > (60*60*8):

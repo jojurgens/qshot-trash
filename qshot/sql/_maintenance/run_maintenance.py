@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os, sys, time, imp
 import datetime as dt
 
@@ -10,17 +11,17 @@ imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
 def PRINT(text, separator=True):
 	if separator:
-		print '*' * 100
-	print text
+		print('*' * 100)
+	print(text)
 	sys.stdout.flush()
 
-print PRINT(' '.join(sys.argv), separator=False)
-print PRINT("User: '%s'\n%s"
+print(PRINT(' '.join(sys.argv), separator=False))
+print(PRINT("User: '%s'\n%s"
             % (os.getenv('USER', os.getenv('USERNAME')),
                dt.datetime.now().strftime('%A %d %b, %H:%M:%S')),
-            separator=False)
-print PRINT(','.join(sys.path), separator=False)
-print PRINT('-'*100, separator=False)
+            separator=False))
+print(PRINT(','.join(sys.path), separator=False))
+print(PRINT('-'*100, separator=False))
 # ------------------------------------------------------------------------------
 
 # set sys.path
@@ -39,7 +40,7 @@ import qshot.sql.helpers as sqh
 
 def main():
 	#qshot.wing()
-	print sys.argv
+	print(sys.argv)
 	tm = None
 	TM = time.time()
 	what = sys.argv[1:] or ['all']
@@ -59,11 +60,11 @@ def main():
 		now = dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
 		PRINT('\n%s - %s'  % (now, ' '.join(what)))
 
-	if 'find_dupe_tasks' in what:# or what==['all']:
+	if 'find_dupe_tasks' in what:#1 # or what==['all']:
 		PRINT('find_dupe_tasks')
 		APP.find_dupe_tasks()
 
-	if 'cleanup_projectname' in what or what==['all']:
+	if 'cleanup_projectname' in what or what==['all']: # 2
 		PRINT('cleanup_projectname,')
 		APP.cleanup_projectname()
 		replace_sessions()
@@ -73,13 +74,17 @@ def main():
 		PRINT('sequence_task_status')
 		APP.sequence_task_status()
 
-	if 'sequence_set_thumbnail' in what or what==['all']:
-		PRINT('sequence_set_thumbnail')
-		APP.sequence_set_thumbnail()
-
 	if 'sequence_summaries' in what or what==['all']:
 		PRINT('sequence_summaries')
 		APP.sequence_summaries()
+
+	if 'sequence_bid_days' in what or what==['all']:
+		PRINT('sequence_bid_days')
+		APP.sequence_bid_days()
+
+	if 'sequence_set_thumbnail' in what or what==['all']:
+		PRINT('sequence_set_thumbnail')
+		APP.sequence_set_thumbnail()
 
 	if 'note_set_links' in what or what==['all']:
 		PRINT('note_set_links')
@@ -99,7 +104,7 @@ def main():
 		replace_sessions()
 
 	# heavy!
-	if 'cleanup_task_users' in what or what==['all']: # ok
+	if 'cleanup_task_users' in what or what==['all']:
 		PRINT('cleanup_task_users')
 		APP.cleanup_task_users()
 
@@ -108,7 +113,7 @@ def main():
 		APP.note_set_thumbnail()
 		replace_sessions()
 
-	if ('set_shot_thumbnail' in what or what==['all']):# and PROJECTNAME:
+	if 'set_shot_thumbnail' in what or what==['all']:# and PROJECTNAME:
 		PRINT('set_shot_thumbnail')
 		APP.set_shot_thumbnail()
 

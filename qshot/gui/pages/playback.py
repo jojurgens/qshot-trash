@@ -1,11 +1,11 @@
 s__all__ = ['PlaybackButtons', 'PlaybackMixin', 'PlaybackOptionsMenu', 'PlaybackStepCombo',
            'do_playlist', 'do_rv', 'export_quicktime_command', 'select_rv_djv']
 
-import time, datetime, logging
+import time, datetime
 
 from qshot.qt import QtCore, QtGui, Qt
 from qshot import constants as c
-from qshot.lib.qpath import Path
+from qshot import Path
 import qshot.qt.qthelpers as qth
 import qshot.qt.widgets as widgets
 from qshot.gui.main_config import SettingsMenu
@@ -15,11 +15,12 @@ import qshot.icons2 as qicons2
 import qshot.gui.toolbar3 as tb3
 import qshot.gui.menus
 import qshot.gui.tooltips
-
-LOG = logging.getLogger(__name__)
+import qshot.sm
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
 
 class PlaybackMixin(object):
-	_log = logging.getLogger(__name__+'.PlaybackMixin')
+	_log = loggers.getLogger(__name__+'.PlaybackMixin')
 
 	_rvpush_tag = str(int(time.time()))
 
@@ -156,7 +157,7 @@ class PlaybackMixin(object):
 				# Maybe we don't want to show cursor when using RvPush?
 				qgrid = getattr(self, 'CONTROLLER', getattr(self, 'pageGrid'))
 				self.app18.gui.setBusyCursor(restore=1000,
-				                             widget=qgrid.views.currentView)
+				                             widget=qgrid.viewManager.currentView)
 
 		return rrvv
 	cmd_play = play
@@ -170,15 +171,17 @@ class PlaybackMixin(object):
 			self.app18.show_error(err.__class__.__name__, unicode(err))
 			return None, None
 
-
-
 _TIPS = qshot.gui.tooltips.PlaybackTips
 
 class PlaybackSettingsMenu(SettingsMenu):
-	_log = logging.getLogger(__name__+'.PlaybackSettingsMenu')
+	_log = loggers.getLogger(__name__+'.PlaybackSettingsMenu')
 	_what = 'playback'
+	def __init__(self, parent, project):
+		self.project = project
+		super(PlaybackSettingsMenu, self).__init__(parent)
 
 	def build(self):
+		app = qshot.get_app(self)
 		settings = self._menuSettings()
 		self._actions_rvpush()
 		self.addSeparator()
@@ -200,7 +203,7 @@ class PlaybackSettingsMenu(SettingsMenu):
 
 		self._actions_playbackFormat()
 
-		if self.config_page['project'] in ("solan2","solan3","hakkebakke"):
+		if self.project['code'] in qshot.sm._GRINI_MOVIES: # dbconfig
 			self._actions_dragonTakes()
 			self._actions_matte()
 
@@ -241,7 +244,7 @@ class PlaybackSettingsMenu(SettingsMenu):
 		                  checked = self.playbackRange(projectname)=='cuts',
 		                  tooltip = _TIPS.playback_range_cuts)
 
-		if projectname in ('solan2','solan3','hakkebakke'): # dbconfig
+		if projectname in qshot.sm._GRINI_MOVIES: # dbconfig
 			self.createAction('Play Whole Range', 'playback_range:all',
 							  lambda *x: self.setPlaybackRange('all', projectname),
 							  self._actionGroups['range'],
@@ -462,7 +465,7 @@ class PlaybackSettingsMenu(SettingsMenu):
 
 
 class PlaybackButtons(object):
-	_log = logging.getLogger(__name__+'.PlaybackButtons')
+	_log = loggers.getLogger(__name__+'.PlaybackButtons')
 
 	def addPlayButton(self, owner, layout, label='Play', w=25, h=20): # w 60
 		self.play_button = widgets.createIconButton(
@@ -811,8 +814,7 @@ if __name__=='__main__':
 	app = QshotApp(id_2018=[qshot.__id2__,'Demo/TagDialog'])
 	applyStyle()
 
-	menu = PlaybackSettingsMenu(None, app,
-								{'project': {'code': 'kardemommeby'}})
+	menu = PlaybackSettingsMenu(None)
 
 
 	def onClicked(*x):

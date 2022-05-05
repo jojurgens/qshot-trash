@@ -1,4 +1,5 @@
 from __future__ import print_function
+
 import os
 import time, datetime
 import subprocess
@@ -169,7 +170,7 @@ class MediaInfo(sdict):
 		return iter(keys)
 
 	def pprint(self):
-		#keys = [f for f in sorted(self.__dict__.keys()) if f!='_info']
+		#keys = [f for f in sorted(self.__dict__.keys())) if f!='_info']
 		#prinxt pprint.pformat(self)
 		for k, v in self.iteritems():
 			print('%s%s' % (k.ljust(20, '.'), v))
