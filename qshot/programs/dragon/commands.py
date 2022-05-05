@@ -363,12 +363,13 @@ def _approve_take(take, widget=None, ask=True):
 
 
 def create_mock_frame(paths, delete_existing=False):
+	from qshot.thumbnail.config_thumbnail import IMAGEMAGICK
 	import qshot.programs.dragon.config as dconfig
 	import qshot.config.environment as qenv
-	IMGCK = qenv.getenv('imagemagick') + '/convert.exe'
-	COMMAND = IMGCK + (' -background {0} -fill blue -font Arial'
-					   ' -size 1056x704  -pointsize 120 -gravity center'
-					   r' label:{1}  {2}')
+	imagemagick = IMAGEMAGICK + '/convert.exe'
+	COMMAND = IMAGEMAGICK + (' -background {0} -fill blue -font Arial'
+							 ' -size 1056x704  -pointsize 120 -gravity center'
+							 r' label:{1}  {2}')
 
 	def _write_xml(paths, i):
 		text = paths['xml'].read()
@@ -404,9 +405,9 @@ def create_mock_frame(paths, delete_existing=False):
 		path = Path(path)
 		path.parent.mkdir()
 		text = '"%s - %s"' % (i, paths['take_name']+' '+type)
-		imagemagick = COMMAND.format(color, text, path)
+		COMMAND = COMMAND.format(color, text, path)
 		import subprocess
-		process = subprocess.Popen(imagemagick)
+		process = subprocess.Popen(COMMAND)
 		# wait for ImageMagick process to finish before calling copy operations
 		process.communicate()
 		#if 'JPEG' in path:

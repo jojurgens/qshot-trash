@@ -17,7 +17,7 @@ from qshot.lib import qpath
 import qshot.thumbnail
 import paths
 import qshot.config.environment as qenv
-IMAGEMAGICK = qenv.get_imagemagick()
+from config_thumbnail import IMAGEMAGICK
 
 from qshot import PRINT
 import qshot.api as api# import resolve_entity, resolve

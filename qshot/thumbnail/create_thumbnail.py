@@ -12,8 +12,6 @@ import qshot.config.environment as env
 from . import config_thumbnail as thumb_config
 from . import image
 
-IMAGEMAGICK = env.getenv('IMAGEMAGICK_LOCAL', env.getenv('IMAGEMAGICK', True), True, 'warn')
-
 from qshot import loggers
 _LOG = loggers.getLogger(__name__)
 
