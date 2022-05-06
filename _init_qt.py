@@ -228,7 +228,7 @@ def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='',
 	if QtGui.QDesktopWidget().screenGeometry().width() < 2000:
 		splash_pix = splash_pix.scaled(max_dimensions[0], max_dimensions[1],
                                        Qt.KeepAspectRatio, Qt.SmoothTransformation)
-		SPLASH = Splash(splash_pix)
+	SPLASH = Splash(splash_pix)
 	SPLASH.show()
 
 	if _PRINT_TIMING:
