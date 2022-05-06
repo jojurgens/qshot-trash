@@ -352,9 +352,11 @@ def _entity_hash(entities, update_entity=True, include_projectname=True,
 				data = entity.__dict__
 			entity_type = data['entity_type']
 
-		if '_HASH' in data:
-			hashes.append(data['_HASH'])
-		else:
+		#if '_HASH' in data and not extra_columns:
+		#	hashes.append(data['_HASH'])
+		#else:
+		if 1:
+			# Need to check if existing hash has all the expected keys. Fix later
 			ent_id = entity['id'] # wtf - data['id'] fails
 			hush = {
 			    c.HASH_TYPE: entity_type,
