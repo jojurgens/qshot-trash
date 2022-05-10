@@ -72,7 +72,6 @@ class FilmStripDelegateMixin(object):
 		# BaseDelegate's createEditor isn't called by PySide for some reason
 		pass
 
-	# The remaining are NOT methods on the class yet. Long Story!
 	def _paintFilmStrip(self, painter, option, index,
 	                    itemX, colConfigX, rowDataX, cellDataX, filmstrip, thumbnail,
 	                    parentIsWidget=False,
@@ -236,7 +235,7 @@ class FilmStripDelegateMixin(object):
 				T['_paintFilmStrip-E'] = ttime()
 
 		if is_filmstrip and self._globalGridOptions2018['show_filmstrip_overlay']:
-			self,_drawFilmstripDebugOverlay(painter, x, y, locals().copy())
+			self._drawFilmstripDebugOverlay(painter, x, y, locals().copy())
 
 		# temp inline hack - show overlay icon
 		if rowDataX.get('entity_type')==qshot.constants.GALLERY and VIEW_TYPE=='boxView':
@@ -474,14 +473,26 @@ class FilmStripDelegateMixin(object):
 
 		if not thumbOrigHeight:
 			if thumbOrigWidth:
-				#qgridconfig.THUMBNAIL_SIZES
-				thumbOrigHeight = { 64:  36,
+				# We've removed some of the thumbnail sizes, but they're still stored
+				# on the thumbnail entries in the database. So fall back to the
+				# nearest thumbnail size that does exist
+				if thumbOrigWidth ==  64:
+					thumbOrigWidth = 128
+				if thumbOrigWidth == 150:
+					thumbOrigWidth = 128
+				if thumbOrigWidth == 240:
+					thumbOrigWidth = 320
+				if thumbOrigWidth == 512:
+					thumbOrigWidth = 720
+
+				thumbOrigHeight = { ##64:  36,  # deprecated thumbnail size
 				                    128:  72,
-				                    150:  150, # pelle2 uses this
-				                    240: 135,
+				                    ##150: 150, # deprecated thumbnail size - pelle2 used this
+				                    ##240: 135, # deprecated thumbnail size
 				                    320: 180,
-				                    512: 288,
-				                    720: 405}[thumbOrigWidth]
+				                    #512: 288, # deprecated thumbnail size+
+				                    720: 405
+				                    }[thumbOrigWidth]
 			else:
 				thumbOrigHeight = 111
 		if not thumbOrigWidth:
@@ -612,7 +623,6 @@ class FilmStripDelegateMixin(object):
 	"""
 
 	def _paintQuicktimeIcon(self, painter, w, x, y, borderX1, borderY):
-
 		pixmap = qicons.apps.quicktime.getQPixmap()
 		iconRect = QtCore.QRect(x + w - 25,
 		                        y + 5,
@@ -724,8 +734,6 @@ class FilmStripDelegateMixin(object):
 			painter.drawText(QtCore.QRect(x + 3, y + 3, 666, 666),
 				             Qt.AlignLeft|Qt.AlignTop, debug_text)
 
-
-	# Please don't ask
 	def _thumbBox_paintText(self, painter, option, index, imageHeight,
 	                        borderX1, borderX2, rowDataX): # HtmlBox
 		rect = option.rect
@@ -754,7 +762,7 @@ class FilmStripDelegateMixin(object):
 		                 Qt.AlignCenter | Qt.AlignBottom,
 		                 text)
 
-	def _paintWhat(what, width):
+	def _paintWhat(self, what, width):
 		MINIMUM_WIDTH = 100
 		if all([what == 'galleryIcon',
 	            self.viewType == 'boxView',

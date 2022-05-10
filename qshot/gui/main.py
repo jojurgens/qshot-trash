@@ -37,8 +37,6 @@ __project_gallery_add_remove
 edit_in_photoshop
 
 
-Hit by the bus info:
-
 Older Qshot versions
 Qshot 2.7.9
    Comtains a lot of stop motion functionality used at Grini that was never

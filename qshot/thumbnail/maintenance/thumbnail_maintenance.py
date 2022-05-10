@@ -194,6 +194,8 @@ def _thumb_path(thumb):
 		if isinstance(thumb['thumbnail_sizes'], basestring):
 			thumb['thumbnail_sizes'] = thumb['thumbnail_sizes'].split(',')
 		size = int(thumb['thumbnail_sizes'][0])
+		if size in (64, 240, 512):
+			size = 128
 		thumb_path = thumb_path % size
 	return Path(thumb_path)
 

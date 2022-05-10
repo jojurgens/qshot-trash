@@ -116,8 +116,11 @@ class _SplashScreenDummy(object):
 
 
 SPLASHSCREEN = _SplashScreenDummy()
+_TEXT_TOP = False
+_MAX_DIMENSIONS = (700, 600) # should be opposite if splash has portrait orientation
 
-def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='', applyStyle='qshot'):
+def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='',
+							applyStyle='qshot', max_dimensions=_MAX_DIMENSIONS):
 	if 'python' not in sys.executable.lower():
 		return _SplashScreenDummy()
 	tm = time.time()
@@ -159,11 +162,10 @@ def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='', apply
 			painter.setFont(font)
 
 			r = self.rect()
-			x,y,w,h = r.x(), r.y(), self.width(), self.height()
+			x, y, w, h = r.x(), r.y(), self.width(), self.height()
 
-			TEXT_TOP = False
-			# paint qshot version
-			if TEXT_TOP:
+			# Paint qshot version
+			if _TEXT_TOP:
 				painter.drawText(x + w - 80, y + 5,  75, 15,
                                  Qt.AlignRight | Qt.AlignTop,
                                  qshot_version)
@@ -176,7 +178,7 @@ def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='', apply
 
 			try:
 				if DatabaseConfig()._TEST_DB:
-					if TEXT_TOP:
+					if _TEXT_TOP:
 						painter.drawText(x + w - 80, y,  75, 15,
                                          Qt.AlignRight | Qt.AlignTop,
                                          'test db')
@@ -192,7 +194,7 @@ def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='', apply
 			path = __file__.replace('\\','/')
 			if qshot_deploy and qshot_deploy.QSHOT3_MASTER not in path:
 				dev_version = os.path.split(os.path.dirname(__file__))[-1]
-				if TEXT_TOP:
+				if _TEXT_TOP:
 					painter.drawText(x + w - 80, y,  75, 15,
                                      Qt.AlignRight | Qt.AlignTop,
                                      dev_version)
@@ -224,11 +226,8 @@ def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='', apply
 	# Resize the image if needed
 	screen = QtGui.QDesktopWidget().screenGeometry()
 	if QtGui.QDesktopWidget().screenGeometry().width() < 2000:
-		splash_pix = splash_pix.scaled(600, 700,
+		splash_pix = splash_pix.scaled(max_dimensions[0], max_dimensions[1],
                                        Qt.KeepAspectRatio, Qt.SmoothTransformation)
-
-	#transform = QtGui.QTransform().rotate(-90)
-	#splash_pix = splash_pix.transformed(transform, QtCore.Qt.SmoothTransformation)
 	SPLASH = Splash(splash_pix)
 	SPLASH.show()
 

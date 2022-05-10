@@ -9,6 +9,7 @@ from qshot import Path
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 
+import qshot.thumbnail.config_thumbnail as tconf
 
 IMAGEWIDTH = 240
 FRAMES = 20
@@ -156,7 +157,7 @@ COLUMNS = [
         'datatype': 'image',
         'editable': False,
         'width': IMAGEWIDTH,
-        'thumbnail_sizes': [(64,36),(128,72),(320,180)],
+        'thumbnail_sizes': tconf.THUMBNAIL_WIDTH_HEIGHT,
         'image_ratio': 1.7777 #16:9
     },{
         'code': 'icon',

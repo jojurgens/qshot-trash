@@ -79,17 +79,15 @@ Mega improve stuff
 
 
 ## 3.7.1
-* Refactoring QClock gui so that as much database logic as possible is lifted 
-  to the parent app, whereas the gui knows as little as possible about what happens outside.
-* Startig QClock 1.2 refactor - with refactored app and new FunkyWindow from beta branch
 * Renamed PageGrid._dataSavedSignal > `_dataSavedSignalFromPageGrid`
-* Fixes
 * Repairing GridCombo
 * Takin' out the trash - Deprecated csv_widget.py, swagger demo, entity_lists.py
   (standalone Qload sidebar), old linkButton/menu and bookmarkMenu. usdView test
 * ShotForm cleaning
 * Fix ProjexUi imports
 * QGrid imports
+* Mov convert/playback fixes, Submit mov fixes
+
 
 
 ##3.7.0
@@ -97,48 +95,42 @@ Repaired and improved CustomColumns
 Notes: Show shot notes on versions/playitems
 Elements: Added entity type, page and sql table
 
-
-
-Last fixes:
-* Hacky fixes to find vfx & anim2d imgseqs on Helt Super
-* Added beta option for submitting cache with QSubmit
-* Hacky fixes to find vfx & anim2d imgseqs on Helt Super
-* Added beta option for submitting cache with QSubmit
-* Moved and cleaned submit_cache.py; added stichGroom, stichAssetsim flags
-* Added ColumnSchema.list_values; fixed editing in dialog and display in grid
-* Fix & clean ColumnSchema toolbar and search
-
-
-
-Custom Columns:
-
-* CustomColumns: Converting deprecated columns; improve setting values; added support for date
-* QGrid: Better way of passing/calling contextMenu; passing args to contextMenu
-* CustomColumns: Script to convert deprecated shot columns to Custom Columns
-* CustomColumns: List datatype, with menu
-* CustomColumns fixes
-* CustomColumns: Added support for multiple entity types
-* CustomColumns: api.find() - Auto fetch custom columns when querying from gui
-* Cleanup ProjectMenuButton, ProjectMenu
-* Deleted PlayListEditor
+Fixes:
 
 Gui
 * Fixed editDataTable
 * Dayu widgets; Qt fixes
 * Deprecated old Qube render page
 * Refactor shot counting on asset page, show seqs in tooltip
+* Deprecated old ShotDetails/ShotForm from the Grini stop motion movies
+* Specify project or page (or use PROJECTNAME env var) when launching QShot window
+* Qt.py compatibility hack; fixed Dayu Widgets
+* Tweak Work columns visibility
+
 
 Fixes:
- - Sync QDebug 1.1.2 with Qshot 3.7.0-beta1
- - Don't retire notes when retiring tasks.
- - Repaired export_tasks.py -all
- - Fix Gallery page reload error
- - Added _debug_info() to Attachment button
- - Tweak Work columns visibility
- - Fixed _get_taskworks() ailing when no tasks passed
- - Fixed annoying qdebug.print_error() error
- - Don't set note step to 'None'
-
+* Hacky fixes to find vfx & anim2d imgseqs on Helt Super
+* Added beta option for submitting cache with QSubmit
+* Moved and cleaned submit_cache.py; added stichGroom, stichAssetsim flags
+* Added ColumnSchema.list_values; fixed editing in dialog and display in grid
+* Deleted 3.6 task reader code
+* QClock: Fixed calculation erroro on tasks with days_adjust
+* py3: Remove qsix, dicts
+* Don't set QshotLogger as default class; use qshot.loggers exclusively almost everywhere
+* Deleted SmUnitSetup
+* Removed redundant/duplicate configs
+* Connect app bugfixes; added connect_app(), get_app()
+* Disabled release notes popup. Need to figure out a better way
+* Scan Folders/Deadline fixes:
+  - Synced code for setting task status when scanning versions to same as in QCache 1.8.6
+  - Only store metadata for the last render submit on versions. Metadata gets too big otherwise
+  - Restored old scan_folders_command_4.main() - needed for compatibility with older system
+* Sync QDebug 1.1.2 with Qshot 3.7.0-beta1
+* Repaired export_tasks.py -all
+* Fix Gallery page reload error
+* Added `_debug_info()` to Attachment button
+* Fixed `_get_taskworks()` ailing when no tasks passed
+* Fixed annoying qdebug.print_error() error
 * Final attempt at cleaning up and refactoring resolve_path before we begin 
   extracting it to a standalone package
 * From Maya branch (3.5_alpha29f) - Switch QLoad to using qscript/apps/maya/qload_command.py
@@ -149,13 +141,15 @@ Fixes:
   - Moved version and task functions  
   
 Api
-  - query order_by
-  - Some hacky bugfixes - api is returning record or entity when creating tasks, 
-  - so we need to reread the task in order to inject bunch of extra columns
-  - DatabaseConfig fixes (alpha f7f4b83fda7fbe4e6ad4a1f4a4e33f2deaddd82b)
-  - DatabaseConfig sqlite bugfixes
-  - Cleanup db configs a bit, start reactor - added api.config2    
-  - Cleanup sql.DatabaseConfig, renamed attrs  
+* query order_by
+* Some hacky bugfixes - api is returning record or entity when creating tasks, 
+* so we need to reread the task in order to inject bunch of extra columns
+* DatabaseConfig fixes (alpha f7f4b83fda7fbe4e6ad4a1f4a4e33f2deaddd82b)
+* DatabaseConfig sqlite bugfixes
+* Cleanup db configs a bit, start reactor - added api.config2    
+* Cleanup sql.DatabaseConfig, renamed attrs  
+* Don't set note step to 'None'
+* Don't retire notes when retiring tasks.
 
   
 QGrid 
