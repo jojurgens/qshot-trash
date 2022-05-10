@@ -74,6 +74,10 @@ def extract_thumbnail(entity, sql=False, inject=False, minimal=False): # thumb-j
 		# old school eval - deprecating this
 		thumbnail = _eval_old_thumbnail(thumbnail)
 
+	#if thumbnail.get('thumbnail_path'):
+	#	tpath = thumbnail['thumbnail_path'].replace('\\', '/').replace('S:/pipeline', '//qfile02/pipeline/pipeline')
+	#	thumbnail['thumbnail_path'] = tpath
+
 	if minimal:
 		for k in ('t-rev', 'ext', 'filmstrip_framenums', 'source', 'source_in',
 		          'filmstrip_gapsize', 'thumbnail_sourceframe', 'filmstrip_created_at',

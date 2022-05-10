@@ -1,18 +1,23 @@
-import os
-import qshot
+import os as _os
 import _qshot_bootstrap
-#from  qshot.icons2 import _ROOT as ICONS_ROOT
-ICONS_ROOT = qshot.STORAGE + '/misc/filetypes'
+import qshot as _qshot
+import _qshot_bootstrap
+ICONS_ROOT = _qshot.STORAGE + '/misc/filetypes'
 import qshot.config.environment as _env
 
 
 PILLOW = False
 IMAGEMAGICK = _qshot_bootstrap.locate_imagemagick()
+TRYING_TO_USE_QTHREAD_FOR_THIS = False
 
 IMAGEMAGICK_FILETYPES = ['dng','exr']
 """Filetypes that Pillow can't handle"""
 
 PRINT = False
+THUMBNAIL_WIDTH_HEIGHT = ((64,36), (128,72), (128,72), (240,135),
+						  (320,180), (512,288), (720,405))
+THUMBNAIL_SIZES = [64, 128, 240, 320, 512, 720]
+
 
 FILEICONS_HACK = {
 	'edl': {
@@ -88,11 +93,11 @@ FILEICONS_HACK = {
 ASPECT_16_9 = '16:9'
 ASPECT_SQUARE = 'square'
 
-ENTITY_TYPE_ASPECT = dict((k, ASPECT_16_9)
-                              for k in ('Project','Sequence','Scene','Shot','Take',
-                                        'Version','Projetfile','PublishEvent'))
-ENTITY_TYPE_ASPECT.update(dict((k, ASPECT_SQUARE)
-                              for k in ('Asset','Assetfile','User')))
+ENTITY_TYPE_ASPECT = {_k: ASPECT_16_9
+					  for _k in ('Project','Sequence','Scene','Shot','Take',
+								 'Version','Projetfile','PublishEvent')}
+ENTITY_TYPE_ASPECT.update({_k: ASPECT_SQUARE
+						   for _k in ('Asset','Assetfile','User')})
 
 
 def entity_aspect_ratio(entity_type):
@@ -107,8 +112,8 @@ DEFAULT_THUMBNAILS = {
     'maya_file': {'filmstrip': {},
                   'thumbnail_date': '2016-04-26 17:12:24',
                   'thumbnail_fit': '16:9',
-                  'thumbnail_origin': qshot.STORAGE + '/animando/misc/placeholders/maya_default_thumbnail_16.9.jpg',
-                  'thumbnail_path': qshot.STORAGE + '/animando/misc/placeholders/maya_default_thumbnail_16.9.jpg',
+                  'thumbnail_origin': _qshot.STORAGE + '/animando/misc/placeholders/maya_default_thumbnail_16.9.jpg',
+                  'thumbnail_path': _qshot.STORAGE + '/animando/misc/placeholders/maya_default_thumbnail_16.9.jpg',
                   'thumbnail_sizes': [(320, 180)],
                   'thumbnail_source_date': '2016-04-26 17:12:19',
                   'thumbnail_source_dimensions': (1679, 944),
@@ -117,14 +122,3 @@ DEFAULT_THUMBNAILS = {
                   'default_thumbnail_category': 'maya_file'},
 
 }
-DEFAULT_THUMBNAIL_FILES = dict((os.path.basename(x['thumbnail_path']), x)
-							   for x in DEFAULT_THUMBNAILS.values())
-
-
-##DEFAULT_THUMBNAIL_STRINGS = {
-##    'maya': ("{'thumbnail_sizes': [(320, 180)], 'thumbnail_origin': 'bofaa_boffa.png',"
-##             " 'thumbnail_source_date': '2016-04-26 17:12:19', 'default_thumbnail': True,"
-##             " 'thumbnail_source': qshot.STORAGE + '/animando/misc/placeholders/maya_default_thumbnail_1680.png',"
-##             " 'thumbnail_source_filesize': 126.8, 'thumbnail_fit': '16:9',"
-##             " 'thumbnail_path': qshot.STORAGE + '/animando/misc/placeholders/maya_default_thumbnail_16.9.jpg',"
-##             " 'thumbnail_source_dimensions': (1679, 944), 'filmstrip': {}, 'thumbnail_date': '2016-04-26 17:12:24'}")

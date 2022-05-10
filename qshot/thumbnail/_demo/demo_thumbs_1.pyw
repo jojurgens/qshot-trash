@@ -12,6 +12,7 @@ from qshot.qgrid.controller import Controller
 import qshot.qgrid.columns as qgrid_columns
 import qshot.qgrid.data as qgrid_data
 from qshot.qgrid.delegates import BaseDelegate
+import qshot.thumbnail.config_thumbnail as tconf
 
 IMAGEWIDTH = 240
 FRAMES = 20
@@ -159,7 +160,7 @@ COLUMNS = [
         'datatype': 'image',
         'editable': False,
         'width': IMAGEWIDTH,
-        'thumbnail_sizes': [(64,36),(128,72),(320,180)],
+        'thumbnail_sizes': tconf.THUMBNAIL_WIDTH_HEIGHT,
         'image_ratio': 1.7777 #16:9
     },{
         'code': 'icon',

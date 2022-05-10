@@ -151,7 +151,6 @@ class GuiConfig(object):
 					print('ERROR Config.get_saved_settings:', repr(err))
 
 		settings['last_version_used'] = qshot.__version__.split(' ')[0]
-
 		if page:
 			settings['initial_page'] = page
 

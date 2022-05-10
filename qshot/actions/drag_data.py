@@ -4,6 +4,8 @@ from qshot import api, Path
 import qshot.projectpaths.assetpath2 as ap2
 from qshot.config.tasks.step import get_steps_all
 
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
 
 PYFILE_TEMPLATE = """
 from qscripts.apps.maya import qload_commands
@@ -67,7 +69,7 @@ def getMayaDragData(entities):
 	# and when dragging text, the callback only gets called the moment the
 	# mouse cursor enters the viewPort, whereas we want the drop callback to
 	# be executed when the user releases the mouse button.
-
+	LOG.info('Create drop data for %s' % ', '.join([e['code'] for e in entities]))
 	entity_data = []
 	for e in entities:
 		if e['entity_type']=='Asset':
@@ -101,5 +103,6 @@ def getMayaDragData(entities):
 	dragnDropFile = Path().tempfile(prefix='qshotDragDrop-', suffix='.py')
 	text = PYFILE_TEMPLATE.format(pprint.pformat(data))
 	dragnDropFile.write(text)
+	LOG.debug('Saved drag data to '+dragnDropFile)
 	return str(dragnDropFile)
 
