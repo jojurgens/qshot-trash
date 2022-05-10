@@ -89,9 +89,12 @@ class QClockWindow2(window2.FunkyWindow):
 				if config.SHOW_NEW_QCLOCK_PAGE:
 					self.newGui = self._setupQshotFrame(panels.ShinyNewGui,
 														self.mainLayout)
-
-		self.setWindowIcon(qicons.stupid.clown.QIcon)
-		self.setWindowTitle(u'Qkwåk %s-beta%s' % (app._version, app._minor_version))
+		if config.SHOW_BETA_DESIGN:
+			self.setWindowIcon(qicons.stupid.clown.QIcon)
+			self.setWindowTitle(u'Qkwåk %s-beta%s' % (app._version, app._minor_version))
+		else:
+			self.setWindowIcon(qicons.launcher.clock.QIcon)
+			self.setWindowTitle(u'QClock %s-beta%s' % (app._version, app._minor_version))
 
 		self.statusBar = QtGui.QStatusBar(self)
 		self.setStatusBar(self.statusBar)

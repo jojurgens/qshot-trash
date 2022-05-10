@@ -1,9 +1,10 @@
 # -*- coding: utf-8 -*-
-
+import datetime as dt
 import qshot
 from qshot import icons2 as qicons
 from qshot.apps.qclock.ui import header_ui
 from qshot.qt import QtGui, QtCore, qthelpers as qth
+from .. import config
 
 class Header(QtGui.QWidget):
 	submitClicked = QtCore.Signal()
@@ -19,22 +20,22 @@ class Header(QtGui.QWidget):
 		app.connect(self)
 
 		self.header.setupUi(self)
-		self.ui.label.setText(u'KuKlåkk beta')
-		self.ui.widget.setStyleSheet('background-color:#60141e')
+		if config.SHOW_BETA_DESIGN:
+			self.ui.label.setText(u'KuKlåkk beta')
+			self.ui.widget.setStyleSheet('background-color:#60141e')
+			self.ui.logoButton.setIcon(qicons.stupid.clown.QIcon)
+		else:
+			self.ui.logoButton.setIcon(qicons.launcher.clock.QIcon)
 
-		#self.mainLayout.addLayout(self.ui.mainLayout)
 		self.header.widget.setFixedHeight(72)
 
-		self.ui.logoButton.setIcon(qicons.stupid.clown.QIcon)
-		#user, date = self._user, self._date
-		if user:
-			self.ui.userCombo.setup(user['login'])
+		self.ui.userCombo.setup(user['login'])
 		self.ui.userCombo.userSelectedSignal.connect(self.userChanged)
 
 		qth.setValue(self.ui.dateEdit, date)
 		self.ui.dateEdit.dateChanged.connect(
 		    lambda x: self.dateChanged.emit(x.toPyDate()))
-		self.ui.dateEdit.setMaximumDate(date.today())
+		self.ui.dateEdit.setMaximumDate(dt.date.today())
 		self.ui.submitButton.clicked.connect(self.submitClicked)
 		self.ui.reloadButton.clicked.connect(self.reloadClicked)
 
@@ -44,6 +45,7 @@ class Header(QtGui.QWidget):
 
 	def contextChanged(self, context):
 		qth.setValue(self.ui.dateEdit, context.date, blockSignals=True)
+		#self.ui.userCombo.setup(context.user['login'])
 		# FixMe: refresh user
 
 

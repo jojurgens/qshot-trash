@@ -8,13 +8,19 @@ import imp
 if __name__ == '__main__':
 	# Python 3 absolute imports go to hell
 	_here = os.path.dirname(__file__)
-	if _here == '': _here = os.getcwd()
-	import imp as _imp; _x = os.path.dirname(_here)
-	while os.path.basename(_x) != 'qshot': _x = os.path.dirname(_x)
+	if _here == '':
+		_here = os.getcwd()
+	import imp as _imp
+	_x = os.path.dirname(_here)
+	while os.path.basename(_x) != 'qshot':
+		_x = os.path.dirname(_x)
 	_imp.load_module('startup', *_imp.find_module('startup', [_x])).startup()
+
 	try:
+		from qshot.apps.qclock2 import config
 		import _init_qt
-		_qapp, _SPLASHSCREEN = _init_qt.show_qshot_splashscreen('qclock_beta.jpg')
+		_splash = 'qclock_beta.jpg' if config.SHOW_BETA_DESIGN else 'schedule.jpg'
+		_qapp, _SPLASHSCREEN = _init_qt.show_qshot_splashscreen(_splash)
 	except:
 		_SPLASHSCREEN = None
 
@@ -69,7 +75,7 @@ class _AppConfigHack(qshot.sdict):
 class QClockApp(_app_baseclass):
 	_name = 'QClock'
 	_version = 1.2
-	_minor_version = '2b'
+	_minor_version = '3'
 
 	def __init__(self, user=None, date=None, week=None,
 				 attach_errorlogger=True, **swallow):
@@ -150,12 +156,15 @@ class QClockApp(_app_baseclass):
 		refresh_data = force or (not self.context
 								 or self.context.date != self.date
 								 or self.context.user != self.user)
-		if qclock_entries:
-			args['qclock_entries'] = qclock_entries
-		elif refresh_data:
-			args['qclock_entries'] = self.api.get_qclock_entries(self.user, self.week)
+		if config.SHOW_NEW_QCLOCK_PAGE:
+			if qclock_entries:
+				args['qclock_entries'] = qclock_entries
+			elif refresh_data:
+				args['qclock_entries'] = self.api.get_qclock_entries(self.user, self.week)
+			else:
+				args['qclock_entries'] = self.context.qclock_entries
 		else:
-			args['qclock_entries'] = self.context.qclock_entries
+			args['qclock_entries'] = None
 
 		if activities:
 			args['activities'] = activities
