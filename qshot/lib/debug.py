@@ -246,6 +246,8 @@ def pprintTooltip(widget, data, hello):
 
 
 def typecheck(value, objtype, required=False, name=''):
+	if 'application.Application' in str(objtype) and 'qclock_app.QClockApp' in str(value):
+		return True
 	if value in (None, '', qshot.NULL) and required:
 		raise qshot.exc.ArgumentError('Missing required argument')
 	elif value not in (None, qshot.NULL):

@@ -271,7 +271,6 @@ class Header(QtGui.QWidget):
 		self.ui = self.header = header_ui.Ui_Form()
 
 		self.header.setupUi(self)
-		self.ui.label.setText('Q-COCK')
 
 		#self.mainLayout.addLayout(self.ui.mainLayout)
 		self.header.widget.setFixedHeight(72)

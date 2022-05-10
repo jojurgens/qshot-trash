@@ -535,6 +535,10 @@ class FunkyCore(qtw.Base):
 		self.app.registry.styled_widgets[name][str(widget)][1] = style
 		return style
 
+	# debug helpers, to see where calls originate from
+	##def setWindowTitle(self, text):
+	##	super(self._super, self).setWindowTitle(text)
+
 
 class FunkyWindow(FunkyCore, QtGui.QMainWindow):
 	_super = QtGui.QMainWindow

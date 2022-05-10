@@ -470,7 +470,14 @@ class _ViewContextMenuOld(qshot.qt.widgets.MenuWithTips):
 							 show_stacktrace(self, err)
 				else:
 					retire.purge_shots(slected)
-				self.signal_reloadData.emit()
+
+				if qshot._RUNNING_QCLOCK2:
+					# hackety hop
+					app = qshot.get_app(self)
+					app.something_happened('retired_work',
+					                       retired_enttities = slected)
+				else:
+					self.signal_reloadData.emit()
 
 	def retire(self, *x):
 		self._delete_or_purge('delete')

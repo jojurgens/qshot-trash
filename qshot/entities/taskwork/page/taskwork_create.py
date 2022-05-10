@@ -11,16 +11,20 @@ from qshot.qt.omnibar import entitybar
 from qshot.gui.widgets.projectmenu import ProjectMenuButton2
 from qshot.apps.qclock.sync_hours_helpers import _log1, _log2, _log3
 from qshot.apps.qclock import qshot_readers as clockread
-
+if qshot._RUNNING_QCLOCK2:
+	from  qshot.apps.qclock2 import app
 from qshot import loggers
 LOG = loggers.getLogger('qshot.qclock.create')
 LOG.setLevel(loggers.NAG)
 
 
 LABELS_ABOVE = True
-DEFAULT_PROJECT = {'code': 'kardemommeby',
-				   'id': 1008, 'fm': 138,
-				   'name': 'Kardemommeby'}
+DEFAULT_PROJECT = {
+    'code': 'heltsuper',
+    'id': 1007,
+    'fm': 191,
+    'name': 'Helt Super'
+}
 
 TOOLTIPS = {
     'projectWidget': 'Select project to add tasks from',
@@ -143,16 +147,45 @@ class MegaNiceToolbar(QtGui.QWidget):
 
 	def __init__(self, parent, project=None, user=None):
 		super(MegaNiceToolbar, self).__init__(parent)
+		self.setObjectName('Qclock-MegaNiceToolbar')
 		self.entityBarWidgets = {} # hack - too much hassle to switch entitybars
 		self._project = project or DEFAULT_PROJECT
-		self._user = user or qshot.LoggedInUser.data
-		self._date = datetime.date.today()
 		self.gui = MegaNiceGui(self)
 
 		self.setProject(DEFAULT_PROJECT)
 		self._toggleAssetSeq()
-		self.gui.recentTasksCombo.setup(self._user['id'])
-		self.gui.userTasksCombo.setup(self._user['id'])
+
+		if qshot._RUNNING_QCLOCK2:
+			self.app = qshot.connect_app(self)
+			isinstance(self.app, app.QClockApp)
+		else:
+			self._user = user or qshot.LoggedInUser.data
+			self._date = datetime.date.today()
+			self.gui.recentTasksCombo.setup(self._user['id'])
+			self.gui.userTasksCombo.setup(self._user['id'])
+
+	if qshot._RUNNING_QCLOCK2:
+		@property
+		def _user(self):
+			app = qshot.get_app(self)
+			return app.user
+
+		@property
+		def _date(self):
+			app = qshot.get_app(self)
+			return app.user
+
+		def contextChanged(self, context):
+			self.setToolTip(unicode(context))
+			#self.gui.recentTasksCombo.setup(context.user['id'])
+			#self.gui.userTasksCombo.setup(context.user['id'])
+	else:
+		def _setUser(self, user):
+			self._user = user
+
+		def _userChanged(self, user):
+			self.gui.recentTasksCombo.setup(user['id'])
+			self.gui.userTasksCombo.setup(user['id'])
 
 	def guiValues(self):
 		gui = self.gui
@@ -168,7 +201,8 @@ class MegaNiceToolbar(QtGui.QWidget):
 
 		if gui.seqCombo.currentText():
 			index = gui.seqCombo.model().index(gui.seqCombo.currentIndex(), 0)
-			data['seq'] = gui.seqCombo.model().data(index, Qt.UserRole)
+			seq = gui.seqCombo.model().data(index, Qt.UserRole)
+			data['seq'] = qshot._entity_hash(seq)
 		else:
 			data['seq'] = None
 
@@ -226,7 +260,7 @@ class MegaNiceToolbar(QtGui.QWidget):
 		self.gui.selectSeqBox.setVisible(self.gui.rbSeq.isChecked())
 
 	def _populateSeqCombo(self, project):
-		seqs = api.find('Sequence', [['project_id', 'is', project['id']],
+		seqs = api._gui_find('Sequence', [['project_id', 'is', project['id']],
 		                             ['status', 'is_not', 'omt']])
 		self.gui.seqCombo.clear()
 
@@ -242,32 +276,50 @@ class MegaNiceToolbar(QtGui.QWidget):
 			item.setData(seq, Qt.UserRole)
 			self.gui.seqCombo.model().appendRow(item)
 
-	def _setUser(self, user):
-		self._user = user
-
-	def _userChanged(self, user):
-		self.gui.recentTasksCombo.setup(user['id'])
-		self.gui.userTasksCombo.setup(user['id'])
-
 	def copyPreviousDay(self):
-		new_entries, messages = api.taskwork.copy_previous_day(self._user, self._date)
-		if new_entries:
-			self.createEntrySignal.emit({
-			    'work': new_entries,
-			    'new': True
-			})
-		if messages.get('ended'):
-			ended = ['%s/%s' % ac for ac in messages['ended']]
-			msg = ('Could not copy some tasks. The corresponding\n'
-			       'Qore activit{ies} {has} been locked:\n   {activities}'
-			       ).format(ies = 'y' if len(ended)==1 else 'ies',
-			                has = 'has' if len(ended)==1 else 'have',
-			                activities = '\n   '.join(ended))
-			QtGui.QMessageBox.warning(self, 'Closed Activities', msg)
-		elif messages.get('nothing_found'):
-			QtGui.QMessageBox.warning(self, 'Found No Fun', messages['nothing_found'])
+		if qshot._RUNNING_QCLOCK2:
+			self.app.copy_previous_tasks(
+			    warn_callback=lambda tit, msg: QtGui.QMessageBox.warning(self, tit, msg))
+		else:
+			# Qclock 1 old style
+			new_entries, messages = api.taskwork.copy_previous_day(self._user, self._date)
+			if new_entries:
+				self.createEntrySignal.emit({
+					'work': new_entries,
+					'new': True
+				})
+			if messages.get('ended'):
+				ended = ['%s/%s' % ac for ac in messages['ended']]
+				msg = ('Could not copy some tasks. The corresponding\n'
+					   'Qore activit{ies} {has} been locked:\n   {activities}'
+					   ).format(ies = 'y' if len(ended)==1 else 'ies',
+					            has = 'has' if len(ended)==1 else 'have',
+					            activities = '\n   '.join(ended))
+				QtGui.QMessageBox.warning(self, 'Closed Activities', msg)
+			elif messages.get('nothing_found'):
+				QtGui.QMessageBox.warning(self, 'Found No Fun', messages['nothing_found'])
+
+
+
+	if qshot._RUNNING_QCLOCK2:
+		def createTaskWorkEntry(self, entity, step):
+			def callback(work, new):
+				pass
+			def errorCallback(message, exception):
+				from qshot.lib.qdebug.widgets import showTracebackDialog
+				showTracebackDialog(self, exception, message=message)
+
+			self.app.create_work_entry(entity = entity,
+				                       step = step,
+				                       success_callback = callback,
+				                       warn_callback = lambda title, msg: QtGui.QMessageBox.warning(self, title, msg),
+				                       error_callback = errorCallback)
+			self.gui.recentTasksCombo.setCurrentIndex(0)
+			self.gui.userTasksCombo.setCurrentIndex(0)
 
 	def _addTaskClicked(self):
+		if not self.validate():
+			return
 		values = self.guiValues()
 		if not values['entity']:
 			QtGui.QMessageBox.warning(self, 'Add task to wat?', 'Please select a %s'
@@ -279,7 +331,22 @@ class MegaNiceToolbar(QtGui.QWidget):
 		_log1('Add task button clicked: {project[code]}/{entity[code]}({entity[id]}), {step}'
 		      .format(**values), LOG)
 
-		if self.validate():
+		if qshot._RUNNING_QCLOCK2:
+			self.createTaskWorkEntry(values['entity'], values['step'])
+			#def callback(**xx):
+			#	self
+			#def errorCallback(message, exception):
+			#	from qshot.lib.qdebug.widgets import showTracebackDialog
+			#	showTracebackDialog(self, exception, message=message)
+			#self.app.create_work_entry(entity = values['entity'],
+			#                           step = values['step'],
+			#                           success=callback,
+			#                           warn = lambda title, msg: QtGui.QMessageBox.warning(self, title, msg),
+			#                           error = errorCallback)
+			#self.gui.recentTasksCombo.setCurrentIndex(0)
+			#self.gui.userTasksCombo.setCurrentIndex(0)
+		else:
+			# Qclock 1 old style
 			# Create the TaskWork entry - as well as corresponding task if it's missing
 			args = {
 				'user': qshot._entity_hash(self._user),
@@ -300,30 +367,37 @@ class MegaNiceToolbar(QtGui.QWidget):
 			})
 
 	def _taskSelected(self, task):
-		# FixMe: Check if TaskWork entry already exists for current day
-		args = {
-		    'user': qshot._entity_hash(self._user),
-		    'entity': {'entity_type': 'Task', 'id': task.get('task_id', task.get('id'))},
-		    'step': task['step'],
-		    'date': self._date
-		}
- 		msg = ('%s\n%s _taskSelected:\n%s\n%s' % ('-'*100, datetime.datetime.now(),
-		                                           pprint.pformat(args), '.'*100))
-		_log1(msg, LOG)
+		if qshot._RUNNING_QCLOCK2:
+			entity_data = {
+			    'entity_type': 'Task',
+			    'code': task['code'],
+			    'id': task.get('task_id', task.get('id'))}
+			self.createTaskWorkEntry(entity_data, task['step'])
+		else:
+			# FixMe: Check if TaskWork entry already exists for current day
+			args = {
+				'user': qshot._entity_hash(self._user),
+				'entity': {'entity_type': 'Task', 'id': task.get('task_id', task.get('id'))},
+				'step': task['step'],
+				'date': self._date
+			}
+			msg = ('%s\n%s _taskSelected:\n%s\n%s' % ('-'*100, datetime.datetime.now(),
+				                                       pprint.pformat(args), '.'*100))
+			_log1(msg, LOG)
 
-		work, new = create_taskwork_entry(**args)
+			work, new = create_taskwork_entry(**args)
 
-		# Inject new entry into grid. This is usually passed on from
-		# ToolBar.signal_command('created_taskwork', {}) to TaskWorkPage._command_delegator
-		self.createEntrySignal.emit({
-	        'user': self._user,
-	        'entity': {},
-	        'step': task['step'],
-	        'work': [work],
-	        'new': new
-	    })
-		self.gui.recentTasksCombo.setCurrentIndex(0)
-		self.gui.userTasksCombo.setCurrentIndex(0)
+			# Inject new entry into grid. This is usually passed on from
+			# ToolBar.signal_command('created_taskwork', {}) to TaskWorkPage._command_delegator
+			self.createEntrySignal.emit({
+				'user': self._user,
+				'entity': {},
+				'step': task['step'],
+				'work': [work],
+				'new': new
+			})
+			self.gui.recentTasksCombo.setCurrentIndex(0)
+			self.gui.userTasksCombo.setCurrentIndex(0)
 
 class AssetLoader(entitybar.EntityLoader):
 	"""OmniBar menu with all assets. One widget is created per project.
@@ -342,7 +416,11 @@ class AssetLoader(entitybar.EntityLoader):
 
 class StepCombo(qtw.Combo):
 	def setup(self, entity_type, project, asset_type=None):
-		steps = clockread.taskwork_steps(entity_type, project, asset_type)
+		if qshot._RUNNING_QCLOCK2:
+			app = qshot.get_app(self)
+			steps = app.api.get_task_steps(entity_type, project, asset_type)
+		else:
+			steps = clockread.taskwork_steps(entity_type, project, asset_type)
 		self.clear()
 		item = QtGui.QStandardItem('')
 		self.model().appendRow(item)
@@ -353,16 +431,25 @@ class StepCombo(qtw.Combo):
 
 
 class RecentTasksCombo(qtw.Combo):
-	taskSelectedSignal = QtCore.Signal(dict)
+	taskSelectedSignal = QtCore.Signal(object)
 
 	def __init__(self, parent):
-		qtw.Combo.__init__(self, parent)
+		qtw.Combo.__init__(self, parent, objectName=self.__class__.__name__)
 		self.view().setMinimumWidth(250)
 		self.setFixedWidth(75)
 		self.currentIndexChanged.connect(self._selectionChanged)
+		self.app = qshot.connect_app(self)
 
-	def setup(self, user_id):
-		entries = self.getTasks(user_id)
+	def contextChanged(self, context):
+		if 'dev' in __file__:
+			self.setToolTip(repr(context))
+		self.setup(context.recent_tasks)
+
+	def setup(self, user_id_or_data):
+		if qshot._RUNNING_QCLOCK2:
+			entries = user_id_or_data
+		else:
+			entries = self.getTasks(user_id_or_data)
 		self.clear()
 		item = QtGui.QStandardItem('')
 		self.model().appendRow(item)
@@ -387,17 +474,29 @@ class RecentTasksCombo(qtw.Combo):
 		self.taskSelectedSignal.emit(data)
 
 	def getTasks(self, user_id):
-		return clockread.recent_tasks(user_id)
-
+		if qshot._RUNNING_QCLOCK2:
+			app = qshot.get_app(self)
+			return app.api.get_recent_tasks(user_id)
+		else:
+			return clockread.recent_tasks(user_id)
 
 
 class UserTasksCombo(RecentTasksCombo):
+
+	def contextChanged(self, context):
+		if 'dev' in __file__:
+			self.setToolTip(repr(context))
+		self.setup(context.user_tasks)
 
 	def _label(self, data):
 		return '{projectname}: {code}'.format(**data)
 
 	def getTasks(self, user_id):
-		return clockread.user_tasks(user_id)
+		if qshot._RUNNING_QCLOCK2:
+			app = qshot.get_app(self)
+			return app.api.get_user_tasks(user_id)
+		else:
+			return clockread.user_tasks(user_id)
 
 def create_taskwork_entry(user, entity, step, date):
 	import qshot.api.taskwork

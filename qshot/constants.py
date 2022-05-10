@@ -187,3 +187,5 @@ PAGE_CLASSES_WITH_OVERRIDES = 'classes'
 PAGE_GRID = 'grid'
 PAGE_SUBTABS = 'entity_tabs'
 PAGE_TOOLBAR = 'toolbar'
+
+QCLOCK_DATA = 'QClock'

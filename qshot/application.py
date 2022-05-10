@@ -313,8 +313,9 @@ class EntityWindow(QtGui.QDialog):
 			projectname = 'demo_project'
 		project = self.app18.set_project(projectname)
 
+		qclock_app_hack = kwargs.pop('QCLOCK_OVERRIDE_APP', None)
 		args = dict(parent     = self,
-		            APPX        = self.app18,
+					APPX        = qclock_app_hack or self.app18,
 		            project     = project,
 		            app_id      = None, # deprecating
 		            config_page = kwargs.pop('config_page', None),
@@ -325,7 +326,8 @@ class EntityWindow(QtGui.QDialog):
 		            objectName2018 = 'standalone/%s' %  pageClass.page_type,
 		            **kwargs)
 		self.page = pageClass(**args)
-		self.app18.window = self
+		if not qclock_app_hack:
+			self.app18.window = self
 		self.mainLayout = QtGui.QHBoxLayout(self)
 		self.mainLayout.addWidget(self.page.widget)
 		self.page.buildPage()
@@ -351,6 +353,8 @@ class EntityWindow(QtGui.QDialog):
 
 		instance = launch(cls, dark=True, pageClass=pageClass,
 						  exec_=False, **kwargs)
+		if kwargs.get('QCLOCK_OVERRIDE_APP'):
+			return instance
 		if icon:
 			instance.setWindowIcon(icon)
 		else:

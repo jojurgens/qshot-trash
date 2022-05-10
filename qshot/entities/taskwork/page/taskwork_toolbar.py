@@ -1,3 +1,4 @@
+import qshot
 from qshot import loggers2 as loggers
 from qshot.qt import qtwidgets2 as qtw
 from qshot.gui import toolbar3
@@ -8,7 +9,8 @@ class ToolBar(toolbar3.ToolBar):
 	_log = loggers.getLogger(__name__+'.ToolBar')
 
 	def addItemsFirst(self):
-		if 'EntityWindowApp' in str(self.app18):
+		if ('EntityWindowApp' in str(self.app18)
+			or qshot._RUNNING_QCLOCK2):
 			self.megaWidget = MegaNiceToolbar(self)
 			self.mainLayout.addWidget(self.megaWidget)
 			self.megaWidget.createEntrySignal.connect(

@@ -419,11 +419,6 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 	                  fontColor, marginLeft=0, marginRight=0,
 	                  horizontalAlign=None, verticalAlign=Qt.AlignTop):
 		"""Paint unicode text into the cell. Usually called by ``paint()``."""
-		if marginRight: qshot.RAISE_HELL('marginRight')
-		if marginLeft: qshot.RAISE_HELL('marginLeft')
-		#if horizontalAlign: qshot.RAISE_HELL('horizontalAlign') - ProgressBarDelegate uses this
-		if verticalAlign!=Qt.AlignTop:
-			qshot.RAISE_HELL('verticalAlign')
 		if TIMING:
 			tm = time.time()
 		if cellDataX=='':
@@ -459,8 +454,8 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 			else:
 				raise Exception('unknown font congfig option')
 
-		if verticalAlign==Qt.AlignVCenter and not (height > 2 * self._height):
-			verticalAlign = Qt.AlignTop
+		##if verticalAlign==Qt.AlignVCenter and not (height > 2 * self._height):
+		##	verticalAlign = Qt.AlignTop
 
 		if colConfigX['align']=='right' and horizontalAlign is None:
 			horizontalAlign = Qt.AlignRight

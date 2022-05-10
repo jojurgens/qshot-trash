@@ -1,0 +1,191 @@
+import qshot
+from qshot import application
+from qshot.gui.pages import entity_grid as gr
+from qshot.qt import QtGui, QtCore, qtwidgets2 as qtw
+from .. import app as qclock_app
+
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
+
+
+class TaskWorkFrame(QtGui.QFrame):
+	gridSelectionChangedSignal = QtCore.Signal(dict)
+	dataSavedSignalFromQlockPanel = QtCore.Signal(str, object)
+	_hideToolBar = True
+	_qshotClass = application.EntityWindow.taskwork
+	_title = 'Qshot Tasks'
+	_what = 'Tasks'
+	from qshot.entities.taskwork.page.taskwork_page import Page as _pageClass
+
+	def __init__(self, parent, app, user, date, showSubmitButton=False):
+		super(TaskWorkFrame, self).__init__(parent)
+		isinstance(app, qclock_app.QClockApp)
+		self.app = app.connect(self)
+
+		self.setFrameShape(QtGui.QFrame.NoFrame)
+		with qtw.VBoxLayout(self) as self.mainLayout:
+			self.setLayout(self.mainLayout)
+			with qtw.HBoxLayout() as topHorizontalLayout:
+				self._makeLabel(self._title)
+				topHorizontalLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
+															  QtGui.QSizePolicy.Minimum))
+
+				if qshot.DEBUGMODE:
+					qshot.lib.debug.build_logwindow_button(self, topHorizontalLayout)
+					qshot.lib.debug.build_reload_button(self, topHorizontalLayout)
+					qshot.lib.debug.build_wing_button(self, topHorizontalLayout)
+
+				self.toogleToolbarButton = qtw.PushButton(self, clicked=self.toggleToolbar)
+
+			self.innerLayout = QtGui.QVBoxLayout()
+			self.mainLayout.addLayout(self.innerLayout)
+			self.innerLayout.setContentsMargins(20, 0, 0, 0)
+
+		self.buildPage()
+		if self._hideToolBar:
+			self.toggleToolbar(hide=True)
+
+	def contextChanged(self, context):
+		self.page.pageGrid.LOADER.fillGrid(context.tasks)
+
+	def buildPage(self):
+		"""Build a Qshot page for the panel's entity type"""
+		# Note: while mkost of QClock is designed to be a standalone as
+		# possible,  this part digs deep into Qshot's internal spaghetti.
+		# So wait for Jo to wake up if you get stuck here...
+		args = {
+		    'auto_load': False,
+		    'gridConfig': {'showSwitchWidget': False, 'showingInQClock': True},
+		    'has_right_sidebar': False,
+		    'has_sidebar': False,
+		    'objectName2018': 'QClock2/TaskWork',
+		    'viewLayout_box': False,
+		    'viewLayout_card': False
+		}
+		# FixMe: Passing classes to Page is anbsolute spaghetti terror
+		classes = self._pageClass._config_overrides['classes']#.copy() # ugly old spaghetti
+		classes[qshot.constants.PAGE_GRID] = Grid
+		page = self._pageClass(parent=self,
+		                       APPX=self.app,
+		                       project=qshot.config.default_projects['NO_PROJECT'],
+		                       **args)
+		isinstance(page, qshot.gui.pages.entity_page.EntityPage)
+		page.config_page.has_right_sidebar = False # must be forced, fix later
+		page.buildPage()
+		self.grid = page.PANELS._mainGrid()
+		self.toolbar = page.PANELS.mainPage.toolBar
+		self.page = page
+		#self.toolbar.hide()
+
+		self.grid.SHITBALL_PARTY.connect(lambda x: self._modelDataEdited(x))
+		self.grid.signal_gridSelectionChanged.connect(
+		    self.gridSelectionChangedSignal)
+
+		self.innerLayout.addWidget(self.toolbar)
+		self.innerLayout.addWidget(self.grid.VIEW)
+
+		# Some stupid page arg bug - fix later
+		if self.page.gui.rightPane:
+			self.page.gui.rightPane.hide()
+
+	def _modelDataEdited(self, data):
+		LOG.info('_modelDataEdited')
+		assert data['rows'][0]['entity_type']=='TaskWork'
+		result = self.app.set_taskwork_value(ids = [x['id'] for x in data['rows']],
+											 column = data['column'],
+											 value = data['value'],
+											 return_type = 'dict')
+		"""
+		# Move this to app: Returning only the changed columns AS WELL AS any
+		# other affected columns - eg frames/seconds when changing cut_in/out
+		changed = []
+		for row in result:
+			changed.append({'entity_type': row['entity_type'],
+				            'id': row['id'],
+				            data['column']: row[data['column']]})
+
+		if hasattr(self.page.pageGrid.gridUpdater, 'updateRows'):
+			# Update the source data and delete any cached attributes on each row.
+			# This method is removed in Qshot 3.8
+			self.page.pageGrid.gridUpdater.updateRows(changed, caller='qclock._modelDataEdited')
+		"""
+	def _userChanged(self, user):
+		return
+		qshot.RAISE_HELL('_userChanged %s' % user)
+		self.toolbar.megaWidget._userChanged(user)
+
+	def _makeLabel(self, text):
+		label = qtw.Label(text)
+		font = QtGui.QFont()
+		font.setPointSize(12)
+		font.setBold(True)
+		font.setWeight(75)
+		label.setFont(font)
+		return label
+
+	def toggleToolbar(self, show=None, hide=None):
+		if self.toolbar.isVisible() or (hide is True and show is not True):
+			self.toolbar.hide()
+			self.toogleToolbarButton.setText('Add...')
+			#self.toogleToolbarButton.setIcon(ima.icon2('fa.plus'))
+		else:
+			self.toolbar.show()
+			self.toogleToolbarButton.setText('Hide')
+			#self.toogleToolbarButton.setIcon(ima.icon2('fa.minus'))
+
+
+class WorkFrame(TaskWorkFrame):
+	_qshotClass = application.EntityWindow.work
+	from qshot.entities.work.page.work_page import Page as _pageClass
+
+	_title = 'Qore Activities'
+	_what = 'Activities'
+	showPopupMessageSignal = QtCore.Signal(unicode)
+
+	def __init__(self, *args, **kwargs):
+		super(WorkFrame, self).__init__(showSubmitButton=False, *args, **kwargs)
+		self._previousFilters = None
+		self.toogleToolbarButton.hide()
+
+	def buildPage(self, *args, **kwargs):
+		super(WorkFrame, self).buildPage(*args, **kwargs)
+		from qshot.entities.work.page import work_page, work_toolbar
+		isinstance(self.toolbar, work_toolbar.ToolBar)
+		isinstance(self.page, work_page.Page)
+		self.page.pageGrid._dataSavedSignalFromPageGrid.connect(self._onSave)
+
+	def contextChanged(self, context):
+		self.page.pageGrid.LOADER.fillGrid(context.activities)
+
+	def _onSave(self, grid, args):
+		self.showPopupMessageSignal.emit('Data saved to Qore')
+
+	def _modelDataEdited(self, data):
+		self.app.api.update_fm_activities(data['rows'], data['column'], data['value'])
+
+
+class ShinyNewGui(TaskWorkFrame):
+	_hideToolBar = False
+	from qshot.entities.qclock.page.qclock_page import Page as _pageClass
+
+	def contextChanged(self, context):
+		self.page.pageGrid.LOADER.fillGrid(context.qclock_entries)
+
+	def toggleToolbar(self, show=None, hide=None):
+		pass
+
+
+class Grid(gr.PageGrid):
+	SHITBALL_PARTY = QtCore.Signal(dict)
+
+	def __init__(self, *args, **kwargs):
+		super(Grid, self).__init__(*args, **kwargs)
+
+	def _onDataChanged(self, data):
+		"""
+		Intercept standard Qshot saving functionality and just push signal
+		straight up to app. This is just a feeble attempt at untangling 12 years of
+		spaghetti"""
+		#app = qshot.get_app(self)
+		#app.something_happened('data_changed', data)
+		self.SHITBALL_PARTY.emit(data)

@@ -2,13 +2,12 @@
 
 import time
 import datetime as dt
-from qshot import _entity_hash
+import qshot
 from qshot import api
 from qshot.api import find
 
 from qshot.apps.fmsync import filemaker as fm
-from qshot.apps.qclock.sync_hours_helpers\
-     import _log1, _log2, _log3, _log_error, _log_warn, _log_sql_message
+from .sync_hours_helpers import _log1, _log2, _log3, _log_error, _log_warn, _log_sql_message
 
 
 """
@@ -82,11 +81,11 @@ def get_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None,
 	fmhours = fm.execute_fm_query(querystr, use_test_db=use_test_db)
 
 	if get_qshot_users:
-		qs_users = {x['fm']: _entity_hash(x)
-		            for x in api.find('User', [['fm', 'is_not', None]])}
+		qs_users = {x['fm']: qshot._entity_hash(x)
+		            for x in api._gui_find('User', [['fm', 'is_not', None]])}
 	if get_qshot_projects:
-		qs_projects = {x['fm']: _entity_hash(x)
-		               for x in api.find('Project', [['fm', 'is_not', None]])}
+		qs_projects = {x['fm']: qshot._entity_hash(x)
+		               for x in api._gui_find('Project', [['fm', 'is_not', None]])}
 
 	fmhours2 = []
 	for fh in fmhours:
@@ -112,60 +111,71 @@ def get_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None,
 	return fmhours2
 
 
-def normalize_hours(filters=None, qshot_activities=False, filter_days=False,
-					use_test_db=False, show_all_activities=True,
-                    add_missing_days=False):
-	"""
-	Flatten the spreadsheet-type schema in Qore's Qa_hours table into a list
-	with one entry per user/day/activity: ::
+_COMPARE_TO_OLD = False
+if _COMPARE_TO_OLD:
+	def normalize_hours(filters=None, qshot_activities=False, filter_days=False,
+		                use_test_db=False, show_all_activities=True,
+		                add_missing_days=False, query_name=''):
+		"""
+		Flatten the spreadsheet-type schema in Qore's Qa_hours table into a list
+		with one entry per user/day/activity: ::
 
-        thing     day1      day2      day3
-        foo       a         b         c
-        bobby     x         y         z
+			thing     day1      day2      day3
+			foo       a         b         c
+			bobby     x         y         z
 
 
-        thing    day      value
-        foo      1        a
-        foo      2        b
-        foo      3        c
-        bar      1        x
-        bar      2        y
-        bar      3        z
+			thing    day      value
+			foo      1        a
+			foo      2        b
+			foo      3        c
+			bar      1        x
+			bar      2        y
+			bar      3        z
 
-	"""
-	args = locals().copy()
-	args.pop('add_missing_days')
+		"""
+		if qshot._RUNNING_QCLOCK2 and not query_name:
+			qshot.RAISE_HELL('query name')
 
-	import qshot.apps.fmsync.filemaker_old  as old
-	OLD = old.normalize_hours(**args)
+		args = locals().copy()
+		args.pop('add_missing_days')
 
-	# New spaghetti that helps us untangle old spaghetti...
-	if 0 and 'dev' in __file__:
-		NEW = normalize_hours_NEW(add_missing_days=True, **args)
+		import qshot.apps.fmsync.filemaker_old  as old
 		OLD = old.normalize_hours(**args)
 
-		if  OLD != NEW:
-			from qshot.lib.qdebug.helpers import compare_dicts
-			for i, old_result in enumerate(OLD):
-				new_result = NEW[i]
-				if old_result != new_result:
-					compare_dicts(old_result, new_result, prefix = '[%i]' % i,
-						          ignore_missing_1=True)
-					compare_dicts(new_result, old_result, prefix = '[%i]' % i,
-						          ignore_missing_2=True)
+		# New spaghetti that helps us untangle old spaghetti...
+		if 'dev' in __file__:
+			NEW = normalize_hours_NEW(add_missing_days=True, **args)
+			OLD = old.normalize_hours(**args)
 
-		if not add_missing_days:
-			# Do it again or real
-			NEW = normalize_hours_NEW(add_missing_days=False, **args)
-		return NEW
-	else:
-		return OLD
+			if  OLD != NEW:
+				from qshot.lib.qdebug.helpers import compare_dicts
+				for i, old_result in enumerate(OLD):
+					new_result = NEW[i]
+					if old_result != new_result:
+						compare_dicts(old_result, new_result, prefix = '[%i]' % i,
+							          ignore_missing_1=True)
+						compare_dicts(new_result, old_result, prefix = '[%i]' % i,
+							          ignore_missing_2=True)
+
+			if not add_missing_days:
+				# Do it again or real
+				NEW = normalize_hours_NEW(add_missing_days=False, **args)
+			return NEW
+		else:
+			return OLD
+else:
+	def normalize_hours(filters=None, qshot_activities=False, filter_days=False,
+		                use_test_db=False, show_all_activities=True,
+		                add_missing_days=False, query_name=''):
+		args = locals().copy()
+		return normalize_hours_NEW(**args)
 
 
-
-def normalize_hours_NEW(filters=None, qshot_activities=False, filter_days=False,
+def normalize_hours_NEW(filters=None, qshot_activities=False,
+                        filter_days=False, filter_dates=None,
                         use_test_db=False, show_all_activities=True,
-                        add_missing_days=False):
+                        add_missing_days=False, query_name=''):
 	"""
 	Get all qa_hours rows and flatten them into a list of dicts with
 	per-day entries.
@@ -195,6 +205,15 @@ def normalize_hours_NEW(filters=None, qshot_activities=False, filter_days=False,
 
 		row_entries = []
 		for d in days:
+			from calendar import monthrange
+			num_days = monthrange(2022, row['sheet_month'])[1]
+			if d > num_days:
+				continue
+			date = dt.date(row['sheet_year'], row['sheet_month'], d)
+			if filter_dates:
+				# more fine grained filtering used by QClock 2
+				if date not in filter_dates:
+					continue
 			hours = row['sheet_day_%i' % d]
 			comment = (row['sheet_day_%i_text' % d] or '').strip()
 			if hours or comment:
@@ -298,11 +317,11 @@ def normalize_hours_NEW(filters=None, qshot_activities=False, filter_days=False,
 					'comment':           '',
 					'status':            'placeholder',
 
-					'hrs_activity_name': row['activity_name'],
-					'fm_activity_name':  row['activity']['name'],
+					'hrs_activity_name': row['activity_name']    or row['activity_label'],
+					'fm_activity_name':  row['activity']['name'] or row['activity_label'],
 
 					'hrs_activity_label':row['activity_label'],
-					'fm_activity_label': row['activity']['label'],
+					'fm_activity_label': row['activity']['label'] or row['activity_label'],
 
 
 					'fm_activity_id':    row['sheet_activity_id'],

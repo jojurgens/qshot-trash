@@ -43,7 +43,7 @@ class PageGrid(qgrid.Controller):
 		classes = classes_or_modules or {}
 
 		assert (isinstance(APPX, qshot.core.application.Application)
-		        or any([x in str(APPX) for x in ('PublishApp', 'QcutApp', 'QshotApp')]))
+		        or any([x in str(APPX) for x in ('PublishApp', 'QcutApp', 'QshotApp', 'QClockApp')]))
 
 		# The methods in GridInject really belong to the main PageGrid class, but we
 		# keep them in a separate class for the time being
@@ -267,6 +267,7 @@ class GridInject(object):
 						  'shot_actions.addAssets',
 						  'slate.Page.slateUpdated',
 						  'slate.Page.takeUpdated',
+						  'qclock._modelDataEdited',
 						  'saveTask2018'):
 			qshot.RAISE_HELL('updateRows')
 

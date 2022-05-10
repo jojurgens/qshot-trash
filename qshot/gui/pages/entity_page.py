@@ -570,13 +570,15 @@ class EntityPage(object):
 	def _setPageContextTest(self, entities):
 		# Testing this for now to figure out how to use it
 		if qshot.DEBUGMODE:
-			if entities and self.page_type not in ('Skattefunn', 'Work', 'QoreEntry'):
+			if entities and self.page_type not in ('Skattefunn', 'Work',
+			                                       'QoreEntry', 'TaskWork',
+			                                       c.QCLOCK_DATA):
 				from qshot.context import Context
 				self.context = Context(entities[0])
-				if qshot.DEV2022:
+				if qshot.DEV2022 and not qshot._RUNNING_QCLOCK2:
 					self.app18.window.setWindowTitle(self.context.shortname())
 			else:
-				if qshot.DEV2022:
+				if qshot.DEV2022 and not qshot._RUNNING_QCLOCK2:
 					self.app18.window.setWindowTitle('')
 				self.context = None
 

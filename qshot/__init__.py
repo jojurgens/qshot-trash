@@ -45,6 +45,7 @@ _STOPWATCH_GUI = 'dev' in __file__.lower()
 _STOPWATCH_DB = False
 _FEED = False
 _LAST_UGLY_MOV_PLAYBACK_FIX = False
+_RUNNING_QCLOCK2 = False
 
 # Some tables have a column named 'entity_type', which tells us what
 # entity type a Version is linked to, for example. That's silly, since

@@ -582,8 +582,12 @@ class Api2(object):
 		                            group_by, order_by, _secret_arg='3jkedjeie')
 
 	def set_column_value(self, entity_type, ids, column, value, return_type):
-		import qshot
-		qshot.RAISE_HELL('App.set_column_value')
+		#self._log.debug('app set %s.%s value' % (entity_type, column))
+		args = locals().copy(); del args['self'], args['return_type']
+		from qshot.api import db
+		result = db.set_column_value(**args)
+		#self.app.gui.data_changed(what='set_column_value', **args)
+		return result
 
 	def find(self, *args, **kwargs):
 		#qshot.RAISE_HELL('app.api.find')
