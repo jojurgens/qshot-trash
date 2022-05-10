@@ -108,7 +108,7 @@ class QClockWindow2(window2.FunkyWindow):
 		header.dateChanged.connect(self.dateChangedSignal)
 		header.userChanged.connect(self.userChangedSignal)
 		header.submitClicked.connect(self.submit)
-		#header.reloadClicked.connect(self.reload)
+		header.reloadClicked.connect(lambda *x: self.app.set_context(force=True))
 		#self.mainLayout.addLayout(header.ui.mainLayout)
 		header.ui.widget.setFixedHeight(80)
 		return header

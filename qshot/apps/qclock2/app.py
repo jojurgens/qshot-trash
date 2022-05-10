@@ -35,9 +35,7 @@ import qshot
 from qshot.qt import QtGui, QtCore, Qt
 
 from qshot.apps.qclock import qshot_readers
-from qshot.apps.qclock import qore_readers
-from qshot.apps.qclock.ui import header_ui, summary_ui
-from . import config as cnf
+from . import config
 
 if False:
 	# the following imports aren't actually used here, but we include them to
@@ -60,7 +58,7 @@ from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
 
-if cnf.STANDALONE_APP:
+if config.STANDALONE_APP:
 	_app_baseclass = object
 	_api_baseclass = object
 else:
@@ -79,7 +77,7 @@ class QClockApp(_app_baseclass):
 
 	def __init__(self, user=None, date=None, week=None,
 				 attach_errorlogger=True, **swallow):
-		if not cnf.STANDALONE_APP:
+		if not config.STANDALONE_APP:
 			super(QClockApp, self).__init__()
 		self._id = (self._name, self._version)
 
@@ -245,8 +243,13 @@ class QClockApp(_app_baseclass):
 		or if something like this ought to be supported in any case.
 		"""
 		self._log.debug(what_did)
-		if what_did=='week_changed' and kwargs['week'] != self.week:
-			self.set_context(week=kwargs['week'], force=True)
+		if what_did=='week_changed':
+			if kwargs['week'] != self.week:
+				self.set_context(week=kwargs['week'], force=True)
+		elif what_did=='retired_work':
+			self.set_context(force=True)
+		else:
+			raise Exception('Unknown operation: %s' % what_did)
 
 	def set_taskwork_value(self, ids, column, value, return_type):
 		self.api.set_column_value('TaskWork', ids, column, value, return_type)
@@ -327,20 +330,11 @@ class QClockApp(_app_baseclass):
 		})
 		self.reporter.report_message(msg, level, payload_data=payload_data)
 
-	##def report_exception(self):
-	##	self.reporter.report_exception(
-	##		raise_exception = True,
-	##		payload_data = {
-	##			'qclock-user': self.user['shortname'],
-	##			'user': qshot.startup.LoggedInUser.shortname,
-	##			'date': self.date.strptime('%Y-%m-%d'),
-	##			'context': str(self.context)
-	##		})
 
 class Api(_api_baseclass):
 	_log = loggers.getLogger(__name__+'.Api')
 
-	if cnf.STANDALONE_APP:
+	if config.STANDALONE_APP:
 		def __init__(self, app):
 			self.app = app
 
@@ -544,7 +538,7 @@ def window_factory(parent=None, filters=None, splashscreen=True):
 	window.submitSignal.connect(
 		lambda x: app.sync_tasks(x['success'], x['warn'], x['error']))
 
-	if cnf.SHOW_NEW_QCLOCK_PAGE:
+	if config.SHOW_NEW_QCLOCK_PAGE:
 		window.resize(1200, 800)
 		window.centerOnScreen()
 

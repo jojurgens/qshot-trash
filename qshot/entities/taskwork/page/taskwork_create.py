@@ -157,7 +157,7 @@ class MegaNiceToolbar(QtGui.QWidget):
 
 		if qshot._RUNNING_QCLOCK2:
 			self.app = qshot.connect_app(self)
-			assert isinstance(self.app, app.QClockApp)
+			isinstance(self.app, app.QClockApp)
 		else:
 			self._user = user or qshot.LoggedInUser.data
 			self._date = datetime.date.today()
