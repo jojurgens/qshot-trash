@@ -90,12 +90,12 @@ class TaskWorkFrame(QtGui.QFrame):
 
 	def _modelDataEdited(self, data):
 		LOG.info('_modelDataEdited')
-		result = self.app.api.set_column_value(entity_type = data['rows'][0]['entity_type'],
-		                                      ids = [x['id'] for x in data['rows']],
-		                                      column = data['column'],
-		                                      value = data['value'],
-		                                      return_type = 'dict')
-
+		assert data['rows'][0]['entity_type']=='TaskWork'
+		result = self.app.set_taskwork_value(ids = [x['id'] for x in data['rows']],
+											 column = data['column'],
+											 value = data['value'],
+											 return_type = 'dict')
+		"""
 		# Move this to app: Returning only the changed columns AS WELL AS any
 		# other affected columns - eg frames/seconds when changing cut_in/out
 		changed = []
@@ -104,10 +104,13 @@ class TaskWorkFrame(QtGui.QFrame):
 				            'id': row['id'],
 				            data['column']: row[data['column']]})
 
-		# Update the source data and delete any cached attributes on each row.
-		self.page.pageGrid.gridUpdater.updateRows(changed, caller='qclock._modelDataEdited')
-
+		if hasattr(self.page.pageGrid.gridUpdater, 'updateRows'):
+			# Update the source data and delete any cached attributes on each row.
+			# This method is removed in Qshot 3.8
+			self.page.pageGrid.gridUpdater.updateRows(changed, caller='qclock._modelDataEdited')
+		"""
 	def _userChanged(self, user):
+		return
 		qshot.RAISE_HELL('_userChanged %s' % user)
 		self.toolbar.megaWidget._userChanged(user)
 

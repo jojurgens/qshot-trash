@@ -87,8 +87,10 @@ class QClockApp(_app_baseclass):
 											savedQsettings = {'qgrid': {}})
 
 	def set_context(self, date=None, user=None, week=None, force=False,
-					tasks=None, activities=None, qclock_entries=None):
+					tasks=None, activities=None, qclock_entries=None,
+					recent_tasks=None, user_tasks=None):
 		tm = time.time()
+		current_date, current_user = self.date, self.user
 		if week:
 			if date:
 				raise qshot.exc.ArgumentError('Cannot pass both week and date')
@@ -137,6 +139,20 @@ class QClockApp(_app_baseclass):
 			if not tasks:
 				args['tasks'] = self.api.get_task_hours(user=self.user,
 														date=self.date)
+
+		if recent_tasks:
+			args['recent_tasks'] = recent_tasks
+		elif not self.context or self.user != self.context.user: # or force?
+			args['recent_tasks'] = self.api.get_recent_tasks(self.user['id'])
+		else:
+			args['recent_tasks'] = self.ctx.recent_tasks
+
+		if user_tasks:
+			args['user_tasks'] = user_tasks
+		elif not self.context or self.user != self.context.user: # or force?
+			args['user_tasks'] = self.api.get_user_tasks(self.user['id'])
+		else:
+			args['user_tasks'] = self.ctx.user_tasks
 
 
 		self.context = Context(**args)
@@ -193,6 +209,10 @@ class QClockApp(_app_baseclass):
 		if what_did=='week_changed':
 			self.set_context(week=kwargs['week'], force=True)
 
+	def set_taskwork_value(self, ids, column, value, return_type):
+		self.api.set_column_value('TaskWork', ids, column, value, return_type)
+		self.set_context(force=True)
+
 	def sync_tasks(self, success_callback=None, warning_callback=None, error_callback=None):
 		self._log.info('')
 		try:
@@ -208,6 +228,50 @@ class QClockApp(_app_baseclass):
 		elif success_callback:
 			success_callback(unicode(result.report()))
 
+	def create_work_entry(self, entity, step,
+						  success_callback=None, warn_callback=None, error_callback=None):
+		args = {
+			'user': qshot._entity_hash(self.user),
+			'entity': qshot._entity_hash(entity),
+			'step': step,
+			'date': self.date
+		}
+
+		try:
+			work, new = self.api.create_taskwork_entry(**args)
+		except Exception as err:
+			if error_callback:
+				# This is usually a gui callback that will display a QMessageBox
+				error_callback('Create hours entry failed', err)
+			raise type(err), err, sys.exc_info()[2]
+
+		if success_callback:
+			success_callback(work=work, new=new)
+		self.set_context(force=True)
+		return work, new
+
+	def copy_previous_tasks(self, warn_callback):
+		# Qclock 1 old style
+		new_entries, messages = self.api.copy_previous_tasks(self.user, self.date)
+		if new_entries:
+			self.set_context(force=True)
+		message_text = ''
+		if messages.get('ended'):
+			ended = ['%s/%s' % ac for ac in messages['ended']]
+			message_text = ('Could not copy some tasks. The corresponding\n'
+							'Qore activit{ies} {has} been locked:\n   {activities}'
+							).format(ies = 'y' if len(ended)==1 else 'ies',
+									 has = 'has' if len(ended)==1 else 'have',
+									 activities = '\n   '.join(ended))
+			if warn_callback:
+				warn_callback('Closed Activities', message_text)
+		elif messages.get('nothing_found'):
+			message_text = messages['nothing_found']
+			if warn_callback:
+				warn_callback('Found No Fun', message_text)
+		if message_text:
+			print(message_text)
+		return new_entries
 
 class Api(_api_baseclass):
 	_log = loggers.getLogger(__name__+'.Api')
@@ -230,6 +294,16 @@ class Api(_api_baseclass):
 			#self.app.gui.data_changed(what='set_column_value', **args)
 			return result
 
+	def create_taskwork_entry(self, **kwargs):
+		from qshot.api.taskwork import find_or_create
+		work, new = find_or_create(return_type='entdict',
+								   debug={'return_new': True}, **kwargs)
+		return work, new
+
+	def copy_previous_tasks(self, user, date):
+		from qshot.api.taskwork import copy_previous_day
+		new_entries, messages = copy_previous_day(user, date)
+		return new_entries, messages
 
 	def sync_tasks(self, context):
 		self._log.debug(str(context))
