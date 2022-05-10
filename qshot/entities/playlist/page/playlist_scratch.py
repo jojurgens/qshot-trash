@@ -4,11 +4,15 @@ import qshot.gui.pages.entity_page as entity_page
 from qshot.sql.model import PlayItem, Playlist, Shot, Version
 
 
-
+#box.content.selectedEntities()
 def pageReceivedDrop(self, view, rowData, dropped):
 	isinstance(self, entity_page.EntityPage)
-	box = self.sidebar.sideBarWidget.boxes['sbrev_playlists']
-	slectedPlaylist = box.content.selectedEntities()[0]
+	box = self.sidebar.sideBarWidget.boxesgu['sbrev_playlists']
+	slectedPlaylist = box.content.selectedEntities()
+	if not slectedPlaylist:
+		QtGui.QMessageBox.warning(self.widget, 'Warny warning', 'No playlist selected')
+		return
+	slectedPlaylist = slectedPlaylist[0]
 
 	playlist = Playlist.find_one(Playlist.id==slectedPlaylist['id'])
 	items = []
@@ -173,7 +177,8 @@ def createPlaylist(page):
 		project = project
 	)
 	playlist.add_to_session(True)
+	playlist_id = playlist.id
 	sb = page.sidebar
 	box = sb.sideBarWidget.boxes['sbrev_playlists']
 	box.content.reload()
-	box.content.selectSequences([playlist.id], blockSignals=False) # doesnt work
+	box.content.selectSequences([playlist_id], blockSignals=False) # doesnt work

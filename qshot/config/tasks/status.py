@@ -140,11 +140,14 @@ class Statuses(qshot.sdict):
 		self._version = version
 		self._instance_inited = False # strange new bug
 
-	def __getattr__(self, keys):
+	def __getattr__(self, key):
 		if not self._inited:
 			# Why are we delaying setting the statuses on this class?
+			# 2022: Oh, I think I remember now. We need to make sure
+			# QApplication has started before creating QPixmaps etc
 			self._init()
 		return self.__dict__[key]
+	__getitem__ = __getattr__
 
 	def __resumains__(self, key):
 		if not self._inited:

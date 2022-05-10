@@ -39,6 +39,8 @@ class Page(shot_page.Page):# EntityPage
 	__log = loggers.getLogger(__name__+'.Page')
 
 	def receivedDrop(self, view, receivingRow, dropped):
+		if not receivingRow:
+			return
 		if dropped['entity_type'] in ('Shot', 'Sequence', 'Take', 'Version', 'Note'):
 			import qshot.entities.shot.page.shot_actions as shot_actions
 			shot_actions.addAssets(self, receivingRow,

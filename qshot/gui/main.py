@@ -52,10 +52,8 @@ Qshot 3.5-beta
 
 In development:
 
-Qshot 3.6.5
-  The current default relase (C:/qvisten_pipeline/qshot-master)
 Qshot 3.7.0
-  Now being beta tested by a few artists. A lot of reactor and cleaning + Custom Columns
+  The current default relase (C:/qvisten_pipeline/qshot-master) A lot of reactor and cleaning + Custom Columns
 Qshot 3.8
   Will start beta testing as soon as 3.7 is released.  A lot of refactor and cleaning
 Qshot 3.9
@@ -721,14 +719,14 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 				sb.clear_filters(blockSignals=True)
 
 				statuses = []
-				for statuslist in viewvalues(steps_statuses):
+				for statuslist in steps_statuses.values():
 					statuses.extend(statuslist)
 				statuses = list(set(statuses))
 
 				conditions = [['projectname', 'is', [projectname]],
-							  ['step', 'is', viewkeys(steps_statuses)],
+							  ['step', 'is', steps_statuses.keys()],
 							  ['status', 'is', statuses],
-							  ['link_type','is',entity_type]]
+							  ['link_type','is', entity_type]]
 				page.load({'conditions': {'conditions': conditions,
 							              'operator': 'and'},
 						   'operator': 'and'})
@@ -743,6 +741,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 				projectname = self.project['name']
 
 			self.setWindowTitle()
+			# Should call this AFTER page has been built
 			self.settingsWrite()
 
 		elif what == 'setDirtyPage':

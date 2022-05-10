@@ -90,8 +90,7 @@ def global_argparse(groups='all', name='', experimental=False):
 		parser.add_argument('-project', type = str.lower) # not in use yet
 		parser.add_argument('-page', type = str) # not in use yet
 		parser.add_argument('-entity', type = str) # not in use yet
-		parser.add_argument('-gui_options', type = str) # not in use yet
-		parser.add_argument('-hhh', '--hhhhhh', type = str) # test
+		parser.add_argument('-gui_options', type = str, help=_argparse.SUPPRESS) # not in use yet
 
 		gr = parser.add_argument_group('QShot Gui')
 		gr.add_argument('-style', default = 'dark',
@@ -126,6 +125,7 @@ def global_argparse(groups='all', name='', experimental=False):
 							" If '.', use default db file in Qshot root folder.'"
 							"' If file does not exist, it will be created and the schema will be initialized."))
 
+	if groups=='all' or 'project' in groups:
 		gr = parser.add_argument_group('Project Setup')
 		gr.add_argument('-create_demo_project',
 						default = '',

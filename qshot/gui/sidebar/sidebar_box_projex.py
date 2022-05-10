@@ -64,7 +64,7 @@ class XTreeFilterBox(sidebar_box2.Box2):
 		self._log = loggers.getLogger('qshot.SIDEBAR.XTreeFilterBox.%s' % self.__class__.__name__)
 		self._log.debug('XTreeFilterBox/%s.__init__' % self.__class__.__name__)
 
-		if setHeightFromItemCount:
+		if setHeightFromItemCount and values:
 			height = len(values) * 17
 			if maximumHeight and height>maximumHeight:
 				height = maximumHeight
