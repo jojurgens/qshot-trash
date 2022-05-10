@@ -1,13 +1,26 @@
 # -*- coding: utf-8 -*-
 from __future__ import print_function, absolute_import, division
+
 import os, sys, time
 import datetime as dt
+import imp
 
 if __name__ == '__main__':
 	# Python 3 absolute imports go to hell
+	_here = os.path.dirname(__file__)
+	if _here == '': _here = os.getcwd()
+	import imp as _imp; _x = os.path.dirname(_here)
+	while os.path.basename(_x) != 'qshot': _x = os.path.dirname(_x)
+	_imp.load_module('startup', *_imp.find_module('startup', [_x])).startup()
+	try:
+		import _init_qt
+		_qapp, _SPLASHSCREEN = _init_qt.show_qshot_splashscreen('qclock_beta.jpg')
+	except:
+		_SPLASHSCREEN = None
+		
 	import qshot
 	from qshot.apps.qclock2 import app
-	app.window_factory()
+	app.window_factory(splashscreen=_SPLASHSCREEN)
 	sys.exit(0)
 
 _total_time = time.time()

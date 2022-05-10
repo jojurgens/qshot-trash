@@ -113,9 +113,6 @@ class QClockWindow2(window2.FunkyWindow):
 	def _setupQshotFrame(self, cls, layout):
 		widget = cls(self, self.app, self.app.user, self.app.date)
 		layout.addWidget(widget)
-		self.header.userChanged.connect(
-	        lambda usr: widget._userChanged(usr))
-
 		#widget.gridSelectionChangedSignal.connect(self.refreshSummary)
 		return widget
 
