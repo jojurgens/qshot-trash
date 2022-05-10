@@ -65,20 +65,37 @@ else:
 class _AppConfigHack(qshot.sdict):
 	pass
 
+
 class QClockApp(_app_baseclass):
 	_name = 'QClock'
 	_version = 1.2
 	_minor_version = '2b'
 
-	def __init__(self, user=None, date=None, week=None):
+	def __init__(self, user=None, date=None, week=None,
+				 attach_errorlogger=True, **swallow):
 		if not cnf.STANDALONE_APP:
 			super(QClockApp, self).__init__()
 		self._id = (self._name, self._version)
+
+		if attach_errorlogger:
+			# Setup logging to RollBar
+			from qshot.lib.qdebug import Reporter
+			self.reporter = Reporter()
+			self.reporter.attach_rollbar(raise_exceptions=True)
+			self.reporter.report_message('Started QClock %s-beta%s'
+										 % (self._version, self._minor_version))
+
 		self._children = []
 
-		self.date =  date or dt.date.today()
+		if isinstance(date, basestring):
+			self.date = dt.datetime.strptime(date, '%Y-%m-%d')
+		else:
+			self.date =  dt.date.today()
 		self.week = week or self.date.isocalendar()[1]
-		if not user:
+
+		if user:
+			self.user = qshot.api.resolve_user(user).extract()
+		else:
 			try:
 				self.user = qshot.LoggedInUser.data
 			except:
@@ -102,7 +119,7 @@ class QClockApp(_app_baseclass):
 					tasks=None, activities=None, qclock_entries=None,
 					recent_tasks=None, user_tasks=None):
 		tm = time.time()
-		current_date, current_user = self.date, self.user
+		#current_date, current_user = self.date, self.user
 		if week:
 			if date:
 				raise qshot.exc.ArgumentError('Cannot pass both week and date')
@@ -241,6 +258,11 @@ class QClockApp(_app_baseclass):
 		elif success_callback:
 			success_callback(unicode(result.report()))
 
+		self.report_message('Synched task hours', 'info',
+									 payload_data={'qclock-user': self.user['shortname'],
+												   'user': qshot.startup.LoggedInUser.shortname})
+		return result
+
 	def create_work_entry(self, entity, step,
 						  success_callback=None, warn_callback=None, error_callback=None):
 		args = {
@@ -286,6 +308,26 @@ class QClockApp(_app_baseclass):
 			print(message_text)
 		return new_entries
 
+	def report_message(self, msg, level='info', payload_data=None):
+		payload_data = payload_data or {}
+		payload_data.update({
+			'qclock-user': self.user['shortname'],
+			'user': qshot.startup.LoggedInUser.shortname,
+			'date': self.date.strptime('%Y-%m-%d'),
+			'context': str(self.context)
+		})
+		self.reporter.report_message(msg, level, payload_data=payload_data)
+
+	##def report_exception(self):
+	##	self.reporter.report_exception(
+	##		raise_exception = True,
+	##		payload_data = {
+	##			'qclock-user': self.user['shortname'],
+	##			'user': qshot.startup.LoggedInUser.shortname,
+	##			'date': self.date.strptime('%Y-%m-%d'),
+	##			'context': str(self.context)
+	##		})
+
 class Api(_api_baseclass):
 	_log = loggers.getLogger(__name__+'.Api')
 
@@ -322,7 +364,7 @@ class Api(_api_baseclass):
 		self._log.debug(str(context))
 		from qshot.apps.qclock import sync_hours
 		syncer = sync_hours.ShitShakerSync(context.user['id'], context.date) # Evil code warning!
-		syncer.sync()
+		syncer.syn2c()
 		return syncer
 
 	def get_task_hours(self, user, date):
@@ -441,6 +483,33 @@ class Context(object):
 		return '<Context %i %s at %s>' % (self._count, self.__str__(),  hex(int(id(self))))
 
 
+
+
+
+def _argparser():
+	# Experimental
+	def remove_argument(parser, arg):
+		for action in parser._actions:
+			opts = action.option_strings
+			if (opts and opts[0] == arg) or action.dest == arg:
+				parser._remove_action(action)
+				break
+
+		for action in parser._action_groups:
+			for group_action in action._group_actions:
+				if group_action.dest == arg:
+					action._group_actions.remove(group_action)
+					return
+
+	import _qshot_bootstrap
+	parser = _qshot_bootstrap.global_argparse(['gui', 'database', 'logging'])
+	parser.add_argument('-user', type=str)
+	parser.add_argument('-date', type=str)
+
+	[remove_argument(parser,arg) for arg in ('page', 'entity', 'gui_options')]
+	return parser
+
+
 def window_factory(parent=None, filters=None, splashscreen=True):
 	if not parent:
 		qapp = QtGui.QApplication([])
@@ -452,7 +521,10 @@ def window_factory(parent=None, filters=None, splashscreen=True):
 	from .gui import window as win
 	reload(win) # gui code must be reloaded after we've changed USE_APP to True
 
-	app = QClockApp()
+	args = _argparser().parse_args().__dict__ # experimental
+	# -user raymond.kreppene -date 2022-04-23 -log_print -loglevel DEBUG -log_broadcast -logwindow
+
+	app = QClockApp(**args)
 	style.applyQshotStyle()
 
 	window = win.QClockWindow2(None, app)

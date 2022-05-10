@@ -40,6 +40,7 @@ class Header(QtGui.QWidget):
 
 		self.ui.datePrevious.clicked.connect(self.ui.dateEdit.stepDown)
 		self.ui.dateNext.clicked.connect(self.ui.dateEdit.stepUp)
+		self.ui.logoButton.clicked.connect(lambda: thisWillRaiseAnExceptionHoHey)
 
 	def contextChanged(self, context):
 		qth.setValue(self.ui.dateEdit, context.date, blockSignals=True)

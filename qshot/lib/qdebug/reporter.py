@@ -58,8 +58,9 @@ class Reporter(object):
 			Reporter._inited += 1
 		return self._rollbar_module
 
-	def attach_rollbar(self):
-		sys.excepthook = lambda *x: self.report_exception(x, print_=True)
+	def attach_rollbar(self, raise_exceptions=False):
+		sys.excepthook = lambda *x: self.report_exception(x, print_=True,
+														  raise_exception=raise_exceptions)
 
 	def report_exception(self, exc_info=None, extra_data=None,
                          request=None, payload_data=None, level=None,
@@ -106,12 +107,14 @@ class Reporter(object):
 			print_error('Reporter.report_rollbar_exception', exc_info)
 
 		payload_data = self._get_extra_data(payload_data) # or should it be extra_data?
-		##extra_data = dict(('ed:'+k,v) for k,v in payload_data.items())
-		##payload_data = dict(('pl:'+k,v) for k,v in payload_data.items())
 
 		instance = self.rollbar
 		result = instance.report_exc_info(exc_info, request, extra_data,
 										  payload_data, level)
+
+		if raise_exception:
+			raise exc_info[0], exc_info[1], exc_info[2]
+
 		return result
 
 	def get_payload(self, *args, **kwargs):
