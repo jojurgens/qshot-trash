@@ -109,8 +109,7 @@ class MainSideBar(sidebar.SideBar):
 		bx18[c.sbv_status] = {
 		    'boxClass': StatusBox,
 		    'values': statuses,
-		    'boxSuper': 'ListFilterBox',
-		    'boxCollapse': False
+		    'boxSuper': 'ListFilterBox'
 		}
 
 		bx18['_filetypes'] = {
@@ -135,17 +134,6 @@ class MainSideBar(sidebar.SideBar):
 ##		    'boxSuper': 'ListFilterBox',
 ##		    'boxCollapse': True,
 ##		}
-##		# ---------------------------------------------------------------------
-
-		boxCollapse = self.sideBarPrefs.get(c.sidebar_boxCollapsed, [])
-		for code, conf in bx18.items():
-			conf['boxCode'] = code
-			conf['boxCollapse'] = code in boxCollapse
-			if conf.get('boxSuper') == 'ListFilterBox':
-				conf.setdefault('boxTitle', code.capitalize())
-				conf.setdefault('objectName', self.objectName()+'/box/'+code)
-				conf.setdefault('setHeightFromItemCount', True)
-				conf.setdefault('setHeightFromItemCount', True)
 		return bx18
 
 	def getSidebarFilters(self, caller='', extraFilters=None): # overridden by task_sidebar

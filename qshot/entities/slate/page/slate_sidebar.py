@@ -14,6 +14,8 @@ import qshot.entities.slate.page.slate_sidebox_slatedata as slate_sidebox_slated
 class SideBar(shot_sidebar.SideBar):
 	page_type = 'Slate'
 	_log = loggers.getLogger('qshot.SIDEBAR.SideBar(Movie)')
+	_defaultCollapseState = {'status': True, c.sb_date2: True}
+
 	_searchTextTip = """<p>Search for slates or shots belonging to slates. (Control+F)
 	<br>Type any of the following...
 <ul>
@@ -65,11 +67,6 @@ class SideBar(shot_sidebar.SideBar):
 		    'boxTitle': 'Tags',
 		    'boxSuper': 'ListFilterBox'
 		}
-
-		boxCollapse = self.sideBarPrefs.get(c.sidebar_boxCollapsed, [])
-		for code, conf in bx18.items():
-			conf['boxCode'] = code
-			conf['boxCollapse'] = code in boxCollapse
 		return bx18
 
 	def _makeCondition(self, clauses):

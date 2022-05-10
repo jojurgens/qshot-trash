@@ -102,7 +102,7 @@ def presetMenuChanged(self):
 		#dateBox.gui.w_before_after.setEnabled(True)
 		#dateBox.gui.w_until_date.setEnabled(True)
 
-	self.setDefaultCollapseState()
+	self._expandBoxesWithFilters()
 	self.refreshClearButtons()
 	QtGui.QApplication.processEvents()
 	self.DADDY.sidebar_filters_changed.emit()

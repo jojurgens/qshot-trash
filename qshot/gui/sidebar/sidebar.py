@@ -141,7 +141,7 @@ class SideBarGui(_SideBarGui_base):
 			self._log.critical('made box: %s' % box)
 
 		# Build accordion - with default or saved collapse state. Note that
-		# collapse state is overridden by setDefaultCollapseState(), which will
+		# collapse state is overridden by _expandBoxesWithFilters(), which will
 		# auto-expand any boxes that have active filters
 		acc = self.accordion_widget.addItem(boxCode, boxTitle, box,
 		                                    boxCollapse, **kwargs)
@@ -180,7 +180,6 @@ class SideBarGui(_SideBarGui_base):
 			if isVisible != anyFilters:
 				QtGui.QApplication.processEvents()
 
-
 	def _setBoxHeightsFromContent(self, caller=None): # used by task_sidebar
 		"""Auto-set height of boxes based on content. Task SideBar only"""
 		#self._log.nag2('_setBoxHeightsFromContent start - called from %s'%caller)
@@ -189,7 +188,7 @@ class SideBarGui(_SideBarGui_base):
 				box.setHeightFromContent()
 		#self._log.nag2('_setBoxHeightsFromContent end')
 
-	def setDefaultCollapseState(self):
+	def _expandBoxesWithFilters(self):
 		# Override any saved prefs or defaults, so that boxes that have active
 		# filters are expanded
 		for code, box in self.boxes.items():
@@ -202,6 +201,7 @@ class SideBar(object):
 	_guiClass = SideBarGui
 	page_type = None
 	_searchTextTip = ''
+	_defaultCollapseState = None
 	_log = loggers.getLogger('qshot.SIDEBAR.SideBar')
 	def __init__(self, parent, objectName2018='', config_page=None,
 	             SEARCH_FIELD_UGLY_HACK = None, APPX=None, secretArgument=None):
@@ -256,6 +256,7 @@ class SideBar(object):
 		else:
 			self.sideBarPrefs = {}
 		self._REFACTOR_MOVED_BOXCONFIG = self._boxConfig2018()
+		self.setBoxDefaults(self._REFACTOR_MOVED_BOXCONFIG)
 
 		self.buildSidebar(parent, objectName2018)
 
@@ -385,30 +386,34 @@ class SideBar(object):
 			self.SEARCH_FIELD_UGLY_HACK.setText(self.sideBarPrefs['text_search'],
 			                                    blockSignals = True)
 		self.gui.refreshClearButtons()
-		if hasattr(self.gui, 'setDefaultCollapseState'):
-			self.gui.setDefaultCollapseState()
+		if hasattr(self.gui, '_expandBoxesWithFilters'):
+			self.gui._expandBoxesWithFilters()
 
-	def setBoxDefaults(self, bx18): # setBoxDefaults broken 2018-12-05
-		_PREFSLOG.debug('')
-		boxCollapse = self.sideBarPrefs.get(c.sidebar_boxCollapsed, [])
-		if self.config_page['page_type']=='Shot':
-			# Shot sidebar had less defaults, so keep it as is for  a while
-			for code, conf in bx18.items():
-				conf['boxCode'] = code
-				conf['boxCollapse'] = code in boxCollapse
-		else:
-			for code, conf in bx18.items():
-				conf['boxCode'] = code
-				conf['boxCollapse'] = code in boxCollapse
-				if conf.get('boxSuper') == 'ListFilterBox':
-					conf.setdefault('boxTitle', code.capitalize())
-					conf.setdefault('objectName', self.objectName()+'/box/'+code)
-					conf.setdefault('setHeightFromItemCount', True)
-					conf.setdefault('setHeightFromItemCount', True)
+		collapseSavedState = self.sideBarPrefs.get(c.sidebar_boxCollapsed, {})
+		for code, conf in self._REFACTOR_MOVED_BOXCONFIG.items():
+			if code in collapseSavedState:
+				conf['boxCollapse'] = collapseSavedState.get(code)
+				self.accordions[code].setCollapsed(conf['boxCollapse'])
+		self.gui._expandBoxesWithFilters()
+
+	def setBoxDefaults(self, bx18):
+		for code, conf in bx18.items():
+			conf['boxCode'] = code
+
+		collapseDefaults = self._defaultCollapseState or {}
+		for code, conf in bx18.items():
+			if 'boxCollapse' not in conf:
+				conf['boxCollapse'] = collapseDefaults.get(code)
+
+			if conf.get('boxSuper') == 'ListFilterBox':
+				conf.setdefault('boxTitle', code.capitalize())
+				conf.setdefault('objectName', self.objectName()+'/box/'+code)
+				conf.setdefault('setHeightFromItemCount', True)
+				conf.setdefault('setHeightFromItemCount', True)
 
 	def appPrefs_sidebarGetState(self, saveBoxes=None, caller=''): # SideBar
 		"""Save filterBox order and collapse state"""
-		_PREFSLOG.nag('')
+		_PREFSLOG.nag('Save settings on %s' % self.objectName())
 
 		box_order = []
 		for i in range(self.gui.accordion_widget.widget().layout().count()-1):
@@ -417,8 +422,8 @@ class SideBar(object):
 				box_order.append(self.gui.accordion_widget.itemAt(i)._code)
 
 		save = {
-		    c.sidebar_boxCollapsed: sorted([code for code, accItem in self.accordions.items()
-		                                    if accItem.isCollapsed()]),
+		    c.sidebar_boxCollapsed: {code: accItem.isCollapsed()
+		                             for code, accItem in self.accordions.items()},
 		    c.sidebar_boxOrder: box_order,
 		    c.sidebar_textSearch: self.SEARCH_FIELD_UGLY_HACK.text(),
 		}
@@ -430,7 +435,6 @@ class SideBar(object):
 
 		save[c.sidebar_boxes] = {}
 		for name, box in self.gui.boxes.items():
-			objectName = box.objectName()
 			if hasattr(box, 'getBoxSettings'):
 				state = box.getBoxSettings(updateBoxPrefs=True) ## print(name, box.getBoxSettings())
 			elif hasattr(box, 'saveBoxSettings'):
@@ -451,6 +455,7 @@ class SideBar(object):
 		return save
 
 	def _appPrefs_save(self):
+		qshot.RAISE_HELL('hey there') # 2022-05
 		_PREFSLOG.debug('')
 		# Silly> This saves ALL preferences - not just this one box. Deal w later
 		self.app18.preferences2018.save_preferences()

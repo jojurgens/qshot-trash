@@ -71,7 +71,7 @@ app_check_need = True
 # preferences
 restore_defaults = 'restore_defaults'
 sidebar_boxOrder = 'box_order'
-sidebar_boxCollapsed = 'box_collapsed'
+sidebar_boxCollapsed = 'box_collapsed2'
 sidebar_textSearch = 'text_search'
 sidebar_boxes = 'boxes'
 

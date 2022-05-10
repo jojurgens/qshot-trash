@@ -309,7 +309,7 @@ class AccordionItem(QGroupBox):
 			event.ignore()
 
 	def isCollapsed( self ):
-		return self._collapsed
+		return self._collapsed is True
 
 	def isCollapsible( self ):
 		return self._collapsible
@@ -323,7 +323,7 @@ class AccordionItem(QGroupBox):
 		RECT = self.rect()
 		x, y, w, h = RECT.x(), RECT.y(), RECT.width() - 1, RECT.height() - 1
 		roundness = 4
-		height_offset = [4, 0][self._collapsed]
+		height_offset = [4, 0][self._collapsed is True]
 
 		SG_ICON = False
 		DRAW_MOVE_THINGY = True

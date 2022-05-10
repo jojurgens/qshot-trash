@@ -64,22 +64,6 @@ class SideBar(shot_sidebar.SideBar):
 		    'boxTitle': 'Tags',
 		    'boxSuper': 'ListFilterBox'
 		}
-
-##		if self._projectname==qshot.KARDEMOMMEBY:
-##			bx18['slate_id'] = self._addSlateBox()
-##			##bx18['started'] = self._addShootStartBox()
-
-		# ---------------------------------------------------------------------
-		# Do we need this here?
-		boxCollapse = self.sideBarPrefs.get(c.sidebar_boxCollapsed, [])
-		for code, conf in bx18.items():
-			conf['boxCode'] = code
-			conf['boxCollapse'] = code in boxCollapse
-			if conf.get('boxSuper') == 'ListFilterBox':
-				conf.setdefault('boxTitle', code.capitalize())
-				conf.setdefault('objectName', self.objectName()+'/box/'+code)
-				conf.setdefault('setHeightFromItemCount', True)
-				conf.setdefault('setHeightFromItemCount', True)
 		return bx18
 
 	def _addSlateBox(self):

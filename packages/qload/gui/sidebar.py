@@ -32,7 +32,7 @@ class SideBar(QtGui.QWidget):
 		self.appx = qshot.core.connect_to_app2(self, APPX, 'SideBar')
 		self.buildSidebar()
 
-	def buildSidebar(self):
+	def buildSidebar(self): # qload sidebar
 		project = self.appx.project
 		self.projectButton = projectmenu.ProjectMenuButton(self)
 		if project:

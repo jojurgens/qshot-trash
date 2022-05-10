@@ -22,6 +22,7 @@ import qshot.qt.widgets.accordion as accordion
 accordion.AccordionWidget.NoDragDrop = True
 
 import qshot
+import qshot.constants as c
 from qshot import loggers
 import qshot.icons2 as qicons
 import qshot.sql.helpers as sqh
@@ -128,8 +129,8 @@ class _SideBarGui_hack(sidebar.SideBarGui):
 			          setHeightFromItemCount = True,
 			          maximumHeight = maxHeight,
 			          appPrefsPassToBox=PREFS.get('boxes', {}).get(code, {}))
-			accordion = ADD(code, label, box,
-			                collapsed=code in PREFS.get('box_collapsed', []))
+			collapse = PREFS.get(c.sidebar_boxCollapsed, {}).get(code)
+			accordion = ADD(code, label, box, collapse)
 			DADDY.boxes[code] = box
 			DADDY.accordions[code] = accordion
 

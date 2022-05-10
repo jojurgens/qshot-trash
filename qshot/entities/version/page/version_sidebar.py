@@ -41,13 +41,14 @@ class SideBar(sidebar.SideBar):
 	_defaultCollapseState = {
 	    'seqlist': False,
 	    'step': False,
-	    'dates': False,
-	    c.sb_tasks: False,
+	    'dates': True,
+	    c.sb_tasks: True,
 	    'layer': True,
 	    'status': True,
 	    'errors': True,
-	    'filetypes': True,
-	    'tags': True
+	    '_filetypes': True,
+	    c.sb_tags: True,
+	    'blast_version': True
 	}
 
 	def __init__(self, *args, **kwargs):
@@ -106,8 +107,7 @@ class SideBar(sidebar.SideBar):
 		    'projectname': self._projectname,
 		    'objectName': self.objectName()+'/box/TaskFilters',
 		    'boxSuper': 'sidebar.Box',
-		    'boxTitle': 'Tasks',
-		    'boxCollapse': True,
+		    'boxTitle': 'Tasks'
 		}
 		# ---------------------------------------------------------------------
 		# LAYERS
@@ -122,8 +122,7 @@ class SideBar(sidebar.SideBar):
 		    'objectName': self.objectName()+'/box/filetypes',
 		    'values': filetypes,
 		    'maximumHeight': 150,
-		    'boxSuper': 'ListFilterBox',
-		    'boxCollapse': True,
+		    'boxSuper': 'ListFilterBox'
 		}
 		# ---------------------------------------------------------------------
 		# TAGS
@@ -136,22 +135,20 @@ class SideBar(sidebar.SideBar):
 		    'values': tags,
 		    'maximumHeight': 150,
 		    'boxTitle': 'Tags',
-		    'boxSuper': 'ListFilterBox',
-		    'boxCollapse': True,
+		    'boxSuper': 'ListFilterBox'
 		}
 
 		# ROTATE
-		##bx18['rotate'] = {
-		##    'boxClass': FileTypeBox,
-		##    'boxTitle': 'Rotate',
-		##    'objectName': self.objectName()+'/box/rotate',
-		##    'values': [('0', ''), ('180', 0)],
-		##    'maximumHeight': 70,
-		##    'boxSuper': 'ListFilterBox',
-		##    'boxCollapse': True,
-		##}
+		bx18['blast_version'] = {
+			'boxClass': BlastVersion,
+			'boxTitle': 'Blast Version',
+			'objectName': self.objectName()+'/box/blastVersion',
+			'values': ['-1', '0', '1', '66'],
+			'maximumHeight': 50,
+			'boxSuper': 'ListFilterBox'
+		}
 
-		self.setBoxDefaults(bx18)
+##		self.setBoxDefaults(bx18)
 
 		return bx18
 
@@ -268,6 +265,20 @@ class FileTypeBox(sidebar_box2.ListFilterBox):
 		filetypes = api.execute_query(filetypes_query)
 		filetypes = sorted([x['_filetypes'] for x in filetypes if x])
 		return filetypes
+
+
+class BlastVersion(sidebar_box2.ListFilterBox):
+	def get_filters(self):
+		values = [x.text() for x in self.listWidget.selectedItems()]
+		if values:
+			return {'conditions': [['blast_version', 'is', values]],
+			        'operator': 'any'}
+		else:
+			return {}
+
+	@classmethod
+	def fetchValues(self, project_id):
+		return [-1, 0, 1, 66]
 
 
 class ErrorBox(sidebar_box2.ListFilterBox):
