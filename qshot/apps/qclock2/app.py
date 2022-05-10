@@ -17,7 +17,7 @@ if __name__ == '__main__':
 		_qapp, _SPLASHSCREEN = _init_qt.show_qshot_splashscreen('qclock_beta.jpg')
 	except:
 		_SPLASHSCREEN = None
-		
+
 	import qshot
 	from qshot.apps.qclock2 import app
 	app.window_factory(splashscreen=_SPLASHSCREEN)
@@ -68,7 +68,7 @@ class _AppConfigHack(qshot.sdict):
 class QClockApp(_app_baseclass):
 	_name = 'QClock'
 	_version = 1.2
-	_minor_version = 2
+	_minor_version = '2b'
 
 	def __init__(self, user=None, date=None, week=None):
 		if not cnf.STANDALONE_APP:

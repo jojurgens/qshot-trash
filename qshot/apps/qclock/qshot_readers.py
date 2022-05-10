@@ -30,8 +30,8 @@ def recent_tasks(user_id, query_name=''):
 	if qshot._RUNNING_QCLOCK2 and not query_name:
 		qshot.RAISE_HELL('query name')
 	from qshot.sql.model import TaskWork
-	recent = api.find('TaskWork', user_id=user_id,
-					  qq_group_by=[TaskWork.task_id])
+	recent = api._gui_find('TaskWork', user_id=user_id,
+						   qq_group_by=[TaskWork.task_id])
 
 	# Remove tasks whose corresponding Qore activity has ended
 	# This needs to be lifted up, but it's a bit of pain since we're

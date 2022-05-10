@@ -23,7 +23,7 @@ DEFAULT_PROJECT = {
     'code': 'heltsuper',
     'id': 1007,
     'fm': 191,
-    'name': 'Hel Stuing'
+    'name': 'Helt Super'
 }
 
 TOOLTIPS = {
@@ -201,7 +201,8 @@ class MegaNiceToolbar(QtGui.QWidget):
 
 		if gui.seqCombo.currentText():
 			index = gui.seqCombo.model().index(gui.seqCombo.currentIndex(), 0)
-			data['seq'] = gui.seqCombo.model().data(index, Qt.UserRole)
+			seq = gui.seqCombo.model().data(index, Qt.UserRole)
+			data['seq'] = qshot._entity_hash(seq)
 		else:
 			data['seq'] = None
 
@@ -259,7 +260,7 @@ class MegaNiceToolbar(QtGui.QWidget):
 		self.gui.selectSeqBox.setVisible(self.gui.rbSeq.isChecked())
 
 	def _populateSeqCombo(self, project):
-		seqs = api.find('Sequence', [['project_id', 'is', project['id']],
+		seqs = api._gui_find('Sequence', [['project_id', 'is', project['id']],
 		                             ['status', 'is_not', 'omt']])
 		self.gui.seqCombo.clear()
 
