@@ -93,4 +93,4 @@ class ContextLabel(QtGui.QLabel):
 		self.setStyleSheet('color:grey')
 
 	def contextChanged(self, context):
-		self.setText('  Context: ' + str(context))
+		self.setText(u'  Context: ' + str(context))

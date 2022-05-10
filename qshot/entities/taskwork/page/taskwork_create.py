@@ -19,9 +19,12 @@ LOG.setLevel(loggers.NAG)
 
 
 LABELS_ABOVE = True
-DEFAULT_PROJECT = {'code': 'kardemommeby',
-				   'id': 1008, 'fm': 138,
-				   'name': 'Kardemommeby'}
+DEFAULT_PROJECT = {
+    'code': 'heltsuper',
+    'id': 1007,
+    'fm': 191,
+    'name': 'Hel Stuing'
+}
 
 TOOLTIPS = {
     'projectWidget': 'Select project to add tasks from',

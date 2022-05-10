@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 from __future__ import print_function, absolute_import, division
-# tues 11
-# wed 12
+import os, sys, time
+import datetime as dt
 
 if __name__ == '__main__':
 	# Python 3 absolute imports go to hell
@@ -10,8 +10,6 @@ if __name__ == '__main__':
 	app.window_factory()
 	sys.exit(0)
 
-import os, sys, time
-import datetime as dt
 _total_time = time.time()
 
 import qshot
@@ -57,6 +55,7 @@ class _AppConfigHack(qshot.sdict):
 class QClockApp(_app_baseclass):
 	_name = 'QClock'
 	_version = 1.2
+	_minor_version = 2
 
 	def __init__(self, user=None, date=None, week=None):
 		if not cnf.STANDALONE_APP:
@@ -116,11 +115,14 @@ class QClockApp(_app_baseclass):
 		# Fetch data from QCore and/or Qshot database if the relevant context
 		# values have changed. These are expensive operations, so we can't do
 		# it on every context change
+		if force:
+			force
+		refresh_data = force or (not self.context
+								 or self.context.date != self.date
+								 or self.context.user != self.user)
 		if qclock_entries:
 			args['qclock_entries'] = qclock_entries
-		elif force or (not self.context
-					   or self.context.week != self.week
-					   or self.context.user != self.user):
+		elif refresh_data:
 			args['qclock_entries'] = self.api.get_qclock_entries(self.user, self.week)
 		else:
 			args['qclock_entries'] = self.context.qclock_entries
@@ -130,9 +132,7 @@ class QClockApp(_app_baseclass):
 		if tasks:
 			args['tasks'] = tasks
 
-		if force or (not self.context
-					 or self.context.date != self.date
-					 or self.context.user != self.user):
+		if force or refresh_data:
 			if not activities:
 				args['activities'] = self.api.get_activitity_hours(None, self.user,
 																   date=self.date)
@@ -155,8 +155,8 @@ class QClockApp(_app_baseclass):
 			args['user_tasks'] = self.ctx.user_tasks
 
 
-		self.context = Context(**args)
-		msg = ('Set Context `{}` in {:.1f} seconds'
+		self.ctx = self.context = Context(**args)
+		msg = (u'Set Context `{}` in {:.1f} seconds'
 			   .format(self.context, time.time()-tm))
 		self._log.info(msg)
 		print(msg)
@@ -206,7 +206,7 @@ class QClockApp(_app_baseclass):
 		or if something like this ought to be supported in any case.
 		"""
 		self._log.debug(what_did)
-		if what_did=='week_changed':
+		if what_did=='week_changed' and kwargs['week'] != self.week:
 			self.set_context(week=kwargs['week'], force=True)
 
 	def set_taskwork_value(self, ids, column, value, return_type):
@@ -404,26 +404,28 @@ class Api(_api_baseclass):
 
 class Context(object):
 	_count = 0
-	def __init__(self, week, date, user, qclock_entries, activities, tasks):
+	def __init__(self, week, date, user, qclock_entries, activities, tasks,
+				 user_tasks, recent_tasks):
 		#self._context_created = dt.datetime.now()
 		self.date = date
 		self.user = user
 		self.qclock_entries = qclock_entries
 		self.activities = activities
 		self.tasks = tasks
+		self.user_tasks = user_tasks
+		self.recent_tasks = recent_tasks
 		self.week = week
 		self.__class__._count += 1
 
 	def __str__(self):
-		text = '%s - %s - %i tasks, %i activities [%i]' % (self.user['shortname'],
+		text = '%s - %s - %i tasks, %i activities' % (self.user['shortname'],
 														 self.date.strftime('%A, %b %d'),
 														 len(self.tasks),
-														 len(self.activities),
-														 self._count)
+														 len(self.activities))
 		return text
 
 	def __repr__(self):
-		return '<Context %s at %s>' % (self.__str__(),  hex(int(id(self))))
+		return '<Context %i %s at %s>' % (self._count, self.__str__(),  hex(int(id(self))))
 
 
 def window_factory(parent=None, filters=None, splashscreen=True):
@@ -451,7 +453,6 @@ def window_factory(parent=None, filters=None, splashscreen=True):
 	if cnf.SHOW_NEW_QCLOCK_PAGE:
 		window.resize(1200, 800)
 		window.centerOnScreen()
-	window.setWindowTitle('sdfgsewgh3wh')
 
 	if filters:
 		window.load(filters)

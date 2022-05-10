@@ -50,7 +50,7 @@ class QClockWindow2(window2.FunkyWindow):
 
 	def __init__(self, parent, app):
 		super(QClockWindow2, self).__init__(parent)
-		set_windows_app_id('QClock')
+		set_windows_app_id('QClock-beta')
 		self.setWindowIcon(qicons.launcher.tripleclock.QIcon)
 
 		isinstance(app, qclock_app.QClockApp)
@@ -91,6 +91,7 @@ class QClockWindow2(window2.FunkyWindow):
 														self.mainLayout)
 
 		self.setWindowIcon(qicons.stupid.clown.QIcon)
+		self.setWindowTitle(u'Qkwåk %s-beta%s' % (app._version, app._minor_version))
 
 		self.statusBar = QtGui.QStatusBar(self)
 		self.setStatusBar(self.statusBar)
