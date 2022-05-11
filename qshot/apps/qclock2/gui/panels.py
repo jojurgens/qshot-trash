@@ -174,6 +174,9 @@ class ShinyNewGui(TaskWorkFrame):
 	def toggleToolbar(self, show=None, hide=None):
 		pass
 
+	def _modelDataEdited(self, data):
+		self.app.something_happened('edit_weekview', data)
+
 
 class Grid(gr.PageGrid):
 	SHITBALL_PARTY = QtCore.Signal(dict)

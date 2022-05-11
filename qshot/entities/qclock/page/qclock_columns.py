@@ -6,18 +6,24 @@ import qshot.qgrid.delegates as qgrid_delegates
 
 class ColumnConfig(qgrid_columns.ColumnConfig):
 	def __init__(self, project, gridConfig):
+		dayColumn = {
+		    'dataSetter': self.daySetter,
+		    'cellDelegateClass': DayDelegate,
+			'toolTipSetter2019': self._dayToolTipSetter,
+			'singleClick': True
+		}
 		self._columns_config = [
-		    ('shittyRowHeightHack',' ',                 'filmstrip', False,  {'width':50}),
+		    ('shittyRowHeightHack',' ',                 'filmstrip', False, {'width':50}),
 			('id',                 '',                     'id',    False,  {'hidden': True}),
 			('fm',                 '',                     'int',   False,  {'hidden': True}),
 			('title',              'Project/Activity',     'float', True,   {'html': True, 'dataSetter': self.titleDataSetter, 'wordwrap': True}),
-			('mon',                'Mon',                  'float', True,   {'dataSetter': self.daySetter, 'cellDelegateClass': DayDelegate}),
-			('tue',                'Tue',                  'float', True,   {'dataSetter': self.daySetter, 'cellDelegateClass': DayDelegate}),
-			('wed',                'Wed',                  'float', True,   {'dataSetter': self.daySetter, 'cellDelegateClass': DayDelegate}),
-			('thu',                'Thu',                  'float', True,   {'dataSetter': self.daySetter, 'cellDelegateClass': DayDelegate}),
-			('fri',                'Fri',                  'float', True,   {'dataSetter': self.daySetter, 'cellDelegateClass': DayDelegate}),
-			('sat',                'Sat',                  'float', True,   {'dataSetter': self.daySetter, 'cellDelegateClass': DayDelegate}),
-			('sun',                'Sun',                  'float', True,   {'dataSetter': self.daySetter, 'cellDelegateClass': DayDelegate}),
+			('mon',                'Mon',                  'float', True,   dayColumn),
+			('tue',                'Tue',                  'float', True,   dayColumn),
+			('wed',                'Wed',                  'float', True,   dayColumn),
+			('thu',                'Thu',                  'float', True,   dayColumn),
+			('fri',                'Fri',                  'float', True,   dayColumn),
+			('sat',                'Sat',                  'float', True,   dayColumn),
+			('sun',                'Sun',                  'float', True,   dayColumn),
 			('empty_spacer_hack',  ' ',                    'float', True,   {'dataSetter': self._emptySpacerHack}),
 
 			('fm_activity_ended' , 'fm_actv\nended',       'bool',  False,  {}),
@@ -35,22 +41,22 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			('hours'             , '',                     'float', False,  {}),
 
 
-			('month',        '',           'int',      True,   {'hidden': False}),
-			('year',        '',           'int',      True,   {'hidden': True}),
-			('status',       '',         'str',      False,  {}),
-			('username',           'User',            'str',      False,  {}),
-			('project_id',         'Prj Id',          'int',      False,  {'hidden': True}),
+			('month',              '',                     'int',   True,   {'hidden': False}),
+			('year',               '',                     'int',   True,   {'hidden': True}),
+			('status',             '',                     'str',   False,  {}),
+			('username',           'User',                 'str',   False,  {}),
+			('project_id',         'Prj Id',               'int',   False,  {'hidden': True}),
 
-			('sheet_activity_id',  '',                'int',      False,  {'hidden': True}),
-			('sheet_employee_id',  '',                'int',      False,  {'hidden': True}),
+			('sheet_activity_id',  '',                     'int',   False,  {'hidden': True}),
+			('sheet_employee_id',  '',                     'int',   False,  {'hidden': True}),
 
-			('activity_name',      'Activity',        'str',      False,  {}),
-			('activity_label',     'Category',        'str',      False,  {}),
+			('activity_name',      'Activity',             'str',   False,  {}),
+			('activity_label',     'Category',             'str',   False,  {}),
 
-			('approve_hr',         '',                'float',    True,   {'hidden': True}),
-			('days_locked',        '',                'str',      True,   {'hidden': True}),
-			('billable',           '',                'bool',     True,   {'hidden': True}),
-			('data_type',           '',               'str',     True,   {'hidden': True}),
+			('approve_hr',         '',                     'float', True,   {'hidden': True}),
+			('days_locked',        '',                     'str',   True,   {'hidden': True}),
+			('billable',           '',                     'bool',  True,   {'hidden': True}),
+			('data_type',           '',                    'str',   True,   {'hidden': True}),
 
 		]
 
@@ -86,11 +92,32 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		if value==0:
 			display = ''
 		else:
-			if len(str(value).split('.')[1])==1:
+			decimal = str(value).split('.')[1]
+			if len(decimal)==1 and decimal=='0':
 				display = str(int(value))
 			else:
 				display = str(value)
 		return {'value': value, 'display': display}
+
+	def _dayToolTipSetter(self, item, colConfigX, rowDataX, cellDataX):
+		import qshot.apps.qclock2.scratch as scr
+		reload(scr)
+		return scr._dayToolTipSetter(self, item, colConfigX, rowDataX, cellDataX)
+		if rowDataX['comment']:
+			commentstr = '<i>%s</i><br>' % rowDataX['comment']
+		else:
+			commentstr = ''
+		html = ('<b><font color=darkblue>{datestr}</font></b><br>'
+				'{hrs_activity_label}<br>'
+				'<font color=rgb(44,44,44)>{fm_project_name}<br>'
+				'{commentstr}'
+				'<font color=darkgrey>Fetched: {fetchedstr}</font><br>'
+				.format(commentstr = commentstr,
+						datestr = rowDataX['date'].strftime('%A, %B %d'),
+						fetchedstr = rowDataX['fetched'].strftime('%H:%M:%S'),
+						**rowDataX))
+		return html
+
 
 	def titleDataSetter(self, x, xx, colConfigX, rowDataX):
 		#html = (u'<b><font color=lightblue>{fm_project_name}</font></b><br>'

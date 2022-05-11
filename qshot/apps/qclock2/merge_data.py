@@ -37,7 +37,8 @@ def get_fm_week(user_fm, week):
 	fm_hours = qore_readers.normalize_hours_NEW(filters,
 	                                            qshot_activities=False,
 	                                            filter_dates=dates,
-	                                            add_missing_days=True)
+	                                            add_missing_days=True,
+												add_sourcedata=True)
 	for hr in fm_hours:
 		hr['entity_type'] = 'qclock'
 		hr['daystr'] = hr['date'].strftime('%a').lower()
@@ -59,10 +60,10 @@ def get_activity_project_icon(fm_name, fm_id):
 
 def shitBallzsBanana(user, week, hide_empty=False):
 	shitshaker = get_fm_week(user['fm'], week)
-	rows = {}
+	result = {}
+
 	default_row = {day: 0 for day in ('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun')}
 	default_row.update({
-	    #'_thumbnail': None,
 	    'type': 'Qore Activity',
 	    'entity_type': c.QCLOCK_DATA,
 	    'fetched': dt.datetime.now(),
@@ -70,7 +71,6 @@ def shitBallzsBanana(user, week, hide_empty=False):
 	})
 	for hr in shitshaker:
 		row = default_row.copy()
-		rows[hr['fm']] = row# default_row.copy())
 		row.update(hr)
 		row.update({
 		    hr['daystr']: float(hr['hours'] or 0),
@@ -79,8 +79,10 @@ def shitBallzsBanana(user, week, hide_empty=False):
 		})
 		if hr['qs_entity_type'] and hr['qs_step']:
 			row['data_type'] = 'Qore Task'
+		result[hr['fm']] = row
 
-	# And now get the Qshot tasks
+	# -------------------------------------------------------------------------
+	# And now get the Qshot TaskWork records
 	week_start = h.days_in_week(2022, week)[0]
 	dates = [week_start + dt.timedelta(days=d) for d in range(7)]
 
@@ -97,35 +99,42 @@ def shitBallzsBanana(user, week, hide_empty=False):
 		taskworks_by_task_id[tw.task_id].append(tw)
 
 	tasks_horizontal = {}
-	for task_id, task_entries in taskworks_by_task_id.items():
+	for task_id, taskwork_records in taskworks_by_task_id.items():
 		if task_id not in tasks_horizontal:
 			row = default_row.copy()
-			row['data_type'] = 'Qshot Task'
-			row['fm_project_name'] = task_entries[0].task.projectname
-			row['hrs_activity_label'] = task_entries[0].task.code
-			row['fetched'] = fetched
+			row.update({
+				'data_type': 'Qshot Task',
+				'fm_project_name': taskwork_records[0].task.projectname,
+				'hrs_activity_label': taskwork_records[0].task.code,
+				'fetched': fetched,
+				'_thumbnail': taskwork_records[0].task._thumbnail,
+				'_task':  taskwork_records[0].task.extract(),
+				'id': task_id * -1,
+				'_sourcedata': []
+				})
 			row['code'] = '{fm_project_name}/{hrs_activity_label}'.format(**row)
-			row['_thumbnail'] = task_entries[0].task._thumbnail
-			row['id'] = task_id * -1
 			tasks_horizontal[task_id] = row
 		else:
 			row = tasks_horizontal[task_id]
-		for tw in task_entries:
+		for tw in taskwork_records:
 			day = tw['date'].strftime('%a').lower()
 			row[day] = tw['hours'] or 0
+			row['_sourcedata'].append(tw)
 			task = tw.hours
-	rows.update(tasks_horizontal)
-	rows = rows.values()
+	result.update(tasks_horizontal)
+	result = result.values()
+
+	# -------------------------------------------------------------------------
 
 	if hide_empty:
-		rows2 = []
-		for row in rows:
+		result2 = []
+		for row in result:
 			days = [row[d] for d in ('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun')]
 			if any(days):
-				rows2.append(row)
-		rows = rows2
+				result2.append(row)
+		result = result2
 
-	return rows
+	return result
 
 if __name__=='__main__':
 	shitBallzsBanana({'id': 15, 'fm': 375}, 19)

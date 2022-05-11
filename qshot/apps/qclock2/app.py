@@ -244,13 +244,18 @@ class QClockApp(_app_baseclass):
 		"""Same as ``App.connect()``. Provided for backwards compatibility"""
 		self.connect(widget)
 
-	def something_happened(self, what_did, **kwargs):
+	def something_happened(self, what_did, *args, **kwargs):
 		"""
 		Lazy ass hack to pass signals all the way up to app, without having to
 		chain a million QSignals. Haven't decided yet how to do this properly,
 		or if something like this ought to be supported in any case.
 		"""
 		self._log.debug(what_did)
+		if args:
+			assert len(args)==1
+			assert isinstance(args[0], dict)
+			assert not kwargs
+			kwargs = args[0]
 		if what_did=='week_changed':
 			if kwargs['week'] != self.week:
 				self.set_context(week=kwargs['week'], force=True)
@@ -259,8 +264,15 @@ class QClockApp(_app_baseclass):
 			self.set_context(force=True)
 		elif what_did=='retired_work':
 			self.set_context(force=True)
+		elif what_did=='edit_weekview':
+			self.weekview_edited(**kwargs)
 		else:
 			raise Exception('Unknown operation: %s' % what_did)
+
+	def weekview_edited(self, **data):
+		from . import scratch
+		reload(scratch)
+		scratch.weekview_edited(self, **data)
 
 	def set_taskwork_value(self, ids, column, value, return_type):
 		self.api.set_column_value('TaskWork', ids, column, value, return_type)
@@ -551,7 +563,7 @@ def _argparser():
 
 
 def window_factory(parent=None, filters=None, splashscreen=True,
-				   attach_errorlogger=True):#'dev' not in __file__):
+				   attach_errorlogger='dev' not in __file__):
 	if not parent:
 		qapp = QtGui.QApplication([])
 	if splashscreen is True:
