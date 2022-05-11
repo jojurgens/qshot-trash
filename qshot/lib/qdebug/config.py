@@ -8,7 +8,8 @@ ROLLBAR_TOKENS = {
 	'qdebug': '931f5c38905d40ccb58ed5c1196492bb',
 	'mayatest': '2ca4576fe031454188ed898a0b34641c',
 	'test': '45193e65873447efb55c26fe7bd3ce8f',
-	'deadline': 'b3edf02f067f44d09fdeeae20040d9b5'
+	'deadline': 'b3edf02f067f44d09fdeeae20040d9b5',
+	'qclock': '2022ac7ea2f34071a723a18bd1839c62'
 }
 RAISE_CAUGHT_EXCEPTIONS  = False
 REPORT_CAUGHT_EXCEPTIONS = False

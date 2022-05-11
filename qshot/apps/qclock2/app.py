@@ -81,14 +81,18 @@ class QClockApp(_app_baseclass):
 		if not config.STANDALONE_APP:
 			super(QClockApp, self).__init__()
 		self._id = (self._name, self._version)
+		self._version_str = '%s %s-beta%s' % (self._name, self._version,
+											  self._minor_version)
 
 		if attach_errorlogger:
 			# Setup logging to RollBar
 			from qshot.lib.qdebug import Reporter
-			self.reporter = Reporter()
+			self.reporter = Reporter(project = 'qclock',
+									 environment = '%s-b%s' % (self._version, self._minor_version))
 			self.reporter.attach_rollbar(raise_exceptions=True)
-			self.reporter.report_message('Started QClock %s-beta%s'
-										 % (self._version, self._minor_version))
+			self.reporter.report_message('Started app', extra_data={'file': __file__})
+		else:
+			self.reporter = None
 
 		self._children = []
 
@@ -119,6 +123,7 @@ class QClockApp(_app_baseclass):
 		self.global_config = _AppConfigHack(app_id=self._id,
 											preferences2018 = None,
 											savedQsettings = {'qgrid': {}})
+		self.report_message('Started')
 
 	def set_context(self, date=None, user=None, week=None, force=False,
 					tasks=None, activities=None, qclock_entries=None,
@@ -258,23 +263,23 @@ class QClockApp(_app_baseclass):
 
 	def sync_tasks(self, success_callback=None, warning_callback=None, error_callback=None):
 		self._log.info('')
+		tm = time.time()
 		try:
-			result = self.api.sync_tasks(self.context)
+			syncer = self.api.sync_tasks(self.context)
+			data = syncer.report(return_data=True)
+			self.report_message('sync_tasks', {'time': time.time()-tm, 'data': data})
+			print(syncer.report())
 		except Exception as err:
 			if error_callback:
 				error_callback(err)
 			raise type(err), err, sys.exc_info()[2]
 
-		if any([x.errors for x in result.syncers]):
+		if any([x.errors for x in syncer.syncers]):
 			if warning_callback:
-				warning_callback(unicode(result.report()))
+				warning_callback(unicode(syncer.report()))
 		elif success_callback:
-			success_callback(unicode(result.report()))
-
-		self.report_message('Synched task hours', 'info',
-									 payload_data={'qclock-user': self.user['shortname'],
-												   'user': qshot.startup.LoggedInUser.shortname})
-		return result
+			success_callback(unicode(syncer.report()))
+		return syncer
 
 	def create_work_entry(self, entity, step,
 						  success_callback=None, warn_callback=None, error_callback=None):
@@ -321,16 +326,27 @@ class QClockApp(_app_baseclass):
 			print(message_text)
 		return new_entries
 
-	def report_message(self, msg, level='info', payload_data=None):
+	def report_message(self, msg, extra_data=None, payload_data=None, level='info', prefix=''):
 		payload_data = payload_data or {}
 		payload_data.update({
+			'qclock-version': self._version_str,
 			'qclock-user': self.user['shortname'],
-			'user': qshot.startup.LoggedInUser.shortname,
-			'date': self.date.strptime('%Y-%m-%d'),
-			'context': str(self.context)
+			'qclock-date': self.date.strftime('%Y-%m-%d'),
+			'user': qshot.startup.LoggedInUser.shortname
 		})
-		self.reporter.report_message(msg, level, payload_data=payload_data)
+		if prefix:
+			msg = prefix + msg
 
+		args = {
+			'message': msg, 'level': level,
+			'extra_data': extra_data,
+			'payload_data': payload_data
+		}
+		if self.reporter:
+			self.reporter.report_message(**args)
+		else:
+			import qshot.lib.qdebug as qdebug
+			qdebug.report_message(**args)
 
 class Api(_api_baseclass):
 	_log = loggers.getLogger(__name__+'.Api')
@@ -350,13 +366,21 @@ class Api(_api_baseclass):
 			args = locals().copy(); del args['self'], args['return_type']
 			from qshot.api import db
 			result = db.set_column_value(**args)
-			#self.app.gui.data_changed(what='set_column_value', **args)
+
+			ids = map(str, ids)
+			self.app.report_message('set_column_value',
+									{'column': column, 'value': value,
+									 'ids': ','.join(ids)})
+
 			return result
 
 	def create_taskwork_entry(self, **kwargs):
 		from qshot.api.taskwork import find_or_create
 		work, new = find_or_create(return_type='entdict',
 								   debug={'return_new': True}, **kwargs)
+		self.app.report_message('create_taskwork_entry',
+								{'record': qshot._entity_hash(work),
+								 'new': new, 'args': kwargs})
 		return work, new
 
 	def copy_previous_tasks(self, user, date):
@@ -366,9 +390,10 @@ class Api(_api_baseclass):
 
 	def sync_tasks(self, context):
 		self._log.debug(str(context))
+
 		from qshot.apps.qclock import sync_hours
 		syncer = sync_hours.ShitShakerSync(context.user['id'], context.date) # Evil code warning!
-		syncer.syn2c()
+		syncer.sync()
 		return syncer
 
 	def get_task_hours(self, user, date):
@@ -445,6 +470,11 @@ class Api(_api_baseclass):
 		update_fm_activities.shitball(entities, column, value)
 		self.app.set_context(force=True) # jada jada
 
+		ids = map(str, [x['id'] for x in entities])
+		self.app.report_message('update_fm_activities',
+								{'column': column, 'value': value,
+								 'ids': ','.join(ids)})
+
 	# Qshot stuff..............................................................
 	def get_task_steps(self, entity_type, project, asset_type):
 		self._log.debug('%s %s %s' % (entity_type, project['code'], asset_type))
@@ -514,7 +544,8 @@ def _argparser():
 	return parser
 
 
-def window_factory(parent=None, filters=None, splashscreen=True):
+def window_factory(parent=None, filters=None, splashscreen=True,
+				   attach_errorlogger=True):#'dev' not in __file__):
 	if not parent:
 		qapp = QtGui.QApplication([])
 	if splashscreen is True:
@@ -528,7 +559,7 @@ def window_factory(parent=None, filters=None, splashscreen=True):
 	args = _argparser().parse_args().__dict__ # experimental
 	# -user raymond.kreppene -date 2022-04-23 -log_print -loglevel DEBUG -log_broadcast -logwindow
 
-	app = QClockApp(**args)
+	app = QClockApp(attach_errorlogger=attach_errorlogger, **args)
 	style.applyQshotStyle()
 
 	window = win.QClockWindow2(None, app)

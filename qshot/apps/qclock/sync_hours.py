@@ -94,7 +94,7 @@ class ShitShakerSync(object):
 	def validate(self):
 		self
 
-	def report(self, detailed=False):
+	def report(self, detailed=False, return_data=False):
 		"""Print a pretty text table showing a preview of what will be synced"""
 		from qshot.lib.prettytable import PrettyTable
 		if detailed:
@@ -107,7 +107,7 @@ class ShitShakerSync(object):
 		for k in headers:
 			table.align[k] = 'l'
 		table.align['hours'] = 'r'
-
+		data = []
 		for ho in self.syncers:
 			fm = ho.fm
 			isinstance(ho, SyncRow)
@@ -137,6 +137,9 @@ class ShitShakerSync(object):
 
 			rowvalues = [rowdict[k] for k in headers]
 			table.add_row(rowvalues)
+			data.append(rowdict)
+		if return_data:
+			return data
 		return table
 
 	def dirty(self):
