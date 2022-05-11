@@ -101,6 +101,7 @@ class QClockApp(_app_baseclass):
 		else:
 			self.date =  dt.date.today()
 		self.week = week or self.date.isocalendar()[1]
+		self.hide_empty = None
 
 		if user:
 			self.user = qshot.api.resolve_user(user).extract()
@@ -164,7 +165,8 @@ class QClockApp(_app_baseclass):
 			if qclock_entries:
 				args['qclock_entries'] = qclock_entries
 			elif refresh_data:
-				args['qclock_entries'] = self.api.get_qclock_entries(self.user, self.week)
+				args['qclock_entries'] = \
+					self.api.get_qclock_entries(self.user, self.week, self.hide_empty)
 			else:
 				args['qclock_entries'] = self.context.qclock_entries
 		else:
@@ -252,6 +254,9 @@ class QClockApp(_app_baseclass):
 		if what_did=='week_changed':
 			if kwargs['week'] != self.week:
 				self.set_context(week=kwargs['week'], force=True)
+		elif what_did=='hide_empty_changed':
+			self.hide_empty = kwargs['hide_empty']
+			self.set_context(force=True)
 		elif what_did=='retired_work':
 			self.set_context(force=True)
 		else:
@@ -414,14 +419,15 @@ class Api(_api_baseclass):
 		return result._raw or []
 
 	# Qore Activities .........................................................
-	def get_qclock_entries(self, user, week):
+	def get_qclock_entries(self, user, week, hide_empty=False):
 		self._log.debug('%s %i' % (user['shortname'], week))
 		"""
 		Fetch data formatted the way it will be in Qclock 2. This is currently
 		used for the week view.
 		"""
 		from . import merge_data
-		data = merge_data.shitBallzsBanana(user=user, week=week) # Evil code warning!
+		reload(merge_data)
+		data = merge_data.shitBallzsBanana(user=user, week=week, hide_empty=hide_empty) # Evil code warning!
 		return data
 
 	def _activity_hours_filters(self, user, date):

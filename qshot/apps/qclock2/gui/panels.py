@@ -179,7 +179,13 @@ class Grid(gr.PageGrid):
 	SHITBALL_PARTY = QtCore.Signal(dict)
 
 	def __init__(self, *args, **kwargs):
+		if kwargs['page_type']=='QClock':
+			kwargs['defaultGrouping'] = 'data_type'
+			kwargs['overrideSavedGrouping'] = True
 		super(Grid, self).__init__(*args, **kwargs)
+		# Stupid shit dont work
+		if kwargs['page_type']=='QClock':
+			self.setGroupingNEW('data_type')
 
 	def _onDataChanged(self, data):
 		"""

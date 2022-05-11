@@ -10,6 +10,10 @@ class Page(entity_page.EntityPage):
 	_log = loggers.getLogger(__name__+'.Page')
 
 	_config_overrides = {
+	    'gridConfig2017': {
+	        'defaultGrouping': 'data_type',
+			'overrideSavedGrouping': True
+	    },
 	    'pageConfig2017': {
 	        'has_sidebar': True,
 	        'sidebar_width': 300,

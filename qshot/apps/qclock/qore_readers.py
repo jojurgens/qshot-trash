@@ -260,7 +260,11 @@ def normalize_hours_NEW(filters=None, qshot_activities=False,
 					'fm_employee_id':	 row['sheet_employee_id'],
 					'fm_project_name':   row['project_name'],
 					'fm_username':	     row['employee']['nickname'],
-					'user_id':           row['qshot_user'].get('id')
+					'user_id':           row['qshot_user'].get('id'),
+
+				    'qs_asset_type':     row['activity']['qs_asset_type'],
+				    'qs_entity_type':    row['activity']['qs_entity_type'],
+				    'qs_step':           row['activity']['qs_entity_type']
 				}
 				data['key'] = (int(row['id']), d)
 				row_entries.append(data)
@@ -338,8 +342,12 @@ def normalize_hours_NEW(filters=None, qshot_activities=False,
 					'fm_username':       row['employee']['nickname'],
 					'user_id':           row['qshot_user'].get('id'),
 
-				    # Thisng we don't want, but move slow and stop breaking things!
+				    # Things we don't want, but move slow and stop breaking things!
 					'fm_activity_ended': row['activity']['ended_task'] in (1, True),
+
+				    'qs_asset_type':     row['activity']['qs_asset_type'],
+				    'qs_entity_type':    row['activity']['qs_entity_type'],
+				    'qs_step':           row['activity']['qs_entity_type']
 				}
 				data['key'] = (int(row['id']), day)
 				row_ids.append(row['id'])
