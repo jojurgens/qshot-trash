@@ -73,7 +73,7 @@ class _AppConfigHack(qshot.sdict):
 class QClockApp(_app_baseclass):
 	_name = 'QClock'
 	_version = 1.2
-	_minor_version = '3'
+	_minor_version = '4'
 	_log = loggers.getLogger(__name__ + '.QClockApp')
 
 	def __init__(self, user=None, date=None, week=None,
