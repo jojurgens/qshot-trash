@@ -1,20 +1,15 @@
 from __future__ import absolute_import
-import os, sys, imp, datetime
+import os, sys, datetime
 
 if __name__ == '__main__':
 	_here = os.path.dirname(__file__)
-	if _here == '':
-		_here = os.getcwd()
-	_x = os.path.dirname(_here)
-	while os.path.basename(_x) != 'qshot':
-		_x = os.path.dirname(_x)
-	imp.load_module('startup', *imp.find_module('startup', [_x])).startup()
-
+	if _here == '': _here = os.getcwd()
+	import imp as _imp; _x = os.path.dirname(_here)
+	while os.path.basename(_x) != 'qshot': _x = os.path.dirname(_x)
+	_imp.load_module('startup', *_imp.find_module('startup', [_x])).startup()
 	try:
 		import _init_qt
-		from qshot.apps.qclock2 import config
-		_splashscreen = 'qclock_beta.jpg' if config.SHOW_BETA_DESIGN else 'schedule.jpg'
-		_qapp, _splashscreen = _init_qt.show_qshot_splashscreen(_splashscreen)
+		_qapp, _splashscreen = _init_qt.show_qshot_splashscreen('schedule.jpg')
 	except:
 		_splashscreen = None
 
@@ -45,6 +40,6 @@ else:
 if __name__ == '__main__':
 	from qshot import __version__
 	print('qshot %s' % __version__)
-	from qclock2.app import window_factory
-	window_factory(splashscreen=_splashscreen)
+	from qclock import qclock_gui
+	qclock_gui.show(splashscreen=_splashscreen)
 	sys.stdout.close()

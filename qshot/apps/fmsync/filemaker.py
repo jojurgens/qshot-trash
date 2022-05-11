@@ -1,8 +1,12 @@
 # -*- coding: utf-8 -*-
 from __future__ import print_function
-import time
+import sys, time
 import datetime as dt
-import pymysql
+try:
+	import pymysql
+except ImportError:
+	sys.path.append(r'S:\pipeline\qscripts\vendor\python') # fuckit
+	import pymysql
 from qshot.apps.qclock.sync_hours_helpers\
      import _log1, _log2, _log3, _log_error, _log_warn, _log_sql_message
 

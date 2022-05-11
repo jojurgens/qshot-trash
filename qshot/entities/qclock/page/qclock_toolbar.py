@@ -30,7 +30,7 @@ class WeekCombo(QtGui.QComboBox):
 	def __init__(self, parent):
 		super(WeekCombo, self).__init__(parent)
 		app = qshot.get_app(self)
-		app.connect(self)
+		app.register_widget('WeekCombo', self)
 		for i in range(1, 53):
 			dates = h.days_in_week(2022, i) # jaaa jeg veeeeet
 			text = '%i (%s)' % (i, dates[0].strftime('%b %d'))

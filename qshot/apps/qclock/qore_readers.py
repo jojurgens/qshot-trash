@@ -181,6 +181,9 @@ def normalize_hours_NEW(filters=None, qshot_activities=False,
 	per-day entries.
 
 	``filters`` should be a Qshot filter list or condition dict.
+
+	This code is an evil pile of poo, but we will stop using Qore, so I just
+	don't wanna spend more time on it than absolutely necessary
 	"""
 	# This is probably possible to do much more efficently in Pandas.
 	# but trying to remember the syntax gives me nose bleeds
@@ -266,7 +269,9 @@ def normalize_hours_NEW(filters=None, qshot_activities=False,
 	if add_missing_days:
 		##	print(u'{month}-{day}: {fm_username} - {fm_project_name}/{fm_activity_label}'
 		##	      u' -- {hours}h   {comment}'.format(**row))
-		# Cheap shithack to show ALL activities in QClock gui - not just those for current day
+		# Cheap shithack to show ALL activities in QClock gui - not just those
+		# for current day
+
 		# This part desperately needs a gigarefactor
 			#  {'conditions': [['sheet_day_26', 'is_not', (None, 0)],
 			#                  ['sheet_day_26_text', 'is_not',  (None, '')]]

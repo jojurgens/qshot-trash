@@ -230,6 +230,7 @@ def fetch(entitylist, inject=True):
 
 	tm = time.time()
 	pk = enttype.lower()+'_id'
+
 	coldata = _fnd('CustomColumn',
 				   columns=['code', 'value', 'date_value', 'id', pk],
 				   fancyfilters=[[pk, 'is', [x['id'] for x in entitylist]]],
@@ -261,6 +262,7 @@ def fetch(entitylist, inject=True):
 		cols_per_shot[parent_id][colname] = col
 
 		# Add the corresponding CustomColumn schema to each column entry
+		# FixMe: This may fail if column entries belong to a deprecated schema of type AssetList (kardemommeby/shoe_size)
 		col['schema'] = ColumnSchemaCache._schemas_by_code.get(colname)
 		if not col['schema']:
 			errors.append(colname)
