@@ -1,10 +1,11 @@
 from datetime import date
 import qshot
 from qshot.qt import QtGui
-import qshot.qgrid.columns as qgrid_columns
-import qshot.qgrid.delegates as qgrid_delegates
+from qshot import qgrid
+import qshot.gui.columns.icon_columns as icon_columns
 
-class ColumnConfig(qgrid_columns.ColumnConfig):
+
+class ColumnConfig(qgrid.columns.ColumnConfig):
 	def __init__(self, project, gridConfig):
 		dayColumn = {
 		    'dataSetter': self.daySetter,
@@ -13,10 +14,12 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			'singleClick': True
 		}
 		self._columns_config = [
-		    ('shittyRowHeightHack',' ',                 'filmstrip', False, {'width':50}),
+		    #('shittyRowHeightHack',' ',                 'filmstrip', False, {'hidden': False, 'width':50}),
+			#('icon',               '',                     'icon',  False,  {}),
+		    IconColum(),
 			('id',                 '',                     'id',    False,  {'hidden': True}),
-			('fm',                 '',                     'int',   False,  {'hidden': True}),
-			('title',              'Project/Activity',     'float', True,   {'html': True, 'dataSetter': self.titleDataSetter, 'wordwrap': True}),
+			('data_type',          ' ',                    'str',   False,  {'hidden': True}),
+			('title',              'Project/Activity',     'str',   True,   {'html': True, 'dataSetter': self.titleDataSetter, 'wordwrap': True}),
 			('mon',                'Mon',                  'float', True,   dayColumn),
 			('tue',                'Tue',                  'float', True,   dayColumn),
 			('wed',                'Wed',                  'float', True,   dayColumn),
@@ -26,18 +29,10 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			('sun',                'Sun',                  'float', True,   dayColumn),
 			('empty_spacer_hack',  ' ',                    'float', True,   {'dataSetter': self._emptySpacerHack}),
 
-			('fm_activity_ended' , 'fm_actv\nended',       'bool',  False,  {}),
-			('hrs_activity_label', 'hrs\nac label',        'str',   False,  {'wordwrap': True, 'html': True}),
-			('hrs_activity_name' , 'hrs\nac name',         'str',   False,  {'wordwrap': True, 'html': True}),
-			('fm_activity_id'    , 'fm\nac id',            'int',   False,  {}),
-			('fm_activity_label' , 'fm\nac label',         'str',   False,  {'wordwrap': True, 'html': True}),
-			('fm_activity_name'  , 'fm\nac name',          'str',   False,  {'wordwrap': True, 'html': True}),
-			('fm_activity_number', 'fm\nac number',        'int',   False,  {}),
-			('fm_category_label' , 'fm_category\nlabel;',  'str',   False,  {'wordwrap': True, 'html': True}),
-			('fm_employee_id'    , 'fm empl\nid',          'int',   False,  {}),
-			('fm_project_id'     , 'fm prj\nid',           'int',   False,  {}),
-			('fm_project_name'   , 'fm prj\nname',         'str',   False,  {'wordwrap': True, 'html': True}),
-			('fm_username'       , 'fm user\nname',        'str',   False,  {'wordwrap': True, 'html': True}),
+			('activity_label'    , 'activity\nlabel',       'str',  False,  {}),
+			('activity_name'     , 'activity\nname',        'str',   False,  {'wordwrap': True, 'html': True}),
+			('activity_number'   , 'activity\nnumber',         'str',   False,  {'wordwrap': True, 'html': True}),
+			('activity_type'     , 'activity\ntype',            'int',   False,  {}),
 			('hours'             , '',                     'float', False,  {}),
 
 
@@ -49,15 +44,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 
 			('sheet_activity_id',  '',                     'int',   False,  {'hidden': True}),
 			('sheet_employee_id',  '',                     'int',   False,  {'hidden': True}),
-
-			('activity_name',      'Activity',             'str',   False,  {}),
-			('activity_label',     'Category',             'str',   False,  {}),
-
-			('approve_hr',         '',                     'float', True,   {'hidden': True}),
-			('days_locked',        '',                     'str',   True,   {'hidden': True}),
-			('billable',           '',                     'bool',  True,   {'hidden': True}),
-			('data_type',           '',                    'str',   True,   {'hidden': True}),
-
 		]
 
 		self._columns_config.extend([
@@ -65,8 +51,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			('  ', '', 'str', True, {})
 		])
 		for col in self._columns_config:
-			if col[0] not in ('shittyRowHeightHack', 'title',
-							'mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'):
+			if (isinstance(col, tuple)
+			    and col[0] not in ('shittyRowHeightHack', 'title',
+			                       'mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun')):
 				col[-1]['hidden'] = True
 
 		self.args = {
@@ -120,52 +107,44 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 
 
 	def titleDataSetter(self, x, xx, colConfigX, rowDataX):
-		#html = (u'<b><font color=lightblue>{fm_project_name}</font></b><br>'
-		#		u'<font color=lightgrey>{hrs_activity_label}</font><br>'
-		#		'<font color=grey>{fetchedstr}</font><br>'
-		html = (u'<b><font color=lightblue>{hrs_activity_label}</font></b><br>'
-				u'<font color=lightgrey>{fm_project_name}</font><br>'
-				'<font color=grey>{fetchedstr}</font><br>'
-				.format(fetchedstr=rowDataX['fetched'].strftime('%H:%M:%S'), **rowDataX))
-		return {'value': html, 'display': html, 'group': rowDataX['fm_project_name']}
+		projectname = rowDataX['qshot_project'].get('name') or rowDataX['fmproject'].get('name')
+		html = (u'<b><font color=lightblue>{activity_label}</font></b><br>'
+				u'<font color=lightgrey>{projectname}</font><br>'
+				.format(projectname=projectname, **rowDataX))
+		return {
+		    'value': rowDataX['activity_label'],
+		    'display': html,
+		    'group': projectname
+		}
 
 from qshot.qt import QtGui, QtCore, Qt
 
 
-class DayDelegate(qgrid_delegates.BaseDelegate):
+class DayDelegate(qgrid.delegates.BaseDelegate):
 
 	def __init__(self, *args, **kwargs):
 		super(DayDelegate, self).__init__(*args, **kwargs)
 
 		self._colors = {
-		    #'darkGrey': QtGui.QColor('darkgrey'),
+		    'darkGrey': QtGui.QColor('darkgrey'),
 		    'black': QtGui.QColor('black'),
 		    'green': QtGui.QColor('pink'),
 		    'orange':   QtGui.QColor('orange'),
-		    #'black':    QtGui.QColor(1,1,1),
+		    'black':    QtGui.QColor(1,1,1),
 		    'darkgreen':   QtGui.QColor(40, 100, 40),
-		    #'orange':   QtGui.QColor('orange'),
+		    'orange':   QtGui.QColor('orange'),
 		    'grey200':  QtGui.QColor(200,200,200),
 		    'darkGrey': QtGui.QColor('darkgrey')
 		}
 
-	def getColors2019(self, painter, option, index, columnConfig,
-                     itemX=None, colConfigX=None, rowDataX=None, cellDataX=None):
-		fontColor, bgColor = qgrid_delegates.BaseDelegate.getColors2019(self, painter, option, index, columnConfig,
-	                                                                    itemX, colConfigX, rowDataX, cellDataX)
-		#day = colConfigX.code.split(' ')[-1]
-		#today = date.today()
-		if columnConfig.code=='wed':# == str(today.day) and rowDataX['sheet_month']==today.month:
-			#fontColor = self._colors['pink']
-			bgColor = self._colors['darkgreen']
-		return fontColor, bgColor
-		#if rowDataX['ended_task']==1:
-		#	fontColor = self._colors['darkGrey']
-		#elif str(rowDataX['qs_entity_type']).lower()=='asset':
-		#	fontColor = self._colors['yellow']
-		#elif str(rowDataX['qs_entity_type']).lower()=='sequence':
-		#	fontColor = self._colors['lightblue']
-		#return fontColor, bgColor
+	# highlight current day
+	##def getColors2019(self, painter, option, index, columnConfig,
+    ##                 itemX=None, colConfigX=None, rowDataX=None, cellDataX=None):
+	##	fontColor, bgColor = qgrid.delegates.BaseDelegate.getColors2019(self, painter, option, index, columnConfig,
+	##                                                                    itemX, colConfigX, rowDataX, cellDataX)
+	##	if columnConfig.code=='wed':
+	##		bgColor = self._colors['darkgreen']
+	##	return fontColor, bgColor
 
 	def paintText2019(self, painter, option, index, colConfigX, rowDataX, cellDataX,
 				  fontColor, marginLeft=0, marginRight=0,
@@ -174,3 +153,40 @@ class DayDelegate(qgrid_delegates.BaseDelegate):
 			painter, option, index, colConfigX, rowDataX, cellDataX,
 			fontColor, marginLeft=2, marginRight=3,
 			horizontalAlign=Qt.AlignRight, verticalAlign=Qt.AlignVCenter)
+
+	def sizeHint(self, option, index):
+		if index.internalPointer().isGroupingRow: # This must be at beginning of all sizeHint methods
+			return QtCore.QSize(1, self._groupRow_height)
+		return QtCore.QSize(1, 40) # self.delegateConfig['delegateRowHeight']
+
+
+class IconColum(qgrid.columns.Column):
+	_projectIcons = {}
+	_projectIcons_notScaled = {}
+	_iconScale = 16
+	_iconScaleBig = 20
+
+	def __init__(self, *args, **kwargs):
+		self._defaults = {
+			'datatype': '  str',
+			'name':        'projectname',
+			'nicename':    '',
+			'copyable':    True,
+		    'width': 30,
+			'cellDelegateClass': icon_columns.IconTextDelegate_scaleIcon
+		}
+		super(IconColum, self).__init__(*args, **kwargs)
+
+	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
+		icon = rowDataX['icon']
+		if icon:
+			pixmap = icon.QPixmap.scaled(self._iconScaleBig, self._iconScaleBig,
+			                             Qt.IgnoreAspectRatio,Qt.SmoothTransformation)
+		else:
+			pixmap = None
+
+		entry = {'value':   '',
+		         'display':  '',
+				 'pixmap':  pixmap,
+				 'hello':   '12eed'}
+		return entry

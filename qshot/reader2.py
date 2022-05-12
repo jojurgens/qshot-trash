@@ -119,9 +119,9 @@ if 1:
 			return shithack
 
 		elif entity_type==qshot.constants.QCLOCK_DATA:
-			import qshot.apps.qclock2.merge_data as rd
+			import qshot.apps.qclock2.readers as rd
 			reload(rd)
-			return rd.shitBallzsBanana(375, 18)
+			return rd.merge_qshot_qore_hours(375, 18)
 
 		# OTHERS
 		else:

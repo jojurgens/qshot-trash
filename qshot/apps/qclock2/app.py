@@ -437,9 +437,10 @@ class Api(_api_baseclass):
 		Fetch data formatted the way it will be in Qclock 2. This is currently
 		used for the week view.
 		"""
-		from . import merge_data
-		reload(merge_data)
-		data = merge_data.shitBallzsBanana(user=user, week=week, hide_empty=hide_empty) # Evil code warning!
+		from . import readers
+		reload(readers)
+		data = readers.merge_qshot_qore_hours(user=user, week=week,
+											  hide_empty=hide_empty)
 		return data
 
 	def _activity_hours_filters(self, user, date):
