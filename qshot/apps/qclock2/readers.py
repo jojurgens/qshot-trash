@@ -109,6 +109,7 @@ def get_fm_week(user_fm, week, hide_empty=False):
 	dates = [week_start + dt.timedelta(days=d) for d in range(7)]
 	days = [d.day for d in dates]
 	day_names = ('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun')
+	#days_dates = dict(zip(day_names, dates))
 
 	if dates[0].month == dates[6].month:
 		month = dates[0].month
@@ -132,6 +133,7 @@ def get_fm_week(user_fm, week, hide_empty=False):
 		entry = {k: v for k, v in fmhr.items() if not k.startswith('sheet_day')
 				 and k not in ('imported_hours', 'payment_type', 'project_id',
 							   'project_name', 'sheet_flag') }
+		entry['dates'] = dict(zip(day_names, dates))
 		entry['days'] = []
 		for i in range(7):
 			entry['days'].append({
@@ -172,6 +174,9 @@ def get_qs_week(user_id, week, hide_empty=False):
 	#default_row = {k:None for k in qore_rows[0]}
 	week_start = h.days_in_week(2022, week)[0]
 	dates = [week_start + dt.timedelta(days=d) for d in range(7)]
+	#day_names = ('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun')
+	#days_dates = dict(zip(('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'), dates))
+
 
 	taskworks = m.TaskWork.query(joined_load = ['task'])\
 	                      .filter(m.TaskWork.user_id==user_id,
@@ -191,6 +196,7 @@ def get_qs_week(user_id, week, hide_empty=False):
 			row = default_row.copy()
 			row['days'] = []
 			row.update({
+			    'dates':          dict(zip(('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'), dates)),
 				'data_type':      'Qshot Task',
 				"days":           [],
 				"fmproject":      {},

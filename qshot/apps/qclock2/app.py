@@ -211,15 +211,16 @@ class QClockApp(_app_baseclass):
 		"""
 		Each time context changes, we iter through all child objects that have
 		registered themselves with the app by calling app.connect().
-		Any object that has a method named either ``contextChanged`` or ``context_changed`` are called with the context.
-		It is then up to the
+		Any object that has a method named either ``contextChanged`` or
+		``context_changed`` are called with the context. It is then up to each
+		individual widget to update itself with the relevant data
 		"""
 		self._log.info('Push context `%s`' % self.context)
 		for child in self._children:
 			func = getattr(child, 'contextChanged', getattr(child, 'context_changed', None))
 			if func:
 				blocked = None
-				if hasattr(child, 'blockSignasls'):
+				if hasattr(child, 'blockSignals'):
 					# For Qt widgets, we need to avoid infinite signal loops
 					# by blocking signals on it before calling ``contextChanged``.
 					# In cases where we do want the child's signals to be emitted,
@@ -246,7 +247,7 @@ class QClockApp(_app_baseclass):
 
 	def something_happened(self, what_did, *args, **kwargs):
 		"""
-		Lazy ass hack to pass signals all the way up to app, without having to
+		Lazy ass hack to pass a signal from an widget deep all the way up to app, without having to
 		chain a million QSignals. Haven't decided yet how to do this properly,
 		or if something like this ought to be supported in any case.
 		"""
@@ -479,7 +480,7 @@ class Api(_api_baseclass):
 		if not filters:
 			filters = self._activity_hours_filters(user, date)
 		from qshot.apps.qclock.qshot_readers import get_fmhours_normalized
-		shithack = get_fmhours_normalized(filters, query_name='App.api.get_activitity_hours') # Evil code warning!
+		shithack = get_fmhours_normalized(filters, query_name='App.api.get_activitity_hours')
 		return shithack
 
 	def update_fm_activities(self, entities, column, value):
@@ -526,14 +527,17 @@ class Context(object):
 		self.__class__._count += 1
 
 	def __str__(self):
-		text = '%s - %s - %i tasks, %i activities' % (self.user['shortname'],
-														 self.date.strftime('%A, %b %d'),
-														 len(self.tasks),
-														 len(self.activities))
+		text = u'%s - %s - %i tasks, %i activities' % (self.user['shortname'],
+													   self.date.strftime('%A, %b %d'),
+													   len(self.tasks),
+													   len(self.activities))
 		return text
 
 	def __repr__(self):
-		return '<Context %i %s at %s>' % (self._count, self.__str__(),  hex(int(id(self))))
+		try:
+			return u'<Context %i %s at %s>' % (self._count, self.__str__(),  hex(int(id(self))))
+		except UnicodeEncodeError:
+			return u'<Context %i at %s>' % (self._count, hex(int(id(self))))
 
 
 

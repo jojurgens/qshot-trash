@@ -161,32 +161,55 @@ class DayDelegate(qgrid.delegates.BaseDelegate):
 
 
 class IconColum(qgrid.columns.Column):
-	_projectIcons = {}
-	_projectIcons_notScaled = {}
-	_iconScale = 16
-	_iconScaleBig = 20
+	_pixmaps = {}
+	iconSize  = 20
 
 	def __init__(self, *args, **kwargs):
 		self._defaults = {
-			'datatype': '  str',
-			'name':        'projectname',
-			'nicename':    '',
-			'copyable':    True,
+			'nicename':    ' ',
 		    'width': 30,
-			'cellDelegateClass': icon_columns.IconTextDelegate_scaleIcon
+			'cellDelegateClass': IconDelegate, #icon_columns.IconTextDelegate_scaleIcon
 		}
 		super(IconColum, self).__init__(*args, **kwargs)
 
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
 		icon = rowDataX['icon']
 		if icon:
-			pixmap = icon.QPixmap.scaled(self._iconScaleBig, self._iconScaleBig,
-			                             Qt.IgnoreAspectRatio,Qt.SmoothTransformation)
+			if icon not in self._pixmaps:
+				pixmap = icon.QPixmap.scaled(self.iconSize , self.iconSize ,
+					                         Qt.IgnoreAspectRatio,Qt.SmoothTransformation)
+				self._pixmaps[icon] = pixmap
+			else:
+				pixmap = self._pixmaps[icon]
 		else:
 			pixmap = None
 
-		entry = {'value':   '',
-		         'display':  '',
-				 'pixmap':  pixmap,
-				 'hello':   '12eed'}
+		entry = {
+		    'value':   '',
+		    'display':  '',
+		    'pixmap':  pixmap,
+		    'hello':   '1s2qs2eed'}
 		return entry
+
+class IconDelegate(icon_columns.IconTextDelegate):
+
+	def _doPaint(self, painter, icon, value, x, y, width, height, iconPos, textPos,
+		              itemX, colConfigX, rowDataX, cellDataX, drawText=True, rect=None):
+		if width <= self.narrowColumn_iconOnly:
+			icon = cellDataX.get('pixmap_big', cellDataX.get('pixmap'))
+			if icon:
+				# Show icon in middle of volumn
+				iconPos = (x + (width - icon.rect().width()) / 2, y + 2)
+				if self.narrowColumn_textBelow:
+					textPos = (x+2, y + icon.rect().height() + 2)
+				else:
+					drawText = False
+			else:
+				textPos = iconPos
+
+		if icon:
+			painter.drawPixmap(iconPos[0], iconPos[1], icon)
+		if drawText:
+			painter.drawText(textPos[0], textPos[1], width-2, height-2,
+							 Qt.AlignLeft | Qt.AlignTop, value)
+		painter.restore()

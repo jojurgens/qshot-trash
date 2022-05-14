@@ -442,7 +442,10 @@ class RecentTasksCombo(qtw.Combo):
 
 	def contextChanged(self, context):
 		if 'dev' in __file__:
-			self.setToolTip(repr(context))
+			try:
+				self.setToolTip(repr(context))
+			except:
+				self.setToolTip('')
 		self.setup(context.recent_tasks)
 
 	def setup(self, user_id_or_data):
@@ -485,7 +488,10 @@ class UserTasksCombo(RecentTasksCombo):
 
 	def contextChanged(self, context):
 		if 'dev' in __file__:
-			self.setToolTip(repr(context))
+			try:
+				self.setToolTip(repr(context))
+			except:
+				self.setToolTip('')
 		self.setup(context.user_tasks)
 
 	def _label(self, data):
