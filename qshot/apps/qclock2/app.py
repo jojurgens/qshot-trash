@@ -273,7 +273,9 @@ class QClockApp(_app_baseclass):
 	def weekview_edited(self, **data):
 		from . import scratch
 		reload(scratch)
+		self._log.debug('Update FileMaker')
 		scratch.weekview_edited(self, **data)
+		self.set_context(force=True)
 
 	def set_taskwork_value(self, ids, column, value, return_type):
 		self.api.set_column_value('TaskWork', ids, column, value, return_type)

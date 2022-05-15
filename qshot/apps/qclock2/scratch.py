@@ -1,13 +1,29 @@
 from qshot import _entity_hash as _hash
+from . import filemaker as fm
 
-def weekview_edited(app, column, value, rows, caller=''):
+def weekview_edited(app, column, value, rows, what='hours', **swallow):
+	# only supporting single rows for now
+	row = rows[0]
+	if row['data_type']=='Qore Activity':
+		fm_id = row['id']
+		date = row['dates'][column]
+		day = date.day
 
-    # Each row either represents a single Qore row, or multiple
-    # Qshot TaskWork rows
-    # In either case, ``column is the
-    day = column.code
-    #if row
-    row = dataq
+		if what=='hours' and isinstance(value, basestring):
+			if value=='':
+				value = 0
+			elif all([x in list('01234567890,.') for x in value]):
+				value = float(value.replace(',', '.'))
+
+		statement = [u'UPDATE qa_hours SET ']
+		if column=='comment':
+			statement.append(u"sheet_day_{0}_text='{1}'".format(day, value))
+		else:
+			statement.append(u"sheet_day_{0}={1}".format(day, value))
+		statement.append(u'WHERE id=%i' % fm_id)
+
+		fm.execute_fm_query(' '.join(statement), commit=True)
+
 
 
 
