@@ -27,7 +27,7 @@ class ToolBar(qshot.entities.work.page.work_toolbar.ToolBar):
 	def hideEmptyChanged(self, state):
 		LOG.nag('hide_empty_changed')
 		app = qshot.get_app(self)
-		app.something_happened('hide_empty_changed', hide_empty=state)
+		app.message_from_child('hide_empty_changed', hide_empty=state)
 
 
 
@@ -51,4 +51,4 @@ class WeekCombo(QtGui.QComboBox):
 	def weekChanged(self, index):
 		LOG.nag('week_changed')
 		app = qshot.get_app(self)
-		app.something_happened('week_changed', week=index+1)
+		app.message_from_child('week_changed', week=index+1)
