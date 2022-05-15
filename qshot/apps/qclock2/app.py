@@ -116,7 +116,7 @@ class QClockApp(_app_baseclass):
 		self.context = None
 		self.logged_in_user = qshot.startup.LoggedInUser.user._HASH
 
-		self.api = Api(self)
+		self.api = Api(self.report_message)
 
 		# Compatibility hacks
 		self.app_id = self._id
@@ -281,13 +281,16 @@ class QClockApp(_app_baseclass):
 		self.api.set_column_value('TaskWork', ids, column, value, return_type)
 		self.set_context(force=True)
 
+	def update_fm_activities(self, entities, column, value):
+		self.api._update_fm_activities(entities, column, value)
+		self.set_context(force=True) # jada jada
+
 	def sync_tasks(self, success_callback=None, warning_callback=None, error_callback=None):
 		self._log.info('')
 		tm = time.time()
 		try:
-			syncer = self.api.sync_tasks(self.context)
+			syncer = self.api._sync_tasks(self.context)
 			data = syncer.report(return_data=True)
-			self.report_message('sync_tasks', {'time': time.time()-tm, 'data': data})
 			print(syncer.report())
 		except Exception as err:
 			if error_callback:
@@ -311,7 +314,7 @@ class QClockApp(_app_baseclass):
 		}
 
 		try:
-			work, new = self.api.create_taskwork_entry(**args)
+			work, new = self.api._create_work_entry(**args)
 		except Exception as err:
 			if error_callback:
 				# This is usually a gui callback that will display a QMessageBox
@@ -325,7 +328,9 @@ class QClockApp(_app_baseclass):
 
 	def copy_previous_tasks(self, warn_callback):
 		# Qclock 1 old style
-		new_entries, messages = self.api.copy_previous_tasks(self.user, self.date)
+		from qshot.api.taskwork import copy_previous_day
+		new_entries, messages = copy_previous_day(user, date)
+
 		if new_entries:
 			self.set_context(force=True)
 		message_text = ''
@@ -372,8 +377,11 @@ class Api(_api_baseclass):
 	_log = loggers.getLogger(__name__+'.Api')
 
 	if config.STANDALONE_APP:
-		def __init__(self, app):
-			self.app = app
+		def __init__(self, report):
+			if report:
+				self.report = report
+			else:
+				self.report = lambda *x, **xx: x
 
 		def find(self, *args, **kwargs):
 			return qshot.api._gui_find(*args, **kwargs)
@@ -388,32 +396,33 @@ class Api(_api_baseclass):
 			result = db.set_column_value(**args)
 
 			ids = map(str, ids)
-			self.app.report_message('set_column_value',
-									{'column': column, 'value': value,
-									 'ids': ','.join(ids)})
-
+			self.report('set_column_value',
+						{'column': column, 'value': value,
+						 'ids': ','.join(ids),
+						 'result': result})
 			return result
 
-	def create_taskwork_entry(self, **kwargs):
+	def _create_work_entry(self, **kwargs):
 		from qshot.api.taskwork import find_or_create
 		work, new = find_or_create(return_type='entdict',
 								   debug={'return_new': True}, **kwargs)
-		self.app.report_message('create_taskwork_entry',
-								{'record': qshot._entity_hash(work),
-								 'new': new, 'args': kwargs})
+		self.report('create_taskwork_entry',
+					{'record': qshot._entity_hash(work),
+					 'new': new, 'args': kwargs})
 		return work, new
 
-	def copy_previous_tasks(self, user, date):
+	def _copy_previous_tasks(self, user, date):
 		from qshot.api.taskwork import copy_previous_day
 		new_entries, messages = copy_previous_day(user, date)
 		return new_entries, messages
 
-	def sync_tasks(self, context):
+	def _sync_tasks(self, context):
 		self._log.debug(str(context))
 
 		from qshot.apps.qclock import sync_hours
 		syncer = sync_hours.ShitShakerSync(context.user['id'], context.date) # Evil code warning!
 		syncer.sync()
+		self.report('sync_tasks', {'time': time.time()-tm, 'data': data})
 		return syncer
 
 	def get_task_hours(self, user, date):
@@ -485,17 +494,16 @@ class Api(_api_baseclass):
 		shithack = get_fmhours_normalized(filters, query_name='App.api.get_activitity_hours')
 		return shithack
 
-	def update_fm_activities(self, entities, column, value):
+	def _update_fm_activities(self, entities, column, value):
 		self._log.debug('%s = %s' % (column, value))
 		"""Save data back to Qore"""
 		from qshot.apps.qclock import update_fm_activities
 		update_fm_activities.shitball(entities, column, value)
-		self.app.set_context(force=True) # jada jada
 
 		ids = map(str, [x['id'] for x in entities])
-		self.app.report_message('update_fm_activities',
-								{'column': column, 'value': value,
-								 'ids': ','.join(ids)})
+		self.report('update_fm_activities',
+					{'column': column, 'value': value,
+					 'ids': ','.join(ids)})
 
 	# Qshot stuff..............................................................
 	def get_task_steps(self, entity_type, project, asset_type):

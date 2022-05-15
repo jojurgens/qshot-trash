@@ -161,7 +161,7 @@ class WorkFrame(TaskWorkFrame):
 		self.showPopupMessageSignal.emit('Data saved to Qore')
 
 	def _modelDataEdited(self, data):
-		self.app.api.update_fm_activities(data['rows'], data['column'], data['value'])
+		self.app.update_fm_activities(data['rows'], data['column'], data['value'])
 
 
 class ShinyNewGui(TaskWorkFrame):
