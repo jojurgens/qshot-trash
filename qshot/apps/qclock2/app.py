@@ -73,7 +73,7 @@ class _AppConfigHack(qshot.sdict):
 class QClockApp(_app_baseclass):
 	_name = 'QClock'
 	_version = 1.2
-	_minor_version = '4'
+	_minor_version = '5'
 	_log = loggers.getLogger(__name__ + '.QClockApp')
 
 	def __init__(self, user=None, date=None, week=None,
@@ -101,6 +101,7 @@ class QClockApp(_app_baseclass):
 		else:
 			self.date =  dt.date.today()
 		self.week = week or self.date.isocalendar()[1]
+		self.hide_empty = None
 
 		if user:
 			self.user = qshot.api.resolve_user(user).extract()
@@ -115,7 +116,7 @@ class QClockApp(_app_baseclass):
 		self.context = None
 		self.logged_in_user = qshot.startup.LoggedInUser.user._HASH
 
-		self.api = Api(self)
+		self.api = Api(self.report_message)
 
 		# Compatibility hacks
 		self.app_id = self._id
@@ -127,9 +128,11 @@ class QClockApp(_app_baseclass):
 
 	def set_context(self, date=None, user=None, week=None, force=False,
 					tasks=None, activities=None, qclock_entries=None,
-					recent_tasks=None, user_tasks=None):
+					recent_tasks=None, user_tasks=None, secret=''):
 		tm = time.time()
-		#current_date, current_user = self.date, self.user
+		if not secret:
+			raise Exception('missing secret')
+
 		if week:
 			if date:
 				raise qshot.exc.ArgumentError('Cannot pass both week and date')
@@ -143,81 +146,124 @@ class QClockApp(_app_baseclass):
 
 		self.user = user or self.user
 
-		args = {
+		data = {
 		    'date': self.date,
 		    'user': self.user,
 		    'week': self.week,
-			#'qclock_entries': qclock_entries or self.get_qclock_entries(),
-		    #'activities': activities or self.api.get_activitity_hours(self.user, self.),
-		    #'tasks': tasks or self.get_task_hours()
+			'qclock_entries': qclock_entries,
+		    'activities': activities,
+		    'tasks': tasks,
+			#'recent_tasks': recent_tasks,
+			#'user_tasks': user_tasks
 		    }
 
 		# Fetch data from QCore and/or Qshot database if the relevant context
 		# values have changed. These are expensive operations, so we can't do
 		# it on every context change
-		if force:
-			force
-		refresh_data = force or (not self.context
-								 or self.context.date != self.date
-								 or self.context.user != self.user)
-		if config.SHOW_NEW_QCLOCK_PAGE:
-			if qclock_entries:
-				args['qclock_entries'] = qclock_entries
-			elif refresh_data:
-				args['qclock_entries'] = self.api.get_qclock_entries(self.user, self.week)
+		if not force and (not self.context
+						  or self.context.date != self.date
+						  or self.context.user != self.user):
+			force = True
+		#refresh_data = force or (not self.context
+		#						 or self.context.date != self.date
+		#						 or self.context.user != self.user)
+		if config.SHOW_NEW_QCLOCK_PAGE and (force or qclock_entries is None):
+			data['qclock_entries'] = \
+				self.api.get_qclock_entries(self.user, self.week, self.hide_empty)
+		#	else:
+		#		raise Exception('raisin')
+		#		args['qclock_entries'] = self.context.qclock_entries
+		#else:
+		#	args['qclock_entries'] = None
+
+		if force or activities is None:
+			data['activities'] = self.api.get_activitity_hours(None, self.user,
+															   date=self.date)
+		#else:
+		#	args['activities'] = activities
+
+		if force or tasks is None:
+			data['tasks'] = self.api.get_task_hours(user=self.user,
+													date=self.date)
+		#else:
+		#	args['tasks'] = ta
+
+		#if force or refresh_data or not activities or not tasks:
+		#	if not activities:
+		#		args['activities'] = self.api.get_activitity_hours(None, self.user,
+		#														   date=self.date)
+		#	if not tasks:
+		#		args['tasks'] = self.api.get_task_hours(user=self.user,
+		#												date=self.date)
+
+		#if recent_tasks:
+		#	args['recent_tasks'] = recent_tasks
+		if not self.context or self.user != self.context.user: # or force?
+			data['recent_tasks'] = self.api.get_recent_tasks(self.user['id'])
+			data['user_tasks'] = self.api.get_user_tasks(self.user['id'])
+		else:
+			data['recent_tasks'] = self.context.recent_tasks
+			data['user_tasks'] = self.context.user_tasks
+		#else:
+		#	raise Exception('raisin')
+		#	args['recent_tasks'] = self.context.recent_tasks
+
+		#if user_tasks:
+		#	args['user_tasks'] = user_tasks
+		#if not self.context or self.user != self.context.user: # or force?
+		#	args['user_tasks'] = self.api.get_user_tasks(self.user['id'])
+		#else:
+		#	raise Exception('raisin')
+		#	args['user_tasks'] = self.context.user_tasks
+		wrongness = [k for k,v in data.items() if v is None]
+		if wrongness:
+			if wrongness==['qclock_entries'] and not config.SHOW_NEW_QCLOCK_PAGE:
+				pass
 			else:
-				args['qclock_entries'] = self.context.qclock_entries
-		else:
-			args['qclock_entries'] = None
-
-		if activities:
-			args['activities'] = activities
-		if tasks:
-			args['tasks'] = tasks
-
-		if force or refresh_data:
-			if not activities:
-				args['activities'] = self.api.get_activitity_hours(None, self.user,
-																   date=self.date)
-			if not tasks:
-				args['tasks'] = self.api.get_task_hours(user=self.user,
-														date=self.date)
-
-		if recent_tasks:
-			args['recent_tasks'] = recent_tasks
-		elif not self.context or self.user != self.context.user: # or force?
-			args['recent_tasks'] = self.api.get_recent_tasks(self.user['id'])
-		else:
-			args['recent_tasks'] = self.ctx.recent_tasks
-
-		if user_tasks:
-			args['user_tasks'] = user_tasks
-		elif not self.context or self.user != self.context.user: # or force?
-			args['user_tasks'] = self.api.get_user_tasks(self.user['id'])
-		else:
-			args['user_tasks'] = self.ctx.user_tasks
-
-
-		self.ctx = self.context = Context(**args)
+				raise Exception('Missing data for %s' % ', '.join(wrongness))
+		self.context = Context(week           = data['week'],
+							   date           = data['date'],
+							   user           = data['user'],
+							   qclock_entries = data['qclock_entries'],
+							   activities     = data['activities'],
+							   tasks          = data['tasks'],
+							   user_tasks     = data['user_tasks'],
+							   recent_tasks   = data['recent_tasks'])
+		self.ctx = self.context
 		msg = (u'Set Context `{}` in {:.1f} seconds'
 			   .format(self.context, time.time()-tm))
 		self._log.info(msg)
 		print(msg)
 		self.push_context()
 
+	def refresh_context(self, activities=False, tasks=False, qclock_entries=False,
+						user_tasks=False, recent_tasks=False):
+		if activities or tasks:
+			qclock_entries = True
+		data = {
+			'qclock_entries' : None if qclock_entries else self.context.qclock_entries,
+			'activities'     : None if activities     else self.context.activities,
+			'tasks'          : None if tasks          else self.context.tasks,
+			#'user_tasks'     : None if user_tasks     else self.context.user_tasks,
+			#'recent_tasks'   : None if recent_tasks   else self.context.recent_tasks
+		}
+		self.set_context(secret=123, **data)
+
+
 	def push_context(self):
 		"""
 		Each time context changes, we iter through all child objects that have
 		registered themselves with the app by calling app.connect().
-		Any object that has a method named either ``contextChanged`` or ``context_changed`` are called with the context.
-		It is then up to the
+		Any object that has a method named either ``contextChanged`` or
+		``context_changed`` are called with the context. It is then up to each
+		individual widget to update itself with the relevant data
 		"""
 		self._log.info('Push context `%s`' % self.context)
 		for child in self._children:
 			func = getattr(child, 'contextChanged', getattr(child, 'context_changed', None))
 			if func:
 				blocked = None
-				if hasattr(child, 'blockSignasls'):
+				if hasattr(child, 'blockSignals'):
 					# For Qt widgets, we need to avoid infinite signal loops
 					# by blocking signals on it before calling ``contextChanged``.
 					# In cases where we do want the child's signals to be emitted,
@@ -226,8 +272,10 @@ class QClockApp(_app_baseclass):
 					child.blockSignals(True)
 
 				# Call the contextChanged/context_changed method
-				func(self.context)
-
+				try:
+					func(self.context)
+				except Exception as err:
+					print('CONTESXT FUCKFAIL: ' + repr(err))
 				if blocked is not None:
 					# Restore signals where applicable
 					child.blockSignals(blocked)
@@ -239,35 +287,66 @@ class QClockApp(_app_baseclass):
 		return self
 
 	def register_widget(self, objectName, widget, *x, **xx):
-		"""Same as ``App.connect()``. Provided for backwards compatibility"""
+		"""
+		Same as ``App.connect()``. Provided for backwards compatibility with
+		widgets that also need to work with the older Qshot app"""
 		self.connect(widget)
 
-	def something_happened(self, what_did, **kwargs):
+	def message_from_child(self, what_did, *args, **kwargs):
 		"""
-		Lazy ass hack to pass signals all the way up to app, without having to
-		chain a million QSignals. Haven't decided yet how to do this properly,
-		or if something like this ought to be supported in any case.
+		Lazy ass alternmtive to passing signals up from an widget deep down
+		all the way up to app, so that we don't have to chain a million QSignals.
+		Haven't decided yet how to do this properly, or if something like this
+		ought to be supported in the first place.
 		"""
 		self._log.debug(what_did)
+		if args:
+			assert len(args)==1
+			assert isinstance(args[0], dict)
+			assert not kwargs
+			kwargs = args[0]
+
 		if what_did=='week_changed':
 			if kwargs['week'] != self.week:
-				self.set_context(week=kwargs['week'], force=True)
+				self.set_context(week=kwargs['week'], force=True, secret=123)
+
+		elif what_did=='hide_empty_changed':
+			self.hide_empty = kwargs['hide_empty']
+			self.refresh_context(qclock_entries=True)
+
 		elif what_did=='retired_work':
-			self.set_context(force=True)
+			self.refresh_context(tasks=True)
+
+		elif what_did=='edit_weekview':
+			self.weekview_edited(**kwargs)
+
 		else:
 			raise Exception('Unknown operation: %s' % what_did)
+	something_happened = message_from_child
+
+	def weekview_edited(self, **data):
+		from . import scratch
+		reload(scratch)
+		self._log.debug('Update FileMaker')
+		scratch.weekview_edited(self, **data)
+		datatype_changed = data['rows'][0]['data_type']
+		self.refresh_context(activities = datatype_changed=='Qore Activity',
+							 tasks = datatype_changed=='Qshot Task')
 
 	def set_taskwork_value(self, ids, column, value, return_type):
 		self.api.set_column_value('TaskWork', ids, column, value, return_type)
-		self.set_context(force=True)
+		self.refresh_context(tasks=True)
+
+	def update_fm_activities(self, entities, column, value):
+		self.api._update_fm_activities(entities, column, value)
+		self.refresh_context(activities=True)
 
 	def sync_tasks(self, success_callback=None, warning_callback=None, error_callback=None):
 		self._log.info('')
 		tm = time.time()
 		try:
-			syncer = self.api.sync_tasks(self.context)
+			syncer = self.api._sync_tasks(self.context)
 			data = syncer.report(return_data=True)
-			self.report_message('sync_tasks', {'time': time.time()-tm, 'data': data})
 			print(syncer.report())
 		except Exception as err:
 			if error_callback:
@@ -291,7 +370,7 @@ class QClockApp(_app_baseclass):
 		}
 
 		try:
-			work, new = self.api.create_taskwork_entry(**args)
+			work, new = self.api._create_work_entry(**args)
 		except Exception as err:
 			if error_callback:
 				# This is usually a gui callback that will display a QMessageBox
@@ -300,14 +379,16 @@ class QClockApp(_app_baseclass):
 
 		if success_callback:
 			success_callback(work=work, new=new)
-		self.set_context(force=True)
+		self.refresh_context(tasks=True)
 		return work, new
 
 	def copy_previous_tasks(self, warn_callback):
 		# Qclock 1 old style
-		new_entries, messages = self.api.copy_previous_tasks(self.user, self.date)
+		from qshot.api.taskwork import copy_previous_day
+		new_entries, messages = copy_previous_day(user, date)
+
 		if new_entries:
-			self.set_context(force=True)
+			self.refresh_context(tasks=True)
 		message_text = ''
 		if messages.get('ended'):
 			ended = ['%s/%s' % ac for ac in messages['ended']]
@@ -352,8 +433,11 @@ class Api(_api_baseclass):
 	_log = loggers.getLogger(__name__+'.Api')
 
 	if config.STANDALONE_APP:
-		def __init__(self, app):
-			self.app = app
+		def __init__(self, report):
+			if report:
+				self.report = report
+			else:
+				self.report = lambda *x, **xx: x
 
 		def find(self, *args, **kwargs):
 			return qshot.api._gui_find(*args, **kwargs)
@@ -368,32 +452,36 @@ class Api(_api_baseclass):
 			result = db.set_column_value(**args)
 
 			ids = map(str, ids)
-			self.app.report_message('set_column_value',
-									{'column': column, 'value': value,
-									 'ids': ','.join(ids)})
-
+			self.report('set_column_value',
+						{'column': column, 'value': value,
+						 'ids': ','.join(ids),
+						 'result': result})
 			return result
 
-	def create_taskwork_entry(self, **kwargs):
+	def _create_work_entry(self, **kwargs):
 		from qshot.api.taskwork import find_or_create
 		work, new = find_or_create(return_type='entdict',
 								   debug={'return_new': True}, **kwargs)
-		self.app.report_message('create_taskwork_entry',
-								{'record': qshot._entity_hash(work),
-								 'new': new, 'args': kwargs})
+		self.report('create_taskwork_entry',
+					{'record': qshot._entity_hash(work),
+					 'new': new, 'args': kwargs})
 		return work, new
 
-	def copy_previous_tasks(self, user, date):
+	def _copy_previous_tasks(self, user, date):
 		from qshot.api.taskwork import copy_previous_day
 		new_entries, messages = copy_previous_day(user, date)
 		return new_entries, messages
 
-	def sync_tasks(self, context):
+	def _sync_tasks(self, context):
 		self._log.debug(str(context))
-
 		from qshot.apps.qclock import sync_hours
+		tm = time.time()
 		syncer = sync_hours.ShitShakerSync(context.user['id'], context.date) # Evil code warning!
 		syncer.sync()
+		self.report('sync_tasks', {
+			'time': time.time()-tm,
+			'data': syncer.report(return_data=True)
+		})
 		return syncer
 
 	def get_task_hours(self, user, date):
@@ -414,14 +502,16 @@ class Api(_api_baseclass):
 		return result._raw or []
 
 	# Qore Activities .........................................................
-	def get_qclock_entries(self, user, week):
+	def get_qclock_entries(self, user, week, hide_empty=False):
 		self._log.debug('%s %i' % (user['shortname'], week))
 		"""
 		Fetch data formatted the way it will be in Qclock 2. This is currently
 		used for the week view.
 		"""
-		from . import merge_data
-		data = merge_data.shitBallzsBanana(user=user, week=week) # Evil code warning!
+		from . import readers
+		reload(readers)
+		data = readers.merge_qshot_qore_hours(user=user, week=week,
+											  hide_empty=hide_empty)
 		return data
 
 	def _activity_hours_filters(self, user, date):
@@ -460,20 +550,19 @@ class Api(_api_baseclass):
 		if not filters:
 			filters = self._activity_hours_filters(user, date)
 		from qshot.apps.qclock.qshot_readers import get_fmhours_normalized
-		shithack = get_fmhours_normalized(filters, query_name='App.api.get_activitity_hours') # Evil code warning!
+		shithack = get_fmhours_normalized(filters, query_name='App.api.get_activitity_hours')
 		return shithack
 
-	def update_fm_activities(self, entities, column, value):
+	def _update_fm_activities(self, entities, column, value):
 		self._log.debug('%s = %s' % (column, value))
 		"""Save data back to Qore"""
 		from qshot.apps.qclock import update_fm_activities
 		update_fm_activities.shitball(entities, column, value)
-		self.app.set_context(force=True) # jada jada
 
 		ids = map(str, [x['id'] for x in entities])
-		self.app.report_message('update_fm_activities',
-								{'column': column, 'value': value,
-								 'ids': ','.join(ids)})
+		self.report('update_fm_activities',
+					{'column': column, 'value': value,
+					 'ids': ','.join(ids)})
 
 	# Qshot stuff..............................................................
 	def get_task_steps(self, entity_type, project, asset_type):
@@ -491,6 +580,7 @@ class Api(_api_baseclass):
 		return qshot_readers.user_tasks(user_id, query_name='App.api.get_user_tasks')
 
 
+import qshot.lib.helpers as h
 class Context(object):
 	_count = 0
 	def __init__(self, week, date, user, qclock_entries, activities, tasks,
@@ -505,19 +595,46 @@ class Context(object):
 		self.recent_tasks = recent_tasks
 		self.week = week
 		self.__class__._count += 1
+		week_start = h.days_in_week(2022, week)[0]
+		self._dates = [week_start + dt.timedelta(days=d) for d in range(7)]
 
 	def __str__(self):
-		text = '%s - %s - %i tasks, %i activities' % (self.user['shortname'],
-														 self.date.strftime('%A, %b %d'),
-														 len(self.tasks),
-														 len(self.activities))
+		text = u'%s - %s - %i tasks, %i activities' % (self.user['shortname'],
+													   self.date.strftime('%A, %b %d'),
+													   len(self.tasks),
+													   len(self.activities))
 		return text
 
 	def __repr__(self):
-		return '<Context %i %s at %s>' % (self._count, self.__str__(),  hex(int(id(self))))
+		try:
+			return u'<Context %i %s at %s>' % (self._count, self.__str__(),
+											   hex(int(id(self))))
+		except UnicodeEncodeError:
+			return u'<Context %i at %s>' % (self._count, hex(int(id(self))))
+
+	#def _highlight_changed_widget(self, widget):
+	#	widget.setStyleSheet('border: 1px solid rgb(90,90,90)')
+	#	QtCore.QTimer.singleShot(500, lambda: widget.setStyleSheet('border: 1px solid transparent'))
 
 
+def get_app(widget, require_app=True):
+	i = 0
+	while 1:
+		app = getattr(widget, damn_mess, None)
+		if app: # and isinstance(app, QClockApp):
+			return app
+		widget = widget.parent()
+		if widget is None:
+			if require_app:
+				raise RuntimeError('Could not get app from parent')
+			return None
 
+		i += 1
+		if i==100:
+			if require_app:
+				raise RuntimeError('Could not get app from parent')
+			else:
+				return None
 
 
 def _argparser():
@@ -545,7 +662,7 @@ def _argparser():
 
 
 def window_factory(parent=None, filters=None, splashscreen=True,
-				   attach_errorlogger=True):#'dev' not in __file__):
+				   attach_errorlogger='dev' not in __file__):
 	if not parent:
 		qapp = QtGui.QApplication([])
 	if splashscreen is True:
@@ -565,8 +682,8 @@ def window_factory(parent=None, filters=None, splashscreen=True,
 	window = win.QClockWindow2(None, app)
 	window.app = app
 	app.window = window
-	window.dateChangedSignal.connect(lambda x: app.set_context(date=x))
-	window.userChangedSignal.connect(lambda x: app.set_context(user=x))
+	window.dateChangedSignal.connect(lambda x: app.set_context(date=x, secret=123))
+	window.userChangedSignal.connect(lambda x: app.set_context(user=x, secret=123))
 	window.submitSignal.connect(
 		lambda x: app.sync_tasks(x['success'], x['warn'], x['error']))
 
@@ -581,7 +698,7 @@ def window_factory(parent=None, filters=None, splashscreen=True,
 	widgets.make_debug_hotkeys(window)
 
 	window.show()
-	app.set_context() # force loading gui with current date/user
+	app.set_context(secret=123) # force loading gui with current date/user
 
 	if splashscreen:
 		splashscreen.hide()

@@ -1,3 +1,4 @@
+import datetime as dt
 import qshot
 from qshot import application
 from qshot.gui.pages import entity_grid as gr
@@ -161,7 +162,7 @@ class WorkFrame(TaskWorkFrame):
 		self.showPopupMessageSignal.emit('Data saved to Qore')
 
 	def _modelDataEdited(self, data):
-		self.app.api.update_fm_activities(data['rows'], data['column'], data['value'])
+		self.app.update_fm_activities(data['rows'], data['column'], data['value'])
 
 
 class ShinyNewGui(TaskWorkFrame):
@@ -174,12 +175,21 @@ class ShinyNewGui(TaskWorkFrame):
 	def toggleToolbar(self, show=None, hide=None):
 		pass
 
+	def _modelDataEdited(self, data):
+		self.app.message_from_child('edit_weekview', data)
+
 
 class Grid(gr.PageGrid):
 	SHITBALL_PARTY = QtCore.Signal(dict)
 
 	def __init__(self, *args, **kwargs):
+		if kwargs['page_type']=='QClock':
+			kwargs['defaultGrouping'] = 'data_type'
+			kwargs['overrideSavedGrouping'] = True
 		super(Grid, self).__init__(*args, **kwargs)
+		# Stupid shit dont work
+		if kwargs['page_type']=='QClock':
+			self.setGroupingNEW('data_type')
 
 	def _onDataChanged(self, data):
 		"""
@@ -187,5 +197,16 @@ class Grid(gr.PageGrid):
 		straight up to app. This is just a feeble attempt at untangling 12 years of
 		spaghetti"""
 		#app = qshot.get_app(self)
-		#app.something_happened('data_changed', data)
+		#app.message_from_child('data_changed', data)
 		self.SHITBALL_PARTY.emit(data)
+
+	def contextChanged(self, context):
+		headers = {col.code: col for col in self.COLUMNS._columns_}
+		if 'mon' in headers:
+			for i, day in enumerate(['mon', 'tue', 'wed', 'thu',
+									 'fri', 'sat', 'sun']):
+				date = context._dates[i]
+				if dt.date.today() in context._dates:
+					headers[day].nicename = date.strftime('%a\n')
+				else:
+					headers[day].nicename = date.strftime('%a\n%b %d')

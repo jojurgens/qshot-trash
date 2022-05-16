@@ -1,56 +1,49 @@
 from datetime import date
 import qshot
 from qshot.qt import QtGui
-import qshot.qgrid.columns as qgrid_columns
-import qshot.qgrid.delegates as qgrid_delegates
+from qshot import qgrid
+import qshot.gui.columns.icon_columns as icon_columns
 
-class ColumnConfig(qgrid_columns.ColumnConfig):
+
+class ColumnConfig(qgrid.columns.ColumnConfig):
 	def __init__(self, project, gridConfig):
+		dayColumn = {
+		    'dataSetter': self.daySetter,
+		    'cellDelegateClass': DayDelegate,
+			'toolTipSetter2019': self._dayToolTipSetter,
+			'singleClick': True
+		}
 		self._columns_config = [
-		    ('shittyRowHeightHack',' ',             'filmstrip',  False,  {'width':50}),
-			('id',                 '',                'id',       False,  {'hidden': True}),
-			('fm',                 '',                'int',      False,  {'hidden': True}),
-			('title',              'Project/Activity','float',     True,   {'html': True, 'dataSetter': self.titleDataSetter, 'wordwrap': True}),
-			('mon',                'Mon',             'float',     True,   {'dataSetter': self.daySetter, 'cellDelegateClass': DayDelegate}),
-			('tue',                'Tue',             'float',     True,   {'dataSetter': self.daySetter, 'cellDelegateClass': DayDelegate}),
-			('wed',                'Wed',             'float',     True,   {'dataSetter': self.daySetter, 'cellDelegateClass': DayDelegate}),
-			('thu',                'Thu',             'float',     True,   {'dataSetter': self.daySetter, 'cellDelegateClass': DayDelegate}),
-			('fri',                'Fri',             'float',     True,   {'dataSetter': self.daySetter, 'cellDelegateClass': DayDelegate}),
-			('sat',                'Sat',             'float',     True,   {'dataSetter': self.daySetter, 'cellDelegateClass': DayDelegate}),
-			('sun',                'Sun',             'float',     True,   {'dataSetter': self.daySetter, 'cellDelegateClass': DayDelegate}),
-			('empty_spacer_hack',  ' ',               'float',     True,   {'dataSetter': self._emptySpacerHack}),
+		    #('shittyRowHeightHack',' ',                 'filmstrip', False, {'hidden': False, 'width':50}),
+			#('icon',               '',                     'icon',  False,  {}),
+		    IconColum(),
+			('id',                 '',                     'id',    False,  {'hidden': True}),
+			('data_type',          ' ',                    'str',   False,  {'hidden': True}),
+			('title',              'Project/Activity',     'str',   True,   {'html': True, 'dataSetter': self.titleDataSetter, 'wordwrap': True}),
+			('mon',                'Mon',                  'float', True,   dayColumn),
+			('tue',                'Tue',                  'float', True,   dayColumn),
+			('wed',                'Wed',                  'float', True,   dayColumn),
+			('thu',                'Thu',                  'float', True,   dayColumn),
+			('fri',                'Fri',                  'float', True,   dayColumn),
+			('sat',                'Sat',                  'float', True,   dayColumn),
+			('sun',                'Sun',                  'float', True,   dayColumn),
+			('empty_spacer_hack',  ' ',                    'float', True,   {'dataSetter': self._emptySpacerHack}),
 
-			('fm_activity_ended' , 'fm_actv\nended',             'bool',  False, {}),
-			('hrs_activity_label', 'hrs\nac label',        'str',   False, {'wordwrap': True, 'html': True}),
-			('hrs_activity_name' , 'hrs\nac name',        'str',   False, {'wordwrap': True, 'html': True}),
-			('fm_activity_id'    , 'fm\nac id',                'int',   False, {}),
-			('fm_activity_label' , 'fm\nac label',             'str',   False, {'wordwrap': True, 'html': True}),
-			('fm_activity_name'  , 'fm\nac name',              'str',   False, {'wordwrap': True, 'html': True}),
-			('fm_activity_number', 'fm\nac number',            'int',   False, {}),
-			('fm_category_label' , 'fm_category\nlabel',         'str',   False, {'wordwrap': True, 'html': True}),
-			('fm_employee_id'    , 'fm empl\nid',            'int',   False, {}),
-			('fm_project_id'     , 'fm prj\nid',             'int',   False, {}),
-			('fm_project_name'   , 'fm prj\nname',           'str',   False, {'wordwrap': True, 'html': True}),
-			('fm_username'       , 'fm user\nname',               'str',   False, {'wordwrap': True, 'html': True}),
-			('hours'             , '',                           'float', False, {}),
+			('activity_label'    , 'activity\nlabel',       'str',  False,  {}),
+			('activity_name'     , 'activity\nname',        'str',   False,  {'wordwrap': True, 'html': True}),
+			('activity_number'   , 'activity\nnumber',         'str',   False,  {'wordwrap': True, 'html': True}),
+			('activity_type'     , 'activity\ntype',            'int',   False,  {}),
+			('hours'             , '',                     'float', False,  {}),
 
 
-			('month',        '',           'int',      True,   {'hidden': False}),
-			('year',        '',           'int',      True,   {'hidden': True}),
-			('status',       '',         'str',      False,  {}),
-			('username',           'User',            'str',      False,  {}),
-			('project_id',         'Prj Id',          'int',      False,  {'hidden': True}),
+			('month',              '',                     'int',   True,   {'hidden': False}),
+			('year',               '',                     'int',   True,   {'hidden': True}),
+			('status',             '',                     'str',   False,  {}),
+			('username',           'User',                 'str',   False,  {}),
+			('project_id',         'Prj Id',               'int',   False,  {'hidden': True}),
 
-			('sheet_activity_id',  '',                'int',      False,  {'hidden': True}),
-			('sheet_employee_id',  '',                'int',      False,  {'hidden': True}),
-
-			('activity_name',      'Activity',        'str',      False,  {}),
-			('activity_label',     'Category',        'str',      False,  {}),
-
-			('approve_hr',         '',                'float',    True,   {'hidden': True}),
-			('days_locked',        '',                'str',      True,   {'hidden': True}),
-			('billable',           '',                'bool',     True,   {'hidden': True}),
-
+			('sheet_activity_id',  '',                     'int',   False,  {'hidden': True}),
+			('sheet_employee_id',  '',                     'int',   False,  {'hidden': True}),
 		]
 
 		self._columns_config.extend([
@@ -58,8 +51,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			('  ', '', 'str', True, {})
 		])
 		for col in self._columns_config:
-			if col[0] not in ('shittyRowHeightHack', 'title',
-							'mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'):
+			if (isinstance(col, tuple)
+			    and col[0] not in ('shittyRowHeightHack', 'title',
+			                       'mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun')):
 				col[-1]['hidden'] = True
 
 		self.args = {
@@ -85,56 +79,72 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		if value==0:
 			display = ''
 		else:
-			if len(str(value).split('.')[1])==1:
+			decimal = str(value).split('.')[1]
+			if len(decimal)==1 and decimal=='0':
 				display = str(int(value))
 			else:
 				display = str(value)
 		return {'value': value, 'display': display}
 
+	def _dayToolTipSetter(self, item, colConfigX, rowDataX, cellDataX):
+		import qshot.apps.qclock2.scratch as scr
+		reload(scr)
+		return scr._dayToolTipSetter(self, item, colConfigX, rowDataX, cellDataX)
+		if rowDataX['comment']:
+			commentstr = '<i>%s</i><br>' % rowDataX['comment']
+		else:
+			commentstr = ''
+		html = ('<b><font color=darkblue>{datestr}</font></b><br>'
+				'{hrs_activity_label}<br>'
+				'<font color=rgb(44,44,44)>{fm_project_name}<br>'
+				'{commentstr}'
+				'<font color=darkgrey>Fetched: {fetchedstr}</font><br>'
+				.format(commentstr = commentstr,
+						datestr = rowDataX['date'].strftime('%A, %B %d'),
+						fetchedstr = rowDataX['fetched'].strftime('%H:%M:%S'),
+						**rowDataX))
+		return html
+
+
 	def titleDataSetter(self, x, xx, colConfigX, rowDataX):
-		html = (u'<b><font color=lightblue>{fm_project_name}</font></b><br>'
-				u'<font color=lightgrey>{hrs_activity_label}</font><br>'
-				'<font color=grey>{fetchedstr}</font><br>'
-				.format(fetchedstr=rowDataX['fetched'].strftime('%H:%M:%S'), **rowDataX))
-		return {'value': html, 'display': html, 'group': rowDataX['fm_project_name']}
+		projectname = rowDataX['qshot_project'].get('name') or rowDataX['fmproject'].get('name')
+		html = (u'<b><font color=lightblue>{activity_label}</font></b><br>'
+				u'<font color=lightgrey>{projectname}</font><br>'
+				.format(projectname=projectname, **rowDataX))
+		return {
+		    'value': rowDataX['activity_label'],
+		    'display': html,
+		    'group': projectname
+		}
 
 from qshot.qt import QtGui, QtCore, Qt
 
 
-class DayDelegate(qgrid_delegates.BaseDelegate):
+class DayDelegate(qgrid.delegates.BaseDelegate):
 
 	def __init__(self, *args, **kwargs):
 		super(DayDelegate, self).__init__(*args, **kwargs)
 
 		self._colors = {
-		    #'darkGrey': QtGui.QColor('darkgrey'),
+		    'darkGrey': QtGui.QColor('darkgrey'),
 		    'black': QtGui.QColor('black'),
 		    'green': QtGui.QColor('pink'),
 		    'orange':   QtGui.QColor('orange'),
-		    #'black':    QtGui.QColor(1,1,1),
+		    'black':    QtGui.QColor(1,1,1),
 		    'darkgreen':   QtGui.QColor(40, 100, 40),
-		    #'orange':   QtGui.QColor('orange'),
+		    'orange':   QtGui.QColor('orange'),
 		    'grey200':  QtGui.QColor(200,200,200),
 		    'darkGrey': QtGui.QColor('darkgrey')
 		}
 
-	def getColors2019(self, painter, option, index, columnConfig,
-                     itemX=None, colConfigX=None, rowDataX=None, cellDataX=None):
-		fontColor, bgColor = qgrid_delegates.BaseDelegate.getColors2019(self, painter, option, index, columnConfig,
-	                                                                    itemX, colConfigX, rowDataX, cellDataX)
-		#day = colConfigX.code.split(' ')[-1]
-		#today = date.today()
-		if columnConfig.code=='wed':# == str(today.day) and rowDataX['sheet_month']==today.month:
-			#fontColor = self._colors['pink']
-			bgColor = self._colors['darkgreen']
-		return fontColor, bgColor
-		#if rowDataX['ended_task']==1:
-		#	fontColor = self._colors['darkGrey']
-		#elif str(rowDataX['qs_entity_type']).lower()=='asset':
-		#	fontColor = self._colors['yellow']
-		#elif str(rowDataX['qs_entity_type']).lower()=='sequence':
-		#	fontColor = self._colors['lightblue']
-		#return fontColor, bgColor
+	# highlight current day
+	##def getColors2019(self, painter, option, index, columnConfig,
+    ##                 itemX=None, colConfigX=None, rowDataX=None, cellDataX=None):
+	##	fontColor, bgColor = qgrid.delegates.BaseDelegate.getColors2019(self, painter, option, index, columnConfig,
+	##                                                                    itemX, colConfigX, rowDataX, cellDataX)
+	##	if columnConfig.code=='wed':
+	##		bgColor = self._colors['darkgreen']
+	##	return fontColor, bgColor
 
 	def paintText2019(self, painter, option, index, colConfigX, rowDataX, cellDataX,
 				  fontColor, marginLeft=0, marginRight=0,
@@ -143,3 +153,63 @@ class DayDelegate(qgrid_delegates.BaseDelegate):
 			painter, option, index, colConfigX, rowDataX, cellDataX,
 			fontColor, marginLeft=2, marginRight=3,
 			horizontalAlign=Qt.AlignRight, verticalAlign=Qt.AlignVCenter)
+
+	def sizeHint(self, option, index):
+		if index.internalPointer().isGroupingRow: # This must be at beginning of all sizeHint methods
+			return QtCore.QSize(1, self._groupRow_height)
+		return QtCore.QSize(1, 40) # self.delegateConfig['delegateRowHeight']
+
+
+class IconColum(qgrid.columns.Column):
+	_pixmaps = {}
+	iconSize  = 20
+
+	def __init__(self, *args, **kwargs):
+		self._defaults = {
+			'nicename':    ' ',
+		    'width': 30,
+			'cellDelegateClass': IconDelegate, #icon_columns.IconTextDelegate_scaleIcon
+		}
+		super(IconColum, self).__init__(*args, **kwargs)
+
+	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
+		icon = rowDataX['icon']
+		if icon:
+			if icon not in self._pixmaps:
+				pixmap = icon.QPixmap.scaled(self.iconSize , self.iconSize ,
+					                         Qt.IgnoreAspectRatio,Qt.SmoothTransformation)
+				self._pixmaps[icon] = pixmap
+			else:
+				pixmap = self._pixmaps[icon]
+		else:
+			pixmap = None
+
+		entry = {
+		    'value':   '',
+		    'display':  '',
+		    'pixmap':  pixmap,
+		    'hello':   '1s2qs2eed'}
+		return entry
+
+class IconDelegate(icon_columns.IconTextDelegate):
+
+	def _doPaint(self, painter, icon, value, x, y, width, height, iconPos, textPos,
+		              itemX, colConfigX, rowDataX, cellDataX, drawText=True, rect=None):
+		if width <= self.narrowColumn_iconOnly:
+			icon = cellDataX.get('pixmap_big', cellDataX.get('pixmap'))
+			if icon:
+				# Show icon in middle of volumn
+				iconPos = (x + (width - icon.rect().width()) / 2, y + 2)
+				if self.narrowColumn_textBelow:
+					textPos = (x+2, y + icon.rect().height() + 2)
+				else:
+					drawText = False
+			else:
+				textPos = iconPos
+
+		if icon:
+			painter.drawPixmap(iconPos[0], iconPos[1], icon)
+		if drawText:
+			painter.drawText(textPos[0], textPos[1], width-2, height-2,
+							 Qt.AlignLeft | Qt.AlignTop, value)
+		painter.restore()

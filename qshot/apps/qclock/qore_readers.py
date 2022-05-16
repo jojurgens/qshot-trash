@@ -175,7 +175,8 @@ else:
 def normalize_hours_NEW(filters=None, qshot_activities=False,
                         filter_days=False, filter_dates=None,
                         use_test_db=False, show_all_activities=True,
-                        add_missing_days=False, query_name=''):
+                        add_missing_days=False, query_name='',
+                        add_sourcedata=False):
 	"""
 	Get all qa_hours rows and flatten them into a list of dicts with
 	per-day entries.
@@ -185,14 +186,14 @@ def normalize_hours_NEW(filters=None, qshot_activities=False,
 	This code is an evil pile of poo, but we will stop using Qore, so I just
 	don't wanna spend more time on it than absolutely necessary
 	"""
-	# This is probably possible to do much more efficently in Pandas.
-	# but trying to remember the syntax gives me nose bleeds
-	def killme(x, y):
-		# Arntzen Party
-		#return y
-		return '%s:%s' % (x, y)
+##	# This is probably possible to do much more efficently in Pandas.
+##	# but trying to remember the syntax gives me nose bleeds
+##	def killme(x, y):
+##		# Arntzen Party
 
 	tm = time.time()
+	# Get list of all hours from Filemaker, with names merged in from
+	# qa_employees_safe and qa_activities. Add Qshot user records where match found
 	fm_hours = get_hours(filters, qshot_activities=qshot_activities, use_test_db=use_test_db)
 
 	flattened = []
@@ -260,8 +261,14 @@ def normalize_hours_NEW(filters=None, qshot_activities=False,
 					'fm_employee_id':	 row['sheet_employee_id'],
 					'fm_project_name':   row['project_name'],
 					'fm_username':	     row['employee']['nickname'],
-					'user_id':           row['qshot_user'].get('id')
+					'user_id':           row['qshot_user'].get('id'),
+
+				    'qs_asset_type':     row['activity']['qs_asset_type'],
+				    'qs_entity_type':    row['activity']['qs_entity_type'],
+				    'qs_step':           row['activity']['qs_entity_type']
 				}
+				if add_sourcedata:
+					data['_sourcedata'] = row
 				data['key'] = (int(row['id']), d)
 				row_entries.append(data)
 		flattened.extend(row_entries)
@@ -338,9 +345,15 @@ def normalize_hours_NEW(filters=None, qshot_activities=False,
 					'fm_username':       row['employee']['nickname'],
 					'user_id':           row['qshot_user'].get('id'),
 
-				    # Thisng we don't want, but move slow and stop breaking things!
+				    # Things we don't want, but move slow and stop breaking things!
 					'fm_activity_ended': row['activity']['ended_task'] in (1, True),
+
+				    'qs_asset_type':     row['activity']['qs_asset_type'],
+				    'qs_entity_type':    row['activity']['qs_entity_type'],
+				    'qs_step':           row['activity']['qs_entity_type']
 				}
+				if add_sourcedata:
+					data['_sourcedata'] = row
 				data['key'] = (int(row['id']), day)
 				row_ids.append(row['id'])
 				flattened.append(data)

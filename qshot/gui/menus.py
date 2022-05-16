@@ -474,8 +474,8 @@ class _ViewContextMenuOld(qshot.qt.widgets.MenuWithTips):
 				if qshot._RUNNING_QCLOCK2:
 					# hackety hop
 					app = qshot.get_app(self)
-					app.something_happened('retired_work',
-					                       retired_enttities = slected)
+					app.message_from_child('retired_work',
+					                       retired_entities = slected)
 				else:
 					self.signal_reloadData.emit()
 

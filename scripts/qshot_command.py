@@ -22,7 +22,7 @@ def _hello(*x):
 	print(u'ARGS: %s' % unicode(sys.argv[1:]))
 	print('sys.path:')
 	print('\t' + '\n\t'.join(sys.path))
-	
+
 COMMANDS = {
 	'hello':          _hello,
 	'logview':        qs.SYS_PATH['logview'] +  '/__main__.pyw',
@@ -93,7 +93,7 @@ def snapshot_history(path=''):
 def args_to_string(script, args):
 	import string
 	_ASCII = list(string.ascii_letters + string.digits + '_.-/')
-	
+
 	cmd = [script]
 	for arg in args:
 		if arg and (arg.startswith('-') or all([x.isdigit() for x in arg])):
@@ -103,7 +103,7 @@ def args_to_string(script, args):
 				cmd.append('"%s"' % arg)
 			else:
 				cmd.append(arg)
-				
+
 	cmd = ' '.join(cmd)
 	return cmd
 
