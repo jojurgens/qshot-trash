@@ -162,7 +162,7 @@ def get_qore(qs_users, qs_projects, cached=False):
 		if qshot.__version__.startswith('3.6'):
 			import qshot.apps.fmsync.filemaker as fm
 		else:
-			import qshot.apps.qclock.qore_readers as fm
+			import qshot.apps.qclock_old.qore_readers as fm
 
 		hours = fm.normalize_hours(qshot_activities=True)
 		hrs = []

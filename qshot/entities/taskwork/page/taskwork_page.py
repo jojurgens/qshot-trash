@@ -22,7 +22,7 @@ class Page(entity_page.EntityPage):
 	}
 	def _command_delegator(self, what, args):
 		if what=='submit_to_qore':
-			from qshot.apps.qclock.qclock_gui import submit_to_core
+			from qshot.apps.qclock_old.qclock_gui import submit_to_core
 			slected = self.selectedEntities()[0]
 			def callback():
 				if hasattr(self.app18.window, 'showPopupThing'):

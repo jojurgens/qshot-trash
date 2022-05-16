@@ -4,7 +4,7 @@ Queries to Qore/Filemaker can be found in apps/fmsync/filemaker.py, and sync_hou
 """
 import qshot
 from qshot import api
-from qshot.apps.qclock import qore_readers
+from qshot.apps.qclock_old import qore_readers
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)

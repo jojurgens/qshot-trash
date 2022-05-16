@@ -2,7 +2,7 @@
 import datetime as dt
 import qshot
 from qshot import icons2 as qicons
-from qshot.apps.qclock.ui import header_ui
+from qshot.apps.qclock_old.ui import header_ui
 from qshot.qt import QtGui, QtCore, qthelpers as qth
 from .. import config
 

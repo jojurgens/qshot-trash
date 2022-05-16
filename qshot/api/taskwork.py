@@ -105,7 +105,7 @@ def copy_previous_day(user, target_date=None, max_previous_days=30):
 
 	# Fetch all activities from Qore, so we can be sure we don't copy
 	# any activities that have ended
-	from qshot.apps.qclock import qore_readers
+	from qshot.apps.qclock_old import qore_readers
 	ended = []
 	for ac in qore_readers.get_ended_activities():
 		ended.append((ac['project_id'], ac['qs_step']))

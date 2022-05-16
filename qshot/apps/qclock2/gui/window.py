@@ -33,11 +33,11 @@ if False:
 	import qshot.entities.work.page.work_toolbar
 	import qshot.entities.work.page.work_toolbar_qclock
 	import qshot.apps.fmsync.filemaker
-	import qshot.apps.qclock.sync_hours
-	import qshot.apps.qclock.sync_hours_maintenance
-	import qshot.apps.qclock.update_fm_activities
-	import qshot.apps.qclock.qshot_readers
-	import qshot.apps.qclock.qore_readers
+	import qshot.apps.qclock_old.sync_hours
+	import qshot.apps.qclock_old.sync_hours_maintenance
+	import qshot.apps.qclock_old.update_fm_activities
+	import qshot.apps.qclock_old.qshot_readers
+	import qshot.apps.qclock_old.qore_readers
 
 
 from qshot import loggers
@@ -188,7 +188,7 @@ def submit_to_core(parent, user_id, date, taskwork_rows, callback, message=''):
 	LOG.debug('submit_to_core user_id={user_id}, date={date} - {count} rows'
 	          .format(count=len(taskwork_rows), **locals()))
 	from qshot.qt.widgets.dialogs import TextDialog
-	from qshot.apps.qclock import sync_hours
+	from qshot.apps.qclock_old import sync_hours
 
 	if not taskwork_rows:
 		import qshot.reader2 as read2

@@ -3,7 +3,7 @@ from __future__ import print_function, absolute_import, division
 
 if __name__ == '__main__':
 	# Python 3 absolute imports go to hell
-	from qshot.apps.qclock import qclock_gui
+	from qshot.apps.qclock_old import qclock_gui
 	qclock_gui.show()
 	sys.exit(0)
 
@@ -22,7 +22,7 @@ import qshot.qt.gpl.message as msg
 import qshot.qt.spyder.icon_manager as ima
 import qshot.lib.debug
 
-from qshot.apps.qclock.ui import header_ui, summary_ui
+from qshot.apps.qclock_old.ui import header_ui, summary_ui
 
 if False:
 	# the following imports aren't actually used here, but we include them to
@@ -34,11 +34,11 @@ if False:
 	import qshot.entities.work.page.work_toolbar
 	import qshot.entities.work.page.work_toolbar_qclock
 	import qshot.apps.fmsync.filemaker
-	import qshot.apps.qclock.sync_hours
-	import qshot.apps.qclock.sync_hours_maintenance
-	import qshot.apps.qclock.update_fm_activities
-	import qshot.apps.qclock.qshot_readers
-	import qshot.apps.qclock.qore_readers
+	import qshot.apps.qclock_old.sync_hours
+	import qshot.apps.qclock_old.sync_hours_maintenance
+	import qshot.apps.qclock_old.update_fm_activities
+	import qshot.apps.qclock_old.qshot_readers
+	import qshot.apps.qclock_old.qore_readers
 
 SHOW_OTHER_TASKS = True
 SEPARATE_HEADER_CLASS = qshot.DEBUGMODE
@@ -200,7 +200,7 @@ def submit_to_core(parent, user_id, date, taskwork_rows, callback, message=''):
 	LOG.debug('submit_to_core user_id={user_id}, date={date} - {count} rows'
 	          .format(count=len(taskwork_rows), **locals()))
 	from qshot.qt.widgets.dialogs import TextDialog
-	from qshot.apps.qclock import sync_hours
+	from qshot.apps.qclock_old import sync_hours
 
 	if not taskwork_rows:
 		import qshot.reader2 as read2

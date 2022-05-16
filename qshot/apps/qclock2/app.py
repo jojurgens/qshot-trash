@@ -34,7 +34,7 @@ _total_time = time.time()
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 
-from qshot.apps.qclock import qshot_readers
+from qshot.apps.qclock_old import qshot_readers
 from . import config
 
 if False:
@@ -47,9 +47,9 @@ if False:
 	import qshot.entities.work.page.work_toolbar
 	import qshot.entities.work.page.work_toolbar_qclock
 	import qshot.apps.fmsync.filemaker
-	import qshot.apps.qclock.sync_hours
-	import qshot.apps.qclock.sync_hours_maintenance
-	import qshot.apps.qclock.update_fm_activities
+	import qshot.apps.qclock_old.sync_hours
+	import qshot.apps.qclock_old.sync_hours_maintenance
+	import qshot.apps.qclock_old.update_fm_activities
 
 
 qshot._RUNNING_QCLOCK2 = True
@@ -474,7 +474,7 @@ class Api(_api_baseclass):
 
 	def _sync_tasks(self, context):
 		self._log.debug(str(context))
-		from qshot.apps.qclock import sync_hours
+		from qshot.apps.qclock_old import sync_hours
 		tm = time.time()
 		syncer = sync_hours.ShitShakerSync(context.user['id'], context.date) # Evil code warning!
 		syncer.sync()
@@ -549,14 +549,14 @@ class Api(_api_baseclass):
 		self._log.debug('')
 		if not filters:
 			filters = self._activity_hours_filters(user, date)
-		from qshot.apps.qclock.qshot_readers import get_fmhours_normalized
+		from qshot.apps.qclock_old.qshot_readers import get_fmhours_normalized
 		shithack = get_fmhours_normalized(filters, query_name='App.api.get_activitity_hours')
 		return shithack
 
 	def _update_fm_activities(self, entities, column, value):
 		self._log.debug('%s = %s' % (column, value))
 		"""Save data back to Qore"""
-		from qshot.apps.qclock import update_fm_activities
+		from qshot.apps.qclock_old import update_fm_activities
 		update_fm_activities.shitball(entities, column, value)
 
 		ids = map(str, [x['id'] for x in entities])

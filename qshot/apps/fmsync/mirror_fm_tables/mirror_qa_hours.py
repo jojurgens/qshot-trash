@@ -20,7 +20,7 @@ import qshot
 from qshot.api import find
 from qshot.sql.model import Qa_hours
 import qshot.apps.fmsync.filemaker as fm
-from qshot.apps.qclock import qore_readers
+from qshot.apps.qclock_old import qore_readers
 
 DRY_RUN = False
 

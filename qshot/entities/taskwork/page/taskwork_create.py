@@ -9,8 +9,8 @@ from qshot.qt.widgets.separator import Separator
 from qshot.qt.style.config import color as colorconf
 from qshot.qt.omnibar import entitybar
 from qshot.gui.widgets.projectmenu import ProjectMenuButton2
-from qshot.apps.qclock.sync_hours_helpers import _log1, _log2, _log3
-from qshot.apps.qclock import qshot_readers as clockread
+from qshot.apps.qclock_old.sync_hours_helpers import _log1, _log2, _log3
+from qshot.apps.qclock_old import qshot_readers as clockread
 if qshot._RUNNING_QCLOCK2:
 	from  qshot.apps.qclock2 import app
 from qshot import loggers
