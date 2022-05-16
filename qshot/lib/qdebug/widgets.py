@@ -111,7 +111,7 @@ def build_debugbar(parent, app=None):
 def __showTracebackDialog(parent, err,
                         message2='',
                         raise_exception = True,
-                        message = '', **kwargs):
+                        message = '', **kwargs): # fixme: exec
 	"""
 	Show a Qt window with stacktrace extracted from given exception
 	"""

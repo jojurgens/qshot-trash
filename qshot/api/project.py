@@ -146,6 +146,8 @@ else:
 
 #@qshot.catch_errors
 def get_project_icon(project):
+	if not project:
+		return None
 	# FixMe: Scale the icon - task_columns.TaskProjectColumn does that now
 	icon = get_project_logo(project['code'])
 	if not icon:
@@ -164,6 +166,8 @@ def get_project_logo(projectname):
 	If no icon can be found and ``tinyIconFallback`` is True, it will return
 	the project type icon instead."""
 	import qshot.icons2 as qicons
+	if not projectname:
+		return None
 	projectname = projectname.lower()
 	if 'pelle' in projectname:
 		return qicons.qvisten.pelle

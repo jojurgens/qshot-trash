@@ -35,9 +35,6 @@ if 1:
 		COLORS = self._cachedColors
 		COLORS2 = self._cachedColors2
 
-		if DISABLE_SHIT:
-			return COLORS['fontColor'], COLORS['rowLightRefactor'].qbrush
-
 		self.__colorWhere = 0
 
 		self._getColors2019_uglyHackCode(columnConfig, COLORS)
