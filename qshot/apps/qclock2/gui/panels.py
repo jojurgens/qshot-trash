@@ -1,3 +1,4 @@
+import datetime as dt
 import qshot
 from qshot import application
 from qshot.gui.pages import entity_grid as gr
@@ -175,7 +176,7 @@ class ShinyNewGui(TaskWorkFrame):
 		pass
 
 	def _modelDataEdited(self, data):
-		self.app.something_happened('edit_weekview', data)
+		self.app.message_from_child('edit_weekview', data)
 
 
 class Grid(gr.PageGrid):
@@ -196,5 +197,16 @@ class Grid(gr.PageGrid):
 		straight up to app. This is just a feeble attempt at untangling 12 years of
 		spaghetti"""
 		#app = qshot.get_app(self)
-		#app.something_happened('data_changed', data)
+		#app.message_from_child('data_changed', data)
 		self.SHITBALL_PARTY.emit(data)
+
+	def contextChanged(self, context):
+		headers = {col.code: col for col in self.COLUMNS._columns_}
+		if 'mon' in headers:
+			for i, day in enumerate(['mon', 'tue', 'wed', 'thu',
+									 'fri', 'sat', 'sun']):
+				date = context._dates[i]
+				if dt.date.today() in context._dates:
+					headers[day].nicename = date.strftime('%a\n')
+				else:
+					headers[day].nicename = date.strftime('%a\n%b %d')

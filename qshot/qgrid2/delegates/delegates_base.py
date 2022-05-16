@@ -23,8 +23,6 @@ import qshot._timing
 import qshot.config._stupid_gui_config as config_gui
 import qshot.qt.style.config.gui as confgui
 
-DISABLE_SHIT = False
-
 if qshot._timing.OPTIONS['tx_delegates']:
 	TIMING = qshot._timing.MAIN_TIMING['tx_delegates']
 else:
@@ -184,13 +182,7 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 	def drawGrid(self, painter, option, index, colConfigX,
 	             drawTopGridLine=False, drawBottomLine=False):
 		""" draw grid lines for this item """
-		if not qgridconfig.DRAW_GRID:
-			return
-		#if not self._parent.CONTROLLER.grouping():
-		#	return
-		if 'Column' not in str(colConfigX):
-			raise RuntimeError('colConfigX')
-		if DISABLE_SHIT or not self.delegateConfig['showGridLines']: #  or qshot.qt._PYQT5
+		if not qgridconfig.DRAW_GRID or not self.delegateConfig['showGridLines']:
 			return
 		if TIMING:
 			tm = time.time()
@@ -519,9 +511,6 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 			self.cachedColors()
 		COLORS = self._cachedColors
 		COLORS2 = self._cachedColors2
-
-		if DISABLE_SHIT:
-			return COLORS['fontColor'], COLORS['rowLightRefactor'].qbrush
 
 		self.__colorWhere = 0
 

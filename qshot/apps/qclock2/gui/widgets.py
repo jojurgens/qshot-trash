@@ -45,8 +45,6 @@ class Header(QtGui.QWidget):
 
 	def contextChanged(self, context):
 		qth.setValue(self.ui.dateEdit, context.date, blockSignals=True)
-		#self.ui.userCombo.setup(context.user['login'])
-		# FixMe: refresh user
 
 
 class SummaryWidget(QtGui.QWidget):
@@ -96,4 +94,4 @@ class ContextLabel(QtGui.QLabel):
 		self.setStyleSheet('color:grey')
 
 	def contextChanged(self, context):
-		self.setText(u'  Context: ' + str(context))
+		self.setText(u'  Context: ' + unicode(context))

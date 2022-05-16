@@ -217,7 +217,10 @@ class QClockApp(_app_baseclass):
 		#	args['user_tasks'] = self.context.user_tasks
 		wrongness = [k for k,v in data.items() if v is None]
 		if wrongness:
-			raise Exception('Missing data for %s' % ', '.join(wrongness))
+			if wrongness==['qclock_entries'] and not config.SHOW_NEW_QCLOCK_PAGE:
+				pass
+			else:
+				raise Exception('Missing data for %s' % ', '.join(wrongness))
 		self.context = Context(week           = data['week'],
 							   date           = data['date'],
 							   user           = data['user'],
@@ -269,8 +272,10 @@ class QClockApp(_app_baseclass):
 					child.blockSignals(True)
 
 				# Call the contextChanged/context_changed method
-				func(self.context)
-
+				try:
+					func(self.context)
+				except Exception as err:
+					print('CONTESXT FUCKFAIL: ' + repr(err))
 				if blocked is not None:
 					# Restore signals where applicable
 					child.blockSignals(blocked)
@@ -282,7 +287,9 @@ class QClockApp(_app_baseclass):
 		return self
 
 	def register_widget(self, objectName, widget, *x, **xx):
-		"""Same as ``App.connect()``. Provided for backwards compatibility"""
+		"""
+		Same as ``App.connect()``. Provided for backwards compatibility with
+		widgets that also need to work with the older Qshot app"""
 		self.connect(widget)
 
 	def message_from_child(self, what_did, *args, **kwargs):
@@ -467,11 +474,14 @@ class Api(_api_baseclass):
 
 	def _sync_tasks(self, context):
 		self._log.debug(str(context))
-
 		from qshot.apps.qclock import sync_hours
+		tm = time.time()
 		syncer = sync_hours.ShitShakerSync(context.user['id'], context.date) # Evil code warning!
 		syncer.sync()
-		self.report('sync_tasks', {'time': time.time()-tm, 'data': data})
+		self.report('sync_tasks', {
+			'time': time.time()-tm,
+			'data': syncer.report(return_data=True)
+		})
 		return syncer
 
 	def get_task_hours(self, user, date):
@@ -570,6 +580,7 @@ class Api(_api_baseclass):
 		return qshot_readers.user_tasks(user_id, query_name='App.api.get_user_tasks')
 
 
+import qshot.lib.helpers as h
 class Context(object):
 	_count = 0
 	def __init__(self, week, date, user, qclock_entries, activities, tasks,
@@ -584,6 +595,8 @@ class Context(object):
 		self.recent_tasks = recent_tasks
 		self.week = week
 		self.__class__._count += 1
+		week_start = h.days_in_week(2022, week)[0]
+		self._dates = [week_start + dt.timedelta(days=d) for d in range(7)]
 
 	def __str__(self):
 		text = u'%s - %s - %i tasks, %i activities' % (self.user['shortname'],
@@ -594,12 +607,34 @@ class Context(object):
 
 	def __repr__(self):
 		try:
-			return u'<Context %i %s at %s>' % (self._count, self.__str__(),  hex(int(id(self))))
+			return u'<Context %i %s at %s>' % (self._count, self.__str__(),
+											   hex(int(id(self))))
 		except UnicodeEncodeError:
 			return u'<Context %i at %s>' % (self._count, hex(int(id(self))))
 
+	#def _highlight_changed_widget(self, widget):
+	#	widget.setStyleSheet('border: 1px solid rgb(90,90,90)')
+	#	QtCore.QTimer.singleShot(500, lambda: widget.setStyleSheet('border: 1px solid transparent'))
 
 
+def get_app(widget, require_app=True):
+	i = 0
+	while 1:
+		app = getattr(widget, damn_mess, None)
+		if app: # and isinstance(app, QClockApp):
+			return app
+		widget = widget.parent()
+		if widget is None:
+			if require_app:
+				raise RuntimeError('Could not get app from parent')
+			return None
+
+		i += 1
+		if i==100:
+			if require_app:
+				raise RuntimeError('Could not get app from parent')
+			else:
+				return None
 
 
 def _argparser():

@@ -208,7 +208,7 @@ def get_qs_week(user_id, week, hide_empty=False):
 				'icon':           get_project_icon(taskwork_records[0].project, None),
 				'_sourcedata':    []
 				})
-			row['code'] = 'ANUS'#'{fm_project_name}/{hrs_activity_label}'.format(**row)
+			row['code'] = '{qshot_project[code]}/{activity_label}'.format(**row)
 			tasks_horizontal[task_id] = row
 		else:
 			row = tasks_horizontal[task_id]
