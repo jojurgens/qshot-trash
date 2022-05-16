@@ -87,24 +87,22 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		return {'value': value, 'display': display}
 
 	def _dayToolTipSetter(self, item, colConfigX, rowDataX, cellDataX):
-		import qshot.apps.qclock.scratch as scr
-		reload(scr)
-		return scr._dayToolTipSetter(self, item, colConfigX, rowDataX, cellDataX)
-		if rowDataX['comment']:
-			commentstr = '<i>%s</i><br>' % rowDataX['comment']
+		if rowDataX.get('comment'):
+			commentstr = '<br><i>%s</i><br>' % rowDataX['comment']
 		else:
 			commentstr = ''
-		html = ('<b><font color=darkblue>{datestr}</font></b><br>'
-				'{hrs_activity_label}<br>'
-				'<font color=rgb(44,44,44)>{fm_project_name}<br>'
-				'{commentstr}'
-				'<font color=darkgrey>Fetched: {fetchedstr}</font><br>'
-				.format(commentstr = commentstr,
-						datestr = rowDataX['date'].strftime('%A, %B %d'),
-						fetchedstr = rowDataX['fetched'].strftime('%H:%M:%S'),
-						**rowDataX))
+		projectname = rowDataX['qshot_project'].get('code') or rowDataX['fmproject'].get('name')
+		html = (u'<b>{activity_label}</b><br>'
+	            u'{projectname}<br>'
+	            u'{day}'
+	            u'{commentstr}'
+	            .format(day = rowDataX['dates'][colConfigX.code].strftime('%A, %B %m'),
+	                    commentstr     = commentstr,
+	                    activity_label = rowDataX['activity_label'],
+	                    projectname    = (rowDataX['qshot_project'].get('code')
+	                                      or rowDataX['fmproject'].get('name'))
+	                    ))
 		return html
-
 
 	def titleDataSetter(self, x, xx, colConfigX, rowDataX):
 		prname = (rowDataX['qshot_project'].get('name')

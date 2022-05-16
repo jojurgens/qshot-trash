@@ -53,7 +53,7 @@ class QClockWindow2(window2.FunkyWindow):
 		set_windows_app_id('QClock-beta')
 		self.setWindowIcon(qicons.launcher.tripleclock.QIcon)
 
-		isinstance(app, qclock_app.QClockApp)
+		isinstance(app, qclock_app.QClock)
 		self.app = app.connect(self)
 		self._popup = None
 

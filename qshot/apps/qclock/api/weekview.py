@@ -3,6 +3,9 @@ Fetches data from both Qore and Qshot and combines the results into
 one format that is used for display in QClock's WeekView. This code is
 kind of ugly, and will remain so, since we're deprecating Qore and
 spending more time on it than absolutely necessary is just wasted effort
+
+Note that this is primarily for gui display, so the results returnbe from
+here is formatted so that it plays nicely with Qshot/QGrid
 """
 
 import qshot
@@ -85,19 +88,6 @@ def get_fm_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None,
 
 	fmhours2 = []
 	for fh in fmhours:
-		## massage fm data before converting to Row entries
-		#fh2 = {k: fh[k] for k in ('activity_label', 'activity_name',
-		#                         'created',  'id')}
-		#fh2['qore_days'] = {}
-		#for i in range(1,32):
-		#	fh2['qore_days']['sheet_day']
-		#
-		#{k: fh[k] for k in fh.keys() if k.startswith('sheet_day')
-		#fh2['qore_columns_im_not_sure_about'] = \
-	    ##    {k: fh[k] for k in ('activity_type', 'billable', 'approve_hr',
-	    ##                        'approve_pm', 'approve_user', )}
-		###fh2['year'] =
-        #
 		assert fh['sheet_activity_id'] == fh['activity.id']
 		assert fh['sheet_employee_id'] == fh['fm_employee.id']
 		fh2 = {}
@@ -112,12 +102,6 @@ def get_fm_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None,
 					fh2[k.replace(' ', '_')] = v
 				else:
 					fh2[k] = v
-			#fh2.update({k: fh[k] for k in ('activity_label', 'activity_name',
-			#                               'created',  'id')})
-			#fh2['qore_columns_im_not_sure_about'] = \
-			#    {k: fh[k] for k in ('activity_type', 'billable', 'approve_hr',
-			#                        'approve_pm', 'approve_user', )}
-
 		if get_qshot_users:
 			fh2['qshot_user'] = qs_users.get(fh['sheet_employee_id'], {})
 		if get_qshot_projects:
@@ -125,7 +109,6 @@ def get_fm_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None,
 		fh2['code'] = (u'{sheet_year}/{sheet_month} - {project_name} - '
 					   u'{fm_employee[nickname]} - {activity_label}'
 					   .format(**fh2))
-		#fh2['code'] = 's'
 		fmhours2.append(fh2)
 	return fmhours2
 
@@ -207,12 +190,8 @@ def get_qs_week(user_id, week, hide_empty=False):
 	                                      'activity_number', 'activity_type')})
 
 	# And now get the Qshot TaskWork records
-	#default_row = {k:None for k in qore_rows[0]}
 	week_start = h.days_in_week(2022, week)[0]
 	dates = [week_start + dt.timedelta(days=d) for d in range(7)]
-	#day_names = ('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun')
-	#days_dates = dict(zip(('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'), dates))
-
 
 	taskworks = m.TaskWork.query(joined_load = ['task'])\
 	                      .filter(m.TaskWork.user_id==user_id,
@@ -265,10 +244,6 @@ def get_qs_week(user_id, week, hide_empty=False):
 		result = tasks_horizontal.values()
 	return result
 
-def merge_qshot_qore_hours(user, week, hide_empty=False):
-	qore_rows = get_fm_week(user['fm'], week, hide_empty)
-	qshot_rows = get_qs_week(user['id'], week, hide_empty)
-	return qore_rows + qshot_rows
 
 def get_project_icon(qs_project, fm_project, activity=''):
 	icon = None
@@ -289,5 +264,10 @@ def get_project_icon(qs_project, fm_project, activity=''):
 
  	return icon
 
+def merge_qshot_qore_hours(user, week, hide_empty=False):
+	qore_rows = get_fm_week(user['fm'], week, hide_empty)
+	qshot_rows = get_qs_week(user['id'], week, hide_empty)
+	return qore_rows + qshot_rows
+
 if __name__=='__main__':
-	shitBallzsBanana({'id': 15, 'fm': 375}, 19)
+	merge_qshot_qore_hours({'id': 15, 'fm': 375}, 19)

@@ -679,7 +679,7 @@ def connect_to_app2(widget, app=None, name='', persistent=True):
 
 	# this doesnt work properly with restarting:
 	if not isinstance(app, Application) \
-	   and not any([x in str(app) for x in ('PublishApp', 'QcutApp', 'QshotApp', 'QloadApp', 'QClockApp')]):
+	   and not any([x in str(app) for x in ('PublishApp', 'QcutApp', 'QshotApp', 'QloadApp', 'QClock')]):
 		raise TypeError('app')
 
 	if not name:

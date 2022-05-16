@@ -20,7 +20,7 @@ class TaskWorkFrame(QtGui.QFrame):
 
 	def __init__(self, parent, app, user, date, showSubmitButton=False):
 		super(TaskWorkFrame, self).__init__(parent)
-		isinstance(app, qclock_app.QClockApp)
+		isinstance(app, qclock_app.QClock)
 		self.app = app.connect(self)
 
 		self.setFrameShape(QtGui.QFrame.NoFrame)

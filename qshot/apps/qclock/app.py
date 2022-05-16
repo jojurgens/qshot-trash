@@ -1,4 +1,17 @@
 # -*- coding: utf-8 -*-
+"""
+This supports both old and new QClock guis, which make for some quite
+messy code in places. Once we feel good about the new weekview gui, all
+the old old code will be removed.
+
+On top of that, QClock still uses QOre for activities and Qshot for tasks,
+which is just a bloody nightmare to deal with. The QOre support will be
+completely removedf ion QClock 2.
+
+Ther are many ways this could be done better, but I just want to move on in my
+life and be done with this Qore/Qshot mess. Therefore, please send any complaints
+about code quality and the database schema to andreas.aanerud@microsoft.com
+"""
 from __future__ import print_function, absolute_import, division
 
 import os, sys, time
@@ -10,11 +23,10 @@ if __name__ == '__main__':
 	_here = os.path.dirname(__file__)
 	if _here == '':
 		_here = os.getcwd()
-	import imp as _imp
 	_x = os.path.dirname(_here)
 	while os.path.basename(_x) != 'qshot':
 		_x = os.path.dirname(_x)
-	_imp.load_module('startup', *_imp.find_module('startup', [_x])).startup()
+	imp.load_module('startup', *imp.find_module('startup', [_x])).startup()
 
 	try:
 		from qshot.apps.qclock import config
@@ -33,24 +45,9 @@ _total_time = time.time()
 
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
-
-from qshot.apps.qclock_old import qshot_readers
+import qshot.lib.helpers as h
 from . import config
-
-if False:
-	# the following imports aren't actually used here, but we include them to
-	# make it easy to locate code that is used by various widgets in this gui
-	import qshot.entities.taskwork.page.taskwork_page
-	import qshot.entities.taskwork.page.taskwork_toolbar
-	import qshot.entities.taskwork.page.taskwork_create
-	import qshot.entities.work.page.work_page
-	import qshot.entities.work.page.work_toolbar
-	import qshot.entities.work.page.work_toolbar_qclock
-	import qshot.apps.fmsync.filemaker
-	import qshot.apps.qclock_old.sync_hours
-	import qshot.apps.qclock_old.sync_hours_maintenance
-	import qshot.apps.qclock_old.update_fm_activities
-
+from . import api
 
 qshot._RUNNING_QCLOCK2 = True
 
@@ -58,28 +55,17 @@ from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
 
-if config.STANDALONE_APP:
-	_app_baseclass = object
-	_api_baseclass = object
-else:
-	from qshot.core import application2
-	_app_baseclass = application2.Application2
-	_api_baseclass = application2.Api2
-
-class _AppConfigHack(qshot.sdict):
-	pass
-
-
-class QClockApp(_app_baseclass):
+class QClock(object):
+	"""The main app"""
 	_name = 'QClock'
 	_version = 1.2
 	_minor_version = '5'
-	_log = loggers.getLogger(__name__ + '.QClockApp')
+	_log = loggers.getLogger(__name__ + '.QClock')
 
 	def __init__(self, user=None, date=None, week=None,
 				 attach_errorlogger=True, **swallow):
 		if not config.STANDALONE_APP:
-			super(QClockApp, self).__init__()
+			super(QClock, self).__init__()
 		self._id = (self._name, self._version)
 		self._version_str = '%s %s-beta%s' % (self._name, self._version,
 											  self._minor_version)
@@ -111,19 +97,17 @@ class QClockApp(_app_baseclass):
 			except:
 				self.user = ''
 
-		#self.activities = None
-		#self.tasks = None
 		self.context = None
 		self.logged_in_user = qshot.startup.LoggedInUser.user._HASH
 
-		self.api = Api(self.report_message)
+		self.api = api.Api(self.report_message)
 
 		# Compatibility hacks
 		self.app_id = self._id
 		self.preferences2018 = None
-		self.global_config = _AppConfigHack(app_id=self._id,
-											preferences2018 = None,
-											savedQsettings = {'qgrid': {}})
+		self.global_config = qshot.sdict(app_id=self._id,
+										 preferences2018 = None,
+										 savedQsettings = {'qgrid': {}})
 		self.report_message('Started')
 
 	def set_context(self, date=None, user=None, week=None, force=False,
@@ -152,9 +136,7 @@ class QClockApp(_app_baseclass):
 		    'week': self.week,
 			'qclock_entries': qclock_entries,
 		    'activities': activities,
-		    'tasks': tasks,
-			#'recent_tasks': recent_tasks,
-			#'user_tasks': user_tasks
+		    'tasks': tasks
 		    }
 
 		# Fetch data from QCore and/or Qshot database if the relevant context
@@ -164,57 +146,26 @@ class QClockApp(_app_baseclass):
 						  or self.context.date != self.date
 						  or self.context.user != self.user):
 			force = True
-		#refresh_data = force or (not self.context
-		#						 or self.context.date != self.date
-		#						 or self.context.user != self.user)
+
 		if config.SHOW_NEW_QCLOCK_PAGE and (force or qclock_entries is None):
 			data['qclock_entries'] = \
-				self.api.get_qclock_entries(self.user, self.week, self.hide_empty)
-		#	else:
-		#		raise Exception('raisin')
-		#		args['qclock_entries'] = self.context.qclock_entries
-		#else:
-		#	args['qclock_entries'] = None
+				self.api.get_weekview_entries(self.user, self.week, self.hide_empty)
 
 		if force or activities is None:
 			data['activities'] = self.api.get_activitity_hours(None, self.user,
 															   date=self.date)
-		#else:
-		#	args['activities'] = activities
 
 		if force or tasks is None:
 			data['tasks'] = self.api.get_task_hours(user=self.user,
 													date=self.date)
-		#else:
-		#	args['tasks'] = ta
 
-		#if force or refresh_data or not activities or not tasks:
-		#	if not activities:
-		#		args['activities'] = self.api.get_activitity_hours(None, self.user,
-		#														   date=self.date)
-		#	if not tasks:
-		#		args['tasks'] = self.api.get_task_hours(user=self.user,
-		#												date=self.date)
-
-		#if recent_tasks:
-		#	args['recent_tasks'] = recent_tasks
 		if not self.context or self.user != self.context.user: # or force?
 			data['recent_tasks'] = self.api.get_recent_tasks(self.user['id'])
 			data['user_tasks'] = self.api.get_user_tasks(self.user['id'])
 		else:
 			data['recent_tasks'] = self.context.recent_tasks
 			data['user_tasks'] = self.context.user_tasks
-		#else:
-		#	raise Exception('raisin')
-		#	args['recent_tasks'] = self.context.recent_tasks
 
-		#if user_tasks:
-		#	args['user_tasks'] = user_tasks
-		#if not self.context or self.user != self.context.user: # or force?
-		#	args['user_tasks'] = self.api.get_user_tasks(self.user['id'])
-		#else:
-		#	raise Exception('raisin')
-		#	args['user_tasks'] = self.context.user_tasks
 		wrongness = [k for k,v in data.items() if v is None]
 		if wrongness:
 			if wrongness==['qclock_entries'] and not config.SHOW_NEW_QCLOCK_PAGE:
@@ -243,12 +194,9 @@ class QClockApp(_app_baseclass):
 		data = {
 			'qclock_entries' : None if qclock_entries else self.context.qclock_entries,
 			'activities'     : None if activities     else self.context.activities,
-			'tasks'          : None if tasks          else self.context.tasks,
-			#'user_tasks'     : None if user_tasks     else self.context.user_tasks,
-			#'recent_tasks'   : None if recent_tasks   else self.context.recent_tasks
+			'tasks'          : None if tasks          else self.context.tasks
 		}
 		self.set_context(secret=123, **data)
-
 
 	def push_context(self):
 		"""
@@ -275,7 +223,8 @@ class QClockApp(_app_baseclass):
 				try:
 					func(self.context)
 				except Exception as err:
-					print('CONTESXT FUCKFAIL: ' + repr(err))
+					print('CONTEXT FUCKFAIL: ' + repr(err))
+
 				if blocked is not None:
 					# Restore signals where applicable
 					child.blockSignals(blocked)
@@ -289,14 +238,14 @@ class QClockApp(_app_baseclass):
 	def register_widget(self, objectName, widget, *x, **xx):
 		"""
 		Same as ``App.connect()``. Provided for backwards compatibility with
-		widgets that also need to work with the older Qshot app"""
+		widgets that also need to work with the Qshot version of this class"""
 		self.connect(widget)
 
 	def message_from_child(self, what_did, *args, **kwargs):
 		"""
-		Lazy ass alternmtive to passing signals up from an widget deep down
-		all the way up to app, so that we don't have to chain a million QSignals.
-		Haven't decided yet how to do this properly, or if something like this
+		Lazy ass alternative to passing signals up from an widget all the
+		way up to the app, so that we don't have to chain a million QSignals.
+		Haven't decided yet how to do this properly - or if something like this
 		ought to be supported in the first place.
 		"""
 		self._log.debug(what_did)
@@ -325,10 +274,8 @@ class QClockApp(_app_baseclass):
 	something_happened = message_from_child
 
 	def weekview_edited(self, **data):
-		from . import scratch
-		reload(scratch)
-		self._log.debug('Update FileMaker')
-		scratch.weekview_edited(self, **data)
+		self.api.save_weekview_entries(self.user, column=data['column'], value=data['value'],
+									   rows=data['rows'], what='hours')
 		datatype_changed = data['rows'][0]['data_type']
 		self.refresh_context(activities = datatype_changed=='Qore Activity',
 							 tasks = datatype_changed=='Qshot Task')
@@ -345,7 +292,7 @@ class QClockApp(_app_baseclass):
 		self._log.info('')
 		tm = time.time()
 		try:
-			syncer = self.api._sync_tasks(self.context)
+			syncer = self.api.sync_tasks(self.context)
 			data = syncer.report(return_data=True)
 			print(syncer.report())
 		except Exception as err:
@@ -370,7 +317,7 @@ class QClockApp(_app_baseclass):
 		}
 
 		try:
-			work, new = self.api._create_work_entry(**args)
+			work, new = self.api.create_work_entry(**args)
 		except Exception as err:
 			if error_callback:
 				# This is usually a gui callback that will display a QMessageBox
@@ -429,158 +376,7 @@ class QClockApp(_app_baseclass):
 			import qshot.lib.qdebug as qdebug
 			qdebug.report_message(**args)
 
-class Api(_api_baseclass):
-	_log = loggers.getLogger(__name__+'.Api')
 
-	if config.STANDALONE_APP:
-		def __init__(self, report):
-			if report:
-				self.report = report
-			else:
-				self.report = lambda *x, **xx: x
-
-		def find(self, *args, **kwargs):
-			return qshot.api._gui_find(*args, **kwargs)
-
-		def find_one(self, *args, **kwargs):
-			return qshot.api._gui_find_one(*args, **kwargs)
-
-		def set_column_value(self, entity_type, ids, column, value, return_type):
-			#self._log.debug('app set %s.%s value' % (entity_type, column))
-			args = locals().copy(); del args['self'], args['return_type']
-			from qshot.api import db
-			result = db.set_column_value(**args)
-
-			ids = map(str, ids)
-			self.report('set_column_value',
-						{'column': column, 'value': value,
-						 'ids': ','.join(ids),
-						 'result': result})
-			return result
-
-	def _create_work_entry(self, **kwargs):
-		from qshot.api.taskwork import find_or_create
-		work, new = find_or_create(return_type='entdict',
-								   debug={'return_new': True}, **kwargs)
-		self.report('create_taskwork_entry',
-					{'record': qshot._entity_hash(work),
-					 'new': new, 'args': kwargs})
-		return work, new
-
-	def _copy_previous_tasks(self, user, date):
-		from qshot.api.taskwork import copy_previous_day
-		new_entries, messages = copy_previous_day(user, date)
-		return new_entries, messages
-
-	def _sync_tasks(self, context):
-		self._log.debug(str(context))
-		from qshot.apps.qclock_old import sync_hours
-		tm = time.time()
-		syncer = sync_hours.ShitShakerSync(context.user['id'], context.date) # Evil code warning!
-		syncer.sync()
-		self.report('sync_tasks', {
-			'time': time.time()-tm,
-			'data': syncer.report(return_data=True)
-		})
-		return syncer
-
-	def get_task_hours(self, user, date):
-		self._log.debug('%s %s' % (user['shortname'], date))
-		"""
-		Get task work entries from Qshot's database. This is more or less what
-		QClock 2 will work with.
-		"""
-		filters = {
-	        'conditions': {
-	            'conditions': [
-	                {'_hello': u'qcock/e729',
-	                 'conditions': [['user_id', 'is', user['id']],
-	                                ['date', 'is', date]],
-	                 'operator': 'all'}]}}
-		result = self.find('TaskWork', filters, map_entity=False)
-		result.execute()
-		return result._raw or []
-
-	# Qore Activities .........................................................
-	def get_qclock_entries(self, user, week, hide_empty=False):
-		self._log.debug('%s %i' % (user['shortname'], week))
-		"""
-		Fetch data formatted the way it will be in Qclock 2. This is currently
-		used for the week view.
-		"""
-		from . import readers
-		reload(readers)
-		data = readers.merge_qshot_qore_hours(user=user, week=week,
-											  hide_empty=hide_empty)
-		return data
-
-	def _activity_hours_filters(self, user, date):
-		filters = {
-		    'add_missing_days': True,
-		    'filter_days': [date.day],
-		    'conditions': {
-		        'conditions': [
-		            {'_hello': u'qcock/12w1',
-		             'conditions': [['sheet_employee_id', 'is', user['fm']],
-		                            ['sheet_year', 'is', date.year],
-		                            ['sheet_month', 'is', date.month],
-		                            {'conditions': [
-		                                ['sheet_day_%i' % date.day, 'is_not', (None, 0)],
-		                                ['sheet_day_%i_text' % date.day, 'is_not', (None, '')]],
-		                             'operator': 'any'
-		                             }],
-		             'operator': 'all',
-		             'HACK__DAY': date.day,
-		             'FILTERHACK2021':[
-		                 ['sheet_employee_id', 'is', user['fm']],
-		                 ['sheet_year', 'is', date.year],
-		                 ['sheet_month', 'is', date.month],
-		                 {'conditions': [
-		                     ['sheet_day_%i' % date.day, 'is', (None, 0)],
-		                     ['sheet_day_%i_text' % date.day, 'is', (None, '')]],
-		                  'operator': 'all'
-		                  }],
-		             'operator': 'all'
-		             }
-		        ]}}
-		return filters
-
-	def get_activitity_hours(self, filters, user=None, date=None):
-		self._log.debug('')
-		if not filters:
-			filters = self._activity_hours_filters(user, date)
-		from qshot.apps.qclock_old.qshot_readers import get_fmhours_normalized
-		shithack = get_fmhours_normalized(filters, query_name='App.api.get_activitity_hours')
-		return shithack
-
-	def _update_fm_activities(self, entities, column, value):
-		self._log.debug('%s = %s' % (column, value))
-		"""Save data back to Qore"""
-		from qshot.apps.qclock_old import update_fm_activities
-		update_fm_activities.shitball(entities, column, value)
-
-		ids = map(str, [x['id'] for x in entities])
-		self.report('update_fm_activities',
-					{'column': column, 'value': value,
-					 'ids': ','.join(ids)})
-
-	# Qshot stuff..............................................................
-	def get_task_steps(self, entity_type, project, asset_type):
-		self._log.debug('%s %s %s' % (entity_type, project['code'], asset_type))
-		return qshot_readers.taskwork_steps(entity_type, project, asset_type,
-											query_name='App.api.get_task_steps')
-
-	def get_recent_tasks(self, user_id):
-		self._log.debug(str(user_id))
-		return qshot_readers.recent_tasks(user_id,
-										  query_name='App.api.get_recent_tasks')
-
-	def get_user_tasks(self, user_id):
-		self._log.debug(str(user_id))
-		return qshot_readers.user_tasks(user_id, query_name='App.api.get_user_tasks')
-
-
-import qshot.lib.helpers as h
 class Context(object):
 	_count = 0
 	def __init__(self, week, date, user, qclock_entries, activities, tasks,
@@ -612,16 +408,11 @@ class Context(object):
 		except UnicodeEncodeError:
 			return u'<Context %i at %s>' % (self._count, hex(int(id(self))))
 
-	#def _highlight_changed_widget(self, widget):
-	#	widget.setStyleSheet('border: 1px solid rgb(90,90,90)')
-	#	QtCore.QTimer.singleShot(500, lambda: widget.setStyleSheet('border: 1px solid transparent'))
-
-
 def get_app(widget, require_app=True):
 	i = 0
 	while 1:
 		app = getattr(widget, damn_mess, None)
-		if app: # and isinstance(app, QClockApp):
+		if app: # and isinstance(app, QClock):
 			return app
 		widget = widget.parent()
 		if widget is None:
@@ -635,7 +426,6 @@ def get_app(widget, require_app=True):
 				raise RuntimeError('Could not get app from parent')
 			else:
 				return None
-
 
 def _argparser():
 	# Experimental
@@ -676,7 +466,7 @@ def window_factory(parent=None, filters=None, splashscreen=True,
 	args = _argparser().parse_args().__dict__ # experimental
 	# -user raymond.kreppene -date 2022-04-23 -log_print -loglevel DEBUG -log_broadcast -logwindow
 
-	app = QClockApp(attach_errorlogger=attach_errorlogger, **args)
+	app = QClock(attach_errorlogger=attach_errorlogger, **args)
 	style.applyQshotStyle()
 
 	window = win.QClockWindow2(None, app)

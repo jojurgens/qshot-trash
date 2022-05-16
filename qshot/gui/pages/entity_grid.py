@@ -43,7 +43,7 @@ class PageGrid(qgrid.Controller):
 		classes = classes_or_modules or {}
 
 		assert (isinstance(APPX, qshot.core.application.Application)
-		        or any([x in str(APPX) for x in ('PublishApp', 'QcutApp', 'QshotApp', 'QClockApp')]))
+		        or any([x in str(APPX) for x in ('PublishApp', 'QcutApp', 'QshotApp', 'QClock')]))
 
 		# The methods in GridInject really belong to the main PageGrid class, but we
 		# keep them in a separate class for the time being
