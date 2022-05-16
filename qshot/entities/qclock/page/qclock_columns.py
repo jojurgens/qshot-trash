@@ -87,7 +87,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		return {'value': value, 'display': display}
 
 	def _dayToolTipSetter(self, item, colConfigX, rowDataX, cellDataX):
-		import qshot.apps.qclock2.scratch as scr
+		import qshot.apps.qclock.scratch as scr
 		reload(scr)
 		return scr._dayToolTipSetter(self, item, colConfigX, rowDataX, cellDataX)
 		if rowDataX['comment']:

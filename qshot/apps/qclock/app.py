@@ -17,7 +17,7 @@ if __name__ == '__main__':
 	_imp.load_module('startup', *_imp.find_module('startup', [_x])).startup()
 
 	try:
-		from qshot.apps.qclock2 import config
+		from qshot.apps.qclock import config
 		import _init_qt
 		_splash = 'qclock_beta.jpg' if config.SHOW_BETA_DESIGN else 'schedule.jpg'
 		_qapp, _SPLASHSCREEN = _init_qt.show_qshot_splashscreen(_splash)
@@ -25,7 +25,7 @@ if __name__ == '__main__':
 		_SPLASHSCREEN = None
 
 	import qshot
-	from qshot.apps.qclock2 import app
+	from qshot.apps.qclock import app
 	app.window_factory(splashscreen=_SPLASHSCREEN)
 	sys.exit(0)
 

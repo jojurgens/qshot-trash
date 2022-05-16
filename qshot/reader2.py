@@ -119,7 +119,7 @@ if 1:
 			return shithack
 
 		elif entity_type==qshot.constants.QCLOCK_DATA:
-			import qshot.apps.qclock2.readers as rd
+			import qshot.apps.qclock.readers as rd
 			reload(rd)
 			return rd.merge_qshot_qore_hours(375, 18)
 

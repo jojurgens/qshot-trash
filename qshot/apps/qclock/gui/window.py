@@ -4,7 +4,7 @@ from __future__ import print_function, absolute_import, division
 if __name__ == '__main__':
 	# Python 3 absolute imports go to hell
 	import qshot
-	from qshot.apps.qclock2 import app
+	from qshot.apps.qclock import app
 	app.window_factory()
 	import sys
 	sys.exit(0)

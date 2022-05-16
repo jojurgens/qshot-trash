@@ -12,7 +12,7 @@ from qshot.gui.widgets.projectmenu import ProjectMenuButton2
 from qshot.apps.qclock_old.sync_hours_helpers import _log1, _log2, _log3
 from qshot.apps.qclock_old import qshot_readers as clockread
 if qshot._RUNNING_QCLOCK2:
-	from  qshot.apps.qclock2 import app
+	from  qshot.apps.qclock import app
 from qshot import loggers
 LOG = loggers.getLogger('qshot.qclock.create')
 LOG.setLevel(loggers.NAG)
