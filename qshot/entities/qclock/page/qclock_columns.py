@@ -107,14 +107,15 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 
 
 	def titleDataSetter(self, x, xx, colConfigX, rowDataX):
-		projectname = rowDataX['qshot_project'].get('name') or rowDataX['fmproject'].get('name')
+		prname = (rowDataX['qshot_project'].get('name')
+		          or rowDataX['fm_project'].get('name'))
 		html = (u'<b><font color=lightblue>{activity_label}</font></b><br>'
-				u'<font color=lightgrey>{projectname}</font><br>'
-				.format(projectname=projectname, **rowDataX))
+				u'<font color=lightgrey>{prname}</font><br>'
+				.format(prname=prname, **rowDataX))
 		return {
 		    'value': rowDataX['activity_label'],
 		    'display': html,
-		    'group': projectname
+		    'group': prname
 		}
 
 from qshot.qt import QtGui, QtCore, Qt

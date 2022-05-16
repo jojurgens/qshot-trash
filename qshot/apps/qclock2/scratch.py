@@ -25,9 +25,6 @@ def weekview_edited(app, column, value, rows, what='hours', **swallow):
 
 		fm.execute_fm_query(' '.join(statement), commit=True)
 	else:
-		# set_taskwork_value > api.set_column_value > ([9175L], 'hours', 1.0, 'dict')
-		# sync_hours.ShitShakerSync( user_id, date)
-		# find or create taskwork entry
 		work = taskwork.find_or_create(user = app.user,
 									   task = row['_task'],
 									   date = row['dates'][column],

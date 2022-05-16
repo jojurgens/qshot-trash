@@ -1,3 +1,10 @@
+"""
+Fetches data from both Qore and Qshot and combines the results into
+one format that is used for display in QClock's WeekView. This code is
+kind of ugly, and will remain so, since we're deprecating Qore and
+spending more time on it than absolutely necessary is just wasted effort
+"""
+
 import qshot
 import qshot.lib.helpers as h
 import datetime as dt
@@ -9,16 +16,15 @@ from qshot.sql import model as m
 from qshot.apps.fmsync import filemaker as fm
 import qshot.qt.spyder.icon_manager as ima
 
-WEEK = 18 # split over 2 moths, so using for testing
-
 FM_HOURS_QUERY = """
-SELECT empl.shortname  AS `employee.name`,
-       empl.firstname  AS `employee.firstname`,
-       empl.middlename AS `employee.middlename`,
-       empl.lastname   AS `employee.lastname`,
-       empl.shortname  AS `employee.shortname`,
-       empl.nickname   AS `employee.nickname`,
-       empl.id         AS `employee.id`,
+SELECT hr.*,
+       empl.shortname  AS `fm_employee.name`,
+       empl.firstname  AS `fm_employee.firstname`,
+       empl.middlename AS `fm_employee.middlename`,
+       empl.lastname   AS `fm_employee.lastname`,
+       empl.shortname  AS `fm_employee.shortname`,
+       empl.nickname   AS `fm_employee.nickname`,
+       empl.id         AS `fm_employee.id`,
 
        ac.id             AS `activity.id`,
        ac.Name           AS `activity.name`,
@@ -30,14 +36,12 @@ SELECT empl.shortname  AS `employee.name`,
        ac.qs_asset_type  AS `activity.qs_asset_type`,
        ac.qs_step        AS `activity.qs_step`,
 
-       pr.code     AS `fmproject.code`,
-       pr.name     AS `fmproject.name`,
-       pr.campaign AS `fmproject.campaign`,
-       pr.status   AS `fmproject.status`,
-       pr.type     AS `fmproject.type`,
-       pr.state    AS `fmproject.state`,
-
-       hr.*
+       pr.code     AS `fm_project.code`,
+       pr.name     AS `fm_project.name`,
+       pr.campaign AS `fm_project.campaign`,
+       pr.status   AS `fm_project.status`,
+       pr.type     AS `fm_project.type`,
+       pr.state    AS `fm_project.state`
 FROM `qa_hours` AS hr
     LEFT JOIN `qa_employees_safe` AS empl ON  empl.id = hr.sheet_employee_id
     LEFT JOIN `qa_projects`       AS pr   ON  pr.id   = hr.project_id
@@ -70,7 +74,6 @@ def get_fm_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None,
 		querystr += ("(qs_entity_type IS NULL OR qs_entity_type ='')"
 					 "\n    AND (qs_step IS NULL OR qs_step='')")
 
-
 	fmhours = fm.execute_fm_query(querystr, use_test_db=use_test_db)
 
 	if get_qshot_users:
@@ -82,7 +85,22 @@ def get_fm_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None,
 
 	fmhours2 = []
 	for fh in fmhours:
-		fh2 = {} # massage fm data before converting to Row entries
+		## massage fm data before converting to Row entries
+		#fh2 = {k: fh[k] for k in ('activity_label', 'activity_name',
+		#                         'created',  'id')}
+		#fh2['qore_days'] = {}
+		#for i in range(1,32):
+		#	fh2['qore_days']['sheet_day']
+		#
+		#{k: fh[k] for k in fh.keys() if k.startswith('sheet_day')
+		#fh2['qore_columns_im_not_sure_about'] = \
+	    ##    {k: fh[k] for k in ('activity_type', 'billable', 'approve_hr',
+	    ##                        'approve_pm', 'approve_user', )}
+		###fh2['year'] =
+        #
+		assert fh['sheet_activity_id'] == fh['activity.id']
+		assert fh['sheet_employee_id'] == fh['fm_employee.id']
+		fh2 = {}
 		for k, v in fh.items():
 			if '.' in k:
 				key, subkey = k.split('.')
@@ -90,26 +108,37 @@ def get_fm_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None,
 				fh2[key][subkey] = v
 			else:
 				# Sam's stupid column naming
-				fh2[k.replace(' ', '_')] = v
+				if ' ' in k:
+					fh2[k.replace(' ', '_')] = v
+				else:
+					fh2[k] = v
+			#fh2.update({k: fh[k] for k in ('activity_label', 'activity_name',
+			#                               'created',  'id')})
+			#fh2['qore_columns_im_not_sure_about'] = \
+			#    {k: fh[k] for k in ('activity_type', 'billable', 'approve_hr',
+			#                        'approve_pm', 'approve_user', )}
 
-		fh2['code'] = (u'{sheet_year}/{sheet_month} - {project_name} - '
-					   u'{employee[nickname]} - {activity_label}'
-					   .format(**fh2))
 		if get_qshot_users:
 			fh2['qshot_user'] = qs_users.get(fh['sheet_employee_id'], {})
 		if get_qshot_projects:
 			fh2['qshot_project'] = qs_projects.get(fh['project_id'],{})
+		fh2['code'] = (u'{sheet_year}/{sheet_month} - {project_name} - '
+					   u'{fm_employee[nickname]} - {activity_label}'
+					   .format(**fh2))
+		#fh2['code'] = 's'
 		fmhours2.append(fh2)
 	return fmhours2
 
 
 def get_fm_week(user_fm, week, hide_empty=False):
+	"""The main Qore reader for data that will be shown in the Week View."""
 	# FIXME: Weeks that contain two months
+	# DONTFIXME: The year 2022 is hard coded here. If we're still using this
+	#            module in 2023, we've failed miserably
 	week_start = h.days_in_week(2022, week)[0]
 	dates = [week_start + dt.timedelta(days=d) for d in range(7)]
 	days = [d.day for d in dates]
 	day_names = ('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun')
-	#days_dates = dict(zip(day_names, dates))
 
 	if dates[0].month == dates[6].month:
 		month = dates[0].month
@@ -130,9 +159,16 @@ def get_fm_week(user_fm, week, hide_empty=False):
 
 	qore_rows = []
 	for fmhr in fm_hours: # fmhr = fm_hours[0]
-		entry = {k: v for k, v in fmhr.items() if not k.startswith('sheet_day')
-				 and k not in ('imported_hours', 'payment_type', 'project_id',
-							   'project_name', 'sheet_flag') }
+		entry = {k: fmhr[k] for k in ['id', 'activity', 'activity_label',
+		                              'activity_name', 'code', 'created',
+		                              'fm_employee', 'fm_project', 'qshot_project']}
+		entry['projectname'] = fmhr['fm_project']['name']
+
+		entry['qore_columns_im_not_sure_about'] = \
+		    {k: fmhr[k] for k in ['sheet_flag',  'imported_hours', 'payment_type',
+		                          'activity_number', 'activity_type', 'approve_hr',
+		                          'approve_pm', 'approve_user', 'billable',
+		                          'days_locked']}
 		entry['dates'] = dict(zip(day_names, dates))
 		entry['days'] = []
 		for i in range(7):
@@ -145,12 +181,12 @@ def get_fm_week(user_fm, week, hide_empty=False):
 			})
 			entry[day_names[i]] =  float(fmhr['sheet_day_%i' % days[i]] or 0)
 			entry.update({
-				'_thumbnail': '',
+				#'_thumbnail': '',
 				'fetched': dt.datetime.now(),
 				'entity_type': 'qclock',
 				'data_type': 'Qore Activity',
 				'icon': get_project_icon(fmhr['qshot_project'],
-										 fmhr['fmproject'],
+										 fmhr['fm_project'],
 										 fmhr['activity_label'])
 			})
 		qore_rows.append(entry)
@@ -199,14 +235,15 @@ def get_qs_week(user_id, week, hide_empty=False):
 			    'dates':          dict(zip(('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'), dates)),
 				'data_type':      'Qshot Task',
 				"days":           [],
-				"fmproject":      {},
+				"fm_project":     {},
+				"fm_employee":    {},
 				'qshot_project':  qshot._entity_hash(taskwork_records[0].project),
 				'activity_label': taskwork_records[0].task.code,
 				'fetched':        fetched,
-				'_task':          taskwork_records[0].task.extract(),
+				'qshot_task':     taskwork_records[0].task.extract(),
 				'id':             task_id * -1,
 				'icon':           get_project_icon(taskwork_records[0].project, None),
-				'_sourcedata':    []
+				#'_sourcedata':    []
 				})
 			row['code'] = '{qshot_project[code]}/{activity_label}'.format(**row)
 			tasks_horizontal[task_id] = row
@@ -227,7 +264,6 @@ def get_qs_week(user_id, week, hide_empty=False):
 	else:
 		result = tasks_horizontal.values()
 	return result
-
 
 def merge_qshot_qore_hours(user, week, hide_empty=False):
 	qore_rows = get_fm_week(user['fm'], week, hide_empty)
