@@ -1,3 +1,4 @@
+from qshot.api import taskwork
 from qshot import _entity_hash as _hash
 from . import filemaker as fm
 
@@ -23,6 +24,18 @@ def weekview_edited(app, column, value, rows, what='hours', **swallow):
 		statement.append(u'WHERE id=%i' % fm_id)
 
 		fm.execute_fm_query(' '.join(statement), commit=True)
+	else:
+		# set_taskwork_value > api.set_column_value > ([9175L], 'hours', 1.0, 'dict')
+		# sync_hours.ShitShakerSync( user_id, date)
+		# find or create taskwork entry
+		work = taskwork.find_or_create(user = app.user,
+									   task = row['_task'],
+									   date = row['dates'][column],
+									   add_to_session = True,
+									   return_type = 'declarative',
+									   commit = False)
+		work.hours = value
+		work.commit()
 
 
 
@@ -30,32 +43,35 @@ def weekview_edited(app, column, value, rows, what='hours', **swallow):
 import pprint
 def _dayToolTipSetter(self, item, colConfigX, rowDataX, cellDataX):
 	if rowDataX.get('comment'):
-		commentstr = '<i>%s</i><br>' % rowDataX['comment']
+		commentstr = '<br><i>%s</i><br>' % rowDataX['comment']
 	else:
 		commentstr = ''
 	projectname = rowDataX['qshot_project'].get('code') or rowDataX['fmproject'].get('name')
 	html = (u'<b>{activity_label}</b><br>'
             u'{projectname}<br>'
+	        u'{day}'
             u'{commentstr}'
-            u'<font color=darkgrey>Fetched: {fetchedstr}</font><br>'
-            .format(commentstr     = commentstr,
-                    activity_label = rowDataX['activity_label'],
+            .format(day = rowDataX['dates'][colConfigX.code].strftime('%A, %B %m'),
+	                commentstr     = commentstr,
+	                activity_label = rowDataX['activity_label'],
 	                projectname    = (rowDataX['qshot_project'].get('code')
-	                                  or rowDataX['fmproject'].get('name')),
-                    fetchedstr     = rowDataX['fetched'].strftime('%H:%M:%S')))
+	                                  or rowDataX['fmproject'].get('name'))
+					))
+    #                fetchedstr     = rowDataX['fetched'].strftime('%H:%M:%S')))
+    #        u'<font color=darkgrey>Fetched: {fetchedstr}</font><br>'
 
-	if rowDataX['data_type']=='Qore Activity':
-		debug = {k: rowDataX[k] for k in ('id', 'data_type', 'days', 'activity', 'dates',
-		                                  'fmproject', 'qshot_project', 'employee')}
-	else:
-		debug = {k: rowDataX[k] for k in ('id', 'data_type', 'dates',
-			                              'mon', 'tue', 'wed', 'thu', 'fri',
-		                                  'sat', 'sun')}
-		debug['task'] = _hash(rowDataX['_task'],
-		                      extra_columns=['step', 'bid_days', 'status',
-		                                     'worked', 'remaining', 'usernames'])
-		debug['days'] = [_hash(tw, extra_columns=['date', 'hours', 'status'])
-		                 for tw in rowDataX['days']]
-
-	html += '<hr><pre>%s</pre>' % pprint.pformat(debug).replace(" u'", " '")
+	#if rowDataX['data_type']=='Qore Activity':
+	#	debug = {k: rowDataX[k] for k in ('id', 'data_type', 'days', 'activity', 'dates',
+	#	                                  'fmproject', 'qshot_project', 'employee')}
+	#else:
+	#	debug = {k: rowDataX[k] for k in ('id', 'data_type', 'dates',
+	#		                              'mon', 'tue', 'wed', 'thu', 'fri',
+	#	                                  'sat', 'sun')}
+	#	debug['task'] = _hash(rowDataX['_task'],
+	#	                      extra_columns=['step', 'bid_days', 'status',
+	#	                                     'worked', 'remaining', 'usernames'])
+	#	debug['days'] = [_hash(tw, extra_columns=['date', 'hours', 'status'])
+	#	                 for tw in rowDataX['days']]
+    #
+	#html += '<hr><pre>%s</pre>' % pprint.pformat(debug).replace(" u'", " '")
 	return html

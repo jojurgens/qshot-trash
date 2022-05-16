@@ -39,9 +39,13 @@ def find_or_create(user, task=None, entity=None, step='', date=None,
 
 	if not task:
 		# Transparently fetch existing task for this entity/step, or create it
+		assert step
 		task = api_task.find_or_create(entity, step, debug=debug)
 		if debug.get('return_new'):
 			task, task_is_new = task
+
+	if not step:
+		step = task.step
 
 	user = _base.resolve('User', user)
 
