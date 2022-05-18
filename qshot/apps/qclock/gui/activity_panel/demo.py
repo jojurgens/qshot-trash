@@ -1,10 +1,15 @@
-import time
+from  __future__ import absolute_import
 
+import os, sys
 import qshot
-from qshot import loggers
-LOG = loggers.getLogger(__name__)
 
-def demo():
+if __name__=='__main__':
+	sys.path.insert(0, os.path.dirname(os.path.dirname(__file__))) # py3 go to hell
+	from activity_panel import demo
+from activity_panel import app, gui
+
+
+def run():
 	from qshot.qt import QtGui
 	from qshot.lib.qdebug import widgets as debugwidgets
 	qapp = QtGui.QApplication.instance()
@@ -14,14 +19,14 @@ def demo():
 		applyStyle()
 
 	def makeDialog(parent):
-		import app, gui # py3 absolute imports can go to hell
 		reload(app)
 		reload(gui)
-		app = app.ActivityApp()
-		dialog = gui.ActivityDialog(parent, app)
+		activity_app = app.ActivityApp()
+		dialog = gui.ActivityDialog(parent, activity_app)
 		dialog.resize(900, 500)
 		dialog.show()
-		app.set_context()
+		app.window = dialog
+		activity_app.set_context()
 
 	widget = QtGui.QWidget()
 	lay = QtGui.QHBoxLayout(widget)
@@ -39,4 +44,6 @@ def demo():
 
 
 if __name__=='__main__':
-	demo()
+	sys.path.insert(0, os.path.dirname(os.path.dirname(__file__))) # py3 go to hell
+	from activity_panel import demo
+	demo.run()

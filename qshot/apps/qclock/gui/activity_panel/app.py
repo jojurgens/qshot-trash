@@ -1,4 +1,6 @@
 # Mostly duplicate of qclock.app, but trying out a few things here. Will merge when done
+from  __future__ import absolute_import
+
 import time
 import datetime as dt
 import qshot
@@ -7,10 +9,12 @@ from qshot import loggers
 class App(object):
 	_log = loggers.getLogger(__name__ + '.QClock')
 
-	def __init__(self, attach_errorlogger='dev' not in __file__, **swallow):
+	def __init__(self, attach_errorlogger='dev' not in __file__,
+				 parent_app=None, **swallow):
 		self._id = (self._name, self._version)
 		self._version_str = '%s %s-beta%s' % (self._name, self._version,
 											  self._minor_version)
+		self._parent_app = parent_app
 
 		if attach_errorlogger:
 			# Setup logging to RollBar
@@ -71,6 +75,8 @@ class App(object):
 					child.blockSignals(blocked)
 
 		for widget, properties in self._subscribers:
+			if not properties:
+				continue
 			data = {}
 			for prop in properties:
 				if (not self._previous_context
@@ -78,7 +84,7 @@ class App(object):
 					data[prop] = self.context[prop]
 			if data:
 				data['_updated'] = dt.datetime.now()
-				widget.propsChanged(data)
+				widget._propsChanged(data)
 
 	def connect(self, child):
 		if child not in self._children:
@@ -120,6 +126,24 @@ class App(object):
 			import qshot.lib.qdebug as qdebug
 			qdebug.report_message(**args)
 
+	def save_settings(self):
+		"""
+		Need to figure out the best way to do this...
+
+		Qshot uses QSettings, but that sucks in multiple ways. So should we use
+		json, yaml, .ini files, database?
+
+		Database is probably ythe best, since user settings won't be boind to the
+		machine it is saved on. Buyt maybe we should have a fallback to some kind
+		of local storage for offline use.
+
+		Should each widget save it's own state or should the top gui do it?
+
+		How to identify each widget in the saved settings. Qshot uses objectName(),
+		but that requires making sure that every objectName is unique
+		"""
+		raise NotImplementedError('save_settings')
+
 
 class ActivityApp(App):
 	_name = 'ActivityApp'
@@ -137,53 +161,88 @@ class ActivityApp(App):
 		self.push_context()
 
 	def refresh_context(self, refresh_projects=False, refresh_activities=False,
-						projects = None, activities = None,
-						active_project=None, active_activity=None):
+						refresh_tasks=False, projects=None, activities=None,
+						tasks=None, active_project=None, active_activity=None,
+						active_task=None):
 		self._previous_context = self.context
+		current_context = self.context
+
 		if refresh_activities:
 			assert active_project
 			activities = self.api.get_activities(project_id=active_project['id'])
+
 		if refresh_projects:
 			projects = self.api.get_projects()
 
-		self._previous_context = self.context
-		current_context = self.context
-		self.context = Context(
-			projects        = projects        or current_context.projects,
-			activities      = activities      or current_context.activities,
-			active_project  = active_project  or current_context.active_project,
-			active_activity = active_activity or current_context.active_activity
-		)
+		if refresh_tasks:
+			tasks = self.api.get_tasks(active_project  or current_context.active_project,
+									   active_activity or current_context.active_activity)
+
+		args = {}
+		for key, passed, previous in (
+			('projects',        projects       , current_context.projects),
+			('activities',      activities     , current_context.activities),
+			('tasks',           tasks          , current_context.tasks),
+			('active_project',  active_project , current_context.active_project),
+			('active_activity', active_activity, current_context.active_activity),
+			('active_task',     active_task    , current_context.active_task)):
+			if passed is None:
+				args[key] = previous
+			else:
+				args[key] = passed
+
+		self.context = Context(**args)
 		self.push_context()
 		return self.context
 
 	def message_from_child(self, what_did, args):
-		if what_did=='item_clicked' and args['what'] == 'projects':
-			self.refresh_context(active_project=args['value'],
-								 refresh_activities=True)
-
-		elif what_did=='item_clicked' and args['what'] == 'activities':
-			self.refresh_context(active_activity=args['value'])
+		if what_did=='item_clicked':
+			if args['what'] == 'projects':
+				self.refresh_context(active_project=args['value'],
+									 refresh_activities=True)
+			elif args['what'] == 'activities':
+				activity = args['value']
+				self.refresh_context(active_activity=activity,
+									 refresh_tasks=activity['_is_qshot'])
+			elif args['what'] == 'tasks':
+				self.refresh_context(active_task=args['value'])
+			else:
+				raise RuntimeError('You must have done something silly')
 
 		elif what_did=='refresh_projectlist':
 			self.refresh_context(refresh_projects=True)
 
 		elif what_did=='add_activity':
-			self.add_activity(data['activity'])
+			# kick message upstairs
+			args = {
+				'activity': self.context.active_activity,
+				'task': self.context.active_task}
 
+			activity = self.context.active_activity or {}
+			if not self.context.active_project:
+				self.show_warning('Nothing selected', 'Please select a project and an activity')
+			elif activity.get('_is_qshot') and not self.context.active_task:
+				self.show_warning('Nothing selected', 'Please select a Qshot task')
+			elif not activity:
+				self.show_warning('Nothing selected', 'Please select an activity')
+			else:
+				if self._parent_app:
+					self._parent_app.message_from_child('add_weekview_activity',
+														{'activity': activity,
+														 'task': self.context.active_task})
+				else:
+					raise NotImplementedError('add_activity')
 		else:
 			raise RuntimeError('No idea what to do about this')
 
-	def add_activity(self, activity):
-		"""Create row for given activity in qa_hours table on current user/month
+	def show_warning(self, title, message):
+		if not self.window:
+			raise RuntimeError(message)
+		from qshot.qt import QtGui
+		QtGui.QMessageBox.warning(self.window, title, message,
+								  QtGui.QMessageBox.Ok)
 
-		TODO:
 
-		* Assert that current user is allowed to add use given activity.
-		  I don't think this supported in Qore, so we'll need to roll our own.
-		* Assert that activity isn't locked
-		"""
-		raise NotImplementedError('add_activity')
 
 
 
@@ -193,28 +252,79 @@ class Api(object):
 		from qshot.apps.qclock.api.filemaker import execute_fm_query
 		return execute_fm_query(querystr)
 
+	def get_qshot_projects(self):
+		from qshot.api import execute_query
+		qshot_projects = execute_query('SELECT id, fm, code, name'
+									   ' FROM Project'
+									   ' WHERE fm IS NOT NULL '
+									   '   AND retired = 0')
+		return qshot_projects
+
 	def get_projects(self, state='active'):
 		from qshot.apps.qclock.api.filemaker import execute_fm_query
 		querystr = "SELECT * FROM qa_projects"
 		if state:
 			querystr += " WHERE state='%s'" % state
-		return execute_fm_query(querystr)
+		fm_projects = execute_fm_query(querystr)
+		qs_projects = self.get_qshot_projects()
+		qs_projects = {x['fm']: x for x in qs_projects}
+
+		# Do some hacky updates
+		for fmpr in fm_projects:
+			qs_project = qs_projects.get(fmpr['id'])
+			if qs_project:
+				fmpr['_is_qshot'] = True
+				fmpr['_qshot_project'] = qs_project
+			else:
+				fmpr['_is_qshot'] = False
+				fmpr['_qshot_project'] = None
+			fmpr['_is_active'] = fmpr['state'] = 'Active'
+		return fm_projects
 
 	def get_activities(self, project_id, active_only=False):
 		activities = self.fm_query('SELECT * from qa_activities'
 								   ' WHERE project_id=%i'
 								   ' ORDER BY name'
 								   % project_id)
+		# Do some hacky updates
+		for ac in activities:
+			ac['_is_qshot']  = all([ac['qs_entity_type'], ac['qs_step']])
+			ac['_is_active'] = not ac['ended_task'] # fixme: also use starting_date?
 		return activities
+
+	def get_tasks(self, project, activity):
+		# ToDo: Optimize this query, filter by assigned user, status etc -  and cache results
+		tm  = time.time()
+		from qshot.sql.model import Task, Asset
+		from qshot.sql.helpers import replace_sessions, print_query
+		replace_sessions()
+		link_type = activity['qs_entity_type']
+		query = Task.query(joined_load = [link_type.lower()])\
+			        .filter(Task.project_id == project['_qshot_project']['id'],
+							Task.link_type == link_type,
+							Task.status != 'omt',
+							Task.step == activity['qs_step'])\
+		            .order_by(Task.code)
+		if activity['qs_asset_type']:
+			query = query.join(Task.asset)\
+						 .filter(Asset.type==activity['qs_asset_type'])
+		#print_query(query)
+		tasks = query.all()
+		data = [t.extract() for t in tasks]
+		print('taskquery: %i tasks in %s sec' % (len(tasks), time.time()-tm))
+		return data
 
 
 class Context(qshot.sdict):
-	def __init__(self, projects, activities, active_project=None, active_activity=None):
+	def __init__(self, projects, activities, tasks,
+				 active_project=None, active_activity=None, active_task=None):
 		#self._context_created = dt.datetime.now()
-		self.projects = projects or []
-		self.activities = activities or []
-		self.active_project = active_project
+		self.projects        = projects or []
+		self.activities      = activities or []
+		self.tasks           = tasks or []
+		self.active_project  = active_project
 		self.active_activity = active_activity
+		self.active_task     = active_task
 
 	def __str__(self):
 		text = u'Context (%i projects, %i activities)' % (len(self.projects),
@@ -242,3 +352,14 @@ def get_app(widget, require_app=True):
 		raise RuntimeError('Could not get app from parent')
 	isinstance(app, App)
 	return app
+
+def make_dialog(parent, parent_app, dont_close=False):
+	from .gui import ActivityDialog
+
+	app = ActivityApp(parent_app=parent_app)
+	dialog = ActivityDialog(parent, app, dont_close=dont_close)
+	dialog.resize(900, 500)
+	app.window = dialog
+
+	app.set_context()
+	return dialog

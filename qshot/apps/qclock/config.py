@@ -1,4 +1,3 @@
-STANDALONE_APP = True    # don't inherit from core.application2
 SHOW_NEW_QCLOCK_PAGE = True
 ADD_WIDGET_TOOLTIPS = False
 SHOW_BETA_DESIGN = SHOW_NEW_QCLOCK_PAGE

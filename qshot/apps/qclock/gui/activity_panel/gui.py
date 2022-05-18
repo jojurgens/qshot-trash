@@ -1,17 +1,21 @@
+from  __future__ import absolute_import
 import pprint
+
 import qshot
 from qshot.qt import QtGui, QtCore, Qt, BlockAppSignals
 import qshot.qt.qtwidgets2 as qtw
-from qshot.qt.projexui.widgets.xtreewidget import xtreewidget
-from qshot.qt.widgets import lineEdit
+from . import listwidgets
+if 'dev' in __file__:
+	reload(listwidgets) # yeah, I know
 
 
 class ActivityDialog(QtGui.QDialog):
 	somethingHappened = QtCore.Signal(str, dict)
 
-	def __init__(self, parent, app, build=True):
+	def __init__(self, parent, app, dont_close=False, build=True):
 		super(ActivityDialog, self).__init__(parent)
 		self.setAttribute(Qt.WA_DeleteOnClose)
+		self._dont_close = dont_close
 
 		self.app = app
 		self.app.connect(self)
@@ -23,13 +27,19 @@ class ActivityDialog(QtGui.QDialog):
 		self.buildLayout()
 
 	def buildWidgets(self):
-		self.projectList = ItemList(self, 'projects', 'name')
-		self.projectList.setMaximumWidth(250)
-		self.activityList = ItemList(self, 'activities', 'label')
-		self.activityList.setMaximumWidth(250)
+		self.projectList = listwidgets.ProjectList(self, 'projects', 'name')
+		self.projectList.setMaximumWidth(175)
+		self.projectList.build()
+
+		self.activityList = listwidgets.ActivityList(self, 'activities', 'label')
+		self.activityList.setMaximumWidth(200)
+		self.activityList.build()
+
+		self.taskList = listwidgets.TaskList(self, 'tasks', 'code')
+		self.taskList.setMaximumWidth(200)
+		self.taskList.build()
 
 		self.commandPanel = CommandPanel(self)
-
 		self.debugBaby = DebugText(self, self.app)
 
 	def buildLayout(self):
@@ -37,10 +47,29 @@ class ActivityDialog(QtGui.QDialog):
 		self.setLayout(self.mainLayout)
 		self.mainLayout.addWidget(self.projectList)
 		self.mainLayout.addWidget(self.activityList)
+		self.mainLayout.addWidget(self.taskList)
 		layout2 = QtGui.QVBoxLayout()
 		self.mainLayout.addLayout(layout2)
 		layout2.addWidget(self.debugBaby)
 		layout2.addWidget(self.commandPanel)
+
+	def close(self):
+		if self._dont_close:
+			self.hide()
+		else:
+			super(ActivityDialog, self).close()
+
+
+	def reject(self):
+		self.close()
+
+##	def closeEvent(self, event):
+##		if self._dont_close:
+##			self.hide()
+##			event.ignore()
+##		else:
+##			super(ActivityDialog, self).closeEvent(event)
+
 
 class DebugText(QtGui.QTextEdit):
 	def __init__(self, parent, app):
@@ -60,12 +89,18 @@ class DebugText(QtGui.QTextEdit):
 						' <b>id:</b> {id}, <b>label:</b> {label}, <b>ended_task:</b> {ended_task}'
 						'<br><br>'
 						.format(**context.active_activity))
+		if context.active_task:
+			text.append(u'TASK:<br>'
+						' <b>id:</b> {id}, <b>code:</b> {code}, <b>status:</b> {status}'
+						'<br><br>'
+						.format(**context.active_task))
 		self.setHtml('\n'.join(text))
+
 
 class CommandPanel(qtw.Widget):
 	def __init__(self, parent):
 		super(CommandPanel, self).__init__(parent)
-		from app import get_app # py3 absolute imports can go to hell
+		from .app import get_app
 		self.app = get_app(self)
 		self.app.connect(self)
 
@@ -74,71 +109,4 @@ class CommandPanel(qtw.Widget):
 			qtw.PushButton(self, 'Refresh Projects',
 						   clicked = lambda *x: callback('refresh_projectlist', {}))
 			qtw.PushButton(self, 'Select Activity',
-						   clicked = lambda *x: callback('selected_activity', {}))
-
-
-class ItemList(QtGui.QWidget):
-	def __init__(self, parent, what, columnName):
-		super(ItemList, self).__init__(parent)
-		self.setObjectName('ItemList-%s' % what)
-
-		from app import get_app # py3 absolute imports can go to hell
-		self.app = get_app(self)
-		self.app.subscribe(self, what)
-
-		self._what = what
-		self._columnName = columnName
-		self.props = None
-
-		self.buildWidgets()
-		self.buildLayout()
-		self.connectSignals()
-
-	def __repr__(self):
-		return '<%s %s at %s>' % (self.__class__.__name__, self.objectName(),
-								  hex(int(id(self))))
-
-	def buildWidgets(self):
-		self.searchLine = lineEdit.ClearableLineEdit(self)
-		self.searchLine.setPlaceholderText('Filter %s' % self._what)
-
-		self.listWidget = xtreewidget.XTreeWidget(self)
-		header = QtGui.QTreeWidgetItem(['',"Name"])
-		self.listWidget.setHeaderItem(header)
-
-		self.listWidget.setColumnWidth(0, 40)
-		self.listWidget.header().hide()
-		self.listWidget.setMouseTracking(True)
-		self.listWidget._hoverHack = True
-		self.listWidget.setHoverMode(xtreewidget.XTreeWidget.HoverMode.HoverItems)
-		self.listWidget.setHoverBackground(QtGui.QBrush(QtGui.QColor('darkgreen')))
-		self.listWidget.setFilteredColumns([0])
-
-		self.debugLabel = QtGui.QLabel()
-
-	def buildLayout(self):
-		self.mainLayout = QtGui.QVBoxLayout(self)
-		self.mainLayout.addWidget(self.searchLine)
-		self.mainLayout.addWidget(self.listWidget)
-		self.mainLayout.addWidget(self.debugLabel)
-
-	def connectSignals(self):
-		self.searchLine.textChanged.connect(self.listWidget.filterItems)
-		self.listWidget.itemClicked.connect(self.itemClicked)
-
-	def propsChanged(self, props):
-		with BlockAppSignals():
-			self.props = props
-			self.listWidget.clear()
-			for entry in self.props[self._what]:
-				value = entry[self._columnName]
-				item = QtGui.QTreeWidgetItem(self.listWidget, [value])
-				item.setData(1, Qt.EditRole, value) # used for filtering
-				item.setData(1, Qt.UserRole, entry) # used when calling self.app.message_from_child
-
-				self.listWidget.setFirstItemColumnSpanned(item, True) # meh
-			self.debugLabel.setText(str(props['_updated']))
-
-	def itemClicked(self, item):
-		self.app.message_from_child('item_clicked', {'what': self._what,
-													 'value': item.data(1, Qt.UserRole)})
+						   clicked = lambda *x: callback('add_activity', {}))

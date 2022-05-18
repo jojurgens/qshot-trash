@@ -64,8 +64,6 @@ class QClock(object):
 
 	def __init__(self, user=None, date=None, week=None,
 				 attach_errorlogger=True, **swallow):
-		if not config.STANDALONE_APP:
-			super(QClock, self).__init__()
 		self._id = (self._name, self._version)
 		self._version_str = '%s %s-beta%s' % (self._name, self._version,
 											  self._minor_version)
@@ -269,6 +267,12 @@ class QClock(object):
 		elif what_did=='edit_weekview':
 			self.weekview_edited(**kwargs)
 
+		elif what_did=='show_add_activities_dialog':
+			self.window.showAddActivitiesDialog()
+
+		elif what_did=='add_weekview_activity':
+			self.add_weekview_activity(**kwargs)
+
 		else:
 			raise Exception('Unknown operation: %s' % what_did)
 	something_happened = message_from_child
@@ -306,6 +310,17 @@ class QClock(object):
 		elif success_callback:
 			success_callback(unicode(syncer.report()))
 		return syncer
+
+	def add_weekview_activity(self, *args, **kwargs):
+		"""Create row for given activity in qa_hours table on current user/month
+
+		TODO:
+
+		* Assert that current user is allowed to add use given activity.
+		  I don't think this supported in Qore, so we'll need to roll our own.
+		* Assert that activity isn't locked
+		"""
+		raise NotImplementedError('add_weekview_activity')
 
 	def create_work_entry(self, entity, step,
 						  success_callback=None, warn_callback=None, error_callback=None):

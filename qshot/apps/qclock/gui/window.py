@@ -56,6 +56,7 @@ class QClockWindow2(window2.FunkyWindow):
 		isinstance(app, qclock_app.QClock)
 		self.app = app.connect(self)
 		self._popup = None
+		self._activitiesDialog = None
 
 		with qtw.Widget(self,
 						styleSheet = "QToolTip {color: black}",
@@ -138,14 +139,11 @@ class QClockWindow2(window2.FunkyWindow):
 	def submit(self):
 		LOG.debug('Submit Qshot tasks to Qore')
 		#self.showPopupMessage('Synced hours')
-
-		parent = self
-
 		all_work = list(self.context.tasks) + self.context.activities
 		total = sum([float(t['hours'] or 0) for t in all_work])
 
 		if total >= 9:
-			reply = QtGui.QMessageBox.question(parent,
+			reply = QtGui.QMessageBox.question(self,
 		                                       'Working too hard?',
 		                                       ("You have logged %.1f hours today."
 		                                        "\nAre you sure this number is correct?" % total),
@@ -183,6 +181,11 @@ class QClockWindow2(window2.FunkyWindow):
 			from qshot.lib.qdebug.widgets import showTracebackDialog2
 			showTracebackDialog2(self, exception, True)
 
+	def showAddActivitiesDialog(self):
+		if not self._activitiesDialog:
+			from . activity_panel import app
+			self._activitiesDialog = app.make_dialog(self, self.app, dont_close=True)
+		self._activitiesDialog.show()
 
 def submit_to_core(parent, user_id, date, taskwork_rows, callback, message=''):
 	LOG.debug('submit_to_core user_id={user_id}, date={date} - {count} rows'
