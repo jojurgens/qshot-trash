@@ -23,22 +23,6 @@ from .. import app as qclock_app
 from .. import config
 from . import panels, widgets
 
-if False:
-	# the following imports aren't actually used here, but we include them to
-	# make it easy to locate code that is used by various widgets in this gui
-	import qshot.entities.taskwork.page.taskwork_page
-	import qshot.entities.taskwork.page.taskwork_toolbar
-	import qshot.entities.taskwork.page.taskwork_create
-	import qshot.entities.work.page.work_page
-	import qshot.entities.work.page.work_toolbar
-	import qshot.entities.work.page.work_toolbar_qclock
-	import qshot.apps.fmsync.filemaker
-	import qshot.apps.qclock_old.sync_hours
-	import qshot.apps.qclock_old.sync_hours_maintenance
-	import qshot.apps.qclock_old.update_fm_activities
-	import qshot.apps.qclock_old.qshot_readers
-	import qshot.apps.qclock_old.qore_readers
-
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
@@ -58,10 +42,25 @@ class QClockWindow2(window2.FunkyWindow):
 		self._popup = None
 		self._activitiesDialog = None
 
+		if config.SHOW_OLD_QCLOCK_PAGE:
+			self.buildOldGui()
+		else:
+			self.buildNewGui()
+
+		if config.SHOW_BETA_DESIGN:
+			self.setWindowIcon(qicons.stupid.clown.QIcon)
+			self.setWindowTitle(u'Qkwåk %s-beta%s' % (app._version, app._minor_version))
+		else:
+			self.setWindowIcon(qicons.launcher.clock.QIcon)
+			self.setWindowTitle(u'QClock %s-beta%s' % (app._version, app._minor_version))
+
+		self.statusBar = QtGui.QStatusBar(self)
+		self.setStatusBar(self.statusBar)
+
+	def buildOldGui(self):
 		with qtw.Widget(self,
 						styleSheet = "QToolTip {color: black}",
-						contentsMargins = (0,0,0,0))\
-			 as self.centralWidget:
+						contentsMargins = (0,0,0,0)) as self.centralWidget:
 			self.setCentralWidget(self.centralWidget)
 
 			with qtw.HBoxLayout(contentsMargins=(0,0,0,0)) as self.mainLayout:
@@ -90,28 +89,37 @@ class QClockWindow2(window2.FunkyWindow):
 				if config.SHOW_NEW_QCLOCK_PAGE:
 					self.newGui = self._setupQshotFrame(panels.ShinyNewGui,
 														self.mainLayout)
-		if config.SHOW_BETA_DESIGN:
-			self.setWindowIcon(qicons.stupid.clown.QIcon)
-			self.setWindowTitle(u'Qkwåk %s-beta%s' % (app._version, app._minor_version))
-		else:
-			self.setWindowIcon(qicons.launcher.clock.QIcon)
-			self.setWindowTitle(u'QClock %s-beta%s' % (app._version, app._minor_version))
-
-		self.statusBar = QtGui.QStatusBar(self)
-		self.setStatusBar(self.statusBar)
 
 		if config.ADD_WIDGET_TOOLTIPS:
 			from qshot.qt.qthelpers import addWidgetToolTips
 			addWidgetToolTips(self)
 
+	def buildNewGui(self):
+		with qtw.Widget(self,
+						styleSheet = "QToolTip {color: black}",
+						contentsMargins = (0,0,0,0)) as w:
+			self.setCentralWidget(w)
+			with qtw.VBoxLayout(contentsMargins=(0,0,0,0)) as self.mainLayout:
+				self.header = self._buildHeader()
+				self.mainLayout.addWidget(self.header)
+				self.newGui = self._setupQshotFrame(panels.ShinyNewGui,
+													self.mainLayout)
+				self.mainLayout.addWidget(self.newGui)
+
 	def _buildHeader(self):
 		header = widgets.Header(self, self.app.user, self.app.date)
-		header.dateChanged.connect(self.dateChangedSignal)
 		header.userChanged.connect(self.userChangedSignal)
-		header.submitClicked.connect(self.submit)
-		header.reloadClicked.connect(lambda *x: self.app.set_context(force=True, secret=123))
-		#self.mainLayout.addLayout(header.ui.mainLayout)
-		header.ui.widget.setFixedHeight(80)
+		header.reloadClicked.connect(
+			lambda *x: self.app.set_context(force=True, secret=123))
+
+		if config.SHOW_OLD_QCLOCK_PAGE:
+			header.dateChanged.connect(self.dateChangedSignal)
+			header.submitClicked.connect(self.submit)
+			#self.mainLayout.addLayout(header.ui.mainLayout)
+			header.ui.widget.setFixedHeight(80)
+		else:
+			header.ui.widget.setFixedHeight(70)
+
 		return header
 
 	def _setupQshotFrame(self, cls, layout):

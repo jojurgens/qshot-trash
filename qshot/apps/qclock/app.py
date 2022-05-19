@@ -54,12 +54,28 @@ qshot._RUNNING_QCLOCK2 = True
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
+if False:
+	# the following imports aren't actually used here, but we include them to
+	# make it easy to locate code that is used by various widgets in this gui
+	import qshot.entities.taskwork.page.taskwork_page
+	import qshot.entities.taskwork.page.taskwork_toolbar
+	import qshot.entities.taskwork.page.taskwork_create
+	import qshot.entities.work.page.work_page
+	import qshot.entities.work.page.work_toolbar
+	import qshot.entities.work.page.work_toolbar_qclock
+	import qshot.apps.fmsync.filemaker
+	import qshot.apps.qclock_old.sync_hours
+	import qshot.apps.qclock_old.sync_hours_maintenance
+	import qshot.apps.qclock_old.update_fm_activities
+	import qshot.apps.qclock_old.qshot_readers
+	import qshot.apps.qclock_old.qore_readers
+
 
 class QClock(object):
 	"""The main app"""
 	_name = 'QClock'
 	_version = 1.2
-	_minor_version = '5'
+	_minor_version = '6'
 	_log = loggers.getLogger(__name__ + '.QClock')
 
 	def __init__(self, user=None, date=None, week=None,
@@ -149,20 +165,24 @@ class QClock(object):
 			data['qclock_entries'] = \
 				self.api.get_weekview_entries(self.user, self.week, self.hide_empty)
 
-		if force or activities is None:
-			data['activities'] = self.api.get_activitity_hours(None, self.user,
-															   date=self.date)
+		if config.SHOW_OLD_QCLOCK_PAGE:
+			if force or activities is None:
+				data['activities'] = self.api.get_activitity_hours(None, self.user,
+																   date=self.date)
 
-		if force or tasks is None:
-			data['tasks'] = self.api.get_task_hours(user=self.user,
-													date=self.date)
+			if force or tasks is None:
+				data['tasks'] = self.api.get_task_hours(user=self.user,
+														date=self.date)
 
-		if not self.context or self.user != self.context.user: # or force?
-			data['recent_tasks'] = self.api.get_recent_tasks(self.user['id'])
-			data['user_tasks'] = self.api.get_user_tasks(self.user['id'])
+			if not self.context or self.user != self.context.user: # or force?
+				data['recent_tasks'] = self.api.get_recent_tasks(self.user['id'])
+				data['user_tasks'] = self.api.get_user_tasks(self.user['id'])
+			else:
+				data['recent_tasks'] = self.context.recent_tasks
+				data['user_tasks'] = self.context.user_tasks
 		else:
-			data['recent_tasks'] = self.context.recent_tasks
-			data['user_tasks'] = self.context.user_tasks
+			data.update({'activities': [], 'tasks': [],
+						 'recent_tasks': [], 'user_tasks': []})
 
 		wrongness = [k for k,v in data.items() if v is None]
 		if wrongness:
@@ -492,9 +512,11 @@ def window_factory(parent=None, filters=None, splashscreen=True,
 	window.submitSignal.connect(
 		lambda x: app.sync_tasks(x['success'], x['warn'], x['error']))
 
-	if config.SHOW_NEW_QCLOCK_PAGE:
+	if config.SHOW_NEW_QCLOCK_PAGE and config.SHOW_OLD_QCLOCK_PAGE:
 		window.resize(1200, 800)
 		window.centerOnScreen()
+	elif config.SHOW_NEW_QCLOCK_PAGE:
+		window.resize(720, 600)
 
 	if filters:
 		window.load(filters)

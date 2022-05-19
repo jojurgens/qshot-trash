@@ -1,6 +1,6 @@
 from datetime import date
 import qshot
-from qshot.qt import QtGui
+from qshot.qt import QtGui, QtCore, Qt
 from qshot import qgrid
 import qshot.gui.columns.icon_columns as icon_columns
 
@@ -91,7 +91,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 			commentstr = '<br><i>%s</i><br>' % rowDataX['comment']
 		else:
 			commentstr = ''
-		projectname = rowDataX['qshot_project'].get('code') or rowDataX['fmproject'].get('name')
+		projectname = rowDataX['qshot_project'].get('code') or rowDataX['fm_project'].get('name')
 		html = (u'<b>{activity_label}</b><br>'
 	            u'{projectname}<br>'
 	            u'{day}'
@@ -100,7 +100,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 	                    commentstr     = commentstr,
 	                    activity_label = rowDataX['activity_label'],
 	                    projectname    = (rowDataX['qshot_project'].get('code')
-	                                      or rowDataX['fmproject'].get('name'))
+	                                      or rowDataX['fm_project'].get('name'))
 	                    ))
 		return html
 
@@ -115,8 +115,6 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		    'display': html,
 		    'group': prname
 		}
-
-from qshot.qt import QtGui, QtCore, Qt
 
 
 class DayDelegate(qgrid.delegates.BaseDelegate):

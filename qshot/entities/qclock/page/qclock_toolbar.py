@@ -8,6 +8,7 @@ import qshot.qt.qtwidgets as qtw
 from qshot import loggers2 as loggers
 from qshot.gui import toolbar3
 import qshot.entities.work.page.work_toolbar
+from qshot.qt.style.config.color import BUTTON_CSS
 
 LOG = qshot.loggers.getLogger(__name__)
 
@@ -24,10 +25,23 @@ class ToolBar(qshot.entities.work.page.work_toolbar.ToolBar):
 						  parentLayout=self.mainLayout)
 		cb.clicked.connect(self.hideEmptyChanged)
 
+		self.addWidget(qtw.Label(self, '                         ',
+								 sizePolizy=[QtGui.QSizePolicy.Expanding,
+											 QtGui.QSizePolicy.Minimum]))
+
+		qtw.PushButton(self, 'Add Activities',
+					   clicked = self.addActivities,
+					   styleSheet = BUTTON_CSS['blue'],
+					   parentLayout=self.mainLayout)
+
 	def hideEmptyChanged(self, state):
 		LOG.nag('hide_empty_changed')
 		app = qshot.get_app(self)
 		app.message_from_child('hide_empty_changed', hide_empty=state)
+
+	def addActivities(self):
+		app = qshot.get_app(self)
+		app.message_from_child('show_add_activities_dialog', {})
 
 
 

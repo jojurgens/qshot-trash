@@ -47,7 +47,6 @@ The same goes for finding the main Maya window: ::
 When importing PyQt4, Qshot automatically sets ``sip.api`` to version 2.
 
 """
-from __future__ import print_function
 __all__ = ['BlockAppSignals', 'NoCrashThread',
            'PainterSaveRestore', 'Qt', 'QtCore', 'QtGui', 'QtWidgets',
            'getWindowParent', 'isValid', 'isdeleted', 'loadUi', 'mayaWindow',
@@ -359,4 +358,4 @@ if __name__=='__main__':
 	for k in sorted(globals()):
 		if not k.startswith('_'):
 			_globs.append(k)
-	print(_globs)
+	#print(_globs)

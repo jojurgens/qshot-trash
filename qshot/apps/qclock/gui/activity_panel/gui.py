@@ -59,16 +59,8 @@ class ActivityDialog(QtGui.QDialog):
 		else:
 			super(ActivityDialog, self).close()
 
-
 	def reject(self):
 		self.close()
-
-##	def closeEvent(self, event):
-##		if self._dont_close:
-##			self.hide()
-##			event.ignore()
-##		else:
-##			super(ActivityDialog, self).closeEvent(event)
 
 
 class DebugText(QtGui.QTextEdit):

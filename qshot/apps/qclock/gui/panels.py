@@ -27,15 +27,15 @@ class TaskWorkFrame(QtGui.QFrame):
 		with qtw.VBoxLayout(self) as self.mainLayout:
 			self.setLayout(self.mainLayout)
 			with qtw.HBoxLayout() as topHorizontalLayout:
-				self._makeLabel(self._title)
+				#self._makeLabel(self._title)
 				topHorizontalLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
 															  QtGui.QSizePolicy.Minimum))
 
-				if qshot.DEBUGMODE:
-					qshot.lib.debug.build_logwindow_button(self, topHorizontalLayout)
-					qshot.lib.debug.build_reload_button(self, topHorizontalLayout)
-					qshot.lib.debug.build_wing_button(self, topHorizontalLayout)
-
+				##if qshot.DEBUGMODE:
+				##	qshot.lib.debug.build_logwindow_button(self, topHorizontalLayout)
+				##	qshot.lib.debug.build_reload_button(self, topHorizontalLayout)
+				##	qshot.lib.debug.build_wing_button(self, topHorizontalLayout)
+                ##
 				self.toogleToolbarButton = qtw.PushButton(self, clicked=self.toggleToolbar)
 
 			self.innerLayout = QtGui.QVBoxLayout()

@@ -3,6 +3,7 @@ import datetime as dt
 import qshot
 from qshot import icons2 as qicons
 from qshot.apps.qclock_old.ui import header_ui
+from qshot.apps.qclock_old.ui import header2_ui
 from qshot.qt import QtGui, QtCore, qthelpers as qth
 from .. import config
 
@@ -14,8 +15,12 @@ class Header(QtGui.QWidget):
 
 	def __init__(self, parent, user, date):
 		super(Header, self).__init__(parent)
-		self.setFixedHeight(88)
-		self.ui = self.header = header_ui.Ui_Form()
+		if config.SHOW_OLD_QCLOCK_PAGE:
+			self.setFixedHeight(88)
+			self.ui = self.header = header_ui.Ui_Form()
+		else:
+			self.setFixedHeight(62)
+			self.ui = self.header = header2_ui.Ui_Form()
 		app = qshot.get_app(self)
 		app.connect(self)
 
@@ -27,20 +32,21 @@ class Header(QtGui.QWidget):
 		else:
 			self.ui.logoButton.setIcon(qicons.launcher.clock.QIcon)
 
-		self.header.widget.setFixedHeight(72)
+		#self.header.widget.setFixedHeight(72)
 
 		self.ui.userCombo.setup(user['login'])
 		self.ui.userCombo.userSelectedSignal.connect(self.userChanged)
 
-		qth.setValue(self.ui.dateEdit, date)
-		self.ui.dateEdit.dateChanged.connect(
-		    lambda x: self.dateChanged.emit(x.toPyDate()))
-		self.ui.dateEdit.setMaximumDate(dt.date.today())
-		self.ui.submitButton.clicked.connect(self.submitClicked)
+		if config.SHOW_OLD_QCLOCK_PAGE:
+			qth.setValue(self.ui.dateEdit, date)
+			self.ui.dateEdit.dateChanged.connect(
+				lambda x: self.dateChanged.emit(x.toPyDate()))
+			self.ui.dateEdit.setMaximumDate(dt.date.today())
+			self.ui.datePrevious.clicked.connect(self.ui.dateEdit.stepDown)
+			self.ui.dateNext.clicked.connect(self.ui.dateEdit.stepUp)
+			self.ui.submitButton.clicked.connect(self.submitClicked)
 		self.ui.reloadButton.clicked.connect(self.reloadClicked)
 
-		self.ui.datePrevious.clicked.connect(self.ui.dateEdit.stepDown)
-		self.ui.dateNext.clicked.connect(self.ui.dateEdit.stepUp)
 		self.ui.logoButton.clicked.connect(lambda: thisWillRaiseAnExceptionHoHey)
 
 	def contextChanged(self, context):
