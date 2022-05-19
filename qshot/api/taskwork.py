@@ -128,6 +128,11 @@ def copy_previous_day(user, target_date=None, max_previous_days=30):
 	for row in rows:
 		if not row['task_id']:
 			continue
+		# FixMe: Copying asset tasks where som asset types have ended
+		# Since we have different activities for asset char, set and model one
+		# activity may have ended, while others are open. For example, if we're
+		# trying to copy a prop-model task, and the char-model activity has
+		# ended, QShot will think all model tasks have ended
 		activity_key = (row['project']['fm'], row['step'])
 		if activity_key in ended:
 			messages['ended'].append((row['projectname'], row['step']))

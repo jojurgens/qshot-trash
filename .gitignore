@@ -39,3 +39,4 @@ temp.py
 /qshot/apps/skattefunn/*.json
 _snapshots
 /qshot/_trash
+credentials.py

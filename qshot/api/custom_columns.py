@@ -263,7 +263,10 @@ def fetch(entitylist, inject=True):
 
 		# Add the corresponding CustomColumn schema to each column entry
 		# FixMe: This may fail if column entries belong to a deprecated schema of type AssetList (kardemommeby/shoe_size)
-		col.__dict__['schema'] = ColumnSchemaCache._schemas_by_code.get(colname)
+		if isinstance(col, dict):
+			col['schema'] = ColumnSchemaCache._schemas_by_code.get(colname)
+		else:
+			col.__dict__['schema'] = ColumnSchemaCache._schemas_by_code.get(colname)
 		if not col['schema']:
 			errors.append(colname)
 

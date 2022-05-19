@@ -30,6 +30,9 @@ if __name__ == '__main__':
 
 	try:
 		from qshot.apps.qclock import config
+		config.SHOW_NEW_QCLOCK_PAGE = True
+		config.SHOW_BETA_DESIGN = True
+		config.SHOW_OLD_QCLOCK_PAGE = True
 		import _init_qt
 		_splash = 'qclock_beta.jpg' if config.SHOW_BETA_DESIGN else 'schedule.jpg'
 		_qapp, _SPLASHSCREEN = _init_qt.show_qshot_splashscreen(_splash)
@@ -37,7 +40,7 @@ if __name__ == '__main__':
 		_SPLASHSCREEN = None
 
 	import qshot
-	from qshot.apps.qclock import app
+	from qshot.apps.qclock import app, config
 	app.window_factory(splashscreen=_SPLASHSCREEN)
 	sys.exit(0)
 
@@ -88,7 +91,8 @@ class QClock(object):
 			# Setup logging to RollBar
 			from qshot.lib.qdebug import Reporter
 			self.reporter = Reporter(project = 'qclock',
-									 environment = '%s-b%s' % (self._version, self._minor_version))
+									 environment = '%s-b%s' % (self._version,
+															   self._minor_version))
 			self.reporter.attach_rollbar(raise_exceptions=True)
 			self.reporter.report_message('Started app', extra_data={'file': __file__})
 		else:
@@ -298,7 +302,8 @@ class QClock(object):
 	something_happened = message_from_child
 
 	def weekview_edited(self, **data):
-		self.api.save_weekview_entries(self.user, column=data['column'], value=data['value'],
+		self.api.save_weekview_entries(self.user, column=data['column'], 
+									   value=data['value'],
 									   rows=data['rows'], what='hours')
 		datatype_changed = data['rows'][0]['data_type']
 		self.refresh_context(activities = datatype_changed=='Qore Activity',
@@ -312,7 +317,8 @@ class QClock(object):
 		self.api._update_fm_activities(entities, column, value)
 		self.refresh_context(activities=True)
 
-	def sync_tasks(self, success_callback=None, warning_callback=None, error_callback=None):
+	def sync_tasks(self, success_callback=None, warning_callback=None, 
+				   error_callback=None):
 		self._log.info('')
 		tm = time.time()
 		try:
@@ -343,7 +349,8 @@ class QClock(object):
 		raise NotImplementedError('add_weekview_activity')
 
 	def create_work_entry(self, entity, step,
-						  success_callback=None, warn_callback=None, error_callback=None):
+						  success_callback=None, warn_callback=None, 
+						  error_callback=None):
 		args = {
 			'user': qshot._entity_hash(self.user),
 			'entity': qshot._entity_hash(entity),
@@ -367,7 +374,7 @@ class QClock(object):
 	def copy_previous_tasks(self, warn_callback):
 		# Qclock 1 old style
 		from qshot.api.taskwork import copy_previous_day
-		new_entries, messages = copy_previous_day(user, date)
+		new_entries, messages = copy_previous_day(self.user, self.date)
 
 		if new_entries:
 			self.refresh_context(tasks=True)
@@ -389,7 +396,8 @@ class QClock(object):
 			print(message_text)
 		return new_entries
 
-	def report_message(self, msg, extra_data=None, payload_data=None, level='info', prefix=''):
+	def report_message(self, msg, extra_data=None, payload_data=None,
+					   level='info', prefix=''):
 		payload_data = payload_data or {}
 		payload_data.update({
 			'qclock-version': self._version_str,
@@ -499,7 +507,6 @@ def window_factory(parent=None, filters=None, splashscreen=True,
 	reload(win) # gui code must be reloaded after we've changed USE_APP to True
 
 	args = _argparser().parse_args().__dict__ # experimental
-	# -user raymond.kreppene -date 2022-04-23 -log_print -loglevel DEBUG -log_broadcast -logwindow
 
 	app = QClock(attach_errorlogger=attach_errorlogger, **args)
 	style.applyQshotStyle()

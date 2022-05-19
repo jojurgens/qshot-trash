@@ -79,6 +79,16 @@ Mega improve stuff
 
 
 ## 3.7.1
+
+Cleanup qtwidgets2
+* Cleanup saving and restoring sidebar settings & defaults
+* Mov convert/playback fixes
+* Submit mov fixes
+* QClock old: Don't compare activities query result to old FileMaker query
+* Convert Maya movs to image sequence, last mov playback hacks
+* Submit version mov fixes - Deadline batchname; delete Deadline job when done
+* QPath py3
+* SQL: Renaming Activity table
 * Renamed PageGrid._dataSavedSignal > `_dataSavedSignalFromPageGrid`
 * Repairing GridCombo
 * Takin' out the trash - Deprecated csv_widget.py, swagger demo, entity_lists.py

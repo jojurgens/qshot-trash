@@ -46,6 +46,10 @@ def fix_path(entity_type, operation, column, entities, text, text2=''):
 _UNC_MAPPING = {
 	'/qfile02/':                          'N:/',
 	'/qfile02.qvisten.no/':               'N:/',
+	'/storage/film':                      'N:/',
+	'/storage.qvisten.no/film':           'N:/',
+	'/storage/':                          'N:/',
+	'/storage.qvisten.no/':               'N:/',
 	'/storage01/commercial/':             'P:/',
 	'/storage01.qvisten.no/commercial/':  'P:/',
 	'/storage01/contractors/':            'K:/',

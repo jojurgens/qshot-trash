@@ -317,7 +317,9 @@ def _setupVersionDragFiles(entity_type, what, entities):
 			return
 
 		if what == 'movie':
-			if version['path_movie']:
+			if 'path_movie' not in version:
+				qshot.RAISE_HELL("'path_movie' not in version")
+			elif version['path_movie']:
 				files.append(extract_path(version, movie=True))
 
 		elif what in ('imageSequence_firstFrame',

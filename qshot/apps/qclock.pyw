@@ -40,6 +40,8 @@ else:
 if __name__ == '__main__':
 	from qshot import __version__
 	print('qshot %s' % __version__)
-	from qclock_old import qclock_gui
-	qclock_gui.show(splashscreen=_splashscreen)
+	from qclock import config, app
+	config.SHOW_OLD_QCLOCK_PAGE = True
+	config.SHOW_NEW_QCLOCK_PAGE = False
+	app.window_factory(splashscreen=_splashscreen)
 	sys.stdout.close()
