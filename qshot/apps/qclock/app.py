@@ -32,7 +32,6 @@ if __name__ == '__main__':
 		from qshot.apps.qclock import config
 		config.SHOW_NEW_QCLOCK_PAGE = True
 		config.SHOW_BETA_DESIGN = True
-		config.SHOW_OLD_QCLOCK_PAGE = True
 		import _init_qt
 		_splash = 'qclock_beta.jpg' if config.SHOW_BETA_DESIGN else 'schedule.jpg'
 		_qapp, _SPLASHSCREEN = _init_qt.show_qshot_splashscreen(_splash)
@@ -302,12 +301,12 @@ class QClock(object):
 	something_happened = message_from_child
 
 	def weekview_edited(self, **data):
-		self.api.save_weekview_entries(self.user, column=data['column'], 
+		self.api.save_weekview_entries(self.user, column=data['column'],
 									   value=data['value'],
 									   rows=data['rows'], what='hours')
-		datatype_changed = data['rows'][0]['data_type']
-		self.refresh_context(activities = datatype_changed=='Qore Activity',
-							 tasks = datatype_changed=='Qshot Task')
+		datatype_changed = data['rows'][0]['source']
+		self.refresh_context(activities = datatype_changed=='qore',
+							 tasks = datatype_changed=='qshot')
 
 	def set_taskwork_value(self, ids, column, value, return_type):
 		self.api.set_column_value('TaskWork', ids, column, value, return_type)
@@ -349,7 +348,7 @@ class QClock(object):
 		raise NotImplementedError('add_weekview_activity')
 
 	def create_work_entry(self, entity, step,
-						  success_callback=None, warn_callback=None, 
+						  success_callback=None, warn_callback=None,
 						  error_callback=None):
 		args = {
 			'user': qshot._entity_hash(self.user),
@@ -511,7 +510,7 @@ def window_factory(parent=None, filters=None, splashscreen=True,
 	app = QClock(attach_errorlogger=attach_errorlogger, **args)
 	style.applyQshotStyle()
 
-	window = win.QClockWindow2(None, app)
+	window = win.QClockWindow2(parent, app)
 	window.app = app
 	app.window = window
 	window.dateChangedSignal.connect(lambda x: app.set_context(date=x, secret=123))

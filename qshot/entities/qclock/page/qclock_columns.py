@@ -27,6 +27,8 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 			('fri',                'Fri',                  'float', True,   dayColumn),
 			('sat',                'Sat',                  'float', True,   dayColumn),
 			('sun',                'Sun',                  'float', True,   dayColumn),
+			('total',              'Total',                'float', False,  {'dataSetter': self._sumRow,
+		                                                                     'cellDelegateClass': DayDelegate}),
 			('empty_spacer_hack',  ' ',                    'float', True,   {'dataSetter': self._emptySpacerHack}),
 
 			('activity_label'    , 'activity\nlabel',       'str',  False,  {}),
@@ -52,7 +54,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		])
 		for col in self._columns_config:
 			if (isinstance(col, tuple)
-			    and col[0] not in ('shittyRowHeightHack', 'title',
+			    and col[0] not in ('shittyRowHeightHack', 'title', 'total',
 			                       'mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun')):
 				col[-1]['hidden'] = True
 
@@ -75,29 +77,34 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		return {'value': '', 'display': ''}
 
 	def daySetter(self, x, xx, colConfigX, rowDataX):
-		value = rowDataX[colConfigX.code]
-		if value==0:
-			display = ''
-		else:
-			decimal = str(value).split('.')[1]
-			if len(decimal)==1 and decimal=='0':
-				display = str(int(value))
-			else:
-				display = str(value)
-		return {'value': value, 'display': display}
+		day = rowDataX['days'].get(colConfigX.code)
+		if not day:
+			return {'value': 0, 'display': ''}
+		return {
+		    'value': day['hours'],
+		    'display': _formatFloat(day['hours'])
+		}
+
+	def _sumRow(self, x, xx, colConfigX, rowDataX):
+		total = sum([day['hours'] for day in rowDataX['days'].values()])
+		return {
+		    'value': total,
+		    'display': _formatFloat(total, '0')
+		}
 
 	def _dayToolTipSetter(self, item, colConfigX, rowDataX, cellDataX):
-		if rowDataX.get('comment'):
-			commentstr = '<br><i>%s</i><br>' % rowDataX['comment']
-		else:
-			commentstr = ''
-		projectname = rowDataX['qshot_project'].get('code') or rowDataX['fm_project'].get('name')
+		day = rowDataX['days'].get(colConfigX.code)
+		commentstr = id = daystr = 'na'
+		if day:
+			daystr = day['date'].strftime('%A, %B %d')
+			commentstr = '<br><i>%s</i><br>' % day['comment']  if rowDataX.get('comment') else ''
+			id = day['id']
+
 		html = (u'<b>{activity_label}</b><br>'
 	            u'{projectname}<br>'
-	            u'{day}'
+	            u'{day} ({id})'
 	            u'{commentstr}'
-	            .format(day = rowDataX['dates'][colConfigX.code].strftime('%A, %B %m'),
-	                    commentstr     = commentstr,
+	            .format(day=daystr, id=id, commentstr=commentstr,
 	                    activity_label = rowDataX['activity_label'],
 	                    projectname    = (rowDataX['qshot_project'].get('code')
 	                                      or rowDataX['fm_project'].get('name'))
@@ -116,6 +123,16 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		    'group': prname
 		}
 
+def _formatFloat(value, zero=''):
+	if not value:
+		return zero
+	else:
+		decimal = str(value).split('.')[1]
+		if len(decimal)==1 and decimal=='0':
+			valuestr = str(int(value))
+		else:
+			valuestr = str(value)
+	return valuestr
 
 class DayDelegate(qgrid.delegates.BaseDelegate):
 

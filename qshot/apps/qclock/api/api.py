@@ -1,3 +1,4 @@
+import time
 import qshot
 import qshot.api
 from qshot import loggers
@@ -91,24 +92,23 @@ class Api(object):
 	def save_weekview_entries(self, user, column, value, rows, what='hours'):
 		# only supporting single rows for now
 		row = rows[0]
-		if row['data_type']=='Qore Activity':
-			fm_id = row['id']
-			date = row['dates'][column]
-			day = date.day
+		if row['source']=='qore':
+			day_entry = row['days'][column]
+			day_number = day_entry['date'].day
 
 			if what=='hours' and isinstance(value, basestring):
 				if value=='':
 					value = 0
-				elif all([x in list('01234567890,.') for x in value]):
+				elif all([x in list('01234567890,') for x in value]):
 					value = float(value.replace(',', '.'))
 
-			statement = [u'UPDATE qa_hours SET ']
+			statement = [u'UPDATE qa_hours SET']
 			if column=='comment':
-				statement.append(u"sheet_day_{0}_text='{1}'".format(day, value))
+				statement.append(u"sheet_day_{0}_text='{1}'".format(day_number, value))
 			else:
-				statement.append(u"sheet_day_{0}={1}".format(day, value))
-			statement.append(u'WHERE id=%i' % fm_id)
-
+				statement.append(u"sheet_day_{0}={1}".format(day_number, value))
+			statement.append(u'WHERE id=%i' % day_entry['id'])
+			print(' '.join(statement))
 			filemaker.execute_fm_query(' '.join(statement), commit=True)
 		else:
 			work = qshot.api.taskwork.find_or_create(user = user,
