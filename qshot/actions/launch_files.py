@@ -76,7 +76,7 @@ def cache_usd(what, entity, parent=None):
 		seqname = entity['code'].split('_')[0] # pray
 		shotname = '_'.join(entity['code'].split('_')[:2]) # pray
 	else:
-		raise NotImplemented('cache+_usd for entity type %s' % entity['entity_type'])
+		raise NotImplemented('cache_usd for entity type %s' % entity['entity_type'])
 
 	path = ('{projectdir}/output/cache_anim/{seq}/shots/{shot}/{layer}/'
 			'{version}/cache/{what}.usd'.format(projectdir=entity['project']['path_root'],
@@ -85,6 +85,8 @@ def cache_usd(what, entity, parent=None):
 											  what = what,
 											  layer = 'main',
 											  version = 'v001'))
+	if not os.path.exists(path):
+		path += 'a'
 	_launch_usdview(parent, entity, path)
 
 def _launch_usdview(parent, asset, path):
