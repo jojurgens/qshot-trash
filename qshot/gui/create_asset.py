@@ -1,7 +1,7 @@
 # -*- coding: utf-8-*-
 import sys
 from qshot import Path, api
-from qshot.qt import QtGui
+from qshot.qt import QtGui, QtCore, Qt
 from qshot.config import drives
 import qshot.lib.helpers as h
 import qshot.qt.qthelpers as qth

@@ -257,9 +257,9 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 		self._log.debug('')
 		tm = time.time()
 		item = index.internalPointer()
-		item, colConfigX, rowDataX, cellDataX = item.rowObject.getRowData(index, item)
 		if item.isGroupingRow:
 			return
+		item, colConfigX, rowDataX, cellDataX = item.rowObject.getRowData(index, item)
 
 		if item.columnConfig(index).code == 'value' \
 		   and rowDataX['entity_type'] == 'Config'\
