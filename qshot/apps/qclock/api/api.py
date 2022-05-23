@@ -84,10 +84,10 @@ class Api(object):
 		Fetch data formatted the way it will be in Qclock 2. This is currently
 		used for the week view.
 		"""
-		from . import weekview
-		reload(weekview)
-		data = weekview.merge_qshot_qore_hours(user=user, week=week,
-											   hide_empty=hide_empty)
+		from . import merge_hours
+		reload(merge_hours)
+		data = merge_hours.get_weekview_hours(user=user, week=week,
+											  hide_empty=hide_empty)
 		return data
 
 	def save_weekview_entries(self, user, column, value, rows, what='hours'):
