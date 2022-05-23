@@ -18,9 +18,10 @@ import qshot.lib.helpers as h
 ##from qshot.icons2 import Icon
 from qshot import api
 ##from qshot import constants as c
-from qshot.sql import model as m
-from qshot.apps.fmsync import filemaker as fm
+##from qshot.sql import model as m
+##from qshot.apps.fmsync import filemaker as fm
 ##import qshot.qt.spyder.icon_manager as ima
+from .. import filemaker
 _PRINT = False
 
 
@@ -67,37 +68,36 @@ def _fucking_unicode(text):
 		text2.append(x2)
 	return ''.join(text2)
 
-class QaHoursRow(qshot.sdict):
-	#def __init__(self, data):
-	#	super(QaHoursRow, self).__init__(data)
-	#	self.total = 0
-	#	for i in range(1, 32):
-	#		self.total += (self['sheet_day_%i' % i] or 0)
+_CAST_ROWS_TO_CLASSES = False
+if _CAST_ROWS_TO_CLASSES:
+	class QaHoursRow(qshot.sdict):
+		def __repr__(self):
+			months = 'jan feb mar apr may jun jul aug sep oct nov dec'.split(' ')
+			return (u'<QaHoursRow {mo}: {pr}/{ac} ({tot})>'
+						.format(mo = months[self.sheet_month+1],
+								pr = _fucking_unicode(self.fm_project['name']),
+								ac = _fucking_unicode(self.activity_label),
+								tot = 'self.total'))
 
-	def __repr__(self):
-		months = 'jan feb mar apr may jun jul aug sep oct nov dec'.split(' ')
-		return (u'<QaHoursRow {mo}: {pr}/{ac} ({tot})>'
-				    .format(mo = months[self.sheet_month+1],
-			                pr = _fucking_unicode(self.fm_project['name']),
-			                ac = _fucking_unicode(self.activity_label),
-			                tot = 'self.total'))
+		def copy(self):
+			return self.__dict__.copy()
 
-class QoreDay(qshot.sdict):
-	def __repr__(self):
-		return (u'<QoreDay {date}, w{week}: {pr}/{ac} - {hours} hrs>'
-		        .format(pr = _fucking_unicode(self.fm_project['name']),
-		                ac = _fucking_unicode(self.activity_label),
-		                **self.__dict__))
+	class QoreDay(qshot.sdict):
+		def __repr__(self):
+			return (u'<QoreDay {date}, w{week}: {pr}/{ac} - {hours} hrs>'
+					.format(pr = _fucking_unicode(self.fm_project['name']),
+							ac = _fucking_unicode(self.activity_label),
+							**self.__dict__))
 
-	def __add__(self, other):
-		return self.hours + other.hours
+		def __add__(self, other):
+			return self.hours + other.hours
 
-	def copy(self):
-		return self.__dict__.copy()
+		def copy(self):
+			return self.__dict__.copy()
 
 
 def get_fm_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None,
-			  qshot_activities=False, use_test_db=False):
+				 qshot_activities=False, use_test_db=False):
 	"""
 	Get mega list of all hours from Filemaker's qa_hours table, with
 	names merged in from qa_employees_safe and qa_activities. Add Qshot user
@@ -131,15 +131,13 @@ def get_fm_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None,
 	   # 0   | 7.0  | 5.0 | 3.7    1.8 | 7.5
 	"""
 	# Always recycle connection
-	fm.reconnect_fm()
+	filemaker.reconnect_fm()
 
 	querystr = FM_HOURS_QUERY
 	if conditions:
-		# Use Qshot's SqlAlchemy query bulder for filters, and then cobble the
+		# Use Qshot's SqlAlchemy query builder for filters, and then cobble the
 		# compiled query together with the query we'll execute on Filemaker's database
-		api_query = api.QuerySet('Qa_hours',
-		                         secret_argument='fm_hours',
-		                         conditions=conditions)
+		api_query = api.QuerySet('Qa_hours', conditions, secret_argument='fm_hours')
 		api_querystr = api_query.format_query()
 		api_clause = api_querystr.split('WHERE ')[-1].split('ORDER BY')[0].strip()
 
@@ -150,7 +148,7 @@ def get_fm_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None,
 		querystr += ("(qs_entity_type IS NULL OR qs_entity_type ='')"
 					 "\n    AND (qs_step IS NULL OR qs_step='')")
 
-	fmhours = fm.execute_fm_query(querystr, use_test_db=use_test_db)
+	fmhours = filemaker.execute_fm_query(querystr)
 
 	if get_qshot_users:
 		qs_users = {x['fm']: qshot._entity_hash(x)
@@ -171,16 +169,20 @@ def get_fm_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None,
 				fh2[key][subkey] = v
 			else:
 				fh2[k] = v
-		if get_qshot_users:
+		if get_qshot_users: # fixme: Cache this
 			fh2['qshot_user'] = qs_users.get(fh['sheet_employee_id'], {})
-		if get_qshot_projects:
+		if get_qshot_projects: # fixme: Cache this
 			fh2['qshot_project'] = qs_projects.get(fh['project_id'],{})
 		fh2['code'] = (u'{sheet_year}/{sheet_month} - {project_name} - '
 					   u'{fm_employee[nickname]} - {activity_label}'
 					   .format(**fh2))
+		#fh2['created_at'] = fh2.pop('created')
+		#fh2['entity_type'] = 'qclock'
 		fmhours2.append(fh2)
 	fmhours2.sort(key=lambda x: (x['sheet_month'], x['activity_label']))
-	return map(QaHoursRow, fmhours2)
+	if _CAST_ROWS_TO_CLASSES:
+		return map(QaHoursRow, fmhours2)
+	return fmhours2
 
 
 def rotate_fm_rows(fm_rows, tech_debt=randint(10, 100)):
@@ -201,8 +203,8 @@ def rotate_fm_rows(fm_rows, tech_debt=randint(10, 100)):
 			                             'fm_employee', 'fm_project', 'qshot_project']}
 			entry.update({
 			    'source':       'qore',
-			    'sourcedata':   row,#BunchaData(row),
-			    'qore_id':      row['id'],
+			    #'sourcedata':   row,#BunchaData(row),
+			    #'qore_id':      row['id'],
 			    'date':         date,
 			    'week':         date.isocalendar()[1],
 			    'day_name':       date.strftime('%a').lower(),
@@ -215,73 +217,69 @@ def rotate_fm_rows(fm_rows, tech_debt=randint(10, 100)):
 			                         'activity_number', 'activity_type', 'approve_hr',
 			                         'approve_pm', 'approve_user', 'billable',
 			                         'days_locked']}
-			##vertical.append(DayEntry(entry))
 			vertical.append(entry)
-			repr(QoreDay(entry))
 	vertical.sort(key=lambda x: (x['date'], x['activity_label']))
-	return map(QoreDay, vertical)
+	if _CAST_ROWS_TO_CLASSES:
+		return map(QoreDay, vertical)
+	return vertical
 
 
-def get_fm_week(user_fm, week, hide_empty=False,
-				tech_debt=randint(100, 1000)):
-	"""
-	1. Fetch horizontal timesheet rows from Qore - with one column
-	   for each day in the month
-	2. Rotate so that we get individual entries per day.
-	3. Merge that with corresponding data from Qshot (that is already
-	   in a vertical fornat)
-	4. Rotate that BACK to horizontal for display in gui
-	5. Kill self
-	"""
-	# FIXME: Weeks that contain two months - total mess
-	# DONTFIXME: The year 2022 is hard coded here. If we're still using this
-	#            function in 2023, we've failed miserably
-	week_start = h.days_in_week(2022, week)[0]
-	dates = [week_start + dt.timedelta(days=d) for d in range(7)]
-	days = [d.day for d in dates]
-	day_names = ('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun')
-
-	if dates[0].month == dates[6].month:
-		month = dates[0].month
-	else:
-		month = [dates[0].month, dates[6].month]
-
-	filters = {
-	    'conditions': [
-	        {'_hello': u'wfqf2w3',
-	         'conditions': [['sheet_employee_id', 'is', user_fm],
-	                        ['sheet_year', 'is', 2022],
-	                        ['sheet_month', 'is', month]],
-	         'operator': 'all'}]}
-
-	# Get activity data in original Qore format,
-	fm_hours_horizontal = get_fm_hours(filters,
-	                                   qshot_activities=False,
-	                                   get_qshot_projects=True,
-	                                   get_qshot_users=False)
-
-	# Rotate original Qore rows so that one row with 31 day coluns is turned
-	# into 28 to 31 individual rows
-##	repr(fm_hours_horizontal[0])
-	vertical = rotate_fm_rows(fm_hours_horizontal)
+##def get_fm_weekview(user_fm, week, hide_empty=False,
+##						  tech_debt=randint(100, 1000)):
+##	"""
+##	Fetches horizontal timesheet rows from Qore - using ``get_fm_hours()``,
+##	which returns data in original Qore format with one column for each day
+##	in the month. The data is then transformed by ``rotate_fm_rows()``,  so that
+##	we get individual entries per day.
+##	"""
+##	# FIXME: Weeks that contain two months - total mess
+##	# DONTFIXME: The year 2022 is hard coded here. If we're still using this
+##	#            function in 2023, we've failed miserably
+##	week_start = h.days_in_week(2022, week)[0]
+##	dates = [week_start + dt.timedelta(days=d) for d in range(7)]
+##	days = [d.day for d in dates]
+##	day_names = ('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun')
 ##
-##	repr(vertical[0])
-
-	# Weed out entries that aren't part of requested week
-	week_rows = [row for row in vertical if row['week']==week]
-	week_rows = sorted(week_rows, key=lambda x: (x['date'], x['activity_label']))
-
-	def print_table(rows):
-		from qshot.lib.prettytable import PrettyTable
-		keys = ['activity_label', 'date', 'day_name', 'hours']
-		table = PrettyTable(keys)
-		table.align["activity_label"] = "r"
-		for row in rows:
-			table.add_row([row[k] for k in keys])
-		print(table)
-	if _PRINT:
-		print_table(week_rows)
-	return  week_rows
+##	if dates[0].month == dates[6].month:
+##		month = dates[0].month
+##	else:
+##		month = [dates[0].month, dates[6].month]
+##
+##	# Get activity data in original Qore format
+##	filters = {
+##	    'conditions': [
+##	        {'_hello': u'wfqf2w3',
+##	         'conditions': [['sheet_employee_id', 'is', user_fm],
+##	                        ['sheet_year', 'is', 2022],
+##	                        ['sheet_month', 'is', month]],
+##	         'operator': 'all'}]}
+##
+##	fm_hours_horizontal = get_fm_hours(filters,
+##	                                   qshot_activities=False,
+##	                                   get_qshot_projects=True,
+##	                                   get_qshot_users=False)
+##
+##	# Rotate original Qore rows so that one row with 31 day coluns is turned
+##	# into 28 to 31 individual rows
+##	vertical = rotate_fm_rows(fm_hours_horizontal)
+####
+####	repr(vertical[0])
+##
+##	# Weed out entries that aren't part of requested week
+##	week_rows = [row for row in vertical if row['week']==week]
+##	week_rows = sorted(week_rows, key=lambda x: (x['date'], x['activity_label']))
+##
+##	def print_table(rows):
+##		from qshot.lib.prettytable import PrettyTable
+##		keys = ['activity_label', 'date', 'day_name', 'hours']
+##		table = PrettyTable(keys)
+##		table.align["activity_label"] = "r"
+##		for row in rows:
+##			table.add_row([row[k] for k in keys])
+##		print(table)
+##	if _PRINT:
+##		print_table(week_rows)
+##	return  week_rows
 
 #Wif hide_empty:
 #W	vertical2 = []
@@ -292,58 +290,58 @@ def get_fm_week(user_fm, week, hide_empty=False,
 #W	vertical = vertical3
 #Wreturn vertical
 
-def merge_qshot_qore_hours(user, week, hide_empty=False):
-	week_start = h.days_in_week(2022, week)[0]
-	dates = [week_start + dt.timedelta(days=d) for d in range(7)]
+##def merge_qshot_qore_hours(user, week, hide_empty=False):
+##	week_start = h.days_in_week(2022, week)[0]
+##	dates = [week_start + dt.timedelta(days=d) for d in range(7)]
+##
+##	qore_week_entries = get_fm_week(user['fm'], week, hide_empty)
+##	display_data = {}
+##	for row in qore_week_entries:
+##		if row['date'] in dates:
+##			key = row['activity']['id']
+##			if key not in display_data:
+##				entry = display_data[key] = row.copy()
+##				entry['id'] = entry['activity']['id']
+##				[entry.pop(k, None) for k in ('day', 'date', 'qore_crap', 'day_name',
+##				                 'created', 'qore_id', 'comment')]
+##				entry['days'] = {}
+##				entry['icon'] = get_project_icon(row['qshot_project'],
+##				                                 row['fm_project'])
+##			day = row['date'].strftime('%a').lower()
+##			entry['days'][day] = row
+##	#qshot_rows = get_qs_week(user['id'], week, hide_empty)
+##	#return qore_rows + qshot_rows
+##	return display_data.values()
 
-	qore_week_entries = get_fm_week(user['fm'], week, hide_empty)
-	display_data = {}
-	for row in qore_week_entries:
-		if row['date'] in dates:
-			key = row['activity']['id']
-			if key not in display_data:
-				entry = display_data[key] = row.copy()
-				entry['id'] = entry['activity']['id']
-				[entry.pop(k, None) for k in ('day', 'date', 'qore_crap', 'day_name',
-				                 'created', 'qore_id', 'comment')]
-				entry['days'] = {}
-				entry['icon'] = get_project_icon(row['qshot_project'],
-				                                 row['fm_project'])
-			day = row['date'].strftime('%a').lower()
-			entry['days'][day] = row
-	#qshot_rows = get_qs_week(user['id'], week, hide_empty)
-	#return qore_rows + qshot_rows
-	return display_data.values()
-
-class BunchaData(object):
-	def __init__(self, data):
-		self.__dict__ = data
-
-if __name__=='__main__':
-	merge_qshot_qore_hours({'id': 15, 'fm': 375}, 19)
-	args = {'conditions': {'conditions': [{'_hello': u'wfqf2w3',
-                                'conditions': [['sheet_employee_id',
-                                                'is',
-                                                375],
-                                               ['sheet_year', 'is', 2022],
-                                               ['sheet_month',
-                                                'is',
-                                                [4, 5]]],
-                                'operator': 'all'}]},
-	        'get_qshot_projects': True,
-	        'get_qshot_users': False,
-	        'qshot_activities': False,
-	        'use_test_db': False}
-	qa_hours = get_fm_hours(**args)
-
-	#import pandas as pd
-	#df = pd.DataFrame(qa_hours)
-	#print(df[['sheet_month', 'id', 'project_name', 'activity_label']])
-	## 0   | 7.0  | 5.0 | 3.7    1.8 | 7.5
-
-
-	vertical = rotate_fm_rows(qa_hours)
-	assert sum([row.hours for row in vertical
-	            if row.activity_label=='Qshot 3.5'
-	            and row.hours and row.date.month==4]) \
-	       == 51.55
+##class BunchaData(object):
+##	def __init__(self, data):
+##		self.__dict__ = data
+##
+##if __name__=='__main__':
+##	merge_qshot_qore_hours({'id': 15, 'fm': 375}, 19)
+##	args = {'conditions': {'conditions': [{'_hello': u'wfqf2w3',
+##                                'conditions': [['sheet_employee_id',
+##                                                'is',
+##                                                375],
+##                                               ['sheet_year', 'is', 2022],
+##                                               ['sheet_month',
+##                                                'is',
+##                                                [4, 5]]],
+##                                'operator': 'all'}]},
+##	        'get_qshot_projects': True,
+##	        'get_qshot_users': False,
+##	        'qshot_activities': False,
+##	        'use_test_db': False}
+##	qa_hours = get_fm_hours(**args)
+##
+##	#import pandas as pd
+##	#df = pd.DataFrame(qa_hours)
+##	#print(df[['sheet_month', 'id', 'project_name', 'activity_label']])
+##	## 0   | 7.0  | 5.0 | 3.7    1.8 | 7.5
+##
+##
+##	vertical = rotate_fm_rows(qa_hours)
+##	assert sum([row.hours for row in vertical
+##	            if row.activity_label=='Qshot 3.5'
+##	            and row.hours and row.date.month==4]) \
+##	       == 51.55

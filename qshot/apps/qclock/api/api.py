@@ -47,11 +47,12 @@ class Api(object):
 		new_entries, messages = copy_previous_day(user, date)
 		return new_entries, messages
 
-	def sync_tasks(self, context):
+	def sync_tasks(self, context, user_id=None, date=None):
 		self._log.debug(str(context))
 		from qshot.apps.qclock_old import sync_hours
 		tm = time.time()
-		syncer = sync_hours.ShitShakerSync(context.user['id'], context.date) # Evil code warning!
+		syncer = sync_hours.ShitShakerSync(user_id or context.user['id'],
+										   date or context.date) # Evil code warning!
 		syncer.sync()
 		self.report('sync_tasks', {
 			'time': time.time()-tm,
@@ -112,13 +113,14 @@ class Api(object):
 			filemaker.execute_fm_query(' '.join(statement), commit=True)
 		else:
 			work = qshot.api.taskwork.find_or_create(user = user,
-													 task = row['qshot_task'],
-													 date = row['dates'][column],
+													 task = row['task'],
+													 date = row['days'][column]['date'],
 													 add_to_session = True,
 													 return_type = 'declarative',
 													 commit = False)
 			work.hours = value
 			work.commit()
+			self.sync_tasks(None, row['user_id'], row['days'][column]['date'])
 
 	def _activity_hours_filters(self, user, date):
 		filters = {
