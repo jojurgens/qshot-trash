@@ -57,6 +57,7 @@ class WeekCombo(QtGui.QComboBox):
 								   dates[1].strftime('%b %d'))
 			self.addItem(text)
 		self.currentIndexChanged.connect(self.weekChanged)
+		self.view().setMinimumWidth(150)
 
 	def contextChanged(self, context):
 		LOG.nag('contextChanged')

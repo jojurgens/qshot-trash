@@ -18,7 +18,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 			#('icon',               '',                     'icon',  False,  {}),
 		    IconColum(),
 			('id',                 '',                     'id',    False,  {'hidden': True}),
-			('data_type',          ' ',                    'str',   False,  {'hidden': True}),
+			('source',             ' ',                    'str',   False,  {'hidden': True}),
 			('title',              'Project/Activity',     'str',   True,   {'html': True, 'dataSetter': self.titleDataSetter, 'wordwrap': True}),
 			('mon',                'Mon',                  'float', True,   dayColumn),
 			('tue',                'Tue',                  'float', True,   dayColumn),
@@ -86,7 +86,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		}
 
 	def _sumRow(self, x, xx, colConfigX, rowDataX):
-		total = sum([day['hours'] for day in rowDataX['days'].values()])
+		total = sum([(day['hours'] or 0) for day in rowDataX['days'].values()])
 		return {
 		    'value': total,
 		    'display': _formatFloat(total, '0')
@@ -163,7 +163,7 @@ class DayDelegate(qgrid.delegates.BaseDelegate):
 	def paintText2019(self, painter, option, index, colConfigX, rowDataX, cellDataX,
 				  fontColor, marginLeft=0, marginRight=0,
 				  horizontalAlign=None, verticalAlign=Qt.AlignTop):
-		return super(DayDelegate, self).paintText2019(
+		return qgrid.delegates.BaseDelegate.paintText2019(self, # super
 			painter, option, index, colConfigX, rowDataX, cellDataX,
 			fontColor, marginLeft=2, marginRight=3,
 			horizontalAlign=Qt.AlignRight, verticalAlign=Qt.AlignVCenter)

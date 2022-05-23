@@ -43,5 +43,6 @@ if __name__ == '__main__':
 	from qclock import config, app
 	config.SHOW_OLD_QCLOCK_PAGE = True
 	config.SHOW_NEW_QCLOCK_PAGE = False
+	config.SHOW_BETA_DESIGN = False
 	app.window_factory(splashscreen=_splashscreen)
 	sys.stdout.close()

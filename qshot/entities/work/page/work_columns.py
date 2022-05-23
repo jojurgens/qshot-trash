@@ -120,7 +120,7 @@ class WorkDelegate(qgrid.delegates.BaseDelegate):
 	def getColors2019(self, painter, option, index, columnConfig,
                      itemX=None, colConfigX=None, rowDataX=None, cellDataX=None):
 		args = {k: v for k, v in locals().items() if k!='self'}
-		fontColor, bgColor = super(WorkDelegate, self).getColors2019(**args)
+		fontColor, bgColor = qgrid.delegates.BaseDelegate.getColors2019(self, **args)
 		if rowDataX.get('fm_activity_ended'):
 			fontColor = self._grey
 		return fontColor, bgColor

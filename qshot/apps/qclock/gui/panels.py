@@ -168,6 +168,9 @@ class WorkFrame(TaskWorkFrame):
 class ShinyNewGui(TaskWorkFrame):
 	_hideToolBar = False
 	from qshot.entities.qclock.page.qclock_page import Page as _pageClass
+	def buildPage(self):
+		super(ShinyNewGui, self).buildPage()
+		self.grid.setGroupingNEW('source')
 
 	def contextChanged(self, context):
 		self.page.pageGrid.LOADER.fillGrid(context.qclock_entries)
@@ -182,14 +185,14 @@ class ShinyNewGui(TaskWorkFrame):
 class Grid(gr.PageGrid):
 	SHITBALL_PARTY = QtCore.Signal(dict)
 
-	def __init__(self, *args, **kwargs):
-		if kwargs['page_type']=='QClock':
-			kwargs['defaultGrouping'] = 'data_type'
-			kwargs['overrideSavedGrouping'] = True
-		super(Grid, self).__init__(*args, **kwargs)
-		# Stupid shit dont work
-		if kwargs['page_type']=='QClock':
-			self.setGroupingNEW('data_type')
+##	def __init__(self, *args, **kwargs):
+##		#if kwargs['page_type']=='QClock':
+##		#	kwargs['defaultGrouping'] = 'source'
+##		#	kwargs['overrideSavedGrouping'] = True
+##		#super(Grid, self).__init__(*args, **kwargs)
+##		# Stupid shit dont work
+##		if kwargs['page_type']=='QClock':
+##			self.setGroupingNEW('source')
 
 	def _onDataChanged(self, data):
 		"""
