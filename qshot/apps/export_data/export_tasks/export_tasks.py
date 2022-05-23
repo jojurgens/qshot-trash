@@ -191,7 +191,8 @@ class TaskExporter(object):
 			tasksworks, _ = taskread._get_taskworks('Asset', tasks)
 			for t in tasks:
 				tw_for_this_task = tasksworks.get(t.id)
-				merged = taskread._merge_qore_triptex_hours(t, tw_for_this_task)
+				merged = taskread._merge_qore_triptex_hours(t, tw_for_this_task,
+															delete_none_asset_entries=True)
 				t.__dict__.update(merged)
 		else:
 			for t in tasks:

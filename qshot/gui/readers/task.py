@@ -57,7 +57,8 @@ def find_tasks(filters, limit=None, query_name=''):
 
 			for t in tasks_of_type:
 				taskworks_for_this_task = taskworks.get(t['id'], [])
-				merged = _merge_qore_triptex_hours(t, taskworks_for_this_task)
+				merged = _merge_qore_triptex_hours(t, taskworks_for_this_task,
+												   delete_none_asset_entries=True)
 				t.update(merged)
 
 	return tasks
@@ -78,7 +79,8 @@ def fetch_linked_tasks(link_type,
 	# used by EntityGrid._load_progressively()
 	tm = time.time()
 
-	# caller is expecting list of tasks to inject on each selected entity, so we need to make sure that it returns something for every entity - even if nothing found
+	# caller is expecting list of tasks to inject on each selected entity, so we
+	# need to make sure that it returns something for every entity - even if nothing found
 	tasks_by_entity = dict((x['id'], []) for x in entity_list)
 	empty_return = {'tasks_by_entity': tasks_by_entity}
 
@@ -184,7 +186,8 @@ def fetch_linked_tasks(link_type,
 				key = (sequence_id, t['step'])
 				task_timelogs = taskworks.get(key, [])
 
-			merge_hours = _merge_qore_triptex_hours(t, task_timelogs)
+			merge_hours = _merge_qore_triptex_hours(t, task_timelogs,
+													delete_none_asset_entries=False)
 			t.update(merge_hours)
 		else:
 			# This is an older task with Tripletex days only
@@ -279,31 +282,7 @@ def _get_seqshot_taskworks(tasks):
 		taskworks[key].append(tl)
 	return shots_seqs, taskworks
 
-
-def _merge_qore_triptex_hours_on_linked_tasks(t, task_timelogs):
-	'''
-	This code is a bucket of evil, due to the change from Tripletex to Qore
-	for logging hours in 2021. We need to display data from Tripletex on
-	older projects, from Tripletex AND Qore on Kardemommeby, and then from
-	Qore only on newer projects.
-	'''
-	worked1 = (t['worked'] or 0) * HRS_PER_DAY
-	if 1:#task_timelogs:
-		worked2 = sum([(tw['hours'] or 0) for tw in task_timelogs])
-		remain2_days = (t['bid_days'] or 0) + (t['days_adjust'] or 0) - ((worked1 + worked2) / 7.5)
-		values = {
-			'timelogs':     task_timelogs,
-			'worked1_hours': worked1,
-			'worked2_hours': worked2,
-			'worked1_days': worked1 / HRS_PER_DAY,
-			'worked2_days': worked2 / HRS_PER_DAY,
-			'worked_total_hours': worked1 + worked2,
-			'worked_total_days': (worked1 + worked2) / HRS_PER_DAY5,
-			'remain_total_hours': remain2_days * HRS_PER_DAY,
-			'remain_total_days': remain2_days}
-	return values
-
-def _merge_qore_triptex_hours(t, task_timelogs):
+def _merge_qore_triptex_hours(t, task_timelogs, delete_none_asset_entries=True):
 	total_bid = (t['bid_days'] or 0) + (t['days_adjust'] or 0)
 
 	# old tripletex `worked` is given in days FOR FUCKS SAKE
@@ -329,7 +308,8 @@ def _merge_qore_triptex_hours(t, task_timelogs):
 	loc = locals().copy()
 	values = {k: loc[k] for k in loc
 	          if k.startswith('worked') or k.startswith('remain')}
-	if t['link_type']!='Asset':
+
+	if delete_none_asset_entries and t['link_type']!='Asset': # FUCK ME
 		for k in values:
 			values[k] = 0
 	values['timelogs'] = task_timelogs
