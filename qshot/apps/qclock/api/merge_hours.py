@@ -47,11 +47,12 @@ def merge_qshot_qore_hours(user, dates=None):
 	# dict keys as the Qshot rows will have
 	for row in fm_rows:
 		row.update(
-			{k:None for k in ['fm', 'project', u'project_id', 'user_id', 'username'
-							  'created_at', 'created_by_id', 'created_by_str',
+			{k:None for k in ['fm', 'project', u'project_id', 'user_id', 'username',
+							  'created_by_id', 'created_by_str',
 							  'entity_type', 'fetched', 'groupname', 'name',
 							  'retired', 'status', 'step', 'task', 'task_id',
 							  'updated_at', u'updated_by_id', 'updated_by_str']})
+		row['created_at'] = row.pop('created')
 
 	# -------------------------------------------------------------------------
 	# Same thing with Qshot. Data is vertical alrady
@@ -82,7 +83,10 @@ def get_weekview_hours(user, week, hide_empty=False):
 			entry['id'] = key
 			[entry.pop(k, None) for k in ('day', 'date', 'qore_crap', 'day_name',
 										  'created', 'qore_id', 'comment')]
-			entry['days'] = {d.strftime('%a').lower(): {'date': d} for d in week_dates}
+			entry['days'] = {}
+			for d in week_dates:
+				entry['days'][d.strftime('%a').lower()] = {'date': d,
+														   'placeholder': True}
 			entry['icon'] = qs_read.get_project_icon(row['qshot_project'],
 													 row['fm_project'])
 		else:
@@ -106,6 +110,12 @@ def get_weekview_hours(user, week, hide_empty=False):
 		day = row['date'].strftime('%a').lower()
 		entry['days'][day] = row
 
+	if hide_empty:
+		display_data2 = []
+		for row in display_data.values():
+			if any([d.get('hours') for d in row['days'].values()]):
+				display_data2.append(row)
+		return display_data2
 	return display_data.values()
 
 def _print_table(rows):

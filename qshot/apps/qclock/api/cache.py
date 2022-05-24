@@ -23,11 +23,26 @@ class Cache(object):
     @classmethod
     def fm_activities(cls):
         if not cls._fm_activities:
-            querystr = ('SELECT id, Name, label, number, ended_task,'
+            querystr = ('SELECT id, Name, label, number, ended_task, project_id,'
                         ' category_label, qs_entity_type, qs_asset_type, qs_step'
                         ' FROM qa_activities ORDER BY Name')
             cls._fm_activities = execute_fm_query(querystr)
         return cls._fm_activities
+
+    @classmethod
+    def fm_qshot_activities(cls):
+		activity_dict = {}
+		for ac in cls.fm_activities():
+			if ac['qs_entity_type'] and ac['qs_step']:
+				key = (ac['qs_entity_type'].lower(),
+					   ac['qs_step'].lower(),
+					   (ac['qs_asset_type'] or '').lower(),
+					   ac['project_id'])
+				if ac['qs_entity_type']:
+					if key in activity_dict:
+						print('sdjkslkdj', ac['label'])
+					activity_dict[key] = ac
+		return activity_dict
 
     @classmethod
     def fm_projects(cls):
@@ -39,7 +54,7 @@ class Cache(object):
 
     @classmethod
     def fm_employees(cls):
-        if not cls._fm_activities:
+        if not cls._fm_users:
             querystr = ('SELECT shortname, firstname, middlename, lastname,'
                         ' shortname, nickname, id'
                         ' FROM qa_employees_safe ORDER BY firstname')

@@ -163,7 +163,7 @@ class ActivityApp(App):
 	def refresh_context(self, refresh_projects=False, refresh_activities=False,
 						refresh_tasks=False, projects=None, activities=None,
 						tasks=None, active_project=None, active_activity=None,
-						active_task=None):
+						active_task=None, clear_tasks=False):
 		self._previous_context = self.context
 		current_context = self.context
 
@@ -190,6 +190,8 @@ class ActivityApp(App):
 				args[key] = previous
 			else:
 				args[key] = passed
+		if clear_tasks:
+			args['tasks'] = []
 
 		self.context = Context(**args)
 		self.push_context()
@@ -203,7 +205,8 @@ class ActivityApp(App):
 			elif args['what'] == 'activities':
 				activity = args['value']
 				self.refresh_context(active_activity=activity,
-									 refresh_tasks=activity['_is_qshot'])
+									 refresh_tasks=activity['_is_qshot'],
+									 clear_tasks=not activity['_is_qshot'])
 			elif args['what'] == 'tasks':
 				self.refresh_context(active_task=args['value'])
 			else:

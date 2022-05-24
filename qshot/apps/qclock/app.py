@@ -301,9 +301,18 @@ class QClock(object):
 	something_happened = message_from_child
 
 	def weekview_edited(self, **data):
+		if data['rows'][0]['days'][data['column']].get('placeholder'):
+			msg = ("No Activity has been created in Qore for this month."
+				   "\nYou must create it in Qore before you can edit it here.")
+			self.window.showWarning(msg, 'Beta Blues')
+			#self.refresh_context(qclock_entries= = datatype_changed=='qore',
+			#					 tasks = datatype_changed=='qshot')
+			return
+
 		self.api.save_weekview_entries(self.user, column=data['column'],
 									   value=data['value'],
 									   rows=data['rows'], what='hours')
+
 		datatype_changed = data['rows'][0]['source']
 		self.refresh_context(activities = datatype_changed=='qore',
 							 tasks = datatype_changed=='qshot')
@@ -316,7 +325,7 @@ class QClock(object):
 		self.api._update_fm_activities(entities, column, value)
 		self.refresh_context(activities=True)
 
-	def sync_tasks(self, success_callback=None, warning_callback=None, 
+	def sync_tasks(self, success_callback=None, warning_callback=None,
 				   error_callback=None):
 		self._log.info('')
 		tm = time.time()
@@ -519,7 +528,7 @@ def window_factory(parent=None, filters=None, splashscreen=True,
 		lambda x: app.sync_tasks(x['success'], x['warn'], x['error']))
 
 	if config.SHOW_NEW_QCLOCK_PAGE and config.SHOW_OLD_QCLOCK_PAGE:
-		window.resize(1200, 800)
+		window.resize(1250, 800)
 		window.centerOnScreen()
 	elif config.SHOW_NEW_QCLOCK_PAGE:
 		window.resize(720, 600)

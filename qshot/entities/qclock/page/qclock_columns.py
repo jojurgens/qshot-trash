@@ -1,4 +1,4 @@
-from datetime import date
+from __future__ import absolute_import
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 from qshot import qgrid
@@ -80,25 +80,39 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		day = rowDataX['days'].get(colConfigX.code)
 		if not day:
 			return {'value': 0, 'display': ''}
+		if day.get('placeholder'):
+			return {
+			    'value': 0,
+			    'display': '-'
+			}
 		return {
 		    'value': day['hours'],
 		    'display': _formatFloat(day['hours'])
 		}
 
 	def _sumRow(self, x, xx, colConfigX, rowDataX):
-		total = sum([(day['hours'] or 0) for day in rowDataX['days'].values()])
+		total = sum([(day.get('hours') or 0)
+		             for day in rowDataX['days'].values()])
 		return {
 		    'value': total,
 		    'display': _formatFloat(total, '0')
 		}
 
 	def _dayToolTipSetter(self, item, colConfigX, rowDataX, cellDataX):
+		from qshot.apps.qclock.api import scratch
+		#reload(scratch)
+		return scratch.dayTooltipSetter(self, item, colConfigX, rowDataX, cellDataX)
+	"""
 		day = rowDataX['days'].get(colConfigX.code)
 		commentstr = id = daystr = 'na'
 		if day:
-			daystr = day['date'].strftime('%A, %B %d')
-			commentstr = '<br><i>%s</i><br>' % day['comment']  if rowDataX.get('comment') else ''
-			id = day['id']
+			if day.get('placeholder'):
+				daystr = 'placeholder'
+				commentstr, id = '', ''
+			else:
+				daystr = day['dt.dt.date'].strftime('%A, %B %d')
+				commentstr = '<br><i>%s</i><br>' % day['comment']  if rowDataX.get('comment') else ''
+				id = day['id']
 
 		html = (u'<b>{activity_label}</b><br>'
 	            u'{projectname}<br>'
@@ -109,7 +123,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 	                    projectname    = (rowDataX['qshot_project'].get('code')
 	                                      or rowDataX['fm_project'].get('name'))
 	                    ))
-		return html
+	return html"""
 
 	def titleDataSetter(self, x, xx, colConfigX, rowDataX):
 		prname = (rowDataX['qshot_project'].get('name')

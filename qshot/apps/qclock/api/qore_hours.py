@@ -1,3 +1,5 @@
+# -*- coding: utf-8 -*-
+
 """
 Fetches data from both Qore and Qshot and combines the results into
 one format that is used for display in QClock's WeekView. This code is
@@ -35,6 +37,7 @@ SELECT hr.*,
        ac.number         AS `activity.number`,
        ac.ended_task     AS `activity.ended_task`,
        ac.category_label AS `activity.category_label`,
+       ac.project_id     AS `activity.project_id`,
        ac.qs_entity_type AS `activity.qs_entity_type`,
        ac.qs_asset_type  AS `activity.qs_asset_type`,
        ac.qs_step        AS `activity.qs_step`,
@@ -153,7 +156,22 @@ def get_fm_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None,
 
 	fmhours2 = []
 	for fh in fmhours:
-		assert fh['sheet_activity_id'] == fh['activity.id']
+		if fh['sheet_activity_id'] != fh['activity.id']:
+			# 1 Egen sykdom (egenmelding) (hele dager)
+			# 2 Egen sykdom (sykemelding)
+			# 3 Sykt barn
+			# 4 Ferie (Permanent employees only)
+			# 5 Ferie (Freelancers)
+			# 6 Godkjent avspasering (hele dager)
+			# 7 Godkjent permisjon (uten lønn)
+			# 8 Godkjent permisjon m/lønn
+			# 9 Ammefri
+			# 11 Off Work (freelancer)
+			if fh['sheet_activity_id']>11:
+				msg = ('sheet_activity_id != activity.id - %s/%s'
+					   % (fh['sheet_activity_id'], fh['activity.id']))
+				qshot.report_message(msg, level='warn', extra_data={'fh_id': fh['id']})
+				qshot.RAISE_HELL(msg)
 		assert fh['sheet_employee_id'] == fh['fm_employee.id']
 		fh2 = {}
 		for k, v in fh.items():
@@ -170,8 +188,6 @@ def get_fm_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None,
 		fh2['code'] = (u'{sheet_year}/{sheet_month} - {project_name} - '
 					   u'{fm_employee[nickname]} - {activity_label}'
 					   .format(**fh2))
-		#fh2['created_at'] = fh2.pop('created')
-		#fh2['entity_type'] = 'qclock'
 		fmhours2.append(fh2)
 	fmhours2.sort(key=lambda x: (x['sheet_month'], x['activity_label']))
 	if _CAST_ROWS_TO_CLASSES:

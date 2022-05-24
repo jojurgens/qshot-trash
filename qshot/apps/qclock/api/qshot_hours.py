@@ -8,17 +8,15 @@ from qshot.sql import model as m
 
 from .cache import Cache
 
-
 def get_qs_hours(user_id, dates, pissebasj):
 	# fixme:
+	# 2022-05-24: I don't know what I was gonna write above.
+	#             But obviously, something needed fixing!
 	default_row = {day: 0 for day in ('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun')}
 	default_row.update({k: None for k in ('activity_label', 'activity_name',
 	                                      'activity_number', 'activity_type')})
 
 	# And now get the Qshot TaskWork records
-	#Wweek_start = h.days_in_week(2022, week)[0]
-	#Wdates = [week_start + dt.timedelta(days=d) for d in range(7)]
-	#joined_load = ['project', 'task'])\
 	from sqlalchemy.orm import joinedload
 	from qshot.sql.helpers import print_query
 	taskworks = (m.TaskWork.query()
@@ -34,13 +32,9 @@ def get_qs_hours(user_id, dates, pissebasj):
 	taskworks = taskworks.all()
 	fetched = dt.datetime.now()
 
-	# We gonna merge in some Qore data, so that hour entries from QOre and
-	# Qshot look the same
-
-	# Do a whole bunch of cleaning so that we only return the data we may
-	# actually have some use for in QClock. The queries above will be optimized
-	# so that we don't fetch so much redundant data that we're just throwing
-	# away here0
+	# Do some cleaning so that we only return the data we may actually have
+	# some use for in QClock. The queries above will be optimized so that we
+	# don't fetch so much redundant data that we're just throwing away here0
 	rows = []
 	for record in taskworks: # record = taskworks[0]
 		entry = record.extract()
@@ -77,9 +71,21 @@ def get_qs_hours(user_id, dates, pissebasj):
 		                          if task.users else None)
 		entry['activity_label'] = task['code']
 
-		## Figure out which QOre activity this task belongs to
-		#activities = Cache.fm_activities()
-		##if task
+		## Figure out which Qore activity this task belongs to
+		activities = Cache.fm_qshot_activities()
+		key = ()
+		if task.link_type=='Sequence':
+			key = ('sequence', task.step.lower(),
+			       '', record.project.fm)
+		else:
+			key = ('asset', task.step.lower(),
+			       task.asset.type.lower(), record.project.fm)
+		if key in activities:
+			entry['activity'] = activities[key]
+			entry['activity_name'] = activities[key]['label']
+		else:
+			entry['activity'] = None
+			entry['activity_name'] = 'Error %s' % str(key)
 		rows.append(entry)
 
 		# debug temp
