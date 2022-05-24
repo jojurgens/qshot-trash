@@ -9,6 +9,11 @@ from qshot import icons2 as qicons
 from qshot.qt import qtawesome
 SHOW_DEBUG_LABEL = False
 
+try:
+	from ...config import constants as const
+except ValueError:
+	# This error usually occurs when running app directly, rather than from QClock
+	from qshot.apps.qclock.config import constants as const
 
 class ItemList(QtGui.QWidget):
 	"""Trying out a bunch of things witt this widget..."""
@@ -115,8 +120,8 @@ class ItemList(QtGui.QWidget):
 
 	def itemClicked(self, item):
 		self.state['selected'] = item.data(1, Qt.UserRole)
-		self.app.message_from_child('item_clicked', {'what': self._what,
-													 'value': item.data(1, Qt.UserRole)})
+		self.app.message_from_child(const.ITEM_CLICKED, {'what': self._what,
+														 'value': item.data(1, Qt.UserRole)})
 
 
 

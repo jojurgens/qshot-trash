@@ -4,6 +4,7 @@ from qshot import application
 from qshot.gui.pages import entity_grid as gr
 from qshot.qt import QtGui, QtCore, qtwidgets2 as qtw
 from .. import app as qclock_app
+from ..config import constants as const
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
@@ -179,7 +180,7 @@ class ShinyNewGui(TaskWorkFrame):
 		pass
 
 	def _modelDataEdited(self, data):
-		self.app.message_from_child('edit_weekview', data)
+		self.app.message_from_child(const.EDIT_WEEKVIEW, data)
 
 
 class Grid(gr.PageGrid):

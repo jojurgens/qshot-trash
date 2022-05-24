@@ -9,6 +9,7 @@ from qshot import loggers2 as loggers
 from qshot.gui import toolbar3
 import qshot.entities.work.page.work_toolbar
 from qshot.qt.style.config.color import BUTTON_CSS
+import qshot.apps.qclock.config as qcl
 
 LOG = qshot.loggers.getLogger(__name__)
 
@@ -37,11 +38,11 @@ class ToolBar(qshot.entities.work.page.work_toolbar.ToolBar):
 	def hideEmptyChanged(self, state):
 		LOG.nag('hide_empty_changed')
 		app = qshot.get_app(self)
-		app.message_from_child('hide_empty_changed', hide_empty=state)
+		app.message_from_child(qcl.constants.HIDE_EMPTY_CHANGED, hide_empty=state)
 
 	def addActivities(self):
 		app = qshot.get_app(self)
-		app.message_from_child('show_add_activities_dialog', {})
+		app.message_from_child(qcl.constants.SHOW_ADD_ACTIVITIES_DIALOG, {})
 
 
 
@@ -66,4 +67,4 @@ class WeekCombo(QtGui.QComboBox):
 	def weekChanged(self, index):
 		LOG.nag('week_changed')
 		app = qshot.get_app(self)
-		app.message_from_child('week_changed', week=index+1)
+		app.message_from_child(qcl.constants.WEEEK_CHANGED, week=index+1)

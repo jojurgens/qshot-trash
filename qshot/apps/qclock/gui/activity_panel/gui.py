@@ -148,6 +148,6 @@ class CommandPanel(qtw.Widget):
 		callback = self.app.message_from_child
 		with qtw.VBoxLayout():
 			qtw.PushButton(self, 'Refresh Projects',
-						   clicked = lambda *x: callback('refresh_projectlist', {}))
+						   clicked = lambda *x: callback(const.REFRESH_PROJECTLIST, {}))
 			qtw.PushButton(self, 'Select Activity',
-						   clicked = lambda *x: callback('add_activity', {}))
+						   clicked = lambda *x: callback(const.ADD_ACTIVITY, {}))

@@ -50,6 +50,7 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.lib.helpers as h
 from . import config
 from . import api
+from .config import constants as const
 
 qshot._RUNNING_QCLOCK2 = True
 
@@ -276,24 +277,24 @@ class QClock(object):
 			assert not kwargs
 			kwargs = args[0]
 
-		if what_did=='week_changed':
+		if what_did==const.WEEK_CHANGED:
 			if kwargs['week'] != self.week:
 				self.set_context(week=kwargs['week'], force=True, secret=123)
 
-		elif what_did=='hide_empty_changed':
+		elif what_did==const.HIDE_EMPTY_CHANGED:
 			self.hide_empty = kwargs['hide_empty']
 			self.refresh_context(qclock_entries=True)
 
-		elif what_did=='retired_work':
+		elif what_did==const.RETIRED_WORK:
 			self.refresh_context(tasks=True)
 
-		elif what_did=='edit_weekview':
+		elif what_did==const.EDIT_WEEKVIEW:
 			self.weekview_edited(**kwargs)
 
-		elif what_did=='show_add_activities_dialog':
+		elif what_did==const.SHOW_ADD_ACTIVITIES_DIALOG:
 			self.window.showAddActivitiesDialog()
 
-		elif what_did=='add_weekview_activity':
+		elif what_did==const.ADD_WEEKVIEW_ACTIVITY:
 			self.add_weekview_activity(**kwargs)
 
 		else:

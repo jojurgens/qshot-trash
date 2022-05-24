@@ -240,7 +240,7 @@ class ActivityApp(App):
 								  'Please select an activity')
 			else:
 				if self._parent_app:
-					self._parent_app.message_from_child('add_weekview_activity',
+					self._parent_app.message_from_child(const.ADD_WEEKVIEW_ACTIVITY,
 														{'activity': activity,
 														 'task': self.context.active_task})
 				else:
