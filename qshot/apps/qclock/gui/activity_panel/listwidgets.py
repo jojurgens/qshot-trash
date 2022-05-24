@@ -5,6 +5,8 @@ from qshot.qt import QtGui, QtCore, Qt, BlockAppSignals
 import qshot.qt.qtwidgets2 as qtw
 from qshot.qt.projexui.widgets.xtreewidget import xtreewidget
 from qshot.qt.widgets import lineEdit
+from qshot import icons2 as qicons
+from qshot.qt import qtawesome
 SHOW_DEBUG_LABEL = False
 
 
@@ -164,6 +166,21 @@ class ActivityList(ProjectList):
 			rows2.append(row)
 		return rows2
 
+	def _getIcon(self, entry):
+		qshot_enity_type = (entry['qs_entity_type'] or '').lower()
+		if qshot_enity_type.lower()=='asset':
+			asset_type = (entry['qs_asset_type'] or '').lower()
+			if asset_type == 'char':
+				return qicons.qshot.action_pose.QIcon
+			elif asset_type=='set':
+				return qtawesome.icon('ph.house', color='white', opacity=0.7)
+			return qicons.shotgun.Asset.QIcon
+		elif qshot_enity_type.lower()=='sequence':
+			return qicons.shotgun.Shot.QIcon
+		else:
+			return qicons.shotgun.Task.QIcon
+
+
 
 class TaskList(ItemList):
 	def __init__(self, *args, **kwargs):
@@ -190,6 +207,7 @@ class TaskList(ItemList):
 
 		self.userTasksCheckBox = QtGui.QCheckBox('My Tasks Only')
 		self.userTasksCheckBox.setChecked(self.state['userTasksOnly'])
+		self.userTasksCheckBox.setEnabled(False)
 
 	def _buildLayout(self):
 		super(TaskList, self)._buildLayout()

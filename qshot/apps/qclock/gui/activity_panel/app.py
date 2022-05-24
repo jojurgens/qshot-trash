@@ -6,6 +6,12 @@ import datetime as dt
 import qshot
 from qshot import loggers
 
+try:
+	from ...config import constants as const
+except ValueError:
+	# This error usually occurs when running app directly, rather than from QClock
+	from qshot.apps.qclock.config import constants as const
+
 class App(object):
 	_log = loggers.getLogger(__name__ + '.QClock')
 
@@ -31,6 +37,7 @@ class App(object):
 		self.report_message('Started {} {}'.format(*self._id))
 
 		self.context = None
+		self.window = None
 		self._children = []
 		self._subscribers = []
 		self._previous_context = self.context
@@ -198,7 +205,7 @@ class ActivityApp(App):
 		return self.context
 
 	def message_from_child(self, what_did, args):
-		if what_did=='item_clicked':
+		if what_did==const.ITEM_CLICKED:
 			if args['what'] == 'projects':
 				self.refresh_context(active_project=args['value'],
 									 refresh_activities=True)
@@ -212,10 +219,10 @@ class ActivityApp(App):
 			else:
 				raise RuntimeError('You must have done something silly')
 
-		elif what_did=='refresh_projectlist':
+		elif what_did==const.REFRESH_PROJECTLIST:
 			self.refresh_context(refresh_projects=True)
 
-		elif what_did=='add_activity':
+		elif what_did==const.ADD_ACTIVITY:
 			# kick message upstairs
 			args = {
 				'activity': self.context.active_activity,
@@ -223,11 +230,14 @@ class ActivityApp(App):
 
 			activity = self.context.active_activity or {}
 			if not self.context.active_project:
-				self.show_warning('Nothing selected', 'Please select a project and an activity')
+				self.show_warning('Nothing selected',
+								  'Please select a project and an activity')
 			elif activity.get('_is_qshot') and not self.context.active_task:
-				self.show_warning('Nothing selected', 'Please select a Qshot task')
+				self.show_warning('Nothing selected',
+								  'Please select a Qshot task')
 			elif not activity:
-				self.show_warning('Nothing selected', 'Please select an activity')
+				self.show_warning('Nothing selected',
+								  'Please select an activity')
 			else:
 				if self._parent_app:
 					self._parent_app.message_from_child('add_weekview_activity',
@@ -240,14 +250,10 @@ class ActivityApp(App):
 
 	def show_warning(self, title, message):
 		if not self.window:
-			raise RuntimeError(message)
+			raise RuntimeError('%s - %s' % (title, message))
 		from qshot.qt import QtGui
 		QtGui.QMessageBox.warning(self.window, title, message,
 								  QtGui.QMessageBox.Ok)
-
-
-
-
 
 
 class Api(object):
@@ -361,7 +367,7 @@ def make_dialog(parent, parent_app, dont_close=False):
 
 	app = ActivityApp(parent_app=parent_app)
 	dialog = ActivityDialog(parent, app, dont_close=dont_close)
-	dialog.resize(900, 500)
+	dialog.resize(650, 500)
 	app.window = dialog
 
 	app.set_context()
