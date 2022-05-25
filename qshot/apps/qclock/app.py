@@ -352,7 +352,7 @@ class QClock(object):
 			success_callback(unicode(syncer.report()))
 		return syncer
 
-	def add_weekview_activity(self, *args, **kwargs):
+	def add_weekview_activity(self, fm_project, activity, task):
 		"""Create row for given activity in qa_hours table on current user/month
 
 		TODO:
@@ -360,8 +360,31 @@ class QClock(object):
 		* Assert that current user is allowed to add use given activity.
 		  I don't think this supported in Qore, so we'll need to roll our own.
 		* Assert that activity isn't locked
+		* Fix bunch of issues when addding activities in weeks that are split across two months
 		"""
-		raise NotImplementedError('add_weekview_activity')
+		# Just create a task on current day - or first day of selected week
+		if self.context.week==dt.date.today().isocalendar()[1]:
+			# Context is current week, so just create a TaskWork entry for today
+			date = dt.date.today()
+		else:
+			# Get the first day of active week
+			date = dt.datetime.strptime('%i-%i-1' % (dt.date.today().year,
+													 self.context.week),
+										"%Y-%W-%w")
+		if task:
+			qshot.api.taskwork.find_or_create(user = self.context.user,
+											  task = task,
+											  date = date)
+		else:
+			#raise NotImplementedError('add_weekview_activity')
+			from .api import qore_activities
+			qore_activities.add_activity(project = fm_project,
+										 activity = activity,
+										 user_id = self.context.user['fm'],
+										 year = date.year,
+										 month = date.month)
+		self.refresh_context(qclock_entries=True)
+
 
 	"""
 		def create_work_entry(self, entity, step,

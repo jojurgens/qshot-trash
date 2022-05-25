@@ -23,10 +23,11 @@ class Cache(object):
     @classmethod
     def fm_activities(cls):
         if not cls._fm_activities:
-            querystr = ('SELECT id, Name, label, number, ended_task, project_id,'
-                        ' category_label, qs_entity_type, qs_asset_type, qs_step'
-                        ' FROM qa_activities ORDER BY Name')
-            cls._fm_activities = execute_fm_query(querystr)
+			from . import qore_activities
+            #querystr = ('SELECT id, Name, label, number, ended_task, project_id,'
+            #            ' category_label, qs_entity_type, qs_asset_type, qs_step'
+            #            ' FROM qa_activities ORDER BY Name')
+			cls._fm_activities = qore_activities.get_fm_activities()
         return cls._fm_activities
 
     @classmethod
