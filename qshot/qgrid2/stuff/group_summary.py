@@ -57,10 +57,11 @@ def doGroupColSummary(columnNames, ROWDATA):
 		if result['hours'] > 7.5:
 			result['hours'] = int(result['hours'])
 
-	elif sourcedata['entity_type']=='qclock':
+	elif sourcedata.get('qclock-eiw02jsj02'):
 		for day in ['mon', 'tue', 'wed', 'thu',
 					'fri', 'sat', 'sun']:
-			result[day] = sum([row[day] for row in ROWDATA])
+			result[day] = sum([row['days'][day].get('hours') or 0
+							   for row in ROWDATA])
 
 	elif sourcedata['entity_type']=='Skattefunn':
 		result['skattehours'] = sum([x['skattehours'] for x in ROWDATA if x['skattehours']])

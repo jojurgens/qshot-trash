@@ -172,7 +172,7 @@ class ActivityApp(App):
 						tasks=None, active_project=None, active_activity=None,
 						active_task=None, clear_tasks=False):
 		self._previous_context = self.context
-		current_context = self.context
+		curr_ctx = self.context
 
 		if refresh_activities:
 			assert active_project
@@ -182,17 +182,17 @@ class ActivityApp(App):
 			projects = self.api.get_projects()
 
 		if refresh_tasks:
-			tasks = self.api.get_tasks(active_project  or current_context.active_project,
-									   active_activity or current_context.active_activity)
+			tasks = self.api.get_tasks(active_project  or curr_ctx.active_project,
+									   active_activity or curr_ctx.active_activity)
 
 		args = {}
 		for key, passed, previous in (
-			('projects',        projects       , current_context.projects),
-			('activities',      activities     , current_context.activities),
-			('tasks',           tasks          , current_context.tasks),
-			('active_project',  active_project , current_context.active_project),
-			('active_activity', active_activity, current_context.active_activity),
-			('active_task',     active_task    , current_context.active_task)):
+			('projects',        projects       , curr_ctx.projects),
+			('activities',      activities     , curr_ctx.activities),
+			('tasks',           tasks          , curr_ctx.tasks),
+			('active_project',  active_project , curr_ctx.active_project),
+			('active_activity', active_activity, curr_ctx.active_activity),
+			('active_task',     active_task    , curr_ctx.active_task)):
 			if passed is None:
 				args[key] = previous
 			else:
@@ -240,9 +240,11 @@ class ActivityApp(App):
 								  'Please select an activity')
 			else:
 				if self._parent_app:
-					self._parent_app.message_from_child(const.ADD_WEEKVIEW_ACTIVITY,
-														{'activity': activity,
-														 'task': self.context.active_task})
+					self._parent_app.message_from_child(
+						             const.ADD_WEEKVIEW_ACTIVITY,
+						             {'activity': activity,
+						              'fm_project': self.context.active_project,
+						              'task': self.context.active_task})
 				else:
 					raise NotImplementedError('add_activity')
 		else:

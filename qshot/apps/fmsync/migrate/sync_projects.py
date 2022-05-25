@@ -158,7 +158,6 @@ def update_projects(updates, dry_run=False):
 			print(messages[-1])
 			if not dry_run:
 				project[k] = v
-			#add_activity('update', project, entry, dry_run)
 
 	if not dry_run:
 		qmodel.commit()

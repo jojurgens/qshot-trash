@@ -163,8 +163,8 @@ def get_fm_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None,
 			# 4 Ferie (Permanent employees only)
 			# 5 Ferie (Freelancers)
 			# 6 Godkjent avspasering (hele dager)
-			# 7 Godkjent permisjon (uten lønn)
-			# 8 Godkjent permisjon m/lønn
+			# 7 Godkjent permisjon (uten loenn)
+			# 8 Godkjent permisjon m/loenn
 			# 9 Ammefri
 			# 11 Off Work (freelancer)
 			if fh['sheet_activity_id']>11:

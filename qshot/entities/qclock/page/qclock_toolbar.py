@@ -67,4 +67,4 @@ class WeekCombo(QtGui.QComboBox):
 	def weekChanged(self, index):
 		LOG.nag('week_changed')
 		app = qshot.get_app(self)
-		app.message_from_child(qcl.constants.WEEEK_CHANGED, week=index+1)
+		app.message_from_child(qcl.constants.WEEK_CHANGED, week=index+1)

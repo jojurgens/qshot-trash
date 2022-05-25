@@ -81,8 +81,8 @@ if False:
 class QClock(object):
 	"""The main app"""
 	_name = 'QClock'
-	_version = 1.2
-	_minor_version = '6'
+	_version = 1.5
+	_minor_version = '7'
 	_log = loggers.getLogger(__name__ + '.QClock')
 
 	def __init__(self, user=None, date=None, week=None,
@@ -306,12 +306,11 @@ class QClock(object):
 	something_happened = message_from_child
 
 	def weekview_edited(self, **data):
-		if data['rows'][0]['days'][data['column']].get('placeholder'):
+		row = data['rows'][0]
+		if row['source']=='qore' and row['days'][data['column']].get('placeholder'):
 			msg = ("No Activity has been created in Qore for this month."
 				   "\nYou must create it in Qore before you can edit it here.")
 			self.window.showWarning(msg, 'Beta Blues')
-			#self.refresh_context(qclock_entries= = datatype_changed=='qore',
-			#					 tasks = datatype_changed=='qshot')
 			return
 
 		self.api.save_weekview_entries(self.user, column=data['column'],

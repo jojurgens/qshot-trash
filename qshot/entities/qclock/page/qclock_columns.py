@@ -99,7 +99,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		}
 
 	def _dayToolTipSetter(self, item, colConfigX, rowDataX, cellDataX):
-		from qshot.apps.qclock.api import scratch
+		from qshot.entities.qclock.page import scratch
 		#reload(scratch)
 		return scratch.dayTooltipSetter(self, item, colConfigX, rowDataX, cellDataX)
 	"""

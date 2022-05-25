@@ -74,6 +74,9 @@ def get_weekview_hours(user, week, hide_empty=False):
 	qs_rows = [row for row in hours if row['source'] == 'qshot']
 	del hours
 
+	days_dict = {d.strftime('%a').lower(): {'date': d, 'placeholder': True}
+				 for d in week_dates}
+
 	# -------------------------------------------------------------------------
 	display_data = {}
 	for i, row in enumerate(fm_rows):
@@ -83,10 +86,7 @@ def get_weekview_hours(user, week, hide_empty=False):
 			entry['id'] = key
 			[entry.pop(k, None) for k in ('day', 'date', 'qore_crap', 'day_name',
 										  'created', 'qore_id', 'comment')]
-			entry['days'] = {}
-			for d in week_dates:
-				entry['days'][d.strftime('%a').lower()] = {'date': d,
-														   'placeholder': True}
+			entry['days'] = days_dict.copy()
 			entry['icon'] = qs_read.get_project_icon(row['qshot_project'],
 													 row['fm_project'])
 		else:
@@ -103,12 +103,15 @@ def get_weekview_hours(user, week, hide_empty=False):
 			entry['id'] = key
 			[entry.pop(k, None) for k in ('day', 'date', 'qore_crap', 'day_name',
 										  'created', 'qore_id', 'comment')]
-			entry['days'] = {}
+			entry['days'] = days_dict.copy()
 			entry['icon'] = qs_read.get_project_icon(row['project'], None)
 		else:
 			entry = display_data[key]
 		day = row['date'].strftime('%a').lower()
 		entry['days'][day] = row
+
+	for row in display_data.values():
+		row['qclock-eiw02jsj02'] = True
 
 	if hide_empty:
 		display_data2 = []
