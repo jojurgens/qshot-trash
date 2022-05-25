@@ -49,7 +49,11 @@ import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.lib.helpers as h
 from . import config
-from . import api
+
+if config.SHOW_OLD_QCLOCK_PAGE:
+	from .api import api_old as api
+else:
+	from . import api
 from .config import constants as const
 
 qshot._RUNNING_QCLOCK2 = True
@@ -318,13 +322,15 @@ class QClock(object):
 		self.refresh_context(activities = datatype_changed=='qore',
 							 tasks = datatype_changed=='qshot')
 
-	def set_taskwork_value(self, ids, column, value, return_type):
-		self.api.set_column_value('TaskWork', ids, column, value, return_type)
-		self.refresh_context(tasks=True)
+	"""
+		def set_taskwork_value(self, ids, column, value, return_type):
+			self.api.set_column_value('TaskWork', ids, column, value, return_type)
+			self.refresh_context(tasks=True)
 
-	def update_fm_activities(self, entities, column, value):
-		self.api._update_fm_activities(entities, column, value)
-		self.refresh_context(activities=True)
+		def update_fm_activities(self, entities, column, value):
+			self.api._update_fm_activities(entities, column, value)
+			self.refresh_context(activities=True)
+	"""
 
 	def sync_tasks(self, success_callback=None, warning_callback=None,
 				   error_callback=None):
@@ -357,53 +363,55 @@ class QClock(object):
 		"""
 		raise NotImplementedError('add_weekview_activity')
 
-	def create_work_entry(self, entity, step,
-						  success_callback=None, warn_callback=None,
-						  error_callback=None):
-		args = {
-			'user': qshot._entity_hash(self.user),
-			'entity': qshot._entity_hash(entity),
-			'step': step,
-			'date': self.date
-		}
+	"""
+		def create_work_entry(self, entity, step,
+							  success_callback=None, warn_callback=None,
+							  error_callback=None):
+			args = {
+				'user': qshot._entity_hash(self.user),
+				'entity': qshot._entity_hash(entity),
+				'step': step,
+				'date': self.date
+			}
 
-		try:
-			work, new = self.api.create_work_entry(**args)
-		except Exception as err:
-			if error_callback:
-				# This is usually a gui callback that will display a QMessageBox
-				error_callback('Create hours entry failed', err)
-			raise type(err), err, sys.exc_info()[2]
+			try:
+				work, new = self.api.create_work_entry(**args)
+			except Exception as err:
+				if error_callback:
+					# This is usually a gui callback that will display a QMessageBox
+					error_callback('Create hours entry failed', err)
+				raise type(err), err, sys.exc_info()[2]
 
-		if success_callback:
-			success_callback(work=work, new=new)
-		self.refresh_context(tasks=True)
-		return work, new
-
-	def copy_previous_tasks(self, warn_callback):
-		# Qclock 1 old style
-		from qshot.api.taskwork import copy_previous_day
-		new_entries, messages = copy_previous_day(self.user, self.date)
-
-		if new_entries:
+			if success_callback:
+				success_callback(work=work, new=new)
 			self.refresh_context(tasks=True)
-		message_text = ''
-		if messages.get('ended'):
-			ended = ['%s/%s' % ac for ac in messages['ended']]
-			message_text = ('Could not copy some tasks. The corresponding\n'
-							'Qore activit{ies} {has} been locked:\n   {activities}'
-							).format(ies = 'y' if len(ended)==1 else 'ies',
-									 has = 'has' if len(ended)==1 else 'have',
-									 activities = '\n   '.join(ended))
-			if warn_callback:
-				warn_callback('Closed Activities', message_text)
-		elif messages.get('nothing_found'):
-			message_text = messages['nothing_found']
-			if warn_callback:
-				warn_callback('Found No Fun', message_text)
-		if message_text:
-			print(message_text)
-		return new_entries
+			return work, new
+
+		def copy_previous_tasks(self, warn_callback):
+			# Qclock 1 old style
+			from qshot.api.taskwork import copy_previous_day
+			new_entries, messages = copy_previous_day(self.user, self.date)
+
+			if new_entries:
+				self.refresh_context(tasks=True)
+			message_text = ''
+			if messages.get('ended'):
+				ended = ['%s/%s' % ac for ac in messages['ended']]
+				message_text = ('Could not copy some tasks. The corresponding\n'
+								'Qore activit{ies} {has} been locked:\n   {activities}'
+								).format(ies = 'y' if len(ended)==1 else 'ies',
+										 has = 'has' if len(ended)==1 else 'have',
+										 activities = '\n   '.join(ended))
+				if warn_callback:
+					warn_callback('Closed Activities', message_text)
+			elif messages.get('nothing_found'):
+				message_text = messages['nothing_found']
+				if warn_callback:
+					warn_callback('Found No Fun', message_text)
+			if message_text:
+				print(message_text)
+			return new_entries
+	"""
 
 	def report_message(self, msg, extra_data=None, payload_data=None,
 					   level='info', prefix=''):
@@ -504,7 +512,8 @@ def _argparser():
 
 
 def window_factory(parent=None, filters=None, splashscreen=True,
-				   attach_errorlogger='dev' not in __file__):
+				   attach_errorlogger='dev' not in __file__,
+				   app_class=QClock):
 	if not parent:
 		qapp = QtGui.QApplication([])
 	if splashscreen is True:
@@ -517,16 +526,16 @@ def window_factory(parent=None, filters=None, splashscreen=True,
 
 	args = _argparser().parse_args().__dict__ # experimental
 
-	app = QClock(attach_errorlogger=attach_errorlogger, **args)
+	qclock_app = app_class(attach_errorlogger=attach_errorlogger, **args)
 	style.applyQshotStyle()
 
-	window = win.QClockWindow2(parent, app)
-	window.app = app
-	app.window = window
-	window.dateChangedSignal.connect(lambda x: app.set_context(date=x, secret=123))
-	window.userChangedSignal.connect(lambda x: app.set_context(user=x, secret=123))
+	window = win.QClockWindow2(parent, qclock_app)
+	window.app = qclock_app
+	qclock_app.window = window
+	window.dateChangedSignal.connect(lambda x: qclock_app.set_context(date=x, secret=123))
+	window.userChangedSignal.connect(lambda x: qclock_app.set_context(user=x, secret=123))
 	window.submitSignal.connect(
-		lambda x: app.sync_tasks(x['success'], x['warn'], x['error']))
+		lambda x: qclock_app.sync_tasks(x['success'], x['warn'], x['error']))
 
 	if config.SHOW_NEW_QCLOCK_PAGE and config.SHOW_OLD_QCLOCK_PAGE:
 		window.resize(1250, 800)
@@ -541,7 +550,7 @@ def window_factory(parent=None, filters=None, splashscreen=True,
 	widgets.make_debug_hotkeys(window)
 
 	window.show()
-	app.set_context(secret=123) # force loading gui with current date/user
+	qclock_app.set_context(secret=123) # force loading gui with current date/user
 
 	if splashscreen:
 		splashscreen.hide()
@@ -549,4 +558,4 @@ def window_factory(parent=None, filters=None, splashscreen=True,
 
 	if not parent:
 		qapp.exec_()
-	return app, window
+	return qclock_app, window
