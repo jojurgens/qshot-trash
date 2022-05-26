@@ -32,7 +32,7 @@ class Api(object):
 					 'ids': ','.join(ids),
 					 'result': result})
 		return result
-
+	"""
 	def create_work_entry(self, **kwargs):
 		from qshot.api.taskwork import find_or_create
 		work, new = find_or_create(return_type='entdict',
@@ -46,7 +46,7 @@ class Api(object):
 		from qshot.api.taskwork import copy_previous_day
 		new_entries, messages = copy_previous_day(user, date)
 		return new_entries, messages
-
+	"""
 	def sync_tasks(self, context, user_id=None, date=None):
 		self._log.debug(str(context))
 		from qshot.apps.qclock_old import sync_hours
@@ -59,13 +59,13 @@ class Api(object):
 			'data': syncer.report(return_data=True)
 		})
 		return syncer
-
+	"""
 	def get_task_hours(self, user, date):
 		self._log.debug('%s %s' % (user['shortname'], date))
-		"""
+		'''
 		Get task work entries from Qshot's database. This is more or less what
 		QClock 2 will work with.
-		"""
+		'''
 		filters = {
 	        'conditions': {
 	            'conditions': [
@@ -76,7 +76,7 @@ class Api(object):
 		result = self.find('TaskWork', filters, map_entity=False)
 		result.execute()
 		return result._raw or []
-
+	"""
 	# Qore Activities .........................................................
 	def get_weekview_entries(self, user, week, hide_empty=False):
 		self._log.debug('%s %i' % (user['shortname'], week))
@@ -84,10 +84,10 @@ class Api(object):
 		Fetch data formatted the way it will be in Qclock 2. This is currently
 		used for the week view.
 		"""
-		from . import weekview
-		reload(weekview)
-		data = weekview.merge_qshot_qore_hours(user=user, week=week,
-											   hide_empty=hide_empty)
+		from . import merge_hours
+		reload(merge_hours)
+		data = merge_hours.get_weekview_hours(user=user, week=week,
+											  hide_empty=hide_empty)
 		return data
 
 	def save_weekview_entries(self, user, column, value, rows, what='hours'):
@@ -121,7 +121,7 @@ class Api(object):
 			work.hours = value
 			work.commit()
 			self.sync_tasks(None, row['user_id'], row['days'][column]['date'])
-
+	"""
 	def _activity_hours_filters(self, user, date):
 		filters = {
 		    'add_missing_days': True,
@@ -163,7 +163,7 @@ class Api(object):
 
 	def _update_fm_activities(self, entities, column, value):
 		self._log.debug('%s = %s' % (column, value))
-		"""Save data back to Qore"""
+		'''Save data back to Qore'''
 		from qshot.apps.qclock_old import update_fm_activities
 		update_fm_activities.shitball(entities, column, value)
 
@@ -186,3 +186,4 @@ class Api(object):
 	def get_user_tasks(self, user_id):
 		self._log.debug(str(user_id))
 		return qshot_readers.user_tasks(user_id, query_name='App.api.get_user_tasks')
+	"""

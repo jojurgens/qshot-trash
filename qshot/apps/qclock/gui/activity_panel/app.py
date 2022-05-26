@@ -6,6 +6,12 @@ import datetime as dt
 import qshot
 from qshot import loggers
 
+try:
+	from ...config import constants as const
+except ValueError:
+	# This error usually occurs when running app directly, rather than from QClock
+	from qshot.apps.qclock.config import constants as const
+
 class App(object):
 	_log = loggers.getLogger(__name__ + '.QClock')
 
@@ -31,6 +37,7 @@ class App(object):
 		self.report_message('Started {} {}'.format(*self._id))
 
 		self.context = None
+		self.window = None
 		self._children = []
 		self._subscribers = []
 		self._previous_context = self.context
@@ -163,9 +170,9 @@ class ActivityApp(App):
 	def refresh_context(self, refresh_projects=False, refresh_activities=False,
 						refresh_tasks=False, projects=None, activities=None,
 						tasks=None, active_project=None, active_activity=None,
-						active_task=None):
+						active_task=None, clear_tasks=False):
 		self._previous_context = self.context
-		current_context = self.context
+		curr_ctx = self.context
 
 		if refresh_activities:
 			assert active_project
@@ -175,44 +182,47 @@ class ActivityApp(App):
 			projects = self.api.get_projects()
 
 		if refresh_tasks:
-			tasks = self.api.get_tasks(active_project  or current_context.active_project,
-									   active_activity or current_context.active_activity)
+			tasks = self.api.get_tasks(active_project  or curr_ctx.active_project,
+									   active_activity or curr_ctx.active_activity)
 
 		args = {}
 		for key, passed, previous in (
-			('projects',        projects       , current_context.projects),
-			('activities',      activities     , current_context.activities),
-			('tasks',           tasks          , current_context.tasks),
-			('active_project',  active_project , current_context.active_project),
-			('active_activity', active_activity, current_context.active_activity),
-			('active_task',     active_task    , current_context.active_task)):
+			('projects',        projects       , curr_ctx.projects),
+			('activities',      activities     , curr_ctx.activities),
+			('tasks',           tasks          , curr_ctx.tasks),
+			('active_project',  active_project , curr_ctx.active_project),
+			('active_activity', active_activity, curr_ctx.active_activity),
+			('active_task',     active_task    , curr_ctx.active_task)):
 			if passed is None:
 				args[key] = previous
 			else:
 				args[key] = passed
+		if clear_tasks:
+			args['tasks'] = []
 
 		self.context = Context(**args)
 		self.push_context()
 		return self.context
 
 	def message_from_child(self, what_did, args):
-		if what_did=='item_clicked':
+		if what_did==const.ITEM_CLICKED:
 			if args['what'] == 'projects':
 				self.refresh_context(active_project=args['value'],
 									 refresh_activities=True)
 			elif args['what'] == 'activities':
 				activity = args['value']
 				self.refresh_context(active_activity=activity,
-									 refresh_tasks=activity['_is_qshot'])
+									 refresh_tasks=activity['_is_qshot'],
+									 clear_tasks=not activity['_is_qshot'])
 			elif args['what'] == 'tasks':
 				self.refresh_context(active_task=args['value'])
 			else:
 				raise RuntimeError('You must have done something silly')
 
-		elif what_did=='refresh_projectlist':
+		elif what_did==const.REFRESH_PROJECTLIST:
 			self.refresh_context(refresh_projects=True)
 
-		elif what_did=='add_activity':
+		elif what_did==const.ADD_ACTIVITY:
 			# kick message upstairs
 			args = {
 				'activity': self.context.active_activity,
@@ -220,16 +230,21 @@ class ActivityApp(App):
 
 			activity = self.context.active_activity or {}
 			if not self.context.active_project:
-				self.show_warning('Nothing selected', 'Please select a project and an activity')
+				self.show_warning('Nothing selected',
+								  'Please select a project and an activity')
 			elif activity.get('_is_qshot') and not self.context.active_task:
-				self.show_warning('Nothing selected', 'Please select a Qshot task')
+				self.show_warning('Nothing selected',
+								  'Please select a Qshot task')
 			elif not activity:
-				self.show_warning('Nothing selected', 'Please select an activity')
+				self.show_warning('Nothing selected',
+								  'Please select an activity')
 			else:
 				if self._parent_app:
-					self._parent_app.message_from_child('add_weekview_activity',
-														{'activity': activity,
-														 'task': self.context.active_task})
+					self._parent_app.message_from_child(
+						             const.ADD_WEEKVIEW_ACTIVITY,
+						             {'activity': activity,
+						              'fm_project': self.context.active_project,
+						              'task': self.context.active_task})
 				else:
 					raise NotImplementedError('add_activity')
 		else:
@@ -237,14 +252,10 @@ class ActivityApp(App):
 
 	def show_warning(self, title, message):
 		if not self.window:
-			raise RuntimeError(message)
+			raise RuntimeError('%s - %s' % (title, message))
 		from qshot.qt import QtGui
 		QtGui.QMessageBox.warning(self.window, title, message,
 								  QtGui.QMessageBox.Ok)
-
-
-
-
 
 
 class Api(object):
@@ -358,7 +369,7 @@ def make_dialog(parent, parent_app, dont_close=False):
 
 	app = ActivityApp(parent_app=parent_app)
 	dialog = ActivityDialog(parent, app, dont_close=dont_close)
-	dialog.resize(900, 500)
+	dialog.resize(650, 500)
 	app.window = dialog
 
 	app.set_context()

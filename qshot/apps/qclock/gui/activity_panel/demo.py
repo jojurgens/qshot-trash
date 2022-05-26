@@ -20,10 +20,21 @@ def run():
 
 	def makeDialog(parent):
 		reload(app)
-		reload(gui)
+		reload(gui) # this is for testing ,okay?
+
 		activity_app = app.ActivityApp()
 		dialog = gui.ActivityDialog(parent, activity_app)
-		dialog.resize(900, 500)
+		if gui.SHOW_DEBUGPANEL:
+			dialog.resize(900, 500)
+		else:
+			dialog.resize(650, 500)
+
+
+		resolution = QtGui.QDesktopWidget().screenGeometry()
+		x = (resolution.width() / 2) - (dialog.frameSize().width() / 2)
+		y = (resolution.height() / 2) - (dialog.frameSize().height() / 2)
+		dialog.move(x, y)
+
 		dialog.show()
 		app.window = dialog
 		activity_app.set_context()
@@ -38,6 +49,7 @@ def run():
 	butt.clicked.connect(lambda *x: makeDialog(widget))
 
 	makeDialog(widget)
+	widget.move(100, 100)
 	widget.show()
 	qapp.exec_()
 

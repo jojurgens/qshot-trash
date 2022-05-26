@@ -364,8 +364,10 @@ class SyncRow(object):
 
 THROW_UP = False
 class FilemakerData(object):
-	def __init__(self, **kwargs):
-		self.__dict__ = kwargs
+	def __init__(self, fm_project_id, fm_user_id,
+				 asset_types, comments, step, date):
+		self.__dict__ = {k: v for k, v in locals().items() if k is not 'self'}
+
 		self.errors = []
 		self._get_fm_stuff()
 
@@ -515,6 +517,12 @@ class FilemakerData(object):
 				values.append(str(val))
 
 		_log2('Insert fm hour row')
+
+		""" for example...
+		INSERT INTO qa_hours
+		(`sheet_year`, `sheet_month`, `sheet_activity_id`, `sheet_employee_id`, `activity_name`, `activity_label`, `project_name`, `activity_type`, `billable`, `project_id`)
+		VALUES (2022, 5, 200748, 375, 'FX', 'ASSET SIM', 'KuToppen3', 1, 1, 326)
+		"""
 		statement = ('INSERT INTO qa_hours\n(%s)\nVALUES (%s)'
 					 % (', '.join(columns),  ', '.join(values)))
 		if DRY_RUN:

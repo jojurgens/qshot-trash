@@ -306,8 +306,8 @@ class MegaNiceToolbar(QtGui.QWidget):
 			def callback(work, new):
 				pass
 			def errorCallback(message, exception):
-				from qshot.lib.qdebug.widgets import showTracebackDialog
-				showTracebackDialog(self, exception, message=message)
+				from qshot.lib.qdebug.widgets import showTracebackDialog2
+				showTracebackDialog2(self, exception)
 
 			self.app.create_work_entry(entity = entity,
 				                       step = step,

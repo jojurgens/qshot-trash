@@ -193,6 +193,17 @@ class QClockWindow2(window2.FunkyWindow):
 		if not self._activitiesDialog:
 			from . activity_panel import app
 			self._activitiesDialog = app.make_dialog(self, self.app, dont_close=True)
+			# Move dialog away from main QClock window, so that we can see it
+			# behind the ActivityDialog. Makes it clearer to user that activities are added t main gui
+			# when doing it in ActivityDialog
+			x, y = self.pos().x() + 200, self.pos().y() + 200
+			resolution = QtGui.QDesktopWidget().screenGeometry()
+			if resolution.width() < (x + self._activitiesDialog.width()):
+				x = resolution.width() - self._activitiesDialog.width() - 50
+			if resolution.height() < y + self._activitiesDialog.height():
+				y = resolution.height() - self._activitiesDialog.height() - 50
+			self._activitiesDialog.move(x, y)
+
 		self._activitiesDialog.show()
 
 def submit_to_core(parent, user_id, date, taskwork_rows, callback, message=''):

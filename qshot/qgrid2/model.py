@@ -338,10 +338,12 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 
 	def setData(self, index, newValue, role):
 		self._log.debug('')
+
 		if qgrid_config.MODELTEST:
 			return
 		if self.DESTROYED:
 			qshot.RAISE_HELL('object is destroyed')
+
 		item = index.internalPointer()
 		if item.isGroupingRow:
 			if _DIE_ON_EXCEPTIONS:
@@ -353,6 +355,14 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 		rowObjectX = item.rowObject
 		rowDataX = rowObjectX._rowSourceData18
 		colConfigX = self.COLUMNS.get(index.column())
+
+		if qshot._RUNNING_QCLOCK2:
+			if rowDataX['days'][colConfigX.code].get('hours') != float(newValue):
+				self.modelDataEdited.emit({'column': colConfigX.code,
+										   'rows':   [rowDataX],
+										   'value':  newValue,
+										   'caller': 'Model.setData'})
+			return
 
 		if rowDataX[colConfigX.code] == newValue:
 			self._log.debug('Data not changed. Abort setting model data')

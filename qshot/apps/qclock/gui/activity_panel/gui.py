@@ -4,17 +4,26 @@ import pprint
 import qshot
 from qshot.qt import QtGui, QtCore, Qt, BlockAppSignals
 import qshot.qt.qtwidgets2 as qtw
+from qshot.qt.style.config.color import BUTTON_CSS
+
+try:
+	from ...config import constants as const
+except ValueError:
+	# This error usually occurs when running app directly, rather than from QClock
+	from qshot.apps.qclock.config import constants as const
+
 from . import listwidgets
 if 'dev' in __file__:
 	reload(listwidgets) # yeah, I know
 
+SHOW_DEBUGPANEL = False
 
 class ActivityDialog(QtGui.QDialog):
 	somethingHappened = QtCore.Signal(str, dict)
 
 	def __init__(self, parent, app, dont_close=False, build=True):
 		super(ActivityDialog, self).__init__(parent)
-		self.setAttribute(Qt.WA_DeleteOnClose)
+		# Aboslutely not: self.setAttribute(Qt.WA_DeleteOnClose)
 		self._dont_close = dont_close
 
 		self.app = app
@@ -28,7 +37,7 @@ class ActivityDialog(QtGui.QDialog):
 
 	def buildWidgets(self):
 		self.projectList = listwidgets.ProjectList(self, 'projects', 'name')
-		self.projectList.setMaximumWidth(175)
+		self.projectList.setMaximumWidth(225)
 		self.projectList.build()
 
 		self.activityList = listwidgets.ActivityList(self, 'activities', 'label')
@@ -39,28 +48,60 @@ class ActivityDialog(QtGui.QDialog):
 		self.taskList.setMaximumWidth(200)
 		self.taskList.build()
 
-		self.commandPanel = CommandPanel(self)
 		self.debugBaby = DebugText(self, self.app)
+		if SHOW_DEBUGPANEL:
+			self.commandPanel = CommandPanel(self)
+		else:
+			# We still want this panel to exist, just so that it can print debug
+			# messages when context changes
+			self.debugBaby.hide()
+
+		self.megaButton = qtw.PushButton(self, 'Add Row',
+										 styleSheet = BUTTON_CSS['blue'],
+										 minimumWidth =100,
+										 minimumHeight = 30,
+										 clicked = self.accept)
+		self.closeButton = qtw.PushButton(self, 'Close',
+										 styleSheet = BUTTON_CSS['grey'],
+										 minimumWidth =100,
+										 minimumHeight = 30,
+										 clicked = self.close)
+
 
 	def buildLayout(self):
-		self.mainLayout = QtGui.QHBoxLayout()
-		self.setLayout(self.mainLayout)
-		self.mainLayout.addWidget(self.projectList)
-		self.mainLayout.addWidget(self.activityList)
-		self.mainLayout.addWidget(self.taskList)
-		layout2 = QtGui.QVBoxLayout()
-		self.mainLayout.addLayout(layout2)
-		layout2.addWidget(self.debugBaby)
-		layout2.addWidget(self.commandPanel)
+		with qtw.VBoxLayout(self) as self.mainLayout:
+			with qtw.HBoxLayout(children=[self.projectList,
+										  self.activityList,
+										  self.taskList]):
+				if SHOW_DEBUGPANEL:
+					qtw.VBoxLayout(children=[self.debugBaby,
+											 self.commandPanel])
+			spacer = QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
+									   QtGui.QSizePolicy.Minimum)
+			qtw.HBoxLayout(children=[spacer,
+									 self.closeButton,
+									 self.megaButton])
+
+	def accept(self):
+		app = qshot.get_app(self)
+		app.message_from_child(const.ADD_ACTIVITY, {})
+
+	def reject(self):
+		pass
 
 	def close(self):
 		if self._dont_close:
+			print('close')
 			self.hide()
 		else:
 			super(ActivityDialog, self).close()
 
-	def reject(self):
-		self.close()
+	def closeEvent(self, e):
+		if self._dont_close:
+			print('closeEvent')
+			self.hide()
+		else:
+			super(ActivityDialog, self).closeEvent(e)
 
 
 class DebugText(QtGui.QTextEdit):
@@ -70,23 +111,31 @@ class DebugText(QtGui.QTextEdit):
 		app.connect(self)
 
 	def contextChanged(self, context):
-		text = ['<h4>%s</h4>' % repr(context).replace('<', '&lt;').replace('>', '&gt;')]
+		text = [repr(context)]
+		html = ['<h4>%s</h4>' % repr(context).replace('<', '&lt;').replace('>', '&gt;')]
 		if context.active_project:
-			text.append(u'PROJECT:<br>'
+			text.append(u'PROJECT:\n id: {id}, name: {name}, state: {state}'
+						.format(**context.active_project))
+			html.append(u'PROJECT:\n'
 						' <b>id:</b> {id}, <b>name:</b> {name}, <b>state:</b> {state}'
-						'<br><br>'
+						'\n\n'
 						.format(**context.active_project))
 		if context.active_activity:
-			text.append(u'ACTIVITY:<br>'
+			text.append(u'ACTIVITY:\nid: {id}, label: {label}, ended_task: {ended_task}'
+						.format(**context.active_activity))
+			html.append(u'ACTIVITY:\n'
 						' <b>id:</b> {id}, <b>label:</b> {label}, <b>ended_task:</b> {ended_task}'
-						'<br><br>'
+						'\n\n'
 						.format(**context.active_activity))
 		if context.active_task:
-			text.append(u'TASK:<br>'
-						' <b>id:</b> {id}, <b>code:</b> {code}, <b>status:</b> {status}'
-						'<br><br>'
+			text.append(u'TASK:\nid: {id}, code: {code}, status: {status}'
 						.format(**context.active_task))
-		self.setHtml('\n'.join(text))
+			html.append(u'TASK:\n'
+						' <b>id:</b> {id}, <b>code:</b> {code}, <b>status:</b> {status}'
+						'\n\n'
+						.format(**context.active_task))
+		self.setHtml('\n'.join(html))
+		print('\n'.join(text))
 
 
 class CommandPanel(qtw.Widget):
@@ -99,6 +148,6 @@ class CommandPanel(qtw.Widget):
 		callback = self.app.message_from_child
 		with qtw.VBoxLayout():
 			qtw.PushButton(self, 'Refresh Projects',
-						   clicked = lambda *x: callback('refresh_projectlist', {}))
+						   clicked = lambda *x: callback(const.REFRESH_PROJECTLIST, {}))
 			qtw.PushButton(self, 'Select Activity',
-						   clicked = lambda *x: callback('add_activity', {}))
+						   clicked = lambda *x: callback(const.ADD_ACTIVITY, {}))
