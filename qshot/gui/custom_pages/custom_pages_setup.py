@@ -71,7 +71,8 @@ class CustomPagesMenu(QtGui.QMenu):
 
 	def _setPageHack(self, pageType, project, newStyleCustomPage2017=False):
 		from  qshot.gui import main_pages
-		if pageType not in main_pages.PageManager.pages['standalone_pages']:
+		if pageType not in main_pages.PageManager.pages['standalone_pages'] \
+		   and project['code']!='qvisten_assets':
 			qshot.RAISE_HELL('Not a standalone page')
 			return
 
