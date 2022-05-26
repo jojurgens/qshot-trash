@@ -59,7 +59,8 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 			('hack',          '.',         'str',      False, {'width':15, 'hidden':True, 'private':True}),
 			('thumbnail',     '',          'thumbnail',False, {}),
 			('id',            '',          'id',       False, {'hidden': True}),
-			('projectname',   'Project',   'str',      False, {'wordwrap': True, 'hidden': projectname != 'All'}),
+			('projectname',   'Project',   'str',      False, {'wordwrap': True, 'hidden': 
+		                                                       projectname not in ('All', 'qvisten_assets')}),
 		    entity_columns.AssetCodeColumn(),
 			('shortname',     'Short Name', 'str',      True,  {'hidden':not SM}),
 		    statusColumn,

@@ -165,7 +165,11 @@ class PageConfig(qshot.sdict):
 		self._setGridConfig('acceptDropXXX', self.page_type in grid_acceptDrop)
 		self._setGridConfig('acceptEntityDrop', grid_acceptEntityDrop.get(self.page_type, []))
 		self._setGridConfig('thumbnailRatio', grid_thumbnailRatio.get(self.page_type, 1))
-		self._addCustomColumns()
+		try:
+			self._addCustomColumns()
+		except:
+			qshot.report_exception()
+
 
 	def _addCustomColumns(self):
 		# .....................................................................

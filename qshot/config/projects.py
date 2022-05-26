@@ -290,4 +290,4 @@ ASSETLIB_IGNORE = ('assetlib_demo', 'kutoppen_tv', 'pelle2_animatic1', 'solan',
                     'solan2', 'solan3', 'solan', 'hakkebakke', 'dmt', 'DELETE',
                     'hakkebakke_pilot', 'mayarigs', 'matrevolusjon', 'mayarigs',
                     'elias_filmkam','elias_island', 'delete989898', 'extw_rigs',
-                    'qshot_test_project', 'delete989898', 'kurt')
+                    'qshot_test_project', 'delete989898', 'kurt', 'solan2_animatic')

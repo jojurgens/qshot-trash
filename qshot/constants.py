@@ -17,6 +17,9 @@ show_selected_step_only = 'show_selected_step_only'
 # The table and properties will be renamed eventually
 GALLERY = 'Assetfile'
 GALLERY_FILES = 'files'
+ASSET_TYPE = 'type' # Ought to be named asset_type in database
+LINK_TYPE = 'entity_type' # Some db columns are named entity_type and ought to be renamed
+
 
 tabRefactor = 'tabRefactor'
 

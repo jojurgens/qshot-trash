@@ -18,6 +18,9 @@ class SideBar(sidebar.SideBar):
 		self = self
 		bx18 = qshot.odict()
 
+		if self._projectname=='qvisten_assets':
+			return self._qvistenAssetBoxConfigTest()
+
 		# ASSET TYPE
 		assetTypes = get_stuff('type', self._projectname)
 		assetTypes = [a['value'] for a in assetTypes if a['value']]
@@ -41,13 +44,9 @@ class SideBar(sidebar.SideBar):
 		    'projectname': self._projectname,
 		    'maximumHeight': 150,
 		    'boxSuper': 'sidebar.Box',
-		    'boxTitle': 'Asset Type',
+		    'boxTitle': 'Asset SubType',
 		    'values': subtypes
 		}
-		##prj_w_subtypes = api.asset.AssetCache().get_projects_with_subtypes()
-		##if self._projectname and self._projectname not in prj_w_subtypes:
-		##	acc['asset_subtype'].hide()
-		##acc['asset_subtype'].setCollapsed(True)
 		# ---------------------------------------------------------------------
 		# TAGS
 		tags = get_stuff('tags', self._projectname)
@@ -58,7 +57,6 @@ class SideBar(sidebar.SideBar):
 		    'boxTitle': 'Tags',
 		    'boxSuper': 'ListFilterBox'
 		}
-		##self.app18.registry.pagewidgets['tagListWidget'][key] = bx18[c.sb_tags]
 		# ---------------------------------------------------------------------
 		# TASKS
 		bx18[c.sb_tasks] = {
@@ -70,9 +68,82 @@ class SideBar(sidebar.SideBar):
 		}
 		return bx18
 
+	def _qvistenAssetBoxConfigTest(self):
+		import qshot.gui.sidebar.sidebar_box_projex as sidebar_box_projex
+
+		bx18 = qshot.odict()
+		def projectGetter():
+			projects = qshot.api.execute_query('SELECT projectname FROM Asset'
+											   ' WHERE retired=0'
+											   ' GROUP BY project_id')
+			projects2 = sorted([x['projectname'] for x in projects])
+			projects3 = [x for x in projects2
+						 if (x and x not in qshot.config.projects.ASSETLIB_IGNORE
+							 and 'delete' not in x)]
+			return projects3
+
+		bx18['projectname'] = {
+		    #'boxClass': sidebar_box2.ListFilterBox,
+		    'boxClass': sidebar_box_projex.XTreeFilterBox,
+		    'boxTitle': 'Project',
+			'dataGetter': lambda **xx: projectGetter(),
+		    'boxSuper': 'ListFilterBox',
+			'height': 200
+		}
+		# ---------------------------------------------------------------------
+		# ASSET TYPE
+		def getAssetTypes(**xx):
+			assetTypes = get_stuff('type', self._projectname)
+			assetTypes = [a['value'] for a in assetTypes if a['value']]
+			return assetTypes
+		bx18[c.ASSET_TYPE] = {
+		    'boxClass': sidebar_box_projex.XTreeFilterBox,
+		    'boxTitle': 'Asset Types',
+			'dataGetter': getAssetTypes,
+		    'boxSuper': 'ListFilterBox',
+			'height': 200
+		}
+		# ---------------------------------------------------------------------
+		# ASSET SUBTYPE
+		def getAssetSubTypes(**xx):
+			subtypes = get_stuff('subtype', self._projectname)
+			subtypes = [a['value'] for a in subtypes if a['value']]
+			return subtypes
+		bx18['subtype'] = {
+		    'boxClass': sidebar_box_projex.XTreeFilterBox,
+		    'boxTitle': 'Asset SubTypes',
+			'dataGetter': getAssetSubTypes,
+		    'boxSuper': 'ListFilterBox',
+			'height': 200
+		}
+		# ---------------------------------------------------------------------
+		# TAGS
+		bx18[c.sb_tags] = {
+		    'boxClass': sidebar_box_projex.XTreeFilterBox,
+		    'boxTitle': 'Tags',
+			'dataGetter': lambda **xx: get_stuff('tags', self._projectname),
+		    'boxSuper': 'ListFilterBox',
+			'height': 200
+		}
+		# ---------------------------------------------------------------------
+
+		boxCollapse = self.sideBarPrefs.get(c.sidebar_boxCollapsed, [])
+		for code, conf in bx18.items():
+			conf['boxCode'] = code
+			conf['boxCollapse'] = code in boxCollapse
+		return bx18
+
+	def _afterSideBarBuild(self):
+		# Projex boxes will be populated lazily, but not ready for that yet
+		for box in self.gui.boxes.values():
+			if hasattr(box, '_populateXListFilterBox'):
+				box._populateXListFilterBox()
+
+
 	def _setupBoxSignals(self):
 		super(SideBar, self)._setupBoxSignals()
-		self.boxes[c.sb_asset_type].signal_box_changed_2015.connect(self.reloadSubtypes)
+		if c.sb_asset_type in self.boxes:
+			self.boxes[c.sb_asset_type].signal_box_changed_2015.connect(self.reloadSubtypes)
 
 	def reloadSubtypes(self):
 		selected_types = self.boxes[c.sb_asset_type].listWidget.selectedItems()
@@ -84,10 +155,12 @@ class SideBar(sidebar.SideBar):
 		filters2 = super(SideBar, self).getSidebarFilters(caller)
 
 		if self._projectname=='qvisten_assets' and filters:
-			ign = qshot.config.projects.ASSETLIB_IGNORE
-			filters2['conditions']['conditions']\
-			    .append(['projectname', 'is_not', ign])
-
+			if filters2.get('conditions'):
+				ign = qshot.config.projects.ASSETLIB_IGNORE
+				filters2['conditions']['conditions']\
+					.append(['projectname', 'is_not', ign])
+			else:
+				return {}
 		return filters2
 
 	def _setTaskStatusesSameAsTaskGui(self, steps_statuses,

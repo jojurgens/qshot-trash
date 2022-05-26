@@ -282,6 +282,33 @@ def _get_seqshot_taskworks(tasks):
 		taskworks[key].append(tl)
 	return shots_seqs, taskworks
 
+
+##def _merge_qore_triptex_hours_on_linked_tasks(t, task_timelogs,
+##											  qore_can_go_fuck_itself=False):
+##	'''
+##	This code is a bucket of evil, due to the change from Tripletex to Qore
+##	for logging hours in 2021. We need to display data from Tripletex on
+##	older projects, from Tripletex AND Qore on Kardemommeby, and then from
+##	Qore only on newer projects.
+##	'''
+##	if not qore_can_go_fuck_itself:
+##		qshot.RAISE_HELL('oh yes it can')
+##	worked1 = (t['worked'] or 0) * HRS_PER_DAY
+##	if 1:#task_timelogs:
+##		worked2 = sum([(tw['hours'] or 0) for tw in task_timelogs])
+##		remain2_days = (t['bid_days'] or 0) + (t['days_adjust'] or 0) - ((worked1 + worked2) / 7.5)
+##		values = {
+##			'timelogs':     task_timelogs,
+##			'worked1_hours': worked1,
+##			'worked2_hours': worked2,
+##			'worked1_days': worked1 / HRS_PER_DAY,
+##			'worked2_days': worked2 / HRS_PER_DAY,
+##			'worked_total_hours': worked1 + worked2,
+##			'worked_total_days': (worked1 + worked2) / HRS_PER_DAY,
+##			'remain_total_hours': remain2_days * HRS_PER_DAY,
+##			'remain_total_days': remain2_days}
+##	return values
+
 def _merge_qore_triptex_hours(t, task_timelogs, delete_none_asset_entries=True):
 	total_bid = (t['bid_days'] or 0) + (t['days_adjust'] or 0)
 
@@ -309,9 +336,32 @@ def _merge_qore_triptex_hours(t, task_timelogs, delete_none_asset_entries=True):
 	values = {k: loc[k] for k in loc
 	          if k.startswith('worked') or k.startswith('remain')}
 
+
 	if delete_none_asset_entries and t['link_type']!='Asset': # FUCK ME
 		for k in values:
 			values[k] = 0
+	##else:
+	##	debugCrap = _merge_qore_triptex_hours_on_linked_tasks(t, task_timelogs,
+	##														  qore_can_go_fuck_itself=True)
+	##	pissPunk = values.copy()
+	##	for dear, god in [('remain_total_days',  'remain_total_days'),
+	##					  ('remain_total_hours', 'remain2_hours'),
+	##					  ('worked1_hours', 'worked1_hours'),
+	##					  ('worked1_days', 'worked1_days'),
+	##					  ('worked2_hours', 'worked2_hours'),
+	##					  ('worked2_days', 'worked2_days'),
+	##					  ('worked_total_days', 'worked_total_days'),
+    ##
+	##					  ]:
+	##		old, new = round(debugCrap.get(dear), 5), round(pissPunk.get(god), 5)
+	##		if old != new:
+	##			qshot.RAISE_HELL('mismatch on %s/%s: %s/%s' % (dear, god, old, new))
+    ##
+	##	#if len(debugCrap) != 2:
+	##	#		qshot.RAISE_HELL('GO TO HELL')
+	##	#if len(pissPunk) != 3:
+	##	#		qshot.RAISE_HELL('DIE, MOTAFUCKA')
+    ##    #
 	values['timelogs'] = task_timelogs
 	return values
 
