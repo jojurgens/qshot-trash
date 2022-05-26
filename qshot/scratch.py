@@ -36,68 +36,71 @@ import qshot.config as QCONFIG
 import qshot.icons2 as qicons
 
 def headerPaintEvent(self, painter, r, logicalIndex):
-	#https://stackoverflow.com/questions/32035251/displaying-latex-in-pyqt-pyside-qtablewidget
-	model = self.parent().model()
-	text = model.headerData(logicalIndex, Qt.DisplayRole)
-	icon = model.headerData(logicalIndex, None, Qt.DecorationRole)
 
-	VERSION = 2
-	rect = r
-	if not rect.isValid():
-		return
+	if v.gridConfig['htmlHeaders']:
+		import qshot.scratch
+		#https://stackoverflow.com/questions/32035251/displaying-latex-in-pyqt-pyside-qtablewidget
+		model = self.parent().model()
+		text = model.headerData(logicalIndex, Qt.DisplayRole)
+		icon = model.headerData(logicalIndex, None, Qt.DecorationRole)
 
-	#------------------------------ paint section (without the label) ----
+		VERSION = 2
+		rect = r
+		if not rect.isValid():
+			return
 
-	opt = QtGui.QStyleOptionHeader()
-	self.initStyleOption(opt)
+		#------------------------------ paint section (without the label) ----
 
-	opt.rect = rect
-	opt.section = logicalIndex
-	opt.text = ""
+		opt = QtGui.QStyleOptionHeader()
+		self.initStyleOption(opt)
 
-	#---- mouse over highlight ----
+		opt.rect = rect
+		opt.section = logicalIndex
+		opt.text = ""
 
-	mouse_pos = self.mapFromGlobal(QtGui.QCursor.pos())
-	if rect.contains(mouse_pos):
-		opt.state |= QtGui.QStyle.State_MouseOver
+		#---- mouse over highlight ----
 
-	#---- paint ----
-
-	painter.save()
-	self.style().drawControl(QtGui.QStyle.CE_Header, opt, painter, self)
-
-	if VERSION==1:
-		qpixmap = qicons.stupid.rails_unicorn.QPixmap
-
-		#---- centering ----
-
-		xpix = (rect.width() - qpixmap.size().width()) / 2. + rect.x()
-		ypix = (rect.height() - qpixmap.size().height()) / 2.
+		mouse_pos = self.mapFromGlobal(QtGui.QCursor.pos())
+		if rect.contains(mouse_pos):
+			opt.state |= QtGui.QStyle.State_MouseOver
 
 		#---- paint ----
 
-		rect = QtCore.QRect(xpix, ypix, qpixmap.size().width(),
-								qpixmap.size().height())
-		painter.drawPixmap(rect, qpixmap)
-	else:
-		doc = QtGui.QTextDocument(self)
-		doc.setTextWidth(rect.width())
-		if icon:
-			doc.addResource(QtGui.QTextDocument.ImageResource,
-							icon.QUrl, icon.QPixmap)
-			html = '<img src="file:///{icon}"> {text}'.format(icon=icon.fslash, text=text)
+		painter.save()
+		self.style().drawControl(QtGui.QStyle.CE_Header, opt, painter, self)
+
+		if VERSION==1:
+			qpixmap = qicons.stupid.rails_unicorn.QPixmap
+
+			#---- centering ----
+
+			xpix = (rect.width() - qpixmap.size().width()) / 2. + rect.x()
+			ypix = (rect.height() - qpixmap.size().height()) / 2.
+
+			#---- paint ----
+
+			rect = QtCore.QRect(xpix, ypix, qpixmap.size().width(),
+									qpixmap.size().height())
+			painter.drawPixmap(rect, qpixmap)
 		else:
-			html = text.replace('\n', ' ')
-		doc.setHtml(html)   #//m_TextDoc is of type QTextDocument
-		#textRect = QtCore.QRectF(r)
-		#textRect = QtCore.QRectF(option.rect)
-		#textRect = style.subElementRect(QtGui.QStyle.SE_HeaderLabel, option);
+			doc = QtGui.QTextDocument(self)
+			doc.setTextWidth(rect.width())
+			if icon:
+				doc.addResource(QtGui.QTextDocument.ImageResource,
+								icon.QUrl, icon.QPixmap)
+				html = '<img src="file:///{icon}"> {text}'.format(icon=icon.fslash, text=text)
+			else:
+				html = text.replace('\n', ' ')
+			doc.setHtml(html)   #//m_TextDoc is of type QTextDocument
+			#textRect = QtCore.QRectF(r)
+			#textRect = QtCore.QRectF(option.rect)
+			#textRect = style.subElementRect(QtGui.QStyle.SE_HeaderLabel, option);
 
-		painter.translate(rect.topLeft())#, option.rect.top());
-		doc.drawContents(painter, QtCore.QRectF(rect.translated(-rect.topLeft())))
+			painter.translate(rect.topLeft())#, option.rect.top());
+			doc.drawContents(painter, QtCore.QRectF(rect.translated(-rect.topLeft())))
 
-		#doc.drawContents(painter, QtCore.QRectF(r))
-	painter.restore()
+			#doc.drawContents(painter, QtCore.QRectF(r))
+		painter.restore()
 
 
 ##	def sizeHint(self):

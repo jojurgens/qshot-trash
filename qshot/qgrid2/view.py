@@ -1344,7 +1344,6 @@ class _TreeViewHeader(QtGui.QHeaderView):
 			                   '    color: rgb(115, 115, 115);}')
 		else:
 			self.setStyleSheet(self._styleSheet)
-		#self.repaint()
 
 	def mousePressEvent(self, event):
 		"""Hide column if holding Control+Alt while clicking it. Fails in PySide"""
@@ -1362,10 +1361,50 @@ class _TreeViewHeader(QtGui.QHeaderView):
 				return QtCore.QSize(1, 37)
 
 	def paintSection(self, painter, rect, logicalIndex):
+		"""Paint header - with icon if ``gridConfig['htmlHeaders']`` is True"""
 		v = self.parent()
 		if v.gridConfig['htmlHeaders']:
-			import qshot.scratch
-			qshot.scratch.headerPaintEvent(self, painter, rect, logicalIndex)
+			# Paint icon in header. Original version of this method with some
+			# alternative attempts can befound in d217f333ba1a64dfd25b6db98cd0dd5a7196439d
+			# https://stackoverflow.com/questions/32035251/displaying-latex-in-pyqt-pyside-qtablewidget
+			model = self.parent().model()
+			text = model.headerData(logicalIndex, Qt.DisplayRole)
+			icon = model.headerData(logicalIndex, None, Qt.DecorationRole)
+
+			if not rect.isValid():
+				return
+
+			#------------------------------ paint section (without the label) ----
+			opt = QtGui.QStyleOptionHeader()
+			self.initStyleOption(opt)
+
+			opt.rect = rect
+			opt.section = logicalIndex
+			opt.text = ""
+
+			#---- mouse over highlight ----
+			mouse_pos = self.mapFromGlobal(QtGui.QCursor.pos())
+			if rect.contains(mouse_pos):
+				opt.state |= QtGui.QStyle.State_MouseOver
+
+			#---- paint ----
+			painter.save()
+			self.style().drawControl(QtGui.QStyle.CE_Header, opt, painter, self)
+
+			doc = QtGui.QTextDocument(self)
+			doc.setTextWidth(rect.width())
+
+			if icon:
+				doc.addResource(QtGui.QTextDocument.ImageResource,
+								icon.QUrl, icon.QPixmap)
+				html = '<img src="file:///{icon}"> {text}'.format(icon=icon.fslash, text=text)
+			else:
+				html = text.replace('\n', ' ')
+			doc.setHtml(html)
+
+			painter.translate(rect.topLeft())
+			doc.drawContents(painter, QtCore.QRectF(rect.translated(-rect.topLeft())))
+			painter.restore()
 		else:
 			super(_TreeViewHeader, self).paintSection(painter, rect, logicalIndex)
 
