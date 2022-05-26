@@ -95,7 +95,6 @@ class Base(object):
 					# so helps us avoid warnings saying
 					# 'QLayout::addChildLayout: layout "" already has a parent'
 					self._LAYOUTS[-1].addLayout(self)
-					self._LAYOUTS[-1].addLayout(self)
 			else:
 				if isinstance(self, QtGui.QSpacerItem):
 					self._LAYOUTS[-1].addItem(self)
@@ -234,6 +233,17 @@ class Base(object):
 
 
 class _LayoutBase(Base):
+	def __init__(self, *args, **kwargs):
+		children = kwargs.pop('children', [])
+		Base.__init__(self, *args, **kwargs)
+		for c in children:
+			if isinstance(c, QtGui.QSpacerItem):
+				self.addItem(c)
+			elif isinstance(c,  QtGui.QLayout):
+				self.addLayout(c)
+			else:
+				self.addWidget(c)
+
 	def addWidgets(self, *widgets):
 		if len(widgets)==1 and isinstance(widgets[0], (list,tuple)):
 			widgets = widgets[0]
