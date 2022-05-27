@@ -119,9 +119,12 @@ if 1:
 			return shithack
 
 		elif entity_type==qshot.constants.QCLOCK_DATA:
-			import qshot.apps.qclock.readers as rd
-			reload(rd)
-			return rd.merge_qshot_qore_hours(375, 18)
+			import qshot.apps.qclock.api.merge_hours as merge
+			reload(merge)
+			this_week = dt.date.today().isocalendar()[1]
+			#week_start = qshot.helpers.days_in_week(2022, this_week)[0]
+			#week_dates = [week_start + dt.timedelta(days=d) for d in range(7)]
+			return merge.get_weekview_hours({'fm': 375, 'id': 15}, this_week)
 
 		# OTHERS
 		else:

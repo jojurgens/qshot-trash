@@ -704,23 +704,25 @@ class TreeModel(_TreeModelCore):
 			                 _DIE_ON_RAISE_HELL, ModelFuckFail, True)
 			return
 
-		self._log.debug('TreeModel.sort - %s, %s' % (numcol, order))
-
 		if hasattr(self, 'setting_sortingEnabled'):
 			# Somehow, self.sort() gets called when calling self.setSortingEnabled(True)
 			return
+
 		if hasattr(self, 'settingModel'):
 			return
+
+		if len(self.COLUMNS) <= numcol:
+			# Prefs were probably saved by another Qshot version with larger number of columns
+			##raise ModelFuckFail('Cannot sort by column %i; column count is %s'\
+			##                % (numcol, len(self.COLUMNS)))
+			return
+
+		self._log.debug('TreeModel.sort - %s, %s' % (numcol, order))
 
 		self.layoutAboutToBeChanged.emit()
 		if not _initial_sort:
 			# saves grid selection etc
 			self.beforeSort.emit(numcol, order, _initial_sort)
-
-		if len(self.COLUMNS) <= numcol:
-			# Prefs were probably saved by another Qshot version with larger number of columns
-			raise ModelFuckFail('Cannot sort by column %i; column count is %s'\
-			                % (numcol, len(self.COLUMNS)))
 
 		column = self.COLUMNS.get(numcol)
 

@@ -6,7 +6,7 @@ the old old code will be removed.
 
 On top of that, QClock still uses QOre for activities and Qshot for tasks,
 which is just a bloody nightmare to deal with. The QOre support will be
-completely removedf ion QClock 2.
+completely removeded in QClock 2.
 
 Ther are many ways this could be done better, but I just want to move on in my
 life and be done with this Qore/Qshot mess. Therefore, please send any complaints

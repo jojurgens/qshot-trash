@@ -36,6 +36,8 @@ class ActivityDialog(QtGui.QDialog):
 		self.buildLayout()
 
 	def buildWidgets(self):
+		self.warningLabel = qtw.Label(self, 'Please check Qore to ensure activities are added correctly',
+									  styleSheet='color:yellow')
 		self.projectList = listwidgets.ProjectList(self, 'projects', 'name')
 		self.projectList.setMaximumWidth(225)
 		self.projectList.build()
@@ -69,7 +71,9 @@ class ActivityDialog(QtGui.QDialog):
 
 
 	def buildLayout(self):
-		with qtw.VBoxLayout(self) as self.mainLayout:
+		with qtw.VBoxLayout(self,
+							children=[self.warningLabel]) as self.mainLayout:
+
 			with qtw.HBoxLayout(children=[self.projectList,
 										  self.activityList,
 										  self.taskList]):

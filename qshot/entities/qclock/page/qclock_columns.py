@@ -83,7 +83,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		if day.get('placeholder'):
 			return {
 			    'value': 0,
-			    'display': '-'
+			    'display': '-' if rowDataX['source']=='qore' else ''
 			}
 		return {
 		    'value': day['hours'],

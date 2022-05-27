@@ -34,7 +34,7 @@ class ColumnSchemaCache(object):
 		else:
 			if project and not isinstance(project, cache.CachedEntity):
 				project = cache.ProjectCache.get(project)
-			key = (project.code, link_type)
+			key = (project['code'], link_type)
 
 		if refresh or key not in self._schemas:
 			if link_type == 'Project':
@@ -70,7 +70,7 @@ class ColumnSchemaCache(object):
 					raise RuntimeError('duplicate schema key: %s' % entry['code'])
 				schema_dict[entry['code']] = entry
 			if link_type!='Project':
-				self._schemas_by_project[project.code] = schema_dict
+				self._schemas_by_project[project['code']] = schema_dict
 			self._schemas_by_code.update(schema_dict)
 
 		if column_name and return_dict:
@@ -79,7 +79,7 @@ class ColumnSchemaCache(object):
 			column_name = get_column_name(link_type, project, column_name)
 			return self._schemas_by_code.get(column_name)
 		elif return_dict:
-			return self._schemas_by_project[project.code]
+			return self._schemas_by_project[project['code']]
 		else:
 			return self._schemas[key]
 

@@ -319,7 +319,7 @@ def _merge_qore_triptex_hours(t, task_timelogs, delete_none_asset_entries=True):
 	remain1_hours = remain1_days / HRS_PER_DAY # Alas, this fucktard column is in days as well
 
 	if task_timelogs:
-		# Qore track hours, not days - whereas that idiot Jurgens decided to
+		# Qore tracks hours, not days - whereas that idiot Jurgens decided to
 		# track work by days when he implemented tasks back on Knutsen 1
 		worked2_hours = sum([tw['hours'] or 0 for tw in task_timelogs ])
 		remain2_hours = (total_bid * HRS_PER_DAY) - worked2_hours
