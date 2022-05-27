@@ -16,30 +16,40 @@ from qshot import qgrid
 from qshot import loggers
 NAG = qshot.config.debug2.ANNOYING_LOGGING['Version.cell']
 
-def _extract_metadata(version):
-	if 'metadata' not in version:
-		if version['_metadata']:
-			metadata = version['metadata'] = eval(version['_metadata'])
-			if metadata.keys()==['mov_conversion']:
-				metadata = metadata['mov_conversion']
+def _extract_metadata(entity):
+	if entity['entity_type']=='Version' and 'metadata' in entity:
+		return entity['metadata']
+	if entity['entity_type']=='Shot' and 'Version>metadata' in entity:
+		return entity['Version>metadata']
 
-			camera = metadata.get('camera', {})
-			if camera.get('horizontalFilmAperture'):
-				camera['aspectRatio'] = round(camera.pop('horizontalFilmAperture')
-											  / camera.pop('verticalFilmAperture'), 2)
-				#camera['filmAperture'] = '%s/%s' % (camera.pop('horizontalFilmAperture'),
-				#									camera.pop('verticalFilmAperture'))
-			else:
-				camera['aspectRatio'] = ''
+	metadata_str = entity.get('_metadata', entity['Version>_metadata'])
+	if metadata_str:
+		metadata = eval(metadata_str)
+		if metadata.keys()==['mov_conversion']:
+			metadata = metadata['mov_conversion']
 
-			if metadata.get('width'):
-				metadata['dimensions'] = '{width}x{height}'.format(**metadata)
-
-			if metadata.get('camera', {}).get('focalLength'):
-				metadata['camera']['focalLength'] = round(metadata['camera']['focalLength'], 1)
+		camera = metadata.get('camera', {})
+		if camera.get('horizontalFilmAperture'):
+			camera['aspectRatio'] = round(camera.pop('horizontalFilmAperture')
+										  / camera.pop('verticalFilmAperture'), 2)
+			#camera['filmAperture'] = '%s/%s' % (camera.pop('horizontalFilmAperture'),
+			#									camera.pop('verticalFilmAperture'))
 		else:
-			version['metadata'] = {}
-	return version['metadata']
+			camera['aspectRatio'] = ''
+
+		if metadata.get('width'):
+			metadata['dimensions'] = '{width}x{height}'.format(**metadata)
+
+		if metadata.get('camera', {}).get('focalLength'):
+			metadata['camera']['focalLength'] = round(metadata['camera']['focalLength'], 1)
+	else:
+		metadata = {}
+
+	if entity['entity_type']=='Version':
+		entity['metadata'] = metadata
+	if entity['entity_type']=='Shot':
+		entity['Version>metadata'] = metadata
+	return metadata
 
 def dataSetter_playblast(x, xx, colConfigX, rowDataX):
 	metadata = _extract_metadata(rowDataX)
