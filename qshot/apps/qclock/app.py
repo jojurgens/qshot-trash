@@ -28,10 +28,12 @@ if __name__ == '__main__':
 		_x = os.path.dirname(_x)
 	imp.load_module('startup', *imp.find_module('startup', [_x])).startup()
 
+	from qshot.apps.qclock import config
+	if config.SHOW_OLD_QCLOCK_PAGE is None:
+		config.SHOW_OLD_QCLOCK_PAGE = False
+	config.SHOW_NEW_QCLOCK_PAGE = True
+	config.SHOW_BETA_DESIGN = True
 	try:
-		from qshot.apps.qclock import config
-		config.SHOW_NEW_QCLOCK_PAGE = True
-		config.SHOW_BETA_DESIGN = True
 		import _init_qt
 		_splash = 'qclock_beta.jpg' if config.SHOW_BETA_DESIGN else 'schedule.jpg'
 		_qapp, _SPLASHSCREEN = _init_qt.show_qshot_splashscreen(_splash)
@@ -41,7 +43,11 @@ if __name__ == '__main__':
 	import qshot
 	if config.SHOW_OLD_QCLOCK_PAGE:
 		from qshot.apps.qclock import app, app_old
-		app.window_factory(splashscreen=_SPLASHSCREEN, app_class=app_old.QClockOld)
+		config.SHOW_NEW_QCLOCK_PAGE = True # yes, again. Seriously
+		config.SHOW_BETA_DESIGN = True
+		qshot._RUNNING_QCLOCK2 = True # fuck you, Python 3
+		app.window_factory(splashscreen=_SPLASHSCREEN,
+						   app_class=app_old.QClockOld)
 	else:
 		from qshot.apps.qclock import app
 		app.window_factory(splashscreen=_SPLASHSCREEN)
@@ -540,6 +546,8 @@ def _argparser():
 def window_factory(parent=None, filters=None, splashscreen=True,
 				   attach_errorlogger='dev' not in __file__,
 				   app_class=QClock):
+	if config.SHOW_NEW_QCLOCK_PAGE is None or config.SHOW_OLD_QCLOCK_PAGE is None:
+		raise Exception('sljkdklsjdow9dj')
 	if not parent:
 		qapp = QtGui.QApplication([])
 	if splashscreen is True:

@@ -17,35 +17,18 @@ from __future__ import print_function, absolute_import, division
 import os, sys, time
 import datetime as dt
 import imp
+from . import config
+config.SHOW_OLD_QCLOCK_PAGE = True
+config.SHOW_NEW_QCLOCK_PAGE = False
+config.SHOW_BETA_DESIGN = False
 
-if __name__ == '__main__':
-	# Python 3 absolute imports go to hell
-	_here = os.path.dirname(__file__)
-	if _here == '':
-		_here = os.getcwd()
-	_x = os.path.dirname(_here)
-	while os.path.basename(_x) != 'qshot':
-		_x = os.path.dirname(_x)
-	imp.load_module('startup', *imp.find_module('startup', [_x])).startup()
-
-	try:
-		from qshot.apps.qclock import config
-		config.SHOW_OLD_QCLOCK_PAGE = True
-		config.SHOW_NEW_QCLOCK_PAGE = False
-		config.SHOW_BETA_DESIGN = False
-		import _init_qt
-		_splash = 'qclock_beta.jpg' if config.SHOW_BETA_DESIGN else 'schedule.jpg'
-		_qapp, _SPLASHSCREEN = _init_qt.show_qshot_splashscreen(_splash)
-	except:
-		_SPLASHSCREEN = None
-
-	import qshot
-	from qshot.apps.qclock import app as app_new, app_old, config
-	app_new.window_factory(splashscreen=_SPLASHSCREEN, app_class=app_old.QClockOld)
+def _python3_absolute_imports_can_go_fuck_themself(splashscreen):
+	app_new.window_factory(splashscreen=splashscreen,
+						   app_class=QClockOld)
 	sys.exit(0)
 
 import qshot
-from qshot.apps.qclock import app as app_new
+from . import app as app_new
 qshot._RUNNING_QCLOCK2 = False
 
 ##from qshot.apps.qclock.app import *
@@ -123,9 +106,10 @@ class QClockOld(app_new.QClock):
 										 savedQsettings = {'qgrid': {}})
 		self.report_message('Started')
 
-	def set_context(self, date=None, user=None, week=None, force=False,
-					tasks=None, activities=None, qclock_entries=None,
-					recent_tasks=None, user_tasks=None, secret=''):
+	def set_context(self, *args, **kwargs):
+		config.SHOW_OLD_QCLOCK_PAGE = True # oh but for fucks sake
+		super(QClockOld, self).set_context(*args, **kwargs)
+
 		tm = time.time()
 		if not secret:
 			raise Exception('missing secret')
