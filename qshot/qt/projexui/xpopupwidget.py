@@ -556,33 +556,6 @@ class XPopupWidget(QWidget):
         """
         return self._currentMode
 
-##    @deprecatedmethod('XPopupWidget',
-##                      'Direction is no longer used, use anchor instead')
-##    def direction( self ):
-##        """
-##        Returns the current direction parameter for this widget.
-##
-##        :return     <XPopupWidget.Direction>
-##        """
-##        anchor = self.anchor()
-##        if ( anchor & (XPopupWidget.Anchor.TopLeft |
-##                       XPopupWidget.Anchor.TopCenter |
-##                       XPopupWidget.Anchor.TopRight) ):
-##            return XPopupWidget.Direction.North
-##
-##        elif ( anchor & (XPopupWidget.Anchor.BottomLeft |
-##                         XPopupWidget.Anchor.BottomCenter |
-##                         XPopupWidget.Anchor.BottomRight) ):
-##            return XPopupWidget.Direction.South
-##
-##        elif ( anchor & (XPopupWidget.Anchor.LeftTop |
-##                         XPopupWidget.Anchor.LeftCenter |
-##                         XPopupWidget.Anchor.LeftBottom) ):
-##            return XPopupWidget.Direction.East
-##
-##        else:
-##            return XPopupWidget.Direction.West
-
     def exec_(self, pos=None):
         self._result = 0
         self.setWindowModality(Qt.ApplicationModal)
@@ -1016,26 +989,6 @@ class XPopupWidget(QWidget):
         """
         self.setCurrentMode(XPopupWidget.Mode.Dialog)
 
-##    @deprecatedmethod('XPopupWidget',
-##                      'Direction is no longer used, use setAnchor instead')
-##    def setDirection( self, direction ):
-##        """
-##        Sets the direction for this widget to the inputed direction.
-##
-##        :param      direction | <XPopupWidget.Direction>
-##        """
-##        if ( direction == XPopupWidget.Direction.North ):
-##            self.setAnchor(XPopupWidget.Anchor.TopCenter)
-##
-##        elif ( direction == XPopupWidget.Direction.South ):
-##            self.setAnchor(XPopupWidget.Anchor.BottomCenter)
-##
-##        elif ( direction == XPopupWidget.Direction.East ):
-##            self.setAnchor(XPopupWidget.Anchor.LeftCenter)
-##
-##        else:
-##            self.setAnchor(XPopupWidget.Anchor.RightCenter)
-
     def setPalette(self, palette):
         """
         Sets the palette for this widget and the scroll area.
@@ -1154,25 +1107,13 @@ class XPopupWidget(QWidget):
 
             self.setWindowFlags(flags)
             self._closeButton.setVisible(self._titleBarVisible)
-            self._dialogButton.setVisible(self._titleBarVisible)
+            self._dialogButton.setVisible(False) # self._titleBarVisible
             self.setBackgroundRole(QPalette.Window)
 
         self.adjustContentsMargins()
 
         if ( is_visible ):
             self.show()
-
-##    @staticmethod
-##    @deprecatedmethod('XPopupWidget',
-##                      'This method no longer has an effect as we are not '\
-##                      'storing references to the tooltip.')
-##    def hideToolTip(key = None):
-##        """
-##        Hides any existing tooltip popup widgets.
-##
-##        :warning    This method is deprecated!
-##        """
-##        pass
 
     @staticmethod
     def showToolTip( text,
@@ -1249,18 +1190,37 @@ class XPopupWidget(QWidget):
 if __name__=='__main__':
     app = QtGui.QApplication([])
     import qshot.qt.qtwidgets2 as qtw
+    def showPup(button):
+        pos = button.mapToGlobal(button.pos())
+        pos.setY(pos.y()+20)
+        print(pos)
+        popup.popup()
+        # popup.move(pos)
+
+
     with qtw.Widget() as widget:
         with qtw.VBoxLayout(objectName='1') as lay:
-            button = qtw.PushButton('hello', objectName='a1',
-                                    styleSheet='background:yellow',
-                                    width=30, height=20)
+            button1 = qtw.PushButton('hello')
+            button1.clicked.connect(lambda: showPup(button1))
+
+            button2 = qtw.PushButton('goodbye')
+            button2.clicked.connect(lambda: showPup(button2))
+
+            button3 = qtw.PushButton('fuck off')
+            button3.clicked.connect(lambda: showPup(button3))
+
             lay.addItem(QtGui.QSpacerItem(1, 401, QtGui.QSizePolicy.Minimum,
                                           QtGui.QSizePolicy.Expanding))
     widget.resize(600, 300)
-    popup = XPopupWidget(button)
     #popup.setAnchor(popup.Anchor.TopLeft)
-    #popup.setCurrentMode(XPopupWidget.Mode.Popup)
-    popup.setCurrentMode(XPopupWidget.Mode.ToolTip)
+    #popup.setCurrentMode(XPopupWidget.Mode.ToolTip)
+    #popup.setAutoCloseOnFocusOut(False)
     widget.show()
-    popup.show()
+    popup = XPopupWidget(widget)
+    popup.popup()
+    popup.hide()
+    popup.setCurrentMode(XPopupWidget.Mode.Popup)
+    QtGui.QApplication.processEvents()
+    #pos = button.mapToGlobal(button.pos())
+    #popup.popup(pos)
     app.exec_()

@@ -356,7 +356,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 		rowDataX = rowObjectX._rowSourceData18
 		colConfigX = self.COLUMNS.get(index.column())
 
-		if qshot._RUNNING_QCLOCK2:
+		if qshot._RUNNING_QCLOCK2 and 'days' in rowDataX:
 			if rowDataX['days'][colConfigX.code].get('hours') != float(newValue):
 				self.modelDataEdited.emit({'column': colConfigX.code,
 										   'rows':   [rowDataX],

@@ -46,6 +46,8 @@ if __name__ == '__main__':
 
 import qshot
 from qshot.apps.qclock import app as app_new
+qshot._RUNNING_QCLOCK2 = False
+
 ##from qshot.apps.qclock.app import *
 ##_total_time = time.time()
 ##

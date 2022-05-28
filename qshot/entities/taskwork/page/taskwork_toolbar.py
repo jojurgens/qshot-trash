@@ -10,6 +10,7 @@ class ToolBar(toolbar3.ToolBar):
 
 	def addItemsFirst(self):
 		if ('EntityWindowApp' in str(self.app18)
+			or 'QClockOld' in str(self.app18)
 			or qshot._RUNNING_QCLOCK2):
 			self.megaWidget = MegaNiceToolbar(self)
 			self.mainLayout.addWidget(self.megaWidget)

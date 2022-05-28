@@ -39,8 +39,12 @@ if __name__ == '__main__':
 		_SPLASHSCREEN = None
 
 	import qshot
-	from qshot.apps.qclock import app, config
-	app.window_factory(splashscreen=_SPLASHSCREEN)
+	if config.SHOW_OLD_QCLOCK_PAGE:
+		from qshot.apps.qclock import app, app_old
+		app.window_factory(splashscreen=_SPLASHSCREEN, app_class=app_old.QClockOld)
+	else:
+		from qshot.apps.qclock import app
+		app.window_factory(splashscreen=_SPLASHSCREEN)
 	sys.exit(0)
 
 _total_time = time.time()
