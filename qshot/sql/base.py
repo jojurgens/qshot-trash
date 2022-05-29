@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-from __future__ import print_function
+from __future__ import print_function, absolute_import
 
 __all__ = ['RequiredFieldMissing', 'Base', 'EntityBase', 'ProjectLink_mixin',
            'SequenceLink_mixin', 'ShotLink_mixin', 'Thumbnail_mixin']
@@ -203,8 +203,8 @@ class Base(object):
 
 	def _get_session(cls):
 		if not cls._SESSION:
-			import qshot.sql.session
-			cls._SESSION.append(qshot.sql.session.SESSION)
+			from . import session
+			cls._SESSION.append(session.SESSION)
 			msg = 'init session (%s)' % str(cls._SESSION).split(' ')[-1][:-1]
 			cls._log.nag(msg, classname=cls.__name__)
 
@@ -267,9 +267,9 @@ class Base(object):
 
 		if events is not None:
 			# Todo: Make sure no events are saved, delete those that have been created?
-			import qshot.sql.events
-			current_event_state = qshot.sql.events.NO_EVENTS2
-			qshot.sql.events.NO_EVENTS2 = not events
+			from . import events as _events_module
+			current_event_state = _events_module.NO_EVENTS2
+			events.NO_EVENTS2 = not events
 
 		if hasattr(cls.session, 'DONT_EVEN_THINK_ABOUT_IT'):
 			# Cheap hack to make absolutely sure that nothing is committed by
@@ -299,8 +299,7 @@ class Base(object):
 					sqh.replace_sessions(caller='commit', exception=err, print_=True)
 
 		if events is not None:
-			qshot.sql.events.NO_EVENTS2 = current_event_state
-
+			_events_module.NO_EVENTS2 = current_event_state
 
 	def add_to_session(self, commit=False):
 		"""Equivalent to doing ``self.session.add(self)``"""
@@ -550,7 +549,7 @@ class Base(object):
 		   'type': 'RelationshipProperty',
 		   'uselist': True}
 		'''
-		import qshot.sql.util.introspect as introspect
+		from .util import introspect
 		if column:
 			data = introspect.get_column_metadata(cls, column, detailed)
 		else:

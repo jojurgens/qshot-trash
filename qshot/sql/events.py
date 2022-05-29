@@ -37,7 +37,8 @@ Maybe use formatted string for text: less space; allows html formatting.
 # Edit 2020-12-05: All time total 113 million, though deleted most so real number
                    at the moment is 37 million
 """
-from __future__ import print_function
+from __future__ import print_function, absolute_import
+
 
 # 2018-02, Qshot 3 beta 31: Removed a lot of old trash.
 
@@ -46,9 +47,9 @@ import datetime as dt
 import sqlalchemy, sqlalchemy.orm, sqlalchemy.util.langhelpers
 import qshot
 
-import _sqlalchemy_imports as sq
-from base import DeclarativeBase, RequiredFieldMissing
-from qshot.sql.events_record import EventLog, DISABLE_META_COLUMN
+from . import _sqlalchemy_imports as sq
+from .base import DeclarativeBase, RequiredFieldMissing
+from .events_record import EventLog, DISABLE_META_COLUMN
 
 if qshot.database_config.sqlite:
 	NO_EVENTS2 = not qshot.database_config.sqlite_events
@@ -290,7 +291,7 @@ def set_(target, new_value, old_value, initiator):
 
 	http://docs.sqlalchemy.org/en/latest/orm/events.html#sqlalchemy.orm.events.AttributeEvents.set
 	"""
-	import qshot.sql.model as m
+	from . import model as m
 	creating_new_record = target.id is None
 	key = initiator.key
 
@@ -736,7 +737,7 @@ class AttributeExtension_ManyToMany(AttributeExtension):
 		key = initiator.key
 		back_populates = initiator.parent_token.back_populates
 
-		import qshot.sql.model as m
+		from . import model as m
 		if parent.__tablename__=='Task' \
 		   and child.__tablename__=='Note'\
 		   and key in ('notes', 'tasks'):

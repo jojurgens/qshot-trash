@@ -6,8 +6,7 @@ import datetime as dt
 from . import _sqlalchemy_imports as sq # This needs to be imported BEFORE any SqlAlchemy stuff because Maya
 
 from qshot import loggers
-import qshot.sql
-import base
+from . import base
 from . import config
 
 if config.FLASK_SQA_HACK:
@@ -89,7 +88,7 @@ def init(database  = _dbconfig.database,
 	session._ENGINE = engine
 
 	if event_logging and not create:
-		import qshot.sql.events as events
+		from . import events
 		events._install_event(session, 'after_commit', events.after_commit)
 		events._install_event(session, 'before_flush', None)
 
