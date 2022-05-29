@@ -121,18 +121,17 @@ _RESOLVE_DECLARATIVE = True
 def _auto_session(func):
 	"""Currently not in use, except by api.project.create()"""
 	def wrapper(*args, **kwargs):
-		if qshot.sql.PRINT_SESSION_ID:
+		if qshot.sql.config.PRINT_SESSION_ID:
 			print('\n',func.__name__)
 
 		record = func(*args, **kwargs)
 
-		if qshot.sql.PRINT_SESSION_ID:
+		if qshot.sql.config.PRINT_SESSION_ID:
 			print('wrp', str(record._SESSION).split(' ')[-1][:-1])
 			print('fnc', str(record.session).split(' ')[-1][:-1])
 
-		if qshot.sql.AUTO_ADD:
-			record.session.add(record)
-		if qshot.sql.AUTO_COMMIT and not kwargs.get('commit') is False:
+		record.session.add(record)
+		if not kwargs.get('commit') is False:
 			record.session.commit()
 
 		return record

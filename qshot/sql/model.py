@@ -24,15 +24,16 @@ import qshot.gui.tooltips as tooltips
 from qshot.lib.helpers import str_safe as _str_safe
 import qshot.lib.qpath as _qpath
 
-from qshot.sql import capitalize as cap
-from qshot.sql import lowercase as low
-
-from qshot.sql import LAZYLOAD as _LAZYLOAD
 import qshot.sql.base as _b
 from base import DeclarativeBase, Base
 import events as _events
 import helpers as sqh
 from qshot.entities.version.model import Version
+
+from .helpers import _capitalize as cap
+from .helpers import _lowercase as low
+from . import config
+from .config import LAZYLOAD as _LAZYLOAD
 
 _noevents = {'no_events': True}
 
@@ -2643,7 +2644,7 @@ _HAS_THUMBNAIL['PublishEvent'] = PublishEvent
 # -----------------------------------------------------------------------------
 
 _dbconf = qshot.database_config
-if not qshot.sql.FLASK_SQA_HACK\
+if not config.FLASK_SQA_HACK\
    and not (_dbconf.sqlite is True and _dbconf.sqlite_events is False):
 	import session
 	_events._install_table_events(TABLES)

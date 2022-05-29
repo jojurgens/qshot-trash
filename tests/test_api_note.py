@@ -8,7 +8,7 @@ os.environ['RUNNING_UNITTEST'] = 'True'
 
 import qshot
 import qshot.sql
-qshot.sql.CATCH_SQL_COMMIT_ERRORS = False
+import qshot.sql.config
 import qshot.sql.base as base
 import qshot.sql.events as events
 events.NO_EVENTS2 = True

@@ -9,7 +9,7 @@ import warnings
 import qshot as _qshot
 from qshot import constants as c
 from sqlalchemy.orm import class_mapper
-from qshot.sql import TABLES_JOIN as _TABLES_JOIN
+from qshot.sql.config import TABLES_JOIN as _TABLES_JOIN
 import qshot.sql.model as m
 import qshot.sql.helpers as _sqh
 from qshot.sql.schema import SCHEMA as _SCHEMA

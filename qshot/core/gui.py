@@ -18,7 +18,7 @@ class Gui(object):
 		def exception_callback_hack(what, err):
 			import qshot.gui.misc as misc
 			misc.show_database_error(self.app.window, self.app, what, err)
-		qshot.sql.EXCEPTION_CALLBACK = exception_callback_hack
+		qshot.sql.config.EXCEPTION_CALLBACK = exception_callback_hack
 
 	@property
 	def window(self):
@@ -51,7 +51,7 @@ class Gui(object):
 		def _setup_database_error_callbacks(window):
 			def exception_callback_hack(what, err):
 				qshot.gui.misc.show_database_error(window, self.app, what, err)
-			qshot.sql.EXCEPTION_CALLBACK = exception_callback_hack
+			qshot.sql.config.EXCEPTION_CALLBACK = exception_callback_hack
 		_setup_database_error_callbacks(self.window)
 
 		return self.window

@@ -19,13 +19,12 @@ import qshot.lib.helpers as h
 from qshot import loggers
 import qshot.thumbnail
 
-#import qshot.sql
-from . import FLASK_SQA_HACK
-from . import capitalize as cap
+from .helpers import _capitalize as cap
 from . import helpers as sqh
+from . import config
 
 
-if FLASK_SQA_HACK:
+if config.FLASK_SQA_HACK:
 	# Use flask_sqlalchemy instead of Qshot's butt ugly session system.
 	# Still only testing this. Events not supported
 	tm = time.time()
@@ -209,8 +208,7 @@ class Base(object):
 			msg = 'init session (%s)' % str(cls._SESSION).split(' ')[-1][:-1]
 			cls._log.nag(msg, classname=cls.__name__)
 
-		import qshot.sql
-		if qshot.sql.PRINT_SESSION_ID:
+		if config.PRINT_SESSION_ID:
 			print('get', unicode(cls._SESSION).split(' ')[-1][:-1])
 
 		return cls._SESSION[0]
@@ -232,7 +230,7 @@ class Base(object):
 	def _auto_replace_session(cls):
 		if cls._SESSION and not cls._SESSION[0].is_active:
 			pass #cls._replace_sessions(caller='query', print_=True)
-		elif not qshot.sql.AUTO_REPLACE_SESSION:
+		elif not config.AUTO_REPLACE_SESSION:
 			return
 
 		# OH MY GOD I HOPE THIS WORKS!!!!! 2020-01-22
@@ -244,7 +242,7 @@ class Base(object):
 
 			# How long has the session been open?
 			session_age = (dt.datetime.now() - session._OPENED).seconds
-			if session_age > qshot.sql.MAX_ALLOWED_SESSION_AGE:
+			if session_age > config.MAX_ALLOWED_SESSION_AGE:
 				# Database connection has been open longer than what is allowed.
 				# Replace with a new one
 				print('_auto_replace_session() - session age: %i sec', session_age)
@@ -252,7 +250,7 @@ class Base(object):
 
 	@classmethod
 	def commit(cls, auto_reconnect=True, quiet=False,
-	           catch_errors=qshot.sql.CATCH_SQL_COMMIT_ERRORS,
+	           catch_errors=config.CATCH_SQL_COMMIT_ERRORS,
 	           events=None, is_precommit=False):
 		"""
 		Shortcut to ``session.commit`` - with some basic error handling that
@@ -291,11 +289,11 @@ class Base(object):
 				print('session commit error: %s' % repr(err))
 				import qshot
 				if not quiet \
-				   and qshot.sql.USE_SESSION_ERROR_CALLBACK \
-				   and qshot.sql.EXCEPTION_CALLBACK:
+				   and config.USE_SESSION_ERROR_CALLBACK \
+				   and config.EXCEPTION_CALLBACK:
 					# Do stuff such as displaying a message box in the gui
 					# informing the user that the database got sick
-					qshot.sql.EXCEPTION_CALLBACK('commit', err)
+					config.EXCEPTION_CALLBACK('commit', err)
 
 				if auto_reconnect:
 					sqh.replace_sessions(caller='commit', exception=err, print_=True)

@@ -52,16 +52,15 @@ def _sq_exe(query_str,
 	# -------------------------------------------------------------------------
 
 	tm = time.time()
-	global SESSION_COUNT
 	if session and precommit:
 		raise exception('session and precommit')
 
 	if scoped_session:
 		tm = time.time()
 		session = init(event_logging=False)
-		SESSION_COUNT += 1
+		config._SESSION_COUNT += 1
 		##session.execute('show processlist')
-		## print('Init session %i:' % SESSION_COUNT, round(time.time()-tm, 4))
+		## print('Init session %i:' % config._SESSION_COUNT, round(time.time()-tm, 4))
 	elif not session:
 		session = SESSION
 		if precommit is not False:
@@ -307,11 +306,11 @@ def setup_many_to_many(First, Second,
 				  .format(**locals()))
 
 		join_table = Table(secondary_table_name, DeclarativeBase.metadata,
-		                   Column(capitalize(x['first_name'])+"_id", Integer, ForeignKey(x['first_name']+".id")),
-		                   Column(capitalize(x['second_name'])+"_id", Integer, ForeignKey(x['second_name']+".id")))
+		                   Column(_capitalize(x['first_name'])+"_id", Integer, ForeignKey(x['first_name']+".id")),
+		                   Column(_capitalize(x['second_name'])+"_id", Integer, ForeignKey(x['second_name']+".id")))
 
-	TABLES_JOIN[(x['first_name'], x['second_name'])] = join_table
-	TABLES_JOIN[(x['second_name'], x['first_name'])] = join_table
+	config.TABLES_JOIN[(x['first_name'], x['second_name'])] = join_table
+	config.TABLES_JOIN[(x['second_name'], x['first_name'])] = join_table
 
 	if return_attrs:
 		return first_attr, second_attr
@@ -656,3 +655,13 @@ def _execute_query_with_print():
 			DefaultDialect.do_executemany = _DO_EXECUTE_MANY_ORIG
 
 	__override_queries(True)
+
+
+def _capitalize(x):
+	return x[0].upper() + x[1:]
+
+def _lowercase(x):
+	"""
+	Make life easier when switching to PostGres. We will probably prefer to
+	switch to lower case table names at that point"""
+	return x

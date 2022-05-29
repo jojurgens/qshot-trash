@@ -27,12 +27,12 @@ def set_sqlite_session(database = 'sqlite',
 	This is mainly for unit testing.'''
 	SESSION = qshot.sql.session.init(database='sqlite', create=True)
 
-	if qshot.sql.PRINT_SESSION_ID:
+	if qshot.sql.config.PRINT_SESSION_ID:
 		print('session bf: %s' % qshot.sql.session.SESSION)
 
 	qshot.sql.session.SESSION = SESSION
 
-	if qshot.sql.PRINT_SESSION_ID:
+	if qshot.sql.config.PRINT_SESSION_ID:
 		print('session init %s' % qshot.sql.session.SESSION)
 
 	qshot.sql.session.EVENTLOG_SESSION = None
