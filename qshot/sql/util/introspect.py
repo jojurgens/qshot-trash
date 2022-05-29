@@ -6,7 +6,7 @@ if __name__ == '__main__':
 	_here = os.path.dirname(__file__)
 	if _here == '': _here = os.getcwd()
 	_x = os.path.dirname(_here)
-	while os.path.basename(_x) != 'qshot': 
+	while os.path.basename(_x) != 'qshot':
 		_x = os.path.dirname(_x)
 	imp.load_module('startup', *imp.find_module('startup', [_x])).startup()
 
@@ -435,22 +435,6 @@ def restore_attrs(schema):
 			#if 'default' not in data:
 			#	data['default'] = None
 	return schema
-
-##if __name__=='__main__':
-##	import qshot.sql.model as m
-##	for class_ in (m.Shot,):
-##		#(m.Project,m.User, m.Asset, m.Sequence, m.Shot,
-##		# m.Take, m.Task, m.Version):
-##		print '\n' + ('*' * 150)
-##		print class_.__tablename__.upper()
-##		columns = sorted([name for name, prop in class_.columns().items()
-##		                  if isinstance(prop, RelationshipProperty)])
-##		for c in columns:
-##			prop = get_relationship_type(class_, c, return_all=True)
-##			print('{key:<17}{type:<6}{secondary:<20}{uselist:<8} {reverse_class_name:<16}{reverse_key:<10} {reverse_uselist}')\
-##				  .format(**prop)
-
-
 
 if __name__=='__main__':
 	import qshot.sql.model as m

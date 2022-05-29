@@ -16,7 +16,7 @@ try:
 	from database_settings import DATABASE_SETTINGS
 	sys.path.pop(0)
 except Exception as err:
-	print(repr(err))
+	print('database.py error; ' + repr(err))
 	if sys.path[0] == r"\\storage\pipeline\pipeline\qscripts\studio":
 		sys.path.pop(0)
 	# Fallback to hard coded defaults

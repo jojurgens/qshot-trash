@@ -2647,4 +2647,4 @@ if not config.FLASK_SQA_HACK\
    and not (_dbconf.sqlite is True and _dbconf.sqlite_events is False):
 	from . import session
 	_events._install_table_events(TABLES)
-del cap, t, k, v
+del cap, k, v

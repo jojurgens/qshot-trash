@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function, absolute_import
+import six
 
 __all__ = ['RequiredFieldMissing', 'Base', 'EntityBase', 'ProjectLink_mixin',
            'SequenceLink_mixin', 'ShotLink_mixin', 'Thumbnail_mixin']
@@ -477,7 +478,7 @@ class Base(object):
 				raise qshot.exc.FindOneError('Could not find any %s matching filters'
 											 % cls.__tablename__.lower())
 			else:
-				raise type(err), err, sys.exc_info()[2]
+				six.reraise(*sys.exc_info())
 
 
 	def __misc(): pass
