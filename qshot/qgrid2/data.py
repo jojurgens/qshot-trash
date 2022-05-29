@@ -239,7 +239,7 @@ class DisplayData(_dataClass):
 			       .format(len(self.gridRows18), time.time()-tm))
 			if qshot.debug.PRINTING.qgrid_data_inited_rows:
 				print(msg)
-			self._log.debug2(msg)
+			self._log.nag(msg)
 		else:
 			for row in self.gridRows18:
 				# _rowSourceData18 serves not purpose any longer, since we use the
@@ -334,4 +334,3 @@ class DisplayData(_dataClass):
 			raise Exception('Found no rows matching criteria') # fastgrid always raise
 		return rows[0]
 	_find_one_row = lambda slf, k, v: slf.find_one(k, v)
-

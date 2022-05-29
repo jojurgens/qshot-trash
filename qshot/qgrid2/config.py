@@ -84,6 +84,7 @@ MODELTEST = False
 THUMBNAIL_PROXY = False
 CINEMASCOPE_HACK = False
 INSTACLICK_CHECKBOX = True
+VERY_BIG_TOOLTIP = False
 
 # DELEGATE_DRAW_GRID is an attempt at painting the grid only once,
 # rather than on every cell, but it ain't working  properly

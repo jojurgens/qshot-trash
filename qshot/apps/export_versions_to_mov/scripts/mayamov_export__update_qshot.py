@@ -22,7 +22,8 @@ def renumber_frames(v, files, target_date):
 	imseq_end = int(files[-1].stem.split('.')[-1])
 	new_range = range(v.source_in, v.source_out+1)
 	if imseq_start==v.source_in and imseq_end==v.source_out:
-		raise Exception(files[-1] + ': Same framerange')
+		#raise Exception(files[-1] + ': Same framerange')
+		return True
 	if imseq_start in new_range or imseq_end in new_range:
 		raise Exception(files[-1] + ': Overlapping framerange')
 		return
@@ -69,9 +70,9 @@ if __name__=='__main__':
 			metadata = {}
 		metadata2 = metadata.copy()
 		metadata2['original_mov_data'] = {
-			'blast': metadata2.pop('blast'),
-			'media': metadata2.pop('media'),
-			'audio_attrs': metadata2.pop('audio_attrs')
+			'blast': metadata2.pop('blast', {}),
+			'media': metadata2.pop('media', {}),
+			'audio_attrs': metadata2.pop('audio_attrs', {})
 		}
 		metadata2.update({
 			'converted_mov': True,

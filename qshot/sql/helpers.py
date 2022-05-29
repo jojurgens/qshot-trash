@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-from __future__ import print_function as _print_function
+# from __future__ import print_function - disabled cause it gives us annoying syntax completion when trying to type `print_query`
 
 __all__ = ['execute', 'replace_sessions', 'format_query', 'print_query',
            'setup_one_to_many', 'setup_many_to_many', 'equals_or_in']
@@ -504,6 +504,7 @@ def format_query(statement, bind=None, pretty=True):
 						# `_mapper_zero_or_none` was removed from slalchemy
 						# at some point after v 0.9.8
 						if slef._primary_entity:
+							# <sqlalchemy.orm.query._MapperEntity> - fails in SQlAlchemy 1.4
 							return slef._primary_entity.mapper
 						else:
 							return None

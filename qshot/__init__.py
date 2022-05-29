@@ -17,15 +17,14 @@ from _qshot_bootstrap import (__version__, __doc_version__,
                               KARDEMOMME_FIXES as _KARDEMOMME_FIXES,
                               _NO_GUI_PY3_HACK)
 
-from .sql.database import DatabaseConfig
-database_config = DatabaseConfig()
-
 from .lib.qpath import Path, PathStr
 from . import startup as _startup
 from .startup import LoggedInUser, get_environment
 from .core.support import (wing, refresh, report_message, report_exception,
 						   STORAGE, storage, PRINT, _entity_hash, _NO_VALUE, NULL)
 
+from .sql.database import DatabaseConfig
+database_config = DatabaseConfig()
 _startup.startup()
 del(_startup, DatabaseConfig)
 

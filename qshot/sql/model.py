@@ -1506,7 +1506,7 @@ sqh.setup_one_to_many(User, TaskWork, backref='taskwork')
 
 class Work(_b.EntityBase, DeclarativeBase):
 	"""
-	This table is holds a cached version of normalized data from Filemaker's
+	This table holds a cached version of normalized data from Filemaker's
 	qa_hours table. It is not actually used for anything in production - it is
 	simply a placeholder to make it possible to build queries that can be used
 	on filemaker.qa_hours. We'll use the standard Qshot api to construct the

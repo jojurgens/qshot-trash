@@ -44,7 +44,7 @@ entity = api.model('Entity', {
 
 entity_post = api.model('EntityPost', {
     #'id': fields.Integer(readOnly=True, description='The database id of an entity'),
-    'entity_type': fields.String(required=True, description='Which entity typ to create.'),
+    'type': fields.String(required=True, description='Which entity type to create.'),
     'code': fields.String(required=True, description='Entity code - some entity types have `name` as well'),
     'project_id': fields.Integer(readOnly=True, description='The database id of a project. Most entity types require this.'),
 })

@@ -154,6 +154,7 @@ class ColumnConfig(object):
 				self._columns_config.insert(clothInsertIndex, col)
 			else:
 				self._columns_config.insert(insertIndex, col)
+
 			insertIndex += 1
 
 	def _add_auditing_columns(self, DEPRECATE_datatype=None, defaultWidths=None,

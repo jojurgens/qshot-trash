@@ -580,7 +580,7 @@ class test_Path(unittest.TestCase):
 			assert reread == dct
 			readWrong = pcl.read(pickle=False)
 			assert isinstance(readWrong, unicode)
-			
+
 		def test_cpickle(self):
 			path = Path('hello, banana')
 			path.abcdefg = 123456
@@ -599,6 +599,7 @@ class test_Path(unittest.TestCase):
 		#zipfile.ZipInfo(zipf)
 		[f.remove() for f in files]
 		zipf.remove()
+
 	if not _PY3:
 		def test_age(self):
 			print('test_age disabled')
@@ -616,20 +617,20 @@ class test_Path(unittest.TestCase):
 			modified1 = tmp_1.modified().datetime
 			modified2 = tmp_2.modified().datetime
 
-		assert tmp_1.older(tmp_2) is True
-		assert tmp_2.older(tmp_1) is False
-		assert tmp_1.newer(tmp_2) is False
-		assert tmp_2.newer(tmp_1) is True
-		#assert tmp_1 < tmp_2
-		#assert tmp_2 > tmp_1
+			assert tmp_1.older(tmp_2) is True
+			assert tmp_2.older(tmp_1) is False
+			assert tmp_1.newer(tmp_2) is False
+			assert tmp_2.newer(tmp_1) is True
+			#assert tmp_1 < tmp_2
+			#assert tmp_2 > tmp_1
 
-		from random import randint
-		tmp_1c = tmp_1.copy(Path(tmp_1.parent, randint(0,9999)))
-		assert tmp_1.same(tmp_1c)
-		assert not tmp_1 == tmp_1c
-		assert tmp_1.same(tmp_2) is False
+			from random import randint
+			tmp_1c = tmp_1.copy(Path(tmp_1.parent, randint(0,9999)))
+			assert tmp_1.same(tmp_1c)
+			assert not tmp_1 == tmp_1c
+			assert tmp_1.same(tmp_2) is False
 
-		Path().tempdelete()
+			Path().tempdelete()
 
 	# def test_settime_windos(self):
 

@@ -28,6 +28,7 @@ if root not in sys.path:
 
 from api.endpoints.entities import ns as ns_entities
 from api.endpoints.config import ns_config
+from api.endpoints.qclock import ns_qclock
 from api.restplus import api
 
 app = Flask(__name__)
@@ -49,6 +50,7 @@ def main():
     api.init_app(blueprint)
     api.add_namespace(ns_entities)
     api.add_namespace(ns_config)
+    api.add_namespace(ns_qclock)
     app.register_blueprint(blueprint)
 
     log.info('Starting development server at http://{}/api/'

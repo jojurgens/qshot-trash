@@ -62,8 +62,6 @@ class CustomPagesMenu(QtGui.QMenu):
 			qth.makeAction(self, 'Job Applications',
 						   lambda: self._setPageHack('Candidate', None))
 
-
-
 		##qth.makeAction(self, 'Api Documentation',
 		##		       lambda: self._setPageHack('api_docs', False, newStyleCustomPage2017=True))
 
@@ -75,7 +73,7 @@ class CustomPagesMenu(QtGui.QMenu):
 	def _setPageHack(self, pageType, project, newStyleCustomPage2017=False):
 		from  qshot.gui import main_pages
 		if pageType not in main_pages.PageManager.pages['standalone_pages'] \
-		   and project['code']!='qvisten_assets':
+		   and project and project['code']!='qvisten_assets':
 			qshot.RAISE_HELL('Not a standalone page')
 			return
 

@@ -514,7 +514,7 @@ class Controller(QtCore.QObject):
 				self.VIEW._emitSelectionChange('after', caller='Controller._onDisplayDataBuilt')
 			self._initialLoadDone = True
 
-		if qshot.DEBUGMODE:
+		if _qgrid_config.VERY_BIG_TOOLTIP:
 			self.viewManager._setDebugToolTip()
 
 	def updateRows(self, rowData, insertNew=False,

@@ -907,8 +907,14 @@ class PageLoader(object):
 
 		if isinstance(project, basestring) and project!='Help':
 			project = CONFIG.default_projects['NO_PROJECT']
+
 		if setProject:
 			self._setProject(project, setPage=False)
+
+		if pageType=='Skattefunn':
+			self.w.gui._updateProjectButton(None, icon=qicons._stupidIcon())
+		elif pageType in ('QClock', 'TaskWork', 'Work', 'Qa_activities', 'Qa_hours'):
+			self.w.gui._updateProjectButton(None, icon=qicons.launcher.clock)
 
 		page = self.pm.setPage(project, pageType, caller=caller+'/PageLoader._setPage',
 		                       newStyleCustomPage2017=newStyleCustomPage2017,

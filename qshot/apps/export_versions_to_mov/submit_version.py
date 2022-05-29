@@ -356,9 +356,9 @@ def run(project, steps=None, seqs='', shots='', versions='',
 		LOG.debug('Submitting %i versions' % len(submit_versions))
 
 		for i, v in enumerate(submit_versions):
-			# more mov filtering fuck hack
-			#if v.blast_version==1:
-			#	continue # later, gater
+			if run_local:
+				v = {'id': v.id}
+				qshot.sql.helpers.replace_sessions()
 
 			jobs = submit_version_movs(v, batchname=batch_name,
 									   dry_run=dry_run,

@@ -15,6 +15,7 @@ if _PY3:
 from . import Path
 from . import pathstr
 from . import FILETYPES_IMAGE
+from qshot.qsix import MAP
 
 from qshot.lib.helpers import group_ranges, range_str
 import qshot.lib.timedate as timedate

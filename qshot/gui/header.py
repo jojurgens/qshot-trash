@@ -418,28 +418,32 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 			.setStyleSheet('QMenu{{background-color:rgb({0},{0},{0})}}'\
 				           .format(dark_colors.look.colors.window))
 
-	def _updateProjectButton(self, project, showCow=True):
-		LOG.nag(project['code'])
-		if project['code'] in ('qshot_test_project', 'momme'):
-			if not hasattr(self, 'movieLabel'):
-				self.movieLabel = QTextMovieLabel('', qshot.STORAGE + '/placeholders/jelly-cow.gif', 64, 64)
-				self.verticalLayout_4.insertWidget(0, self.movieLabel)
-			self.movieLabel.show()
-			self.logoButton.hide()
-			if showCow:
-				self.projectMenu.setProject(project, blockSignals=True)
-				return
-		else:
-			if hasattr(self, 'movieLabel'):
-				self.movieLabel.hide()
-				self.logoButton.show()
+	def _updateProjectButton(self, project, icon=None, showCow=True):
+		if project:
+			LOG.nag(project['code'])
+			if project['code'] in ('qshot_test_project', 'momme'):
+				if not hasattr(self, 'movieLabel'):
+					self.movieLabel = QTextMovieLabel('', qshot.STORAGE + '/placeholders/jelly-cow.gif', 64, 64)
+					self.verticalLayout_4.insertWidget(0, self.movieLabel)
+				self.movieLabel.show()
+				self.logoButton.hide()
+				if showCow:
+					self.projectMenu.setProject(project, blockSignals=True)
+					return
+			else:
+				if hasattr(self, 'movieLabel'):
+					self.movieLabel.hide()
+					self.logoButton.show()
 
-		self.projectMenu.setProject(project, blockSignals=True)
+			self.projectMenu.setProject(project, blockSignals=True)
 
-		import qshot.api.project as api_project
-		icon = api_project.get_project_logo(project['code'])
+		if not icon:
+			import qshot.api.project as api_project
+			icon = api_project.get_project_logo(project['code'])
 		if icon:
-			self.logoButton.setIcon(icon.QIcon)
+			if isinstance(icon, qicons.Icon):
+				icon = icon.QIcon
+			self.logoButton.setIcon(icon)
 			self.logoButton.setIconSize(QtCore.QSize(60, 50))
 		else:
 			self.logoButton.setIcon(qicons.qvisten.qvisten_logo_black.getQIcon())

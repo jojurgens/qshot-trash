@@ -38,12 +38,11 @@ class test_stuff(unittest.TestCase):
 class TestLoggedInUser(unittest.TestCase):
 
 	def setUp(self):
-		#SESSION['session'] = m.set_sqlite_session()
 		m.set_sqlite_session()
 		sqh.replace_sessions()
-		#st.LoggedInUser.clear()
 		st.LoggedInUser.clear()
 		self.username = os.getenv('USERNAME', os.getenv('USER'))
+		st.LoggedInUser._USERNAME = self.username
 
 	def test_auto_setting_user(self):
 		# no user set initially
@@ -51,8 +50,8 @@ class TestLoggedInUser(unittest.TestCase):
 
 		# Create a random entity. The user will be fetched and set on
 		# LoggedInUser automatically
-		m.Project('hello')
-		assert st.LoggedInUser._USER.login == 'Demo User'
+		prj = m.Project('hello')
+		assert st.LoggedInUser._USER.login == self.username
 
 	def test_auto_set_user_from_login(self):
 		# Create a user with the current login
@@ -66,22 +65,24 @@ class TestLoggedInUser(unittest.TestCase):
 		user.add_to_session(True)
 		st.LoggedInUser.clear()
 
-		st.LoggedInUser._USERNAME = self.username
 		assert st.LoggedInUser._USER is None
 		assert st.LoggedInUser.user is user # property method
 		assert st.LoggedInUser._USER is user
 
 	def test_auto_set_user_from_email(self):
-		user = m.User(code=self.username, login='XXX', email=self.username+'@qvisten.no')
+		user = m.User(code='SkrotNisse', login='XXX',
+					  email='skrotnisse@qvisten.no')
 		user.add_to_session(True)
 		st.LoggedInUser.clear()
 		assert st.LoggedInUser._USER is None
+		st.LoggedInUser._USERNAME = 'skrotnisse'
 		assert st.LoggedInUser.user is user
 
 	def test_set_user(self):
 		from qshot import startup as st
 		user = m.User(code='bobby.bang', login='foo', email='bobby@bang.se')
 		user.add_to_session(True)
+		st.LoggedInUser._USERNAME = 'foo'
 		st.LoggedInUser.set_user(user)
 		assert st.LoggedInUser._USER is user
 		assert st.LoggedInUser.user is user

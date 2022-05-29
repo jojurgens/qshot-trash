@@ -318,7 +318,7 @@ def set_sys_path():
 			syspath2.append(r'S:\pipeline\qscripts\qpath\qpath-dev')
 			syspath2.append(r'S:\pipeline\qscripts\qdebug\qdebug-dev')
 
-	if not any(['/studio/studio' in p.replace('\\', '/') for p in sys.path]):
+	if not any(['/studio/studio' in p.replace('\\', '/') for p in sys.path if p]):
 		if HOSTNAME!='stasjon109':
 			print('Add studio-master to sys.path')
 		syspath2.append(r'S:\pipeline\qscripts\studio\studio-master')
@@ -488,13 +488,13 @@ def setup_logging(level=0,
 	#loggers.QSHOT_LOGGER.critical('CLEAR_LOG')
 	return level
 
-def setup_test_environment(default_username):
+def setup_test_environment(default_username='unittest-user'):
 	from qshot.sql.database import DatabaseConfig
 	os.environ['QSHOT_SQLITE'] = 'True'
 	os.environ['RUNNING_UNITTEST'] = 'True'
 	DatabaseConfig().init(sqlite=True)
 	import qshot.startup
-	user = qshot.startup.create_default_user(name='unittest-user')
+	user = qshot.startup.create_default_user(name=default_username)
 
 	import qshot.sql.events as e
 	e.NO_EVENTS2 = True

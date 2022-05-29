@@ -642,14 +642,6 @@ class SeqListWidget(QtGui.QListWidget):
 		os.system(command)
 		self.reload()
 
-	##@property
-	##def step(self):
-	##	return self.entListStep
-    ##
-	##@property
-	##def order_by(self):
-	##	return self.entListOrderBy
-
 
 
 if __name__ == '__main__':

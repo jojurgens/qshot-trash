@@ -160,7 +160,6 @@ def execute_rvio_job(source, dest, audio, start, end, fps, codec='dnxhd', width=
 
 		print('Exported %s in %i seconds' % (dest.name, (time.time()-tm)))
 	except Exception as err:
-		print('FITTE')
 		print(repr(err))
 		return False
 	return True
@@ -206,8 +205,7 @@ def submit_qshot_job(jobname, batchname, source, dest, rvio_job, audio, version_
 	plugindata = {
 		'ScriptFile': r'S:\pipeline\qscripts\qshot\qshot-3.7.0\qshot\apps\export_versions_to_mov\cmd_update_qshot2.py',
 		'Arguments': qshot_args,
-		'Version': 2.7,
-		'custom.NisseDildo': 666,
+		'Version': 2.7
 	}
 	if jobdata_override:
 		jobdata.update(jobdata_override)

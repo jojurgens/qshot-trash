@@ -1466,14 +1466,15 @@ class _FileOperations(object):
 		if prnt and not verbosity:
 			print('Path.copy(): prnt argument is deprecated') # breakpoint 2015-09-02
 			verbosity = 1
-		if verbosity:
-			print(self, '>\n', destination, '\n')
 
 		if not destination:
 			raise ValueError("'Must pass 'destination'")
 
 		if not isinstance(destination, self.__class__):
 			destination = self.__class__(destination, self._backslash) # probably don't need this
+
+		if verbosity:
+			print('COPY %s\n  to %s' % (self, destination))
 
 		if os.path.isdir(destination):
 			raise OSError('A folder with the name %s already exist' % destination)
@@ -1507,9 +1508,9 @@ class _FileOperations(object):
 				if compare_age=='destination same':
 					# source and dest are identical; nothing more to do.
 					if verbosity==2:
-						print('    destination exists / is same age; abort')
-					#if errors=='strict'
-					# 2014-07-22 return destination even if it exists
+						print('    destination exists and is same age; abort')
+					# Return destination even if it exists, since the end result is tye
+					# sam as if we'd copied it
 					return destination
 
 				if not overwrite and not overwrite_older:
@@ -1525,9 +1526,8 @@ class _FileOperations(object):
 				else:
 					#return self._copy_handleErrors('exists')
 					raise OSError('Target exists')
-		#del(compare_age, rename_existing)
 
-		if not os.path.exists(os.path.dirname(destination)):#os.path.exists(os.path.dirname(destination)):if verbosity==2:
+		if not os.path.exists(os.path.dirname(destination)):
 			if verbosity==2:
 				print('    create parent folder')
 			self.mkdir(destination.parent)
@@ -1579,12 +1579,10 @@ class _FileOperations(object):
 			## okay, we managed to rename it back. Now raise the original exception
 			raise(rename_error)
 
-		delete_old_result = None
 		if target_delete_old:
 			# The original file in the target location was renamed before the copy; now delete it
 			try:
 				dest_renamed.remove()
-				delete_old_result = True
 			except Exception as err:
 				# Deleting the original file. This is annoying but not critical
 				print('\n'.join(('Copy succeeded. A file already existed in the target location. '
@@ -1593,8 +1591,8 @@ class _FileOperations(object):
 			           "Please remove this file manually")))
 
 		if isinstance(copy_result, Exception):
-			#prinxt ('\nFailed to copy\n%s\nto\n%s\n'  % (self, destination)+\
-			#      copy_result.__class__.__name__ + ': ' + str(copy_result) )
+			##print('\nFailed to copy\n%s\nto\n%s\n'  % (self, destination)+\
+			##      copy_result.__class__.__name__ + ': ' + str(copy_result) )
 			raise copy_result
 
 		return destination
@@ -1642,9 +1640,9 @@ class _FileOperations(object):
 		if self.older(destination):
 			return 'destination newer'
 		elif self.newer(destination):
-	##		prinxt '\nDestination file is older\n\t%s\n\t%s\n\t%s\n\t%s'\
-	##			   % (self.slash(), self.date().modified,
-	##				  destination.slash(), destination.date().modified)
+			##print('\nDestination file is older\n\t%s\n\t%s\n\t%s\n\t%s'\
+			##	   % (self.slash(), self.date().modified,
+			##		  destination.slash(), destination.date().modified))
 			return 'destination older'
 		else:
 			if os.path.getsize(self) == os.path.getsize(destination):
@@ -1652,15 +1650,6 @@ class _FileOperations(object):
 			else:
 				raise NotImplementedError
 		return False
-
-##	def _copy_remove_existing_target_file(self, destination):
-##		# TODO: error handling
-##		# TODO: Maybe temp rename until copy succeeds
-##		try:
-##			os.remove(destination)
-##		except OSError, err:
-##			prinxt err.message
-##			prinxt 'Failed to remove existing file. Try again some other time.' % destination
 
 ########################################################################
 class _Stat(object):

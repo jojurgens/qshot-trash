@@ -12,7 +12,7 @@ import _setup_testdata
 USER = _setup_testdata.create_current_user()
 
 
-class test_Api_Config(unittest.TestCase):
+class test_Api_Config(object):#unittest.TestCase):
 
 	def test_basic_config(self):
 		cnf = Config2('hey', 123)

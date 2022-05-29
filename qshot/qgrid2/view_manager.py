@@ -343,8 +343,10 @@ class ViewManager(object):
 		<h3>Controller:</h3>
 			<br>grouping: {ctrl_grouping}
 		<h4>GridConfig:</h4>
-			<br>grid config: {gridconfig}'''
+			<br>grid config: {gridconfig}
+		'''
 					.format(ctrl_grouping = self.controller.gridGrouping(),
 							gridconfig = '\n'.join(gridConfigs)))
-		self.gridView.setToolTip('\n'.join(tips))
-		self.boxView.setToolTip('\n'.join(tips))
+		tip = '\n'.join(tips) + '<font color=blue>ViewManager._setDebugToolTip()'
+		self.gridView.setToolTip(tip)
+		self.boxView.setToolTip(tip)

@@ -101,6 +101,9 @@ class _PixmapThread(QtCore.QThread):
 					##:	do_timing_stuff('tt_PixmapThread', TNEW['tm'])
 					time.sleep(0.005)
 			else:
+				if time is None:
+					# This tends to happen when shutting down Qshot, no idea why
+					break
 				try:
 					time.sleep(0.1)
 				except AttributeError as err:

@@ -1,6 +1,5 @@
 from __future__ import print_function, absolute_import
 import os, sys
-import socket
 
 import _qshot_bootstrap
 import qshot
@@ -13,11 +12,13 @@ _DATABASE_URL = SIMPLE_ARGS.get('database')
 _TEST_DB = SIMPLE_ARGS.get('testdb')
 
 try:
-	sys.path.insert(0, r"\\qfile02\pipeline\pipeline\qscripts\studio")
+	sys.path.insert(0, r"\\storage\pipeline\pipeline\qscripts\studio")
 	from database_settings import DATABASE_SETTINGS
 	sys.path.pop(0)
 except Exception as err:
 	print(repr(err))
+	if sys.path[0] == r"\\storage\pipeline\pipeline\qscripts\studio":
+		sys.path.pop(0)
 	# Fallback to hard coded defaults
 	DATABASE_SETTINGS = {
 		'hostname': '10.1.0.42',

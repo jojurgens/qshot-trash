@@ -224,7 +224,7 @@ class _ViewContextMenuOld(qshot.qt.widgets.MenuWithTips):
 		                          'after_save_NEW_callback': after_save_NEW_callback,
 		                          'value': value})
 
-	def add_items_first(self):
+	def add_items_first(self, showColumnName=True):
 		if not self.first:
 			return
 		conf = self.first.kolumnConfig
@@ -256,7 +256,7 @@ class _ViewContextMenuOld(qshot.qt.widgets.MenuWithTips):
 				                icon=qicons.actions.pencil_outline)
 		else:
 			# Add menuItem with column title
-			if conf.code!='thumbnail':
+			if conf.code!='thumbnail' and showColumnName:
 				self.makeAction(conf.nicename, enabled=False)
 		self.addSeparator()
 
@@ -949,7 +949,7 @@ class CopyMenu(QtGui.QMenu):
 	def copyPythonDict(self):
 		def clean_dict(row):
 			row = row.copy()
-			for k in ('_HASH', '_properties', '_property_schema',
+			for k in ('_HASH', '_custom_columns',
 			          '_rowCachedAttributes18', '_rowColumnConfig18', '_rowSourceData18',
 			          '_ICON_PIXMAP', '_ICON_STATUS', '_note_count', '_thumbnail',
 			          '_html_summary_data', '_html_summary_dates', '_html_summary_frames',

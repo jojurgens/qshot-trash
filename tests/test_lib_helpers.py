@@ -53,6 +53,7 @@ class test_Naming(unittest.TestCase):
 		assert re.match(nam.REGEX_SHOTNAME, 'q001.0_s001.0-') is None
 		assert re.match(nam.REGEX_SHOTNAME, 'q001.0_s001.0?') is None
 		assert re.match(nam.REGEX_SHOTNAME, 'q001.0_s001.0_') is not None
+		assert re.match(nam.REGEX_SHOTNAME, 'q001.0_s001.0b') is not None
 
 	def test_shotnum(self):
 		assert nam.shotnum('q001_s001.0') == 1

@@ -129,7 +129,8 @@ def debug_query_arguments_stupidity(kwargs, secret_argument, query_name,
 	if secret_argument not in ('this comes from find.do_query',
 							   'fm_hours',
 							   'findVersions_filterShotTasks'):
-		raise QueryRefactorError('QuerySet')
+		#raise QueryRefactorError('QuerySet')
+		pass
 
 	# query_name is used for debug and refactor, to identify all usage of this class
 	if not any([query_name.startswith(x) for x in ('q::GridLoader._loadProgressively',

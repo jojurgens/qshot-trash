@@ -638,7 +638,7 @@ class _DragDropMixin(QtCore.QObject):
 class _ResizeImage_mixin(object):
 
 	def onColumnResized(self, colnum, width, *x):
-		# dict((x,v) for x,v in self.getColumnWidths().items() if v not in (0, 50))
+		# {x: v for x, v in self.getColumnWidths().items() if v not in (0, 50)}
 		if LOGLEVELS['TreeView.onColumnResized']:
 			self._log.nag2('onColumnResized')
 

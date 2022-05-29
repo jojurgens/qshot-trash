@@ -423,7 +423,7 @@ class Importer(object):
 		length = shot.cut_duration # store length BEFORE any cut changes are applied
 		#changed['length'] =  [shot.cut_duration]
 		self._log.debug('Apply cut data: %s' % ', '.join(
-            ['%s=%s' % (k, change_values[k]) for k in sorted(change_values.keys()))]))
+            ['%s=%s' % (k, change_values[k]) for k in sorted(change_values.keys())]))
 
 		for key, new_value in change_values.items():
 			self.visitors.set_attr(self.app, shot, key, new_value,

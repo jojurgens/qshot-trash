@@ -71,17 +71,28 @@ def reconnect_fm():
 
 
 def execute_fm_query(querystr, commit=False, use_default_connection=True,
-					 use_test_db=False, quiet=False):
+					 use_test_db=False, quiet=False, admin_user=False):
 	tm = time.time()
+
 	if use_test_db:
 		tm = time.time()
-		connection = pymysql.connect(cursorclass=MySQLdb.cursors.DictCursor,
+		connection = pymysql.connect(cursorclass=pymysql.cursors.DictCursor,
 									 charset="utf8",
 									 *Credentials.fm_test(True))
 
 		cursor = connection.cursor()
 		close = True
 		_log2('FM: Connected to test db in {:.2f} seconds'.format(time.time()-tm))
+
+	elif admin_user:
+		from .credentials import very_secret_login
+		connection = pymysql.connect(cursorclass=pymysql.cursors.DictCursor,
+									 charset="utf8",
+									 *very_secret_login)
+
+		cursor = connection.cursor()
+		close = True
+
 	elif use_default_connection:
 		if not CURSOR:
 			connect_fm()

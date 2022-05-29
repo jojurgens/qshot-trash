@@ -104,6 +104,9 @@ class ProjectMenu(QtGui.QMenu):
 	def project(self):
 		return self._projectX
 
+	def clearProject(self, blockSignals=True):
+		self._projectX = None
+
 	def findProject(self, project): # 3.0 only
 		try:
 			import qshot.api.cache as api_cache # lazy import
@@ -251,7 +254,11 @@ class ProjectMenuButton2(qtw.PushButton):
 
 	def clearProject(self, blockSignals=False):
 		LOG.debug('')
-		self.setProject(None)
+		self.menu.clearProject()
+		self.setText(self._defaultText)
+		self.setIcon(QtGui.QIcon())
+		if not blockSignals:
+			self.changed.emit({})
 
 	def project(self):
 		project = self.menu.project()

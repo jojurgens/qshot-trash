@@ -15,25 +15,37 @@ ns = api.namespace('entities', description='Main api operations on entities')
 
 @ns.route('/')
 class EntityCollection(Resource):
-    """Skrelle rompen"""
-
-    @api.expect(parsers.pagination_arguments)
-    #@api.marshal_with(entity)
+    @api.expect(parsers.entities_arguments)
     def get(self):
-        """
-        Gimme entities.
-        """
-        args = parsers.pagination_arguments.parse_args(request)
-        logging.info('qshot find {entity_type}/{project_id}'.format(**args))
+        args = parsers.entities_arguments.parse_args(request)
+        #logging.info('qshot find {type}/{project_id}'.format(**args))
+        filters = []
+        if args['project']:
+            if all([x.isdigit() for x in args['project']]):
+                if args['type']=='Project':
+                    filters.append(['id', 'is', args['project']])
+                else:
+                    filters.append(['project_id', 'is', args['project']])
+            else:
+                if args['type']=='Project':
+                    filters.append(['code', 'is', args['project']])
+                else:
+                    filters.append(['projectname', 'is', args['project']])
 
-        entities = qshot.api._fnd(args['entity_type'],
-                                  project_id = args['project_id'],
+        if args['entity']:
+            if all([x.isdigit() for x in args['entity']]):
+                filters.append(['id', 'is', args['entity']])
+            else:
+                filters.append(['code', 'is', args['entity']])
+
+
+        entities = qshot.api._fnd(args['type'], filters,
                                   map_entity = True)
         result = [x.extract() for x in entities]
 
         for x in result:
             x['project'] = x['project']['_HASH']
-            for k in ('projectname', 'retired','project_id','animatable',):
+            for k in ('projectname', 'retired','project_id', 'animatable',):
                 x.pop(k, None)
             for k, v in x.items():
                 if k.startswith('_'):
@@ -88,13 +100,13 @@ class EntityCollection(Resource):
 ####@ns.route('/archive/<int:year>/<int:month>/<int:day>/')
 ####class PostsArchiveCollection(Resource):
 ####
-####    @api.expect(pagination_arguments, validate=True)
+####    @api.expect(entities_arguments, validate=True)
 ####    @api.marshal_with(page_of_blog_posts)
 ####    def get(self, year, month=None, day=None):
 ####        """
 ####        Returns list of blog posts from a specified time period.
 ####        """
-####        args = pagination_arguments.parse_args(request)
+####        args = entities_arguments.parse_args(request)
 ####        page = args.get('page', 1)
 ####        per_page = args.get('per_page', 10)
 ####

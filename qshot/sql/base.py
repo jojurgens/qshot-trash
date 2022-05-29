@@ -223,10 +223,10 @@ class Base(object):
 
 	session = _Session(_get_session,None)
 
-	@classmethod
-	def scoped_session(cls):
-		import qshot.sql.session
-		session = qshot.sql.session(scoped=True)
+	#@classmethod
+	#def scoped_session(cls):
+	#	from . import session
+	#	session = qshot.sql.session(scoped=True)
 
 	@classmethod
 	def _auto_replace_session(cls):

@@ -17,18 +17,18 @@ REFACTOR = {
      'fix_un_nested_filters': True
 }
 
-##__prnt__ = True
-##if __prnt__:
-##	tm_TOTAL = time.time()
-##	def _print_time(x, tm):
-##		print(('{0:<5} ({1:<5}): {2}'.format(str(round(time.time()-tm,3)).rjust(5),
-##			                                round(time.time()-tm_TOTAL,3),
-##			                                x)))
-##		return time.time()
-##
-##	tm = time.time()
+__prnt__ = True
+if __prnt__:
+	tm_TOTAL = time.time()
+	def _print_time(x, tm):
+		print(('{0:<5} ({1:<5}): {2}'.format(str(round(time.time()-tm,3)).rjust(5),
+			                                round(time.time()-tm_TOTAL,3),
+			                                x)))
+		return time.time()
 
-##import MySQLdb
+	tm = time.time()
+
+import MySQLdb
 ##if __prnt__: tm = _print_time('MySQLdb', tm)
 
 import sqlalchemy
@@ -109,7 +109,6 @@ from . import retire
 from . import publish
 from . import sequence
 from . import shot
-from . import shotgroup
 from . import slate
 from . import take
 from . import task
@@ -117,7 +116,6 @@ from . import taskwork
 from . import update
 from . import user
 from . import version
-#cache.ColumnSchemaCache = properties.ColumnSchemaCache # temphack
 
 from .project import create_project
 from .asset import create_asset
@@ -133,13 +131,8 @@ from .task import _create_task
 from .note import _create_note
 
 
-##if __prnt__: _print_time('REST OF THE SHIT', tm)
+##if __prnt__: _print_time('Rest of the stuff', tm)
 ##if __prnt__: print(('Imported api in %s seconds' % round(time.time()-tm_TOTAL, 3)))
 
 os = sys = time = x = AND = OR = NOT = DELETES = api_cache = tm = __prnt__ = 0
 del(os, sys, time, x, AND, OR, NOT, DELETES, api_cache, tm, query_condition, __prnt__)
-
-## from qshot import api
-## import qshot.lib.helpers as h
-## globs = [x for x in dir(api) if not x.startswith('_')]
-## print h.wordwrap(' '.join(globs))

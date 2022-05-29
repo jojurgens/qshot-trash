@@ -26,7 +26,7 @@ class StepCollection(Resource):
         """
         args = parsers.step_arguments.parse_args(request)
 
-        items = config_tasks.get_steps(args['entity_type'], args['projectname'])
+        items = config_tasks.get_steps(args['type'], args['project'])
         data = [x.__dict__ for x in items]
         return data
 
@@ -42,14 +42,14 @@ class StatusCollection(Resource):
         """
         args = parsers.step_arguments.parse_args(request)
 
-        items = config_tasks.get_statuses(args['entity_type'], args['projectname'])
+        items = config_tasks.get_statuses(args['type'], args['project'])
         data = [x.__dict__ for x in items
                 if 'default_shot_status_' not in x.code]
         return data
 
 
 @ns_config.route('/schema')
-class StatusCollection(Resource):
+class SchemaCollection(Resource):
 
     @api.expect(parsers.schema_arguments)
     def get(self):
@@ -58,5 +58,5 @@ class StatusCollection(Resource):
         """
         args = parsers.schema_arguments.parse_args(request)
         from qshot.sql.schema import SCHEMA
-        data = SCHEMA[args['entity_type']]
+        data = SCHEMA[args['type']]
         return data

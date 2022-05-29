@@ -595,8 +595,8 @@ class _ListFilterWidget(QtGui.QListWidget):
 		self.loadListFilterWidget(values)
 
 	def selectedShitBang(self):
-		#if 'render' not in str(self.parent()):
-		#	qshot.RAISE_HELL('Well, hello there')
+		if 'render' not in str(self.parent()):
+			qshot.RAISE_HELL('Well, hello there')
 		self._log.nag('')
 		return [x.DADADATA for x in self.selectedItems()]
 
@@ -686,7 +686,7 @@ class TaskFilterBox(Box2):
 		return self.content.hasFilters()
 
 	def setValues(self, step, user, status):
-		#qshot.RAISE_HELL('Well, hello there')
+		qshot.RAISE_HELL('Well, hello there')
 		self.content.setValues(step, user, status)
 
 	def clearSelection(self, blockSignals=False):
