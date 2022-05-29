@@ -213,7 +213,11 @@ def _getDefaultLevel():
 		logLevel = os.getenv('LOGLEVEL')
 		if all([x.isdigit() for x in str(logLevel)]):
 			logLevel = int(logLevel)
-		elif logLevel in logging._levelNames:
+		elif sys.version_info.major==3 \
+			 and logLevel in list(logging._nameToLevel.keys()):
+			logLevel = logging._nameToLevel[logLevel]
+		elif sys.version_info.major==2 \
+			 and logLevel in logging._levelNames:
 			logLevel = logging._levelNames[logLevel]
 	else:
 		logLevel = WARN

@@ -1,7 +1,9 @@
 from __future__ import print_function, absolute_import
+import six
 
 __all__ = ['catch_errors', 'swallow', 'RAISE_HELL', 'deprecation_warning',
            'report_exception', 'report_message', 'compatibility', 'extract_thumbnail']
+
 import os, sys
 import warnings
 import traceback
@@ -93,7 +95,7 @@ class Environment(object):
 class Environment2(object):
 	"""The first version of the Environment class is used by the QCache submitter.
 	Here we have a slightly simpler version"""
-	_original_env = os.environ.data.copy()
+	_original_env = (os.environ._data if sys.version_info.major==3 else os.environ.data).copy() # stupid py2/3 incompatibility
 	_original_syspath = sys.path[:]
 
 	def __init__(self, action, projectname, **kwargs):

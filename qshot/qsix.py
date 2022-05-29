@@ -31,6 +31,10 @@ if PY3:
 	long = int
 	unicode = str
 	basestring = str
+else:
+	long = long
+	unicode = unicode
+	basestring = basestring
 
 def MAP(typ, values):
 	return list(map(typ, values))

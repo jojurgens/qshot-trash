@@ -204,7 +204,7 @@ class DictMixin_python_orig(object):
 		try:
 			k, v = self.iteritems().next()
 		except StopIteration:
-			raise KeyError, 'container is empty'
+			raise KeyError('container is empty')
 		del self[k]
 		return (k, v)
 

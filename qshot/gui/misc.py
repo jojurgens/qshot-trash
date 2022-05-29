@@ -1,4 +1,5 @@
 from __future__ import print_function
+
 import os, time, sys
 from functools import partial
 import weakref
@@ -741,7 +742,7 @@ class PageHistory(object):
 
 
 def runTest(what, window):
-	from . import _qt_tests
+	from qshot.gui import _qt_tests
 	reload(_qt_tests)
 	if what=='main':
 		_qt_tests.cycleAllPages(window)

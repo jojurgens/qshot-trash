@@ -436,7 +436,7 @@ class Application(object):
 
 	def raise_exception(self, err):
 		"""Re-raise an exception with the original message and traceback."""
-		six.reraise(*_sys.exc_info())
+		six.reraise(*sys.exc_info())
 
 	def __data(self): pass
 	# Not quite sure if these belong here, or should be on QshotApp class
@@ -491,7 +491,7 @@ class Application(object):
 				session.EVENTLOG_SESSION.close()
 		except Exception as err:
 			if 'Lost connection to MySQL server during query' not in str(err):
-				six.reraise(*_sys.exc_info())
+				six.reraise(*sys.exc_info())
 
 		#from qshot.qt import QtGui, QtCore
 ##		def remove_qt_refs(data):
