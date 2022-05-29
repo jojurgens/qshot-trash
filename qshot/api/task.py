@@ -11,13 +11,13 @@ import warnings
 import qshot
 from qshot import NULL, C
 import qshot.sql.model as m
-from .update import _set_record_value
 Task = m.Task
 
 from . import _base as base
 from . import _base
 from . import query as api_query
 from . import entitylist as api_entitylist
+from .update import _set_record_value
 
 
 from qshot import loggers

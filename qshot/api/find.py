@@ -1,3 +1,5 @@
+from __future__ import print_function, absolute_import
+
 __all__ = ['find', 'find_one', 'repr_']
 
 import time
@@ -13,17 +15,19 @@ from qshot import constants as c
 import qshot.config as _CONFIG
 import qshot.config.tasks as _config_tasks
 import qshot.sql.model as m
-import db
-from _all import REFACTOR
-import query as _api_query
-import cache as api_cache
-from _base import Keywords
+
+from ._all import REFACTOR
+from . import db
+from . import query as _api_query
+from . import cache as api_cache
+from ._base import Keywords
 
 from qshot import loggers
 _log = loggers.getLogger(__name__)
 
 NULL = _qshot.NULL
 _DEFAULT_EXPIRE = True
+
 
 class MapEntityError(qshot.exc.QshotError):
 	"""Debugging stupidity"""
@@ -213,13 +217,13 @@ def _fnd(entity_type,
 	if entity_type == 'Task' and ARGS.get(c.t_dates):
 		# TASK SPECIFIC, though not really - refactor to work w other date columns
 		# This shouldnt happen here
-		import query_condition
+		from . import query_condition
 		date_query = query_condition.DateQuery(queryset.query, ARGS[c.t_dates])
 		date_query.print_query()
 		queryset.query = date_query.query
 
 	# Return EntityList
-	import entitylist as entitylist # avoid circular import
+	from . import entitylist # avoid circular import
 	queryresult_class = entitylist._get_class(entity_type)
 	result = queryresult_class(queryset, initial_args, columns,
 	                           load_id, extract_thumbnails,
@@ -358,7 +362,7 @@ def _sanitize_find_arguments(args):
 			args.pop(k)
 
 	if args['fancyfilters']:
-		import query_condition
+		from . import query_condition
 		# Todo: Merge this with query_condition._check_comparision_argument
 
 		# f18: fix_un_nested_filters
@@ -392,7 +396,7 @@ def _inject_project_condition_or_filterfucker(project, conditions, fancyfilters)
 		# Dirty gui hack, just pretend that everything is okay
 		return conditions, fancyfilters, project
 
-	from entitylist import Entity
+	from .entitylist import Entity
 	if not isinstance(project, Entity):
 		projectcache = api_cache.ProjectCache()
 		project = projectcache.get(project)

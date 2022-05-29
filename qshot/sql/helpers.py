@@ -22,7 +22,7 @@ def _sq_exe(query_str,
             caller='',
             inject = None,
 			commit = True,
-            precommit = qshot.constants.precommit_false):
+            precommit = False):
 	from qshot.lib.debug import typecheck
 	if not scoped_session:
 		replace_sessions(caller='_sq_exe')

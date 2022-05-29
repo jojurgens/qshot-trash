@@ -1,4 +1,4 @@
-from __future__ import print_function
+from __future__ import print_function, absolute_import
 __all__ = ['ConnectionWrapper',  'connect', 'execute', 'execute_query']
 
 import os, time
@@ -10,7 +10,7 @@ if os.getenv('QSHOT_SQLITE') not in ('1', 'True'):
 
 import qshot
 _dbconfig = qshot.database_config
-from update import *
+from .update import *
 
 import qshot._timing as _timing
 from qshot import loggers

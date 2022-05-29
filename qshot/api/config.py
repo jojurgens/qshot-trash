@@ -1,12 +1,12 @@
-from __future__ import print_function
+from __future__ import print_function, absolute_import
 __all__ = ['Config2']
 
 import os, time
 import qshot
-import db
-import _base as api_base
 import qshot.sql.model as m
 import qshot.config as CONFIG
+from . import _base as api_base
+from . import db
 
 
 class Config(object):

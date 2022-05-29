@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-from __future__ import print_function
+from __future__ import print_function, absolute_import
 __all__ = ['batch_update', 'batch_update2', 'set_column_value']
 
 import os, time

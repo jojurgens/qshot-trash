@@ -1,4 +1,4 @@
-from __future__ import print_function
+from __future__ import print_function, absolute_import
 __all__ = ['Config2', 'Configs']
 
 import os, time
@@ -6,7 +6,6 @@ import qshot
 import db
 import qshot.sql.model as m
 import qshot.config as CONFIG
-import _base as api_base
 
 # General and project specific conigs are implemented in a number of ways.
 # This is an attempt at refactoring configs that are stored in the database

@@ -1,4 +1,4 @@
-from __future__ import print_function
+from __future__ import print_function, absolute_import
 __all__ = ['Email', 'NoteMail', 'ReplyMail', 'send_reply_mail', 'send_note_mail']
 
 import pprint
@@ -7,9 +7,9 @@ import time
 import sys
 import qshot
 from qshot import Path
-import mail_templates as tmpl
 from qshot.config.tasks import get_all_statuses
-from qshot.api._base import resolve
+from . import mail_templates as tmpl
+from ._base import resolve
 
 
 SMTP_SERVER = '10.1.0.1'

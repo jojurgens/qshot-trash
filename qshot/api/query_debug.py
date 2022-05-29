@@ -1,9 +1,9 @@
-from __future__ import print_function
+from __future__ import print_function, absolute_import
 import os
 import pprint
 import qshot
 from qshot.config.debug2 import PRINT_CALLS
-from _base import QueryRefactorError
+from ._base import QueryRefactorError
 
 PRINT = False
 

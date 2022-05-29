@@ -1,4 +1,4 @@
-from __future__ import print_function
+from __future__ import print_function, absolute_import
 
 __all__ = ['Entity','EntityList']
 
@@ -13,17 +13,17 @@ from qshot.sql.config import TABLES_JOIN as _TABLES_JOIN
 import qshot.sql.model as m
 import qshot.sql.helpers as _sqh
 from qshot.sql.schema import SCHEMA as _SCHEMA
-
-import db as _db
-from qshot import sdict as _sdict
-from find import _fnd
-from find import find_one as _find_one
 import qshot.config.tasks as config_tasks
-from query import QuerySet
+
+from qshot import sdict as _sdict
+from .find import _fnd
+from .find import find_one as _find_one
+from .query import QuerySet
+from . import db as _db
 try:
-	import cache as _api_cache
+	from . import cache as _api_cache
 except:
-	import entities.cache as _api_cache
+	from . import cache as _api_cache
 
 _DEFAULT_EXPIRE = False
 _AUTO_EXECUTE = True
@@ -111,7 +111,7 @@ class _basebase(object):
 				# Merge sequence and shots, so that each shot has a sequence entry,
 				# and each sequence has shots entry
 				# >>> merge_parents_children(one_list, one_key, many_list, many_key, match_on)
-				import _base
+				from . import _base
 
 				merge = {'parents':        self,
 			             'children':       other_side,
@@ -942,7 +942,7 @@ class EntityList(_List_BaseClass, _basebase):
 			map_entity = self._config['map_entity']
 
 		if self._raw:
-			import cache as _api_cache
+			from . import cache as _api_cache
 			tm = time.time()
 			for row in self._raw:
 				# dbconfig - whether to inject projects

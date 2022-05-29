@@ -1,4 +1,5 @@
-from __future__ import print_function
+from __future__ import print_function, absolute_import
+
 __all__ = ['DateQuery', '_any_or_none', 'date', 'do_condition', 'is_m2o', 'like',
            '_one_to_many', '_cleanup_condition', 'shotdata_get_filters',
            'tag_hack', 'get_days_in_week']
@@ -15,8 +16,8 @@ import qshot.lib
 import qshot.sql.model as m
 from qshot.sql.model import NOT, OR, AND
 from qshot.sql.schema import SCHEMA
-from _base import Keywords as kw
-import query as api_query
+from ._base import Keywords as kw
+from . import query as api_query
 
 
 def do_custom_search(E, condition):

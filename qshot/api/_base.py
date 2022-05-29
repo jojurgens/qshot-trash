@@ -332,8 +332,8 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
 	"""
 	_typecheck(**locals())
 
-	import entitylist # avoid circular
-	import cache # avoid circular
+	from . import entitylist # avoid circular
+	from . import cache # avoid circular
 	table = m.TABLES[entity_type]
 	if patterns is None:
 		return []
@@ -647,7 +647,7 @@ def merge_parents_children(parents, attr_on_parent, children, attr_on_child, mat
 	#  'children': ['<ShotEntity 08_a-team_001 (big_buck_bunny/1757)>', '<ShotEntity...],
 	#  'match_on': 'sequence_id'}
 
-	import entitylist as ent
+	from . import entitylist as ent
 	if not isinstance(parents, (ent.EntityList, list, tuple, set))\
 	   or not isinstance(children, (ent.EntityList, list, tuple, set)):
 		raise TypeError('Expected list/EntityList')
