@@ -911,6 +911,14 @@ class Shot(_b.EntityBase, DeclarativeBase,
 
 class Shotgroup(_b.EntityBase, DeclarativeBase,
                 _b.ProjectLink_mixin):
+	"""
+	ShotGroups were used a lot on the Grini movies, for the 'same as'
+	functionality. They were superseded by slates on Kardemommeby. ShotGroups
+	are exclusive groups of shots, where each shot can only belong to a
+	single group - with some half assed gui support, automatic naming of
+	groups, and so on. They will probably be deprecated, or refactored into
+	something more generic, like `ExclusiveGroup`.
+	"""
 	__tablename__ =  cap('Shotgroup')
 	name = sq.Column(sq.String(256))
 	count = sq.Column(sq.Integer)

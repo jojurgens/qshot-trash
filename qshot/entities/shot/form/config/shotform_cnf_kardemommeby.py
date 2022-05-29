@@ -12,7 +12,6 @@ PROPS2      = get_props('kardemommeby', assets=ASSETS, newStyle=True)
 SETS        = get_sets('kardemommeby', assets=ASSETS)
 SETS2       = get_sets('kardemommeby', assets=ASSETS, newStyle=True)
 MATTEPAINT  = get_mattepaints('kardemommeby')
-SAME_AS     = get_same_as('kardemommeby')
 
 
 TEXTSEARCH_COLUMNS = [

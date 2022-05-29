@@ -1,12 +1,17 @@
-"""Exlusive collections of entities. Each entity can belong to ONE group"""
+"""
+ShotGroups were used a lot on the Grini movies, for the 'same as' fucntionality.
+They were superseded by slates on Kardemommeby.
+ShotGroups are exclusive groups of shots, where each shot can only belong to a single
+group - with som half assed gui support, automatic naming of groups, and so on.
+They will probably be deprecated, or refactored into something more generic,
+like `ExclusiveGroup`.
+"""
 import qshot
 import qshot.sql.model as m
-from qshot.sql.helpers import print_query
 import qshot.config.naming as qname
-from qshot.config.naming import shotnum
 
-import _base as base
-import db
+import qshot.api._base as base
+import qshot.api.db as db
 
 def create(first, *others):
 	'''Add all ``others`` shot to the same collections as ``first``.
@@ -17,7 +22,7 @@ def create(first, *others):
 
 	#group = first.shot_group
 	if first.shotgroup_id:
-		group = first.shot_group
+		group = first.shotgroup
 	else:
 		group = m.Shotgroup(code='%s/%s' % (first.projectname, first.code),
 		                    project = first.project,
@@ -43,12 +48,6 @@ def find_one(shot, project=None, join_shots=True, join_versions=False,
              precommit=qshot.constants.precommit):
 	from sqlalchemy.orm import joinedload
 	shot = base.resolve('Shot', shot, project=project, precommit=precommit)
-	#if not shot['shotgroup_id']:
-	#	return None
-	# multiple - implement later
-	#query = m.Shotgroup.query().join(m.Shotgroup.shots)\
-	#	    .filter(m.Shot.id.in_(shot_ids))
-
 	if project:
 		query = m.Shotgroup.query(precommit=False).filter(
 		    m.Shotgroup.project_id==project['id'])
@@ -66,7 +65,6 @@ def find_one(shot, project=None, join_shots=True, join_versions=False,
 
 def update_name(group, commit=True, projectname=''):
 	shotcodes = [s.code for s in group.shots]
-	#if not name:
 	if not shotcodes:
 		group.retired = True
 		return
@@ -88,32 +86,9 @@ def update_name(group, commit=True, projectname=''):
 				group.name = ' / '.join(entries)
 	else:
 		group.name = name
-	#for s in group.shots:
-	#	s.shotgroup_name = group.name
 	if commit:
 		group.commit()
 	return group
-
-
-##def maintenance():
-##	shotgroups = m.Shotgroup.find(m.Shot.projectname=='solan2_animatic35',
-##	                              joined_load=['shots'])
-##	for sg in shotgroups:
-##		for s in sg.shots:
-##			s.shotgroup_name =
-
-
-##def add_entity(group, shot, commit=True):
-##	group = base.resolve('Shotgroup', group)
-##	shot = base.resolve('Shot', shot)
-##	shot.shotgroup = group
-##
-##	if shot not in group.shots:
-##		group.shots.append(shot)
-##	update_name(group, commit=False)
-##	if commit:
-##		group.commit()
-##	return group
 
 def add_entity(group, shot, commit=True):
 	group = base.resolve('Shotgroup', group)

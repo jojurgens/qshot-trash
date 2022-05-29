@@ -7,8 +7,6 @@ from qshot.qt import Qt, QtGui, QtCore
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.icons2 as qicons
-import qshot.entities.shot.page.shot_actions as shot_actions
-import qshot.icons2 as qicons2
 import shotform_actions as ac
 
 from qshot import loggers
@@ -355,109 +353,6 @@ class CompletionTextEdit(QtGui.QTextEdit):
 		            + self.completer.popup().verticalScrollBar().sizeHint().width())
 		self.completer.complete(cr) ## popup it up!
 
-
-
-class ShotGroupHackParty(object): # ShotGroupController
-	"""
-	Hacky and much too deeply coupled manager of both the ShotGroup dialog and
-	callbacks to main Shot Details form.
-
-	``self.form`` is the Shot details panel
-
-	``self.lineEdit`` is the shot_group lineEdit that show the name of shotgroup
-	selected shot belongs to (if any)
-
-	The ShotGroup dialog is opened when user clicks form.gui.button_showShotGroup.
-	The form calls ``self.showDialog()``, which then calls ``qshot.gui.widgets.shotGroupEditor``.
-	"""
-	_log = loggers.getLogger(__name__+'.ComboBox')
-
-	def __init__(self, form):
-		self._log.nag('init')
-		self.form = form
-		self.gui = form.gui
-		self.lineEdit = form.gui.shot_group
-		self.button_loadShotGroup = self.gui.button_loadShotGroup
-		self.button_showShotGroup = self.gui.button_showShotGroup
-		self.dialog = None
-
-	def setText(self, shot):
-		"""Set the text in the shotgroup field. Fires an SQL query"""
-		# TODO 2015-09-08: Put this in a thread?
-		self._log.debug('%s - shotgroup_id: %s' % (shot['code'],shot['shotgroup_id']))
-		if shot['shotgroup_id']:
-			import qshot.api.shotgroup
-			name = qshot.api.shotgroup.get_name(shot['shotgroup_id'])
-			if name:
-				self.lineEdit.setText(name)
-		else:
-			self.lineEdit.setText('')
-
-	def loadGroupInGrid(self):
-		"""Loads members of current group in parent's shot grid"""
-		self._log.debug('')
-		form = self.form
-		if hasattr(form.gui.button_loadShotGroup, 'CLEAR_SEARCH_hackhackhack')\
-		   and form.gui.button_loadShotGroup.CLEAR_SEARCH_hackhackhack:
-
-			form.gui.button_loadShotGroup.setIcon(qicons2.arrow.thin_right_8.getQIcon())
-			form.gui.button_loadShotGroup.CLEAR_SEARCH_hackhackhack = False
-
-			sidebar = form.daddy.mainPage.sidebar
-			sidebar.customSearch.checkBox.setVisible(False)
-			sidebar.gui.customSearch.setText('')
-			sidebar.customSearch.checkBox.setChecked(False)
-			sidebar.accordion_widget.setEnabled(True)
-			qth.setValue(self.lineEdit, '', True)
-			sidebar._emit_filters_changed()
-
-		else:
-			form.gui.button_loadShotGroup.setIcon(qicons2.actions.clear_small.getQIcon())
-			form.gui.button_loadShotGroup.CLEAR_SEARCH_hackhackhack = True
-
-			#current_entity__shotgroup_id = form.DADDY.current_entity
-			#if current_entity__shotgroup_id:
-			current_entity__shotgroup_id = form.daddy.current_entity.get('shotgroup_id')
-
-			if current_entity__shotgroup_id:
-				sidebar = form.daddy.mainPage.sidebar
-				sidebar.customSearch.checkBox.setVisible(True)
-				sidebar.customSearch.lineEdit.setText('shotgroup_id:%s' % current_entity__shotgroup_id)
-				sidebar.customSearch.checkBox.setChecked(True)
-				sidebar.accordion_widget.setEnabled(False)
-				sidebar._emit_filters_changed()
-			else:
-				form.DADDY.DADDY.widget.signal_command.emit('popupMessage',
-				                                            {'message':  'Current shot does not belong to any ShotGroup',
-				                                             'timeout': 800,
-				                                             'underMouse':True})
-	def showDialog(self):
-		self._log.debug('')
-		form = self.form
-		if self.dialog:
-			if self.dialog.isVisible():
-				return
-
-		import qshot.gui.widgets.shotGroupEditor as editor
-
-		self.editor = editor.Controller(form.gui.scrollArea,
-										form.app18,
-		                                project = self.form.daddy.project,
-		                                daddy = form.daddy)
-		self.dialog = self.editor.showDialog()
-
-		self.dialog.signal_entity_added.connect(
-		    lambda: self._on_shot_added_to_collection())
-
-		self.dialog.signal_entity_removed.connect(
-		    lambda: self._on_shot_added_to_collection())
-
-	def _on_shot_added_to_collection(self):
-		"""Reload grid and force set *same* entity so that shotgroup shows in form
-		and details grid. This is clumsy - should just inject"""
-		self._log.debug('')
-		form = self.form
-		form.daddy.reloadPanels(reloadGrid=True)
 
 def AssetContextMenu(*args, **kwargs):
 	import qshot.gui.menus

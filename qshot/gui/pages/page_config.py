@@ -45,7 +45,6 @@ grid_acceptEntityDrop = {
 	# What kind of entity types can be dropped into various pages
 	'Slate': ['Shot', 'Sequence', 'Slate'],
 	'Shot': ['Asset'],
-	'ShotGroup': ['Shot'],
 	'Playlist': ['Shot', 'Version'],
 	'PlayItem': ['Shot', 'Version'],
 }

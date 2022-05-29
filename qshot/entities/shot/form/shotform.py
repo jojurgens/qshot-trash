@@ -536,7 +536,7 @@ class _FormBase(object):
 		self.gui.f_id.setText(str(ent['id']))
 		self._set_framelength_label(sourcedata)
 
-		if self.shotGroup:
+		if self.shotGroup: # Grini legacy
 			self.shotGroup.setText(sourcedata[0])
 		self.daddy.setting_initial_values = None
 		self.daddy.setCursor(Qt.ArrowCursor)
@@ -779,10 +779,16 @@ class Form(_FormBase):
 				QtGui.QScrollArea.wheelEvent(self.gui.left_scrollArea, event)
 				self.gui.left_scrollArea.wheelEvent = override_wheelEvent
 
-		if self.sm:# and hasattr(self, 'shot_group'):
-			self.shotGroup = details_widgets.ShotGroupHackParty(self)
+		if self.sm and self.daddy.config_page['projectname'] != qshot.KARDEMOMMEBY:
+			# Grini legacy
+			import qshot.projects.grini_movies.shotGroupEditor as deprecated
+			self.shotGroup = deprecated.ShotGroupHackParty(self)
 		else:
 			self.shotGroup = None
+			self.gui.shot_group.hide()
+			self.gui.shot_group_label.hide()
+			self.gui.shot_group_label.hide()
+			self.gui.button_showShotGroup.hide()
 
 		self.editMenus = {}
 		for k in ('all', 'paste', 'clear'):
@@ -852,7 +858,7 @@ class Form(_FormBase):
 		self._connect_help()
 		self._connect_editSignal_to_setDirty()
 
-		if self.shotGroup:
+		if self.shotGroup: # Grini legacy
 			self.gui.button_showShotGroup.clicked.connect(
 			    lambda: self.shotGroup.showDialog())
 

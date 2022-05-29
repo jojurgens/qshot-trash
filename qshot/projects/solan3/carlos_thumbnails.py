@@ -68,20 +68,6 @@ def _extract_shotdata(shotdata):
 	return sorted(SHOTS.values(), key=lambda x: x['code'])
 
 
-##def _get_shotgroups(SHOTS):
-##	from qshot.sql.model import Shotgroup
-##	shotgroups_data = Shotgroup.find(Shotgroup.projectname=='solan3',
-##                                     joinedload=['shots'])
-##	SHOTGROUPS = dict((sg.id, [s.id for s in sg.shots])
-##                      for sg in shotgroups_data)
-##	for s in SHOTS.values():
-##		if s['shotgroup_id'] \
-##		   and s['shotgroup_id'] in s.get('shotgroup_members',{}):
-##			s['shotgroup_members'] = SHOTGROUPS[s['shotgroup_id']]
-##		else:
-##			s['shotgroup_members'] = []
-
-
 class PixMapWithText(QtGui.QWidget):
 	def __init__(self, parent, shots, saveImages=False):
 		super(PixMapWithText, self).__init__(parent)
