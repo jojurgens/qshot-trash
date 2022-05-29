@@ -7,6 +7,7 @@ os.environ['RUNNING_UNITTEST'] = 'True'
 import unittest
 import _setup_testdata
 import qshot.api
+import qshot.sql
 import qshot.sql.model_sqlite as m
 import qshot.api as api
 import qshot.api.query_condition as query_condition
@@ -72,14 +73,16 @@ class test_Api_Query(unittest.TestCase):
 		q6 = api._fnd('Shot', fltr, project = prj.code)
 		q7 = api._fnd('Shot', [fltr, ['project_id','is',prj.id]], project = prj.code)
 
-		for q in (q1,q2,q3,q4):
-			assert ('WHERE `Shot`.retired = 0 '\
-			        'AND `Shot`.code = \'abc\' '
-			        'AND `Shot`.project_id = %i ORDER BY `Shot`.code') % prj.id \
-			       in q._queryset.format_query()
-		for q in (q6,q7):
-			assert 'AND `Shot`.code = \'abc\' AND `Shot`.project_id = %i' % prj.id \
-			       in q._queryset.format_query()
+		for q in (q1, q2, q3, q4, q6, q7):
+			querystr = ('WHERE `Shot`.retired = 0 '\
+						'AND `Shot`.code = \'abc\' '
+						'AND `Shot`.project_id = %i ORDER BY `Shot`.code') % prj.id
+			if qshot.sql.SQA_1_4:
+				querystr = ("WHERE `Shot`.retired = false AND `Shot`.code = 'abc' AND `Shot`.project_id = %i" % prj.id)
+			assert querystr in q._queryset.format_query()
+		#for q in (q6, q7):
+		#	assert 'AND `Shot`.code = \'abc\' AND `Shot`.project_id = %i' % prj.id \
+		#	       in q._queryset.format_query()
 
 import sqlalchemy.sql.elements
 class Test_ManyToOne(unittest.TestCase):

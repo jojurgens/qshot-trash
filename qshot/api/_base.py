@@ -11,6 +11,7 @@ import sqlalchemy
 from sqlalchemy.orm.base import instance_state
 
 from qshot import C
+import qshot.sql
 from qshot.core.exceptions import (FilterError, DatabaseError, UniqueNameError,
                                    QueryError, QueryRefactorError, FindOneError,
                                    NothingFoundError)
@@ -519,8 +520,14 @@ def _find_one(table, key, value, project_id=None,
 	        or 'qshot.entities.version.model' in str(table)), TypeError('table')
 	if table not in m.TABLES.values():
 		raise TypeError('table')
-	if key.__class__.__bases__[0] != sqlalchemy.orm.attributes.QueryableAttribute:
-		raise TypeError('key must be QueryableAttribute')
+
+	if qshot.sql.SQA_1_4:
+		if key.__class__.__bases__[0] != sqlalchemy.orm.attributes.Mapped:
+			# not sure about this
+			raise TypeError('key must be sqlalchemy.orm.attributes.Mapped')
+	else:
+		if key.__class__.__bases__[0] != sqlalchemy.orm.attributes.QueryableAttribute:
+			raise TypeError('key must be QueryableAttribute')
 	_typecheck(**locals())
 
 	if declarative:

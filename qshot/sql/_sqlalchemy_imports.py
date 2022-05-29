@@ -17,3 +17,4 @@ import sqlalchemy.sql as sql
 import sqlalchemy.sql.expression as expression
 from sqlalchemy.orm import validates, relationship, backref, deferred #, reconstructor#, synonym  backref,
 from sqlalchemy.ext.declarative import declarative_base, declared_attr
+SQA_1_4 = sqlalchemy.__version__.startswith('1.4')

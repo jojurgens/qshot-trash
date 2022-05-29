@@ -7,6 +7,7 @@ __all__ = ['execute', 'replace_sessions', 'format_query', 'print_query',
 
 import time, sys, os
 import qshot
+from . import SQA_1_4
 from . import config
 
 from qshot import loggers
@@ -481,6 +482,15 @@ def format_query(statement, bind=None, pretty=True):
 
 	http://sqlformat.org/
 	"""
+	# The old version of this function fails in SqlAlchemy 1.4, which is kind'a
+	# problematic (meaning, whole api is broken). Trying a new way
+	if SQA_1_4:
+		# tryng out this new way
+		# https://docs.sqlalchemy.org/en/14/faq/sqlexpressions.html#rendering-bound-parameters-inline
+		statement.statement
+		compiled = statement.statement.compile(compile_kwargs={"literal_binds": True})
+		return compiled.string.replace('"', '`')
+
 	import warnings
 	from sqlalchemy import exc as sa_exc
 	from sqlalchemy.orm import Query

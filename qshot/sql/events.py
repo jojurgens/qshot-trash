@@ -70,6 +70,7 @@ if EVENTLOG_LOGGING:
 else:
 	from qshot import loggers
 	log = loggers.FakeLogger()
+from . import SQA_1_4
 
 def get_user():
 	if _FUCKING_USERNAME_HACKSHIT:
@@ -556,8 +557,12 @@ def eventlog_entry(entity, attribute_name, event_type, old_value, new_value, met
 	return event
 
 # ------------------------------------------------------------------------------
+# #FixMe: This has been dead for a long time, and neds to be refactored for SqlAclhemy 1.4 anyway
 # http://stackoverflow.com/questions/2296502/updating-a-de-normalized-attribute-automatically-with-an-attributeextension
-from sqlalchemy.orm import AttributeExtension
+if SQA_1_4:
+	AttributeExtension = object
+else:
+	from sqlalchemy.orm import AttributeExtension
 
 class ChildrenAttributeExtension(AttributeExtension):
 	"""
@@ -873,7 +878,15 @@ def _install_event(target, event_name, fn):
 
 def _install_table_events(TABLES):
 	for cls in (TABLES.values()):
-		for k in cls.__table__._columns._data.keys():
+		columns = cls.__table__._columns
+		if hasattr(columns, '_data'):
+			# SqlAlchemy 1.3x
+			column_names = columns._data.keys()
+		else:
+			# SqlAlchemy 1.4x
+			column_names = [k for k, col in columns._collection]
+
+		for k in column_names:
 			if cls.__tablename__.startswith('Qa_'):# and not k.startswith('qs_'):
 				continue
 			col = getattr(cls, k.replace(' ', '_'))

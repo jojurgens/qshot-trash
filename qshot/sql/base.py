@@ -68,11 +68,7 @@ class Base(object):
 
 	def __init__(self, **kwargs):
 		self._log.nag('')
-		##try:
-		##	self._log.debug(unicode(kwargs)) # unicode!
-		##except:
-		##	self._log.debug('%s.__init__(?)' % self.__class__.__name__)
-		columns = self.__table__.columns._data
+		columns = self.columns()
 		self.DATA = self.__dict__
 
 		if 'code' in kwargs:
@@ -104,8 +100,8 @@ class Base(object):
 			self.created_by_str = qshot.LoggedInUser.name
 
 	def _set_joined_attr(self, key, value):
-		columns = self.__table__.columns._data
-		column = columns.get(key)
+		qshot.RAISE_HELL('okay this is used')
+		column = self.columns().get(key)
 		if isinstance(value, (list, tuple)):
 			if not value:
 				setattr(self, key, None)
@@ -126,8 +122,7 @@ class Base(object):
 		return getattr(self, key)
 
 	def __setitem__(self, key, value):
-		columns = self.__table__.columns._data
-		column = self.__table__.columns._data.get(key)
+		column = self.columns().get(key)
 		if column is not None and column.info.get('join'):
 			self._set_joined_attr(key, value)
 		else:
@@ -498,7 +493,9 @@ class Base(object):
 		   >>> column.columns
 		   [Column('code', String(length=256), table=<Asset>)]
 		'''
-		#for col in model._sa_class_manager.mapper.mapped_table.columns:
+		# Can probably find the same using private properties:
+		# self.__table__.columns._data / _collection
+		# _data.keys() / [k for k, col in columns._collection]
 		from sqlalchemy.orm import class_mapper
 
 		result = {}
@@ -677,7 +674,7 @@ class EntityBase(Base):
 
 		super(EntityBase, self).__init__(code=code, **kwargs)
 
-		columns = self.__table__.columns._data
+##		columns = self.__table__.columns._data
 
 ##		# Always set project first, since we *may* need it when validating code (ProjectFile, for example)
 ##		if project:
