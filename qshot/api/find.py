@@ -1,4 +1,5 @@
 from __future__ import print_function, absolute_import
+from qshot.qsix import basestring
 
 __all__ = ['find', 'find_one', 'repr_']
 
@@ -355,7 +356,7 @@ def _sanitize_find_arguments(args):
 		if k in args['kwargs']:
 			raise ArgumentError("Deprecated argument: '%s'" % k)
 
-	for k,v in args.items():
+	for k,v in args.copy().items():
 		if v == -1:
 			raise ArgumentError('-1')
 		if v==NULL:
@@ -430,7 +431,7 @@ def _make_binary_expressions_from_keyword_args(ARGS, TABLE, QUERY_ARGS, entity_t
 	# move/merge to api.query
 	# BUG f387: Match against empty list
 	_info = []
-	for k, value in ARGS.items():
+	for k, value in ARGS.copy().items():
 		if k not in TABLE.columns():
 			continue
 		if value == -1:

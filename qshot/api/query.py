@@ -1,4 +1,6 @@
 from __future__ import print_function, absolute_import
+from qshot.qsix import basestring
+
 __all__ = ['QuerySet','validate_fancyfilters']
 
 import os, time

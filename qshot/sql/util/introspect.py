@@ -500,7 +500,7 @@ if __name__ == '__main__':
 				rowdata['secondary'] = entry['relationship']['secondary']
 			row = [rowdata.get(k, '') for k in headers]
 			tbl.add_row(row)
-		print name.upper()
+		print(name.upper())
 		print(tbl)
 
 	if len(sys.argv)>1:

@@ -1,5 +1,7 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function, absolute_import
+from qshot.qsix import basestring
+
 __all__ = ['batch_update', 'batch_update2', 'set_column_value']
 
 import os, time

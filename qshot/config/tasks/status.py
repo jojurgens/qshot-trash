@@ -15,9 +15,16 @@ imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 import qshot
 import qshot.icons2 as _qicons
 import qshot._timing as _timing
-import step_status_config as stconf
-from step_status_config import STEP_STATUS_CONFIG, get_step_icon
-import step as cnf_step # circular import
+try:
+	import qshot.config.tasks.step_status_config as stconf
+	from qshot.config.tasks.step_status_config import STEP_STATUS_CONFIG, get_step_icon
+	import qshot.config.tasks.step as cnf_step # circular import
+except:
+	# goddamn py3 import problem - try the old way
+	import step_status_config as stconf
+	from step_status_config import STEP_STATUS_CONFIG, get_step_icon
+	import step as cnf_step # circular import
+
 
 _ = qshot.sdict
 STATUS_WAITING = ['wtg','rdy']

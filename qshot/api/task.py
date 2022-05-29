@@ -1,4 +1,5 @@
 from __future__ import absolute_import, print_function
+from qshot.qsix import basestring
 
 __all__ = ['create', 'update', 'find_or_create',
 		   'push_priority_to_tasks', 'linked_entity']

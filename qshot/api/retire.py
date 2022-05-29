@@ -1,5 +1,6 @@
 # todo 2015-09-04: Ensure no fuckups in the future if children can be linked to multiple things
 from __future__ import print_function, absolute_import
+from qshot.qsix import basestring
 
 from qshot import loggers
 import qshot

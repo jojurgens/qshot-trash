@@ -1,9 +1,8 @@
 from __future__ import print_function, absolute_import
-
+from qshot.qsix import basestring, UserList
 __all__ = ['Entity','EntityList']
 
 import time, sys
-from UserList import UserList
 import warnings
 
 import qshot as _qshot
@@ -741,7 +740,7 @@ class _List_BaseClass(object):
 			raise TypeError('Cannot add entities of type %s to an EntityList of type %s')
 		self.data.extend(other)
 
-from UserList import UserList
+from qshot.qsix import UserList
 class EntityList(_List_BaseClass, _basebase):
 	__entity_class__ = Entity
 	entity_type = None

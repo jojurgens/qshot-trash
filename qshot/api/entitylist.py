@@ -1,4 +1,6 @@
 from __future__ import print_function, absolute_import
+from qshot.qsix import basestring
+
 __all__ = ['ENTITY_TYPES', '_get_class',
 
            'AssetEntity', 'AssetList', 'ConfigEntity', 'ConfigList', 'GalleryEntity',

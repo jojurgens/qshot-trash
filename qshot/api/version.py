@@ -1,4 +1,5 @@
 from __future__ import print_function
+from qshot.qsix import basestring
 
 __all__ = ['create_version', 'duplicate_version']
 

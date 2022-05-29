@@ -1,4 +1,6 @@
 from __future__ import print_function
+from qshot.qsix import basestring
+
 __all__ = ['DEFAULT_PROJECT_COLUMNS', '_auto_session',
 
            'Keywords', 'check_unique_code', 'resolve_entities2', 'resolve_entities_by_id',

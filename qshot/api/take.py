@@ -1,4 +1,6 @@
 from __future__ import print_function, absolute_import
+from qshot.qsix import basestring
+
 __all__ = ['create_take', 'update_take']
 
 import socket, os
