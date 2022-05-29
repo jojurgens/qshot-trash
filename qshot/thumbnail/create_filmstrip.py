@@ -1,4 +1,6 @@
 from __future__ import print_function
+import six
+
 __all__ = ['CreateThumbnailFilmstrip', 'create_version_thumbnails',
            'filmstrip_montage', 'extract_movie_frames']
 
@@ -786,7 +788,7 @@ def create_version_thumbnails(versions,
 		except Exception as err:
 			qshot.report_exception()
 			if qshot.DEBUGMODE:
-				raise type(err), err, sys.exc_info()[2]
+				six.reraise(*sys.exc_info())
 	return filmstrips
 
 create = create_version_thumbnails

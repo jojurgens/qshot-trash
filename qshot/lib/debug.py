@@ -1,4 +1,5 @@
 from __future__ import print_function, division
+import six
 
 import os, sys
 import qshot
@@ -216,7 +217,7 @@ def show_stacktrace(parent, err,
 	                          showCancel = kwargs.get('showCancel', False),  **kwargs)
 	win.show()
 	if raise_exception:
-		raise type(err), err, sys.exc_info()[2]
+		six.reraise(*sys.exc_info())
 
 def list_callable(filename, public_only=True, print_names=False, all_string=False):
 	"""http://stackoverflow.com/questions/139180/listing-all-functions-in-a-python-module"""

@@ -1,4 +1,6 @@
 from __future__ import print_function, absolute_import
+import six
+
 __all__ = ['Reporter', 'report_exception', 'report_message', 'import_rollbar']
 
 import os, sys
@@ -113,7 +115,7 @@ class Reporter(object):
 										  payload_data, level)
 
 		if raise_exception:
-			raise exc_info[0], exc_info[1], exc_info[2]
+			six.reraise(*exc_info)
 
 		return result
 
@@ -224,5 +226,7 @@ def _no_rollbar_fallback(thing=None):
 	if isinstance(thing, basestring):
 		print('RollBar message: %s' % thing)
 	else:
-		exc_info = sys.exc_info()
-		raise exc_info[0], exc_info[1], exc_info[2]
+		#exc_info = sys.exc_info()
+		#raise exc_info[0], exc_info[1], exc_info[2]
+		import six
+		six.reraise(*sys.exc_info())

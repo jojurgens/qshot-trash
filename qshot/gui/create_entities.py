@@ -1,4 +1,6 @@
 from __future__ import print_function
+import six
+
 import os, sys, time
 import datetime as dt
 # ------------------------------------------------------------------------------
@@ -303,7 +305,7 @@ class CreateTask(CreateEntity):
 		except Exception as err:
 			self.showError(err.__class__.__name__, err.message)
 			self._restoreAfterSave()
-			raise type(err), err, sys.exc_info()[2]
+			six.reraise(*sys.exc_info())
 
 		self.gui.f_code.setPlainText('')
 		self.gui.f_note.setPlainText('')

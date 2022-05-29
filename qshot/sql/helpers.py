@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
 # from __future__ import print_function - disabled cause it gives us annoying syntax completion when trying to type `print_query`
+import six
 
 __all__ = ['execute', 'replace_sessions', 'format_query', 'print_query',
            'setup_one_to_many', 'setup_many_to_many', 'equals_or_in']
@@ -72,7 +73,7 @@ def _sq_exe(query_str,
 			except Exception as err:
 				_LOG.warn(err.message)
 				if scoped_session:
-					raise type(err), err, sys.exc_info()[2]
+					six.reraise(*sys.exc_info())
 				else:
 					session = replace_sessions('_sq_exe', exception=err)
 
@@ -85,7 +86,7 @@ def _sq_exe(query_str,
 ##			session = reconnect_session(#)
 ##			result = session.execute(query_str)
 ##		else:
-##			raise type(err), err, sys.exc_info()[2]
+##			six.reraise(*sys.exc_info())
 
 	query_start = query_str.lower().strip().split(' ')[0]
 

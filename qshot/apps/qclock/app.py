@@ -17,11 +17,11 @@ about code quality and the database schema to andreas.aanerud@microsoft.com
 # Retire TaskWork when retiring task
 
 from __future__ import print_function, absolute_import, division
+import six
 
 import os, sys, time
 import datetime as dt
 import imp
-import six
 
 if __name__ == '__main__':
 	# Python 3 absolute imports go to hell

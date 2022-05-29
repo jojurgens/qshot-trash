@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function
+import six
 
 import os, sys
 import qshot
@@ -88,8 +89,8 @@ def split_shot(parent, shot):
 					                           versions = versions)
 			except Exception as err:
 				QtGui.QMessageBox.critical(self, 'Error', str(err),
-							  QtGui.QMessageBox.Ok)
-				raise type(err), err, sys.exc_info()[2]
+										   QtGui.QMessageBox.Ok)
+				six.reraise(*sys.exc_info())
 
 			self.shotCreated.emit(shot)
 			self.close()
@@ -151,7 +152,7 @@ def create_subshots(parent, shot):
 			else:
 				QtGui.QMessageBox.critical(parent, 'Error', repr(err),
 				                           QtGui.QMessageBox.Ok)
-				raise type(err), err, sys.exc_info()[2]
+				six.reraise(*sys.exc_info())
 
 		QtGui.QMessageBox.information(parent, 'Done',
 		                              'Created %i subshots' % len(childnames),

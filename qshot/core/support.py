@@ -219,7 +219,7 @@ def catch_errors(func):
 			res = func(*args, **kw)
 		except Exception as e:
 			if _DIE_ON_ALL:
-				raise type(e), e, sys.exc_info()[2]
+				six.reraise(*sys.exc_info())
 			elif _PRINT_ERRORS:
 				qdebug.print_error('catch_errors')
 			# FixMe: RollBar reporting
@@ -234,7 +234,7 @@ def swallow(func):
 			res = func(*args, **kw)
 		except Exception as e:
 			if _DIE_DONT_SWALLOW:
-				raise type(e), e, sys.exc_info()[2]
+				six.reraise(*sys.exc_info())
 			elif _PRINT_ERRORS:
 				print(u'Swallowed error % ' % repr(err))
 			return

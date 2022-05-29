@@ -3,6 +3,8 @@
 # out the tools they call in various other places in the code
 
 from __future__ import print_function
+import six
+
 import os, sys
 import time
 from functools import partial
@@ -296,7 +298,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 						                  QtGui.QMessageBox.Ok)
 
 		if errors:
-			raise type(err), err, sys.exc_info()[2]
+			six.reraise(*sys.exc_info())
 
 	def check_conform(self):
 		take_actions.check_conform(self.parent(), self._menuSelectedEntities())

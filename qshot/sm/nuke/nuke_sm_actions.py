@@ -1,5 +1,7 @@
 from __future__ import print_function
+import six
 import sys
+
 import qshot
 import _qshot_bootstrap
 from qshot.qt import QtGui,QtCore,Qt
@@ -224,7 +226,7 @@ class NukeActions(QtCore.QObject):
 		except Exception as err:
 			QtGui.QMessageBox.critical(parentMenu, 'Error', repr(err),
 			                           QtGui.QMessageBox.Ok)
-			raise type(err), err, sys.exc_info()[2]
+			six.reraise(*sys.exc_info())
 
 		launch_nukefile(nukefile, nuke_version=args['nuke_version'],
 		                nukeX=args['nukeX'], assist=args['assist'])

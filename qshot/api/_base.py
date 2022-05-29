@@ -6,6 +6,7 @@ __all__ = ['DEFAULT_PROJECT_COLUMNS', '_auto_session',
            'resolve_entity', 'resolve_one', 'resolve_table', 'resolve_user', 'get_entity_type']
 
 import sys
+import six
 import sqlalchemy
 from sqlalchemy.orm.base import instance_state
 
@@ -592,7 +593,7 @@ def resolve_user(pattern, records=None, errors='strict'):
 			user_entity = user.resolve_username(pattern)
 		except Exception as err:
 			if errors=='strict':
-				raise type(err), err, sys.exc_info()[2]
+				six.reraise(*sys.exc_info())
 			else:
 				return None
 

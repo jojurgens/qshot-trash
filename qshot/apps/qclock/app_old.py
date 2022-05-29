@@ -1,8 +1,8 @@
 from __future__ import print_function, absolute_import, division
+import six
 
 import os, sys, time
 import datetime as dt
-import six
 
 import qshot
 import qshot.lib.helpers as h
@@ -49,7 +49,7 @@ class QClockOld(app_new.QClock):
 			if error_callback:
 				# This is usually a gui callback that will display a QMessageBox
 				error_callback('Create hours entry failed', err)
-			raise type(err), err, sys.exc_info()[2]
+			six.reraise(*sys.exc_info())
 
 		if success_callback:
 			success_callback(work=work, new=new)
