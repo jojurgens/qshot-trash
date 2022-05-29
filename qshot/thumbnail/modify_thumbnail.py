@@ -1,4 +1,4 @@
-from __future__ import print_function
+from __future__ import print_function, absolute_import
 __all__ = ['clear_thumbnails', 'refresh_thumbnails2']
 import time, os
 import subprocess
@@ -10,9 +10,9 @@ from qshot.thumbnail import extract_thumbnail
 import qshot.config as CONFIG
 import qshot.api as api
 
-import create_thumbnail as cr_thumb
-import create_filmstrip as cr_strip
-import config_thumbnail as thumb_config
+from qshot.thumbnail import create_thumbnail as cr_thumb
+from qshot.thumbnail import create_filmstrip as cr_strip
+from qshot.thumbnail import config_thumbnail as thumb_config
 
 def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
                         refresh_thumbnail=True, refresh_filmstrip=True,
@@ -107,7 +107,7 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 			if ent['entity_type'] == 'Assetfile':
 				source = ent['path_origin'] or ent['path']
 				if source:
-					import create_thumbnail as cr
+					from qshot.thumbnail import create_thumbnail as cr
 					args = {'entity_type': qshot.constants.GALLERY,
 					        'projectname': ent['projectname'],
 					        'entity_id':   ent['id'],

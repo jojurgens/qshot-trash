@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-from __future__ import print_function
+from __future__ import print_function, absolute_import
 __all__ = ['create']
 
 import os,sys,time
@@ -9,8 +9,9 @@ import qshot.sql.model as m
 from qshot import Path, PRINT
 import qshot.api as api
 import qshot.config.environment as env
-from . import config_thumbnail as thumb_config
-from . import image
+
+from qshot.thumbnail import config_thumbnail as thumb_config
+from qshot.thumbnail import image
 
 from qshot import loggers
 _LOG = loggers.getLogger(__name__)
@@ -112,7 +113,7 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 		entity = apply_file_icon(entity_type, entity, entity_id, ext)
 
 	if not target:
-		import paths
+		from qshot.thumbnail import paths
 		thumbpaths = paths.get_thumbnail_paths(entity_type, projectname, entity_id, source)
 		target = thumbpaths['path'] % sizes['target_width']
 	_LOG.debug('Save thumkbnail to %s' % target)

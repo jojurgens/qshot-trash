@@ -1,4 +1,4 @@
-from __future__ import print_function
+from __future__ import print_function, absolute_import
 
 import datetime
 try:
@@ -10,13 +10,13 @@ except:
 
 import qshot
 from qshot import Path
+from qshot import loggers
 import qshot.lib.helpers as h
 import qshot.config as CONFIG
 
-from config_thumbnail import *
-from paths import get_thumbnail_paths, get_entity_thumbnail_path
+from .config_thumbnail import *
+from .paths import get_thumbnail_paths, get_entity_thumbnail_path
 
-from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
 # This is used while debugging batch convert jobs
@@ -29,7 +29,6 @@ ERROR_HANDLING = 'ignore' # 'report', 'strict, 'ignore'
 THUMBNAIL_JSON = False
 THUMBNAIL_COMPARE = False
 from qshot import Path
-from paths import *
 
 def _eval_old_thumbnail(text):
 	if text in ('None',''):
@@ -129,51 +128,51 @@ def copy_attachment_to_storage(entity_type, projectname, entity_id, source):
 # complete mess over the years
 
 def refresh_thumbnails(*args, **kwargs):
-	import modify_thumbnail
+	from qshot.thumbnail import modify_thumbnail
 	return modify_thumbnail.refresh_thumbnails2(*args, **kwargs)
 
 def clear_thumbnails(entities, thumbnail=True, filmstrip=True, delete_files=True):
 	args = locals().copy()
-	import modify_thumbnail
+	from qshot.thumbnail import modify_thumbnail
 	return modify_thumbnail.clear_thumbnails(**args)
 
 def create_filmstrip2(*args, **kwargs):
-	import create_filmstrip
+	from qshot.thumbnail import create_filmstrip
 	return create_filmstrip.create(*args, **kwargs)
 
 def create_filmstrip2(*args, **kwargs):
-	import create_filmstrip
+	from qshot.thumbnail import create_filmstrip
 	return create_filmstrip.create(*args, **kwargs)
 
 def create_gallery_thumbnail(**kwargs):
 	import time
-	import create_thumbnail
+	from qshot.thumbnail import create_thumbnail
 	tm = time.time()
 	result = create_thumbnail.create(**kwargs)
 	print('THUMBNAIL TOTAL: {0:.2f}'.format(time.time()-tm))
 	return result
 
 def create_asset_thumbnail(entity, source, **kwargs):
-	import create_thumbnail
+	from qshot.thumbnail import create_thumbnail
 	kwargs.pop('entity_type',None)
 	return create_thumbnail.create(entity, entity_type='Asset', source=source, **kwargs)
 
 def create_note_thumbnail(*args, **kwargs):
-	import qshot.thumbnail.entity_types as enttyp
+	from qshot.thumbnail import entity_types as enttyp
 	return enttyp.create_note_thumbnail(*args, **kwargs)
 
 def create_from_drop(**kwargs):
-	import create_thumbnail
+	from qshot.thumbnail import create_thumbnail
 	return create_thumbnail.create(**kwargs)
 
 def create_workfile_thumbnail(**kwargs):
-	import create_thumbnail
+	from qshot.thumbnail import create_thumbnail
 	return create_thumbnail.create(**kwargs)
 
 def filmstrip_montage(*args, **kwargs):
-	import create_filmstrip
+	from qshot.thumbnail import create_filmstrip
 	return create_filmstrip.filmstrip_montage(*args, **kwargs)
 
 def copy_source_image(*args, **kwargs):
-	import create_thumbnail
+	from qshot.thumbnail import create_thumbnail
 	return create_thumbnail.copy_source_image(*args, **kwargs)

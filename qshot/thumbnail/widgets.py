@@ -1,3 +1,4 @@
+from __future__ import print_function, absolute_import
 __all__ = ['FilmStripMixin', 'FilmStripButton', 'FilmStripLabel']
 
 import datetime
@@ -11,7 +12,7 @@ imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
 import qshot
 from qshot import qgrid
-from  qshot import Path
+from qshot import Path
 import qshot.icons2 as qicons
 from qshot.qt import QtCore, QtGui, Qt
 imageWidth = 240
