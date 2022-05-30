@@ -1,20 +1,22 @@
 # -*- coding: utf-8-*-
 
-import os
+import os, sys
 os.environ['QSHOT_SQLITE'] = 'True'
 os.environ['RUNNING_UNITTEST'] = 'True'
 
 import unittest
-import _setup_testdata
 import qshot.api
 import qshot.sql
 import qshot.sql.model_sqlite as m
 import qshot.api as api
 import qshot.api.query_condition as query_condition
 import qshot.api.query_helpers as query_helpers
-
 from qshot.lib.helpers import assert_raises, run_test
+
+sys.path.insert(0, '..') # py3 go to hell
+from tests import _setup_testdata
 _setup_testdata.create_current_user()
+sys.path.pop(0)
 
 class test_Api_Query(unittest.TestCase):
 

@@ -595,7 +595,7 @@ def resolve_user(pattern, records=None, errors='strict'):
 	if isinstance(pattern, dict):
 		return m.User.find_one(m.User.id==pattern['id'])
 	else:
-		import user
+		from . import user
 		try:
 			user_entity = user.resolve_username(pattern)
 		except Exception as err:

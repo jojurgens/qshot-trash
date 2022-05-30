@@ -70,8 +70,8 @@ import os
 import datetime
 from UserList import UserList
 import qshot._ipython
-from frames_per_second import FPS
-from timecode import TimeCode, _MINUS_ONE, _PLUS_ONE
+from .frames_per_second import FPS
+from .timecode import TimeCode, _MINUS_ONE, _PLUS_ONE
 
 SKIP_BLACK = True
 

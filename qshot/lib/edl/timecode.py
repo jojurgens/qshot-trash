@@ -1,5 +1,5 @@
-from __future__ import print_function
-from frames_per_second import FPS
+from __future__ import absolute_import, print_function
+from .frames_per_second import FPS
 
 class TimeCode(unicode):
 	'''

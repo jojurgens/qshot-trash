@@ -77,8 +77,7 @@ def init(database  = _dbconfig.database,
 	if create:
 		# todo: check if table exists
 		tm = time.time()
-		import base
-		import model
+		from . import base, model
 		base.DeclarativeBase.metadata.create_all(engine)
 		##print('DeclarativeBase.metadata.create_all(engine) - {:.2f} sec'.format(time.time()-tm)
 
@@ -156,7 +155,7 @@ def setup_session():
 
 		if EVENTLOG_SESSION is None:
 			# Just to be on the safe side
-			import events
+			from . import events
 			events.NO_EVENTS2 = True
 
 if __name__=='__main__':

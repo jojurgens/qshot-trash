@@ -1,9 +1,9 @@
 """
 Brute force unit testing with a hammer. We just want to make sure that nothing has changed
 """
-from __future__ import print_function
+from __future__ import print_function, absolute_import
 
-import app, support
+from qshot.editorial.import_edit import app, support
 support.PRINT_LOG = False
 
 SEQNAME = 'q882.0'

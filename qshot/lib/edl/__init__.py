@@ -16,9 +16,9 @@ Functions and classes avaialable by executing ``import edl``:
  * t2f
  * f2t
 '''
-#from EDL import EditList, EditDecision
-from timecode import TimeCode, t2f, f2t
-from frames_per_second import FPS
+from __future__ import absolute_import
+from .timecode import TimeCode, t2f, f2t
+from .frames_per_second import FPS
 
 
 # avid:

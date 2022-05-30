@@ -8,12 +8,10 @@ SESSION = {}
 SQLITE = True
 if SQLITE:
 	os.environ['QSHOT_SQLITE'] = 'True'
+
 import unittest
-import _setup_testdata
 import qshot.api as api
 import qshot.sql.model_sqlite as m
-#import qshot.sql.model as m
-#from qshot.sql.model import *
 import qshot.sql.session
 from qshot.core.exceptions import SchemaError
 
@@ -21,6 +19,11 @@ from qshot.lib.helpers import assert_raises, run_test
 from qshot.api.query import QuerySet
 from qshot.api.query_custom import filter_shots_by_assets
 import qshot.sql
+
+sys.path.insert(0, '..') # py3 go to hell
+from tests import _setup_testdata
+_setup_testdata.create_current_user()
+sys.path.pop(0)
 
 class _base(unittest.TestCase):
 

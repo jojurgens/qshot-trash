@@ -1,6 +1,6 @@
 # -*- coding: utf-8-*-
 
-import os
+import os, sys
 import unittest
 import warnings
 os.environ['QSHOT_SQLITE'] = 'True'
@@ -18,8 +18,10 @@ import qshot.api.task as api_task
 import qshot.api.note as api_note
 from qshot.lib.helpers import assert_raises, run_test
 
-import _setup_testdata
+sys.path.insert(0, '..') # py3 go to hell
+from tests import _setup_testdata
 _setup_testdata.create_current_user()
+sys.path.pop(0)
 
 THUMBNAIL = """{'thumbnail_source_filesize': 69.29, 'thumbnail_sizes': [(320, 320)], 'thumbnail_fit': 'square',
                 'thumbnail_origin': qshot.STORAGE + '/thumbnails/HACK SHIT/User/889/thumbnail_320.png',
