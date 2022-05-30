@@ -1,5 +1,5 @@
 from __future__ import print_function, absolute_import
-from qshot.qsix import basestring
+from qshot.qsix import basestring, long
 
 __all__ = ['DateQuery', '_any_or_none', 'date', 'do_condition', 'is_m2o', 'like',
            '_one_to_many', '_cleanup_condition', 'shotdata_get_filters',

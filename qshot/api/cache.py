@@ -3,7 +3,7 @@
 #       We'll keep AssetCache, since couple of scripts use them,
 #       but this needs to be fixed!
 from __future__ import print_function, absolute_import
-from qshot.qsix import basestring
+from qshot.qsix import basestring, long
 
 __all__ = ['CachedEntity', 'ProjectCache', 'TagCacheOld', 'TagCacheNew', 'GigaCache']
 

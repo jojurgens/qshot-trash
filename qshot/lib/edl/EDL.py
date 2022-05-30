@@ -68,7 +68,7 @@ D = dissovle
 
 import os
 import datetime
-from UserList import UserList
+from qshot.qsix import UserList
 import qshot._ipython
 from .frames_per_second import FPS
 from .timecode import TimeCode, _MINUS_ONE, _PLUS_ONE

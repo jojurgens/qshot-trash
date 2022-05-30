@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function, division, absolute_import
+from qshot.qsix import basestring, unicode, long
 
 __all__ = ['Activity', 'Asset', 'Assetfile', 'Audiofile', 'Candidate', 'Computer',
            'Config', 'Media', 'Movie', 'Note', 'Project', 'ProjectFile', 'PublishEvent',
