@@ -302,7 +302,8 @@ class EditList(UserList):
 			ed.__dict__ = item
 			return ed
 		else:
-			raise TypeError, "Can't %s item of type %s. Use Cut or dict" % (what, type(item))
+			raise TypeError("Can't %s item of type %s. Use Cut or dict"
+							% (what, type(item)))
 
 	def delete_black(self):
 		'''Removes any BL (black/empty) clips from ``self.data``.

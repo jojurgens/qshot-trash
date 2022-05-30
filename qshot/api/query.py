@@ -16,6 +16,7 @@ from qshot.config.debug2 import PRINT_CALLS
 import qshot.lib.helpers as h
 import qshot.sql.helpers as sqh
 import qshot.sql.model as m
+from qshot.sql import SQA_1_4
 from qshot.sql.model import AND, OR, NOT
 from qshot.sql.schema import SCHEMA
 from qshot.sql.session import SESSION
@@ -143,6 +144,8 @@ class QuerySet(object):
 		"""
 		# **********************************************************************
 		# DO INITIAL QUERY
+		if SQA_1_4:
+			columns = []
 		self.query = CLS.query(include_retired=include_retired, *columns)
 		##                     defer = defer,
 		##                     undefer = undefer,

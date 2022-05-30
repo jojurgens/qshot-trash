@@ -217,13 +217,5 @@ class Test_OrderBy(unittest.TestCase):
 					  'Shot', project_id=self.project.id,
 					  order_by=('', None, 'title'))
 
-
-def run():
-	run_test(Test_OrderBy)
-##	run_test(Test_ManyToOne)
-##	run_test(test_Api_Query)
-
 if __name__=='__main__':
-	from qshot.lib.qdebug import wing
-	wing()
-	run()
+	unittest.main()

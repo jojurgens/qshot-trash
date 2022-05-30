@@ -317,7 +317,7 @@ class TaskBoxFilters(unittest.TestCase):
 
 	def _make_args(self, kwargs):
 		ARGS = {
-		    c.t_project: [999L],
+		    c.t_project: [999],
 		    c.t_users: [u'Borja'],
 		    c.t_status: ['rdy'],
 		    c.t_steps_shot: [],

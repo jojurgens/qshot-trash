@@ -44,11 +44,5 @@ class __test_Model_Note(unittest.TestCase):
 		except:
 			pass
 
-##if __name__=='__main__':
-##	test_Model_Note().test_note__link_tasks_to_note()
-
-def run():
-	run_test(test_Model_Note)
-
 if __name__=='__main__':
-	run()
+	unittest.main()

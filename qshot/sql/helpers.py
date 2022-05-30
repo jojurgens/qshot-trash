@@ -1,6 +1,7 @@
 # -*- coding: utf-8-*-
-from __future__ import absolute_import # print_function, 
+from __future__ import absolute_import # print_function,
 import six
+from qshot.qsix import basestring, reload
 
 __all__ = ['execute', 'replace_sessions', 'format_query', 'print_query',
            'setup_one_to_many', 'setup_many_to_many', 'equals_or_in']

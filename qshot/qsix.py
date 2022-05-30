@@ -31,11 +31,13 @@ if PY3:
 	long = int
 	unicode = str
 	basestring = str
+	from importlib import reload
 	from collections import UserList
 else:
 	long = long
 	unicode = unicode
 	basestring = basestring
+	reload = reload
 	from UserList import UserList
 
 def MAP(typ, values):

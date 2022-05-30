@@ -510,9 +510,7 @@ class Base(object):
 					result[prop.key] = prop
 			else:
 				raise TypeError(prop.strategy_wildcard_key)
-
 		return result
-
 
 	@classmethod
 	def _instrumented_attributes(class_):
@@ -548,6 +546,7 @@ class Base(object):
 		   'type': 'RelationshipProperty',
 		   'uselist': True}
 		'''
+		qshot.RAISE_HELL('[hello there')
 		from .util import introspect
 		if column:
 			data = introspect.get_column_metadata(cls, column, detailed)
@@ -562,6 +561,7 @@ class Base(object):
 
 	@classmethod
 	def get_column_info_all(cls):
+		qshot.RAISE_HELL('[hello there')
 		data = {}
 		for col in cls.columns():
 			data[col] = cls.get_column_info(col)
@@ -576,7 +576,6 @@ class Base(object):
 			value = int(value)
 		return value
 
-
 	def _validate_float(self, value, set_zero_to_none=False):
 		if not value:
 			if set_zero_to_none:
@@ -585,7 +584,6 @@ class Base(object):
 		if isinstance(value, basestring):
 			return float(value.replace(',','.'))
 		return value
-
 
 	def _validate_int(self, value, set_zero_to_none=False):
 		if not value:
@@ -600,7 +598,6 @@ class Base(object):
 		if isinstance(value, basestring):
 			value = int(value)
 		return value
-
 
 	def _validate_float(self, value, set_zero_to_none=False):
 		if not value:
@@ -673,7 +670,6 @@ class EntityBase(Base):
 	def __init__(self, code='', project=None, **kwargs):
 		if project:
 			kwargs['project'] = project
-
 		super(EntityBase, self).__init__(code=code, **kwargs)
 
 ##		columns = self.__table__.columns._data

@@ -109,7 +109,7 @@ VERSION_EXPECT = {
     'projectname': u'qshot_test_project',
     'seqname': 'q882.0',
     'shotname': 'q882.0_s001.0',
-    'size': 16462189L,
+    'size': 16462189,
     'source_in': 0,
     'source_out': 99,
     'step': 'animatic'

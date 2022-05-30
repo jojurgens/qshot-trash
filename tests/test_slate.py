@@ -79,7 +79,7 @@ class Test_Slate(unittest.TestCase):
 		project, shots, takes = self._create_stuff()
 		#assets = m.Asset('billy', project=project), m.Asset('bobby', project=project)
 
-		slate = _create_slate_naming2(project=project, 
+		slate = _create_slate_naming2(project=project,
 		                              shots=[shots[0], shots[1]])
 		assert slate.shots == [shots[0], shots[1]]
 		assert slate.code == 'q001-0_s000-0'
@@ -197,7 +197,7 @@ class Test_SlateCode(Test_Slate):
 	def test_1_get_code_old(self):
 		project, shots, takes = self._create_stuff()
 		code1 = sl._get_code_old(project)
-		slate1 = sl.create_slate(project=project, naming=1, 
+		slate1 = sl.create_slate(project=project, naming=1,
 		                         shots=[shots[1], shots[0]])
 		assert code1 == slate1.code == 'slate_0001'
 		assert sl._get_code_old(project) == 'slate_0002'
@@ -207,9 +207,9 @@ class Test_SlateCode(Test_Slate):
 		#code1 = sl._get_code_v2(project, shots)
 
 		# Create slate w one shot
-		slate_naming1 = sl.create_slate(project=project, shots=shots[1], 
+		slate_naming1 = sl.create_slate(project=project, shots=shots[1],
 		                                naming=1)
-		slate2 = sl.create_slate(project=project, shots=shots[1], 
+		slate2 = sl.create_slate(project=project, shots=shots[1],
 		                         naming=2)
 		assert slate_naming1.code == 'slate_0001'
 		assert slate2.code == 'q001-0_s001-0'
