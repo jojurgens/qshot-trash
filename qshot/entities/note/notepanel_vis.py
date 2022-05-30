@@ -4,6 +4,17 @@ import qshot
 from qshot.qt import Qt, QtGui
 import qshot.qt.qthelpers as qth
 
+##class states:
+##	SAVING_NOTE = 'saving_note'
+##	EMAIL = 'email'
+##	NO_NOTES = 'no_notes'
+##	NO_ENTITY = 'no_entity'
+##	NO_VISIBLE = 'no_visible'
+##	CREATE_NOTE = 'create_note'
+##	READ_NOTE = 'read_note'
+##	EDIT_NOTE = 'edit_note'
+##	ADD_REPLY = 'add_reply'
+
 if 1:
 	def setFormDisabled(self, state):
 		self._nag('setFormDisabled %s' % state)
@@ -25,6 +36,10 @@ if 1:
 	def set_create_note_mode(self, state,
 							 hide_reply_boxes,
 							 hide_attached_files=1):
+		"""
+		Controls visibility of note gui widgets depending on what state the
+		panel is in - showing notes, empty, editing notes etc
+		"""
 		self._nag("set_create_note_mode - state='%s'" % state)
 
 		panel, gui = self.DADDY, self.gui

@@ -1,7 +1,8 @@
 from __future__ import print_function
-from qshot import loggers
+import six
 
 import qshot
+from qshot import loggers
 import qshot.icons2 as qicons
 from qshot.qt import QtGui,QtCore,Qt
 from qshot.api._base import resolve
@@ -75,6 +76,7 @@ def create_taskstatus_note(widget, linked_entity, step, subject, content, notety
 		user = resolve('User', user)
 	except Exception as err:
 		print('USERNAME ERROR:',repr(err))
+		qshot.report_exception()
 		user = None
 	enttyp = linked_entity['entity_type']
 	entity, tasks, versions = resolve_entity(enttyp, linked_entity, step)
@@ -95,13 +97,15 @@ def create_taskstatus_note(widget, linked_entity, step, subject, content, notety
 		from qshot.qt import QtGui
 		QtGui.QMessageBox.critical(widget, 'Damnit', 'Saving note failed',
 		                           QtGui.QMessageBox.Ok)
-		raise type(err), err, sys.exc_info()[2]
+		six.reraise(sys.exc_info())
+
 	if versions:
 		note.versions = versions
 	try:
 		widget.page.rightPane.tabs['NotePanelXYZ'].content.reloadNotes()
 	except Exception as err:
 		print('Reload notes failed: %s' % repr(err))
+		qshot.report_exception()
 	return True
 
 def resolve_entity(entity_type, entity, step):

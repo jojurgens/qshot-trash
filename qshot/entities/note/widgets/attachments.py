@@ -19,7 +19,6 @@ from qshot import loggers
 _NOTES_LOGNAME = note_init._getLogName(__file__)
 
 
-#DROP_FILETYPES=('jpg jpeg png gif tga tif tiff exr dpx cr2').split(' ') # move to central config
 DELETE_ATTACHMENT_BUTTON = True
 REMOVE_ANNOTATION = True
 DRAW_DARK_SQUARE = True

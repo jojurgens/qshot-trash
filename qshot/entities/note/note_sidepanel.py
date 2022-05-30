@@ -263,8 +263,6 @@ class NoteWidget(crap_widgets._NoteWidget):
 			self.headerWidget._setupToggleOrientationButton(self.splitter)
 
 		self.noteGrid._setupMenus(self.box, callback=self.edit_area.updateNote)
-		#self.noteGrid.stepStatusTypeChanged.connect(
-		#    lambda k,v: self.edit_area.updateNote(k,v, 'gridMenu'))
 
 	def orientationChanged(self, orientation, resize=True):
 		pass
@@ -281,7 +279,7 @@ class NoteWidget(crap_widgets._NoteWidget):
 		self._log.debug('')
 		return self.show_closed_notes_checkBox.isChecked()
 
-	def _build_grid(self): # gui
+	def _build_grid(self):
 		self._log.debug('')
 		args = dict(DADDY          = self,
 				    APPX           = self.NoteApp,
@@ -432,11 +430,7 @@ class NoteGrid(grid.PageGrid):
 		indexes = view.getIndexes('NoteGrid.selectLastRow')
 		if not indexes:
 			return None
-##		#activeRows = [row for row in indexes \
-##		#              if not indexes[0].internalPointer().getCell('closed').get('value')]
-##		#if activeRows:
-##		# this will emit the signal that will then clear the grid
-##		# when grouping is on. Obscure shit
+
 		isGrouping = self.gridConfig.get('grouping_NEW_CONFIG') is not None
 		if len(indexes) > 1:
 			lastItem = indexes[-1].internalPointer()
@@ -461,8 +455,6 @@ class NoteGrid(grid.PageGrid):
 		visualRect = self.view3().visualRect(selectedIndexes[0])
 
 		is_in_upper_part_of_row = (visualRect.y() <= event.pos().y() <= visualRect.y() + 20)
-		#is_in_upper_part_of_row = (event.pos().y() >= visualRect.y()
-		#	                       and event.pos().y() <= visualRect.y() + 20)
 		if is_in_upper_part_of_row:
 			clickRight = 47 if v.verticalScrollBar().isVisible() else 27
 			if v.width()-x < clickRight:
@@ -473,13 +465,6 @@ class NoteGrid(grid.PageGrid):
 				self.menu_status.exec_(pos)
 			elif x <= 20:
 				data = v._underCursor['rowData']
-				#import qshot.qt
-				#import qshot.entities.note.widgets as note_widgets
-				#if self.menu_step and not qshot.qt.isdeleted(self.menu_step):
-				#	self.menu_step.deleteLater()
-				#self.menu_step = note_widgets.ButtonMenu(self.menuParent, what='step', button=None,
-				#	                                     page_type=data['linked_entity_type'],
-				#	                                     projectname=data['projectname'])
 				steps = config_tasks.get_steps(data['linked_entity_type'],
 				                                data['projectname'])
 				self.menu_step.refreshStepMenu(steps, data['step'])
