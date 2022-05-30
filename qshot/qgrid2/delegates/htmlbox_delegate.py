@@ -17,7 +17,6 @@ TRANSPARENT = _qicons.gui.windows7_maximize
 class HtmlBoxDelegate(delegates_filmstrip.FilmStripDelegate):
 
 	FISKEFEST = False
-	_DELEGATE_DRAW_GRID = False
 	_guiType = 'QStyledItemDelegate'
 	pixmaps = {}
 	cellcolor = '3c3c3c'

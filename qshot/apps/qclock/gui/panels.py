@@ -111,11 +111,6 @@ class TaskWorkFrame(QtGui.QFrame):
 			# This method is removed in Qshot 3.8
 			self.page.pageGrid.gridUpdater.updateRows(changed, caller='qclock._modelDataEdited')
 		"""
-	def _userChanged(self, user):
-		return
-		qshot.RAISE_HELL('_userChanged %s' % user)
-		self.toolbar.megaWidget._userChanged(user)
-
 	def _makeLabel(self, text):
 		label = qtw.Label(text)
 		font = QtGui.QFont()
@@ -129,11 +124,9 @@ class TaskWorkFrame(QtGui.QFrame):
 		if self.toolbar.isVisible() or (hide is True and show is not True):
 			self.toolbar.hide()
 			self.toogleToolbarButton.setText('Add...')
-			#self.toogleToolbarButton.setIcon(ima.icon2('fa.plus'))
 		else:
 			self.toolbar.show()
 			self.toogleToolbarButton.setText('Hide')
-			#self.toogleToolbarButton.setIcon(ima.icon2('fa.minus'))
 
 
 class WorkFrame(TaskWorkFrame):
@@ -186,22 +179,11 @@ class ShinyNewGui(TaskWorkFrame):
 class Grid(gr.PageGrid):
 	SHITBALL_PARTY = QtCore.Signal(dict)
 
-##	def __init__(self, *args, **kwargs):
-##		#if kwargs['page_type']=='QClock':
-##		#	kwargs['defaultGrouping'] = 'source'
-##		#	kwargs['overrideSavedGrouping'] = True
-##		#super(Grid, self).__init__(*args, **kwargs)
-##		# Stupid shit dont work
-##		if kwargs['page_type']=='QClock':
-##			self.setGroupingNEW('source')
-
 	def _onDataChanged(self, data):
 		"""
 		Intercept standard Qshot saving functionality and just push signal
 		straight up to app. This is just a feeble attempt at untangling 12 years of
 		spaghetti"""
-		#app = qshot.get_app(self)
-		#app.message_from_child('data_changed', data)
 		self.SHITBALL_PARTY.emit(data)
 
 	def contextChanged(self, context):

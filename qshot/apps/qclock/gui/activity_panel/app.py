@@ -69,12 +69,6 @@ class App(object):
 					# that needs to be handled in the child's method.
 					blocked = child.signalsBlocked()
 					child.blockSignals(True)
-
-				# Call the contextChanged/context_changed method
-				#try:
-				#	func(self.context)
-				#except Exception as err:
-				#	print('CONTEXT FUCKFAIL: ' + repr(err))
 				func(self.context)
 
 				if blocked is not None:
