@@ -452,7 +452,10 @@ class RecentTasksCombo(qtw.Combo):
 		if qshot._RUNNING_QCLOCK2:
 			entries = user_id_or_data
 		else:
-			entries = self.getTasks(user_id_or_data)
+			if isinstance(user_id_or_data, list):
+				entries = user_id_or_data
+			else:
+				entries = self.getTasks(user_id_or_data)
 		self.clear()
 		item = QtGui.QStandardItem('')
 		self.model().appendRow(item)
