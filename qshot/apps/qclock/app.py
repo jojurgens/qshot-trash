@@ -92,7 +92,7 @@ class QClock(object):
 	"""The main app"""
 	_name = 'QClock'
 	_version = 1.5
-	_minor_version = '7'
+	_minor_version = '8'
 	_log = loggers.getLogger(__name__ + '.QClock')
 
 	def __init__(self, user=None, date=None, week=None,
