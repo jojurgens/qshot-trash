@@ -7,6 +7,8 @@ __all__ = ['DEFAULT_PROJECT_COLUMNS', '_auto_session',
 
 import sys
 import sqlalchemy
+from sqlalchemy.orm.base import instance_state
+
 from qshot import C
 from qshot.core.exceptions import (FilterError, DatabaseError, UniqueNameError,
                                    QueryError, QueryRefactorError, FindOneError,
@@ -363,9 +365,25 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
 	for pattern in patterns:
 		if isinstance(pattern, _base.Base):
 			# argument already is record
+			# ToDo: This fails if object belongs to an expired/closed session
 			if pattern.__tablename__ != entity_type:
 				raise TypeError('Wrong table type - expected %s; got %s' % (entity_type, pattern.__tablename__))
-			resolved.append(pattern)
+
+			if instance_state(pattern).session:
+				resolved.append(pattern)
+			else:
+				# sqa record unbound from session, so need to fetch it over again
+				# the record has been emptied, except for the ID attr that is
+				# added by qshot.sql.base.init_on_load
+				try:
+					record_id = pattern.ID['id']
+				except:
+					from sqlalchemy.orm.exc import DetachedInstanceError
+					raise DetachedInstanceError("Record instance <%s %s> is not bound"
+					                            " to a Session. Failed to re-fetch the data."
+					                            % (pattern, hex(id(pattern))))
+				ent = table.find_one(table.id==record_id, precommit=C.precommit)
+				resolved.append(ent)
 
 		elif isinstance(pattern, (int, long))\
 		     or isinstance(pattern, (entitylist.Entity, cache.CachedEntity)):
@@ -382,7 +400,7 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
 			# handle NothingFoundError, FindOneError
 			ent = _find_one(table, table.id, pattern['id'], project_id,
 			                errors, joinedload, precommit, declarative, connection)
-			resolved.append(ent )
+			resolved.append(ent)
 
 		elif isinstance(pattern, basestring):
 			if table.__tablename__=='User':
