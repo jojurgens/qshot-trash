@@ -31,10 +31,6 @@ class CreateAsset(create_entities.CreateEntity):
 		# dont try to do anything smart if user has dropped a folder or file;
 		# it may be none-default
 		self.something_dropped = False
-
-		#self._thumbnailPlaceHolder = QtGui.QIcon()
-		#self._thumbnailPlaceHolder.addPixmap(
-		#    QtGui.QPixmap("S:/pipeline/qshot_storage/placeholders/square_163.png"))
 		self._thumbnailPlaceHolder =  "S:/pipeline/qshot_storage2/placeholders/square_163.png"
 
 	def setupUi(self, parent=None):

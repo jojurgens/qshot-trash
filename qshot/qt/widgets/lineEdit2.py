@@ -284,6 +284,13 @@ class FunkyFloatEdit(QtGui.QLineEdit):
 		text = self.text().replace(',', '.')
 		if text=='':
 			return 0
+
+		if '+' in text or '-' in text:
+			first, second = text.split('+') if '+' in text else text.split('-')
+			first  = float(first.strip().replace(',', '.') or 0)
+			second = float(second.strip().replace(',', '.') or 0)
+			return (first + second) if '+' in text else (first - second)
+
 		allowed = list('01234567890.:')
 		validText = ''.join([x for x in text if x in allowed])
 

@@ -76,7 +76,7 @@ class ''' + script[1]
 					)]):
 			# 2014
 			if 'IndianHeadTestPattern16x9' in line:
-				line = '\t\ticon.addPixmap(QtGui.QPixmap("S:/pipeline/qshot_storage/placeholders/IndianHeadTestPattern16x9.png"))'
+				line = '\t\ticon.addPixmap(QtGui.QPixmap("S:/pipeline/qshot_storage2/placeholders/IndianHeadTestPattern16x9.png"))'
 
 			if line=='import gui_rc':
 				line = 'import qshot.ui.icons_gui.gui_qrc'
