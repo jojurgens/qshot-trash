@@ -275,6 +275,7 @@ default_projects = {
 
 for x in list(default_projects.values()):
 	x['ID'] = {'code':x['code'],'id':x['id']}
+	x['entity_type'] = 'Project'
 
 # The project to load when starting Qshot for the first time
 import _qshot_bootstrap

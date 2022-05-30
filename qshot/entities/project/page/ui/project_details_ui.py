@@ -81,7 +81,7 @@ class Ui_Form(object):
 		self.thumbnail_placeholder.setText(_fromUtf8(""))
 
 		icon = QtGui.QIcon()
-		icon.addPixmap(QtGui.QPixmap("S:/pipeline/qshot_storage/placeholders/IndianHeadTestPattern16x9.png"))
+		icon.addPixmap(QtGui.QPixmap("S:/pipeline/qshot_storage2/placeholders/IndianHeadTestPattern16x9.png"))
 		self.thumbnail_placeholder.setIcon(icon)
 		self.thumbnail_placeholder.setIconSize(QtCore.QSize(290, 163))
 		self.thumbnail_placeholder.setFlat(True)

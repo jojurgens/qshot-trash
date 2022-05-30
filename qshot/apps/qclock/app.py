@@ -318,6 +318,8 @@ class QClock(object):
 	def weekview_edited(self, **data):
 		row = data['rows'][0]
 		if row['source']=='qore' and row['days'][data['column']].get('placeholder'):
+			if not data['value']:
+				return
 			msg = ("No Activity has been created in Qore for this month."
 				   "\nYou must create it in Qore before you can edit it here.")
 			self.window.showWarning(msg, 'Beta Blues')

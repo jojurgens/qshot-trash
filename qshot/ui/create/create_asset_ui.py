@@ -48,7 +48,7 @@ class Ui_MainWindow(object):
 		self.f_thumbnail.setMinimumSize(QtCore.QSize(163, 163))
 		self.f_thumbnail.setText(_fromUtf8(""))
 		icon = QtGui.QIcon()
-		icon.addPixmap(QtGui.QPixmap(_fromUtf8("S:/pipeline/qshot_storage/placeholders/square_163.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon.addPixmap(QtGui.QPixmap(_fromUtf8("S:/pipeline/qshot_storage2/placeholders/square_163.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_thumbnail.setIcon(icon)
 		self.f_thumbnail.setIconSize(QtCore.QSize(163, 163))
 		self.f_thumbnail.setFlat(True)
