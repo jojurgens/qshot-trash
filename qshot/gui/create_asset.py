@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
 import sys
+import qshot
 from qshot import Path, api
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.config import drives
@@ -20,12 +21,16 @@ class CreateAsset(create_entities.CreateEntity):
 		super(CreateAsset, self).__init__(parent, APPX, project,
 		                                  entityData=entityData,
 		                                  closeWhenDone=closeWhenDone)
+
+		# Don't store SqlA record here, as the session may be replaced so
+		# that the instance becomes invalid. Only fixing this on CreateAssset
+		# untilk there's time for testing it properly
+		self.project = self.project.extract()
 		self.setAcceptDrops(True)
 
 		# dont try to do anything smart if user has dropped a folder or file;
 		# it may be none-default
 		self.something_dropped = False
-
 
 		#self._thumbnailPlaceHolder = QtGui.QIcon()
 		#self._thumbnailPlaceHolder.addPixmap(
@@ -98,10 +103,11 @@ assets of the same type at the same time.
 		              " Machine Nature Trees Plants Flowers"
 		              " Rocks Setdress Stationary Tool Toy Bush").split(' ')
 
-		for projectname in ('sabeltann', 'kutoppen', 'kutoppen2', 'knutsen2', 'knutsen2'):
+		for projectname in ('sabeltann', 'kutoppen', 'kutoppen2', 'kutoppen3',
+		                    'knutsen2', 'knutsen2', 'heltsuper'):
 			project_types = getSubTypes(projectname, 5)
 			more_types.extend(project_types)
-		more_types = sorted(set(more_types))
+		more_types = sorted(set([x.strip().capitalize() for x in more_types if x]))
 
 		subtypes.append('')
 		for typ in more_types:
@@ -179,17 +185,18 @@ assets of the same type at the same time.
 		codes = [x.strip() for x in code.split(',')]
 		kwargs['project'] = self.project
 
-		existing = m.Asset.find(m.Asset.code.in_(codes), m.Asset.project==self.project)
-		if len(existing)==1: # [x['code'] for x in existing]
+		existing = api._gui_find('Asset', code = codes,
+		                         project_id = self.project['id'])
+		if len(existing)==1:
 			self.showError('Duplicate name error', "An asset named '%s' already exists"\
-			                % existing[0].code)
+			                % existing[0]['code'])
 			self._restoreAfterSave()
 			return False
 		elif existing:
-			err1 = ', '.join(["'%s'"%e.code for e in existing[:-1]])
+			err1 = ', '.join(["'%s'" % e['code'] for e in existing[:-1]])
 			self.showError('Duplicate name error',
 			               "Assets named %s and '%s' already exist"\
-			               % (err1, existing[-1].code))
+			               % (err1, existing[-1]['code']))
 			self._restoreAfterSave()
 			return
 
