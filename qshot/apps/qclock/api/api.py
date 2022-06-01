@@ -3,6 +3,7 @@ import qshot
 import qshot.api
 from qshot import loggers
 from qshot.apps.qclock_old import qshot_readers
+import qshot.sql.helpers as sqh
 from . import filemaker
 
 
@@ -22,6 +23,7 @@ class Api(object):
 		return qshot.api._gui_find_one(*args, **kwargs)
 
 	def set_column_value(self, entity_type, ids, column, value, return_type):
+		sqh.replace_sessions()
 		args = locals().copy(); del args['self'], args['return_type']
 		from qshot.api import db
 		result = db.set_column_value(**args)
@@ -48,6 +50,7 @@ class Api(object):
 		return new_entries, messages
 	"""
 	def sync_tasks(self, context, user_id=None, date=None):
+		sqh.replace_sessions()
 		self._log.debug(str(context))
 		from qshot.apps.qclock_old import sync_hours
 		tm = time.time()
@@ -84,6 +87,7 @@ class Api(object):
 		Fetch data formatted the way it will be in Qclock 2. This is currently
 		used for the week view.
 		"""
+		sqh.replace_sessions()
 		from . import merge_hours
 		reload(merge_hours)
 		data = merge_hours.get_weekview_hours(user=user, week=week,
@@ -91,6 +95,7 @@ class Api(object):
 		return data
 
 	def save_weekview_entries(self, user, column, value, rows, what='hours'):
+		sqh.replace_sessions()
 		# only supporting single rows for now
 		row = rows[0]
 		if row['source']=='qore':
