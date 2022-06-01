@@ -31,22 +31,10 @@ import qshot
 from . import app as app_new
 qshot._RUNNING_QCLOCK2 = False
 
-##from qshot.apps.qclock.app import *
-##_total_time = time.time()
-##
 import qshot
-##from qshot.qt import QtGui, QtCore, Qt
 import qshot.lib.helpers as h
 from . import config
-##from . import app
-##
-##if config.SHOW_OLD_QCLOCK_PAGE:
-##	from .api import api_old as api
-##else:
-##	from . import api
-##from .config import constants as const
-
-##qshot._RUNNING_QCLOCK2 = True
+from . import __version__, __minor_version__
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
@@ -55,8 +43,8 @@ LOG = loggers.getLogger(__name__)
 class QClockOld(app_new.QClock):
 	"""The main app"""
 	_name = 'QClock'
-	_version = 1.2
-	_minor_version = '6'
+	_version = __version__
+	_minor_version = __minor_version__
 	_log = loggers.getLogger(__name__ + '.QClockOld')
 	"""
 	def __init__(self, user=None, date=None, week=None,

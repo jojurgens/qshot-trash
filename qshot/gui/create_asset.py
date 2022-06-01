@@ -30,7 +30,7 @@ class CreateAsset(create_entities.CreateEntity):
 		#self._thumbnailPlaceHolder = QtGui.QIcon()
 		#self._thumbnailPlaceHolder.addPixmap(
 		#    QtGui.QPixmap("S:/pipeline/qshot_storage/placeholders/square_163.png"))
-		self._thumbnailPlaceHolder =  "S:/pipeline/qshot_storage/placeholders/square_163.png"
+		self._thumbnailPlaceHolder =  "S:/pipeline/qshot_storage2/placeholders/square_163.png"
 
 	def setupUi(self, parent=None):
 		super(CreateAsset, self).setupUi(parent)

@@ -75,6 +75,7 @@ def create_taskstatus_note(widget, linked_entity, step, subject, content, notety
 		user = resolve('User', user)
 	except Exception as err:
 		print('USERNAME ERROR:',repr(err))
+		qshot.report_exception()
 		user = None
 	enttyp = linked_entity['entity_type']
 	entity, tasks, versions = resolve_entity(enttyp, linked_entity, step)
@@ -102,6 +103,7 @@ def create_taskstatus_note(widget, linked_entity, step, subject, content, notety
 		widget.page.rightPane.tabs['NotePanelXYZ'].content.reloadNotes()
 	except Exception as err:
 		print('Reload notes failed: %s' % repr(err))
+		qshot.report_exception()
 	return True
 
 def resolve_entity(entity_type, entity, step):
