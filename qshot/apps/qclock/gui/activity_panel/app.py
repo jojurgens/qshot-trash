@@ -30,8 +30,8 @@ class App(object):
 											  self._minor_version)
 
 		# One app may be connected to another app. In this case, the ActivityApp
-		# is usually connected to the QClock app - though it willo work fine in
-		# standalone mode. Parent apps do not currentkly serve any purpose, but
+		# is usually connected to the QClock app - though it will work fine in
+		# standalone mode. Parent apps do not currently serve any purpose, but
 		# may be used for having the top level app managing preference saving on
 		# shutdown. Really haven't decidced
 		self._parent_app = parent_app
@@ -65,18 +65,18 @@ class App(object):
 
 	def push_context(self):
 		"""
-		Each time context changes, we iter through all child objects that have
-		registered themselves with the app by calling app.connect().
+		Each time context changes, we iter through all child objects/widgets that
+		have registered themselves with the app by calling ``app.connect()``.
 		Any object that has a method named either ``contextChanged`` or
 		``context_changed`` are called with the context. It is then up to each
-		individual widget to update itself with the relevant data.
+		individual child object to update itself with the relevant data.
 
-		We then look for child object's that have registered intereset in specific
-		context data, and push it to0 them if the data in question has changed.
+		We then look for child objects that have registered interest in specific
+		context data, and push it to them if the data in question has changed.
 
 		Note that whereas connected children receive all context changes, and
-		need to decide on their own if they're affected by it, objects that
-		subscribe to specific data, only receive it if tyhe value has changed.
+		need to decide on their own what to do with it, objects that subscribe 
+		to specific data, only receive it if the value has changed.
 		"""
 		self._log.info('Push context `%s`' % self.context)
 		for child in self._children:
@@ -163,7 +163,7 @@ class App(object):
 		json, yaml, .ini files, database?
 
 		Database is probably the best, since user settings won't be boind to the
-		machine it is saved on. Buyt maybe we should have a fallback to some kind
+		machine it is saved on. But maybe we should have a fallback to some kind
 		of local storage for offline use.
 
 		Should each widget save it's own state or should the top gui do it?
@@ -210,7 +210,7 @@ class ActivityApp(App):
 
 		if refresh_activities:
 			# When the user clicks a project in the ProjectList widget in the gui,
-			# it calls `app.message_from_child()`` with the selected project.
+			# it calls `app.message_from_child()` with the selected project.
 			# That method calls `refresh_context()` with `active_project` set to
 			# the project that was selected in gui, and `refresh_activities=True`.
 			# We then fetch the activities that belong to that project
@@ -228,7 +228,7 @@ class ActivityApp(App):
 			# FixMe: When switching between activities, maybe we should try to
 			# preserve which asset/seq is selected in the task panel, so that if
 			# we're on the `char:model `activity and the `bobby_model` task is
-			# selected, when we junp to `char:rig`, the corresponding `bobby_rig`
+			# selected, when we then jump to `char:rig`, the corresponding `bobby_rig`
 			# task is selected if available
 			curr_ctx.tasks = []
 			tasks = self.api.get_tasks(active_project  or curr_ctx.active_project,
@@ -258,7 +258,7 @@ class ActivityApp(App):
 		Lazy ass alternative to passing signals from an widget all the way
 		up to the app, so that we don't have to chain a million QSignals.
 		Haven't decided yet how to do this properly - or if something like this
-		ought to be supported in the first place. This method name is just temp.
+		ought to be supported in the first place.
 		"""
 		if what_did==const.ITEM_CLICKED:
 			if args['what'] == 'projects':
