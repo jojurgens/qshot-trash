@@ -1112,9 +1112,9 @@ def _set_statuses(versions, set_version_status, set_task_status, step, shot):
 		if set_version_status:
 			LOG.info("INFO: Set version status to '%s' on %s" % (set_version_status, v))
 			v.status = set_version_status
+
 		if set_task_status:
 			tasks = [t for t in v.shot.tasks if t.step==step and not t.retired]
-			del t, v
 			if tasks:
 				if len(tasks) > 1:
 					LOG.warn('More than one task exists - cannot set status: %s' % tasks)
