@@ -59,6 +59,7 @@ import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.lib.helpers as h
 from . import config
+from . import __version__, __minor_version__
 
 if config.SHOW_OLD_QCLOCK_PAGE:
 	from .api import api_old as api
@@ -71,28 +72,12 @@ qshot._RUNNING_QCLOCK2 = True
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
-if False:
-	# the following imports aren't actually used here, but we include them to
-	# make it easy to locate code that is used by various widgets in this gui
-	import qshot.entities.taskwork.page.taskwork_page
-	import qshot.entities.taskwork.page.taskwork_toolbar
-	import qshot.entities.taskwork.page.taskwork_create
-	import qshot.entities.work.page.work_page
-	import qshot.entities.work.page.work_toolbar
-	import qshot.entities.work.page.work_toolbar_qclock
-	import qshot.apps.fmsync.filemaker
-	import qshot.apps.qclock_old.sync_hours
-	import qshot.apps.qclock_old.sync_hours_maintenance
-	import qshot.apps.qclock_old.update_fm_activities
-	import qshot.apps.qclock_old.qshot_readers
-	import qshot.apps.qclock_old.qore_readers
-
 
 class QClock(object):
 	"""The main app"""
 	_name = 'QClock'
-	_version = 1.5
-	_minor_version = '8'
+	_version = __version__
+	_minor_version = __minor_version__
 	_log = loggers.getLogger(__name__ + '.QClock')
 
 	def __init__(self, user=None, date=None, week=None,

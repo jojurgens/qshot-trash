@@ -43,7 +43,6 @@ class ActivityDialog(QtGui.QDialog):
 		self.projectList.build()
 
 		self.activityList = listwidgets.ActivityList(self, 'activities', 'label')
-		self.activityList.setMaximumWidth(200)
 		self.activityList.build()
 
 		self.taskList = listwidgets.TaskList(self, 'tasks', 'code')

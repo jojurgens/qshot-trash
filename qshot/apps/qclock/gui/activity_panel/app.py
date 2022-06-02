@@ -12,7 +12,15 @@ except ValueError:
 	# This error usually occurs when running app directly, rather than from QClock
 	from qshot.apps.qclock.config import constants as const
 
+from qshot.api import execute_query
+from qshot.sql.model import Task, Asset
+from qshot.sql.helpers import replace_sessions
+from qshot.apps.qclock.api.filemaker import execute_fm_query
+import qshot.lib.qdebug as qdebug
+
 class App(object):
+	# Maybe the name Controller is more fitting than App here. But it's so
+	# much quicker to type self.app than self.controller!
 	_log = loggers.getLogger(__name__ + '.QClock')
 
 	def __init__(self, attach_errorlogger='dev' not in __file__,
@@ -20,13 +28,19 @@ class App(object):
 		self._id = (self._name, self._version)
 		self._version_str = '%s %s-beta%s' % (self._name, self._version,
 											  self._minor_version)
+
+		# One app may be connected to another app. In this case, the ActivityApp
+		# is usually connected to the QClock app - though it will work fine in
+		# standalone mode. Parent apps do not currently serve any purpose, but
+		# may be used for having the top level app managing preference saving on
+		# shutdown. Really haven't decidced
 		self._parent_app = parent_app
 
 		if attach_errorlogger:
 			# Setup logging to RollBar
-			from qshot.lib.qdebug import Reporter
-			self.reporter = Reporter(project = 'qclock',
-									 environment = '%s-b%s' % (self._version, self._minor_version))
+			env = '%s-b%s' % (self._version, self._minor_version)
+			self.reporter = qdebug.Reporter(project = 'qclock',
+											environment = env)
 			self.reporter.attach_rollbar(raise_exceptions=True)
 			self.reporter.report_message('Started app', extra_data={'file': __file__})
 		else:
@@ -51,11 +65,18 @@ class App(object):
 
 	def push_context(self):
 		"""
-		Each time context changes, we iter through all child objects that have
-		registered themselves with the app by calling app.connect().
+		Each time context changes, we iter through all child objects/widgets that
+		have registered themselves with the app by calling ``app.connect()``.
 		Any object that has a method named either ``contextChanged`` or
 		``context_changed`` are called with the context. It is then up to each
-		individual widget to update itself with the relevant data
+		individual child object to update itself with the relevant data.
+
+		We then look for child objects that have registered interest in specific
+		context data, and push it to them if the data in question has changed.
+
+		Note that whereas connected children receive all context changes, and
+		need to decide on their own what to do with it, objects that subscribe 
+		to specific data, only receive it if the value has changed.
 		"""
 		self._log.info('Push context `%s`' % self.context)
 		for child in self._children:
@@ -74,20 +95,26 @@ class App(object):
 				if blocked is not None:
 					# Restore signals where applicable
 					child.blockSignals(blocked)
+		self._push_to_subscribers()
 
+	def _push_to_subscribers(self):
 		for widget, properties in self._subscribers:
 			if not properties:
 				continue
 			data = {}
 			for prop in properties:
 				if (not self._previous_context
-					or self.context[prop] is not self._previous_context[prop]):
+					or self.context[prop] != self._previous_context[prop]):
 					data[prop] = self.context[prop]
 			if data:
-				data['_updated'] = dt.datetime.now()
+				data['_pushed'] = dt.datetime.now()
 				widget._propsChanged(data)
 
 	def connect(self, child):
+		"""
+		Children may connect themselves to the app, in order to recieve the
+		context each time it is changed.
+		"""
 		if child not in self._children:
 			self._log.debug('Connected child %s to app' % child)
 			self._children.append(child)
@@ -100,14 +127,16 @@ class App(object):
 
 	def message_from_child(self, what_did, *args, **kwargs):
 		"""
-		Lazy ass alternative to passing signals up from an widget all the
-		way up to the app, so that we don't have to chain a million QSignals.
+		Lazy ass alternative to passing signals from an widget all the way
+		up to the app, so that we don't have to chain a million QSignals.
 		Haven't decided yet how to do this properly - or if something like this
-		ought to be supported in the first place.
+		ought to be supported in the first place. This method name is just temp.
 		"""
 		raise Exception('Must be implemented on child class')
 
-	def report_message(self, msg, extra_data=None, payload_data=None, level='info', prefix=''):
+	def report_message(self, msg, extra_data=None, payload_data=None,
+					   level='info', prefix=''):
+		"""Send data to RollBar - or any other service we may support in the future."""
 		payload_data = payload_data or {}
 		payload_data.update({
 			'qclock-version': self._version_str,
@@ -124,7 +153,6 @@ class App(object):
 		if self.reporter:
 			self.reporter.report_message(**args)
 		else:
-			import qshot.lib.qdebug as qdebug
 			qdebug.report_message(**args)
 
 	def save_settings(self):
@@ -134,8 +162,8 @@ class App(object):
 		Qshot uses QSettings, but that sucks in multiple ways. So should we use
 		json, yaml, .ini files, database?
 
-		Database is probably ythe best, since user settings won't be boind to the
-		machine it is saved on. Buyt maybe we should have a fallback to some kind
+		Database is probably the best, since user settings won't be boind to the
+		machine it is saved on. But maybe we should have a fallback to some kind
 		of local storage for offline use.
 
 		Should each widget save it's own state or should the top gui do it?
@@ -165,17 +193,44 @@ class ActivityApp(App):
 						refresh_tasks=False, projects=None, activities=None,
 						tasks=None, active_project=None, active_activity=None,
 						active_task=None, clear_tasks=False):
+		"""Update or refetch data for an existing context. """
 		self._previous_context = self.context
-		curr_ctx = self.context
+		curr_ctx = self.context.copy()
+		debug = []
+
+		if refresh_projects:
+			active_project = curr_ctx.active_project
+			projects = self.api.get_projects()
+
+		if active_project and active_project != curr_ctx.active_project:
+			# Project has changed, so clear the data that belonged to
+			# previously selected project
+			curr_ctx.activities, curr_ctx.tasks = [], []
+			curr_ctx.active_activity, curr_ctx.active_task = None, None
 
 		if refresh_activities:
+			# When the user clicks a project in the ProjectList widget in the gui,
+			# it calls `app.message_from_child()` with the selected project.
+			# That method calls `refresh_context()` with `active_project` set to
+			# the project that was selected in gui, and `refresh_activities=True`.
+			# We then fetch the activities that belong to that project
+
+			# FixMe: Try to preserve Activity selection when jumping between
+			# projects. If project1 and project2 both have an activity named 'foo',
+			# it should remain selected in the ActivityList. Makes life easier for
+			# the user
+			curr_ctx.activities, curr_ctx.tasks = [], []
+			curr_ctx.active_task, curr_ctx.active_activity = None, None
 			assert active_project
 			activities = self.api.get_activities(project_id=active_project['id'])
 
-		if refresh_projects:
-			projects = self.api.get_projects()
-
 		if refresh_tasks:
+			# FixMe: When switching between activities, maybe we should try to
+			# preserve which asset/seq is selected in the task panel, so that if
+			# we're on the `char:model `activity and the `bobby_model` task is
+			# selected, when we then jump to `char:rig`, the corresponding `bobby_rig`
+			# task is selected if available
+			curr_ctx.tasks = []
 			tasks = self.api.get_tasks(active_project  or curr_ctx.active_project,
 									   active_activity or curr_ctx.active_activity)
 
@@ -199,6 +254,12 @@ class ActivityApp(App):
 		return self.context
 
 	def message_from_child(self, what_did, args):
+		"""
+		Lazy ass alternative to passing signals from an widget all the way
+		up to the app, so that we don't have to chain a million QSignals.
+		Haven't decided yet how to do this properly - or if something like this
+		ought to be supported in the first place.
+		"""
 		if what_did==const.ITEM_CLICKED:
 			if args['what'] == 'projects':
 				self.refresh_context(active_project=args['value'],
@@ -253,12 +314,7 @@ class ActivityApp(App):
 
 
 class Api(object):
-	def fm_query(self, querystr):
-		from qshot.apps.qclock.api.filemaker import execute_fm_query
-		return execute_fm_query(querystr)
-
 	def get_qshot_projects(self):
-		from qshot.api import execute_query
 		qshot_projects = execute_query('SELECT id, fm, code, name'
 									   ' FROM Project'
 									   ' WHERE fm IS NOT NULL '
@@ -266,7 +322,6 @@ class Api(object):
 		return qshot_projects
 
 	def get_projects(self, state='active'):
-		from qshot.apps.qclock.api.filemaker import execute_fm_query
 		querystr = "SELECT * FROM qa_projects"
 		if state:
 			querystr += " WHERE state='%s'" % state
@@ -287,10 +342,10 @@ class Api(object):
 		return fm_projects
 
 	def get_activities(self, project_id, active_only=False):
-		activities = self.fm_query('SELECT * from qa_activities'
-								   ' WHERE project_id=%i'
-								   ' ORDER BY name'
-								   % project_id)
+		activities = execute_fm_query('SELECT * from qa_activities'
+									  ' WHERE project_id=%i'
+									  ' ORDER BY name'
+									  % project_id)
 		# Do some hacky updates
 		for ac in activities:
 			ac['_is_qshot']  = all([ac['qs_entity_type'], ac['qs_step']])
@@ -298,10 +353,12 @@ class Api(object):
 		return activities
 
 	def get_tasks(self, project, activity):
-		# ToDo: Optimize this query, filter by assigned user, status etc -  and cache results
+		# ToDo:
+		#  Optimize this query
+		#  Filter by assigned user, status etc
+		#  Maybe cache results.
+		#  Throw away SqlAlchemy objects, and only use the required data
 		tm  = time.time()
-		from qshot.sql.model import Task, Asset
-		from qshot.sql.helpers import replace_sessions, print_query
 		replace_sessions()
 		link_type = activity['qs_entity_type']
 		query = Task.query(joined_load = [link_type.lower()])\
@@ -313,7 +370,6 @@ class Api(object):
 		if activity['qs_asset_type']:
 			query = query.join(Task.asset)\
 						 .filter(Asset.type==activity['qs_asset_type'])
-		#print_query(query)
 		tasks = query.all()
 		data = [t.extract() for t in tasks]
 		print('taskquery: %i tasks in %s sec' % (len(tasks), time.time()-tm))
@@ -338,6 +394,18 @@ class Context(qshot.sdict):
 
 	def __repr__(self):
 		return u'<%s at %s>' % (self.__str__(), hex(int(id(self))))
+
+	def copy(self):
+		data = self.__dict__.copy()
+		return self.__class__(**data)
+
+	def __deepcopy__(self, memo):
+		from copy import deepcopy
+		return self.__class__(**deepcopy(self.__dict__))
+
+	def __equals__(self, other):
+		# just leaving this as a reminder
+		raise NotImplemented('Context.__equals__')
 
 
 

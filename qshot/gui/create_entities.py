@@ -44,6 +44,9 @@ class CreateEntity(qtwindow.MainWindow):
 			# Not sure if we do need app here - but leave it as is for the time being
 			self.appx = None
 
+		# FixMe: Don't store SqlA record here, as the session may be replaced so
+		# that the instance becomes invalid. Only fixing this on CreateAssset
+		# untilk there's time for testing it properly
 		self.project = api.resolve('Project', project) if project else None
 		self._entityData = entityData
 		self._closeWhenDone = closeWhenDone

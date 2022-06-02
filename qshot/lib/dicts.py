@@ -458,7 +458,7 @@ class sdict(DictMixin):
 			# but we do get dicts where t
 			value_list = [(k.lower(),k) for k in sorted(self.__dict__.keys())]
 			return [k[1] for k in sorted(value_list)]
-		return sorted(viewkeys(self.__dict__))
+		return sorted(self.__dict__.keys())
 
 	def values(self):
 		return [self.__dict__[k] for k in self.keys()]

@@ -53,7 +53,7 @@ def create_asset(code, type='',
 
 	if not code:
 		raise ValueError('Code missing')
-	project = _base.resolve('Project', project,
+	project = _base.resolve('Project', project['id'],
 							precommit=qshot.constants.precommit_false)
 
 	if assert_unique:
