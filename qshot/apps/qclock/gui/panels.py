@@ -178,6 +178,11 @@ class ShinyNewGui(TaskWorkFrame):
 
 class Grid(gr.PageGrid):
 	SHITBALL_PARTY = QtCore.Signal(dict)
+	if SHOW_COMMENT_POPUP:
+		def __init__(self, *args, **kwargs):
+			super(Grid, self).__init__(*args, **kwargs)
+			from qshot.apps.qclock.gui.comment_popup import createPopup
+			self.VIEW.editorPopup = createPopup(self.VIEW)
 
 	def _onDataChanged(self, data):
 		"""

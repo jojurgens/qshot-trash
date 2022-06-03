@@ -3,6 +3,7 @@ from qshot import qgrid
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.widgets.lineEdit2 import FunkyFloatEdit
 import qshot.gui.columns.icon_columns as icon_columns
+from qshot.apps.qclock.config import SHOW_COMMENT_POPUP
 
 class HoursDelegate(qgrid.delegates.BaseDelegate):
 	def __init__(self, *args, **kwargs):
@@ -73,6 +74,26 @@ class DayDelegate(HoursDelegate):
 				fontColor = self._colors['yellow']
 		return fontColor, bgColor
 
+	def createEditor(self, parent, option, index):
+		editor = super(DayDelegate, self).createEditor(parent, option, index)
+		editor.setFocusPolicy(Qt.StrongFocus)
+		if SHOW_COMMENT_POPUP:
+			from qshot.apps.qclock.gui import comment_popup
+			#reload(comment_popup)
+			comment_popup.showPopup(self, parent, option, index, editor)
+		return editor
+
+	##def close(self):
+	##	print('close')
+	##	super(DayDelegate, self).close()
+
+	##def _onCloseEditor(self, editor, endEditHint):
+	##	print('_onCloseEditor')
+	##	#elf.parent().editorPopup.hide()
+	##	super(DayDelegate, self)._onCloseEditor(editor, endEditHint)
+    ##
+	##	#self.parent().editorPopup.hide()
+
 	def paintText2019(self, *args, **kwargs):
 		kwargs['horizontalAlign'] = Qt.AlignRight
 		kwargs['verticalAlign'] = Qt.AlignVCenter
@@ -121,12 +142,12 @@ class CommentTextEdit(QtGui.QPlainTextEdit):
 		self.repaint()
 
 	def paintEvent(self, event):
-		"""
+		""
 		Implements the same behavior as QLineEdit's setPlaceholderText()
 		Draw the placeholder text when there is no text entered and the widget
 		doesn't have focus.
 		https://stackoverflow.com/questions/13348117/how-to-set-the-placeholdertext-for-qtextedit
-		"""
+		""
 		print('paint', self.hasFocus())
 		if not self.hasFocus() and not self.toPlainText():
 			print('pissefille')
