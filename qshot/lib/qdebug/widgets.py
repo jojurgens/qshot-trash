@@ -32,6 +32,10 @@ def build_debug_button(what, parent, parentLayout):
 	Create Qt buttons that can be added to any gui for Wing debug, reloading
 	scripts and showing the log window."""
 	from .refresh import refresh
+
+	def raiseException(*x):
+		raise OverflowError('Oh my GODD!')
+
 	def _icon(filename):
 		icondir = os.path.dirname(__file__) + '/icons/'
 		icon = QtGui.QIcon()
@@ -44,18 +48,25 @@ def build_debug_button(what, parent, parentLayout):
 		'reload': ('Reload all scripts that have been changed since this program was started. '
 				   'Please note that this quite often will not work, and may cause '
 				   'errors that will require a restart'),
-		'log': 'Show LogWindow. Logging must be enabled in qshot.logging'
+		'log': 'Show LogWindow. Logging must be enabled in qshot.logging',
+		'tooltips': 'Debug: Show names of all gui widget as tooltips',
+		'exception': 'Debug: Raise an exception, to test Rollbar integration'
 	}
 	icons = {
 		'wing': _icon('WingIDE.png'),
 		'reload': _icon('reload.png'),
 		'log': _icon('logging.png'),
+		'tooltips': qicons.icons.info_12.QIcon,
+		'exception': qicons.icons.bug.QIcon
 	}
 	signal = {
 		'wing': helpers.wing,
-	    'reload': refresh,
-	    'log': show_logwindow
+		'reload': refresh,
+		'log': show_logwindow,
+		'tooltips': lambda: qth.addWidgetToolTips(parent),
+		'exception': raiseException
 	}
+
 	button = qtw.FlatHoverButt2(parent, icon=icons[what],
 								flat=True, fixedSize=(30, 16),
 								tip = tips[what],
@@ -64,15 +75,20 @@ def build_debug_button(what, parent, parentLayout):
 	return button
 
 
-
 def build_reload_button(parent, parentLayout=None):
-    return build_debug_button('reload', parent, parentLayout)
+	return build_debug_button('reload', parent, parentLayout)
 
 def build_wing_button(parent, parentLayout=None):
-    return build_debug_button('wing', parent, parentLayout)
+	return build_debug_button('wing', parent, parentLayout)
+
+def build_tooltip_button(parent, parentLayout):
+	return build_debug_button('tooltips', parent, parentLayout)
 
 def build_logwindow_button(parent, parentLayout=None):
-    return build_debug_button('log', parent, parentLayout)
+	return build_debug_button('log', parent, parentLayout)
+
+def build_exception_button(parent, parentLayout=None):
+	return build_debug_button('exception', parent, parentLayout)
 
 def show_logwindow():
 	try:
@@ -94,18 +110,16 @@ def build_debugbar(parent, app=None):
 				self.setLayout(self.buttonLayout)
 				self.buttonLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
 				                                            QtGui.QSizePolicy.Fixed))
-
-				qtw2.PushButton(self, fixedSize=(20,29), flat = True,
-				                icon = qicons.icons.info_12,
-				                clicked = lambda: qth.addWidgetToolTips(parent))
+				build_reload_button(self, self.buttonLayout)
+				build_wing_button(self, self.buttonLayout)
+				build_logwindow_button(self, self.buttonLayout)
+				build_tooltip_button(self, self.buttonLayout)
+				build_exception_button(self, self.buttonLayout)
 
 				if app:
 					qtw2.PushButton(self, fixedSize=(20,29), flat = True,
 					                icon = qicons.actions.save_grey,
 					                clicked = self.app18.preferences2018.save_preferences)
-				build_reload_button(self, self.buttonLayout)
-				build_logwindow_button(self, self.buttonLayout)
-				build_wing_button(self, self.buttonLayout)
 	return DebugBar(parent, app)
 
 def __showTracebackDialog(parent, err,

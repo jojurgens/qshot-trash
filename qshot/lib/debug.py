@@ -105,21 +105,27 @@ def build_debug_button(what, parent, parentLayout):
 	Create Qt buttons that can be added to any gui for Wing debug, reloading
 	scripts and showing the log window."""
 	import qshot.qt.qtwidgets as qtw
+	import qshot.qt.qthelpers as qth
 	import qshot.icons2 as qicons
 	tips = {
 	    'wing': 'Debug: Connect to WingIde',
 	    'reload': ('Debug: Reload all scripts that have changed since the current session was started. '
 	               'Please note that this may cause errors that will require a restart'),
-	    'log': 'Show LogWindow. Logging must be enabled in qshot.logging'
+	    'log': 'Debug: Show LogWindow. Logging must be enabled in qshot.logging',
+	    'tooltips': 'Debug: Show names of all gui widget as tooltips'
 	}
 	icons = {
 	    'wing': qicons.apps.wing_ide.QIcon,
 	    'reload': qicons.actions.refresh.QIcon,
-	    'log': qicons.icons.log.QIcon}
+	    'log': qicons.icons.log.QIcon,
+		'tooltips': qicons.icons.info_12.QIcon
+	}
 	signal = {
 	    'wing': wing,
 	    'reload': reload_scripts,
-	    'log': lambda *x: show_logwindow()}
+	    'log': lambda *x: show_logwindow(),
+		'tooltips': lambda: qth.addWidgetToolTips(parent)
+	}
 
 	button = qtw.FlatHoverButt2(parent, icon=icons[what],
 	                            flat=True, fixedSize=(30, 16),
@@ -134,6 +140,9 @@ def build_reload_button(parent, parentLayout=None):
 
 def build_wing_button(parent, parentLayout=None):
 	return build_debug_button('wing', parent, parentLayout)
+
+def build_tooltip_button(parent, parentLayout):
+	return build_debug_button('tooltips', parent, parentLayout)
 
 def build_logwindow_button(parent, parentLayout=None):
 	return build_debug_button('log', parent, parentLayout)
@@ -177,6 +186,7 @@ def build_debugbar(parent, app=None):
 					                clicked = self.app18.preferences2018.save_preferences)
 				build_reload_button(self, self.buttonLayout)
 				build_wing_button(self, self.buttonLayout)
+				build_tooltip_button(self, self.buttonLayout)
 				build_logwindow_button(self, self.buttonLayout)
 	return DebugBar(parent, app)
 
