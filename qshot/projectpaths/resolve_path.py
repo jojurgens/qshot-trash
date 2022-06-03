@@ -145,10 +145,26 @@ def project(path, projectdir='', assert_match_envvar=False):
 	# TODO: Support PROJECTDIR env variable that is passed to Maya?
 	# As a last resort, maybe analyze the contents of each folder to figure
 	# out which one is the project folder
+	path = _normpath(path)
 	if 'test_projects/qshot_test_project' in path.replace('\\','/'):
 		return 'qshot_test_project'
+
+	# 2022-05 ugly path resolve hacking
+	if path.startswith('//storage.qvisten.no'):
+		path = path.replace('//storage.qvisten.no', '//SERVER')
+	elif path.startswith('//storage/'):
+		path = path.replace('//storage/', '//SERVER/')
+
+	if path.startswith('//SERVER/reklamefilm'):
+		path = path.replace('//SERVER/reklamefilm', 'Q:')
+	elif path.startswith('//SERVER/commercial'):
+		path = path.replace('//SERVER/commercial', 'P:')
+	elif path.startswith('//SERVER/film'):
+		path = path.replace('//SERVER/film', 'N:')
+	elif path.startswith('//SERVER'):
+		path = path.replace('//SERVER', 'N:')
+
 	projectname = ''
-	path = _normpath(path)
 
 	if projectdir:
 		projectdir = _normpath(projectdir)
