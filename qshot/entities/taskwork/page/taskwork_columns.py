@@ -4,6 +4,7 @@ from qshot import qgrid
 from qshot.entities.task.page import task_columns
 import qshot.qgrid.columns as qgrid_columns
 import qshot.qgrid.formatters as frm
+from qshot.entities.qclock.page.qclock_delegates import HoursDelegate
 
 class ColumnConfig(qgrid.columns.ColumnConfig):
 
@@ -21,7 +22,8 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 			('name',         '',     'str',      False,   {'wordwrap': True, 'hidden': True}),
 		    ('date',         '',     'date',     False,    {'dataSetter': self.date_dataSetter}),
 		    ('username',     '',     'str',      False,   qclock),
-		    ('hours',        '',     'float',    True,    {'singleClick': True}),
+		    ('hours',        '',     'float',    True,    {'singleClick': True,
+														   'cellDelegateClass': HoursDelegate}),
 		    ('project_id',   '',     'int',      False,   {'hidden': True}),
 		    ('task_id',      '',     'int',      False,   {'hidden': True}),
 		    ('fm',           '',     'int',      False,   {'hidden': True}),

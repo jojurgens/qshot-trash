@@ -272,9 +272,9 @@ class FunkyFloatEdit(QtGui.QDoubleSpinBox):
 								   Qt.Key_Delete,
 								   )):
 				value = self.value()
-				if str(value) != self.text():
-					self.setValue(value)
-					self.selectAll()
+				self.setValue(value)
+				#if str(value) != self.text():
+				#	self.selectAll()
 				return super(FunkyFloatEdit, self).event(event)
 			elif event.text() not in self._allowed:
 				event.ignore()

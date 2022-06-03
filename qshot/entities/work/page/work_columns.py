@@ -4,6 +4,7 @@ from datetime import date, timedelta
 import qshot
 from qshot import qgrid
 from qshot.qt import QtGui
+from qshot.entities.qclock.page.qclock_delegates import HoursDelegate
 
 class ColumnConfig(qgrid.columns.ColumnConfig):
 
@@ -25,7 +26,9 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 			#('day',                '',                'int',      False,   True],
 			['date',               '',                'date',     False,   {'hidden': qclock,
 																			'dataSetter': self.dataSetter_date}],
-			['hours',              '',                'float',    True,    {'singleClick': qclock, 'multiEdit':False}],
+			['hours',              '',                'float',    True,    {'singleClick': qclock,
+																			'multiEdit':False,
+																			'cellDelegateClass': HoursDelegate}],
 			['comment',            '',                'str',      True,    {'singleClick': qclock, 'multiEdit':False}],
 			['status',             '',                'str',      False,   qclock],
 			['fm_project_id',      '',                'int',      False,   auditing],
@@ -42,7 +45,8 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		for col in self._columns_config:
 			if col[-1] in (True, False):
 				col[-1] = {'hidden': col[-1]}
-			col[-1]['cellDelegateClass'] = WorkDelegate
+			if not col[-1].get('cellDelegateClass'):
+				col[-1]['cellDelegateClass'] = WorkDelegate
 			col[-1]['validateColumn'] = workValidator
 
 		self.args = {

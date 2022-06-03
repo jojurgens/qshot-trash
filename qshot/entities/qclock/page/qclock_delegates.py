@@ -4,10 +4,9 @@ from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.widgets.lineEdit2 import FunkyFloatEdit
 import qshot.gui.columns.icon_columns as icon_columns
 
-
-class DayDelegate(qgrid.delegates.BaseDelegate):
+class HoursDelegate(qgrid.delegates.BaseDelegate):
 	def __init__(self, *args, **kwargs):
-		super(DayDelegate, self).__init__(*args, **kwargs)
+		super(HoursDelegate, self).__init__(*args, **kwargs)
 
 		self._colors = {
 		    'darkGrey': QtGui.QColor('darkgrey'),
@@ -19,9 +18,50 @@ class DayDelegate(qgrid.delegates.BaseDelegate):
 		    'orange':   QtGui.QColor('orange'),
 		    'yellow':   QtGui.QColor('yellow'),
 		    'grey200':  QtGui.QColor(200,200,200),
+		    'grey150':  QtGui.QColor(150,150,150),
 		    'darkGrey': QtGui.QColor('darkgrey')
 		}
 
+	def createEditor(self, parent, option, index):
+		if index.internalPointer().isGroupingRow:
+			return
+
+		if not self.editable:
+			# Create a none-editable text editor so that user can copy the contents
+			return super(HoursDelegate, self).createEditor(parent, option, index)
+
+		editor = FunkyFloatEdit(parent)
+		editor.setCursor(QtCore.Qt.SizeVerCursor)
+		editor.setAlignment(Qt.AlignRight|Qt.AlignVCenter|Qt.AlignTrailing)
+
+		editor.setMinimum(0)
+		editor.setMaximum(999999 if 'dev' in __file__ else 24)
+		editor.setButtonSymbols(QtGui.QAbstractSpinBox.NoButtons)
+
+		self.parent().isEditing = True # must be included in all createEditor methods
+		return editor
+
+	def setEditorData(self, editor, index):
+		self._log.debug('')
+		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
+		value = cellDataX.get('edit', cellDataX['value']) or 0
+		editor.setValue(value)
+
+	def setModelData(self, editor, model, index):
+		if not self.editable:
+			return
+		value = editor.value()
+		model.setData(index, value, QtCore.Qt.EditRole)
+
+	def getColors2019(self, painter, option, index, columnConfig,
+                     itemX=None, colConfigX=None, rowDataX=None, cellDataX=None):
+		args = {k: v for k, v in locals().items() if k!='self'}
+		fontColor, bgColor = qgrid.delegates.BaseDelegate.getColors2019(self, **args)
+		if rowDataX.get('fm_activity_ended'):
+			fontColor = self._colors['grey200']
+		return fontColor, bgColor
+
+class DayDelegate(HoursDelegate):
 	def getColors2019(self, painter, option, index, columnConfig,
                      itemX=None, colConfigX=None, rowDataX=None, cellDataX=None):
 		fontColor, bgColor = qgrid.delegates.BaseDelegate.getColors2019(self, painter, option, index, columnConfig,
@@ -42,31 +82,6 @@ class DayDelegate(qgrid.delegates.BaseDelegate):
 		if index.internalPointer().isGroupingRow: # This must be at beginning of all sizeHint methods
 			return QtCore.QSize(1, self._groupRow_height)
 		return QtCore.QSize(1, 40) # self.delegateConfig['delegateRowHeight']
-
-	def createEditor(self, parent, option, index):
-		if index.internalPointer().isGroupingRow:
-			return
-
-		if not self.editable:
-			# Create a none-editable text editor so that user can copy the contents
-			return super(DayDelegate, self).createEditor(parent, option, index)
-
-		self.editor = FunkyFloatEdit(parent)
-		self.editor.setCursor(QtCore.Qt.SizeVerCursor)
-		self.editor.setAlignment(Qt.AlignRight|Qt.AlignVCenter|Qt.AlignTrailing)
-
-		self.editor.setMinimum(0)
-		self.editor.setMaximum(999999 if 'dev' in __file__ else 24)
-		self.editor.setButtonSymbols(QtGui.QAbstractSpinBox.NoButtons)
-
-		self.parent().isEditing = True # must be included in all createEditor methods
-		return self.editor
-
-	def setModelData(self, editor, model, index):
-		if not self.editable:
-			return
-		value = editor.value()
-		model.setData(index, value, QtCore.Qt.EditRole)
 
 
 
@@ -92,3 +107,39 @@ class IconDelegate(icon_columns.IconTextDelegate):
 			painter.drawText(textPos[0], textPos[1], width-2, height-2,
 							 Qt.AlignLeft | Qt.AlignTop, value)
 		painter.restore()
+
+"""
+class CommentTextEdit(QtGui.QPlainTextEdit):
+	def __init__(self, parent):
+		super(CommentTextEdit, self).__init__(parent)
+		self._state = None
+
+	def mousePressEvent(self, event):
+		super(CommentTextEdit, self).mousePressEvent(event)
+		self.setFocus()
+		#self._state = 'mousePressed'
+		self.repaint()
+
+	def paintEvent(self, event):
+		"""
+		Implements the same behavior as QLineEdit's setPlaceholderText()
+		Draw the placeholder text when there is no text entered and the widget
+		doesn't have focus.
+		https://stackoverflow.com/questions/13348117/how-to-set-the-placeholdertext-for-qtextedit
+		"""
+		print('paint', self.hasFocus())
+		if not self.hasFocus() and not self.toPlainText():
+			print('pissefille')
+			painter = QtGui.QPainter(self.viewport())
+
+			color = self.palette().text().color()
+			color.setAlpha(128)
+			painter.setPen(color)
+
+			painter.drawText(self.geometry().topLeft(), 'Comment...')
+
+		else:
+			painter = QtGui.QPainter(self.viewport())
+			painter.drawText(self.geometry().topLeft(), 'PIsseKrise...alkdflaksldfkaslkfdlakslfdkaldskfladskflakdlfk')
+			#super(CommentTextEdit, self).paintEvent(event)
+"""
