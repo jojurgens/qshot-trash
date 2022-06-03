@@ -1,9 +1,10 @@
+from __future__ import absolute_import
+
 import os
 import qshot
 from qshot.qt import QtCore
 import qshot.qt.qtwidgets as qtw
 from qshot import loggers2 as loggers
-from qshot.gui import toolbar3
 import qshot.entities.work.page.work_toolbar
 
 class ToolBar(qshot.entities.work.page.work_toolbar.ToolBar):

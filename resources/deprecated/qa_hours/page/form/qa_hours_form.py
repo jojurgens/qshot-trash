@@ -1,7 +1,9 @@
+##from __future__ import absolute_import
+
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.gui.form import entity_form
 import qshot.entities.version.page.version_cell as version_cell
-import qa_hours_form_ui as ui
+from qa_hours.page.form import qa_hours_form_ui as ui
 
 class Form(entity_form.Form):
 	entity_type = 'Computer'

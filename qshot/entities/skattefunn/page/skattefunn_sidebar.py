@@ -15,7 +15,7 @@ import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 import qshot.gui.sidebar.sidebar_box_projex as sidebar_box_projex
 import qshot.gui.sidebar.sidebar_datebox as sidebar_datebox
 import qshot.apps.fmsync.filemaker as fm
-import qshot.entities.gitlog.page.gitlog_config as gitlog_config
+import gitlog.page.gitlog_config as gitlog_config
 import qshot.entities.skattefunn.page.skattefunn_config as skattefunn_config
 
 

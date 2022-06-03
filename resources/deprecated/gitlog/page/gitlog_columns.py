@@ -7,7 +7,7 @@ from qshot import qgrid
 from qshot.qt import QtGui, Qt
 import qshot.icons2 as qicons
 import qshot.gui.columns.icon_columns as icon_columns
-import qshot.entities.gitlog.page.gitlog_config as conf
+import gitlog.page.gitlog_config as conf
 
 
 import qshot.icons2 as QIcons
