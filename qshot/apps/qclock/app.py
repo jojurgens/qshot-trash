@@ -296,6 +296,9 @@ class QClock(object):
 		elif what_did==const.ADD_WEEKVIEW_ACTIVITY:
 			self.add_weekview_activity(**kwargs)
 
+		elif what_did==const.ADD_COMMENT:
+			self.api.add_comment(**args[0])
+
 		else:
 			raise Exception('Unknown operation: %s' % what_did)
 	something_happened = message_from_child
@@ -310,9 +313,10 @@ class QClock(object):
 			self.window.showWarning(msg, 'Beta Blues')
 			return
 
-		self.api.save_weekview_entries(self.user, column=data['column'],
-									   value=data['value'],
-									   rows=data['rows'], what='hours')
+		self.api.save_weekview_entries('hours', self.user,
+									   day = data['column'],
+									   value = data['value'],
+									   rows = data['rows'])
 
 		datatype_changed = data['rows'][0]['source']
 		self.refresh_context(activities = datatype_changed=='qore',

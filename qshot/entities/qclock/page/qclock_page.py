@@ -4,6 +4,8 @@ from qshot import loggers
 import qshot.gui.menus
 import qshot.gui.pages.entity_page as entity_page
 import qshot.entities.qclock.form.qclock_form as form
+import qshot.entities.qclock.page.qclock_menu as menu
+
 
 class Page(entity_page.EntityPage):
 	page_type = qshot.constants.QCLOCK_DATA
@@ -27,8 +29,9 @@ class Page(entity_page.EntityPage):
 	                      'icon': 'qicons.actions.edit_document'
 						  })]
 	    },
-
-	    c.PAGE_CLASSES: {c.QGRID_DEFAULT_MENU: qshot.gui.menus.ViewContextMenu},
+	    c.PAGE_CLASSES: {
+	        c.QGRID_MENU: menu.ViewContextMenu
+	    },
 	}
 
 

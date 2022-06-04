@@ -37,7 +37,7 @@ class QClockWindow2(window2.FunkyWindow):
 		set_windows_app_id('QClock-beta')
 
 		isinstance(app, qclock_app.QClock)
-		self.app = app.connect(self)
+		self.app = app._app_connect(self)
 		self._popup = None
 		self._activitiesDialog = None
 
@@ -204,6 +204,20 @@ class QClockWindow2(window2.FunkyWindow):
 			self._activitiesDialog.move(x, y)
 
 		self._activitiesDialog.show()
+
+	def _command_delegator(self, what, args):
+		#self.app.message_from_child(what, args)
+		pop = self.newGui.editorPopup
+		day = args['entry']['days'][args['day']]
+		pop.setText(day.get('comment') or '')
+		pop.setDebugText(u'{date}: {activity_label}'.format(**day))
+		pop.popup()
+		pop.resize(120, 75)
+		# Popup sometimmes pops up in wrong place on first show,
+		#so do this twice
+		pop.popup()
+		pop.textEdit.setFocus()
+
 
 def submit_to_core(parent, user_id, date, taskwork_rows, callback, message=''):
 	LOG.debug('submit_to_core user_id={user_id}, date={date} - {count} rows'

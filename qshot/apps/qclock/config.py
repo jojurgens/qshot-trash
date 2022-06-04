@@ -1,8 +1,9 @@
-SHOW_NEW_QCLOCK_PAGE = None
-SHOW_OLD_QCLOCK_PAGE = True
+SHOW_NEW_QCLOCK_PAGE = True
+SHOW_OLD_QCLOCK_PAGE = False
 ADD_WIDGET_TOOLTIPS = False
 SHOW_BETA_DESIGN = SHOW_NEW_QCLOCK_PAGE
 SHOW_COMMENT_POPUP = False
+SHOW_COMMENT_CONTEXTMENU = False
 
 class constants:
     ADD_ACTIVITY = 'add_activity'
@@ -14,3 +15,4 @@ class constants:
     EDIT_WEEKVIEW = 'edit_weekview'
     SHOW_ADD_ACTIVITIES_DIALOG = 'show_add_activities_dialog'
     ADD_WEEKVIEW_ACTIVITY = 'add_weekview_activity'
+    ADD_COMMENT = 'add_comment'

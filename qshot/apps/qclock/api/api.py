@@ -94,12 +94,12 @@ class Api(object):
 											  hide_empty=hide_empty)
 		return data
 
-	def save_weekview_entries(self, user, column, value, rows, what='hours'):
+	def save_weekview_entries(self, what, user, day, value, rows):
 		sqh.replace_sessions()
 		# only supporting single rows for now
 		row = rows[0]
 		if row['source']=='qore':
-			day_entry = row['days'][column]
+			day_entry = row['days'][day]
 			day_number = day_entry['date'].day
 
 			if what=='hours' and isinstance(value, basestring):
@@ -109,7 +109,7 @@ class Api(object):
 					value = float(value.replace(',', '.'))
 
 			statement = [u'UPDATE qa_hours SET']
-			if column=='comment':
+			if what=='comment':
 				statement.append(u"sheet_day_{0}_text='{1}'".format(day_number, value))
 			else:
 				statement.append(u"sheet_day_{0}={1}".format(day_number, value))
@@ -119,13 +119,20 @@ class Api(object):
 		else:
 			work = qshot.api.taskwork.find_or_create(user = user,
 													 task = row['task'],
-													 date = row['days'][column]['date'],
+													 date = row['days'][day]['date'],
 													 add_to_session = True,
 													 return_type = 'declarative',
 													 commit = False)
-			work.hours = value
+			if what=='hours':
+				work.hours = value
+			else:
+				work.comment = value
 			work.commit()
 			self.sync_tasks(None, row['user_id'], row['days'][column]['date'])
+
+	def add_comment(self, user, day, entry):
+		self.save_weekview_entries('comment', user, day, )
+
 	"""
 	def _activity_hours_filters(self, user, date):
 		filters = {

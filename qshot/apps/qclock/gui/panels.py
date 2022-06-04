@@ -4,7 +4,7 @@ from qshot import application
 from qshot.gui.pages import entity_grid as gr
 from qshot.qt import QtGui, QtCore, qtwidgets2 as qtw
 from .. import app as qclock_app
-from ..config import constants as const
+from ..config import constants as const, SHOW_COMMENT_POPUP, SHOW_COMMENT_CONTEXTMENU
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
@@ -22,21 +22,15 @@ class TaskWorkFrame(QtGui.QFrame):
 	def __init__(self, parent, app, user, date, showSubmitButton=False):
 		super(TaskWorkFrame, self).__init__(parent)
 		isinstance(app, qclock_app.QClock)
-		self.app = app.connect(self)
+		self.app = app._app_connect(self)
 
 		self.setFrameShape(QtGui.QFrame.NoFrame)
 		with qtw.VBoxLayout(self) as self.mainLayout:
 			self.setLayout(self.mainLayout)
-			with qtw.HBoxLayout() as topHorizontalLayout:
+			with qtw.HBoxLayout() as self.topHorizontalLayout:
 				#self._makeLabel(self._title)
-				topHorizontalLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
-															  QtGui.QSizePolicy.Minimum))
-
-				##if qshot.DEBUGMODE:
-				##	qshot.lib.debug.build_logwindow_button(self, topHorizontalLayout)
-				##	qshot.lib.debug.build_reload_button(self, topHorizontalLayout)
-				##	qshot.lib.debug.build_wing_button(self, topHorizontalLayout)
-                ##
+				self.topHorizontalLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
+																   QtGui.QSizePolicy.Minimum))
 				self.toogleToolbarButton = qtw.PushButton(self, clicked=self.toggleToolbar)
 
 			self.innerLayout = QtGui.QVBoxLayout()
@@ -160,11 +154,30 @@ class WorkFrame(TaskWorkFrame):
 
 
 class ShinyNewGui(TaskWorkFrame):
-	_hideToolBar = False
+	_hideToolBar = True
+
+	def __init__(self, *args, **kwargs):
+		super(ShinyNewGui, self).__init__(*args, **kwargs)
+		self.toogleToolbarButton.hide()
+
+		if SHOW_COMMENT_CONTEXTMENU:
+			from . import comment_popup
+			self.editorPopup = comment_popup.createPopup(self)
+			self.editorPopup.setAnchor(self.editorPopup.Anchor.TopCenter)
+			self.grid.VIEW.mousePressed.connect(self.gridSelectionChanged)
+			self.grid.signal_gridSelectionChanged.connect(self.gridSelectionChanged2)
+
+
 	from qshot.entities.qclock.page.qclock_page import Page as _pageClass
 	def buildPage(self):
 		super(ShinyNewGui, self).buildPage()
 		self.grid.setGroupingNEW('source')
+		##l = QtGui.QLineEdit()
+		##l.setPlaceholderText('Comment')
+		##self.mainLayout.addWidget(l)
+		##self.page.gui.page_layout.mainPageLayout.addWidget(QtGui.QPushButton('kuk'))
+		##self.page.gui.page_layout.grid_mainLayout.addWidget(QtGui.QPushButton('grid_mainLayout'))
+		##self.page.gui.page_layout.mainContentLayout.addWidget(QtGui.QPushButton('mainContentLayout'))
 
 	def contextChanged(self, context):
 		self.page.pageGrid.LOADER.fillGrid(context.qclock_entries)
@@ -174,6 +187,14 @@ class ShinyNewGui(TaskWorkFrame):
 
 	def _modelDataEdited(self, data):
 		self.app.message_from_child(const.EDIT_WEEKVIEW, data)
+
+	def gridSelectionChanged(self, data):
+		if SHOW_COMMENT_CONTEXTMENU:
+			self.editorPopup.hide()
+
+	def gridSelectionChanged2(self, data):
+		if SHOW_COMMENT_CONTEXTMENU:
+			self.editorPopup.hide()
 
 
 class Grid(gr.PageGrid):
