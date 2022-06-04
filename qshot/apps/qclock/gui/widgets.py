@@ -22,7 +22,7 @@ class Header(QtGui.QWidget):
 			self.setFixedHeight(62)
 			self.ui = self.header = header2_ui.Ui_Form()
 		app = qshot.get_app(self)
-		app.connect(self)
+		app._app_connect(self)
 
 		self.header.setupUi(self)
 		if config.SHOW_BETA_DESIGN:
@@ -96,7 +96,7 @@ class SummaryWidget(QtGui.QWidget):
 class ContextLabel(QtGui.QLabel):
 	def __init__(self, parent, app):
 		super(ContextLabel, self).__init__(parent)
-		self.app = app.connect(self)
+		self.app = app._app_connect(self)
 		self.setStyleSheet('color:grey')
 
 	def contextChanged(self, context):

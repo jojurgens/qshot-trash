@@ -15,26 +15,28 @@ if __name__ == '__main__':
 
 if 'dev' in __file__:
 	from qshot import loggers
-	for logname in ('qshot.qclock', 'qshot.api'):
-		log = loggers.getLogger('qshot.qclock')
-		log.setLevel(loggers.NAG)
+	for logname in ('qshot.apps.qclock', 'qshot.api'):
+		log = loggers.getLogger(logname)
+		log.setLevel(loggers.DEBUG)
 		loggers.addSocketHandler(log)
-else:
-	try:
-		import _qshot_bootstrap
-		LOGDIR = os.path.join(_qshot_bootstrap.PACKAGE_ROOT, 'logs', 'qclock')
-		if not os.path.exists(LOGDIR):
-			os.makedirs(LOGDIR)
-		NOW = datetime.datetime.now().strftime('%Y-%m-%d_%H.%M.%S')
 
-		QSHOT_OUTPUT = LOGDIR + '/%s_QCLOCK_OUTPUT.txt' % NOW
-		sys.stdout = open(QSHOT_OUTPUT, 'w')
-
-		from qshot.lib.qdebug import Reporter
-		rollbar = Reporter('qshot')
-		rollbar.attach_rollbar()
-	except:
-		pass
+##try:
+##	import _qshot_bootstrap
+##	LOGDIR = os.path.join(_qshot_bootstrap.PACKAGE_ROOT, 'logs', 'qclock')
+##	if not os.path.exists(LOGDIR):
+##		os.makedirs(LOGDIR)
+##	NOW = datetime.datetime.now().strftime('%Y-%m-%d_%H.%M.%S')
+##
+##	QSHOT_OUTPUT = LOGDIR + '/%s_QCLOCK_OUTPUT.txt' % NOW
+##	sys.stdout = open(QSHOT_OUTPUT, 'w')
+##except:
+##	pass
+try:
+	from qshot.lib.qdebug import Reporter
+	rollbar = Reporter('qshot')
+	rollbar.attach_rollbar()
+except:
+	pass
 
 
 if __name__ == '__main__':

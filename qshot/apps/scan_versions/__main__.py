@@ -66,6 +66,9 @@ def run(project, shots, steps, render_rootdir='', render_dirs=None,
 		manifest='', skip_thumbnails = None, **swallow):
 	project = api.resolve('Project', args.project)
 	shots, versions = None, None
+	
+	if len(steps)==1 and ',' in steps[0]:
+		steps = steps[0].split(',') # fuckit
 
 	# -------------------------------------------------------------------------
 	if args.shots:
@@ -90,14 +93,17 @@ def run(project, shots, steps, render_rootdir='', render_dirs=None,
 	for shot_id in shot_ids:
 		for step in steps:
 			try:
-				result = scan.scan_shot(project_id, shot_id, step,
-										render_rootdir = render_rootdir,
-										render_dirs = render_dirs,
-										set_version_status = set_version_status,
-										set_task_status = set_task_status,
-										thumbnails_only = thumbnails_only,
-										skip_thumbnails = skip_thumbnails,
-										manifest = manifest)
+				scan_args = dict(project = project_id, 
+								 shot = shot_id, 
+								 step = step,
+								 render_rootdir = render_rootdir,
+								 render_dirs = render_dirs,
+								 set_version_status = set_version_status,
+								 set_task_status = set_task_status,
+								 thumbnails_only = thumbnails_only,
+								 skip_thumbnails = skip_thumbnails,
+								 manifest = manifest)
+				result = scan.scan_shot(**scan_args)
 				found_versions.extend(result)
 			except scan.ExtractAovError as err:
 				ERRORS.append(err)

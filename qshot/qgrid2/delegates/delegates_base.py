@@ -312,7 +312,7 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 			return
 
 		if value is self._NULL:
-			value = self.eeditor.getValue()
+			value = editor.getValue()
 
 		if not value and self.columnSingle.code == 'code':
 			# temp bugfix when<b>delegates.py, line 418:</b>  editorClass = QtGui.QDoubleSpinBox accidentally showing editor on code column
@@ -693,7 +693,7 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 			pen = QtGui.QPen(self.cachedColors('groupRowLine'))
 			pen.setWidthF(0.6)
 			painter.setPen(pen)
-			
+
 			painter.drawLine(QtCore.QLine(x, option.rect.bottom(), w+102, option.rect.bottom()))
 			drawBlueLineLeft = len(self.parent().CONTROLLER.MODEL.modelGroupBy2) #len(self.parent().CONTROLLER.grouping()) > 1
 			if drawBlueLineLeft:

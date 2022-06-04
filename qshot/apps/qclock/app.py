@@ -255,12 +255,13 @@ class QClock(object):
 			self._log.debug('Connected child %s to app' % child)
 			self._children.append(child)
 		return self
+	_app_connect = lambda slf, *x: slf.connect(*x)
 
 	def register_widget(self, objectName, widget, *x, **xx):
 		"""
 		Same as ``App.connect()``. Provided for backwards compatibility with
 		widgets that also need to work with the Qshot version of this class"""
-		self.connect(widget)
+		self._app_connect(widget)
 
 	def message_from_child(self, what_did, *args, **kwargs):
 		"""

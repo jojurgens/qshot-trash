@@ -4,7 +4,7 @@
 from __future__ import absolute_import
 
 import datetime as dt
-from qshot import helpers as h
+from qshot import helpers as h, constants as c
 from . import qshot_hours as qs_read
 from . import qore_hours as fm_read
 
@@ -112,6 +112,7 @@ def get_weekview_hours(user, week, hide_empty=False):
 
 	for row in display_data.values():
 		row['qclock-eiw02jsj02'] = True
+		row['entity_type'] = c.QCLOCK_DATA
 
 	if hide_empty:
 		display_data2 = []

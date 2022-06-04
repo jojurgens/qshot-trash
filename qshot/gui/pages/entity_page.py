@@ -737,13 +737,6 @@ class EntityPage(object):
 		self._log.debug('_after_grid_selection_changed_DATA start')
 		rows = gridSelectionData[qgconst.SL_ROWDATA]
 
-		if hasattr(self, '_afterGridSelectionChangedSlot'):
-			# Reroute calls to another method - this is just so we can set
-			# breakpoints in one place
-			qshot.RAISE_HELL('_afterGridSelectionChangedSlot')
-			self._afterGridSelectionChangedSlot(gridSelectionData)
-			return
-
 		if self.GUI.sub_tabs or self.rightPane:
 			if self.page_type=='PublishFile':
 				#print 'HACK: self.loadManager.loadSubtabs(rows)'

@@ -383,6 +383,9 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
 					                            " to a Session. Failed to re-fetch the data."
 					                            % (pattern, hex(id(pattern))))
 				ent = table.find_one(table.id==record_id, precommit=C.precommit)
+				qshot.report_message('Re-fetched dead sqa record',
+				                     level = 'debug',
+				                     payload_data=pattern.ID)
 				resolved.append(ent)
 
 		elif isinstance(pattern, (int, long))\

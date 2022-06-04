@@ -38,7 +38,7 @@ class ToolBar(qshot.entities.work.page.work_toolbar.ToolBar):
 			from qshot.lib.qdebug.widgets import build_debugbar
 			bar = build_debugbar(self)
 			self.mainLayout.addWidget(bar)
-			self.mainLayout.addWidget(QtGui.QLabel('kuk'))
+			self.mainLayout.addWidget(QtGui.QLabel('   '))
 
 		qtw.PushButton(self, 'Add Activities',
 					   clicked = self.addActivities,
