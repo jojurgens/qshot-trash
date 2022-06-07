@@ -180,10 +180,6 @@ class QClockWindow2(QtGui.QMainWindow):
 		widget.dataSavedSignal.connect(lambda *x: self.refreshSummary())
 		return widget
 
-##	if cnf.APP_REFACTOR:
-##		def _onDataChanged(self, column, rows, value, caller='', highlight=False, hello=''):
-##			self
-
 	def setContext(self, context):
 		self.context = context
 		self.header.setContext(context)
@@ -496,20 +492,6 @@ class TaskWorkFrame(QtGui.QFrame):
 			from qshot.entities.taskwork.page import taskwork_page, taskwork_create
 			isinstance(self.toolbar.megaWidget, taskwork_create.MegaNiceToolbar)
 			isinstance(self.page, taskwork_page.Page)
-
-
-##	if cnf.APP_REFACTOR:
-##		def _onDataChanged(self, column, rows, value, caller='', highlight=False, hello=''):
-##			# We really need a method like this on Page itself, to make it easy to
-##			# to set values without having to dig through obscure private methods.
-##			# Like when we want a custom gui to set values and have the grid update immediately.
-##			#self._log.debug('%s - Data changed (%s)' % (self.__name__, column))
-##			if not getattr(self, '_qclockRerouteSaveHack', False):
-##				import entity_grid_save_refactor as save
-##				result = save.GRID_onDataChanged(self, column, rows, value,
-##					                             caller, highlight, hello)
-##			self._dataSavedSignal.emit(self, {'column': column, 'rows': rows,
-##				                              'value': value, 'result': result})
 
 	def setUser(self, user):
 		LOG.debug('setUser %s' % user)
