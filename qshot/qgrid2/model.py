@@ -65,6 +65,10 @@ class TreeItem(object):
 		# FIXME: This is very similar to getRowData
 		#        getRowData() is in RowData() and also returns item
 		#        rowInfo() is on TreeItem, so it just passes the item
+		_rowObject = {k: v for k, v in self.rowObject.__dict__.items()
+					   if not k.startswith('_')} # keep local reference for debug
+		_isGroupingRow = self.isGroupingRow
+
 		itemX, colConfigX, rowDataX, cellDataX = \
 		    self.rowObject.getRowData(index2017, self, colConfigX, caller=caller)
 		assert itemX == self
@@ -79,7 +83,7 @@ class TreeItem(object):
 			result = []
 			for thing in returnWhat:
 				if thing=='item':
-					result.append(itemX)
+					result.append(self)
 				elif thing.startswith('col'):
 					result.append(colConfigX)
 				elif thing.lower().startswith('row'):
