@@ -2,8 +2,8 @@ import time
 import qshot
 import qshot.api
 from qshot import loggers
-from qshot.apps.qclock_old import qshot_readers
 import qshot.sql.helpers as sqh
+from qshot.apps.qclock_old import qshot_readers
 from . import filemaker
 
 
@@ -49,7 +49,7 @@ class Api(object):
 		new_entries, messages = copy_previous_day(user, date)
 		return new_entries, messages
 	"""
-	def sync_tasks(self, context, user_id=None, date=None):
+	def sync_tasks(self, context, user_id=None, date=None, callback=None):
 		sqh.replace_sessions()
 		self._log.debug(str(context))
 		from qshot.apps.qclock_old import sync_hours
@@ -61,6 +61,13 @@ class Api(object):
 			'time': time.time()-tm,
 			'data': syncer.report(return_data=True)
 		})
+		if callback:
+			callback(syncer)
+		else:
+			errors = []
+			for sync in syncer.syncers:
+				errors.extend(sync.errors)
+			raise RuntimeError(' - '.join(errors))
 		return syncer
 	"""
 	def get_task_hours(self, user, date):
@@ -94,7 +101,7 @@ class Api(object):
 											  hide_empty=hide_empty)
 		return data
 
-	def save_weekview_entries(self, what, user, day, value, rows):
+	def save_weekview_entries(self, what, user, day, value, rows, callback):
 		sqh.replace_sessions()
 		# only supporting single rows for now
 		row = rows[0]
@@ -128,7 +135,8 @@ class Api(object):
 			else:
 				work.comment = value
 			work.commit()
-			self.sync_tasks(None, row['user_id'], row['days'][column]['date'])
+			self.sync_tasks(None, row['user_id'],
+							row['days'][day]['date'], callback)
 
 	def add_comment(self, user, day, entry):
 		self.save_weekview_entries('comment', user, day, )

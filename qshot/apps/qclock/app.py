@@ -305,6 +305,16 @@ class QClock(object):
 	something_happened = message_from_child
 
 	def weekview_edited(self, **data):
+		def _weekview_edited_callback(syncer, row):
+			reports = syncer.report(return_data=True)
+			errors = []
+			for rep in reports:
+				if rep['errors']:
+					if row['activity']['id'] == rep['activity_id']:
+						errors.append(rep['errors'])
+			if errors:
+				self.window.showError('\n'.join(errors))
+
 		row = data['rows'][0]
 		if row['source']=='qore' and row['days'][data['column']].get('placeholder'):
 			if not data['value']:
@@ -314,10 +324,12 @@ class QClock(object):
 			self.window.showWarning(msg, 'Beta Blues')
 			return
 
+		callback = lambda x: _weekview_edited_callback(x, row)
 		self.api.save_weekview_entries('hours', self.user,
 									   day = data['column'],
 									   value = data['value'],
-									   rows = data['rows'])
+									   rows = data['rows'],
+									   callback = callback)
 
 		datatype_changed = data['rows'][0]['source']
 		self.refresh_context(activities = datatype_changed=='qore',

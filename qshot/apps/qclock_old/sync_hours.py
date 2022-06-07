@@ -124,16 +124,20 @@ class ShitShakerSync(object):
 				'hours': ho.hours,
 				'date': ho.date,
 				'errors': '\n'.join(ho.errors + ho.fm.errors),
-				'id': fm.hours_row['id'] if fm.hours_row else ''
+				'id': fm.hours_row['id'] if fm.hours_row else '',
+				'hello': '202kwjhs0'
 			}
 
 			if fm.activity:
 				rowdict.update({
+					'activity_id': fm.activity['id'],
 					'activity': '%s (%i)' % (fm.activity['Name'],
 											 fm.activity['id']),
 					'step': fm.activity['qs_step'],
 					#'asstype': fm.activity['type']
 				})
+			else:
+				rowdict
 
 			rowvalues = [rowdict[k] for k in headers]
 			table.add_row(rowvalues)
@@ -252,17 +256,25 @@ class SyncRow(object):
 		Check status (set by self.status()) to see if this actually needs
 		syncing and has no errors, then update the qa_hours table
 		"""
-		if self.status == 'nochange':
+		status = self.status()
+		if status == 'nochange':
 			msg = 'No changes on %s' % self
 			_log2(msg) # also gotta check comment!
 			self.update_qshot('synced')
 			return msg
 
-		if self.fm.errors:
+		elif self.fm.errors:
 			self.errors.append('Unable to sync QShot entry to FM: %s' % self)
 			_log_warn(self.errors[-1])
 			self.update_qshot('error')
 			return self.errors[-1]
+
+		elif status=='error':
+			self.errors.append(status)
+			_log_warn(self.errors[-1])
+			self.update_qshot(status)
+			return self.errors[-1]
+
 
 		if not self.fm.hours_row:
 			# Found no matching hours entry in qa_hours table. Create the row
@@ -433,9 +445,6 @@ class FilemakerData(object):
 		"""
 		logmsg =  '({project[name]}/{step}/{asset_types})'.format(**self.__dict__)
 		if self.asset_types:
-			#assettype_clause = (" AND qs_asset_type='{asstype}', qs_step='{step}'"
-			#					.format(asstype=self.asset_types,
-			#							step=self.step))
 			assettype_clause = (" AND (qs_asset_type='%s'"
 								" OR qs_asset_type=''"
 								" OR qs_asset_type IS NULL)" % self.asset_types)
@@ -470,7 +479,7 @@ class FilemakerData(object):
 		if result[0]['ended_task']:
 			self._handle_error('Activity has finished')
 			_log_warn(self.errors[-1])
-			return
+			return result[0]
 
 		_log2(u"Found fm activity '%s' %s" % (result[0]['Name'], logmsg))
 		return result[0]
