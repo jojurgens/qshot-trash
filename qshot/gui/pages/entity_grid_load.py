@@ -103,7 +103,7 @@ class GridLoader(object):
 		if self.pageType in ('Asset', 'Shot', 'Sequence'): # , 'Sequence'
 			if self.pageType in ('Asset', 'Shot'):
 				if isinstance(filters, list):
-					qshot.report_message('filters is list', level='error', payload_data=filters)
+					qshot.report_message('filters is list', level='error', payload_data=filters[0])
 					filters2 = filters[0] # fail on ShotForm paste assets
 				else:
 					filters2 = filters
@@ -114,7 +114,7 @@ class GridLoader(object):
 					# No filters, so clear grid and subtabs.
 					# Fixme: Clearing the page FROM HERE is completely incompetent and should NEVER happen
 					self.DADDY.page._clearPage()
-				return
+					return
 
 			if injectRows2018:
 				raise NotImplementedError('injectRows2018 on  progressively loaded suckers')
