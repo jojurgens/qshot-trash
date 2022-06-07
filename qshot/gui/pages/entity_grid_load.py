@@ -101,19 +101,24 @@ class GridLoader(object):
 
 		CONFIG.debug['load_time_total'] = time.time()
 		if self.pageType in ('Asset', 'Shot', 'Sequence'): # , 'Sequence'
-			if (self.pageType in ('Asset', 'Shot')\
-			    ##and not injectRows2018
-			    and (not filters\
-			         or (sorted(filters.keys()) == ['text_search', 'uid']
-			             and not filters['text_search'])\
-			         or filters.keys() == ['uid'])):
-				# No filters, so clear grid and subtabs. Sequence page doesnt
-				# currently have filters, so only if page is Asset/Shot.
-				# Fixme: Clearing the page FROM HERE is completely incompetent and should NEVER happen
-				self.DADDY.page._clearPage()
+			if self.pageType in ('Asset', 'Shot'):
+				if isinstance(filters, list):
+					qshot.report_message('filters is list', level='error', payload_data=filters)
+					filters2 = filters[0] # fail on ShotForm paste assets
+				else:
+					filters2 = filters
+				if (not filters2\
+			         or (sorted(filters2.keys()) == ['text_search', 'uid']
+			             and not filters2['text_search'])\
+			         or filters2.keys() == ['uid']):
+					# No filters, so clear grid and subtabs.
+					# Fixme: Clearing the page FROM HERE is completely incompetent and should NEVER happen
+					self.DADDY.page._clearPage()
 				return
+
 			if injectRows2018:
 				raise NotImplementedError('injectRows2018 on  progressively loaded suckers')
+
 			self._loadProgressively(self.pageType, filters,
 			                        emit_selection_changed = emit_selection_changed,
 			                        injectDataIntoRows = injectDataIntoRows,
