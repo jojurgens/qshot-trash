@@ -555,11 +555,11 @@ def _argparser():
 
 def window_factory(parent=None, filters=None, splashscreen=True,
 				   attach_errorlogger='dev' not in __file__,
-				   app_class=QClock):
+				   app_class=QClock, exec_=True, show=True):
 	if config.SHOW_NEW_QCLOCK_PAGE is None or config.SHOW_OLD_QCLOCK_PAGE is None:
 		raise Exception('sljkdklsjdow9dj')
 	if not parent:
-		qapp = QtGui.QApplication([])
+		qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
 	if splashscreen is True:
 		import _init_qt
 		qapp, splashscreen = _init_qt.show_qshot_splashscreen('qclock_beta.jpg')
@@ -593,13 +593,14 @@ def window_factory(parent=None, filters=None, splashscreen=True,
 	from qshot.lib.qdebug import widgets
 	widgets.make_debug_hotkeys(window)
 
-	window.show()
+	if show:
+		window.show()
 	qclock_app.set_context(secret=123) # force loading gui with current date/user
 
 	if splashscreen:
 		splashscreen.hide()
 		splashscreen.deleteLater()
 
-	if not parent:
+	if not parent and exec_:
 		qapp.exec_()
 	return qclock_app, window
