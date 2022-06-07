@@ -418,7 +418,8 @@ class NoteApplication(qshot.core.Application):
 		else:
 			raise Exception('play what')
 
-	def send_note_mail(self, recipients, comment='', qt_widget=None, callback=None, error_callback=None):
+	def send_note_mail(self, recipients, comment='', qt_widget=None,
+	                   callback=None, error_callback=None):
 		note = self.context.current_note
 		import qshot.api.mail as mail
 		mailer = mail.send_note_mail(note, recipients,
