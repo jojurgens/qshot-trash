@@ -75,7 +75,7 @@ class App(object):
 		context data, and push it to them if the data in question has changed.
 
 		Note that whereas connected children receive all context changes, and
-		need to decide on their own what to do with it, objects that subscribe 
+		need to decide on their own what to do with it, objects that subscribe
 		to specific data, only receive it if the value has changed.
 		"""
 		self._log.info('Push context `%s`' % self.context)

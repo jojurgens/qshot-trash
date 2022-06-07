@@ -6,7 +6,7 @@ import qshot
 if __name__=='__main__':
 	sys.path.insert(0, os.path.dirname(os.path.dirname(__file__))) # py3 go to hell
 	from activity_panel import demo
-from activity_panel import app, gui
+from activity_panel import activity_panel, gui
 
 
 def run():
@@ -19,10 +19,10 @@ def run():
 		applyStyle()
 
 	def makeDialog(parent):
-		reload(app)
+		reload(activity_panel)
 		reload(gui) # this is for testing ,okay?
 
-		activity_app = app.ActivityApp()
+		activity_app = activity_panel.ActivityApp()
 		dialog = gui.ActivityDialog(parent, activity_app)
 		if gui.SHOW_DEBUGPANEL:
 			dialog.resize(900, 500)
@@ -36,7 +36,7 @@ def run():
 		dialog.move(x, y)
 
 		dialog.show()
-		app.window = dialog
+		activity_panel.window = dialog
 		activity_app.set_context()
 
 	widget = QtGui.QWidget()

@@ -25,7 +25,7 @@ class ItemList(QtGui.QWidget):
 			'searchText': ''
 		}
 
-		from .app import get_app # py3 absolute imports can go to hell
+		from .activity_panel import get_app # py3 absolute imports can go to hell
 		self.app = get_app(self)
 		self.app.subscribe(self, what)
 
