@@ -52,7 +52,7 @@ class ItemList(QtGui.QWidget):
 
 	def _buildListWidget(self):
 		self.listWidget = xtreewidget.XTreeWidget(self)
-		header = QtGui.QTreeWidgetItem(['',"Name"])
+		header = xtreewidget.XTreeWidgetItem(['',"Name"])
 		self.listWidget.setHeaderItem(header)
 
 		self.listWidget.setColumnWidth(0, 40)
@@ -92,14 +92,18 @@ class ItemList(QtGui.QWidget):
 				# Filter what rows will be displayed so that we hide inactive or
 				# none-qshot items where applicable. This ought to be done inside
 				# the listWidget, but I'm to lazy to figure out how
-				text = self._displayValue(entry)
-				item = QtGui.QTreeWidgetItem(self.listWidget, [self._displayValue(entry)])
-				item.setData(1, Qt.UserRole, entry) # used when emitting selection
-				item.setData(1, Qt.EditRole, text) # used for filtering text
-				icon = self._getIcon(entry)
-				if icon:
-					item.setIcon(0, icon)
-				self.listWidget.setFirstItemColumnSpanned(item, True) # meh
+				self.addItem(entry)
+
+	def addItem(self, entry):
+		text = self._displayValue(entry)
+		item = xtreewidget.XTreeWidgetItem(self.listWidget, [self._displayValue(entry)])
+		item.setData(1, Qt.UserRole, entry) # used when emitting selection
+		item.setData(1, Qt.EditRole, text) # used for filtering text
+		icon = self._getIcon(entry)
+		if icon:
+			item.setIcon(0, icon)
+		self.listWidget.setFirstItemColumnSpanned(item, True) # meh
+		return item
 
 	def _displayValue(self, data):
 		return data[self._columnName]
@@ -124,7 +128,6 @@ class ItemList(QtGui.QWidget):
 														 'value': item.data(1, Qt.UserRole)})
 
 
-
 class ProjectList(ItemList):
 	def __init__(self, parent, what, columnName):
 		super(ProjectList, self).__init__(parent, what, columnName)
@@ -137,6 +140,8 @@ class ProjectList(ItemList):
 		self.mainLayout.addWidget(self.qshotOnlyCheckbox)
 		self.qshotOnlyCheckbox.clicked.connect(
 			lambda x: self._changedFilters('qshotOnly', x))
+		if 'ProjectList' in str(self):
+			self.mainLayout.addWidget(qtw.Label(''))
 
 	def _applyFilters(self, rows):
 		rows = super(ProjectList, self)._applyFilters(rows)
@@ -151,14 +156,14 @@ class ProjectList(ItemList):
 class ActivityList(ProjectList):
 	def __init__(self, parent, what, columnName):
 		super(ActivityList, self).__init__(parent, what, columnName)
-		self.state['activeOnly'] = False
+		self.state['activeOnly'] = True
 
 	def build(self):
 		super(ActivityList, self).build()
-		self.activeOnlyCheckbox = QtGui.QCheckBox('Active Only')
+		self.activeOnlyCheckbox = QtGui.QCheckBox('HIde Finished')
 		self.activeOnlyCheckbox.setChecked(self.state['activeOnly'])
 
-		self.mainLayout.addWidget(self.qshotOnlyCheckbox)
+		self.mainLayout.addWidget(self.activeOnlyCheckbox)
 		self.activeOnlyCheckbox.clicked.connect(
 			lambda x: self._changedFilters('activeOnly', x))
 
@@ -184,6 +189,15 @@ class ActivityList(ProjectList):
 			return qicons.shotgun.Shot.QIcon
 		else:
 			return qicons.shotgun.Task.QIcon
+
+	def addItem(self, entry):
+		item = super(ActivityList, self).addItem(entry)
+		if entry['ended_task']:
+			#item.setTextColor(0, QtGui.QColor('yellow'))
+			item.setTextColor(0, QtGui.QColor('grey'))
+			item.setFlags(Qt.NoItemFlags)
+		return item
+
 
 
 
@@ -211,8 +225,9 @@ class TaskList(ItemList):
 		self.activeOnlyCheckBox.setChecked(self.state['activeTasksOnly'])
 
 		self.userTasksCheckBox = QtGui.QCheckBox('My Tasks Only')
-		self.userTasksCheckBox.setChecked(self.state['userTasksOnly'])
-		self.userTasksCheckBox.setEnabled(False)
+		#self.userTasksCheckBox.setChecked(self.state['userTasksOnly'])
+		#self.userTasksCheckBox.setEnabled(False)
+		self.userTasksCheckBox.hide()
 
 	def _buildLayout(self):
 		super(TaskList, self)._buildLayout()

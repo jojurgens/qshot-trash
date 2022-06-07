@@ -372,9 +372,15 @@ class QClock(object):
 
 		* Assert that current user is allowed to add use given activity.
 		  I don't think this supported in Qore, so we'll need to roll our own.
-		* Assert that activity isn't locked
 		* Fix bunch of issues when addding activities in weeks that are split across two months
 		"""
+		if activity['ended_task']:
+			self.window.showError("Activity '%s' has ended."
+								  "\nPlease talk to the production department"
+								  " if you believe this is wrong."
+								  % activity['label'].capitalize())
+			return
+
 		# Just create a task on current day - or first day of selected week
 		if self.context.week==dt.date.today().isocalendar()[1]:
 			# Context is current week, so just create a TaskWork entry for today
