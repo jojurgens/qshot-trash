@@ -7,7 +7,7 @@ from qshot.sql.model import PlayItem, Playlist, Shot, Version
 #box.content.selectedEntities()
 def pageReceivedDrop(self, view, rowData, dropped):
 	isinstance(self, entity_page.EntityPage)
-	box = self.sidebar.sideBarWidget.boxesgu['sbrev_playlists']
+	box = self.sidebar.sideBarWidget.boxes['sbrev_playlists']
 	slectedPlaylist = box.content.selectedEntities()
 	if not slectedPlaylist:
 		QtGui.QMessageBox.warning(self.widget, 'Warny warning', 'No playlist selected')
@@ -46,8 +46,13 @@ def pageReceivedDrop(self, view, rowData, dropped):
 						cut_duration = shot.cut_duration,
 						)
 		item.add_to_session()
-	item.commit()
-	self.reloadGridFromPage()
+		items.append(item)
+
+	if not items:
+		self.showAppMessage('warning', 'No fun', 'None of the dropped data appear to be Qshot versions or shots')
+	else:
+		item.commit()
+		self.reloadGridFromPage()
 
 
 import qshot.thumbnail

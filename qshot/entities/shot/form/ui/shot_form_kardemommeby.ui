@@ -523,7 +523,7 @@ QPushButton::menu-indicator {
                      <string notr="true"/>
                     </property>
                     <property name="text">
-                     <string>Notes/Tags</string>
+                     <string>Comments/Tags</string>
                     </property>
                    </widget>
                   </item>

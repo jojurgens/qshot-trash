@@ -91,14 +91,15 @@ def save(self, widget, colname, value):
 			self.app18.gui.show_warning('No shot loaded')
 
 		# Do the actual saving and injects the updated data in the grid
-		#def _onDataChanged(self, column, rows, value, caller='', highlight=False, hello=''):
-		self.formGrid._onDataChanged(column = colname,
-		                             rows = [{'entity_type': 'Shot',
-		                                      'id': int(self.gui.f_id.text())}],
-		                             value = value,
-		                             highlight = True,
-		                             hello = '30ied03',
-		                             caller = 'details_scratch.save')
+		dataChangedArgs = dict(column = colname,
+							   rows = [{'entity_type': 'Shot',
+										'id': int(self.gui.f_id.text())}],
+							   value = value,
+							   highlight = True,
+							   hello = '30ied03',
+							   caller = 'details_scratch.save')
+		self.formGrid._onDataChanged(dataChangedArgs)
+
 		name = ''
 		cnf = self.pconfig
 		config = cnf.CONFIG.get('f_'+colname, cnf.CONFIG.get('vfx_'+colname))
@@ -144,10 +145,13 @@ def save_MULTI_SHITBANG(self, colname, ids, value):
 	for id in ids:
 		data.append({'entity_type': 'Shot', 'id': id})
 
-	self.formGrid._onDataChanged(column = colname,
-	                             rowdata = data,
-	                             value = value,
-	                             caller = 'details_scratch.save_MULTI_SHITBANG')
+	dataChangedArgs = dict(column = colname,
+						   rows = data,
+						   value = value,
+						   hello = 'e2dq2qdd',
+						   caller = 'details_scratch.save_MULTI_SHITBANG')
+
+	self.formGrid._onDataChanged(**dataChangedArgs)
 	name = self.formGrid.COLUMNS[colname]['nicename']
 	try:
 		if len(ids)==1:

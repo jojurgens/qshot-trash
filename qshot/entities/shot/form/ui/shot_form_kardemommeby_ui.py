@@ -2232,7 +2232,7 @@ class Ui_Form(object):
 		self.editButton_clear.setText(_translate("Form", "Clear   ", None))
 		self.editButton_copy.setText(_translate("Form", "Copy", None))
 		self.editButton_paste.setText(_translate("Form", "Paste    ", None))
-		self.label_8.setText(_translate("Form", "Notes/Tags", None))
+		self.label_8.setText(_translate("Form", "Comments/Tags", None))
 		self.f_sm_notes.setStatusTip(_translate("Form", "Alt+N - This will be converted into Notes - equivalent to ActionPoints in FilmTracker", None))
 		self.f_sm_notes.setHtml(_translate("Form", "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\" \"http://www.w3.org/TR/REC-html40/strict.dtd\">\n"
 "<html><head><meta name=\"qrichtext\" content=\"1\" /><style type=\"text/css\">\n"

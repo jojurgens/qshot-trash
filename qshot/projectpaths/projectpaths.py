@@ -592,11 +592,14 @@ class Output(_properties_mixin.Output_PropertiesMixin):
 
 
 def get_stupid_outputdir_hack_2022(entity, step, layer='main'):
-	pth = ('{projectdir}/output/{step}/{seq}/shots/{shot}'
-		   .format(projectdir=entity['project']['path_root'],
-				   step = step,
-				   seq = entity['seqname'],
-				   shot = entity['code']))
+	if entity['entity_type']=='Task':
+		seqname = entity['code'].split('_')[0]
+		shotname = '_'.join(entity['code'].split('_')[:2])
+	else:
+		seqname = entity['seqname']
+		shotname = entity['code']
+	pth = ('{projectdir}/output/{step}/{seqname}/shots/{shotname}'
+		   .format(projectdir=entity['project']['path_root'], **locals()))
 	return pth
 
 ##if __name__=='__main__':

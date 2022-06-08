@@ -487,6 +487,7 @@ class SplitTabWidget(QtGui.QSplitter):
 		selectedHotspot = self._selected_hotspot # dhs
 		self._log.nag('   hotspot %s' % selectedHotspot)
 
+		splitTabW = None
 		if selectedHotspot == self._HS_NONE:
 			return
 		elif selectedHotspot != self._HS_OUTSIDE:

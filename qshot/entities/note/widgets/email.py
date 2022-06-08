@@ -83,7 +83,7 @@ class EmailForm(QtGui.QWidget):
 		    'recipients': recipients,
 		    'comment': self.ui.email_comment.text(),
 		    'qt_widget': self,
-		    'callback': lambda: self.setSendingMailState(state=False, confirm=True),
+		    'callback': lambda *x: self.setSendingMailState(state=False, confirm=True),
 		    'error_callback': self._onMailSendError
 		}
 		self.sig2018_sendMail.emit(args)

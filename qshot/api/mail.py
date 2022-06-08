@@ -9,8 +9,14 @@ import qshot
 from qshot import Path
 import mail_templates as tmpl
 from qshot.config.tasks import get_all_statuses
-
 from qshot.api._base import resolve
+
+
+SMTP_SERVER = '10.1.0.1'
+SMTP_PORT = 25
+DOMAIN = 'qvisten.no'
+SENDER = 'qshot@qvisten.no'
+
 class Email(object):
 	_users = None
 	def __init__(self, recipients, data):
@@ -71,8 +77,7 @@ class Email(object):
 
 		mail = {
 		    'to':         ', '.join(self.recipient_addresses),
-		    'sender':     '%s/Qshot <%s>' % (user.name,
-		                                     qshot.config.MAIL[0]),
+		    'sender':     '%s/Qshot <%s>' % (user.name, SENDER),
 		    'reply_to':   '%s <%s>' % (user.name, user.email),#, qshot.config.MAIL[0]),
 		    'subject':    subject,
 		    'text':       body_text,
@@ -82,14 +87,15 @@ class Email(object):
 			mail['attachments'] = data['attachments']
 		return mail
 
-	def send(self, callback=None):
-		from qshot.lib.gmail import GMail, Message
-		from email.mime.text import MIMEText
+	def send(self, callback=None, error_callback=None):
+		try:
+			send_mail(self.mail_data)
+		except UnicodeEncodeError:
+			error_callback(u'Failed to encode mail')
+		except Exception as err:
+			error_callback(err)
+			qshot.report_exception()
 
-		self.gmail = GMail('Qshot <%s>' % qshot.config.MAIL[0], qshot.config.MAIL[1])
-		self.text = MIMEText(self.mail_data['text'], 'plain', _charset='utf8')
-		self.message = Message(**self.mail_data)
-		self.gmail.send(self.message)
 		if callback:
 			callback(self)
 
@@ -114,18 +120,25 @@ class NoteMail(Email):
 	def subject(self, data):
 		text = (u"{prefix}{subject} ({linked_entity_type} {link_code} id:{id}"
 				.format(prefix=self._subject_prefix, **data))
-		return text
+		text2 = []
+		for t in text:
+			try:
+				text2.append(t)
+			except:
+				# unicode sorrows, deal with in Python 3
+				text2.append('*')
+		return u''.join(text2)
 
 	def body(self, data):
 		text = tmpl.NOTE_TEMPLATE.format(**data)
-		return text, text
+		return text, text.encode('ascii', 'xmlcharrefreplace')
 
 	def _collect_data(self, comment='', show_replies=True,
 					  attach_images=True, random_text=True):
 		data = self.note.extract()
 		data['subject'] = data['subject'] or ''
 		data['content'] = data['content'] or ''
-		data['comment'] = ('<i>%s</i><br><br>' % comment) if comment else ''
+		data['comment'] = (u'<i>%s</i><br><br>' % comment) if comment else ''
 
 		if attach_images:
 			# Add any attachments to note
@@ -273,29 +286,35 @@ class ReplyMail(NoteMail):
 					 'previous_reply_id': None})
 		return data
 
+#
 def send_note_mail(note, recipients=None,  comment='',
                    callback=None, error_callback=None,
 				   qthread=False, qt_widget=None):
 	tm = time.time()
+	qthread = False
 	mail = NoteMail(note, recipients, comment=comment)
 	if qthread and qt_widget:
 		mail.send_in_qthread(qt_widget, callback, error_callback)
 	else:
-		mail.send(callback)
+		mail.send(callback, error_callback)
 	return mail
 
 def send_reply_mail(reply, recipients=None,
 					qthread=False, qt_widget = None,
 					callback=None, error_callback=None):
 	tm = time.time()
+	qthread = False
 	mail = ReplyMail(reply, recipients=None, qt_widget=None)
 	if qthread:
 		mail.send_in_qthread(qt_widget, callback, error_callback)
 	else:
-		mail.send(callback)
+		try:
+			mail.send(callback, error_callback)
+		except Exception as err:
+			callable
 	return mail
 
-
+'''
 class _QtMailThread(object):
 	"""Wraps QThread class, so that we don't have to import Qt in order to
 	import this module"""
@@ -324,46 +343,54 @@ class _QtMailThread(object):
 					self.running = False
 
 				def run(self):
+					self.sendingMail.emit()
 					try:
-						from qshot.lib.gmail import GMail, Message
-						from email.mime.text import MIMEText
-						self.running = True
-						data = self.mail_data.copy()
-
-						if data.get('attachments'):
-							data['attachments'] = self._encodeAttachments(data['attachments'])
-
-						gmail = GMail('Qshot <%s>' % qshot.config.MAIL[0],
-						              qshot.config.MAIL[1])
-
-						self.sendingMail.emit()
-						message = Message(**data)
-						self.result = gmail.send(message)
-
-						self.done = True
+						send_email(self.mail_data)
 						self.mailSent.emit()
-						self.running = False
 					except Exception as err:
 						qshot.report_exception()
 						self.error.emit(err)
-					self.done = True
-					self.mailSent.emit()
-					self.running = False
-
-				def _encodeAttachments(self, attachments):
-					from email.mime.image import MIMEImage
-					if isinstance(attachments, basestring):
-						attachments = [attachments]
-					encoded = []
-					for i, attach in enumerate(attachments):
-						path, name = Path(attach['path']), attach['name']
-						if path.exists():
-							fp = open(path, 'rb')
-							subtype = path.ext2
-							img = MIMEImage(fp.read(), _subtype=subtype, name=name)
-							fp.close()
-							encoded.append(img)
-					return encoded
 
 			self.__class__._qthread = SendMailThread
 		return self.__class__._qthread
+'''
+
+
+def send_mail(data):
+	import email, smtplib
+	from email.mime.multipart import MIMEMultipart
+	from email.mime.text import MIMEText
+
+	message = MIMEMultipart()
+	message["From"] = data['sender']
+	message["To"] = data['to'] #','.join(receiver_email)
+	message["Subject"] = data['subject']
+
+	if data.get('attachments'):
+		attach = data['attachments']
+		attachments = _encode_attachments(data['attachments'])
+		for at in attachments:
+			message.attach(at)
+
+	message.attach(MIMEText(data['html'], "html"))
+
+	server = smtplib.SMTP(SMTP_SERVER, SMTP_PORT)
+	server.ehlo()
+	res = server.sendmail(data['sender'], data['to'],
+						  message.as_string())
+	server.close()
+
+def _encode_attachments(attachments):
+	from email.mime.image import MIMEImage
+	if isinstance(attachments, basestring):
+		attachments = [attachments]
+	encoded = []
+	for i, attach in enumerate(attachments):
+		path, name = Path(attach['path']), attach['name']
+		if path.exists():
+			fp = open(path, 'rb')
+			subtype = path.ext2
+			img = MIMEImage(fp.read(), _subtype=subtype, name=name)
+			fp.close()
+			encoded.append(img)
+	return encoded
