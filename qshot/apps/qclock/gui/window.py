@@ -169,6 +169,14 @@ class QClockWindow2(window2.FunkyWindow):
 		#QtGui.QMessageBox.information(self, 'Happy FuckMonkey', message)
 		self.showPopupMessage('Synced hours')
 
+		from qshot.qt.widgets.dialogs import TextDialog
+		reply = TextDialog(self, 'Synced to Qore',
+						   headerText = '',
+						   text = '<pre>%s</pre>' % message,
+						   html=True)
+		reply.resize(666, 330)
+		reply.exec_()
+
 	def _submitWarningCallback(self, message):
 		from qshot.qt.widgets.dialogs import TextDialog
 		dlg = TextDialog(self, 'Sync to Qore',
