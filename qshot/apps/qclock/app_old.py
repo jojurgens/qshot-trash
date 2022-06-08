@@ -29,7 +29,7 @@ def _python3_absolute_imports_can_go_fuck_themself(splashscreen):
 
 import qshot
 from . import app as app_new
-qshot._RUNNING_QCLOCK2 = False
+qshot._RUNNING_QCLOCK2 = True
 
 import qshot
 import qshot.lib.helpers as h
