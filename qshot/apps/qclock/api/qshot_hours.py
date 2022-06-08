@@ -8,7 +8,7 @@ from qshot.sql import model as m
 
 from .cache import Cache
 
-def get_qs_hours(user_id, dates, pissebasj):
+def get_qs_hours(user_id, dates, fm_rows):
 	# fixme:
 	# 2022-05-24: I don't know what I was gonna write above.
 	#             But obviously, something needed fixing!
@@ -89,14 +89,15 @@ def get_qs_hours(user_id, dates, pissebasj):
 		rows.append(entry)
 
 		# debug temp
-		kuken = []
-		for k in sorted(entry):
-			if k not in pissebasj[0]:
-				print('not in fm: '+k)
-				kuken.append(k)
-		for k in sorted(pissebasj[0].keys()):
-			if k not in entry:
-				print('not in qs: '+k)
+		if fm_rows:
+			not_in_fm = []
+			for k in sorted(entry):
+				if k not in fm_rows[0]:
+					print('not in fm: '+k)
+					not_in_fm.append(k)
+			for k in sorted(fm_rows[0].keys()):
+				if k not in entry:
+					print('not in qs: '+k)
 	return rows
 
 
