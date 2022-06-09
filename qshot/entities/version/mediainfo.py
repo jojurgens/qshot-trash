@@ -47,7 +47,10 @@ def set_version_info(v, path=''):
 
 	if path.ext2 in FILETYPES_MOVIE:
 		print('Check mov: %s' % path)
-		meta = v.metadata
+		if v._metadata:
+			meta = eval(v._metadata)
+		else:
+			meta = {}
 		info = vid.MediaInfo(path)
 		meta['media'] = {
 			'bit_rate': getattr(info, 'bit_rate', None),
