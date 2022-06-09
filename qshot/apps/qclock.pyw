@@ -13,6 +13,10 @@ if __name__ == '__main__':
 	except:
 		_splashscreen = None
 
+import qshot
+qshot._SHOW_OLD_QCLOCK_PAGE = True
+qshot._SHOW_NEW_QCLOCK_PAGE = False
+
 from qshot import loggers
 qslog = loggers.getLogger('qshot')
 qslog.setLevel(loggers.INFO)

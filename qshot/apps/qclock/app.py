@@ -28,30 +28,13 @@ if __name__ == '__main__':
 		_x = os.path.dirname(_x)
 	imp.load_module('startup', *imp.find_module('startup', [_x])).startup()
 
-	from qshot.apps.qclock import config
-	if config.SHOW_OLD_QCLOCK_PAGE is None:
-		config.SHOW_OLD_QCLOCK_PAGE = False
-	config.SHOW_NEW_QCLOCK_PAGE = True
-	config.SHOW_BETA_DESIGN = True
-	try:
-		import _init_qt
-		_splash = 'qclock_beta.jpg' if config.SHOW_BETA_DESIGN else 'schedule.jpg'
-		_qapp, _SPLASHSCREEN = _init_qt.show_qshot_splashscreen(_splash)
-	except:
-		_SPLASHSCREEN = None
-
 	import qshot
-	if config.SHOW_OLD_QCLOCK_PAGE:
-		from qshot.apps.qclock import app, app_old
-		config.SHOW_NEW_QCLOCK_PAGE = True # yes, again. Seriously
-		config.SHOW_BETA_DESIGN = True
-		qshot._RUNNING_QCLOCK2 = True # fuck you, Python 3
-		app.window_factory(splashscreen=_SPLASHSCREEN,
-						   app_class=app_old.QClockOld)
-	else:
-		from qshot.apps.qclock import app
-		app.window_factory(splashscreen=_SPLASHSCREEN)
-	sys.exit(0)
+	import qshot.apps.qclock_beta
+	qshot._SHOW_OLD_QCLOCK_PAGE = False
+	qshot._SHOW_NEW_QCLOCK_PAGE = True
+	qshot.apps.qclock_beta.show_splashscreen()
+	qshot.apps.qclock_beta.run()
+	sys.exit(1)
 
 _total_time = time.time()
 
@@ -61,7 +44,7 @@ import qshot.lib.helpers as h
 from . import config
 from . import __version__, __minor_version__
 
-if config.SHOW_OLD_QCLOCK_PAGE:
+if qshot._SHOW_OLD_QCLOCK_PAGE:
 	from .api import api_old as api
 else:
 	from . import api
@@ -164,11 +147,11 @@ class QClock(object):
 						  or self.context.user != self.user):
 			force = True
 
-		if config.SHOW_NEW_QCLOCK_PAGE and (force or qclock_entries is None):
+		if qshot._SHOW_NEW_QCLOCK_PAGE and (force or qclock_entries is None):
 			data['qclock_entries'] = \
 				self.api.get_weekview_entries(self.user, self.week, self.hide_empty)
 
-		if config.SHOW_OLD_QCLOCK_PAGE:
+		if qshot._SHOW_OLD_QCLOCK_PAGE:
 			if force or activities is None:
 				data['activities'] = self.api.get_activitity_hours(None, self.user,
 																   date=self.date)
@@ -189,7 +172,7 @@ class QClock(object):
 
 		wrongness = [k for k,v in data.items() if v is None]
 		if wrongness:
-			if wrongness==['qclock_entries'] and not config.SHOW_NEW_QCLOCK_PAGE:
+			if wrongness==['qclock_entries'] and not qshot._SHOW_NEW_QCLOCK_PAGE:
 				pass
 			else:
 				raise Exception('Missing data for %s' % ', '.join(wrongness))
@@ -560,7 +543,7 @@ def _argparser():
 def window_factory(parent=None, filters=None, splashscreen=True,
 				   attach_errorlogger='dev' not in __file__,
 				   app_class=QClock, exec_=True, show=True):
-	if config.SHOW_NEW_QCLOCK_PAGE is None or config.SHOW_OLD_QCLOCK_PAGE is None:
+	if qshot._SHOW_NEW_QCLOCK_PAGE is None or qshot._SHOW_OLD_QCLOCK_PAGE is None:
 		raise Exception('sljkdklsjdow9dj')
 	if not parent:
 		qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
@@ -585,10 +568,10 @@ def window_factory(parent=None, filters=None, splashscreen=True,
 	window.submitSignal.connect(
 		lambda x: qclock_app.sync_tasks(x['success'], x['warn'], x['error']))
 
-	if config.SHOW_NEW_QCLOCK_PAGE and config.SHOW_OLD_QCLOCK_PAGE:
+	if qshot._SHOW_NEW_QCLOCK_PAGE and qshot._SHOW_OLD_QCLOCK_PAGE:
 		window.resize(1250, 800)
 		window.centerOnScreen()
-	elif config.SHOW_NEW_QCLOCK_PAGE:
+	elif qshot._SHOW_NEW_QCLOCK_PAGE:
 		window.resize(720, 600)
 
 	if filters:

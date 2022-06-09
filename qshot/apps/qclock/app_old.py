@@ -18,14 +18,6 @@ import os, sys, time
 import datetime as dt
 import imp
 from . import config
-config.SHOW_OLD_QCLOCK_PAGE = True
-config.SHOW_NEW_QCLOCK_PAGE = False
-config.SHOW_BETA_DESIGN = False
-
-def _python3_absolute_imports_can_go_fuck_themself(splashscreen):
-	app_new.window_factory(splashscreen=splashscreen,
-						   app_class=QClockOld)
-	sys.exit(0)
 
 import qshot
 from . import app as app_new

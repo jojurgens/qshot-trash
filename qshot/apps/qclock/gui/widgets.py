@@ -15,7 +15,7 @@ class Header(QtGui.QWidget):
 
 	def __init__(self, parent, user, date):
 		super(Header, self).__init__(parent)
-		if config.SHOW_OLD_QCLOCK_PAGE:
+		if qshot._SHOW_OLD_QCLOCK_PAGE:
 			self.setFixedHeight(88)
 			self.ui = self.header = header_ui.Ui_Form()
 		else:
@@ -37,7 +37,7 @@ class Header(QtGui.QWidget):
 		self.ui.userCombo.setup(user['login'])
 		self.ui.userCombo.userSelectedSignal.connect(self.userChanged)
 
-		if config.SHOW_OLD_QCLOCK_PAGE:
+		if qshot._SHOW_OLD_QCLOCK_PAGE:
 			qth.setValue(self.ui.dateEdit, date)
 			self.ui.dateEdit.dateChanged.connect(
 				lambda x: self.dateChanged.emit(x.toPyDate()))

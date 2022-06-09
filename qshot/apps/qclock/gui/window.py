@@ -41,7 +41,7 @@ class QClockWindow2(window2.FunkyWindow):
 		self._popup = None
 		self._activitiesDialog = None
 
-		if config.SHOW_OLD_QCLOCK_PAGE:
+		if qshot._SHOW_OLD_QCLOCK_PAGE:
 			self.buildOldGui()
 		else:
 			self.buildNewGui()
@@ -85,7 +85,7 @@ class QClockWindow2(window2.FunkyWindow):
 						self.contextLabel = widgets.ContextLabel(self, self.app)
 						self.oldGuiLayout.addWidget(self.contextLabel)
 
-				if config.SHOW_NEW_QCLOCK_PAGE:
+				if qshot._SHOW_NEW_QCLOCK_PAGE:
 					self.newGui = self._setupQshotFrame(panels.ShinyNewGui,
 														self.mainLayout)
 
@@ -111,7 +111,7 @@ class QClockWindow2(window2.FunkyWindow):
 		header.reloadClicked.connect(
 			lambda *x: self.app.set_context(force=True, secret=123))
 
-		if config.SHOW_OLD_QCLOCK_PAGE:
+		if qshot._SHOW_OLD_QCLOCK_PAGE:
 			header.dateChanged.connect(self.dateChangedSignal)
 			header.submitClicked.connect(self.submit)
 			#self.mainLayout.addLayout(header.ui.mainLayout)

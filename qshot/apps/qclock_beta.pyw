@@ -1,5 +1,6 @@
 from __future__ import absolute_import
 import os, sys, time, datetime
+
 if __name__ == '__main__':
 	_here = os.path.dirname(__file__)
 	if _here == '': _here = os.getcwd()
@@ -11,11 +12,17 @@ if __name__ == '__main__':
 	#	_qapp, _splashscreen = _init_qt.show_qshot_splashscreen('qclock_beta.jpg')
 	#except:
 	#	_splashscreen = None
+
+_SPLASHSCREEN_PROCESS = None
+def show_splashscreen():
+	global _SPLASHSCREEN_PROCESS
 	import subprocess
 	splashscript = __file__.split('apps')[0] + '/apps/qclock/gui/splashscreen.py'
-	process = subprocess.Popen(r'python ' + splashscript,
-							   stdout=subprocess.PIPE, shell=False,
-							   creationflags=0x08000000)
+	_SPLASHSCREEN_PROCESS = subprocess.Popen(r'python ' + splashscript,
+	                                         stdout=subprocess.PIPE, shell=False,
+	                                         creationflags=0x08000000)
+if __name__ == '__main__':
+	show_splashscreen()
 
 from qshot import loggers
 qslog = loggers.getLogger('qshot')
@@ -41,26 +48,43 @@ if 'dev' not in __file__:
 	except:
 		pass
 
+def run():
+	import qshot
+	qshot._SHOW_NEW_QCLOCK_PAGE = True
+	qshot._SHOW_OLD_QCLOCK_PAGE = False
 
-if __name__ == '__main__':
 	from qshot.qt import QtGui
 	qapp = QtGui.QApplication([])
 	from qshot import __version__
 	print('qshot %s' % __version__)
 
-	from qclock import config
-	config.SHOW_NEW_QCLOCK_PAGE = True
-	config.SHOW_OLD_QCLOCK_PAGE = True
+	from qshot.apps.qclock import config
 
-	from qclock import app, app_old
-	app_class =  (app_old.QClockOld if config.SHOW_OLD_QCLOCK_PAGE
+	from qshot.apps.qclock import app, app_old
+	app_class =  (app_old.QClockOld if qshot._SHOW_OLD_QCLOCK_PAGE
 				  else app.QClock)
 	qclock_app, window = app.window_factory(None, splashscreen=None,
 											exec_=False, show=False,
 											app_class = app_class)
-	process.kill()
+	if _SPLASHSCREEN_PROCESS:
+		_SPLASHSCREEN_PROCESS.kill()
 	window.show()
 
 	QtGui.QApplication.instance().exec_()
-	#os.killpg(os.getpgid(process.pid), signal.SIGTERM)
 	sys.stdout.close()
+
+if __name__ == '__main__':
+	run()
+	#import qshot
+	#if 1:#'-coverage' in sys.argv:
+	#	from coverage import Coverage
+	#	from qshot import Path
+	#	cov_dir = Path(r'C:\qvisten_pipeline\qshot_dump\coverage\qclock')
+	#	cov_dir.mkdir()
+	#	cov = Coverage()
+	#	cov.start()
+    #
+	#	run()
+	#	cov.stop()
+	#	cov.html_report(directory=cov_dir)
+	#	(cov_dir / 'qclock_app_py.html').startfile()

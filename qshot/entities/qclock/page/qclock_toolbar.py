@@ -34,7 +34,7 @@ class ToolBar(qshot.entities.work.page.work_toolbar.ToolBar):
 			self.addWidget(qtw.Label(self, '                         ',
 				                     sizePolizy=[QtGui.QSizePolicy.Expanding,
 				                                 QtGui.QSizePolicy.Minimum]))
-		if qshot.DEBUGMODE and not qshot.apps.qclock.config.SHOW_OLD_QCLOCK_PAGE:
+		if qshot.DEBUGMODE and not qshot._SHOW_OLD_QCLOCK_PAGE:
 			from qshot.lib.qdebug.widgets import build_debugbar
 			bar = build_debugbar(self)
 			self.mainLayout.addWidget(bar)
