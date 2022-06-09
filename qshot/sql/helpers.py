@@ -134,7 +134,7 @@ def replace_sessions(caller='', print_=False, exception=None, _log_warning=False
 		caller # breakpoint helper
 	msg = ("Replace SQL session (caller='%s')" % caller
 	       if caller else "Replace SQL session")
-	_LOG.warn(msg) if _log_warning else _LOG.debug(msg)
+	_LOG.warn(msg) if _log_warning else _LOG.nag(msg)
 
 
 	assert exception is None or isinstance(exception, Exception), TypeError
@@ -189,7 +189,7 @@ def replace_sessions(caller='', print_=False, exception=None, _log_warning=False
 		print(msg)
 		_LOG.info(msg)
 	else:
-		_LOG.debug(msg)
+		_LOG.nag(msg)
 
 	# Remove saved user from LoggedInUser, since it belongs to an expired session?
 	qshot.LoggedInUser.clear()

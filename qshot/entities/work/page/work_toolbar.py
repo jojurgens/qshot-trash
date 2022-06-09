@@ -10,8 +10,7 @@ from qshot.gui import toolbar3
 from qshot.apps.qclock_old.sync_hours_helpers import _log1, _log2
 
 from qshot import loggers
-LOG = loggers.getLogger('qshot.qclock.create')
-LOG.setLevel(loggers.NAG)
+LOG = loggers.getLogger(__name__)
 
 
 class ToolBar(toolbar3.ToolBar):

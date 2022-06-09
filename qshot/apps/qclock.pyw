@@ -13,13 +13,17 @@ if __name__ == '__main__':
 	except:
 		_splashscreen = None
 
-if 'dev' in __file__:
-	from qshot import loggers
-	for logname in ('qshot.qclock', 'qshot.api'):
-		log = loggers.getLogger('qshot.qclock')
-		log.setLevel(loggers.NAG)
-		loggers.addSocketHandler(log)
-else:
+from qshot import loggers
+qslog = loggers.getLogger('qshot')
+qslog.setLevel(loggers.INFO)
+loggers.getLogger('qshot.apps').setLevel(loggers.NAG)
+for logname in ('qshot.api', 'qshot.entities.qclock',
+				'qshot.entities.taskwork', 'qshot.entities.work'):
+	loggers.getLogger(logname).setLevel(loggers.DEBUG)
+loggers.addSocketHandler(qslog)
+loggers.addStdoutHandler(qslog, format_template='%(levelname)6s %(asctime)s - %(name)s - %(lineno)s : %(funcName)s - %(message)s')
+
+if 'dev' not in __file__.lower():
 	try:
 		import _qshot_bootstrap
 		LOGDIR = os.path.join(_qshot_bootstrap.PACKAGE_ROOT, 'logs', 'qclock')
@@ -40,7 +44,6 @@ else:
 if __name__ == '__main__':
 	from qshot import __version__
 	print('qshot %s' % __version__)
-	print('python3_absolute_imports_can_go_fuck_themself')
 	from qclock import app_old
 	from qclock import app # must go AFTER app_old
 	app.window_factory(splashscreen=_splashscreen,

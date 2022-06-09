@@ -71,7 +71,7 @@ def reconnect_fm():
 
 
 def execute_fm_query(querystr, commit=False, use_default_connection=True,
-					 use_test_db=False, quiet=False, admin_user=False):
+					 use_test_db=False, quiet=False, admin_user=False, query_name=''):
 	tm = time.time()
 
 	if use_test_db:
@@ -121,14 +121,16 @@ def execute_fm_query(querystr, commit=False, use_default_connection=True,
 	result = cursor.fetchall()
 
 	if not quiet:
+		tm = time.time()-tm
 		queryclean = ' '.join([x.strip() for x in querystr.split('\n')])
 		if querystr.lower().startswith('select'):
-			_log_sql_message(u'FM: Found {count} row{s} in {tm:.2f} seconds with query "{query}"'
-							 .format(count=len(result), s='' if len(result)==1 else '',
-									 tm=time.time()-tm, query=queryclean))
+			_log_sql_message(u'fm: {query_name} - Found {count} row{s} in {tm:.2f} sec - "{queryclean}"'
+							 .format(count=len(result),
+									 s='' if len(result)==1 else '',
+									 **locals()))
 		else:
-			_log_sql_message(u'FM: Executed query in {tm:.2f} seconds - "{q}"'
-							 .format(tm=time.time()-tm, q=queryclean))
+			_log_sql_message(u'fm: {query_name} - Executed in {tm:.2f} seconds - "{queryclean}"'
+							 .format(**locals()))
 
 	if commit:
 		connection.commit()

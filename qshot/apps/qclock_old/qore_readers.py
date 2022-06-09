@@ -3,12 +3,12 @@
 import time
 import datetime as dt
 import qshot
-from qshot import api
+from qshot import api, loggers
 from qshot.api import find
 
 from qshot.apps.fmsync import filemaker as fm
 from .sync_hours_helpers import _log1, _log2, _log3, _log_error, _log_warn, _log_sql_message
-
+LOG = loggers.getLogger(__name__)
 
 """
 2021-06-21 21:54
@@ -56,6 +56,7 @@ def get_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None,
 	Get mega list of all hours from Filemaker, with names merged in from
 	qa_employees_safe and qa_activities. Add Qshot user records where match found
 	"""
+	LOG.debug('')
 	# Always recycle connection
 	fm.reconnect_fm()
 
@@ -78,7 +79,8 @@ def get_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None,
 					 "\n    AND (qs_step IS NULL OR qs_step='')")
 
 
-	fmhours = fm.execute_fm_query(querystr, use_test_db=use_test_db)
+	fmhours = fm.execute_fm_query(querystr, use_test_db=use_test_db,
+	                              query_name='qore.readers.get_hours')
 
 	if get_qshot_users:
 		qs_users = {x['fm']: qshot._entity_hash(x)
@@ -172,6 +174,7 @@ else:
 		return normalize_hours_NEW(**args)
 
 
+import pprint
 def normalize_hours_NEW(filters=None, qshot_activities=False,
                         filter_days=False, filter_dates=None,
                         use_test_db=False, show_all_activities=True,
@@ -190,6 +193,14 @@ def normalize_hours_NEW(filters=None, qshot_activities=False,
 ##	# but trying to remember the syntax gives me nose bleeds
 ##	def killme(x, y):
 ##		# Arntzen Party
+	LOG.debug('arntzen party')
+	args = locals().copy()
+	try:
+		args['cond'] = filters['conditions'][0]['conditions']
+		args.pop('filters')
+	except:
+		pass
+	print('normalize_hours:\n%s\n' % pprint.pformat(args))
 
 	tm = time.time()
 	# Get list of all hours from Filemaker, with names merged in from
@@ -379,6 +390,7 @@ def get_activities(project_id=None, qshot_activities=None, entity_type='',
 	However, we may have a single activity with no asset type specified for
 	some steps - for example design
 	"""
+	LOG.debug('')
 	from qshot.config.tasks import get_steps_all
 	from qshot import api
 	qs_steps = get_steps_all()
@@ -416,9 +428,9 @@ def get_activities(project_id=None, qshot_activities=None, entity_type='',
 		clauses.append("ended_task=0")
 
 	query = 'SELECT * FROM Qa_activities WHERE \n  ' + '\n  AND '.join(clauses)
-	print(query)
+	#print('# get_activities query:\n%s\n' % query)
 
-	activities = fm.execute_fm_query(query)
+	activities = fm.execute_fm_query(query, query_name='get_activities')
 
 	for ac in activities:
 		if ac['qs_step'] in (None, '', '-none'):

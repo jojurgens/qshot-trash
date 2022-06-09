@@ -233,6 +233,7 @@ class MegaNiceToolbar(QtGui.QWidget):
 		return True
 
 	def setProject(self, project):
+		LOG.debug('set project %s' % project['code'])
 		self._project = project
 		for project_id, bar in self.entityBarWidgets.items():
 			bar.setVisible(project_id == project['id'])
@@ -328,7 +329,7 @@ class MegaNiceToolbar(QtGui.QWidget):
  		print('%s\n%s _addTaskClicked: gui values:\n%s\n%s'
 		       % ('-'*100, datetime.datetime.now(),
 		          pprint.pformat(values), '.'*100))
-		_log1('Add task button clicked: {project[code]}/{entity[code]}({entity[id]}), {step}'
+		_log2('Add task button clicked: {project[code]}/{entity[code]}({entity[id]}), {step}'
 		      .format(**values), LOG)
 
 		if qshot._RUNNING_QCLOCK2:
@@ -441,6 +442,7 @@ class RecentTasksCombo(qtw.Combo):
 		self.app = qshot.connect_app(self)
 
 	def contextChanged(self, context):
+		LOG.nag('')
 		if 'dev' in __file__:
 			try:
 				self.setToolTip(repr(context))
@@ -449,6 +451,7 @@ class RecentTasksCombo(qtw.Combo):
 		self.setup(context.recent_tasks)
 
 	def setup(self, user_id_or_data):
+		LOG.nag('')
 		if qshot._RUNNING_QCLOCK2:
 			entries = user_id_or_data
 		else:
@@ -519,7 +522,7 @@ def create_taskwork_entry(user, entity, step, date):
 		'date': date
 	}
 	_log1("qshot.api.taskwork.create_taskwork(user={user},"
-		  " entity={entity}, step='{step}')".format(**args), LOG)
+		  " entity={entity[code]}, step='{step}', date={date})".format(**args), LOG)
 	#return qshot.api.taskwork.create_taskwork(**args)
 	work, new = api.taskwork.find_or_create(return_type='entdict',
 											debug={'return_new': True}, **args)
