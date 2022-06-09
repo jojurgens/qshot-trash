@@ -13,6 +13,8 @@ from . import api
 
 class Api(api.Api):
 	_log = loggers.getLogger(__name__+'.Api')
+	def __init__(self, *args, **kwargs):
+		super(Api, self).__init__(*args, **kwargs)
 
 	"""
 	def __init__(self, report):
@@ -178,7 +180,7 @@ class Api(api.Api):
 
 	# Qshot stuff..............................................................
 	def get_task_steps(self, entity_type, project, asset_type):
-		self._log.debug('%s %s %s' % (entity_type, project['code'], asset_type))
+		self._log.debug('get_task_steps %s %s %s' % (entity_type, project['code'], asset_type))
 		return qshot_readers.taskwork_steps(entity_type, project, asset_type,
 											query_name='App.api.get_task_steps')
 

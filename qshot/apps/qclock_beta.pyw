@@ -17,30 +17,29 @@ if __name__ == '__main__':
 							   stdout=subprocess.PIPE, shell=False,
 							   creationflags=0x08000000)
 
-if 'dev' in __file__:
-	from qshot import loggers
-	for logname in ('qshot.apps.qclock', 'qshot.api'):
-		log = loggers.getLogger(logname)
-		log.setLevel(loggers.DEBUG)
-		loggers.addSocketHandler(log)
+from qshot import loggers
+qslog = loggers.getLogger('qshot')
+qslog.setLevel(loggers.DEBUG)
+loggers.addSocketHandler(qslog)
+if 'dev' not in __file__:
+	loggers.addStdoutHandler(qslog, format_template='%(levelname)5s %(asctime)s - %(name)s - %(lineno)s : %(funcName)s - %(message)s')
 
-##try:
-##	import _qshot_bootstrap
-##	LOGDIR = os.path.join(_qshot_bootstrap.PACKAGE_ROOT, 'logs', 'qclock')
-##	if not os.path.exists(LOGDIR):
-##		os.makedirs(LOGDIR)
-##	NOW = datetime.datetime.now().strftime('%Y-%m-%d_%H.%M.%S')
-##
-##	QSHOT_OUTPUT = LOGDIR + '/%s_QCLOCK_OUTPUT.txt' % NOW
-##	sys.stdout = open(QSHOT_OUTPUT, 'w')
-##except:
-##	pass
-try:
-	from qshot.lib.qdebug import Reporter
-	rollbar = Reporter('qshot')
-	rollbar.attach_rollbar()
-except:
-	pass
+if 'dev' not in __file__:
+	try:
+		import _qshot_bootstrap
+		LOGDIR = os.path.join(_qshot_bootstrap.PACKAGE_ROOT, 'logs', 'qclock')
+		if not os.path.exists(LOGDIR):
+			os.makedirs(LOGDIR)
+		NOW = datetime.datetime.now().strftime('%Y-%m-%d_%H.%M.%S')
+
+		QSHOT_OUTPUT = LOGDIR + '/%s_QCLOCK_OUTPUT.txt' % NOW
+		sys.stdout = open(QSHOT_OUTPUT, 'w')
+
+		from qshot.lib.qdebug import Reporter
+		rollbar = Reporter('qshot')
+		rollbar.attach_rollbar()
+	except:
+		pass
 
 
 if __name__ == '__main__':
@@ -48,13 +47,17 @@ if __name__ == '__main__':
 	qapp = QtGui.QApplication([])
 	from qshot import __version__
 	print('qshot %s' % __version__)
-	print('python3_absolute_imports_can_go_fuck_themself')
-	from qclock import app, config
+
+	from qclock import config
 	config.SHOW_NEW_QCLOCK_PAGE = True
 	config.SHOW_OLD_QCLOCK_PAGE = True
 
+	from qclock import app, app_old
+	app_class =  (app_old.QClockOld if config.SHOW_OLD_QCLOCK_PAGE
+				  else app.QClock)
 	qclock_app, window = app.window_factory(None, splashscreen=None,
-											exec_=False, show=False)
+											exec_=False, show=False,
+											app_class = app_class)
 	process.kill()
 	window.show()
 

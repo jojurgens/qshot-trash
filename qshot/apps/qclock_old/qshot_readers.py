@@ -10,6 +10,8 @@ from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
 def taskwork_steps(entity_type, project, asset_type, query_name=''):
+	LOG.debug('taskwork_steps %s %s %s'
+			  % (entity_type, project['code'], asset_type))
 	if qshot._RUNNING_QCLOCK2 and not query_name:
 		qshot.RAISE_HELL('query name')
 	activities = qore_readers.get_activities(project['fm'],
@@ -27,6 +29,8 @@ def taskwork_steps(entity_type, project, asset_type, query_name=''):
 	return steps
 
 def recent_tasks(user_id, query_name=''):
+	LOG.debug('Get recent tasks for user %i (%s)'
+			  % (user_id, query_name))
 	if qshot._RUNNING_QCLOCK2 and not query_name:
 		qshot.RAISE_HELL('query name')
 	from qshot.sql.model import TaskWork
@@ -50,6 +54,8 @@ def recent_tasks(user_id, query_name=''):
 	return active_recent
 
 def user_tasks(user_id, query_name=''):
+	LOG.debug('Get user tasks for user %i (%s)'
+			  % (user_id, query_name))
 	if qshot._RUNNING_QCLOCK2 and not query_name:
 		qshot.RAISE_HELL('query name')
 	querystr = """

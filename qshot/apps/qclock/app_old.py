@@ -29,7 +29,7 @@ def _python3_absolute_imports_can_go_fuck_themself(splashscreen):
 
 import qshot
 from . import app as app_new
-qshot._RUNNING_QCLOCK2 = False
+qshot._RUNNING_QCLOCK2 = True
 
 import qshot
 import qshot.lib.helpers as h
@@ -285,10 +285,12 @@ class QClockOld(app_new.QClock):
 							 tasks = datatype_changed=='qshot')
 	"""
 	def set_taskwork_value(self, ids, column, value, return_type):
+		LOG.info('Old app set_taskwork_value')
 		self.api.set_column_value('TaskWork', ids, column, value, return_type)
 		self.refresh_context(tasks=True)
 
 	def update_fm_activities(self, entities, column, value):
+		LOG.info('Old app update_fm_activities')
 		self.api._update_fm_activities(entities, column, value)
 		self.refresh_context(activities=True)
 	"""
@@ -332,6 +334,8 @@ class QClockOld(app_new.QClock):
 			'step': step,
 			'date': self.date
 		}
+		LOG.info('Old app create_work_entry for {user[code]}/{step}/{date} on {entity[code]}'
+				 .format(**args))
 
 		try:
 			work, new = self.api.create_work_entry(**args)
@@ -347,6 +351,7 @@ class QClockOld(app_new.QClock):
 		return work, new
 
 	def copy_previous_tasks(self, warn_callback):
+		LOG.info('Old app copy_previous_tasks')
 		# Qclock 1 old style
 		from qshot.api.taskwork import copy_previous_day
 		new_entries, messages = copy_previous_day(self.user, self.date)

@@ -1,7 +1,7 @@
 from __future__ import print_function, absolute_import, unicode_literals
 from qshot import loggers
 
-_LOG = loggers.getLogger('qshot.qclock.sync_hours')
+_LOG = loggers.getLogger(__name__)
 _LOG.setLevel(loggers.NAG)
 
 LOGLEVEL = loggers.DEBUG
@@ -47,8 +47,8 @@ def _log_sql_message(msg, logger=_LOG):
 			print(msg)
 		except:
 			print('unicode error')
-	if LOGLEVEL <= loggers.INFO:
+	if LOGLEVEL <= loggers.DEBUG:
 		_print(msg)
-		logger._log(loggers.INFO, msg, None)
+		logger._log(loggers.DEBUG, msg, None)
 
 

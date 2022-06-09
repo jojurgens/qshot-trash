@@ -1004,7 +1004,7 @@ main = launch
 if __name__=='__main__':
 	# The gui can be started with sqlite as data source, and optionally with a
 	# default project already created. The Sqlite database will be an in-memory
-	# database unless path to ``siqlite_file`` is given (use . for the Qshot root folder).
+	# database unless path to ``sqlite_file`` is given (use . for the Qshot root folder).
 
 	# -sqlite -sqlite_file . -create_demo_project
 
@@ -1012,6 +1012,6 @@ if __name__=='__main__':
 	# -database mysql://qshot_user:brusen-dyrket-Qvisten-99@10.1.0.42:3306/qshot5_dev
 	# -database mysql://root:a@localhost:3306/qshot4 -log_print -loglevel DEBUG
 
-	# Use the test database
+	# Use the test database (currently qshot4_deb)
 	# -testdb
 	launch()

@@ -24,8 +24,8 @@ def merge_qshot_qore_hours(user, dates=None):
 	months = sorted(set([d.month for d in dates]))
 	filters = {
 		'conditions': [['sheet_employee_id', 'is', user['fm']],
-	                        ['sheet_year', 'is', 2022],
-	                        ['sheet_month', 'is', months]],
+					   ['sheet_year', 'is', 2022],
+					   ['sheet_month', 'is', months]],
 		'operator': 'all'}
 	fm_horizontal = fm_read.get_fm_hours(filters,
 										 qshot_activities=False,
@@ -55,7 +55,7 @@ def merge_qshot_qore_hours(user, dates=None):
 		row['created_at'] = row.pop('created')
 
 	# -------------------------------------------------------------------------
-	# Same thing with Qshot. Data is vertical alrady
+	# Same thing with Qshot. Data is vertical already
 	qs_rows = qs_read.get_qs_hours(user['id'], dates, fm_rows)
 
 	return sorted(fm_rows + qs_rows, key= lambda x: x['date'])

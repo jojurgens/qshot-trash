@@ -411,7 +411,7 @@ class FilemakerData(object):
 			return {}
 
 		query = 'SELECT * FROM qa_projects WHERE id=%s' % self.fm_project_id
-		project = execute_fm_query(query)
+		project = execute_fm_query(query, query_name='FileMakerData.get_fm_project')
 		if project:
 			return project[0]
 		else:
@@ -420,7 +420,7 @@ class FilemakerData(object):
 
 	def get_fm_user(self):
 		query = 'SELECT * FROM qa_employees_safe WHERE id=%s' % self.fm_user_id
-		user = execute_fm_query(query)
+		user = execute_fm_query(query, query_name='FileMakerData.get_fm_user')
 		if user:
 			return user[0]
 		else:
@@ -452,7 +452,7 @@ class FilemakerData(object):
 			assettype_clause= ''
 
 		query = SELECT_FM_ACTIVITY.format(assettype_clause=assettype_clause, **self.__dict__)
-		result = execute_fm_query(query)
+		result = execute_fm_query(query, query_name='FileMakerData.get_fm_activity')
 
 		if not result and self.asset_types:
 			if self.asset_types in ('char', 'set', 'prop'):
@@ -495,7 +495,7 @@ class FilemakerData(object):
 		query = SELECT_FM_HOURS.format(year=self.date.year,
 									   month=self.date.month,
 									   **self.__dict__)
-		result = execute_fm_query(query, 'get_fm_hours_row')
+		result = execute_fm_query(query, query_name='FileMakerData.get_fm_hours_row')
 		if len(result)>1:
 			raise Exception('Duplicate rows error')
 		elif result:
@@ -538,7 +538,8 @@ class FilemakerData(object):
 			print('DRY RUN: {0}\n{1}\n{0}'.format('-'*100, statement))
 			self.hours_row = {'id': 6666666666}
 		else:
-			execute_fm_query(statement, commit=True)
+			execute_fm_query(statement, commit=True,
+							 query_name='FileMakerData.insert_hour_row')
 
 		self.hours_row = self.get_fm_hours_row()
 		if not DRY_RUN:
@@ -561,8 +562,10 @@ class FilemakerData(object):
 		if DRY_RUN:
 			print('DRY RUN: {0}\n{1}\n'.format('-'*100, statement))
 		else:
-			execute_fm_query(statement, commit=True)
+			execute_fm_query(statement, commit=True,
+							 query_name='FileMakerData.update_row')
 			qshot._BREAKPOINT
+		print('FileMakerData: %s' % statement)
 
 def _key(tw):
 	key = [typ(tw[k]) for typ, k in ((int, 'project_id'),

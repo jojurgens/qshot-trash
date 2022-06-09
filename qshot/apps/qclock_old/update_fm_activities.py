@@ -26,7 +26,7 @@ def shitball(entities, column, value):
 	'user_id': 15,
 	'year': 2021L}
 	"""
-
+	LOG.debug('')
 	entry = entities[0]
 
 	if column=='hours' and isinstance(value, basestring):
@@ -35,7 +35,7 @@ def shitball(entities, column, value):
 		elif all([x in list('01234567890,.') for x in value]):
 			value = float(value.replace(',', '.'))
 
-	statement = [u'UPDATE qa_hours SET ']
+	statement = [u'UPDATE qa_hours SET']
 	if column=='comment':
 		statement.append(u"sheet_day_{0}_text='{1}'".format(entry['day'], value))
 	else:
@@ -43,7 +43,9 @@ def shitball(entities, column, value):
 	statement.append(u'WHERE id=%i' % entry['fm'])
 
 	LOG.debug('Update FileMaker')
-	fm.execute_fm_query(' '.join(statement), commit=True)
+	fm.execute_fm_query(' '.join(statement), commit=True,
+						query_name='update_fm_activities')
+	print(' '.join(statement))
 
 
 """

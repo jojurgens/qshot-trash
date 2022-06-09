@@ -13,9 +13,9 @@ from qshot.apps.qclock_old.sync_hours_helpers import _log1, _log2, _log3
 from qshot.apps.qclock_old import qshot_readers as clockread
 if qshot._RUNNING_QCLOCK2:
 	from  qshot.apps.qclock import app
+
 from qshot import loggers
-LOG = loggers.getLogger('qshot.qclock.create')
-LOG.setLevel(loggers.NAG)
+LOG = loggers.getLogger(__name__)
 
 
 LABELS_ABOVE = True
@@ -155,37 +155,18 @@ class MegaNiceToolbar(QtGui.QWidget):
 		self.setProject(DEFAULT_PROJECT)
 		self._toggleAssetSeq()
 
-		if qshot._RUNNING_QCLOCK2:
-			self.app = qshot.connect_app(self)
-			isinstance(self.app, app.QClock)
-		else:
-			self._user = user or qshot.LoggedInUser.data
-			self._date = datetime.date.today()
-			self.gui.recentTasksCombo.setup(self._user['id'])
-			self.gui.userTasksCombo.setup(self._user['id'])
+		self.app = qshot.connect_app(self)
 
-	if qshot._RUNNING_QCLOCK2:
-		@property
-		def _user(self):
-			app = qshot.get_app(self)
-			return app.user
+	@property
+	def _user(self):
+		return self.app.user
 
-		@property
-		def _date(self):
-			app = qshot.get_app(self)
-			return app.user
+	@property
+	def _date(self):
+		return self.app.date
 
-		def contextChanged(self, context):
-			self.setToolTip(unicode(context))
-			#self.gui.recentTasksCombo.setup(context.user['id'])
-			#self.gui.userTasksCombo.setup(context.user['id'])
-	else:
-		def _setUser(self, user):
-			self._user = user
-
-		def _userChanged(self, user):
-			self.gui.recentTasksCombo.setup(user['id'])
-			self.gui.userTasksCombo.setup(user['id'])
+	def contextChanged(self, context):
+		self.setToolTip(unicode(context))
 
 	def guiValues(self):
 		gui = self.gui
@@ -233,6 +214,7 @@ class MegaNiceToolbar(QtGui.QWidget):
 		return True
 
 	def setProject(self, project):
+		LOG.debug('set project %s' % project['code'])
 		self._project = project
 		for project_id, bar in self.entityBarWidgets.items():
 			bar.setVisible(project_id == project['id'])
@@ -277,28 +259,30 @@ class MegaNiceToolbar(QtGui.QWidget):
 			self.gui.seqCombo.model().appendRow(item)
 
 	def copyPreviousDay(self):
-		if qshot._RUNNING_QCLOCK2:
-			self.app.copy_previous_tasks(
-			    warn_callback=lambda tit, msg: QtGui.QMessageBox.warning(self, tit, msg))
-		else:
-			# Qclock 1 old style
-			new_entries, messages = api.taskwork.copy_previous_day(self._user, self._date)
-			if new_entries:
-				self.createEntrySignal.emit({
-					'work': new_entries,
-					'new': True
-				})
-			if messages.get('ended'):
-				ended = ['%s/%s' % ac for ac in messages['ended']]
-				msg = ('Could not copy some tasks. The corresponding\n'
-					   'Qore activit{ies} {has} been locked:\n   {activities}'
-					   ).format(ies = 'y' if len(ended)==1 else 'ies',
-					            has = 'has' if len(ended)==1 else 'have',
-					            activities = '\n   '.join(ended))
-				QtGui.QMessageBox.warning(self, 'Closed Activities', msg)
-			elif messages.get('nothing_found'):
-				QtGui.QMessageBox.warning(self, 'Found No Fun', messages['nothing_found'])
-
+		LOG.debug('toolbar copyPreviousDay (calls app)')
+		#if qshot._RUNNING_QCLOCK2:
+		app = qshot.get_app(self)
+		app.copy_previous_tasks(
+		    warn_callback=lambda tit, msg: QtGui.QMessageBox.warning(self, tit, msg))
+		#else:
+		#	# Qclock 1 old style
+		#	new_entries, messages = api.taskwork.copy_previous_day(self._user, self._date)
+		#	if new_entries:
+		#		self.createEntrySignal.emit({
+		#			'work': new_entries,
+		#			'new': True
+		#		})
+		#	if messages.get('ended'):
+		#		ended = ['%s/%s' % ac for ac in messages['ended']]
+		#		msg = ('Could not copy some tasks. The corresponding\n'
+		#			   'Qore activit{ies} {has} been locked:\n   {activities}'
+		#			   ).format(ies = 'y' if len(ended)==1 else 'ies',
+		#			            has = 'has' if len(ended)==1 else 'have',
+		#			            activities = '\n   '.join(ended))
+		#		QtGui.QMessageBox.warning(self, 'Closed Activities', msg)
+		#	elif messages.get('nothing_found'):
+		#		QtGui.QMessageBox.warning(self, 'Found No Fun', messages['nothing_found'])
+        #
 
 
 	if qshot._RUNNING_QCLOCK2:
@@ -328,7 +312,7 @@ class MegaNiceToolbar(QtGui.QWidget):
  		print('%s\n%s _addTaskClicked: gui values:\n%s\n%s'
 		       % ('-'*100, datetime.datetime.now(),
 		          pprint.pformat(values), '.'*100))
-		_log1('Add task button clicked: {project[code]}/{entity[code]}({entity[id]}), {step}'
+		_log2('Add task button clicked: {project[code]}/{entity[code]}({entity[id]}), {step}'
 		      .format(**values), LOG)
 
 		if qshot._RUNNING_QCLOCK2:
@@ -416,11 +400,8 @@ class AssetLoader(entitybar.EntityLoader):
 
 class StepCombo(qtw.Combo):
 	def setup(self, entity_type, project, asset_type=None):
-		if qshot._RUNNING_QCLOCK2:
-			app = qshot.get_app(self)
-			steps = app.api.get_task_steps(entity_type, project, asset_type)
-		else:
-			steps = clockread.taskwork_steps(entity_type, project, asset_type)
+		app = qshot.get_app(self)
+		steps = app.api.get_task_steps(entity_type, project, asset_type)
 		self.clear()
 		item = QtGui.QStandardItem('')
 		self.model().appendRow(item)
@@ -441,6 +422,7 @@ class RecentTasksCombo(qtw.Combo):
 		self.app = qshot.connect_app(self)
 
 	def contextChanged(self, context):
+		LOG.nag('')
 		if 'dev' in __file__:
 			try:
 				self.setToolTip(repr(context))
@@ -449,6 +431,7 @@ class RecentTasksCombo(qtw.Combo):
 		self.setup(context.recent_tasks)
 
 	def setup(self, user_id_or_data):
+		LOG.nag('')
 		if qshot._RUNNING_QCLOCK2:
 			entries = user_id_or_data
 		else:
@@ -479,12 +462,13 @@ class RecentTasksCombo(qtw.Combo):
 		_log2(u'Emit taskSelectedSignal: %s' % data, LOG)
 		self.taskSelectedSignal.emit(data)
 
-	def getTasks(self, user_id):
-		if qshot._RUNNING_QCLOCK2:
-			app = qshot.get_app(self)
-			return app.api.get_recent_tasks(user_id)
-		else:
-			return clockread.recent_tasks(user_id)
+	if not qshot._RUNNING_QCLOCK2:
+		def getTasks(self, user_id):
+			if qshot._RUNNING_QCLOCK2:
+				app = qshot.get_app(self)
+				return app.api.get_recent_tasks(user_id)
+			else:
+				return clockread.recent_tasks(user_id)
 
 
 class UserTasksCombo(RecentTasksCombo):
@@ -519,7 +503,7 @@ def create_taskwork_entry(user, entity, step, date):
 		'date': date
 	}
 	_log1("qshot.api.taskwork.create_taskwork(user={user},"
-		  " entity={entity}, step='{step}')".format(**args), LOG)
+		  " entity={entity[code]}, step='{step}', date={date})".format(**args), LOG)
 	#return qshot.api.taskwork.create_taskwork(**args)
 	work, new = api.taskwork.find_or_create(return_type='entdict',
 											debug={'return_new': True}, **args)

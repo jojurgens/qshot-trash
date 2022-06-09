@@ -210,6 +210,9 @@ class QClock(object):
 
 	def refresh_context(self, activities=False, tasks=False, qclock_entries=False,
 						user_tasks=False, recent_tasks=False):
+		LOG.debug('refresh_context actv: {activities}, tasks: {tasks}, qclock: {qclock_entries},'
+				  ' usrtasks: {user_tasks}, recent:{recent_tasks}'
+				  .format(**locals()))
 		if activities or tasks:
 			qclock_entries = True
 		data = {
@@ -270,7 +273,7 @@ class QClock(object):
 		Haven't decided yet how to do this properly - or if something like this
 		ought to be supported in the first place.
 		"""
-		self._log.debug(what_did)
+		self._log.info(what_did)
 		if args:
 			assert len(args)==1
 			assert isinstance(args[0], dict)
@@ -316,6 +319,7 @@ class QClock(object):
 				self.window.showError('\n'.join(errors))
 
 		row = data['rows'][0]
+		self._log.debug('')
 		if row['source']=='qore' and row['days'][data['column']].get('placeholder'):
 			if not data['value']:
 				return

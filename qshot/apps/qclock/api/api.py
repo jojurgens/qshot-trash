@@ -17,12 +17,15 @@ class Api(object):
 			self.report = lambda *x, **xx: x
 
 	def find(self, *args, **kwargs):
+		self._log.debug('')
 		return qshot.api._gui_find(*args, **kwargs)
 
 	def find_one(self, *args, **kwargs):
+		self._log.debug('')
 		return qshot.api._gui_find_one(*args, **kwargs)
 
 	def set_column_value(self, entity_type, ids, column, value, return_type):
+		self._log.info('set_column_value %s %s %s %s' % (entity_type, ids, column, value))
 		sqh.replace_sessions()
 		args = locals().copy(); del args['self'], args['return_type']
 		from qshot.api import db
@@ -122,6 +125,7 @@ class Api(object):
 				statement.append(u"sheet_day_{0}={1}".format(day_number, value))
 			statement.append(u'WHERE id=%i' % day_entry['id'])
 			print(' '.join(statement))
+			self._log.info(' '.join(statement))
 			filemaker.execute_fm_query(' '.join(statement), commit=True)
 		else:
 			work = qshot.api.taskwork.find_or_create(user = user,

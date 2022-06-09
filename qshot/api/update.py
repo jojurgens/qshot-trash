@@ -77,7 +77,7 @@ def batch_update(entity_type,
     ##False, they will be executed as raw SQL statements. This is a lot faster than
     ##``_update_declarative`` - but changes will not be saved in the EventLog, and
     ##you may get unexpected results, since no model validators are executed.
-	LOG.info(u'batch_update %s (%i changes)' % (entity_type, len(changes)))
+	LOG.debug(u'batch_update %s (%i changes)' % (entity_type, len(changes)))
 	typecheck(entity_type, str)
 	typecheck(changes, (list, tuple))
 	typecheck(entity_type, basestring)
