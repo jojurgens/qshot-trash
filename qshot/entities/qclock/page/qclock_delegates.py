@@ -79,20 +79,51 @@ class DayDelegate(HoursDelegate):
 		editor.setFocusPolicy(Qt.StrongFocus)
 		if SHOW_COMMENT_POPUP:
 			from qshot.apps.qclock.gui import comment_popup
-			#reload(comment_popup)
+			if 'dev' in __file__:
+				reload(comment_popup)
 			comment_popup.showPopup(self, parent, option, index, editor)
 		return editor
 
-	##def close(self):
-	##	print('close')
-	##	super(DayDelegate, self).close()
+	def _onCloseEditor(self, editor, endEditHint):
+		box = getattr(self.parent(), 'editorPopup', None)
+		if box:
+			mousePos = QtGui.QCursor.pos()
+			if not box.geometry().contains(mousePos):
+				box.hide()
+			print('box:    %s' %  (box.geometry()))
 
-	##def _onCloseEditor(self, editor, endEditHint):
-	##	print('_onCloseEditor')
-	##	#elf.parent().editorPopup.hide()
-	##	super(DayDelegate, self)._onCloseEditor(editor, endEditHint)
-    ##
-	##	#self.parent().editorPopup.hide()
+		bubble = getattr(self.parent(), 'bubblePopup', None)
+		if bubble:
+			mousePos = QtGui.QCursor.pos()
+			if not bubble.geometry().contains(mousePos):
+				bubble.hide()
+			print('bub:    %s' %  (bubble.geometry()))
+		print('mouse:  %s' %  ( mousePos))
+
+
+		super(DayDelegate, self)._onCloseEditor(editor, endEditHint)
+
+
+		#print('box:  %s' %  box.geometry())
+		#print('curs: %s' %  mousePos)
+		#print(box.geometry().contains(mousePos))
+		#import qshot.apps.qclock.scratch as fuck; reload(fuck)
+		#fuck.onCloseEditor(self, editor, endEditHint)
+		#super(DayDelegate, self)._onCloseEditor(editor, endEditHint)
+		##box = getattr(self.parent(), 'editorPopup', None)
+		##if bo
+		##print('_onCloseEditor')
+		##focusedWidget = QtGui.QApplication.focusWidget()
+		##widgetUnderCursor = QtGui.QApplication.widgetAt(QtGui.QCursor.pos())
+		##if widgetUnderCursor:
+		##	print('widgetUnderCursor: %s' % widgetUnderCursor.objectName() or widgetUnderCursor)
+		##if focusedWidget:
+		##	print('Focused: %s' % focusedWidget.objectName() or focusedWidget)
+		##	if 'CommentPopup' not in focusedWidget.objectName():
+		##		box = getattr(self.parent(), 'editorPopup', None)
+		##		if box:
+		##			box.hide()
+		##super(DayDelegate, self)._onCloseEditor(editor, endEditHint)
 
 	def paintText2019(self, *args, **kwargs):
 		kwargs['horizontalAlign'] = Qt.AlignRight
@@ -128,39 +159,3 @@ class IconDelegate(icon_columns.IconTextDelegate):
 			painter.drawText(textPos[0], textPos[1], width-2, height-2,
 							 Qt.AlignLeft | Qt.AlignTop, value)
 		painter.restore()
-
-"""
-class CommentTextEdit(QtGui.QPlainTextEdit):
-	def __init__(self, parent):
-		super(CommentTextEdit, self).__init__(parent)
-		self._state = None
-
-	def mousePressEvent(self, event):
-		super(CommentTextEdit, self).mousePressEvent(event)
-		self.setFocus()
-		#self._state = 'mousePressed'
-		self.repaint()
-
-	def paintEvent(self, event):
-		""
-		Implements the same behavior as QLineEdit's setPlaceholderText()
-		Draw the placeholder text when there is no text entered and the widget
-		doesn't have focus.
-		https://stackoverflow.com/questions/13348117/how-to-set-the-placeholdertext-for-qtextedit
-		""
-		print('paint', self.hasFocus())
-		if not self.hasFocus() and not self.toPlainText():
-			print('pissefille')
-			painter = QtGui.QPainter(self.viewport())
-
-			color = self.palette().text().color()
-			color.setAlpha(128)
-			painter.setPen(color)
-
-			painter.drawText(self.geometry().topLeft(), 'Comment...')
-
-		else:
-			painter = QtGui.QPainter(self.viewport())
-			painter.drawText(self.geometry().topLeft(), 'PIsseKrise...alkdflaksldfkaslkfdlakslfdkaldskfladskflakdlfk')
-			#super(CommentTextEdit, self).paintEvent(event)
-"""

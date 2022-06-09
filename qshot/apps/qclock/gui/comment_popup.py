@@ -1,96 +1,207 @@
 from  __future__ import division
 import qshot
+import qshot.qt.qtawesome as qtaw
+import qshot.qt.qtwidgets2 as qtw
 import qshot.qt.projexui.xpopupwidget as xpopup
 from qshot.qt import QtGui, QtCore, Qt
+from .. import config
 
-def createPopup(parent):
-    popup = PopupBooger(parent)
-    popup.setAnchor(popup.Anchor.TopLeft)
-    return popup
+def createPopups(parent):
+	popup = PopupBooger(parent)
+	popup.setAnchor(popup.Anchor.TopLeft)
+	bubble = Bubble(parent)
+	return popup, bubble
 
 def showPopup(self, parent, option, index, editor):
-    view = self.parent()
-    indexAt = view.indexAt(QtGui.QCursor.pos())
-    #indexAt = view.indexAt(view._drag['eventPos'])
-    popup = view.editorPopup
-    #popup.popup()
-    rect = view.visualRect(index)
-    localPos = QtCore.QPoint(rect.x() + rect.width() // 2,
-                             rect.height() + 5)
-    print('localPos', localPos)
-    globalPos = view.mapToGlobal(localPos)
-    print('globalPos', globalPos)
-    popup.resize(200, 10)
+	view = self.parent()
+	indexAt = view.indexAt(QtGui.QCursor.pos())
+	itemAt = indexAt.internalPointer()
+	item   = index.internalPointer()
+	column = item.columnConfig(index.column())
+	colname = column.code
+	daydata = item.sourceData['days'][colname]
 
-    #pos = view.visualRect(index)
-    #pos = self.visualRect(indexAt)
-    #pos = editor.pos()
-    #pos.setY(pos.y()+10)
-    #print(pos)
-    #popup.popup(offsetY=20)
-    if 'dev' in __file__:
-        popup.popup(None, offsetX=20, offsetY=10, activateWindow=False)
-    #  popup.popup()
-    #pos2 = editor.mapFromGlobal(pos)
-    #popup.move(pos)
-    #editor.setf
-    editor.setFocus()
-    return editor
+	rect = view.visualRect(index)
+	popup = view.editorPopup
+	bubble = view.bubblePopup
+
+	if daydata.get('comment') or 1:
+##		localPos = QtCore.QPoint(rect.x() + rect.width() // 2,
+##								 rect.y() + 5)
+##	##    posText = 'local:   %ix%i' % (localPos.x(), localPos.y())
+##		globalPos = view.mapToGlobal(localPos)
+##		globalPosAdjust = QtCore.QPoint(globalPos.x(), globalPos.y()+70)
+##		assert globalPosAdjust == popup.globalPos(view, index)
+		#activity = item.sourceData['days'][colname]['activity_label']
+		#indexAt = view.indexAt(view._drag['eventPos'])
+		#popup.popup()
+##        posText += '\nglobal:  %ix%i' % (globalPos.x(), globalPos.y())
+##        posText += '\nglobal2: %ix%i' % (globalPosAdjust.x(), globalPosAdjust.y())
+##        posText += '\ncursor:  %ix%i' % (QtGui.QCursor.pos().x(), QtGui.QCursor.pos().y())
+		## fuckThisPos =
+		popup.resize(150, 50)
+
+		#pos = view.visualRect(index)
+		#pos = self.visualRect(indexAt)
+		#pos = editor.pos()
+		#pos.setY(pos.y()+10)
+		#print(pos)
+		#popup.popup(offsetY=20)
+		#if 'dev' in __file__:
+		if config.SHOW_COMMENT_POPUP:
+			globalPos = popup.globalPos(index)
+			popup.popup(globalPos, offsetX=10, offsetY=2, activateWindow=False)
+	##        popup.setDebugText("""
+	##indexAt:   {indexAt}
+	##index:     {index}
+	##itemAt:    {itemAt}
+	##colname:   {colname}
+	##activity:  {daydata[activity_label]}
+	##hours:     {daydata[hours]}
+	##comment:   {daydata[comment]}
+	##        """.format(**locals()))
+			if 'dev' in __file__:
+				popup.setDebugText("""{colname} - {daydata[activity_label]}""".format(**locals()))
+			popup.setCommentText(daydata['comment'])
+		editor.setFocus()
+		popup.show()
+		bubble.hide()
+		#return editor
+	if 1:
+		rect = view.visualRect(index)
+		localPos = QtCore.QPoint(rect.x() + rect.width() - 24,
+								 rect.y() // 1 - 10)
+		#  #  posText = 'local:   %ix%i' % (localPos.x(), localPos.y())
+		globalPos = view.mapToGlobal(localPos)
+		globalPosAdjust = QtCore.QPoint(globalPos.x(), globalPos.y()+70)
+		pos = bubble.globalPos(index)
+		#assert globalPosAdjust == pos
+		bubble.move(pos)
+		#print(bubble.parent().mapFromGlobal(globalPosAdjust))
+		bubble.show()
+		#popup.hide()
+
+
+		#rect = view.visualRect(index)
+		#localPos = QtCore.QPoint(rect.x() + rect.width() // 2,
+		#                         rect.y() + 5)
+		#posText = 'local:   %ix%i' % (localPos.x(), localPos.y())
+		#globalPos = view.mapToGlobal(localPos)
 
 
 from qshot.qt import QtGui
 from qshot.qt.QtGui import QColor, QBrush, QPalette
 
+class Bubble(QtGui.QPushButton):
+	def __init__(self, parent):
+		super(Bubble, self).__init__(parent)
+		icon = qtaw.icon('fa.commenting',
+		                 options=[{
+		                     'color': 'white',
+							 'scale_factor': 1,
+		                     'opacity': 0.7
+		                 }])
+		self.setIcon(icon)
+		self.setFlat(True)
+		self.setStyleSheet('background-color: none')
+		#self.setAttribute()
+		palette = self.palette();
+		palette.setColor(QtGui.QPalette.Active, QtGui.QPalette.Base, Qt.transparent);
+		palette.setColor(QtGui.QPalette.Inactive, QtGui.QPalette.Base, Qt.transparent);
+		self.setPalette(palette)
+
+		self.clicked.connect(self.onClicked)
+
+	def onClicked(self):
+		print('clicked')
+
+	def globalPos(self, index):
+		view = self.parent()
+		rect = view.visualRect(index)
+		localPos = QtCore.QPoint(rect.x() + rect.width() - 24,
+								 rect.y() // 1 - 10)
+	##    posText = 'local:   %ix%i' % (localPos.x(), localPos.y())
+		globalPos = view.mapToGlobal(localPos)
+		globalPosAdjust = QtCore.QPoint(globalPos.x(), globalPos.y() + OFFSET_Y)
+		pos = view.mapFromGlobal(globalPosAdjust)
+		pos.setX(pos.x() + 20)
+		pos.setY(pos.y() - 20)
+		return pos
+
+OFFSET_Y = 70
+
 class PopupBooger(xpopup.XPopupWidget):
-    textChanged = QtCore.Signal(unicode)
 
-    def __init__(self, *args, **kwargs):
-        super(PopupBooger, self).__init__(*args, **kwargs)
+	def globalPos(self, index):
+		view = self.parent()
+		rect = view.visualRect(index)
+		localPos = QtCore.QPoint(rect.x() + rect.width() // 2,
+								 rect.y() + 5)
+	##    posText = 'local:   %ix%i' % (localPos.x(), localPos.y())
+		globalPos = view.mapToGlobal(localPos)
+		globalPosAdjust = QtCore.QPoint(globalPos.x(), globalPos.y() + OFFSET_Y)
+		return globalPosAdjust
 
-        #app = qshot.get_app(self)
-        #app._app_connect(self)
-        #self.setStyleSheet('background-color:rgb(100,100,100)')
-        #text = QtGui.QPlainTextEdit(self)
-        #self.mainLayout.addWidget(text)
-        palette = self.palette()
-        grey = 60
-        brush = QBrush(QColor(grey,grey,grey))
-        palette.setBrush(QPalette.Base, brush)
-        palette.setBrush(QPalette.Window, brush)
-        self.setPalette(palette)
-        #self.setMaximumHeight(100)
+	textChanged = QtCore.Signal(unicode)
 
-    def build(self, *x):
-        self.mainLayout = QtGui.QVBoxLayout(self)
-        self.setLayout(self.mainLayout)
-        #@self.setStyleSheet('background-color:rgb(80,80,80)')
-        #from qshot.entities.qclock.page.qclock_delegates import CommentTextEdit
-        self.textEdit = QtGui.QPlainTextEdit(self)
-        self.debugText = QtGui.QLabel(self)
-        self.debugText.setStyleSheet('color:grey')
-        #label = QtGui.QLabel('Comment:')
-        # self.mainLayout.addWidget(label)
-        self.mainLayout.addWidget(self.textEdit)
-        self.mainLayout.addWidget(self.debugText)
-        self.mainLayout.setContentsMargins(5,5,5,5)
+	def __init__(self, *args, **kwargs):
+		super(PopupBooger, self).__init__(*args, **kwargs)
+		self.setObjectName('CommentPopup')
 
-    def setText(self, text):
-        self.textEdit.setPlainText(text)
+		palette = self.palette()
+		grey = 60
+		brush = QBrush(QColor(grey,grey,grey))
+		palette.setBrush(QPalette.Base, brush)
+		palette.setBrush(QPalette.Window, brush)
+		self.setPalette(palette)
+		self._scrollArea.setWidgetResizable(False)
+		#self._buttonBox.hide()
+		#self._dialogButton.hide()
+		#self._closeButton.hide()
 
-    def setDebugText(self, text):
-        self.debugText.setText(text)
+	def build(self, *x):
+		self.mainLayout = QtGui.QVBoxLayout(self)
+		self.setLayout(self.mainLayout)
 
-    #def contextChanged(self, context):
-    #    self
-
-    def closeEvent(self, e):
-        print('closeEvent')
-        super(PopupBooger, self).closeEvent(e)
-    def close(self):
-        print('close')
-        super(PopupBooger, self).close()
+		self.textEdit = QtGui.QPlainTextEdit(self)
+		self.debugText = QtGui.QLabel(self)
+		self.debugText.setStyleSheet('color:grey; font: 9pt "courier"')
+		self.debugText.hide()
+		#icon = qtaw.icon('fa.commenting',
+		#                 options=[{
+		#                     'color': 'red',
+		#                     'opacity': 0.7
+		#                 }])
+		#self.expandButton = qtw.PushButton(self, flat=True, icon=icon)
 
 
-##    def enterEvent(self, event):
-##        super(CommentTextEdit).enterEvent()
-##        self.repaint()
+		self.mainLayout.addWidget(self.textEdit)
+		self.mainLayout.addWidget(self.debugText)
+		#self.mainLayout.addWidget(self.expandButton)
+		self.mainLayout.setContentsMargins(5,5,5,5)
+
+		self.textEdit.setObjectName('CommentPopup/textEdit')
+		self.debugText.setObjectName('CommentPopup/debugText')
+		#self.expandButton.setObjectName('CommentPopup/expandButton')
+		#self.setExpanded(False)
+
+	def setText(self, text):
+		self.textEdit.setPlainText(text)
+		self.setExpanded(text not in (None, ''))
+
+	def setDebugText(self, text):
+		return
+		self.debugText.setText(text)
+
+	def setCommentText(self, text):
+		self.textEdit.setPlainText(text)
+
+	##def setExpanded(self, state):
+	##	self.expandButton.setVisible(not state)
+	##	self.textEdit.setVisible(state)
+	##	if 'dev' in __file__:
+	##		self.debugText.setVisible(state)
+	##	#if state:
+	##	#    self.setPopupMode()
+	##	#else:
+	##	#    self.setToolTipMode()
