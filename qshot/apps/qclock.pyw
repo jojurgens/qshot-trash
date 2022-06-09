@@ -23,7 +23,7 @@ for logname in ('qshot.api', 'qshot.entities.qclock',
 loggers.addSocketHandler(qslog)
 loggers.addStdoutHandler(qslog, format_template='%(levelname)6s %(asctime)s - %(name)s - %(lineno)s : %(funcName)s - %(message)s')
 
-if 'dev' not in __file__.lower():
+if 'de2v' not in __file__.lower():
 	try:
 		import _qshot_bootstrap
 		LOGDIR = os.path.join(_qshot_bootstrap.PACKAGE_ROOT, 'logs', 'qclock')

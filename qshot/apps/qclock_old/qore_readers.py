@@ -450,6 +450,7 @@ def get_activities(project_id=None, qshot_activities=None, entity_type='',
 	return activities
 
 def get_ended_activities(qshot_activities=True):
+	LOG.debug('')
 	activities = get_activities(qshot_activities=qshot_activities,
 	                            ended='ENDED ONLY (SECRET HACK CAUSE IM LAZY)')
 	return activities
