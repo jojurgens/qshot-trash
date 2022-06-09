@@ -36,7 +36,7 @@ class Page(entity_page.EntityPage):
 
 	def _on_hotkey_pressed(self, hotkey):
 		if hotkey in ('Escape','Esc','esc') and qshot._RUNNING_QCLOCK2:
-			self.pageGrid.hideEditorPopup()
+			self.pageGrid.hidePopups()
 		else:
 			super(Page, self)._on_hotkey_pressed(hotkey)
 

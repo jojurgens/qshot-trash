@@ -25,7 +25,8 @@ def showPopup(self, parent, option, index, editor):
 	popup = view.editorPopup
 	bubble = view.bubblePopup
 
-	if daydata.get('comment') or 1:
+	if 1:#daydata.get('comment'):
+		# position commentBox, whether or not it is visible
 ##		localPos = QtCore.QPoint(rect.x() + rect.width() // 2,
 ##								 rect.y() + 5)
 ##	##    posText = 'local:   %ix%i' % (localPos.x(), localPos.y())
@@ -63,11 +64,9 @@ def showPopup(self, parent, option, index, editor):
 			if 'dev' in __file__:
 				popup.setDebugText("""{colname} - {daydata[activity_label]}""".format(**locals()))
 			popup.setCommentText(daydata['comment'])
-		editor.setFocus()
-		popup.show()
-		bubble.hide()
 		#return editor
 	if 1:
+		# position bubbleBox, whether or not it is visible
 		rect = view.visualRect(index)
 		localPos = QtCore.QPoint(rect.x() + rect.width() - 24,
 								 rect.y() // 1 - 10)
@@ -78,8 +77,16 @@ def showPopup(self, parent, option, index, editor):
 		#assert globalPosAdjust == pos
 		bubble.move(pos)
 		#print(bubble.parent().mapFromGlobal(globalPosAdjust))
-		bubble.show()
+		#bubble.show()
 		#popup.hide()
+
+	if daydata.get('comment'):
+		#editor.setFocus()
+		popup.show()
+		bubble.hide()
+	else:
+		popup.hide()
+		bubble.show()
 
 
 		#rect = view.visualRect(index)
@@ -93,6 +100,7 @@ from qshot.qt import QtGui
 from qshot.qt.QtGui import QColor, QBrush, QPalette
 
 class Bubble(QtGui.QPushButton):
+	#clicked = QtCore.Signal()
 	def __init__(self, parent):
 		super(Bubble, self).__init__(parent)
 		icon = qtaw.icon('fa.commenting',
@@ -110,10 +118,10 @@ class Bubble(QtGui.QPushButton):
 		palette.setColor(QtGui.QPalette.Inactive, QtGui.QPalette.Base, Qt.transparent);
 		self.setPalette(palette)
 
-		self.clicked.connect(self.onClicked)
+		#self.clicked.connect(self.onClicked)
 
-	def onClicked(self):
-		print('clicked')
+	#def onClicked(self):
+	#	self.clicked.emit()
 
 	def globalPos(self, index):
 		view = self.parent()
@@ -128,9 +136,27 @@ class Bubble(QtGui.QPushButton):
 		pos.setY(pos.y() - 20)
 		return pos
 
+	#def isUnderCursor(self):
+	#	import qshot.apps.qclock.scratch as kuk
+	#	reload(kuk)
+	#	return kuk.bubbleUnderMouse(self)
+
+	def isUnderCursor(self):
+		geo = self.geometry()
+		pos = self.pos()
+		posGlobal = self.parent().mapToGlobal(pos)
+		globalRect = QtCore.QRect(posGlobal.x(), posGlobal.y(),
+								  geo.width(), geo.height())
+		mousePos = QtGui.QCursor.pos()
+		return globalRect.contains(mousePos)
+
 OFFSET_Y = 70
 
 class PopupBooger(xpopup.XPopupWidget):
+	def isUnderCursor(self):
+		mousePos = QtGui.QCursor.pos()
+		print('box under cursor: %s' % self.geometry().contains(mousePos))
+		return self.geometry().contains(mousePos)
 
 	def globalPos(self, index):
 		view = self.parent()

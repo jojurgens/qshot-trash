@@ -166,8 +166,6 @@ class ShinyNewGui(TaskWorkFrame):
 			#self.editorPopup.setAnchor(self.editorPopup.Anchor.TopCenter)
 			self.grid.VIEW.mousePressed.connect(self.gridSelectionChanged)
 			self.grid.signal_gridSelectionChanged.connect(self.gridSelectionChanged2)
-			self.grid.VIEW.focusLost.connect(self.hideEditorPopup)
-			self.grid.VIEW.focusLost.connect(self.hideBubblePopup)
 
 	from qshot.entities.qclock.page.qclock_page import Page as _pageClass
 	def buildPage(self):
@@ -191,12 +189,10 @@ class ShinyNewGui(TaskWorkFrame):
 
 	def gridSelectionChanged(self, data):
 		if SHOW_COMMENT_CONTEXTMENU:
-			self.hideEditorPopup()
+			self.hidePopups()
 
-	def hideEditorPopup(self):
+	def hidePopups(self):
 		self.editorPopup.hide()
-
-	def hideBubblePopup(self):
 		self.bubblePopup.hide()
 
 	def gridSelectionChanged2(self, data):
@@ -211,6 +207,13 @@ class Grid(gr.PageGrid):
 			super(Grid, self).__init__(*args, **kwargs)
 			from qshot.apps.qclock.gui.comment_popup import createPopups
 			self.VIEW.editorPopup, self.VIEW.bubblePopup = createPopups(self.VIEW)
+			self.VIEW.bubblePopup.clicked.connect(self._bubbleCLicked)
+
+		def _bubbleCLicked(self):
+			self.VIEW.bubblePopup.hide()
+			self.VIEW.editorPopup.show()
+			self.VIEW.editorPopup.raise_()
+			self.VIEW.editorPopup.textEdit.setFocus()
 
 	def _onDataChanged(self, data):
 		"""

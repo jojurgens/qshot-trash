@@ -86,19 +86,23 @@ class DayDelegate(HoursDelegate):
 
 	def _onCloseEditor(self, editor, endEditHint):
 		box = getattr(self.parent(), 'editorPopup', None)
-		if box:
-			mousePos = QtGui.QCursor.pos()
-			if not box.geometry().contains(mousePos):
-				box.hide()
-			print('box:    %s' %  (box.geometry()))
+		if box and not box.isUnderCursor():
+			box.hide()
+		##if box:
+		##	mousePos = QtGui.QCursor.pos()
+		##	if not box.geometry().contains(mousePos):
+		##		box.hide()
+		##	print('box:    %s' %  (box.geometry()))
 
 		bubble = getattr(self.parent(), 'bubblePopup', None)
-		if bubble:
-			mousePos = QtGui.QCursor.pos()
-			if not bubble.geometry().contains(mousePos):
-				bubble.hide()
-			print('bub:    %s' %  (bubble.geometry()))
-		print('mouse:  %s' %  ( mousePos))
+		if bubble and not bubble.isUnderCursor():
+			bubble.hide()
+		##if bubble:
+		##	mousePos = QtGui.QCursor.pos()
+		##	if not bubble.geometry().contains(mousePos):
+		##		bubble.hide()
+		##	print('bub:    %s' %  (bubble.geometry()))
+		##print('mouse:  %s' %  ( mousePos))
 
 
 		super(DayDelegate, self)._onCloseEditor(editor, endEditHint)
