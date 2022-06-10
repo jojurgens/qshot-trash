@@ -176,12 +176,3 @@ def get_weekview_hours(user, week, hide_empty=False):
 				merged_rows2.append(row)
 		return merged_rows2
 	return merged_rows.values()
-
-##def _print_table(rows):
-##	from qshot.lib.prettytable import PrettyTable
-##	keys = ['activity_label', 'date', 'day_name', 'hours']
-##	table = PrettyTable(keys)
-##	table.align["activity_label"] = "r"
-##	for row in rows:
-##		table.add_row([row[k] for k in keys])
-##	print(table)

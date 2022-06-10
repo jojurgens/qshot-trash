@@ -26,7 +26,6 @@ def showPopup(self, parent, option, index, editor):
 		raise RuntimeError('item has been cleared due to reload.')
 		return
 	else:
-		#print('item.__dict__: %i' % len(item.__dict__))
 		try:
 			rowdata = item.sourceData.__dict__.copy()
 		except:
@@ -43,78 +42,30 @@ def showPopup(self, parent, option, index, editor):
 	bubble = view.bubblePopup
 	if popup.isVisible():
 		popup.save()
-	#bubble.hide()
-	if 1:#daydata.get('comment'):
-		# position commentBox, whether or not it is visible
-##		localPos = QtCore.QPoint(rect.x() + rect.width() // 2,
-##								 rect.y() + 5)
-##	##    posText = 'local:   %ix%i' % (localPos.x(), localPos.y())
-##		globalPos = view.mapToGlobal(localPos)
-##		globalPosAdjust = QtCore.QPoint(globalPos.x(), globalPos.y()+70)
-##		assert globalPosAdjust == popup.globalPos(view, index)
-		#activity = item.sourceData['days'][colname]['activity_label']
-		#indexAt = view.indexAt(view._drag['eventPos'])
-		#popup.popup()
-##        posText += '\nglobal:  %ix%i' % (globalPos.x(), globalPos.y())
-##        posText += '\nglobal2: %ix%i' % (globalPosAdjust.x(), globalPosAdjust.y())
-##        posText += '\ncursor:  %ix%i' % (QtGui.QCursor.pos().x(), QtGui.QCursor.pos().y())
-		## fuckThisPos =
-		popup.resize(150, 50)
+	popup.resize(150, 50)
+	popup.setMaximumHeight(50)
 
-		#pos = view.visualRect(index)
-		#pos = self.visualRect(indexAt)
-		#pos = editor.pos()
-		#pos.setY(pos.y()+10)
-		#print(pos)
-		#popup.popup(offsetY=20)
-		#if 'dev' in __file__:
-		if config.SHOW_COMMENT_POPUP:
-			globalPos = popup.globalPos(index)
-			popup.popup(globalPos, offsetX=10, offsetY=2, activateWindow=False)
-##	##        popup.setDebugText("""
-##	##indexAt:   {indexAt}
-##	##index:     {index}
-##	##itemAt:    {itemAt}
-##	##colname:   {colname}
-##	##activity:  {daydata[activity_label]}
-##	##hours:     {daydata[hours]}
-##	##comment:   {daydata[comment]}
-##	##        """.format(**locals()))
-##			if 'dev' in __file__:
-##				popup.setDebugText("""{colname} - {daydata[activity_label]}""".format(**locals()))
-##			try:
-##				rowdata = item.sourceData.__dict__.copy()
-##			except:
-##				rowdata = item.sourceData.copy()
-##			[rowdata.pop(k, None) for k in ('_rowCachedAttributes18',
-##											'_rowColumnConfig18', '_rowSourceData18' )]
+	globalPos = popup.globalPos(index)
+	popup.popup(globalPos, offsetX=10, offsetY=2, activateWindow=False)
 
-			# fixme: Add user to context?
-			context = {
-				'day': colname,
-				'rows': [rowdata],
-				'text': rowdata['days'][colname].get('comment') or ''
-			}
-			#'user':
-			popup.setContext(context)#['comment'])
-		#return editor
-	if 1:
-		# position bubbleBox, whether or not it is visible
-		rect = view.visualRect(index)
-		localPos = QtCore.QPoint(rect.x() + rect.width() - 24,
-								 rect.y() // 1 - 10)
-		#  #  posText = 'local:   %ix%i' % (localPos.x(), localPos.y())
-		globalPos = view.mapToGlobal(localPos)
-		globalPosAdjust = QtCore.QPoint(globalPos.x(), globalPos.y()+70)
-		pos = bubble.globalPos(index)
-		#assert globalPosAdjust == pos
-		bubble.move(pos)
-		#print(bubble.parent().mapFromGlobal(globalPosAdjust))
-		#bubble.show()
-		#popup.hide()
+	# fixme: Add user to context?
+	context = {
+		'day': colname,
+		'rows': [rowdata],
+		'text': rowdata['days'][colname].get('comment') or ''
+	}
+	popup.setContext(context)
+
+	# position bubbleBox, whether or not it is visible
+	rect = view.visualRect(index)
+	localPos = QtCore.QPoint(rect.x() + rect.width() - 24,
+							 rect.y() // 1 - 10)
+	globalPos = view.mapToGlobal(localPos)
+	globalPosAdjust = QtCore.QPoint(globalPos.x(), globalPos.y()+70)
+	pos = bubble.globalPos(index)
+	bubble.move(pos)
 
 	if daydata.get('comment'):
-		#editor.setFocus()
 		popup.show()
 		bubble.hide()
 	else:
@@ -122,18 +73,7 @@ def showPopup(self, parent, option, index, editor):
 		bubble.show()
 
 
-		#rect = view.visualRect(index)
-		#localPos = QtCore.QPoint(rect.x() + rect.width() // 2,
-		#                         rect.y() + 5)
-		#posText = 'local:   %ix%i' % (localPos.x(), localPos.y())
-		#globalPos = view.mapToGlobal(localPos)
-
-
-from qshot.qt import QtGui
-from qshot.qt.QtGui import QColor, QBrush, QPalette
-
 class Bubble(QtGui.QPushButton):
-	#clicked = QtCore.Signal()
 	def __init__(self, parent):
 		super(Bubble, self).__init__(parent)
 		icon = qtaw.icon('fa.commenting',
@@ -145,16 +85,10 @@ class Bubble(QtGui.QPushButton):
 		self.setIcon(icon)
 		self.setFlat(True)
 		self.setStyleSheet('background-color: none')
-		#self.setAttribute()
 		palette = self.palette();
 		palette.setColor(QtGui.QPalette.Active, QtGui.QPalette.Base, Qt.transparent);
 		palette.setColor(QtGui.QPalette.Inactive, QtGui.QPalette.Base, Qt.transparent);
 		self.setPalette(palette)
-
-		#self.clicked.connect(self.onClicked)
-
-	#def onClicked(self):
-	#	self.clicked.emit()
 
 	def globalPos(self, index):
 		view = self.parent()
@@ -168,11 +102,6 @@ class Bubble(QtGui.QPushButton):
 		pos.setX(pos.x() + 20)
 		pos.setY(pos.y() - 20)
 		return pos
-
-	#def isUnderCursor(self):
-	#	import qshot.apps.qclock.scratch as kuk
-	#	reload(kuk)
-	#	return kuk.bubbleUnderMouse(self)
 
 	def isUnderCursor(self):
 		geo = self.geometry()
@@ -227,36 +156,22 @@ class PopupBooger(xpopup.XPopupWidget):
 		self.debugText = QtGui.QLabel(self)
 		self.debugText.setStyleSheet('color:grey; font: 9pt "courier"')
 		self.debugText.hide()
-		#icon = qtaw.icon('fa.commenting',
-		#                 options=[{
-		#                     'color': 'red',
-		#                     'opacity': 0.7
-		#                 }])
-		#self.expandButton = qtw.PushButton(self, flat=True, icon=icon)
 
 
 		self.mainLayout.addWidget(self.textEdit)
-		self.mainLayout.addWidget(self.debugText)
-		#self.mainLayout.addWidget(self.expandButton)
 		self.mainLayout.setContentsMargins(5,5,5,5)
-
-		self.textEdit.setObjectName('CommentPopup/textEdit')
-		self.debugText.setObjectName('CommentPopup/debugText')
-		#self.expandButton.setObjectName('CommentPopup/expandButton')
-		#self.setExpanded(False)
 
 	def setContext(self, context):
 		self.context = context
 		self.textEdit.setPlainText(context['text'])
 
-	def close(self):
-		print('PopupBooger.close')
-		super(PopupBooger, self).close()
-		#@self.hide()
-
-	def closeEvent(self, e):
-		print('PopupBooger.closeEvent')
-		super(PopupBooger, self).closeEvent(e)
+	##def close(self):
+	##	LOG.debug('CommentPopup.close')
+	##	super(CommentPopup, self).close()
+    ##
+	##def closeEvent(self, e):
+	##	LOG.debug('CommentPopup.closeEvent')
+	##	super(CommentPopup, self).closeEvent(e)
 
 	def hide(self, save=True):
 		print('PopupBooger.hide')
@@ -281,23 +196,3 @@ class PopupBooger(xpopup.XPopupWidget):
 
 
 
-##	def setText(self, text):
-##		self.textEdit.setPlainText(text)
-##		self.setExpanded(text not in (None, ''))
-
-##	def setDebugText(self, text):
-##		return
-##		self.debugText.setText(text)
-##
-##	def setCommentText(self, text):
-##		self.textEdit.setPlainText(text)
-
-	##def setExpanded(self, state):
-	##	self.expandButton.setVisible(not state)
-	##	self.textEdit.setVisible(state)
-	##	if 'dev' in __file__:
-	##		self.debugText.setVisible(state)
-	##	#if state:
-	##	#    self.setPopupMode()
-	##	#else:
-	##	#    self.setToolTipMode()

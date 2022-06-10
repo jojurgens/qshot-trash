@@ -89,52 +89,16 @@ class DayDelegate(HoursDelegate):
 				return
 			from qshot.apps.qclock.gui import comment_popup
 			comment_popup.showPopup(self, parent, option, index, editor)
-		return editor
 
 	def _onCloseEditor(self, editor, endEditHint):
 		box = getattr(self.parent(), 'editorPopup', None)
 		if box and not box.isUnderCursor():
 			box.hide()
-		##if box:
-		##	mousePos = QtGui.QCursor.pos()
-		##	if not box.geometry().contains(mousePos):
-		##		box.hide()
-		##	print('box:    %s' %  (box.geometry()))
 
 		bubble = getattr(self.parent(), 'bubblePopup', None)
 		if bubble and not bubble.isUnderCursor():
 			bubble.hide()
-		##if bubble:
-		##	mousePos = QtGui.QCursor.pos()
-		##	if not bubble.geometry().contains(mousePos):
-		##		bubble.hide()
-		##	print('bub:    %s' %  (bubble.geometry()))
-		##print('mouse:  %s' %  ( mousePos))
-
-
 		super(DayDelegate, self)._onCloseEditor(editor, endEditHint)
-
-
-		#print('box:  %s' %  box.geometry())
-		#print('curs: %s' %  mousePos)
-		#print(box.geometry().contains(mousePos))
-		#import qshot.apps.qclock.scratch as fuck; reload(fuck)
-		#fuck.onCloseEditor(self, editor, endEditHint)
-		#super(DayDelegate, self)._onCloseEditor(editor, endEditHint)
-		##box = getattr(self.parent(), 'editorPopup', None)
-		##if bo
-		##print('_onCloseEditor')
-		##focusedWidget = QtGui.QApplication.focusWidget()
-		##widgetUnderCursor = QtGui.QApplication.widgetAt(QtGui.QCursor.pos())
-		##if widgetUnderCursor:
-		##	print('widgetUnderCursor: %s' % widgetUnderCursor.objectName() or widgetUnderCursor)
-		##if focusedWidget:
-		##	print('Focused: %s' % focusedWidget.objectName() or focusedWidget)
-		##	if 'CommentPopup' not in focusedWidget.objectName():
-		##		box = getattr(self.parent(), 'editorPopup', None)
-		##		if box:
-		##			box.hide()
-		##super(DayDelegate, self)._onCloseEditor(editor, endEditHint)
 
 	def paintText2019(self, *args, **kwargs):
 		kwargs['horizontalAlign'] = Qt.AlignRight
