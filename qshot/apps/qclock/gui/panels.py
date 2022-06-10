@@ -205,15 +205,31 @@ class Grid(gr.PageGrid):
 	if SHOW_COMMENT_POPUP:
 		def __init__(self, *args, **kwargs):
 			super(Grid, self).__init__(*args, **kwargs)
-			from qshot.apps.qclock.gui.comment_popup import createPopups
-			self.VIEW.editorPopup, self.VIEW.bubblePopup = createPopups(self.VIEW)
-			self.VIEW.bubblePopup.clicked.connect(self._bubbleCLicked)
+			self.VIEW.editorPopup = self.VIEW.bubblePopup = None
+			self.createPopups()
+			#self.VIEW.bubblePopup.clicked.connect(self._bubbleCLicked)
 
 		def _bubbleCLicked(self):
 			self.VIEW.bubblePopup.hide()
 			self.VIEW.editorPopup.show()
 			self.VIEW.editorPopup.raise_()
 			self.VIEW.editorPopup.textEdit.setFocus()
+
+		def createPopups(self):
+			from qshot.apps.qclock.gui.comment_popup import createPopups
+			if self.VIEW.editorPopup:
+				self.VIEW.editorPopup.deleteLater()
+				self.VIEW.bubblePopup.deleteLater()
+			self.VIEW.editorPopup, self.VIEW.bubblePopup = createPopups(self.VIEW)
+			self.VIEW.bubblePopup.clicked.connect(self._bubbleCLicked)
+
+		def load(self, *args, **kwargs):
+			self.VIEW.QMODELINDEX_BURN_IN_HELL = True
+			self.VIEW.editorPopup.hide(save=False)
+			self.VIEW.bubblePopup.hide()
+			super(Grid, self).load(*args, **kwargs)
+			self.VIEW.QMODELINDEX_BURN_IN_HELL = False
+
 
 	def _onDataChanged(self, data):
 		"""

@@ -286,6 +286,7 @@ class QClock(object):
 
 		elif what_did==const.COMMENT_CHANGED:
 			args = args[0]#['context']
+			daystr = args['context']['day']
 			#save_args = {
 			#	'date': day_entry['date'],
 			#	'user': day_entry['user'],
@@ -297,18 +298,39 @@ class QClock(object):
 			callback = lambda x: self._weekview_edited_callback(x, None)
 			self.api.save_weekview_entries('comment',
 										   user = self.user,
-										   day = args['context']['day'],
+										   day = daystr,
 										   value = args['text'],
 										   rows = args['context']['rows'],
 										   callback = callback)
-
-			#if context.get('placeholder'):
-			#	args = {
-			#		'user_id': context['user_id'],
-			#		'date':
-			#	}
-			#
 			datatype_changed = args['context']['rows'][0]['source']
+
+			##if context.get('placeholder'):
+			##	args = {
+			##		'user_id': context['user_id'],
+			##		'date':
+			##	}
+			##
+
+			# All hell breaks loose:
+			#context_row = None
+			#for row in self.context.qclock_entries:
+			#	if datatype_changed=='qore':
+			#		if (row['source']=='qore' and
+			#			row['qa_hours_id']==args['context']['rows'][0]['qa_hours_id']):
+			#			context_row = row
+			#			break
+			#	if datatype_changed=='qshot':
+			#		if (row['source']=='qshot'
+			#			and row['task_id']==args['context']['rows'][0]['task_id']):
+			#			context_row = row
+			#			break
+			#if not context_row:
+			#	raise RuntimeError('fuck the magic dragon')
+			#context_row['days'][daystr]['comment'] = args['text']
+
+			#[x for x in self.context.qclock_entries
+			#			   if x['']]
+
 			self.refresh_context(activities = datatype_changed=='qore',
 								 tasks = datatype_changed=='qshot')
 		else:

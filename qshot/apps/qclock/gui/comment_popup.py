@@ -6,6 +6,9 @@ import qshot.qt.projexui.xpopupwidget as xpopup
 from qshot.qt import QtGui, QtCore, Qt
 from .. import config
 
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
+
 def createPopups(parent):
 	popup = PopupBooger(parent)
 	popup.setAnchor(popup.Anchor.TopLeft)
@@ -17,6 +20,20 @@ def showPopup(self, parent, option, index, editor):
 	indexAt = view.indexAt(QtGui.QCursor.pos())
 	itemAt = indexAt.internalPointer()
 	item   = index.internalPointer()
+
+	if not item.__dict__:
+		# Long story...
+		raise RuntimeError('item has been cleared due to reload.')
+		return
+	else:
+		#print('item.__dict__: %i' % len(item.__dict__))
+		try:
+			rowdata = item.sourceData.__dict__.copy()
+		except:
+			rowdata = item.sourceData.copy()
+		[rowdata.pop(k, None) for k in ('_rowCachedAttributes18',
+										'_rowColumnConfig18', '_rowSourceData18' )]
+
 	column = item.columnConfig(index.column())
 	colname = column.code
 	daydata = item.sourceData['days'][colname]
@@ -65,12 +82,12 @@ def showPopup(self, parent, option, index, editor):
 ##	##        """.format(**locals()))
 ##			if 'dev' in __file__:
 ##				popup.setDebugText("""{colname} - {daydata[activity_label]}""".format(**locals()))
-			try:
-				rowdata = item.sourceData.__dict__.copy()
-			except:
-				rowdata = item.sourceData.copy()
-			[rowdata.pop(k, None) for k in ('_rowCachedAttributes18',
-											'_rowColumnConfig18', '_rowSourceData18' )]
+##			try:
+##				rowdata = item.sourceData.__dict__.copy()
+##			except:
+##				rowdata = item.sourceData.copy()
+##			[rowdata.pop(k, None) for k in ('_rowCachedAttributes18',
+##											'_rowColumnConfig18', '_rowSourceData18' )]
 
 			# fixme: Add user to context?
 			context = {
@@ -241,9 +258,10 @@ class PopupBooger(xpopup.XPopupWidget):
 		print('PopupBooger.closeEvent')
 		super(PopupBooger, self).closeEvent(e)
 
-	def hide(self):
+	def hide(self, save=True):
 		print('PopupBooger.hide')
-		self.save()
+		if save:
+			self.save()
 		super(PopupBooger, self).hide()
 
 	def save(self):

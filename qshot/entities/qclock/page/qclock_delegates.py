@@ -44,6 +44,10 @@ class HoursDelegate(qgrid.delegates.BaseDelegate):
 
 	def setEditorData(self, editor, index):
 		self._log.debug('')
+		if self.parent().QMODELINDEX_BURN_IN_HELL:
+			print('QMODELINDEX_BURN_IN_HELL')
+			editor.hide()
+			return
 		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
 		value = cellDataX.get('edit', cellDataX['value']) or 0
 		editor.setValue(value)
@@ -78,6 +82,11 @@ class DayDelegate(HoursDelegate):
 		editor = super(DayDelegate, self).createEditor(parent, option, index)
 		editor.setFocusPolicy(Qt.StrongFocus)
 		if SHOW_COMMENT_POPUP:
+			popup = self.parent().editorPopup
+			if popup.isVisible():
+				popup.hide(save=True)
+				editor.close()
+				return
 			from qshot.apps.qclock.gui import comment_popup
 			comment_popup.showPopup(self, parent, option, index, editor)
 		return editor
