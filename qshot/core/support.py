@@ -367,6 +367,7 @@ def _entity_hash(entities, update_entity=True, include_projectname=True,
 				hush['projectname'] = data['projectname']
 
 			if entity_type=='User':
+				hush['login'] = data['login']
 				hush['shortname'] = data['shortname']
 				hush['fm'] = data.get('fm')
 

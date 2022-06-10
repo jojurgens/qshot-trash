@@ -79,8 +79,6 @@ class DayDelegate(HoursDelegate):
 		editor.setFocusPolicy(Qt.StrongFocus)
 		if SHOW_COMMENT_POPUP:
 			from qshot.apps.qclock.gui import comment_popup
-			if 'dev' in __file__:
-				reload(comment_popup)
 			comment_popup.showPopup(self, parent, option, index, editor)
 		return editor
 

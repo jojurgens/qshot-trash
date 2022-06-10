@@ -349,6 +349,10 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 			qshot.RAISE_HELL('object is destroyed')
 
 		item = index.internalPointer()
+		if not item.__dict__:
+			if _DIE_ON_EXCEPTIONS:
+				raise ModelFuckFail("Item dict is empty")
+
 		if item.isGroupingRow:
 			if _DIE_ON_EXCEPTIONS:
 				raise ModelFuckFail("Can't set data on group rows")

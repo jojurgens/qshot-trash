@@ -28,7 +28,7 @@ def longInitialization(arg):
 if __name__=="__main__":
 	app = QApplication(sys.argv)
 
-	splash = MySplashScreen("C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\shared\splashscreens\qclock_buster.gif")
+	splash = MySplashScreen("C:\qvisten_pipeline\qshot\shared\splashscreens\qclock_buster.gif")
 	splash.show()
 	app.processEvents()
 

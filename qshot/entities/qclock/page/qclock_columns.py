@@ -115,15 +115,14 @@ class DayColumn(qgrid.columns.Column):
 		if day:
 			if day.get('placeholder'):
 				daystr = '<font color=red><b>placeholder</font></b>'
-				commentstr, id = '', ''
+				commentstr = ''
 			else:
 				daystr = day['date'].strftime('%A, %B %d')
 				commentstr = '<br><i>%s</i><br>' % day['comment']  if rowDataX.get('comment') else ''
-				id = day['id']
 
 		html = (u'<b>{activity_label}</b><br>'
 				u'{projectname}<br>'
-				u'{day} ({id})'
+				u'{day}'
 				u'{commentstr}'
 				.format(day=daystr, id=id, commentstr=commentstr,
 						activity_label = rowDataX['activity_label'],

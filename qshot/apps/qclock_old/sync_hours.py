@@ -685,7 +685,7 @@ def save_activity(syncrow, report_text):
 	data = {}
 	diff = syncrow.diff()
 
-	if diff['hours']['fm']:
+	if diff['hours']['fm'] is not None:
 		diff['hours']['fm'] = float(diff['hours']['fm'])
 	ac = syncrow.fm.activity
 	hr = syncrow.fm.hours_row
