@@ -70,7 +70,8 @@ class Api(object):
 			errors = []
 			for sync in syncer.syncers:
 				errors.extend(sync.errors)
-			raise RuntimeError(' - '.join(errors))
+			if errors:
+				raise RuntimeError(' - '.join(errors))
 		return syncer
 	"""
 	def get_task_hours(self, user, date):
@@ -123,10 +124,12 @@ class Api(object):
 				statement.append(u"sheet_day_{0}_text='{1}'".format(day_number, value))
 			else:
 				statement.append(u"sheet_day_{0}={1}".format(day_number, value))
-			statement.append(u'WHERE id=%i' % day_entry['id'])
-			print(' '.join(statement))
+			statement.append(u'WHERE id=%i' % day_entry['qa_hours_id'])
+			print(' '.join(statement)+' # 83ae3f919')
 			self._log.info(' '.join(statement))
 			filemaker.execute_fm_query(' '.join(statement), commit=True)
+			if callback:
+				callback(' '.join(statement))
 		else:
 			work = qshot.api.taskwork.find_or_create(user = user,
 													 task = row['task'],
@@ -135,15 +138,20 @@ class Api(object):
 													 return_type = 'declarative',
 													 commit = False)
 			if what=='hours':
+				self._log.info('Set hours=%s on %s' % (value, work))
+				callback('Set hours=%s on %s' % (value, work))
 				work.hours = value
 			else:
+				self._log.info('Set comment on %s' % work)
+				callback('Set hours=%s on %s' % (value, work))
 				work.comment = value
 			work.commit()
 			self.sync_tasks(None, row['user_id'],
-							row['days'][day]['date'], callback)
+							row['days'][day]['date'], None)
 
-	def add_comment(self, user, day, entry):
-		self.save_weekview_entries('comment', user, day, )
+
+##	def save_comment(self, user, day, text, rows, **xx):#Wqore_id, qshot_id, text):
+##		self.save_weekview_entries('comment', user, day, text, rows, callback=None)
 
 	"""
 	def _activity_hours_filters(self, user, date):

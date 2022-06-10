@@ -24,7 +24,9 @@ def showPopup(self, parent, option, index, editor):
 	rect = view.visualRect(index)
 	popup = view.editorPopup
 	bubble = view.bubblePopup
-
+	if popup.isVisible():
+		popup.save()
+	#bubble.hide()
 	if 1:#daydata.get('comment'):
 		# position commentBox, whether or not it is visible
 ##		localPos = QtCore.QPoint(rect.x() + rect.width() // 2,
@@ -52,18 +54,32 @@ def showPopup(self, parent, option, index, editor):
 		if config.SHOW_COMMENT_POPUP:
 			globalPos = popup.globalPos(index)
 			popup.popup(globalPos, offsetX=10, offsetY=2, activateWindow=False)
-	##        popup.setDebugText("""
-	##indexAt:   {indexAt}
-	##index:     {index}
-	##itemAt:    {itemAt}
-	##colname:   {colname}
-	##activity:  {daydata[activity_label]}
-	##hours:     {daydata[hours]}
-	##comment:   {daydata[comment]}
-	##        """.format(**locals()))
-			if 'dev' in __file__:
-				popup.setDebugText("""{colname} - {daydata[activity_label]}""".format(**locals()))
-			popup.setCommentText(daydata['comment'])
+##	##        popup.setDebugText("""
+##	##indexAt:   {indexAt}
+##	##index:     {index}
+##	##itemAt:    {itemAt}
+##	##colname:   {colname}
+##	##activity:  {daydata[activity_label]}
+##	##hours:     {daydata[hours]}
+##	##comment:   {daydata[comment]}
+##	##        """.format(**locals()))
+##			if 'dev' in __file__:
+##				popup.setDebugText("""{colname} - {daydata[activity_label]}""".format(**locals()))
+			try:
+				rowdata = item.sourceData.__dict__.copy()
+			except:
+				rowdata = item.sourceData.copy()
+			[rowdata.pop(k, None) for k in ('_rowCachedAttributes18',
+											'_rowColumnConfig18', '_rowSourceData18' )]
+
+			# fixme: Add user to context?
+			context = {
+				'day': colname,
+				'rows': [rowdata],
+				'text': rowdata['days'][colname].get('comment') or ''
+			}
+			#'user':
+			popup.setContext(context)#['comment'])
 		#return editor
 	if 1:
 		# position bubbleBox, whether or not it is visible
@@ -173,6 +189,7 @@ class PopupBooger(xpopup.XPopupWidget):
 	def __init__(self, *args, **kwargs):
 		super(PopupBooger, self).__init__(*args, **kwargs)
 		self.setObjectName('CommentPopup')
+		self.context = None
 
 		palette = self.palette()
 		grey = 60
@@ -211,16 +228,51 @@ class PopupBooger(xpopup.XPopupWidget):
 		#self.expandButton.setObjectName('CommentPopup/expandButton')
 		#self.setExpanded(False)
 
-	def setText(self, text):
-		self.textEdit.setPlainText(text)
-		self.setExpanded(text not in (None, ''))
+	def setContext(self, context):
+		self.context = context
+		self.textEdit.setPlainText(context['text'])
 
-	def setDebugText(self, text):
-		return
-		self.debugText.setText(text)
+	def close(self):
+		print('PopupBooger.close')
+		super(PopupBooger, self).close()
+		#@self.hide()
 
-	def setCommentText(self, text):
-		self.textEdit.setPlainText(text)
+	def closeEvent(self, e):
+		print('PopupBooger.closeEvent')
+		super(PopupBooger, self).closeEvent(e)
+
+	def hide(self):
+		print('PopupBooger.hide')
+		self.save()
+		super(PopupBooger, self).hide()
+
+	def save(self):
+		text = self.textEdit.toPlainText()
+		existingComment = self.context['text'] or ''
+
+		if text != existingComment:
+			ctx = self.context
+			print("%s %s" % (ctx['day'], ctx['rows'][0]['code']))
+			print('text: %s' % text)
+			print('comment: %s' % existingComment)
+			app = qshot.get_app(self)
+			app.message_from_child(config.constants.COMMENT_CHANGED,
+								   {'context': self.context,
+									'text': text})
+
+
+
+
+##	def setText(self, text):
+##		self.textEdit.setPlainText(text)
+##		self.setExpanded(text not in (None, ''))
+
+##	def setDebugText(self, text):
+##		return
+##		self.debugText.setText(text)
+##
+##	def setCommentText(self, text):
+##		self.textEdit.setPlainText(text)
 
 	##def setExpanded(self, state):
 	##	self.expandButton.setVisible(not state)

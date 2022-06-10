@@ -90,12 +90,13 @@ class QClock(object):
 		self.hide_empty = None
 
 		if user:
-			self.user = qshot.api.resolve_user(user).extract()
+			user_record = qshot.api.resolve_user(user)
 		else:
 			try:
-				self.user = qshot.LoggedInUser.data
+				user_record = qshot.LoggedInUser.data
 			except:
-				self.user = ''
+				user_record = {}
+		self.user = qshot._entity_hash(user_record)
 
 		self.context = None
 		self.logged_in_user = qshot.startup.LoggedInUser.user._HASH
@@ -283,24 +284,38 @@ class QClock(object):
 		elif what_did==const.ADD_WEEKVIEW_ACTIVITY:
 			self.add_weekview_activity(**kwargs)
 
-		elif what_did==const.ADD_COMMENT:
-			self.api.add_comment(**args[0])
+		elif what_did==const.COMMENT_CHANGED:
+			args = args[0]#['context']
+			#save_args = {
+			#	'date': day_entry['date'],
+			#	'user': day_entry['user'],
+			#	'qore_id': day_entry['qa_hours_id'],
+			#	'qshot_id': day_entry['qs_taskwork_id'],
+			#	'text': args[0]['text']
+			#}
+			#c what, user, day, value, rows, callback
+			callback = lambda x: self._weekview_edited_callback(x, None)
+			self.api.save_weekview_entries('comment',
+										   user = self.user,
+										   day = args['context']['day'],
+										   value = args['text'],
+										   rows = args['context']['rows'],
+										   callback = callback)
 
+			#if context.get('placeholder'):
+			#	args = {
+			#		'user_id': context['user_id'],
+			#		'date':
+			#	}
+			#
+			datatype_changed = args['context']['rows'][0]['source']
+			self.refresh_context(activities = datatype_changed=='qore',
+								 tasks = datatype_changed=='qshot')
 		else:
 			raise Exception('Unknown operation: %s' % what_did)
 	something_happened = message_from_child
 
 	def weekview_edited(self, **data):
-		def _weekview_edited_callback(syncer, row):
-			reports = syncer.report(return_data=True)
-			errors = []
-			for rep in reports:
-				if rep['errors']:
-					if row['activity']['id'] == rep['activity_id']:
-						errors.append(rep['errors'])
-			if errors:
-				self.window.showError('\n'.join(errors))
-
 		row = data['rows'][0]
 		self._log.debug('')
 		if row['source']=='qore' and row['days'][data['column']].get('placeholder'):
@@ -311,7 +326,7 @@ class QClock(object):
 			self.window.showWarning(msg, 'Beta Blues')
 			return
 
-		callback = lambda x: _weekview_edited_callback(x, row)
+		callback = lambda x: self._weekview_edited_callback(x, row)
 		self.api.save_weekview_entries('hours', self.user,
 									   day = data['column'],
 									   value = data['value'],
@@ -331,6 +346,23 @@ class QClock(object):
 			self.api._update_fm_activities(entities, column, value)
 			self.refresh_context(activities=True)
 	"""
+	def _weekview_edited_callback(self, syncer, row):
+		if isinstance(syncer, basestring):
+			self.window.showPopup(syncer, timeout=3000,
+								  parent=self.window.header)
+			return
+
+		reports = syncer.report(return_data=True)
+		errors = []
+		for rep in reports:
+			if rep['errors']:
+				if row['activity']['id'] == rep['activity_id']:
+					errors.append(rep['errors'])
+		if errors:
+			self.window.showError('\n'.join(errors))
+		else:
+			self.window.showPopup('Saved stuff', timeout=1000,
+								  parent=self.window.header)
 
 	def sync_tasks(self, success_callback=None, warning_callback=None,
 				   error_callback=None):
