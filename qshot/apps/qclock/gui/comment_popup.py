@@ -10,9 +10,13 @@ from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
 def createPopups(parent):
-	popup = PopupBooger(parent)
+	if not config.SHOW_COMMENT_POPUP:
+		qshot.RAISE_HELL('SHOW_COMMENT_POPUP is False')
+	popup = CommentPopup(parent)
 	popup.setAnchor(popup.Anchor.TopLeft)
 	bubble = Bubble(parent)
+	popup.hide()
+	bubble.hide()
 	return popup, bubble
 
 def showPopup(self, parent, option, index, editor):

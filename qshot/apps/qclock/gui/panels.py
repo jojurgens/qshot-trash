@@ -4,7 +4,7 @@ from qshot import application
 from qshot.gui.pages import entity_grid as gr
 from qshot.qt import QtGui, QtCore, qtwidgets2 as qtw
 from .. import app as qclock_app
-from ..config import constants as const, SHOW_COMMENT_POPUP, SHOW_COMMENT_CONTEXTMENU
+from ..config import constants as const, SHOW_COMMENT_POPUP
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
@@ -160,23 +160,17 @@ class ShinyNewGui(TaskWorkFrame):
 		super(ShinyNewGui, self).__init__(*args, **kwargs)
 		self.toogleToolbarButton.hide()
 
-		if SHOW_COMMENT_CONTEXTMENU:
+
+		if SHOW_COMMENT_POPUP:
 			from . import comment_popup
 			self.editorPopup, self.bubblePopup = comment_popup.createPopups(self)
-			#self.editorPopup.setAnchor(self.editorPopup.Anchor.TopCenter)
 			self.grid.VIEW.mousePressed.connect(self.gridSelectionChanged)
-			self.grid.signal_gridSelectionChanged.connect(self.gridSelectionChanged2)
+			#self.grid.signal_gridSelectionChanged.connect(self.gridSelectionChanged2)
 
 	from qshot.entities.qclock.page.qclock_page import Page as _pageClass
 	def buildPage(self):
 		super(ShinyNewGui, self).buildPage()
 		self.grid.setGroupingNEW('source')
-		##l = QtGui.QLineEdit()
-		##l.setPlaceholderText('Comment')
-		##self.mainLayout.addWidget(l)
-		##self.page.gui.page_layout.mainPageLayout.addWidget(QtGui.QPushButton('kuk'))
-		##self.page.gui.page_layout.grid_mainLayout.addWidget(QtGui.QPushButton('grid_mainLayout'))
-		##self.page.gui.page_layout.mainContentLayout.addWidget(QtGui.QPushButton('mainContentLayout'))
 
 	def contextChanged(self, context):
 		self.page.pageGrid.LOADER.fillGrid(context.qclock_entries)
@@ -187,17 +181,16 @@ class ShinyNewGui(TaskWorkFrame):
 	def _modelDataEdited(self, data):
 		self.app.message_from_child(const.EDIT_WEEKVIEW, data)
 
-	def gridSelectionChanged(self, data):
-		if SHOW_COMMENT_CONTEXTMENU:
+	if SHOW_COMMENT_POPUP:
+		def gridSelectionChanged(self, data):
 			self.hidePopups()
 
-	def hidePopups(self):
-		self.editorPopup.hide()
-		self.bubblePopup.hide()
-
-	def gridSelectionChanged2(self, data):
-		if SHOW_COMMENT_CONTEXTMENU:
+		def hidePopups(self):
 			self.editorPopup.hide()
+			self.bubblePopup.hide()
+
+	#def gridSelectionChanged2(self, data):
+	#	self.hidePopups()
 
 
 class Grid(gr.PageGrid):
@@ -207,7 +200,6 @@ class Grid(gr.PageGrid):
 			super(Grid, self).__init__(*args, **kwargs)
 			self.VIEW.editorPopup = self.VIEW.bubblePopup = None
 			self.createPopups()
-			#self.VIEW.bubblePopup.clicked.connect(self._bubbleCLicked)
 
 		def _bubbleCLicked(self):
 			self.VIEW.bubblePopup.hide()
@@ -223,12 +215,12 @@ class Grid(gr.PageGrid):
 			self.VIEW.editorPopup, self.VIEW.bubblePopup = createPopups(self.VIEW)
 			self.VIEW.bubblePopup.clicked.connect(self._bubbleCLicked)
 
-		def load(self, *args, **kwargs):
-			self.VIEW.QMODELINDEX_BURN_IN_HELL = True
-			self.VIEW.editorPopup.hide(save=False)
-			self.VIEW.bubblePopup.hide()
-			super(Grid, self).load(*args, **kwargs)
-			self.VIEW.QMODELINDEX_BURN_IN_HELL = False
+			def load(self, *args, **kwargs):
+				self.VIEW.QMODELINDEX_BURN_IN_HELL = True
+				self.VIEW.editorPopup.hide(save=False)
+				self.VIEW.bubblePopup.hide()
+				super(Grid, self).load(*args, **kwargs)
+				self.VIEW.QMODELINDEX_BURN_IN_HELL = False
 
 
 	def _onDataChanged(self, data):

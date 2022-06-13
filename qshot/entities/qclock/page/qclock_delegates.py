@@ -44,10 +44,17 @@ class HoursDelegate(qgrid.delegates.BaseDelegate):
 
 	def setEditorData(self, editor, index):
 		self._log.debug('')
-		if self.parent().QMODELINDEX_BURN_IN_HELL:
-			print('QMODELINDEX_BURN_IN_HELL')
+		if getattr(self.parent(), 'QMODELINDEX_BURN_IN_HELL', False):
+			LOG.warn('QModelIndex hack to avoid total crash 1')
 			editor.hide()
 			return
+
+		item = index.internalPointer()
+		if not item.__dict__:
+			LOG.warn('QModelIndex hack to avoid total crash 2')
+			editor.hide()
+			return
+
 		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
 		value = cellDataX.get('edit', cellDataX['value']) or 0
 		editor.setValue(value)
@@ -84,14 +91,21 @@ class DayDelegate(HoursDelegate):
 		if SHOW_COMMENT_POPUP:
 			popup = self.parent().editorPopup
 			if popup.isVisible():
+				print('QModelIndex hack to avoid total crash 3')
 				popup.hide(save=True)
 				editor.close()
-				return
-			from qshot.apps.qclock.gui import comment_popup
-			comment_popup.showPopup(self, parent, option, index, editor)
+			else:
+				from qshot.apps.qclock.gui import comment_popup
+				comment_popup.showPopup(self, parent, option, index, editor)
+		return editor
 
 	def _onCloseEditor(self, editor, endEditHint):
 		box = getattr(self.parent(), 'editorPopup', None)
+
+		if not SHOW_COMMENT_POPUP:
+			assert box is None
+			return
+
 		if box and not box.isUnderCursor():
 			box.hide()
 
