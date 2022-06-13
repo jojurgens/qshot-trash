@@ -25,11 +25,25 @@ def renumber_frames(v, files, target_date):
 		#raise Exception(files[-1] + ': Same framerange')
 		return True
 	if imseq_start in new_range or imseq_end in new_range:
-		raise Exception(files[-1] + ': Overlapping framerange')
-		return
+		if imseq_end >= new_range[0]:
+			return renumber_frames2(v, files, target_date, new_range)
+		else:
+			raise Exception(files[-1] + ': Overlapping framerange')
 
 	for i, f in enumerate(files): # i,f = 0, files[0]
 		#isinstance(f, Path)
+		new_filename = '.'.join(f.stem.split('.')[:-1])
+		new_filename += '.%05d.jpg' % new_range[i]
+		f = f.renamefile(new_filename)
+		if target_date:
+			f.set_time(target_date)
+	return True
+
+def renumber_frames2(v, files, target_date, new_range):
+	for i, f in enumerate(files): # i,f = 0, files[0]
+		files[i] = f.renamefile(f.name+'-temp')
+
+	for i, f in enumerate(files): # i,f = 0, files[0]
 		new_filename = '.'.join(f.stem.split('.')[:-1])
 		new_filename += '.%05d.jpg' % new_range[i]
 		f = f.renamefile(new_filename)
