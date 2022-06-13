@@ -270,9 +270,9 @@ class PopupBooger(xpopup.XPopupWidget):
 
 		if text != existingComment:
 			ctx = self.context
-			print("%s %s" % (ctx['day'], ctx['rows'][0]['code']))
-			print('text: %s' % text)
-			print('comment: %s' % existingComment)
+			#print("%s %s" % (ctx['day'], ctx['rows'][0]['code']))
+			#print('text: %s' % text)
+			#print('comment: %s' % existingComment)
 			app = qshot.get_app(self)
 			app.message_from_child(config.constants.COMMENT_CHANGED,
 								   {'context': self.context,
