@@ -102,14 +102,15 @@ class XPopupWidget(QWidget):
         self._dialogButton  = QToolButton(self)
         self._closeButton   = QToolButton(self)
         self._scrollArea    = QScrollArea(self)
-        self._sizeGrip      = QSizeGrip(self)
-        self._sizeGrip.setFixedWidth(12)
-        self._sizeGrip.setFixedHeight(12)
-
-        self._leftSizeGrip  = QSizeGrip(self)
-        self._leftSizeGrip.setFixedWidth(12)
-        self._leftSizeGrip.setFixedHeight(12)
-        self._leftSizeGrip.hide()
+        self._sizeGrip = None
+        #self._sizeGrip      = QSizeGrip(self)
+        #self._sizeGrip.setFixedWidth(12)
+        #self._sizeGrip.setFixedHeight(12)
+        #
+        #self._leftSizeGrip  = QSizeGrip(self)
+        #self._leftSizeGrip.setFixedWidth(12)
+        #self._leftSizeGrip.setFixedHeight(12)
+        #self._leftSizeGrip.hide()
         self.setPositionLinkedTo(parent)
 
         # set default properties
@@ -889,12 +890,12 @@ class XPopupWidget(QWidget):
 
         self.adjustMask()
         self.setUpdatesEnabled(True)
+        if self._sizeGrip:
+            x = self.width() - self._sizeGrip.width()
+            y = self.height() - self._sizeGrip.height()
 
-        x = self.width() - self._sizeGrip.width()
-        y = self.height() - self._sizeGrip.height()
-
-        self._leftSizeGrip.move(0, y)
-        self._sizeGrip.move(x, y)
+            self._leftSizeGrip.move(0, y)
+            self._sizeGrip.move(x, y)
 
     def scrollArea(self):
         """

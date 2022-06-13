@@ -10,12 +10,12 @@ except ImportError:
 	sys.path.append(r'\\qfile02\repository\api\python')
 	from Deadline.DeadlineConnect import DeadlineCon
 
-def undo_aaneruds_stupid_crap(version_id, projectname, seqname, step, source, dest, dry_run=False):
+
+def undo_aaneruds_stupid_crap(version_id, projectname, seqname, step, source, dest, dry_run=False, version_code=''):
 	name = Path(source).stem
 	jobname = '%s: version_mov %s (%%s)'  % (projectname, name)
 
-	batchname = projectname + ' convert %s %s (rvio)' % (seqname, step)
-	batchname = projectname + ' convert rvio ---bl-o-c-k @#(@)@!_'
+	batchname = projectname + ' convert %s %s %s (rvio)' % (projectname, step, version_code or version_id)
 
 	source, dest = Path(source), Path(dest)
 	jobdata = jobtypes._JOB_DEFAULTS.copy()
@@ -134,6 +134,7 @@ def run(ids):
 		if v._metadata and 'converted_mov' in v._metadata:
 			continue
 		if 'output' in v['path_proxy']:
+			print('SKIP %s' % v['code'])
 			continue
 
 		#if v.path_movie:
@@ -148,35 +149,49 @@ def run(ids):
 		if sourcepath.replace('dnxhd', 'maya').exists():
 			sourcepath = sourcepath.replace('dnxhd', 'maya')
 		outpath = vp._ugly_mayamov_hack__output_path(v.shot, v)
+
 		if not outpath: #'photojpg' not in v.code and 'DUPLICATE' not in v.code
 			outpath = vp._ugly_mayamov_hack__output_path(v.shot, v)
 			continue
+
 		if not sourcepath.exists():
 			continue
 
 		if outpath.parent.exists():
 			files = outpath.parent.listdir('*.jpg')
 			if files:
-				dates = []
-				for f in files:
-					d = f.modified().datetime
-					dates.append((d.year, d.month, d.day))
-				dates = sorted(set(dates))
-				if dates in [
-					[(2021, 11, 3)],
-					[(2021, 11, 3), (2022, 5, 1)],
-					[(2022, 5, 1)]]:
-					print('Removing old conversion: %s' % files[0])
+				#dates = []
+				#for f in files:
+				#	d = f.modified().datetime
+				#	dates.append((d.year, d.month, d.day))
+				#dates = sorted(set(dates))
+				#if dates in [
+				#	[(2021, 11, 3)],
+				#	[(2021, 11, 3), (2022, 5, 1)],
+				#	[(2022, 5, 1)]]:
+				#	print('Removing old conversion: %s' % files[0])
+				if 1:
 					for f in files:
 						f.remove()
-				else:
-					#print('Skip '+outpath)
-					continue
+				#else:
+				#	#print('Skip '+outpath)
+				#	continue
 		print(outpath)
-		undo_aaneruds_stupid_crap(v.id, v.projectname, v.seqname, v.step, sourcepath, outpath)
+		undo_aaneruds_stupid_crap(v.id, v.projectname, v.seqname, v.step, sourcepath, outpath, version_code=v.code)
 
 if __name__=='__main__':
-	from qshot.api import execute_query
-	querystr = "SELECT id from Version WHERE projectname='kardemommeby' and Step ='previz'"
-	ids = [x['id'] for x in execute_query(querystr)]
-	run(ids)
+	#from qshot.api import execute_query
+	#querystr = "SELECT id from Version WHERE projectname='%s' and Step ='%s'" % (PROJECTNAME, STEP)
+	#ids = [x['id'] for x in execute_query(querystr)]
+
+	# kmb block
+	#run([191987, 183543, 181887, 146112, 146111, 146110, 146109, 146108, 146107, 166978, 156069, 166977, 156070, 180638, 174038, 178825, 178749, 182218, 182219])
+
+	# kmb anim
+	#run([193372, 173896, 173913, 146154, 162432, 156606, 181862, 181861, 180350, 181243, 167322, 174006, 174007, 174009, 174148, 174156, 174236, 174237, 174243, 174251, 174253, 174252, 174254, 174255, 178710, 174010, 172857, 174008, 174012, 174030, 174149, 174150, 174157, 174158, 174179, 174178, 174195, 174194, 174199, 174197, 174198, 174200, 174201, 174203, 174204, 174210, 174211, 174212, 174213, 174217, 174218, 174219, 174226, 174230])
+
+	# hes
+	#run([188017, 188141, 188142, 188238, 193810, 193716, 193717, 194216, 193436, 193461, 193437, 193462, 203878, 203915, 203809, 202796, 203496, 203510, 202786, 202877, 202919, 203035, 203026, 203034, 203208, 202473, 203189, 202647, 191317, 202158, 190657, 190662, 190663, 190700, 190699, 190701, 190702, 190704, 192275, 190587, 190835, 187824, 187825, 187832, 187833, 187993, 187994, 188788, 187830, 187831, 187834, 187992, 188183, 188789, 184693, 184694, 184695, 184696, 184697, 184855, 186971, 186945, 188234, 187645, 187644, 187483])
+
+	# kmb all
+	run([193953, 191987])

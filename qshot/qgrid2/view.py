@@ -1982,6 +1982,8 @@ class ListView(QtGui.QListView, _ViewBase):
 	receivedDropShit = QtCore.pyqtSignal(object, object, dict)
 	signal_requestResize = QtCore.pyqtSignal(int)
 	mousePressed = QtCore.pyqtSignal(object)
+	focused = QtCore.Signal()
+	focusLost = QtCore.Signal()
 
 	_log = loggers.getLogger('qshot.qgrid.ListView')
 	_log.setLevel(_qgrid_config.LOGLEVELS['qshot.qgrid.view'])

@@ -1,7 +1,6 @@
 ADD_WIDGET_TOOLTIPS = False
 SHOW_BETA_DESIGN = False
-SHOW_COMMENT_POPUP = True
-SHOW_COMMENT_CONTEXTMENU = False
+SHOW_COMMENT_POPUP = False
 
 class constants:
     ADD_ACTIVITY          = 'add_activity'

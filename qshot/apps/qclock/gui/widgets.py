@@ -50,7 +50,8 @@ class Header(QtGui.QWidget):
 		self.ui.logoButton.clicked.connect(lambda: thisWillRaiseAnExceptionHoHey)
 
 	def contextChanged(self, context):
-		qth.setValue(self.ui.dateEdit, context.date, blockSignals=True)
+		if hasattr(self.ui, 'dateEdit'): # old gui only
+			qth.setValue(self.ui.dateEdit, context.date, blockSignals=True)
 
 
 class SummaryWidget(QtGui.QWidget):

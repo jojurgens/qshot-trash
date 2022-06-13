@@ -168,28 +168,6 @@ class ShitShakerSync(object):
 				if diff['hours']['change']:
 					save_activity(row, report_text)
 
-##def _update_qshot_hourstable():
-##	from qshot.qt import QtGui, QtCore
-##	qapp = QtGui.QApplication.instance()
-##
-##	#class SyncThread(QtCore.QThread):
-##	#	def run(self):
-##	#		# Sync to qshot\s copy of qa_hours table
-##	#		cmd = 'python %s/apps/fmsync/mirror_fm_tables/mirror_qa_hours.py' % qshot.ROOT
-##	#		os.system(cmd)
-##	#qapp._syncThread = SyncThread(qapp)
-##	#qapp._syncThread.start()
-##	qapp.process = process = QtCore.QProcess()
-##
-##	def echo(*x):
-##		print('out:',x)
-##	def shitball(*x):
-##		print('err',x)
-##	process.readyRead.connect(echo)
-##	process.readyReadStandardError.connect(shitball)
-##	process.start('python', '%s/apps/fmsync/mirror_fm_tables/mirror_qa_hours.py' % qshot.ROOT)
-
-
 class SyncRow(object):
 	"""
 	Translate multiple hour entries referring to a project/(assettype)/step/user/day

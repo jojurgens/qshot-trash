@@ -5,6 +5,9 @@ from qshot.qt.widgets.lineEdit2 import FunkyFloatEdit
 import qshot.gui.columns.icon_columns as icon_columns
 from qshot.apps.qclock.config import SHOW_COMMENT_POPUP
 
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
+
 class HoursDelegate(qgrid.delegates.BaseDelegate):
 	def __init__(self, *args, **kwargs):
 		super(HoursDelegate, self).__init__(*args, **kwargs)
@@ -44,10 +47,17 @@ class HoursDelegate(qgrid.delegates.BaseDelegate):
 
 	def setEditorData(self, editor, index):
 		self._log.debug('')
-		if self.parent().QMODELINDEX_BURN_IN_HELL:
-			print('QMODELINDEX_BURN_IN_HELL')
+		if getattr(self.parent(), 'QMODELINDEX_BURN_IN_HELL', False):
+			LOG.warn('QModelIndex hack to avoid total crash 1')
 			editor.hide()
 			return
+
+		item = index.internalPointer()
+		if not item.__dict__:
+			LOG.warn('QModelIndex hack to avoid total crash 2')
+			editor.hide()
+			return
+
 		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
 		value = cellDataX.get('edit', cellDataX['value']) or 0
 		editor.setValue(value)
@@ -84,57 +94,28 @@ class DayDelegate(HoursDelegate):
 		if SHOW_COMMENT_POPUP:
 			popup = self.parent().editorPopup
 			if popup.isVisible():
+				print('QModelIndex hack to avoid total crash 3')
 				popup.hide(save=True)
 				editor.close()
-				return
-			from qshot.apps.qclock.gui import comment_popup
-			comment_popup.showPopup(self, parent, option, index, editor)
+			else:
+				from qshot.apps.qclock.gui import comment_popup
+				comment_popup.showPopup(self, parent, option, index, editor)
 		return editor
 
 	def _onCloseEditor(self, editor, endEditHint):
 		box = getattr(self.parent(), 'editorPopup', None)
+
+		if not SHOW_COMMENT_POPUP:
+			assert box is None
+			return
+
 		if box and not box.isUnderCursor():
 			box.hide()
-		##if box:
-		##	mousePos = QtGui.QCursor.pos()
-		##	if not box.geometry().contains(mousePos):
-		##		box.hide()
-		##	print('box:    %s' %  (box.geometry()))
 
 		bubble = getattr(self.parent(), 'bubblePopup', None)
 		if bubble and not bubble.isUnderCursor():
 			bubble.hide()
-		##if bubble:
-		##	mousePos = QtGui.QCursor.pos()
-		##	if not bubble.geometry().contains(mousePos):
-		##		bubble.hide()
-		##	print('bub:    %s' %  (bubble.geometry()))
-		##print('mouse:  %s' %  ( mousePos))
-
-
 		super(DayDelegate, self)._onCloseEditor(editor, endEditHint)
-
-
-		#print('box:  %s' %  box.geometry())
-		#print('curs: %s' %  mousePos)
-		#print(box.geometry().contains(mousePos))
-		#import qshot.apps.qclock.scratch as fuck; reload(fuck)
-		#fuck.onCloseEditor(self, editor, endEditHint)
-		#super(DayDelegate, self)._onCloseEditor(editor, endEditHint)
-		##box = getattr(self.parent(), 'editorPopup', None)
-		##if bo
-		##print('_onCloseEditor')
-		##focusedWidget = QtGui.QApplication.focusWidget()
-		##widgetUnderCursor = QtGui.QApplication.widgetAt(QtGui.QCursor.pos())
-		##if widgetUnderCursor:
-		##	print('widgetUnderCursor: %s' % widgetUnderCursor.objectName() or widgetUnderCursor)
-		##if focusedWidget:
-		##	print('Focused: %s' % focusedWidget.objectName() or focusedWidget)
-		##	if 'CommentPopup' not in focusedWidget.objectName():
-		##		box = getattr(self.parent(), 'editorPopup', None)
-		##		if box:
-		##			box.hide()
-		##super(DayDelegate, self)._onCloseEditor(editor, endEditHint)
 
 	def paintText2019(self, *args, **kwargs):
 		kwargs['horizontalAlign'] = Qt.AlignRight

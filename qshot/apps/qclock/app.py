@@ -189,7 +189,6 @@ class QClock(object):
 		msg = (u'Set Context `{}` in {:.1f} seconds'
 			   .format(self.context, time.time()-tm))
 		self._log.info(msg)
-		print(msg)
 		self.push_context()
 
 	def refresh_context(self, activities=False, tasks=False, qclock_entries=False,
@@ -231,7 +230,9 @@ class QClock(object):
 				try:
 					func(self.context)
 				except Exception as err:
-					print('CONTEXT FUCKFAIL: ' + repr(err))
+					if 'dev' in __file__:
+						func(self.context)
+					print('CONTEXT FAIL: ' + repr(err))
 
 				if blocked is not None:
 					# Restore signals where applicable
@@ -287,14 +288,6 @@ class QClock(object):
 		elif what_did==const.COMMENT_CHANGED:
 			args = args[0]#['context']
 			daystr = args['context']['day']
-			#save_args = {
-			#	'date': day_entry['date'],
-			#	'user': day_entry['user'],
-			#	'qore_id': day_entry['qa_hours_id'],
-			#	'qshot_id': day_entry['qs_taskwork_id'],
-			#	'text': args[0]['text']
-			#}
-			#c what, user, day, value, rows, callback
 			callback = lambda x: self._weekview_edited_callback(x, None)
 			self.api.save_weekview_entries('comment',
 										   user = self.user,
@@ -303,34 +296,6 @@ class QClock(object):
 										   rows = args['context']['rows'],
 										   callback = callback)
 			datatype_changed = args['context']['rows'][0]['source']
-
-			##if context.get('placeholder'):
-			##	args = {
-			##		'user_id': context['user_id'],
-			##		'date':
-			##	}
-			##
-
-			# All hell breaks loose:
-			#context_row = None
-			#for row in self.context.qclock_entries:
-			#	if datatype_changed=='qore':
-			#		if (row['source']=='qore' and
-			#			row['qa_hours_id']==args['context']['rows'][0]['qa_hours_id']):
-			#			context_row = row
-			#			break
-			#	if datatype_changed=='qshot':
-			#		if (row['source']=='qshot'
-			#			and row['task_id']==args['context']['rows'][0]['task_id']):
-			#			context_row = row
-			#			break
-			#if not context_row:
-			#	raise RuntimeError('fuck the magic dragon')
-			#context_row['days'][daystr]['comment'] = args['text']
-
-			#[x for x in self.context.qclock_entries
-			#			   if x['']]
-
 			self.refresh_context(activities = datatype_changed=='qore',
 								 tasks = datatype_changed=='qshot')
 		else:
@@ -359,15 +324,6 @@ class QClock(object):
 		self.refresh_context(activities = datatype_changed=='qore',
 							 tasks = datatype_changed=='qshot')
 
-	"""
-		def set_taskwork_value(self, ids, column, value, return_type):
-			self.api.set_column_value('TaskWork', ids, column, value, return_type)
-			self.refresh_context(tasks=True)
-
-		def update_fm_activities(self, entities, column, value):
-			self.api._update_fm_activities(entities, column, value)
-			self.refresh_context(activities=True)
-	"""
 	def _weekview_edited_callback(self, syncer, row):
 		if isinstance(syncer, basestring):
 			self.window.showPopup(syncer, timeout=3000,
@@ -411,9 +367,8 @@ class QClock(object):
 
 		TODO:
 
-		* Assert that current user is allowed to add use given activity.
+		* Assert that current user is allowed to add given activity.
 		  I don't think this supported in Qore, so we'll need to roll our own.
-		* Fix bunch of issues when addding activities in weeks that are split across two months
 		"""
 		if activity['ended_task']:
 			self.window.showError("Activity '%s' has ended."
@@ -444,57 +399,6 @@ class QClock(object):
 										 year = date.year,
 										 month = date.month)
 		self.refresh_context(qclock_entries=True)
-
-
-	"""
-		def create_work_entry(self, entity, step,
-							  success_callback=None, warn_callback=None,
-							  error_callback=None):
-			args = {
-				'user': qshot._entity_hash(self.user),
-				'entity': qshot._entity_hash(entity),
-				'step': step,
-				'date': self.date
-			}
-
-			try:
-				work, new = self.api.create_work_entry(**args)
-			except Exception as err:
-				if error_callback:
-					# This is usually a gui callback that will display a QMessageBox
-					error_callback('Create hours entry failed', err)
-				raise type(err), err, sys.exc_info()[2]
-
-			if success_callback:
-				success_callback(work=work, new=new)
-			self.refresh_context(tasks=True)
-			return work, new
-
-		def copy_previous_tasks(self, warn_callback):
-			# Qclock 1 old style
-			from qshot.api.taskwork import copy_previous_day
-			new_entries, messages = copy_previous_day(self.user, self.date)
-
-			if new_entries:
-				self.refresh_context(tasks=True)
-			message_text = ''
-			if messages.get('ended'):
-				ended = ['%s/%s' % ac for ac in messages['ended']]
-				message_text = ('Could not copy some tasks. The corresponding\n'
-								'Qore activit{ies} {has} been locked:\n   {activities}'
-								).format(ies = 'y' if len(ended)==1 else 'ies',
-										 has = 'has' if len(ended)==1 else 'have',
-										 activities = '\n   '.join(ended))
-				if warn_callback:
-					warn_callback('Closed Activities', message_text)
-			elif messages.get('nothing_found'):
-				message_text = messages['nothing_found']
-				if warn_callback:
-					warn_callback('Found No Fun', message_text)
-			if message_text:
-				print(message_text)
-			return new_entries
-	"""
 
 	def report_message(self, msg, extra_data=None, payload_data=None,
 					   level='info', prefix=''):
