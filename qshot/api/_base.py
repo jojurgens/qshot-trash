@@ -701,3 +701,18 @@ def get_entity_type(entities):
 	if len(set(typ)) > 1:
 		raise qshot.exc.ArgumentError('More than one entity type in list')
 	return typ[0]
+
+def _return_entitity(entity, return_type='record'):
+	if not return_type:
+		qshot.RAISE_HELL('return_type not specified')
+		return_type = 'record'
+	if isinstance(entity, m.Base):
+		if return_type=='record':
+			return entity
+		elif return_type=='entity':
+			from .find import find_one
+			return find_one(entity.entity_type, id=entity.id)
+		else:
+			raise NotImplemented('return type: %s' % return_type)
+	else:
+		raise NotImplemented('return type: %s' % return_type)
