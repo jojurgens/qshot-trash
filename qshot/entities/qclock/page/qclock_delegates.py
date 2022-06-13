@@ -5,6 +5,9 @@ from qshot.qt.widgets.lineEdit2 import FunkyFloatEdit
 import qshot.gui.columns.icon_columns as icon_columns
 from qshot.apps.qclock.config import SHOW_COMMENT_POPUP
 
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
+
 class HoursDelegate(qgrid.delegates.BaseDelegate):
 	def __init__(self, *args, **kwargs):
 		super(HoursDelegate, self).__init__(*args, **kwargs)

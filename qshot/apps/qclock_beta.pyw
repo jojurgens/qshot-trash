@@ -51,7 +51,7 @@ if 'dev' not in __file__:
 def run():
 	import qshot
 	qshot._SHOW_NEW_QCLOCK_PAGE = True
-	qshot._SHOW_OLD_QCLOCK_PAGE = False
+	qshot._SHOW_OLD_QCLOCK_PAGE = True
 
 	from qshot.qt import QtGui
 	qapp = QtGui.QApplication([])

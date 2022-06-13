@@ -230,7 +230,9 @@ class QClock(object):
 				try:
 					func(self.context)
 				except Exception as err:
-					print('CONTEXT FUCKFAIL: ' + repr(err))
+					if 'dev' in __file__:
+						func(self.context)
+					print('CONTEXT FAIL: ' + repr(err))
 
 				if blocked is not None:
 					# Restore signals where applicable
