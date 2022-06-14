@@ -1,91 +1,119 @@
+import qshot
 from qshot.qt import QtGui, QtCore, Qt
+import qshot.qt.qthelpers as qth
 from qshot.gui.form import entity_form
 import qshot.entities.version.page.version_cell as version_cell
+import qshot.apps.qclock.config as qclock_config
 from . import qclock_form_ui as ui
 
 class Form(entity_form.Form):
-	entity_type = 'Computer'
+	entity_type = 'QClock'
+	valueChanged = QtCore.Signal(dict)
 	uiClass = ui.Ui_Form
+
+	def saveForm(self, values=None):
+		if not self.current_entity:
+			return
+		initialValues = self.widget._initialValues
+
+		changed_values =	[]
+		#for k, new in values.items():
+		for d in ('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'):
+			date = values[d+'Date']
+			for what in ('Comment', 'Hours'):
+				old = initialValues[d+what]
+				new = values[d+what]
+				if old in (None, '') and new in (None, ''):
+					continue
+				if old in (None, 0) and new in (None, 0):
+					continue
+				if old != new:
+					emitData = {
+						'what': what,
+						'column': d,
+						'date': values[d+'Date'],
+						'value': new,
+						'rows': [self.widget.context]
+					}
+					app = qshot.get_app(self)
+					app.message_from_child(qclock_config.constants.FORM_SAVED, emitData)
 
 class FormWidget(entity_form.FormWidget):
 	_titleColumn = 'code'
+	def __init__(self, *x, **xx):
+		super(FormWidget, self).__init__(*x, **xx)
+
+		# All widgets in the ui file that we inted to populate with data are
+		# prefixed with day name
+		self.widgets = {}#{d: {} for d in ('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun')}
+		for day in ('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'):
+			for name, widget in self.gui.__dict__.items():
+				if name.startswith(day):
+					self.widgets[name] = widget
 
 	def build(self, uiClass):
 		entity_form.FormWidget.build(self, uiClass) # super
+		for d in ('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'):
+			getattr(self.gui, d+'Date').hide()
 
-		for i in range(1, 32):
-			w = QtGui.QWidget(self)
-			w.setMinimumHeight(35)
-			w.setContentsMargins(0,0,0,0)
-			self.gui.daysLayout.addWidget(w)
+	def _connectWidgetsToSave(self):
+		for d in ('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'):
+			self.widgets[d+'Hours'].looseFocus.connect(lambda *x: self.emitChanged())
+			self.widgets[d+'Comment'].looseFocus.connect(lambda *x: self.emitChanged())
 
-			lay = QtGui.QHBoxLayout(w)
-			#w.setLayout(w)
+	def values(self):
+		values = {}
+		changedValues = {}
+		for d in ('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'):
+			for what in ('Comment', 'Hours', 'Date'):
+				values[d+what] = qth.getValue(getattr(self.gui, d+what))
+		return values
 
-			label = QtGui.QLabel(self)
-			label.setText(str(i))
-			label.setMinimumSize(QtCore.QSize(75, 0))
-			label.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
-			lay.addWidget(label)
-
-			dayHours = QtGui.QDoubleSpinBox(self)
-			dayHours.setButtonSymbols(QtGui.QDoubleSpinBox.NoButtons)
-			lay.addWidget(dayHours)
-
-			dayComment = QtGui.QLineEdit(self)
-			lay.addWidget(dayComment)
-
-			setattr(self.gui, 'w_sheet_day_%s' % i, dayHours)
-			setattr(self.gui, 'w_sheet_day_%s_text' % i, dayComment)
+		#if not self._initialValues:
+		#	warnings.warn('_initialValues is None? Has anything been loaded in the form yet?')
+		#	return
+        #
+		#for d in ('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'):
+		#	for what in ('Comment', 'Hours'):
+		#		key = d+what
+		#		old, new = self._initialValues[key], values[key]
+		#		if old != new:
+		#			if old in ('', None) and new in ('', None):
+		#				pass
+		#			elif old in (0, None) and new in (0, None):
+		#				pass
+		#			else:
+		#				changedValues[key] = new
+		#				changedValues[d+'Date'] = values[d+'Date']
+        #
+		#for k,v in values.items():
+		#	if k not in self._initialValues:
+		#		continue
+		#	if v != self._initialValues[k]:
+		#		if not (self._initialValues[k] is None and v==''):
+		#			changedValues[k] = v
+		#return values
 
 	def populate(self, values):
-		values = values.copy()
-		for k, v in values.items():
-			if ' ' in k:
-				k = k.replace(' ', '_')
-				values[k] = v
-			if 'sheet_day_' in k and 'text' not in k:
-				if v:
-					self.widgets[k].setStyleSheet('')
-				else:
-					self.widgets[k].setStyleSheet('color: grey')
+		self.context = values
+		self._initialValues = {}
+		self.gui.titleLabel.setText(values['activity_label'])
+		for d in ('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'):
+			day = values['days'][d]
+			qth.setValue2(self.widgets[d+'Label2'],
+						  day['date'].strftime('%B %d').replace(' 0', ' '))
+			qth.setValue2(self.widgets[d+'Hours'],
+						  day.get('hours') or 0)
+			qth.setValue2(self.widgets[d+'Comment'],
+						  day.get('comment') or '')
+			qth.setValue2(self.widgets[d+'Date'], day['date'])
+			#self.widgets[d+'Hours'].setStyleSheet('color: grey'
+			#									  if not day.get('hours') else '')
 
-		entity_form.FormWidget.populate(self, values)
-
-
-class DayRow(QtGui.QWidget):
-	def __init__(self, day):
-		DayRow.__init__(self) # super
-
-		lay = QtGui.QHBoxLayout(self.widget)
-		lay.setObjectName(_fromUtf8("horizontalLayout"))
-
-		label = QtGui.QLabel(self.widget)
-		label.setMinimumSize(QtCore.QSize(75, 0))
-		label.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
-		lay.addWidget(label)
-
-		dayHours = QtGui.QDoubleSpinBox(self.widget)
-		lay.addWidget(dayHours)
-
-		dayComment = QtGui.QLineEdit(self.widget)
-		lay.addWidget(dayComment)
-
-		setattr(self, 'w_sheet_day_%s' % i, dayHours)
-		setattr(self, 'w_sheet_day_%s_text%s' % i, dayHours)
+			self._initialValues[d+'Hours'] = day.get('hours')
+			self._initialValues[d+'Comment'] = day.get('comment')
 
 
-##	##def _getValue(self, name, values):
-##		if name=='_metadata':
-##			value = version_cell.dataSetter_versionMetaData(0, 0, 0, values)
-##			value = value['display']
-##		elif name=='path':
-##			value = unicode(values.get('path_proxy', '')
-##							or values.get('path_fullres', '')
-##							or values.get('path_movie', ''))
-##		else:
-##			value = values.get(name)
-##		return name, value
 
 Form._formWidgetClass = FormWidget
 

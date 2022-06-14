@@ -160,8 +160,9 @@ class FormWidget(QtGui.QFrame):
 		self.entity_type = daddy.entity_type
 
 		self.build(uiClass)
+		if hasattr(self.gui, 'messageBox'):
+			self.gui.messageBox.hide()
 
-		self.gui.messageBox.hide()
 		for w in self.gui.__dict__.values():
 			if isinstance(w, AutoResizingTextEdit):
 				w.setMaximumHeight(100)
@@ -328,7 +329,6 @@ class FormWidget(QtGui.QFrame):
 
 	def emitChanged(self):
 		if not self._loadingForm:
-			values = list(self.values())
 			self.formChanged.emit(self.values())
 
 	def showPopupMessage(self, text, timeout=2000, force=False):
@@ -377,8 +377,8 @@ class FormWidget(QtGui.QFrame):
 				widget.currentIndexChanged[str].connect(lambda *x: self.emitChanged())
 
 			elif isinstance(widget, FunkyLineEdit):
-					##print('Connect FunkyLineEdit ' + widget.objectName())
-					widget.funkyTextDone_notTested.connect(lambda: self.emitChanged())
+				##print('Connect FunkyLineEdit ' + widget.objectName())
+				widget.funkyTextDone_notTested.connect(lambda: self.emitChanged())
 
 			elif isinstance(widget, (form_widgets.CompletionTextEdit,
 		                             form_widgets.LineEdit)):
@@ -400,7 +400,7 @@ class FormWidget(QtGui.QFrame):
 			elif isinstance(widget, auto_resizing_text_edit.AutoResizingTextEdit):
 				widget.looseFocus.connect(lambda *x: self.emitChanged())
 
-			else:#f isinstance(QtGui.QWidget) and hasattr(widget, 'setText'):
+			elif not isinstance(widget, QtGui.QLabel):#f isinstance(QtGui.QWidget) and hasattr(widget, 'setText'):
 				print("98981 - unsupported widget type: '%s' (%s)" \
 					  % (name, str(widget)))
 
