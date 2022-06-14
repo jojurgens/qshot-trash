@@ -43,18 +43,21 @@ class FormWidget(entity_form.FormWidget):
 	def __init__(self, *x, **xx):
 		super(FormWidget, self).__init__(*x, **xx)
 
-		# All widgets in the ui file that we inted to populate with data are
-		# prefixed with day name
-		self.widgets = {}#{d: {} for d in ('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun')}
-		for day in ('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'):
-			for name, widget in self.gui.__dict__.items():
-				if name.startswith(day):
-					self.widgets[name] = widget
-
 	def build(self, uiClass):
 		entity_form.FormWidget.build(self, uiClass) # super
 		for d in ('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'):
 			getattr(self.gui, d+'Date').hide()
+
+	@property
+	def widgets(self):
+		# All widgets in the ui file that we inted to populate with data are
+		# prefixed with w_
+		if not self._widgets:
+			for day in ('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'):
+				for name, widget in self.gui.__dict__.items():
+					if name.startswith(day):
+						self._widgets[name] = widget
+		return self._widgets
 
 	def _connectWidgetsToSave(self):
 		for d in ('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'):

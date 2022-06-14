@@ -25,7 +25,7 @@ class Page(entity_page.EntityPage):
 	                      'trf_pageType': qshot.constants.QCLOCK_DATA,
 	                      'trf_hello': 'f3fqf',
 	                      'code': 'version',
-	                      'name': 'Version Data',
+	                      'name': 'Details',
 	                      'icon': 'qicons.actions.edit_document'
 						  })]
 	    },
@@ -33,6 +33,8 @@ class Page(entity_page.EntityPage):
 	        c.QGRID_MENU: menu.ViewContextMenu
 	    },
 	}
+	def __init__(self, *x, **xx):
+		super(Page, self).__init__(*x, **xx)
 
 	def _on_hotkey_pressed(self, hotkey):
 		if hotkey in ('Escape','Esc','esc') and qshot._RUNNING_QCLOCK2:
