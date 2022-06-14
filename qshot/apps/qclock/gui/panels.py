@@ -38,8 +38,7 @@ class TaskWorkFrame(QtGui.QFrame):
 			self.innerLayout.setContentsMargins(20, 0, 0, 0)
 
 		self.buildPage()
-		if self._hideToolBar:
-			self.toggleToolbar(hide=True)
+		self._addPageToLayout()
 
 	def contextChanged(self, context):
 		self.page.pageGrid.LOADER.fillGrid(context.tasks)
@@ -52,7 +51,7 @@ class TaskWorkFrame(QtGui.QFrame):
 		args = {
 		    'auto_load': False,
 		    'gridConfig': {'showSwitchWidget': False, 'showingInQClock': True},
-		    'has_right_sidebar': False,
+		    'has_right_sidebar': True,
 		    'has_sidebar': False,
 		    'objectName2018': 'QClock2/TaskWork',
 		    'viewLayout_box': False,
@@ -66,7 +65,7 @@ class TaskWorkFrame(QtGui.QFrame):
 		                       project=qshot.config.default_projects['NO_PROJECT'],
 		                       **args)
 		isinstance(page, qshot.gui.pages.entity_page.EntityPage)
-		page.config_page.has_right_sidebar = False # must be forced, fix later
+		#page.config_page.has_right_sidebar = False # must be forced, fix later
 		page.buildPage()
 		self.grid = page.PANELS._mainGrid()
 		self.toolbar = page.PANELS.mainPage.toolBar
@@ -77,12 +76,16 @@ class TaskWorkFrame(QtGui.QFrame):
 		self.grid.signal_gridSelectionChanged.connect(
 		    self.gridSelectionChangedSignal)
 
+	def _addPageToLayout(self):
 		self.innerLayout.addWidget(self.toolbar)
 		self.innerLayout.addWidget(self.grid.VIEW)
 
 		# Some stupid page arg bug - fix later
 		if self.page.gui.rightPane:
 			self.page.gui.rightPane.hide()
+
+		if self._hideToolBar:
+			self.toggleToolbar(hide=True)
 
 	def _modelDataEdited(self, data):
 		LOG.info('_modelDataEdited')
@@ -172,6 +175,20 @@ class ShinyNewGui(TaskWorkFrame):
 		super(ShinyNewGui, self).buildPage()
 		self.grid.setGroupingNEW('source')
 
+	def _addPageToLayout(self):
+##		self.splitter = QtGui.QSplitter(self)
+		self.innerLayout.addWidget(self.page.widget)
+##		self.splitter.addWidget(self.page.widget)
+##		self.splitter.addWidget(QtGui.QPushButton('skdjsksjd'))
+##		self.innerLayout.addWidget(self.grid.VIEW)
+
+		# Some stupid page arg bug - fix later
+##		if self.page.gui.rightPane:
+		self.page.gui.rightPane.show()
+
+		if self._hideToolBar:
+			self.toggleToolbar(hide=True)
+
 	def contextChanged(self, context):
 		self.page.pageGrid.LOADER.fillGrid(context.qclock_entries)
 
@@ -180,6 +197,7 @@ class ShinyNewGui(TaskWorkFrame):
 
 	def _modelDataEdited(self, data):
 		self.app.message_from_child(const.EDIT_WEEKVIEW, data)
+
 
 	if SHOW_COMMENT_POPUP:
 		def gridSelectionChanged(self, data):

@@ -57,7 +57,7 @@ def doGroupColSummary(columnNames, ROWDATA):
 		if result['hours'] > 7.5:
 			result['hours'] = int(result['hours'])
 
-	elif sourcedata.get('qclock-eiw02jsj02'):
+	elif sourcedata['entity_type']==qshot.constants.QCLOCK_DATA:
 		for day in ['mon', 'tue', 'wed', 'thu',
 					'fri', 'sat', 'sun']:
 			result[day] = sum([row['days'][day].get('hours') or 0

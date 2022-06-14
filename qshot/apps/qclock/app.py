@@ -276,7 +276,7 @@ class QClock(object):
 		elif what_did==const.RETIRED_WORK:
 			self.refresh_context(tasks=True)
 
-		elif what_did==const.EDIT_WEEKVIEW:
+		elif what_did in (const.EDIT_WEEKVIEW, const.FORM_SAVED):
 			self.weekview_edited(**kwargs)
 
 		elif what_did==const.SHOW_ADD_ACTIVITIES_DIALOG:
@@ -298,9 +298,14 @@ class QClock(object):
 			datatype_changed = args['context']['rows'][0]['source']
 			self.refresh_context(activities = datatype_changed=='qore',
 								 tasks = datatype_changed=='qshot')
+
+		elif what_did=='subTabs_lazyWidgetBuilt':
+			self.window._formBuilt(**args[0])
 		else:
 			raise Exception('Unknown operation: %s' % what_did)
+
 	something_happened = message_from_child
+	execute_command = message_from_child
 
 	def weekview_edited(self, **data):
 		row = data['rows'][0]
@@ -314,7 +319,8 @@ class QClock(object):
 			return
 
 		callback = lambda x: self._weekview_edited_callback(x, row)
-		self.api.save_weekview_entries('hours', self.user,
+		self.api.save_weekview_entries(what = data.get('what', 'hours').lower(),
+									   user = self.user,
 									   day = data['column'],
 									   value = data['value'],
 									   rows = data['rows'],

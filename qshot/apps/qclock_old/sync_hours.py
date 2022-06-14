@@ -543,7 +543,11 @@ class FilemakerData(object):
 			execute_fm_query(statement, commit=True,
 							 query_name='FileMakerData.update_row')
 			qshot._BREAKPOINT
-		print('FileMakerData: %s' % statement)
+		try:
+			print('FileMakerData: %s' % statement)
+		except:
+			# unicode blablabla
+			pass
 
 def _key(tw):
 	key = [typ(tw[k]) for typ, k in ((int, 'project_id'),

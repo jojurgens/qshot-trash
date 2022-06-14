@@ -13,3 +13,4 @@ class constants:
     ADD_WEEKVIEW_ACTIVITY = 'add_weekview_activity'
     COMMENT_CHANGED       = 'comment_changed'
     SHOW_ADD_ACTIVITIES_DIALOG = 'show_add_activities_dialog'
+    FORM_SAVED            = 'form_saved'

@@ -228,6 +228,11 @@ class QClockWindow2(window2.FunkyWindow):
 		pop.popup()
 		pop.textEdit.setFocus()
 
+	def _formBuilt(self, tabLayout, tabWidget, **kwargs):
+		tabPanelWidth = tabWidget.widget.width() - 50
+		self.resize(self.width()+tabPanelWidth, self.height())
+
+
 
 def submit_to_core(parent, user_id, date, taskwork_rows, callback, message=''):
 	LOG.debug('submit_to_core user_id={user_id}, date={date} - {count} rows'

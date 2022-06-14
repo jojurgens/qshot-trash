@@ -47,7 +47,7 @@ _LAST_UGLY_MOV_PLAYBACK_FIX = False
 
 _RUNNING_QCLOCK2 = False
 _SHOW_NEW_QCLOCK_PAGE = True
-_SHOW_OLD_QCLOCK_PAGE = True
+_SHOW_OLD_QCLOCK_PAGE = False
 
 
 # Some tables have a column named 'entity_type', which tells us what

@@ -1,3 +1,3 @@
 from  __future__ import absolute_import
 __version__ = 1.5
-__minor_version__ = 9
+__minor_version__ = '10b'

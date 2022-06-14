@@ -50,13 +50,10 @@ if 'dev' not in __file__:
 
 def run():
 	import qshot
-	qshot._SHOW_NEW_QCLOCK_PAGE = True
-	qshot._SHOW_OLD_QCLOCK_PAGE = True
-
 	from qshot.qt import QtGui
+
 	qapp = QtGui.QApplication([])
-	from qshot import __version__
-	print('qshot %s' % __version__)
+	print('qshot %s' % qshot.__version__)
 
 	from qshot.apps.qclock import config
 

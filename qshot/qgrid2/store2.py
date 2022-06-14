@@ -754,7 +754,7 @@ def _groupHeader_entity_type(items):
 		if sourcedata.get('entity_type'):
 			entity_types.append(sourcedata['entity_type'])
 	if len(set(entity_types))==1:
-		if entity_types[0] in ('Skattefunn', 'Qa_hours', 'TaskWork'):
+		if entity_types[0] in ('Skattefunn', 'Qa_hours', 'TaskWork', 'QClock'):
 			return [' entry', ' entries'][len(items)>1]
 		return entity_types[0].lower() + s
 	return 'item' + s
