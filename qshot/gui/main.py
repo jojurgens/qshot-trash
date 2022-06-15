@@ -335,6 +335,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 				   ' and can not be exported to normal QShot, so this is for testing only.')
 			QtGui.QMessageBox.warning(self, 'Testy Database Warning', msg)
 
+	@qshot.catch_errors
 	def setWindowTitle(self, title=''):
 		if not title:
 			pageType = self.pageManager.currentPage().page_type

@@ -2120,7 +2120,7 @@ QLabel::disabled {color: rgb(120, 120, 120)}</string>
                      </widget>
                      <widget class="AssetBox" name="container_setext" native="true">
                       <property name="whatsThis">
-                       <string>setext</string>
+                       <string>setdress</string>
                       </property>
                       <layout class="QVBoxLayout" name="verticalLayout_9">
                        <property name="leftMargin">
@@ -2160,7 +2160,7 @@ QLabel::disabled {color: rgb(120, 120, 120)}</string>
 QLabel::disabled {color: rgb(120, 120, 120)}</string>
                            </property>
                            <property name="text">
-                            <string>3d SetExt</string>
+                            <string>SetDress</string>
                            </property>
                            <property name="alignment">
                             <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
@@ -2181,7 +2181,7 @@ QLabel::disabled {color: rgb(120, 120, 120)}</string>
                           </spacer>
                          </item>
                          <item>
-                          <widget class="QComboBox" name="selectCombo_setext">
+                          <widget class="QComboBox" name="selectCombo_setdress">
                            <property name="minimumSize">
                             <size>
                              <width>60</width>
@@ -2271,7 +2271,7 @@ QLabel::disabled {color: rgb(120, 120, 120)}</string>
                         </layout>
                        </item>
                        <item>
-                        <widget class="TagEditor1" name="tagEditor_setext">
+                        <widget class="TagEditor1" name="tagEditor_setdress">
                          <property name="minimumSize">
                           <size>
                            <width>0</width>
