@@ -66,21 +66,20 @@ class QClock(object):
 	_log = loggers.getLogger(__name__ + '.QClock')
 
 	def __init__(self, user=None, date=None, week=None,
-				 attach_errorlogger=True, **swallow):
+				 report_all_exceptions=True, **swallow):
 		self._id = (self._name, self._version)
 		self._version_str = '%s %s-beta%s' % (self._name, self._version,
 											  self._minor_version)
 
-		if attach_errorlogger:
-			# Setup logging to RollBar
-			from qshot.lib.qdebug import Reporter
-			self.reporter = Reporter(project = 'qclock',
-									 environment = '%s-b%s' % (self._version,
-															   self._minor_version))
+		# Setup logging to RollBar
+		# FixMe> Make chi8ld apps inherit from main app (QClock > ActivityApp)
+		from qshot.lib.qdebug import Reporter
+		self.reporter = Reporter(project = self._name.lower(),
+								 environment = '%s-b%s' % (self._version,
+														   self._minor_version))
+
+		if report_all_exceptions:
 			self.reporter.attach_rollbar(raise_exceptions=True)
-			self.reporter.report_message('Started app', extra_data={'file': __file__})
-		else:
-			self.reporter = None
 
 		self._children = []
 
@@ -111,7 +110,10 @@ class QClock(object):
 		self.global_config = qshot.sdict(app_id=self._id,
 										 preferences2018 = None,
 										 savedQsettings = {'qgrid': {}})
-		self.report_message('Started')
+
+		self.report_message('Started QClock %s-%s' % (self._version, self._minor_version),
+							level = 'debug',
+							payload_data={'file': __file__})
 
 	def set_context(self, date=None, user=None, week=None, force=False,
 					tasks=None, activities=None, qclock_entries=None,
@@ -488,10 +490,9 @@ class QClock(object):
 					   level='info', prefix=''):
 		payload_data = payload_data or {}
 		payload_data.update({
-			'qclock-version': self._version_str,
-			'qclock-user': self.user['shortname'],
-			'qclock-date': self.date.strftime('%Y-%m-%d'),
-			'user': qshot.startup.LoggedInUser.shortname
+			'version': self._version_str,
+			'qclock-user': self.user.get('shortname'),
+			'date': self.date.strftime('%Y-%m-%d'),
 		})
 		if prefix:
 			msg = prefix + msg
@@ -501,11 +502,7 @@ class QClock(object):
 			'extra_data': extra_data,
 			'payload_data': payload_data
 		}
-		if self.reporter:
-			self.reporter.report_message(**args)
-		else:
-			import qshot.lib.qdebug as qdebug
-			qdebug.report_message(**args)
+		self.reporter.report_message(**args)
 
 
 class Context(object):
@@ -583,7 +580,7 @@ def _argparser():
 
 
 def window_factory(parent=None, filters=None, splashscreen=True,
-				   attach_errorlogger='dev' not in __file__,
+				   report_all_exceptions=True, #'dev' not in __file__,
 				   app_class=QClock, exec_=True, show=True):
 	if qshot._SHOW_NEW_QCLOCK_PAGE is None or qshot._SHOW_OLD_QCLOCK_PAGE is None:
 		raise Exception('sljkdklsjdow9dj')
@@ -599,7 +596,7 @@ def window_factory(parent=None, filters=None, splashscreen=True,
 
 	args = _argparser().parse_args().__dict__ # experimental
 
-	qclock_app = app_class(attach_errorlogger=attach_errorlogger, **args)
+	qclock_app = app_class(report_all_exceptions=report_all_exceptions, **args)
 	style.applyQshotStyle()
 
 	window = win.QClockWindow2(parent, qclock_app)

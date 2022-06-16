@@ -28,11 +28,12 @@ from qshot import loggers
 qslog = loggers.getLogger('qshot')
 qslog.setLevel(loggers.DEBUG)
 loggers.addSocketHandler(qslog)
-if 'dev' not in __file__:
-	loggers.addStdoutHandler(qslog, format_template='%(levelname)5s %(asctime)s - %(name)s - %(lineno)s : %(funcName)s - %(message)s')
 
-if 'dev' not in __file__:
+DEV = 'dev' in __file__
+if not DEV:
 	try:
+		loggers.addStdoutHandler(qslog, format_template='%(levelname)5s %(asctime)s - %(name)s - %(lineno)s : %(funcName)s - %(message)s')
+
 		import _qshot_bootstrap
 		LOGDIR = os.path.join(_qshot_bootstrap.PACKAGE_ROOT, 'logs', 'qclock')
 		if not os.path.exists(LOGDIR):
@@ -43,7 +44,7 @@ if 'dev' not in __file__:
 		sys.stdout = open(QSHOT_OUTPUT, 'w')
 
 		from qshot.lib.qdebug import Reporter
-		rollbar = Reporter('qshot')
+		rollbar = Reporter('qclock')
 		rollbar.attach_rollbar()
 	except:
 		pass
