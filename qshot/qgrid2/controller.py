@@ -388,7 +388,8 @@ class Controller(QtCore.QObject):
 	def __LOAD____________________________________(x): pass
 
 	def load(self, data=None, emit_layout_changed=True,
-	         inject=False, highlight=None, slectRows=False, secret=''):
+	         inject=False, highlight=None, slectRows=False, scrollTo=True,
+			 secret=''):
 		# FixMe: When loading grid, this gets called twice.
 		#        First when clearing grid, then when populating. Stupid
 		if not secret:
@@ -399,10 +400,10 @@ class Controller(QtCore.QObject):
 			qshot.RAISE_HELL('Controller.load inject')
 			new_rows = self.DATA.addRows(data) # reloadRefactor
 			self._onDisplayDataBuilt(self.DATA)
-			if slectRows:
-				self.viewManager.selectRowsById([x['id'] for x in data])
-			if highlight:
-				self.DATA.highlightRows(new_rows, highlight)
+			#if slectRows:
+			#	self.viewManager.selectRowsById([x['id'] for x in data])
+			#if highlight:
+			#	self.DATA.highlightRows(new_rows, highlight)
 		else:
 			data_class = self._classes['Data']
 			isinstance(data, _qgrid_data.DisplayData)
@@ -417,10 +418,10 @@ class Controller(QtCore.QObject):
 							  controller = None)
 			isinstance(DATA, _qgrid_data.DisplayData)
 			self._onDisplayDataBuilt(DATA)
-			if highlight:
-				self._log.warn('Controller.load() - not implemented: highlight')
-			if slectRows:
-				self.viewManager.selectRowsById(slectRows)
+		if highlight:
+			self._log.warn('Controller.load() - not implemented: highlight')
+		if slectRows:
+			self.viewManager.selectRowsById(slectRows, scrollTo=scrollTo)
 	_loadGrid = lambda slf, *x, **xx: slf.load(secret='3e12er2r', *x, **xx)
 
 	def clear(self, secret=''):
