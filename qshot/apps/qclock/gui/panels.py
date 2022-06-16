@@ -190,7 +190,8 @@ class ShinyNewGui(TaskWorkFrame):
 			self.toggleToolbar(hide=True)
 
 	def contextChanged(self, context):
-		self.page.pageGrid.LOADER.fillGrid(context.qclock_entries)
+		self.page.pageGrid.LOADER.fillGrid(context.qclock_entries,
+										   selectRowsAfterLoad=False)
 
 	def toggleToolbar(self, show=None, hide=None):
 		pass
@@ -240,6 +241,11 @@ class Grid(gr.PageGrid):
 				super(Grid, self).load(*args, **kwargs)
 				self.VIEW.QMODELINDEX_BURN_IN_HELL = False
 
+	def load(self, *args, **kwargs):
+		assert not kwargs.pop('slectRows', None)
+		slectedRows = [x['id'] for x in self.selectedData()]
+		super(Grid, self).load(slectRows=slectedRows, scrollTo=False,
+							   *args, **kwargs)
 
 	def _onDataChanged(self, data):
 		"""
