@@ -155,7 +155,7 @@ class ShitShakerSync(object):
 		return not_ok
 
 	def sync(self):
-		report_text = self.report()
+		report_text = self.report(detailed=True)
 		for row in self.syncers:
 			print('\nSYNC %s' % row)
 			print(pformat(row.diff()))

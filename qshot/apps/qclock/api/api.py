@@ -38,26 +38,32 @@ class Api(object):
 					 'result': result})
 		return result
 
-	def sync_tasks(self, context, user_id=None, date=None, callback=None):
+	def sync_tasks(self, user_id=None, date=None,
+				   callback=None, ignore_errors=False):
 		sqh.replace_sessions()
-		self._log.debug(str(context))
+		self._log.debug('Sync tasks for user %i on %s' % (user_id, date))
 		from qshot.apps.qclock_old import sync_hours
 		tm = time.time()
-		syncer = sync_hours.ShitShakerSync(user_id or context.user['id'],
-										   date or context.date) # Evil code warning!
+		syncer = sync_hours.ShitShakerSync(user_id, date) # Evil code warning!
 		syncer.sync()
 		self.report('sync_tasks', {
 			'time': time.time()-tm,
 			'data': syncer.report(return_data=True)
 		})
-		if callback:
-			callback(syncer)
-		else:
+		if not ignore_errors:
 			errors = []
 			for sync in syncer.syncers:
 				errors.extend(sync.errors)
 			if errors:
+				# extract some data so that we have access to it in RollBar
+				_SYNCER_DICT = syncer.__dict__
+				_SYNCERS = []
+				for x in syncer.syncers:
+					_SYNCERS.append(x.__dict__)
+					_SYNCERS[-1]['fm'] = x.fm.__dict__
 				raise RuntimeError(' - '.join(errors))
+		if callback:
+			callback(syncer)
 		return syncer
 
 	# Qore Activities .........................................................
@@ -74,7 +80,8 @@ class Api(object):
 											  hide_empty=hide_empty)
 		return data
 
-	def save_weekview_entries(self, what, user, day, value, rows, callback):
+	def save_weekview_entries(self, what, user, day, value, rows,
+							  callback=None, sync_tasks=True):
 		sqh.replace_sessions()
 		# only supporting single rows for now
 		row = rows[0]
@@ -116,6 +123,7 @@ class Api(object):
 				work.comment = value
 			work.commit()
 
-			self.sync_tasks(context = None,
-							user_id = row['user_id'],
-							date = row['days'][day]['date'])
+			if sync_tasks:
+				self.sync_tasks(context = None,
+								user_id = row['user_id'],
+								date = row['days'][day]['date'])
