@@ -12,6 +12,10 @@ Ther are many ways this could be done better, but I just want to move on in my
 life and be done with this Qore/Qshot mess. Therefore, please send any complaints
 about code quality and the database schema to andreas.aanerud@microsoft.com
 """
+
+# TODO:
+# Retire TaskWork when retiring task
+
 from __future__ import print_function, absolute_import, division
 
 import os, sys, time
