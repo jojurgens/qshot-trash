@@ -97,7 +97,7 @@ def create_taskstatus_note(widget, linked_entity, step, subject, content, notety
 		from qshot.qt import QtGui
 		QtGui.QMessageBox.critical(widget, 'Damnit', 'Saving note failed',
 		                           QtGui.QMessageBox.Ok)
-		six.reraise(sys.exc_info())
+		six.reraise(*sys.exc_info())
 
 	if versions:
 		note.versions = versions

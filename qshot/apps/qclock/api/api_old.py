@@ -31,6 +31,7 @@ class Api(api.Api):
 		return new_entries, messages
 
 	def sync_tasks(self, context, user_id=None, date=None):
+		"""Old api"""
 		self._log.debug(str(context))
 		from qshot.apps.qclock_old import sync_hours
 		tm = time.time()

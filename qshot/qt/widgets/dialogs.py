@@ -41,6 +41,7 @@ def filepath_unicode_check(widget, path):
 
 class TextDialog(QtGui.QDialog):
 	def __init__(self, parent, title, text, headerText='',
+				 okButton=True, cancelButton=True,
 	             html=False, acceptedCallback=None, rejectedCallback=None):
 		super(TextDialog, self).__init__(parent)
 		self.setWindowTitle(title)
@@ -64,7 +65,12 @@ class TextDialog(QtGui.QDialog):
 
 		self.buttonBox = QtGui.QDialogButtonBox(self)
 		self.buttonBox.setOrientation(QtCore.Qt.Horizontal)
-		self.buttonBox.setStandardButtons(QtGui.QDialogButtonBox.Cancel|QtGui.QDialogButtonBox.Ok)
+		if okButton and cancelButton:
+			self.buttonBox.setStandardButtons(QtGui.QDialogButtonBox.Cancel|QtGui.QDialogButtonBox.Ok)
+		elif cancelButton:
+			self.buttonBox.setStandardButtons(QtGui.QDialogButtonBox.Cancel)
+		else:
+			self.buttonBox.setStandardButtons(QtGui.QDialogButtonBox.Ok)
 		self.verticalLayout.addWidget(self.buttonBox)
 
 		#if acceptedCallback:

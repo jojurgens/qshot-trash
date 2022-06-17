@@ -70,7 +70,7 @@ class QClock(object):
 	_log = loggers.getLogger(__name__ + '.QClock')
 
 	def __init__(self, user=None, date=None, week=None,
-				 report_all_exceptions=True, **swallow):
+				 report_exceptions=True, **swallow):
 		self._id = (self._name, self._version)
 		self._version_str = '%s %s-beta%s' % (self._name, self._version,
 											  self._minor_version)
@@ -82,7 +82,7 @@ class QClock(object):
 								 environment = '%s-b%s' % (self._version,
 														   self._minor_version))
 
-		if report_all_exceptions:
+		if report_exceptions:
 			self.reporter.attach_rollbar(raise_exceptions=True)
 
 		self._children = []
@@ -316,6 +316,9 @@ class QClock(object):
 	something_happened = message_from_child
 	execute_command = message_from_child
 
+	#def _execute_with_catch(self, func, args):
+	#	try:#		func(args)
+
 	def weekview_edited(self, **data):
 		row = data['rows'][0]
 		self._log.debug('')
@@ -408,7 +411,8 @@ class QClock(object):
 			if current_activity:
 				# If user was editing a particular activity/day, only show errror
 				# if it applies to that specific activity
-				if syncrow['fm']['activity']['id'] == current_activity['activity']['id']:
+				if (current_activity['activity']
+					and syncrow['fm']['activity']['id'] == current_activity['activity']['id']):
 					errors.extend(syncrow.errors)
 			else:
 				silent_errors.extend(syncrow.errors)
@@ -584,7 +588,7 @@ def _argparser():
 
 
 def window_factory(parent=None, filters=None, splashscreen=True,
-				   report_all_exceptions=True, #'dev' not in __file__,
+				   report_exceptions='dev' not in __file__,
 				   app_class=QClock, exec_=True, show=True):
 	if qshot._SHOW_NEW_QCLOCK_PAGE is None or qshot._SHOW_OLD_QCLOCK_PAGE is None:
 		raise Exception('sljkdklsjdow9dj')
@@ -600,7 +604,7 @@ def window_factory(parent=None, filters=None, splashscreen=True,
 
 	args = _argparser().parse_args().__dict__ # experimental
 
-	qclock_app = app_class(report_all_exceptions=report_all_exceptions, **args)
+	qclock_app = app_class(report_exceptions=report_exceptions, **args)
 	style.applyQshotStyle()
 
 	window = win.QClockWindow2(parent, qclock_app)
