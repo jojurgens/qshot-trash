@@ -110,6 +110,9 @@ class QClock(object):
 
 		self._children = []
 
+		if config.SUBSCRIBE:
+			self._subscribers = []
+
 		if isinstance(date, basestring):
 			self.date = dt.datetime.strptime(date, '%Y-%m-%d') # type: ignore
 		else:
@@ -150,6 +153,11 @@ class QClock(object):
 					tasks=None, activities=None, qclock_entries=None,
 					recent_tasks=None, user_tasks=None):
 		tm = time.time()
+
+		if config.SUBSCRIBE:
+			# Store the current context before changing it. We use this for detecting
+			# changes that should be pushed to subscribers
+			self._previous_context = self.context
 
 		if week:
 			if date:
@@ -272,6 +280,34 @@ class QClock(object):
 				if blocked is not None:
 					# Restore signals where applicable
 					child.blockSignals(blocked)
+		if config.SUBSCRIBE:
+			self._push_to_subscribers()
+
+	if config.SUBSCRIBE:
+		def _push_to_subscribers(self):
+			for child, properties in self._subscribers:
+				if not properties:
+					continue
+				if isinstance(properties, basestring):
+					properties = [properties]
+				data = {}
+				for prop in properties:
+					if (not self._previous_context
+						or self.context[prop] != self._previous_context[prop]):
+						data[prop] = self.context[prop]
+				if data:
+					if hasattr(child, 'blockSignals'):
+						blocked = child.signalsBlocked()
+						child.blockSignals(True)
+					else:
+						blocked = None
+
+					data['_pushed'] = dt.datetime.now()
+
+					child.propsChanged(data)
+
+					if blocked is not None:
+						child.blockSignals(blocked)
 
 	def connect(self, child):
 		if child not in self._children:
@@ -285,6 +321,12 @@ class QClock(object):
 		Same as ``App.connect()``. Provided for backwards compatibility with
 		widgets that also need to work with the Qshot version of this class"""
 		self._app_connect(widget)
+
+	if config.SUBSCRIBE:
+		def subscribe(self, widget, keys):
+			if isinstance(keys, basestring):
+				keys = [keys]
+			self._subscribers.append((widget, keys))
 
 	def message_from_child(self, action, *args, **kwargs):
 		"""
@@ -772,6 +814,12 @@ class Context(object):
 											   hex(int(id(self))))
 		except UnicodeEncodeError:
 			return u'<Context %i at %s>' % (self._count, hex(int(id(self))))
+
+	def __getitem__(self, key):
+		return self.__dict__[key]
+
+	def __setitem__(self, key, value):
+		self.__dict__[key] = value
 
 def get_app(widget, require_app=True):
 	i = 0

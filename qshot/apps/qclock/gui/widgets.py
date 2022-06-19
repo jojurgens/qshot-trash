@@ -23,8 +23,13 @@ class Header(QtGui.QWidget):
 		else:
 			self.setFixedHeight(62)
 			self.ui = self.header = header2_ui.Ui_Form()
-		app = qshot.get_app(self) # type: qshot.apps.qclock.app.QClock
-		app._app_connect(self)
+
+		if hasattr(self.ui, 'dateEdit'):
+			app = qshot.get_app(self) # type: qshot.apps.qclock.app.QClock
+			if config.SUBSCRIBE:
+				app.subscribe(self, 'date') # old gui only
+			else:
+				app._app_connect(self)
 
 		self.header.setupUi(self)
 		if config.SHOW_BETA_DESIGN:
@@ -51,15 +56,21 @@ class Header(QtGui.QWidget):
 
 		self.ui.logoButton.clicked.connect(lambda: thisWillRaiseAnExceptionHoHey)
 
-	def contextChanged(self, context):
-		if hasattr(self.ui, 'dateEdit'): # old gui only
-			qth.setValue(self.ui.dateEdit, context.date, blockSignals=True)
+	if config.SUBSCRIBE:
+		def propsChanged(self, props):
+			print("propsChanged: '%s' (%s)" % (self.objectName(), self))
+			self.props = props
+			qth.setValue(self.ui.dateEdit, props['date'], blockSignals=True)
+
 
 
 class SummaryWidget(QtGui.QWidget):
 
 	def __init__(self, parent):
 		super(SummaryWidget, self).__init__(parent)
+		if config.SUBSCRIBE:
+			app = qshot.get_app(self) # type: qshot.apps.qclock.app.QClock
+			app.subscribe(self, ['tasks', 'activities', 'date'])
 		self.ui = self
 		self.mainLayout = QtGui.QHBoxLayout(self)
 
@@ -79,6 +90,15 @@ class SummaryWidget(QtGui.QWidget):
 		self.l_total.setFont(font)
 		self.l_total.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
 		self.mainLayout.addWidget(self.l_total)
+
+	if config.SUBSCRIBE:
+		def propsChanged(self, props):
+			print("propsChanged: '%s' (%s)" % (self.objectName(), self))
+			self.refresh(tasks = props['tasks'],
+						 tasksSelected = None, #self.taskFrame.page.selectedEntities(),
+						 activities = props['activities'],
+						 activitiesSelected = None, #self.workFrame.page.selectedEntities(),
+						 date = props['date'])
 
 	def refresh(self, tasks, tasksSelected, activities, activitiesSelected, date):
 		allRows = tasks +  activities

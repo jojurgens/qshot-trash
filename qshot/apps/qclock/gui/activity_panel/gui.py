@@ -43,7 +43,7 @@ class ActivityDialog(window.FunkyDialog):
 		self._dont_close = dont_close
 
 		self.app = app
-		self.app.connect(self)
+		self.app._app_connect(self) #  type: ActivityApp
 
 		self._dialogs = {
 			'recentTasks': None,
@@ -377,7 +377,7 @@ class DebugText(QtGui.QTextEdit):
 	def __init__(self, parent, app):
 		super(DebugText, self).__init__(parent)
 		self.setWordWrapMode(QtGui.QTextOption.NoWrap)
-		self.app = app.connect(self)
+		app.connect(self)
 
 	def contextChanged(self, context):
 		text = [repr(context)]

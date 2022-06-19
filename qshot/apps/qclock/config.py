@@ -3,6 +3,8 @@ SHOW_BETA_DESIGN = False
 SHOW_COMMENT_POPUP = False
 RELOAD_AFTER_SAVE = False
 RUNNING_GUI = False
+SUBSCRIBE = True
+
 
 class constants:
     ITEM_CLICKED          = 'item_clicked'

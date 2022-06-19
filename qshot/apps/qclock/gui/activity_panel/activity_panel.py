@@ -95,6 +95,8 @@ class App(object):
 					# by blocking signals on it before calling ``contextChanged``.
 					# In cases where we do want the child's signals to be emitted,
 					# that needs to be handled in the child's method.
+					# Actually, having the app doing this rather than doing it
+					# on every single widget may be ugly, but life's too short...
 					blocked = child.signalsBlocked()
 					child.blockSignals(True)
 				func(self.context)
@@ -105,17 +107,25 @@ class App(object):
 		self._push_to_subscribers()
 
 	def _push_to_subscribers(self):
-		for widget, properties in self._subscribers:
+		for child, properties in self._subscribers:
 			if not properties:
 				continue
 			data = {}
+			blocked = None
 			for prop in properties:
 				if (not self._previous_context
 					or self.context[prop] != self._previous_context[prop]):
 					data[prop] = self.context[prop]
 			if data:
+				if hasattr(child, 'blockSignals'):
+					blocked = child.signalsBlocked()
+					child.blockSignals(True)
+
 				data['_pushed'] = dt.datetime.now()
-				widget._propsChanged(data)
+				child._propsChanged(data)
+
+				if blocked is not None:
+					child.blockSignals(blocked)
 
 	def connect(self, child):
 		"""
@@ -126,6 +136,7 @@ class App(object):
 			self._log.debug('Connected child %s to app' % child)
 			self._children.append(child)
 		return self
+	_app_connect = lambda slf, *x: slf.connect(*x)
 
 	def subscribe(self, widget, keys):
 		if isinstance(keys, basestring):
