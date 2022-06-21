@@ -612,8 +612,10 @@ def window_factory(parent=None, filters=None, splashscreen=True,
 	qclock_app.window = window
 	window.dateChangedSignal.connect(lambda x: qclock_app.set_context(date=x, secret=123))
 	window.userChangedSignal.connect(lambda x: qclock_app.set_context(user=x, secret=123))
-	window.submitSignal.connect(
-		lambda x: qclock_app.sync_tasks(x['success'], x['warn'], x['error']))
+	window.submitSignal.connect(lambda x: qclock_app.sync_tasks())
+	#success_callback=x['success'],
+	#warning_callback=x['warn'],
+	#error_callback=x['error']))
 
 	if qshot._SHOW_NEW_QCLOCK_PAGE and qshot._SHOW_OLD_QCLOCK_PAGE:
 		window.resize(1250, 800)

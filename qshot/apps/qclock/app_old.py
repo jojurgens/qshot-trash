@@ -2,7 +2,7 @@ from __future__ import print_function, absolute_import, division
 
 import os, sys, time
 import datetime as dt
-
+import six
 
 import qshot
 import qshot.lib.helpers as h
@@ -81,3 +81,32 @@ class QClockOld(app_new.QClock):
 		if message_text:
 			print(message_text)
 		return new_entries
+
+	def sync_tasks(self, user_id=None, date=None,
+	               current_activity=None,
+				   success_callback=None, warning_callback=None,
+				   error_callback=None, refresh_callback=None):
+		"""
+		Calls ``self.api.sync_tasks`` with currenht context, which then calls
+		``sync_hours.ShitShakerSync``. Shows dialogs on errors or warnings.
+		This needs some improving
+		"""
+		self._log.info('Syncing tasks')
+		tm = time.time()
+		try:
+			syncer = self.api.sync_tasks(user_id = user_id or self.context.user['id'],
+			                             date = date or self.context.date,
+			                             ignore_errors=True)
+			print(syncer.report(detailed=True))
+		except Exception as err:
+			QtGui.QMessageBox.critical(self.window, err.__class__.__name__, repr(err))
+			six.reraise(*sys.exc_info())
+
+		from qshot.qt.widgets.dialogs import TextDialog
+		dlg = TextDialog(self.window, 'Done',
+						 headerText='Synced to Qore',
+						 text=u'<pre>%s</pre>' % unicode(syncer.report()),
+						 html=True,
+						 cancelButton=False)
+		dlg.resize(600, 300)
+		dlg.exec_()
