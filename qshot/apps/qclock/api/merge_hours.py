@@ -168,7 +168,40 @@ def get_weekview_hours(user, week, hide_empty=False):
 		for day in row['days'].values():
 			day['user'] = qshot._entity_hash(user)
 			day['activity'] = row['activity']
-
+			
+	## cheap hack: add an extra summary row
+	#import datetime
+	#DAY =  {'activity': None,
+    #    'activity_label': u'activity_label',
+    #    'activity_name': u'activity_name',
+    #    'code': u'code',
+    #    'date': datetime.date(2022, 6, 24),
+    #    'day_name': 'fri',
+    #    'hours': 123.0,
+    #    'week': 25,
+	#	'icon': None}
+	#merged_rows[-1] = {'activity': None,
+	#				   'activity_label': u'activity_label',
+	#				   'activity_name': u'activity_name',
+	#				   'code': u'code',
+	#				   'comment': None,
+	#				   'days': {'fri': DAY,
+	#				   
+	#				   
+	#							'mon': DAY,     
+	#							'tue': DAY,
+	#							'wed': DAY,     
+	#							'thu': DAY,
+	#							'sat': DAY,
+	#							'sat': DAY,
+	#							'sat': DAY,
+	#							'sun': DAY
+	#							},
+	#				   'entity_type': 'QClock',
+	#				   'fetched': None,
+	#				   'fm': None,
+	#				   'source': 'summary',}
+    #
 	if hide_empty:
 		merged_rows2 = []
 		for row in merged_rows.values():

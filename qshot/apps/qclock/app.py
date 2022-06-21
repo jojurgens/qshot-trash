@@ -619,7 +619,7 @@ def window_factory(parent=None, filters=None, splashscreen=True,
 		window.resize(1250, 800)
 		window.centerOnScreen()
 	elif qshot._SHOW_NEW_QCLOCK_PAGE:
-		window.resize(720, 600)
+		window.resize(780, 600)
 
 	if filters:
 		window.load(filters)
