@@ -206,6 +206,7 @@ class ColumnConfig(object):
 		return col
 
 	def applyOverrides(self, entry):
+		# Deprecate this?
 		# 2016-02-03 passing overrides in a new, maybe cleaner way
 		if not getattr(self, 'gridConfig', None):
 			return

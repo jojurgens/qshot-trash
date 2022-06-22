@@ -31,7 +31,7 @@ del(_startup, DatabaseConfig)
 # ==============================================================================
 
 
-_QGRID = 3 if 'de@@v' in __file__ else 2
+_QGRID = 3 if 'dev' in __file__ else 2
 _QGRID_ENTITY = True
 _NOCOMMIT = False
 _BREAKPOINT = True
