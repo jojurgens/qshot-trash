@@ -5,6 +5,7 @@ import time
 import datetime as dt
 import qshot
 from qshot import loggers
+from qshot.apps.qclock_old import qshot_readers
 
 try:
 	from ...config import constants as const
@@ -21,7 +22,7 @@ import qshot.lib.qdebug as qdebug
 class App(object):
 	# Maybe the name Controller is more fitting than App here. But it's so
 	# much quicker to type self.app than self.controller!
-	_log = loggers.getLogger(__name__ + '.QClock')
+	_log = loggers.getLogger(__name__ + '.App')
 
 	def __init__(self, attach_errorlogger='dev' not in __file__,
 				 parent_app=None, **swallow):
@@ -178,6 +179,7 @@ class ActivityApp(App):
 	_name = 'ActivityApp'
 	_version = 0.1
 	_minor_version = 'a'
+	_log = loggers.getLogger(__name__ + '.ActivityApp')
 
 	def set_context(self):
 		tm = time.time()
@@ -249,6 +251,13 @@ class ActivityApp(App):
 		if clear_tasks:
 			args['tasks'] = []
 
+		#if not self.context or self.user != self.context.user: # or force?
+		#	args['recent_tasks'] = self.api.get_recent_tasks(self.user['id'])
+		#	args['user_tasks'] = self.api.get_user_tasks(self.user['id'])
+		#else:
+		#	args['recent_tasks'] = self.context.recent_tasks
+		#	args['user_tasks'] = self.context.user_tasks
+
 		self.context = Context(**args)
 		self.push_context()
 		return self.context
@@ -302,6 +311,11 @@ class ActivityApp(App):
 						              'task': self.context.active_task})
 				else:
 					raise NotImplementedError('add_activity')
+
+		elif what_did in (const.ADD_RECENT_TASK,
+						  const.ADD_USER_TASK):
+			self._parent_app.message_from_child(what_did, task=args)
+
 		else:
 			raise RuntimeError('No idea what to do about this')
 
@@ -314,6 +328,8 @@ class ActivityApp(App):
 
 
 class Api(object):
+	_log = loggers.getLogger(__name__ + '.Api')
+
 	def get_qshot_projects(self):
 		qshot_projects = execute_query('SELECT id, fm, code, name'
 									   ' FROM Project'
@@ -375,6 +391,14 @@ class Api(object):
 		print('taskquery: %i tasks in %s sec' % (len(tasks), time.time()-tm))
 		return data
 
+	def get_recent_tasks(self, user_id):
+		#self._log.debug(str(user_id))
+		return qshot_readers.recent_tasks(user_id,
+										  query_name='App.api.get_recent_tasks')
+
+	def get_user_tasks(self, user_id):
+		#self._log.debug(str(user_id))
+		return qshot_readers.user_tasks(user_id, query_name='App.api.get_user_tasks')
 
 class Context(qshot.sdict):
 	def __init__(self, projects, activities, tasks,

@@ -3,7 +3,6 @@ SHOW_BETA_DESIGN = False
 SHOW_COMMENT_POPUP = False
 
 class constants:
-    ADD_ACTIVITY          = 'add_activity'
     ITEM_CLICKED          = 'item_clicked'
     REFRESH_PROJECTLIST   = 'refresh_projectlist'
     WEEK_CHANGED          = 'week_changed'
@@ -14,3 +13,7 @@ class constants:
     COMMENT_CHANGED       = 'comment_changed'
     SHOW_ADD_ACTIVITIES_DIALOG = 'show_add_activities_dialog'
     FORM_SAVED            = 'form_saved'
+
+    ADD_ACTIVITY          = 'add_activity'
+    ADD_RECENT_TASK       = 'add_recent_task'
+    ADD_USER_TASK         = 'add_user_task'

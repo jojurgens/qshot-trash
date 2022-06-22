@@ -29,7 +29,7 @@ qslog = loggers.getLogger('qshot')
 qslog.setLevel(loggers.DEBUG)
 loggers.addSocketHandler(qslog)
 
-DEV = 'dev' in __file__
+DEV = 'dev' in __file__.lower()
 if not DEV:
 	try:
 		loggers.addStdoutHandler(qslog, format_template='%(levelname)5s %(asctime)s - %(name)s - %(lineno)s : %(funcName)s - %(message)s')

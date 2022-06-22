@@ -29,7 +29,6 @@ def run():
 		else:
 			dialog.resize(650, 500)
 
-
 		resolution = QtGui.QDesktopWidget().screenGeometry()
 		x = (resolution.width() / 2) - (dialog.frameSize().width() / 2)
 		y = (resolution.height() / 2) - (dialog.frameSize().height() / 2)

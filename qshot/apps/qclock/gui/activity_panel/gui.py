@@ -18,6 +18,12 @@ if 'dev' in __file__:
 
 SHOW_DEBUGPANEL = False
 
+TOOLTIPS = {
+    'copyPrevButton': 'Copy all task entries from the most recent week that has entries',
+    'recentTasksCombo': "Add a task you've recently written hours on",
+    'userTasksCombo': "Add a task that has been assigned to you in Qshot"
+}
+
 class ActivityDialog(QtGui.QDialog):
 	somethingHappened = QtCore.Signal(str, dict)
 
@@ -57,6 +63,7 @@ class ActivityDialog(QtGui.QDialog):
 			# messages when context changes
 			self.debugBaby.hide()
 
+
 		self.megaButton = qtw.PushButton(self, 'Add Row',
 										 styleSheet = BUTTON_CSS['blue'],
 										 minimumWidth =100,
@@ -68,6 +75,15 @@ class ActivityDialog(QtGui.QDialog):
 										 minimumHeight = 30,
 										 clicked = self.close)
 
+		self.recentTasksLabel = qtw.Label(self, 'Recent tasks:',
+										  tip=TOOLTIPS['recentTasksCombo'])
+		self.recentTasksCombo = RecentTasksCombo(self)
+
+		#self.recentTasksCombo.taskSelectedSignal.connect(
+		#	lambda x: signalparent._taskSelected(x))
+		self.userTasksLabel = qtw.Label(self, '  My Tasks:',
+									  tip=TOOLTIPS['userTasksCombo'])
+		self.userTasksCombo = UserTasksCombo(self)
 
 	def buildLayout(self):
 		with qtw.VBoxLayout(self,
@@ -81,7 +97,11 @@ class ActivityDialog(QtGui.QDialog):
 											 self.commandPanel])
 			spacer = QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
 									   QtGui.QSizePolicy.Minimum)
-			qtw.HBoxLayout(children=[spacer,
+			qtw.HBoxLayout(children=[self.recentTasksLabel,
+									 self.recentTasksCombo,
+									 self.userTasksLabel,
+									 self.userTasksCombo,
+									 spacer,
 									 self.closeButton,
 									 self.megaButton])
 
@@ -154,3 +174,59 @@ class CommandPanel(qtw.Widget):
 						   clicked = lambda *x: callback(const.REFRESH_PROJECTLIST, {}))
 			qtw.PushButton(self, 'Select Activity',
 						   clicked = lambda *x: callback(const.ADD_ACTIVITY, {}))
+
+
+class RecentTasksCombo(qtw.Combo):
+	what = const.ADD_RECENT_TASK
+	taskSelectedSignal = QtCore.Signal(object)
+
+	def __init__(self, parent):
+		qtw.Combo.__init__(self, parent, objectName=self.__class__.__name__)
+		self.view().setMinimumWidth(250)
+		self.setFixedWidth(75)
+		self.currentIndexChanged.connect(self._selectionChanged)
+		self.app = qshot.get_app(self)
+		self.setup()
+
+	def setup(self):
+		self.blockSignals(True)
+		entries = self.getData()
+
+		self.clear()
+		item = QtGui.QStandardItem('')
+		self.model().appendRow(item)
+		for entry in entries:
+			item = QtGui.QStandardItem(self._label(entry))
+			icon = qshot.api.project.get_project_icon({'id': entry['project_id'],
+			                                           'code': entry['projectname']})
+			if icon:
+				item.setIcon(icon.getQIcon())
+			item.setData(entry, Qt.UserRole)
+			self.model().appendRow(item)
+		self.blockSignals(False)
+
+	def getData(self):
+		return self.app.api.get_recent_tasks(qshot.LoggedInUser.id)
+
+	def _label(self, data):
+		return '{projectname}: {code} {step}'.format(**data)
+
+	def _selectionChanged(self, num):
+		data = self.itemData(num)
+		self.app.message_from_child(self.what, data['task_id'])
+		self.blockSignals(True)
+		self.setCurrentIndex(0)
+		self.blockSignals(True)
+
+
+class UserTasksCombo(RecentTasksCombo):
+	what = const.ADD_USER_TASK
+
+	def getData(self):
+		return self.app.api.get_user_tasks(qshot.LoggedInUser.id)
+
+	def _label(self, data):
+		return '{projectname}: {code}'.format(**data)
+
+	def getTasks(self, user_id):
+		return self.app.api.get_user_tasks(user_id)

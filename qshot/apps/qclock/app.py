@@ -293,6 +293,23 @@ class QClock(object):
 		elif what_did==const.ADD_WEEKVIEW_ACTIVITY:
 			self.add_weekview_activity(**kwargs)
 
+		elif what_did in (const.ADD_RECENT_TASK,
+						  const.ADD_USER_TASK):
+			self.add_weekview_activity(fm_project=None, activity=None,
+									   task=kwargs['task'])
+			#args = args[0]#['context']
+			#daystr = args['context']['day']
+			#callback = lambda x: self._weekview_edited_callback(x, None)
+			#self.api.save_weekview_entries('comment',
+			#							   user = self.user,
+			#							   day = daystr,
+			#							   value = args['text'],
+			#							   rows = args['context']['rows'],
+			#							   callback = callback,
+			#							   sync_tasks = True)
+			#datatype_changed = args['context']['rows'][0]['source']
+			self.refresh_context(tasks = True)
+
 		elif what_did==const.COMMENT_CHANGED:
 			args = args[0]#['context']
 			daystr = args['context']['day']
@@ -464,7 +481,7 @@ class QClock(object):
 		* Assert that current user is allowed to add given activity.
 		  I don't think this supported in Qore, so we'll need to roll our own.
 		"""
-		if activity['ended_task']:
+		if activity and activity['ended_task']:
 			self.window.showError("Activity '%s' has ended."
 								  "\nPlease talk to the production department"
 								  " if you believe this is wrong."
