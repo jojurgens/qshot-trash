@@ -5,7 +5,6 @@ from datetime import datetime
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 from qshot import loggers
-import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
 from qshot.qt import qtwidgets2 as qtw
 import qshot.qt.omnibar.omnibar as omnibar
@@ -51,10 +50,18 @@ class ProjectMenu(QtGui.QMenu):
 				ac._DATA = prj
 
 		project_cache = api_cache.ProjectCache()
-		main_projects = project_cache.active_projects
-		main_projects = [x for x in main_projects
-						 if x['code'] and 'delete' not in x['code']
-		                 and x['code'] not in ('z delete','delete','kill')]
+		active_projects = [x for x in project_cache.active_projects
+						   if x['code'] and 'delete' not in x['code']
+						   and x['code'] not in ('z delete','delete','kill')]
+
+		main_projects = [
+			x for x in active_projects
+			if (x['project_type'] or '').lower() not in ('commercial', 'design')
+		]
+		commercials = [
+			x for x in active_projects
+			if (x['project_type'] or '').lower() in ('commercial', 'design')
+		]
 
 		more_projects = project_cache._get_more_projects_hack()
 		last_year = project_cache._get_projects_from_lastyear()
@@ -65,20 +72,26 @@ class ProjectMenu(QtGui.QMenu):
 		self._addProjectActions(self, main_projects, show_first) # dbconfig
 		self.addSeparator()
 
+		submenu_commercials = QtGui.QMenu(self)
+		submenu_commercials.setTearOffEnabled(True)
+		submenu_commercials.setTitle('Commercials')
+		self.addMenu(submenu_commercials)
+		self._addProjectActions(submenu_commercials, commercials)
+
 		submenu_lastYear = QtGui.QMenu(self)
 		submenu_lastYear.setTearOffEnabled(True)
 		submenu_lastYear.setTitle('%s-%s' % (datetime.now().year-1,
 											 datetime.now().year))
 		self.addMenu(submenu_lastYear)
 		self._addProjectActions(submenu_lastYear, last_year)
+		self.addSeparator()
 
 		submenu_old_projects = QtGui.QMenu(self)
 		submenu_old_projects.setTearOffEnabled(True)
 		submenu_old_projects.setTitle('Old Projects')
 		self.addMenu(submenu_old_projects)
 		import qshot.sm
-		self._addProjectActions(submenu_old_projects, more_projects,
-		                         qshot.sm._GRINI_MOVIES)
+		self._addProjectActions(submenu_old_projects, more_projects)
 
 		testProjectsMenu = QtGui.QMenu(self)
 		testProjectsMenu.setTearOffEnabled(True)
