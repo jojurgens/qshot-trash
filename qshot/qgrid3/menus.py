@@ -732,15 +732,15 @@ class DebugMenu(QtGui.QMenu):
 		qth.makeAction(self, 'Thumbnail Threading',
 		               lambda *x: self.setOption('pixmap_thread'),
 		               checkable=True,
-		               checked=config['pixmap_thread'])
+		               checked=config.get('pixmap_thread', False))
 		qth.makeAction(self, 'Local Cache',
 		               lambda *x: self.setOption('local_cache'),
 		               checkable=True,
-		               checked=config['local_cache'])
+		               checked=config.get('local_cache'))
 		qth.makeAction(self, 'Show Filmstrip Overlay',
 		               lambda *x: self.setOption('show_filmstrip_overlay'),
 		               checkable=True,
-		               checked=config['show_filmstrip_overlay'])
+		               checked=config.get('show_filmstrip_overlay'))
 
 ##		qth.makeAction(self, 'Thumbnail Threading - MouseDown',
 ##		               lambda *x: self.setOption('mouseDown', not TCNF['mouseDown']),

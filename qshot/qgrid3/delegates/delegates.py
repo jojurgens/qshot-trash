@@ -55,13 +55,6 @@ class HtmlDelegate(BaseDelegate):
 			except Exception as err:
 				self._paintText_Qdoc(painter, option, colConfigX, fontColor, repr(err))
 
-		#if self._timing:
-		#	if self._timing['calls'] and self._timing['calls'] % 10000 == 0:
-		#		print '_paintText_Qdoc', colConfigX.code, self._qTextDoumentsCount
-		#		pprint.pprint(self._timing)
-		#		print '_paintText_Qdoc', colConfigX.code, self._qTextDoumentsCount
-		#	self._timing['calls'] += 1
-
 
 	def __paintText_wordWrap(self, painter, option, index, colConfigX,
 	                         rowDataX, cellDataX, fontColor):
@@ -210,13 +203,6 @@ class HtmlDelegate(BaseDelegate):
 			warnings.warn('%s: Cannot use textColor with html and wordwrap' % columnConfig.__class__.__name__)
 
 		if self.columnSingle['html']:
-##			#text = '<div style="background-color:grey">%s</span>' % text or 'piss'
-##			if columnConfig.code == 'version_latest':
-##				if text=='deferred_load':
-##					doc.setHtml('... #81673')
-##				else:
-##					doc.setHtml('%s #81673' % text['code'])
-##			else:
 			doc.setHtml(text)
 		else:
 			doc.setPlainText(text)
@@ -269,10 +255,6 @@ class ImageDelegate(BaseDelegate):
 		self.height = height
 		self.PIXMAPS = {}
 
-	##def setImageSize(self, size, width):
-	##	self.imageSize = size
-	##	self.columnWidth = width
-
 	def paint(self, painter, option, index, pth=None):
 		'''Derived from ``camelot.view.controls.delegates.imagedelegate``'''
 		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
@@ -283,10 +265,6 @@ class ImageDelegate(BaseDelegate):
 
 		if not pth:
 			pth = cellDataX['value'] or qgridconfig.THUMBNAIL_CONFIG['placeHolderPath']
-
-##		# alternate image to show when mouse is over row
-##		if (cellDataX['value'] is self.underCursor['data']) and self.columnSingle['hoverImage']:
-##			pth = colConfigX.hoverImage
 
 		if colConfigX.datatype in ('icon', 'bool'):
 			self._paintIcon(painter, option, pth)
@@ -330,8 +308,6 @@ class ImageDelegate(BaseDelegate):
 
 	def flags(self, index):
 		return Qt.ItemIsEnabled | Qt.ItemIsSelectable
-
-
 
 
 # =============================================================================
@@ -395,16 +371,8 @@ class SpinBoxDelegate(BaseDelegate):
 	def setModelData(self, spinBox, model, index):
 		if CONFIG.PRINT_SETTING_DATA:
 			print('\n$edit: setModelData (int)')
-		# Seems this is deprecated:  spinBox.interpretText()
-		# QSpinBox calls this after the user has manually edited the contents of
-		# the spin box (i.e. by typing in the embedded QLineEdit, rather than
-		# using the up/down buttons/keys). The default implementation
-		# interprets the new text using mapTextToValue(). If mapTextToValue()
-		# is successful, it changes the spin box's value; if not, the value is
-		# left unchanged.
 		if not self.editable:
 			return
-		##spinBox.interpretText()
 		value = spinBox.value()
 		model.setData(index, value, QtCore.Qt.EditRole)
 
@@ -431,9 +399,6 @@ class CheckBoxDelegate(ImageDelegate):
 
 	def __init__(self, *args, **kwargs):
 		super(CheckBoxDelegate, self).__init__(*args, **kwargs)
-		##iconOn  = qicons.gui.cb_checked
-		##iconOff = qicons.gui.cb_unchecked
-		##iconOn  = QtGui.QPixmap(':/icons/checkBox/checked.png')
 		self.iconOn  = qicons.gui_checkboxes.checked.QPixmap
 		self.iconOff = qicons.gui_checkboxes.unchecked.QPixmap
 		self.iconHoverOn  = qicons.gui_checkboxes.checked_hover.QPixmap
@@ -492,9 +457,6 @@ def checkBoxRect(view, rect): # 2.6.5 gridCheckBox
 	cursorLocalPos = view.mapFromGlobal(QtGui.QCursor.pos())
 	cursorLocalPos = QtCore.QPoint(cursorLocalPos.x(),
                                    cursorLocalPos.y() - view.header().height())
-	#else:
-	#	cursorLocalPos = self.parent().mapFromGlobal(QtGui.QCursor.pos())
-	rectSize = 24
 	middle = int(rect.width() / 2)
 	checkBoxRect = QtCore.QRect(rect.x() + middle - 12, rect.y(), 28, 24)
 	return checkBoxRect, cursorLocalPos, checkBoxRect.contains(cursorLocalPos)
@@ -714,7 +676,6 @@ class ComboDelegate(BaseDelegate):
 		if value != '' and value not in entries:
 			entries.insert(0, value)
 		entries.insert(0, '')
-##		print entries
 		combo.blockSignals(True)
 		for it in self.listGetter(parent, option, index):
 			combo.addItem(it)
@@ -760,8 +721,6 @@ class ComboDelegate(BaseDelegate):
 
 		show_message(self.parent(), message)
 		if reply==QtGui.QMessageBox.Yes:
-			##self.commitData
-			##self.closeEditor
 			self.setModelData(text)
 
 			if self.after_delegate_setvalue is not None:
@@ -769,7 +728,6 @@ class ComboDelegate(BaseDelegate):
 				# we'll fetch it again next time
 				# should we pass the modelIndex? It ain't persistent
 				self.after_delegate_setvalue(self.parent(), text)
-			# todo: post commit action?
 
 
 class _Combo(QtGui.QComboBox):
@@ -832,7 +790,6 @@ class _Combo(QtGui.QComboBox):
 
 		if event.type() == QtCore.QEvent.KeyPress and event.key() == QtCore.Qt.Key_Tab:
 			# Can't access tab key in keyPressedEvent
-			#self.comboChanged.emit(self.lineEdit().text())
 			self.close()
 			return True
 		else:
@@ -853,8 +810,7 @@ class __LinkDelegate(QtGui.QItemDelegate): # not in use, but we gonna
 	"""http://stackoverflow.com/questions/7102397/hyperlinks-in-qtreeview-without-qlabel"""
 	linkActivated = QtCore.pyqtSignal(str)
 	linkHovered = QtCore.pyqtSignal(str)  # to connect to a QStatusBar.showMessage slot
-##	def setScheme(self, **kwargs):
-##		pass
+	
 	def __init__(self, parent, **kwargs):
 		super(LinkDelegate, self).__init__(parent)
 
@@ -875,7 +831,6 @@ class __LinkDelegate(QtGui.QItemDelegate): # not in use, but we gonna
 			self.documents.append(QtGui.QTextDocument(self))
 			self.documents[i].setDocumentMargin(0)
 		self.lastTextPos = QtCore.QPoint(0,0)
-
 
 	def drawDisplay(self, painter, option, rect, text):
 		# Because the state tells only if the mouse is over the row
@@ -905,8 +860,6 @@ class __LinkDelegate(QtGui.QItemDelegate): # not in use, but we gonna
 		ctx.palette = option.palette
 		doc.documentLayout().draw(painter, ctx)
 		painter.restore()
-
-		#self.paint
 
 	def editorEvent(self, event, model, option, index):
 		if event.type() not in [QtCore.QEvent.MouseMove, QtCore.QEvent.MouseButtonRelease] \

@@ -23,8 +23,6 @@ import qshot._timing
 import qshot.config._stupid_gui_config as config_gui
 import qshot.qt.style.config.gui as confgui
 
-DISABLE_SHIT = False
-
 if qshot._timing.OPTIONS['tx_delegates']:
 	TIMING = qshot._timing.MAIN_TIMING['tx_delegates']
 else:
@@ -43,7 +41,6 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 	functionality have been removed.
 	'''
 	_pixmapCache = QtGui.QPixmapCache
-	_DELEGATE_DRAW_GRID = qgridconfig.DRAW_GRID
 	cellValuePlaceholder = 0
 
 	def __init__(self, parent,
@@ -51,21 +48,14 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 		         columnSingle = None,
 		         delegateConfig = None,
 		         editable = True,
-		         minimumHeight = None,
 		         underCursor = None,
-		         colors = None,
-		         dark = None,
 
 	             # not sure what these are good for - defined by TagDelegate
 	             allow_custom = None,
 	             listGetter = None,
 	             listWidth = None,
-	             whatsThisThing = '',
-		         **swallow):
+	             whatsThisThing = ''):
 		assert parent is not None
-		# deprecating args - make sure they're not being passed
-		assert all([x is None for x in (colors, dark, minimumHeight)])
-		assert swallow == {}
 		if TIMING:
 			tm = time.time()
 			TIMING['BaseDelegate.getColors-total'][0] += 1
@@ -74,7 +64,8 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 		QtGui.QStyledItemDelegate.__init__(self, parent)
 
 		self._log = loggers.getLogger('qshot.qgrid.delegates.' + self.__class__.__name__)
-		self.DICT = self.__dict__
+		if qshot.DEBUGMODE:
+			self.DICT = self.__dict__
 		self.CALLS = 0
 		self._parent = parent
 		assert globalGridOptions2018 is not None
@@ -93,7 +84,6 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 		self.dark = 'dark' in qshot._GUI_STYLE
 		self.cachedColors()
 
-		#if self._DELEGATE_DRAW_GRID:
 		self._gridPen = QtGui.QPen(Qt.SolidLine)
 		self._gridPen.setColor(self.cachedColors('gridLines').qcolor)
 		self._gridPen.setWidthF(0.8)
@@ -103,13 +93,6 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 
 		if TIMING:
 			TIMING['__init__'][1] += time.time()-tm
-
-	def __aboutToBeDestroyed(self):
-		""" Prevent crashes due to "delete loops" """ # huh?
-		try:
-			self.gridXConfig['delegate'] = None
-		except Exception as err:
-			print('GridDelegate.aboutToBeDestroyed() -', err)
 
 	gridColors2016 = {'colors_updated_by_gui': False}
 	def cachedColors(self, color=''):
@@ -122,7 +105,6 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 		   or gridColors['colors_updated_by_gui'] not in (False, (False, False, False)):
 			self._cachedColors.update({
 				'rowSelected':        Color2(gridColors['rowSelected']),
-				#'rowHover':          Color2(gridColors['rowHover']),
 			    'rowHover':           Color2(gridColors['rowDark']).hsvChange(200, 0, 10),
 				'fontColor':          Color2(gridColors['text']).qcolor.toRgb(),
 				#'font_QColor':       QtGui.QColor(255,0,255),
@@ -184,13 +166,7 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 	def drawGrid(self, painter, option, index, colConfigX,
 	             drawTopGridLine=False, drawBottomLine=False):
 		""" draw grid lines for this item """
-		if not qgridconfig.DRAW_GRID:
-			return
-		#if not self._parent.CONTROLLER.grouping():
-		#	return
-		if 'Column' not in str(colConfigX):
-			raise RuntimeError('colConfigX')
-		if DISABLE_SHIT or not self.delegateConfig['showGridLines']: #  or qshot.qt._PYQT5
+		if not self.delegateConfig['showGridLines']:
 			return
 		if TIMING:
 			tm = time.time()
@@ -239,10 +215,6 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 			if lines2:
 				painter.setPen(self._gridPen2)
 				painter.drawLines(lines2)
-##			if not drawBottomLine:
-##				lines2.append(QtCore.QLine(x, rect.bottom(), rect.right(), rect.bottom()))
-##			if not drawTopGridLine:
-##				lines2.append(QtCore.QLine(x, rect.y(), rect.right(), rect.y()))
 			painter.drawLines(lines2)
 
 		if TIMING:
@@ -257,9 +229,9 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 		self._log.debug('')
 		tm = time.time()
 		item = index.internalPointer()
-		item, colConfigX, rowDataX, cellDataX = item.rowObject.getRowData(index, item)
 		if item.isGroupingRow:
 			return
+		item, colConfigX, rowDataX, cellDataX = item.rowObject.getRowData(index, item)
 
 		if item.columnConfig(index).code == 'value' \
 		   and rowDataX['entity_type'] == 'Config'\
@@ -340,7 +312,7 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 			return
 
 		if value is self._NULL:
-			value = self.eeditor.getValue()
+			value = editor.getValue()
 
 		if not value and self.columnSingle.code == 'code':
 			# temp bugfix when<b>delegates.py, line 418:</b>  editorClass = QtGui.QDoubleSpinBox accidentally showing editor on code column
@@ -350,13 +322,10 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 
 		model = model or self.parent().model()
 		model.setData(index, value, Qt.EditRole)
-		##self.closeEditor.emit(editor, QtGui.QAbstractItemDelegate.NoHint)
-
 
 	def updateEditorGeometry(self, editor, option, index):
 		self._log.debug('')
 		editor.setGeometry(option.rect)
-
 
 	def getCellDataX(self, index):
 		item = index.internalPointer()
@@ -365,7 +334,6 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 		else:
 			itemX, colConfigX, rowDataX, cellDataX \
 			    = item.rowObject.getRowData(index, item, caller='delegate')
-			#colConfigX, rowDataX, cellDataX = item.rowInfo(index2017=index)
 			return item, colConfigX, rowDataX, cellDataX
 
 
@@ -419,11 +387,6 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 	                  fontColor, marginLeft=0, marginRight=0,
 	                  horizontalAlign=None, verticalAlign=Qt.AlignTop):
 		"""Paint unicode text into the cell. Usually called by ``paint()``."""
-		if marginRight: qshot.RAISE_HELL('marginRight')
-		if marginLeft: qshot.RAISE_HELL('marginLeft')
-		#if horizontalAlign: qshot.RAISE_HELL('horizontalAlign') - ProgressBarDelegate uses this
-		if verticalAlign!=Qt.AlignTop:
-			qshot.RAISE_HELL('verticalAlign')
 		if TIMING:
 			tm = time.time()
 		if cellDataX=='':
@@ -445,8 +408,6 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 		else:
 			painter.setPen(self.cachedColors('font_QColor'))
 
-		#if cell._rowSourceData.get('entity_type')=='Note'\
-		#   and cell._columnConfig['code']=='subject':
 		if colConfigX['fontConfig']:
 			fontConfig = colConfigX['fontConfig']
 			if 'qfont' in fontConfig:
@@ -459,8 +420,8 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 			else:
 				raise Exception('unknown font congfig option')
 
-		if verticalAlign==Qt.AlignVCenter and not (height > 2 * self._height):
-			verticalAlign = Qt.AlignTop
+		##if verticalAlign==Qt.AlignVCenter and not (height > 2 * self._height):
+		##	verticalAlign = Qt.AlignTop
 
 		if colConfigX['align']=='right' and horizontalAlign is None:
 			horizontalAlign = Qt.AlignRight
@@ -483,7 +444,6 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 
 	def paintBackground(self, painter, option, index, columnConfig, drawTopGridLine=False):
 		fontColor, backgroundColor = self.getColors2019(painter, option, index, columnConfig)
-##		print 'paintBackground:',backgroundColor.color().red(),backgroundColor.color().green(),backgroundColor.color().blue()
 
 		if TIMING:
 			tm = time.time()
@@ -524,9 +484,6 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 			self.cachedColors()
 		COLORS = self._cachedColors
 		COLORS2 = self._cachedColors2
-
-		if DISABLE_SHIT:
-			return COLORS['fontColor'], COLORS['rowLightRefactor'].qbrush
 
 		self.__colorWhere = 0
 
@@ -583,14 +540,6 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 
 
 		elif HOVER:
-			# todo: id HtmlBoxDelegate
-##			if 1:#'HtmlBoxDelegate' in str(self):
-##				backgroundColor = COLORS['rowHover']
-##				if TIMING:
-##					TIMING_COLOR['HtmlBoxDelegate-QColor-hover'][1] += time.time()-tm1
-##					TIMING_COLOR['HtmlBoxDelegate-QColor-hover'][0] += 1
-##				return fontColor, backgroundColor
-##			else:
 			if index.row() % 2==0:
 				backgroundColor = COLORS['rowHover']
 			else:
@@ -674,8 +623,6 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 				  or columnConfig.code=='version_latest'\
 				  and qsconfig.VERSIONS_IN_SHOTLIST):
 			if 'Shot>Version' not in COLORS:
-##				color = Color2((48,64,63))
-##				color = Color2((56,64,63))
 				color = Color2((54,62,67))
 				COLORS.update({
 					'Shot>Version':     True,
@@ -688,28 +635,17 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 			if 'task' not in COLORS:
 				import qshot.config._stupid_gui_config
 				colorConfig = qshot.config._stupid_gui_config.look['colors']['taskSummary']['gridBackground']
-	##			color = Color2((69,92,67))
 				color = Color2((54,64,53))
-				#color = Color2(colorConfig)
 				COLORS.update({
 					'task':      True,
 					'rowLightRefactor':  color,
 					'rowDarkRefactor':   color.hsvChange(0, 0, -5),
 					'rowHover':  color.hsvChange(0, 15, -10)
 				})
-			##c = COLORS
-			##print '\n'.join([
-			##    ('\nrowLightRefactor: %s' % str(c['rowLightRefactor'].rgb)),
-			##    ('rowDarkRefactor: %s'  % str(c['rowDarkRefactor'].rgb)),
-			##    ('rowHover: %s' % str(c['rowHover'].rgb))])
 
 
 		if TIMING:
 			tm = time.time()-tm
-##			TIMING['getColorPerColumn'].setdefault(colName, [0,0])
-##			TIMING['getColorPerColumn'][colName][0] += 1
-##			TIMING['getColorPerColumn'][colName][1] += tm
-
 			TIMING['BaseDelegate.getColors-pissHack'][0] += 1
 			TIMING['BaseDelegate.getColors-pissHack'][1] += tm
 # not in use yet
@@ -757,10 +693,7 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 			pen = QtGui.QPen(self.cachedColors('groupRowLine'))
 			pen.setWidthF(0.6)
 			painter.setPen(pen)
-			#painter.drawLine(x, h-1, w, h-1)
 
-			#lines = []
-			#lines.append(QtCore.QLine(x, option.rect.bottom(), w, option.rect.bottom()))
 			painter.drawLine(QtCore.QLine(x, option.rect.bottom(), w+102, option.rect.bottom()))
 			drawBlueLineLeft = len(self.parent().CONTROLLER.MODEL.modelGroupBy2) #len(self.parent().CONTROLLER.grouping()) > 1
 			if drawBlueLineLeft:
@@ -822,4 +755,3 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 
 	def _debug_info(self, detailed=True):
 		return self.parent()._debug_info()
-

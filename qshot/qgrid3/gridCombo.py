@@ -62,8 +62,8 @@ class GridSelectCombo(QtGui.QWidget):
 	def build(self):
 		LOG.debug('')
 		self.combo = QtGui.QComboBox()
-		lineEdit = _ComboLineEdit(self)
-		self.combo.setLineEdit(lineEdit)
+##		lineEdit = _ComboLineEdit(self)
+##		self.combo.setLineEdit(lineEdit)
 
 		self.combo.setMinimumContentsLength(8)
 		self.combo.setMaxVisibleItems(50)
@@ -257,7 +257,8 @@ def connectComboToGrid(grid, combo, key='code'):
 			selected = 1
 		else:
 			selected = None
-		combo.fill(selected, values)
+		if values:
+			combo.fill(selected, values)
 
 	if grid.DATA:
 		data = grid.DATA.gridRows18

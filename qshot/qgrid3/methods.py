@@ -9,7 +9,7 @@ __all__ = ['selectIndexes', 'getViewIndexes']
 from qshot.qt import QtGui, QtCore, Qt, BlockAppSignals
 
 # VIEW
-def selectIndexes(view, indexes, blockSignals=True):#, qgrid=False):
+def selectIndexes(view, indexes, blockSignals=True, scrollTo=True):#, qgrid=False):
 	from . import view as qv
 	isinstance(view, qv.TreeView)
 
@@ -30,7 +30,7 @@ def selectIndexes(view, indexes, blockSignals=True):#, qgrid=False):
 	                                   QtGui.QItemSelectionModel.Current)
 		view.setCurrentIndex(index)
 
-	if indexes:
+	if indexes and scrollTo:
 		view.scrollTo(indexes[-1], QtGui.QAbstractItemView.EnsureVisible)
 		view.scrollTo(indexes[0], QtGui.QAbstractItemView.EnsureVisible)
 
