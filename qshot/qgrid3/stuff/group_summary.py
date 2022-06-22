@@ -14,6 +14,7 @@ def doGroupColSummary(columnNames, ROWDATA):
 	result = {}
 	sourcedata = ROWDATA[0]
 
+
 	if sourcedata['entity_type'] in ('Shot', 'Sequence', 'Version', 'Take', 'Render'):
 		fps = sourcedata['project']['fps'] or qshot.constants.FPS_DEFAULT
 
@@ -55,6 +56,12 @@ def doGroupColSummary(columnNames, ROWDATA):
 		result['hours'] = sum([x['hours'] for x in ROWDATA if x['hours']])
 		if result['hours'] > 7.5:
 			result['hours'] = int(result['hours'])
+
+	elif sourcedata['entity_type']==qshot.constants.QCLOCK_DATA:
+		for day in ['mon', 'tue', 'wed', 'thu',
+					'fri', 'sat', 'sun']:
+			result[day] = sum([row['days'][day].get('hours') or 0
+							   for row in ROWDATA])
 
 	elif sourcedata['entity_type']=='Skattefunn':
 		result['skattehours'] = sum([x['skattehours'] for x in ROWDATA if x['skattehours']])

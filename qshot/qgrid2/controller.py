@@ -581,7 +581,7 @@ class Controller(QtCore.QObject):
 				self.viewManager.scrollToById(ids)
 		#if not newRows
 
-	_gridUpdateRows = lambda slf, *x, **xx: slf.updateRows(secret='skdjkdj', *x, **xx)
+	_gridUpdateRows = lambda slf, *x, **xx: slf.updateRows(secret=xx.pop('secret', 'skdjkdj'), *x, **xx)
 	assert qshot.constants.QGRID_UPDATEROWS
 
 	'''

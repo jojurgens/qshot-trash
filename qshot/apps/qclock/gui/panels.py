@@ -174,6 +174,7 @@ class ShinyNewGui(TaskWorkFrame):
 	def buildPage(self):
 		super(ShinyNewGui, self).buildPage()
 		self.grid.setGroupingNEW('source')
+		self.mainLayout.addWidget(SummaryWidget(self))
 
 	def _addPageToLayout(self):
 ##		self.splitter = QtGui.QSplitter(self)
@@ -264,3 +265,58 @@ class Grid(gr.PageGrid):
 					headers[day].nicename = date.strftime('%a\n')
 				else:
 					headers[day].nicename = date.strftime('%a\n%b %d')
+					
+					
+class SummaryWidget(qtw.Widget):
+	def __init__(self, parent):
+		super(SummaryWidget, self).__init__(parent)
+		app = qshot.get_app(self)
+		app._app_connect(self)
+		self.setMaximumHeight(40)
+		with qtw.HBoxLayout(self) as self.mainLayout:
+			self.setLayout(self.mainLayout)
+			self.mainLayout.setContentsMargins(0,0,0,0)
+			self.mainLayout.setSpacing(0)
+			qtw.Label('', width=28)
+			qtw.Label('', width=250)
+			self.dayLabels = {}
+			for day in ['mon', 'tue', 'wed', 'thu',
+						'fri', 'sat', 'sun', 'total']:
+				with qtw.VBoxLayout(contentsMargins=[0,0,0,0]):
+					qtw.Label(day, 
+							  styleSheet = 'font-weight: bold; color:rgb(150,150,150)', #, background-color:yellow
+							  alignment = QtCore.Qt.AlignRight)
+					self.dayLabels[day] = qtw.Label('7.5',
+													width=50, 
+													alignment = QtCore.Qt.AlignRight)
+			self.mainLayout.addItem(QtGui.QSpacerItem(1, 1,
+											  QtGui.QSizePolicy.Expanding,
+											  QtGui.QSizePolicy.Fixed))
+			
+	def contextChanged(self, context):
+		entries = context.qclock_entries
+		days = {}
+		total = 0
+		for day in ['mon', 'tue', 'wed', 'thu',
+					'fri', 'sat', 'sun']:
+			hours = sum([(x['days'][day].get('hours', 0) or 0) for x in entries])
+			days[day] = hours
+			total += hours
+			self.dayLabels[day].setText(str(hours))
+			
+			# Change color of label when people are working too much
+			textColor = ''
+			if hours > 9:
+				textColor = 'color:orange'
+			elif not hours:
+				# dim text if no hours worked
+				textColor = 'color:rgb(150,150,150)'
+			self.dayLabels[day].setStyleSheet(textColor)
+			
+		self.dayLabels['total'].setText(str(total))
+		if total > 40:
+			self.dayLabels['total'].setStyleSheet('color:orange')
+		elif total:
+			self.dayLabels['total'].setStyleSheet('color:yellow')
+			
+			

@@ -266,7 +266,7 @@ class TaskList(ItemList):
 		if self.state['activeTasksOnly']:
 			rows2 = []
 			for row in rows:
-				if row['status'] not in ('wtg', 'rdy', 'apr', 'wish', 'fin'):
+				if row['status'] not in ('wtg', 'apr', 'wish', 'fin'):
 					rows2.append(row)
 			rows = rows2
 

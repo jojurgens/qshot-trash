@@ -638,7 +638,7 @@ class _DragDropMixin(QtCore.QObject):
 class _ResizeImage_mixin(object):
 
 	def onColumnResized(self, colnum, width, *x):
-		# dict((x,v) for x,v in self.getColumnWidths().items() if v not in (0, 50))
+		# {x: v for x, v in self.getColumnWidths().items() if v not in (0, 50)}
 		if LOGLEVELS['TreeView.onColumnResized']:
 			self._log.nag2('onColumnResized')
 
@@ -813,12 +813,14 @@ class _ViewBase(_DragDropMixin):
 			self.setStyleSheet('{focused}{header}'.format(**self._styleSheets))
 		# 0: Not focused, 1: focused, 2: set after first mousePress
 		self._focused = 1
+		self.focused.emit()
 
 	def _focusOutEvent(self, event):
 		if qshotConfig.SHOW_GRID_FOCUS:
 			self.setStyleSheet('{focused}{noFocus}'.format(**self._styleSheets))
 		# 0: Not focused, 1: focused, 2: set after first mousePress
 		self._focused = 0
+		self.focusLost.emit()
 
 	def __selectionChanges(self):pass
 
@@ -1344,7 +1346,6 @@ class _TreeViewHeader(QtGui.QHeaderView):
 			                   '    color: rgb(115, 115, 115);}')
 		else:
 			self.setStyleSheet(self._styleSheet)
-		#self.repaint()
 
 	def mousePressEvent(self, event):
 		"""Hide column if holding Control+Alt while clicking it. Fails in PySide"""
@@ -1362,10 +1363,50 @@ class _TreeViewHeader(QtGui.QHeaderView):
 				return QtCore.QSize(1, 37)
 
 	def paintSection(self, painter, rect, logicalIndex):
+		"""Paint header - with icon if ``gridConfig['htmlHeaders']`` is True"""
 		v = self.parent()
 		if v.gridConfig['htmlHeaders']:
-			import qshot.scratch
-			qshot.scratch.headerPaintEvent(self, painter, rect, logicalIndex)
+			# Paint icon in header. Original version of this method with some
+			# alternative attempts can befound in d217f333ba1a64dfd25b6db98cd0dd5a7196439d
+			# https://stackoverflow.com/questions/32035251/displaying-latex-in-pyqt-pyside-qtablewidget
+			model = self.parent().model()
+			text = model.headerData(logicalIndex, Qt.DisplayRole)
+			icon = model.headerData(logicalIndex, None, Qt.DecorationRole)
+
+			if not rect.isValid():
+				return
+
+			#------------------------------ paint section (without the label) ----
+			opt = QtGui.QStyleOptionHeader()
+			self.initStyleOption(opt)
+
+			opt.rect = rect
+			opt.section = logicalIndex
+			opt.text = ""
+
+			#---- mouse over highlight ----
+			mouse_pos = self.mapFromGlobal(QtGui.QCursor.pos())
+			if rect.contains(mouse_pos):
+				opt.state |= QtGui.QStyle.State_MouseOver
+
+			#---- paint ----
+			painter.save()
+			self.style().drawControl(QtGui.QStyle.CE_Header, opt, painter, self)
+
+			doc = QtGui.QTextDocument(self)
+			doc.setTextWidth(rect.width())
+
+			if icon:
+				doc.addResource(QtGui.QTextDocument.ImageResource,
+								icon.QUrl, icon.QPixmap)
+				html = '<img src="file:///{icon}"> {text}'.format(icon=icon.fslash, text=text)
+			else:
+				html = text.replace('\n', ' ')
+			doc.setHtml(html)
+
+			painter.translate(rect.topLeft())
+			doc.drawContents(painter, QtCore.QRectF(rect.translated(-rect.topLeft())))
+			painter.restore()
 		else:
 			super(_TreeViewHeader, self).paintSection(painter, rect, logicalIndex)
 
@@ -1392,6 +1433,8 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 
 	receivedDropShit = QtCore.pyqtSignal(object, object, dict)
 	mousePressed = QtCore.pyqtSignal(object)
+	focused = QtCore.Signal()
+	focusLost = QtCore.Signal()
 
 	def __init__(self,
 		         parent = None,
@@ -1837,12 +1880,11 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		self._resizingColumns = False
 
 	def wheelEvent(self, event):
-		if QtGui.QApplication.keyboardModifiers() == \
-		   (Qt.ControlModifier | Qt.ShiftModifier):
+		if QtGui.QApplication.keyboardModifiers() == Qt.ControlModifier:
 			mouseDirection = ('down','up')[event.delta()>0]
 			thumbColumn = self.resizableImage()
 			currentWidth = self.columnWidth(thumbColumn.num)
-			newWidth = [currentWidth-20,currentWidth+20][mouseDirection=='up']
+			newWidth = [currentWidth-20, currentWidth+20][mouseDirection=='up']
 			self.setColumnWidth(thumbColumn.num, newWidth)
 		elif QtGui.QApplication.keyboardModifiers() != Qt.ControlModifier:
 			super(TreeView, self).wheelEvent(event)
@@ -1940,6 +1982,8 @@ class ListView(QtGui.QListView, _ViewBase):
 	receivedDropShit = QtCore.pyqtSignal(object, object, dict)
 	signal_requestResize = QtCore.pyqtSignal(int)
 	mousePressed = QtCore.pyqtSignal(object)
+	focused = QtCore.Signal()
+	focusLost = QtCore.Signal()
 
 	_log = loggers.getLogger('qshot.qgrid.ListView')
 	_log.setLevel(_qgrid_config.LOGLEVELS['qshot.qgrid.view'])

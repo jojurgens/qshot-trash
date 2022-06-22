@@ -30,9 +30,9 @@ class Api(api.Api):
 		new_entries, messages = copy_previous_day(user, date)
 		return new_entries, messages
 
-	def sync_tasks(self, context, user_id=None, date=None):
+	def sync_tasks(self, user_id=None, date=None, **xx):
 		"""Old api"""
-		self._log.debug(str(context))
+		self._log.debug('sync_tasks old')
 		from qshot.apps.qclock_old import sync_hours
 		tm = time.time()
 		syncer = sync_hours.ShitShakerSync(user_id or context.user['id'],

@@ -102,3 +102,37 @@ class ContextLabel(QtGui.QLabel):
 
 	def contextChanged(self, context):
 		self.setText(u'  Context: ' + unicode(context))
+"""		
+class DateSelect(QtGui.QWidget):
+	def __init__(self, parent):
+		super(DateSelect, self)
+
+		self.horizontalLayout_4 = QtGui.QHBoxLayout()
+		self.horizontalLayout_4.setSpacing(0)
+		self.horizontalLayout_4.setObjectName(_fromUtf8("horizontalLayout_4"))
+
+		self.datePrevious = QtGui.QPushButton(self.widget)
+		self.datePrevious.setMaximumSize(QtCore.QSize(20, 25))
+		self.datePrevious.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.datePrevious.setStyleSheet(_fromUtf8("QToolTip {color: black; background-color: rgb(255,255,225)}"))
+		self.datePrevious.setFlat(True)
+		self.datePrevious.setObjectName(_fromUtf8("datePrevious"))
+		self.horizontalLayout_4.addWidget(self.datePrevious)
+
+		self.dateNext = QtGui.QPushButton(self.widget)
+		self.dateNext.setMaximumSize(QtCore.QSize(20, 25))
+		self.dateNext.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.dateNext.setStyleSheet(_fromUtf8("QToolTip {color: black; background-color: rgb(255,255,225)}"))
+		self.dateNext.setFlat(True)
+		self.dateNext.setObjectName(_fromUtf8("dateNext"))
+		self.horizontalLayout_4.addWidget(self.dateNext)
+		self.horizontalLayout_2.addLayout(self.horizontalLayout_4)
+
+		self.dateEdit = QtGui.QDateEdit(self.widget)
+		self.dateEdit.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.dateEdit.setStyleSheet(_fromUtf8("QToolTip {color: black; background-color: rgb(255,255,225)}"))
+		self.dateEdit.setCurrentSection(QtGui.QDateTimeEdit.DaySection)
+		self.dateEdit.setCalendarPopup(True)
+		self.dateEdit.setObjectName(_fromUtf8("dateEdit"))
+		self.horizontalLayout_2.addWidget(self.dateEdit)
+"""

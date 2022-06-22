@@ -467,7 +467,11 @@ class GroupingStore(object):
 				else:
 					colNiceName = self.COLUMNS.get(GROUP_COLNAME).nicename
 
-				groupText = '%s: <b>%s</b> - %s %s' % (colNiceName, grp['value'], count, itemType)
+				if colNiceName=='Project/Activity':
+					# fuckit: deal with this later (qlock)
+					groupText = '%s (%i entries)' % (grp['value'], count)
+				else:
+					groupText = '%s: <b>%s</b> - %s %s' % (colNiceName, grp['value'], count, itemType)
 				del colNiceName
 			groupText += frames_seconds
 			del(GROUP_COLNAME, frames_seconds, frames, seconds, count, itemType)
@@ -509,6 +513,7 @@ class GroupingStore(object):
 				'textColor': None,
 				'align': None# _QVariant(Qt.AlignLeft | Qt.AlignVCenter)
 			}
+
 
 		if _TIMING:
 			_TIMING['GroupingStore 2a _doCreateGroupItem > fuckshit'][0] += 1
@@ -749,5 +754,7 @@ def _groupHeader_entity_type(items):
 		if sourcedata.get('entity_type'):
 			entity_types.append(sourcedata['entity_type'])
 	if len(set(entity_types))==1:
-		return entity_types[0].lower()+s
-	return 'item'+s
+		if entity_types[0] in ('Skattefunn', 'Qa_hours', 'TaskWork', 'QClock'):
+			return [' entry', ' entries'][len(items)>1]
+		return entity_types[0].lower() + s
+	return 'item' + s
