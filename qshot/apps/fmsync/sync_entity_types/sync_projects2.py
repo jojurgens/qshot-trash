@@ -84,7 +84,7 @@ def match_projects(connection=None, test=True):
 	if fm_orphans:
 		print('Qore Orphans:')
 		for fprj in fm_orphans:
-			print(u'{id}: {name}/{code}'.format(**fprj))
+			print(u'    {id}: {name}/{code}'.format(**fprj))
 
 	changes = []
 	for fprj, qprj in fm_matches:
@@ -187,7 +187,7 @@ def _fetch_fm_projects():
 
 		for prj in fm_projects:
 			if prj['lineproducer']:
-				prj['line_producer_name'] =  employees[prj['lineproducer']]['nickname']
+				employees[prj['lineproducer']]['nickname']
 			else:
 				prj['line_producer_name'] = ''
 

@@ -106,9 +106,6 @@ def reconnect_fm():
 
 def execute_fm_query(querystr, commit=False, use_default_connection=True,
 					 use_test_db=False, quiet=False, query_name=''):
-	if not query_name:
-		import qshot
-		qshot.RAISE_HELL('fm query_name')
 	tm = time.time()
 	if use_test_db:
 		tm = time.time()

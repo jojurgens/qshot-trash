@@ -1303,8 +1303,8 @@ class ExportMenu(QtGui.QMenu):
 
 		if entity_type in ('Shot',):#'Sequence'):
 			makeAction(self, **actions[c.EXPORT_EDL])
-			#self.addSeparator()
-			#makeAction(self, **actions[c.SUBMIT_CACHE])
+			self.addSeparator()
+			makeAction(self, **actions[c.SUBMIT_CACHE])
 			#makeAction(self, **actions[c.SUBMIT_CACHE_BETA])
 
 		if entity_type in ('Shot', 'Version'):
