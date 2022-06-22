@@ -74,7 +74,7 @@ class ProjectMenu(QtGui.QMenu):
 
 		submenu_commercials = QtGui.QMenu(self)
 		submenu_commercials.setTearOffEnabled(True)
-		submenu_commercials.setTitle('Commercials')
+		submenu_commercials.setTitle('Short Form')
 		self.addMenu(submenu_commercials)
 		self._addProjectActions(submenu_commercials, commercials)
 

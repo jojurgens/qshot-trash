@@ -101,7 +101,7 @@ class Api(object):
 			else:
 				statement.append(u"sheet_day_{0}={1}".format(day_number, value))
 			statement.append(u'WHERE id=%i' % day_entry['qa_hours_id'])
-			print(' '.join(statement)+' # 83ae3f919')
+			print(u' '.join(statement)+' # 83ae3f919')
 			self._log.info(' '.join(statement))
 			filemaker.execute_fm_query(' '.join(statement), commit=True)
 			if callback:
