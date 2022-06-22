@@ -12,7 +12,7 @@ has_sidebar = 'Task Shot Asset Cut Movie Note Playlist Project Take Version Sequ
 
 has_subtabs = ('Task Shot Asset Assetfile Computer Movie Note Playlist Slate Render User' +\
 			   ' Project PublishFile Sequence Task Version SmLightSetup Element ' +\
-			   c.PLAYLIST_PAGETYPE + ' Skattefunn').split(' ')
+			   c.PLAYLIST_PAGETYPE + ' Skattefunn QClock').split(' ')
 
 has_notes = ['Asset', 'Sequence', 'Shot', 'Take', 'Version',
 			 'Task', 'Note', 'Assetfile', 'Slate', 'Render',

@@ -194,15 +194,15 @@ class PageManager(QtGui.QWidget):
 			self.pages['Help'] = page
 			return page
 
-		if entity_type=='Overview':
-			import qshot.entities.project.page.overview as page_module
-		else:
-			page_module = qshot.gui.pages.get_page_module(entity_type, project['code'], 'page')
+		page_module = qshot.gui.pages.get_page_module(entity_type, project['code'], 'page')
 
 		if page_module is None:
 			# Hmm.., Maybe user is trying to load some page that has been removed?
-			# just revert to showing default page
-			return self.addPage('Project', CONFIG.default_projects['NO_PROJECT'], pageNumber, **kwargs)
+			# Just fall back to showing default page
+			qshot.RAISE_HELL('Unknown page module: %s/%s'
+			                 % (entity_type, project['code']))
+			return self.addPage('Project', CONFIG.default_projects['NO_PROJECT'],
+			                    pageNumber, **kwargs)
 
 		SPLASHSCREEN.showMessage('Build %s page' % entity_type, True)
 

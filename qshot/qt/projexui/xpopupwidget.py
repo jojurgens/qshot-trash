@@ -102,14 +102,27 @@ class XPopupWidget(QWidget):
         self._dialogButton  = QToolButton(self)
         self._closeButton   = QToolButton(self)
         self._scrollArea    = QScrollArea(self)
-        self._sizeGrip      = QSizeGrip(self)
-        self._sizeGrip.setFixedWidth(12)
-        self._sizeGrip.setFixedHeight(12)
+        self._sizeGrip = None
+        #self._sizeGrip      = QSizeGrip(self)
+        #self._sizeGrip.setFixedWidth(12)
+        #self._sizeGrip.setFixedHeight(12)
+        #
+        #self._leftSizeGrip  = QSizeGrip(self)
+        #self._leftSizeGrip.setFixedWidth(12)
+        #self._leftSizeGrip.setFixedHeight(12)
+        #self._leftSizeGrip.hide()
+        self.setPositionLinkedTo(parent)
 
-        self._leftSizeGrip  = QSizeGrip(self)
-        self._leftSizeGrip.setFixedWidth(12)
-        self._leftSizeGrip.setFixedHeight(12)
+        # set default properties
+        self.setAutoFillBackground(True)
+        self.setBackgroundRole(QPalette.Window)
+        self.setWindowTitle('Popup')
+        self.setFocusPolicy(Qt.StrongFocus)
+        self.setCurrentMode(XPopupWidget.Mode.Popup)
 
+        self.build(buttons)
+
+    def build(self, buttons):
         if buttons is None:
             buttons = QDialogButtonBox.NoButton
 
@@ -160,14 +173,7 @@ class XPopupWidget(QWidget):
         vlayout.setSpacing(0)
 
         self.setLayout(vlayout)
-        self.setPositionLinkedTo(parent)
-
-        # set default properties
-        self.setAutoFillBackground(True)
-        self.setBackgroundRole(QPalette.Window)
-        self.setWindowTitle('Popup')
-        self.setFocusPolicy(Qt.StrongFocus)
-        self.setCurrentMode(XPopupWidget.Mode.Popup)
+        self.mainLayout = vlayout
 
         # create connections
         self._dialogButton.clicked.connect(self.setDialogMode)
@@ -699,7 +705,7 @@ class XPopupWidget(QWidget):
         else:
             return XPopupWidget.Anchor.TopCenter
 
-    def popup(self, pos=None):
+    def popup(self, pos=None, offsetX=None, offsetY=None, activateWindow=True):
         """
         Pops up this widget at the inputed position.  The inputed point should \
         be in global space.
@@ -779,6 +785,12 @@ class XPopupWidget(QWidget):
             pos.setY(pos.y() - self.height())
 
         self.adjustMask()
+
+        if offsetX:
+            pos.setX(pos.x() + offsetX)
+        if offsetY:
+            pos.setY(pos.y() + offsetY)
+
         self.move(pos)
         self.update()
         self.setUpdatesEnabled(True)
@@ -797,7 +809,7 @@ class XPopupWidget(QWidget):
 
         self.show()
 
-        if self.currentMode() != XPopupWidget.Mode.ToolTip:
+        if activateWindow and self.currentMode() != XPopupWidget.Mode.ToolTip:
             self.activateWindow()
 
             widget = self.centralWidget()
@@ -878,12 +890,12 @@ class XPopupWidget(QWidget):
 
         self.adjustMask()
         self.setUpdatesEnabled(True)
+        if self._sizeGrip:
+            x = self.width() - self._sizeGrip.width()
+            y = self.height() - self._sizeGrip.height()
 
-        x = self.width() - self._sizeGrip.width()
-        y = self.height() - self._sizeGrip.height()
-
-        self._leftSizeGrip.move(0, y)
-        self._sizeGrip.move(x, y)
+            self._leftSizeGrip.move(0, y)
+            self._sizeGrip.move(x, y)
 
     def scrollArea(self):
         """

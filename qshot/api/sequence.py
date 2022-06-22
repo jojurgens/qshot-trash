@@ -22,6 +22,7 @@ def create_sequence(code        = '',
                     project     = '',
                     description = '',
                     assert_unique = True,
+					return_type = '',
                     commit = True):
 	'''Create a Sequence record. The ``project`` and ``code`` arguments are required.
 
@@ -54,8 +55,9 @@ def create_sequence(code        = '',
 
 	if commit:
 		ENTITY.commit()
-
-	return ENTITY
+	elif return_type=='entity':
+		raise Exception('cant return record when no commit')
+	return base._return_entitity(ENTITY, return_type)
 
 def create(*args, **kwargs):
 	qshot.RAISE_HELL('renamed function create')

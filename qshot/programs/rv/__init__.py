@@ -1,5 +1,6 @@
 # Used instead of just using int, fliat, str in a few places, to make debugging easier
 # Maybe should use traits for this whole thing
+import qshot
 
 class MuFynkyClass(object):
 
@@ -38,6 +39,9 @@ class _AudioPath(_MyString):
 
 class _MyFloat(float, MuFynkyClass):
 	def __new__(cls, value, hello, **kwargs):
+		if value is None:
+			qshot.RAISE_HELL('int value is None')
+			value = 0
 		return float.__new__(cls, value)
 
 	def __repr__(self):
@@ -46,6 +50,9 @@ class _MyFloat(float, MuFynkyClass):
 
 class _MyInt(int, MuFynkyClass):
 	def __new__(cls, value, hello, **kwargs):
+		if value is None:
+			qshot.RAISE_HELL('int value is None')
+			value = 0
 		return int.__new__(cls, value)
 
 	def __repr__(self):

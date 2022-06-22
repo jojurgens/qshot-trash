@@ -1,33 +1,23 @@
-from __future__ import absolute_import
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 from qshot import qgrid
-import qshot.gui.columns.icon_columns as icon_columns
-
+from qshot.entities.qclock.page.qclock_delegates import DayDelegate, IconDelegate
 
 class ColumnConfig(qgrid.columns.ColumnConfig):
 	def __init__(self, project, gridConfig):
-		dayColumn = {
-		    'dataSetter': self.daySetter,
-		    'cellDelegateClass': DayDelegate,
-			'toolTipSetter2019': self._dayToolTipSetter,
-			'singleClick': True
-		}
 		self._columns_config = [
-		    #('shittyRowHeightHack',' ',                 'filmstrip', False, {'hidden': False, 'width':50}),
-			#('icon',               '',                     'icon',  False,  {}),
-		    IconColum(),
+		    IconColumn(),
 			('id',                 '',                     'id',    False,  {'hidden': True}),
 			('source',             ' ',                    'str',   False,  {'hidden': True}),
 			('title',              'Project/Activity',     'str',   True,   {'html': True, 'dataSetter': self.titleDataSetter, 'wordwrap': True}),
-			('mon',                'Mon',                  'float', True,   dayColumn),
-			('tue',                'Tue',                  'float', True,   dayColumn),
-			('wed',                'Wed',                  'float', True,   dayColumn),
-			('thu',                'Thu',                  'float', True,   dayColumn),
-			('fri',                'Fri',                  'float', True,   dayColumn),
-			('sat',                'Sat',                  'float', True,   dayColumn),
-			('sun',                'Sun',                  'float', True,   dayColumn),
-			('total',              'Total',                'float', False,  {'dataSetter': self._sumRow,
+			DayColumn('mon'),
+			DayColumn('tue'),
+			DayColumn('wed'),
+			DayColumn('thu'),
+			DayColumn('fri'),
+			DayColumn('sat'),
+			DayColumn('sun'),
+			('total',              'Total',                'funkyfloat', False,  {'dataSetter': self._sumRow,
 		                                                                     'cellDelegateClass': DayDelegate}),
 			('empty_spacer_hack',  ' ',                    'float', True,   {'dataSetter': self._emptySpacerHack}),
 
@@ -76,20 +66,6 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 	def _emptySpacerHack(self, x, xx, colConfigX, rowDataX):
 		return {'value': '', 'display': ''}
 
-	def daySetter(self, x, xx, colConfigX, rowDataX):
-		day = rowDataX['days'].get(colConfigX.code)
-		if not day:
-			return {'value': 0, 'display': ''}
-		if day.get('placeholder'):
-			return {
-			    'value': 0,
-			    'display': '-' if rowDataX['source']=='qore' else ''
-			}
-		return {
-		    'value': day['hours'],
-		    'display': _formatFloat(day['hours'])
-		}
-
 	def _sumRow(self, x, xx, colConfigX, rowDataX):
 		total = sum([(day.get('hours') or 0)
 		             for day in rowDataX['days'].values()])
@@ -97,33 +73,6 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		    'value': total,
 		    'display': _formatFloat(total, '0')
 		}
-
-	def _dayToolTipSetter(self, item, colConfigX, rowDataX, cellDataX):
-		from qshot.entities.qclock.page import scratch
-		#reload(scratch)
-		return scratch.dayTooltipSetter(self, item, colConfigX, rowDataX, cellDataX)
-	"""
-		day = rowDataX['days'].get(colConfigX.code)
-		commentstr = id = daystr = 'na'
-		if day:
-			if day.get('placeholder'):
-				daystr = 'placeholder'
-				commentstr, id = '', ''
-			else:
-				daystr = day['dt.dt.date'].strftime('%A, %B %d')
-				commentstr = '<br><i>%s</i><br>' % day['comment']  if rowDataX.get('comment') else ''
-				id = day['id']
-
-		html = (u'<b>{activity_label}</b><br>'
-	            u'{projectname}<br>'
-	            u'{day} ({id})'
-	            u'{commentstr}'
-	            .format(day=daystr, id=id, commentstr=commentstr,
-	                    activity_label = rowDataX['activity_label'],
-	                    projectname    = (rowDataX['qshot_project'].get('code')
-	                                      or rowDataX['fm_project'].get('name'))
-	                    ))
-	return html"""
 
 	def titleDataSetter(self, x, xx, colConfigX, rowDataX):
 		prname = (rowDataX['qshot_project'].get('name')
@@ -137,58 +86,56 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		    'group': prname
 		}
 
-def _formatFloat(value, zero=''):
-	if not value:
-		return zero
-	else:
-		decimal = str(value).split('.')[1]
-		if len(decimal)==1 and decimal=='0':
-			valuestr = str(int(value))
-		else:
-			valuestr = str(value)
-	return valuestr
 
-class DayDelegate(qgrid.delegates.BaseDelegate):
+class DayColumn(qgrid.columns.Column):
+	def __init__(self, code):
+		super(DayColumn, self).__init__(code, code.capitalize(),
+										datatype = 'float',
+										editable = True,
+										cellDelegateClass = DayDelegate,
+										singleClick = True)
 
-	def __init__(self, *args, **kwargs):
-		super(DayDelegate, self).__init__(*args, **kwargs)
-
-		self._colors = {
-		    'darkGrey': QtGui.QColor('darkgrey'),
-		    'black': QtGui.QColor('black'),
-		    'green': QtGui.QColor('pink'),
-		    'orange':   QtGui.QColor('orange'),
-		    'black':    QtGui.QColor(1,1,1),
-		    'darkgreen':   QtGui.QColor(40, 100, 40),
-		    'orange':   QtGui.QColor('orange'),
-		    'grey200':  QtGui.QColor(200,200,200),
-		    'darkGrey': QtGui.QColor('darkgrey')
+	def dataSetter(self, x, xx, colConfigX, rowDataX):
+		day = rowDataX['days'].get(colConfigX.code)
+		if not day:
+			return {'value': 0, 'display': ''}
+		if day.get('placeholder'):
+			return {
+			    'value': 0,
+			    'display': '-' if rowDataX['source']=='qore' else ''
+			}
+		return {
+		    'value': day['hours'],
+		    'display': _formatFloat(day['hours'])
 		}
 
-	# highlight current day
-	##def getColors2019(self, painter, option, index, columnConfig,
-    ##                 itemX=None, colConfigX=None, rowDataX=None, cellDataX=None):
-	##	fontColor, bgColor = qgrid.delegates.BaseDelegate.getColors2019(self, painter, option, index, columnConfig,
-	##                                                                    itemX, colConfigX, rowDataX, cellDataX)
-	##	if columnConfig.code=='wed':
-	##		bgColor = self._colors['darkgreen']
-	##	return fontColor, bgColor
+	def toolTipSetter2019(self, item, colConfigX, rowDataX, cellDataX):
+		day = rowDataX['days'].get(colConfigX.code)
+		commentstr = id = daystr = 'na'
+		if day:
+			if day.get('placeholder'):
+				daystr = '<font color=red><b>placeholder</font></b>'
+				commentstr = ''
+			else:
+				daystr = day['date'].strftime('%A, %B %d')
+				commentstr = '<br><i>%s</i><br>' % day['comment']  if rowDataX.get('comment') else ''
 
-	def paintText2019(self, painter, option, index, colConfigX, rowDataX, cellDataX,
-				  fontColor, marginLeft=0, marginRight=0,
-				  horizontalAlign=None, verticalAlign=Qt.AlignTop):
-		return qgrid.delegates.BaseDelegate.paintText2019(self, # super
-			painter, option, index, colConfigX, rowDataX, cellDataX,
-			fontColor, marginLeft=2, marginRight=3,
-			horizontalAlign=Qt.AlignRight, verticalAlign=Qt.AlignVCenter)
+		html = (u'<b>{activity_label}</b><br>'
+				u'{projectname}<br>'
+				u'{day}'
+				u'{commentstr}'
+				.format(day=daystr, id=id, commentstr=commentstr,
+						activity_label = rowDataX['activity_label'],
+						projectname    = (rowDataX['qshot_project'].get('code')
+										  or rowDataX['fm_project'].get('name'))
+						))
+		if 'dev' in __file__:
+			import pprint
+			html += '<pre>%s</pre>' % pprint.pformat(rowDataX['activity']).replace("u'", "'")
+		return html
 
-	def sizeHint(self, option, index):
-		if index.internalPointer().isGroupingRow: # This must be at beginning of all sizeHint methods
-			return QtCore.QSize(1, self._groupRow_height)
-		return QtCore.QSize(1, 40) # self.delegateConfig['delegateRowHeight']
 
-
-class IconColum(qgrid.columns.Column):
+class IconColumn(qgrid.columns.Column):
 	_pixmaps = {}
 	iconSize  = 20
 
@@ -198,7 +145,7 @@ class IconColum(qgrid.columns.Column):
 		    'width': 30,
 			'cellDelegateClass': IconDelegate, #icon_columns.IconTextDelegate_scaleIcon
 		}
-		super(IconColum, self).__init__(*args, **kwargs)
+		super(IconColumn, self).__init__(*args, **kwargs)
 
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
 		icon = rowDataX['icon']
@@ -219,25 +166,13 @@ class IconColum(qgrid.columns.Column):
 		    'hello':   '1s2qs2eed'}
 		return entry
 
-class IconDelegate(icon_columns.IconTextDelegate):
-
-	def _doPaint(self, painter, icon, value, x, y, width, height, iconPos, textPos,
-		              itemX, colConfigX, rowDataX, cellDataX, drawText=True, rect=None):
-		if width <= self.narrowColumn_iconOnly:
-			icon = cellDataX.get('pixmap_big', cellDataX.get('pixmap'))
-			if icon:
-				# Show icon in middle of volumn
-				iconPos = (x + (width - icon.rect().width()) / 2, y + 2)
-				if self.narrowColumn_textBelow:
-					textPos = (x+2, y + icon.rect().height() + 2)
-				else:
-					drawText = False
-			else:
-				textPos = iconPos
-
-		if icon:
-			painter.drawPixmap(iconPos[0], iconPos[1], icon)
-		if drawText:
-			painter.drawText(textPos[0], textPos[1], width-2, height-2,
-							 Qt.AlignLeft | Qt.AlignTop, value)
-		painter.restore()
+def _formatFloat(value, zero=''):
+	if not value:
+		return zero
+	else:
+		decimal = str(value).split('.')[1]
+		if len(decimal)==1 and decimal=='0':
+			valuestr = str(int(value))
+		else:
+			valuestr = str(value)
+	return valuestr

@@ -1,3 +1,5 @@
+#from __future__ import absolute_import
+
 if __name__=='__main__':
 	import os,sys, imp
 	x = os.path.dirname(__file__)

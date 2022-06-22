@@ -257,6 +257,8 @@ class ToolBar(QtGui.QWidget):
 		self.selectedSequence.emit(seq)
 
 	def _sequenceCreated(self, seqs):
+		if isinstance(seqs[0], qshot.sql.model.Sequence):
+			qshot.RAISE_HELL('return type is record')
 		# Hack to force a refresh of seq combo and selecting the new one
 		self._changedProject(self.project)
 		self.setSequence(seqs[0])

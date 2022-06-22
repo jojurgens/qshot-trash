@@ -37,11 +37,11 @@ class QClockWindow2(window2.FunkyWindow):
 		set_windows_app_id('QClock-beta')
 
 		isinstance(app, qclock_app.QClock)
-		self.app = app.connect(self)
+		self.app = app._app_connect(self)
 		self._popup = None
 		self._activitiesDialog = None
 
-		if config.SHOW_OLD_QCLOCK_PAGE:
+		if qshot._SHOW_OLD_QCLOCK_PAGE:
 			self.buildOldGui()
 		else:
 			self.buildNewGui()
@@ -85,7 +85,7 @@ class QClockWindow2(window2.FunkyWindow):
 						self.contextLabel = widgets.ContextLabel(self, self.app)
 						self.oldGuiLayout.addWidget(self.contextLabel)
 
-				if config.SHOW_NEW_QCLOCK_PAGE:
+				if qshot._SHOW_NEW_QCLOCK_PAGE:
 					self.newGui = self._setupQshotFrame(panels.ShinyNewGui,
 														self.mainLayout)
 
@@ -111,7 +111,7 @@ class QClockWindow2(window2.FunkyWindow):
 		header.reloadClicked.connect(
 			lambda *x: self.app.set_context(force=True, secret=123))
 
-		if config.SHOW_OLD_QCLOCK_PAGE:
+		if qshot._SHOW_OLD_QCLOCK_PAGE:
 			header.dateChanged.connect(self.dateChangedSignal)
 			header.submitClicked.connect(self.submit)
 			#self.mainLayout.addLayout(header.ui.mainLayout)
@@ -129,11 +129,12 @@ class QClockWindow2(window2.FunkyWindow):
 
 	def contextChanged(self, context):
 		self.context = context
-		self.summaryWidget.refresh(tasks = context.tasks,
-								   tasksSelected = None, #self.taskFrame.page.selectedEntities(),
-								   activities = context.activities,
-								   activitiesSelected = None, #self.workFrame.page.selectedEntities(),
-		                           date = context.date)
+		if hasattr(self, 'summaryWidget'): # old gui only
+			self.summaryWidget.refresh(tasks = context.tasks,
+									   tasksSelected = None, #self.taskFrame.page.selectedEntities(),
+									   activities = context.activities,
+									   activitiesSelected = None, #self.workFrame.page.selectedEntities(),
+									   date = context.date)
 
 	def showPopupMessage(self, text, timeout=1500):
 		if self._popup:
@@ -198,8 +199,9 @@ class QClockWindow2(window2.FunkyWindow):
 
 	def showAddActivitiesDialog(self):
 		if not self._activitiesDialog:
-			from . activity_panel import app
-			self._activitiesDialog = app.make_dialog(self, self.app, dont_close=True)
+			from . activity_panel import activity_panel
+			self._activitiesDialog = activity_panel.make_dialog(self, self.app,
+																dont_close=True)
 			# Move dialog away from main QClock window, so that we can see it
 			# behind the ActivityDialog. Makes it clearer to user that activities are added t main gui
 			# when doing it in ActivityDialog
@@ -212,6 +214,25 @@ class QClockWindow2(window2.FunkyWindow):
 			self._activitiesDialog.move(x, y)
 
 		self._activitiesDialog.show()
+
+	def _command_delegator(self, what, args):
+		#self.app.message_from_child(what, args)
+		pop = self.newGui.editorPopup
+		day = args['entry']['days'][args['day']]
+		pop.setText(day.get('comment') or '')
+		pop.setDebugText(u'{date}: {activity_label}'.format(**day))
+		pop.popup()
+		pop.resize(120, 75)
+		# Popup sometimmes pops up in wrong place on first show,
+		#so do this twice
+		pop.popup()
+		pop.textEdit.setFocus()
+
+	def _formBuilt(self, tabLayout, tabWidget, **kwargs):
+		tabPanelWidth = tabWidget.widget.width() - 50
+		self.resize(self.width()+tabPanelWidth, self.height())
+
+
 
 def submit_to_core(parent, user_id, date, taskwork_rows, callback, message=''):
 	LOG.debug('submit_to_core user_id={user_id}, date={date} - {count} rows'

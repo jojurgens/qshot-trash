@@ -124,16 +124,20 @@ class ShitShakerSync(object):
 				'hours': ho.hours,
 				'date': ho.date,
 				'errors': '\n'.join(ho.errors + ho.fm.errors),
-				'id': fm.hours_row['id'] if fm.hours_row else ''
+				'id': fm.hours_row['id'] if fm.hours_row else '',
+				'hello': '202kwjhs0'
 			}
 
 			if fm.activity:
 				rowdict.update({
+					'activity_id': fm.activity['id'],
 					'activity': '%s (%i)' % (fm.activity['Name'],
 											 fm.activity['id']),
 					'step': fm.activity['qs_step'],
 					#'asstype': fm.activity['type']
 				})
+			else:
+				rowdict
 
 			rowvalues = [rowdict[k] for k in headers]
 			table.add_row(rowvalues)
@@ -151,7 +155,7 @@ class ShitShakerSync(object):
 		return not_ok
 
 	def sync(self):
-		report_text = self.report()
+		report_text = self.report(detailed=True)
 		for row in self.syncers:
 			print('\nSYNC %s' % row)
 			print(pformat(row.diff()))
@@ -163,28 +167,6 @@ class ShitShakerSync(object):
 				diff = row.diff()
 				if diff['hours']['change']:
 					save_activity(row, report_text)
-
-##def _update_qshot_hourstable():
-##	from qshot.qt import QtGui, QtCore
-##	qapp = QtGui.QApplication.instance()
-##
-##	#class SyncThread(QtCore.QThread):
-##	#	def run(self):
-##	#		# Sync to qshot\s copy of qa_hours table
-##	#		cmd = 'python %s/apps/fmsync/mirror_fm_tables/mirror_qa_hours.py' % qshot.ROOT
-##	#		os.system(cmd)
-##	#qapp._syncThread = SyncThread(qapp)
-##	#qapp._syncThread.start()
-##	qapp.process = process = QtCore.QProcess()
-##
-##	def echo(*x):
-##		print('out:',x)
-##	def shitball(*x):
-##		print('err',x)
-##	process.readyRead.connect(echo)
-##	process.readyReadStandardError.connect(shitball)
-##	process.start('python', '%s/apps/fmsync/mirror_fm_tables/mirror_qa_hours.py' % qshot.ROOT)
-
 
 class SyncRow(object):
 	"""
@@ -252,17 +234,25 @@ class SyncRow(object):
 		Check status (set by self.status()) to see if this actually needs
 		syncing and has no errors, then update the qa_hours table
 		"""
-		if self.status == 'nochange':
+		status = self.status()
+		if status == 'nochange':
 			msg = 'No changes on %s' % self
 			_log2(msg) # also gotta check comment!
 			self.update_qshot('synced')
 			return msg
 
-		if self.fm.errors:
+		elif self.fm.errors:
 			self.errors.append('Unable to sync QShot entry to FM: %s' % self)
 			_log_warn(self.errors[-1])
 			self.update_qshot('error')
 			return self.errors[-1]
+
+		elif status=='error':
+			self.errors.append(status)
+			_log_warn(self.errors[-1])
+			self.update_qshot(status)
+			return self.errors[-1]
+
 
 		if not self.fm.hours_row:
 			# Found no matching hours entry in qa_hours table. Create the row
@@ -433,9 +423,6 @@ class FilemakerData(object):
 		"""
 		logmsg =  '({project[name]}/{step}/{asset_types})'.format(**self.__dict__)
 		if self.asset_types:
-			#assettype_clause = (" AND qs_asset_type='{asstype}', qs_step='{step}'"
-			#					.format(asstype=self.asset_types,
-			#							step=self.step))
 			assettype_clause = (" AND (qs_asset_type='%s'"
 								" OR qs_asset_type=''"
 								" OR qs_asset_type IS NULL)" % self.asset_types)
@@ -470,7 +457,7 @@ class FilemakerData(object):
 		if result[0]['ended_task']:
 			self._handle_error('Activity has finished')
 			_log_warn(self.errors[-1])
-			return
+			return result[0]
 
 		_log2(u"Found fm activity '%s' %s" % (result[0]['Name'], logmsg))
 		return result[0]
@@ -556,7 +543,11 @@ class FilemakerData(object):
 			execute_fm_query(statement, commit=True,
 							 query_name='FileMakerData.update_row')
 			qshot._BREAKPOINT
-		print('FileMakerData: %s' % statement)
+		try:
+			print('FileMakerData: %s' % statement)
+		except:
+			# unicode blablabla
+			pass
 
 def _key(tw):
 	key = [typ(tw[k]) for typ, k in ((int, 'project_id'),
@@ -676,7 +667,7 @@ def save_activity(syncrow, report_text):
 	data = {}
 	diff = syncrow.diff()
 
-	if diff['hours']['fm']:
+	if diff['hours']['fm'] is not None:
 		diff['hours']['fm'] = float(diff['hours']['fm'])
 	ac = syncrow.fm.activity
 	hr = syncrow.fm.hours_row

@@ -14,7 +14,3 @@ class Page(entity_page.EntityPage):
 	        c.QGRID_MENU: qshot.gui.menus.ViewContextMenu
 	    },
 	}
-
-	#def _afterBuild(self):
-	#	super(Page, self)._afterBuild()
-	#	self.toolBar.hide()

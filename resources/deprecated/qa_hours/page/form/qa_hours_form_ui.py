@@ -1,3 +1,4 @@
+from __future__ import absolute_import
 
 from qshot import PACKAGE_ROOT
 from qshot.qt import QtCore, QtGui

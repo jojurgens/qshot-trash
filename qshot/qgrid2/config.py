@@ -86,10 +86,6 @@ CINEMASCOPE_HACK = False
 INSTACLICK_CHECKBOX = True
 VERY_BIG_TOOLTIP = False
 
-# DELEGATE_DRAW_GRID is an attempt at painting the grid only once,
-# rather than on every cell, but it ain't working  properly
-DRAW_GRID = True
-
 THUMBNAIL_SIZES = [
 		    ( 64,  36),
 		    #( 96,  54),

@@ -2,6 +2,7 @@
 
 import time
 import datetime as dt
+import pprint
 import qshot
 from qshot import api, loggers
 from qshot.api import find
@@ -114,72 +115,12 @@ def get_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None,
 
 
 _COMPARE_TO_OLD = False
-if _COMPARE_TO_OLD:
-	def normalize_hours(filters=None, qshot_activities=False, filter_days=False,
-		                use_test_db=False, show_all_activities=True,
-		                add_missing_days=False, query_name=''):
-		"""
-		Flatten the spreadsheet-type schema in Qore's Qa_hours table into a list
-		with one entry per user/day/activity: ::
 
-			thing     day1      day2      day3
-			foo       a         b         c
-			bobby     x         y         z
-
-
-			thing    day      value
-			foo      1        a
-			foo      2        b
-			foo      3        c
-			bar      1        x
-			bar      2        y
-			bar      3        z
-
-		"""
-		if qshot._RUNNING_QCLOCK2 and not query_name:
-			qshot.RAISE_HELL('query name')
-
-		args = locals().copy()
-		args.pop('add_missing_days')
-
-		import qshot.apps.fmsync.filemaker_old  as old
-		OLD = old.normalize_hours(**args)
-
-		# New spaghetti that helps us untangle old spaghetti...
-		if 'dev' in __file__:
-			NEW = normalize_hours_NEW(add_missing_days=True, **args)
-			OLD = old.normalize_hours(**args)
-
-			if  OLD != NEW:
-				from qshot.lib.qdebug.helpers import compare_dicts
-				for i, old_result in enumerate(OLD):
-					new_result = NEW[i]
-					if old_result != new_result:
-						compare_dicts(old_result, new_result, prefix = '[%i]' % i,
-							          ignore_missing_1=True)
-						compare_dicts(new_result, old_result, prefix = '[%i]' % i,
-							          ignore_missing_2=True)
-
-			if not add_missing_days:
-				# Do it again or real
-				NEW = normalize_hours_NEW(add_missing_days=False, **args)
-			return NEW
-		else:
-			return OLD
-else:
-	def normalize_hours(filters=None, qshot_activities=False, filter_days=False,
-		                use_test_db=False, show_all_activities=True,
-		                add_missing_days=False, query_name=''):
-		args = locals().copy()
-		return normalize_hours_NEW(**args)
-
-
-import pprint
-def normalize_hours_NEW(filters=None, qshot_activities=False,
-                        filter_days=False, filter_dates=None,
-                        use_test_db=False, show_all_activities=True,
-                        add_missing_days=False, query_name='',
-                        add_sourcedata=False):
+def normalize_hours(filters=None, qshot_activities=False,
+					filter_days=False, filter_dates=None,
+					use_test_db=False, show_all_activities=True,
+					add_missing_days=False, query_name='',
+					add_sourcedata=False):
 	"""
 	Get all qa_hours rows and flatten them into a list of dicts with
 	per-day entries.
@@ -189,10 +130,6 @@ def normalize_hours_NEW(filters=None, qshot_activities=False,
 	This code is an evil pile of poo, but we will stop using Qore, so I just
 	don't wanna spend more time on it than absolutely necessary
 	"""
-##	# This is probably possible to do much more efficently in Pandas.
-##	# but trying to remember the syntax gives me nose bleeds
-##	def killme(x, y):
-##		# Arntzen Party
 	LOG.debug('arntzen party')
 	args = locals().copy()
 	try:
@@ -454,53 +391,3 @@ def get_ended_activities(qshot_activities=True):
 	activities = get_activities(qshot_activities=qshot_activities,
 	                            ended='ENDED ONLY (SECRET HACK CAUSE IM LAZY)')
 	return activities
-
-"""
-from UserList import UserList
-class ActivityList(object):
-	def ended(self):
-		return ActivityList([x for x in self if not x['ended']])
-	def active(self):
-		return ActivityList([x for x in self if x['ended']])
-
-class ActivitiesCache(object):
-	_activities = []
-	_fetched = None
-
-	@classmethod
-	def all(cls):
-		if not cls._activities:
-			cls.fetch()
-		elif (dt.datetime.now() - cls._fetched).seconds > 300:
-			cls.fetch()
-		return cls._activities
-
-	@classmethod
-	def fetch(cls):
-		activities = get_activities()
-		cls._activities = ActivityList(activities)
-		cls._fetched = dt.datetime.now()
-		return cls._activities
-
-	@classmethod
-	def clear(cls):
-		cls._activities = None
-"""
-if __name__=='__main__':
-	#from qshot import api
-    #
-	#cond = [[u'sheet_employee_id', 'is', 375],
-    #        [u'sheet_year', 'is', 2021],
-    #        [u'sheet_month', 'is', 6]]
-	#api_query = api.QuerySet('Qa_hours',
-	#                         secret_argument='fm_hours',
-	#                         fancyfilters=cond).print_query()
-    #
-    #
-	#hoes = api.find('Qa_hours').execute()
-	#ac = get_activities(project_id=138, qshot_activities=True, sort_steps=True)
-	#ho = normalize_hours(cond)
-	connect_fm()
-	activities = get_activities()
-	ended = get_ended_activities()
-	ended

@@ -2,15 +2,10 @@ import qshot
 import qshot.icons2 as qicons
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
-##import qshot.qt.qtwidgets2 as qtw
 import qshot.gui.toolbar3 as tb3
-##import qshot.gui.pages.playback as playback
-##import qshot.config.tasks as config_tasks
 import qshot.gui.widgets.statusCombo as statusCombo
-import qshot.entities.gitlog.page.gitlog_config as conf
 from qshot import loggers
-
-##PLAYBUTTONS = True
+import gitlog.page.gitlog_config as conf
 
 class ToolBar(tb3.ToolBar):
 

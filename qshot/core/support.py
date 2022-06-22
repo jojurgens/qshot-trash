@@ -279,9 +279,6 @@ def storage(what=''):
 		storage = 'c:/qvisten_pipeline/qshot_storage'
 	elif 'elias' in what:
 		storage = STORAGE+'/animando'
-	elif any in ([x in what for x in ('kongsberg_dc', 'kongsberg_ics', 'kongsberg_kda',
-	                                  'kongsberg_protector', 'kongsberg_uae')]):
-		storage = 'R:/kongsberg/qshot_storage'
 	else:
 		storage = STORAGE
 
@@ -370,6 +367,7 @@ def _entity_hash(entities, update_entity=True, include_projectname=True,
 				hush['projectname'] = data['projectname']
 
 			if entity_type=='User':
+				hush['login'] = data['login']
 				hush['shortname'] = data['shortname']
 				hush['fm'] = data.get('fm')
 

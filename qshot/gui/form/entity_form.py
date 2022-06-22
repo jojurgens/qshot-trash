@@ -158,28 +158,36 @@ class FormWidget(QtGui.QFrame):
 		self._popupMessageWidget = None
 		self._loadingForm = False
 		self.entity_type = daddy.entity_type
+		self._widgets = {}
 
 		self.build(uiClass)
 
-		self.gui.messageBox.hide()
+		if hasattr(self.gui, 'messageBox'):
+			self.gui.messageBox.hide()
+
 		for w in self.gui.__dict__.values():
 			if isinstance(w, AutoResizingTextEdit):
 				w.setMaximumHeight(100)
+
 		if self.entity_type=='Candidate':
 			self.gui.w_comment.setMaximumHeight(200)
 			self.gui.w_main_text.setMaximumHeight(200)
-
-		# All widgets in the ui file that we inted to populate with data are
-		# prefixed with w_
-		self.widgets = dict((name[2:], widget) \
-                            for name, widget in self.gui.__dict__.items() \
-                            if name.startswith('w_'))
 
 		self._connectWidgetsToSave()
 
 	def build(self, uiClass):
 		self.gui = uiClass()
 		self.gui.setupUi(self)
+
+	@property
+	def widgets(self):
+		# All widgets in the ui file that we inted to populate with data are
+		# prefixed with w_
+		if not self._widgets:
+			self._widgets = {name[2:]: widget
+                            for name, widget in self.gui.__dict__.items() \
+                            if name.startswith('w_')}
+		return self._widgets
 
 
 	# --------------------------------------------------------------------------
@@ -328,7 +336,6 @@ class FormWidget(QtGui.QFrame):
 
 	def emitChanged(self):
 		if not self._loadingForm:
-			values = list(self.values())
 			self.formChanged.emit(self.values())
 
 	def showPopupMessage(self, text, timeout=2000, force=False):
@@ -377,8 +384,8 @@ class FormWidget(QtGui.QFrame):
 				widget.currentIndexChanged[str].connect(lambda *x: self.emitChanged())
 
 			elif isinstance(widget, FunkyLineEdit):
-					##print('Connect FunkyLineEdit ' + widget.objectName())
-					widget.funkyTextDone_notTested.connect(lambda: self.emitChanged())
+				##print('Connect FunkyLineEdit ' + widget.objectName())
+				widget.funkyTextDone_notTested.connect(lambda: self.emitChanged())
 
 			elif isinstance(widget, (form_widgets.CompletionTextEdit,
 		                             form_widgets.LineEdit)):
@@ -400,7 +407,7 @@ class FormWidget(QtGui.QFrame):
 			elif isinstance(widget, auto_resizing_text_edit.AutoResizingTextEdit):
 				widget.looseFocus.connect(lambda *x: self.emitChanged())
 
-			else:#f isinstance(QtGui.QWidget) and hasattr(widget, 'setText'):
+			elif not isinstance(widget, QtGui.QLabel):#f isinstance(QtGui.QWidget) and hasattr(widget, 'setText'):
 				print("98981 - unsupported widget type: '%s' (%s)" \
 					  % (name, str(widget)))
 

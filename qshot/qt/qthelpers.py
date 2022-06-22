@@ -310,17 +310,6 @@ def setComboValue(widget, value, blockSignals, addMissing=None, skipMissing='NOT
 				widget.setCurrentIndex(len(comboItems))
 	if blockSignals:
 		widget.blockSignals(signalsBlocked)
-##				# given value doesnt exist in combo. Set it in the lineEdit
-##				# if combo is editable
-##				if widget.isEditable():
-##					#widget.insert(value)
-##					#widget.lineEdit().setText(value)
-##					widget.insert(value)
-##				else:
-##					if errors=='ignore':
-##						raise ValueError("Cannot set value '%s' on combo"%value)
-
-
 
 
 def findTopParent(widget):

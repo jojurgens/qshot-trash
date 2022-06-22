@@ -4,7 +4,7 @@ from qshot import application
 from qshot.gui.pages import entity_grid as gr
 from qshot.qt import QtGui, QtCore, qtwidgets2 as qtw
 from .. import app as qclock_app
-from ..config import constants as const
+from ..config import constants as const, SHOW_COMMENT_POPUP
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
@@ -22,21 +22,15 @@ class TaskWorkFrame(QtGui.QFrame):
 	def __init__(self, parent, app, user, date, showSubmitButton=False):
 		super(TaskWorkFrame, self).__init__(parent)
 		isinstance(app, qclock_app.QClock)
-		self.app = app.connect(self)
+		self.app = app._app_connect(self)
 
 		self.setFrameShape(QtGui.QFrame.NoFrame)
 		with qtw.VBoxLayout(self) as self.mainLayout:
 			self.setLayout(self.mainLayout)
-			with qtw.HBoxLayout() as topHorizontalLayout:
+			with qtw.HBoxLayout() as self.topHorizontalLayout:
 				#self._makeLabel(self._title)
-				topHorizontalLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
-															  QtGui.QSizePolicy.Minimum))
-
-				##if qshot.DEBUGMODE:
-				##	qshot.lib.debug.build_logwindow_button(self, topHorizontalLayout)
-				##	qshot.lib.debug.build_reload_button(self, topHorizontalLayout)
-				##	qshot.lib.debug.build_wing_button(self, topHorizontalLayout)
-                ##
+				self.topHorizontalLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
+																   QtGui.QSizePolicy.Minimum))
 				self.toogleToolbarButton = qtw.PushButton(self, clicked=self.toggleToolbar)
 
 			self.innerLayout = QtGui.QVBoxLayout()
@@ -44,8 +38,7 @@ class TaskWorkFrame(QtGui.QFrame):
 			self.innerLayout.setContentsMargins(20, 0, 0, 0)
 
 		self.buildPage()
-		if self._hideToolBar:
-			self.toggleToolbar(hide=True)
+		self._addPageToLayout()
 
 	def contextChanged(self, context):
 		self.page.pageGrid.LOADER.fillGrid(context.tasks)
@@ -58,7 +51,7 @@ class TaskWorkFrame(QtGui.QFrame):
 		args = {
 		    'auto_load': False,
 		    'gridConfig': {'showSwitchWidget': False, 'showingInQClock': True},
-		    'has_right_sidebar': False,
+		    'has_right_sidebar': True,
 		    'has_sidebar': False,
 		    'objectName2018': 'QClock2/TaskWork',
 		    'viewLayout_box': False,
@@ -72,7 +65,7 @@ class TaskWorkFrame(QtGui.QFrame):
 		                       project=qshot.config.default_projects['NO_PROJECT'],
 		                       **args)
 		isinstance(page, qshot.gui.pages.entity_page.EntityPage)
-		page.config_page.has_right_sidebar = False # must be forced, fix later
+		#page.config_page.has_right_sidebar = False # must be forced, fix later
 		page.buildPage()
 		self.grid = page.PANELS._mainGrid()
 		self.toolbar = page.PANELS.mainPage.toolBar
@@ -83,12 +76,16 @@ class TaskWorkFrame(QtGui.QFrame):
 		self.grid.signal_gridSelectionChanged.connect(
 		    self.gridSelectionChangedSignal)
 
+	def _addPageToLayout(self):
 		self.innerLayout.addWidget(self.toolbar)
 		self.innerLayout.addWidget(self.grid.VIEW)
 
 		# Some stupid page arg bug - fix later
 		if self.page.gui.rightPane:
 			self.page.gui.rightPane.hide()
+
+		if self._hideToolBar:
+			self.toggleToolbar(hide=True)
 
 	def _modelDataEdited(self, data):
 		LOG.info('_modelDataEdited')
@@ -111,11 +108,6 @@ class TaskWorkFrame(QtGui.QFrame):
 			# This method is removed in Qshot 3.8
 			self.page.pageGrid.gridUpdater.updateRows(changed, caller='qclock._modelDataEdited')
 		"""
-	def _userChanged(self, user):
-		return
-		qshot.RAISE_HELL('_userChanged %s' % user)
-		self.toolbar.megaWidget._userChanged(user)
-
 	def _makeLabel(self, text):
 		label = qtw.Label(text)
 		font = QtGui.QFont()
@@ -129,11 +121,9 @@ class TaskWorkFrame(QtGui.QFrame):
 		if self.toolbar.isVisible() or (hide is True and show is not True):
 			self.toolbar.hide()
 			self.toogleToolbarButton.setText('Add...')
-			#self.toogleToolbarButton.setIcon(ima.icon2('fa.plus'))
 		else:
 			self.toolbar.show()
 			self.toogleToolbarButton.setText('Hide')
-			#self.toogleToolbarButton.setIcon(ima.icon2('fa.minus'))
 
 
 class WorkFrame(TaskWorkFrame):
@@ -167,14 +157,42 @@ class WorkFrame(TaskWorkFrame):
 
 
 class ShinyNewGui(TaskWorkFrame):
-	_hideToolBar = False
+	_hideToolBar = True
+
+	def __init__(self, *args, **kwargs):
+		super(ShinyNewGui, self).__init__(*args, **kwargs)
+		self.toogleToolbarButton.hide()
+
+
+		if SHOW_COMMENT_POPUP:
+			from . import comment_popup
+			self.editorPopup, self.bubblePopup = comment_popup.createPopups(self)
+			self.grid.VIEW.mousePressed.connect(self.gridSelectionChanged)
+			#self.grid.signal_gridSelectionChanged.connect(self.gridSelectionChanged2)
+
 	from qshot.entities.qclock.page.qclock_page import Page as _pageClass
 	def buildPage(self):
 		super(ShinyNewGui, self).buildPage()
 		self.grid.setGroupingNEW('source')
+		self.mainLayout.addWidget(SummaryWidget(self))
+
+	def _addPageToLayout(self):
+##		self.splitter = QtGui.QSplitter(self)
+		self.innerLayout.addWidget(self.page.widget)
+##		self.splitter.addWidget(self.page.widget)
+##		self.splitter.addWidget(QtGui.QPushButton('skdjsksjd'))
+##		self.innerLayout.addWidget(self.grid.VIEW)
+
+		# Some stupid page arg bug - fix later
+##		if self.page.gui.rightPane:
+		self.page.gui.rightPane.show()
+
+		if self._hideToolBar:
+			self.toggleToolbar(hide=True)
 
 	def contextChanged(self, context):
-		self.page.pageGrid.LOADER.fillGrid(context.qclock_entries)
+		self.page.pageGrid.LOADER.fillGrid(context.qclock_entries,
+										   selectRowsAfterLoad=False)
 
 	def toggleToolbar(self, show=None, hide=None):
 		pass
@@ -183,25 +201,58 @@ class ShinyNewGui(TaskWorkFrame):
 		self.app.message_from_child(const.EDIT_WEEKVIEW, data)
 
 
+	if SHOW_COMMENT_POPUP:
+		def gridSelectionChanged(self, data):
+			self.hidePopups()
+
+		def hidePopups(self):
+			self.editorPopup.hide()
+			self.bubblePopup.hide()
+
+	#def gridSelectionChanged2(self, data):
+	#	self.hidePopups()
+
+
 class Grid(gr.PageGrid):
 	SHITBALL_PARTY = QtCore.Signal(dict)
+	if SHOW_COMMENT_POPUP:
+		def __init__(self, *args, **kwargs):
+			super(Grid, self).__init__(*args, **kwargs)
+			self.VIEW.editorPopup = self.VIEW.bubblePopup = None
+			self.createPopups()
 
-##	def __init__(self, *args, **kwargs):
-##		#if kwargs['page_type']=='QClock':
-##		#	kwargs['defaultGrouping'] = 'source'
-##		#	kwargs['overrideSavedGrouping'] = True
-##		#super(Grid, self).__init__(*args, **kwargs)
-##		# Stupid shit dont work
-##		if kwargs['page_type']=='QClock':
-##			self.setGroupingNEW('source')
+		def _bubbleCLicked(self):
+			self.VIEW.bubblePopup.hide()
+			self.VIEW.editorPopup.show()
+			self.VIEW.editorPopup.raise_()
+			self.VIEW.editorPopup.textEdit.setFocus()
+
+		def createPopups(self):
+			from qshot.apps.qclock.gui.comment_popup import createPopups
+			if self.VIEW.editorPopup:
+				self.VIEW.editorPopup.deleteLater()
+				self.VIEW.bubblePopup.deleteLater()
+			self.VIEW.editorPopup, self.VIEW.bubblePopup = createPopups(self.VIEW)
+			self.VIEW.bubblePopup.clicked.connect(self._bubbleCLicked)
+
+			def load(self, *args, **kwargs):
+				self.VIEW.QMODELINDEX_BURN_IN_HELL = True
+				self.VIEW.editorPopup.hide(save=False)
+				self.VIEW.bubblePopup.hide()
+				super(Grid, self).load(*args, **kwargs)
+				self.VIEW.QMODELINDEX_BURN_IN_HELL = False
+
+	def load(self, *args, **kwargs):
+		assert not kwargs.pop('slectRows', None)
+		slectedRows = [x['id'] for x in self.selectedData()]
+		super(Grid, self).load(slectRows=slectedRows, scrollTo=False,
+							   *args, **kwargs)
 
 	def _onDataChanged(self, data):
 		"""
 		Intercept standard Qshot saving functionality and just push signal
 		straight up to app. This is just a feeble attempt at untangling 12 years of
 		spaghetti"""
-		#app = qshot.get_app(self)
-		#app.message_from_child('data_changed', data)
 		self.SHITBALL_PARTY.emit(data)
 
 	def contextChanged(self, context):
@@ -214,3 +265,58 @@ class Grid(gr.PageGrid):
 					headers[day].nicename = date.strftime('%a\n')
 				else:
 					headers[day].nicename = date.strftime('%a\n%b %d')
+					
+					
+class SummaryWidget(qtw.Widget):
+	def __init__(self, parent):
+		super(SummaryWidget, self).__init__(parent)
+		app = qshot.get_app(self)
+		app._app_connect(self)
+		self.setMaximumHeight(40)
+		with qtw.HBoxLayout(self) as self.mainLayout:
+			self.setLayout(self.mainLayout)
+			self.mainLayout.setContentsMargins(0,0,0,0)
+			self.mainLayout.setSpacing(0)
+			qtw.Label('', width=28)
+			qtw.Label('', width=250)
+			self.dayLabels = {}
+			for day in ['mon', 'tue', 'wed', 'thu',
+						'fri', 'sat', 'sun', 'total']:
+				with qtw.VBoxLayout(contentsMargins=[0,0,0,0]):
+					qtw.Label(day, 
+							  styleSheet = 'font-weight: bold; color:rgb(150,150,150)', #, background-color:yellow
+							  alignment = QtCore.Qt.AlignRight)
+					self.dayLabels[day] = qtw.Label('7.5',
+													width=50, 
+													alignment = QtCore.Qt.AlignRight)
+			self.mainLayout.addItem(QtGui.QSpacerItem(1, 1,
+											  QtGui.QSizePolicy.Expanding,
+											  QtGui.QSizePolicy.Fixed))
+			
+	def contextChanged(self, context):
+		entries = context.qclock_entries
+		days = {}
+		total = 0
+		for day in ['mon', 'tue', 'wed', 'thu',
+					'fri', 'sat', 'sun']:
+			hours = sum([(x['days'][day].get('hours', 0) or 0) for x in entries])
+			days[day] = hours
+			total += hours
+			self.dayLabels[day].setText(str(hours))
+			
+			# Change color of label when people are working too much
+			textColor = ''
+			if hours > 9:
+				textColor = 'color:orange'
+			elif not hours:
+				# dim text if no hours worked
+				textColor = 'color:rgb(150,150,150)'
+			self.dayLabels[day].setStyleSheet(textColor)
+			
+		self.dayLabels['total'].setText(str(total))
+		if total > 40:
+			self.dayLabels['total'].setStyleSheet('color:orange')
+		elif total:
+			self.dayLabels['total'].setStyleSheet('color:yellow')
+			
+			

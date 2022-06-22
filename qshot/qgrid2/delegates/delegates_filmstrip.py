@@ -19,17 +19,17 @@ from .. import constants as qgconst
 from . delegates_base import BaseDelegate
 from . delegates_filmstrip_load import ThumbnailBaseClass, _getThumbnailPath
 
-
 from qshot import loggers
 LOG = loggers.getLogger('qshot.qgrid.filmstrip')
 LOADLOG = loggers.getLogger(__name__+'.ThumbLoad')
 LOADLOG.setLevel(qgridconfig.LOGLEVELS['qshot.qgrid.filmstrip'])
 
-
 if qshot._timing.OPTIONS['FilmStripDelegate-newTiming']:
 	TNEW = qshot._timing.MAIN_TIMING['FilmStripDelegate-newTiming']
 else:
 	TNEW = None
+
+# Deleted some code for painting icons - __paintImage(), _paintShotIcons - ae794cd06568cc10459d7a9c3e30d159a3479238
 
 
 class FilmStripDelegate(ThumbnailBaseClass):
@@ -56,9 +56,6 @@ class FilmStripDelegate(ThumbnailBaseClass):
 
 		if TNEW:
 			do_timing_stuff('tt_PAINT_TOTAL', tm)
-##			tm_entry = TNEW['tt_PAINT_TOTAL']
-##			if print_every and tm_entry[0] > 0 and tm_entry[0] % print_every == 0:
-##				print 'PAINT', TNEW
 
 	def flags(self, index):
 		return Qt.ItemIsEnabled | Qt.ItemIsSelectable
@@ -583,40 +580,6 @@ class FilmStripDelegate(ThumbnailBaseClass):
 			painter.drawText(QtCore.QRect(x, y + 7, 666, 666),
 			                 Qt.AlignLeft|Qt.AlignTop, text)
 
-
-	# Paint text or icons on thumbnail. Not in use, but keep it for a rainy day
-	"""
-	def _paintShotIcons(self, option, index, data, painter, w, x, y, borderX1, borderY):
-		if data['entity_type']=='Shot':
-			focalLength = data['sm_focallength']
-		else:
-			try:
-				focalLength = int(float(data['focal_length']))
-			except:
-				focalLength = None
-		moco = 'moco' in data['tagstr'] if data['entity_type']=='Shot' else data['moco']
-
-		if self.parent().CONTROLLER.viewManager.currentViewType=='boxView':
-			leftPos = x + 7
-			rightPos = x + w - 20
-			topPos = y + option.rect.height()-15
-			fontColor = 'orange'
-		else:
-			leftPos = x + 2
-			rightPos = x + w - 15
-			topPos = y + 1
-			fontColor = 'yellow'
-
-		fontColor = QtGui.QColor(fontColor)
-		painter.setPen(fontColor.toRgb())
-		if focalLength:
-			painter.drawText(QtCore.QRect(leftPos, topPos, 30, 12),
-		                     Qt.AlignLeft|Qt.AlignTop, '%s' % focalLength)
-		if moco:
-			painter.drawText(QtCore.QRect(rightPos, topPos, 12, 12),
-		                     Qt.AlignLeft|Qt.AlignTop, 'M')
-	"""
-
 	def _paintQuicktimeIcon(self, painter, w, x, y, borderX1, borderY):
 		pixmap = qicons.apps.quicktime.getQPixmap()
 		iconRect = QtCore.QRect(x + w - 25,
@@ -662,45 +625,6 @@ class FilmStripDelegate(ThumbnailBaseClass):
 		crop = (offset, 0, frameWidth, filmstrip['imageHeight'])
 		del(filmstrip, deprecated_pixmap_arg, self, stupidArgumentWeDontNeed)
 		return crop, scaleFactor, locals()
-
-	"""
-	def __paintImage(self, painter, option, index, cell, pth=''): # not in use - overlaps with delegates.ImageDelegate
-		if not pth:
-			if isinstance(cell.value, basestring):
-				pth = cell.value
-			else:
-				pth = cell.value['thumbnail_path']
-
-		if '%' in pth: # elif sizes
-			# Using multiple resolutions. The View will have decided the best
-			# one for current column width
-			pth = pth % self._delegatesSharedConfig['thumbSize']
-
-		# load all at once
-		if pth not in self.PIXMAPS:
-			self.PIXMAPS[pth] = QtGui.QPixmap(pth)
-
-		rect = QtCore.QRect(option.rect.left(),
-		                    option.rect.top(),
-		                    self._delegatesSharedConfig['thumbnailWidth'],
-		                    self._delegatesSharedConfig['delegateRowHeight'])
-		painter.save()
-		painter.drawPixmap(rect, self.PIXMAPS[pth])
-		pen = QtGui.QPen(Qt.transparent)
-		pen.setWidth(44)
-		painter.setPen(pen)
-		painter.drawRect(rect)
-		painter.restore()
-
-		if qshot.DEV:
-			self.count_calls += 1
-			cell['tooltip'] = '%i - rect.left/top: %s/%s - w/h: %i/%i<br>%s' \
-			    % (self.count_calls, option.rect.left(), option.rect.top(),
-			       self._delegatesSharedConfig['thumbnailWidth'],
-			       self._delegatesSharedConfig['delegateRowHeight'], pth)
-
-		self.drawGrid(painter, option, index, cell._columnConfig)
-	"""
 
 	def _drawFilmstripDebugOverlay(self, painter, x, y, kw):
 		font = QtGui.QFont('courier')

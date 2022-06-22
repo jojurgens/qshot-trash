@@ -1,12 +1,12 @@
-import sys
+import os, sys, imp
 from qshot import Path
 
 _MODULES = {}
+_DEPRECATED_PAGES = ('render', 'qa_hours', 'qa_activities', 'gitlog')
 
 def get_page_module(page_type, projectname, what, default=None):
 	"""Dynamically import page modules"""
 	import qshot
-	import os, imp
 
 	page_type, what = page_type.lower(), what.lower()
 
@@ -19,13 +19,13 @@ def get_page_module(page_type, projectname, what, default=None):
 		page_type = 'playlist'
 	elif page_type=='cutitem':
 		page_type = 'cutlist'
-	elif page_type=='render':
-		# Load old deprecated page. This is only for historical purposes,
-		# and only available in dev branches
-		sys.path.append(qshot.PACKAGE_ROOT + '/resources/deprecated')
-		from render_page import get_module, qube
-		module = get_module(what, default)
+	elif page_type=='overview':
+		import qshot.entities.project.page.overview as module
 		return module
+	elif page_type in _DEPRECATED_PAGES:
+		deprecated = _get_deprecated_page(page_type, projectname, what)
+		if deprecated:
+			return deprecated
 
 	# Look in qshot/projects/gui for an override module.
 	# This is only on a page by page basis at this point; for example, we can
@@ -62,3 +62,27 @@ def get_page_module(page_type, projectname, what, default=None):
 	if not module:
 		return default
 	return module
+
+def _get_deprecated_page(page_type, projectname, what):
+	# Load old deprecated page. This is only for historical purposes,
+	# and only available in dev branches
+	import qshot
+	if qshot.PACKAGE_ROOT + '/resources/deprecated' not in sys.path:
+		sys.path.append(qshot.PACKAGE_ROOT + '/resources/deprecated')
+
+	if page_type=='render':
+		from render_page import get_module, qube
+		module = get_module(what)
+
+	else:
+		deprecated_page_dir = ('%s/resources/deprecated/%s/page'
+							   % (qshot.PACKAGE_ROOT, page_type))
+		module_name = '%s_%s' % (page_type, what)
+		if Path(deprecated_page_dir, module_name+'.py').exists():
+			key = '%s-%s' % (projectname, module_name)
+			if key in _MODULES:
+				return _MODULES[key]
+			module = imp.load_module(module_name,
+									 *imp.find_module(module_name, [deprecated_page_dir]))
+			_MODULES['%s-%s' % (projectname, module_name)] = module
+			return module

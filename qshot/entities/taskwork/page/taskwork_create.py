@@ -260,30 +260,9 @@ class MegaNiceToolbar(QtGui.QWidget):
 
 	def copyPreviousDay(self):
 		LOG.debug('toolbar copyPreviousDay (calls app)')
-		#if qshot._RUNNING_QCLOCK2:
 		app = qshot.get_app(self)
-		app.copy_previous_tasks(
-		    warn_callback=lambda tit, msg: QtGui.QMessageBox.warning(self, tit, msg))
-		#else:
-		#	# Qclock 1 old style
-		#	new_entries, messages = api.taskwork.copy_previous_day(self._user, self._date)
-		#	if new_entries:
-		#		self.createEntrySignal.emit({
-		#			'work': new_entries,
-		#			'new': True
-		#		})
-		#	if messages.get('ended'):
-		#		ended = ['%s/%s' % ac for ac in messages['ended']]
-		#		msg = ('Could not copy some tasks. The corresponding\n'
-		#			   'Qore activit{ies} {has} been locked:\n   {activities}'
-		#			   ).format(ies = 'y' if len(ended)==1 else 'ies',
-		#			            has = 'has' if len(ended)==1 else 'have',
-		#			            activities = '\n   '.join(ended))
-		#		QtGui.QMessageBox.warning(self, 'Closed Activities', msg)
-		#	elif messages.get('nothing_found'):
-		#		QtGui.QMessageBox.warning(self, 'Found No Fun', messages['nothing_found'])
-        #
-
+		callback = lambda tit, msg: QtGui.QMessageBox.warning(self, tit, msg)
+		app.copy_previous_tasks(warn_callback=callback)
 
 	if qshot._RUNNING_QCLOCK2:
 		def createTaskWorkEntry(self, entity, step):
@@ -401,7 +380,12 @@ class AssetLoader(entitybar.EntityLoader):
 class StepCombo(qtw.Combo):
 	def setup(self, entity_type, project, asset_type=None):
 		app = qshot.get_app(self)
-		steps = app.api.get_task_steps(entity_type, project, asset_type)
+		if qshot._RUNNING_QCLOCK2:
+			steps = app.api.get_task_steps(entity_type, project, asset_type)
+		else:
+			# old qclock needs this
+			steps = clockread.taskwork_steps(entity_type, project, asset_type)
+
 		self.clear()
 		item = QtGui.QStandardItem('')
 		self.model().appendRow(item)

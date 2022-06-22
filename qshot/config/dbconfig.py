@@ -65,7 +65,7 @@ class BooleanConfig(object):
 				sorted(set(self.true + self._force_true))
 
 		# FIXME: The BooleanConfigs mostly operate with project.code, not project.id.
-		#        That's easier to write in a query, but maybe inefficient
+		#        That's easier to write in a query, but very inefficient
 		for truefalse in (self.true, self.false):
 			if truefalse:
 				if isinstance(truefalse[0], (int, long)) and isinstance(project, basestring):

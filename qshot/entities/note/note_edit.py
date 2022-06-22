@@ -86,7 +86,6 @@ class NoteFormController(object):
 				what = 'edit_note'
 			self._form.set_create_note_mode(what, 'NoteEditArea._onEditingStuff')
 
-
 	def loadNoteForm2(self, context, caller='', force_refresh_gui=False):
 		self._log.nag("Load Form - caller: '%s'" % caller)
 		form = self._form
@@ -95,7 +94,6 @@ class NoteFormController(object):
 		if context == 'CLEAR_GRID':
 			return
 		form._doLoadForm(context.current_note)
-
 
 	def checkForUnsavedChanges(self, force_refresh_gui=False):
 		self._nag('')
@@ -122,7 +120,6 @@ class NoteFormController(object):
 			vis.set_create_note_mode(self._form, 'read_note',
 						             hide_reply_boxes=False)
 			return False
-
 
 	def _saveSomething(self):
 		self._nag('')
@@ -193,7 +190,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		gui.button_reopen_note.clicked[bool].connect(lambda: emit('openNote', {}))
 		gui.button_close_note.clicked[bool].connect(lambda: emit('closeNote', {}))
 
-
 	def buildPanel(self):
 		self._log.debug('')
 		import qshot.entities.note.ui.note4_ui as ui # avoid circular
@@ -258,10 +254,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		gui.css_inheritance_driving_me_crazy.setStyleSheet(note_init.CSS['textWidgets'])
 		gui.f_content_edit.setStyleSheet(note_init.CSS['textWidgets'])
 		gui.add_reply_textedit.setStyleSheet(note_init.CSS['textWidgets'])
-
-		##if 'NoteDemoWindow' in str(self.parent().parent()):
-		##	_debugWidget(self, self.NoteApp)
-		##else:
 		gui.scrollArea.hide() # debug box
 
 		# ---------------------------------------------------------------------
@@ -301,11 +293,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 	def _addVersionButton(self):
 		self._nag('')
-##		if hasattr(self, '_versionButton'):
-##			# eh.... why are we deleting the old one instead of reusing it?
-##			#  but... we're NOT - this is only called by self.build()
-##			self._versionButton.hide()
-##			self._versionButton.deleteLater()
 		butt = attachment_widgets.LinkedVersionButton(self, self.NoteApp)
 		butt.linkButtonSignal.connect(lambda *x: self.note_signal.emit(*x))
 		butt.clicked.connect(self.NoteApp.play)
@@ -506,7 +493,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			gui.f_id.setText(str(reply['id']))
 			gui.f_content.setText(reply['content'])
 
-
 	def clearNoteEdit(self, force_refresh_gui=False, caller=''):
 		self._log.debug('Clear NoteEdit')
 		# Call loadNote-Form which will check for unsaved changes first. It will no
@@ -542,14 +528,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		state of various widgets, fill the combos, and a bunch more."""
 		self._log.info('')
 		self.set_create_note_mode('create_note', 'NoteEditArea.add_note')
-
-##		cntx = self.NoteApp.context
-##		# Select the appropiate step in step combo, if entity is of a type that has steps
-##		if cntx.entity_type in ('Version', 'Assetfile', 'Task'):
-##			step = cntx.entity['step'].lower() if cntx.entity['step'] else ''
-##		else:
-##			step = ''
-##		self.gui.combo_step.set_value(step)
 
 	def add_reply(self):
 		self._log.info('')
@@ -658,7 +636,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		else:
 			self.DADDY.set_focus_to_grid()
 
-
 	def _after_save_new_note(self, note):
 		"""
 		Add the note that was created to those displayed
@@ -718,7 +695,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			for row in rows:
 				if row.internalPointer().getCell('id').get('value')==note.id:
 					self.DADDY.noteGrid.DATA.highlightRows([row])
-
 
 	def saveReply(self, refresh_context=True, caller=''):
 		# When switching note or entity selection, this is called from checkForUnsavedChanges

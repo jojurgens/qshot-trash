@@ -10,7 +10,7 @@ else:
 
 
 
-__version__ = '3.7.1e3'
+__version__ = '3.7.2'
 
 if 'maya' in __file__:
 	# alpha deploy system
@@ -213,8 +213,8 @@ GUI_STYLE = 'dark'
 
 _STARTED = datetime.datetime.now()
 USERNAME = os.getenv('USER', os.getenv('USERNAME', '')).lower() # huh - no username some times when called from Deadline
-if USERNAME=='jo':
-	USERNAME = 'jo.jurgens'
+##USERNAME = 'randi.vedeld'
+
 HOSTNAME = socket.gethostname().lower()
 
 # The DEV property enables some experimental functionality, and avoids

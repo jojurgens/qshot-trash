@@ -38,8 +38,6 @@ def pretty_date(date, date_format='%B %d'):
 
 	return date_display, icon
 
-#TASK_R = dt_project.ProjectStatusColumn._defaults
-
 FAEN_ERROR = {1:0}
 def getCardHtml(self, data, doc=None):
 	data = qshot.core.compatibility.copy_data(data)
@@ -102,9 +100,6 @@ def getCardHtml(self, data, doc=None):
 			else:
 				data['asset'] = ''
 
-##			if data['entity_type']=='Version':
-##				data['shotname'] = data['shot']['code']
-
 			if  data['entity_type']=='Shot':
 				if data['title']:
 					data['shot_title'] = ('<tr><td>%s<br>'
@@ -120,9 +115,6 @@ def getCardHtml(self, data, doc=None):
 
 	if tasks_html:
 		html = html.replace('TASK_ROWS', '\n'.join(tasks_html))
-
-	#if data['entity_type'] == 'Note':
-	#	HTML = '<b>{subject}</b><br>{content}'
 	return html, data
 
 
@@ -224,30 +216,3 @@ def getCardHtml__project(self, data, doc):
 </table>
 '''.format(**data)
 	return html, data
-##	else:
-##		html = '''
-##	    <table border="0">
-##	        <tr>
-##	            <td align=center valign=center>%(url)s
-##	            <br>%(text)s
-##	        </tr>
-##	    </table>''' % {'url': '',
-##	                   'imageWidth': self.imageWidth-10,
-##	                   'imageHeight': self.imageHeight,
-##	                   'text': item.get('name')['value']}
-##
-##	doc.setHtml(html)
-##	doc.setTextWidth(self.imageWidth+400)#option.rect.width())
-##	ctx = QtGui.QAbstractTextDocumentLayout.PaintContext()
-##
-##	painter.save()
-##	painter.translate(option.rect.topLeft());
-##	painter.setClipRect(option.rect.translated(-option.rect.topLeft()))
-##	dl = doc.documentLayout()
-##	dl.draw(painter, ctx)
-##	painter.restore()
-
-
-##	def __sizeHint(self, option, index):
-##		self.gridXConfig['showColumnBorders'] = True
-##		return QtCore.QSize(self.totalWidth+300, self.totalHeight)

@@ -35,16 +35,6 @@ FROM `qa_activities` AS ac
 
 """.strip().strip()
 
-## studio.id             AS `studio_activity.id`,
-## studio.name           AS `studio_activity.name`,
-## studio.label          AS `studio_activity.label`,
-## studio.number         AS `studio_activity.number`,
-## studio.category_label AS `studio_activity.category_label`,
-## studio.qs_entity_type AS `studio_activity.qs_entity_type`,
-## studio.qs_asset_type  AS `studio_activity.qs_asset_type`,
-## studio.qs_step        AS `studio_activity.qs_step`,
-## LEFT JOIN `qa_activitiesstudio` AS studio ON  studio.id = ac.activitiesstudio_id
-
 def _fucking_unicode(text):
 	chars = list(text)
 	text2 = []

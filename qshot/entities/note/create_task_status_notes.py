@@ -1,7 +1,8 @@
 from __future__ import print_function
-from qshot import loggers
+import six
 
 import qshot
+from qshot import loggers
 import qshot.icons2 as qicons
 from qshot.qt import QtGui,QtCore,Qt
 from qshot.api._base import resolve
@@ -96,7 +97,8 @@ def create_taskstatus_note(widget, linked_entity, step, subject, content, notety
 		from qshot.qt import QtGui
 		QtGui.QMessageBox.critical(widget, 'Damnit', 'Saving note failed',
 		                           QtGui.QMessageBox.Ok)
-		raise type(err), err, sys.exc_info()[2]
+		six.reraise(*sys.exc_info())
+
 	if versions:
 		note.versions = versions
 	try:

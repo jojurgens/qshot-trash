@@ -156,7 +156,7 @@ class FunkyLineEdit(qtw.LineEdit):
 			                            and text != self.defaultText)
 
 	def _setupClearButton(self):
-		self.clearButton = ClearButton(self)
+		self.clearButton = _ClearButton(self)
 		self.clearButton.setIcon(qicons.actions.clear_small.QIcon)
 		self.clearButton.setIconSize(QtCore.QSize(10,10))
 		self.clearButton.setCursor(QtCore.Qt.ArrowCursor)
@@ -218,32 +218,48 @@ class FunkyLineEdit(qtw.LineEdit):
 		return True
 
 
-class ClearButton(QtGui.QToolButton):
+class _ClearButton(QtGui.QToolButton):
 	def __init__(self, parent):
-		super(ClearButton, self).__init__(parent)
+		super(_ClearButton, self).__init__(parent)
 		self.setMouseTracking(True)
+
 	def enterEvent(self, event):
-		super(ClearButton, self).enterEvent(event)
+		super(_ClearButton, self).enterEvent(event)
 		self.setCursor(Qt.PointingHandCursor)
+
 	def leaveEvent(self, event):
-		super(ClearButton, self).enterEvent(event)
+		super(_ClearButton, self).enterEvent(event)
 		self.setCursor(Qt.ArrowCursor)
 
 
-class FunkyFloatEdit(QtGui.QLineEdit):
+class FunkyFloatEdit(QtGui.QDoubleSpinBox):
 	"""
-	A QLineEdit for floats. Unlike QDoubleSpinBox, this can handle decimals with
-	comma, and has keyboard modifiers for setting increment size when using the
-	scrollwheeel. Values written in a hour:minute format are auto converted to
-	floats.
+	A QDoubleSpinBox that can handle decimals written with either full
+	stop or comma, and has keyboard modifiers for setting increment size when
+	using the scrollwheeel. Values can be edited with + - , abd can be
+	written in a hour:minute format are auto converted to floats.
 
 	FixMe: Editing with + -
 	FixMe: Close editor in delegates when pressing Tab
 	"""
-	_allowed = list('01234567890.,:')
-	def __init__(self, parent=None):#, showClearButton=False):
-		super(FunkyFloatEdit, self).__init__(parent)
-		self.setAlignment(Qt.AlignRight)
+	_allowed = list('01234567890.,:+-*')
+
+	def validate(self, text, pos):
+		"""
+		Determines whether input is valid. The pos parameter indicates the
+		position in the string. Reimplemented in the various subclasses.
+		"""
+		foo, text, pos = super(FunkyFloatEdit, self).validate(text, pos)
+
+		validText = ''.join([x for x in text if x in self._allowed])
+		if validText=='*':
+			return 2, '7.5', pos # stupid qclock hack
+		for separator in (',', '.'):
+			if validText.endswith(separator+'00') or validText.endswith(separator+'0'):
+				validText = validText.split(separator)[0]
+		# Not sure what the first return value from this method represenets,
+		# but this seems to work...
+		return 2 , validText, pos
 
 	def event(self, event):
 		if event.type() == QtCore.QEvent.KeyPress:
@@ -256,19 +272,14 @@ class FunkyFloatEdit(QtGui.QLineEdit):
 								   Qt.Key_Delete,
 								   )):
 				value = self.value()
-				if str(value) != self.text():
-					self.setText(str(value))
+				self.setValue(value)
+				#if str(value) != self.text():
+				#	self.selectAll()
 				return super(FunkyFloatEdit, self).event(event)
 			elif event.text() not in self._allowed:
 				event.ignore()
 				return False
 		return super(FunkyFloatEdit, self).event(event)
-
-##	def	_emit_textEditDone(self, force=False):
-##		floatStr = str(self.value())
-##		if floatStr!=self.text():
-##			self.setText(floatStr)
-##		super(FunkyFloatEdit, self)._emit_textEditDone(force)
 
 	def _time2float(self, value):
 		vals = value.split(':')
@@ -276,9 +287,6 @@ class FunkyFloatEdit(QtGui.QLineEdit):
 		t, minutes = divmod(float(vals[1]), 60)
 		minutes = minutes / 60.0
 		return hours + minutes
-
-	def setValue(self, value):
-		self.setText(str(value))
 
 	def value(self):
 		text = self.text().replace(',', '.')
@@ -302,25 +310,17 @@ class FunkyFloatEdit(QtGui.QLineEdit):
 			return float(validText)
 
 	def wheelEvent(self, event):
-		change = 0.5
-		if QtGui.QApplication.keyboardModifiers() == Qt.ShiftModifier:
-			change = 10
-		elif QtGui.QApplication.keyboardModifiers() == Qt.AltModifier:
+		change = 0.25
+		keyModifier = QtGui.QApplication.keyboardModifiers()
+		if keyModifier in (Qt.ShiftModifier, Qt.AltModifier):
 			change = 0.1
+		elif keyModifier == Qt.ControlModifier:
+			change = 1
 		if event.delta()>0:
 			value = self.value() + change
 		else:
 			value = self.value() - change
-		self.setText(str(value))
-
-	def setMinimum(*x):
-		pass
-	def setMaximum(*x):
-		pass
-	def setButtonSymbols(*x):
-		pass
-
-
+		self.setValue(value)
 
 if __name__=='__main__':
 	qapp = QtGui.QApplication([])

@@ -15,14 +15,14 @@ class Header(QtGui.QWidget):
 
 	def __init__(self, parent, user, date):
 		super(Header, self).__init__(parent)
-		if config.SHOW_OLD_QCLOCK_PAGE:
+		if qshot._SHOW_OLD_QCLOCK_PAGE:
 			self.setFixedHeight(88)
 			self.ui = self.header = header_ui.Ui_Form()
 		else:
 			self.setFixedHeight(62)
 			self.ui = self.header = header2_ui.Ui_Form()
 		app = qshot.get_app(self)
-		app.connect(self)
+		app._app_connect(self)
 
 		self.header.setupUi(self)
 		if config.SHOW_BETA_DESIGN:
@@ -37,7 +37,7 @@ class Header(QtGui.QWidget):
 		self.ui.userCombo.setup(user['login'])
 		self.ui.userCombo.userSelectedSignal.connect(self.userChanged)
 
-		if config.SHOW_OLD_QCLOCK_PAGE:
+		if qshot._SHOW_OLD_QCLOCK_PAGE:
 			qth.setValue(self.ui.dateEdit, date)
 			self.ui.dateEdit.dateChanged.connect(
 				lambda x: self.dateChanged.emit(x.toPyDate()))
@@ -50,7 +50,8 @@ class Header(QtGui.QWidget):
 		self.ui.logoButton.clicked.connect(lambda: thisWillRaiseAnExceptionHoHey)
 
 	def contextChanged(self, context):
-		qth.setValue(self.ui.dateEdit, context.date, blockSignals=True)
+		if hasattr(self.ui, 'dateEdit'): # old gui only
+			qth.setValue(self.ui.dateEdit, context.date, blockSignals=True)
 
 
 class SummaryWidget(QtGui.QWidget):
@@ -96,8 +97,42 @@ class SummaryWidget(QtGui.QWidget):
 class ContextLabel(QtGui.QLabel):
 	def __init__(self, parent, app):
 		super(ContextLabel, self).__init__(parent)
-		self.app = app.connect(self)
+		self.app = app._app_connect(self)
 		self.setStyleSheet('color:grey')
 
 	def contextChanged(self, context):
 		self.setText(u'  Context: ' + unicode(context))
+"""		
+class DateSelect(QtGui.QWidget):
+	def __init__(self, parent):
+		super(DateSelect, self)
+
+		self.horizontalLayout_4 = QtGui.QHBoxLayout()
+		self.horizontalLayout_4.setSpacing(0)
+		self.horizontalLayout_4.setObjectName(_fromUtf8("horizontalLayout_4"))
+
+		self.datePrevious = QtGui.QPushButton(self.widget)
+		self.datePrevious.setMaximumSize(QtCore.QSize(20, 25))
+		self.datePrevious.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.datePrevious.setStyleSheet(_fromUtf8("QToolTip {color: black; background-color: rgb(255,255,225)}"))
+		self.datePrevious.setFlat(True)
+		self.datePrevious.setObjectName(_fromUtf8("datePrevious"))
+		self.horizontalLayout_4.addWidget(self.datePrevious)
+
+		self.dateNext = QtGui.QPushButton(self.widget)
+		self.dateNext.setMaximumSize(QtCore.QSize(20, 25))
+		self.dateNext.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.dateNext.setStyleSheet(_fromUtf8("QToolTip {color: black; background-color: rgb(255,255,225)}"))
+		self.dateNext.setFlat(True)
+		self.dateNext.setObjectName(_fromUtf8("dateNext"))
+		self.horizontalLayout_4.addWidget(self.dateNext)
+		self.horizontalLayout_2.addLayout(self.horizontalLayout_4)
+
+		self.dateEdit = QtGui.QDateEdit(self.widget)
+		self.dateEdit.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.dateEdit.setStyleSheet(_fromUtf8("QToolTip {color: black; background-color: rgb(255,255,225)}"))
+		self.dateEdit.setCurrentSection(QtGui.QDateTimeEdit.DaySection)
+		self.dateEdit.setCalendarPopup(True)
+		self.dateEdit.setObjectName(_fromUtf8("dateEdit"))
+		self.horizontalLayout_2.addWidget(self.dateEdit)
+"""

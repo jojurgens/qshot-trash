@@ -106,9 +106,6 @@ def reconnect_fm():
 
 def execute_fm_query(querystr, commit=False, use_default_connection=True,
 					 use_test_db=False, quiet=False, query_name=''):
-	if not query_name:
-		import qshot
-		qshot.RAISE_HELL('fm query_name')
 	tm = time.time()
 	if use_test_db:
 		tm = time.time()
@@ -146,8 +143,8 @@ def execute_fm_query(querystr, commit=False, use_default_connection=True,
 			raise Exception('Query error: `%s` - %s' % (querystr, repr(err)))
 	result = cursor.fetchall()
 
+	tm = time.time()-tm
 	if not quiet:
-		tm = time.time()-tm
 		queryclean = ' '.join([x.strip() for x in querystr.split('\n')])
 		if querystr.lower().startswith('select'):
 			_log_sql_message(u'fm query: {query_name} - Found {count} row{s} in {tm:.2f} sec - "{queryclean}"'

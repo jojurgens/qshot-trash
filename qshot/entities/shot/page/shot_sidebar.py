@@ -54,6 +54,7 @@ class SideBar(sidebar.SideBar):
 		if dconf.show_render_page.getbool(self.config_page['project']['id']):
 			from  qshot.gui.pages import get_page_module
 			module = get_page_module('Render', '', 'shot_sidebar_qube')
+			import render_page.page.shot_sidebar_qube as module
 			bx18['qube']= {
 			    'boxClass': module.Box_Qube,
 			    'boxTitle': 'Qube'}

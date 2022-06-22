@@ -37,6 +37,8 @@ def get_qs_hours(user_id, dates, fm_rows):
 	# don't fetch so much redundant data that we're just throwing away here0
 	rows = []
 	for record in taskworks: # record = taskworks[0]
+		if record.task.retired:
+			continue
 		entry = record.extract()
 		pop_poop = ('ID', '_HASH', '_metadata', '_thumbnail', '_thumbnail2',
 		            'DATA', 'thumbnail')
@@ -67,8 +69,16 @@ def get_qs_hours(user_id, dates, fm_rows):
 
 		entry['qshot_project']  = _hash(record.project)
 		entry['fm_project']     = Cache.get('fm_project', record.project.fm)
-		entry['fm_employee']    = (Cache.get('fm_employee', task.users[0].fm)
-		                          if task.users else None)
+		if not task.users:
+			entry['fm_employee'] = None
+		elif not task.users[0].fm:
+			msg = 'fm not set on user %s' % task.users[0].shortname
+			print('FM USER FAIL: '+msg)
+			qshot.report_message(msg)
+			entry['fm_employee'] = None
+		else:
+			entry['fm_employee'] = Cache.get('fm_employee', task.users[0].fm)
+
 		entry['activity_label'] = task['code']
 
 		## Figure out which Qore activity this task belongs to

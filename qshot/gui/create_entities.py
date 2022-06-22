@@ -212,7 +212,7 @@ class CreateEntity(qtwindow.MainWindow):
 			typ = self.entity_type + 's' if len(entities) > 1 else self.entity_type
 			typ = self.entity_type + 's'
 			text = u'Created {0}: {1}'.format(
-				typ, ', '.join([x.code for x in entities]))
+				typ, ', '.join([x['code'] for x in entities]))
 
 		if self._closeWhenDone:
 			self.close()
@@ -526,15 +526,16 @@ class CreateSequence(CreateEntity):
 			return
 
 		entities = []
-		values.pop('project',None)
+		values.pop('project', None)
 		for c in codes:
 			entities.append(
 			    api.sequence.create_sequence(project = self.project,
 			                                 code = c,
 			                                 assert_unique = False,
-			                                 commit = False, **values))
+			                                 return_type = 'entity',
+			                                 commit = True,
+			                                 **values))
 
-		m.commit()
 		self._afterSave(entities)
 
 

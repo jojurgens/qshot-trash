@@ -1,3 +1,6 @@
+# This file ought to be called note_save.py - or contents should be merged
+# back into note_application.py. But don't want to loose Git Blame
+
 from __future__ import print_function
 
 import datetime as dt
@@ -67,7 +70,6 @@ def APP_save(self,
 				qshot.RAISE_HELL('NOTE.replies')
 		SAVED_ENTITY = NOTE
 
-
 	elif action=='create note':
 		assert id is None
 		CREATE_ARGS = kwargs.copy()
@@ -111,6 +113,7 @@ def APP_save(self,
 		# Oh man, if you had any idea how long it took to get this to work...
 		# We're simply resetting the context for now, in order to add the reply
 		# to the gui. Also have to manually add the reply to the note data. Fix later
+		# 2022 comment: The above was written in May 2018.
 		reply_data = reply.extract()
 		self.context._append_reply_to_note(None, reply_data)
 		self.set_context(self.context.entity, self.context.current_note)
@@ -121,7 +124,6 @@ def APP_save(self,
 			else:
 				notedata = SAVED_ENTITY.extract()
 				self.set_context(self.context.entity, notedata)
-
 		else:
 			qshot.RAISE_HELL('why not')
 
@@ -136,73 +138,3 @@ def _strip_step_from_subject(self, subject, steps):
 		return subject
 	except:
 		return subject
-
-def set_step(self, note, step):
-	self._log.debug('Set step: %s' % step)
-	import qshot.api.note as note_api
-	note_api.set_step(note, step)
-	self.signal_request_reload.emit(note['id'])
-
-
-import qshot.qt.qthelpers as qth
-
-def form_isCreating(self, breakpoint=False):
-	subject = self.DADDY.newNoteBox.f_subject.text()
-	content = self.DADDY.newNoteBox.f_content.toPlainText()
-
-	if subject != '' or content != '':
-		self.gui.xx_label_dirty.setText('dirty')
-		return True
-	else:
-		self.gui.xx_label_dirty.setText('')
-		return False
-
-
-def form_isEditing(self, breakpoint=False):
-	gui, note = self.gui, self.NoteApp.context.current_note
-
-	if not note:
-		if gui._row4_noteContent.isVisible():
-			raise Exception('fuck you')
-		gui._row3_saveCancel_newNote.setStyleSheet(CSS['_row3_saveCancel_newNote1'])
-		return False
-
-	if qth.getComboValue(gui.combo_state) in ('no_entity','no_note','no_visible'):
-		if gui._row4_noteContent.isVisible():
-			raise Exception('fuck you')
-		gui._row3_saveCancel_newNote.setStyleSheet(CSS['_row3_saveCancel_newNote1'])
-		return False
-
-	subject_gui  = gui.f_subject_edit.text()
-	content_gui  = gui.f_content_edit.toPlainText()
-	subject_note = note['subject']
-	content_note = note['content']
-	if breakpoint: # debug hack
-		breakpoint
-
-	if note and (not _equal(subject_gui, subject_note)  \
-		         or not _equal(content_gui, content_note)):
-		gui.xx_label_dirty.setText('dirty')
-		# When is this set?
-		gui._row3_saveCancel_newNote.setStyleSheet(CSS['_row3_saveCancel_newNote2'])
-		return True
-	else:
-		gui.xx_label_dirty.setText('')
-		gui._row3_saveCancel_newNote.setStyleSheet(CSS['_row3_saveCancel_newNote1'])
-		return False
-
-def _equal(a,b):
-	a = a or ''
-	b = b or ''
-	return a==b
-
-
-RV_THUMBNAIL = {'thumbnail_sizes': [(320, 320)],
-                'thumbnail_origin': 'C:/qvisten_pipeline/qshot-dev/icons/logos/rv-127x111.png',
-                'thumbnail_source_date': '2017-10-19 03:25:25',
-                'thumbnail_source': qshot.STORAGE + '/attachments/qvisten_archive/Assetfile/17576/rv_127x111.png',
-                'thumbnail_source_filesize': 26.68, 'thumbnail_fit': 'square',
-                'thumbnail_path': qshot.STORAGE + '/thumbnails/qvisten_archive/Assetfile/17576/rv_127x111_320.png',
-                'thumbnail_date': '2017-10-19 04:08:47',
-
-                'thumbnail_source_dimensions': (127, 111)}

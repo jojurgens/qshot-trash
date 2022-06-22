@@ -813,12 +813,14 @@ class _ViewBase(_DragDropMixin):
 			self.setStyleSheet('{focused}{header}'.format(**self._styleSheets))
 		# 0: Not focused, 1: focused, 2: set after first mousePress
 		self._focused = 1
+		self.focused.emit()
 
 	def _focusOutEvent(self, event):
 		if qshotConfig.SHOW_GRID_FOCUS:
 			self.setStyleSheet('{focused}{noFocus}'.format(**self._styleSheets))
 		# 0: Not focused, 1: focused, 2: set after first mousePress
 		self._focused = 0
+		self.focusLost.emit()
 
 	def __selectionChanges(self):pass
 
@@ -1431,6 +1433,8 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 
 	receivedDropShit = QtCore.pyqtSignal(object, object, dict)
 	mousePressed = QtCore.pyqtSignal(object)
+	focused = QtCore.Signal()
+	focusLost = QtCore.Signal()
 
 	def __init__(self,
 		         parent = None,
@@ -1978,6 +1982,8 @@ class ListView(QtGui.QListView, _ViewBase):
 	receivedDropShit = QtCore.pyqtSignal(object, object, dict)
 	signal_requestResize = QtCore.pyqtSignal(int)
 	mousePressed = QtCore.pyqtSignal(object)
+	focused = QtCore.Signal()
+	focusLost = QtCore.Signal()
 
 	_log = loggers.getLogger('qshot.qgrid.ListView')
 	_log.setLevel(_qgrid_config.LOGLEVELS['qshot.qgrid.view'])

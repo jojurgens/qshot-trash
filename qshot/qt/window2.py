@@ -342,8 +342,8 @@ class FunkyCore(qtw.Base):
 				self.things['popupThing'].deleteLater()
 
 	def showPopup(self, message, timeout=4000, parent=None,
-	                   underMouse=False, aboveMouse=False, point=None, dev=False,
-	                   closable=False, undoable=False, undo_callback=None):
+				  underMouse=False, aboveMouse=False, point=None, dev=False,
+				  closable=False, undoable=False, undo_callback=None):
 		# Moved from Qshot MainWindow
 		##self._log.debug('')
 		import qshot.qt.gpl.message as pop
