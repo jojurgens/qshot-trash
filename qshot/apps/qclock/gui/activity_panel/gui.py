@@ -4,6 +4,7 @@ import pprint
 import qshot
 from qshot.qt import QtGui, QtCore, Qt, BlockAppSignals
 import qshot.qt.qtwidgets2 as qtw
+from qshot.qt.widgets.separator import Separator
 from qshot.qt.style.config.color import BUTTON_CSS
 
 try:
@@ -42,8 +43,8 @@ class ActivityDialog(QtGui.QDialog):
 		self.buildLayout()
 
 	def buildWidgets(self):
-		self.warningLabel = qtw.Label(self, 'Please check Qore to ensure activities are added correctly',
-									  styleSheet='color:yellow')
+##		self.warningLabel = qtw.Label(self, 'Please check Qore to ensure activities are added correctly',
+##									  styleSheet='color:yellow')
 		self.projectList = listwidgets.ProjectList(self, 'projects', 'name')
 		self.projectList.setMaximumWidth(225)
 		self.projectList.build()
@@ -86,8 +87,15 @@ class ActivityDialog(QtGui.QDialog):
 		self.userTasksCombo = UserTasksCombo(self)
 
 	def buildLayout(self):
-		with qtw.VBoxLayout(self,
-							children=[self.warningLabel]) as self.mainLayout:
+		with qtw.VBoxLayout(self) as self.mainLayout:
+			spacer = QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
+									   QtGui.QSizePolicy.Minimum)
+			qtw.HBoxLayout(children=[spacer,
+									 self.recentTasksLabel,
+									 self.recentTasksCombo,
+									 self.userTasksLabel,
+									 self.userTasksCombo])
+			self.mainLayout.addWidget(Separator(self))
 
 			with qtw.HBoxLayout(children=[self.projectList,
 										  self.activityList,
@@ -95,14 +103,7 @@ class ActivityDialog(QtGui.QDialog):
 				if SHOW_DEBUGPANEL:
 					qtw.VBoxLayout(children=[self.debugBaby,
 											 self.commandPanel])
-			spacer = QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
-									   QtGui.QSizePolicy.Minimum)
-			qtw.HBoxLayout(children=[self.recentTasksLabel,
-									 self.recentTasksCombo,
-									 self.userTasksLabel,
-									 self.userTasksCombo,
-									 spacer,
-									 self.closeButton,
+			qtw.HBoxLayout(children=[self.closeButton,
 									 self.megaButton])
 
 	def accept(self):
