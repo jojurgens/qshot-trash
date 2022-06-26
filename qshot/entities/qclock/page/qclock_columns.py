@@ -98,11 +98,16 @@ class DayColumn(qgrid.columns.Column):
 	def dataSetter(self, x, xx, colConfigX, rowDataX):
 		day = rowDataX['days'].get(colConfigX.code)
 		if not day:
-			return {'value': 0, 'display': ''}
+			return {'value': 0, 'display': 'nd' if qshot.DEBUGMODE else ''}
+
 		if day.get('placeholder'):
+			#if qshot.DEBUGMODE:
+			#	display = 'p'
+			#else:
+			display = '-' if rowDataX['source']=='qore' else ''
 			return {
 			    'value': 0,
-			    'display': '-' if rowDataX['source']=='qore' else ''
+			    'display': display
 			}
 		return {
 		    'value': day['hours'],

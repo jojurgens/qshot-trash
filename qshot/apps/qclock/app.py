@@ -458,6 +458,12 @@ class QClock(object):
 			# kaka = {x['id']: x for x in self.context.qclock_entries}
 			for i, row in enumerate(self.context.qclock_entries):
 				if row['id'] in changed_row_ids:
+					context_entry = self.context.qclock_entries[i]['days'][daystr]
+					if context_entry.get('placeholder'):
+						# Hack - this is the first time current entry is edited boom boom
+						self._log.info('New entry - force context reload')
+						self.refresh_context(qclock_entries=True)
+						return
 					self.context.qclock_entries[i]['days'][daystr][what] = value
 			self.push_context()
 
