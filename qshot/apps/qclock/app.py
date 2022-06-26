@@ -138,6 +138,7 @@ class QClock(object):
 			self.week = self.date.isocalendar()[1]
 
 		self.user = user or self.user
+		self.syncer = CallbackHell(self, self.api, self.window)
 
 		data = {
 		    'date': self.date,
@@ -375,8 +376,73 @@ class QClock(object):
 
 	#def _execute_with_catch(self, func, args):
 	#	try:#		func(args)
+	def add_weekview_activity(self, fm_project, activity, task):
+		"""Create row for given activity in qa_hours table on current user/month
 
-	def _weekview_edited(self, what, args):
+		TODO:
+
+		* Assert that current user is allowed to add given activity.
+		  I don't think this supported in Qore, so we'll need to roll our own.
+		"""
+		if activity and activity['ended_task']:
+			self.window.showError("Activity '%s' has ended."
+								  "\nPlease talk to the production department"
+								  " if you believe this is wrong."
+								  % activity['label'].capitalize())
+			return
+
+		# Just create a task on current day - or first day of selected week
+		if self.context.week==dt.date.today().isocalendar()[1]:
+			# Context is current week, so just create a TaskWork entry for today
+			date = dt.date.today()
+		else:
+			# Get the first day of active week
+			date = dt.datetime.strptime('%i-%i-1' % (dt.date.today().year,
+													 self.context.week),
+										"%Y-%W-%w")
+		if task:
+			qshot.api.taskwork.find_or_create(user = self.context.user,
+											  task = task,
+											  date = date)
+		else:
+			#raise NotImplementedError('add_weekview_activity')
+			from .api import qore_activities
+			qore_activities.add_activity(project = fm_project,
+										 activity = activity,
+										 user_id = self.context.user['fm'],
+										 year = date.year,
+										 month = date.month)
+		self.refresh_context(qclock_entries=True)
+
+	def report_message(self, msg, extra_data=None, payload_data=None,
+					   level='info', prefix=''):
+		payload_data = payload_data or {}
+		payload_data.update({
+			'version': self._version_str,
+			'qclock-user': self.user.get('shortname'),
+			'date': self.date.strftime('%Y-%m-%d'),
+		})
+		if prefix:
+			msg = prefix + msg
+
+		args = {
+			'message': msg, 'level': level,
+			'extra_data': extra_data,
+			'payload_data': payload_data
+		}
+		self.reporter.report_message(**args)
+
+class CallbackHell(object):
+	"""
+	Bucket full of evil hacks. This will be competely refactored or
+	removed once we're done with Qore"""
+	_log = loggers.getLogger(__name__ + '.CallbackHell')
+
+	def __init__(self, app, api, window):
+		self.app, self.api, self.window = app, api, window
+
+	def _weekview_edited(self, args):
+		self.context = self.app.context # hack
 		args = args[0] # huh
 		#if what_did==const.COMMENT_CHANGED:
 		if what==const.COMMENT_CHANGED:
@@ -446,6 +512,7 @@ class QClock(object):
 		#$self._after_tasks_synced(**args)
 
 	def _refresh_grid_after_save(self, what, daystr, value, rows):
+		self.context = self.app.context # hack
 		if config.RELOAD_AFTER_SAVE:
 			datatype_changed = rows[0]['source']
 			self.refresh_context(activities = datatype_changed=='qore',
@@ -503,6 +570,7 @@ class QClock(object):
 		This needs some improving
 		"""
 		self._log.info('Syncing tasks')
+		self.context = self.app.context # hack
 		tm = time.time()
 		try:
 			syncer = self.api.sync_tasks(user_id = user_id or self.context.user['id'],
@@ -605,61 +673,12 @@ class QClock(object):
 
 		#return syncer
 
-	def add_weekview_activity(self, fm_project, activity, task):
-		"""Create row for given activity in qa_hours table on current user/month
+	def push_context(self, *args, **kwargs):
+		self.app.push_context(*args, **kwargs)
 
-		TODO:
+	def report_message(self, *args, **kwargs):
+		self.app.report_message(*args, **kwargs)
 
-		* Assert that current user is allowed to add given activity.
-		  I don't think this supported in Qore, so we'll need to roll our own.
-		"""
-		if activity and activity['ended_task']:
-			self.window.showError("Activity '%s' has ended."
-								  "\nPlease talk to the production department"
-								  " if you believe this is wrong."
-								  % activity['label'].capitalize())
-			return
-
-		# Just create a task on current day - or first day of selected week
-		if self.context.week==dt.date.today().isocalendar()[1]:
-			# Context is current week, so just create a TaskWork entry for today
-			date = dt.date.today()
-		else:
-			# Get the first day of active week
-			date = dt.datetime.strptime('%i-%i-1' % (dt.date.today().year,
-													 self.context.week),
-										"%Y-%W-%w")
-		if task:
-			qshot.api.taskwork.find_or_create(user = self.context.user,
-											  task = task,
-											  date = date)
-		else:
-			#raise NotImplementedError('add_weekview_activity')
-			from .api import qore_activities
-			qore_activities.add_activity(project = fm_project,
-										 activity = activity,
-										 user_id = self.context.user['fm'],
-										 year = date.year,
-										 month = date.month)
-		self.refresh_context(qclock_entries=True)
-
-	def report_message(self, msg, extra_data=None, payload_data=None,
-					   level='info', prefix=''):
-		payload_data = payload_data or {}
-		payload_data.update({
-			'version': self._version_str,
-			'qclock-user': self.user.get('shortname'),
-			'date': self.date.strftime('%Y-%m-%d'),
-		})
-		if prefix:
-			msg = prefix + msg
-
-		args = {
-			'message': msg, 'level': level,
-			'extra_data': extra_data,
-			'payload_data': payload_data
-		}
-		self.reporter.report_message(**args)
 
 
 class Context(object):
