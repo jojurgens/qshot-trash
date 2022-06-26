@@ -388,6 +388,22 @@ class QClock(object):
 		else:
 			self.window.showPopup('Saved stuff', timeout=1000,
 								  parent=self.window.header)
+	def _refresh_grid_after_save(self, what, daystr, value, rows):
+		if config.RELOAD_AFTER_SAVE:
+			datatype_changed = rows[0]['source']
+			self.refresh_context(activities = datatype_changed=='qore',
+								 tasks = datatype_changed=='qshot')
+		else:
+			# We used to do a full refresh (see above) but it's much too slow,
+			# so we need to inject changed values directly into the context data
+			#self.update_context(what, user, day, value, rows)
+			changed_row_ids = [x['id'] for x in rows]
+			# kaka = {x['id']: x for x in self.context.qclock_entries}
+			for i, row in enumerate(self.context.qclock_entries):
+				if row['id'] in changed_row_ids:
+					self.context.qclock_entries[i]['days'][daystr][what] = value
+			self.push_context()
+
 
 	def sync_tasks(self, user_id=None, date=None,
 	               current_activity=None,
