@@ -80,10 +80,10 @@ class Api(object):
 											  hide_empty=hide_empty)
 		return data
 
-	def save_weekview_entries(self, what, user, day, value, rows,
-							  callback=None, sync_tasks=True):
-		sqh.replace_sessions()
+	def save_weekview_entries(self, what, user, day, value, rows, callback=None):
+		#					  callback=None, sync_tasks=True):
 		# only supporting single rows for now
+		result = {'message': '', 'work': None}
 		row = rows[0]
 		if row['source']=='qore':
 			day_entry = row['days'][day]
@@ -104,9 +104,13 @@ class Api(object):
 			print(' '.join(statement)+' # 83ae3f919')
 			self._log.info(' '.join(statement))
 			filemaker.execute_fm_query(' '.join(statement), commit=True)
-			if callback:
-				callback(' '.join(statement))
+			#if callback:
+			#	if qshot.DEBUGMODE:
+			result['message'] = (' '.join(statement)) if qshot.DEBUGMODE else 'Saved to Qore'
+			#W	else:
+			#W		callback('Saved to Qore')
 		else:
+			sqh.replace_sessions()
 			work = qshot.api.taskwork.find_or_create(user = user,
 													 task = row['task'],
 													 date = row['days'][day]['date'],
@@ -115,15 +119,19 @@ class Api(object):
 													 commit = False)
 			if what=='hours':
 				self._log.info('Set hours=%s on %s' % (value, work))
-				callback('Set hours=%s on %s' % (value, work))
+				# Callback is usually app._weekview_edited_callback
+				result['message'] = ('Set hours=%s on %s' % (value, work))
 				work.hours = value
 			else:
 				self._log.info('Set comment on %s' % work)
-				callback('Set hours=%s on %s' % (value, work))
+				result['message'] = ('Set comment=%s on %s' % (value, work))
 				work.comment = value
 			work.commit()
+			result['work'] = work
+		return result
 
-			if sync_tasks:
-				self.sync_tasks(context = None,
-								user_id = row['user_id'],
-								date = row['days'][day]['date'])
+
+	##if sync_tasks:
+	##	self.sync_tasks(context = None,
+	##					user_id = row['user_id'],
+	##					date = row['days'][day]['date'])
