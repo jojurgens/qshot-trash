@@ -188,7 +188,7 @@ class CommentPopup(xpopup.XPopupWidget):
 			LOG.debug(u"new comment: '%s'" % text)
 			LOG.debug(u"old comment: '%s'" % existingComment)
 			app = qshot.get_app(self)
-			app.message_from_child(config.constants.COMMENT_CHANGED,
+			app.message_from_child(config.constants.POPUP_COMMENT_CHANGED,
 								   {'context': self.context,
 									'text': text})
 	def isUnderCursor(self):

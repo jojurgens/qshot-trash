@@ -25,10 +25,13 @@ if __name__ == '__main__':
 	show_splashscreen()
 
 import qshot
+qshot._QGRID = 3
+
 from qshot import loggers
 qslog = loggers.getLogger('qshot')
 qslog.setLevel(loggers.DEBUG)
 loggers.addSocketHandler(qslog)
+
 
 DEV = 'dev' in __file__.lower()
 qshot._QGRID = 3 if DEV else 2

@@ -9,41 +9,42 @@ from qshot import helpers as h, constants as c
 from . import qshot_hours as qs_read
 from . import qore_hours as fm_read
 
-##class FmActivityRow(qshot.sdict):
-##	def __init__(self, data):
-##		data = {k: v for k, v in data.items()
-##				if k not in ('day', 'date', 'qore_crap', 'day_name',
-##							 'created', 'qore_id', 'comment')}
-##		super(FmActivityRow, self).__init__(data)
-##
-##	def __repr__(self):
-##		return "<FmActivityRow '%s'>" % self.code
-##
-##class QsActivityRow(FmActivityRow):
-##	def __repr__(self):
-##		return "<QsActivityRow '%s'>" % self.name
-##
-##class FmDayEntry(qshot.sdict):
-##	def __init__(self, data):
-##		data2 = {k: data[k] for k in ('activity', 'date', 'code',
-##									  'hours', 'comment')}
-##		data2['daystr'] = data2['date'].strftime('%a').lower()
-##		super(FmDayEntry, self).__init__(data2)
-##
-##	def __repr__(self):
-##		return "<FmDayEntry '{code}' {daystr} {date}'>".format(**self)
-##
-##class QsDayEntry(qshot.sdict):
-##	def __init__(self, data):
-##		data = {k: data[k] for k in ('activity', 'activity_label', 'date',
-##									 'code', 'hours', 'comment', )}
-##		data['daystr'] = data['date'].strftime('%a').lower()
-##		super(QsDayEntry, self).__init__(data)
-##
-##	def __repr__(self):
-##		return ("<QsDayEntry '{activity_label} {username} {daystr} {hours}'>".format(**self))
+class FmActivityRow(qshot.sdict):
+	def __init__(self, data):
+		data = {k: v for k, v in data.items()
+				if k not in ('day', 'date', 'qore_crap', 'day_name',
+							 'created', 'qore_id', 'comment')}
+		super(FmActivityRow, self).__init__(data)
 
-FmActivityRow = QsActivityRow = FmDayEntry = QsDayEntry = dict
+	def __repr__(self):
+		return "<FmActivityRow '%s'>" % self.code
+
+class QsActivityRow(FmActivityRow):
+	def __repr__(self):
+		return "<QsActivityRow '%s'>" % self.name
+
+class FmDayEntry(qshot.sdict):
+	def __init__(self, data):
+		data2 = {k: data[k] for k in ('activity', 'date', 'code',
+									  'hours', 'comment')}
+		data2['daystr'] = data2['date'].strftime('%a').lower()
+		super(FmDayEntry, self).__init__(data2)
+
+	def __repr__(self):
+		return "<FmDayEntry '{code}' {daystr} {date}'>".format(**self)
+
+class QsDayEntry(qshot.sdict):
+	def __init__(self, data):
+		data = {k: data[k] for k in ('activity', 'activity_label', 'date',
+									 'code', 'hours', 'comment', )}
+		data['daystr'] = data['date'].strftime('%a').lower()
+		super(QsDayEntry, self).__init__(data)
+
+	def __repr__(self):
+		try:
+			return ("<QsDayEntry '{activity_label} {username} {daystr} {hours}'>".format(**self))
+		except:
+			return ("<QsDayEntry '{activity_label} {daystr} {hours}'>".format(**self))
 
 def merge_qshot_qore_hours(user, dates=None):
 	"""
@@ -168,40 +169,7 @@ def get_weekview_hours(user, week, hide_empty=False):
 		for day in row['days'].values():
 			day['user'] = qshot._entity_hash(user)
 			day['activity'] = row['activity']
-			
-	## cheap hack: add an extra summary row
-	#import datetime
-	#DAY =  {'activity': None,
-    #    'activity_label': u'activity_label',
-    #    'activity_name': u'activity_name',
-    #    'code': u'code',
-    #    'date': datetime.date(2022, 6, 24),
-    #    'day_name': 'fri',
-    #    'hours': 123.0,
-    #    'week': 25,
-	#	'icon': None}
-	#merged_rows[-1] = {'activity': None,
-	#				   'activity_label': u'activity_label',
-	#				   'activity_name': u'activity_name',
-	#				   'code': u'code',
-	#				   'comment': None,
-	#				   'days': {'fri': DAY,
-	#				   
-	#				   
-	#							'mon': DAY,     
-	#							'tue': DAY,
-	#							'wed': DAY,     
-	#							'thu': DAY,
-	#							'sat': DAY,
-	#							'sat': DAY,
-	#							'sat': DAY,
-	#							'sun': DAY
-	#							},
-	#				   'entity_type': 'QClock',
-	#				   'fetched': None,
-	#				   'fm': None,
-	#				   'source': 'summary',}
-    #
+
 	if hide_empty:
 		merged_rows2 = []
 		for row in merged_rows.values():

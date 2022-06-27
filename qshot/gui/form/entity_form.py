@@ -131,11 +131,10 @@ class Form(object):
 		if hasattr(self.widget.gui, 'w_tagstr'):
 			# fix this to support multiple tag columns
 			# Should populate only on first focus
-			#self.formValues['tagstr'] = GigaCache.get_columnvalues(self.entity_type, 'tagstr')
-			#completer = QtGui.QCompleter(self.formValues['tagstr'], self.widget.gui.w_tagstr)
-			#self.widget.gui.w_tagstr.setCompleter(None, self.formValues['tagstr'])
-			#self._setupCompleters()
-
+			##self.formValues['tagstr'] = GigaCache.get_columnvalues(self.entity_type, 'tagstr')
+			##completer = QtGui.QCompleter(self.formValues['tagstr'], self.widget.gui.w_tagstr)
+			##self.widget.gui.w_tagstr.setCompleter(None, self.formValues['tagstr'])
+			##self._setupCompleters()
 			# Arguments that are passed to the QCompleter and used by the loader
 			# need to deal w project id and other column names here
 			loaderArgs = {
@@ -188,7 +187,6 @@ class FormWidget(QtGui.QFrame):
                             for name, widget in self.gui.__dict__.items() \
                             if name.startswith('w_')}
 		return self._widgets
-
 
 	# --------------------------------------------------------------------------
 	# LOAD FORM

@@ -16,7 +16,7 @@ _LOG = loggers.getLogger('qshot.api.sql.helpers')
 SESSION_COUNT = 0
 
 
-def _sq_exe(query_str,
+def execute_query(query_str,
             as_dict=True,
             scoped_session=False,
             print_query=False,  print_timing=False,
@@ -118,6 +118,7 @@ def _sq_exe(query_str,
 		session.bind.dispose()
 
 	return result
+_sq_exe = execute_query
 
 def execute(*args, **kwargs):
 	# The public function is `execute`, but internally we use `_sq_exe`.

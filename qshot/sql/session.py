@@ -92,13 +92,13 @@ def init(database  = _dbconfig.database,
 		events._install_event(session, 'after_commit', events.after_commit)
 		events._install_event(session, 'before_flush', None)
 
-	try:
+	if 1:
 		if qshot.sql._SESSION_TIMES_CONNECTED < 3:# or qshot._KARDEMOMME_FIXES:
 			tm = time.time()
-		if os.getenv('QSHOT_SQLITE'):
-			session._CONNECTION_ID = 1234567890
-		else:
-			session._CONNECTION_ID = session.execute('SELECT CONNECTION_ID()').fetchall()[0][0]
+		#if os.getenv('QSHOT_SQLITE'):
+		#	session._CONNECTION_ID = 1234567890
+		#else:
+		#	session._CONNECTION_ID = session.execute('SELECT CONNECTION_ID()').fetchall()[0][0]
 		session._OPENED = dt.datetime.now()
 
 		if qshot.sql._SESSION_TIMES_CONNECTED < 3:# or qshot._LOCATION=='kristiansand':
@@ -109,10 +109,11 @@ def init(database  = _dbconfig.database,
 			       .format(time.time()-tm, qshot.sql._SESSION_TIMES_CONNECTED))
 			_LOG.nag(msg)
 
-	except Exception as err:
+	"""except Exception as err:
 		qshot.RAISE_HELL(repr(err))
 		session._CONNECTION_ID = repr(err)
 		session._OPENED = dt.datetime.now()
+	"""
 	qshot.sql._SESSION_TIMES_CONNECTED += 1
 	return session
 

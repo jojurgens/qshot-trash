@@ -46,7 +46,6 @@ def get_qs_hours(user_id, dates, fm_rows):
 		entry.update({
 		    'source': 'qshot',
 		    'fetched': fetched,
-		    #'entity_type': 'qclock',
 		    'day_name': entry['date'].strftime('%a'),
 		    'qore_crap': None,
 		    'week': entry['date'].isocalendar()[1]

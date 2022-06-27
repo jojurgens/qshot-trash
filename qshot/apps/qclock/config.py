@@ -11,7 +11,7 @@ class constants:
     RETIRED_WORK          = 'retired_work'
     EDIT_WEEKVIEW         = 'edit_weekview'
     ADD_WEEKVIEW_ACTIVITY = 'add_weekview_activity'
-    COMMENT_CHANGED       = 'comment_changed'
+    POPUP_COMMENT_CHANGED = 'popup_comment_changed'
     SHOW_ADD_ACTIVITIES_DIALOG = 'show_add_activities_dialog'
     FORM_SAVED            = 'form_saved'
 

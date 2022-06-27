@@ -55,6 +55,7 @@ else:
 	from . import api
 from .config import constants as const
 
+qshot._QGRID = 3
 qshot._RUNNING_QCLOCK2 = True
 
 from qshot import loggers
@@ -76,7 +77,7 @@ class QClock(object):
 											  self._minor_version)
 
 		# Setup logging to RollBar
-		# FixMe> Make chi8ld apps inherit from main app (QClock > ActivityApp)
+		# FixMe> Make child apps inherit from main app (QClock > ActivityApp)
 		from qshot.lib.qdebug import Reporter
 		self.reporter = Reporter(project = self._name.lower(),
 								 environment = '%s-b%s' % (self._version,
@@ -203,6 +204,7 @@ class QClock(object):
 		LOG.debug('refresh_context actv: {activities}, tasks: {tasks}, qclock: {qclock_entries},'
 				  ' usrtasks: {user_tasks}, recent:{recent_tasks}'
 				  .format(**locals()))
+		tm = time.time()
 		if activities or tasks:
 			qclock_entries = True
 		data = {
@@ -210,6 +212,8 @@ class QClock(object):
 			'activities'     : None if activities     else self.context.activities,
 			'tasks'          : None if tasks          else self.context.tasks
 		}
+		self.set_context(**data)
+		print('Refreshed context in {:.1f} seconds'.format(time.time()-tm))
 
 	def push_context(self):
 		"""
@@ -272,13 +276,17 @@ class QClock(object):
 			kwargs = args[0]
 
 
-		if what_did in (const.COMMENT_CHANGED,
+		if what_did in (const.POPUP_COMMENT_CHANGED,
 						const.EDIT_WEEKVIEW,
 						const.FORM_SAVED):
+			self.syncer._weekview_edited(what = args[0].get('what', 'hours'),
+										 daystr = args[0]['column'],
+										 value = args[0]['value'],
+										 rows = args[0]['rows'])
 
 		elif what_did==const.WEEK_CHANGED:
 			if kwargs['week'] != self.week:
-				self.set_context(week=kwargs['week'], force=True, secret=123)
+				self.set_context(week=kwargs['week'], force=True)
 
 		elif what_did==const.HIDE_EMPTY_CHANGED:
 			self.hide_empty = kwargs['hide_empty']
@@ -375,7 +383,7 @@ class CallbackHell(object):
 	def __init__(self, app, api, window):
 		self.app, self.api, self.window = app, api, window
 
-	def _weekview_edited(self, args):
+	def _weekview_edited(self, what, value, daystr, rows):
 		self.context = self.app.context # hack
 		user = self.context.user
 		row = rows[0]
@@ -391,10 +399,16 @@ class CallbackHell(object):
 
 		# The activity/day we're actually syncing
 		current_activity = row['days'][daystr]
+
 		if not current_activity['activity']:
-			self.sync_tasks(force_error='Unknown activity')
-			self.refresh_context(qclock_entries=True)
-			return
+			try:
+				self.sync_tasks(force_error='Unknown activity')
+			except:
+				# The above should always fail, but we need to refresh before
+				# we can raise the error, in order to avoid an infinite save/fail
+				# loop when call to save comes from form
+				self.app.refresh_context(qclock_entries=True)
+				six.reraise(*sys.exc_info())
 
 		args = dict(what = what,
 					user = user or self.context.user,
@@ -474,7 +488,7 @@ class CallbackHell(object):
 		errors, silent_errors = [], []
 		for i, syncrow in enumerate(syncer.syncers):
 			if current_activity:
-				# If user was editing a particular activity/day, only show errror
+				# If user was editing a particular activity/day, only show error
 				# if it applies to that specific activity
 				if (current_activity['activity']
 					and (syncrow['fm']['activity'] or {}).get('id') == current_activity['activity']['id']):
