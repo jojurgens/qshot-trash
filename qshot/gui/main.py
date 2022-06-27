@@ -1013,6 +1013,6 @@ if __name__=='__main__':
 	# -database mysql://qshot_user:brusen-dyrket-Qvisten-99@10.1.0.42:3306/qshot5_dev
 	# -database mysql://root:a@localhost:3306/qshot4 -log_print -loglevel DEBUG
 
-	# Use the test database (currently qshot4_deb)
+	# Use the test database (currently qshot4_dev)
 	# -testdb
 	launch()
