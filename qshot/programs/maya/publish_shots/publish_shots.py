@@ -12,6 +12,7 @@ This will be changed in Qshot 3.0.
 2020: yea right
 """
 from __future__ import print_function
+import six
 
 import os, sys, imp
 MAYA = 'maya' in sys.executable.lower()
@@ -464,7 +465,7 @@ def resolve_projectname(path, error_handling='strict'):
 		else:
 			showError(err.__class__.__name__, unicode(err))
 		if error_handling=='strict':
-			raise type(err), err, sys.exc_info()[2]
+			six.reraise(*sys.exc_info())
 	return projectname
 
 

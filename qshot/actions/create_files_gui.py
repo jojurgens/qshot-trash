@@ -7,6 +7,7 @@
 # code for creating files - is in `create_files`
 
 from __future__ import print_function, absolute_import
+import six
 
 import os, sys, time
 import subprocess
@@ -241,7 +242,7 @@ def create_asset_step_files(widget, entity, step, task=None,
 	except Exception as err:
 		qshot.report_exception()
 		if 'dev' in __file__:
-			raise type(err), err, sys.exc_info()[2]
+			six.reraise(*sys.exc_info())
 
 	# --------------------------------------------------------------------------
 	# Error warning, return
@@ -301,7 +302,7 @@ def create_asset_step_files(widget, entity, step, task=None,
 
 			# Reraise the original exception
 			widget.setCursor(Qt.ArrowCursor)
-			raise type(err), err, sys.exc_info()[2]
+			six.reraise(*sys.exc_info())
 	elif reply==QMessageBox.Cancel:
 		return None
 

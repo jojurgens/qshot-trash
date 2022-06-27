@@ -1,4 +1,5 @@
 from __future__ import print_function
+import six
 import sys
 # ------------------------------------------------------------------------------
 # set sys.path
@@ -153,7 +154,7 @@ class FinishShoot(object):
 				self.widget.setCursor(Qt.BusyCursor)
 			if self.error_callback is not None:
 				self.error_callback()
-			raise type(err), err, sys.exc_info()[2]
+			six.reraise(*sys.exc_info())
 
 
 	def create_task(self):

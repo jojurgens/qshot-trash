@@ -1,6 +1,8 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 from __future__ import print_function, absolute_import, unicode_literals
+import six
+
 import os, sys, imp, time
 reload(sys)
 sys.setdefaultencoding('UTF8')
@@ -80,6 +82,6 @@ if __name__ == '__main__':
 			raw_input('')
 		# Raise the actual exception. This is so we can do further debug when
 		# running in Wing/PyCharm
-		raise type(err), err, sys.exc_info()[2]
+		six.reraise(*sys.exc_info())
 
 

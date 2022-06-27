@@ -1,7 +1,7 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
-from __future__ import division
-from __future__ import print_function
+from __future__ import print_function, absolute_import, division
+
 import os, time, subprocess, math
 import qshot.config.environment as env
 from qshot import Path

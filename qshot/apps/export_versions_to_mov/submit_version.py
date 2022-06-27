@@ -27,6 +27,8 @@
 """
 
 from __future__ import print_function, division
+import six
+
 import os, sys, time
 import socket
 from datetime import datetime
@@ -469,4 +471,4 @@ if __name__=='__main__':
 		time.sleep(args.sleep)
 
 	if miserable_failure:
-		raise type(err), err, sys.exc_info()[2]
+		six.reraise(*sys.exc_info())

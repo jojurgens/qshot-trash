@@ -6,6 +6,7 @@ C:\qvisten_pipeline\qshot-dev\qshot\programs\dragon\paths.py
 
 We're gradually phasing out this old joke
 """
+from qshot.qsix import unicode, basestring
 import os
 import socket
 from qshot.lib.dicts import odict

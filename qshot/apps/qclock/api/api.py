@@ -1,3 +1,6 @@
+from __future__ import absolute_import, print_function
+from qshot.qsix import basestring, reload
+
 import time
 import qshot
 import qshot.api

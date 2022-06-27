@@ -1,4 +1,4 @@
-import os
+import os, sys
 os.environ['QSHOT_SQLITE'] = 'True'
 os.environ['RUNNING_UNITTEST'] = 'True'
 
@@ -7,10 +7,13 @@ if os.getenv('QSHOT_SQLITE'):
 	import qshot.sql.model_sqlite as m
 else:
 	import qshot.sql.model as m
+import qshot.sql
 from qshot.lib.helpers import assert_raises, run_test
 
-import _setup_testdata
+sys.path.insert(0, '..') # py3 go to hell
+from tests import _setup_testdata
 _setup_testdata.create_current_user()
+sys.path.pop(0)
 
 class test_Model_Task(unittest.TestCase):
 
@@ -97,10 +100,18 @@ class test_Model_Task(unittest.TestCase):
 		TASK3._usernames_debug = None
 
 		assert TASK3.users == users
-		assert TASK3.usernames is None # huh
+
+		if qshot.sql.SQA_1_4:
+			assert TASK3.usernames == 'frank,ollie'
+		else:
+			assert TASK3.usernames is None # huh - 1.3 only?
 		TASK3.commit()
 		assert TASK3.usernames == 'frank,ollie'
-		assert TASK3._usernames_debug == 'before_insert 3'
+
+		if qshot.sql.SQA_1_4:
+			assert TASK3._usernames_debug == 'before_update 3'
+		else:
+			assert TASK3._usernames_debug == 'before_insert 3'
 
 
 def run():

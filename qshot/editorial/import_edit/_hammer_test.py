@@ -1,9 +1,9 @@
 """
 Brute force unit testing with a hammer. We just want to make sure that nothing has changed
 """
-from __future__ import print_function
+from __future__ import print_function, absolute_import
 
-import app, support
+from qshot.editorial.import_edit import app, support
 support.PRINT_LOG = False
 
 SEQNAME = 'q882.0'
@@ -109,7 +109,7 @@ VERSION_EXPECT = {
     'projectname': u'qshot_test_project',
     'seqname': 'q882.0',
     'shotname': 'q882.0_s001.0',
-    'size': 16462189L,
+    'size': 16462189,
     'source_in': 0,
     'source_out': 99,
     'step': 'animatic'

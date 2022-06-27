@@ -350,8 +350,10 @@ class QtSettings(object):
 		_PREFSLOG.debug('')
 		self._qsettings.clear()
 
-
-import cPickle
+try:
+	import cPickle as pickle
+except ImportError:
+	import pickle
 import datetime as dt
 def check_type(app, prefix, data):
 	from qshot.qt import QtCore, Qt
@@ -395,7 +397,7 @@ def check_type(app, prefix, data):
 	    }
 	else:
 		try:
-			cPickle.dumps(data)
+			pickle.dumps(data)
 		except Exception as err:
 			msg = 'PrefsPickleFuck: %s' % prefix
 			app.report_message(msg, level='critical')

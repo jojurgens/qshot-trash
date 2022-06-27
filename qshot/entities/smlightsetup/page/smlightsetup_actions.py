@@ -1,4 +1,6 @@
 from __future__ import print_function
+import six
+
 from qshot import api, Path
 import qshot.api.sm_setup as sm_setup
 from qshot.qt import QtGui, QtCore
@@ -79,4 +81,4 @@ class CreateLightSetupDialog(QtGui.QDialog):
 			QtGui.QMessageBox.critical(self, err.__class__.__name__,
 									   str(err), QtGui.QMessageBox.Ok)
 			if 'already exists' not in str(err):
-				raise type(err), err, sys.exc_info()[2]
+				six.reraise(*sys.exc_info())

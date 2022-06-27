@@ -1,8 +1,8 @@
-from __future__ import print_function
+from __future__ import print_function, absolute_import
 
 import time
-import qshot.sql._sqlalchemy_imports as sq
-from qshot.sql.base import DeclarativeBase
+from . import _sqlalchemy_imports as sq
+from .base import DeclarativeBase
 DISABLE_META_COLUMN = True
 
 
@@ -117,8 +117,8 @@ class EventLog(DeclarativeBase):
 
 	def _get_session(cls):
 		if not cls._SESSION:
-			import qshot.sql.session
-			cls._SESSION = qshot.sql.session.EVENTLOG_SESSION
+			from . import session
+			cls._SESSION = session.EVENTLOG_SESSION
 		return cls._SESSION
 
 	_get_session=classmethod(_get_session)
@@ -155,7 +155,7 @@ class EventLog(DeclarativeBase):
 
 	@sq.orm.validates('entity_type')
 	def validate_entity_type(self, key, value):
-		import qshot.sql.model as m
+		from . import model as m
 		self.table_id = m.TABLE_IDS.get(value)
 		return value
 

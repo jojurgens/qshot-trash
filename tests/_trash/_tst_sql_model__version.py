@@ -5,8 +5,11 @@ os.environ['RUNNING_UNITTEST'] = 'True'
 
 import qshot.sql.model_sqlite as m
 from qshot.lib.helpers import assert_raises, run_test
-import _setup_testdata
+
+sys.path.insert(0, os.path.dirname(__file__))
+from tests import _setup_testdata
 _setup_testdata.create_current_user()
+sys.path.pop(0)
 
 def setup_versions():
 	project = m.Project('prj')

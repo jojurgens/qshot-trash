@@ -1,4 +1,5 @@
 from __future__ import print_function, division
+from qshot.qsix import unicode, long
 import time
 import datetime as dt
 

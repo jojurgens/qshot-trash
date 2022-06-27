@@ -6,10 +6,10 @@ import datetime as dt
 from . import _sqlalchemy_imports as sq # This needs to be imported BEFORE any SqlAlchemy stuff because Maya
 
 from qshot import loggers
-import qshot.sql
-import base
+from . import base
+from . import config
 
-if qshot.sql.FLASK_SQA_HACK:
+if config.FLASK_SQA_HACK:
 	SESSION = base.FLASK_SQA.session
 	EVENTLOG_SESSION = base.FLASK_SQA.session
 	SQLITE = False
@@ -62,7 +62,7 @@ def init(database  = _dbconfig.database,
 			engine = sqlalchemy.create_engine('sqlite:///:memory:', echo=echo)
 			create = True
 	else:
-		if qshot.sql.CONNECTION_POOLING:
+		if config.CONNECTION_POOLING:
 			# Impose a limit on the number of open connections
 			from sqlalchemy.pool import QueuePool
 			poolclass = QueuePool
@@ -77,8 +77,7 @@ def init(database  = _dbconfig.database,
 	if create:
 		# todo: check if table exists
 		tm = time.time()
-		import base
-		import model
+		from . import model
 		base.DeclarativeBase.metadata.create_all(engine)
 		##print('DeclarativeBase.metadata.create_all(engine) - {:.2f} sec'.format(time.time()-tm)
 
@@ -88,12 +87,12 @@ def init(database  = _dbconfig.database,
 	session._ENGINE = engine
 
 	if event_logging and not create:
-		import qshot.sql.events as events
+		from . import events
 		events._install_event(session, 'after_commit', events.after_commit)
 		events._install_event(session, 'before_flush', None)
 
 	if 1:
-		if qshot.sql._SESSION_TIMES_CONNECTED < 3:# or qshot._KARDEMOMME_FIXES:
+		if config._SESSION_TIMES_CONNECTED < 3:# or qshot._KARDEMOMME_FIXES:
 			tm = time.time()
 		#if os.getenv('QSHOT_SQLITE'):
 		#	session._CONNECTION_ID = 1234567890
@@ -101,12 +100,12 @@ def init(database  = _dbconfig.database,
 		#	session._CONNECTION_ID = session.execute('SELECT CONNECTION_ID()').fetchall()[0][0]
 		session._OPENED = dt.datetime.now()
 
-		if qshot.sql._SESSION_TIMES_CONNECTED < 3:# or qshot._LOCATION=='kristiansand':
+		if config._SESSION_TIMES_CONNECTED < 3:# or qshot._LOCATION=='kristiansand':
 			# Only log the first couple of connects, as the initial connect is often
 			# slower than subsequent connects.
 			# FIXME: Should log slow connects later on as well
 			msg = ('SQA: Connect in {:.2f} seconds {}'
-			       .format(time.time()-tm, qshot.sql._SESSION_TIMES_CONNECTED))
+			       .format(time.time()-tm, config._SESSION_TIMES_CONNECTED))
 			_LOG.nag(msg)
 
 	"""except Exception as err:
@@ -114,7 +113,7 @@ def init(database  = _dbconfig.database,
 		session._CONNECTION_ID = repr(err)
 		session._OPENED = dt.datetime.now()
 	"""
-	qshot.sql._SESSION_TIMES_CONNECTED += 1
+	config._SESSION_TIMES_CONNECTED += 1
 	return session
 
 
@@ -140,7 +139,7 @@ def _init_events(): # huh?
 
 def setup_session():
 	global SESSION, EVENTLOG_SESSION
-	if not qshot.sql.FLASK_SQA_HACK and not os.getenv('CREATING_DB', None):
+	if not config.FLASK_SQA_HACK and not os.getenv('CREATING_DB', None):
 		# The main session
 		SESSION = init()
 		if qshot.database_config.sqlite:
@@ -157,7 +156,7 @@ def setup_session():
 
 		if EVENTLOG_SESSION is None:
 			# Just to be on the safe side
-			import events
+			from . import events
 			events.NO_EVENTS2 = True
 
 if __name__=='__main__':

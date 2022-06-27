@@ -1,6 +1,6 @@
 # -*- coding: utf-8-*-
 
-import os
+import os, sys
 os.environ['QSHOT_SQLITE'] = 'True'
 os.environ['RUNNING_UNITTEST'] = 'True'
 
@@ -8,8 +8,11 @@ import unittest
 import qshot.sql.model_sqlite as m
 import qshot.api._base as base
 from qshot.lib.helpers import assert_raises, run_test
-import _setup_testdata
+
+sys.path.insert(0, '..') # py3 go to hell
+from tests import _setup_testdata
 _setup_testdata.create_current_user()
+sys.path.pop(0)
 
 
 class test_Api_Resolve(unittest.TestCase):
@@ -80,14 +83,11 @@ class test_Api_Resolve(unittest.TestCase):
 		assert a.key == 'code'
 
 		b = base.resolve_columns(m.Shot, ['code','id', m.Shot.title])
-		assert [b[0].key,b[1].key,b[2].key] == ['code','id','title']
+		assert [b[0].key, b[1].key, b[2].key] == ['code','id','title']
 
 		c = base.resolve_columns(m.Shot, m.Shot.code)
 		assert c.key=='code'
 
 
-def run():
-	run_test(test_Api_Resolve)
-
 if __name__=='__main__':
-	run()
+	unittest.main()

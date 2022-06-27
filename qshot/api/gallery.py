@@ -1,5 +1,7 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function, absolute_import
+from qshot.qsix import unicode, basestring
+
 __all__ = ['find_galleryitems', 'create'] # not extract_video_thumbnail, copy_source
 
 import os, time

@@ -5,6 +5,8 @@ Mirrors data from Filemaker's qa_hours table to duloiate in Qshot database
 """
 
 from __future__ import print_function, absolute_import
+import six
+
 import os, sys, imp
 reload(sys)
 sys.setdefaultencoding('UTF8')
@@ -93,6 +95,6 @@ if __name__ == '__main__':
 			raw_input('')
 		# Raise the actual exception. This is so we can do further debug when
 		# running in Wing/PyCharm
-		raise type(err), err, sys.exc_info()[2]
+		six.reraise(*sys.exc_info())
 
 

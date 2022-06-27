@@ -5,10 +5,12 @@ __all__ = ['apply_audio', 'create', 'get_next_shotnumber', 'linked_master_versio
            'test_split_seq_shot', 'test_wildcard_text']
 
 import time
+from sqlalchemy.sql.expression import _BinaryExpression
+
 import qshot
+from qshot import loggers
 import qshot.config as CONFIG
 import qshot.sql.model as m
-from sqlalchemy.sql.expression import _BinaryExpression
 import qshot.sql.helpers as sqh
 import qshot.config.tasks as config_tasks
 
@@ -23,7 +25,6 @@ from . import db
 ENTITY_TYPE = 'Shot'
 TABLE = m.Shot
 
-from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
 def create_shot(code = '',
@@ -77,7 +78,7 @@ def linked_tasks(shots): # not in use yet
 	"""Given a list of shots, fetches tasks for each shot and adds them to
 	``shot.tasks`` on each shot. Returns  a ``TaskList`` of all matching tasks found."""
 	import qshot.gui.readers as rd
-	from entitylist import TaskList
+	from .entitylist import TaskList
 
 	tasks_by_shot = rd.fetch_linked_tasks('Shot', self, inject=False)
 	TM = time.time()

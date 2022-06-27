@@ -287,7 +287,7 @@ if __name__=='__main__':
 	    '_filetypes': u'exr,png',
 	    'path_base': u'animasjon/A005C039_180822_R0QR/727/A005C039_180822_R0QR.%07d.%s',
 	    'path_root': u'N:/knerten5/transfer/toQ/storyline/20190412/plates/PNG',
-	    'project_id': 1006L
+	    'project_id': 1006
 	}
 	get_path(knerten_version)
 	prj = {'path_root': 'X:/movie'}

@@ -1,6 +1,5 @@
 
-import os
-import datetime as dt
+import os, sys
 from fnmatch import fnmatch
 import unittest
 
@@ -12,8 +11,10 @@ import qshot.api as api
 import qshot.sql.model as m
 from qshot.lib.helpers import assert_raises, run_test
 
-import _setup_testdata
+sys.path.insert(0, '..') # py3 go to hell
+from tests import _setup_testdata
 _setup_testdata.create_current_user()
+sys.path.pop(0)
 
 def _very_simple_project():
 	S = m.Shot

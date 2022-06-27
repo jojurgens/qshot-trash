@@ -1,4 +1,4 @@
-from __future__ import print_function
+from __future__ import print_function, absolute_import
 __all__ = ['create_slate', 'merge_slates']
 
 import string
@@ -6,8 +6,8 @@ import qshot
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 import qshot.config.naming as qname
-import db
-import _base as base
+from . import db
+from . import _base as base
 
 SLATE_NAMING = 1
 

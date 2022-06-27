@@ -17,11 +17,13 @@ about code quality and the database schema to andreas.aanerud@microsoft.com
 # Retire TaskWork when retiring task
 
 from __future__ import print_function, absolute_import, division
+import six
+from qshot.qsix import basestring
 
 import os, sys, time
 import datetime as dt
 import imp
-import six
+
 
 if __name__ == '__main__':
 	# Python 3 absolute imports go to hell
@@ -44,8 +46,12 @@ if __name__ == '__main__':
 _total_time = time.time()
 
 import qshot
-from qshot.qt import QtGui, QtCore, Qt
 import qshot.lib.helpers as h
+try:
+	from qshot.qt import QtGui, QtCore, Qt
+	import qshot.lib.helpers as h
+except ImportError:
+	from PySide2 import QtWidgets as QtGui
 from . import config
 from . import __version__, __minor_version__
 

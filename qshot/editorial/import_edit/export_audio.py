@@ -1,4 +1,4 @@
-from __future__ import print_function
+from __future__ import print_function, absolute_import
 
 import qshot
 from qshot.editorial import export_audio as export_audio
