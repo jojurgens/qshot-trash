@@ -81,7 +81,6 @@ class Api(object):
 		return data
 
 	def save_weekview_entries(self, what, user, day, value, rows, callback=None):
-		#					  callback=None, sync_tasks=True):
 		# only supporting single rows for now
 		result = {'message': '', 'work': None}
 		row = rows[0]
@@ -104,11 +103,7 @@ class Api(object):
 			print(' '.join(statement)+' # 83ae3f919')
 			self._log.info(' '.join(statement))
 			filemaker.execute_fm_query(' '.join(statement), commit=True)
-			#if callback:
-			#	if qshot.DEBUGMODE:
 			result['message'] = (' '.join(statement)) if qshot.DEBUGMODE else 'Saved to Qore'
-			#W	else:
-			#W		callback('Saved to Qore')
 		else:
 			sqh.replace_sessions()
 			work = qshot.api.taskwork.find_or_create(user = user,
@@ -129,9 +124,3 @@ class Api(object):
 			work.commit()
 			result['work'] = work
 		return result
-
-
-	##if sync_tasks:
-	##	self.sync_tasks(context = None,
-	##					user_id = row['user_id'],
-	##					date = row['days'][day]['date'])
