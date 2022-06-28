@@ -612,7 +612,7 @@ def save_versions_3(v, db_versions_new, db_versions_updated, projectdir,     #
 	if 1:                                                                         #
 		BEFORE = {}
 		if db_version is None:                                                    #
-			db_version = create_new_version(v, db_versions_new, step, args)       #
+			db_version = create_new_version(fv, db_versions_new, step, args)       #
 		else:                                                                     #
 			BEFORE = db_version.DATA.copy()                                       #
                                                                                   #
@@ -635,17 +635,21 @@ def save_versions_3(v, db_versions_new, db_versions_updated, projectdir,     #
 		##	return
 		##print('%s\n%s' % (db_version.path_base, fv.path_base))
 		version_args = dict(
-						source_out   = v.end,
-						_errors      = v.errors,
-						_filetypes   = v.filetypes,
-						length       = v.length,
+						source_out   = fv.end,
+						_errors      = fv.errors,
+						length       = fv.length,
 						missing_frameranges = v.missing_frameranges,
-						#path_root    = v.path_root,
-						path_base    = v.path_base,
-						source_in    = v.start,
-						size         = v.size,
+						path_base    = fv.path_base,
+						source_in    = fv.start,
+						size         = fv.size,
 						rotate       = rotate
 						)
+		if isinstance(fv.filetypes, (list, tuple)):
+			# New bug in 3.7.2 or 3.7.3
+			version_args['_filetypes'] = ','.join(fv.filetypes)
+		else:
+			version_args['_filetypes'] = fv.filetypes
+			
 		if db_version.path_movie and 'mov' not in version_args['_filetypes']:
 			version_args['_filetypes'].append('mov')
 

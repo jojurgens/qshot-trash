@@ -90,11 +90,24 @@ def extract_path(version, fullres=False, movie=None,
 	else:
 		# Add filetype to path. This only works when given path is a properly formatted
 		# version path template - eg 's001.%01d.%s'
-		filetypes = version['_filetypes'].split(',')
+		if isinstance(version['_filetypes'], (list, tuple)):
+			# New bug in 3.7.3. Already fixed, but just checking to be sure
+			try:
+				from qshot.lib.qdebug import report_message
+				report_message('_filetypes is list',
+							   payload_data={'id': version.get('id', None),
+											 'path': path,
+											 'code': version.get('code', None),
+											 'filetypes': version['_filetypes']
+											 })
+			except:
+				pass # where do we report the error reporter having an error?
+		else:
+			filetypes = version['_filetypes'].split(',')
+		
 		if not compatibility and len(filetypes)==1:
 			# if only jpg/png exists, that is what will be returned for fullres
 			result = path[:-2] + filetypes[0]
-
 		elif fullres:
 			if version['_filetypes'] and len(filetypes)==1:
 				# if only jpg/png exists, that is what will be returned
