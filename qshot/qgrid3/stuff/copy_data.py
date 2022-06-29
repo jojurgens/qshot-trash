@@ -360,16 +360,21 @@ def doCopy(columnEntries, sourceData, encode=True, limitRows=0, limitColumns=0):
 	else:
 		return headers, rows
 
+
 def _serializeTask(task, colConfig, args, taskData, step):
 	if task:
-		task = task[0]
+		task = task[0].copy()
+		if task['status'] in ('apr', 'fin', 'wish'):
+			# Tiny hack for Kenneth - set remaining to 0 when task is done
+			task[constants.TASK_REMAIN] = 0
+
 		for taskCol in colConfig['taskAttrs']:
 			def fuckSmack(taskCol, task):
 				step2, attr = taskCol['code'].split('/')
 				value = task[attr]
 				if attr=='step':
-					if step2!=value:
-						print('fuck')
+					if step2 != value:
+						qshot.RAISE_HELL('fuck')
 				if args['encode']:
 					value = _toText(value)
 				taskData.append(value)
