@@ -14,6 +14,11 @@ from qshot import loggers
 MAYA = 'maya' in sys.executable or qshot.DEV
 
 class _BaseMenu(object):
+
+	def _context(self):
+		app = qshot.get_app(self)
+		return app.context
+
 	def createAction(self, name, enabled=True, label=''):
 		emit = self.signal_command.emit
 		try:
@@ -101,7 +106,7 @@ class _BaseMenu(object):
                        enabled = self.single)
 		self.addSeparator()
 
-		app = self.APP_HACK
+		app = qshot.get_app(self)
 		if app._gui_settings['show_snapshot_action']:
 			self.createAction(HOOKS.save_snapshot, self.single and file_exists)
 			self.addSeparator()
@@ -143,7 +148,7 @@ class _BaseMenu(object):
 		self.signal_command.emit('reloadAfterSettingCurrentFile', {})
 
 	def _delete_db_record(self):
-		if self.APP_HACK.gui.show_question('Are you really sure you want to do this? This can not be undone!'):
+		if self._menuApp.gui.show_question('Are you really sure you want to do this? This can not be undone!'):
 			from qshot.sql.model import ProjectFile
 			pfile = ProjectFile.find_one(ProjectFile.id==self.first.sourcedata['id'])
 			for pub in pfile.publish_events:
@@ -164,9 +169,6 @@ class ViewContextMenu(_BaseMenu, qshot.gui.menus.ViewContextMenu):
 		conf = self.first.kolumnConfig
 		data = self.first.sourcedata
 		return conf, data
-
-	def _context(self):
-		return self.APP_HACK.context
 
 	def add_items_first(self):
 		pass
@@ -189,7 +191,6 @@ class GroupedViewMenu(QtGui.QMenu, _BaseMenu):
 		self.single = len(selectedEntities)==1
 		self._allEntities = allEntities
 		self._selectedEntities = selectedEntities
-		self.APP_HACK = qshot.core.get_app_from_parent(self)
 		self.add_items()
 
 	def getStuff(self):
@@ -203,6 +204,3 @@ class GroupedViewMenu(QtGui.QMenu, _BaseMenu):
 
 	def selectedEntities_RETURN_LIST_FOR_CHRISTS_SAKE(self):
 		return self._selectedEntities
-
-	def _context(self):
-		return self.APP_HACK.context

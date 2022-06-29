@@ -121,7 +121,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		folders = []
 		for ent in self.selectedEntities(): # ent = self.selectedEntities()[0]
 			try:
-				snap_path = Path(self.APP_HACK.context.path).parent / ent['snapshot_dir']
+				snap_path = Path(self._menuApp.context.path).parent / ent['snapshot_dir']
 			except:
 				snap_path = Path(ent['path_full']).parent /  ent['snapshot_dir']
 			folders.append(snap_path)
@@ -131,7 +131,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	##def _loadSnapshot(self):
 	##	msg = 'This has not been implemented yet. Please extract the 7zip file in the snapshot folder and load that'
-	##	self.APP_HACK.gui.show_info(msg, title='Nope, sorry')
+	##	self.APP_ HACK.gui.show_info(msg, title='Nope, sorry')
 	##	self._openDir()
 
 	def _assignThumbnail(self):

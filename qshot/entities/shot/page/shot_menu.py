@@ -150,7 +150,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			                                self.signal_reloadData.emit)
 
 		makeAction(editMenu, 'Apply Shot Lengths...',
-				   lambda: apply_shot_lengths(self.APP_HACK.window),
+				   lambda: apply_shot_lengths(self._menuApp.window),
 				   qicons.qshot.shot_length_change.getQIcon())
 
 		makeAction(editMenu, 'Split Shot...',
