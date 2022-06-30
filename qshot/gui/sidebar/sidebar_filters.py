@@ -6,7 +6,6 @@ import qshot
 from qshot import constants as c
 import qshot.qt.qthelpers as qth
 import qshot.qt.QtGui as q
-import qshot.lib.debug
 
 if 1:
 	def getSidebarFilters(self, caller, extraFilters=None): # Main filter method!

@@ -152,41 +152,6 @@ def extract_thumbnail(*args, **kwargs): # backwards compatibility
 	from qshot.thumbnail import extract_thumbnail
 	return extract_thumbnail(*args, **kwargs)
 
-class DebugHelpers(object):
-	# DEPRECATE!
-	"""Bunch of helper methods to add RollBar reporting and some useful buttons to a widget"""
-	def __init__(self, *args, **kwargs):
-		import qshot.lib.debug
-		self._module = qshot.lib.debug # such a lazxy import
-
-	def show_logwindow(self, *x):
-		qshot.RAISE_HELL('DebugHelpers.show_logwindow')
-		from qshot.lib.debug2 import show_logwindow2
-		from qshot import constants as c
-		c.CMD_SHOW_LOGWINDOW # ide helper
-		show_logwindow2()
-
-	def build_reload_button(self, parent, layout): # deprecate?
-		qshot.RAISE_HELL('DebugHelpers.build_reload_button')
-		return self._module.build_reload_button(parent, layout)
-
-	def build_wing_button(self, parent, layout): # deprecate?
-		qshot.RAISE_HELL('DebugHelpers.build_wing_button')
-		return self._module.build_wing_button(parent, layout)
-
-	def build_logwindow_button(self, parent, layout): # deprecate?
-		qshot.RAISE_HELL('DebugHelpers.build_logwindow_button')
-		return self._module.build_logwindow_button(parent, layout)
-
-	def add_errorlogger(self, which='rollbar', attach=False):
-		qshot.RAISE_HELL('DebugHelpers.add_errorlogger')
-		if _qshot_bootstrap._IS_NUKE:
-			raise Exception('RollBar cannot be used with Nuke')
-		errorlogger = qdebug.Reporter('qshot')
-		if attach:
-			errorlogger.attach_rollbar()
-		return errorlogger
-
 """
 def refresh():
 	qdebug.refresh(secret='qshot.core.support')
@@ -449,30 +414,3 @@ class _Compatibility(object):
 		return entity.copy_data()
 
 compatibility = _Compatibility()
-
-
-if __name__=='__main__':
-	from qshot.qt import QtGui, QtCore, Qt
-	import qshot.qt.qtwidgets as qtw
-	import qshot.icons2 as qicons
-	qapp = QtGui.QApplication([])
-
-	mainWidget = QtGui.QWidget()
-	layout = QtGui.QVBoxLayout(mainWidget)
-
-	helpers = DebugHelpers()
-	helpers.build_wing_button(mainWidget, layout)
-	helpers.build_reload_button(mainWidget, layout)
-	helpers.build_logwindow_button(mainWidget, layout)
-	helpers.add_errorlogger(attach=True)
-
-
-	qtw.PushButton(mainWidget, flat=True, fixedSize=(30, 16),
-	               icon = qicons.actions.undo_grey_16.getQIcon(),
-	               clicked = lambda: parent.note_signal.emit('restart_app', {}),
-	               APPX = dbw.appx)
-	lay.addWidget(dbw.button_restart)
-
-
-	mainWidget.show()
-	qapp.exec_()
