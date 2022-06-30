@@ -7,7 +7,7 @@ import qshot
 from  qshot import api
 import qshot.sql.model as m
 from qshot.sql.helpers import print_query
-from qshot.lib.helpers import run_test
+from qshot.lib.qdebug.helpers import run_test
 import qshot.api.slate as sl
 from qshot.api import sm_setup
 

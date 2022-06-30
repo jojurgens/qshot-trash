@@ -8,7 +8,7 @@ if os.getenv('QSHOT_SQLITE'):
 else:
 	import qshot.sql.model as m
 import qshot.sql
-from qshot.lib.helpers import assert_raises, run_test
+from qshot.lib.qdebug.helpers import assert_raises, run_test
 
 sys.path.insert(0, '..') # py3 go to hell
 from tests import _setup_testdata

@@ -8,7 +8,7 @@ import unittest
 import qshot.sql.model_sqlite as m
 import qshot.api._base as base
 import qshot.api.update as db
-from qshot.lib.helpers import assert_raises, run_test
+from qshot.lib.qdebug.helpers import assert_raises, run_test
 
 sys.path.insert(0, '..') # py3 go to hell
 from tests import _setup_testdata

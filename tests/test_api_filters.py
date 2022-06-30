@@ -9,7 +9,7 @@ os.environ['RUNNING_UNITTEST'] = 'True'
 import qshot
 import qshot.api as api
 import qshot.sql.model as m
-from qshot.lib.helpers import assert_raises, run_test
+from qshot.lib.qdebug.helpers import assert_raises, run_test
 
 sys.path.insert(0, '..') # py3 go to hell
 from tests import _setup_testdata

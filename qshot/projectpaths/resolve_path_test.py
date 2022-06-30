@@ -2,7 +2,7 @@ from __future__ import print_function
 import resolve_path as r1
 import qshot.projectpaths.resolve_path2 as r2
 from resolve_path import ResolvePathError
-from qshot.lib.helpers import assert_raises
+from qshot.lib.qdebug.helpers import assert_raises
 
 PRINT = False
 

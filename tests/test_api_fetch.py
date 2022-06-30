@@ -20,7 +20,7 @@ from tests import _setup_testdata
 _setup_testdata.create_current_user()
 sys.path.pop(0)
 
-from qshot.lib.helpers import assert_raises, run_test
+from qshot.lib.qdebug.helpers import assert_raises, run_test
 
 class _fetchtst(unittest.TestCase):
 

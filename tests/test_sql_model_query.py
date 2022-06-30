@@ -4,7 +4,7 @@ import unittest
 
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
-from qshot.lib.helpers import assert_raises, run_test
+from qshot.lib.qdebug.helpers import assert_raises, run_test
 
 
 class test_Model_Query(unittest.TestCase):

@@ -7,7 +7,7 @@ os.environ['RUNNING_UNITTEST'] = 'True'
 import unittest
 import qshot.config.naming as nam
 import qshot.lib.helpers as h
-from qshot.lib.helpers import assert_raises, run_test
+from qshot.lib.qdebug.helpers import assert_raises, run_test
 
 
 

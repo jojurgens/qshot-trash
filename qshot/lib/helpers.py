@@ -578,67 +578,6 @@ def run_test(module, verbosity=1):
 	suite = unittest.TestLoader().loadTestsFromTestCase(module)
 	unittest.TextTestRunner(verbosity=verbosity).run(suite)
 
-def assert_raises(exception, function, *args, **kw):
-	"""
-    Assert that calling ``function`` with given arguments results in the
-    expected Exception and (optionally) error message. ::
-
-        def do_something(arg1, args2=2):
-            raise RuntimeError('Total Fail')
-
-        def do_something2():
-            return
-
-        assert_raises(RuntimeError, do_something, 1, 3, error_message='Total Fail')
-        # result: True
-
-        assert_raises(TypeError, do_something, 1, 3, error_message='Bad Stuff')
-        # Result:
-        # AssertionError: Wrong error message: Got "Total Fail"; expected "Bad Stuff"
-
-
-        assert_raises(RuntimeError, do_something2)
-        # Result:
-        # AssertionError: Expected RuntimeError; got TypeError
-    """
-	error_message = kw.pop('error_message', '')
-	if 'error_message_match' in kw:
-		raise DeprecationWarning('error_message_match - use error_message with `*`')
-
-	def assert_message(err):
-		if not fnmatch(err.args[0], error_message):
-			raise AssertionError('Wrong error message: Got "%s"; expected message to contain "%s"'
-		                         % (err.args[0], error_message))
-
-	if isinstance(exception, basestring):
-		# We may pass the name of the exception we want, as isinstance may not
-		# agree with us because of import paths etc
-		try:
-			function(*args, **kw)
-		except Exception as err:
-			if err.__class__.__name__ == exception:
-				if error_message:
-					# got the expected exception, now test that the error message is correct
-					assert_message(err)
-				return err
-			else:
-				raise AssertionError("Expected %s; caught %s" \
-								     % (exception, err.__class__.__name__))
-		raise AssertionError("Function didn't raise any exceptions")
-	else:
-		try:
-			function(*args, **kw)
-		except Exception as err:
-			if error_message:
-				# got the expected exception, now test that the error message is correct
-				assert_message(err)
-			return err
-		except Exception as err:
-			raise AssertionError("expected %s; got %s"
-						         % (exception.__name__, repr(err)))
-		raise AssertionError("Function didn't raise any exceptions")
-raises = assert_raises
-
 def __misc():pass
 
 

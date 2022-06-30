@@ -4,7 +4,7 @@ import qshot
 import qshot.api as api
 from qshot.api import _fnd
 import qshot.sql.model as m
-from qshot.lib.helpers import assert_raises, run_test
+from qshot.lib.qdebug.helpers import assert_raises, run_test
 
 
 def names(entities):

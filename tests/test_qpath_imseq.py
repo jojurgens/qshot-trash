@@ -5,13 +5,13 @@ _PY3 = sys.version_info.major==3
 if _PY3:
 	def MAP(typ, values):
 		return list(map(typ, values))
-	
+
 import unittest
 import doctest
 
 from qshot.lib.qpath.file_sequence import *
 import qshot.lib.qpath.file_sequence as imq
-from qshot.lib.helpers import assert_raises
+from qshot.lib.qdebug.helpers import assert_raises
 from  qshot.lib.qpath._scandir.scandir import GenericDirEntry
 
 class FakeFastWalkHack(object):

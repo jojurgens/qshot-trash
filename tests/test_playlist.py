@@ -8,7 +8,6 @@ import _qshot_bootstrap
 _qshot_bootstrap.setup_test_environment()
 import qshot
 from qshot.sql.helpers import print_query
-from qshot.lib.helpers import run_test
 import qshot.sql.model as m
 
 SHOTS = [{'code': 'q046.0_s001.0', 'edit_in':   0, 'edit_out':  53, 'cut_in': 1001, 'cut_out': 1055},

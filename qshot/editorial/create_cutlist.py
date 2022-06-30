@@ -14,7 +14,6 @@ from qshot import constants as c
 from qshot import Path, api
 from qshot.sql.model import Sequence, Shot, Playlist, PlayItem, Version, Cutlist, CutItem
 from qshot.sql.helpers import print_query
-from qshot.lib.helpers import run_test
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 

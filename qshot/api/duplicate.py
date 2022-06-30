@@ -265,7 +265,7 @@ if __name__=='__main__':
 
 	# misc testing
 	# Error when new shot has duplicate name
-	from qshot.lib.helpers import assert_raises
+	from qshot.lib.qdebug.helpers import assert_raises
 	assert_raises(qshot.exc.UniqueNameError, DuplicateShot, 21716, code='q021.0_s001.1')
 
 	# pass columns or columns_ignore
