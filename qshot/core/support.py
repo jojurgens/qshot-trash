@@ -3,33 +3,14 @@ from __future__ import absolute_import
 import six
 
 
-__all__ = [#'catch_errors',
-		   #'swallow',
-		   #'RAISE_HELL',
-		   #'deprecation_warning',
-           #'report_exception', 'report_message',
-		   'get_page_module',
-		   'compatibility',
-           'extract_thumbnail'
-		   ]
+__all__ = ['compatibility', 'extract_thumbnail']
+
 import os, sys
 import warnings
 import traceback
+
 import _qshot_bootstrap
-
-from qshot.lib import qdebug
-
-# Most of this stuff has been moved to qdebug...
-##if not _qshot_bootstrap.DEBUGMODE:
-##	# Most of this stuff has been moved to qdebug...
-##	from qshot.lib.qdebug import RAISE_HELL
-##	from qshot.lib.qdebug import wing
-##	from qshot.lib.qdebug import refresh
-##	from qshot.lib.qdebug import report_message, report_exception
-##report_exception
-##report_message
 import qshot
-from qshot import loggers
 import qshot.constants as c
 
 _PRINT_ERRORS      = True
@@ -151,116 +132,6 @@ class Environment2(object):
 def extract_thumbnail(*args, **kwargs): # backwards compatibility
 	from qshot.thumbnail import extract_thumbnail
 	return extract_thumbnail(*args, **kwargs)
-
-"""
-def refresh():
-	qdebug.refresh(secret='qshot.core.support')
-
-	# Some Qshot modules are imported by magic and then cached, so need
-	# to clear the cache as well
-	import qshot.core.support
-	qshot.core.support._MODULES.clear()
-	print('-'*100)
-"""
-
-'''
-def report_message(message, level='info', extra_data=None,
-                   request=None, payload_data=None):
-	"""
-	Reports an arbitrary string message to Rollbar.
-
-	https://github.com/rollbar/pyrollbar/blob/33ef2e723a33d09dd6302f978f4a3908be95b9d2/rollbar/__init__.py#L420
-	"""
-	if _qshot_bootstrap._IS_NUKE:
-		qdebug._no_rollbar_fallback(message)
-	else:
-		args = locals().copy()
-		qdebug.Reporter('qshot').report_message(**args)
-
-def report_exception(exc_info=None, extra_data=None,
-                     request=None, payload_data=None, level=None):
-	"""
-	Reports an exception to Rollbar, using exc_info (from calling sys.exc_info())
-
-	https://github.com/rollbar/pyrollbar/blob/33ef2e723a33d09dd6302f978f4a3908be95b9d2/rollbar/__init__.py#L392
-	"""
-	if _qshot_bootstrap._IS_NUKE:
-		from qshot.lib.qdebug.reporter import _no_rollbar_fallback
-		_no_rollbar_fallback(message)
-	else:
-		args = locals().copy()
-		qdebug.Reporter('qshot').report_exception(**args)
-
-def catch_errors(func):
-	""" ::
-
-	   import qshot
-
-	   @qshot.catch_errors
-	   def miserable_failure():
-	      raise ArithmeticError('oh no')
-	   miserable_failure()
-	"""
-	def catch_errors_wrapper(*args, **kw):
-		try:
-			res = func(*args, **kw)
-		except Exception as e:
-			if _DIE_ON_ALL:
-				raise type(e), e, sys.exc_info()[2]
-			elif _PRINT_ERRORS:
-				qdebug.print_error('catch_errors')
-			# FixMe: RollBar reporting
-			# Careful - we may get thousands of errors - deal with this later
-			return
-		return res
-	return catch_errors_wrapper
-'''
-##def swallow(func):
-##	def swallow_wrapper(*args, **kw):
-##		try:
-##			res = func(*args, **kw)
-##		except Exception as e:
-##			if _DIE_DONT_SWALLOW:
-##				raise type(e), e, sys.exc_info()[2]
-##			elif _PRINT_ERRORS:
-##				print(u'Swallowed error % ' % repr(err))
-##			return
-##		return res
-##	return swallow_wrapper
-
-'''
-_raise_hell_logger = None
-def RAISE_HELL(message, force=False, exception_class=None, echo=False):
-	"""
-	Raise an exception when running in dev mode (from qshot-dev folder).
-	Otherwise, just keep on truckin'. This is mainly to catch none-critical
-	errors, for example Qshot 2 trash that should be be removed."""
-	if _DIE_ON_RAISE_HELL or force:
-		if exception_class is None:
-			from .exceptions import DebugError as exception_class
-		raise exception_class(message)
-	else:
-		##global _raise_hell_logger
-		##if _raise_hell_logger is None:
-		##	_raise_hell_logger = loggers.getLogger('qshot.RAISE_HELL')
-		##_raise_hell_logger._log(loggers.error, 'Debug error: '+message, None)
-		# FixMe: RollBar reporting
-		# Careful - we may get thousands of errors - deal with this later
-
-		if echo:
-			print('Debug error: '+message)
-'''
-##def deprecation_warning(message, force=False, echo=False):
-##	if _DIE_ON_RAISE_HELL or force:
-##		raise DeprecationWarning(message)
-##	else:
-##		print('DEPRECATION WARNING: %s' % message)
-
-_MODULES = {}
-def get_page_module(page_type, projectname, what, default=None, modules=None):
-	qshot.RAISE_HELL('Old get_page_module')
-	from qshot.gui.pages import get_page_module
-	return get_page_module(page_type, projectname, what, default, modules)
 
 STORAGE = 'S:/pipeline/qshot_storage2'
 
