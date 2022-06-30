@@ -56,7 +56,7 @@ if 1:
 
 		if filters == {'conditions': {'conditions': []}}:
 			return {}
-		qshot.lib.debug.pprintTooltip(self.sideBarWidget, filters, 'k920')
+		#_pprintTooltip(self.sideBarWidget, filters, 'k920')
 
 		if (filters['conditions']['conditions']
 		    or any([x in filters for x in ('qq_linked','text_search')])):
@@ -160,3 +160,13 @@ if 1:
 		                        'operator': 'contains',
 		                        'value': tags}
 		return values
+
+def _pprintTooltip(widget, data, hello):
+	"""Debug helper: Add a prettyprinted tooltip to Qt widget. """
+	if not qshot.DEBUGMODE:
+		return
+	import pprint
+	try:
+		widget.setToolTip('<pre>%s\n%s</pre>' % (pprint.pformat(data), hello))
+	except Exception as err:
+		widget.setToolTip('_set_pprintTooltip error: %s>' % repr(err))

@@ -160,20 +160,26 @@ class DebugHelpers(object):
 		self._module = qshot.lib.debug # such a lazxy import
 
 	def show_logwindow(self, *x):
-		import qshot.lib.debug
+		qshot.RAISE_HELL('DebugHelpers.show_logwindow')
+		from qshot.lib.debug2 import show_logwindow2
 		from qshot import constants as c
 		c.CMD_SHOW_LOGWINDOW # ide helper
-		qshot.lib.debug.show_logwindow()
+		show_logwindow2()
 
 	def build_reload_button(self, parent, layout): # deprecate?
+		qshot.RAISE_HELL('DebugHelpers.build_reload_button')
 		return self._module.build_reload_button(parent, layout)
 
 	def build_wing_button(self, parent, layout): # deprecate?
+		qshot.RAISE_HELL('DebugHelpers.build_wing_button')
 		return self._module.build_wing_button(parent, layout)
 
 	def build_logwindow_button(self, parent, layout): # deprecate?
+		qshot.RAISE_HELL('DebugHelpers.build_logwindow_button')
 		return self._module.build_logwindow_button(parent, layout)
+
 	def add_errorlogger(self, which='rollbar', attach=False):
+		qshot.RAISE_HELL('DebugHelpers.add_errorlogger')
 		if _qshot_bootstrap._IS_NUKE:
 			raise Exception('RollBar cannot be used with Nuke')
 		errorlogger = qdebug.Reporter('qshot')

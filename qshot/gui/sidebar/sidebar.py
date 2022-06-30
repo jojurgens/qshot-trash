@@ -567,7 +567,6 @@ def _demo(sidebar_class, config_page, launch=True, exec_=True, parent=None, embe
 	from qshot.qt import QtGui, set_windows_app_id
 	from qshot.qt.widgets.lineEdit import ClearableLineEdit
 	from qshot.qt.style import applyQshotStyle
-	import qshot.lib.debug
 	from qshot import loggers
 	import qshot.entities.task.page.task_sidebar_debug as tsb_debug
 

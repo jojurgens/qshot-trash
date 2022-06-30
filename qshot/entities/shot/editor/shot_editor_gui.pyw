@@ -17,7 +17,6 @@ if __name__=='__main__':
 
 from qshot import api
 from qshot.lib import qdebug
-import qshot.lib.debug
 import qshot.icons2 as qicons
 from qshot import constants as c
 from qshot.qt import QtGui, Qt, QtCore, set_windows_app_id

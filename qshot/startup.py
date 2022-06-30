@@ -375,7 +375,7 @@ def setup_ipython():
 		LOG.notice('%i tasks       ' % len(tasks))
 		LOG.notice('Bid Days:    %s' % round(bid_hours / 7.5, 2))
 		LOG.notice('Worked Days: %s' % round(worked_hours / 7.5, 2))
-	from qshot.lib.debug import wing
+	from qshot import wing
 	return wing, table, task_summary, display, HTML
 
 def create_empty_project(code, name='', commit=True, **kwargs):

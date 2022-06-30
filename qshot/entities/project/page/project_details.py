@@ -177,11 +177,6 @@ class ProjectDetails(QtGui.QWidget):
 		dateCombo.addItem('')
 		for y in years:
 			dateCombo.addItem(y)
-
-		if qshot.DEBUGMODE:
-			from qshot.lib.qdebug.widgets import DebugBar
-			bar = DebugBar(self, None)
-			gui.verticalLayout_3.addWidget(bar)
 		return gui
 
 	def _setup_thumbnail_menu(self):

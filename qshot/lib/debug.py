@@ -71,9 +71,30 @@ def swallow_stdout():
 
 '''
 
+##
+##from qshot.lib.qdebug.widgets import (build_debug_button, build_logwindow_button,
+##									  build_reload_button, build_wing_button)
 
-from qshot.lib.qdebug.widgets import (build_debug_button, build_logwindow_button,
-									  build_reload_button, build_wing_button)
+def build_debug_button(*args, **kwargs):
+	qshot.RAISE_HELL('use qdebug')
+	import qshot.lib.qdebug.widgets as qdbw
+	return qdbw.build_debug_button(*args, **kwargs)
+
+def build_logwindow_button(*args, **kwargs):
+	qshot.RAISE_HELL('use qdebug')
+	import qshot.lib.qdebug.widgets as qdbw
+	return qdbw.build_logwindow_button(*args, **kwargs)
+
+def build_reload_button(*args, **kwargs):
+	qshot.RAISE_HELL('use qdebug')
+	import qshot.lib.qdebug.widgets as qdbw
+	return qdbw.build_reload_button(*args, **kwargs)
+
+def build_wing_button(*args, **kwargs):
+	qshot.RAISE_HELL('use qdebug')
+	import qshot.lib.qdebug.widgets as qdbw
+	return qdbw.build_wing_button(*args, **kwargs)
+
 '''
 def build_debug_button(what, parent, parentLayout):
 	"""
@@ -98,7 +119,7 @@ def build_debug_button(what, parent, parentLayout):
 	signal = {
 	    'wing': qshot.wing,
 	    'reload': qshot.refresh,
-	    'log': lambda *x: show_logwindow(),
+	    'log': lambda *x: show_ logwindow(),
 		'tooltips': lambda: qth.addWidgetToolTips(parent)
 	}
 
@@ -125,13 +146,9 @@ def build_logwindow_button(parent, parentLayout=None):
 
 
 def show_logwindow(level=10, socket=True):
-	from qshot import loggers
-	if socket:
-		loggers.addSocketHandler()
-	loggers.getLogger('qshot').setLevel(level)
-
-	from qshot.lib.qdebug import widgets
-	widgets.show_logwindow()
+	qshot.RAISE_HELL('show logwindow')
+	from qshot.lib import show_logwindow2
+	show_logwindow2()
 
 
 '''
@@ -140,7 +157,7 @@ def build_debugbar(parent, app=None):
 	import qshot.qt.qtwidgets2 as qtw2
 	import qshot.qt.qthelpers as qth
 	import qshot.icons2 as qicons
-	from qshot.lib.debug import build_reload_button, build_wing_button
+	from qshot.lib.d ebug import build_reload_button, build_wing_button
 
 	class DebugBar(QtGui.QFrame):
 		def __init__(self, parent, app):
@@ -220,7 +237,6 @@ def list_callable(filename, public_only=True, print_names=False, all_string=Fals
 		else:
 			print(sorted([o[0] for o in result]))
 	return result
-'''
 
 def pprintTooltip(widget, data, hello):
 	"""Add a prettyprinted tooltip to Qt widget."""
@@ -231,6 +247,7 @@ def pprintTooltip(widget, data, hello):
 		widget.setToolTip('<pre>%s\n%s</pre>' % (pprint.pformat(data), hello))
 	except Exception as err:
 		widget.setToolTip('_set_pprintTooltip error: %s>' % repr(err))
+'''
 
 """
 def typecheck(value, objtype, required=False, name=''):
@@ -241,7 +258,7 @@ def typecheck(value, objtype, required=False, name=''):
 	elif value not in (None, qshot.NULL):
 		if not isinstance(value, objtype):
 			raise TypeError('Argument is %s - expected %s' % (type(value), objtype))
-"""
+
 
 def run_with_coverage(func):
 	def wrapper(*args, **kw):
@@ -262,7 +279,7 @@ def run_with_coverage(func):
 
 		return res
 	return wrapper
-
+"""
 from qshot.lib.qdebug.testdata import ANIMALS
 """
 # Various data used when debugging stuff

@@ -16,7 +16,6 @@ import qshot.config as qsconfig
 import qshot.config.dbconfig as dbconfig
 import qshot.icons2 as qicons
 import qshot.qt.qtwidgets as qtw
-import qshot.lib.debug
 import qshot.commands as qscommands
 import qshot.gui.misc as misc
 import qshot.gui.info as info

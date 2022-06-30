@@ -1,15 +1,14 @@
 from __future__ import print_function
 from functools import partial
 import pprint
+import qshot
 from qshot import constants as c
-
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 from qshot.lib import qdebug
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets as qtw
 import qshot.qt.qtwidgets2 as qtw2
-import qshot.lib.debug
 
 SHOW_BOX_DEBUG_WIDGETS = False
 SHOW_DEBUG_WIDGET = qshot.DEV2022

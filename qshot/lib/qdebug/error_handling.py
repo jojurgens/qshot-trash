@@ -45,7 +45,7 @@ def catch_errors(func):
 
 			if config.RAISE_CAUGHT_EXCEPTIONS:
 				import six
-				siz.reraise(*sys.exc_info())
+				six.reraise(*sys.exc_info())
 
 			if config.PRINT_CAUGHT_EXCEPTIONS:
 				print_error('qdebug.catch_errors',

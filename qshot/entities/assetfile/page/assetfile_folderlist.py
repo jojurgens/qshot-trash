@@ -13,7 +13,6 @@ import qshot.qt.projexui.widgets.xtreewidget.xtreewidget as xtree
 from qshot import loggers
 import qshot.gui.widgets.projectmenu as projectmenu
 from qshot.qt.widgets.lineEdit import ClearableLineEdit
-import qshot.lib.debug as qsdebug
 from qshot.api.gallery import folder_hierarchy
 
 CACHE = Path(Path(__file__).parent, '_cache/pickle_%s_%s.pcl')

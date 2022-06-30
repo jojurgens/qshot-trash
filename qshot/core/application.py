@@ -329,8 +329,14 @@ class Application(object):
 
 		elif operation==c.CMD_SHOW_LOGWINDOW:
 			self.gui.setBusyCursor(restore=2000)
-			import qshot.lib.debug
-			qshot.lib.debug.show_logwindow()
+
+			from qshot import loggers
+			if socket:
+				loggers.addSocketHandler()
+			loggers.getLogger('qshot').setLevel(level)
+
+			from qshot.lib.qdebug import widgets
+			widgets.show_logwindow()
 
 		elif self._commands and operation in self._commands._commands:
 			self._execute_with_catch(self._commands._execute_command, operation, **args)

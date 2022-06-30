@@ -117,12 +117,12 @@ class SgTagsEditorWidget(tags_widget.TagsEditorWidget):
 
 
 if __name__=='__main__':
+	import qshot.lib.qdebug.testdata
 	app = QtGui.QApplication([])
 	widget = SgTagsEditorWidget()
 	colorScheme = DarkScheme()
 
-	import qshot.lib.debug
-	completer = QtGui.QCompleter(qshot.lib.debug.ANIMALS, widget)
+	completer = QtGui.QCompleter(qshot.lib.qdebug.testdata.ANIMALS, widget)
 	widget.setCompleter(completer)
 	widget.show()
 	app.exec_()

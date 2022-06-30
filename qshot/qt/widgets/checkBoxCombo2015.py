@@ -589,7 +589,7 @@ def setup(parent, data):
 	return combo
 
 def _demo(parent, data):
-	from qshot.lib.debug import ANIMALS
+	from qshot.lib.qdebug.testdata import ANIMALS
 	import qshot.icons2 as qicons
 	qapp = QtGui.QApplication(sys.argv)
 

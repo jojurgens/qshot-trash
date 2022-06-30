@@ -17,7 +17,6 @@ from qshot import icons2 as qicons
 from qshot.qt import QtGui, QtCore, set_windows_app_id, window2
 import qshot.qt.qtwidgets2 as qtw
 import qshot.qt.gpl.message as msg
-import qshot.lib.debug
 
 from .. import app as qclock_app
 from .. import config

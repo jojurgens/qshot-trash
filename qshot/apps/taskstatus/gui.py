@@ -34,7 +34,6 @@ import qshot.qt.widgets.checkBoxCombo as checkBoxCombo
 from qshot.qt.widgets.separator import Separator
 from qshot.lib.edl.timecode import time_pretty
 from qshot.qt.window import MainWindow
-import qshot.lib.debug as debug
 import qshot.apps.taskstatus.shot_status as shot_status
 import qshot.apps.taskstatus.config as tsconfig
 from qshot.apps.taskstatus.config import DISPLAYCOLUMNS as COL

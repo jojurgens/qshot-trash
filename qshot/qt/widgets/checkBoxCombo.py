@@ -445,7 +445,7 @@ def setup(parent, data=None):
 
 def _demo():
 	import qshot.icons2 as qicons
-	from qshot.lib.debug import ANIMALS
+	from qshot.lib.qdebug.testdata import ANIMALS
 	qapp = QtGui.QApplication(sys.argv)
 	dialog = QtGui.QDialog()
 	dialog.resize(200, 50)

@@ -379,11 +379,6 @@ class Application2(object):
 		else:
 			func()
 		"""
-		elif operation==c.CMD_SHOW_LOGWINDOW:
-			self.gui.setBusyCursor(restore=2000)
-			import qshot.lib.debug
-			qshot.lib.debug.show_logwindow()
-
 		elif self._commands and operation in self._commands._commands:
 			self._execute_with_catch(self._commands._execute_command, operation, **args)
 		elif operation == 'reload_app':

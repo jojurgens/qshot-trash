@@ -11,7 +11,6 @@ from qshot.qt import QtCore, QtGui, Qt
 import qshot.config as CONFIG
 import qshot.entities.note as note_init
 import qshot.icons2 as qicons
-import qshot.lib.debug
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets as qtw
 import qshot.entities.note.notepanel_vis as vis
