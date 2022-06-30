@@ -154,6 +154,7 @@ class ColumnConfig(object):
 				self._columns_config.insert(clothInsertIndex, col)
 			else:
 				self._columns_config.insert(insertIndex, col)
+
 			insertIndex += 1
 
 	def _add_auditing_columns(self, DEPRECATE_datatype=None, defaultWidths=None,
@@ -205,6 +206,7 @@ class ColumnConfig(object):
 		return col
 
 	def applyOverrides(self, entry):
+		# Deprecate this?
 		# 2016-02-03 passing overrides in a new, maybe cleaner way
 		if not getattr(self, 'gridConfig', None):
 			return

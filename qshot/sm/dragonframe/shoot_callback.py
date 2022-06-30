@@ -33,6 +33,8 @@ Arguments should be obvious, except "Action" which can be one of the following:
 
 """
 from __future__ import print_function
+import six
+
 # -seq slate -shot 1073 -take NisseMann-t1 -action SAVE -frame 1 -exposure 1 -exposure_name X1 -image_path G:\\My Drive\\Dragonframe\\slate_1073.dgn\\slate_1073_Take_NisseMann-t1\\take.xml
 import os, sys, time
 import datetime as dt
@@ -110,7 +112,7 @@ if __name__=='__main__':
 	except Exception as err:
 		print('Total wrongess')
 		report_error(err)
-		raise type(err), err, sys.exc_info()[2]
+		six.reraise(*sys.exc_info())
 	#send_zmq_message(message)
 
 	print('Finished in %s sec' % (time.time()-TM))

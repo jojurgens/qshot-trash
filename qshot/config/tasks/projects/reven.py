@@ -1,5 +1,5 @@
-from sabeltann import *
-from sabeltann import _
+from .sabeltann import *
+from .sabeltann import _
 
 PIPELINE_STEPS = _(
     steps = _(Asset    = ('design',

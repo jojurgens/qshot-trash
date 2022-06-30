@@ -21,7 +21,7 @@ def init(database  = _dbconfig.database,
          in_memory = _dbconfig.sqlite_in_memory):
 
 	mysql_url = _dbconfig.mysql_url
-	if qshot.sql.CONNECTION_POOLING:
+	if qshot.sql.config.CONNECTION_POOLING:
 		# Impose a limit on the number of open connections
 		from sqlalchemy.pool import QueuePool
 		poolclass = QueuePool

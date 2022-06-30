@@ -215,7 +215,7 @@ def showMessageBox(parent, level, title, message=''):
 ##	else:
 ##		self._show_messagebox('critical', message, title)
 ##	if raise_exception:
-##		raise type(err), err, sys.exc_info()[2]
+##		six.reraise(*sys.exc_info())
 ##	else:
 ##		self.app.report_exception()
 

@@ -1628,7 +1628,7 @@ SCHEMA = {'Activity': {'_thumbnail': {'column_info': {'no_events': True},
                              'length': 64,
                              'name': 'projectname',
                              'type': 'Unicode'},
-             'qshot_version': {'default': '3.7.0-beta4',
+             'qshot_version': {'default': '3.7.1-beta2',
                                'length': 16,
                                'name': 'qshot_version',
                                'type': 'String'},
@@ -6612,7 +6612,7 @@ if __name__ == '__main__':
 				rowdata['secondary'] = entry['relationship']['secondary']
 			row = [rowdata.get(k, '') for k in headers]
 			tbl.add_row(row)
-		print name.upper()
+		print(name.upper())
 		print(tbl)
 
 	if len(sys.argv)>1:

@@ -29,19 +29,23 @@ class Form(entity_form.Form):
 					continue
 				if old != new:
 					emitData = {
-						'what': what,
+						'what': what.lower(),
 						'column': d,
 						'date': values[d+'Date'],
 						'value': new,
-						'rows': [self.widget.context]
+						'rows': [self.widget._currentRow]
 					}
 					app = qshot.get_app(self)
 					app.message_from_child(qclock_config.constants.FORM_SAVED, emitData)
 
 class FormWidget(entity_form.FormWidget):
 	_titleColumn = 'code'
+	_loadCounter = 0
 	def __init__(self, *x, **xx):
 		super(FormWidget, self).__init__(*x, **xx)
+		app = qshot.get_app(self)
+		app._app_connect(self)
+		self._currentRow = {'id': -1}
 
 	def build(self, uiClass):
 		entity_form.FormWidget.build(self, uiClass) # super
@@ -98,9 +102,16 @@ class FormWidget(entity_form.FormWidget):
 		#return values
 
 	def populate(self, values):
-		self.context = values
-		self._initialValues = {}
-		self.gui.titleLabel.setText(values['activity_label'])
+		self._loadCounter += 1
+		#self.context = values
+		self._currentRow = values
+		self._initialValues = {}#'id': values['id']}
+		if qshot.DEBUGMODE:
+			self.gui.titleLabel.setText('%s (%s)' % (values['activity_label'],
+			                                         self._loadCounter))
+		else:
+			self.gui.titleLabel.setText(values['activity_label'])
+
 		for d in ('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'):
 			day = values['days'][d]
 			qth.setValue2(self.widgets[d+'Label2'],
@@ -117,6 +128,12 @@ class FormWidget(entity_form.FormWidget):
 			self._initialValues[d+'Comment'] = day.get('comment')
 
 
+	def contextChanged(self, context):
+		# Find the context.qclock_entries day entry that matches what's
+		# currently loaded in form
+		updatedRows = [x for x in context.qclock_entries if x['id']==self._currentRow['id']]
+		if updatedRows:
+			self.populate(updatedRows[0])
 
 Form._formWidgetClass = FormWidget
 

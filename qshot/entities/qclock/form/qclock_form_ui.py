@@ -19,11 +19,11 @@ class Ui_Form(object):
 
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
-		Form.resize(318, 695)
+		Form.resize(318, 662)
 		Form.setMaximumSize(QtCore.QSize(16777215, 16777215))
 
 		self.verticalLayout = QtGui.QVBoxLayout(Form)
-		self.verticalLayout.setSpacing(6)
+		self.verticalLayout.setSpacing(10)
 		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
 
 		self.titleLabel = QtGui.QLabel(Form)
@@ -51,7 +51,7 @@ class Ui_Form(object):
 		self.verticalLayout.addWidget(self.line)
 
 		self.d1_monWidget = QtGui.QWidget(Form)
-		self.d1_monWidget.setMinimumSize(QtCore.QSize(0, 0))
+		self.d1_monWidget.setMinimumSize(QtCore.QSize(0, 55))
 		self.d1_monWidget.setMaximumSize(QtCore.QSize(16777215, 16777215))
 		self.d1_monWidget.setObjectName(_fromUtf8("d1_monWidget"))
 
@@ -114,7 +114,7 @@ class Ui_Form(object):
 		self.verticalLayout.addWidget(self.d1_monWidget)
 
 		self.d2_tueWidget = QtGui.QWidget(Form)
-		self.d2_tueWidget.setMinimumSize(QtCore.QSize(0, 0))
+		self.d2_tueWidget.setMinimumSize(QtCore.QSize(0, 55))
 		self.d2_tueWidget.setMaximumSize(QtCore.QSize(16777215, 16777215))
 		self.d2_tueWidget.setObjectName(_fromUtf8("d2_tueWidget"))
 
@@ -177,7 +177,7 @@ class Ui_Form(object):
 		self.verticalLayout.addWidget(self.d2_tueWidget)
 
 		self.d3_wedWidget = QtGui.QWidget(Form)
-		self.d3_wedWidget.setMinimumSize(QtCore.QSize(0, 0))
+		self.d3_wedWidget.setMinimumSize(QtCore.QSize(0, 55))
 		self.d3_wedWidget.setMaximumSize(QtCore.QSize(16777215, 16777215))
 		self.d3_wedWidget.setObjectName(_fromUtf8("d3_wedWidget"))
 
@@ -240,7 +240,7 @@ class Ui_Form(object):
 		self.verticalLayout.addWidget(self.d3_wedWidget)
 
 		self.d4_thuWidget = QtGui.QWidget(Form)
-		self.d4_thuWidget.setMinimumSize(QtCore.QSize(0, 0))
+		self.d4_thuWidget.setMinimumSize(QtCore.QSize(0, 55))
 		self.d4_thuWidget.setMaximumSize(QtCore.QSize(16777215, 16777215))
 		self.d4_thuWidget.setObjectName(_fromUtf8("d4_thuWidget"))
 
@@ -303,7 +303,7 @@ class Ui_Form(object):
 		self.verticalLayout.addWidget(self.d4_thuWidget)
 
 		self.d5_friWidget = QtGui.QWidget(Form)
-		self.d5_friWidget.setMinimumSize(QtCore.QSize(0, 0))
+		self.d5_friWidget.setMinimumSize(QtCore.QSize(0, 55))
 		self.d5_friWidget.setMaximumSize(QtCore.QSize(16777215, 16777215))
 		self.d5_friWidget.setObjectName(_fromUtf8("d5_friWidget"))
 
@@ -366,7 +366,7 @@ class Ui_Form(object):
 		self.verticalLayout.addWidget(self.d5_friWidget)
 
 		self.d6_satWidget = QtGui.QWidget(Form)
-		self.d6_satWidget.setMinimumSize(QtCore.QSize(0, 0))
+		self.d6_satWidget.setMinimumSize(QtCore.QSize(0, 55))
 		self.d6_satWidget.setMaximumSize(QtCore.QSize(16777215, 16777215))
 		self.d6_satWidget.setObjectName(_fromUtf8("d6_satWidget"))
 
@@ -429,7 +429,7 @@ class Ui_Form(object):
 		self.verticalLayout.addWidget(self.d6_satWidget)
 
 		self.d7_sunWidget = QtGui.QWidget(Form)
-		self.d7_sunWidget.setMinimumSize(QtCore.QSize(0, 0))
+		self.d7_sunWidget.setMinimumSize(QtCore.QSize(0, 55))
 		self.d7_sunWidget.setMaximumSize(QtCore.QSize(16777215, 16777215))
 		self.d7_sunWidget.setObjectName(_fromUtf8("d7_sunWidget"))
 

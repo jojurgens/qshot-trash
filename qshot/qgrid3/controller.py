@@ -277,26 +277,23 @@ class Controller(QtCore.QObject):
 	def __SELECTION_______________________________(x): pass
 
 	def _selectNextPrevRow(self, which):
-		indexes = self.selectedIndexes() # bah, returns all columns
-		indexes = dict((x.row(),x) for x in indexes)
-		rows = []
-		for r in sorted(indexes.keys()):
-			rows.append(indexes[r])
-		if not rows:
-			return
-
-		if which == 'next':
-			newRow = rows[-1].row()+1
-			if newRow >= self.model().rowCount():
-				newRow = 0 # cycle from top
-			newIndex = self.model().index(newRow, 0)
+		selectedRowNumbers = [idx.row() for idx in self.selectedIndexes()]
+		selectedRowNumbers = sorted(set(selectedRowNumbers))
+		if not selectedRowNumbers:
+			newIndex = self.model().index(0, 0)
 		else:
-			newRow = rows[0].row()-1
-			if newRow == -1:
-				newRow = self.model().rowCount()-1
-			newIndex = self.model().index(newRow, 0)
+			if which == 'next':
+				newRow = selectedRowNumbers[-1] + 1
+				if newRow >= self.model().rowCount():
+					newRow = 0 # cycle from top
+				newIndex = self.model().index(newRow, 0)
+			else:
+				newRow = selectedRowNumbers[0] + 1
+				if newRow == -1:
+					newRow = self.model().rowCount()-1
+				newIndex = self.model().index(newRow, 0)
 
-		self.viewManager.currentView.clearSelection(blockSignals=True)
+		self.viewManager.currentView.clearSelection()
 		self.viewManager.selectRows([newIndex])
 
 	def selectNext(self):
@@ -391,7 +388,8 @@ class Controller(QtCore.QObject):
 	def __LOAD____________________________________(x): pass
 
 	def load(self, data=None, emit_layout_changed=True,
-	         inject=False, highlight=None, slectRows=False, secret=''):
+	         inject=False, highlight=None, slectRows=False, scrollTo=True,
+			 secret=''):
 		# FixMe: When loading grid, this gets called twice.
 		#        First when clearing grid, then when populating. Stupid
 		if not secret:
@@ -402,10 +400,10 @@ class Controller(QtCore.QObject):
 			qshot.RAISE_HELL('Controller.load inject')
 			new_rows = self.DATA.addRows(data) # reloadRefactor
 			self._onDisplayDataBuilt(self.DATA)
-			if slectRows:
-				self.viewManager.selectRowsById([x['id'] for x in data])
-			if highlight:
-				self.DATA.highlightRows(new_rows, highlight)
+			#if slectRows:
+			#	self.viewManager.selectRowsById([x['id'] for x in data])
+			#if highlight:
+			#	self.DATA.highlightRows(new_rows, highlight)
 		else:
 			data_class = self._classes['Data']
 			isinstance(data, _qgrid_data.DisplayData)
@@ -420,10 +418,10 @@ class Controller(QtCore.QObject):
 							  controller = None)
 			isinstance(DATA, _qgrid_data.DisplayData)
 			self._onDisplayDataBuilt(DATA)
-			if highlight:
-				self._log.warn('Controller.load() - not implemented: highlight')
-			if slectRows:
-				self.viewManager.selectRowsById(slectRows)
+		if highlight:
+			self._log.warn('Controller.load() - not implemented: highlight')
+		if slectRows:
+			self.viewManager.selectRowsById(slectRows, scrollTo=scrollTo)
 	_loadGrid = lambda slf, *x, **xx: slf.load(secret='3e12er2r', *x, **xx)
 
 	def clear(self, secret=''):
@@ -517,7 +515,7 @@ class Controller(QtCore.QObject):
 				self.VIEW._emitSelectionChange('after', caller='Controller._onDisplayDataBuilt')
 			self._initialLoadDone = True
 
-		if qshot.DEBUGMODE:
+		if _qgrid_config.VERY_BIG_TOOLTIP:
 			self.viewManager._setDebugToolTip()
 
 	def updateRows(self, rowData, insertNew=False,
@@ -532,7 +530,7 @@ class Controller(QtCore.QObject):
 		if not secret:
 			qshot.RAISE_HELL('Dont call Rowdata.update directly')
 		if emitSelectionChanged is not None:
-			qshot.RAISE_HELL('okay this is used')
+			qshot.RAISE_HELL('pkay this is used')
 
 		# navigation helpers...
 		from .data import RowDataX, DisplayData
@@ -545,9 +543,12 @@ class Controller(QtCore.QObject):
 		# The row data passed here must be the complete data, so in order to
 		# fetch data from the database and add the results to an already
 		# populated grid, use GridLoader.load17(), which will do the actual
-		# database query and then passs the results to here
+		# database query and then pass the results to here
 		# FixMe: Clear cache -- FixMeMeMe - does it really have to be the complete data?
-		self.__log.debug('updateRows (%i entities), caller: %s' % (len(rowData), caller))
+		self._log.debug('updateRows (%i entities), caller: %s' % (len(rowData), caller))
+
+		if emitSelectionChanged is not None:
+			qshot.RAISE_HELL('okay this is used')
 
 		if not isinstance(rowData, (list, tuple)) and 'entitylist' not in str(type(rowData)):
 			rowData = [rowData]
@@ -580,7 +581,7 @@ class Controller(QtCore.QObject):
 				self.viewManager.scrollToById(ids)
 		#if not newRows
 
-	_gridUpdateRows = lambda slf, *x, **xx: slf.updateRows(secret='skdjkdj', *x, **xx)
+	_gridUpdateRows = lambda slf, *x, **xx: slf.updateRows(secret=xx.pop('secret', 'skdjkdj'), *x, **xx)
 	assert qshot.constants.QGRID_UPDATEROWS
 
 	'''

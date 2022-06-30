@@ -8,8 +8,11 @@ import unittest
 from qshot.api.config2 import DbConfigs
 from qshot.sql.model import Config2, Project
 from qshot.lib.qdebug import assert_raises
-import _setup_testdata
-USER = _setup_testdata.create_current_user()
+
+sys.path.insert(0, '..') # py3 go to hell
+from tests import _setup_testdata
+_setup_testdata.create_current_user()
+sys.path.pop(0)
 
 
 class test_Api_Config(object):#unittest.TestCase):

@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
-from __future__ import print_function
+from __future__ import print_function, absolute_import
+from qshot.qsix import basestring
 
 __all__ = ['Importer', 'ImportEdl'] # , 'KnertenImportApp', 'SabeltannImportApp']
 
@@ -23,6 +24,31 @@ import time
 import datetime as dt
 import warnings
 
+if __name__=='__main__':
+	# Python 3 go to hell. Fix later
+	app = ImportEdl(project='heltsuper',
+					sequence = 'q023.0',
+					version_number = 1,
+					projectdir = r'N:/heltsuper/feature',
+					import_dir = r'N:/{PROJECTNAME}/feature\editorial\qshot_import\animatic01\q023.0_animatic01_v001',
+					edit_name = 'animatic01',
+					cut_range = None,
+					fps = 24,
+					path_audio = 'q023.0_animatic01_v001.wav',
+					path_movie = 'q023.0_animatic01_v001_h264.mov',
+					path_edl = 'q023.0_animatic01_v001.edl',
+					enforce_start_on_zero = True,
+					auto_rename_shots = False,
+					visitors = None,
+					dry_run = False)
+	app.import_sequence()
+	Importer.execute
+	app.export_audio(skip_existing=False, overwrite=True)
+	app.export_thumbnails()
+
+
+
+
 import qshot
 from qshot import Path
 import qshot._ipython
@@ -30,8 +56,8 @@ import qshot.sql.model as m
 import qshot.thumbnail
 import qshot.lib.edl.EDL as edl
 
-from paths import EditPaths
-import support
+from .paths import EditPaths
+from . import support
 
 from qshot import loggers
 loggers.QSHOT_LOGGER.setLevel(loggers.NAG2)
@@ -959,24 +985,3 @@ def _commit():
 	LOG.debug('%i dirty records' % len(session.dirty))
 	LOG.debug('%i new records' % len(session.new))
 	m.Project.commit()
-
-if __name__=='__main__':
-	app = ImportEdl(project='heltsuper',
-					sequence = 'q023.0',
-					version_number = 1,
-					projectdir = r'N:/heltsuper/feature',
-					import_dir = r'N:/{PROJECTNAME}/feature\editorial\qshot_import\animatic01\q023.0_animatic01_v001',
-					edit_name = 'animatic01',
-					cut_range = None,
-					fps = 24,
-					path_audio = 'q023.0_animatic01_v001.wav',
-					path_movie = 'q023.0_animatic01_v001_h264.mov',
-					path_edl = 'q023.0_animatic01_v001.edl',
-					enforce_start_on_zero = True,
-					auto_rename_shots = False,
-					visitors = None,
-					dry_run = False)
-	app.import_sequence()
-	Importer.execute
-	app.export_audio(skip_existing=False, overwrite=True)
-	app.export_thumbnails()

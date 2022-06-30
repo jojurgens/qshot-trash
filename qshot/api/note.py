@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function, absolute_import
+from qshot.qsix import basestring
 
 __all__ = ['create_note', 'set_step', 'attach_image', 'save_annotated_image',
            'remove_annotated_image', 'find_notes_by_linked_entity']
@@ -544,7 +545,7 @@ def set_thumbnail_from_entity(note, attachment=None, commit=True): # from 3.5
 		note.commit()
 
 
-from UserList import UserList
+from qshot.qsix import UserList
 class NoteList(UserList):
 	"""Just trying out"""
 	def __init__(self, data):

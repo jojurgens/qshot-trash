@@ -1,4 +1,5 @@
 from __future__ import print_function, division
+from qshot.qsix import unicode, long
 import time
 import datetime as dt
 
@@ -193,6 +194,8 @@ def fetch_linked_tasks(link_type,
 			# This is an older task with Tripletex days only
 			# Add columns excpected by TaskSummary delegate
 			whored, remaining = t['worked'] or 0, t['remaining'] or 0
+			assert c.TASK_WORKED == 'worked_total_days'
+			assert c.TASK_REMAIN == 'remain_total_days'
 			ugly_merge_placeholder = {
 			    'timelogs':     [],
 			    'worked1_hours':      whored * 7.5,
@@ -200,9 +203,9 @@ def fetch_linked_tasks(link_type,
 			    'worked1_days':       whored,
 			    'worked2_days':       whored,
 			    'worked_total_hours': whored * 7.5,
-			    'worked_total_days':  whored,
+			    c.TASK_WORKED:        whored,
 			    'remain_total_hours': remaining * 7.5,
-			    'remain_total_days':  remaining
+			    c.TASK_REMAIN:        remaining
 			}
 			t.update(ugly_merge_placeholder)
 

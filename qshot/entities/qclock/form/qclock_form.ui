@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>318</width>
-    <height>695</height>
+    <height>662</height>
    </rect>
   </property>
   <property name="maximumSize">
@@ -21,7 +21,7 @@
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <property name="spacing">
-    <number>6</number>
+    <number>10</number>
    </property>
    <item>
     <widget class="QLabel" name="titleLabel">
@@ -93,7 +93,7 @@
      <property name="minimumSize">
       <size>
        <width>0</width>
-       <height>0</height>
+       <height>55</height>
       </size>
      </property>
      <property name="maximumSize">
@@ -234,7 +234,7 @@
      <property name="minimumSize">
       <size>
        <width>0</width>
-       <height>0</height>
+       <height>55</height>
       </size>
      </property>
      <property name="maximumSize">
@@ -375,7 +375,7 @@
      <property name="minimumSize">
       <size>
        <width>0</width>
-       <height>0</height>
+       <height>55</height>
       </size>
      </property>
      <property name="maximumSize">
@@ -516,7 +516,7 @@
      <property name="minimumSize">
       <size>
        <width>0</width>
-       <height>0</height>
+       <height>55</height>
       </size>
      </property>
      <property name="maximumSize">
@@ -657,7 +657,7 @@
      <property name="minimumSize">
       <size>
        <width>0</width>
-       <height>0</height>
+       <height>55</height>
       </size>
      </property>
      <property name="maximumSize">
@@ -798,7 +798,7 @@
      <property name="minimumSize">
       <size>
        <width>0</width>
-       <height>0</height>
+       <height>55</height>
       </size>
      </property>
      <property name="maximumSize">
@@ -939,7 +939,7 @@
      <property name="minimumSize">
       <size>
        <width>0</width>
-       <height>0</height>
+       <height>55</height>
       </size>
      </property>
      <property name="maximumSize">

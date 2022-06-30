@@ -65,6 +65,10 @@ class TreeItem(object):
 		# FIXME: This is very similar to getRowData
 		#        getRowData() is in RowData() and also returns item
 		#        rowInfo() is on TreeItem, so it just passes the item
+		_rowObject = {k: v for k, v in self.rowObject.__dict__.items()
+					   if not k.startswith('_')} # keep local reference for debug
+		_isGroupingRow = self.isGroupingRow
+
 		itemX, colConfigX, rowDataX, cellDataX = \
 		    self.rowObject.getRowData(index2017, self, colConfigX, caller=caller)
 		assert itemX == self
@@ -79,7 +83,7 @@ class TreeItem(object):
 			result = []
 			for thing in returnWhat:
 				if thing=='item':
-					result.append(itemX)
+					result.append(self)
 				elif thing.startswith('col'):
 					result.append(colConfigX)
 				elif thing.lower().startswith('row'):
@@ -338,11 +342,17 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 
 	def setData(self, index, newValue, role):
 		self._log.debug('')
+
 		if qgrid_config.MODELTEST:
 			return
 		if self.DESTROYED:
 			qshot.RAISE_HELL('object is destroyed')
+
 		item = index.internalPointer()
+		if not item.__dict__:
+			if _DIE_ON_EXCEPTIONS:
+				raise ModelFuckFail("Item dict is empty")
+
 		if item.isGroupingRow:
 			if _DIE_ON_EXCEPTIONS:
 				raise ModelFuckFail("Can't set data on group rows")
@@ -353,6 +363,16 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 		rowObjectX = item.rowObject
 		rowDataX = rowObjectX._rowSourceData18
 		colConfigX = self.COLUMNS.get(index.column())
+
+		if qshot._RUNNING_QCLOCK2 and 'days' in rowDataX:
+			if not newValue:
+				newValue = 0
+			if rowDataX['days'][colConfigX.code].get('hours') != float(newValue):
+				self.modelDataEdited.emit({'column': colConfigX.code,
+										   'rows':   [rowDataX],
+										   'value':  newValue,
+										   'caller': 'Model.setData'})
+			return
 
 		if rowDataX[colConfigX.code] == newValue:
 			self._log.debug('Data not changed. Abort setting model data')
@@ -694,23 +714,25 @@ class TreeModel(_TreeModelCore):
 			                 _DIE_ON_RAISE_HELL, ModelFuckFail, True)
 			return
 
-		self._log.debug('TreeModel.sort - %s, %s' % (numcol, order))
-
 		if hasattr(self, 'setting_sortingEnabled'):
 			# Somehow, self.sort() gets called when calling self.setSortingEnabled(True)
 			return
+
 		if hasattr(self, 'settingModel'):
 			return
+
+		if len(self.COLUMNS) <= numcol:
+			# Prefs were probably saved by another Qshot version with larger number of columns
+			##raise ModelFuckFail('Cannot sort by column %i; column count is %s'\
+			##                % (numcol, len(self.COLUMNS)))
+			return
+
+		self._log.debug('TreeModel.sort - %s, %s' % (numcol, order))
 
 		self.layoutAboutToBeChanged.emit()
 		if not _initial_sort:
 			# saves grid selection etc
 			self.beforeSort.emit(numcol, order, _initial_sort)
-
-		if len(self.COLUMNS) <= numcol:
-			# Prefs were probably saved by another Qshot version with larger number of columns
-			raise ModelFuckFail('Cannot sort by column %i; column count is %s'\
-			                % (numcol, len(self.COLUMNS)))
 
 		column = self.COLUMNS.get(numcol)
 

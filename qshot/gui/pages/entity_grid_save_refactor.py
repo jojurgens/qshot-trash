@@ -142,7 +142,9 @@ def GRID_onDataChanged(self, column, entities, value, caller='', highlight=False
 	# Update the source data and delete any cached attributes on each row.
 	# Todo: highligh cells
 	self._log.debug('%s - Save done - update grid' % self._logName)
-	self.gridUpdater.updateRows(changed, highlight=len(changed)>1, caller='save_refactor.GRID_onDataChanged')
+	assert c.QGRID_UPDATEROWS
+	self._gridUpdateRows(changed, highlight=len(changed)>1,
+						 caller='save_refactor.GRID_onDataChanged')# reloadRefactor
 	self.appGrid.window.setCursor(Qt.ArrowCursor)
 	return result
 
@@ -179,8 +181,9 @@ def _disgustingCustomColumnHack(self, colname, entities, value):
 	    colname: value}]
 
 	self._log.debug('%s - Save done - update grid' % self._logName)
-	self.gridUpdater.updateRows(changed, highlight=True,
-	                            caller='save_refactor._disgustingCustomColumnHack')
+	assert c.QGRID_UPDATEROWS
+	self._gridUpdateRows(changed, highlight=True,
+	                     caller='save_refactor._disgustingCustomColumnHack')
 	self.view3().repaint()
 
 	# Oh my God, let's try to make Python BLEED
@@ -200,8 +203,9 @@ def _disgustingCustomColumnHack(self, colname, entities, value):
 	}]
 
 	shotpage = self.appGrid.page()
-	shotpage.pageGrid.gridUpdater.updateRows(shotChanged, highlight=True,
-	                                         caller='save_refactor._disgustingCustomColumnHack')
+	assert c.QGRID_UPDATEROWS
+	shotpage.pageGrid._gridUpdateRows(shotChanged, highlight=True,
+									  caller='save_refactor._disgustingCustomColumnHack')# reloadRefactor
 	self.appGrid.window.setCursor(Qt.ArrowCursor)
 	shotpage.pageGrid.view3().repaint()
 
@@ -270,7 +274,7 @@ def _uglyOldMultiSaveShots(self, colname, ids, value):
 qshot._SPAGHETTI = 'save tasks need total refactor'
 def saveTask2018(self, args):
 	self._log.debug('Save task')
-	isinstance(self.pageGrid.gridUpdater, entity_grid.GridInject)
+	isinstance(self.pageGrid.gridUpdater, entity_grid.GridUpdater)
 	import qshot.api.task as api_task # lazy import
 	self.widget.setCursor(Qt.BusyCursor)
 	currentSelection = self.selectedEntities()
@@ -299,7 +303,8 @@ def saveTask2018(self, args):
 
 	if tasks:
 		if self.page_type=='Task':
-			self.pageGrid.gridUpdater.updateRows(tasks, caller='saveTask2018') # qclock
+			assert c.QGRID_UPDATEROWS
+			self.pageGrid._gridUpdateRows(tasks, caller='saveTask2018') # qclock
 		else:
 			injectData = {}
 			for t in tasks:

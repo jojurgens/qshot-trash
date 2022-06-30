@@ -12,8 +12,8 @@ from qshot.lib.dicts import odict, sdict
 from qshot import loggers
 
 from qshot import Path
-import projectpaths_template
-import _properties_mixin
+from . import projectpaths_template
+from . import _properties_mixin
 PATH = Path
 
 #PADDING = 4

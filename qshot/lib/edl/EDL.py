@@ -68,10 +68,10 @@ D = dissovle
 
 import os
 import datetime
-from UserList import UserList
+from qshot.qsix import UserList
 import qshot._ipython
-from frames_per_second import FPS
-from timecode import TimeCode, _MINUS_ONE, _PLUS_ONE
+from .frames_per_second import FPS
+from .timecode import TimeCode, _MINUS_ONE, _PLUS_ONE
 
 SKIP_BLACK = True
 
@@ -302,7 +302,8 @@ class EditList(UserList):
 			ed.__dict__ = item
 			return ed
 		else:
-			raise TypeError, "Can't %s item of type %s. Use Cut or dict" % (what, type(item))
+			raise TypeError("Can't %s item of type %s. Use Cut or dict"
+							% (what, type(item)))
 
 	def delete_black(self):
 		'''Removes any BL (black/empty) clips from ``self.data``.

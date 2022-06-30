@@ -1,5 +1,7 @@
 # -*- coding: utf-8-*-
-from __future__ import print_function
+from __future__ import print_function, absolute_import
+import six
+from qshot.qsix import basestring, unicode, long
 
 __all__ = ['RequiredFieldMissing', 'Base', 'EntityBase', 'ProjectLink_mixin',
            'SequenceLink_mixin', 'ShotLink_mixin', 'Thumbnail_mixin']
@@ -19,13 +21,12 @@ import qshot.lib.helpers as h
 from qshot import loggers
 import qshot.thumbnail
 
-#import qshot.sql
-from . import FLASK_SQA_HACK
-from . import capitalize as cap
+from .helpers import _capitalize as cap
 from . import helpers as sqh
+from . import config
 
 
-if FLASK_SQA_HACK:
+if config.FLASK_SQA_HACK:
 	# Use flask_sqlalchemy instead of Qshot's butt ugly session system.
 	# Still only testing this. Events not supported
 	tm = time.time()
@@ -69,11 +70,7 @@ class Base(object):
 
 	def __init__(self, **kwargs):
 		self._log.nag('')
-		##try:
-		##	self._log.debug(unicode(kwargs)) # unicode!
-		##except:
-		##	self._log.debug('%s.__init__(?)' % self.__class__.__name__)
-		columns = self.__table__.columns._data
+		columns = self.columns()
 		self.DATA = self.__dict__
 
 		if 'code' in kwargs:
@@ -105,8 +102,8 @@ class Base(object):
 			self.created_by_str = qshot.LoggedInUser.name
 
 	def _set_joined_attr(self, key, value):
-		columns = self.__table__.columns._data
-		column = columns.get(key)
+		qshot.RAISE_HELL('okay this is used')
+		column = self.columns().get(key)
 		if isinstance(value, (list, tuple)):
 			if not value:
 				setattr(self, key, None)
@@ -127,8 +124,7 @@ class Base(object):
 		return getattr(self, key)
 
 	def __setitem__(self, key, value):
-		columns = self.__table__.columns._data
-		column = self.__table__.columns._data.get(key)
+		column = self.columns().get(key)
 		if column is not None and column.info.get('join'):
 			self._set_joined_attr(key, value)
 		else:
@@ -204,13 +200,12 @@ class Base(object):
 
 	def _get_session(cls):
 		if not cls._SESSION:
-			import qshot.sql.session
-			cls._SESSION.append(qshot.sql.session.SESSION)
+			from . import session
+			cls._SESSION.append(session.SESSION)
 			msg = 'init session (%s)' % str(cls._SESSION).split(' ')[-1][:-1]
 			cls._log.nag(msg, classname=cls.__name__)
 
-		import qshot.sql
-		if qshot.sql.PRINT_SESSION_ID:
+		if config.PRINT_SESSION_ID:
 			print('get', unicode(cls._SESSION).split(' ')[-1][:-1])
 
 		return cls._SESSION[0]
@@ -232,7 +227,7 @@ class Base(object):
 	def _auto_replace_session(cls):
 		if cls._SESSION and not cls._SESSION[0].is_active:
 			pass #cls._replace_sessions(caller='query', print_=True)
-		elif not qshot.sql.AUTO_REPLACE_SESSION:
+		elif not config.AUTO_REPLACE_SESSION:
 			return
 
 		# OH MY GOD I HOPE THIS WORKS!!!!! 2020-01-22
@@ -244,7 +239,7 @@ class Base(object):
 
 			# How long has the session been open?
 			session_age = (dt.datetime.now() - session._OPENED).seconds
-			if session_age > qshot.sql.MAX_ALLOWED_SESSION_AGE:
+			if session_age > config.MAX_ALLOWED_SESSION_AGE:
 				# Database connection has been open longer than what is allowed.
 				# Replace with a new one
 				print('_auto_replace_session() - session age: %i sec', session_age)
@@ -252,7 +247,7 @@ class Base(object):
 
 	@classmethod
 	def commit(cls, auto_reconnect=True, quiet=False,
-	           catch_errors=qshot.sql.CATCH_SQL_COMMIT_ERRORS,
+	           catch_errors=config.CATCH_SQL_COMMIT_ERRORS,
 	           events=None, is_precommit=False):
 		"""
 		Shortcut to ``session.commit`` - with some basic error handling that
@@ -269,9 +264,9 @@ class Base(object):
 
 		if events is not None:
 			# Todo: Make sure no events are saved, delete those that have been created?
-			import qshot.sql.events
-			current_event_state = qshot.sql.events.NO_EVENTS2
-			qshot.sql.events.NO_EVENTS2 = not events
+			from . import events as _events_module
+			current_event_state = _events_module.NO_EVENTS2
+			events.NO_EVENTS2 = not events
 
 		if hasattr(cls.session, 'DONT_EVEN_THINK_ABOUT_IT'):
 			# Cheap hack to make absolutely sure that nothing is committed by
@@ -291,18 +286,17 @@ class Base(object):
 				print('session commit error: %s' % repr(err))
 				import qshot
 				if not quiet \
-				   and qshot.sql.USE_SESSION_ERROR_CALLBACK \
-				   and qshot.sql.EXCEPTION_CALLBACK:
+				   and config.USE_SESSION_ERROR_CALLBACK \
+				   and config.EXCEPTION_CALLBACK:
 					# Do stuff such as displaying a message box in the gui
 					# informing the user that the database got sick
-					qshot.sql.EXCEPTION_CALLBACK('commit', err)
+					config.EXCEPTION_CALLBACK('commit', err)
 
 				if auto_reconnect:
 					sqh.replace_sessions(caller='commit', exception=err, print_=True)
 
 		if events is not None:
-			qshot.sql.events.NO_EVENTS2 = current_event_state
-
+			_events_module.NO_EVENTS2 = current_event_state
 
 	def add_to_session(self, commit=False):
 		"""Equivalent to doing ``self.session.add(self)``"""
@@ -485,7 +479,7 @@ class Base(object):
 				raise qshot.exc.FindOneError('Could not find any %s matching filters'
 											 % cls.__tablename__.lower())
 			else:
-				raise type(err), err, sys.exc_info()[2]
+				six.reraise(*sys.exc_info())
 
 
 	def __misc(): pass
@@ -501,7 +495,9 @@ class Base(object):
 		   >>> column.columns
 		   [Column('code', String(length=256), table=<Asset>)]
 		'''
-		#for col in model._sa_class_manager.mapper.mapped_table.columns:
+		# Can probably find the same using private properties:
+		# self.__table__.columns._data / _collection
+		# _data.keys() / [k for k, col in columns._collection]
 		from sqlalchemy.orm import class_mapper
 
 		result = {}
@@ -514,9 +510,7 @@ class Base(object):
 					result[prop.key] = prop
 			else:
 				raise TypeError(prop.strategy_wildcard_key)
-
 		return result
-
 
 	@classmethod
 	def _instrumented_attributes(class_):
@@ -552,7 +546,8 @@ class Base(object):
 		   'type': 'RelationshipProperty',
 		   'uselist': True}
 		'''
-		import qshot.sql.util.introspect as introspect
+		qshot.RAISE_HELL('[hello there')
+		from .util import introspect
 		if column:
 			data = introspect.get_column_metadata(cls, column, detailed)
 		else:
@@ -566,6 +561,7 @@ class Base(object):
 
 	@classmethod
 	def get_column_info_all(cls):
+		qshot.RAISE_HELL('[hello there')
 		data = {}
 		for col in cls.columns():
 			data[col] = cls.get_column_info(col)
@@ -580,7 +576,6 @@ class Base(object):
 			value = int(value)
 		return value
 
-
 	def _validate_float(self, value, set_zero_to_none=False):
 		if not value:
 			if set_zero_to_none:
@@ -589,7 +584,6 @@ class Base(object):
 		if isinstance(value, basestring):
 			return float(value.replace(',','.'))
 		return value
-
 
 	def _validate_int(self, value, set_zero_to_none=False):
 		if not value:
@@ -604,7 +598,6 @@ class Base(object):
 		if isinstance(value, basestring):
 			value = int(value)
 		return value
-
 
 	def _validate_float(self, value, set_zero_to_none=False):
 		if not value:
@@ -677,10 +670,9 @@ class EntityBase(Base):
 	def __init__(self, code='', project=None, **kwargs):
 		if project:
 			kwargs['project'] = project
-
 		super(EntityBase, self).__init__(code=code, **kwargs)
 
-		columns = self.__table__.columns._data
+##		columns = self.__table__.columns._data
 
 ##		# Always set project first, since we *may* need it when validating code (ProjectFile, for example)
 ##		if project:

@@ -191,6 +191,7 @@ textRect.setWidth(textRect.width() - iconRect.width());
 
 
 def Assetfile_injectValue(self, columnName, entities):
+	qshot.constants.REFACTOR_THE_SHIT_OUT_OF_THIS
 	qshot.constants.MEDIAVIEWER_INJECT_VALUE # ide navigation
 	#self.pageGrid.gridUpdater.injectRows(entities)
 	#data = dict((x['id'], x[columnName]) for x in entities)

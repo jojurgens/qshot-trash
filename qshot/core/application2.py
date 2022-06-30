@@ -1,6 +1,7 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function
 from __future__ import absolute_import
+import six
 
 __all__ = ['Api2', 'AppRegistry', 'Application', 'Cache', 'Commands', 'Gui',
            'connect_app2018', 'connect_to_app2', 'connect_app',
@@ -486,8 +487,7 @@ class Application2(object):
 
 	def raise_exception(self, err):
 		"""Re-raise an exception with the original message and traceback."""
-		#self.__log.error(repr(err))
-		raise type(err), err, sys.exc_info()[2]
+		six.reraise(*sys.exc_info())
 	"""
 	def __data(self): pass
 	# Not quite sure if these belong here, or should be on QshotApp class
@@ -543,7 +543,7 @@ class Application2(object):
 				session.EVENTLOG_SESSION.close()
 		except Exception as err:
 			if 'Lost connection to MySQL server during query' not in str(err):
-				raise type(err), err, sys.exc_info()[2]
+				six.reraise(*sys.exc_info())
 
 	def apply_dark_scheme(select):
 		from qshot.qt.style import applyStyle

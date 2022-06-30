@@ -1,10 +1,10 @@
-from __future__ import print_function
+from __future__ import print_function, absolute_import
 
 import qshot
 import qshot.sql.helpers as sqh
 import qshot.config as CONFIG
 import qshot.lib.helpers as h
-import db
+from . import db
 from ._base import _auto_session, m, UniqueNameError
 from . import cache
 

@@ -109,12 +109,11 @@ class QClockWindow2(window2.FunkyWindow):
 		header = widgets.Header(self, self.app.user, self.app.date)
 		header.userChanged.connect(self.userChangedSignal)
 		header.reloadClicked.connect(
-			lambda *x: self.app.set_context(force=True, secret=123))
+			lambda *x: self.app.set_context(force=True))
 
 		if qshot._SHOW_OLD_QCLOCK_PAGE:
 			header.dateChanged.connect(self.dateChangedSignal)
 			header.submitClicked.connect(self.submit)
-			#self.mainLayout.addLayout(header.ui.mainLayout)
 			header.ui.widget.setFixedHeight(80)
 		else:
 			header.ui.widget.setFixedHeight(70)
@@ -124,7 +123,6 @@ class QClockWindow2(window2.FunkyWindow):
 	def _setupQshotFrame(self, cls, layout):
 		widget = cls(self, self.app, self.app.user, self.app.date)
 		layout.addWidget(widget)
-		#widget.gridSelectionChangedSignal.connect(self.refreshSummary)
 		return widget
 
 	def contextChanged(self, context):
@@ -146,7 +144,6 @@ class QClockWindow2(window2.FunkyWindow):
 
 	def submit(self):
 		LOG.debug('Submit Qshot tasks to Qore')
-		#self.showPopupMessage('Synced hours')
 		all_work = list(self.context.tasks) + self.context.activities
 		total = sum([float(t['hours'] or 0) for t in all_work])
 
@@ -167,7 +164,6 @@ class QClockWindow2(window2.FunkyWindow):
 		})
 
 	def _submitSuccessCallback(self, message=''):
-		#QtGui.QMessageBox.information(self, 'Happy FuckMonkey', message)
 		self.showPopupMessage('Synced hours')
 
 		from qshot.qt.widgets.dialogs import TextDialog

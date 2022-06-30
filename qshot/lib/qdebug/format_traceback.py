@@ -6,7 +6,7 @@ from fnmatch import fnmatch
 
 def format_traceback(err=None, stack=None, show_locals=False,
                      exclude_unittest_package=True):
-	"""
+	r"""
 	Big and dirty old function - this may be deprecated in the future.
 
 	Based on ``print_exc_plus()`` -
@@ -157,7 +157,7 @@ def format_traceback(err=None, stack=None, show_locals=False,
 					if isinstance(value, basestring):
 						value = "'%s'" % value
 					errs.append(key_str +  unicode(value)[:400])
-				except Exception, err:
+				except Exception as err:
 					# huh...
 					errs.append(key_str +  str(type(err)) + ' ' + err.__str__())
 

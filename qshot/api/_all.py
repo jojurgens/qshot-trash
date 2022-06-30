@@ -1,4 +1,4 @@
-from __future__ import print_function
+from __future__ import print_function, absolute_import
 
 import time, os, sys
 LAZY_EXECUTE = True
@@ -97,7 +97,7 @@ from . import requests
 #from requests import *
 ##if __prnt__: tm = _print_time('requests', tm)
 
-from update import set_column_value, batch_update2, _set_record_value
+from .update import set_column_value, batch_update2, _set_record_value
 
 from . import asset
 from . import cache

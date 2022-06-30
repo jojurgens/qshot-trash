@@ -96,17 +96,26 @@ class DayColumn(qgrid.columns.Column):
 										singleClick = True)
 
 	def dataSetter(self, x, xx, colConfigX, rowDataX):
+		suffix = ''
+		if qshot.DEBUGMODE:
+			if not rowDataX['activity']:
+				suffix = '!'
+			elif rowDataX['activity']['ended_task']:
+				suffix = '*'
+
 		day = rowDataX['days'].get(colConfigX.code)
 		if not day:
-			return {'value': 0, 'display': ''}
+			return {'value': 0, 'display': 'nd' if qshot.DEBUGMODE else ''+suffix}
+
 		if day.get('placeholder'):
+			display = '-' if rowDataX['source']=='qore' else ''
 			return {
 			    'value': 0,
-			    'display': '-' if rowDataX['source']=='qore' else ''
+			    'display': display+suffix
 			}
 		return {
 		    'value': day['hours'],
-		    'display': _formatFloat(day['hours'])
+		    'display': _formatFloat(day['hours'])+suffix
 		}
 
 	def toolTipSetter2019(self, item, colConfigX, rowDataX, cellDataX):

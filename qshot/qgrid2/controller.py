@@ -530,7 +530,7 @@ class Controller(QtCore.QObject):
 		if not secret:
 			qshot.RAISE_HELL('Dont call Rowdata.update directly')
 		if emitSelectionChanged is not None:
-			qshot.RAISE_HELL('okay this is used')
+			qshot.RAISE_HELL('pkay this is used')
 
 		# navigation helpers...
 		from .data import RowDataX, DisplayData
@@ -545,7 +545,10 @@ class Controller(QtCore.QObject):
 		# populated grid, use GridLoader.load17(), which will do the actual
 		# database query and then passs the results to here
 		# FixMe: Clear cache -- FixMeMeMe - does it really have to be the complete data?
-		self.__log.debug('updateRows (%i entities), caller: %s' % (len(rowData), caller))
+		self._log.debug('updateRows (%i entities), caller: %s' % (len(rowData), caller))
+
+		if emitSelectionChanged is not None:
+			qshot.RAISE_HELL('okay this is used')
 
 		if not isinstance(rowData, (list, tuple)) and 'entitylist' not in str(type(rowData)):
 			rowData = [rowData]

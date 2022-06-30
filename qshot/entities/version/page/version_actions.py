@@ -1,4 +1,5 @@
 from __future__ import print_function
+import six
 import os
 import qshot
 from qshot import Path, USERNAME
@@ -114,6 +115,6 @@ class DuplicateVersionDialog(QtGui.QDialog):
 			except Exception as err:
 				QtGui.QMessageBox.critical(self, err.__class__.__name__,
 				                           unicode(err), QtGui.QMessageBox.Ok)
-				raise type(err), err, sys.exc_info()[2]
+				six.reraise(*sys.exc_info())
 
 			super(DuplicateVersionDialog, self).accept()

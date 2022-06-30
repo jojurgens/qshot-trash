@@ -14,20 +14,20 @@ def get_qs_hours(user_id, dates, fm_rows):
 	#             But obviously, something needed fixing!
 	default_row = {day: 0 for day in ('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun')}
 	default_row.update({k: None for k in ('activity_label', 'activity_name',
-	                                      'activity_number', 'activity_type')})
+                                          'activity_number', 'activity_type')})
 
 	# And now get the Qshot TaskWork records
 	from sqlalchemy.orm import joinedload
 	from qshot.sql.helpers import print_query
 	taskworks = (m.TaskWork.query()
-	                       .filter(m.TaskWork.user_id==user_id,
-	                              m.TaskWork.date.__ge__(str(dates[0])),
-	                              m.TaskWork.date.__le__(str(dates[-1])))
-	                       .options(joinedload(m.TaskWork.project))
-	                       .options(joinedload(m.TaskWork.task)
-	                                   .options(joinedload(m.Task.asset))
-	                                   .options(joinedload(m.Task.sequence)))
-	                       )
+                 .filter(m.TaskWork.user_id==user_id,
+                                   m.TaskWork.date.__ge__(str(dates[0])),
+                                  m.TaskWork.date.__le__(str(dates[-1])))
+                           .options(joinedload(m.TaskWork.project))
+                           .options(joinedload(m.TaskWork.task)
+                                    .options(joinedload(m.Task.asset))
+                                       .options(joinedload(m.Task.sequence)))
+                           )
 	print_query(taskworks)
 	taskworks = taskworks.all()
 	fetched = dt.datetime.now()
@@ -41,30 +41,29 @@ def get_qs_hours(user_id, dates, fm_rows):
 			continue
 		entry = record.extract()
 		pop_poop = ('ID', '_HASH', '_metadata', '_thumbnail', '_thumbnail2',
-		            'DATA', 'thumbnail')
+                    'DATA', 'thumbnail')
 		[entry.pop(k, None) for k in pop_poop]
 		entry.update({
-		    'source': 'qshot',
-		    'fetched': fetched,
-		    #'entity_type': 'qclock',
-		    'day_name': entry['date'].strftime('%a'),
-		    'qore_crap': None,
-		    'week': entry['date'].isocalendar()[1]
-		})
+            'source': 'qshot',
+            'fetched': fetched,
+            'day_name': entry['date'].strftime('%a'),
+            'qore_crap': None,
+            'week': entry['date'].isocalendar()[1]
+        })
 		task = record.task
 		if task.retired:
 			entry['task'] = None
 		else:
 			taskdata = _hash(task,
-				             extra_columns=['status', 'usernames', 'link_type'])
+                             extra_columns=['status', 'usernames', 'link_type'])
 			taskdata['thumbnail'] = {k: task['thumbnail'].get(k, {})
-				                     for k in ('thumbnail', 'filmstrip')}
+                                     for k in ('thumbnail', 'filmstrip')}
 			taskdata['users'] = _hash(task['users'],
-				                      extra_columns=['fm'])
+                                      extra_columns=['fm'])
 			taskdata['asset'] = _hash(task.asset,
-				                      extra_columns=['type'])
+                                      extra_columns=['type'])
 			taskdata['sequence'] = _hash(task.sequence,
-				                         extra_columns=[])
+                                         extra_columns=[])
 			entry['task'] = taskdata
 
 		entry['qshot_project']  = _hash(record.project)
@@ -86,10 +85,10 @@ def get_qs_hours(user_id, dates, fm_rows):
 		key = ()
 		if task.link_type=='Sequence':
 			key = ('sequence', task.step.lower(),
-			       '', record.project.fm)
+                   '', record.project.fm)
 		else:
 			key = ('asset', task.step.lower(),
-			       task.asset.type.lower(), record.project.fm)
+                   task.asset.type.lower(), record.project.fm)
 		if key in activities:
 			entry['activity'] = activities[key]
 			entry['activity_name'] = activities[key]['label']
@@ -128,4 +127,4 @@ def get_project_icon(qs_project, fm_project, activity=''):
 		elif 'sykdom' in prj:
 			return Icon(r"S:\pipeline\qscripts\qlaunch\qlaunch-master\qlaunch\icons\sick.png")
 
- 	return icon
+	return icon

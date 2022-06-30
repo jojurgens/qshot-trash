@@ -1,22 +1,21 @@
 # -*- coding: utf-8-*-
-# from __future__ import print_function - disabled cause it gives us annoying syntax completion when trying to type `print_query`
+from __future__ import absolute_import # print_function,
+import six
+from qshot.qsix import basestring, reload
 
 __all__ = ['execute', 'replace_sessions', 'format_query', 'print_query',
            'setup_one_to_many', 'setup_many_to_many', 'equals_or_in']
 
 import time, sys, os
 import qshot
-from qshot.lib.debug import typecheck
-from qshot.sql import capitalize
-from qshot.sql import TABLES_JOIN
+from . import SQA_1_4
+from . import config
 
 from qshot import loggers
 _LOG = loggers.getLogger('qshot.api.sql.helpers')
 
-SESSION_COUNT = 0
 
-
-def _sq_exe(query_str,
+def execute_query(query_str,
             as_dict=True,
             scoped_session=False,
             print_query=False,  print_timing=False,
@@ -24,7 +23,8 @@ def _sq_exe(query_str,
             caller='',
             inject = None,
 			commit = True,
-            precommit = qshot.constants.precommit_false):
+            precommit = False):
+	from qshot.lib.debug import typecheck
 	if not scoped_session:
 		replace_sessions(caller='_sq_exe')
 	if precommit:
@@ -51,16 +51,15 @@ def _sq_exe(query_str,
 	# -------------------------------------------------------------------------
 
 	tm = time.time()
-	global SESSION_COUNT
 	if session and precommit:
 		raise exception('session and precommit')
 
 	if scoped_session:
 		tm = time.time()
 		session = init(event_logging=False)
-		SESSION_COUNT += 1
+		config._SESSION_COUNT += 1
 		##session.execute('show processlist')
-		## print('Init session %i:' % SESSION_COUNT, round(time.time()-tm, 4))
+		## print('Init session %i:' % config._SESSION_COUNT, round(time.time()-tm, 4))
 	elif not session:
 		session = SESSION
 		if precommit is not False:
@@ -72,7 +71,7 @@ def _sq_exe(query_str,
 			except Exception as err:
 				_LOG.warn(err.message)
 				if scoped_session:
-					raise type(err), err, sys.exc_info()[2]
+					six.reraise(*sys.exc_info())
 				else:
 					session = replace_sessions('_sq_exe', exception=err)
 
@@ -85,7 +84,7 @@ def _sq_exe(query_str,
 ##			session = reconnect_session(#)
 ##			result = session.execute(query_str)
 ##		else:
-##			raise type(err), err, sys.exc_info()[2]
+##			six.reraise(*sys.exc_info())
 
 	query_start = query_str.lower().strip().split(' ')[0]
 
@@ -118,6 +117,7 @@ def _sq_exe(query_str,
 		session.bind.dispose()
 
 	return result
+_sq_exe = execute_query
 
 def execute(*args, **kwargs):
 	# The public function is `execute`, but internally we use `_sq_exe`.
@@ -142,9 +142,9 @@ def replace_sessions(caller='', print_=False, exception=None, _log_warning=False
 	assert print_ is None or isinstance(print_, bool), TypeError
 
 	tm = time.time()
-	import session
-	from base import Base
-	import events
+	from . import session
+	from . import events
+	from . import base
 	old_session = str(session.SESSION).split(' at')[-1].split('>')[0].strip()
 
 	# Remove all object instances from session and close it.
@@ -163,10 +163,10 @@ def replace_sessions(caller='', print_=False, exception=None, _log_warning=False
 	reload(session)
 	session.SHOW_DIALOG_HACK = SHOW_DIALOG_HACK
 
-	if Base._SESSION:
-		Base._SESSION[0] = session.SESSION
+	if base.Base._SESSION:
+		base.Base._SESSION[0] = session.SESSION
 	else:
-		Base._SESSION = [session.SESSION]
+		base.Base._SESSION = [session.SESSION]
 	events.EventLog._SESSION = session.EVENTLOG_SESSION
 
 	if SHOW_DIALOG_HACK:
@@ -306,11 +306,11 @@ def setup_many_to_many(First, Second,
 				  .format(**locals()))
 
 		join_table = Table(secondary_table_name, DeclarativeBase.metadata,
-		                   Column(capitalize(x['first_name'])+"_id", Integer, ForeignKey(x['first_name']+".id")),
-		                   Column(capitalize(x['second_name'])+"_id", Integer, ForeignKey(x['second_name']+".id")))
+		                   Column(_capitalize(x['first_name'])+"_id", Integer, ForeignKey(x['first_name']+".id")),
+		                   Column(_capitalize(x['second_name'])+"_id", Integer, ForeignKey(x['second_name']+".id")))
 
-	TABLES_JOIN[(x['first_name'], x['second_name'])] = join_table
-	TABLES_JOIN[(x['second_name'], x['first_name'])] = join_table
+	config.TABLES_JOIN[(x['first_name'], x['second_name'])] = join_table
+	config.TABLES_JOIN[(x['second_name'], x['first_name'])] = join_table
 
 	if return_attrs:
 		return first_attr, second_attr
@@ -357,7 +357,6 @@ def setup_one_to_many(One, Many, print_=False, backref='', one_attr='', many_att
 
 	from sqlalchemy import Column, Integer, ForeignKey
 	from sqlalchemy.orm import relationship
-	##import qshot.sql.events as _events
 
 	x = {}
 	x['one_name']   = One.__tablename__
@@ -485,6 +484,15 @@ def format_query(statement, bind=None, pretty=True):
 
 	http://sqlformat.org/
 	"""
+	# The old version of this function fails in SqlAlchemy 1.4, which is kind'a
+	# problematic (meaning, whole api is broken). Trying a new way
+	if SQA_1_4:
+		# tryng out this new way
+		# https://docs.sqlalchemy.org/en/14/faq/sqlexpressions.html#rendering-bound-parameters-inline
+		statement.statement
+		compiled = statement.statement.compile(compile_kwargs={"literal_binds": True})
+		return compiled.string.replace('"', '`')
+
 	import warnings
 	from sqlalchemy import exc as sa_exc
 	from sqlalchemy.orm import Query
@@ -529,7 +537,7 @@ def format_query(statement, bind=None, pretty=True):
 		text = compiler.process(statement)
 
 	if 'SQLite' in str(dialect):
-		import model as m
+		from . import model as m
 		for tablename in m.TABLES.keys():
 			# This is such a hack
 			text = text.replace('"%s".'%tablename, '`%s`.'%tablename)
@@ -577,7 +585,7 @@ def print_query(statement, bind=None):
 
 
 def equals_or_in(entity_type, key, value, joinedload, extract):
-	import qshot.sql.model as m
+	from . import model as m
 	table = m.TABLES[entity_type]
 	attr = getattr(table, key)
 
@@ -655,3 +663,13 @@ def _execute_query_with_print():
 			DefaultDialect.do_executemany = _DO_EXECUTE_MANY_ORIG
 
 	__override_queries(True)
+
+
+def _capitalize(x):
+	return x[0].upper() + x[1:]
+
+def _lowercase(x):
+	"""
+	Make life easier when switching to PostGres. We will probably prefer to
+	switch to lower case table names at that point"""
+	return x

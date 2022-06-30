@@ -10,6 +10,7 @@ except ImportError:
 from qshot.apps.qclock_old.sync_hours_helpers\
      import _log1, _log2, _log3, _log_error, _log_warn, _log_sql_message
 
+PY3 = sys.version_info.major==3
 CURSOR = None
 CONNECTION = None
 TEST_DATABASE = False
@@ -48,6 +49,13 @@ class Credentials(object):
 
 	@classmethod
 	def default(cls):
+		if PY3:
+			return {
+				'host': 'mysql.kvart.no',
+				'user': 'qa_filemaker_jo',
+				'password': 'j0k3RKhy10eEvpfinTE4rqsL',
+				'database': 'qa_filemaker'
+			}
 		if TEST_DATABASE:
 			return cls.fm_test()
 		else:
@@ -56,9 +64,14 @@ class Credentials(object):
 def connect_fm():
 	tm = time.time()
 	global CURSOR, CONNECTION
-	CONNECTION = pymysql.connect(cursorclass=pymysql.cursors.DictCursor,
-	                             charset="utf8",
-	                             *Credentials.default())
+	if PY3:
+		CONNECTION = pymysql.connect(cursorclass=pymysql.cursors.DictCursor,
+									 charset="utf8",
+									 **Credentials.default())
+	else:
+		CONNECTION = pymysql.connect(cursorclass=pymysql.cursors.DictCursor,
+									 charset="utf8",
+									 *Credentials.default())
 
 	CURSOR = CONNECTION.cursor()
 	tm = time.time()-tm

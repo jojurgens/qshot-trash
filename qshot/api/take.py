@@ -1,4 +1,6 @@
-from __future__ import print_function
+from __future__ import print_function, absolute_import
+from qshot.qsix import basestring
+
 __all__ = ['create_take', 'update_take']
 
 import socket, os
@@ -9,8 +11,8 @@ if qshot._FEED:
 else:
 	from qshot.sql.model import Activity as FEEDTABLE
 
-import _base as base
-from find import find_one
+from . import _base as base
+from .find import find_one
 
 def get_code(shotname, layer, takenum=1, exposure=1, **swallow):
 	return '%s_%s_t%s' % (shotname, layer, takenum)#, exposure)

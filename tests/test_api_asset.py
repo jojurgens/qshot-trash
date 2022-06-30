@@ -13,8 +13,11 @@ import qshot.sql.base as base
 import qshot.api as api
 import qshot.api._base as api_base
 from qshot.lib.helpers import assert_raises, run_test
-sys.path.insert(0, os.path.dirname(__file__))
-import _setup_testdata
+
+sys.path.insert(0, '..') # py3 go to hell
+from tests import _setup_testdata
+_setup_testdata.create_current_user()
+sys.path.pop(0)
 
 SESSION = {}
 

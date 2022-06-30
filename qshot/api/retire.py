@@ -1,12 +1,14 @@
 # todo 2015-09-04: Ensure no fuckups in the future if children can be linked to multiple things
-from __future__ import print_function
+from __future__ import print_function, absolute_import
+from qshot.qsix import basestring
+
 from qshot import loggers
 import qshot
 from qshot.sql.model import *
 import qshot.sql.model as m
 from qshot.sql.model import Retired
 from qshot.lib.helpers import unicode_hack
-from _base import resolve_entity, resolve_entities
+from ._base import resolve_entity, resolve_entities
 
 LOG = loggers.getLogger(__name__)
 

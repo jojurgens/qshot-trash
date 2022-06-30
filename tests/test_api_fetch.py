@@ -10,14 +10,15 @@ if SQLITE:
 	os.environ['QSHOT_SQLITE'] = 'True'
 import unittest
 import qshot
-sys.path.insert(0, os.path.dirname(__file__))
-import _setup_testdata
 import qshot.api as api
 import qshot.sql.model_sqlite as m
 import qshot.sql.session
 from qshot.core.exceptions import SchemaError
 
-import _setup_testdata
+sys.path.insert(0, '..') # py3 go to hell
+from tests import _setup_testdata
+_setup_testdata.create_current_user()
+sys.path.pop(0)
 
 from qshot.lib.helpers import assert_raises, run_test
 

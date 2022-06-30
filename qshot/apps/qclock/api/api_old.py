@@ -13,8 +13,6 @@ from . import api
 
 class Api(api.Api):
 	_log = loggers.getLogger(__name__+'.Api')
-	##def __init__(self, *args, **kwargs):
-	##	super(Api, self).__init__(*args, **kwargs)
 
 	def create_work_entry(self, **kwargs):
 		from qshot.api.taskwork import find_or_create

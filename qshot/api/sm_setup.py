@@ -1,15 +1,12 @@
 """Exlusive collections of entities. Each entity can belong to ONE group"""
+from __future__ import print_function, absolute_import
 
 import qshot
 import qshot.sql.model as m
-import db
-import _base as base
+from . import db
+from . import _base as base
 
 
-##def create_light_setup(project, code, time_of_day='', version=1, unit=1,
-##				  assets=None, slates=None,
-##				  add_to_session=True, commit=True):
-##	pass
 
 def create_light_setup(project, code='', location='', time_of_day='',
 					   version=1, unit=1, slates=None, auto_set_path=True,

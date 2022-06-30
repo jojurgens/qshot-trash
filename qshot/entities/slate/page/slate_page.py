@@ -76,8 +76,9 @@ class Page(shot_page.Page):# EntityPage
 		return gui
 
 	def slateUpdated(self, data):
-		self._updateGridRowsFromPage(data, highlight=True,
-									 caller='slate.Page.slateUpdated')
+		assert c.QGRID_UPDATEROWS
+		self.pageGrid._gridUpdateRows(data, highlight=True,
+									  caller='slate.Page.slateUpdated')# reloadRefactor
 
 	def rotateSlates(self, direction):
 		from qshot.api import slate
@@ -89,9 +90,9 @@ class Page(shot_page.Page):# EntityPage
 	def takeUpdated(self, data):
 		takeTab = self.PANELS._bottomPane().tabs['slatePage_takes']
 		if 'LazyWidget' not in str(takeTab):
-			shot_page.Page._updateGridRowsFromPage # navigation helper
-			takeTab.content._updateGridRowsFromPage(data, highlight=True,
-												caller='slate.Page.takeUpdated')
+			assert c.QGRID_UPDATEROWS
+			takeTab.content.pageGrid._gridUpdateRows(data, highlight=True,
+													 caller='slate.Page.takeUpdated')# reloadRefactor
 
 	def takeCreated(self, data):
 		"""

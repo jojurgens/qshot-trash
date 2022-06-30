@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function
+import six
 
 import os, sys
 import qshot
@@ -88,8 +89,8 @@ def split_shot(parent, shot):
 					                           versions = versions)
 			except Exception as err:
 				QtGui.QMessageBox.critical(self, 'Error', str(err),
-							  QtGui.QMessageBox.Ok)
-				raise type(err), err, sys.exc_info()[2]
+										   QtGui.QMessageBox.Ok)
+				six.reraise(*sys.exc_info())
 
 			self.shotCreated.emit(shot)
 			self.close()
@@ -151,7 +152,7 @@ def create_subshots(parent, shot):
 			else:
 				QtGui.QMessageBox.critical(parent, 'Error', repr(err),
 				                           QtGui.QMessageBox.Ok)
-				raise type(err), err, sys.exc_info()[2]
+				six.reraise(*sys.exc_info())
 
 		QtGui.QMessageBox.information(parent, 'Done',
 		                              'Created %i subshots' % len(childnames),
@@ -463,13 +464,15 @@ def addAssets(page, targetRow, selectedRows, addEntities):
 
 	# FixMe: Put updateRows and other imnportant update things on Page, so that
 	# it's done simultaneously on main grid and form grid?
-	page.PANELS._mainGrid().gridUpdater.updateRows(updateRowData, highlight=True,
-												   caller='shot_actions.addAssets')
+	assert C.QGRID_UPDATEROWS
+	page.PANELS._mainGrid()._gridUpdateRows(updateRowData, highlight=True,
+											caller='shot_actions.addAssets') # reloadRefactor
 
 	detailsGrid = page.PANELS._detailsGrid()
 	if detailsGrid:
-		detailsGrid.gridUpdater.updateRows(updateRowData, highlight=True,
-										   caller='shot_actions.addAssets')
+		assert C.QGRID_UPDATEROWS
+		detailsGrid._gridUpdateRows(updateRowData, highlight=True,
+									caller='shot_actions.addAssets') # reloadRefactor
 		details = page.PANELS._detailsTab()
 		details._loadShotPanel(details.current_entity, force=True)
 

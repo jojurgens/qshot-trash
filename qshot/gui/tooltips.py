@@ -1,3 +1,5 @@
+from qshot.qsix import basestring
+
 import re as _re
 _DEV = 'qshot-dev' in __file__ # ok
 
@@ -292,7 +294,7 @@ def strip_html(text):
 	return re.sub('<[^<]+?>', ' ', text)
 
 from qshot.lib.helpers import wordwrap
-for k,v in globals().items():
+for k, v in globals().copy().items():
 	if isinstance(v, basestring):
 		globals()[k] = wordwrap(v, 50, True)
 

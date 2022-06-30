@@ -15,6 +15,7 @@ __all__  = ['CachedShots', 'Cutlist_to_Qshot', 'MayaPublish', 'get_db_project',
             'validateShotNames', 'validateUniqueNames', 'publishCommand']
 
 import os, sys, imp
+import six
 # ------------------------------------------------------------------------------
 # set sys.path
 if 'maya' not in sys.executable.lower():
@@ -805,7 +806,7 @@ def resolve_projectname(path, error_handling='strict'):
 		else:
 			showError(err.__class__.__name__, unicode(err))
 		if error_handling=='strict':
-			raise type(err), err, _sys.exc_info()[2]
+			six.reraise(*sys.exc_info())
 	return projectname
 
 

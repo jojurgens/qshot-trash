@@ -1,4 +1,6 @@
-from __future__ import print_function
+from __future__ import print_function, absolute_import
+import six
+
 __all__ = ['CreateThumbnailFilmstrip', 'create_version_thumbnails',
            'filmstrip_montage', 'extract_movie_frames']
 
@@ -14,19 +16,20 @@ if __name__=='__main__':
 import qshot
 from qshot import Path
 from qshot.lib import qpath
-import qshot.thumbnail
-import paths
 import qshot.config.environment as qenv
-from config_thumbnail import IMAGEMAGICK
 
 from qshot import PRINT
 import qshot.api as api# import resolve_entity, resolve
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 from qshot.projectpaths import version_path as vpaths
-import convert
-import paths as tpaths
-import config_thumbnail as tconfig
+
+import qshot.thumbnail
+from qshot.thumbnail import convert
+from qshot.thumbnail import paths as tpaths
+from qshot.thumbnail import paths
+from qshot.thumbnail import config_thumbnail as tconfig
+from qshot.thumbnail.config_thumbnail import IMAGEMAGICK
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
@@ -786,7 +789,7 @@ def create_version_thumbnails(versions,
 		except Exception as err:
 			qshot.report_exception()
 			if qshot.DEBUGMODE:
-				raise type(err), err, sys.exc_info()[2]
+				six.reraise(*sys.exc_info())
 	return filmstrips
 
 create = create_version_thumbnails

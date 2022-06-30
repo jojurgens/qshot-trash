@@ -31,7 +31,7 @@ del(_startup, DatabaseConfig)
 # ==============================================================================
 
 
-_QGRID = 3 if 'de@@v' in __file__ else 2
+_QGRID = 3# if 'dev' in __file__ else 2
 _QGRID_ENTITY = True
 _NOCOMMIT = False
 _BREAKPOINT = True
@@ -216,7 +216,8 @@ class Command(object):
 
 	def raise_exception(self, err):
 		self.__log.error(repr(err))
-		raise type(err), err, _sys.exc_info()[2]
+		import six
+		six.reraise(*_sys.exc_info())
 
 	def show_traceback(self, exception):
 		from qshot.qt import QtGui

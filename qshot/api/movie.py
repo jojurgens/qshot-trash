@@ -1,4 +1,4 @@
-from __future__ import print_function
+from __future__ import print_function, absolute_import
 __all__ = ['create_or_update', 'find_outdated_movies', 'scan_movies', 'set_movie_info']
 
 import os,sys,time
@@ -10,8 +10,9 @@ from qshot import Path
 from qshot.sql.model import Shot, Movie, Version
 import qshot.projectpaths.resolve_path2 as res
 
-import db
-import _all as api
+from . import db
+from . import _base
+from . import find as api_find
 
 def _set_values(record, data):
 	changes = {}
@@ -31,7 +32,7 @@ def _set_values(record, data):
 def create_or_update(entity, step='', moviefile='', is_master=False, commit=True):
 	if not moviefile:
 		raise ValueError('not step or not moviefile')
-	entity = api.resolve(entity['entity_type'], entity, precommit=qshot._NOCOMMIT)
+	entity = _base.resolve(entity['entity_type'], entity, precommit=qshot._NOCOMMIT)
 	moviefile = Path(moviefile).fslash
 	movie = None
 	result = ''
@@ -134,12 +135,12 @@ def scan_movies(projectname, steps, master_only=None, print_=None):
 	# todo: join along path; shot.movies
 	if print_:
 		print('Fetching %s shots from database' % projectname)
-	seqs = api._fnd('Sequence', [['status','is_not','omt'],
+	seqs = api_find._fnd('Sequence', [['status','is_not','omt'],
 								 ['projectname','is',projectname]])
 	if not seqs:
 		return
 	# hack until we have join along path
-	project = api.find_one('Project', code=projectname)
+	project = api_find.find_one('Project', code=projectname)
 	shots = seqs.fetch_shots()
 	versions = shots.fetch_versions()
 	movies = shots.fetch_movies()
@@ -323,10 +324,10 @@ def _sync_movies_versions(projectname, step=qshot._NO_VALUE):
 	# movies to either denoise or cleanup, since we dont know if it's based
 	# on the denoise, cleanup or comp version
 	tm = time.time()
-	versions = api._fnd('Version', projectname=projectname, step=step).execute()
+	versions = api_find._fnd('Version', projectname=projectname, step=step).execute()
 	print('Found %i versions in %i sec' % (len(versions), round(time.time()-tm, 3)))
 	tm = time.time()
-	movies   = api._fnd('Movie',   projectname=projectname, step=movie_step)
+	movies   = api_find._fnd('Movie',   projectname=projectname, step=movie_step)
 	print('Found %i movies in %i sec' % (len(versions), round(time.time()-tm, 3)))
 
 	moviedict = dict((x['code'], x) for x in movies)
@@ -383,7 +384,7 @@ def _sync_movies_versions(projectname, step=qshot._NO_VALUE):
 
 def _copy_info_lalala():
 	updates = []
-	movies = api._fnd('Movie')#, seqname='q002.0', projectname='solan2')
+	movies = api_find._fnd('Movie')#, seqname='q002.0', projectname='solan2')
 	for mm in movies:
 		info = mm.info
 		if info:

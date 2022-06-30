@@ -1,4 +1,5 @@
 from __future__ import print_function
+
 import os, time, sys
 from functools import partial
 import weakref
@@ -473,11 +474,11 @@ def show_database_connections(parent):
 # Removed show_database_queries - last in 03594c112ae91f2e61602fce8e5cb9edb634f414
 
 def test_database_connection(parent):
-	from qshot import api
+	from qshot.sql.helpers import _sq_exe
 	if qshot.database_config.sqlite:
 		return True
 	try:
-		processes = api.execute_query('SHOW PROCESSLIST', scoped_session=True)
+		processes = _sq_exe('SHOW PROCESSLIST', scoped_session=True)
 		LOG.debug(str(processes))
 		return True
 	except Exception as err:
@@ -741,7 +742,7 @@ class PageHistory(object):
 
 
 def runTest(what, window):
-	from . import _qt_tests
+	from qshot.gui import _qt_tests
 	reload(_qt_tests)
 	if what=='main':
 		_qt_tests.cycleAllPages(window)

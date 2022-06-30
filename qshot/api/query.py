@@ -1,6 +1,8 @@
-from __future__ import print_function
-# 3.0
+from __future__ import print_function, absolute_import
+from qshot.qsix import basestring
+
 __all__ = ['QuerySet','validate_fancyfilters']
+
 import os, time
 import datetime as dt
 from datetime import date, timedelta
@@ -14,6 +16,7 @@ from qshot.config.debug2 import PRINT_CALLS
 import qshot.lib.helpers as h
 import qshot.sql.helpers as sqh
 import qshot.sql.model as m
+from qshot.sql import SQA_1_4
 from qshot.sql.model import AND, OR, NOT
 from qshot.sql.schema import SCHEMA
 from qshot.sql.session import SESSION
@@ -141,6 +144,8 @@ class QuerySet(object):
 		"""
 		# **********************************************************************
 		# DO INITIAL QUERY
+		if SQA_1_4:
+			columns = []
 		self.query = CLS.query(include_retired=include_retired, *columns)
 		##                     defer = defer,
 		##                     undefer = undefer,
@@ -188,7 +193,7 @@ class QuerySet(object):
 			self.include_ids(include_ids)
 		"""
 		# ----------------------------------------------------------------------
-		import query_condition as query_condition
+		from . import query_condition
 		# Some old thing from 2016.
 		# Not sure when we stopped using this. Looks like a bad hack
 		"""
@@ -415,7 +420,7 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 	# TODO: Some kind'a subquery or something?
 	#_LOG.debug(h.unicode_hack(task_filters))
 	from sqlalchemy.orm import aliased
-	import query_condition as query_condition
+	from . import query_condition
 	table = m.TABLES[entity_type]
 
 	none_user_clauses = []

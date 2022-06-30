@@ -24,12 +24,18 @@ def show_splashscreen():
 if __name__ == '__main__':
 	show_splashscreen()
 
+import qshot
+qshot._QGRID = 3
+
 from qshot import loggers
 qslog = loggers.getLogger('qshot')
 qslog.setLevel(loggers.DEBUG)
 loggers.addSocketHandler(qslog)
 
-DEV = 'dev' in __file__
+
+DEV = 'dev' in __file__.lower()
+qshot._QGRID = 3 if DEV else 2
+
 if not DEV:
 	try:
 		loggers.addStdoutHandler(qslog, format_template='%(levelname)5s %(asctime)s - %(name)s - %(lineno)s : %(funcName)s - %(message)s')

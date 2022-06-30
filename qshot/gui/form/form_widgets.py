@@ -59,7 +59,7 @@ class LineEdit(QtGui.QLineEdit):
 	def focusOutEvent(self, event):
 		self.__debug2('')
 		super(LineEdit, self).focusOutEvent(event)
-		print('focusOutEvent', self.objectName())
+		#print('focusOutEvent', self.objectName())
 		self.looseFocus.emit(self, self.text())
 
 	def setDirty(self, state):
@@ -85,7 +85,7 @@ class LineEdit(QtGui.QLineEdit):
 	def keyPressEvent(self, event):
 		self.__debug2('')
 		if event.key() in (Qt.Key_Return, Qt.Key_Enter):
-			self.looseFocus.emit(self, self.text())
+			self.looseFocus.emit(self, self.text()) # silly
 			self.setDirty(False)
 		else:
 			super(LineEdit, self).keyPressEvent(event)

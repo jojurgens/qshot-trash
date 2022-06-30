@@ -1,6 +1,6 @@
 # -*- coding: utf-8-*-
 
-import os
+import os, sys
 os.environ['QSHOT_SQLITE'] = 'True'
 os.environ['RUNNING_UNITTEST'] = 'True'
 
@@ -15,8 +15,10 @@ import qshot.api.retire as retire
 import qshot.sql.model_sqlite as m
 from qshot.lib.helpers import assert_raises, run_test
 
-import _setup_testdata
+sys.path.insert(0, '..') # py3 go to hell
+from tests import _setup_testdata
 _setup_testdata.create_current_user()
+sys.path.pop(0)
 
 
 PROJECTNAME = 'PLOINK'
@@ -315,7 +317,7 @@ class TaskBoxFilters(unittest.TestCase):
 
 	def _make_args(self, kwargs):
 		ARGS = {
-		    c.t_project: [999L],
+		    c.t_project: [999],
 		    c.t_users: [u'Borja'],
 		    c.t_status: ['rdy'],
 		    c.t_steps_shot: [],

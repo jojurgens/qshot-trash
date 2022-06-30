@@ -1,19 +1,22 @@
 # -*- coding: utf-8-*-
 
-import os
+import os, sys
 os.environ['QSHOT_SQLITE'] = 'True'
 os.environ['RUNNING_UNITTEST'] = 'True'
 
 import unittest
-import _setup_testdata
 import qshot.api
+import qshot.sql
 import qshot.sql.model_sqlite as m
 import qshot.api as api
 import qshot.api.query_condition as query_condition
 import qshot.api.query_helpers as query_helpers
-
 from qshot.lib.helpers import assert_raises, run_test
+
+sys.path.insert(0, '..') # py3 go to hell
+from tests import _setup_testdata
 _setup_testdata.create_current_user()
+sys.path.pop(0)
 
 class test_Api_Query(unittest.TestCase):
 
@@ -72,14 +75,16 @@ class test_Api_Query(unittest.TestCase):
 		q6 = api._fnd('Shot', fltr, project = prj.code)
 		q7 = api._fnd('Shot', [fltr, ['project_id','is',prj.id]], project = prj.code)
 
-		for q in (q1,q2,q3,q4):
-			assert ('WHERE `Shot`.retired = 0 '\
-			        'AND `Shot`.code = \'abc\' '
-			        'AND `Shot`.project_id = %i ORDER BY `Shot`.code') % prj.id \
-			       in q._queryset.format_query()
-		for q in (q6,q7):
-			assert 'AND `Shot`.code = \'abc\' AND `Shot`.project_id = %i' % prj.id \
-			       in q._queryset.format_query()
+		for q in (q1, q2, q3, q4, q6, q7):
+			querystr = ('WHERE `Shot`.retired = 0 '\
+						'AND `Shot`.code = \'abc\' '
+						'AND `Shot`.project_id = %i ORDER BY `Shot`.code') % prj.id
+			if qshot.sql.SQA_1_4:
+				querystr = ("WHERE `Shot`.retired = false AND `Shot`.code = 'abc' AND `Shot`.project_id = %i" % prj.id)
+			assert querystr in q._queryset.format_query()
+		#for q in (q6, q7):
+		#	assert 'AND `Shot`.code = \'abc\' AND `Shot`.project_id = %i' % prj.id \
+		#	       in q._queryset.format_query()
 
 import sqlalchemy.sql.elements
 class Test_ManyToOne(unittest.TestCase):
@@ -212,13 +217,5 @@ class Test_OrderBy(unittest.TestCase):
 					  'Shot', project_id=self.project.id,
 					  order_by=('', None, 'title'))
 
-
-def run():
-	run_test(Test_OrderBy)
-##	run_test(Test_ManyToOne)
-##	run_test(test_Api_Query)
-
 if __name__=='__main__':
-	from qshot.lib.qdebug import wing
-	wing()
-	run()
+	unittest.main()

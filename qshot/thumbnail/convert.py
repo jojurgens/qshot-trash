@@ -1,4 +1,4 @@
-from __future__ import print_function
+from __future__ import print_function, absolute_import
 __all__ = ['convert_thumbnail', 'imagemagick_convert', 'ImageMagickError']
 
 import sys, time
@@ -6,7 +6,9 @@ import subprocess
 import qshot
 from qshot import Path
 import qshot.thumbnail
-from config_thumbnail import IMAGEMAGICK
+
+from qshot.thumbnail.config_thumbnail import IMAGEMAGICK
+
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 

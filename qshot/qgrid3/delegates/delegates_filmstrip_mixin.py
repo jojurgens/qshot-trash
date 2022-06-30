@@ -61,9 +61,6 @@ class FilmStripDelegateMixin(object):
 
 		if TNEW:
 			do_timing_stuff('tt_PAINT_TOTAL', tm)
-##			tm_entry = TNEW['tt_PAINT_TOTAL']
-##			if print_every and tm_entry[0] > 0 and tm_entry[0] % print_every == 0:
-##				print 'PAINT', TNEW
 
 	def flags(self, index):
 		return Qt.ItemIsEnabled | Qt.ItemIsSelectable
@@ -72,7 +69,6 @@ class FilmStripDelegateMixin(object):
 		# BaseDelegate's createEditor isn't called by PySide for some reason
 		pass
 
-	# The remaining are NOT methods on the class yet. Long Story!
 	def _paintFilmStrip(self, painter, option, index,
 	                    itemX, colConfigX, rowDataX, cellDataX, filmstrip, thumbnail,
 	                    parentIsWidget=False,
@@ -236,7 +232,7 @@ class FilmStripDelegateMixin(object):
 				T['_paintFilmStrip-E'] = ttime()
 
 		if is_filmstrip and self._globalGridOptions2018['show_filmstrip_overlay']:
-			self,_drawFilmstripDebugOverlay(painter, x, y, locals().copy())
+			self._drawFilmstripDebugOverlay(painter, x, y, locals().copy())
 
 		# temp inline hack - show overlay icon
 		if rowDataX.get('entity_type')==qshot.constants.GALLERY and VIEW_TYPE=='boxView':
@@ -474,14 +470,26 @@ class FilmStripDelegateMixin(object):
 
 		if not thumbOrigHeight:
 			if thumbOrigWidth:
-				#qgridconfig.THUMBNAIL_SIZES
-				thumbOrigHeight = { 64:  36,
+				# We've removed some of the thumbnail sizes, but they're still stored
+				# on the thumbnail entries in the database. So fall back to the
+				# nearest thumbnail size that does exist
+				if thumbOrigWidth ==  64:
+					thumbOrigWidth = 128
+				if thumbOrigWidth == 150:
+					thumbOrigWidth = 128
+				if thumbOrigWidth == 240:
+					thumbOrigWidth = 320
+				if thumbOrigWidth == 512:
+					thumbOrigWidth = 720
+
+				thumbOrigHeight = { ##64:  36,  # deprecated thumbnail size
 				                    128:  72,
-				                    150:  150, # pelle2 uses this
-				                    240: 135,
+				                    ##150: 150, # deprecated thumbnail size - pelle2 used this
+				                    ##240: 135, # deprecated thumbnail size
 				                    320: 180,
-				                    512: 288,
-				                    720: 405}[thumbOrigWidth]
+				                    #512: 288, # deprecated thumbnail size+
+				                    720: 405
+				                    }[thumbOrigWidth]
 			else:
 				thumbOrigHeight = 111
 		if not thumbOrigWidth:
@@ -577,42 +585,7 @@ class FilmStripDelegateMixin(object):
 			painter.drawText(QtCore.QRect(x, y + 7, 666, 666),
 			                 Qt.AlignLeft|Qt.AlignTop, text)
 
-
-	# Paint text or icons on thumbnail. Not in use, but keep it for a rainy day
-	"""
-	def _paintShotIcons(self, option, index, data, painter, w, x, y, borderX1, borderY):
-		if data['entity_type']=='Shot':
-			focalLength = data['sm_focallength']
-		else:
-			try:
-				focalLength = int(float(data['focal_length']))
-			except:
-				focalLength = None
-		moco = 'moco' in data['tagstr'] if data['entity_type']=='Shot' else data['moco']
-
-		if self.parent().CONTROLLER.viewManager.currentViewType=='boxView':
-			leftPos = x + 7
-			rightPos = x + w - 20
-			topPos = y + option.rect.height()-15
-			fontColor = 'orange'
-		else:
-			leftPos = x + 2
-			rightPos = x + w - 15
-			topPos = y + 1
-			fontColor = 'yellow'
-
-		fontColor = QtGui.QColor(fontColor)
-		painter.setPen(fontColor.toRgb())
-		if focalLength:
-			painter.drawText(QtCore.QRect(leftPos, topPos, 30, 12),
-		                     Qt.AlignLeft|Qt.AlignTop, '%s' % focalLength)
-		if moco:
-			painter.drawText(QtCore.QRect(rightPos, topPos, 12, 12),
-		                     Qt.AlignLeft|Qt.AlignTop, 'M')
-	"""
-
 	def _paintQuicktimeIcon(self, painter, w, x, y, borderX1, borderY):
-
 		pixmap = qicons.apps.quicktime.getQPixmap()
 		iconRect = QtCore.QRect(x + w - 25,
 		                        y + 5,
@@ -658,45 +631,6 @@ class FilmStripDelegateMixin(object):
 		del(filmstrip, deprecated_pixmap_arg, self, stupidArgumentWeDontNeed)
 		return crop, scaleFactor, locals()
 
-	"""
-	def __paintImage(self, painter, option, index, cell, pth=''): # not in use - overlaps with delegates.ImageDelegate
-		if not pth:
-			if isinstance(cell.value, basestring):
-				pth = cell.value
-			else:
-				pth = cell.value['thumbnail_path']
-
-		if '%' in pth: # elif sizes
-			# Using multiple resolutions. The View will have decided the best
-			# one for current column width
-			pth = pth % self._delegatesSharedConfig['thumbSize']
-
-		# load all at once
-		if pth not in self.PIXMAPS:
-			self.PIXMAPS[pth] = QtGui.QPixmap(pth)
-
-		rect = QtCore.QRect(option.rect.left(),
-		                    option.rect.top(),
-		                    self._delegatesSharedConfig['thumbnailWidth'],
-		                    self._delegatesSharedConfig['delegateRowHeight'])
-		painter.save()
-		painter.drawPixmap(rect, self.PIXMAPS[pth])
-		pen = QtGui.QPen(Qt.transparent)
-		pen.setWidth(44)
-		painter.setPen(pen)
-		painter.drawRect(rect)
-		painter.restore()
-
-		if qshot.DEV:
-			self.count_calls += 1
-			cell['tooltip'] = '%i - rect.left/top: %s/%s - w/h: %i/%i<br>%s' \
-			    % (self.count_calls, option.rect.left(), option.rect.top(),
-			       self._delegatesSharedConfig['thumbnailWidth'],
-			       self._delegatesSharedConfig['delegateRowHeight'], pth)
-
-		self.drawGrid(painter, option, index, cell._columnConfig)
-	"""
-
 	def _drawFilmstripDebugOverlay(self, painter, x, y, kw):
 		font = QtGui.QFont('courier')
 		fontColor = QtGui.QColor('yellow')
@@ -724,8 +658,6 @@ class FilmStripDelegateMixin(object):
 			painter.drawText(QtCore.QRect(x + 3, y + 3, 666, 666),
 				             Qt.AlignLeft|Qt.AlignTop, debug_text)
 
-
-	# Please don't ask
 	def _thumbBox_paintText(self, painter, option, index, imageHeight,
 	                        borderX1, borderX2, rowDataX): # HtmlBox
 		rect = option.rect
@@ -754,7 +686,7 @@ class FilmStripDelegateMixin(object):
 		                 Qt.AlignCenter | Qt.AlignBottom,
 		                 text)
 
-	def _paintWhat(what, width):
+	def _paintWhat(self, what, width):
 		MINIMUM_WIDTH = 100
 		if all([what == 'galleryIcon',
 	            self.viewType == 'boxView',

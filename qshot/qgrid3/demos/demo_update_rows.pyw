@@ -63,7 +63,8 @@ if __name__=='__main__':
 			grid._onDisplayDataBuilt(grid.DATA)
 			QtGui.QApplication.processEvents()
 			time.sleep(0.01)
-
+			QtGui.QApplication.processEvents()
+			time.sleep(0.01)
 	with qtw.VBoxLayout(mainWidget) as layout:
 		layout.addWidget(grid.gridView)
 		with qtw.HBoxLayout() as layout2:
@@ -78,7 +79,7 @@ if __name__=='__main__':
 			removeRow = qtw.PushButton(mainWidget, 'Remove Row', clicked=removeRow)
 
 	def selectionChanged(selectionData):
-		rows = selectionData['selectedRowsData']
+		rows = selectionData[c.qgrid.sl_selectedRowsData]
 		if rows:
 			updateRows1.setText('Update %i Rows' % len(rows))
 			removeRow.setText('Remove %i Rows' % len(rows))

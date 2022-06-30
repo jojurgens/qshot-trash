@@ -7,8 +7,8 @@ import traceback
 import logging
 import logging.handlers
 from logging import *
-from ._timing import _time_load, timing, print_timing, TIMING_QUERY, MAIN_TIMING
 import _qshot_bootstrap
+from qshot._timing import _time_load, timing, print_timing, TIMING_QUERY, MAIN_TIMING
 DEBUG2 = logging.DEBUG + 5
 NOTICE = logging.INFO + 5
 NAG = 5
@@ -56,6 +56,8 @@ class QshotLogger(logging.getLoggerClass()):
 		Low-level logging routine which creates a LogRecord and then calls
 		all the handlers of this logger to handle the record.
 		"""
+		if isinstance(level, str):
+			raise TypeError('level must be int')
 		if self._print <= level:
 			print(msg)
 
@@ -75,7 +77,10 @@ class QshotLogger(logging.getLoggerClass()):
 			tb = traceback.extract_stack()
 			fn, lno, func, x = tb[frame]
 		else:
-			fn, lno, func = self.findCaller()
+			if sys.version_info.major==3:
+				fn, lno, func, sinfo = self.findCaller()
+			else:
+				fn, lno, func = self.findCaller()
 
 		# ---------------------------------------------------------------------
 
@@ -213,7 +218,11 @@ def _getDefaultLevel():
 		logLevel = os.getenv('LOGLEVEL')
 		if all([x.isdigit() for x in str(logLevel)]):
 			logLevel = int(logLevel)
-		elif logLevel in logging._levelNames:
+		elif sys.version_info.major==3 \
+			 and logLevel in list(logging._nameToLevel.keys()):
+			logLevel = logging._nameToLevel[logLevel]
+		elif sys.version_info.major==2 \
+			 and logLevel in logging._levelNames:
 			logLevel = logging._levelNames[logLevel]
 	else:
 		logLevel = WARN

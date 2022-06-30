@@ -1,4 +1,6 @@
 from __future__ import division, print_function as _print_function
+import six
+
 import os, sys, time
 import fnmatch
 import weakref
@@ -338,7 +340,7 @@ class Command(QtCore.QObject):
 
 	def raise_exception(self, err):
 		self._log.error(repr(err))
-		raise type(err), err, sys.exc_info()[2]
+		six.reraise(*sys.exc_info())
 
 	def execute(self, filepath, context):
 		self._log.info('%s - %s' % (filepath, context))

@@ -232,6 +232,7 @@ class ViewManager(object):
 	def selectRowsById(self, ids, emitSelectionChanged=False,
 					   highlight = None, # not implemented
 					   highlightColor = None, # not implemented
+					   scrollTo = True,
 					   *barf,  **swallow):
 		# TODO 2020: Clean this, make a generic function to get indexes in groups; make recursive
 		if barf:
@@ -242,6 +243,7 @@ class ViewManager(object):
 		if isinstance(ids, (int, long)):
 			ids = [ids]
 		model = self.currentView.model()
+
 		indexes = []
 		if not all([isinstance(x, QtCore.QModelIndex) for x in ids]):
 			allIndexes = _qgrid_methods.getViewIndexes(self.currentView, caller='ViewManager.selectRowsById')
@@ -259,7 +261,8 @@ class ViewManager(object):
 					indexes.append(index)
 		else:
 			indexes = ids
-		_qgrid_methods.selectIndexes(self.currentView, indexes,
+
+		_qgrid_methods.selectIndexes(self.currentView, indexes, scrollTo=scrollTo,
 		                             blockSignals=not emitSelectionChanged)
 
 	# reloadRefactor
@@ -343,8 +346,10 @@ class ViewManager(object):
 		<h3>Controller:</h3>
 			<br>grouping: {ctrl_grouping}
 		<h4>GridConfig:</h4>
-			<br>grid config: {gridconfig}'''
+			<br>grid config: {gridconfig}
+		'''
 					.format(ctrl_grouping = self.controller.gridGrouping(),
 							gridconfig = '\n'.join(gridConfigs)))
-		self.gridView.setToolTip('\n'.join(tips))
-		self.boxView.setToolTip('\n'.join(tips))
+		tip = '\n'.join(tips) + '<font color=blue>ViewManager._setDebugToolTip()'
+		self.gridView.setToolTip(tip)
+		self.boxView.setToolTip(tip)

@@ -95,7 +95,7 @@ def openFile(path):
 			# We get these all the time. Pretend like nothing happened
 			result = 1
 		else:
-			raise type(err), err, sys.exc_info()[2]
+			six.reraise(*sys.exc_info())
 	p.melGlobals.set('gv_operationMode', saveOperationMode) # is this necessary?
 	return result
 """

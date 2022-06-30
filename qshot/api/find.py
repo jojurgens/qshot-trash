@@ -1,3 +1,6 @@
+from __future__ import print_function, absolute_import
+from qshot.qsix import basestring, long
+
 __all__ = ['find', 'find_one', 'repr_']
 
 import time
@@ -13,17 +16,19 @@ from qshot import constants as c
 import qshot.config as _CONFIG
 import qshot.config.tasks as _config_tasks
 import qshot.sql.model as m
-import db
-from _all import REFACTOR
-import query as _api_query
-import cache as api_cache
-from _base import Keywords
+
+from ._all import REFACTOR
+from . import db
+from . import query as _api_query
+from . import cache as api_cache
+from ._base import Keywords
 
 from qshot import loggers
 _log = loggers.getLogger(__name__)
 
 NULL = _qshot.NULL
 _DEFAULT_EXPIRE = True
+
 
 class MapEntityError(qshot.exc.QshotError):
 	"""Debugging stupidity"""
@@ -213,13 +218,13 @@ def _fnd(entity_type,
 	if entity_type == 'Task' and ARGS.get(c.t_dates):
 		# TASK SPECIFIC, though not really - refactor to work w other date columns
 		# This shouldnt happen here
-		import query_condition
+		from . import query_condition
 		date_query = query_condition.DateQuery(queryset.query, ARGS[c.t_dates])
 		date_query.print_query()
 		queryset.query = date_query.query
 
 	# Return EntityList
-	import entitylist as entitylist # avoid circular import
+	from . import entitylist # avoid circular import
 	queryresult_class = entitylist._get_class(entity_type)
 	result = queryresult_class(queryset, initial_args, columns,
 	                           load_id, extract_thumbnails,
@@ -351,14 +356,14 @@ def _sanitize_find_arguments(args):
 		if k in args['kwargs']:
 			raise ArgumentError("Deprecated argument: '%s'" % k)
 
-	for k,v in args.items():
+	for k,v in args.copy().items():
 		if v == -1:
 			raise ArgumentError('-1')
 		if v==NULL:
 			args.pop(k)
 
 	if args['fancyfilters']:
-		import query_condition
+		from . import query_condition
 		# Todo: Merge this with query_condition._check_comparision_argument
 
 		# f18: fix_un_nested_filters
@@ -392,7 +397,7 @@ def _inject_project_condition_or_filterfucker(project, conditions, fancyfilters)
 		# Dirty gui hack, just pretend that everything is okay
 		return conditions, fancyfilters, project
 
-	from entitylist import Entity
+	from .entitylist import Entity
 	if not isinstance(project, Entity):
 		projectcache = api_cache.ProjectCache()
 		project = projectcache.get(project)
@@ -426,7 +431,7 @@ def _make_binary_expressions_from_keyword_args(ARGS, TABLE, QUERY_ARGS, entity_t
 	# move/merge to api.query
 	# BUG f387: Match against empty list
 	_info = []
-	for k, value in ARGS.items():
+	for k, value in ARGS.copy().items():
 		if k not in TABLE.columns():
 			continue
 		if value == -1:

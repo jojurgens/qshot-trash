@@ -1,4 +1,6 @@
 from __future__ import print_function
+from qshot.qsix import basestring, long, MAP
+
 __all__ = ['DEFAULT_PROJECT_COLUMNS', '_auto_session',
 
            'Keywords', 'check_unique_code', 'resolve_entities2', 'resolve_entities_by_id',
@@ -6,10 +8,12 @@ __all__ = ['DEFAULT_PROJECT_COLUMNS', '_auto_session',
            'resolve_entity', 'resolve_one', 'resolve_table', 'resolve_user', 'get_entity_type']
 
 import sys
+import six
 import sqlalchemy
 from sqlalchemy.orm.base import instance_state
 
 from qshot import C
+import qshot.sql
 from qshot.core.exceptions import (FilterError, DatabaseError, UniqueNameError,
                                    QueryError, QueryRefactorError, FindOneError,
                                    NothingFoundError)
@@ -101,9 +105,8 @@ class Operators: # refactor of above KeyWords class
 	                   CONTAINS, NOT_CONTAINS)
 	_size_operators = (SMALLER, LARGER, SMALLER_OR_EQUAL, LARGER_OR_EQUAL)
 
-Operators._operators = [getattr(Operators, x) for x in dir(Operators)
-                        if not x.startswith('_') or x in ('ALL', 'ANY')]
-del x
+Operators._operators = [getattr(Operators, _x) for _x in dir(Operators)
+                        if not _x.startswith('_') or _x in ('ALL', 'ANY')]
 
 """
 The session itself will be created the moment we import session.py
@@ -120,18 +123,17 @@ _RESOLVE_DECLARATIVE = True
 def _auto_session(func):
 	"""Currently not in use, except by api.project.create()"""
 	def wrapper(*args, **kwargs):
-		if qshot.sql.PRINT_SESSION_ID:
+		if qshot.sql.config.PRINT_SESSION_ID:
 			print('\n',func.__name__)
 
 		record = func(*args, **kwargs)
 
-		if qshot.sql.PRINT_SESSION_ID:
+		if qshot.sql.config.PRINT_SESSION_ID:
 			print('wrp', str(record._SESSION).split(' ')[-1][:-1])
 			print('fnc', str(record.session).split(' ')[-1][:-1])
 
-		if qshot.sql.AUTO_ADD:
-			record.session.add(record)
-		if qshot.sql.AUTO_COMMIT and not kwargs.get('commit') is False:
+		record.session.add(record)
+		if not kwargs.get('commit') is False:
 			record.session.commit()
 
 		return record
@@ -193,7 +195,7 @@ def resolve_columns(table, fields):
 	if isinstance(fields, basestring):
 		fields = resolve_column(fields)
 	elif isinstance(fields, (list, tuple)):
-		fields = map(resolve_column, fields)
+		fields = MAP(resolve_column, fields)
 	else:
 		raise TypeError('fields:%s'%fields)
 	return fields
@@ -332,8 +334,8 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
 	"""
 	_typecheck(**locals())
 
-	import entitylist # avoid circular
-	import cache # avoid circular
+	from . import entitylist # avoid circular
+	from . import cache # avoid circular
 	table = m.TABLES[entity_type]
 	if patterns is None:
 		return []
@@ -519,8 +521,14 @@ def _find_one(table, key, value, project_id=None,
 	        or 'qshot.entities.version.model' in str(table)), TypeError('table')
 	if table not in m.TABLES.values():
 		raise TypeError('table')
-	if key.__class__.__bases__[0] != sqlalchemy.orm.attributes.QueryableAttribute:
-		raise TypeError('key must be QueryableAttribute')
+
+	if qshot.sql.SQA_1_4:
+		if key.__class__.__bases__[0] != sqlalchemy.orm.attributes.Mapped:
+			# not sure about this
+			raise TypeError('key must be sqlalchemy.orm.attributes.Mapped')
+	else:
+		if key.__class__.__bases__[0] != sqlalchemy.orm.attributes.QueryableAttribute:
+			raise TypeError('key must be QueryableAttribute')
 	_typecheck(**locals())
 
 	if declarative:
@@ -587,12 +595,12 @@ def resolve_user(pattern, records=None, errors='strict'):
 	if isinstance(pattern, dict):
 		return m.User.find_one(m.User.id==pattern['id'])
 	else:
-		import user
+		from . import user
 		try:
 			user_entity = user.resolve_username(pattern)
 		except Exception as err:
 			if errors=='strict':
-				raise type(err), err, sys.exc_info()[2]
+				six.reraise(*sys.exc_info())
 			else:
 				return None
 
@@ -641,7 +649,7 @@ def merge_parents_children(parents, attr_on_parent, children, attr_on_child, mat
 	#  'children': ['<ShotEntity 08_a-team_001 (big_buck_bunny/1757)>', '<ShotEntity...],
 	#  'match_on': 'sequence_id'}
 
-	import entitylist as ent
+	from . import entitylist as ent
 	if not isinstance(parents, (ent.EntityList, list, tuple, set))\
 	   or not isinstance(children, (ent.EntityList, list, tuple, set)):
 		raise TypeError('Expected list/EntityList')

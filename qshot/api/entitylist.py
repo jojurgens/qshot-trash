@@ -1,4 +1,6 @@
-from __future__ import print_function
+from __future__ import print_function, absolute_import
+from qshot.qsix import basestring
+
 __all__ = ['ENTITY_TYPES', '_get_class',
 
            'AssetEntity', 'AssetList', 'ConfigEntity', 'ConfigList', 'GalleryEntity',
@@ -11,11 +13,11 @@ __all__.append('ENTITY_TYPES')
 import time
 import qshot
 import qshot.config.tasks as config_tasks
-from entitylist_base import EntityList, Entity
-import find as _find
-import _base
-import db as _db
 import qshot.entities.version.model as vmodel
+from .entitylist_base import EntityList, Entity
+from . import find as _find
+from . import _base
+from . import db as _db
 RELX = qshot.RELX # backwards compatibility stupidity
 
 def __mixins(): pass

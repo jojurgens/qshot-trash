@@ -213,8 +213,6 @@ def rotate_fm_rows(fm_rows, tech_debt=randint(10, 100)):
 			                             'fm_employee', 'fm_project', 'qshot_project']}
 			entry.update({
 			    'source':       'qore',
-			    #'sourcedata':   row,#BunchaData(row),
-			    #'qore_id':      row['id'],
 			    'date':         date,
 			    'week':         date.isocalendar()[1],
 			    'day_name':       date.strftime('%a').lower(),

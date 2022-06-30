@@ -4,17 +4,18 @@ import time
 from random import randint
 
 import qshot
+from qshot import loggers
 import qshot.config as CONFIG
 import qshot.sql.model as m
 Note = m.Note
 import qshot.sql.events as events
 from qshot.lib.helpers import assert_raises
-from qshot import loggers
-_log = loggers.getLogger(__name__)
 
 from . import db
 from . import _base as base
 from . import note as api_note
+
+_log = loggers.getLogger(__name__)
 
 
 # used by qshot.gui.create_entities.CreateSequence

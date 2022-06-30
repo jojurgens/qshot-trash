@@ -1,4 +1,6 @@
 from __future__ import print_function, absolute_import
+import six
+
 __all__ = ['catch_errors', 'RAISE_HELL', 'raise_exception', 'print_error', 'DebugError']
 
 import sys
@@ -42,7 +44,8 @@ def catch_errors(func):
 					reporter.report_exception(print_=False)
 
 			if config.RAISE_CAUGHT_EXCEPTIONS:
-				raise type(e), e, sys.exc_info()[2]
+				import six
+				siz.reraise(*sys.exc_info())
 
 			if config.PRINT_CAUGHT_EXCEPTIONS:
 				print_error('qdebug.catch_errors',
@@ -95,7 +98,7 @@ def raise_exception(err):
             # Then re-raise the original exception
             raise_exception(err)
 	"""
-	raise type(err), err, sys.exc_info()[2]
+	six.reraise(*sys.exc_info())
 
 def print_error(prefix, exc_info=None, function_with_wrongness=None):
 	if exc_info is None:

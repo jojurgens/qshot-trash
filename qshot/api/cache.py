@@ -2,7 +2,9 @@
 #       so they can't actually be used at the same time!
 #       We'll keep AssetCache, since couple of scripts use them,
 #       but this needs to be fixed!
-from __future__ import print_function
+from __future__ import print_function, absolute_import
+from qshot.qsix import basestring, long
+
 __all__ = ['CachedEntity', 'ProjectCache', 'TagCacheOld', 'TagCacheNew', 'GigaCache']
 
 import time
@@ -368,7 +370,7 @@ class ProjectCache(object):
 	@property
 	def project_config(self):
 		if not self._project_config:
-			import project as api_project
+			from . import project as api_project
 			self.__class__._project_config = api_project.ProjectConfig()
 		return self._project_config
 
@@ -387,9 +389,9 @@ class ProjectCache(object):
 		# cls._project_config uses old db Config table. This is waiting for a refactor,
 		# and shouldn't really be used at this point
 		if not cls._project_config:
-			import project as api_project
+			from . import project as api_project
 			cls._project_config = api_project.ProjectConfig()
-		from project import ProjectProperties
+		from .project import ProjectProperties
 		for p in projects:
 			cnf = cls._project_config.projects
 			p['config'] = cnf.get(p['code'], cnf.get('default',{}))
@@ -410,7 +412,7 @@ class ProjectCache(object):
 			else:
 				raise TypeError('code_or_id is CachedEntity, but not Project')
 
-		from entitylist import Entity
+		from .entitylist import Entity
 		# hmm, so should we actually return Entity, or CachedEntity
 		if isinstance(code_or_id, Entity):
 			if code_or_id.entity_type=='Project':

@@ -1,6 +1,6 @@
 # -*- coding: utf-8-*-
 import sys
-import qshot
+import six
 from qshot import Path, api
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.config import drives
@@ -309,7 +309,7 @@ assets of the same type at the same time.
 			assetname, category, assetdir_path, filename = resolve_asset_from_path(path)
 		except Exception as err:
 			QtGui.QMessageBox.warning(self, err.__class__.__name__, unicode(err), QtGui.QMessageBox.Ok)
-			raise type(err), err, sys.exc_info()[2]
+			six.reraise(*sys.exc_info())
 
 		self.gui.f_code.setText(assetname)
 		import qshot.qt.qthelpers as qth

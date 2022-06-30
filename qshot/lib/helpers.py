@@ -4,7 +4,8 @@
 from __future__ import print_function
 from __future__ import division
 from __future__ import absolute_import
-
+from six.moves import reduce
+from qshot.qsix import basestring, long, unicode
 
 import os, sys, time
 from fnmatch import fnmatch
@@ -245,7 +246,7 @@ def str_safe(text, replace='_', allow='_.', scandinavian=False):
 def unicode_hack(text, replace='#'):
 	try:
 		#text = str(text)
-		return Unicode(text)
+		return unicode(text)
 	except:
 		textx = []
 		for x in text:

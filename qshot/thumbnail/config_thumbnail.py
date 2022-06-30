@@ -1,3 +1,5 @@
+from __future__ import print_function, absolute_import
+
 import os as _os
 import _qshot_bootstrap
 import qshot as _qshot

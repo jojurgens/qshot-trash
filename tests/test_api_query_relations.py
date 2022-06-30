@@ -8,18 +8,22 @@ SESSION = {}
 SQLITE = True
 if SQLITE:
 	os.environ['QSHOT_SQLITE'] = 'True'
+
 import unittest
-import _setup_testdata
 import qshot.api as api
 import qshot.sql.model_sqlite as m
-#import qshot.sql.model as m
-#from qshot.sql.model import *
 import qshot.sql.session
 from qshot.core.exceptions import SchemaError
 
 from qshot.lib.helpers import assert_raises, run_test
 from qshot.api.query import QuerySet
 from qshot.api.query_custom import filter_shots_by_assets
+import qshot.sql
+
+sys.path.insert(0, '..') # py3 go to hell
+from tests import _setup_testdata
+_setup_testdata.create_current_user()
+sys.path.pop(0)
 
 class _base(unittest.TestCase):
 
@@ -79,9 +83,11 @@ class AssetQueryTest_CompareToOld(_base):
 		args = {
 		    'filters': [['assets', 'contains', [billy]]],
 		    'project_id': data['project'].id}
-
 		self._do_old_query(args, expect_filter_ids=[shots1[1].id, shots1[2].id, shots1[3].id],
-		                   expect_querystr=("WHERE `Shot`.retired = 0 AND `Shot`.id IN (2, 3, 4)"),
+		                   expect_querystr=(
+							   "WHERE `Shot`.retired = false AND `Shot`.id IN (2, 3, 4)"
+							   if qshot.sql.SQA_1_4 else
+							   "WHERE `Shot`.retired = 0 AND `Shot`.id IN (2, 3, 4)"),
 		                   expect_length=3,
 		                   expect_result_ids= [shots1[1].id, shots1[2].id, shots1[3].id])
 
@@ -93,7 +99,9 @@ class AssetQueryTest_CompareToOld(_base):
 		    'project_id': data['project'].id}
 
 		self._do_old_query(args, expect_filter_ids=[shots1[0].id, shots1[1].id, shots1[2].id, shots1[3].id],
-		                   expect_querystr=("WHERE `Shot`.retired = 0 AND `Shot`.id IN (1, 2, 3, 4)"),
+		                   expect_querystr=("WHERE `Shot`.retired = false AND `Shot`.id IN (1, 2, 3, 4)"
+											if qshot.sql.SQA_1_4 else
+											"WHERE `Shot`.retired = 0 AND `Shot`.id IN (1, 2, 3, 4)"),
 		                   expect_length=4,
 		                   expect_result_ids = [shots1[0].id, shots1[1].id, shots1[2].id, shots1[3].id])
 
