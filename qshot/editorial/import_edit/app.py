@@ -26,6 +26,8 @@ import warnings
 
 if __name__=='__main__':
 	# Python 3 go to hell. Fix later
+	sys.path.insert(0, '..')
+	from import_edit.app import ImportEdl
 	app = ImportEdl(project='heltsuper',
 					sequence = 'q023.0',
 					version_number = 1,
@@ -40,11 +42,11 @@ if __name__=='__main__':
 					enforce_start_on_zero = True,
 					auto_rename_shots = False,
 					visitors = None,
-					dry_run = False)
+					dry_run = True)
 	app.import_sequence()
-	Importer.execute
 	app.export_audio(skip_existing=False, overwrite=True)
 	app.export_thumbnails()
+	sys.exit(0)
 
 
 
@@ -58,6 +60,7 @@ import qshot.lib.edl.EDL as edl
 
 from .paths import EditPaths
 from . import support
+from .activity import SaveActivities
 
 from qshot import loggers
 loggers.QSHOT_LOGGER.setLevel(loggers.NAG2)
@@ -651,7 +654,7 @@ ImportEdl(project='{project}',
 		# Init `Importer`, but don't do anything yet
 		self.importer = self._get_importer()
 
-		from preview import Html # avoid circular import
+		from .preview import Html # avoid circular import
 		self._html = Html(self)
 
 	def _get_importer(self, **kwargs):
@@ -734,7 +737,6 @@ ImportEdl(project='{project}',
 				entry['version_id'] = None
 			changes2[shotname] = entry
 
-		from activity import SaveActivities
 		LOG.debug('Save Activity with %s' % SaveActivities)
 		self.activities = SaveActivities(
 		                        shots       = dict((s.code, s) for s in imp.shots_all),
@@ -780,7 +782,7 @@ ImportEdl(project='{project}',
 	def export_audio(self, execute=True, overwrite=False, skip_existing=True, **kwargs):
 		LOG.info('Export audio')
 		self.init()
-		from export_audio import ExportAudio
+		from .export_audio import ExportAudio
 		shots = self.importer.shots_all
 		if not shots:
 			# Let's assume we've already created all the shots
@@ -862,7 +864,7 @@ ImportEdl(project='{project}',
 	def preview(self, show_properties=False, show_shots=True):
 		"""For use in Jupyter. To get hold of the html output, call ``self.preview()._repr_html_()``"""
 		self.init()
-		from preview import _ChangePreview # avoid circular import
+		from .preview import _ChangePreview # avoid circular import
 		imp = self.importer or self._get_importer()
 		project, sequence, shots = imp._get_database_records(auto_create_sequence=False,
                                                              preview=True, print_=False)
@@ -873,7 +875,7 @@ ImportEdl(project='{project}',
 
 	def changelist(self):
 		self.init()
-		import preview
+		from . import preview
 		self._changelist = preview.ChangeList(self, self.importer)
 		return self._changelist
 

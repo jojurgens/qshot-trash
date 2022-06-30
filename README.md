@@ -3,6 +3,31 @@ qshot
 
 Now with new and better bugs
 
+##3.7.3 - 
+* QGrid updateRows:
+  - Merged/deleted old trash and ONLY use `Controller.updateRows()`/`_gridUpdateRows()`.
+  - Renamed `GridInject` > `GridUpdater`.
+  - Moved `scrollToById()` to `ViewManager`.
+  - Deleted `insertGridRows()`
+  - constants + some general cleaning
+  - Merged `_updateRowsOnController` (only used for updating thumbnails) with Controller.updateRows()
+* QClock beta 15
+  - ActivityPanel: Added recent/user task combos to Activity panel
+  - Improve form save & reload
+  - Moved evil save/sync code to separate class
+  - Reload whole shebang when user edits a placeholder
+  - Callback Hell - completely refactoring save & sync
+  - Refresh context directly after save, rather than reloading all data
+* py3
+  - basestring, long, etc
+  - imports
+  - qshot.sql works, SqlAlchemy 1.4 compatibility
+  - sql: Moved configs from sql/__init__.py to config.py
+  - six.reraise()
+
+* Export tasks hack for Kenneth - set remaining to 0 when task is done
+* Bugfix scan_versions Version._filetypes
+
 3.7.2 - QClock beta 13
 
   ProjectMenu: Put commercials in submenu

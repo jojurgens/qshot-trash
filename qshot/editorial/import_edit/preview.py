@@ -3,9 +3,9 @@ import pprint
 
 import qshot
 from qshot import Path, sdict
-from app import ImportEdl, Importer, _DEFAULTS
 from qshot.editorial.import_edit.support import _extract_shotdata
 from qshot.lib.edl import EDL as edl
+from .app import ImportEdl, Importer, _DEFAULTS
 
 
 class ChangeList(object):
