@@ -99,7 +99,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 	             tabConfig=None, side='bottom', **kwargs):
 		self._log.nag('')
 		import qshot.gui.pages.entity_page as p
-		typecheck(APPX, qshot.core.Application, True)
+		#typecheck(APPX, qshot.core.Application, True)
 		typecheck(HACK_SHIT_daddy_Page, p.EntityPage, True)
 		typecheck(tabConfig, dict, False)
 		typecheck(side, str, True)

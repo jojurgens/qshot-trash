@@ -19,7 +19,7 @@ from _qshot_bootstrap import (__version__, __doc_version__,
 
 from . import startup as _startup
 from .startup import LoggedInUser, get_environment
-from .core import get_app#, get_app_from_parent
+from .core import get_app, connect_app #, get_app_from_parent
 from .core.support import (#wing, #refresh, report_message, report_exception,
 						   STORAGE, storage, PRINT, _entity_hash, _NO_VALUE, NULL)
 from .lib.qpath import Path, PathStr
