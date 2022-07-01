@@ -285,10 +285,22 @@ class QClock(object):
 		if what_did in (const.POPUP_COMMENT_CHANGED,
 						const.EDIT_WEEKVIEW,
 						const.FORM_SAVED):
+			# Auto create new activity for new month when user edits it in gui
+			row = args[0]['rows'][0]
+			daystr = args[0]['column']
+			value = args[0]['value']
+			if row['source']=='qore' and row['days'][daystr].get('placeholder'):
+				if not value:
+					return
+				else:
+					self.add_weekview_activity(row['fm_project'], row['activity'], None)
+					self.refresh_context(qclock_entries=True)
+					row = [x for x in self.context.qclock_entries if row['id']==x['id']][0]
+
 			self.syncer._weekview_edited(what = args[0].get('what', 'hours'),
-										 daystr = args[0]['column'],
+										 daystr = daystr,
 										 value = args[0]['value'],
-										 rows = args[0]['rows'])
+										 rows = [row])
 
 		elif what_did==const.WEEK_CHANGED:
 			if kwargs['week'] != self.week:
@@ -395,14 +407,6 @@ class CallbackHell(object):
 		row = rows[0]
 
 		self._log.debug('')
-		if row['source']=='qore' and row['days'][daystr].get('placeholder'):
-			if not data['value']:
-				return
-			msg = ("No Activity has been created in Qore for this month."
-				   "\nYou must create it in Qore before you can edit it here.")
-			self.window.showWarning(msg, 'Beta Blues')
-			return
-
 		# The activity/day we're actually syncing
 		current_activity = row['days'][daystr]
 
@@ -413,7 +417,7 @@ class CallbackHell(object):
 				# The above should always fail, but we need to refresh before
 				# we can raise the error, in order to avoid an infinite save/fail
 				# loop when call to save comes from form
-				self.app.refresh_context(qclock_entries=True)
+				self.refresh_context(qclock_entries=True)
 				six.reraise(*sys.exc_info())
 
 		args = dict(what = what,
@@ -443,7 +447,7 @@ class CallbackHell(object):
 		if config.RELOAD_AFTER_SAVE:
 			datatype_changed = rows[0]['source']
 			self.refresh_context(activities = datatype_changed=='qore',
-								 tasks = datatype_changed=='qshot')
+									 tasks = datatype_changed=='qshot')
 		else:
 			# We used to do a full refresh (see above) but it's much too slow,
 			# so we need to inject changed values directly into the context data
@@ -545,6 +549,8 @@ class CallbackHell(object):
 	def report_message(self, *args, **kwargs):
 		self.app.report_message(*args, **kwargs)
 
+	def refresh_context(self, *args, **kwargs):
+		self.app.refresh_context(*args, **kwargs)
 
 
 class Context(object):
