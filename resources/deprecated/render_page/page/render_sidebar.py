@@ -45,6 +45,11 @@ class SideBar(shot_sidebar.SideBar):
 		    'objectName': self.objectName()+'/rendertype',
 		    'boxSuper': 'ListFilterBox'
 		}
+		#----------------------------------------------------------------------
+		boxCollapse = self.sideBarPrefs.get(c.sidebar_boxCollapsed, [])
+		for code, conf in bx18.items():
+			conf['boxCode'] = code
+			conf['boxCollapse'] = code in boxCollapse
 		return bx18
 
 	def _addItems2018(self):

@@ -43,6 +43,7 @@ SELECT hr.*,
        ac.qs_step        AS `activity.qs_step`,
 
        pr.code     AS `fm_project.code`,
+       pr.id       AS `fm_project.id`,
        pr.name     AS `fm_project.name`,
        pr.campaign AS `fm_project.campaign`,
        pr.status   AS `fm_project.status`,
