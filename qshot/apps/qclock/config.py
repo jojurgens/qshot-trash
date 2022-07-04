@@ -18,3 +18,4 @@ class constants:
     ADD_ACTIVITY          = 'add_activity'
     ADD_RECENT_TASK       = 'add_recent_task'
     ADD_USER_TASK         = 'add_user_task'
+    COPY_PREVIOUS_WEEK    = 'copy_previous_week'

@@ -150,3 +150,64 @@ def copy_previous_day(user, target_date=None, max_previous_days=30):
 			else:
 				messages['exists'].append((row['projectname'], row['step']))
 	return new_entries, messages
+
+
+def copy_previous_week(user):
+	from qshot.lib.helpers import days_in_week
+	today = date.today()
+	current_week = today.isocalendar()[1]
+	dates = days_in_week(offset=-1)
+	work_entries = find('TaskWork', [['date', 'larger_or_equal', dates[0].strftime('%Y-%m-%d')],
+									['date', 'smaller_or_equal', dates[-1].strftime('%Y-%m-%d')]],
+						 user_id=user['id'])
+
+	messages = {'created': [], 'exists': [], 'ended': []}
+	#return
+
+	# Fetch ended activities from Qore, so we can be sure we don't copy
+	# any activities that have ended
+	from qshot.apps.qclock_old import qore_readers
+	ended = []
+	for ac in qore_readers.get_ended_activities():
+		ended.append((ac['project_id'], ac['qs_step']))
+
+	## step backwards in database to find last day with entries
+	#prev_day = target_date
+	#i = 0
+	#while 1:
+	#	i += 1
+	#	if i > max_previous_days:
+	#		return [None, {'nothing_found': 'Found no entries in the past %i days' % max_previous_days}]
+	#	prev_day = prev_day - timedelta(days=1)
+	#	# NotImplementedError: Don't know how to literal-quote value datetime.date(2021, 6, 8)
+	#	rows = find('TaskWork', date=prev_day.strftime('%Y-%m-%d'), user_id=user['id'])
+	#	if rows:
+	#		break
+	#assert prev_day != target_date
+
+	new_entries = []
+	for row in work_entries:
+		if not row['task_id']:
+			continue
+		# FixMe: Copying asset tasks where som asset types have ended
+		# Since we have different activities for asset char, set and model one
+		# activity may have ended, while others are open. For example, if we're
+		# trying to copy a prop-model task, and the char-model activity has
+		# ended, QShot will think all model tasks have ended
+		activity_key = (row['project']['fm'], row['step'])
+		if activity_key in ended:
+			messages['ended'].append((row['projectname'], row['step']))
+		else:
+			entry = {
+				'user': user,
+				'task': {'id': row['task_id']},
+				'step': row['step'],
+				'date': today
+			}
+			record, is_new = find_or_create(debug = {'return_new': True}, **entry)
+			if is_new:
+				messages['created'].append((row['projectname'], row['step']))
+				new_entries.append(record)
+			else:
+				messages['exists'].append((row['projectname'], row['step']))
+	return new_entries, messages

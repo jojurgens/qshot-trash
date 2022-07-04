@@ -43,8 +43,22 @@ class ActivityDialog(QtGui.QDialog):
 		self.buildLayout()
 
 	def buildWidgets(self):
-##		self.warningLabel = qtw.Label(self, 'Please check Qore to ensure activities are added correctly',
-##									  styleSheet='color:yellow')
+
+		self.recentTasksLabel = qtw.Label(self, 'Recent tasks:',
+										  tip=TOOLTIPS['recentTasksCombo'])
+		self.recentTasksCombo = RecentTasksCombo(self)
+
+		self.userTasksLabel = qtw.Label(self, '  My Tasks:',
+									  tip=TOOLTIPS['userTasksCombo'])
+		self.userTasksCombo = UserTasksCombo(self)
+
+		self.copyButton = qtw.PushButton(self, '  Copy Previous Tasks',
+									  tip=('Copy Qshot tasks from previous week.'
+										   ' Not implemented for Qore activities yet'),
+									  styleSheet = BUTTON_CSS['blue'],
+									  clicked = lambda: self.app.message_from_child(const.COPY_PREVIOUS_WEEK, {}))
+
+
 		self.projectList = listwidgets.ProjectList(self, 'projects', 'name')
 		self.projectList.setMaximumWidth(225)
 		self.projectList.build()
@@ -76,16 +90,6 @@ class ActivityDialog(QtGui.QDialog):
 										 minimumHeight = 30,
 										 clicked = self.close)
 
-		self.recentTasksLabel = qtw.Label(self, 'Recent tasks:',
-										  tip=TOOLTIPS['recentTasksCombo'])
-		self.recentTasksCombo = RecentTasksCombo(self)
-
-		#self.recentTasksCombo.taskSelectedSignal.connect(
-		#	lambda x: signalparent._taskSelected(x))
-		self.userTasksLabel = qtw.Label(self, '  My Tasks:',
-									  tip=TOOLTIPS['userTasksCombo'])
-		self.userTasksCombo = UserTasksCombo(self)
-
 	def buildLayout(self):
 		with qtw.VBoxLayout(self) as self.mainLayout:
 			spacer = QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
@@ -94,7 +98,8 @@ class ActivityDialog(QtGui.QDialog):
 									 self.recentTasksLabel,
 									 self.recentTasksCombo,
 									 self.userTasksLabel,
-									 self.userTasksCombo])
+									 self.userTasksCombo,
+									 self.copyButton])
 			self.mainLayout.addWidget(Separator(self))
 
 			with qtw.HBoxLayout(children=[self.projectList,

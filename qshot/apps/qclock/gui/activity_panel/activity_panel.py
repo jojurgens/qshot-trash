@@ -262,15 +262,15 @@ class ActivityApp(App):
 		self.push_context()
 		return self.context
 
-	def message_from_child(self, what_did, args):
+	def message_from_child(self, what, args):
 		"""
 		Lazy ass alternative to passing signals from an widget all the way
 		up to the app, so that we don't have to chain a million QSignals.
 		Haven't decided yet how to do this properly - or if something like this
 		ought to be supported in the first place.
 		"""
-		self._log.debug(what_did)
-		if what_did==const.ITEM_CLICKED:
+		self._log.debug(what)
+		if what==const.ITEM_CLICKED:
 			if args['what'] == 'projects':
 				self.refresh_context(active_project=args['value'],
 									 refresh_activities=True)
@@ -284,10 +284,10 @@ class ActivityApp(App):
 			else:
 				raise RuntimeError('You must have done something silly')
 
-		elif what_did==const.REFRESH_PROJECTLIST:
+		elif what==const.REFRESH_PROJECTLIST:
 			self.refresh_context(refresh_projects=True)
 
-		elif what_did==const.ADD_ACTIVITY:
+		elif what==const.ADD_ACTIVITY:
 			# kick message upstairs
 			args = {
 				'activity': self.context.active_activity,
@@ -313,9 +313,12 @@ class ActivityApp(App):
 				else:
 					raise NotImplementedError('add_activity')
 
-		elif what_did in (const.ADD_RECENT_TASK,
-						  const.ADD_USER_TASK):
-			self._parent_app.message_from_child(what_did, task=args)
+		elif what in (const.ADD_RECENT_TASK,
+					  const.ADD_USER_TASK):
+			self._parent_app.message_from_child(what, task=args)
+
+		elif what==const.COPY_PREVIOUS_WEEK:
+			self._parent_app.message_from_child(what)
 
 		else:
 			raise RuntimeError('No idea what to do about this')

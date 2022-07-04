@@ -313,6 +313,9 @@ class QClock(object):
 		elif what_did==const.RETIRED_WORK:
 			self.refresh_context(tasks=True)
 
+		elif what_did==const.COPY_PREVIOUS_WEEK:
+			return self.copy_previous_week()
+
 		#elif what_did in (const.EDIT_WEEKVIEW, const.FORM_SAVED):
 		#	self.weekview_edited(**kwargs)
 
@@ -373,6 +376,31 @@ class QClock(object):
 										 year = date.year,
 										 month = date.month)
 		self.refresh_context(qclock_entries=True)
+
+	def copy_previous_week(self):
+		import qshot.api.taskwork as tw
+		new_entries, messages = tw.copy_previous_week(self.context.user)
+
+		if new_entries:
+			self.refresh_context(qclock_entries=True)
+
+		message_text = ''
+		if messages.get('ended'):
+			ended = ['%s/%s' % ac for ac in messages['ended']]
+			message_text = ('Could not copy some tasks. The corresponding\n'
+							'Qore activit{ies} {has} been locked:\n   {activities}'
+							).format(ies = 'y' if len(ended)==1 else 'ies',
+									 has = 'has' if len(ended)==1 else 'have',
+									 activities = '\n   '.join(ended))
+			if warn_callback:
+				warn_callback('Closed Activities', message_text)
+		elif messages.get('nothing_found'):
+			message_text = messages['nothing_found']
+			if warn_callback:
+				warn_callback('Found No Fun', message_text)
+		if message_text:
+			print(message_text)
+		return new_entries
 
 	def report_message(self, msg, extra_data=None, payload_data=None,
 					   level='info', prefix=''):
