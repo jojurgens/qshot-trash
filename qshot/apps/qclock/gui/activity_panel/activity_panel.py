@@ -332,7 +332,7 @@ class ActivityApp(App):
 
 
 class Api(object):
-	_log = loggers.getLogger(__name__ + '.Api')
+	_log = loggers.getLogger(_LOGNAME + '.Api')
 
 	def get_qshot_projects(self):
 		qshot_projects = execute_query('SELECT id, fm, code, name'

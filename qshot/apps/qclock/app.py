@@ -18,7 +18,6 @@ about code quality and the database schema to andreas.aanerud@microsoft.com
 
 from __future__ import print_function, absolute_import, division
 import six
-from qshot.qsix import basestring
 
 import os, sys, time
 import datetime as dt
@@ -33,7 +32,8 @@ if __name__ == '__main__':
 	_x = os.path.dirname(_here)
 	while os.path.basename(_x) != 'qshot':
 		_x = os.path.dirname(_x)
-	imp.load_module('startup', *imp.find_module('startup', [_x])).startup()
+	module = imp.find_module('startup', [_x])
+	imp.load_module('startup', *module).startup()
 
 	import qshot
 	import qshot.apps.qclock_beta
@@ -45,6 +45,7 @@ if __name__ == '__main__':
 
 _total_time = time.time()
 
+from qshot.qsix import basestring
 import qshot
 import qshot.lib.helpers as h
 try:
