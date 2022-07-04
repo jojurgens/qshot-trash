@@ -101,11 +101,16 @@ def create_taskstatus_note(widget, linked_entity, step, subject, content, notety
 
 	if versions:
 		note.versions = versions
-	try:
-		widget.page.rightPane.tabs['NotePanelXYZ'].content.reloadNotes()
-	except Exception as err:
-		print('Reload notes failed: %s' % repr(err))
-		qshot.report_exception()
+
+	if widget.page.rightPane:
+		if widget.page.rightPane.tabs:
+			if (widget.page.rightPane.tabs or {}).get('NotePanelXYZ'):
+				if widget.page.rightPane.tabs['NotePanelXYZ'].content:
+					try:
+						widget.page.rightPane.tabs['NotePanelXYZ'].content.reloadNotes()
+					except Exception as err:
+						print('Reload notes failed: %s' % repr(err))
+						qshot.report_exception()
 	return True
 
 def resolve_entity(entity_type, entity, step):
