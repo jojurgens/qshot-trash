@@ -159,7 +159,6 @@ class DebugText(QtGui.QTextEdit):
 						'\n\n'
 						.format(**context.active_task))
 		self.setHtml('\n'.join(html))
-		print(u'\n'.join(text))
 
 
 class CommandPanel(qtw.Widget):

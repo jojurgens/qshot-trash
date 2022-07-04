@@ -18,11 +18,12 @@ from qshot.sql.model import Task, Asset
 from qshot.sql.helpers import replace_sessions
 from qshot.apps.qclock.api.filemaker import execute_fm_query
 import qshot.lib.qdebug as qdebug
+_LOGNAME = __name__.replace('activity_panel.activity_panel', 'activity_panel')
 
 class App(object):
 	# Maybe the name Controller is more fitting than App here. But it's so
 	# much quicker to type self.app than self.controller!
-	_log = loggers.getLogger(__name__ + '.App')
+	_log = loggers.getLogger(_LOGNAME + '.App')
 
 	def __init__(self, attach_errorlogger='dev' not in __file__,
 				 parent_app=None, **swallow):
@@ -179,7 +180,7 @@ class ActivityApp(App):
 	_name = 'ActivityApp'
 	_version = 0.1
 	_minor_version = 'a'
-	_log = loggers.getLogger(__name__ + '.ActivityApp')
+	_log = loggers.getLogger(_LOGNAME + '.ActivityApp')
 
 	def set_context(self):
 		tm = time.time()
@@ -188,7 +189,6 @@ class ActivityApp(App):
 		msg = (u'Set Context `{}` in {:.1f} seconds'
 			   .format(self.context, time.time()-tm))
 		self._log.info(msg)
-		print(msg)
 		self.push_context()
 
 	def refresh_context(self, refresh_projects=False, refresh_activities=False,
@@ -269,6 +269,7 @@ class ActivityApp(App):
 		Haven't decided yet how to do this properly - or if something like this
 		ought to be supported in the first place.
 		"""
+		self._log.debug(what_did)
 		if what_did==const.ITEM_CLICKED:
 			if args['what'] == 'projects':
 				self.refresh_context(active_project=args['value'],
@@ -388,7 +389,7 @@ class Api(object):
 						 .filter(Asset.type==activity['qs_asset_type'])
 		tasks = query.all()
 		data = [t.extract() for t in tasks]
-		print('taskquery: %i tasks in %s sec' % (len(tasks), time.time()-tm))
+		self._log.debug('taskquery: %i tasks in %s sec' % (len(tasks), time.time()-tm))
 		return data
 
 	def get_recent_tasks(self, user_id):

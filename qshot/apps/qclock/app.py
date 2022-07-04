@@ -219,7 +219,7 @@ class QClock(object):
 			'tasks'          : None if tasks          else self.context.tasks
 		}
 		self.set_context(**data)
-		print('Refreshed context in {:.1f} seconds'.format(time.time()-tm))
+		self._log.debug('Refreshed context in {:.1f} seconds'.format(time.time()-tm))
 
 	def push_context(self):
 		"""

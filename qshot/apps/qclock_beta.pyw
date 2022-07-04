@@ -33,25 +33,37 @@ qslog.setLevel(loggers.DEBUG)
 loggers.addSocketHandler(qslog)
 
 
-DEV = 'dev' in __file__.lower()
+DEV = 'dev' in __file__
 qshot._QGRID = 3 if DEV else 2
 
+LOG_FORMAT_TEMPLATE = '%(levelname)7s %(asctime)s %(name)50s - %(funcName)40s %(lineno)4s: %(message)s'
+
 if not DEV:
+	now = datetime.datetime.now()
 	try:
-		loggers.addStdoutHandler(qslog, format_template='%(levelname)5s %(asctime)s - %(name)s - %(lineno)s : %(funcName)s - %(message)s')
+		loggers.addStdoutHandler(qslog, format_template=LOG_FORMAT_TEMPLATE)
 
 		import _qshot_bootstrap
-		LOGDIR = os.path.join(_qshot_bootstrap.PACKAGE_ROOT, 'logs', 'qclock')
+		LOGDIR = os.path.join(_qshot_bootstrap.PACKAGE_ROOT,
+		                      'logs', 'qclock-1.5', now.strftime('%Y-%m-%d'))
 		if not os.path.exists(LOGDIR):
 			os.makedirs(LOGDIR)
-		NOW = datetime.datetime.now().strftime('%Y-%m-%d_%H.%M.%S')
 
-		QSHOT_OUTPUT = LOGDIR + '/%s_QCLOCK_OUTPUT.txt' % NOW
-		sys.stdout = open(QSHOT_OUTPUT, 'w')
+		stdout_file = (LOGDIR + '/%s_output.txt'
+		                % datetime.datetime.now().strftime('%Y-%m-%d__%H.%M.%S'))
+		sys.stdout = open(stdout_file, 'w')
+
+		log_file = (LOGDIR + '/%s_log.txt'
+		            % datetime.datetime.now().strftime('%Y-%m-%d__%H.%M.%S'))
+		loggers.addFileHandler(None, log_file,
+		                    format_template=LOG_FORMAT_TEMPLATE)
 
 		from qshot.lib.qdebug import Reporter
 		rollbar = Reporter('qclock')
 		rollbar.attach_rollbar()
+
+		print(__file__)
+		print('Writing output to %s' % stdout_file)
 	except:
 		pass
 
