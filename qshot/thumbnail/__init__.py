@@ -79,6 +79,7 @@ def extract_thumbnail(entity, sql=False, inject=False, minimal=False): # thumb-j
 	#	thumbnail['thumbnail_path'] = tpath
 
 	if minimal:
+		qshot.RAISE_HELL('thumbnail minimal')
 		for k in ('t-rev', 'ext', 'filmstrip_framenums', 'source', 'source_in',
 		          'filmstrip_gapsize', 'thumbnail_sourceframe', 'filmstrip_created_at',
 		          'source_out', 'filmstrip_frames', 'filmstrip_sizes', 'thumbnail_created_at',
