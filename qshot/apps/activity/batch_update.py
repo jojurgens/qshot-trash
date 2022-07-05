@@ -133,9 +133,9 @@ def create_batch_update_activity(changes, result, what, uuid='', entities=None):
 
 
 def shot_created(project):
-	"""Batch create FUCK records for when shots are created.
+	"""Batch create Feed records for when shots are created.
 
-	Information is extracted from the EventLog, so a new FUCK will not be
+	Information is extracted from the EventLog, so a new Feed will not be
 	created automatically when renaming a shot"""
 	group = 'shot_created'
 	action = ACTIONS[group]
@@ -193,9 +193,9 @@ def shot_created(project):
 
 def shot_renamed(project):
 	"""
-	Create FUCK records for cases where shots are renamed.
+	Create Feed records for cases where shots are renamed.
 
-	Information is extracted from the EventLog, so a new FUCK will not be
+	Information is extracted from the EventLog, so a new Feed record will not be
 	created automatically when renaming a shot"""
 	qshot.sql.events .NO_EVENTS2 = True
 	group = 'shot_renamed'
@@ -226,7 +226,7 @@ def shot_renamed(project):
 		##print('{projectname} {entity_name} - {old_value} > {new_value}'.format(**e))
 
 	shot_ids = ','.join(map(str, [x['entity_id'] for x in events]))
-	shots = api.execute_query(("SELECT id, code, project_id, seqname, sequence_id, retired "
+	shots = api.execute_query(("SELECT id, code, project_id, projectname, seqname, sequence_id, retired "
 	                           " FROM Shot WHERE id IN (%s)") % shot_ids)
 	shots = map(sdict, shots)
 	shots = dict((x.id, x) for x in shots)
@@ -245,11 +245,12 @@ def shot_renamed(project):
 			continue # huh?
 		if shot['retired']:
 			continue
+		if not event['old_value'] or 's000.0' in event['old_value']:
+			continue
 
 		code = action['code'].format(projectname=project.code,
 		                             code = shot['code'], id=shot['id'])
 		text = action['text'].format(**event)
-
 
 		activity = FEEDTABLE(code,
 		                    name           = action['name'],
@@ -264,7 +265,7 @@ def shot_renamed(project):
 			activity.add_to_session()
 		new_records.append(activity)
 		print('shot_renamed%s: %s (created_at=%s)'% (' (dry run)' if DRY_RUN else '',
-			                                             ac, ac.created_at))
+			                                             activity, activity.created_at))
 
 	if new_records and not DRY_RUN:
 		FEEDTABLE.commit()
@@ -368,13 +369,13 @@ def version_created(project):
 
 def version_updated(project):
 	"""Extract activities from EventLog"""
-	# We don't create a new FUCK for Version updates, since this would
+	# We don't create a new Feed record for Version updates, since this would
 	# just give us thousand of nearly identical activities. Instead, we simply
-	# update the existing FUCK with the date and current length of the
+	# update the existing Feed record with the date and current length of the
 	# version
 
 	# fixme: What's date1?
-	# DELETE FROM FUCK WHERE  projectname='hakkebakke' AND NAME='Created Version'
+	# DELETE FROM SOME_TABLE WHERE  projectname='hakkebakke' AND NAME='Created Version'
 	qshot.sql.events .NO_EVENTS2 = True
 	group = 'version_created' # version_created() and version_updated() both use group name 'version_created'. Not quite sure why
 	action = ACTIONS[group]
@@ -428,7 +429,7 @@ def version_updated(project):
 
 def take_shoot(projectname):
 	"""Extract activities from EventLog"""
-	# DELETE FROM FUCK WHERE  projectname='hakkebakke' AND NAME='Created Version'
+	# DELETE FROM SOME_TABLE WHERE  projectname='hakkebakke' AND NAME='Created Version'
 	qshot.sql.events .NO_EVENTS2 = True
 	group = 'version_created'
 	action = ACTIONS[group]
@@ -657,8 +658,8 @@ class TaskStatus(object):
 
 	def get_latest_activity_id(self):
 		"""
-		Get the EventLog id for the latest event that has been saved as an FUCK.
-		We will create FUCK entries for all events newr than that one.
+		Get the EventLog id for the latest event that has been saved as a Feed record.
+		We will create Feed entries for all events newr than that one.
 		"""
 		querystr = ("SELECT event_id FROM {table}"
 		            "\n WHERE `group`='task_status'"
@@ -677,7 +678,7 @@ class TaskStatus(object):
 	def get_events(self, start_at=None):
 		"""
 		Get all task EventLog records whose id is higher than the latest one that
-		has been registered as an FUCK.
+		has been registered as an Feed entry.
 		"""
 		start_at = start_at or self.get_latest_activity_id()
 
@@ -719,7 +720,7 @@ class TaskStatus(object):
 		booger = 0
 		for i,e in enumerate(events):
 			if activities and e['id'] in activities:
-				# An FUCK entry already exists for this event
+				# A Feed entry already exists for this event
 				print('SKIP %s %s %s' % (e['task_code'], e['created_at'], e['user']))
 				continue
 
@@ -760,7 +761,7 @@ class TaskStatus(object):
 				activity.asset_id = e['linked_entity_id']
 
 			new_activities.append(activity)
-			qshot.PRINT(name, 'FUCK on task %s' % e['task_id'])
+			qshot.PRINT(name, 'Feed on task %s' % e['task_id'])
 
 			for k in ('new_status_name','projectname','step_name','User'):
 				activity.data.pop(k,'')
@@ -800,7 +801,7 @@ WHERE  ( `publishevent`.retired != 1 OR `publishevent`.retired IS NULL )
 	publishes = api.execute_query(querystr)
 
 	activities = api.execute_query("SELECT publishevent_id"
-								   "FROM %s WHERE publishevent_id IS NOT NULL"
+								   " FROM %s WHERE publishevent_id IS NOT NULL"
 								   % FEED)
 	activities = [x['publishevent_id'] for x in activities]
 
@@ -885,6 +886,7 @@ def main(what):
 
 	# No more SM activities :-(
 	# ToDo 2020: Fix this for Kardemommeby
+	# DidntDo 2022: Never got around to this, and now Kardemomme shoot is done :-(
 	##if what==['all'] or 'take_shoot' in what:
 	##	for project in CONFIG['take_shoot']:
 	##		tm = time.time()

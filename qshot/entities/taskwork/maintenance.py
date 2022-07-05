@@ -8,7 +8,8 @@ def inject_asset_data():
     for tw in works:
         if tw.task:
             all_tasks.append(tw.task_id)
-    tasks = Task.find(Task.id.in_(all_tasks), precommit=False, joined_load=['asset'])
+    tasks = Task.find(Task.id.in_(all_tasks), precommit=False,
+                      joined_load=['asset'])
 
     for tw in works:
         if tw._metadata:

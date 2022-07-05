@@ -55,6 +55,7 @@ LOG = loggers.getLogger('qshot.apps...submit_versions')
 SKIP_STEPS = ['animatic', 'shoot']
 MINIMUM_LENGTH = 5
 MAXIMUM_LENGTH = 3000
+LOOP_SLEEP = 60
 
 def get_versions(project, versions, shots, seqs, steps, exclude_steps):
 	"""Find all versions for project - optionally matching shots, sequences or steps"""
@@ -437,9 +438,23 @@ def _argparse():
 					help='Just say NO to QShot!')
 	pr.add_argument('-run_local', action='store_true',
 					help='Execute in current Python session, rather than submitting to farm')
+	pr.add_argument('-loop', action='store_true',
+					help='Run infinitely, sleeping %i seconds between each run' % LOOP_SLEEP)
 	##pr.add_argument('-run_qshot_job', action='store_true',
 	##				help='Run Shot job immediately in this session, rather than submitting it as a Deadline job')
 	return parser
+
+
+def run_batch():
+	args = [x for x in sys.argv[:] if x!= '-loop']
+	i = 1
+	while i:
+		cmd = 'python ' + ' '.join(args)
+		print('%i - %s' % (i, cmd))
+		os.system(cmd)
+		print('%s - Done, sleeping for %i seconds' % (datetime.now(), LOOP_SLEEP))
+		time.sleep(LOOP_SLEEP)
+
 
 if __name__=='__main__':
 	print(' '.join(sys.argv))
@@ -447,28 +462,25 @@ if __name__=='__main__':
 	try:
 		parser = _argparse()
 		args = parser.parse_args()
-
-		# DO IT:
-		if args.other_projects:
-			args2 = args.__dict__.copy()
-			del args2['project'], args2['other_projects']
-			projects = api.find('Project', [['status', 'is', 'active'],
-											['code', 'is_not', ['kardemommeby', 'heltsuper']]])
-			for prj in projects:
-				run(project=prj['code'], **args2)
+		if args.loop:
+			run_batch()
 		else:
-			run(**args.__dict__)
+			# DO IT:
+			if args.other_projects:
+				args2 = args.__dict__.copy()
+				del args2['project'], args2['other_projects']
+				projects = api.find('Project', [['status', 'is', 'active'],
+												['code', 'is_not', ['kardemommeby', 'heltsuper']]])
+				for prj in projects:
+					run(project=prj['code'], **args2)
+			else:
+				run(**args.__dict__)
 
 	except Exception as err:
 		import traceback
 		ex_type, ex, tb = sys.exc_info()
 		print(traceback.format_exc(tb))
 		miserable_failure = True
-
-	print(FUCKFAILS)
-	if args.sleep:
-		import time
-		time.sleep(args.sleep)
 
 	if miserable_failure:
 		six.reraise(*sys.exc_info())
