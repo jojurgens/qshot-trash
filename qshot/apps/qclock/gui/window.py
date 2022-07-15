@@ -17,7 +17,7 @@ from qshot import icons2 as qicons
 from qshot.qt import QtGui, QtCore, set_windows_app_id, window2
 import qshot.qt.qtwidgets2 as qtw
 import qshot.qt.gpl.message as msg
-import qshot.lib.debug
+from qshot.lib import qdebug
 
 from .. import app as qclock_app
 from .. import config
@@ -275,7 +275,7 @@ def submit_to_core(parent, user_id, date, taskwork_rows, callback, message=''):
 		return
 
 	text = syncer.report()
-	print(text)
+	qdebug.stupid_unicode_printer(text)
 
 	def dialog_callback(*x):
 		try:

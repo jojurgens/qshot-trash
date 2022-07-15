@@ -1,6 +1,7 @@
 from __future__ import print_function
 import os, sys, time
 from os.path import dirname, normpath, join as joinpath
+import datetime as dt
 ##print('[qshot_command.py] sys.argv: ' + ' '.join(sys.argv))
 
 def _import_hacks():
@@ -90,6 +91,47 @@ def snapshot_history(path=''):
 	path = path or sys.argv[2]
 	panel.standalone(path, splashscreen=splash[1])
 
+def run_maintenance():
+	import qshot
+	import qshot.sql._maintenance.run_maintenance as run_maintenance
+	for cmd in ('cleanup_projectname',
+                'sequence_task_status',
+                'sequence_summaries',
+                'sequence_bid_days',
+                'sequence_set_thumbnail',
+                'note_set_links',
+                'task_set_notecount',
+                'sequence_set_notecount',
+                'cleanup_task_users',
+                'note_set_thumbnail',
+                'task_set_thumbnail_asset',
+                'task_set_thumbnail_shot',
+                'version_set_shotseqname',
+                'version_set_sizes',
+                'sequence_task_status',
+                'taskwork_metadata'
+                ):
+		cmd = (r'c:\python27\python.exe {root}\sql\_maintenance\run_maintenance.py {cmd}'\
+	           .format(root=qshot.ROOT, cmd=cmd))
+		print('%s - Execute command: %s' % (dt.datetime.now(), cmd))
+		os.system(cmd)
+
+def update_activities():
+	import qshot
+	import qshot.apps.activity.batch_update as upd
+	for cmd in ('task_status',
+                'shot_created',
+                'version_created',
+                'version_updated',
+                'asset_published',
+                'shot_renamed',
+                'shot_length_changed'
+                ):
+		cmd = (r'c:\python27\python.exe {root}\apps\activity\batch_update.py {cmd}'\
+	           .format(root=qshot.ROOT, cmd=cmd))
+		print('%s - Execute command: %s' % (dt.datetime.now(), cmd))
+		os.system(cmd)
+
 def args_to_string(script, args):
 	import string
 	_ASCII = list(string.ascii_letters + string.digits + '_.-/')
@@ -108,12 +150,23 @@ def args_to_string(script, args):
 	return cmd
 
 def main():
+	if sys.argv[1] == 'maintenance':
+		sys.path.insert(0, dirname(__file__))
+
+		while 1:
+			update_activities()
+			run_maintenance()
+			print(dt.datetime.now(), 'Done, sleeping')
+			time.sleep(300)
+
 	if sys.argv[1] == 'snapshot':
 		snapshot()
 		return
+
 	if sys.argv[1] == 'snapshot_history':
 		snapshot_history()
 		return
+
 	if len(sys.argv)==1:
 		arg = 'gui'
 	elif sys.argv[1] == 'snapshot':

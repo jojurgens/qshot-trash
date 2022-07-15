@@ -31,7 +31,7 @@ class FmDayEntry(qshot.sdict):
 		super(FmDayEntry, self).__init__(data2)
 
 	def __repr__(self):
-		return "<FmDayEntry '{code}' {daystr} {date}'>".format(**self)
+		return u"<FmDayEntry '{code}' {daystr} {date}'>".format(**self)
 
 class QsDayEntry(qshot.sdict):
 	def __init__(self, data):
@@ -42,9 +42,9 @@ class QsDayEntry(qshot.sdict):
 
 	def __repr__(self):
 		try:
-			return ("<QsDayEntry '{activity_label} {username} {daystr} {hours}'>".format(**self))
+			return (u"<QsDayEntry '{activity_label} {username} {daystr} {hours}'>".format(**self))
 		except:
-			return ("<QsDayEntry '{activity_label} {daystr} {hours}'>".format(**self))
+			return (u"<QsDayEntry '{activity_label} {daystr} {hours}'>".format(**self))
 
 def merge_qshot_qore_hours(user, dates=None):
 	"""

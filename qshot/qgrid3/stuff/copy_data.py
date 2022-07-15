@@ -2,6 +2,7 @@ from __future__ import print_function, absolute_import
 
 import datetime as dt
 import qshot
+from qshot import constants
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.color import Color2
 
@@ -11,7 +12,7 @@ from qshot.qt.widgets.lineEdit import ClearableLineEdit
 import qshot.qt.qtwidgets2 as qtw
 
 TASK_COLUMNS = ('id', 'step', 'usernames', 'status', 'bid_days',
-                qshot.constants.TASK_OLDWORKED, 'days_adjust', qshot.constants.TASK_OLDREMAIN)
+                constants.TASK_WORKED, 'days_adjust', constants.TASK_REMAIN)
 LIMIT_COLUMNS = 20
 LIMIT_ROWS = 100
 
@@ -96,7 +97,7 @@ class ColumnsDialog(QtGui.QDialog):
 				                               styleSheet='font: 9pt "courier";',
 				                               wordWrapMode = QtGui.QTextOption.NoWrap)
 
-				self.hideColumnsWarning = qtw.Label(self, 'Showing a limited amount of rows/columns',
+				self.hideColumnsWarning = qtw.Label(self, 'Showing a limited amount of rows/columns. All data will be exported',
 				                                    styleSheet='color:yellow')
 
 				with qtw.HBoxLayout() as bottomLay:
@@ -359,16 +360,21 @@ def doCopy(columnEntries, sourceData, encode=True, limitRows=0, limitColumns=0):
 	else:
 		return headers, rows
 
+
 def _serializeTask(task, colConfig, args, taskData, step):
 	if task:
-		task = task[0]
+		task = task[0].copy()
+		if task['status'] in ('apr', 'fin', 'wish'):
+			# Tiny hack for Kenneth - set remaining to 0 when task is done
+			task[constants.TASK_REMAIN] = 0
+
 		for taskCol in colConfig['taskAttrs']:
 			def fuckSmack(taskCol, task):
 				step2, attr = taskCol['code'].split('/')
 				value = task[attr]
 				if attr=='step':
-					if step2!=value:
-						print('fuck')
+					if step2 != value:
+						qshot.RAISE_HELL('fuck')
 				if args['encode']:
 					value = _toText(value)
 				taskData.append(value)

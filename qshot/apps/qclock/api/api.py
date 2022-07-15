@@ -4,6 +4,7 @@ from qshot.qsix import basestring, reload
 import time
 import qshot
 import qshot.api
+from qshot.lib import qdebug
 from qshot import loggers
 import qshot.sql.helpers as sqh
 from qshot.apps.qclock_old import qshot_readers
@@ -99,12 +100,14 @@ class Api(object):
 
 			statement = [u'UPDATE qa_hours SET']
 			if what=='comment':
-				statement.append(u"sheet_day_{0}_text='{1}'".format(day_number, value))
+				value = value.replace('"', "'")
+				statement.append(u'sheet_day_{0}_text="{1}"'.format(day_number, value))
 			else:
 				statement.append(u"sheet_day_{0}={1}".format(day_number, value))
 			statement.append(u'WHERE id=%i' % day_entry['qa_hours_id'])
-			print(u' '.join(statement)+' # 83ae3f919')
-			self._log.info(' '.join(statement))
+
+			qdebug.stupid_unicode_printer(u' '.join(statement)+' # 83ae3f919')
+			self._log.info(u' '.join(statement))
 			filemaker.execute_fm_query(' '.join(statement), commit=True)
 			result['message'] = (' '.join(statement)) if qshot.DEBUGMODE else 'Saved to Qore'
 		else:

@@ -114,4 +114,8 @@ def print_error(prefix, exc_info=None, function_with_wrongness=None):
 					% repr(function_with_wrongness).split(' at ')[0]+'>')
 	text.append(repr(exc_info[1]))
 	text.append(sep)
-	print((u'\n'.join(text)))
+	try:
+		print((u'\n'.join(text)))
+	except:
+		from .helpers import stupid_unicode_printer
+		stupid_unicode_printer('\n'.join(text))

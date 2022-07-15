@@ -325,6 +325,16 @@ def compare_dicts(a, b, prefix, raise_on_error=False,
 	do_compare(a, b, errors, prefix, raise_on_error, ignore_missing_1, ignore_missing_2)
 	return errors
 
+def stupid_unicode_printer(text):
+	chars = list(text)
+	text2 = []
+	for x in list(text):
+		try:
+			x2 = x.decode('utf8', 'ignore') or '$'
+		except:
+			x2 = '#'
+		text2.append(x2)
+	return ''.join(text2)
 """
 list_callable() can be quite useful for populating ``__all``, so that we
 don't have to make sure that we remember to include all new none-private functions.

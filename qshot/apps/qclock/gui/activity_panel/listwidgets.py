@@ -157,6 +157,7 @@ class ActivityList(ProjectList):
 	def __init__(self, parent, what, columnName):
 		super(ActivityList, self).__init__(parent, what, columnName)
 		self.state['activeOnly'] = True
+		self._rootItems = {}
 
 	def build(self):
 		super(ActivityList, self).build()
@@ -190,14 +191,50 @@ class ActivityList(ProjectList):
 		else:
 			return qicons.shotgun.Task.QIcon
 
+	def refreshList(self, rows):
+		with BlockAppSignals():
+			self.listWidget.clear()
+			self._rootItems = {}
+			for entry in rows:
+				# Filter what rows will be displayed so that we hide inactive or
+				# none-qshot items where applicable. This ought to be done inside
+				# the listWidget, but I'm to lazy to figure out how
+				self.addItem(entry)
+
 	def addItem(self, entry):
-		item = super(ActivityList, self).addItem(entry)
-		if entry['ended_task']:
-			#item.setTextColor(0, QtGui.QColor('yellow'))
-			item.setTextColor(0, QtGui.QColor('grey'))
-			item.setFlags(Qt.NoItemFlags)
+		if entry['qs_entity_type'] and entry['qs_asset_type']:
+			parent = self._getRootItem('qshot_asset')
+		elif entry['qs_entity_type']:
+			parent = self._getRootItem('qshot_shot')
+		else:
+			parent = self._getRootItem('qore_activity')
+
+		text = self._displayValue(entry)
+		item = xtreewidget.XTreeWidgetItem(parent, [self._displayValue(entry)])
+		item.setData(1, Qt.UserRole, entry) # used when emitting selection
+		item.setData(1, Qt.EditRole, text) # used for filtering text
+		icon = self._getIcon(entry)
+		if icon:
+			item.setIcon(0, icon)
+		self.listWidget.setFirstItemColumnSpanned(item, True) # meh
 		return item
 
+	def _getRootItem(self, what):
+		rootItems = {
+			'qshot_shot': 'Qshot Shot Tasks',
+			'qshot_asset': 'Qshot Asset Tasks',
+			'qore_activity': 'Qore Activities'
+		}
+		if what not in self._rootItems:
+			item = xtreewidget.XTreeWidgetItem(self.listWidget, [rootItems[what]])
+			self.listWidget.setFirstItemColumnSpanned(item, True) # meh
+			self._rootItems[what] = item
+			item.setExpanded(True)
+		return self._rootItems[what]
+
+	def itemClicked(self, item):
+		if item.data(1, Qt.UserRole):
+			super(ActivityList, self).itemClicked(item)
 
 
 

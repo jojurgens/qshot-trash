@@ -104,13 +104,13 @@ def get_fm_activities(conditions=None, qshot_activities=True,
 
 def add_activity(project, activity, user_id, year, month):
 	"""Add a qa_hours row"""
-
+	assert 'Name' in activity or 'name' in activity
 	column_values = [
 		('sheet_year',         year),
 		('sheet_month',        month),
 		('sheet_activity_id',  activity['id']),
 		('sheet_employee_id',  user_id),
-		('activity_name',      activity['Name']),
+		('activity_name',      activity.get('Name', activity.get('name'))),
 		('activity_label',     activity['label']),
 		('project_name',       project['name']),
 		('activity_type',      1),

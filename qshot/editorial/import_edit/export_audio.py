@@ -13,7 +13,7 @@ class ExportAudio(object):
 		self.app = app
 		self.paths = paths or app.paths
 
-		from app import ImportEdl
+		from .app import ImportEdl
 		isinstance(app, ImportEdl)
 
 		self.result = None

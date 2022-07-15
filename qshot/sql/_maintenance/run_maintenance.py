@@ -60,9 +60,9 @@ def main():
 		now = dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
 		PRINT('\n%s - %s'  % (now, ' '.join(what)))
 
-	if 'find_dupe_tasks' in what:#1 # or what==['all']:
-		PRINT('find_dupe_tasks')
-		APP.find_dupe_tasks()
+	#if 'find_dupe_tasks' in what:#1 # or what==['all']:
+	#	PRINT('find_dupe_tasks')
+	#	APP.find_dupe_tasks()
 
 	if 'cleanup_projectname' in what or what==['all']: # 2
 		PRINT('cleanup_projectname,')
@@ -113,9 +113,9 @@ def main():
 		APP.note_set_thumbnail()
 		replace_sessions()
 
-	if 'set_shot_thumbnail' in what or what==['all']:# and PROJECTNAME:
-		PRINT('set_shot_thumbnail')
-		APP.set_shot_thumbnail()
+	#if 'set_shot_thumbnail' in what or what==['all']:# and PROJECTNAME:
+	#	PRINT('set_shot_thumbnail')
+	#	APP.set_shot_thumbnail()
 
 	if 'task_set_thumbnail_asset' in what or what==['all']:
 		PRINT('task_set_thumbnail_asset')
@@ -135,9 +135,9 @@ def main():
 		PRINT('version_set_sizes')
 		APP.version_set_sizes()
 
-	if 'taskwork_metadata' in what or what==['all']:
-		PRINT('taskwork_metadata')
-		APP.taskwork_metadata()
+	#if 'taskwork_metadata' in what or what==['all']:
+	#	PRINT('taskwork_metadata')
+	#	APP.taskwork_metadata()
 
 
 
