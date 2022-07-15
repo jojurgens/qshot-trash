@@ -459,6 +459,10 @@ def handle_error(message, args):
 def _make_path_relative(projectdir, path_full):
 	path_root = projectdir
 	path_full = path_full.replace('\\','/')
+
+	if path_full.startswith('//storage.qvisten.no/'):
+		path_full = path_full.replace('//storage.qvisten.no/', 'N:/')
+
 	if path_root not in path_full:
 		path_root = ''
 		path_base = path_full
@@ -649,7 +653,7 @@ def save_versions_3(v, db_versions_new, db_versions_updated, projectdir,     #
 			version_args['_filetypes'] = ','.join(fv.filetypes)
 		else:
 			version_args['_filetypes'] = fv.filetypes
-			
+
 		if db_version.path_movie and 'mov' not in version_args['_filetypes']:
 			version_args['_filetypes'].append('mov')
 
