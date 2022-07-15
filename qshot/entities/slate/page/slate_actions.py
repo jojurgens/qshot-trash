@@ -1,4 +1,5 @@
 import qshot
+from qshot.lib import qdebug
 from qshot.qt import QtGui
 import qshot.qt.qtwidgets2 as qtw
 from qshot import api
@@ -23,8 +24,7 @@ def merge_slates(parent, slates):
 		if 'Cannot merge slates' in str(err):
 			QtGui.QMessageBox.warning(parent, 'Error', str(err), QtGui.QMessageBox.Ok)
 		else:
-			app = qshot.core.get_app_from_parent(parent)
-			app.gui.show_traceback(err, raise_exception=True)
+			qdebug.widgets.showTracebackDialog(parent)
 		return False
 	return merged
 

@@ -22,6 +22,7 @@ from . error_handling import *
 from . helpers import *
 from . format_traceback import format_traceback
 from . import testdata
+from . import widgets
 
 try:
 	from . refresh import refresh

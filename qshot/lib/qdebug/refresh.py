@@ -154,8 +154,7 @@ def ignore_hack(module):
     if any([x in modname for x in ('entities.version.model', 'sql.model', 'sql.base')]):
         return True
 
-    if any([fnmatch.fnmatch(modfile, x) for x in ('*qpublish*plugins*','*python*site-packages*')]):
-        ##print "    Ignore '%s'" % modfile
+    if any([fnmatch.fnmatch(modfile, x) for x in ('*qpublish*plugins*','*python*site-packages*',)]):
         return True
 
     return any([modname in ('PySide', 'PyQt4', 'wingdbstub', 'wingdb'),
@@ -195,7 +194,7 @@ def refresh(logger=None):
         import qshot.gui.pages
         qshot.gui.pages._MODULES.clear()
 
-    print('Refreshed code in {:2f}'.format(time.time()-tm))
+    print('QDebug: Refreshed code in {:2f}'.format(time.time()-tm))
 
 #############################################################################
 # Public classes

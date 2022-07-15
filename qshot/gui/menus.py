@@ -477,8 +477,8 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 							else:
 								return
 						else:
-							 from qshot.lib.debug import show_stacktrace
-							 show_stacktrace(self, err)
+							 from qshot.lib.qdebug.widgets import showTracebackDialog
+							 showTracebackDialog(self, err)
 				else:
 					retire.purge_shots(slected)
 

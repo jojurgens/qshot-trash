@@ -921,8 +921,3 @@ class Thumbnail_mixin(object):
 		#self._thumbnail2 = text
 
 		return unicode(data)
-
-if __name__=='__main__':
-	from qshot.lib.debug import list_callable, list_callable2
-	print(list_callable(__file__))
-	print(list_callable2(__file__))

@@ -95,7 +95,7 @@ class Application2(object):
 		if errorlogger:
 			# Attach an errorlogger right away if one is specified. Currently,
 			# we only support RollBar, but this may change in the future
-			self._errorlogger = self.debug.add_errorlogger(errorlogger, attach=True)
+			self._errorlogger = _add_errorlogger(errorlogger, attach=True)
 		else:
 			self._errorlogger = None
 		"""
@@ -379,11 +379,6 @@ class Application2(object):
 		else:
 			func()
 		"""
-		elif operation==c.CMD_SHOW_LOGWINDOW:
-			self.gui.setBusyCursor(restore=2000)
-			import qshot.lib.debug
-			qshot.lib.debug.show_logwindow()
-
 		elif self._commands and operation in self._commands._commands:
 			self._execute_with_catch(self._commands._execute_command, operation, **args)
 		elif operation == 'reload_app':
@@ -466,7 +461,7 @@ class Application2(object):
 			args = locals().copy();  del args['self']
 			if not self._errorlogger:
 				# Add the error logger, but do NOT attach it, since that wasn't done at startup
-				self._errorlogger = self.debug.add_errorlogger(attach=False)
+				self._errorlogger = _add_errorlogger(attach=False)
 			return self._errorlogger.report_exception(**args)
 
 	def report_message(self, message, level='debug', extra_data=None,
@@ -480,7 +475,7 @@ class Application2(object):
 			del(args['self'])
 			if not self._errorlogger:
 				# Add the error logger, but do NOT attach it, since that wasn't done at startup
-				self._errorlogger = self.debug.add_errorlogger('rollbar', attach=False)
+				self._errorlogger = _add_errorlogger('rollbar', attach=False)
 			if args.pop('test'):
 				raise ArithmeticError('deprecated argument: test')
 			return self._errorlogger.report_message(**args)

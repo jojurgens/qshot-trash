@@ -143,23 +143,27 @@ class Gui(object):
 		Show a big and scary dialog to the user displaying a complete traceback
 		and the exception text. Then re-raise the actual exception.
 		"""
+		qshot.RAISE_HELL('use qshot.lib.qdebug.widgets.showTracebackDialog')
+		"""
 		# todo: Show a slightly more friendly gui, with traceback text hidden by default.
-		message = unicode('%s: %s' % (exception.__class__.__name__, exception.message))
+		exception_message = unicode(exception)
+		message = unicode('%s: %s' % (exception.__class__.__name__, exception_message))
 
 		from qshot.lib.qdebug import format_traceback
 		stack = format_traceback(exception)
 
 		if 'stacktrace_window' not in self.app.registry.things:
-			from qshot.lib.qdebug.widgets import showTracebackDialog2
-			dlg = showTracebackDialog2(self.window, exception, raise_exception)
+			from qshot.lib.qdebug.widgets import showTracebackDialog
+			dlg = showTracebackDialog(self.window, exception, raise_exception)
 			dlg.resize(700, 350)
 			self.app.registry.things['stacktrace_window'] = dlg
 
 		dlg = self.app.registry.things['stacktrace_window']
-		dlg.update(exception.__class__.__name__, exception.message, '\n'.join(stack))
+		dlg.update(exception.__class__.__name__, exception_message, '\n'.join(stack))
 		dlg.show()
 
 		self.app.raise_exception(exception)
+		"""
 
 	def hidePopupThing(self):
 		if self.app.registry.things['popupThing']:

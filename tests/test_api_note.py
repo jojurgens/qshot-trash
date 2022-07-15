@@ -16,7 +16,7 @@ import qshot.sql.model as m
 import qshot.api as api
 import qshot.api.task as api_task
 import qshot.api.note as api_note
-from qshot.lib.helpers import assert_raises, run_test
+from qshot.lib.qdebug.helpers import assert_raises, run_test
 
 sys.path.insert(0, '..') # py3 go to hell
 from tests import _setup_testdata

@@ -52,7 +52,7 @@ class NukeActions(QtCore.QObject):
 		self.menu.addSeparator()
 
 
-	@qshot.swallow
+	@qshot.catch_errors
 	def refresh(self, entity):
 		if entity['entity_type']=='Cut': # CutPage hack 38292
 			entity = entity['shot']

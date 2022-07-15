@@ -143,10 +143,10 @@ class FinishShoot(object):
 			if self.widget and self._SHOW_MESSAGES:
 				self.msg.hide()
 				self.msg.deleteLater()
-				import qshot.lib.debug
-				qshot.lib.debug.show_stacktrace(self.widget, err,
-				                                message = ('Finished shoot on %s, but failed to submit'
-				                                           ' move/denoise jobs.') % (self.shot.code))
+				from qshot.lib.qdebug.widgets import showTracebackDialog
+				showTracebackDialog(self.widget, err,
+									message = ('Finished shoot on %s, but failed to submit'
+											   ' move/denoise jobs.') % (self.shot.code))
 ##				QtGui.QMessageBox.information(self.widget, 'Done',
 ##			                                  ('Finished shoot on %s, but failed to submit'
 ##			                                  ' move/denoise jobs.\n\n%s') % (self.shot.code, repr(err)),

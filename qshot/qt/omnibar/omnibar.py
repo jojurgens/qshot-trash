@@ -32,7 +32,7 @@ import qshot.qt.widgets.lineEdit2
 import qshot.qt.omnibar.constants as constants
 import qshot.icons2 as qicons2
 from qshot import Path
-from qshot.lib.debug import ANIMALS
+from qshot.lib.qdebug.testdata import ANIMALS
 
 
 class OmnibarDelegate(QtGui.QStyledItemDelegate):

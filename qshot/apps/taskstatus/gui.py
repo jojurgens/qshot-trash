@@ -27,13 +27,13 @@ SHOW_TEXT = False
 
 import qshot
 from qshot import Path
+from qshot.lib import qdebug
 import qshot.icons2 as qicons2
 import qshot.qt.qtwidgets as qwidgets
 import qshot.qt.widgets.checkBoxCombo as checkBoxCombo
 from qshot.qt.widgets.separator import Separator
 from qshot.lib.edl.timecode import time_pretty
 from qshot.qt.window import MainWindow
-import qshot.lib.debug as debug
 import qshot.apps.taskstatus.shot_status as shot_status
 import qshot.apps.taskstatus.config as tsconfig
 from qshot.apps.taskstatus.config import DISPLAYCOLUMNS as COL
@@ -122,12 +122,9 @@ class ToolBar(QtGui.QWidget):
 		self.toolBarLayout.addLayout(self.snapShotLayout)
 
 		if qshot.DEV:
-			wingButton = debug.build_wing_button(self)
-			reloadButton = debug.build_reload_button(self)
-			logButton = debug.build_logwindow_button(self)
-			self.toolBarLayout.addWidget(wingButton)
-			self.toolBarLayout.addWidget(reloadButton)
-			self.toolBarLayout.addWidget(logButton)
+			qdebug.widgets.makeWingButton(self, self.toolBarLayout)
+			qdebug.widgets.makeReloadButton(self, self.toolBarLayout)
+			qdebug.widgets.makeLogWindowButton(self, self.toolBarLayout)
 
 		_addSpacer(self.toolBarLayout)
 		self.displayLabel = QtGui.QLabel('Show Statuses:')

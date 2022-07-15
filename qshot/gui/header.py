@@ -5,6 +5,7 @@ import qshot
 import _qshot_bootstrap
 from qshot import Path
 from qshot import loggers
+from qshot.lib import qdebug
 import qshot.application
 import qshot.qt.qthelpers as qth
 import qshot.qt.widgets
@@ -15,7 +16,6 @@ import qshot.config as qsconfig
 import qshot.config.dbconfig as dbconfig
 import qshot.icons2 as qicons
 import qshot.qt.qtwidgets as qtw
-import qshot.lib.debug
 import qshot.commands as qscommands
 import qshot.gui.misc as misc
 import qshot.gui.info as info
@@ -269,7 +269,7 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 						        lambda *x: self._parent.settingsWrite())
 
 		if _OPTIONS['button_reload']:
-			qshot.lib.debug.build_debug_button('reload', self.widget, lay)
+			qdebug.widgets.makeReloadButton(self.widget, lay)
 
 		if _OPTIONS['button_tooltip']:
 			b = button(qicons.icons.info_12.QIcon,
@@ -277,7 +277,7 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 			                       lambda: qth.addWidgetToolTips(self.appx.window))
 
 		if _OPTIONS['button_wing']:
-			qshot.lib.debug.build_debug_button('wing', self.widget, lay)
+			qdebug.widgets.makeWingButton(self.widget, lay)
 
 		if _OPTIONS['button_debugMenu']:
 			b = button(qicons.icons.firebug_16.QIcon, 'Debug', None)
@@ -614,7 +614,7 @@ class StatusBarContents(object):
 		self.statusbar.setSizeGripEnabled(False)
 		self.statusbar.setStyleSheet('border: 0px')
 
-	@qshot.swallow
+	@qshot.catch_errors
 	def setStatusbarInfo(self, page=None, selectedRowsData=None, clear=False, caller=None):
 		if clear:
 			text = ''

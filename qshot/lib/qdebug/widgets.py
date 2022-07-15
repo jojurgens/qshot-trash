@@ -73,19 +73,23 @@ def build_debug_button(what, parent, parentLayout):
 								parentLayout = parentLayout,
 								clicked = lambda: signal[what]())
 	return button
-
+makeDebugButton = build_debug_button
 
 def build_reload_button(parent, parentLayout=None):
-	return build_debug_button('reload', parent, parentLayout)
+    return makeDebugButton('reload', parent, parentLayout)
+makeReloadButton = build_reload_button
 
 def build_wing_button(parent, parentLayout=None):
-	return build_debug_button('wing', parent, parentLayout)
+    return makeDebugButton('wing', parent, parentLayout)
+makeWingButton = build_wing_button
 
 def build_tooltip_button(parent, parentLayout):
-	return build_debug_button('tooltips', parent, parentLayout)
+	return makeDebugButton('tooltips', parent, parentLayout)
+makeTooltipButton = build_tooltip_button
 
 def build_logwindow_button(parent, parentLayout=None):
-	return build_debug_button('log', parent, parentLayout)
+    return makeDebugButton('log', parent, parentLayout)
+makeLogWindowButton = build_logwindow_button
 
 def build_exception_button(parent, parentLayout=None):
 	return build_debug_button('exception', parent, parentLayout)
@@ -122,56 +126,28 @@ def build_debugbar(parent, app=None):
 					                clicked = self.app18.preferences2018.save_preferences)
 	return DebugBar(parent, app)
 
-def __showTracebackDialog(parent, err,
-                        message2='',
+def showTracebackDialog(parent,
+                        exception = None,
                         raise_exception = True,
-                        message = '', **kwargs): # fixme: exec
-	"""
-	Show a Qt window with stacktrace extracted from given exception
-	"""
-	# Moved from qshot.lib.debug. Similar to showTracebackDialog2 in this module.
-	# Not sure what the differences are, but this is the one that is actually used.
-	#
-	# FIXME: Confusing and messy arguments for deciding what text to show, and
-	# whether to show repr of actual error
-	if isinstance(err, (list, tuple)):
-		err = err[0]
-	from .format_traceback import format_traceback
-	trace = format_traceback(err)
-	print('\n'.join(trace))
-
-	if 'maya' in sys.executable:
-		import qshot35.qt.window as qtwin
-	else:
-		import qshot.qt.window as qtwin
-	win = qtwin.MessageDialog(parent,
-	                          title='Error',
-	                          message = message or str(err),
-	                          text='\n'.join(trace),
-	                          message2 = message2,
-	                          showDetails = kwargs.get('showDetails', False),
-	                          showOk = kwargs.get('showOk', True),
-	                          showYes = kwargs.get('showYes', False),
-	                          showCancel = kwargs.get('showCancel', False),  **kwargs)
-	win.show()
-	if raise_exception:
-		error_handling.raise_exception(err)
-
-def showTracebackDialog2(parent, exception, raise_exception=True):
+                        title = '',
+                        message = ''):
 	"""
 	Show a big and scary dialog to the user displaying a complete traceback
 	and the exception text. Then re-raise the actual exception.
 	"""
 	# todo: Show a slightly more friendly gui, with traceback text hidden by default.
-	#from .format_traceback import format_traceback
-	message = unicode('%s: %s' % (exception.__class__.__name__,
-	                              exception.message))
+	exception = exception or sys.exc_info()[1]
+	if not message:
+		message = unicode('%s: %s' % (exception.__class__.__name__,
+		                              unicode(exception)))
 
 	text = format_traceback(exception)
-	dlg = TracebackDialog(parent)#, showDialog=False)
+	dlg = TracebackDialog(parent,
+	                      title = title or exception.__class__.__name__,
+	                      message = message,
+	                      detailsText = '\n'.join(text)
+	                      )
 	dlg.resize(700, 350)
-
-	dlg.update(exception.__class__.__name__, exception.message, '\n'.join(text))
 	dlg.show()
 
 	if raise_exception:
@@ -182,28 +158,23 @@ def showTracebackDialog2(parent, exception, raise_exception=True):
 class TracebackDialog(QtGui.QDialog):
 	clicked = QtCore.pyqtSignal(str)
 
-	def update(self, title, message, more_text):
-		self.setWindowTitle(title)
-		self.gui.message.setText(message)
-		if more_text:
-			self.gui.plainTextEdit.setPlainText(more_text)
-		else:
-			self.gui.plainTextEdit.setPlainText('')
-
 	def __init__(self, parent,
 				 title = 'Error',
 				 message = "I'm Angry Now",
-				 more_text = '',
+				 detailsText = '',
 				 buttons = None,
 				 showOk = True,
 				 showYes = False,
 				 showCancel = True,
 				 showDialog = True
 				 ):
-		# hack - window was changed from property to method
+		import qshot.icons2 as qicons2
+		from qshot.ui.angry_error_ui import Ui_Form
+
 		if callable(parent):
 			parent = parent()
 		super(TracebackDialog, self).__init__(parent)
+
 		self.setWindowModality(QtCore.Qt.ApplicationModal)
 		self.resultText = ''
 		self.resultCodes = {
@@ -212,14 +183,11 @@ class TracebackDialog(QtGui.QDialog):
 			'Yes': QtGui.QDialogButtonBox.Yes,
 		}
 
-		from qshot.ui.angry_error_ui import Ui_Form
 		self.gui = Ui_Form()
 		self.gui.setupUi(self)
-		#self.gui.message.setTextInteractionFlags(Qt.TextSelectableByMouse)
-		import qshot.icons2 as qicons2
 		self.gui.unicorn.setPixmap(qicons2.icons.rails_unicorn.getQPixmap())
 		self.setWindowIcon(qicons2.icons.rails_unicorn.getQIcon())
-		self.update(title, message, more_text)
+		self.update(title, message, detailsText)
 
 		if showOk and showCancel:
 			self.gui.buttonBox.setStandardButtons(QtGui.QDialogButtonBox.Cancel|QtGui.QDialogButtonBox.Ok)
@@ -249,11 +217,11 @@ class TracebackDialog(QtGui.QDialog):
 		self.gui.buttonBox.accepted.connect(lambda *x: self.onClicked('OK'))
 		self.gui.copyMessageButton.clicked.connect(self.copyMessage)
 
-	def update(self, title, message, more_text):
+	def update(self, title, message, detailsText):
 		self.setWindowTitle(title)
 		self.gui.message.setText(message)
-		if more_text:
-			self.gui.plainTextEdit.setPlainText(more_text)
+		if detailsText:
+			self.gui.plainTextEdit.setPlainText(detailsText)
 		else:
 			self.gui.plainTextEdit.setPlainText('')
 
@@ -295,8 +263,7 @@ if __name__=='__main__':
 		import traceback
 		tb = traceback.extract_stack()
 		print([x for x in tb])
-		__showTracebackDialog(widget, err, raise_exception=False)
-		showTracebackDialog2(widget, err, raise_exception=False)
+		showTracebackDialog(widget, err, raise_exception=False)
 
 	qapp.exec_()
 

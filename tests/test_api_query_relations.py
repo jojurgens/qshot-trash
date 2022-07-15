@@ -15,7 +15,7 @@ import qshot.sql.model_sqlite as m
 import qshot.sql.session
 from qshot.core.exceptions import SchemaError
 
-from qshot.lib.helpers import assert_raises, run_test
+from qshot.lib.qdebug.helpers import assert_raises, run_test
 from qshot.api.query import QuerySet
 from qshot.api.query_custom import filter_shots_by_assets
 import qshot.sql

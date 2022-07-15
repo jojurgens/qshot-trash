@@ -14,7 +14,7 @@ if os.getenv('QSHOT_SQLITE') not in ('1', 'True'):
 import qshot
 _dbconfig = qshot.database_config
 from qshot.config.debug2 import api_db_print_timing as _PRINT_TIMING
-from qshot.lib.debug import typecheck
+from qshot.lib.qdebug import typecheck
 import qshot.sql.model as m
 import qshot.sql.events
 import qshot.sql.helpers as sqh

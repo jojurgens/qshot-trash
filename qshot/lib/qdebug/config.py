@@ -11,7 +11,7 @@ ROLLBAR_TOKENS = {
 	'deadline': 'b3edf02f067f44d09fdeeae20040d9b5',
 	'qclock': '2022ac7ea2f34071a723a18bd1839c62'
 }
-RAISE_CAUGHT_EXCEPTIONS  = False
+RAISE_CAUGHT_EXCEPTIONS = 'dev' in __file__.lower()
 REPORT_CAUGHT_EXCEPTIONS = False
 PRINT_CAUGHT_EXCEPTIONS  = True
 

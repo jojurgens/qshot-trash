@@ -344,7 +344,8 @@ def application_refreshTagWidgets(APP, colname, rowdata, values):
 
 	elif etype=='Assetfile':
 		# @dkdl392 - Refresh combo after edit
-		listWidgets = APP.THINGS['tagListWidget'][(etype, pid)]
+		from qshot.lib.qdebug.testdata import ASSET_CATEGORIES
+		listWidgets = ASSET_CATEGORIES['tagListWidget'][(etype, pid)]
 		tags = listWidgets[0].loadTags()
 		if len(listWidgets) > 1:
 			for w in listWidgets[1:]:

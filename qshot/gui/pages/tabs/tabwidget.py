@@ -4,7 +4,7 @@ import warnings
 import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
-from qshot.lib.debug import typecheck
+from qshot.lib.qdebug import typecheck
 
 from .circlejerk import *
 from .circlejerk import __LazyWidgetBase, __EntityTabWidgetBase, _SPLITTABWIDGET
@@ -99,7 +99,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 	             tabConfig=None, side='bottom', **kwargs):
 		self._log.nag('')
 		import qshot.gui.pages.entity_page as p
-		typecheck(APPX, qshot.core.Application, True)
+		#typecheck(APPX, qshot.core.Application, True)
 		typecheck(HACK_SHIT_daddy_Page, p.EntityPage, True)
 		typecheck(tabConfig, dict, False)
 		typecheck(side, str, True)

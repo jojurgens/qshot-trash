@@ -7,9 +7,10 @@ import weakref
 import qshot
 import _qshot_bootstrap
 import qshot.core
+from qshot.lib import qdebug
 from qshot import loggers
 from qshot import api, constants as c
-from qshot.qt import QtGui, QtCore, Qt, NoCrashThread
+from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.widgets
 import qshot.icons2 as qicons
 import qshot.qt.spyder.icon_manager as ima
@@ -189,6 +190,7 @@ class ConfigMenu(QtGui.QMenu):
 		f.selectfile()
 		self.setCursor(Qt.ArrowCursor)
 
+
 _TIPS = qshot.gui.tooltips.DebugMenuTips
 class DebugMenu(qshot.qt.widgets.MenuWithTips):
 	signal_debugMenuCommand = QtCore.Signal(str, dict)
@@ -230,13 +232,12 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 					tooltip=_TIPS.logWindow)
 		menu.addSeparator()
 		qth.makeAction(menu, 'Wing Debug',
-		               lambda: self._runCommand('Wing Debug', self.appx.debug.wing_debug),
+		               lambda: self._runCommand('Wing Debug', qdebug.wing),
 					   qicons.apps.wing_ide,
 					   shortcut = 'Alt+W',
 					   tooltip=_TIPS.wingIDE)
-
 		qth.makeAction(menu, 'Reload Code',
-		               lambda: self._runCommand('Reload Scripts', self.appx.debug.reload_scripts),
+		               lambda: self._runCommand('Reload Scripts', qshot.refresh),
 		               qicons.actions.refresh,
 		               shortcut = 'Alt+R',
 					   tooltip = _TIPS.reloadScripts)
@@ -398,6 +399,8 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 
 		qth.makeAction(subMenu, 'Show StackTrace',
 		               lambda *x: self.showStackTrace())
+		qth.makeAction(subMenu, 'Show StackTrace2',
+		               lambda *x: self.showStackTrace2())
 
 	def showColorEditor(self):
 		import qshot.qt.style.config.editors as ed
@@ -446,13 +449,13 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 			shot.add_to_session()
 			shot.commit(auto_reconnect=False)
 		except Exception as err:
-			self.appx.gui.show_traceback(err)
+			qdebug.widgets.showTracebackDialog(self.mainWindow)
 
 	def raiseException(self):
 		raise OverflowError('Oh my GODD!')
 
 	def raiseHell(self):
-		qshot.RAISE_HELL('Hellraiser!')
+		qshot.RAISE_HELL('Hellraiser!', echo=True)
 
 	def reportException(self):
 		try:
@@ -464,9 +467,16 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		try:
 			self.raiseException()
 		except Exception as err:
-			import qshot.lib.debug
-			qshot.lib.debug.show_stacktrace(self, err)
+			qdebug.widgets.showTracebackDialog(self.mainWindow)
 
+	def showStackTrace2(self):
+		try:
+			self.raiseException()
+		except Exception as err:
+			qdebug.widgets.showTracebackDialog(self.mainWindow,
+											   title = 'Shit got sick',
+											   message = 'Stop doing stupid stuff',
+											   raise_exception=False)
 def show_database_connections(parent):
 	import qshot.sql.database_connections as conn
 	conn.connectionDialog(parent)
@@ -665,8 +675,10 @@ class HelpPage(QtGui.QWidget):
 			layout.addWidget(self.webview)
 			url = self.urls['Help']
 			self.webview.setUrl(QtCore.QUrl(url))
+
 	def _onShow(self):
 		pass
+
 
 
 class FontSizeMenu(QtGui.QMenu):

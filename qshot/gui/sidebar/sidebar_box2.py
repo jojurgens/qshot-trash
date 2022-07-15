@@ -12,7 +12,6 @@ import qshot.qgrid.methods as qgrid_methods
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets2 as qtw
 import qshot.qt.widgets.lineEdit as qtline
-import qshot.lib.debug
 import qshot.gui.sidebar.sidebar_comborow as comborow
 import qshot.gui.sidebar.sidebar_widgets as sbwidgets
 import qshot.gui.sidebar.sidebar_filters as sbf
@@ -787,7 +786,7 @@ def _demos():
 
 	import qshot.icons2 as qicons
 	import qshot.core
-	from qshot.lib.debug import ANIMALS
+	from qshot.lib.qdebug.testdata import ANIMALS
 	import qshot.qt.qtwidgets2 as qtw
 	app = qshot.core.Application(id_2018=[qshot.__id2__, 'demo'])
 	mainWidget = QtGui.QWidget()

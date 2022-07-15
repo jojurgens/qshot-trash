@@ -236,7 +236,7 @@ class ThumbnailButton(QtGui.QPushButton):
 		self.THUMBNAIL = None
 		self.setIcon(QtGui.QIcon())
 
-	@qshot.swallow
+	@qshot.catch_errors
 	def setToolTip(self, attached):
 		self._nag('')
 		if isinstance(attached, basestring):

@@ -14,7 +14,7 @@ if _PY3:
 	basestring = str
 	unicode = str
 sys.path.append('../')
-from qshot.lib.helpers import assert_raises
+from qshot.lib.qdebug.helpers import assert_raises
 from qshot.lib.qpath import Path, PathStr, path2str
 
 testfiles = Path.gettempdir()
@@ -784,7 +784,7 @@ if not _PY3:
 			data = [Path(u'a'), [Path(u'b'), {'x': {'y': [Path(u'foo'), (Path(u'bar'), 123)]}}]]
 			path2str(data)
 			assert data == [u'a', [u'b', {'x': {'y': [u'foo', (u'bar', 123)]}}]]
-	
+
 			x = [Path(u'a'),
 				 's',
 				 {'tuples': (1, 2, Path('t1'), (Path('t2'), Path('t3')))},

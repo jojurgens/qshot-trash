@@ -68,6 +68,8 @@ def cycleAllPages(window):
 	isinstance(window, main.QshotWindow)
 
 	def setPage(typ):
+		if typ=='Help':
+			return
 		page = window.setPage(typ)
 		view = page.pageGrid.view3()
 		import qshot.qgrid as qg

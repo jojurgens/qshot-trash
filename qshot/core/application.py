@@ -15,7 +15,6 @@ import imp
 import _qshot_bootstrap
 from qshot.lib import qdebug
 from qshot import loggers
-from .support import DebugHelpers
 from . import exceptions as exc
 from . import preferences as prefs
 from .preferences import CONSTANTS as prefconst
@@ -55,7 +54,6 @@ class Application(object):
 	_classes = {
 	    'api': 'Api',
 	    'registry': AppRegistry,
-	    'debug': 'Debug',
 	}
 	_cls_preferences = prefs.Preferences
 	_preference_defaults = {'pref_from_core.App': 'foo'}
@@ -80,17 +78,12 @@ class Application(object):
 		self.__id__ = id_2018
 		self._log.info('Init %s' % self)
 
-		# ---------------------------------------------------------------------
-		self.debug = _init_class('debug', self)
-		isinstance(self.debug, DebugHelpers)
-
 		if errorlogger:
 			# Attach an errorlogger right away if one is specified. Currently,
 			# we only support RollBar, but this may change in the future
-			self._errorlogger = self.debug.add_errorlogger(errorlogger, attach=True)
+			self._errorlogger = _add_errorlogger(errorlogger, attach=True)
 		else:
 			self._errorlogger = None
-		# ---------------------------------------------------------------------
 
 		if parent_app:
 			self.preferences2018 = None
@@ -328,13 +321,14 @@ class Application(object):
 				func()
 
 		elif operation==c.CMD_SHOW_LOGWINDOW:
-			# Let's call methods explicitely instead of all this funky magic. It's
-			# rather annoying to not be able to find the actual place where the call
-			# is passed on to the correct function. Auto-detecting functions based
-			# on naming and funcky and nice and all, but sometimes explicit is
-			# better than implicit (or something like that)
 			self.gui.setBusyCursor(restore=2000)
-			self.debug.show_logwindow()
+
+			from qshot import loggers
+			loggers.addSocketHandler()
+			loggers.getLogger('qshot').setLevel(loggers.DEBUG)
+
+			from qshot.lib.qdebug import widgets
+			widgets.show_logwindow()
 
 		elif self._commands and operation in self._commands._commands:
 			self._execute_with_catch(self._commands._execute_command, operation, **args)
@@ -416,7 +410,7 @@ class Application(object):
 			args = locals().copy();  del args['self']
 			if not self._errorlogger:
 				# Add the error logger, but do NOT attach it, since that wasn't done at startup
-				self._errorlogger = self.debug.add_errorlogger(attach=False)
+				self._errorlogger = _add_errorlogger(attach=False)
 			return self._errorlogger.report_exception(**args)
 
 	def report_message(self, message, level='debug', extra_data=None,
@@ -429,7 +423,7 @@ class Application(object):
 			del(args['self'])
 			if not self._errorlogger:
 				# Add the error logger, but do NOT attach it, since that wasn't done at startup
-				self._errorlogger = self.debug.add_errorlogger('rollbar', attach=False)
+				self._errorlogger = _add_errorlogger('rollbar', attach=False)
 			if args.pop('test'):
 				raise ArithmeticError('deprecated argument: test')
 			return self._errorlogger.report_message(**args)
@@ -627,26 +621,14 @@ class Cache(object):
 			self._projectcache = qshot.api.cache.ProjectCache()
 		return self._projectcache
 
-def __helpers(): pass
 
-##		import gc
-##		from types import FunctionType
-##		refcount = sys.getrefcount(self.appx)
-##
-##		gc.collect() #make sure all garbage cleared before collecting referrers.
-##		referrers = gc.get_referrers(self.appx)
-##
-##		objects = []
-##		for obj in gc.get_objects():
-##			if hasattr(obj, '__dict__'):
-##				if obj.__class__ == FunctionType:
-##					continue
-##				objects.append(obj)
-##				#if isinstance(obj, ClassType):
-##				#	objects.append(obj)
-##		print 'Found %i references to app %s' % (refcount, self.appx)
-##		print 'Found %i class instances' % len(objects)
-##		ob1000 = objects[:1000]
+def _add_errorlogger(which='rollbar', attach=False):
+	if _qshot_bootstrap._IS_NUKE:
+		raise Exception('RollBar cannot be used with Nuke')
+	errorlogger = qdebug.Reporter('qshot')
+	if attach:
+		errorlogger.attach_rollbar()
+	return errorlogger
 
 def get_app_from_parent(widget, require_app=True):
 	i = 0

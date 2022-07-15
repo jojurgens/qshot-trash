@@ -1,10 +1,10 @@
+from qshot.lib.qdebug.error_handling import DebugError
+
 class QshotError(Exception):
 	pass
 class ArgumentError(QshotError):
 	pass
 class UserError(QshotError):
-	pass
-class DebugError(QshotError):
 	pass
 
 class HandledError(QshotError):

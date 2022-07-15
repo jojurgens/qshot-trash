@@ -13,7 +13,7 @@ import qshot.projectpaths.resolve_path as r1
 import qshot.projectpaths.resolve_path2 as r2
 import qshot.projectpaths.resolve_path_test as rtest
 import qshot.projectpaths.shotpath_test as shot_test
-from qshot.lib.helpers import run_test 
+from qshot.lib.qdebug.helpers import run_test
 
 class test_AssetPath(unittest.TestCase):
 
@@ -102,7 +102,7 @@ class test_ShotPath(unittest.TestCase):
 		shot_test.test_unc_path()
 	def test_misc(self):
 		shot_test.test_misc()
-		
+
 def run():
 	run_test(test_AssetPath)
 	run_test(test_ResolvePath)

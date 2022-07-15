@@ -15,7 +15,7 @@ import qshot
 import qshot.sql.model as m
 from qshot.sql.session import SESSION
 from qshot.sql.events import EventLog
-from qshot.lib.helpers import assert_raises, run_test
+from qshot.lib.qdebug.helpers import assert_raises, run_test
 
 if not qshot.database_config.test_db:
 	qshot.RAISE_HELL('These test can only be run with the test database')

@@ -106,6 +106,13 @@ def simple_traceback(print_=False, full_path=True):
 	else:
 		return simpletrace
 
+
+def run_test(module, verbosity=1):
+	"""Execute the tests in a ``unittest`` class."""
+	import unittest
+	suite = unittest.TestLoader().loadTestsFromTestCase(module)
+	unittest.TextTestRunner(verbosity=verbosity).run(suite)
+
 def assert_raises(exception, function, *args, **kw):
 	"""
     Assert that calling ``function`` with given arguments results in the
@@ -248,6 +255,35 @@ def list_callable(filepath, public_only=True, print_names=False, all_string=Fals
 		else:
 			print(sorted([o[0] for o in result]))
 	return result
+
+def print_sys_argv(indent=10):
+	"""Formats sys.argvs so that each argument is on a new line"""
+	text = []
+	args = sys.argv[1:]
+
+	if len(args)>1:
+		y = 0
+		for x in args:
+			if y>len(args)-1:
+				break
+
+			this, next_ =  args[y], args[y+1]
+
+			if y!=len(args)-1 and next_.startswith('-'):
+				y += 1
+				text.append(this)
+			elif y==len(args)-1:
+				text.append(this)
+				break
+			else:
+				key, value = this, next_.strip()
+				if ' ' in value:
+					value = '"%s"' % value
+				text.append('%s %s' % ((key, value)))
+				y = y+2
+	prefix = '\n' + (' ' * indent)
+	print('python %s%s%s' % (sys.argv[0], prefix, prefix.join(text)))
+
 
 def compare_dicts(a, b, prefix, raise_on_error=False,
 				  ignore_missing_1=False, ignore_missing_2=False):

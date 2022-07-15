@@ -24,12 +24,9 @@ if __name__=='__main__':
 	import qshot
 	if qshot.DEBUGMODE:
 		try:
-			import qshot.lib.debug as debug
-			debug.wing()
+			qshot.wing()
 		except:
 			pass
-	##else:
-	##	qshot.attach_rollbar(swallow_stdout=False)
 
 # ------------------------------------------------------------------------------
 ##import qshot.sql.model as m

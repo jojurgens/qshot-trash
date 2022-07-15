@@ -11,7 +11,6 @@ from qshot.qt import QtCore, QtGui, Qt
 import qshot.config as CONFIG
 import qshot.entities.note as note_init
 import qshot.icons2 as qicons
-import qshot.lib.debug
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets as qtw
 import qshot.entities.note.notepanel_vis as vis
@@ -782,7 +781,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 
 def _debugWidget(parent, APPX):
-	import qshot.lib.debug as debug
+	from qshot.lib import qdebug
 	dbw = parent.debugWidget = QtGui.QWidget(parent)
 	parent.gui._scrollAreaWidgetContents.layout().insertWidget(0, dbw)
 	lay = QtGui.QHBoxLayout(dbw)
@@ -792,9 +791,9 @@ def _debugWidget(parent, APPX):
 
 	dbw.appx = qshot.core.connect_to_app2(dbw, APPX, '_debugWidget')
 
-	dbw.button_reload = debug.build_reload_button(parent, lay)
-	dbw.button_wing = debug.build_wing_button(parent, lay)
-	dbw.button_logWindow = debug.build_logwindow_button(parent, lay)
+	dbw.button_reload = qdebug.widgets.makeReloadButton(parent, lay)
+	dbw.button_wing = qdebug.widgets.makeWingButton(parent, lay)
+	dbw.button_logWindow = qdebug.widgets.makeLogWindowButton(parent, lay)
 
 	dbw.button_restart = \
 		qtw.PushButton(parent, flat=True, fixedSize=(30, 16),

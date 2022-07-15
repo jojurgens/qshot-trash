@@ -145,7 +145,7 @@ class GridSelectCombo(QtGui.QWidget):
 		print('selectNext', currIdx)
 		#self.combo.blockSignals(False)
 
-	@qshot.swallow
+	@qshot.catch_errors
 	def setValue(self, value, blockSignals=True):
 		if self.items is None:
 			return

@@ -12,6 +12,7 @@ from datetime import date, timedelta
 _total_time = time.time()
 
 import qshot
+from qshot.lib import qdebug
 from qshot import application
 from qshot import icons2 as qicons
 from qshot.qt.widgets import separator
@@ -20,7 +21,6 @@ import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets2 as qtw
 import qshot.qt.gpl.message as msg
 import qshot.qt.spyder.icon_manager as ima
-import qshot.lib.debug
 
 from qshot.apps.qclock_old.ui import header_ui, summary_ui
 
@@ -313,9 +313,9 @@ class TaskWorkFrame(QtGui.QFrame):
 															  QtGui.QSizePolicy.Minimum))
 
 				if qshot.DEBUGMODE:
-					qshot.lib.debug.build_logwindow_button(self, topHorizontalLayout)
-					qshot.lib.debug.build_reload_button(self, topHorizontalLayout)
-					qshot.lib.debug.build_wing_button(self, topHorizontalLayout)
+					qdebug.widgets.makeLogWindowButton(self, topHorizontalLayout)
+					qdebug.widgets.makeReloadButton(self, topHorizontalLayout)
+					qdebug.widgets.makeWingButton(self, topHorizontalLayout)
 
 				self.toogleToolbarButton = qtw.PushButton(self, clicked=self.toggleToolbar)
 

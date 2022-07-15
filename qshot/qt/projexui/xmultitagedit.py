@@ -876,7 +876,7 @@ __designer_plugins__ = [XMultiTagEdit]
 
 
 if __name__=='__main__':
-    from qshot.lib.debug import ANIMALS
+    from qshot.lib.qdebug.testdata import ANIMALS
     from qshot.qt import QtGui
     qapp = QtGui.QApplication([])
     widget = XMultiTagEdit(None)

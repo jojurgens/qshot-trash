@@ -237,12 +237,6 @@ def str_safe(text, replace='_', allow='_.', scandinavian=False):
 	safe_text = safe_text.replace('__','_')
 	return safe_text
 
-##assert str_safe('abc') == 'abc'
-##assert str_safe('abc def') == 'abc_def'
-##assert str_safe('abc, def') == 'abc_def'
-##assert str_safe(u'Elkjøp') == 'Elkjop'
-##assert str_safe(u'Elkjøp', scandinavian=True).lower() == 'elkjoep'
-
 def unicode_hack(text, replace='#'):
 	try:
 		#text = str(text)
@@ -584,67 +578,6 @@ def run_test(module, verbosity=1):
 	suite = unittest.TestLoader().loadTestsFromTestCase(module)
 	unittest.TextTestRunner(verbosity=verbosity).run(suite)
 
-def assert_raises(exception, function, *args, **kw):
-	"""
-    Assert that calling ``function`` with given arguments results in the
-    expected Exception and (optionally) error message. ::
-
-        def do_something(arg1, args2=2):
-            raise RuntimeError('Total Fail')
-
-        def do_something2():
-            return
-
-        assert_raises(RuntimeError, do_something, 1, 3, error_message='Total Fail')
-        # result: True
-
-        assert_raises(TypeError, do_something, 1, 3, error_message='Bad Stuff')
-        # Result:
-        # AssertionError: Wrong error message: Got "Total Fail"; expected "Bad Stuff"
-
-
-        assert_raises(RuntimeError, do_something2)
-        # Result:
-        # AssertionError: Expected RuntimeError; got TypeError
-    """
-	error_message = kw.pop('error_message', '')
-	if 'error_message_match' in kw:
-		raise DeprecationWarning('error_message_match - use error_message with `*`')
-
-	def assert_message(err):
-		if not fnmatch(err.args[0], error_message):
-			raise AssertionError('Wrong error message: Got "%s"; expected message to contain "%s"'
-		                         % (err.args[0], error_message))
-
-	if isinstance(exception, basestring):
-		# We may pass the name of the exception we want, as isinstance may not
-		# agree with us because of import paths etc
-		try:
-			function(*args, **kw)
-		except Exception as err:
-			if err.__class__.__name__ == exception:
-				if error_message:
-					# got the expected exception, now test that the error message is correct
-					assert_message(err)
-				return err
-			else:
-				raise AssertionError("Expected %s; caught %s" \
-								     % (exception, err.__class__.__name__))
-		raise AssertionError("Function didn't raise any exceptions")
-	else:
-		try:
-			function(*args, **kw)
-		except Exception as err:
-			if error_message:
-				# got the expected exception, now test that the error message is correct
-				assert_message(err)
-			return err
-		except Exception as err:
-			raise AssertionError("expected %s; got %s"
-						         % (exception.__name__, repr(err)))
-		raise AssertionError("Function didn't raise any exceptions")
-raises = assert_raises
-
 def __misc():pass
 
 
@@ -719,22 +652,3 @@ if __name__=='__main__':
 		print(sec2str(val, True, False))
 		print(sec2str(val, True, False, True))
 		print(sec2str(val, False, False))
-
-
-
-##def typecheck_list(x, list_content=None):
-##	if not isinstance(x, list):
-##		raise TypeError('Expected list; got %s' % type(x))
-##	if list_content and x:
-##		for xx in x:
-##			if not isinstance(xx, list_content):
-##				for ,  in enumerate():
-##					if isinstance(list_content, (list,tup;
-##				expect = [str(type(t)).split("'")[1]
-##				raise TypeError('Expected list of %s; found %s'
-##				                % (str(type(x)).split("'")[1],
-##				                   str(type(xx)).split("'")[1]))
-
-##def typecheck_int_long(x):
-##	if not isinstance(x, (int,long)):
-##		raise TypeError('Expected int; got %s' % type(x))
