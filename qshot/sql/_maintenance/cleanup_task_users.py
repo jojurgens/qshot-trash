@@ -124,8 +124,13 @@ def cleanup_task_users(projectname='', commit=True, events=False, print_=False):
 	if changed:
 		PRINT('%i changes' % len(changed))
 		if commit:
-			_commit()
+			m.Task.commit()
 	else:
 		PRINT('No Changes')
 
 	qshot.sql.events.NO_EVENTS2 = False
+
+if __name__=='__main__':
+	cleanup_task_users('heltsuper')
+	cleanup_task_users('kardemommeby')
+	cleanup_task_users('kutoppen3')

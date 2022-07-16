@@ -19,6 +19,7 @@ if __name__ == '__main__':
 
 import qshot
 from qshot import api, loggers
+from qshot.lib import qdebug
 from qshot.sql.model import TaskWork
 from qshot.apps.fmsync.filemaker import execute_fm_query, connect_fm
 from qshot.apps.qclock_old.sync_hours_helpers\
@@ -543,9 +544,8 @@ class FilemakerData(object):
 		else:
 			execute_fm_query(statement, commit=True,
 							 query_name='FileMakerData.update_row')
-			qshot._BREAKPOINT
 		try:
-			print('FileMakerData: %s' % statement)
+			qdebug.stupid_unicode_printer('FileMakerData: %s' % statement)
 		except:
 			# unicode blablabla
 			pass
@@ -733,7 +733,7 @@ if __name__=="__main__":
 		syncer = ShitShakerSync(args.user, args.date)
 		if syncer.qs_hours:
 			report = syncer.report()
-			print(report)
+			qdebug.stupid_unicode_printer(report)
 			if not args.preview:
 				syncer.sync()
 		else:
