@@ -62,6 +62,10 @@ def purge_version(action, entity):
 
 	path_root = (version.path_root or version.project.path_root).replace('\\', '/')
 	path_base = version.path_base.replace('\\', '/')
+	if not path_base:
+		print('ERROR: path is empty')
+		return
+
 	if path_base.startswith(path_root):
 		source = path_base
 	else:
@@ -234,7 +238,7 @@ def register_already_purged_version(version, qshot_version, dest, sourcedir, des
 				          projectname = version.projectname,
 				          data = {'sourcedir': str(sourcedir),
 				                  'destdir': str(destdir),
-				                  'files': map(str, destdir.files()),
+				                  'file_count': len(destdir.files()),
 				                  'version_id': int(version.id),
 				                  'qshot_version': qshot_version,
 				                  'result_code': None})

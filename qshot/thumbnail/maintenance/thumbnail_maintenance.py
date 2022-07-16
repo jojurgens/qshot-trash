@@ -92,7 +92,6 @@ def create_missing_thumbnails(projectname, check_exists=False): # create_missing
 			continue
 		#if v.length == 1: # huh, not thumbnail?
 		#	continue # FIXME: Generate single frame thumb here
-		match_length = True
 		thumb = v.thumbnail
 
 		if not thumb:
@@ -124,11 +123,6 @@ def create_missing_thumbnails(projectname, check_exists=False): # create_missing
 				continue
 
 			if thumb['source_in'] != v.source_in or thumb['source_out'] != v.source_out:
-				##if v[qshot._LINKTYPE]=='Slate':
-				##	# If version is really long, we'll asssume it's a moco.
-				##	# Otherwise, we don't really want a filmstrip on it.
-				##	# Just ignore for now
-				##	continue
 				print('thumb.source_out != v.source_out - %s - thmb: %s, v: %s'
 					  % (_hash(v), (thumb['source_out']-thumb['source_in']+1),  (v.source_out-v.source_in+1)))
 				outdated['strip'].append(v)

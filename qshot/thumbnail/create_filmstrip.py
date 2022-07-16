@@ -223,6 +223,23 @@ class CreateThumbnailFilmstrip(object):
 
 
 	def main(self):
+		okay_frames = []
+		for f in self.frames:
+			f = Path(f)
+			if f.exists() and f.size_kb() > 1:
+				okay_frames.append(f)
+		if not okay_frames:
+			self.frames = []
+			self.entry = {'error': 'Empty or missing frames'}
+			self._update_db_record(self.entity)
+			return
+		elif len(okay_frames) != self.frames:
+			self.frames = okay_frames
+		#else:
+		#	self.frames = okay_frames
+
+		if not self.frames:
+			self.frames
 		if self.create_filmstrip and len(self.frames) > 1:
 			# ------------------------------------------------------------------
 			# MAKE FILMSTRIP - MONTAGE COMMAND

@@ -85,9 +85,9 @@ class QClockOld(app_new.QClock):
 	def sync_tasks(self, user_id=None, date=None,
 	               current_activity=None,
 				   success_callback=None, warning_callback=None,
-				   error_callback=None, refresh_callback=None):
+				   error_callback=None, refresh_callback=None, *xx):
 		"""
-		Calls ``self.api.sync_tasks`` with currenht context, which then calls
+		Calls ``self.api.sync_tasks`` with current context, which then calls
 		``sync_hours.ShitShakerSync``. Shows dialogs on errors or warnings.
 		This needs some improving
 		"""

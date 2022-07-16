@@ -7,11 +7,6 @@ if __name__ == '__main__':
 	import imp as _imp; _x = os.path.dirname(_here)
 	while os.path.basename(_x) != 'qshot': _x = os.path.dirname(_x)
 	_imp.load_module('startup', *_imp.find_module('startup', [_x])).startup()
-	#try:
-	#	import _init_qt
-	#	_qapp, _splashscreen = _init_qt.show_qshot_splashscreen('qclock_beta.jpg')
-	#except:
-	#	_splashscreen = None
 
 _SPLASHSCREEN_PROCESS = None
 def show_splashscreen():

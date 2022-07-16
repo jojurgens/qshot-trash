@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
 from __future__ import print_function, absolute_import, division
 
-if __name__ == '__main__':
-	# Python 3 absolute imports go to hell
-	from qshot.apps.qclock_old import qclock_gui
-	qclock_gui.show()
-	sys.exit(0)
+##if __name__ == '__main__':
+##	# Python 3 absolute imports go to hell
+##	from qshot.apps.qclock_old import qclock_gui
+##	qclock_gui.show()
+##	sys.exit(0)
 
 import os, sys, time
 from datetime import date, timedelta

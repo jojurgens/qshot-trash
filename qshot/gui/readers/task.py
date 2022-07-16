@@ -149,6 +149,8 @@ def fetch_linked_tasks(link_type,
 	             link_id_column = link_id_column,
 	             ids = ','.join(map(str, ids)))
 	query = query.replace('\n \n','\n')
+	_task_count = len(ids) # debug
+
 	tm = time.time()
 	tasks = api.execute_query(query, query_name = 'q::reader._fetch_linked_tasks #348239')
 	if prnt:
