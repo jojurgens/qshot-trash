@@ -496,7 +496,8 @@ class CallbackHell(object):
 	def sync_tasks(self, user_id=None, date=None,
 	               current_activity=None,
 				   refresh_callback=None,
-				   force_error = None
+				   force_error = None,
+				   **xx
 				   ):
 		"""
 		Calls ``self.api.sync_tasks`` with currenht context, which then calls
