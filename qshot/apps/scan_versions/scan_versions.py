@@ -640,7 +640,7 @@ def save_versions_3(v, db_versions_new, db_versions_updated, projectdir,     #
 		##print('%s\n%s' % (db_version.path_base, fv.path_base))
 		version_args = dict(
 						source_out   = fv.end,
-						_errors      = fv.errors,
+						_errors      = ','.join(fv.errors),
 						length       = fv.length,
 						missing_frameranges = v.missing_frameranges,
 						path_base    = fv.path_base,
@@ -701,7 +701,9 @@ def save_versions_3(v, db_versions_new, db_versions_updated, projectdir,     #
 
 		for key, value in version_args.items():
 			if key in ('_errors', '_filetypes'):
-				if db_version[key] != ','.join(value)\
+				if isinstance(value, (list, tuple)):
+					raise TypeError(k)
+				if db_version[key] != value\
 				   and not (not db_version[key] and not value):
 					db_version[key] = value
 			else:
