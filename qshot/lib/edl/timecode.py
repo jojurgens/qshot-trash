@@ -1,5 +1,5 @@
 from __future__ import absolute_import, print_function
-from qshot.qsix import unicode
+from qshot.qsix import unicode, basestring, long
 
 from .frames_per_second import FPS
 
@@ -329,6 +329,7 @@ def f2t(frames, fps=FPS):
 		timecode = ''
 	else:
 		if 1:
+			# division! double check that py2 gets ints here
 			timecode = ''
 			hours   = frames / 3600 / fps
 			minutes = (frames -  hours  * 3600 * fps) / 60 / fps

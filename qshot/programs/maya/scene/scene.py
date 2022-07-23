@@ -1,15 +1,44 @@
 # -*- coding: utf-8-*-
+from __future__ import print_function, absolute_import
+from qshot.qsix import basestring, unicode
 
 __all__ = ['mayaFileErrors', 'MayaScene', 'sceneName', 'isEmptyScene', 'FileInfo',
            'FileInfoRead', 'savePrompt', 'openFile']
 
+
+
+if __name__=='__main__':
+	import time
+	from qshot.programs.maya.scene import MayaScene
+	mf = MayaScene(r"N:\kardemommeby\feature\footage\q004.0\anim\q004.0_anim.ma")
+	requires = mf.getRequires()
+	
+	##shots = mf.getShots()
+	##print '\n'.join(shots)
+	
+	tm = time.time()
+	info = mf.all(nodes=False)
+	tm = round(time.time()-tm, 4)
+	import pprint
+	print( pprint.pformat(info))
+	print( "read scene in %s seconds" % tm)
+
+	mfall = mf.all(False)
+	isOpen = mf.isOpen()
+	##range = mf.getRange()
+	##refreneces = mf.getReferences()
+	##nodes = mf.getNodes()
+	##cameras = mf.getCameras()
+	##fileInfo = mf.fileInfo.all()
+	sys.exit(0)
+
+
 import time, sys
 import logging
 LOG = logging.getLogger(__name__)
-from qshot import Path
-from qshot import sdict
-import read_ascii
-from scene_operations import openFile, savePrompt, isEmptyScene
+from qshot import Path, sdict
+from . import read_ascii
+from . scene_operations import openFile, savePrompt, isEmptyScene
 mayaFileErrors = read_ascii.mayaFileErrors
 
 if 'maya' in sys.executable:
@@ -172,8 +201,8 @@ class MayaScene(Path):
 
 	def prnt(self):
 		import pprint
-		print 'References:\n',pprint.pformat(self.getReferences())
-		print 'Cameras:\n',pprint.pformat(self.getCameras())
+		print('References:\n', pprint.pformat(self.getReferences()))
+		print('Cameras:\n', pprint.pformat(self.getCameras()))
 
 	@mayaFileErrors
 	def fileTest(self):
@@ -302,7 +331,7 @@ class FileInfoRead(sdict):
 		self.__dict__['_initing'] = True
 		self._file = Path(pth)
 		if '.mb' in self._file:
-			raise Exception, 'Cannot read Maya Binary file. Use MayaScene.references()'
+			raise Exception('Cannot read Maya Binary file. Use MayaScene.references()')
 		refs = {}
 		for line in open(self._file):
 			if line.startswith('fileInfo'):
@@ -378,7 +407,7 @@ class FileInfo(object):
 		if not self.isShot(name):
 			return ''
 		p.fileInfo['name'] = name
-		print 'Set shot name:', shot['name']
+		print('Set shot name:', shot['name'])
 		return name
 
 	@property
@@ -393,27 +422,6 @@ class FileInfo(object):
 		shot = Shotgun().find_one('Shot', [['code', 'is', self.name],
 		                                   ['project', 'is', project]])
 
-		print 'Set shot id:', shot['id']
+		print( 'Set shot id:', shot['id'])
 		p.fileInfo['id'] = shot['id']
 		return shot['id']
-
-if __name__=='__main__':
-	mf = MayaScene(r"N:\knutsen\footage\q002.0\anim\q002.0_anim.ma")
-	requires = mf.getRequires()
-##	shots = mf.getShots()
-##	print '\n'.join(shots)
-	tm = time.time()
-	info = mf.all(nodes=False)
-	tm = round(time.time()-tm, 4)
-	import pprint
-	print pprint.pformat(info)
-	print "read scene in %s seconds" % tm
-	s
-	##mfall = mf.all(False)
-	##isOpen = mf.isOpen()
-	##range = mf.getRange()
-	##refreneces = mf.getReferences()
-	##nodes = mf.getNodes()
-	##cameras = mf.getCameras()
-	##fileInfo = mf.fileInfo.all()
-

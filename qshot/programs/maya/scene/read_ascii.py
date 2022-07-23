@@ -1,3 +1,5 @@
+from __future__ import print_function, absolute_import
+
 __all__ = ['readCameras', 'readNodes', 'readRange', 'readReferences',
            'readReferences', 'readRequires']
 import time, sys
@@ -102,7 +104,7 @@ def readRange(path):
 
 #@mayaFileErrors
 def readReferences(path, max_lines=1000):
-	import scene # avoid circular import
+	from . import scene
 	refs = {}
 	FILE = open(path, 'r')
 	line = FILE.readline()
@@ -295,7 +297,7 @@ class __FileInfoRead(sdict):
 		self.__dict__['_initing'] = True
 		self._file = Path(pth)
 		if '.mb' in self._file:
-			raise Exception, 'Cannot read Maya Binary file. Use MayaScene.references()'
+			raise Exception('Cannot read Maya Binary file. Use MayaScene.references()')
 		refs = {}
 		for line in open(self._file):
 			if line.startswith('fileInfo'):

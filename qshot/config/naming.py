@@ -302,7 +302,7 @@ def shotnum_groups(shotnames, range_str=True):
 
 	   >>> shotnum_groups(['q001_s001', 'q001_s004', 'q001_s005', 'q001_s006',
 	   ...                 'q002_s001', 'q002_s002'])
-	   {'q002': '1-2', 'q001': '1, 4-6'}
+	   {'q001': '1, 4-6', 'q002': '1-2'}
 	"""
 	seq_shots = {}
 	for q, s in [s.split('_') for s in shotnames]:
@@ -318,6 +318,5 @@ def shotnum_groups(shotnames, range_str=True):
 
 
 if __name__=='__main__':
-	n = Name('q054.0_s005.01')
-	n.is_shot()
-	1
+	import doctest
+	doctest.testmod()

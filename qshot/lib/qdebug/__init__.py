@@ -22,8 +22,13 @@ from . error_handling import *
 from . helpers import *
 from . format_traceback import format_traceback
 from . import testdata
-from . import widgets
 
+try:
+	from . import widgets
+except:
+	# Should print a warning here, but it gets pretty annoying after a while
+	widgets = 'Failed to import qdebug.widgets - possibly because PyQt/PySide is missing'
+	
 try:
 	from . refresh import refresh
 except ImportError as err:

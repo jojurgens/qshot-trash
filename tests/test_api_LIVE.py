@@ -171,6 +171,12 @@ class TestVariousStuff(unittest.TestCase):
 
 class TestVariousStuff(unittest.TestCase):
 	def test_api_cache_thread(self):
+		# Don't run this if Qt isn't available
+		try:
+			from  qshot.qt import Qt
+		except ImportError:
+			print('Skipping TestVariousStuff.test_api_cache_thread() because Qt missing')
+			return
 		from qshot.api import cache
 		cache._test_thread()
 
@@ -179,6 +185,9 @@ class TestVariousStuff(unittest.TestCase):
 		cache._test1()
 
 	def __test_api_cache2(self):
+		if sys.version_info.major==3:
+			print('Skip TestVariousStuff.test_api_cache2() in Python 3')
+			return
 		from qshot.api import cache
 		cache._test2()
 

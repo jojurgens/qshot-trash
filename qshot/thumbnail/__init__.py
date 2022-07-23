@@ -1,6 +1,6 @@
 from __future__ import print_function, absolute_import
-from qshot.qsix import basestring
-
+from qshot.qsix import basestring, MAP
+import sys
 import datetime
 try:
 	# ujson is a lot faster than standard json. msgpack is even faster when it
@@ -35,6 +35,9 @@ def _eval_old_thumbnail(text):
 	if text in ('None',''):
 		return {}
 	if text.startswith('{') and text.endswith('}'):
+		if sys.version_info.major==3:
+			# Stored text may contain long
+			text = text.replace('L,', ',').replace('L,', ',').replace('L}', '}')
 		try:
 			thumb = eval(text)
 			for k, v in thumb.items():
@@ -92,7 +95,7 @@ def extract_thumbnail(entity, sql=False, inject=False, minimal=False): # thumb-j
 
 	if sql:
 		if ',' in thumbnail.get('thumbnail_sizes', ''):
-			thumbnail['thumbnail_sizes'] = map(int, thumbnail['thumbnail_sizes'].split(','))
+			thumbnail['thumbnail_sizes'] = MAP(int, thumbnail['thumbnail_sizes'].split(','))
 
 		thumbnail['filmstrip'] = dict((k.replace('filmstrip_',''), v) \
 		                              for k,v in thumbnail.items() if k.startswith('filmstrip_'))

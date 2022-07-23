@@ -92,7 +92,8 @@ def execute_query(query_str,
 		if as_dict:
 			data = []
 			for row in result.fetchall():
-				record = dict(zip(row.keys(), row.values()))
+				keys, values = list(row.keys()), list(row.values())
+				record = dict(zip(keys, values))
 				if inject:
 					for k,v in inject:
 						record[k] = v

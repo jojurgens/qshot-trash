@@ -1,6 +1,6 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function, absolute_import
-from qshot.qsix import basestring
+from qshot.qsix import basestring, long
 
 __all__ = ['batch_update', 'batch_update2', 'set_column_value']
 
@@ -190,7 +190,7 @@ def batch_update2(changes,
 		if isinstance(entry, list):
 			assert len(entry) == 4
 			assert isinstance(entry[0], str), TypeError('entry[0]')
-			assert isinstance(entry[1], (int,long)), TypeError('entry[1]')
+			assert isinstance(entry[1], (int, long)), TypeError('entry[1]')
 			assert isinstance(entry[2], str), TypeError('entry[2]')
 			assert isinstance(entry[3], (basestring, type(None),
 			                             int, long, bool, float,

@@ -15,6 +15,7 @@ from tests import _setup_testdata
 _setup_testdata.create_current_user()
 sys.path.pop(0)
 
+from qshot.qsix import long
 
 class test_Api_Update(unittest.TestCase):
 

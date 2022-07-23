@@ -1,3 +1,4 @@
+from qshot.qsix import long
 import os, pprint, time
 from sqlalchemy.sql.expression import func
 
@@ -6,7 +7,14 @@ from qshot import constants as c
 import qshot.config as CONFIG
 import qshot.api as api
 import qshot.sql.model as m
-import qshot.entities.task.page.task_sidebar_debug as tsb_debug
+try:
+	import qshot.entities.task.page.task_sidebar_debug as tsb_debug
+except Exception as err:
+	if "No module named 'Qt" in str(err):
+		class tsb_debug:
+			BOX_HASHES = False
+			TASK_DATEFILTERS = False
+		
 from qshot.entities.task.page import BOXNAMES, HIDE_STEPS, NOT_WORK_STATUSES
 PROJECTCACHE = api.cache.ProjectCache()
 
