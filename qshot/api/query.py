@@ -9,6 +9,7 @@ from datetime import date, timedelta
 from copy import deepcopy
 
 import sqlalchemy
+from sqlalchemy import or_
 import qshot
 from qshot import ArgumentError, constants as c
 from qshot import loggers
@@ -144,8 +145,7 @@ class QuerySet(object):
 		"""
 		# **********************************************************************
 		# DO INITIAL QUERY
-		if SQA_1_4:
-			columns = []
+		columns = query_helpers.cleanup_columns_argument(self.table, columns)
 		self.query = CLS.query(include_retired=include_retired, *columns)
 		##                     defer = defer,
 		##                     undefer = undefer,

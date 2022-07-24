@@ -151,21 +151,6 @@ def debug_query_arguments_stupidity(kwargs, secret_argument, query_name,
 	if conditions in (qshot._NO_VALUE, -1) or fancyfilters in (qshot._NO_VALUE, -1):
 		raise qshot.exc.ArgumentError('conditions/fancyfilters')
 
-	if columns:
-		# breakpoint 2018-06-06
-		if not any([query_name.startswith(x) for x in ('q::task.sidebar.BuildBoxQuery',)])\
-		and query_name not in ('q::task.sidebar.BuildBoxQuery',
-		                       'q::tripletex',
-		                       'q::fetchCustomColumns',
-		                       'q::reader.add_latest_version_to_shot',
-		                       'q::reader2.load_takes>versions',
-		                       'q::reader2.load_takes>versions',
-		                       'q::ShotVersionDateBox',
-		                       'q::findVersions_filterShotTasks'):
-			# BuildBoxQuery example: [m.func.count(m.Task.status), m.Task.status]
-			# add_master_version_to_shot - the main version columns
-			qshot.RAISE_HELL('columns')
-
 	if conditions:
 		if not isinstance(conditions, (list, tuple, dict)):
 			raise TypeError('conditions (expected list or dict)')
