@@ -74,7 +74,7 @@ class LazyModule(object):
                     try:
                         __import__(mod_name)
                         mod = sys.modules.get(mod_name)
-                    except ImportError, err:
+                    except ImportError as err:
                         mod = None
                 
                 # otherwise, require import

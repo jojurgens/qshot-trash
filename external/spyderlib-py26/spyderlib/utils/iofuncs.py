@@ -45,12 +45,12 @@ try:
 #                    elif value.shape == (1, 1):
 #                        out[key] = value[0][0]
             return out, None
-        except Exception, error:
+        except Exception as error:
             return None, str(error)
     def save_matlab(data, filename):
         try:
             spio.savemat(filename, data, oned_as='row')
-        except Exception, error:
+        except Exception as error:
             return str(error)
 except ImportError:
     load_matlab = None
@@ -63,7 +63,7 @@ try:
         try:
             name = osp.splitext(osp.basename(filename))[0]
             return {name: np.load(filename)}, None
-        except Exception, error:
+        except Exception as error:
             return None, str(error)    
     def __save_array(data, basename, index):
         """Save numpy array"""
@@ -108,7 +108,7 @@ try:
         try:
             name = osp.splitext(osp.basename(filename))[0]
             return {name: __image_to_array(filename)}, None
-        except Exception, error:
+        except Exception as error:
             return None, str(error)
 except ImportError:
     load_image = None
@@ -159,7 +159,7 @@ def save_dictionary(data, filename):
         tar.close()
         if saved_arrays:
             data.pop('__saved_arrays__')
-    except (RuntimeError, cPickle.PicklingError, TypeError), error:
+    except (RuntimeError, cPickle.PicklingError, TypeError) as error:
         error_message = unicode(error)
     os.chdir(old_cwd)
     return error_message
@@ -200,7 +200,7 @@ def load_dictionary(filename):
                 pass
         for fname in [pickle_filename]+[fn for fn in saved_arrays.itervalues()]:
             os.remove(fname)
-    except (EOFError, ValueError), error:
+    except (EOFError, ValueError) as error:
         error_message = unicode(error)
     os.chdir(old_cwd)
     return data, error_message
@@ -241,7 +241,7 @@ def save_session(filename):
                 tar.add(fname)
         tar.close()
         shutil.move(local_fname, filename)
-    except Exception, error:
+    except Exception as error:
         error_message = unicode(error)
     os.chdir(old_cwd)
     return error_message
@@ -272,7 +272,7 @@ def load_session(filename):
         for fname in extracted_files:
             shutil.move(fname, get_conf_path(fname))
             
-    except Exception, error:
+    except Exception as error:
         error_message = unicode(error)
         if renamed:
             # Restore original config files
@@ -356,7 +356,7 @@ class IOFunctions(object):
             try:
                 other_funcs.append((mod.FORMAT_EXT, mod.FORMAT_NAME,
                                     mod.FORMAT_LOAD, mod.FORMAT_SAVE))
-            except AttributeError, error:
+            except AttributeError as error:
                 print >>STDERR, "%s: %s" % (mod, str(error))
         return other_funcs
         

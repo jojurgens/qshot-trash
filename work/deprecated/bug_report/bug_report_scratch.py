@@ -1,6 +1,7 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
 from __future__ import print_function
+import six
 
 import os, sys, time
 import socket
@@ -258,7 +259,7 @@ def note_attach_image(note, path):
 	except Exception as err:
 		note.content += 'ATTACH IMAGE FAILED: '+repr(err)
 		note.commit()
-		raise type(err), err, sys.exc_info()[2]
+		six.reraise(*sys.exc_info())
 	note.commit()
 	return thumb
 

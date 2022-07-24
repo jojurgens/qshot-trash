@@ -1,4 +1,5 @@
 from __future__ import print_function
+from future.utils import raise_
 __version__ = '2.0-beta1'
 
 import os, time, sys, time
@@ -321,7 +322,7 @@ class CreateTakeGui(QtGui.QMainWindow):
 				self.show_proper_error(err)
 				err.message = err.__class__.__name__ + ': ' + err.message
 				# raise original exception, for proper logging and such
-				raise CreateTakeError, err, sys.exc_info()[2]
+				raise_(CreateTakeError, err, sys.exc_info()[2])
 				return
 
 			if not new_take:
@@ -921,7 +922,7 @@ class Form(QtCore.QObject, shotform._FormBase):
 		except Exception as err:
 			if qshot.DEV:
 				err.message = err.__class__.__name__ + ': ' + err.message
-				raise CreateTakeError, err, sys.exc_info()[2]
+raise_(CreateTakeError, err, sys.exc_info()[2])
 			else:
 				self.gui.f_path.setText(repr(err))
 

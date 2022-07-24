@@ -309,7 +309,7 @@ class PreviewTableModel(QAbstractTableModel):
                 self._data[index.row()][index.column()] = float(
                     self._data[index.row()][index.column()])                
             self.emit(SIGNAL("dataChanged(QModelIndex,QModelIndex)"), index, index)
-        except Exception, instance:
+        except Exception as instance:
             print instance
 
 class PreviewTable(QTableView):
@@ -526,7 +526,7 @@ class ImportWizard(QDialog):
                 self.done_btn.setDefault(True)
                 self.fwd_btn.setEnabled(False)
                 self.back_btn.setEnabled(True)
-            except (SyntaxError, AssertionError), error:
+            except (SyntaxError, AssertionError) as error:
                 QMessageBox.critical(self, _("Import wizard"),
                             _("<b>Unable to proceed to next step</b>"
                               "<br><br>Please check your entries."

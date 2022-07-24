@@ -1,5 +1,6 @@
 from __future__ import print_function
 # Old crap gui script, moved from QScripts
+from future.utils import raise_
 import random
 
 try:
@@ -174,7 +175,7 @@ class Field(unicode):
 ##					foundIt = True
 ##					break
 ##			if not foundIt:
-				raise Exception, 'Value %s does not exist in optionMenu %s' % (value, self.name)
+				raise_(Exception, 'Value %s does not exist in optionMenu %s' % (value, self.name))
 
 	def verify(self):
 		global BUILT
@@ -372,7 +373,7 @@ class Field2(Field):
 ##					foundIt = True
 ##					break
 ##			if not foundIt:
-				raise Exception, 'Value %s does not exist in optionMenu %s' % (value, self.name)
+				raise_(Exception, 'Value %s does not exist in optionMenu %s' % (value, self.name))
 
 class OptionMenu(unicode):
 	__count__ = -1
@@ -444,7 +445,7 @@ class OptionMenu(unicode):
 ##					foundIt = True
 ##					break
 ##			if not foundIt:
-			raise Exception, 'Value %s does not exist in optionMenu %s' % (value, self.name)
+			raise_(Exception, 'Value %s does not exist in optionMenu %s' % (value, self.name))
 
 	# just some dummy functions to provide the same interface as Field:
 	def getWidgetType(self):

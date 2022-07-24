@@ -119,7 +119,7 @@ class GridPreferences(object):
 			# fixme 2018 Project page - TypeError: int() argument must be a string or a number, not 'NoneType'
 			slected = map(int, [x.sourcedata['id'] \
 			                    for x in grid.VIEW.getSelected()])
-		except ValueError, TypeError:
+		except (ValueError, TypeError):
 			# fails on Task statusbox; id = 'ip', 'rej', etc
 			slected = [x.sourcedata['id'] for x in grid.VIEW.getSelected()]
 

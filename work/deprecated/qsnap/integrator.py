@@ -1,3 +1,4 @@
+from future.utils import raise_
 import sys
 import pprint
 
@@ -14,7 +15,7 @@ def pyblish_snapshot(integrator, context, instance):
 		LOG.critical(repr(err))
 		import qscripts
 		qscripts.REPORTER.report_error()
-		raise type(err), err, sys.exc_info()[2]
+raise_(type(err), err, sys.exc_info()[2])
 
 def _do_it(integrator, context, instance):
 	import qpublish, qcache

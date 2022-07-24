@@ -178,7 +178,7 @@ class SceneSetup(object):
 		self.mPanel = getModelPanel()
 		if 'modelPanel' not in self.mPanel:
 			m.confirmDialog(m='Please click in one of the 3d views first')
-			raise Exception, 'Please click in one of the 3d views first'
+			raise Exception('Please click in one of the 3d views first')
 
 
 	def main(self, chars='knerten'):

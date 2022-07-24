@@ -1,4 +1,5 @@
 from __future__ import print_function
+from future.utils import raise_
 import qshot
 import qshot.core.application as application
 import qshot.core.preferences as prefs
@@ -49,8 +50,7 @@ class BaseApplication(object):
 
 	def raise_exception(self, err):
 		"""Re-raise an exception with the original message and traceback."""
-		#self.__log.error(repr(err))
-		raise type(err), err, sys.exc_info()[2]
+raise_(type(err), err, sys.exc_info()[2])
 
 	def __rollbar(self): pass
 

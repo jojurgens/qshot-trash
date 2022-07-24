@@ -246,7 +246,7 @@ def importmodules(package_or_toc, ignore=None, recurse=False, silent=None):
             mod = importlib.import_module(modname)
             sys.modules[modname] = mod
             output.append(mod)
-        except ImportError, err:
+        except ImportError as err:
             if not silent:
                 logger.error('Error importing module: %s', modname)
                 logger.debug(traceback.print_exc())

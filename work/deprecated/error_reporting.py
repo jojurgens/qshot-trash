@@ -2,6 +2,7 @@
 Most of this is deprecated or moved to ``qdebug``
 """
 from __future__ import print_function
+import six
 
 import os, sys, time
 import warnings
@@ -193,7 +194,7 @@ def catch_errors(func):
 				logger.report_exception()
 
 			if DEBUG_SETTINGS['raise_caught_exceptions']:
-				raise type(e), e, sys.exc_info()[2]
+				six.reraise(*sys.exc_info())
 			elif DEBUG_SETTINGS['print_caught_exceptions']:
 				print('-' * 100)
 				print('# **Caught error:**\n #'),
@@ -259,7 +260,7 @@ class CatchErrorContext():
 					p.confirmDialog(t='Error', m=message)
 
 			if self.raise_exception or DEBUG_SETTINGS['raise_caught_exceptions']:
-				raise exc_type, exc_val, traceback
+				six.reraise(*sys.exc_info())
 			return True # Exception will be swallowed - see PEP-0343
 
 
@@ -520,7 +521,7 @@ def _stacktrace_entry(frame, entries, errs, show_locals=False):
 				if isinstance(value, basestring):
 					value = "'%s'" % value
 				errs[-1] = errs[-1] + unicode(value)[:400]
-			except Exception, err:
+			except Exception as err:
 				errs[-1] = errs[-1] + str(type(err)) + ' ' + err.__str__()
 
 	#entries.append('# STACK[%s]:  File "%s", line %s, in %s' % (len(STACK), frame.f_code.co_filename, frame.f_lineno, frame.f_code.co_name))

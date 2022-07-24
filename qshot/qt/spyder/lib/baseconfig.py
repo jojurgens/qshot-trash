@@ -62,7 +62,7 @@ def get_translation(modname, dirname=None): # jj: deprecate this
                 x = x.encode("utf-8")
             return unicode(lgettext(x), "utf-8")
         return translate_gettext
-    except IOError, _e:  # analysis:ignore
+    except IOError as _e:  # analysis:ignore
         #print "Not using translations (%s)" % _e
         def translate_dumb(x):
             if not isinstance(x, unicode):

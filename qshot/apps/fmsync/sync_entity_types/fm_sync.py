@@ -322,7 +322,7 @@ class FMSyncBase:
 				print("{}.{} not  found".format(self.QModel.__class__.__name__, name))
 				error = True
 			if error:
-				raise NotImplemented, "Field(s) not found in qshot model"
+				raise NotImplemented("Field(s) not found in qshot model")
 		# Just test if select returns any values (and if keys are correct)
 		results = self.get_all()
 		# Test datawrapper

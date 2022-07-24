@@ -1,4 +1,5 @@
 from __future__ import print_function
+from future.utils import raise_
 import os, sys, time, imp
 import datetime as dt
 
@@ -125,4 +126,4 @@ if __name__=='__main__':
 			print(repr(err))
 			from qshot.lib.error_reporting import send_error_mail
 			send_error_mail('Qube batchscript fail: qube_set_memorylimit')
-			raise type(err), err, sys.exc_info()[2]
+			raise_(type(err), err, sys.exc_info()[2])

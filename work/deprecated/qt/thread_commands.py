@@ -1,5 +1,6 @@
 
 
+from future.utils import raise_
 class CommandThread(NoCrashThread):
 	report = QtCore.Signal(unicode, unicode, object) # rollbar
 	showMessage = QtCore.Signal(str, str, unicode) # level, title, message
@@ -70,7 +71,7 @@ class CommandWrapper(qshot.Command):
 
 
 	# def raise_exception(self, err):
-		raise type(err), err, _sys.exc_info()[2]
+	#@	raise_(type(err), err, _sys.exc_info()[2])
 
 
 	# def show_traceback(self, exception):

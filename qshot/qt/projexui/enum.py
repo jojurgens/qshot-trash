@@ -69,7 +69,7 @@ class enum(dict):
         if type(key) in (int, long):
             result = self.text(key)
             if not result:
-                raise KeyError, key
+                raise KeyError(str(key))
             return result
 
         # lookup the value for the inputed key

@@ -38,6 +38,7 @@ from __future__ import print_function
 
 # ------------------------------------------------------------------------------
 # set sys.path
+from future.utils import raise_
 import os,sys,imp, time
 x = os.path.dirname(__file__)
 while os.path.basename(x) != 'qshot':
@@ -434,7 +435,7 @@ class Command(object):
 		rollbar.report_message(message, level, None, extra_data)
 
 	def raise_exception(self, err):
-		raise type(err), err, _sys.exc_info()[2]
+		raise_(type(err), err, _sys.exc_info()[2])
 
 
 	def show_progressbar(self, title, text, minimum, maximum):

@@ -83,7 +83,7 @@ class SpreadSync(object):
 		self.sheet = self.config.get_spreadsheet()
 		try:
 			self.sheet.title # This will
-		except APIError, response:
+		except APIError as response:
 			print("Could not get spreadsheet. Try inviting the user %s" % (self.config.service_account_email))
 			print(response)
 			self.sheet = None

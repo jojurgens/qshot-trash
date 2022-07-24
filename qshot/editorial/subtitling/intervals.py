@@ -28,7 +28,7 @@ class Interval(object):
 			return self.a
 		if n == 1:
 			return self.b
-		raise IndexError, "n must be 0 or 1, was {}".format(repr(n))
+		raise IndexError("n must be 0 or 1, was {}".format(repr(n)))
 
 	def __setitem__(self, n, v):
 		# Make sure it's sorted
@@ -46,7 +46,7 @@ class Interval(object):
 			else:
 				self.b = v
 			return
-		raise IndexError, "n must be 0 or 1, was {}".format(repr(n))
+		raise IndexError("n must be 0 or 1, was {}".format(repr(n)))
 
 	def __contains__(self, v):
 		"Tests if value or interval is completely inside this interval"
