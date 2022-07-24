@@ -1,5 +1,6 @@
 from __future__ import print_function, absolute_import
 import os, sys
+from fnmatch import fnmatch
 from qshot.qsix import basestring
 
 def swallow_stdout():

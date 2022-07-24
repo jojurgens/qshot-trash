@@ -109,6 +109,17 @@ class Test_live_filters(unittest.TestCase):
 		assert query._queryset.query.one().code=='09_tree_trunk_003_comp'
 
 	def test_bbb_conditions_3(self):
+		"""
+		SELECT `Task`.* FROM `Task`
+		WHERE `Task`.retired = false
+			AND `Task`.projectname = 'big_buck_bunny'
+			AND `Task`.status NOT IN ('omt', 'hld', 'fin', 'cmpt', '-1', '')
+			AND `Task`.status IS NOT NULL
+			AND `Task`.link_type = 'Shot'
+			AND `Task`.start_date <= '2013-10-03 23:59:99'
+			AND `Task`.due_date >= '2013-10-03 00:00:00'
+			ORDER BY `Task`.code
+			"""
 		query = _fnd('Task',
 		              {'operator': 'and',
 		               'conditions': [['projectname', 'is', [u'big_buck_bunny']],
@@ -117,9 +128,21 @@ class Test_live_filters(unittest.TestCase):
 		              dates = {'date': dt.date(2013, 10, 3),
 		                       'what': 'ip',
 		                       'when': 'on'})
-		assert [t.code for t in query._queryset.query.all()] == [u'09_tree_trunk_009_comp', u'fx']
+		assert [t.code for t in query._queryset.query.all()] \
+			   == [u'09_tree_trunk_009_comp', u'fx']
 
 	def test_bbb_conditions_4(self):
+		"""
+		SELECT `Task`.* FROM `Task`
+		WHERE `Task`.retired = false
+		    AND `Task`.projectname = 'big_buck_bunny'
+		    AND `Task`.status NOT IN ('omt', 'hld', 'fin', 'cmpt', '-1', '')
+		    AND `Task`.status IS NOT NULL
+		    AND `Task`.link_type = 'Shot'
+		    AND `Task`.due_date >= '2013-10-03 00:00:00'
+		    AND `Task`.due_date <= '2013-10-03 23:59:99'
+		    ORDER BY `Task`.code
+		"""
 		query = _fnd('Task',
 		              {'operator': 'and',
 		               'conditions': [['projectname', 'is', [u'big_buck_bunny']],

@@ -1,3 +1,13 @@
+"""
+TODO:
+
+Up until now, Qshot has used `entity_type` everywhere, but we kind'a
+	want to support `type` like in Shotgun. But either way is too much hassle...
+
+	Asset, Assetfile, Config, Media, Note all have `type` columns
+	Retired, Activity/Feed, ProcessedEvent, Thumbnail, SchemaColumnDefault have `entity_type`
+"""
+
 # -*- coding: utf-8-*-
 from __future__ import print_function, division, absolute_import
 from qshot.qsix import basestring, unicode, long

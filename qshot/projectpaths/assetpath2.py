@@ -33,7 +33,7 @@ try:
 	from resolve_path import ResolvePathError
 except:
 	from qshot.projectpaths.resolve_path import ResolvePathError
-	
+
 BUNNY_ROOT = '//storage01/pipeline/pipeline/test_projects/qshot_test_projects2/big_buck_bunny'
 _TEST_DATA = {
     'project': {'code': 'big_buck_bunny', 'entity_type': 'Project', 'id': 98},
@@ -111,6 +111,7 @@ def ap2_assetdir_from_entity(asset, step='', default_devfile=False,
 	# This is used by `qscripts/apps/maya/events.py`!!!
 	tm = time.time()
 	if db:
+		asset_arg = asset # debug
 		asset = _resolve(asset)
 	##if qshot.DEV:
 	##	qshot.PRINT((u'    Resolved db in %s sec: %s, %s/%i'
@@ -165,13 +166,18 @@ def _test_assetdir_from_entity():
 	assert ap2_assetdir_from_entity(asset, 'model') \
 	       == project_root + '/asset/Char/rabbit/model'
 
-	ap2_assetdir_from_entity({'id': 9854, 'project': {'id': 1008}}, 'model') \
+	basic_asset = {'entity_type': 'Asset',
+	               'id': 9854,
+	               'project': {'id': 1008}}
+	ap2_assetdir_from_entity(basic_asset, 'model') \
 		== 'N:/kardemommeby/feature/asset/char/jesper/model'
 
 	# assetpath_from_entity will fetch asset and project from db, UNLESS when
 	# path_root is passed with the asset data. Not very intuitive at all
 	p1 = assetpath_from_entity({'id': 9854,
 								'code': 'jesper',
+	                            'entity_type': 'Asset',
+	                            'type': 'Char',
 								#'path_root': '/gagaga/boing/jasper.blend',
 								'project': {
 									'id': 1008,
@@ -182,6 +188,8 @@ def _test_assetdir_from_entity():
 
 	p2 = ap2_assetdir_from_entity({'id': 9854,
 								   'code': 'jesper',
+	                               'entity_type': 'Asset',
+	                               'type': 'Char',
 								   'path_root': '/gagaga/boing/jasper/3dFiles',
 								   'project': {
 									   'id': 1008,
