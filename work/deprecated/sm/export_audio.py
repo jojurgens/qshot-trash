@@ -31,6 +31,7 @@ To export audio for individual shots: ::
 						   callback = export_callback)
 
 """
+from __future__ import print_function
 
 # ...
 # NEWER VERSION OF THIS SCRIPT IN C:\qvisten_pipeline\qshot-dev\qshot\editorial\export_audio.py
@@ -124,13 +125,13 @@ def export_shot_audio(audio_seq='', audio_shot='',
 		raise OSError('Sequence audio missing: ' + audio_seq)
 
 	audio_shot.parent.mkdir()
-	print ARGS['rv_command']
+	print(ARGS['rv_command'])
 	if not DRY_RUN:
 		pr = subprocess.Popen(ARGS['rv_command'],
 			                  stdout=subprocess.PIPE,
 			                  stderr=subprocess.STDOUT,
 			                  creationflags=0x08000000)
-		print pr.communicate()
+		print(pr.communicate())
 
 ##	if callback:
 ##		callback('Info', 'Exported ' + Path(audio_shot).name)
@@ -257,7 +258,7 @@ def _print_table(cutlist):
 		#line.update(cut['db'].DATA)
 		row = [cut[k] for k in headers]
 		table.add_row(row)
-	print table
+	print(table)
 
 import qshot
 class ExportShotAudio(qshot.Command):

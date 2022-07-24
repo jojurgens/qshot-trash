@@ -1,4 +1,4 @@
-##from qclock.api.filemaker import execute_fm_query
+from __future__ import print_function
 
 def validate_activities():
     qa_activities          = execute_fm_query('SELECT * FROM qa_activities')

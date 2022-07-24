@@ -1,3 +1,5 @@
+from __future__ import print_function
+
 import os, sys, time, datetime
 from qshot.qt import QtGui,Qt
 if not any(['spyderlib' in f for f in sys.path]):

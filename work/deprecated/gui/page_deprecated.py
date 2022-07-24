@@ -1,3 +1,4 @@
+from __future__ import print_function
 class GridInject:
 	# Removed deprecated code, 2018-02
 
@@ -330,7 +331,7 @@ class DroppableLabel(QtGui.QLabel):
 		super(DroppableLabel, self).dragLeaveEvent(e)
 
 	def dropEvent(self, e):
-		print 'DROP'
+		print('DROP')
 		#data = e.mimeData().data('entity')
 		#data = eval(str(data))
 		#import qshot.sm.gui.shotform_scratch as scratch
@@ -366,7 +367,7 @@ def __setup_shot_completer(widget):
 	def on_found_shit(names):
 		completer = DictionaryCompleter(names, widget)
 		widget.setCompleter(completer)
-		print 'Ready to fuck'
+		print('Ready to fuck')
 
 	thread = LoaderThread(widget)
 	thread.found_shit.connect(on_found_shit)

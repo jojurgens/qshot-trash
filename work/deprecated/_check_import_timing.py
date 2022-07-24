@@ -50,6 +50,7 @@ LABELS = False
 tm = _time_load('gui.widgets', tm)
 
 """
+from __future__ import print_function
 
 
 
@@ -57,7 +58,7 @@ if __name__=='__main__':
 	import os, sys, time
 	ttm = time.time
 	TOTAL_TIME = ttm()
-	print __file__ + '\n'
+	print(__file__ + '\n')
 
 	NOTE_COUNT_THREAD = True
 	# remember EntityList selection hack 38k39x
@@ -185,4 +186,4 @@ if __name__=='__main__':
 	TTTTT = _loggers.TIMING['startup']
 
 	for text, tm in _loggers.TIMING['startup']:
-		print text.ljust(33), tm
+		print(text.ljust(33), tm)

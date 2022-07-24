@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os, sys, time
 import time
 import datetime as dt
@@ -174,7 +175,7 @@ class EventManager(object):
 
 
 	def event(self, name):
-		print "EVENTMANAGER.event('%s')" % name
+		print("EVENTMANAGER.event('%s')" % name)
 		self.gui.addText('%s: %s' % (dt.datetime.now(), name))
 
 	def showWindow(self):

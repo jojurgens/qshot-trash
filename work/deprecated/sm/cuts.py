@@ -1,3 +1,4 @@
+from __future__ import print_function
 import qshot
 from qshot import Path
 from qshot.programs.dragon.config import HEAD, TAIL, OFFSET, FPS
@@ -273,4 +274,4 @@ def print_table(cutlist, print_=True):
 
 	if not print_:
 		return table
-	print table
+	print(table)

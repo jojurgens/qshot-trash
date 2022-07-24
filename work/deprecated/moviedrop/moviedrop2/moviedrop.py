@@ -1,4 +1,5 @@
 # -*- coding: utf-8-*-
+from __future__ import print_function
 import qshot.core
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.darkscheme as darkscheme
@@ -53,7 +54,7 @@ class MovieDrop(QtCore.QObject):
 
 		"""
 		self.__debug('')
-		print '\nhandleDrop', files
+		print('\nhandleDrop', files)
 		gui = self.gui
 
 		filetypes = []
@@ -92,7 +93,7 @@ class MovieDrop(QtCore.QObject):
 
 	def _onFoundImseq(self, imq):
 		#self.__debug(str(img))
-		print imq
+		print(imq)
 		self.load()
 
 	def refresh(self):
@@ -212,7 +213,7 @@ class Scanner(object):
 		if 1:
 			version.image_sequence = version.path_full # temp compatibility hack
 			if version.path_full in self.imseq_dict:
-				print 'Already loaded:',version.path_full
+				print('Already loaded:',version.path_full)
 				return
 
 			self.imseq_dict[version.path_full] = version
@@ -288,7 +289,7 @@ if __name__=='__main__':
 	qapp = QtGui.QApplication([])
 	gui = MovieDrop(None)
 	def prant(x):
-		print 'SNABEL', x
+		print('SNABEL', x)
 	gui.snabel.connect(prant)
 	gui.show()
 	gui.scan([u'O:/AK 381 gb/AK Herman Final 183g/G/HH_Production/footage/q015.0/comp/q015.0_s007_elephant_image_sequence/q015.0_s007_elephant.25106.jpg',

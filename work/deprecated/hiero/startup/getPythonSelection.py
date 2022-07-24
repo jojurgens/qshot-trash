@@ -23,6 +23,7 @@ v1.3 - Antony Nasce, Oct 19th, 2013
 
 Install in ~/.hiero/Python/Startup
 """
+from __future__ import print_function
 import hiero.core
 import hiero.ui
 from PySide.QtGui import QAction
@@ -42,7 +43,7 @@ class SelectedShotAction(QAction):
     """Get the Python selection and stuff it in: hiero.selectedItems"""
     self.updateActiveViewSelection()
 
-    print "Python selection stored in: hiero.selectedItems:\n", self._selection
+    print("Python selection stored in: hiero.selectedItems:\n", self._selection)
     hiero.selectedItems = self._selection
 
   def updateActiveViewSelection(self):

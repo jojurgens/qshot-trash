@@ -1,4 +1,5 @@
-import os,sys, time, imp
+from __future__ import print_function
+import os, sys, time, imp
 
 
 if __name__ == '__main__':

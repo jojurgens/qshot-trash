@@ -31,6 +31,7 @@ To export audio for individual shots: ::
 						   callback = export_callback)
 
 """
+from __future__ import print_function
 # ...
 # THIS SCRIPT IS BASED ON C:\qvisten_pipeline\qshot-dev\qshot\programs\dragon\export_audio.py
 # ...
@@ -228,7 +229,7 @@ def export_single_shot_audio(audio_seq='', audio_shot='',
 		tm = time.time()
 		audio_shot.parent.mkdir()
 		if print_:
-			print '\n',ARGS['rv_command']
+			print('\n',ARGS['rv_command'])
 
 		# **********************************************************************
 		# DO RVIO EXPORT
@@ -240,8 +241,8 @@ def export_single_shot_audio(audio_seq='', audio_shot='',
 		ARGS['result_message'] = 'Exported file in %s seconds' % round(time.time()-tm, 3)
 		ARGS['result'] = True
 		if print_:
-			print ARGS['output'][0], '\nErrors:', ARGS['output'][1]
-			print ARGS['result_message']
+			print(ARGS['output'][0], '\nErrors:', ARGS['output'][1])
+			print(ARGS['result_message'])
 		# **********************************************************************
 
 ##	if callback:
@@ -370,7 +371,7 @@ def _print_table(cutlist):
 		#line.update(cut['db'].DATA)
 		row = [cut[k] for k in headers]
 		table.add_row(row)
-	print table
+	print(table)
 
 import qshot
 class ExportShotAudio(qshot.Command):

@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
 
+from __future__ import print_function
 import os, time
 from random import randint
 import subprocess, pprint
@@ -212,7 +213,7 @@ class ExportMovieWindow(FunkyWindow):
 		#qenv.qt_checkout_required_programs(self.gui.centralwidget)
 
 	def getData_updateView_WTF(self):
-		print 'deprecated guggegege'
+		print('deprecated guggegege')
 
 	def setupUi_after(self):
 		self.__debug('')
@@ -557,14 +558,14 @@ class ExportMovieWindow(FunkyWindow):
 		try:
 			self.progressBar.killThisBitch.connect(self.exporter.cancel)
 		except Exception as err:
-			print err
+			print(err)
 		self.progressBar.show()
 		QtGui.QApplication.processEvents()
 
 
 	# callbacks
 	def on_movie_done(self, args):
-		print 'movie done', args['name']
+		print('movie done', args['name'])
 		if self.getValue('submit_qube'):
 			self.progressBar.setText(args['name'])
 			self.progressBar.increaseValue(1)
@@ -939,7 +940,7 @@ class Model(qgrid.TreeModel):
 		# highlight if file exists
 		treeItem = index.internalPointer()
 		if not index.isValid():
-			print 'invalid index'
+			print('invalid index')
 			return
 		outputpath = Path(treeItem.get('output_dir')['value'], newValue)
 

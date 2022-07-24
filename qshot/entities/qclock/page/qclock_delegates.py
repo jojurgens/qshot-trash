@@ -1,3 +1,5 @@
+from __future__ import print_function
+
 import datetime as dt
 from qshot import qgrid
 from qshot.qt import QtGui, QtCore, Qt

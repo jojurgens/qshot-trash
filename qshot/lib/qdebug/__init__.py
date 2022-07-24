@@ -1,5 +1,7 @@
 # Qdebug is released as a separate package, but is also available
 # as part of Qshot
+from __future__ import print_function
+
 _IN_QSHOT = 'lib/qdebug' in __file__
 if _IN_QSHOT:
 	from qshot import __version__
@@ -28,7 +30,7 @@ try:
 except:
 	# Should print a warning here, but it gets pretty annoying after a while
 	widgets = 'Failed to import qdebug.widgets - possibly because PyQt/PySide is missing'
-	
+
 try:
 	from . refresh import refresh
 except ImportError as err:

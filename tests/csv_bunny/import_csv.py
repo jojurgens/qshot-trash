@@ -1,3 +1,4 @@
+from __future__ import print_function
 CSV = """
 
 """
@@ -66,10 +67,10 @@ if __name__=='__main__':
 	import time
 	tm = time.time()
 	project = csv_to_qshot()
-	print 'Created Sqlite session with bunny entities in %s seconds' % round(time.time()-tm, 3)
-	print 'project:', project
-	print 'project session:', project._sa_instance_state.session
-	print '-'*80
+	print('Created Sqlite session with bunny entities in %s seconds' % round(time.time()-tm, 3))
+	print('project:', project)
+	print('project session:', project._sa_instance_state.session)
+	print('-'*80)
 	import qshot.gui.main
 	qshot.gui.main.main()
 

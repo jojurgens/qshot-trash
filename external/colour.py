@@ -1126,5 +1126,4 @@ def make_color_factory(**kwargs_defaults):
 
 if __name__=='__main__':
     red = Color("red")
-    colors = list(red.range_to(Color("green"),10))  
-    print(colors)
+    colors = list(red.range_to(Color("green"),10))

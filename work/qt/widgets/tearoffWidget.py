@@ -1,3 +1,4 @@
+from __future__ import print_function
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons2
 
@@ -37,7 +38,7 @@ class TearoffWidget(QtGui.QWidget):
 
 	def mouseReleaseEvent(self, event):
 		if self._clickAreaRect().contains(event.pos()):
-			print 'mouseReleaseEvent', event.pos()
+			print('mouseReleaseEvent', event.pos())
 			self.tearOff()#(event.pos())
 			event.accept()
 		else:

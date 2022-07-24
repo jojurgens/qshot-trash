@@ -78,9 +78,6 @@ def text_search(self, entity_type, text, hacky_args=None):
 				q = q.filter(m.or_(m.Shot.code.in_(tokens),
 				                   m.or_(m.Shot.title.like('%'+text+'%'),
 				                         m.Shot.description.like('%'+text+'%'))))
-		#print 'TEXT SEARCH:'
-		#sqh.print_query(q)
-		#print
 		return q
 
 

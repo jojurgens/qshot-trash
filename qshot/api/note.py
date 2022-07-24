@@ -488,12 +488,12 @@ def _save_note_thumbnail(note, path): # bitch2
 		try:
 			thumbfile_new_name.delete()
 		except Exception as err:
-			print( err)
+			print(err)
 	try:
 		thumbfile.rename(thumbfile_new_name)
 		thumb['thumbnail_path'] = thumbfile_new_name
 	except Exception as err:
-		print( err)
+		print(err)
 	return thumb
 
 def set_thumbnail_from_entity(note, attachment=None, commit=True): # from 3.5

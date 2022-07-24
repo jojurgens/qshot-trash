@@ -1,3 +1,4 @@
+from __future__ import print_function
 __all__ = ['disableIsolate', 'enableIsolate', 'findShot',
            'getAllShotData', 'getClip', 'getCurrentShots', 'getHandles',
            'getNextShot', 'getPreviousShot', 'getSelectedShots', 'getShotData',
@@ -236,7 +237,7 @@ def getCurrentShots(sequenceTime=False, frame=None, name_range=False, shots=None
 
 def __fixNames():
 	warnings.warn('Deprecated function: fixNames()')
-	print 'DEPRECATED: qshot.programs.maya.commands.fixNames()'
+	print('DEPRECATED: qshot.programs.maya.commands.fixNames()')
 	for n in p.sequenceManager(listShots=True):
 		namespace, name = n.split(':')
 		camera = p.PyNode(namespace+':camera')
@@ -247,7 +248,7 @@ def __fixNames():
 			camera.rename('c'+namespace[8:])
 			# custom attr realShotName
 		except Exception as err:
-			print 'error',n, err
+			print('error',n, err)
 
 """
 newNamespace = namespace[7:]
@@ -297,12 +298,12 @@ for shot in shots:
 
 def __hasShots(): # deprecate
 	warnings.warn('Deprecated function: hasShots()')
-	print 'DEPRECATED: qshot.programs.maya.commands.hasShots()'
+	print('DEPRECATED: qshot.programs.maya.commands.hasShots()')
 	shots = p.ls(type='shot')
 	return len(shots)>0
 
 def setShot(shotName, timeLineRange=True):
-	print "qshot.maya.setShot('%s', %s)" % (shotName, timeLineRange)
+	print("qshot.maya.setShot('%s', %s)" % (shotName, timeLineRange))
 	INFO("setShot('%s', %s)" % (shotName, timeLineRange))
 
 	import playlist # avoid circular import
@@ -435,14 +436,14 @@ def setTimelineRange(shotName):
 
 def setTimelineHandles(handleLength=None, state=None):
 	INFO('setTimelineHandles(handleLength=%s, state=%s)' % (handleLength, state))
-	print 'setTimelineHandles(handleLength=%s, state=%s)' % (handleLength, state)
+	print('setTimelineHandles(handleLength=%s, state=%s)' % (handleLength, state))
 
 	if handleLength is not None:
 		p.optionVar['qPlayer_timelineHandleSize'] = handleLength
-		print "p.optionVar['qPlayer_timelineHandleSize'] =", handleLength
+		print("p.optionVar['qPlayer_timelineHandleSize'] =", handleLength)
 	if state is not None:
 		p.optionVar['qPlayer_timelineHandles'] = state
-		print "p.optionVar['qPlayer_timelineHandles'] =", state
+		print("p.optionVar['qPlayer_timelineHandles'] =", state)
 
 ##def goToFrame(whichShot, startEnd):
 ##	#idx =
@@ -563,8 +564,8 @@ def goToShot(whichShot, startEnd, blockScriptJobs=False):
 				p.currentTime(end)
 				p.sequenceManager(currentTime = shot.sequenceEndFrame.get())
 		else:
-			print 'Could not figure out where to go, sorry'
-			print locals()
+			print('Could not figure out where to go, sorry')
+			print(locals())
 
 		if changeShot:
 			afterShotChanged(shot)
@@ -587,9 +588,9 @@ def goToShot(whichShot, startEnd, blockScriptJobs=False):
 
 	try:
 		result = go(whichShot, startEnd)
-		print result
+		print(result)
 	except Exception as err:
-		print err.__class__.__name__, err
+		print(err.__class__.__name__, err)
 		result = None
 	p.melGlobals['gBlockScriptJobs'] = 0
 	tempIsolateSelectNoneHack(False)
@@ -617,8 +618,8 @@ def tempIsolateSelectNoneHack(onOff):
 
 def __doShit(cutData): # deprecate
 	warnings.warn('Deprecated function: doShit()')
-	print 'DEPRECATED: qshot.programs.maya.commands.doShit()'
-	print pprint.pformat(cutData)
+	print('DEPRECATED: qshot.programs.maya.commands.doShit()')
+	print(pprint.pformat(cutData))
 	if len(p.ls(type='shot')):
 		setGlobalRange(cutData['edit_in'], cutData['edit_out'])
 		setLocalRange(cutData['cut_in'], cutData['cut_out'])
@@ -703,7 +704,7 @@ def sourceMel(openWindow=False):
 	INFO('sourceMel(%s)' % openWindow)
 	here = os.path.dirname(__file__).replace('\\','/')
 	p.mel.source(here + '/shotPlaylistPanel.mel')
-	print 'source "%s"' % (here + '/shotPlaylistPanel.mel')
+	print('source "%s"' % (here + '/shotPlaylistPanel.mel'))
 	#p.mel.source(here + '/sequencer.mel')
 	if openWindow:
 		p.mel.qPlaylistWindow(1)

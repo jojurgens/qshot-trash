@@ -3,6 +3,7 @@ A resizable and movable widget.
 
 http://qt-project.org/forums/viewthread/24104/#111591
 """
+from __future__ import print_function
 
 from PyQt4 import QtGui,QtCore
 Qt = QtCore.Qt
@@ -60,7 +61,7 @@ if __name__=='__main__':
 	layout = QtGui.QHBoxLayout(mainWidget)
 
 	def shitBangsResized(widget):
-		print frame1.width()+frame2.width()+frame3.width()
+		print(frame1.width()+frame2.width()+frame3.width())
 
 	boxes = []
 	for i in range(3):

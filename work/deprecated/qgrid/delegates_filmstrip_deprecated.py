@@ -1,3 +1,4 @@
+from __future__ import print_function
 
 def _useThreading(self):
 	if not qshot.qt.PIXMAP_THREAD:
@@ -152,7 +153,7 @@ class _FilmStripMixin_QT_5_crashy(_FilmStripMixin):
 				from qshot.qt.delayedSignalProxy import SignalProxy
 				tm = ttime()
 				def dataChanged(index):
-					print round(ttime()-tm, 3),'delayed layoutChanged'
+					print(round(ttime()-tm, 3),'delayed layoutChanged')
 					self.parent().model().layoutChanged.emit()
 					#print 'delayed dataChanged'
 					#self.parent().model().dataChanged.emit(index, index, [Qt.DisplayRole])

@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os,sys
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
@@ -104,12 +105,12 @@ class TaskList(object):
 		for t in api3_tasks:
 			if t.step.lower() in LIMIT_STEP_TO_TYPE\
 			   and t.asset.type.lower() not in LIMIT_STEP_TO_TYPE[t.step.lower()]:
-				print 'SKIP 1', t.code
+				print('SKIP 1', t.code)
 				continue
 
 			elif t.asset.type.lower() in EXCLUDE_STEPS_FROM_TYPE \
 				and t.step.lower() in EXCLUDE_STEPS_FROM_TYPE[t.asset.type.lower()]:
-					print 'SKIP 2', t.code
+					print('SKIP 2', t.code)
 					continue
 
 			else:
@@ -282,7 +283,7 @@ class TaskList(object):
 		else:
 			line = u'\t'.join([unicode(args[-1]), '', '', ''])
 
-		print '%s\t%s' % (number, line)
+		print('%s\t%s' % (number, line))
 		self.TEXT.append('%s\t%s' % (number, line))
 
 	def print_(self):
@@ -299,7 +300,7 @@ class TaskList(object):
 		if CUSTOM_FIELDS:
 			headers.extend(['Status Text', 'Project Name', 'Entity Type', 'Asset Type', 'Asset Name', 'Qshot Id'])
 
-		print '\t'.join(headers)
+		print('\t'.join(headers))
 		self.TEXT.append('\t'.join(headers))
 
 		for PROJECT_ID, projects in self.tasks.items():
@@ -345,7 +346,7 @@ class TaskList(object):
 		path = Path(r'S:\pipeline\resources\msproject\csv\%s_qshot_asset3.csv' % PROJECTNAME)
 		#path = path.append_date(now=True)
 		path.write('\n'.join(self.TEXT))
-		print path
+		print(path)
 		path.parent.startfile()
 		return path
 

@@ -1,3 +1,4 @@
+from __future__ import print_function
 import sys
 import qshot
 from qshot.qt import QtGui, Qt, QtCore
@@ -52,11 +53,11 @@ class BuildWindow(q.QMainWindow):
 			self.seqCombo.addItem(name)
 
 	def onCheckBoxClicked(self, code, value):
-		print 'Clicked', code, value
+		print('Clicked', code, value)
 		qhi.BUILD_REEL_SETTINGS[code][2] = value
 
 	def buildWindow(self):
-		print '\nBUILD:'
+		print('\nBUILD:')
 		settings = {}
 		for code, widget in self.widgets.items():
 			if code=='sequence':
@@ -66,7 +67,7 @@ class BuildWindow(q.QMainWindow):
 			else:
 				settings[code] = qth.getValue(widget)
 		for k,v in settings.items():
-			print k,v
+			print(k,v)
 		self.parent().signal_command.emit('hiero:build_reel', settings)
 
 

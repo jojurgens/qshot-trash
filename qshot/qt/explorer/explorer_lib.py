@@ -1,3 +1,5 @@
+from __future__ import print_function
+
 import os, sys
 import os.path as osp
 #from qtpy.compat import to_qvariant, from_qvariant

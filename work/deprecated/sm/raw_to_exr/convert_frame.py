@@ -3,6 +3,7 @@ Contains scripts for converting raw frames to exr, using Adobe DNG
 Converter and ImageMagick. This is deprecated, as doing the whole thing with
 Nuke is more practical, now that Nuke supports raw.
 """
+from __future__ import print_function
 import os, sys, time, subprocess
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
@@ -33,24 +34,24 @@ def convert_frame(raw, overwrite=False, dng_only=False):
 
 	exr = dest_dng.replace('dng', 'exr')
 	exr = dest_dng.replace('dng', 'exr')
-	print 'Converting to', exr
+	print('Converting to', exr)
 
-	print '-'*120
-	print 'CR2:         ', raw
-	print 'OUTPUT DNG:  ', output_dng
-	print 'DEST DNG:    ', dest_dng
-	print 'EXR:         ', exr
-	print '-'*120
+	print('-'*120)
+	print('CR2:         ', raw)
+	print('OUTPUT DNG:  ', output_dng)
+	print('DEST DNG:    ', dest_dng)
+	print('EXR:         ', exr)
+	print('-'*120)
 
 	# raw > dng
 	if not dest_dng.exists() or overwrite:
 		# already exists in dest folder (it has been previously converted and moved)
 		cr2_to_dng(raw, dest_dng, output_dng)
 		if not dest_dng.exists():
-			print 'Dng doesnt exist man'
-		print 'Converted dng: '+dest_dng
+			print('Dng doesnt exist man')
+		print('Converted dng: '+dest_dng)
 	else:
-		print 'Dng already exists', dest_dng
+		print('Dng already exists', dest_dng)
 
 	if dng_only:
 		return
@@ -60,7 +61,7 @@ def convert_frame(raw, overwrite=False, dng_only=False):
 	if not exr.exists() or overwrite:
 		dng_to_exr(dest_dng, exr)
 
-	print 'delete dng', dest_dng
+	print('delete dng', dest_dng)
 	if not os.getenv('KEEP_DNG'):
 		dest_dng.remove()
 
@@ -70,17 +71,17 @@ def cr2_to_dng(raw, dest_dng, output_dng):
 	process = subprocess.Popen(cmd,
 		                       stdout=subprocess.PIPE,
 		                       stderr=subprocess.PIPE)
-	print 'Converting raw to dng: %s' % raw.stem
+	print('Converting raw to dng: %s' % raw.stem)
 ##		print '    raw>dng: %i of %i' % (i+1, len(files_raw)), raw.stem,
 
 	# wait for conversion to finish before moving
 	process.communicate()
 
 	# move to destination folder
-	print 'Move'
-	print '     ',output_dng
-	print '     ',dest_dng
-	print 'output_dng exists: ',output_dng.exists()
+	print('Move')
+	print('     ',output_dng)
+	print('     ',dest_dng)
+	print('output_dng exists: ',output_dng.exists())
 	output_dng.rename(dest_dng, remove_existing=True)
 
 ##	except WindowsError:
@@ -89,7 +90,7 @@ def cr2_to_dng(raw, dest_dng, output_dng):
 ##		dest_dng   = dest_dng.replace('C:/qvisten/solan2', r'\\smfile01\feature\solan2')
 ##		output_dng.rename(dest_dng, remove_existing=True)
 
-	print 'dest_dng  exists:  ',dest_dng.exists()
+	print('dest_dng  exists:  ',dest_dng.exists())
 	#files_dng.append(dest_dng)
 	#print round(time.time()-tm, 3)
 
@@ -116,15 +117,15 @@ def dng_to_exr(frame_dng, frame_exr,
 		   '-filter Gaussian '
 		   '-distort resize {resize} '
 		   '"{frame_exr}" ').format(**locals())
-	print cmd
+	print(cmd)
 	Path(frame_exr).parent.mkdir()
-	print 'Convert dng to exr'
-	print '   ' + frame_exr
+	print('Convert dng to exr')
+	print('   ' + frame_exr)
 	p = subprocess.Popen(cmd, shell=False, stdout=subprocess.PIPE, stderr=subprocess.PIPE )
 	out, err = p.communicate()
 	if err:
 		raise RuntimeError(err)
-	print out
+	print(out)
 
 
 if __name__=='__main__':

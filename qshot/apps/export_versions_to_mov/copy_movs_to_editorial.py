@@ -1,3 +1,5 @@
+from __future__ import print_function
+
 import sys
 sys.path.insert(1, r'C:\qvisten_pipeline\qshot\qshot-master')
 from qshot import Path

@@ -11,6 +11,7 @@ final sharpening step. The lanczoses are pretty sharp to start with,
 and sharpening makes the final file larger and also introduces more
 "JPEG ringing" around sharp interfaces.
 """
+from __future__ import print_function
 
 # speed tests, different image formats
 ##sourcedir, destdir = Path(r'C:\blur'), Path(r'C:\blur\png')
@@ -139,7 +140,7 @@ def create_thumbnail_th25(entity=None,
 			error_callback(u'ÆØÅ',message)
 			return False
 		else:
-			print message
+			print(message)
 			raise err
 
 	# get width/height of source image
@@ -163,7 +164,7 @@ def create_thumbnail_th25(entity=None,
 			source_width, source_height = get_dimensions_th25(source)
 	else:
 		if fit!= 'square':
-			print 'Dont know width/height'
+			print('Dont know width/height')
 		source_width, source_height = 0, 0
 
 	if format:
@@ -259,7 +260,7 @@ def create_thumbnail_th25(entity=None,
 
 
 	import pprint
-	print pprint.pformat(thumbnail_data)
+	print(pprint.pformat(thumbnail_data))
 	return thumbnail_data
 
 def get_dimensions_th25(imagepath):
@@ -491,7 +492,7 @@ def save_thumbnail(self, entity_type, projectname, id=None, source='', fit='widt
 		width, height = __get_dimensions(source)
 	else:
 		if fit!= 'square':
-			print 'Dont know width/height'
+			print('Dont know width/height')
 		width, height = 0, 0
 
 	if format:
@@ -601,7 +602,7 @@ def save_thumbnail(self, entity_type, projectname, id=None, source='', fit='widt
 ##	thumbnail_data['thumb_template'] = thumb_tpl
 
 	import pprint
-	print pprint.pformat(thumbnail_data)
+	print(pprint.pformat(thumbnail_data))
 	return thumbnail_data
 
 
@@ -623,13 +624,13 @@ def version_thumbnails():
 			try:
 				save_thumbnail(None, 'Version', v.id, source, ENTITY=v)
 			except Exception as err:
-				print 'ERROR', err
+				print('ERROR', err)
 		else:
 			source = v.pathXX() % (v.source_in)
 			try:
 				save_thumbnail(None, 'Version', v.id, source, ENTITY=v)
 			except Exception as err:
-				print 'ERROR', err
+				print('ERROR', err)
 ####		try:
 ####			str(f)
 ####			stem = f.stem

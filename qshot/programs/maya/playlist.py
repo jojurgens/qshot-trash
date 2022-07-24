@@ -1,3 +1,4 @@
+from __future__ import print_function
 __all__ = ['playlistTimeChanged_callback', 'qPlayList', 'selectAudio', 'setSequenceAudio',
            'setTimelineEnd', 'setTimelineStart', 'shotPlaylistSetCameraField', 'timeline_popup']
 
@@ -99,7 +100,7 @@ def timeline_popup(which, shot, popup, widget):
 
 
 	def connectShotToAudio(audioNode):
-		print 'connectShotToAudio', shot, audioNode
+		print('connectShotToAudio', shot, audioNode)
 		for conn in p.listConnections(shot.startFrame, plugs=True):
 			p.disconnectAttr(shot.startFrame, conn)
 		p.connectAttr(shot.startFrame, audioNode.offset, force=True)

@@ -8,6 +8,7 @@ to restore those settings at a later point.
 This is mainly used to set up visibility, reference loading etc, before playblasting;
 and to restore the original settings once the blast has finished.
 """
+from __future__ import print_function
 
 import sys
 if 'maya' in sys.executable:
@@ -21,8 +22,8 @@ def safeSetAttr(*args, **kwargs):
 	try:
 		p.setAttr(*args, **kwargs)
 	except Exception as err:
-		print 'Failed to set attribute:', args, kwargs
-		print err.__class__.__name__, err
+		print('Failed to set attribute:', args, kwargs)
+		print(err.__class__.__name__, err)
 
 
 def setLayersHigh(exclude_wildcards=None):
@@ -41,7 +42,7 @@ def setLayersHigh(exclude_wildcards=None):
 			else:
 				layer.v.set(1)
 		except Exception as err:
-			print err.__class__.__name__, err
+			print(err.__class__.__name__, err)
 
 
 def turnOffCameraDisplay(allow=None, setFilmFit=True):
@@ -204,9 +205,9 @@ class SceneState(object):
 			self.restoreViewport20settings()
 
 	def prnt(self):
-		print '\nCAMERA DISPLAY\n', pprint.pformat(self.cameraSettings)
-		print '\nLAYER VISIBILITY\n',pprint.pformat(self.layerSettings)
-		print '\nREFERENCE LOADED\n',pprint.pformat(self.referenceLoaded)
+		print('\nCAMERA DISPLAY\n', pprint.pformat(self.cameraSettings))
+		print('\nLAYER VISIBILITY\n',pprint.pformat(self.layerSettings))
+		print('\nREFERENCE LOADED\n',pprint.pformat(self.referenceLoaded))
 
 
 	def getDisplayTypes(self):
@@ -292,10 +293,10 @@ class SceneState(object):
 			try:
 				refFile = p.FileReference(p.referenceQuery(refNode, filename=True))
 			except Exception as err:
-				print err.__class__.__name__, err
+				print(err.__class__.__name__, err)
 				continue
 
-			print refNode, loaded, refFile.isLoaded()
+			print(refNode, loaded, refFile.isLoaded())
 			if not loaded and refFile.isLoaded():
 				refFile.unload()
 			elif loaded and not refFile.isLoaded():

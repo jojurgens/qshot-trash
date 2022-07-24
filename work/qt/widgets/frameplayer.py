@@ -21,6 +21,7 @@ http://openalea.gforge.inria.fr
 
 LICENSE: CeCILL-C (compatible with LGPL)
 """
+from __future__ import print_function
 
 STYLESHEET = '''
     QSlider::handle:horizontal {
@@ -221,7 +222,7 @@ class FramePlayer(QMainWindow):
 		tm = time.time()
 		self.CURRENT_PLAYING = i
 		self.set_frames(self._playlist[i])
-		print 'Loaded imseq in {0:.2f} seconds'.format(time.time()-tm)
+		print('Loaded imseq in {0:.2f} seconds'.format(time.time()-tm))
 
 	def set_frames (self, frames) :
 		"""Set frame names
@@ -395,10 +396,10 @@ if __name__=='__main__':
 		if p.exists():
 			frames = Path(p).files('*.jpg')
 			frames = map(str, frames)
-			print len(frames)
+			print(len(frames))
 			#frames = map(lambda i: frames[i],filter(lambda i: i%2 == 0,range(len(frames))))
 			frames = frames[::2]
-			print len(frames)
+			print(len(frames))
 			playlist.append(frames)
 
 	player._playlist = playlist

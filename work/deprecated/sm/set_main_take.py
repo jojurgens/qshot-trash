@@ -1,3 +1,4 @@
+from __future__ import print_function
 # A second version of this - set_main_take-dev.py from 2014, was deleted in Sep 2020
 
 
@@ -19,7 +20,7 @@ def set_main_take(shotname=None):
 			return
 		CHANGES.append((text, take.code, take.id, value))
 		TEXT.append(text + ': %s.main = %s' % (take, value))
-		print TEXT[-1]
+		print(TEXT[-1])
 		if SET_VALUE:
 			setattr(take, 'main', value)
 	take_query = m.Take.query(joinedload=['versions', 'shots'])\
@@ -65,7 +66,7 @@ def set_main_take(shotname=None):
 
 		shot_takes['main_take'] = [t for t in shot_takes['takes'] if t.main]
 		if len(shot_takes['main_take'])>1:
-			print 'Too many main takes on ' + shotname
+			print('Too many main takes on ' + shotname)
 
 		if not shot_takes['main_take']:
 			if 'anim1' in shot_takes['layers']\
@@ -88,7 +89,7 @@ def set_main_take(shotname=None):
 				if anim2_take and not anim2_take[-1].main:
 					set_value(anim2_take[-1], True, 'Use anim2 as main layer')
 			else:
-				print 'Found no main take', shotname, shot_takes
+				print('Found no main take', shotname, shot_takes)
 		else:
 			# For whichever layer is main, make sure the last take is set to main
 			# eg, if anim1_t1 has previously been set to main, and we've added
@@ -109,7 +110,7 @@ def set_main_take(shotname=None):
 							set_value(t, False, 'Set main')
 					set_value(main_layer_takes[-1], True, 'Set main')
 			else:
-				print 'ERROR setting main take on', shotname
+				print('ERROR setting main take on', shotname)
 
 	if CHANGES:
 		import datetime as dt

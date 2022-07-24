@@ -1,3 +1,5 @@
+from __future__ import print_function
+
 import os
 import qshot
 import qshot.qt.qtwidgets as qtw

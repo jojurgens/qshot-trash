@@ -1,3 +1,5 @@
+from __future__ import print_function
+
 import qshot
 from qshot import qgrid
 from qshot import loggers

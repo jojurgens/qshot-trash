@@ -1,3 +1,4 @@
+from __future__ import print_function
 # I frequently need to copy very large files (20GB+). The most used Python
 # function to do copies is shutil.copyfile which has a default buffer size
 # of 16384 bytes. This buffer size is a good setting for many small files.
@@ -70,13 +71,13 @@ if __name__=='__main__':
 
     os.system(cmd)
     COPY1 = round(time.time()-tm, 3)
-    print '1 robo: ', COPY1
+    print('1 robo: ', COPY1)
 
     tm = time.time()
     copyFile(r"D:\FILM\Phenomena.1985.DVDRiP.XviD-N0iRMAN\Phenomena.1985.DVDRiP.XviD-N0iRMAN.avi",
              r"D:\FILM\Phenomena.1985.DVDRiP.XviD-N0iRMAN\TisseTrude\Phenomena.1985.DVDRiP.XviD-N0iRMAN989898998.avi")
     COPY2 = round(time.time()-tm, 3)
-    print '2 shutil:', COPY2
+    print('2 shutil:', COPY2)
 
     source = Path(r"D:\FILM\Phenomena.1985.DVDRiP.XviD-N0iRMAN\Phenomena.1985.DVDRiP.XviD-N0iRMAN2.avi")
     dest = Path(source.parent,'TisseTrude',source.name)#.append_date(now=True)
@@ -87,9 +88,9 @@ if __name__=='__main__':
     COPY3 = round(time.time()-tm, 3)
 
 
-    print '1 robo: ', COPY1
-    print '2 shutil:', COPY2
-    print '3 robo: ', COPY3
+    print('1 robo: ', COPY1)
+    print('2 shutil:', COPY2)
+    print('3 robo: ', COPY3)
 
     # 1.9 gb file:
     # 1 robo:  11.719

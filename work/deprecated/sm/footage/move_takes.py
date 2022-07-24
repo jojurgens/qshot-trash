@@ -1,3 +1,4 @@
+from __future__ import print_function
 import subprocess
 #-------------------------------------------------------------------------------
 import os,sys,imp
@@ -7,11 +8,11 @@ while os.path.basename(x) != 'qshot':
 imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 #-------------------------------------------------------------------------------
 import qshot
-print 'Script:        ', __file__
-print 'Python version:', sys.version
-print 'Python exe:    ', sys.executable
-print 'Qshot:         ', qshot
-print '.'*80
+print('Script:        ', __file__)
+print('Python version:', sys.version)
+print('Python exe:    ', sys.executable)
+print('Qshot:         ', qshot)
+print('.'*80)
 from qshot import Path
 import qshot.api._base as api
 import qshot.sm.takepaths as takepaths
@@ -58,7 +59,7 @@ def move(projectname, seqname, shotname):
 	            servr_dir = servr_paths['scene_dir'])
 
 	process = subprocess.Popen(command, shell=True)
-	print process.communicate()
+	print(process.communicate())
 
 	if not Path(servr_paths['scene_dir']).exists():
 		raise OSError('Server folder does not exist')
@@ -74,14 +75,14 @@ def move(projectname, seqname, shotname):
 ##	if len(shot_takes) != len(takes_in_localdir):
 ##		shot
 	for take in shot_takes:
-		print 'Update take', take
+		print('Update take', take)
 		take.moved = True
 ##		take_length_on_disk = take.length_real
 ##		take_length_on_disk = take.length_xsheet
 ##		#take.
 		for v in take.versions:
-			print 'Update Path on',v
-			print '   ',v.path_base
+			print('Update Path on',v)
+			print('   ',v.path_base)
 			paths = takepaths.get_paths(**take.extract())
 			if v.step=='shoot':
 				version_path_template = paths['exposure_dir'] + '/' + paths['frame_name']
@@ -91,11 +92,11 @@ def move(projectname, seqname, shotname):
 				filetype = 'exr'
 
 			if Path(version_path_template % (0001, filetype)).exists():
-				print '   ', v.code, v.step
-				print '   ',v.path_base
-				print '   > ',version_path_template
+				print('   ', v.code, v.step)
+				print('   ',v.path_base)
+				print('   > ',version_path_template)
 				v.path_base = version_path_template
-				print '-'*80
+				print('-'*80)
 			v.commit()
 
 
@@ -126,8 +127,8 @@ def submit_move_job(projectname, shotname):
 	                       for k,v in args['package'].items())
 
 	job = qb.submit(args)
-	print args
-	print job
+	print(args)
+	print(job)
 	return job
 
 
@@ -145,7 +146,7 @@ def dirs_equal(dir1, dir2, shallow=True):
 	    False otherwise.
 	"""
 	import filecmp
-	print 'compare %s\n        %s' % (dir1.replace('/','\\'), dir2.replace('/','\\'))
+	print('compare %s\n        %s' % (dir1.replace('/','\\'), dir2.replace('/','\\')))
 	dirs_cmp = filecmp.dircmp(dir1, dir2)
 	if len(dirs_cmp.left_only)>0 or len(dirs_cmp.right_only)>0 or \
 	   len(dirs_cmp.funny_files)>0:
@@ -219,10 +220,10 @@ if __name__=='__main__':
 	#takes_by_week = get_takes_by_week()
 	import sys
 	import qshot.sm.takepaths as takepaths
-	print 'sys.argv:', sys.argv
+	print('sys.argv:', sys.argv)
 	if len(sys.argv)!=3:
-		print 'sys.argv error!'
-		print os.environ
+		print('sys.argv error!')
+		print(os.environ)
 		raise Exception('sys.argv error')
 	projectname, shotname = sys.argv[1:]
 	move(projectname, shotname.split('_')[0], shotname)

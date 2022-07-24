@@ -1,3 +1,4 @@
+from __future__ import print_function
 class MainWindow:
 		def _command_delegator(self, what, args):
 
@@ -97,7 +98,7 @@ def show_gui(parent, **args):
 	    lambda: parent._command_delegator('after_shoot_finished',{}))
 
 	gui.show()
-	print 'built gui', round(time.time()-tm, 3)
+	print('built gui', round(time.time()-tm, 3))
 	return gui
 
 
@@ -106,7 +107,7 @@ def show_qtake1_ONE_AND_ONLY(parent, entity=None, load_take=None, **swallow):
 
 	if entity:
 		args = take_commands.extract_args_from_shot(entity)
-		print 'resolved shot', round(time.time()-tm, 3)
+		print('resolved shot', round(time.time()-tm, 3))
 	else:
 		args = {}
 	args['load_take'] = load_take
@@ -123,7 +124,7 @@ def show_create_gui__receive_shot_arg(parent, daddy, shot_record, load_take=None
 	tm = time.time()
 	if shot_record:
 		args = take_commands.extract_args_from_shot(shot_record)
-		print 'resolved shot', round(time.time()-tm, 3)
+		print('resolved shot', round(time.time()-tm, 3))
 	else:
 		args = {}
 

@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os, time
 from UserList import UserList
 from qshot.lib.qpath import Path
@@ -211,7 +212,7 @@ class GetImSeqs(UserList):
 						if self.find_proxy:
 							proxy = self._find_proxy(subdir, imseq)
 							if proxy:
-								print 'b3:',subdir
+								print( 'b3:',subdir)
 								yield proxy
 
 	def scan_folder(self, rootfolder, files):
@@ -222,16 +223,16 @@ class GetImSeqs(UserList):
 			if self.use_proxy:
 				proxy = self._find_proxy(rootfolder, imseq)
 			if proxy:
-				print '1:',rootfolder
+				print( '1:',rootfolder)
 				yield proxy
 			else:
-				print '2:',rootfolder
+				print ('2:',rootfolder)
 				yield imseq
 
 			if self.find_proxy:
 				proxy = self._find_proxy(rootfolder, imseq)
 				if proxy:
-					print '3:',rootfolder
+					print ('3:',rootfolder)
 					yield proxy
 
 	def walkdirs(self, folders):
@@ -257,5 +258,5 @@ if __name__=='__main__':
 	start = r'N:\kardemommeby\feature\output\comp'
 	walker = GetImSeqs(start)
 	for f in walker.scan():
-		print f.name, f.cut_in, f.cut_out, f.thumbnail
+		print (f.name, f.cut_in, f.cut_out, f.thumbnail)
 	1

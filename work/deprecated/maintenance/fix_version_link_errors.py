@@ -1,3 +1,4 @@
+from __future__ import print_function
 # ran this 2018-04-21. No errors found
 import pprint
 from qshot.api import find, execute, batch_update
@@ -23,7 +24,7 @@ def fix_version_sequence_link():
 		         'version_seq__Project_mismatch':[], }
 
 	for i, v in enumerate(versions):
-		print i
+		print(i)
 		version_shot = shots.get(v['shot_id'])
 		version_seq = seqs.get(v['sequence_id'])
 		if version_seq and version_seq['code']=='q349.8':
@@ -59,7 +60,7 @@ def fix_version_sequence_link():
 	updates = []
 	ids = []
 	if MISMATCH:
-		print 'Found %s versions with sequence/shot mismatch' % len(MISMATCH)
+		print('Found %s versions with sequence/shot mismatch' % len(MISMATCH))
 	for mis in MISMATCH:
 		#print 'proj: shot_seq[projectname]}, shot: %s, seq: %s, version: %s'
 		updates.append({'__x': [mis['shot_seq']['projectname'],mis['shot_seq']['code'],mis['version']['code']],

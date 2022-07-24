@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os, sys
 import pandas as pd, matplotlib.pyplot as plt, numpy as np
 from ipywidgets import interact, interactive, fixed, interact_manual,IntRangeSlider
@@ -55,7 +56,7 @@ class QubePivotTable(object):
 
     def table(self, **kwargs):
         if not kwargs.pop('Show', True):
-            print 'table hidden'
+            print('table hidden')
             return
         self.options.update(kwargs)
         df2 = self._filter_df()

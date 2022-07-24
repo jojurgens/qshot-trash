@@ -1,3 +1,4 @@
+from __future__ import print_function
 
 def create_xsheets(projectname, seqname, callback=None,
                    overwrite=False, _swallow=False,
@@ -73,7 +74,7 @@ def create_xsheets(projectname, seqname, callback=None,
 ##
 ##	Shot.commit()
 
-	print 'Created %i xsheet takes' % len(cutlist)
+	print('Created %i xsheet takes' % len(cutlist))
 
 	_create_xsheet_activity(created, shots[0].sequence,
 	                        dry_run = (DRY_RUN or not CREATE_DB_RECORD))

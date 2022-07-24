@@ -1,3 +1,4 @@
+from __future__ import print_function
 import datetime
 from qshot import Path
 from qshot.sql.helpers import execute
@@ -19,11 +20,11 @@ def sync_thumbnail_columns(entity_type, projectname=''):
 		entities = execute(("SELECT id, _thumbnail, retired FROM %s"
 			               " WHERE _thumbnail IS NOT NULL AND _thumbnail!=''"
 		                   " AND projectname='%s' %s") % (entity_type, projectname, thumb_2_null))
-		print '%s/%s: update %i entities' % (entity_type, projectname, len(entities))
+		print('%s/%s: update %i entities' % (entity_type, projectname, len(entities)))
 	else:
 		entities = execute(("SELECT id, _thumbnail, retired FROM %s"
 		                    " WHERE _thumbnail IS NOT NULL AND _thumbnail!='' %s") % (entity_type,thumb_2_null))
-		print '%s: update %i entities' % (entity_type, len(entities))
+		print('%s: update %i entities' % (entity_type, len(entities)))
 	updates = {}
 	for ent in entities:
 		if ent['_thumbnail'] in ('',None,'None','{}'):
@@ -52,7 +53,7 @@ if __name__=='__main__':
 			sync_thumbnail_columns(typ, prj)
 	for typ in m._HAS_THUMBNAIL:
 		sync_thumbnail_columns(typ)
-	print 'GO FUCK YOURSELF'##""" % (typ,typ,typ)
+	print('GO FUCK YOURSELF')##""" % (typ,typ,typ)
 
 
 """

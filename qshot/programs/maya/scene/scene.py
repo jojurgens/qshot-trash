@@ -12,16 +12,16 @@ if __name__=='__main__':
 	from qshot.programs.maya.scene import MayaScene
 	mf = MayaScene(r"N:\kardemommeby\feature\footage\q004.0\anim\q004.0_anim.ma")
 	requires = mf.getRequires()
-	
+
 	##shots = mf.getShots()
 	##print '\n'.join(shots)
-	
+
 	tm = time.time()
 	info = mf.all(nodes=False)
 	tm = round(time.time()-tm, 4)
 	import pprint
-	print( pprint.pformat(info))
-	print( "read scene in %s seconds" % tm)
+	print(pprint.pformat(info))
+	print("read scene in %s seconds" % tm)
 
 	mfall = mf.all(False)
 	isOpen = mf.isOpen()
@@ -422,6 +422,6 @@ class FileInfo(object):
 		shot = Shotgun().find_one('Shot', [['code', 'is', self.name],
 		                                   ['project', 'is', project]])
 
-		print( 'Set shot id:', shot['id'])
+		print('Set shot id:', shot['id'])
 		p.fileInfo['id'] = shot['id']
 		return shot['id']

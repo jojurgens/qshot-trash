@@ -1,6 +1,7 @@
 #!/usr/bin/python
 
 """ Defines a generic widget to handle popup controls. """
+from __future__ import print_function
 
 # define authorship information
 __authors__         = ['Eric Hulser']

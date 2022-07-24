@@ -1,3 +1,4 @@
+from __future__ import print_function
 import time
 
 def connect(dictcursor=True):
@@ -23,29 +24,29 @@ if __name__=='__main__':
 	tm = TM = time.time()
 
 	cursor = connect().cursor()
-	print 'Connect {0:.2f}'.format(time.time()-tm)
+	print('Connect {0:.2f}'.format(time.time()-tm))
 	tm = time.time()
 	cursor.execute('SHOW PROCESSLIST')
-	print 'sql {0:.2f}'.format(time.time()-tm)
+	print('sql {0:.2f}'.format(time.time()-tm))
 
 
 	tm = time.time()
 	import qshot
-	print 'import qshot {0:.2f}'.format(time.time()-tm)
+	print('import qshot {0:.2f}'.format(time.time()-tm))
 
 	tm = time.time()
 	from qshot.sql import model
-	print 'import qshot.sql {0:.2f}'.format(time.time()-tm)
+	print('import qshot.sql {0:.2f}'.format(time.time()-tm))
 
 	tm = time.time()
 	from qshot.api import find
-	print 'import qshot.api {0:.2f}\n'.format(time.time()-tm)
+	print('import qshot.api {0:.2f}\n'.format(time.time()-tm))
 
 	tm = time.time()
 	find('Asset', code='knutsen')
-	print 'find a: {0:.2f}'.format(time.time()-tm)
+	print('find a: {0:.2f}'.format(time.time()-tm))
 
 	tm = time.time()
 	find('Asset', code='knutsen')
-	print 'find b: {0:.2f}'.format(time.time()-tm)
-	print 'TOTAL {0:.2f}'.format(time.time()-TM)
+	print('find b: {0:.2f}'.format(time.time()-tm))
+	print('TOTAL {0:.2f}'.format(time.time()-TM))

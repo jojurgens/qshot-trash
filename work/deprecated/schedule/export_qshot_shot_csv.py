@@ -1,4 +1,5 @@
 from __future__ import division
+from __future__ import print_function
 
 # ------------------------------------------------------------------------------
 # set sys.path
@@ -18,7 +19,7 @@ import qconfig.naming as qname
 from qshot.sql.model import Shot, User
 tm = time.time()
 import qshot.api.all as api
-print 'Import api:', round(time.time()-tm, 3)
+print('Import api:', round(time.time()-tm, 3))
 from qshot.api._base import resolve_user
 import qshot.api as api
 from qshot.api import db
@@ -67,7 +68,7 @@ def calculate_task_average(step, shots, print_=False):
 	for shot in shots:
 		task = shot.get_task_by_step(step)
 		if not task:
-			print 'NO TASK ON', shot
+			print('NO TASK ON', shot)
 		elif not task.status or task.status in config_tasks.STATUS_WAITING:
 			not_started[shot.code] = [shot.cut_duration, task.worked]
 		elif task.status in config_tasks.STATUS_WORKING:
@@ -92,11 +93,11 @@ def calculate_task_average(step, shots, print_=False):
 	total['match'] = total['total_frames'] == (total['task_frames'] + total['frames_omitted'])
 	total['hours_per_frame'] = TOTAL_HOURS[step] / total['task_frames']
 
-	print """
+	print("""
 total frames:   {total_frames}
 task frames:    {task_frames}
 omitted:        {frames_omitted}
-hours per frame:{hours_per_frame}\n""".format(**total)
+hours per frame:{hours_per_frame}\n""".format(**total))
 
 
 	not_started['hours'] = not_started['frames'] * total['hours_per_frame']
@@ -104,10 +105,10 @@ hours per frame:{hours_per_frame}\n""".format(**total)
 	finished['hours']    = finished['frames']    * total['hours_per_frame']
 	omitted['hours']     = omitted['frames']     * total['hours_per_frame']
 
-	print 'Not Started: {tasks:>3} tasks ({frames:>5} fr): {hours:.1f} hr'.format(**not_started)
-	print 'In Progress: {tasks:>3} tasks ({frames:>5} fr): {hours:.1f} hr'.format(**in_progress)
-	print 'Finished:    {tasks:>3} tasks ({frames:>5} fr): {hours:.1f} hr'.format(**finished)
-	print 'Omitted :    {tasks:>3} tasks ({frames:>5} fr): {hours:.1f} hr'.format(**omitted)
+	print('Not Started: {tasks:>3} tasks ({frames:>5} fr): {hours:.1f} hr'.format(**not_started))
+	print('In Progress: {tasks:>3} tasks ({frames:>5} fr): {hours:.1f} hr'.format(**in_progress))
+	print('Finished:    {tasks:>3} tasks ({frames:>5} fr): {hours:.1f} hr'.format(**finished))
+	print('Omitted :    {tasks:>3} tasks ({frames:>5} fr): {hours:.1f} hr'.format(**omitted))
 
 	return total
 		#isinstance(task, api.Task)
@@ -193,9 +194,9 @@ def set_bid_days(projectname, steps=None):
 				    'bid_days': days})
 
 	validate['print'] = sorted(set(validate['print']))
-	print '\n'.join(validate['print'])
-	print 'total frames', validate['check_total_frames']
-	print 'total hours', validate['check_total_hours']
+	print('\n'.join(validate['print']))
+	print('total frames', validate['check_total_frames'])
+	print('total hours', validate['check_total_hours'])
 
 	db.batch_update2(UPDATES)
 	return
@@ -438,6 +439,6 @@ def _get_summed_bid_days(shots, step):
 if __name__=='__main__':
 	lines = set_bid_days('odd', ['anim'])
 
-	print '-'*100
-	print '\n'.join(lines)
+	print('-'*100)
+	print('\n'.join(lines))
 

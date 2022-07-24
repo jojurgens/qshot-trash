@@ -1,3 +1,4 @@
+from __future__ import print_function
 from qshot.qt import QtGui, QtCore, Qt
 
 TEXT = """
@@ -69,7 +70,7 @@ class WordWrapWidget(QtGui.QWidget):
 		currentLine = []
 		currentLineWidth = 0
 		for i, (wordWidth, wordStripped, word) in enumerate(wordWidths):
-			print "'%s'"%word, wordWidth, wordStripped, currentLineWidth
+			print("'%s'"%word, wordWidth, wordStripped, currentLineWidth)
 			if '\n' in word and not word.strip():
 				if currentLine:
 					LINES.append(''.join(currentLine))

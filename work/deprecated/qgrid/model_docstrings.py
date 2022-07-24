@@ -1,3 +1,4 @@
+from __future__ import print_function
 class Model(object):
 
 	def data(self, index, role):
@@ -155,7 +156,7 @@ class Model(object):
 			item = index.internalPointer()
 			refcount = sys.getrefcount(item)
 			if not isinstance(item, TreeItem):
-				print 'eerror: getItem',index.row(),index.column()
+				print('eerror: getItem',index.row(),index.column())
 				item = index.internalPointer()
 ##-			if isinstance(item, GroupItem):
 ##-				FUCKPRINT('%i refs - %i: getItem 3 - got Group item - key: %s' % (refcount, ii['getItem'], item.groupKey))

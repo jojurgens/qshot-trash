@@ -1,3 +1,4 @@
+from __future__ import print_function
 #rock_n_roll/apps.py
 from django.apps import AppConfig
 
@@ -6,7 +7,7 @@ class Qshot1Config(AppConfig): # Our app config class
     verbose_name = "QShite"
 
     def hello_world(self):
-        print __file__
+        print(__file__)
 
     @property
     def qshot(self):

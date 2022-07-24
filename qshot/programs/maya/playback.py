@@ -1,3 +1,4 @@
+from __future__ import print_function
 __all__ = ['goToEnd', 'goToStart', 'go_to_end', 'play',
            'set_playback_range_to_selected', 'stepFrame', 'step_frame_next',
            'step_frame_previous', 'step_key_or_shot_next', 'step_key_or_shot_previous']
@@ -32,7 +33,7 @@ def _commands(which):
 		return self.togglePlaybackSpeed()
 
 	where = 'sequenceEditor' in p.getPanel(withFocus=True)
-	print where, p.getPanel(withFocus=True)
+	print(where, p.getPanel(withFocus=True))
 	commands[which][where]()
 
 def play():

@@ -1,5 +1,6 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
+from __future__ import print_function
 import os,sys
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
@@ -57,11 +58,11 @@ if __name__=='__main__':
 
 		if s.dialogue != norwegian:
 			s.dialogue = norwegian
-			print 'Update %s Norwegian' % s.code
+			print('Update %s Norwegian' % s.code)
 		if s.dialogue_english != english:
 			s.dialogue_english = english
-			print 'Update %s English' % s.code
+			print('Update %s English' % s.code)
 		if s.dialogue == norwegian and s.dialogue_english == english:
-			print 'Same:', s.code
+			print('Same:', s.code)
 	s.commit()
 	raw_input('Done')

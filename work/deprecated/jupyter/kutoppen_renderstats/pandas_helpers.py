@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os, sys
 import pandas as pd
 import numpy as np
@@ -135,4 +136,4 @@ if __name__=='__main__':
     piv = make_pivot(None, 'week', ['work_avg', 'shotname', 'frames'])
     piv.index.rename('Week', inplace=True)
     piv.columns = ['Avg/frame','ShotCount','Frames']
-    print piv
+    print(piv)

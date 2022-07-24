@@ -1,3 +1,4 @@
+from __future__ import print_function
 __all__ = ['addCustomShotAttrs', 'clearImagePlaneCache', 'connectAudio', 'connectLockedAttr',
            'hasAttr', 'setClipTransparency', 'setImagePlaneCache', 'setLockedAttr']
 
@@ -211,7 +212,7 @@ def setImagePlaneCache():
 		shotLength = s.endFrame.get() - s.startFrame.get() + 1
 		yeah.append('setAttr "%s" %s;' % (imPlane, shotLength))
 		imPlane.frameCache.set(shotLength)
-	print '\n'.join(yeah)
+	print('\n'.join(yeah))
 
 
 def clearImagePlaneCache():
@@ -222,7 +223,7 @@ def clearImagePlaneCache():
 		imPlane = qcmd.getClip(s)
 		imPlane.frameCache.set(0)
 		yeah.append('setAttr "%s" %s;' % (imPlane, 0))
-	print '\n'.join(yeah)
+	print('\n'.join(yeah))
 
 
 def setClipTransparency(value=None): # setClipTransparency()

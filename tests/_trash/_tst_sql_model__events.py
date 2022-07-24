@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
 
+from __future__ import print_function
 import os, sys, time
 from fnmatch import fnmatch
 import unittest
@@ -212,7 +213,7 @@ class test_Model_Events(unittest.TestCase):
 			EventLog.entity_type=='Shot',
 			EventLog.entity_id==shot.id).all()
 		for e in events:
-			print e.description
+			print(e.description)
 		shot.commit()
 		shot.scene = None
 		shot.commit()

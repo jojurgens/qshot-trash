@@ -1,3 +1,4 @@
+from __future__ import print_function
 class TreeItem(object):
 	# 2016 - FastGrid branch has insertChildren method here
 	def insertItem(self, item, parent=None, position=None):
@@ -38,22 +39,22 @@ class _TreeModelCore:
 		cell = treeItem.getRowCell(index)
 		#cellData = self.getItem(index).itemData[index.column()]
 		if qsconfig.PRINT_SETTING_DATA:
-			print '$edit: model.setData 2'
+			print('$edit: model.setData 2')
 
 		valid, newValue, message = cell.validate(newValue)
 		if qsconfig.PRINT_SETTING_DATA:
-			print '$edit: model.setData 3'
+			print('$edit: model.setData 3')
 		if not valid:
 			QtGui.QMessageBox.warning(self.controller.VIEW, 'Validation Error',
 			                          message, QtGui.QMessageBox.Ok)
 			return
 		if qsconfig.PRINT_SETTING_DATA:
-			print '$edit: model.setData 4'
+			print('$edit: model.setData 4')
 
 		if cell.value_edit == newValue:
 			return False
 		if qsconfig.PRINT_SETTING_DATA:
-			print '$edit: model.setData 5'
+			print('$edit: model.setData 5')
 
 		# qshot specific - extract
 
@@ -61,7 +62,7 @@ class _TreeModelCore:
 		self.__debug('emit DATA_EDITED')
 		self.DATA_EDITED.emit(colConfigX,  rowDataX, newValue, int(time.time()))
 		if qsconfig.PRINT_SETTING_DATA:
-			print '$edit: model.setData 6'
+			print('$edit: model.setData 6')
 
 		# todo: wait for ok signal from EntityPage, *then* do the insert?
 		# task deprecate
@@ -72,7 +73,7 @@ class _TreeModelCore:
 			cell.setCellData()
 			self.dataChanged.emit(index, index)
 		if qsconfig.PRINT_SETTING_DATA:
-			print '$edit: model.setData 7'
+			print('$edit: model.setData 7')
 
 		return True
 

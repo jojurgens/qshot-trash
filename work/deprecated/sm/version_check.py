@@ -1,3 +1,4 @@
+from __future__ import print_function
 import imp, os, sys
 x = os.path.dirname(__file__)
 while os.path.basename(x) != 'qshot':
@@ -28,7 +29,7 @@ def _get_versions_by_step(t):
 	if not shoot:
 		if t['status'] not in ('omt','rdy'):
 			if t['status'] not in ('planned','Planned'):
-				print 'NO SHOOT', t['code'] # breakpoint
+				print('NO SHOOT', t['code']) # breakpoint
 			return [],[],[],[],[]
 		return [],[],[],[],[]
 
@@ -36,7 +37,7 @@ def _get_versions_by_step(t):
 	if 'anim' in t.code:
 		anim = sorted(shoot, key=lambda x: x['length'])
 		if not anim:
-			print 'NO ANIM', t.code, [x.code for x in t.versions]
+			print('NO ANIM', t.code, [x.code for x in t.versions])
 
 	cleanup =  [v for v in t['versions'] if v['step'].lower() == 'cleanup']
 	denoised = [v for v in t['versions'] if v['step'].lower() == 'denoise']
@@ -52,19 +53,19 @@ def do_shotBANG(t):
 	shoot, anim, denoised, cleanup, comped = _get_versions_by_step(t)
 
 	if not t['shots']:
-		print 'TAKE > SHOT ERROR', t['code']
+		print('TAKE > SHOT ERROR', t['code'])
 		return  # breakpoint
 
 	shot_length = t['shots'][0]['cut_duration']
 
 	if len(shoot)>1:
 		# each take should have only one shoot version, but sometimes we get two - one for Smunit and one for Qfile
-		print 'DUPE SHOOT VERSIONS', t['code'] # breakpoint
+		print('DUPE SHOOT VERSIONS', t['code']) # breakpoint
 		ERRORS['dupes'].append(t['code'])
 
 	if len(denoised)>1:
 		# each take should have only one denoise version - dont know if this has ever happened, but we'll see
-		print 'DUPE DENOISE VERSIONS', t['code'] # breakpoint
+		print('DUPE DENOISE VERSIONS', t['code']) # breakpoint
 		ERRORS['dupes'].append(t['code'])
 
 	if shoot and denoised:
@@ -83,10 +84,10 @@ def do_shotBANG(t):
 
 		elif shoot['source_in'] != denoised['source_in']:
 
-			print 'IN', t['code'], shoot['source_in'] != denoised['source_in']
+			print('IN', t['code'], shoot['source_in'] != denoised['source_in'])
 		elif shoot['source_out'] != denoised['source_out']:
 
-			print 'OUT', t['code'], shoot['source_in'] != denoised['source_in']
+			print('OUT', t['code'], shoot['source_in'] != denoised['source_in'])
 
 	if anim and comped:
 		# this is kind'a clunbky, since we may be checking the wrong anima version,
@@ -111,11 +112,11 @@ def do_shotBANG(t):
 
 		elif anim['source_in'] != comp['source_in']:
 
-			print 'COMP IN   : %s - %s/%s' % (t['code'], anim['source_in'], comp['source_in'])
+			print('COMP IN   : %s - %s/%s' % (t['code'], anim['source_in'], comp['source_in']))
 			t
 		elif anim['source_out'] != comp['source_out']:
 
-			print 'COMP OUT  : %s - %s/%s' % (t['code'], anim['source_out'], comp['source_out'])
+			print('COMP OUT  : %s - %s/%s' % (t['code'], anim['source_out'], comp['source_out']))
 			t
 
 ##			if 'anim' in t['layer']:
@@ -142,12 +143,12 @@ def check_version_length():
 		do_shotBANG(t)
 
 	for k in ('dupes', 'denoise', 'comp', 'denoise_ignore', 'comp_ignore'):
-		print '-'*80
-		print k+':'
+		print('-'*80)
+		print(k+':')
 		if ERRORS[k]:
-			print '\t'+'\n\t'.join(ERRORS[k])
+			print('\t'+'\n\t'.join(ERRORS[k]))
 		else:
-			print 'None'
+			print('None')
 			
 def check_version_length2():
 	takes = api.find('Take', projectname='solan2', joinedload=['versions','shots'])
@@ -155,24 +156,24 @@ def check_version_length2():
 		shoot    = [v for v in t['versions'] if v['step'] == 'shoot']
 		denoised = [v for v in t['versions'] if v['step'].lower() == 'denoise']
 		if not t['shots']:
-			print 'TAKE > SHOT ERROR', t['code']
+			print('TAKE > SHOT ERROR', t['code'])
 			continue
 		shot_length = t['shots'][0]['cut_duration']
 		if len(shoot)>1:
-			print 'DUPE', t['code']
+			print('DUPE', t['code'])
 	##	if len(denoised)>1:
 	##		t
 		if shoot and denoised:
 			shoot, denoised = shoot[0], denoised[0]
 			if shoot['length'] != denoised['length']:
-				print 'LENGTH', t['code']
+				print('LENGTH', t['code'])
 			elif shoot['source_in'] != denoised['source_in']:
-				print 'IN', t['code'], shoot['source_in'] != denoised['source_in']
+				print('IN', t['code'], shoot['source_in'] != denoised['source_in'])
 			elif shoot['source_out'] != denoised['source_out']:
-				print 'OUT', t['code'], shoot['source_in'] != denoised['source_in']
+				print('OUT', t['code'], shoot['source_in'] != denoised['source_in'])
 				t
 			if 'anim' in t['layer']:
 				if shoot['length']-20 < shot_length:
-					print 'TAKE TOO SHORT', t['code'], shot_length, shoot['length']
+					print('TAKE TOO SHORT', t['code'], shot_length, shoot['length'])
 				elif shoot['length'] < shot_length:
-					print 'TAKE MUCH TOO SHORT', t['code'], shot_length, shoot['length']
+					print('TAKE MUCH TOO SHORT', t['code'], shot_length, shoot['length'])

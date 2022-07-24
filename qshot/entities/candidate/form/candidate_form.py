@@ -1,3 +1,5 @@
+from __future__ import print_function
+
 from functools import partial
 from qshot.qt import QtCore
 from qshot.gui.form import entity_form

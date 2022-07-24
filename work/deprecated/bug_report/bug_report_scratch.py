@@ -1,5 +1,6 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
+from __future__ import print_function
 
 import os, sys, time
 import socket
@@ -77,12 +78,12 @@ if 1:
 				            ticket = True
 			)
 			note.commit()
-			print 'Created ticket in database in %s seconds' % round(time.time()-tm, 3)
+			print( 'Created ticket in database in %s seconds' % round(time.time()-tm, 3))
 
 			if screengrab_file:
 				tm = time.time()
 				note_attach_image(note, screengrab_file)
-			print 'Attached image in %s seconds' % round(time.time()-tm, 3)
+			print( 'Attached image in %s seconds' % round(time.time()-tm, 3))
 			if SHOW_POPUP:
 				show_info_popup(self, 'Submitted bug report')
 				QtGui.QApplication.processEvents()
@@ -130,7 +131,7 @@ if 1:
 
 	def show_info_popup(self, message, timeout=2000):
 		if timeout<100:
-			print 'timeout is in microseconds, you monkey'
+			print( 'timeout is in microseconds, you donkey')
 		from qshot.qt.gpl.message import PopupMessageWidget
 		if isinstance(message, (list,tuple)):
 			message = '<br>'.join(message)
@@ -148,7 +149,7 @@ if 1:
 
 	def show_info_popup2(self, message, timeout=2000):
 		if timeout<100:
-			print 'timeout is in microseconds, you monkey'
+			print( 'timeout is in microseconds, you donkey')
 		from qshot.qt.gpl.message import PopupMessageWidget
 		if isinstance(message, (list,tuple)):
 			message = '<br>'.join(message)
@@ -189,16 +190,16 @@ class SendMailThread(NoCrashThread):
 
 	def run(self):
 		TM = tm = time.time()
-		print 'Running SendMailThread'
+		print( 'Running SendMailThread')
 		from email.mime.text import MIMEText
 		from qshot.lib.gmail import GMail, Message
-		print 'Imported modules in %s seconds' % round(time.time()-tm, 3)
+		print( 'Imported modules in %s seconds' % round(time.time()-tm, 3))
 		tm = time.time()
 		self.running = True
 
 		if not self.connection:
 			self.connection = _connectToGmail()
-			print 'Connected to Gmail in %s seconds' % round(time.time()-tm, 3)
+			print( 'Connected to Gmail in %s seconds' % round(time.time()-tm, 3))
 
 		tm = time.time()
 		text = MIMEText(self.data, 'plain', _charset='utf-8')
@@ -212,8 +213,8 @@ class SendMailThread(NoCrashThread):
 			              sender = 'Qshot <%s>' % qshot.config.MAIL[0])
 		self.connection.send(message)
 		self.done = True
-		print 'Sent mail in %s seconds' % round(time.time()-tm, 3)
-		print 'Total: %s seconds' % round(time.time()-TM, 3)
+		print( 'Sent mail in %s seconds' % round(time.time()-tm, 3))
+		print( 'Total: %s seconds' % round(time.time()-TM, 3))
 
 		self.mailSent.emit()
 		self.running = False
@@ -226,7 +227,7 @@ class ConnectToGmailThread(NoCrashThread):
 	def run(self):
 		tm = time.time()
 		connection = _connectToGmail()
-		print 'Connected to Gmail in %s seconds' % round(time.time()-tm, 3)
+		print( 'Connected to Gmail in %s seconds' % round(time.time()-tm, 3))
 		self.connected.emit(connection)
 
 def _connectToGmail():
@@ -248,7 +249,7 @@ def note_attach_image(note, path):
 	for i, attach in enumerate(attachment):
 		if Path(attach[0]['thumbnail_origin']).exists():
 			if Path(path).same(attach[0]['thumbnail_origin']):
-				print 'Image already added:',path
+				print( 'Image already added:',path)
 
 	try:
 		thumb = save_note_thumbnail(note, path)
@@ -295,12 +296,12 @@ def save_note_thumbnail(note, path): # bitch2
 		try:
 			thumbfile_new_name.delete()
 		except Exception as err:
-			print err
+			print( err)
 	try:
 		thumbfile.rename(thumbfile_new_name)
 		thumb['thumbnail_path'] = thumbfile_new_name
 	except Exception as err:
-		print err
+		print( err)
 	return thumb
 
 

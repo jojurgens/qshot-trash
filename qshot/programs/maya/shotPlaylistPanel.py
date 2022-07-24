@@ -29,6 +29,7 @@ LICENSORS HAS BEEN ADVISED OF THE POSSIBILITY OR PROBABILITY OF SUCH DAMAGES.
 Creation Date:  November 17, 2009
 
 """
+from __future__ import print_function
 
 def evalMel(code):
 	return p.mel.eval(code)
@@ -979,5 +980,5 @@ def qPlaylistWindow(junior=False):
 
 	p.showWindow()
 	playlistTimeChangedCB()
-	print __file__, win
+	print(__file__, win)
 	return [win, playList_timeChangedSJ]

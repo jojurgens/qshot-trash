@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-
+from __future__ import print_function
 import os, sys, datetime
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
@@ -247,5 +247,4 @@ if __name__=='__main__':
 	ENTITIES = find('Asset', projectname='sabeltann')
 	assetlist_table(ENTITIES)
 	ENTITIES = find.find('Shot', projectname='sabeltann')
-	#ENTITIES = Path(u'c:\\qvisten_pipeline\\qshit-dev\\qshot\\apps\\print_list\\shots.pcl').read(pickle=True)
 	shotlist_table(ENTITIES)

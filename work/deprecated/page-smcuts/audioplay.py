@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os
 from qshot.qt import QtGui, QtCore
 from qshot import QT_VERSION
@@ -54,7 +55,7 @@ class PlayAudioButton(QtGui.QPushButton):
 
 		elif newstate == Phonon.ErrorState:
 			source = self.mediaObject.currentSource().fileName()
-			print 'ERROR: could not play:', source
+			print('ERROR: could not play:', source)
 
 if __name__ == '__main__':
 	import sys

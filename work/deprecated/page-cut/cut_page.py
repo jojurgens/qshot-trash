@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os,sys
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
@@ -224,7 +225,7 @@ def filterData(page, text='', **swallow):
 ##		return page._orig_data
 	filtered1 = []
 	shotname = shot_searchstring(text)
-	print shotname
+	print(shotname)
 	if text:
 		for i, d in enumerate(page._orig_data):
 			if all([x.isdigit() for x in text]) and len(text) > 3:
@@ -360,7 +361,7 @@ class CutListWindow(QtGui.QMainWindow):
 			self.restoreGeometry(self.config_global.main_window['geometry'])
 			self.restoreState(self.config_global.main_window['state'], 1)
 		except:
-			print 'Restoring window geometry failed'
+			print('Restoring window geometry failed')
 		#self._page.sidebar_right_tabwidget.parent().setMaximumWidth(300)
 		super(CutListWindow, self).show()
 		#self._page.sidePane.parent().setMaximumWidth(2300)
@@ -374,7 +375,7 @@ class CutListWindow(QtGui.QMainWindow):
 				widget    = notePanel.parent().parent().parent().parent()
 				splitter  = notePanel.parent().parent().parent().parent().parent()
 		except:
-			print '3.0 fail notePanel'
+			print('3.0 fail notePanel')
 		super(CutListWindow, self).show()
 		self.restoreSettings()
 
@@ -488,11 +489,11 @@ def cutlistWindow(SPLASH=None):
 	if SPLASH:
 		SPLASH.hide()
 
-	print '-'*80
-	print 'Imports    ', TM_IMPORT
-	print 'Built in   ', tm_build
-	print 'Load in    ', round(time.time()-tm_load, 3)
-	print 'Total      ', round(time.time()-TM_TOTAL, 3)
+	print('-'*80)
+	print('Imports    ', TM_IMPORT)
+	print('Built in   ', tm_build)
+	print('Load in    ', round(time.time()-tm_load, 3))
+	print('Total      ', round(time.time()-TM_TOTAL, 3))
 	return gui
 
 

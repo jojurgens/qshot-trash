@@ -1,4 +1,5 @@
-from  __future__ import division
+from __future__ import print_function, division
+
 import qshot
 import qshot.qt.qtawesome as qtaw
 import qshot.qt.qtwidgets2 as qtw

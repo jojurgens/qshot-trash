@@ -1,5 +1,6 @@
+
+
 import os, sys
-root = r'c:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev'
 
 if __name__=='__main__':
 	from  init import add_to_syspath
@@ -9,18 +10,29 @@ import qshot
 from qshot import Path
 from fnmatch import fnmatch
 
-ROOT = r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\packages' # qshot.PACKAGE_ROOT
+ROOT = r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev' # qshot.PACKAGE_ROOT
 
+
+def _has_prfunc(text):
+	return any([fnmatch(line, '*from __future__ import*print_function*')
+				for line in text.split('\n')])
 
 def missing_prfunc_has_brackets_and_spaces(files):
+	"""
+	Find files that do not have future import AND contain prints with and without spaces.
+	These files need to be fixed manually
+	"""
+	result = []
 	for f in files:
 		if f.endswith('.py'):
 			#if any([x in tokens for x in IGNORE]):
 			#	continue
 			text = f.read()
-			if 'from __future__ import print_function' not in text:
+			if not _has_prfunc(text):
 				both = [False, False]
 				for line in f.lines():
+					if line.strip().startswith('#'):
+						continue
 					if not line.strip().startswith('#'):
 						if 'print ' in line:
 							both[0] = True
@@ -28,58 +40,121 @@ def missing_prfunc_has_brackets_and_spaces(files):
 							both[1] = True
 					if both==[True, True]:
 						print(f.bslash)
+						result.append(f.fslash)
 						break
+	return result
 
-IGNORE = ('splashscreens','work','trash', '_deprecated',
-          'trash','docs','external','ui','nuke','qube',
-          'spiceworks','projects','simpleGrid','demos',
-          'docs_api','tank','sm','style', 'ms_project_sync',
-          '_maintenance', 'maya', 'dragon', '_fake_pymel')
-IGNORE = ['sqlalchemy', 'qload', 'maya', 'work', 'trash', 'spyderlib-py26',]
+IGNORE = ['Deadline', 'sqlalchemy', 'trash', 'pymysql', ' - copy', 'trash', 'spyderlib-py26',]
 
-def find_printfix(files):
-	for f in files:
-		if f.endswith('.py'):
-			tokens = f.splitall()
-			if any([x in tokens for x in IGNORE]):
-				continue
-			text = f.read()
-			if 'from __future__ import print_function' not in text:
-				if 'print' in text:
-					print(f.bslash)
+##def find_printfix(files):
+##	for f in files:
+##		if f.endswith('.py'):
+##			tokens = f.splitall()
+##			if any([x in tokens for x in IGNORE]):
+##				continue
+##			text = f.read()
+##			if 'from __future__ import print_function' not in text:
+##				if 'print' in text:
+##					print(f.bslash)
 
-def missing_prfunc_has_brackets(files):
-	for f in files:
-		if f.endswith('.py'):
-			tokens = f.splitall()
-			if any([x in tokens for x in IGNORE]):
-				continue
-			text = f.read()
-			if 'from __future__ import print_function' not in text:
-				for line in f.lines():
-					if not line.strip().startswith('#') and 'print(' in line:# or 'print ' in line):
+def missing_prfunc_has_brackets(files, fix=False):
+	"""
+	Find files where prints are correctly formatted BUT the future import
+	is missing.
+
+	We cannot run any fixers on these, as they will think every
+	print is a tuple and insert extra brackets with a comma everywhere.
+
+	For example:::
+
+	  what = 'world'
+	  print('Hello', what)
+
+	is converted to ::
+
+	  print(('Hello', what))
+
+	which prints like this: ::
+
+	  "Hello", "world"
+
+
+	If ``fix`` is True, we simply add the import future statement here. Note that
+	this is a bit hacky, and will need to be checked carefully before
+	committing.
+	"""
+	result = []
+	for f in [f for f in files if f.ext2 in ('py', 'pyw')]:
+		tokens = f.splitall()
+		if any([x in tokens for x in IGNORE]):
+			continue
+		text = f.read()
+		if not _has_prfunc(text):
+			for line in f.lines():
+				if line.strip().startswith('#'):
+					continue
+				if 'print(' in line:
+					if fix:
+						if not insert_prfunc_import(f):
+							result.append(f.fslash)
+					else:
 						print(f.bslash)
-						break
+						result.append(f.fslash)
+					break
+	return result
+
+def insert_prfunc_import(f):
+	lines = f.lines()
+
+	if 'coding: utf-8' in lines[0] \
+	   and not any([lines[1].startswith(x) for x in ('#', '"""', "'''")]):
+		lines.insert(1, 'from __future__ import print_function\n')
+		lines.insert(2, '')
+		try:
+			f.write_lines(lines)
+		except Exception as err:
+			print(repr(err))
+		return True
+
+	if not any([lines[0].startswith(x) for x in ('#', '"""', "'''")]):
+		lines.insert(0, 'from __future__ import print_function\n')
+		lines.insert(1, '')
+		f.write_lines(lines)
+		return True
+	else:
+		print('---------------------------\n' + f.bslash + '\n' + '\n'.join(lines[:4]))
+
 
 
 def missing_prfunc_has_spaces(files):
+	result = []
 	for f in files:
 		if f.endswith('.py'):
 			tokens = f.splitall()
 			if any([x in tokens for x in IGNORE]):
 				continue
 			text = f.read()
-			if 'from __future__ import print_function' not in text:
+			if not _has_prfunc(text):
 				for line in f.lines():
 					if not line.strip().startswith('#') and ('print ' in line):# or 'print ' in line):
 						print(f.bslash)
+						result.append(f.fslash)
 						break
+	return result
+
 
 
 
 if __name__=='__main__':
 	files = Path(ROOT).walk(pattern=['*.py'], dirs=False)
-	#missing_prfunc_has_brackets_and_spaces(files)
-	#missing_prfunc_has_brackets(files)
-##	missing_prfunc_has_spaces(files)
-	find_printfix(files)
+	dingdang = missing_prfunc_has_brackets_and_spaces(files)
+
+	boingboing = missing_prfunc_has_brackets(files, fix=True)
+
+	# Find remaining files that ought to safe to fix automatically
+	balls = missing_prfunc_has_spaces(files)
+
+	# Run the standard fixer
+	if not dingdang and not boingboing:
+		from convert import convert_py23
+		convert_py23(balls, 'libfuturize.fixes.fix_print_with_import')

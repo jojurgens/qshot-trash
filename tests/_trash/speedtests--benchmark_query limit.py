@@ -1,3 +1,4 @@
+from __future__ import print_function
 from qshot.sql.helpers import execute
 from qshot.sql.model import Task, Shot
 S = Shot
@@ -43,20 +44,20 @@ for i in range(5):
 ####	TM = time.time()
 ####	tats = execute('SELECT * FROM Task WHERE retired=0 AND project_id=408')
 ####	print 'task execute: %s seconds' % (round(time.time()-TM, 3))
-	print '-------------------------------------------------------------'
+	print('-------------------------------------------------------------')
 	TM = time.time()
 	tats = Shot.query(precommit=False).filter(Shot.project_id==408).all()
-	print 'query   columns   execute'
-	print 'Shot query: %s seconds' % (round(time.time()-TM, 3))
+	print('query   columns   execute')
+	print('Shot query: %s seconds' % (round(time.time()-TM, 3)))
 
 	TM = time.time()
 	tats = Shot.query(precommit=False, *SHOT_COLUMNS).filter(Shot.project_id==408).order_by(Shot.id).all()
-	print 'Shot columns: %s seconds' % (round(time.time()-TM, 3))
+	print('Shot columns: %s seconds' % (round(time.time()-TM, 3)))
 
 	TM = time.time()
 	columns = viewkeys(Shot.columns(relationships=False))
 	tats = execute('SELECT %s FROM Shot WHERE retired=0 AND project_id=408' % ','.join(columns))
-	print 'Shot execute1: %s seconds (%i columns)' % (round(time.time()-TM, 3), len(columns))
+	print('Shot execute1: %s seconds (%i columns)' % (round(time.time()-TM, 3), len(columns)))
 
 	TM = time.time()
 	columns = ('audio audio_offset code created_at created_by_str'
@@ -65,7 +66,7 @@ for i in range(5):
 	        ' project_id projectname scenename seqname sequence_id tagstr'
 	        ' time_of_day title updated_at updated_by_str').split(' ')
 	tats = execute('SELECT %s FROM Shot WHERE retired=0 AND project_id=408' % ','.join(columns))
-	print 'Shot execute2: %s seconds (%i columns)' % (round(time.time()-TM, 3), len(columns))
+	print('Shot execute2: %s seconds (%i columns)' % (round(time.time()-TM, 3), len(columns)))
 
 
 	TM = time.time()
@@ -73,8 +74,8 @@ for i in range(5):
     cut_duration, cut_in, cut_out, description, edit_in, edit_out, id,
     project_id, projectname, rotate, seqname, sequence_id, tagstr
 	FROM Shot WHERE retired=0 AND project_id=408''')
-	print 'Shot execute3: %s seconds (%i columns)' % (round(time.time()-TM, 3), len(tats[0]))
-	print '===================================================================='
+	print('Shot execute3: %s seconds (%i columns)' % (round(time.time()-TM, 3), len(tats[0])))
+	print('====================================================================')
 
 ##TM = time.time()
 ##for i in range(1000):

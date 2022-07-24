@@ -36,6 +36,7 @@ For example: ::
 
 """
 from __future__ import absolute_import
+from __future__ import print_function
 
 import os, sys, time, imp
 
@@ -55,7 +56,7 @@ def main(jobs=None, print_=False, timing=True, tables=True):
 	result = []
 	for job in jobs:
 		if print_:
-			print '-'*70
+			print('-'*70)
 		if timing:
 			timing = qube_jobinfo3.calculate_durations(job) # inplace
 
@@ -69,10 +70,10 @@ def main(jobs=None, print_=False, timing=True, tables=True):
 		info.update(tables)
 
 		if print_:
-			print job['id'], job['name']
+			print(job['id'], job['name'])
 			##print info['new_name']
-			print info['text']
-			print info['more_text']
+			print(info['text'])
+			print(info['more_text'])
 		result.append(info)
 	return result
 

@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os, sys
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt.launch import launch
@@ -252,7 +253,7 @@ class FrameLessWindow(MainWindow):
 			self.initialSize = self.width()-event.x(), self.height()-event.y()
 			self.isResizeing = click_is_within_resize_area(event)
 			#event.x(), event.y()
-			print 'MainWindow.press', event.x(), event.y()
+			print('MainWindow.press', event.x(), event.y())
 
 		elif event.type() == QtCore.QEvent.MouseButtonRelease:
 			self._isResizing = False
@@ -344,7 +345,7 @@ class FrameLessWindow(MainWindow):
 		try:
 			self.setMask(QtGui.QBitmap(image))
 		except Exception as err:
-			print 'PySide ERROR: ', str(err)
+			print('PySide ERROR: ', str(err))
 
 	def _frameless_maximize(self):
 		# http://stackoverflow.com/questions/7269008/qt-win-showmaximized-overlapping-taskbar-on-a-frameless-window

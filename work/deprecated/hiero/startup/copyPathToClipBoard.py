@@ -12,6 +12,7 @@ v1.0 - Antony Nasce, June 10th 2014
 
 Install in ~/.hiero/Python/StartupUI
 """
+from __future__ import print_function
 import hiero.core
 import hiero.ui
 from PySide.QtGui import QAction, QApplication
@@ -43,7 +44,7 @@ class CopyPathToClipBoardAction(QAction):
       hiero.selectedClipPaths = selection
       clipboard = QApplication.clipboard()
       clipboard.setText(str(hiero.selectedClipPaths))
-      print "Clip media path selection copied to Clipboard and stored in: hiero.selectedClipPaths:\n", selection
+      print("Clip media path selection copied to Clipboard and stored in: hiero.selectedClipPaths:\n", selection)
 
   def getClipPathsForActiveView(self):
     view = hiero.ui.activeView()

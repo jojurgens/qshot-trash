@@ -1,4 +1,5 @@
-print "HIERO INIT", __file__
+from __future__ import print_function
+print("HIERO INIT", __file__)
 import os, sys, socket
 if socket.gethostname().lower() in ('knut','stasjon70'):
 	sys.path.append(r'C:\qvisten_pipeline\qshot-dev')

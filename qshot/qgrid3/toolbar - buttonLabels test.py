@@ -1,3 +1,4 @@
+from __future__ import print_function
 # Some ugly hacking here to save a lot of hassle passing signals around.
 # QGrid controller is passed to this toolbar and then called directly when
 # various signals are emitted by the buttons menus.
@@ -337,7 +338,7 @@ class ViewMenuButton(QtGui.QPushButton):
 			self.show()
 
 	def onRowShow(self):
-		print 'onRowShow'
+		print('onRowShow')
 		if self._hasButtonRow:
 			self._hasButtonRow = False
 			self._viewButtonRow.firstLayout.addLayout(

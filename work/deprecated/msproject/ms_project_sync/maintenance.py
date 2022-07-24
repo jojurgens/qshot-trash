@@ -1,3 +1,4 @@
+from __future__ import print_function
 import config
 import app as _app
 
@@ -25,7 +26,7 @@ def add_qs_task_id(projectname='', link_type='', ms_tasks=None, qs_tasks=None):
 		code = t.get_code()
 		qs_task = qs_taskdict.get(code)
 		if not qs_task:
-			print 'No match', code
+			print('No match', code)
 		else:
 			t.qs_id = t.id
 	return mst_none
@@ -44,10 +45,10 @@ def validate_qs_id(projectname='', link_type='', ms_tasks=None, qs_tasks=None):
 		code = t.get_code()
 		qs_task = qs_taskdict.get(code)
 		if not qs_task:
-			print 'MS ORPHAN', code
+			print('MS ORPHAN', code)
 			ms_orphans.append((code, t))
 		elif t.qs_id != qs_task.id:
-			print 'MS ID MISMATCH: %s - ms: %s, qs: %s' % (code, t.qs_id, qs_task.id)
+			print('MS ID MISMATCH: %s - ms: %s, qs: %s' % (code, t.qs_id, qs_task.id))
 			ms_id_mismatch.append((code, t.qs_id, t))
 			t.qs_id = qs_task.id
 	return ([x[1] for x in sorted(ms_orphans)],

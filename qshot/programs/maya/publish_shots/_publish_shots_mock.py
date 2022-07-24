@@ -1,3 +1,5 @@
+from __future__ import print_function
+
 DEBUG = {
 	'scene': 'N:/knutsen2/footage/q666.0/anim/q666.0_anim.ma',
 	'project': 'knutsen2',

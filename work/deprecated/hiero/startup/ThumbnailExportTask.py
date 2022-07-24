@@ -1,3 +1,4 @@
+from __future__ import print_function
 # Thumbnail Exporter Task
 # Thumbnail image export task which can be used via the Export dialog via Shot, Clip or Sequence Processor
 # To install copy the ThumbnailExportTask.py and ThumbnailExportTaskUI.py to your <HIERO_PATH>/Python/Startup directory.
@@ -169,7 +170,7 @@ class ThumbnailExportTask(hiero.core.TaskBase):
 
         thumb.save(self._thumbFile)
       except:
-        print 'Unable to save thumbnail for %s' % str(self._item)
+        print('Unable to save thumbnail for %s' % str(self._item))
 
     self._finished = True
     

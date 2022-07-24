@@ -16,14 +16,15 @@ setup.add_qshot_info()
 setup.save_activity()
 
 """
+from __future__ import print_function
 import os
 import qshot
 qshot._QGRID_ENTITY = True
 import qshot.api as api
 from qshot import Path, sdict
-print 'mysql_hostname: %s:%s - user: %s' % (qshot.database_config.hostname,
+print('mysql_hostname: %s:%s - user: %s' % (qshot.database_config.hostname,
 											qshot.database_config._mysql_port,
-                                            qshot.database_config._mysql_user)
+                                            qshot.database_config._mysql_user))
 if qshot.EXECUTABLE=='maya':
 	import pymel.all as p
 	import qshot.programs.maya.commands as qmc
@@ -45,7 +46,7 @@ class SetupScene(object):
 				if shotdata:
 					shotdata['entity'] = s
 		for s in self.shots.values():
-			print s['entity'], s['node']
+			print(s['entity'], s['node'])
 
 	def _get_entities(self, projectname, seqname):
 		qshot._QGRID_ENTITY = True
@@ -74,7 +75,7 @@ class SetupScene(object):
 				p.connectAttr(shotdata['node'].startFrame, audioNode.offset)
 				shotdata['audio'] = audioNode
 			else:
-				print 'Could not find',audio_path
+				print('Could not find',audio_path)
 				shotdata['audio'] = None
 
 		new_shotdata = dict((x['shotName'], x) for x in qmc.getAllShotData())

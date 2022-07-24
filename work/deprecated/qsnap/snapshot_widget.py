@@ -1,3 +1,4 @@
+from __future__ import print_function
 import time, sys
 from qshot import Path
 from qshot35.qt import QtGui, QtCore, Qt, set_windows_app_id
@@ -72,11 +73,11 @@ class ScreenGrabDialog(QtGui.QDialog): # inherited by SaveSnapShotDialog
 			try:
 				Path(f).remove()
 			except Exception as err:
-				print 'Error 349389:',repr(err)
+				print('Error 349389:',repr(err))
 		super(ScreenGrabDialog, self).reject()
 
 	def resizeEvent(self, event):
-		print self.width(), self.height()
+		print(self.width(), self.height())
 
 
 class SaveSnapShotDialog(ScreenGrabDialog):

@@ -40,7 +40,6 @@ class ActivityTab(QtGui.QWidget):
 	def load(self, rows, entity_type):
 		if not self.isVisible():
 			return
-		#print page, widget, view, rows
 		self.clear()
 		if rows:
 			if not isinstance(rows[0], dict):

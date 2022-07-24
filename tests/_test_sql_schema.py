@@ -27,6 +27,7 @@ model.
    https://docs.sqlalchemy.org/en/latest/core/inspection.html
 
 """
+from __future__ import print_function
 __version__ = '1.0.0b2-dev'
 import datetime
 import inspect
@@ -848,8 +849,8 @@ def test_list_relationships():
             rst_relationships = [x for x in get_relations(m.TABLES[name])]
             qst_relationships  = dict((k,v) for k,v in SCHEMA[name].items()
                                       if v['type']=='RelationshipProperty')
-            print name
-            print sorted(rst_relationships),'\n'
+            print(name)
+            print(sorted(rst_relationships),'\n')
             assert sorted(rst_relationships) == sorted(qst_relationships.keys())
 
 def test_is_list():
@@ -861,7 +862,7 @@ def test_is_list():
                     # on a lot of ordinary columns.
                     is_list = is_like_list(m.TABLES[name], colname)
                 except:
-                    print 'restless fail:',name,colname
+                    print('restless fail:',name,colname)
                     is_list = False
                 if is_list:
                     assert SCHEMA[name][colname]['relationship']['uselist'] is True
@@ -881,11 +882,11 @@ if __name__=='__main__':
 
     ##test_list_relationships() - global name 'assoc_proxy_scalar_collections' is not defined
     # for table, attr, related
-    print get_related_model(m.Shot, 'assets')
+    print(get_related_model(m.Shot, 'assets'))
     #schema_related_model('Shot', 'assets')
-    print get_related_model(m.Asset, 'shots')
+    print(get_related_model(m.Asset, 'shots'))
     fk =  foreign_key_columns(m.Shot)
-    print foreign_key_columns(m.Task)
+    print(foreign_key_columns(m.Task))
     _get_related_model_from_attribute(m.Shot.assets)
 
 
@@ -895,4 +896,4 @@ if __name__=='__main__':
                 column_info = SCHEMA[name][colname]
                 if colname.endswith('_id') and column_info['relationship']\
                    and not column_info['relationship'].get('primarykey'):
-                    print 'asdjlaksjdlkajsd', name, colname
+                    print('asdjlaksjdlkajsd', name, colname)

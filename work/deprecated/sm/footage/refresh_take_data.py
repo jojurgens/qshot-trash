@@ -25,6 +25,7 @@
                    ['projectname', 'is', u'solan2'],
                    ['link_type', 'is', 'Shot']]
 """
+from __future__ import print_function
 # ------------------------------------------------------------------------------
 # set sys.path
 import imp, os, sys, time
@@ -61,12 +62,12 @@ def refresh_takes(projectname, in_progress=True, ignore_task_status=False, **kwa
 		return
 
 	for i, s in enumerate(shots):
-		print 'Shot %i of %i: %s' % (i+1, len(shots), s.code)
+		print('Shot %i of %i: %s' % (i+1, len(shots), s.code))
 		takes = sorted([t for t in s.takes], key=lambda x: x.code)
 		for t in takes:
 ##			if t.status in ('Planned','planned',None,''):
 ##				continue
-			print '   Take: ',t
+			print('   Take: ',t)
 
 			def do_it():
 				import qshot.sm.footage.scan_scene as scan
@@ -86,8 +87,8 @@ def refresh_takes(projectname, in_progress=True, ignore_task_status=False, **kwa
 				except Exception as err:
 					from qshot.lib.error_reporting import stacktrace
 					trace = stacktrace(err)
-					print '\n'.join(trace)
-					print repr(err)
+					print('\n'.join(trace))
+					print(repr(err))
 					report_error()
 		if i % 25 == 0 and i!=0:
 			s.commit()
@@ -119,11 +120,11 @@ def refresh_SPECIFIC_takes_2016(take_ids): # 3.0 only
 	                    joinedload=['shots'])
 	for t in takes:
 		if not t.shots:
-			print 'ORPHAN', t
+			print('ORPHAN', t)
 			continue
 		if t.status in ('Planned','planned',None,''):
 			continue
-		print '   Take: ',t
+		print('   Take: ',t)
 
 		def do_it():
 			import qshot.sm.footage.scan_scene as scan
@@ -195,6 +196,6 @@ if __name__=='__main__':
 	refresh_takes(projectname, in_progress, ignore_task_status)
 	TM = int(time.time()-tm)
 	if TM < 120:
-		print 'Finished in %s seconds' % TM
+		print('Finished in %s seconds' % TM)
 	else:
-		print 'Finished in %s minutes' % round(TM / 60, 1)
+		print('Finished in %s minutes' % round(TM / 60, 1))

@@ -1,3 +1,4 @@
+from __future__ import print_function
 import datetime
 from qshot import Path
 from qshot.sql.helpers import execute
@@ -76,7 +77,7 @@ def sync_versions():
 		try:
 			thumbdata = eval(ent['_thumbnail'])
 		except:
-			print ent['id'], ent['_thumbnail']
+			print(ent['id'], ent['_thumbnail'])
 
 		thumb = Thumbnail(code='Version/%s/%s' % (ent['projectname'],ent['code']),
 			              version_id=ent['id'],
@@ -103,7 +104,7 @@ def sync_versions():
 			elif v not in (0,None,''):
 				extra_data[k] = v
 		if extra_data:
-			print extra_data
+			print(extra_data)
 			thumb.data = extra_data
 
 		thumb.add_to_session()
@@ -127,7 +128,7 @@ def sync_gallery():
 		try:
 			thumbdata = eval(ent['_thumbnail'])
 		except:
-			print ent['id'], ent['_thumbnail']
+			print(ent['id'], ent['_thumbnail'])
 
 		thumb = Thumbnail(code='Gallery/%s/%s' % (ent['projectname'],ent['code']),
 			              gallery_id = ent['id'],
@@ -154,7 +155,7 @@ def sync_gallery():
 			elif v not in (0,None,'') and k not in ('filmstrip','thumbnail'):
 				extra_data[k] = v
 		if extra_data:
-			print extra_data
+			print(extra_data)
 			thumb.data = extra_data
 
 		thumb.add_to_session()

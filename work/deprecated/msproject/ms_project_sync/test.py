@@ -1,3 +1,4 @@
+from __future__ import print_function
 
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
@@ -51,7 +52,7 @@ class Test_TaskList(ms_sync.MsToQshot):
 	def get_ms_tasks(self, filtered=True, skip_inactive=None):
 		data = appconfig._read_cache('ms_tasks')
 		if data is False:
-			print 'No cache found. Run the app the normal way to generate one first'
+			print('No cache found. Run the app the normal way to generate one first')
 			raise RuntimeError('No cache found')
 		return data
 

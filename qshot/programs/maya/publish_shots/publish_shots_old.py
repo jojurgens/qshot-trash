@@ -10,6 +10,7 @@ called commandline with the path to an existing shotlist file.
 This system is currently separate from ``qpublish`` and does not use ``Pyblish``.
 This will be changed in Qshot 3.0.
 """
+from __future__ import print_function
 __all__  = ['CachedShots', 'Cutlist_to_Qshot', 'MayaPublish', 'get_db_project',
             'get_logname', 'mayaPublish', 'seq_from_path',
             'validateShotNames', 'validateUniqueNames', 'publishCommand']
@@ -97,8 +98,8 @@ class CachedShots(object):
 			                             for s in cached_shots.SHOTS]))
 				self._log.debug('Cache has %i shots' % len(self.shots))
 			except Exception as err:
-				print err.__class__.__name__, err
-				print 'ERROR: Something wrong with the cache file. Creating a new one'
+				print(err.__class__.__name__, err)
+				print('ERROR: Something wrong with the cache file. Creating a new one')
 				self.path.remove()
 				self.path.replace('.py','.pyc').remove()
 				self.shots = sdict()
@@ -135,7 +136,7 @@ class CachedShots(object):
 			writedata[code] = shot
 
 		self.path.write('from qshot import Path\nSHOTS = %s' % pformat(writedata.values()))
-		print self.path.normpath().str.replace('/','\\')
+		print(self.path.normpath().str.replace('/','\\'))
 
 		refNodes = p.ls(typ="reference")
 		references = []
@@ -219,7 +220,7 @@ class MayaPublish(object):
 				self.showMessage(self.sceneChangeMessage[0])
 
 			if self.reject:
-				print 'Cancelled by user'
+				print('Cancelled by user')
 				return
 
 			if self.cutChanges:
@@ -232,7 +233,7 @@ class MayaPublish(object):
 					 '\n\nIf any of this is wrong, press cancel and fix it before publishing'))
 
 			if self.reject:
-				print 'Cancelled by user'
+				print('Cancelled by user')
 				return
 
 		self._log.debug('MayaPublish.main() - go baby')
@@ -356,9 +357,9 @@ class MayaPublish(object):
 					     s = ['','s'][len(self.deleted)>1],
 					     shots = '\n'.join(self.deleted)))
 
-		print '\nNAME          SOURCE     CHANGED    DELETED'
+		print('\nNAME          SOURCE     CHANGED    DELETED')
 		for s in self.shots.values():
-			print '{shotName:<11} {_dataSource:<10} {_changed:<10} {_deleted:<10}'.format(**s)
+			print('{shotName:<11} {_dataSource:<10} {_changed:<10} {_deleted:<10}'.format(**s))
 
 		# TODO: Look for and warn about shots that used to exist in different scenes
 
@@ -398,10 +399,10 @@ class MayaPublish(object):
 
 
 	def prnt(self, shots):
-		print '\n'.join([ '%s %s - %i, %i (r%s, %s)' \
+		print('\n'.join([ '%s %s - %i, %i (r%s, %s)' \
 	                      % (s['shotName'], ('(%s'%s.get('sceneName','')+'.ma)').ljust(20),
 	                         s['startFrame'],s['endFrame'],
-	                         s.get('svnRevision'), s.get('published')) for s in shots.values()])
+	                         s.get('svnRevision'), s.get('published')) for s in shots.values()]))
 
 
 	def showMessage(self, message):
@@ -423,7 +424,7 @@ class MayaPublish(object):
 		          %(form)s''' % locals())
 
 		def onDismiss(*x):
-			print x
+			print(x)
 
 		self.window = p.layoutDialog(ui=gui)
 
@@ -541,7 +542,7 @@ def _maya_cache_to_cutlist(cachefile):
 			data[qshot_key] = s.get(maya_key, -1)
 		cut = _Cut(data)
 		cutlist.append(cut)
-	print 'Found %i shots in published shotlist' % len(cutlist)
+	print('Found %i shots in published shotlist' % len(cutlist))
 	return cutlist
 
 
@@ -580,7 +581,7 @@ class Cutlist_to_Qshot(object):
 			entity.add_to_session()
 		Project.commit() # commit even if not self.changed, just to be on the safe side
 		if self.changed:
-			print 'Comitted changes to database'
+			print('Comitted changes to database')
 		return True
 
 
@@ -592,11 +593,11 @@ class Cutlist_to_Qshot(object):
 			                     Sequence.project==project)
 			if not sequence:
 				sequence = Sequence(code=seqName, project=project)
-				print 'CREATE SEQUENCE:', sequence
+				print('CREATE SEQUENCE:', sequence)
 				self.new.append(sequence) # dont add to session until we commit whole thing
 			else:
 				sequence = sequence[0]
-				print '    Found sequence:', sequence
+				print('    Found sequence:', sequence)
 		return sequence
 
 
@@ -617,12 +618,12 @@ class Cutlist_to_Qshot(object):
 				continue
 			if sceneName in db_scenes:
 				scenes[sceneName] = db_scenes[sceneName]
-				print '    Found scene:   ', db_scenes[sceneName]
+				print('    Found scene:   ', db_scenes[sceneName])
 			else:
 				scenes[sceneName] = Scene(code=sceneName,
 				                          project=project,
 				                          sequence=sequence)
-				print 'CREATE SCENE:', scenes[sceneName]
+				print('CREATE SCENE:', scenes[sceneName])
 
 				self.new.append(scenes[sceneName]) # dont add to session until we commit whole thing
 		return scenes
@@ -649,17 +650,17 @@ class Cutlist_to_Qshot(object):
 					sequence = sequence
 				)
 				self.new.append(db_shot) # dont add to session until we commit whole thing
-				print 'CREATE SHOT:', db_shot
+				print('CREATE SHOT:', db_shot)
 			else:
 				#print '    Found shots:', db_shot
 				found.append(db_shot.code)
 			shots[cut.code] = (cut, db_shot)
-		print '    Found shots:   ',','.join(found)
+		print('    Found shots:   ',','.join(found))
 		return shots
 
 	def update_shots(self):
 		self._log.debug('')
-		print '\nUpdate shots...'
+		print('\nUpdate shots...')
 		for cut, shot in self.shots.values():
 			# TODO: event fails when setting shot.scene to None, w uncommitted shot/scene
 			# update editorial data, etc
@@ -668,7 +669,7 @@ class Cutlist_to_Qshot(object):
 				if getattr(shot, key) != getattr(cut, key):
 					setattr(shot, key, new_value)
 					msg = 'CHANGE Shot.%s from %s to %s' % (key, old_value, new_value)
-					print msg
+					print(msg)
 					self._log.info(msg)
 					self.changed.append([shot.code, key, getattr(cut, key)])
 
@@ -690,7 +691,7 @@ class Cutlist_to_Qshot(object):
 			if shot.sequence.code != self.sequence.code:
 				# seriously, we dont actually want to change the seq, do we?
 				# should only allow when initially publishing the scene
-				print 'CHANGE %s.sequence from %s %s' % (shot, shot.sequence, self.sequence)
+				print('CHANGE %s.sequence from %s %s' % (shot, shot.sequence, self.sequence))
 				shot.sequence = self.sequence
 				self.changed.append([shot.code, 'sequence', (self.sequence.id, self.sequence.code)])
 
@@ -698,18 +699,18 @@ class Cutlist_to_Qshot(object):
 
 			db_scene = self.scenes.get(cut.sceneName)
 			if not db_scene and shot.scene:
-				print 'UNLINK %s from %s (no scene)' % (db_scene, shot) # breakpoint 2015-12-21
+				print('UNLINK %s from %s (no scene)' % (db_scene, shot)) # breakpoint 2015-12-21
 				shot.scene = None
 				#self.commit()
 				self.changed.append([shot.code, 'sceneName', None])
 			elif shot.scene != db_scene:
-				print 'CHANGE LINK Shot.scene from %s to %s' % (shot.scene, db_scene)
+				print('CHANGE LINK Shot.scene from %s to %s' % (shot.scene, db_scene))
 				shot.scene = db_scene
 				#shot.scenename = db_scene.code
 				#self.commit()
 				self.changed.append([shot.code, 'sceneName', (db_scene.id, db_scene.code)])
 
-		print 'Made %i changes' % len(self.changed)
+		print('Made %i changes' % len(self.changed))
 		self
 """
 ##			path_root = Path(cut.sceneName).parent
@@ -772,7 +773,7 @@ def get_db_project(project):
 	from qshot.sql.model import Project
 	if isinstance(project, basestring):
 		project = Project.find_one(Project.code==project)
-		print '    Found project: ', project
+		print('    Found project: ', project)
 	return project
 
 ##	path = path or p.sceneName()
@@ -896,13 +897,13 @@ def mayaPublish():
 				bat = Path().tempfile(suffix='.bat').write(cmd)
 				MESSAGE = ('Qshot database connection failed, or something.'
 				           '\nWrote command to %s') % bat
-				print MESSAGE
+				print(MESSAGE)
 
 				bat.startfile()
 				import qscripts
 				qscripts.REPORTER.report_eception()
 	else:
-		print 'Publish cancelled by user'
+		print('Publish cancelled by user')
 
 
 
@@ -935,15 +936,15 @@ if __name__=='__main__':
 	else:
 		project, seqname, cachefile = sys.argv[1:]
 
-	print project, seqname, cachefile
+	print(project, seqname, cachefile)
 	try:
-		print 1
+		print(1)
 		cutlist = _maya_cache_to_cutlist(cachefile)
-		print 2
+		print(2)
 		cutlist2qshot = Cutlist_to_Qshot(project, seqname, cutlist, commit=True)
 	except Exception as err:
 		ERROR(err, 'warn', mail=True, title='PublishShots error', message='%s, %s\n%s' % (project, seqname, cachefile))
-		print '\n', '#'*80, '\n\nERROR\n'
+		print('\n', '#'*80, '\n\nERROR\n')
 		raw_input('An error has ocurred.\nqShot has not been updated.\n'
 		          'Please tell Jo immediately.\n'
 		          'You can close this window now.\n\n')

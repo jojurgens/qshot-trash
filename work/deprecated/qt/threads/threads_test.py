@@ -1,3 +1,4 @@
+from __future__ import print_function
 # A bit buggy and completely InstaQuits in PySide2
 import os, time, sys
 import datetime as dt
@@ -189,7 +190,7 @@ class QueueThreadDemo(_ThreadBase):
 ##			else:
 			parent, id, func, args, kwargs, status = self.queue[0]
 			while self.queue[0][-1] == 'pause':
-				print 'paused',	parent, id, func, args, kwargs, status
+				print('paused',	parent, id, func, args, kwargs, status)
 				time.sleep(1)
 
 			q = self.queue[0]#self.current_query = self.queue[0]

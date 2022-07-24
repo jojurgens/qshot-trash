@@ -922,8 +922,8 @@ def fix_retired_tasks(entities):
 				                                  'sequence':  t.sequence_id,
 				                                  'shot':      t.shot_id,
 				                                  'notes':     [x.id for x in t.notes]}})
-				print( t)
-				print( metadata)
+				print(t)
+				print(metadata)
 				print()
 				t.project = None
 				t.shot = None

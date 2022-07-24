@@ -65,6 +65,7 @@ convert <dng file> -define quantum:format=floating-point -define quantum:polarit
 Hope that helps!,
 Jon
 """
+from __future__ import print_function
 import subprocess
 from qshot.lib.qpath import Path
 
@@ -76,7 +77,7 @@ def batch_cr2_to_dng(sourcedir, overwrite=False):
             process = subprocess.Popen(
                 (r'"C:\Program Files (x86)\Adobe\Adobe DNG Converter.exe" -c "%s"' % cr2),
                 stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-            print cr2.stem, process.communicate()
+            print(cr2.stem, process.communicate())
 
 def batch_dng_to_exr(sourcedir, destdir='', imageInfo=None, transformOptions='', overwrite=False):
     files = Path(sourcedir).files('*.dng')
@@ -87,11 +88,11 @@ def batch_dng_to_exr(sourcedir, destdir='', imageInfo=None, transformOptions='',
         destdir = destdir or 'N:/hakkebakke_pilot/footage/q001.0/%s/output_anim/v001' % shotname
         dest = Path(destdir, f.stem+'.exr')
         if not dest.exists() or overwrite:
-            print 'Convert %i of %i' % (i+1, len(files))
+            print('Convert %i of %i' % (i+1, len(files)))
             dng_to_exr(f, dest)
             #dng_to_exr(f, dest.replace('.exr','.jpeg'))
         else:
-            print 'Skip %i of %i' % (i+1, len(files))
+            print('Skip %i of %i' % (i+1, len(files)))
 
 def dng_to_exr(source, dest, imageInfo=None, transformOptions=''):
     # convert and crop image to float 16bit-per-channel EXR

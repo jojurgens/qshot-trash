@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-
+from __future__ import print_function
 import os, sys
 if __name__=='__main__':
 	_here = os.path.dirname(__file__)

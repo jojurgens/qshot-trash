@@ -1,3 +1,4 @@
+from __future__ import print_function
 try:
 	import pymel.all as p
 except:
@@ -31,7 +32,7 @@ class toggleWindows(object): # toggleWindows()
 		for win in windows: # windows[0].windowTitle()
 			if win.name() not in ('MAYAWINDOW', 'MayaWindow', 'MAYAWINDOW|nexFloatWindow'):
 				qtWin = win.asQtObject()
-				print 'hide',qtWin, qtWin.objectName()
+				print('hide',qtWin, qtWin.objectName())
 				self._windows.append([qtWin, qtWin.pos()])
 				if self.setOpacity:
 					qtWin.setWindowOpacity(0)
@@ -40,7 +41,7 @@ class toggleWindows(object): # toggleWindows()
 
 	def restore(self):
 		for qtWin, pos in self._windows:
-			print 'show',qtWin, qtWin.objectName()
+			print('show',qtWin, qtWin.objectName())
 			if self.setOpacity:
 				qtWin.setWindowOpacity(100)
 			else:

@@ -1,4 +1,5 @@
 # -*- coding: utf-8-*-
+from __future__ import print_function
 import os,sys
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
@@ -95,7 +96,7 @@ def find_entities_without_tasks(entity_type, projectname):
 		shot_task_steps = e.tasks.to_dict('step').keys()
 		for step in steps:
 			if step not in shot_task_steps:
-				print 'MISSING', e, step
+				print('MISSING', e, step)
 
 ##if __name__=='__main__':
 ##	find_entities_without_tasks('Asset','sabeltann')
@@ -108,7 +109,7 @@ def version_cleanup_seqid():
 	versions = m.Version.find(m.Version.sequence_id==None)
 	for v in versions:
 		if v.shot is not None:
-			print v, v.shot.sequence
+			print(v, v.shot.sequence)
 			v.sequence_id = v.shot.sequence_id
 	m.Version.commit()
 	qshot.sql.events.NO_EVENTS = False
@@ -176,9 +177,9 @@ def version_cleanup_master(projectnames=None):
 			try:
 				doBANG(s)
 			except Exception as err:
-				print err
-				print s
-				print
+				print(err)
+				print(s)
+				print()
 
 			if y == 100:
 				m.Version.commit()
@@ -197,7 +198,7 @@ def note_cleanup():
 	shots = dict((s.id,s) for s in shots)
 
 	for i, note in enumerate(notes):
-		print '%i/%i' % (i, len(notes))
+		print('%i/%i' % (i, len(notes)))
 		try:
 			note.step = note.tasks[0].step
 			if note.tasks[0].shot_id:
@@ -209,7 +210,7 @@ def note_cleanup():
 				note.project_id = note.tasks[0].project_id
 			note.projectname
 		except Exception as err:
-			print err
+			print(err)
 
 	notes.commit()
 	qshot.sql.events.NO_EVENTS = False
@@ -219,7 +220,7 @@ def notes_cleanup2():
 	import time
 	tm = time.time()
 	notes = m.Note.find(joinedload=['tasks','shots','assets'])
-	print 'GIGA QUERY', time.time()-tm
+	print('GIGA QUERY', time.time()-tm)
 
 	no_entity,no_tasks,no_project = [], [], []
 ##	no_tasks = m.Note.find(m.Note.id.in_([2934L, 2935L, 2936L, 2937L, 2938L, 2939L,
@@ -250,11 +251,11 @@ def notes_cleanup2():
 		elif len(n.assets)>0:
 			link_type = 'Asset'
 
-		print link_type, n.step, 'shots:', n.shots, 'assets:', n.assets
-		print
+		print(link_type, n.step, 'shots:', n.shots, 'assets:', n.assets)
+		print()
 		if n.step:
-			print link_type, n.step, 'shots:', n.shots, 'assets:', n.assets
-			print link_type, n.step, 'shots:', n.shots, 'assets:', n.assets
+			print(link_type, n.step, 'shots:', n.shots, 'assets:', n.assets)
+			print(link_type, n.step, 'shots:', n.shots, 'assets:', n.assets)
 			if n.shots or n.assets:
 				notescratch.link_to_task(link_type, n)
 

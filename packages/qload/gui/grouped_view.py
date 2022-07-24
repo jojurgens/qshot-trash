@@ -40,7 +40,7 @@
 # 5! Slot   _on_group_expanded_toggled(bool)
 # , at line 219, in "C:\qvisten_pipeline\qshot\qshot-3.5-alpha\packages\qload\gui\grouped_view.py"
 """
-
+from __future__ import print_function
 import sys
 from qshot import qgrid
 from qshot.qt import QtGui, QtCore, Qt, PainterSaveRestore

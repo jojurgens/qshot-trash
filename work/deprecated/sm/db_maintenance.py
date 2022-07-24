@@ -1,5 +1,6 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
+from __future__ import print_function
 import os, sys, time
 import datetime
 import pprint
@@ -20,7 +21,7 @@ import qshot.sql.events
 
 
 def __solan_puppet_count():
-	print 'solan_puppet_count'
+	print('solan_puppet_count')
 	all_shots = db.execute('SELECT id FROM Shot where project_id=409 and retired=0')
 	all_shots = [x['id'] for x in all_shots]
 	puppet_count = db.execute(
@@ -47,11 +48,11 @@ def __solan_puppet_count():
 			no_pupp_for_you.append('UPDATE Shot SET sm_puppet_count=0 '
 			                       'WHERE id=%i' % shot_id)
 
-	print db.execute(';\n'.join(shots_w_puppets.values()))
-	print db.execute(';\n'.join(no_pupp_for_you))
+	print(db.execute(';\n'.join(shots_w_puppets.values())))
+	print(db.execute(';\n'.join(no_pupp_for_you)))
 
 def solan_puppet_count2():
-	print 'solan_puppet_count'
+	print('solan_puppet_count')
 	all_shots = api.execute('SELECT id,sm_puppet_count'
 	                        ' FROM Shot WHERE project_id=1000 AND retired=0'
 	                        ' AND sm_puppet_count!=0 AND sm_puppet_count IS NOT NULL')
@@ -80,7 +81,7 @@ def solan_puppet_count2():
 	no_pupp_for_you = []
 	for shot in all_shots:
 		if shot['id'] not in all_shots_w_puppets:
-			print 'no puppet', shot['id'], shot['sm_puppet_count']
+			print('no puppet', shot['id'], shot['sm_puppet_count'])
 			no_pupp_for_you.append('UPDATE Shot SET sm_puppet_count=0 '
 			                       'WHERE id=%i' % shot['id'])
 
@@ -90,7 +91,7 @@ def solan_puppet_count2():
 	for c in no_pupp_for_you:
 		api.execute(c)#, connection=connection, commit=False)
 	#connection.commit()
-	print 'done puppy'
+	print('done puppy')
 
 ##if __name__=='__main__':
 ##	solan_puppet_count()
@@ -134,13 +135,13 @@ def set_sm_shoot_weeek(print_=False, in_progress_only=True): # test/refactor api
 	                 qq_linked=LINKED,
 	                 goddamn_linked_task_hack=True)
 
-	print 'BUILD QUERY',round(time.time()-tm, 3)
+	print('BUILD QUERY',round(time.time()-tm, 3))
 	#if shots._raw is not None:
 	#	raise Exception('Already executed')
 	tm = time.time()
 	shots.execute()
 	shots.print_query()
-	print '\nSHOT EXECUTE - Found %i shots in %s sec' % (len(shots), round(time.time()-tm, 3))
+	print('\nSHOT EXECUTE - Found %i shots in %s sec' % (len(shots), round(time.time()-tm, 3)))
 	if not shots:
 		return
 
@@ -192,10 +193,10 @@ def set_sm_animator_dop(projectname, print_=False): # test/refactor api on this!
 	#shot_records = shots
 	tm = time.time()
 	shots.fetch_takes()
-	print 'FETCH TAKES', round(time.time()-tm, 3)
+	print('FETCH TAKES', round(time.time()-tm, 3))
 	tm = time.time()
 	shots.fetch_tasks()
-	print 'FETCH TASKS', round(time.time()-tm, 3)
+	print('FETCH TASKS', round(time.time()-tm, 3))
 
 	UPDATES_SHOT,UPDATES_TASK = [],[]
 	for shot in shots:
@@ -232,7 +233,7 @@ def set_sm_animator_dop(projectname, print_=False): # test/refactor api on this!
 				usernames = '%s, %s' % (animtakes[0]['animator'],
 				                        animtakes[0]['lighting_camera'])
 				if usernames != shoot_task[0].usernames:
-					print shoot_task[0].shotname
+					print(shoot_task[0].shotname)
 					UPDATES_TASK.append({
 					    'entity_type': 'Task',
 					    'id': shoot_task[0].id,
@@ -240,14 +241,14 @@ def set_sm_animator_dop(projectname, print_=False): # test/refactor api on this!
 					    'usernames': usernames})
 
 	if not UPDATES_SHOT and not UPDATES_TASK:
-		print 'No changes'
+		print('No changes')
 		return
 
 	result_shots = db.batch_update('Shot', UPDATES_SHOT, commit_for_real=True)
 	result_tasks = db.batch_update('Task', UPDATES_TASK, commit_for_real=True)
 
-	print 'SHOTS:'+pprint.pformat(result_shots)
-	print 'TASKS:'+pprint.pformat(result_tasks)
+	print('SHOTS:'+pprint.pformat(result_shots))
+	print('TASKS:'+pprint.pformat(result_tasks))
 
 
 ##def take_seqname(projectname):

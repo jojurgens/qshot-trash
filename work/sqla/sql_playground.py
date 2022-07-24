@@ -1,3 +1,4 @@
+from __future__ import print_function
 import time
 import qshot
 qshot.QGRID_ENTITY = False
@@ -36,29 +37,29 @@ for k in ('data','_thumbnail2','file_created', 'asset_id', 'shot_id', 'sequence_
 
 for col in relation_columns:
 	pjoin = col['relationship']['primaryjoin']
-	print pjoin
+	print(pjoin)
 	#this_table, this_col = pjoin[0]
 	#other_table, other_col = pjoin[1]
 	other_table_name = pjoin[1][0]
 	if other_table_name not in ('Project','User','Candidate','Take'):
 		other_table = TABLES[other_table_name]
-		print 'other_table:',other_table
+		print('other_table:',other_table)
 		query = query.add_columns(getattr(other_table, 'id').label('%s.id' % other_table_name),
 			                      getattr(other_table, 'code').label('%s.code' % other_table_name))
 		this_side = getattr(Assetfile, col['name'])
-		print 'this_side:',this_side
+		print('this_side:',this_side)
 		query = query.outerjoin(this_side)
 print_query(query)
 
 tm = time.time()
 result_sqa = query.all()
-print 'SqlA: {0} items in {1:.2f} sec'.format(len(result_sqa), time.time()-tm)
+print('SqlA: {0} items in {1:.2f} sec'.format(len(result_sqa), time.time()-tm))
 
 tm = time.time()
 #gallery_find._queryset.query = query
 #result_api = gallery_find.execute()
 result_api = execute(format_query(query))
-print 'API:  {0} items in {1:.2f} sec'.format(len(result_api), time.time()-tm)
+print('API:  {0} items in {1:.2f} sec'.format(len(result_api), time.time()-tm))
 
 tm
 ##

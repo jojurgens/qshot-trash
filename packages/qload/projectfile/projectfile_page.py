@@ -1,3 +1,4 @@
+from __future__ import print_function
 from qshot.qt import QtGui,QtCore,Qt
 from qshot import constants as c
 import qshot.gui.pages.entity_page
@@ -53,7 +54,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 	def signal_from_subtab_2019(self, what, args):
 		self._log.debug(what)
-		print what, args
+		print(what, args)
 		self._command_delegator(what, args)
 
 	def _command_delegator(self, operation, args):

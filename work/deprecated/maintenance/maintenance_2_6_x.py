@@ -1,3 +1,4 @@
+from __future__ import print_function
 from maintenance import *
 
 
@@ -112,7 +113,7 @@ def check_assetpaths(projectname, asset_ids=None, commit=True, events=True):
 			meta['ref_exists'] = Path(ass.path_root, ass.path_ref).exists()
 
 		ass._path_meta = str(meta)
-		print ass, ass._path_meta
+		print(ass, ass._path_meta)
 
 
 ##	for ass in assets:

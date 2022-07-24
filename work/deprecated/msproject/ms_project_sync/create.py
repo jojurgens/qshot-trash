@@ -1,3 +1,4 @@
+from __future__ import print_function
 import qshot.api as api
 import qshot.programs.msproject as msproject
 from config import ms_colname
@@ -107,7 +108,7 @@ if __name__=='__main__':
 
 	ms_tasks = {}
 	for i, t in enumerate(tasks):
-		print 'Create task %i of %i: %s' % (i+1, len(tasks), t.code)
+		print('Create task %i of %i: %s' % (i+1, len(tasks), t.code))
 		mstask = create_task(t, t.asset, active_project)
 		ms_tasks.setdefault(t.asset.code, {})
 		ms_tasks[t.asset.code][t.step] = mstask

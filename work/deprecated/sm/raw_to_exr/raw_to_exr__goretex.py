@@ -1,3 +1,4 @@
+from __future__ import print_function
 import time
 import subprocess
 from qshot import Path
@@ -20,7 +21,7 @@ def batch_cr2_to_dng(sourcedir, overwrite=False):
 			process = subprocess.Popen(
 				(r'"C:\Program files (x86)\Adobe\Adobe DNG Converter.exe" -c "%s"' % cr2),
 				stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-			print '    cr2>dng: %i of %i' % (i+1, len(files_raw)), cr2.stem,
+			print('    cr2>dng: %i of %i' % (i+1, len(files_raw)), cr2.stem, end=' ')
 
 			# wait for conversion to finish before moving
 			process.communicate()
@@ -28,7 +29,7 @@ def batch_cr2_to_dng(sourcedir, overwrite=False):
 			# move to destination folder
 			output_dng.rename(dest_dng, remove_existing=True)
 			files_dng.append(dest_dng)
-			print round(time.time()-tm, 3)
+			print(round(time.time()-tm, 3))
 	return files_dng
 
 
@@ -39,10 +40,10 @@ def batch_dng_to_exr(sourcedir, destdir='', imageInfo=None, transformOptions='',
 		dest = source.replace('takes_dng', 'takes_exr').replace('.dng', '.exr')
 		skip = False
 		if not dest.exists() and not overwrite:
-			print '    dng>exr:  %i of %i' % (i+1, len(files)),
+			print('    dng>exr:  %i of %i' % (i+1, len(files)), end=' ')
 			dng_to_exr(source, dest)
 		else:
-			print 'Skip %i of %i' % (i+1, len(files))
+			print('Skip %i of %i' % (i+1, len(files)))
 
 		# downres camera jpg (gotta figure out how to just convert exr wihout getting too dark)
 		jpg_dest = dest.replace('.exr','.jpeg')
@@ -52,7 +53,7 @@ def batch_dng_to_exr(sourcedir, destdir='', imageInfo=None, transformOptions='',
 			cmd = '{imagemagick}  {jpg_source} -resize 2103 {jpg_dest}'.format(**locals())
 			pr = subprocess.Popen(cmd, shell=False, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
 			pr.communicate()
-		print ' -',round(time.time()-tm, 3),'seconds'
+		print(' -',round(time.time()-tm, 3),'seconds')
 
 
 def dng_to_exr(source, dest, imageInfo=None, transformOptions=''):
@@ -86,7 +87,7 @@ def dng_to_exr(source, dest, imageInfo=None, transformOptions=''):
 
 
 def do_folder(d):
-	print '\n\n',('-'*150)
+	print('\n\n',('-'*150))
 	#print 'CONVERT %i OF %i' % (i+1, len(cr2_dirs))
 	files_dng = batch_cr2_to_dng(d, overwrite=False)
 	if files_dng:

@@ -15,7 +15,7 @@ DATA = {}
 
 
 def onMayaDroppedPythonFile(objectUnderMouse):
-    print("onMayaDroppedPythonFile('%s')" % objectUnderMouse)
+    pr int("onMayaDroppedPythonFile('%s')" % objectUnderMouse)
     qload_commands.handleDrop(DATA, objectUnderMouse)
 """
 

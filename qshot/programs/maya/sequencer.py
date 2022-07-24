@@ -1,3 +1,4 @@
+from __future__ import print_function
 import qshot.programs.maya.commands          as commands
 import qshot.programs.maya.create_shot       as create_shot
 import qshot.programs.maya.playback          as playback
@@ -61,7 +62,7 @@ def _check_globals():
 			modname = str(module).split("'")[1]
 			if xxx in _globals:
 				_globals[xxx].append(module)
-				print xxx, _globals[xxx]
+				print(xxx, _globals[xxx])
 			else:
 				_globals[xxx] = [module]
 
@@ -87,11 +88,11 @@ def _check_globals():
 
 		for x in module.__all__:
 			if x not in entries:
-				print "WARNING: Unknown name defined in %s.__all__: '%s'" % (modname, x)
+				print("WARNING: Unknown name defined in %s.__all__: '%s'" % (modname, x))
 
 		for x in entries:
 			if x not in module.__all__:
-				print "WARNING: Name not listed in in %s.__all__: '%s'" % (modname, x)
+				print("WARNING: Name not listed in in %s.__all__: '%s'" % (modname, x))
 
 	_globals
 

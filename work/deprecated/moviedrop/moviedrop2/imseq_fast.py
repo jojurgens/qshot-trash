@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os, time
 from UserList import UserList
 from qshot.lib.qpath import Path
@@ -189,16 +190,16 @@ class GetImSeqs(UserList):
 					if self.use_proxy:
 						proxy = self._find_proxy(rootfolder, imseq)
 					if proxy:
-						print 'a1:',rootfolder
+						print('a1:',rootfolder)
 						yield proxy
 					else:
-						print 'a2:',rootfolder
+						print('a2:',rootfolder)
 						yield imseq
 
 					if self.find_proxy:
 						proxy = self._find_proxy(rootfolder, imseq)
 						if proxy:
-							print 'a3:',rootfolder
+							print('a3:',rootfolder)
 							yield proxy
 
 			# and again (filthy code)
@@ -244,16 +245,16 @@ class GetImSeqs(UserList):
 			if self.use_proxy:
 				proxy = self._find_proxy(rootfolder, imseq)
 			if proxy:
-				print '1:',rootfolder
+				print('1:',rootfolder)
 				yield proxy
 			else:
-				print '2:',rootfolder
+				print('2:',rootfolder)
 				yield imseq
 
 			if self.find_proxy:
 				proxy = self._find_proxy(rootfolder, imseq)
 				if proxy:
-					print '3:',rootfolder
+					print('3:',rootfolder)
 					yield proxy
 
 
@@ -313,7 +314,7 @@ if __name__=='__main__':
 	result = []
 	for imq in walker.scan():
 		result.append([imq.files[0], imq.cut_in, imq.cut_out, imq.thumbnail, imq.files])
-	print round(time.time()-tm, 3), len(result)
+	print(round(time.time()-tm, 3), len(result))
 	Path('c:/qvisten_pipeline/scan_old.pcl').write(result, pickle=True)
 
 
@@ -323,7 +324,7 @@ if __name__=='__main__':
 	result2 = []
 	for imq in walker.scan(fast=True):
 		result2.append([imq.files[0], imq.cut_in, imq.cut_out, imq.thumbnail, imq.files])
-	print round(time.time()-tm, 3), len(result2)
+	print(round(time.time()-tm, 3), len(result2))
 	result2
 	Path('c:/qvisten_pipeline/scan_new.pcl').write(result2, pickle=True)
 

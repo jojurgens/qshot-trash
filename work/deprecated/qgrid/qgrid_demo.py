@@ -1,3 +1,4 @@
+from __future__ import print_function
 import datetime as dt
 import time
 from qshot.qt import QtGui, Qt, QtCore
@@ -118,7 +119,7 @@ def _demo(standalone=False):
 
 	tm = time.time()
 	grid.load(DATA)
-	print 'Loaded %i rows in %i sec' % (len(DATA), round(time.time()-tm, 3))
+	print('Loaded %i rows in %i sec' % (len(DATA), round(time.time()-tm, 3)))
 
 	if not standalone:
 		qapp.exec_()

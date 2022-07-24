@@ -1,3 +1,4 @@
+from __future__ import print_function
 import traceback
 import qshot
 from PySide2.QtWidgets import *
@@ -11,7 +12,7 @@ class QWidget(QWidget):
 		if parent is None:
 			tb = traceback.extract_stack()[-2]
 			if not tb[0].endswith('_ui.py'):
-				print 'Orphan QWidget - called by {2} - {0}, line {1}'.format(*tb)
+				print('Orphan QWidget - called by {2} - {0}, line {1}'.format(*tb))
 				self
 		if 'QshotWindow' in str(parent):
 			tb = traceback.extract_stack()[-2]

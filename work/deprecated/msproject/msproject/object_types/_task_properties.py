@@ -1,3 +1,4 @@
+from __future__ import print_function
 class MsPropertyMixin(object):
 
 	def AppendNotes(self):
@@ -3756,13 +3757,13 @@ COLUMNS = ['ACWP',
 
 if __name__=='__main__':
 		for col in COLUMNS:
-			print """
+			print("""
 	@property
 	def {0}(self):
 		return self['{0}']
 	@{0}.setter
 	def {0}(self, value):
-		self['{0}'] = value""".format(col)
+		self['{0}'] = value""".format(col))
 
 ##		__setattr__(self.obj, '{0}', value)
 ##		attr = '_'+{0}.lower()

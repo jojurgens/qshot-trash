@@ -1,3 +1,4 @@
+from __future__ import print_function
 from hiero.core import *
 from hiero.ui import *
 from PySide.QtGui import *
@@ -132,7 +133,7 @@ class FrameToolAction:
   def trimExtendSelection(self, frames, headTail = 'Head+Tail'):
     p = self.selectedTrackItems[0].project()
     p.beginUndo('Trim Selection')
-    print 'frames value is: ', str(frames)
+    print('frames value is: ', str(frames))
     if headTail == 'Head+Tail':
       for t in self.selectedTrackItems:
         t.trimIn(frames)

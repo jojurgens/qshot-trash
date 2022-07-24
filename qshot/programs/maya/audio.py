@@ -1,3 +1,4 @@
+from __future__ import print_function
 import pymel.all as p
 import qshot.programs.maya.commands as qmc
 import qshot.programs.maya.sequencer_setup as sequencer_setup
@@ -44,7 +45,7 @@ def importAudio(projectname, seqname):
 			sequencer_setup.connectAudio(shotNode, audioNode, 'Shot', setOffset=True)
 			shotAudioNodes.append(audioNode)
 		else:
-			print 'Missing',audioPath
+			print('Missing',audioPath)
 
 	p.fileInfo['audio_per_shot'] = True
 	finfo = p.fileInfo['qshot_version'] = qshot.__version__.strip()

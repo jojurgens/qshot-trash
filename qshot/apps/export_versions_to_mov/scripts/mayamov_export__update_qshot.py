@@ -1,4 +1,6 @@
 # s:\pipeline\qscripts\qshot\qshot-3.7.0\qshot\apps\export_versions_to_mov\scripts\mayamov_export__update_qshot.py
+from __future__ import print_function
+
 import os, sys, imp
 # -----------------------------------------------------------------------------
 if __name__=='__main__':

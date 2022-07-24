@@ -1,3 +1,4 @@
+from __future__ import print_function
 __all__ = ['FilmStripDelegate']
 
 import time
@@ -100,7 +101,7 @@ class _PixmapThread(QtCore.QThread):
 				except AttributeError as err:
 					break # probably shutting down
 				except Exception as err:
-					print 'WHAT THE SHITFUCK', repr(err)
+					print('WHAT THE SHITFUCK', repr(err))
 
 
 

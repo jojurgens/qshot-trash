@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os
 import qshot
 from qshot.qt import QtCore, QtGui
@@ -171,7 +172,7 @@ class qPlayerMenu(object): # junior = 1
 	def deleteImagePlanes(self, *x):
 		planes = p.ls(type='imagePlane')
 		p.delete(planes)
-		print 'Deleted %i imagePlanes' % len(planes)
+		print('Deleted %i imagePlanes' % len(planes))
 
 	def setupCameras(self, *x):
 		import qshot.programs.maya.scene.sceneState as sceneState
@@ -277,7 +278,7 @@ class MayaMenu(QtGui.QMenu, qPlayerMenu):
 		parent = parent or self
 		#checkable = checkable or kwargs.pop('cb','')
 		#checked =
-		print 'menuItem', label
+		print('menuItem', label)
 		if d:
 			parent.addSeparator()
 			return

@@ -1,3 +1,4 @@
+from __future__ import print_function
 __version__ = '2.0-beta1'
 
 import os, time, sys, time
@@ -466,7 +467,7 @@ class CreateTakeGui(QtGui.QMainWindow):
 			% str(err)
 		from qshot.lib.error_reporting import stacktrace
 		trace = stacktrace(err)
-		print '\n'.join(trace)
+		print('\n'.join(trace))
 
 		import qshot.qt.window as qtwin
 		self.errorMessage = qtwin.MessageDialog(self,
@@ -750,7 +751,7 @@ class Form(QtCore.QObject, shotform._FormBase):
 			sm.setMinimumSize(QtCore.QSize(200,25))
 			sm._view.setMinimumWidth(250)
 			sm._view.setMaximumHeight(250)
-			print 'Built shotCompleter', sm
+			print('Built shotCompleter', sm)
 		self.shotCompleter.show()
 		self.shotCompleter.raise_()
 		self.shotCompleter.setFocus()

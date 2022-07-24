@@ -9,6 +9,7 @@ Nuke is more practical, now that Nuke supports raw.
 convert <dng-file> -define quantum:format=floating-point -define quantum:polarity=min-is-black -depth 16 -background black -gravity center -filter Lanczos2 -define filter:lobes=3 -define filter:blur=0.75 -filter Gaussian -distort resize 2103 >output.exr>
 convert <dng-file> -define quantum:format=floating-point -define quantum:polarity=min-is-black -depth 16 -background black -gravity center -filter Lanczos2 -define filter:lobes=2 -define filter:blur=0.75 -filter Gaussian -distort resize 2103 >output.exr>
 """
+from __future__ import print_function
 import os, sys, time, subprocess, uuid
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
@@ -79,7 +80,7 @@ def submit_movie(take_name, exr_path, movie_path, dependency=None):
 		         r'-outsrgb -outfps 24  -codec "avc1"  -quality 1.0  -outgamma 0.8  '
 	             '-rthreads 6 -overlay frameburn .4 1 15 -resize 1280 720 -v '
 		         r'-o "{movie_path}"').format(**locals())
-	print RVIO_MOV
+	print(RVIO_MOV)
 
 	args = {
 		'name': str('solan2: convert '+take_name+' rvio mov'),
@@ -183,18 +184,18 @@ def main(take_id):
 	                 raw_frame.stem.replace('QB_FRAME_NUMBER','#.jpeg'))
 	movie_path = raw_frame.parent.parent.parent + '/' + raw_frame.parent.name+'.mov'
 
-	print take
-	print raw_frame
-	print exr_frame
-	print jpeg_frame
-	print movie_path
+	print(take)
+	print(raw_frame)
+	print(exr_frame)
+	print(jpeg_frame)
+	print(movie_path)
 
 	exr_job = submit_exr_job(take, raw_frame)
 	mov_job = submit_movie(take['code'], exr_frame, movie_path, exr_job['id'])
 	jpg_job = submmit_jpeg(take['code'], exr_frame, jpeg_frame, exr_job['id'])
 	qsh_job = submit_qshot(take['projectname'], take['code'], mov_job['id'],jpg_job['id'])
 
-	print 'Submitted jobs', exr_job['id'], mov_job['id'], jpg_job['id'], qsh_job['id']
+	print('Submitted jobs', exr_job['id'], mov_job['id'], jpg_job['id'], qsh_job['id'])
 
 if __name__=='__main__':
 	from qshot.sql.model import Take
@@ -211,16 +212,16 @@ if __name__=='__main__':
 	                 raw_frame.stem.replace('QB_FRAME_NUMBER','#.jpeg'))
 	movie_path = raw_frame.parent.parent.parent + '/' + raw_frame.parent.name+'.mov'
 
-	print take
-	print raw_frame
-	print exr_frame
-	print jpeg_frame
-	print movie_path
+	print(take)
+	print(raw_frame)
+	print(exr_frame)
+	print(jpeg_frame)
+	print(movie_path)
 
 	exr_job = submit_exr_job(take, raw_frame)
 	mov_job = submit_movie(take['code'], exr_frame, movie_path, exr_job['id'])
 	jpg_job = submmit_jpeg(take['code'], exr_frame, jpeg_frame, exr_job['id'])
 	qsh_job = submit_qshot(take['projectname'], take['code'], mov_job['id'],jpg_job['id'])
 
-	print 'Submitted jobs', exr_job['id'], mov_job['id'], jpg_job['id'], qsh_job['id']
+	print('Submitted jobs', exr_job['id'], mov_job['id'], jpg_job['id'], qsh_job['id'])
 	time.sleep(1)

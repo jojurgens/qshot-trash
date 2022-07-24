@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os
 import subprocess
 import time
@@ -183,7 +184,7 @@ class DemoThread(QtCore.QThread):
 			#if self.cancelled:
 			#	self.jobCancelled.emit(i)
 
-			print '-'*80
+			print( '-'*80)
 			self.stdoutUpdate.emit('-'*80)
 			if go_baby:
 				self.jobDone.emit(i)
@@ -222,7 +223,7 @@ class DemoThread(QtCore.QThread):
 
 			if stdout:
 				self.stdoutUpdate.emit(stdout)
-				print stdout
+				print (stdout)
 ##				if len(self.commands)==1 and 'writing frame' in stdout:
 ##					# emit progress status here when only converting ine movie
 ##					try:
@@ -233,12 +234,12 @@ class DemoThread(QtCore.QThread):
 
 				no_response = 0
 			else:
-				print 'no nada', stdout
+				print ('no nada', stdout)
 				if no_response==10:
 					return
 					tm=time.time()
 					poll = self.process.poll()
-					print 'poll', str(poll), time.time()-tm
+					print ('poll', str(poll), time.time()-tm)
 					if poll in (-1, 1):
 						self.errorMessage.emit('Command failed:' % cmd) # rvio override
 						self.jobFailed.emit(i)

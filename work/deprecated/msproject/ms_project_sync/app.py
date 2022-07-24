@@ -1,4 +1,5 @@
 # -*- coding: utf-8-*-
+from __future__ import print_function
 __all__ = ['MsSyncApp']
 
 import os,sys,time
@@ -8,9 +9,9 @@ _TM = time.time()
 
 _tm = time.time()
 import qshot.core
-print 'Import qshot.core {0:.2f}'.format(time.time()-_tm); _tm = time.time()
+print('Import qshot.core {0:.2f}'.format(time.time()-_tm)); _tm = time.time()
 import qshot
-print 'Import qshot {0:.2f}'.format(time.time()-_tm); _tm = time.time()
+print('Import qshot {0:.2f}'.format(time.time()-_tm)); _tm = time.time()
 
 import config as appconfig
 from qshot import C
@@ -53,7 +54,7 @@ class MsSyncApp(_base_class):
 		super(MsSyncApp, self).__init__(*args, **kwargs)
 		self._test = test
 		self._users = {}
-		print 'Init app {0:.2f}'.format(time.time()-_tm)
+		print('Init app {0:.2f}'.format(time.time()-_tm))
 
 	#@appconfig.cache
 	def get_qshot_users(self, what='users', refresh=False):
@@ -235,8 +236,8 @@ class MsSyncApp(_base_class):
                                       offerRestart = False,
                                       showDetails = True)
 		else:
-			print text
-			print details
+			print(text)
+			print(details)
 
 
 class MsGuiApp(qshot.core.Application):
@@ -277,7 +278,7 @@ class MsGuiApp(qshot.core.Application):
 		self.syncApp = MsSyncApp() # ehhh...
 		self.syncApp.gui = self.gui
 		self.syncApp.window = self.window
-		print 'Init app', round(time.time()-_tm, 3)
+		print('Init app', round(time.time()-_tm, 3))
 
 	def page(self):
 		"""Simply returns the Task page in the right panel, so that various
@@ -299,7 +300,7 @@ class MsGuiApp(qshot.core.Application):
 		return self.syncApp.load(*args, **kwargs)
 
 	def reload(self):
-		print 'NotImplemented: reload'
+		print('NotImplemented: reload')
 		#self._log.nag('')
 		#return self.syncApp.reload()
 
@@ -361,7 +362,7 @@ def launch(parent=None, splashscreen=None):
 	except Exception as err:
 		# Don't worry as long as we're still developing this - we just want the
 		# gui to show even if load isn't working
-		print 'Initial load failed'
+		print('Initial load failed')
 		LOG.exception(err)
 
 	gui.show()

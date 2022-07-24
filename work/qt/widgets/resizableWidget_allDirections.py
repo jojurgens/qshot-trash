@@ -3,6 +3,7 @@ A resizable and movable widget.
 
 http://qt-project.org/forums/viewthread/24104/#111591
 """
+from __future__ import print_function
 
 from PyQt4 import QtGui,QtCore
 Qt = QtCore.Qt
@@ -133,16 +134,16 @@ class ResizableFrame(QtGui.QFrame):
 
 			if self._startPos == 'right' and self._right:
 				if self._realResize:
-					print self._dragStartWidth, (event.x() - self._dragStartWidth)
+					print(self._dragStartWidth, (event.x() - self._dragStartWidth))
 					self._dragStartWidth += (event.x() - self._dragStartWidth)
 					self.setFixedWidth(self._dragStartWidth)
 					QtGui.QApplication.processEvents()
 				else:
-					print 'right, setGeometry x/w: %s/%s, geo.left: %s, geo top: %s, h: %s' % (event.x(),
+					print('right, setGeometry x/w: %s/%s, geo.left: %s, geo top: %s, h: %s' % (event.x(),
 					                                                                        self.width(),
 					                                                                      dragStartGeo.left(),
 					                                                                      dragStartGeo.top(),
-					                                                                      self.height())
+					                                                                      self.height()))
 
 					self.setGeometry(dragStartGeo.left(),
 					                 dragStartGeo.top(),

@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os, time
 import subprocess
 from qshot.qt import QtCore, QtGui
@@ -34,7 +35,7 @@ class RvioThread(QtCore.QThread):
 		self.DIE = False
 
 	def run(self):
-		print 'RUN THREAD'
+		print('RUN THREAD')
 		self.__critical('running thread')
 		for i, cmd in enumerate(self.commands):
 			if self.DIE:
@@ -65,7 +66,7 @@ class RvioThread(QtCore.QThread):
 			#if self.cancelled:
 			#	self.jobCancelled.emit(i)
 
-			print '-'*80
+			print('-'*80)
 			self.stdoutUpdate.emit('-'*80)
 			if go_baby:
 				self.jobDone.emit(i)
@@ -76,9 +77,9 @@ class RvioThread(QtCore.QThread):
 		self.__debug('')
 		lines = []
 		movie = cmd.split('/')[-1].split('\\')[-1].replace('"','')
-		print '-'*80
-		print '\nExporting %s\n' % movie
-		print cmd
+		print('-'*80)
+		print('\nExporting %s\n' % movie)
+		print(cmd)
 		self.__debug(cmd)
 		self.process = subprocess.Popen(cmd.strip(), shell=False,
 		                                stdout=subprocess.PIPE,
@@ -111,7 +112,7 @@ class RvioThread(QtCore.QThread):
 			           "on your machine. Submitting the job to Qube may work better.") % movie
 
 			if stdout:
-				print stdout
+				print(stdout)
 				self.stdoutUpdate.emit(stdout)
 				if len(self.commands)==1 and 'writing frame' in stdout:
 					# emit progress status here when only converting ine movie
@@ -127,7 +128,7 @@ class RvioThread(QtCore.QThread):
 				if no_response==10:
 					tm=time.time()
 					poll = self.process.poll()
-					print 'poll', str(poll), time.time()-tm
+					print('poll', str(poll), time.time()-tm)
 					if poll in (-1, 1):
 						errormessages = [e for e in lines if e.startswith('ERROR: ')]
 						if errormessages:
@@ -152,7 +153,7 @@ class RvioThread(QtCore.QThread):
 						self.errorMessage.emit(message)
 
 					except Exception as err:
-						print err.__class__.__name__, err
+						print(err.__class__.__name__, err)
 
 					self.jobFailed.emit(i)
 
@@ -249,7 +250,7 @@ class RvioThread(QtCore.QThread):
 		try:
 			self.process.terminate()
 		except Exception as err:
-			print err.__class__.__name__, err
+			print(err.__class__.__name__, err)
 
 		self.__critical('set die=True')
 		self.DIE = True

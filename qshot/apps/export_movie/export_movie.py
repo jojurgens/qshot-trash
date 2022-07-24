@@ -1,4 +1,5 @@
-from __future__ import division
+from __future__ import division, print_function
+
 import os, sys, subprocess
 IMAGEMAGICK = 'C:/qvisten_pipeline/programfiles/graphics/ImageMagick-6.7.6-OpenEXR-1.6.1/'
 

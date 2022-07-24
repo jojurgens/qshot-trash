@@ -1,3 +1,5 @@
+from __future__ import print_function
+
 import os,sys, time
 os.environ['QSHOT_SQLITE'] = 'True'
 os.environ['RUNNING_UNITTEST'] = 'True'

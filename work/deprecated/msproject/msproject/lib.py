@@ -1,3 +1,4 @@
+from __future__ import print_function
 __all__ = ['ConnectionError', 'ActiveDocumentError', 'connect',
            'pytime_to_datetime', 'day2sec']
 import time
@@ -38,7 +39,7 @@ def connect(verbosity=3, start_time=None):
 		       '\ndialog box is currently open in it.'
 		       '\nPlease make sure that you have loaded am mpp file, and that'
 		       '\nProject isnt busy doing something else')
-		print msg
+		print(msg)
 		raise ActiveDocumentError('Could not find any active Project document - ' + repr(err))
 	#_log('', 1, 'Connected to MsProject', verbosity, start_time, -2)
 	LOG.debug('Connected in {0:.2f} seconds'.format(time.time()-tm))
@@ -76,15 +77,15 @@ def _log(prefix, level, text, verbosity, start_time=0, stack=-2):
 
 	if level <= verbosity:
 		if start_time:
-			print '[{0}] {1:>3}  {2:>5}: {3}'\
-			      .format(prefix, tb[-3][1], round(time.time()-start_time, 2), text)
+			print('[{0}] {1:>3}  {2:>5}: {3}'\
+			      .format(prefix, tb[-3][1], round(time.time()-start_time, 2), text))
 		else:
-			print '[%s] %s' % (prefix, text)
+			print('[%s] %s' % (prefix, text))
 
 
 def _log_dict(level, data, verbosity):
 	if level <= verbosity:
-		print '-'*100
+		print('-'*100)
 		for k in sorted(data.keys()):
 			_log('', 2, '{0:>16} - {1}'.format(k, data[k]), verbosity)
-		print '-'*100
+		print('-'*100)

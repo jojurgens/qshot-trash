@@ -1,10 +1,11 @@
+from __future__ import print_function
 import os, sys # sys.version
 import __main__
 sys.path.append(r'C:\qvisten_pipeline\qshot-dev')
 sys.path.append(r'S:\pipeline\external\python\site-packages-py26-64')
 sys.path.append(r'C:\qvisten_pipeline\programfiles\rv\qvisten')
 sys.path.insert(0, r'C:\qvisten_pipeline\programfiles\rv\qvisten\pyqt_py26_maya')
-print 'Added that shit'
+print('Added that shit')
 
 import MySQLdb
 
@@ -24,7 +25,7 @@ else:
     __main__.QT_VERSION = 'PySide'
 
 import qshot.qt
-print qshot.qt.__version__
+print(qshot.qt.__version__)
 
 import qshot.gui.main
 QSHOT = qshot.gui.main.QshotWindow()

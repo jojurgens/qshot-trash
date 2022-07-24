@@ -1,3 +1,4 @@
+from __future__ import print_function
 import sys
 import qshot
 import qshot.programs.hiero.build_reel as hbuild
@@ -42,7 +43,7 @@ class CutList(object):
 		for s in shots:
 			if not s.version_latest:
 				missing.append(s.code)
-				print 'Missing version for shot %s' % s.code
+				print('Missing version for shot %s' % s.code)
 			else:
 				shots_w_versions.append(s)
 		return shots_w_versions

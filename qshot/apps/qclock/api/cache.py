@@ -1,3 +1,5 @@
+from __future__ import print_function
+
 from .filemaker import execute_fm_query
 
 class Cache(object):

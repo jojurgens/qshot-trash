@@ -1,3 +1,5 @@
+from __future__ import print_function
+
 from qshot.apps.fmsync import filemaker as fm
 from qshot import loggers
 LOG = loggers.getLogger(__name__)

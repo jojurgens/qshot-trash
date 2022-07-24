@@ -1,3 +1,4 @@
+from __future__ import print_function
 __all__ = ['CreateShotWindow', 'createCamera', 'createShot', 'duplicateCamera',
            'getNewShotValues', 'getSelectedCamera', 'renumberShots']
 
@@ -125,7 +126,7 @@ def renumberShots(seqName):
 		renamedShot = shot.rename(nodeName)
 		renamedCamera = shot.currentCamera.get().rename(nodeName+'_camera')
 
-		print "Rename '%s' to '%s' - result: %s/%s" % (shot.shotName.get(), newName, renamedShot, renamedCamera)
+		print("Rename '%s' to '%s' - result: %s/%s" % (shot.shotName.get(), newName, renamedShot, renamedCamera))
 
 
 class CreateShotWindow(object):
@@ -219,7 +220,7 @@ class CreateShotWindow(object):
 
 		values = self.getValues()
 		import pprint
-		print pprint.pformat(values)
+		print(pprint.pformat(values))
 
 		if values['cut_in']>=values['cut_out']:
 			m = ("Can't create shot. Please make sure that you go to \n"

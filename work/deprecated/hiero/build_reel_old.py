@@ -4,6 +4,7 @@ sys.path.append(r'C:\qvisten_pipeline\qshot-dev')
 import qshot.programs.hiero._hiero_scripteditor_run
 import qshot.programs.hiero.build_reel
 """
+from __future__ import print_function
 
 # 2015-04-05
 import qshot.apps.conform.load_edl as load_edl
@@ -245,9 +246,9 @@ def build(edl_path=None, seqnames=None, fullres=False, project=None,
 		trackItem.setSource(clip)
 
 		SLATE = 1
-		print '\n',cut['shotname'], cut['snip_head'], cut['snip_tail'], '---'
-		print ('{edit_source_in_tc}-{edit_source_out_tc} ({edit_source_in}/{edit_source_out}) - '
-		       '{edit_in_tc}-{edit_out_tc} ({edit_out_tc}/{edit_out})').format(**cut)
+		print('\n',cut['shotname'], cut['snip_head'], cut['snip_tail'], '---')
+		print(('{edit_source_in_tc}-{edit_source_out_tc} ({edit_source_in}/{edit_source_out}) - '
+		       '{edit_in_tc}-{edit_out_tc} ({edit_out_tc}/{edit_out})').format(**cut))
 
 
 		trackItem.setSourceIn(   int(cut['edit_source_in']) - SLATE)
@@ -332,26 +333,26 @@ def exclude(cut, seqnames, seqs_override, final_only):
 	return False
 
 def _print_result(tm, editdata, shotcount, clips, mediasources, excluded):
-	print '-'*80
-	print 'Built reel in %s seconds' % round(time.time()-tm)
+	print('-'*80)
+	print('Built reel in %s seconds' % round(time.time()-tm))
 
 	if not isinstance(shotcount, int):
-		print 'shotcount lalala'
+		print('shotcount lalala')
 		shotcount = len(set(shotcount))
 	total_shotcount = len(set([c.get('shotname', c['clip_name']) for c in editdata]))
 	if shotcount != total_shotcount:
-		print '%i of %i shots (%i excluded)' \
-		      % (shotcount,total_shotcount,(total_shotcount-shotcount))
+		print('%i of %i shots (%i excluded)' \
+		      % (shotcount,total_shotcount,(total_shotcount-shotcount)))
 	else:
-		print shotcount, 'shots'
+		print(shotcount, 'shots')
 
 	if len(clips)==len(mediasources):
-		print len(clips), 'clips/media sources'
+		print(len(clips), 'clips/media sources')
 	else:
-		print len(clips), 'clips'
-		print len(mediasources), 'media sources'
+		print(len(clips), 'clips')
+		print(len(mediasources), 'media sources')
 	if excluded:
-		print '%i of %i cuts excluded' % (excluded, len(editdata))
+		print('%i of %i cuts excluded' % (excluded, len(editdata)))
 
 
 # make bin2 a sub bin of bin1

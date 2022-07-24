@@ -1,3 +1,5 @@
+from __future__ import print_function
+
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.style as qtstyle

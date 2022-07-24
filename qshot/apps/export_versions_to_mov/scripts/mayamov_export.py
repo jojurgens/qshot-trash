@@ -1,3 +1,4 @@
+from __future__ import print_function
 import sys
 from qshot import api, Path
 import qshot.projectpaths.fix_paths as fp

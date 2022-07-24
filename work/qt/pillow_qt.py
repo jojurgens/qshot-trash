@@ -1,4 +1,5 @@
 from  __future__ import division	
+from __future__ import print_function
 import os
 TEST_IMAGE = r"C:\qvisten_pipeline\qshot_deploy-dev\shared\splashscreens\qshot_1.6.4b.png"
 from qshot.qt import QtGui, QtCore, Qt
@@ -214,7 +215,7 @@ class TestDialog(QtGui.QDialog, Ui_Dialog):
 
 	def sliderValueChanged(self, value):
 		rounded = round(value/100, 1)
-		print value, rounded
+		print(value, rounded)
 		self.doubleSpinBox.setValue(rounded)
 		if value!=self._factor:
 			self.sharpen(rounded)

@@ -1,4 +1,5 @@
 from __future__ import division, print_function
+
 import sys
 from qshot import api, Path
 import qshot.projectpaths.fix_paths as fp

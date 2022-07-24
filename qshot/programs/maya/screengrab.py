@@ -1,3 +1,4 @@
+from __future__ import print_function
 import sys
 import qshot.qt as qt
 from qshot.qt import QtGui,QtCore
@@ -17,13 +18,13 @@ PROJECT = r'N:\elias\preproduction\Elias Assets\Assets Norway Filmkameratene\ass
 def hideWindows():
 	windows = p.lsUI(wnd=True)
 	for win in windows: # windows[0].windowTitle()
-		print win, win.name()
+		print(win, win.name())
 		#if win.name() not in ('MAYAWINDOW', 'MAYAWINDOW|nexFloatWindow'):
 		if win.name() != 'MayaWindow':
 			try:
 				win.setVisible(False)
 			except Exception as err:
-				print err
+				print(err)
 
 def restoreWindows():
 	windows = p.lsUI(wnd=True)
@@ -74,13 +75,13 @@ def main(startdir):
 			filename = f.split('/model/')[-1].replace('/',';')
 			thumbfile = Path(THUMBDIR, filename+'.png').replace('model;','')
 			textfile = Path(THUMBDIR, filename+'.txt')
-			print thumbfile
+			print(thumbfile)
 
 			if not thumbfile.exists() and not textfile.exists():
 				textfile.write('piss') # so that we dont try to reopen crashy files
-				print f
-				print thumbfile
-				print
+				print(f)
+				print(thumbfile)
+				print()
 				typ = ['mayaBinary', 'mayaAscii'][f.lower().endswith('.ma')]
 				try:
 					p.mel.eval('file -f -prompt 0 -options "v=0" -typ "%s" -o "%s"' % (typ, f))

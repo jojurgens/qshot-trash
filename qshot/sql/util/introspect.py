@@ -455,6 +455,7 @@ if __name__=='__main__':
 	import pprint
 	from qshot import Path
 	text = ('# Run qshot.sql.util.introspect to update this file\n\n' +\
+			'from __future__ import print_function\n\n',
 	        'SCHEMA = ' +\
 	        pprint.pformat(data) +\
 """\n
