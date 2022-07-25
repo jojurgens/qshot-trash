@@ -1,4 +1,5 @@
 from __future__ import print_function
+from qshot.qsix import map
 __all__ = ['create_cutlist', 'create_playlist']
 
 import os, time

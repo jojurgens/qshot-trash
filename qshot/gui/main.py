@@ -1,6 +1,7 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function
 from qshot.qsix import basestring
+from qshot.qsix import map
 
 __all__ = ['main','QshotWindow']
 
@@ -704,7 +705,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 				if 'textSearch' in args:
 					page.setTextSearch(args['textSearch'])
 				else:
-					ids = 'id:%s' % ','.join(MAP(str, args['shot_ids']))
+					ids = 'id:%s' % ','.join(map(str, args['shot_ids']))
 					page.setCustomSearch(ids)
 
 			QtGui.QApplication.processEvents() # ok

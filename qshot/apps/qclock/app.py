@@ -23,6 +23,8 @@ import os, sys, time
 import datetime as dt
 import imp
 from qshot.qsix import unicode
+from qshot.qsix import range
+from qshot.qsix import reload
 
 
 if __name__ == '__main__':

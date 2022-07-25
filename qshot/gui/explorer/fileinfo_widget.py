@@ -3,6 +3,7 @@ import os, time, sys
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qsix import basestring
 from qshot.qsix import unicode
+from qshot.qsix import map
 tm = time.time()
 
 import qshot.icons2 as qicons

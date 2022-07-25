@@ -3,6 +3,7 @@ import sys
 from qshot.qt.QtCore import *
 from qshot.qt.QtGui import *
 import qshot.qt.omnibar.entitybar as entitybar
+from qshot.qsix import range
 
 END_OF_WORD = list("~!@#$%^&()_+{}|:\"<>?,/;'[]\\-=") # *.
 class TextEdit(QTextEdit):

@@ -1,4 +1,5 @@
 from __future__ import print_function
+from qshot.qsix import reload
 __all__ = ['playlistTimeChanged_callback', 'qPlayList', 'selectAudio', 'setSequenceAudio',
            'setTimelineEnd', 'setTimelineStart', 'shotPlaylistSetCameraField', 'timeline_popup']
 

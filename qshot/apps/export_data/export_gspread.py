@@ -10,6 +10,7 @@ PyOpenSSL
 from __future__ import print_function
 import sys, time
 import types
+from qshot.qsix import range
 
 if __name__=='__main__':
 	# Add current parent qshotfolder to sys.path, so that this script can be run from anywhere

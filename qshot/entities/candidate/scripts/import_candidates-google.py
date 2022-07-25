@@ -14,6 +14,8 @@ from apiclient import discovery
 from oauth2client import client
 from oauth2client import tools
 from oauth2client.file import Storage
+from qshot.qsix import range
+from qshot.qsix import map
 
 print('Python: %s' % sys.executable)
 print('Script: %s' % __file__)

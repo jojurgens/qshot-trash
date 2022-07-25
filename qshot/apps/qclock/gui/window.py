@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 from __future__ import print_function, absolute_import, division
 from qshot.qsix import unicode
+from qshot.qsix import reload
 
 if __name__ == '__main__':
 	# Python 3 absolute imports go to hell

@@ -10,6 +10,7 @@ import qshot.projectpaths.assetpath2 as ap2
 import qshot.sql.schema
 from qshot.qsix import basestring
 from qshot.qsix import long
+from qshot.qsix import reload
 
 
 class Context(object):

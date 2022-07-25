@@ -11,6 +11,8 @@ import sys
 from HTMLParser import HTMLParser
 from encodings.aliases import aliases
 from qshot.qsix import unicode
+from qshot.qsix import map
+from qshot.qsix import range
 
 # utilize the inflect engine if possible for plurarlize and singularize
 try:

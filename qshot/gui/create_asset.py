@@ -12,6 +12,8 @@ import qshot.sql.model as m
 import qshot.ui.create.create_asset_ui as create_asset_ui
 import create_entities
 from qshot.qsix import unicode
+from qshot.qsix import range
+from qshot.qsix import map
 
 class CreateAsset(create_entities.CreateEntity):
 	entity_type = 'Asset'

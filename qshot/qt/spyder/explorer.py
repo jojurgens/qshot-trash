@@ -16,6 +16,7 @@
 from __future__ import with_statement
 from __future__ import print_function
 from qshot.qsix import unicode
+from qshot.qsix import map
 FONTAWESOME = 1
 import time
 _tm = time.time()

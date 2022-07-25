@@ -1,4 +1,6 @@
 from __future__ import print_function
+from qshot.qsix import map
+from qshot.qsix import reload
 __all__ = ['disableIsolate', 'enableIsolate', 'findShot',
            'getAllShotData', 'getClip', 'getCurrentShots', 'getHandles',
            'getNextShot', 'getPreviousShot', 'getSelectedShots', 'getShotData',

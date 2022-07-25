@@ -12,6 +12,7 @@ import qshot.qt.projexui.widgets.xtreewidget.xtreewidget as xtree
 import qload.load
 from qload import publish_scratch
 import qload.gui.publishevents_panel
+from qshot.qsix import range
 
 class PublishEventList(xtree.XTreeWidget):
 	entitySelectionChanged = QtCore.Signal(list)

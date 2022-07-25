@@ -37,6 +37,7 @@ if LOAD_LOGGING:
 	print 'loadProgressive   thumbnails', CONFIG.LOAD_SETTINGS['extract_thumbs']
 	print 'loadProgressive '+entity_type+' TOTAL', time.time()-TM
 """
+from qshot.qsix import range
 
 
 

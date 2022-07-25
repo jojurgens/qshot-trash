@@ -112,6 +112,9 @@ from __future__ import print_function
 # sub.submit_from_nuke(gui=True, submitted_from='nuke_gui')
 import qshot
 from qshot.qsix import unicode
+from qshot.qsix import reload
+from qshot.qsix import range
+from qshot.qsix import map
 qshot.RAISE_HELL('qshot.puke deprecated!')
 
 import os, sys

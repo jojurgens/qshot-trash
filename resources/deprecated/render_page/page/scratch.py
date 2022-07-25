@@ -6,6 +6,7 @@ import qshot
 import qshot.sql.helpers as sqh
 from decimal import Decimal
 from qshot import loggers
+from qshot.qsix import map
 LOG = loggers.getLogger(__name__)
 
 import qshot.api as api

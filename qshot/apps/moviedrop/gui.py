@@ -38,6 +38,8 @@ from . import output_paths
 from . import export
 from qshot.qsix import basestring
 from qshot.qsix import unicode
+from qshot.qsix import reload
+from qshot.qsix import map
 
 RELOAD = False
 

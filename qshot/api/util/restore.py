@@ -1,3 +1,4 @@
+from qshot.qsix import map
 def eventlog_restore(event_ids):
 	import _all as api
 

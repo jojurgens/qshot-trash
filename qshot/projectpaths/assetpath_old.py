@@ -9,6 +9,7 @@ from qshot import Path
 from qshot.lib.qpath import FILETYPES_IMAGE
 from qshot.config import drives
 from qshot.config.tasks.step import get_steps
+from qshot.qsix import map
 
 try:
 	from qshot.programs.maya.scene import MayaScene as _MayaScene

@@ -1,5 +1,6 @@
 from __future__ import print_function, division
 import os, sys, imp, time
+from qshot.qsix import range
 
 if __name__=='__main__':
 	x = os.path.dirname(__file__)

@@ -1,6 +1,7 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function, absolute_import
 from qshot.qsix import basestring, unicode
+from qshot.qsix import map
 
 __all__ = ['mayaFileErrors', 'MayaScene', 'sceneName', 'isEmptyScene', 'FileInfo',
            'FileInfoRead', 'savePrompt', 'openFile']

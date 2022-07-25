@@ -49,6 +49,8 @@ from qshot.qsix import basestring, unicode, long
 
 import sys, time
 import qshot
+from qshot.qsix import map
+from qshot.qsix import range
 _MARKER = object()
 
 class BasicDict(object):

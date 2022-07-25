@@ -4,6 +4,7 @@ import os
 import sys
 from qshot.qsix import long
 from qshot.qsix import unicode
+from qshot.qsix import reload
 reload(sys)
 sys.setdefaultencoding('UTF8')
 

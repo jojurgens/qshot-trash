@@ -3,6 +3,7 @@ from __future__ import print_function
 
 import os, sys, imp
 from qshot.qsix import unicode
+from qshot.qsix import range
 # -----------------------------------------------------------------------------
 if __name__=='__main__':
 	x = os.path.dirname(__file__)

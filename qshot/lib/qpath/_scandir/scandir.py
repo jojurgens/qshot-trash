@@ -18,6 +18,7 @@ LICENSE.txt for the full license text.
 from __future__ import division
 from __future__ import print_function
 from qshot.qsix import unicode
+from qshot.qsix import range
 
 WIN32 = True
 from errno import ENOENT

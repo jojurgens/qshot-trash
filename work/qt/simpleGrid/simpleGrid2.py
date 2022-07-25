@@ -2,6 +2,7 @@ from __future__ import print_function
 from simpleGrid import QtCore, QtGui, Qt
 import simpleGrid as sgr
 from qshot.qsix import long
+from qshot.qsix import range
 
 class Model(sgr.Model):
 

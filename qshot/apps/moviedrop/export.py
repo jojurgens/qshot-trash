@@ -10,6 +10,8 @@ import qshot.config as CONFIG
 import rvio_qthread
 import outputlog_window
 from qshot.qsix import unicode
+from qshot.qsix import reload
+from qshot.qsix import map
 
 # blahrggh - move to global
 RV_DEFAULTS = {

@@ -15,6 +15,7 @@ from qshot.qt import QtGui, QtCore, qthelpers as qth, Qt
 from qshot.qt.style.config.color import ColorConfig2
 from qshot.qsix import unicode
 from qshot.qsix import basestring
+from qshot.qsix import map
 _COLORS = ColorConfig2.accordion()
 
 from qshot import loggers

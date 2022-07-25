@@ -1,26 +1,17 @@
 from __future__ import print_function, absolute_import
 import os, sys
 import logging
-from qshot.qsix import unicode
-from qshot.qsix import long
+from qshot.qsix import unicode, long, map
+from qshot.qsix import range
 
 _PY3 = sys.version_info.major==3
-if _PY3:
-	#basestring = str
-	unicode = str
-	long = int
-	def MAP(typ, values):
-		return list(map(typ, values))
-	## todo: ntpath.splitunc
 
-
-from . import Path
-from . import pathstr
-from . import FILETYPES_IMAGE
-from qshot.qsix import MAP
 
 from qshot.lib.helpers import group_ranges, range_str
 import qshot.lib.timedate as timedate
+from . import Path
+from . import pathstr
+from . import FILETYPES_IMAGE
 
 MINIMUM_LENGTH = 12
 LOG = logging.getLogger(__name__)
@@ -180,9 +171,9 @@ def padding(files, format=None, errors='strict'):
 	   '%03d'
 	'''
 	if hasattr(files[0], 'path'):
-		files = MAP(pathstr.splitnum, [f.path for f in files])
+		files = map(pathstr.splitnum, [f.path for f in files])
 	else:
-		files = MAP(pathstr.splitnum, files)
+		files = map(pathstr.splitnum, files)
 	lengths = [len(f[1]) for f in files]
 	lengths = set(lengths)
 	if len(lengths)>1:

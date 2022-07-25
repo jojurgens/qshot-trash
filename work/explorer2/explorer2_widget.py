@@ -2,6 +2,7 @@ from __future__ import print_function
 import os, time, sys
 from functools import partial
 from qshot.qsix import unicode
+from qshot.qsix import range
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
 	import imp

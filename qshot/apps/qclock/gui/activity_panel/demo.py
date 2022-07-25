@@ -2,6 +2,7 @@ from  __future__ import absolute_import
 
 import os, sys
 import qshot
+from qshot.qsix import reload
 
 if __name__=='__main__':
 	sys.path.insert(0, os.path.dirname(os.path.dirname(__file__))) # py3 go to hell

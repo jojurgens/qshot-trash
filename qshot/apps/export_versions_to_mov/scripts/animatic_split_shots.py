@@ -5,6 +5,7 @@ from qshot import api, Path
 import qshot.projectpaths.fix_paths as fp
 import qshot.projectpaths.version_path as vp
 import deadline_jobtypes as jobtypes
+from qshot.qsix import range
 
 if __name__=='__main__':
 	PROJECTNAME = sys.argv[1]

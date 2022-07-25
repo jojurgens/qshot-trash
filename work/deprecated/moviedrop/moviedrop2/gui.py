@@ -24,6 +24,7 @@ import moviedrop2.output_paths as output_paths
 import moviedrop2.progressbar as progressbar
 from qshot.qsix import unicode
 from qshot.qsix import basestring
+from qshot.qsix import map
 
 RELOAD = False
 

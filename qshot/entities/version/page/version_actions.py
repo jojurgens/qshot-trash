@@ -6,6 +6,7 @@ from qshot import Path, USERNAME
 from qshot.qt import QtGui, Qt, QtCore
 import qshot.api.version as version
 from qshot.qsix import unicode
+from qshot.qsix import map
 
 def purge(widget, action, versions):
 	ids = [v['id'] for v in versions]

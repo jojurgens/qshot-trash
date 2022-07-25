@@ -15,6 +15,8 @@ import ui.project_details_ui
 
 from qshot import loggers
 from qshot.qsix import unicode
+from qshot.qsix import range
+from qshot.qsix import reload
 
 RELOAD = CONFIG.debug['reload_details_scratch']
 

@@ -18,6 +18,8 @@ import qshot
 import qshot.lib.helpers as h
 from qshot import api
 from . import filemaker
+from qshot.qsix import map
+from qshot.qsix import range
 _PRINT = False
 
 

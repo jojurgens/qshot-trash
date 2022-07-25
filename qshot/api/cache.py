@@ -4,6 +4,7 @@
 #       but this needs to be fixed!
 from __future__ import print_function, absolute_import
 from qshot.qsix import basestring, long
+from qshot.qsix import map
 
 __all__ = ['CachedEntity', 'ProjectCache', 'TagCacheOld', 'TagCacheNew', 'GigaCache']
 

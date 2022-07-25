@@ -24,6 +24,7 @@ from .ui import resources_rc
 from .input_widget import PythonInputWidget
 from .output_widget import OutputStreamWidget
 from .util import colorize
+from qshot.qsix import range
 
 
 class PythonConsoleWidget(QtGui.QWidget):

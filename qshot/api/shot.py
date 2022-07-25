@@ -1,5 +1,6 @@
 from __future__ import print_function, absolute_import
 from qshot.qsix import long
+from qshot.qsix import map
 
 __all__ = ['apply_audio', 'create', 'get_next_shotnumber', 'linked_master_versions',
            'linked_tasks', 'linked_versions', 'shot_searchstring', 'test_clean_searchtext',

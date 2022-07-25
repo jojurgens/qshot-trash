@@ -8,6 +8,7 @@ from __future__ import print_function, absolute_import
 import six
 
 import os, sys, imp
+from qshot.qsix import reload
 reload(sys)
 sys.setdefaultencoding('UTF8')
 

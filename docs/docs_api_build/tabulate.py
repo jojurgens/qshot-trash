@@ -14,7 +14,7 @@ from __future__ import unicode_literals
 from collections import namedtuple
 from platform import python_version_tuple
 import re
-from qshot.qsix import unicode
+from qshot.qsix import unicode, map, range
 
 
 if python_version_tuple()[0] < "3":

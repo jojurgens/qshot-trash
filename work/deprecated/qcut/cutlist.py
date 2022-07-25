@@ -26,6 +26,7 @@ import config as CONFIG
 import __init__ as _init
 #import projectpaths.projectpaths as projectpaths
 import util
+from qshot.qsix import range
 UserError = CONFIG.UserError
 
 def log(text):

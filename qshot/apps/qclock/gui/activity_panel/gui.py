@@ -7,6 +7,7 @@ from qshot.qt import QtGui, QtCore, Qt, BlockAppSignals
 import qshot.qt.qtwidgets2 as qtw
 from qshot.qt.widgets.separator import Separator
 from qshot.qt.style.config.color import BUTTON_CSS
+from qshot.qsix import reload
 
 try:
 	from ...config import constants as const

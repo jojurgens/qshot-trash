@@ -39,6 +39,7 @@ from __future__ import with_statement, print_function
 import hashlib
 import re
 import sys
+from qshot.qsix import range
 
 
 ##

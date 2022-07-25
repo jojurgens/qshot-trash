@@ -2,6 +2,7 @@
 from __future__ import print_function, absolute_import
 from qshot.qsix import basestring
 from qshot.qsix import long
+from qshot.qsix import map
 
 __all__ = ['ColumnSchemaError', 'ColumnSchemaCache',
            'get_schema', 'fetch_custom_columns']

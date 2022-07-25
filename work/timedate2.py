@@ -1,6 +1,7 @@
 from __future__ import division#, print_function
 from __future__ import print_function
 import datetime as dt
+from qshot.qsix import map
 """
 We have a sickening amount of time and date formatting code all over the place.
 This is a feeble attempt to clean it all up.

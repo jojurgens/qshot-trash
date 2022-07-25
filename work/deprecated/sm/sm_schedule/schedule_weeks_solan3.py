@@ -1,5 +1,6 @@
 from __future__ import print_function
 import datetime as dt
+from qshot.qsix import range
 
 WEEKS = range(1,51)
 UNITS = range(1,13)

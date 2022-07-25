@@ -17,6 +17,8 @@ import qshot.qt.qtwidgets2 as qtw
 from qshot import loggers
 from qshot.qsix import unicode
 from qshot.qsix import basestring
+from qshot.qsix import range
+from qshot.qsix import reload
 LOG = loggers.getLogger(__name__)
 
 

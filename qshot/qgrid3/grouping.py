@@ -6,6 +6,7 @@ refactor this whole thing big time"""
 
 from __future__ import print_function, absolute_import
 from qshot.qsix import basestring
+from qshot.qsix import range
 
 __all__ = ['Grouping2018']
 

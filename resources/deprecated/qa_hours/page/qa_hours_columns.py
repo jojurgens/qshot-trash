@@ -4,6 +4,7 @@ from datetime import date
 import qshot
 from qshot import qgrid
 from qshot.qt import QtGui
+from qshot.qsix import range
 
 class ColumnConfig(qgrid.columns.ColumnConfig):
 	def __init__(self, project, gridConfig):

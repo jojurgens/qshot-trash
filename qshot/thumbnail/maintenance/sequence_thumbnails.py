@@ -3,6 +3,7 @@ from __future__ import print_function
 # set sys.path
 import os,sys,imp
 import warnings
+from qshot.qsix import map
 x = os.path.dirname(__file__)
 while os.path.basename(x) != 'qshot':
 	x = os.path.dirname(x)

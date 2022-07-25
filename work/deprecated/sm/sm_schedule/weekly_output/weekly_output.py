@@ -1,5 +1,6 @@
 from __future__ import print_function
 import time
+from qshot.qsix import range
 tm = time.time()
 import os,sys
 # ------------------------------------------------------------------------------

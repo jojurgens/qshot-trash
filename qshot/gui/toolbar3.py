@@ -11,6 +11,7 @@ import qshot.config as CONFIG
 import qshot.config._stupid_gui_config as config_gui
 import qshot.qt.qtwidgets as qtw
 import qshot.qgrid.toolbar as qgrid_toolbar
+from qshot.qsix import range
 
 class ToolBar(QtGui.QToolBar):
 	reloadFromToolbarSignal = QtCore.Signal(dict)

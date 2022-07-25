@@ -10,6 +10,7 @@ their naming conventions on everyone in the first place!
 from __future__ import print_function
 import time
 from datetime import date, datetime
+from qshot.qsix import range
 # -----------------------------------------------------------------------------
 if __name__=='__main__':
 	# set sys.path

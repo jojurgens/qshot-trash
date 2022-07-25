@@ -11,6 +11,7 @@ from qshot import Path
 
 _CONVERT_PROTECTED = [__file__,
 					  r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\qsix.py',
+					  r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\qt\mediaviewer\vlc\vlc.py',
                       r'c:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\api\_all.py']
 
 # to access function to patch
@@ -114,16 +115,14 @@ if __name__=='__main__':
 	FIXERS = [
 			#'libfuturize.fixes.fix_raise',
 			#'lib2to3.fixes.fix_except',
+			#'qfixers.fix_long',
+			#'qfixers.fix_unicode',
+			#'qfixers.fix_basestring'
+			'qfixers.fix_map',
+			'qfixers.fix_range',
+			'qfixers.fix_reload',
 
-
-			'qfixers.fix_long',
-			'qfixers.fix_unicode',
-			'qfixers.fix_basestring'
-
-			#                                        #'lib2to3.fixes.fix_raise',
-			#                                        'libfuturize.fixes.fix_print_with_import',
-			#                                        #'libfuturize.fixes.fix_basestring')]
-			#                                        )])
 
 	]
+	# C:\Python27\Lib\site-packages\libfuturize\fixes\fix_order___future__imports.py
 	convert_py23(files, FIXERS)

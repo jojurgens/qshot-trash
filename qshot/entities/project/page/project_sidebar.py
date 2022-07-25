@@ -6,6 +6,7 @@ import datetime as dt
 # ------------------------------------------------------------------------------
 # set sys.path
 import imp
+from qshot.qsix import range
 
 
 x = os.path.dirname(__file__)

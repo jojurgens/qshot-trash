@@ -39,7 +39,6 @@ will be implicitly created.  The latter can be obtained using the
 C{get_instance} method of L{MediaPlayer} and L{MediaListPlayer}.
 """
 from __future__ import print_function
-from qshot.qsix import basestring, unicode, long
 
 import ctypes
 from ctypes.util import find_library
@@ -49,6 +48,8 @@ import functools
 import qshot
 # Used by EventManager in override.py
 from inspect import getargspec
+from qshot.qsix import range
+from qshot.qsix import map
 
 __version__ = "N/A"
 build_date  = "Mon Feb  1 16:15:29 2016"

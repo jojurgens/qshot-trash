@@ -20,6 +20,7 @@ import qshot.qt.qtwidgets as qtw
 import qshot.qt.qtwidgets2 as qtw2
 from qshot.qt.widgets.stateful import StatefulSplitter
 from qshot.qt.widgets.stateful2 import StatefulTabWidget
+from qshot.qsix import map
 
 _DEBUG_LABEL = False
 _DEBUG_COLORS = False

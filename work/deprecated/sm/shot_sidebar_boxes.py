@@ -1,3 +1,4 @@
+from qshot.qsix import range
 # 2021-04 Deleted old Shot SM filter boxes - _Box_SmShoot _Box_SmVfx Box_Take_Shoot Box_Take_Camera
 class _Box_SmShoot(sidebar_box2.ComboFilterBox):
 	"""Filterbox for stop motion projects"""

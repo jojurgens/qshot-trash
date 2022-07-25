@@ -1,6 +1,7 @@
 from __future__ import print_function, absolute_import
 from qshot.qsix import long
 from qshot.qsix import unicode
+from qshot.qsix import range
 
 __all__ = ['ViewManager']
 

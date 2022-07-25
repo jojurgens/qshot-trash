@@ -20,6 +20,7 @@ import qshot.entities.skattefunn.page.skattefunn_config as skattefunn_config
 
 import sqlalchemy as sqa
 import qshot.sql.model as m
+from qshot.qsix import range
 
 
 def funky_sqla_select(columns, **filters):

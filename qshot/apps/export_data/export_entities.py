@@ -5,6 +5,7 @@ from __future__ import print_function
 import time
 import sys
 from qshot.qsix import unicode
+from qshot.qsix import map
 sys.path.append(r'C:\qvisten_pipeline\qshot_testing\qshot-3')
 
 import qshot

@@ -2,6 +2,7 @@ import time
 import re
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
+from qshot.qsix import map
 
 # wrong: 0010 B025R4OS 2* - % on both sides
 

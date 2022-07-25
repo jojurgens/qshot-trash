@@ -20,6 +20,7 @@ from qshot import loggers
 from qload import publish_scratch
 from qload.constants import HOOKS
 from qshot.qsix import basestring
+from qshot.qsix import reload
 
 if c.MAYA:
 	import maya.cmds as mc

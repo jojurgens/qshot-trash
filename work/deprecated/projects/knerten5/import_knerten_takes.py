@@ -20,6 +20,7 @@ from qshot.lib.qpath.fastwalk import fastwalk
 import qshot.lib.qpath._scandir.scandir as scandir
 import qshot.entities.version.scan_folders4 as scanfolders
 from qshot.editorial import f2t
+from qshot.qsix import map
 
 
 class ImportTakes(object):

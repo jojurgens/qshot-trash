@@ -9,6 +9,7 @@ from UserList import UserList
 import qshot
 from qshot.qsix import unicode
 from qshot.qsix import basestring
+from qshot.qsix import map
 qshot.RAISE_HELL('Imseq')
 
 from qshot.lib.qpath import Path

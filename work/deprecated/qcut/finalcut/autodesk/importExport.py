@@ -7,6 +7,7 @@ from __future__ import print_function
 import os
 import re
 import tempfile
+from qshot.qsix import reload
 
 # jj -------------------------------------------------------------------------
 # Make this independent of Maya

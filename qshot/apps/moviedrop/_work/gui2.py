@@ -36,6 +36,8 @@ import output_paths
 import moviedrop
 from qshot.qsix import basestring
 from qshot.qsix import unicode
+from qshot.qsix import reload
+from qshot.qsix import map
 
 RELOAD = True
 

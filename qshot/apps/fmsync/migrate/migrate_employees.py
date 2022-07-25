@@ -2,6 +2,7 @@
 # -*- coding: utf-8 -*-
 from __future__ import print_function
 from qshot.qsix import unicode
+from qshot.qsix import reload
 """
 
 TODO: Svein otto Vesteng

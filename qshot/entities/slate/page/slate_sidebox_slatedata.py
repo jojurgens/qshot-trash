@@ -3,6 +3,8 @@ from __future__ import print_function
 from  qshot import api
 import qshot.entities.shot.page.shot_sidebox_shotdata as shotbox
 from qshot import loggers
+from qshot.qsix import map
+from qshot.qsix import range
 LOG = loggers.getLogger(__name__)
 
 

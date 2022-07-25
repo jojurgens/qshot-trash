@@ -9,6 +9,7 @@ import qshot.config as CONFIG
 import qshot.loggers
 from qshot.lib.qpath import Path
 from qshot.qsix import unicode
+from qshot.qsix import range
 
 class ThreadManager(QtCore.QObject):
 	__logname = 'qshot.threads.ThreadManager'

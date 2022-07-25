@@ -1,4 +1,6 @@
 from __future__ import print_function
+from qshot.qsix import map
+from qshot.qsix import reload
 __all__ = ['addCustomShotAttrs', 'clearImagePlaneCache', 'connectAudio', 'connectLockedAttr',
            'hasAttr', 'setClipTransparency', 'setImagePlaneCache', 'setLockedAttr']
 

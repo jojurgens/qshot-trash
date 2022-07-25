@@ -1,5 +1,6 @@
 from __future__ import print_function
 from qshot.qsix	import basestring, long
+from qshot.qsix import map
 
 __all__ = ['Status', 'Statuses', 'GalleryStatuses', 'get_statuses', 'get_all_statuses',
            'get_status_color', 'get_status_name_icon_weight', 'get_status_groups',

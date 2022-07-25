@@ -6,6 +6,7 @@ http://qt-project.org/forums/viewthread/24104/#111591
 from __future__ import print_function
 
 from PyQt4 import QtGui,QtCore
+from qshot.qsix import range
 Qt = QtCore.Qt
 
 class ResizableWidget(QtGui.QFrame):

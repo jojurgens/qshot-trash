@@ -7,6 +7,7 @@ import qshot.config.environment as env
 from qshot import Path
 import qshot.thumbnail.config_thumbnail as thumb_config
 from qshot import loggers
+from qshot.qsix import map
 LOG = loggers.getLogger(__name__)
 
 

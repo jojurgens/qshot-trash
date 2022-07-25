@@ -4,6 +4,7 @@ import doctest
 
 import datetime as dt
 import qshot.entities.version.scan_folders as scan
+from qshot.qsix import range
 
 # ------------------------------------------------------------------------------
 EPOCH = 1366972117.4811699 # 2013-04-26 12:28:37.000004

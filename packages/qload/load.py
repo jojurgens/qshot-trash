@@ -19,6 +19,7 @@ from qload import constants as c
 
 from qshot import loggers
 from qshot.qsix import basestring
+from qshot.qsix import map
 LOG = loggers.getLogger(__name__)
 
 def load_filelist(entities, filters, order_by='code'):

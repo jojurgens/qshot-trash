@@ -2,6 +2,7 @@ from __future__ import print_function, absolute_import
 from qshot.qsix import basestring, UserList
 from qshot.qsix import long
 from qshot.qsix import unicode
+from qshot.qsix import map
 __all__ = ['Entity','EntityList']
 
 import time, sys

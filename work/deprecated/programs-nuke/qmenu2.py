@@ -1,6 +1,7 @@
 """Adds commands to existing qmenu"""
 import nuke
 import qshot
+from qshot.qsix import reload
 qshot.RAISE_HELL('qshot.puke deprecated!')
 
 def qmenu(menu=None):

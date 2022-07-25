@@ -1,6 +1,7 @@
 from __future__ import print_function
 from qshot.sql.helpers import execute
 from qshot.sql.model import Task, Shot
+from qshot.qsix import range
 S = Shot
 import time
 TM = time.time()

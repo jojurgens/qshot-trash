@@ -6,6 +6,7 @@ import qshot.icons2 as _qicons
 from qshot import loggers
 from qshot.qsix import basestring
 from qshot.qsix import long
+from qshot.qsix import range
 
 LOG = loggers.getLogger(__file__)
 

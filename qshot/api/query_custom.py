@@ -1,6 +1,7 @@
 from __future__ import print_function, absolute_import
 import qshot.config as CONFIG
 from .db import execute_query
+from qshot.qsix import map
 
 # asset search hack $9383df
 def filter_shots_by_assets(filters, project_id, previous_result=None, caller=''):

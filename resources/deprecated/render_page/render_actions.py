@@ -3,6 +3,7 @@ from qshot import Path
 from qshot.qt import QtGui, QtCore, Qt
 import render_page.render_reader as render_reader
 from qshot.qsix import long
+from qshot.qsix import map
 
 def assprobe(job_ids, copy_files=False):
 	commands = []

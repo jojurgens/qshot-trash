@@ -12,6 +12,7 @@ from qshot.actions import create_files_gui
 
 from qshot import loggers
 from qshot.qsix import unicode
+from qshot.qsix import map
 
 SHOW_EXTRA_SHIT = True
 

@@ -1,4 +1,5 @@
 from __future__ import print_function, absolute_import
+from qshot.qsix import map
 __all__ = ['Config2']
 
 import os, time

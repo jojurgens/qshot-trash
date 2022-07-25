@@ -1,6 +1,7 @@
 import math, sys
 from qshot.qt.QtCore import Qt, QTimer
 from qshot.qt.QtGui import *
+from qshot.qsix import range
 
 class Overlay(QWidget):
 

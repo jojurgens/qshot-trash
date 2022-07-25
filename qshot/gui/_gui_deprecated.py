@@ -7,6 +7,7 @@ import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
 from qshot.qsix import long
 from qshot.qsix import basestring
+from qshot.qsix import map
 SHOW_LINKBUTTON_1 = False
 SHOW_LINKBUTTON_2 = False # next to ProjectMenuButton
 

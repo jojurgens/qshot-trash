@@ -33,18 +33,20 @@ if PY3:
 	basestring = str
 	from importlib import reload
 	from collections import UserList
+
+	def MAP(typ, values):
+		return list(map(typ, values))
+
+	def RANGE(*values):
+		return list(range(*values))
+
 else:
 	long = long
 	unicode = unicode
 	basestring = basestring
 	reload = reload
 	from UserList import UserList
-
-def MAP(typ, values):
-	return list(map(typ, values))
-
-def RANGE(*values):
-	return list(range(*values))
+	map = map
 
 
 """

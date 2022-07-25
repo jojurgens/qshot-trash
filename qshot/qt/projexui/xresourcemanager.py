@@ -26,6 +26,8 @@ import sys
 import qshot.qt.projexui
 import qshot.qt.projexui._qt_hack
 from qshot.qt.projexui._qt_hack import QtCore
+from qshot.qsix import range
+from qshot.qsix import map
 
 # define globals
 log = logging.getLogger(__name__)

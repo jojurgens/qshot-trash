@@ -14,6 +14,8 @@ from __future__ import division
 from __future__ import print_function
 from qshot.qsix import basestring
 from qshot.qsix import long
+from qshot.qsix import map
+from qshot.qsix import range
 __all__ = ['TaskSync']
 
 import time

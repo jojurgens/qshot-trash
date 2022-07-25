@@ -12,6 +12,8 @@ import qload
 from qload import publish_scratch
 from qload import requests
 from qshot.qsix import basestring
+from qshot.qsix import map
+from qshot.qsix import reload
 
 LOG = loggers.getLogger(__name__)
 

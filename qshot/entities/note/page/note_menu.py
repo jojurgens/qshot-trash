@@ -6,6 +6,7 @@ import qshot.gui.menus
 import qshot.api as api
 
 from qshot import loggers
+from qshot.qsix import map
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	_log = loggers.getLogger(__name__+'.ViewContextMenu')

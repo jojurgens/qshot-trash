@@ -8,6 +8,7 @@ import qshot.icons2 as qicons
 #import qshot.carlos_paint as carlos_paint
 import carlos_paint
 import time
+from qshot.qsix import range
 
 _CACHE = Path(__file__).parent / 'shot_cache.pcl'
 _USE_CACHE = False

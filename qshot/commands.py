@@ -17,6 +17,7 @@ from qshot import constants as c
 from qshot import Path
 import qshot.projectpaths.projectpaths as prp
 from qshot.qsix import basestring
+from qshot.qsix import reload
 
 ##def resolve_args(entity_type, *args):
 ##	if len(args)==1:

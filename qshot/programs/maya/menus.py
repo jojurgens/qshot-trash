@@ -2,6 +2,7 @@ from __future__ import print_function
 import os
 import qshot
 from qshot.qt import QtCore, QtGui
+from qshot.qsix import reload
 try:
 	import pymel.all as p
 	import qshot.programs.maya.commands as qcmd

@@ -2,6 +2,7 @@ from __future__ import print_function
 from future.utils import raise_
 import os, sys, time, imp
 import datetime as dt
+from qshot.qsix import map
 
 # -----------------------------------------------------------------------------
 if __name__=='__main__':

@@ -7,6 +7,8 @@ import datetime as dt
 from datetime import date, timedelta, datetime
 from qshot.qsix import basestring
 from qshot.qsix import long
+from qshot.qsix import range
+from qshot.qsix import map
 
 PRINT = False
 

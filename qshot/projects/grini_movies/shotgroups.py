@@ -12,6 +12,7 @@ import qshot.config.naming as qname
 
 import qshot.api._base as base
 import qshot.api.db as db
+from qshot.qsix import map
 
 def create(first, *others):
 	'''Add all ``others`` shot to the same collections as ``first``.

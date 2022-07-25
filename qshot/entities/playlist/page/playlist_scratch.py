@@ -1,4 +1,5 @@
 from qshot.qt import QtGui, QtCore, Qt
+from qshot.qsix import range
 question = QtGui.QMessageBox.question
 import qshot.gui.pages.entity_page as entity_page
 from qshot.sql.model import PlayItem, Playlist, Shot, Version

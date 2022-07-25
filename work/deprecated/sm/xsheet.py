@@ -1,4 +1,5 @@
 from __future__ import print_function
+from qshot.qsix import map
 
 def create_xsheets(projectname, seqname, callback=None,
                    overwrite=False, _swallow=False,

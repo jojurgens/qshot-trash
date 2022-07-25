@@ -7,6 +7,7 @@ from array import array
 
 import six
 from six.moves import urllib
+from qshot.qsix import map
 
 iteritems = six.iteritems
 reprlib = six.moves.reprlib

@@ -3,6 +3,7 @@
 from __future__ import print_function, absolute_import, unicode_literals
 import os, sys, imp, time
 import datetime as dt
+from qshot.qsix import reload
 reload(sys)
 sys.setdefaultencoding('UTF8')
 

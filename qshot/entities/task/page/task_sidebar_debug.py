@@ -9,6 +9,8 @@ from qshot.lib import qdebug
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets as qtw
 import qshot.qt.qtwidgets2 as qtw2
+from qshot.qsix import range
+from qshot.qsix import map
 
 SHOW_BOX_DEBUG_WIDGETS = False
 SHOW_DEBUG_WIDGET = qshot.DEV2022

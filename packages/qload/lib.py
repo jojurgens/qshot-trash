@@ -9,6 +9,7 @@ from qshot import loggers
 from qload import constants as c
 from qshot.qsix import basestring
 from qshot.qsix import unicode
+from qshot.qsix import map
 
 if c.MAYA:
 	import maya.cmds as mc

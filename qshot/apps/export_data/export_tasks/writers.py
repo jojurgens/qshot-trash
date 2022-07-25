@@ -3,6 +3,7 @@ import sys
 from qshot import Path, sdict, constants as c
 import config
 from qshot.qsix import unicode
+from qshot.qsix import map
 
 class WriterRow(sdict):
 	pass

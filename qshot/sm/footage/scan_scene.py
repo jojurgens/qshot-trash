@@ -3,6 +3,8 @@ from __future__ import print_function
 import time
 from datetime import datetime
 from qshot.qsix import unicode
+from qshot.qsix import range
+from qshot.qsix import map
 
 # ------------------------------------------------------------------------------
 if __name__=='__main__':

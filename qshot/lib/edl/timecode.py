@@ -2,6 +2,8 @@ from __future__ import absolute_import, print_function
 from qshot.qsix import unicode, basestring, long
 
 from .frames_per_second import FPS
+from qshot.qsix import map
+from qshot.qsix import range
 
 class TimeCode(unicode):
 	'''

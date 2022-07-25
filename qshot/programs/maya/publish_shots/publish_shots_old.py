@@ -13,6 +13,7 @@ This will be changed in Qshot 3.0.
 from __future__ import print_function
 from qshot.qsix import basestring
 from qshot.qsix import unicode
+from qshot.qsix import map
 __all__  = ['CachedShots', 'Cutlist_to_Qshot', 'MayaPublish', 'get_db_project',
             'get_logname', 'mayaPublish', 'seq_from_path',
             'validateShotNames', 'validateUniqueNames', 'publishCommand']

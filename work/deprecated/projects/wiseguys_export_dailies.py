@@ -3,6 +3,7 @@ import os, sys, imp
 import datetime as dt
 import sys
 from qshot.qsix import basestring
+from qshot.qsix import map
 sys.path.insert(1, r'c:\qvisten_pipeline\qshot\qshot-master')
 
 if __name__=='__main__':

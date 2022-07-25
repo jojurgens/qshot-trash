@@ -10,6 +10,7 @@ import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 import qshot.config.tasks as config_tasks
 from qshot import loggers
+from qshot.qsix import map
 PRTIME= loggers.print_timing
 
 _NO_VALUE = qshot._NO_VALUE

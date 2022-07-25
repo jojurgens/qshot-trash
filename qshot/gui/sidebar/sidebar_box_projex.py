@@ -3,6 +3,7 @@ import pprint
 
 from qshot.qt import QtGui, Qt, QtCore
 from qshot.qsix import basestring
+from qshot.qsix import range
 q = QtGui
 
 import qshot

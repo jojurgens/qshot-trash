@@ -1,6 +1,8 @@
 """ Defines a multi-taggable widget object, like a magnet board. """
 from __future__ import print_function
 from qshot.qsix import unicode
+from qshot.qsix import range
+from qshot.qsix import map
 
 # define authorship information
 __authors__         = ['Eric Hulser']

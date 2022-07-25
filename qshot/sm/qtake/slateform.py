@@ -9,6 +9,8 @@ import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.programs.dragon.config as dragon_config
 from qshot.qsix import long
+from qshot.qsix import reload
+from qshot.qsix import range
 
 
 class SlateForm(QtGui.QWidget):#, shotform._FormBase):

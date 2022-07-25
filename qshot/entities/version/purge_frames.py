@@ -2,6 +2,7 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function
 import os, sys, time, socket
+from qshot.qsix import map
 
 # ------------------------------------------------------------------------------
 if __name__=='__main__':

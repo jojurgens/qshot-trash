@@ -69,6 +69,7 @@ import qshot
 from qshot import odict, Path
 from qshot.qsix import unicode
 from qshot.qsix import basestring
+from qshot.qsix import range
 
 SLATE_DIR = r'N:/kardemommeby/feature/output/shoot'
 

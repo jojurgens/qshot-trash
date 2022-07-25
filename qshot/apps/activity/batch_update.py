@@ -4,6 +4,7 @@ import sys
 import time
 import datetime as dt
 import cPickle
+from qshot.qsix import map
 
 # ------------------------------------------------------------------------------
 # set sys.path

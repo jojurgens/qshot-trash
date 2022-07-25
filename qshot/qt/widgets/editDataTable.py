@@ -11,6 +11,7 @@ from __future__ import print_function, absolute_import, division
 from qshot.qt import QtCore, QtGui
 from qshot import loggers
 from qshot.qsix import unicode
+from qshot.qsix import range
 __version__ = '0.0.2'
 #*******************************************************************
 #

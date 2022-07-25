@@ -30,6 +30,8 @@ Creation Date:  November 17, 2009
 
 """
 from __future__ import print_function
+from qshot.qsix import reload
+from qshot.qsix import range
 
 def evalMel(code):
 	return p.mel.eval(code)

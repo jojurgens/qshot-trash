@@ -1,4 +1,5 @@
 from __future__ import print_function
+from qshot.qsix import reload
 __all__ = ['CreateShotWindow', 'createCamera', 'createShot', 'duplicateCamera',
            'getNewShotValues', 'getSelectedCamera', 'renumberShots']
 

@@ -6,6 +6,7 @@ import os
 from qshot import Path, api
 import qshot.api.db as db
 import qshot.projectpaths.assetpath2 as assetpath2
+from qshot.qsix import map
 
 
 def resolve_asset_db_path(asset, assetdir_only=False):

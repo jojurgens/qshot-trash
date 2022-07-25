@@ -8,6 +8,7 @@ import qshot
 from qshot import helpers as h, constants as c
 from . import qshot_hours as qs_read
 from . import qore_hours as fm_read
+from qshot.qsix import range
 
 class FmActivityRow(qshot.sdict):
 	def __init__(self, data):

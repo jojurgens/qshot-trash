@@ -8,6 +8,7 @@ import sys
 import timeit
 import time
 from qshot.qsix import unicode
+from qshot.qsix import range
 print(sys.executable)
 
 import warnings

@@ -15,6 +15,7 @@ import sys
 
 from .text import nativestring as nstr
 from qshot.qsix import unicode
+from qshot.qsix import range
 
 # initialize the main projex logger class
 logger = logging.getLogger(__name__)

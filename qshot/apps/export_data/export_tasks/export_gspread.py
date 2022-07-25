@@ -14,6 +14,7 @@ import types
 from gspread.exceptions import SpreadsheetNotFound, WorksheetNotFound, APIError
 import qshot
 from qshot.sql.model import Asset
+from qshot.qsix import range
 
 def read_service_account_credentials_from_file(filename):
 	"""Reads a JSON file with Google API credentials

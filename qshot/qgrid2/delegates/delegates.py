@@ -1,4 +1,6 @@
 from __future__ import print_function, absolute_import
+from qshot.qsix import reload
+from qshot.qsix import range
 
 __all__ = ['CheckBoxDelegate', 'ComboDelegate', 'CompleterDelegate',
 		   'HtmlDelegate', 'ImageDelegate', 'ProgressBarDelegate',

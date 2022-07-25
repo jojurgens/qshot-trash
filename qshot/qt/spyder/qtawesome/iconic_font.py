@@ -25,6 +25,7 @@ from qshot.qt.QtCore import QObject, QPoint, QRect, Qt
 from qshot.qt.QtGui import (QColor, QFont, QFontDatabase, QIcon, QIconEngine,
                         QPainter, QPixmap)
 from qshot.qt.QtGui import QApplication
+from qshot.qsix import range
 try:
     from six import unichr
 except:

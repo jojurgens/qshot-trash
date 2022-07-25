@@ -4,6 +4,7 @@ import time
 import datetime as dt
 from qshot.qsix import basestring
 from qshot.qsix import unicode
+from qshot.qsix import map
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
 	import imp; x = os.path.dirname(__file__)

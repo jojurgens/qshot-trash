@@ -4,6 +4,7 @@ from future.utils import raise_
 import random
 from qshot.qsix import unicode
 from qshot.qsix import basestring
+from qshot.qsix import range
 
 try:
 	import pymel.all as p

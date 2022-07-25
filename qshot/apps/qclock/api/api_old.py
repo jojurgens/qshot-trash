@@ -9,6 +9,7 @@ from qshot import loggers
 from qshot.apps.qclock_old import qshot_readers
 from . import filemaker
 from . import api
+from qshot.qsix import map
 
 
 class Api(api.Api):

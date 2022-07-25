@@ -1,5 +1,5 @@
 from __future__ import print_function, absolute_import
-from qshot.qsix import basestring, long, MAP
+from qshot.qsix import basestring, long, map
 
 __all__ = ['DateQuery', '_any_or_none', 'date', 'do_condition', 'is_m2o', 'like',
            '_one_to_many', '_cleanup_condition', 'shotdata_get_filters',
@@ -737,7 +737,7 @@ class DateQuery(api_query.QuerySet):
 			elif custom=='Next Month':
 				days = self.get_days_in_month(offset=1)
 
-			first, last = MAP(str, days)
+			first, last = map(str, days)
 			q = q.filter(start<=last, end>=first)
 
 		elif date:

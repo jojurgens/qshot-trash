@@ -10,6 +10,7 @@
 
 import sgtk
 from sgtk.platform.qt import QtCore, QtGui
+from qshot.qsix import range
 
 
 class BubbleWidget(QtGui.QFrame):

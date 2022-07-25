@@ -5,6 +5,7 @@ from qshot.sql.helpers import execute
 import ujson
 from qshot.qsix import basestring
 from qshot.qsix import long
+from qshot.qsix import map
 
 keys = [
     'MISSING',

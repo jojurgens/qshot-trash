@@ -16,6 +16,8 @@ import qshot.qt.widgets.accordion as accordion
 import sidebar_filters as sbf
 from __init__ import _SideBarGui_base
 from qshot.qsix import basestring
+from qshot.qsix import map
+from qshot.qsix import range
 accordion.AccordionWidget.NoDragDrop = True
 
 _PREFSLOG = loggers.getLogger('qshot.PREFS.gui_main')

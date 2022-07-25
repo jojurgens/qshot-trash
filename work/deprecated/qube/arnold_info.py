@@ -3,6 +3,7 @@ from warnings import warn
 import os,sys,time
 import datetime as dt
 from qshot.qsix import long
+from qshot.qsix import map
 # ------------------------------------------------------------------------------
 # set sys.path
 if __name__=='__main__':

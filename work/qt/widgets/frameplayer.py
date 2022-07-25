@@ -22,6 +22,7 @@ http://openalea.gforge.inria.fr
 LICENSE: CeCILL-C (compatible with LGPL)
 """
 from __future__ import print_function
+from qshot.qsix import map
 
 STYLESHEET = '''
     QSlider::handle:horizontal {
