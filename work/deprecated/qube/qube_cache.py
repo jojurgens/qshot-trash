@@ -18,6 +18,7 @@ from future.utils import raise_
 import os, sys, time, imp
 import datetime as dt
 import argparse
+from qshot.qsix import long
 
 DRY_RUN = False
 SYNCPOINT_GROUP = 'qube_cache-1.1'

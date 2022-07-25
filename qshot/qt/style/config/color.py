@@ -11,6 +11,8 @@ import qshot.core
 from qshot import odict as _odict
 from qshot.qt import QtGui,QtCore,Qt
 from qshot.qt.color import Color2
+from qshot.qsix import long
+from qshot.qsix import basestring
 
 # py3 conversion fail
 if qshot._GUI_STYLE=='light':

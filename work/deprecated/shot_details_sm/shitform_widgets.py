@@ -14,6 +14,8 @@ import qshot.icons2 as qicons2
 import shitform_actions
 
 from qshot.loggers import getLogger
+from qshot.qsix import unicode
+from qshot.qsix import basestring
 
 STARTTEXT = ('This TextEdit provides autocompletions for words that have ' +
 'more than MINIMUM_LENGTH characters.\nYou can trigger autocompletion using %s\n\n'''% (

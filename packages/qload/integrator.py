@@ -9,6 +9,8 @@ from qshot import Path
 from qload.constants import HOOKS
 from qload import constants as c
 from qload import lib
+from qshot.qsix import basestring
+from qshot.qsix import unicode
 
 if c.MAYA:
 	import maya.cmds as mc

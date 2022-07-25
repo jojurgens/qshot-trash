@@ -2,6 +2,7 @@ from __future__ import print_function
 import subprocess
 #-------------------------------------------------------------------------------
 import os,sys,imp
+from qshot.qsix import unicode
 x = os.path.dirname(__file__)
 while os.path.basename(x) != 'qshot':
 	x = os.path.dirname(x)

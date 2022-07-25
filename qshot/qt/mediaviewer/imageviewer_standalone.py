@@ -22,6 +22,7 @@ import sys
 # ====================================================================
 #Some extra stuff needed with PyQt4, not with PySide
 import sip
+from qshot.qsix import basestring
 for thing in ('QDate', 'QDateTime', 'QString', 'QTextStream',
               'QTime', 'QUrl', 'QVariant'):
 	sip.setapi(thing, 2)

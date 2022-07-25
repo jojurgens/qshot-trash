@@ -10,6 +10,7 @@ from qshot.qt import QtCore
 from qshot.core.preferences import set_preference_value
 
 from qshot import loggers
+from qshot.qsix import basestring
 _PREFSLOG = loggers.getLogger('qshot.PREFS.main_config')
 
 _DRAGDROP_GLOBAL_PREFS_HACK = {}

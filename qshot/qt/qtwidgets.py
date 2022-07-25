@@ -1,6 +1,7 @@
 from __future__ import print_function
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
+from qshot.qsix import basestring
 q = QtGui
 DRAW_OBJECTNAME = False
 NO_FOCUS = True

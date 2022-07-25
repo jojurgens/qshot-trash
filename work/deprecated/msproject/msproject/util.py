@@ -1,6 +1,7 @@
 import qshot
 import lib
 from __init__ import WRAP_WIN32_OBJECTS
+from qshot.qsix import basestring
 if WRAP_WIN32_OBJECTS:
 	from object_types import MsTask
 

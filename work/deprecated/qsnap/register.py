@@ -6,6 +6,8 @@ import platform
 import warnings
 import qshot35
 import json
+from qshot.qsix import unicode
+from qshot.qsix import long
 
 try:
 	from yaml import safe_dump, safe_load

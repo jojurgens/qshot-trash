@@ -5,6 +5,8 @@ from qshot.lib.qpath import Path
 from qshot.lib.qpath.pathstr import splitnum
 from qshot.lib.dicts import sdict
 import qshot.config as CONFIG
+from qshot.qsix import unicode
+from qshot.qsix import basestring
 
 FILETYPES = ['jpg','jpeg','exr','png','tif','tiff','tga','dpx','iff'] # make this a global config
 

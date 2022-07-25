@@ -8,6 +8,7 @@ import qshot.qgrid.menus as qgrid_menus
 import qshot.icons2 as qicons
 from qshot.entities.columnschema.page.__init__ import _SHOW_ALL_PROJECTS_HACK
 from qshot.entities.shot.page.shot_toolbar import *
+from qshot.qsix import unicode
 
 
 class ToolBar(ToolBar):

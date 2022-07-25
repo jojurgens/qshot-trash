@@ -8,6 +8,7 @@ import unittest
 from fnmatch import fnmatch
 import os, sys
 from random import randint
+from qshot.qsix import unicode
 
 _PY3 = sys.version_info.major==3
 if _PY3:

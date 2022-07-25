@@ -3,6 +3,8 @@ import os, sys, time
 import warnings
 import traceback
 from fnmatch import fnmatch
+from qshot.qsix import basestring
+from qshot.qsix import unicode
 
 def format_traceback(err=None, stack=None, show_locals=False,
                      exclude_unittest_package=True):

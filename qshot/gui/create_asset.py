@@ -11,6 +11,7 @@ import qshot.projectpaths.resolve_path2 as resolve_path2
 import qshot.sql.model as m
 import qshot.ui.create.create_asset_ui as create_asset_ui
 import create_entities
+from qshot.qsix import unicode
 
 class CreateAsset(create_entities.CreateEntity):
 	entity_type = 'Asset'

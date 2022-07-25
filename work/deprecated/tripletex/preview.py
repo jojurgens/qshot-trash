@@ -1,6 +1,8 @@
 import datetime as dt
 import warnings
 import qshot
+from qshot.qsix import basestring
+from qshot.qsix import unicode
 
 def repr_tripletext_reader(self):
 	def shorten_data(x, max_len=300):

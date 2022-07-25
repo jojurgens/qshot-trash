@@ -1,5 +1,7 @@
 from __future__ import print_function
 import os, sys, time
+from qshot.qsix import unicode
+from qshot.qsix import long
 TM = time.time()
 tm = time.time()
 

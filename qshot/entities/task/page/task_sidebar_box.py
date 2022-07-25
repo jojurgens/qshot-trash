@@ -25,6 +25,7 @@ from qshot import loggers
 
 # Loading functions moved to separate module for the time being
 import qshot.entities.task.page.task_sidebar_load as sb_load
+from qshot.qsix import basestring
 
 class TaskSidebarDelegate(delegates_base.BaseDelegate):
 

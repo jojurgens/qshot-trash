@@ -25,6 +25,8 @@ import qshot.ui.qshot_header2_ui # use qshot_header_ui for no menuBar
 import qshot.gui.menus as menus
 
 from qshot.qt import QtCore, QtGui, Qt, QT_VERSION
+from qshot.qsix import unicode
+from qshot.qsix import basestring
 LOG = loggers.getLogger(__name__)
 
 _extra_debug_buttons = False #qshot.USERNAME in ('jo', 'jo.jurgens') or 'dev' in __file__

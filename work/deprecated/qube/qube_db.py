@@ -1,6 +1,7 @@
 from __future__ import print_function
 import os, sys, time
 import datetime as dt
+from qshot.qsix import long
 tm = time.time()
 
 # ------------------------------------------------------------------------------

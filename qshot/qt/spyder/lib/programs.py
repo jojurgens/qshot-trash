@@ -15,6 +15,7 @@ import imp
 import re
 
 import qshot.qt.spyder.lib.encoding as encoding # jj import fix
+from qshot.qsix import basestring
 
 def is_program_installed(basename):
     """Return program absolute path if installed in PATH

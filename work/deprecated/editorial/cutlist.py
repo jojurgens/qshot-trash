@@ -1,5 +1,6 @@
 from __future__ import print_function
 import os,sys,time
+from qshot.qsix import basestring
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
 	# Add this version of Qshot to top of sys.path when running this file directly

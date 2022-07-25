@@ -14,6 +14,7 @@ import traceback
 import sys
 
 from .text import nativestring as nstr
+from qshot.qsix import unicode
 
 # initialize the main projex logger class
 logger = logging.getLogger(__name__)

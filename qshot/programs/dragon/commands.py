@@ -4,6 +4,7 @@ import sys
 # ------------------------------------------------------------------------------
 # set sys.path
 import os, imp
+from qshot.qsix import basestring
 x = os.path.dirname(__file__)
 while os.path.basename(x) != 'qshot':
 	x = os.path.dirname(x)

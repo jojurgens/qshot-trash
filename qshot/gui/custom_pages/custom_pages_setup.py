@@ -7,6 +7,7 @@ import qshot.config
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.qt.spyder.icon_manager as ima
+from qshot.qsix import basestring
 CUSTOM_PAGE_DIR = os.path.dirname(__file__)
 
 

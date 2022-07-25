@@ -1,3 +1,5 @@
+from qshot.qsix import long
+from qshot.qsix import unicode
 
 # Utilities
 is_number = lambda x: isinstance(x, (int, long, float, complex, bool)) # nice.

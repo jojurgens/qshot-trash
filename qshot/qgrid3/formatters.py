@@ -8,6 +8,7 @@ import warnings
 import qshot
 import qshot.icons2 as qicons
 import qshot.lib.timedate as timedate
+from qshot.qsix import basestring
 
 
 def date_dataSetter(itemX, rowObjectX, colConfigX, rowDataX):

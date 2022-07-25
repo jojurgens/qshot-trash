@@ -30,6 +30,7 @@ from qshot.qt.QtCore import QTimer
 import qshot.qt.spyder.icon_manager as ima
 from qshot.qt.mediaviewer.vlc.player_widgets import FullScreenWidget, SettingsMenu
 from qshot import loggers
+from qshot.qsix import unicode
 
 
 # https://wiki.videolan.org/VLC_command-line_help/

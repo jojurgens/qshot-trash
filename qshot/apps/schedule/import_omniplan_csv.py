@@ -3,6 +3,7 @@ from __future__ import print_function, division
 import os
 import time
 import csv
+from qshot.qsix import unicode
 csv.register_dialect('commatose', delimiter=',')
 """
 ASSETS	(FRA TASKS)			(TIL SEKVENS)

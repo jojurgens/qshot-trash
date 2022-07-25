@@ -12,6 +12,7 @@ import qshot.entities.skattefunn.page.skattefunn_config as conf
 import qshot.entities.skattefunn.page.skattefunn_actions as ac
 
 import qshot.icons2 as qicons
+from qshot.qsix import basestring
 TT_ICON = qicons.logos.tripletex_16.QPixmap
 FM_ICON = qicons.logos.filemaker_16.QPixmap
 

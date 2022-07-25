@@ -12,6 +12,7 @@ import qshot.qgrid.data as qgrid_data
 import qshot.qgrid.columns as qgrid_columns
 import qshot.qt.style.config.color as colorconf
 from qshot.qt.color import Color2
+from qshot.qsix import long
 
 class ColumnConfig(qgrid_columns.ColumnConfig2):#import qshot.qgrid.grid_delegate as delegate
 	def __init__(self, project, gridConfig):

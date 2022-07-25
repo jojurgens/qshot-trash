@@ -11,6 +11,7 @@
 import sgtk
 from sgtk.platform.qt import QtCore, QtGui
 from .shotgun_field_manager import ShotgunFieldManager
+from qshot.qsix import unicode
 
 
 # a list of class member names accumulated at import time. these names will be

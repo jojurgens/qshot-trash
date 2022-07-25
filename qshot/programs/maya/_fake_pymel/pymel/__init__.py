@@ -3,6 +3,7 @@
 import api
 import util
 import mel
+from qshot.qsix import unicode
 
 class ALL(object):
 	def __getattr__(self, key):

@@ -17,6 +17,7 @@ import qshot.gui.readers as rd
 from . import entity_grid
 
 from qshot import loggers
+from qshot.qsix import basestring
 LOG = loggers.getLogger(__name__)
 
 def emitSaveTaskSignal(self, what, column, value):

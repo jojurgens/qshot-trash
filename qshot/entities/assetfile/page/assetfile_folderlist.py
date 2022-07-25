@@ -14,6 +14,8 @@ from qshot import loggers
 import qshot.gui.widgets.projectmenu as projectmenu
 from qshot.qt.widgets.lineEdit import ClearableLineEdit
 from qshot.api.gallery import folder_hierarchy
+from qshot.qsix import unicode
+from qshot.qsix import basestring
 
 CACHE = Path(Path(__file__).parent, '_cache/pickle_%s_%s.pcl')
 def _with(x):

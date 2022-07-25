@@ -12,6 +12,7 @@ import qshot.config._stupid_gui_config as config_gui
 import qshot.icons2 as qicons
 import qshot.qt.spyder.icon_manager as ima
 import qshot.sql.helpers as sqh
+from qshot.qsix import basestring
 
 SPLASHSCREEN.showMessage('qshot.gui.pages.entity_page')
 tm = time.time()

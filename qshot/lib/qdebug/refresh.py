@@ -145,6 +145,7 @@ import fnmatch
 from types import UnboundMethodType, FunctionType, ClassType
 import linecache
 import fnmatch
+from qshot.qsix import long
 
 # jj hack
 def ignore_hack(module):

@@ -11,6 +11,7 @@ and to restore the original settings once the blast has finished.
 from __future__ import print_function
 
 import sys
+from qshot.qsix import basestring
 if 'maya' in sys.executable:
 	import pymel.all as p
 else:

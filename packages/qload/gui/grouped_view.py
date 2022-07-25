@@ -50,6 +50,7 @@ import qload.projectfile.projectfile_scratch as projectfile_scratch
 import qload.projectfile.projectfile_menu as projectfile_menu
 import qshot.qgrid2.delegates.delegates_base as qgrid_delegates
 import qshot.qt.tank.tk_framework_qtwidgets.view as tk_view
+from qshot.qsix import basestring
 
 class GroupedViewModel(QtGui.QStandardItemModel):
     def __init__(self, parent=None, entities=None):

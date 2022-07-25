@@ -5,6 +5,8 @@ import os
 #from datetime import *
 import datetime as dt
 from datetime import date, timedelta, datetime
+from qshot.qsix import basestring
+from qshot.qsix import long
 
 PRINT = False
 

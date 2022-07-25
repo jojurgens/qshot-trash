@@ -11,6 +11,7 @@ import PySide.QtCore
 import PySide.QtGui
 import hiero.ui
 import ThumbnailExportTask
+from qshot.qsix import unicode
 
 class ThumbnailExportUI(hiero.ui.TaskUIBase):
 

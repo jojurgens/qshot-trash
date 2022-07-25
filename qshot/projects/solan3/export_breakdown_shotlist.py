@@ -2,6 +2,7 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function
 import os,sys
+from qshot.qsix import unicode
 sys.path.append('C:\qvisten_pipeline\qshot\qshot\projects\hakkebakke\scripts\export_breakdown_shotlist.pyw')
 sys.path.append(os.path.dirname(__file__))
 

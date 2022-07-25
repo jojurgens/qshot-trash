@@ -2,6 +2,7 @@ from __future__ import print_function, absolute_import
 
 import os, time
 from datetime import datetime
+from qshot.qsix import basestring
 ttime = time.time
 
 import qshot

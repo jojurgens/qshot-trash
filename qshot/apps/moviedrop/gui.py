@@ -36,6 +36,8 @@ import qshot.thumbnail.image as image
 from .ui import export_movie_ui as ui
 from . import output_paths
 from . import export
+from qshot.qsix import basestring
+from qshot.qsix import unicode
 
 RELOAD = False
 

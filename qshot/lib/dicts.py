@@ -45,6 +45,7 @@ The usual dict methods all return dict content alphabetized by key: ::
 '''
 # TODO: `sorted` will fail if mixing string and numbers in Python 3
 from __future__ import print_function
+from qshot.qsix import basestring, unicode, long
 
 import sys, time
 import qshot

@@ -8,6 +8,7 @@
 from qshot.qt.QtCore import Property, QSize, Signal, Slot
 from qshot.qt.QtGui import QColor, QIcon, QPixmap
 from qshot.qt.QtGui import QColorDialog, QHBoxLayout, QLineEdit, QPushButton
+from qshot.qsix import basestring
 
 # Local imports
 #from spyder.py3compat import is_text_string

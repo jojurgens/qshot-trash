@@ -3,6 +3,7 @@
 https://github.com/laanwj/qfilesizer
 """
 from qshot.qt import QtGui, QtCore, Qt
+from qshot.qsix import basestring
 
 #from PySide import QtGui, QtCore
 #Qt = QtCore.Qt

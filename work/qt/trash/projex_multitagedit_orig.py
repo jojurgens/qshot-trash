@@ -13,6 +13,7 @@ __email__           = 'team@projexsoftware.com'
 
 LOGGING = True
 from qshot.loggers import getLogger, getLogName
+from qshot.qsix import unicode
 _LOGNAME = getLogName(__file__)
 
 nativestring = unicode

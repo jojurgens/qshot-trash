@@ -1,5 +1,6 @@
 import qshot as _qshot
 import qshot.qt.widgets.stateful as _stateful
+from qshot.qsix import basestring
 
 class _SideBarGui_base(_stateful.StatefulScrollArea):
 	"""Put the init for this Qt class in another file, to make code refresh work"""

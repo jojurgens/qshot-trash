@@ -12,6 +12,8 @@ https://msdn.microsoft.com/en-us/library/office/ff866495.aspx
 """
 from __future__ import division
 from __future__ import print_function
+from qshot.qsix import basestring
+from qshot.qsix import long
 __all__ = ['TaskSync']
 
 import time

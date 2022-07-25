@@ -1,4 +1,5 @@
 from __future__ import print_function, absolute_import
+from qshot.qsix import basestring
 
 # Column/grouping menus receive Controller and/or Controller.gridConfig.
 # GroupingMenu calls methods on Controller directly. This is because I'm a

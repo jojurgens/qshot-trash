@@ -15,6 +15,7 @@ import projectfile_scratch
 import qload.load as load
 
 from qshot import loggers
+from qshot.qsix import basestring
 
 class Page(qshot.gui.pages.entity_page.EntityPage):
 	page_type = 'PublishFile'

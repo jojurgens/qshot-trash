@@ -1,5 +1,6 @@
 from qshot.qt import QtGui,Qt,QtCore
 from qshot.qt.QtGui import QColor, QBrush
+from qshot.qsix import basestring
 
 
 ##QtGui.QColor, QtGui.QBrush = QColor, QBrush

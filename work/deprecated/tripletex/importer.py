@@ -52,6 +52,8 @@ Update Qshot
 
 from __future__ import division
 from __future__ import print_function
+from qshot.qsix import basestring
+from qshot.qsix import unicode
 __all__ = ('TruckerTexas main TIMING update_db_tasks'
            ' setup_ipython update_bid_days copy_seq_to_shot RAW_INPUT CSV_DIR').split(' ')
 

@@ -2,6 +2,7 @@ import sys
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.tank.tk_framework_qtwidgets.view import (
     GroupedListView, GroupWidgetBase, GroupedListViewItemDelegate)
+from qshot.qsix import basestring
 
 # very simple model/view example:
 """

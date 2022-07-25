@@ -2,6 +2,8 @@ from __future__ import print_function
 import os, sys, time
 from os.path import dirname, normpath, join as joinpath
 import datetime as dt
+from qshot.qsix import unicode
+from qshot.qsix import basestring
 ##print('[qshot_command.py] sys.argv: ' + ' '.join(sys.argv))
 
 def _import_hacks():

@@ -3,6 +3,7 @@ import time
 import pprint
 import json
 import datetime # need this or eval
+from qshot.qsix import basestring
 
 try:
 	import jinja

@@ -15,6 +15,8 @@ import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets2 as qtw
 
 from qshot import loggers
+from qshot.qsix import unicode
+from qshot.qsix import basestring
 LOG = loggers.getLogger(__name__)
 
 

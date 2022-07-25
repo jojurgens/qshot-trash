@@ -44,6 +44,8 @@ from . import arnold_info as arninfo
 from . import qube_jobinfo3 as qube_jobinfo3
 from . import _qb as qb
 from qshot import loggers
+from qshot.qsix import long
+from qshot.qsix import basestring
 LOG = loggers.getLogger(__name__)
 
 def main(jobs=None, print_=False, timing=True, tables=True):

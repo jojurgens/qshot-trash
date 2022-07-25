@@ -4,6 +4,8 @@ import os
 from fnmatch import fnmatch
 import qshot
 from qshot import Path
+from qshot.qsix import basestring
+from qshot.qsix import unicode
 
 ##import re
 ##>>> insensitive_hippo = re.compile(re.escape('hippo'), re.IGNORECASE)

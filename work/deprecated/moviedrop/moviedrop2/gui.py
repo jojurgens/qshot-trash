@@ -22,6 +22,8 @@ import moviedrop2.ui.export_movie_ui as ui
 import moviedrop2.export as export
 import moviedrop2.output_paths as output_paths
 import moviedrop2.progressbar as progressbar
+from qshot.qsix import unicode
+from qshot.qsix import basestring
 
 RELOAD = False
 

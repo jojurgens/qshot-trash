@@ -5,6 +5,7 @@ import subprocess
 import qshot
 from qshot import Path
 from qshot.qt import QtGui, QtCore, Qt
+from qshot.qsix import basestring
 
 def launch_files(projectname, files, program='', parent=None):
 	if isinstance(files, basestring):

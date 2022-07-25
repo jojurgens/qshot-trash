@@ -12,6 +12,7 @@ import qshot.gui.widgets as qswidgets
 import qshot.qt.widgets.checkBoxCombo as checkBoxCombo
 import qshot.gui.widgets.statusCombo as statusCombo
 import qshot.gui.sidebar.sidebar_comborow as comborow
+from qshot.qsix import basestring
 
 class UsersPerStepThread(NoCrashThread):
 	gotit = QtCore.pyqtSignal(dict)

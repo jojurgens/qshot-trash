@@ -2,6 +2,8 @@
 from __future__ import print_function
 import os
 import sys
+from qshot.qsix import long
+from qshot.qsix import unicode
 reload(sys)
 sys.setdefaultencoding('UTF8')
 

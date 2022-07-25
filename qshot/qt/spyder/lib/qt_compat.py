@@ -22,6 +22,8 @@ import os
 import sys
 
 from qshot.qt.QtGui import QFileDialog
+from qshot.qsix import basestring
+from qshot.qsix import unicode
 
 #===============================================================================
 # QVariant conversion utilities

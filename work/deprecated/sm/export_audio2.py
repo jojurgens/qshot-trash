@@ -40,6 +40,7 @@ from __future__ import print_function
 # set sys.path
 from future.utils import raise_
 import os,sys,imp, time
+from qshot.qsix import long
 x = os.path.dirname(__file__)
 while os.path.basename(x) != 'qshot':
 	x = os.path.dirname(x)

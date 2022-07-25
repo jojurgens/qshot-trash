@@ -26,6 +26,7 @@ from qshot.lib.dicts import odict
 import qshot.qt.widgets.checkBoxCombo as newCombo
 
 from qshot import loggers
+from qshot.qsix import basestring
 _LOG = loggers.getLogger(__name__)
 
 class _ComboModel(QStandardItemModel):

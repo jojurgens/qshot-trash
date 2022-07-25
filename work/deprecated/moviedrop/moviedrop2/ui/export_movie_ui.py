@@ -2,6 +2,7 @@
 # -*- coding: utf-8-*-
 
 from qshot.qt import QtCore, QtGui
+from qshot.qsix import unicode
 def tr(x, text, *xxx):
 	return text
 utf8 = unicode

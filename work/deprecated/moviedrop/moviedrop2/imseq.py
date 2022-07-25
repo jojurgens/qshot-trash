@@ -10,6 +10,8 @@ from qshot.lib.dicts import sdict
 import qshot.config as CONFIG
 import qshot.entities.version.scan_folders4 as scan
 import qshot.lib.qpath.imseq as qpath_imseq
+from qshot.qsix import unicode
+from qshot.qsix import basestring
 
 FILETYPES = ['jpg','jpeg','exr','png','tif','tiff','tga','dpx','iff'] # make this a global config
 

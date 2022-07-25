@@ -9,6 +9,7 @@ from __future__ import print_function, absolute_import, division
 
 import os, sys, time
 from datetime import date, timedelta
+from qshot.qsix import unicode
 _total_time = time.time()
 
 import qshot

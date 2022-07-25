@@ -10,6 +10,7 @@ import sys
 
 from HTMLParser import HTMLParser
 from encodings.aliases import aliases
+from qshot.qsix import unicode
 
 # utilize the inflect engine if possible for plurarlize and singularize
 try:

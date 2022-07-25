@@ -8,6 +8,8 @@ from qshot import Path, sdict
 from  qshot.core.exceptions import ArgumentError
 import qshot.projectpaths.assetpath2 as ap2
 import qshot.sql.schema
+from qshot.qsix import basestring
+from qshot.qsix import long
 
 
 class Context(object):

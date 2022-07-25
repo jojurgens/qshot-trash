@@ -18,6 +18,7 @@ from publish_scratch import MISSING_FILES_THUMBNAIL, _DEFAULT_THUMBNAIL
 from qload import constants as c
 
 from qshot import loggers
+from qshot.qsix import basestring
 LOG = loggers.getLogger(__name__)
 
 def load_filelist(entities, filters, order_by='code'):

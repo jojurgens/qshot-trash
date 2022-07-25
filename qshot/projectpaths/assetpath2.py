@@ -3,6 +3,7 @@ Much simplified version of ``assetpath``, which just has way too much magic
 """
 
 from __future__ import print_function
+from qshot.qsix import basestring
 
 
 # IMPORTANT! This is used elsewere:

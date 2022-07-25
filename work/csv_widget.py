@@ -2,6 +2,7 @@
 #-*- coding:utf-8 -*-
 from __future__ import print_function
 import csv, os
+from qshot.qsix import unicode
 csv.register_dialect('google', delimiter='\t', quotechar='"')
 HERE = os.path.dirname(__file__)
 

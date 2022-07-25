@@ -11,6 +11,7 @@ import qshot.sql.model as m
 import qload
 from qload import publish_scratch
 from qload import requests
+from qshot.qsix import basestring
 
 LOG = loggers.getLogger(__name__)
 

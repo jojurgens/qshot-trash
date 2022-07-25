@@ -2,6 +2,7 @@ import api
 import util
 import mel
 from qshot.lib.dicts import DictMixin
+from qshot.qsix import unicode
 
 def about(**kwargs):
 	if 'version' in kwargs or 'v' in kwargs:

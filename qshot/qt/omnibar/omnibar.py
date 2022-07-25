@@ -33,6 +33,8 @@ import qshot.qt.omnibar.constants as constants
 import qshot.icons2 as qicons2
 from qshot import Path
 from qshot.lib.qdebug.testdata import ANIMALS
+from qshot.qsix import unicode
+from qshot.qsix import basestring
 
 
 class OmnibarDelegate(QtGui.QStyledItemDelegate):

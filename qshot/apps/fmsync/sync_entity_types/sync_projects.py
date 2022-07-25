@@ -8,6 +8,7 @@
 from __future__ import print_function, absolute_import
 import os, sys, imp
 from qshot.apps.fmsync.filemaker import execute_fm_query
+from qshot.qsix import unicode
 
 #from pprint import pprint
 reload(sys)

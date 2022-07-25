@@ -10,6 +10,7 @@ import qshot.config.tasks as config_tasks
 import qshot.entities.assetfile.page.assetfile_menu as assetfile_menu
 
 from qshot import loggers
+from qshot.qsix import basestring
 LOG = loggers.getLogger(__name__)
 
 class GalleryViewer(mediaviewer.MediaViewer):

@@ -14,6 +14,7 @@ sip API incompatibility issue in spyderlib's non-gui modules)
 """
 import os, sys
 import os.path as osp
+from qshot.qsix import unicode
 
 
 def get_module_path(modname):

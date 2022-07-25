@@ -5,6 +5,7 @@ used to crash a lot up until July 2021). Once we feel it's safe, we'll
 refactor this whole thing big time"""
 
 from __future__ import print_function, absolute_import
+from qshot.qsix import basestring
 
 __all__ = ['Grouping2018']
 

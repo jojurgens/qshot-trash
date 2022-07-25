@@ -60,6 +60,7 @@ from qshot import loggers as _loggers
 import _qshot_bootstrap
 from _init_qt import (QT_VERSION, _PYQT4, _PYQT5,
                       _PYSIDE1, _PYSIDE2, _PYSIDE, _QT5)
+from qshot.qsix import long
 _LOG = _loggers.getLogger('qshot.qt')
 
 # -----------------------------------------------------------------------------

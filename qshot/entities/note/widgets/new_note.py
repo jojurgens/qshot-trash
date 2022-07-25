@@ -11,6 +11,7 @@ import qshot.entities.note.widgets as note_widgets
 import qshot.entities.note.widgets.text as text_widgets
 
 from qshot import loggers
+from qshot.qsix import unicode
 _NOTES_LOGNAME = note_init._getLogName(__file__)
 
 class NewNoteBox(QtGui.QFrame):

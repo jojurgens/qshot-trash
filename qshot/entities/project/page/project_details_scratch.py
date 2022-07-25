@@ -2,6 +2,8 @@
 
 # Absolute crap code. Most of this is deprecated or should be
 
+from qshot.qsix import basestring, unicode, long
+
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth

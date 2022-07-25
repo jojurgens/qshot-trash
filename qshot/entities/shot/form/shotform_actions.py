@@ -9,6 +9,8 @@ import qshot.sql.model as m
 import qshot.entities.shot.form.shotform_assetboxes as assetboxes
 
 from qshot import loggers
+from qshot.qsix import basestring
+from qshot.qsix import long
 LOG = loggers.getLogger(__name__)
 
 COPY_SHOTDATA  = 'copy_shotdata'

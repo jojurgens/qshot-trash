@@ -7,6 +7,7 @@ import qshot.qt.widgets.stateful2 as stateful2
 from qshot.lib.qdebug import typecheck
 from ..entity_page import EntityPage
 from . import circlejerk
+from qshot.qsix import basestring
 
 
 """

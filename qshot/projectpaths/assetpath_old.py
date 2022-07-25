@@ -1,6 +1,8 @@
 # -*- coding: utf-8-*-
 
 from __future__ import print_function
+from qshot.qsix import basestring, unicode, long
+
 import time
 import qshot
 from qshot import Path

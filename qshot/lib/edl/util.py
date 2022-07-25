@@ -3,6 +3,7 @@ import os
 from qshot.lib.edl.EDL import EditList, Cut
 from qshot.lib.edl.timecode import FPS
 from qshot.lib.dicts import sdict
+from qshot.qsix import basestring
 
 
 

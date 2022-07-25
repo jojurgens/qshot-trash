@@ -494,6 +494,7 @@ you can use list slicing notation:
 new_table = old_table[0:5]
 """
 from __future__ import print_function
+from qshot.qsix import basestring, unicode, long
 
 __version__ = "0.7.2"
 

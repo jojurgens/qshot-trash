@@ -30,6 +30,7 @@ import fnmatch
 from qshot.qt import QtGui,QtCore,Qt
 import qshot.qt.omnibar.constants as constants
 from qshot.qt.omnibar.loader import LoaderThread
+from qshot.qsix import unicode
 
 TAG_EDITOR = True
 

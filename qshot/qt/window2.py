@@ -5,6 +5,8 @@ from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt import set_windows_app_id, mayaWindow
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets2 as qtw
+from qshot.qsix import basestring
+from qshot.qsix import unicode
 
 
 class FunkyCore(qtw.Base):

@@ -10,6 +10,7 @@ init.add_to_syspath()
 from qshot import Path
 
 _CONVERT_PROTECTED = [__file__,
+					  r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\qsix.py',
                       r'c:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\api\_all.py']
 
 # to access function to patch
@@ -34,6 +35,8 @@ CR = '\r'
 IGNORE = [
 	'/Deadline/',
 	'external/spyderlib-py26/',
+	'external/yaml/',
+	'external/yaml/',
 	'external/sqlalchemy/',
 	'/work!/',
 	]
@@ -43,7 +46,7 @@ def convert_py23(files, fixers=''):
 	errors = []
 	for i, f in enumerate(files):
 		if any([x in f.fslash for x in IGNORE]):
-			print('-' * 100 + '\n%i of %i: %s\nSkipping' % (i+1, len(files), f.bslash))
+			print('%i of %i: %s\nSkipping' % (i+1, len(files), f.bslash))
 			continue
 
 		print('-' * 100 + '\n%i of %i: %s' % (i+1, len(files), f.bslash))
@@ -71,6 +74,7 @@ def convert_py23(files, fixers=''):
 			try:
 				libmodernize.main.main(args)
 			except Exception as err:
+				libmodernize.main.main(args)
 				errors.append((f, repr(err)))
 				continue
 
@@ -105,10 +109,17 @@ if __name__=='__main__':
 	ROOT = r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev' # qshot.PACKAGE_ROOT
 	files = [f for f in Path(ROOT).walk(pattern=['*.py'], dirs=False)]
 	import libfuturize.fixes.fix_raise
+	import lib2to3.fixes
 
 	FIXERS = [
-			'libfuturize.fixes.fix_raise',
-			'lib2to3.fixes.fix_except',
+			#'libfuturize.fixes.fix_raise',
+			#'lib2to3.fixes.fix_except',
+
+
+			'qfixers.fix_long',
+			'qfixers.fix_unicode',
+			'qfixers.fix_basestring'
+
 			#                                        #'lib2to3.fixes.fix_raise',
 			#                                        'libfuturize.fixes.fix_print_with_import',
 			#                                        #'libfuturize.fixes.fix_basestring')]

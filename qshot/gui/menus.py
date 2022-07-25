@@ -20,6 +20,8 @@ import qshot.thumbnail
 from qshot.qt.qthelpers import makeAction
 
 from qshot import loggers
+from qshot.qsix import long
+from qshot.qsix import unicode
 
 class MainMenuBar(object):
 

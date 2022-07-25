@@ -23,6 +23,7 @@ import qshot.entities.note.widgets.new_note as new_note
 
 from qshot import loggers
 import qshot.entities.note.__init__ as note_init
+from qshot.qsix import basestring
 _NOTES_LOGNAME = note_init._getLogName(__file__)
 
 

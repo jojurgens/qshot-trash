@@ -12,6 +12,8 @@ and sharpening makes the final file larger and also introduces more
 "JPEG ringing" around sharp interfaces.
 """
 from __future__ import print_function
+from qshot.qsix import unicode
+from qshot.qsix import long
 
 # speed tests, different image formats
 ##sourcedir, destdir = Path(r'C:\blur'), Path(r'C:\blur\png')

@@ -2,6 +2,7 @@ from __future__ import print_function
 import os, sys, imp
 import datetime as dt
 import sys
+from qshot.qsix import basestring
 sys.path.insert(1, r'c:\qvisten_pipeline\qshot\qshot-master')
 
 if __name__=='__main__':

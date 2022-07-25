@@ -6,6 +6,7 @@ import datetime as dt
 import qshot
 from qshot import loggers
 from qshot.apps.qclock_old import qshot_readers
+from qshot.qsix import basestring
 
 try:
 	from ...config import constants as const

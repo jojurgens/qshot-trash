@@ -19,6 +19,7 @@ q001.0_s001.0_render-fix_ludvigsen-v002
 """
 from __future__ import print_function
 import os
+from qshot.qsix import basestring
 
 IGNORE_CASE = False
 LAYER_NAMES_ALLOW_CAPS = False

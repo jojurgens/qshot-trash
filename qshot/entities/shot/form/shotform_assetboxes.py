@@ -15,6 +15,8 @@ import qshot.gui.pages.entity_page
 
 
 from qshot import loggers
+from qshot.qsix import unicode
+from qshot.qsix import basestring
 LOG = loggers.getLogger(__name__)
 
 class AssetTab(QtGui.QWidget):

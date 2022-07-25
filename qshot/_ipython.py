@@ -1,3 +1,4 @@
+from qshot.qsix import unicode
 # Some of this may be outdated
 
 PROPERTY_LIST_TEMPLATE = u"""

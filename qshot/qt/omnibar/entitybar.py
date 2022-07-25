@@ -12,6 +12,8 @@ import qshot.api.shot as api_shot
 import constants
 import omnibar
 import loader
+from qshot.qsix import basestring
+from qshot.qsix import long
 
 HTML_TEMPLATES = {
     'Shot': (

@@ -18,6 +18,8 @@ out iin detail. These include:
 ``gridConfig`` can contain additional overrides. Obviously this all needs to be cleaned up.
 """
 from __future__ import print_function, absolute_import
+from qshot.qsix import basestring
+from qshot.qsix import long
 __all__ = ['ColumnConfig', 'ColumnConfig2',  'ColumnConfig3',
 		   '_EmptyCellValues', 'Column', 'ColumnList', 'EMPTY_CELL']
 

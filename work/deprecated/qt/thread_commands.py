@@ -1,6 +1,7 @@
 
 
 from future.utils import raise_
+from qshot.qsix import unicode
 class CommandThread(NoCrashThread):
 	report = QtCore.Signal(unicode, unicode, object) # rollbar
 	showMessage = QtCore.Signal(str, str, unicode) # level, title, message

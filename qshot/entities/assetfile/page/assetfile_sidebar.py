@@ -15,6 +15,7 @@ import qshot.gui.sidebar.sidebar_datebox as sidebar_datebox
 import qshot.entities.assetfile.page.assetfile_sidebar_presets as filter_presets
 import qshot.entities.assetfile.page.assetfile_folderlist as folderlist
 import qshot.config.tasks as config_tasks
+from qshot.qsix import basestring
 
 
 class SideBarTabWidget(QtGui.QTabWidget):

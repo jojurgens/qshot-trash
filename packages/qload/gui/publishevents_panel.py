@@ -1,6 +1,7 @@
 from __future__ import division, print_function as _print_function
 import os, sys
 import time
+from qshot.qsix import long
 
 _SPLASHSCREEN = None
 if __name__=='__main__':

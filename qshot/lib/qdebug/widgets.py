@@ -3,6 +3,7 @@ from __future__ import print_function, absolute_import
 import os, sys
 
 from . import _IN_QSHOT
+from qshot.qsix import unicode
 
 if 'maya' in sys.executable.lower() and not _IN_QSHOT:
 	import qshot35 as qshot

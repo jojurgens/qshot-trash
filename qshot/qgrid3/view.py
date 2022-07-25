@@ -4,6 +4,7 @@ http://doc.qt.io/qt-4.8/qtreeview-members.html
 
 """
 from __future__ import print_function, absolute_import
+from qshot.qsix import basestring, unicode, long
 
 __all__ = ['TreeView', 'ListView', '_ViewBase']
 

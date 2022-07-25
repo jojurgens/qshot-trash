@@ -13,6 +13,7 @@ from __future__ import print_function
 
 import os
 from xml.sax import make_parser, handler
+from qshot.qsix import basestring
 try:
     from StringIO import StringIO
 except ImportError:

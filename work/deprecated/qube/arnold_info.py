@@ -2,6 +2,7 @@ from __future__ import print_function
 from warnings import warn
 import os,sys,time
 import datetime as dt
+from qshot.qsix import long
 # ------------------------------------------------------------------------------
 # set sys.path
 if __name__=='__main__':

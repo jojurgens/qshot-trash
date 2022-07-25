@@ -67,6 +67,8 @@ from socket import gethostname
 
 import qshot
 from qshot import odict, Path
+from qshot.qsix import unicode
+from qshot.qsix import basestring
 
 SLATE_DIR = r'N:/kardemommeby/feature/output/shoot'
 

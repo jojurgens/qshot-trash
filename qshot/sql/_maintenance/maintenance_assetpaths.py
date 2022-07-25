@@ -5,6 +5,7 @@ import qshot.projectpaths.assetpath_old as assetpath_old
 import qshot.projectpaths.assetpath2 as asp
 import qshot.sql.events
 import qshot.sql.model as m
+from qshot.qsix import basestring
 
 def __cleanup_assetpaths(projectname, assetnames=None, overwrite=True, commit=True, events=False):
 	qshot.sql.events.NO_EVENTS2 = not events

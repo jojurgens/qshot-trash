@@ -54,6 +54,8 @@ import socket
 
 import qshot
 from qshot import odict, Path
+from qshot.qsix import unicode
+from qshot.qsix import basestring
 
 ROOT = 'N:/kardemommeby/feature'
 SLATE_DIR = r'//qfile01.qvisten.no/storage/kardemommeby/feature/output/shoot'

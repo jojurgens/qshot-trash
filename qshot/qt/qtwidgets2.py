@@ -55,6 +55,7 @@ from __future__ import print_function
 import qshot
 import qshot.qt
 from qshot.qt import QtGui, QtCore, Qt
+from qshot.qsix import basestring
 
 PRINT_SETATTR = False
 PRINT_HIERARCHY = False

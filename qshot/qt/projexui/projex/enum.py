@@ -5,6 +5,7 @@ enumerated types
 
 # use the text module from qshot.qt.projexui.projex
 from qshot.qt.projexui.projex import text
+from qshot.qsix import long
 
 
 class enum(dict):

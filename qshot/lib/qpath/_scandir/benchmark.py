@@ -7,6 +7,7 @@ import stat
 import sys
 import timeit
 import time
+from qshot.qsix import unicode
 print(sys.executable)
 
 import warnings

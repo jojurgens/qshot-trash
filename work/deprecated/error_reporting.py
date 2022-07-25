@@ -7,6 +7,8 @@ import six
 import os, sys, time
 import warnings
 import traceback
+from qshot.qsix import basestring
+from qshot.qsix import unicode
 # ophWERgaa0jbbWqt4lv83
 
 

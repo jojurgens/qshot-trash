@@ -1,6 +1,7 @@
 from qshot.gui.form import entity_form
 import qshot.entities.version.page.version_cell as version_cell
 import version_form_ui
+from qshot.qsix import unicode
 
 class Form(entity_form.Form):
 	entity_type = 'Computer'

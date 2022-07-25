@@ -6,6 +6,7 @@ from __future__ import print_function
 import time
 import datetime as dt
 import sys
+from qshot.qsix import basestring
 sys.stdout.flush()
 
 # -----------------------------------------------------------------------------

@@ -2,6 +2,7 @@ from __future__ import print_function
 import os, time
 import qshot.lib.helpers as h
 from _import_modules import *
+from qshot.qsix import basestring
 dk = dictKeys
 
 import qshot

@@ -1,3 +1,4 @@
+from qshot.qsix import basestring
 
 def isQtInstance(obj, names):
 	if isinstance(names, basestring):

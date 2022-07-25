@@ -3,6 +3,7 @@ import six
 
 import os, sys, time
 import datetime as dt
+from qshot.qsix import unicode
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
 	import imp; x = os.path.dirname(__file__)

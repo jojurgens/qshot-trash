@@ -1,4 +1,5 @@
 from __future__ import print_function
+from qshot.qsix import basestring, unicode, long
 
 """BUGS:
 * When reverting/deleting attachments, doesn't update until switch entity (sometimes)

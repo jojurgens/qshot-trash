@@ -12,6 +12,7 @@ import qshot.sql._sqlalchemy_imports as sq
 import qshot.lib.qpath as _qpath
 import qshot.sql.base as _base
 from qshot import loggers
+from qshot.qsix import basestring
 
 
 class Version(_base.EntityBase, _base.DeclarativeBase,

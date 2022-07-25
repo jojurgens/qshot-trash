@@ -38,6 +38,7 @@ import qshot.sm.takepaths as take_paths
 import qshot.programs.dragon.cuts as take_cuts
 import qshot.programs.dragon.scan_scene as scan
 import qshot.config as CONFIG
+from qshot.qsix import long
 BREAK = 39389832
 
 def _handle_error(message, error_callback, exception_type=Exception):

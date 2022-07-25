@@ -2,6 +2,7 @@
 import qshot
 import _qshot_bootstrap
 from qshot.qt import QtCore, QtGui, QtWebKit
+from qshot.qsix import unicode
 
 class ActivityTab(QtGui.QWidget):
 	def __init__(self, parent, APPX, addTabCallback, config_page):

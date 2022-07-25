@@ -1,3 +1,5 @@
+from qshot.qsix import basestring, unicode, long
+
 import warnings
 import qshot
 from qshot.qt import QtGui, QtCore, Qt

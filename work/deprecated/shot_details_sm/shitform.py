@@ -1,6 +1,7 @@
 # -*- coding: utf-8-*-
 """This is still in use, but it's old shitcode that should be completely rewritten"""
 from __future__ import print_function
+from qshot.qsix import basestring
 
 __all__ = ['Details', 'Form', 'prent2']
 

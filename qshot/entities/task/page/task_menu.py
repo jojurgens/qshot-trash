@@ -11,6 +11,7 @@ import qshot.gui.menus
 from qshot.actions import create_files_gui
 
 from qshot import loggers
+from qshot.qsix import unicode
 
 SHOW_EXTRA_SHIT = True
 

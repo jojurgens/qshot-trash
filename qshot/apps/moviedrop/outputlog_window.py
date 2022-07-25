@@ -6,6 +6,7 @@ import time
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.window import MainWindow as FunkyWindow
 import qshot.loggers as loggers
+from qshot.qsix import unicode
 
 
 class LogWindow(FunkyWindow):

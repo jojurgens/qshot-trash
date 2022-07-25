@@ -4,6 +4,7 @@ import time
 import datetime as dt
 
 from qshot.qt import QtGui, QtCore, Qt
+from qshot.qsix import unicode
 if 'maya' in sys.executable:
 	import pymel.all as p
 else:

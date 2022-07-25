@@ -3,6 +3,7 @@ from __future__ import print_function
 import os, sys
 import socket
 from qshot import Path
+from qshot.qsix import basestring
 
 try:
 	from Deadline.DeadlinesConnect import DeadlineCon

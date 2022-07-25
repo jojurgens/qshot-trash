@@ -10,6 +10,7 @@ import pprint
 import qshot
 from qshot.qt import QtGui, QtCore, Qt, NoCrashThread
 from qshot import Path
+from qshot.qsix import basestring
 
 SHOW_POPUP = False
 if 1:

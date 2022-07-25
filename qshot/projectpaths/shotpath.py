@@ -1,4 +1,6 @@
 from __future__ import print_function
+from qshot.qsix import basestring, unicode, long
+
 import os
 from qshot import Path, odict
 import qshot.config.tasks as cnft

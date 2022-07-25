@@ -14,6 +14,7 @@ from qshot.qt import QtCore, QtGui
 import qshot.config
 from qshot.config._stupid_gui_config import look
 from qshot import loggers
+from qshot.qsix import basestring
 LOG = loggers.getLogger(__name__)
 
 COLORS = look['colors']

@@ -7,6 +7,7 @@ import pymel.all as p
 from qshot.qt import QtGui, Qt, QtCore, mayaWindow
 import qshot.qt.qthelpers as qth
 import qtray.launcher as launcher
+from qshot.qsix import long
 
 
 def parentedQtray(parent):

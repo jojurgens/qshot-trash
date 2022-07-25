@@ -6,6 +6,7 @@ import qshot.api as api
 import qshot.config._stupid_gui_config as CONFIG2
 
 from qshot import loggers
+from qshot.qsix import unicode
 LOG = loggers.getLogger(__name__)
 
 def find_project(filters, extract=True, return_query=False, count_links=True,

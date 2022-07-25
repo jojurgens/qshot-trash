@@ -32,6 +32,7 @@ import six
 import os, sys, time
 import socket
 from datetime import datetime
+from qshot.qsix import long
 
 if __name__=='__main__':
 	_here = os.path.dirname(__file__)

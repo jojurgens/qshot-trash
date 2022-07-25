@@ -1,4 +1,5 @@
 from __future__ import print_function
+from qshot.qsix import unicode
 __all__ = ['SnapShot','main']
 
 import os, sys, time

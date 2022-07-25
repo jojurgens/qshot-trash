@@ -10,6 +10,7 @@ from qshot import qgrid
 
 from . import get_page_module
 from . import entity_grid_load
+from qshot.qsix import basestring
 
 C = qshot.constants
 

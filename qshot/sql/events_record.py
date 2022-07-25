@@ -3,6 +3,7 @@ from __future__ import print_function, absolute_import
 import time
 from . import _sqlalchemy_imports as sq
 from .base import DeclarativeBase
+from qshot.qsix import basestring
 DISABLE_META_COLUMN = True
 
 

@@ -9,6 +9,7 @@ from qshot.qt.QtGui import QColor, QBrush, QPalette
 from .. import config
 
 from qshot import loggers
+from qshot.qsix import unicode
 LOG = loggers.getLogger(__name__)
 
 def createPopups(parent):

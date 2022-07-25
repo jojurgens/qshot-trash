@@ -3,6 +3,7 @@ from __future__ import print_function
 import time
 import traceback
 import pprint
+from qshot.qsix import long
 
 # timing QGRID_STORE constants, not in much use yet
 QGRID_STORE = 'qgrid_store'

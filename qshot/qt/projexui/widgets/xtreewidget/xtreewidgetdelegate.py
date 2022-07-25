@@ -22,6 +22,7 @@ from qshot.qt.projexui.projex.text import nativestring
 from qshot.qt.projexui import resources
 
 from xtreewidgetitem import XTreeWidgetItem
+from qshot.qsix import unicode
 xtreewidget = LazyModule('qshot.qt.projexui.widgets.xtreewidget')
 
 class XTreeWidgetDelegate(QtGui.QItemDelegate):

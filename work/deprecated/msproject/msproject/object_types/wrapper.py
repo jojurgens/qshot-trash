@@ -1,4 +1,6 @@
 import _task_properties
+from qshot.qsix import basestring
+from qshot.qsix import long
 ASSERT_VALUE_WAS_SET = False
 
 DATE_FORMAT = '%Y-%m-%d %H:%M'

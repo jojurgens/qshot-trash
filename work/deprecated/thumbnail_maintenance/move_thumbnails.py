@@ -6,6 +6,7 @@ import qshot.thumbnail_party as thumbnail
 from qshot import Path
 from qshot.lib.helpers import str_safe
 import qshot.sql.model as m
+from qshot.qsix import basestring
 
 OLD_DIR = qshot.STORAGE_OLD
 NEW_THUMBNAILS = qshot.STORAGE + '/thumbnails/%s/%s'

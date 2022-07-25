@@ -1,4 +1,6 @@
 from __future__ import print_function, absolute_import
+from qshot.qsix import unicode
+from qshot.qsix import basestring
 
 """
 TagEditor1 is the old version that\s been used almost everywhere up til now

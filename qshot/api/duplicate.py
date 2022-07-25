@@ -5,6 +5,7 @@ from qshot.qsix import basestring
 import qshot
 import qshot.sql.model as m
 import qshot.sql.events
+from qshot.qsix import unicode
 qshot.sql.events.NO_EVENTS2 = True
 from qshot.sql.model import Project, Shot, Sequence, Version
 from qshot.api._base import resolve

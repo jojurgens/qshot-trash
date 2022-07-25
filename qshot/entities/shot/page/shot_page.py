@@ -12,6 +12,7 @@ import qshot.gui.pages.playback
 import qshot.entities.shot.page.shot_menu as shot_menu
 
 from qshot import loggers
+from qshot.qsix import basestring
 
 
 class Page(qshot.gui.pages.entity_page.EntityPage,

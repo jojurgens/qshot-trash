@@ -111,6 +111,7 @@ from __future__ import print_function
 # import qshot.programs.nuke.submit_qube as sub
 # sub.submit_from_nuke(gui=True, submitted_from='nuke_gui')
 import qshot
+from qshot.qsix import unicode
 qshot.RAISE_HELL('qshot.puke deprecated!')
 
 import os, sys

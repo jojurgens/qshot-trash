@@ -7,6 +7,8 @@ from __future__ import print_function
 import os, time
 from UserList import UserList
 import qshot
+from qshot.qsix import unicode
+from qshot.qsix import basestring
 qshot.RAISE_HELL('Imseq')
 
 from qshot.lib.qpath import Path

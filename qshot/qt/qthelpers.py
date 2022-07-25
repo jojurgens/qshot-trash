@@ -1,4 +1,6 @@
 from __future__ import print_function
+from qshot.qsix import basestring, unicode, long
+
 __all__ = ['addWidgetToolTips', 'createSpacer', 'findTopParent', 'getComboValue',
            'getValue', 'makeAction', 'makeBrush', 'makeColor', 'setComboValue',
            'setTextColor', 'setTip', 'setValue', 'setValue2', 'setWidgetBackground']

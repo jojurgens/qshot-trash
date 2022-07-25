@@ -19,6 +19,7 @@ Set the database config in qshot.sql.database, or pass a cuistom MySQL url ::
 import os, sys
 import argparse
 import qshot.startup
+from qshot.qsix import unicode
 
 parser = argparse.ArgumentParser()
 

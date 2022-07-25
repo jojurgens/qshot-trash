@@ -1,4 +1,5 @@
 from __future__ import print_function
+from qshot.qsix import unicode
 
 __version__ = '2.1'
 

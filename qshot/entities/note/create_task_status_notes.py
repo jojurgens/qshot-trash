@@ -7,6 +7,7 @@ import qshot.icons2 as qicons
 from qshot.qt import QtGui,QtCore,Qt
 from qshot.api._base import resolve
 import qshot.entities.note.ui.create_taskstatus_note_dialog_ui as ui
+from qshot.qsix import unicode
 
 LOG = loggers.getLogger(__name__)
 

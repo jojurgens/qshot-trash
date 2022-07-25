@@ -9,6 +9,7 @@ import warnings
 
 from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt, BlockAppSignals
+from qshot.qsix import basestring
 if __name__=='__main__':
 	_qapp = QtGui.QApplication([])
 

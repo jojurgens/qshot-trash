@@ -2,6 +2,7 @@ from __future__ import print_function
 import time
 from  qshot import api
 from qshot import loggers
+from qshot.qsix import unicode
 _debug = loggers.getLogger(__name__).debug
 
 

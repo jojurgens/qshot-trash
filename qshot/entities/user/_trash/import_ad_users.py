@@ -5,6 +5,7 @@ import active_directory # http://timgolden.me.uk/python/active_directory.html
 
 from qshot import Path, sdict, ArgumentError
 from qshot.programs.msproject.lib import pytime_to_datetime
+from qshot.qsix import unicode
 
 DOMAIN = "LDAP://qvisten.no/OU=HQ,OU=Qvisten Users,DC=qvisten,DC=no"
 IGNORE_DUPLICATE_USERS = ['qadmin2']

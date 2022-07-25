@@ -12,6 +12,7 @@ import qshot.qt.qthelpers as qth
 import qshot.gui.pages.entity_page
 
 from qshot import loggers
+from qshot.qsix import basestring
 LOG = loggers.getLogger(__name__)
 
 def loadAssetBoxes(self, assets):

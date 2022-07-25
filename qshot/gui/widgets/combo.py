@@ -4,6 +4,8 @@ import qshot as qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as _qicons
 from qshot import loggers
+from qshot.qsix import basestring
+from qshot.qsix import long
 
 LOG = loggers.getLogger(__file__)
 

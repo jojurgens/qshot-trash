@@ -7,6 +7,7 @@ from .. import app as qclock_app
 from ..config import constants as const, SHOW_COMMENT_POPUP
 
 from qshot import loggers
+from qshot.qsix import unicode
 LOG = loggers.getLogger(__name__)
 
 

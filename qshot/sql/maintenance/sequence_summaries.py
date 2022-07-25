@@ -1,5 +1,6 @@
 
 from __future__ import print_function
+from qshot.qsix import basestring
 
 if __name__=='__main__':
 	import os, sys, imp

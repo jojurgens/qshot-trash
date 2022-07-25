@@ -22,6 +22,7 @@ import six
 import os, sys, time
 import datetime as dt
 import imp
+from qshot.qsix import unicode
 
 
 if __name__ == '__main__':

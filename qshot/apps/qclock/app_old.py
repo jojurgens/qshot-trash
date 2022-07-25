@@ -11,6 +11,7 @@ from . import config
 from . import __version__, __minor_version__
 
 from qshot import loggers
+from qshot.qsix import unicode
 LOG = loggers.getLogger(__name__)
 
 

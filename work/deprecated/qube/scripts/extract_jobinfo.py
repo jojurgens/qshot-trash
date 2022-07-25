@@ -38,6 +38,8 @@ For example: ::
 from __future__ import print_function
 
 import os, sys, time, imp
+from qshot.qsix import long
+from qshot.qsix import basestring
 
 
 if __name__=='__main__':

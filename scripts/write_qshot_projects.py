@@ -6,6 +6,8 @@ import os, sys, time
 import socket
 import datetime as dt
 import pprint
+from qshot.qsix import unicode
+from qshot.qsix import long
 tm = time.time()
 
 sys.path.insert(1, os.path.dirname(os.path.dirname(__file__)))

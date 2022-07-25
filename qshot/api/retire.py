@@ -9,6 +9,7 @@ import qshot.sql.model as m
 from qshot.sql.model import Retired
 from qshot.lib.helpers import unicode_hack
 from ._base import resolve_entity, resolve_entities
+from qshot.qsix import unicode
 
 LOG = loggers.getLogger(__name__)
 

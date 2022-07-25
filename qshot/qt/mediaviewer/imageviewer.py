@@ -20,6 +20,7 @@ import platform
 import sys
 
 import qshot
+from qshot.qsix import basestring
 
 # avoid total Maya 2017 crash on QGraphicsScene.sceneChanged signal
 _SCENE_CHANGED_SIGNAL = False # not qshot.qt._PYSIDE2

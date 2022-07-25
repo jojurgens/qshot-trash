@@ -6,6 +6,8 @@ import sys
 import qshot
 from qshot import Path
 import untangle # path may need to be set by qshot.startup(), so import this last
+from qshot.qsix import basestring
+from qshot.qsix import unicode
 
 def read(xmlfile):
     from qshot import Path

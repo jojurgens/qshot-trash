@@ -1,5 +1,7 @@
 from __future__ import print_function
 from __future__ import absolute_import
+from qshot.qsix import basestring
+from qshot.qsix import long
 
 __all__ = ['Preferences']
 import time

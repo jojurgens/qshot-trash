@@ -4,6 +4,7 @@
 from __future__ import print_function
 import time
 import datetime as dt
+from qshot.qsix import unicode
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
 	import os,sys,imp

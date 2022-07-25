@@ -1,5 +1,6 @@
 from __future__ import print_function
 import os,sys
+from qshot.qsix import unicode
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
 	import imp; x = os.path.dirname(__file__)

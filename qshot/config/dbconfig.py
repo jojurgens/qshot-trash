@@ -27,6 +27,8 @@ from __future__ import print_function
 import time
 import qshot
 import qshot.sql.model as m
+from qshot.qsix import long
+from qshot.qsix import basestring
 TRUTHY_QUERIES = 0
 
 class ConfigEntry(object):

@@ -2,6 +2,7 @@ from __future__ import print_function
 import pprint
 
 from qshot.qt import QtGui, Qt, QtCore
+from qshot.qsix import basestring
 q = QtGui
 
 import qshot

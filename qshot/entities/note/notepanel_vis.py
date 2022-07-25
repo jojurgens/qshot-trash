@@ -3,6 +3,7 @@ import warnings
 import qshot
 from qshot.qt import Qt, QtGui
 import qshot.qt.qthelpers as qth
+from qshot.qsix import basestring
 
 ##class states:
 ##	SAVING_NOTE = 'saving_note'

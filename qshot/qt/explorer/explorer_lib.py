@@ -9,6 +9,8 @@ from qshot.qt.QtGui import QIcon, QKeyEvent, QKeySequence, QPixmap
 from qshot.qt.QtGui import (QAction, QApplication, QHBoxLayout, QLabel,
                             QLineEdit, QMenu, QStyle, QToolBar, QToolButton,
                             QVBoxLayout, QWidget, QFileDialog)
+from qshot.qsix import unicode
+from qshot.qsix import basestring
 
 PY2 = sys.version[0] == '2'
 PY3 = sys.version[0] == '3'

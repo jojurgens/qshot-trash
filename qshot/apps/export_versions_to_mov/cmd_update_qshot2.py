@@ -1,5 +1,6 @@
 from __future__ import print_function
 import os, sys, pprint
+from qshot.qsix import unicode
 print(sys.executable)
 # -----------------------------------------------------------------------------
 if __name__=='__main__':

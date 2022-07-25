@@ -1,6 +1,7 @@
 from __future__ import print_function
 import copy
 from intervals import Interval
+from qshot.qsix import unicode
 
 class Timecode(object):
 	"""A timecode"""

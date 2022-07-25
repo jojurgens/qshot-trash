@@ -1,6 +1,8 @@
 from __future__ import print_function, absolute_import
 import os, sys
 import logging
+from qshot.qsix import unicode
+from qshot.qsix import long
 
 _PY3 = sys.version_info.major==3
 if _PY3:

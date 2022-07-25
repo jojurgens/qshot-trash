@@ -2,6 +2,8 @@ from __future__ import print_function
 # Old crap gui script, moved from QScripts
 from future.utils import raise_
 import random
+from qshot.qsix import unicode
+from qshot.qsix import basestring
 
 try:
 	import pymel.all as p

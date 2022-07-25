@@ -5,6 +5,8 @@ import json
 import datetime
 from qshot import Path
 from qshot.thumbnail import extract_thumbnail
+from qshot.qsix import unicode
+from qshot.qsix import basestring
 
 def json_serial(obj):
 	if isinstance(obj, datetime.datetime):

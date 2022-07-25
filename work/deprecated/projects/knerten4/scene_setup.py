@@ -1,5 +1,7 @@
 from __future__ import print_function
 import sys
+from qshot.qsix import long
+from qshot.qsix import basestring
 
 if 'maya' in sys.executable:
 	import maya.cmds as m

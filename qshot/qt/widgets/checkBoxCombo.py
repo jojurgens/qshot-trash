@@ -25,6 +25,8 @@ from qshot.qt import QtCore, QtGui
 from qshot.lib.dicts import odict
 
 from qshot import loggers
+from qshot.qsix import unicode
+from qshot.qsix import basestring
 NAG = CONFIG.debug2.ANNOYING_LOGGING['qt.widgets.CheckBoxCombo']
 
 class ComboModel(QStandardItemModel):

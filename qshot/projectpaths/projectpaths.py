@@ -2,6 +2,8 @@
 
 """
 from __future__ import print_function
+from qshot.qsix import basestring, unicode, long
+
 import os, time
 import datetime as dt
 

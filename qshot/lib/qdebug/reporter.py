@@ -1,6 +1,7 @@
 from __future__ import print_function, absolute_import
 import six
 from qshot.qsix import reload
+from qshot.qsix import basestring
 
 __all__ = ['Reporter', 'report_exception', 'report_message', 'import_rollbar']
 

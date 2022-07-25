@@ -3,6 +3,8 @@ from _import_modules import *
 from _import_modules import _QBrush
 import _import_modules as CONFIG
 import UserList
+from qshot.qsix import unicode
+from qshot.qsix import basestring
 
 class DisplayData(object):
 	'''Convert list of keys/values to list of dicts for each entry,

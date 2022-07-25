@@ -10,6 +10,8 @@ import qshot.icons2 as qicons
 import shotform_actions as ac
 
 from qshot import loggers
+from qshot.qsix import unicode
+from qshot.qsix import basestring
 
 MINIMUM_LENGTH = 2
 HIGHLIGHT_COLOR = 119, 148, 174

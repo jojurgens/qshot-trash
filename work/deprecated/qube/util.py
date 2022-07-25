@@ -1,4 +1,6 @@
 import datetime as dt
+from qshot.qsix import basestring
+from qshot.qsix import long
 
 def interpret_date_argument(arg):
 	"""

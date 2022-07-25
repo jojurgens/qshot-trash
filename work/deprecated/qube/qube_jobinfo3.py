@@ -8,6 +8,7 @@ from __future__ import print_function
 import time, sys, os
 import datetime as dt
 import csv
+from qshot.qsix import long
 TM = time.time()
 # ------------------------------------------------------------------------------
 # set sys.path

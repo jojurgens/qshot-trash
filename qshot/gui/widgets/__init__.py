@@ -9,6 +9,8 @@ from qshot import loggers
 import qshot.config as _CONFIG
 import qshot.config.tasks as _config_tasks
 from qshot.gui.widgets.combo import EntityCombo3
+from qshot.qsix import unicode
+from qshot.qsix import basestring
 
 class EntityMenu(_QtGui.QMenu): # used in 2.6
 	signal_entitymenu_changed = _QtCore.Signal(object)

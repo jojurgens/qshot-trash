@@ -34,6 +34,8 @@ import qshot.lib.image as image
 import ui.export_movie_ui as ui
 import output_paths
 import moviedrop
+from qshot.qsix import basestring
+from qshot.qsix import unicode
 
 RELOAD = True
 

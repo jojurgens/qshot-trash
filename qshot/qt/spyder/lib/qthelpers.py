@@ -5,6 +5,7 @@ from qshot.qt.QtGui import (QAction, QStyle, QWidget, QIcon, QApplication,
                             QLabel, QVBoxLayout, QHBoxLayout, QLineEdit,
                             QKeyEvent, QMenu, QKeySequence, QToolButton)
 from qshot.qt.QtCore import (QObject, Qt, QLocale, QTranslator, QLibraryInfo)
+from qshot.qsix import unicode
 # /jj import fixes
 
 # jj replaced original function

@@ -4,6 +4,7 @@ from six import text_type as Unicode
 from six import string_types as Basestring
 from six import integer_types
 from six import viewitems, viewkeys, viewvalues
+from qshot.qsix import long
 
 if sys.version_info.major==2:
 	Long = long

@@ -4,6 +4,7 @@ Taken from Camelot
 Todo: Complete rewrite (none-GPL)
 """
 from __future__ import print_function, absolute_import
+from qshot.qsix import basestring
 
 __all__ = ['TextLineEditor', 'PlainTextEditor']
 

@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function
+from qshot.qsix import basestring
 
 __all__ = ['main','QshotWindow']
 

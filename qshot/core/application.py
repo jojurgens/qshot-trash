@@ -2,6 +2,8 @@
 from __future__ import print_function
 from __future__ import absolute_import
 import six
+from qshot.qsix import basestring
+from qshot.qsix import long
 
 __all__ = ['Api', 'AppRegistry', 'Application', 'Cache', 'Commands', 'Gui',
            'connect_app2018', 'connect_to_app2', 'connect_app',

@@ -10,6 +10,8 @@ import fcp as fcp
 import clip as clipClass
 import autodesk.importExport as iex
 from mayaNodes import *
+from qshot.qsix import unicode
+from qshot.qsix import basestring
 
 try:
 	import maya.cmds as cmds

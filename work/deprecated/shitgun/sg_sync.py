@@ -1,6 +1,8 @@
 # -*- coding: utf-8-*-
 
 from __future__ import print_function
+from qshot.qsix import unicode
+from qshot.qsix import basestring
 SYNC_BUNNY_TASKS = True
 
 import os, sys, time

@@ -1,4 +1,6 @@
 from __future__ import print_function, absolute_import
+from qshot.qsix import long
+from qshot.qsix import basestring
 __all__ = ['get_thumbnail_paths', 'get_entity_thumbnail_path']
 import datetime
 import qshot

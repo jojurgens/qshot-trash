@@ -2,6 +2,7 @@
 from __future__ import print_function
 import sys, time
 from qshot.apps.scan_versions import scan_shot
+from qshot.qsix import basestring
 
 # ------------------------------------------------------------------------------
 # set sys.path

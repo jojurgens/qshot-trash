@@ -9,6 +9,7 @@ import qshot.programs.rv.rv as rv
 import qshot.config as CONFIG
 import rvio_qthread
 import outputlog_window
+from qshot.qsix import unicode
 
 # blahrggh - move to global
 RV_DEFAULTS = {

@@ -17,6 +17,7 @@ from qshot import loggers
 import qshot.lib.helpers as h
 from qshot import api
 from . import filemaker
+from qshot.qsix import basestring
 
 _PRINT = False
 LOG = loggers.getLogger(__name__)

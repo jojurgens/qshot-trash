@@ -9,6 +9,8 @@ from color import COLORCONFIG_STEP
 from qshot.lib import qdebug
 import editors_scratch
 import qshot.api.cache as cache
+from qshot.qsix import long
+from qshot.qsix import basestring
 
 COLUMNS = [
     ('preview',     '\nPreview',   ),

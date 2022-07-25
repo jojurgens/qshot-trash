@@ -1,6 +1,7 @@
 # Used instead of just using int, fliat, str in a few places, to make debugging easier
 # Maybe should use traits for this whole thing
 import qshot
+from qshot.qsix import unicode
 
 class MuFynkyClass(object):
 

@@ -2,6 +2,7 @@ from __future__ import print_function
 import sys
 from qshot import Path, sdict, constants as c
 import config
+from qshot.qsix import unicode
 
 class WriterRow(sdict):
 	pass
