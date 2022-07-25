@@ -1,4 +1,24 @@
+"""
+Print statements are mostly eaqsy to fix - with a few caveats
 
+Unfortunately, we have all gotten used to writing `print('foo')`, thinking we're
+writing nice py3 code. The problem with this is that UNLESS the code contains the line ::
+
+   from __future__ import print_function
+
+...the fixers will think you're trying to print a tuple, and therefore convert ::
+
+   print('foo)
+
+into ::
+
+   print (('foo',))
+
+The functions in this script help us find
+ * py files containing `print('xxx')` but with no `print_statement`.
+ * py files containing a mix of old an new style prints
+ * py files that only have old style prints - these are the easiest to convert
+"""
 
 import os, sys
 

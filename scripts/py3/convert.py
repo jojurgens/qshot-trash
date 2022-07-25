@@ -115,12 +115,13 @@ if __name__=='__main__':
 	FIXERS = [
 			#'libfuturize.fixes.fix_raise',
 			#'lib2to3.fixes.fix_except',
+
 			#'qfixers.fix_long',
 			#'qfixers.fix_unicode',
-			#'qfixers.fix_basestring'
-			'qfixers.fix_map',
-			'qfixers.fix_range',
-			'qfixers.fix_reload',
+			#'qfixers.fix_basestring',
+			#'qfixers.fix_map',
+			#'qfixers.fix_range',
+			#'qfixers.fix_reload',
 
 
 	]
