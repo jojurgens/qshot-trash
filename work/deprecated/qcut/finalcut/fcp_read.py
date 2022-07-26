@@ -12,7 +12,6 @@ import autodesk.importExport as iex
 from mayaNodes import *
 from qshot.qsix import unicode
 from qshot.qsix import basestring
-from qshot.qsix import range
 
 try:
 	import maya.cmds as cmds

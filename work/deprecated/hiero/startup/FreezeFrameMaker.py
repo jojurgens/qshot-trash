@@ -12,7 +12,6 @@ import hiero.core
 import hiero.ui
 from hiero.ui import findMenuAction, insertMenuAction, createMenuAction
 from PySide.QtGui import *
-from qshot.qsix import range
 
 ##### Helper Methods #####
 def visibleShotAtTime(sequence, t):

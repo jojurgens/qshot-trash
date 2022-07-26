@@ -2,7 +2,6 @@ from __future__ import print_function
 import os, sys
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
-from qshot.qsix import map
 
 class MainWindow(QtGui.QMainWindow):
 	'''A base class for qt windows that handles a number of common issues.

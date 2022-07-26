@@ -1,5 +1,5 @@
 from __future__ import print_function
-from qshot.qsix import basestring, long, map
+from qshot.qsix import basestring, long, map2
 
 __all__ = ['DEFAULT_PROJECT_COLUMNS', '_auto_session',
 
@@ -195,7 +195,7 @@ def resolve_columns(table, fields):
 	if isinstance(fields, basestring):
 		fields = resolve_column(fields)
 	elif isinstance(fields, (list, tuple)):
-		fields = map(resolve_column, fields)
+		fields = map2(resolve_column, fields)
 	else:
 		raise TypeError('fields:%s'%fields)
 	return fields

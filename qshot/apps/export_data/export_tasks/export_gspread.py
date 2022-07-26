@@ -14,7 +14,7 @@ import types
 from gspread.exceptions import SpreadsheetNotFound, WorksheetNotFound, APIError
 import qshot
 from qshot.sql.model import Asset
-from qshot.qsix import range
+from qshot.qsix import range2
 
 def read_service_account_credentials_from_file(filename):
 	"""Reads a JSON file with Google API credentials
@@ -150,7 +150,7 @@ def create_new_worksheet(sheet, title, data_column_names, row_data, order_keys =
 	cells[column_count-1].value = "Import at %s by %s" % (time.asctime(), qshot.__version__)
 
 	# Grid
-	for row_index in range(row_count):
+	for row_index in range2(row_count):
 		y = row_index + 1 # Again, because of the header
 		for x, key in enumerate(column_keys):
 			idx = y * (column_count) + x

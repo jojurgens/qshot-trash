@@ -10,7 +10,6 @@ import qshot.icons2 as qicons
 import qshot.gui.pages.entity_page as entity_page
 
 from qshot import loggers
-from qshot.qsix import reload
 
 
 class Page(entity_page.EntityPage, playback.PlaybackMixin):

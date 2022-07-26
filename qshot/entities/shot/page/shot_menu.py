@@ -10,7 +10,6 @@ from qshot.qt import QtCore as Qc
 from qshot.qt import QtGui as Qu
 from qshot.qt import Qt
 from qshot import Path
-from qshot.qsix import reload
 QtCore, QtGui = Qc, Qu
 
 import qshot.icons2 as qicons

@@ -75,7 +75,6 @@ from qtpy.QtWidgets import (QApplication, QCheckBox, QColorDialog, QComboBox,
 ##from spyder.config.base import _, DEBUG, STDERR
 ##from spyderlib.py3compat import is_string, is_text_string, to_text_string
 import sys, six
-from qshot.qsix import range
 _ = str
 STDERR = sys.stderr
 DEBUG = 0

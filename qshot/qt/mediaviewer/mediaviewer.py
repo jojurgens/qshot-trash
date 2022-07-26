@@ -17,7 +17,6 @@ import imageviewer
 from qshot import loggers
 from qshot.qsix import unicode
 from qshot.qsix import basestring
-from qshot.qsix import map
 
 ICONDIR = os.path.dirname(__file__) + '/icons/imageviewer/'
 PLACEHOLDER = qshot.STORAGE + '/misc/placeholders/gallery_fileformat.jpg'

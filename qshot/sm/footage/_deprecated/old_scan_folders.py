@@ -7,7 +7,6 @@ This is fairly tied up to the Qvisten pipeline."""
 from __future__ import print_function
 from qshot.qsix import unicode
 from qshot.qsix import basestring
-from qshot.qsix import map
 
 SAVED_NEW = []
 import os, sys, time

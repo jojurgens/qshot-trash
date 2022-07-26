@@ -2,7 +2,6 @@ from __future__ import print_function
 from qshot import Path
 import qshot.config.tasks as config_tasks
 import qshot.sql.helpers as sqh
-from qshot.qsix import map
 
 def _get_ignored_seqs(projectname):
 	querystr = (("SELECT id FROM Sequence"

@@ -1,8 +1,8 @@
-from qshot.qsix import map
+from qshot.qsix import map2
 def eventlog_restore(event_ids):
 	import _all as api
 
-	id_str = ','.join(map(str, event_ids))
+	id_str = ','.join(map2(str, event_ids))
 	events = api.execute_query('SELECT * FROM EventLog WHERE id IN (%s)' % id_str)
 	events_by_type = {}
 	for event in events:

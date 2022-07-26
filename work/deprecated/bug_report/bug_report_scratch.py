@@ -11,7 +11,6 @@ import qshot
 from qshot.qt import QtGui, QtCore, Qt, NoCrashThread
 from qshot import Path
 from qshot.qsix import basestring
-from qshot.qsix import reload
 
 SHOW_POPUP = False
 if 1:

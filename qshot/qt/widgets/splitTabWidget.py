@@ -39,7 +39,6 @@ import qshot
 # Major library imports.
 from qshot.qt import QtCore, QtGui, isdeleted
 from qshot.qsix import unicode
-from qshot.qsix import range
 
 Signal = QtCore.Signal
 from qshot import loggers

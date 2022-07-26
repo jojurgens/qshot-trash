@@ -39,7 +39,7 @@ from __future__ import with_statement, print_function
 import hashlib
 import re
 import sys
-from qshot.qsix import range
+from qshot.qsix import range2
 
 
 ##
@@ -719,7 +719,7 @@ def color_scale(begin_hsl, end_hsl, nb):
         raise ValueError(
             "Unsupported negative number of colors (nb=%r)." % nb)
 
-    step = tuple([float(end_hsl[i] - begin_hsl[i]) / nb for i in range(0, 3)]) \
+    step = tuple([float(end_hsl[i] - begin_hsl[i]) / nb for i in range2(0, 3)]) \
            if nb > 0 else (0, 0, 0)
 
     def mul(step, value):
@@ -728,7 +728,7 @@ def color_scale(begin_hsl, end_hsl, nb):
     def add_v(step, step2):
         return tuple([v + step2[i] for i, v in enumerate(step)])
 
-    return [add_v(begin_hsl, mul(step, r)) for r in range(0, nb + 1)]
+    return [add_v(begin_hsl, mul(step, r)) for r in range2(0, nb + 1)]
 
 
 ##
@@ -769,7 +769,7 @@ def RGB_color_picker(obj):
     ## Split the digest into 3 sub-strings of equivalent size.
     subsize = int(len(digest) / 3)
     splitted_digest = [digest[i * subsize: (i + 1) * subsize]
-                       for i in range(3)]
+                       for i in range2(3)]
 
     ## Convert those hexadecimal sub-strings into integer and scale them down
     ## to the 0..1 range.

@@ -19,7 +19,6 @@ from qshot.qt.projexui.projex import sorting
 from qshot.qt.projexui.projex.text import nativestring
 from qshot.qt.projexui import resources
 from qshot.qsix import unicode
-from qshot.qsix import range
 
 class XTreeWidgetItem(QtGui.QTreeWidgetItem):
     SortRole        = QtCore.Qt.ItemDataRole(128)

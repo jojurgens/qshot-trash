@@ -6,7 +6,6 @@ import traceback
 import sys
 
 from flickcharm import *
-from qshot.qsix import range
 
 ITEM_WIDTH = 300
 ITEM_HEIGHT = 30

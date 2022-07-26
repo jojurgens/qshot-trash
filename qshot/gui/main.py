@@ -1,7 +1,5 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function
-from qshot.qsix import basestring
-from qshot.qsix import map
 
 __all__ = ['main','QshotWindow']
 
@@ -92,6 +90,7 @@ import qshot
 qshot._QGRID_ENTITY = False
 
 import _qshot_bootstrap
+from qshot.qsix import basestring
 from qshot import constants as c
 from qshot import loggers
 import qshot._timing as _timing
@@ -705,7 +704,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 				if 'textSearch' in args:
 					page.setTextSearch(args['textSearch'])
 				else:
-					ids = 'id:%s' % ','.join(map(str, args['shot_ids']))
+					ids = 'id:%s' % ','.join(map2(str, args['shot_ids']))
 					page.setCustomSearch(ids)
 
 			QtGui.QApplication.processEvents() # ok

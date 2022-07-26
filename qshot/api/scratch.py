@@ -2,7 +2,7 @@ import time
 import re
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
-from qshot.qsix import map
+from qshot.qsix import map2
 
 # wrong: 0010 B025R4OS 2* - % on both sides
 
@@ -13,7 +13,7 @@ def text_search(self, entity_type, text, hacky_args=None):
 		# this could be note/comment text, but nevermind
 		chunks = [x.strip() for x in text.split('\n')]
 		if all([x.isdigit() for x in ''.join(chunks)]):
-			self.query = self.query.filter(self.table.id.in_(map(int, chunks)))
+			self.query = self.query.filter(self.table.id.in_(map2(int, chunks)))
 		#elif entity_type.in_('Shot','Sequence')\
 		#     and all([x in ('0123456789,') for x in text]):
 		else:
@@ -74,7 +74,7 @@ def text_search(self, entity_type, text, hacky_args=None):
 			else:
 				tokens = [x.strip() for x in text.split(' ')]
 			if all([x.isdigit() for x in ''.join(tokens)]):
-				q = q.filter(m.Shot.id.in_(map(int,tokens)))
+				q = q.filter(m.Shot.id.in_(map2(int,tokens)))
 			else:
 				q = q.filter(m.or_(m.Shot.code.in_(tokens),
 				                   m.or_(m.Shot.title.like('%'+text+'%'),

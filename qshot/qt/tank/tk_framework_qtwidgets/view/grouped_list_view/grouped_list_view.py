@@ -12,7 +12,6 @@ import sgtk
 from sgtk.platform.qt import QtCore, QtGui
 
 from .grouped_list_view_item_delegate import GroupedListViewItemDelegate
-from qshot.qsix import range
 
 
 class GroupedListView(QtGui.QAbstractItemView):

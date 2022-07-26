@@ -3,7 +3,6 @@ import sys, time
 import datetime as dt
 import re
 from fnmatch import fnmatch
-from qshot.qsix import map
 
 SYNCPOINT_GROUP = 'connect_version_render-1.1'
 

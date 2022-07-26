@@ -1,6 +1,4 @@
 import qshot
-from qshot.qsix import map
-from qshot.qsix import reload
 qshot.RAISE_HELL('qshot.puke deprecated!')
 from qshot.sql.model import Version
 from qshot import Path, _get_app_from_parent

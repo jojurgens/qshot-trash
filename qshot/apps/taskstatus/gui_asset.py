@@ -2,7 +2,6 @@ from __future__ import print_function
 # ------------------------------------------------------------------------------
 # set sys.path
 import os,sys,imp,time
-from qshot.qsix import map
 if __name__=='__main__':
 	x = os.path.dirname(__file__)
 	while os.path.basename(x) != 'qshot':

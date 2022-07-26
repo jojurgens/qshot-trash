@@ -11,8 +11,6 @@ Up until now, Qshot has used `entity_type` everywhere, but we kind'a
 # -*- coding: utf-8-*-
 from __future__ import print_function, division, absolute_import
 from qshot.qsix import basestring, unicode, long
-from qshot.qsix import map
-from qshot.qsix import range
 
 __all__ = ['Activity', 'Asset', 'Assetfile', 'Audiofile', 'Candidate', 'Computer',
            'Config', 'Media', 'Movie', 'Note', 'Project', 'ProjectFile', 'PublishEvent',

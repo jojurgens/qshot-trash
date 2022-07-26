@@ -19,7 +19,7 @@ from qload import constants as c
 
 from qshot import loggers
 from qshot.qsix import basestring
-from qshot.qsix import map
+from qshot.qsix import map2
 LOG = loggers.getLogger(__name__)
 
 def load_filelist(entities, filters, order_by='code'):
@@ -154,7 +154,7 @@ def load_custom_filelist(app, what):
 		if c.MAYA:
 			import pymel.core as pc
 			refs = [ref.path for ref in pc.listReferences()]
-			files = map(str, sorted(set(refs)))
+			files = map2(str, sorted(set(refs)))
 		else:
 			files = ['N:/kutoppen2/asset/char/gauteWinter/rig/gauteWinter_rig.mb',
 			         'N:/kutoppen2/asset/char/horseyHorseson/rig/horseyHorseson_rig.mb',

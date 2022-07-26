@@ -1,5 +1,4 @@
 from __future__ import print_function
-from qshot.qsix import reload
 raise DeprecationWarning('This is the old, deprecated version of QRead!')
 
 """

@@ -3,7 +3,6 @@ A collection of methods that *should* work with any view and model,
 including views that aren't based on qgrid
 """
 from __future__ import print_function, absolute_import
-from qshot.qsix import range
 
 __all__ = ['selectIndexes', 'getViewIndexes']
 

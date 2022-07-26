@@ -14,7 +14,9 @@ from __future__ import unicode_literals
 from collections import namedtuple
 from platform import python_version_tuple
 import re
-from qshot.qsix import unicode, map, range
+from qshot.qsix import unicode
+from qshot.qsix import map2
+from qshot.qsix import range2
 
 
 if python_version_tuple()[0] < "3":
@@ -399,7 +401,7 @@ def _align_column(strings, alignment, minwidth=0, has_invisible=True):
     else:
         width_fn = len
 
-    maxwidth = max(max(map(width_fn, strings)), minwidth)
+    maxwidth = max(max(map2(width_fn, strings)), minwidth)
     padded_strings = [padfn(maxwidth, s, has_invisible) for s in strings]
     return padded_strings
 
@@ -509,7 +511,7 @@ def _normalize_tabular_data(tabular_data, headers):
             raise ValueError("tabular data doesn't appear to be a dict or a DataFrame")
 
         if headers == "keys":
-            headers = list(map(_text_type,keys))  # headers should be strings
+            headers = list(map2(_text_type,keys))  # headers should be strings
 
     else:  # it's a usual an iterable of iterables, or a NumPy array
         rows = list(tabular_data)
@@ -523,17 +525,17 @@ def _normalize_tabular_data(tabular_data, headers):
               and len(rows) > 0
               and isinstance(rows[0], tuple)
               and hasattr(rows[0], "_fields")): # namedtuple
-            headers = list(map(_text_type, rows[0]._fields))
+            headers = list(map2(_text_type, rows[0]._fields))
         elif headers == "keys" and len(rows) > 0:  # keys are column indices
-            headers = list(map(_text_type, range(len(rows[0]))))
+            headers = list(map2(_text_type, range2(len(rows[0]))))
 
     # take headers from the first row if necessary
     if headers == "firstrow" and len(rows) > 0:
-        headers = list(map(_text_type, rows[0])) # headers should be strings
+        headers = list(map2(_text_type, rows[0])) # headers should be strings
         rows = rows[1:]
 
     headers = list(headers)
-    rows = list(map(list,rows))
+    rows = list(map2(list,rows))
 
     # pad with empty headers for initial columns if necessary
     if headers and len(rows) > 0:
@@ -748,8 +750,8 @@ def tabulate(tabular_data, headers=[], tablefmt="rst",
 
     # optimization: look for ANSI control codes once,
     # enable smart width functions only if a control code is found
-    plain_text = '\n'.join(['\t'.join(map(_text_type, headers))] + \
-                            ['\t'.join(map(_text_type, row)) for row in list_of_lists])
+    plain_text = '\n'.join(['\t'.join(map2(_text_type, headers))] + \
+                            ['\t'.join(map2(_text_type, row)) for row in list_of_lists])
     has_invisible = re.search(_invisible_codes, plain_text)
     if has_invisible:
         width_fn = _visible_width
@@ -758,7 +760,7 @@ def tabulate(tabular_data, headers=[], tablefmt="rst",
 
     # format rows and columns, convert numeric values to strings
     cols = list(zip(*list_of_lists))
-    coltypes = list(map(_column_type, cols))
+    coltypes = list(map2(_column_type, cols))
     cols = [[_format(v, ct, floatfmt, missingval) for v in c]
              for c,ct in zip(cols, coltypes)]
 

@@ -5,7 +5,6 @@ from qshot.qt import QtGui, Qt, QtCore
 from qshot.qgrid2.controller import Controller
 import qshot.lib.debug
 import qshot.qt.darkscheme
-from qshot.qsix import range
 
 def _demo(standalone=False):
 	dtm = dt.datetime

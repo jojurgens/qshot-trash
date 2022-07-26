@@ -3,7 +3,7 @@ from __future__ import print_function, absolute_import
 from qshot.qsix import basestring
 from qshot.qsix import long
 from qshot.qsix import unicode
-from qshot.qsix import map
+from qshot.qsix import map2
 
 __all__ = ['create_note', 'set_step', 'attach_image', 'save_annotated_image',
            'remove_annotated_image', 'find_notes_by_linked_entity']
@@ -565,7 +565,7 @@ class NoteList(UserList):
 		notedict = dict((x['id'],x) for x in self.data)
 		connection = connection or db.ConnectionWrapper()
 		replies = connection._execute_query('SELECT * FROM Reply where note_id IN (%s)'\
-		                                    % ','.join(map(str,notedict.keys())),
+		                                    % ','.join(map2(str,notedict.keys())),
 		                                    query_name = 'q::NoteList.fetch_replies')
 		for note in self.data:
 			note['replies'] = []

@@ -20,7 +20,6 @@ import qshot.config as CONFIG
 import qshot.actions.dialogs as acdialogs
 import qshot.actions.run_script as acrun
 import qshot.gui.tooltips
-from qshot.qsix import reload
 
 LOG = loggers.getLogger(__name__)
 

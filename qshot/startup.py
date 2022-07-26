@@ -1,5 +1,5 @@
 from __future__ import print_function
-from qshot.qsix import basestring
+
 __all__ = ['LoggedInUser',
            'get_environment',
           '_set_session_data']
@@ -116,6 +116,8 @@ class LoggedInUser(object):
 
 	@classmethod
 	def set_user(cls, user):
+		from qshot.qsix import basestring
+		
 		if isinstance(user, dict):
 			class LoggedInUser(object):
 				def __init__(self, data):

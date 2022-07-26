@@ -1,7 +1,5 @@
 from __future__ import print_function, absolute_import
 import six
-from qshot.qsix import map
-from qshot.qsix import range
 
 __all__ = ['CreateThumbnailFilmstrip', 'create_version_thumbnails',
            'filmstrip_montage', 'extract_movie_frames']

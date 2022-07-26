@@ -18,7 +18,6 @@ from _init_qt import SPLASHSCREEN
 
 from qshot import loggers
 import qshot._timing as _timing
-from qshot.qsix import map
 
 if _timing.OPTIONS['time_entity_grid_load']:
 	_PRINT_TIMING = _timing.OPTIONS['print_entity_grid_load']

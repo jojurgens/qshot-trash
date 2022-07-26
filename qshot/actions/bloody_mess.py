@@ -6,7 +6,7 @@ import os
 from qshot import Path, api
 import qshot.api.db as db
 import qshot.projectpaths.assetpath2 as assetpath2
-from qshot.qsix import map
+from qshot.qsix import map2
 
 
 def resolve_asset_db_path(asset, assetdir_only=False):
@@ -70,7 +70,7 @@ def get_what_files_to_create_deprecating_this_crap(step, default_files, default_
 		filesfolders = default_files
 	else:
 		filesfolders = sorted(default_folders + default_files)
-	filesfolders = map(Path, filesfolders)
+	filesfolders = map2(Path, filesfolders)
 
 	create, exists = [], []
 	for f in filesfolders:

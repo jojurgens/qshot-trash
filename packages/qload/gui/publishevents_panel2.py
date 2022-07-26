@@ -12,7 +12,7 @@ import qshot.qt.projexui.widgets.xtreewidget.xtreewidget as xtree
 import qload.load
 from qload import publish_scratch
 import qload.gui.publishevents_panel
-from qshot.qsix import range
+from qshot.qsix import range2
 
 class PublishEventList(xtree.XTreeWidget):
 	entitySelectionChanged = QtCore.Signal(list)
@@ -70,7 +70,7 @@ class PublishEventList(xtree.XTreeWidget):
 
 		for i, row in enumerate(rows):
 			item = QtGui.QTreeWidgetItem(self)
-			for i in range(len(self._columns)):
+			for i in range2(len(self._columns)):
 				item.setData(i, Qt.UserRole, row['id'])
 		self.expandToDepth(0)
 

@@ -2,7 +2,7 @@
 from __future__ import print_function, absolute_import
 from qshot.qsix import basestring
 from qshot.qsix import long
-from qshot.qsix import map
+from qshot.qsix import map2
 
 __all__ = ['ColumnSchemaError', 'ColumnSchemaCache',
            'get_schema', 'fetch_custom_columns']
@@ -62,7 +62,7 @@ class ColumnSchemaCache(object):
 					_convert_datatype(sch['datatype'], sch, key='default_value')
 
 			# Cast to cache.CachedEntity
-			schemas = map(cache.CachedEntity, schemas)
+			schemas = map2(cache.CachedEntity, schemas)
 
 			# Keep track of all Project/entity_type schemas that have been
 			# fetched from db, for caching use
@@ -390,7 +390,7 @@ def _convert_datatype(datatype, data, key='value', in_place=True):
 		if data[key]:
 			try:
 				value = data[key].replace(', ', ',')
-				value = map(int, value.split(','))
+				value = map2(int, value.split(','))
 			except:
 				value = []
 		else:

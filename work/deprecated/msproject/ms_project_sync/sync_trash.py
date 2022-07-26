@@ -1,6 +1,6 @@
 from __future__ import print_function
-from qshot.qsix import basestring, unicode
-from qshot.qsix import map, range
+from qshot.qsix import basestring
+from qshot.qsix import unicode
 
 # ------------------------------------------------------------------------------
 

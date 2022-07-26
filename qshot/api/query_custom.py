@@ -1,7 +1,7 @@
 from __future__ import print_function, absolute_import
 import qshot.config as CONFIG
 from .db import execute_query
-from qshot.qsix import map
+from qshot.qsix import map2
 
 # asset search hack $9383df
 def filter_shots_by_assets(filters, project_id, previous_result=None, caller=''):
@@ -30,7 +30,7 @@ def filter_shots_by_assets(filters, project_id, previous_result=None, caller='')
 				if len(flter[2])==1:
 					asset_clause = "AND `Asset`.id = %s" % (flter[2][0]['id'])
 				else:
-					values = map(str, [x['id'] for x in flter[2]])
+					values = map2(str, [x['id'] for x in flter[2]])
 					asset_clause = "AND `Asset`.id IN (%s)" % (','.join(values))
 
 			if project_id in (408, 999, 1001):
@@ -55,7 +55,7 @@ def filter_shots_by_assets(filters, project_id, previous_result=None, caller='')
 					# caller in order to return nada zip ingenting
 					return  [['id', 'is', -1]]
 
-				shot_query = 'SELECT id FROM Shot WHERE sequence_id IN (%s)' % ','.join(map(str, seqs))
+				shot_query = 'SELECT id FROM Shot WHERE sequence_id IN (%s)' % ','.join(map2(str, seqs))
 				if print_queries:
 					print('\nfilter_shots_by_assets 1:\n%s\n%s #98s49' % (seq_query, shot_query))
 			else:

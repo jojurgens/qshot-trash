@@ -17,7 +17,6 @@ import six
 import os, sys, imp
 from qshot.qsix import basestring
 from qshot.qsix import unicode
-from qshot.qsix import reload
 MAYA = 'maya' in sys.executable.lower()
 QSHOT3 = True
 

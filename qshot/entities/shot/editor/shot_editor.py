@@ -1,7 +1,5 @@
 from UserList import UserList
 from qshot import api
-from qshot.qsix import map
-from qshot.qsix import range
 EDITABLE_COLUMNS = ('code', 'cut_in', 'cut_out', 'cut_duration')
 
 class ShotList(UserList):

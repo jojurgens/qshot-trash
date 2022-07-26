@@ -9,7 +9,7 @@ from qshot import loggers
 from qload import constants as c
 from qshot.qsix import basestring
 from qshot.qsix import unicode
-from qshot.qsix import map
+from qshot.qsix import map2
 
 if c.MAYA:
 	import maya.cmds as mc
@@ -56,7 +56,7 @@ def _get_references(to_dict=False, caller=''):
 			def path(self):
 				return self
 
-		references = map(RefHack, [u'S:/pipeline/test_projects/qshot_test_project/asset/char/bartek/shapes/dev/bartek_shapes.ma',
+		references = map2(RefHack, [u'S:/pipeline/test_projects/qshot_test_project/asset/char/bartek/shapes/dev/bartek_shapes.ma',
 		                           u'S:/pipeline/test_projects/qshot_test_project/asset/char/bartek/rig/dev/bartek_rig.ma',
 		                           u'S:/pipeline/test_projects/qshot_test_project/asset/char/bartek/look/dev/bartek_look.ma'])
 	if to_dict:

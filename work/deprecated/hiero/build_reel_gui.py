@@ -2,7 +2,6 @@ from __future__ import print_function
 import sys
 import qshot
 from qshot.qt import QtGui, Qt, QtCore
-from qshot.qsix import reload
 q = QtGui
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth

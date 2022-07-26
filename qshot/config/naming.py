@@ -7,7 +7,6 @@ though ot quite sure where yet
 import os, sys
 from qshot import Path
 from qshot.qsix import basestring
-from qshot.qsix import range
 
 ##NAMES = """[qvisten] kutoppen: cache q038.0_anim.ma
 ##solan3: denoise q018.0_s008.0b_anim1_t1_x3 (nuke, Unit) clip

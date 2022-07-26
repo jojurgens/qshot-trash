@@ -1,6 +1,6 @@
 from __future__ import print_function, absolute_import
 from qshot.qsix import long
-from qshot.qsix import map
+from qshot.qsix import map2
 
 __all__ = ['apply_audio', 'create', 'get_next_shotnumber', 'linked_master_versions',
            'linked_tasks', 'linked_versions', 'shot_searchstring', 'test_clean_searchtext',
@@ -560,7 +560,7 @@ def link_shots(parent, children, commit=True):
 	parent.children.extend(children)
 
 	for s in [parent] + children:
-		activity= FEEDTABLE('link_shots_%s_%s' % (parent.id, '_'.join(map(str, [x.id for x in children]))),
+		activity= FEEDTABLE('link_shots_%s_%s' % (parent.id, '_'.join(map2(str, [x.id for x in children]))),
 							 group = 'link_shots',
 							 #_thumbnail = versions.get(shot['id'], ''),
 							 name = 'Link Shots',
@@ -624,7 +624,7 @@ def create_subshots(parent, childnames, copy_animatic=True):
 				status = 'omt' if step in ('animatic','editorial','xsheet') else 'wtg'
 				api_task._create_task(child.duplicate, step=step, status=status, commit=False)
 
-	child_ids =  '_'.join(map(str, [c.duplicate.id for c in children]))
+	child_ids =  '_'.join(map2(str, [c.duplicate.id for c in children]))
 	child_names = ', '.join([c.duplicate.code for c in children])
 
 	# Investigate - seems model.Entity.init_on_load() isnt called when creating new records

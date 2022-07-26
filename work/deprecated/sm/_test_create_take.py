@@ -1,6 +1,5 @@
 import os, sys, random
 from uuid import uuid4
-from qshot.qsix import range
 
 
 os.environ['QSHOT_SQLITE'] = 'True'

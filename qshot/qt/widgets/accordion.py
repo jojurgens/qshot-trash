@@ -41,7 +41,6 @@ from qshot.qt.qthelpers import makeColor, makeBrush
 import qshot.icons2 as qicons
 from qshot.config._stupid_gui_config import look, layoutPrefs
 from qshot.qt.style.config.color import ColorConfig2, stylesheet, stylesheetOld
-from qshot.qsix import range
 
 LOGALOT = False
 

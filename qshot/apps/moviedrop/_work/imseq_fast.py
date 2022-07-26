@@ -9,7 +9,7 @@ from UserList import UserList
 import qshot
 from qshot.qsix import unicode
 from qshot.qsix import basestring
-from qshot.qsix import map
+from qshot.qsix import map2
 qshot.RAISE_HELL('Imseq')
 
 from qshot.lib.qpath import Path
@@ -53,7 +53,7 @@ class ImSeq(sdict):
 		path_template = '%s%s%s' % (splitnum[0], framenum, splitnum[2])
 
 		self.__dict__.update({
-	        '_files': map(unicode, files),
+	        '_files': map2(unicode, files),
 
 	        'name': unicode(name),
 	        'id': unicode(name),
@@ -78,7 +78,7 @@ class ImSeq(sdict):
 
 	@property
 	def files(self):
-		return map(Path, self._files)
+		return map2(Path, self._files)
 
 
 
@@ -118,7 +118,7 @@ class GetImSeqs(UserList):
 			folders = [folders]
 		elif isinstance(folders, tuple):
 			folders = list(folders,)
-		folders = map(Path, folders)
+		folders = map2(Path, folders)
 
 		self.folders = folders
 		self.imseq_class = imseq_class

@@ -2,7 +2,6 @@ from  __future__ import division
 from __future__ import print_function
 import os
 from qshot.qsix import unicode
-from qshot.qsix import map
 TEST_IMAGE = r"C:\qvisten_pipeline\qshot_deploy-dev\shared\splashscreens\qshot_1.6.4b.png"
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons

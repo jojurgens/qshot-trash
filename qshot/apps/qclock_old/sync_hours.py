@@ -8,8 +8,6 @@ from pprint import pformat
 import datetime as dt
 import decimal
 import subprocess
-from qshot.qsix import map
-from qshot.qsix import range
 
 if __name__ == '__main__':
 	_here = os.path.dirname(__file__)

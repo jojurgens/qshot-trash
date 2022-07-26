@@ -10,7 +10,6 @@ from qshot.gui import toolbar3
 import qshot.entities.work.page.work_toolbar
 from qshot.qt.style.config.color import BUTTON_CSS
 import qshot.apps.qclock.config as qcl
-from qshot.qsix import range
 
 LOG = qshot.loggers.getLogger(__name__)
 

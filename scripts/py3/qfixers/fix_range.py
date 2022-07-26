@@ -11,4 +11,5 @@ class FixRange(fixer_base.BaseFix):
 
     def transform(self, node, results):
         if fixer_util.is_probably_builtin(node):
-            touch_import('qshot.qsix', 'range', node)
+            touch_import('qshot.qsix', 'range2', node)
+            node.replace(fixer_util.Name('range2', prefix=node.prefix))

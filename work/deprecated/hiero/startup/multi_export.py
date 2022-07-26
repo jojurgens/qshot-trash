@@ -6,7 +6,6 @@ import glob
 
 from PySide.QtGui import *
 from PySide.QtCore import *
-from qshot.qsix import range
 
 class MultiExportAction(QAction):
 

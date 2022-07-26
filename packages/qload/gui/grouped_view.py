@@ -51,7 +51,7 @@ import qload.projectfile.projectfile_menu as projectfile_menu
 import qshot.qgrid2.delegates.delegates_base as qgrid_delegates
 import qshot.qt.tank.tk_framework_qtwidgets.view as tk_view
 from qshot.qsix import basestring
-from qshot.qsix import range
+from qshot.qsix import range2
 from qshot.qsix import reload
 
 class GroupedViewModel(QtGui.QStandardItemModel):
@@ -83,7 +83,7 @@ class GroupedViewModel(QtGui.QStandardItemModel):
         for entry in contents:
             parent = self.invisibleRootItem()
             for shit in (entry['group'], entry):
-                for i in range(parent.rowCount()):
+                for i in range2(parent.rowCount()):
                     item = parent.child(i)
                     if item.text() == shit:
                         it = item

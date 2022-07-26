@@ -20,7 +20,6 @@ from qshot.qt.projexui.projex.text import nativestring
 from qshot.qt.projexui._qt_hack import unwrapVariant
 from qshot.qt.projexui._qt_hack import Qt
 from qshot.qt.projexui.xexporter import XExporter
-from qshot.qsix import range
 
 logger = logging.getLogger(__name__)
 

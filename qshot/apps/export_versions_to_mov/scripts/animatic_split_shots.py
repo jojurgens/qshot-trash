@@ -5,7 +5,7 @@ from qshot import api, Path
 import qshot.projectpaths.fix_paths as fp
 import qshot.projectpaths.version_path as vp
 import deadline_jobtypes as jobtypes
-from qshot.qsix import range
+from qshot.qsix import range2
 
 if __name__=='__main__':
 	PROJECTNAME = sys.argv[1]
@@ -32,7 +32,7 @@ if __name__=='__main__':
 		source_filename = source_filepath.name
 		dest_filename = source_filepath.name
 
-		for i in range(v['source_in'], v['source_out']+1):
+		for i in range2(v['source_in'], v['source_out']+1):
 			sourcefile = Path(source_filepath % i)
 			if not sourcefile.exists():
 				print('Missing: ' + sourcefile)

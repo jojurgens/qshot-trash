@@ -13,7 +13,6 @@ import qshot.gui.pages.entity_page as entity_page
 import qshot.gui.widgets.filepath_widgets as filepath_widgets
 import qshot.entities.assetfile.page.assetfile_menu as assetfile_menu
 import qshot.entities.assetfile.page.assetfile_actions as assetfile_actions
-from qshot.qsix import reload
 
 # Removed a LOT of ugly old code from here - last seen in 9f467554407f0e1c774631a66b58b07a9b273bcb
 

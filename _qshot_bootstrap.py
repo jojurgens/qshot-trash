@@ -1,6 +1,5 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime, argparse as _argparse
-from qshot.qsix import basestring
 
 if sys.version_info.major==3:
 	import pymysql
@@ -78,6 +77,7 @@ def global_argparse(groups='all', name='', experimental=False):
 	    						to use Coverage.
 
 	"""
+	from qshot.qsix import basestring
 	if groups!='all' and isinstance(groups, basestring):
 		if ',' in groups:
 			groups = [x.strip() for x in groups.split(',')]

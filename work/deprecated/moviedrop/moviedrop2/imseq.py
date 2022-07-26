@@ -12,7 +12,6 @@ import qshot.entities.version.scan_folders4 as scan
 import qshot.lib.qpath.imseq as qpath_imseq
 from qshot.qsix import unicode
 from qshot.qsix import basestring
-from qshot.qsix import map
 
 FILETYPES = ['jpg','jpeg','exr','png','tif','tiff','tga','dpx','iff'] # make this a global config
 

@@ -1,6 +1,5 @@
 from __future__ import print_function
 from qube_jobinfo3 import *
-from qshot.qsix import map
 
 IDS = None # manual hack - eg '173958 173911'
 UPDATED_AFTER = dt.datetime(2018, 1, 1, 0, 0, 0)

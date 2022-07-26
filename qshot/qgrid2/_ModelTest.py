@@ -54,7 +54,6 @@ HEAD tree:bddde76
 from __future__ import print_function
 from qshot.qt.QtGui import *
 from qshot.qt.QtCore import *
-from qshot.qsix import range
 #from qshot.qt.Qt import *
 
 

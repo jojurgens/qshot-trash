@@ -14,7 +14,6 @@ import qshot.gui.readers as rd
 
 from circlejerk import *
 from tabpanel import PagePanel
-from qshot.qsix import map
 
 
 class NoteTab(PagePanel):

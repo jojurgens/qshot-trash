@@ -9,7 +9,6 @@ from fnmatch import fnmatch
 import os, sys
 from random import randint
 from qshot.qsix import unicode
-from qshot.qsix import range
 
 _PY3 = sys.version_info.major==3
 if _PY3:

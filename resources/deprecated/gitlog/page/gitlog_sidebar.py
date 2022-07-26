@@ -1,7 +1,6 @@
 import qshot.entities.skattefunn.page.skattefunn_sidebar as sb
 from qshot.entities.skattefunn.page.skattefunn_sidebar import *
 import gitlog.page.gitlog_config as conf
-from qshot.qsix import range
 
 class SideBar(sb.SideBar):
 	page_type = 'GitLog'

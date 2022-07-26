@@ -8,7 +8,6 @@ from qshot.lib.timedate import epoch_to_datetime
 from qshot import Path
 
 from qshot import loggers
-from qshot.qsix import range
 LOG = loggers.getLogger('qshot.entities.version.version')
 
 JPG_ALWAYS_PROXY = True

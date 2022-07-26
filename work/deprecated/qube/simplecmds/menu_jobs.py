@@ -23,8 +23,6 @@ import sys
 import os
 import re
 import time
-from qshot.qsix import range
-from qshot.qsix import map
 if sys.version_info < (2,4): from sets import Set as set   # 2.3 compatibility for build-in sets for 2.4
 import socket
 

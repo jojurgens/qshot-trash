@@ -17,8 +17,6 @@ import qshot
 from qshot import api, constants as c
 import qshot.config.dbconfig as dconf
 import qshot.config as CONFIG
-from qshot.qsix import range
-from qshot.qsix import map
 
 LOAD_COLUMNS = {
     'Version': {

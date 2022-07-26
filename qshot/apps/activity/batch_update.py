@@ -4,7 +4,7 @@ import sys
 import time
 import datetime as dt
 import cPickle
-from qshot.qsix import map
+from qshot.qsix import map2
 
 # ------------------------------------------------------------------------------
 # set sys.path
@@ -226,10 +226,10 @@ def shot_renamed(project):
 		events.append(e)
 		##print('{projectname} {entity_name} - {old_value} > {new_value}'.format(**e))
 
-	shot_ids = ','.join(map(str, [x['entity_id'] for x in events]))
+	shot_ids = ','.join(map2(str, [x['entity_id'] for x in events]))
 	shots = api.execute_query(("SELECT id, code, project_id, projectname, seqname, sequence_id, retired "
 	                           " FROM Shot WHERE id IN (%s)") % shot_ids)
-	shots = map(sdict, shots)
+	shots = map2(sdict, shots)
 	shots = dict((x.id, x) for x in shots)
 
 	activities = api.execute_query(("SELECT event_id from %s "
@@ -440,7 +440,7 @@ def take_shoot(projectname):
 	                  Take.started != None,
 	                  joinedload=['shots'])
 	takes = [t.extract() for t in takes]
-	takes = map(sdict, takes) # avoid a million extra Sqa queries
+	takes = map2(sdict, takes) # avoid a million extra Sqa queries
 
 	take_shot_ids = {}
 	for t in takes:

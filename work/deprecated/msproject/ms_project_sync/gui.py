@@ -8,7 +8,6 @@ import pprint
 # set sys.path
 import imp
 from qshot.qsix import basestring
-from qshot.qsix import map
 x = os.path.dirname(__file__)
 while os.path.basename(x) != 'qshot':
 	x = os.path.dirname(x)

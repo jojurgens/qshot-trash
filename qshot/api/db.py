@@ -1,6 +1,6 @@
 from __future__ import print_function, absolute_import
 from qshot.qsix import basestring
-from qshot.qsix import map
+from qshot.qsix import map2
 
 __all__ = ['ConnectionWrapper',  'connect', 'execute', 'execute_query']
 
@@ -306,7 +306,7 @@ def execute_query(statement,
 				for res in result:
 					res[k] = v
 		if record_class:
-			result = map(record_class, result)
+			result = map2(record_class, result)
 		result = list(result)
 	elif operation == 'insert':
 		result = cursor.lastrowid

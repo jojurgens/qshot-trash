@@ -2,7 +2,6 @@
 
 import re
 from .text import nativestring as nstr
-from qshot.qsix import range
 
 EXPR_NATURAL = re.compile('([^\d]*)(\d*)')
 EXPR_VERSIONAL = re.compile('([^\d]*)([\.]?\d*)')

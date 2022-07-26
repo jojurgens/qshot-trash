@@ -5,8 +5,6 @@ from six import string_types as Basestring
 from six import integer_types
 from six import viewitems, viewkeys, viewvalues
 from qshot.qsix import long
-from qshot.qsix import map
-from qshot.qsix import range
 
 if sys.version_info.major==2:
 	Long = long

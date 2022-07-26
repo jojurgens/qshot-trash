@@ -2,7 +2,6 @@
 from __future__ import print_function
 import os, sys
 import datetime as dt
-from qshot.qsix import map
 
 SYNCPOINT_GROUP = 'qshot_autotask-1.2'
 DRY_RUN = False

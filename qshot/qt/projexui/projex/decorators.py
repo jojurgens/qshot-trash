@@ -14,7 +14,6 @@ import logging
 import time
 
 from qshot.qt.projexui import projex
-from qshot.qsix import range
 logger = logging.getLogger(__name__)
 
 # 

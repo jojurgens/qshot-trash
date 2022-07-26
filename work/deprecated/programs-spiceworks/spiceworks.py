@@ -7,7 +7,6 @@ from qshot import Path
 from qshot import sdict
 import qshot.lib.helpers as h
 from qshot.qsix import unicode
-from qshot.qsix import map
 CACHE = Path(__file__).parent / 'cache'
 
 

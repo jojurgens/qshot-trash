@@ -253,7 +253,6 @@ import contextlib
 
 from maya import cmds
 from maya import mel
-from qshot.qsix import range
 
 try:
     from PySide2 import QtGui, QtWidgets

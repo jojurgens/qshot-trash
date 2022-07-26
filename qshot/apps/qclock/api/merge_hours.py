@@ -8,7 +8,7 @@ import qshot
 from qshot import helpers as h, constants as c
 from . import qshot_hours as qs_read
 from . import qore_hours as fm_read
-from qshot.qsix import range
+from qshot.qsix import range2
 
 class FmActivityRow(qshot.sdict):
 	def __init__(self, data):
@@ -102,7 +102,7 @@ def get_weekview_hours(user, week, hide_empty=False):
 	for gui display
 	"""
 	week_start = h.days_in_week(2022, week)[0]
-	week_dates = [week_start + dt.timedelta(days=d) for d in range(7)]
+	week_dates = [week_start + dt.timedelta(days=d) for d in range2(7)]
 	del week_start
 
 	def get_fm_qs_rows():

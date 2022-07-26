@@ -1,34 +1,23 @@
 # -*- coding: utf-8-*-
 
 from __future__ import print_function
+
 import sys as _sys
 import os
+import shlex
+import lib2to3.refactor
+import libmodernize.main
 
-import init
-init.add_to_syspath()
+import helpers
+helpers.add_to_syspath()
 
 from qshot import Path
 
-_CONVERT_PROTECTED = [__file__,
-					  r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\qsix.py',
-					  r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\qt\mediaviewer\vlc\vlc.py',
-                      r'c:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\api\_all.py']
-
-# to access function to patch
-import lib2to3.refactor
-# actual main
-import libmodernize.main
-# convert str to list of args, not mandatory
-import shlex
 # patch problematic function, as suggested by @mfripp
 def doober(x):
 	return x
 lib2to3.refactor._to_system_newlines = doober
-#args = shlex.split("-w -n src")  # prepare args
-#libmodernize.main.main(args)  # pass args to main, equivalent of running cmdline tool
-import lib2to3.fixes
-import libfuturize.fixes.fix_print_with_import
-from future.utils import raise_
+
 LF = '\n'
 CRLF = '\r\n'
 CR = '\r'
@@ -37,9 +26,11 @@ IGNORE = [
 	'/Deadline/',
 	'external/spyderlib-py26/',
 	'external/yaml/',
-	'external/yaml/',
 	'external/sqlalchemy/',
 	'/work!/',
+	'qsix.py',
+	'vlc.py',
+	'_all.py'
 	]
 
 def convert_py23(files, fixers=''):
@@ -51,44 +42,44 @@ def convert_py23(files, fixers=''):
 			continue
 
 		print('-' * 100 + '\n%i of %i: %s' % (i+1, len(files), f.bslash))
-		if f.bslash.lower() not in _CONVERT_PROTECTED:
-			if isinstance(fixers, basestring):
-				fixers = [fixers]
-			fixers_str = ''.join([ ' -f %s '%x for x in fixers])
-			command = (' --no-diffs'
-					   ' --nobackups'
-					   ' {fixers_str} -w "{f}"').format(**locals())
-			args = shlex.split(command)
-			print(command)
-			print(args)
 
-			with open(f, 'U') as fo:
-				line = fo.read()
-				lines_before = fo.newlines
-				if line.endswith(CRLF):
-					newlines1 = CRLF # fo.newlines
-				elif line.endswith(CR):
-					newlines1 = CR # fo.newlines
-				elif line.endswith(LF):
-					newlines1 = CRLF # fo.newlines
+		if isinstance(fixers, basestring):
+			fixers = [fixers]
+		fixers_str = ''.join([ ' -f %s '%x for x in fixers])
+		command = (' --no-diffs'
+				   ' --nobackups'
+				   ' {fixers_str} -w "{f}"').format(**locals())
+		args = shlex.split(command)
+		print(command)
+		print(args)
 
-			try:
-				libmodernize.main.main(args)
-			except Exception as err:
-				libmodernize.main.main(args)
-				errors.append((f, repr(err)))
-				continue
+		with open(f, 'U') as fo:
+			line = fo.read()
+			lines_before = fo.newlines
+			if line.endswith(CRLF):
+				newlines1 = CRLF # fo.newlines
+			elif line.endswith(CR):
+				newlines1 = CR # fo.newlines
+			elif line.endswith(LF):
+				newlines1 = CRLF # fo.newlines
 
-			fixlines = False
-			with open(f, 'U') as fo:
-				line = fo.read()
-				lines_after = fo.newlines
-				if line.endswith(CRLF):
-					newlines2 = CRLF
-				elif line.endswith(CR):
-					newlines2 = CR # fo.newlines
-				elif line.endswith(LF):
-					newlines2 = CRLF # fo.newlines
+		try:
+			libmodernize.main.main(args)
+		except Exception as err:
+			libmodernize.main.main(args)
+			errors.append((f, repr(err)))
+			continue
+
+		fixlines = False
+		with open(f, 'U') as fo:
+			line = fo.read()
+			lines_after = fo.newlines
+			if line.endswith(CRLF):
+				newlines2 = CRLF
+			elif line.endswith(CR):
+				newlines2 = CR # fo.newlines
+			elif line.endswith(LF):
+				newlines2 = CRLF # fo.newlines
 
 		if lines_before != lines_after:
 			with open(f, 'r') as fo:
@@ -119,10 +110,10 @@ if __name__=='__main__':
 			#'qfixers.fix_long',
 			#'qfixers.fix_unicode',
 			#'qfixers.fix_basestring',
-			#'qfixers.fix_map',
-			#'qfixers.fix_range',
-			#'qfixers.fix_reload',
-
+			
+			'qfixers.fix_map',
+			'qfixers.fix_range',
+			'qfixers.fix_reload',
 
 	]
 	# C:\Python27\Lib\site-packages\libfuturize\fixes\fix_order___future__imports.py

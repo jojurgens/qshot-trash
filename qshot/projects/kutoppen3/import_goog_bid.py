@@ -4,7 +4,6 @@ from __future__ import print_function, division, absolute_import
 import os, sys, imp
 import csv
 from qshot.qsix import unicode
-from qshot.qsix import map
 csv.register_dialect('fiskestang', delimiter='\t')
 
 

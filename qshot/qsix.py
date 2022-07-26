@@ -1,26 +1,40 @@
+"""
+When deprecating Python 2 support, just rename every occuirence of ``unicode`` to ``str``, 
+amd ``long`` to ``int``.
+
+We replace Python 2 ``map`` and ``range`` with ``map2`` and ``range2``.
+"""
+	
+# Better to use these to make it clear that we're dealing with the py2
+# versions of things, so that it gets easier to remove once we're
+# deprecating py2 support
+
+
 import sys
 
 PY2 = sys.version_info.major==2
 PY3 = not PY2
 
 if PY3:
+	from collections import UserList
+	from importlib import reload
+	
 	long = int
 	unicode = str
 	basestring = str
-	from importlib import reload
-	from collections import UserList
 
-	def map(typ, values):
+	def map2(typ, values):
 		return list(map(typ, values))
 
-	def range(*values):
-		return list(range(*values))
+	def range2(typ, values):
+		return list(map(typ, values))
 
 else:
+	from UserList import UserList
+	
 	long = long
 	unicode = unicode
 	basestring = basestring
 	reload = reload
-	map = map
-	range = range
-	from UserList import UserList
+	map2 = map
+	range2 = range

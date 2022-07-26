@@ -9,7 +9,6 @@ import qshot.sql.helpers as sqh
 from . import _qb as qb
 from . import qube_db as qdb
 from qshot.qsix import long
-from qshot.qsix import map
 
 def extract_arnold_info_from_agenda(job, tables=True, in_place=True):
 	"""Extracts data from a job's agenda. For example: ::

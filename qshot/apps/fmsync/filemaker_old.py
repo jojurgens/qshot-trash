@@ -5,7 +5,7 @@ import datetime as dt
 import pymysql
 from qshot.apps.qclock_old.sync_hours_helpers\
      import _log1, _log2, _log3, _log_error, _log_warn, _log_sql_message
-from qshot.qsix import range
+from qshot.qsix import range2
 
 CURSOR = None
 CONNECTION = None
@@ -243,7 +243,7 @@ def normalize_hours(filters=None, qshot_activities=False, filter_days=False,
 			# specific says, we need to exclude any other days
 			days = filter_days
 		else:
-			days = range(1, 32)
+			days = range2(1, 32)
 
 		row_entries = []
 		for d in days:

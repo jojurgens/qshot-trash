@@ -5,7 +5,6 @@ import qshot.config.tasks.status as cnf_status
 import qshot.qt.projexui
 import qshot.qt.projexui.widgets.xtreewidget.xtreewidget as xtree
 from qshot import loggers
-from qshot.qsix import range
 
 
 

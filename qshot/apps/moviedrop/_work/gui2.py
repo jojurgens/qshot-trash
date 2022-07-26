@@ -37,7 +37,7 @@ import moviedrop
 from qshot.qsix import basestring
 from qshot.qsix import unicode
 from qshot.qsix import reload
-from qshot.qsix import map
+from qshot.qsix import map2
 
 RELOAD = True
 
@@ -1004,7 +1004,7 @@ class ExportMovieWindow(MainWindow):
 		qsettings.setValue("window_geometry", self.saveGeometry())
 		qsettings.setValue("window_state", self.saveState(1))
 		self.CONTROLLER.settingsSave()
-		map(str, qsettings.allKeys()) # debug
+		map2(str, qsettings.allKeys()) # debug
 
 
 	def settings_restore(self):

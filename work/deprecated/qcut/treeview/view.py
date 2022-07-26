@@ -3,7 +3,6 @@ import os, time
 import qshot.lib.helpers as h
 from _import_modules import *
 from qshot.qsix import basestring
-from qshot.qsix import range
 dk = dictKeys
 
 import qshot

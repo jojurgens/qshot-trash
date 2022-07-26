@@ -9,7 +9,6 @@ import qshot.config.tasks as config_tasks
 from qshot import loggers
 import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist
 import qshot.entities.slate.page.slate_sidebox_slatedata as slate_sidebox_slatedata
-from qshot.qsix import map
 
 
 class SideBar(shot_sidebar.SideBar):

@@ -3,7 +3,7 @@ import sys
 from qshot import Path, sdict, constants as c
 import config
 from qshot.qsix import unicode
-from qshot.qsix import map
+from qshot.qsix import map2
 
 class WriterRow(sdict):
 	pass
@@ -201,7 +201,7 @@ class CsvWriter(Writer):
 		for row in self.rows:
 			csvrow = [row[col] for col in column_names]
 			self.raw_data.append(csvrow)
-		lines = [map(unicode, row) for row in self.raw_data]
+		lines = [map2(unicode, row) for row in self.raw_data]
 		self.data = '\n'.join([self.separator.join(line) for line in lines])
 		return self.data
 
@@ -216,7 +216,7 @@ class OmniPlanWriter(CsvWriter):
 		for row in self.rows:
 			csvrow = [row.get(col) for col in self.column_keys]
 			self.raw_data.append(csvrow)
-		lines = [map(unicode, row) for row in self.raw_data]
+		lines = [map2(unicode, row) for row in self.raw_data]
 		self.data = '\n'.join([self.separator.join(line) for line in lines])
 		return self.data
 

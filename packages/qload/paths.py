@@ -12,7 +12,7 @@ import qload
 from qload import publish_scratch
 from qload import requests
 from qshot.qsix import basestring
-from qshot.qsix import map
+from qshot.qsix import map2
 from qshot.qsix import reload
 
 LOG = loggers.getLogger(__name__)
@@ -77,7 +77,7 @@ def get_projectfiles2(entities, filters):
 
 		# HACK HACK HACK @faen3812
 		# This shit is done on default (none existing) paths as well
-	return map(qshot.sdict, all_files)
+	return map2(qshot.sdict, all_files)
 
 
 

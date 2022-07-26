@@ -1,5 +1,5 @@
 from __future__ import print_function, absolute_import
-from qshot.qsix import basestring, map
+from qshot.qsix import basestring, map2
 import sys
 import datetime
 try:
@@ -95,7 +95,7 @@ def extract_thumbnail(entity, sql=False, inject=False, minimal=False): # thumb-j
 
 	if sql:
 		if ',' in thumbnail.get('thumbnail_sizes', ''):
-			thumbnail['thumbnail_sizes'] = map(int, thumbnail['thumbnail_sizes'].split(','))
+			thumbnail['thumbnail_sizes'] = map2(int, thumbnail['thumbnail_sizes'].split(','))
 
 		thumbnail['filmstrip'] = dict((k.replace('filmstrip_',''), v) \
 		                              for k,v in thumbnail.items() if k.startswith('filmstrip_'))

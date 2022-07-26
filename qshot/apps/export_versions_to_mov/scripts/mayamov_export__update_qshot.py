@@ -3,7 +3,7 @@ from __future__ import print_function
 
 import os, sys, imp
 from qshot.qsix import unicode
-from qshot.qsix import range
+from qshot.qsix import range2
 # -----------------------------------------------------------------------------
 if __name__=='__main__':
 	x = os.path.dirname(__file__)
@@ -24,7 +24,7 @@ def renumber_frames(v, files, target_date):
 
 	imseq_start = int(files[0].stem.split('.')[-1])
 	imseq_end = int(files[-1].stem.split('.')[-1])
-	new_range = range(v.source_in, v.source_out+1)
+	new_range = range2(v.source_in, v.source_out+1)
 	if imseq_start==v.source_in and imseq_end==v.source_out:
 		#raise Exception(files[-1] + ': Same framerange')
 		return True

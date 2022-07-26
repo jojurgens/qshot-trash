@@ -19,7 +19,6 @@ setup.save_activity()
 from __future__ import print_function
 import os
 import qshot
-from qshot.qsix import reload
 qshot._QGRID_ENTITY = True
 import qshot.api as api
 from qshot import Path, sdict

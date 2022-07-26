@@ -1,7 +1,7 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function, absolute_import
 from qshot.qsix import unicode, basestring
-from qshot.qsix import map
+from qshot.qsix import map2
 
 __all__ = ['find_galleryitems', 'create'] # not extract_video_thumbnail, copy_source
 
@@ -87,7 +87,7 @@ def create_galleryitem(
 	##entity_type = entity['entity_type']
 	if isinstance(dropped, basestring):
 		dropped = [dropped]
-	files = map(Path, dropped)
+	files = map2(Path, dropped)
 
 	# Exclude items in ``files`` that have already been added to given ``entity``
 	new_files, existing_files = _exclude_existing(entity, files)

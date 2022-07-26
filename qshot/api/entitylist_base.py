@@ -2,7 +2,7 @@ from __future__ import print_function, absolute_import
 from qshot.qsix import basestring, UserList
 from qshot.qsix import long
 from qshot.qsix import unicode
-from qshot.qsix import map
+from qshot.qsix import map2
 __all__ = ['Entity','EntityList']
 
 import time, sys
@@ -228,7 +228,7 @@ class _basebase(object):
 	                         jointable = jointable,
 	                         jointable_this_col = jointable_this_col,
 	                         jointable_othr_col = jointable_othr_col,
-	                         this_side_ids = ','.join(map(str, this_ids)))
+	                         this_side_ids = ','.join(map2(str, this_ids)))
 		m2m_query = (
 	        '\nSELECT `{this}`.id AS this_id, `{other}`.id AS other_id'
 	        '\n       FROM `{other}`'

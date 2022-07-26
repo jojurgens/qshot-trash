@@ -1,4 +1,3 @@
-from qshot.qsix import range
 HEAD = 10
 TAIL = 10
 DESKTOP_INI = False

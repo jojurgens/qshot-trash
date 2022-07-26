@@ -4,7 +4,6 @@ This is insanely slow and should not be useed except on job that are missing
 proper Job Highlights in teh Qube db.
 """
 from __future__ import print_function
-from qshot.qsix import map
 
 QUBE_JOBFOLDER = r'\\qlib.qvisten.no\qb_logs\job\%s000\%s'
 

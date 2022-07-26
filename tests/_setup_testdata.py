@@ -1,6 +1,5 @@
 import os
 import qshot.sql.model as m
-from qshot.qsix import range
 
 def create_current_user(username='unittest-user'):
 	"""

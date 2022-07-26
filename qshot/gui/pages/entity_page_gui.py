@@ -6,7 +6,6 @@ period of 8 years or more. Rewrititing it woud be a nightmare, so we
 probably never will. Sorry.
 """
 from __future__ import print_function
-from qshot.qsix import range
 __all__ = [ 'LazyWidget' , 'EntityPage_Gui' ]
 
 import sys, os, time

@@ -1,4 +1,3 @@
-from qshot.qsix import map
 
 def test_recipients():
 	user1 = m.User(shortname='billy', name='billy boingboing')

@@ -7,7 +7,6 @@ from qshot.lib.dicts import sdict
 import qshot.config as CONFIG
 from qshot.qsix import unicode
 from qshot.qsix import basestring
-from qshot.qsix import map
 
 FILETYPES = ['jpg','jpeg','exr','png','tif','tiff','tga','dpx','iff'] # make this a global config
 

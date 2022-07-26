@@ -12,8 +12,6 @@ from qshot import Path
 import pprint
 
 from qshot import loggers
-from qshot.qsix import map
-from qshot.qsix import range
 LOG = loggers.getLogger(__name__)
 
 

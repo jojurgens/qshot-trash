@@ -9,7 +9,7 @@ from qshot import loggers
 import qshot.sql.helpers as sqh
 from qshot.apps.qclock_old import qshot_readers
 from . import filemaker
-from qshot.qsix import map
+from qshot.qsix import map2
 
 
 class Api(object):
@@ -36,7 +36,7 @@ class Api(object):
 		from qshot.api import db
 		result = db.set_column_value(**args)
 
-		ids = map(str, ids)
+		ids = map2(str, ids)
 		self.report('set_column_value',
 					{'column': column, 'value': value,
 					 'ids': ','.join(ids),

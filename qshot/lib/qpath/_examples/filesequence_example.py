@@ -1,5 +1,4 @@
 import sys
-from qshot.qsix import range
 sys.path.insert(0, '../../')
 from qpath import Path, scandir, scandir_walk
 from qpath.file_sequence import extract_sequences

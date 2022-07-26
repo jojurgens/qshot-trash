@@ -5,7 +5,7 @@ from __future__ import print_function
 import time
 import sys
 from qshot.qsix import unicode
-from qshot.qsix import map
+from qshot.qsix import map2
 sys.path.append(r'C:\qvisten_pipeline\qshot_testing\qshot-3')
 
 import qshot
@@ -208,7 +208,7 @@ class CsvWriter(Writer):
 		for row in self.rows:
 			csvrow = [row[c] for c in column_codes]
 			self.raw_data.append(csvrow)
-		lines = [map(unicode, row) for row in self.raw_data]
+		lines = [map2(unicode, row) for row in self.raw_data]
 		self.data = '\n'.join([separator.join(line) for line in lines])
 		return self.data
 

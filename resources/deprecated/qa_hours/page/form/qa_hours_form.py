@@ -4,7 +4,6 @@ from qshot.qt import QtGui, QtCore, Qt
 from qshot.gui.form import entity_form
 import qshot.entities.version.page.version_cell as version_cell
 from qa_hours.page.form import qa_hours_form_ui as ui
-from qshot.qsix import range
 
 class Form(entity_form.Form):
 	entity_type = 'Computer'

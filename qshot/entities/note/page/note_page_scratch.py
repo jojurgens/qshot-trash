@@ -11,7 +11,6 @@ from qshot.config.debug2 import PRINT_CALLS
 from qshot import loggers as loggers
 from qshot.qsix import basestring
 from qshot.qsix import long
-from qshot.qsix import map
 LOG = loggers.getLogger(__name__)
 
 """

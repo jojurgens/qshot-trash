@@ -6,7 +6,7 @@ app. I'm not sure.
 # set sys.path
 import os,sys,imp
 from qshot.qsix import basestring
-from qshot.qsix import map
+from qshot.qsix import map2
 x = os.path.dirname(__file__)
 while os.path.basename(x) != 'qshot':
 	x = os.path.dirname(x)
@@ -269,7 +269,7 @@ class MovieDropApp(qshot.core.Application):
 
 		max_size = self.getValue('rv_max_size')
 		if max_size:
-			max_size = map(int, max_size.split('x'))
+			max_size = map2(int, max_size.split('x'))
 		else:
 			max_size = -1, -1
 

@@ -6,7 +6,6 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.config as CONFIG
 import qshot.sm.takepaths as dragpaths
 import qshot.programs.dragon.commands as take_commands
-from qshot.qsix import map
 
 
 def show_qtake2(parent, entity, caller=''):

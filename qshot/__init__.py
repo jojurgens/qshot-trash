@@ -5,7 +5,6 @@ import os as _os
 import sys as _sys
 
 import _qshot_bootstrap
-from qshot.qsix import reload
 if not _qshot_bootstrap._SYS_PATH_ORIG:
 	_qshot_bootstrap.set_sys_path()
 

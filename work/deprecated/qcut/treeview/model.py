@@ -4,7 +4,6 @@ from _import_modules import *
 from _import_modules import _QBrush, _QColor, _QFont, _QModelIndex, _QSize
 import _import_modules as CONFIG
 from columns import *
-from qshot.qsix import range
 
 def log(text):
 	print(text)

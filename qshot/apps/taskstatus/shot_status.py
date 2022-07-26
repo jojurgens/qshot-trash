@@ -1,7 +1,6 @@
 from __future__ import print_function
 import os, sys, imp, time
 from qshot.qsix import basestring
-from qshot.qsix import map
 
 if __name__=='__main__': # Add Qshot to sys.path hack
 	_x = os.path.dirname(__file__)

@@ -1,5 +1,4 @@
 from __future__ import print_function
-from qshot.qsix import reload
 class MainWindow:
 		def _command_delegator(self, what, args):
 

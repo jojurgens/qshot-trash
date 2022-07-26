@@ -4,7 +4,6 @@ from copy import deepcopy
 from random import randint
 from qshot.qsix import unicode
 from qshot.qsix import basestring
-from qshot.qsix import reload
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
 	# Add this version of Qshot to top of sys.path when running this file directly

@@ -27,8 +27,6 @@ COPY_PASTE_TAGS = True
 LOGGING = True
 from qshot import loggers
 from qshot.qsix import unicode
-from qshot.qsix import range
-from qshot.qsix import map
 
 #import qshot.qt.projexui
 #from qshot.qt.projexui.projex.text import nativestring

@@ -23,7 +23,7 @@ import os, sys, time
 import datetime as dt
 import imp
 from qshot.qsix import unicode
-from qshot.qsix import range
+from qshot.qsix import range2
 from qshot.qsix import reload
 
 
@@ -601,7 +601,7 @@ class Context(object):
 		self.week = week
 		self.__class__._count += 1
 		week_start = h.days_in_week(2022, week)[0]
-		self._dates = [week_start + dt.timedelta(days=d) for d in range(7)]
+		self._dates = [week_start + dt.timedelta(days=d) for d in range2(7)]
 
 	def __str__(self):
 		text = u'%s - %s - %i tasks, %i activities' % (self.user['shortname'],

@@ -1,5 +1,4 @@
 import os, sys, datetime
-from qshot.qsix import reload
 if __name__ == '__main__':
 	_here = os.path.dirname(__file__)
 	if _here == '': _here = os.getcwd()

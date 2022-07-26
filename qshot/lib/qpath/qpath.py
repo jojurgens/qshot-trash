@@ -1,7 +1,6 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function,  division, absolute_import
-from qshot.qsix import basestring, unicode, long, map
-from qshot.qsix import range
+from qshot.qsix import basestring, unicode, long
 
 __all__ = ['FILELIST', '_FileOperations', 'Path', 'PathMissing', 'PathStr',
            '_ReadWrite', '_Stat', 'TimeFloat', '_WalkList',
@@ -23,6 +22,15 @@ from warnings import warn
 from . import pathstr as _pathstr
 
 _PY3 = sys.version_info.major==3
+if _PY3:
+	basestring = str
+	unicode = str
+	long = int
+	def map2(typ, values):
+		return list(map(typ, values))
+	# todo: ntpath.splitunc
+else:
+	map2 = map
 
 if os.name=='nt':
 	from . import windows as _windows
@@ -284,7 +292,7 @@ class PathStr(_base):
 			s = os.path.splitdrive(s)[1]
 			return s != '' and s[:1] in '/\\'
 
-		p = map(_base, p)
+		p = map2(_base, p)
 
 		#Auto-add : in drive letter paths. Too much magic, maybe...
 		if class_.options.equal_ignore_case:

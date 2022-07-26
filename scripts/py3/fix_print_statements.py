@@ -19,11 +19,11 @@ The functions in this script help us find
  * py files containing a mix of old an new style prints
  * py files that only have old style prints - these are the easiest to convert
 """
-
+from __future__ import print_function
 import os, sys
 
 if __name__=='__main__':
-	from  init import add_to_syspath
+	from helpers import add_to_syspath
 	add_to_syspath()
 
 import qshot
@@ -31,53 +31,52 @@ from qshot import Path
 from fnmatch import fnmatch
 
 ROOT = r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev' # qshot.PACKAGE_ROOT
+IGNORE = ['Deadline', 'sqlalchemy', '/trash', '/_trash', 'pymysql', 
+		  ' - copy', 'spyderlib-py26', 'rollbar', 
+		  'vlc.py', 'qsix.py', '/py3/']
 
+
+def _ignore_file(f):
+	if f.ext2 not in ('py', 'pyw'):
+		return True
+	if any([x in f for x in IGNORE]):
+		#print('ignore', f)
+		return True
+	return False
 
 def _has_prfunc(text):
 	return any([fnmatch(line, '*from __future__ import*print_function*')
 				for line in text.split('\n')])
 
-def missing_prfunc_has_brackets_and_spaces(files):
+def has_brackets_and_spaces(files):
 	"""
 	Find files that do not have future import AND contain prints with and without spaces.
 	These files need to be fixed manually
 	"""
 	result = []
 	for f in files:
-		if f.endswith('.py'):
-			#if any([x in tokens for x in IGNORE]):
-			#	continue
-			text = f.read()
-			if not _has_prfunc(text):
-				both = [False, False]
-				for line in f.lines():
-					if line.strip().startswith('#'):
-						continue
-					if not line.strip().startswith('#'):
-						if 'print ' in line:
-							both[0] = True
-						elif 'print(' in line or 'print (' in line:
-							both[1] = True
-					if both==[True, True]:
-						print(f.bslash)
-						result.append(f.fslash)
-						break
+		if _ignore_file(f):
+			continue
+		
+		text = f.read()
+		if not _has_prfunc(text):
+			both = [False, False]
+			for line in f.lines():
+				if line.strip().startswith('#'):
+					continue
+				if not line.strip().startswith('#'):
+					if 'print ' in line:
+						both[0] = True
+					elif 'print(' in line or 'print (' in line:
+						both[1] = True
+				if both==[True, True]:
+					print('has_brackets_and_spaces: ' + f.bslash)
+					result.append(f.fslash)
+					break
 	return result
 
-IGNORE = ['Deadline', 'sqlalchemy', 'trash', 'pymysql', ' - copy', 'trash', 'spyderlib-py26',]
 
-##def find_printfix(files):
-##	for f in files:
-##		if f.endswith('.py'):
-##			tokens = f.splitall()
-##			if any([x in tokens for x in IGNORE]):
-##				continue
-##			text = f.read()
-##			if 'from __future__ import print_function' not in text:
-##				if 'print' in text:
-##					print(f.bslash)
-
-def missing_prfunc_has_brackets(files, fix=False):
+def no_future(files, fix=False):
 	"""
 	Find files where prints are correctly formatted BUT the future import
 	is missing.
@@ -115,15 +114,15 @@ def missing_prfunc_has_brackets(files, fix=False):
 					continue
 				if 'print(' in line:
 					if fix:
-						if not insert_prfunc_import(f):
+						if not add_future(f):
 							result.append(f.fslash)
 					else:
-						print(f.bslash)
+						print('no_future: ' + f.bslash)
 						result.append(f.fslash)
 					break
 	return result
 
-def insert_prfunc_import(f):
+def add_future(f):
 	lines = f.lines()
 
 	if 'coding: utf-8' in lines[0] \
@@ -166,15 +165,17 @@ def missing_prfunc_has_spaces(files):
 
 
 if __name__=='__main__':
-	files = Path(ROOT).walk(pattern=['*.py'], dirs=False)
-	dingdang = missing_prfunc_has_brackets_and_spaces(files)
+	files = [f for f in Path(ROOT).walk(pattern=['*.py'], dirs=False)]
+	
+	files_brackets_and_spaces = has_brackets_and_spaces(files)
+	files2 = [f for f in files if f not in files_brackets_and_spaces]
 
-	boingboing = missing_prfunc_has_brackets(files, fix=True)
+	files_brackets_missing_future = no_future(files2, fix=True)
+	files3 = [f for f in files2 if f not in files_brackets_and_spaces]
 
 	# Find remaining files that ought to safe to fix automatically
-	balls = missing_prfunc_has_spaces(files)
+	files_w_spaces = missing_prfunc_has_spaces(files3)
 
 	# Run the standard fixer
-	if not dingdang and not boingboing:
-		from convert import convert_py23
-		convert_py23(balls, 'libfuturize.fixes.fix_print_with_import')
+	from convert import convert_py23
+	convert_py23(files_w_spaces, 'libfuturize.fixes.fix_print_with_import')

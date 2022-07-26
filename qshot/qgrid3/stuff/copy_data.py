@@ -11,7 +11,6 @@ import qshot.icons2 as qicons
 from qshot.qt.projexui.xtreewidget import XTreeWidget, XTreeWidgetItem
 from qshot.qt.widgets.lineEdit import ClearableLineEdit
 import qshot.qt.qtwidgets2 as qtw
-from qshot.qsix import map
 
 TASK_COLUMNS = ('id', 'step', 'usernames', 'status', 'bid_days',
                 constants.TASK_WORKED, 'days_adjust', constants.TASK_REMAIN)

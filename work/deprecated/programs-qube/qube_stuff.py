@@ -1,4 +1,3 @@
-from qshot.qsix import map
 # shot_actions.py
 
 # nuke_filecommands

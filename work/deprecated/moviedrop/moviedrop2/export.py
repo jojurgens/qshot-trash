@@ -8,7 +8,6 @@ import qshot.config as CONFIG
 import moviedrop2.rvio_qthread as rvio_qthread
 import moviedrop2.outputlog_window as outputlog_window
 from qshot.qsix import unicode
-from qshot.qsix import map
 
 # blahrggh - move to global
 RV_DEFAULTS = {

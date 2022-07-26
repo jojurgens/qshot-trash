@@ -2,7 +2,6 @@ from __future__ import print_function
 import os,sys,time
 from qshot.qt import QtGui
 from simpleGrid import setupView, dictReader
-from qshot.qsix import range
 
 
 def _example1():

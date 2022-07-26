@@ -14,7 +14,6 @@ import os
 
 from sgtk.platform.qt import QtCore, QtGui
 import sgtk
-from qshot.qsix import range
 
 
 class ScreenGrabber(QtGui.QDialog):

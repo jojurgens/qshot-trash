@@ -1,7 +1,5 @@
 from __future__ import print_function
 from qshot.qsix import unicode
-from qshot.qsix import reload
-from qshot.qsix import map
 __all__ = ['SnapShot','main']
 
 import os, sys, time

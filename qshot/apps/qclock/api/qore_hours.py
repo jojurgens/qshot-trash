@@ -18,8 +18,8 @@ import qshot
 import qshot.lib.helpers as h
 from qshot import api
 from . import filemaker
-from qshot.qsix import map
-from qshot.qsix import range
+from qshot.qsix import map2
+from qshot.qsix import range2
 _PRINT = False
 
 
@@ -194,7 +194,7 @@ def get_fm_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None,
 		fmhours2.append(fh2)
 	fmhours2.sort(key=lambda x: (x['sheet_month'], x['activity_label']))
 	if _CAST_ROWS_TO_CLASSES:
-		return map(QaHoursRow, fmhours2)
+		return map2(QaHoursRow, fmhours2)
 	return fmhours2
 
 
@@ -209,7 +209,7 @@ def rotate_fm_rows(fm_rows, tech_debt=randint(10, 100)):
 	vertical = []
 	for row in fm_rows:
 		days = cal.monthrange(row['sheet_year'], row['sheet_month'])[1]
-		for daynum in range(1, days+1):
+		for daynum in range2(1, days+1):
 			date = dt.date(row['sheet_year'], row['sheet_month'], daynum)
 			entry = {k: row[k] for k in ['id', 'activity', 'activity_label',
 			                             'activity_name', 'code', 'created',
@@ -231,5 +231,5 @@ def rotate_fm_rows(fm_rows, tech_debt=randint(10, 100)):
 			vertical.append(entry)
 	vertical.sort(key=lambda x: (x['date'], x['activity_label']))
 	if _CAST_ROWS_TO_CLASSES:
-		return map(QoreDay, vertical)
+		return map2(QoreDay, vertical)
 	return vertical

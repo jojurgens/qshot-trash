@@ -10,7 +10,7 @@ PyOpenSSL
 from __future__ import print_function
 import sys, time
 import types
-from qshot.qsix import range
+from qshot.qsix import range2
 
 if __name__=='__main__':
 	# Add current parent qshotfolder to sys.path, so that this script can be run from anywhere
@@ -158,7 +158,7 @@ def create_new_worksheet(sheet, title, data_column_names, row_data, order_keys =
 	cells[column_count-1].value = "Import at %s by %s" % (time.asctime(), qshot.__version__)
 
 	# Grid
-	for row_index in range(row_count):
+	for row_index in range2(row_count):
 		y = row_index + 1 # Again, because of the header
 		for x, key in enumerate(column_keys):
 			idx = y * (column_count) + x

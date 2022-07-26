@@ -1,5 +1,4 @@
 from __future__ import print_function
-from qshot.qsix import range
 class TreeItem(object):
 	# 2016 - FastGrid branch has insertChildren method here
 	def insertItem(self, item, parent=None, position=None):

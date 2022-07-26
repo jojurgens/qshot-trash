@@ -11,7 +11,6 @@ import qshot.entities.shot.form.shotform_assetboxes as assetboxes
 from qshot import loggers
 from qshot.qsix import basestring
 from qshot.qsix import long
-from qshot.qsix import map
 LOG = loggers.getLogger(__name__)
 
 COPY_SHOTDATA  = 'copy_shotdata'

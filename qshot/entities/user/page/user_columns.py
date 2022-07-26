@@ -3,7 +3,6 @@ from __future__ import print_function
 import qshot
 from qshot import qgrid
 from qshot import loggers
-from qshot.qsix import range
 
 
 class ColumnConfig(qgrid.columns.ColumnConfig):

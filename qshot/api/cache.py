@@ -4,7 +4,7 @@
 #       but this needs to be fixed!
 from __future__ import print_function, absolute_import
 from qshot.qsix import basestring, long
-from qshot.qsix import map
+from qshot.qsix import map2
 
 __all__ = ['CachedEntity', 'ProjectCache', 'TagCacheOld', 'TagCacheNew', 'GigaCache']
 
@@ -54,7 +54,7 @@ class EntityCache(object):
 			if isinstance(ids, (long,int)):
 				querystr += ' WHERE id=%i' % ids
 			else:
-				querystr += ' WHERE id IN (%s)' % ', '.join(map(str, ids))
+				querystr += ' WHERE id IN (%s)' % ', '.join(map2(str, ids))
 		else:
 			if project_id and code:
 				querystr += " WHERE project_id=%i and code='%s'" % (project_id, code)

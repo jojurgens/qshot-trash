@@ -22,7 +22,6 @@ from qshot.qt.qthelpers import makeAction
 from qshot import loggers
 from qshot.qsix import long
 from qshot.qsix import unicode
-from qshot.qsix import map
 
 class MainMenuBar(object):
 

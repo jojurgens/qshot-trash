@@ -27,7 +27,6 @@ import qshot.qt.widgets.checkBoxCombo as newCombo
 
 from qshot import loggers
 from qshot.qsix import basestring
-from qshot.qsix import map
 _LOG = loggers.getLogger(__name__)
 
 class _ComboModel(QStandardItemModel):

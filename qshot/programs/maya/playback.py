@@ -1,5 +1,4 @@
 from __future__ import print_function
-from qshot.qsix import reload
 __all__ = ['goToEnd', 'goToStart', 'go_to_end', 'play',
            'set_playback_range_to_selected', 'stepFrame', 'step_frame_next',
            'step_frame_previous', 'step_key_or_shot_next', 'step_key_or_shot_previous']

@@ -1,6 +1,6 @@
 from __future__ import print_function, division
 import os, sys, imp, time
-from qshot.qsix import range
+from qshot.qsix import range2
 
 if __name__=='__main__':
 	x = os.path.dirname(__file__)
@@ -37,6 +37,6 @@ if __name__=='__main__':
 	print('This window will self destruct in 5 seconds.\n')
 	
 	time.sleep(0.3)
-	for i in range(1, 6):
+	for i in range2(1, 6):
 		print(i)
 		time.sleep(1)

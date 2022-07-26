@@ -1,7 +1,6 @@
 from __future__ import print_function
 from qshot.qt import QtCore, QtGui
 from _import_modules import *
-from qshot.qsix import map
 dk = dictKeys
 
 class MenuDisplay(object):

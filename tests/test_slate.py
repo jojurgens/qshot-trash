@@ -1,5 +1,4 @@
 import os, sys, time
-from qshot.qsix import range
 os.environ['QSHOT_SQLITE'] = 'True'
 os.environ['RUNNING_UNITTEST'] = 'True'
 import unittest

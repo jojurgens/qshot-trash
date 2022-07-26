@@ -5,8 +5,6 @@ import sys
 # set sys.path
 import os, imp
 from qshot.qsix import basestring
-from qshot.qsix import map
-from qshot.qsix import range
 x = os.path.dirname(__file__)
 while os.path.basename(x) != 'qshot':
 	x = os.path.dirname(x)

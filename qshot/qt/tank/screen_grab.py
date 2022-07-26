@@ -13,7 +13,6 @@ import tempfile
 import sys
 import os
 from functools import partial
-from qshot.qsix import range
 
 # FIXME:
 # The Shotgun screengrab/Qload thumbnail and QSnap dialog system

@@ -15,7 +15,6 @@ import qshot.reader2 as qr
 import qshot.gui.widgets as widgets
 import sidebar
 import sidebar_box2
-from qshot.qsix import map
 
 
 if __name__ == '__main__':

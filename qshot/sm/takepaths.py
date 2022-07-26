@@ -76,7 +76,6 @@ from socket import gethostname
 import qshot
 from qshot import Path, odict
 from qshot.qsix import basestring
-from qshot.qsix import map
 
 if qshot._LOCATION=='oslo':
 	LOCALDIR = r'N:/{project}/footage/dragonframe/qshot_tests'

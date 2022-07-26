@@ -7,7 +7,6 @@ import time
 import datetime as dt
 import sys
 from qshot.qsix import basestring
-from qshot.qsix import map
 sys.stdout.flush()
 
 # -----------------------------------------------------------------------------

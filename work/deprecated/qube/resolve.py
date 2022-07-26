@@ -1,7 +1,6 @@
 from __future__ import print_function
 import sys, time
 import re
-from qshot.qsix import map
 
 # ------------------------------------------------------------------------------
 # set sys.path

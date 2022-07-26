@@ -1,5 +1,5 @@
 from __future__ import print_function, absolute_import
-from qshot.qsix import map
+from qshot.qsix import map2
 __all__ = ['Config2']
 
 import os, time
@@ -106,7 +106,7 @@ class Config(object):
 		             if x['type']=='user' and x['username']==username)
 
 		if values_only:
-			return map(self._do_ding_dong, [x['code'] for x in prefs])
+			return map2(self._do_ding_dong, [x['code'] for x in prefs])
 
 	def _do_ding_dong(self, res):
 		if res['datatype'] == 'int':
