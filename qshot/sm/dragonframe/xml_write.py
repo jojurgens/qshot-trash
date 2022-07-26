@@ -1,9 +1,10 @@
 import os
 import qshot
 from qshot import Path
+from qshot.qsix import range2
 _DMX = '\n'.join([('      <scen:channels light="0" showBadge="false" name="LIGHT" '
                    'locationX="0" locationY="0" expanded="false"/>')
-                  for i in range(99)])
+                  for i in range2(99)])
 
 XML = u"""\
 <scen:scene

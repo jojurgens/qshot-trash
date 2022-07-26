@@ -4,6 +4,7 @@ from _import_modules import *
 from _import_modules import _QBrush, _QColor, _QFont, _QModelIndex, _QSize
 import _import_modules as CONFIG
 from columns import *
+from qshot.qsix import range2
 
 def log(text):
 	print(text)
@@ -43,8 +44,8 @@ class TreeItem(object):
 		if position < 0 or position > len(self.childItems):
 			return False
 
-		for row in range(count):
-			data = [None for v in range(columnCount)]
+		for row in range2(count):
+			data = [None for v in range2(columnCount)]
 			item = TreeItem(data, self)
 			self.childItems.insert(position, item)
 
@@ -54,7 +55,7 @@ class TreeItem(object):
 		if position < 0 or position > len(self.itemData):
 			return False
 
-		for column in range(columns):
+		for column in range2(columns):
 			self.itemData.insert(position, None)
 
 		for child in self.childItems:
@@ -69,7 +70,7 @@ class TreeItem(object):
 		if position < 0 or position + count > len(self.childItems):
 			return False
 
-		for row in range(count):
+		for row in range2(count):
 			self.childItems.pop(position)
 
 		return True
@@ -78,7 +79,7 @@ class TreeItem(object):
 		if position < 0 or position + columns > len(self.itemData):
 			return False
 
-		for column in range(columns):
+		for column in range2(columns):
 			self.itemData.pop(position)
 
 		for child in self.childItems:

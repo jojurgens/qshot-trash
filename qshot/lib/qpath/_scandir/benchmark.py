@@ -8,6 +8,7 @@ import sys
 import timeit
 import time
 from qshot.qsix import unicode
+from qshot.qsix import range2
 print(sys.executable)
 
 import warnings
@@ -54,13 +55,13 @@ def create_tree(path, depth=DEPTH):
     NUM_FILES at each level.
     """
     os.mkdir(path)
-    for i in range(NUM_FILES):
+    for i in range2(NUM_FILES):
         filename = os.path.join(path, 'file{0:03}.txt'.format(i))
         with open(filename, 'wb') as f:
             f.write(b'foo')
     if depth <= 1:
         return
-    for i in range(NUM_DIRS):
+    for i in range2(NUM_DIRS):
         dirname = os.path.join(path, 'dir{0:03}'.format(i))
         create_tree(dirname, depth - 1)
 
@@ -122,7 +123,7 @@ def benchmark(path, get_size=False):
     os_walk_time = 1000000
     scandir_walk_time = 1000000
     N = 3
-    for i in range(N):
+    for i in range2(N):
         os_walk_time = min(os_walk_time, timeit.timeit(do_os_walk, number=1))
 
         print('Benchmarking walks on {0}, repeat {1}/{2} - {3} files - {4:.3f}/{5:.3f} seconds)...'.format(

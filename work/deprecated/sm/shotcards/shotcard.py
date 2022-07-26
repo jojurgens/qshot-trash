@@ -1,5 +1,6 @@
 import datetime
 from qshot import Path
+from qshot.qsix import range2
 
 # background-color:#099
 PUPPET_SHAPES = True
@@ -65,7 +66,7 @@ def write(shots, outpath='', demo=False):
 	for i, s in enumerate(shotdata):
 		takes = [t for t in s['takes'] if t['status'].lower()=='planned']
 		if takes:
-			for i in range(len(takes)):
+			for i in range2(len(takes)):
 				html = card
 
 				if s['shortname'].startswith('w') or s['shortname'].startswith('m'):

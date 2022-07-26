@@ -5,6 +5,9 @@ http://doc.qt.io/qt-4.8/qtreeview-members.html
 """
 from __future__ import print_function, absolute_import
 from qshot.qsix import basestring, unicode, long
+from qshot.qsix import range2
+from qshot.qsix import map2
+from qshot.qsix import reload
 
 __all__ = ['TreeView', 'ListView', '_ViewBase']
 
@@ -82,7 +85,7 @@ class _GroupingMixin(object):
 		def iterChildren(self, parentIndex):
 			model = self.model()
 			rowCount = model.rowCount(parentIndex)
-			for rowNum in range(rowCount):
+			for rowNum in range2(rowCount):
 				# Removed bunch of debug printing from here - 072282f69e1320dc1a69ab45f2f6c149a58071a7
 				childIndex = model.index(rowNum, 0, parentIndex, caller='View.spanAll-1')
 				childItem = childIndex.internalPointer()
@@ -93,7 +96,7 @@ class _GroupingMixin(object):
 				else:
 					yield childIndex
 
-		for g1_rowNum in range(model.rowCount(QtCore.QModelIndex())):
+		for g1_rowNum in range2(model.rowCount(QtCore.QModelIndex())):
 
 			g1_index = model.index(g1_rowNum, 0, caller='View.spanAll-2')
 			item_g1  = g1_index.internalPointer()
@@ -101,13 +104,13 @@ class _GroupingMixin(object):
 			if item_g1.isGroupingRow:
 				self.setFirstColumnSpanned(g1_rowNum, QtCore.QModelIndex(), True)
 
-				for g2_rowNum in range(model.rowCount(g1_index)):
+				for g2_rowNum in range2(model.rowCount(g1_index)):
 					g2_index = model.index(g2_rowNum, 0, g1_index, caller='View.spanAll-3')
 					item_g2  = g2_index.internalPointer()
 					if item_g2.isGroupingRow:
 						self.setFirstColumnSpanned(g2_rowNum, g1_index, True)
 
-					for g3_rowNum in range(model.rowCount(g2_index)):
+					for g3_rowNum in range2(model.rowCount(g2_index)):
 						g3_index = model.index(g3_rowNum, 0, g2_index, caller='View.spanAll-4')
 						item_g3  = g3_index.internalPointer()
 						if item_g3.isGroupingRow:
@@ -342,17 +345,17 @@ class _DragDropMixin(QtCore.QObject):
 			files = dnd._setupVersionDragFiles(entity_type, dragOptions['Shot'],
 											   slected)
 			if files:
-				mimeData.setUrls(map(QtCore.QUrl.fromLocalFile, files))
+				mimeData.setUrls(map2(QtCore.QUrl.fromLocalFile, files))
 
 		elif entity_type == 'Movie':
 			paths = [os.path.normpath(x['path_base']) for x in slected]
-			mimeData.setUrls(map(QtCore.QUrl.fromLocalFile, paths))
+			mimeData.setUrls(map2(QtCore.QUrl.fromLocalFile, paths))
 
 		elif entity_type == 'Assetfile':
 			import qshot.api.gallery as api_gallery
 			paths = api_gallery.get_paths(slected)
-			paths = map(os.path.normpath, paths)
-			mimeData.setUrls(map(QtCore.QUrl.fromLocalFile, paths))
+			paths = map2(os.path.normpath, paths)
+			mimeData.setUrls(map2(QtCore.QUrl.fromLocalFile, paths))
 
 		# Removed a lot of filthy hack code to drag'n drop assets into Maya.
 		# This has to be redone in a more professional way that works with QLoad.
@@ -1086,7 +1089,7 @@ class _ViewBase(_DragDropMixin):
 			colNum = visibleColumns[0]['num']
 
 		visibleRows = []
-		for rowNum in range(self.model().rowCount()):
+		for rowNum in range2(self.model().rowCount()):
 			index = self.model().index(rowNum, colNum)
 			visualRect = self.visualRect(index)
 

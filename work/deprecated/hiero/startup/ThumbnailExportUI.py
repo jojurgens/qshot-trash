@@ -12,6 +12,7 @@ import PySide.QtGui
 import hiero.ui
 import ThumbnailExportTask
 from qshot.qsix import unicode
+from qshot.qsix import range2
 
 class ThumbnailExportUI(hiero.ui.TaskUIBase):
 
@@ -93,7 +94,7 @@ class ThumbnailExportUI(hiero.ui.TaskUIBase):
     self._frameTypeComboBox.setToolTip("Specify the frame from which to pick the thumbnail.\nCustom allows you to specify a custom frame offset, relative from the first frame.")
 
     thumbFrameTypes = (self.kFirstFrame, self.kMiddleFrame, self.kLastFrame, self.kCustomFrame)
-    for index, item in zip(range(0,len(thumbFrameTypes)), thumbFrameTypes):
+    for index, item in zip(range2(0,len(thumbFrameTypes)), thumbFrameTypes):
       self._frameTypeComboBox.addItem(item)
       if item == str(self._preset.properties()["frameType"]):
         self._frameTypeComboBox.setCurrentIndex(index)
@@ -114,7 +115,7 @@ class ThumbnailExportUI(hiero.ui.TaskUIBase):
     # QImage save format type
     self._formatComboBox = PySide.QtGui.QComboBox()
     thumbFrameTypes = ("png", "jpg", "tiff", "bmp")
-    for index, item in zip(range(0,len(thumbFrameTypes)), thumbFrameTypes):
+    for index, item in zip(range2(0,len(thumbFrameTypes)), thumbFrameTypes):
       self._formatComboBox.addItem(item)
       if item == str(self._preset.properties()["format"]):
         self._formatComboBox.setCurrentIndex(index)
@@ -130,7 +131,7 @@ class ThumbnailExportUI(hiero.ui.TaskUIBase):
     self._thumbSizeComboBox.setMaximumWidth(115)
     self._thumbSizeComboBox.setToolTip("This determines the size of the thumbnail.\nLeave as Default to use Hiero's internal thumbnail size or specify a box or width/height scaling in pixels.")
     thumbSizeTypes = ("Default","To Box", "Scaled to Width", "Scaled to Height")
-    for index, item in zip(range(0,len(thumbSizeTypes)), thumbSizeTypes):
+    for index, item in zip(range2(0,len(thumbSizeTypes)), thumbSizeTypes):
       self._thumbSizeComboBox.addItem(item)
       if item == str(self._preset.properties()["thumbSize"]):
         self._thumbSizeComboBox.setCurrentIndex(index)

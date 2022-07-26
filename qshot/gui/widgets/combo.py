@@ -6,6 +6,7 @@ import qshot.icons2 as _qicons
 from qshot import loggers
 from qshot.qsix import basestring
 from qshot.qsix import long
+from qshot.qsix import range2
 
 LOG = loggers.getLogger(__file__)
 
@@ -118,7 +119,7 @@ class EntityCombo3(QtGui.QComboBox):
 			return
 
 		gotIt = False
-		for i in range(model.rowCount()):
+		for i in range2(model.rowCount()):
 			index = model.index(i, 0)
 			if isinstance(value, basestring):
 				text = index.data(Qt.DisplayRole)
@@ -153,7 +154,7 @@ class EntityCombo3(QtGui.QComboBox):
 	def allData(self):
 		data = []
 		model = self.model()
-		for i in range(model.rowCount()):
+		for i in range2(model.rowCount()):
 			if i==0 and self._firstEmpty:
 				continue
 			data.append(model.index(i, 0).data(Qt.UserRole))

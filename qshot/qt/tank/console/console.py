@@ -24,6 +24,7 @@ from .ui import resources_rc
 from .input_widget import PythonInputWidget
 from .output_widget import OutputStreamWidget
 from .util import colorize
+from qshot.qsix import range2
 
 
 class PythonConsoleWidget(QtGui.QWidget):
@@ -389,7 +390,7 @@ class PythonTabWidget(QtGui.QTabWidget):
 
         tab_info = []
 
-        for index in range(0, self.count()):
+        for index in range2(0, self.count()):
             widget = self.widget(index)
             tab_info.append(
                 {

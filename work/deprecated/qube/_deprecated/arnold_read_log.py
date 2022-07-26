@@ -4,6 +4,7 @@ This is insanely slow and should not be useed except on job that are missing
 proper Job Highlights in teh Qube db.
 """
 from __future__ import print_function
+from qshot.qsix import map2
 
 QUBE_JOBFOLDER = r'\\qlib.qvisten.no\qb_logs\job\%s000\%s'
 
@@ -13,14 +14,14 @@ def extract_from_arnold_logs(cached_jobs=None, ids=None, start_at=None, force_id
 	else:
 		if force_ids:
 			querystr = ("SELECT id, name, dirty, status, peak FROM renderjob"
-			            " WHERE id IN (%s)") % ','.join(map(str, force_ids))
+			            " WHERE id IN (%s)") % ','.join(map2(str, force_ids))
 		else:
 			querystr = ("SELECT id, name, dirty, status, peak FROM renderjob"
 			            " WHERE name LIKE '%arnold%' "
 			            " AND dirty=1 AND id>90000")
 			# 3.0 beta 30: AND arnold_log=0
 			if ids:
-				querystr += " AND id IN (%s)" % ','.join(map(str, ids))
+				querystr += " AND id IN (%s)" % ','.join(map2(str, ids))
 
 		jobs = sqh.execute(querystr)
 

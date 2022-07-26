@@ -1,6 +1,7 @@
 from __future__ import print_function
 import os, sys, time
 import datetime as dt
+from qshot.qsix import map2
 
 if __name__=='__main__':
 	import imp
@@ -33,7 +34,7 @@ def check_deleted(dry_run=DRY_RUN):
 			continue
 		date_columns = ('timesubmit', 'timestart', 'timecomplete')
 		existing_jobs = qdb.execute_query('SELECT id FROM qube.job WHERE id IN (%s)'
-									  % ','.join(map(str, [j['id'] for j in jobs])))
+									  % ','.join(map2(str, [j['id'] for j in jobs])))
 		existing_jobs = [x[0] for x in existing_jobs]
 
 		for i, job in enumerate(jobs):

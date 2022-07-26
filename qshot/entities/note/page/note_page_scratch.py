@@ -11,6 +11,7 @@ from qshot.config.debug2 import PRINT_CALLS
 from qshot import loggers as loggers
 from qshot.qsix import basestring
 from qshot.qsix import long
+from qshot.qsix import map2
 LOG = loggers.getLogger(__name__)
 
 """
@@ -134,7 +135,7 @@ def find_notes(filters=None, columns=COLUMNS, scoped_session=False,
 		query = query_select + 'WHERE Note.retired = 0\n'
 		if filters['id']:
 			if isinstance(filters['id'], (list, tuple)):
-				query += ' AND Note.id IN (%s) ' % ','.join(map(str, filters['id']))
+				query += ' AND Note.id IN (%s) ' % ','.join(map2(str, filters['id']))
 			else:
 				query += ' AND Note.id = %s ' % filters['id']
 
@@ -307,7 +308,7 @@ def get_user_note_count(mark_as_read=False):
 	                    scoped_session=True,
 	                    cheap_editorial_hack=True)
 	user = qshot.LoggedInUser
-	note_ids = map(int, [n['id'] for n in notes])
+	note_ids = map2(int, [n['id'] for n in notes])
 
 	query = "SELECT id, _read_notes, code FROM User WHERE shortname='%s'" % user._USERNAME
 	user_record = sqh._sq_exe(query,

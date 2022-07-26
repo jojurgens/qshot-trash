@@ -5,6 +5,7 @@ import nuke
 from qshot import Path
 import qshot.api as api
 import qshot.sm.takepaths as take_paths
+from qshot.qsix import range2
 
 IS_GUI = os.getenv('QUBE', False)
 if not IS_GUI:
@@ -87,7 +88,7 @@ def load_takes(comp=None, specific_qreads=None): # Executed when a Solan cleanup
 				print(log('Failed to get paths for %s' % take))
 				continue
 		if take['exposures']:
-			exposures = [x+1 for x in range(take['exposures'])]
+			exposures = [x+1 for x in range2(take['exposures'])]
 		else:
 			exposures = [1]
 		print(log('%i exposures' % len(exposures)))
@@ -138,7 +139,7 @@ def find_higher_version(plate_path):
 	# FUCK UGLY HACKSHIT - path template just gives us v001; look for higher versions
 	# bug? this looks for highest version even when loading cleanup template, but maybe we want that
 	highest_version = plate_path
-	for i in range(2,10):
+	for i in range2(2,10):
 		higher_version = plate_path.replace('v001', 'v%03d'%i).replace('X1','X1_v002')
 		frame = Path(higher_version.replace('%s','exr') % 1)
 		if not frame.exists():

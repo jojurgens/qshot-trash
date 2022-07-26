@@ -19,6 +19,7 @@ import os, sys, time, imp
 import datetime as dt
 import argparse
 from qshot.qsix import long
+from qshot.qsix import map2
 
 DRY_RUN = False
 SYNCPOINT_GROUP = 'qube_cache-1.1'
@@ -79,7 +80,7 @@ def _fetch_qshot_renderjobs(qube_jobs):
 	""" Fetch any jobs already cached in Qshot's RenderJob table """
 	ids = [x['id'] for x in qube_jobs]
 	cached_jobs_query = ("SELECT * FROM renderjob WHERE id IN (%s)"
-                        % ','.join(map(str,ids)))
+                        % ','.join(map2(str,ids)))
 	cached_jobs = api.db._select(cached_jobs_query)
 	cached_jobs = dict((x['id'], x) for x in cached_jobs)
 	return cached_jobs, cached_jobs_query

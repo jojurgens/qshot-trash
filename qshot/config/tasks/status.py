@@ -1,5 +1,6 @@
 from __future__ import print_function
 from qshot.qsix	import basestring, long
+from qshot.qsix import map2
 
 __all__ = ['Status', 'Statuses', 'GalleryStatuses', 'get_statuses', 'get_all_statuses',
            'get_status_color', 'get_status_name_icon_weight', 'get_status_groups',
@@ -259,7 +260,7 @@ def get_statuses(entity_type, projectname, step='', caller=''):
 			codes = []
 			for stp, statuses in task_statuses.items():
 				codes.extend(statuses)
-			codes = sorted(set(map(str, codes)))
+			codes = sorted(set(map2(str, codes)))
 		else:
 			codes = task_statuses.get(step)
 		if not codes:

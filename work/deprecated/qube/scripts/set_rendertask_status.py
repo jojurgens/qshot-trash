@@ -2,6 +2,7 @@
 from __future__ import print_function
 import os, sys
 import datetime as dt
+from qshot.qsix import map2
 
 SYNCPOINT_GROUP = 'qshot_autotask-1.2'
 DRY_RUN = False
@@ -298,7 +299,7 @@ class SetRenderStatus(object):
 						   new_status = new_status,
 						   count = len(jobs),
 						   s = '' if len(jobs)==1 else 's',
-						   ids = ' '.join(map(str, [j['id'] for j in jobs])))
+						   ids = ' '.join(map2(str, [j['id'] for j in jobs])))
 		if task['status'] == new_status:
 			print('%s #%s - No change' % (text, hello))
 		else:

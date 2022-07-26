@@ -4,6 +4,7 @@ import pprint
 from qshot.qt import QtGui, Qt, QtCore
 from qshot.qsix import basestring
 from qshot.qsix import unicode
+from qshot.qsix import range2
 q = QtGui
 
 import qshot
@@ -650,7 +651,7 @@ class _ListFilterWidget(QtGui.QListWidget):
 			self.clearSelection(blockSignals=True)
 		indexes = []
 		model = self.model()
-		for rownum in range(model.rowCount()):
+		for rownum in range2(model.rowCount()):
 			index = model.index(rownum, 0)
 			if index.data() in values:
 				indexes.append(index)

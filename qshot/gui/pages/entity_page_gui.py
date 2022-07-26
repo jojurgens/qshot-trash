@@ -6,6 +6,7 @@ period of 8 years or more. Rewrititing it woud be a nightmare, so we
 probably never will. Sorry.
 """
 from __future__ import print_function
+from qshot.qsix import range2
 __all__ = [ 'LazyWidget' , 'EntityPage_Gui' ]
 
 import sys, os, time
@@ -1229,7 +1230,7 @@ class PageDebugMenu(QtGui.QMenu):
 
 					# contentsmargins
 					qtw2.Label(dlg, 'ltrb', fixedWidth=20, styleSheet='color:grey')
-					for i in range(4):
+					for i in range2(4):
 						qtw2.SpinBox(dlg,
 					                 value=margins[i],
 					                 fixedWidth=35,

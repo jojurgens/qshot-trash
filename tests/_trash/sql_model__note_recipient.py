@@ -1,3 +1,4 @@
+from qshot.qsix import map2
 
 def test_recipients():
 	user1 = m.User(shortname='billy', name='billy boingboing')
@@ -35,7 +36,7 @@ def test_recipients():
 		def d(notes):
 			return dict((n.code, n) for n in notes)
 		d_all_unread, d_all_read, d_u1_unread, d_u1_read, d_u2_unread, d_u2_read = \
-			map(d, [all_unread, all_read, u1_unread, u1_read, u2_unread, u2_read])
+			map2(d, [all_unread, all_read, u1_unread, u1_read, u2_unread, u2_read])
 
 	assert all_unread == [n3_u1_unread, n5_u1_unread__u2_read]
 	assert all_read == [n1_u1_read, n2_u1_read, n4_u2_read, n5_u1_unread__u2_read, n6_u1_u2_read]

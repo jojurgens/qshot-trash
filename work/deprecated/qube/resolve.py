@@ -1,6 +1,7 @@
 from __future__ import print_function
 import sys, time
 import re
+from qshot.qsix import map2
 
 # ------------------------------------------------------------------------------
 # set sys.path
@@ -40,7 +41,7 @@ def set_project_id():
 			                    " WHERE code='%s'") % projectnames[0])
 		else:
 			projects = _select(('SELECT code, id FROM Project'
-			                    ' WHERE code IN %s' % str(tuple(map(str, projectnames)))))
+			                    ' WHERE code IN %s' % str(tuple(map2(str, projectnames)))))
 
 		for proj in projects:
 			statement = ("UPDATE RenderJob SET project_id={id}"

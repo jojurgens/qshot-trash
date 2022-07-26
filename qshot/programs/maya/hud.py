@@ -3,6 +3,7 @@ import os, sys, time
 import math
 from datetime import datetime
 import socket
+from qshot.qsix import reload
 
 if 'maya' in sys.executable:
 	import pymel.all as p

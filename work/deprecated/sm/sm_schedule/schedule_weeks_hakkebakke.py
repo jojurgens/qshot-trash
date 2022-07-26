@@ -1,8 +1,9 @@
 from __future__ import print_function
 import datetime as dt
+from qshot.qsix import range2
 
-WEEKS = range(1,51)
-UNITS = range(1,13)
+WEEKS = range2(1,51)
+UNITS = range2(1,13)
 WEEKS_DAYS = {}
 WEEKDAYS = ('Monday','Tuesday','Wednesday','Thursday','Friday') # projectconfig
 
@@ -24,9 +25,9 @@ def get_weeks(key_by_date=True):
 	now = dt.datetime.now()
 
 	monday = PRODUCTION_START_MONDAY
-	for i in range(51):
+	for i in range2(51):
 		week_real         = monday.isocalendar()[1]
-		days_in_week      = [monday + dt.timedelta(days=y) for y in range(7)]
+		days_in_week      = [monday + dt.timedelta(days=y) for y in range2(7)]
 		prod_start_offset = PRODUCTION_START_WEEK * -1
 
 		if days_in_week[0] not in SKIP_WEEKS:

@@ -2,6 +2,7 @@ from __future__ import print_function
 from future.utils import raise_
 import os, sys, time, imp
 import datetime as dt
+from qshot.qsix import map2
 
 # -----------------------------------------------------------------------------
 if __name__=='__main__':
@@ -112,12 +113,12 @@ def main(jobs=None):
 
 if __name__=='__main__':
 	if qshot.DEV:
-		jobids = map(int, sys.argv[1:])
+		jobids = map2(int, sys.argv[1:])
 		main(jobids)
 	else:
 		try:
 			if len(sys.argv) > 1:
-				jobids = map(int, sys.argv[1:])
+				jobids = map2(int, sys.argv[1:])
 			else:
 				jobids = []
 			main(jobids)

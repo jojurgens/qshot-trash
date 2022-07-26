@@ -3,6 +3,7 @@ import os, sys, imp
 import datetime as dt
 import sys
 from qshot.qsix import basestring
+from qshot.qsix import map2
 sys.path.insert(1, r'c:\qvisten_pipeline\qshot\qshot-master')
 
 if __name__=='__main__':
@@ -82,7 +83,7 @@ Running ArntzenSync (tm)
 	if source_movies:
 		if isinstance(source_movies, basestring):
 			source_movies = source_movies.split(',')
-		source_movies = map(Path, source_movies)
+		source_movies = map2(Path, source_movies)
 	else:
 		moviedir   = projectdir / 'editorial/sequences/q001.0/shots'
 		source_movies = [x for x in moviedir.walk('*.mov', dirs=False)

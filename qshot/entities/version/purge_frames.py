@@ -2,6 +2,7 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function
 import os, sys, time, socket
+from qshot.qsix import map2
 
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
@@ -259,7 +260,7 @@ def register_already_purged_version(version, qshot_version, dest, sourcedir, des
 
 if __name__=='__main__':
 	action = sys.argv[1]
-	ids = map(int, sys.argv[2:])
+	ids = map2(int, sys.argv[2:])
 	print('%s %s' % (__file__, ids))
 	for id in ids:
 		purge_version(action, id)

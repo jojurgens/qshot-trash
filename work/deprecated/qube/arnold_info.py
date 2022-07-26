@@ -3,6 +3,7 @@ from warnings import warn
 import os,sys,time
 import datetime as dt
 from qshot.qsix import long
+from qshot.qsix import map2
 # ------------------------------------------------------------------------------
 # set sys.path
 if __name__=='__main__':
@@ -90,8 +91,8 @@ def extract_arnold_info_from_agenda(job, tables=True, in_place=True):
 		peaks = [-1]
 	if not cpus:
 		cpus = [-1]
-	peaks = map(int, peaks)
-	cpus = map(int, cpus)
+	peaks = map2(int, peaks)
+	cpus = map2(int, cpus)
 
 	result = {
 	    'id': job['id'],

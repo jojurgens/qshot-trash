@@ -1,4 +1,6 @@
 import qshot
+from qshot.qsix import map2
+from qshot.qsix import reload
 qshot.RAISE_HELL('qshot.puke deprecated!')
 from qshot.sql.model import Version
 from qshot import Path, _get_app_from_parent
@@ -84,7 +86,7 @@ def resubmit_comp_render(app, entities, batch=True, create_new_version=False):
 		if jobs:
 			ids = [x['id'] for x in jobs]
 			app.gui.show_info('Submitted %i job%s: %s' % (len(ids), ['','s'][len(ids)>1],
-			                                          ', '.join(map(str, ids))))
+			                                          ', '.join(map2(str, ids))))
 
 
 def do_submit(filepath, source_in, source_out, nuke_version=None):

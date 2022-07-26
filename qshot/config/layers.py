@@ -20,6 +20,7 @@ q001.0_s001.0_render-fix_ludvigsen-v002
 from __future__ import print_function
 import os
 from qshot.qsix import basestring
+from qshot.qsix import range2
 
 IGNORE_CASE = False
 LAYER_NAMES_ALLOW_CAPS = False
@@ -114,7 +115,7 @@ def _validate_layer_name(project, name):
 		if x not in list(legal_chars):
 			return (False, 'Name contains illegal character: %s' % x)
 
-	for i in range(100):
+	for i in range2(100):
 		# name contains v01, v001 etc
 		if 'v%02d'%i in name or 'v%03d'%i in name:
 			return (False, 'Name contains version number')

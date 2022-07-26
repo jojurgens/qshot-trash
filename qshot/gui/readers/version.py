@@ -17,6 +17,8 @@ import qshot
 from qshot import api, constants as c
 import qshot.config.dbconfig as dconf
 import qshot.config as CONFIG
+from qshot.qsix import range2
+from qshot.qsix import map2
 
 LOAD_COLUMNS = {
     'Version': {
@@ -145,7 +147,7 @@ class ShotVersions(object):
 		# This is where the pigs get their wings:
 		# Figure out which version to show if prioritizing by date or step
 		shot_id, shot_versions, v, newest_step_version, step_versions \
-		    = [None for i in range(5)]
+		    = [None for i in range2(5)]
 
 		if self.step in ('date', 'animsteps', 'rendersteps'):
 			# Figure out which version to show if prioritizing by date
@@ -374,7 +376,7 @@ def _add_data_to_versions(versions, set_project=False, get_summary=False,
 		# more, since we'll be asking for the same shots twice
 		shot_ids = [v['shot_id'] for v in versions if v['shot_id']]
 		if shot_ids:
-			shot_ids = ','.join(map(str, set(shot_ids)))
+			shot_ids = ','.join(map2(str, set(shot_ids)))
 			tm = time.time()
 			shots_on_versions = api.execute_query(
 		        'SELECT code,id,seqname,cut_duration FROM Shot WHERE id IN (%s)' % shot_ids)

@@ -253,6 +253,7 @@ import contextlib
 
 from maya import cmds
 from maya import mel
+from qshot.qsix import range2
 
 try:
     from PySide2 import QtGui, QtWidgets
@@ -375,7 +376,7 @@ def capture(camera=None,
     # Since we always know what frames will be included we can provide it
     # explicitly
     if raw_frame_numbers and frame is None:
-        frame = range(int(start_frame), int(end_frame) + 1)
+        frame = range2(int(start_frame), int(end_frame) + 1)
 
     # We need to wrap `completeFilename`, otherwise even when None is provided
     # it will use filename as the exact name. Only when lacking as argument

@@ -2,6 +2,7 @@ import qshot
 import lib
 from __init__ import WRAP_WIN32_OBJECTS
 from qshot.qsix import basestring
+from qshot.qsix import map2
 if WRAP_WIN32_OBJECTS:
 	from object_types import MsTask
 
@@ -82,7 +83,7 @@ def find_duplicates(tasks, columns, visible_only=False):
 			tasks = prj.Tasks
 
 	if WRAP_WIN32_OBJECTS:
-		tasks = map(MsTask, tasks)
+		tasks = map2(MsTask, tasks)
 
 	taskdict = {}
 	for t in tasks:
@@ -92,7 +93,7 @@ def find_duplicates(tasks, columns, visible_only=False):
 
 	result = [t for t in taskdict.values() if len(t) > 1]
 	if WRAP_WIN32_OBJECTS:
-		result = [map(MsTask, x) for x in result]
+		result = [map2(MsTask, x) for x in result]
 	return result
 
 if __name__=='__main__':

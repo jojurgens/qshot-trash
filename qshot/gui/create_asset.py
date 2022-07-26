@@ -12,6 +12,8 @@ import qshot.sql.model as m
 import qshot.ui.create.create_asset_ui as create_asset_ui
 import create_entities
 from qshot.qsix import unicode
+from qshot.qsix import range2
+from qshot.qsix import map2
 
 class CreateAsset(create_entities.CreateEntity):
 	entity_type = 'Asset'
@@ -239,7 +241,7 @@ assets of the same type at the same time.
 	def test(self):
 		from random import randint
 		def rand_text(join=' ', max=10):
-			return join.join([r() for i in range(1, randint(3,max))])
+			return join.join([r() for i in range2(1, randint(3,max))])
 
 		r = h.str_random
 		for lineEdit in self.findChildren(QtGui.QLineEdit):
@@ -269,7 +271,7 @@ assets of the same type at the same time.
 		if event.mimeData().hasUrls:
 			event.setDropAction(QtCore.Qt.CopyAction)
 			event.accept()
-			urls = map(Path, [url.toLocalFile()
+			urls = map2(Path, [url.toLocalFile()
 			                  for url in event.mimeData().urls()])
 			self.handleDrop(urls)
 			event.accept()
@@ -277,7 +279,7 @@ assets of the same type at the same time.
 			event.ignore()
 
 	def handleDrop(self, urls):
-		urls = map(Path, urls)
+		urls = map2(Path, urls)
 		if len(urls) > 1:
 			#if len(urls)==2 \
 		    #   and urls[0].ext.lower()[1:] in FILETYPES_IMAGE\
@@ -322,7 +324,7 @@ assets of the same type at the same time.
 	def hasValues(self):
 		fields = (self.gui.f_code, self.gui.f_path_root, self.gui.f_path_ref,
 		          self.gui.f_subtype, self.gui.f_subtype)
-		values = map(qth.getValue, fields)
+		values = map2(qth.getValue, fields)
 		return any(values)
 
 

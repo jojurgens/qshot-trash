@@ -3,6 +3,7 @@ import os, time
 import qshot.lib.helpers as h
 from _import_modules import *
 from qshot.qsix import basestring
+from qshot.qsix import range2
 dk = dictKeys
 
 import qshot
@@ -42,7 +43,7 @@ class GroupingMixin(object):
 		http://www.booggie.org/
 		'''
 		row_count = self.MODEL.rowCount(_QModelIndex())
-		for row in range(row_count):
+		for row in range2(row_count):
 			self.setFirstColumnSpanned(row, _QModelIndex(), True)
 
 	def expandGroups(self, matchText=''):
@@ -586,7 +587,7 @@ class TreeView(QtGui.QTreeView, GroupingMixin):
 		rows = []
 		row_count = self.MODEL.rowCount()
 
-		for row in range(row_count):
+		for row in range2(row_count):
 			index = self.MODEL.index(row, 0)
 			rows.append(index)
 		return rows

@@ -1,6 +1,7 @@
 from __future__ import print_function
 import os,sys
 from qshot.qsix import unicode
+from qshot.qsix import map2
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
 	import imp; x = os.path.dirname(__file__)
@@ -280,7 +281,7 @@ class TaskList(object):
 			if CUSTOM_FIELDS:
 				row.extend((t['project_code'], 'Asset', t['asset_type'], t['entity_code'], t['task_id'] ))
 			row = [x or '' for x in row]
-			line = '\t'.join(map(str, row))
+			line = '\t'.join(map2(str, row))
 		else:
 			line = u'\t'.join([unicode(args[-1]), '', '', ''])
 

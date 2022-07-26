@@ -1,5 +1,6 @@
 from __future__ import print_function
 from qshot.qsix import basestring
+from qshot.qsix import reload
 __all__ = ['CheckBoxDelegate', 'ComboDelegate', 'CompleterDelegate', 'HtmlDelegate',
            'ImageDelegate', 'ProgressBarDelegate', 'SpinBoxDelegate', 'checkBoxRect']
 

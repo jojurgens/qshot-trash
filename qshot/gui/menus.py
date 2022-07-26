@@ -22,6 +22,7 @@ from qshot.qt.qthelpers import makeAction
 from qshot import loggers
 from qshot.qsix import long
 from qshot.qsix import unicode
+from qshot.qsix import map2
 
 class MainMenuBar(object):
 
@@ -902,7 +903,7 @@ class CopyMenu(QtGui.QMenu):
 		codes = [x[key] for x in self.getData()]
 		try:
 			# Get rid of u'unicode indicators'
-			codes = map(str, codes)
+			codes = map2(str, codes)
 		except:
 			# Guess this has unicode - so keep it as is
 			pass
@@ -914,7 +915,7 @@ class CopyMenu(QtGui.QMenu):
 		if len(ids)==1:
 			where = 'id=%i' % ids[0]
 		else:
-			where = 'id IN (%s)' % ', '.join(map(str, ids))
+			where = 'id IN (%s)' % ', '.join(map2(str, ids))
 
 		statement = 'SELECT * FROM %s WHERE %s ORDER BY code' % (self.page_type, where)
 		self.setClipBoard(statement)
@@ -926,9 +927,9 @@ class CopyMenu(QtGui.QMenu):
 		else:
 			values = [x[key] for x in self.getData()]
 		if all([isinstance(x, long) for x in values]):
-			values = map(int, values)
+			values = map2(int, values)
 		if key=='id_str':
-			values = ' '.join(map(str, values))
+			values = ' '.join(map2(str, values))
 		self.setClipBoard(str(values))
 		self._log.debug(str(values)[:100])
 
@@ -1033,7 +1034,7 @@ class CopyMenu(QtGui.QMenu):
 
 		self._log.debug(','.join(files)[:100])
 		mime = QtCore.QMimeData()
-		mime.setUrls(map(QtCore.QUrl.fromLocalFile, files))
+		mime.setUrls(map2(QtCore.QUrl.fromLocalFile, files))
 		clipboard = QtGui.QApplication.clipboard()
 		clipboard.setMimeData(mime)
 		self.showPopupMessage(('Copied %i thumbnails. Paste the files into a'

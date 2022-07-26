@@ -2,6 +2,7 @@ from __future__ import print_function
 import os,sys,time
 from qshot.qt import QtGui
 from simpleGrid import setupView, dictReader
+from qshot.qsix import range2
 
 
 def _example1():
@@ -83,7 +84,7 @@ def _example4_dragon(xmlfile):
 def speedTest():
 	for length in (100, 1000, 10000, 100000):
 		tm = time.time()
-		data = dict(('%05d'%i, i) for i in range(length))
+		data = dict(('%05d'%i, i) for i in range2(length))
 		view = setupView(None, headers, data, dictReader)
 		view.resize(300, 200)
 		header = view.header()
@@ -101,9 +102,9 @@ def loremIpsum(sizes):
 	from loremipsum import get_paragraph
 
 	for length in sizes:
-		lines = [get_paragraph(False) for i in range(length)]
+		lines = [get_paragraph(False) for i in range2(length)]
 		tm = time.time()
-		data = dict(('%05d'%i, lines[i]) for i in range(length))
+		data = dict(('%05d'%i, lines[i]) for i in range2(length))
 		view = setupView(None, headers, data, dictReader)
 		view.resize(300, 200)
 		header = view.header()

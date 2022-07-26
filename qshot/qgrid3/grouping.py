@@ -6,6 +6,7 @@ refactor this whole thing big time"""
 
 from __future__ import print_function, absolute_import
 from qshot.qsix import basestring
+from qshot.qsix import range2
 
 __all__ = ['Grouping2018']
 
@@ -239,7 +240,7 @@ class GroupingControl(QtGui.QWidget):
 		with qtw2.VBoxLayout(self) as self.mainLayout:
 			self.setLayout(self.mainLayout)
 
-			for i in range(3):
+			for i in range2(3):
 				row = GroupingRow(self, self.app18, self._grid)
 				row.setFixedHeight(30)
 				self.mainLayout.addWidget(row) #

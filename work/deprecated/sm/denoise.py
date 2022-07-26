@@ -1,6 +1,8 @@
 from __future__ import print_function
 import os, sys, time, imp, uuid
 from qshot.qsix import unicode
+from qshot.qsix import map2
+from qshot.qsix import range2
 
 if __name__=='__main__':
 	x = os.path.dirname(__file__)
@@ -338,7 +340,7 @@ def _get_frameranges(take, paths):
 	exposures"""
 	import qshot.lib.helpers as h
 	files = paths['exposure_dir'].files('*.cr2')
-	framenums = map(int, [f.splitnum()[1] for f in files])
+	framenums = map2(int, [f.splitnum()[1] for f in files])
 	frameranges = h.group_ranges(framenums)
 	return frameranges
 
@@ -357,7 +359,7 @@ def submit(take,
 	take = _qshot.compatibility.entity_dict(take)
 	if not exposures:
 		if take['exposures']:
-			exposures = [x+1 for x in range(take['exposures'])]
+			exposures = [x+1 for x in range2(take['exposures'])]
 		else:
 			exposures = [1]
 

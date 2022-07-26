@@ -1,4 +1,5 @@
 from __future__ import print_function, absolute_import
+from qshot.qsix import map2
 
 __all__ = ['readCameras', 'readNodes', 'readRange', 'readReferences',
            'readReferences', 'readRequires']
@@ -80,7 +81,7 @@ def readCameras(path, max_lines=1000):
 		elif got_cam:
 			line = line.split(';')[0].strip()
 			if '".cap"' in line:
-				w,h = map(float, line.split(' ')[-2:])
+				w,h = map2(float, line.split(' ')[-2:])
 				cameras[got_cam]['aspectRatio'] = round(w / h, 2)
 			elif '".fl"' in line:
 				cameras[got_cam]['focalLength'] = float(line.split(' ')[-1])

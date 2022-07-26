@@ -10,6 +10,7 @@
 
 import sgtk
 from sgtk.platform.qt import QtCore, QtGui
+from qshot.qsix import range2
 
 
 class BubbleWidget(QtGui.QFrame):
@@ -226,7 +227,7 @@ class BubbleEditWidget(QtGui.QTextEdit):
 
         # iterate over all characters in the editor. remove any that aren't the
         # special replacement character. iterate backwards so that indices don't change
-        for i in reversed(range(0, len(text))):
+        for i in reversed(range2(0, len(text))):
 
             if text[i] == self._OBJECT_REPLACEMENT_CHAR:
                 continue
@@ -335,7 +336,7 @@ class BubbleEditWidget(QtGui.QTextEdit):
         bubbles = []
 
         # find char formats for bubbles in the text editor
-        for i in range(0, len(text)):
+        for i in range2(0, len(text)):
             if text[i] != self._OBJECT_REPLACEMENT_CHAR:
                 continue
 
@@ -381,7 +382,7 @@ class BubbleEditWidget(QtGui.QTextEdit):
 
         # locate the bubble by iterating over each character in the editor.
         # when the match is found, remove it.
-        for i in range(0, len(text)):
+        for i in range2(0, len(text)):
             if text[i] != self._OBJECT_REPLACEMENT_CHAR:
                 continue
 

@@ -6,6 +6,7 @@ import qshot.gui.menus
 import qshot.api as api
 
 from qshot import loggers
+from qshot.qsix import map2
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	_log = loggers.getLogger(__name__+'.ViewContextMenu')
@@ -58,7 +59,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		shotnames = ['_'.join(q.sourcedata['link_code'].split('_')[:2])
 		             for q in self.selected]
 		query = ('SELECT id, sequence_id from Shot '
-		         'WHERE code IN (%s) GROUP BY id') % str(map(str, shotnames))[1:-1]
+		         'WHERE code IN (%s) GROUP BY id') % str(map2(str, shotnames))[1:-1]
 		shots = sqh._sq_exe(query)
 
 		shot_ids = list(set([s['id'] for s in shots]))

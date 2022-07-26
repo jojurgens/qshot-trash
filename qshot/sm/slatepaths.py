@@ -69,6 +69,7 @@ import qshot
 from qshot import odict, Path
 from qshot.qsix import unicode
 from qshot.qsix import basestring
+from qshot.qsix import range2
 
 SLATE_DIR = r'N:/kardemommeby/feature/output/shoot'
 
@@ -364,7 +365,7 @@ def get_plates(project, slate, exr=False):
 	slate = api.resolve('Slate', slate, project=project, joinedload=['takes'])
 	plates = []
 	for t in slate.takes:
-		for exp in range(1, t.exposures+1):
+		for exp in range2(1, t.exposures+1):
 			paths = get_paths('kardemommeby', 'slate_0714',
 							 layer=t.layer, takenum=t.takenum)
 			if exr:

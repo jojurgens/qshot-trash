@@ -13,6 +13,7 @@ import qshot.icons2 as qicons
 import qshot.qt.spyder.icon_manager as ima
 import qshot.sql.helpers as sqh
 from qshot.qsix import basestring
+from qshot.qsix import range2
 
 SPLASHSCREEN.showMessage('qshot.gui.pages.entity_page')
 tm = time.time()
@@ -547,7 +548,7 @@ class PageSet(QtGui.QTabWidget):
 		                self._fixStupidTabNames(self._tabs[-1]['title']))
 		tabWidget.setObjectName(self._tabs[-1]['objectName'])
 
-		for i in range(self.count()):
+		for i in range2(self.count()):
 			self.setTabIcon(i, QtGui.QIcon())
 
 		# Create the NEXT available tab with 'Add Tab' text
@@ -570,7 +571,7 @@ class PageSet(QtGui.QTabWidget):
 		nextTab = SecondaryTab(self, self.pageType, self.project)
 		nextTab.secondaryTabShown.connect(self._addNewTab)
 		super(PageSet, self).addTab(nextTab, self._addTabText)
-		for i in range(self.count()):
+		for i in range2(self.count()):
 			self.setTabIcon(i, qicons.gui.transparent.QIcon)
 		##self.setTabIcon(self.count()-1,
 		##                qicons.Icon(qicons._ROOT, 'applications/subversion/added12.png').QIcon)

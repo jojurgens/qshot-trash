@@ -2,6 +2,8 @@ from __future__ import absolute_import, print_function
 from qshot.qsix import unicode, basestring, long
 
 from .frames_per_second import FPS
+from qshot.qsix import map2
+from qshot.qsix import range2
 
 class TimeCode(unicode):
 	'''
@@ -348,7 +350,7 @@ def time_pretty(duration):
 		duration = f2t(int(duration))
 	elif isinstance(duration, (int,long)):
 		duration = f2t(duration)
-	h, m, s, f = map(int, duration.split(':'))
+	h, m, s, f = map2(int, duration.split(':'))
 
 ##	if h:
 ##		length = float(h) + (1.0/60.0)*m
@@ -484,11 +486,11 @@ if __name__=='__main__':
 
 	import time
 	tm = time.time()
-	for i in range(2000):
+	for i in range2(2000):
 		str(TimeCode(20))
 	print("TimeCode: %s seconds" % (round(time.time()-tm, 4) ))
 	tm = time.time()
-	for i in range(2000):
+	for i in range2(2000):
 		f2t(20)
 	print("f2t: %s seconds" % (round(time.time()-tm, 4) ))
 	#import doctest

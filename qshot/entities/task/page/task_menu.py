@@ -12,6 +12,7 @@ from qshot.actions import create_files_gui
 
 from qshot import loggers
 from qshot.qsix import unicode
+from qshot.qsix import map2
 
 SHOW_EXTRA_SHIT = True
 
@@ -40,7 +41,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def goToShotPage(self, *x):
 		shot_ids = [q.sourcedata['shot_id'] for q in self.selected]
 		query = ('SELECT sequence_id from Shot '
-		         'WHERE id IN (%s) GROUP BY sequence_id') % ','.join(map(str, shot_ids))
+		         'WHERE id IN (%s) GROUP BY sequence_id') % ','.join(map2(str, shot_ids))
 		seq_ids = [x['sequence_id'] for x in api.execute_query(query)]
 
 		self.signal_command.emit('setSelectedSequences',
@@ -54,7 +55,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		sidebar = self.parentPage.sidebar
 		sidebar.customSearch.checkBox.setVisible(True)
 		sidebar.customSearch.setVisible(False)
-		sidebar.customSearch.lineEdit.setText('shot_id:%s' % ','.join(map(str,shot_ids)))
+		sidebar.customSearch.lineEdit.setText('shot_id:%s' % ','.join(map2(str,shot_ids)))
 		sidebar.customSearch.checkBox.setChecked(True)
 		sidebar.accordion_widget.setEnabled(False)
 		sidebar._emit_filters_changed()

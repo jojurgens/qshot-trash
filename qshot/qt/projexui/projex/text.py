@@ -11,6 +11,8 @@ import sys
 from HTMLParser import HTMLParser
 from encodings.aliases import aliases
 from qshot.qsix import unicode
+from qshot.qsix import map2
+from qshot.qsix import range2
 
 # utilize the inflect engine if possible for plurarlize and singularize
 try:
@@ -272,7 +274,7 @@ def __findkeys(text):
 
     :return     [<str>, ..]
     """
-    return map(lambda x: x[1], re.findall('(^|[^%])%\((\w+)\)\w',
+    return map2(lambda x: x[1], re.findall('(^|[^%])%\((\w+)\)\w',
                                           nativestring(text)))
 
 
@@ -624,7 +626,7 @@ def __sectioned(text, sections=1):
     if not text:
         return ''
     count = len(text) / max(1, sections)
-    return ' '.join([text[i:i + count] for i in range(0, len(text), count)])
+    return ' '.join([text[i:i + count] for i in range2(0, len(text), count)])
 
 
 def __singularize(word):

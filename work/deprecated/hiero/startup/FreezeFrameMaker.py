@@ -12,6 +12,7 @@ import hiero.core
 import hiero.ui
 from hiero.ui import findMenuAction, insertMenuAction, createMenuAction
 from PySide.QtGui import *
+from qshot.qsix import range2
 
 ##### Helper Methods #####
 def visibleShotAtTime(sequence, t):
@@ -51,7 +52,7 @@ def trackAboveTrackItemHasCollision(trackItem):
     trackAbove = sequence[trackBelowIndex+1]
     tIn = trackItem.timelineIn()
     tOut = trackItem.timelineOut()
-    for t in range(tIn,tOut):
+    for t in range2(tIn,tOut):
       # We scan the frames between the in and out points. If any other TrackItems exist in this range, there's a conflict
       if sequence.trackItemAt(t) != trackItem:
         return True

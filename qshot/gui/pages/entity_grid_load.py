@@ -18,6 +18,7 @@ from _init_qt import SPLASHSCREEN
 
 from qshot import loggers
 import qshot._timing as _timing
+from qshot.qsix import map2
 
 if _timing.OPTIONS['time_entity_grid_load']:
 	_PRINT_TIMING = _timing.OPTIONS['print_entity_grid_load']
@@ -650,7 +651,7 @@ class GridLoader(object):
 						values.extend(value.split(','))
 					else:
 						values.append(value)
-			return ' '.join(sorted(set(map(unicode, values))))
+			return ' '.join(sorted(set(map2(unicode, values))))
 
 		self._loadlog.debug('')
 		inject = {}

@@ -1,5 +1,7 @@
 from __future__ import print_function, absolute_import
 import six
+from qshot.qsix import map2
+from qshot.qsix import range2
 
 __all__ = ['CreateThumbnailFilmstrip', 'create_version_thumbnails',
            'filmstrip_montage', 'extract_movie_frames']
@@ -199,7 +201,7 @@ class CreateThumbnailFilmstrip(object):
 				self.entry.update({
 					'thumbnail_path':    self.path_thumbnail,
 					'thumbnail_sourceframe':  None,
-					'thumbnail_sizes':   ','.join(map(str, tconfig.THUMBNAIL_SIZES)),
+					'thumbnail_sizes':   ','.join(map2(str, tconfig.THUMBNAIL_SIZES)),
 					'thumbnail_created_at': datetime.datetime.now(),
 					't-rev': qshot.__version__})
 
@@ -380,14 +382,14 @@ class CreateThumbnailFilmstrip(object):
 			# FIXME: Extract this to function
 			if self.is_movie:
 				if self.entity_type=='Assetfile' and self.entity.format=='movie':# 2.6.6 gfs
-					frames  = range(0, self.length)[0::gapsize]
+					frames  = range2(0, self.length)[0::gapsize]
 				elif (self.entity_type=='Version'
 					  and self.is_movie and
 					  self.entity.step!='animatic'):
 					# Assuming no timecode in movie
-					frames = range(0, self.length)[0::gapsize] # PLUS ONE????
+					frames = range2(0, self.length)[0::gapsize] # PLUS ONE????
 				else:
-					frames = range(ent.source_in+OFFSET_HACK,
+					frames = range2(ent.source_in+OFFSET_HACK,
 					               ent.source_out+OFFSET_HACK)[0::gapsize] # PLUS ONE????
 				framenums = frames
 				#for i in range(ent.source_in, ent.source_out+1)[0::gapsize]:
@@ -401,8 +403,8 @@ class CreateThumbnailFilmstrip(object):
 						# error on Version(code='q005.0_s078.0_comp_v001', id=74279)
 						# N:\knerten4\footage\q005.0\shots\q005.0_s078.0\output_comp\v001\q005.0_s078.0_alpha_v001.%05d.%jpg
 						frames = [self.path % i
-							      for i in range(ent.source_in, ent.source_out+1)[0::gapsize]]
-						framenums = range(ent.source_in, ent.source_out+1)[0::gapsize]
+							      for i in range2(ent.source_in, ent.source_out+1)[0::gapsize]]
+						framenums = range2(ent.source_in, ent.source_out+1)[0::gapsize]
 					except TypeError:
 						import qshot
 						qshot.PRINT(('ERROR $3725: Incorrectly formatted path'
@@ -830,5 +832,5 @@ def _send_message(level, what, path_filmstrip, extra_data=None):
 
 
 if __name__=='__main__':
-	ids = map(int, sys.argv[1:])
+	ids = map2(int, sys.argv[1:])
 	create_version_thumbnails(ids, refresh=True, rollbar=True)

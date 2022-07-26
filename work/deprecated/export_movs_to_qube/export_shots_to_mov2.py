@@ -7,6 +7,7 @@ import time
 import datetime as dt
 import sys
 from qshot.qsix import basestring
+from qshot.qsix import map2
 sys.stdout.flush()
 
 # -----------------------------------------------------------------------------
@@ -231,7 +232,7 @@ ex.export_quicktime('{etyp}', {ent_ids},
 	             execute_local={execute_local}, execute_local_main_thread={execute_local_main_thread},
 	             error_callback={error_callback}, playback_settings={playback_settings},
 	             dry_run={dry_run}, renderargs={renderargs})"""
-	       .format(etyp=entity_type, ent_ids=map(int, [x['id'] for x in entities]), **locals()))
+	       .format(etyp=entity_type, ent_ids=map2(int, [x['id'] for x in entities]), **locals()))
 
 	if not entities:
 		if overwrite_unchanged:

@@ -49,6 +49,8 @@ from qshot.qsix import basestring, unicode, long
 
 import sys, time
 import qshot
+from qshot.qsix import map2
+from qshot.qsix import range2
 _MARKER = object()
 
 class BasicDict(object):
@@ -576,7 +578,7 @@ class odict(sdict):
 				self._keys.append(key)
 
 	def values(self):
-		return list(map(self.get, self._keys)) # py2 style
+		return list(map2(self.get, self._keys)) # py2 style
 
 	def pprint(self):
 		from pprint import pformat
@@ -736,23 +738,23 @@ if __name__=='__main__':
 
 	import time
 	tm = time.time()
-	for i in range(0,1000000):
+	for i in range2(0,1000000):
 		e = sdict(a=1,b=2,c=3, d="a", e='ø')
 	print('* ``sdict()``    : %s seconds' % round(time.time()-tm, 5))
 	tm = time.time()
 
 	from UserDict import UserDict
-	for i in range(0,1000000):
+	for i in range2(0,1000000):
 		e = UserDict(a=1,b=2,c=3, d="a", e='ø')
 	#print '* ``UserDict()``: ', round(time.time()-tm, 5), 'seconds'
 	tm = time.time()
 
-	for i in range(0,1000000):
+	for i in range2(0,1000000):
 		e = dict(a=1,b=2,c=3, d="a", e='ø')
 	#print '* ``dict()``    : ', round(time.time()-tm, 5), 'seconds'
 	tm = time.time()
 
-	for i in range(0,1000000):
+	for i in range2(0,1000000):
 		e = {'a': 1,'b':2,'c':3, 'd':"a", 'e':'ø'}
 	#print '* ``{}``        : ', round(time.time()-tm, 5), 'seconds'
 

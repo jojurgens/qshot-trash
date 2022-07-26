@@ -6,6 +6,7 @@ import datetime as dt
 # ------------------------------------------------------------------------------
 # set sys.path
 import os,sys,imp,time
+from qshot.qsix import map2
 if __name__=='__main__':
 	x = os.path.dirname(__file__)
 	while os.path.basename(x) != 'qshot':
@@ -639,9 +640,9 @@ class SettingsWidget(QtGui.QDialog):
 		self.ui.setupUi(self)
 
 		statuses = self.app19.summary_statuses()
-		self.ui.w_none.setText(' '.join(map(str, statuses['NONE'])))
-		self.ui.w_work.setText(' '.join(map(str, statuses['WORK'])))
-		self.ui.w_done.setText(' '.join(map(str, statuses['DONE'])))
+		self.ui.w_none.setText(' '.join(map2(str, statuses['NONE'])))
+		self.ui.w_work.setText(' '.join(map2(str, statuses['WORK'])))
+		self.ui.w_done.setText(' '.join(map2(str, statuses['DONE'])))
 
 		for group in ('NONE', 'WORK', 'DONE'):
 			groupItem = QtGui.QTreeWidgetItem(self.ui.treeWidget)

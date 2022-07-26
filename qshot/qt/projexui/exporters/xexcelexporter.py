@@ -20,6 +20,7 @@ from qshot.qt.projexui.projex.text import nativestring
 from qshot.qt.projexui._qt_hack import unwrapVariant
 from qshot.qt.projexui._qt_hack import Qt
 from qshot.qt.projexui.xexporter import XExporter
+from qshot.qsix import range2
 
 logger = logging.getLogger(__name__)
 
@@ -58,7 +59,7 @@ class XExcelExporter(XExporter):
         sheet = book.add_sheet(title)
 
         # determine visible columns to export
-        cols = [c for c in range(tree.columnCount()) \
+        cols = [c for c in range2(tree.columnCount()) \
                 if not tree.isColumnHidden(c)]
 
         # export the column headers
@@ -67,7 +68,7 @@ class XExcelExporter(XExporter):
             sheet.write(0, c, nativestring(hitem.text(col)))
 
         self._currrow = 1
-        for i in range(tree.topLevelItemCount()):
+        for i in range2(tree.topLevelItemCount()):
             self.exportTreeItem(sheet, cols, tree.topLevelItem(i))
 
         book.save(filename)
@@ -93,7 +94,7 @@ class XExcelExporter(XExporter):
         self._currrow += 1
 
         # export children as rows
-        for c in range(item.childCount()):
+        for c in range2(item.childCount()):
             self.exportTreeItem(sheet, cols, item.child(c))
 
 # only register if we have a valid excel library installed

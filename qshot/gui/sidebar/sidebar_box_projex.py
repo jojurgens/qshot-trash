@@ -3,6 +3,7 @@ import pprint
 
 from qshot.qt import QtGui, Qt, QtCore
 from qshot.qsix import basestring
+from qshot.qsix import range2
 q = QtGui
 
 import qshot
@@ -351,7 +352,7 @@ class XTreeFilterWidget(xtree.XTreeWidget):
 		# or just `code` may vary. For now, we'll just match on code
 		codes = [x['code'] for x in values]
 		self.selectedItems
-		for rownum in range(model.rowCount()):
+		for rownum in range2(model.rowCount()):
 			item = model.index(rownum, MAIN_COLUMN).internalPointer()
 			data = item.data(Qt.UserRole)
 			if rowData['code'] in codes:

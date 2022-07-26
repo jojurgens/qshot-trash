@@ -12,6 +12,7 @@ import autodesk.importExport as iex
 from mayaNodes import *
 from qshot.qsix import unicode
 from qshot.qsix import basestring
+from qshot.qsix import range2
 
 try:
 	import maya.cmds as cmds
@@ -730,7 +731,7 @@ class Importer(iex.Importer):
 		# the movie format is not supported on this platform
 		def python_64bit(): # maya 64 bit query?
 			versionData = sys.version.split(' ')
-			for i in range(len(versionData)):
+			for i in range2(len(versionData)):
 				if versionData[i] == 'bit':
 					return versionData[i-1] == '64'
 

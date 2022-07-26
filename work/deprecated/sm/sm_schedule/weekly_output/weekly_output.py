@@ -1,5 +1,6 @@
 from __future__ import print_function
 import time
+from qshot.qsix import range2
 tm = time.time()
 import os,sys
 # ------------------------------------------------------------------------------
@@ -43,7 +44,7 @@ GROUP BY shoot_week""" % statuses
 
 def get_data(records):
 	data = []
-	for i in range(1,WEEKS):
+	for i in range2(1,WEEKS):
 		if i in records:
 			row = records[i]
 			data.append('{{week:{Week}, y:  {Seconds}, shots: {Shot Count}}},'.format(**row))

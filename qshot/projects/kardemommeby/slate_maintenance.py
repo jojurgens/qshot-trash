@@ -2,6 +2,7 @@
 from __future__ import print_function
 
 import time
+from qshot.qsix import map2
 
 if __name__=='__main__':
 	import os, sys, imp;
@@ -195,7 +196,7 @@ def sync_slate_takes(project_id):
 
 			def set_thumbnail(sl, take):
 				import qshot
-				sl_thumb, tk_thumb = map(qshot.thumbnail.extract_thumbnail,
+				sl_thumb, tk_thumb = map2(qshot.thumbnail.extract_thumbnail,
 				                         (sl._thumbnail, take._thumbnail))
 				if sl_thumb != tk_thumb:
 					#try: # thumb-json-2021

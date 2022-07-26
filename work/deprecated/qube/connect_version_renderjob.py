@@ -3,6 +3,7 @@ import sys, time
 import datetime as dt
 import re
 from fnmatch import fnmatch
+from qshot.qsix import map2
 
 SYNCPOINT_GROUP = 'connect_version_render-1.1'
 
@@ -70,7 +71,7 @@ def connect_shot(shot):
 				# is resubmitted or retried later on, there will be new renderjobs
 				# that need to be connected to the version in question.
 
-				job_ids = map(int, job_ids)
+				job_ids = map2(int, job_ids)
 				renderjobs_ids = [rj.id for rj in version.renderjobs]
 				if all([job_id in renderjobs_ids for job_id in job_ids]):
 					##print('All RenderJobs already connected on %s (%s)'
@@ -104,10 +105,10 @@ def connect_shot(shot):
 					'shot:       %s' % shot,
 					'version:    %s' % version,
 					'conf_file:  %s' % conf_file,
-					'job ids:    %s' % ', '.join(map(str, job_ids)),
+					'job ids:    %s' % ', '.join(map2(str, job_ids)),
 
 					'qube jobs:  %s' % '\n            '.join(['%s/%s (%s)' % (j['id'], j['name'], j['status']) for j in qjobs_w_label]),
-					'renderjobs: %s' % ', '.join(map(str, [j.id for j in rjobs])),
+					'renderjobs: %s' % ', '.join(map2(str, [j.id for j in rjobs])),
 					'labels:     %s' % '\n            '.join([l for l in labels])
 					]
 				print('\n'.join(msg))
@@ -150,7 +151,7 @@ def connect_shot(shot):
 		##print '    ' + '\n    '.join(['{}/{}'.format(rj.id, rj.name)
 		##                              for rj in entities['renders']])
 		ids = [rj['id'] for rj in entities['renders']]
-		entities['version']._metadata = ' '.join(map(str, ids))
+		entities['version']._metadata = ' '.join(map2(str, ids))
 
 	commit()
 

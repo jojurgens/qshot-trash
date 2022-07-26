@@ -15,6 +15,7 @@ import qshot.reader2 as qr
 import qshot.gui.widgets as widgets
 import sidebar
 import sidebar_box2
+from qshot.qsix import map2
 
 
 if __name__ == '__main__':
@@ -576,7 +577,7 @@ class SeqListWidget(QtGui.QListWidget):
 				if seq_id in seqs_by_id:
 					codes.append(seqs_by_id[seq_id]['code'])
 			sequences = codes
-		sequences = map(unicode, sequences)
+		sequences = map2(unicode, sequences)
 
 		items = []
 		for item in self.items:

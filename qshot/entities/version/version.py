@@ -8,6 +8,7 @@ from qshot.lib.timedate import epoch_to_datetime
 from qshot import Path
 
 from qshot import loggers
+from qshot.qsix import range2
 LOG = loggers.getLogger('qshot.entities.version.version')
 
 JPG_ALWAYS_PROXY = True
@@ -515,7 +516,7 @@ def get_path_template(projectname, seqname, shotname, step, version='VERSION',
 
 
 if __name__=='__main__':
-	files = ['a/x.%02d.exr'%i for i in range(20)]
+	files = ['a/x.%02d.exr'%i for i in range2(20)]
 	imseqs = qpath_imseq.extract_sequences(files)
 	v = FileSystemVersion(None, None, imseqs)
 

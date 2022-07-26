@@ -1,4 +1,5 @@
 from __future__ import print_function
+from qshot.qsix import map2
 __all__ = ['create_cutlist', 'create_playlist']
 
 import os, time
@@ -146,7 +147,7 @@ def _create_list(list_type, name, project, sequence, shots, versions,
 
 	LOG.info('Created {count} {what}Items: {ids}'
 	         .format(count=len(ids),  what=list_type.split('List'),
-	                 ids=','.join(map(str, ids))))
+	                 ids=','.join(map2(str, ids))))
 	LOG.info('Created {}'.format(list_record))
 
 	return list_record

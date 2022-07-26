@@ -1,10 +1,12 @@
 from UserList import UserList
 from qshot import api
+from qshot.qsix import map2
+from qshot.qsix import range2
 EDITABLE_COLUMNS = ('code', 'cut_in', 'cut_out', 'cut_duration')
 
 class ShotList(UserList):
 	def __init__(self, initlist, project, sequence):
-		initlist = map(ShotRow, initlist)
+		initlist = map2(ShotRow, initlist)
 		super(ShotList, self).__init__(initlist)
 		self._project = project
 		self._sequence = sequence
@@ -16,7 +18,7 @@ class ShotList(UserList):
 			shot[column] = value
 
 	def add_shots(self, count=1):
-		for i in range(count):
+		for i in range2(count):
 			# find currently highest shot number
 			names = [s['code'] for s in self]
 			if names:

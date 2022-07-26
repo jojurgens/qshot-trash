@@ -3,6 +3,7 @@ import os, sys
 import logging
 from qshot.qsix import unicode
 from qshot.qsix import long
+from qshot.qsix import range2
 
 _PY3 = sys.version_info.major==3
 if _PY3:
@@ -10,7 +11,7 @@ if _PY3:
 	unicode = str
 	long = int
 	def map2(typ, values):
-		return list(map(typ, values))
+		return list(map2(typ, values))
 	## todo: ntpath.splitunc
 
 
@@ -249,7 +250,7 @@ def extract_frameranges(files, start=None, end=None):
 	if end is None:
 		end = framenums[-1]
 
-	for i in range(start, end+1):
+	for i in range2(start, end+1):
 		if i in framenums:
 			existing_frames.append(i)
 		else:

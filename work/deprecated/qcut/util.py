@@ -1,6 +1,7 @@
 from __future__ import print_function
 import os
 from cutlist import *
+from qshot.qsix import reload
 
 def apply_sequences(seqlist, shotlist):
 	'''Given a CutList with a list of shots belonging to different sequences,

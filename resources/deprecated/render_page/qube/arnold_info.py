@@ -9,6 +9,7 @@ import qshot.sql.helpers as sqh
 from . import _qb as qb
 from . import qube_db as qdb
 from qshot.qsix import long
+from qshot.qsix import map2
 
 def extract_arnold_info_from_agenda(job, tables=True, in_place=True):
 	"""Extracts data from a job's agenda. For example: ::
@@ -82,8 +83,8 @@ def extract_arnold_info_from_agenda(job, tables=True, in_place=True):
 		peaks = [-1]
 	if not cpus:
 		cpus = [-1]
-	peaks = map(int, peaks)
-	cpus = map(int, cpus)
+	peaks = map2(int, peaks)
+	cpus = map2(int, cpus)
 
 	result = {
 	    'id': job['id'],

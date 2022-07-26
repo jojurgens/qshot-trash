@@ -6,6 +6,7 @@ http://qt-project.org/forums/viewthread/24104/#111591
 from __future__ import print_function
 
 from PyQt4 import QtGui,QtCore
+from qshot.qsix import range2
 Qt = QtCore.Qt
 
 class ResizableWidget(QtGui.QFrame):
@@ -64,7 +65,7 @@ if __name__=='__main__':
 		print(frame1.width()+frame2.width()+frame3.width())
 
 	boxes = []
-	for i in range(3):
+	for i in range2(3):
 		box = ResizableWidget(mainWidget)
 		boxes.append(box)
 		box.resized.connect(shitBangsResized)

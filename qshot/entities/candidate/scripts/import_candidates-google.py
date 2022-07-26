@@ -14,6 +14,8 @@ from apiclient import discovery
 from oauth2client import client
 from oauth2client import tools
 from oauth2client.file import Storage
+from qshot.qsix import range2
+from qshot.qsix import map2
 
 print('Python: %s' % sys.executable)
 print('Script: %s' % __file__)
@@ -95,7 +97,7 @@ def read_goog():
 
 	values = list(service.spreadsheets()).values()
 	result = values.get(spreadsheetId=spreadsheetId,
-                        range=rangeName).execute()
+                        range2=rangeName).execute()
 	values = result.get('values', [])
 
 	if values:
@@ -203,7 +205,7 @@ def main(show_input=False):
 		Candidate.commit()
 		if show_input:
 			print('-'*80)
-			print('\n'.join(map(str, records)))
+			print('\n'.join(map2(str, records)))
 			print('-'*80)
 			raw_input('\nDone')
 

@@ -30,6 +30,8 @@ Creation Date:  November 17, 2009
 
 """
 from __future__ import print_function
+from qshot.qsix import reload
+from qshot.qsix import range2
 
 def evalMel(code):
 	return p.mel.eval(code)
@@ -164,12 +166,12 @@ def addShotPlaylistPanel(panel):
 	width = 0
 	shotHeaders = p.rowColumnLayout('shotHeaders', numberOfColumns = numCols)
 	# Set the column widths.
-	for i in range(0, numCols):
+	for i in range2(0, numCols):
 		width = int(keys[i * 2 + 1])
 		p.rowColumnLayout(shotHeaders, columnWidth = ((i + 1), width), e=1)
 
 	# Create the headers.
-	for i in range(0, numCols):
+	for i in range2(0, numCols):
 		key = keys[i * 2]
 		width = int(keys[i * 2 + 1])
 		if key=="SHOTNAME":
@@ -290,7 +292,7 @@ def deleteShotPlaylistPanel(panel):
 def shotPlaylistBuildCameraMenu(optionMenu):
 	allCameras = getCameraChoicesForShots()
 	i = 0
-	for i in range(0, len(allCameras)):
+	for i in range2(0, len(allCameras)):
 		p.menuItem(label = allCameras[i])
 
 
@@ -426,7 +428,7 @@ def getPlaylistCellWidgets(key):
 	numCols = len(keys) / 2
 	# Find the column index containing the key.
 	keyIndex = 0
-	for keyIndex in range(0, numCols):
+	for keyIndex in range2(0, numCols):
 		if keys[keyIndex * 2]==key:
 			break
 
@@ -437,7 +439,7 @@ def getPlaylistCellWidgets(key):
 	children = p.rowColumnLayout(gShotPlaylistShotWidgets, q=1, childArray = 1)
 	# For each shot, obtain the widget corresponding to the key.
 	shotIndex = 0
-	for shotIndex in range(0, len(gShotPlaylistShots)):
+	for shotIndex in range2(0, len(gShotPlaylistShots)):
 		widgetIndex = shotIndex * numCols + keyIndex
 		if widgetIndex >= len(children):
 			break
@@ -503,7 +505,7 @@ def buildShotScrollArea(scrollLayout):
 	width = 0
 	total = 0
 
-	for i in range(numCols):
+	for i in range2(numCols):
 		width = int(keys[i * 2 + 1])
 		p.rowColumnLayout(gShotPlaylistShotWidgets,
 		                  columnWidth = ((i + 1), width), e=1)
@@ -522,7 +524,7 @@ def buildShotScrollArea(scrollLayout):
 	shot = ""
 	for shot in gShotPlaylistShots:
 		widget, cb, cmd, attr = '','','',''
-		for i in range(numCols):
+		for i in range2(numCols):
 			key = keys[i * 2]
 			width = int(keys[i * 2 + 1])
 			if key=="LEN":

@@ -3,6 +3,8 @@ from __future__ import print_function
 from  qshot import api
 import qshot.entities.shot.page.shot_sidebox_shotdata as shotbox
 from qshot import loggers
+from qshot.qsix import map2
+from qshot.qsix import range2
 LOG = loggers.getLogger(__name__)
 
 
@@ -36,9 +38,9 @@ class Box_SlateData(shotbox.Box_ShotData):
 		filterRowConfigs.append({'code': 'time_of_day','label': 'T. of Day',       'operator': op_is,
 								 'values': api.GigaCache.get_columnvalues('Slate', 'time_of_day', prj_id)})
 		filterRowConfigs.append({'code': 'moco',      'label': 'MoCo',       'operator': op_is, 'values': ['Yes', 'No']})
-		filterRowConfigs.append({'code': 'unit',      'label': 'Unit',       'operator': op_is, 'values': map(str, range(1,5))})
-		filterRowConfigs.append({'code': 'shotcount', 'label': 'Shot Count', 'operator': op_is, 'values': map(str, range(0,25))})
-		filterRowConfigs.append({'code': 'takecount', 'label': 'Take Count', 'operator': op_is, 'values': map(str, range(0,25))})
+		filterRowConfigs.append({'code': 'unit',      'label': 'Unit',       'operator': op_is, 'values': map2(str, range2(1,5))})
+		filterRowConfigs.append({'code': 'shotcount', 'label': 'Shot Count', 'operator': op_is, 'values': map2(str, range2(0,25))})
+		filterRowConfigs.append({'code': 'takecount', 'label': 'Take Count', 'operator': op_is, 'values': map2(str, range2(0,25))})
 		filterRowConfigs.append({'code': 'rotate',    'label': 'Rotate', 'operator': op_is, 'values': ['0', '180']})
 		filterRowConfigs.append({'code': 'machine',   'label': 'Machine', 'operator': op_is, 'values': ['Kr-sm01', 'Kr-sm02', 'Kr-sm03', 'Kr-sm04']})
 		##filterRowConfigs.append({'code': 'lens',      'label': 'Focal Lngth','operator': op_contains,
@@ -80,7 +82,7 @@ class Box_SlateData(shotbox.Box_ShotData):
 
 	def _fixYesNoTrueFalse(self, rowName, value):
 		if isinstance(value, list):
-			return map(_fixYesNoTrueFalse, value)
+			return map2(_fixYesNoTrueFalse, value)
 		elif rowName != 'tagstr':
 			if value.lower() in ('yes', 'true'):
 				return True

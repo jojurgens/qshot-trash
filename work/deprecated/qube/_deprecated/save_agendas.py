@@ -1,5 +1,6 @@
 from __future__ import print_function
 from qube_jobinfo3 import *
+from qshot.qsix import map2
 
 IDS = None # manual hack - eg '173958 173911'
 UPDATED_AFTER = dt.datetime(2018, 1, 1, 0, 0, 0)
@@ -17,7 +18,7 @@ def save_agenda_csv(qubejobs, filepaths, updated_after=None, ids=None):
 	if not qubejobs:
 		# If no Qube job dicts passed, fetch jobs with given ids, or updated since whenever
 		if IDS:
-			ids = sorted(set(map(int, IDS.split(' '))))
+			ids = sorted(set(map2(int, IDS.split(' '))))
 			qubejobs = qb.jobinfo2(id=ids, agenda=True)
 		else:
 			qubejobs = qb.query.jobinfo(updatedAfter=updated_after, fields=['agenda'])

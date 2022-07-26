@@ -16,6 +16,8 @@ import qshot.qt.widgets.accordion as accordion
 import sidebar_filters as sbf
 from __init__ import _SideBarGui_base
 from qshot.qsix import basestring
+from qshot.qsix import map2
+from qshot.qsix import range2
 accordion.AccordionWidget.NoDragDrop = True
 
 _PREFSLOG = loggers.getLogger('qshot.PREFS.gui_main')
@@ -90,7 +92,7 @@ class SideBarGui(_SideBarGui_base):
 			# Just restore defaults - anything else is too much hassle
 			self._log.info('Restore box order old/new: %i/%i items - old: %s - new: %s'
 			               % (len(boxOrder), len(boxes.keys()),
-			                  sorted(map(str, boxOrder)), sorted(boxes.keys())))
+			                  sorted(map2(str, boxOrder)), sorted(boxes.keys())))
 			boxOrder = list(boxes.keys())
 
 		self.boxes = qshot.odict()
@@ -418,7 +420,7 @@ class SideBar(object):
 		_PREFSLOG.nag('Save settings on %s' % self.objectName())
 
 		box_order = []
-		for i in range(self.gui.accordion_widget.widget().layout().count()-1):
+		for i in range2(self.gui.accordion_widget.widget().layout().count()-1):
 			itemAt = self.gui.accordion_widget.itemAt(i)
 			if isinstance(itemAt, accordion.AccordionItem):
 				box_order.append(self.gui.accordion_widget.itemAt(i)._code)
@@ -617,7 +619,7 @@ def _demo(sidebar_class, config_page, launch=True, exec_=True, parent=None, embe
 				self.sidebar.sideBarWidget.mainLayout.insertLayout(0, lay)
 
 		def sequence_selected(self, selected):
-			print('sequence_selected: %s' % map(str, selected))
+			print('sequence_selected: %s' % map2(str, selected))
 
 		def onChanged_filters(self, *x):
 			print('-'*80)

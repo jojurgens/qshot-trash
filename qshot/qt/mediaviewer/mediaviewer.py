@@ -17,6 +17,7 @@ import imageviewer
 from qshot import loggers
 from qshot.qsix import unicode
 from qshot.qsix import basestring
+from qshot.qsix import map2
 
 ICONDIR = os.path.dirname(__file__) + '/icons/imageviewer/'
 PLACEHOLDER = qshot.STORAGE + '/misc/placeholders/gallery_fileformat.jpg'
@@ -243,7 +244,7 @@ class MediaViewer(QtGui.QWidget):
 			self.currentEntity = {
 			    'path': self.currentEntity
 			}
-		imageFormats = map(str, QtGui.QImageReader.supportedImageFormats())
+		imageFormats = map2(str, QtGui.QImageReader.supportedImageFormats())
 		path = self.imagePath(num)
 		ext = os.path.splitext(path)[-1][1:]
 		self._log.info("setMedia %i: '%s'" % (num, path))

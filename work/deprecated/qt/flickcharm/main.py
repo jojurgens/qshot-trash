@@ -6,6 +6,7 @@ import traceback
 import sys
 
 from flickcharm import *
+from qshot.qsix import range2
 
 ITEM_WIDTH = 300
 ITEM_HEIGHT = 30
@@ -51,8 +52,8 @@ def colorPairs(max):
     # combine two colors, e.g. "lime skyblue"
     combinedColors = []
     num = len(colors)
-    for i in range(num):
-        for j in range(num):
+    for i in range2(num):
+        for j in range2(num):
             combinedColors.append("%s %s" % (colors[i], colors[j]))
 
     # randomize it
@@ -79,7 +80,7 @@ Nunc dignissim, dui in rutrum scelerisque, ante est lacinia nulla, egestas eleme
 Nulla condimentum facilisis lectus eu accumsan. In consectetur vulputate ultrices. Suspendisse potenti. Cras nisi tellus, blandit ut lectus ut, malesuada vulputate risus. Proin cursus nibh mi, ac egestas est blandit quis. Praesent rutrum, sem vel euismod feugiat, urna velit elementum orci, id feugiat ipsum sapien nec diam. Donec lorem magna, rutrum vel purus at, auctor luctus nulla. Nulla mi dolor, malesuada quis massa vitae, aliquet volutpat nunc. Sed fringilla varius enim, ut consequat justo. Quisque sed dolor ac sapien pharetra pretium. Nam lacinia, diam vitae porttitor hendrerit, augue mauris sagittis ipsum, a consectetur quam metus et mi.
 <br><br>
 """
-        text = ''.join(['%i<br>'%i for i in range(1000)])
+        text = ''.join(['%i<br>'%i for i in range2(1000)])
         f.write(text)
 
 if __name__ == "__main__":

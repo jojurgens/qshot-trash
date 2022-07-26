@@ -1,6 +1,7 @@
 from __future__ import print_function
 import os, sys, imp, time
 from qshot.qsix import basestring
+from qshot.qsix import map2
 
 if __name__=='__main__': # Add Qshot to sys.path hack
 	_x = os.path.dirname(__file__)
@@ -122,7 +123,7 @@ class ShotStatus(object):
 		# we will organize all tasks into these, depending on their status
 		self._summary_statuses = summary_statuses or tsconfig.summary_statuses()
 		for sumstatus, statuses in self._summary_statuses.items():
-			self._summary_statuses[sumstatus] = map(str, statuses)
+			self._summary_statuses[sumstatus] = map2(str, statuses)
 
 		# Organize the query result (separate lists for shots and tasks) into
 		# a temp dict keyed by entity id, with each entry containing one entity
@@ -347,7 +348,7 @@ class ShotStatus(object):
 
 				# Make list of shortened seqnames
 				STATUS['_status_seqnames']      =  sorted(STATUS['_status_sequences'].keys())
-				STATUS['status_seqnames_short'] =  map(tsconfig.shorten_seqname,
+				STATUS['status_seqnames_short'] =  map2(tsconfig.shorten_seqname,
 				                                       sorted(STATUS['_status_seqnames']))
 				##print('shotstatus', STATUS._step, STATUS._status, STATUS['status_seqnames_short'] )
 				STATUS['status_entity_count']   =  len(STATUS['_status_shots'])
@@ -403,7 +404,7 @@ class ShotStatus(object):
 						for k in ('_status_seqnames', '_status_shots', 'status_entity_ids'):
 							sum_entry[k].extend(step_status_entry[k])
 
-				sum_entry['status_seqnames_short'] =  map(tsconfig.shorten_seqname,
+				sum_entry['status_seqnames_short'] =  map2(tsconfig.shorten_seqname,
 				                                          sorted(sum_entry['_status_seqnames']))
 
 				assert len(sum_entry['status_entity_ids']) == len(set(sum_entry['status_entity_ids']))
@@ -431,7 +432,7 @@ class ShotStatus(object):
 			for k in ['seq_bid_days', 'seq_days_adjust', 'seq_worked']:
 				if len(set(seqnumbers[k])) > 1:
 					seqnumbers_sorted = sorted(set(seqnumbers[k]))
-					seqnumbers_str = ', '.join(map(str, seqnumbers_sorted))
+					seqnumbers_str = ', '.join(map2(str, seqnumbers_sorted))
 
 					msg = ("Multiple '%s' values on %s/%s/%s: %s" \
 				           % (k, seqname, status_entry['_STEP'], status_entry['_STATUS'], seqnumbers_str))
@@ -632,7 +633,7 @@ class ShotQuery(object):
 		for column, ignore_ids in [('Shot.id', self.ignore_shots),
 		                           ('Shot.sequence_id', self.ignore_seqs)]:
 			if ignore_ids:
-				ignore_ids_str =  ", ".join(map(str, ignore_ids))
+				ignore_ids_str =  ", ".join(map2(str, ignore_ids))
 				ignorestring = "AND %s NOT IN (%s) " % (column, ignore_ids_str)
 
 				querystr_tasks += ignorestring

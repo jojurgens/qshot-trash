@@ -2,6 +2,7 @@
 # [22:15.53] ERROR: qRead_master.Read1: Error reading pixel data from image file "N:/pelle2/footage/q017.0/shots/q017.0_s001.0/output_render/2012-10-05_14.34/q017.0_s001.0-beauty.1013.exr". Unexpected tile x coordinate.
 from __future__ import print_function
 from qshot.lib.debug import wing
+from qshot.qsix import reload
 wing()
 import qshot
 qshot.RAISE_HELL('qshot.puke deprecated!')

@@ -1,6 +1,7 @@
 from __future__ import print_function
 from qshot.qsix import unicode
 from qshot.qsix import basestring
+from qshot.qsix import map2
 
 s__all__ = ['PlaybackButtons', 'PlaybackMixin', 'PlaybackOptionsMenu', 'PlaybackStepCombo',
            'do_playlist', 'do_rv', 'export_quicktime_command', 'select_rv_djv']
@@ -70,7 +71,7 @@ class PlaybackMixin(object):
 
 	def set_playback_option(self, key, value):
 		self._log.debug('%s=%s' % (key, value))
-		key, value = map(str, (key, value))
+		key, value = map2(str, (key, value))
 		self._log.debug(key+': '+value)
 		if value=='True': value = True
 		if value=='False': value = False

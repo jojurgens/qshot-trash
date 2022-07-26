@@ -8,6 +8,7 @@ import pprint
 # set sys.path
 import imp
 from qshot.qsix import basestring
+from qshot.qsix import map2
 x = os.path.dirname(__file__)
 while os.path.basename(x) != 'qshot':
 	x = os.path.dirname(x)
@@ -491,8 +492,8 @@ class Grid(Controller):
 
 
 	def _dataSetter_columnNames(self, item, rowObject, colConfig, rowData):
-		blue = map(int, [x * 255 for x in namedColors.sky_blue_light])
-		green = map(int, [x * 255 for x in namedColors.lawn_green])
+		blue = map2(int, [x * 255 for x in namedColors.sky_blue_light])
+		green = map2(int, [x * 255 for x in namedColors.lawn_green])
 		return {
 	        ##w'value':
 	        ##w'sort':
@@ -501,8 +502,8 @@ class Grid(Controller):
 		}
 
 	def _dataSetter_value(self, item, rowObject, colConfig, rowData):
-		blue = map(int, [x * 255 for x in namedColors.sky_blue_light])
-		green = map(int, [x * 255 for x in namedColors.lawn_green])
+		blue = map2(int, [x * 255 for x in namedColors.sky_blue_light])
+		green = map2(int, [x * 255 for x in namedColors.lawn_green])
 		msv = rowData['ms_value_display']
 		qsv = rowData['qs_value_display']
 		if '(' in msv:

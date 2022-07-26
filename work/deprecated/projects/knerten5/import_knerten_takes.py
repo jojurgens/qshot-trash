@@ -20,6 +20,7 @@ from qshot.lib.qpath.fastwalk import fastwalk
 import qshot.lib.qpath._scandir.scandir as scandir
 import qshot.entities.version.scan_folders4 as scanfolders
 from qshot.editorial import f2t
+from qshot.qsix import map2
 
 
 class ImportTakes(object):
@@ -35,7 +36,7 @@ class ImportTakes(object):
 		self.new_takes_data = []
 		self.new_versions_data = []
 		if takedirs:
-			self.takedirs = map(Path, takedirs)
+			self.takedirs = map2(Path, takedirs)
 		else:
 			self.takedirs = []
 		self.layerdirs = []

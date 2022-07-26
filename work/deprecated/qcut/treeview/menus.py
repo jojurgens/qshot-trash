@@ -1,6 +1,7 @@
 from __future__ import print_function
 from qshot.qt import QtCore, QtGui
 from _import_modules import *
+from qshot.qsix import map2
 dk = dictKeys
 
 class MenuDisplay(object):
@@ -172,7 +173,7 @@ def contextMenu(slef, position):
 
 	# list id of each selected row
 	try:
-		menu.addAction('row(s): %s' % ', '.join(map(str, [r[dk['rowNum']] for r in selectionAll])))
+		menu.addAction('row(s): %s' % ', '.join(map2(str, [r[dk['rowNum']] for r in selectionAll])))
 
 		# list misc data for selected cell
 		for k in (dk['colNum'], 'key', 'level'):

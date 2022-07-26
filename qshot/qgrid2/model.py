@@ -1,5 +1,6 @@
 from __future__ import print_function, absolute_import
 from qshot.qsix import basestring
+from qshot.qsix import range2
 
 __all__ = ['GroupItem', 'RootItem', 'TreeItem', 'TreeModel']
 
@@ -235,7 +236,7 @@ class TreeItem(object):
 	def removeChildren(self, position, count):
 		if position < 0 or position + count > len(self.childItems):
 			return False
-		for row in range(count):
+		for row in range2(count):
 			self.childItems.pop(position)
 		return True
 

@@ -1,4 +1,5 @@
 from __future__ import print_function, absolute_import
+from qshot.qsix import map2
 
 __all__ = ['GridPreferences']
 import time
@@ -117,7 +118,7 @@ class GridPreferences(object):
 
 		try:
 			# fixme 2018 Project page - TypeError: int() argument must be a string or a number, not 'NoneType'
-			slected = map(int, [x.sourcedata['id'] \
+			slected = map2(int, [x.sourcedata['id'] \
 			                    for x in grid.VIEW.getSelected()])
 		except (ValueError, TypeError):
 			# fails on Task statusbox; id = 'ip', 'rej', etc

@@ -7,6 +7,7 @@ from qshot.lib.dicts import sdict
 import qshot.config as CONFIG
 from qshot.qsix import unicode
 from qshot.qsix import basestring
+from qshot.qsix import map2
 
 FILETYPES = ['jpg','jpeg','exr','png','tif','tiff','tga','dpx','iff'] # make this a global config
 
@@ -44,7 +45,7 @@ class ImSeq(sdict):
 		path_template = '%s%s%s' % (splitnum[0], framenum, splitnum[2])
 
 		self.__dict__.update({
-	        '_files': map(unicode, files),
+	        '_files': map2(unicode, files),
 
 	        'name': unicode(name),
 	        'id': unicode(name),
@@ -69,7 +70,7 @@ class ImSeq(sdict):
 
 	@property
 	def files(self):
-		return map(Path, self._files)
+		return map2(Path, self._files)
 
 
 
@@ -109,7 +110,7 @@ class GetImSeqs(UserList):
 			folders = [folders]
 		elif isinstance(folders, tuple):
 			folders = list(folders,)
-		folders = map(Path, folders)
+		folders = map2(Path, folders)
 
 		self.folders = folders
 		self.imseq_class = imseq_class

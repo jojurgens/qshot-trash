@@ -18,6 +18,7 @@ import qshot.icons2 as qicons2
 from qshot.loggers import getLogger
 from qshot.qsix import unicode
 from qshot.qsix import basestring
+from qshot.qsix import range2
 
 STARTTEXT = ('This TextEdit provides autocompletions for words that have ' +
 'more than MINIMUM_LENGTH characters.\nYou can trigger autocompletion using %s\n\n'''% (
@@ -154,7 +155,7 @@ class ComboBox(QtGui.QComboBox):
 	def getItems(self):
 		self.__debug2('')
 		m = self.model()
-		return [m.data(m.index(i, 0), 0) for i in range(m.rowCount())]
+		return [m.data(m.index(i, 0), 0) for i in range2(m.rowCount())]
 
 	def addItem(self, *x):
 		self.__debug2(repr(x[0]))

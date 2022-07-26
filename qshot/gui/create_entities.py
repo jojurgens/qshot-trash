@@ -4,6 +4,7 @@ import six
 import os, sys, time
 import datetime as dt
 from qshot.qsix import unicode
+from qshot.qsix import range2
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
 	import imp; x = os.path.dirname(__file__)
@@ -455,7 +456,7 @@ class CreateColumnSchema(CreateEntity):
 			getattr(self.gui, name).setText(h.str_random())
 		self.gui.f_project.setProject('qshot_test_project')
 		if self.gui.f_datatype.currentText()=="List":
-			text =','.join([h.str_random() for i in range(randint(1, 10))])
+			text =','.join([h.str_random() for i in range2(randint(1, 10))])
 			self.gui.default_list.setPlainText(text)
 		else:
 			self.gui.f_link_type.setCurrentIndex(1)
@@ -584,7 +585,7 @@ class CreateShots(CreateEntity):
 		new_names = []
 
 		next_num = self.get_next_shotnumber()
-		for i in range(next_num, next_num+add):
+		for i in range2(next_num, next_num+add):
 			new_names.append(self.shotname(i))
 
 		setText('\n'.join(new_names))

@@ -2,6 +2,7 @@ import warnings
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.color import Color2
+from qshot.qsix import range2
 
 
 def showSelectColumns(controller):
@@ -87,7 +88,7 @@ def showSelectColumns(controller):
 
 def _selectChildrenById(view, item, index, indexes, ids):
 	m = view.model()
-	for childRowNum in range(item.childCount()):
+	for childRowNum in range2(item.childCount()):
 		child = m.index(childRowNum, 0, index)
 		#if child.isValid():
 		#	child_isValid

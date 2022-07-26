@@ -15,6 +15,7 @@ from qshot.qt import QtGui, QtCore, qthelpers as qth, Qt
 from qshot.qt.style.config.color import ColorConfig2
 from qshot.qsix import unicode
 from qshot.qsix import basestring
+from qshot.qsix import map2
 _COLORS = ColorConfig2.accordion()
 
 from qshot import loggers
@@ -81,7 +82,7 @@ class DroppableFrame(QtGui.QFrame):
 	def dropEvent(self, e):
 		mime = e.mimeData()
 		if mime.hasUrls():
-			urls = map(unicode, [url.toLocalFile() for url in e.mimeData().urls()])
+			urls = map2(unicode, [url.toLocalFile() for url in e.mimeData().urls()])
 			for url in urls:
 				self.showDragHighlight(False)
 				QtGui.QApplication.processEvents()
@@ -282,7 +283,7 @@ class ThumbnailButton(QtGui.QPushButton):
 		max_width = frame_width - 20
 		scale_factor = float(w) / float(max_width)
 		max_height = float(h) / scale_factor
-		max_width, max_height = map(int, (max_width, max_height))
+		max_width, max_height = map2(int, (max_width, max_height))
 
 		if max_width > 320:
 			max_width = 320

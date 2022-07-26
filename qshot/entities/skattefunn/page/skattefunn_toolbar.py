@@ -9,6 +9,7 @@ from qshot.gui import toolbar3
 from qshot.entities.skattefunn.page import skattefunn_config as conf
 import qshot.entities.skattefunn.scripts.report as report
 import qshot.qt.style.config.color
+from qshot.qsix import reload
 
 class ToolBar(toolbar3.ToolBar):
 	page_type = 'Skattefunn'

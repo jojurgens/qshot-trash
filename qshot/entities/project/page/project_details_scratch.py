@@ -12,6 +12,8 @@ from qshot import Path
 import pprint
 
 from qshot import loggers
+from qshot.qsix import map2
+from qshot.qsix import range2
 LOG = loggers.getLogger(__name__)
 
 
@@ -56,7 +58,7 @@ def load(self, rows, blockSignals=False):
 
 	try:
 		self.gui.f_id.blockSignals(True)
-		self.gui.f_id.setText(','.join(map(str, [row['id'] for row in rows])))
+		self.gui.f_id.setText(','.join(map2(str, [row['id'] for row in rows])))
 		self.gui.f_id.blockSignals(False)
 	except:
 		LOG.debug('missing id field')
@@ -132,7 +134,7 @@ def set_widget_value(self, name, widget, rows, blockSignals=False):
 
 			# remove 'multiple values' entry frtom combo if it has been set
 			# THIS DOESNT WORK!
-			items = [widget.itemText(i) for i in range(widget.count())]
+			items = [widget.itemText(i) for i in range2(widget.count())]
 			if 'multiple values' in items:
 				widget.removeItem(widget.count()-1)
 
@@ -345,7 +347,7 @@ def save(self, values):
 		#self._sig_detailpage_save_new.emit(new_projects)
 		return new_projects
 	else:
-		db_ids = map(int, db_ids.split(','))
+		db_ids = map2(int, db_ids.split(','))
 
 	if not hasattr(self, '_table'):
 		LOG.critical("self._table.query() ERROR")

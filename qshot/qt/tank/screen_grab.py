@@ -13,6 +13,7 @@ import tempfile
 import sys
 import os
 from functools import partial
+from qshot.qsix import range2
 
 # FIXME:
 # The Shotgun screengrab/Qload thumbnail and QSnap dialog system
@@ -300,7 +301,7 @@ class ScreenGrabber(QtGui.QDialog):
 		# Compute the union of all screen geometries, and resize to fit.
 		desktop = QtGui.QApplication.desktop()
 		workspace_rect = QtCore.QRect()
-		for i in range(desktop.screenCount()):
+		for i in range2(desktop.screenCount()):
 			workspace_rect = workspace_rect.united(desktop.screenGeometry(i))
 		self.setGeometry(workspace_rect)
 

@@ -8,6 +8,7 @@ from qshot.projectpaths.projectpaths import ProjectPaths
 from qshot.lib.qpath import FILETYPES_IMAGE
 from qshot.config import FEATURE, COMMERCIAL
 from qshot.programs.maya.scene import MayaScene as MayaScene
+from qshot.qsix import map2
 PADDING = 5
 BLAST_TO_OUTPUT = os.getenv('BLAST_TO_OUTPUT', False)
 
@@ -27,7 +28,7 @@ class SeqPath(Path):
 			return []
 		if isinstance(filetypes, basestring):
 			filetypes = [filetypes]
-		return map(path_class, parentdir.files(filetypes))
+		return map2(path_class, parentdir.files(filetypes))
 
 	# All the methods below take kw, even though they're not used
 	# anywhere yet. But I'm pretty sure there's a lot of scenarios where
@@ -46,7 +47,7 @@ class SeqPath(Path):
 		parentdir = self.animdir(**kw)
 		if not parentdir.exists():
 			return []
-		return map(MayaScene, parentdir.files(['*.ma','*.mb']))
+		return map2(MayaScene, parentdir.files(['*.ma','*.mb']))
 
 	def lightdir(self, **kw):
 		return self.projectpaths.get('lightdir')

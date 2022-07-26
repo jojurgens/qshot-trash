@@ -7,6 +7,7 @@ from qshot import Path
 from qshot import sdict
 import qshot.lib.helpers as h
 from qshot.qsix import unicode
+from qshot.qsix import map2
 CACHE = Path(__file__).parent / 'cache'
 
 
@@ -21,7 +22,7 @@ class Users(object):
 		users = users or Path(CACHE, 'users.pcw').read(pickle=True)
 		for u in users:
 			u.pop('avatar_path',None)
-		self._data = map(User, users)
+		self._data = map2(User, users)
 		self._ids = dict((x['id'],x) for x in users)
 		self._emails = dict((str(x['email']),x) for x in users)
 		self._names = sdict()
@@ -96,7 +97,7 @@ class Computers(object):
 	and maps it to ``Computer`` instances"""
 	def __init__(self, devices=None, group=False):
 		devices = devices or Path(CACHE, 'devices.pcw').read(pickle=True)
-		self._data = map(Computer, devices)
+		self._data = map2(Computer, devices)
 		self._ids = dict((x['id'],x) for x in devices)
 		self._names = sdict()
 

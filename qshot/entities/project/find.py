@@ -7,6 +7,7 @@ import qshot.config._stupid_gui_config as CONFIG2
 
 from qshot import loggers
 from qshot.qsix import unicode
+from qshot.qsix import map2
 LOG = loggers.getLogger(__name__)
 
 def find_project(filters, extract=True, return_query=False, count_links=True,
@@ -25,7 +26,7 @@ def find_project(filters, extract=True, return_query=False, count_links=True,
 	if filters:
 		# TODO: refactor this to not use expressions
 		if filters.get('conditions'):
-			ids = map(int, filters['conditions']['conditions'][0][2])
+			ids = map2(int, filters['conditions']['conditions'][0][2])
 			expressions.append(m.Project.id.in_(ids))
 		if filters.get('location'):
 			l = filters['location'][0]

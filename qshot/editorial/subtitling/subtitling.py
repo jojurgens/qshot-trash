@@ -2,6 +2,7 @@ from __future__ import print_function
 import copy
 from intervals import Interval
 from qshot.qsix import unicode
+from qshot.qsix import range2
 
 class Timecode(object):
 	"""A timecode"""
@@ -232,7 +233,7 @@ def test_subtitles():
 	assert d == '\xef\xbb\xbf1\r\n00:00:00,100 --> 00:00:00,500\r\n*dialogue*\r\n\r\n'
 	# Test time slice
 	subs = Subtitles()
-	for n in range(5):
+	for n in range2(5):
 		sf = SubtitleFrame(n, Timecode(fr, (30 * n + 5)), Timecode(fr, (30 * n + 25)), ["*dialogue* {}".format(n)])
 		subs.add(sf)
 	assert len(subs) == 5 # We added five
@@ -274,7 +275,7 @@ if __name__ == '__main__':
 	if 0:
 		f = 0.090
 		found = 1
-		for n in range(1, 1000):
+		for n in range2(1, 1000):
 			x = f * n
 			if int(x) == x:
 				print(n)

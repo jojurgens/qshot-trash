@@ -7,6 +7,8 @@ import datetime as dt
 from datetime import date, timedelta, datetime
 from qshot.qsix import basestring
 from qshot.qsix import long
+from qshot.qsix import range2
+from qshot.qsix import map2
 
 PRINT = False
 
@@ -247,8 +249,8 @@ def time_ago(when, shortnames=False, h=True, m=True, s=True, now=None,
 	text = ''
 	if days:
 		count_weeks = {}
-		for i in range(10):
-			for d in range(i*7, (i+1)*7):
+		for i in range2(10):
+			for d in range2(i*7, (i+1)*7):
 				count_weeks[d] = i
 
 		if days < 21:
@@ -578,7 +580,7 @@ def seconds_to_string(seconds):
 	elif seconds < 0:
 		return 'Below zero error'
 	def mss(ms):
-		digits = range(len(ms))
+		digits = range2(len(ms))
 		digits.reverse()
 		for i in digits:
 			if ms[:i]=='0'*i:
@@ -590,7 +592,7 @@ def seconds_to_string(seconds):
 		s, ms = s.split('.')
 	else:
 		ms = 0
-	h, m, s = map(int, (h,m,s))
+	h, m, s = map2(int, (h,m,s))
 
 	if not h and not m and int(s) < 60 and ms:
 		if not s:

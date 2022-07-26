@@ -7,6 +7,7 @@ though ot quite sure where yet
 import os, sys
 from qshot import Path
 from qshot.qsix import basestring
+from qshot.qsix import range2
 
 ##NAMES = """[qvisten] kutoppen: cache q038.0_anim.ma
 ##solan3: denoise q018.0_s008.0b_anim1_t1_x3 (nuke, Unit) clip
@@ -226,7 +227,7 @@ def get_assetname(pth):
 			# Cannot guess asset when folder doesn't even exist
 			return ''
 		folder = os.path.isdir(pth) and pth or os.path.dirname(pth)
-		for i in range(10):
+		for i in range2(10):
 			child_folders = [f.lower() for f in os.listdir(folder)]
 			standard_dirs = [x for x in ASSET_SUBDIRS if x in child_folders]
 			if standard_dirs:

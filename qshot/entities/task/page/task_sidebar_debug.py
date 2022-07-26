@@ -9,6 +9,8 @@ from qshot.lib import qdebug
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets as qtw
 import qshot.qt.qtwidgets2 as qtw2
+from qshot.qsix import range2
+from qshot.qsix import map2
 
 SHOW_BOX_DEBUG_WIDGETS = False
 SHOW_DEBUG_WIDGET = qshot.DEV2022
@@ -152,7 +154,7 @@ class _DebugBox(QtGui.QWidget):
 				self.mainLayout.addLayout(self._lay1)
 
 				self.bookMarkButtons = []
-				for i in range(8):
+				for i in range2(8):
 					b = BookMarkButton(self, str(i+1), width=18, height=18,
 					                   parentLayout=self._lay1,
 					                   clicked=self.bookmarkHack)
@@ -271,7 +273,7 @@ def _demo():
 			self.sidebar.mainLayout.insertWidget(1, QtGui.QLabel(''))
 
 		def sequence_selected(self, selected):
-			print('sequence_selected', map(str, selected))
+			print('sequence_selected', map2(str, selected))
 
 		def showEvent(self, event):
 			super(Demo, self).showEvent(event)

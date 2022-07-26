@@ -9,6 +9,7 @@ from fnmatch import fnmatch
 import os, sys
 from random import randint
 from qshot.qsix import unicode
+from qshot.qsix import range2
 
 _PY3 = sys.version_info.major==3
 if _PY3:
@@ -549,8 +550,8 @@ class test_CreateDelete_FilesFolders(unittest.TestCase):
 
 	def test_tempdelete2(self):
 		Path().tempdir(dir=Path().tempdir())
-		[Path().tempdir() for i in range(5)]
-		[Path().tempfile() for i in range(5)]
+		[Path().tempdir() for i in range2(5)]
+		[Path().tempfile() for i in range2(5)]
 		isinstance(Path, unicode)
 		Path().tempdelete()
 
@@ -593,7 +594,7 @@ class test_Path(unittest.TestCase):
 
 	def __test_zip_files(self):
 		#print 'test_zip_files disabled'
-		files = [Path().tempfile() for i in range(5)]
+		files = [Path().tempfile() for i in range2(5)]
 		zipf = Path(testfiles, files[0].stem + '.zip').zipfiles(files)
 		#test_tempdelete()
 		#import zipfile

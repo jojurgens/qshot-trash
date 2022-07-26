@@ -3,6 +3,7 @@
 from __future__ import print_function
 import csv, os
 from qshot.qsix import unicode
+from qshot.qsix import range2
 csv.register_dialect('google', delimiter='\t', quotechar='"')
 HERE = os.path.dirname(__file__)
 
@@ -130,9 +131,9 @@ class MapColumnsWidget(QtGui.QWidget):
     def getData(self, fileName):
         rows = []
         model = self.table.model()
-        for rowNumber in range(self.table.rowCount()):
+        for rowNumber in range2(self.table.rowCount()):
             columns = []
-            for colNum in range(self.table.columnCount()):
+            for colNum in range2(self.table.columnCount()):
                 columns.append(model.data(model.index(rowNumber, colNum),
                                           QtCore.Qt.DisplayRole))
             rowdict = dict(zip(self.headers, columns))
@@ -148,9 +149,9 @@ class MapColumnsWidget(QtGui.QWidget):
         with open(fileName, "wb") as fileOutput:
             writer = csv.writer(fileOutput)
             writer.writerow(self.headers)
-            for rowNumber in range(self.table.rowCount()):
+            for rowNumber in range2(self.table.rowCount()):
                 columns = []
-                for colNum in range(self.table.columnCount()):
+                for colNum in range2(self.table.columnCount()):
                     columns.append(model.data(model.index(rowNumber, colNum),
                                               QtCore.Qt.DisplayRole))
                 rowdict = dict(zip(self.headers, columns))

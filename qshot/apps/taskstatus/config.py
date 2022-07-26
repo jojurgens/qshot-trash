@@ -2,6 +2,7 @@ from __future__ import print_function
 from qshot import Path
 import qshot.config.tasks as config_tasks
 import qshot.sql.helpers as sqh
+from qshot.qsix import map2
 
 def _get_ignored_seqs(projectname):
 	querystr = (("SELECT id FROM Sequence"
@@ -233,7 +234,7 @@ def summary_statuses(return_strings=True):
 	    'DONE': groups['Done']
 	    }
 	if return_strings:
-		return dict((x, map(str, statuses)) for x, statuses in entries.items())
+		return dict((x, map2(str, statuses)) for x, statuses in entries.items())
 	return entries
 
 

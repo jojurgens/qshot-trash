@@ -1,3 +1,4 @@
+from qshot.qsix import range2
 # 2021-04 Deleted old Shot SM filter boxes - _Box_SmShoot _Box_SmVfx Box_Take_Shoot Box_Take_Camera
 class _Box_SmShoot(sidebar_box2.ComboFilterBox):
 	"""Filterbox for stop motion projects"""
@@ -8,7 +9,7 @@ class _Box_SmShoot(sidebar_box2.ComboFilterBox):
 		self.setToolTip('%s (ComboRows) - %s' % (self, __file__))
 
 	def _getFilterRowConfigs(self): #
-		weeks = [str(i) for i in range(1, 15)]
+		weeks = [str(i) for i in range2(1, 15)]
 		weeks.append('666')
 		# Broken - fix later...
 		import qshot.gui.tooltips
@@ -20,7 +21,7 @@ class _Box_SmShoot(sidebar_box2.ComboFilterBox):
 
 		config = [{'code':'sched_anim', 'label':'Animator',   'values': self.shotform_config.ANIMATORS},
 		          {'code':'sched_dop',  'label':'DOP',        'values': ['Morten.s','Janne','Morten.S/Janne','Alvaro']},
-		          {'code':'shoot_week', 'label':'Shoot Week', 'values': [str(i) for i in range(1, 52)]},
+		          {'code':'shoot_week', 'label':'Shoot Week', 'values': [str(i) for i in range2(1, 52)]},
 
 		          {'code':'rotate',     'label':'Rotate',     'values':  ['0','180'],
 		           'checkableCombo': False, 'anyNoneClauses': False, 'negate': False},

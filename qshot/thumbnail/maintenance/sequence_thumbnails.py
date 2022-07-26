@@ -3,6 +3,7 @@ from __future__ import print_function
 # set sys.path
 import os,sys,imp
 import warnings
+from qshot.qsix import map2
 x = os.path.dirname(__file__)
 while os.path.basename(x) != 'qshot':
 	x = os.path.dirname(x)
@@ -83,7 +84,7 @@ def update_thumbnails(projectname, overwrite=True):
 			seq_thumbnail['filmstrip_frames'] = len(sourcefiles[:50])
 			seq_thumbnail['filmstrip_gapsize'] = None
 			seq_thumbnail['filmstrip_path'] = filmstrip_path
-			seq_thumbnail['source_versions'] = map(int, source_versions)
+			seq_thumbnail['source_versions'] = map2(int, source_versions)
 			seq_thumbnail.pop('filmstrip', None)
 			seq_thumbnail.pop('thumbnail', None)
 

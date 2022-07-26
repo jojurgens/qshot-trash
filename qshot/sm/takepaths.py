@@ -76,6 +76,7 @@ from socket import gethostname
 import qshot
 from qshot import Path, odict
 from qshot.qsix import basestring
+from qshot.qsix import map2
 
 if qshot._LOCATION=='oslo':
 	LOCALDIR = r'N:/{project}/footage/dragonframe/qshot_tests'
@@ -336,14 +337,14 @@ def get_paths(projectname = '',
 				                 Shot.code==shotname,
 				                 joinedload=['sequence'],
 			                     precommit=qshot._NOCOMMIT)
-		audio_seq, audio_shot =  map(Path, _get_db_audio(args, shot, '%s'))
+		audio_seq, audio_shot =  map2(Path, _get_db_audio(args, shot, '%s'))
 
 		if not qshot.database_config.test_db:
 			# check backwards compat
 			if projectname in ('solan','solan2','hakkebakke'):
-				test_audio_seq, test_audio_shot = map(Path, __get_db_audio1(shot, '%s'))
+				test_audio_seq, test_audio_shot = map2(Path, __get_db_audio1(shot, '%s'))
 			else:
-				test_audio_seq, test_audio_shot = map(Path, __get_db_audio2(args, shot, '%s'))
+				test_audio_seq, test_audio_shot = map2(Path, __get_db_audio2(args, shot, '%s'))
 			assert audio_seq == test_audio_seq
 			assert audio_shot == test_audio_shot
 

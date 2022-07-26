@@ -2,6 +2,7 @@ from __future__ import print_function
 # ------------------------------------------------------------------------------
 # set sys.path
 import os,sys,imp,time
+from qshot.qsix import map2
 if __name__=='__main__':
 	x = os.path.dirname(__file__)
 	while os.path.basename(x) != 'qshot':
@@ -345,7 +346,7 @@ class StatusGrid(Controller):
 				if self._entity_type == 'Shot':
 					seqs = [s['seqname'] for s in entry['entities']]
 					seqs = sorted(set(seqs))
-					seqs = map(seqnum, sorted(list(seqs)))
+					seqs = map2(seqnum, sorted(list(seqs)))
 				else:
 					seqs = ['']
 
@@ -387,7 +388,7 @@ class StatusGrid(Controller):
 					row_data.update({
 					    'Frames': entry['frames'],
 					    'Duration': time_pretty(entry['frames']),
-					    'Sequences': ', '.join(map(str, seqs))})
+					    'Sequences': ', '.join(map2(str, seqs))})
 				else:
 					types = []
 					for name, entities in entry['asset_types'].items():

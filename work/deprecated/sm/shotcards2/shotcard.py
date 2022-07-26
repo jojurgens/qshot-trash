@@ -1,6 +1,7 @@
 import datetime
 from qshot import Path
 from qshot.thumbnail import extract_thumbnail
+from qshot.qsix import range2
 
 # background-color:#099
 PUPPET_SHAPES = True
@@ -266,7 +267,7 @@ def write(shots, outpath='', demo=False):
 					extra_layers[y] = layername[2:].strip()
 			#print "s['extra_layers']",s['extra_layers']
 			#s['extra_layers'] = ' * '.join(s['extra_layers'])
-			for y in range(len(s['extra_layers'])):
+			for y in range2(len(s['extra_layers'])):
 				extra_layers2 = extra_layers[:]
 				#print "extra_layers2][%s]=" % y, extra_layers2[y]
 				layername = extra_layers2[y]

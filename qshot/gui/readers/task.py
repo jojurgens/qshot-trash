@@ -10,6 +10,7 @@ import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 import qshot.config.tasks as config_tasks
 from qshot import loggers
+from qshot.qsix import map2
 PRTIME= loggers.print_timing
 
 _NO_VALUE = qshot._NO_VALUE
@@ -93,7 +94,7 @@ def fetch_linked_tasks(link_type,
 	        or 'Entity' in unicode(entity_list[0])):
 		ids = [int(x['id']) for x in entity_list]
 	elif isinstance(entity_list[0], (int, long)):
-		ids = map(int, entity_list)
+		ids = map2(int, entity_list)
 	else:
 		raise TypeError('entity_list must be dict, EntityList, list of entities or ids')
 
@@ -147,7 +148,7 @@ def fetch_linked_tasks(link_type,
 	             step = step,
 	             status = status,
 	             link_id_column = link_id_column,
-	             ids = ','.join(map(str, ids)))
+	             ids = ','.join(map2(str, ids)))
 	query = query.replace('\n \n','\n')
 	_task_count = len(ids) # debug
 
@@ -257,7 +258,7 @@ def _get_seqshot_taskworks(tasks):
 	# I'm too busy and lazy to do this with a join query at the moment
 	# so first get the seqs that these shots
 	seq_shot_query = ('SELECT sequence_id, id FROM Shot WHERE id IN (%s)'
-					  % ', '.join(map(str, shot_ids)))
+					  % ', '.join(map2(str, shot_ids)))
 	seqs_shots = api.execute_query(seq_shot_query)
 	seq_ids = list(set([str(s['sequence_id']) for s in seqs_shots]))
 	shots_seqs = {s['id']: s['sequence_id'] for s in seqs_shots}

@@ -11,6 +11,8 @@ Up until now, Qshot has used `entity_type` everywhere, but we kind'a
 # -*- coding: utf-8-*-
 from __future__ import print_function, division, absolute_import
 from qshot.qsix import basestring, unicode, long
+from qshot.qsix import map2
+from qshot.qsix import range2
 
 __all__ = ['Activity', 'Asset', 'Assetfile', 'Audiofile', 'Candidate', 'Computer',
            'Config', 'Media', 'Movie', 'Note', 'Project', 'ProjectFile', 'PublishEvent',
@@ -878,7 +880,7 @@ class Shot(_b.EntityBase, DeclarativeBase,
 		if not self.tagstr:
 			self.tagstr = value
 		else:
-			tags = map(Unicode.lower, self.tagstr.split(qshot.constants.TAG_SEPARATOR))
+			tags = map2(Unicode.lower, self.tagstr.split(qshot.constants.TAG_SEPARATOR))
 			if value.lower() not in tags:
 				self.tagstr += qshot.constants.TAG_SEPARATOR+value
 
@@ -1552,7 +1554,7 @@ class Work(_b.EntityBase, DeclarativeBase):
 	fm_project_name   = sq.Column(sq.String(1111), info=_noevents)
 	fm_username       = sq.Column(sq.String(256), info=_noevents)
 
-for i in range(1, 32):
+for i in range2(1, 32):
 	# Ugly hack to be able to query against Sam's shitty schema in FileMaker
 	column = sq.Column('sheet_day %i' % i, DECIMAL(11, 2))
 	setattr(Work, 'sheet_day_%i'%i, column)
@@ -2234,7 +2236,7 @@ class Qa_hours(Base, DeclarativeBase):
 	activity_type     = sq.Column(sq.Integer, info=_noevents)
 
 
-for i in range(1, 32):
+for i in range2(1, 32):
 	column = sq.Column('sheet_day_%i' % i, DECIMAL(11, 2))
 	setattr(Qa_hours, 'sheet_day_%i'%i, column)
 
@@ -2380,7 +2382,7 @@ class CustomColumn(Base, DeclarativeBase, _b.ProjectLink_mixin):
 			self.datetime_value = value
 		elif self.schema.datatype=='assetlist':
 			if isinstance(value, (list, tuple)):
-				value = ','.join(map(unicode, value))
+				value = ','.join(map2(unicode, value))
 			elif isinstance(value, (int, long)):
 				value = str(value)
 			elif not isinstance(value, basestring):

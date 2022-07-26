@@ -495,6 +495,8 @@ new_table = old_table[0:5]
 """
 from __future__ import print_function
 from qshot.qsix import basestring, unicode, long
+from qshot.qsix import map2
+from qshot.qsix import range2
 
 __version__ = "0.7.2"
 
@@ -511,7 +513,7 @@ py3k = sys.version_info[0] >= 3
 if py3k:
     unicode = str
     basestring = str
-    itermap = map
+    itermap = map2
     iterzip = zip
     uni_chr = chr
     from html.parser import HTMLParser
@@ -1291,7 +1293,7 @@ class PrettyTable(object):
         if self._field_names and len(row) != len(self._field_names):
             raise Exception("Row has incorrect number of values, (actual) %d!=%d (expected)" %(len(row),len(self._field_names)))
         if not self._field_names:
-            self.field_names = [("Field %d" % (n+1)) for n in range(0,len(row))]
+            self.field_names = [("Field %d" % (n+1)) for n in range2(0,len(row))]
         self._rows.append(list(row))
 
     def del_row(self, row_index):
@@ -1324,7 +1326,7 @@ class PrettyTable(object):
             self._field_names.append(fieldname)
             self._align[fieldname] = align
             self._valign[fieldname] = valign
-            for i in range(0, len(column)):
+            for i in range2(0, len(column)):
                 if len(self._rows) < i+1:
                     self._rows.append([])
                 self._rows[i].append(column[i])
@@ -1555,7 +1557,7 @@ class PrettyTable(object):
 
     def _stringify_row(self, row, options):
 
-        for index, field, value, width, in zip(range(0,len(row)), self._field_names, row, self._widths):
+        for index, field, value, width, in zip(range2(0,len(row)), self._field_names, row, self._widths):
             # Enforce max widths
             lines = value.split("\n")
             new_lines = []
@@ -1575,7 +1577,7 @@ class PrettyTable(object):
 
         bits = []
         lpad, rpad = self._get_padding_widths(options)
-        for y in range(0, row_height):
+        for y in range2(0, row_height):
             bits.append([])
             if options["border"]:
                 if options["vrules"] in (ALL, FRAME):
@@ -1611,7 +1613,7 @@ class PrettyTable(object):
 
         # If vrules is FRAME, then we just appended a space at the end
         # of the last field, when we really want a vertical character
-        for y in range(0, row_height):
+        for y in range2(0, row_height):
             if options["border"] and options["vrules"] == FRAME:
                 bits[y].pop()
                 bits[y].append(options["vertical_char"])
@@ -1620,7 +1622,7 @@ class PrettyTable(object):
             bits[row_height-1].append("\n")
             bits[row_height-1].append(self._hrule)
 
-        for y in range(0, row_height):
+        for y in range2(0, row_height):
             bits[y] = "".join(bits[y])
 
         return "\n".join(bits)
@@ -1882,7 +1884,7 @@ class TableHandler(HTMLParser):
         for row in self.rows:
             if len(row[0]) < self.max_row_width:
                 appends = self.max_row_width - len(row[0])
-                for i in range(1,appends):
+                for i in range2(1,appends):
                     row[0].append("-")
 
             if row[1] == True:
@@ -1896,8 +1898,8 @@ class TableHandler(HTMLParser):
         """
         iterates over the row and make each field unique
         """
-        for i in range(0, len(fields)):
-            for j in range(i+1, len(fields)):
+        for i in range2(0, len(fields)):
+            for j in range2(i+1, len(fields)):
                 if fields[i] == fields[j]:
                     fields[j] += "'"
 

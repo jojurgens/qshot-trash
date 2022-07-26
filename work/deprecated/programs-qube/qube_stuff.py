@@ -1,3 +1,4 @@
+from qshot.qsix import map2
 # shot_actions.py
 
 # nuke_filecommands
@@ -71,6 +72,6 @@ class submit_slapcomp(qshot.Command):
 		else:
 			self.messageBox('info', 'Submitted Qube job%s %s'
 			                % ('' if len(jobs)==1 else 's',
-			                   ', '.join(map(str, [j['id'] for j in jobs]))))
+			                   ', '.join(map2(str, [j['id'] for j in jobs]))))
 			
 			

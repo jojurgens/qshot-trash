@@ -27,6 +27,7 @@ import qshot.qt.widgets.checkBoxCombo as newCombo
 
 from qshot import loggers
 from qshot.qsix import basestring
+from qshot.qsix import map2
 _LOG = loggers.getLogger(__name__)
 
 class _ComboModel(QStandardItemModel):
@@ -610,7 +611,7 @@ def _demo(parent, data):
 	verticalLayout.addWidget(combo)
 
 	def slot(what, values):
-		print('\n'.join(map(str, values)))
+		print('\n'.join(map2(str, values)))
 		labels[what].setText(
 	       what+':\n'+', '.join([v.name for v in values]))
 

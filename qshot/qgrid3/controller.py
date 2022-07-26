@@ -1,5 +1,6 @@
 from __future__ import print_function, absolute_import
 from qshot.qsix import basestring
+from qshot.qsix import range2
 __all__ = ['Controller']
 
 import sys, time
@@ -809,7 +810,7 @@ class Controller(QtCore.QObject):
 		# This is buggy, but running it several times seems to help. Deal with later
 		from qshot.qt import BlockAppSignals
 		with BlockAppSignals():
-			for i in range(5):
+			for i in range2(5):
 				doIt()
 
 		if self.gridConfig['defaultGrouping']:

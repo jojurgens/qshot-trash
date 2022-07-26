@@ -26,6 +26,7 @@ import config as CONFIG
 import __init__ as _init
 #import projectpaths.projectpaths as projectpaths
 import util
+from qshot.qsix import range2
 UserError = CONFIG.UserError
 
 def log(text):
@@ -649,7 +650,7 @@ if __name__=='__main__':
 
 	# do random offsets on a third of the shots, just so some of them get updated in Shotgun
 	import random
-	for i in random.sample(range(len(cunts)), len(cunts)/3):
+	for i in random.sample(range2(len(cunts)), len(cunts)/3):
 		offset = random.randint(1, 100)
 		cunts[i]['cut_in'] = cunts[i]['cut_in'] + offset
 		cunts[i]['cut_out'] = cunts[i]['cut_in'] + offset

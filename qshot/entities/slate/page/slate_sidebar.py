@@ -9,6 +9,7 @@ import qshot.config.tasks as config_tasks
 from qshot import loggers
 import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist
 import qshot.entities.slate.page.slate_sidebox_slatedata as slate_sidebox_slatedata
+from qshot.qsix import map2
 
 
 class SideBar(shot_sidebar.SideBar):
@@ -121,7 +122,7 @@ class SideBar(shot_sidebar.SideBar):
 			if self.boxes[tagBox].hasFilters():
 				cond = self.boxes[tagBox].getCondition()
 				if cond['conditions'][0]=='focal_length':
-					value = map(int, cond['conditions'][2])
+					value = map2(int, cond['conditions'][2])
 					cond['conditions'][2] = value
 				elif cond['conditions'][0]=='moco':
 					value = [{'Yes': True, 'No': False}[cond['conditions'][2][0]]]

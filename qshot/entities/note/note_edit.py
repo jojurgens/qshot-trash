@@ -24,6 +24,7 @@ import qshot.entities.note.widgets.new_note as new_note
 from qshot import loggers
 import qshot.entities.note.__init__ as note_init
 from qshot.qsix import basestring
+from qshot.qsix import range2
 _NOTES_LOGNAME = note_init._getLogName(__file__)
 
 
@@ -207,7 +208,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self._addVersionButton()
 		self._addAssetfileButton()
 
-		for i in range(5):
+		for i in range2(5):
 			self._addAttachmentButton(i+1)
 
 		# Set up button menus (menu_status, menu_type, menu_step)
@@ -471,7 +472,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		# and we'll ionly add more boxes when we get a not ethat has ane ven larger
 		# number of replies.
 		if len(replies)>len(self.reply_boxes):
-			for i in range(len(replies)-len(self.reply_boxes)):
+			for i in range2(len(replies)-len(self.reply_boxes)):
 				#_add_replybox(self)
 				box = new_note.ReplyWidget(self)
 				lay = self.gui._row8_replyBoxes.layout()

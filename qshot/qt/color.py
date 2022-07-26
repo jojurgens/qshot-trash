@@ -1,6 +1,7 @@
 from qshot.qt import QtGui,Qt,QtCore
 from qshot.qt.QtGui import QColor, QBrush
 from qshot.qsix import basestring
+from qshot.qsix import map2
 
 
 ##QtGui.QColor, QtGui.QBrush = QColor, QBrush
@@ -135,7 +136,7 @@ class Color2(object):
 		self.hsv = (self.hsv_light, self.hsv_dark)[dark]
 
 		if sum(self.rgb) <= 3:
-			self.rgb = map(int, (self.rgb[0]*255, self.rgb[1]*255, self.rgb[2]*255))
+			self.rgb = map2(int, (self.rgb[0]*255, self.rgb[1]*255, self.rgb[2]*255))
 
 		if CACHE_COLORS:
 			self.qcolor = QColor(*self.rgb)

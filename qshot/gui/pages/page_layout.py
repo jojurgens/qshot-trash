@@ -20,6 +20,7 @@ import qshot.qt.qtwidgets as qtw
 import qshot.qt.qtwidgets2 as qtw2
 from qshot.qt.widgets.stateful import StatefulSplitter
 from qshot.qt.widgets.stateful2 import StatefulTabWidget
+from qshot.qsix import map2
 
 _DEBUG_LABEL = False
 _DEBUG_COLORS = False
@@ -42,7 +43,7 @@ if _DEBUG_COLORS:
 			_COLORS['color_index'] = 0
 		color = [int(x*255) for x in _COLORS['colors'][_COLORS['color_index']]]
 		widget.setStyleSheet('background-color: rgb(%s)' \
-	                         % ','.join(map(str, color)))
+	                         % ','.join(map2(str, color)))
 		_COLORS['color_index'] += 1
 else:
 	_debugColor = lambda x: x

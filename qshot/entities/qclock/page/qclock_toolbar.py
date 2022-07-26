@@ -10,6 +10,7 @@ from qshot.gui import toolbar3
 import qshot.entities.work.page.work_toolbar
 from qshot.qt.style.config.color import BUTTON_CSS
 import qshot.apps.qclock.config as qcl
+from qshot.qsix import range2
 
 LOG = qshot.loggers.getLogger(__name__)
 
@@ -61,7 +62,7 @@ class WeekCombo(QtGui.QComboBox):
 		super(WeekCombo, self).__init__(parent)
 		app = qshot.get_app(self)
 		app.register_widget('WeekCombo', self)
-		for i in range(1, 53):
+		for i in range2(1, 53):
 			dates = h.days_in_week(2022, i) # jaaa jeg veeeeet
 			text = '%i (%s - %s)' % (i,
 								   dates[0].strftime('%b %d'),

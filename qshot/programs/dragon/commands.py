@@ -5,6 +5,8 @@ import sys
 # set sys.path
 import os, imp
 from qshot.qsix import basestring
+from qshot.qsix import map2
+from qshot.qsix import range2
 x = os.path.dirname(__file__)
 while os.path.basename(x) != 'qshot':
 	x = os.path.dirname(x)
@@ -137,7 +139,7 @@ class FinishShoot(object):
 				self.msg.hide()
 				self.msg.deleteLater()
 				self.show_message('done', shotname=self.shot.code,
-			                      job_ids=', '.join(map(str, jobs)))
+			                      job_ids=', '.join(map2(str, jobs)))
 				self.widget.setCursor(Qt.ArrowCursor)
 
 		except Exception as err:
@@ -386,7 +388,7 @@ def create_mock_frame(paths, delete_existing=False):
 			first = text.split('<scen:edl>')[0]
 			second = text.split('</scen:edl>')[1]
 			frames = []
-			for y in range(i):
+			for y in range2(i):
 				frames.append('    <scen:vframe vframe="{0}" file="{0}"/>'.format(y+1))
 			text = """%s<scen:edl>\n%s\n  </scen:edl>%s""" % (first, '\n'.join(frames), second)
 		paths['xml'].write(text)

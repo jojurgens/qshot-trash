@@ -37,6 +37,7 @@ if LOAD_LOGGING:
 	print 'loadProgressive   thumbnails', CONFIG.LOAD_SETTINGS['extract_thumbs']
 	print 'loadProgressive '+entity_type+' TOTAL', time.time()-TM
 """
+from qshot.qsix import range2
 
 
 
@@ -54,7 +55,7 @@ def showTimingInfoDialog(parent):
 	lay = QtGui.QHBoxLayout()
 	dialog.setLayout(lay)
 	textWidgets = []
-	for i in range(4):
+	for i in range2(4):
 		text = QtGui.QPlainTextEdit()
 		text.setTabStopWidth(4)
 		text.setFrameShape(QtGui.QFrame.NoFrame)

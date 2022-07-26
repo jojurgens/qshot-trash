@@ -9,6 +9,7 @@ from qshot import Path
 from qshot.lib.qpath import FILETYPES_IMAGE
 from qshot.config import drives
 from qshot.config.tasks.step import get_steps
+from qshot.qsix import map2
 
 try:
 	from qshot.programs.maya.scene import MayaScene as _MayaScene
@@ -491,7 +492,7 @@ class AssetStepDir(_AssetPathBase):
 		return self._apply_dict(files)
 
 	def default_files(self):
-		files = map(MayaScene, [
+		files = map2(MayaScene, [
 			'{root}/{step}/dev/{code}_{step}.ma'.format(**self.__dict__),
 			'{root}/{step}/{code}_{step}.mb'.format(**self.__dict__) # Jesus
 		])
@@ -661,7 +662,7 @@ def get_all(project, asset, steps=None, flatten=True, qshot_gui_hack=False):
 	#``flatten`` arg will be removed; page.load() is using it
 
 	if not steps:
-		steps = map(str, get_steps('Asset', project['code']))
+		steps = map2(str, get_steps('Asset', project['code']))
 
 	asspath = assetdir(project, asset)
 	paths = {

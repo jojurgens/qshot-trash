@@ -4,6 +4,7 @@ from future.utils import raise_
 import random
 from qshot.qsix import unicode
 from qshot.qsix import basestring
+from qshot.qsix import range2
 
 try:
 	import pymel.all as p
@@ -18,7 +19,7 @@ def refresh():
 
 def getControlName(type):
 	controls = sorted(m.lsUI(controls=True))
-	for i in range(1, 10000):
+	for i in range2(1, 10000):
 		name = '%s%s' % (type, i)
 		if not p.control(name, q=True, ex=True):
 			return name

@@ -11,6 +11,7 @@ import qshot.config as CONFIG
 import qshot.config._stupid_gui_config as config_gui
 import qshot.qt.qtwidgets as qtw
 import qshot.qgrid.toolbar as qgrid_toolbar
+from qshot.qsix import range2
 
 class ToolBar(QtGui.QToolBar):
 	reloadFromToolbarSignal = QtCore.Signal(dict)
@@ -130,7 +131,7 @@ class ToolBar(QtGui.QToolBar):
 
 	def topLevelWidget(self):
 		widget = self
-		for i in range(100):
+		for i in range2(100):
 			widget = self.parent()
 			if isinstance(widget, QtGui.QMainWindow):
 				return widget

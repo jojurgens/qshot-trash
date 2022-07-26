@@ -3,6 +3,7 @@ A collection of methods that *should* work with any view and model,
 including views that aren't based on qgrid
 """
 from __future__ import print_function, absolute_import
+from qshot.qsix import range2
 
 __all__ = ['selectIndexes', 'getViewIndexes']
 
@@ -46,7 +47,7 @@ def selectIndexes(view, indexes, blockSignals=True, scrollTo=True):#, qgrid=Fals
 
 def getViewIndexes(view, caller=''):
 	indexes = []
-	for row in range(view.model().rowCount()):
+	for row in range2(view.model().rowCount()):
 		index = view.model().index(row, 1, caller=caller)
 		indexes.append(index)
 	return indexes

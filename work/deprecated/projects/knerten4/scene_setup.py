@@ -2,6 +2,7 @@ from __future__ import print_function
 import sys
 from qshot.qsix import long
 from qshot.qsix import basestring
+from qshot.qsix import range2
 
 if 'maya' in sys.executable:
 	import maya.cmds as m
@@ -234,7 +235,7 @@ class SceneSetup(object):
 	def importImagePlane(self):
 		imageSeq = self.paths.getImageSequence()
 		# fuckHack
-		for i in range(10):
+		for i in range2(10):
 			imageSeq = imageSeq.replace('%0'+str(i)+'d','%i')
 		imageSeq = imageSeq % self.imseqStartFrame
 		importImagePlane(path_imseq = imageSeq,

@@ -39,6 +39,7 @@ import qshot
 # Major library imports.
 from qshot.qt import QtCore, QtGui, isdeleted
 from qshot.qsix import unicode
+from qshot.qsix import range2
 
 Signal = QtCore.Signal
 from qshot import loggers
@@ -98,7 +99,7 @@ class SplitTabWidget(QtGui.QSplitter):
 		""" Restore the widget to its pristine state. """
 		self._log.debug('')
 		w = None
-		for i in range(self.count()):
+		for i in range2(self.count()):
 			w = self.widget(i)
 			w.hide()
 			if delete:
@@ -127,7 +128,7 @@ class SplitTabWidget(QtGui.QSplitter):
 		sp_ch_states = []
 
 		# Save the children.
-		for i in range(qsplitter.count()):
+		for i in range2(qsplitter.count()):
 			ch = qsplitter.widget(i)
 
 			if isinstance(ch, _TabWidget):
@@ -135,7 +136,7 @@ class SplitTabWidget(QtGui.QSplitter):
 				# the list of individual tab states.
 				tab_states = []
 
-				for t in range(ch.count()):
+				for t in range2(ch.count()):
 					# A tab state is a tuple of the widget's object name and
 					# the title.
 					name = unicode(ch.widget(t).objectName())
@@ -393,7 +394,7 @@ class SplitTabWidget(QtGui.QSplitter):
 		"""
 
 		for tw in self.findChildren(_TabWidget, None):
-			for tidx in range(tw.count()):
+			for tidx in range2(tw.count()):
 				w = tw.widget(tidx)
 
 				if w is not None and w.isAncestorOf(target):
@@ -796,7 +797,7 @@ class SplitTabWidget(QtGui.QSplitter):
 		tab_bar = tw.tabBar()
 		top_bottom = tw.tabPosition() in (QtGui.QTabWidget.North,
 				                          QtGui.QTabWidget.South)
-		for i in range(tw.count()):
+		for i in range2(tw.count()):
 			rect = tab_bar.tabRect(i)
 
 			if rect.contains(tpos):
@@ -844,12 +845,12 @@ class SplitTabWidget(QtGui.QSplitter):
 				h = rect.height()
 				if top_bottom:
 					tab_widths = sum(tab_bar.tabRect(i).width()
-									 for i in range(tab_bar.count()))
+									 for i in range2(tab_bar.count()))
 					w -= tab_widths
 					gx += tab_widths
 				else:
 					tab_heights = sum(tab_bar.tabRect(i).height()
-									  for i in range(tab_bar.count()))
+									  for i in range2(tab_bar.count()))
 					h -= tab_heights
 					gy -= tab_heights
 				if PRINT: print('tabArea 2 after last',(self._HS_AFTER_LAST_TAB, (gx, gy, w, h)))
@@ -1088,7 +1089,7 @@ class _DragableTabBar(QtGui.QTabBar):
 		""" Return the index of the tab at the given point. """
 		self._log.debug('')
 
-		for i in range(self.count()):
+		for i in range2(self.count()):
 			if self.tabRect(i).contains(pos):
 				return i
 

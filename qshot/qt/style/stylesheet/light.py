@@ -12,6 +12,7 @@ import sys
 import socket
 import qshot
 from qshot import sdict
+from qshot.qsix import reload
 RED,GREEN,BLUE = (255,1,1),(1,255,1),(1,1,255)
 LIGHT_SLATE_GREY = (119,136,153)
 SLATE_GRAY_BLUISH = (159,182,205)

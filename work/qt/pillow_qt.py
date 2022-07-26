@@ -2,6 +2,7 @@ from  __future__ import division
 from __future__ import print_function
 import os
 from qshot.qsix import unicode
+from qshot.qsix import map2
 TEST_IMAGE = r"C:\qvisten_pipeline\qshot_deploy-dev\shared\splashscreens\qshot_1.6.4b.png"
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
@@ -185,7 +186,7 @@ class DroppableFrame(QtGui.QFrame):
 	def dropEvent(self, e):
 		mime = e.mimeData()
 		if mime.hasUrls():
-			urls = map(unicode, [url.toLocalFile() for url in e.mimeData().urls()])
+			urls = map2(unicode, [url.toLocalFile() for url in e.mimeData().urls()])
 			for url in urls:
 				self.showDragHighlight(False)
 				QtGui.QApplication.processEvents()

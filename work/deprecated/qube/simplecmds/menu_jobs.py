@@ -23,6 +23,8 @@ import sys
 import os
 import re
 import time
+from qshot.qsix import range2
+from qshot.qsix import map2
 if sys.version_info < (2,4): from sets import Set as set   # 2.3 compatibility for build-in sets for 2.4
 import socket
 
@@ -476,7 +478,7 @@ def JobResubmitCB(selectedJobids):
         job['pgrp'] = pgrp
         # Update dependencies (Replace old jobids with new jobids)
         deps = [i.strip() for i in job['dependency'].split(',')]
-        for i in range(len(deps)):
+        for i in range2(len(deps)):
             if jobidsOldToNew.has_key(deps[i]):  # replace if just have a jobid without prefixes
                 deps[i] = jobidsOldToNew[deps[i]]      # old->new jobid value
             else: # replace jobids following a structure like (complete-job-###), with the # at the end of the string
@@ -1286,7 +1288,7 @@ def createUI():
 def qshotCommand(operation, status, jobids):
     logging.info( "setQshotStatus: %s %s, %s" % (operation, status, jobids))
     command = (r'c:\python27\python.exe c:\qvisten_pipeline\qshot_testing\qshot-3\qshot\programs\qube\commands.py "%s" "%s" "%s"'\
-               % (operation, status, ','.join(map(str,jobids))))
+               % (operation, status, ','.join(map2(str,jobids))))
     logging.info(command)
     try:
         import tempfile

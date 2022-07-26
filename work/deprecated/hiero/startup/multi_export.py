@@ -6,6 +6,7 @@ import glob
 
 from PySide.QtGui import *
 from PySide.QtCore import *
+from qshot.qsix import range2
 
 class MultiExportAction(QAction):
 
@@ -81,7 +82,7 @@ class MultiExportAction(QAction):
         
     def presets(self):
       presets = []
-      for row in range(0, self._presetListModel.rowCount()):
+      for row in range2(0, self._presetListModel.rowCount()):
         item = self._presetListModel.item(row)
         presetName = item.text()
         checked = item.checkState() == Qt.Checked

@@ -1,4 +1,6 @@
 from __future__ import print_function
+from qshot.qsix import map2
+from qshot.qsix import reload
 __all__ = ['addCustomShotAttrs', 'clearImagePlaneCache', 'connectAudio', 'connectLockedAttr',
            'hasAttr', 'setClipTransparency', 'setImagePlaneCache', 'setLockedAttr']
 
@@ -50,7 +52,7 @@ else:
 
 def addCustomShotAttrs(shotNodes=None):
 	if shotNodes:
-		shotNodes = map(p.PyNode, shotNodes)
+		shotNodes = map2(p.PyNode, shotNodes)
 	else:
 		shotNodes = p.sequenceManager(listShots=True)
 	if not shotNodes:

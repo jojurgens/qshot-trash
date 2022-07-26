@@ -1,4 +1,6 @@
 from __future__ import print_function, absolute_import
+from qshot.qsix import reload
+from qshot.qsix import range2
 
 __all__ = ['CheckBoxDelegate', 'ComboDelegate', 'CompleterDelegate',
 		   'HtmlDelegate', 'ImageDelegate', 'ProgressBarDelegate',
@@ -827,7 +829,7 @@ class __LinkDelegate(QtGui.QItemDelegate): # not in use, but we gonna
 		# documents[0] will contain the document for the last hovered item
 		# documents[1] will be used to draw ordinary (not hovered) items
 		self.documents = []
-		for i in range(2):
+		for i in range2(2):
 			self.documents.append(QtGui.QTextDocument(self))
 			self.documents[i].setDocumentMargin(0)
 		self.lastTextPos = QtCore.QPoint(0,0)

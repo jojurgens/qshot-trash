@@ -20,6 +20,7 @@ import qshot.entities.skattefunn.page.skattefunn_config as skattefunn_config
 
 import sqlalchemy as sqa
 import qshot.sql.model as m
+from qshot.qsix import range2
 
 
 def funky_sqla_select(columns, **filters):
@@ -190,7 +191,7 @@ class Box_ComboFilters(sidebar_box2.ComboFilterBox):
 		# Month combo
 		import calendar
 		months = []
-		for i in range(1, 13):
+		for i in range2(1, 13):
 			months.append({
 			    'code': i,
 			    'name': calendar.month_name[i],

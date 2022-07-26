@@ -2,6 +2,7 @@ from __future__ import print_function
 import os, sys
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
+from qshot.qsix import map2
 
 class MainWindow(QtGui.QMainWindow):
 	'''A base class for qt windows that handles a number of common issues.
@@ -304,7 +305,7 @@ class Dialog(QtGui.QMainWindow):
 			if self._app_id:
 				qsettings = QtCore.QSettings(*self._app_id)
 				qsettings.beginGroup('Dialog/'+self.title)
-				if map(str, qsettings.allKeys()):
+				if map2(str, qsettings.allKeys()):
 					geometry = qsettings.value('geometry', None).toByteArray()
 
 			if geometry:

@@ -4,6 +4,7 @@ from qshot.qt import QtGui, QtCore, Qt
 from qshot.gui.form import entity_form
 import qshot.entities.version.page.version_cell as version_cell
 from qa_hours.page.form import qa_hours_form_ui as ui
+from qshot.qsix import range2
 
 class Form(entity_form.Form):
 	entity_type = 'Computer'
@@ -15,7 +16,7 @@ class FormWidget(entity_form.FormWidget):
 	def build(self, uiClass):
 		entity_form.FormWidget.build(self, uiClass) # super
 
-		for i in range(1, 32):
+		for i in range2(1, 32):
 			w = QtGui.QWidget(self)
 			w.setMinimumHeight(35)
 			w.setContentsMargins(0,0,0,0)

@@ -8,6 +8,7 @@ import datetime as dt
 # set sys.path
 import os,sys,imp
 from qshot.qsix import basestring
+from qshot.qsix import range2
 if __name__=='__main__':
 	x = os.path.dirname(__file__)
 	while os.path.basename(x) != 'qshot':
@@ -551,7 +552,7 @@ class UnitBox(QtGui.QFrame):
 
 		self._boxes = []
 		self.html.append(HTML_UNIT)
-		for i in range(3):
+		for i in range2(3):
 			self.html.append(['x'])
 			box = ShotBox(self, self.day, self.unit, self.html[-1], self.config)
 			self.layout().addWidget(box)#

@@ -22,6 +22,7 @@ http://openalea.gforge.inria.fr
 LICENSE: CeCILL-C (compatible with LGPL)
 """
 from __future__ import print_function
+from qshot.qsix import map2
 
 STYLESHEET = '''
     QSlider::handle:horizontal {
@@ -395,7 +396,7 @@ if __name__=='__main__':
 		p = Path(p)
 		if p.exists():
 			frames = Path(p).files('*.jpg')
-			frames = map(str, frames)
+			frames = map2(str, frames)
 			print(len(frames))
 			#frames = map(lambda i: frames[i],filter(lambda i: i%2 == 0,range(len(frames))))
 			frames = frames[::2]

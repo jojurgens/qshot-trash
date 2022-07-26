@@ -17,6 +17,8 @@ import qshot.qt.qtwidgets2 as qtw
 from qshot import loggers
 from qshot.qsix import unicode
 from qshot.qsix import basestring
+from qshot.qsix import range2
+from qshot.qsix import reload
 LOG = loggers.getLogger(__name__)
 
 
@@ -121,7 +123,7 @@ def create_subshots(parent, shot):
 			                           'You can use q001.0_s001.0b, q001.0_s001.0c, etc'), self)
 			lay.addWidget(self.label)
 			self.shotLineEdits = []
-			for i in range(4):
+			for i in range2(4):
 				self.shotLineEdits.append(QtGui.QLineEdit(self))
 				lay.addWidget(self.shotLineEdits[-1])
 

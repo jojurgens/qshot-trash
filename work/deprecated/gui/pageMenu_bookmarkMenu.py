@@ -1,6 +1,7 @@
 from __future__ import print_function
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
+from qshot.qsix import range2
 QTest = qshot.qt._import_qtest()
 import qshot.config as CONFIG
 import main, main_config
@@ -192,9 +193,9 @@ def clickXlistWidgetTest(widget, visibleOnly=True, clicks=666):
 			count += 1
 	else:
 		count = 1
-		for i in range(widget.topLevelItemCount()):
+		for i in range2(widget.topLevelItemCount()):
 			item = widget.topLevelItem(i)
-			for num in range(item.childCount()):
+			for num in range2(item.childCount()):
 				if not doClick(item, num, count):
 					break
 				count += 1
@@ -258,11 +259,11 @@ def clickGridTest(windowOrGrid, clicks=100, doubleClick=False, afterClick=None):
 	rowHeight = view.gridConfig['delegates'].get('thumbnailWidth', 35)
 
 	rows_y = [0]
-	for x in range(int(h/rowHeight)):
+	for x in range2(int(h/rowHeight)):
 		rows_y.append(int(rows_y[-1]+rowHeight-5))
 
 	y = 0
-	for i in range(clicks):
+	for i in range2(clicks):
 		if not hasattr(QtGui.qApp, 'RUNNING_CLICKTEST'):
 			break
 		if doubleClick:

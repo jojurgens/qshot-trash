@@ -6,6 +6,7 @@ import datetime as dt
 # ------------------------------------------------------------------------------
 # set sys.path
 import imp
+from qshot.qsix import range2
 
 
 x = os.path.dirname(__file__)
@@ -86,7 +87,7 @@ for i, st in enumerate(TECHNIQUE):
 	TECHNIQUE2[st[0]] = {'code':st[0], 'name':st[0], 'weight':i, 'icon': st[1]}
 
 
-YEAR = [(str(y), '') for y in range(1993,dt.datetime.now().year+2)]
+YEAR = [(str(y), '') for y in range2(1993,dt.datetime.now().year+2)]
 YEAR.reverse()
 YEAR.append(('0', ''))
 

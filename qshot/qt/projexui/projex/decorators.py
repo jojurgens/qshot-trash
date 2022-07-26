@@ -14,6 +14,7 @@ import logging
 import time
 
 from qshot.qt.projexui import projex
+from qshot.qsix import range2
 logger = logging.getLogger(__name__)
 
 # 
@@ -233,7 +234,7 @@ def __retrymethod(count, sleep=0):
         @wraps(func)
         def wrapped(*args, **kwds):
             # do the retry options
-            for i in range(count - 1):
+            for i in range2(count - 1):
                 try:
                     return func(*args, **kwds)
                 except StandardError:

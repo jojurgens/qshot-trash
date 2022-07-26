@@ -2,6 +2,7 @@ EDL = r"G:\hakkebakke\editorial\publish\reel\hakkebakke v088 REEL1.edl"
 
 import qshot.apps.conform.load_edl as load_edl
 import qshot.programs.hiero.build_reel as hbuild
+from qshot.qsix import reload
 reload(load_edl)
 #cutlist = load_edl.load('hakkebakke', EDL)
 

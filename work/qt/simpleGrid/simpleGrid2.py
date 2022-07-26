@@ -2,6 +2,7 @@ from __future__ import print_function
 from simpleGrid import QtCore, QtGui, Qt
 import simpleGrid as sgr
 from qshot.qsix import long
+from qshot.qsix import range2
 
 class Model(sgr.Model):
 
@@ -63,7 +64,7 @@ class View(sgr.View):
 	def _spanAll(self):
 		'''Span all top level entries (grouping rows).'''
 		row_count = self.model().rowCount(QtCore.QModelIndex())
-		for row in range(row_count):
+		for row in range2(row_count):
 			self.setFirstColumnSpanned(row, QtCore.QModelIndex(), True)
 
 

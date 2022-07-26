@@ -12,6 +12,7 @@ import sgtk
 from sgtk.platform.qt import QtCore, QtGui
 
 from .grouped_list_view_item_delegate import GroupedListViewItemDelegate
+from qshot.qsix import range2
 
 
 class GroupedListView(QtGui.QAbstractItemView):
@@ -309,7 +310,7 @@ class GroupedListView(QtGui.QAbstractItemView):
 
         if top_left.parent() == self.rootIndex():
             # data has changed for top-level rows:
-            for row in range(top_left.row(), bottom_right.row() + 1):
+            for row in range2(top_left.row(), bottom_right.row() + 1):
                 if row < len(self._item_info):
                     self._item_info[row].dirty = True
                 self._update_some_item_info = True
@@ -341,7 +342,7 @@ class GroupedListView(QtGui.QAbstractItemView):
         if not self._update_all_item_info:
             if parent_index == self.rootIndex():
                 # inserting root level rows:
-                new_rows = [GroupedListView._ItemInfo() for x in range(end + 1 - start)]
+                new_rows = [GroupedListView._ItemInfo() for x in range2(end + 1 - start)]
                 self._item_info = (
                     self._item_info[:start] + new_rows + self._item_info[start:]
                 )
@@ -791,7 +792,7 @@ class GroupedListView(QtGui.QAbstractItemView):
 
         region = QtGui.QRegion()
         for index_range in selection:
-            for row in range(index_range.top(), index_range.bottom() + 1):
+            for row in range2(index_range.top(), index_range.bottom() + 1):
                 index = self.model().index(row, 0, index_range.parent())
                 rect = self._get_item_rect(index)
                 rect = rect.translated(viewport_offset[0], viewport_offset[1])
@@ -1106,7 +1107,7 @@ class GroupedListView(QtGui.QAbstractItemView):
 
         # iterate over root items:
         something_updated = False
-        for row in range(self.model().rowCount()):
+        for row in range2(self.model().rowCount()):
 
             # get the item info for this row - create it if needed!
             item_info = None
@@ -1139,7 +1140,7 @@ class GroupedListView(QtGui.QAbstractItemView):
             x_pos = left
             y_pos = self._item_spacing.height()
             child_info = []
-            for child_row in range(self.model().rowCount(index)):
+            for child_row in range2(self.model().rowCount(index)):
                 child_index = self.model().index(child_row, 0, index)
 
                 # do we need to modify the view options?

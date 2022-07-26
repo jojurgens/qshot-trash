@@ -14,6 +14,8 @@ __email__           = 'team@projexsoftware.com'
 LOGGING = True
 from qshot.loggers import register_logger, get_logname
 from qshot.qsix import unicode
+from qshot.qsix import range2
+from qshot.qsix import map2
 _LOGNAME = get_logname(__file__)
 
 nativestring = unicode
@@ -509,7 +511,7 @@ class XMultiTagEdit(XListWidget):
 		:return     <XMultiTagItem> || None
 		"""
 		self._log.debug('itemFromTag(%s)' % tag)
-		for row in range(self.count() - 1):
+		for row in range2(self.count() - 1):
 			item = self.item(row)
 			if ( item and item.text() == tag ):
 				return item
@@ -545,7 +547,7 @@ class XMultiTagEdit(XListWidget):
 
 		elif ( event.key() == Qt.Key_Delete ):
 			self._log.debug('keyPressEvent Qt.Key_Delete')
-			indexes = map(self.row, self.selectedItems())
+			indexes = map2(self.row, self.selectedItems())
 			for index in reversed(sorted(indexes)):
 				self.takeItem(index)
 
@@ -701,7 +703,7 @@ class XMultiTagEdit(XListWidget):
 
 		:param      options | [<str>, ..]
 		"""
-		self._options = map(str, options)
+		self._options = map2(str, options)
 
 		if ( options ):
 			completer = QCompleter(options, self)
@@ -759,7 +761,7 @@ class XMultiTagEdit(XListWidget):
 
 		:return     [<XMultiTagItem>, ..]
 		"""
-		return [self.item(row) for row in range(self.count() - 1)]
+		return [self.item(row) for row in range2(self.count() - 1)]
 
 	def tags( self ):
 		"""
@@ -772,7 +774,7 @@ class XMultiTagEdit(XListWidget):
 		if ( item is self._createItem ):
 			count -= 1
 
-		return [nativestring(self.item(row).text()) for row in range(count)]
+		return [nativestring(self.item(row).text()) for row in range2(count)]
 
 	def takeTag( self, tag ):
 		"""
@@ -782,7 +784,7 @@ class XMultiTagEdit(XListWidget):
 
 		:return     <XMultiTagItem> || None
 		"""
-		for row in range(self.count() - 1):
+		for row in range2(self.count() - 1):
 			item = self.item(row)
 			if ( item and item.text() == tag ):
 				self.takeItem(row)

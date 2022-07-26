@@ -4,6 +4,7 @@ import time
 import datetime as dt
 from qshot.qsix import basestring
 from qshot.qsix import unicode
+from qshot.qsix import map2
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
 	import imp; x = os.path.dirname(__file__)
@@ -214,7 +215,7 @@ def update_thumbdata(projectname):
 	for v in versions:
 		thumb = v.thumbnail
 		if isinstance(thumb.get('thumbnail_sizes'), list):
-			thumb['thumbnail_sizes'] = ','.join(map(str, thumb['thumbnail_sizes']))
+			thumb['thumbnail_sizes'] = ','.join(map2(str, thumb['thumbnail_sizes']))
 			v.setattr('_thumbnail', unicode(thumb))
 
 		stuff_missing = False
@@ -245,7 +246,7 @@ def update_thumbdata(projectname):
 					v.setattr('_thumbnail', None)
 				else:
 					if isinstance(thumb['thumbnail_sizes'], list):
-						thumb['thumbnail_sizes'] = ','.join(map(str, thumb['thumbnail_sizes']))
+						thumb['thumbnail_sizes'] = ','.join(map2(str, thumb['thumbnail_sizes']))
 					v.setattr('_thumbnail', unicode(thumb))
 					v._thumbnail = unicode(thumb)
 

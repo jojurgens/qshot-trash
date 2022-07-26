@@ -5,6 +5,7 @@ from qshot.qt import QtGui, Qt, QtCore
 from qshot.qgrid2.controller import Controller
 import qshot.lib.debug
 import qshot.qt.darkscheme
+from qshot.qsix import range2
 
 def _demo(standalone=False):
 	dtm = dt.datetime
@@ -34,7 +35,7 @@ def _demo(standalone=False):
 
 	DATA = []
 	y = 0
-	for i in range(100):
+	for i in range2(100):
 		for d in _data:
 			dd = d.copy()
 			dd['id'] = str(y)

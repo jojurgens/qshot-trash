@@ -1,6 +1,7 @@
 from __future__ import print_function
 from qshot.sql.helpers import execute
 from qshot.sql.model import Task, Shot
+from qshot.qsix import range2
 S = Shot
 import time
 TM = time.time()
@@ -34,7 +35,7 @@ SHOT_COLUMNS = (
 
 # fastest: 11.14%
 
-for i in range(5):
+for i in range2(5):
 	TM = time.time()
 	tats = Task.query(precommit=False).filter(Task.project_id==408).all()
 	print('query   columns   execute')

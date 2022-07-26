@@ -3,6 +3,8 @@ from __future__ import print_function
 import os, sys, imp, time
 import json
 from qshot.qsix import unicode
+from qshot.qsix import map2
+from qshot.qsix import reload
 
 if __name__=='__main__':
 	# Add this version of Qshot to top of sys.path when running this file directly
@@ -89,7 +91,7 @@ def run(project, shots, steps, render_rootdir='', render_dirs=None,
 		render_rootdir = paths.driveletter(render_rootdir)
 		LOG.debug('render_rootdir: %s' % render_rootdir)
 	if render_dirs:
-		render_dirs = map(paths.driveletter, render_dirs)
+		render_dirs = map2(paths.driveletter, render_dirs)
 		LOG.debug('render_dirs: %s' % render_dirs)
 
 	found_versions = []

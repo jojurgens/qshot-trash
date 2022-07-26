@@ -41,6 +41,7 @@ from qshot.qt.qthelpers import makeColor, makeBrush
 import qshot.icons2 as qicons
 from qshot.config._stupid_gui_config import look, layoutPrefs
 from qshot.qt.style.config.color import ColorConfig2, stylesheet, stylesheetOld
+from qshot.qsix import range2
 
 LOGALOT = False
 
@@ -587,7 +588,7 @@ class AccordionWidget( QScrollArea ):
 			\return		<int>
 		"""
 		layout = self.widget().layout()
-		for index in range(layout.count()):
+		for index in range2(layout.count()):
 			if layout.itemAt(index).widget().widget() == widget:
 				return index
 		return -1
@@ -693,7 +694,7 @@ def demo(GroupBox):
 	formLayout.setWidget(3, QFormLayout.FieldRole, happyCheckBoxCheckBox)
 	comboBox = QComboBox(GroupBox)
 
-	[comboBox.addItem(str(i)) for i in range(5)]
+	[comboBox.addItem(str(i)) for i in range2(5)]
 	formLayout.setWidget(1, QFormLayout.FieldRole, comboBox)
 	spinBox = QSpinBox(GroupBox)
 

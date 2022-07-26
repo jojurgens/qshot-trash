@@ -3,6 +3,7 @@ from __future__ import print_function
 import qshot
 from qshot import qgrid
 from qshot import loggers
+from qshot.qsix import range2
 
 
 class ColumnConfig(qgrid.columns.ColumnConfig):
@@ -97,4 +98,4 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		self._add_auditing_columns()
 
 	def _phone_dataSetter():
-		print([ phonestr[start:start+3] for start in range(0, len(phonestr), 3) ])
+		print([ phonestr[start:start+3] for start in range2(0, len(phonestr), 3) ])

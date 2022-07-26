@@ -1,4 +1,5 @@
 from __future__ import print_function
+from qshot.qsix import range2
 class TreeItem(object):
 	# 2016 - FastGrid branch has insertChildren method here
 	def insertItem(self, item, parent=None, position=None):
@@ -125,7 +126,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		#if index.data(Playlist.RoleQueryIsCurrent).toBool():
 		painter.save()
 		r = styleopt.rect
-		w = sum(self.columnWidth(x) for x in range(self.header().count()))
+		w = sum(self.columnWidth(x) for x in range2(self.header().count()))
 		painter.setPen(QtGui.QColor('green'))
 		painter.drawRect(r.x(), r.y(), w-1, r.height()-1)
 

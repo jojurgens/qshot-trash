@@ -1,6 +1,7 @@
 import math, sys
 from qshot.qt.QtCore import Qt, QTimer
 from qshot.qt.QtGui import *
+from qshot.qsix import range2
 
 class Overlay(QWidget):
 
@@ -19,7 +20,7 @@ class Overlay(QWidget):
         painter.fillRect(event.rect(), QBrush(QColor(1, 1, 1, 30)))
         painter.setPen(QPen(Qt.NoPen))
 
-        for i in range(6):
+        for i in range2(6):
             if (self.counter / 5) % 6 == i:
                 painter.setBrush(QBrush(QColor(127 + (self.counter % 5)*32, 127, 127)))
             else:

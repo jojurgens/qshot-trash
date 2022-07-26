@@ -8,6 +8,7 @@ import qshot.icons2 as qicons
 #import qshot.carlos_paint as carlos_paint
 import carlos_paint
 import time
+from qshot.qsix import range2
 
 _CACHE = Path(__file__).parent / 'shot_cache.pcl'
 _USE_CACHE = False
@@ -195,7 +196,7 @@ def _showInQshot(parent, shots):
 	shots = _extract_shotdata([s.__dict__ for s in shots])
 	widget = CarlosDialog(parent, shots, saveImages=True)
 	widget.show()
-	for i in range(widget.slider.maximum()+1):
+	for i in range2(widget.slider.maximum()+1):
 		widget.slider.setValue(i)
 		widget.pixWidget.setShot(i)
 		QtGui.QApplication.processEvents()

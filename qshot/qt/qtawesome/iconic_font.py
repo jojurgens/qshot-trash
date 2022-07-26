@@ -26,6 +26,7 @@ from qtpy.QtCore import QByteArray, QObject, QPoint, QRect, Qt
 from qtpy.QtGui import (QColor, QFont, QFontDatabase, QIcon, QIconEngine,
                         QPainter, QPixmap, QTransform)
 from qtpy.QtWidgets import QApplication
+from qshot.qsix import range2
 
 # Linux packagers, please set this to True if you want to make qtawesome
 # use system fonts
@@ -298,7 +299,7 @@ class IconicFont(QObject):
 
             if QApplication.instance() is not None:
                 parsed_options = []
-                for i in range(len(options_list)):
+                for i in range2(len(options_list)):
                     specific_options = options_list[i]
                     parsed_options.append(self._parse_options(specific_options,
                                                               general_options,

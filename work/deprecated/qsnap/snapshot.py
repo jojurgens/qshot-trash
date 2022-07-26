@@ -1,5 +1,7 @@
 from __future__ import print_function
 from qshot.qsix import unicode
+from qshot.qsix import reload
+from qshot.qsix import map2
 __all__ = ['SnapShot','main']
 
 import os, sys, time
@@ -216,7 +218,7 @@ class SnapShot(object):
 		xgens = self.sourcefile.parent.files('*.xgen')
 		if xgens:
 			self._log.debug('Add %i xgen files' % len(xgens))
-			self.extra_files['xgen'] = map(str, xgens)
+			self.extra_files['xgen'] = map2(str, xgens)
 
 	def _copy_sourcefile(self, paths):
 		# TODO: File copy should run in thread as well, so that we can hide the

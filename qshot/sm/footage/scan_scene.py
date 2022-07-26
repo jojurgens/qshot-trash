@@ -3,6 +3,8 @@ from __future__ import print_function
 import time
 from datetime import datetime
 from qshot.qsix import unicode
+from qshot.qsix import range2
+from qshot.qsix import map2
 
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
@@ -386,10 +388,10 @@ def very_cheap_exposure_hack(db_versions):
 			frame = frame.replace('%tif', 'tif')
 		frame = frame % v.source_in
 		exposures = []
-		for i in range(16):
+		for i in range2(16):
 			if Path(frame.replace('X1','X%i'%(i+1))).exists():
 				exposures.append(i+1)
-		renderpasses_string = 'X'+',X'.join(map(str, exposures))
+		renderpasses_string = 'X'+',X'.join(map2(str, exposures))
 		if v._render_passes != renderpasses_string:
 			if renderpasses_string is None:
 				# Solan2 render passes bug 38386

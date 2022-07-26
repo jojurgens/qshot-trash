@@ -1,4 +1,6 @@
 from __future__ import print_function
+from qshot.qsix import map2
+from qshot.qsix import reload
 __all__ = ['disableIsolate', 'enableIsolate', 'findShot',
            'getAllShotData', 'getClip', 'getCurrentShots', 'getHandles',
            'getNextShot', 'getPreviousShot', 'getSelectedShots', 'getShotData',
@@ -111,7 +113,7 @@ def getShotNodes():
 
 def getSelectedShots():
 	DEBUG('  getSelectedShots')
-	return map(p.PyNode, p.mel.getSelectedShots())
+	return map2(p.PyNode, p.mel.getSelectedShots())
 
 
 def getShotData(shotNode):
@@ -163,10 +165,10 @@ def getShotsAtSeqTime(startFrame=None, shots=None, track=-1): # getShotsAtSeqTim
 			shots[str(s)] = getShotData(s)
 		return shots
 
-	shots = shots or map(str, p.sequenceManager(listShots=True))
+	shots = shots or map2(str, p.sequenceManager(listShots=True))
 	startFrame = startFrame or p.sequenceManager(q=True, currentTime=True)
 	result = p.mel.getShotsAtSeqTime(shots, startFrame, track, '')
-	return NodeList(map(p.PyNode, result))
+	return NodeList(map2(p.PyNode, result))
 
 
 def getCurrentShots(sequenceTime=False, frame=None, name_range=False, shots=None,

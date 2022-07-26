@@ -1,5 +1,6 @@
 import os, sys, random
 from uuid import uuid4
+from qshot.qsix import range2
 
 
 os.environ['QSHOT_SQLITE'] = 'True'
@@ -125,7 +126,7 @@ def _mock_create_xsheet():
 
 	def mock(*args, **kwargs):
 		orig(*args, **kwargs)
-		for i in range(5):
+		for i in range2(5):
 			# Create some fake frames
 			commands.create_mock_frame(kwargs['paths'],
 									   delete_existing=i==0)

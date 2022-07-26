@@ -1,6 +1,8 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function,  division, absolute_import
 from qshot.qsix import basestring, unicode, long
+from qshot.qsix import map2
+from qshot.qsix import range2
 
 __all__ = ['FILELIST', '_FileOperations', 'Path', 'PathMissing', 'PathStr',
            '_ReadWrite', '_Stat', 'TimeFloat', '_WalkList',
@@ -27,10 +29,10 @@ if _PY3:
 	unicode = str
 	long = int
 	def map2(typ, values):
-		return list(map(typ, values))
+		return list(map2(typ, values))
 	# todo: ntpath.splitunc
 else:
-	map2 = map
+	map2 = map2
 
 if os.name=='nt':
 	from . import windows as _windows
@@ -482,7 +484,7 @@ class PathStr(_base):
 
 	def up(self, levels):
 		what = self
-		for i in range(levels):
+		for i in range2(levels):
 			what = what.parent
 		return what
 
@@ -713,7 +715,7 @@ class PathStr(_base):
 
 	def __ancestor(self, n):
 		p = self
-		for i in range(n):
+		for i in range2(n):
 			p = p.parent
 		return p
 

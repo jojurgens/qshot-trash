@@ -7,6 +7,7 @@ import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
 from qshot.qsix import long
 from qshot.qsix import basestring
+from qshot.qsix import map2
 SHOW_LINKBUTTON_1 = False
 SHOW_LINKBUTTON_2 = False # next to ProjectMenuButton
 
@@ -32,7 +33,7 @@ class Page:
 			project_id = self.project['id']
 		except:
 			project_id = 0
-		text = 'qshot://%s:%i/%s' % (self.page_type, project_id, '-'.join(map(str, ids)))
+		text = 'qshot://%s:%i/%s' % (self.page_type, project_id, '-'.join(map2(str, ids)))
 
 		clipboard = QtGui.QApplication.clipboard()
 		clipboard.setText(text)
@@ -56,7 +57,7 @@ class Page:
 		qshot.RAISE_HELL('this doesnt belong here  at all')
 		ids, codes = [],[]
 		if isinstance(entities[0], (int,long)):
-			ids = map(int, entities)
+			ids = map2(int, entities)
 		elif isinstance(entities[0], basestring):
 			codes = entities
 		else:
@@ -271,7 +272,7 @@ class __CopyPasteLink:
 		entity_type = entity_type.pop()
 
 		projectname = set([x.get('projectname') for x in entities])
-		ids = map(str, [x['id'] for x in entities])
+		ids = map2(str, [x['id'] for x in entities])
 		codes = [x['code'] for x in entities]
 		len_codes = len(','.join(codes))
 
@@ -324,5 +325,5 @@ class __CopyPasteLink:
 				url.strip().replace('qshot://','').split('/')
 		values = [x.strip() for x in values.split(',')]
 		if all([all([x.isdigit() for x in word]) for word in values]):
-			values = map(int, values)
+			values = map2(int, values)
 		return projectname, entity_type, values

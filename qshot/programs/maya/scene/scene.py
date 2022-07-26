@@ -1,6 +1,7 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function, absolute_import
 from qshot.qsix import basestring, unicode
+from qshot.qsix import map2
 
 __all__ = ['mayaFileErrors', 'MayaScene', 'sceneName', 'isEmptyScene', 'FileInfo',
            'FileInfoRead', 'savePrompt', 'openFile']
@@ -156,7 +157,7 @@ class MayaScene(Path):
 			# use currently open file if no path given
 			if 'maya' in sys.executable:
 				args = [sceneName()]
-		args = map(unicode, args)
+		args = map2(unicode, args)
 		return Path.__new__(class_, *args)
 
 	def __init__(self, *args, **kwargs):

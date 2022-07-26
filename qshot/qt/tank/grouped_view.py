@@ -3,6 +3,7 @@ from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.tank.tk_framework_qtwidgets.view import (
     GroupedListView, GroupWidgetBase, GroupedListViewItemDelegate)
 from qshot.qsix import basestring
+from qshot.qsix import range2
 
 # very simple model/view example:
 """
@@ -46,7 +47,7 @@ class TankModel(QtGui.QStandardItemModel):
         for entry in contents:
             parent = self.invisibleRootItem()
             for thing in (entry['group'], entry):
-                for i in range(parent.rowCount()):
+                for i in range2(parent.rowCount()):
                     item = parent.child(i)
                     if item.text() == thing:
                         it = item

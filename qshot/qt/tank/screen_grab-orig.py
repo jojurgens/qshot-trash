@@ -14,6 +14,7 @@ import os
 
 from sgtk.platform.qt import QtCore, QtGui
 import sgtk
+from qshot.qsix import range2
 
 
 class ScreenGrabber(QtGui.QDialog):
@@ -225,7 +226,7 @@ class ScreenGrabber(QtGui.QDialog):
         # Compute the union of all screen geometries, and resize to fit.
         desktop = QtGui.QApplication.desktop()
         workspace_rect = QtCore.QRect()
-        for i in range(desktop.screenCount()):
+        for i in range2(desktop.screenCount()):
             workspace_rect = workspace_rect.united(desktop.screenGeometry(i))
         self.setGeometry(workspace_rect)
 

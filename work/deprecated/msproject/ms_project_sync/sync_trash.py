@@ -1,6 +1,8 @@
 from __future__ import print_function
 from qshot.qsix import basestring
 from qshot.qsix import unicode
+from qshot.qsix import map2
+from qshot.qsix import range2
 
 # ------------------------------------------------------------------------------
 
@@ -706,8 +708,8 @@ def _resolve_shot_range(text, seqname=None, shotnames=None):
 		for x in chunks:
 			shotnames = _resolve_shot_range(x, seqname, shotnames)
 	elif '-' in shotstring:
-		first, last = map(int, shotstring.split('-'))
-		names = ['%s_s%03d.0' % (seqname, i) for i in range(first, last+1)]
+		first, last = map2(int, shotstring.split('-'))
+		names = ['%s_s%03d.0' % (seqname, i) for i in range2(first, last+1)]
 		shotnames.extend(names)
 	else:
 		try:

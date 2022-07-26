@@ -15,6 +15,8 @@ import ui.project_details_ui
 
 from qshot import loggers
 from qshot.qsix import unicode
+from qshot.qsix import range2
+from qshot.qsix import reload
 
 RELOAD = CONFIG.debug['reload_details_scratch']
 
@@ -173,7 +175,7 @@ class ProjectDetails(QtGui.QWidget):
 			#gui.ScrollArea = ScrollArea
 		dateCombo = gui.f_year
 		dateCombo.clear()
-		years = [str(y) for y in range(1993, dt.datetime.now().year+2)]
+		years = [str(y) for y in range2(1993, dt.datetime.now().year+2)]
 		years.reverse()
 		dateCombo.addItem('')
 		for y in years:
@@ -484,7 +486,7 @@ def _QLineEdit_focusOutEvent(self, event):
 
 
 def _QCombo_setMultiValue(self, onOff):
-	items = [self.itemText(i) for i in range(self.count())]
+	items = [self.itemText(i) for i in range2(self.count())]
 	if onOff:
 		if 'multiple values' not in items:
 			self.addItem('multiple values')

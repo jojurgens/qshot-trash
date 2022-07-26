@@ -8,6 +8,8 @@ from pprint import pformat
 import datetime as dt
 import decimal
 import subprocess
+from qshot.qsix import map2
+from qshot.qsix import range2
 
 if __name__ == '__main__':
 	_here = os.path.dirname(__file__)
@@ -341,7 +343,7 @@ class SyncRow(object):
 	def update_qshot(self, status):
 		taskwork_ids = [x['id'] for x in self.taskworks]
 		if len(taskwork_ids) > 1:
-			tw_id = 'id IN (%s)' % ', '.join(map(str, taskwork_ids))
+			tw_id = 'id IN (%s)' % ', '.join(map2(str, taskwork_ids))
 		else:
 			tw_id = 'id=%i' % taskwork_ids[0]
 		if self.fm.hours_row:
@@ -683,7 +685,7 @@ def save_activity(syncrow, report_text):
 		'fm_hours_row': {
 			'id': hr['id'],
 			'hours': dict((d, float(hr['sheet_day_%i' % d]))
-						   for d in range(1, 32)
+						   for d in range2(1, 32)
 						   if hr['sheet_day_%i' % d])
 			},
 		'diff': diff

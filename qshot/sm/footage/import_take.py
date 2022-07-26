@@ -10,6 +10,7 @@ their naming conventions on everyone in the first place!
 from __future__ import print_function
 import time
 from datetime import date, datetime
+from qshot.qsix import range2
 # -----------------------------------------------------------------------------
 if __name__=='__main__':
 	# set sys.path
@@ -162,7 +163,7 @@ def _copy_stuff(targetpaths, sourcedir, dry_run):
 		if targetfile.exists():
 			backup = Path(targetfile + '.backup%i' % 1)
 			i = 1
-			for i in range(2,100):
+			for i in range2(2,100):
 				if not backup.exists():
 					break
 				backup = Path(targetfile + '.backup%i' % i)

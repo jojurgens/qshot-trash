@@ -13,6 +13,7 @@ This will be changed in Qshot 3.0.
 from __future__ import print_function
 from qshot.qsix import basestring
 from qshot.qsix import unicode
+from qshot.qsix import map2
 __all__  = ['CachedShots', 'Cutlist_to_Qshot', 'MayaPublish', 'get_db_project',
             'get_logname', 'mayaPublish', 'seq_from_path',
             'validateShotNames', 'validateUniqueNames', 'publishCommand']
@@ -305,7 +306,7 @@ class MayaPublish(object):
 				for attr, attrPretty in attrs:
 					if c[attr]!=s[attr]:
 						s['_changed'] = True
-						oldValue, newValue = map(int, (c[attr], s[attr]))
+						oldValue, newValue = map2(int, (c[attr], s[attr]))
 						cutChanges.append(
 						    '{name} - {attrPretty:<15} changed from {oldValue} to {newValue}'.format(**locals()))
 						self._log.nag(cutChanges[-1])

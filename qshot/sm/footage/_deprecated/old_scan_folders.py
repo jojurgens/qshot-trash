@@ -7,6 +7,7 @@ This is fairly tied up to the Qvisten pipeline."""
 from __future__ import print_function
 from qshot.qsix import unicode
 from qshot.qsix import basestring
+from qshot.qsix import map2
 
 SAVED_NEW = []
 import os, sys, time
@@ -288,7 +289,7 @@ def	find_versions_on_disk(step,
 		return [], []
 	if isinstance(render_subdirs, basestring):
 		render_subdirs = [render_subdirs]
-	render_subdirs = map(Path, render_subdirs)
+	render_subdirs = map2(Path, render_subdirs)
 
 	fileversions, files = [], []
 	for i, subdir in enumerate(render_subdirs):

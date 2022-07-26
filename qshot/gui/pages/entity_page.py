@@ -1,4 +1,5 @@
 from __future__ import print_function
+from qshot.qsix import map2
 
 __all__ = ['EntityPage', 'EntityPage', 'LoadManager', 'EntityPage_mainWidget']
 
@@ -533,10 +534,10 @@ class EntityPage(object):
 		                  if x['id'] not in selected_ids]
 
 		if selected:
-			self.setCustomSearch('id:%s' % ','.join(map(str, unselected_ids)),
+			self.setCustomSearch('id:%s' % ','.join(map2(str, unselected_ids)),
 			                     'Selected Hidden')
 		else:
-			self.setCustomSearch('id:%s' % ','.join(map(str,selected_ids)),
+			self.setCustomSearch('id:%s' % ','.join(map2(str,selected_ids)),
 			                     'Show Selected Only')
 
 	def setCustomSearch(self, text, label='Custom Search'):

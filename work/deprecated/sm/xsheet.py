@@ -1,4 +1,5 @@
 from __future__ import print_function
+from qshot.qsix import map2
 
 def create_xsheets(projectname, seqname, callback=None,
                    overwrite=False, _swallow=False,
@@ -96,7 +97,7 @@ def _create_xsheet_activity(created, seq, dry_run=False):
 	                     sequence_code = seq.code,
 	                     sequence_id = seq.id,
 	                     text = (('Exported %i xsheets.') % (len(created))),
-	                     data = map(str, created))
+	                     data = map2(str, created))
 
 	activity = 	Activity(**activity_data)
 	if not dry_run:

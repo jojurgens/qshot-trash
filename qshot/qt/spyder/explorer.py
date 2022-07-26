@@ -16,6 +16,7 @@
 from __future__ import with_statement
 from __future__ import print_function
 from qshot.qsix import unicode
+from qshot.qsix import map2
 FONTAWESOME = 1
 import time
 _tm = time.time()
@@ -224,7 +225,7 @@ class DirView(QTreeView):
 			pathstr = 'qshot_drag|%s|%s||%s' % (entity_type, operation, str(path_data))
 			urls = [QtCore.QUrl.fromLocalFile(pathstr)]
 		else:
-			urls = map(QtCore.QUrl.fromLocalFile, paths)
+			urls = map2(QtCore.QUrl.fromLocalFile, paths)
 
 
 		if LOG_DRAG_DROP:
@@ -1176,7 +1177,7 @@ class ExplorerTreeWidget(DirView):
 
 	def selectionChanged(self, selection_old, selection_new):
 		rows = self.selectionModel().selectedRows()
-		paths = map(self.model().filePath, rows)
+		paths = map2(self.model().filePath, rows)
 		self.on_selection_changed.emit(paths)
 		super(ExplorerTreeWidget, self).selectionChanged(selection_old, selection_new)
 

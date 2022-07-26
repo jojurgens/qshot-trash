@@ -8,6 +8,7 @@ import qshot.config as CONFIG
 import moviedrop2.rvio_qthread as rvio_qthread
 import moviedrop2.outputlog_window as outputlog_window
 from qshot.qsix import unicode
+from qshot.qsix import map2
 
 # blahrggh - move to global
 RV_DEFAULTS = {
@@ -212,7 +213,7 @@ class ExportMovies(object):
 		for cmd in commands:
 			if self.KILL:
 				message = 'Submitted %s of %s jobs: %s' \
-				    % (len(jobs), len(commands), ', '.join(map(str, [j['id'] for j in jobs])))
+				    % (len(jobs), len(commands), ', '.join(map2(str, [j['id'] for j in jobs])))
 				self.emit_callback('batch_done_callback', message)
 				return
 
@@ -268,7 +269,7 @@ class ExportMovies(object):
 			message = 'Submitted 1 job: %i' % jobs[0]['id']
 		else:
 			message = 'Submitted %s jobs: %s' \
-				% (len(jobs), ', '.join(map(str, [j['id'] for j in jobs])))
+				% (len(jobs), ', '.join(map2(str, [j['id'] for j in jobs])))
 
 		self.emit_callback('batch_done_callback', message)
 

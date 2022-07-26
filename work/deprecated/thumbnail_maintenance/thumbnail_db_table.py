@@ -5,6 +5,7 @@ from qshot.sql.helpers import execute
 import ujson
 from qshot.qsix import basestring
 from qshot.qsix import long
+from qshot.qsix import map2
 
 keys = [
     'MISSING',
@@ -97,7 +98,7 @@ def sync_versions():
 			if hasattr(thumb, k) \
 			   and not k.endswith('_id'):
 				if isinstanc2e(v, (list,tuple,dict)):
-					v = ','.join(map(str, v))
+					v = ','.join(map2(str, v))
 				elif isinstance(v, dict):
 					v = str(v)
 				elif v and not isinstance(v, (basestring, datetime.date, datetime.date, int, long, float)):

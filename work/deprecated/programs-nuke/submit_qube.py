@@ -112,6 +112,9 @@ from __future__ import print_function
 # sub.submit_from_nuke(gui=True, submitted_from='nuke_gui')
 import qshot
 from qshot.qsix import unicode
+from qshot.qsix import reload
+from qshot.qsix import range2
+from qshot.qsix import map2
 qshot.RAISE_HELL('qshot.puke deprecated!')
 
 import os, sys
@@ -376,7 +379,7 @@ def get_nuke_version(vray=False):
 		return r"S:\pipeline\programfiles\applications\Nuke11Current\Nuke11.1.exe"
 
 	nuke_exe = ''
-	for i in range(7,20):
+	for i in range2(7,20):
 		name = 'nuke%i' % i
 		if name in sys.executable.lower():
 			nuke_exe = 'S:/pipeline/programfiles/applications/Nuke%iCurrent/Nuke%i.0.exe' % (i,i)
@@ -530,10 +533,10 @@ def get_jobname(name, nukefile, projectname='', heavy=False, vray=False):
 
 def get_framerange(start=None, end=None, UNITTEST=False):
 	if (start, end) != (None, None):
-		return map(int, (start, end))
+		return map2(int, (start, end))
 
 	if IS_NUKE or UNITTEST:
-		return map(int, [nuke.animationStart(), nuke.animationEnd()])
+		return map2(int, [nuke.animationStart(), nuke.animationEnd()])
 		#range = '%s-%s' % map(int(nuke.animationStart()), int(nuke.animationEnd()))
 		#rangeInc = int(nuke.animationIncrement())
 		#if rangeInc > 1:

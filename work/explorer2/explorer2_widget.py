@@ -2,6 +2,7 @@ from __future__ import print_function
 import os, time, sys
 from functools import partial
 from qshot.qsix import unicode
+from qshot.qsix import range2
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
 	import imp
@@ -467,7 +468,7 @@ class ToolBar(QtGui.QToolBar):
 			def open_dir(*x):
 				path = Path(self.adress_field.text())
 				if not path.exists():
-					for i in range(20):
+					for i in range2(20):
 						path = path.parent
 						if path.exists():
 							path.startfile()

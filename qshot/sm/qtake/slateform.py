@@ -9,6 +9,8 @@ import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.programs.dragon.config as dragon_config
 from qshot.qsix import long
+from qshot.qsix import reload
+from qshot.qsix import range2
 
 
 class SlateForm(QtGui.QWidget):#, shotform._FormBase):
@@ -346,7 +348,7 @@ class SetupCombo(QtGui.QComboBox):
 
 	def setValue(self, value):
 		self.setCurrentIndex(0)
-		comboItems = [self.itemText(i) for i in range(self.count())]
+		comboItems = [self.itemText(i) for i in range2(self.count())]
 		for i, it in enumerate(comboItems):
 			if it.startswith(value+' (Unit'):
 				self.setCurrentIndex(i)

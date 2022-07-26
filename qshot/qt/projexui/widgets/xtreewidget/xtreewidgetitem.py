@@ -19,6 +19,7 @@ from qshot.qt.projexui.projex import sorting
 from qshot.qt.projexui.projex.text import nativestring
 from qshot.qt.projexui import resources
 from qshot.qsix import unicode
+from qshot.qsix import range2
 
 class XTreeWidgetItem(QtGui.QTreeWidgetItem):
     SortRole        = QtCore.Qt.ItemDataRole(128)
@@ -284,7 +285,7 @@ class XTreeWidgetItem(QtGui.QTreeWidgetItem):
         tree = self.treeWidget()
         columnCount = columnCount or (tree.columnCount() if tree else self.columnCount())
 
-        for i in range(columnCount):
+        for i in range2(columnCount):
             self.setForeground(i, text_clr)
             self.setBackground(i, brush)
 

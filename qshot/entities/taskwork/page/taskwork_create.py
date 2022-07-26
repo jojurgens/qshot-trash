@@ -14,6 +14,7 @@ from qshot.gui.widgets.projectmenu import ProjectMenuButton2
 from qshot.apps.qclock_old.sync_hours_helpers import _log1, _log2, _log3
 from qshot.apps.qclock_old import qshot_readers as clockread
 from qshot.qsix import unicode
+from qshot.qsix import reload
 if qshot._RUNNING_QCLOCK2:
 	from  qshot.apps.qclock import app
 

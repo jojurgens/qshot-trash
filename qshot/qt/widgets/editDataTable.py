@@ -11,6 +11,7 @@ from __future__ import print_function, absolute_import, division
 from qshot.qt import QtCore, QtGui
 from qshot import loggers
 from qshot.qsix import unicode
+from qshot.qsix import range2
 __version__ = '0.0.2'
 #*******************************************************************
 #
@@ -95,7 +96,7 @@ class _RowDragTable(QtGui.QTableWidget):
 				indexTo = item.row()
 			if indexFrom != indexTo:
 				self.blockSignals(True)
-				itemsFrom = [self.takeItem(indexFrom, i) for i in range(self.columnCount())]
+				itemsFrom = [self.takeItem(indexFrom, i) for i in range2(self.columnCount())]
 				self.removeRow(indexFrom)
 				self.insertRow(indexTo)
 				for i, item in enumerate(itemsFrom):
@@ -105,7 +106,7 @@ class _RowDragTable(QtGui.QTableWidget):
 				self.blockSignals(False)
 				self.rowMoved.emit(indexFrom, indexTo)
 
-				for i in range(self.rowCount()):
+				for i in range2(self.rowCount()):
 					self.setRowHeight(i, 20)
 
 	def keyPressEvent(self, event):
@@ -181,7 +182,7 @@ class _RowDragTable(QtGui.QTableWidget):
 
 	def swapRow(self, rowFrom, rowTo):
 		self._log.debug('')
-		for i in range(self.columnCount() ):
+		for i in range2(self.columnCount() ):
 			self.swapItem(rowFrom, i, rowTo, i)
 		self.rowMoved.emit(rowFrom, rowTo)
 
@@ -300,7 +301,7 @@ class DataTableWidget(QtGui.QWidget):
 		rowCount = len(data)
 		if rowCount:
 			t.setRowCount(rowCount+1)
-			for i in range(rowCount):
+			for i in range2(rowCount):
 				item = QtGui.QTableWidgetItem(data[i])
 				t.setItem(i, 0, item)
 				t.setRowHeight(i, 20)
@@ -330,7 +331,7 @@ class DataTableWidget(QtGui.QWidget):
 	def getData(self, *x):
 		self._log.debug('')
 		data = []
-		for i in range(self.table.rowCount()-1):
+		for i in range2(self.table.rowCount()-1):
 			item = self.table.item(i, 0)
 			if item:
 				data.append(item.text())
@@ -351,7 +352,7 @@ class DataTableWidget(QtGui.QWidget):
 	def encodeText(self):
 		self._log.debug('')
 		data = []
-		for i in range(self.table.rowCount()-1):
+		for i in range2(self.table.rowCount()-1):
 			item = self.table.item(i, 0)
 			if item:
 				data.append(self.table.item(i, 0).text())

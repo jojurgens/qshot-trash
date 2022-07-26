@@ -1,6 +1,7 @@
 from __future__ import print_function, absolute_import
 from qshot.qsix import long
 from qshot.qsix import unicode
+from qshot.qsix import range2
 
 __all__ = ['ViewManager']
 
@@ -252,7 +253,7 @@ class ViewManager(object):
 			for index in allIndexes:
 				item = index.internalPointer()
 				if item.isGroupingRow:
-					for i in range(model.rowCount(index)):
+					for i in range2(model.rowCount(index)):
 						childIndex = index.child(i, 0)
 						childItem = childIndex.internalPointer()
 						if childItem.isGroupingRow:

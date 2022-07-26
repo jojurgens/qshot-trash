@@ -15,6 +15,7 @@ import sys
 
 from .text import nativestring as nstr
 from qshot.qsix import unicode
+from qshot.qsix import range2
 
 # initialize the main projex logger class
 logger = logging.getLogger(__name__)
@@ -305,7 +306,7 @@ def __packageRootPath(path):
     parts = os.path.normpath(path).split(os.path.sep)
     package_parts = []
 
-    for i in range(len(parts), 0, -1):
+    for i in range2(len(parts), 0, -1):
         filename = os.path.sep.join(parts[:i] + ['__init__.py'])
 
         if not os.path.isfile(filename):
@@ -336,7 +337,7 @@ def packageFromPath(path, includeModule=False):
     parts = os.path.normpath(path).split(os.path.sep)
     package_parts = []
 
-    for i in range(len(parts), 0, -1):
+    for i in range2(len(parts), 0, -1):
         filename = os.path.sep.join(parts[:i] + ['__init__.py'])
 
         if not os.path.isfile(filename):

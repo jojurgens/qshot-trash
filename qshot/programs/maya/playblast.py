@@ -5,6 +5,7 @@ Warn if shot doesnt exist in Qshot
 
 """
 from __future__ import print_function
+from qshot.qsix import reload
 __all__ = ['PlayBlast', 'blastRestore', 'blastSetup', 'getBlastPanel',
            'remove_redundant_frames', 'rvpush']
 

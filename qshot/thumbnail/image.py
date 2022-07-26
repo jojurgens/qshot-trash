@@ -7,6 +7,7 @@ import qshot.config.environment as env
 from qshot import Path
 import qshot.thumbnail.config_thumbnail as thumb_config
 from qshot import loggers
+from qshot.qsix import map2
 LOG = loggers.getLogger(__name__)
 
 
@@ -135,7 +136,7 @@ def identify(img, errors='strict'):
 		return {}
 
 	result = result[0].replace(img+' ', '').split(' ')
-	width, height = map(int, result[1].split('x'))
+	width, height = map2(int, result[1].split('x'))
 	aspect = float(width) / float(height)
 	aspect_str = '%s.%s' % (str(aspect).split('.')[0],
 	                          str(aspect).split('.')[1][:3])
