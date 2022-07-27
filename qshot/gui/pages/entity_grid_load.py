@@ -1,4 +1,5 @@
 from __future__ import print_function
+from __future__ import absolute_import
 from qshot.qsix import basestring, unicode, long
 
 import time
@@ -41,7 +42,7 @@ class GridLoader(object):
 
 	def __init__(self, grid, APPX, project, parent, pageType, DADDY):
 		self.daddyGrid = grid
-		import entity_grid
+		from . import entity_grid
 		isinstance(grid, entity_grid.PageGrid)
 
 		self.app18 = qshot.core.connect_app2018(self, APPX, 'GridLoader', False) # make restartable?

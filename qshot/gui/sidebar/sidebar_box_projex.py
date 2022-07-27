@@ -1,4 +1,5 @@
 from __future__ import print_function
+from __future__ import absolute_import
 import pprint
 
 from qshot.qt import QtGui, Qt, QtCore
@@ -12,10 +13,10 @@ import qshot.icons2 as qicons
 from qshot import loggers
 import qshot.config as CONFIG
 import qshot.qt.projexui.xtreewidget as xtree
-
 import qshot.qgrid.methods as qgrid_methods
-import qshot.gui.sidebar.sidebar_filters as sbf
-import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
+
+from . import sidebar_filters as sbf
+from . import sidebar_box2
 
 MAIN_COLUMN = 1
 _PREFSLOG = loggers.getLogger('qshot.PREFS.sidebar_box')

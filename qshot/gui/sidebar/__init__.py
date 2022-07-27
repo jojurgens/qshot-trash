@@ -1,6 +1,7 @@
+from __future__ import absolute_import
+from qshot.qsix import basestring
 import qshot as _qshot
 import qshot.qt.widgets.stateful as _stateful
-from qshot.qsix import basestring
 
 class _SideBarGui_base(_stateful.StatefulScrollArea):
 	"""Put the init for this Qt class in another file, to make code refresh work"""
@@ -8,7 +9,7 @@ class _SideBarGui_base(_stateful.StatefulScrollArea):
 
 	def __init__(self, parent, daddy=None, settings=_qshot.NULL,
 	             boxConfig=None, objectName2018='', config_page=None, app=None):
-		from sidebar import SideBar
+		from .sidebar import SideBar
 		assert isinstance(daddy, SideBar)
 		assert isinstance(boxConfig, (_qshot.odict, dict))
 		assert isinstance(objectName2018, basestring)

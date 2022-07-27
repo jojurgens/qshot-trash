@@ -1,3 +1,4 @@
+from __future__ import absolute_import
 import os, sys
 import qshot
 from qshot.qt import QtGui, Qt, QtCore
@@ -128,7 +129,7 @@ def launch(thing, parent=None, qapp=None, plastique=False, dark=False, show=True
 			widget = class_(parent, *args, **kwargs)
 
 		if not qshot._GUI_STYLE=='light':
-			from darkscheme import applyScheme
+			from qshot.qt.darkscheme import applyScheme
 			widget.colorScheme = applyScheme(widget, dark)
 
 		if show:

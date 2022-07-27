@@ -1,7 +1,8 @@
-from qshot.qt import QtGui,Qt,QtCore
+from __future__ import absolute_import
+from qshot.qsix import basestring, unicode, map2
+
+from qshot.qt import QtGui, Qt, QtCore
 from qshot.qt.QtGui import QColor, QBrush
-from qshot.qsix import basestring
-from qshot.qsix import map2
 
 
 ##QtGui.QColor, QtGui.QBrush = QColor, QBrush

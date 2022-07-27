@@ -1,5 +1,5 @@
 from qshot.gui.form import entity_form
-import user_form_ui
+from . import user_form_ui
 
 
 class Form(entity_form.Form):

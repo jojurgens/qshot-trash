@@ -1,3 +1,4 @@
+from __future__ import absolute_import
 import os, time
 import qshot
 from qshot import constants as c
@@ -93,7 +94,7 @@ class ToolBar(QtGui.QToolBar):
 			self._addTaskStatusButton()
 
 		if qshot.DEBUGMODE and not qshot._RUNNING_QCLOCK2:
-			from pages.entity_page_gui import PageDebugMenu
+			from qshot.gui.pages.entity_page_gui import PageDebugMenu
 			self._debugButton = qtw.FlatHoverButt2(self, icon=qicons.icons.firebug_16.QIcon,
 				                                   fixedSize=(20,20))
 			self._debugButton._PageDebugMenu = PageDebugMenu(self, self.window())

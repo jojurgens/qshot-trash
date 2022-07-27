@@ -1,1 +1,1 @@
-from custom_pages_setup import *
+from .custom_pages_setup import *

@@ -1,3 +1,4 @@
+from __future__ import absolute_import
 from qshot import constants as c
 import qshot.icons2 as qicons
 import qshot.config as CONFIG
@@ -14,7 +15,7 @@ from qshot import loggers
 class TabConfig(splitTabManager.SplitTabManager):
 	def __init__(self, daddy):
 		self.daddy = daddy
-		from tabwidget import EntityTabWidget
+		from .tabwidget import EntityTabWidget
 		isinstance(daddy, EntityTabWidget)
 
 		self._pageConfig = self.daddy.config_page
@@ -298,7 +299,7 @@ class TabConfig(splitTabManager.SplitTabManager):
 
 	def _addInfoTab(self):
 		def lazyLoadMoviePanel(parent, app, config_page, **kwargs):
-			from infopanel import InfoPanel
+			from .infopanel import InfoPanel
 			return InfoPanel(parent, app,
 			                 objectname = 'lskdlskdlksldkslkdlskd',
 			                 parentPageType=config_page.page_type, **kwargs)

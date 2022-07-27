@@ -8,7 +8,7 @@ To save the form, call Form.get_values(), which collects all input data in any
 """
 
 from qshot.gui.form import entity_form
-import computer_form_ui
+from . import computer_form_ui
 
 class Form(entity_form.Form):
 	entity_type = 'Computer'

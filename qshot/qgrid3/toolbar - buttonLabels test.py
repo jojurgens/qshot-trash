@@ -4,6 +4,7 @@ from __future__ import print_function
 # various signals are emitted by the buttons menus.
 # Will clean this up in 2023 (maybe)
 
+from __future__ import absolute_import
 __all__ = ['ViewButtonsController']
 
 import qshot
@@ -12,7 +13,7 @@ import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.config as QCONFIG
 import qshot.qt.style.config.color as colorconf
-import menus as qgrid_menus
+from . import menus as qgrid_menus
 
 _WIDTH = 193
 _INDIVIDUAL_BUTTONS = True

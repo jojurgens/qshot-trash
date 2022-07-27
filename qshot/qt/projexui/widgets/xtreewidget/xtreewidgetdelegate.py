@@ -3,6 +3,7 @@
 """ [desc] """
 
 # define authorship information
+from __future__ import absolute_import
 __authors__         = ['Eric Hulser']
 __author__          = ','.join(__authors__)
 __credits__         = []
@@ -21,7 +22,7 @@ from qshot.qt.projexui.projex.lazymodule import LazyModule
 from qshot.qt.projexui.projex.text import nativestring
 from qshot.qt.projexui import resources
 
-from xtreewidgetitem import XTreeWidgetItem
+from .xtreewidgetitem import XTreeWidgetItem
 from qshot.qsix import unicode
 xtreewidget = LazyModule('qshot.qt.projexui.widgets.xtreewidget')
 

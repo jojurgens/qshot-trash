@@ -1,14 +1,12 @@
 from __future__ import print_function
 from __future__ import division
+from qshot.qsix import basestring, long, range2, map2, reduce
+
 import time
 import os
 #from datetime import *
 import datetime as dt
 from datetime import date, timedelta, datetime
-from qshot.qsix import basestring
-from qshot.qsix import long
-from qshot.qsix import range2
-from qshot.qsix import map2
 
 PRINT = False
 

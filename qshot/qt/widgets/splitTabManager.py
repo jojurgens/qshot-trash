@@ -1,6 +1,7 @@
 from __future__ import print_function
-from splitTabWidget import SplitTabWidget, _TabWidget, QtGui, QtCore
+from __future__ import absolute_import
 from qshot.qt.qtwidgets2 import PushButton
+from qshot.qt.widgets.splitTabWidget import SplitTabWidget, _TabWidget, QtGui, QtCore
 
 class SplitTabManager(object):
 	def __init__(self, parent):

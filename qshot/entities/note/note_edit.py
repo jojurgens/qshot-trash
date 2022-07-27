@@ -164,10 +164,10 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self.popups = {'step': None,
 				       'subject_length_warning': None}
 
-		import note_application
+		import qshot.entities.note.note_application as note_application
+		import qshot.entities.note.note_sidepanel as note_sidepanel
 		isinstance(self.NoteApp, note_application.NoteGuiApp)
 
-		import qshot.entities.note.note_sidepanel as note_sidepanel
 		self.is_note_page = not isinstance(self.DADDY, note_sidepanel.NoteWidget)
 
 		self.editing_something = None

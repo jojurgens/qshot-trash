@@ -1,5 +1,6 @@
+from __future__ import absolute_import
 import os
-import qtawesome as qta
+from . import qtawesome as qta
 ##from baseconfig import get_image_path
 #from spyderlib.config import CONF
 import qshot

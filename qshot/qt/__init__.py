@@ -47,6 +47,7 @@ The same goes for finding the main Maya window: ::
 When importing PyQt4, Qshot automatically sets ``sip.api`` to version 2.
 
 """
+from __future__ import absolute_import
 __all__ = ['BlockAppSignals', 'NoCrashThread',
            'PainterSaveRestore', 'Qt', 'QtCore', 'QtGui', 'QtWidgets',
            'getWindowParent', 'isValid', 'isdeleted', 'loadUi', 'mayaWindow',
@@ -104,13 +105,13 @@ def __do_some_import_stuff():
 	return __versiondata__, __version__
 __versiondata__, __version__ = __do_some_import_stuff()
 
-import QtGui
-import QtCore
+from . import QtGui
+from . import QtCore
 QtWidgets = QtGui
 Qt = QtCore.Qt
 
 def _patch_qsettings():
-	import qsettingshack
+	from . import qsettingshack
 	if qsettingshack.ENABLED:
 		QtCore._QSettings_original = QtCore.QSettings
 		QtCore.QSettings = qsettingshack.QSettingsHack

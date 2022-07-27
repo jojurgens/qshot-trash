@@ -1,4 +1,6 @@
+from __future__ import absolute_import
 from qshot.qsix import basestring, unicode, long
+from qshot.qsix import map2
 
 import warnings
 import qshot
@@ -14,10 +16,22 @@ from qshot import loggers
 import qshot.config.tasks as config_tasks
 import qshot.reader2 as qr
 import qshot.gui.widgets as widgets
-import sidebar
-import sidebar_box2
-from qshot.qsix import map2
 
+
+if __name__ == '__main__':
+	import qshot.entities.shot.page.shot_sidebar as shot_sidebar
+	import qshot.gui.sidebar.sidebar as sidebar
+	from qshot import sdict
+	conf = sdict(**{'projectname': 'kardemommeby',
+	                'project': {'code':'kardemommeby',
+	                            'id':1008,
+	                            'technique':'Stop Motion'},
+	                'name':'kardemommeby',
+	                'page_type':'Shot'})
+	sidebar._demo(shot_sidebar.SideBar, conf)
+
+
+from . import sidebar_box2
 
 if __name__ == '__main__':
 	qapp = QtGui.QApplication([])
@@ -645,17 +659,3 @@ class SeqListWidget(QtGui.QListWidget):
 		import os
 		os.system(command)
 		self.reload()
-
-
-
-if __name__ == '__main__':
-	import qshot.entities.shot.page.shot_sidebar as shot_sidebar
-	import qshot.gui.sidebar.sidebar as sidebar
-	from qshot import sdict
-	conf = sdict(**{'projectname': 'kardemommeby',
-	                'project': {'code':'kardemommeby',
-	                            'id':1008,
-	                            'technique':'Stop Motion'},
-	                'name':'kardemommeby',
-	                'page_type':'Shot'})
-	sidebar._demo(shot_sidebar.SideBar, conf)

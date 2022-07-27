@@ -1,4 +1,5 @@
 from __future__ import print_function
+from __future__ import absolute_import
 __all__ = ['applyQshotStyle', 'applyQDarkStyleSheet', 'applyStyle']
 import os, sys, time
 
@@ -51,8 +52,8 @@ def applyQshotStyle(widget = None,
 			qapp.setStyle('Plastique')
 			return
 
-	import stylesheet.helpers
-	css = stylesheet.helpers.get_stylesheet(scheme, plastique=plastique)
+	from .stylesheet import helpers
+	css = helpers.get_stylesheet(scheme, plastique=plastique)
 
 	if scheme=='light':
 		_LOG.info('Apply light scheme')

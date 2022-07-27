@@ -1,4 +1,5 @@
 from __future__ import print_function
+from __future__ import absolute_import
 import time
 from datetime import timedelta
 import pprint
@@ -9,8 +10,8 @@ import qshot.config as CONFIG
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 from qshot.qt.widgets.separator import Separator
-from qshot.gui.sidebar import sidebar_box2 as sidebar_box2
 from qshot import loggers
+from . import sidebar_box2
 PRINT_CONDITIONS = False
 
 # todo: Kind of a mess what methods are on DateBox and which are on VersionBox

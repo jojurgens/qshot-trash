@@ -1,3 +1,4 @@
+from __future__ import absolute_import
 import os, sys, datetime, time
 from fnmatch import fnmatch
 import qshot
@@ -9,9 +10,9 @@ from qshot import loggers
 from qshot import api
 import qshot.api.shot as api_shot
 
-import constants
-import omnibar
-import loader
+from . import constants
+from . import omnibar
+from . import loader
 from qshot.qsix import basestring
 from qshot.qsix import long
 

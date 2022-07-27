@@ -13,7 +13,7 @@ import qshot.reader2 as read
 import qshot.gui.readers.task as reader_tasks
 import qshot.config.tasks as config_tasks
 import qshot.lib.timedate as timedate
-from task_summary_delegate import TaskSummaryDelegate
+from qshot.entities.task.page.task_summary_delegate import TaskSummaryDelegate
 
 from qshot import loggers
 
@@ -74,7 +74,7 @@ if 1:
 
 class TaskSummaryColumn(qgrid.columns.Column):
 	def __init__(self, step, **kwargs):
-		import task_menu
+		import qshot.entities.task.page.task_menu as task_menu
 		self._defaults = {
 			'datatype': 'task',
 			'editable': False,

@@ -10,8 +10,8 @@ import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 from qshot.qt.delayedSignalProxy import SignalProxy
 import qshot.thumbnail
-import project_details_scratch as scratch
-import ui.project_details_ui
+from . import project_details_scratch as scratch
+from .ui import project_details_ui
 
 from qshot import loggers
 from qshot.qsix import unicode
@@ -166,11 +166,11 @@ class ProjectDetails(QtGui.QWidget):
 	def setupGui(self):
 		self._log.debug('ProjectDetails.setupGui')
 		try:
-			gui = ui.project_details_ui.Ui_Form()
+			gui = project_details_ui.Ui_Form()
 			gui.setupUi(self)
 		except:
 			widget = QtGui.QWidget(self)
-			gui = ui.project_details_ui.Ui_Form()
+			gui = project_details_ui.Ui_Form()
 			gui.setupUi(widget)
 			#gui.ScrollArea = ScrollArea
 		dateCombo = gui.f_year
@@ -519,7 +519,7 @@ class Demo(QtGui.QDialog):
 		widget = QtGui.QWidget()
 		lay.addWidget(widget)
 
-		import qshot.entities.project.page.ui.project_details_ui as ui
+		import qshot.entities.project.page.project_details_ui as ui
 		gui = ui.Ui_Form()
 		gui.setupUi(widget)
 

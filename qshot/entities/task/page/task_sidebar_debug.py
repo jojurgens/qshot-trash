@@ -44,7 +44,7 @@ def boxDebugWidget(self):
 
 
 def _debug_saveRestoreWidget(self):
-	import task_sidebar
+	from . import task_sidebar
 	DADDY = self.DADDY
 	isinstance(DADDY, task_sidebar.SideBar)
 

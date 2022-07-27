@@ -1,10 +1,13 @@
 from __future__ import print_function
+from __future__ import absolute_import
 import os, sys
-import imageviewer as im
+import os, sys
 from qshot.qt import QtCore, QtGui, Qt, set_windows_app_id
 import qshot.icons2 as qicons
 import qshot.qt.qtwidgets2 as qtw
 import qshot.qt.qtwidgets2 as qtw2
+
+from . import imageviewer as im
 
 # Tried to refactor mouseButton stuff, but messed up
 ##class _NoChromeGraphicsView(im.SynchableGraphicsView):

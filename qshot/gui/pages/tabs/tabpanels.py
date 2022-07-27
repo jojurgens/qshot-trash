@@ -1,7 +1,10 @@
-from __future__ import print_function
+from __future__ import print_function, absolute_import
+from qshot.qsix import map2
+
 import time
 import warnings
 
+from qshot import loggers
 from qshot import Path, api
 from qshot import constants as c
 from qshot.qt import QtCore, QtGui, Qt
@@ -9,12 +12,10 @@ from qshot.qgrid import constants as qgconst
 import qshot.icons2 as qicons
 import qshot.qt.widgets.stateful
 import qshot.config.projects as config_projects
-from qshot import loggers
 import qshot.gui.readers as rd
 
-from circlejerk import *
-from tabpanel import PagePanel
-from qshot.qsix import map2
+from .circlejerk import *
+from .tabpanel import PagePanel
 
 
 class NoteTab(PagePanel):

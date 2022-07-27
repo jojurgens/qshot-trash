@@ -1,4 +1,5 @@
 from __future__ import print_function
+from __future__ import absolute_import
 from qshot.qsix import map2
 
 __all__ = ['EntityPage', 'EntityPage', 'LoadManager', 'EntityPage_mainWidget']
@@ -412,7 +413,7 @@ class EntityPage(object):
 		args = locals().copy(); del args['self']
 
 		# This will call the following:
-		import entity_grid_load
+		from . import entity_grid_load
 		__helper = [
 		    self.loadManager.managerReload,
 		    LoadManager.managerReload,

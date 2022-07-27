@@ -1,9 +1,10 @@
+from __future__ import absolute_import
 import qshot
 from qshot import qgrid
 from qshot.qt import QtGui,Qt,QtCore
 import qshot.icons2 as qicons
 import qshot.qt.style as qtstyle
-import icon_columns
+from . import icon_columns
 
 from colour import Color # path may need to be set by qshot.startup(), so import this last
 

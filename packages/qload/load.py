@@ -1,25 +1,22 @@
+from qshot.qsix import basestring, map2
+
 import os, sys, time
 import datetime as dt
+
 import qshot
-import qshot.api as api
-import qshot.constants as qc
-from qshot import Path
+from qshot import loggers, api, Path
+from qshot import constants as qc, icons2 as qicons
 from qshot.qt import QtGui, QtCore, Qt
-import qshot.icons2 as qicons
 from qshot.config.tasks.step import STEPS3
+import qshot.sql.model as m
+
+
 import qload
 from qload import actions
+from qload import constants as c
 import qload.lib as lib
 import qload.paths as paths
 import qload.requests as requests
-import qshot.sql.model as m
-import __init__ as qload
-from publish_scratch import MISSING_FILES_THUMBNAIL, _DEFAULT_THUMBNAIL
-from qload import constants as c
-
-from qshot import loggers
-from qshot.qsix import basestring
-from qshot.qsix import map2
 LOG = loggers.getLogger(__name__)
 
 def load_filelist(entities, filters, order_by='code'):

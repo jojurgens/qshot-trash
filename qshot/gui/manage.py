@@ -1,4 +1,5 @@
 from __future__ import print_function
+from __future__ import absolute_import
 import os, sys
 
 def _showSplashScreen():
@@ -24,8 +25,8 @@ import qshot
 import qshot.startup
 import qshot.application
 import qshot.qt
-import main
-import misc
+from qshot.gui import main
+from qshot.gui import misc
 
 if ARGS.create_demo_project:
 	import qshot.startup

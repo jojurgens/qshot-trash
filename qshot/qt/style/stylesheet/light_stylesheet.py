@@ -2,11 +2,12 @@
 # cleaning this up is a lot of work as long as we need to support Qshot 2, so
 # leave it for now.
 
+from __future__ import absolute_import
 import qshot as _qshot
 from qshot import Path as _Path
 from qshot.qt import QtGui as _QtGui
-from dark_button import *
-from helpers import css_color
+from .dark_button import *
+from .helpers import css_color
 
 
 qss = _Path(__file__).parent / 'qss'

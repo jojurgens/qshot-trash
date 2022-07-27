@@ -9,7 +9,7 @@ import qshot.config.tasks as config_tasks
 from qshot.entities.task.page import BOXNAMES
 from qshot import loggers
 from qshot import loggers as _loggers2
-import task_sidebar_load
+from . import task_sidebar_load
 
 PROJECTCACHE = api.cache.ProjectCache()
 

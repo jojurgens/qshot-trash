@@ -1,3 +1,4 @@
+from __future__ import absolute_import
 import time
 import warnings
 import qshot
@@ -127,7 +128,7 @@ class PageGrid(qgrid.Controller):
 		self._log.debug('%s - Data changed (%s)' % (self.__name__, data['column']))
 		data['entities'] = data.pop('rows') # so much ugliness
 
-		import entity_grid_save_refactor as save
+		import qshot.gui.pages.entity_grid_save_refactor as save
 		result = save.GRID_onDataChanged(self, **data)
 		self._dataSavedSignalFromPageGrid.emit(self, data)
 

@@ -1,4 +1,5 @@
 from __future__ import print_function
+from __future__ import absolute_import
 import six
 
 import os, sys, time
@@ -688,7 +689,7 @@ def show_dialog(parent, APPX, entity_type, project=None, sequence=None,
 		dialog = CreateTask(parent, APPX, project)
 		dialog.show()
 	if entity_type == 'Asset':
-		from create_asset import CreateAsset
+		from qshot.gui.create_asset import CreateAsset
 		dialog = CreateAsset(parent, APPX, project)
 		dialog.show()
 	if entity_type == 'ColumnSchema':
@@ -717,7 +718,7 @@ class DialogWrapper(QtGui.QDialog):
 	def __init__(self, parent, app, entity_type='', project='', closeWhenDone=False, **kwargs):
 		super(DialogWrapper, self).__init__(parent)
 		if entity_type=='Asset':
-			import create_asset
+			from qshot.gui import create_asset
 			cls = create_asset.CreateAsset
 		elif entity_type in self._widgetClasses:
 			cls = self._widgetClasses[entity_type]

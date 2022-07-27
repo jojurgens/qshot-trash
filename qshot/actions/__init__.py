@@ -5,9 +5,10 @@ data from a page, reloading a page when done, displaying dialogs and so
 on. Some actions can be run in QThreads, some may have guis - whereas
 commands are just straight Python functions that know nothing about the gui.
 """
-from qshot import api
-from create_files import create_mayafile
+
 from qshot.qsix import reload
+from qshot import api
+from .create_files import create_mayafile
 
 def show_shot_editor(parent, project=None, sequence=None, page=None, **kwargs):
     if not sequence and kwargs['entities']:

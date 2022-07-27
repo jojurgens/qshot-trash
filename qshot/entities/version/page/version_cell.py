@@ -1,4 +1,5 @@
-from __future__ import division
+from __future__ import division, absolute_import
+
 import time
 import datetime as dt
 import pprint
@@ -12,7 +13,7 @@ from qshot.lib.qpath import pathstr
 from qshot.qt.color import Color2
 import qshot.icons2 as qicons
 import qshot.entities.version.summary as summary
-from version_metadata import _extract_metadata, dataSetter_playblast, dataSetter_date, dataSetter_versionMetaData
+from .version_metadata import _extract_metadata, dataSetter_playblast, dataSetter_date, dataSetter_versionMetaData
 
 _COLORS = {
     'grey': Color2('grey'),

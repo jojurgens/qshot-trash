@@ -1,10 +1,11 @@
 from __future__ import print_function
+from __future__ import absolute_import
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qsix import range2
 QTest = qshot.qt._import_qtest()
 import qshot.config as CONFIG
-import main, main_config
+from . import main, main_config
 
 ROWNUMBER = 0
 

@@ -1,4 +1,9 @@
 # -*- coding: utf-8-*-
+from __future__ import absolute_import
+from qshot.qsix import unicode
+from qshot.qsix import range2
+from qshot.qsix import map2
+
 import sys
 import six
 from qshot import Path, api
@@ -10,10 +15,7 @@ from qshot.lib.qpath import FILETYPES_IMAGE, FILETYPES_3D
 import qshot.projectpaths.resolve_path2 as resolve_path2
 import qshot.sql.model as m
 import qshot.ui.create.create_asset_ui as create_asset_ui
-import create_entities
-from qshot.qsix import unicode
-from qshot.qsix import range2
-from qshot.qsix import map2
+from . import create_entities
 
 class CreateAsset(create_entities.CreateEntity):
 	entity_type = 'Asset'

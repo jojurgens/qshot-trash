@@ -1,7 +1,11 @@
 from __future__ import print_function
+from qshot.qsix import unicode
+from qshot.qsix import map2
+
 import sys, time
 import datetime as dt
 import qshot
+from qshot import loggers
 from qshot import Path, C, api
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
@@ -10,9 +14,6 @@ import qshot.config as CONFIG
 import qshot.gui.menus
 from qshot.actions import create_files_gui
 
-from qshot import loggers
-from qshot.qsix import unicode
-from qshot.qsix import map2
 
 SHOW_EXTRA_SHIT = True
 

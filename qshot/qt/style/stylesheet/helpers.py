@@ -1,3 +1,6 @@
+from __future__ import absolute_import
+from qshot.qsix import long
+
 import qshot.loggers2 as loggers
 LOG = loggers.getLogger('qshot.STYLE.dark')
 
@@ -20,7 +23,7 @@ def _cleanup_rgb_values(data):
 	return data
 
 def get_stylesheet(scheme, reload_css=False, plastique=True):
-	import dark_stylesheet as css
+	from . import dark_stylesheet as css
 	LOG.debug('Get default_stylesheet (dark=%s)' % scheme)
 	if reload_css:
 		reload(css) # ok

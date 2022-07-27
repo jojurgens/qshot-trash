@@ -1,6 +1,8 @@
-from __future__ import print_function
+from __future__ import print_function, absolute_import
 import os, time
 import warnings
+
+from qshot import loggers
 import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
@@ -9,7 +11,6 @@ from qshot.lib.qdebug import typecheck
 from .circlejerk import *
 from .circlejerk import __LazyWidgetBase, __EntityTabWidgetBase, _SPLITTABWIDGET
 
-from qshot import loggers
 
 AVOID_DOUBLELOAD = True
 
@@ -157,7 +158,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 
 	def tabConfig(self, side='bottom'):
 		if not self._tabConfig:
-			import tabconfig # avoid circular import
+			from . import tabconfig # avoid circular import
 			self._tabConfig = tabconfig.TabConfig(self)
 			if side=='bottom':
 				self._tabConfig.addBottomTabs()
@@ -222,7 +223,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		# ---------------------------------------------------------------------
 		def build_method():
 			self._log.debug('#837823 Lazy build subtab - %s/%s' % (class_.__name__, tabname))
-			import tabpanels
+			from . import tabpanels
 
 			if getattr(class_, '_tabRefactor', False):
 				##qshot.RAISE_HELL('old school tab')

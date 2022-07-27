@@ -7,13 +7,14 @@
 """SCM utilities"""
 from __future__ import print_function
 
+from __future__ import absolute_import
 import os.path as osp
 
 # Local imports
 # jj import fixes (maybe use absolute path)
-from baseconfig import _
-import programs
-from misc import abspardir
+from .baseconfig import _
+from . import programs
+from .misc import abspardir
 # /jj import fixes
 
 SCM_INFOS = {

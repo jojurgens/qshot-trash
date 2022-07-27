@@ -4,8 +4,8 @@
 
 import os
 from qshot import api, Path, RAISE_HELL, _entity_hash
-import bloody_mess
 import qshot.projectpaths.assetpath2 as ap2
+from . import bloody_mess
 
 
 def open_dir(app, window, page, entities, selected_task_step=''): # app/gui dependent
