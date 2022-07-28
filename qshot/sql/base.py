@@ -375,7 +375,7 @@ class Base(object):
 
 		# convert string args to list
 		for k in ('defer', 'undefer', 'joinedload', 'lazyload', 'order_by'):
-			if k in kwargs:
+			if k in kwargs.copy():
 				v = kwargs[k]
 				if v == -1:
 					raise qshot.exc.ArgumentError(k)

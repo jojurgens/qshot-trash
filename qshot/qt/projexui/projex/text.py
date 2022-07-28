@@ -2,17 +2,20 @@
 
 """ Defines a variety of useful string operators and methods. """
 
+from qshot.qsix import unicode
+from qshot.qsix import map2
+from qshot.qsix import range2
+
 import ast
 import datetime
 import logging
 import re
 import sys
-
-from HTMLParser import HTMLParser
+if sys.version_info.major==2:
+    from HTMLParser import HTMLParser
+else:
+    from html.parser import HTMLParser
 from encodings.aliases import aliases
-from qshot.qsix import unicode
-from qshot.qsix import map2
-from qshot.qsix import range2
 
 # utilize the inflect engine if possible for plurarlize and singularize
 try:

@@ -1,14 +1,16 @@
 from __future__ import print_function
+from qshot.qsix import cPickle, long
+
 import time
-import cPickle
 import datetime as dt
+
 import qshot
 from qshot import api
 import qshot.icons2 as qicons
 import qshot.thumbnail
 from qshot.config.tasks import STATUSES, get_steps_all
 from qshot.apps.activity.batch_update import ACTIONS, _get_status_name
-from qshot.qsix import long
+
 STEPS = get_steps_all()
 
 if qshot._FEED:

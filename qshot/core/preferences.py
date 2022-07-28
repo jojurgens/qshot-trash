@@ -1,17 +1,14 @@
 from __future__ import print_function
 from __future__ import absolute_import
-from qshot.qsix import basestring
-from qshot.qsix import long
+from qshot.qsix import basestring, long, map2, cPickle
 
 __all__ = ['Preferences']
 import time
-import warnings
+import datetime as dt
 from copy import deepcopy
 
 import qshot
 from qshot import loggers
-
-#_LOG = loggers.getLogger(__name__)
 _PREFSLOG = loggers.getLogger('qshot.PREFS.core_preferences')
 
 class _Constants(object):
@@ -352,11 +349,7 @@ class QtSettings(object):
 		_PREFSLOG.debug('')
 		self._qsettings.clear()
 
-try:
-	import cPickle as pickle
-except ImportError:
-	import pickle
-import datetime as dt
+
 def check_type(app, prefix, data):
 	from qshot.qt import QtCore, Qt
 	if data is None:

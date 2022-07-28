@@ -11,7 +11,7 @@ class Gui(object):
 		self.app = app
 		self._timing = {}
 
-		from application import Application
+		from .application import Application
 		isinstance(app, Application)
 
 		# Hack: Trick SqlAlchemy into diplaying a dialog when session error occur
@@ -169,6 +169,7 @@ class Gui(object):
 		if self.app.registry.things['popupThing']:
 			from qshot.qt import isdeleted
 			if not isdeleted(self.app.registry.things['popupThing']):
+				qshot._PY3_ERRORS.append('hidePopupThing')
 				self.app.registry.things['popupThing'].hide()
 				self.app.registry.things['popupThing'].deleteLater()
 
@@ -176,7 +177,6 @@ class Gui(object):
 	                   underMouse=False, aboveMouse=False, point=None, dev=False,
 	                   closable=False, undoable=False, undo_callback=None):
 		# Moved from Qshot MainWindow
-		##self._log.debug('')
 		import qshot.qt.gpl.message as pop
 		window = self.app.window
 		self.hidePopupThing()

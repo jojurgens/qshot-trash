@@ -1,5 +1,6 @@
 from __future__ import print_function
 
+from __future__ import absolute_import
 import os, time, sys
 from functools import partial
 import weakref
@@ -266,7 +267,7 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		               shortcut = 'Ctrl+Alt+G',
 					   tooltip = _TIPS.clickTest)
 
-		from pages.entity_page_gui import PageDebugMenu
+		from .pages.entity_page_gui import PageDebugMenu
 		pageDebugMenu = PageDebugMenu(self, self.mainWindow)
 		pageDebugMenu.setTitle('Gui Debug')
 		self.addMenu(pageDebugMenu)
@@ -485,6 +486,8 @@ def show_database_connections(parent):
 # Removed show_database_queries - last in 03594c112ae91f2e61602fce8e5cb9edb634f414
 
 def test_database_connection(parent):
+	if qshot._PY3:
+		return True
 	from qshot.sql.helpers import _sq_exe
 	if qshot.database_config.sqlite:
 		return True
@@ -763,16 +766,14 @@ def runTest(what, window):
 		_qt_tests.editColumnTest(window)
 
 def showUsd(parent):
-	"""
-	USD_ROOT=C:\qvisten_pipeline\USD\usd_19.11
-	PXR_PLUGINPATH_NAME=C:\qvisten_pipeline\USD\plugins\tutorialPlugin
-	PATH=C:\qvisten_pipeline\USD\usd_19.11\lib;C:\qvisten_pipeline\USD\usd_19.11\bin;C:\qvisten_pipeline\USD\usd_19.11\lib;
-	"""
+	## USD_ROOT=C:\qvisten_pipeline\USD\usd_19.11
+	## PXR_PLUGINPATH_NAME=C:\qvisten_pipeline\USD\plugins\tutorialPlugin
+	## PATH=C:\qvisten_pipeline\USD\usd_19.11\lib;C:\qvisten_pipeline\USD\usd_19.11\bin;C:\qvisten_pipeline\USD\usd_19.11\lib;
 	if r'C:\qvisten_pipeline\U2SD\plugins' not in sys.path:
 		sys.path.append(r'C:\qvisten_pipeline\USD\plugins')
 		sys.path.append(r'C:\qvisten_pipeline\USD\usd_19.11\lib\python')
-		os.environ['PATH'] = os.environ['PATH'] + (';C:\qvisten_pipeline\USD\usd_19.11\lib;'
-		                                           'C:\qvisten_pipeline\USD\usd_19.11\bin;')
+		os.environ['PATH'] = os.environ['PATH'] + (r';C:\qvisten_pipeline\USD\usd_19.11\lib;'
+		                                           r'C:\qvisten_pipeline\USD\usd_19.11\bin;')
 		os.environ['USD_ROOT'] = r'C:\qvisten_pipeline\USD\usd_19.11'
 		os.environ['PXR_PLUGINPATH_NAME'] = r'C:\qvisten_pipeline\USD\plugins\tutorialPlugin'
 	import pxr.Usdviewq as Usdviewq

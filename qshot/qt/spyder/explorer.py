@@ -264,7 +264,6 @@ class DirView(QTreeView):
 
 ##			# set pickled row data. This is used when
 ##			sourcedata = indexAt.internalPointer().sourceData()
-##			import cPickle
 ##			pickled = cPickle.dumps(indexAt.internalPointer().sourceData())
 			#mimeData.setData('text/uri-list', 'TIISEFANT;')
 

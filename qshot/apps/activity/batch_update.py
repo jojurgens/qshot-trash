@@ -1,10 +1,9 @@
 from __future__ import print_function
+from qshot.qsix import cPickle, map2
 
 import sys
 import time
 import datetime as dt
-import cPickle
-from qshot.qsix import map2
 
 # ------------------------------------------------------------------------------
 # set sys.path

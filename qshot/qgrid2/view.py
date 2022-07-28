@@ -6,13 +6,11 @@ http://doc.qt.io/qt-4.8/qtreeview-members.html
 from __future__ import print_function, absolute_import
 from qshot.qsix import basestring, unicode, long
 from qshot.qsix import range2
-from qshot.qsix import map2
-from qshot.qsix import reload
+from qshot.qsix import map2, reload, cPickle
 
 __all__ = ['TreeView', 'ListView', '_ViewBase']
 
 import os, time
-import cPickle
 import inspect
 
 import qshot

@@ -6,6 +6,8 @@ except ImportError:
     def wraps(func):
         return func
 
+import qshot
+qshot._PY3_ERRORS.append('hotshot')
 import hotshot
 import hotshot.stats
 import inspect
@@ -17,7 +19,7 @@ from qshot.qt.projexui import projex
 from qshot.qsix import range2
 logger = logging.getLogger(__name__)
 
-# 
+#
 # ------------------------------------------------------------------------------
 
 
@@ -85,13 +87,13 @@ def abstractmethod(classname='', info=''):
 
 def __deprecatedmethod(classname='', info=''):
     """
-    Defines a particular method as being deprecated - the 
-    method will exist for backwards compatibility, but will 
-    contain information as to how update code to become 
+    Defines a particular method as being deprecated - the
+    method will exist for backwards compatibility, but will
+    contain information as to how update code to become
     compatible with the current system.
-                
-    Code that is deprecated will only be supported through the 
-    end of a minor release cycle and will be cleaned during a 
+
+    Code that is deprecated will only be supported through the
+    end of a minor release cycle and will be cleaned during a
     major release upgrade.
 
     :usage      |from qshot.qt.projexui.projex.decorators import deprecated
@@ -156,17 +158,17 @@ def __deprecatedmethod(classname='', info=''):
 def __profiler(sorting=('tottime',), stripDirs=True,
              limit=20, path='', autoclean=True):
     """
-    Creates a profile wrapper around a method to time out 
-    all the  operations that it runs through.  For more 
-    information, look into the hotshot Profile documentation 
+    Creates a profile wrapper around a method to time out
+    all the  operations that it runs through.  For more
+    information, look into the hotshot Profile documentation
     online for the built-in Python package.
-    
+
     :param      sorting     <tuple> ( <key>, .. )
     :param      stripDirs   <bool>
     :param      limit       <int>
     :param      path        <str>
     :param      autoclean   <bool>
-    
+
     :usage      |from qshot.qt.projexui.projex.decorators import profiler
                 |
                 |class A:
@@ -225,7 +227,7 @@ def __retrymethod(count, sleep=0):
     on the count value, waiting the number of seconds defined by the sleep
     parameter.  If the throw option is defined, then the given error will
     be thrown after the final attempt fails.
-    
+
     :param      count | <int>
                 sleep | <int> | msecs
     """

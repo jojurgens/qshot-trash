@@ -177,4 +177,4 @@ def get_weekview_hours(user, week, hide_empty=False):
 			if any([d.get('hours') for d in row['days'].values()]):
 				merged_rows2.append(row)
 		return merged_rows2
-	return merged_rows.values()
+	return list(merged_rows.values())

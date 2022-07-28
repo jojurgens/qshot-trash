@@ -1,17 +1,22 @@
 from __future__ import division
 from __future__ import print_function
 from __future__ import unicode_literals
-from future_builtins import *
+from __future__ import absolute_import
+
+import sys
+if sys.version_info.major==2:
+	from future_builtins import *
 
 import os
 import qshot
+
 import qshot.core.support
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
 import qshot.qt.spyder.icon_manager as ima
 import qshot.thumbnail
-import vlc
-import imageviewer
+from . import vlc
+from . import imageviewer
 
 from qshot import loggers
 from qshot.qsix import unicode

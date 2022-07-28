@@ -1,8 +1,8 @@
+from qshot.qsix import cPickle as _cpickle
 import os as _os
 
 ENABLED = False #_os.path.exists(_os.path.expandvars('%userprofile%/_qshot/enable_settings_hack.txt'))
 
-import cPickle as _cpickle
 class QSettingsHack(object):
 	def __init__(self, group, name):
 		self.group = group

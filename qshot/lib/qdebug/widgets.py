@@ -32,7 +32,10 @@ def build_debug_button(what, parent, parentLayout):
 	"""
 	Create Qt buttons that can be added to any gui for Wing debug, reloading
 	scripts and showing the log window."""
-	from .refresh import refresh
+	if qshot._PY3:
+		refresh = None
+	else:
+		from .refresh import refresh
 
 	def raiseException(*x):
 		raise OverflowError('Oh my GODD!')
@@ -112,7 +115,12 @@ def build_debugbar(parent, app=None):
 				self.app18 = qshot.connect_app2018(self, app)
 
 			with qtw2.HBoxLayout(margins=0) as self.buttonLayout:
-				self.setLayout(self.buttonLayout)
+				##try:
+				##	self.setLayout(self.buttonLayout)
+				##except Exception as err:
+				##	# Seems this only results in a warning in PyQt4, while it
+				##   # raises an exception in PySide2
+				##	print(repr(err)+'#93w092h')
 				self.buttonLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
 				                                            QtGui.QSizePolicy.Fixed))
 				build_reload_button(self, self.buttonLayout)

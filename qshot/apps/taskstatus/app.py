@@ -454,7 +454,7 @@ class SnapshotReader(Reader):
 					             snapshot_filename + '.pcl')
 
 			with sw.timer('SnapshotReader [read pickle]'):
-				import cPickle
+				from qshot.qsix import map2
 				if not Path(cachepath).exists():
 					self._log.warn('Missing cache file: %s' % cachepath )
 					return [], []

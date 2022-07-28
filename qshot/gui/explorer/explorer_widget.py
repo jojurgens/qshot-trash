@@ -1,4 +1,5 @@
 from __future__ import print_function
+from __future__ import absolute_import
 import os, time, sys
 from functools import partial
 from qshot.qsix import unicode
@@ -695,7 +696,7 @@ class ToolBar(QtGui.QToolBar):
 		except Exception as err:
 			print('Failed to set button checkState:',repr(err))
 
-	def setCheckState(self, checked_button, True):
+	def setCheckState(self, checked_button):
 		"""Set check state on all buttons (we have buttons for all entity_types, with
 		the ones for the active type currently visible, so we need to make sure
 		that none of the none-visible ones is selected)"""

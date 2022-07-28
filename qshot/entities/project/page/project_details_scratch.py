@@ -2,7 +2,7 @@
 
 # Absolute crap code. Most of this is deprecated or should be
 
-from qshot.qsix import basestring, unicode, long
+from qshot.qsix import basestring, unicode, long, map2, range2
 
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
@@ -12,8 +12,6 @@ from qshot import Path
 import pprint
 
 from qshot import loggers
-from qshot.qsix import map2
-from qshot.qsix import range2
 LOG = loggers.getLogger(__name__)
 
 

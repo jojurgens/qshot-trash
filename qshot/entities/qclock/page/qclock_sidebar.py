@@ -163,7 +163,7 @@ class Box_ComboFilters(sidebar_box2.ComboFilterBox):
 		"""Config for what combos to show in box"""
 		filterRowConfigs = []
 
-   		filterRowConfigs.append({
+		filterRowConfigs.append({
 		    'code': 'skatteproject',
 		    'label': u'SkatteProject',
 		    'operator': ['is','is_not'],

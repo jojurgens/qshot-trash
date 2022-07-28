@@ -2344,7 +2344,7 @@ class CustomColumn(Base, DeclarativeBase, _b.ProjectLink_mixin):
 		linked_entities = {'project': project}
 		supported_types = [x.lower() for x in _HAS_CUSTOM_COLUMNS]
 
-		for colname in kwargs.keys():
+		for colname in kwargs.copy().keys():
 			if colname in supported_types:
 				linked_entities[colname] = kwargs.pop(colname)
 		if kwargs:

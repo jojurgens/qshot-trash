@@ -30,7 +30,8 @@ IGNORE = [
 	'/work!/',
 	'qsix.py',
 	'vlc.py',
-	'_all.py'
+	'_all.py',
+	'pyside2_patcher.py'
 	]
 
 def convert_py23(files, fixers=''):
@@ -98,7 +99,9 @@ def convert_py23(files, fixers=''):
 
 
 if __name__=='__main__':
-	ROOT = r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev' # qshot.PACKAGE_ROOT
+	import qshot
+	ROOT = qshot.PACKAGE_ROOT + r'\qshot\qgrid2'
+	ROOT = r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV'
 	files = [f for f in Path(ROOT).walk(pattern=['*.py'], dirs=False)]
 	import libfuturize.fixes.fix_raise
 	import lib2to3.fixes
@@ -110,10 +113,13 @@ if __name__=='__main__':
 			#'qfixers.fix_long',
 			#'qfixers.fix_unicode',
 			#'qfixers.fix_basestring',
-			
-			'qfixers.fix_map',
-			'qfixers.fix_range',
-			'qfixers.fix_reload',
+
+			#'qfixers.fix_map',
+			#'qfixers.fix_range',
+			#'qfixers.fix_reload',
+
+			# DANGER ZONE:
+			#'libmodernize.fixes.fix_import'
 
 	]
 	# C:\Python27\Lib\site-packages\libfuturize\fixes\fix_order___future__imports.py

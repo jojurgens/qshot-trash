@@ -80,8 +80,10 @@ else:
 
 
 CONFIGS = {}
-for _k, _v in globals().items():
-	if not _k.startswith('_') and not isinstance(_v, types.ModuleType):
+for _k, _v in globals().copy().items():
+	if (not _k.startswith('_')
+		and not isinstance(_v, types.ModuleType)
+		and _k not in ('absolute_import', )):
 		CONFIGS[_k] = _v
 CONFIGS['HAS_NOTES'] = has_notes
 
@@ -107,7 +109,7 @@ class PageConfig(qshot.sdict):
 		self.config_global = owner.config_global
 
 		pageArguments_novalue = {}
-		for k, v in pageArguments.items():
+		for k, v in pageArguments.copy().items():
 			if v is None:
 				pageArguments_novalue[k] = v
 				pageArguments.pop(k)
@@ -181,7 +183,7 @@ class PageConfig(qshot.sdict):
 		self.gridConfig[c.CUSTOM_COLUMS_ENABLED] \
 		    = self.page_type in qshot.sql.model._HAS_CUSTOM_COLUMNS
 
- 		if self.gridConfig[c.CUSTOM_COLUMS_ENABLED]:
+		if self.gridConfig[c.CUSTOM_COLUMS_ENABLED]:
 			from qshot.api import ColumnSchemaCache
 			self.gridConfig[c.CUSTOM_COLUMNS_GRIDCONFIG] = []
 

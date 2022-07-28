@@ -8,9 +8,11 @@
 # agreement to the Shotgun Pipeline Toolkit Source Code License. All rights
 # not expressly granted therein are reserved by Shotgun Software Inc.
 
+from six import unichr
+from qshot.qsix import range2
+
 import sgtk
 from sgtk.platform.qt import QtCore, QtGui
-from qshot.qsix import range2
 
 
 class BubbleWidget(QtGui.QFrame):

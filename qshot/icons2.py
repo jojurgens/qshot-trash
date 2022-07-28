@@ -26,28 +26,29 @@ class Icon(Path):
 		if invert=='maybe' and qshot._GUI_STYLE=='light':
 			invert = True
 		if invert:
-			if str(self)+'-inverted' not in self.__cached_pixmaps__:
+			key = self + '-inverted'
+			if key not in self.__cached_pixmaps__:
 				from qshot.qt.QtGui import QImage, QPixmap
 				img = QImage(self)
 				img.invertPixels() # QtGui.QImage.InvertRgb
-				self.__cached_pixmaps__[str(self)+'-inverted']\
+				self.__cached_pixmaps__[key]\
 				    = QPixmap.fromImage(img)
-			return self.__cached_pixmaps__[str(self)+'-inverted']
+			return self.__cached_pixmaps__[key]
 
 		if self not in self.__cached_pixmaps__:
 			from qshot.qt.QtGui import QPixmap
 			pixmap = QPixmap(self)
 			pixmap.path = self
-			self.__cached_pixmaps__[str(self)] = pixmap
-		return self.__cached_pixmaps__[str(self)]
+			self.__cached_pixmaps__[self] = pixmap
+		return self.__cached_pixmaps__[self]
 
 	def getQImage(self):
 		if self not in self.__cached_images__:
 			from qshot.qt.QtGui import QImage
 			image = QImage(self)
 			image.path = self
-			self.__cached_images__[str(self)] = image
-		return self.__cached_images__[str(self)]
+			self.__cached_images__[self] = image
+		return self.__cached_images__[self]
 
 	def getQIcon(self, disabled=None):
 		if self not in self.__cached_icons__:
@@ -57,8 +58,8 @@ class Icon(Path):
 			if disabled:
 				ico =  self.__class__(disabled).getQPixmap()
 				icon.addPixmap(ico, QIcon.Disabled, QIcon.Off)
-			self.__cached_icons__[str(self)] = icon
-		return self.__cached_icons__[str(self)]
+			self.__cached_icons__[self] = icon
+		return self.__cached_icons__[self]
 
 	@property
 	def url(self):

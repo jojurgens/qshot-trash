@@ -278,6 +278,7 @@ class DisplayData(_dataClass):
 		existingRows, newRows = [], []
 		for row in rows:
 			# Match on id to find rows that already exist in grid.
+			qshot._PY3_ERRORS.append('dict_values')
 			existingRow = self._find_row('id', row['id'])
 			if existingRow:
 				# Insert new rows. We'll assume that they contain all the data

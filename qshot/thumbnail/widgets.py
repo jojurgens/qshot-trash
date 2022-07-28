@@ -194,7 +194,7 @@ if __name__=='__main__':
 	        'created_at': datetime.datetime(2018, 1, 30, 14, 37, 0, 847000),
 	        'framenums': [],
 	        'frames': 16,
-	        'gapsize': 25L,
+	        'gapsize': 25,
 	        'imageHeight': 180,
 	        'imageWidth': 5120,
 	        'path': Path(qshot.STORAGE + '/thumbnails/kutoppen/Version/80573/q001.0_s001.0_filmstrip_%i.jpg'),

@@ -1,20 +1,21 @@
 from __future__ import print_function
-from qshot.qsix import unicode, basestring, map2
-
+from qshot.qsix import unicode, basestring, map2, cPickle
 import datetime as dt
+
 import os
+import pprint
 
 
 import qshot
 from qshot import Path
 from qshot.qt.QtGui import QColor
+import qshot.qt.style.colors
 from qshot import icons2 as qicons
 import qshot.entities.note as note_init
 from qshot.lib import helpers as h
 from qshot import loggers
 from qshot.qt import QtGui, QtCore, qthelpers as qth, Qt
 
-import qshot.qt.style.colors
 _COLORS = qshot.qt.style.colors.accordion
 
 from qshot import loggers
@@ -88,8 +89,6 @@ class DroppableFrame(QtGui.QFrame):
 				self._log.debug('Received drop: %s' % url)
 				self.receivedDrop.emit(url)
 		elif mime.hasFormat('application/qgrid_dragdrop'):
-			import cPickle
-			import pprint
 			sourcedata = cPickle.loads(mime.data('application/qgrid_dragdrop').data())
 			#print(pprint.pformat(sourcedata))
 			self._log.info('DROPEVENT application/qgrid_dragdrop')

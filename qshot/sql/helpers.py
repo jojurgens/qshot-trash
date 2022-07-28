@@ -93,6 +93,7 @@ def execute_query(query_str,
 		if as_dict:
 			data = []
 			for row in result.fetchall():
+				qshot._PY3_ERRORS.append('query keys/values')
 				keys, values = list(row.keys()), list(row.values())
 				record = dict(zip(keys, values))
 				if inject:

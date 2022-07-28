@@ -2,7 +2,7 @@ from __future__ import print_function
 
 import datetime as dt
 from qshot import qgrid
-from qshot.qt import QtGui, QtCore, Qt
+from qshot.qt import QtGui, QtCore, Qt, _PYSIDE2
 from qshot.qt.widgets.lineEdit2 import FunkyFloatEdit
 import qshot.gui.columns.icon_columns as icon_columns
 from qshot.apps.qclock.config import SHOW_COMMENT_POPUP
