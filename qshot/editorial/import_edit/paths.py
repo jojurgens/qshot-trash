@@ -1,5 +1,6 @@
 from __future__ import print_function, absolute_import
 
+from __future__ import division
 import qshot
 from qshot import sdict, Path
 import qshot._ipython

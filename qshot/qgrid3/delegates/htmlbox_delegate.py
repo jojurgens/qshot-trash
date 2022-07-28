@@ -1,4 +1,5 @@
 from __future__ import print_function, absolute_import
+from __future__ import division
 from qshot.qsix import reload
 
 __all__ = ['HtmlBoxDelegate', 'TRANSPARENT']
@@ -57,7 +58,7 @@ class HtmlBoxDelegate(delegates_filmstrip.FilmStripDelegate):
 
 	def setDimensions(self, imageWidth):
 		self.imageWidth = imageWidth
-		self.imageHeight= int((imageWidth/self.delegateConfig['thumbnailRatio']))
+		self.imageHeight= int((imageWidth//self.delegateConfig['thumbnailRatio']))
 		self.totalWidth = self.imageWidth + 4
 		self.totalHeight = self.imageHeight + 20
 

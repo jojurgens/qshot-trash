@@ -11,6 +11,7 @@ This system is currently separate from ``qpublish`` and does not use ``Pyblish``
 This will be changed in Qshot 3.0.
 """
 from __future__ import print_function
+from __future__ import division
 from qshot.qsix import basestring
 from qshot.qsix import unicode
 from qshot.qsix import map2
@@ -388,7 +389,7 @@ class MayaPublish(object):
 
 		cam = s['currentCamera']
 		if cam not in (None, 'None'):
-			s['ratio'] = (p.getAttr(cam + '.horizontalFilmAperture') /
+			s['ratio'] = (p.getAttr(cam + '.horizontalFilmAperture') //
 				          p.getAttr(cam + '.verticalFilmAperture'))
 		else:
 			s['ratio'] = -1

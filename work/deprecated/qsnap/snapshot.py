@@ -1,4 +1,5 @@
 from __future__ import print_function
+from __future__ import division
 from qshot.qsix import unicode
 from qshot.qsix import reload
 from qshot.qsix import map2
@@ -447,15 +448,15 @@ class SnapShot(object):
 	def _compress_callback(self, *x):
 		self._log.info('')
 		if COMPRESS_FILE:
-			snapshot_file_size =  round(self.paths.snapshot_file.size_kb()/1024, 2)
+			snapshot_file_size =  round(self.paths.snapshot_file.size_kb()//1024, 2)
 			zipfile_size = 0
 			zip_exists = self.paths.snapshot_compressed.exists()
 			if zip_exists: # S:\pipeline\test_projects\qshot_test_project\asset\prop\thing_01\model\dev\_snapshots\thing_01_model.ma\2017-12-04_02.57.12\thing_01_model.ma.7z
-				zipfile_size = round(self.paths.snapshot_compressed.size_kb()/1024, 2)
+				zipfile_size = round(self.paths.snapshot_compressed.size_kb()//1024, 2)
 
 			msg = ('Zipped file in %s seconds. Before: %s mb, after %s mb' \
 				       % (round(time.time()-self._tm, 3),
-				          round(self.paths.snapshot_file.size_kb()/1024, 2),
+				          round(self.paths.snapshot_file.size_kb()//1024, 2),
 				          zipfile_size))
 			print_message(1, msg, self._timer); self._log.info('  # '+msg)
 
@@ -486,15 +487,15 @@ class SnapShot(object):
 			"""
 			self._log.info('')
 			# Implementing support for zipping extra_files
-			snapshot_file_size =  round(self.paths.snapshot_file.size_kb()/1024, 2)
+			snapshot_file_size =  round(self.paths.snapshot_file.size_kb()//1024, 2)
 			zipfile_size = 0
 			zip_exists = self.paths.snapshot_compressed.exists()
 			if zip_exists:
-				zipfile_size = round(self.paths.snapshot_compressed.size_kb()/1024, 2)
+				zipfile_size = round(self.paths.snapshot_compressed.size_kb()//1024, 2)
 
 			msg = ('Zipped file in %s seconds. Before: %s mb, after %s mb' \
 				       % (round(time.time()-self._tm, 3),
-				          round(self.paths.snapshot_file.size_kb()/1024, 2),
+				          round(self.paths.snapshot_file.size_kb()//1024, 2),
 				          zipfile_size))
 			print_message(1, msg, self._timer); self._log.info('  # '+msg)
 			self._show_progress('Done')

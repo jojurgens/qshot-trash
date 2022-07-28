@@ -1,4 +1,5 @@
 from __future__ import print_function
+from __future__ import division
 from qshot.qsix	import basestring, long
 from qshot.qsix import map2
 
@@ -377,7 +378,7 @@ def _map_statuslist(status_list, step='', unique=False):
 			# stupid bug - we are assuming that we actually have more than 3 statuses,
 			# and the last 2 are assumed to be hld and omt
 			try:
-				progress = (((i - 0) * new_range) / old_range) + 0
+				progress = (((i - 0) * new_range) // old_range) + 0
 				progresses.append(progress * -1)
 			except:
 				progresses.append(0)

@@ -6,6 +6,7 @@
 #=======================================
 
 
+from __future__ import division
 import qb
 import qbCache
 import qbSignals
@@ -833,7 +834,7 @@ def JobLogDirCB(jobids):
     logPath = getJobLogRootPath()
 
     for jobid in jobids:
-        jobLogDir = os.path.join(logPath, 'job', str((jobid/1000)*1000), str(jobid))
+        jobLogDir = os.path.join(logPath, 'job', str((jobid//1000)*1000), str(jobid))
         if os.path.exists(jobLogDir):
             logging.info('opening job log directory: %s' % jobLogDir)
             qbUtils.os_specific_file_browser(jobLogDir)
@@ -849,7 +850,7 @@ def JobLogZipCB(jobids):
     logPath = getJobLogRootPath()
 
     for jobid in jobids:
-        jobLogDir = os.path.join(logPath, 'job', str((jobid/1000)*1000), str(jobid))
+        jobLogDir = os.path.join(logPath, 'job', str((jobid//1000)*1000), str(jobid))
         if os.path.exists(jobLogDir):
             # Create zip file
             zipfilename = os.path.join(jobLogDir, '%i.zip'%jobid)
@@ -878,7 +879,7 @@ def jobLogPathExists(jobids, *args, **kwargs):
         logPath = getJobLogRootPath()
 
         if logPath:
-            jobLogDir = os.path.join(logPath, 'job', str((jobid/1000)*1000), str(jobid))
+            jobLogDir = os.path.join(logPath, 'job', str((jobid//1000)*1000), str(jobid))
             pathExists = os.path.exists(jobLogDir)
 
         return pathExists
@@ -890,7 +891,7 @@ def jobLogPathIsWriteable(jobids, *args, **kwargs):
     logPath = getJobLogRootPath()
     if logPath and jobLogPathExists(jobids, args, kwargs):
         jobid = jobids[0]
-        jobLogDir = os.path.join(logPath, 'job', str((jobid/1000)*1000), str(jobid))
+        jobLogDir = os.path.join(logPath, 'job', str((jobid//1000)*1000), str(jobid))
         if os.access(jobLogDir, os.W_OK):
             canWrite = True
 

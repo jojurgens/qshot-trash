@@ -1,4 +1,5 @@
 from __future__ import print_function, absolute_import
+from __future__ import division
 from qshot.qsix import basestring
 
 import datetime as dt
@@ -248,7 +249,7 @@ def update_filedata(filedata, path, prefix='file'):
 			filedata[prefix+'_modified']   = f.modified().datetime
 			filedata[prefix+'_last_seen']  = dt.datetime.now()
 			filedata[prefix+'_size_bytes'] = size
-			filedata[prefix+'_size_mb']    = size / 1024 / 1024
+			filedata[prefix+'_size_mb']    = size // 1024 // 1024
 		else:
 			filedata[prefix+'_exists'] = False
 		filedata[prefix+'_ext'] = f.ext[1:]
@@ -275,7 +276,7 @@ def get_fucking_filedata(path, check_file=True): # @faen3812
 				filedata['modified']   = f.modified().datetime
 				filedata['last_seen']  = dt.datetime.now()
 				filedata['size_bytes'] = size
-				filedata['size_mb']    = size / 1024 / 1024
+				filedata['size_mb']    = size // 1024 // 1024
 				filedata['age'] = h.time_ago(filedata['modified'])
 
 				if filedata['modified'].year < dt.datetime.now().year:

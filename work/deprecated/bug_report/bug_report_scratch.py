@@ -1,6 +1,7 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
 from __future__ import print_function
+from __future__ import division
 import six
 
 import os, sys, time
@@ -143,7 +144,7 @@ if 1:
 			self.popup = PopupMessageWidget(self)
 		self.popup.showMessage(message, timeout=timeout)
 
-		left_pos = (self.sendButton.width()/2) - (self.popup.width()/2)
+		left_pos = (self.sendButton.width()//2) - (self.popup.width()//2)
 		self.popup.updatePosition(QtCore.QPoint(left_pos, self.sendButton.y()+self.sendButton.height()+10))
 
 		self.popup.show()
@@ -163,7 +164,7 @@ if 1:
 			self.popup2 = PopupMessageWidget(self)
 		self.popup2.showMessage(message, timeout=timeout)
 
-		left_pos = (self.sendButton.width()/2) - (self.popup2.width()/2)
+		left_pos = (self.sendButton.width()//2) - (self.popup2.width()//2)
 		self.popup2.updatePosition(QtCore.QPoint(left_pos, self.sendButton.y()+self.sendButton.height()+10))
 
 		self.popup2.show()

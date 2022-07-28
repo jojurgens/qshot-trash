@@ -20,6 +20,7 @@ Copyright (C) 2011 Mark Reid <mindmark@gmail.com>
 #along with Project Browser.  If not, see <http://www.gnu.org/licenses/>.
 
 
+from __future__ import division
 import sys
 import os
 from qshot.qt.QtGui import *
@@ -59,11 +60,11 @@ def get_indicator_pixmaps(width=64,height=64,color=None):
         else:
             capsuleWidth = capsuleHeight *.35
 
-        capsuleRadius = capsuleWidth/2.0
+        capsuleRadius = capsuleWidth//2.0
 
 
         for i in xrange(12):
-            color.setAlphaF(1.0 - (i/12.0))
+            color.setAlphaF(1.0 - (i//12.0))
 
             painter.setPen(Qt.NoPen)
 
@@ -181,7 +182,7 @@ class Busy_QEdit(QLineEdit):
         else:
             capsuleWidth = capsuleHeight *.35
 
-        capsuleRadius = capsuleWidth/2.0
+        capsuleRadius = capsuleWidth//2.0
 
 
         rect = QRectF(self.rect())
@@ -208,7 +209,7 @@ class Busy_QEdit(QLineEdit):
         for i in xrange(12):
             color = self.color
 
-            color.setAlphaF(1.0 - (i/12.0))
+            color.setAlphaF(1.0 - (i//12.0))
 
             painter.setPen(Qt.NoPen)
 
@@ -301,7 +302,7 @@ class Busy_Indicator_Widget(QWidget):
         else:
             capsuleWidth = capsuleHeight *.35
 
-        capsuleRadius = capsuleWidth/2.0
+        capsuleRadius = capsuleWidth//2.0
 
 
         if self.timer_id:
@@ -309,7 +310,7 @@ class Busy_Indicator_Widget(QWidget):
             for i in xrange(12):
                 color = self.color
 
-                color.setAlphaF(1.0 - (i/12.0))
+                color.setAlphaF(1.0 - (i//12.0))
 
                 painter.setPen(Qt.NoPen)
 

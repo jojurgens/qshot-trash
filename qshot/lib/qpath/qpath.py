@@ -377,6 +377,7 @@ class PathStr(_base):
 		return self.__class__(unicode(self), rel, self._backslash)
 
 	# Make the / operator work even when true division is enabled.
+	# FixMe: This doesn't seem to work
 	__truediv__ = __div__
 
 	def __eq__(self, other):

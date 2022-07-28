@@ -1,3 +1,4 @@
+from __future__ import division
 import os, sys
 import datetime as dt
 import qshot
@@ -164,7 +165,7 @@ class QubeFramesTab(tabs.PagePanel):
 				ag['timecomplete'], ag['time_ago'] = '', ''
 
 			if ag['timetotal']:
-				ag['timetotal_min'] = str(int(ag['timetotal'].seconds/60))+' '
+				ag['timetotal_min'] = str(int(ag['timetotal'].seconds//60))+' '
 				hours, remainder = divmod(ag['timetotal'].seconds, 3600)
 				minutes, seconds = divmod(remainder, 60)
 				if hours:

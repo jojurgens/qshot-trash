@@ -1,3 +1,4 @@
+from __future__ import division
 from PyQt4.QtCore import *
 from PyQt4.QtGui import *
 from PyQt4.QtWebKit import *
@@ -20,8 +21,8 @@ class TextItem(QGraphicsItem):
         self.font1 = QFont("Lucida Grande")
         self.font2 = QFont("Lucida Grande")
         self.font1.setBold(True)
-        self.font1.setPixelSize(ITEM_HEIGHT / 2)
-        self.font2.setPixelSize(ITEM_HEIGHT / 2)
+        self.font1.setPixelSize(ITEM_HEIGHT // 2)
+        self.font2.setPixelSize(ITEM_HEIGHT // 2)
         self.offset = QFontMetrics(self.font1).width(self.str1) + 15
 
     def boundingRect(self):

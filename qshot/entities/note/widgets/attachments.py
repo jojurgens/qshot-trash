@@ -1,4 +1,5 @@
 from __future__ import print_function
+from __future__ import division
 from qshot.qsix import unicode, basestring, map2, cPickle
 import datetime as dt
 
@@ -276,11 +277,11 @@ class ThumbnailButton(QtGui.QPushButton):
 		if (w,h) == (0,0):
 			print('Image has no size', self.THUMBNAIL[0]['thumbnail_path'])
 			return
-		aspect = w/h
+		aspect = w//h
 		frame_width = self.parent().width()
 		max_width = frame_width - 20
-		scale_factor = float(w) / float(max_width)
-		max_height = float(h) / scale_factor
+		scale_factor = w / max_width # float
+		max_height = h / scale_factor # float
 		max_width, max_height = map2(int, (max_width, max_height))
 
 		if max_width > 320:
@@ -561,8 +562,8 @@ class LinkedImageButton(QtGui.QPushButton):
 		if self._hover:
 			self._paintToolIcons(painter, x, y, w, h)
 			thumbnailRect = self._thumbnailRect(pixmap, x, y, w, h)
-			x = (thumbnailRect.width() / 2) - 20 + self._offset
-			y = thumbnailRect.y() + (thumbnailRect.height()/2) - (self._playIcon.height() / 2)
+			x = (thumbnailRect.width() // 2) - 20 + self._offset
+			y = thumbnailRect.y() + (thumbnailRect.height()//2) - (self._playIcon.height() // 2)
 			painter.setRenderHint(QtGui.QPainter.Antialiasing)
 			if QtGui.QApplication.mouseButtons() == Qt.LeftButton:
 				painter.drawPixmap(x, y, self._playIcon)

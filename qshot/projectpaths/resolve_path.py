@@ -7,6 +7,7 @@ We should eventually make all of this a lot more abstract, so it can work
 based on some kind of filepath template system.
 """
 from __future__ import print_function
+from __future__ import division
 from qshot.qsix import basestring, unicode
 
 import os

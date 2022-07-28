@@ -1,4 +1,5 @@
 from __future__ import print_function
+from __future__ import division
 import qshot
 from qshot import Path
 from qshot.programs.dragon.config import HEAD, TAIL, OFFSET, FPS
@@ -112,7 +113,7 @@ def _get_lotsa_data(projectname, seqname, shotname, seq_in, seq_out,
 
 	data = {
 		'fps':            fps,
-	    'offset_sec':     float(seq_in - head - seq_offset) / -fps,
+	    'offset_sec':     float(seq_in - head - seq_offset) // -fps,
 	    'shot':           shot, # hngggghhh - export_audio needs this
 		'head':           head,
 		'tail':           tail,
@@ -130,7 +131,7 @@ def _get_lotsa_data(projectname, seqname, shotname, seq_in, seq_out,
 	        'length_shot':    length_shot,
 	        'shot_offset':    shot_offset,
 	        'length_take':    take_out - take_in + 1,
-	        'offset_sec_str': "%.3f" % (float(seq_in - head) / -fps),
+	        'offset_sec_str': "%.3f" % (float(seq_in - head) // -fps),
 	        #'path_root':      projectdir,
 	        'post_silence':   post_silence,
 	        'seq_audio_in':   seq_in  - head - seq_offset,

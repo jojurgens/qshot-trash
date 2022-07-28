@@ -2,6 +2,7 @@
 # MERGE MESS
 
 from __future__ import print_function
+from __future__ import division
 import time
 import datetime as dt
 from qshot.qsix import unicode
@@ -347,7 +348,7 @@ def get_seqtask_data(seq_stepdata):
 	for st in status_sorted:
 		if seq_stepdata['_seq'].cut_duration:
 			frames = float(st[2])
-			time_worked = (frames / seq_stepdata['_seq'].cut_duration) * 100
+			time_worked = (frames // seq_stepdata['_seq'].cut_duration) * 100
 			st.append(round(time_worked, 3))
 		else:
 			st.append('?')

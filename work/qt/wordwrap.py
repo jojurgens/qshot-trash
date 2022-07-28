@@ -1,4 +1,5 @@
 from __future__ import print_function
+from __future__ import division
 from qshot.qt import QtGui, QtCore, Qt
 
 TEXT = """
@@ -63,7 +64,7 @@ class WordWrapWidget(QtGui.QWidget):
 		rectWidth = rect.width() - self._margin_left - self._margin_right
 		rectHeight = rect.height()
 
-		maxLines = rectHeight / self._lineHeight
+		maxLines = rectHeight // self._lineHeight
 		wordWidths = self._getWordWidths(text, metrics)
 
 		LINES = []

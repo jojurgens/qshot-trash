@@ -1,5 +1,6 @@
 from __future__ import print_function
 
+from __future__ import division
 import sys
 import warnings
 
@@ -100,7 +101,7 @@ class Gui(object):
 			msg.move(moveTo.mapToGlobal(move_to_widget.pos()))
 		if move_to_cursor:
 			cpos = QtGui.QCursor.pos()
-			msg.move(QtCore.QPoint(cpos.x() - sizeHint.width()/2, cpos.y()))
+			msg.move(QtCore.QPoint(cpos.x() - sizeHint.width()//2, cpos.y()))
 		x = msg.exec_()
 		return x
 
@@ -217,7 +218,7 @@ class Gui(object):
 			parent = parent or window.gui.top_navBar_scrollAreaWidgetContents#.centralWidget()
 			popup = pop.PopupMessageWidget(parent)
 			popup.showMessage(message, timeout=timeout)
-			left_pos = (parent.width()/2) - (popup.width()/2)
+			left_pos = (parent.width()//2) - (popup.width()//2)
 			popup.updatePosition(QtCore.QPoint(left_pos, 10))
 
 		self.app.registry.things['popupThing'] = popup

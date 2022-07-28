@@ -1,5 +1,6 @@
 from  __future__ import absolute_import
 
+from __future__ import division
 import os, sys
 import qshot
 from qshot.qsix import reload
@@ -31,8 +32,8 @@ def run():
 			dialog.resize(650, 500)
 
 		resolution = QtGui.QDesktopWidget().screenGeometry()
-		x = (resolution.width() / 2) - (dialog.frameSize().width() / 2)
-		y = (resolution.height() / 2) - (dialog.frameSize().height() / 2)
+		x = (resolution.width() // 2) - (dialog.frameSize().width() // 2)
+		y = (resolution.height() // 2) - (dialog.frameSize().height() // 2)
 		dialog.move(x, y)
 
 		dialog.show()

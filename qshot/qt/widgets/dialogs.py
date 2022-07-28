@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function
+from __future__ import division
 import sys
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.QtGui import QMessageBox
@@ -166,7 +167,7 @@ def showQuestion2(parent, text, title='Question',
 		msg.move(moveTo.mapToGlobal(move_to_widget.pos()))
 	if move_to_cursor:
 		cpos = QtGui.QCursor.pos()
-		msg.move(QtCore.QPoint(cpos.x() - sizeHint.width()/2, cpos.y()))
+		msg.move(QtCore.QPoint(cpos.x() - sizeHint.width()//2, cpos.y()))
 	x = msg.exec_()
 	return x
 

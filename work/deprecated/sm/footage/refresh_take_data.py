@@ -28,6 +28,7 @@
 from __future__ import print_function
 # ------------------------------------------------------------------------------
 # set sys.path
+from __future__ import division
 import imp, os, sys, time
 x = os.path.dirname(__file__)
 while os.path.basename(x) != 'qshot':
@@ -198,4 +199,4 @@ if __name__=='__main__':
 	if TM < 120:
 		print('Finished in %s seconds' % TM)
 	else:
-		print('Finished in %s minutes' % round(TM / 60, 1))
+		print('Finished in %s minutes' % round(TM // 60, 1))

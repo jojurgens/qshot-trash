@@ -1,3 +1,4 @@
+from __future__ import division
 import qshot
 from qshot import qgrid
 from qshot.qt import QtGui, QtCore, Qt
@@ -110,7 +111,7 @@ class CurrentStepDelegate(qgrid.delegates.BaseDelegate):
 					             cellDataX['display'])
 			elif DRAW_CENTERED:
 				# narrow column; draw icon centered
-				painter.drawPixmap((w - cell['pixmap'].rect().width()) / 2 + x,
+				painter.drawPixmap((w - cell['pixmap'].rect().width()) // 2 + x,
 					               y + 3,
 					               cellDataX['pixmap'])
 			else:
@@ -132,7 +133,7 @@ class CurrentStepDelegate(qgrid.delegates.BaseDelegate):
 
 		if progress:
 			opac = 100
-			rect_dimensions = x, y, (w/100.0 * progress), h
+			rect_dimensions = x, y, (w // 100.0 * progress), h
 			rect = QtCore.QRect(*rect_dimensions)
 			colors = self._progressColors
 			if status in ('wtg', 'rdy'):

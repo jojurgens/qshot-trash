@@ -1,4 +1,5 @@
 from __future__ import print_function
+from __future__ import division
 import datetime
 import datetime as dt
 from qshot import Path
@@ -50,7 +51,7 @@ def _extract_shotdata(shotdata):
 			ss['sets'] =  [(x['shortname'] or x['code']) for x in s['assets'] if x['type'].lower()=='set']
 
 		if s['cut_duration'] and s['sec_per_day']:
-			ss['days_total'] = (s['cut_duration'] / 24) / s['sec_per_day']
+			ss['days_total'] = (s['cut_duration'] // 24) // s['sec_per_day']
 			# Deprecated columns - Carlos never used them
 			ss['days_total'] += s.get('sched_light_time', 0.3)
 			ss['days_total'] += s.get('sched_setup_time', 0.3)

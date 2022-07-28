@@ -1,5 +1,6 @@
 from __future__ import print_function
 
+from __future__ import division
 import os
 import time, datetime
 import subprocess
@@ -122,7 +123,7 @@ class MediaInfo(sdict):
 		if 'duration' in rekeyed:
 			if rekeyed['duration'].endswith('ms') and ' ' not in rekeyed['duration']:
 				dur = float(rekeyed['duration'][:-2])
-				rekeyed['frames'] = int(24 * (dur / 1000))
+				rekeyed['frames'] = int(24 * (dur // 1000))
 			else:
 				try:
 					minutes, seconds = 0, 0

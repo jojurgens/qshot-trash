@@ -1,3 +1,4 @@
+from __future__ import division
 import sys
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.tank.tk_framework_qtwidgets.view import (
@@ -169,7 +170,7 @@ class TankDelegate(GroupedListViewItemDelegate):
 
         leftOffset = 10
         offset = 5
-        thumbWidth = r.width() - (offset*2) - (r.width() / 2)
+        thumbWidth = r.width() - (offset*2) - (r.width() // 2)
         thumbWidth = 127
         thumbRect = QtCore.QRect(leftOffset + r.x()+offset, r.y()+offset, thumbWidth, r.height()-offset*2)
 

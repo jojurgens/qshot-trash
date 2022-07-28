@@ -1,6 +1,7 @@
 # -*- coding: utf-8-*-
 
 from __future__ import print_function
+from __future__ import division
 import os, time
 from UserList import UserList
 from qshot.lib.qpath import Path
@@ -160,7 +161,7 @@ def get_imseq_info(img):
 
 def get_thumbnail(files):
 	try:
-		frame = files[int(len(files)/2)]
+		frame = files[int(len(files)//2)]
 	except:
 		frame = files[0]
 

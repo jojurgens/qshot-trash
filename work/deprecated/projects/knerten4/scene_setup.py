@@ -1,4 +1,5 @@
 from __future__ import print_function
+from __future__ import division
 import sys
 from qshot.qsix import long
 from qshot.qsix import basestring

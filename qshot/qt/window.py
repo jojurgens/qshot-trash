@@ -1,4 +1,5 @@
 from __future__ import print_function
+from __future__ import division
 import os, sys
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
@@ -219,8 +220,8 @@ class MainWindow(QtGui.QMainWindow):
 		# located such that the window itself is fully 'centered'.
 
 		resolution = QtGui.QDesktopWidget().screenGeometry()
-		self.move((resolution.width() / 2) - (self.frameSize().width() / 2),
-			              (resolution.height() / 2) - (self.frameSize().height() / 2))
+		self.move((resolution.width() // 2)  - (self.frameSize().width() // 2),
+			      (resolution.height() // 2) - (self.frameSize().height() // 2))
 
 
 	def qsettings(self):

@@ -247,6 +247,7 @@ capture.capture(isolate=isolate)
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
 
+from __future__ import division
 import re
 import sys
 import contextlib
@@ -364,7 +365,7 @@ def capture(camera=None,
     height = height or cmds.getAttr("defaultResolution.height")
     if maintain_aspect_ratio:
         ratio = cmds.getAttr("defaultResolution.deviceAspectRatio")
-        height = round(width / ratio)
+        height = round(width // ratio)
 
     if start_frame is None:
         start_frame = cmds.playbackOptions(minTime=True, query=True)
@@ -457,7 +458,7 @@ def snap(*args, **kwargs):
 
     """
     ## kwargs['display_options']['displayGradient'] = True
-    bg_top  = 148, 155, 163  
+    bg_top  = 148, 155, 163
     bg_bott = 55, 58, 61 # model
     #bg_bott = 39, 42, 44 # rig
     #bg_bott = 56, 59, 63 # look
@@ -467,8 +468,8 @@ def snap(*args, **kwargs):
     kwargs['display_options'].update({
         "displayGradient": True,
         #"background": (0.631, 0.631, 0.631),
-        "backgroundTop": [float(x)/255 for x in bg_top],
-        "backgroundBottom": [float(x)/255 for x in bg_bott]
+        "backgroundTop": [x / 255 for x in bg_top], # float
+        "backgroundBottom": [x / 255 for x in bg_bott] # float
     })
 
     frame = kwargs.pop('frame', cmds.currentTime(q=1))
@@ -853,8 +854,8 @@ def _independent_panel(width, height, off_screen=False):
 
     # center panel on screen
     screen_width, screen_height = _get_screen_size()
-    topLeft = [int((screen_height-height)/2.0),
-               int((screen_width-width)/2.0)]
+    topLeft = [int((screen_height-height)//2.0),
+               int((screen_width-width)//2.0)]
 
     window = cmds.window(width=width,
                          height=height,

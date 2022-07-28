@@ -4,6 +4,7 @@ Converter and ImageMagick. This is deprecated, as doing the whole thing with
 Nuke is more practical, now that Nuke supports raw.
 """
 from __future__ import print_function
+from __future__ import division
 import os, sys, time, subprocess
 # ------------------------------------------------------------------------------
 if __name__=='__main__':

@@ -1,4 +1,5 @@
 from __future__ import print_function
+from __future__ import division
 import time
 import subprocess
 from qshot import Path
@@ -71,7 +72,7 @@ def dng_to_exr(source, dest, imageInfo=None, transformOptions=''):
 		   '-resize %d %s "%s"')\
 		% (r"C:\qvisten_pipeline\programfiles\graphics\ImageMagick-6.7.6-OpenEXR-1.6.1\convert.exe",
 		   source,
-		   round(2103 / (1 - 2 * imageInfo['pushIn'])),
+		   round(2103 // (1 - 2 * imageInfo['pushIn'])),
 		   transformOptions,
 		   dest)
 	#print '\n\n',cmd

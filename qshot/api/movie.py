@@ -1,4 +1,5 @@
 from __future__ import print_function, absolute_import
+from __future__ import division
 from qshot.qsix import unicode
 __all__ = ['create_or_update', 'find_outdated_movies', 'scan_movies', 'set_movie_info']
 

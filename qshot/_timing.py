@@ -1,5 +1,6 @@
 from __future__ import print_function
 
+from __future__ import division
 import time
 import traceback
 import pprint
@@ -376,7 +377,7 @@ def _print_table(label, data, show_calls=True, minimum=0.049, do_print=True):
 			if timed > minimum:
 				avg = ''
 				if show_calls and timed and calls:
-					avg = round((timed) / float(calls),4)
+					avg = round((timed) // float(calls),4)
 				table.add_row([colname, round(timed,3), calls, avg])
 				table_has_rows = True
 			else:

@@ -1,3 +1,4 @@
+from __future__ import division
 import datetime
 from qshot import Path
 from qshot.thumbnail import extract_thumbnail
@@ -64,7 +65,7 @@ def do_shot(s):
 
 	if s['cut_duration']:
 		length = '%s fr - %s sec' % (s['cut_duration'],
-		                             round(s['cut_duration']/24.0, 1))
+		                             round(s['cut_duration'] / 24, 1))
 	else:
 		length = '? fr - ? sec'
 

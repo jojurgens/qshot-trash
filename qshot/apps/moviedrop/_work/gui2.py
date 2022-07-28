@@ -4,6 +4,7 @@ Slightly newer than gui.py. Som functionality has been moved to moviedrop.MovieD
 """
 from __future__ import print_function
 
+from __future__ import division
 import os, time
 import subprocess, pprint
 from copy import deepcopy
@@ -836,7 +837,7 @@ class ExportMovieWindow(MainWindow):
 						shotdata.append(s.copy())
 					shotdata[-1]['name'] = s.pop('imseq_name')
 					try:# todo: fix in htmlbox delegate
-						shotdata[-1]['seconds'] = int(s['cut_duration']/24)
+						shotdata[-1]['seconds'] = int(s['cut_duration']//24)
 					except:
 						shotdata[-1]['seconds'] = ''
 

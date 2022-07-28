@@ -4,6 +4,7 @@ http://doc.qt.io/qt-4.8/qtreeview-members.html
 
 """
 from __future__ import print_function, absolute_import
+from __future__ import division
 from qshot.qsix import basestring, unicode, long
 from qshot.qsix import range2, map2, reload
 from qshot.qsix import cPickle
@@ -442,8 +443,8 @@ class _DragDropMixin(QtCore.QObject):
 			# draw a dark rectangle under attachment iconButtons
 			#painter.setPen(QColor(255,255,255))
 			#text = '%i items' % len(slected)
-			box = QRect(imgRect.x() + (imgRect.width()  / 2 - 25) + (offsetIncrease_X * (count-1)),
-		                imgRect.y() + (imgRect.height() / 2 - 10) + (offsetIncrease_Y * (count-1)),
+			box = QRect(imgRect.x() + (imgRect.width()  // 2 - 25) + (offsetIncrease_X * (count-1)),
+		                imgRect.y() + (imgRect.height() // 2 - 10) + (offsetIncrease_Y * (count-1)),
 		                45, 20)
 			##pixmap1 = QtGui.QPixmap.fromImage(image)
 			##box = QRect(pixmap1.width() - (totalSize[0] / 2) -25,
@@ -707,7 +708,7 @@ class _ResizeImage_mixin(object):
 			self.gridConfig['delegates']['thumbnailRatio'] = 2.39
 		ratio = self.gridConfig['delegates']['thumbnailRatio']
 
-		rowHeight = int((displayWidth/ratio))
+		rowHeight = int(displayWidth // ratio)
 		if rowHeight < self.gridConfig['delegates']['minimumRowHeight']:
 			rowHeight = self.gridConfig['delegates']['minimumRowHeight']
 
@@ -1316,8 +1317,8 @@ class _ViewBase(_DragDropMixin):
 		self._popupMessage.showMessage(' '+text+' ', timeout=timeout)
 
 		if not pos:
-			pos = QtCore.QPoint((self.width()/2) - (self._popupMessage.width()/2),
-			                    self.y()+10)
+			pos = QtCore.QPoint((self.width() // 2) - (self._popupMessage.width() // 2),
+			                    self.y() + 10)
 		self._popupMessage.updatePosition(pos)
 		return self._popupMessage
 

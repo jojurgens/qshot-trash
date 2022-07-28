@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function, absolute_import
+from __future__ import division
 __all__ = ['create']
 
 import os,sys,time
@@ -127,7 +128,7 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 			_LOG.warn(u'Stupid ÆØÅ hack')
 			name = source.name.encode('ascii', 'xmlcharrefreplace')
 			tempdir = Path.gettempdir
-			source = source.copy(Path.gettempdir()/name)
+			source = source.copy(Path.gettempdir() / name)
 	else:
 		ok = _fix_none_ascii_names(source, error_callback)
 		if not ok:
@@ -335,7 +336,7 @@ def convert_image(source, target, fit='16:9',
 		elif fit == '16:9':# or fit == 'width':
 			if fit == '16:9': # huh?
 				# Well, of course it's 16:9. I assume the block below is never reached
-				x['w'], x['h'] = target_width, int(target_width/1.777777)
+				x['w'], x['h'] = target_width, int(target_width//1.777777)
 			else:
 				_LOG.RAISE('This isnt supposed to be reached')
 				if source_width > source_height:

@@ -1,4 +1,5 @@
 from __future__ import print_function
+from __future__ import division
 import os, sys, time
 import math
 from datetime import datetime
@@ -223,7 +224,7 @@ class qHuds(Huds):
 		shot = qcm.getTimelineShot(False)
 		if shot:
 			camera = m.shot(shot, q=True, currentCamera=True)#+ '.currentCamera', type=True)
-			ratio = (p.getAttr(camera + '.horizontalFilmAperture') /
+			ratio = (p.getAttr(camera + '.horizontalFilmAperture') //
 			         p.getAttr(camera + '.verticalFilmAperture'))
 			return str(ratio)[:4]
 		return ''

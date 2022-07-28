@@ -4,6 +4,7 @@ Should at least use imseq_fast!
 """
 from __future__ import print_function
 
+from __future__ import division
 import os, time
 from UserList import UserList
 import qshot
@@ -84,7 +85,7 @@ class ImSeq(sdict):
 
 def get_thumbnail(files):
 	try:
-		frame = files[int(len(files)/2)]
+		frame = files[int(len(files)//2)]
 	except:
 		frame = files[0]
 

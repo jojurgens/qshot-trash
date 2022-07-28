@@ -41,6 +41,7 @@
 # , at line 219, in "C:\qvisten_pipeline\qshot\qshot-3.5-alpha\packages\qload\gui\grouped_view.py"
 """
 from __future__ import print_function
+from __future__ import division
 import sys
 from qshot import qgrid
 from qshot.qt import QtGui, QtCore, Qt, PainterSaveRestore
@@ -278,7 +279,7 @@ class GroupedListViewItemDelegate(tk_view.GroupedListViewItemDelegate):
         leftMinusRight = leftOffset - rightOffset
         margin = self._margin
 
-        thumbWidth = r.width() - (margin*2) - (r.width() / 2)
+        thumbWidth = r.width() - (margin*2) - (r.width() // 2)
         thumbWidth = 140
         thumbRect = QtCore.QRect(leftOffset + r.x()+margin,
                                  r.y()+margin,

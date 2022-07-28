@@ -3,6 +3,7 @@
 # out the tools they call in various other places in the code
 
 from __future__ import print_function
+from __future__ import division
 import six
 
 import os, sys

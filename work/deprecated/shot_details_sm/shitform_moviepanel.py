@@ -1,5 +1,6 @@
 """This is still in use, but it's old shitcode that should be completely rewritten"""
 from __future__ import print_function
+from __future__ import division
 import sys
 import qshot
 
@@ -41,7 +42,7 @@ class _AutoResizeScrollArera(QtGui.QScrollArea):
 		super(_AutoResizeScrollArera, self).resizeEvent(event)
 		if hasattr(self, 'thumbSucker'): #deprecated
 			w,h = self.width(), self.height()-WEBVIEW_ADD_HEIGHT
-			h2 = int(w / 1.777777)
+			h2 = int(w // 1.777777)
 			if h2 > h:
 				w2 = int(h * 1.777777)
 	##			print '@2w/h: %i/%i - w2/h2: %i/%i  -- rz: %ix%i' % (w,h,w2,h2,w2, h)
@@ -96,7 +97,7 @@ class WebView(QtWebKit.QWebView):
 ##			width = width / 100 * 97
 ##			height = height / 100 * 97
 ##		# bloody hell
-		width = width / 100 * 95
+		width = width // 100 * 95
 		height += WEBVIEW_ADD_HEIGHT # compensate for scrub bar
 		self.WEBVIEW.show()
 

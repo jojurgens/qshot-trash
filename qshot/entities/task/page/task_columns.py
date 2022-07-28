@@ -1,4 +1,5 @@
 from __future__ import print_function
+from __future__ import division
 import os, sys
 import qshot
 from qshot import qgrid
@@ -317,7 +318,7 @@ class TaskNoteCountDelegate(qgrid.delegates.BaseDelegate):
 				else:
 					noteIcon = self._icon_yellow
 
-				pos = (option.rect.x() + option.rect.width() / 2) - 6
+				pos = (option.rect.x() + option.rect.width() // 2) - 6
 				painter.drawPixmap(pos, option.rect.y()+3,  noteIcon)
 		else:
 			self.paintBackground(painter, option, index, colConfigX)

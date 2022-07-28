@@ -1,5 +1,6 @@
 from __future__ import print_function
 from __future__ import absolute_import
+from __future__ import division
 import os, time, sys
 from functools import partial
 from qshot.qsix import unicode
@@ -393,7 +394,7 @@ class ExplorerWidget(QtGui.QWidget):
 		popup.linkClicked.connect(self._on_link_clicked)
 
 		# goddamnit, this was hard:
-		pos_x = (self.width()/2)-(popup.width()/2)
+		pos_x = (self.width()//2)-(popup.width()//2)
 		globalPoint = self.mapToGlobal(QtCore.QPoint(pos_x, 30))
 		windowPoint = self.window().mapFromGlobal(globalPoint)
 		popup.updatePosition(windowPoint)

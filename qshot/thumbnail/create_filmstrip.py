@@ -1,4 +1,5 @@
 from __future__ import print_function, absolute_import
+from __future__ import division
 import six
 from qshot.qsix import map2
 from qshot.qsix import range2
@@ -366,7 +367,7 @@ class CreateThumbnailFilmstrip(object):
 				else:
 					gapsize = 15
 			else:
-				gapsize = self.length / 15
+				gapsize = self.length // 15
 				if gapsize <= 1 or self.length <= gapsize:
 					# if total self.length of shot is LESS THAN 6, use all frames
 					# if less than gapssize (15), use every other
@@ -426,7 +427,7 @@ class CreateThumbnailFilmstrip(object):
 				# Need to fugure this out, but first make thumbs work at all
 				num = self.frames[0]
 			else:
-				source = self.frames[int(len(self.frames)/2)]
+				source = self.frames[int(len(self.frames)//2)]
 				num = int(Path(source).splitnum()[1])
 
 			path = self.path % 'mov' if '%' in self.path else self.path
@@ -464,7 +465,7 @@ class CreateThumbnailFilmstrip(object):
 		if len(self.frames)<3:
 			source = Path(self.frames[0])
 		else:
-			source = Path(self.frames[int(len(self.frames)/2)])
+			source = Path(self.frames[int(len(self.frames)//2)])
 
 		if not source.exists():
 			source = None
@@ -729,7 +730,7 @@ def extract_movie_frames(movie, frames, scale='', fps=24, whole_shitbang=False, 
 
 	for i, num in enumerate(frames):
 		tm = time.time() # -accurate_seek
-		timefloat = num / float(fps)
+		timefloat = num / fps # float
 		outfile = '{out}/{fname}.{num:05d}.png'.format(**locals())
 		command = '{FFMPEG}  -ss {timefloat}   -i "{movie}"  -vframes 1  {vfilters} {outfile}'.format(**locals())
 

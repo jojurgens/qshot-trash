@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function
+from __future__ import division
 from qshot.qsix import basestring
 __all__ = ['Details', 'Form', 'prent2']
 
@@ -709,7 +710,7 @@ class _FormBase(object):
 		w = self.gui.widget
 		self._saved_popupmessage = PopupMessageWidget(w)
 		self._saved_popupmessage.showMessage('<br>'.join(lines), timeout=timeout)
-		self._saved_popupmessage.updatePosition(QtCore.QPoint((w.x()+w.width()/2),0))
+		self._saved_popupmessage.updatePosition(QtCore.QPoint((w.x()+w.width()//2),0))
 
 	def show_help(self, force):
 		self._log.debug('')

@@ -22,6 +22,7 @@ http://openalea.gforge.inria.fr
 LICENSE: CeCILL-C (compatible with LGPL)
 """
 from __future__ import print_function
+from __future__ import division
 from qshot.qsix import map2
 
 STYLESHEET = '''
@@ -332,7 +333,7 @@ class FramePlayer(QMainWindow):
 		self._fps_edit.setValue(fps)
 
 	def _fps_changed (self, fps) :
-		self._timer.setInterval(int(1000. / fps) )
+		self._timer.setInterval(int(1000. // fps) )
 
 	############################################
 	#

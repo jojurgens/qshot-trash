@@ -4,6 +4,7 @@ translator and generates the appropriate shots and tracks in Maya. Or vice
 versa.
 """
 from __future__ import print_function
+from __future__ import division
 import os
 import re
 import tempfile
@@ -391,13 +392,13 @@ class Importer(ImportExport):
 				transitionTime = 0
 
 				if alignments[i] == "center":
-					transitionTime = float(int((ends[i]+starts[i])/2))
+					transitionTime = float(int((ends[i]+starts[i])//2))
 				elif alignments[i] == "start-black" or alignments[i] == "start":
 					transitionTime = starts[i]
 				elif alignments[i] == "end-black" or alignments[i] == "end":
 					transitionTime = ends[i]
 				elif applyLeft and applyRight:
-					transitionTime = float(int((ends[i]+starts[i])/2))
+					transitionTime = float(int((ends[i]+starts[i])//2))
 				elif applyLeft:
 					transitionTime = ends[i]
 				elif applyRight:

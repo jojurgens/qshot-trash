@@ -1,4 +1,5 @@
 from __future__ import print_function
+from __future__ import division
 from qshot.qsix import basestring
 from qshot.qsix import unicode
 from qshot.qsix import map2
@@ -380,7 +381,7 @@ class MsToQshot(TaskList):
 
 
 			if ms_key in ('ActualWork', 'RemainingWork', 'Work'):
-				change['MS_VALUE3'] = round(ms_value_old / 60 / 7.5, 2)
+				change['MS_VALUE3'] = round(ms_value_old // 60 // 7.5, 2)
 
 
 

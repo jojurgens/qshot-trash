@@ -1,6 +1,7 @@
 # -*- coding: utf-8-*-
 
 from __future__ import print_function
+from __future__ import division
 import os
 #os.environ['RUNNING_UNITTEST'] = 'True'
 
@@ -676,7 +677,7 @@ class test_Path(unittest.TestCase):
 		#time2 = p2.modified().datetime
 		#print p1.modified().datetime, '\n', p2.modified().datetime
 		#print time1, '\n', time2
-		assert (p1.modified().datetime - p2.modified().datetime).seconds / 60 / 60 == 23
+		assert (p1.modified().datetime - p2.modified().datetime).seconds // 60 // 60 == 23
 		#assert (time1 - time2).seconds / 60 / 60 == 23
 
 		p1.set_time(now=True)
@@ -687,7 +688,7 @@ class test_Path(unittest.TestCase):
 		time1 = p1.modified().datetime
 		p2.set_time(1)
 		time2 = p2.modified().datetime
-		assert (time2 - time1).seconds / 60 == 23
+		assert (time2 - time1).seconds // 60 == 23
 
 	def test_read(self):
 		if not os.name == 'nt':

@@ -1,4 +1,5 @@
 from __future__ import print_function, absolute_import
+from __future__ import division
 __all__ = ['create_note_thumbnail']
 
 import traceback

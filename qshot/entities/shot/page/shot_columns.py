@@ -1,3 +1,4 @@
+from __future__ import division
 import qshot
 from qshot import qgrid
 from qshot import constants as c
@@ -468,7 +469,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 	def dataSetter_anim_days(self, item, rowObject, colConfig, rowData):
 		fps = rowData['project'].get('fps') or qshot.constants.FPS_DEFAULT
 		if rowData['cut_duration'] and rowData['sec_per_day']:
-			value = (rowData['cut_duration'] / fps) / rowData['sec_per_day']
+			value = (rowData['cut_duration'] // fps) // rowData['sec_per_day']
 		else:
 			return qgrid.columns.EMPTY_CELL
 

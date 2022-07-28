@@ -1,6 +1,7 @@
 """Simple benchmark to compare the speed of scandir.walk() with os.walk()."""
 from __future__ import print_function
 
+from __future__ import division
 import optparse
 import os
 import stat
@@ -141,7 +142,7 @@ def benchmark(path, get_size=False):
 ##            sizes['os_walk'], sizes['scandir_walk'][0], equality))
 
     print('os.walk took {0:.3f}s, scandir.walk took {1:.3f}s -- {2:.1f}x as fast'.format(
-          os_walk_time, scandir_walk_time, os_walk_time / scandir_walk_time))
+          os_walk_time, scandir_walk_time, os_walk_time // scandir_walk_time))
 
 
 if __name__ == '__main__':

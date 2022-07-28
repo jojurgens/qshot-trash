@@ -1,3 +1,4 @@
+from __future__ import division
 import os
 import qshot
 from qshot import Path
@@ -124,8 +125,8 @@ def create_xsheet(projectname, xsheet_path,
                    dry_run = False):
 
 	if length_audio:
-		length_audio_ms = int((length_audio / float(fps)) * 1000000)
-		pre_silence_ms = int((pre_silence / float(fps)) * 1000000)
+		length_audio_ms = int((length_audio // float(fps)) * 1000000)
+		pre_silence_ms = int((pre_silence // float(fps)) * 1000000)
 	else:
 		length_audio_ms = 0
 		pre_silence_ms = 0

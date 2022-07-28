@@ -30,6 +30,7 @@ Creation Date:  November 17, 2009
 
 """
 from __future__ import print_function
+from __future__ import division
 from qshot.qsix import reload
 from qshot.qsix import range2
 
@@ -160,7 +161,7 @@ def addShotPlaylistPanel(panel):
 	shotLayoutForm = str(p.formLayout('shotLayout'))
 
 	# Create the column headers.
-	numCols = len(keys) / 2
+	numCols = len(keys) // 2
 	i = 0
 	key = ""
 	width = 0
@@ -425,7 +426,7 @@ def getPlaylistCellWidgets(key):
 		return widgets
 
 	keys = getPlaylistRowFormat()
-	numCols = len(keys) / 2
+	numCols = len(keys) // 2
 	# Find the column index containing the key.
 	keyIndex = 0
 	for keyIndex in range2(0, numCols):
@@ -496,7 +497,7 @@ def buildShotScrollArea(scrollLayout):
 ##	p.melGlobals.initVar('string', 'gShotPlaylistShotWidgets')
 	global gShotPlaylistShots
 	keys = getPlaylistRowFormat()
-	numCols = len(keys) / 2
+	numCols = len(keys) // 2
 	# Create the shot rows.
 	gShotPlaylistShotWidgets = p.rowColumnLayout('shotRows',
 	                                             numberOfColumns = numCols)
@@ -770,7 +771,7 @@ def createPlaylistCell(shot, key, parent):
 							  "sequenceManager -currentTime `getAttr "+$shot+".sequenceStartFrame`;"+
 							  "setTimelineRange "+$shot);'''
 	if key=="SECONDS":
-		length = float((localEndTime - localStartTime + 1.0) / 24.0)
+		length = float((localEndTime - localStartTime + 1.0) // 24.0)
 		lengthText =  str(length).split('.')[0]
 
 		if '.' in str(length):

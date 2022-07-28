@@ -5,6 +5,7 @@ used as a mixin with other types of widgets, such as QLabel. There's
 probaly a smnarter way to achieve this, but I'm lazy
 """
 from __future__ import print_function, absolute_import
+from __future__ import division
 __all__ = ['FilmStripDelegateMixin']
 
 import os, time
@@ -128,24 +129,24 @@ class FilmStripDelegateMixin(object):
 
 		if VIEW_TYPE=='cardView':
 			rectWidth = rectWidth - 180
-			imageHeight = rectWidth / self.delegateConfig['thumbnailRatio']
+			imageHeight = rectWidth // self.delegateConfig['thumbnailRatio']
 
 		elif VIEW_TYPE=='boxView':
-			imageHeight = rectWidth / self.delegateConfig['thumbnailRatio']
+			imageHeight = rectWidth // self.delegateConfig['thumbnailRatio']
 
 		else:
 			# standard grid view
 			if thumbOrigHeight and scaleFactor:
 				if self.isUnderCursor(index) and filmstrip:
-					imageHeight = thumbOrigHeight / scaleFactor
+					imageHeight = thumbOrigHeight // scaleFactor
 				else:
-					imageHeight = thumbOrigHeight / scaleFactor
+					imageHeight = thumbOrigHeight // scaleFactor
 			else:
 				imageHeight = 123
 			imageHeight = RECT.height()
 		try:
-			origFactor  = float(thumbOrigWidth)/float(thumbOrigHeight)
-			finalFactor = float(rectWidth)/float(imageHeight)
+			origFactor  = float(thumbOrigWidth)//float(thumbOrigHeight)
+			finalFactor = float(rectWidth)//float(imageHeight)
 		except:
 			# UGLY UGLY UGLY - none standard aspect ratios hack
 			origFactor = finalFactor = 1
@@ -185,14 +186,14 @@ class FilmStripDelegateMixin(object):
 
 			if thumbOrigWidth == thumbOrigHeight:
 				# square thumbnail
-				centerImageOffset = int((w - pixmap_width)/2)
+				centerImageOffset = int((w - pixmap_width)//2)
 
 			if VIEW_TYPE=='cardView':
 				centerImageOffset = 0
 			elif VIEW_TYPE=='boxView':
 				centerImageOffset = 0
 			else:
-				centerImageOffset = int((w - pixmap_width)/2)
+				centerImageOffset = int((w - pixmap_width)//2)
 				if centerImageOffset < 0:
 					centerImageOffset = 0
 
@@ -320,14 +321,14 @@ class FilmStripDelegateMixin(object):
 		# example, so this needs to be looked into
 		if is_thumbnail and (int(origFactor) != int(finalFactor)):
 			if not THUMBNAIL_CONFIG['scaleTwice']:
-				pixmap = pixmap.scaled(int(thumbOrigWidth/scaleFactor), imageHeight,
+				pixmap = pixmap.scaled(int(thumbOrigWidth//scaleFactor), imageHeight,
 				                       *THUMBNAIL_CONFIG['quality'])
 			else:
 				# First scale up image to twice the desired size, then scale it
 				# down to target size. This gives better quality, but is twice as slow
 				# Huh - why scale up to 12? Must be a typo
 				pixmap = pixmap.scaled(thumbOrigWidth*12, imageHeight*2)\
-				               .scaled(int(thumbOrigWidth/scaleFactor), imageHeight,
+				               .scaled(int(thumbOrigWidth//scaleFactor), imageHeight,
 				                       *THUMBNAIL_CONFIG['quality'])
 		elif thumbnail:
 			pixmap = self._scaleThumbnail(pixmap, rectWidth, imageHeight,
@@ -418,7 +419,7 @@ class FilmStripDelegateMixin(object):
 			thumbnail['imageHeight'] = thumbOrigHeight## pixmap.height()
 			if thumbnail['imageHeight']==0:
 				return
-			scaleFactor = float(thumbnail['imageHeight']) / float(RECT.height())
+			scaleFactor = float(thumbnail['imageHeight']) // float(RECT.height())
 		else:
 			# HACK! ugly temp if missing thumb
 			pixmap = self._transparent_png
@@ -612,14 +613,14 @@ class FilmStripDelegateMixin(object):
 		if frameCount == 0:
 			# Only seen this on kutoppen/Sequence/3112/q044.0_filmstrip_%i.jpg
 			frameCount = len(filmstrip['framenums'])
-		unitsPerFrame = frameWidth / frameCount ## config['unitsPerFrame'].value()# / scaleFactor
-		scaleFactor = float(filmstrip['imageHeight']) / float(rect.height())
+		unitsPerFrame = frameWidth // frameCount ## config['unitsPerFrame'].value()# / scaleFactor
+		scaleFactor = float(filmstrip['imageHeight']) // float(rect.height())
 
 		mouseLocalX_scaled = mouseLocalX * scaleFactor
 		if mouseLocalX_scaled == 0:
 			mouseLocalX_scaled = 1
 
-		offset = int(frameWidth * int(mouseLocalX_scaled / unitsPerFrame))
+		offset = int(frameWidth * int(mouseLocalX_scaled // unitsPerFrame))
 
 		# hacky: just make sure we dont move past the width of image
 		if offset > filmstrip['imageWidth']-frameWidth:

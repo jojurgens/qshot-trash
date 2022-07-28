@@ -1,4 +1,5 @@
 from __future__ import print_function
+from __future__ import division
 from qube_jobinfo3 import *
 from qshot.qsix import map2
 
@@ -107,7 +108,7 @@ def save_agenda_csv(qubejobs, filepaths, updated_after=None, ids=None):
 
 			    # fix timecumulative_min on incomplete agendas!
 			    'elapsed':   wrk['summary']['timetotal_mins'],
-			    'elapsed_hrs': round(wrk['summary']['timetotal_mins'] / 60, 1),
+			    'elapsed_hrs': round(wrk['summary']['timetotal_mins'] // 60, 1),
 			    'cpu_mins':  wrk['summary']['timecumulative_mins']
 			})
 			if wrk['timecomplete']:

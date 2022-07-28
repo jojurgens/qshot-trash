@@ -1,3 +1,4 @@
+from __future__ import division
 import time
 
 import qshot
@@ -193,9 +194,9 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
 		result = {'value': frames, 'sort': frames}
 
 		if frames > 3600:
-			result['display'] = '{0:.1f} min'.format((float(frames) / 24) / 60)
+			result['display'] = '{0:.1f} min'.format((frames / 24) // 60) # float
 		else:
-			result['display'] = '{0:01d} sec'.format(frames / 24)
+			result['display'] = '{0:01d} sec'.format(frames // 24)
 		return result
 
 	def dataSetter_shotCount(self, item, rowObject, colConfig, rowData):

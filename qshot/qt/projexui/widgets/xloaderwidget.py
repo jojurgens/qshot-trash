@@ -4,6 +4,7 @@
 Extends the base QLineEdit class to support some additional features like \
 setting hints on line edits.
 """
+from __future__ import division
 
 # define authorship information
 __authors__         = ['Eric Hulser']
@@ -59,14 +60,14 @@ class XLoaderProgressBar(QProgressBar):
             if not maximum:
                 maximum = 1.0
 
-            perc = self.value() / maximum
+            perc = self.value() // maximum
             painter.setBrush(Qt.gray)
-            painter.drawRect(x,(self.height() - 8) / 2, w * perc, 8)
+            painter.drawRect(x,(self.height() - 8) // 2, w * perc, 8)
 
             # draw border
             painter.setBrush( Qt.NoBrush )
             painter.setPen( Qt.white )
-            painter.drawRect( x, (self.height() - 8) / 2, w, 8)
+            painter.drawRect( x, (self.height() - 8) // 2, w, 8)
 
 #------------------------------------------------------------------------------
 

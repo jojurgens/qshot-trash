@@ -1,6 +1,7 @@
 # -*- coding: utf-8-*-
 # Butt ugly code. This is just a quick hack that isn't really supported any longer
 
+from __future__ import division
 import qshot
 from qshot.qt import QtGui, QtCore, Qt, QT_VERSION
 from qshot.qt.QtWebKit import _ENABLE_QTWEBKIT

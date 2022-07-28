@@ -11,6 +11,7 @@
 # allow context manager in python 2.5
 from __future__ import with_statement
 
+from __future__ import division
 import math
 import traceback
 import re
@@ -453,7 +454,7 @@ class PythonInputWidget(QtGui.QPlainTextEdit):
 
             # break the number of spaces down in to multiples of 4
             # so that we indent to whole levels of 4
-            r = n_spaces / 4.0
+            r = n_spaces // 4.0
             if r.is_integer():
                 n_spaces = n_spaces + 4
             else:
@@ -474,7 +475,7 @@ class PythonInputWidget(QtGui.QPlainTextEdit):
             indentation, rest_of_line = self._split_indentation(line)
             n_spaces = self._get_indentation_length(indentation)
 
-            r = n_spaces / 4.0
+            r = n_spaces // 4.0
             if r.is_integer():
                 n_spaces = n_spaces - 4
             else:

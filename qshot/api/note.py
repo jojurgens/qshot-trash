@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function, absolute_import
+from __future__ import division
 from qshot.qsix import basestring
 from qshot.qsix import long
 from qshot.qsix import unicode

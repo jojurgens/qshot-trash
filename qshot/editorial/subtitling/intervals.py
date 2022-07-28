@@ -1,3 +1,4 @@
+from __future__ import division
 from qshot.qsix import long
 from qshot.qsix import unicode
 
@@ -9,11 +10,11 @@ def is_interval(x):
 
 class Interval(object):
 	"""Generic intervals
-	
+
 	Interval((a, b))
 	Interval(a, b)
 	Interval(different_interval)
-	"""  
+	"""
 	__slots__ = ("a", "b")
 	def __init__(self, points, n2=False):
 		"""Initialize an interval. Will sort if necessary"""
@@ -88,7 +89,7 @@ class Interval(object):
 	def hit(self, point):
 		"Get ratio of point to interval intersection. Not clamped."
 		#assert is_number(point)
-		return (float(point)-self.a)/self.length()
+		return (point - self.a) / self.length() # float
 
 	def touch_point(self, v):
 		"""Test if a point is touching or inside interval"""
@@ -192,7 +193,7 @@ def test_intervals():
 	# Always length 2
 	assert len(i1) == 2
 	# equal, greater, less tahn
-	assert i1 < i2                     
+	assert i1 < i2
 	assert i2 > i1
 	assert i1 == i1
 	# test if a value is inside the interval
@@ -204,7 +205,7 @@ def test_intervals():
 	# test if a range is (completely) inside another
 	assert i3 in i1
 	assert not i2 in i1
-	# Test if point is touching. 
+	# Test if point is touching.
 	i = Interval(1, 2)
 	t = [(0, False), (1, True), (1.5, True), (2, True), (3, False)] # All five test cases, note it is inclusive
 	for v, b in t:
@@ -224,9 +225,9 @@ def test_intervals():
 	mid = Interval(25, 75)
 	contain_cases = (
 		# Both sides
-		((0, 10), False),   ((90, 100), False), 
+		((0, 10), False),   ((90, 100), False),
 		# All cases on the start
-		((0, 25), False),   ((0, 50), False), 
+		((0, 25), False),   ((0, 50), False),
 		((0, 75), False),   ((0, 100), False),
 		# From the inside to end
 		((25, 100), False), ((50, 100), False),
@@ -241,12 +242,12 @@ def test_intervals():
 	mid = Interval(25, 75)
 	touch_cases = (
 		# Both sides
-		((0, 10), False),   
-		((90, 100), False), 
+		((0, 10), False),
+		((90, 100), False),
 		# All cases on the start
-		((0, 25), True),  
-		((0, 50), True), 
-		((0, 75), True), 
+		((0, 25), True),
+		((0, 50), True),
+		((0, 75), True),
 		((0, 100), True),
 		# From the inside to end
 		((25, 100), True),
@@ -264,12 +265,12 @@ def test_intervals():
 	mid = Interval(25, 75)
 	overlap_cases = (
 		# Both sides
-		((0, 10), False),   
-		((90, 100), False), 
+		((0, 10), False),
+		((90, 100), False),
 		# All cases on the start
-		((0, 25), False),  
-		((0, 50), True), 
-		((0, 75), True), 
+		((0, 25), False),
+		((0, 50), True),
+		((0, 75), True),
 		((0, 100), True),
 		# From the inside to end
 		((25, 100), True),
@@ -287,12 +288,12 @@ def test_intervals():
 	mid = Interval(25, 75)
 	overlap_cases = (
 		# Both sides
-		((0, 10), (0, 10), False),   
-		((90, 100), (90, 100), False), 
+		((0, 10), (0, 10), False),
+		((90, 100), (90, 100), False),
 		# All cases on the, (0, 10) start
-		((0, 25), (0, 25), False),  
-		((0, 50), (25, 50), True), 
-		((0, 75), (25, 75), True), 
+		((0, 25), (0, 25), False),
+		((0, 50), (25, 50), True),
+		((0, 75), (25, 75), True),
 		((0, 100), (25, 75), True),
 		# From the inside to, (0, 10) end
 		((25, 100), (25, 75), True),

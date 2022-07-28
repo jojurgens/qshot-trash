@@ -6,6 +6,7 @@ License: http://unlicense.org/
 """
 from __future__ import print_function
 
+from __future__ import division
 __version__ = (1, 5)
 
 import os
@@ -435,7 +436,7 @@ class CompleterWidget(QtGui.QWidget):
 		screen = QtGui.QDesktopWidget().screenGeometry(cursor)
 
 		# Get window position so cursor is just over text input
-		xpos = cursor.x() - (self.width()/2)
+		xpos = cursor.x() - (self.width()//2)
 		ypos = cursor.y() - 13
 
 		# Clamp window location to prevent it going offscreen

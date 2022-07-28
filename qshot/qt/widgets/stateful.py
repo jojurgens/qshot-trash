@@ -4,6 +4,7 @@ The saving is done by qshot.gui.main_config, while the settings are applied
 when the widgets are built (or when is it shown - don't remember)
 """
 from __future__ import print_function
+from __future__ import division
 import sys, time
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
@@ -149,8 +150,8 @@ class SplitterHandle(QtGui.QSplitterHandle):
 			bgColor = QtGui.QColor(*qtstyle.colors.WINDOW_RGB)
 
 		r = self.rect()
-		w2 = r.width() / 2
-		h2 = r.height() / 2
+		w2 = r.width() // 2
+		h2 = r.height() // 2
 
 		painter.fillRect(r, bgColor)
 

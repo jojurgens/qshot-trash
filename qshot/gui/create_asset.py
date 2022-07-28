@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
 from __future__ import absolute_import
+from __future__ import division
 from qshot.qsix import unicode
 from qshot.qsix import range2
 from qshot.qsix import map2

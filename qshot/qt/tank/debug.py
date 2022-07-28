@@ -16,6 +16,7 @@ from __future__ import print_function
 # agreement to the Shotgun Pipeline Toolkit Source Code License. All rights
 # not expressly granted therein are reserved by Shotgun Software Inc.
 
+from __future__ import division
 import sys
 import gc
 
@@ -48,7 +49,7 @@ class GarbageMan(object):
         self.bytes_before = 0
         if sys.platform == "Darwin":
             import resource
-            self.bytes_before = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0 / 1024.0
+            self.bytes_before = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024.0 // 1024.0
 
     def track_object(self, name, obj):
         monitor_qobject_lifetime(obj, name)
@@ -63,7 +64,7 @@ class GarbageMan(object):
         gc.collect()
         bytes_after = 0
         if sys.platform == "Darwin":
-            bytes_after = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0 / 1024.0
+            bytes_after = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024.0 // 1024.0
         num_objects_after = len(gc.get_objects())
 
         # and report any difference in memory usage:
@@ -91,7 +92,7 @@ def dbg_info(func):
         bytes_before = 0
         if sys.platform == "Darwin":
             import resource
-            bytes_before = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0 / 1024.0
+            bytes_before = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024.0 // 1024.0
 
         # run the function:
         res = func(*args, **kwargs)
@@ -105,7 +106,7 @@ def dbg_info(func):
         gc.collect()
         bytes_after = 0
         if sys.platform == "Darwin":
-            bytes_after = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0 / 1024.0
+            bytes_after = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024.0 // 1024.0
         num_objects_after = len(gc.get_objects())
 
         # and report any difference in memory usage:

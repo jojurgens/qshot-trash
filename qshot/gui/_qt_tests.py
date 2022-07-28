@@ -1,5 +1,6 @@
 from __future__ import print_function
 from __future__ import absolute_import
+from __future__ import division
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qsix import range2
@@ -87,7 +88,7 @@ def cycleAllPages(window):
 			splitter = page.GUI.page_layout.centerSplitter
 			hSplitSize = splitter.sizes()
 			if hSplitSize[1] < 40:
-				splitter.setSizes([hSplitSize[0]/2,hSplitSize[0]/2])
+				splitter.setSizes([hSplitSize[0]//2,hSplitSize[0]//2])
 				QtGui.QApplication.processEvents()
 
 			# attempt to make RightTab visible by setting QSplitter sizes
@@ -95,7 +96,7 @@ def cycleAllPages(window):
 			vSplitSize = splitter.sizes()
 			QtGui.QApplication.processEvents()
 			if vSplitSize[1] < 40:
-				splitter.setSizes([vSplitSize[0]/2,vSplitSize[0]/2])
+				splitter.setSizes([vSplitSize[0]//2,vSplitSize[0]//2])
 				QtGui.QApplication.processEvents()
 
 			# todo: Fix load when tab is first shown
@@ -223,7 +224,7 @@ def runGalleryTest(window):
 	splitter = pageGui.page_layout.centerSplitter
 	hSplitSize = splitter.sizes()
 	if hSplitSize[1] < 40:
-		splitter.setSizes([hSplitSize[0]/2,hSplitSize[0]/2])
+		splitter.setSizes([hSplitSize[0]//2,hSplitSize[0]//2])
 		QtGui.QApplication.processEvents()
 
 	# selevt char
@@ -262,7 +263,7 @@ def clickGridTest(windowOrGrid, clicks=100, doubleClick=False, afterClick=None):
 	rowHeight = view.gridConfig['delegates'].get('thumbnailWidth', 35)
 
 	rows_y = [0]
-	for x in range2(int(h/rowHeight)):
+	for x in range2(int(h//rowHeight)):
 		rows_y.append(int(rows_y[-1]+rowHeight-5))
 
 	y = 0

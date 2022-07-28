@@ -16,6 +16,7 @@ they are optional.::
 * author		Blur Studio
 * date		11/18/09
 '''
+from __future__ import division
 from _import_modules import *
 from qshot.qt.QtCore import Qt, QRectF, QLine
 from qshot.qt.QtGui import QColor, QItemDelegate, QPen, QLineEdit, QTextDocument, QLinearGradient, QBrush
@@ -281,8 +282,8 @@ class ImageDelegate(GridDelegate):
 			pixmap = QtGui.QPixmap(str(data['value_display']))
 			if pixmap.width() > 0 and pixmap.height() > 0:
 				rect = option.rect
-				w_margin = max(0, rect.width() - pixmap.width())/2 + self.margin
-				h_margin = max(0, rect.height()- pixmap.height())/2 + self.margin
+				w_margin = max(0, rect.width() - pixmap.width())//2 + self.margin
+				h_margin = max(0, rect.height()- pixmap.height())//2 + self.margin
 				rect = QtCore.QRect(rect.left() + w_margin,
 								    rect.top() + h_margin ,
 								    rect.width() - w_margin * 2,

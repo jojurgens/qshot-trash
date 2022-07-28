@@ -1,4 +1,5 @@
 from __future__ import print_function
+from __future__ import division
 import os, sys, imp
 import datetime as dt
 import sys
@@ -119,7 +120,7 @@ Running ArntzenSync (tm)
 				if diff < 300:
 					diff = '%i seconds' % diff
 				else:
-					diff = '%i minutes' % (diff/60)
+					diff = '%i minutes' % (diff//60)
 				if verbosity:
 					print('\nSKIP %s:\n\tTarget is newer than source, for some reason'
 						  '\n\tSOURCE: %s\n\tTARGET: %s (%s)'

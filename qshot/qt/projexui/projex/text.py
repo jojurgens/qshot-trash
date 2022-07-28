@@ -2,6 +2,7 @@
 
 """ Defines a variety of useful string operators and methods. """
 
+from __future__ import division
 from qshot.qsix import unicode
 from qshot.qsix import map2
 from qshot.qsix import range2
@@ -628,7 +629,7 @@ def __sectioned(text, sections=1):
     text = nativestring(text)
     if not text:
         return ''
-    count = len(text) / max(1, sections)
+    count = len(text) // max(1, sections)
     return ' '.join([text[i:i + count] for i in range2(0, len(text), count)])
 
 

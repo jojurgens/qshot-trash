@@ -1,3 +1,4 @@
+from __future__ import division
 import os
 os_path_getsize = os.path.getsize
 import datetime as dt
@@ -127,7 +128,7 @@ def size_pretty(path, size=None, round_kb=0, round_mb=0, round_gb=1):
 		if size > lim:
 			continue
 		else:
-			calculated_size = size / float(lim/2**10)
+			calculated_size = size // float(lim / 2 ** 10)
 			round_ = rounds_[suf]
 			if rounds_[suf]==0:
 				return int(calculated_size).__str__()+' '+suf

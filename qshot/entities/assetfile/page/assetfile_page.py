@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
 
+from __future__ import division
 import os
 import subprocess
 import warnings
@@ -233,7 +234,7 @@ class Page(entity_page.EntityPage):
 			self.popup = PopupMessageWidget(self.widget)
 		self.popup.showMessage('<br>'.join(lines), timeout=timeout)
 
-		left_pos = (self.widget.width()/2) - (self.popup.width()/2)
+		left_pos = (self.widget.width() // 2) - (self.popup.width() // 2)
 		self.popup.updatePosition(QtCore.QPoint(left_pos, 40))
 		return self.popup
 

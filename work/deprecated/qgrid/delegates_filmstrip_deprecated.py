@@ -1,5 +1,6 @@
 from __future__ import print_function
 
+from __future__ import division
 def _useThreading(self):
 	if not qshot.qt.PIXMAP_THREAD:
 		return False
@@ -286,13 +287,13 @@ def _scalePixmap__SPEEDTEST(pixmap, thumbnail, is_thumbnail, origFactor, finalFa
 	if is_thumbnail and int(origFactor) != int(finalFactor):
 
 		tm = ttime()
-		pixmap = pixmap.scaled(int(thumbOrigWidth/scaleFactor), imageHeight,
+		pixmap = pixmap.scaled(int(thumbOrigWidth//scaleFactor), imageHeight,
 	                           *TCNF['quality'])
 		TIMING_PIXMAPS['scale_1'] += ttime()-tm
 
 		tm = ttime()
 		pixmap = pixmap.scaled(thumbOrigWidth*2, imageHeight*2)\
-	        .scaled(int(thumbOrigWidth/scaleFactor), imageHeight,
+	        .scaled(int(thumbOrigWidth//scaleFactor), imageHeight,
 	                *TCNF['quality'])
 		TIMING_PIXMAPS['scale_2'] += ttime()-tm
 

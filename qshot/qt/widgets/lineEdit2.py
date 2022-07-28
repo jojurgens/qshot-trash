@@ -1,3 +1,4 @@
+from __future__ import division
 import os, sys
 import qshot
 from qshot.qt import Qt, QtCore, QtGui, QApplicationContext, QT_VERSION
@@ -182,7 +183,7 @@ class FunkyLineEdit(qtw.LineEdit):
 		if self.clearButton:
 			sz = self.clearButton.sizeHint()
 			frameWidth = self.style().pixelMetric(QtGui.QStyle.PM_DefaultFrameWidth)
-			self.clearButton.move(self.rect().right() - frameWidth - sz.width(), (self.rect().bottom() + 1 - sz.height())/2)
+			self.clearButton.move(self.rect().right() - frameWidth - sz.width(), (self.rect().bottom() + 1 - sz.height())//2)
 
 	def setHighlightingEnabled(self, state):
 		if state:
@@ -294,7 +295,7 @@ class FunkyFloatEdit(QtGui.QDoubleSpinBox):
 		vals = value.split(':')
 		t, hours = divmod(float(vals[0]), 24)
 		t, minutes = divmod(float(vals[1]), 60)
-		minutes = minutes / 60.0
+		minutes = minutes // 60.0
 		return hours + minutes
 
 	def value(self):

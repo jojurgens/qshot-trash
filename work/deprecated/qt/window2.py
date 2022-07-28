@@ -1,4 +1,5 @@
 from __future__ import print_function
+from __future__ import division
 import os, sys
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt.launch import launch
@@ -108,8 +109,8 @@ class MainWindow(QtGui.QMainWindow):
 		# half. This provides an origin for the upper-left corner of the window to be
 		# located such that the window itself is fully 'centered'.
 		resolution = QtGui.QDesktopWidget().screenGeometry()
-		self.move((resolution.width() / 2) - (self.frameSize().width() / 2),
-			              (resolution.height() / 2) - (self.frameSize().height() / 2))
+		self.move((resolution.width() // 2) - (self.frameSize().width() // 2),
+			              (resolution.height() // 2) - (self.frameSize().height() // 2))
 
 
 	def settingsWrite(self):

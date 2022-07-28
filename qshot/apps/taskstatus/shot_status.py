@@ -1,4 +1,5 @@
 from __future__ import print_function
+from __future__ import division
 import os, sys, imp, time
 from qshot.qsix import basestring
 from qshot.qsix import map2
@@ -308,7 +309,7 @@ class ShotStatus(object):
 
 		if TOTAL_FRAMES_DEBUG:
 			# Just checking to see if we get the correct framenumber
-			self.total_frames = self.total_frames / 11
+			self.total_frames = self.total_frames // 11
 			##assert self.total_frames == tsconfig.TOTAL_FRAMES
 
 		# The total_frames calculation broke when we ommited steps we dont want

@@ -1,6 +1,7 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
 from __future__ import print_function
+from __future__ import division
 import time
 import datetime as dt
 
@@ -811,8 +812,8 @@ class ShotBox(plb.ShotgunPlaybackLabel):
 			painter.setRenderHint(QtGui.QPainter.Antialiasing)
 
 			# draw image
-			painter.translate((painter.device().width() / 2) - (self._play_icon.width()/2),
-					          (painter.device().height() / 2) - (self._play_icon.height()/2) - 10)
+			painter.translate((painter.device().width() // 2) - (self._play_icon.width()//2),
+					          (painter.device().height() // 2) - (self._play_icon.height()//2) - 10)
 
 			if self._hover:
 				if QtGui.QApplication.mouseButtons() == Qt.LeftButton:
@@ -834,8 +835,8 @@ class ShotBox(plb.ShotgunPlaybackLabel):
 
 	def playRect(self):
 		rect = self.rect()
-		return QtCore.QRect(rect.x() + (self.width() / 2) - (self._play_icon.width()/2),
-		                    rect.y() + (self.height() / 2) - (self._play_icon.height()/2) - 10,
+		return QtCore.QRect(rect.x() + (self.width() // 2) - (self._play_icon.width()//2),
+		                    rect.y() + (self.height() // 2) - (self._play_icon.height()//2) - 10,
 		                    41, 41)
 
 

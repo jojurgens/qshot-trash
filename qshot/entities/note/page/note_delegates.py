@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
 
+from __future__ import division
 __all__ = ['NoteIconDelegate', 'NoteSummaryDelegate']
 import os
 import qshot
@@ -160,7 +161,7 @@ class NoteSummaryDelegate(NoteIconDelegate):
 		x += 3 + self.extraSpaceLeft
 		y += 3
 		if self.extraSpace and not self.compact:
-			y += (self.extraSpace / 2)
+			y += (self.extraSpace // 2)
 
 		align = Qt.AlignLeft|Qt.AlignTop
 

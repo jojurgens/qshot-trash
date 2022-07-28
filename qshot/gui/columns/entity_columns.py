@@ -1,4 +1,5 @@
 from __future__ import absolute_import
+from __future__ import division
 import qshot
 from qshot import qgrid
 from qshot.qt import QtGui,Qt,QtCore
@@ -226,7 +227,7 @@ class NoteCountDelegate(qgrid.delegates.BaseDelegate):
 
 		noteCount = rowDataX.get('note_count')
 		if noteCount and cellDataX['pixmap'] is not None:
-			pos = (option.rect.x() + option.rect.width() / 2) - 4
+			pos = (option.rect.x() + option.rect.width() // 2) - 4
 			painter.drawPixmap(pos, option.rect.y()+3, cellDataX['pixmap'])
 
 

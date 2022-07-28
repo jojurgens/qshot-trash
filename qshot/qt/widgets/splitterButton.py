@@ -1,3 +1,4 @@
+from __future__ import division
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 
@@ -31,8 +32,8 @@ class SplitterButton(QtGui.QPushButton):
 		if self._mouseOver:
 			highlightRect = QtCore.QRect(r.x(),r.y()+3, r.width(),6)
 			painter.fillRect(highlightRect, QtGui.QBrush(QtGui.QColor(166,166,166)))
-		painter.drawRect(r.x()+(r.width()/4), r.y()+5,
-	                     (r.width()/4)*2, 1)
+		painter.drawRect(r.x()+(r.width()//4), r.y()+5,
+	                     (r.width()//4)*2, 1)
 		painter.restore()
 
 	def setParentHeight(self, height):

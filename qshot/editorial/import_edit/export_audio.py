@@ -1,5 +1,6 @@
 from __future__ import print_function, absolute_import
 
+from __future__ import division
 import qshot
 from qshot.editorial import export_audio as export_audio
 from qshot.sql.model import Project, Sequence, Shot
@@ -45,7 +46,7 @@ class ExportAudio(object):
 			    'shot_end':      s.edit_out+1,
 			    #'length_audio':  s.cut_duration,
 			    'fps':           fps,
-			    'audio_offset':  (float(s.edit_in) / fps * -1) if s.edit_in else 0,
+			    'audio_offset':  (s.edit_in / fps * -1) if s.edit_in else 0,  # float
 			    'overwrite':     overwrite,
 			    'skip_existing': skip_existing,
 			    'dry_run':       dry_run

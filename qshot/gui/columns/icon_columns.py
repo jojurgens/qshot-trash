@@ -1,4 +1,5 @@
 # Collecting all columns that use icons. Not much in use yet
+from __future__ import division
 import time
 
 import qshot
@@ -50,7 +51,7 @@ class IconTextDelegate(qgrid.delegates.BaseDelegate):
 		if width <= self.narrowColumn_iconOnly:
 			if icon:
 				# Show icon in middle of volumn
-				iconPos = (x + (width - icon.rect().width()) / 2, y + 2)
+				iconPos = (x + (width - icon.rect().width()) // 2, y + 2)
 				if self.narrowColumn_textBelow:
 					textPos = (x+2, y + icon.rect().height() + 2)
 				else:
@@ -95,7 +96,7 @@ class IconTextDelegate_scaleIcon(IconTextDelegate):
 				icon = cellDataX.get('pixmap_big')
 				if icon:
 					# Show icon in middle of volumn
-					iconPos = (x + (width - icon.rect().width()) / 2, y + 2)
+					iconPos = (x + (width - icon.rect().width()) // 2, y + 2)
 					if self.narrowColumn_textBelow:
 						textPos = (x+2, y + icon.rect().height() + 2)
 					else:

@@ -37,6 +37,7 @@ For example: ::
 """
 from __future__ import print_function
 
+from __future__ import division
 import os, sys, time, imp
 from qshot.qsix import long
 from qshot.qsix import basestring
@@ -107,7 +108,7 @@ def make_tables(info):
 		table.align[h] = 'r'
 
 	for ag in info['agendas']:
-		row = [ag['name'],ag['host'],int(ag['peak']),ag['timetotal_sec']/60]
+		row = [ag['name'],ag['host'],int(ag['peak']),ag['timetotal_sec']//60]
 		table.add_row(row)
 
 	result = {}
@@ -142,7 +143,7 @@ def calculate_host_average(agendas, table=True):
 
 	host_averages = []
 	for host, times in hosts.items():
-		avg = reduce(lambda x, y: x + y, times) / len(times)
+		avg = reduce(lambda x, y: x + y, times) // len(times)
 		host_averages.append([host, avg, len(times)])
 
 	if table:
@@ -151,7 +152,7 @@ def calculate_host_average(agendas, table=True):
 		table.align['avg'] = 'r'
 		table.align['frames'] = 'r'
 		for host, average, frames in sorted(host_averages):
-			table.add_row([host, frames, int(average/60)])
+			table.add_row([host, frames, int(average//60)])
 	return table
 
 

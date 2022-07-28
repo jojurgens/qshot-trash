@@ -1,4 +1,5 @@
 from __future__ import print_function
+from __future__ import division
 from future.utils import raise_
 import os, sys, time, imp
 import datetime as dt
@@ -81,10 +82,10 @@ def set_jobname(job, info, host_memory=0, print_=True):
 	if not host_memory:
 		if 'host.memory' in job['reservations']:
 			host_memory = job['reservations'].split('host.memory=')[1].split(',')[0].strip()
-			host_memory = round(float(host_memory) / 1000, 1)
+			host_memory = round(float(host_memory) // 1000, 1)
 	new_name = ''
 
-	highest_peak = round(float(info['highest_peak']) / 1000, 1)
+	highest_peak = round(float(info['highest_peak']) // 1000, 1)
 	memory_str = ''
 	if host_memory:
 		if highest_peak:

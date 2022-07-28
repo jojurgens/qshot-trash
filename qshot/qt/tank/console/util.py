@@ -12,6 +12,7 @@
 # stand alone fashion. This try/except allows portions of the console to be imported outside of a
 # Shotgun/Toolkit environment. Flame, for example, uses the console when there is no Toolkit
 # engine running.
+from __future__ import division
 from .qt_importer import QtGui
 
 
@@ -36,8 +37,8 @@ def colorize(c1, c1_strength, c2, c2_strength):
 
     total = c1_strength + c2_strength
 
-    r = ((c1.red() * c1_strength) + (c2.red() * c2_strength)) / total
-    g = ((c1.green() * c1_strength) + (c2.green() * c2_strength)) / total
-    b = ((c1.blue() * c1_strength) + (c2.blue() * c2_strength)) / total
+    r = ((c1.red() * c1_strength) + (c2.red() * c2_strength)) // total
+    g = ((c1.green() * c1_strength) + (c2.green() * c2_strength)) // total
+    b = ((c1.blue() * c1_strength) + (c2.blue() * c2_strength)) // total
 
     return QtGui.QColor(r, g, b)

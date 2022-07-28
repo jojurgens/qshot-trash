@@ -2,6 +2,7 @@
 Manages communication between the qShot gui and the api.
 All requests should go through here
 """
+from __future__ import division
 import time
 import qshot
 from qshot import api, constants as c
@@ -56,10 +57,10 @@ def get_shots(conditions = None,
 			entity['seconds'] = ''
 		else:
 			try:
-				entity['seconds'] = h.sec2str(float(entity['cut_duration']) / 24,
+				entity['seconds'] = h.sec2str(float(entity['cut_duration']) // 24,
 				                              shortname=True, decimals=1)
 			except:
-				h.sec2str(float(entity['cut_duration']) / 24,
+				h.sec2str(entity['cut_duration'] / 24, # float
 				          shortname=True, decimals=1)
 
 	if len(shotlist):
@@ -116,7 +117,7 @@ def _get_play_cut_items(entity_type,
 					item['Cutlist.'+k] = None
 
 	for item in items:
-		item['seconds'] = '{0:.1f}'.format(item['duration'] / 24.0) if item['duration'] else ''
+		item['seconds'] = '{0:.1f}'.format(item['duration'] // 24.0) if item['duration'] else ''
 		item['cut_duration'] = item['duration']
 		item['version'] = versions.get(item['version_id'])
 		if item['version']:

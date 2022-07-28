@@ -1,4 +1,5 @@
 
+from __future__ import division
 import sys
 
 from qtpy import QtCore, QtGui, QtWidgets
@@ -179,7 +180,7 @@ class IconListView(QtWidgets.QListView):
         # The minus 30 above ensures we don't end up with an item width that
         # can't be drawn the expected number of times across the view without
         # being wrapped. Without this, the view can flicker during resize
-        tileWidth = width / VIEW_COLUMNS
+        tileWidth = width // VIEW_COLUMNS
         iconWidth = int(tileWidth * 0.5)
 
         self.setGridSize(QtCore.QSize(tileWidth, tileWidth))

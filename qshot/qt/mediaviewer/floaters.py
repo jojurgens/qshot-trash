@@ -1,5 +1,6 @@
 from __future__ import print_function
 from __future__ import absolute_import
+from __future__ import division
 import os, sys
 import os, sys
 from qshot.qt import QtCore, QtGui, Qt, set_windows_app_id
@@ -433,9 +434,9 @@ class FloatersWindow(QtGui.QDialog):
 		for v in self._viewers:
 			pixmap = v._scene.items()[0].pixmap()
 			w,h = pixmap.width(), pixmap.height()
-			factor = (pixmap.width()/720.0)
-			v.resize((pixmap.width() / factor)-30,
-		             (pixmap.height() / factor)-30)
+			factor = (pixmap.width()//720.0)
+			v.resize((pixmap.width() // factor)-30,
+		             (pixmap.height() // factor)-30)
 			v.fitWidth()
 
 

@@ -8,6 +8,7 @@ Maybe needs:
 PyOpenSSL
 """
 from __future__ import print_function
+from __future__ import division
 import sys, time
 import types
 from qshot.qsix import range2
@@ -229,6 +230,7 @@ if __name__ == "__main__":
 
 		task_duration = time.time() - start_time
 
-		print("Finished in %.2f seconds (%d rows, %.2f rows/sec)" % (task_duration, row_count, row_count / task_duration))
+		print("Finished in %.2f seconds (%d rows, %.2f rows/sec)"
+		      % (task_duration, row_count, row_count // task_duration))
 
 		raw_input("Press Enter to close this window")

@@ -11,6 +11,7 @@ OR read line by line, put things where they belong
 """
 from __future__ import print_function
 
+from __future__ import division
 import os
 import time
 import sys
@@ -378,7 +379,7 @@ class CutList(object):
 
 				else:
 					previous_shot_out = SHOTS[i-1]['cut_out']
-					push = int(floor((previous_shot_out + 100) / 100) * 100) + plus_one
+					push = int(floor((previous_shot_out + 100) // 100) * 100) + plus_one
 					cut_out = push + (s['cut_out'] - s['cut_in'] + ZERO)
 					set_values(s, push, cut_out)
 					del(previous_shot_out, push, cut_out)
@@ -407,7 +408,7 @@ class CutList(object):
 							pass
 						else:
 							previous_shot_out = SHOTS[i-1]['cut_out']
-							push = int(floor((previous_shot_out + 100) / 100) * 100) + plus_one
+							push = int(floor((previous_shot_out + 100) // 100) * 100) + plus_one
 							cut_out = push + (s['cut_out'] - s['cut_in'] + 0)
 							if push - previous_shot_out < options['minimum_gap'] + -1:#wtf
 								push += options['minimum_gap']
@@ -503,7 +504,7 @@ def _translate(data, fps):
 		entry['duration'] = dur
 		entry['duration_orig'] = dur
 
-		seconds = h.sec2str(float(dur)/fps, shortname=True)
+		seconds = h.sec2str(float(dur)//fps, shortname=True)
 		if 'min' not in seconds:# hack
 			seconds = seconds.split(' ')[0]
 			if seconds.endswith('0'):
@@ -650,7 +651,7 @@ if __name__=='__main__':
 
 	# do random offsets on a third of the shots, just so some of them get updated in Shotgun
 	import random
-	for i in random.sample(range2(len(cunts)), len(cunts)/3):
+	for i in random.sample(range2(len(cunts)), len(cunts)//3):
 		offset = random.randint(1, 100)
 		cunts[i]['cut_in'] = cunts[i]['cut_in'] + offset
 		cunts[i]['cut_out'] = cunts[i]['cut_in'] + offset

@@ -4,6 +4,7 @@ Slightly older than gui2.py. In gui2, some functionality has been moved to movie
 """
 from __future__ import print_function, absolute_import
 
+from __future__ import division
 import os, time
 import subprocess, pprint
 from random import randint
@@ -792,7 +793,7 @@ class ExportMovieWindow(FunkyWindow):
 						shotdata.append(s.copy())
 					shotdata[-1]['name'] = s.pop('imseq_name')
 					try:# todo: fix in htmlbox delegate
-						shotdata[-1]['seconds'] = int(s['cut_duration']/24)
+						shotdata[-1]['seconds'] = int(s['cut_duration']//24)
 					except:
 						shotdata[-1]['seconds'] = ''
 

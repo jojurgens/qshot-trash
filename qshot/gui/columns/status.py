@@ -1,3 +1,4 @@
+from __future__ import division
 import qshot
 from qshot import qgrid
 from qshot import loggers
@@ -31,7 +32,7 @@ class StatusDelegate(qgrid.delegates.BaseDelegate):
 								 cellDataX['display'])
 			elif DRAW_CENTERED:
 				# narrow column; draw icon centered
-				painter.drawPixmap((w - cellDataX['pixmap'].rect().width()) / 2 + x,
+				painter.drawPixmap((w - cellDataX['pixmap'].rect().width()) // 2 + x,
 								   y + 3,
 								   cellDataX['pixmap'])
 			else:

@@ -8,6 +8,7 @@ Maybe needs:
 PyOpenSSL
 """
 from __future__ import print_function
+from __future__ import division
 import sys, time
 import gspread
 import types
@@ -213,5 +214,6 @@ if __name__ == "__main__":
 
 		task_duration = time.time() - start_time
 
-		print("Done in %.2f seconds (%d rows, %.2f rows/sec)" % (task_duration, row_count, row_count / task_duration))
+		print("Done in %.2f seconds (%d rows, %.2f rows/sec)" 
+			  % (task_duration, row_count, row_count // task_duration))
 	print("** Fin **")

@@ -1,4 +1,5 @@
 from __future__ import print_function
+from __future__ import division
 from qshot.qsix import range2
 class TreeItem(object):
 	# 2016 - FastGrid branch has insertChildren method here
@@ -201,7 +202,7 @@ class _TreeViewHeader:
 		if icon:
 			if rect.width() <= 30:
 				offsetX = 8
-			pos = (16 - icon.height()) / 2
+			pos = (16 - icon.height()) // 2
 			painter.drawPixmap(x+offsetX, y+4+pos, icon)
 			offsetX = icon.width() + 6
 			if rect.width() > 30:

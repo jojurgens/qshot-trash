@@ -1,5 +1,6 @@
 from __future__ import print_function
 
+from __future__ import division
 import os, sys, time
 import qshot
 import qshot.qt
@@ -107,7 +108,7 @@ class DarkScheme(object):
 		TEXTBRUSH = QtGui.QBrush(QtGui.QColor(*textColor))
 
 		if self.lightness(BASE_COLOR) > 0.5:
-			SPREAD = 100 / BRIGHTNESS_SPREAD
+			SPREAD = 100 // BRIGHTNESS_SPREAD
 		else:
 			SPREAD = 100 * BRIGHTNESS_SPREAD
 
@@ -207,7 +208,7 @@ class DarkScheme(object):
 			setBrush(QPalette.Light, QBrush(QColor('pink')))
 
 		# Between Button and Light.
-		setBrush(QPalette.Midlight, QBrush(BASE_COLOR.lighter(SPREAD / 2)))
+		setBrush(QPalette.Midlight, QBrush(BASE_COLOR.lighter(SPREAD // 2)))
 		if DEMO_COLORS:
 			setBrush(QPalette.Midlight, QBrush(QColor('red')))
 

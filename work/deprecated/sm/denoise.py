@@ -1,4 +1,5 @@
 from __future__ import print_function
+from __future__ import division
 import os, sys, time, imp, uuid
 from qshot.qsix import unicode
 from qshot.qsix import map2

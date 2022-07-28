@@ -1,3 +1,4 @@
+from __future__ import division
 import time
 import pywintypes
 import config as appconfig
@@ -223,13 +224,13 @@ class QsMsTask(_msproject.MsTask):
 
 	@property
 	def work_hours(self):
-		hours = round(self.Work / 60, 2)
+		hours = round(self.Work // 60, 2)
 		self._work_hours = hours
 		return hours
 
 	@property
 	def work_days(self):
-		hours = round(self.Work / 60 / 7.5,  2)
+		hours = round(self.Work // 60 // 7.5,  2)
 		self._work_days = hours
 		return hours
 

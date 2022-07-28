@@ -1,4 +1,5 @@
 from __future__ import print_function, absolute_import
+from __future__ import division
 from qshot.qsix import reload
 from qshot.qsix import range2
 
@@ -118,7 +119,7 @@ class HtmlDelegate(BaseDelegate):
 		   and text == self._wrappedTextCache[key][0]:
 			return self._wrappedTextCache[key][1]
 
-		maxLines = rectHeight / self._lineHeight
+		maxLines = rectHeight // self._lineHeight
 		wordWidths = []
 		if ':' in text and ('/' in text or '\\' in text):
 			# todo: specify in columnConfig if this is a path, oh and win/lin slash setting
@@ -288,7 +289,7 @@ class ImageDelegate(BaseDelegate):
 
 		# Aligned top/middle
 		r = option.rect
-		left = ((r.width() - pixmap.width()) / 2 + r.x() + (self.columnSingle.offsetLeft or 3))
+		left = ((r.width() - pixmap.width()) // 2 + r.x() + (self.columnSingle.offsetLeft or 3))
 		top = r.y() + (self.columnSingle.offsetTop or 3)
 		painter.drawPixmap(left, top, pixmap)
 
@@ -458,7 +459,7 @@ def checkBoxRect(view, rect): # 2.6.5 gridCheckBox
 	cursorLocalPos = view.mapFromGlobal(QtGui.QCursor.pos())
 	cursorLocalPos = QtCore.QPoint(cursorLocalPos.x(),
                                    cursorLocalPos.y() - view.header().height())
-	middle = int(rect.width() / 2)
+	middle = int(rect.width() // 2)
 	checkBoxRect = QtCore.QRect(rect.x() + middle - 12, rect.y(), 28, 24)
 	return checkBoxRect, cursorLocalPos, checkBoxRect.contains(cursorLocalPos)
 

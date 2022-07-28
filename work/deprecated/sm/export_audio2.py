@@ -38,6 +38,7 @@ from __future__ import print_function
 
 # ------------------------------------------------------------------------------
 # set sys.path
+from __future__ import division
 from future.utils import raise_
 import os,sys,imp, time
 from qshot.qsix import long
@@ -312,7 +313,7 @@ def _create_audiofile_db_record(shot, export_result, commit=True):
 				              path_root  = shot.project.path_root,
 				              path_base  = path_base,
 		                      offset_seconds = cut['offset_sec'],
-		                      offset_microseconds = int((cut['offset_sec'] / cut['fps']) * 1000000))
+		                      offset_microseconds = int((cut['offset_sec'] // cut['fps']) * 1000000))
 		audiofile.add_to_session()
 	audiofile.data = data
 

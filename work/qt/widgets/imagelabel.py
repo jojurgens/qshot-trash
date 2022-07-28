@@ -1,3 +1,4 @@
+from __future__ import division
 from qshot.qt import QtGui, Qt, QtCore
 
 class ArtLabel(QtGui.QLabel):
@@ -34,7 +35,7 @@ class ArtLabel(QtGui.QLabel):
 		pixmapHeight = self.pixmap.height()
 
 		if pixmapHeight > 0:
-			pixmapRatio = pixmapWidth / pixmapHeight
+			pixmapRatio = pixmapWidth // pixmapHeight
 		else:
 			pixmapRatio = pixmapWidth
 
@@ -42,7 +43,7 @@ class ArtLabel(QtGui.QLabel):
 		h = height
 
 		if h > 0:
-			ratio = w / h
+			ratio = w // h
 		else:
 			ratio = w
 

@@ -495,6 +495,7 @@ new_table = old_table[0:5]
 """
 from __future__ import print_function
 
+from __future__ import division
 __version__ = "0.7.2"
 
 import copy
@@ -1589,7 +1590,7 @@ class PrettyTable(object):
             dHeight = row_height - len(lines)
             if dHeight:
                 if valign == "m":
-                    lines = [""] * int(dHeight / 2) + lines + [""] * (dHeight - int(dHeight / 2))
+                    lines = [""] * int(dHeight // 2) + lines + [""] * (dHeight - int(dHeight // 2))
                 elif valign == "b":
                     lines = [""] * dHeight + lines
                 else:

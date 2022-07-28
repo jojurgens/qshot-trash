@@ -1,3 +1,4 @@
+from __future__ import division
 import os, sys
 import shiboken2
 
@@ -27,7 +28,7 @@ def parentedQtray(parent):
 	top = mayaWindow()
 	pos = parent.pos()
 	pos = top.mapToGlobal(pos)
-	pos = QtCore.QPoint((pos.x()-launch.width()/2) + 50, pos.y()+46)#+383
+	pos = QtCore.QPoint((pos.x()-launch.width()//2) + 50, pos.y()+46)#+383
 	parent.launcher.move(pos)
 	parent.parent().config_global.save()
 

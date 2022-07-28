@@ -1,3 +1,4 @@
+from __future__ import division
 import datetime as dt
 import qshot
 from qshot.qt import QtGui
@@ -152,7 +153,7 @@ class ShotFormCommand(object):
 
 		wdg = self._widget#.gui.mainSplitter
 		from qshot.qt import QtCore
-		popup.updatePosition(QtCore.QPoint((wdg.x()+wdg.width()/2)-50, 0))
+		popup.updatePosition(QtCore.QPoint((wdg.x()+wdg.width()//2)-50, 0))
 		popup.show()
 
 	def _popup_link_clicked(self, link):

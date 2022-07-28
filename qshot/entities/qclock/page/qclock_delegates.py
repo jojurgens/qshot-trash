@@ -1,5 +1,6 @@
 from __future__ import print_function
 
+from __future__ import division
 import datetime as dt
 from qshot import qgrid
 from qshot.qt import QtGui, QtCore, Qt, _PYSIDE2
@@ -139,7 +140,7 @@ class IconDelegate(icon_columns.IconTextDelegate):
 			icon = cellDataX.get('pixmap_big', cellDataX.get('pixmap'))
 			if icon:
 				# Show icon in middle of volumn
-				iconPos = (x + (width - icon.rect().width()) / 2, y + 2)
+				iconPos = (x + (width - icon.rect().width()) // 2, y + 2)
 				if self.narrowColumn_textBelow:
 					textPos = (x+2, y + icon.rect().height() + 2)
 				else:

@@ -63,7 +63,10 @@ def convert_py23(files, fixers=''):
 				newlines1 = CR # fo.newlines
 			elif line.endswith(LF):
 				newlines1 = CRLF # fo.newlines
-
+		if fixers==['libmodernize.fixes.fix_classic_division'] \
+		   and ('# division safe' in lines_before or '# division unsafe' in lines_before):
+			lines_before
+			continue
 		try:
 			libmodernize.main.main(args)
 		except Exception as err:
@@ -100,11 +103,10 @@ def convert_py23(files, fixers=''):
 
 if __name__=='__main__':
 	import qshot
-	ROOT = qshot.PACKAGE_ROOT + r'\qshot\qgrid2'
-	ROOT = r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV'
+	ROOT = r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev'
 	files = [f for f in Path(ROOT).walk(pattern=['*.py'], dirs=False)]
+
 	import libfuturize.fixes.fix_raise
-	import lib2to3.fixes
 
 	FIXERS = [
 			#'libfuturize.fixes.fix_raise',
@@ -120,6 +122,8 @@ if __name__=='__main__':
 
 			# DANGER ZONE:
 			#'libmodernize.fixes.fix_import'
+			'qfixers.fix_classic_division'
+
 
 	]
 	# C:\Python27\Lib\site-packages\libfuturize\fixes\fix_order___future__imports.py

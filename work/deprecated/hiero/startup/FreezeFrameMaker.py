@@ -8,6 +8,7 @@
 # 'First', 'Middle' and 'Last' frame actions work on multiple shot selections in the Timeline View.
 # Requires Hiero 1.7v2 or later.
 
+from __future__ import division
 import hiero.core
 import hiero.ui
 from hiero.ui import findMenuAction, insertMenuAction, createMenuAction
@@ -221,7 +222,7 @@ class FreezeFrameMaker:
         if kPosition == self.kFirstFrame:
           FreezeFrame = trackItem.sourceIn()
         elif kPosition == self.kMiddleFrame:
-          FreezeFrame = int((trackItem.sourceOut()-trackItem.sourceIn())/2)
+          FreezeFrame = int((trackItem.sourceOut()-trackItem.sourceIn())//2)
         elif kPosition == self.kLastFrame:
           FreezeFrame = trackItem.sourceOut()
 

@@ -1,4 +1,5 @@
 from __future__ import print_function
+from __future__ import division
 from qshot.qsix import unicode
 __all__ = ['PlayList', 'Rv', 'kill']
 
@@ -215,7 +216,7 @@ class PlayList(sdict):
 				out_width = self.rv_options['max_width']
 
 				# if height is still larger
-				final_height = image_height / (float(image_width) / float(out_width))
+				final_height = image_height / (image_width / out_width) # float
 				if  final_height > self.rv_options['max_height']:
 					out_width = 0
 					out_height = self.rv_options['max_height']
@@ -534,13 +535,13 @@ class PlayList(sdict):
 				# assertin'
 				if cut.get('audio_offset_seconds') is not None:
 					calculate_just_to_be_sure = \
-					    float(cut['audio_offset_frames']) / (fps * -1)
+					    cut['audio_offset_frames'] / (fps * -1) # float
 
 					if cut['audio_offset_seconds'] != calculate_just_to_be_sure:
 						raise ValueError('audio_offset mismatch')
 				else:
 					frames = float(cut['audio_offset_frames'])
-					cut['audio_offset_seconds'] = frames / (fps * -1)
+					cut['audio_offset_seconds'] = frames // (fps * -1)
 			else:
 				cut['audio_offset_seconds'] = None
 
@@ -560,9 +561,9 @@ class PlayList(sdict):
 		self._log.debug('')
 		output = Path(output)
 		if tempname:
-			output = output.parent / 'rvio_in_progress' / output.name
+			output = output.parent / 'rvio_in_progress' // output.name
 		else:
-			output = output.parent / output.name
+			output = output.parent // output.name
 
 		output = unicode(output)
 		output = output.replace('\\', '/') # too much hassle with backslash when embedding command in a Python string etc

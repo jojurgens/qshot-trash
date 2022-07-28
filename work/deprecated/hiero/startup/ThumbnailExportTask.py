@@ -7,6 +7,7 @@ from __future__ import print_function
 # {srcframe} - The frame number of the original source clip file used for thumbnail
 # {dstframe} - The destination frame (timeline time) number used for the thumbnail
 # Antony Nasce, v1.0, 13/10/13
+from __future__ import division
 import os
 import hiero.core
 from PySide.QtCore import Qt
@@ -58,7 +59,7 @@ class ThumbnailExportTask(hiero.core.TaskBase):
       if frameType == self.kFirstFrame:
         T = self._item.timelineIn()
       elif frameType == self.kMiddleFrame:
-        T = self._item.timelineIn()+int((self._item.timelineOut()-self._item.timelineIn())/2)
+        T = self._item.timelineIn()+int((self._item.timelineOut()-self._item.timelineIn())//2)
       elif frameType == self.kLastFrame:
         T = self._item.timelineIn()
       elif frameType == self.kCustomFrame:
@@ -100,7 +101,7 @@ class ThumbnailExportTask(hiero.core.TaskBase):
       if frameType == self.kFirstFrame:
         thumbFrame = start
       elif frameType == self.kMiddleFrame:
-        thumbFrame = start+((end-start)/2)
+        thumbFrame = start+((end-start)//2)
       elif frameType == self.kLastFrame:
         thumbFrame = end
       elif frameType == self.kCustomFrame:
@@ -116,7 +117,7 @@ class ThumbnailExportTask(hiero.core.TaskBase):
       if frameType == self.kFirstFrame:
         thumbFrame = self._item.sourceIn()
       elif frameType == self.kMiddleFrame:
-        thumbFrame = self._item.sourceIn()+int((self._item.sourceOut()-self._item.sourceIn())/2)
+        thumbFrame = self._item.sourceIn()+int((self._item.sourceOut()-self._item.sourceIn())//2)
       elif frameType == self.kLastFrame:
         thumbFrame = self._item.sourceOut()
       elif frameType == self.kCustomFrame:
@@ -148,8 +149,8 @@ class ThumbnailExportTask(hiero.core.TaskBase):
 
           if thumbSize == 'To Box':
             # This determines whether we need to add a letterbox or not to preseve the aspect ratio
-            sourceAspectRatio = float(thumb.width())/float(thumb.height())
-            destAspectRatio = float(w)/float(h)
+            sourceAspectRatio = float(thumb.width())//float(thumb.height())
+            destAspectRatio = float(w)//float(h)
 
             # If the destination box aspect ratio matches our thumbnail source, don't letterbox
             if sourceAspectRatio == destAspectRatio:
@@ -161,7 +162,7 @@ class ThumbnailExportTask(hiero.core.TaskBase):
 
               # The QImage.copy function allows us to get a new rect in which to place the image. 
               # We offset in -x to center the thumbnail, with vertical letter box, to match Hiero's thumbnails
-              thumb = scaledThumb.copy(-(w-w2)/2.0, 0, w, h)
+              thumb = scaledThumb.copy(-(w-w2)//2.0, 0, w, h)
             
           elif thumbSize == 'Scaled to Width':
             thumb = thumb.scaledToWidth(w, mode = Qt.SmoothTransformation)

@@ -1,4 +1,5 @@
 from __future__ import print_function
+from __future__ import division
 import os, sys
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
@@ -187,8 +188,8 @@ class FunkyCore(qtw.Base):
 		# half. This provides an origin for the upper-left corner of the window to be
 		# located such that the window itself is fully 'centered'.
 		resolution = QtGui.QDesktopWidget().screenGeometry()
-		self.move((resolution.width() / 2) - (self.frameSize().width() / 2),
-			              (resolution.height() / 2) - (self.frameSize().height() / 2))
+		self.move((resolution.width() // 2) - (self.frameSize().width() // 2),
+			      (resolution.height() // 2) - (self.frameSize().height() // 2))
 
 
 	def qsettings(self):
@@ -275,7 +276,7 @@ class FunkyCore(qtw.Base):
 			msg.move(moveTo.mapToGlobal(move_to_widget.pos()))
 		if move_to_cursor:
 			cpos = QtGui.QCursor.pos()
-			msg.move(QtCore.QPoint(cpos.x() - sizeHint.width()/2, cpos.y()))
+			msg.move(QtCore.QPoint(cpos.x() - sizeHint.width()//2, cpos.y()))
 		x = msg.exec_()
 		return x
 
@@ -388,7 +389,7 @@ class FunkyCore(qtw.Base):
 			parent = parent or window.gui.top_navBar_scrollAreaWidgetContents#.centralWidget()
 			popup = pop.PopupMessageWidget(parent)
 			popup.showMessage(message, timeout=timeout)
-			left_pos = (parent.width()/2) - (popup.width()/2)
+			left_pos = (parent.width()//2) - (popup.width()//2)
 			popup.updatePosition(QtCore.QPoint(left_pos, 10))
 
 		self.things['popupThing'] = popup

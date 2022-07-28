@@ -29,6 +29,7 @@
 """
 from __future__ import print_function
 
+from __future__ import division
 import time
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
@@ -74,8 +75,8 @@ def headerPaintEvent(self, painter, r, logicalIndex):
 
 			#---- centering ----
 
-			xpix = (rect.width() - qpixmap.size().width()) / 2. + rect.x()
-			ypix = (rect.height() - qpixmap.size().height()) / 2.
+			xpix = (rect.width() - qpixmap.size().width()) // 2.0 + rect.x()
+			ypix = (rect.height() - qpixmap.size().height()) // 2.0
 
 			#---- paint ----
 
@@ -517,7 +518,7 @@ def StatusDelegate__paint(self, painter, option, index):
 			                 cell.value_display)
 		elif DRAW_CENTERED:
 			# narrow column; draw icon centered
-			painter.drawPixmap((w - cell['pixmap'].rect().width()) / 2 + x,
+			painter.drawPixmap((w - cell['pixmap'].rect().width()) // 2 + x,
 			                   y + 3,
 			                   cell['pixmap'])
 		else:

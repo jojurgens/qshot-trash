@@ -1,4 +1,5 @@
 from __future__ import print_function
+from __future__ import division
 import os,sys,time
 from qshot.qsix import basestring
 # ------------------------------------------------------------------------------
@@ -167,7 +168,7 @@ def get_frameshit(projectname, seqname, shotname, seq_in, seq_out,
 
 	data = {
 	    'fps':            fps,
-	    'offset_sec':     float(seq_in - head - seq_offset) / -fps,
+	    'offset_sec':     float(seq_in - head - seq_offset) // -fps,
 	    'shot':           shot, # hngggghhh - export_audio needs this
 	    'head':           head,
 	    'tail':           tail,
@@ -185,7 +186,7 @@ def get_frameshit(projectname, seqname, shotname, seq_in, seq_out,
 	        'length_shot':    length_shot,
 	        'shot_offset':    shot_offset,
 	        'length_take':    take_out - take_in + 1,
-	        'offset_sec_str': "%.3f" % (float(seq_in - head) / -fps),
+	        'offset_sec_str': "%.3f" % (float(seq_in - head) // -fps),
 	        #'path_root':      projectdir,
 	        'post_silence':   post_silence,
 	        'seq_audio_in':   seq_in  - head - seq_offset,
@@ -248,8 +249,8 @@ if __name__=='__main__':
 		bid_hours = sum([t.bid_days for t in tasks if t.bid_days])
 		worked_hours = sum([t.worked for t in tasks if t.worked])
 		print('%i tasks       ' % len(tasks))
-		print('Bid Days:    %s' % round(bid_hours / 7.5, 2))
-		print('Worked Days: %s' % round(worked_hours / 7.5, 2))
+		print('Bid Days:    %s' % round(bid_hours // 7.5, 2))
+		print('Worked Days: %s' % round(worked_hours // 7.5, 2))
 	#import qshot.lib.refresh
 	#qshot.lib.refresh.refresh()
 

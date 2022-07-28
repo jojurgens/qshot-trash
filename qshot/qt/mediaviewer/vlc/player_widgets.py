@@ -1,3 +1,4 @@
+from __future__ import division
 import sys
 
 import qshot
@@ -68,7 +69,7 @@ class FilmStripButton(qshot.thumbnail.widgets.FilmStripButton):
 		parentWidth, parentHeight = self.parent().width(), self.parent().height()
 		if not parentWidth or not parentHeight:
 			return 1, 1
-		aspect = round(parentWidth/parentHeight,1)
+		aspect = round(parentWidth//parentHeight,1)
 		h2 = parentWidth // 1.777777
 		w2 = int(parentHeight * 1.777777)
 		self.scale_factor = aspect
@@ -117,7 +118,7 @@ class FilmStripButton(qshot.thumbnail.widgets.FilmStripButton):
 				return (parentWidth, h2)
 
 		if _STRIP_DEBUG:
-			self.info['aspectRatio'] = (self.info['width'] /  self.info['height'])
+			self.info['aspectRatio'] = (self.info['width'] //  self.info['height'])
 
 			return self.info['width'], self.info['height']
 

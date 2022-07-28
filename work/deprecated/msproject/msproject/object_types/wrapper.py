@@ -1,3 +1,4 @@
+from __future__ import division
 import _task_properties
 from qshot.qsix import basestring
 from qshot.qsix import long
@@ -114,12 +115,12 @@ class WrappedObject(object):
 class MsTask(WrappedObject, _task_properties.MsPropertyMixin):
 	@property
 	def work_hours(self):
-		hours = round(self.Work / 60, 2)
+		hours = round(self.Work // 60, 2)
 		self._work_hours = hours
 		return hours
 
 	@property
 	def work_days(self):
-		hours = round(self.Work / 60 / 7.5,  2)
+		hours = round(self.Work // 60 // 7.5,  2)
 		self._work_days = hours
 		return hours

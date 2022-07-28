@@ -1,5 +1,6 @@
 from __future__ import print_function
 
+from __future__ import division
 __all__ = ['LoggedInUser',
            'get_environment',
           '_set_session_data']
@@ -221,10 +222,10 @@ def get_environment(sys_path=True, minimal=False):
 
 	uptime = (dt.datetime.now() - _qshot_bootstrap._STARTED).seconds
 	if uptime > 3600 * 4:
-		uptime_pretty = '{:.1f} hours'.format(uptime / 60.0 / 60.0)
-		uptime_str = '{} ({:.1f} minutes)'.format(uptime_pretty, uptime / 60.0)
+		uptime_pretty = '{:.1f} hours'.format(uptime // 60.0 // 60.0)
+		uptime_str = '{} ({:.1f} minutes)'.format(uptime_pretty, uptime // 60.0)
 	else:
-		uptime_str = ('{0:.1f} minutes'.format(uptime / 60.0))
+		uptime_str = ('{0:.1f} minutes'.format(uptime // 60.0))
 	data = dict(#qshot_version_string = version1,
 	            qshot_version         = qshot.__version__,
 	            qshot_deploy          = 'N/A',
@@ -376,8 +377,8 @@ def setup_ipython():
 		bid_hours = sum([t.bid_days for t in tasks if t.bid_days])
 		worked_hours = sum([t.worked for t in tasks if t.worked])
 		LOG.notice('%i tasks       ' % len(tasks))
-		LOG.notice('Bid Days:    %s' % round(bid_hours / 7.5, 2))
-		LOG.notice('Worked Days: %s' % round(worked_hours / 7.5, 2))
+		LOG.notice('Bid Days:    %s' % round(bid_hours // 7.5, 2))
+		LOG.notice('Worked Days: %s' % round(worked_hours // 7.5, 2))
 	from qshot import wing
 	return wing, table, task_summary, display, HTML
 

@@ -12,6 +12,7 @@ This will be changed in Qshot 3.0.
 2020: yea right
 """
 from __future__ import print_function
+from __future__ import division
 import six
 
 import os, sys, imp
@@ -143,7 +144,7 @@ class MayaShotList(object):
 
 		cam = s['currentCamera']
 		if cam not in (None, 'None'):
-			s['ratio'] = (p.getAttr(cam + '.horizontalFilmAperture') /
+			s['ratio'] = (p.getAttr(cam + '.horizontalFilmAperture') //
 				          p.getAttr(cam + '.verticalFilmAperture'))
 		else:
 			s['ratio'] = -1

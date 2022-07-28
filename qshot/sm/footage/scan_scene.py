@@ -1,5 +1,6 @@
 from __future__ import print_function
 
+from __future__ import division
 import time
 from datetime import datetime
 from qshot.qsix import unicode
@@ -295,7 +296,7 @@ def _read_xml_data(xmlfile):
 		# todo: Should we save audio_offset in microseconds or frames?
 		if xmldata.get('audio'):
 			DATA['audio_offset']  = xmldata['audio']['microsecondOffset']
-			DATA['audio_offset']  = round(DATA['audio_offset'] * 24 /  1000000.0, 0)
+			DATA['audio_offset']  = round(DATA['audio_offset'] * 24 //  1000000.0, 0)
 			DATA['audio']         = xmldata['audio']['soundFile']
 
 		DATA['length_xsheet'] = len(xmldata.get('edl', []))

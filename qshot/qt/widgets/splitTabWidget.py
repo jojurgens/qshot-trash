@@ -34,6 +34,7 @@ from __future__ import print_function
 #------------------------------------------------------------------------------
 
 # Standard library imports.
+from __future__ import division
 import sys
 import qshot
 # Major library imports.
@@ -771,21 +772,21 @@ class SplitTabWidget(QtGui.QSplitter):
 
 				# The corners of the widget belong to the north and south
 				# sides.
-				if y < h / 4:
-					if PRINT: print('hotspot corner 1 north', (self._HS_NORTH, (gx, gy, w, h / 4)))
-					return (tw, self._HS_NORTH, (gx, gy, w, h / 4))
+				if y < h // 4:
+					if PRINT: print('hotspot corner 1 north', (self._HS_NORTH, (gx, gy, w, h // 4)))
+					return (tw, self._HS_NORTH, (gx, gy, w, h // 4))
 
-				if y >= (3 * h) / 4:
-					if PRINT: print('hotspot corner 2 south', (self._HS_SOUTH, (gx, gy + (3*h) / 4, w, h / 4)))
-					return (tw, self._HS_SOUTH, (gx, gy + (3*h) / 4, w, h / 4))
+				if y >= (3 * h) // 4:
+					if PRINT: print('hotspot corner 2 south', (self._HS_SOUTH, (gx, gy + (3*h) // 4, w, h // 4)))
+					return (tw, self._HS_SOUTH, (gx, gy + (3*h) // 4, w, h // 4))
 
-				if x < w / 4:
-					if PRINT: print('hotspot corner 3 west', (self._HS_WEST, (gx, gy, w / 4, h)))
-					return (tw, self._HS_WEST, (gx, gy, w / 4, h))
+				if x < w // 4:
+					if PRINT: print('hotspot corner 3 west', (self._HS_WEST, (gx, gy, w // 4, h)))
+					return (tw, self._HS_WEST, (gx, gy, w // 4, h))
 
-				if x >= (3 * w) / 4:
-					if PRINT: print('hotspot corner 3 east', (self._HS_EAST, (gx + (3*w) / 4, gy, w / 4, h)))
-					return (tw, self._HS_EAST, (gx + (3*w) / 4, gy, w / 4, h))
+				if x >= (3 * w) // 4:
+					if PRINT: print('hotspot corner 3 east', (self._HS_EAST, (gx + (3*w) // 4, gy, w // 4, h)))
+					return (tw, self._HS_EAST, (gx + (3*w) // 4, gy, w // 4, h))
 
 				if PRINT: print('hotspot corner 3 miss', miss)
 				# jj mod
@@ -812,15 +813,15 @@ class SplitTabWidget(QtGui.QSplitter):
 				if top_bottom:
 					off = pos.x() - rect.x()
 					ext = w
-					gx -= w / 2
+					gx -= w // 2
 				else:
 					off = pos.y() - rect.y()
 					ext = h
-					gy -= h / 2
+					gy -= h // 2
 
 				# See if it is in the left (or top) half or the right (or
 				# bottom) half.
-				if off < ext / 2:
+				if off < ext // 2:
 					print('tabArea 1',(i, (gx, gy, w, h)))
 					return (tw, i, (gx, gy, w, h))
 
@@ -929,7 +930,7 @@ class _TabWidget(QtGui.QTabWidget):
 			p.fillRect(0, 0, width, height, p.background())
 
 			# Create the colour gradient.
-			rg = QtGui.QRadialGradient(width / 2, height / 2, width)
+			rg = QtGui.QRadialGradient(width // 2, height // 2, width)
 			rg.setColorAt(0.0, start)
 			rg.setColorAt(1.0, stop)
 

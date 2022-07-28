@@ -1,4 +1,5 @@
 from __future__ import print_function
+from __future__ import division
 import copy
 from intervals import Interval
 from qshot.qsix import unicode
@@ -22,7 +23,7 @@ class Timecode(object):
 		s, ms = s_ms.split(',')
 		#print(timecode_string, h,m,s,ms)
 		ms = ms.ljust(3, "0") # eg. 01 -> 010
-		f = int(h) * 3600 + int(m) * 60 + int(s) + float(ms) / 1000
+		f = int(h) * 3600 + int(m) * 60 + int(s) + float(ms) // 1000
 		frame = f * framerate
 		return cls(framerate, frame)
 
@@ -31,7 +32,7 @@ class Timecode(object):
 		tc = self.timecode
 		if type(tc) == int:
 			tc = float(tc)
-		f = tc / self.framerate
+		f = tc // self.framerate
 		h,m,s = f // 3600, (f // 60) % 60, f % 60
 		return ("%02d:%02d:%06.3f" % (h, m, s)).replace('.', ',')
 
@@ -39,7 +40,7 @@ class Timecode(object):
 		tc = self.timecode
 		if type(tc) == int:
 			tc = float(tc)
-		f = tc / self.framerate
+		f = tc // self.framerate
 		h,m,s = f // 3600, (f // 60) % 60, f % 60
 		frame = tc % self.framerate
 		if h:
@@ -57,7 +58,7 @@ class Timecode(object):
 		tc = self.timecode
 		if type(tc) == int:
 			tc = float(tc)
-		return tc / self.framerate
+		return tc // self.framerate
 
 	def __eq__(self, v):
 		if type(v) is not Timecode:
