@@ -1,4 +1,5 @@
-from __future__ import print_function
+from __future__ import print_function, absolute_import
+from qshot.qsix import basestring, map2, range2
 
 import datetime as dt
 from warnings import warn
@@ -12,12 +13,11 @@ from qshot import loggers
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets as qtw1
 import qshot.qt.qtwidgets2 as qtw2
+import qshot.qt.style as qtstyle
 import qshot.qt.widgets.accordion as accordion
-import sidebar_filters as sbf
-from __init__ import _SideBarGui_base
-from qshot.qsix import basestring
-from qshot.qsix import map2
-from qshot.qsix import range2
+
+import qshot.gui.sidebar.sidebar_filters as sbf
+from qshot.gui.sidebar.__init__ import _SideBarGui_base
 accordion.AccordionWidget.NoDragDrop = True
 
 _PREFSLOG = loggers.getLogger('qshot.PREFS.gui_main')
@@ -62,7 +62,6 @@ class SideBarGui(_SideBarGui_base):
 		self.customSearch = CustomSearchWidget(self)
 		self.mainLayout.insertWidget(1, self.customSearch)
 		if self.showClearButton:
-			import qshot.qt.style as qtstyle
 			with qtw2.HBoxLayout(self,
 			                     contentsMargins=(15, 10, 45, 0), # l t r b
 			                     parentLayout = self.mainLayout):
@@ -573,7 +572,6 @@ def _demo(sidebar_class, config_page, launch=True, exec_=True, parent=None, embe
 	from qshot import loggers
 	import qshot.entities.task.page.task_sidebar_debug as tsb_debug
 
-	loggers.setLevel(loggers.NAG2)
 	for logname in  ('qshot', 'qshot.SIDEBAR'):
 		loggers.getLogger(logname).setLevel(loggers.NAG2)
 	qslogger = loggers.getLogger('qshot')

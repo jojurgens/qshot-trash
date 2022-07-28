@@ -251,6 +251,13 @@ class FunkyFloatEdit(QtGui.QDoubleSpinBox):
 		Determines whether input is valid. The pos parameter indicates the
 		position in the string. Reimplemented in the various subclasses.
 		"""
+		if qshot.qt._PYSIDE2:
+			# figure out what to use below
+			# QtGui.QValidator.State.Acceptable
+			# QtGui.QValidator.State.Intermediate
+			# QtGui.QValidator.State.Invalid
+			return super(FunkyFloatEdit, self).validate(text, pos)
+
 		foo, text, pos = super(FunkyFloatEdit, self).validate(text, pos)
 
 		validText = ''.join([x for x in text if x in self._allowed])

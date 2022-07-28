@@ -14,7 +14,8 @@ import sys
 opd = os.path.dirname
 sys.path.append(opd(opd(opd(__file__))))
 
-from qshot.qt import QtCore, QtGui
+
+from qshot.qt import QtCore, QtGui, _PYQT4
 
 class PopupMessageWidget(QtGui.QLabel):
 
@@ -54,20 +55,21 @@ class PopupMessageWidget(QtGui.QLabel):
         self.timeoutTimer.setSingleShot(True)
 
         #if animationIn:
-        self.animationIn = QtCore.QPropertyAnimation(self.goe, "opacity")
-        self.animationIn.setDuration(100)
-        self.animationIn.setStartValue(0)
-        self.animationIn.setEndValue(1.0)
-        self.animationIn.finished.connect(self.timeoutTimer.start)
-        #else:
-        #    self.animationIn = None
+        if _PYQT4:
+            self.animationIn = QtCore.QPropertyAnimation(self.goe, "opacity")
+            self.animationIn.setDuration(100)
+            self.animationIn.setStartValue(0)
+            self.animationIn.setEndValue(1.0)
+            self.animationIn.finished.connect(self.timeoutTimer.start)
+            #else:
+            #    self.animationIn = None
 
-        self.animationOut = QtCore.QPropertyAnimation(self.goe, "opacity")
-        self.animationOut.setDuration(300)
-        self.animationOut.setStartValue(1.0)
-        self.animationOut.setEndValue(0)
-        self.animationOut.finished.connect(self.hide)
-        self.timeoutTimer.timeout.connect(self.animationOut.start)
+            self.animationOut = QtCore.QPropertyAnimation(self.goe, "opacity")
+            self.animationOut.setDuration(300)
+            self.animationOut.setStartValue(1.0)
+            self.animationOut.setEndValue(0)
+            self.animationOut.finished.connect(self.hide)
+            self.timeoutTimer.timeout.connect(self.animationOut.start)
         self.hide()
 
     def showMessage(self, message, timeout = 2000, icon = None,
@@ -91,8 +93,9 @@ class PopupMessageWidget(QtGui.QLabel):
             self.timeoutTimer.setInterval(9999999)
             #self.timeoutTimer.stop()
         self.show()
-        if self.animationIn:
-            self.animationIn.start()
+        if _PYQT4:
+            if self.animationIn:
+                self.animationIn.start()
 
     def linkHandler(self, link):
         if link == 'X':

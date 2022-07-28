@@ -1,3 +1,5 @@
+from qshot.qsix import range2
+
 import os
 import datetime as dt
 import qshot
@@ -5,12 +7,11 @@ import qshot.lib.helpers as h
 from qshot.qt import QtCore, QtGui, QtCore
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets as qtw
+import qshot.qt.style as qtstyle
 from qshot import loggers2 as loggers
 from qshot.gui import toolbar3
 import qshot.entities.work.page.work_toolbar
-from qshot.qt.style.config.color import BUTTON_CSS
 import qshot.apps.qclock.config as qcl
-from qshot.qsix import range2
 
 LOG = qshot.loggers.getLogger(__name__)
 
@@ -43,7 +44,7 @@ class ToolBar(qshot.entities.work.page.work_toolbar.ToolBar):
 
 		qtw.PushButton(self, 'Add Activities',
 					   clicked = self.addActivities,
-					   styleSheet = BUTTON_CSS['blue'],
+					   styleSheet = qtstyle.STYLESHEET.BUTTON_CSS['blue'],
 					   parentLayout=self.mainLayout)
 
 	def hideEmptyChanged(self, state):

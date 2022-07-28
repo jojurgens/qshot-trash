@@ -559,7 +559,7 @@ class AccordionWidget( QScrollArea ):
 		return item
 
 	def eventFilter( self, object, event ):
-
+		# PySIde2 error: QPainter' object has no attribute 'type
 		if ( event.type() == QEvent.MouseButtonPress ):
 			self.mousePressEvent( event )
 			return True
