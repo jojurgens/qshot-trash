@@ -10,6 +10,12 @@ from logging import *
 import _qshot_bootstrap
 from qshot._timing import _time_load, timing, print_timing, TIMING_QUERY, MAIN_TIMING
 from qshot.qsix import basestring
+
+if sys.version_info.major==3:
+	_levelNames = logging._nameToLevel
+else:
+	from logging import _levelNames
+
 DEBUG2 = logging.DEBUG + 5
 NOTICE = logging.INFO + 5
 NAG = 5
@@ -49,8 +55,8 @@ class QshotLogger(logging.getLoggerClass()):
 
 	def __repr__(self):
 		return "<%s (%s) at %s>" % (str(self.__class__).split("'")[1],
-		                            self.name,
-		                            hex(id(self)).upper().replace('X', 'x'))
+									self.name,
+									hex(id(self)).upper().replace('X', 'x'))
 
 	def _log(self, level, msg, args, exc_info=None, extra=None, frame=None, **kwargs):
 		"""
@@ -219,12 +225,8 @@ def _getDefaultLevel():
 		logLevel = os.getenv('LOGLEVEL')
 		if all([x.isdigit() for x in str(logLevel)]):
 			logLevel = int(logLevel)
-		elif sys.version_info.major==3 \
-			 and logLevel in list(logging._nameToLevel.keys()):
-			logLevel = logging._nameToLevel[logLevel]
-		elif sys.version_info.major==2 \
-			 and logLevel in logging._levelNames:
-			logLevel = logging._levelNames[logLevel]
+		elif logLevel in _levelNames:
+			logLevel = _levelNames[logLevel]
 	else:
 		logLevel = WARN
 	return logLevel
@@ -373,7 +375,6 @@ def logLevelMenu(parent):
 	"""
 	# Main class is inside this function, so that loggers don't import Qt
 	from functools import partial
-	from logging import _levelNames
 	from qshot import constants as c
 	from qshot.qt import QtGui, QtCore
 	import qshot.qt.qthelpers as qth
@@ -462,7 +463,7 @@ import _qshot_bootstrap
 _SIMPLE_ARGS = _qshot_bootstrap.simple_argparse()
 
 if _SIMPLE_ARGS.get('loglevel'):
-	QSHOT_LOGGER.level = logging._levelNames[_SIMPLE_ARGS['loglevel'].upper()] #py3
+	QSHOT_LOGGER.level = _levelNames[_SIMPLE_ARGS['loglevel'].upper()] #py3
 else:
 	QSHOT_LOGGER.level = _getDefaultLevel()
 
