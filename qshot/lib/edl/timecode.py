@@ -1,5 +1,5 @@
-from __future__ import absolute_import, print_function
-from qshot.qsix import unicode, basestring, long
+from __future__ import absolute_import, print_function, division
+from qshot.qsix import unicode, basestring, long, map2, range2
 
 from .frames_per_second import FPS
 from qshot.qsix import map2
