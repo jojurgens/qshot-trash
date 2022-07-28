@@ -15,6 +15,7 @@ __all__ = ['FILELIST', '_FileOperations', 'Path', 'PathMissing', 'PathStr',
 # walk: Having dir_pattern AND patterm is confusing
 
 import sys
+import datetime
 import time
 import os
 import posixpath
@@ -284,6 +285,9 @@ class PathStr(_base):
 	def __repr__(self):
 		return '%s(%r)' % (self.__class__.__name__, _base(self))
 
+	def __hash__(self):
+		return hash(u'%s' % self)
+
 	@classmethod
 	def _join(class_, a, *p):
 		"""Slightly modified os.path.join. Force slash if element is driveletter
@@ -376,6 +380,10 @@ class PathStr(_base):
 	__truediv__ = __div__
 
 	def __eq__(self, other):
+		# FixMe: Here path with different slashes are still considered equal.
+		# Stop trying to be so damn smart. We're already raising hell when eq is
+		# called with different slash paths though, so probably not a problem to
+		# remove this funtionality. Should have a method called `same()` or `equal` or something. We already have
 		if other in [(), ('',), (None,), ([],), [''], '']:
 			return unicode(self) == ''
 
@@ -802,7 +810,7 @@ class PathStr(_base):
 		'''Just a helper for easier IDE navigation, okay?'''
 		pass
 
-	def equal(self, other, ignore_slash=None, ignore_case=None):
+	def equal(self, other, ignore_slash=None, ignore_case=None, secret=''):
 		'''Compares two path strings and returns True if they point to the same file/dir.
 
 		* Disregards differences in slashes.
@@ -810,6 +818,9 @@ class PathStr(_base):
 		* Case sensitive on Posix, unless case is ``False``.
 		* TODO: compare unc and drive letters
 		'''
+		# We may want to change how a couple of these methods work,
+		# so just some extra debug stuff to help us locate all usages
+		_debug_silliness('Path.equal()', secret)
 		first = unicode(self)
 		second = unicode(other)
 
@@ -823,11 +834,14 @@ class PathStr(_base):
 			second = [s for s in second.split('/') if s]
 
 		return first == second
+	_path_equal = lambda slf, *x, **xx: slf.equal(secret='foobarf', *x, **xx)
 
-	def exactly(self, other):
+	def exactly(self, other, secret=''):
+		_debug_silliness('Path.exactly()', secret)
 		return unicode(self) == unicode(other)
+	_path_exactly = lambda slf, *x, **xx: slf.exactly(secret='foobarf', *x, **xx)
 
-	def contains(self, other, ignore_case=None):
+	def contains(self, other, ignore_case=None, secret=''):
 		"""Checks if ``other`` is part of ``self``, Disregards back/forward slash and case: ::
 
 		   >>> 'c:/program' in 'C:\\Program Files'
@@ -835,6 +849,8 @@ class PathStr(_base):
 		   >>> Path('C:\\Program Files').contains('c:/program')
 		   True
 		"""
+		_debug_silliness('Path.contains()', secret)
+
 		first = unicode(self).replace('\\', '/')
 		if str(other) not in ('/', '\\'):
 			second = unicode(other).replace('\\', '/')
@@ -843,6 +859,7 @@ class PathStr(_base):
 			first, second = first.lower(), second.lower()
 
 		return second in first
+	_path_contains = lambda slf, *x, **xx: slf.contains(secret='foobarf', *x, **xx)
 
 	def insert(self, string, first=False):
 		'''Inserts given text at beginning or end (default) of file name.
@@ -1850,7 +1867,7 @@ class _ReadWrite(object):
 		If ``pickle`` is ``True``, writes file with cPickle.
 		'''
 		if pickle:
-			import cPickle
+			from qshot.qsix import cPickle
 
 			# Make parent dir and open file.
 			if self.parent:
@@ -1929,7 +1946,7 @@ class _ReadWrite(object):
 		  Replace all *\r* line breaks with *\n*
 		'''
 		if pickle:
-			import cPickle
+			from qshot.qsix import cPickle
 			FILE = open(self, 'r')
 			try:
 				data = cPickle.load(FILE)
@@ -2712,7 +2729,6 @@ class Path(PathStr, _FileOperations, _ReadWrite, _WalkList, _Stat):
 		return self.created(), self.modified(), self.accessed()
 	"""
 	def set_time(self, arg):
-		import datetime, time
 		if isinstance(arg, basestring):
 			target_date = Path(arg).modified().datetime
 		elif isinstance(arg, datetime.datetime):
@@ -2993,3 +3009,9 @@ def path2str(data):
 	if is_tuple:
 		return tuple(data)
 	return data
+
+
+def _debug_silliness(what, secret):
+	if not secret:
+		import qshot
+		qshot.RAISE_HELL('Path.contains()')
