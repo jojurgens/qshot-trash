@@ -16,7 +16,6 @@ imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
 import qshot
 import qshot.icons2 as _qicons
-import qshot.qt.style as qtstyle
 import qshot._timing as _timing
 try:
 	import qshot.config.tasks.step_status_config as stconf
@@ -402,6 +401,7 @@ def get_status_groups():
 
 
 def get_status_color(status, projectname=''):
+	import qshot.qt.style as qtstyle
 	c = qtstyle.colors.seqlist_task_status
 	show_apr_as_fin = projectname != 'solan2'
 

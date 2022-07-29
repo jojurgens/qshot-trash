@@ -3,6 +3,14 @@ qshot
 
 Now with new and better bugs
 
+##3.7.4
+  PY3 fixes - api works
+  QTSTYLE - mega refactor of Qt stylesheets and color settings
+  Added qshot.api.rest
+  Fixed passing columns to api find/query
+  Removed old `lib/debug.py` etc - replace everything with `qdebug`
+  Removing self.app from context menus
+
 ##3.7.3 - 
 * QGrid updateRows:
   - Merged/deleted old trash and ONLY use `Controller.updateRows()`/`_gridUpdateRows()`.

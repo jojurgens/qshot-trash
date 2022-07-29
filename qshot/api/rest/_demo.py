@@ -1,14 +1,13 @@
-
+DEBUG = True
 
 
 if __name__=='__main__': # Python 3 can go to Hell
 	import pprint, sys
 	from qshot.api.rest import find, baked_query, find_user
-	DEBUG = True
 	ARGS1 = {
 		"filters": [["projectname", "is", "kardemommeby"],
 					["seqname", "is", "q510.0"]],
-		"columns": ["id", "code", "seqname"],
+		"columns": ["id", "code", "seqname", "thumbnail"],
 		"type": "shot",
 		"debug": DEBUG
 	}
