@@ -788,7 +788,7 @@ class Cut(object):
 
 	def deepcopy(self):
 		new = self.copy()
-		for k, v in self.__dict__.iteritems():
+		for k, v in self.__dict__.items():
 			if isinstance(v, TimeCode):
 				self.__dict__[k] = v.copy()
 		return new
@@ -992,7 +992,7 @@ class Cut(object):
 	def __asName(self):
 		''''%d_%s_%s' % (self.number, self.reel, cut_type)'''
 		cut_type = 'nil'
-		for k,v in GLOBALS.TRANSITION_DICT.iteritems():
+		for k, v in GLOBALS.TRANSITION_DICT.items():
 			if v==self.transition_type:
 				cut_type = k
 				break

@@ -631,7 +631,7 @@ def get_readnodes(as_list=False, by_layer=False, warnings=None, errors=None): # 
 			nodelist.append(n)
 
 	#nodes = dict([(n['q_renderpass'].value().lower(), n) for n in nodes])
-	print('8975: get_readnodes() - readNodes:',nodes.keys())
+	print('8975: get_readnodes() - readNodes:',list(nodes.keys()))
 	if as_list:
 		return nodelist
 	return nodes
@@ -641,7 +641,7 @@ def get_writenodes():
 	debug('')
 	nodes = nuke.allNodes('Write')
 	nodes = dict([(n['name'].value().lower(), n) for n in nodes])
-	print('3921: get_writenodes() - readNodes:',nodes.keys())
+	print('3921: get_writenodes() - readNodes:',list(nodes.keys()))
 	return nodes
 
 

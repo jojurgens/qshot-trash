@@ -41,7 +41,7 @@ class Columns(object):
 		# decrepate bunch of this shit
 		self._displayOrder = None
 		self._columnList = []
-		self._internalKeys = self.__dict__.keys()
+		self._internalKeys = list(self.__dict__.keys())
 		self._internalKeys.append('_internalKeys')
 
 		if not columns and not columnOrder and data:

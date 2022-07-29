@@ -882,7 +882,7 @@ def _install_table_events(TABLES):
 		columns = cls.__table__._columns
 		if hasattr(columns, '_data'):
 			# SqlAlchemy 1.3x
-			column_names = columns._data.keys()
+			column_names = list(columns._data.keys())
 		else:
 			# SqlAlchemy 1.4x
 			column_names = [k for k, col in columns._collection]

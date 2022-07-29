@@ -254,7 +254,7 @@ class GetImSeqs(UserList):
 			name = os.path.basename(name)
 			seqs.setdefault(name, [])
 			seqs[name].append(f)
-		return seqs.values()
+		return list(seqs.values())
 
 
 	def scan(self):

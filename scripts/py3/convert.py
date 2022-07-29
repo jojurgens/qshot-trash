@@ -107,6 +107,7 @@ if __name__=='__main__':
 	files = [f for f in Path(ROOT).walk(pattern=['*.py'], dirs=False)]
 
 	import libfuturize.fixes.fix_raise
+	import libmodernize.fixes.fix_dict_six
 
 	FIXERS = [
 			#'libfuturize.fixes.fix_raise',
@@ -122,9 +123,16 @@ if __name__=='__main__':
 
 			# DANGER ZONE:
 			#'libmodernize.fixes.fix_import'
-			'qfixers.fix_classic_division'
+			#'qfixers.fix_classic_division'
+			'libmodernize.fixes.fix_dict_six'
 
 
 	]
 	# C:\Python27\Lib\site-packages\libfuturize\fixes\fix_order___future__imports.py
 	convert_py23(files, FIXERS)
+
+# stupid: x in dict, sorted, list,extend(dict.values)
+# MyClass.values()
+# join
+# list + dict.keys()
+# list.extend(dict.keys())

@@ -185,7 +185,8 @@ def shotcount(entity_type, projectname, total_frames=None, ignore=None, ignore_t
 	if entity_type=='Shot':
 		result = {
 		    'data': data,
-		    'looks_correct': all([c==counts.values()[0] for c in counts.values()]),
+		    'looks_correct': all([c==list(counts.values())[0] 
+		                          for c in counts.values()]),
 		    #'text': text,
 		    'total_shots': total_shots,
 		    'total_frames': total_frames

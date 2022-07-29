@@ -139,7 +139,8 @@ class CachedShots(object):
 					shot['audioNode'] = shot['audioNode'].name()
 			writedata[code] = shot
 
-		self.path.write('from qshot import Path\nSHOTS = %s' % pformat(writedata.values()))
+		self.path.write('from qshot import Path\nSHOTS = %s' 
+						% pformat(list(writedata.values())))
 		print(self.path.normpath().str.replace('/','\\'))
 
 		refNodes = p.ls(typ="reference")

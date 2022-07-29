@@ -80,7 +80,7 @@ class Window(QtWdg.QMainWindow):
 		return values
 
 	def accept(self):
-		v = self.values()
+		v = self.values() # not dict
 		missing = []
 		for required in ('source', 'outputdir', 'outputname'):
 			if not v.get(required):

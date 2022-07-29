@@ -90,7 +90,7 @@ class SideBarGui(_SideBarGui_base):
 			# New box has been added since last time prefs were saved.
 			# Just restore defaults - anything else is too much hassle
 			self._log.info('Restore box order old/new: %i/%i items - old: %s - new: %s'
-			               % (len(boxOrder), len(boxes.keys()),
+			               % (len(boxOrder), len(boxes),
 			                  sorted(map2(str, boxOrder)), sorted(boxes.keys())))
 			boxOrder = list(boxes.keys())
 

@@ -293,7 +293,8 @@ def execute_query(statement,
 		if _dbconfig.sqlite:
 			result = []
 			for row in sqlite_resultproxy.cursor.fetchall():
-				result.append(dict(zip(sqlite_resultproxy.keys(), row)))
+				_keys = list(sqlite_resultproxy.keys())
+				result.append(dict(zip(_keys, row)))
 		else:
 			result = cursor.fetchall()
 

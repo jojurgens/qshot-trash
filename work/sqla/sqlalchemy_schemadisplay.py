@@ -142,7 +142,7 @@ def create_schema_graph(tables=None, metadata=None, show_indexes=True, show_data
     elif tables is None and metadata is not None:
         if not len(metadata.tables):
             metadata.reflect()
-        tables = metadata.tables.values()
+        tables = list(metadata.tables.values())
     else:
         raise ValueError("You need to specify at least tables or metadata")
 

@@ -47,7 +47,7 @@ class QSettingsHack(object):
 
 	def allKeys(self):
 		# Does this operate on settings or current group?
-		return self.settings.keys()
+		return list(self.settings.keys())
 
 	def value(self, key, default=None):
 		return self.currentGroup.get(key, default)

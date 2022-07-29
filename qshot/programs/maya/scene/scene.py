@@ -386,11 +386,11 @@ class FileInfo(object):
 	def has_key(self, key):
 		return p.fileInfo.hasKey(key)
 	def items(self):
-		return p.fileInfo.items()
+		return list(p.fileInfo.items())
 	def keys(self):
-		return p.fileInfo.keys()
+		return list(p.fileInfo.keys())
 	def values(self):
-		return p.fileInfo.values()
+		return list(p.fileInfo.values())
 	def pop(self, *args):
 		return p.fileInfo.pop(*args)
 

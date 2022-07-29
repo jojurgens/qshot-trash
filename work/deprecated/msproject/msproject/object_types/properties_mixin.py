@@ -240,7 +240,7 @@ class Task(object):
 		self.ResourceNames = task.ResourceNames
 
 	def keys(self):
-		return self._task._prop_map_get_.keys()
+		return list(self._task._prop_map_get_.keys())
 
 	@property
 	def ACWP(self):

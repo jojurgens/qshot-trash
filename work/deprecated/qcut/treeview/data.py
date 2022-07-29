@@ -51,7 +51,7 @@ class DisplayData(object):
 			row = row.copy()
 			for k in row: # blahhhrggh, refactor this, bitch
 				if isinstance(row[k], dict):
-					keys = row[k].keys()
+					keys = list(row[k].keys())
 					if any([ (row[k].get('cell') and 'value' in keys),
 						     (keys==['image']),
 						     ('image' in keys and 'value' in keys) ]):

@@ -695,7 +695,7 @@ class ShotgunSync(object):
 
 		try:
 			updated = dict((e[0].id, e[0]) for e in events['update'].values())
-			return updated.values()
+			return list(updated.values())
 		except Exception as err:
 			print(err)
 			return True

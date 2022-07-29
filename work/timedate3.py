@@ -215,7 +215,7 @@ if __name__=='__main__':
 		if comment:
 			print(label+ts.text+' '+comment)
 		else:
-			print(label+ts.text, ts.values())
+			print(label+ts.text, list(ts.values()))
 
 	_doprint('     0.2     ', 0.2)
 	_doprint('     0.4     ', 0.4)

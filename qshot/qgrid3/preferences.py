@@ -92,7 +92,7 @@ class GridPreferences(object):
 			# Perhaps building this page failed? Not sure if we should keep saving
 			# preferences or abort when that happens. Discuss!
 			pass
-		columnsWidth_current = grid.gridView.getColumnWidths().items()
+		columnsWidth_current = list(grid.gridView.getColumnWidths().items())
 		columnsWidth_current = dict((k,v) for k,v in columnsWidth_current if v>0)
 		columnsWidth_saved = self.columnsWidth
 		columnsWidth_saved.update(columnsWidth_current)

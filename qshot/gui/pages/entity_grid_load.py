@@ -113,7 +113,7 @@ class GridLoader(object):
 				if (not filters2\
 			         or (sorted(filters2.keys()) == ['text_search', 'uid']
 			             and not filters2['text_search'])\
-			         or filters2.keys() == ['uid']):
+			         or list(filters2.keys()) == ['uid']):
 					# No filters, so clear grid and subtabs.
 					# Fixme: Clearing the page FROM HERE is completely incompetent and should NEVER happen
 					self.DADDY.page._clearPage()
@@ -638,7 +638,7 @@ class GridLoader(object):
 		else:
 			self.daddyGrid.gridUpdater.injectColumn2017('location', locations, 'GridLoader.injectAssets_callback')
 
-		self.daddyGrid._gridUpdateRows(inject.values(),
+		self.daddyGrid._gridUpdateRows(list(inject.values()),
 									   caller='GridLoader.injectAssets_callback')
 		self.daddyGrid.signal_delayedLoad.emit('assets', data)
 
@@ -685,7 +685,7 @@ class GridLoader(object):
 				placeholderData['id'] = ent['id']
 				inject[ent['id']] = placeholderData
 
-		self.daddyGrid._gridUpdateRows(inject.values(),
+		self.daddyGrid._gridUpdateRows(list(inject.values()),
 									   caller='GridLoader.injectAssets_callback')
 		self.daddyGrid.signal_delayedLoad.emit('slates', data) # doesnt do anything, only used by ShotForm
 

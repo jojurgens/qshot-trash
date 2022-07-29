@@ -397,7 +397,7 @@ class SnapShot(object):
 			#compress(self.paths.snapshot_file, self.paths.snapshot_compressed, self._compress_callback)
 			# fixme: It's pointless to compress super-small files, like py
 			self._tm = time.time()
-			files = [self.sourcefile] + self.extra_files.values()
+			files = [self.sourcefile] + list(self.extra_files.values())
 			for source in files:
 				# paths for default file is set on SnapshotPaths - should clean up
 				source = Path(source)

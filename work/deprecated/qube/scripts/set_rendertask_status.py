@@ -101,7 +101,7 @@ class SetRenderStatus(object):
 				# we only really need to parse the running jobs
 				##if QB_RUN in by_status:
 				##	for k in (QB_BLOCK, QB_PEND, QB_
-				if by_status.keys()==['blocked']:
+				if list(by_status.keys())==['blocked']:
 					if PRINTALOT: # rendundant? same as above? @i3093u309
 						print('All jobs blocked 2 - ignore')
 					continue

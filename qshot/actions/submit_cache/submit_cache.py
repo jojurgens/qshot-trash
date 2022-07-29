@@ -76,7 +76,7 @@ class Dialog(QtGui.QDialog):
 
 	def accept(self):
 		options = self.getOptions()
-		if options.values()==[False, False, False]:
+		if list(options.values())==[False, False, False]:
 			QtGui.QMessageBox.information(self, "Nah, that's not enough",
 										  "Enable at least one option",
 										  QtGui.QMessageBox.Ok)

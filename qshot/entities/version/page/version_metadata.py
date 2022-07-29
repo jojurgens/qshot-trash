@@ -26,7 +26,7 @@ def _extract_metadata(entity):
 	metadata_str = entity.get('_metadata', entity.get('Version>_metadata'))
 	if metadata_str:
 		metadata = eval(metadata_str)
-		if metadata.keys()==['mov_conversion']:
+		if list(metadata.keys())==['mov_conversion']:
 			metadata = metadata['mov_conversion']
 
 		camera = metadata.get('camera', {})

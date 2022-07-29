@@ -255,6 +255,7 @@ import contextlib
 from maya import cmds
 from maya import mel
 from qshot.qsix import range2
+import six
 
 try:
     from PySide2 import QtGui, QtWidgets
@@ -642,7 +643,7 @@ def apply_view(panel, **options):
 
     # Display options
     display_options = options.get("display_options", {})
-    for key, value in display_options.iteritems():
+    for key, value in display_options.items():
         if key in _DisplayOptionsRGB:
             cmds.displayRGBColor(key, *value)
         else:
@@ -650,16 +651,16 @@ def apply_view(panel, **options):
 
     # Camera options
     camera_options = options.get("camera_options", {})
-    for key, value in camera_options.iteritems():
+    for key, value in camera_options.items():
         cmds.setAttr("{0}.{1}".format(camera, key), value)
 
     # Viewport options
     viewport_options = options.get("viewport_options", {})
-    for key, value in viewport_options.iteritems():
+    for key, value in viewport_options.items():
         cmds.modelEditor(panel, edit=True, **{key: value})
 
     viewport2_options = options.get("viewport2_options", {})
-    for key, value in viewport2_options.iteritems():
+    for key, value in viewport2_options.items():
         attr = "hardwareRenderingGlobals.{0}".format(key)
         cmds.setAttr(attr, value)
 
@@ -907,14 +908,14 @@ def _applied_camera_options(options, panel):
                              "for capture: %s" % opt)
             options.pop(opt)
 
-    for opt, value in options.iteritems():
+    for opt, value in options.items():
         cmds.setAttr(camera + "." + opt, value)
 
     try:
         yield
     finally:
         if old_options:
-            for opt, value in old_options.iteritems():
+            for opt, value in old_options.items():
                 cmds.setAttr(camera + "." + opt, value)
 
 
@@ -1000,14 +1001,14 @@ def _applied_viewport2_options(options):
             options.pop(opt)
 
     # Apply settings
-    for opt, value in options.iteritems():
+    for opt, value in options.items():
         cmds.setAttr("hardwareRenderingGlobals." + opt, value)
 
     try:
         yield
     finally:
         # Restore previous settings
-        for opt, value in original.iteritems():
+        for opt, value in original.items():
             cmds.setAttr("hardwareRenderingGlobals." + opt, value)
 
 
@@ -1047,7 +1048,7 @@ def _maintain_camera(panel, camera):
     try:
         yield
     finally:
-        for camera, renderable in state.iteritems():
+        for camera, renderable in state.items():
             cmds.setAttr(camera + ".rnd", renderable)
 
 

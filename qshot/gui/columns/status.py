@@ -110,7 +110,7 @@ class StepColumn(StatusColumn):
 		return defaults
 
 	def statusStepThings(self, rowDataX):
-		return config_tasks.get_steps_all().values()
+		return list(config_tasks.get_steps_all().values())
 
 
 class StatusContextMenu(ViewContextMenu):

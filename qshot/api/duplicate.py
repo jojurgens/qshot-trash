@@ -178,8 +178,9 @@ class DuplicateEntity(object):
 
 		print('-' * 120)
 		print(self.duplicate)
-		columns = sorted(set(self.columns.keys() + self.values.keys()))
-		for colname in columns:# sorted(self.columns.keys()):
+		columns = sorted(set(list(self.columns.keys())
+							 + list(self.values.keys())))
+		for colname in columns:
 			value = data.get(colname)
 			if value not in ('', None) and value != getattr(self.duplicate, colname):
 				print_value = unicode(value).replace('\n','\\n')
@@ -271,7 +272,7 @@ if __name__=='__main__':
 
 	# pass columns or columns_ignore
 	dupe = DuplicateShot(21716, columns=['code','id'])
-	assert dupe.columns.keys() == ['code','id']
+	assert list(dupe.columns.keys()) == ['code','id']
 	assert dupe.get_data() == {'code': dupe.original.code,
 	                           'id': dupe.original.id}
 

@@ -541,7 +541,7 @@ class PlayList(sdict):
 						raise ValueError('audio_offset mismatch')
 				else:
 					frames = float(cut['audio_offset_frames'])
-					cut['audio_offset_seconds'] = frames // (fps * -1)
+					cut['audio_offset_seconds'] = frames / (fps * -1) # float
 			else:
 				cut['audio_offset_seconds'] = None
 
@@ -561,9 +561,9 @@ class PlayList(sdict):
 		self._log.debug('')
 		output = Path(output)
 		if tempname:
-			output = output.parent / 'rvio_in_progress' // output.name
+			output = output.parent / 'rvio_in_progress' / output.name
 		else:
-			output = output.parent // output.name
+			output = output.parent / output.name
 
 		output = unicode(output)
 		output = output.replace('\\', '/') # too much hassle with backslash when embedding command in a Python string etc

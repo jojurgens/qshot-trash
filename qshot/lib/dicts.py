@@ -51,6 +51,7 @@ import sys, time
 import qshot
 from qshot.qsix import map2
 from qshot.qsix import range2
+import six
 _MARKER = object()
 
 class BasicDict(object):
@@ -205,7 +206,7 @@ class DictMixin_python_orig(object):
 		used in set algorithms. If the dictionary is empty, calling popitem()
 		raises a KeyError."""
 		try:
-			k, v = self.iteritems().next()
+			k, v = six.iteritems(self)
 		except StopIteration:
 			raise KeyError('container is empty')
 		del self[k]
@@ -216,7 +217,7 @@ class DictMixin_python_orig(object):
 		if other is None:
 			pass
 		elif hasattr(other, 'iteritems'):  # iteritems saves memory and lookups
-			for k, v in other.iteritems():
+			for k, v in six.iteritems(other):
 				self[k] = v
 		elif hasattr(other, 'keys'):
 			for k in other.keys():
@@ -503,7 +504,7 @@ class odict(sdict):
 		if args or len(kwargs)>1:
 			raise ValueError("odict can't be initialized with more than one dict value")
 		if kwargs:
-			self.__setattr__(*kwargs.items()[0])
+			self.__setattr__(*list(kwargs.items())[0])
 
 	def __delitem__(self, key):
 		#sdict.__delitem__(self, key)

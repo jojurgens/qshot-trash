@@ -124,7 +124,7 @@ class ContextMenu(qload.gui.publishevents_panel.ViewContextMenu):
 		return entities
 
 	def entities(self):
-		return self.parent()._rows.values()
+		return list(self.parent()._rows.values())
 
 
 

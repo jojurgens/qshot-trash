@@ -149,7 +149,7 @@ class TheNewJulija(object):
 		               if task_id not in already_checked
 		               and task.status not in (None, '', '', 'apr','view')]
 		#print('\n'.join('{code}, {status}'.format(**t.__dict__) for t in other_tasks))
-		other_tasks = self.all_tasks.values()
+		other_tasks = list(self.all_tasks.values())
 
 		##renderjobs = api._fnd('Renderjob', {'conditions':
 	    ##                                    [['shot_id', 'is', [t.shot_id for t in other_tasks if t.shot_id]],

@@ -368,7 +368,7 @@ class InfoTreeWidget(QtGui.QTreeWidget):
 				nodeitem.setText(1, node['file'])
 				groupitem.addChild(nodeitem)
 
-				node = node.items()
+				node = list(node.items())
 				node.reverse()
 				for k, v in node:
 					if k=='file':

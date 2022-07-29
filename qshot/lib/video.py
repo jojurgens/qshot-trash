@@ -173,7 +173,7 @@ class MediaInfo(sdict):
 	def pprint(self):
 		#keys = [f for f in sorted(self.__dict__.keys())) if f!='_info']
 		#prinxt pprint.pformat(self)
-		for k, v in self.iteritems():
+		for k, v in self.items():
 			print('%s%s' % (k.ljust(20, '.'), v))
 
 

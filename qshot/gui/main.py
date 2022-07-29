@@ -726,7 +726,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 				statuses = list(set(statuses))
 
 				conditions = [['projectname', 'is', [projectname]],
-							  ['step', 'is', steps_statuses.keys()],
+							  ['step', 'is', list(steps_statuses.keys())],
 							  ['status', 'is', statuses],
 							  ['link_type','is', entity_type]]
 				page.load({'conditions': {'conditions': conditions,

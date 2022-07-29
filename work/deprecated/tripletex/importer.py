@@ -1439,7 +1439,7 @@ def update_db_tasks(entity_type, projectname, task_summaries, commit=False, csv_
 							LOG.nag2('UPDATE Task SET `%s` = "%s" WHERE id=%s;' % (k, v, entry['id']))
 			m.Task.commit()
 
-	return tx_repr.UpdatePreview(BATCH_UPDATES.values())
+	return tx_repr.UpdatePreview(list(BATCH_UPDATES.values()))
 
 
 def _add_batch_entry(entity, column, value, BATCH_UPDATES):

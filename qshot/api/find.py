@@ -125,7 +125,7 @@ def _fnd(entity_type,
 		conditions = conditions['conditions']
 		assert 'conditions' in conditions
 
-	if conditions and conditions.keys() == ['conditions']:
+	if conditions and list(conditions.keys()) == ['conditions']:
 		# Move to Query - no, let's have a cleanup conditions function
 		conditions['operator'] = 'all'
 

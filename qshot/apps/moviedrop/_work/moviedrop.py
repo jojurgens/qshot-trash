@@ -261,7 +261,7 @@ class MovieDropApp(qshot.core.Application):
 
 	def run(self, shots):
 		"""Entry point for running or submitting the conversion jobs"""
-		if isinstance(shots, dict) and shots.keys()==['shots']:
+		if isinstance(shots, dict) and list(shots.keys())==['shots']:
 			shots = shots['shots'] # App.execute_command stupidity
 		for i, s in enumerate(shots):
 			if not isinstance(s, dict):

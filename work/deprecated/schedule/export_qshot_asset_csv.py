@@ -118,7 +118,7 @@ class TaskList(object):
 			else:
 				username = ''
 				if t.usernames:
-					user = get_user(t.usernames, users.values())
+					user = get_user(t.usernames, list(users.values()))
 					if user:
 						username = user.name_os
 

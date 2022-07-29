@@ -68,7 +68,7 @@ class Test_Qread(object):
 		assert sorted(read.readnodes['beauty'].allKnobs().keys()) == ['name', 'q_renderpass'] # standalone only
 		read.apply()
 
-		knobs = read.readnodes['beauty'].allKnobs().keys()
+		knobs = list(read.readnodes['beauty'].allKnobs().keys())
 
 		##		for k in knobs:
 		##			if k not in self.knob_defaults:

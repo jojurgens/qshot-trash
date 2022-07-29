@@ -106,7 +106,7 @@ def _extract_node(node, data, NOTES, xmlfile=''):
         if not extracted:
             continue
 
-        if extracted.keys()==['audio']: # fok dat
+        if list(extracted.keys())==['audio']: # fok dat
             data['audio'] = extracted['audio']
 
         elif notes:
@@ -128,7 +128,7 @@ def _extract_node(node, data, NOTES, xmlfile=''):
                 continue
             data[extracted['property']] = extracted['value']
 
-        elif extracted.keys()==['setting']:
+        elif list(extracted.keys())==['setting']:
             name = extracted['setting']['property']
             data[name] = extracted['setting']['value']
 

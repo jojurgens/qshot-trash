@@ -69,7 +69,7 @@ def set_predecessors(ms_tasks):
 		taskdict[(t.entity, t.step)] = t
 
 	for t in taskdict.values():
-		predecessor = parent_task(taskdict.values(), t)
+		predecessor = parent_task(list(taskdict.values()), t)
 		if predecessor:#t and t.ms_task.Predecessors != predecessor.wbs:
 			print('Link %s to %s' % (t, predecessor))
 			setattr(t.ms_task, 'Predecessors', predecessor.wbs)
@@ -77,7 +77,7 @@ def set_predecessors(ms_tasks):
 			if t.ms_task.Predecessors:
 				t.ms_task.Predecessors = ''
 			print('Found no predecessors for %s' % t)
-			predecessor = parent_task(taskdict.values(), t)
+			predecessor = parent_task(list(taskdict.values()), t)
 
 if __name__=='__main__':
 	PROJECTNAME = 'sabeltann'

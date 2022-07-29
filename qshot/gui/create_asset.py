@@ -140,7 +140,7 @@ assets of the same type at the same time.
 		code = values['code']
 
 		if self.project['technique'] != 'Stop Motion':
-			for k, v in (values.items()):
+			for k, v in values.items():
 				try:
 					str(v) #"Æ-Ø-Å!"
 				except UnicodeEncodeError:

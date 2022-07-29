@@ -75,7 +75,7 @@ class MsSyncApp(_base_class):
 		tm = time.time()
 		#self.log(1, 'Find Qshot tasks')
 		from qshot.sql.model import Task, User
-		task_ids = task_ids or self.tasklist.ms_tasks.keys()
+		task_ids = task_ids or list(self.tasklist.ms_tasks.keys())
 		db_tasks = Task.find(Task.id.in_(task_ids),
                              joinedload = ['users'],#,'asset'],
                              precommit = C.precommit_true)
@@ -135,7 +135,7 @@ class MsSyncApp(_base_class):
 
 		# For those Ms rows that have Qshot task id set, fetch corresponding tasks from Qshot
 		#  Fixme: This fails if NO visible tasks have Qshot id
-		task_ids = self.ms.ms_tasks_w_qs_id.keys()
+		task_ids = list(self.ms.ms_tasks_w_qs_id.keys())
 		qshot_tasks = self.get_qshot_tasks(entity_type, project, task_ids)
 
 		# Match up Ms and Qs data

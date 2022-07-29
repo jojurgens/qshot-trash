@@ -200,7 +200,7 @@ def test_changed_cut(for_real=False):
 	mock.SHOTS[0]['endFrame'] = framenum
 	publisher = pub.mayaPublish()
 
-	assert publisher.changes.keys() == ['q666.0_s001.0']
+	assert list(publisher.changes.keys()) == ['q666.0_s001.0']
 	assert len(publisher.changes['q666.0_s001.0']) == 1
 
 	wrongness = False
@@ -227,7 +227,7 @@ def test_changed_edit(for_real=False):
 	mock.SHOTS[0]['sequenceEndFrame'] = framenum
 	publisher = pub.mayaPublish()
 
-	assert publisher.changes.keys() == ['q666.0_s001.0']
+	assert list(publisher.changes.keys()) == ['q666.0_s001.0']
 	assert len(publisher.changes['q666.0_s001.0']) == 1
 
 	wrongness = False

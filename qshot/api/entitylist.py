@@ -927,8 +927,11 @@ class NoteList(EntityList):
 			return self
 		notedict = dict((x['id'],x) for x in self._raw)
 		connection = connection or _db.ConnectionWrapper()
+
+		note_dict_keys = list(notedict.keys())
 		replies = connection._execute_query('SELECT * FROM Reply where note_id IN (%s)'\
-		                                   % ','.join(map2(str,notedict.keys())))
+		                                   % ','.join(map2(str, note_dict_keys)))
+
 		for rep in replies:
 			note = notedict[rep['note_id']]
 			rep['note'] = note

@@ -22,7 +22,7 @@ class ChangeList(object):
 			'shots_after':   _extract_shotdata(importer.shots),
 			'shots_new':     [{'code':x.code,
 				               'id': x.id} for x in importer.shots_new],
-			'changes':       importer.changes.values(),
+			'changes':       list(importer.changes.values()),
 			'messages':      importer.messages,
 			'paths':         importer.paths.serialize(),
 			'cutlist':       importer.cuts.serialize()

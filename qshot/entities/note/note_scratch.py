@@ -45,7 +45,7 @@ def APP_save(self,
 	SAVED_ENTITY = None
 
 	if action=='save reply':
-		if kwargs.keys() != ['content']:
+		if list(kwargs.keys()) != ['content']:
 			qshot.RAISE_HELL('passed something other than content')
 
 		reply = Reply(code = str(dt.datetime.now()),

@@ -115,7 +115,7 @@ class Computers(object):
 					groups.setdefault(gr, {})
 					groups[gr][m.name] = m
 			for k, dct in groups.items():
-				groups[k] = Computers(dct.values(), group=True)
+				groups[k] = Computers(list(dct.values()), group=True)
 			self.groups = groups
 		else:
 			self.groups =  None
@@ -150,7 +150,7 @@ class Computers(object):
 				things[x.name] = x
 			else:
 				not_things[x.name] = x
-		return Computers(things.values())
+		return Computers(list(things.values()))
 
 	def table(self, keys=None):
 		if not keys:

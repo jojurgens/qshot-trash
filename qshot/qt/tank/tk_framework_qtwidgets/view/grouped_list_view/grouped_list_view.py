@@ -13,6 +13,7 @@ from sgtk.platform.qt import QtCore, QtGui
 
 from .grouped_list_view_item_delegate import GroupedListViewItemDelegate
 from qshot.qsix import range2
+import six
 
 
 class GroupedListView(QtGui.QAbstractItemView):
@@ -823,7 +824,7 @@ class GroupedListView(QtGui.QAbstractItemView):
 
         # build lookups for the group widgets:
         group_widgets_by_row = {}
-        for widget, row in self._group_widget_rows.iteritems():
+        for widget, row in self._group_widget_rows.items():
             if row < row_count:
                 group_widgets_by_row[row] = widget
         unused_group_widgets = []

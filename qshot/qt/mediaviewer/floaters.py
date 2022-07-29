@@ -432,7 +432,7 @@ class FloatersWindow(QtGui.QDialog):
 
 	def fitFuckers(self):
 		for v in self._viewers:
-			pixmap = v._scene.items()[0].pixmap()
+			pixmap = list(v._scene.items())[0].pixmap()
 			w,h = pixmap.width(), pixmap.height()
 			factor = (pixmap.width()//720.0)
 			v.resize((pixmap.width() // factor)-30,

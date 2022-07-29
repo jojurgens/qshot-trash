@@ -288,7 +288,7 @@ class TaskSync(object):
 		   remaining
 		   USERNAME
 		"""
-		change1 = changes.values()[0]
+		change1 = list(changes.values())[0]
 		ms_task = change1.ms_task
 		print('sync %s' % change1.qs_task.code)
 
@@ -539,7 +539,7 @@ class TaskSync(object):
 
 		if UPDATES:
 			import qshot.api as api
-			result = api.batch_update2(UPDATES.values(),
+			result = api.batch_update2(list(UPDATES.values()),
 			                           batch_update_activity={'group':'sync_msproject_to_qshot',
 			                                                  'projectname': 'kutoppen',
 			                                                  'text': self._messages['message'],

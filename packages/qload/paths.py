@@ -41,14 +41,15 @@ def get_projectfiles2(entities, filters):
 	LOG.debug('get_projectfiles from db for %i entities (%i filters)'
 			  % (len(entities), len([x for x in filters.values() if x])))
 
+	_ids = list(entities_by_id.keys())
 	query = (ProjFile.query(ProjFile,
 							m.Asset.code.label('asset_path_root'),
 							m.Asset.code.label('asset_path_base'),
 							m.Asset.code.label('assetname'),
 							m.Asset.id.label('asset_id'))
-	                .join((m.Asset, ProjFile.assets))
-	                .filter(ProjFile.assets.any(id=entities_by_id.keys())))
-	##m.sqh.print_query(query)
+					.join((m.Asset, ProjFile.assets))
+					.filter(ProjFile.assets.any(id=_ids)))
+
 	# filter hack @9e4901
 	if 'step' in filters:
 		if isinstance(filters['step'], basestring):

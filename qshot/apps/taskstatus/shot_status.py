@@ -335,7 +335,7 @@ class ShotStatus(object):
 ##				assert STEP['step_frames1'] == total_frames, "total_frames"
 
 			for STATUS in STEP['tasks_by_status'].values():
-				assert isinstance(STEP['tasks_by_status'].keys()[0], basestring)
+				assert isinstance(list(STEP['tasks_by_status'].keys())[0], basestring)
 				# Bid/adjust/worked is stored by sequence, with one number
 				# for each shot. This must be combined into a single value, since
 				# we're calculating on a per seq basis.

@@ -235,7 +235,7 @@ class enum(dict):
 
         :return     <int>
         """
-        keys = self.keys() # py3 custom dict
+        keys = list(self.keys()) # py3 custom dict
         labels = [text.pretty(key) for key in keys]
         if label in labels:
             return self[keys[labels.index(label)]]

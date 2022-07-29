@@ -2,6 +2,7 @@ from __future__ import print_function
 
 import os, sys, time
 from sphinx import main
+import six
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 import qshot
 
@@ -42,7 +43,7 @@ def build(**kwargs):
 	os.chdir(docroot)
 	opts = ['']
 
-	for key, value in kwargs.iteritems():
+	for key, value in kwargs.items():
 		if not key.startswith('-'):
 			key = '-'+key
 		opts.append('-D')

@@ -37,7 +37,7 @@ def sync_thumbnail_columns(entity_type, projectname=''):
 
 	from qshot.sql.model import TABLES
 	table = TABLES[entity_type.capitalize()]
-	records = table.query_include_retired().filter(table.id.in_(updates.keys()))
+	records = table.query_include_retired().filter(table.id.in_(list(updates.keys())))
 	records = dict((x.id, x) for x in records)
 	for id, text in updates.items():
 		record = records[id]
