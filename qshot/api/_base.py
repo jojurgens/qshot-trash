@@ -1,7 +1,7 @@
 from __future__ import print_function
 from qshot.qsix import basestring, long, MAP
 
-__all__ = ['DEFAULT_PROJECT_COLUMNS', '_auto_session',
+__all__ = ['DEFAULT_PROJECT_COLUMNS',
 
            'Keywords', 'check_unique_code', 'resolve_entities2', 'resolve_entities_by_id',
            'merge_parents_children', 'resolve', 'resolve_columns', 'resolve_entities',
@@ -118,26 +118,6 @@ import qshot.sql.base as _base
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 _RESOLVE_DECLARATIVE = True
-
-
-def _auto_session(func):
-	"""Currently not in use, except by api.project.create()"""
-	def wrapper(*args, **kwargs):
-		if qshot.sql.config.PRINT_SESSION_ID:
-			print('\n',func.__name__)
-
-		record = func(*args, **kwargs)
-
-		if qshot.sql.config.PRINT_SESSION_ID:
-			print('wrp', str(record._SESSION).split(' ')[-1][:-1])
-			print('fnc', str(record.session).split(' ')[-1][:-1])
-
-		record.session.add(record)
-		if not kwargs.get('commit') is False:
-			record.session.commit()
-
-		return record
-	return wrapper
 
 
 def resolve_table(table):

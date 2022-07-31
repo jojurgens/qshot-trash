@@ -39,6 +39,7 @@ def create_shot(code = '',
 
 	if not all([code, project, sequence]):
 		raise qshot.exc.ArgumentError('Missing required arguments (code, project, sequence)')
+
 	project = base.resolve_entity('Project', project)
 	sequence = base.resolve_entity('Sequence', sequence, project)
 	args['project'] = project
@@ -48,7 +49,7 @@ def create_shot(code = '',
 	if assert_unique:
 		if not project or project.id is None:
 			# project must be comitted in order to check uniqueness. Probably stupid
-			raise Exception('Cannot check uniqueness of asset name when no project '
+			raise Exception('Cannot check uniqueness of shotname when no project '
 			                'specified, or project hasn\'t been comitted yet')
 		assets_w_same_code = db.execute_query(
 		    "SELECT id, code from Shot where code='%s' and project_id=%s" % (code, project.id))
