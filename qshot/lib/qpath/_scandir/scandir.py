@@ -33,7 +33,7 @@ else:
     try:
         from ._py27_win64 import _scandir as _scandir
     except ImportError as err:
-        print('scandir dll error: %s' % repr(err))
+        #print('scandir dll error: %s' % repr(err))
         _scandir = None
 
 try:

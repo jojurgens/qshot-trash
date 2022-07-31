@@ -1,4 +1,5 @@
 from __future__ import print_function, absolute_import
+from qshot.qsix import basestring
 
 import time
 from . import _sqlalchemy_imports as sq
