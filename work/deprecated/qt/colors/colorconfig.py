@@ -2,6 +2,7 @@
 # cleaning this up is a lot of work as long as we need to support Qshot 2, so
 # leave it for now.
 from __future__ import print_function
+from qshot.qsix import long, basestring
 
 import time
 from copy import deepcopy
@@ -11,9 +12,6 @@ import qshot.core
 from qshot import odict as _odict
 from qshot.qt import QtGui,QtCore,Qt
 from qshot.qt.color import Color2
-from qshot.qsix import long
-from qshot.qsix import basestring
-
 _SAVE_TO_DB = True
 PRINT_SCHEME = False
 

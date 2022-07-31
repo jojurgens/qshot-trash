@@ -10,7 +10,7 @@ def extract_thumbnail(data, in_place=True):
 			thumbnail = qshot.thumbnail.extract_thumbnail(data, inject=False)
 		except Exception as err:
 			return str(err)
-			
+
 		thumb2 = {
 			'thumbnail': thumbnail.get('thumbnail_path', ''),
 			'filmstrip': thumbnail.get('filmstrip_path', ''),
@@ -21,17 +21,17 @@ def extract_thumbnail(data, in_place=True):
 				thumb2['filmstrip'] = thumb2['filmstrip'] % 320
 		else:
 			thumb2.pop('filmstrip')
-			
+
 		if thumb2['thumbnail_sizes']:
 			if thumb2['thumbnail_sizes']==[(320, 320)]:
 				if '%' in thumb2['thumbnail']:
 					thumb2['thumbnail'] = thumb2['thumbnail'] % 320
 				thumb2.pop('thumbnail_sizes')
-			else:				
+			else:
 				thumb2['thumbnail_sizes'] = map2(int, thumb2['thumbnail_sizes'].split(','))
 		else:
 			thumb2.pop('thumbnail_sizes')
-			
+
 	if in_place:
 		data['thumbnail'] = thumb2
 		data.pop('_thumbnail', None)
@@ -40,23 +40,23 @@ def extract_thumbnail(data, in_place=True):
 
 def _remove_debug_data(data):
 	if isinstance(data, dict):
-		for k in ('hello', 'helloo', 'hellooo', 'helloooo'):
+		for k in ('hello', 'helloo', 'hellooo', 'helloooo', '_HASH'):
 			data.pop(k, None)
-			
+
 		for k, v in data.items():
 			if isinstance(v, (list, tuple, dict)):
 				_remove_debug_data(v)
-				
+
 	elif isinstance(data, (list, tuple)):
 		for x in data:
 			_remove_debug_data(x)
-			
+
 def prepare_results(data, fetched=None, debug=False, extra_debug_data=None):
-	fetched = fetched or dt.datetime.now()	
+	fetched = fetched or dt.datetime.now()
 	_remove_debug_data(data)
 	result = {
 		'data': data,
-		'fetched': fetched		
+		'fetched': fetched
 		}
 	if debug:
 		if extra_debug_data:

@@ -404,6 +404,7 @@ def get_status_groups():
 
 
 def get_status_color(status, projectname=''):
+	import qshot.qt.style as qtstyle
 	c = qtstyle.colors.seqlist_task_status
 	show_apr_as_fin = projectname != 'solan2'
 

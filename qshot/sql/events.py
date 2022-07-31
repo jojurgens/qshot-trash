@@ -360,13 +360,13 @@ def set_(target, new_value, old_value, initiator):
 		log.warn('Old value is <symbol>', classname='events')
 		old_value = None
 
-	if isinstance(old_value, str): #
+	if isinstance(old_value, str) and not qshot._PY3:
 		# ahem - is this something we want?
-		##if _RAISE_HELL:
-		##	qshot.RAISE_HELL('isinstance(old_value, str)')
+		# This has been here for 8 years, but doesn't work with Python 3
 		old_value = unicode(old_value, 'latin1')
 
-	if isinstance(new_value, str):
+	if isinstance(new_value, str) and not qshot._PY3:
+		# I really have no clue...
 		new_value = unicode(new_value, 'latin1')
 
 	if old_value == new_value:
@@ -506,7 +506,7 @@ def eventlog_entry(entity, attribute_name, event_type, old_value, new_value, met
 		qshot.RAISE_HELL('meta')
 	meta = meta or {}
 	#old_value = getattr(entity, attribute_name)
-	if isinstance(old_value, str):
+	if isinstance(old_value, str) and not qshot._PY3:
 		old_value = unicode(old_value, 'latin1')
 
 	projectname = getattr(entity, 'projectname', None)

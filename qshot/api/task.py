@@ -148,6 +148,7 @@ def create(entity,
 	if commit:
 		task.commit()
 	return task
+create_task = create
 
 def update(tasks,
 		   # careful with argument order here:
