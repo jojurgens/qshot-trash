@@ -1,3 +1,19 @@
+"""
+There are several ways of forcing which MySQL database Qshot should use
+
+* Call Qshot with ``-database mysql://user:password@hostname:port/database_name``
+  or put the database url in an env var: ``QSHOT_MYSQL_URL``.
+* Call Qshot with ``-testdb`` - or set the env var ``QSHOT_TEST_DB=1``.
+  This will make Qshot switch to using the standard test database (currently
+  qshot4_dev)  on the same server as the main database.
+* Set the database url in an env var ``QSHOT_MYSQL_URL=1``: ``QSHOT_MYSQL_URL``.
+* Add a file named _test_database.py containing the text ``USE_TEST_DB = True``.
+  This is for dev only, so do NOT add this file to Git
+
+Note that the database must be selected on startup - it can not be changed during a QWshot session.
+
+"""
+
 from __future__ import print_function, absolute_import
 import os, sys
 
@@ -8,8 +24,8 @@ SIMPLE_ARGS = _qshot_bootstrap.simple_argparse()
 _SQLITE = SIMPLE_ARGS.get('sqlite') or os.getenv('QSHOT_SQLITE') in ('True','1')
 _SQLITE_FILE = SIMPLE_ARGS.get('sqlite_file')
 _SQLITE_IN_MEMORY = _SQLITE and not _SQLITE_FILE
-_DATABASE_URL = SIMPLE_ARGS.get('database')
-_TEST_DB = SIMPLE_ARGS.get('testdb')
+_DATABASE_URL = SIMPLE_ARGS.get('database') or os.getenv('QSHOT_MYSQL_URL')
+_TEST_DB = SIMPLE_ARGS.get('testdb') or os.getenv('QSHOT_TEST_DB') in ('true', 'True','1')
 
 try:
 	sys.path.insert(0, r"\\storage\pipeline\pipeline\qscripts\studio")
@@ -186,15 +202,15 @@ class DatabaseConfig(object):
 			from . import _test_database
 			TESTDB = getattr(_test_database, 'USE_TEST_DB', False)
 
-			if TESTDB:
-				# Make absolutely sure that we're actually supposed to run with
-				# test_db. Having the entire studio using the test db for two
-				# days is a bad idea (only happened once, though)
-				import qshot
-				if not (qshot.USERNAME in ('jo.jurgens',)
-						and '-dev' in __file__.lower()
-				         and qshot.HOSTNAME in ['stasjon70', 'stasjon109', 'joju']):
-					TESTDB = False
+		if TESTDB:
+			# Make absolutely sure that we're actually supposed to run with
+			# test_db. Having the entire studio using the test db for two
+			# days is a bad idea (only happened once, though)
+			import qshot
+			if not (qshot.USERNAME in ('jo.jurgens',)
+					and '-dev' in __file__.lower()
+					 and qshot.HOSTNAME in ['stasjon70', 'stasjon109', 'joju']):
+				TESTDB = False
 		return TESTDB
 
 	def get_config(self):
