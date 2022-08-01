@@ -1,8 +1,14 @@
 # https://stackoverflow.com/questions/22423781/using-a-gif-in-splash-screen-in-pyqt
 
 import sys, time
-from PyQt4.QtCore import *
-from PyQt4.QtGui import *
+try:
+	from PyQt4.QtCore import *
+	from PyQt4.QtGui import *
+except:
+	from PySide2.QtCore import *
+	from PySide2.QtGui import *
+	from PySide2.QtWidgets import *
+
 from multiprocessing import Pool
 
 

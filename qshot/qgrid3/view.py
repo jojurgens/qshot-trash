@@ -299,6 +299,7 @@ class _DragDropMixin(QtCore.QObject):
 
 		# This will tell the drop handlers that drop originates from Qshot
 		# (meaning it's not files,  text from another application, or similar)
+		qshot._PY3_ERRORS('dragNdrop QtCore.QByteArray')
 		mimeData.setData('application/qgrid_dragdrop', qshot.__version__)
 
 		# Store selection data as pickle
@@ -708,7 +709,7 @@ class _ResizeImage_mixin(object):
 			self.gridConfig['delegates']['thumbnailRatio'] = 2.39
 		ratio = self.gridConfig['delegates']['thumbnailRatio']
 
-		rowHeight = int(displayWidth // ratio)
+		rowHeight = int(displayWidth / ratio)
 		if rowHeight < self.gridConfig['delegates']['minimumRowHeight']:
 			rowHeight = self.gridConfig['delegates']['minimumRowHeight']
 

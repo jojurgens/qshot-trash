@@ -7,9 +7,6 @@ except ImportError:
         return func
 
 import qshot
-qshot._PY3_ERRORS.append('hotshot')
-import hotshot
-import hotshot.stats
 import inspect
 import os
 import logging
@@ -180,6 +177,9 @@ def __profiler(sorting=('tottime',), stripDirs=True,
                 |a.increment(10)
                 |
     """
+    qshot._PY3_ERRORS.append('hotshot')
+    import hotshot
+    import hotshot.stats
 
     def decorated(func):
         """ Wrapper function to handle the profiling options. """

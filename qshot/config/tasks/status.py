@@ -7,18 +7,12 @@ __all__ = ['Status', 'Statuses', 'GalleryStatuses', 'get_statuses', 'get_all_sta
            'get_status_color', 'get_status_name_icon_weight', 'get_status_groups',
            'STATUS_GROUPS', 'STATUSES', 'GALLERY_STATUSES',
 		   'STATUS_WAITING', 'STATUS_WORKING', 'STATUS_FINAL', 'STATUS_NOT_FINAL']
-# ------------------------------------------------------------------------------
-# set sys.path
-import time,os,sys,imp
-x = os.path.dirname(__file__)
-while os.path.basename(x) != 'qshot':
-	x = os.path.dirname(x)
-imp.load_module('startup', *imp.find_module('startup', [x])).startup()
-# ------------------------------------------------------------------------------
 
+
+# This module is used by qshot.api.rest, which needs to be able to run without Qt.
+# Some functions require `qshot.qt.style`, but do not import it up here.
 import qshot
 import qshot.icons2 as _qicons
-import qshot.qt.style as qtstyle
 import qshot._timing as _timing
 try:
 	import qshot.config.tasks.step_status_config as stconf

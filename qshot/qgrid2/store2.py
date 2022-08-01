@@ -237,6 +237,7 @@ class GroupingStore(object):
 		if self.modelGroupBy2:
 			# Sort group rows on the groupKey. Bit hacky
 			groupsOnThisLevelMyGod = self.rootItem._store.items
+			qshot._PY3_ERRORS.append('groupStoreSort')
 			sortGroups = sorted(groupsOnThisLevelMyGod,
 			                    key=lambda x: x.groupDefinition.groupSortValue)
 			self.rootItem._store.items = sortGroups
@@ -480,7 +481,7 @@ class GroupingStore(object):
 			path = [x.split('-')[0] for x in grp['key'].split('|')]
 			path = ' @ '.join([x.split('-')[0] for x in grp['key'].split('|') if x])
 			tooltip = '<b>%s:</b>: %s' % (path.replace('>','.').replace('@','>'), grp['value'])
-			del(path, x)
+			del path
 
 			if qshot.DEV2022:
 				entitiesInGroup = [x.itemRowSourceData for x in childItems if not x.isGroupingRow]

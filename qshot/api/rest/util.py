@@ -52,12 +52,16 @@ def _remove_debug_data(data):
 			_remove_debug_data(x)
 
 def prepare_results(data, fetched=None, debug=False, extra_debug_data=None):
+	from qshot import database_config
+
 	fetched = fetched or dt.datetime.now()
 	_remove_debug_data(data)
 	result = {
 		'data': data,
 		'fetched': fetched
 		}
+	if database_config.test_db:
+		result['test_db'] = True
 	if debug:
 		if extra_debug_data:
 			result.update(extra_debug_data)

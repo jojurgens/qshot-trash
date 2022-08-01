@@ -140,8 +140,8 @@ class FilmStripDelegate(ThumbnailBaseClass):
 				imageHeight = 123
 			imageHeight = RECT.height()
 		try:
-			origFactor  = thumbOrigWidth / thumbOrigHeight # float
-			finalFactor = rectWidth / imageHeight # float
+			origFactor  = float(thumbOrigWidth)//float(thumbOrigHeight)
+			finalFactor = float(rectWidth)//float(imageHeight)
 		except:
 			# UGLY UGLY UGLY - none standard aspect ratios hack
 			origFactor = finalFactor = 1
@@ -414,7 +414,7 @@ class FilmStripDelegate(ThumbnailBaseClass):
 			thumbnail['imageHeight'] = thumbOrigHeight## pixmap.height()
 			if thumbnail['imageHeight']==0:
 				return
-			scaleFactor = thumbnail['imageHeight'] / RECT.height() # float
+			scaleFactor = float(thumbnail['imageHeight']) // float(RECT.height())
 		else:
 			# HACK! ugly temp if missing thumb
 			pixmap = self._transparent_png
@@ -609,7 +609,7 @@ class FilmStripDelegate(ThumbnailBaseClass):
 			# Only seen this on kutoppen/Sequence/3112/q044.0_filmstrip_%i.jpg
 			frameCount = len(filmstrip['framenums'])
 		unitsPerFrame = frameWidth // frameCount ## config['unitsPerFrame'].value()# / scaleFactor
-		scaleFactor = filmstrip['imageHeight'] * rect.height() # float
+		scaleFactor = float(filmstrip['imageHeight']) // float(rect.height())
 
 		mouseLocalX_scaled = mouseLocalX * scaleFactor
 		if mouseLocalX_scaled == 0:

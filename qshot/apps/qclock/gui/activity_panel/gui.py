@@ -6,7 +6,7 @@ import qshot
 from qshot.qt import QtGui, QtCore, Qt, BlockAppSignals
 import qshot.qt.qtwidgets2 as qtw
 from qshot.qt.widgets.separator import Separator
-from qshot.qt.style.config.color import BUTTON_CSS
+import qshot.qt.style as qtstyle
 from qshot.qsix import reload
 
 try:
@@ -57,7 +57,7 @@ class ActivityDialog(QtGui.QDialog):
 		self.copyButton = qtw.PushButton(self, '  Copy Previous Tasks',
 									  tip=('Copy Qshot tasks from previous week.'
 										   ' Not implemented for Qore activities yet'),
-									  styleSheet = BUTTON_CSS['blue'],
+									  styleSheet = qtstyle.STYLESHEET.BUTTON_CSS['blue'],
 									  clicked = lambda: self.app.message_from_child(const.COPY_PREVIOUS_WEEK, {}))
 
 
@@ -82,12 +82,12 @@ class ActivityDialog(QtGui.QDialog):
 
 
 		self.megaButton = qtw.PushButton(self, 'Add Row',
-										 styleSheet = BUTTON_CSS['blue'],
+										 styleSheet = qtstyle.STYLESHEET.BUTTON_CSS['blue'],
 										 minimumWidth =100,
 										 minimumHeight = 30,
 										 clicked = self.accept)
 		self.closeButton = qtw.PushButton(self, 'Close',
-										 styleSheet = BUTTON_CSS['grey'],
+										 styleSheet = qtstyle.STYLESHEET.BUTTON_CSS['grey'],
 										 minimumWidth =100,
 										 minimumHeight = 30,
 										 clicked = self.close)

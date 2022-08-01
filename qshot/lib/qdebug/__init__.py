@@ -34,10 +34,7 @@ except:
 try:
 	from . refresh import refresh
 except ImportError as err:
-	# This fails in Maya 2022
-	def refresh():
-		print('Failed to import refresh.py')
-		print('Original error was: %s' % repr(err))
+	from .refresh_py3 import refresh
 
 def _no_rollbar_fallback(x):
     from .reporter import _no_rollbar_fallback

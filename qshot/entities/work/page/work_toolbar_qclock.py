@@ -8,8 +8,6 @@ from qshot import api
 import qshot.icons2 as qicons
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt import qtwidgets2 as qtw
-import qshot.qt.style.config.color as colorconf
-import qshot.config.tasks as config_tasks
 from qshot.config import tasks as config_tasks
 from qshot.qt.omnibar.entitybar import buildEntityBar
 from qshot.apps.fmsync import filemaker
@@ -110,7 +108,7 @@ class MegaNiceToolbar(QtGui.QWidget):
 
 	def _addTaskClicked(self):
 		values = self.guiValues()
- 		print('%s\n%s _addTaskClicked: gui values:\n%s\n%s'
+		print('%s\n%s _addTaskClicked: gui values:\n%s\n%s'
 		       % ('-'*100, datetime.datetime.now(),
 		          pprint.pformat(values), '.'*100))
 		_log1('Add task button clicked: {project[code]}/{entity[code]}({entity[id]}), {step}'

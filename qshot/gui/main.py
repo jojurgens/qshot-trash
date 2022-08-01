@@ -116,6 +116,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 	def __init__(self, parent=None, app=None, projectname='', page=''):
 		if qshot.DEBUGMODE: self.DICT = self.__dict__
 		isinstance(app, qshot.application.QshotApp)
+		# bizarre error here with PyQt5 - requires arg `app`
 		super(QshotWindow, self).__init__(parent)
 		self.app = app
 

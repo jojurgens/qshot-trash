@@ -193,7 +193,10 @@ class SideBar(sidebar.SideBar):
 
 	def __getattr__(self, key):
 		if key not in self.__dict__ and 'gui' in self.__dict__:
-			return self.gui.__dict__[key]
+			# we used to have self.gui.__dict__[key] here, but that broke in Py3
+			return getattr(self.gui, key)
+		else:
+			raise AttributeError(key)
 
 	# ==========================================================================
 	def __filters(self): pass

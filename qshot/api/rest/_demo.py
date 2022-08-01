@@ -9,6 +9,7 @@ if __name__=='__main__': # Python 3 can go to Hell
 	import pprint, sys
 	from qshot.qsix import reload
 	from qshot.api import rest #import find, baked_query, find_user
+	from qshot.api.rest import util
 	reload(rest)
 	ARGS1 = {
 		"filters": [["projectname", "is", "kardemommeby"],
@@ -18,6 +19,7 @@ if __name__=='__main__': # Python 3 can go to Hell
 		"debug": DEBUG
 	}
 	result1 = rest.find(ARGS1)
+	util.prepare_results(result1)
 
 	ARGS2 = {
 		'type': "asset",

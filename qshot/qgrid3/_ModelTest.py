@@ -52,7 +52,6 @@ HEAD tree:bddde76
 
 """
 from __future__ import print_function
-from __future__ import absolute_import
 from qshot.qt.QtGui import *
 from qshot.qt.QtCore import *
 from qshot.qsix import range2
@@ -575,14 +574,14 @@ def installModelTest(model):
     import time
     print('Install ModelTest')
     tm = time.time()
-    from . import _ModelTest as m
+    import _ModelTest as m
     model._running_modelTest = True
     m.ModelTest(model)
     model._running_modelTest = False
     print('Ran Modeltest in %s sec' % round(time.time()-tm, 3))
 
 if __name__=='__main__':
-    from . import config
+    import config
     config.MODELTEST = True
-    from . import demos.demo_datasetters
+    import demos.demo_datasetters
     demos.demo_datasetters.main()

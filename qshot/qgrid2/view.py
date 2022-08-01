@@ -6,8 +6,8 @@ http://doc.qt.io/qt-4.8/qtreeview-members.html
 from __future__ import print_function, absolute_import
 from __future__ import division
 from qshot.qsix import basestring, unicode, long
-from qshot.qsix import range2
-from qshot.qsix import map2, reload, cPickle
+from qshot.qsix import range2, map2, reload
+from qshot.qsix import cPickle
 
 __all__ = ['TreeView', 'ListView', '_ViewBase']
 
@@ -299,6 +299,7 @@ class _DragDropMixin(QtCore.QObject):
 
 		# This will tell the drop handlers that drop originates from Qshot
 		# (meaning it's not files,  text from another application, or similar)
+		qshot._PY3_ERRORS('dragNdrop QtCore.QByteArray')
 		mimeData.setData('application/qgrid_dragdrop', qshot.__version__)
 
 		# Store selection data as pickle
@@ -708,7 +709,7 @@ class _ResizeImage_mixin(object):
 			self.gridConfig['delegates']['thumbnailRatio'] = 2.39
 		ratio = self.gridConfig['delegates']['thumbnailRatio']
 
-		rowHeight = int((displayWidth//ratio))
+		rowHeight = int(displayWidth / ratio)
 		if rowHeight < self.gridConfig['delegates']['minimumRowHeight']:
 			rowHeight = self.gridConfig['delegates']['minimumRowHeight']
 
@@ -1317,8 +1318,8 @@ class _ViewBase(_DragDropMixin):
 		self._popupMessage.showMessage(' '+text+' ', timeout=timeout)
 
 		if not pos:
-			pos = QtCore.QPoint((self.width()//2) - (self._popupMessage.width()//2),
-			                    self.y()+10)
+			pos = QtCore.QPoint((self.width() // 2) - (self._popupMessage.width() // 2),
+			                    self.y() + 10)
 		self._popupMessage.updatePosition(pos)
 		return self._popupMessage
 
