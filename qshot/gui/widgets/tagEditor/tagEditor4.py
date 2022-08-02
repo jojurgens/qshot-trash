@@ -21,12 +21,18 @@ LOG = loggers.getLogger(__name__)
 
 class CompleterPopup4(QtGui.QListView):
 	def showEvent(self, event):
+		print('CompleterPopup4.showEvent 1')
 		if self.verticalScrollBar().isVisible():
+			print('CompleterPopup4.showEvent 2')
 			self.setMinimumWidth(self.sizeHintForColumn(0) + 20)
+			print('CompleterPopup4.showEvent 3')
 		else:
+			print('CompleterPopup4.showEvent 5')
 			self.setMinimumWidth(self.sizeHintForColumn(0) + 5)
+			print('CompleterPopup4.showEvent 6')
 		##self.setMinimumHeight(self.sizeHint().height())
 		super(CompleterPopup4, self).showEvent(event)
+		print('CompleterPopup4.showEvent 7')
 
 
 class TagCompleter4(QtGui.QCompleter):
@@ -62,9 +68,11 @@ class TagLoader4(object):
 		del self._loaderArgs['self']
 
 	def get_tags(self):
+		print('TagLoader4.get_tags 1')
 		from qshot import api
 		# self.formValues[k] = GigaCache.get_columnvalues(self.entity_type, k)
 		self.values = api.TagCacheNew.get_tags(**self._loaderArgs)
+		print('TagLoader4.get_tags 2')
 		return self.values
 
 	def clear_tags(self):
