@@ -1010,56 +1010,16 @@ class XMultiTagEdit(XListWidget):
 
 __designer_plugins__ = [XMultiTagEdit]
 
-TAGS = '''aardvark alligator anteater antelope ape armadillo ass
-badger bat bear bear beaver bighorn bison boar buffalo bull bunny burro camel
-canary cat chameleon chamois cheetah chimpanzee chinchilla chipmunk cow
-coyote crocodile crow deer dingo doe dog donkey dromedary duckbill
-elephant elk fawn ferret finch fish fox frog gazelle giraffe gnu goat
-gopher gorilla grizzly@bear ground@hog guanaco guinea@pig hamster hare
-hedgehog hippopotamus hog horse hyena ibex iguana impala jackal jaguar
-jerboa kangaroo kid kitten koala koodoo lamb lemur leopard lion lizard
-llama lovebird lynx mandrill mare mink mole mongoose monkey moose
-mountain@goat mouse mule musk@deer musk@ox muskrat mustang mynah@bird
-newt ocelot opossum orangutan otter ox panda panther parakeet parrot
-peccary pig platypus polar pony porcupine porpoise prairie@dog puma
-puppy rabbit raccoon ram rat reindeer reptile rhinoceros salamander seal
-sheep silver@fox skunk sloth snake springbok squirrel stallion steer
-tapir tiger toad turtle walrus warthog waterbuck weasel whale wildcat
-wolf wolverine wombat woodchuck'''
-TAGS = TAGS.replace('\n', ' ').split(' ')
-TAGS = sorted([w.strip().replace('@',' ') for w in TAGS if w], key=str.lower)
-
-ASSETS = ('accordion,apple,apple_2,apple_3,apple_cake,apple_cake_box,apple_cake_box_closed,apple_eaten,apple_tree,'
-'apple_tree_B,apple_tree_C,apple_tree_cut,apple_tree_stump,apples_for_wheelbarrow,barn_int,basket_w_eggs,'
-'beach_ball,bedroom,bernt,bib,binoculars,birch,birch_tree_A,birch_tree_B,birch_tree_C,birch_tree_D,'
-'birch_tree_E,bucket_B,bucket_C,bucket_D,bucket_of_shit,buckets,bus,bush,butter_churn,cake_funny_w_snot,'
-'cake_tin,canvas_on_easel,car1,cardboard_box,carousel,chickolina,city_street,crates_apples,crates_apples_2,'
-'crates_apples_3,crates_apples_4,dancing_stars,dough_for_bowl,dough_for_rolling,egg_cup,eggs,eggs_broken,'
-'eyes,farm_trailer,fence_parts,flower_baernt,flowers,fobetron,gaute,grain_silo_int,grass_01,grass_02,'
-'grindstone,guitar,hammer,handbag_klara,handbag_pauline,hardanger_fiddle,hayrake,hedge_clippers,'
-'hessian_sack_w_straw,judges_silhouette,kari,kitchen,klara,kutoppen,kutoppen_background,kutoppen_bushes,'
-'ladder,lamp_shade,letter_w_envelope,lipstick,livingroom,magazine,magic_wand,makeup_bag_kari,makeup_mirror,'
-'mat_yoga,milk_churn,milk_ramp,milkeshake_star,milkshake_cup_w_lid,mixing_bowl,mosk,mousetrap,nails,pamphlets,'
-'pauline,photo_klara,photo_moskband,pickaxe,picnic_table,pine_tree,pine_tree_01,pine_tree_02,pine_tree_03,'
-'pine_tree_12,pitchfork,pliers,pots_and_pans,radio_livingroom,raspberries_for_buckets,raspberries_for_top_hat,'
-'raspberry_bush,raspberry_cake,raspberry_cake_box_broken,raspberry_cake_smashed_w_pieces,raspberry_eaten_rosa,'
-'raspberryA,raspberryB,rock_extra_large_01,rock_extra_large_02,rock_extra_large_03,rock_extra_large_04,'
-'rock_extra_large_05,rock_large_rocks_01,rock_large_rocks_02,rock_large_rocks_03,rock_large_rocks_04,'
-'rock_large_rocks_05,rock_small_rocks_01,rock_small_rocks_02,rock_small_rocks_03,rock_small_rocks_04,'
-'rock_small_rocks_05,rocks,rolling_pin,rope_around_klara,rope_coil,rope_knot_shitbucket,rope_lassoo,'
-'rope_special,rosa,rosa_stone,ruler,saw,scissors,scrapbook,screwdriver,scythe,segway,seter,shakebar,'
-'shakebar_barn_int,sheep_droppings,shovel,shrubbery_genericA,shrubbery_genericB,shrubbery_genericC,sickle,'
-'Skies,skies_in_formation,spanner,stage_int,start_cable,straw_paper,straw_wheat,straws_from_fobetron,'
-'suitcases,sunglasses,teacup_w_saucer,telephone,tin_can_w_nails,tin_cans,toolbox,top_hat,torch,traktor,'
-'travel_bg,tweezers,wheat_A,wheat_B,wheat_C,wheat_D,wheat_E,wheat_F,wheat_G,wheat_H,wheat_I,wheat_J,'
-'wheat_wet_grain_silo,wheelbarrow,wooden_crate,wooden_spoon_baking,zebragutten,zebrajenta')
 
 if __name__=='__main__':
     from qshot.qt import QtGui
+    from qshot.lib.debug import ANIMALS
+    from qshot.qt.style import applyStyle
     qapp = QtGui.QApplication([])
     widget = XMultiTagEdit(None)
     widget.setTags(['kangaroo','kid','kitten','koala'])
-    widget.setCompleter(QtGui.QCompleter(TAGS, widget))
+    widget.setCompleter(QtGui.QCompleter(ANIMALS, widget))
+    applyStyle()
     widget.show()
     qapp.exec_()
 

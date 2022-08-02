@@ -210,7 +210,7 @@ class AssetBox(QtGui.QWidget):
 		self.tagEditor = self.getWidget('tagEditor')
 		isinstance(self.tagEditor, qshot.gui.widgets.tagEditor.TagEditor1)
 
-		if qshot.gui.widgets.tagEditor.BETA1:
+		if qshot.gui.widgets.tagEditor.BETA1 and not qshot.gui.widgets.tagEditor.KENNETHCRASH:
 			def callback(widget, tags): # compatibility hack
 				taglist = tags.split(tagEditor.SEPARATOR)
 				self.assetBoxChanged.emit(self, assetType, taglist)
@@ -294,7 +294,7 @@ class AssetBox(QtGui.QWidget):
 
 
 import qshot.gui.widgets.tagEditor as tagEditor
-if not tagEditor.BETA1:
+if not tagEditor.BETA1 or tagEditor.KENNETHCRASH:
 	##class AssetCompleter(tagEditor.TagCompleter4):
 	##	def __init__(self, assetType, assets, parent):
 	##		words = [x['code'] for x in assets if x['type'].lower()==assetType.lower()]

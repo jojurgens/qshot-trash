@@ -324,7 +324,7 @@ class Ui_Form(object):
 		self.horizontalLayout_21.setSpacing(6)
 		self.horizontalLayout_21.setObjectName(_fromUtf8("horizontalLayout_21"))
 
-		self.f_tagstr = TagEditor1(self.box_notes)
+		self.f_tagstr = ShotformTagEditor(self.box_notes)
 		self.f_tagstr.setMinimumSize(QtCore.QSize(0, 59))
 		self.f_tagstr.setMaximumSize(QtCore.QSize(16777215, 87))
 
@@ -749,7 +749,7 @@ class Ui_Form(object):
 		self.horizontalLayout_16.addWidget(self.pasteAsset_1)
 		self.verticalLayout_2.addLayout(self.horizontalLayout_16)
 
-		self.tagEditor_char = TagEditor1(self.container_char)
+		self.tagEditor_char = CrashyAssetEditor(self.container_char)
 		self.tagEditor_char.setMinimumSize(QtCore.QSize(0, 50))
 		self.tagEditor_char.setMaximumSize(QtCore.QSize(16777215, 200))
 
@@ -819,7 +819,7 @@ class Ui_Form(object):
 		self.horizontalLayout_25.addWidget(self.pasteAsset_7)
 		self.verticalLayout_6.addLayout(self.horizontalLayout_25)
 
-		self.tagEditor_prop = TagEditor1(self.container_prop)
+		self.tagEditor_prop = CrashyAssetEditor(self.container_prop)
 		self.tagEditor_prop.setMinimumSize(QtCore.QSize(110, 71))
 		self.tagEditor_prop.setMaximumSize(QtCore.QSize(16777215, 16777215))
 
@@ -897,7 +897,7 @@ class Ui_Form(object):
 		self.horizontalLayout_26.addWidget(self.pasteAsset_2)
 		self.verticalLayout_3.addLayout(self.horizontalLayout_26)
 
-		self.tagEditor_set = TagEditor1(self.container_set)
+		self.tagEditor_set = CrashyAssetEditor(self.container_set)
 		self.tagEditor_set.setMinimumSize(QtCore.QSize(0, 71))
 		self.tagEditor_set.setMaximumSize(QtCore.QSize(16777215, 16777215))
 
@@ -969,7 +969,7 @@ class Ui_Form(object):
 		self.horizontalLayout_9.addWidget(self.pasteAsset_setprop)
 		self.verticalLayout_8.addLayout(self.horizontalLayout_9)
 
-		self.tagEditor_setprop = TagEditor1(self.container_setprop)
+		self.tagEditor_setprop = CrashyAssetEditor(self.container_setprop)
 		self.tagEditor_setprop.setMinimumSize(QtCore.QSize(0, 71))
 		self.tagEditor_setprop.setMaximumSize(QtCore.QSize(16777215, 16777215))
 
@@ -1038,7 +1038,7 @@ class Ui_Form(object):
 		self.horizontalLayout_10.addWidget(self.pasteAsset_5)
 		self.verticalLayout_9.addLayout(self.horizontalLayout_10)
 
-		self.tagEditor_setdress = TagEditor1(self.container_setext)
+		self.tagEditor_setdress = CrashyAssetEditor(self.container_setext)
 		self.tagEditor_setdress.setMinimumSize(QtCore.QSize(0, 71))
 		self.tagEditor_setdress.setMaximumSize(QtCore.QSize(16777215, 16777215))
 
@@ -1114,7 +1114,7 @@ class Ui_Form(object):
 		self.horizontalLayout_14.addWidget(self.pasteAsset_3)
 		self.verticalLayout_10.addLayout(self.horizontalLayout_14)
 
-		self.tagEditor_vfx = TagEditor1(self.container_vfx)
+		self.tagEditor_vfx = CrashyAssetEditor(self.container_vfx)
 		self.tagEditor_vfx.setMinimumSize(QtCore.QSize(0, 0))
 		self.tagEditor_vfx.setMaximumSize(QtCore.QSize(16777215, 16777215))
 
@@ -1183,7 +1183,7 @@ class Ui_Form(object):
 		self.horizontalLayout_29.addWidget(self.pasteAsset_8)
 		self.verticalLayout_22.addLayout(self.horizontalLayout_29)
 
-		self.tagEditor_element = TagEditor1(self.container_element)
+		self.tagEditor_element = CrashyAssetEditor(self.container_element)
 		self.tagEditor_element.setMinimumSize(QtCore.QSize(0, 71))
 		self.tagEditor_element.setMaximumSize(QtCore.QSize(16777215, 16777215))
 
@@ -1254,7 +1254,7 @@ class Ui_Form(object):
 		self.horizontalLayout_17.addWidget(self.pasteAsset_6)
 		self.verticalLayout_16.addLayout(self.horizontalLayout_17)
 
-		self.tagEditor_vehicle = TagEditor1(self.container_vehicle)
+		self.tagEditor_vehicle = CrashyAssetEditor(self.container_vehicle)
 		self.tagEditor_vehicle.setMinimumSize(QtCore.QSize(0, 40))
 		self.tagEditor_vehicle.setMaximumSize(QtCore.QSize(16777215, 50))
 
@@ -2476,7 +2476,7 @@ class Ui_Form(object):
 
 from qshot.entities.shot.form.shotform_assetboxes import AssetBox, AssetTab
 from qshot.entities.shot.form.shotform_widgets import ComboBox, CompletionTextEdit, LineEdit
-from qshot.gui.widgets.tagEditor import TagEditor1
+from qshot.gui.widgets.tagEditor import CrashyAssetEditor, ShotformTagEditor
 from qshot.qgrid2.gridCombo import GridSelectCombo
 from qshot.qt.widgets.stateful import StatefulSplitter
 import qshot.ui.icons_gui.gui_qrc

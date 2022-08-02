@@ -2,7 +2,10 @@ from __future__ import print_function, absolute_import
 
 """
 TagEditor1 is the old version that\s been used almost everywhere up til now
+
 TagEditor3 is a newer refactor that is used by EntityForms
+NO, IT'S FUCKING DEPRECATED
+
 TagEditor4 is based on TagEditor4 and is the funky new one that merges
 both of the above's fucntionality
 We\re keeping all 3 for a while until we're certain the new one is stable
@@ -86,7 +89,10 @@ class TagEditor4(projex_multitagedit.XMultiTagEdit):
 
 	def __init__(self, parent):#, words=None, loader=None, loaderArgs=None):## , column=None):#, completer_class, entity_type=None, project_id=None):
 		projex_multitagedit.XMultiTagEdit.__init__(self, parent) # super
-		if qshot.DEBUGMODE: self.DICT = self.__dict__
+		if qshot.DEBUGMODE:
+			self.DICT = self.__dict__
+			self.setStyleSheet('background-color: rgb(100, 100, 100')
+
 		##self._lazyLoad = {
 		##    'words': None,
 		##    'reader': None,
