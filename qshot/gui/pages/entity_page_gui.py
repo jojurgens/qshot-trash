@@ -439,7 +439,7 @@ class EntityPage_Gui(object):
 
 		parentWidget = self.page_layout.centerSplitter_bottomContentWidget
 
-		if self.config_page['has_subtabs']:# in ('Project', 'Asset', 'Shot'):
+		if self.config_page['has_subtabs']:
 			tm = ttm()
 			self._log.debug('/START _buildSubTabs (%s)' % (self.parentName2018))
 			SUBTAB_ARGS = {'projectname': self.projectname,

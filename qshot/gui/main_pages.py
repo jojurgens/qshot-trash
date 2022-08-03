@@ -528,9 +528,9 @@ class PageSet(QtGui.QTabWidget):
 		self._addLastTab()
 
 		if RESTORE_TAB_SELECTION:
-			# Finally, restore tab selection to saved prefs. Again, this is clunky
-			# as hell, but that's what happens when you glue new stuff on top of old
-			# evil stuff
+			# Finally, restore tab selection to saved prefs. Again, this is
+			# clunky as hell, but that's what happens when you glue new stuff
+			# on top of old evil stuff
 			self.applyPreferences(restoreTabs=False, restoreTabSelection=True)
 
 	def _addNewTab(self, tabWidget, layout):

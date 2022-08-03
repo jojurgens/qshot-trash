@@ -383,9 +383,6 @@ def _serializeTask(task, colConfig, args, taskData, step):
 		for taskCol in TASK_COLUMNS:
 			taskData.append('')
 
-
-				if task_attr == constants.TASK_REMAIN and
-
 def serialize(value):
 	if isinstance(value, (basestring, float, int, long, dt.datetime, dt.date)):
 		return value
