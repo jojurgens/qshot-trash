@@ -21,6 +21,7 @@ tm = _timing._time_load('entity_page', tm)
 import qshot.config as CONFIG
 
 _PREFSLOG = loggers.getLogger('qshot.PREFS.main_pages')
+RESTORE_TAB_SELECTION = qshot.DEBUGMODE # needs more testing
 
 class PageManager(QtGui.QWidget):
 	pages = {
@@ -521,10 +522,16 @@ class PageSet(QtGui.QTabWidget):
 		# has just been quickly glued on top of the existing system:
 		# PageManager passes the *first* page, so we need to actually add that
 		# tab before we can add the extra tabs specified in prefs.
-		self.applyPreferences()
+		self.applyPreferences(restoreTabs=True, restoreTabSelection=False)
 
 		# Create the NEXT available tab with 'Add Tab' text
 		self._addLastTab()
+
+		if RESTORE_TAB_SELECTION:
+			# Finally, restore tab selection to saved prefs. Again, this is clunky
+			# as hell, but that's what happens when you glue new stuff on top of old
+			# evil stuff
+			self.applyPreferences(restoreTabs=False, restoreTabSelection=True)
 
 	def _addNewTab(self, tabWidget, layout):
 		# The *next* tab - an instance of ``SecondaryTab`` - already exists, but
@@ -637,16 +644,17 @@ class PageSet(QtGui.QTabWidget):
 		        'objectName': t['objectName'],
 		        'title': t['title']
 		        } for t in self._tabs],
-		    'nextTabIndex': self._nextTabIndex
+		    'nextTabIndex': self._nextTabIndex,
+		    'selectedTabIndex': self.currentIndex()
 		}
 		_PREFSLOG.info('SAVED PREFS: %i/%s'
 		                 % (prefs['nextTabIndex'],
 		                    ','.join([t['title'] for t in prefs['tabs']])))
 		return prefs
 
-	def applyPreferences(self):
+	def applyPreferences(self, restoreTabs=True, restoreTabSelection=False):
 		prefs = self._prefs
-		if prefs and len(prefs['tabs']) > 1:
+		if restoreTabs and prefs and len(prefs['tabs']) > 1 and not restoreTabSelection:
 			for tabEntry in prefs['tabs'][1:]:
 				index = tabEntry['persistentIndex']
 				_PREFSLOG.debug('Add tab %i' % index)
@@ -677,6 +685,14 @@ class PageSet(QtGui.QTabWidget):
 				self.setTabIcon(self.count()-1, QtGui.QIcon())
 
 			self._setStyleSheet()
+		elif restoreTabSelection:
+			if not RESTORE_TAB_SELECTION:
+				# This has a lot of issues and may cause crashing, so not doing this yet...
+				qshot.RAISE_HELL('Shouldnt have made it here')
+			index = prefs.get('selectedTabIndex')
+			if index is not None:
+				print('PISSEKUK setCurrentIndex')
+				self.setCurrentIndex(index)
 
 	def tabTitle(self, index=None):
 		pageType = 	self._fixStupidTabNames(self.pageType.capitalize())
