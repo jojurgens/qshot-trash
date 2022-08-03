@@ -1,72 +1,52 @@
+"""
+When deprecating Python 2 support, just rename every occuirence of ``unicode`` to ``str``,
+amd ``long`` to ``int``.
 
+We replace Python 2 ``map`` and ``range`` with ``map2`` and ``range2``.
+"""
 
-# PY 3 HELL
-# Avoid
-#   bultins.str
-# converting int/long
-#   past.bultins.basestr
-#   isisntstance int/long
-
-# import types, use word types
-# Avoid converting str and unicode, just use
-# Check for occurences of bytes
-
-# Maybe have a post fixer:
-#foo.keys() > list(foo.keys()) > list(*.keys()) > viewkeys(foo)
-# remove stupid list() from loops
-#  for * in *.keys()
-#  for * in *.values()
-#  for * in *.items()
-
-# FIX
-#  projexui._qt_hack
-#  from future.utils import raise_ - tab error
+# Better to use these to make it clear that we're dealing with the py2
+# versions of things, so that it gets easier to remove once we're
+# deprecating py2 support
 
 
 import sys
 
 PY2 = sys.version_info.major==2
 PY3 = not PY2
+
 if PY3:
+	from collections import UserList
+	from importlib import reload
+	import pickle as cPickle
+	from functools import reduce
+
 	long = int
 	unicode = str
 	basestring = str
-	from importlib import reload
-	from collections import UserList
+
+	def map2(typ, values):
+		return list(map(typ, values))
+
+	def range2(*args):
+		return list(range(*args))
+
 else:
+	from UserList import UserList
+	import cPickle
+
 	long = long
 	unicode = unicode
 	basestring = basestring
 	reload = reload
-	from UserList import UserList
-
-def MAP(typ, values):
-	return list(map(typ, values))
-
-def RANGE(*values):
-	return list(range(*values))
-
+	map2 = map
+	range2 = range
+	reduce = reduce
+MAP = map2
 
 """
-dict.keys(), dict.values() and dict.items() all return iterators in py3
-
-a = {'a':1, 'b': 2}
-py2: a.keys() > ['a', 'b']
-py3: a.keys() > dict_keys(['a', 'b'])
-
-This does not need to be cahnged as long as the result is iterated. All of these are okay
-for x in a: ...
-[x for x in a]
-sorted(a)
-list(a)
-set(a)
-
-Other cases must be fixed, preferably using six.viewkeys(), six.viewvalues(), six.viewitems()
-
-foo = a.keys() > foo = viewkeys(a)
-
-It is NOT reccomended to run any auto conversion on this, as it will make the code very ugly
-for x in a.keys():...
-becomes
-for x in list(a.keys())
+from builtins import zip
+from builtins import chr
+from builtins import range2
+from builtins import object
 """
