@@ -432,13 +432,25 @@ class EntityPage(object):
 			qshot.RAISE_HELL('self.pageGrid.sourceData() != self.ENTITY_LIST2')
 		slected = self.pageGrid.selectedData()
 
+		loadChildGrid = None # @2022_shotdetails_assetsave_fail
 		if self.GUI.mainTabs.get('entityForm'):
-			self.GUI.mainTabs['entityForm']._load_shot_grid(self.ENTITY_LIST2,
-						                                    slected)
+			loadChildGrid = self.GUI.mainTabs['entityForm']._shotFormLoadSameAsMainGrid
+			#	    currentRows = self.ENTITY_LIST2,
+			#	    currentSelection = self.selectedEntities(),
+			#	    daddyGrid_currentFilters = self.pageGrid.LOADER._currentFilters,
+			#	    caller = 'Page.finishedLoadingGrid')
 
-		if self.GUI.hasMainTabs() and hasattr(self.GUI.tab_details, '_load_shot_grid'):
-			self.GUI.tab_details._load_shot_grid(self.ENTITY_LIST2,
-			                                     self.pageGrid.LOADER._currentFilters)
+		if self.GUI.hasMainTabs() and hasattr(self.GUI.tab_details, '_shotFormLoadSameAsMainGrid'):
+			loadChildGrid = self.GUI.tab_details._shotFormLoadSameAsMainGrid
+			#        currentRows = self.ENTITY_LIST2,
+			#        currentSelection = self.selectedEntities(),
+			#        daddyGrid_currentFilters = self.pageGrid.LOADER._currentFilters)
+		if loadChildGrid:
+			loadChildGrid(parentRows = self.ENTITY_LIST2,
+			              parentSelection = self.selectedEntities(),
+			              parentFilters = self.pageGrid.LOADER._currentFilters,
+			              caller = 'Page.finishedLoadingGrid')
+
 		if self.toolBar:
 			self.toolBar._refreshAfterGridLoaded(self.ENTITY_LIST2, slected)
 

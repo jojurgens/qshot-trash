@@ -5,6 +5,7 @@ import pprint
 from copy import deepcopy
 
 import qshot
+from qshot.lib import qdebug
 from qshot import constants as c
 import qshot.application
 from qshot.qt import QtGui, QtCore, Qt
@@ -97,16 +98,22 @@ class GridLoader(object):
 			                 maintain_selection = maintain_selection,
 			                 clear_subtabs = clear_subtabs,
 			                 select_rows = select_rows)
-			self._setCurrentFilters(filters)
+			self._setCurrentFilters(filters, caller='GridLoader.load17')
 
 		CONFIG.debug['load_time_total'] = time.time()
 		if self.pageType in ('Asset', 'Shot', 'Sequence'): # , 'Sequence'
 			if self.pageType in ('Asset', 'Shot'):
 				if isinstance(filters, list):
-					qshot.report_message('filters is list', level='error', payload_data=filters[0])
+					try:
+						# raise and catch an error, so that the traceback gets reported to RollBar
+						# @2022_shotdetails_assetsave_fail
+						raise qshot.exc.FilterError('filters is list')
+					except Exception as err:
+						qdebug.report_exception()
 					filters2 = filters[0] # fail on ShotForm paste assets
 				else:
 					filters2 = filters
+
 				if (not filters2\
 			         or (sorted(filters2.keys()) == ['text_search', 'uid']
 			             and not filters2['text_search'])\
@@ -169,13 +176,28 @@ class GridLoader(object):
 			_print_timing_3145(self, entity_list)
 
 	def _setCurrentFilters(self, filters, caller=''):
+		# @2022_shotdetails_assetsave_fail
+		if filters:
+			print('SET CURRENT FILTERS', filters)
 		if isinstance(filters, list):
 			try:
 				assert filters[0][1] in ('is', 'is_not')
 			except:
-				if qshot.DEBUGMODE:
-					import warnings
-					warnings.warn('GridLoader._setCurrentFilters() WRONG filters')
+				if 'dev' in __file__.lower():
+					raise qshot.exc.FilterError('_setCurrentFilters: Wrong filters format')
+				else:
+					qdebug.report_message('_setCurrentFilters: Wrong filters format',
+										 'error', payload_data=filters)
+					filters = None
+		elif isinstance(filters, dict):
+			if 'entity_type' in filters:
+				if 'dev' in __file__.lower():
+					raise qshot.exc.FilterError('_setCurrentFilters: Wrong conditions format')
+			else:
+				qdebug.report_message('_setCurrentFilters: Wrong conditions format',
+									 'error', payload_data=filters)
+				filters = None
+
 		if isinstance(filters, (list, dict)):
 			# Sometimes the filters object is cleared during load,
 			# so store a copy of it rather than the original object
@@ -737,24 +759,28 @@ class GridLoader(object):
 		:param bool select_rows:   Specify what to select. Defailt ``None``, in which case already selected rows will be reselected
 		:param bool emit_selection_changed: Force updating subtabs and such
 		"""
+		if force_load:
+			qshot.RAISE_HELL('force_load')
 		self._loadlog.debug('')
 		grid = self.daddyGrid
-
 		if busyCursor:
 			grid.view3().setCursor(Qt.BusyCursor)
 		caller = ('reload', 'reload called by '+caller)[caller!='']
-		filters = filters or self._currentFilters
-		if filters==qshot._NO_VALUE:
-			filters
-		# _currentFilters isnt set on Note page
 
-		if not filters or filters==qshot._NO_VALUE and getattr(self, 'entityList', None):
+		# @2022_shotdetails_assetsave_fail
+		filters2 = deepcopy(filters or self._currentFilters)
+
+		if (not filters2
+			or filters2 == qshot._NO_VALUE
+			and getattr(self, 'entityList', None)):
 			# just reload ids. Maybe this should be a specific argument and raise hell if filters is none
 			ids = [e['id'] for e in self.entityList]
+
 			if force_load:
 				qshot.RAISE_HELL('force_load')
 				ids.extend(force_load)
 				ids = list(set(ids))
+
 			if include_ids:
 				if isinstance(include_ids, (int, long)):
 					ids.append(include_ids)
@@ -762,23 +788,29 @@ class GridLoader(object):
 					ids.extend(include_ids)
 					ids = list(set(ids))
 			if ids:
-				filters = {'conditions': {'operator': 'and',
-										  'conditions': [['id', 'is', ids]]}}
+				cond = {'conditions': {'operator': 'and',
+									   'hello': '2w02hj20',
+									   'conditions': [['id', 'is', ids]]}}
+				filters2 = cond
 			else:
 				if self.DADDY.config_page.show_all_when_no_filters:
-					filters = {'conditions': {'operator': 'and',
-											  'conditions': [['project_id', 'is', self.DADDY.config_page.project['id']]]}}
+					cond = {'operator': 'and',
+							'hello': '238892u2',
+							'conditions': [
+								['project_id', 'is', self.DADDY.config_page.project['id']]]}
+					filters2 = {'conditions': cond}
 
 		elif include_ids:
-			if 'include_ids_2021' in filters:
-				filters['include_ids_2021'].extend(include_ids)
+			if 'include_ids_2021' in filters2:
+				filters2['include_ids_2021'].extend(include_ids)
 			else:
-				filters['include_ids_2021'] = include_ids
+				filters2['include_ids_2021'] = include_ids
 
-		self.load17(filters, caller=caller, force=True, clear=clear,
+		self.load17(filters2, caller=caller, force=True, clear=clear,
 		            clear_subtabs=False, select_rows=select_rows,
 		            emit_selection_changed = emit_selection_changed,
 		            limit = limit)
+
 		if busyCursor:
 			grid.view3().setCursor(Qt.ArrowCursor)
 
