@@ -22,10 +22,14 @@ from .tagEditor4 import TagEditor4, TagColumn4, TagCompleter4
 from .tagdialog import showTagDialog, TagDialog
 
 if KENNETHCRASH:
-	CrashyAssetEditor = TagEditor1
+	class CrashyAssetEditor(TagEditor1):
+		pass
 else:
-	CrashyAssetEditor = TagEditor4
-ShotformTagEditor = TagEditor4
+	class CrashyAssetEditor(TagEditor4):
+		pass
+
+class ShotformTagEditor(TagEditor4):
+	pass
 
 if BETA1:
 	TagEditor1 = TagEditor4
