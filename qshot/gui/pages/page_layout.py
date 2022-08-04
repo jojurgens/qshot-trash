@@ -18,10 +18,14 @@ import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets as qtw
 import qshot.qt.qtwidgets2 as qtw2
+
 from qshot.qt.widgets.stateful import StatefulSplitter
+from qshot.qt.widgets.stateful2 import StatefulSplitter as StatefulSplitter2
 from qshot.qt.widgets.stateful2 import StatefulTabWidget
 
+_NEW_SPLITTER = qshot.DEBUGMODE
 _DEBUG_LABEL = False
+_SPLITTER_LABELS = False
 _DEBUG_COLORS = False
 _DEMO = False
 
@@ -178,14 +182,21 @@ class PageLayout(_Widget):
 		self.sidebarParent.raise_()
 
 	def _addSplitter_mainVertical(self):
-		self.mainSplitter = StatefulSplitter(self, self.objectName2018+'/mainSplitter',
-		                                     stretchFactor = [(0,1),(1,0)],
-		                                     initialSize = _GUI_DEFAULTS['mainSplitter'],
-		                                     collapse = True)
+		if _NEW_SPLITTER:
+			self.mainSplitter = StatefulSplitter2(self, self.appx,
+												  self.objectName2018+'/mainSplitter',
+												  stretchFactor = [(0,1),(1,0)],
+												  initialSize = _GUI_DEFAULTS['mainSplitter'],
+												  collapse = True)
+		else:
+			self.mainSplitter = StatefulSplitter(self, self.objectName2018+'/mainSplitter',
+												 stretchFactor = [(0,1),(1,0)],
+												 initialSize = _GUI_DEFAULTS['mainSplitter'],
+												 collapse = True)
 		_debugColor(self.mainSplitter)
 
-		if _DEBUG_LABEL:
-			_debugLabel(self.mainContentLayout, 'mainSplitter', 'vertical')
+		if _DEBUG_LABEL or _SPLITTER_LABELS:
+			_debugLabel(self.mainContentLayout, 'mainVerticalSplitter', 'vertical')
 		else:
 			self.mainSplitter.setContentsMargins(0,0,0,0)
 		self.mainContentLayout.addWidget(self.mainSplitter)
@@ -230,14 +241,22 @@ class PageLayout(_Widget):
 						self.mainSplitter_contentLeft.setLayout(self.mainSplitter_contentLeftLayout)
 
 						# centerSplitter contains the upper grid and the lower subtabs
-						self.centerSplitter = \
-						    StatefulSplitter(self,self.objectName2018+'/centerSplitter',
-						                     initialSize = _GUI_DEFAULTS['centerSplitter'],
-						                     stretchFactor = [(0,1),(1,0)])
+						if _NEW_SPLITTER:
+							self.centerSplitter = \
+								StatefulSplitter2(self, self.appx,
+												  self.objectName2018+'/centerSplitter',
+												  stretchFactor = [(0,1),(1,0)],
+												  initialSize = _GUI_DEFAULTS['centerSplitter'])
+						else:
+							self.centerSplitter = \
+								StatefulSplitter(self,self.objectName2018+'/centerSplitter',
+												 initialSize = _GUI_DEFAULTS['centerSplitter'],
+												 stretchFactor = [(0,1),(1,0)])
 
 						if WITH(self.centerSplitter):
 							self.centerSplitter.setOrientation(Qt.Vertical)
-
+							if _DEBUG_LABEL or _SPLITTER_LABELS:
+								_debugLabel(self.mainSplitter_contentLeftLayout, 'centerSplitter', 'vertical')
 							self.mainSplitter_contentLeftLayout.addWidget(self.centerSplitter)
 
 							self.centerSplitter_topContentWidget, self.centerSplitter_topContentLayout = \
@@ -304,16 +323,30 @@ class PageLayout(_Widget):
 	def insertSidePanel(self, panel):
 		if _DEMO:
 			panel = qtw2.PushButton(self, 'SUBTABS', minimumWidth=400)
-		lay = self
-		lay.mainSplitter_contentRightLayout.setContentsMargins(5,0,0,0) # ltrb
+		self.mainSplitter_contentRightLayout.setContentsMargins(5,0,0,0) # ltrb
 
-		from qshot.qt.widgets.stateful import StatefulSplitter
-		rightSplitter = StatefulSplitter(lay, lay.objectName()+'/splitter_center',
-	                                     initialSize = (None, 100))
-		lay.mainSplitter_right_horSplitter = rightSplitter
+		# There used to be a splitter here, but not quite sure what it was meant for
+		# No, wait, something goes wrong without it!
+		# or maybe not...
+		"""
+		if _NEW_SPLITTER:
+			rightSplitter = StatefulSplitter2(self, self.appx,
+											  self.objectName()+'/splitter_center',
+											  initialSize = (None, 100),
+											  collapse = True)
+		else:
+			rightSplitter = StatefulSplitter(lay, self.objectName()+'/splitter_center',
+											 initialSize = (None, 100))
+		self.mainSplitter_right_horSplitter = rightSplitter
+
+		if _DEBUG_LABEL or _SPLITTER_LABELS:
+			_debugLabel(self.mainSplitter_contentRightLayout,
+						'splitter_center', 'vertical')
 
 		rightSplitter.addWidget(panel)
-		lay.mainSplitter_contentRightLayout.addWidget(rightSplitter)
+		self.mainSplitter_contentRightLayout.addWidget(panel)
+		"""
+		self.mainSplitter_contentRightLayout.addWidget(panel)
 
 
 def _box(parent, objectName, parentLayout, direction='vertical', tip='', _debug=_DEBUG_LABEL):
@@ -348,8 +381,6 @@ def _box(parent, objectName, parentLayout, direction='vertical', tip='', _debug=
 
 
 def _debugLabel(parentLayout, text, direction='horizontal'):
-	if not _DEBUG_LABEL:
-		return
 	arrow = u'→' if direction=='vertical' else u'↓'
 	if direction=='vertical':
 		lab = QtGui.QLabel(text+arrow)
