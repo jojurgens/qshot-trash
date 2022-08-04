@@ -30,6 +30,10 @@ class StatefulWidget(object):
 			self.app18 = qshot.connect_app2018(self)
 		self._settingsApplied = False
 
+	def __repr__(self):
+		cls = str(self.__class__).split("'")
+		return "<%s '%s' object at %s>" % (cls[1], self.objectName(), hex(id(self)))
+
 	def __enter__(self):
 		return self
 
@@ -57,7 +61,7 @@ class StatefulWidget(object):
 		return self.app18.preferences2018.get(self.objectName(), None)
 
 	def applyPreferences(self):
-		self._log.debug('')
+		self._log.nag('')
 		if self._settingsApplied:
 			# Don't apply settings over and over again -it resets the layout
 			# when going back to a previously shown page
@@ -86,8 +90,6 @@ class SplitterHandle(QtGui.QSplitterHandle):
 
 		palette = self.palette()
 		self._defaultBrush = palette.window()
-		##self.setFrameShape(QtGui.QFrame.StyledPanel)
-		##self.setFrameShadow(QtGui.QFrame.Plain)
 		self.setMouseTracking(True)
 		self._mouseState = ''
 
@@ -194,7 +196,6 @@ class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
 	def createHandle(self):
 		handle = SplitterHandle(self.orientation(), self)
 		handle.splitterHandleClicked.connect(lambda *x: self.splitterHandleClicked.emit(*x))
-		#handle.splitterHandleClicked.connect(xx)
 		handle.splitterHandleDoubleClicked.connect(self.splitterHandleDoubleClicked)
 		return handle
 
@@ -208,13 +209,20 @@ class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
 
 			if self.hasState():
 				self.applyPreferences()
-			elif self._initialSize:
+				sizes = self.sizes()
+				# Make sure the contents of collapsed pane show if splitters are
+				# completely collapsed (so that we can see the tabs if child is a
+				# tabWidget. This needs improvement)
+				if sizes[0] == 0:
+					self.setSizes([10, sizes[1]-10])
+				if sizes[1] == 0:
+					self.setSizes([sizes[0]-10, 10])
+			elif self._initialSize not in (None, [None, None]):
 				# We've *probably* never shown this widget before, so set to default size
 				self.setDefaultSize()
 		super(StatefulSplitter, self).showEvent(event)
 
 	def setDefaultSize(self):
-		NAME = self.objectName()
 		a, b = self._initialSize
 		if not a and not b:
 			return
@@ -226,42 +234,8 @@ class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
 			a = widgetSize-b
 		if a > widgetSize-50:
 			a = widgetSize - 100
-		self.setSizes([a, b]) # QtGui.QApplication.processEvents()
+		self.setSizes([a, b])
 
-	def _settings_get(self):
-		return super(StatefulSplitter, self)._settings_get()
-
-
-# Used by movie_widgets, buit doesnt work properly:
-##	def showEvent(self, event):
-##		# FixMe: restoring state is problematic if window was larger at the time
-##		# state was saved than it is now.
-##		if not self._settingsApplied and not self.hasState() and self._initialSize:
-##			# this currently only works with 2 splitter children
-##			a, b = self._initialSize
-##			if a and not b:
-##				b = self.height()-a
-##			elif b and not a:
-##				a = self.height()-b
-##			if a > self.height()-50:
-##				a = self.height() - 100
-##			self.setSizes([a, b])
-##		elif self._stretchFactor:
-##			for factor in self._stretchFactor:
-##				self.setStretchFactor(*factor)
-##		use_saved_settings = self._settings_apply()
-##		super(StatefulSplitter, self).showEvent(event)
-##
-##	##	if self._collapse and not use_saved_settings:
-##	##		if self.orientation()==Qt.Horizontal:
-##	##			try:
-##	##				state_horizontal = QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x00\x00\x00\x00\x02\x00\x00\x00\xe6\x00\x00\x01\x14\x01\x00\x00\x00\x06\x01\x00\x00\x00\x02')
-##	##				self.restoreState(state_horizontal)
-##	##			except:
-##	##				prinxt 'StatefulSplitter: collapse failed'
-##
-##	def _settings_get(self):
-##		return super(StatefulSplitter, self)._settings_get()
 
 class StatefulTabWidget(QtGui.QTabWidget, StatefulWidget):
 	_log = loggers.getLogger(__name__+'.SplitterHandle')
@@ -283,7 +257,7 @@ class StatefulTabWidget(QtGui.QTabWidget, StatefulWidget):
 			self._settingsApplied = True
 
 	def showEvent(self, event):
-		self._log.debug('SHOWEVENT '+str(self))
+		self._log.debug('SHOWEVENT '+self.objectName())
 		if not self._settingsApplied:
 			self.applyPreferences2018()
 		super(StatefulTabWidget, self).showEvent(event)
