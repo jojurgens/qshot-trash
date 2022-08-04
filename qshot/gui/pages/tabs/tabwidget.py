@@ -1,19 +1,16 @@
 from __future__ import print_function
 import os, time
 import warnings
+from qshot import loggers
 import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt
+import qshot.qt.widgets.stateful2 as stateful2
 import qshot.icons2 as qicons
 from qshot.lib.debug import typecheck
 
 from .circlejerk import *
-from .circlejerk import __LazyWidgetBase, __EntityTabWidgetBase, _SPLITTABWIDGET
 
-from qshot import loggers
-
-AVOID_DOUBLELOAD = True
-
-class LazyWidget(__LazyWidgetBase):
+class LazyWidget(QtGui.QWidget):
 	signal_lazyWidgetBuilt = QtCore.Signal(object, str, str, object, object) # tabWidget tabName, tabLabel, lazyWidget, tab
 	_log = loggers.getLogger(__name__+'.LazyWidget')
 
@@ -85,7 +82,11 @@ class LazyWidget(__LazyWidgetBase):
 		return self.child_widget
 
 
-class EntityTabWidget(__EntityTabWidgetBase):
+class EntityTabWidget(stateful2.StatefulTabWidget):
+	# The TabWidget used to be a SplitTabWidget. It never worked all that great,
+	# and having tearoff tab functionality might be better in any case.
+	# Also, getting save/restore state to work with it is a lot of hassle
+
 	"""Instanced by EntityPage_Gui._buildSubTabs(), EntityPage_Gui._buildRightPane()"""
 	signal_subTabSelectionChanged = QtCore.Signal(object, object, object, list) # @d939 Subtab change NotePanel etc
 	signal_subTabs_lazyWidgetBuilt = QtCore.Signal(object, str, str, object, object)
@@ -111,18 +112,10 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		self.app18 = qshot.core.connect_to_app2(self, APPX, 'EntityTabWidget')
 		self.HACK_SHIT_daddy_Page = HACK_SHIT_daddy_Page
 
-		if _SPLITTABWIDGET:
-			super(EntityTabWidget, self).__init__(parent)
-		else:
-			super(EntityTabWidget, self).__init__(parent)
-
-		QtGui.setObjectName2018(self, self.config_page['objectName2018'] + '/SubTabs')
-		if _SPLITTABWIDGET:
-			self.splitTabCurrentChanged.connect(self._splitTabCurrentChanged)
-			self.tab_window_changed.connect(self._tab_window_changed)
-		else:
-			self.tabBar().setObjectName('EntityTabs-tabBar')
-			self.setDocumentMode(True) ##self.setFrameStyle(QtGui.QFrame.NoFrame)
+		objectName = self.config_page['objectName2018'] + '/SubTabs-%s' % side
+		super(EntityTabWidget, self).__init__(parent, APPX, objectName)
+		self.tabBar().setObjectName('EntityTabs-tabBar')
+		self.setDocumentMode(True) ##self.setFrameStyle(QtGui.QFrame.NoFrame)
 
 		for k in ('projectname', 'config_global'):
 			assert k in SUBTAB_ARGS
@@ -266,8 +259,6 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		self._log.debug('#837823 Build LazyWidget - %s/%s' % (class_, tabname))
 		lazyWidget = LazyWidget(self, build_method, (tabname, label))
 		lazyWidget.signal_lazyWidgetBuilt.connect(lambda *x: self.subTabBuilt2018(*x))
-		if _SPLITTABWIDGET:
-			lazyWidget.currentChanged.connect(self.loadVisibleTabs)
 
 		if isinstance(class_, str):
 			modulename, classname = class_.rsplit('.',1)
@@ -362,11 +353,6 @@ class EntityTabWidget(__EntityTabWidgetBase):
 	# and loadVisibleTabs
 	def resizeEvent(self, event):
 		super(EntityTabWidget, self).resizeEvent(event)
-		if self.width() > 100 or self.height() > 100:
-			self.loadVisibleTabs(**self._lastLoadArgs)
-
-	def _splitTabCurrentChanged(self, tabWidget, index):
-		self._log.nag('_splitTabCurrentChanged', self.width() > 100 or self.height() > 100)
 		if self.width() > 100 or self.height() > 100:
 			self.loadVisibleTabs(**self._lastLoadArgs)
 
@@ -481,28 +467,3 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		else:
 			self.setMinimumHeight(16777215)
 			self.setMaximumHeight(16777215)
-
-	def showEvent(self, event):
-		if not hasattr(self, 'hasState'):
-			return super(EntityTabWidget, self).showEvent(event)
-
-		pageLayout = self.HACK_SHIT_daddy_Page.page_layout
-		splitter = self.HACK_SHIT_daddy_Page.page_layout.centerSplitter
-		frame = pageLayout.centerSplitter_topContentWidget
-		if not self.hasState():
-			splitterHeight = splitter.height()
-			frame.setMinimumHeight(splitterHeight-350)
-			frame.setMaximumHeight(splitterHeight-350)
-			self._log.info('Set initial widget height on `%s` to %i'
-			                % (self.objectName(), splitterHeight-350))
-
-		super(EntityTabWidget, self).showEvent(event)
-
-		if not self.hasState():
-			def _setSplitterSize():
-				splitter = self.HACK_SHIT_daddy_Page.page_layout._splitter_center
-				sizes = splitter.sizes()
-				frame.setMinimumHeight(16777215)
-				frame.setMaximumHeight(16777215)
-				splitter.setSizes(sizes)
-			QtCore.QTimer.singleShot(3000, _setSplitterSize)
