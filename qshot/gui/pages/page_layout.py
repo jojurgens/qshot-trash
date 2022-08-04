@@ -3,8 +3,10 @@
 The `entity_page_gui.py` and `page_layout.py` scripts build the whole page
 layout, with sidebars and panels below and to the right. They are an
 absolute horror, with stupid hacks piled on top of each other over a
-period of 8 years or more. Rewrititing it woud be a nightmare, so we
-probably never will. Sorry."""
+period of 10 years or more. Rewriting it would be an absolute nightmare,
+so we probably never will - unless we change the whole layout to using ui files
+(which would be a hundred times easier to deal with). Sorry about this.
+"""
 
 __all__ = ['PageLayout', 'SearchIconButton', 'SidebarParentWidget']
 
@@ -23,7 +25,7 @@ from qshot.qt.widgets.stateful import StatefulSplitter
 from qshot.qt.widgets.stateful2 import StatefulSplitter as StatefulSplitter2
 from qshot.qt.widgets.stateful2 import StatefulTabWidget
 
-_NEW_SPLITTER = qshot.DEBUGMODE
+_NEW_SPLITTER = True
 _DEBUG_LABEL = False
 _SPLITTER_LABELS = False
 _DEBUG_COLORS = False
@@ -185,9 +187,10 @@ class PageLayout(_Widget):
 		if _NEW_SPLITTER:
 			self.mainSplitter = StatefulSplitter2(self, self.appx,
 												  self.objectName2018+'/mainSplitter',
-												  stretchFactor = [(0,1),(1,0)],
+												  stretchFactor = [(0, 1), (1, 0)],
 												  initialSize = _GUI_DEFAULTS['mainSplitter'],
-												  collapse = True)
+												  #collapse = True
+												  )
 		else:
 			self.mainSplitter = StatefulSplitter(self, self.objectName2018+'/mainSplitter',
 												 stretchFactor = [(0,1),(1,0)],
@@ -246,7 +249,10 @@ class PageLayout(_Widget):
 								StatefulSplitter2(self, self.appx,
 												  self.objectName2018+'/centerSplitter',
 												  stretchFactor = [(0,1),(1,0)],
-												  initialSize = _GUI_DEFAULTS['centerSplitter'])
+												  initialSize = _GUI_DEFAULTS['centerSplitter'],
+												  #collapse = True,
+												  orientation = Qt.Vertical
+												  )
 						else:
 							self.centerSplitter = \
 								StatefulSplitter(self,self.objectName2018+'/centerSplitter',
@@ -254,7 +260,6 @@ class PageLayout(_Widget):
 												 stretchFactor = [(0,1),(1,0)])
 
 						if WITH(self.centerSplitter):
-							self.centerSplitter.setOrientation(Qt.Vertical)
 							if _DEBUG_LABEL or _SPLITTER_LABELS:
 								_debugLabel(self.mainSplitter_contentLeftLayout, 'centerSplitter', 'vertical')
 							self.mainSplitter_contentLeftLayout.addWidget(self.centerSplitter)

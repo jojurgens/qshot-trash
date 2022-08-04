@@ -158,27 +158,6 @@ class EntityTabWidget(stateful2.StatefulTabWidget):
 				self._tabConfig.addRightTabs()
 		return self._tabConfig
 
-	def _onTabMouseClick(self, pos):
-		"""If panel is hidden - or almost hidden (only tabs visible) - expand it
-		when tabs are clicked"""
-		self.expandPanel()
-
-	def expandPanel(self, size=None, force=False):
-		size = size or 300
-		if self._tabPosition in (QtGui.QTabWidget.West, QtGui.QTabWidget.East):
-			if self.width() < 40 or force:
-				self._log.debug('expand subTabs')
-				splitter = self.parent().parent().parent()
-				splitter.setSizes([splitter.width()-300, 300])
-				QtGui.QApplication.processEvents()
-		elif self.height() < 40 or force:
-			self._log.debug('expand subTabs')
-			splitter = self.parent().parent()
-			splitter.setSizes([splitter.height()-300, 300])
-			if not qshot.qt._QT5:
-				self._log.debug('processEvents')
-				QtGui.QApplication.processEvents()
-
 	def _buidLazyTabs(self):
 		tabs = self._tabConfig.tabs['bottom']
 		for code, function_or_config in tabs:
