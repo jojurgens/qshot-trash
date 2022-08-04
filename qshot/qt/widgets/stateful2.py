@@ -37,6 +37,8 @@ class StatefulWidget(object):
 		pass
 
 	def statefulWidgetState(self):
+		if not self._settingsApplied:
+			return # gui not finished being built yet
 		data =  {'geometry': self.saveGeometry()}
 		if hasattr(self, 'saveState'):
 			data['state'] = self.saveState()
@@ -342,7 +344,7 @@ def getStates(topWidget):
 	for widget in widgets:
 		name = widget.objectName()
 		if name:
-			savedata[name] = widget._settings_get()
+			savedata[name] = widget.statefulWidgetState()
 	return savedata
 
 class SplitterManager(QtCore.QObject):
