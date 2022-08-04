@@ -22,7 +22,6 @@ from qshot import constants as c
 import qshot.application
 import qshot.config._stupid_gui_config as GUI_CONFIG
 import qshot.qt.qthelpers as qth
-import qshot.qt.widgets.stateful
 import qshot.qt.qtwidgets2 as qtw2
 import qshot.icons2 as qicons
 import qshot.gui.menus

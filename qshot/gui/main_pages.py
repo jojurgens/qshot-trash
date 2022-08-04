@@ -21,7 +21,7 @@ tm = _timing._time_load('entity_page', tm)
 import qshot.config as CONFIG
 
 _PREFSLOG = loggers.getLogger('qshot.PREFS.main_pages')
-RESTORE_TAB_SELECTION = qshot.DEBUGMODE # needs more testing
+RESTORE_TAB_SELECTION = False # crashy
 
 class PageManager(QtGui.QWidget):
 	pages = {

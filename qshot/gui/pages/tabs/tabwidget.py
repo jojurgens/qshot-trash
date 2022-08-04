@@ -90,18 +90,23 @@ class EntityTabWidget(stateful2.StatefulTabWidget):
 	"""Instanced by EntityPage_Gui._buildSubTabs(), EntityPage_Gui._buildRightPane()"""
 	signal_subTabSelectionChanged = QtCore.Signal(object, object, object, list) # @d939 Subtab change NotePanel etc
 	signal_subTabs_lazyWidgetBuilt = QtCore.Signal(object, str, str, object, object)
+	#tabBarClicked = QtCore.Signal(int)
 
 	signal_subtab_to_parent_2019 = QtCore.Signal(str, dict)
 	"""Emits TabWidget, code, label, LazyWidget, Widget"""
 
+	if 0:
+		# navigation helpers
+		from ..entity_page_gui import EntityPage_Gui
+		EntityPage_Gui._buildSubTabs
 	_log = loggers.getLogger(__name__+'.EntityTabWidget')
 
 	def __init__(self, parent, APPX, SUBTAB_ARGS, HACK_SHIT_daddy_Page=None,
 	             tabConfig=None, side='bottom', **kwargs):
-		self._log.nag('')
-		import qshot.gui.pages.entity_page as p
+		self._log.nag('Build EntityTabWidget')
+		from .. import entity_page as pg
 		typecheck(APPX, qshot.core.Application, True)
-		typecheck(HACK_SHIT_daddy_Page, p.EntityPage, True)
+		typecheck(HACK_SHIT_daddy_Page, pg.EntityPage, True)
 		typecheck(tabConfig, dict, False)
 		typecheck(side, str, True)
 		typecheck(tabConfig, dict, False)
@@ -247,10 +252,6 @@ class EntityTabWidget(stateful2.StatefulTabWidget):
 		if isinstance(icon, str):
 			icon = qicons.iconFromString(icon).QIcon
 
-		##if not getattr(class_, '_tabRefactor', False) and qshot.DEV:
-		##	# Gives a visual indication that we're using an older style class
-		##	label = '[%s]' % label
-
 		self.addTab(lazyWidget, icon, label)
 		self.tabs[tabname] = lazyWidget
 		self.lazyTabs[tabname] = lazyWidget
@@ -267,6 +268,8 @@ class EntityTabWidget(stateful2.StatefulTabWidget):
 		**signal_subtab_to_parent_2019** - I don't remember exactly - I think
 		it's an old hack used by ExplorerWidget and qload.overrides.
 		Let's all have another look at that later.
+
+		2022-08 Are you gonna have a look at this soon?
 		"""
 		self._log.nag('Built subtab %s: %s' % (tabName, tabWidget))
 		self.signal_subTabs_lazyWidgetBuilt.emit(
@@ -386,11 +389,9 @@ class EntityTabWidget(stateful2.StatefulTabWidget):
 		for tab in visibleTabs:
 			# Avoid loading tab when it is already loaded. This usually happens
 			# if user clicks a row that is already selected
-			if AVOID_DOUBLELOAD:
-				if self._lastLoadArgs == getattr(tab, '_lastLoadArgs', None): # and not force
-					self._log.debug('tabPanel already loaded with current data, skipping')
-					continue
-
+			if self._lastLoadArgs == getattr(tab, '_lastLoadArgs', None): # and not force
+				self._log.debug('tabPanel already loaded with current data, skipping')
+				continue
 
 			tab._lastLoadArgs = self._lastLoadArgs
 

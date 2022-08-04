@@ -161,6 +161,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		        'explorer': None
 		    }
 		}
+		self.BUILDING_WINDOW = True
 		"""
 		# ---------------------------------------------------------------------
 		# Deprecated but still needed:
@@ -175,7 +176,6 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		# Popup info-widget. This is stored all over the place app wide -
 		# should just be in App
 		self.popup = None
-		self.BUILDING_WINDOW = True
 		"""
 
 	def _build(self):
@@ -313,6 +313,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 			page._initialLoad()
 			self.setCursor(Qt.ArrowCursor)
 			page._internal['initialLoadDone'] = True
+
 		if hasattr(page, '_onShow'):
 			page._onShow()
 
@@ -744,7 +745,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 				projectname = self.project['name']
 
 			self.setWindowTitle()
-			# Should call this AFTER page has been built
+			# Save prefs each t9ime we switch page, but only AFTER window has actually been built
 			self.settingsWrite()
 
 		elif what == 'setDirtyPage':

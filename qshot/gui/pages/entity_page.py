@@ -1267,12 +1267,13 @@ class EntityPage(object):
 				.setValue(self.objectName() + '-mainTabIndex', mainTabIndex)
 
 	def restoreSettings(self):
-		qsettings = QtCore.QSettings(*self.app18._app_id_2018)
-		if self.PANELS.centerTabWidget:
-			# Guess this belongs on centerTabWidget, but we're implementing this on Page first
-			mainTabIndex = qsettings.value(self.objectName() + '-mainTabIndex')
-			if mainTabIndex is not None:
-				self.PANELS.centerTabWidget.setCurrentIndex(mainTabIndex)
+		if hasattr(self.app18, '_app_id_2018'):
+			qsettings = QtCore.QSettings(*self.app18._app_id_2018)
+			if self.PANELS.centerTabWidget:
+				# Guess this belongs on centerTabWidget, but we're implementing this on Page first
+				mainTabIndex = qsettings.value(self.objectName() + '-mainTabIndex')
+				if mainTabIndex is not None:
+					self.PANELS.centerTabWidget.setCurrentIndex(mainTabIndex)
 
 
 # From 2.7- right pane is kind'a broken in 3.0 at the moment, so leave this
