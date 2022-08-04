@@ -27,16 +27,15 @@ import qshot.gui.menus as menus
 from qshot.qt import QtCore, QtGui, Qt, QT_VERSION
 LOG = loggers.getLogger(__name__)
 
-_extra_debug_buttons = False #qshot.USERNAME in ('jo', 'jo.jurgens') or 'dev' in __file__
-_extra_debug_buttons2 = False
+_moreDebugButtons = False # qshot.USERNAME in ('jo', 'jo.jurgens') or 'dev' in __file__
 _OPTIONS = {
-    'button_duplicate':  _extra_debug_buttons2,
+    'button_duplicate':  _moreDebugButtons,
     'button_logwindow':  qshot.DEBUGMODE,
-    'button_tooltip':    _extra_debug_buttons2,
-    'button_reload':     _extra_debug_buttons,
-    'button_restart':    _extra_debug_buttons2,
-    'button_save':       _extra_debug_buttons2,
-    'button_wing':       qshot.DEBUGMODE,
+    'button_tooltip':    qshot.DEBUGMODE,
+    'button_reload':     _moreDebugButtons,
+    'button_restart':    _moreDebugButtons,
+    'button_save':       qshot.DEBUGMODE,
+    'button_wing':       _moreDebugButtons,
     'button_debugMenu':  False,
 	'button_timing':     qshot.DEBUGMODE,
 	'button_qlaunch':    True,

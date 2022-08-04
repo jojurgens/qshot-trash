@@ -336,9 +336,14 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			qshot.RAISE_HELL('SubTabs found no mainShitWidget')
 
 	def clearTabs(self):
-		self._log.nag('')
+		self._log.debug('Clear subtabs on %s' % self.objectName())
 		for tab in self.tabs.values():
 			if not isinstance(tab, LazyWidget):
+				# _lastLoadArgs helps us avoid fetching the same data over and over
+				# again - for example when user clicks a row that is already selected.
+				# This neds to be cleared, or subtabs won't be reloaded with the same
+				# entity as before if user deselects and then reselects the same row
+				tab._lastLoadArgs = {}
 				if hasattr(tab, 'clearForm'):
 					tab.clearForm()
 				else:
@@ -414,10 +419,11 @@ class EntityTabWidget(__EntityTabWidgetBase):
 				self._log.warn('ERROR 2020: page to subtab argument')
 
 		for tab in visibleTabs:
-			# Avoid loading tab when it is already loaded. This has a few issues, so disabling for now
+			# Avoid loading tab when it is already loaded. This usually happens
+			# if user clicks a row that is already selected
 			if AVOID_DOUBLELOAD:
 				if self._lastLoadArgs == getattr(tab, '_lastLoadArgs', None): # and not force
-					self._log.nag('tabPanel already loaded with current data, skipping')
+					self._log.debug('tabPanel already loaded with current data, skipping')
 					continue
 
 

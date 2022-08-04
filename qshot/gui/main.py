@@ -48,7 +48,24 @@ Qshot-Maya
    To be deprecated in the next couple of weeks
 Qshot 3.5-beta
    1 year old Qshot version with earlier version of API 2.0. This is only used
-   inside Maya, and will remain in use until 3.9 is released
+   inside Maya, and will probably remain in use until Qshot 4 is released
+Qshot 3.7.0
+  The current default release (C:/qvisten_pipeline/qshot-master) A lot of reactor and cleaning + Custom Columns
+
+In development:
+
+Qshot 3.8
+  A lot of refactor and cleaning
+  Improved Qt stylesheets
+  Python 3 alpha
+  Api 2 alpha
+Qshot 3.9
+  Python 3 beta
+  Api 2 beta
+QShot 4 (fall 2022)
+  Python 3
+  Api 2
+  QClock 2.0?
 """
 
 import os, sys, time
@@ -145,6 +162,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		        'explorer': None
 		    }
 		}
+		self.BUILDING_WINDOW = True
 		"""
 		# ---------------------------------------------------------------------
 		# Deprecated but still needed:
@@ -159,7 +177,6 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		# Popup info-widget. This is stored all over the place app wide -
 		# should just be in App
 		self.popup = None
-		self.BUILDING_WINDOW = True
 		"""
 
 	def _build(self):
@@ -297,6 +314,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 			page._initialLoad()
 			self.setCursor(Qt.ArrowCursor)
 			page._internal['initialLoadDone'] = True
+
 		if hasattr(page, '_onShow'):
 			page._onShow()
 
@@ -323,7 +341,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 
 	@qshot.catch_errors
 	def setWindowTitle(self, title=''):
-		if not title:
+		if not title and self.pageManager.currentPage():
 			pageType = self.pageManager.currentPage().page_type
 			version = qshot.__version__.replace('_', ' ')
 
@@ -727,7 +745,8 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 				projectname = self.project['name']
 
 			self.setWindowTitle()
-			# Should call this AFTER page has been built
+			# Save prefs each time we switch page
+			# FixMe: but only AFTER window has actually been built
 			self.settingsWrite()
 
 		elif what == 'setDirtyPage':

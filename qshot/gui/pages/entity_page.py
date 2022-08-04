@@ -112,24 +112,18 @@ class LoadManager(object):
 		self.page.afterGridSelectionChangedSlot(rows)
 
 	def loadSubtabs(self, rows):
-		if self.page.sub_tabs:
-			if not rows:
-				self._logload.debug('call clear on subtabs')
-				self.page.sub_tabs.clearTabs()
+		if not rows:
+			self.clearSubtabs()
+		else:
+			for pane in (self.page.sub_tabs, self.page.rightPane):
+				if pane:
+					pane.loadVisibleTabs(rows)
 
-				if self.page.rightPane:
-					self.page.rightPane.clearTabs()
-				return
-
-			if not self.page.GUI.isSubTab():
-				#self.page.sub_tabs.clearTabs()
-				self.page.sub_tabs.loadVisibleTabs(rows)
-
-		if self.page.rightPane:
-			self._logload.nag('call load on rightPane')
-			# page should be passed from loader, or sub panels may not load correctly
-			# when showing Details subpage
-			self.page.rightPane.loadVisibleTabs(rows, passPageWholeWay=self.page)
+	def clearSubtabs(self):
+		self._log.nag('')
+		for pane in (self.page.sub_tabs, self.page.rightPane):
+			if pane:
+				pane.clearTabs()
 
 	def loadNotes(self, sourcedata):
 		# TODO: Better testing of whether it's visible (not working w subtabs)
@@ -147,7 +141,7 @@ class LoadManager(object):
 		Generic loader method that can be used to load custom subtabs, without
 		having to add overridden Page.afterGridSelectionChangedSlot() methods.
 		"""
-		self
+		pass
 
 	def loadMoviePanel(self, sourcedata):
 		if sourcedata is None:
@@ -431,31 +425,27 @@ class EntityPage(object):
 			qshot.RAISE_HELL('self.pageGrid.sourceData() != self.ENTITY_LIST2')
 		slected = self.pageGrid.selectedData()
 
+		loadChildGrid = None # @2022_shotdetails_assetsave_fail
 		if self.GUI.mainTabs.get('entityForm'):
-			self.GUI.mainTabs['entityForm']._load_shot_grid(self.ENTITY_LIST2,
-						                                    slected)
+			loadChildGrid = self.GUI.mainTabs['entityForm']._shotFormLoadSameAsMainGrid
+			#	    currentRows = self.ENTITY_LIST2,
+			#	    currentSelection = self.selectedEntities(),
+			#	    daddyGrid_currentFilters = self.pageGrid.LOADER._currentFilters,
+			#	    caller = 'Page.finishedLoadingGrid')
 
-		if self.GUI.hasMainTabs() and hasattr(self.GUI.tab_details, '_load_shot_grid'):
-			self.GUI.tab_details._load_shot_grid(self.ENTITY_LIST2,
-			                                     self.pageGrid.LOADER._currentFilters)
+		if self.GUI.hasMainTabs() and hasattr(self.GUI.tab_details, '_shotFormLoadSameAsMainGrid'):
+			loadChildGrid = self.GUI.tab_details._shotFormLoadSameAsMainGrid
+			#        currentRows = self.ENTITY_LIST2,
+			#        currentSelection = self.selectedEntities(),
+			#        daddyGrid_currentFilters = self.pageGrid.LOADER._currentFilters)
+		if loadChildGrid:
+			loadChildGrid(parentRows = self.ENTITY_LIST2,
+			              parentSelection = self.selectedEntities(),
+			              parentFilters = self.pageGrid.LOADER._currentFilters,
+			              caller = 'Page.finishedLoadingGrid')
+
 		if self.toolBar:
 			self.toolBar._refreshAfterGridLoaded(self.ENTITY_LIST2, slected)
-
-	@qshot.catch_errors
-	def clearSubtabs(self):
-		# this only affects bottom subtabs, or what?
-		self._log.nag('')
-		if not self.GUI.sub_tabs is self.sub_tabs: qshot.RAISE_HELL('subtabs')
-		if not self.PANELS.bottomPane is self.sub_tabs: qshot.RAISE_HELL('subtabs')
-
-		if self.GUI.sub_tabs:
-			self.GUI.sub_tabs.clearTabs()
-		if self.GUI.rightPane:
-			self.GUI.rightPane.clearTabs()
-		if self.GUI.detailsTabActive() and not self.gui.isSubTab():
-			qshot.RAISE_HELL('This used to be broken, but seems its working again. Look ouit for side effects')
-			self.GUI.detailsTab().clear()
-			self.GUI.detailsTab().clearGrid()
 
 	def subTabBuilt2018(self, tabLayout, tabName, tabLabel, lazyWidget, tabWidget):
 		# Call App. Qload uses this - not sure if we need it

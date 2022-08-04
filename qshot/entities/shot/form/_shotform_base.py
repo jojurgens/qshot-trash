@@ -55,8 +55,12 @@ class Details(QtGui.QWidget):
 
 		self.setting_initial_values = False
 		self.form.main()
-		self._load_shot_grid(self.mainPage.ENTITY_LIST2,
-		                     self.mainPageGrid.LOADER._currentFilters)
+
+		# Load the ShotDetail tab's shotlist with the same shots as those that
+		# are loaded on the main shot tab
+		self._shotFormLoadSameAsMainGrid(parentRows = mainPage.ENTITY_LIST2,
+										 parentSelection = mainPage.selectedEntities(),
+										 parentFilters = mainPage.pageGrid.LOADER._currentFilters)
 
 		if qshot.DEV:
 			usdButton = QtGui.QPushButton('USD')
