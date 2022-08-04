@@ -159,7 +159,6 @@ else:
 import linecache
 import fnmatch
 
-# jj hack
 def ignore_hack(module):
     modname = module.__name__
     modfile = module.__file__
