@@ -23,6 +23,5 @@ class EntityPage_mainWidget(QtGui.QWidget):
 		self.page = page
 		self.objectName2018 = QtGui.setObjectName2018(self, objectName2018)
 
-##	def showEvent(self, e):
-##		super(EntityPage_mainWidget, self).showEvent(e)
-##		self.signal_widgetShown.emit()
+	def saveSettings(self):
+		return self.page.saveSettings()
