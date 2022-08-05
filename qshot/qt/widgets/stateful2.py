@@ -71,7 +71,8 @@ class StatefulWidget(object):
 		return self.savedPreferences() is not None
 
 	def savedPreferences(self):
-		return self.app18.preferences2018.get(self.objectName(), None)
+		if not qshot._RUNNING_QCLOCK2:
+			return self.app18.preferences2018.get(self.objectName(), None)
 
 	def applyPreferences(self):
 		self._log.nag('')
@@ -291,6 +292,8 @@ class StatefulTabWidget(QtGui.QTabWidget, StatefulWidget):
 		#	self.setMaximumHeight(27)
 
 	def applyPreferences2018(self):
+		if qshot._RUNNING_QCLOCK2:
+			return
 		prefs = self.app18.preferences2018.get(self.objectName(), '')
 		if not self._beingTornOff and prefs:
 			self.setCurrentIndex(prefs['currentIndex'])

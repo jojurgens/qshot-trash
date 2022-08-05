@@ -1,11 +1,12 @@
 from __future__ import print_function
-from qshot.qsix import basestring
 __all__ = ['LoggedInUser',
            'get_environment',
           '_set_session_data']
 
 import os, sys
 import datetime as dt
+if sys.version_info.major==3:
+	basestring = str
 
 opd = os.path.dirname
 sys.path.insert(0, opd(opd(__file__))) # sys.path hack allowed

@@ -3,7 +3,7 @@ from __future__ import print_function
 from __future__ import absolute_import
 import six
 
-__all__ = ['Api', 'AppRegistry', 'Application', 'Cache', 'Commands', 'Gui',
+__all__ = ['Api', 'AppRegistry', 'Application', 'Cache', 'Commands',
            'connect_app2018', 'connect_to_app2', 'connect_app',
            'get_app_from_parent', 'get_app', 'restart_app']
 
@@ -18,7 +18,6 @@ from qshot import loggers
 from . import exceptions as exc
 from . import preferences as prefs
 from .preferences import CONSTANTS as prefconst
-from .gui import Gui
 
 class AppRegistry(object):
 	def __init__(self, app):
@@ -55,6 +54,7 @@ class Application(object):
 	    'api': 'Api',
 	    'registry': AppRegistry,
 	}
+	_gui_class = None
 	_cls_preferences = prefs.Preferences
 	_preference_defaults = {'pref_from_core.App': 'foo'}
 
@@ -125,9 +125,10 @@ class Application(object):
 		self._commands = {}
 		self.context = None
 
-		if self._gui_class:
-			self.gui = self._gui_class(self)
-			isinstance(self.gui, Gui)
+		if not self._gui_class:
+			from .gui import Gui
+			self._gui_class = Gui
+		self.gui = self._gui_class(self)
 
 		self.api = _init_class('api', self)
 		isinstance(self.api, Api)
@@ -496,9 +497,6 @@ class Application(object):
 ##		for k in ('APPS', 'SUBPAGES', 'THINGS', 'app_widgets', 'global_config',
 ##		          'window'):
 ##			self.__dict__[k] = None
-
-
-Application._gui_class = Gui
 
 
 class Api(object):

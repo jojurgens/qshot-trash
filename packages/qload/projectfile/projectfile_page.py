@@ -1,19 +1,21 @@
-from qshot.qt import QtGui,QtCore,Qt
+from __future__ import print_function, absolute_import
+from qshot.qsix import basestring
+
+from qshot.qt import QtGui, QtCore, Qt
+from qshot import loggers
 from qshot import constants as c
 import qshot.gui.pages.entity_page
-import projectfile_scratch as scratch
 from qshot.config import default_projects
 
 import qload
 import qload.load as load
-import projectfile_columns
-import projectfile_entity_tabs
-import projectfile_menu
-import projectfile_toolbar
-import projectfile_scratch
-import qload.load as load
+from . import projectfile_columns
+from . import projectfile_entity_tabs
+from . import projectfile_menu
+from . import projectfile_toolbar
+from . import projectfile_scratch
+from . import projectfile_scratch as scratch
 
-from qshot import loggers
 
 class Page(qshot.gui.pages.entity_page.EntityPage):
 	page_type = 'PublishFile'
@@ -53,7 +55,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 	def signal_from_subtab_2019(self, what, args):
 		self._log.debug(what)
-		print what, args
 		self._command_delegator(what, args)
 
 	def _command_delegator(self, operation, args):

@@ -6,7 +6,7 @@ import qshot.icons2 as qicons
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt import qtwidgets2 as qtw
 from qshot.qt.widgets.separator import Separator
-from qshot.qt.style.config import color as colorconf
+import qshot.qt.style as qtstyle
 from qshot.qt.omnibar import entitybar
 from qshot.gui.widgets.projectmenu import ProjectMenuButton2
 from qshot.apps.qclock_old.sync_hours_helpers import _log1, _log2, _log3
@@ -115,7 +115,7 @@ class MegaNiceGui(object):
 					if LABELS_ABOVE:
 						qtw.Label('')
 					self.addButton = qtw.PushButton(' Add Task ',
-					                                styleSheet = colorconf.BUTTON_CSS['blue'],
+					                                styleSheet = qtstyle.STYLESHEET.BUTTON_CSS['blue'],
 					                                width = 75,
 					                                clicked=lambda: parent._addTaskClicked())
 

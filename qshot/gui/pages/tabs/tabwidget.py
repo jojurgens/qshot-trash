@@ -105,7 +105,7 @@ class EntityTabWidget(stateful2.StatefulTabWidget):
 	             tabConfig=None, side='bottom', **kwargs):
 		self._log.nag('Build EntityTabWidget')
 		from .. import entity_page as pg
-		typecheck(APPX, qshot.core.Application, True)
+		# typecheck(APPX, qshot.core.Application, True) qclock blablabla
 		typecheck(HACK_SHIT_daddy_Page, pg.EntityPage, True)
 		typecheck(tabConfig, dict, False)
 		typecheck(side, str, True)
@@ -114,16 +114,15 @@ class EntityTabWidget(stateful2.StatefulTabWidget):
 		self._DICT = self.__dict__
 		self.config_page = SUBTAB_ARGS.pop('config_page')
 		self._side = side
-		self.app18 = qshot.core.connect_to_app2(self, APPX, 'EntityTabWidget')
-		self.HACK_SHIT_daddy_Page = HACK_SHIT_daddy_Page
 
 		objectName = self.config_page['objectName2018'] + '/SubTabs-%s' % side
 		super(EntityTabWidget, self).__init__(parent, APPX, objectName)
 		self.tabBar().setObjectName('EntityTabs-tabBar')
 		self.setDocumentMode(True) ##self.setFrameStyle(QtGui.QFrame.NoFrame)
 
-		for k in ('projectname', 'config_global'):
-			assert k in SUBTAB_ARGS
+		self.app18 = qshot.core.connect_to_app2(self, APPX, 'EntityTabWidget')
+		self.HACK_SHIT_daddy_Page = HACK_SHIT_daddy_Page
+
 		self.SUBTAB_ARGS = SUBTAB_ARGS
 		page_type = SUBTAB_ARGS['page_type']
 
