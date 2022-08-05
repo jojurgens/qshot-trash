@@ -189,14 +189,15 @@ class GridLoader(object):
 					qdebug.report_message('_setCurrentFilters: Wrong filters format',
 										 'error', payload_data=filters)
 					filters = None
+
 		elif isinstance(filters, dict):
 			if 'entity_type' in filters:
 				if 'dev' in __file__.lower():
-					raise qshot.exc.FilterError('_setCurrentFilters: Wrong conditions format')
-			else:
-				qdebug.report_message('_setCurrentFilters: Wrong conditions format',
-									 'error', payload_data=filters)
-				filters = None
+					raise qshot.exc.FilterError('_setCurrentFilters warning: Wrong conditions format')
+				else:
+					qdebug.report_message('_setCurrentFilters: Wrong conditions format',
+										 'error', payload_data=filters)
+					filters = None
 
 		if isinstance(filters, (list, dict)):
 			# Sometimes the filters object is cleared during load,
