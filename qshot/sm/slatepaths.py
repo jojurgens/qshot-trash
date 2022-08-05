@@ -249,7 +249,7 @@ def get_paths(arg = '',
 
 	if SHOT_BASED:
 		# xsheet and audio - not needed on Kardemommeby
-		if qshot.database_config.test_db:
+		if qshot.database_config().test_db:
 			args['seq_dir_test']   = '{footage_dir}/.test/{seqname}'.format(**args)
 			args['xsheet_root']    = '{seq_dir_test}/xsheets'.format(**args)
 			args['audio_output_dir']='{seq_dir_test}/audio'.format(**args)

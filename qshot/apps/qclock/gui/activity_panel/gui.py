@@ -1,13 +1,14 @@
 from __future__ import print_function, absolute_import
+from qshot.qsix import reload
 
 import pprint
 
 import qshot
 from qshot.qt import QtGui, QtCore, Qt, BlockAppSignals
+import qshot.qt.style as qtstyle
 import qshot.qt.qtwidgets2 as qtw
 from qshot.qt.widgets.separator import Separator
-import qshot.qt.style as qtstyle
-from qshot.qsix import reload
+BUTTON_CSS = qtstyle.STYLESHEET.BUTTON_CSS
 
 try:
 	from ...config import constants as const

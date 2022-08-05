@@ -320,6 +320,7 @@ class GuiConfig(object):
 	def save_widgets(self, qsettings=None):
 		_PREFSLOG.nag('')
 		import qshot.qt.widgets.stateful as stateful
+		import qshot.qt.widgets.stateful2 as stateful2
 
 		def getEntitylistWidgets_HACH_JADDA_JADDA(topWidget):
 			import qshot.gui.sidebar.sidebar_seqlist as sb
@@ -380,12 +381,15 @@ class GuiConfig(object):
 					widget.save_settings()
 				except Exception as err:
 					errors.append(sys.exc_info())
-		widgetdata = stateful.getStates(self._parent.centralWidget())
-		SAVE = qsettings.value('widgets', {})
-		SAVE.update(widgetdata)
+
+		widgetData = qsettings.value('widgets', {})
+		statefulWidgets1 = stateful.getStates(self._parent.centralWidget()) # old widgets
+		statefulWidgets2 = stateful2.getStates(self._parent.centralWidget()) # new widgets
+		widgetData.update(statefulWidgets1)
+		widgetData.update(statefulWidgets2)
 
 		set_preference_value(self.app18, qsettings, 'GuiConfig.widgets',
-		                     'widgets', SAVE)
+		                     'widgets', widgetData)
 		if errors:
 			for err in errors:
 				qshot.report_exception(err)

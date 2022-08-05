@@ -1,4 +1,5 @@
-import os,sys
+from __future__ import print_function
+import os, sys
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
 	import imp; x = os.path.dirname(__file__)
@@ -30,5 +31,5 @@ if __name__=='__main__':
 	scheme.applyScheme(gui)
 	gui.show()
 	SPLASH.hide()
-	print 'BUILD WINDOW', round(time.time()-tm, 3)
+	print( 'BUILD WINDOW', round(time.time()-tm, 3))
 	sys.exit(qapp.exec_())

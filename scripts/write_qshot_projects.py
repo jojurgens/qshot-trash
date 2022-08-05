@@ -19,7 +19,7 @@ from qshot.api import _fnd
 from qshot.api.project import ProjectProperties
 import _qshot_bootstrap
 
-if qshot.database_config.test_db:
+if qshot.database_config().test_db:
 	raise RuntimeError('Currently using test database')
 
 

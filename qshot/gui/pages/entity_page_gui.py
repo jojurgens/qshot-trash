@@ -22,7 +22,6 @@ import qshot
 from qshot import constants as c
 import qshot.application
 import qshot.qt.qthelpers as qth
-import qshot.qt.widgets.stateful
 import qshot.qt.qtwidgets2 as qtw2
 import qshot.icons2 as qicons
 import qshot.gui.menus
@@ -439,7 +438,7 @@ class EntityPage_Gui(object):
 
 		parentWidget = self.page_layout.centerSplitter_bottomContentWidget
 
-		if self.config_page['has_subtabs']:# in ('Project', 'Asset', 'Shot'):
+		if self.config_page['has_subtabs']:
 			tm = ttm()
 			self._log.debug('/START _buildSubTabs (%s)' % (self.parentName2018))
 			SUBTAB_ARGS = {'projectname': self.projectname,
@@ -561,6 +560,7 @@ class EntityPage_Gui(object):
 			lazyWidget = self.page_layout.centerTabWidget.currentWidget()
 			lazyWidget.buildLazyWidget()
 			try:
+				# @2022_shotdetails_assetsave_fail
 				# Attempt to set same selection on ShotForms' grid/form as main
 				# grid. This is kind'a buggy, as setting selection doesn't work
 				# when the ShotForm grid is grouped. Also ran into a bunch of
@@ -568,7 +568,8 @@ class EntityPage_Gui(object):
 				# careful with this!
 				detailsTab = self.page.PANELS._detailsTab()
 				detailsTab.entity_page.pageGrid._qg_clearSelection()
-				detailsTab.select_rows_like_daddy() # infinite selection signal loop, damnit
+				mainPageSelection = self.selectedEntities()
+				detailsTab._shotFormSelectRows(mainPageSelection)
 			except:
 				pass
 

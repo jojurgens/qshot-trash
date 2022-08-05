@@ -210,8 +210,8 @@ class Preferences(object):
 		for item in self._app.registry.connected_list:
 			if hasattr(item, 'getPrefs2020'):
 				prefs = item.getPrefs2020()
-			if any([k in data.keys() for k in prefs.keys()]):
-				qshot.RAISE_HELL('Duplicate prefs entry: %s' % k)
+				if any([k in data.keys() for k in prefs.keys()]):
+					qshot.RAISE_HELL('Duplicate prefs entry: %s' % k)
 
 		self._settings.save(data)
 		_PREFSLOG.debug("")

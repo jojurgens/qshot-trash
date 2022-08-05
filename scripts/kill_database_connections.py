@@ -25,7 +25,7 @@ def get_connections(hosts=None):
 	return hosts, count
 
 def kill(hosts, count, my_machine=False, instakill=False):
-	dbconfig = qshot.database_config
+	dbconfig = qshot.database_config()
 	dbconfig.init('api.db.connect')
 	dbconfig = {
 		    'host':        dbconfig.hostname,

@@ -156,6 +156,7 @@ class TaskCodeDelegate(icon_columns.IconTextDelegate):
 	def paint(self, painter, option, index):
 		super(TaskCodeDelegate, self).paint(painter, option, index) # PySide2 error?
 		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
+		qshot._PY3_ERRORS.append('TaskCodeDelegate')
 		if cellDataX['note_icon']:
 			painter.drawPixmap((option.rect.x() + option.rect.width() - 15 ),
 							   option.rect.y()+3,  cellDataX['note_icon'])

@@ -13,7 +13,7 @@ import sqlalchemy
 import qshot.sql.base as base
 import qshot.sql.model
 
-_dbconfig = qshot.database_config
+_dbconfig = qshot.database_config()
 _dbconfig.init(caller='session')
 CHARSET = '?charset=utf8'
 

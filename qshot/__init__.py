@@ -15,8 +15,7 @@ from _qshot_bootstrap import (__version__, __doc_version__,
                               __id__,  __id2__,
                               ROOT, PACKAGE_ROOT, VENDOR_DIR,
                               LOCATION as _LOCATION, GUI_STYLE as _GUI_STYLE,
-                              KARDEMOMME_FIXES as _KARDEMOMME_FIXES,
-                              _NO_GUI_PY3_HACK)
+                              KARDEMOMME_FIXES as _KARDEMOMME_FIXES)
 
 from . import startup as _startup
 from .startup import LoggedInUser, get_environment
@@ -26,10 +25,20 @@ from .core.support import (#wing, #refresh, report_message, report_exception,
 from .lib.qpath import Path, PathStr
 from .lib.qdebug import wing, refresh, report_message, report_exception, RAISE_HELL, catch_errors
 
-from .sql.database import DatabaseConfig
-database_config = DatabaseConfig()
+_database_config = None
+def database_config():
+	"""
+	Wrapping this in a function so that we can avoid importing
+	qshot.sql/SqlAlchemy etc at startup. Will move whole thing to
+	``qshot.sql`` eventually."""
+	global _database_config
+	if not _database_config:
+		from .sql.database import DatabaseConfig
+		_database_config = DatabaseConfig()
+	return _database_config
+
 _startup.startup()
-del(_startup, DatabaseConfig)
+del _startup
 
 # ==============================================================================
 

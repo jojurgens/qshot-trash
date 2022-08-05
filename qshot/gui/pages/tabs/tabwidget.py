@@ -5,16 +5,13 @@ import warnings
 from qshot import loggers
 import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt
+import qshot.qt.widgets.stateful2 as stateful2
 import qshot.icons2 as qicons
 from qshot.lib.qdebug import typecheck
 
 from .circlejerk import *
-from .circlejerk import __LazyWidgetBase, __EntityTabWidgetBase, _SPLITTABWIDGET
 
-
-AVOID_DOUBLELOAD = True
-
-class LazyWidget(__LazyWidgetBase):
+class LazyWidget(QtGui.QWidget):
 	signal_lazyWidgetBuilt = QtCore.Signal(object, str, str, object, object) # tabWidget tabName, tabLabel, lazyWidget, tab
 	_log = loggers.getLogger(__name__+'.LazyWidget')
 
@@ -86,22 +83,31 @@ class LazyWidget(__LazyWidgetBase):
 		return self.child_widget
 
 
-class EntityTabWidget(__EntityTabWidgetBase):
+class EntityTabWidget(stateful2.StatefulTabWidget):
+	# The TabWidget used to be a SplitTabWidget. It never worked all that great,
+	# and having tearoff tab functionality might be better in any case.
+	# Also, getting save/restore state to work with it is a lot of hassle
+
 	"""Instanced by EntityPage_Gui._buildSubTabs(), EntityPage_Gui._buildRightPane()"""
 	signal_subTabSelectionChanged = QtCore.Signal(object, object, object, list) # @d939 Subtab change NotePanel etc
 	signal_subTabs_lazyWidgetBuilt = QtCore.Signal(object, str, str, object, object)
+	#tabBarClicked = QtCore.Signal(int)
 
 	signal_subtab_to_parent_2019 = QtCore.Signal(str, dict)
 	"""Emits TabWidget, code, label, LazyWidget, Widget"""
 
+	if 0:
+		# navigation helpers
+		from ..entity_page_gui import EntityPage_Gui
+		EntityPage_Gui._buildSubTabs
 	_log = loggers.getLogger(__name__+'.EntityTabWidget')
 
 	def __init__(self, parent, APPX, SUBTAB_ARGS, HACK_SHIT_daddy_Page=None,
 	             tabConfig=None, side='bottom', **kwargs):
-		self._log.nag('')
-		import qshot.gui.pages.entity_page as p
-		#typecheck(APPX, qshot.core.Application, True)
-		typecheck(HACK_SHIT_daddy_Page, p.EntityPage, True)
+		self._log.nag('Build EntityTabWidget')
+		from .. import entity_page as pg
+		# typecheck(APPX, qshot.core.Application, True) qclock blablabla
+		typecheck(HACK_SHIT_daddy_Page, pg.EntityPage, True)
 		typecheck(tabConfig, dict, False)
 		typecheck(side, str, True)
 		typecheck(tabConfig, dict, False)
@@ -109,24 +115,15 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		self._DICT = self.__dict__
 		self.config_page = SUBTAB_ARGS.pop('config_page')
 		self._side = side
+
+		objectName = self.config_page['objectName2018'] + '/SubTabs-%s' % side
+		super(EntityTabWidget, self).__init__(parent, APPX, objectName)
+		self.tabBar().setObjectName('EntityTabs-tabBar')
+		self.setDocumentMode(True) ##self.setFrameStyle(QtGui.QFrame.NoFrame)
+
 		self.app18 = qshot.core.connect_to_app2(self, APPX, 'EntityTabWidget')
 		self.HACK_SHIT_daddy_Page = HACK_SHIT_daddy_Page
 
-		if _SPLITTABWIDGET:
-			super(EntityTabWidget, self).__init__(parent)
-		else:
-			super(EntityTabWidget, self).__init__(parent)
-
-		QtGui.setObjectName2018(self, self.config_page['objectName2018'] + '/SubTabs')
-		if _SPLITTABWIDGET:
-			self.splitTabCurrentChanged.connect(self._splitTabCurrentChanged)
-			self.tab_window_changed.connect(self._tab_window_changed)
-		else:
-			self.tabBar().setObjectName('EntityTabs-tabBar')
-			self.setDocumentMode(True) ##self.setFrameStyle(QtGui.QFrame.NoFrame)
-
-		for k in ('projectname', 'config_global'):
-			assert k in SUBTAB_ARGS
 		self.SUBTAB_ARGS = SUBTAB_ARGS
 		page_type = SUBTAB_ARGS['page_type']
 
@@ -165,27 +162,6 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			else:
 				self._tabConfig.addRightTabs()
 		return self._tabConfig
-
-	def _onTabMouseClick(self, pos):
-		"""If panel is hidden - or almost hidden (only tabs visible) - expand it
-		when tabs are clicked"""
-		self.expandPanel()
-
-	def expandPanel(self, size=None, force=False):
-		size = size or 300
-		if self._tabPosition in (QtGui.QTabWidget.West, QtGui.QTabWidget.East):
-			if self.width() < 40 or force:
-				self._log.debug('expand subTabs')
-				splitter = self.parent().parent().parent()
-				splitter.setSizes([splitter.width()-300, 300])
-				QtGui.QApplication.processEvents()
-		elif self.height() < 40 or force:
-			self._log.debug('expand subTabs')
-			splitter = self.parent().parent()
-			splitter.setSizes([splitter.height()-300, 300])
-			if not qshot.qt._QT5:
-				self._log.debug('processEvents')
-				QtGui.QApplication.processEvents()
 
 	def _buidLazyTabs(self):
 		tabs = self._tabConfig.tabs['bottom']
@@ -267,8 +243,6 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		self._log.debug('#837823 Build LazyWidget - %s/%s' % (class_, tabname))
 		lazyWidget = LazyWidget(self, build_method, (tabname, label))
 		lazyWidget.signal_lazyWidgetBuilt.connect(lambda *x: self.subTabBuilt2018(*x))
-		if _SPLITTABWIDGET:
-			lazyWidget.currentChanged.connect(self.loadVisibleTabs)
 
 		if isinstance(class_, str):
 			modulename, classname = class_.rsplit('.',1)
@@ -277,10 +251,6 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			class_ = getattr(module, classname)
 		if isinstance(icon, str):
 			icon = qicons.iconFromString(icon).QIcon
-
-		##if not getattr(class_, '_tabRefactor', False) and qshot.DEV:
-		##	# Gives a visual indication that we're using an older style class
-		##	label = '[%s]' % label
 
 		self.addTab(lazyWidget, icon, label)
 		self.tabs[tabname] = lazyWidget
@@ -298,6 +268,8 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		**signal_subtab_to_parent_2019** - I don't remember exactly - I think
 		it's an old hack used by ExplorerWidget and qload.overrides.
 		Let's all have another look at that later.
+
+		2022-08 Are you gonna have a look at this soon?
 		"""
 		self._log.nag('Built subtab %s: %s' % (tabName, tabWidget))
 		self.signal_subTabs_lazyWidgetBuilt.emit(
@@ -337,9 +309,14 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			qshot.RAISE_HELL('SubTabs found no mainShitWidget')
 
 	def clearTabs(self):
-		self._log.nag('')
+		self._log.debug('Clear subtabs on %s' % self.objectName())
 		for tab in self.tabs.values():
 			if not isinstance(tab, LazyWidget):
+				# _lastLoadArgs helps us avoid fetching the same data over and over
+				# again - for example when user clicks a row that is already selected.
+				# This neds to be cleared, or subtabs won't be reloaded with the same
+				# entity as before if user deselects and then reselects the same row
+				tab._lastLoadArgs = {}
 				if hasattr(tab, 'clearForm'):
 					tab.clearForm()
 				else:
@@ -358,11 +335,6 @@ class EntityTabWidget(__EntityTabWidgetBase):
 	# and loadVisibleTabs
 	def resizeEvent(self, event):
 		super(EntityTabWidget, self).resizeEvent(event)
-		if self.width() > 100 or self.height() > 100:
-			self.loadVisibleTabs(**self._lastLoadArgs)
-
-	def _splitTabCurrentChanged(self, tabWidget, index):
-		self._log.nag('_splitTabCurrentChanged', self.width() > 100 or self.height() > 100)
 		if self.width() > 100 or self.height() > 100:
 			self.loadVisibleTabs(**self._lastLoadArgs)
 
@@ -415,12 +387,11 @@ class EntityTabWidget(__EntityTabWidgetBase):
 				self._log.warn('ERROR 2020: page to subtab argument')
 
 		for tab in visibleTabs:
-			# Avoid loading tab when it is already loaded. This has a few issues, so disabling for now
-			if AVOID_DOUBLELOAD:
-				if self._lastLoadArgs == getattr(tab, '_lastLoadArgs', None): # and not force
-					self._log.nag('tabPanel already loaded with current data, skipping')
-					continue
-
+			# Avoid loading tab when it is already loaded. This usually happens
+			# if user clicks a row that is already selected
+			if self._lastLoadArgs == getattr(tab, '_lastLoadArgs', None): # and not force
+				self._log.debug('tabPanel already loaded with current data, skipping')
+				continue
 
 			tab._lastLoadArgs = self._lastLoadArgs
 
@@ -476,28 +447,3 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		else:
 			self.setMinimumHeight(16777215)
 			self.setMaximumHeight(16777215)
-
-	def showEvent(self, event):
-		if not hasattr(self, 'hasState'):
-			return super(EntityTabWidget, self).showEvent(event)
-
-		pageLayout = self.HACK_SHIT_daddy_Page.page_layout
-		splitter = self.HACK_SHIT_daddy_Page.page_layout.centerSplitter
-		frame = pageLayout.centerSplitter_topContentWidget
-		if not self.hasState():
-			splitterHeight = splitter.height()
-			frame.setMinimumHeight(splitterHeight-350)
-			frame.setMaximumHeight(splitterHeight-350)
-			self._log.info('Set initial widget height on `%s` to %i'
-			                % (self.objectName(), splitterHeight-350))
-
-		super(EntityTabWidget, self).showEvent(event)
-
-		if not self.hasState():
-			def _setSplitterSize():
-				splitter = self.HACK_SHIT_daddy_Page.page_layout._splitter_center
-				sizes = splitter.sizes()
-				frame.setMinimumHeight(16777215)
-				frame.setMaximumHeight(16777215)
-				splitter.setSizes(sizes)
-			QtCore.QTimer.singleShot(3000, _setSplitterSize)

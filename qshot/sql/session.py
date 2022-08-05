@@ -37,7 +37,7 @@ else:
 _LOG = loggers.getLogger(__name__)
 
 # ------------------------------------------------------------------------------
-_dbconfig = qshot.database_config
+_dbconfig = qshot.database_config()
 _dbconfig.init(caller='session')
 
 def init(database  = _dbconfig.database,
@@ -118,7 +118,7 @@ def init(database  = _dbconfig.database,
 
 
 def _init_events(): # huh?
-	if qshot.database_config.sqlite:
+	if qshot.database_config().sqlite:
 		raise qshot.exc.DatabaseError('sqlite')
 
 	from sqlalchemy import event
@@ -142,8 +142,8 @@ def setup_session():
 	if not config.FLASK_SQA_HACK and not os.getenv('CREATING_DB', None):
 		# The main session
 		SESSION = init()
-		if qshot.database_config.sqlite:
-			if qshot.database_config.sqlite_events:
+		if qshot.database_config().sqlite:
+			if qshot.database_config().sqlite_events:
 				_init_events()
 				EVENTLOG_SESSION = SESSION
 			else:

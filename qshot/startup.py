@@ -1,12 +1,12 @@
-from __future__ import print_function
-
-from __future__ import division
+from __future__ import print_function, division
 __all__ = ['LoggedInUser',
            'get_environment',
           '_set_session_data']
 
 import os, sys
 import datetime as dt
+if sys.version_info.major==3:
+	basestring = str
 
 opd = os.path.dirname
 sys.path.insert(0, opd(opd(__file__))) # sys.path hack allowed
@@ -117,8 +117,6 @@ class LoggedInUser(object):
 
 	@classmethod
 	def set_user(cls, user):
-		from qshot.qsix import basestring
-		
 		if isinstance(user, dict):
 			class LoggedInUser(object):
 				def __init__(self, data):
@@ -240,7 +238,7 @@ def get_environment(sys_path=True, minimal=False):
 	            sqlalchemy_path       = os.path.dirname(str(sqlalchemy).split("'")[3]),
 	            syspath               = syspath,
 	            syspath2              = syspath2,
-	            mysql_host            = qshot.database_config.url(),
+	            mysql_host            = qshot.database_config().url(),
 	            hostname              = _qshot_bootstrap.HOSTNAME,
 	            username              = _qshot_bootstrap.USERNAME,
 	            user                  = '',

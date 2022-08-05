@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os,sys,time
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
@@ -21,7 +22,7 @@ def launch():
 		import qshot
 		import qshot.qt.style
 		import qshot.entities.config.page.config_page as config_page
-		print 'Import Qshot Config', round(time.time()-TM, 3)
+		print( 'Import Qshot Config', round(time.time()-TM, 3))
 		tm = time.time()
 
 		_APP = config_page.ConfigEditorApp()
@@ -29,8 +30,8 @@ def launch():
 		_APP.build_gui()
 		_APP.window.resize(1400, 1000)
 		_APP.show()
-		print 'Load Gui', round(time.time()-tm, 3)
-		print 'Total:', round(time.time()-TM, 3)
+		print( 'Load Gui', round(time.time()-tm, 3))
+		print( 'Total:', round(time.time()-TM, 3))
 		_splashscreen.hide()
 		_splashscreen.deleteLater()
 	else:

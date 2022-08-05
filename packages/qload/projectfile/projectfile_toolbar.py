@@ -1,6 +1,6 @@
 from qshot.entities.shot.page.shot_toolbar import *
 import qshot.qt.qtwidgets as qtw
-from qshot.lib import qdebug
+from qshot.lib.qdebug import widgets as qdebug_widgets
 from qshot import loggers
 import qshot.gui.misc
 import qshot.gui.widgets.statusCombo
@@ -46,8 +46,8 @@ class ToolBarBase(object):
 ##			self.combo.hide()
 
 		if qshot.DEV:
-			self.reloadButton = qdebug.widgets.makeReloadButton(self, lay)
-			self.wingButton = qdebug.widgets.makeWingButton(self, lay)
+			self.reloadButton = qdebug_widgets.makeReloadButton(self, lay)
+			self.wingButton = qdebug_widgets.makeWingButton(self, lay)
 
 			self.restartButton = qtw.PushButton(self, '',
 			                                    qicons.actions.undo_grey_16.QIcon,

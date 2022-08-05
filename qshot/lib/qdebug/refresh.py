@@ -140,23 +140,40 @@ import os
 import sys
 import gc
 import logging
-import compiler
 import fnmatch
-from types import UnboundMethodType, FunctionType, ClassType
+
+_PY3 = sys.version_info.major==3
+if _PY3:
+    import ast
+    from types import FunctionType
+    ClassType = type
+    UnboundMethodType = type
+    long = int
+    from importlib import reload
+    from importlib.util import cache_from_source
+else:
+    from types import UnboundMethodType, FunctionType, ClassType
+    def cache_from_source(pyfile):
+        return pyfile + 'c'
+
 import linecache
 import fnmatch
-from qshot.qsix import long
-from qshot.qsix import reload
 
 # jj hack
 def ignore_hack(module):
     modname = module.__name__
     modfile = module.__file__
 
-    if any([x in modname for x in ('entities.version.model', 'sql.model', 'sql.base')]):
+    if any([x in modname for x in ('entities.version.model', '_winghome',
+                                   'sql.model', 'sql.base')]):
         return True
 
-    if any([fnmatch.fnmatch(modfile, x) for x in ('*qpublish*plugins*','*python*site-packages*',)]):
+    if any([x in modfile for x in ('Python2', 'Python3')]):
+        return True
+    if any([x in modfile.lower() for x in ('autodesk',)]):
+        return True
+
+    if any([fnmatch.fnmatch(modfile, x) for x in ('*qpublish*plugins*',)]):
         return True
 
     return any([modname in ('PySide', 'PyQt4', 'wingdbstub', 'wingdb'),
@@ -250,12 +267,10 @@ class Refresher(object):
         all_functions, all_classes = filter_functions_and_classes(objects)
 
         for module in modules:
-            if ignore_hack(module):
-                continue
             # 3. Find classes and functions that need to be updated.
             #    Note: This causes a reload of the module.
             updated_functions, updated_classes = \
-                     new_functions_and_classes_for_module(module, self.logger)
+                    new_functions_and_classes_for_module(module, self.logger)
 
             if updated_functions or updated_classes:
                 # 4. now update the functions and classes affected by the refresh
@@ -282,12 +297,12 @@ class Refresher(object):
 
         for new_class in updated_classes:
             try:
-                self.diddle_daddle(all_classes, new_class)
+                self._do_refresh_class(all_classes, new_class)
                 print('    refreshed',new_class)
             except Exception as err:
-                print('ERROR', repr(err))
+                print('ERROR on %s: %s' % (new_class, repr(err)))
 
-    def diddle_daddle(self, all_classes, new_class):
+    def _do_refresh_class(self, all_classes, new_class):
             # are their any classes with the same name and module?
             matched_classes = [klass for klass in all_classes if
                                     klass.__name__ == new_class.__name__
@@ -345,9 +360,9 @@ class Refresher(object):
                         new_value = getattr(new_class, attr)
                         old_value = getattr(old_class, attr, None)
 
-                        if (isinstance(old_value, UnboundMethodType) and
-                            isinstance(new_value, UnboundMethodType)):
-
+                        if (not _PY3
+                            and isinstance(old_value, UnboundMethodType)
+                            and isinstance(new_value, UnboundMethodType)):
                             # ensure that old_value is a method defined on
                             # old_class and not one of its base classes before
                             # we change it.
@@ -375,9 +390,11 @@ class Refresher(object):
                                 # class.  Don't replace its innards.  Instead
                                 # overwrite it in the dict.
                                 msg = "        %s updated" % attr
+                                self.logger.debug(msg)
                                 setattr(old_class, attr, new_value)
 
                         else:
+                            print("setattr(%s, %s, %s)" % (old_class, attr, new_value))
                             self.logger.debug("        %s updated" % attr)
                             setattr(old_class, attr, new_value)
 
@@ -431,13 +448,18 @@ class Refresher(object):
         """ Update the old_function to have the same implementation
             code as new_function.  old_function is modified inplace !
         """
-
         # fix me: Does this handle closures correctly? Can we?
         #         readonly: func_closure, func_globals
-        old_function.func_code = new_function.func_code
-        old_function.func_defaults = new_function.func_defaults
-        old_function.func_dict = new_function.func_dict
-        old_function.func_doc = new_function.func_doc
+        if _PY3:
+            old_function.__code__     = new_function.__code__
+            old_function.__defaults__ = new_function.__defaults__
+            old_function.__dict__     = new_function.__dict__
+            old_function.__doc__      = new_function.__doc__
+        else:
+            old_function.func_code = new_function.func_code
+            old_function.func_defaults = new_function.func_defaults
+            old_function.func_dict = new_function.func_dict
+            old_function.func_doc = new_function.func_doc
 
 
 #############################################################################
@@ -477,14 +499,17 @@ def new_functions_and_classes_for_module(mod, logger=None):
             #print "ignoring plugin definition: ", mod.__name__
             ignore_as_plugin = True
 
-        elif (type(mod) is types.InstanceType):
+        elif not _PY3 and (type(mod) is types.InstanceType):
             # this is added to get around scipy's delayed import.
             # fixme: this really should be logged.
             #print 'not reloading because it is instance type:', mod
             ignore_as_instance = True
 
         else:
-            reload(mod)
+            try:
+                reload(mod)
+            except Exception as err:
+                print('Reloading %s failed: %s' % (mod, err))
 
     except ImportError:
         # ignore plugin_definition failures.  Report all others, but
@@ -554,11 +579,16 @@ def function_and_class_names_in_file(file_name):
             >>> refresh.function_and_class_names_in_file('foo.py')
             [], ['Foo', 'Bar']
     """
+    if _PY3:
+        return _py3_function_and_class_names_in_file(file_name)
+    else:
+        return _py2_function_and_class_names_in_file(file_name)
+
+def _py2_function_and_class_names_in_file(file_name):
     try:
         mod_ast = compiler.parseFile(file_name)
     except SyntaxError as err:
         raise SyntaxError(file_name + ' - ' + str(err))
-
 
     class_names = []
     function_names = []
@@ -566,6 +596,29 @@ def function_and_class_names_in_file(file_name):
         if node.__class__ is compiler.ast.Class:
             class_names.append(node.name)
         elif node.__class__ is compiler.ast.Function:
+            function_names.append(node.name)
+
+    return function_names, class_names
+
+def _py3_function_and_class_names_in_file(file_name):
+    # Modified by Karl Erlandsen to work with Python 3
+    try:
+        code = ''.join(open(file_name, 'r').readlines())
+    except Exception as err:
+        print(repr(err))
+        return [], []
+    open(file_name, 'r').read()
+    try:
+        mod_ast = ast.parse(code, file_name, 'exec')
+    except SyntaxError as err:
+        raise SyntaxError(file_name + ' - ' + str(err))
+
+    class_names = []
+    function_names = []
+    for node in mod_ast.body:
+        if node.__class__ is ast.ClassDef:
+            class_names.append(node.name)
+        elif node.__class__ is ast.FunctionDef:
             function_names.append(node.name)
 
     return function_names, class_names
@@ -637,64 +690,38 @@ def out_of_date_modules(whitelist=None, blacklist=None):
         are ignored.
     """
     out_of_date = []
-##    out_of_date_dict = {}
-##    if whitelist:
-##        whitelist_wc = [x for x in whitelist if '*' in x]
-##        whitelist = [x for x in whitelist if '*' not in x]
-##    else:
-##        whitelist_wc, whitelist = [], []
-
-##    for mod_name in sorted(sys.modules):
-##        if  mod_name.startswith('qshot') and hasattr(mod,'__file__'):
-##            try:
-##                print mod_name.ljust(30),  sys.modules[mod_name].__file__
-##            except:
-##               pass
 
     for mod_name, mod in sys.modules.items():
         if mod_name == "__main__":
             continue
-##        if whitelist or whitelist_wc:
-##            if mod_name not in whitelist \
-##               and not any([fnmatch.fnmatch(mod_name, pat) for pat in whitelist_wc]):
-##               # print 'not whitelisted:',mod_name
-##                continue
+        if not getattr(mod,'__file__', None):
+            continue
+        if ignore_hack(mod):
+            continue
 
-        if hasattr(mod,'__file__'):
-            base,ext = os.path.splitext(mod.__file__)
-        else:
-            # fixme: why would this happen...
-            ext = None
+        base, ext = os.path.splitext(mod.__file__)
         # pyd, dll, and so files are all ignored
         if ext in ['.pyc','.py']:
             py_time = _timestamp(base+'.py')
-            if os.path.exists(base+'.pyc'):
-                pyc_time = _timestamp(base+'.pyc')
-            #elif 'maya' not in sys.executable.lower() and os.path.exists(base+'.pyo'):
-            #    pyc_time = _timestamp(base+'.pyo')
+            pyc = cache_from_source(mod.__file__)
+            if ext=='.pyc':
+                import qshot
+                qshot.RAISE_HELL('pyc')
+                continue
+
+            if os.path.exists(pyc):
+                pyc_time = _timestamp(pyc)
             else:
                 pyc_time = None
 
             if py_time is None:
-                # strange case where someone has deleted the py file.
+                # strange case where someone has deleted the py file while pyc file still exists
+                print('Orphan pyc file: %s' % mod)
                 pass
             else:
-                if pyc_time is None:
-                    if 'autodesk' in base.lower() or 'wingdbstub' in base:
-                        # joju: Original version would add all modules for which no
-                        # pyc file exists to list of moduoles to refresh. But that
-                        # won't work inside Maya
-                        pass
-                    else:
-                        out_of_date.append(mod)
-##                        out_of_date_dict[mod_name] = mod
-                elif pyc_time <= py_time:
+                if pyc_time is None or pyc_time <= py_time:
                     # module out of date
                     out_of_date.append(mod)
-##                    out_of_date_dict[mod_name] = mod
-
-##    for mod_name in sorted(out_of_date_dict):
-##        print 'reload', mod_name
     return out_of_date
 
 def _timestamp(pathname):

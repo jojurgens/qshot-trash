@@ -33,6 +33,11 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 from __future__ import print_function
 #------------------------------------------------------------------------------
 
+# The TabWidget used to be a SplitTabWidget. It never worked all that great,
+# and having tearoff tab functionality might be better in any case.
+# Also, getting save/restore state to work with it is a lot of hassle.
+# So at this point, splitTabWidget is not used at all
+
 # Standard library imports.
 from __future__ import division
 import sys

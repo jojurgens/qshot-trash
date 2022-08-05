@@ -3,6 +3,7 @@ import os, sys, time
 import warnings
 
 import qshot.core
+import qshot.core.gui
 import qshot as _qshot
 try:
 	from qshot.qt import QtGui, QtCore, Qt
@@ -131,7 +132,7 @@ class QshotApp(qshot.core.Application):
 						selected_task_step = selected_task_step)
 
 
-class Gui(qshot.core.Gui):
+class Gui(qshot.core.gui.Gui):
 
 	@property
 	def notes(self): # note branch
@@ -312,7 +313,7 @@ class EntityWindow(QtGui.QDialog):
 		from qshot.gui.main_config import GuiConfig
 		self.config_global = GuiConfig(self, self.app18)
 		self.config_global.mainwindow_instance = self
-		if qshot.database_config.sqlite:
+		if qshot.database_config().sqlite:
 			projectname = 'demo_project'
 		project = self.app18.set_project(projectname)
 

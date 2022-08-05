@@ -1,6 +1,6 @@
 import logging
 import qshot
-from qshot.lib import qdebug
+
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qtwidgets2 as qtw
 from qshot.entities.shot.page.shot_toolbar import *
@@ -9,6 +9,7 @@ import qshot.icons2 as qicons
 import qshot.qgrid.menus as qgrid_menus
 import qshot.qgrid.toolbar as qgrid_toolbar
 import qshot.entities.computer.page.computer_actions as actions
+from qshot.lib.qdebug import widgets as qdebug_widgets
 
 qb_hostState_str = {
             0 : 'none',
@@ -26,5 +27,5 @@ class ToolBar(ToolBar):
 
 	def _addToolBarItems(self):
 		if qshot.DEBUGMODE:
-			qdebug.widgets.makeReloadButton(self, self.mainLayout)
-			qdebug.widgets.makeWingButton(self, self.mainLayout)
+			qdebug_widgets.makeReloadButton(self, self.mainLayout)
+			qdebug_widgets.makeWingButton(self, self.mainLayout)

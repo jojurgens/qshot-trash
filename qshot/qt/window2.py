@@ -524,8 +524,7 @@ class FunkyCore(qtw.Base):
 			styled[name][str(widget)] = [weakref.proxy(widget), None]
 
 		if name in ('greyButton', 'greyButton2', 'blueButton'):
-			import qshot.qt.style.config.color as colorconf
-			style = colorconf.BUTTON_CSS[name]
+			style = stylesheet.BUTTON_CSS[name]
 		else:
 			style = getattr(stylesheet, name, None)
 

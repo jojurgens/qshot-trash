@@ -60,7 +60,7 @@ def prepare_results(data, fetched=None, debug=False, extra_debug_data=None):
 		'data': data,
 		'fetched': fetched
 		}
-	if database_config.test_db:
+	if database_config().test_db:
 		result['test_db'] = True
 	if debug:
 		if extra_debug_data:

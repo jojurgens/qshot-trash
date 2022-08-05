@@ -1,6 +1,7 @@
 # -*- coding: utf-8-*-
 
 from __future__ import absolute_import
+from qshot.qsix import reload
 
 import qshot.icons2 as qicons
 from qshot.qt import QtGui, QtCore, Qt
@@ -8,15 +9,14 @@ from qshot.qt import qtwidgets2 as qtw
 from qshot.gui import toolbar3
 from qshot.entities.skattefunn.page import skattefunn_config as conf
 import qshot.entities.skattefunn.scripts.report as report
-import qshot.qt.style.config.color
-from qshot.qsix import reload
+import qshot.qt.style as qtstyle
 
 class ToolBar(toolbar3.ToolBar):
 	page_type = 'Skattefunn'
 
 	def _addToolBarItems(self):
 		qtw.PushButton(' Show Report ',
-					   styleSheet = qshot.qt.style.config.color.BUTTON_CSS['blue'],
+					   styleSheet = qtstyle.STYLESHEET.BUTTON_CSS['blue'],
 					   parentLayout = self.mainLayout,
 					   clicked = self.showReport)
 

@@ -28,7 +28,7 @@ SHOW_TEXT = False
 
 import qshot
 from qshot import Path
-from qshot.lib import qdebug
+from qshot.lib.qdebug import widgets as qdebug_widgets
 import qshot.icons2 as qicons2
 import qshot.qt.qtwidgets as qwidgets
 import qshot.qt.widgets.checkBoxCombo as checkBoxCombo
@@ -123,9 +123,9 @@ class ToolBar(QtGui.QWidget):
 		self.toolBarLayout.addLayout(self.snapShotLayout)
 
 		if qshot.DEV:
-			qdebug.widgets.makeWingButton(self, self.toolBarLayout)
-			qdebug.widgets.makeReloadButton(self, self.toolBarLayout)
-			qdebug.widgets.makeLogWindowButton(self, self.toolBarLayout)
+			qdebug_widgets.makeWingButton(self, self.toolBarLayout)
+			qdebug_widgets.makeReloadButton(self, self.toolBarLayout)
+			qdebug_widgets.makeLogWindowButton(self, self.toolBarLayout)
 
 		_addSpacer(self.toolBarLayout)
 		self.displayLabel = QtGui.QLabel('Show Statuses:')

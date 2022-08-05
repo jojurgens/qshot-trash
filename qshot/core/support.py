@@ -138,7 +138,7 @@ STORAGE = 'S:/pipeline/qshot_storage2'
 def storage(what=''):
 	from qshot import Path
 	what = what or ''
-	if qshot.database_config.test_db:
+	if qshot.database_config().test_db:
 		storage = 'c:/qvisten_pipeline/qshot_storage'
 	elif 'elias' in what:
 		storage = STORAGE+'/animando'

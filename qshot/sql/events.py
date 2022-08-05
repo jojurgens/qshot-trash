@@ -52,8 +52,8 @@ from . import _sqlalchemy_imports as sq
 from .base import DeclarativeBase, RequiredFieldMissing
 from .events_record import EventLog, DISABLE_META_COLUMN
 
-if qshot.database_config.sqlite:
-	NO_EVENTS2 = not qshot.database_config.sqlite_events
+if qshot.database_config().sqlite:
+	NO_EVENTS2 = not qshot.database_config().sqlite_events
 else:
 	NO_EVENTS2 = False
 
@@ -467,7 +467,7 @@ def after_commit(session):
 # Write project data to a cache file. Disabled, because writing it locally makes no sense. Will revisit this
 	# Finally, run some script if we want to write cache
 	# This has only been implemented for projects
-	if not qshot.database_config.test_db:
+	if not qshot.database_config().test_db:
 		write_cache(pending_events['create'] + pending_events['update'])
 
 def write_cache(events):

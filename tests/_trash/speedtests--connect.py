@@ -4,7 +4,7 @@ import time
 def connect(dictcursor=True):
 	import qshot
 	import MySQLdb, MySQLdb.cursors
-	dbconfig = qshot.database_config
+	dbconfig = qshot.database_config()
 	dbconfig.init('api.db.connect')
 	kwargs = {
 	    'host':        dbconfig.hostname,

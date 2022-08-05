@@ -5,7 +5,7 @@ import qshot
 from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
-from qshot.lib import qdebug
+from qshot.lib.qdebug import widgets as qdebug_widgets
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets as qtw
 import qshot.qt.qtwidgets2 as qtw2
@@ -64,9 +64,9 @@ def _debug_saveRestoreWidget(self):
 	def reloadBox():
 		guiValues = self.DADDY.getGuiValues(DADDY, caller='reloadBox')
 		self.DADDY._loadFilterBoxes(guiValues, caller='reloadBox')
-	qdebug.widgets.makeWingButton(DADDY.gui, lay1)
-	qdebug.widgets.makeReloadButton(DADDY.gui, lay1)
-	qdebug.widgets.makeLogWindowButton(DADDY.gui, lay1)
+	qdebug_widgets.makeWingButton(DADDY.gui, lay1)
+	qdebug_widgets.makeReloadButton(DADDY.gui, lay1)
+	qdebug_widgets.makeLogWindowButton(DADDY.gui, lay1)
 	self._reloadButton = qtw.PushButton(DADDY.gui, 'Reload',
 			                            clicked=reloadBox, parentLayout=lay1,
 	                                    namedStyleSheet='greyButton2')
@@ -164,8 +164,8 @@ class _DebugBox(QtGui.QWidget):
 				self._debug_printing.clicked[bool].connect(self.set_debug_printing)
 				self._lay1.addWidget(self._debug_printing)
 
-				qdebug.widgets.makeReloadButton(self, self._lay1)
-				qdebug.widgets.makeWingButton(self, self._lay1)
+				qdebug_widgets.makeReloadButton(self, self._lay1)
+				qdebug_widgets.makeWingButton(self, self._lay1)
 
 				timingButton = qtw.PushButton(self, '',
 					                          clicked = self.printTiming,

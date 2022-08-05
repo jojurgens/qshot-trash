@@ -19,22 +19,22 @@ else:
 	except:
 		__version__ = '0.0'
 
+from . refresh import refresh
 from . reporter import *
 from . error_handling import *
 from . helpers import *
 from . format_traceback import format_traceback
 from . import testdata
 
+# Don't add widgets to qshot's version of qdebug
+# This lets us avoid importing PyQtSIde by default when importing qshot itself
+"""
 try:
 	from . import widgets
 except:
 	# Should print a warning here, but it gets pretty annoying after a while
 	widgets = 'Failed to import qdebug.widgets - possibly because PyQt/PySide is missing'
-
-try:
-	from . refresh import refresh
-except ImportError as err:
-	from .refresh_py3 import refresh
+"""
 
 def _no_rollbar_fallback(x):
     from .reporter import _no_rollbar_fallback

@@ -250,27 +250,48 @@ class Details(_shotform_base.Details):
 
 	def __load_grid(): pass
 
-	# load secondary grid with same as primary grid.
-	# this needs major refactor
-	def _load_shot_grid(self, currentRows, daddyGrid_currentFilters,
-	                    caller='', force=True):
-		"""Called from EntityPage.finishedLoadingGrid (when Controller emits
+	# @2022_shotdetails_assetsave_fail
+	# 2022: renamed from `_load_shot_grid`
+	def _shotFormLoadSameAsMainGrid(self, parentRows, parentSelection,
+	                                parentFilters=-1,
+	                                caller='', force=True):
+		"""Called from Details.__init__() and EntityPage.finishedLoadingGrid() (when Controller emits
 		``signal_dataLoaded``. Copies the data in mainTab's grid and applies it to
 		entityForm's grid"""
+
 		self._log.info('LOAD ENTITYFORM\'S GRID')
+
+		if  sorted([x['id'] for x in self.mainPageGrid.sourceData()]) \
+		    != sorted([x['id'] for x in parentRows]):
+			qshot.RAISE_HELL(';sojxdi')
+			qshot.report_message('babababa1', payload_data=locals().copy())
+		if parentFilters==-1:
+			qshot.RAISE_HELL('daddyGrid_currentFilters')
+			qshot.report_message('babababa2', payload_data=locals().copy())
+
 		main_grid_data = [x['id'] for x in self.mainPageGrid.sourceData()]
 		this_grid_data = [x['id'] for x in self.formGrid.sourceData()]
+
 		if not force and main_grid_data == this_grid_data:
 			# so, do we need this, yes we do. gotta fix reload though?
 			return
 
 		sourcedata = self.mainPageGrid.sourceData()
+		if sourcedata != parentRows:
+			qshot.RAISE_HELL('sourcedata != parentRows')
+			qshot.report_message('babababa3', payload_data=locals().copy())
 		self.formGrid.LOADER.fillGrid(sourcedata)
-		self.formGrid.LOADER._setCurrentFilters(daddyGrid_currentFilters, caller='ShotForm.load_shot_grid')
-		self.select_rows_like_daddy()
+		self.formGrid.LOADER._setCurrentFilters(parentFilters,
+		                                        caller='ShotForm.load_shot_grid')
+		self._shotFormSelectRows(parentSelection)
 
-	def select_rows_like_daddy(self):
+	# @2022_shotdetails_assetsave_fail
+	# 2022: renamed from select_rows_like_daddy
+	def _shotFormSelectRows(self, parentSelection):
 		selected_in_daddy_grid = self.mainPage._pageSelectedEntities()
+		if parentSelection != selected_in_daddy_grid:
+			qshot.RAISE_HELL('oh daddy')
+			qshot.report_message('babababa4', payload_data=locals().copy())
 		if selected_in_daddy_grid:
 			self.formGrid._slectRowsById([x['id'] for x in selected_in_daddy_grid], emitSelectionChanged=False)
 			self._loadShotPanel(selected_in_daddy_grid[0])

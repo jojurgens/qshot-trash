@@ -76,7 +76,7 @@ class DbConfigs(object):
 			projectname = args[0]
 			code = args[1]
 
-		if qshot.database_config.sqlite:
+		if qshot.database_config().sqlite:
 			if code == 'project_statuses':
 				return 'Pitch,Active,On Hold,Done,Cleanup,Ready to Archive,Archive,Test'.split(',')
 			if code == 'project_types':

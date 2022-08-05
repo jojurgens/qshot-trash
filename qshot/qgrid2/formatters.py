@@ -19,7 +19,7 @@ def date_dataSetter(itemX, rowObjectX, colConfigX, rowDataX):
 	date = rowDataX[colConfigX.code]
 	if not date:
 		date = dt.datetime(1900, 1, 1, 0, 0, 0)
-	elif qshot.database_config.sqlite:
+	elif qshot.database_config().sqlite:
 		date = dt.datetime.strptime(date.split('.')[0], '%Y-%m-%d %H:%M:%S')
 
 	cellData = {
@@ -73,7 +73,7 @@ def prettyDate(colname, date, today=None, RENDERPAGE_REFACTOR=True):
 		ddate = date
 		date = dt.datetime.combine(date, dt.datetime.min.time())
 	else:
-		if qshot.database_config.sqlite:
+		if qshot.database_config().sqlite:
 			date = dt.datetime.strptime(date.split('.')[0], '%Y-%m-%d %H:%M:%S')
 		else:
 			raise TypeError('date must be instance of datetime.date or datetime.datetime - got %s' \

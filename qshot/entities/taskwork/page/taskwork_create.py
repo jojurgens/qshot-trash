@@ -7,8 +7,8 @@ from qshot import api
 import qshot.icons2 as qicons
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt import qtwidgets2 as qtw
-import qshot.qt.style as qtstyle
 from qshot.qt.widgets.separator import Separator
+import qshot.qt.style as qtstyle
 from qshot.qt.omnibar import entitybar
 from qshot.gui.widgets.projectmenu import ProjectMenuButton2
 from qshot.apps.qclock_old.sync_hours_helpers import _log1, _log2, _log3

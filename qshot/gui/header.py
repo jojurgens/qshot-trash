@@ -6,6 +6,7 @@ import _qshot_bootstrap
 from qshot import Path
 from qshot import loggers
 from qshot.lib import qdebug
+from qshot.lib.qdebug import widgets as qdebug_widgets
 import qshot.application
 import qshot.qt.qthelpers as qth
 import qshot.qt.style as qtstyle
@@ -29,16 +30,15 @@ from qshot.qsix import unicode
 from qshot.qsix import basestring
 LOG = loggers.getLogger(__name__)
 
-_extra_debug_buttons = False #qshot.USERNAME in ('jo', 'jo.jurgens') or 'dev' in __file__
-_extra_debug_buttons2 = False
+_moreDebugButtons = False # qshot.USERNAME in ('jo', 'jo.jurgens') or 'dev' in __file__
 _OPTIONS = {
-    'button_duplicate':  _extra_debug_buttons2,
+    'button_duplicate':  _moreDebugButtons,
     'button_logwindow':  qshot.DEBUGMODE,
-    'button_tooltip':    _extra_debug_buttons2,
-    'button_reload':     _extra_debug_buttons,
-    'button_restart':    _extra_debug_buttons2,
-    'button_save':       _extra_debug_buttons2,
-    'button_wing':       qshot.DEBUGMODE,
+    'button_tooltip':    qshot.DEBUGMODE,
+    'button_reload':     _moreDebugButtons,
+    'button_restart':    _moreDebugButtons,
+    'button_save':       qshot.DEBUGMODE,
+    'button_wing':       _moreDebugButtons,
     'button_debugMenu':  False,
 	'button_timing':     qshot.DEBUGMODE,
 	'button_qlaunch':    True,
@@ -271,7 +271,7 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 						        lambda *x: self._parent.settingsWrite())
 
 		if _OPTIONS['button_reload']:
-			qdebug.widgets.makeReloadButton(self.widget, lay)
+			qdebug_widgets.makeReloadButton(self.widget, lay)
 
 		if _OPTIONS['button_tooltip']:
 			b = button(qicons.icons.info_12.QIcon,
@@ -279,7 +279,7 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 			                       lambda: qth.addWidgetToolTips(self.appx.window))
 
 		if _OPTIONS['button_wing']:
-			qdebug.widgets.makeWingButton(self.widget, lay)
+			qdebug_widgets.makeWingButton(self.widget, lay)
 
 		if _OPTIONS['button_debugMenu']:
 			b = button(qicons.icons.firebug_16.QIcon, 'Debug', None)
@@ -318,19 +318,19 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 			warnings.append(dev_version)
 		if QT_VERSION != 'PyQt4':
 			warnings.append(QT_VERSION)
-		if qshot.database_config.test_db:
+		if qshot.database_config().test_db:
 			warnings.append('Test DB')
-		elif qshot.database_config.sqlite:
+		elif qshot.database_config().sqlite:
 			warnings.append('SQLITE')
 
-		if qshot.database_config.test_db:
+		if qshot.database_config().test_db:
 			self.test_db_warning.setStyleSheet('color:red; font-size:20; '
 						                      'font-weight:bold; text-align:right')
 			self.test_db_warning.setText(' - '.join(warnings))
 		#else:
-		#	self.test_db_warning.setText('database: %s' % qshot.database_config.hostname)
+		#	self.test_db_warning.setText('database: %s' % qshot.database_config().hostname)
 
-		if dev_version or qshot.database_config.test_db:
+		if dev_version or qshot.database_config().test_db:
 			self.test_db_warning.setToolTip(path+'\n'+qshot.get_environment()['text'])
 
 	def _addGitInfo(self):
@@ -702,7 +702,7 @@ class NoteCountThread(QtCore.QThread):
 		self.sleep_seconds = sleep_seconds
 
 	def run(self):
-		if qshot.database_config.sqlite:
+		if qshot.database_config().sqlite:
 			return
 		# Do not execute queries here, just tell the main thread to do stuff?
 		while 1:

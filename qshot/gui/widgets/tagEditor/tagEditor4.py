@@ -4,7 +4,10 @@ from qshot.qsix import basestring
 
 """
 TagEditor1 is the old version that\s been used almost everywhere up til now
+
 TagEditor3 is a newer refactor that is used by EntityForms
+NO, IT'S FUCKING DEPRECATED
+
 TagEditor4 is based on TagEditor4 and is the funky new one that merges
 both of the above's fucntionality
 We\re keeping all 3 for a while until we're certain the new one is stable
@@ -23,12 +26,18 @@ LOG = loggers.getLogger(__name__)
 
 class CompleterPopup4(QtGui.QListView):
 	def showEvent(self, event):
+		print('CompleterPopup4.showEvent 1')
 		if self.verticalScrollBar().isVisible():
+			print('CompleterPopup4.showEvent 2')
 			self.setMinimumWidth(self.sizeHintForColumn(0) + 20)
+			print('CompleterPopup4.showEvent 3')
 		else:
+			print('CompleterPopup4.showEvent 5')
 			self.setMinimumWidth(self.sizeHintForColumn(0) + 5)
+			print('CompleterPopup4.showEvent 6')
 		##self.setMinimumHeight(self.sizeHint().height())
 		super(CompleterPopup4, self).showEvent(event)
+		print('CompleterPopup4.showEvent 7')
 
 
 class TagCompleter4(QtGui.QCompleter):
@@ -64,9 +73,11 @@ class TagLoader4(object):
 		del self._loaderArgs['self']
 
 	def get_tags(self):
+		print('TagLoader4.get_tags 1')
 		from qshot import api
 		# self.formValues[k] = GigaCache.get_columnvalues(self.entity_type, k)
 		self.values = api.TagCacheNew.get_tags(**self._loaderArgs)
+		print('TagLoader4.get_tags 2')
 		return self.values
 
 	def clear_tags(self):
@@ -80,7 +91,10 @@ class TagEditor4(projex_multitagedit.XMultiTagEdit):
 
 	def __init__(self, parent):#, words=None, loader=None, loaderArgs=None):## , column=None):#, completer_class, entity_type=None, project_id=None):
 		projex_multitagedit.XMultiTagEdit.__init__(self, parent) # super
-		if qshot.DEBUGMODE: self.DICT = self.__dict__
+		if qshot.DEBUGMODE:
+			self.DICT = self.__dict__
+			self.setStyleSheet('background-color: rgb(100, 100, 100')
+
 		##self._lazyLoad = {
 		##    'words': None,
 		##    'reader': None,

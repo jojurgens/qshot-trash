@@ -59,7 +59,7 @@ class Page(entity_page.EntityPage):
 	def _onShow(self):
 		if not hasattr(self, '_shown'):
 			#QtGui.QApplication.processEvents() # otherwise, Qt may not know width of splitter
-			self.gui.rightPane.expandPanel(force=True)
+			#self.gui.rightPane.expandPanel(force=True)
 			self._shown = True
 
 	def _on_show_contextmenu(self, menu):

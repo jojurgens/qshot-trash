@@ -123,7 +123,6 @@ class Page(entity_page.EntityPage):
 			self.gui.webView.settings().setObjectCacheCapacities(0,0,0)
 		self.gui.webView.setHtml(html)
 
-
 	def _add_view_HACKSCHMACK(self):
 		try:
 			# @import_error_wtf 2019-10-10
@@ -198,8 +197,9 @@ class Page(entity_page.EntityPage):
 
 	def _after_page_selected(self, *args, **kwargs):
 		pass
-	def settings_save(self):
+	def saveSettings(self):
 		pass
+
 
 	def uglyOldGalleryLoadingFunction(self,
 		                              filters = None,

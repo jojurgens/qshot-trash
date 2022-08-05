@@ -2,7 +2,7 @@ from __future__ import division, print_function as _print_function
 import sys
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
-from qshot.lib import qdebug
+from qshot.lib.qdebug import widgets as qdebug_widgets
 import qshot.qt.qtwidgets as qtw
 import qshot.qt.qtwidgets2 as qtw2
 import qshot.qt.qthelpers as qth
@@ -114,15 +114,15 @@ class QLoadToolBar(QtGui.QToolBar):
 				l = QtGui.QLabel(' ')
 				l.setMaximumHeight(10)
 				self.addWidget(l)
-			self.reloadButton = qdebug.widgets.makeReloadButton(self)
+			self.reloadButton = qdebug_widgets.makeReloadButton(self)
 			self.addWidget(self.reloadButton)
 			labl()
 
-			self.wingButton = qdebug.widgets.makeWingButton(self)
+			self.wingButton = qdebug_widgets.makeWingButton(self)
 			self.addWidget(self.wingButton)
 			labl()
 
-			self.logButton = qdebug.widgets.makeLogWindowButton(self)
+			self.logButton = qdebug_widgets.makeLogWindowButton(self)
 			self.addWidget(self.logButton)
 			labl()
 

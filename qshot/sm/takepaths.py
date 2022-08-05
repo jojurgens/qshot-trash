@@ -301,7 +301,7 @@ def get_paths(projectname = '',
 	args['plate_name']     = '{shotname}_{layer}_t{takenum}_X{exposure_num}.%04d.%s'.format(**args)
 
 	# xsheet
-	if qshot.database_config.test_db:
+	if qshot.database_config().test_db:
 		args['seq_dir_test']   = '{footage_dir}/.test/{seqname}'.format(**args)
 		args['xsheet_root']    = '{seq_dir_test}/xsheets'.format(**args)
 		args['audio_output_dir']='{seq_dir_test}/audio'.format(**args)
@@ -339,7 +339,7 @@ def get_paths(projectname = '',
 			                     precommit=qshot._NOCOMMIT)
 		audio_seq, audio_shot =  map2(Path, _get_db_audio(args, shot, '%s'))
 
-		if not qshot.database_config.test_db:
+		if not qshot.database_config().test_db:
 			# check backwards compat
 			if projectname in ('solan','solan2','hakkebakke'):
 				test_audio_seq, test_audio_shot = map2(Path, __get_db_audio1(shot, '%s'))

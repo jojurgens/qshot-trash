@@ -748,11 +748,11 @@ def main(projectname, snapshot_dir='', print_=True, return_table=True):
 					tasks[(step, status)] = statusdata.pop('status_tasks')
 					#del(statusdata['_status_sequences'], statusdatap['_status_shots'])
 
-		##if database_config.db_name != 'qshot4':
+		##if database_config().db_name != 'qshot4':
 		##	# Looks like we're extracting data from a database snapshot, so save a
 		##	# separate cache for that.
-		##	cache_status = Path(r'%s\status_%s.pcl' % (snapshot_dir, database_config.db_name))
-		##	cache_tasks  = Path(r'%s\tasks_%s.pcl'  % (snapshot_dir, database_config.db_name))
+		##	cache_status = Path(r'%s\status_%s.pcl' % (snapshot_dir, database_config().db_name))
+		##	cache_tasks  = Path(r'%s\tasks_%s.pcl'  % (snapshot_dir, database_config().db_name))
 		##else:
 		# Save a snapshot for the status of everything at this moment.
 		cache_status = Path(snapshot_dir + r'\status_snapshot.pcl').append_date(now=True)
