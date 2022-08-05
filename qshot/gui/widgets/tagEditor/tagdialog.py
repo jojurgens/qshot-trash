@@ -1,6 +1,7 @@
 import qshot
 from qshot.constants import TAG_SEPARATOR as SEPARATOR
 from qshot.qt import QtGui as QtGui, QtCore as QtCore
+# Tageditor12 really IS tageEditor 1 here!
 from . import TagEditor1, TagEditor4
 
 
