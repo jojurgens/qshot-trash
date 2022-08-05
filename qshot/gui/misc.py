@@ -8,6 +8,7 @@ import qshot
 import _qshot_bootstrap
 import qshot.core
 from qshot.lib import qdebug
+from qshot.lib.qdebug import widgets as qdebug_widgets
 from qshot import loggers
 from qshot import api, constants as c
 from qshot.qt import QtGui, QtCore, Qt
@@ -449,7 +450,7 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 			shot.add_to_session()
 			shot.commit(auto_reconnect=False)
 		except Exception as err:
-			qdebug.widgets.showTracebackDialog(self.mainWindow)
+			qdebug_widgets.showTracebackDialog(self.mainWindow)
 
 	def raiseException(self):
 		raise OverflowError('Oh my GODD!')
@@ -467,13 +468,13 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		try:
 			self.raiseException()
 		except Exception as err:
-			qdebug.widgets.showTracebackDialog(self.mainWindow)
+			qdebug_widgets.showTracebackDialog(self.mainWindow)
 
 	def showStackTrace2(self):
 		try:
 			self.raiseException()
 		except Exception as err:
-			qdebug.widgets.showTracebackDialog(self.mainWindow,
+			qdebug_widgets.showTracebackDialog(self.mainWindow,
 											   title = 'Shit got sick',
 											   message = 'Stop doing stupid stuff',
 											   raise_exception=False)
@@ -485,7 +486,7 @@ def show_database_connections(parent):
 
 def test_database_connection(parent):
 	from qshot.sql.helpers import _sq_exe
-	if qshot.database_config.sqlite:
+	if qshot.database_config().sqlite:
 		return True
 	try:
 		processes = _sq_exe('SHOW PROCESSLIST', scoped_session=True)

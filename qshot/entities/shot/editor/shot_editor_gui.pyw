@@ -16,7 +16,7 @@ if __name__=='__main__':
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
 from qshot import api
-from qshot.lib import qdebug
+from qshot.lib.qdebug import widgets as qdebug_widgets
 import qshot.icons2 as qicons
 from qshot import constants as c
 from qshot.qt import QtGui, Qt, QtCore, set_windows_app_id
@@ -198,9 +198,9 @@ class ToolBar(QtGui.QWidget):
 				                                    icon=qicons.qshot.Sequence.QIcon, enabled=False)
 				toolBarLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum))
 
-				if qshot.database_config.test_db:
+				if qshot.database_config().test_db:
 					qtw.Label('Test Database', styleSheet='color:red')
-				qdebug.widgets.makeReloadButton(self, parentLayout=toolBarLayout)
+				qdebug_widgets.makeReloadButton(self, parentLayout=toolBarLayout)
 
 	def setSequence(self, seq):
 		if not isinstance(seq, basestring):

@@ -13,7 +13,7 @@ import os, sys, time
 import subprocess
 import qshot
 from qshot import Path, api
-from qshot.lib import qdebug
+from qshot.lib.qdebug import widgets as qdebug_widgets
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt.QtGui import QMessageBox
 from qshot.qt import qthelpers as qth
@@ -298,7 +298,7 @@ def create_asset_step_files(widget, entity, step, task=None,
 					pth.mkdir()
 		except Exception as err:
 			if widget:
-				qdebug.widgets.showTracebackDialog(widget, raise_exception=False)
+				qdebug_widgets.showTracebackDialog(widget, raise_exception=False)
 
 			# Reraise the original exception
 			widget.setCursor(Qt.ArrowCursor)

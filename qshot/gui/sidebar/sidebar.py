@@ -6,7 +6,7 @@ from warnings import warn
 import qshot
 from qshot.qt import QtGui, QtCore
 from qshot import constants as c
-from qshot.lib import qdebug
+from qshot.lib.qdebug import widgets as qdebug_widgets
 import qshot.config as CONFIG
 from qshot import loggers
 import qshot.qt.qthelpers as qth
@@ -609,8 +609,8 @@ def _demo(sidebar_class, config_page, launch=True, exec_=True, parent=None, embe
 
 			if 1:#not config_page['page_type']=='Task' and tsb_debug.SHOW_DEBUG_WIDGET:
 				lay = QtGui.QHBoxLayout()
-				button = qdebug.widgets.makeReloadButton(self)
-				button2 = qdebug.widgets.makeWingButton(self)
+				button = qdebug_widgets.makeReloadButton(self)
+				button2 = qdebug_widgets.makeWingButton(self)
 				lay.addWidget(button)
 				lay.addWidget(button2)
 				self.sidebar.sideBarWidget.mainLayout.insertLayout(0, lay)
@@ -643,7 +643,7 @@ def _demo(sidebar_class, config_page, launch=True, exec_=True, parent=None, embe
 	#window.bootstrap(sideBarDemoApp)
 	window.setupUi()
 	window.resize(300, 900)
-	#debugRow = qdebug.widgets.build_debugbar(window, None)
+	#debugRow = qdebug_widgets.build_debugbar(window, None)
 	#window.mainLayout.insertWidget(0, debugRow)
 	if not embed:
 		window.show()

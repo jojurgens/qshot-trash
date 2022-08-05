@@ -4,7 +4,7 @@ from warnings import warn
 import qshot
 from qshot import Path
 from qshot import constants as c
-from qshot.lib import qdebug
+from qshot.lib.qdebug import widgets as qdebug_widgets
 import qshot.config as CONFIG
 import qshot.config.tasks as config_tasks
 import qshot.gui.pages.entity_page
@@ -177,7 +177,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 				import qshot.actions.submit_cache as sub
 				sub.submit_cache_beta(entities, widget=self.widget)
 			except Exception as err:
-				dlg = qdebug.widgets.showTracebackDialog(self.widget)
+				dlg = qdebug_widgets.showTracebackDialog(self.widget)
 
 		elif what == c.EXPORT_EDL:
 			entities = args.pop('entities', self._pageSelectedEntities())
@@ -187,7 +187,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 				self.showAppMessage('popup', '',
 				    ' Exported EDL of currently displayed shots to\n%s ' % edlpath)
 			except Exception as err:
-				dlg = qdebug.widgets.showTracebackDialog(self.widget)
+				dlg = qdebug_widgets.showTracebackDialog(self.widget)
 
 		else:
 			super(Page, self)._command_delegator(what, args)

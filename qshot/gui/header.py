@@ -6,6 +6,7 @@ import _qshot_bootstrap
 from qshot import Path
 from qshot import loggers
 from qshot.lib import qdebug
+from qshot.lib.qdebug import widgets as qdebug_widgets
 import qshot.application
 import qshot.qt.qthelpers as qth
 import qshot.qt.style as qtstyle
@@ -268,7 +269,7 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 						        lambda *x: self._parent.settingsWrite())
 
 		if _OPTIONS['button_reload']:
-			qdebug.widgets.makeReloadButton(self.widget, lay)
+			qdebug_widgets.makeReloadButton(self.widget, lay)
 
 		if _OPTIONS['button_tooltip']:
 			b = button(qicons.icons.info_12.QIcon,
@@ -276,7 +277,7 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 			                       lambda: qth.addWidgetToolTips(self.appx.window))
 
 		if _OPTIONS['button_wing']:
-			qdebug.widgets.makeWingButton(self.widget, lay)
+			qdebug_widgets.makeWingButton(self.widget, lay)
 
 		if _OPTIONS['button_debugMenu']:
 			b = button(qicons.icons.firebug_16.QIcon, 'Debug', None)
