@@ -53,7 +53,7 @@ class Config(object):
 		else:
 			projectname = projectname_or_code
 
-		if qshot.database_config.sqlite:
+		if qshot.database_config().sqlite:
 			if code == 'project_statuses':
 				return 'Pitch,Active,On Hold,Done,Cleanup,Ready to Archive,Archive,Test'.split(',')
 			if code == 'project_types':
@@ -168,7 +168,7 @@ class Config2(Config):
 		else:
 			projectname = projectname_or_code
 
-		if qshot.database_config.sqlite:
+		if qshot.database_config().sqlite:
 			if code == 'project_statuses':
 				return 'Pitch,Active,On Hold,Done,Cleanup,Ready to Archive,Archive,Test'.split(',')
 			if code == 'project_types':

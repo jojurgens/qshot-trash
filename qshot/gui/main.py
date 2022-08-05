@@ -321,12 +321,12 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		import qshot.gui.header as header # avoid circular
 		header._setupRestartWarning(self)
 
-		if qshot.database_config.sqlite:
+		if qshot.database_config().sqlite:
 			msg = ('QShot is running in demo mode. Changes will not be'
 				   ' visible in standard Qshot, so go crazy and test things!')
-			if qshot.database_config.sqlite_path:
+			if qshot.database_config().sqlite_path:
 				msg += ('\nData is saved to %s. Remove this file to reset the demo to default'
-				        % qshot.database_config.sqlite_path)
+				        % qshot.database_config().sqlite_path)
 			else:
 				msg += ('\nData is only held in memory while Qshot is running and'
 				        ' will not be saved when Qshot quits.')

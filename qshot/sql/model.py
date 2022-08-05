@@ -2653,7 +2653,7 @@ _HAS_THUMBNAIL['PublishEvent'] = PublishEvent
 
 # -----------------------------------------------------------------------------
 
-_dbconf = qshot.database_config
+_dbconf = qshot.database_config()
 if not config.FLASK_SQA_HACK\
    and not (_dbconf.sqlite is True and _dbconf.sqlite_events is False):
 	from . import session

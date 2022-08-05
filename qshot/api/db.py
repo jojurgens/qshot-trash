@@ -11,7 +11,7 @@ if os.getenv('QSHOT_SQLITE') not in ('1', 'True'):
 	import MySQLdb.cursors
 
 import qshot
-_dbconfig = qshot.database_config
+_dbconfig = qshot.database_config()
 from .update import *
 
 import qshot._timing as _timing
@@ -136,7 +136,7 @@ _DB_TIMES_CONNECTED = 0
 def connect(dictcursor=True):
 	global _DB_TIMES_CONNECTED
 	_DB_TIMES_CONNECTED += 1
-	dbconfig = qshot.database_config
+	dbconfig = qshot.database_config()
 	if not dbconfig._inited:
 		dbconfig.init('api.db.connect')
 	kwargs = {

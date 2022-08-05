@@ -312,7 +312,7 @@ class EntityWindow(QtGui.QDialog):
 		from qshot.gui.main_config import GuiConfig
 		self.config_global = GuiConfig(self, self.app18)
 		self.config_global.mainwindow_instance = self
-		if qshot.database_config.sqlite:
+		if qshot.database_config().sqlite:
 			projectname = 'demo_project'
 		project = self.app18.set_project(projectname)
 

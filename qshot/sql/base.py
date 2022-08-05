@@ -351,7 +351,7 @@ class Base(object):
 			include_retired = kwargs['retired']
 
 		##elif (qshot.sql.CHECK_CONNECTION_BEFORE_QUERY
-		##    and not qshot.database_config.sqlite
+		##    and not qshot.database_config().sqlite
 		##    and not kwargs.get('scoped')):
 		##	cls.test_connection()
 

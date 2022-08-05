@@ -18,7 +18,7 @@ print('sqlite session:', str(session.SESSION).split(' ')[-1][:-1])
 
 def set_sqlite_session(database = 'sqlite',
                        in_memory = True,
-                       dbpath = qshot.database_config.sqlite_path,
+                       dbpath = qshot.database_config().sqlite_path,
                        echo = True,
                        create = True,
                        test_db = False,

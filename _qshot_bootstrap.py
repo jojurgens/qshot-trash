@@ -1,14 +1,6 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime, argparse as _argparse
 
-if sys.version_info.major==3:
-	import pymysql
-	pymysql.install_as_MySQLdb()
-	_NO_GUI_PY3_HACK = True
-else:
-	_NO_GUI_PY3_HACK = False
-
-
 
 __version__ = '3.7.4'
 
@@ -334,8 +326,6 @@ def set_sys_path():
 			if p not in syspath3:
 				syspath3.append(p)
 	sys.path = syspath3
-
-	bootstrap_sqalchemy()
 
 def _get_executable():
 	EXECUTABLE = 'python'
