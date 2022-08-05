@@ -1,3 +1,3 @@
-from .projectx import Project
-from .userx import User
+from .project import Project
+from .user import User
 from . relations import x_Project_User

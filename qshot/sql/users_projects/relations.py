@@ -5,8 +5,8 @@ from qshot.sql.base import DeclarativeBase
 import qshot.sql.helpers as sqh
 from qshot.sql import events
 
-from .projectx import Project
-from .userx import User
+from .project import Project
+from .user import User
 
 ### Here's how to set up a many to many relationship:
 setattr(Project, 'users',

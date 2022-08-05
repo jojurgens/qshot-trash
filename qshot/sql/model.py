@@ -204,9 +204,7 @@ class Project(_b.EntityBase, DeclarativeBase,
 					print('Update projectname on %i %ss' \
 					      % (len(entities), entities[0].entity_type.lower()))
 		return value
-"""
-# =============================================================================
-"""
+
 class User(_b.EntityBase, DeclarativeBase,
            _b.Thumbnail_mixin):
 	__tablename__ =  cap('User')

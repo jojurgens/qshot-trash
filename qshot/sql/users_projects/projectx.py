@@ -1,85 +1,82 @@
-# -*- coding: utf-8-*-
-
 from __future__ import print_function, division
 import datetime as dt
 
-import sqlalchemy
-from sqlalchemy.orm import validates
-from sqlalchemy import not_, or_, and_, or_
-from sqlalchemy import Column, Unicode, Date, BigInteger, Integer, Float, String, Boolean
-
 import qshot
-from qshot.sql import base
+from qshot.sql import base as _b
 from qshot.sql.schema import SCHEMA
+import qshot.gui.tooltips as tooltips
+from .. import _sqlalchemy_imports as sq
 
-class Project(base.EntityBase, base.DeclarativeBase, base.Thumbnail_mixin): # import order is important here
+
+class Project(_b.EntityBase, _b.DeclarativeBase,
+              _b.Thumbnail_mixin):
 	__tablename__ =  'Project'
+	_cache_columns = ('code', 'name', 'id', 'technique', 'project_type', 'path_root', 'status',
+					  'fps', 'resolution', '_thumbnail', 'properties', 'path_unc', 'maya_version')
 
 	# main data
-	name         = Column(Unicode(256),   nullable=True)
-	client       = Column(Unicode(256),   nullable=True) # move to separate table for clients?
-	project_type = Column(String(32),     default='')
-	technique    = Column(String(32),     default='')
-	status       = Column(String(32),     default='')
-	description  = Column(Unicode(2000))
-	tag_str      = Column(Unicode(512),   default=u'') # this should be named tagstr!
-	properties   = Column(Unicode(2048),  default=u'')
-	fm           = Column(Integer,        nullable=True, doc='ID of corresponding entry in FileNaker')
+	name         = sq.Column(sq.Unicode(256),   nullable=True)
+	client       = sq.Column(sq.Unicode(256),   nullable=True)
+	project_type = sq.Column(sq.String(32),     default='')
+	technique    = sq.Column(sq.String(32),     default='')
+	status       = sq.Column(sq.String(32),     default='')
+	description  = sq.Column(sq.Unicode(2000))
+	tag_str      = sq.Column(sq.Unicode(512),   default=u'') # this should be named tagstr!
+	properties   = sq.Column(sq.Unicode(2048),  default=u'')
+	fm           = sq.Column(sq.Integer,        nullable=True, doc='ID of corresponding entry in FileNaker')
 
 	# production info
-	start_date   = Column(Date) # default can't be '' because SqLite will fail
-	due_date     = Column(Date) # default can't be '' because SqLite will fail
-	year         = Column(Integer,         default=dt.datetime.now().year)
-	agency       = Column(Unicode(256),    nullable=True) # move to separate tale or agencies?
-	pitch        = Column(Boolean,         nullable=True)
+	start_date   = sq.Column(sq.Date) # default can't be '' because SqLite will fail
+	due_date     = sq.Column(sq.Date) # default can't be '' because SqLite will fail
+	year         = sq.Column(sq.Integer,         default=dt.datetime.now().year)
+	agency       = sq.Column(sq.Unicode(256),    nullable=True)
+	pitch        = sq.Column(sq.Boolean,         nullable=True)
 
 	# tech
-	resolution   = Column(String(32))
-	fps          = Column(Integer,         nullable=True)
+	resolution   = sq.Column(sq.String(32))
+	fps          = sq.Column(sq.Integer,         nullable=True)
 
 	# credits - deprecating most of these
-	credits           = Column(Unicode(2345))                 # deprecate?
-	crew_director     = Column(Unicode(64),   nullable=True)  # deprecate?
-	crew_art_director = Column(Unicode(64),   nullable=True)  # deprecate?
-	crew_producer     = Column(Unicode(64),   nullable=True)  # deprecate?
-	crew_supervisor   = Column(Unicode(64),   nullable=True)  # deprecate?
-	crew_production_manager = Column(Unicode(64))             # deprecate?
+	credits           = sq.Column(sq.Unicode(2345))
+	crew_director     = sq.Column(sq.Unicode(64),   nullable=True)
+	crew_art_director = sq.Column(sq.Unicode(64),   nullable=True)
+	crew_producer     = sq.Column(sq.Unicode(64),   nullable=True)
+	crew_supervisor   = sq.Column(sq.Unicode(64),   nullable=True)
+	crew_production_manager = sq.Column(sq.Unicode(64))
 
 	# paths
-	path_root           = Column(Unicode(256), default=u'',
-									doc=("The project root folder. Equivalent to the PROJECTDIR environment variable."
-										 " This should be the folder where the asset, footage, output, etc folders are located."
-										 " This is set as the project's PROJEDTDIR variable."))
-	path_unc            = Column(Unicode(256), default=u'',
-									doc=("UNC equivalent to path_root. This is set"
-										 " as the projects's PROJECTUNC environment variable"))
+	path_root           = sq.Column(sq.Unicode(256), default=u'',
+									doc=tooltips.ProjectColumns.path_root.replace('\n', ' '))
+	path_unc            = sq.Column(sq.Unicode(256), default=u'',
+									doc=tooltips.ProjectColumns.path_unc.replace('\n', ' '))
 
-	path_movie          = Column(Unicode(256), default=u'')  # deprecate?
-	path_online         = Column(Unicode(256), default=u'')  # deprecate?
-	path_offline        = Column(Unicode(256), default=u'')  # deprecate?
-	path_root_exists    = Column(Boolean, default=False)     # deprecate?
-	path_movie_exists   = Column(Boolean, default=False)     # deprecate?
+	path_movie          = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
+	path_online         = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
+	path_offline        = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
+	path_root_exists    = sq.Column(sq.Boolean, default=False)
+	path_movie_exists   = sq.Column(sq.Boolean, default=False)
 
-	#maya_version         = Column(String(16), default='')
+	maya_version         = sq.Column(sq.String(16), default='',
+									 doc=tooltips.ProjectColumns.maya_version.replace('\n', ' '))
 
 	def __repr__(self):
 		try:
 			return "%s(name='%s', code='%s', id=%s)" \
 					   % (self.__class__.__name__, self.name, self.code, self.id)
-		except: # UnicodeEncode/Decode error - can't remember which
+		except:
 			return "%s(code='%s', id=%s)" \
 					   % (self.__class__.__name__, self.code, self.id)
 
-	@property
-	def type(self): # deprecate
+	def type(self):
 		print("Warning: Use 'project_type', not 'type'")
 		return self.project_type
 
 	def extract(self, extract_thumbnails=True):
 		data = super(Project, self).extract(extract_thumbnails)
+		#_local_paths_hack('path_root', data)
 		return data
 
-	@validates('path_root')
+	@sq.orm.validates('path_root')
 	def validate_path_root(self, key, value):
 		if not value:
 			return ''
@@ -90,7 +87,7 @@ class Project(base.EntityBase, base.DeclarativeBase, base.Thumbnail_mixin): # im
 			value = value[0].upper() + value[1:]
 		return value
 
-	@validates('projectunc')
+	@sq.orm.validates('projectunc')
 	def validate_projectunc(self, key, value):
 		if not value:
 			return ''
@@ -103,21 +100,21 @@ class Project(base.EntityBase, base.DeclarativeBase, base.Thumbnail_mixin): # im
 			value = value.replace('//storage01/', '//storage01.qvisten.no/')
 		return value
 
-	@validates('fps')
+	@sq.orm.validates('fps')
 	def _validate_fps(self, key, value):
 		return self._validate_int(value, set_zero_to_none=True)
 
-	@validates('size')
+	@sq.orm.validates('size')
 	def _validate_size(self, key, value):
 		return self._validate_int(value, set_zero_to_none=True)
 
-	@validates('year')
+	@sq.orm.validates('year')
 	def _validate_year(self, key, value):
 		return self._validate_int(value, set_zero_to_none=True)
 
-	@validates('code')
+	@sq.orm.validates('code')
 	def _validate_code(self, key, value):
-		"""Update ``projectname`` value on all entitities that are linked to this project"""
+		'''Update ``projectname`` value on all entitities that are linked to this project'''
 		if value=='default':
 			raise qshot.exc.ArgumentError("A project's code cannot be 'default'")
 		old_value = self.code
