@@ -274,13 +274,17 @@ def fetch(entitylist, inject=True):
 		if not col['schema']:
 			errors.append(colname)
 
-	if errors:
+	if errors and not qshot.database_config().test_db:
 		errors = sorted(set(errors))
 		msg = ('No ColumnSchema exists for propert%s %s'
 		       % ('y' if len(errors)==1 else 'ies', ', '.join(errors)))
 		# Most likely error is schema has been deleted. Need to clean that up,
 		# but just live with it for now
-		qshot.report_message(msg, 'debug')
+		try:
+			qshot.report_message(msg, 'debug')
+		except:
+			# fails in qapi.fix later
+			pass
 
 	asset_ids = []
 	for s in entitylist:
