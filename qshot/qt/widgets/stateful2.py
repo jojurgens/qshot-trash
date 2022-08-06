@@ -10,11 +10,17 @@ refactor, so we're keeping some old trash - as well as the older version
 of this module - stateful.py
 """
 from __future__ import print_function
-import sys, time
+from fnmatch import fnmatch
+
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.config._stupid_gui_config import look
 from qshot import loggers
+
+_DEBUG_PRINTING = True
+def _dbgprint(msg, widget):
+	if _DEBUG_PRINTING:
+		print('*** %s *** %s' % (msg, widget.objectName()))
 
 class StatefulWidget(object):
 	_objectNames = []
@@ -23,14 +29,14 @@ class StatefulWidget(object):
 
 	def __init__(self, parent, app, objectName2018):
 		self._log.debug(objectName2018)
-		self.DICT = self.__dict__
+		if qshot.DEBUGMODE: self.DICT = self.__dict__
 
 		if not objectName2018:
 			raise qshot.exc.ArgumentError('objectName2018 cannot be empty')
 		if objectName2018 in self._objectNames:
 			raise qshot.exc.ArgumentError("A stateful widget named '%s' already exists" % objectName2018)
-
-		self._OBJECTNAME = objectName2018
+		if not qshot.DEBUGMODE:
+			self._OBJECTNAME = objectName2018
 		self.setObjectName(objectName2018)
 
 		# Subclass may have already connected to app
@@ -49,48 +55,58 @@ class StatefulWidget(object):
 		pass
 
 	def statefulWidgetState(self):
-		if not self._settingsApplied:
-			# gui not finished being built
-			# I think maybe this can get called prematurely from MainWindow,
-			# but it's certainly caused a whole bunch of problems, so hopefully
-			# we can remove this
-			return
-
-		data =  {'geometry': self.saveGeometry()}
-		if hasattr(self, 'saveState'):
-			data['state'] = self.saveState()
-		if isinstance(self, QtGui.QTabWidget):
-			data['currentIndex'] = self.currentIndex()
-		return data
+		raise RuntimeError('Must be implemented on child class')
+		#if not self._settingsApplied:
+		#	# gui not finished being built
+		#	# I think maybe this can get called prematurely from MainWindow,
+		#	# but it's certainly caused a whole bunch of problems, so hopefully
+		#	# we can remove this
+		#	return
+        #
+		#data =  {'geometry': self.saveGeometry()}
+		#if hasattr(self, 'saveState'):
+		#	data['state'] = self.saveState()
+		#if isinstance(self, QtGui.QTabWidget):
+		#	data['currentIndex'] = self.currentIndex()
+		#return data
 
 	def hasState(self):
 		"""
-		Returns True if settings have been saved for this widget. If not, you can
-		chose to apply default settings that will subsequently be saved and used
-		the next time the widgets is built."""
-		return self.savedPreferences() is not None
+		Returns True if settings have been saved for this widget.
+		"""
+		return self.savedStateSettings() is not None
 
-	def savedPreferences(self):
-		return self.app18.preferences2018.get(self.objectName(), None)
+	def savedStateSettings(self):
+		if not qshot._RUNNING_QCLOCK2:
+			return self.app18.preferences2018.get(self.objectName(), None)
 
-	def applyPreferences(self):
+	def restoreStateSettingsHoHey(self):
+		raise RuntimeError('Must be implemented on child class')
 		self._log.nag('')
 		if self._settingsApplied:
 			# Don't apply settings over and over again -it resets the layout
 			# when going back to a previously shown page
 			return None
-		self._settingsApplied = True
 
 		try:
-			settings = self.savedPreferences()
+			settings = self.savedStateSettings()
 			if not settings:
 				return False
-			self.restoreGeometry(settings['geometry'])
+			if 'geometry' in settings:
+				self.restoreGeometry(settings['geometry'])
 			if 'state' in settings:
 				self.restoreState(settings['state'])
 				return True
 		except Exception as err:
 			return False
+
+		self._settingsApplied = True
+
+##	def showEvent(self, event):
+##		self._log.nag('Showing '+self.objectName())
+##		if not self._settingsApplied:
+##			self.restoreStateSettingsHoHey()
+##		super(StatefulTabWidget, self).showEvent(event)
 
 
 class SplitterHandle(QtGui.QSplitterHandle):
@@ -224,25 +240,46 @@ class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
 		# this widget, since we will need to know the size of the widget
 		if not self._settingsApplied:
 			if self.hasState():
-				self.applyPreferences()
-				sizes = self.sizes()
-				# Make sure the contents of collapsed pane show if splitters are
-				# completely collapsed (so that we can see the tabs if child is a
-				# tabWidget. This needs improvement)
-				if sizes[0] == 0:
-					self.setSizes([_MINIMUM_PANE_SIZE,
-								   sizes[1]-_MINIMUM_PANE_SIZE])
-				if len(sizes)==2 and sizes[1] == 0:
-					self.setSizes([sizes[0]-_MINIMUM_PANE_SIZE,
-								   _MINIMUM_PANE_SIZE])
+				self.restoreStateSettingsHoHey()
+				self._ensureSizes()
+
 			elif self._stretchFactor:# and not self.hasState():
 				for factor in self._stretchFactor:
+					_dbgprint('Set stretchFactor: %s' % str(factor), self)
 					self.setStretchFactor(*factor)
+
 			elif self._initialSize not in (None, [None, None]):
 				# We've *probably* never shown this widget before, so set to default size
+				_dbgprint('fuckt this and set default', self)
 				self.setDefaultSize()
 		self._settingsApplied = True
 		super(StatefulSplitter, self).showEvent(event)
+
+	def _ensureSizes(self):
+		sizes1 = self.sizes() # no, don't! this may be wrong unless we call QApplication.processEvents
+		sizes = self.savedStateSettings().get('sizes')
+		if not sizes:
+			return
+		newSizes = None
+		# Make sure the contents of collapsed pane show if splitters are
+		# completely collapsed (so that we can see the tabs if child is a
+		# tabWidget. This needs improvement)
+		if sizes[0] == 0:
+			newSizes = [_MINIMUM_PANE_SIZE,
+						sizes[1]-_MINIMUM_PANE_SIZE]
+			_dbgprint('Set minimum spilt 1: %s' % newSizes, self)
+
+		if len(sizes)==2 and sizes[1] == 0:
+			newSizes = [sizes[0]-_MINIMUM_PANE_SIZE,
+						_MINIMUM_PANE_SIZE]
+			_dbgprint('Set minimum spilt 2: %s' % newSizes, self)
+
+		if sizes[1] < 200:
+			# not enough room for the tabBar, jsut collapse (or should we expand?)
+			newSizes = [sizes[0]-_MINIMUM_PANE_SIZE,
+						_MINIMUM_PANE_SIZE]
+
+			self.setSizes(newSizes)
 
 	def setDefaultSize(self):
 		a, b = self._initialSize
@@ -257,6 +294,52 @@ class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
 		if a > widgetSize-50:
 			a = widgetSize - 100
 		self.setSizes([a, b])
+
+	def statefulWidgetState(self):
+		# Fixme: better way to avboid saving splitter state for subtab pages
+		if fnmatch(self.objectName(), '*SubTabs*mainSplitter'):
+			return
+
+		if not self._settingsApplied:
+			return
+
+		# Do NOT save settings if splitter pane is completely collapsed - it will be restored wrongly
+		sizes = self.sizes()
+		if len(sizes)==1 or sizes[0]==0 or sizes[1]==0:
+			return
+
+		settings = {
+			'sizes': sizes
+			}
+		_dbgprint('Save settings: %s' % settings, self)
+		return settings
+
+	def restoreStateSettingsHoHey(self, settings=None):
+		self._log.nag('')
+		if self._settingsApplied:
+			# Don't apply settings over and over again -it resets the layout
+			# when going back to a previously shown page
+			return None
+
+		#try:
+		settings = settings or  self.savedStateSettings()
+		if not settings:
+			return False
+		#if 'geometry' in settings:
+		#	self.restoreGeometry(settings['geometry'])
+		#if 'state' in settings:
+		#	self.restoreState(settings['state'])
+		#	return True
+		sizes = settings.get('sizes')
+		if sizes:
+			_dbgprint('Set SAVED splitter sizes on %s: %s'
+			        % (self.objectName().split('/')[-1], sizes), self)
+			self.setSizes(sizes)
+		#except Exception as err:
+		#	return False
+
+		self._settingsApplied = True
+
 	"""
 	def toggle(self, defaultPaneSize=500, force=False):
 		return
@@ -290,17 +373,16 @@ class StatefulTabWidget(QtGui.QTabWidget, StatefulWidget):
 		#else:
 		#	self.setMaximumHeight(27)
 
-	def applyPreferences2018(self):
-		prefs = self.app18.preferences2018.get(self.objectName(), '')
-		if not self._beingTornOff and prefs:
-			self.setCurrentIndex(prefs['currentIndex'])
-			self._settingsApplied = True
+		# FixMe: When to call restoreStateSettingsHoHey()
+		#        No pont doing it yet, because tabs haven't been added
 
-	def showEvent(self, event):
-		self._log.nag('Showing '+self.objectName())
-		if not self._settingsApplied:
-			self.applyPreferences2018()
-		super(StatefulTabWidget, self).showEvent(event)
+	def restoreStateSettingsHoHey(self):
+		if qshot._RUNNING_QCLOCK2 or self._beingTornOff:
+			return
+		settings = self.savedStateSettings()
+		if settings:
+			self.setCurrentIndex(settings['currentIndex'])
+			self._settingsApplied = True
 
 	def statefulWidgetState(self):
 		return {

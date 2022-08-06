@@ -146,6 +146,9 @@ class EntityTabWidget(stateful2.StatefulTabWidget):
 		self.tabConfig(side)
 		self._buidLazyTabs()
 
+		# Sett current tab now that they have been added
+		self.restoreStateSettingsHoHey()
+
 		# @d939 Subtab change NotePanel etc
 		# This will need fixing
 		for tab in self.tabs.values():
