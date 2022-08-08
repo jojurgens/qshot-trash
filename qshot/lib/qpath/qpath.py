@@ -2990,3 +2990,8 @@ def path2str(data):
 	if is_tuple:
 		return tuple(data)
 	return data
+
+def _debug_silliness(what, secret):
+	if not secret and not os.getenv('RUNNING_UNITTEST'):
+		import qshot
+		qshot.RAISE_HELL('Path.%s()' % what)

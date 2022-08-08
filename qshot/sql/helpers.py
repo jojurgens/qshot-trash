@@ -582,7 +582,8 @@ def format_query(statement, bind=None, pretty=True):
 
 def print_query(statement, bind=None):
 	"""Prints the result of ``format_query()``"""
-	print(format_query(statement, bind=bind))
+	text = format_query(statement, bind=bind).split('WHERE ')[-1]
+	print('SELECT ... WHERE %s' % text)
 
 
 def equals_or_in(entity_type, key, value, joinedload, extract):

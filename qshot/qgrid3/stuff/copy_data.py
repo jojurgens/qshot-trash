@@ -1,4 +1,5 @@
 from __future__ import print_function, absolute_import
+from qshot.qsix import basestring, unicode, long, map2
 
 import datetime as dt
 import qshot
@@ -402,7 +403,7 @@ def serialize(value):
 		elif all([isinstance(v, dict) and 'code' in v for v in value]):
 			value = ','.join([v['code'] for v in value])
 		elif all([isinstance(v, (float, int, long, basestring, bool)) for v in value]):
-			value = ','.join(map(unicode, value))
+			value = ','.join(map2(unicode, value))
 		else:
 			value = '#error'
 
@@ -439,7 +440,7 @@ def _toText(value, quotes=_QUOTES):
 		if all([isinstance(v, dict) and 'code' in v for v in value]):
 			value = ','.join([v['code'] for v in value])
 		elif all([isinstance(v (float, int, long, basestring, bool)) for v in value]):
-			value = ','.join(map(unicode, v))
+			value = ','.join(map2(unicode, v))
 		else:
 			value = '#error'
 	else:

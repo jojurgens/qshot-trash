@@ -23,8 +23,7 @@ class GroupedViewWidget(QtGui.QWidget):
 
 		self.splitter = stateful2.StatefulSplitter(self, self.app, 'qload/mainSplitter',
 		                                          stretchFactor = [(0,1),(1,0)],
-		                                          initialSize = (None, 30),
-		                                          collapse = True)
+		                                          initialSize = (None, 30))
 
 		#toolBar
 		# new ShotGun widget. Hopefully won't crash!

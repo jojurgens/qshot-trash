@@ -111,7 +111,6 @@ class HtmlBoxDelegate(delegates_filmstrip.FilmStripDelegate):
 			print('        paint', round(self._TIMING['paint'], 3))
 			print('  total+paint', round(self._TIMING['total+paint'], 3))
 
-
 	def cachedHtmlColors(self, color=''):
 		QColor, QBrush = QtGui.QColor, QtGui.QBrush
 		gridColors = qtstyle.colors.grid

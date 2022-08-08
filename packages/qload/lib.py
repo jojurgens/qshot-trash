@@ -73,8 +73,10 @@ def is_referenced_in_hostapp(projectfile, caller=''):
 	filepath_dev = Path(projectfile['dev_path'])
 	filepath_pub = Path(projectfile['pub_path'])
 	return any([
-	    any([filepath_dev.equal(unicode(ref).split('{')[0]) for ref in references]),
-	    any([filepath_pub.equal(unicode(ref).split('{')[0]) for ref in references])])
+	    any([filepath_dev.equal(unicode(ref).split('{')[0], secret='is_referenced_in_hostapp')
+			 for ref in references]),
+	    any([filepath_pub.equal(unicode(ref).split('{')[0], secret='is_referenced_in_hostapp')
+			 for ref in references])])
 
 
 def reference_is_loaded(projectfile, caller=''):

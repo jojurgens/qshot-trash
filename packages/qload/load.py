@@ -14,7 +14,7 @@ import qload.paths as paths
 import qload.requests as requests
 import qshot.sql.model as m
 import __init__ as qload
-from publish_scratch import MISSING_FILES_THUMBNAIL, _DEFAULT_THUMBNAIL
+from qload.publish_scratch import MISSING_FILES_THUMBNAIL, _DEFAULT_THUMBNAIL
 from qload import constants as c
 
 from qshot import loggers

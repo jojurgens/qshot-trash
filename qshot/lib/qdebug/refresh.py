@@ -704,10 +704,6 @@ def out_of_date_modules(whitelist=None, blacklist=None):
         if ext in ['.pyc','.py']:
             py_time = _timestamp(base+'.py')
             pyc = cache_from_source(mod.__file__)
-            if ext=='.pyc':
-                import qshot
-                qshot.RAISE_HELL('pyc')
-                continue
 
             if os.path.exists(pyc):
                 pyc_time = _timestamp(pyc)

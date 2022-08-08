@@ -52,7 +52,10 @@ try:
 	from qshot.qt import QtGui, QtCore, Qt
 	import qshot.lib.helpers as h
 except ImportError:
-	from PySide2 import QtWidgets as QtGui
+	try:
+		from PySide2 import QtWidgets as QtGui
+	except:
+		QtGui = None
 from . import config
 from . import __version__, __minor_version__
 
