@@ -90,7 +90,6 @@ class EntityTabWidget(stateful2.StatefulTabWidget):
 	"""Instanced by EntityPage_Gui._buildSubTabs(), EntityPage_Gui._buildRightPane()"""
 	signal_subTabSelectionChanged = QtCore.Signal(object, object, object, list) # @d939 Subtab change NotePanel etc
 	signal_subTabs_lazyWidgetBuilt = QtCore.Signal(object, str, str, object, object)
-	#tabBarClicked = QtCore.Signal(int)
 
 	signal_subtab_to_parent_2019 = QtCore.Signal(str, dict)
 	"""Emits TabWidget, code, label, LazyWidget, Widget"""
@@ -102,7 +101,7 @@ class EntityTabWidget(stateful2.StatefulTabWidget):
 	_log = loggers.getLogger(__name__+'.EntityTabWidget')
 
 	def __init__(self, parent, APPX, SUBTAB_ARGS, HACK_SHIT_daddy_Page=None,
-	             tabConfig=None, side='bottom', **kwargs):
+	             tabConfig=None, side='bottom', lazy=False, parentSplitter=None, **kwargs):
 		self._log.nag('Build EntityTabWidget')
 		from .. import entity_page as pg
 		typecheck(APPX, qshot.core.Application, True)
@@ -118,9 +117,7 @@ class EntityTabWidget(stateful2.StatefulTabWidget):
 		self.HACK_SHIT_daddy_Page = HACK_SHIT_daddy_Page
 
 		objectName = self.config_page['objectName2018'] + '/SubTabs-%s' % side
-		super(EntityTabWidget, self).__init__(parent, APPX, objectName)
-		self.tabBar().setObjectName('EntityTabs-tabBar')
-		self.setDocumentMode(True) ##self.setFrameStyle(QtGui.QFrame.NoFrame)
+		super(EntityTabWidget, self).__init__(parent, APPX, objectName, parentSplitter)
 
 		for k in ('projectname', 'config_global'):
 			assert k in SUBTAB_ARGS
@@ -144,6 +141,12 @@ class EntityTabWidget(stateful2.StatefulTabWidget):
 			qshot.RAISE_HELL('tabConfig is not None')
 		self._tabConfig = None
 		self.tabConfig(side)
+
+		if not lazy:
+			self._doBuild()
+
+	@qshot.catch_errors
+	def _doBuild(self):
 		self._buidLazyTabs()
 
 		# Sett current tab now that they have been added
@@ -155,6 +158,7 @@ class EntityTabWidget(stateful2.StatefulTabWidget):
 			if hasattr(tab, 'signal_subTabSelectionChanged'):
 				qshot.RAISE_HELL("tab.signal_subTabSelectionChanged.connect(self.signal_subTabSelectionChanged)")
 		self.setContentsMargins(0,0,0,0)
+		self.setDocumentMode(True) ##self.setFrameStyle(QtGui.QFrame.NoFrame)
 
 	def tabConfig(self, side='bottom'):
 		if not self._tabConfig:
@@ -365,8 +369,6 @@ class EntityTabWidget(stateful2.StatefulTabWidget):
 			for tab in visibleTabs:
 				if hasattr(tab, 'content') and hasattr(tab.content, 'clear'):
 					tab.content.clear()
-				else:
-					self._log.warn('No clear method on %s.content' % tab)
 			self._log.nag('No data; abort EntityTabWidget.load')
 			return
 

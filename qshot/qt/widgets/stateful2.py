@@ -110,6 +110,7 @@ class StatefulWidget(object):
 
 
 class SplitterHandle(QtGui.QSplitterHandle):
+	movingSplitterHandle = QtCore.Signal()
 	splitterHandleClicked = QtCore.Signal(int, int)
 	splitterHandleDoubleClicked = QtCore.Signal(int, int)
 
@@ -121,6 +122,7 @@ class SplitterHandle(QtGui.QSplitterHandle):
 		self._defaultBrush = palette.window()
 		self.setMouseTracking(True)
 		self._mouseState = ''
+		self._justPressedMouse = None
 
 	def enterEvent(self, event):
 		self._mouseState = 'over'
@@ -138,9 +140,19 @@ class SplitterHandle(QtGui.QSplitterHandle):
 		index = splitter.indexOf(self)
 		self.splitterHandleClicked.emit(index, int(event.buttons()))
 		self.repaint()
+		print('PRESS')
+		self._justPressedMouse = True
 		super(SplitterHandle, self).mousePressEvent(event)
 
+	def mouseMoveEvent(self, event):
+		if self._justPressedMouse:
+			print('Moving splitter')
+			self.movingSplitterHandle.emit()
+		self._justPressedMouse = False
+		super(SplitterHandle, self).mouseMoveEvent(event)
+
 	def mouseReleaseEvent(self, event):
+		self._justPressedMouse = False
 		self._mouseState = 'over' if self.underMouse() else ''
 		self.repaint()
 		super(SplitterHandle, self).mouseReleaseEvent(event)
@@ -187,6 +199,7 @@ class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
 	# Looks like difference is mainly in how prefs are saved
 	splitterHandleClicked = QtCore.Signal(int, int)
 	splitterHandleDoubleClicked = QtCore.Signal(int, int)
+	_shittySplitterHackOhNo = QtCore.Signal()
 
 	_log = loggers.getLogger(__name__+'.SplitterHandle')
 	_lazyInit = True
@@ -233,7 +246,15 @@ class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
 		handle = SplitterHandle(self.orientation(), self)
 		handle.splitterHandleClicked.connect(lambda *x: self.splitterHandleClicked.emit(*x))
 		handle.splitterHandleDoubleClicked.connect(self.splitterHandleDoubleClicked)
+		handle.movingSplitterHandle.connect(self._shittySplitterHackOhNo)
 		return handle
+
+##	def _splitterHandleMoving(self):
+##		print(self.sizes())
+##		if self.sizes()[1] < 30:
+##			#print('GO FUCK YOURSELF, BABY')
+##			self._shittySplitterHackOhNo.emit()
+
 
 	def showEvent(self, event):
 		# Only apply settings once gui has been built and we actually need to show
@@ -296,7 +317,7 @@ class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
 		self.setSizes([a, b])
 
 	def statefulWidgetState(self):
-		# Fixme: better way to avboid saving splitter state for subtab pages
+		# Fixme: better way to avoid saving splitter state for subtab pages
 		if fnmatch(self.objectName(), '*SubTabs*mainSplitter'):
 			return
 
@@ -353,17 +374,22 @@ class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
 
 class StatefulTabWidget(QtGui.QTabWidget, StatefulWidget):
 	_log = loggers.getLogger(__name__+'.SplitterHandle')
-	tabBarClicked = QtCore.Signal(int)
 
-	def __init__(self, parent, app, objectName2018):
+	def __init__(self, parent, app, objectName2018, parentSplitter):
 		QtGui.QTabWidget.__init__(self, parent)
 		StatefulWidget.__init__(self, parent, app, objectName2018)
 		self.setDocumentMode(look['documentMode'])
 		self._beingTornOff = False
+		self._expandedSize = None
 		self._currentIndex = None
-		self.setTabBar(_StatefulTabBar(self))
-		self.tabBar().tabBarClicked.connect(self.toggleCollapse)
-		self._tabBarMinimumSize = 20
+		self._defaultTabSize = 300
+		self._tabBarMinimumSize = 27
+		self._parentSplitter = parentSplitter
+		parentSplitter._shittySplitterHackOhNo.connect(
+		    self._shittySplitterHackOhNoItHurts)
+
+ 		self.tabBar().tabBarClicked.connect(lambda x: self.toggleCollapse(x)) # StatefulTabWidget
+		self.tabBar().setObjectName(self.objectName() + '/tabBar')
 		isinstance(self.app18, qshot.core.Application) # WingIde
 		#self.toggleCollapse(None, collapse=True)
 
@@ -404,25 +430,70 @@ class StatefulTabWidget(QtGui.QTabWidget, StatefulWidget):
 			return self.height() <= self._tabBarMinimumSize
 
 	def toggleCollapse(self, index, expand=None, collapse=None):
-		"""Emits tabBarClicked if user clicked the tab header for the currently selected tab"""
-		splitter = self.parent().parent()
+		splitter = getattr(self, 'FUCKTHISSHIT', self.parent().parent())
 		tabw = self
 		index = index or self.currentIndex()
-		self._defaultTabSize = 300
-		changingTab = self._currentIndex not in (index, None)
+		switchingTab = self._currentIndex not in (index, None)
 		self._currentIndex = index
-		#self.tabBarClicked.emit(index)
-		#forceInitialCollapse = False
 
-		if tabw.tabPosition() in (QtGui.QTabWidget.West, QtGui.QTabWidget.East):
+		eastWest   = tabw.tabPosition() in (QtGui.QTabWidget.West,  QtGui.QTabWidget.East)
+		northSouth = tabw.tabPosition() in (QtGui.QTabWidget.North, QtGui.QTabWidget.South)
+		splitterWidth = splitter.width()
+		splitterHeight = splitter.height()
+		splitterWidthOrHeight = splitter.width() if eastWest else splitter.height()
+		tabwCollapsedSize = tabw.tabBar().height() if northSouth else tabw.tabBar().width()
+		tabwExpandedSize = self._expandedSize or self._defaultTabSize
+
+
+		if 1:
+
+			if tabwExpandedSize < 100:
+				tabwExpandedSize = self._defaultTabSize
+
+			#if (eastWest and tabwExpandedSize > splitter.width() - 200)\
+			#   or (northSouth and tabwExpandedSize > splitter.height() - 200):
+			#if tabwExpandedSize > splitter.width() - 200)
+			#	tabwExpandedSize = splitter.width() - 200
+
+##			if expand or splitterWidthOrHeight < tabwCollapsedSize+10:
+##			    #(eastWest and tabw.width() < tabwCollapsedSize+10)
+##			    #or (northSouth and tabw.height() < tabwCollapsedSize+10)):
+##				# reveal tabs
+##				if eastWest:
+##					tabw.setMaximumWidth(12345)
+##					tabw.resize(tabwExpandedSize, tabw.height())
+##					splitter.setSizes([splitter.width()-tabwExpandedSize,
+##						               tabwExpandedSize])
+##				else:
+##					tabw.setMaximumHeight(12345)
+##					tabw.resize(tabwExpandedSize, tabw.height())
+##				splitter.setSizes([splitterWidthOrHeight-tabwExpandedSize,
+##			                       tabwExpandedSize])
+##			else:
+##				if switchingTab and not collapse:
+##					# user is switching to another tab - do nothing
+##					pass
+##				else:
+##					# User clicked the curent tab, in which case we want to
+##					# collapse the parent splitter's pane. Note that we're hiding most of the tabWidget, while
+##					# but still showing the tabBar
+##					tabw._expandedSize = tabw.width() if eastWest else tabw.width()
+##					tabw.setFixedWidth(tabwCollapsedSize)
+##					splitterSize = splitter.width() if eastWest else splitter.height()
+##					splitter.setSizes([splitterSize-tabwCollapsedSize,
+##					                   tabwCollapsedSize])
+##
+##		return
+		if eastWest:
 			#if forceInitialCollapse:
 			#	# Do this when building guis, in which case Splitter may not be visible yet
 			#	tabw.setFixedWidth(20)
 			#	splitter.setSizes([splitter.width()-20, 0])
 			#	tabw.tabBar()._previousClick = -666
 			#else:
-			tabwCollapsedSize = tabw.tabBar().width()
-			tabwExpandedSize = getattr(tabw, '_expandedSize', self._defaultTabSize)
+			if tabwExpandedSize < 100:
+				tabwExpandedSize = self._defaultTabSize
+
 			if tabwExpandedSize > splitter.width() - 200:
 				tabwExpandedSize = splitter.width() - 200
 
@@ -433,7 +504,7 @@ class StatefulTabWidget(QtGui.QTabWidget, StatefulWidget):
 				splitter.setSizes([splitter.width()-tabwExpandedSize,
 								   tabwExpandedSize])
 			else:
-				if changingTab and not collapse:
+				if switchingTab and not collapse:
 					# user is switching to another tab - do nothing
 					pass
 				else:
@@ -446,53 +517,86 @@ class StatefulTabWidget(QtGui.QTabWidget, StatefulWidget):
 
 		else:
 			# same as above - just swapping width and height values and methods
-			tabwCollapsedSize = tabw.tabBar().height()
-			tabwExpandedSize = getattr(tabw, '_expandedSize', self._defaultTabSize)
 			if tabwExpandedSize > splitter.height() - 200:
 				tabwExpandedSize = splitter.height() - 200
 
-			if expand or tabw.height() < tabwCollapsedSize+10:
+			if collapse or tabw.height() > tabwCollapsedSize+10:
+				if switchingTab:
+					# User is switching to another tab - do nothing
+					return
+				self._expandedSize = self.height() if northSouth else self.width()
 				# reveal tabs
-				tabw.setMaximumHeight(12345)
-				tabw.resize(tabwExpandedSize, tabw.height())
-				splitter.setSizes([tabwExpandedSize,
-								   splitter.height()-tabwExpandedSize])
-			else:
-				if changingTab and not collapse:
-					# user is switching to another tab - do nothing
-					pass
+				self._expandedSize = self.height() if northSouth else self.width()
+				if northSouth:
+					tabw.setMaximumHeight(tabwCollapsedSize+10)
 				else:
-					# User clicked the curent tab, in which case we want to
-					# collapse the parent splitter's pane. Note that we're hiding most of the tabWidget, while
-					# but still showing the tabBar
-					tabw._expandedSize = tabw.height()
-					tabw.setFixedHeight(tabwCollapsedSize)
-					splitter.setSizes([splitter.height()-tabwCollapsedSize, tabwCollapsedSize])
+					tabw.setMaximumWidth(tabwCollapsedSize+10)
 
+				#self.resize(self.width(), tabwCollapsedSize+10)
+				#tabw.hide()
+				splitter.setSizes([splitter.height()-tabwCollapsedSize,
+				                   tabwCollapsedSize])
+				#def bikkjetryne():
+				#	print('BIKKJE')
+				#	tabw.setMaximumHeight(12345)
+				#QtCore.QTimer.singleShot(1000, bikkjetryne)
+				#tabw.show()
+				#tabw.setMaximumHeight(123456)
 
+			else:
+				#if not switchingTab and not collapse:
+				#	pass
+				#else:
+				# User clicked the curent tab, in which case we want to
+				# collapse the parent splitter's pane. Note that we're hiding most of the tabWidget, while
+				# but still showing the tabBar
+				#tabw._expandedSize = tabw.height()
+				#tabw.setFixedHeight(tabwCollapsedSize)
+				tabw.setMaximumHeight(123456)
+				tabSize = self._expandedSize or self._defaultTabSize
+				splitter.setSizes([splitter.height()-tabSize,
+				                   tabSize])
+
+	def _shittySplitterHackOhNoItHurts(self):
+		print('fuck me')
+		northSouth = self.tabPosition() in (QtGui.QTabWidget.North,
+		                                    QtGui.QTabWidget.South)
+		if northSouth:
+			print('max height', self.maximumHeight())
+			if self.maximumHeight() < 100:
+				self.setMaximumHeight(123456)
+				print('OUCH IN THE SOUTH')
+		else:
+			print('max width', self.maximumWidth())
+			if self.maximumWidth() < 100:
+				self.setMaximumWidth(123456)
+				print('OUCH IN THE EAST')
+
+'''
 class _StatefulTabBar(QtGui.QTabBar):
 	"""Emits tabBarClicked when, you know, someone does that."""
-	tabBarClicked = QtCore.Signal(int)
+	tabBarClicked = QtCore.Signal(int) # _StatefulTabBar
+
 	def __init__(self, parent):
 		super(_StatefulTabBar, self).__init__(parent)
 		self._previousClick = None
 
-	def mouseReleaseEvent(self, e):
-		#"""
-		#Emit tabBarClicked when user clicks the currently active tab, so that we
-		#can toggle tabWidget visibility upstairs. This doesn't catch the FIRST
-		#click properly, but we'll deal with that later"""
-		###	print("""_StatefulTabBar.mouseReleaseEvent\n_previousClick: %s\nparentCollapsed: %s""" % (self._previousClick, self.parent().isCollapsed()))
-		#if self.parent().isCollapsed(): # access parent, bah
-		#	self.tabBarClicked.emit(self.currentIndex())
-		#elif (not self._previousClick is None
-		#	and self.currentIndex() == self._previousClick):
-		#	self.tabBarClicked.emit(self.currentIndex())
-		#self._previousClick = self.currentIndex()
-		#super(_StatefulTabBar, self).mouseReleaseEvent(e)
-		self.tabBarClicked.emit(self.currentIndex())
+##	def mouseReleaseEvent(self, e):
+##		#"""
+##		#Emit tabBar-Clicked when user clicks the currently active tab, so that we
+##		#can toggle tabWidget visibility upstairs. This doesn't catch the FIRST
+##		#click properly, but we'll deal with that later"""
+##		###	print("""_StatefulTabBar.mouseReleaseEvent\n_previousClick: %s\nparentCollapsed: %s""" % (self._previousClick, self.parent().isCollapsed()))
+##		#if self.parent().isCollapsed(): # access parent, bah
+##		#	self.tabBar-Clicked.emit(self.currentIndex())
+##		#elif (not self._previousClick is None
+##		#	and self.currentIndex() == self._previousClick):
+##		#	self.tabBar-Clicked.emit(self.currentIndex())
+##		#self._previousClick = self.currentIndex()
+##		#super(_StatefulTabBar, self).mouseReleaseEvent(e)
+		self.tabBarClicked.emit(self.currentIndex()) # _StatefulTabBar
 		super(_StatefulTabBar, self).mouseReleaseEvent(e)
-
+'''
 
 def getStatefulWidgets(topWidget):
 	stateful = []
@@ -532,7 +636,7 @@ class SplitterManager(QtCore.QObject):
 				self.toggle(forceInitialCollapse=True)
 
 	def setup(self):
-		self._tabWidget.tabBarClicked.connect(lambda: self.toggle())
+		self._tabWidget.tabBarClicked.connect(lambda: self.toggle()) # SplitterManager
 		self._splitter.splitterHandleClicked.connect(lambda *x: self.splitterHandleClicked())
 		self._splitter.splitterHandleDoubleClicked.connect(lambda *x: self.toggle())
 

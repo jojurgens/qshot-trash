@@ -324,7 +324,6 @@ class PageLayout(_Widget):
 		if _DEMO:
 			tabWidget = qtw2.PushButton(self, 'SUBTABS', minimumHeight=400)
 		self.centerSplitter_bottomContentLayout.addWidget(tabWidget)
-		#tabWidget.tabBarClicked.connect(lambda idx: self.centerSplitter.toggle())
 
 	def insertSidePanel(self, panel):
 		if _DEMO:
@@ -353,7 +352,6 @@ class PageLayout(_Widget):
 		self.mainSplitter_contentRightLayout.addWidget(panel)
 		"""
 		self.mainSplitter_contentRightLayout.addWidget(panel)
-		#panel.tabBarClicked.connect(lambda idx: self.mainSplitter.toggle())
 
 
 def _box(parent, objectName, parentLayout, direction='vertical', tip='', _debug=_DEBUG_LABEL):
