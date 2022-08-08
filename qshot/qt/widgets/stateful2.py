@@ -201,7 +201,7 @@ class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
 	splitterHandleDoubleClicked = QtCore.Signal(int, int)
 	_shittySplitterHackOhNo = QtCore.Signal()
 
-	_log = loggers.getLogger(__name__+'.SplitterHandle')
+	_log = loggers.getLogger(__name__+'.StatefulSplitter')
 	_lazyInit = True
 
 	def __init__(self, parent, app, objectName2018, stretchFactor=None,
@@ -373,7 +373,7 @@ class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
 	"""
 
 class StatefulTabWidget(QtGui.QTabWidget, StatefulWidget):
-	_log = loggers.getLogger(__name__+'.SplitterHandle')
+	_log = loggers.getLogger(__name__+'.StatefulTabWidget')
 
 	def __init__(self, parent, app, objectName2018, parentSplitter):
 		QtGui.QTabWidget.__init__(self, parent)
@@ -388,6 +388,10 @@ class StatefulTabWidget(QtGui.QTabWidget, StatefulWidget):
 		parentSplitter._shittySplitterHackOhNo.connect(
 		    self._shittySplitterHackOhNoItHurts)
 
+		if qshot.qt._PYQT4:
+			# Seems QTabBar in PyQt4 has no tabBarClicked signal
+			tb = _PyQt4TabBar(self)
+			self.setTabBar(tb)
  		self.tabBar().tabBarClicked.connect(lambda x: self.toggleCollapse(x)) # StatefulTabWidget
 		self.tabBar().setObjectName(self.objectName() + '/tabBar')
 		isinstance(self.app18, qshot.core.Application) # WingIde
@@ -558,45 +562,29 @@ class StatefulTabWidget(QtGui.QTabWidget, StatefulWidget):
 				                   tabSize])
 
 	def _shittySplitterHackOhNoItHurts(self):
-		print('fuck me')
+		self._log.nag('oh no')
 		northSouth = self.tabPosition() in (QtGui.QTabWidget.North,
 		                                    QtGui.QTabWidget.South)
 		if northSouth:
-			print('max height', self.maximumHeight())
+			self._log.nag('max height', self.maximumHeight())
 			if self.maximumHeight() < 100:
 				self.setMaximumHeight(123456)
-				print('OUCH IN THE SOUTH')
+				self._log.nag('OUCH IN THE SOUTH')
 		else:
-			print('max width', self.maximumWidth())
+			self._log.nag('max width', self.maximumWidth())
 			if self.maximumWidth() < 100:
 				self.setMaximumWidth(123456)
-				print('OUCH IN THE EAST')
+				self._log.nag('OUCH IN THE EAST')
 
-'''
-class _StatefulTabBar(QtGui.QTabBar):
-	"""Emits tabBarClicked when, you know, someone does that."""
+
+class _PyQt4TabBar(QtGui.QTabBar):
+	"""seems QTabBar in PyQt4 has no tabBarClicked signal."""
 	tabBarClicked = QtCore.Signal(int) # _StatefulTabBar
 
-	def __init__(self, parent):
-		super(_StatefulTabBar, self).__init__(parent)
-		self._previousClick = None
+	def mouseReleaseEvent(self, e):
+		self.tabBarClicked.emit(self.currentIndex())
+		super(_PyQt4TabBar, self).mouseReleaseEvent(e)
 
-##	def mouseReleaseEvent(self, e):
-##		#"""
-##		#Emit tabBar-Clicked when user clicks the currently active tab, so that we
-##		#can toggle tabWidget visibility upstairs. This doesn't catch the FIRST
-##		#click properly, but we'll deal with that later"""
-##		###	print("""_StatefulTabBar.mouseReleaseEvent\n_previousClick: %s\nparentCollapsed: %s""" % (self._previousClick, self.parent().isCollapsed()))
-##		#if self.parent().isCollapsed(): # access parent, bah
-##		#	self.tabBar-Clicked.emit(self.currentIndex())
-##		#elif (not self._previousClick is None
-##		#	and self.currentIndex() == self._previousClick):
-##		#	self.tabBar-Clicked.emit(self.currentIndex())
-##		#self._previousClick = self.currentIndex()
-##		#super(_StatefulTabBar, self).mouseReleaseEvent(e)
-		self.tabBarClicked.emit(self.currentIndex()) # _StatefulTabBar
-		super(_StatefulTabBar, self).mouseReleaseEvent(e)
-'''
 
 def getStatefulWidgets(topWidget):
 	stateful = []

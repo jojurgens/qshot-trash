@@ -10,7 +10,7 @@ else:
 
 
 
-__version__ = '3.7.4-beta2'
+__version__ = '3.7.5-beta1'
 
 if 'maya' in __file__:
 	# alpha deploy system
