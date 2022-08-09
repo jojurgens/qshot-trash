@@ -305,6 +305,7 @@ class EntityPage(object):
 
 		self._init_slots_after_build()
 		self._internal['built'] = True
+		self.restoreSettings()
 		self._afterBuild()
 
 	def _afterBuild(self):
@@ -1261,6 +1262,22 @@ class EntityPage(object):
 			    '# selected': [(int(x['id']), x['code'])
 			                   for x in self._pageSelectedEntities()][:30]})
 		return errlog
+
+	def saveSettings(self):
+		if self.PANELS.centerTabWidget:
+			mainTabIndex = self.PANELS.centerTabWidget.currentIndex()
+
+			QtCore.QSettings(*self.app18._app_id_2018)\
+				.setValue(self.objectName() + '-mainTabIndex', mainTabIndex)
+
+	def restoreSettings(self):
+		if hasattr(self.app18, '_app_id_2018'):
+			qsettings = QtCore.QSettings(*self.app18._app_id_2018)
+			if self.PANELS.centerTabWidget:
+				# Guess this belongs on centerTabWidget, but we're implementing this on Page first
+				mainTabIndex = qsettings.value(self.objectName() + '-mainTabIndex')
+				if mainTabIndex is not None:
+					self.PANELS.centerTabWidget.setCurrentIndex(mainTabIndex)
 
 
 # From 2.7- right pane is kind'a broken in 3.0 at the moment, so leave this
