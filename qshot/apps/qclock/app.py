@@ -334,6 +334,7 @@ class QClock(object):
 
 		elif what_did=='subTabs_lazyWidgetBuilt':
 			self.window._formBuilt(**args[0])
+
 		else:
 			raise Exception('Unknown operation: %s' % what_did)
 
@@ -402,6 +403,43 @@ class QClock(object):
 		if message_text:
 			print(message_text)
 		return new_entries
+
+	def delete_qclock_rows(self, rows):
+		from qshot.qt import QtGui
+		from qshot.api.retire import retire
+		none_zero, ids = [], []
+
+		for row in rows:
+			for day in row['days'].values():
+				if not day.get('placeholder'):
+					ids.append(day['qs_taskwork_id'])
+					if day['hours']:
+						none_zero.append(day)
+		if none_zero:
+			QtGui.QMessageBox.warning(self.window, 'Boohoo',
+					"Can only delete rows when all days have zero hours",
+					QtGui.QMessageBox.Ok)
+			return
+
+		reply = QtGui.QMessageBox.warning(self.window, 'Delete entries',
+										  'Are you sure you want to delete selected rows?',
+										  QtGui.QMessageBox.Yes | QtGui.QMessageBox.Cancel,
+										  QtGui.QMessageBox.Yes)
+		if reply==QtGui.QMessageBox.Cancel:
+			return
+		if ids:
+			retire('TaskWork', ids)
+		self.refresh_context(qclock_entries=True)
+
+	def zero_rows(self, rows):
+		for row in rows:
+			for daystr, daydata in row['days'].items():
+				if not daydata.get('placeholder'):
+					self.syncer._weekview_edited(what = 'hours',
+												 daystr = daystr,
+												 value = 0,
+												 rows = [row])
+					self.window.newGui.grid.VIEW.repaint()
 
 	def report_message(self, msg, extra_data=None, payload_data=None,
 					   level='info', prefix=''):
