@@ -14,7 +14,7 @@ from . import filemaker
 class Api(object):
 	_log = loggers.getLogger(__name__+'.Api')
 
-	def __init__(self, report):
+	def __init__(self, report=None):
 		if report:
 			self.report = report
 		else:

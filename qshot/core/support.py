@@ -376,7 +376,7 @@ def _entity_hash(entities, update_entity=True, include_projectname=True,
 			if entity_type=='Project':
 				hush['fm'] = data.get('fm')
 
-			if update_entity and '_HASH' not in data and not extra_columns:
+			if update_entity and '_HASH' not in data and not extra_columns and not minimal:
 				entity['_HASH'] = hush
 
 			if extra_columns:

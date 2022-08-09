@@ -16,9 +16,9 @@ class CustomPagesMenu(QtGui.QMenu):
 		super(CustomPagesMenu, self).__init__(parent)
 
 		self._header = header
-		if 'dev' in __file__.lower():
-			qth.makeAction(self, 'QClock',
-						   lambda: self._setPageHack('QClock', None))
+		#if 'dev' in __file__.lower():
+		#	qth.makeAction(self, 'QClock',
+		#				   lambda: self._setPageHack('QClock', None))
 
 		qth.makeAction(self, 'Custom Columns',
 	                   lambda: self._setPageHack('ColumnSchema', None))
