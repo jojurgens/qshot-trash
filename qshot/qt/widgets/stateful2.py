@@ -415,6 +415,7 @@ class StatefulTabWidget(QtGui.QTabWidget, StatefulWidget):
 		if settings:
 			self.setCurrentIndex(settings['currentIndex'])
 			self._settingsApplied = True
+		self._currentIndex = self.currentIndex()
 
 	def statefulWidgetState(self):
 		return {
@@ -436,7 +437,9 @@ class StatefulTabWidget(QtGui.QTabWidget, StatefulWidget):
 			return self.height() <= self._tabBarMinimumSize
 
 	def toggleCollapse(self, index, expand=None, collapse=None):
-		splitter = getattr(self, 'FUCKTHISSHIT', self.parent().parent())
+		splitter = self._parentSplitter
+		if not splitter:
+			return
 		tabw = self
 		index = index or self.currentIndex()
 		switchingTab = self._currentIndex not in (index, None)

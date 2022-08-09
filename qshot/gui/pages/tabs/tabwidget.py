@@ -146,6 +146,8 @@ class EntityTabWidget(stateful2.StatefulTabWidget):
 		if not lazy:
 			self._doBuild()
 
+		self.currentChanged.connect(self._currentTabChanged)
+
 	@qshot.catch_errors
 	def _doBuild(self):
 		self._buidLazyTabs()
@@ -330,10 +332,7 @@ class EntityTabWidget(stateful2.StatefulTabWidget):
 				else:
 					tab.clear()
 
-	def _tab_window_changed(self, *x):
-		"""Load data after switching tabs."""
-		# TODO 2015-02-23: This isn't actually needed once initial load is done
-		# TODO 2015-02-23: Fix when expanding previously hidden subtabs
+	def _currentTabChanged(self, *x):
 		if self._lastLoadArgs:
 			self.loadVisibleTabs(**self._lastLoadArgs)
 
@@ -453,3 +452,15 @@ class EntityTabWidget(stateful2.StatefulTabWidget):
 		else:
 			self.setMinimumHeight(16777215)
 			self.setMaximumHeight(16777215)
+
+	def setEnabled(self, state=True):
+		return
+		for tab in self.tabs.values():
+			tab.setEnabled(state)
+			tab.setStyleSheet('background-color:green')
+
+	def setDisabled(self, state=True):
+		return
+		for tab in self.tabs.values():
+			tab.setDisabled(state)
+			tab.setStyleSheet('background-color:red')
