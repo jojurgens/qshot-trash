@@ -1,7 +1,9 @@
+from __future__ import print_function, absolute_import
+
 from qshot.qt import Qt, QtGui, QtCore
 import qshot.core
 import qshot.gui.pages.entity_page as entity_page
-from qshot.entities.shot.form.config import getPageConfig
+from .config import getPageConfig
 
 DETAILS_CONFIG_DEFAULTS = {
     'has_webview': True,
@@ -40,7 +42,7 @@ class Details(QtGui.QWidget):
 		for k,v in self._details_config_overides.items():
 			self.CONFIG[k] = v
 
-		from qshot.entities.shot.form.shotform import Form
+		from .shotform import Form
 		self.form = Form(self, self.app18, self.pconfig)
 
 		self.dirty = False

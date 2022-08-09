@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-from __future__ import print_function
+from __future__ import print_function, absolute_import
 __all__ = ['Details', 'Form', 'prent2']
 
 import warnings
@@ -13,24 +13,25 @@ import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.config._stupid_gui_config
 import qshot.qt.delayedSignalProxy
-import qshot.entities.shot.form.shotform_widgets as details_widgets
 import qshot.gui.misc
 import qshot.gui.widgets.tagEditor as tagEditor
 import qshot.gui.misc
 from qshot.entities.shot.form.config import getPageConfig
-import qshot.entities.shot.form.shotform_save as shotform_save
 import qshot.gui.misc
 import qshot.config._stupid_gui_config
-import shotform_assetboxes
-import _shotform_base
+
+from . import shotform_widgets as details_widgets
+from . import shotform_assetboxes
+from . import _shotform_base
+from . import shotform_save
 
 from qshot import loggers
 
-RELOAD = CONFIG.debug['reload_details_scratch']
 AUTO_SAVE = True
 
 _ENABLE_GRIDCOMBO = False
 _ENABLE_WHEEL_NAV = False
+SHOTS = True
 
 if 0:
 	# Navigation helpers...
@@ -72,7 +73,7 @@ class Details(_shotform_base.Details):
 		# Note: Details.gui and Form.gui are the same (hacky)
 
 		self._log.debug('Details._setupUi')
-		import qshot.entities.shot.form.ui.shot_form_kardemommeby_ui as shotform_ui
+		from .ui import shot_form_kardemommeby_ui as shotform_ui
 
 		self.gui = shotform_ui.Ui_Form()
 		self.gui.setupUi(self)
@@ -454,7 +455,7 @@ class Details(_shotform_base.Details):
 						w.setStyleSheet(styleSheet)
 
 
-DetailsTab = Details
+MegaForm = Details
 
 
 class _FormBase(object):
@@ -530,9 +531,10 @@ class _FormBase(object):
 		self.gui.assetTab.setAssets(firstShotAssets)
 
 		if hasattr(self.gui, 'f_tagstr'):
-			if sourcedata[0]['tagstr']:
-				self.gui.f_tagstr.setValue(sourcedata[0]['tagstr'])
-				self.gui.f_tagstr._defaultValue = sourcedata[0]['tagstr']
+			tagColumn = 'tagstr' if SHOTS else 'tag_str'
+			if sourcedata[0][tagColumn]:
+				self.gui.f_tagstr.setValue(sourcedata[0][tagColumn])
+				self.gui.f_tagstr._defaultValue = sourcedata[0][tagColumn]
 			else:
 				self.gui.f_tagstr.clear()
 				self.gui.f_tagstr._defaultValue = ''
@@ -894,7 +896,7 @@ class Form(_FormBase):
 			menu._copyPasteClear.connect(lambda x: self.daddy.copyPasteClear(x))
 
 		if hasattr(self.gui, 'editButton_copy'):
-			import shotform_actions as ac
+			from . import shotform_actions as ac
 			self.gui.editButton_copy.clicked.connect(
 				lambda *x: self.daddy.copyPasteClear(ac.COPY_SHOTDATA))
 
