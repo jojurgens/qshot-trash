@@ -43,7 +43,9 @@ class GroupedViewWidget(QtGui.QWidget):
 		self.publishEvents = publishevents_panel2.PublishEventList(self, app)
 
 		if _RIGHTPANEL_TABS:
-			self.rightTabPanel = stateful2.StatefulTabWidget(self, self.app, 'QLOAD/RIGHTpANEL')
+			self.rightTabPanel = stateful2.StatefulTabWidget(self, self.app,
+															 'QLOAD/RIGHTpANEL',
+															 parentSplitter=None)
 			self.rightTabPanel.addTab(self.publishEvents, 'Snapshots')
 			self.rightTabPanel.setTabPosition(QtGui.QTabWidget.East)
 			self.splitter.addWidget(self.rightTabPanel)

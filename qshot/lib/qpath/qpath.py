@@ -373,6 +373,10 @@ class PathStr(_base):
 	__truediv__ = __div__
 
 	def __eq__(self, other):
+		# FixMe: Here path with different slashes are still considered equal.
+		# Stop trying to be so damn smart. We're already raising hell when eq is
+		# called with different slash paths though, so probably not a problem to
+		# remove this funtionality. Should have a method called `same()` or `equal` or something. We already have
 		if other in [(), ('',), (None,), ([],), [''], '']:
 			return unicode(self) == ''
 
@@ -799,7 +803,7 @@ class PathStr(_base):
 		'''Just a helper for easier IDE navigation, okay?'''
 		pass
 
-	def equal(self, other, ignore_slash=None, ignore_case=None):
+	def equal(self, other, ignore_slash=None, ignore_case=None, secret=''):
 		'''Compares two path strings and returns True if they point to the same file/dir.
 
 		* Disregards differences in slashes.
@@ -807,6 +811,9 @@ class PathStr(_base):
 		* Case sensitive on Posix, unless case is ``False``.
 		* TODO: compare unc and drive letters
 		'''
+		# We may want to change how a couple of these methods work,
+		# so just some extra debug stuff to help us locate all usages
+		_debug_silliness('Path.equal()', secret)
 		first = unicode(self)
 		second = unicode(other)
 
@@ -820,11 +827,14 @@ class PathStr(_base):
 			second = [s for s in second.split('/') if s]
 
 		return first == second
+	_path_equal = lambda slf, *x, **xx: slf.equal(secret='foobarf', *x, **xx)
 
-	def exactly(self, other):
+	def exactly(self, other, secret=''):
+		_debug_silliness('Path.exactly()', secret)
 		return unicode(self) == unicode(other)
+	_path_exactly = lambda slf, *x, **xx: slf.exactly(secret='foobarf', *x, **xx)
 
-	def contains(self, other, ignore_case=None):
+	def contains(self, other, ignore_case=None, secret=''):
 		"""Checks if ``other`` is part of ``self``, Disregards back/forward slash and case: ::
 
 		   >>> 'c:/program' in 'C:\\Program Files'
@@ -832,6 +842,8 @@ class PathStr(_base):
 		   >>> Path('C:\\Program Files').contains('c:/program')
 		   True
 		"""
+		_debug_silliness('Path.contains()', secret)
+
 		first = unicode(self).replace('\\', '/')
 		if str(other) not in ('/', '\\'):
 			second = unicode(other).replace('\\', '/')
@@ -840,6 +852,7 @@ class PathStr(_base):
 			first, second = first.lower(), second.lower()
 
 		return second in first
+	_path_contains = lambda slf, *x, **xx: slf.contains(secret='foobarf', *x, **xx)
 
 	def insert(self, string, first=False):
 		'''Inserts given text at beginning or end (default) of file name.

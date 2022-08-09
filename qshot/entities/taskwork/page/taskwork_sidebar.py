@@ -1,9 +1,12 @@
 from qshot import odict, loggers, api
+from qshot.qt import QtGui
 import qshot.config.tasks as config_tasks
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist
 import qshot.gui.sidebar.sidebar_datebox as sidebar_datebox
+import qshot.gui.sidebar.sidebar_box_projex as sidebar_box_projex
+
 
 class SideBar(sidebar.SideBar):
 	page_type = 'TaskWork'
@@ -15,32 +18,45 @@ class SideBar(sidebar.SideBar):
 		bx18 = odict()
 
 		bx18['projectname'] = {
-		    'boxClass': sidebar_box2.ListFilterBox,
+		    'boxClass': sidebar_box_projex.XTreeFilterBox,
 		    'boxTitle': 'Project',
-		    'values': self._getProjects(),
-		    'boxSuper': 'ListFilterBox'
+			'dataGetter': lambda **xx: self._getProjects(),
+		    'boxSuper': 'ListFilterBox',
+			'boxHeight': 150
 		}
 
 		bx18['date'] = {
-		    'boxClass': sidebar_datebox.DateBox,
+		    'boxClass': TaskWorkDateBox,
 		    'boxTitle': 'Date',
 		    'what': 'date'
 		}
 
 		bx18['username'] = {
-		    'boxClass': sidebar_box2.ListFilterBox,
+		    'boxClass': sidebar_box_projex.XTreeFilterBox,
 		    'boxTitle': 'Users',
-		    'values': self._getUsers(),
-		    'boxSuper': 'ListFilterBox'
+			'dataGetter': lambda **xx: self._getUsers(),
+		    'boxSuper': 'ListFilterBox',
+			'boxHeight': 150
 		}
 
 		bx18['step'] = {
-		    'boxClass': sidebar_box2.ListFilterBox,
+		    'boxClass': sidebar_box_projex.XTreeFilterBox,
 		    'boxTitle': 'Steps',
-		    'values': self._getSteps(),
-		    'boxSuper': 'ListFilterBox'
+			'dataGetter': lambda **xx: self._getSteps(),
+		    'boxSuper': 'ListFilterBox',
+			'boxHeight': 150
 		}
 		return bx18
+
+	def _afterSideBarBuild(self):
+		# Projex boxes will be populated lazily, but not ready for that yet
+		self.hideZero = QtGui.QCheckBox('Hide empty entries')
+		self.hideZero.setChecked(True)
+		self.hideZero.clicked.connect(lambda *x: self.sidebar_filters_changed.emit())
+		self.gui.mainLayout.insertWidget(0, self.hideZero)
+		for box in self.gui.boxes.values():
+			if hasattr(box, '_populateXListFilterBox'):
+				box._populateXListFilterBox()
 
 	def _getSteps(self):
 		stepconfigs = config_tasks.get_steps_all()
@@ -60,9 +76,19 @@ class SideBar(sidebar.SideBar):
 		users = api.execute_query('SELECT projectname FROM TaskWork')
 		return sorted(set([x['projectname'] for x in users]))
 
-	def getSidebarFilters(self, caller=''): # overridden by task_sidebar
-		return super(SideBar, self).getSidebarFilters(caller)
-		#msg = '%s-SideBar.get_filters() - called from %s' \
-		#    % (self.config_page['page_type'], caller)
-		#self._log.debug(msg)
-		#return sbf.getSidebarFilters(self, caller)
+	def getSidebarFilters(self, caller=''):
+		cond = super(SideBar, self).getSidebarFilters(caller)
+		if cond and self.hideZero.isChecked():
+			cond['conditions']['conditions'].append(
+				{'conditions':  [['hours', 'larger', 0],
+								 ['hours', 'is_not', None]],
+				 'operator': 'all'})
+		return cond
+
+
+class TaskWorkDateBox(sidebar_datebox.DateBox):
+	import qshot.ui.sidebar_datebox.sidebar_date_ui as _ui_file
+	def buildBox(self):
+		super(TaskWorkDateBox, self).buildBox()
+		self.gui.w_end_date_enable.hide()
+		self.gui.w_end_date.hide()

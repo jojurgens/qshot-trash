@@ -632,6 +632,10 @@ class EntityPage(object):
 			QtCore.QTimer.singleShot(1000, self_loading_false)
 
 		filters = self.sidebar.getSidebarFilters('EntityPage._on_sidebar_filters_changed')
+		if filters=={'conditions': {'conditions': [{'conditions': [], 'operator': 'all'}]},
+		             'qshot_activities': True}:
+			self._clearPage()
+			return
 
 		# Clear all panels before loading new stuff
 		if self.GUI.mainTabs.get('entityForm'):

@@ -543,7 +543,7 @@ class Controller(QtCore.QObject):
 		# The row data passed here must be the complete data, so in order to
 		# fetch data from the database and add the results to an already
 		# populated grid, use GridLoader.load17(), which will do the actual
-		# database query and then passs the results to here
+		# database query and then pass the results to here
 		# FixMe: Clear cache -- FixMeMeMe - does it really have to be the complete data?
 		self._log.debug('updateRows (%i entities), caller: %s' % (len(rowData), caller))
 

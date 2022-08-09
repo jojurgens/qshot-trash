@@ -177,9 +177,7 @@ class GridLoader(object):
 
 	def _setCurrentFilters(self, filters, caller=''):
 		# @2022_shotdetails_assetsave_fail
-		if filters:
-			print('SET CURRENT FILTERS', filters)
-		if isinstance(filters, list):
+		if isinstance(filters, list) and filters:
 			try:
 				assert filters[0][1] in ('is', 'is_not')
 			except:

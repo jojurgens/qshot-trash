@@ -16,15 +16,12 @@ def sqlalchemy_import_hacks():
 			import MySQLdb
 		sys.path.insert(1, r'C:\qvisten_pipeline\qs'+'hot\qshot_2.7.9\external\sqlalchemy')
 
-	import sqlalchemy
-
 	# Swallow annoying SqlAlchemy unicode warning
 	import warnings
 	annoying_warning = 'Unicode type received non-unicode bind param value'
 	if not ('SRE_Pattern' in str(warnings.filters[0][1])
 		        and warnings.filters[0][1].pattern == annoying_warning):
 		warnings.filterwarnings("ignore", message=annoying_warning)
-	return sqlalchemy
 
 try:
 	import sqlalchemy

@@ -420,6 +420,7 @@ class EntityPage_Gui(object):
 		                           'page_type': self.config_page['page_type'],
 		                           'app_id': self.config_global['app_id'],
 		                           'config_global': self.config_global},
+		            parentSplitter = self.page_layout.mainSplitter,
 		            HACK_SHIT_daddy_Page = self.page)
 		panel.setTabPosition(QtGui.QTabWidget.East)
 		self.page_layout.insertSidePanel(panel)
@@ -435,7 +436,7 @@ class EntityPage_Gui(object):
 			self._log.nag('Dont build subtabs - this is already a subtab')
 			return
 
-		parentWidget = self.page_layout.centerSplitter_bottomContentWidget
+		parentWidget =self.page_layout.centerSplitter_bottomContentWidget
 
 		if self.config_page['has_subtabs']:
 			tm = ttm()
@@ -449,6 +450,7 @@ class EntityPage_Gui(object):
 			subTabs = module.EntityTabWidget(self.widget, self.app2018, SUBTAB_ARGS,
 			                                  HACK_SHIT_daddy_Page = self.page,
 			                                  hideOnTearOff = parentWidget,
+			                                  parentSplitter = self.page_layout.centerSplitter,
 			                                  positionInLayout = 0)
 			self.page_layout.insertSubTabs(subTabs)
 
