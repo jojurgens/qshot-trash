@@ -132,8 +132,8 @@ class MainMenuBar(object):
 			self.createDialog.show()
 
 
-class _ViewContextMenuOld(qshot.qt.widgets.MenuWithTips):
-	_log = loggers.getLogger(__name__+'._ViewContextMenuOld')
+class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
+	_log = loggers.getLogger(__name__+'.ViewContextMenu')
 
 	signal_play = QtCore.pyqtSignal()
 	signal_play_selected = QtCore.pyqtSignal()
@@ -149,24 +149,25 @@ class _ViewContextMenuOld(qshot.qt.widgets.MenuWithTips):
 
 	signal_thumbnail_command = QtCore.pyqtSignal(str)
 
-	def __init__(self, parent, APPX):
-		# TODO: Get rid o idiotic app dependency
+	def __init__(self, parent, APPX=None, secret=''):
 		tm = time.time()
-		self._log.debug('menu init start')
-		self.DICT = self.__dict__
-
-		# This is rebuilt every time it's shown, so don't connect to App
-		self.app = self.APP_HACK = APPX
-		isinstance(APPX, qshot.core.application.Application)
+		self._log.nag('menu init start')
+		if qshot.DEBUGMODE:
+			self.DICT = self.__dict__
+		if not secret:
+			qshot.RAISE_HELL('ViewContextMenu secret')
+		if APPX:
+			qshot.RAISE_HELL('app passed to ViewContextMenu')
 
 		guiWidget = parent.CONTROLLER.parent()
 		self.parentPage = guiWidget.page
 		assert hasattr(self.parentPage, 'pageGrid')
 
 		self._mouseClickPosition = QtGui.QCursor.pos()
-		super(_ViewContextMenuOld, self).__init__(parent)
+		super(ViewContextMenu, self).__init__(parent)
 
 		self.hovered.connect(self.showActionToolTip)
+
 		# Remove darkened background on disabled menu items
 		self._dontDarkenDisabled()
 
@@ -225,6 +226,9 @@ class _ViewContextMenuOld(qshot.qt.widgets.MenuWithTips):
 		                          'value': value})
 
 	def add_items_first(self, showColumnName=True):
+		for oldPiss in ('app', 'appx', 'APPX'):
+			if oldPiss in self.__dict__:
+				qshot.RAISE_HELL('oldPiss')
 		if not self.first:
 			return
 		conf = self.first.kolumnConfig
@@ -336,7 +340,7 @@ class _ViewContextMenuOld(qshot.qt.widgets.MenuWithTips):
 		pass
 
 	def add_items_last(self):
-		self.exportMenu = ExportMenuController(self, self.APP_HACK, self.entity_type, 'contextMenu')
+		self.exportMenu = ExportMenuController(self, self.entity_type, 'contextMenu')
 		self.exportMenu.signal_command.connect(
 	        lambda *x: self.signal_command.emit(*x))
 		self.addMenu(self.exportMenu.menu)
@@ -569,33 +573,6 @@ class _ViewContextMenuOld(qshot.qt.widgets.MenuWithTips):
 			print('pyside error 393931 %s' % err)
 
 
-"""
-Some ViewContextMenu methods and sub classes depend on qshot.core.Application.
-That's completely stupid - a menu should just send a signal upstairs or
-have the required data or callbacks passed to it. Getting rid of this will
-take a while, so for ow, we just run without app on menu in dev mode, and
-deal with any errors that pop up before completely removing app
-"""
-class _ViewContextMenu2020(_ViewContextMenuOld):
-	# same as _ViewContextMenuOld, but with no idiotic dependency on app
-	_log = loggers.getLogger(__name__+'._ViewContextMenu2020')
-
-	def __init__(self, parent, APPX=None):
-		_ViewContextMenuOld.__init__(self, parent, None)
-		for oldPiss in ('app', 'appx', 'APPX'):
-			self.__dict__.pop(oldPiss, None)
-
-if 'dev' in __file__:
-	# Use nicer new one that has no app dependency. This may fail with some menus
-	class ViewContextMenu(_ViewContextMenu2020):
-		pass
-else:
-	# Use silly old one in production
-	class ViewContextMenu(_ViewContextMenu2020):
-		pass
-
-
-
 class ThumbnailMenu(QtGui.QMenu):
 	_log = loggers.getLogger(__name__+'.ThumbnailMenu')
 	signal_command = QtCore.Signal(str, dict)
@@ -606,7 +583,6 @@ class ThumbnailMenu(QtGui.QMenu):
 		self._mouseClickPosition = QtGui.QCursor.pos()
 		self.DICT = self.__dict__
 		self.DADDY = parent # Deep coupling, I know.
-		subMenu = self
 		self._actions = {}
 
 		# this was extracted from main menu class, so still using some
@@ -1165,14 +1141,10 @@ class ExportMenuController(QtCore.QObject):
 	signal_command = QtCore.Signal(str, dict)
 
 	# hosts the copy menu, which acts slightly differently in context menus and toolbar menus
-	def __init__(self, parent, APPX, entity_type, where):
+	def __init__(self, parent, entity_type, where):
 		super(ExportMenuController, self).__init__(parent)
 		self.DICT = self.__dict__
 
-		# This is rebuilt every time it's shown, so don't connect to App
-		if isinstance(self, _ViewContextMenuOld):
-			self.appx = qshot.core.connect_to_app2(self, APPX, 'ExportMenuController',
-				                                   persistent=False)
 		self.where = where
 		self.actions = None
 		self.entity_type = entity_type
@@ -1270,10 +1242,11 @@ class ExportMenuController(QtCore.QObject):
 
 	def exportAnnotatedThumbnails(self):
 		self._log.debug('')
-		self.appx.gui.setBusyCursor()
-		shots = self.appx.selectedEntities(None)
+		app = qshot.core.get_app(self)
+		app.gui.setBusyCursor()
+		shots = app.selectedEntities(None)
 		import qshot.projects.solan3.carlos_thumbnails as carlos
-		carlos._showInQshot(self.appx.window, shots)
+		carlos._showInQshot(app.window, shots)
 		self.appx.gui.setArrowCursor()
 
 	def showPopupMessage(self, message):
