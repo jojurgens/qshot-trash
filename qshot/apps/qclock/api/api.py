@@ -103,12 +103,16 @@ class Api(object):
 				value = value.replace('"', "'")
 				statement.append(u'sheet_day_{0}_text="{1}"'.format(day_number, value))
 			else:
-				statement.append(u"sheet_day_{0}={1}".format(day_number, value))
+				if not value:
+					statement.append(u"sheet_day_{0}=NULL".format(day_number, value))
+				else:
+					statement.append(u"sheet_day_{0}={1}".format(day_number, value))
 			statement.append(u'WHERE id=%i' % day_entry['qa_hours_id'])
 
 			qdebug.stupid_unicode_printer(u' '.join(statement)+' # 83ae3f919')
 			self._log.info(u' '.join(statement))
 			filemaker.execute_fm_query(' '.join(statement), commit=True)
+			print(' '.join(statement) + ' #W0281')
 			result['message'] = (' '.join(statement)) if qshot.DEBUGMODE else 'Saved to Qore'
 		else:
 			sqh.replace_sessions()
