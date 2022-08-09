@@ -32,6 +32,9 @@ delegate getColors2019 receives colConfig argument twice with different names!
 Tasks with days_adjust show correctly in Task Summary but not in Task grid (task_summary_delegate,line 297)
 
 
+Git log filters not working
+QLoad PublishFile columnconfig
+  
 # deprecate
 __project_gallery_add_remove
 edit_in_photoshop

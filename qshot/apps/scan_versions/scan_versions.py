@@ -328,7 +328,6 @@ def extract_filesystem_version(imseqs, step='', metadata=None,
 		fsversion = FileSystemVersion('code', 'name',
 									beauty, render_passes,
 									metadata = metadata)
-
 	else:
 		fsversion = FileSystemVersion('CODE', name, imseqs,
 									metadata=metadata)

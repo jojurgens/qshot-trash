@@ -69,7 +69,7 @@ class Controller(QtCore.QObject):
 		         # grid config
 		         acceptDropXXX = False,
 		         enableDragXXX =  False,
-				 acceptEntityDrop = None,
+				 acceptEntityDrop = None, # What kind of entity types can be dropped into various pages
 
 	             overrideSavedGrouping = False, # grouping branch only
 	             defaultGrouping = None,

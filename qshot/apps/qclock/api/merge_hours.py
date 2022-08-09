@@ -156,8 +156,8 @@ def get_weekview_hours(user, week, hide_empty=False):
 			entry['days'][day] = QsDayEntry(qs_row)
 
 			day_entry = QsDayEntry(qs_row)
-			day_entry['qa_hours_id'] = qs_row['id']
-			day_entry['qs_taskwork_id'] = None
+			day_entry['qa_hours_id'] = None
+			day_entry['qs_taskwork_id'] = qs_row['id']
 			daystr = qs_row['date'].strftime('%a').lower()
 			entry['days'][daystr] = day_entry
 	merge_qs_rows(qs_rows, merged_rows, days_dict)

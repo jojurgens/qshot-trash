@@ -384,9 +384,9 @@ class GuiConfig(object):
 
 		widgetData = qsettings.value('widgets', {})
 		statefulWidgets1 = stateful.getStates(self._parent.centralWidget()) # old widgets
-		statefulWidgets2 = stateful2.getStates(self._parent.centralWidget()) # new widgets
+		#statefulWidgets2 = stateful2.getStates(self._parent.centralWidget()) # new widgets
 		widgetData.update(statefulWidgets1)
-		widgetData.update(statefulWidgets2)
+		#widgetData.update(statefulWidgets2)
 
 		set_preference_value(self.app18, qsettings, 'GuiConfig.widgets',
 		                     'widgets', widgetData)

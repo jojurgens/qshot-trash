@@ -40,6 +40,14 @@ class RowDataX(sdict):
 		self._rowColumnConfig18 = columnConfig
 		self._rowCachedAttributes18 = {}
 
+	def __repr__(self):
+		try:
+			text = ("<RowData {entity_type} {code}/{id} at {address}>"
+					.format(address=hex(id(self)), **self._rowSourceData18))
+			return text
+		except:
+			return super(RowDataX, self).__repr__()
+
 	def update(self, data, updateSourceData=True, secret=None):
 		if not secret:
 			qshot.RAISE_HELL('Dont call Rowdata.update directly')

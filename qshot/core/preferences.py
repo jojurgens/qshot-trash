@@ -178,7 +178,7 @@ class Preferences(object):
 				elif hasattr(item, 'mainPageGetPreferences'):
 					prefs = item.mainPageGetPreferences()
 				else:
-					# StatefulWidget
+					# StatefulWidget - actually just splitter and subtabs widget
 					prefs = item.statefulWidgetState()
 
 				if prefs==qshot.constants.restore_defaults: # eh, forgot how this was supposed to work

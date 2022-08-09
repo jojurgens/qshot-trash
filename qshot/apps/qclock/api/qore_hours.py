@@ -149,6 +149,10 @@ def get_fm_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None,
 					 "\n    AND (qs_step IS NULL OR qs_step='')")
 
 	fmhours = filemaker.execute_fm_query(querystr)
+	print_query = querystr.split('WHERE ')[-1]\
+		                  .replace('    ',  '')\
+						  .replace('\n',  ' ')
+	print('SELECT ... WHERE ' + print_query)
 
 	if get_qshot_users:
 		qs_users = {x['fm']: qshot._entity_hash(x)

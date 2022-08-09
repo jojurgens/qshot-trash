@@ -297,28 +297,30 @@ def set_sys_path():
 		# This will be removed once 3.5 beta becomes the main branch
 		syspath2.append(_PACKAGES_DIR) # ...qshot_deploy\qshot3-x\packages
 
-	if 'dev' not in __file__:
-		# Deprecating this old piss
-		if deploy_config:
-			# Add the Qshot specific versions of a few packages. These also exist
-			# under S:/pipeline/qscripts, but we use the shot deploy versions here
-			for pkg in ('qdebug', 'qtemplates', 'qpath'):
-				if not any([pkg in f for f in sys.path]):
-					syspath2.append(deploy_config.SYS_PATH[pkg])
-		else:
-			# Brutal hacking - figure out how to do this w studio.env later
-			syspath2.append(r'S:\pipeline\qscripts\qtemplates\qtemplates-dev')
-			syspath2.append(r'S:\pipeline\qscripts\qpath\qpath-dev')
-			syspath2.append(r'S:\pipeline\qscripts\qdebug\qdebug-dev')
+	##if 'dev' not in __file__:
+	##	# Deprecating this old piss
+	##	if deploy_config:
+	##		# Add the Qshot specific versions of a few packages. These also exist
+	##		# under S:/pipeline/qscripts, but we use the shot deploy versions here
+	##		for pkg in ('qdebug', 'qtemplates', 'qpath'):
+	##			if not any([pkg in f for f in sys.path]):
+	##				syspath2.append(deploy_config.SYS_PATH[pkg])
+	##	else:
+	##		# Brutal hacking - figure out how to do this w studio.env later
+	##		syspath2.append(r'S:\pipeline\qscripts\qtemplates\qtemplates-dev')
+	##		syspath2.append(r'S:\pipeline\qscripts\qpath\qpath-dev')
+	##		syspath2.append(r'S:\pipeline\qscripts\qdebug\qdebug-dev')
 
 	if not any(['/studio/studio' in p.replace('\\', '/') for p in sys.path if p]):
 		if HOSTNAME!='stasjon109':
 			print('Add studio-master to sys.path')
 		syspath2.append(r'S:\pipeline\qscripts\studio\studio-master')
 
-	if deploy_config:
-		qs35 = os.path.normpath(deploy_config.ROOT + '/' + deploy_config.QSHOT_API_4_EXPORT)
-		syspath2.append(qs35)
+	##if deploy_config:
+	##	qs35 = os.path.normpath(deploy_config.ROOT + '/' + deploy_config.QSHOT_35_EXPORT)
+	##	qs4  = os.path.normpath(deploy_config.ROOT + '/' + deploy_config.QSHOT4_EXPORT)
+	##	syspath2.append(qs35)
+	##	syspath2.append(qs4)"""
 
 	syspath3 = []
 	for p in syspath2 + sys.path:
@@ -519,13 +521,3 @@ def locate_imagemagick():
 		return local_dir
 	else:
 		return server_dir
-
-
-##if __name__=='__main__':
-##	from qshot.qt import QtGui,Qt,QtCore
-##	qapp = QtGui.QApplication([])
-##	print(123)
-##	thread = background_import()
-##	thread2 = background_import()
-##	print(234)
-##	qapp.exec_()

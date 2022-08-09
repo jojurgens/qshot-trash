@@ -1229,28 +1229,20 @@ class _ViewBase(_DragDropMixin):
 			menuClass = first.kolumnConfig.cellContextMenu
 			# Clicked column has a custom contextmenu. This is set in the column config
 			if getattr(menuClass, 'REFACTOR_MENUS_2022', False):
+				# CustomListMenu something
 				kwargs = first.kolumnConfig.cellContextMenuArgs or {}
 				menu = menuClass(self, first.kolumnConfig,
 								 [x.sourcedata for x in selected],
 								 **kwargs)
 			else:
-				# ToDo: This shouldnt take app as argument
-				""" # Refactor ugliness @#  (tm)  # - - - - - - -  */ * / * */  *+ -q11 """
-				if qshot.DEV2022:
-					# Refactor ugliness - getting rid of app argument to menus
-					menu = menuClass(self)
-				else:
-					try:
-						menu = menuClass(self)
-					except:
-						menu = menuClass(self, self.getAppHack())
-
+				menu = menuClass(self, secret='bluaaargggh')
+				
 		elif self._classes.get(c.QGRID_MENU):
 			# Entity type has custom menu class. Note that this is overridden by
 			# the cell specific option above (first.columnConfig.cellContextMenu)
 			# TODO: clean this up a lot better later
-			func = self._classes[c.QGRID_MENU]
-			menu = func(self, self.getAppHack())
+			menuClass = self._classes[c.QGRID_MENU]
+			menu = menuClass(self, secret='-20o2-01kl')
 
 		if not _qgrid_config.CRASHY.disableMousePressSignalsFromView:
 			self.showingContextMenu.emit(menu)

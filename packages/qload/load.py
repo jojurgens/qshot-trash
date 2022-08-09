@@ -17,6 +17,7 @@ from qload import constants as c
 import qload.lib as lib
 import qload.paths as paths
 import qload.requests as requests
+from qload.publish_scratch import MISSING_FILES_THUMBNAIL, _DEFAULT_THUMBNAIL
 LOG = loggers.getLogger(__name__)
 
 def load_filelist(entities, filters, order_by='code'):

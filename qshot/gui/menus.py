@@ -152,15 +152,15 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 
 	signal_thumbnail_command = QtCore.pyqtSignal(str)
 
-	def __init__(self, parent, APPX):
-		# TODO: Get rid of idiotic app dependency
+	def __init__(self, parent, APPX=None, secret=''):
 		tm = time.time()
-		self._log.debug('menu init start')
-		self.DICT = self.__dict__
-
-		# This is rebuilt every time it's shown, so don't connect to App
-		self._menuApp = self.APP_HACK = APPX
-		isinstance(APPX, qshot.core.application.Application)
+		self._log.nag('menu init start')
+		if qshot.DEBUGMODE:
+			self.DICT = self.__dict__
+		if not secret:
+			qshot.RAISE_HELL('ViewContextMenu secret')
+		if APPX:
+			qshot.RAISE_HELL('app passed to ViewContextMenu')
 
 		guiWidget = parent.CONTROLLER.parent()
 		self.parentPage = guiWidget.page
@@ -170,6 +170,7 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 		super(ViewContextMenu, self).__init__(parent)
 
 		self.hovered.connect(self.showActionToolTip)
+
 		# Remove darkened background on disabled menu items
 		self._dontDarkenDisabled()
 
@@ -239,6 +240,9 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 		                          'value': value})
 
 	def add_items_first(self, showColumnName=True):
+		for oldPiss in ('app', 'appx', 'APPX'):
+			if oldPiss in self.__dict__:
+				qshot.RAISE_HELL('oldPiss')
 		if not self.first:
 			return
 		conf = self.first.kolumnConfig
@@ -350,7 +354,7 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 		pass
 
 	def add_items_last(self):
-		self.exportMenu = ExportMenuController(self, self._menuApp, self.entity_type, 'contextMenu')
+		self.exportMenu = ExportMenuController(self, self.entity_type, 'contextMenu')
 		self.exportMenu.signal_command.connect(
 	        lambda *x: self.signal_command.emit(*x))
 		self.addMenu(self.exportMenu.menu)
@@ -593,7 +597,6 @@ class ThumbnailMenu(QtGui.QMenu):
 		self._mouseClickPosition = QtGui.QCursor.pos()
 		self.DICT = self.__dict__
 		self.DADDY = parent # Deep coupling, I know.
-		subMenu = self
 		self._actions = {}
 
 		# this was extracted from main menu class, so still using some
@@ -1152,7 +1155,7 @@ class ExportMenuController(QtCore.QObject):
 	signal_command = QtCore.Signal(str, dict)
 
 	# hosts the copy menu, which acts slightly differently in context menus and toolbar menus
-	def __init__(self, parent, APPX, entity_type, where):
+	def __init__(self, parent, entity_type, where):
 		super(ExportMenuController, self).__init__(parent)
 		self.DICT = self.__dict__
 

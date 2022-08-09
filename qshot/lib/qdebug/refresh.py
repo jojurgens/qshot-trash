@@ -152,9 +152,12 @@ if _PY3:
     from importlib import reload
     from importlib.util import cache_from_source
 else:
+    import compiler
     from types import UnboundMethodType, FunctionType, ClassType
     def cache_from_source(pyfile):
-        return pyfile + 'c'
+        if not pyfile.endswith('c'):
+            return pyfile + 'c'
+        return pyfile
 
 import linecache
 import fnmatch
@@ -680,7 +683,6 @@ def filter_classes(items):
 # Functions for searching for modules that have been updated on disk.
 #############################################################################
 
-##def out_of_date_modules(whitelist=None, blacklist=None):
 def out_of_date_modules(whitelist=None, blacklist=None):
     """ Find loaded modules that have been modified since they were loaded.
 
@@ -703,10 +705,6 @@ def out_of_date_modules(whitelist=None, blacklist=None):
         if ext in ['.pyc','.py']:
             py_time = _timestamp(base+'.py')
             pyc = cache_from_source(mod.__file__)
-            if ext=='.pyc':
-                import qshot
-                qshot.RAISE_HELL('pyc')
-                continue
 
             if os.path.exists(pyc):
                 pyc_time = _timestamp(pyc)

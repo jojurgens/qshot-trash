@@ -6,7 +6,7 @@ del(os, sys, imp, x)
 
 from qshot.qt import QtCore, QtGui
 import qshot.core
-from qshot.qgrid.controller import Controller
+from qshot.qgrid3.controller import Controller
 
 class QgridDemoApp(qshot.core.Application):
 	pass

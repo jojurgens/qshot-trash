@@ -30,6 +30,7 @@ _DEBUG_LABEL = False
 _SPLITTER_LABELS = False
 _DEBUG_COLORS = False
 _DEMO = False
+_OLD_DEMO = False
 
 # This decides space between PageSet tab and contents - usually the sidebar
 # (with the search box being the first visible widget) and whatev
@@ -152,10 +153,13 @@ class PageLayout(_Widget):
 		self._log.debug('')
 
 		if self._config['hasMainTabs']:
-			# this is parented later, but we need it BEFORE building grids, in order
-			# to hook up signals
+			# Add the shotlist/shot deatils tabwidget.
+			# This is parented later, but we need it BEFORE building grids,
+			# in order to hook up signals (how silly)
 			self.centerTabWidget = \
-			    StatefulTabWidget(self, self.appx, self.objectName2018+'/centerTabWidget')
+			    StatefulTabWidget(self, self.appx,
+								  self.objectName2018+'/centerTabWidget',
+								  parentSplitter = None)
 			self.centerTabWidget.setDocumentMode(True)
 
 		with qtw2.HBoxLayout(self, objectName='mainPageLayout') as self.mainPageLayout:
@@ -198,8 +202,8 @@ class PageLayout(_Widget):
 												 collapse = True)
 		_debugColor(self.mainSplitter)
 
-		if _DEBUG_LABEL or _SPLITTER_LABELS:
-			_debugLabel(self.mainContentLayout, 'mainVerticalSplitter', 'vertical')
+		if _DEBUG_LABEL:
+			_debugLabel(self.mainContentLayout, 'mainSplitter', 'vertical')
 		else:
 			self.mainSplitter.setContentsMargins(0,0,0,0)
 		self.mainContentLayout.addWidget(self.mainSplitter)
@@ -219,7 +223,7 @@ class PageLayout(_Widget):
 	def _addMainTabwidget(self):
 		self._log.debug('')
 		self.mainContentWidget, self.mainContentLayout = \
-		    _box(self, 'mainContent',  self.mainPageLayout, 'vertical')
+		    _box(self, 'mainContent',  self.mainPageLayout, 'horizontal')
 
 		if WITH(self.mainContentLayout):
 			# space above grid and notes; not sidebar
@@ -260,8 +264,9 @@ class PageLayout(_Widget):
 												 stretchFactor = [(0,1),(1,0)])
 
 						if WITH(self.centerSplitter):
-							if _DEBUG_LABEL or _SPLITTER_LABELS:
-								_debugLabel(self.mainSplitter_contentLeftLayout, 'centerSplitter', 'vertical')
+							if _DEBUG_LABEL:
+								_debugLabel(self.mainSplitter_contentLeftLayout,
+											'centerSplitter', 'horizontal')
 							self.mainSplitter_contentLeftLayout.addWidget(self.centerSplitter)
 
 							self.centerSplitter_topContentWidget, self.centerSplitter_topContentLayout = \
@@ -275,10 +280,14 @@ class PageLayout(_Widget):
 							_spacer(self.mainSplitter_contentLeftLayout, 1, 10)
 
 	def insertGrid(self, grid):
-		if _DEMO:
-##			self.grid_mainLayout = qtw2.VBoxLayout()
+		if _OLD_DEMO:
 			with qtw2.VBoxLayout(parentLayout=self.centerSplitter_topContentLayout)\
 			     as self.grid_mainLayout:
+				l = qtw.Label('grid_mainLayout')
+				self.grid_mainLayout.addWidget(l)
+				self.grid_mainLayout.setContentsMargins(15,15,15,15)
+				self.grid_mainLayout.setSpacing(15)
+
 				b = qtw2.PushButton(self, 'GRID', minimumWidth=400, minimumHeight=200)
 				if self._config['hasMainTabs']:
 					self.centerSplitter_topContentLayout.addWidget(self.centerTabWidget)
@@ -307,7 +316,7 @@ class PageLayout(_Widget):
 	def insertToolbar(self, toolbar):
 		if _DEMO:
 			b = qtw2.PushButton(self, 'TOOLBAR', minimumWidth=400, fixedHeight=40)
-			self.grid_mainLayout.insertWidget(0, b)
+			self.grid_mainLayout.insertWidget(1, b)
 		elif _DEBUG_LABEL:
 			self.grid_mainLayout.insertWidget(1, toolbar)
 		else:
@@ -321,14 +330,11 @@ class PageLayout(_Widget):
 			widget.hide()
 
 	def insertSubTabs(self, tabWidget):
-		if _DEMO:
-			tabWidget = qtw2.PushButton(self, 'SUBTABS', minimumHeight=400)
+		#if _DEMO:
+		#	tabWidget = qtw2.PushButton(self, 'SUBTABS', minimumHeight=400)
 		self.centerSplitter_bottomContentLayout.addWidget(tabWidget)
-		#tabWidget.tabBarClicked.connect(lambda idx: self.centerSplitter.toggle())
 
 	def insertSidePanel(self, panel):
-		if _DEMO:
-			panel = qtw2.PushButton(self, 'SUBTABS', minimumWidth=400)
 		self.mainSplitter_contentRightLayout.setContentsMargins(5,0,0,0) # ltrb
 
 		# There used to be a splitter here, but not quite sure what it was meant for
@@ -353,7 +359,6 @@ class PageLayout(_Widget):
 		self.mainSplitter_contentRightLayout.addWidget(panel)
 		"""
 		self.mainSplitter_contentRightLayout.addWidget(panel)
-		#panel.tabBarClicked.connect(lambda idx: self.mainSplitter.toggle())
 
 
 def _box(parent, objectName, parentLayout, direction='vertical', tip='', _debug=_DEBUG_LABEL):
@@ -389,7 +394,7 @@ def _box(parent, objectName, parentLayout, direction='vertical', tip='', _debug=
 
 def _debugLabel(parentLayout, text, direction='horizontal'):
 	arrow = u'→' if direction=='vertical' else u'↓'
-	if direction=='vertical':
+	if direction=='horizontal':
 		lab = QtGui.QLabel(text+arrow)
 		lab.setMaximumHeight(20)
 		lab.setSizePolicy(QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Fixed)
@@ -397,7 +402,7 @@ def _debugLabel(parentLayout, text, direction='horizontal'):
 	else:
 		lab = RotatedLabel(text)
 		parentLayout.addWidget(lab)
-		lab.setStyleSheet('background-color:darkgrey; color:black')
+		#lab.setStyleSheet('background-color:yellow; color:blue')
 	return lab
 
 
@@ -505,15 +510,12 @@ def _spacer(layout, width, height):
 
 def _demo():
 	import qshot.application
-	class App(qshot.application.QshotApp):
-		__id_2018__ = [qshot.__id2__,'PageLayoutDemo']
+	app = qshot.application.QshotApp(id_2018=['qshot-demo','PageLayoutDemo'])
 
-	class SubTabs(QtGui.QTabWidget):
-		def __init__(self, parent):
-			super(SubTabs, self).__init__(parent)
-			self.addTab(QtGui.QWidget(), 'x1')
-			self.addTab(QtGui.QWidget(), 'y2')
-			self.addTab(QtGui.QWidget(), 'z3')
+	qapp = QtGui.QApplication([])
+
+	class StatusBar(QtGui.QStatusBar):
+		pass
 
 	class Demo(QtGui.QMainWindow):
 		_app_id = ('x', 'y')
@@ -521,34 +523,73 @@ def _demo():
 			super(Demo, self).__init__(parent)
 			self.setupUi()
 			self.resize(250, 900)
+			self.setMouseTracking(True)
 
 		def setupUi(self):
-			self.pageLayout = PageLayout(None, App(id_2018=['qshot-demo','PageLayoutDemo']),
-			                             objectName2018 = 'PageLayoutDemo',
-			                             sidebar_width = 200,
-			                             projectname = 'ViggoVaskerTissen',
-			                             page_type = 'Shot',
-			                             has_text_search = True,
-			                             hasMainTabs=True)
+			self.pageLayout = PageLayout(None, app,
+										 objectName2018 = 'PageLayoutDemo',
+										 sidebar_width = 200,
+										 projectname = 'ViggoVaskerTissen',
+										 page_type = 'Shot',
+										 has_text_search = True,
+										 hasMainTabs=True)
 			self.setCentralWidget(self.pageLayout)
 
-	qapp = QtGui.QApplication([])
-	widget = Demo()
-	pageLayout = widget.pageLayout
-	pageLayout.insertGrid(None)
+	class FakeGrid(QtGui.QWidget):
+		def setupLayout(self, parent):
+			self.mainLayout = QtGui.QVBoxLayout()
+			self.mainLayout.setContentsMargins(0, 0, 0, 0) # left top right bottom
+			self.mainLayout.setSpacing(6)
+			self.mainLayout.addWidget(QtGui.QPushButton('Grid ToolBar/View'))
+			return self.mainLayout
+	fakeGrid = FakeGrid()
+	fakeGrid.viewManager = fakeGrid
+
+	window = Demo()
+
+	#menuBar = QtGui.QMenuBar(window)
+	#from qshot.gui.pages.entity_page_gui import PageDebugMenu
+	#debugMenu = PageDebugMenu(window, window)
+	#menuBar.addAction(debugMenu.menuAction())
+	#window.setMenuBar(menuBar)
+
+	pageLayout = window.pageLayout
+	pageLayout.insertGrid(fakeGrid)
 	pageLayout.insertToolbar(None)
-	pageLayout.insertSubTabs(None)
-	pageLayout.insertSidePanel(None)
-	pageLayout.insertDetailsTab(QtGui.QPushButton('sldklskdlskd'), 'lklskdslkdlskd', None)
-	qth.addWidgetToolTips(widget)
+
+	def _makeTabWidget(name, splitter):
+		tabw = StatefulTabWidget(window, app, name, splitter)
+		tabw.addTab(qtw2.PushButton('Tab 1', objectName='demoButton1'),#, minimumSize=(333,333)),
+					'  Tab 1  ')
+		tabw.addTab(qtw2.PushButton('Tab 2', objectName='demoButton2'),#, minimumSize=(333,333)),
+					'  Tab 2  ')
+		tabw.addTab(qtw2.PushButton('Tab 3', objectName='demoButton3'),#, minimumSize=(333,333)),
+					'  Tab 3  ')
+		return tabw
+
+	bottomTabs = _makeTabWidget('bottomTabs', pageLayout.centerSplitter)
+	pageLayout.insertSubTabs(bottomTabs)
+
+	sideTabs = _makeTabWidget('sideTabs', pageLayout.mainSplitter)
+	sideTabs.setTabPosition(QtGui.QTabWidget.East)
+	pageLayout.insertSidePanel(sideTabs)
+
+	pageLayout.insertDetailsTab(QtGui.QPushButton('StrutseVagina'),
+								'Details tab', None)
+
+	qth.addWidgetToolTips(window)
+
 	from  qshot.qt.style import applyQshotStyle
 	applyQshotStyle()
-	widget.show()
+
+	window.show()
+	#qapp.installEventFilter(widget)
 	qapp.exec_()
 
 
 if __name__=='__main__':
 	_DEMO = True
-	_DEBUG_LABEL = True
+	_DEBUG_LABEL = False # kind'a broken
+	_DEBUG_COLORS = False
 	from qshot.qt.widgets.misc import RotatedLabel
 	_demo()

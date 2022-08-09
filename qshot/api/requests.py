@@ -180,6 +180,9 @@ def assets_linked_to_seqshots(link_type, link_ids):
 	from qshot.sql.model import Asset, Shot, Sequence
 
 	if link_type=='Sequence':
+		# Assets are linked to seqs rather than shots on knutsen1, elias and kutoppen1
+		# This is set by config.projects.link_asset_seq
+		# Will either deprecate this or fully support linking assets to seqs
 		"""
 		SELECT `Asset`.id FROM `Asset`
 		WHERE `Asset`.retired = 0

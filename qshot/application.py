@@ -74,6 +74,7 @@ class QshotApp(qshot.core.Application):
 		return typ[0]
 
 	def set_task_value(self, link_type, link_id, step, callback=None, **kwargs):
+		qshot.RAISE_HELL('set_task_value')
 		result = self.api.set_task_value(link_type, link_id, step, **kwargs)
 		if callback:
 			callback(result, link_type=link_type, link_id=link_id, step=step, **kwargs)
