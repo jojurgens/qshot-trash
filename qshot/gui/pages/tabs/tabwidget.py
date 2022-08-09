@@ -113,11 +113,12 @@ class EntityTabWidget(stateful2.StatefulTabWidget):
 		self._DICT = self.__dict__
 		self.config_page = SUBTAB_ARGS.pop('config_page')
 		self._side = side
-		self.app18 = qshot.core.connect_to_app2(self, APPX, 'EntityTabWidget')
 		self.HACK_SHIT_daddy_Page = HACK_SHIT_daddy_Page
 
 		objectName = self.config_page['objectName2018'] + '/SubTabs-%s' % side
 		super(EntityTabWidget, self).__init__(parent, APPX, objectName, parentSplitter)
+
+		self.app18 = qshot.core.connect_to_app2(self, APPX, 'EntityTabWidget')
 
 		for k in ('projectname', 'config_global'):
 			assert k in SUBTAB_ARGS

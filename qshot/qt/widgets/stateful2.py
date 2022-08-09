@@ -385,8 +385,10 @@ class StatefulTabWidget(QtGui.QTabWidget, StatefulWidget):
 		self._defaultTabSize = 300
 		self._tabBarMinimumSize = 27
 		self._parentSplitter = parentSplitter
-		parentSplitter._shittySplitterHackOhNo.connect(
-		    self._shittySplitterHackOhNoItHurts)
+		if parentSplitter:
+			# Qload FileList works differently
+			parentSplitter._shittySplitterHackOhNo.connect(
+				self._shittySplitterHackOhNoItHurts)
 
 		if qshot.qt._PYQT4:
 			# Seems QTabBar in PyQt4 has no tabBarClicked signal
@@ -624,9 +626,13 @@ class SplitterManager(QtCore.QObject):
 				self.toggle(forceInitialCollapse=True)
 
 	def setup(self):
-		self._tabWidget.tabBarClicked.connect(lambda: self.toggle()) # SplitterManager
-		self._splitter.splitterHandleClicked.connect(lambda *x: self.splitterHandleClicked())
-		self._splitter.splitterHandleDoubleClicked.connect(lambda *x: self.toggle())
+		if hasattr(self._tabWidget, 'tabBarClicked'):
+			# QLoad FileList works differently
+			# Also note that there is no QTabBar.tabBarClicked signal in PyQt4,
+			# so we need to use _PyQt4TabBar with it
+			self._tabWidget.tabBarClicked.connect(lambda: self.toggle()) # SplitterManager
+			self._splitter.splitterHandleClicked.connect(lambda *x: self.splitterHandleClicked())
+			self._splitter.splitterHandleDoubleClicked.connect(lambda *x: self.toggle())
 
 	def toggle(self, expand=False, collapse=False, forceInitialCollapse=False):
 		# ToDO: Bottom tabs!

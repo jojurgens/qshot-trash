@@ -324,8 +324,10 @@ def set_sys_path():
 		syspath2.append(r'S:\pipeline\qscripts\studio\studio-master')
 
 	if deploy_config:
-		qs35 = os.path.normpath(deploy_config.ROOT + '/' + deploy_config.QSHOT_API_4_EXPORT)
+		qs35 = os.path.normpath(deploy_config.ROOT + '/' + deploy_config.QSHOT_35_EXPORT)
+		qs4  = os.path.normpath(deploy_config.ROOT + '/' + deploy_config.QSHOT4_EXPORT)
 		syspath2.append(qs35)
+		syspath2.append(qs4)
 
 	syspath3 = []
 	for p in syspath2 + sys.path:
@@ -528,13 +530,3 @@ def locate_imagemagick():
 		return local_dir
 	else:
 		return server_dir
-
-
-##if __name__=='__main__':
-##	from qshot.qt import QtGui,Qt,QtCore
-##	qapp = QtGui.QApplication([])
-##	print(123)
-##	thread = background_import()
-##	thread2 = background_import()
-##	print(234)
-##	qapp.exec_()

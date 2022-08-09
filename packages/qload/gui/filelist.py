@@ -23,8 +23,7 @@ class GroupedViewWidget(QtGui.QWidget):
 
 		self.splitter = stateful2.StatefulSplitter(self, self.app, 'qload/mainSplitter',
 		                                          stretchFactor = [(0,1),(1,0)],
-		                                          initialSize = (None, 30),
-		                                          collapse = True)
+		                                          initialSize = (None, 30))
 
 		#toolBar
 		# new ShotGun widget. Hopefully won't crash!
@@ -44,7 +43,9 @@ class GroupedViewWidget(QtGui.QWidget):
 		self.publishEvents = publishevents_panel2.PublishEventList(self, app)
 
 		if _RIGHTPANEL_TABS:
-			self.rightTabPanel = stateful2.StatefulTabWidget(self, self.app, 'QLOAD/RIGHTpANEL')
+			self.rightTabPanel = stateful2.StatefulTabWidget(self, self.app,
+															 'QLOAD/RIGHTpANEL',
+															 parentSplitter=None)
 			self.rightTabPanel.addTab(self.publishEvents, 'Snapshots')
 			self.rightTabPanel.setTabPosition(QtGui.QTabWidget.East)
 			self.splitter.addWidget(self.rightTabPanel)
