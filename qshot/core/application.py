@@ -652,7 +652,7 @@ def get_app_from_parent(widget, require_app=True):
 	i = 0
 	while 1:
 		for damn_mess in ('app','APP','appx','app2018','app18'):
-			if hasattr(widget, damn_mess):
+			if getattr(widget, damn_mess, None):
 				APP = getattr(widget, damn_mess)
 				isinstance(APP, Application)
 				if APP is not None and not APP:
@@ -739,9 +739,9 @@ def connect_app(thing, app=None, name='', require_app=True):
 		else:
 			name = thing.__class__.__name__
 	if not name:
-		raise AttributeError('Could not determine name')
+		raise AttributeError('Could not determine name of widget')
 
-	app.register_widget(name or thing.objectName(), thing)
+	app.register_widget(name, thing)
 	return app
 
 def restart_app(current):

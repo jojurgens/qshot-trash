@@ -24,7 +24,10 @@ def _extract_metadata(entity):
 
 	metadata_str = entity.get('_metadata', entity.get('Version>_metadata'))
 	if metadata_str:
-		metadata = eval(metadata_str)
+		try:
+			metadata = eval(metadata_str)
+		except:
+			return {}
 		if metadata.keys()==['mov_conversion']:
 			metadata = metadata['mov_conversion']
 
