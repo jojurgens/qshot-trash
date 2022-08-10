@@ -24,7 +24,6 @@ from qshot.qt.tank.tk_framework_qtwidgets.tags_completer import SgTagsEditorWidg
 from qshot.qt.widgets.auto_resizing_text_edit import AutoResizingTextEdit
 import qshot.qt.widgets.lineEdit2 as lineEdit2
 from qshot.api.cache import GigaCache
-from qshot.gui.form import form_save # from .
 from qshot.sql.schema import SCHEMA
 
 from . import form_save
@@ -332,8 +331,8 @@ class FormWidget(qg.QFrame):
 						values[name] = int(comboValue)
 			elif isinstance(widget, SgTagsEditorWidget):
 				values[name] = c.TAG_SEPARATOR.join(widget.get_value())
-			elif isinstance(widget, TagEditor3):
-				values[name] = c.TAG_SEPARATOR.join(widget.tags())
+##			elif isinstance(widget, TagEditor3):
+##				values[name] = c.TAG_SEPARATOR.join(widget.tags())
 			elif hasattr(widget, 'getValue'):
 				values[name] = widget.getValue()
 			else:
@@ -383,7 +382,7 @@ class FormWidget(qg.QFrame):
 	def _connectWidgetsToSave(self):
 		"""Adapted from messy ugly ``ShotDetails`` - trying to clean up this damn mess"""
 		import qshot.gui.form.form_widgets as form_widgets
-		from qshot.gui.widgets.tagEditor import TagEditor3
+##		from qshot.gui.widgets.tagEditor import TagEditor3
 		import qshot.qt.widgets.auto_resizing_text_edit as auto_resizing_text_edit
 		from qshot.qt.widgets.lineEdit2 import FunkyLineEdit
 
@@ -426,8 +425,8 @@ class FormWidget(qg.QFrame):
 			elif isinstance(widget, (qg.QCheckBox)):
 				widget.toggled[bool].connect(lambda *x: self.emitChanged())
 
-			elif isinstance(widget, (TagEditor3)):
-				widget.valueChanged.connect(lambda *x: self.emitChanged())
+			##elif isinstance(widget, (TagEditor3)):
+			##	widget.valueChanged.connect(lambda *x: self.emitChanged())
 
 			elif isinstance(widget, (TagEditor4)):
 				widget.valueChanged.connect(lambda *x: self.emitChanged())

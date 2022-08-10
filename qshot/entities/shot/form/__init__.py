@@ -1,2 +1,2 @@
 from __future__ import print_function, absolute_import
-from .shotform import MegaForm
+from .shotform import DetailsPanel

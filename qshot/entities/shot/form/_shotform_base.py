@@ -10,11 +10,11 @@ DETAILS_CONFIG_DEFAULTS = {
     'has_taskbox': False
 }
 
-class Details(QtGui.QWidget):
+class DetailsPanelBase(QtGui.QWidget):
 	def __init__(self, parent, APPX, project, mainPage, standalone=False):
 		self._log.debug('')
 		self.DICT = self.__dict__
-		super(Details, self).__init__(parent) # reload fail
+		super(DetailsPanelBase, self).__init__(parent) # reload fail
 		self.project = project
 		self.projectname = project['code']
 		self._standalone = standalone

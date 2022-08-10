@@ -24,7 +24,8 @@ from qshot.qt.tank.tk_framework_qtwidgets.tags_completer import SgTagsEditorWidg
 from qshot.qt.widgets.auto_resizing_text_edit import AutoResizingTextEdit
 import qshot.qt.widgets.lineEdit2 as lineEdit2
 from qshot.api.cache import GigaCache
-from qshot.gui.form import form_save # from .
+
+from . import form_save
 
 from . import form_save
 

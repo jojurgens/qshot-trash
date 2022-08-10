@@ -1,6 +1,7 @@
 from __future__ import print_function
 import os, time
 
+import qshot
 from qshot.qt import Qt, QtCore, QtGui
 from qshot import constants as c
 from qshot import Path
@@ -9,11 +10,10 @@ from qshot.lib.qpath import pathstr
 from qshot.config import default_projects
 import qshot.entities.project.page.project_columns as project_columns
 import qshot.entities.project.page.project_menu as project_menu
-import qshot.entities.project.form_old.project_details_old as project_details_old
 import qshot.projectpaths.fix_paths as fix_paths
 from qshot.qgrid import constants as qgconst
-from qshot.entities.project.form import project_form
 from qshot import loggers
+import qshot.entities.project.form.project_form2 as project_form2
 _debug = loggers.getLogger(__name__).debug
 
 class Page(entity_page.EntityPage):
@@ -24,17 +24,19 @@ class Page(entity_page.EntityPage):
 	    },
 	    'pageConfig2017': {
 	        'has_details': True,
-	        'siderbar_width': 200,
-	        'side_tabs': [
-	            ('Form', {'class': project_form.Form,
+	        'siderbar_width': 200
+	    }
+	}
+	if qshot._PROJECT_FORM:
+		_config_overrides['pageConfig2017']['side_tabs'] = [
+	            ('Form', {'class': project_form2.VeryNewForm,
 	                      'trf_pageType': 'Booooooo',
 	                      'trf_hello': '3disw-s',
 	                      'code': 'slate',
 	                      'name': 'Project Details Beta',
 	                      'icon': 'shotgun.User'}),
-			]
-	    }
-	}
+	]
+
 	_log = loggers.getLogger(__name__ + '.Page')
 
 	def __init__(self, *args, **kwargs):

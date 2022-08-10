@@ -366,7 +366,7 @@ def set_column_value(entity_type, ids, column, value, return_type='dict'):
 		return result
 
 
-def _set_record_value(record, column, value, validate=True, placeholder_hack=False):
+def _set_record_value(record, column, value, validate=True, placeholder_hack=None):
 	"""
 	Set value on an SqlAlchemy record. This is exactly the same as setting
 	the value directly on the record, but we route as many record updates as
@@ -376,6 +376,8 @@ def _set_record_value(record, column, value, validate=True, placeholder_hack=Fal
 	if value == qshot.NULL:
 		return qshot.NULL, None
 
+	if placeholder_hack is not None:
+		qshot.RAISE_HELL('placeholder_hack')
 	if placeholder_hack:
 		# Set value on SqlAlchemy record --------------------------------------
 		setattr(record, column, value)

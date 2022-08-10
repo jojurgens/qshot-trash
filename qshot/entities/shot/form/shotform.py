@@ -1,6 +1,6 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function, absolute_import
-__all__ = ['Details', 'Form', 'prent2']
+__all__ = ['DetailsPanel', 'Form', 'prent2']
 
 import warnings
 
@@ -46,11 +46,11 @@ if 0:
 
 	__x.EntityPage_Gui.hasMainTabs()
 
-class Details(_shotform_base.Details):
+class DetailsPanel(_shotform_base.DetailsPanelBase):
 	page_type = None
 	signal_detailsPageLoaded = QtCore.Signal(list) # 3i93jd QuickScrub
 
-	_log = loggers.getLogger(__name__+'.Details')
+	_log = loggers.getLogger(__name__+'.DetailsPanel')
 
 	_details_config_overides = {}
 	_resized  = QtCore.pyqtSignal()
@@ -70,9 +70,9 @@ class Details(_shotform_base.Details):
 
 	def _setupUi(self):
 		"""Ugly hack - all ui stuff should be moved to Form"""
-		# Note: Details.gui and Form.gui are the same (hacky)
+		# Note: DetailsPanel.gui and Form.gui are the same (hacky)
 
-		self._log.debug('Details._setupUi')
+		self._log.debug('DetailsPanel._setupUi')
 		from .ui import shot_form_kardemommeby_ui as shotform_ui
 
 		self.gui = shotform_ui.Ui_Form()
@@ -231,7 +231,7 @@ class Details(_shotform_base.Details):
 		self.entity_page._clearPage()
 
 	def reloadPanels(self, reloadGrid=False, caller=''):
-		caller += 'Details.reloadPanels >'
+		caller += 'DetailsPanel.reloadPanels >'
 
 		# Clear current_entity, so that when load() is called, it will
 		# reload the gui for current entity
@@ -245,7 +245,7 @@ class Details(_shotform_base.Details):
 
 		# Make the grid emit selectionChanged, which will force reloading entity in gui everywhere
 		self.controller().viewManager.currentView._emitSelectionChange('afterSelectionChanged',
-		                                                               'Details.reloadPanels')
+		                                                               'DetailsPanel.reloadPanels')
 
 	#---------------------------------------------------------------------------
 
@@ -256,7 +256,7 @@ class Details(_shotform_base.Details):
 	def _shotFormLoadSameAsMainGrid(self, parentRows, parentSelection,
 	                                parentFilters=-1,
 	                                caller='', force=True):
-		"""Called from Details.__init__() and EntityPage.finishedLoadingGrid() (when Controller emits
+		"""Called from DetailsPanel.__init__() and EntityPage.finishedLoadingGrid() (when Controller emits
 		``signal_dataLoaded``. Copies the data in mainTab's grid and applies it to
 		entityForm's grid"""
 
@@ -455,16 +455,13 @@ class Details(_shotform_base.Details):
 						w.setStyleSheet(styleSheet)
 
 
-MegaForm = Details
-
-
 class _FormBase(object):
 	_log = loggers.getLogger(__name__+'._FormBase')
 
 	def __init__(self, daddy, APPX, pconfig):
 		self._log.debug('_FormBase.__init__')
 		self.daddy = daddy
-		isinstance(self.daddy, Details)
+		isinstance(self.daddy, DetailsPanel)
 		self.app18 = qshot.core.connect_to_app2(self, APPX, 'DetailsForm')
 		self.pconfig = pconfig
 		self._popup_messages = []
@@ -961,7 +958,7 @@ class Form(_FormBase):
 					            % (name, str(widget)))
 
 	def _setupCompleters(self, refresh=False, which=None,
-	                     caller='Details._setupCompleters'):
+	                     caller='DetailsPanel._setupCompleters'):
 		if refresh:
 			self.pconfig = getPageConfig(self.daddy.projectname, True)
 			self.daddy.pconfig = self.pconfig
