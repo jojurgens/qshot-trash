@@ -36,9 +36,10 @@ class Dialog(QtGui.QDialog):
 	_checkBoxState = {'cache': True}
 	_qcacheVersion = QCACHE_DEFAULT_VERSION
 
-	def __init__(self, parent, projectname, mayaScenes, env, qcache_config):
+	def __init__(self, parent, projectname, mayaScenes, env, qcache_config,
+				 showQuestion=False, message=''):
 		super(Dialog, self).__init__(parent)
-		self.setWindowTitle('Submit your Shit')
+		self.setWindowTitle('Submit Cache')
 		self._mayaScenes = mayaScenes
 		self._projectname = projectname
 		self._env = env
@@ -53,7 +54,6 @@ class Dialog(QtGui.QDialog):
 		self.ui.setupUi(self)
 		self.ui.buttonBox.accepted.connect(self.accept)
 		self.ui.buttonBox.rejected.connect(self.close)
-		self.resize(525, 280)
 
 		self.ui.w_qcache_version.clear()
 		for version in qcacheVersions:
@@ -72,6 +72,15 @@ class Dialog(QtGui.QDialog):
 				cb.clicked.connect(self.getCommand)
 
 		self.getCommand()
+
+		if showQuestion:
+			self.ui.mainWidget.hide()
+			self.ui.messageLabel.setText(message)
+			self.ui.messageLabel.show()
+			self.resize(330, 120)
+		else:
+			self.ui.messageLabel.hide()
+			self.resize(525, 280)
 
 	def accept(self):
 		options = self.getOptions()
@@ -107,7 +116,8 @@ class Dialog(QtGui.QDialog):
 		self.__class__._checkBoxState = self.getOptions()
 		#self._checkBoxState['dev'] = self.ui.w_beta.isChecked()
 
-def submit_cache(entities, options=None, widget=None, show_dialog=True):
+def submit_cache(entities, options=None, widget=None,
+				 show_dialog=True, show_question=False, message=''):
 	"""
 	Constructs command for submitting cache jobs for given list of entities,
 	and calls corresponding scripts in QCache.
@@ -147,17 +157,31 @@ def submit_cache(entities, options=None, widget=None, show_dialog=True):
 		maya_scenes.setdefault(scenePath, [])
 		maya_scenes[scenePath].append(shot)
 
-	if not show_dialog:
-		commands = getCommand(entities[0]['projectname'], maya_scenes, options, env)
-		return _do_submit(commands)
-	else:
-		dialog = Dialog(widget, entities[0]['projectname'], maya_scenes, env, QCACHE)
+	##if show_question:
+	##	reply = QtGui.QMessageBox.question(widget,
+	##			                           'Submit Cache',
+	##			                           'Do you want to submit a final cache of your approved shots?',
+	##			                           QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+	##			                           QtGui.QMessageBox.Yes)
+	##	if reply == QtGui.QMessageBox.No:
+	##		return
+	##	else:
+	##		show_dialog = False
+	## standalone version not fully implemented, so enforce showing gui for now
+	###if not show_dialog:
+	###	commands = getCommand(entities[0]['projectname'], maya_scenes, options, env)
+	###	return _do_submit(commands)
+	###else:
+	if 1:
+		dialog = Dialog(widget, entities[0]['projectname'], maya_scenes, env, QCACHE,
+						showQuestion=show_question, message=message)
 		if dialog.exec_():
 			commands = dialog.getCommand()
 			output = _do_submit(commands)
 			if output:
 				import qshot.qt.widgets.dialogs as dlgs
-				textDialog = dlgs.TextDialog(widget, title='Boom Schackalacka', text='\n'.join(output))
+				textDialog = dlgs.TextDialog(widget, title='Boom Schackalacka',
+											 text='\n'.join(output))
 				textDialog.resize(800, 400)
 				textDialog.exec_()
 	qshot.core.support.Environment.restore()
