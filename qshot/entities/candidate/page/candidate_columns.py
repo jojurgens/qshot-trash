@@ -115,9 +115,6 @@ import qshot.gui.menus
 class ContextMenu(qshot.gui.menus.ViewContextMenu):
 	_log = loggers.getLogger(__name__)
 
-	def __init__(self, parent, *args, **kwargs):
-		super(ContextMenu, self).__init__(parent, *args, **kwargs)
-
 	def add_items(self):
 		from qshot.api.cache import GigaCache
 

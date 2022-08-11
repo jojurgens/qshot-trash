@@ -1254,7 +1254,7 @@ class EntityPage(object):
 		return errlog
 
 	def saveSettings(self):
-		if self.PANELS.centerTabWidget:
+		if hasattr(self, 'PANELS') and self.PANELS.centerTabWidget:
 			mainTabIndex = self.PANELS.centerTabWidget.currentIndex()
 
 			QtCore.QSettings(*self.app18._app_id_2018)\

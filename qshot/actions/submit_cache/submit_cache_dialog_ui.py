@@ -19,15 +19,31 @@ class Ui_Dialog(object):
 
 	def setupUi(self, Dialog):
 		Dialog.setObjectName(_fromUtf8("Dialog"))
-		Dialog.resize(736, 366)
+		Dialog.resize(736, 410)
 
 		self.verticalLayout_3 = QtGui.QVBoxLayout(Dialog)
 		self.verticalLayout_3.setObjectName(_fromUtf8("verticalLayout_3"))
 
+		self.messageLabel = QtGui.QLabel(Dialog)
+
+		font = QtGui.QFont()
+		font.setPointSize(9)
+		self.messageLabel.setFont(font)
+		self.messageLabel.setObjectName(_fromUtf8("messageLabel"))
+		self.verticalLayout_3.addWidget(self.messageLabel)
+
+		self.mainWidget = QtGui.QWidget(Dialog)
+		self.mainWidget.setMinimumSize(QtCore.QSize(0, 52))
+		self.mainWidget.setObjectName(_fromUtf8("mainWidget"))
+
+		self.horizontalLayout_6 = QtGui.QHBoxLayout(self.mainWidget)
+		self.horizontalLayout_6.setMargin(0)
+		self.horizontalLayout_6.setObjectName(_fromUtf8("horizontalLayout_6"))
+
 		self.horizontalLayout_4 = QtGui.QHBoxLayout()
 		self.horizontalLayout_4.setObjectName(_fromUtf8("horizontalLayout_4"))
 
-		self.widget = QtGui.QWidget(Dialog)
+		self.widget = QtGui.QWidget(self.mainWidget)
 		self.widget.setMaximumSize(QtCore.QSize(190, 16777215))
 		self.widget.setObjectName(_fromUtf8("widget"))
 
@@ -109,10 +125,11 @@ class Ui_Dialog(object):
 
 		spacerItem = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
 		self.verticalLayout_2.addItem(spacerItem)
+		self.groupBox.raise_()
 		self.w_assets.raise_()
 		self.horizontalLayout_4.addWidget(self.widget)
 
-		self.groupBox_2 = QtGui.QGroupBox(Dialog)
+		self.groupBox_2 = QtGui.QGroupBox(self.mainWidget)
 		self.groupBox_2.setObjectName(_fromUtf8("groupBox_2"))
 
 		self.horizontalLayout = QtGui.QHBoxLayout(self.groupBox_2)
@@ -123,7 +140,8 @@ class Ui_Dialog(object):
 		self.scenePath.setObjectName(_fromUtf8("scenePath"))
 		self.horizontalLayout.addWidget(self.scenePath)
 		self.horizontalLayout_4.addWidget(self.groupBox_2)
-		self.verticalLayout_3.addLayout(self.horizontalLayout_4)
+		self.horizontalLayout_6.addLayout(self.horizontalLayout_4)
+		self.verticalLayout_3.addWidget(self.mainWidget)
 
 		self.horizontalLayout_5 = QtGui.QHBoxLayout()
 		self.horizontalLayout_5.setObjectName(_fromUtf8("horizontalLayout_5"))
@@ -146,6 +164,7 @@ class Ui_Dialog(object):
 
 	def retranslateUi(self, Dialog):
 		Dialog.setWindowTitle(_translate("Dialog", "Submit Your Shit", None))
+		self.messageLabel.setText(_translate("Dialog", "Message blablabla", None))
 		self.label_3.setText(_translate("Dialog", "QCache:", None))
 		self.groupBox.setTitle(_translate("Dialog", "Options", None))
 		self.w_cache.setText(_translate("Dialog", "Cache", None))

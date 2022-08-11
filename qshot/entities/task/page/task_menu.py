@@ -252,7 +252,7 @@ class TaskSummaryMenu(_TaskSummaryMenu_base,
 
 	_log = loggers.getLogger(__name__+'.TaskSummaryMenu')
 
-	def __init__(self, parent, APPX=None, show_task_history=True):
+	def __init__(self, parent, APPX=None, show_task_history=True, *args, **kwargs):
 		QtGui.QMenu.__init__(self, parent)
 		#self._log.debug('')
 		self.parent_menu = self

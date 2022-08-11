@@ -365,26 +365,31 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 
 	def __misc(self): pass
 
-	def _hideThings(self):
+	def _hideThings(self, what):
 		# Bug: self.parts_of_gui_hidden is an app wide setting; should be page specific
 		# TODO: Move to PageLayout or something
 		self._log.debug('')
 		page_layout = self.pageManager.currentPage().GUI.page_layout
-		hidden = getattr(self, 'parts_of_gui_hidden', False)
-		showhide = not hidden
+		if what=='header':
+			self.gui.widget.setVisible(not self.gui.widget.isVisible())
+		elif what=='sidebar':
+			self.page().GUI.togglePane(sideBarX=True)
+		elif what=='panels':
+			hidden = getattr(self, 'parts_of_gui_hidden', False)
+			showhide = not hidden
 
-		for name in ('centerSplitter_bottomContentWidget', 'mainSplitter_contentRight'):
-			widget = page_layout[name]
-			if widget:
-				if hidden:
-					widget.show()
-				else:
-					widget.hide()
-		self.parts_of_gui_hidden = not hidden
-		if self.parts_of_gui_hidden:
-			self.showPopupThing('Panels hidden. Press | to show them again')
-		else:
-			self.hidePopupThing()
+			for name in ('centerSplitter_bottomContentWidget', 'mainSplitter_contentRight'):
+				widget = page_layout[name]
+				if widget:
+					if hidden:
+						widget.show()
+					else:
+						widget.hide()
+			self.parts_of_gui_hidden = not hidden
+			if self.parts_of_gui_hidden:
+				self.showPopupThing('Panels hidden. Press Control + | to show them again')
+			else:
+				self.hidePopupThing()
 
 	#@qshot.catch_errors
 	def setFontSize(self, x='', processEvents=True):
@@ -481,8 +486,14 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 				('Space',          lambda: window.cmd_play(True), 'Play selected in Rv'),
 				('Q',              lambda: window.cmd_play(quickPreview=True), 'Play single shot/version in DJV'),
 
-				('`',              lambda: window._hideThings(),   'Toggle showing bottom and right panels'),
-				('|',              lambda: window._hideThings(),   'Toggle showing bottom and right panels'), # same as ` on Norwegian keyboards
+				('`',             lambda: window._hideThings('header'),     'Toggle showing bottom and right panels'),
+				('|',             lambda: window._hideThings('header'),     'Toggle showing bottom and right panels'), # same as ` on Norwegian keyboards
+
+				('Ctrl+`',        lambda: window._hideThings('panels'),   'Toggle showing bottom and right panels'),
+				('Ctrl+|',        lambda: window._hideThings('panels'),   'Toggle showing bottom and right panels'), # same as ` on Norwegian keyboards
+
+				('Alt+`',        lambda: window._hideThings('sidebar'),   'Toggle showing left sidebar'),
+				('Alt+|',        lambda: window._hideThings('sidebar'),   'Toggle showing left sidebar'), # same as ` on Norwegian keyboards
 
 				('Ctrl+Left',      lambda: self.hotkeyPressed('Ctrl+Left'),  'Previous Something'),
 				('Ctrl+Right',     lambda: self.hotkeyPressed('Ctrl+Right'), 'Next Something'),
@@ -608,6 +619,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 
 		if self.isMaximized():
 			self.showNormal()
+			QtGui.QApplication.processEvents()
 			self.hide()
 
 		self.settingsWrite()
@@ -628,7 +640,6 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		QSettings are handled by ``GuiConfig``'''
 		_PREFSLOG.debug('')
 		self.app.preferences2018.save_preferences()
-		##self.config_global.save()
 
 	@qshot.catch_errors
 	def restoreWindowSettings(self):
