@@ -74,13 +74,13 @@ class Dialog(QtGui.QDialog):
 		self.getCommand()
 
 		if showQuestion:
-			self.ui.mainWidget.hide()
+			#self.ui.mainWidget.hide()
 			self.ui.messageLabel.setText(message)
 			self.ui.messageLabel.show()
-			self.resize(330, 120)
-		else:
-			self.ui.messageLabel.hide()
-			self.resize(525, 280)
+		#	self.resize(330, 120)
+		#else:
+		#	self.ui.messageLabel.hide()
+		#	self.resize(525, 280)
 
 	def accept(self):
 		options = self.getOptions()

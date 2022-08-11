@@ -616,6 +616,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 
 		if self.isMaximized():
 			self.showNormal()
+			QtGui.QApplication.processEvents()
 			self.hide()
 
 		self.settingsWrite()
@@ -636,7 +637,6 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		QSettings are handled by ``GuiConfig``'''
 		_PREFSLOG.debug('')
 		self.app.preferences2018.save_preferences()
-		##self.config_global.save()
 
 	@qshot.catch_errors
 	def restoreWindowSettings(self):
