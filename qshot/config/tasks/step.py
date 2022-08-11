@@ -2,7 +2,7 @@ from __future__ import print_function
 from qshot.qsix import basestring
 
 __all__ = ['Step', 'Steps3', 'STEPS3',
-           'get_artists', 'get_steps', 'get_steps', 'get_steps_all',
+           'get_artists', 'get_steps', 'get_steps', 'get_steps_all', 'sort_steps',
            'get_step_icon', 'get_task_link_type', 'sort_tasks_by_step']
 
 import time
@@ -103,6 +103,8 @@ class _Steps(sdict):
 	]
 
 	def __init__(self, steps=None):
+		qshot.RAISE_HELL('This so dead')
+
 		steps =  steps or self.__things
 		self._step_by_code, self._step_by_name, self._step_by_weight = {}, {}, []
 
@@ -116,11 +118,13 @@ class _Steps(sdict):
 		self.__dict__.update(self._step_by_name)
 
 	def get(self, key, default=None):
+		qshot.RAISE_HELL('This so dead')
 		if default is None:
 			default = self._none
 		return self.__dict__.get(key, default)
 
 	def all(self):
+		qshot.RAISE_HELL('This gonna be rfactorz')
 		return [v for k,v in self.__dict__.items() if not k.startswith('_')]
 
 
@@ -240,6 +244,7 @@ class Steps3(_Steps):
 		return steps
 
 	def get_NEW_steps(self, entity_type, steps, playable):
+		qshot.RAISE_HELL('da fuk wat')
 		steps_cleaned = []
 		for step in steps:
 			code = step['code']
@@ -284,6 +289,15 @@ def sort_tasks_by_step(entities):
 		sortdict[key] = e
 	return [sortdict[k] for k in sorted(sortdict.keys())]
 
+def sort_steps(steps):
+	"""Sort a list of steps by weight"""
+	sorted_steps = []
+	for st in steps:
+		weight = STEPS3._all.get(st).weight
+		sorted_steps.append((weight, st))
+	sorted_steps.sort()
+	return [st[1] for st in sorted_steps]
+
 
 def get_steps(entity_type, projectname='', playable=False):
 	if entity_type=='stupid_tasknote_hack':
@@ -309,7 +323,7 @@ tm = time.time()
 STEPS3 = Steps3()
 tm = _timing._time_load('  config_tasks.STEPS3', tm)
 
-
+"""
 if __name__=='__main__':
 	all_steps = get_steps_all()
 	by_weight = by_weight = sorted([st for st in all_steps.values()
@@ -332,3 +346,4 @@ if __name__=='__main__':
 	print(hakke_steps[0] + '+')
 	print('%% %s' % hakke_steps[0])
 	print('[] {0}'.format(hakke_steps[0]))
+"""

@@ -18,10 +18,10 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 	def getColumnsData(self):
 		gridConfig = self.gridConfig
 		qclock = gridConfig.get('showingInQClock', False)
-
+		sortColumn = 'defaultSortColumn' if qshot._QGRID_SORTING else 'SORT_FIELD'
 		columnConfig = [
 			('hack',         '.',            'str',        False,   {'hidden':True, 'private':True}),
-			('SORT_FIELD',   '',             'int',        False,   {'hidden':True, 'private':True}),
+			(sortColumn,     '',        'int',        False,   {'hidden':True, 'private':True}),
 			('thumbnail',    '',             'filmstrip',  False,   {}),
 			('id',           '',             'id',         False,   {'hidden': True}),
 			TaskProjectColumn(),
@@ -67,7 +67,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 			'no_grouping': ['code', 'thumbnail','id','hack',  'created_by_str',
 							'created_at', 'updated_by_str', 'updated_at', 'sg'],
 			'defaultColumnWidths':  {' ': 0,
-									 'SORT_FIELD': 0,
+									 'defaultSortColumn': 0,
 									 'bid_days': 31,
 									 'code': 163,
 									 'created_at': 65,

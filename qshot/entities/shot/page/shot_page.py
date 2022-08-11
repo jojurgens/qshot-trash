@@ -168,7 +168,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			entities = args.pop('entities', self._pageSelectedEntities())
 			try:
 				import qshot.actions.submit_cache as sub
-				sub.submit_cache(entities, widget=self.widget)
+				sub.submit_cache(entities, widget=self.widget, **args)
 			except Exception as err:
 				self.app18.window.show_traceback(err, raise_exception=True)
 

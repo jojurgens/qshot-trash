@@ -3,9 +3,9 @@ The Completer widget is a piece of shit and needs to be updated or replaced.
 """
 import _bootstrap
 from qshot.qt import QtGui, QtCore, Qt
-from qshot.qgrid3.delegates import BaseDelegate
 from qshot.lib.qdebug.testdata import ANIMALS
 from _demo_delegates import MouseTrackingDelegate
+from qshot.qgrid3.delegates import BaseDelegate
 
 
 class EditWidget(QtGui.QWidget):
@@ -259,11 +259,15 @@ class Window(QtGui.QMainWindow):
 			model.setData(model.index(i, 2), str(i))
 		self.sourceView.setModel(model)
 
-if __name__ == '__main__':
-	qapp = QtGui.QApplication([])
+
+def run(exec_=True):
+	if exec_:
+		qapp = QtGui.QApplication([])
 	window = Window()
-	##app = _bootstrap.QgridDemoApp()
-	##app.window = app.window
-	##app.gui.apply_dark_scheme()
 	window.show()
-	qapp.exec_()
+	if exec_:
+		qapp.exec_()
+	return window
+
+if __name__ == '__main__':
+	run()

@@ -40,7 +40,9 @@ class StatefulWidget(object):
 		self.setObjectName(objectName2018)
 
 		# Subclass may have already connected to app
-		if not hasattr(self, 'app18'):
+		if app:
+			self.app18 = qshot.connect_app(self, app)
+		elif not hasattr(self, 'app18'):
 			self.app18 = qshot.connect_app2018(self)
 		self._settingsApplied = False
 
@@ -393,7 +395,7 @@ class StatefulTabWidget(QtGui.QTabWidget, StatefulWidget):
 			# Seems QTabBar in PyQt4 has no tabBarClicked signal
 			tb = _PyQt4TabBar(self)
 			self.setTabBar(tb)
- 		self.tabBar().tabBarClicked.connect(lambda x: self.toggleCollapse(x)) # StatefulTabWidget
+		self.tabBar().tabBarClicked.connect(lambda x: self.toggleCollapse(x)) # StatefulTabWidget
 		self.tabBar().setObjectName(self.objectName() + '/tabBar')
 		isinstance(self.app18, qshot.core.Application) # WingIde
 		#self.toggleCollapse(None, collapse=True)

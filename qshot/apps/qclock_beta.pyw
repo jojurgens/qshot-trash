@@ -13,7 +13,7 @@ def show_splashscreen():
 	global _SPLASHSCREEN_PROCESS
 	import subprocess
 	splashscript = __file__.split('apps')[0] + '/apps/qclock/gui/splashscreen.py'
-	_SPLASHSCREEN_PROCESS = subprocess.Popen(r'python ' + splashscript,
+	_SPLASHSCREEN_PROCESS = subprocess.Popen(r'C:/Python27/pythonw.exe ' + splashscript,
 	                                         stdout=subprocess.PIPE, shell=False,
 	                                         creationflags=0x08000000)
 if __name__ == '__main__':

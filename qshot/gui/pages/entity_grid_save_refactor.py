@@ -321,4 +321,8 @@ def saveTask2018(self, args):
 		# todo: Reload parent when this is called from subtab
 		self.GUI.panels['noteWidget'].reloadNotes()
 
+	if args['step']=='anim' and all([e.get('status')=='apr' for e in args['entities']]):
+		self._command_delegator(c.SUBMIT_CACHE, {'show_question': True,
+												 'message': 'Do you want to submit a final cache of approved shots?' })
+
 	self.widget.setCursor(Qt.ArrowCursor)

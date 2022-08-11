@@ -222,7 +222,7 @@ DEV = False #USERNAME=='jo.jurgens' and 'dev' in __file__
 DEV2022 = USERNAME=='jo.jurgens' and 'dev' in __file__
 
 # Friendly debug stuff and gui helpers without side effects
-DEBUGMODE = DEV2022
+DEBUGMODE = USERNAME=='jo.jurgens' and 'dev' in __file__.lower()
 
 
 KARDEMOMME_FIXES = False

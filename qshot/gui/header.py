@@ -1,6 +1,6 @@
 from __future__ import print_function, absolute_import, division
 
-import os, time
+import os, time, sys
 import qshot
 import _qshot_bootstrap
 from qshot import Path
@@ -30,17 +30,18 @@ from qshot.qsix import unicode
 from qshot.qsix import basestring
 LOG = loggers.getLogger(__name__)
 
-_moreDebugButtons = False # qshot.USERNAME in ('jo', 'jo.jurgens') or 'dev' in __file__
+_debugButtons = qshot.DEBUGMODE
+_moreDebugButtons = False
 _OPTIONS = {
     'button_duplicate':  _moreDebugButtons,
-    'button_logwindow':  qshot.DEBUGMODE,
-    'button_tooltip':    qshot.DEBUGMODE,
+    'button_logwindow':  _debugButtons,
+    'button_tooltip':    _debugButtons,
     'button_reload':     _moreDebugButtons,
     'button_restart':    _moreDebugButtons,
-    'button_save':       qshot.DEBUGMODE,
+    'button_save':       _debugButtons,
     'button_wing':       _moreDebugButtons,
     'button_debugMenu':  False,
-	'button_timing':     qshot.DEBUGMODE,
+	'button_timing':     _debugButtons,
 	'button_qlaunch':    True,
 	'button_help':       True,
     'note_count_thread': False
@@ -245,22 +246,31 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 					self._parent.currentPage().reloadGridFromPage()
 
 	def _addButtons(self):
-		def button(icon, tip, clicked, objectName='', fixedSize=None):
+		def button(icon, tip, clicked, objectName='', fixedSize=None, **kwargs):
 			assert isinstance(objectName, basestring)
 			if not objectName:
 				objectName = '%sButton' % tip.replace(' ', '')
 			fixedSize = fixedSize or (30, 16)
-			return qtw.PushButton(self._parent, '', icon,
+			return qtw.PushButton(self._parent, kwargs.pop('text', ''), icon,
 								  flat=True, fixedSize=fixedSize,
 								  toolTip = tip,
 								  clicked = clicked,
-								  parentLayout = self.horizontalLayout_3)
+								  parentLayout = self.horizontalLayout_3,
+								  **kwargs)
 
 		lay = self.horizontalLayout_3
 
 		if _OPTIONS['button_help']:
 			helpButton = button(qicons.icons.kukmerke.QIcon, 'Show Help',
 								lambda x: self._parent.setPage('Help', None))
+
+		if qshot._PY3:
+			butt = button(qicons.logos.python.QIcon,
+						  ' '.join(sys.version), None, 'py3butt',
+						  text = 'Python 3',
+						  styleSheet='color:red; font-weight: bold')
+			butt.setFixedWidth(100)
+
 
 		if _OPTIONS['button_qlaunch']:
 			self.qlaunchButton = button(qicons.qvisten.qvisten_bw.QIcon, 'QLaunch', None)
