@@ -18,9 +18,99 @@ PRTIME= loggers.print_timing
 HRS_PER_DAY = 7.5 # dbconfig
 
 
+def inject_taskwork_data(link_type, tasks, taskworks=None, shots_seqs=None, debug=False, inject=True):
+	if not tasks:
+		return
+	if taskworks is None:
+		taskworks, shots_seqs = get_taskworks(link_type, tasks)
+	result = {}
+	for t in tasks:
+		if debug:
+			taskwork_keys = ['remain1_days', 'remain1_hours', 'remain2_days', 'remain2_hours',
+		                     'remain_total_days', 'timelogs', 'worked1_days', 'worked1_hours',
+		                     'worked2_days', 'worked2_hours', 'worked_total_days']
+
+			orig_data = {k: t.pop(k) for k in taskwork_keys if k in t}
+		if taskworks:
+
+			if t['link_type'] in ('Asset', 'Sequence'):
+				task_timelogs = taskworks.get(t['id'], [])
+			else:
+				# The timelogs are linked to sequence tasks, while here we're dealing
+				# with tasks linked to shots. We need to find all corresponding shot
+				# tasks for shots in each sequence
+				sequence_id = shots_seqs[t['shot_id']] # dict saved above of shots/seqs
+				key = (sequence_id, t['step'])
+				task_timelogs = taskworks.get(key, [])
+
+			merge_hours = _merge_qore_triptex_hours(t, task_timelogs,
+				                                    delete_none_asset_entries=False)
+			if debug:
+				if orig_data != merge_hours:
+					qshot.RAISE_HELL('taskwork refactor fail, oh no')
+					return
+
+			if isinstance(t, dict):
+				t.update(merge_hours)
+			else:
+				t._update_data(merge_hours)
+
+			t['_goddamn_qore_tripletex_qclock_pain'] = merge_hours
+			t['_goddamn_qore_tripletex_qclock_pain']['tripletex_placeholder'] = False
+
+			result[t['id']] = {
+			    'task': qshot._entity_hash(t),
+			    'taskwork_data': merge_hours,
+			    'placeholder': False
+			}
+		else:
+			# This is an older project with Tripletex tasks only
+			# Add columns excpected by TaskSummary delegate
+			whored, remaining = t['worked'] or 0, t['remaining'] or 0
+			assert c.TASK_WORKED == 'worked_total_days'
+			assert c.TASK_REMAIN == 'remain_total_days'
+			ugly_merge_placeholder = {
+				'timelogs':     [],
+				'worked1_hours':      whored * 7.5,
+				'worked2_hours':      whored * 7.5,
+				'worked1_days':       whored,
+				'worked2_days':       whored,
+				#'worked_total_hours': whored * 7.5, # deprecated
+				c.TASK_WORKED:        whored,
+				#'remain_total_hours': remaining * 7.5,# deprecated
+				c.TASK_REMAIN:        remaining
+			}
+			if debug:
+				wrongnesses = []
+				for k, v in ugly_merge_placeholder.items():
+					if orig_data[k] != v:
+						# KARDEMOMME WRONKNESSES (probably Tripletex something, i dont give a fuck)
+						# z-test_model: worked2_days: 0.0/1.5
+						# z-test_model: worked2_hours: 0/11.25
+						# tommy_shapes: worked2_days: 0.0/1.63
+						# tommy_shapes: worked2_hours: 0/12.225
+						wrongnesses.append('* /*- / */ WRONK %s: %s: %s/%s' % (t['code'], k, orig_data[k], v))
+						print(wrongnesses[-1])
+					if wrongnesses:
+						qshot.RAISE_HELL(str(wrongnesses))
+						return
+
+			if isinstance(t, dict):
+				t.update(ugly_merge_placeholder)
+			else:
+				t._update_data(ugly_merge_placeholder)
+			t['_goddamn_qore_tripletex_qclock_pain'] = ugly_merge_placeholder
+			t['_goddamn_qore_tripletex_qclock_pain']['tripletex_placeholder'] = True
+
+			result[t['id']] = {
+			    'task': qshot._entity_hash(t),
+			    'taskwork_data': ugly_merge_placeholder,
+			    'placeholder': True
+			}
+	return result
 
 
-def _get_taskworks(link_type, tasks):
+def get_taskworks(link_type, tasks):
 	if not tasks:
 		return {}, None
 	if link_type in ('Sequence', 'Asset'):
@@ -34,10 +124,10 @@ def _get_taskworks(link_type, tasks):
 			taskworks[tw['task_id']].append(tw)
 		return taskworks, None
 	else:
-		shots_seqs, taskworks = _get_seqshot_taskworks(tasks)
+		shots_seqs, taskworks = get_seqshot_taskworks(tasks)
 		return (taskworks, shots_seqs)
 
-def _get_seqshot_taskworks(tasks):
+def get_seqshot_taskworks(tasks):
 	# taskworks are linked to seqs, so we need an extra query here, damnit
 	steps = list(set(t['step'] for t in tasks))
 	shot_ids = list(set(t['shot_id'] for t in tasks))

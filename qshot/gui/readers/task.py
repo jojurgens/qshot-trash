@@ -56,7 +56,7 @@ def find_tasks(filters, limit=None, query_name=''):
 			if ltyp in ('stupid_tasknote_hack', 'Shot'):
 				taskworks = {}
 			else:
-				taskworks, _ = twread._get_taskworks(ltyp, tasks_of_type)
+				taskworks, _ = twread.get_taskworks(ltyp, tasks_of_type)
 
 			for t in tasks_of_type:
 				taskworks_for_this_task = taskworks.get(t['id'], [])
@@ -163,7 +163,7 @@ def fetch_linked_tasks(link_type,
 	# Fix 2022-08: Separate TaskWork stuff from bo0ring gui reader stuff
 
 	if tasks:
-		taskworks, shots_seqs = twread._get_taskworks(link_type, tasks)
+		taskworks, shots_seqs = twread.get_taskworks(link_type, tasks)
 
 	entity_list = dict((x['id'],x) for x in entity_list)
 	for t in tasks:
@@ -223,6 +223,11 @@ def fetch_linked_tasks(link_type,
 		if inject:
 			parent_entity['tasks'] = tasks_by_entity.get(parent_entity['id'], [])
 
+	# And then the QClock/TaskWork ugliness...
+	# DOING IT SECOND TIME WHILE TESTING - we\ll remove the above and only use
+	# twread.inject_taskwork_dataI() once we're certain it's working
+	twread.inject_taskwork_data(link_type, tasks, taskworks=None, shots_seqs=None, debug=True)
+
 	for id in entity_list.keys():
 		if id not in tasks_by_entity:
 			tasks_by_entity[id] = []
@@ -240,7 +245,7 @@ def fetch_linked_tasks(link_type,
 	return result
 
 """ Moved to taskwork.py
-def _get_taskworks(link_type, tasks):
+def get_taskworks(link_type, tasks):
 	if not tasks:
 		return {}, None
 	if link_type in ('Sequence', 'Asset'):
@@ -254,10 +259,10 @@ def _get_taskworks(link_type, tasks):
 			taskworks[tw['task_id']].append(tw)
 		return taskworks, None
 	else:
-		shots_seqs, taskworks = _get_seqshot_taskworks(tasks)
+		shots_seqs, taskworks = get_seqshot_taskworks(tasks)
 		return (taskworks, shots_seqs)
 
-def _get_seqshot_taskworks(tasks):
+def get_seqshot_taskworks(tasks):
 	# taskworks are linked to seqs, so we need an extra query here, damnit
 	steps = list(set(t['step'] for t in tasks))
 	shot_ids = list(set(t['shot_id'] for t in tasks))
