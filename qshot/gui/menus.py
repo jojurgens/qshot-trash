@@ -1300,6 +1300,13 @@ class ExportMenu(QtGui.QMenu):
 			makeAction(self, **actions['export_entitylist_webpage'])
 			makeAction(self, **actions[c.EXPORT_GALLERY_HTML])
 
+		if entity_type=='Sequence' and qshot.DEBUGMODE:
+			self.addSeparator()
+			makeAction(self, **actions['fredsfunkyflyer_anim_start'])
+			makeAction(self, **actions['fredsfunkyflyer_anim_end'])
+			makeAction(self, **actions['fredsfunkyflyer_light_start'])
+			makeAction(self, **actions['fredsfunkyflyer_light_end'])
+
 		if 'carlos_window' in actions:
 			self.addSeparator()
 			makeAction(self, **actions['carlos_window'])

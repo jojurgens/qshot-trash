@@ -177,15 +177,17 @@ def export_webpage(what, entities, **kwargs):
 
 	elif what.startswith(c.EXPORT_FREDSFUNKYFLYER):
 		if not isinstance(entities[0], basestring):
+			projectname = entities[0]['projectname']
 			if entities[0]['entity_type']=='Shot':
 				entities = set([x['seqname'] for x in entities])
 			else:
 				entities = [x['code'] for x in entities]
-		#export_data.funky_fred(kwargs['operation'], kwargs['step'], entities)
-		command = ('{python} {pyfile} {seqnames} {operation} {step}'
+
+			command = ('{python} {pyfile} {projectname} {seqnames} {operation} {step}'
 		           .format(python = qshot._PYTHON,
-		                   pyfile = Path(qshot.ROOT, 'apps/export_data/freds_funky_flyer.py'),
+		                   pyfile = Path(qshot.ROOT, 'apps/export_data/_deprecated/freds_funky_flyer/funky_fred.py'),
 		                   seqnames = ','.join(entities),
+						   projectname = projectname,
 		                   **kwargs))
 		print(command)
 		subprocess.Popen(command)
