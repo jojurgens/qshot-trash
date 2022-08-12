@@ -4,25 +4,18 @@ qshot
 Now with new and better bugs
 
 ##3.7.5
-* Don't pass app to ViewContextMenu
-* QClock: Use Projex boxes in TaskWork page; hide zero option
-* QClock: TaskWork day entry bugfix - set id correctly
-* QClock: Set Qore hours value to None if it is zero
-* QClock: Zero all values in row, delete TaskWork row
-
-  Gui splitter/subtabs - collapse & expand tabs
-  Gui splitter/subtabs - save/restore splitter size, current tab.
-  Fixes & cleaning
-  Gui splitter/subtabs - save/restore splitter state. Mega refactor!
-  Gui: EntityTabs inherits stateful TabWidget instead of SplitTabWIdget
-  Stateful splitter: Set minimum width or height of collapsed splitter panes, so that tabBar shows
-  Gui page layout: Replace old StatefulSplitter with new one
-  Gui: Fixed saving preferences on stateful2.py widgets
-  Gui: Deprecated SplitTabWidget - using stateful TabWidget instead for subtabs
-  Fixes
-  Gui: restore PageSet tab selection. Not really working, so testing only
-  Gui: Save/restore page settings - Main ShotList/ShotDetails selection
-  
+* Gui splitter/subtabs
+  - Collapse & expand tabs. 
+  - Save/restore splitter size
+  - Deprecated SplitTabWidget - using stateful TabWidget instead for subtabs
+  - Restore PageSet tab selection. Not really working, so testing only
+* Submit cache when anim status is set to final
+* Toggle sidebar/header/subtabs with hotkeys
+* QClock: 
+  - Use Projex boxes in TaskWork page; hide zero option
+  - TaskWork day entry bugfix - set id correctly
+  - Set Qore hours value to None if it is zero
+  - Zero all values in row, delete TaskWork row 
   
 
 ##3.7.4
