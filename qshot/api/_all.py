@@ -28,9 +28,6 @@ if __prnt__:
 
 	tm = time.time()
 
-import MySQLdb
-##if __prnt__: tm = _print_time('MySQLdb', tm)
-
 import sqlalchemy
 ##if __prnt__: tm = _print_time('sqlalchemy', tm)
 

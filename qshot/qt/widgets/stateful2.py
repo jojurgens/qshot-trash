@@ -17,10 +17,10 @@ from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.style as qtstyle
 from qshot import loggers
 
-_DEBUG_PRINTING = True
+_DEBUG_PRINTING = False
 def _dbgprint(msg, widget):
 	if _DEBUG_PRINTING:
-		print('*** %s *** %s' % (msg, widget.objectName()))
+		_dbgprint('*** %s *** %s' % (msg, widget.objectName()))
 
 class StatefulWidget(object):
 	_objectNames = []
@@ -142,13 +142,13 @@ class SplitterHandle(QtGui.QSplitterHandle):
 		index = splitter.indexOf(self)
 		self.splitterHandleClicked.emit(index, int(event.buttons()))
 		self.repaint()
-		print('PRESS')
+		_dbgprint('PRESS')
 		self._justPressedMouse = True
 		super(SplitterHandle, self).mousePressEvent(event)
 
 	def mouseMoveEvent(self, event):
 		if self._justPressedMouse:
-			print('Moving splitter')
+			_dbgprint('Moving splitter')
 			self.movingSplitterHandle.emit()
 		self._justPressedMouse = False
 		super(SplitterHandle, self).mouseMoveEvent(event)
@@ -252,9 +252,9 @@ class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
 		return handle
 
 ##	def _splitterHandleMoving(self):
-##		print(self.sizes())
+##		_dbgprint(self.sizes())
 ##		if self.sizes()[1] < 30:
-##			#print('GO FUCK YOURSELF, BABY')
+##			#_dbgprint('GO FUCK YOURSELF, BABY')
 ##			self._shittySplitterHackOhNo.emit()
 
 
@@ -547,7 +547,7 @@ class StatefulTabWidget(QtGui.QTabWidget, StatefulWidget):
 				splitter.setSizes([splitter.height()-tabwCollapsedSize,
 				                   tabwCollapsedSize])
 				#def bikkjetryne():
-				#	print('BIKKJE')
+				#	_dbgprint('BIKKJE')
 				#	tabw.setMaximumHeight(12345)
 				#QtCore.QTimer.singleShot(1000, bikkjetryne)
 				#tabw.show()

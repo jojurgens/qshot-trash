@@ -2,9 +2,9 @@ __all__ = ['find', 'find_user', 'baked_query']
 
 
 import time, datetime as dt
+from qshot.qsix import reload
 
 import qshot
-from qshot.qsix import reload
 from ..find import find as api_find
 from . import util
 
@@ -70,3 +70,10 @@ def baked_query(args: dict):
 		data = getattr(requests, name)(**args)
 
 	return util.prepare_results(data, debug=debug)
+
+
+def get_csv(project, entity_type):
+	from qshot.apps.export_data import export_entitylist
+	reload(export_entitylist)
+	text = export_entitylist.export_assets(project, entity_type.capitalize())
+	return text

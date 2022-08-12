@@ -331,9 +331,14 @@ class PageManager(QtGui.QWidget):
 			if 'python' in qshot.EXECUTABLE:
 				headerWidget.setActive(True)
 				if not os.getenv('QSHOT_SQLITE'):
-					defaultProject = qshot.config.projects.default_projects['default']
-					testProject = self.app18.cache.projects.get(defaultProject)
-					self.window().gui._updateProjectButton(testProject)
+					try:
+						defaultProject = qshot.config.projects.default_projects['default']
+						testProject = self.app18.cache.projects.get(defaultProject)
+						self.window().gui._updateProjectButton(testProject)
+					except Exception as err:
+						# Probably default project project found - possibly because
+						# we're running with a clean new Qshot
+						qshot.report_exception()
 			return page
 		else:
 			self.stackedLayout.setCurrentWidget(page.PAGESET_HACK)

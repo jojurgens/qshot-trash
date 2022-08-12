@@ -1,4 +1,5 @@
 from __future__ import print_function, division, absolute_import
+from qshot.qsix import long
 
 import os, sys, time
 
