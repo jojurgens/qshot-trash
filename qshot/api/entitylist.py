@@ -88,7 +88,7 @@ class _TaskMixin(object):
 		# TODO 2016-06-27: Dont do this if we have any filters, or make it an option
 		enttype = self.entity_type.lower()
 		if step or status or user:
-			print('Warning: Merging incomplete tasklist into %s' % self.repr_object())
+			print('Warning: Merging incomplete tasklist into %s' % self._repr_object())
 		_base.merge_parents_children(parents        = entities,
 		                             attr_on_parent = RELX+'tasks',
 		                             children       = all_tasks,
