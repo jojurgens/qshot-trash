@@ -13,7 +13,7 @@ def load_takes(self, projectname, filters, step, load_id):
 							map_entity=False,
 							query_name='q::load_takes')
 	if not result_takes:
-		self.parent.clear()
+		self.parent._clearGrid()
 		return
 
 	for take in result_takes.data:
