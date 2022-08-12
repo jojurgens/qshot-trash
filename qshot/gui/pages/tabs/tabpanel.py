@@ -219,7 +219,7 @@ class PagePanel(stateful2.StatefulSplitter):
 			filters = {'conditions': {
 				'conditions': [['shot_id', 'is', shot_ids]],
 				'operator': 'and'}}
-			if 'SubTabs/%s' % circlejerk.TABNAMES.version in self.objectName():
+			if '/SubTabs-bottom/%s' % circlejerk.TABNAMES.version in self.objectName():
 				# oh dear, this is SCREAMING for a refactor > extract get_filters method
 				steps = self.content.GUI.toolBar.stepCombo.getCheckedData()
 				if steps:

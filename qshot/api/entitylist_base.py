@@ -29,7 +29,6 @@ except:
 
 _DEFAULT_EXPIRE = False
 _AUTO_EXECUTE = True
-_MAX_REPR_LIST_LENGTH = 20
 RELX = _qshot.RELX
 
 class _basebase(object):
@@ -437,6 +436,14 @@ class Entity(_basebase):
 		return self.entity_type == other.entity_type\
 		       and self.id == other.id
 
+
+	def _update_data(self, data):
+		# Similar to dict.update(). Careful when using this - it does no validation or anything
+		if _qshot.__version__.startswith('4'):
+			self.DATA.update(data)
+		else:
+			self.__dict__.update(data)
+
 	def keys(self):
 		"""Dict-like method (Python 2 style). Returns list of keys"""
 		return self._KoLuMnS
@@ -662,35 +669,6 @@ class Entity(_basebase):
 		return ''
 
 class _List_BaseClass(object):
-	def __repr__(self):
-		return self.repr(_MAX_REPR_LIST_LENGTH)
-##		if not self._raw:
-##			return '<%s at %s> (query not executed)'\
-##			       % (self.__class__.__name__,
-##			          str(hex(id(self)).upper().replace('X', 'x'))[0:-1])
-
-	def repr(self, max_length=None):
-		if not max_length:
-			max_length = 9999999
-		txt = []
-		for x in self.data[:max_length]:
-			try:
-				txt.append(repr(x))
-			except:
-				txt.append(str(type(x)) + ' unicode error')
-		if len(self.data)>max_length:
-			txt.append('... (trunctated)')
-		return repr(txt)
-
-	def repr_object(self, html=False):
-		text = ('{RELX}{name} ({count} items) at {address}{suffix}'\
-		        .format(RELX = '&lt;'if html else '<',
-		                suffix = '&gt;'if html else '>',
-		                name = self.__class__.__name__,
-		                address = hex(id(self)).upper().replace('X', 'x'),
-		                count = len(self)))
-		return text
-
 	def __lt__(self, other): return self.data <  self.__cast(other)
 	def __le__(self, other): return self.data <= self.__cast(other)
 	def __eq__(self, other): return self.data == self.__cast(other)
@@ -814,6 +792,31 @@ class EntityList(_List_BaseClass, _basebase):
 			selfie._count = None
 			return res
 		return wrapper
+
+	def __repr__(self, max_length=400):
+		if self._raw is None:
+			return "<%s at %s>" % (self.__class__.__name__, hex(id(self)))
+		txt = []
+		for x in self.data:
+			try:
+				txt.append(x.code)
+			except:
+				txt.append(str(type(x)))
+			if len(', '.join(txt)) > max_length:
+				txt.append('... (trunctated)')
+				break
+
+		txt = ', '.join(txt).replace(', ...', ' ...')
+		return '%s:  %s>' % (self._repr_object()[:-1],  txt)
+
+	def _repr_object(self, html=False):
+		text = ('{RELX}{name} ({count} items) at {address}{suffix}'\
+		        .format(RELX = '&lt;'if html else '<',
+		                suffix = '&gt;'if html else '>',
+		                name = self.__class__.__name__,
+		                address = hex(id(self)).upper().replace('X', 'x'),
+		                count = len(self)))
+		return text
 
 	def __getitem__(self, key):
 		if isinstance(key, int):

@@ -10,27 +10,71 @@ Now with new and better bugs
   Fixed passing columns to api find/query
   Removed old `lib/debug.py` etc - replace everything with `qdebug`
   Removing self.app from context menus
+  
+  
+
+
+* api: Added better repr, repr_object (moved from list base class)
+* api: better EngtityList repr, repr_object()
+* api: Added reader methods: Asset get_shotinfo(), Task get_work()
+* Funky new csv exporter. This provides data in the same format as when exporting CSV from gui, and is compatible with Kenneth's Google Sheets setup
+* Extracting taskwork reading to separate function
+* Move taskwork reader functions to separate module
+* fixes
+* Fixes
+* RollBar - Removed support for Django, Werkzeig, Tornado etc
+* QDebug - updated refresh.py for Python 3; some cleaning
+* qdebug.widgets - Don't add widgets to Qshot's version of QDebug
+* Make qshot.database_config a function and delay importing SqlAlchemy, pymysql etc.
+  This makes it possible to import qshot without loading all the database stuff, which is slightly faster and a bit cleaner
+* fixes
+* Added env vars 'QSHOT_MYSQL_URL', 'QSHOT_TEST_DB' to override database
+* Added api.create, api.rest.create
+* py3 fixes on dev
+* QTSTYLE - mega refactor of Qt stylesheets and color settings
+* Added qshot.api.rest
+* Fixed passing columns to api find/query
+* py3
+
+
+QDEBUG
+* qdebug fixes
+* qdebug: Moved assert_raises(), run_test() to qdebug/helpers.py
+* Deleted lib/debug.py; deprecated functions that have been moved to QDebug
+* Deleted lib/debug.py, app/core DebugHelpers
+* Deprecating qshot.lib.debug - replace with qdebug
+* qdebug.widgets: Move and replace calls to build_logwindow_button(), build_debugbar() etc;
+* qdebug: Replace calls to lib/debug.py and core/support.py with qdebug
+* qdebug: Move most lib/debug.py and core/support.py into qdebug - old methods commented out and will soon be deleted -
+  lib/debug.py:
+      wing, typecheck, swallow_stdout, show_stacktrace, list_callable
+   build_debug_button, build_debugbar
+  core/support.py:
+     refresh, catch_errors, RAISE_HELL
+     report_message, report_exception
+  Replace deprecation_warning with RAISE_HELL()
+  Replace swallow with catch_error
+* qdebug: Some qshot specific hacks for Qshot version of QDebug - use Qshot project in Rollbar; also clear page module cache when refreshing code
+* qdebug: Cleanup calls to wing() and refresh() - deduplicate code
+* qdebug: Cleanup showTracebackDialog()
+* Merge QDebug branch to 3.7
+
+
+
 
 ## 3.7.5
-* Don't pass app to ViewContextMenu
-* QClock: Use Projex boxes in TaskWork page; hide zero option
-* QClock: TaskWork day entry bugfix - set id correctly
-* QClock: Set Qore hours value to None if it is zero
-* QClock: Zero all values in row, delete TaskWork row
-
-  Gui splitter/subtabs - collapse & expand tabs
-  Gui splitter/subtabs - save/restore splitter size, current tab.
-  Fixes & cleaning
-  Gui splitter/subtabs - save/restore splitter state. Mega refactor!
-  Gui: EntityTabs inherits stateful TabWidget instead of SplitTabWIdget
-  Stateful splitter: Set minimum width or height of collapsed splitter panes, so that tabBar shows
-  Gui page layout: Replace old StatefulSplitter with new one
-  Gui: Fixed saving preferences on stateful2.py widgets
-  Gui: Deprecated SplitTabWidget - using stateful TabWidget instead for subtabs
-  Fixes
-  Gui: restore PageSet tab selection. Not really working, so testing only
-  Gui: Save/restore page settings - Main ShotList/ShotDetails selection
-  
+* Gui splitter/subtabs
+  - Collapse & expand tabs. 
+  - Save/restore splitter size
+  - Deprecated SplitTabWidget - using stateful TabWidget instead for subtabs
+  - Restore PageSet tab selection. Not really working, so testing only
+* Submit cache when anim status is set to final
+* Toggle sidebar/header/subtabs with hotkeys
+* QClock: 
+  - Use Projex boxes in TaskWork page; hide zero option
+  - TaskWork day entry bugfix - set id correctly
+  - Set Qore hours value to None if it is zero
+  - Zero all values in row, delete TaskWork row 
   
 
 ##3.7.4

@@ -10,10 +10,11 @@ if __name__=='__main__':
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 	del(x,imp)
 
-import freds_funky_flyer_template as tpl
 from qshot import api, icons2
 from qshot.config.tasks import STATUSES
 from qshot.thumbnail import get_entity_thumbnail_path
+#sys.path.append(os.path.dirname(__file__)) # fuck py3 imports
+import fred_template as tpl
 
 OUTPUT_DIR = r'C:\qvisten_pipeline\qshot_dump'
 
@@ -64,14 +65,15 @@ def get_assets(shot_step, shots):
 	return assetlist
 
 
-def funky_fred(operation, shot_step, seqnames):
+def funky_fred(operation, projectname, shot_step, seqnames):
 	HTML = [tpl.HEAD]
 	if seqnames in ('all', ['all']):
 		seqs = api._fnd('Sequence', [['status','is_not', 'omt']],
-		                projectname='sabeltann', map_entity=True)
+		                             ['projectname', 'is', projectname],
+						map_entity=True)
 	else:
-		seqs = api._fnd('Sequence', projectname='sabeltann',
-			            code=seqnames, map_entity=True)
+		seqs = api._fnd('Sequence', projectname=projectname,
+						code=seqnames, map_entity=True)
 
 	num = 0
 	for seq in seqs:
@@ -118,10 +120,11 @@ if __name__=='__main__':
 	#funky_fred('end', 'light', SEQNAMES)
 	try:
 		import sys
-		seqnames = sys.argv[1].split(',')
-		operation, shot_step = sys.argv[2:]
-		funky_fred(operation, shot_step, seqnames)
+		projectname = sys.argv[1]
+		seqnames = sys.argv[2].split(',')
+		operation, shot_step = sys.argv[3:]
+		funky_fred(operation, projectname, shot_step, seqnames)
 	except:
-		funky_fred('start', 'anim', ['q064.0', 'q065.0', 'q071.0', 'q075.0', 'q076.0', 'q078.0', 'q079.0'])
+		funky_fred('start', 'kutoppen3', 'anim', ['q064.0', 'q065.0', 'q071.0', 'q075.0', 'q076.0', 'q078.0', 'q079.0'])
 
 

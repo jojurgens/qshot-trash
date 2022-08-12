@@ -1,4 +1,5 @@
 """
+Old script by Benjamin that pushes data to a Google sheet
 
 Depends/tested:
 gspread >= 3.0.1

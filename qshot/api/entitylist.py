@@ -89,7 +89,7 @@ class _TaskMixin(object):
 		# TODO 2016-06-27: Dont do this if we have any filters, or make it an option
 		enttype = self.entity_type.lower()
 		if step or status or user:
-			print('Warning: Merging incomplete tasklist into %s' % self.repr_object())
+			print('Warning: Merging incomplete tasklist into %s' % self._repr_object())
 		_base.merge_parents_children(parents        = entities,
 		                             attr_on_parent = RELX+'tasks',
 		                             children       = all_tasks,
@@ -205,6 +205,17 @@ class AssetEntity(Entity, _TaskMixin, _ShotParentMixin):
 		super(AssetEntity, self).__init__(*args, **kwargs)
 		self._path = None
 
+	def _get_shotinfo(self, inject=True, **kwargs):
+		# Not totally sure about including this, so it's private
+		from qshot.gui.readers import summaries
+		shotinfo = kwargs.get('data') or summaries.assets_shots([self.id])
+		if inject:
+			self.shotinfo = {}
+			for k in shotinfo:
+				if self.id in shotinfo[k]:
+					self.shotinfo[k] = shotinfo[k][self.id]
+		return self.shotinfo
+
 	@property
 	def path(self):
 		if not self._path:
@@ -232,6 +243,16 @@ class AssetEntity(Entity, _TaskMixin, _ShotParentMixin):
 class AssetList(EntityList, _TaskMixin, _ShotParentMixin):
 	entity_type = 'Asset'
 	_repr_columns = ['id', 'type', 'code', 'status', 'path_root', 'updated_at']
+
+	def _get_shotinfo(self, inject=True):
+		# Not totally sure about including this, so it's private
+		from qshot.gui.readers import summaries
+		shotinfo = summaries.assets_shots([ass.id for ass in self])
+		result = {}
+		if inject:
+			for ass in self:
+				result[ass.id] = ass._get_shotinfo(inject=True, data=shotinfo)
+		return shotinfo
 
 
 def __seq_shot_take_version(): pass
@@ -840,6 +861,13 @@ class TaskList(EntityList):
 
 	def __init__(self, *args, **kwargs):
 		super(TaskList, self).__init__(*args, **kwargs)
+
+
+	def _get_work(self, inject=True):
+		# Not totally sure about including this, so it's private
+		from qshot.gui.readers.taskwork import inject_taskwork_data
+		work = inject_taskwork_data(self[0].link_type, self, inject=inject)
+		return work
 
 	def get_step(self, step):
 		return [x for x in self if x.step==step]

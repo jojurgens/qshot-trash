@@ -1,7 +1,7 @@
 # -*- coding: utf-8-*-
 
 from __future__ import print_function
-from qshot.qsix import basestring, unicode, long
+from qshot.qsix import basestring, unicode, long, map2
 
 import time
 import qshot
@@ -9,7 +9,6 @@ from qshot import Path
 from qshot.lib.qpath import FILETYPES_IMAGE
 from qshot.config import drives
 from qshot.config.tasks.step import get_steps
-from qshot.qsix import map2
 
 try:
 	from qshot.programs.maya.scene import MayaScene as _MayaScene

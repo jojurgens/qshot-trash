@@ -244,7 +244,7 @@ def shot_gallery_table(entities):
 	return f, html
 
 if __name__=='__main__':
-	ENTITIES = find('Asset', projectname='sabeltann')
+	ENTITIES = find('Asset', projectname='kutoppen3')
 	assetlist_table(ENTITIES)
-	ENTITIES = find.find('Shot', projectname='sabeltann')
+	ENTITIES = find('Shot', projectname='kutoppen3')
 	shotlist_table(ENTITIES)
