@@ -264,16 +264,20 @@ class SideBar(object):
 		self.buildSidebar(parent, objectName2018)
 
 	def __getattr__(self, key): # moving stuff around, so keep this for a while
-		if key not in ('getPreferences',
-		               'getPreferences_grid',
-		               'appPrefs_sidebarGetState',
-		               'statefulWidgetState',
-		               'currentState',
-					   'customSearch',
-		               'mainPageGetPreferences',
-		               'thisFuckingPrefsSavingRefactor'):
-			#qshot.RAISE_HELL('Sidebar > sideBarWidget')
-			key # breakpoint 2020-07
+		#if key not in ('getPreferences',
+		#               'getPreferences_grid',
+		#               'appPrefs_sidebarGetState',
+		#               'statefulWidgetState',
+		#               'mainPageGetPreferences',
+		#               'thisFuckingPrefsSavingRefactor',
+		#			   'getPrefs2020',
+		#			   'getPreferences2020'
+		#               'currentState',
+		#			   'customSearch',
+		#			   'signal_from_sidebar',):
+		#	qshot.RAISE_HELL('Sidebar > sideBarWidget not vetted attr: ' + key)
+		if 'sideBarWidget' not in self.__dict__:
+			raise KeyError(key)
 		return getattr(self.sideBarWidget, key)
 
 	@property

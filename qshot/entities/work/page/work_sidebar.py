@@ -24,7 +24,8 @@ class SideBar(sidebar.SideBar):
 		bx18['fm_project_name'] = {
 		    'boxClass': sidebar_box2.ListFilterBox,
 		    'boxTitle': 'Project',
-		    'values': sorted(set([x['project_name'] for x in fmHours])),
+		    'values': sorted(set([x['project_name'] for x in fmHours
+								  if x['project_name']])),
 		    'boxSuper': 'ListFilterBox',
 			'height': 200
 		}
@@ -32,8 +33,7 @@ class SideBar(sidebar.SideBar):
 		bx18['fm_activity_label'] = {
 		    'boxClass': sidebar_box2.ListFilterBox,
 		    'boxTitle': 'Activity',
-		    'values': sorted(set([x['activity_label']
-								  for x in fmHours
+		    'values': sorted(set([x['activity_label'] for x in fmHours
 								  if x['activity_label']])),
 		    'boxSuper': 'ListFilterBox',
 			'height': 300
@@ -43,7 +43,7 @@ class SideBar(sidebar.SideBar):
 		    'boxClass': sidebar_box2.ListFilterBox,
 		    'boxTitle': 'Users',
 			'values': sorted(set([x['employee']['nickname']
-								  for x in fmHours if x['employee']])),
+								  for x in fmHours if x.get('employee', {}).get('nickname')])),
 		    'boxSuper': 'ListFilterBox',
 			'height': 300
 		}

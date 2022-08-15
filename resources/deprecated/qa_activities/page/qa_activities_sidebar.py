@@ -72,4 +72,4 @@ class SideBar(sidebar.SideBar):
 
 	def _getColumnValues(self, colname):
 		stuff = api.execute_query('SELECT %s FROM Qa_activities' % colname)
-		return sorted(set([x[colname] for x in stuff]))
+		return sorted(set([x[colname] for x in stuff if x[colname]]))

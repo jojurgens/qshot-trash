@@ -316,6 +316,8 @@ class FilmStripDelegate(ThumbnailBaseClass):
 		# example, so this needs to be looked into
 		if is_thumbnail and (int(origFactor) != int(finalFactor)):
 			if not THUMBNAIL_CONFIG['scaleTwice']:
+				# fails with S:/pipeline/qshot_storage2/thumbnails/kardemommeby/Assetfile/38465/bald_men_shaving_320.png
+				# sizes = [0, 0]
 				pixmap = pixmap.scaled(int(thumbOrigWidth//scaleFactor), imageHeight,
 				                       *THUMBNAIL_CONFIG['quality'])
 			else:

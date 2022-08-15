@@ -14,7 +14,7 @@ from qshot import loggers
 NAG = qshot.config.debug2.ANNOYING_LOGGING['Version.cell']
 
 class SlateNameColumn(qgrid.columns.Column):
-    _defaults = {
+	_defaults = {
 	    'datatype':   'str',
 	    'code':       'name',
 	    'nicename':   'Shots',
@@ -23,7 +23,7 @@ class SlateNameColumn(qgrid.columns.Column):
 	    'editable':   False
 	}
 
-    def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
+def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
 		name = rowDataX['name']
 		entry = {
 	        'value':   name,#.replace('_',' '),

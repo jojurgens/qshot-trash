@@ -42,6 +42,8 @@ def get_projectfiles2(entities, filters):
 			  % (len(entities), len([x for x in filters.values() if x])))
 
 	_ids = list(entities_by_id.keys())
+	qshot.sql.SQA_1_4 # error!
+	qshot._PY3_SQA_ERRORS.append('sqa14 ProjFile.query id=_ids')
 	query = (ProjFile.query(ProjFile,
 							m.Asset.code.label('asset_path_root'),
 							m.Asset.code.label('asset_path_base'),

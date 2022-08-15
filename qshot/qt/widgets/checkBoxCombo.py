@@ -59,7 +59,7 @@ class ComboView(QtGui.QListView):
 		self.setStyleSheet('QListView::item:hover{background: rgb(57, 102, 157)}')
 		self.setItemDelegate(_StyledDelegate(self))
 
-	def event(self, event):
+	def event(self, event): # pyside2 error 2022-08 event-widgetItem or something
 		if (event.type()==QEvent.KeyPress) and (event.key()==Qt.Key_Tab): # PySide2 error
 			##self._log.nag('emit tabKeyPressed')
 			self.tabKeyPressed.emit(event)

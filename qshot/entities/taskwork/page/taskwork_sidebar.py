@@ -69,12 +69,14 @@ class SideBar(sidebar.SideBar):
 		return steps
 
 	def _getUsers(self):
-		users = api.execute_query('SELECT username FROM TaskWork')
-		return sorted(set([x['username'] for x in users]))
+		users = api.execute_query('SELECT username FROM TaskWork'
+								  ' WHERE retired=0')
+		return sorted(set([x['username'] for x in users if x['username']]))
 
 	def _getProjects(self):
-		users = api.execute_query('SELECT projectname FROM TaskWork')
-		return sorted(set([x['projectname'] for x in users]))
+		projects = api.execute_query('SELECT projectname FROM TaskWork'
+									 ' WHERE retired=0')
+		return sorted(set([x['projectname'] for x in projects if x['projectname']]))
 
 	def getSidebarFilters(self, caller=''):
 		cond = super(SideBar, self).getSidebarFilters(caller)

@@ -48,7 +48,7 @@ class SideBar(sidebar.SideBar):
 
 	def _getColumnValues(self, colname):
 		stuff = api.execute_query('SELECT `%s` FROM Qa_hours' % colname)
-		return sorted(set([x[colname] for x in stuff]))
+		return sorted(set([x[colname] for x in stuff if x[colname]]))
 
 	def getSidebarFilters(self, caller=''): # overridden by task_sidebar
 		from qshot.api import Keywords as kw

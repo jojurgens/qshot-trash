@@ -170,9 +170,9 @@ class Gui(object):
 		if self.app.registry.things['popupThing']:
 			from qshot.qt import isdeleted
 			if not isdeleted(self.app.registry.things['popupThing']):
-				qshot._PY3_ERRORS.append('hidePopupThing')
 				self.app.registry.things['popupThing'].hide()
 				self.app.registry.things['popupThing'].deleteLater()
+				self.app.registry.things['popupThing'] = None
 
 	def showPopupThing(self, message, timeout=4000, parent=None,
 	                   underMouse=False, aboveMouse=False, point=None, dev=False,

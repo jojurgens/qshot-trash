@@ -76,7 +76,7 @@ class SideBar(sidebar.SideBar):
 			projects = qshot.api.execute_query('SELECT projectname FROM Asset'
 											   ' WHERE retired=0'
 											   ' GROUP BY project_id')
-			projects2 = sorted([x['projectname'] for x in projects])
+			projects2 = sorted([x['projectname'] for x in projects if x['projectname']])
 			projects3 = [x for x in projects2
 						 if (x and x not in qshot.config.projects.ASSETLIB_IGNORE
 							 and 'delete' not in x)]

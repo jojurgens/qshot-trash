@@ -285,7 +285,7 @@ def fetch_assets_tasks(projectname):
 	for x in assets:
 		assets_sorted[x['type']].append(x)
 
-	if USE_CACHE is not False:
+	if USE_CACHE:
 		cache = Path(r'C:\qvisten_pipeline\qshot\.cache\assets_pickle_%s.pcl' % projectname)
 		cache.write(assets_sorted, pickle=True)
 	return assets_sorted

@@ -2,7 +2,7 @@ import qshot
 from qshot import loggers
 from qshot import qgrid
 from qload.projectfile import projectfile_scratch
-import projectfile_cell
+from . import projectfile_cell
 
 from qshot import loggers
 

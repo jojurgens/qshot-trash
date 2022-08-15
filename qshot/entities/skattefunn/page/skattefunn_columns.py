@@ -198,6 +198,10 @@ class SkatteFunnyDelegate(qgrid.delegates.BaseDelegate):
 	def getColors2019(self, painter, option, index, columnConfig,
                      itemX=None, colConfigX=None, rowDataX=None, cellDataX=None):
 		args = {k: v for k, v in locals().items() if k!='self'}
+		if '__class__' in locals().copy():
+			# py3/pyside2 bizarro land
+			qshot._PY3_ERRORS.append('SkatteFunnyDelegate __class__')
+			args.pop('__class__')
 		fontColor, bgColor = super(SkatteFunnyDelegate, self).getColors2019(**args)
 		if rowDataX['ignore'] and rowDataX['skattefunny']:
 			fontColor = self._error
