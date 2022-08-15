@@ -93,8 +93,16 @@ def execute_query(query_str,
 		if as_dict:
 			data = []
 			for row in result.fetchall():
-				qshot._PY3_ERRORS.append('query keys/values')
-				keys, values = list(row.keys()), list(row.values())
+				# 'The Row.keys() method is considered legacy as of the 1.x series
+				# of ' 'SQLAlchemy and will be removed in 2.0. Use the namedtuple
+				# standard accessor Row._fields, or for full mapping behavior use
+				# row._mapping.keys()
+				if SQA_1_4:
+					keys = row._fields
+					values = row
+				else:
+					keys = list(row.keys())
+					values = list(row.values())
 				record = dict(zip(keys, values))
 				if inject:
 					for k,v in inject:
