@@ -35,9 +35,9 @@ RELOAD = CONFIG.debug['reload_details_scratch']
 class css:
 	_css = """
 	W {
-		border: 1px solid rgb(70, 70, 70);
+		border: 1px solid rgb(20, 20, 20);
 		padding-left: 3px;
-		background-color: rgb(35,35,35);
+		background-color: rgb(40,40,40);
 	}
 	W:disabled {
 		background-color: rgb(60,60,60);
@@ -127,6 +127,7 @@ class FormLineEdit(QtGui.QLineEdit):
 			self.formValueChanged.emit(self, text)
 		highlightWidget(self, False)
 		self._defaultValue = text
+LineEdit = FormLineEdit
 
 
 class DoubleSpinBox(QtGui.QDoubleSpinBox):

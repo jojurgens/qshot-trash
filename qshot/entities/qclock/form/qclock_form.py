@@ -64,7 +64,7 @@ class FormWidget(entity_form.FormWidget):
 	def _connectWidgetsToSave(self):
 		for d in ('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'):
 			self.widgets[d+'Hours'].looseFocus.connect(lambda *x: self.emitChanged())
-			self.widgets[d+'Comment'].looseFocus.connect(lambda *x: self.emitChanged())
+			self.widgets[d+'Comment'].formValueChanged.connect(lambda *x: self.emitChanged())
 
 	def values(self, *args, **kwargs):
 		values = {}

@@ -13,7 +13,7 @@ import qshot.entities.project.page.project_menu as project_menu
 import qshot.projectpaths.fix_paths as fix_paths
 from qshot.qgrid import constants as qgconst
 from qshot import loggers
-import qshot.entities.project.form.project_form as project_form2
+import qshot.entities.project.form.project_form as project_form
 _debug = loggers.getLogger(__name__).debug
 
 class Page(entity_page.EntityPage):

@@ -234,10 +234,10 @@ class EntityPage(object):
 
 		# Store references to windows that are children of this page
 		self._pageWindows = {}
-
 		self.project = project
 		self.projectname = project['code'] if project else ''
 		self._parentPage = parentPage
+
 
 		# _internal['built'] will be set to True when page contents
 		# are built, upon selecting the page
@@ -375,22 +375,11 @@ class EntityPage(object):
 		if hasattr(self, '_mixin__init_slots_after_build'):
 			# PlaybackMixin._mixin__init_slots_after_build()
 			self._mixin__init_slots_after_build()
-		# Try to expand panels when gui shown. Didnt work
-		##self.widget.signal_widgetShown.connect(self._onShow)
 
 	def _grid____________________(self): pass
 
 	def gridSaved(self, grid, args):
 		pass
-
-# reloadRefactor
-##	def _updateGridRowsFromPage(self, updatedEntities, highlight=False,
-##								caller='', destroyCache=True, blockSignals=False):
-##		args = locals().copy(); args.pop('self')
-##		updater = self.PANELS._mainGrid().gridUpdater
-##		from .entity_grid import GridInject
-##		isinstance(updater, GridInject) # navigation helper
-##		updater.updateRows(**args)
 
 	def reloadGridFromPage(self, caller='',
 	                       clear = False,
