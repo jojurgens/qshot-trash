@@ -4,6 +4,7 @@ from qshot import Path, loggers
 from qshot.qt import QtGui
 import qshot.icons2 as qicons
 import qshot.gui.menus
+from qshot import qgrid
 from qshot.projectpaths.resolve_path import _normpath
 
 
@@ -125,11 +126,13 @@ from qshot.actions.bloody_mess import resolve_asset_db_path
 class AssetPathColumn2(PathColumn):
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
 		fullPath =  resolve_asset_db_path(rowDataX)
-		entry = {
-		    'value':   fullPath,
-		    'sort':    fullPath.lower(),
-		    'edit':    fullPath,
-		    'hello':  '2d2qdf2f'}
+		if not fullPath:
+			return {
+				'value':   '',
+				'sort':    '',
+				'display': '',
+				'hello':  'de2121'
+			}
 
 		html = []
 		for ex, pth in (('root_exists', 'path_root'), ('rig_exists', 'path_ref')):

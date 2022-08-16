@@ -59,7 +59,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 			('hack',          '.',         'str',      False, {'width':15, 'hidden':True, 'private':True}),
 			('thumbnail',     '',          'thumbnail',False, {}),
 			('id',            '',          'id',       False, {'hidden': True}),
-			('projectname',   'Project',   'str',      False, {'wordwrap': True, 'hidden': 
+			('projectname',   'Project',   'str',      False, {'wordwrap': True, 'hidden':
 		                                                       projectname not in ('All', 'qvisten_assets')}),
 		    entity_columns.AssetCodeColumn(),
 			('shortname',     'Short Name', 'str',      True,  {'hidden':not SM}),
@@ -134,7 +134,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 		    path_columns.AssetPathColumn2(code = 'path',
 		                                  html = True,
 		                                  cellContextMenu = path_columns.AssetPathMenu2,
-		                                  hidden = PROPTS,
+		                                  hidden = False,
 		                                  editable = False,
 		                                  copyText = True,
 		                                  width = 200,
@@ -148,7 +148,6 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 			('url',           'Url',    'str',        True,  {'wordwrap': True,
 		                                                    'html':True,
 		                                                    'hidden':False}),
-			#('default_sort',  '',          'str',        False, {'wordwrap': True, 'hidden': not IS_DEV}),
 		])
 		return columns
 
