@@ -156,8 +156,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def add_remove_project_gallery(self, state):
 		entities = self._menuSelectedEntities()
 		ass_action.set_value(entities, 'show_in_project_gallery', state)
-
-		if self._menuApp.page().page_type=='Overview':
+		app = qshot.get_app(self)
+		if app.page().page_type=='Overview':
 			self.signal_reloadData.emit()
 		else:
 			self.signal_command.emit(c.MEDIAVIEWER_INJECT_VALUE, # this no workie
