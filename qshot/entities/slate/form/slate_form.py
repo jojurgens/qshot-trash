@@ -1,5 +1,5 @@
 import qshot
-if qshot._ENTITYFORM2:
+if qshot._ENTITY_FORM:
 	from qshot.gui.form import entity_form2 as entity_form
 else:
 	from qshot.gui.form import entity_form

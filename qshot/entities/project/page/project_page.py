@@ -9,7 +9,7 @@ from qshot.lib.qpath import pathstr
 from qshot.config import default_projects
 import qshot.entities.project.page.project_columns as project_columns
 import qshot.entities.project.page.project_menu as project_menu
-import qshot.entities.project.page.project_details as project_details
+import qshot.entities.project.form_old.project_details_old as project_details_old
 import qshot.projectpaths.fix_paths as fix_paths
 from qshot.qgrid import constants as qgconst
 from qshot.entities.project.form import project_form

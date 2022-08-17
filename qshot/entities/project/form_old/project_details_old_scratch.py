@@ -418,8 +418,7 @@ def show_message(widget, lines, timeout=2000):
 	popup.updatePosition(QtCore.QPoint((widget.x()+20),10))
 	return popup
 
-def set_webview(self, rows, parent_widget):#, width=720, height=405):
-	asdkajsldhlasdh
+def set_webview(self, rows, parent_widget):
 	if hasattr(self.gui, 'mainFrame_right'):
 		parent_widget = self.gui.mainFrame_right
 		rect = parent_widget.visibleRegion().boundingRect()

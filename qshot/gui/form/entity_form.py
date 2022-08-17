@@ -187,6 +187,8 @@ class FormWidget(qg.QFrame):
 			self.gui.w_main_text.setMaximumHeight(200)
 
 		self._connectWidgetsToSave()
+		if qshot.DEBUGMODE:
+			self.setToolTip('old form')
 
 	def build(self, uiClass):
 		self.gui = uiClass()

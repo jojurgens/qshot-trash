@@ -203,6 +203,9 @@ class FormWidget(qg.QFrame):
 		import qshot.lib.qdebug.widgets as w
 		w.make_debug_hotkeys(self)
 
+		if qshot.DEBUGMODE:
+			self.setToolTip('new form')
+
 	def build(self, uiClass):
 		self.gui = uiClass()
 		self.gui.setupUi(self)
