@@ -24,10 +24,36 @@ QtGui.QKeySequence("Ctrl+E").toString(QtGui.QKeySequence.NativeText)))
 
 STARTTEXT = ''
 MINIMUM_LENGTH = 2
-HIGHLIGHT_COLOR = 119, 148, 174
-SET_STYLESHEET = False
+SET_STYLESHEET = True
+
+HIGHLIGHT_COLOR = (119, 148, 174)
+FOCUSED_COLOR = (55, 74, 100)
+DEFAULT_COLOR = (60, 60, 60)
+
 RELOAD = CONFIG.debug['reload_details_scratch']
 
+LINEEDIT_CSS = """
+QLineEdit {
+    border: 1px solid rgb(70, 70, 70);
+}
+QLineEdit:disabled {
+    background-color: rgb(60,60,60);
+    border: 1px solid rgb(60, 60, 60);
+}
+QLineEdit:hover{
+    border: 1px solid rgb(100, 100, 100);
+}
+QLineEdit:editable {
+    background-color: rgb(45,45,45);
+}
+"""
+
+def highlightWidget(widget, changed=None, focused=False,
+					defaultValue=None, currentValue=None):
+	if changed or (changed is not False and defaultValue != currentValue):
+		widget.setStyleSheet('border: 1px solid rgb(119, 148, 174)')
+	else:
+		widget.setStyleSheet(LINEEDIT_CSS)
 
 class FormLineEdit(QtGui.QLineEdit):
 	valueChanged = QtCore.pyqtSignal(object, unicode)
@@ -42,8 +68,6 @@ class FormLineEdit(QtGui.QLineEdit):
 		super(FormLineEdit, self).__init__(parent)
 		self._log.nag('init')
 		self._defaultValue = None
-		if SET_STYLESHEET:
-			self.setStyleSheet('border: 1px solid rgb(%i, %i, %i)' % (99,99,99))
 
 	def setText(self, *x):
 		#raise Exception('dont call setText, use setValue')
@@ -55,23 +79,18 @@ class FormLineEdit(QtGui.QLineEdit):
 		super(FormLineEdit, self).setText(text)
 		self._defaultValue = text
 		self.blockSignals(False)
-		self.setDirty(False)
+		highlightWidget(self, False)
 
 	def focusOutEvent(self, event):
 		self._log.nag('')
+			highlightWidget(self, defaultValue=self._defaultValue,
+							currentValue=self.text())
+		highlightWidget(self, focused=True)
 		super(FormLineEdit, self).focusOutEvent(event)
 		#print('focusOutEvent', self.objectName())
 		self.looseFocus.emit(self, self.text())
 
-	def setDirty(self, state):
 		self._log.nag('')
-		if state and SET_STYLESHEET:
-			self.setStyleSheet('border: 1px solid rgb(%i, %i, %i)' % HIGHLIGHT_COLOR)
-		elif SET_STYLESHEET:
-			self.setStyleSheet('border: 2px solid transparent')
-		self.dirty = state
-		if not self._defaultValue and SET_STYLESHEET:
-			self.setStyleSheet('border: 1px solid rgb(%i, %i, %i)' % (99,99,99))
 
 	def afterSave(self, value):
 		self._log.nag('')
@@ -90,6 +109,32 @@ class FormLineEdit(QtGui.QLineEdit):
 			self.setDirty(False)
 		else:
 			super(FormLineEdit, self).keyPressEvent(event)
+
+##	def highlightChanged(self, enable):
+##		#self._log.nag('')
+##		if not SET_STYLESHEET:
+##			return
+##		if enable:
+##			self.setStyleSheet('border: 1px solid rgb(%i, %i, %i)'
+##							   % HIGHLIGHT_COLOR)
+##		else:
+##			self.setStyleSheet('border: 1px solid yellow')
+##		#self.dirty = state
+##		#if not self._defaultValue and SET_STYLESHEET:
+##		#	self.setStyleSheet('border: 1px solid rgb(%i, %i, %i)'
+##		#					   % (99,99,99))
+
+##	def afterSave(self, value):
+##		self._log.nag('')
+##		self._defaultValue = value
+##		self.highlightChanged(False)
+##
+####	def _onTextChanged(self, text):
+####		self._log.debug(text)
+####		if text != self._defaultValue:
+####			self.highlightChanged(True)
+####		#self.valueChanged.emit(self, text)
+####		#self.highlightChanged(True)
 
 
 
@@ -221,9 +266,9 @@ class FormCompletionTextEdit(QtGui.QTextEdit):
 		#print 'focusOutEvent', self.objectName()
 		self.looseFocus.emit(self, self.toPlainText())
 
-	def setDirty(self, state=None):
+	def highlightChanged(self, state=None):
 		self._log.nag('')
-		#print 'setDirty', state, 'default: %s, current: %s' % (self._defaultValue, self.toPlainText())
+		#print 'highlightChanged', state, 'default: %s, current: %s' % (self._defaultValue, self.toPlainText())
 		if state is None:
 			currentText = self.toPlainText()
 			if currentText in (None, '') and self._defaultValue in (None, ''):
@@ -238,7 +283,7 @@ class FormCompletionTextEdit(QtGui.QTextEdit):
 
 	def hasChanged(self):
 		self._log.nag('')
-		# this is already covered by setDirty, but somehow it didnt work in QTake comment field
+		# this is already covered by highlightChanged, but somehow it didnt work in QTake comment field
 		if self.getValue() in ('',None) and self._defaultValue in ('',None):
 			return False
 		return self.getValue() != self._defaultValue
