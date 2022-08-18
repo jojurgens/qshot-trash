@@ -6,6 +6,7 @@ __all__ = ['catch_errors', 'RAISE_HELL', 'raise_exception', 'print_error', 'Debu
 import sys
 import traceback
 import logging
+import six
 from . import config
 from . import helpers
 from . import reporter
@@ -44,7 +45,6 @@ def catch_errors(func):
 					reporter.report_exception(print_=False)
 
 			if config.RAISE_CAUGHT_EXCEPTIONS:
-				import six
 				six.reraise(*sys.exc_info())
 
 			if config.PRINT_CAUGHT_EXCEPTIONS:
