@@ -12,17 +12,10 @@ from qshot.qt.QtCore import *
 from qshot.qt.QtGui import *
 from qshot.qt import QtCore, QtGui
 from qshot.qt.style import colors as qtcolors
+from qshot.qt.style.stylesheet.helpers import get_stylesheet
 import qshot.config
-##if _qshot_bootstrap.GUI_STYLE=='dark':
-##	from qshot.qt.style.stylesheet.dark import LOOKDICT as _LOOKDICT
-##else:
-##	from qshot.qt.style.stylesheet.light import LOOKDICT as _LOOKDICT
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
-
-##COLORS = _LOOKDICT['colors']
-
-
 
 class DarkScheme(object):
 	"""Applies a dark color scheme to widget. The scheme is fairy similar to that used in Autodesk Maya.
@@ -41,7 +34,7 @@ class DarkScheme(object):
 
 	def __init__(self, colorConfig=None, lazy=False, spread=1):
 		# self._log.debug('')
-		self.colorConfig = colorConfig or qtcolors.PALETTE
+		self.colorConfig = colorConfig or qtcolors._paletteColors()
 		self.palette = QPalette()
 		self.spread = spread
 		if not lazy:
@@ -98,7 +91,7 @@ class DarkScheme(object):
 		WINDOW_BRUSH = self.makeBrush('window')
 
 		BRIGHTNESS_SPREAD = self.spread
-		textColor = qtcolors.textRgb #_LOOKDICT['colors']['text']
+		textColor = qtcolors.TEXT_RGB #_LOOKDICT['colors']['text']
 		if isinstance(textColor, int):
 			textColor = (textColor,textColor,textColor)
 			if BASE_BRIGHTNESS > 155:
@@ -248,6 +241,7 @@ class DarkScheme(object):
 
 
 	def applyDisabledColors(self):
+		paletteColors = qtcolors._paletteColors()
 		def setBrush(whats, values):
 			if isinstance(values, int):
 				values = values,values,values
@@ -257,11 +251,11 @@ class DarkScheme(object):
 				self.palette.setBrush(QPalette.Disabled, what, brush)
 
 		setBrush((QPalette.WindowText, QPalette.Dark, QPalette.Text, QPalette.ButtonText),
-		        qtcolors.PALETTE['disabledText'])
+		        paletteColors['disabledText'])
 
 		# background color of disabled items
 		setBrush((QPalette.Button, QPalette.Base, QPalette.Window, QPalette.AlternateBase),
-		         qtcolors.PALETTE['disabledBackground'])
+		         paletteColors['disabledBackground'])
 
 		setBrush([QPalette.Light], (67, 67, 67))
 		setBrush([QPalette.Midlight], (56, 56, 56))
@@ -330,54 +324,23 @@ def applyScheme(gui, dark=True, style=None,
 	if qshot.EXECUTABLE in ('maya', 'nuke'):
 		LOG.debug('applyScheme - abort: this is %s' % qshot.EXECUTABLE)
 		return
-	#loggers.getLogger(__name__+'.applyScheme').debug(
-	#    'gui=%s, dark=%s, style=%s'%(gui,dark,style))
+
 	TM = tm = time.time()
 	colorScheme = DarkScheme()
 	LOG.debug('Generated scheme in %s seconds' % round(time.time()-tm, 3))
 
-	tm = time.time()
 	if dark:
+		tm = time.time()
 		colorScheme.applyStyle(gui)
-##		if isinstance(gui, Qg.QWidget) \
-##		   or '.QWidget' in str(gui.__class__):
-##			colorScheme.applyStyle(gui)
-##		elif hasattr(gui, 'window'):
-##			colorScheme.applyStyle(gui.window)
-##		elif hasattr(gui, 'widget'):
-##			colorScheme.applyStyle(gui.widget)
-##		elif hasattr(gui, 'centralwidget'):
-##			colorScheme.applyStyle(gui.centralwidget)
-##		elif hasattr(gui, 'gui'):
-##			if hasattr(gui.gui, 'widget'):
-##				colorScheme.applyStyle(gui.gui.widget)
-##			elif hasattr(gui.gui, 'centralwidget'):
-##				colorScheme.applyStyle(gui.gui.centralwidget)
-
 		LOG.debug('Applied scheme in %s seconds' % round(time.time()-tm, 3))
 		tm = time.time()
 
 		if applyNewStyleSheet_yesReally and qshot._GUI_STYLE!='light':
-			#qshot.RAISE_HELL('applyNewStyleSheet_yesReally')
-			tm = time.time()
-			##tm = time.time()
-			##import qshot.ui.icons_gui.gui_qrc
-			##print '\nImport QRC', round(time.time()-tm, 3)
-			import qshot.qt.style.stylesheet.dark
-
-			stylesheet = qshot.qt.style.stylesheet.dark.default_stylesheet()
-			##print '\Build Stylesheet', round(time.time()-tm, 3)
+			css = get_stylesheet('dark', plastique=style=='Plastique')
 
 			tm = time.time()
-			gui.setStyleSheet(stylesheet)
-			#if time.time()-tm > 0.3:
-			#	print 'SLOW: Apply Stylesheet to widget', round(time.time()-tm, 3)
+			gui.setStyleSheet(css)
 			LOG.debug('Applied stylesheet to widget in %s seconds' % round(time.time()-tm, 3))
-
-##			tm = time.time()
-##			QtGui.QApplication.instance().setStyleSheet(stylesheet)
-##			print 'Apply Stylesheet to QApplication', round(time.time()-tm, 3)
-
 
 		if style:
 			if style=='Plastique' and qshot.qt.QT_VERSION=='PyQt5':
@@ -407,6 +370,9 @@ def applyMenuPalette(menu):
 ##			print 'pyside error',393931, err
 
 
+
+from qshot.qt.delayedSignalProxy import SignalProxy
+
 class EditScheme(QtGui.QDialog):
 	def __init__(self, parent):
 		super(EditScheme, self).__init__(parent)
@@ -416,7 +382,7 @@ class EditScheme(QtGui.QDialog):
 		self.sliders = {}
 		palette = parent.palette()
 
-		for name,value in [('base',       palette.base().color().red()),
+		for name, value in [('base',       palette.base().color().red()),
 		                   ('window',     palette.window().color().red()),
 		                   ('text',       palette.text().color().red()),
 		                   ('button',     palette.button().color().red()),
@@ -443,8 +409,8 @@ class EditScheme(QtGui.QDialog):
 			preview.setStyleSheet('background-color: rgb({0},{0},{0})'.format(value))
 			slider.valueChanged.connect(
 			    lambda v, butt=preview: butt.setStyleSheet('background-color: rgb({0},{0},{0})'.format(v)) )
-			slider.valueChanged.connect(
-			    lambda v, w=name: self.onValueChanged(w, v))
+			SignalProxy(slider, slider.valueChanged, delay=0.05,
+			            slot=lambda v, n=name: self.onValueChanged(n, v[0]))
 
 			lay = QtGui.QHBoxLayout()
 			lay.addWidget(label)
@@ -453,29 +419,17 @@ class EditScheme(QtGui.QDialog):
 			lay.addWidget(preview)
 			self.vLayout.addLayout(lay)
 
-##			slider.valueChanged.connect(
-##			    lambda v, x=name: self.onValueChanged(x, v))
-
-		butt = QtGui.QPushButton('Apply (slow)')
-		butt.clicked.connect(self.applyToParent)
-		self.vLayout.addWidget(butt)
-
-##		butt = QtGui.QPushButton('Apply to Application')
-##		butt.clcked.connect(self.applyToApplication)
-##		self.vLayout.addWidget(butt)
-
 	def onValueChanged(self, what, value):
 		palette = self.parent().palette()
 		if what=='base':
-			qtcolors.BASE_RGB
-			print('base %s > %i' % (COLORS.base, value))
-			qtcolors.BASE_RGB = value
+			print('base %s > %i' % (qtcolors._BASE, value))
+			qtcolors.BASE_RGB = (value, value, value)
 		if what=='window':
-			print('window %s > %i' % (COLORS.window, value))
-			qtcolors.windowRgb = value
+			print('window %s > %i' % (qtcolors.WINDOW_RGB, value))
+			qtcolors.WINDOW_RGB = (value, value, value)
 		if what=='text':
-			print('text %s > %i' % (COLORS.text, value))
-			qtcolors.textRgb = value
+			print('text %s > %i' % (qtcolors.TEXT_RGB, value))
+			qtcolors.TEXT_RGB = (value, value, value)
 		# the rest needs updating, but this isnt in use at the moment...
 		if what=='grid lines':
 			print('gridLines %s > %i' % (look.colors.grid['gridLines'][0], value))
@@ -488,40 +442,19 @@ class EditScheme(QtGui.QDialog):
 			_LOOKDICT.colors.grid['rowDark'] = (value,value,value)
 		if 'grid' in what or 'row' in what:
 			_LOOKDICT.colors.grid['colors_updated_by_gui'] = True
+
 		self.applyToParent()
 
-##		scheme = self.scheme.generateScheme(apply=True,
-##		                                    palette=self.palette())
-##
-##		#self.setPalette(self.scheme.palette)
-##		self.setPalette(self.scheme.palette)
-####		try:
-####			self.parent().gui.centralwidget.setPalette(self.scheme.palette)
-####		except:
-####			pass
-####		QtGui.QApplication.setPalette(self.scheme.palette)
-
 	def applyToParent(self):
-		#self.scheme.generateScheme()
-
 		tm = time.time()
-		import qshot.qt.style.stylesheet.dark as dark
-		stylesheet = dark.default_stylesheet(reload_css=True)
-		QtGui.QApplication.instance().setStyleSheet(stylesheet)
+		css = get_stylesheet('dark', reload_css=True)
+
+		QtGui.QApplication.instance().setStyleSheet(css)
 		print('Applied stylesheet in %s seconds' % round(time.time()-tm, 3))
 
 		tm = time.time()
 		applyScheme(self.parent(), applyNewStyleSheet_yesReally=False, style=None)
 		print('Applied palette in %s seconds' % round(time.time()-tm, 3))
-
-		#self.parent().setPalette(self.scheme.palette)
-		# Qt bug?
-		#self.scheme.generateScheme()
-		#QtGui.QApplication.setPalette(self.scheme.palette)
-		#self.parent().setPalette(self.scheme.palette)
-
-##	#def applyToApplication(self):
-##		QtGui.QApplication.setPalette(self.scheme.palette)
 
 if __name__=='__main__':
 ##	sys.path.append(r'C:\qvisten_pipeline\qshot\qshot\qt\examples')
