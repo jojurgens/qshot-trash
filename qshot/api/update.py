@@ -155,7 +155,8 @@ def batch_update2(changes,
                   events = None,
                   callback = None,
                   commit_for_real = True,
-                  batch_update_activity = None):
+                  batch_update_activity = None,
+                  secret = ''):
 	"""
 	Same as ``batch_update()``, but can make changes to entities of different
 	types in one go, rather than requiring entity type to be specified, as
@@ -180,6 +181,9 @@ def batch_update2(changes,
 	  [['Asset', 671, 'code', 'bunny'],
 	   ['Asset', 672, 'code', 'squirrel'],
 	"""
+	if getattr(qshot, '_RUNNING_GUI') and not secret:
+		qshot.RAISE_HELL('but HELLO there!')
+
 	typecheck(changes, (list, tuple))
 	typecheck(activity, dict)
 	typecheck(events, bool)
@@ -317,7 +321,7 @@ def _update_declarative(entity_type, changes, events, commit, precommit):
 	return result
 
 
-def set_column_value(entity_type, ids, column, value, return_type='dict'):
+def set_column_value(entity_type, ids, column, value, return_type='dict', secret=''):
 	"""
 	Set a value on a record in the database. This is only for simple operations
 	- for more complex updates involving multiple columns and entities, use `batch_update2()`
@@ -333,6 +337,9 @@ def set_column_value(entity_type, ids, column, value, return_type='dict'):
 	    set_column_value('Shot', [312, 313, 314], 'status', 'ip')
 
 	"""
+	if getattr(qshot, '_RUNNING_GUI') and not secret:
+		qshot.RAISE_HELL('but HELLO there!')
+
 	LOG.notice(u"set_column_value(entity_type='%s', ids=%s, column='%s', value=%s" % (entity_type, ids, column, value))
 	assert isinstance(entity_type, basestring), TypeError('entity_type: expected string')
 	assert isinstance(ids, (int, long, list, tuple)), TypeError('id: expected int, long, list or tuple')
@@ -346,7 +353,7 @@ def set_column_value(entity_type, ids, column, value, return_type='dict'):
 	for id in ids:
 		changes.append({'entity_type': entity_type, 'id': id, column: value})
 
-	result = batch_update2(changes, precommit=False)
+	result = batch_update2(changes, precommit=False, secret=secret)
 	# Todo: Return record, entity or just dict? Current default is just dicts.
 	if return_type=='dict':
 		result = [r['record'].extract() for r in result[constants.CHANGED2]]
