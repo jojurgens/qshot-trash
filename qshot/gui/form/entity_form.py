@@ -48,14 +48,30 @@ class Form(object):
 		self._columns = {}
 		self.formValues = {}
 
+		if 'trf_parentPage' in swallow:
+			# Ugly hack to register form with parent page, so that form
+			# reloads when parent data is changed, by connecting
+			#`_dataSavedSignalFromPageGrid` on parent page's grid
+			# to `_parentGridSaved` here
+			swallow['trf_parentPage'].pageGrid._dataSavedSignalFromPageGrid\
+				.connect(lambda *x: self._parentGridSaved(*x))
+
 		self.widget = self._formWidgetClass(parent, self, self.uiClass,
 											self.entity_type, self.schema)
 		self.widget.formChanged.connect(lambda x: self.saveForm(x))
 		self.populateWidgets()
 
 	def loadForm(self, rows, **xx):
+		# This gets called in two ways:
+		# When user clicks a row in parent page's grid, EntityTabWidget.loadVisibleTabs()
+		# is called, which then calls loadForm() on this widget if it is currentky visible
+		#
+		# When user edits data in parent grid, pageGrid emits `_dataSavedSignalFromPageGrid`,
+		# which is hooked up to this method
 		if not isinstance(rows, (list, tuple)):
 			rows = [rows]
+		if rows:
+			self._log.info('Load form: %s' % qshot._entity_hash(rows[0]))
 		if len(rows) == 1:
 			self.widget.populate(rows[0])
 			self.current_entity = rows[0]
@@ -67,6 +83,16 @@ class Form(object):
 
 	def clearForm(self):
 		self.loadForm([])
+
+	def _parentGridSaved(self, grid, data):
+		# Sooooo hacky. Gonna refactor grid saving completely, but this will
+		# have to do for now.
+		#
+		# Note that batch updates, custom column changes, task changes and maybe
+		# a few things more on several rows won't get picked up here, but that
+		# doesn't matter as long as we only support single entities and don't
+		# care about tasks etc
+		self.loadForm(data['entities'])
 
 	@qshot.catch_errors
 	def columns(self, refresh=False):
