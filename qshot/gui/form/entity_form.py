@@ -425,8 +425,13 @@ class FormWidget(qg.QFrame):
 				continue
 
 			if isinstance(widget, (form_widgets.FormComboBox,
-		                           qg.QSpinBox,
-		                           qg.QDoubleSpinBox)):
+								   form_widgets.LineEdit)):
+				# The ComboBox custom widgets emits signals for changes to lineEdit as well.
+				# Use this for all editable combos
+				widget.formValueChanged.connect(lambda *x: self.emitChanged())
+
+			elif isinstance(widget, (qg.QSpinBox,
+									 qg.QDoubleSpinBox)):
 				# The ComboBox custom widgets emits signals for changes to lineEdit as well.
 				# Use this for all editable combos
 				# do we need editFinished or does it emit currentIndexChanged
@@ -444,8 +449,7 @@ class FormWidget(qg.QFrame):
 			elif isinstance(widget, (qg.QDateEdit, qg.QDateTimeEdit)):
 				widget.dateChanged.connect(lambda: self.emitChanged())
 
-			elif isinstance(widget, (form_widgets.FormCompletionTextEdit,
-		                             form_widgets.FormLineEdit)):
+			elif isinstance(widget, form_widgets.FormCompletionTextEdit):
 				widget.looseFocus.connect(lambda: self.emitChanged())
 
 			elif isinstance(widget, (qg.QCheckBox)):

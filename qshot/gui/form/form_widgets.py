@@ -56,8 +56,7 @@ def highlightWidget(widget, changed=None, focused=False,
 		widget.setStyleSheet(LINEEDIT_CSS)
 
 class FormLineEdit(QtGui.QLineEdit):
-	valueChanged = QtCore.pyqtSignal(object, unicode)
-	looseFocus = QtCore.pyqtSignal(object, unicode)
+	formValueChanged = QtCore.Signal(object, unicode)
 
 	# TODO: A bit confusing that valueChanged and looseFocus have overlapping functionality.
 	# I'm not sure _onTextChanged > is even called
@@ -69,46 +68,69 @@ class FormLineEdit(QtGui.QLineEdit):
 		self._log.nag('init')
 		self._defaultValue = None
 
-	def setText(self, *x):
-		#raise Exception('dont call setText, use setValue')
-		self.setValue(*x)
+		# textEdited is emitted whenever the text is edited by the user. Unlike
+		# textChanged(), this signal is not emitted when the text is changed
+		# programmatically, for example, by calling setText(). textEdited covers
+		# most of our needs, but we also want to ensure border color is set
+		# correctly after hitting Control+Z. This is only picked up by
+		# textChanged, so we'll use that
+		self.textChanged.connect(self._onTextEdited)
+		self.setStyleSheet(LINEEDIT_CSS)
+		highlightWidget(self, False)
+
+	def setText(self, text):
+		self.setValue(text)
 
 	def setValue(self, text, blockSignals=True):
-		self._log.nag('setValue')
+		self._log.nag('setValue: %s' % text)
 		self.blockSignals(blockSignals)
 		super(FormLineEdit, self).setText(text)
 		self._defaultValue = text
 		self.blockSignals(False)
 		highlightWidget(self, False)
 
-	def focusOutEvent(self, event):
-		self._log.nag('')
-			highlightWidget(self, defaultValue=self._defaultValue,
-							currentValue=self.text())
-		highlightWidget(self, focused=True)
-		super(FormLineEdit, self).focusOutEvent(event)
-		#print('focusOutEvent', self.objectName())
-		self.looseFocus.emit(self, self.text())
-
-		self._log.nag('')
-
-	def afterSave(self, value):
-		self._log.nag('')
-		self._defaultValue = value
-		self.setDirty(False)
-
-	def _onTextChanged(self, *x):
-		self._log.debug(self.toPlainText())
-		self.valueChanged.emit(self, self.toPlainText())
-		self.setDirty(True)
-
 	def keyPressEvent(self, event):
 		self._log.nag('')
 		if event.key() in (Qt.Key_Return, Qt.Key_Enter):
-			self.looseFocus.emit(self, self.text()) # silly
-			self.setDirty(False)
+			self._onEditingFinished()
 		else:
-			super(FormLineEdit, self).keyPressEvent(event)
+			highlightWidget(self, defaultValue=self._defaultValue,
+							currentValue=self.text())
+		super(FormLineEdit, self).keyPressEvent(event)
+
+	def focusInEvent(self, event):
+		highlightWidget(self, focused=True)
+		super(FormLineEdit, self).focusInEvent(event)
+
+	def focusOutEvent(self, event):
+		self._log.nag('')
+		self._onEditingFinished()
+		super(FormLineEdit, self).focusOutEvent(event)
+
+		#print('focusOutEvent', self.objectName())
+		#self.looseFocus.emit(self, self.text())
+
+	def _onTextEdited(self, text):
+		highlightWidget(self, None, self._defaultValue, text)
+
+	def _onEditingFinished(self):
+		text = self.text()
+		if self.objectName()=='w_code' and self._defaultValue and text!=self._defaultValue:
+			reply = QtGui.QMessageBox.question(
+			    self.parent(), 'Careful!',
+			    "Are you sure you want to change code? This may cause various problems.",
+			    QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+			    QtGui.QMessageBox.Yes)
+			if reply == QtGui.QMessageBox.No:
+				self.setText(self._defaultValue)
+				return
+
+		print('onEdiTFinsnISED', (self._defaultValue, text))
+		if text != self._defaultValue:
+			print('EMIT VALUE CHAGEND')
+			self.formValueChanged.emit(self, text)
+		highlightWidget(self, False)
+		self._defaultValue = text
 
 ##	def highlightChanged(self, enable):
 ##		#self._log.nag('')
