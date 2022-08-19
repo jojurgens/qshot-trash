@@ -77,15 +77,13 @@ class DbConfigs(object):
 			code = args[1]
 
 		if qshot.database_config.sqlite:
+			from qshot.config import projects
 			if code == 'project_statuses':
-				return 'Pitch,Active,On Hold,Done,Cleanup,Ready to Archive,Archive,Test'.split(',')
+				return [x['code'] for x in projects._project_statuses()]
 			if code == 'project_types':
-				return ('Commercial,Design,Feature Film,Illustration,Misc,Music Video,'
-				        'Short Film,Promotion,Reversioning,Stills,Tv Series,Web/App').split(',')
-			if code == 'asset_types':
-				return ('Char,Prop,Set').split(',')
+				return [x['code'] for x in projects.project_types()]
 			if code == 'project_techniques':
-				return '3d,2d Digital,2d hand Drawn,Editorial,Misc,Stop Motion'.split(',')
+				return [x['code'] for x in projects.techniques()]
 
 		value = qshot.NULL
 		#defaults = self.projects.get('-default', {})

@@ -1,19 +1,23 @@
-from qshot.gui.form import entity_form2
+from qshot.api import GigaCache
+import qshot.config.projects as pconfig
+from qshot.gui.form import entity_form
 from .ui import project_form_ui
 
 
-class VeryNewForm(entity_form2.Form):
+class VeryNewForm(entity_form.Form):
+	entity_type = 'Project'
 	uiClass = project_form_ui.Ui_Form
 
-	##def __init__(self, parent, app, fittePiss):
-	##	self.appx = app
-	##	from qshot.sql.schema import SCHEMA
-	##	self.schema = SCHEMA[self.entity_type]
-	##	self.current_entity = None # is this used?
-	##	self._initialValues = None
-	##	self._columns = {}
-	##	self.formValues = {}
-    ##
-	##	self.widget = fittePiss
-	##	self.widget.formChanged.connect(lambda x: self.saveForm(x))
-	##	self.populateWidgets()
+	def populateWidgets(self):
+		for column, values in [
+			('status', pconfig.statuses()),
+			('technique', pconfig.techniques()),
+			('project_type', pconfig.project_types()),
+			('year', pconfig.years()),
+			('resolution', pconfig.resolutions()),
+			('fps', pconfig.fps())
+			]:
+			combo = self.widget.widgets[column]
+			combo.populate(values)
+
+		super(VeryNewForm, self).populateWidgets()
