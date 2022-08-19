@@ -19,7 +19,7 @@ from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt import QtCore as qc
 from qshot.qt import QtGui as qg
 import qshot.qt.qthelpers as qth
-from qshot.gui.widgets.tagEditor import TagEditor3, TagEditor4
+from qshot.gui.widgets.tagEditor import TagEditor4
 from qshot.qt.tank.tk_framework_qtwidgets.tags_completer import SgTagsEditorWidget
 from qshot.qt.widgets.auto_resizing_text_edit import AutoResizingTextEdit
 import qshot.qt.widgets.lineEdit2 as lineEdit2
@@ -33,7 +33,7 @@ _STRFTIME='%Y-%m-%d %H:%M'
 class Form(object):
 	_log = loggers.getLogger(__name__+'.Form')
 
-	entity_type = 'Project'
+	entity_type = ''
 	uiClass = None
 	_formWidgetClass = None # set at the end of this script, after FormWidget class has been declared
 	_saveClass = form_save.FormSaver
@@ -42,11 +42,12 @@ class Form(object):
 
 	def __init__(self, parent, app, **swallow):
 		self.appx = app
-		self.schema = SCHEMA[self.entity_type]
+		self.schema = SCHEMA.get(self.entity_type)
 		self.current_entity = None # is this used?
 		self._initialValues = None
 		self._columns = {}
 		self.formValues = {}
+		self._debug = {'loaded': 0}
 
 		if 'trf_parentPage' in swallow:
 			# Ugly hack to register form with parent page, so that form
@@ -80,8 +81,14 @@ class Form(object):
 			self.widget._clearFormWidget()
 			self.current_entity = None
 			self.widget.setEnabled(False)
+		self._debug['loaded'] += 1
+		if hasattr(self.widget.gui, 'debugLabel'):
+			text = 'loaded: {} - id: {}'.format(self._debug['loaded'],
+												rows[0]['id'] if rows else 'na')
+			self.widget.gui.debugLabel.setText(text)
 
 	def clearForm(self):
+		self._log.debug('')
 		self.loadForm([])
 
 	def _parentGridSaved(self, grid, data):
@@ -104,17 +111,18 @@ class Form(object):
 	def saveForm(self, values=None):
 		if not self.current_entity:
 			return
+		self._log.info('saveForm %s' % values)
 
-		values = values or list(self.widget.values())
+		values = values or self.widget._getFormWidgetValues()
 		changed_values=	{}
 		for k, v in values.items():
 			if k not in self.schema:
 				qshot.PRINT('Column %s not in schema (value: %s)' % (k, v))
 				continue
-			if k in ('id', 'ID', '_thumbnail', 'thumbnail', 'code'):
+			if k in ('id', 'ID', '_thumbnail', 'thumbnail'):
 				continue
 			if self.current_entity[k] != v\
-               and not (self.current_entity[k] in ('', None) and v in ('', None)):
+			   and not (self.current_entity[k] in ('', None) and v in ('', None)):
 				changed_values[k] = v
 
 		if changed_values:
@@ -122,11 +130,12 @@ class Form(object):
 			changed_values.update({
 				'entity_type': self.entity_type,
 				'id': self.current_entity['id']})
-			result = api.batch_update2([changed_values]) # todo: return whole record
+			result = api.batch_update2([changed_values],
+									   secret='NisseBolle') # todo: return whole record
 
 			try:
 				import pprint
-				pprint.pprint(result)
+				print(u'saveForm result: %s' % pprint.pformat(result))
 			except  UnicodeEncodeError:
 				pass
 			changed_columns = [x['code'] for x in result['changed']]
@@ -140,7 +149,6 @@ class Form(object):
 						'value': data['new_value'],
 						'highlight': True
 					}
-					self.widget.formSaved2.emit(change_entry)
 				self.loadForm(self.current_entity)
 			self.widget.showPopupMessage('Saved %s' % ', '.join(sorted(changed_columns)))
 
@@ -174,10 +182,10 @@ class Form(object):
 		if hasattr(self.widget.gui, 'w_tagstr'):
 			# fix this to support multiple tag columns
 			# Should populate only on first focus
-			#self.formValues['tagstr'] = GigaCache.get_columnvalues(self.entity_type, 'tagstr')
-			#completer = qt.QCompleter(self.formValues['tagstr'], self.widget.gui.w_tagstr)
-			#self.widget.gui.w_tagstr.setCompleter(None, self.formValues['tagstr'])
-			#self._setupCompleters()
+			## self.formValues['tagstr'] = GigaCache.get_columnvalues(self.entity_type, 'tagstr')
+			## completer = qt.QCompleter(self.formValues['tagstr'], self.widget.gui.w_tagstr)
+			## self.widget.gui.w_tagstr.setCompleter(None, self.formValues['tagstr'])
+			## self._setupCompleters()
 
 			# Arguments that are passed to the QCompleter and used by the loader
 			# need to deal w project id and other column names here
@@ -194,7 +202,6 @@ class FormWidget(qg.QFrame):
 	_log = loggers.getLogger(__name__+'.FormWidget')
 
 	formChanged = qc.Signal(dict)
-	formSaved2 = qc.Signal(dict)
 	_titleColumn = 'name'
 
 	def __init__(self, parent, daddy, uiClass, entity_type, schema):
@@ -206,6 +213,7 @@ class FormWidget(qg.QFrame):
 		self._loadingForm = False
 		self.entity_type = entity_type
 		self.schema = schema
+		self._initialValues = None
 
 		self.build(uiClass)
 
@@ -218,22 +226,23 @@ class FormWidget(qg.QFrame):
 			self.gui.w_comment.setMaximumHeight(200)
 			self.gui.w_main_text.setMaximumHeight(200)
 
-		# All widgets in the ui file that we inted to populate with data are
-		# prefixed with w_
-		self.widgets = dict((name[2:], widget) \
-                            for name, widget in self.gui.__dict__.items() \
-                            if name.startswith('w_'))
+		self._widgets = {}
 
 		self._connectWidgetsToSave()
-		import qshot.lib.qdebug.widgets as w
-		w.make_debug_hotkeys(self)
-
-		if qshot.DEBUGMODE:
-			self.setToolTip('new form')
 
 	def build(self, uiClass):
 		self.gui = uiClass()
 		self.gui.setupUi(self)
+
+	@property
+	def widgets(self):
+		# All widgets in the ui file that we intend to populate with data
+		# are prefixed with 'w_'
+		if not self._widgets:
+			self._widgets = {name[2:]: widget
+							 for name, widget in self.gui.__dict__.items() \
+							 if name.startswith('w_')}
+		return self._widgets
 
 	# --------------------------------------------------------------------------
 	# LOAD FORM
@@ -340,6 +349,10 @@ class FormWidget(qg.QFrame):
 		changedValues = {}
 		changedValuesDetailed = {}
 		for name, widget in self.widgets.items():
+			columnSchema = self.schema.get(name)
+			if not columnSchema:
+				#print('Unknown column: ' + name)
+				continue
 			#if isinstance(widget, lineEdit2.FunkyLineEdit):
 			#	if not widget.validate(showMessage=True):
 			#		return {}
@@ -357,8 +370,6 @@ class FormWidget(qg.QFrame):
 						values[name] = int(comboValue)
 			elif isinstance(widget, SgTagsEditorWidget):
 				values[name] = c.TAG_SEPARATOR.join(widget.get_value())
-##			elif isinstance(widget, TagEditor3):
-##				values[name] = c.TAG_SEPARATOR.join(widget.tags())
 			elif hasattr(widget, 'getValue'):
 				values[name] = widget.getValue()
 			else:
@@ -389,6 +400,20 @@ class FormWidget(qg.QFrame):
 
 	def emitChanged(self):
 		if not self._loadingForm:
+			if hasattr(self, '_DISABLE_SAVE_HACK_BOING'):
+				app = qshot.get_app(self)
+				app.gui.showPopupThing('Save no workie', timeout=1000)
+				return
+			values = self._getFormWidgetValues(changed=True)
+			if values:
+				self.formChanged.emit(values)
+
+	def emitChangedWithValue(self, widget, value):
+		if not self._loadingForm:
+			if hasattr(self, '_DISABLE_SAVE_HACK_BOING'):
+				app = qshot.get_app(self)
+				app.gui.showPopupThing('Save no workie', timeout=1000)
+				return
 			values = self._getFormWidgetValues(changed=True)
 			if values:
 				self.formChanged.emit(values)
@@ -425,10 +450,10 @@ class FormWidget(qg.QFrame):
 				continue
 
 			if isinstance(widget, (form_widgets.FormComboBox,
-								   form_widgets.LineEdit)):
+								   form_widgets.FormLineEdit)):
 				# The ComboBox custom widgets emits signals for changes to lineEdit as well.
 				# Use this for all editable combos
-				widget.formValueChanged.connect(lambda *x: self.emitChanged())
+				widget.formValueChanged.connect(lambda *x: self.emitChangedWithValue(*x))
 
 			elif isinstance(widget, (qg.QSpinBox,
 									 qg.QDoubleSpinBox)):
@@ -467,6 +492,19 @@ class FormWidget(qg.QFrame):
 			else:
 				qshot.RAISE_HELL("98981 - unsupported widget type: '%s' (%s)" \
 								 % (name, str(widget)))
+
+	def resizeEvent(self, event):
+		#sif self.entity_type=='Project' and self.width() <
+		if hasattr(self.gui, 'debugLabel'):
+			text = self.gui.debugLabel.text().split(', width')
+			text = '%s, width: %i' % (text[0], self.width())
+			self.gui.debugLabel.setText(text)
+
+		if hasattr(self.gui, 'thumbnailButton'):
+			self.gui.thumbnailButton.setVisible(self.width()>550)
+
+		super(FormWidget, self).resizeEvent(event)
+
 
 ##def widgetLostFocus(self, widget, value):
 ##	"""Called when ``looseFocus`` is emitted by the EditWidgets.

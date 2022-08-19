@@ -9,21 +9,9 @@ from qshot.qt import QtCore, QtGui, Qt
 import qshot.qgrid.constants as qgconst
 import qshot.application
 import qshot.icons2 as qicons2
-##import qshot.qt.qthelpers as qth
-##import qshot.config as CONFIG
-##import qshot.config._stupid_gui_config
-##import qshot.qt.delayedSignalProxy
-##import qshot.gui.misc
-##import qshot.gui.widgets.tagEditor as tagEditor
-##from qshot.entities.shot.form.config import getPageConfig
-##import qshot.config._stupid_gui_config
-
-##from . import shotform_widgets as details_widgets
-##from . import shotform_assetboxes
 from . import _project_details_base
-from . import project_form2
+from . import project_form
 from .ui import project_details_ui
-##from . import shotform_save
 
 from qshot import loggers
 
@@ -79,7 +67,7 @@ class DetailsPanel(_project_details_base.DetailsPanelBase):
 		self.gui.setupUi(self)
 
 ##		self.form_ORIGINAL = self.form
-		self.form = project_form2.VeryNewForm(self, self.app18)#, self.gui)
+		self.form = project_form.VeryNewForm(self, self.app18)#, self.gui)
 		#self.form.gui = self.gui
 
 		# form is one ui file, while main DetailsPanel is another one

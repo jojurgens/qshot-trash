@@ -517,6 +517,8 @@ class EntityPage_Gui(object):
 
 			tab_details = DetailsPanel(self.widget, self.app2018,
 			                           self.project, self.page)
+			if self.page_type=='Project':
+				tab_details.form.widget._DISABLE_SAVE_HACK_BOING = True
 			self.mainTabs['entityForm'] = tab_details
 			self.panels['entityMainForm'] = tab_details
 			tab_details.TAB_NAME = 'entityForm'

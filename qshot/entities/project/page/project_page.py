@@ -13,7 +13,7 @@ import qshot.entities.project.page.project_menu as project_menu
 import qshot.projectpaths.fix_paths as fix_paths
 from qshot.qgrid import constants as qgconst
 from qshot import loggers
-import qshot.entities.project.form.project_form2 as project_form2
+import qshot.entities.project.form.project_form as project_form2
 _debug = loggers.getLogger(__name__).debug
 
 class Page(entity_page.EntityPage):
@@ -29,7 +29,7 @@ class Page(entity_page.EntityPage):
 	}
 	if qshot._PROJECT_FORM:
 		_config_overrides['pageConfig2017']['side_tabs'] = [
-	            ('Form', {'class': project_form2.VeryNewForm,
+	            ('Form', {'class': project_form.VeryNewForm,
 	                      'trf_pageType': 'Booooooo',
 	                      'trf_hello': '3disw-s',
 	                      'code': 'slate',
@@ -193,3 +193,28 @@ if __name__=='__main__':
 	    has_subtabs = False
 	)
 
+"""
+
+class ProjectWindow(QtGui.QMainWindow):
+	def __init__(self):
+		super(ProjectWindow, self).__init__()
+		self._dialog = qshot.application.EntityWindow.project(
+			has_sidebar = True,
+			has_details = True,
+			has_movie = False,
+			auto_load = True,
+			has_subtabs = True,
+			exec_ = False
+		)
+		self.setCentralWidget(self._dialog.page.widget)
+		self._dialog.page.buildPage()
+		self._dialog.hide()
+
+
+if __name__=='__main__':
+	qapp = QtGui.QApplication([])
+	import qshot.application
+	gugge = ProjectWindow()
+	gugge.show()
+	qapp.exec_()
+"""

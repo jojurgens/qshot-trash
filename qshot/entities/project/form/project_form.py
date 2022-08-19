@@ -1,13 +1,26 @@
-from qshot.qt import QtGui
-from qshot.gui.form import entity_form2
-from qshot.entities.project.form import project_form_old_ui # from .
+from qshot.api import GigaCache
+import qshot.config.projects as pconfig
+from qshot.gui.form import entity_form
+from qshot.entities.project.form.ui import project_form_ui # fuck python 3
 
 
-class Form(entity_form2.Form):
-	#entity_type = 'Form'
+class VeryNewForm(entity_form.Form):
+	entity_type = 'Project'
 	uiClass = project_form_ui.Ui_Form
 
-	_comboColumns = []
+	def populateWidgets(self):
+		for column, values in [
+			('status', pconfig.statuses()),
+			('technique', pconfig.techniques()),
+			('project_type', pconfig.project_types()),
+			('year', pconfig.years()),
+			('resolution', pconfig.resolutions()),
+			('fps', pconfig.fps())
+			]:
+			combo = self.widget.widgets[column]
+			combo.populate(values)
+
+		super(VeryNewForm, self).populateWidgets()
 
 if __name__=='__main__':
 	PROJECT = {
@@ -36,8 +49,9 @@ if __name__=='__main__':
 			'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/NO_PROJECT/Project/1007/thumbnail_320.jpg',
 			}
 	}
+	from  qshot.qt import QtGui
 	app = QtGui.QApplication([])
-	widget = Form(None, None)
+	widget = VeryNewForm(None, None)
 	widget.loadForm(PROJECT)
 	from qshot.qt.style import applyStyle
 	applyStyle()

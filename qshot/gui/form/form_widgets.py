@@ -32,34 +32,40 @@ DEFAULT_COLOR = (60, 60, 60)
 
 RELOAD = CONFIG.debug['reload_details_scratch']
 
-LINEEDIT_CSS = """
-QLineEdit {
-    border: 1px solid rgb(70, 70, 70);
-}
-QLineEdit:disabled {
-    background-color: rgb(60,60,60);
-    border: 1px solid rgb(60, 60, 60);
-}
-QLineEdit:hover{
-    border: 1px solid rgb(100, 100, 100);
-}
-QLineEdit:editable {
-    background-color: rgb(45,45,45);
-}
-"""
+class css:
+	_css = """
+	W {
+		border: 1px solid rgb(70, 70, 70);
+		padding-left: 3px;
+		background-color: rgb(35,35,35);
+	}
+	W:disabled {
+		background-color: rgb(60,60,60);
+		border: 1px solid rgb(60, 60, 60);
+	}
+	W:hover{
+		border: 1px solid rgb(100, 100, 100);
+	}
+	W:editable {
+		background-color: rgb(45,45,45);
+	}
+	"""
+	lineEdit = _css.replace('W', 'QLineEdit')
+	comboBox = _css.replace('W', 'QComboBox') \
+		+ """QComboBox QLineEdit {
+		background-color: rgb(35,35,35);
+		border: 1px solid rgb(40,40,40);
+	}"""
 
 def highlightWidget(widget, changed=None, focused=False,
 					defaultValue=None, currentValue=None):
 	if changed or (changed is not False and defaultValue != currentValue):
 		widget.setStyleSheet('border: 1px solid rgb(119, 148, 174)')
 	else:
-		widget.setStyleSheet(LINEEDIT_CSS)
+		widget.setStyleSheet(css.lineEdit)
 
 class FormLineEdit(QtGui.QLineEdit):
 	formValueChanged = QtCore.Signal(object, unicode)
-
-	# TODO: A bit confusing that valueChanged and looseFocus have overlapping functionality.
-	# I'm not sure _onTextChanged > is even called
 
 	_log = loggers.getLogger(__name__+'.FormLineEdit')
 
@@ -70,19 +76,14 @@ class FormLineEdit(QtGui.QLineEdit):
 
 		# textEdited is emitted whenever the text is edited by the user. Unlike
 		# textChanged(), this signal is not emitted when the text is changed
-		# programmatically, for example, by calling setText(). textEdited covers
-		# most of our needs, but we also want to ensure border color is set
-		# correctly after hitting Control+Z. This is only picked up by
-		# textChanged, so we'll use that
-		self.textChanged.connect(self._onTextEdited)
-		self.setStyleSheet(LINEEDIT_CSS)
-		highlightWidget(self, False)
+		# programmatically, for example, by calling setText().
+		self.textEdited.connect(self._onTextEdited)
+		self.setStyleSheet(css.lineEdit)
 
 	def setText(self, text):
 		self.setValue(text)
 
 	def setValue(self, text, blockSignals=True):
-		self._log.nag('setValue: %s' % text)
 		self.blockSignals(blockSignals)
 		super(FormLineEdit, self).setText(text)
 		self._defaultValue = text
@@ -90,7 +91,6 @@ class FormLineEdit(QtGui.QLineEdit):
 		highlightWidget(self, False)
 
 	def keyPressEvent(self, event):
-		self._log.nag('')
 		if event.key() in (Qt.Key_Return, Qt.Key_Enter):
 			self._onEditingFinished()
 		else:
@@ -103,12 +103,8 @@ class FormLineEdit(QtGui.QLineEdit):
 		super(FormLineEdit, self).focusInEvent(event)
 
 	def focusOutEvent(self, event):
-		self._log.nag('')
 		self._onEditingFinished()
 		super(FormLineEdit, self).focusOutEvent(event)
-
-		#print('focusOutEvent', self.objectName())
-		#self.looseFocus.emit(self, self.text())
 
 	def _onTextEdited(self, text):
 		highlightWidget(self, None, self._defaultValue, text)
@@ -125,39 +121,12 @@ class FormLineEdit(QtGui.QLineEdit):
 				self.setText(self._defaultValue)
 				return
 
-		print('onEdiTFinsnISED', (self._defaultValue, text))
+		print("Form lineEdit editing finished: '%s' > '%s'" % (self._defaultValue, text))
 		if text != self._defaultValue:
-			print('EMIT VALUE CHAGEND')
+			print('Emkt value changed')
 			self.formValueChanged.emit(self, text)
 		highlightWidget(self, False)
 		self._defaultValue = text
-
-##	def highlightChanged(self, enable):
-##		#self._log.nag('')
-##		if not SET_STYLESHEET:
-##			return
-##		if enable:
-##			self.setStyleSheet('border: 1px solid rgb(%i, %i, %i)'
-##							   % HIGHLIGHT_COLOR)
-##		else:
-##			self.setStyleSheet('border: 1px solid yellow')
-##		#self.dirty = state
-##		#if not self._defaultValue and SET_STYLESHEET:
-##		#	self.setStyleSheet('border: 1px solid rgb(%i, %i, %i)'
-##		#					   % (99,99,99))
-
-##	def afterSave(self, value):
-##		self._log.nag('')
-##		self._defaultValue = value
-##		self.highlightChanged(False)
-##
-####	def _onTextChanged(self, text):
-####		self._log.debug(text)
-####		if text != self._defaultValue:
-####			self.highlightChanged(True)
-####		#self.valueChanged.emit(self, text)
-####		#self.highlightChanged(True)
-
 
 
 class DoubleSpinBox(QtGui.QDoubleSpinBox):
@@ -168,11 +137,11 @@ class DoubleSpinBox(QtGui.QDoubleSpinBox):
 		print('focusOutEvent', self.objectName())
 		self.looseFocus.emit(self, self.value())
 
-LineEdit = FormLineEdit
 
-class FormComboBox(QtGui.QComboBox):
+import qshot.gui.widgets.combo
+class FormComboBox(qshot.gui.widgets.combo.EntityCombo3):
 	"""
-	ComboBo that emits the same signal - ``valueChanged`` - when the
+	ComboBo that emits the same signal - ``formValueChanged`` - when the
 	selection is changed (``currentIndexChanged``) AND when it is edited
 	manually (``lineEdit().editingFinished``). ::
 
@@ -186,7 +155,7 @@ class FormComboBox(QtGui.QComboBox):
 	  app.exec_()
 	"""
 	# todo: emit data; in case we need custom stuff, not just string value
-	valueChanged = QtCore.pyqtSignal(object, unicode)
+	formValueChanged = QtCore.pyqtSignal(object, unicode)
 
 	_log = loggers.getLogger(__name__+'.FormComboBox')
 
@@ -198,26 +167,29 @@ class FormComboBox(QtGui.QComboBox):
 		assert parent is not None
 		super(FormComboBox, self).__init__(parent)
 		self._log.nag('init')
-		self.setLineEdit(QtGui.QLineEdit(self))
-		self.lineEdit().editingFinished.connect(self.onEditingFinished)
+		#self.setLineEdit(QtGui.QLineEdit(self))
+		if self.lineEdit():
+			self.lineEdit().editingFinished.connect(self.onEditingFinished)
+			self.lineEdit().setStyleSheet(css.lineEdit)
 		self.currentIndexChanged[str].connect(self.onIndexChanged)
 		self._updateListWithEdit = updateListWithEdit
 		self._firstEmpty = firstEmpty
 		self._displayKey = displayKey
 		self._valueKey = valueKey
 		self._data = None
+		self.setStyleSheet(css.comboBox)
 
 	def onIndexChanged(self, value):
-		text = self.lineEdit().text()
+		text = self.currentText()
 		self._log.debug(text)
-		self.valueChanged.emit(self, text)
+		self.formValueChanged.emit(self, text)
 
 	def onEditingFinished(self, *x):
 		# this is ugly since it's fired when looses focus; should detect enter/return KeyEvents
 		text = self.lineEdit().text()
 		self._log.debug(text)
 		if self.lineEdit().text() not in self.getItems():
-			self.valueChanged.emit(self, self.lineEdit().text())
+			self.formValueChanged.emit(self, self.lineEdit().text())
 
 	def getItems(self):
 		self._log.nag('')
@@ -229,9 +201,13 @@ class FormComboBox(QtGui.QComboBox):
 		super(FormComboBox, self).addItem(*x)
 
 	def getValue(self):
-		text = self.lineEdit().text()
+		if self.lineEdit():
+			text = self.lineEdit().text()
+		else:
+			# fixme - should uise EntityCombo data here
+			text = self.currentText()
 		self._log.nag(text)
-		return self.lineEdit().text()
+		return text
 
 	def getCondition(self, key='sm_mattepaint'):
 		# todo: use contains if this is partial value; is if its same as original values
@@ -313,13 +289,13 @@ class FormCompletionTextEdit(QtGui.QTextEdit):
 	def afterSave(self, value):
 		self._log.nag('')
 		self._defaultValue = value
-		self.setDirty(False)
+		self.highlightChanged(False)
 
 	def _onTextChanged(self, *x):
 		text = self.toPlainText()
 		self._log.debug(text)
 		self.valueChanged.emit(self, text)
-		self.setDirty()
+		self.highlightChanged()
 
 	def setText(self, *x):
 		raise Exception('dont call setText, use setValue')
@@ -387,7 +363,7 @@ class FormCompletionTextEdit(QtGui.QTextEdit):
 			return
 
 ##		if self.toPlainText() == self._defaultValue:
-##			self.setDirty(False)
+##			self.highlightChanged(False)
 
 		if self.completer is None:
 			return super(FormCompletionTextEdit, self).keyPressEvent(event)
