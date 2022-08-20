@@ -2,6 +2,8 @@
 Quick and dirty hack to create *all* non-existent tasks on given project/entity type
 """
 from __future__ import print_function
+from qshot.qsix import raw_input
+
 import sys
 
 if __name__=='__main__':

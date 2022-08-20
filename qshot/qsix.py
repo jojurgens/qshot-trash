@@ -24,6 +24,7 @@ if PY3:
 	long = int
 	unicode = str
 	basestring = str
+	raw_input = input
 
 	def map2(typ, values):
 		return list(map(typ, values))
@@ -42,6 +43,7 @@ else:
 	map2 = map
 	range2 = range
 	reduce = reduce
+	raw_input = raw_input
 
 """
 from builtins import zip

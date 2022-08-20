@@ -38,7 +38,7 @@ def get_indicator_pixmaps(width=64,height=64,color=None):
     pixmaps = []
 
 
-    for angle in xrange(0,360,30):
+    for angle in range(0,360,30):
         #prinxt angle
 
         image = QPixmap(width,height)
@@ -63,7 +63,7 @@ def get_indicator_pixmaps(width=64,height=64,color=None):
         capsuleRadius = capsuleWidth//2.0
 
 
-        for i in xrange(12):
+        for i in range(12):
             color.setAlphaF(1.0 - (i//12.0))
 
             painter.setPen(Qt.NoPen)
@@ -206,7 +206,7 @@ class Busy_QEdit(QLineEdit):
 
         painter.drawRoundedRect(rect,10,10)
 
-        for i in xrange(12):
+        for i in range(12):
             color = self.color
 
             color.setAlphaF(1.0 - (i//12.0))
@@ -307,7 +307,7 @@ class Busy_Indicator_Widget(QWidget):
 
         if self.timer_id:
 
-            for i in xrange(12):
+            for i in range(12):
                 color = self.color
 
                 color.setAlphaF(1.0 - (i//12.0))
@@ -326,7 +326,7 @@ class Busy_Indicator_Widget(QWidget):
                                          capsuleRadius, capsuleRadius)
                 painter.restore()
         else:
-            for i in xrange(12):
+            for i in range(12):
                 #color = self.color
 
                 #color.setAlphaF(1.0 - (i/12.0))

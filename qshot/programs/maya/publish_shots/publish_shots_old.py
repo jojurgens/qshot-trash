@@ -15,6 +15,7 @@ from __future__ import division
 from qshot.qsix import basestring
 from qshot.qsix import unicode
 from qshot.qsix import map2
+from qshot.qsix import raw_input
 __all__  = ['CachedShots', 'Cutlist_to_Qshot', 'MayaPublish', 'get_db_project',
             'get_logname', 'mayaPublish', 'seq_from_path',
             'validateShotNames', 'validateUniqueNames', 'publishCommand']

@@ -4,6 +4,7 @@ from __future__ import print_function
 import os
 import time
 import csv
+from qshot.qsix import raw_input
 csv.register_dialect('tabarooni', delimiter='\t', quotechar='"')
 
 if __name__=='__main__':

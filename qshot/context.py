@@ -1,4 +1,5 @@
 from __future__ import print_function
+from qshot.qsix import basestring. long, reload, raw_input
 
 import os
 import time
@@ -8,9 +9,6 @@ from qshot import Path, sdict
 from  qshot.core.exceptions import ArgumentError
 import qshot.projectpaths.assetpath2 as ap2
 import qshot.sql.schema
-from qshot.qsix import basestring
-from qshot.qsix import long
-from qshot.qsix import reload
 
 
 class Context(object):

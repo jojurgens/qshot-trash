@@ -9,6 +9,7 @@ import six
 
 import os, sys, imp
 from qshot.qsix import reload
+from qshot.qsix import raw_input
 reload(sys)
 sys.setdefaultencoding('UTF8')
 

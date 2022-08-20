@@ -65,7 +65,7 @@ _PROJECT_DETAILS = True
 
 _RUNNING_QCLOCK2 = False
 _SHOW_NEW_QCLOCK_PAGE = True
-_SHOW_OLD_QCLOCK_PAGE = False
+_SHOW_OLD_QCLOCK_PAGE = True
 
 
 # Some tables have a column named 'entity_type', which tells us what

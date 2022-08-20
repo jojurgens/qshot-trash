@@ -3,6 +3,7 @@
 from __future__ import print_function
 import os, sys, time, socket
 from qshot.qsix import map2
+from qshot.qsix import raw_input
 
 # ------------------------------------------------------------------------------
 if __name__=='__main__':

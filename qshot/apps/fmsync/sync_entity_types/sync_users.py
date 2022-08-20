@@ -9,6 +9,7 @@ from __future__ import print_function, absolute_import
 import os, sys, imp
 from qshot.qsix import unicode
 from qshot.qsix import reload
+from qshot.qsix import raw_input
 
 #from pprint import pprint
 reload(sys)

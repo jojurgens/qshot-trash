@@ -13,6 +13,7 @@ from __future__ import division
 import sys, time
 import types
 from qshot.qsix import range2
+from qshot.qsix import raw_input
 
 if __name__=='__main__':
 	# Add current parent qshotfolder to sys.path, so that this script can be run from anywhere

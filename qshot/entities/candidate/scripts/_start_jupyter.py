@@ -1,5 +1,6 @@
 from __future__ import print_function
 import os, sys
+from qshot.qsix import raw_input
 NOTEBOOK_PATHS = [r"C:\Python27\Scripts\jupyter-notebook.exe",]
 
 if __name__=='__main__':

@@ -4,6 +4,7 @@ import os
 import time
 import csv
 from qshot.qsix import unicode
+from qshot.qsix import raw_input
 csv.register_dialect('commatose', delimiter=',')
 """
 ASSETS	(FRA TASKS)			(TIL SEKVENS)

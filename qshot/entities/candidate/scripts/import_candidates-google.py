@@ -16,6 +16,7 @@ from oauth2client import tools
 from oauth2client.file import Storage
 from qshot.qsix import range2
 from qshot.qsix import map2
+from qshot.qsix import raw_input
 
 print('Python: %s' % sys.executable)
 print('Script: %s' % __file__)

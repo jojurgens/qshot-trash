@@ -3,6 +3,15 @@ from __future__ import print_function
 
 __all__ = ['main','QshotWindow']
 
+# 2022 py3
+"""
+QClock
+  FunkyFloat broken
+  Row deselectd after form update
+  Reload icon missing
+
+"""
+
 # BUGS March 2020
 """
 Creating thubnails on movie-based versions shorter than 6 frames (kutoppen q000.8_s001.0)
@@ -34,7 +43,7 @@ Tasks with days_adjust show correctly in Task Summary but not in Task grid (task
 
 Git log filters not working
 QLoad PublishFile columnconfig
-  
+
 # deprecate
 __project_gallery_add_remove
 edit_in_photoshop
@@ -65,7 +74,7 @@ Qshot 3.8
 Qshot 3.9
   Python 3 beta
   Api 2 beta
-QShot 4 (fall 2022)
+QShot 4
   Python 3
   Api 2
   QClock 2.0?

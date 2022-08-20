@@ -18,6 +18,7 @@ This is all quite a mess, which we WILL clean up in due time - I promise
 """
 from __future__ import print_function
 import sys, random
+import qshot
 import qshot.config as CONFIG
 from qshot.qt.QtGui import *
 from qshot.qt.QtCore import *
@@ -60,13 +61,14 @@ class ComboView(QtGui.QListView):
 		self.setItemDelegate(_StyledDelegate(self))
 
 	def event(self, event): # pyside2 error 2022-08 event-widgetItem or something
+		qshot._PY3_ERRORS.append('PySide 2 event')
 		if (event.type()==QEvent.KeyPress) and (event.key()==Qt.Key_Tab): # PySide2 error
-			##self._log.nag('emit tabKeyPressed')
+			self._log.nag('emit tabKeyPressed')
 			self.tabKeyPressed.emit(event)
 			return True
 		if (event.type()==QEvent.KeyPress) \
 		   and event.matches(QKeySequence.InsertParagraphSeparator):
-			##self._log.nag('emit enterKeyPressed')
+			self._log.nag('emit enterKeyPressed')
 			self.enterKeyPressed.emit(event)
 			return False
 		return QtGui.QListView.event(self, event)
@@ -74,12 +76,10 @@ class ComboView(QtGui.QListView):
 	def mouseReleaseEvent(self, event):
 		'''Figure out if user clicked a checkBox or the text area, based on mouse position.'''
 		pos =  event.pos()
-		self._log.nag(str(pos))
 		self.CLICKED_CHECKBOX = pos.x() < 17
 		return super(ComboView, self).mouseReleaseEvent(event)
 
 	def hideEvent(self, event):
-		self._log.nag('')
 		super(ComboView, self).hideEvent(event)
 		self.hideView.emit()
 
@@ -207,6 +207,7 @@ class CheckBoxCombo(QComboBox):
 				item.DATA = row
 			else:
 				if not isinstance(row, dict) and not refactorUgliness:
+					qshot.RAISE_HELL('kgljgkihg')
 					if 'Benny' not in str(row) and 'Billy' not in str(row): # idiot refactor
 						row #breakpoint
 				#	if 'RenderTypeCombo' not in self.objectName():

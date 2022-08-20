@@ -152,7 +152,7 @@ def __string():pass
 def str_random(min_length=5, max_length=12, lowercase=False, prefix='', suffix=''):
 	import string, random
 	text = ''.join(random.choice(string.letters) \
-		           for i in xrange(random.randint(min_length,max_length)))
+		           for i in range(random.randint(min_length,max_length)))
 	if lowercase:
 		text = text.lower()
 	if prefix:

@@ -24,6 +24,7 @@ CR = '\r'
 
 IGNORE = [
 	'/Deadline/',
+	'external/rollbar/',
 	'external/spyderlib-py26/',
 	'external/yaml/',
 	'external/sqlalchemy/',
@@ -106,8 +107,7 @@ if __name__=='__main__':
 	ROOT = r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev'
 	files = [f for f in Path(ROOT).walk(pattern=['*.py'], dirs=False)]
 
-	import libfuturize.fixes.fix_raise
-	import libmodernize.fixes.fix_dict_six
+	# fixme: getcwd vs getcwdu?
 
 	FIXERS = [
 			#'libfuturize.fixes.fix_raise',
@@ -120,11 +120,60 @@ if __name__=='__main__':
 			#'qfixers.fix_map',
 			#'qfixers.fix_range',
 			#'qfixers.fix_reload',
+			'qfixers.fix_raw_input',
 
 			# DANGER ZONE:
 			#'libmodernize.fixes.fix_import'
 			#'qfixers.fix_classic_division'
-			'libmodernize.fixes.fix_dict_six'
+			#'libmodernize.fixes.fix_dict_six'
+
+
+##			'lib2to3.fixes.fix_apply',
+##			#'lib2to3.fixes.fix_except',
+##			'lib2to3.fixes.fix_exec',
+##			'lib2to3.fixes.fix_execfile',
+##			'lib2to3.fixes.fix_exitfunc',
+##			'lib2to3.fixes.fix_funcattrs',
+##			'lib2to3.fixes.fix_has_key',
+##			#'lib2to3.fixes.fix_idioms',
+##			#'lib2to3.fixes.fix_long',
+##			#'lib2to3.fixes.fix_methodattrs',
+##			#'lib2to3.fixes.fix_ne',
+##			'lib2to3.fixes.fix_numliterals',
+##			#lib2to3.fixes.fix_operator',
+##			#'lib2to3.fixes.fix_paren', !no
+##			'lib2to3.fixes.fix_reduce',
+##			'lib2to3.fixes.fix_renames',
+##			'lib2to3.fixes.fix_repr',
+##			#'lib2to3.fixes.fix_set_literal', no!
+##			'lib2to3.fixes.fix_standarderror',
+##			'lib2to3.fixes.fix_sys_exc',
+##			'lib2to3.fixes.fix_throw',
+##			'lib2to3.fixes.fix_tuple_params',
+##			'lib2to3.fixes.fix_types',
+##			#'lib2to3.fixes.fix_ws_comma', no!
+##			'lib2to3.fixes.fix_xreadlines',
+##			#'libmodernize.fixes.fix_basestring',
+##			#'libmodernize.fixes.fix_dict_six',
+##			'libmodernize.fixes.fix_file',
+##			'libmodernize.fixes.fix_filter',
+##			#'libmodernize.fixes.fix_import',
+##			#'libmodernize.fixes.fix_imports_six',
+##			#'libmodernize.fixes.fix_input_six',
+##			#'libmodernize.fixes.fix_int_long_tuple',
+##			'libmodernize.fixes.fix_itertools_imports_six',
+##			'libmodernize.fixes.fix_itertools_six',
+##			#'libmodernize.fixes.fix_map',
+##			'libmodernize.fixes.fix_metaclass',
+##			'libmodernize.fixes.fix_next',
+##			#'libmodernize.fixes.fix_print',
+##			#'libmodernize.fixes.fix_raise',
+##			#'libmodernize.fixes.fix_raise_six',
+##			'libmodernize.fixes.fix_unichr',
+##			#'libmodernize.fixes.fix_unicode_type',
+##			'libmodernize.fixes.fix_urllib_six',
+##			#'libmodernize.fixes.fix_xrange_six',
+##			#'libmodernize.fixes.fix_zip',
 
 
 	]

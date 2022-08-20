@@ -53,6 +53,7 @@ Reads an edl and converts to list of separate edits, with in/out data etc.
 See xxx for an extended explanation with several examples.
 '''
 from __future__ import print_function
+from qshot.qsix import raw_input
 
 '''DEBUG
 http://www.soundsinsync.com/forum_images/DUC_Bingo_SShot.png
