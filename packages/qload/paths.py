@@ -42,15 +42,15 @@ def get_projectfiles2(entities, filters):
 			  % (len(entities), len([x for x in filters.values() if x])))
 
 	_ids = list(entities_by_id.keys())
-	qshot.sql.SQA_1_4 # error!
-	qshot._PY3_SQA_ERRORS.append('sqa14 ProjFile.query id=_ids')
+
 	query = (ProjFile.query(ProjFile,
 							m.Asset.code.label('asset_path_root'),
 							m.Asset.code.label('asset_path_base'),
 							m.Asset.code.label('assetname'),
 							m.Asset.id.label('asset_id'))
 					.join((m.Asset, ProjFile.assets))
-					.filter(ProjFile.assets.any(id=_ids)))
+					.filter(m.Asset.id.in_(_ids))
+					)
 
 	# filter hack @9e4901
 	if 'step' in filters:
@@ -59,10 +59,54 @@ def get_projectfiles2(entities, filters):
 			query = query.filter(ProjFile.step==filters['step'])
 		else:
 			query = query.filter(ProjFile.step.in_(filters['step']))
-	querystr = api.format_query(query)
-	querystr = querystr.replace('`Asset`.id = [','`Asset`.id IN (')\
-		                 .replace(']))',')))')
+
+	querystr = m.sqh.format_query(query)
 	all_files = requests.execute_query(querystr)
+
+	if 'dev' in __file__ and not qshot.sql.SQA_1_4:
+		file_ids = sorted([int(x['id']) for x in all_files])
+		if _ids == [9868]: # baker
+			if file_ids != [4696, 4697, 4698, 4804]:
+				qshot.RAISE_HELL('sql no fun')
+		if _ids == [9870]: # bastianMs
+			if file_ids != [4621, 4622]:
+				qshot.RAISE_HELL('yet another hack that came back and bit me in the ass')
+
+		# Very cheap hack that broke in SqlAlchemy 1.4
+		# Just testing that new version works the same
+		qshot._PY3_SQA_ERRORS.append('sqa14 ProjFile.query id=_ids')
+		ugly_query = (ProjFile.query(ProjFile,
+									 m.Asset.code.label('asset_path_root'),
+									 m.Asset.code.label('asset_path_base'),
+									 m.Asset.code.label('assetname'),
+									 m.Asset.id.label('asset_id'))
+							 .join((m.Asset, ProjFile.assets))
+							 .filter(ProjFile.assets.any(id=_ids))
+							 )
+
+		# filter hack @9e4901
+		if 'step' in filters:
+			if isinstance(filters['step'], basestring):
+				qshot.RAISE_HELL('step argument should be list')
+				ugly_query = ugly_query.filter(ProjFile.step==filters['step'])
+			else:
+				ugly_query = ugly_query.filter(ProjFile.step.in_(filters['step']))
+
+		ugly_querystr = api.format_query(query)
+		ugly_querystr = ugly_querystr.replace('`Asset`.id = [','`Asset`.id IN (')\
+							         .replace(']))',')))')
+		ugly_files = requests.execute_query(ugly_querystr)
+		assert all_files == ugly_files
+
+	# make sure results from both queries are the same
+	file_ids = sorted([int(x['id']) for x in all_files])
+	if _ids == [9868]: # baker
+		if file_ids != [4696, 4697, 4698, 4804]:
+			qshot.RAISE_HELL('sql no fun')
+	if _ids == [9870]: # bastianMs
+		if file_ids != [4621, 4622]:
+			qshot.RAISE_HELL('yet another hack that came back and bit me in the ass')
+
 
 	entities = dict((x['id'],x) for x in entities)
 	for f in all_files:

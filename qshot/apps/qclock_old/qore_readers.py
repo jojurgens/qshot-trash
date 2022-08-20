@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function
+from qshot.qsix import range2
 
 
 import time
@@ -10,8 +11,7 @@ from qshot import api, loggers
 from qshot.api import find
 
 from qshot.apps.fmsync import filemaker as fm
-from .sync_hours_helpers import _log1, _log2, _log3, _log_error, _log_warn, _log_sql_message
-from qshot.qsix import range2
+#from .sync_hours_helpers import _log1, _log2, _log3, _log_error, _log_warn, _log_sql_message
 LOG = loggers.getLogger(__name__)
 
 """
@@ -69,6 +69,7 @@ def get_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None,
 		# Hack Schmackadoodle - use Qshot's query bulder for conditions, and then
 		# combble the query str together with the query we'll execute on Filemaker
 		# database
+		qshot._PY3_SQA_ERRORS.append('qore_raeders.get_hours')
 		api_query = api.QuerySet('Qa_hours',
 		                         secret_argument='fm_hours',
 		                         conditions=conditions)
@@ -394,3 +395,29 @@ def get_ended_activities(qshot_activities=True):
 	activities = get_activities(qshot_activities=qshot_activities,
 	                            ended='ENDED ONLY (SECRET HACK CAUSE IM LAZY)')
 	return activities
+
+if __name__=='__main__':
+	qshot._PY3_SQA_ERRORS
+	conditions = {
+		'conditions': [
+				 ['sheet_employee_id', 'is', 375],
+				 ['sheet_year', 'is', 2022],
+				 ['sheet_month', 'is', 8],
+				 {'conditions': [['sheet_day_20', 'is_not', (None, 0)],
+								 ['sheet_day_20_text', 'is_not', (None, '')]],
+				  'operator': 'any'}
+				 ],
+			 'operator': 'all'
+			 }
+	#conditions = {
+	#	'conditions': [
+	#			 {'conditions': [['sheet_day_20', 'is_not', (None, 0)],
+	#							 ['sheet_day_20_text', 'is_not', (None, '')]],
+	#			  'operator': 'any'}
+	#			 ],
+	#		 'operator': 'all'
+	#		 }
+	query = api.QuerySet('Qa_hours',
+						 secret_argument='fm_hours',
+						 conditions=conditions)
+	print(query.format_query())
