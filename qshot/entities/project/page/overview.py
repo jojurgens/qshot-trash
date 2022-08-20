@@ -43,8 +43,8 @@ class Page(entity_page.EntityPage):
 		self.gui.setupUi(self.widget)
 		self.widget.daddy = self
 
-		import qshot.entities.project.page.project_details_form as form
-		import qshot.entities.project.page.ui.project_details_horizontal_ui as horizontal_ui
+		import qshot.entities.project.form_old.project_details_old_form as form
+		import qshot.entities.project.form_old.ui.project_details_horizontal_ui as horizontal_ui
 
 		self.detailsTabHack = form.DetailsForm(self.widget, self.app18, ui=horizontal_ui)
 		self.detailsTabHack.setMaximumWidth(900)

@@ -202,10 +202,6 @@ def getCardHtml__project(self, data, doc):
 	                  <tr><td valign=bottom><b> {c}Type:{/c}       </b></td> <td><img src="{icon_url_project_type}" alt=" " width="16" height="16"> {project_type} </td></tr>
 	                  <tr><td valign=bottom><b> {c}Status:{/c}     </b></td> <td><img src="{icon_url_status}"       alt=" " width="16" height="16"> {status}       </td></tr>
 	                  <tr><td valign=bottom><b> {c}Technique:{/c}  </b></td> <td><img src="{icon_url_technique}"    alt=" " width="16" height="16"> {technique}    </td></tr>
-	                  <!--<tr><td><b> {c}Qshot Upd:{/c}  </b></td> <td>{updated_at}</td></tr>
-	                  <tr><td><b> {c}Project Id:{/c} </b></td> <td>{project_id}</td></tr>
-	                  <tr><td><b> {c}Online:{/c}     </b></td> <td>{path_online}</td></tr>
-	                  <tr><td><b> {c}Movie:{/c}      </b></td> <td>{path_movie}</td></tr>-->
 	                  <tr><td><img src="{transparent}" width=70 height=1></td>
 	                  <td> <img src="{transparent}" width={text_width} height=1></td></tr>
 	              </table>

@@ -587,12 +587,13 @@ class GigaCache(object):
 
 	@classmethod
 	def get_column_defaults(cls, project_id, entity_type, column_name, refresh=False, get_values=True):
-		# Just a farly quick hack at this point - this will be refactored and improved once Kardemomme shoot is up and running
-		refresh = True
+
+
 		key = (entity_type, column_name, project_id)
 		if key not in cls._column_defaults or refresh:
+			project_clause = 'AND project_id=%s' if project_id else ''
 			querystr = (
-			    "SELECT * FROM SchemaColumnDefault WHERE retired!=1 AND project_id={project_id}"
+			    "SELECT * FROM SchemaColumnDefault WHERE retired!=1 {project_clause}"
 			            " AND entity_type='{entity_type}' AND column_name='{column_name}'"
 			            ).format(**locals())
 			result = sqh._sq_exe(querystr)

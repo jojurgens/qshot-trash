@@ -504,10 +504,21 @@ class EntityPage_Gui(object):
 		def lazy_build():
 			self._log.info('/START _buildDetailsTab > lazy_build (%s)' % (self.parentName2018))
 			tm = ttm()
-			import qshot.entities.shot.form.shotform as module # Kardemomme (2020) only for now - soon more
+			import qshot # stupid python
 
-			tab_details = module.DetailsTab(self.widget, self.app2018,
-			                                self.project, self.page)
+			# Big time hacking while we implement Project Details
+			if self.page.page_type=='Shot':
+				from qshot.entities.shot.form import DetailsPanel # Kardemomme (2020) only for now - soon more
+			elif self.page.page_type=='Project':
+				assert qshot._PROJECT_DETAILS
+				from qshot.entities.project.form.project_details import DetailsPanel # oh lord
+			else:
+				raise Exception('no details here')
+
+			tab_details = DetailsPanel(self.widget, self.app2018,
+			                           self.project, self.page)
+			if self.page_type=='Project':
+				tab_details.form.widget._DISABLE_SAVE_HACK_BOING = True
 			self.mainTabs['entityForm'] = tab_details
 			self.panels['entityMainForm'] = tab_details
 			tab_details.TAB_NAME = 'entityForm'
@@ -817,7 +828,10 @@ class EntityPage_Gui(object):
 		return self.config_page['is_subtab']
 
 	def hasMainTabs(self):
-		return self.page_type=='Shot' and not self.config_page['is_subtab']
+		if qshot._PROJECT_DETAILS:
+			return self.page_type in ('Shot', 'Project') and not self.config_page['is_subtab']
+		else:
+			return self.page_type=='Shot' and not self.config_page['is_subtab']
 
 	def currentMainTab(self, errors='ignore'):
 		# This is so ugly it gives me nose bleeds. But everything having

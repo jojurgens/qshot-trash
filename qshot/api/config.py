@@ -55,13 +55,13 @@ class Config(object):
 			projectname = projectname_or_code
 
 		if qshot.database_config().sqlite:
+			from qshot.config import projects
 			if code == 'project_statuses':
-				return 'Pitch,Active,On Hold,Done,Cleanup,Ready to Archive,Archive,Test'.split(',')
+				return [x['code'] for x in projects._project_statuses()]
 			if code == 'project_types':
-				return ('Commercial,Design,Feature Film,Illustration,Misc,Music Video,'
-				        'Short Film,Promotion,Reversioning,Stills,Tv Series,Web/App').split(',')
+				return [x['code'] for x in projects.project_types()]
 			if code == 'project_techniques':
-				return '3d,2d Digital,2d hand Drawn,Editorial,Misc,Stop Motion'.split(',')
+				return [x['code'] for x in projects.techniques()]
 
 		value = qshot.NULL
 		if projectname:
@@ -170,15 +170,13 @@ class Config2(Config):
 			projectname = projectname_or_code
 
 		if qshot.database_config().sqlite:
+			from qshot.config import projects
 			if code == 'project_statuses':
-				return 'Pitch,Active,On Hold,Done,Cleanup,Ready to Archive,Archive,Test'.split(',')
+				return [x['code'] for x in projects._project_statuses()]
 			if code == 'project_types':
-				return ('Commercial,Design,Feature Film,Illustration,Misc,Music Video,'
-				        'Short Film,Promotion,Reversioning,Stills,Tv Series,Web/App').split(',')
-			if code == 'asset_types':
-				return ('Char,Prop,Set').split(',')
+				return [x['code'] for x in projects.project_types()]
 			if code == 'project_techniques':
-				return '3d,2d Digital,2d hand Drawn,Editorial,Misc,Stop Motion'.split(',')
+				return [x['code'] for x in projects.techniques()]
 
 		value = qshot.NULL
 		if projectname:
@@ -197,14 +195,3 @@ class Config2(Config):
 		if value_only:
 			return value['value']
 		return value
-
-def _test():
-	pcache = Config()
-	assert pcache.get_userprefs('jo') is None
-	assert pcache.get(None, 'project_types') \
-	       == pcache.get('project_types') \
-	       == ['Commercial', 'Design', 'Feature Film', 'Illustration',
-	           'Misc', 'Music Video', 'Short Film', 'Promotion',
-	           'Reversioning', 'Stills', 'Tv Series', 'Web/App']
-
-	assert pcache.get('project_techniques') == ['3d', '2d Digital', '2d hand Drawn', 'Editorial', 'Misc', 'Stop Motion']

@@ -1,13 +1,14 @@
 import os
 
-from qshot.entities.project.page.project_details import *
-import qshot.entities.project.page.project_details as details
 from qshot import Path
 from qshot.qt.widgets.lineEdit import makeDroppable
-import qshot.entities.project.page.ui.project_details_ui as project_details_ui
 
-import qshot.entities.project.page.project_details_scratch as project_details_scratch
 from qshot import loggers
+from .project_details_old import *
+from . import project_details_old as details
+from . import project_details_old_scratch as project_details_scratch
+from .ui import project_details_old_ui as project_details_ui
+
 # ------------------------------------------------------------------------------
 
 

@@ -1,18 +1,20 @@
+from __future__ import print_function, absolute_import
+
 from qshot.qt import Qt, QtGui, QtCore
 import qshot.core
 import qshot.gui.pages.entity_page as entity_page
-from qshot.entities.shot.form.config import getPageConfig
+from .config import getPageConfig
 
 DETAILS_CONFIG_DEFAULTS = {
     'has_webview': True,
     'has_taskbox': False
 }
 
-class Details(QtGui.QWidget):
+class DetailsPanelBase(QtGui.QWidget):
 	def __init__(self, parent, APPX, project, mainPage, standalone=False):
 		self._log.debug('')
 		self.DICT = self.__dict__
-		super(Details, self).__init__(parent) # reload fail
+		super(DetailsPanelBase, self).__init__(parent) # reload fail
 		self.project = project
 		self.projectname = project['code']
 		self._standalone = standalone
@@ -40,7 +42,7 @@ class Details(QtGui.QWidget):
 		for k,v in self._details_config_overides.items():
 			self.CONFIG[k] = v
 
-		from qshot.entities.shot.form.shotform import Form
+		from .shotform import Form
 		self.form = Form(self, self.app18, self.pconfig)
 
 		self.dirty = False

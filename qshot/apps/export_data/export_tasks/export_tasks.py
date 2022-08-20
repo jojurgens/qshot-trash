@@ -499,3 +499,4 @@ if __name__=="__main__":
 		raw_input('\nDone. You can close this window now.\n')
 
 
+#  omniplan Asset kardemommeby \\qfile02\pipeline\Schedule\qshot_dump

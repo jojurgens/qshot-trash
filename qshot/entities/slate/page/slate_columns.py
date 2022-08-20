@@ -17,7 +17,6 @@ class ColumnConfig(ColumnConfig):
 			('shotcount',     'ShotCount',   'int',       False, {'cellDelegateClass': slate_cell.CountDelegate}),
 			('code',          '',            'str',       False, {'cellDelegateClass': slate_cell.CountDelegate}),
 		    slate_cell.SlateNameColumn(),
-			#('shortname',     'ShortName',   'str',       False, {'hidden': True}),
 		    tagEditor.TagColumn1(),
 		    tagEditor.TagColumn1(code='shot_tags', nicename='Shot Tags', editable=False),
 			('time_of_day',     '',          'str',       False, {'hidden': False}),
@@ -34,12 +33,10 @@ class ColumnConfig(ColumnConfig):
 			('takenames',     'Takes',       'str',       False, {'hidden': True, 'wordwrap': True}),
 			('takecount',     'TakeCount',   'int',       False, {}),
 			('seqnames',      'Sequences',   'str',       False, {'hidden': True}),
-			#('shotnames',     'Shot Names',       'str',       False, {'hidden': True}),
 
 			('shoot_start',   'Shoot Start', 'date',      True,  {'hidden': True, 'columnGroup': 'Shoot'}),
 			('shoot_end',     'Shoot End',   'date',      True,  {'hidden': True, 'columnGroup': 'Shoot'}),
 			('unit',          '',            'int',       True,  {'hidden': True, 'columnGroup': 'Shoot'}),
-			#('optitrack',     '',            'bool',      True,  {'hidden': True, 'columnGroup': 'Shoot'}),
 			('setup',        'Unit Setup',   'str',       editCode,  {'hidden': True,'columnGroup': 'Shoot'}),
 			('hdri',         '',             'str',       editCode,  {'columnGroup': 'Shoot'}),
 
@@ -49,10 +46,6 @@ class ColumnConfig(ColumnConfig):
 			('focus_dist',   'Focus Distance','float',   True,  {'columnGroup': 'Camera', 'hidden': True}),
 			('focus_pull',   '',              'bool',   True,  {'columnGroup': 'Camera', 'hidden': True}),
 			('rotate',       '',             'bool',     True,  {'columnGroup': 'Camera', 'hidden': True}),
-
-			#('local_shoot',   '',            'bool',     True,  {'hidden': True, 'columnGroup': 'Files'}),
-			#('local_purged',  '',            'bool',     True,  {'hidden': True, 'columnGroup': 'Files'}),
-			#('moved',         '',            'bool',     True,  {'hidden': True, 'columnGroup': 'Files'}),
 			('machine',       '',            'str',      True,  {'hidden': True, 'columnGroup': 'Shoot'})
 		]
 

@@ -127,13 +127,14 @@ class AssetPathColumn2(PathColumn):
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
 		fullPath =  resolve_asset_db_path(rowDataX)
 		if not fullPath:
-			return {
-				'value':   '',
-				'sort':    '',
-				'display': '',
-				'hello':  'de2121'
-			}
+			return {'value': '', 'sort': 'zzzZZZzzz', 'display': '', 'hello': 'de2121'}
 
+		entry = {
+		    'value':   fullPath,
+		    'sort':    fullPath.lower(),
+		    'edit':    fullPath,
+		    'hello':  '2d2qdf2f'
+		}
 		html = []
 		for ex, pth in (('root_exists', 'path_root'), ('rig_exists', 'path_ref')):
 			if rowDataX[ex]==1:
