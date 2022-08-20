@@ -237,29 +237,6 @@ class FileInfoWidget(QtGui.QWidget):
 		self.treewidget.show()
 		self.text.hide()
 
-# Try to extract movie info. Deprecated, since we display the movie in vlc widget
-##	def set_movie_info(self, path):
-##
-##		self.text.hide()
-##		self.mediaViewer.hide()
-##		self.treewidget.hide()
-##
-##		if path.lower().endswith('.mov') and not ex.SHOW_MOV:
-##			from qshot.lib.video import MediaInfo
-##			info = MediaInfo(path)
-##			self.treewidget.clear()
-##			self.treewidget.fill([(None,info)])
-##			self.treewidget.show()
-##		else:
-##			if not self.movieInfoPanel:
-##				from qshot.qt.phonon_player import VideoPlayer
-##				#self.movieInfoPanel.deleteLater()
-##				self.movieInfoPanel = VideoPlayer(self, '')
-##				self.main_layout.insertWidget(0, self.movieInfoPanel)
-##			self.movieInfoPanel.show()
-##			self.movieInfoPanel.setMovie(path)
-##			self.movieInfoPanel.player.play()
-
 
 class DebugTab(QtGui.QWidget):
 	def __init__(self, parent):

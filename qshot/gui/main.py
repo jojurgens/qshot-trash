@@ -766,7 +766,8 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 			self.settingsWrite()
 
 		elif what == 'setDirtyPage':
-			self.pageLoader._setDirtyPage(**args)
+			pass
+			#self.pageLoader._setDirtyPage(**args)
 
 		elif what == 'setFontSize':
 			self.setFontSize(args)

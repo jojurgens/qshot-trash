@@ -3,15 +3,15 @@ qshot
 
 Now with new and better bugs
 
-##3.7.6
+
+
+##3.8.0
   PY3 fixes - api works
   QTSTYLE - mega refactor of Qt stylesheets and color settings
   Added qshot.api.rest
   Fixed passing columns to api find/query
   Removed old `lib/debug.py` etc - replace everything with `qdebug`
   Removing self.app from context menus
-  
-  
 
 
 * api: Added better repr, repr_object (moved from list base class)
@@ -60,9 +60,7 @@ QDEBUG
 * Merge QDebug branch to 3.7
 
 
-
-
-## 3.7.5
+##3.7.5
 * Gui splitter/subtabs
   - Collapse & expand tabs. 
   - Save/restore splitter size

@@ -9,7 +9,8 @@ ROLLBAR_TOKENS = {
 	'mayatest': '2ca4576fe031454188ed898a0b34641c',
 	'test': '45193e65873447efb55c26fe7bd3ce8f',
 	'deadline': 'b3edf02f067f44d09fdeeae20040d9b5',
-	'qclock': '2022ac7ea2f34071a723a18bd1839c62'
+	'qclock': '2022ac7ea2f34071a723a18bd1839c62',
+	'qpublish': 'deada200aafc4c5aac146427ff33a2ce'
 }
 RAISE_CAUGHT_EXCEPTIONS = 'dev' in __file__.lower()
 REPORT_CAUGHT_EXCEPTIONS = False
@@ -53,3 +54,25 @@ def get_environment(project=ROLLBAR_PROJECT):
 
 def get_project():
 	return os.getenv('ROLLBAR_PROJECT', ROLLBAR_PROJECT).lower()
+
+
+ERROR_LEVEL = None
+def set_error_levels(caller=''):
+	# Work in progress...
+	global ERROR_LEVEL, RAISE_CAUGHT_EXCEPTIONS, DIE_ON_RAISE_HELL
+	if ERROR_LEVEL is None or force:
+		if os.getenv('ERROR_LEVEL'):
+			ERROR_LEVEL = int(os.getenv('ERROR_LEVEL'))
+		elif os.getenv('DEV')=='1':
+			ERROR_LEVEL = 1 # raise all caught exceptions
+		elif os.getenv('DEV')=='2':
+			ERROR_LEVEL = 2 # raise bloody EVERYTHING - including qshot.raise_hell() etc
+		elif 'dev' in caller:
+			ERROR_LEVEL = 1
+		else:
+			ERROR_LEVEL = 0 # swallow caught exceptions and keep on truckin'
+	print('qdebug: Set error level to %i' % ERROR_LEVEL)
+	if ERROR_LEVEL:
+		RAISE_CAUGHT_EXCEPTIONS = True
+	if ERROR_LEVEL==2:
+		DIE_ON_RAISE_HELL = True

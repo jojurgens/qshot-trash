@@ -35,11 +35,22 @@ BASE_RGB   = COLORS3['base_rgb']
 WINDOW_RGB = COLORS3['window_rgb']
 BUTTON_RGB = COLORS3['button_rgb']
 TEXT_RGB   = COLORS3['text_rgb']
-baseRgb   = COLORS3['base_rgb']
-windowRgb = COLORS3['window_rgb']
-buttonRgb = COLORS3['button_rgb']
-textRgb   = COLORS3['text_rgb']
 
+def _paletteColors():
+	return {
+	 'base': BASE_RGB,
+	 'brightText': 240,
+	 'button': BUTTON_RGB,
+	 'disabledBackground': (60, 60, 60),
+	 'disabledText': (115, 115, 115),
+	 'highlight': (57, 81, 114),
+	 'text': TEXT_RGB,
+	 'viewBackground': 47,
+	 'viewButtonText': (222, 1, 1),
+	 'viewHighlight': (72, 78, 94),
+	 'viewText': 220,
+	 'window': WINDOW_RGB
+	}
 
 grid = _qshot.sdict(**{
     # colors must be tuples or string - if it's just a single int, Qt named colors will be used

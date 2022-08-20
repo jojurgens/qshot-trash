@@ -55,7 +55,6 @@ class ExploreTab(tabs.PagePanel):
 				self.contextLabel.setText(' ')
 				return
 			import qshot.context as ctx
-			#reload(ctx)
 			tm = time.time()
 			try:
 				context = ctx.context_from_path(files[0])

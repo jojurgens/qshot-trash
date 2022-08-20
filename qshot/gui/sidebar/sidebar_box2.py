@@ -689,7 +689,7 @@ class TaskFilterBox(Box2):
 		return self.content.hasFilters()
 
 	def setValues(self, step, user, status):
-		qshot.RAISE_HELL('Well, hello there')
+		# qshot.RAISE_HELL('Well, hello there') used by TaskStatusWindow
 		self.content.setValues(step, user, status)
 
 	def clearSelection(self, blockSignals=False):

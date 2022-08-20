@@ -78,13 +78,23 @@ default_projects = {
         'config': {},
         'hello238': 'qshot.config.default_projects'},
 
+    'kutoppen3': {
+        'code': 'kutoppen2',
+        'id': 1415,
+        'name': 'Kutoppen 3',
+        'project_type': 'Feature Film',
+        'technique': '3d',
+        'status': 'Active',
+        'config': {},
+        'hello238': 'qshot.config.default_projects'},
+
     'kutoppen2': {
         'code': 'kutoppen2',
         'id': 1202,
         'name': 'Kutoppen 2',
         'project_type': 'Feature Film',
         'technique': '3d',
-        'status': 'Active',
+        'status': 'Done',
         'config': {},
         'hello238': 'qshot.config.default_projects'},
 
@@ -115,7 +125,7 @@ default_projects = {
         'name': 'Reven og Nissen',
         'project_type': 'Short Film',
         'technique': '3d',
-        'status': 'Active',
+        'status': 'Done',
         'config': {},
         'hello238': 'qshot.config.default_projects'},
 
@@ -183,7 +193,7 @@ default_projects = {
         'technique': '3d',
         'project_type': 'Feature Film',
         'hello238': 'qshot.config.default_projects',
-        'status': 'Active'},
+        'status': 'Done'},
 
     'sabeltann': {
         'code': 'sabeltann',
@@ -192,7 +202,7 @@ default_projects = {
         'technique': '3d',
         'project_type': 'Feature Film',
         'hello238': 'qshot.config.default_projects',
-        'status': 'Active'},
+        'status': 'Done'},
 
     'heltsuper': {
         'code': 'heltsuper',
@@ -282,8 +292,8 @@ import _qshot_bootstrap
 if _qshot_bootstrap.simple_argparse().get('sqlite'):
 	default_projects['default'] = default_projects['demo_project']
 else:
-	default_projects['default'] = default_projects['kardemommeby']
-	default_projects['alternate'] = default_projects['heltsuper']
+	default_projects['default'] = default_projects['kutoppen3']
+	default_projects['alternate'] = default_projects['kardemommeby']
 
 
 ASSETLIB_IGNORE = ('assetlib_demo', 'kutoppen_tv', 'pelle2_animatic1', 'solan',
