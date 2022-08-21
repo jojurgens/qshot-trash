@@ -1,6 +1,7 @@
 from __future__ import print_function
 import sys, time
 import socket
+from qshot.qsix import raw_input
 sys.path.append(r'C:\qvisten_pipeline\qshot\qshot-master')
 import MySQLdb
 import MySQLdb.cursors

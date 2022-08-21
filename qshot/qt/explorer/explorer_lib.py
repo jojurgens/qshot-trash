@@ -11,6 +11,7 @@ from qshot.qt.QtGui import (QAction, QApplication, QHBoxLayout, QLabel,
                             QVBoxLayout, QWidget, QFileDialog)
 from qshot.qsix import unicode
 from qshot.qsix import basestring
+from qshot.qsix import raw_input
 
 PY2 = sys.version[0] == '2'
 PY3 = sys.version[0] == '3'

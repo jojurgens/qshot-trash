@@ -1,5 +1,6 @@
 from __future__ import print_function
 import sys, time, json
+from qshot.qsix import raw_input
 try:
 	import requests
 except:

@@ -4,6 +4,7 @@ from os.path import dirname, normpath, join as joinpath
 import datetime as dt
 from qshot.qsix import unicode
 from qshot.qsix import basestring
+from qshot.qsix import raw_input
 ##print('[qshot_command.py] sys.argv: ' + ' '.join(sys.argv))
 
 def _import_hacks():

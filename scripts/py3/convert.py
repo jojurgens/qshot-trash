@@ -106,7 +106,7 @@ if __name__=='__main__':
 	import qshot
 	ROOT = r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev'
 	files = [f for f in Path(ROOT).walk(pattern=['*.py'], dirs=False)]
-
+	#libmodernize.fixes.fix_import
 	# fixme: getcwd vs getcwdu?
 
 	FIXERS = [

@@ -2,6 +2,7 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function
 import os,sys
+from qshot.qsix import raw_input
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
 	import imp; x = os.path.dirname(__file__)

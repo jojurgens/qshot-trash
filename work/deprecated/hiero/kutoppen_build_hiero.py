@@ -5,6 +5,7 @@ import qshot.programs.hiero.build_reel as hbuild
 from qshot.lib.edl.EDL import EditList
 
 import qshot.loggers as _loggers
+from qshot.qsix import raw_input
 LOG = _loggers.getLogger('qshot.KUTOPP_HIERO')
 _loggers.setLevel(_loggers.DEBUG)
 if not LOG.handlers:

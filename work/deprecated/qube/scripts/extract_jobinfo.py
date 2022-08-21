@@ -41,6 +41,7 @@ from __future__ import division
 import os, sys, time, imp
 from qshot.qsix import long
 from qshot.qsix import basestring
+from qshot.qsix import raw_input
 
 
 if __name__=='__main__':

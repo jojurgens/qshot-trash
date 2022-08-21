@@ -1,5 +1,6 @@
 from __future__ import print_function
 import os, warnings
+from qshot.qsix import raw_input
 if __name__=='__main__':
 	# Add qshot to sys.path
 	import imp, sys; x = os.path.dirname(__file__)

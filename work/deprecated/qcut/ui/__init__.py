@@ -1,3 +1,4 @@
+from qshot.qsix import raw_input
 if __name__=='__main__':
 	import os,sys, imp
 	x = os.path.dirname(__file__)

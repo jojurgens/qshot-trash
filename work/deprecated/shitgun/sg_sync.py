@@ -3,6 +3,7 @@
 from __future__ import print_function
 from qshot.qsix import unicode
 from qshot.qsix import basestring
+from qshot.qsix import raw_input
 SYNC_BUNNY_TASKS = True
 
 import os, sys, time
