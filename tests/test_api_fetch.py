@@ -408,7 +408,7 @@ class test_Api_Task_fetch(_fetchtst):
 
 def run_with_coverage(func):
 	def wrapper(*args, **kw):
-		import coverage
+		from . import coverage
 		from qshot import Path
 		cov_dir = Path(__file__).parent / 'coverage'
 		cov_dir.mkdir()

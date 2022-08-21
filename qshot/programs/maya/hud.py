@@ -14,7 +14,7 @@ else:
 	import qshot.programs.maya._fake_pymel.maya.cmds as m
 
 
-import commands as qcm
+from . import commands as qcm
 reload(qcm)
 
 USERNAME = os.getenv('USER',os.getenv('USER', os.getenv('USERNAME')))

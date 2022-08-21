@@ -53,7 +53,7 @@ colors = {
 ##	pass
 
 
-import window2 as qtlib_window
+from . import window2 as qtlib_window
 
 def refresh():
 	pass

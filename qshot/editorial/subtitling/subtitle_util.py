@@ -1,10 +1,10 @@
 from __future__ import print_function
 import sys
 import argparse
-import srt_parse
-from intervals import Interval
-from subtitling import Timecode
-from subtitle_prettify import prettify_subtitles
+from . import srt_parse
+from .intervals import Interval
+from .subtitling import Timecode
+from .subtitle_prettify import prettify_subtitles
 
 def preprocess_subtitles(args, subtitles):
     # Finalize parsing (and print help)

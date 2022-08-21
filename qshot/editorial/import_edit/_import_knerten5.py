@@ -6,7 +6,7 @@ from __future__ import print_function
 import qshot
 from qshot import Path
 from qshot.sql.model import Shot, Take, Version
-import app, support
+from . import app, support
 from qshot.editorial import create_cutlist
 support.PRINT_LOG = False
 

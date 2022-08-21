@@ -1,5 +1,5 @@
 from __future__ import print_function
-from qshot.qsix import basestring. long, reload, raw_input
+from qshot.qsix import basestring, long, reload, raw_input
 
 import os
 import time
@@ -358,11 +358,11 @@ class Context(object):
 		##else:
 		######################################import qtemplates.asset as asp
 		######################################paths = asp.default_files(self.entity, steps=steps, flatten=True)
-		
+
 		import qshot.projectpaths.assetpath2 as asp
 		reload(asp)
 		paths = asp.default_files_so_fucking_deprecated(self.entity, steps=steps, flatten=True)
-			
+
 		if what in ('master', 'work', 'dev'):
 			return [f for f in paths if f.is_master]
 		elif what in ('pub', 'public', 'publish'):

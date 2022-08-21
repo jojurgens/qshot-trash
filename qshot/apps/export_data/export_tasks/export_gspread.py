@@ -188,7 +188,7 @@ if __name__ == "__main__":
 	asset_list = AssetList(project_name)
 
 	import time
-	import export_tasks
+	from . import export_tasks
 	qdt = export_tasks.QshotDumpTasks('Asset', project_name)
 	column_names = qdt.columns
 	row_data = qdt.extract_data()

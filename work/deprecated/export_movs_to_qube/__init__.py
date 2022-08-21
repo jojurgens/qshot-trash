@@ -1,1 +1,1 @@
-from export_shots_to_mov2 import main
+from .export_shots_to_mov2 import main

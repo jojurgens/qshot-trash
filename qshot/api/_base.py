@@ -518,7 +518,7 @@ def _find_one(table, key, value, project_id=None,
 		result = query.all() # sqh.print_query(query)
 	else:
 		qshot.RAISE_HELL('None-declarative find_one')
-		import db
+		from . import db
 		connection = connection or db.ConnectionWrapper()
 		querystr = "SELECT * FROM %s WHERE %s='%s'" % (table.__tablename__, key, value)
 		if project_id:

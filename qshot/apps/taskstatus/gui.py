@@ -588,7 +588,7 @@ class StatusWindow(MainWindow):
 				widget = StatusWidget(self.tabWidget, self.app19, entity_type, projectname)
 			else:
 				# We use an older version of TaskStatus for the asset tab
-				import gui_asset
+				from . import gui_asset
 				widget = gui_asset.StatusWidget(self, self.app19, 'Asset', projectname)
 			widget.afterStatusGridSelectionChanged.connect(
 			    lambda *x: self.afterStatusGridSelectionChanged.emit(*x))

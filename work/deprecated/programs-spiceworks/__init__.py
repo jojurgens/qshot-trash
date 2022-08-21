@@ -1,1 +1,1 @@
-from spiceworks import *
+from .spiceworks import *

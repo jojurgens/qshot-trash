@@ -1,17 +1,17 @@
 from __future__ import print_function
 import os, time
 import qshot.lib.helpers as h
-from _import_modules import *
+from ._import_modules import *
 from qshot.qsix import basestring
 from qshot.qsix import range2
 dk = dictKeys
 
 import qshot
-from _import_modules import _QBrush, _QColor, _QFont, _QModelIndex, _QSize
-import grid_delegate
-from model import *
-import data
-import menus
+from ._import_modules import _QBrush, _QColor, _QFont, _QModelIndex, _QSize
+from . import grid_delegate
+from .model import *
+from . import data
+from . import menus
 
 def log(text):
 	#print text

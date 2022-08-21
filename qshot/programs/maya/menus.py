@@ -219,12 +219,12 @@ class qPlayerMenu(object): # junior = 1
 				p.button(l='OK', c=do)
 
 	def playblast(self, *x):
-		import playblast_gui as plb
+		from . import playblast_gui as plb
 		reload(plb)
 		plb.PlayblastGui()
 
 	def playblast_cleanup(self, *x):
-		import playblast
+		from . import playblast
 		playblast.blastRestore()
 
 	def publishShotList(self, *x):

@@ -17,7 +17,7 @@ they are optional.::
 * date		11/18/09
 '''
 from __future__ import division
-from _import_modules import *
+from ._import_modules import *
 from qshot.qt.QtCore import Qt, QRectF, QLine
 from qshot.qt.QtGui import QColor, QItemDelegate, QPen, QLineEdit, QTextDocument, QLinearGradient, QBrush
 #QAbstractItemDelegate

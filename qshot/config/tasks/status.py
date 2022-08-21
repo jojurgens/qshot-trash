@@ -20,9 +20,9 @@ try:
 	import qshot.config.tasks.step as cnf_step # circular import
 except:
 	# goddamn py3 import problem - try the old way
-	import step_status_config as stconf
-	from step_status_config import STEP_STATUS_CONFIG, get_step_icon
-	import step as cnf_step # circular import
+	from . import step_status_config as stconf
+	from .step_status_config import STEP_STATUS_CONFIG, get_step_icon
+	from . import step as cnf_step # circular import
 
 
 _ = qshot.sdict

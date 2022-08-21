@@ -4,7 +4,7 @@ from qshot.qt.QtWebKit import QWebView
 import qshot.gui.pages.tabs as tabs
 from qshot.qt.widgets.misc import FlatHoverButt
 import qshot.icons2 as qicons
-import shotcard
+from . import shotcard
 
 
 class ShotcardToolbar(QtGui.QFrame):

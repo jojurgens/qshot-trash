@@ -6,8 +6,8 @@ if __name__=='__main__':
 	del(x,imp)
 # ------------------------------------------------------------------------------
 
-import spiceworks_read
-import spiceworks_to_qshot
+from . import spiceworks_read
+from . import spiceworks_to_qshot
 
 if __name__=='__main__':
 	spiceworks_read.main()

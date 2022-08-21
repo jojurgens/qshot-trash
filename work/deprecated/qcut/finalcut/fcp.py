@@ -1,8 +1,8 @@
 from __future__ import print_function
-from autodesk.translator import *
+from .autodesk.translator import *
 import xml.etree.cElementTree as ET
 
-import autodesk.fcp
+from . import autodesk.fcp
 
 
 def extract_all(item, result):

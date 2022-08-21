@@ -110,7 +110,7 @@ class MaintenanceApp(qshot.core.Application):
 		return task_set_notecount(events=events)
 
 	def sequence_set_notecount(self, events=False):
-		from set_notecount import set_sequence_notecount
+		from .set_notecount import set_sequence_notecount
 		qshot.sql.events.NO_EVENTS2 = not events
 		# when user sets note step, tasks are passed. When running maintenance,
 		# fetch all tasks for active projects
@@ -161,7 +161,7 @@ class MaintenanceApp(qshot.core.Application):
 		maintenance_sm.set_sm_animator_dop(projectname)
 
 	def set_shot_thumbnail(self):
-		import maintenance_files
+		from . import maintenance_files
 		for prj in self.projectnames:
 			maintenance_files.set_shot_thumbnail(prj)
 
@@ -209,7 +209,7 @@ def cleanup_projectname(events=False, commit=True):
 
 
 def task_set_notecount(tasks=None, prnt=True, commit=True, events=False, precommit=True):
-	from set_notecount import set_task_notecount
+	from .set_notecount import set_task_notecount
 	# when user sets note step, tasks are passed. When running maintenance,
 	# fetch all tasks for active projects
 	projects_query, projects, project_ids = \

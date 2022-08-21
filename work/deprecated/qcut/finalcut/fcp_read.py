@@ -7,10 +7,10 @@ import pprint
 from qshot.lib.dicts import odict
 #from qshot.lib.qpath import Path
 
-import fcp as fcp
-import clip as clipClass
-import autodesk.importExport as iex
-from mayaNodes import *
+from . import fcp as fcp
+from . import clip as clipClass
+from . import autodesk.importExport as iex
+from .mayaNodes import *
 from qshot.qsix import unicode
 from qshot.qsix import basestring
 from qshot.qsix import range2

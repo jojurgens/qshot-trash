@@ -12,7 +12,7 @@ if __name__=='__main__':
 	_qube_bootstrap.qshot_bootstrap()
 	UPDATED_AFTER = _qube_bootstrap.fuck_this_shit(SYNCPOINT_GROUP, False)
 
-import set_rendertask_status as rtask
+from . import set_rendertask_status as rtask
 from qshot import api
 import qshot.sql.events as events
 

@@ -149,7 +149,7 @@ import qshot.sql.model as m
 import qshot._ipython
 import qshot.config.tasks as config_tasks
 import qshot.lib.helpers as h
-import preview as tx_repr
+from . import preview as tx_repr
 from qshot.lib.debug import wing
 import qshot.entities.project as projectconfig
 from qshot.config.naming import is_shotname

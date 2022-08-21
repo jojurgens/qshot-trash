@@ -18,7 +18,7 @@ if __name__=='__main__':
 import _qb as qb
 from qshot import Path
 import qshot.sql.helpers as sqh
-import qube_db as qdb
+from . import qube_db as qdb
 
 def extract_arnold_info_from_agenda(job, tables=True, in_place=True):
 	"""Extracts data from a job's agenda. For example: ::

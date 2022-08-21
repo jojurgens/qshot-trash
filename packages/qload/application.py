@@ -221,7 +221,7 @@ class QloadApp(qshot.core.application.Application):
 			self.window.fileList.reloadGridFromPage(highlight=1000)
 
 	def _reload_app(self):
-		import manage
+		from . import manage
 		manage.reload_app(self)
 
 	def __register_custom_file(self, **kwargs):

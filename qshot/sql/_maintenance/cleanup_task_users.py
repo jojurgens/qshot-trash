@@ -5,8 +5,8 @@ import time
 import qshot
 from qshot import api as api
 from qshot.sql import model as m
-import maintenance as maint
-from maintenance import PRINT
+from . import maintenance as maint
+from .maintenance import PRINT
 
 _TASK_USERS_API_TEST = True
 

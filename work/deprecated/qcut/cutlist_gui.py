@@ -22,21 +22,21 @@ import qshot
 import qshot.qt.qthelpers as qth
 from qshot.lib.qpath import Path
 import qshot.lib.helpers as h
-import cutlist_gui_displaydata as displaydata
+from . import cutlist_gui_displaydata as displaydata
 from qshot import loggers2
 
 from qshot.qt import QtCore as qc
 from qshot.qt import QtGui as qg
 
-import __init__ as _init
-import treeview
-import ui.qcut_ui as qcut_ui
-import ui.qcut_newer_ui as qcut_ui
-import cutlist as cutlist
-import __init__ as _init
-import config as CONFIG
-import cutlist_gui_stuff
-import application
+from . import __init__ as _init
+from . import treeview
+from . import ui.qcut_ui as qcut_ui
+from . import ui.qcut_newer_ui as qcut_ui
+from . import cutlist as cutlist
+from . import __init__ as _init
+from . import config as CONFIG
+from . import cutlist_gui_stuff
+from . import application
 
 UserError = cutlist.UserError
 

@@ -7,8 +7,8 @@ from qshot.lib import qpath
 from qshot.qt import QtGui
 import qshot.programs.rv.rv as rv
 import qshot.config as CONFIG
-import rvio_qthread
-import outputlog_window
+from . import rvio_qthread
+from . import outputlog_window
 from qshot.qsix import unicode
 from qshot.qsix import reload
 from qshot.qsix import map2

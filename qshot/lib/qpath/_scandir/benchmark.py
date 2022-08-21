@@ -14,7 +14,7 @@ print(sys.executable)
 
 import warnings
 with warnings.catch_warnings(record=True):
-    import scandir
+    from . import scandir
 
 DEPTH = 4
 NUM_DIRS = 5

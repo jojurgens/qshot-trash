@@ -1,6 +1,6 @@
 from __future__ import print_function
 import os
-from cutlist import *
+from .cutlist import *
 from qshot.qsix import reload
 
 def apply_sequences(seqlist, shotlist):

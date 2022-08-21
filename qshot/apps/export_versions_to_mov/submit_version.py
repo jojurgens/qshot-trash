@@ -47,8 +47,8 @@ import qshot
 from qshot import Path, api, NULL, constants
 import qshot.projectpaths as pp
 import qshot.projectpaths.version_path as vp
-import deadline_jobtypes as jobtypes
-import util
+import qshot.apps.export_versions_to_mov.deadline_jobtypes as jobtypes # from .
+import qshot.apps.export_versions_to_mov.util as util # from .
 
 from qshot import loggers
 LOG = loggers.getLogger('qshot.apps...submit_versions')

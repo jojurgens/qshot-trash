@@ -6,8 +6,8 @@ import os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 import _setup_testdata, _bootstrap
 _bootstrap.unittesting_bootstrap(sqlite=False)
-from test_api_note import THUMBNAIL
-from test_api_task import _setupLotsOfTasks
+from .test_api_note import THUMBNAIL
+from .test_api_task import _setupLotsOfTasks
 sys.path.pop(0)
 
 import qshot

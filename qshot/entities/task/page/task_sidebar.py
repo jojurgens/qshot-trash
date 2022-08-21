@@ -476,5 +476,5 @@ class SideBar(sidebar.SideBar):
 		                        lambda x: self._onSidebarTextSearch())
 
 if __name__ == '__main__':
-	import task_sidebar_debug
+	from . import task_sidebar_debug
 	task_sidebar_debug._demo()

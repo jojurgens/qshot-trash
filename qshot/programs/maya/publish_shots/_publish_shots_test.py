@@ -7,9 +7,9 @@ os.environ['RUNNING_UNITTEST'] = 'True'
 import datetime as dt
 from random import randint
 from copy import deepcopy
-import publish_shots as pub
-import report
-import _publish_shots_mock as mock
+from . import publish_shots as pub
+from . import report
+from . import _publish_shots_mock as mock
 import qshot.sql.helpers as sqh
 from qshot.sql.model import Project, Sequence, Scene, Shot, User
 

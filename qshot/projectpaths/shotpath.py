@@ -306,6 +306,6 @@ if __name__=='__main__':
 		print('{:>23} ({:<5}) - {}'.format(key, str(exists), pth))
 
 
-	import shotpath_test
+	from . import shotpath_test
 	shotpath_test._test()
 	shotpath_test._demo()

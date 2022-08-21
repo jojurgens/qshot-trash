@@ -1,6 +1,6 @@
 from __future__ import print_function
 from qshot.qt import QtCore, QtGui
-from _import_modules import *
+from ._import_modules import *
 from qshot.qsix import map2
 dk = dictKeys
 
@@ -13,7 +13,7 @@ class MenuDisplay(object):
 		self.parentLayout = parentLayout
 		self.parentMenu = parentMenu
 
-		import view, columns
+		from . import view, columns
 		isinstance(self.view, view.TreeView) # wingide
 		isinstance(self.COLUMNS, columns.Columns)
 

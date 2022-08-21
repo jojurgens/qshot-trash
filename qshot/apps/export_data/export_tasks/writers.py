@@ -1,7 +1,7 @@
 from __future__ import print_function
 import sys
 from qshot import Path, sdict, constants as c
-import config
+from . import config
 from qshot.qsix import unicode
 from qshot.qsix import map2
 

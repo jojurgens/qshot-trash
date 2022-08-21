@@ -1,7 +1,8 @@
-from bulk_create_tasks import *
 from qshot import api
 from qshot.core.exceptions import CreateEntityError
 from qshot import loggers
+from .bulk_create_tasks import *
+
 LOG = loggers.getLogger('qshot.apps.schedule.bulk_create_assets')
 
 

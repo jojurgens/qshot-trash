@@ -32,7 +32,7 @@ import qshot
 from qshot import Path, constants
 import qshot.lib.helpers as h
 try:
-	from resolve_path import ResolvePathError
+	from .resolve_path import ResolvePathError
 except:
 	from qshot.projectpaths.resolve_path import ResolvePathError
 

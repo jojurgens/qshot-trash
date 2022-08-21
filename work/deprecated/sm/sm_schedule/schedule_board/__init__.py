@@ -1,1 +1,1 @@
-from schedule_board import main, ScheduleBoard
+from .schedule_board import main, ScheduleBoard

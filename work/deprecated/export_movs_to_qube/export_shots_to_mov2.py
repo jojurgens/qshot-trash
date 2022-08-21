@@ -34,7 +34,7 @@ import qshot.programs.rv.rv as rv
 import qshot.programs.rv.qshot_playlist as qshot_playlist
 import qshot.gui.readers as rd
 
-import submit
+from . import submit
 
 from qshot import loggers
 LOG = loggers.getLogger('qshot.apps.export_movie')

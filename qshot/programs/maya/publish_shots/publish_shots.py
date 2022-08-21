@@ -31,7 +31,7 @@ if MAYA:
 	import qshot.programs.maya.commands as commands
 	DEBUG = {}
 else:
-	import _publish_shots_mock as mock
+	from . import _publish_shots_mock as mock
 	p = mock._MockPyMel()
 	commands = mock
 	DEBUG = mock.DEBUG
@@ -447,7 +447,7 @@ class ShotPublisher(object):
 			print('Saved changes to database')
 
 	def report(self, html=False):
-		import report
+		from . import report
 		reload(report)
 
 		self.reporter = report.Report(self)

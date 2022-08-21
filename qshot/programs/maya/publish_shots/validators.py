@@ -6,7 +6,7 @@ if MAYA:
 	import qshot.programs.maya.commands as commands
 	DEBUG = {}
 else:
-	import _publish_shots_mock as mock
+	from . import _publish_shots_mock as mock
 	p = mock._MockPyMel()
 	commands = mock
 	DEBUG = mock.DEBUG

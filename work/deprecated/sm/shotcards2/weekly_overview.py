@@ -140,7 +140,7 @@ TEMPLATE = u"""
 """
 import sys, time
 #from qshot import Path
-import shotcard
+from . import shotcard
 reload(shotcard)
 import qshot.sm.gui.sm_schedule.schedule_weeks_hakkebakke as schedhakke
 

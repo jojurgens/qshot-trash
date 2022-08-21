@@ -13,7 +13,7 @@ import qshot.programs.qube.qube_cache as cache
 import qshot.programs.qube._qube_bootstrap as _qube_bootstrap
 import qshot.programs.qube.resolve as qresolve
 import qshot.programs.qube.scripts.set_rendertask_status as set_rendertask_status
-import connect_version_renderjob
+from . import connect_version_renderjob
 
 def _handle_error(message, exception):
 	print('%s - %s' % (message, exception))

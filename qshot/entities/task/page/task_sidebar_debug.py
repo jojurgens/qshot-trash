@@ -234,8 +234,8 @@ def _demo():
 	from qshot.qt.window import MainWindow
 	import qshot.gui.main_config
 	from qshot.core import Application
-	from task_sidebar import SideBar
-	import __init__
+	from .task_sidebar import SideBar
+	from . import __init__
 	globals()['MY_TASKS_ONLY'] = False
 
 	# TODO: Make this work WITHOUT an app instance!

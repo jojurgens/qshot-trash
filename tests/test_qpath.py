@@ -821,7 +821,7 @@ def run_test(cls):
 def run(coverage=False):
 	if coverage:
 		import qshot
-		import coverage
+		from . import coverage
 		cov_dir = Path(qshot.PACKAGE_ROOT, 'coverage', Path(__file__).stem)
 		cov_dir.mkdir()
 		cov = coverage.coverage()

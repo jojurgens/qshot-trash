@@ -1,7 +1,7 @@
 from __future__ import print_function
 from __future__ import division
 import copy
-from intervals import Interval
+from .intervals import Interval
 from qshot.qsix import unicode
 from qshot.qsix import range2
 

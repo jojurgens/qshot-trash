@@ -48,7 +48,7 @@ OLD_SM = ['solan', 'solan2', 'solan3', 'hakkebakke']
 _ASSET_TYPES = ['char', 'prop', 'set', 'setdress',
 				'setprop', 'setext', 'vfx', 'vehicle']
 
-import _shitform_base
+from . import _shitform_base
 
 if 0:
 	# Navigation helpers...

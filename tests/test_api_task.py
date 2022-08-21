@@ -363,7 +363,7 @@ class TaskBoxFilters(unittest.TestCase):
 def run(coverage=False):
 	if coverage:
 		from qshot import Path
-		import coverage
+		from . import coverage
 		cov_dir = Path(__file__).parent / 'coverage/test_data'
 		cov_dir.mkdir()
 		cov_dir = str(cov_dir)

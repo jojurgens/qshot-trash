@@ -313,7 +313,7 @@ class Click(QtCore.QObject):
 		self.mediaObject = Phonon.MediaObject(self)
 		self._audioOutput = Phonon.AudioOutput(Phonon.MusicCategory, self)
 		self._path = Phonon.createPath(self.mediaObject, self._audioOutput)
-		from window import RESOURCES
+		from .window import RESOURCES
 		self.mediaSource = Phonon.MediaSource(RESOURCES + 'cameraClick.mp3') # camera-shutter-click-03.mp3
 		self.mediaObject.setCurrentSource(self.mediaSource)
 

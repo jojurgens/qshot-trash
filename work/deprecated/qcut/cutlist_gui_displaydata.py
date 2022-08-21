@@ -1,7 +1,7 @@
 import os, sys, time
-import treeview.data
-from treeview._import_modules import *
-from treeview._import_modules import _QBrush, _QColor
+from . import treeview.data
+from .treeview._import_modules import *
+from .treeview._import_modules import _QBrush, _QColor
 from qshot.qsix import unicode
 
 ##here = os.path.dirname(os.path.dirname(__file__))

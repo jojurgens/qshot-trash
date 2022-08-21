@@ -7,7 +7,7 @@ from qshot.core import extract_thumbnail
 from qshot.qt import QtGui,QtCore,Qt
 import qshot.icons2 as qicons
 #import qshot.carlos_paint as carlos_paint
-import carlos_paint
+from . import carlos_paint
 import time
 from qshot.qsix import range2
 

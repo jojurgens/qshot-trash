@@ -1,6 +1,6 @@
 from __future__ import print_function
 
-import fm_sync as sync
+from . import fm_sync as sync
 from qshot.sql.model import User
 
 if __name__ == '__main__':

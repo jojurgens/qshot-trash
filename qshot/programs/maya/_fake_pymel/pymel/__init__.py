@@ -1,8 +1,8 @@
 '''Fake PyMel module, to avoid errors when generating Sphinx documentation'''
 
-import api
-import util
-import mel
+from . import api
+from . import util
+from . import mel
 from qshot.qsix import unicode
 
 class ALL(object):

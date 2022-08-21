@@ -1,10 +1,10 @@
 import qshot
-import lib
-from __init__ import WRAP_WIN32_OBJECTS
+from . import lib
+from .__init__ import WRAP_WIN32_OBJECTS
 from qshot.qsix import basestring
 from qshot.qsix import map2
 if WRAP_WIN32_OBJECTS:
-	from object_types import MsTask
+	from .object_types import MsTask
 
 ##def _get_application_project(**kwargs):
 ##	"""

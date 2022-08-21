@@ -120,9 +120,10 @@ if __name__=='__main__':
 			#'qfixers.fix_map',
 			#'qfixers.fix_range',
 			#'qfixers.fix_reload',
-			'qfixers.fix_raw_input',
+			#'qfixers.fix_raw_input',
 
 			# DANGER ZONE:
+			'qfixers.fix_import',
 			#'libmodernize.fixes.fix_import'
 			#'qfixers.fix_classic_division'
 			#'libmodernize.fixes.fix_dict_six'

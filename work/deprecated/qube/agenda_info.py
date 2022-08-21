@@ -144,7 +144,7 @@ def run(csvpath, updated_after=None, job_ids=None, days=None, chunksize=1000):
 			today = dt.datetime.combine(dt.date.today(), dt.datetime.min.time())
 			updated_after = today - dt.timedelta(days=days)
 		elif updated_after:
-			import util
+			from . import util
 			updated_after = util.interpret_date_argument(updated_after)
 		job_ids = qb.jobinfo2(basicFields=['id','name'],
 	                              updatedAfter=updated_after)

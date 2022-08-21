@@ -1,7 +1,7 @@
 from __future__ import print_function
 
-import slatepaths
-import slatepaths2
+from . import slatepaths
+from . import slatepaths2
 
 def test_slatepaths(module, local_shoot, slate_root=slatepaths2.SLATE_DIR_OSLO):
 	pth = module.get_paths('kardemommeby', 'myslate',

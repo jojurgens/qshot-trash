@@ -12,7 +12,7 @@ if __name__=='__main__':
 import qshot
 import qshot.sql.model as m
 import qshot.sql.events
-from maintenance import PRINT
+from .maintenance import PRINT
 
 def PRINT(x, prnt=True):
 	print(x)

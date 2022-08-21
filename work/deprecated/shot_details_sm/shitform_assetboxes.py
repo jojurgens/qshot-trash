@@ -17,7 +17,7 @@ LOG = loggers.getLogger(__name__)
 
 def loadAssetBoxes(self, assets):
 	LOG.debug(','.join([x['code'] for x in assets]))
-	from shitform import NEW_SABEL_UI, _ASSET_TYPES
+	from .shitform import NEW_SABEL_UI, _ASSET_TYPES
 	app = getattr(self, 'app18', getattr(self, 'APP', None))
 
 	if app.page().project['code'] in NEW_SABEL_UI:

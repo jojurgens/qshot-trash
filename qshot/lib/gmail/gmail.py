@@ -10,7 +10,7 @@ import time
 from email.utils import formatdate,make_msgid,getaddresses,parseaddr
 from smtplib import SMTPResponseException,SMTPServerDisconnected,SMTPAuthenticationError
 
-from message import Message
+from .message import Message
 
 class GMail(object):
 

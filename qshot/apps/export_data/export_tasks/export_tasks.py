@@ -19,8 +19,8 @@ from qshot import api, constants as c
 import qshot.sql.helpers as sqh
 from qshot.sql.schema import SCHEMA
 import qshot.gui.readers.task as taskread
-import config
-import writers
+from qshot.apps.export_data.export_tasks import config # from .
+from qshot.apps.export_data.export_tasks import writers # from .
 
 # -----------------------------------------------------------------------------
 # Setup logging

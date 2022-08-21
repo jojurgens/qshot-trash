@@ -1,5 +1,5 @@
 from __future__ import print_function
-from _import_modules import *
+from ._import_modules import *
 from qshot.qsix import unicode
 from qshot.qsix import basestring
 

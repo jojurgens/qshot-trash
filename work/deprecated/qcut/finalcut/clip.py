@@ -1,5 +1,5 @@
 from qshot.lib.dicts import sdict
-import autodesk.importExport as iex
+from . import autodesk.importExport as iex
 
 ##TRANSLATE_KEYS = (
 ##    ('cutOrder',          'cut_order'),

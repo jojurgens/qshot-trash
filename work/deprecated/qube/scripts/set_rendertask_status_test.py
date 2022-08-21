@@ -2,8 +2,8 @@ from __future__ import print_function
 import datetime as dt
 #from set_rendertask_status import *
 import qshot
-import set_rendertask_status
-from set_rendertask_status import (QB_PEND, QS_RUN, QS_START, QS_PEND, QB_RUN,
+from . import set_rendertask_status
+from .set_rendertask_status import (QB_PEND, QS_RUN, QS_START, QS_PEND, QB_RUN,
                                    QB_COMPL, MAX_SYNCPOINT_OFFSET, QS_VIEW)
 
 SYNCPOINT = dt.datetime.strptime('2018-04-10 00:00:01', '%Y-%m-%d %H:%M:%S')

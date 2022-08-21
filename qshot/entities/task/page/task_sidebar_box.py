@@ -125,7 +125,7 @@ class TaskFilterBox(QtGui.QFrame):
 		CONFIG._set_tooltip(self.grid.VIEW, '1736b - sidebar.TaskFilterBox.grid')
 
 		if tsb_debug.SHOW_BOX_DEBUG_WIDGETS:
-			import task_sidebar_debug
+			from . import task_sidebar_debug
 			task_sidebar_debug.boxDebugWidget(self)
 
 	def __LOAD(): pass
@@ -384,7 +384,6 @@ class ShowWhatBoxes(QtGui.QFrame):
 		self._log.debug('')
 		self.show_my_tasks.blockSignals(blockSignals)
 		user_tasks_only = gui_values.get(c.t_user_tasks_only)
-		import __init__
 		if tsb_debug.MY_TASKS_ONLY:
 			self.show_my_tasks.setChecked(user_tasks_only is not False) # disable when debugging
 

@@ -4,7 +4,7 @@ This class will allow the read/write of Final Cut Pro XML files.
 """
 
 
-from translator import *
+from .translator import *
 import xml.etree.cElementTree as ET
 
 class XmlError(Exception):

@@ -1,3 +1,4 @@
+from __future__ import absolute_import
 from rv import rvtypes, extra_commands, commands
 import sys, pprint
 import __main__

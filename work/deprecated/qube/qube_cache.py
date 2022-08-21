@@ -26,18 +26,18 @@ DRY_RUN = False
 SYNCPOINT_GROUP = 'qube_cache-1.1'
 
 if __name__=='__main__':
-	import _qube_bootstrap
+	from . import _qube_bootstrap
 	_qube_bootstrap.qshot_bootstrap()
 	UPDATED_AFTER = _qube_bootstrap.fuck_this_shit(SYNCPOINT_GROUP, DRY_RUN)
 
 import _qb as qb
-import qube_db as qdb
+from . import qube_db as qdb
 import qshot
 from qshot import api
 from qshot import Path
 import qshot.programs.qube.util as qutil
-import qube_db as qdb
-import arnold_info as arnie
+from . import qube_db as qdb
+from . import arnold_info as arnie
 
 
 SAVE_CACHE = True

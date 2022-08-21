@@ -39,7 +39,7 @@ Da skal vi ha splitta på tc og ... på begge i prettyfied
 
 """
 from __future__ import print_function
-import srt_parse
+from . import srt_parse
 
 # Alternative dialogue prefixes. Since most monowidth fonts can't show them, don't rely on how they look in this sourcecode
 EM_DASH = u"\u2014"             # — A hyphen that is slightly wider

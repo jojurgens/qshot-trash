@@ -95,7 +95,7 @@ class Page(entity_page.EntityPage):
 
 		elif what in (c.qube_block_purge, c.qube_block_finish,
 		              c.qube_unblock, c.qube_kill):
-			import render_page.qube.commands as qcmd
+			from . import render_page.qube.commands as qcmd
 			result = qcmd._gui_command(what, ids, self.widget)
 
 			if what==c.qube_block_finish and result.get('success'):

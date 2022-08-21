@@ -1,5 +1,5 @@
 from flask_restplus import fields
-from restplus import api
+from .restplus import api
 
 ##blog_post = api.model('Blog post', {
 ##    'id': fields.Integer(readOnly=True, description='The unique identifier of a blog post'),

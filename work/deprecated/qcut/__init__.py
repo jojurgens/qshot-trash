@@ -22,5 +22,5 @@ def qcut(projectname=''):
 	here = os.path.dirname(__file__)
 	if sys.path[0] != here:
 		sys.path.insert(0, here)
-	import cutlist_gui
+	from . import cutlist_gui
 	return cutlist_gui.main(projectname=projectname)

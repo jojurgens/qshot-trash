@@ -1,9 +1,9 @@
 WRAP_WIN32_OBJECTS = True
 
-from lib import *
-from util import *
-from lib import _log, _log_dict
-from object_types import MsTask
+from .lib import *
+from .util import *
+from .lib import _log, _log_dict
+from .object_types import MsTask
 
 ##import time
 ##import traceback

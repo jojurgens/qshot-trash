@@ -22,11 +22,11 @@ from UserList import UserList
 
 from qshot.lib.qpath import Path
 from qshot import loggers2
-import finalcut.fcp_read as fcp_read
-import config as CONFIG
-import __init__ as _init
+from . import finalcut.fcp_read as fcp_read
+from . import config as CONFIG
+from . import __init__ as _init
 #import projectpaths.projectpaths as projectpaths
-import util
+from . import util
 from qshot.qsix import range2
 UserError = CONFIG.UserError
 

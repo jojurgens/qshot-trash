@@ -1,9 +1,9 @@
 from __future__ import print_function
 import time
-from _import_modules import *
-from _import_modules import _QBrush, _QColor, _QFont, _QModelIndex, _QSize
-import _import_modules as CONFIG
-from columns import *
+from ._import_modules import *
+from ._import_modules import _QBrush, _QColor, _QFont, _QModelIndex, _QSize
+from . import _import_modules as CONFIG
+from .columns import *
 from qshot.qsix import range2
 
 def log(text):

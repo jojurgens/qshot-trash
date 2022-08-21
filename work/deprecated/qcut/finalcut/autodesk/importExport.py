@@ -28,7 +28,7 @@ except:
 	cmds = None
 	doMel = None
 
-from fcp import * # ???
+from .fcp import * # ???
 
 # /jj ------------------------------------------------------------------------
 

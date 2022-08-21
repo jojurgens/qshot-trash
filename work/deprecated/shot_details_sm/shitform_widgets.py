@@ -11,7 +11,7 @@ import qshot.icons2 as qicons
 import qshot.entities.shot.page.shot_actions as shot_actions
 import qshot.gui.widgets.tagEditor as tagEditor
 import qshot.icons2 as qicons2
-import shitform_actions
+from . import shitform_actions
 
 from qshot.loggers import getLogger
 from qshot.qsix import unicode

@@ -202,7 +202,7 @@ def get_job_facts(jobs):
 	    DATE_FORMAT(FROM_UNIXTIME(`job_timecomplete`),'%Y-%m-%d') AS 'completed'
 	FROM job_fact
 	WHERE job_id IN ({0})""".format(','.join(map2(str, [x['id'] for x in jobs])))
-	import render_page.qube.qube_db as qdb
+	from . import render_page.qube.qube_db as qdb
 	pfx_jobfacts = qdb.execute_query(querystr, 'pfx_dw')
 	for job in pfx_jobfacts:
 		for k in ('work_avg','cpu_hours','cpu_avg'):

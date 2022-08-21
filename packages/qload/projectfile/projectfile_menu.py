@@ -158,7 +158,7 @@ class _BaseMenu(object):
 			self.signal_command.emit('reload', {'what':'filelist'})
 
 	def _show_spyder_form(self):
-		import projectfile_form
+		from . import projectfile_form
 		self._formWidget = projectfile_form.create_form(self, self._selectedEntities[0])
 
 

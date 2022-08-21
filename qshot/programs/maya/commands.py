@@ -308,7 +308,7 @@ def setShot(shotName, timeLineRange=True):
 	print("qshot.maya.setShot('%s', %s)" % (shotName, timeLineRange))
 	INFO("setShot('%s', %s)" % (shotName, timeLineRange))
 
-	import playlist # avoid circular import
+	from . import playlist # avoid circular import
 	p.melGlobals.initVar('string', 'gPreferredCameraPanel')
 	p.melGlobals.initVar('string', 'qPlaylist_currentShot')
 	p.melGlobals['qPlaylist_currentShot'] = shotName

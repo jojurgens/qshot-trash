@@ -13,7 +13,7 @@ MAYA = 'maya' in sys.executable.lower()
 if MAYA:
 	import pymel.all as p
 
-import snapshot_widget # local imports first (long story)
+from . import snapshot_widget # local imports first (long story)
 import qshot35
 from qshot import Path
 from qshot35.qt import QtGui, QtCore, Qt, getWindowParent
