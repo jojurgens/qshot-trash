@@ -133,7 +133,7 @@ def _fnd(entity_type,
 		raise ArgumentError('project')
 	elif (entity_type!='Skattefunn'
 		  and project
-		  and project not in ('NO_PROJECT', 'qvisten_assets',
+		  and project not in ('NO_PROJECT', 'qvisten_assets', 'all_versions',
 							  'qvisten_characters', 'qvisten_stopmotion')):
 		# Add the project argument to filters or conditions. Note that if neither
 		# is passed, this will create a condition with the project filter added.

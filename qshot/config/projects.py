@@ -309,6 +309,15 @@ default_projects = {
         'status': 'Done',
         'HELLO': 'qshot.config.default_projects', },
 
+    'all_versions': {
+        'code':'all_versions',
+        'name': 'All Versions',
+        'id': 0,
+        'project_type': 'Library',
+        'technique': '3d',
+        'status': 'Done',
+        'HELLO': 'qshot.config.default_projects', },
+
     'qvisten_characters': {
         'code':'qvisten_characters',
         'name':'Qvisten Characters',

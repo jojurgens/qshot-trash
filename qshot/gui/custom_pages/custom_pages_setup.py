@@ -23,16 +23,22 @@ class CustomPagesMenu(QtGui.QMenu):
 		qth.makeAction(self, 'Custom Columns',
 	                   lambda: self._setPageHack('ColumnSchema', None))
 
+		qth.makeAction(self, 'Qvisten Assets',
+				       lambda: self._setPageHack('Asset',
+										qshot.config.default_projects['qvisten_assets']))
+
+		qth.makeAction(self, 'All Versions (beta)',
+				       lambda: self._setPageHack('Version',
+										qshot.config.default_projects['all_versions']))
+
+
+
 		qth.makeAction(self, 'Computers',
 	                   lambda: self._setPageHack('Computer', None))
 		self.addSeparator()
 
 		qth.makeAction(self, 'KMB Light Setup/HDRI',
 	                   lambda: self._setPageHack('SmLightSetup', None))
-
-		qth.makeAction(self, 'Qvisten Assets',
-				       lambda: self._setPageHack('Asset',
-										qshot.config.default_projects['qvisten_assets']))
 
 		if qshot.USERNAME in qshot.config._GDPR:
 			qth.makeAction(self, '    QClock TimeLogs',
@@ -73,7 +79,7 @@ class CustomPagesMenu(QtGui.QMenu):
 	def _setPageHack(self, pageType, project, newStyleCustomPage2017=False):
 		from  qshot.gui import main_pages
 		if pageType not in main_pages.PageManager.pages['standalone_pages'] \
-		   and project and project['code']!='qvisten_assets':
+		   and project and project['code'] not in ('qvisten_assets', 'all_versions'):
 			qshot.RAISE_HELL('Not a standalone page')
 			return
 
