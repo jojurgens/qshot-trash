@@ -3,15 +3,11 @@ from __future__ import print_function, absolute_import
 """
 TagEditor1 is the old version that\s been used almost everywhere up til now
 
-TagEditor3 is a newer refactor that is used by EntityForms
-NO, IT'S FUCKING DEPRECATED
-
-TagEditor4 is based on TagEditor4 and is the funky new one that merges
-both of the above's fucntionality
-We\re keeping all 3 for a while until we're certain the new one is stable
+TagEditor4 is a refactor, but we got some bad Qt crashes with, so it's partially disabled
 
 Please see shotform_assetboxes.py for some leftover code
 """
+
 import qshot
 from qshot import qgrid
 import qshot.constants as c

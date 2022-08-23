@@ -434,7 +434,7 @@ class Ui_Frame(object):
 		self.verticalLayout_11.addItem(spacerItem2)
 		self.horizontalLayout_18.addLayout(self.verticalLayout_11)
 
-		self.w_tagstr = TagEditor3(self.groupBox)
+		self.w_tagstr = TagEditor4(self.groupBox)
 		self.w_tagstr.setEnabled(True)
 		self.w_tagstr.setMinimumSize(QtCore.QSize(0, 40))
 		self.w_tagstr.setMaximumSize(QtCore.QSize(16777215, 50))
@@ -981,7 +981,7 @@ class Ui_Frame(object):
 		self.positionLabel_5.setText(_translate("Frame", "How did you find us", None))
 		self.positionLabel_4.setText(_translate("Frame", "Job Ad Text", None))
 
-from qshot.gui.widgets.tagEditor import TagEditor3
+from qshot.gui.widgets.tagEditor import TagEditor4
 from qshot.qt.widgets.auto_resizing_text_edit import AutoResizingTextEdit
 from qshot.qt.widgets.datewidgets import DateLineEdit
 from qshot.gui.form.form_widgets import ComboBox, LineEdit
