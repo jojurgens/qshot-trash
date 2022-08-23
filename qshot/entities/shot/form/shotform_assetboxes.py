@@ -1,4 +1,6 @@
 # -*- coding: utf-8-*-
+from __future__ import print_function, absolute_import
+
 """This is still in use, but it's old shitcode that should be completely rewritten"""
 
 import time, warnings

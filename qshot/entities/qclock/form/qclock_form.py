@@ -1,9 +1,9 @@
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
-from qshot.gui.form import entity_form
 import qshot.entities.version.page.version_cell as version_cell
 import qshot.apps.qclock.config as qclock_config
+from qshot.gui.form import entity_form as entity_form
 from . import qclock_form_ui as ui
 
 class Form(entity_form.Form):
@@ -54,8 +54,6 @@ class FormWidget(entity_form.FormWidget):
 
 	@property
 	def widgets(self):
-		# All widgets in the ui file that we inted to populate with data are
-		# prefixed with w_
 		if not self._widgets:
 			for day in ('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'):
 				for name, widget in self.gui.__dict__.items():
@@ -66,9 +64,9 @@ class FormWidget(entity_form.FormWidget):
 	def _connectWidgetsToSave(self):
 		for d in ('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'):
 			self.widgets[d+'Hours'].looseFocus.connect(lambda *x: self.emitChanged())
-			self.widgets[d+'Comment'].looseFocus.connect(lambda *x: self.emitChanged())
+			self.widgets[d+'Comment'].formValueChanged.connect(lambda *x: self.emitChanged())
 
-	def values(self):
+	def values(self, *args, **kwargs):
 		values = {}
 		changedValues = {}
 		for d in ('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'):

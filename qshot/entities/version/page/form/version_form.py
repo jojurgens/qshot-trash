@@ -3,7 +3,7 @@ import qshot.entities.version.page.version_cell as version_cell
 import version_form_ui
 
 class Form(entity_form.Form):
-	entity_type = 'Computer'
+	entity_type = 'Version'
 	uiClass = version_form_ui.Ui_Form
 
 class FormWidget(entity_form.FormWidget):

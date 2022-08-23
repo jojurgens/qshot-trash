@@ -4,9 +4,9 @@ from  qshot import api, RAISE_HELL
 
 def getPageConfig(projectname, refresh=False):
 	if 'kardemommeby' in projectname:
-		import qshot.entities.shot.form.config.shotform_cnf_kardemommeby as pageConfig
+		from . import shotform_cnf_kardemommeby as pageConfig
 	else:
-		from qshot.entities.shot.form.config.old import getPageConfig
+		from .old import getPageConfig
 		pageConfig = getPageConfig(projectname)
 	if refresh:
 		reload(pageConfig) # ok

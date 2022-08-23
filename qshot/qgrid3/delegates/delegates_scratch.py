@@ -169,45 +169,23 @@ def getCardHtml__project(self, data, doc):
 	<td height="252" valign ="top">
 	    <img src="{url}" width="{imageWidth}" />
 	</td>
-	<!--<td height="252" valign ="top">
-	    <img src="{transparent}" width="5" />
-	</td>-->
 	<td valign ="top">
 	    <!== DATA TABLE -->
 	    <table border="0" >
 	        <tr>
 	          <!-- TITLE -->
 	          <td valign ="top"><strong><font size="+1">{name}</strong></font>
-	          <br>
-	          <img src="{transparent}" width="{title_width}" height=1>
 	          </td>
-	          <!-- ICONS -->
-	          <td valign=bottom align=right>
-	              <img src="{icon_url_project_type}" width="14" height="14" />
-	              <img src="{icon_url_technique}" width="14" height="14" />
-	              <img src="{icon_url_status}" width="14" height="14" />
-	              {year}
-	              <br></td>
 	        </tr>
 	        <tr>
 	          <td colspan=2 valign=top><p>
-	              <strong><img src="{transparent}" width=2 height=1> {c}Client/Product:{/c}</strong> {client}
-	              <!--<strong>{c}Tags:{/c}</strong> {tag_str}<br />
-	              <strong>{c}Description:{/c}</strong> {description}<br />-->
+	              <!-- <strong>{c}Client: {/c}</strong> {client} -->
 
 	              <table border="0" cellspacing="5" cellpadding="0">
-	                  <tr><td><b> {c}Description:{/c} </b></td> <td>{description} </td></tr>
-	                  <tr><td><b> {c}Tags:{/c}        </b></td> <td>{tag_str} </td></tr>
-	                  <tr><td><b> {c}Root:{/c}       </b></td> <td>{path_root} </td></tr>
 	                  <tr><td valign=bottom><b> {c}Type:{/c}       </b></td> <td><img src="{icon_url_project_type}" alt=" " width="16" height="16"> {project_type} </td></tr>
 	                  <tr><td valign=bottom><b> {c}Status:{/c}     </b></td> <td><img src="{icon_url_status}"       alt=" " width="16" height="16"> {status}       </td></tr>
 	                  <tr><td valign=bottom><b> {c}Technique:{/c}  </b></td> <td><img src="{icon_url_technique}"    alt=" " width="16" height="16"> {technique}    </td></tr>
-	                  <!--<tr><td><b> {c}Qshot Upd:{/c}  </b></td> <td>{updated_at}</td></tr>
-	                  <tr><td><b> {c}Project Id:{/c} </b></td> <td>{project_id}</td></tr>
-	                  <tr><td><b> {c}Online:{/c}     </b></td> <td>{path_online}</td></tr>
-	                  <tr><td><b> {c}Movie:{/c}      </b></td> <td>{path_movie}</td></tr>-->
-	                  <tr><td><img src="{transparent}" width=70 height=1></td>
-	                  <td> <img src="{transparent}" width={text_width} height=1></td></tr>
+	                  <tr><td valign=bottom><b> {c}Year:{/c}  </b></td> <td>{year}    </td></tr>
 	              </table>
 	          </p></td>
 	        </tr>

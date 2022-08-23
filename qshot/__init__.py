@@ -1,4 +1,4 @@
-from __future__ import print_function, absolute_import
+from __future__ import absolute_import
 
 
 import os as _os
@@ -42,7 +42,7 @@ del _startup
 # ==============================================================================
 
 _PY3 = _sys.version_info.major==3
-_QGRID = 3 if DEBUGMODE else 2
+_QGRID = 2
 _QGRID_SORTING = True
 _QGRID_ENTITY = True
 _NOCOMMIT = False
@@ -56,6 +56,9 @@ _STOPWATCH_GUI = 'dev' in __file__.lower()
 _STOPWATCH_DB = False
 _FEED = False
 _LAST_UGLY_MOV_PLAYBACK_FIX = False
+_ENTITY_FORM = 2
+_PROJECT_FORM = True
+_PROJECT_DETAILS = True
 
 _RUNNING_QCLOCK2 = False
 _SHOW_NEW_QCLOCK_PAGE = True

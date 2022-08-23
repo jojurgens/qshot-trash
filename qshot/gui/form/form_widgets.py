@@ -15,7 +15,8 @@ import qshot.entities.shot.page.shot_actions as shot_actions
 import qshot.gui.widgets.tagEditor as tagEditor
 import qshot.icons2 as qicons2
 
-from qshot.loggers import getLogger
+from qshot import loggers
+
 
 STARTTEXT = ('This TextEdit provides autocompletions for words that have ' +
 'more than MINIMUM_LENGTH characters.\nYou can trigger autocompletion using %s\n\n'''% (
@@ -23,72 +24,111 @@ QtGui.QKeySequence("Ctrl+E").toString(QtGui.QKeySequence.NativeText)))
 
 STARTTEXT = ''
 MINIMUM_LENGTH = 2
-HIGHLIGHT_COLOR = 119, 148, 174
-SET_STYLESHEET = False
+SET_STYLESHEET = True
+
+HIGHLIGHT_COLOR = (119, 148, 174)
+FOCUSED_COLOR = (55, 74, 100)
+DEFAULT_COLOR = (60, 60, 60)
+
 RELOAD = CONFIG.debug['reload_details_scratch']
 
+class css:
+	_css = """
+	W {
+		border: 1px solid rgb(20, 20, 20);
+		padding-left: 3px;
+		background-color: rgb(40,40,40);
+	}
+	W:disabled {
+		background-color: rgb(60,60,60);
+		border: 1px solid rgb(60, 60, 60);
+	}
+	W:hover{
+		border: 1px solid rgb(100, 100, 100);
+	}
+	W:editable {
+		background-color: rgb(45,45,45);
+	}
+	"""
+	lineEdit = _css.replace('W', 'QLineEdit')
+	comboBox = _css.replace('W', 'QComboBox') \
+		+ """QComboBox QLineEdit {
+		background-color: rgb(35,35,35);
+		border: 1px solid rgb(40,40,40);
+	}"""
 
-class LineEdit(QtGui.QLineEdit):
-	valueChanged = QtCore.pyqtSignal(object, unicode)
-	looseFocus = QtCore.pyqtSignal(object, unicode)
+def highlightWidget(widget, changed=None, focused=False,
+					defaultValue=None, currentValue=None):
+	if changed or (changed is not False and defaultValue != currentValue):
+		widget.setStyleSheet('border: 1px solid rgb(119, 148, 174)')
+	else:
+		widget.setStyleSheet(css.lineEdit)
 
-	# TODO: A bit confusing that valueChanged and looseFocus have overlapping functionality.
-	# I'm not sure _onTextChanged > is even called
+class FormLineEdit(QtGui.QLineEdit):
+	formValueChanged = QtCore.Signal(object, unicode)
 
-	__debug = getLogger(__name__+'.LineEdit').debug
-	__debug2 = lambda *x: x
+	_log = loggers.getLogger(__name__+'.FormLineEdit')
 
 	def __init__(self, parent):
-		super(LineEdit, self).__init__(parent)
-		self.__debug2('init')
+		super(FormLineEdit, self).__init__(parent)
+		self._log.nag('init')
 		self._defaultValue = None
-		if SET_STYLESHEET:
-			self.setStyleSheet('border: 1px solid rgb(%i, %i, %i)' % (99,99,99))
 
-	def setText(self, *x):
-		raise Exception('dont call setText, use setValue')
+		# textEdited is emitted whenever the text is edited by the user. Unlike
+		# textChanged(), this signal is not emitted when the text is changed
+		# programmatically, for example, by calling setText().
+		self.textEdited.connect(self._onTextEdited)
+		self.setStyleSheet(css.lineEdit)
+
+	def setText(self, text):
+		self.setValue(text)
 
 	def setValue(self, text, blockSignals=True):
-		self.__debug2('setValue')
 		self.blockSignals(blockSignals)
-		super(LineEdit, self).setText(text)
+		super(FormLineEdit, self).setText(unicode(text))
 		self._defaultValue = text
 		self.blockSignals(False)
-		self.setDirty(False)
-
-	def focusOutEvent(self, event):
-		self.__debug2('')
-		super(LineEdit, self).focusOutEvent(event)
-		#print('focusOutEvent', self.objectName())
-		self.looseFocus.emit(self, self.text())
-
-	def setDirty(self, state):
-		self.__debug2('')
-		if state and SET_STYLESHEET:
-			self.setStyleSheet('border: 1px solid rgb(%i, %i, %i)' % HIGHLIGHT_COLOR)
-		elif SET_STYLESHEET:
-			self.setStyleSheet('border: 2px solid transparent')
-		self.dirty = state
-		if not self._defaultValue and SET_STYLESHEET:
-			self.setStyleSheet('border: 1px solid rgb(%i, %i, %i)' % (99,99,99))
-
-	def afterSave(self, value):
-		self.__debug2('')
-		self._defaultValue = value
-		self.setDirty(False)
-
-	def _onTextChanged(self, *x):
-		self.__debug(self.toPlainText())
-		self.valueChanged.emit(self, self.toPlainText())
-		self.setDirty(True)
+		highlightWidget(self, False)
 
 	def keyPressEvent(self, event):
-		self.__debug2('')
 		if event.key() in (Qt.Key_Return, Qt.Key_Enter):
-			self.looseFocus.emit(self, self.text()) # silly
-			self.setDirty(False)
+			self._onEditingFinished()
 		else:
-			super(LineEdit, self).keyPressEvent(event)
+			highlightWidget(self, defaultValue=self._defaultValue,
+							currentValue=self.text())
+		super(FormLineEdit, self).keyPressEvent(event)
+
+	def focusInEvent(self, event):
+		highlightWidget(self, focused=True)
+		super(FormLineEdit, self).focusInEvent(event)
+
+	def focusOutEvent(self, event):
+		self._onEditingFinished()
+		super(FormLineEdit, self).focusOutEvent(event)
+
+	def _onTextEdited(self, text):
+		highlightWidget(self, None, self._defaultValue, text)
+
+	def _onEditingFinished(self):
+		text = self.text()
+		if self.objectName()=='w_code' and self._defaultValue and text!=self._defaultValue:
+			reply = QtGui.QMessageBox.question(
+			    self.parent(), 'Careful!',
+			    "Are you sure you want to change code? This may cause various problems.",
+			    QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+			    QtGui.QMessageBox.Yes)
+			if reply == QtGui.QMessageBox.No:
+				self.setText(self._defaultValue)
+				return
+
+		print("Form lineEdit editing finished: '%s' > '%s'" % (self._defaultValue, text))
+		if text != self._defaultValue:
+			print('Emkt value changed')
+			self.formValueChanged.emit(self, text)
+		highlightWidget(self, False)
+		self._defaultValue = text
+LineEdit = FormLineEdit
+
 
 class DoubleSpinBox(QtGui.QDoubleSpinBox):
 	looseFocus = QtCore.pyqtSignal(object, float)
@@ -99,14 +139,15 @@ class DoubleSpinBox(QtGui.QDoubleSpinBox):
 		self.looseFocus.emit(self, self.value())
 
 
-class ComboBox(QtGui.QComboBox):
+import qshot.gui.widgets.combo
+class FormComboBox(qshot.gui.widgets.combo.EntityCombo3):
 	"""
-	ComboBo that emits the same signal - ``valueChanged`` - when the
+	ComboBo that emits the same signal - ``formValueChanged`` - when the
 	selection is changed (``currentIndexChanged``) AND when it is edited
 	manually (``lineEdit().editingFinished``). ::
 
 	  app = QtGui.QApplication([])
-	  widget = ComboBox()
+	  widget = FormComboBox()
 	  widget.fill([
 		  {'code': 'a', 'name': 'A'},
 		  {'code': 'b', 'name': 'B'},
@@ -115,10 +156,9 @@ class ComboBox(QtGui.QComboBox):
 	  app.exec_()
 	"""
 	# todo: emit data; in case we need custom stuff, not just string value
-	valueChanged = QtCore.pyqtSignal(object, unicode)
+	formValueChanged = QtCore.pyqtSignal(object, unicode)
 
-	__debug = getLogger(__name__+'.ComboBox').debug
-	__debug2 = lambda *x: x
+	_log = loggers.getLogger(__name__+'.FormComboBox')
 
 	def __init__(self, parent,
 	             updateListWithEdit=True,
@@ -126,51 +166,58 @@ class ComboBox(QtGui.QComboBox):
 	             displayKey='name',
 	             valueKey='code'):
 		assert parent is not None
-		super(ComboBox, self).__init__(parent)
-		self.__debug2('init')
-		self.setLineEdit(QtGui.QLineEdit(self))
-		self.lineEdit().editingFinished.connect(self.onEditingFinished)
+		super(FormComboBox, self).__init__(parent)
+		self._log.nag('init')
+		#self.setLineEdit(QtGui.QLineEdit(self))
+		if self.lineEdit():
+			self.lineEdit().editingFinished.connect(self.onEditingFinished)
+			self.lineEdit().setStyleSheet(css.lineEdit)
 		self.currentIndexChanged[str].connect(self.onIndexChanged)
 		self._updateListWithEdit = updateListWithEdit
 		self._firstEmpty = firstEmpty
 		self._displayKey = displayKey
 		self._valueKey = valueKey
 		self._data = None
+		self.setStyleSheet(css.comboBox)
 
 	def onIndexChanged(self, value):
-		text = self.lineEdit().text()
-		self.__debug(text)
-		self.valueChanged.emit(self, text)
+		text = self.currentText()
+		self._log.debug(text)
+		self.formValueChanged.emit(self, text)
 
 	def onEditingFinished(self, *x):
 		# this is ugly since it's fired when looses focus; should detect enter/return KeyEvents
 		text = self.lineEdit().text()
-		self.__debug(text)
+		self._log.debug(text)
 		if self.lineEdit().text() not in self.getItems():
-			self.valueChanged.emit(self, self.lineEdit().text())
+			self.formValueChanged.emit(self, self.lineEdit().text())
 
 	def getItems(self):
-		self.__debug2('')
+		self._log.nag('')
 		m = self.model()
 		return [m.data(m.index(i, 0), 0) for i in range(m.rowCount())]
 
 	def addItem(self, *x):
-		self.__debug2(repr(x[0]))
-		super(ComboBox, self).addItem(*x)
+		self._log.nag(repr(x[0]))
+		super(FormComboBox, self).addItem(*x)
 
 	def getValue(self):
-		text = self.lineEdit().text()
-		self.__debug2(text)
-		return self.lineEdit().text()
+		if self.lineEdit():
+			text = self.lineEdit().text()
+		else:
+			# fixme - should uise EntityCombo data here
+			text = self.currentText()
+		self._log.nag(text)
+		return text
 
 	def getCondition(self, key='sm_mattepaint'):
 		# todo: use contains if this is partial value; is if its same as original values
 		value = self.getValue()
-		self.__debug2(repr(value))
+		self._log.nag(repr(value))
 		return ([key, 'contains', value])
 
 	def fill(self, data, displayKey=None, firstEmpty=None):
-		self.__debug2('')
+		self._log.nag('')
 		self._data = data
 		displayKey = displayKey or self._displayKey
 		firstEmpty = firstEmpty or self._firstEmpty
@@ -190,19 +237,20 @@ class ComboBox(QtGui.QComboBox):
 				self.addItem(entry[displayKey])
 		self.blockSignals(False)
 
+ComboBox = FormComboBox
 
-class CompletionTextEdit(QtGui.QTextEdit):
+class FormCompletionTextEdit(QtGui.QTextEdit):
 	valueChanged = QtCore.pyqtSignal(object, unicode)
 	looseFocus = QtCore.pyqtSignal(object, unicode)
 	focusPrevious = QtCore.pyqtSignal()
 	focusNext = QtCore.pyqtSignal()
-	__debug = getLogger(__name__+'.CompletionTextEdit').debug
-	__debug2 = lambda *x: x
+
+	_log = loggers.getLogger(__name__+'.FormCompletionTextEdit')
 
 	def __init__(self, parent, highlightDirty=True):
 		assert parent is not None
-		super(CompletionTextEdit, self).__init__(parent)
-		self.__debug2('init')
+		super(FormCompletionTextEdit, self).__init__(parent)
+		self._log.nag('init')
 		#self.setCompleter(DictionaryCompleter())
 		#self.moveCursor(QtGui.QTextCursor.End)
 		self.completer = None
@@ -212,14 +260,14 @@ class CompletionTextEdit(QtGui.QTextEdit):
 		self.textChanged.connect(self._onTextChanged)
 
 	def focusOutEvent(self, event):
-		super(CompletionTextEdit, self).focusOutEvent(event)
-		self.__debug2('')
+		super(FormCompletionTextEdit, self).focusOutEvent(event)
+		self._log.nag('')
 		#print 'focusOutEvent', self.objectName()
 		self.looseFocus.emit(self, self.toPlainText())
 
-	def setDirty(self, state=None):
-		self.__debug2('')
-		#print 'setDirty', state, 'default: %s, current: %s' % (self._defaultValue, self.toPlainText())
+	def highlightChanged(self, state=None):
+		self._log.nag('')
+		#print 'highlightChanged', state, 'default: %s, current: %s' % (self._defaultValue, self.toPlainText())
 		if state is None:
 			currentText = self.toPlainText()
 			if currentText in (None, '') and self._defaultValue in (None, ''):
@@ -233,22 +281,22 @@ class CompletionTextEdit(QtGui.QTextEdit):
 		self.dirty = state
 
 	def hasChanged(self):
-		self.__debug2('')
-		# this is already covered by setDirty, but somehow it didnt work in QTake comment field
+		self._log.nag('')
+		# this is already covered by highlightChanged, but somehow it didnt work in QTake comment field
 		if self.getValue() in ('',None) and self._defaultValue in ('',None):
 			return False
 		return self.getValue() != self._defaultValue
 
 	def afterSave(self, value):
-		self.__debug2('')
+		self._log.nag('')
 		self._defaultValue = value
-		self.setDirty(False)
+		self.highlightChanged(False)
 
 	def _onTextChanged(self, *x):
 		text = self.toPlainText()
-		self.__debug(text)
+		self._log.debug(text)
 		self.valueChanged.emit(self, text)
-		self.setDirty()
+		self.highlightChanged()
 
 	def setText(self, *x):
 		raise Exception('dont call setText, use setValue')
@@ -257,19 +305,19 @@ class CompletionTextEdit(QtGui.QTextEdit):
 		raise Exception('dont call setPlainText, use setValue')
 
 	def setValue(self, text, blockSignals=True):
-		self.__debug2('')
+		self._log.nag('')
 		self._defaultValue = text
 		self.blockSignals(blockSignals)
-		super(CompletionTextEdit, self).setText(text)
+		super(FormCompletionTextEdit, self).setText(text)
 		self.blockSignals(False)
 
 	def getValue(self):
 		text = self.toPlainText()
-		self.__debug2(text)
+		self._log.nag(text)
 		return self.toPlainText()
 
 	def setCompleter(self, completer):
-		self.__debug2('')
+		self._log.nag('')
 		# https://github.com/git-cola/git-cola/blob/master/cola/widgets/completion.py
 		if self.completer:
 			self.completer.deleteLater()
@@ -284,7 +332,7 @@ class CompletionTextEdit(QtGui.QTextEdit):
 
 	def insertCompletion(self, completion):
 		#print 'insertCompletion', completion
-		self.__debug(completion)
+		self._log.debug(completion)
 		tc = self.textCursor()
 		extra = (len(completion) - len(self.completer.completionPrefix()))
 		tc.movePosition(QtGui.QTextCursor.Left)
@@ -299,27 +347,27 @@ class CompletionTextEdit(QtGui.QTextEdit):
 		tc = self.textCursor()
 		tc.select(QtGui.QTextCursor.WordUnderCursor)
 		text = tc.selectedText()
-		self.__debug(text)
+		self._log.debug(text)
 		return text
 
 	def focusInEvent(self, event):
-		self.__debug2('')
+		self._log.nag('')
 		if self.completer:
 			self.completer.setWidget(self);
 		QtGui.QTextEdit.focusInEvent(self, event)
 
 	def keyPressEvent(self, event):
-		self.__debug2('')
+		self._log.nag('')
 		if event.modifiers() == Qt.ControlModifier\
 		   and event.key() in (Qt.Key_Return,Qt.Key_Enter):
 			self.looseFocus.emit(self, self.toPlainText())
 			return
 
 ##		if self.toPlainText() == self._defaultValue:
-##			self.setDirty(False)
+##			self.highlightChanged(False)
 
 		if self.completer is None:
-			return super(CompletionTextEdit, self).keyPressEvent(event)
+			return super(FormCompletionTextEdit, self).keyPressEvent(event)
 
 		if self.completer is not None and self.completer.popup().isVisible():
 			if event.key() in (
@@ -376,3 +424,53 @@ class CompletionTextEdit(QtGui.QTextEdit):
 		            + self.completer.popup().verticalScrollBar().sizeHint().width())
 		self.completer.complete(cr) ## popup it up!
 
+CompletionTextEdit  = FormCompletionTextEdit
+
+class ThumbnailButton(QtGui.QPushButton):
+	receivedDrop  = QtCore.Signal(unicode)
+	_log = loggers.getLogger(__name__ + '.ThumbnailButton')
+
+	def __init__(self, parent, entity_type=''):
+		super(ThumbnailButton, self).__init__(parent)
+		self.entity_type = entity_type
+		self.id = -666
+		self.source_file = None
+
+		self.setMinimumWidth(292)
+		self.setMinimumHeight(165)
+		self.setMaximumHeight(292)
+		self.setMaximumWidth(165)
+		self.setAcceptDrops(True)
+		self.setIconSize(QtCore.QSize(290, 163))
+
+	def setThumbnail(self, thumbnail):
+		if '%i' in thumbnail['thumbnail_path']:
+			path = thumbnail['thumbnail_path'] % 320
+		else:
+			path = thumbnail['thumbnail_path']
+		self.setImage(path)
+
+	def setImage(self, path):
+		self._log.debug('')
+		icon1 = QtGui.QIcon()
+		icon1.addPixmap(QtGui.QPixmap(path))
+		self.setIcon(icon1)
+		QtGui.QApplication.processEvents()
+
+	def dragEnterEvent(self, event):
+		if event.mimeData().hasUrls:
+			event.accept()
+		else:
+			event.ignore()
+
+	def dragMoveEvent(self, event):
+		event.accept()
+
+	def dropEvent(self, event):
+		self._log.debug('')
+		urls = event.mimeData().urls() # tests the actual presence of an url in the mimeData
+		l = []
+		for url in event.mimeData().urls(): # todo: fix unicode errors w strangely named files
+			l.append(url.toLocalFile()) # url.toEncoded()
+
+		self.receivedDrop.emit(l[0]) # @30i90edi

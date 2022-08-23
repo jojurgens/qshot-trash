@@ -113,7 +113,7 @@ class Controller(QtCore.QObject):
 		self.__log.debug('Init Grid controller (%s)' % objectName2018)
 		if qshot.DEBUGMODE: self.DICT = self.__dict__
 		super(Controller, self).__init__(parent)
-		QtGui.setObjectName2018(self, objectName2018)
+		qshot.qt.setStrictObjectName(self, objectName2018)
 		self._logName = logName or objectName2018
 
 		for k in ('app', 'app_id', 'app_id_REFACTOR_2015', 'name',

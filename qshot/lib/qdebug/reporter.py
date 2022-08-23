@@ -207,14 +207,13 @@ def report_exception(exc_info=None, project='', extra_data=None,
 def import_rollbar(reload_module=False):
 	try:
 		try:
-			try:
-				import six, requests
-			except ImportError:
-				if os.name=='nt':
-					sys.path.append(r'\\storage.qvisten.no\pipeline\pipeline\qscripts\vendor\python')
-				else:
-					sys.path.append(r'/storage.qvisten.no/pipeline/pipeline/qscripts/vendor/python')
-				import six, requests
+			import six, requests
+		except ImportError:
+			if os.name=='nt':
+				sys.path.append(r'\\storage.qvisten.no\pipeline\pipeline\qscripts\vendor\python')
+			else:
+				sys.path.append(r'/storage.qvisten.no/pipeline/pipeline/qscripts/vendor/python')
+			import six, requests
 
 		rootdir = os.path.dirname(os.path.dirname(__file__))
 		rollbar_dir = os.path.normpath(rootdir + '/vendor')
@@ -243,15 +242,15 @@ class FakeRollbar(object):
 	A class that can be used in place of the real RollBar reporter if it has
 	failed to be imported for some reason. Having the error logger cause errors
 	is kind'a wrong, so we use this as a last resort.
-	
+
 	ToDo. Report errors!
 	"""
 	_faker = True
 	def __init__(self, *args, **kwargs):
 		pass
-		
+
 	def fake_function(self, *args, **kwargs):
 		pass
-		
+
 	def __getattr__(self, key):
 		return self.fake_function

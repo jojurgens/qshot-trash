@@ -39,6 +39,83 @@ def show_activity_panel(pagetype, project_id):
 	return project_id in _CHECK_DB_STUFF['show_activity_panel']
 
 
+
+
+# Values and icons for various project columns used in gui
+# Should probably put this in the database
+import qshot as _qshot
+import qshot.icons2 as _qicons
+_icons = _qicons._ROOT
+
+def _return_values(values, as_dict):
+	if as_dict:
+		for i, x in enumerate(values):
+			x['weight'] = i # backw compatibility
+		values = {x['code']: x for x in values}
+	return values
+
+
+def statuses(as_dict=False):
+	# This will eventually be moved to the database
+	values =  [
+		{'code': 'Pitch',        'icon': _icons + "icons/silly/if_Smile_SH_131553.png"},
+		{'code': 'Active',       'icon': _qicons.shotgun.ip},
+		{'code': 'On Hold',      'icon': _qicons.shotgun.hld},
+		{'code': 'Done',         'icon': _qicons.shotgun.fin},
+		{'code': 'Cleanup',      'icon': _icons + "icons/tasks/cleanup_12.png"},
+		{'code': 'Archive',      'icon': _icons + "icons/actions/archive.png"},
+		{'code': 'Test',         'icon': _icons + "icons/firebug_16.png"}
+	]
+	return _return_values(values, as_dict)
+_project_statuses = statuses
+
+def project_types(as_dict=False):
+	# This will eventually be moved to the database
+	values = [
+		{'code': 'Commercial',   'icon': _icons+'qshot/project/project_type/commercial.png'},
+		{'code': 'Design',       'icon': _icons+'qshot/project/project_type/design.png'},
+		{'code': 'Feature Film', 'icon': _icons+'qshot/project/project_type/feature_film.png'},
+		{'code': 'Illustration', 'icon': _icons+'qshot/project/project_type/illustration.png'},
+		{'code': 'Misc',         'icon': _icons+'qshot/project/project_type/misc.png'},
+		{'code': 'Music Video',  'icon': _icons+'qshot/project/project_type/music_video.png'},
+		{'code': 'Short Film',   'icon': _icons+'qshot/project/project_type/short_film.png'},
+		{'code': 'Promotion',    'icon': _icons+'qshot/project/project_type/promotion.png'},
+		{'code': 'Reversioning', 'icon': _icons+'qshot/project/project_type/reversioning.png'},
+		{'code': 'Stills',       'icon': _icons+'qshot/project/project_type/stills.png'},
+		{'code': 'Tv Series',    'icon': _icons+'qshot/project/project_type/tv_series.png'},
+		{'code': 'Web/App',      'icon': _icons+'qshot/project/project_type/web_app.png'}
+	]
+	return _return_values(values, as_dict)
+
+def techniques(as_dict=False):
+	# This will eventually be moved to the database
+	values = [
+		{'code': '3d',           'icon': _icons+'qshot/project/technique/3d.png'},
+		{'code': '2d Digital',   'icon': _icons+'qshot/project/technique/2d_digital.png'},
+		{'code': '2d Hand Drawn','icon': _icons+'qshot/project/technique/2d_hand_drawn.png'},
+		{'code': 'Editorial',    'icon': _icons+'qshot/project/technique/editorial.png'},
+		{'code': 'Misc',         'icon': _icons+'qshot/project/technique/misc.png'},
+		{'code': 'Stop Motion',  'icon': _icons+'qshot/project/technique/stop_motion.png'}
+	]
+	return _return_values(values, as_dict)
+
+def years():
+	"""What years to show in project page combo and sidebar"""
+	import datetime as _dt
+	years = [str(y) for y in range(1993, _dt.datetime.now().year+2)]
+	years.reverse()
+	years.append('')
+	return years
+
+def resolutions():
+	from qshot.api import GigaCache
+	return GigaCache.get_column_defaults(None, 'Project', 'resolution')
+
+def fps():
+	from qshot.api import GigaCache
+	return GigaCache.get_column_defaults(None, 'Project', 'fps')
+
+
 default_projects = {
     'NO_PROJECT': {
         'code': 'NO_PROJECT',
@@ -232,6 +309,15 @@ default_projects = {
         'status': 'Done',
         'HELLO': 'qshot.config.default_projects', },
 
+    'all_versions': {
+        'code':'all_versions',
+        'name': 'All Versions',
+        'id': 0,
+        'project_type': 'Library',
+        'technique': '3d',
+        'status': 'Done',
+        'HELLO': 'qshot.config.default_projects', },
+
     'qvisten_characters': {
         'code':'qvisten_characters',
         'name':'Qvisten Characters',
@@ -302,3 +388,13 @@ ASSETLIB_IGNORE = ('assetlib_demo', 'kutoppen_tv', 'pelle2_animatic1', 'solan',
                     'hakkebakke_pilot', 'mayarigs', 'matrevolusjon', 'mayarigs',
                     'elias_filmkam','elias_island', 'delete989898', 'extw_rigs',
                     'qshot_test_project', 'delete989898', 'kurt', 'solan2_animatic')
+
+
+if __name__=='__main__':
+	for what, values in [
+		('status', statuses()),
+		('technique', techniques()),
+		('project_type', project_types())]:
+		for entry in values:
+			if not os.path.exists(entry['icon']):
+				print('Missing {code}: {icon}'.format(**entry))

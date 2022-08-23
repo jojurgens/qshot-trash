@@ -42,7 +42,7 @@ class Box2(q.QFrame):
 		self.DICT = self.__dict__
 		self.widgets = []
 
-		QtGui.setObjectName2018(self, boxObjectName)
+		qshot.qt.setStrictObjectName(self, boxObjectName)
 		self._appPrefsPassToBox = appPrefsPassToBox
 		self.config_page = config_page
 
