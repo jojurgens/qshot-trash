@@ -125,7 +125,7 @@ class PageLayout(_Widget):
 		self._log.debug('Build PageLayout')
 
 		self.appx = qshot.core.connect_to_app2(self, APPX, 'PageLayout')
-		QtGui.setObjectName2018(self, objectName2018)
+		qshot.qt.setStrictObjectName(self, objectName2018)
 		_debugColor(self)
 
 		self.DICT = self.__dict__
@@ -412,7 +412,7 @@ class SidebarParentWidget(_Widget):
 	def __init__(self, parent, page_type, projectname, has_text_search, sidebar_width, objectName):
 		self._log.debug('')
 		super(SidebarParentWidget, self).__init__(parent, objectName=objectName)
-		QtGui.setObjectName2018(self, objectName)
+		qshot.qt.setStrictObjectName(self, objectName)
 
 		self.setMinimumWidth(sidebar_width)
 		self.setMaximumWidth(sidebar_width)

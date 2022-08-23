@@ -1,6 +1,6 @@
 import sys
 import qshot.config as CONFIG
-from qshot.qt import QtCore, QtGui
+from qshot.qt import QtCore, QtGui, setStrictObjectName
 Qt, QtCore.Signal = QtCore.Qt, QtCore.Signal
 
 """
@@ -18,7 +18,7 @@ class EntityPage_mainWidget(QtGui.QWidget):
 		super(EntityPage_mainWidget, self).__init__(parent)
 		self.config_page = page.config_page
 		self.page = page
-		self.objectName2018 = QtGui.setObjectName2018(self, objectName2018)
+		self.objectName2018 = setStrictObjectName(self, objectName2018)
 
 	def saveSettings(self):
 		return self.page.saveSettings()

@@ -287,7 +287,7 @@ class EntityPage_Gui(object):
 		self._log.debug('Init EntityPage_Gui')
 		self.page = page
 		self.parentName2018 = parentName2018
-		self.objectName2018 = QtGui.setObjectName2018(self, parentName2018 + '/PageGui-t60')
+		self.objectName2018 = qshot.qt.setStrictObjectName(self, parentName2018 + '/PageGui-t60')
 		self.app2018 = qshot.core.connect_to_app2(self, APPX, self.objectName2018)
 
 		isinstance(self.app2018, qshot.application.QshotApp)
