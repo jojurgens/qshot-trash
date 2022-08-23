@@ -10,17 +10,7 @@ from qshot import Path
 import qshot.entities.project.page.ui.project_homepage_ui as ui
 from qshot.sql.model import Project
 import qshot.gui.pages.entity_page as entity_page
-
-##class WebView(QWebView):
-##    def mousePressEvent(self, event):
-##        url = self.page().currentFrame().hitTestContent(event.pos()).linkUrl()
-##        if url.isValid():
-##			print url.toString()
-##        event.accept()
-##
-##    def contextMenuEvent(self, event):
-##        event.accept()
-
+import qshot.entities.project.form.project_form as form
 
 class Page(entity_page.EntityPage):
 	page_type = 'Overview'
@@ -42,26 +32,24 @@ class Page(entity_page.EntityPage):
 		self.gui.setupUi(self.widget)
 		self.widget.daddy = self
 
-		import qshot.entities.project.page.project_details_form as form
-		import qshot.entities.project.page.ui.project_details_horizontal_ui as horizontal_ui
-
-		self.detailsTabHack = form.DetailsForm(self.widget, self.app18, ui=horizontal_ui)
-		self.detailsTabHack.setMaximumWidth(900)
-		self.gui.horizontalLayout.addWidget(self.detailsTabHack)
-		self.gui.verticalLayout_4.insertWidget(0, self.detailsTabHack.thumbnail)
-		self.gui.tabWidget.addTab(self.detailsTabHack, 'Project Details')
+		self.detailsTabHack = form.VeryNewHorizontalForm(self.widget, self.app18)
+		self.gui.horizontalLayout.addWidget(self.detailsTabHack.widget)
+		self.gui.verticalLayout_4.insertWidget(0, self.detailsTabHack.widget.gui.thumbnailButton)
+		self.gui.tabWidget.insertTab(0, self.detailsTabHack.widget, ' Details ')
+		self.gui.tabWidget.setCurrentIndex(0)
+		self.gui.tabWidget.setTabText(1, 'Gallery')
 
 		if _ENABLE_QTWEBKIT and QT_VERSION=='PyQt4':
 			self.gui.webView.page().mainFrame().setScrollBarPolicy(
 			    QtCore.Qt.Vertical, QtCore.Qt.ScrollBarAlwaysOff)
 			self.gui.webView.page().mainFrame().setScrollBarPolicy(
 				QtCore.Qt.Horizontal, QtCore.Qt.ScrollBarAlwaysOff)
-			self.load_image()
+			self.loadBanner()
 
 		self.gui.button_change_picture.clicked[bool].connect(
 			lambda *x: self.set_picture())
 		self.gui.pushButton.clicked[bool].connect(
-			lambda *x: self.cmd_open_projectdir(*x))
+			lambda *x: self.openProjectDir(*x))
 
 		self._set_projectdata()
 		self._add_view_HACKSCHMACK()
@@ -71,11 +59,11 @@ class Page(entity_page.EntityPage):
 		if hasattr(self.content, 'sub_tabs') and self.content.sub_tabs:
 			self.content.sub_tabs.parent().hide()
 
-	def cmd_open_projectdir(self, *x):
+	def openProjectDir(self, *x):
 		import qshot.commands
 		qshot.commands.open_projectdir(self.project, self.widget)
 
-	def load_image(self, cache=True):
+	def loadBanner(self, cache=True):
 		banner_path = qshot.storage('project_banners')
 		if not banner_path.exists():
 			return
@@ -175,7 +163,7 @@ class Page(entity_page.EntityPage):
 		target = (qshot.storage('project_banners') /
 				  self.config_page['projectname']+filename.ext)
 		filename.copy(target, overwrite=True)
-		self.load_image(cache=False)
+		self.loadBanner(cache=False)
 
 	def _set_projectdata(self):
 		values = self.project.copy()
@@ -187,6 +175,7 @@ class Page(entity_page.EntityPage):
     <tr><td><b>Year:</b></td>          <td>{year}</td></tr>
     <tr><td><b>Description:</b>        </td><td>{description}</td></tr>
     <tr><td><b>Database Id:</b></td>   <td>{id}</td></tr>
+    <tr><td><b>Qore Id:</b></td>       <td>{fm}</td></tr>
     <tr><td><b>Status:</b></td>        <td>{status}</td></tr>
     <tr><td><b>Project Type:</b></td>  <td>{project_type}</td></tr>
     <tr><td><b>Technique:</b></td>     <td>{technique}</td></tr>
@@ -242,7 +231,7 @@ def demo():
 			super(Demo, self).__init__(parent)
 
 		def setupUi(self, parent):
-			page = Page()
+			page = Page(self, None, None)
 			self.setCentralWidget(page.widget)
 
 	Demo.launch(parent=None, dark=True)

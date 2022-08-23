@@ -14,7 +14,9 @@ MAIL = ['qshotmail@gmail.com', 'Qvisten123']
 
 _GDPR = ('jo.jurgens', 'raymond.kreppene', 'arnfinn.moseng', 'martin.aaberge',
 		 'fredrik.arntzen', 'sylvia.clausen', 'mia.skare', 'marte.brekken',
-		 'daniel.skovli', 'kenneth.bonde', 'karl.erlandsen')
+		 'daniel.skovli', 'kenneth.bonde', 'karl.erlandsen',
+		 'randi.vedeld', 'morten.overlie', 'yaprak.morali', 'kristian.karijord',
+		 'henrik.linnes', 'juilja.scura', 'nimesh.zala', 'ase.royset')
 
 # This has been moved to `studio`
 FEATURE        = 'N:/'

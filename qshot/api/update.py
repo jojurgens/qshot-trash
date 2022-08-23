@@ -181,7 +181,7 @@ def batch_update2(changes,
 	  [['Asset', 671, 'code', 'bunny'],
 	   ['Asset', 672, 'code', 'squirrel'],
 	"""
-	if getattr(qshot, '_RUNNING_GUI') and not secret:
+	if getattr(qshot, '_RUNNING_GUI', None) and not secret:
 		qshot.RAISE_HELL('but HELLO there!')
 
 	typecheck(changes, (list, tuple))
@@ -337,7 +337,7 @@ def set_column_value(entity_type, ids, column, value, return_type='dict', secret
 	    set_column_value('Shot', [312, 313, 314], 'status', 'ip')
 
 	"""
-	if getattr(qshot, '_RUNNING_GUI') and not secret:
+	if getattr(qshot, '_RUNNING_GUI', None) and not secret:
 		qshot.RAISE_HELL('but HELLO there!')
 
 	LOG.notice(u"set_column_value(entity_type='%s', ids=%s, column='%s', value=%s" % (entity_type, ids, column, value))

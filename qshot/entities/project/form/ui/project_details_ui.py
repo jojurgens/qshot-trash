@@ -19,7 +19,7 @@ class Ui_FormDriteBolle(object):
 
 	def setupUi(self, FormDriteBolle):
 		FormDriteBolle.setObjectName(_fromUtf8("FormDriteBolle"))
-		FormDriteBolle.resize(1294, 1010)
+		FormDriteBolle.resize(872, 792)
 		FormDriteBolle.setStyleSheet(_fromUtf8(""))
 
 		self.horizontalLayout_4 = QtGui.QHBoxLayout(FormDriteBolle)
@@ -35,7 +35,7 @@ class Ui_FormDriteBolle(object):
 		self.shotList_scrollArea.setObjectName(_fromUtf8("shotList_scrollArea"))
 
 		self.shotList_scrollArea_2 = QtGui.QWidget()
-		self.shotList_scrollArea_2.setGeometry(QtCore.QRect(0, 0, 654, 990))
+		self.shotList_scrollArea_2.setGeometry(QtCore.QRect(0, 0, 654, 772))
 		self.shotList_scrollArea_2.setObjectName(_fromUtf8("shotList_scrollArea_2"))
 
 		self.horizontalLayout_8 = QtGui.QHBoxLayout(self.shotList_scrollArea_2)
@@ -635,92 +635,9 @@ class Ui_FormDriteBolle(object):
 		self.shotList_scrollArea.setWidget(self.shotList_scrollArea_2)
 		self.horizontalLayout_4.addWidget(self.shotList_scrollArea)
 
-		self.verticalLayout_12 = QtGui.QVBoxLayout()
-		self.verticalLayout_12.setObjectName(_fromUtf8("verticalLayout_12"))
-
-		self.mainFrame_header = QtGui.QFrame(FormDriteBolle)
-		self.mainFrame_header.setMaximumSize(QtCore.QSize(16777215, 50))
-		self.mainFrame_header.setFrameShape(QtGui.QFrame.NoFrame)
-		self.mainFrame_header.setObjectName(_fromUtf8("mainFrame_header"))
-
-		self.horizontalLayout_3 = QtGui.QHBoxLayout(self.mainFrame_header)
-		self.horizontalLayout_3.setContentsMargins(0, 0, 0, -1)
-		self.horizontalLayout_3.setObjectName(_fromUtf8("horizontalLayout_3"))
-
-		self.horizontalLayout_22 = QtGui.QHBoxLayout()
-		self.horizontalLayout_22.setSpacing(0)
-		self.horizontalLayout_22.setObjectName(_fromUtf8("horizontalLayout_22"))
-
-		self.verticalLayout_23 = QtGui.QVBoxLayout()
-		self.verticalLayout_23.setObjectName(_fromUtf8("verticalLayout_23"))
-
-		self.titleHeader_widget = QtGui.QWidget(self.mainFrame_header)
-		self.titleHeader_widget.setObjectName(_fromUtf8("titleHeader_widget"))
-
-		self.horizontalLayout_2 = QtGui.QHBoxLayout(self.titleHeader_widget)
-		self.horizontalLayout_2.setMargin(0)
-		self.horizontalLayout_2.setSpacing(6)
-		self.horizontalLayout_2.setObjectName(_fromUtf8("horizontalLayout_2"))
-
-		self.f_code = QtGui.QLabel(self.titleHeader_widget)
-		self.f_code.setMinimumSize(QtCore.QSize(200, 29))
-
-		font = QtGui.QFont()
-		font.setPointSize(20)
-		font.setBold(True)
-		font.setWeight(75)
-		self.f_code.setFont(font)
-		self.f_code.setStyleSheet(_fromUtf8("color: rgb(250, 250, 250);font-size:20pt;font-weight:bold"))
-		self.f_code.setAlignment(QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeading|QtCore.Qt.AlignLeft)
-		self.f_code.setObjectName(_fromUtf8("f_code"))
-		self.horizontalLayout_2.addWidget(self.f_code)
-
-		spacerItem4 = QtGui.QSpacerItem(13, 20, QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_2.addItem(spacerItem4)
-
-		spacerItem5 = QtGui.QSpacerItem(84, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_2.addItem(spacerItem5)
-
-		self.multiSelectWarning = QtGui.QLabel(self.titleHeader_widget)
-		self.multiSelectWarning.setStyleSheet(_fromUtf8("color:yellow"))
-		self.multiSelectWarning.setObjectName(_fromUtf8("multiSelectWarning"))
-		self.horizontalLayout_2.addWidget(self.multiSelectWarning)
-		self.verticalLayout_23.addWidget(self.titleHeader_widget)
-		self.horizontalLayout_22.addLayout(self.verticalLayout_23)
-
-		self.frame_aboveScrollBar = QtGui.QFrame(self.mainFrame_header)
-		self.frame_aboveScrollBar.setMinimumSize(QtCore.QSize(25, 0))
-		self.frame_aboveScrollBar.setFrameShape(QtGui.QFrame.NoFrame)
-		self.frame_aboveScrollBar.setFrameShadow(QtGui.QFrame.Raised)
-		self.frame_aboveScrollBar.setObjectName(_fromUtf8("frame_aboveScrollBar"))
-
-		self.verticalLayout_19 = QtGui.QVBoxLayout(self.frame_aboveScrollBar)
-		self.verticalLayout_19.setMargin(7)
-		self.verticalLayout_19.setSpacing(7)
-		self.verticalLayout_19.setObjectName(_fromUtf8("verticalLayout_19"))
-		self.horizontalLayout_22.addWidget(self.frame_aboveScrollBar)
-		self.horizontalLayout_3.addLayout(self.horizontalLayout_22)
-		self.verticalLayout_12.addWidget(self.mainFrame_header)
-
-		self.scrollArea = QtGui.QScrollArea(FormDriteBolle)
-		self.scrollArea.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.scrollArea.setWidgetResizable(True)
-		self.scrollArea.setObjectName(_fromUtf8("scrollArea"))
-
-		self.scrollAreaWidgetContents = QtGui.QWidget()
-		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 816, 936))
-		self.scrollAreaWidgetContents.setObjectName(_fromUtf8("scrollAreaWidgetContents"))
-
-		self.verticalLayout_4 = QtGui.QVBoxLayout(self.scrollAreaWidgetContents)
-		self.verticalLayout_4.setMargin(0)
-		self.verticalLayout_4.setObjectName(_fromUtf8("verticalLayout_4"))
-
-		self.formContainer = QtGui.QWidget(self.scrollAreaWidgetContents)
+		self.formContainer = QtGui.QWidget(FormDriteBolle)
 		self.formContainer.setObjectName(_fromUtf8("formContainer"))
-		self.verticalLayout_4.addWidget(self.formContainer)
-		self.scrollArea.setWidget(self.scrollAreaWidgetContents)
-		self.verticalLayout_12.addWidget(self.scrollArea)
-		self.horizontalLayout_4.addLayout(self.verticalLayout_12)
+		self.horizontalLayout_4.addWidget(self.formContainer)
 
 		self.actionSetFocus_anim = QtGui.QAction(FormDriteBolle)
 		self.actionSetFocus_anim.setObjectName(_fromUtf8("actionSetFocus_anim"))
@@ -740,9 +657,6 @@ class Ui_FormDriteBolle(object):
 		self.editButton_paste.setText(_translate("FormDriteBolle", "Paste    ", None))
 		self.gridCombo_2.setStatusTip(_translate("FormDriteBolle", "Select shot to display, out of the list of shots that match the current filters.", None))
 		self.gridCombo.setStatusTip(_translate("FormDriteBolle", "Select shot to display, out of the list of shots that match the current filters.", None))
-		self.f_code.setText(_translate("FormDriteBolle", "q001.0_s001.0", None))
-		self.multiSelectWarning.setText(_translate("FormDriteBolle", "Multiple Shots\n"
-"Selected", None))
 		self.actionSetFocus_anim.setText(_translate("FormDriteBolle", "setFocus_anim", None))
 		self.actionSetFocus_anim.setShortcut(_translate("FormDriteBolle", "Alt+A", None))
 

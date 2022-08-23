@@ -257,8 +257,6 @@ def PAGE_command_delegator(self, what, args):
 		if 'tm' in args:
 			print('_command_delegator SAVE',round(time.time()-args['tm'], 3), 'sec:')
 
-	self.widget.signal_gridSaved.emit({'how': how, 'result': result})
-
 def _uglyOldMultiSaveShots(self, colname, ids, value):
 	# Worthless shit code, gonna refactor
 	LOG.debug('_uglyOldMultiSaveShots')

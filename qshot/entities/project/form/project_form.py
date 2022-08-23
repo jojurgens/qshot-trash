@@ -2,6 +2,7 @@ from qshot.api import GigaCache
 import qshot.config.projects as pconfig
 from qshot.gui.form import entity_form
 from qshot.entities.project.form.ui import project_form_ui # fuck python 3
+from qshot.entities.project.form.ui import project_form_horizontal_ui
 
 
 class VeryNewForm(entity_form.Form):
@@ -18,9 +19,12 @@ class VeryNewForm(entity_form.Form):
 			('fps', pconfig.fps())
 			]:
 			combo = self.widget.widgets[column]
-			combo.populate(values)
+			combo._comboPopulate(values)
 
 		super(VeryNewForm, self).populateWidgets()
+
+class VeryNewHorizontalForm(VeryNewForm):
+	uiClass = project_form_horizontal_ui.Ui_Form
 
 if __name__=='__main__':
 	PROJECT = {
