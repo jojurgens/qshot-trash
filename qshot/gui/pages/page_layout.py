@@ -158,7 +158,7 @@ class PageLayout(_Widget):
 			# in order to hook up signals (how silly)
 			self.centerTabWidget = \
 			    StatefulTabWidget(self, self.appx,
-								  self.objectName2018+'/centerTabWidget',
+								  self.objectName()+'/centerTabWidget',
 								  parentSplitter = None)
 			self.centerTabWidget.setDocumentMode(True)
 
@@ -169,7 +169,7 @@ class PageLayout(_Widget):
 			                                         self._config['projectname'],
 			                                         self._config['has_text_search'],
 			                                         self._config['sidebar_width'],
-			                                         self.objectName2018+'/SidebarParentWidget')
+			                                         self.objectName()+'/SidebarParentWidget')
 			_debugColor(self.sidebarParent)
 
 			if _DEBUG_LABEL:
@@ -190,13 +190,13 @@ class PageLayout(_Widget):
 	def _addSplitter_mainVertical(self):
 		if _NEW_SPLITTER:
 			self.mainSplitter = StatefulSplitter2(self, self.appx,
-												  self.objectName2018+'/mainSplitter',
+												  self.objectName()+'/mainSplitter',
 												  stretchFactor = [(0, 1), (1, 0)],
 												  initialSize = _GUI_DEFAULTS['mainSplitter'],
 												  #collapse = True
 												  )
 		else:
-			self.mainSplitter = StatefulSplitter(self, self.objectName2018+'/mainSplitter',
+			self.mainSplitter = StatefulSplitter(self, self.objectName()+'/mainSplitter',
 												 stretchFactor = [(0,1),(1,0)],
 												 initialSize = _GUI_DEFAULTS['mainSplitter'],
 												 collapse = True)
@@ -251,7 +251,7 @@ class PageLayout(_Widget):
 						if _NEW_SPLITTER:
 							self.centerSplitter = \
 								StatefulSplitter2(self, self.appx,
-												  self.objectName2018+'/centerSplitter',
+												  self.objectName()+'/centerSplitter',
 												  stretchFactor = [(0,1),(1,0)],
 												  initialSize = _GUI_DEFAULTS['centerSplitter'],
 												  #collapse = True,
@@ -259,7 +259,7 @@ class PageLayout(_Widget):
 												  )
 						else:
 							self.centerSplitter = \
-								StatefulSplitter(self,self.objectName2018+'/centerSplitter',
+								StatefulSplitter(self,self.objectName()+'/centerSplitter',
 												 initialSize = _GUI_DEFAULTS['centerSplitter'],
 												 stretchFactor = [(0,1),(1,0)])
 

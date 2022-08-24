@@ -206,10 +206,13 @@ def report_exception(exc_info=None, project='', extra_data=None,
 
 def import_rollbar(reload_module=False):
 	try:
-		import six, requests
-	except ImportError:
-		sys.path.append(r'S:\pipeline\qscripts\vendor3\rollbar')
-		import six, requests
+			import six, requests
+		except ImportError:
+			if os.name=='nt':
+				sys.path.append(r'\\storage.qvisten.no\pipeline\pipeline\qscripts\vendor\python')
+			else:
+				sys.path.append(r'/storage.qvisten.no/pipeline/pipeline/qscripts/vendor/python')
+			import six, requests
 
 	rootdir = os.path.dirname(os.path.dirname(__file__))
 	rollbar_dir = os.path.normpath(rootdir + '/vendor')
