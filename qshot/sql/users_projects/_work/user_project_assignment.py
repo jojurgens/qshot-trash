@@ -11,13 +11,14 @@ if __name__ == '__main__':
 	imp.load_module('startup', *imp.find_module('startup', [_x])).startup()
 
 # import order us very important here:
-from qshot.sql.users_projects._work.department import Department, DepartmentUser, Role
+from qshot.sql.users_projects._work.user_project_assignment import Department, DepartmentUser, Role
+#from qshot.sql.users_projects._work.department import Department, DepartmentUser, Role
 from qshot.sql.users_projects._work.user_assoc_keywords import Keyword, UserKeyword
-from qshot.sql.users_projects.demo import billy, bobby, benny
+from qshot.sql.users_projects import _demo
 
 # Demo1 sets up session with a few project and user records
-# We\ll use those in this demo
-
+# We'll use those in this demo
+pr1, pr2, billy, bobby, benny = _demo.make_stuff()
 
 layout_supe_role   = Role(code='layout_supe')
 layout_role        = Role(code='layout_artist')

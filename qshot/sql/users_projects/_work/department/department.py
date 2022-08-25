@@ -121,7 +121,7 @@ class Role(base.DeclarativeBase):
         self.code = code
 
     def __repr__(self):
-        return "Role('%s', %i)" % (self.code, self.role_id)
+        return "Role('%s', %s)" % (self.code, self.role_id)
 
 
 def create_department_user(department):

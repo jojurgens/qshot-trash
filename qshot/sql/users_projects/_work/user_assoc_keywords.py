@@ -12,6 +12,9 @@ from sqlalchemy import Table, Column, Integer, ForeignKey
 from sqlalchemy.orm import relationship, backref
 
 import qshot
+import _qshot_bootstrap
+_qshot_bootstrap.setup_test_environment(default_username='billy.boing')
+
 from qshot.sql import base
 from sqlalchemy.ext.associationproxy import association_proxy
 
@@ -23,21 +26,23 @@ from qshot.sql.users_projects import User
 User.keywords = association_proxy('user_keywords', 'keyword')
 
 class Keyword(Base):
-    __tablename__ = 'KUKEN'
+    __tablename__ = 'Keyword'
     id = Column(Integer, primary_key=True)
     keyword = Column('keyword', String(64))
 
     def __init__(self, keyword):
-        #super(Keyword, self).__init__(keyword)
         self.keyword = keyword
 
     def __repr__(self):
-        return 'KEYWORD(%s)' % repr(self.keyword)
+        return 'Keyword(%s)' % repr(self.keyword)
 
 class UserKeyword(base.EntityBase, base.DeclarativeBase):
     __tablename__ = 'UserKeyword'
-    user_id = Column(Integer, ForeignKey('User.id'))      #, primary_key=True)
-    keyword_id = Column(Integer, ForeignKey(Keyword.__tablename__+'.id'))#,, primary_key=True)
+
+    user_id = Column(Integer,
+                     ForeignKey('User.id'))      #, primary_key=True)
+    keyword_id = Column(Integer,
+                        ForeignKey(Keyword.__tablename__+'.id'))#,, primary_key=True)
     special_key = Column(String(50))
 
     # bidirectional attribute/collection of "user"/"user_keywords"
