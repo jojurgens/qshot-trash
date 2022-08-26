@@ -179,26 +179,6 @@ class ProjectUserRole(base.Base, base.DeclarativeBase):
         }
 
 
-Project.user_roles = relationship(
-        ProjectUserRole,#'ProjectUserRole',
-        back_populates='project',
-        cascade='all, delete-orphan',
-        primaryjoin='Project.id==ProjectUserRole.project_id'
-    )
-Project.departments = association_proxy(
-        'user_roles',
-        'department',
-        creator=lambda d: _creator(d)
-    )
-Project.users = association_proxy(
-        'user_roles',
-        'user',
-        #creator=lambda d: _creator(d)
-    )
-
-
-
-
 User.project_roles = relationship(
         ProjectUserRole, #'ProjectUserRole',
         back_populates='user',
