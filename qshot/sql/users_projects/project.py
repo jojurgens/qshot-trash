@@ -65,20 +65,20 @@ class Project(_b.EntityBase, _b.DeclarativeBase,
 
 	if config._DEPARTMENT_ROLES:
 		# funky business
-		user_roles = relationship(
-				'ProjectUserRole',
-				back_populates='project',
-				cascade='all, delete-orphan',
-				primaryjoin='Project.id==ProjectUserRole.project_id'
+		roles = relationship(
+				'Role',
+				back_populates = 'project',
+				cascade = 'all, delete-orphan',
+				primaryjoin = 'Project.id==Role.project_id'
 			)
 		department_assignments = association_proxy(
-				'user_roles',
-				'department',
+				target_collection = 'roles',
+				attr = 'department',
 				creator=lambda d: not_implemented(d)
 			)
 		user_assignments = association_proxy(
-				'user_roles',
-				'user',
+				target_collection = 'roles',
+				attr = 'user',
 				creator=lambda d: not_implemented(d)
 			)
 
@@ -171,19 +171,19 @@ class Project(_b.EntityBase, _b.DeclarativeBase,
 ##from sqlalchemy.orm import relationship#, backref
 ##from sqlalchemy.ext.associationproxy import association_proxy
 ##
-##Project.user_roles = relationship(
-##        'ProjectUserRole',
+##Project.roles = relationship(
+##        'Role',
 ##        back_populates='project',
 ##        cascade='all, delete-orphan',
-##        primaryjoin='Project.id==ProjectUserRole.project_id'
+##        primaryjoin='Project.id==Role.project_id'
 ##    )
 ##Project.departments = association_proxy(
-##        'user_roles',
+##        'roles',
 ##        'department',
 ##        creator=lambda d: _creator(d)
 ##    )
 ##Project.users = association_proxy(
-##        'user_roles',
+##        'roles',
 ##        'user',
 ##        #creator=lambda d: _creator(d)
 ##    )

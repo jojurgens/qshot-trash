@@ -50,19 +50,19 @@ class User(_b.EntityBase, _b.DeclarativeBase,
 
 	if config._DEPARTMENT_ROLES:
 		# funky business
-		project_roles = relationship(
-				'ProjectUserRole',
-				back_populates='user',
-				cascade='all, delete-orphan',
-				primaryjoin='User.id==ProjectUserRole.user_id'
+		roles = relationship(
+				'Role',
+				back_populates = 'user',
+				cascade = 'all, delete-orphan',
+				primaryjoin ='User.id==Role.user_id'
 			)
 		department_assignments = association_proxy(
-				'project_roles',
+				'roles',
 				'department',
 				creator=lambda d: not_implemented(d)
 			)
 		project_assignments = association_proxy(
-				'project_roles',
+				'roles',
 				'project',
 				creator=lambda d: not_implemented(d)
 			)

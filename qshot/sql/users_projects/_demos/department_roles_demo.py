@@ -19,15 +19,15 @@ pr1, pr2, billy, bobby, benny = demo.make_stuff()
 
 sys.path.pop(-1)
 # import order us very important here:
-##from qshot.sql.users_projects._work.department3.department3 import ProjectUserRole, Role, DEPARTMENTS
+##from qshot.sql.users_projects._work.department3.department3 import Role, Role, DEPARTMENTS
 ##if DEPARTMENTS:
 ##	from qshot.sql.users_projects._work.department3.department3 import Department
-##from qshot.sql.users_projects._work.department3.department3 import ProjectUserRole, Department
+##from qshot.sql.users_projects._work.department3.department3 import Role, Department
 
 ##from qshot.sql.users_projects._work.user_assoc_keywords import Keyword, UserKeyword, Depa
 ##from qshot.sql.users_projects import _demo
 
-from qshot.sql.model import Project, User, Department, ProjectUserRole
+from qshot.sql.model import Project, User, Department, Role
 
 
 ##layout_role   = Role(code='layout')
@@ -41,20 +41,20 @@ anim_dpt   = Department('Animation')
 ##layout_role = Role('layout')
 ##anim_role = Role('layout')
 
-benny_layout   = ProjectUserRole(department=layout_dpt, user=benny, project=pr1)#, role=layout_role)
-billy_layout   = ProjectUserRole(department=layout_dpt, user=billy, project=pr1)#, role=layout_role)
+benny_layout   = Role(department=layout_dpt, user=benny, project=pr1)#, role=layout_role)
+billy_layout   = Role(department=layout_dpt, user=billy, project=pr1)#, role=layout_role)
 
-bobby_layout   = ProjectUserRole(department=anim_dpt,   user=bobby, project=pr1)#, role=anim_role)
-billy_anim     = ProjectUserRole(department=anim_dpt,   user=billy, project=pr1)#, role=anim_role)
-billy_anim2     = ProjectUserRole(department=anim_dpt,  user=billy, project=pr1)#, role=anim_role)
+bobby_layout   = Role(department=anim_dpt,   user=bobby, project=pr1)#, role=anim_role)
+billy_anim     = Role(department=anim_dpt,   user=billy, project=pr1)#, role=anim_role)
+billy_anim2     = Role(department=anim_dpt,  user=billy, project=pr1)#, role=anim_role)
 
 
 ##assert billy.departments == [layout_dpt, anim_dpt]
-assert billy.project_roles[0] == billy_layout
-assert billy.project_roles[0].project == pr1
-assert pr1.user_roles[0] == benny_layout
+assert billy.roles[0] == billy_layout
+assert billy.roles[0].project == pr1
+assert pr1.roles[0] == benny_layout
 assert pr1.departments[0] == layout_dpt
-list(set([dep.user for dep in pr1.user_roles]))
+list(set([dep.user for dep in pr1.roles]))
 
 assert len(pr1.department_assignments) == 5
 assert len(pr1.user_assignments) == 5
