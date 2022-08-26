@@ -54,7 +54,7 @@ class EntityCombo3(QtGui.QComboBox):
 		if self._firstEmpty:
 			self.model().appendRow(QtGui.QStandardItem(''))
 
-		for entry in data:
+		for entry in data or []:
 			self._addModelItem(entry)
 
 		if preserveSelection and currentData:

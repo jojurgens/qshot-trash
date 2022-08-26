@@ -86,7 +86,7 @@ class FormLineEdit(QtGui.QLineEdit):
 
 	def setValue(self, text, blockSignals=True):
 		self.blockSignals(blockSignals)
-		super(FormLineEdit, self).setText(text)
+		super(FormLineEdit, self).setText(unicode(text))
 		self._defaultValue = text
 		self.blockSignals(False)
 		highlightWidget(self, False)

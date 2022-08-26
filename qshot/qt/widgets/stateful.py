@@ -357,7 +357,7 @@ class StatefulTabWidget(QtGui.QTabWidget, StatefulWidget):
 
 		self.app2018 = qshot.connect_app2018(self)
 		self.preferences2018 = self.app2018.preferences2018.get_widget_pref(self)
-		QtGui.setObjectName2018(self, self.objectName())
+		qshot.qt.setStrictObjectName(self, self.objectName())
 
 		isinstance(self.app2018, qshot.core.Application) # WingIde
 

@@ -774,7 +774,7 @@ class _ViewBase(_DragDropMixin):
 
 		self.DICT = self.__dict__
 		self._hex = str(self).split(' ')[-1][:-1]
-		self.objectName2018 = QtGui.setObjectName2018(self, objectName2018)
+		self.objectName2018 = qshot.qt.setStrictObjectName(self, objectName2018)
 		##qtdb.monitor_qobject_lifetime(self)
 
 		self.CONTROLLER = controller
@@ -1236,7 +1236,7 @@ class _ViewBase(_DragDropMixin):
 								 **kwargs)
 			else:
 				menu = menuClass(self, secret='bluaaargggh')
-				
+
 		elif self._classes.get(c.QGRID_MENU):
 			# Entity type has custom menu class. Note that this is overridden by
 			# the cell specific option above (first.columnConfig.cellContextMenu)

@@ -197,6 +197,8 @@ def get_column_metadata(class_, colname, detailed=True):
 
 def _get_primary_join_both_sides(this_side_tablename, prop):
 	primaryjoin = prop.primaryjoin.get_children()
+	import qshot
+	qshot._PY3_SQA_ERRORS.append('_get_primary_join_both_sides')
 	assert len(primaryjoin) == 2
 
 	if primaryjoin[0].table.key == this_side_tablename:

@@ -1,11 +1,15 @@
 from __future__ import print_function, division
 import datetime as dt
 
-import qshot
-from qshot.sql import base as _b
-from qshot.sql.schema import SCHEMA
-import qshot.gui.tooltips as tooltips
 from .. import _sqlalchemy_imports as sq
+from sqlalchemy.orm import relationship
+from sqlalchemy.ext.associationproxy import association_proxy
+
+import qshot
+import qshot.gui.tooltips as tooltips
+from .. import config
+from .. import base as _b
+from ..schema import SCHEMA
 
 
 class Project(_b.EntityBase, _b.DeclarativeBase,
@@ -58,6 +62,33 @@ class Project(_b.EntityBase, _b.DeclarativeBase,
 
 	maya_version         = sq.Column(sq.String(16), default='',
 									 doc=tooltips.ProjectColumns.maya_version.replace('\n', ' '))
+
+	if config._DEPARTMENT_ROLES:
+		# funky business
+		roles = relationship(
+				'Role',
+				back_populates = 'project',
+				cascade = 'all, delete-orphan',
+				primaryjoin = 'Project.id==Role.project_id'
+			)
+		department_assignments = association_proxy(
+				target_collection = 'roles',
+				attr = 'department',
+				creator=lambda d: not_implemented(d)
+			)
+		user_assignments = association_proxy(
+				target_collection = 'roles',
+				attr = 'user',
+				creator=lambda d: not_implemented(d)
+			)
+
+		@property
+		def departments(self):
+			return sorted(set(self.department_assignments), key=lambda x: x.id)
+
+		@property
+		def users(self):
+			return sorted(set(self.user_assignments), key=lambda x: x.id)
 
 	def __repr__(self):
 		try:
@@ -135,3 +166,24 @@ class Project(_b.EntityBase, _b.DeclarativeBase,
 					print('Update projectname on %i %ss' \
 					      % (len(entities), entities[0].entity_type.lower()))
 		return value
+
+
+##from sqlalchemy.orm import relationship#, backref
+##from sqlalchemy.ext.associationproxy import association_proxy
+##
+##Project.roles = relationship(
+##        'Role',
+##        back_populates='project',
+##        cascade='all, delete-orphan',
+##        primaryjoin='Project.id==Role.project_id'
+##    )
+##Project.departments = association_proxy(
+##        'roles',
+##        'department',
+##        creator=lambda d: _creator(d)
+##    )
+##Project.users = association_proxy(
+##        'roles',
+##        'user',
+##        #creator=lambda d: _creator(d)
+##    )

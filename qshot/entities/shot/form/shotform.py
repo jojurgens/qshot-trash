@@ -454,6 +454,7 @@ class DetailsPanel(_shotform_base.DetailsPanelBase):
 					if change:
 						w.setStyleSheet(styleSheet)
 
+Details = DetailsPanel
 
 class _FormBase(object):
 	_log = loggers.getLogger(__name__+'._FormBase')
@@ -528,10 +529,9 @@ class _FormBase(object):
 		self.gui.assetTab.setAssets(firstShotAssets)
 
 		if hasattr(self.gui, 'f_tagstr'):
-			tagColumn = 'tagstr' if SHOTS else 'tag_str'
-			if sourcedata[0][tagColumn]:
-				self.gui.f_tagstr.setValue(sourcedata[0][tagColumn])
-				self.gui.f_tagstr._defaultValue = sourcedata[0][tagColumn]
+			if sourcedata[0]['tagstr']:
+				self.gui.f_tagstr.setValue(sourcedata[0]['tagstr'])
+				self.gui.f_tagstr._defaultValue = sourcedata[0]['tagstr']
 			else:
 				self.gui.f_tagstr.clear()
 				self.gui.f_tagstr._defaultValue = ''

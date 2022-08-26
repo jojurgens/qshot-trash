@@ -209,7 +209,7 @@ class ShotVersions(object):
 
 		version_lengths = [v['length'] for v in shot_versions if v['length']]
 		max_length = max(version_lengths) if version_lengths else 0
-		
+
 		# How to prioritize versionstypes when showing versionstypes by date in shotlist
 		priority_order = ['master', 'not_master', 'test_renders', 'excluded_steps']
 		versionstypes = dict((pr, []) for pr in priority_order)
@@ -311,6 +311,11 @@ def get_versions(filters, query_name='q::READ_find_versions'):
 		shot_ids = [s['id'] for s in shots]
 		filters['conditions']['conditions'].append(['shot_id', 'is', shot_ids])
 
+	if filters['project']=='all_versions':
+		# Just a quickn'dirty exzperiment - show versions from all active projects
+		filters['conditions']['conditions'][0]['conditions'] \
+			.append(['projectname', 'is', ['kutoppen3', 'kajsakavat', 'nordlys_pilot',
+										   'heltsuper', 'kardemommeby']])
 	versions = api._gui_find('Version',
 	                         conditions = filters['conditions'],
 	                         project = filters['project'],

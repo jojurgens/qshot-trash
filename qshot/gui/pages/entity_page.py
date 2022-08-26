@@ -231,7 +231,7 @@ class EntityPage(object):
 		self.app18 = qshot.core.connect_app2018(self, APPX, 'Page')
 		isinstance(self.app18, qshot.application.QshotApp)
 
-		self.objectName2018 = QtGui.setObjectName2018(self, objectName2018)
+		self.objectName2018 = qshot.qt.setStrictObjectName(self, objectName2018)
 
 		# Store references to windows that are children of this page
 		self._pageWindows = {}

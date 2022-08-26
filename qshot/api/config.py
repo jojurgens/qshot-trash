@@ -177,6 +177,8 @@ class Config2(Config):
 				return [x['code'] for x in projects.project_types()]
 			if code == 'project_techniques':
 				return [x['code'] for x in projects.techniques()]
+			if code == 'asset_types':
+				return ('Char,Prop,Set').split(',')
 
 		value = qshot.NULL
 		if projectname:
@@ -195,3 +197,14 @@ class Config2(Config):
 		if value_only:
 			return value['value']
 		return value
+
+def _test():
+	pcache = Config()
+	assert pcache.get_userprefs('jo') is None
+	assert pcache.get(None, 'project_types') \
+	       == pcache.get('project_types') \
+	       == ['Commercial', 'Design', 'Feature Film', 'Illustration',
+	           'Misc', 'Music Video', 'Short Film', 'Promotion',
+	           'Reversioning', 'Stills', 'Tv Series', 'Web/App']
+
+	assert pcache.get('project_techniques') == ['3d', '2d Digital', '2d hand Drawn', 'Editorial', 'Misc', 'Stop Motion']

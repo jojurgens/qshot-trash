@@ -229,6 +229,7 @@ class FormWidget(qg.QFrame):
 		self._widgets = {}
 
 		self._connectWidgetsToSave()
+		self._adjustWidgets()
 
 	def build(self, uiClass):
 		self.gui = uiClass()
@@ -433,7 +434,6 @@ class FormWidget(qg.QFrame):
 	def _connectWidgetsToSave(self):
 		"""Adapted from messy ugly ``ShotDetails`` - trying to clean up this damn mess"""
 		import qshot.gui.form.form_widgets as form_widgets
-##		from qshot.gui.widgets.tagEditor import TagEditor3
 		import qshot.qt.widgets.auto_resizing_text_edit as auto_resizing_text_edit
 		from qshot.qt.widgets.lineEdit2 import FunkyLineEdit
 
@@ -480,9 +480,6 @@ class FormWidget(qg.QFrame):
 			elif isinstance(widget, (qg.QCheckBox)):
 				widget.toggled[bool].connect(lambda *x: self.emitChanged())
 
-			##elif isinstance(widget, (TagEditor3)):
-			##	widget.valueChanged.connect(lambda *x: self.emitChanged())
-
 			elif isinstance(widget, (TagEditor4)):
 				widget.valueChanged.connect(lambda *x: self.emitChanged())
 
@@ -493,6 +490,15 @@ class FormWidget(qg.QFrame):
 				qshot.RAISE_HELL("98981 - unsupported widget type: '%s' (%s)" \
 								 % (name, str(widget)))
 
+	def _adjustWidgets(self):
+		for widget in self.widgets.values():
+			if isinstance(widget, (qg.QLabel, qg.QLineEdit, qg.QComboBox, qg.QSpinBox,
+								   qg.QDateEdit, qg.QDateTimeEdit, qg.QDoubleSpinBox)):
+				widget.setMinimumHeight(23)
+				font = widget.font()
+				font.setPointSize(9)
+				widget.setFont(font)
+
 	def resizeEvent(self, event):
 		#sif self.entity_type=='Project' and self.width() <
 		if hasattr(self.gui, 'debugLabel'):
@@ -501,7 +507,7 @@ class FormWidget(qg.QFrame):
 			self.gui.debugLabel.setText(text)
 
 		if hasattr(self.gui, 'thumbnailButton'):
-			self.gui.thumbnailButton.setVisible(self.width()>550)
+			self.gui.thumbnailButton.setVisible(self.width()>450)
 
 		super(FormWidget, self).resizeEvent(event)
 
