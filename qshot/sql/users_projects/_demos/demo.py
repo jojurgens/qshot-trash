@@ -15,10 +15,11 @@ if __name__ == '__main__':
 
 # Set up an SqLite test environment. This must be done BEFORE importing Qshot!
 import _qshot_bootstrap
+_qshot_bootstrap.setup_test_environment(default_username='billy.boing')
+
 from qshot.sql.model import Project, User
 
 def make_stuff():
-	deault_user = _qshot_bootstrap.setup_test_environment(default_username='billy.boing')
 	# Create a couple of users
 	billy, bobby, benny = [
 		User(code='billy', name='Billy Boing', login='billy.b', email='billy@disney.com'),

@@ -6,7 +6,8 @@ from sqlalchemy.orm import relationship
 from sqlalchemy.ext.associationproxy import association_proxy
 
 import qshot
-from qshot.sql import base as _b
+from .. import base as _b
+from .. import config
 
 class User(_b.EntityBase, _b.DeclarativeBase,
            _b.Thumbnail_mixin):
@@ -47,51 +48,32 @@ class User(_b.EntityBase, _b.DeclarativeBase,
 	#shotgun_status= _DEFERRED(sq.Column(sq.String(16)))
 	#settings      = sq.Column(sq.PickleType)
 
+	if config._DEPARTMENT_ROLES:
+		# funky business
+		project_roles = relationship(
+				'ProjectUserRole',
+				back_populates='user',
+				cascade='all, delete-orphan',
+				primaryjoin='User.id==ProjectUserRole.user_id'
+			)
+		department_assignments = association_proxy(
+				'project_roles',
+				'department',
+				creator=lambda d: not_implemented(d)
+			)
+		project_assignments = association_proxy(
+				'project_roles',
+				'project',
+				creator=lambda d: not_implemented(d)
+			)
 
-##	User.project_roles = relationship(
-##			'ProjectUserRole', #'ProjectUserRole',
-##			back_populates='user',
-##			cascade='all, delete-orphan',
-##			primaryjoin='User.id==ProjectUserRole.user_id'
-##		)
-##	User.departments = association_proxy(
-##			'project_roles',
-##			'department'
-##		)
-##	User.projects = association_proxy(
-##			'project_roles',
-##			'project',
-##			creator=lambda d: _creator(d)
-##		)
+		@property
+		def departments(self):
+			return sorted(set(self.department_assignments), key=lambda x: x.id)
 
-	# funky business
-	project_roles = relationship(
-			'ProjectUserRole',
-			back_populates='user',
-			cascade='all, delete-orphan',
-			primaryjoin='User.id==ProjectUserRole.project_id'
-		)
-	department_assignments = association_proxy(
-			'project_roles',
-			'department',
-			creator=lambda d: not_implemented(d)
-		)
-	project_assignments = association_proxy(
-			'project_roles',
-			'project',
-			creator=lambda d: not_implemented(d)
-		)
-
-	@property
-	def departments(self):
-		return sorted(set(self.department_assignments), key=lambda x: x.id)
-
-	@property
-	def users(self):
-		return sorted(set(self.project_assignments), key=lambda x: x.id)
-
-
-
+		@property
+		def users(self):
+			return sorted(set(self.project_assignments), key=lambda x: x.id)
 
 
 	def __repr__(self):

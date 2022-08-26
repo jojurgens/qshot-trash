@@ -1,3 +1,4 @@
+_DEPARTMENT_ROLES = True
 
 TABLES_JOIN = {}
 """Populated by qshot.sql.helpers.setup_many_to_many()"""

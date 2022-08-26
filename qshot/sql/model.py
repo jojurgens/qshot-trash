@@ -37,13 +37,16 @@ import qshot.lib.qpath as _qpath
 
 from qshot.entities.version.model import Version
 
+from . import config
+from .users_projects import Project, User
+if config._DEPARTMENT_ROLES:
+	from .users_projects import Department, ProjectUserRole
 from .helpers import _capitalize as cap
 from .helpers import _lowercase as low
 from .base import DeclarativeBase, Base
 from . import base as _b
 from . import events as _events
 from . import helpers as sqh
-from . import config
 from .config import LAZYLOAD as _LAZYLOAD
 
 _noevents = {'no_events': True}

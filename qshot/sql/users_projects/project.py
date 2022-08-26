@@ -6,10 +6,10 @@ from sqlalchemy.orm import relationship
 from sqlalchemy.ext.associationproxy import association_proxy
 
 import qshot
-from qshot.sql import base as _b
-from qshot.sql.schema import SCHEMA
 import qshot.gui.tooltips as tooltips
-##from qshot.sql.users_projects._work.department3.department3 import ProjectUserRole
+from .. import config
+from .. import base as _b
+from ..schema import SCHEMA
 
 
 class Project(_b.EntityBase, _b.DeclarativeBase,
@@ -63,33 +63,32 @@ class Project(_b.EntityBase, _b.DeclarativeBase,
 	maya_version         = sq.Column(sq.String(16), default='',
 									 doc=tooltips.ProjectColumns.maya_version.replace('\n', ' '))
 
+	if config._DEPARTMENT_ROLES:
+		# funky business
+		user_roles = relationship(
+				'ProjectUserRole',
+				back_populates='project',
+				cascade='all, delete-orphan',
+				primaryjoin='Project.id==ProjectUserRole.project_id'
+			)
+		department_assignments = association_proxy(
+				'user_roles',
+				'department',
+				creator=lambda d: not_implemented(d)
+			)
+		user_assignments = association_proxy(
+				'user_roles',
+				'user',
+				creator=lambda d: not_implemented(d)
+			)
 
-	# funky business
-	user_roles = relationship(
-			'ProjectUserRole',
-			back_populates='project',
-			cascade='all, delete-orphan',
-			primaryjoin='Project.id==ProjectUserRole.project_id'
-		)
-	department_assignments = association_proxy(
-			'user_roles',
-			'department',
-			creator=lambda d: not_implemented(d)
-		)
-	user_assignments = association_proxy(
-			'user_roles',
-			'user',
-			creator=lambda d: not_implemented(d)
-		)
+		@property
+		def departments(self):
+			return sorted(set(self.department_assignments), key=lambda x: x.id)
 
-	@property
-	def departments(self):
-		return sorted(set(self.department_assignments), key=lambda x: x.id)
-
-	@property
-	def users(self):
-		return sorted(set(self.user_assignments), key=lambda x: x.id)
-
+		@property
+		def users(self):
+			return sorted(set(self.user_assignments), key=lambda x: x.id)
 
 	def __repr__(self):
 		try:
@@ -157,8 +156,6 @@ class Project(_b.EntityBase, _b.DeclarativeBase,
 				self.name = value
 
 		for col in sorted(SCHEMA['Project'].keys()):
-			if col=='users':
-				continue
 			data = SCHEMA['Project'][col]
 			if col in ('created_by','updated_by'):
 				continue

@@ -79,50 +79,9 @@ import qshot
 from qshot.sql import base
 from sqlalchemy.ext.associationproxy import association_proxy
 
-Base = base.DeclarativeBase
 
 
-from qshot.sql.users_projects.project import Project
-from qshot.sql.users_projects.user import User
-
-#class _Base(base.DeclarativeBase)
-
-BASE = base.Base
-
-class Department(base.Base, base.DeclarativeBase):
-
-    __auto_name__ = False
-    __tablename__ = "Department"
-    #__mapper_args__ = {"polymorphic_identity": "Department"}
-
-    id = Column(
-        "id",
-        Integer,
-        primary_key=True
-    )
-
-    users = association_proxy(
-        'user_roles',
-        'user' + '' + '' + 'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXX', # where is this attr?
-        creator=lambda u: ProjectUserRole(user=u)
-    )
-
-    user_roles = relationship(
-        "ProjectUserRole",
-        back_populates="department",
-        cascade='all, delete-orphan',
-        primaryjoin='Department.id==ProjectUserRole.department_id'
-    )
-
-    code = Column(String(128))
-    def __init__(self, code):
-        self.code = code
-
-    def __repr__(self):
-        return "Department('%s', %s)" % (self.code, self.id)
-
-
-class ProjectUserRole(base.Base, base.DeclarativeBase):
+class ProjectUserRole(base.EntityBase, base.DeclarativeBase):
     __tablename__ = 'ProjectUserRole'
     #__mapper_args__ = {"polymorphic_identity": "ProjectUserRole"}
 
@@ -159,6 +118,7 @@ class ProjectUserRole(base.Base, base.DeclarativeBase):
     code = Column(String(128))
 
     def __init__(self, department=None, user=None, role=None, project=None, title=''):
+        super(ProjectUserRole, self).__init__()
         self.department = department
         self.code = str(department)
         self.user = user
@@ -177,20 +137,3 @@ class ProjectUserRole(base.Base, base.DeclarativeBase):
             'department_id': self.department_id,
             'project_id': self.project_id,
         }
-
-
-User.project_roles = relationship(
-        ProjectUserRole, #'ProjectUserRole',
-        back_populates='user',
-        cascade='all, delete-orphan',
-        primaryjoin='User.id==ProjectUserRole.user_id'
-    )
-User.departments = association_proxy(
-        'project_roles',
-        'department'
-    )
-User.projects = association_proxy(
-        'project_roles',
-        'project',
-        creator=lambda d: _creator(d)
-    )

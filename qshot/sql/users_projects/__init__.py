@@ -1,4 +1,6 @@
-from ._work.department3.department3 import ProjectUserRole, Department
+from .. import config
 from .project import Project
 from .user import User
-##from . relations import x_Project_User
+if config._DEPARTMENT_ROLES:
+    from .department import Department
+    from .project_user_role import ProjectUserRole
