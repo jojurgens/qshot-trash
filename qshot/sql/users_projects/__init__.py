@@ -1,9 +1,10 @@
+import qshot
 from .. import config
 from .project import Project
 from .user import User
-if config._DEPARTMENT_ROLES:
+if qshot._QPROJECT:
     from .department import Department
-    from .role import Role
+    from .role import Role, BaseRole
 
 """
 **AssociationProxy**

@@ -39,8 +39,8 @@ from qshot.entities.version.model import Version
 
 from . import config
 from .users_projects import Project, User
-if config._DEPARTMENT_ROLES:
-	from .users_projects import Department, Role
+if qshot._QPROJECT:
+	from .users_projects import Department, Role, BaseRole
 
 from .helpers import _capitalize as cap
 from .helpers import _lowercase as low
