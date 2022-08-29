@@ -3,8 +3,7 @@ from qshot import constants as c
 from qshot import loggers
 import qshot.gui.menus
 import qshot.gui.pages.entity_page as entity_page
-import qshot.entities.qclock.form.qclock_form as form
-import qshot.entities.qclock.page.qclock_menu as menu
+import qshot.entities.role.form.role_form as form
 
 
 class Page(entity_page.EntityPage):
@@ -25,13 +24,13 @@ class Page(entity_page.EntityPage):
 	                      'trf_pageType': 'Role',
 	                      'trf_hello': 'f3fqf',
 	                      'code': 'version',
-	                      'name': 'Details',
+	                      'name': 'Role Details',
 	                      'icon': 'qicons.actions.edit_document'
 						  })]
 	    },
-	    c.PAGE_CLASSES: {
-	        c.QGRID_MENU: menu.ViewContextMenu
-	    },
+	    #c.PAGE_CLASSES: {
+	    #    c.QGRID_MENU: menu.ViewContextMenu
+	    #},
 	}
 	def __init__(self, *x, **xx):
 		super(Page, self).__init__(*x, **xx)

@@ -29,6 +29,9 @@
        </rect>
       </property>
       <layout class="QVBoxLayout" name="verticalLayout_7">
+       <property name="spacing">
+        <number>15</number>
+       </property>
        <item>
         <widget class="QWidget" name="headerWidget" native="true">
          <property name="minimumSize">
@@ -49,6 +52,12 @@
           </property>
           <item>
            <widget class="QScrollArea" name="scrollArea">
+            <property name="minimumSize">
+             <size>
+              <width>0</width>
+              <height>0</height>
+             </size>
+            </property>
             <property name="frameShape">
              <enum>QFrame::NoFrame</enum>
             </property>
@@ -116,987 +125,215 @@
            </widget>
           </item>
          </layout>
-         <zorder></zorder>
-         <zorder></zorder>
+         <zorder>pushButton_2</zorder>
+         <zorder>scrollArea</zorder>
+         <zorder>pushButton</zorder>
         </widget>
        </item>
        <item>
-        <widget class="QFrame" name="box1">
-         <property name="minimumSize">
-          <size>
-           <width>0</width>
-           <height>260</height>
-          </size>
+        <widget class="QTabWidget" name="tabWidget">
+         <property name="currentIndex">
+          <number>0</number>
          </property>
-         <property name="maximumSize">
-          <size>
-           <width>16777215</width>
-           <height>16777215</height>
-          </size>
-         </property>
-         <property name="font">
-          <font>
-           <pointsize>9</pointsize>
-          </font>
-         </property>
-         <property name="styleSheet">
-          <string notr="true"/>
-         </property>
-         <property name="frameShape">
-          <enum>QFrame::NoFrame</enum>
-         </property>
-         <property name="frameShadow">
-          <enum>QFrame::Plain</enum>
-         </property>
-         <layout class="QHBoxLayout" name="horizontalLayout_2">
-          <property name="spacing">
-           <number>20</number>
-          </property>
-          <property name="leftMargin">
-           <number>0</number>
-          </property>
-          <property name="topMargin">
-           <number>10</number>
-          </property>
-          <property name="rightMargin">
-           <number>0</number>
-          </property>
-          <item>
-           <layout class="QVBoxLayout" name="verticalLayout_2">
-            <item>
-             <layout class="QFormLayout" name="formLayout_5">
-              <property name="fieldGrowthPolicy">
-               <enum>QFormLayout::AllNonFixedFieldsGrow</enum>
-              </property>
-              <item row="0" column="0">
-               <widget class="QLabel" name="l_product">
-                <property name="minimumSize">
-                 <size>
-                  <width>68</width>
-                  <height>0</height>
-                 </size>
-                </property>
-                <property name="focusPolicy">
-                 <enum>Qt::WheelFocus</enum>
-                </property>
-                <property name="text">
-                 <string>Brand</string>
-                </property>
-                <property name="alignment">
-                 <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-                </property>
-               </widget>
-              </item>
-              <item row="0" column="1">
-               <widget class="FormLineEdit" name="w_client">
-                <property name="minimumSize">
-                 <size>
-                  <width>0</width>
-                  <height>25</height>
-                 </size>
-                </property>
-                <property name="font">
-                 <font>
-                  <pointsize>9</pointsize>
-                 </font>
-                </property>
-               </widget>
-              </item>
-              <item row="1" column="0">
-               <widget class="QLabel" name="l_agency">
-                <property name="minimumSize">
-                 <size>
-                  <width>68</width>
-                  <height>0</height>
-                 </size>
-                </property>
-                <property name="text">
-                 <string>Agency</string>
-                </property>
-                <property name="alignment">
-                 <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-                </property>
-               </widget>
-              </item>
-              <item row="1" column="1">
-               <widget class="FormLineEdit" name="w_agency">
-                <property name="minimumSize">
-                 <size>
-                  <width>0</width>
-                  <height>25</height>
-                 </size>
-                </property>
-                <property name="font">
-                 <font>
-                  <pointsize>9</pointsize>
-                 </font>
-                </property>
-                <property name="text">
-                 <string/>
-                </property>
-               </widget>
-              </item>
-              <item row="2" column="0">
-               <widget class="QLabel" name="l_name">
-                <property name="minimumSize">
-                 <size>
-                  <width>68</width>
-                  <height>0</height>
-                 </size>
-                </property>
-                <property name="text">
-                 <string>Name</string>
-                </property>
-                <property name="alignment">
-                 <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-                </property>
-               </widget>
-              </item>
-              <item row="2" column="1">
-               <widget class="FormLineEdit" name="w_name">
-                <property name="minimumSize">
-                 <size>
-                  <width>0</width>
-                  <height>25</height>
-                 </size>
-                </property>
-                <property name="font">
-                 <font>
-                  <pointsize>9</pointsize>
-                 </font>
-                </property>
-                <property name="whatsThis">
-                 <string>single_entity_save</string>
-                </property>
-               </widget>
-              </item>
-              <item row="3" column="0">
-               <widget class="QLabel" name="l_code">
-                <property name="minimumSize">
-                 <size>
-                  <width>68</width>
-                  <height>0</height>
-                 </size>
-                </property>
-                <property name="text">
-                 <string>Code</string>
-                </property>
-                <property name="alignment">
-                 <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-                </property>
-               </widget>
-              </item>
-              <item row="3" column="1">
-               <widget class="FormLineEdit" name="w_code">
-                <property name="minimumSize">
-                 <size>
-                  <width>0</width>
-                  <height>25</height>
-                 </size>
-                </property>
-                <property name="font">
-                 <font>
-                  <pointsize>9</pointsize>
-                 </font>
-                </property>
-                <property name="whatsThis">
-                 <string>single_entity_save</string>
-                </property>
-               </widget>
-              </item>
-              <item row="4" column="0">
-               <widget class="QLabel" name="l_year">
-                <property name="minimumSize">
-                 <size>
-                  <width>68</width>
-                  <height>0</height>
-                 </size>
-                </property>
-                <property name="text">
-                 <string>Year</string>
-                </property>
-                <property name="alignment">
-                 <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-                </property>
-               </widget>
-              </item>
-              <item row="4" column="1">
-               <widget class="FormComboBox" name="w_year">
-                <property name="minimumSize">
-                 <size>
-                  <width>0</width>
-                  <height>25</height>
-                 </size>
-                </property>
-                <property name="font">
-                 <font>
-                  <pointsize>9</pointsize>
-                 </font>
-                </property>
-                <property name="focusPolicy">
-                 <enum>Qt::StrongFocus</enum>
-                </property>
-                <property name="editable">
-                 <bool>true</bool>
-                </property>
-                <property name="maxVisibleItems">
-                 <number>30</number>
-                </property>
-                <item>
-                 <property name="text">
-                  <string/>
-                 </property>
-                </item>
-                <item>
-                 <property name="text">
-                  <string>2023</string>
-                 </property>
-                </item>
-                <item>
-                 <property name="text">
-                  <string>2022</string>
-                 </property>
-                </item>
-                <item>
-                 <property name="text">
-                  <string>2021</string>
-                 </property>
-                </item>
-                <item>
-                 <property name="text">
-                  <string>2020</string>
-                 </property>
-                </item>
-               </widget>
-              </item>
-             </layout>
-            </item>
-            <item>
-             <layout class="QFormLayout" name="formLayout_3">
-              <property name="fieldGrowthPolicy">
-               <enum>QFormLayout::AllNonFixedFieldsGrow</enum>
-              </property>
-              <item row="0" column="0">
-               <widget class="QLabel" name="xlb_12">
-                <property name="minimumSize">
-                 <size>
-                  <width>68</width>
-                  <height>0</height>
-                 </size>
-                </property>
-                <property name="whatsThis">
-                 <string/>
-                </property>
-                <property name="text">
-                 <string>Status</string>
-                </property>
-                <property name="alignment">
-                 <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-                </property>
-               </widget>
-              </item>
-              <item row="0" column="1">
-               <widget class="FormComboBox" name="w_status">
-                <property name="minimumSize">
-                 <size>
-                  <width>0</width>
-                  <height>25</height>
-                 </size>
-                </property>
-                <property name="font">
-                 <font>
-                  <pointsize>9</pointsize>
-                 </font>
-                </property>
-                <property name="focusPolicy">
-                 <enum>Qt::StrongFocus</enum>
-                </property>
-                <property name="whatsThis">
-                 <string/>
-                </property>
-                <property name="editable">
-                 <bool>false</bool>
-                </property>
-                <item>
-                 <property name="text">
-                  <string/>
-                 </property>
-                </item>
-                <item>
-                 <property name="text">
-                  <string>Pitch</string>
-                 </property>
-                 <property name="icon">
-                  <iconset>
-                   <normaloff>../../../../../../../../Users/jo/.designer/status/pitch.png</normaloff>../../../../../../../../Users/jo/.designer/status/pitch.png</iconset>
-                 </property>
-                </item>
-                <item>
-                 <property name="text">
-                  <string>Active</string>
-                 </property>
-                 <property name="icon">
-                  <iconset>
-                   <normaloff>../../../../../../../../gui/resources/shotgun/status/icon_ip.png</normaloff>../../../../../../../../gui/resources/shotgun/status/icon_ip.png</iconset>
-                 </property>
-                </item>
-                <item>
-                 <property name="text">
-                  <string>On Hold</string>
-                 </property>
-                 <property name="icon">
-                  <iconset>
-                   <normaloff>../../../../../../../../gui/resources/shotgun/status/icon_hld.png</normaloff>../../../../../../../../gui/resources/shotgun/status/icon_hld.png</iconset>
-                 </property>
-                </item>
-                <item>
-                 <property name="text">
-                  <string>Done</string>
-                 </property>
-                 <property name="icon">
-                  <iconset>
-                   <normaloff>../../../../../../../../gui/resources/shotgun/status/icon_fin.png</normaloff>../../../../../../../../gui/resources/shotgun/status/icon_fin.png</iconset>
-                 </property>
-                </item>
-                <item>
-                 <property name="text">
-                  <string>Cleanup</string>
-                 </property>
-                 <property name="icon">
-                  <iconset>
-                   <normaloff>../../../../../../../../Users/jo/.designer/status/cleanup.png</normaloff>../../../../../../../../Users/jo/.designer/status/cleanup.png</iconset>
-                 </property>
-                </item>
-                <item>
-                 <property name="text">
-                  <string>Ready to Archive</string>
-                 </property>
-                 <property name="icon">
-                  <iconset>
-                   <normaloff>../../../../../../../../Users/jo/.designer/status/ready_to_archive.png</normaloff>../../../../../../../../Users/jo/.designer/status/ready_to_archive.png</iconset>
-                 </property>
-                </item>
-                <item>
-                 <property name="text">
-                  <string>Archive</string>
-                 </property>
-                 <property name="icon">
-                  <iconset>
-                   <normaloff>../../../../../../../../Users/jo/.designer/status/archive.png</normaloff>../../../../../../../../Users/jo/.designer/status/archive.png</iconset>
-                 </property>
-                </item>
-                <item>
-                 <property name="text">
-                  <string>Test</string>
-                 </property>
-                 <property name="icon">
-                  <iconset>
-                   <normaloff>../../../../../../../../gui/resources/icons/firebug_16.png</normaloff>../../../../../../../../gui/resources/icons/firebug_16.png</iconset>
-                 </property>
-                </item>
-               </widget>
-              </item>
-              <item row="1" column="0">
-               <widget class="QLabel" name="xlb_4">
-                <property name="minimumSize">
-                 <size>
-                  <width>68</width>
-                  <height>0</height>
-                 </size>
-                </property>
-                <property name="text">
-                 <string>Project Type</string>
-                </property>
-                <property name="alignment">
-                 <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-                </property>
-               </widget>
-              </item>
-              <item row="1" column="1">
-               <widget class="FormComboBox" name="w_project_type">
-                <property name="minimumSize">
-                 <size>
-                  <width>0</width>
-                  <height>25</height>
-                 </size>
-                </property>
-                <property name="maximumSize">
-                 <size>
-                  <width>16777215</width>
-                  <height>16777215</height>
-                 </size>
-                </property>
-                <property name="font">
-                 <font>
-                  <pointsize>9</pointsize>
-                 </font>
-                </property>
-                <property name="focusPolicy">
-                 <enum>Qt::StrongFocus</enum>
-                </property>
-                <property name="editable">
-                 <bool>false</bool>
-                </property>
-                <property name="maxVisibleItems">
-                 <number>55</number>
-                </property>
-                <item>
-                 <property name="text">
-                  <string/>
-                 </property>
-                </item>
-                <item>
-                 <property name="text">
-                  <string>Commercial</string>
-                 </property>
-                 <property name="icon">
-                  <iconset>
-                   <normaloff>../../../../../../../../Users/jo/.designer/project_type/commercial.png</normaloff>../../../../../../../../Users/jo/.designer/project_type/commercial.png</iconset>
-                 </property>
-                </item>
-                <item>
-                 <property name="text">
-                  <string>Design</string>
-                 </property>
-                 <property name="icon">
-                  <iconset>
-                   <normaloff>../../../../../../../../Users/jo/.designer/project_type/design.png</normaloff>../../../../../../../../Users/jo/.designer/project_type/design.png</iconset>
-                 </property>
-                </item>
-                <item>
-                 <property name="text">
-                  <string>Feature Film</string>
-                 </property>
-                 <property name="icon">
-                  <iconset>
-                   <normaloff>../../../../../../../../Users/jo/.designer/project_type/feature.png</normaloff>../../../../../../../../Users/jo/.designer/project_type/feature.png</iconset>
-                 </property>
-                </item>
-                <item>
-                 <property name="text">
-                  <string>Illustration</string>
-                 </property>
-                 <property name="icon">
-                  <iconset>
-                   <normaloff>../../../../../../../../Users/jo/.designer/project_type/illustration.png</normaloff>../../../../../../../../Users/jo/.designer/project_type/illustration.png</iconset>
-                 </property>
-                </item>
-                <item>
-                 <property name="text">
-                  <string>Misc</string>
-                 </property>
-                 <property name="icon">
-                  <iconset>
-                   <normaloff>../../../../../../../../Users/jo/.designer/project_type/misc.png</normaloff>../../../../../../../../Users/jo/.designer/project_type/misc.png</iconset>
-                 </property>
-                </item>
-                <item>
-                 <property name="text">
-                  <string>Music Video</string>
-                 </property>
-                 <property name="icon">
-                  <iconset>
-                   <normaloff>../../../../../../../../Users/jo/.designer/project_type/music_video.png</normaloff>../../../../../../../../Users/jo/.designer/project_type/music_video.png</iconset>
-                 </property>
-                </item>
-                <item>
-                 <property name="text">
-                  <string>Short Film</string>
-                 </property>
-                 <property name="icon">
-                  <iconset>
-                   <normaloff>../../../../../../../../Users/jo/.designer/project_type/short_film.png</normaloff>../../../../../../../../Users/jo/.designer/project_type/short_film.png</iconset>
-                 </property>
-                </item>
-                <item>
-                 <property name="text">
-                  <string>Promotion</string>
-                 </property>
-                 <property name="icon">
-                  <iconset>
-                   <normaloff>../../../../../../../../Users/jo/.designer/project_type/promotion.png</normaloff>../../../../../../../../Users/jo/.designer/project_type/promotion.png</iconset>
-                 </property>
-                </item>
-                <item>
-                 <property name="text">
-                  <string>Reversioning</string>
-                 </property>
-                 <property name="icon">
-                  <iconset>
-                   <normaloff>../../../../../../../../Users/jo/.designer/project_type/reversioning.png</normaloff>../../../../../../../../Users/jo/.designer/project_type/reversioning.png</iconset>
-                 </property>
-                </item>
-                <item>
-                 <property name="text">
-                  <string>Stills</string>
-                 </property>
-                 <property name="icon">
-                  <iconset>
-                   <normaloff>../../../../../../../../Users/jo/.designer/project_type/stills.png</normaloff>../../../../../../../../Users/jo/.designer/project_type/stills.png</iconset>
-                 </property>
-                </item>
-                <item>
-                 <property name="text">
-                  <string>Tv Series</string>
-                 </property>
-                 <property name="icon">
-                  <iconset>
-                   <normaloff>../../../../../../../../Users/jo/.designer/project_type/tv_series.png</normaloff>../../../../../../../../Users/jo/.designer/project_type/tv_series.png</iconset>
-                 </property>
-                </item>
-                <item>
-                 <property name="text">
-                  <string>Web/App</string>
-                 </property>
-                 <property name="icon">
-                  <iconset>
-                   <normaloff>../../../../../../../../Users/jo/.designer/project_type/web_app.png</normaloff>../../../../../../../../Users/jo/.designer/project_type/web_app.png</iconset>
-                 </property>
-                </item>
-               </widget>
-              </item>
-              <item row="2" column="0">
-               <widget class="QLabel" name="l_techniqueLabel">
-                <property name="minimumSize">
-                 <size>
-                  <width>68</width>
-                  <height>0</height>
-                 </size>
-                </property>
-                <property name="text">
-                 <string>Technique</string>
-                </property>
-                <property name="alignment">
-                 <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-                </property>
-               </widget>
-              </item>
-              <item row="2" column="1">
-               <widget class="FormComboBox" name="w_technique"/>
-              </item>
-             </layout>
-            </item>
-           </layout>
-          </item>
-          <item>
-           <layout class="QVBoxLayout" name="verticalLayout_4">
-            <item>
-             <widget class="ThumbnailButton" name="thumbnailButton">
-              <property name="maximumSize">
-               <size>
-                <width>290</width>
-                <height>163</height>
-               </size>
-              </property>
-              <property name="focusPolicy">
-               <enum>Qt::NoFocus</enum>
-              </property>
-              <property name="whatsThis">
-               <string>responsiveLayout=True</string>
-              </property>
-              <property name="text">
-               <string/>
-              </property>
-              <property name="icon">
-               <iconset>
-                <normaloff>../../../../../../../../qshot_storage2/placeholders/IndianHeadTestPattern16x9.png</normaloff>../../../../../../../../qshot_storage2/placeholders/IndianHeadTestPattern16x9.png</iconset>
-              </property>
-              <property name="iconSize">
-               <size>
-                <width>290</width>
-                <height>163</height>
-               </size>
-              </property>
-              <property name="flat">
-               <bool>false</bool>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <spacer name="verticalSpacer">
-              <property name="orientation">
-               <enum>Qt::Vertical</enum>
-              </property>
-              <property name="sizeHint" stdset="0">
-               <size>
-                <width>20</width>
-                <height>40</height>
-               </size>
-              </property>
-             </spacer>
-            </item>
-           </layout>
-          </item>
-         </layout>
-        </widget>
-       </item>
-       <item>
-        <layout class="QVBoxLayout" name="verticalLayout_6">
-         <item>
-          <widget class="QGroupBox" name="groupBox_5">
-           <property name="font">
-            <font>
-             <pointsize>9</pointsize>
-            </font>
-           </property>
-           <property name="title">
-            <string>Paths</string>
-           </property>
-           <layout class="QVBoxLayout" name="verticalLayout_19">
-            <item>
-             <layout class="QHBoxLayout" name="horizontalLayout_33">
-              <item>
-               <widget class="QLabel" name="rootFolderLabel_7">
-                <property name="minimumSize">
-                 <size>
-                  <width>68</width>
-                  <height>0</height>
-                 </size>
-                </property>
-                <property name="whatsThis">
-                 <string>single_entity_save</string>
-                </property>
-                <property name="text">
-                 <string>ProjectDir</string>
-                </property>
-                <property name="alignment">
-                 <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-                </property>
-               </widget>
-              </item>
-              <item>
-               <widget class="FormLineEdit" name="w_path_root">
-                <property name="minimumSize">
-                 <size>
-                  <width>0</width>
-                  <height>25</height>
-                 </size>
-                </property>
-                <property name="font">
-                 <font>
-                  <pointsize>9</pointsize>
-                 </font>
-                </property>
-                <property name="focusPolicy">
-                 <enum>Qt::StrongFocus</enum>
-                </property>
-                <property name="whatsThis">
-                 <string>single_entity_save</string>
-                </property>
-               </widget>
-              </item>
-              <item>
-               <widget class="QPushButton" name="b_path_rrot1_2">
-                <property name="maximumSize">
-                 <size>
-                  <width>16</width>
-                  <height>16</height>
-                 </size>
-                </property>
-                <property name="focusPolicy">
-                 <enum>Qt::NoFocus</enum>
-                </property>
-                <property name="toolTip">
-                 <string>Open Folder</string>
-                </property>
-                <property name="statusTip">
-                 <string>Open Folder</string>
-                </property>
-                <property name="text">
-                 <string/>
-                </property>
-                <property name="icon">
-                 <iconset>
-                  <normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/actions/nounproject_folder_open.png</normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/actions/nounproject_folder_open.png</iconset>
-                </property>
-                <property name="flat">
-                 <bool>true</bool>
-                </property>
-               </widget>
-              </item>
-              <item>
-               <widget class="QPushButton" name="b_path_rrot2_2">
-                <property name="maximumSize">
-                 <size>
-                  <width>16</width>
-                  <height>16</height>
-                 </size>
-                </property>
-                <property name="focusPolicy">
-                 <enum>Qt::NoFocus</enum>
-                </property>
-                <property name="toolTip">
-                 <string>Select Folder</string>
-                </property>
-                <property name="statusTip">
-                 <string>Select Folder</string>
-                </property>
-                <property name="text">
-                 <string/>
-                </property>
-                <property name="icon">
-                 <iconset>
-                  <normaloff>../../../../../../../../gui/resources/fileicons/folders/tree.png</normaloff>../../../../../../../../gui/resources/fileicons/folders/tree.png</iconset>
-                </property>
-                <property name="flat">
-                 <bool>true</bool>
-                </property>
-               </widget>
-              </item>
-             </layout>
-            </item>
-            <item>
-             <layout class="QHBoxLayout" name="horizontalLayout_34">
-              <item>
-               <widget class="QLabel" name="rootFolderLabel_8">
-                <property name="minimumSize">
-                 <size>
-                  <width>68</width>
-                  <height>0</height>
-                 </size>
-                </property>
-                <property name="whatsThis">
-                 <string>single_entity_save</string>
-                </property>
-                <property name="text">
-                 <string>ProjectUNC</string>
-                </property>
-                <property name="alignment">
-                 <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-                </property>
-               </widget>
-              </item>
-              <item>
-               <widget class="FormLineEdit" name="w_path_unc">
-                <property name="minimumSize">
-                 <size>
-                  <width>0</width>
-                  <height>25</height>
-                 </size>
-                </property>
-                <property name="font">
-                 <font>
-                  <pointsize>9</pointsize>
-                 </font>
-                </property>
-                <property name="focusPolicy">
-                 <enum>Qt::StrongFocus</enum>
-                </property>
-                <property name="whatsThis">
-                 <string>single_entity_save</string>
-                </property>
-               </widget>
-              </item>
-              <item>
-               <widget class="QPushButton" name="b_open_root_6">
-                <property name="maximumSize">
-                 <size>
-                  <width>16</width>
-                  <height>16</height>
-                 </size>
-                </property>
-                <property name="focusPolicy">
-                 <enum>Qt::NoFocus</enum>
-                </property>
-                <property name="toolTip">
-                 <string>Open Folder</string>
-                </property>
-                <property name="statusTip">
-                 <string>Open Folder</string>
-                </property>
-                <property name="text">
-                 <string/>
-                </property>
-                <property name="icon">
-                 <iconset>
-                  <normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/actions/nounproject_folder_open.png</normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/actions/nounproject_folder_open.png</iconset>
-                </property>
-                <property name="flat">
-                 <bool>true</bool>
-                </property>
-               </widget>
-              </item>
-              <item>
-               <widget class="QPushButton" name="b_select_root_6">
-                <property name="maximumSize">
-                 <size>
-                  <width>16</width>
-                  <height>16</height>
-                 </size>
-                </property>
-                <property name="focusPolicy">
-                 <enum>Qt::NoFocus</enum>
-                </property>
-                <property name="toolTip">
-                 <string>Select Folder</string>
-                </property>
-                <property name="statusTip">
-                 <string>Select Folder</string>
-                </property>
-                <property name="text">
-                 <string/>
-                </property>
-                <property name="icon">
-                 <iconset>
-                  <normaloff>../../../../../../../../gui/resources/fileicons/folders/tree.png</normaloff>../../../../../../../../gui/resources/fileicons/folders/tree.png</iconset>
-                </property>
-                <property name="flat">
-                 <bool>true</bool>
-                </property>
-               </widget>
-              </item>
-             </layout>
-            </item>
-           </layout>
-          </widget>
-         </item>
-         <item>
-          <layout class="QHBoxLayout" name="horizontalLayout_6">
+         <widget class="QWidget" name="tab">
+          <attribute name="icon">
+           <iconset resource="../../../../ui/icons/qrc.qrc">
+            <normaloff>:/step/xsheet</normaloff>:/step/xsheet</iconset>
+          </attribute>
+          <attribute name="title">
+           <string> Details </string>
+          </attribute>
+          <layout class="QVBoxLayout" name="verticalLayout_8">
            <item>
-            <layout class="QVBoxLayout" name="verticalLayout_3">
-             <item>
-              <widget class="QGroupBox" name="groupBox">
-               <property name="title">
-                <string>Production Dates</string>
-               </property>
-               <layout class="QVBoxLayout" name="verticalLayout">
+            <widget class="QFrame" name="box1">
+             <property name="minimumSize">
+              <size>
+               <width>0</width>
+               <height>260</height>
+              </size>
+             </property>
+             <property name="maximumSize">
+              <size>
+               <width>16777215</width>
+               <height>16777215</height>
+              </size>
+             </property>
+             <property name="font">
+              <font>
+               <pointsize>9</pointsize>
+              </font>
+             </property>
+             <property name="styleSheet">
+              <string notr="true"/>
+             </property>
+             <property name="frameShape">
+              <enum>QFrame::NoFrame</enum>
+             </property>
+             <property name="frameShadow">
+              <enum>QFrame::Plain</enum>
+             </property>
+             <layout class="QHBoxLayout" name="horizontalLayout_2">
+              <property name="spacing">
+               <number>20</number>
+              </property>
+              <property name="leftMargin">
+               <number>0</number>
+              </property>
+              <property name="topMargin">
+               <number>10</number>
+              </property>
+              <property name="rightMargin">
+               <number>0</number>
+              </property>
+              <item>
+               <layout class="QVBoxLayout" name="verticalLayout_2">
                 <item>
-                 <layout class="QHBoxLayout" name="horizontalLayout_3">
-                  <item>
-                   <widget class="QLabel" name="l_start_date">
-                    <property name="enabled">
-                     <bool>false</bool>
-                    </property>
-                    <property name="text">
-                     <string>Start date</string>
-                    </property>
-                    <property name="alignment">
-                     <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-                    </property>
-                   </widget>
-                  </item>
-                  <item>
-                   <widget class="QDateEdit" name="w_start_dateX">
-                    <property name="enabled">
-                     <bool>false</bool>
-                    </property>
-                    <property name="alignment">
-                     <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-                    </property>
-                    <property name="date">
-                     <date>
-                      <year>1940</year>
-                      <month>4</month>
-                      <day>9</day>
-                     </date>
-                    </property>
-                    <property name="displayFormat">
-                     <string>d MMMM, yyyy</string>
-                    </property>
-                   </widget>
-                  </item>
-                  <item>
-                   <widget class="QCheckBox" name="checkBox">
-                    <property name="maximumSize">
-                     <size>
-                      <width>14</width>
-                      <height>16777215</height>
-                     </size>
-                    </property>
-                    <property name="text">
-                     <string/>
-                    </property>
-                   </widget>
-                  </item>
-                 </layout>
-                </item>
-                <item>
-                 <layout class="QHBoxLayout" name="horizontalLayout_4">
-                  <item>
-                   <widget class="QLabel" name="l_due_date">
-                    <property name="enabled">
-                     <bool>false</bool>
-                    </property>
-                    <property name="text">
-                     <string>End Date</string>
-                    </property>
-                    <property name="alignment">
-                     <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-                    </property>
-                   </widget>
-                  </item>
-                  <item>
-                   <widget class="QDateEdit" name="w_due_dateX">
-                    <property name="enabled">
-                     <bool>false</bool>
-                    </property>
-                    <property name="alignment">
-                     <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-                    </property>
-                    <property name="date">
-                     <date>
-                      <year>1945</year>
-                      <month>5</month>
-                      <day>10</day>
-                     </date>
-                    </property>
-                    <property name="displayFormat">
-                     <string>d MMMM, yyyy</string>
-                    </property>
-                   </widget>
-                  </item>
-                  <item>
-                   <widget class="QCheckBox" name="checkBox_2">
-                    <property name="maximumSize">
-                     <size>
-                      <width>14</width>
-                      <height>16777215</height>
-                     </size>
-                    </property>
-                    <property name="text">
-                     <string/>
-                    </property>
-                   </widget>
-                  </item>
-                 </layout>
-                </item>
-               </layout>
-              </widget>
-             </item>
-             <item>
-              <widget class="QGroupBox" name="groupBox_3">
-               <property name="font">
-                <font>
-                 <pointsize>9</pointsize>
-                </font>
-               </property>
-               <property name="title">
-                <string>Tech</string>
-               </property>
-               <layout class="QVBoxLayout" name="verticalLayout_5">
-                <item>
-                 <layout class="QHBoxLayout" name="horizontalLayout_13">
-                  <item>
-                   <widget class="QLabel" name="l_fps">
+                 <layout class="QFormLayout" name="formLayout_5">
+                  <property name="fieldGrowthPolicy">
+                   <enum>QFormLayout::AllNonFixedFieldsGrow</enum>
+                  </property>
+                  <item row="0" column="0">
+                   <widget class="QLabel" name="l_product">
                     <property name="minimumSize">
                      <size>
-                      <width>40</width>
+                      <width>68</width>
+                      <height>0</height>
+                     </size>
+                    </property>
+                    <property name="focusPolicy">
+                     <enum>Qt::WheelFocus</enum>
+                    </property>
+                    <property name="text">
+                     <string>Brand</string>
+                    </property>
+                    <property name="alignment">
+                     <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                    </property>
+                   </widget>
+                  </item>
+                  <item row="1" column="0">
+                   <widget class="QLabel" name="l_agency">
+                    <property name="minimumSize">
+                     <size>
+                      <width>68</width>
                       <height>0</height>
                      </size>
                     </property>
                     <property name="text">
-                     <string>FPS</string>
+                     <string>Agency</string>
                     </property>
                     <property name="alignment">
                      <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
                     </property>
                    </widget>
                   </item>
-                  <item>
-                   <widget class="FormComboBox" name="w_fps">
+                  <item row="1" column="1">
+                   <widget class="FormLineEdit" name="w_agency">
                     <property name="minimumSize">
                      <size>
-                      <width>50</width>
+                      <width>0</width>
+                      <height>25</height>
+                     </size>
+                    </property>
+                    <property name="font">
+                     <font>
+                      <pointsize>9</pointsize>
+                     </font>
+                    </property>
+                    <property name="text">
+                     <string/>
+                    </property>
+                   </widget>
+                  </item>
+                  <item row="2" column="0">
+                   <widget class="QLabel" name="l_name">
+                    <property name="minimumSize">
+                     <size>
+                      <width>68</width>
+                      <height>0</height>
+                     </size>
+                    </property>
+                    <property name="text">
+                     <string>Name</string>
+                    </property>
+                    <property name="alignment">
+                     <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                    </property>
+                   </widget>
+                  </item>
+                  <item row="2" column="1">
+                   <widget class="FormLineEdit" name="w_name">
+                    <property name="minimumSize">
+                     <size>
+                      <width>0</width>
+                      <height>25</height>
+                     </size>
+                    </property>
+                    <property name="font">
+                     <font>
+                      <pointsize>9</pointsize>
+                     </font>
+                    </property>
+                    <property name="whatsThis">
+                     <string>single_entity_save</string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item row="3" column="0">
+                   <widget class="QLabel" name="l_code">
+                    <property name="minimumSize">
+                     <size>
+                      <width>68</width>
+                      <height>0</height>
+                     </size>
+                    </property>
+                    <property name="text">
+                     <string>Code</string>
+                    </property>
+                    <property name="alignment">
+                     <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                    </property>
+                   </widget>
+                  </item>
+                  <item row="3" column="1">
+                   <widget class="FormLineEdit" name="w_code">
+                    <property name="minimumSize">
+                     <size>
+                      <width>0</width>
+                      <height>25</height>
+                     </size>
+                    </property>
+                    <property name="font">
+                     <font>
+                      <pointsize>9</pointsize>
+                     </font>
+                    </property>
+                    <property name="whatsThis">
+                     <string>single_entity_save</string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item row="4" column="0">
+                   <widget class="QLabel" name="l_year">
+                    <property name="minimumSize">
+                     <size>
+                      <width>68</width>
+                      <height>0</height>
+                     </size>
+                    </property>
+                    <property name="text">
+                     <string>Year</string>
+                    </property>
+                    <property name="alignment">
+                     <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                    </property>
+                   </widget>
+                  </item>
+                  <item row="4" column="1">
+                   <widget class="FormComboBox" name="w_year">
+                    <property name="minimumSize">
+                     <size>
+                      <width>0</width>
                       <height>25</height>
                      </size>
                     </property>
@@ -1111,61 +348,8 @@
                     <property name="editable">
                      <bool>true</bool>
                     </property>
-                    <item>
-                     <property name="text">
-                      <string>24</string>
-                     </property>
-                    </item>
-                    <item>
-                     <property name="text">
-                      <string>25</string>
-                     </property>
-                    </item>
-                    <item>
-                     <property name="text">
-                      <string>30</string>
-                     </property>
-                    </item>
-                   </widget>
-                  </item>
-                 </layout>
-                </item>
-                <item>
-                 <layout class="QHBoxLayout" name="horizontalLayout_24">
-                  <item>
-                   <widget class="QLabel" name="l_resolution">
-                    <property name="minimumSize">
-                     <size>
-                      <width>53</width>
-                      <height>0</height>
-                     </size>
-                    </property>
-                    <property name="text">
-                     <string>Resolution</string>
-                    </property>
-                    <property name="alignment">
-                     <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-                    </property>
-                   </widget>
-                  </item>
-                  <item>
-                   <widget class="FormComboBox" name="w_resolution">
-                    <property name="minimumSize">
-                     <size>
-                      <width>70</width>
-                      <height>25</height>
-                     </size>
-                    </property>
-                    <property name="font">
-                     <font>
-                      <pointsize>9</pointsize>
-                     </font>
-                    </property>
-                    <property name="focusPolicy">
-                     <enum>Qt::StrongFocus</enum>
-                    </property>
-                    <property name="editable">
-                     <bool>true</bool>
+                    <property name="maxVisibleItems">
+                     <number>30</number>
                     </property>
                     <item>
                      <property name="text">
@@ -1174,32 +358,342 @@
                     </item>
                     <item>
                      <property name="text">
-                      <string>1280x720</string>
+                      <string>2023</string>
                      </property>
                     </item>
                     <item>
                      <property name="text">
-                      <string>1440x778</string>
+                      <string>2022</string>
                      </property>
                     </item>
                     <item>
                      <property name="text">
-                      <string>1440x811</string>
+                      <string>2021</string>
                      </property>
                     </item>
                     <item>
                      <property name="text">
-                      <string>1920x1080</string>
+                      <string>2020</string>
+                     </property>
+                    </item>
+                   </widget>
+                  </item>
+                  <item row="0" column="1">
+                   <widget class="FormLineEdit" name="w_client">
+                    <property name="minimumSize">
+                     <size>
+                      <width>0</width>
+                      <height>25</height>
+                     </size>
+                    </property>
+                    <property name="font">
+                     <font>
+                      <pointsize>9</pointsize>
+                     </font>
+                    </property>
+                   </widget>
+                  </item>
+                 </layout>
+                </item>
+                <item>
+                 <layout class="QFormLayout" name="formLayout_3">
+                  <property name="fieldGrowthPolicy">
+                   <enum>QFormLayout::AllNonFixedFieldsGrow</enum>
+                  </property>
+                  <item row="0" column="0">
+                   <widget class="QLabel" name="xlb_12">
+                    <property name="minimumSize">
+                     <size>
+                      <width>68</width>
+                      <height>0</height>
+                     </size>
+                    </property>
+                    <property name="whatsThis">
+                     <string/>
+                    </property>
+                    <property name="text">
+                     <string>Status</string>
+                    </property>
+                    <property name="alignment">
+                     <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                    </property>
+                   </widget>
+                  </item>
+                  <item row="1" column="0">
+                   <widget class="QLabel" name="xlb_4">
+                    <property name="minimumSize">
+                     <size>
+                      <width>68</width>
+                      <height>0</height>
+                     </size>
+                    </property>
+                    <property name="text">
+                     <string>Project Type</string>
+                    </property>
+                    <property name="alignment">
+                     <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                    </property>
+                   </widget>
+                  </item>
+                  <item row="1" column="1">
+                   <widget class="FormComboBox" name="w_project_type">
+                    <property name="minimumSize">
+                     <size>
+                      <width>0</width>
+                      <height>25</height>
+                     </size>
+                    </property>
+                    <property name="maximumSize">
+                     <size>
+                      <width>16777215</width>
+                      <height>16777215</height>
+                     </size>
+                    </property>
+                    <property name="font">
+                     <font>
+                      <pointsize>9</pointsize>
+                     </font>
+                    </property>
+                    <property name="focusPolicy">
+                     <enum>Qt::StrongFocus</enum>
+                    </property>
+                    <property name="editable">
+                     <bool>false</bool>
+                    </property>
+                    <property name="maxVisibleItems">
+                     <number>55</number>
+                    </property>
+                    <item>
+                     <property name="text">
+                      <string/>
                      </property>
                     </item>
                     <item>
                      <property name="text">
-                      <string>1998x1080</string>
+                      <string>Commercial</string>
+                     </property>
+                     <property name="icon">
+                      <iconset>
+                       <normaloff>../../../../../../../../Users/jo/.designer/project_type/commercial.png</normaloff>../../../../../../../../Users/jo/.designer/project_type/commercial.png</iconset>
                      </property>
                     </item>
                     <item>
                      <property name="text">
-                      <string>2048x1152</string>
+                      <string>Design</string>
+                     </property>
+                     <property name="icon">
+                      <iconset>
+                       <normaloff>../../../../../../../../Users/jo/.designer/project_type/design.png</normaloff>../../../../../../../../Users/jo/.designer/project_type/design.png</iconset>
+                     </property>
+                    </item>
+                    <item>
+                     <property name="text">
+                      <string>Feature Film</string>
+                     </property>
+                     <property name="icon">
+                      <iconset>
+                       <normaloff>../../../../../../../../Users/jo/.designer/project_type/feature.png</normaloff>../../../../../../../../Users/jo/.designer/project_type/feature.png</iconset>
+                     </property>
+                    </item>
+                    <item>
+                     <property name="text">
+                      <string>Illustration</string>
+                     </property>
+                     <property name="icon">
+                      <iconset>
+                       <normaloff>../../../../../../../../Users/jo/.designer/project_type/illustration.png</normaloff>../../../../../../../../Users/jo/.designer/project_type/illustration.png</iconset>
+                     </property>
+                    </item>
+                    <item>
+                     <property name="text">
+                      <string>Misc</string>
+                     </property>
+                     <property name="icon">
+                      <iconset>
+                       <normaloff>../../../../../../../../Users/jo/.designer/project_type/misc.png</normaloff>../../../../../../../../Users/jo/.designer/project_type/misc.png</iconset>
+                     </property>
+                    </item>
+                    <item>
+                     <property name="text">
+                      <string>Music Video</string>
+                     </property>
+                     <property name="icon">
+                      <iconset>
+                       <normaloff>../../../../../../../../Users/jo/.designer/project_type/music_video.png</normaloff>../../../../../../../../Users/jo/.designer/project_type/music_video.png</iconset>
+                     </property>
+                    </item>
+                    <item>
+                     <property name="text">
+                      <string>Short Film</string>
+                     </property>
+                     <property name="icon">
+                      <iconset>
+                       <normaloff>../../../../../../../../Users/jo/.designer/project_type/short_film.png</normaloff>../../../../../../../../Users/jo/.designer/project_type/short_film.png</iconset>
+                     </property>
+                    </item>
+                    <item>
+                     <property name="text">
+                      <string>Promotion</string>
+                     </property>
+                     <property name="icon">
+                      <iconset>
+                       <normaloff>../../../../../../../../Users/jo/.designer/project_type/promotion.png</normaloff>../../../../../../../../Users/jo/.designer/project_type/promotion.png</iconset>
+                     </property>
+                    </item>
+                    <item>
+                     <property name="text">
+                      <string>Reversioning</string>
+                     </property>
+                     <property name="icon">
+                      <iconset>
+                       <normaloff>../../../../../../../../Users/jo/.designer/project_type/reversioning.png</normaloff>../../../../../../../../Users/jo/.designer/project_type/reversioning.png</iconset>
+                     </property>
+                    </item>
+                    <item>
+                     <property name="text">
+                      <string>Stills</string>
+                     </property>
+                     <property name="icon">
+                      <iconset>
+                       <normaloff>../../../../../../../../Users/jo/.designer/project_type/stills.png</normaloff>../../../../../../../../Users/jo/.designer/project_type/stills.png</iconset>
+                     </property>
+                    </item>
+                    <item>
+                     <property name="text">
+                      <string>Tv Series</string>
+                     </property>
+                     <property name="icon">
+                      <iconset>
+                       <normaloff>../../../../../../../../Users/jo/.designer/project_type/tv_series.png</normaloff>../../../../../../../../Users/jo/.designer/project_type/tv_series.png</iconset>
+                     </property>
+                    </item>
+                    <item>
+                     <property name="text">
+                      <string>Web/App</string>
+                     </property>
+                     <property name="icon">
+                      <iconset>
+                       <normaloff>../../../../../../../../Users/jo/.designer/project_type/web_app.png</normaloff>../../../../../../../../Users/jo/.designer/project_type/web_app.png</iconset>
+                     </property>
+                    </item>
+                   </widget>
+                  </item>
+                  <item row="2" column="0">
+                   <widget class="QLabel" name="l_techniqueLabel">
+                    <property name="minimumSize">
+                     <size>
+                      <width>68</width>
+                      <height>0</height>
+                     </size>
+                    </property>
+                    <property name="text">
+                     <string>Technique</string>
+                    </property>
+                    <property name="alignment">
+                     <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                    </property>
+                   </widget>
+                  </item>
+                  <item row="2" column="1">
+                   <widget class="FormComboBox" name="w_technique"/>
+                  </item>
+                  <item row="0" column="1">
+                   <widget class="FormComboBox" name="w_status">
+                    <property name="minimumSize">
+                     <size>
+                      <width>0</width>
+                      <height>25</height>
+                     </size>
+                    </property>
+                    <property name="font">
+                     <font>
+                      <pointsize>9</pointsize>
+                     </font>
+                    </property>
+                    <property name="focusPolicy">
+                     <enum>Qt::StrongFocus</enum>
+                    </property>
+                    <property name="whatsThis">
+                     <string/>
+                    </property>
+                    <property name="editable">
+                     <bool>false</bool>
+                    </property>
+                    <item>
+                     <property name="text">
+                      <string/>
+                     </property>
+                    </item>
+                    <item>
+                     <property name="text">
+                      <string>Pitch</string>
+                     </property>
+                     <property name="icon">
+                      <iconset>
+                       <normaloff>../../../../../../../../Users/jo/.designer/status/pitch.png</normaloff>../../../../../../../../Users/jo/.designer/status/pitch.png</iconset>
+                     </property>
+                    </item>
+                    <item>
+                     <property name="text">
+                      <string>Active</string>
+                     </property>
+                     <property name="icon">
+                      <iconset>
+                       <normaloff>../../../../../../../../gui/resources/shotgun/status/icon_ip.png</normaloff>../../../../../../../../gui/resources/shotgun/status/icon_ip.png</iconset>
+                     </property>
+                    </item>
+                    <item>
+                     <property name="text">
+                      <string>On Hold</string>
+                     </property>
+                     <property name="icon">
+                      <iconset>
+                       <normaloff>../../../../../../../../gui/resources/shotgun/status/icon_hld.png</normaloff>../../../../../../../../gui/resources/shotgun/status/icon_hld.png</iconset>
+                     </property>
+                    </item>
+                    <item>
+                     <property name="text">
+                      <string>Done</string>
+                     </property>
+                     <property name="icon">
+                      <iconset>
+                       <normaloff>../../../../../../../../gui/resources/shotgun/status/icon_fin.png</normaloff>../../../../../../../../gui/resources/shotgun/status/icon_fin.png</iconset>
+                     </property>
+                    </item>
+                    <item>
+                     <property name="text">
+                      <string>Cleanup</string>
+                     </property>
+                     <property name="icon">
+                      <iconset>
+                       <normaloff>../../../../../../../../Users/jo/.designer/status/cleanup.png</normaloff>../../../../../../../../Users/jo/.designer/status/cleanup.png</iconset>
+                     </property>
+                    </item>
+                    <item>
+                     <property name="text">
+                      <string>Ready to Archive</string>
+                     </property>
+                     <property name="icon">
+                      <iconset>
+                       <normaloff>../../../../../../../../Users/jo/.designer/status/ready_to_archive.png</normaloff>../../../../../../../../Users/jo/.designer/status/ready_to_archive.png</iconset>
+                     </property>
+                    </item>
+                    <item>
+                     <property name="text">
+                      <string>Archive</string>
+                     </property>
+                     <property name="icon">
+                      <iconset>
+                       <normaloff>../../../../../../../../Users/jo/.designer/status/archive.png</normaloff>../../../../../../../../Users/jo/.designer/status/archive.png</iconset>
+                     </property>
+                    </item>
+                    <item>
+                     <property name="text">
+                      <string>Test</string>
+                     </property>
+                     <property name="icon">
+                      <iconset>
+                       <normaloff>../../../../../../../../gui/resources/icons/firebug_16.png</normaloff>../../../../../../../../gui/resources/icons/firebug_16.png</iconset>
                      </property>
                     </item>
                    </widget>
@@ -1207,42 +701,778 @@
                  </layout>
                 </item>
                </layout>
-              </widget>
+              </item>
+              <item>
+               <layout class="QVBoxLayout" name="verticalLayout_4">
+                <item>
+                 <widget class="ThumbnailButton" name="thumbnailButton">
+                  <property name="maximumSize">
+                   <size>
+                    <width>290</width>
+                    <height>163</height>
+                   </size>
+                  </property>
+                  <property name="focusPolicy">
+                   <enum>Qt::NoFocus</enum>
+                  </property>
+                  <property name="whatsThis">
+                   <string>responsiveLayout=True</string>
+                  </property>
+                  <property name="text">
+                   <string/>
+                  </property>
+                  <property name="icon">
+                   <iconset>
+                    <normaloff>../../../../../../../../qshot_storage2/placeholders/IndianHeadTestPattern16x9.png</normaloff>../../../../../../../../qshot_storage2/placeholders/IndianHeadTestPattern16x9.png</iconset>
+                  </property>
+                  <property name="iconSize">
+                   <size>
+                    <width>290</width>
+                    <height>163</height>
+                   </size>
+                  </property>
+                  <property name="flat">
+                   <bool>false</bool>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <spacer name="verticalSpacer">
+                  <property name="orientation">
+                   <enum>Qt::Vertical</enum>
+                  </property>
+                  <property name="sizeHint" stdset="0">
+                   <size>
+                    <width>20</width>
+                    <height>40</height>
+                   </size>
+                  </property>
+                 </spacer>
+                </item>
+               </layout>
+              </item>
+             </layout>
+            </widget>
+           </item>
+           <item>
+            <widget class="QGroupBox" name="groupBox_5">
+             <property name="font">
+              <font>
+               <pointsize>9</pointsize>
+              </font>
+             </property>
+             <property name="title">
+              <string>Paths</string>
+             </property>
+             <layout class="QVBoxLayout" name="verticalLayout_19">
+              <item>
+               <layout class="QHBoxLayout" name="horizontalLayout_33">
+                <item>
+                 <widget class="QLabel" name="rootFolderLabel_7">
+                  <property name="minimumSize">
+                   <size>
+                    <width>68</width>
+                    <height>0</height>
+                   </size>
+                  </property>
+                  <property name="whatsThis">
+                   <string>single_entity_save</string>
+                  </property>
+                  <property name="text">
+                   <string>ProjectDir</string>
+                  </property>
+                  <property name="alignment">
+                   <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="FormLineEdit" name="w_path_root">
+                  <property name="minimumSize">
+                   <size>
+                    <width>0</width>
+                    <height>25</height>
+                   </size>
+                  </property>
+                  <property name="font">
+                   <font>
+                    <pointsize>9</pointsize>
+                   </font>
+                  </property>
+                  <property name="focusPolicy">
+                   <enum>Qt::StrongFocus</enum>
+                  </property>
+                  <property name="whatsThis">
+                   <string>single_entity_save</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QPushButton" name="b_path_rrot1_2">
+                  <property name="maximumSize">
+                   <size>
+                    <width>16</width>
+                    <height>16</height>
+                   </size>
+                  </property>
+                  <property name="focusPolicy">
+                   <enum>Qt::NoFocus</enum>
+                  </property>
+                  <property name="toolTip">
+                   <string>Open Folder</string>
+                  </property>
+                  <property name="statusTip">
+                   <string>Open Folder</string>
+                  </property>
+                  <property name="text">
+                   <string/>
+                  </property>
+                  <property name="icon">
+                   <iconset>
+                    <normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/actions/nounproject_folder_open.png</normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/actions/nounproject_folder_open.png</iconset>
+                  </property>
+                  <property name="flat">
+                   <bool>true</bool>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QPushButton" name="b_path_rrot2_2">
+                  <property name="maximumSize">
+                   <size>
+                    <width>16</width>
+                    <height>16</height>
+                   </size>
+                  </property>
+                  <property name="focusPolicy">
+                   <enum>Qt::NoFocus</enum>
+                  </property>
+                  <property name="toolTip">
+                   <string>Select Folder</string>
+                  </property>
+                  <property name="statusTip">
+                   <string>Select Folder</string>
+                  </property>
+                  <property name="text">
+                   <string/>
+                  </property>
+                  <property name="icon">
+                   <iconset>
+                    <normaloff>../../../../../../../../gui/resources/fileicons/folders/tree.png</normaloff>../../../../../../../../gui/resources/fileicons/folders/tree.png</iconset>
+                  </property>
+                  <property name="flat">
+                   <bool>true</bool>
+                  </property>
+                 </widget>
+                </item>
+               </layout>
+              </item>
+              <item>
+               <layout class="QHBoxLayout" name="horizontalLayout_34">
+                <item>
+                 <widget class="QLabel" name="rootFolderLabel_8">
+                  <property name="minimumSize">
+                   <size>
+                    <width>68</width>
+                    <height>0</height>
+                   </size>
+                  </property>
+                  <property name="whatsThis">
+                   <string>single_entity_save</string>
+                  </property>
+                  <property name="text">
+                   <string>ProjectUNC</string>
+                  </property>
+                  <property name="alignment">
+                   <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="FormLineEdit" name="w_path_unc">
+                  <property name="minimumSize">
+                   <size>
+                    <width>0</width>
+                    <height>25</height>
+                   </size>
+                  </property>
+                  <property name="font">
+                   <font>
+                    <pointsize>9</pointsize>
+                   </font>
+                  </property>
+                  <property name="focusPolicy">
+                   <enum>Qt::StrongFocus</enum>
+                  </property>
+                  <property name="whatsThis">
+                   <string>single_entity_save</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QPushButton" name="b_open_root_6">
+                  <property name="maximumSize">
+                   <size>
+                    <width>16</width>
+                    <height>16</height>
+                   </size>
+                  </property>
+                  <property name="focusPolicy">
+                   <enum>Qt::NoFocus</enum>
+                  </property>
+                  <property name="toolTip">
+                   <string>Open Folder</string>
+                  </property>
+                  <property name="statusTip">
+                   <string>Open Folder</string>
+                  </property>
+                  <property name="text">
+                   <string/>
+                  </property>
+                  <property name="icon">
+                   <iconset>
+                    <normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/actions/nounproject_folder_open.png</normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/actions/nounproject_folder_open.png</iconset>
+                  </property>
+                  <property name="flat">
+                   <bool>true</bool>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QPushButton" name="b_select_root_6">
+                  <property name="maximumSize">
+                   <size>
+                    <width>16</width>
+                    <height>16</height>
+                   </size>
+                  </property>
+                  <property name="focusPolicy">
+                   <enum>Qt::NoFocus</enum>
+                  </property>
+                  <property name="toolTip">
+                   <string>Select Folder</string>
+                  </property>
+                  <property name="statusTip">
+                   <string>Select Folder</string>
+                  </property>
+                  <property name="text">
+                   <string/>
+                  </property>
+                  <property name="icon">
+                   <iconset>
+                    <normaloff>../../../../../../../../gui/resources/fileicons/folders/tree.png</normaloff>../../../../../../../../gui/resources/fileicons/folders/tree.png</iconset>
+                  </property>
+                  <property name="flat">
+                   <bool>true</bool>
+                  </property>
+                 </widget>
+                </item>
+               </layout>
+              </item>
+             </layout>
+            </widget>
+           </item>
+           <item>
+            <layout class="QHBoxLayout" name="horizontalLayout_6">
+             <item>
+              <layout class="QVBoxLayout" name="verticalLayout_3">
+               <item>
+                <widget class="QGroupBox" name="groupBox">
+                 <property name="title">
+                  <string>Production Dates</string>
+                 </property>
+                 <layout class="QVBoxLayout" name="verticalLayout">
+                  <item>
+                   <layout class="QHBoxLayout" name="horizontalLayout_3">
+                    <item>
+                     <widget class="QLabel" name="l_start_date">
+                      <property name="enabled">
+                       <bool>false</bool>
+                      </property>
+                      <property name="text">
+                       <string>Start date</string>
+                      </property>
+                      <property name="alignment">
+                       <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QDateEdit" name="w_start_dateX">
+                      <property name="enabled">
+                       <bool>false</bool>
+                      </property>
+                      <property name="alignment">
+                       <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                      </property>
+                      <property name="date">
+                       <date>
+                        <year>1940</year>
+                        <month>4</month>
+                        <day>9</day>
+                       </date>
+                      </property>
+                      <property name="displayFormat">
+                       <string>d MMMM, yyyy</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QCheckBox" name="checkBox">
+                      <property name="maximumSize">
+                       <size>
+                        <width>14</width>
+                        <height>16777215</height>
+                       </size>
+                      </property>
+                      <property name="text">
+                       <string/>
+                      </property>
+                     </widget>
+                    </item>
+                   </layout>
+                  </item>
+                  <item>
+                   <layout class="QHBoxLayout" name="horizontalLayout_4">
+                    <item>
+                     <widget class="QLabel" name="l_due_date">
+                      <property name="enabled">
+                       <bool>false</bool>
+                      </property>
+                      <property name="text">
+                       <string>End Date</string>
+                      </property>
+                      <property name="alignment">
+                       <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QDateEdit" name="w_due_dateX">
+                      <property name="enabled">
+                       <bool>false</bool>
+                      </property>
+                      <property name="alignment">
+                       <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                      </property>
+                      <property name="date">
+                       <date>
+                        <year>1945</year>
+                        <month>5</month>
+                        <day>10</day>
+                       </date>
+                      </property>
+                      <property name="displayFormat">
+                       <string>d MMMM, yyyy</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QCheckBox" name="checkBox_2">
+                      <property name="maximumSize">
+                       <size>
+                        <width>14</width>
+                        <height>16777215</height>
+                       </size>
+                      </property>
+                      <property name="text">
+                       <string/>
+                      </property>
+                     </widget>
+                    </item>
+                   </layout>
+                  </item>
+                 </layout>
+                </widget>
+               </item>
+               <item>
+                <widget class="QGroupBox" name="groupBox_3">
+                 <property name="font">
+                  <font>
+                   <pointsize>9</pointsize>
+                  </font>
+                 </property>
+                 <property name="title">
+                  <string>Tech</string>
+                 </property>
+                 <layout class="QVBoxLayout" name="verticalLayout_5">
+                  <item>
+                   <layout class="QHBoxLayout" name="horizontalLayout_13">
+                    <item>
+                     <widget class="QLabel" name="l_fps">
+                      <property name="minimumSize">
+                       <size>
+                        <width>40</width>
+                        <height>0</height>
+                       </size>
+                      </property>
+                      <property name="text">
+                       <string>FPS</string>
+                      </property>
+                      <property name="alignment">
+                       <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="FormComboBox" name="w_fps">
+                      <property name="minimumSize">
+                       <size>
+                        <width>50</width>
+                        <height>25</height>
+                       </size>
+                      </property>
+                      <property name="font">
+                       <font>
+                        <pointsize>9</pointsize>
+                       </font>
+                      </property>
+                      <property name="focusPolicy">
+                       <enum>Qt::StrongFocus</enum>
+                      </property>
+                      <property name="editable">
+                       <bool>true</bool>
+                      </property>
+                      <item>
+                       <property name="text">
+                        <string>24</string>
+                       </property>
+                      </item>
+                      <item>
+                       <property name="text">
+                        <string>25</string>
+                       </property>
+                      </item>
+                      <item>
+                       <property name="text">
+                        <string>30</string>
+                       </property>
+                      </item>
+                     </widget>
+                    </item>
+                   </layout>
+                  </item>
+                  <item>
+                   <layout class="QHBoxLayout" name="horizontalLayout_24">
+                    <item>
+                     <widget class="QLabel" name="l_resolution">
+                      <property name="minimumSize">
+                       <size>
+                        <width>53</width>
+                        <height>0</height>
+                       </size>
+                      </property>
+                      <property name="text">
+                       <string>Resolution</string>
+                      </property>
+                      <property name="alignment">
+                       <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="FormComboBox" name="w_resolution">
+                      <property name="minimumSize">
+                       <size>
+                        <width>70</width>
+                        <height>25</height>
+                       </size>
+                      </property>
+                      <property name="font">
+                       <font>
+                        <pointsize>9</pointsize>
+                       </font>
+                      </property>
+                      <property name="focusPolicy">
+                       <enum>Qt::StrongFocus</enum>
+                      </property>
+                      <property name="editable">
+                       <bool>true</bool>
+                      </property>
+                      <item>
+                       <property name="text">
+                        <string/>
+                       </property>
+                      </item>
+                      <item>
+                       <property name="text">
+                        <string>1280x720</string>
+                       </property>
+                      </item>
+                      <item>
+                       <property name="text">
+                        <string>1440x778</string>
+                       </property>
+                      </item>
+                      <item>
+                       <property name="text">
+                        <string>1440x811</string>
+                       </property>
+                      </item>
+                      <item>
+                       <property name="text">
+                        <string>1920x1080</string>
+                       </property>
+                      </item>
+                      <item>
+                       <property name="text">
+                        <string>1998x1080</string>
+                       </property>
+                      </item>
+                      <item>
+                       <property name="text">
+                        <string>2048x1152</string>
+                       </property>
+                      </item>
+                     </widget>
+                    </item>
+                   </layout>
+                  </item>
+                 </layout>
+                </widget>
+               </item>
+               <item>
+                <widget class="QGroupBox" name="groupBox_6">
+                 <property name="title">
+                  <string>Database</string>
+                 </property>
+                 <layout class="QHBoxLayout" name="horizontalLayout_7">
+                  <item>
+                   <layout class="QFormLayout" name="formLayout_4">
+                    <property name="fieldGrowthPolicy">
+                     <enum>QFormLayout::AllNonFixedFieldsGrow</enum>
+                    </property>
+                    <item row="0" column="0">
+                     <widget class="QLabel" name="l_id">
+                      <property name="text">
+                       <string>Qshot Id</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="0" column="1">
+                     <widget class="FormLineEdit" name="w_id">
+                      <property name="readOnly">
+                       <bool>true</bool>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="1" column="0">
+                     <widget class="QLabel" name="l_fm">
+                      <property name="text">
+                       <string>Qore Id</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="1" column="1">
+                     <widget class="FormLineEdit" name="w_fm"/>
+                    </item>
+                   </layout>
+                  </item>
+                 </layout>
+                </widget>
+               </item>
+              </layout>
              </item>
              <item>
-              <widget class="QGroupBox" name="groupBox_6">
-               <property name="title">
-                <string>Database</string>
+              <widget class="QGroupBox" name="groupBox_4">
+               <property name="enabled">
+                <bool>false</bool>
                </property>
-               <layout class="QHBoxLayout" name="horizontalLayout_7">
+               <property name="title">
+                <string>Crew</string>
+               </property>
+               <layout class="QHBoxLayout" name="horizontalLayout_5">
                 <item>
-                 <layout class="QFormLayout" name="formLayout_4">
-                  <property name="fieldGrowthPolicy">
-                   <enum>QFormLayout::AllNonFixedFieldsGrow</enum>
-                  </property>
+                 <layout class="QFormLayout" name="formLayout_2">
                   <item row="0" column="0">
-                   <widget class="QLabel" name="l_id">
+                   <widget class="QLabel" name="producerLabel">
+                    <property name="minimumSize">
+                     <size>
+                      <width>94</width>
+                      <height>0</height>
+                     </size>
+                    </property>
                     <property name="text">
-                     <string>Qshot Id</string>
+                     <string>Producer</string>
+                    </property>
+                    <property name="alignment">
+                     <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
                     </property>
                    </widget>
                   </item>
                   <item row="0" column="1">
-                   <widget class="FormLineEdit" name="w_id">
-                    <property name="readOnly">
-                     <bool>true</bool>
-                    </property>
-                   </widget>
+                   <widget class="QComboBox" name="producerComboBox"/>
                   </item>
                   <item row="1" column="0">
-                   <widget class="QLabel" name="l_fm">
+                   <widget class="QLabel" name="directorLabel">
+                    <property name="minimumSize">
+                     <size>
+                      <width>94</width>
+                      <height>0</height>
+                     </size>
+                    </property>
                     <property name="text">
-                     <string>Qore Id</string>
+                     <string>Director</string>
+                    </property>
+                    <property name="alignment">
+                     <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
                     </property>
                    </widget>
                   </item>
                   <item row="1" column="1">
-                   <widget class="FormLineEdit" name="w_fm"/>
+                   <widget class="QComboBox" name="directorComboBox"/>
+                  </item>
+                  <item row="2" column="0">
+                   <widget class="QLabel" name="lineProducerLabel">
+                    <property name="minimumSize">
+                     <size>
+                      <width>94</width>
+                      <height>0</height>
+                     </size>
+                    </property>
+                    <property name="text">
+                     <string>Line Producer</string>
+                    </property>
+                    <property name="alignment">
+                     <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                    </property>
+                   </widget>
+                  </item>
+                  <item row="2" column="1">
+                   <widget class="QComboBox" name="lineProducerComboBox"/>
+                  </item>
+                  <item row="3" column="0">
+                   <widget class="QLabel" name="prodManagementLabel">
+                    <property name="minimumSize">
+                     <size>
+                      <width>94</width>
+                      <height>0</height>
+                     </size>
+                    </property>
+                    <property name="text">
+                     <string>Prod Management</string>
+                    </property>
+                    <property name="alignment">
+                     <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                    </property>
+                   </widget>
+                  </item>
+                  <item row="3" column="1">
+                   <widget class="QComboBox" name="prodManagementComboBox"/>
+                  </item>
+                  <item row="4" column="0">
+                   <widget class="QLabel" name="cGSupeLabel">
+                    <property name="minimumSize">
+                     <size>
+                      <width>94</width>
+                      <height>0</height>
+                     </size>
+                    </property>
+                    <property name="text">
+                     <string>CG Supe</string>
+                    </property>
+                    <property name="alignment">
+                     <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                    </property>
+                   </widget>
+                  </item>
+                  <item row="4" column="1">
+                   <widget class="QComboBox" name="cGSupeComboBox"/>
+                  </item>
+                  <item row="5" column="0">
+                   <widget class="QLabel" name="assetSupeLabel">
+                    <property name="minimumSize">
+                     <size>
+                      <width>94</width>
+                      <height>0</height>
+                     </size>
+                    </property>
+                    <property name="text">
+                     <string>Asset Supe</string>
+                    </property>
+                    <property name="alignment">
+                     <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                    </property>
+                   </widget>
+                  </item>
+                  <item row="5" column="1">
+                   <widget class="QComboBox" name="assetSupeComboBox"/>
+                  </item>
+                  <item row="6" column="0">
+                   <widget class="QLabel" name="animSupeLabel">
+                    <property name="minimumSize">
+                     <size>
+                      <width>94</width>
+                      <height>0</height>
+                     </size>
+                    </property>
+                    <property name="text">
+                     <string>Anim Supe</string>
+                    </property>
+                    <property name="alignment">
+                     <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                    </property>
+                   </widget>
+                  </item>
+                  <item row="6" column="1">
+                   <widget class="QComboBox" name="animSupeComboBox"/>
+                  </item>
+                  <item row="7" column="0">
+                   <widget class="QLabel" name="vfxSupeLabel">
+                    <property name="minimumSize">
+                     <size>
+                      <width>94</width>
+                      <height>0</height>
+                     </size>
+                    </property>
+                    <property name="text">
+                     <string>Vfx Supe</string>
+                    </property>
+                    <property name="alignment">
+                     <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                    </property>
+                   </widget>
+                  </item>
+                  <item row="7" column="1">
+                   <widget class="QComboBox" name="vfxSupeComboBox"/>
+                  </item>
+                  <item row="8" column="0">
+                   <widget class="QLabel" name="lightSupeLabel">
+                    <property name="minimumSize">
+                     <size>
+                      <width>94</width>
+                      <height>0</height>
+                     </size>
+                    </property>
+                    <property name="text">
+                     <string>Light Supe</string>
+                    </property>
+                    <property name="alignment">
+                     <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                    </property>
+                   </widget>
+                  </item>
+                  <item row="8" column="1">
+                   <widget class="QComboBox" name="lightSupeComboBox"/>
+                  </item>
+                  <item row="9" column="0">
+                   <widget class="QLabel" name="compSupeLabel">
+                    <property name="minimumSize">
+                     <size>
+                      <width>94</width>
+                      <height>0</height>
+                     </size>
+                    </property>
+                    <property name="text">
+                     <string>Comp Supe</string>
+                    </property>
+                    <property name="alignment">
+                     <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                    </property>
+                   </widget>
+                  </item>
+                  <item row="9" column="1">
+                   <widget class="QComboBox" name="compSupeComboBox"/>
                   </item>
                  </layout>
                 </item>
@@ -1251,228 +1481,9 @@
              </item>
             </layout>
            </item>
-           <item>
-            <widget class="QGroupBox" name="groupBox_4">
-             <property name="enabled">
-              <bool>false</bool>
-             </property>
-             <property name="title">
-              <string>Crew</string>
-             </property>
-             <layout class="QHBoxLayout" name="horizontalLayout_5">
-              <item>
-               <layout class="QFormLayout" name="formLayout_2">
-                <item row="0" column="0">
-                 <widget class="QLabel" name="producerLabel">
-                  <property name="minimumSize">
-                   <size>
-                    <width>94</width>
-                    <height>0</height>
-                   </size>
-                  </property>
-                  <property name="text">
-                   <string>Producer</string>
-                  </property>
-                  <property name="alignment">
-                   <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-                  </property>
-                 </widget>
-                </item>
-                <item row="0" column="1">
-                 <widget class="QComboBox" name="producerComboBox"/>
-                </item>
-                <item row="1" column="0">
-                 <widget class="QLabel" name="directorLabel">
-                  <property name="minimumSize">
-                   <size>
-                    <width>94</width>
-                    <height>0</height>
-                   </size>
-                  </property>
-                  <property name="text">
-                   <string>Director</string>
-                  </property>
-                  <property name="alignment">
-                   <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-                  </property>
-                 </widget>
-                </item>
-                <item row="1" column="1">
-                 <widget class="QComboBox" name="directorComboBox"/>
-                </item>
-                <item row="2" column="0">
-                 <widget class="QLabel" name="lineProducerLabel">
-                  <property name="minimumSize">
-                   <size>
-                    <width>94</width>
-                    <height>0</height>
-                   </size>
-                  </property>
-                  <property name="text">
-                   <string>Line Producer</string>
-                  </property>
-                  <property name="alignment">
-                   <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-                  </property>
-                 </widget>
-                </item>
-                <item row="2" column="1">
-                 <widget class="QComboBox" name="lineProducerComboBox"/>
-                </item>
-                <item row="3" column="0">
-                 <widget class="QLabel" name="prodManagementLabel">
-                  <property name="minimumSize">
-                   <size>
-                    <width>94</width>
-                    <height>0</height>
-                   </size>
-                  </property>
-                  <property name="text">
-                   <string>Prod Management</string>
-                  </property>
-                  <property name="alignment">
-                   <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-                  </property>
-                 </widget>
-                </item>
-                <item row="3" column="1">
-                 <widget class="QComboBox" name="prodManagementComboBox"/>
-                </item>
-                <item row="4" column="0">
-                 <widget class="QLabel" name="cGSupeLabel">
-                  <property name="minimumSize">
-                   <size>
-                    <width>94</width>
-                    <height>0</height>
-                   </size>
-                  </property>
-                  <property name="text">
-                   <string>CG Supe</string>
-                  </property>
-                  <property name="alignment">
-                   <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-                  </property>
-                 </widget>
-                </item>
-                <item row="4" column="1">
-                 <widget class="QComboBox" name="cGSupeComboBox"/>
-                </item>
-                <item row="5" column="0">
-                 <widget class="QLabel" name="assetSupeLabel">
-                  <property name="minimumSize">
-                   <size>
-                    <width>94</width>
-                    <height>0</height>
-                   </size>
-                  </property>
-                  <property name="text">
-                   <string>Asset Supe</string>
-                  </property>
-                  <property name="alignment">
-                   <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-                  </property>
-                 </widget>
-                </item>
-                <item row="5" column="1">
-                 <widget class="QComboBox" name="assetSupeComboBox"/>
-                </item>
-                <item row="6" column="0">
-                 <widget class="QLabel" name="animSupeLabel">
-                  <property name="minimumSize">
-                   <size>
-                    <width>94</width>
-                    <height>0</height>
-                   </size>
-                  </property>
-                  <property name="text">
-                   <string>Anim Supe</string>
-                  </property>
-                  <property name="alignment">
-                   <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-                  </property>
-                 </widget>
-                </item>
-                <item row="6" column="1">
-                 <widget class="QComboBox" name="animSupeComboBox"/>
-                </item>
-                <item row="7" column="0">
-                 <widget class="QLabel" name="vfxSupeLabel">
-                  <property name="minimumSize">
-                   <size>
-                    <width>94</width>
-                    <height>0</height>
-                   </size>
-                  </property>
-                  <property name="text">
-                   <string>Vfx Supe</string>
-                  </property>
-                  <property name="alignment">
-                   <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-                  </property>
-                 </widget>
-                </item>
-                <item row="7" column="1">
-                 <widget class="QComboBox" name="vfxSupeComboBox"/>
-                </item>
-                <item row="8" column="0">
-                 <widget class="QLabel" name="lightSupeLabel">
-                  <property name="minimumSize">
-                   <size>
-                    <width>94</width>
-                    <height>0</height>
-                   </size>
-                  </property>
-                  <property name="text">
-                   <string>Light Supe</string>
-                  </property>
-                  <property name="alignment">
-                   <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-                  </property>
-                 </widget>
-                </item>
-                <item row="8" column="1">
-                 <widget class="QComboBox" name="lightSupeComboBox"/>
-                </item>
-                <item row="9" column="0">
-                 <widget class="QLabel" name="compSupeLabel">
-                  <property name="minimumSize">
-                   <size>
-                    <width>94</width>
-                    <height>0</height>
-                   </size>
-                  </property>
-                  <property name="text">
-                   <string>Comp Supe</string>
-                  </property>
-                  <property name="alignment">
-                   <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-                  </property>
-                 </widget>
-                </item>
-                <item row="9" column="1">
-                 <widget class="QComboBox" name="compSupeComboBox"/>
-                </item>
-               </layout>
-              </item>
-             </layout>
-            </widget>
-           </item>
           </layout>
-         </item>
-        </layout>
-       </item>
-       <item>
-        <spacer name="verticalSpacer_3">
-         <property name="orientation">
-          <enum>Qt::Vertical</enum>
-         </property>
-         <property name="sizeHint" stdset="0">
-          <size>
-           <width>20</width>
-           <height>40</height>
-          </size>
-         </property>
-        </spacer>
+         </widget>
+        </widget>
        </item>
       </layout>
      </widget>
@@ -1545,22 +1556,6 @@
    </hints>
   </connection>
   <connection>
-   <sender>checkBox</sender>
-   <signal>clicked(bool)</signal>
-   <receiver>l_start_date</receiver>
-   <slot>setEnabled(bool)</slot>
-   <hints>
-    <hint type="sourcelabel">
-     <x>698</x>
-     <y>217</y>
-    </hint>
-    <hint type="destinationlabel">
-     <x>507</x>
-     <y>213</y>
-    </hint>
-   </hints>
-  </connection>
-  <connection>
    <sender>checkBox_2</sender>
    <signal>clicked(bool)</signal>
    <receiver>l_due_date</receiver>
@@ -1573,6 +1568,22 @@
     <hint type="destinationlabel">
      <x>535</x>
      <y>237</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>checkBox</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>l_start_date</receiver>
+   <slot>setEnabled(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>698</x>
+     <y>217</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>507</x>
+     <y>213</y>
     </hint>
    </hints>
   </connection>
