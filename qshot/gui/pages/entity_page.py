@@ -607,7 +607,7 @@ class EntityPage(object):
 			self._log.info("result != self.hasFilters()")
 		return result
 
-	def _on_sidebar_filters_changed(self, caller=''):
+	def _on_sidebar_filters_changed(self, caller='', filters=None):
 		self._logload.debug("%s page _on_sidebar_filters_changed() - caller: %s" \
 		                    % (self.page_type, caller))
 		caller += '/_on_sidebar_filters_changed'
@@ -627,7 +627,8 @@ class EntityPage(object):
 				self._internal['is_loading'] = False
 			QtCore.QTimer.singleShot(1000, self_loading_false)
 
-		filters = self.sidebar.getSidebarFilters('EntityPage._on_sidebar_filters_changed')
+		if filters is None:
+			filters = self.sidebar.getSidebarFilters('EntityPage._on_sidebar_filters_changed')
 		if filters=={'conditions': {'conditions': [{'conditions': [], 'operator': 'all'}]},
 		             'qshot_activities': True}:
 			self._clearPage()
