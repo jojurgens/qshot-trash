@@ -5,22 +5,15 @@ from __future__ import print_function, absolute_import, division
 SAVED_NEW = []
 import os, sys, time
 import datetime # need this for eval
-import socket
-import warnings
 
 import qshot
-import _qshot_bootstrap
 from qshot import Path
 from qshot.sql.model import Version
 import qshot.api._base as api
-from qshot.lib.qpath import scandir
 import qshot.sql.model as m
 import qshot.thumbnail
 
-import qshot.lib.qpath.file_sequence as file_sequence
-from . filesystem_version import FileSystemVersion, get_path_template
 from .find_versions import get_render_rootdir, find_filesystem_versions, get_subdirs
-from .helpers import CODE, handle_error, _timing
 from .save_versions import save_versions
 
 from qshot import loggers
@@ -81,7 +74,6 @@ def scan_shot(project,
               set_version_status = '',
               set_task_status = '',
               manifest = '',
-              isDragNDropHack = False,
 
               create_thumbnails = None,
               refresh_thumbnail = None,
@@ -89,10 +81,6 @@ def scan_shot(project,
               thumbnails_only = False,
               ):
 	"""Search a single shot for new versions of given step (anim, render, comp) etc"""
-	#printdata = locals().copy()
-	#for k in ('project', 'shot'):
-	#	printdata[k] = printdata[k]['code'] \
-	#        if (printdata[k] and not isinstance(printdata[k], basestring)) else project
 	msg = (u"scan_shot(project='{project}', shot='{shot}, step={step}),"
            u" render_rootdir='{render_rootdir}', render_dirs={render_dirs}").format(**locals())
 	LOG._important(msg)
@@ -140,7 +128,6 @@ def scan_shot(project,
 	                                                      metadata=metadata)
 
 	sys.stdout.flush()
-# convert.exe: Empty input file `N:/heltsuper/feature/output/render/q040.0/shots/q040.0_s002.0/main-v003/q040.0_s002.0-main-v003.beauty.02001.jpg' @ error/jpeg.c/JPEGErrorHandler/315.
 
 	if not filesystem_versions:
 		LOG.info('No %s versions on %s' % (step, shot))
@@ -154,8 +141,7 @@ def scan_shot(project,
 	                  step = step,
 	                  project = project,
 	                  sequence = shot.sequence,
-	                  shot = shot,
-	                  isDragNDropHack = isDragNDropHack)
+	                  shot = shot)
 	sys.stdout.flush()
 	all_versions = db_versions_new + db_versions_updated
 
@@ -173,12 +159,6 @@ def scan_shot(project,
 
 	if any([set_version_status, set_task_status, manifest]):
 		Version.commit()
-
-##	for v in db_versions_new + db_versions_updated:
-##		LOG.info('%s %s, %s files' % (v, v.newest, v.length))
-##
-##	LOG.info('Updated Qshot versions on %s %s in %s seconds' \
-##	      % (shot.code, step, round(time.time()-tm,1)))
 
 	if callable(callback_after):
 		callback_after(shot, db_versions_new + db_versions_updated)
@@ -286,18 +266,9 @@ def create_refresh_thumbnails(v, why):
 	LOG.info('Create/refresh thumbnail: %s on %s' % (why, v.code))
 	import qshot.thumbnail as thumbnail_party
 	try:
-		# Damnit - some bug with having function in thumbnail/__init__.py
-		# with same name as module (create_filmstrip)
 		thumbnail_party.create_filmstrip2([v], refresh=True)
 	except Exception as err:
 		print(repr(err))
 		qshot.RAISE_HELL(err)
 	print('-' * 100)
 	sys.stdout.flush()
-
-def _VERSION_DROP_HACK_(shot, dropped):
-	scan_shot(project=shot['project'], shot=shot,
-	          step=None, create_thumbnails=True,
-	          renderdir = dropped,
-	          search_subdirs=False, # hm - maybe a gui option for this, or a separate batch function
-	          isDragNDropHack=True)

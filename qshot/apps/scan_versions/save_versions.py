@@ -11,32 +11,17 @@
 
 from __future__ import print_function, absolute_import, division
 
-SAVED_NEW = []
-import os, sys, time
-import datetime # need this for eval
-import socket
-import warnings
-
 import qshot
-import _qshot_bootstrap
 from qshot import Path
 from qshot.sql.model import Version
-import qshot.api._base as api
-from qshot.lib.qpath import scandir
-import qshot.sql.model as m
 import qshot.thumbnail
-
-import qshot.lib.qpath.file_sequence as file_sequence
-from . filesystem_version import FileSystemVersion, get_path_template
-from .helpers import CODE, handle_error, FILETYPES, _timing, _make_path_relative_HACK
+from .helpers import CODE, _timing, _make_path_relative_HACK, ExtractAovError
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 LOG._important = LOG.info # temp hack
 LOG._notice = LOG.info
 
-class ExtractAovError(Exception):
-	pass
 
 @_timing
 def save_versions(projectdir,
@@ -52,10 +37,9 @@ def save_versions(projectdir,
                   take = None,
                   master = False,
                   rotate = 0,
-                  commit = True,
-                  isDragNDropHack = False):
+                  commit = True):
 	args = locals().copy()
-	[args.pop(k) for k in ('projectdir', 'filesystem_versions', 'db_versions', 'step', 'isDragNDropHack')]
+	[args.pop(k) for k in ('projectdir', 'filesystem_versions', 'db_versions', 'step')]
 	del code, name, layer, project, sequence, shot, take, master, rotate
 
 	db_versions2 = [v for v in db_versions if v.step in ('preview', 'render')]
@@ -64,8 +48,6 @@ def save_versions(projectdir,
 	db_versions_updated = []
 
 	if not isinstance(db_versions, dict):
-		# todo 2014-10-03 normalize, use some qpath.compare function?
-		# fixed Alvaro bug (orphan versions)
 		db_version_dict = {}
 		for v in db_versions:
 			if not v.path_base:
@@ -76,13 +58,8 @@ def save_versions(projectdir,
 				# (beauty/main)
 				parentdir = Path(v.path_base).parent.lower()
 				parentdir2 =_make_path_relative_HACK(parentdir)
-				#if parentdir in db_version_dict:
-				#	#print(db_version_dict[parentdir])
-				#	#print(v)
-				#	raise Exception('Duplicate version: %s' % parentdir)
 				db_version_dict.setdefault(parentdir2, [])
 				db_version_dict[parentdir2].append(v)
-		#dict((v.path_base.lower(), v) for v in db_versions)
 	else:
 		db_version_dict = db_versions
 	del(db_versions)
@@ -91,13 +68,12 @@ def save_versions(projectdir,
 		save_versions_3(v, db_versions_new, db_versions_updated, projectdir,
 		                step, args, db_version_dict)
 
-			#if commit:
-			Version.session.add(db_version)
-			return db_version
+	x = save_versions_4(db_versions_new, db_versions_updated,
+	                    step, args['take'], commit)
+	return x
 
-# Ugly refactor bonanza...........................................................#
 def save_versions_3(v, db_versions_new, db_versions_updated, projectdir,     #
-						 step, args, db_version_dict):                            #
+                    step, args, db_version_dict):                            #
 	# Separating one giant function into many, but keeping them weaved            #
 	# into another in order to preserve diffing until done                        #
 	fv = v # changing to this, but want to preserve as much diff as possible      #
@@ -109,7 +85,7 @@ def save_versions_3(v, db_versions_new, db_versions_updated, projectdir,     #
 	db_version = db_version_dict.get(parentdir2)                                   #
 
 	if db_version and len(db_version)>1:                                          #
-		qshot.report_message('Diplicate version: %s' % fv.path_full)                                             #
+		qshot.report_message('Duplicate version: %s' % fv.path_full)              #
 		return
 	elif db_version:                                                              #
 		db_version = db_version[0]                                                #
@@ -117,19 +93,6 @@ def save_versions_3(v, db_versions_new, db_versions_updated, projectdir,     #
 
 	if 1:                                                                         #
 		BEFORE = {}
-		if db_version is None:                                                    #
-			db_version = create_new_version(fv, db_versions_new, step, args)       #
-		else:                                                                     #
-			BEFORE = db_version.DATA.copy()                                       #
-                                                                                  #
-			CHANGED_PATH = (fv.path_base.lower()!=db_version.path_base.lower()    #
-							and Path(db_version.path_base).parent.lower()==parentdir)
-			if CHANGED_PATH:                                                      #
-				qshot._BREAKPOINT                                                 #
-			else:                                                                 #
-				qshot._BREAKPOINT # no path change                                #
-# end Ugly refactor bonanza ......................................................#
-
 		if db_version is None:
 			fv.metadata.update({
 				'projectname': args['project'].code,
@@ -148,11 +111,6 @@ def save_versions_3(v, db_versions_new, db_versions_updated, projectdir,     #
 			db_version.__NEW__ = False
 			db_versions_updated.append(db_version)
 
-		##if fv.path_base == db_version.path_base:
-		##	return
-		##if 'beauty' not in db_version.path_base:# and 'beauty' in fv.path_base:
-		##	return
-		##print('%s\n%s' % (db_version.path_base, fv.path_base))
 		version_args = dict(
 						source_out   = fv.end,
 						_errors      = ','.join(fv.errors),
@@ -164,7 +122,6 @@ def save_versions_3(v, db_versions_new, db_versions_updated, projectdir,     #
 						rotate       = rotate
 						)
 		if isinstance(fv.filetypes, (list, tuple)):
-			# New bug in 3.7.2 or 3.7.3
 			version_args['_filetypes'] = ','.join(fv.filetypes)
 		else:
 			version_args['_filetypes'] = fv.filetypes
@@ -217,10 +174,11 @@ def save_versions_3(v, db_versions_new, db_versions_updated, projectdir,     #
 		for key, value in version_args.items():
 			if key in ('_errors', '_filetypes'):
 				if isinstance(value, (list, tuple)):
-					raise TypeError(k)
+					raise TypeError(key)
 				if db_version[key] != value\
 				   and not (not db_version[key] and not value):
 					db_version[key] = value
+					UPDATES.append((key,value))
 			else:
 				value_db = db_version[key]
 				if value_db != value:
@@ -237,27 +195,16 @@ def save_versions_3(v, db_versions_new, db_versions_updated, projectdir,     #
 
 		AFTER = {}
 		for k, v in BEFORE.items():
-			#if k=='path_root' and v in ('N:/kardemommeby/feature', 'N:/heltsuper/feature'):
-			#	db_version.path_root = ''
 			if v!= db_version[k]:
 				AFTER[k] = (v, db_version[k])
 		if AFTER:
 			print('UPDATED VERSION:\n %s' % db_version)
 			import pprint
 			print(pprint.pformat(AFTER))
-			TAG = 'pathfix-03.16'#-round2'
-			#if TAG in db_version.tagstr:
-			#	db_version.tagstr
-			if 'path_base' in AFTER and TAG not in db_version.tagstr:
-				if db_version.tagstr and db_version.tagstr!='beauty':
-					db_version.tagstr += '#'+TAG
-				else:
-					db_version.tagstr = TAG
+
 			_add_scan_metadata(db_version, AFTER)
 			qshot._BREAKPOINT
 
-	#[save_versions_2(v, db_versions_new, db_versions_updated) for v in filesystem_versions]
-	# *************************************************************************
 def _add_scan_metadata(db_version, data):
 	from qshot.lib.qpath.pathstr import size_pretty
 	if 'size' in data:
@@ -278,7 +225,6 @@ def _add_scan_metadata(db_version, data):
 		metadata = {'scan': data}
 	db_version._metadata = unicode(metadata)
 	return metadata
-
 
 def save_versions_4(db_versions_new, db_versions_updated, step, take, commit):
 	LOG.info('save_versions_4 %s %s %s' % (step, take, commit))
@@ -358,8 +304,6 @@ def set_master(versions, step, take=None, commit=False):
 				versions[0].master = take.main
 			except:
 				LOG.info('set_master: Failed to set version.master to Take.main (%s)' % take.main)
-			#if 'anim1' in versions[0].code or step=='comp':
-			#	versions[0].master = True
 		elif v.step=='sim':
 			versions[0].master = None
 		else:
@@ -368,76 +312,8 @@ def set_master(versions, step, take=None, commit=False):
 	if commit:
 		Version.commit()
 
-def set_master(versions, step, take=None, commit=False):
-	shot_ids = [v.shot_id for v in versions]
-	shot_ids = [v.shot_id for v in versions if v.shot_id is not None]
-	if len(set(shot_ids)) > 1:
-		raise qshot.exc.ArgumentError('Versions belong to more than one shot')
 
-	versions = sorted(versions, key=lambda x: x.code)
-	versions.reverse()
-
-	if step == 'render':
-		exclude = ('purge','purged','omt','missing')
-		# todo, master per layer
-		found_master = False
-		current_master = None
-		main_versions = [v for v in versions if v.layer == 'main']
-		extra_layers = [v for v in versions if v.layer != 'main']
-
-		if any([v.master is True for v in extra_layers]):
-			for v in extra_layers:
-				LOG.info('set_master: Version is master, but is not master layer: %s' % v)
-				v.master = False
-		if all([v.status in ('purge','purged','omt','missing') for v in main_versions])\
-		   and not any([v.master for v in main_versions]):
-			if main_versions:
-				LOG.info('set_master: All master layer versions are purge/omit; use last one: %s' % v)
-				# silly man, maybe there ISNT any main folder - knutsen q087.0_s029.0
-				main_versions[0].master = True
-				if commit:
-					Version.commit()
-			else:
-				LOG.info('set_master: Found no master versions on shot %s' % versions[0].shot_id)
-
-			return
-
-		for v in main_versions:
-			if v.layer == 'main':
-				if v.status in ('purge','purged','omt','missing'):
-					if v.master:
-						LOG.info('set_master: Unset master on version with status %s: %s)' % (v.status,v))
-				else:
-					if found_master:
-						if v.master is True:
-							LOG.info('set_master: Unset old master on %s; new master is %s' % (v, current_master))
-							v.master = False
-					else:
-						# first decent version
-						# todo: check length
-						if v.master in (False, None):
-							LOG.info('set_master: Set MASTER: %s' % v)
-							v.master = True
-						found_master = True
-						current_master = v
-	else:
-		if versions[0].project.technique.lower() == 'stop motion' and take:
-			print('ssdksjkdjskdj')
-			print(take)
-			# Always set master version to the main take.
-			try:
-				versions[0].master = take.main
-			except:
-				LOG.info('set_master: Failed to set version.master to Take.main (%s)' % take.main)
-			#if 'anim1' in versions[0].code or step=='comp':
-			#	versions[0].master = True
-		elif v.step=='sim':
-			versions[0].master = None
-		else:
-			if not versions[0].master:
-				versions[0].master = True # hnggggh, takes
-	if commit:
-		Version.commit()def create_new_version(project, sequence, shot, take, filesystem_version,
+def create_new_version(project, sequence, shot, take, filesystem_version,
                        code, name, layer, step):
 	fv = filesystem_version
 

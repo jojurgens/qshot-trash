@@ -2,49 +2,26 @@
 
 """
 Creates versions in Qshot by scanning a folder structure, looking for image sequneces.
-This is fairly tied up to the Qvisten pipeline.
+This is very old and very evil code.
 """
 
 from __future__ import print_function, absolute_import, division
 
 SAVED_NEW = []
-import os, sys, time
-import datetime # need this for eval
-import socket
-import warnings
+import os, time
 
 import qshot
-import _qshot_bootstrap
 from qshot import Path
-from qshot.sql.model import Version
-import qshot.api._base as api
 from qshot.lib.qpath import scandir
-import qshot.sql.model as m
 import qshot.thumbnail
-
 import qshot.lib.qpath.file_sequence as file_sequence
 from . filesystem_version import FileSystemVersion, get_path_template
-from .helpers import CODE, handle_error, FILETYPES, _timing
+from .helpers import handle_error, _timing, EMPTY_DIRS
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 LOG._important = LOG.info # temp hack
 LOG._notice = LOG.info
-
-EMPTY_DIRS = []
-TOO_SHORT = []
-TIMING = {}
-
-def _timing(func):
-	def wrapper(*args, **kwargs):
-		funcname = str(func).split(' ')[1]
-		tm = time.time()
-		result = func(*args, **kwargs)
-		TIMING.setdefault(funcname, {'calls': 0, 'time': 0})
-		TIMING[funcname]['calls'] += 1
-		TIMING[funcname]['time'] += time.time()-tm
-		return result
-	return wrapper
 
 # -----------------------------------------------------------------------------
 if 1:
@@ -57,7 +34,6 @@ if 1:
 			if not self.path_template:
 				# Use template system to get the render output path -
 				# eg G:/hakkebakke/footage/q001.0/shots/q001.0_s004.0/output_comp/VERSION/q001.0_s004.0_comp_VERSION.%04d.jpeg
-
 				step = 'render' if self.step=='preview' else self.step # cheap ugly hack
 				tpl = get_path_template(self.projectname,
 										self.seqname,
@@ -80,11 +56,6 @@ if 1:
 			self.metadata['path_template'] = self.path_template
 
 		LOG.debug('Renderdir: %s' % renderdir)
-		#if PURGE_HACK:
-		#	renderdir = renderdir.replace('N:/', '//qfile01/storage/purgatory/')
-		#	if renderdir.exists():
-		#		return renderdir
-		#	return None
 
 		if check_exists and not renderdir.exists():
 			# parent of version dir doesn't exist, abort
@@ -247,8 +218,6 @@ def extract_filesystem_version(imseqs, step='', metadata=None,
 			render_passes, beauty = None, None, imseqs
 		if not beauty:
 			return []
-			qshot.RAISE_HELL('No beauty')
-			beauty = [imseqs[0]]
 		fsversion = FileSystemVersion('code', 'name',
 									beauty, render_passes,
 									metadata = metadata)
@@ -256,11 +225,8 @@ def extract_filesystem_version(imseqs, step='', metadata=None,
 	else:
 		fsversion = FileSystemVersion('CODE', name, imseqs,
 									metadata=metadata)
-
-
 	return fsversion
 
-DIE_DIE_DIE = False # testing error reporting
 def extract_render_passes(imseqs):
 	"""Extract passes (beauty, zdepth, etc) from a list of image sequence"""
 	render_passes, beauty = None, None
@@ -287,8 +253,6 @@ def extract_render_passes(imseqs):
 				return handle_error('exr/jpg frames mismatch (%i/%i)'
 				                    % (len(main[0].frameranges['existing']),
 				                       len(main[1].frameranges['existing'])), locals())
-			if DIE_DIE_DIE:
-				return handle_error('FUCK YOU', locals())
 			return aovs, main
 
 		elif len(main)==1 and len(beauty)==2:
@@ -298,9 +262,6 @@ def extract_render_passes(imseqs):
 				return handle_error('exr/jpg frames mismatch (%i/%i)'
 				                    % (len(beauty[0].frameranges['existing']),
 				                       len(beauty[1].frameranges['existing'])), locals())
-			# q009.0_s021.0-char_line02-v002.%05d
-			if DIE_DIE_DIE:
-				return handle_error('FUCK YOU 2', locals())
 			return aovs, beauty
 
 		elif len(main)==1 and len(beauty)==1:
@@ -318,21 +279,16 @@ def extract_render_passes(imseqs):
 				#this_is_just_fucking_madness(beauty[0], main[0], DO_IT=True)
 			else:
 				return handle_error('Unknown error 7356', locals())
-			return handle_error('Total Fail 81698', locals())
 	elif main:
 		if sorted([x.filetype for x in main]) != ['exr', 'jpg']:
 			return handle_error('Did not find pair of exr and jpg', locals())
 		elif len(main)==2:
-			if DIE_DIE_DIE:
-				return handle_error('FUCK YOU 3', locals())
 			return aovs, main
 		else:
 			handle_error('Shit got sick...', locals())
 	elif beauty:
 		if sorted([x.filetype for x in beauty]) != ['exr', 'jpg']:
 			return handle_error('Total Fail 3469', locals())
-	if DIE_DIE_DIE:
-		return handle_error('FUCK YOU 4', locals())
 	return aovs, beauty
 
 def this_is_just_fucking_madness(EXR, JPG, DO_IT=True):
@@ -359,7 +315,6 @@ def this_is_just_fucking_madness(EXR, JPG, DO_IT=True):
 	print(Path(new_name).name)
 	print(Path(EXR.files[-1]).name)
 
-	#FUCKBALLS.append([f.created().str, EXR.path.parent.str, EXR.files[0].name, JPG.files[0].name])
 	if DO_IT:
 		import pprint
 		log = Path(f).parent / '.rename.txt'

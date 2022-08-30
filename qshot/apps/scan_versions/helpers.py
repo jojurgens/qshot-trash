@@ -2,6 +2,7 @@ import time
 from qshot import Path
 from qshot.qsix import unicode
 
+EMPTY_DIRS = []
 FILETYPES = ('exr', 'dpx', 'jpg', 'jpeg', 'png',
              'tga',  'cr2', 'nef', 'arw', 'tif', 'tiff') #  todo: move to config
 
@@ -74,6 +75,11 @@ def _timing(func):
 		return result
 	return wrapper
 
+
+
+class ExtractAovError(Exception):
+	pass
+
 def handle_error(message, args):
 	message = '%s: %s' % (message, args['imseqs'][0]['path'])
 	try:
@@ -82,6 +88,7 @@ def handle_error(message, args):
 		qshot.report_exception()
 	LOG.critical(message)
 	return 'FUCK', message
+
 """
 def _make_path_relative(projectdir, path_full):
 	path_root = projectdir
