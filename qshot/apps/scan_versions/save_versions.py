@@ -88,70 +88,8 @@ def save_versions(projectdir,
 	del(db_versions)
 
 	for v in versions_on_disk:
-# Ugly refactor bonanza............................................................#
-		save_versions_2(v, db_versions_new, db_versions_updated, projectdir,       #
-		                step, args, db_version_dict)                               #
-                                                                                   #
-	x = save_versions_4(db_versions_new, db_versions_updated,                      #
-	                    step, args['take'], commit)                                #
-	return x                                                                       #
-                                                                                   #
-def save_versions_2(v, db_versions_new, db_versions_updated, projectdir,           #
-			   step, args, db_version_dict,                                        #
-			   ):                                                                  #
-	# Refactoring this to a separate method, but keeping it inline weaved together #
-	# with save_versions so that we can diff against older code"""                 #
-	if 1:                                                                          #
-# end Ugly refactor bonanza .......................................................#
-		# Wy the fuck: FileSystemVersion has wrong path_root/path_base
-		# v.path_root = N:/kardemommeby
-		# v.path_base = feature/output/render/q003.0/shots/q003.0_s003.0/char1-v001/q003.0_s003.0-char1-v001.%05d.%s
-		# fix later
-		##v.path_root, v.path_base = _make_path_relative(projectdir, v.path_full)
-		# todo 2014-10-03 normalize, use some qpath.compare function?
-
-# Ugly refactor bonanza............................................................#
-		save_versions_3(v, db_versions_new, db_versions_updated, projectdir,  #
-							 step, args, db_version_dict)                          #
-                                                                                   #
-def create_new_version(v, db_versions_new, step, args):                            #
-	# Separating one giant function into many, but keeping them weaved             #
-	# into another in order to preserve diffing until done                         #
-	code = args['code']; name = args['name']; layer = args['layer'];               #
-	project = args['project']; sequence = args['sequence']    #                    #
-	shot = args['shot']; take = args['take']                                       #
-	v.metadata.update({                                                            #
-		'projectname': args['project'].code,                                       #
-		'shotname': args['shot'].code                                              #
-		})                                                                         #
-	if 1:                                                                          #
-		if 1:                                                                      #
-# end Ugly refactor bonanza .......................................................#
-			# 2015-02-27: only set code,layer,step,project shot etc on NEW versions
-			##if isDragNDropHack:
-			##	code = Path(versions_on_disk[0].files[0]).splitnum('%', True).name
-			##	name = code
-			##	layer = 'unknown'
-			name, code, layer = args['name'],args['code'],args['layer']
-			if (name,code,layer) == (None, None, None):
-				name, code, layer = CODE(v.metadata['projectname'], step,
-				                         v.metadata['shotname'], v.path_base)
-			db_version_args = dict(code = code,
-			                       name = name,
-			                       layer = layer,
-			                       step = step,
-			                       project = project,
-			                       sequence = sequence,
-			                       shot = shot,
-			                       take = take)
-			db_version = Version(**db_version_args)
-			db_version.__NEW__ = True
-			db_versions_new.append(db_version)
-
-			LOG._important(("CREATE VERSION: code='{code}', layer='{layer}', step='{step}',"
-			               " project='{project.code}', shot='{shot.code}', take={take}")
-			              .format(**db_version_args))
-			del(db_version_args)
+		save_versions_3(v, db_versions_new, db_versions_updated, projectdir,
+		                step, args, db_version_dict)
 
 			#if commit:
 			Version.session.add(db_version)
@@ -192,6 +130,19 @@ def save_versions_3(v, db_versions_new, db_versions_updated, projectdir,     #
 				qshot._BREAKPOINT # no path change                                #
 # end Ugly refactor bonanza ......................................................#
 
+		if db_version is None:
+			fv.metadata.update({
+				'projectname': args['project'].code,
+				'shotname': args['shot'].code
+				})
+			db_version = create_new_version(
+			    args['project'], args['sequence'], args['shot'], args['take'],
+			    fv, args['code'], args['name'], args['layer'], step)
+
+			db_versions_new.append(db_version)
+			db_version.__NEW__ = True
+		else:
+			BEFORE = db_version.DATA.copy()
 
 			LOG._important('UPDATE VERSION %s' % db_version)
 			db_version.__NEW__ = False
@@ -344,9 +295,6 @@ def save_versions_4(db_versions_new, db_versions_updated, step, take, commit):
 
 	if commit:
 		Version.session.commit()
-	if db_versions_new:
-		SAVED_NEW.extend(db_versions_new)
-
 ##		LOG.info('\n'.join(['[SCAN_VERSIONS] Created %s' % v for v in db_versions_new]))
 
 	return db_versions_new, db_versions_updated
@@ -489,4 +437,27 @@ def set_master(versions, step, take=None, commit=False):
 			if not versions[0].master:
 				versions[0].master = True # hnggggh, takes
 	if commit:
-		Version.commit()
+		Version.commit()def create_new_version(project, sequence, shot, take, filesystem_version,
+                       code, name, layer, step):
+	fv = filesystem_version
+
+	# 2015-02-27: only set code,layer,step,project shot etc on NEW versions
+	if (name,code,layer) == (None, None, None):
+		name, code, layer = CODE(project.code, step, shot.code,
+		                         filesystem_version.path_base)
+	db_version_args = dict(code = code,
+                           name = name,
+                           layer = layer,
+                           step = step,
+                           project = project,
+                           sequence = sequence,
+                           shot = shot,
+	                       take = take)
+	db_version = Version(**db_version_args)
+
+	LOG.info(("CREATE VERSION: code='{code}', layer='{layer}', step='{step}',"
+	          " project='{project.code}', shot='{shot.code}', take={take}")
+	         .format(**db_version_args))
+
+	Version.session.add(db_version)
+	return db_version
