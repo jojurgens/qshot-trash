@@ -34,7 +34,7 @@ import qshot.thumbnail
 
 import qshot.lib.qpath.file_sequence as file_sequence
 from . filesystem_version import FileSystemVersion, get_path_template
-from .helpers import CODE, handle_error, _make_path_relative, FILETYPES, _timing
+from .helpers import CODE, handle_error, FILETYPES, _timing, _make_path_relative_HACK
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
@@ -515,12 +515,13 @@ def save_versions(projectdir,
 				# match on parent folder, since registered ilename may have changed
 				# (beauty/main)
 				parentdir = Path(v.path_base).parent.lower()
+				parentdir2 =_make_path_relative_HACK(parentdir)
 				#if parentdir in db_version_dict:
 				#	#print(db_version_dict[parentdir])
 				#	#print(v)
 				#	raise Exception('Duplicate version: %s' % parentdir)
-				db_version_dict.setdefault(parentdir, [])
-				db_version_dict[parentdir].append(v)
+				db_version_dict.setdefault(parentdir2, [])
+				db_version_dict[parentdir2].append(v)
 		#dict((v.path_base.lower(), v) for v in db_versions)
 	else:
 		db_version_dict = db_versions
@@ -546,7 +547,7 @@ def save_versions_2(v, db_versions_new, db_versions_updated, projectdir,        
 		# v.path_root = N:/kardemommeby
 		# v.path_base = feature/output/render/q003.0/shots/q003.0_s003.0/char1-v001/q003.0_s003.0-char1-v001.%05d.%s
 		# fix later
-		v.path_root, v.path_base = _make_path_relative(projectdir, v.path_full)
+		##v.path_root, v.path_base = _make_path_relative(projectdir, v.path_full)
 		# todo 2014-10-03 normalize, use some qpath.compare function?
 
 # Ugly refactor bonanza............................................................#
@@ -604,10 +605,13 @@ def save_versions_3(v, db_versions_new, db_versions_updated, projectdir,     #
 	fv = v # changing to this, but want to preserve as much diff as possible      #
 	rotate = args['rotate']                                                       #
 	sequence, shot = args['sequence'], args['shot']                               #
-	parentdir = Path(v.path_base).parent.lower()                                  #
-	db_version = db_version_dict.get(parentdir)                                   #
+
+	parentdir = Path(fv.path_base).parent.lower()
+	parentdir2 = _make_path_relative_HACK(parentdir) #2022-08 fix
+	db_version = db_version_dict.get(parentdir2)                                   #
+
 	if db_version and len(db_version)>1:                                          #
-		#raise Exception('Duplicate')                                             #
+		qshot.report_message('Diplicate version: %s' % fv.path_full)                                             #
 		return
 	elif db_version:                                                              #
 		db_version = db_version[0]                                                #
@@ -753,6 +757,8 @@ def _add_scan_metadata(db_version, data):
 		data['filenames'] = (
 		    Path(data['path_base'][0]).name if data['path_base'][0] else None,
 		    Path(data['path_base'][1]).name if data['path_base'][1] else None)
+		# some new bug, boohoo
+		data['filenames'] = sorted(set(data['filenames']))
 		data.pop('path_base')
 	if db_version._metadata:
 		metadata = eval(db_version._metadata)

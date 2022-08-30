@@ -82,7 +82,7 @@ def handle_error(message, args):
 		qshot.report_exception()
 	LOG.critical(message)
 	return 'FUCK', message
-
+"""
 def _make_path_relative(projectdir, path_full):
 	path_root = projectdir
 	path_full = path_full.replace('\\','/')
@@ -104,3 +104,11 @@ def _make_path_relative(projectdir, path_full):
 	for ext in FILETYPES:
 		path_base = path_base.replace('.'+ext, '.%s')
 	return path_root, path_base
+"""
+
+def _make_path_relative_HACK(path):
+	# just screw it
+	if 'output' in path and not path.startswith('output'):
+		return  Path('output' + path.split('output')[-1])
+	else:
+		return Path(path)
