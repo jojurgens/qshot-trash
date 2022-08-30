@@ -128,7 +128,7 @@ def showTagDialog(menu, entities, column, caller):
 		##	print(repr(err))
 
 	entities = [ x.sourcedata for x in menu.selected ]
-	app = getattr(menu, 'APP', getattr(menu, 'APP_HACK'))
+	app = qshot.core.get_app(menu)
 	project_id = None if entities[0]['entity_type']=='Computer' else entities[0]['project_id']
 	widget = menu.tagEditor = TagDialog(menu, app, column,
 										entities[0]['entity_type'],

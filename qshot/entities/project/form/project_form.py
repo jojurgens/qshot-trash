@@ -32,11 +32,14 @@ class VeryNewForm(entity_form.Form):
 
 	def loadForm(self, rows, **xx):
 		super(VeryNewForm, self).loadForm(rows)
-		conditionHack = {'conditions': {
-				'conditions': [{'_hello': u'dfwpfouwhfeu',
-                                'conditions': [['projectname', 'is', rows[0]['code']]],
-                                'operator': 'all'}]}}
-		self.rolePage._on_sidebar_filters_changed(filters=conditionHack)
+		if rows:
+			conditionHack = {'conditions': {
+					'conditions': [{'_hello': u'dfwpfouwhfeu',
+									'conditions': [['projectname', 'is', rows[0]['code']]],
+									'operator': 'all'}]}}
+			self.rolePage._on_sidebar_filters_changed(filters=conditionHack)
+		else:
+			self.rolePage._clearPage()
 
 	def populateWidgets(self):
 		for column, values in [

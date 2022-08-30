@@ -17,6 +17,6 @@ import qshot.apps.qclock.config as qcl
 LOG = qshot.loggers.getLogger(__name__)
 
 class ToolBar(toolbar3.ToolBar):
-	pass
-	#def _addToolBarItems(self):
-	#	pass
+	def _addToolBarItems(self):
+		self.mainLayout.addWidget(QtGui.QLabel("This is a read only view of Qore's data, for testing only at this point."
+											   "\nRoles/positions on projects must be set in Qore"))
