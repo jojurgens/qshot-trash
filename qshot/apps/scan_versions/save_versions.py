@@ -34,15 +34,14 @@ import qshot.thumbnail
 
 import qshot.lib.qpath.file_sequence as file_sequence
 from . filesystem_version import FileSystemVersion, get_path_template
+from .helpers import CODE, handle_error, _make_path_relative, FILETYPES, _timing
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 LOG._important = LOG.info # temp hack
 LOG._notice = LOG.info
 
-FILETYPES = ('exr', 'dpx', 'jpg', 'jpeg', 'png',
-             'tga',  'cr2', 'nef', 'arw', 'tif', 'tiff') #  todo: move to config
-
+'''
 EMPTY_DIRS = []
 TOO_SHORT = []
 TIMING = {}
@@ -57,10 +56,10 @@ def _timing(func):
 		TIMING[funcname]['time'] += time.time()-tm
 		return result
 	return wrapper
-
+'''
 class ExtractAovError(Exception):
 	pass
-
+'''
 def CODE(projectname, step, shotname, path):
 	"""	Big and messy function that figures out the name, code and layer for given
 	version. This contains a lot of obsolete code from Knutsen, and needs a
@@ -117,10 +116,10 @@ def extract_layer_name(projectname, step, shotname, path, versiondir):
 			layer = layer[:layer.find(end)]
 
 	return layer
-
+'''
 
 # -----------------------------------------------------------------------------
-if 1:
+'''if 1:
 	def get_render_rootdir(projectname, seqname, shotname, projectdir, step,
 	                       path_template='', check_exists=True):
 		self = qshot.sdict(**locals())
@@ -281,14 +280,14 @@ def	find_filesystem_versions(step,
 
 def extract_filesystem_version(imseqs, step='', metadata=None,
                                version_class=None, extract_passes=True):
-	'''Extracts version from a list of image sequences (``qpath.imseq.Imseq``),
+	"""Extracts version from a list of image sequences (``qpath.imseq.Imseq``),
 	or a list of files.
 
 	Returns a list of `qpath.imseq.FileSystemVersion`` objects, unless an alternate
 	``version_class`` is passed.
 
 	NOTE: We are assuming that the current folder only contains ONE version for ONE shot
-	'''
+	"""
 	# TODO: Handle multiple versions per folder?
 	# TODO: ImSeq, this and FileSystemVersion need merging 2019-04-24
 	if not imseqs:
@@ -447,6 +446,7 @@ def this_is_just_fucking_madness(EXR, JPG, DO_IT=True):
 	print('-'*100)
 # corrupt: N:\kardemommeby\feature\output\render\q009.0\shots\q009.0_s021.0\char_line02-v001
 
+
 def handle_error(message, args):
 	message = '%s: %s' % (message, args['imseqs'][0]['path'])
 	try:
@@ -476,7 +476,7 @@ def _make_path_relative(projectdir, path_full):
 	# oh but what the FUCK, man. Fix this bug. Using path_full above, and that HAS extension
 	for ext in FILETYPES:
 		path_base = path_base.replace('.'+ext, '.%s')
-	return path_root, path_base
+	return path_root, path_base'''
 
 @_timing
 def save_versions(projectdir,
@@ -924,7 +924,7 @@ def set_master(versions, step, take=None, commit=False):
 				versions[0].master = True # hnggggh, takes
 	if commit:
 		Version.commit()
-
+'''
 #@_timing
 def scan_sequence(projectname, step='', seqname='', shotnames=None, callback=None):
 	# find given project in db
@@ -1199,7 +1199,7 @@ def _VERSION_DROP_HACK_(shot, dropped):
 	          renderdir = dropped,
 	          search_subdirs=False, # hm - maybe a gui option for this, or a separate batch function
 	          isDragNDropHack=True)
-
+'''
 # def save_versions_3
 """if not sequence and shot:
 	if db_version.sequence_id != shot.sequence_id:

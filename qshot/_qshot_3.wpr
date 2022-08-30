@@ -5029,7 +5029,19 @@ proj.file-list = [loc('../manage.py'),
                   loc('../_init_qt.py'),
                   loc('../_qshot_bootstrap.py')]
 proj.file-type = 'shared'
-proj.launch-config = {loc('../../../QSCRIPTS/studio/studio-master/scripts/git_update.py'): ('p'\
+proj.launch-config = {loc('file:S:/pipeline/qscripts/qscripts/qscripts-dev/qscripts/apps/arnold/assprobe/move_to_cloud.py'): ('p'\
+        'roject',
+        (u'219291',
+         '')),
+                      loc('file:S:/pipeline/qscripts/qscripts/qscripts-dev/qscripts/apps/arnold/assprobe/move_to_hq.py'): ('p'\
+        'roject',
+        (u'220806',
+         '')),
+                      loc('file:S:/pipeline/qscripts/studio/studio-dev/studio/environment/environment.py'): ('p'\
+        'roject',
+        (u'maya knutsen2   -qrender3 dev -file "N:\\knutsen2\\footage\\q058.0\\light\\q058.0_light.ma"',
+         '')),
+                      loc('../../../QSCRIPTS/studio/studio-master/scripts/git_update.py'): ('p'\
         'roject',
         (u'C:\\qvisten_pipeline\\QSCRIPTS',
          '')),
@@ -5093,7 +5105,7 @@ proj.launch-config = {loc('../../../QSCRIPTS/studio/studio-master/scripts/git_up
         (u'-log_broadcast -logwindow -loglevel DEBUG\n',
          '')),
                       loc('apps/scan_versions/__main__.py'): ('project',
-        (u'-project kardemommeby -steps render preview -shots q027.0_s001.0 -loglevel DEBUG',
+        (u'-project kutoppen3 -steps preview -shots q002.0_s006.0 -loglevel DEBUG -skip_thumbnails -manifest "\\\\storage\\kutoppen3\\feature\\output\\preview\\q002.0\\shots\\q002.0_s006.0\\\\main-v002\\_submitdata_2022-08-29_18.31.39.json" -render_dirs "//storage/kutoppen3/feature/output/preview/q002.0/shots/q002.0_s006.0//main-v002"',
          '')),
                       loc('apps/scan_versions/scan_versions.py'): ('project',
         (u'-project kardemommeby -steps render preview -shots q027.0_s001.0 -loglevel DEBUG',
@@ -5152,16 +5164,4 @@ proj.launch-config = {loc('../../../QSCRIPTS/studio/studio-master/scripts/git_up
                       loc('../../../qshot/scripts/qshot_command.py'): ('proj'\
         'ect',
         (u'update',
-         '')),
-                      loc('file:S:/pipeline/qscripts/qscripts/qscripts-dev/qscripts/apps/arnold/assprobe/move_to_cloud.py'): ('p'\
-        'roject',
-        (u'219291',
-         '')),
-                      loc('file:S:/pipeline/qscripts/qscripts/qscripts-dev/qscripts/apps/arnold/assprobe/move_to_hq.py'): ('p'\
-        'roject',
-        (u'220806',
-         '')),
-                      loc('file:S:/pipeline/qscripts/studio/studio-dev/studio/environment/environment.py'): ('p'\
-        'roject',
-        (u'maya knutsen2   -qrender3 dev -file "N:\\knutsen2\\footage\\q058.0\\light\\q058.0_light.ma"',
          ''))}

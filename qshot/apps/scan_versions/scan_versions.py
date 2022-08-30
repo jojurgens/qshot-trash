@@ -8,9 +8,11 @@ This is fairly tied up to the Qvisten pipeline.
 # *
 #   **
 #      ***
-#         This code is ugly as sin because we're in the middle of a refactor here.
-#            Will be cleaned up once we know it's stable - but keeping uglinness
-#         for now in order to make diffing and blame easier
+#         HERE BE DRAGONS!
+#            This code is ugly as sin because we're in the middle of a refactor here.
+#               This will be cleaned up once we know it's stable - but keeping uglinness
+#            for now in order to make diffing and blame easier
+#         (the BLAME part is partcularly important)
 #      ***
 #   **
 # *
@@ -34,33 +36,25 @@ import qshot.thumbnail
 
 import qshot.lib.qpath.file_sequence as file_sequence
 from . filesystem_version import FileSystemVersion, get_path_template
+from .find_versions import get_render_rootdir, find_filesystem_versions
+from .helpers import CODE, handle_error, _make_path_relative, FILETYPES, _timing
+from .save_versions import save_versions
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 LOG._important = LOG.info # temp hack
 LOG._notice = LOG.info
 
-FILETYPES = ('exr', 'dpx', 'jpg', 'jpeg', 'png',
-             'tga',  'cr2', 'nef', 'arw', 'tif', 'tiff') #  todo: move to config
-
+"""
 EMPTY_DIRS = []
 TOO_SHORT = []
 TIMING = {}
 
-def _timing(func):
-	def wrapper(*args, **kwargs):
-		funcname = str(func).split(' ')[1]
-		tm = time.time()
-		result = func(*args, **kwargs)
-		TIMING.setdefault(funcname, {'calls': 0, 'time': 0})
-		TIMING[funcname]['calls'] += 1
-		TIMING[funcname]['time'] += time.time()-tm
-		return result
-	return wrapper
+"""
 
 class ExtractAovError(Exception):
 	pass
-
+'''
 def CODE(projectname, step, shotname, path):
 	"""	Big and messy function that figures out the name, code and layer for given
 	version. This contains a lot of obsolete code from Knutsen, and needs a
@@ -117,9 +111,10 @@ def extract_layer_name(projectname, step, shotname, path, versiondir):
 			layer = layer[:layer.find(end)]
 
 	return layer
-
+'''
 
 # -----------------------------------------------------------------------------
+'''
 if 1:
 	def get_render_rootdir(projectname, seqname, shotname, projectdir, step,
 	                       path_template='', check_exists=True):
@@ -281,14 +276,14 @@ def	find_filesystem_versions(step,
 
 def extract_filesystem_version(imseqs, step='', metadata=None,
                                version_class=None, extract_passes=True):
-	'''Extracts version from a list of image sequences (``qpath.imseq.Imseq``),
+	"""Extracts version from a list of image sequences (``qpath.imseq.Imseq``),
 	or a list of files.
 
 	Returns a list of `qpath.imseq.FileSystemVersion`` objects, unless an alternate
 	``version_class`` is passed.
 
 	NOTE: We are assuming that the current folder only contains ONE version for ONE shot
-	'''
+	"""
 	# TODO: Handle multiple versions per folder?
 	# TODO: ImSeq, this and FileSystemVersion need merging 2019-04-24
 	if not imseqs:
@@ -455,7 +450,6 @@ def handle_error(message, args):
 		qshot.report_exception()
 	LOG.critical(message)
 	return 'FUCK', message
-
 def _make_path_relative(projectdir, path_full):
 	path_root = projectdir
 	path_full = path_full.replace('\\','/')
@@ -478,6 +472,9 @@ def _make_path_relative(projectdir, path_full):
 		path_base = path_base.replace('.'+ext, '.%s')
 	return path_root, path_base
 
+'''
+#
+'''
 @_timing
 def save_versions(projectdir,
                   filesystem_versions,
@@ -515,6 +512,13 @@ def save_versions(projectdir,
 				# match on parent folder, since registered ilename may have changed
 				# (beauty/main)
 				parentdir = Path(v.path_base).parent.lower()
+
+				# 2022: FUCK ME - getting a total mess here due to variations
+				# between using relative and absolute paths
+				# Just split on outout dir and hope for the best
+				if 'output' in parentdir and not parentdir.startswith('output'):
+					parentdir = 'output' + parentdir.split('output')[-1]
+
 				#if parentdir in db_version_dict:
 				#	#print(db_version_dict[parentdir])
 				#	#print(v)
@@ -605,36 +609,45 @@ def save_versions_3(v, db_versions_new, db_versions_updated, projectdir,     #
 	rotate = args['rotate']                                                       #
 	sequence, shot = args['sequence'], args['shot']                               #
 	parentdir = Path(v.path_base).parent.lower()                                  #
+
+
+	# fuck fuck fuck
+	if 'output' in parentdir and not parentdir.startswith('output'):
+		parentdir = 'output' + parentdir.split('output')[-1]
+
+
 	db_version = db_version_dict.get(parentdir)                                   #
 	if db_version and len(db_version)>1:                                          #
-		#raise Exception('Duplicate')                                             #
+		qshot.report_message('Duplicate versions', 'error',
+		                     payload_data=qshot._entity_hash(db_version))                                             #
 		return
 	elif db_version:                                                              #
 		db_version = db_version[0]                                                #
                                                                                   #
+
 
 	if 1:                                                                         #
 		BEFORE = {}
 		if db_version is None:                                                    #
 			db_version = create_new_version(fv, db_versions_new, step, args)       #
 		else:                                                                     #
-			BEFORE = db_version.DATA.copy()                                       #
-                                                                                  #
-			CHANGED_PATH = (fv.path_base.lower()!=db_version.path_base.lower()    #
-							and Path(db_version.path_base).parent.lower()==parentdir)
-			if CHANGED_PATH:                                                      #
-				qshot._BREAKPOINT                                                 #
-			else:                                                                 #
-				qshot._BREAKPOINT # no path change                                #
+			##BEFORE = db_version.DATA.copy()                                       #
+            ##                                                                      #
+			##CHANGED_PATH = (fv.path_base.lower()!=db_version.path_base.lower()    #
+			##				and Path(db_version.path_base).parent.lower()==parentdir)
+			##if CHANGED_PATH:                                                      #
+			##	qshot._BREAKPOINT                                                 #
+			##else:                                                                 #
+			##	qshot._BREAKPOINT # no path change                                #
 # end Ugly refactor bonanza ......................................................#
-
-
+            ##
+            ##
 			LOG._important('UPDATE VERSION %s' % db_version)
 			db_version.__NEW__ = False
 			db_versions_updated.append(db_version)
 
 		##if fv.path_base == db_version.path_base:
-		##	return
+		##	return _metadata
 		##if 'beauty' not in db_version.path_base:# and 'beauty' in fv.path_base:
 		##	return
 		##print('%s\n%s' % (db_version.path_base, fv.path_base))
@@ -924,7 +937,7 @@ def set_master(versions, step, take=None, commit=False):
 				versions[0].master = True # hnggggh, takes
 	if commit:
 		Version.commit()
-
+'''
 #@_timing
 def scan_sequence(projectname, step='', seqname='', shotnames=None, callback=None):
 	# find given project in db

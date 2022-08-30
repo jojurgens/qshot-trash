@@ -34,14 +34,12 @@ import qshot.thumbnail
 
 import qshot.lib.qpath.file_sequence as file_sequence
 from . filesystem_version import FileSystemVersion, get_path_template
+from .helpers import CODE, handle_error, _make_path_relative, FILETYPES, _timing
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 LOG._important = LOG.info # temp hack
 LOG._notice = LOG.info
-
-FILETYPES = ('exr', 'dpx', 'jpg', 'jpeg', 'png',
-             'tga',  'cr2', 'nef', 'arw', 'tif', 'tiff') #  todo: move to config
 
 EMPTY_DIRS = []
 TOO_SHORT = []
@@ -61,7 +59,7 @@ def _timing(func):
 class ExtractAovError(Exception):
 	pass
 
-def CODE(projectname, step, shotname, path):
+'''def CODE(projectname, step, shotname, path):
 	"""	Big and messy function that figures out the name, code and layer for given
 	version. This contains a lot of obsolete code from Knutsen, and needs a
 	big cleanup as soon as possible"""
@@ -116,7 +114,7 @@ def extract_layer_name(projectname, step, shotname, path, versiondir):
 		if layer.endswith(end):
 			layer = layer[:layer.find(end)]
 
-	return layer
+	return layer'''
 
 
 # -----------------------------------------------------------------------------
@@ -446,7 +444,7 @@ def this_is_just_fucking_madness(EXR, JPG, DO_IT=True):
 				return
 	print('-'*100)
 # corrupt: N:\kardemommeby\feature\output\render\q009.0\shots\q009.0_s021.0\char_line02-v001
-
+'''
 def handle_error(message, args):
 	message = '%s: %s' % (message, args['imseqs'][0]['path'])
 	try:
@@ -1199,7 +1197,7 @@ def _VERSION_DROP_HACK_(shot, dropped):
 	          renderdir = dropped,
 	          search_subdirs=False, # hm - maybe a gui option for this, or a separate batch function
 	          isDragNDropHack=True)
-
+'''
 # def save_versions_3
 """if not sequence and shot:
 	if db_version.sequence_id != shot.sequence_id:
