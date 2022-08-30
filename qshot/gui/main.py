@@ -45,7 +45,6 @@ Qshot 2.7.9
 Qshot-Maya
    Still used in a limited number of scripts that run in Maya.
    This is the C:/qvisten_pipeline/qshot-maya folder.
-   To be deprecated in the next couple of weeks
 Qshot 3.5-beta
    1 year old Qshot version with earlier version of API 2.0. This is only used
    inside Maya, and will probably remain in use until Qshot 4 is released

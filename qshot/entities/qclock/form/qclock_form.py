@@ -44,7 +44,10 @@ class FormWidget(entity_form.FormWidget):
 	def __init__(self, *x, **xx):
 		super(FormWidget, self).__init__(*x, **xx)
 		app = qshot.get_app(self)
-		app._app_connect(self)
+		try:
+			app._app_connect(self.objectName(), self)
+		except:
+			app.register_widget(self.objectName(), self)
 		self._currentRow = {'id': -1}
 
 	def build(self, uiClass):
