@@ -115,11 +115,11 @@ class FileSequence(object):
 		# wait til after hakke
 		base, num, ext = pathstr.splitnum(first_file, '%')
 		path_full = ''.join([base, num, ext])
-		if not _PY3:
-			import qshot.projectpaths.resolve_path as resolve_path
-			self.path_root, self.path_base = resolve_path.split_project(path_full)
-			self.path_full = resolve_path._normpath(path_full)
-			#LOG.nag('Inited %s' % repr(self))
+		#if not _PY3:
+		import qshot.projectpaths.resolve_path2 as resolve_path2
+		self.path_root, self.path_base = resolve_path2.split_project(path_full)
+		self.path_full = resolve_path2._normpath(path_full)
+		#LOG.nag('Inited %s' % repr(self))
 
 	def __repr__(self):
 		try:
