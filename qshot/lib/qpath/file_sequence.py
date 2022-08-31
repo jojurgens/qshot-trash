@@ -116,9 +116,9 @@ class FileSequence(object):
 		base, num, ext = pathstr.splitnum(first_file, '%')
 		path_full = ''.join([base, num, ext])
 		if not _PY3:
-			import qshot.projectpaths.resolve_path as resolve_path
-			self.path_root, self.path_base = resolve_path.split_project(path_full)
-			self.path_full = resolve_path._normpath(path_full)
+			import qshot.projectpaths.resolve_path_old as resolve_path_old
+			self.path_root, self.path_base = resolve_path_old.split_project(path_full)
+			self.path_full = resolve_path_old._normpath(path_full)
 			#LOG.nag('Inited %s' % repr(self))
 
 	def __repr__(self):

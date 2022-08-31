@@ -26,10 +26,10 @@ ap2_assetdir_from_entity = ap2_assetdir_from_entity
 195:                            import qshot.projectpaths.assetpath2 as asp2
 """
 import os, time
-from resolve_path import ResolvePathError
 import qshot
 from qshot import Path, constants
 import qshot.lib.helpers as h
+from qshot.projectpaths.resolve.helpers import ResolvePathError
 
 BUNNY_ROOT = '//storage01/pipeline/pipeline/test_projects/qshot_test_projects2/big_buck_bunny'
 _TEST_DATA = {
