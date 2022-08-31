@@ -11,14 +11,15 @@ if _PY3:
 		return list(map(typ, values))
 	## todo: ntpath.splitunc
 
+import qshot
+from qshot.lib.helpers import group_ranges, range_str
+import qshot.lib.timedate as timedate
 
 from . import Path
 from . import pathstr
 from . import FILETYPES_IMAGE
 from qshot.qsix import MAP
 
-from qshot.lib.helpers import group_ranges, range_str
-import qshot.lib.timedate as timedate
 
 MINIMUM_LENGTH = 12
 LOG = logging.getLogger(__name__)
@@ -115,10 +116,30 @@ class FileSequence(object):
 		# wait til after hakke
 		base, num, ext = pathstr.splitnum(first_file, '%')
 		path_full = ''.join([base, num, ext])
-		#if not _PY3:
-		import qshot.projectpaths.resolve_path2 as resolve_path2
-		self.path_root, self.path_base = resolve_path2.split_project(path_full)
-		self.path_full = resolve_path2._normpath(path_full)
+
+		import qshot.projectpaths.resolve_path_old as resolve_path_old
+		import qshot.projectpaths.resolve as resolve
+
+		self.path_root, self.path_base = resolve_path_old.split_project(path_full)
+		self.path_full = resolve_path_old._normpath(path_full)
+
+		path_root2, path_base2  = resolve.split_projectdir(path_full)
+		if (path_root2 != self.path_root) \
+		   or (path_base2 != self.path_base) \
+		   or resolve.normpath(path_full) != self.path_full:
+			payload_data = {
+				'path_full': path_full,
+				'root_old': self.path_root,
+				'base_old': self.path_base,
+				'normpath_old': self.path_full,
+				'root_new': path_root2,
+				'base_new': path_base2,
+				'normpath_new': path_base2
+				}
+			qshot.report_message('Path resolve mismatch', 'warn',
+								 payload_data=payload_data)
+			qshot.RAISE_HELL('Path resolve mismatch')
+
 		#LOG.nag('Inited %s' % repr(self))
 
 	def __repr__(self):

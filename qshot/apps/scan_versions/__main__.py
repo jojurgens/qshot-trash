@@ -153,4 +153,6 @@ if __name__=='__main__':
 -project heltsuper -steps cache_anim -shots q901.0_s001.0 -loglevel DEBUG -skip_thumbnails -manifest "//qfile02.qvisten.no/heltsuper/feature/output/cache_anim/q901.0/shots/q901.0_s001.0/main/v001/preview/_submitdata_2022-04-07_21.19.57.json" -render_dirs "//qfile02.qvisten.no/heltsuper/feature/output/cache_anim/q901.0/shots/q901.0_s001.0/main/v001/preview" -set_version_status rev -set_task_status view
 
 -project kutoppen3 -steps preview -shots q002.0_s001.0 q002.0_s002.0 q002.0_s003.0 q002.0_s004.0 q002.0_s005.0 q002.0_s006.0 q002.0_s007.0 q002.0_s008.0 -loglevel DEBUG
+
 """
+
