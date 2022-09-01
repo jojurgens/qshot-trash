@@ -1,3 +1,6 @@
+"""
+This module will be deprecated. Try to use qshot.projectpaths.resolve
+"""
 from __future__ import print_function
 from __future__ import division
 import os

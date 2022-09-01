@@ -196,10 +196,15 @@ show_render_page.__doc__ = """Show render page on project that have Renderjob da
 This takes project_id, not projectname"""
 # .............................................................................
 
-show_taskstatus = \
-    BooleanConfig(False, true_query=("SELECT id FROM Project WHERE properties LIKE '%show_taskStatusGui%'"))
-grid_shot__show_set.__doc__ = """\
-Show the Task Status button in the Asset and Shot page toolbars"""
+show_taskstatus_seq = \
+    BooleanConfig(False, true_query=("SELECT id FROM Project WHERE properties LIKE '%show_taskStatusGui_seq%'"))
+show_taskstatus_seq.__doc__ = """\
+Show the Task Status button in the Seq/Shot page toolbars"""
+
+show_taskstatus_asset = \
+    BooleanConfig(False, true_query=("SELECT id FROM Project WHERE properties LIKE '%show_taskStatusGui_asset%'"))
+show_taskstatus_asset.__doc__ = """\
+Show the Task Status button in the Shot page toolbars"""
 # .............................................................................
 
 ### PATHS

@@ -101,7 +101,7 @@ def execute_fm_query(querystr, commit=False, use_default_connection=True,
 		from .credentials import very_secret_login
 		connection = pymysql.connect(cursorclass=pymysql.cursors.DictCursor,
 									 charset="utf8",
-									 *very_secret_login)
+									 **very_secret_login)
 
 		cursor = connection.cursor()
 		close = True

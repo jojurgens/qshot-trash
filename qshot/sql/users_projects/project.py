@@ -63,7 +63,7 @@ class Project(_b.EntityBase, _b.DeclarativeBase,
 	maya_version         = sq.Column(sq.String(16), default='',
 									 doc=tooltips.ProjectColumns.maya_version.replace('\n', ' '))
 
-	if config._DEPARTMENT_ROLES:
+	if qshot._QPROJECT:
 		# funky business
 		roles = relationship(
 				'Role',

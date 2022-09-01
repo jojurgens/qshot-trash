@@ -328,7 +328,8 @@ def dataSetter_code(item, rowObject, colConfig, rowData):
 	# highlight step
 	animatic = False
 	for x in ('animatic1','animatic2','animatic35','animatic3',
-	          'animatic4','animatic5','animatic5'):
+	          'animatic4','animatic5','animatic5',
+			  'animatic01','animatic02','animatic03', 'animatic05'):
 		if x in text:
 			animatic = True
 			text.replace(x, '<FONTCOLOR=#3c6>%s</font>' % x)
@@ -356,7 +357,10 @@ def dataSetter_code(item, rowObject, colConfig, rowData):
 				text = text.replace(layershort, '<FONTCOLOR=#fc6>%s</font>'%layershort)
 
 	# Add version to code, not to grouping value
+	# NO, bad idea! This makes it impossible to find versions with duplicate code
+	# Should proibably use Version.name for this or somnething?
 	result['group'] = text
+	"""
 	if text[-5:-2] == '-v0':
 		result['group'] = text[:-5]
 		text = text[:-5] + '-<FONTCOLOR=#cf6>' + text[-4:] + '</font>'
@@ -370,7 +374,7 @@ def dataSetter_code(item, rowObject, colConfig, rowData):
 			if len(splot)==2:
 				result['group'] = splat[0]
 				text = '%s_<FONTCOLOR=#cf6>v0%s</font>_%s' % (splat[0], splot[0],splot[1])
-
+	"""
 	if '_main-' in text and layer!='main':
 		text = text.replace('_main-', '_<FONTCOLOR=#B6B6B4>main</font>-') # gray cloud
 		result['group'] = result['group'].replace('_main-', '_<FONTCOLOR=#B6B6B4>main</font>-')

@@ -49,7 +49,7 @@ class User(_b.EntityBase, _b.DeclarativeBase,
 	#shotgun_status= _DEFERRED(sq.Column(sq.String(16)))
 	#settings      = sq.Column(sq.PickleType)
 
-	if config._DEPARTMENT_ROLES:
+	if qshot._QPROJECT:
 		# funky business
 		roles = relationship(
 				'Role',

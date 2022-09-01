@@ -2,10 +2,11 @@ from __future__ import print_function
 
 import os, sys, imp, time
 import json
-from qshot.qsix import unicode
-from qshot.qsix import map2
-from qshot.qsix import reload
 
+# from qshot: -project kutoppen3 -steps preview -shots q002.0_s006.0 -loglevel DEBUG
+# -project kutoppen3 -steps preview -shots q002.0_s006.0 -loglevel DEBUG -skip_thumbnails -manifest "\\storage\kutoppen3\feature\output\preview\q002.0\shots\q002.0_s006.0\\main-v002\_submitdata_2022-08-29_18.31.39.json" -render_dirs "//storage/kutoppen3/feature/output/preview/q002.0/shots/q002.0_s006.0//main-v002"
+
+# from dline:
 if __name__=='__main__':
 	# Add this version of Qshot to top of sys.path when running this file directly
 	x = os.path.dirname(__file__)
@@ -13,14 +14,20 @@ if __name__=='__main__':
 		x = os.path.dirname(x)
 	startup = imp.load_module('startup', *imp.find_module('startup', [x]))
 	startup.startup()
-	
+
+import qshot
+from qshot.qsix import unicode, map2, reload
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
-	
+
+
+if sys.version_info.major==3:
+	raise qshot.exc.Python3error("This requires studio, which doesnt work with Python 3 yet")
+
 # Stupid hack to force using 'qshot' as username when this runs from Deadline
 if os.getenv('ID'):
 	os.environ['USERNAME'] = 'qshot'
-	
+
 print(u'\n\n.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:.\n')
 print('python %s' % ' '.join(sys.argv).replace('/', '\\'))
 print(u'.................................................................................................................................')
@@ -71,7 +78,7 @@ def run(project, shots, steps, render_rootdir='', render_dirs=None,
 		manifest='', skip_thumbnails = None, **swallow):
 	project = api.resolve('Project', args.project)
 	shots, versions = None, None
-	
+
 	if len(steps)==1 and ',' in steps[0]:
 		steps = steps[0].split(',') # fuckit
 
@@ -98,8 +105,8 @@ def run(project, shots, steps, render_rootdir='', render_dirs=None,
 	for shot_id in shot_ids:
 		for step in steps:
 			try:
-				scan_args = dict(project = project_id, 
-								 shot = shot_id, 
+				scan_args = dict(project = project_id,
+								 shot = shot_id,
 								 step = step,
 								 render_rootdir = render_rootdir,
 								 render_dirs = render_dirs,
@@ -110,7 +117,7 @@ def run(project, shots, steps, render_rootdir='', render_dirs=None,
 								 manifest = manifest)
 				result = scan.scan_shot(**scan_args)
 				found_versions.extend(result)
-			except scan.ExtractAovError as err:
+			except ExtractAovError as err:
 				ERRORS.append(err)
 			except qshot.exc.NothingFoundError as err:
 				ERRORS.append(unicode(err))
@@ -123,8 +130,8 @@ def run(project, shots, steps, render_rootdir='', render_dirs=None,
 
 
 if __name__=='__main__':
-
-	if '-wing' in sys.argv:
+	if '-wing' in sys.argv or 'dev' in __file__:
+		import qshot
 		qshot.wing()
 	x = os.path.dirname(__file__)
 	while os.path.basename(x) != 'qshot':
@@ -146,6 +153,7 @@ if __name__=='__main__':
 
 	from qshot import api
 	import qshot.apps.scan_versions.scan_versions as scan
+	from qshot.apps.scan_versions.helpers import ExtractAovError
 	reload(scan)
 	#--------------------------------------------------------------------------
 
@@ -155,4 +163,8 @@ if __name__=='__main__':
 """
 -project heltsuper -steps cache_anim -shots q901.0_s001.0 -loglevel DEBUG -skip_thumbnails -manifest "//qfile02.qvisten.no/heltsuper/feature/output/cache_anim/q901.0/shots/q901.0_s001.0/main/v001/preview/_submitdata_2022-04-07_21.19.57.json" -render_dirs "//qfile02.qvisten.no/heltsuper/feature/output/cache_anim/q901.0/shots/q901.0_s001.0/main/v001/preview"
 -project heltsuper -steps cache_anim -shots q901.0_s001.0 -loglevel DEBUG -skip_thumbnails -manifest "//qfile02.qvisten.no/heltsuper/feature/output/cache_anim/q901.0/shots/q901.0_s001.0/main/v001/preview/_submitdata_2022-04-07_21.19.57.json" -render_dirs "//qfile02.qvisten.no/heltsuper/feature/output/cache_anim/q901.0/shots/q901.0_s001.0/main/v001/preview" -set_version_status rev -set_task_status view
+
+-project kutoppen3 -steps preview -shots q002.0_s001.0 q002.0_s002.0 q002.0_s003.0 q002.0_s004.0 q002.0_s005.0 q002.0_s006.0 q002.0_s007.0 q002.0_s008.0 -loglevel DEBUG
+
 """
+

@@ -27,7 +27,7 @@ if 1:
 			                                   dropped['droppedFiles']).execute()
 			if result:
 				return
-
+		"""
 		if self.page_type == '____Version'\
 		   and hasattr(self, 'SUBTAB_PARENT_ENTITIES_HACK'):
 			# Drag'n drop a file from an image sequence - or a movie - to create
@@ -38,6 +38,7 @@ if 1:
 						                          dropped):
 				self.reloadGridFromPage('Version receivedDrop')
 			return
+		"""
 
 		##if dropped[0].startswith('qshot_drag'):
 		##	self._log.debug('Received Qshot dragndrop hack - %s' % dropped[0])

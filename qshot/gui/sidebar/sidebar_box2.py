@@ -578,7 +578,7 @@ class _ListFilterWidget(QtGui.QListWidget):
 				name = entry
 				iconpath = None
 			elif isinstance(entry, dict):
-				name = entry['name']
+				name = entry.get('name', entry.get('code'))
 				iconpath = entry.get('icon')
 			else:
 				name, iconpath = entry

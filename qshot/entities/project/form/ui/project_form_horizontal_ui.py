@@ -1,4 +1,4 @@
-from qshot.qsix import unicode
+
 from qshot import PACKAGE_ROOT
 from qshot.qt import QtCore, QtGui
 def tr(x, text, *xxx):
@@ -19,19 +19,28 @@ class Ui_Form(object):
 
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
-		Form.resize(1149, 482)
+		Form.resize(1149, 744)
 
-		self.horizontalLayout = QtGui.QHBoxLayout(Form)
+		self.verticalLayout_3 = QtGui.QVBoxLayout(Form)
+		self.verticalLayout_3.setObjectName(_fromUtf8("verticalLayout_3"))
+
+		self.tabWidget = QtGui.QTabWidget(Form)
+		self.tabWidget.setObjectName(_fromUtf8("tabWidget"))
+
+		self.tab_5 = QtGui.QWidget()
+		self.tab_5.setObjectName(_fromUtf8("tab_5"))
+
+		self.horizontalLayout = QtGui.QHBoxLayout(self.tab_5)
 		self.horizontalLayout.setObjectName(_fromUtf8("horizontalLayout"))
 
-		self.scrollAreaTop = QtGui.QScrollArea(Form)
+		self.scrollAreaTop = QtGui.QScrollArea(self.tab_5)
 		self.scrollAreaTop.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.scrollAreaTop.setFrameShape(QtGui.QFrame.NoFrame)
 		self.scrollAreaTop.setWidgetResizable(True)
 		self.scrollAreaTop.setObjectName(_fromUtf8("scrollAreaTop"))
 
 		self.scrollAreaWidgetContents_3 = QtGui.QWidget()
-		self.scrollAreaWidgetContents_3.setGeometry(QtCore.QRect(0, 0, 563, 464))
+		self.scrollAreaWidgetContents_3.setGeometry(QtCore.QRect(0, 0, 468, 679))
 
 		font = QtGui.QFont()
 		font.setPointSize(9)
@@ -180,15 +189,15 @@ class Ui_Form(object):
 		self.w_status.addItem(icon, _fromUtf8(""))
 
 		icon1 = QtGui.QIcon()
-		icon1.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/QSHOT_DEPLOY-DEV/qshot-beta/icons/shotgun/status/icon_ip.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon1.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/QSHOT_DEPLOY-DEV/qshot/icons/shotgun/status/icon_ip.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.w_status.addItem(icon1, _fromUtf8(""))
 
 		icon2 = QtGui.QIcon()
-		icon2.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/QSHOT_DEPLOY-DEV/qshot-beta/icons/shotgun/status/icon_hld.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon2.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/QSHOT_DEPLOY-DEV/qshot/icons/shotgun/status/icon_hld.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.w_status.addItem(icon2, _fromUtf8(""))
 
 		icon3 = QtGui.QIcon()
-		icon3.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/QSHOT_DEPLOY-DEV/qshot-beta/icons/shotgun/status/icon_fin.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon3.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/QSHOT_DEPLOY-DEV/qshot/icons/shotgun/status/icon_fin.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.w_status.addItem(icon3, _fromUtf8(""))
 
 		icon4 = QtGui.QIcon()
@@ -204,7 +213,7 @@ class Ui_Form(object):
 		self.w_status.addItem(icon6, _fromUtf8(""))
 
 		icon7 = QtGui.QIcon()
-		icon7.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/QSHOT_DEPLOY-DEV/qshot-beta/icons/icons/firebug_16.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon7.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/QSHOT_DEPLOY-DEV/qshot/icons/icons/firebug_16.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.w_status.addItem(icon7, _fromUtf8(""))
 		self.formLayout_3.setWidget(0, QtGui.QFormLayout.FieldRole, self.w_status)
 
@@ -345,7 +354,7 @@ class Ui_Form(object):
 		self.b_path_rrot1.setText(_fromUtf8(""))
 
 		icon21 = QtGui.QIcon()
-		icon21.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/QSHOT_DEPLOY-DEV/qshot-beta/icons/icons/actions/nounproject_folder_open.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon21.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/QSHOT_DEPLOY-DEV/qshot/icons/icons/actions/nounproject_folder_open.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.b_path_rrot1.setIcon(icon21)
 		self.b_path_rrot1.setFlat(True)
 		self.b_path_rrot1.setObjectName(_fromUtf8("b_path_rrot1"))
@@ -357,7 +366,7 @@ class Ui_Form(object):
 		self.b_path_rrot2.setText(_fromUtf8(""))
 
 		icon22 = QtGui.QIcon()
-		icon22.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/QSHOT_DEPLOY-DEV/qshot-beta/icons/fileicons/folders/tree.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon22.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/QSHOT_DEPLOY-DEV/qshot/icons/fileicons/folders/tree.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.b_path_rrot2.setIcon(icon22)
 		self.b_path_rrot2.setFlat(True)
 		self.b_path_rrot2.setObjectName(_fromUtf8("b_path_rrot2"))
@@ -408,22 +417,10 @@ class Ui_Form(object):
 		self.scrollAreaTop.setWidget(self.scrollAreaWidgetContents_3)
 		self.horizontalLayout.addWidget(self.scrollAreaTop)
 
-		self.scrollAreaBottom = QtGui.QScrollArea(Form)
-		self.scrollAreaBottom.setFrameShape(QtGui.QFrame.NoFrame)
-		self.scrollAreaBottom.setWidgetResizable(True)
-		self.scrollAreaBottom.setObjectName(_fromUtf8("scrollAreaBottom"))
-
-		self.scrollAreaWidgetContents = QtGui.QWidget()
-		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 562, 464))
-		self.scrollAreaWidgetContents.setObjectName(_fromUtf8("scrollAreaWidgetContents"))
-
-		self.horizontalLayout_6 = QtGui.QHBoxLayout(self.scrollAreaWidgetContents)
-		self.horizontalLayout_6.setObjectName(_fromUtf8("horizontalLayout_6"))
-
 		self.verticalLayout_6 = QtGui.QVBoxLayout()
 		self.verticalLayout_6.setObjectName(_fromUtf8("verticalLayout_6"))
 
-		self.groupBox_3 = QtGui.QGroupBox(self.scrollAreaWidgetContents)
+		self.groupBox_3 = QtGui.QGroupBox(self.tab_5)
 
 		font = QtGui.QFont()
 		font.setPointSize(9)
@@ -487,7 +484,7 @@ class Ui_Form(object):
 		self.verticalLayout_5.addLayout(self.horizontalLayout_24)
 		self.verticalLayout_6.addWidget(self.groupBox_3)
 
-		self.groupBox = QtGui.QGroupBox(self.scrollAreaWidgetContents)
+		self.groupBox = QtGui.QGroupBox(self.tab_5)
 		self.groupBox.setObjectName(_fromUtf8("groupBox"))
 
 		self.verticalLayout = QtGui.QVBoxLayout(self.groupBox)
@@ -571,9 +568,9 @@ class Ui_Form(object):
 		spacerItem2 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
 		self.verticalLayout.addItem(spacerItem2)
 		self.verticalLayout_6.addWidget(self.groupBox)
-		self.horizontalLayout_6.addLayout(self.verticalLayout_6)
+		self.horizontalLayout.addLayout(self.verticalLayout_6)
 
-		self.groupBox_4 = QtGui.QGroupBox(self.scrollAreaWidgetContents)
+		self.groupBox_4 = QtGui.QGroupBox(self.tab_5)
 		self.groupBox_4.setEnabled(False)
 		self.groupBox_4.setObjectName(_fromUtf8("groupBox_4"))
 
@@ -683,11 +680,15 @@ class Ui_Form(object):
 		self.compSupeComboBox.setObjectName(_fromUtf8("compSupeComboBox"))
 		self.formLayout_2.setWidget(9, QtGui.QFormLayout.FieldRole, self.compSupeComboBox)
 		self.horizontalLayout_5.addLayout(self.formLayout_2)
-		self.horizontalLayout_6.addWidget(self.groupBox_4)
-		self.scrollAreaBottom.setWidget(self.scrollAreaWidgetContents)
-		self.horizontalLayout.addWidget(self.scrollAreaBottom)
+		self.horizontalLayout.addWidget(self.groupBox_4)
+
+		icon23 = QtGui.QIcon()
+		icon23.addPixmap(QtGui.QPixmap(_fromUtf8(":/step/xsheet")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.tabWidget.addTab(self.tab_5, icon23, _fromUtf8(""))
+		self.verticalLayout_3.addWidget(self.tabWidget)
 
 		self.retranslateUi(Form)
+		self.tabWidget.setCurrentIndex(0)
 		QtCore.QObject.connect(self.checkBox, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_start_dateX.setEnabled)
 		QtCore.QObject.connect(self.checkBox_2, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_due_dateX.setEnabled)
 		QtCore.QObject.connect(self.checkBox, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.l_start_date.setEnabled)
@@ -787,6 +788,7 @@ class Ui_Form(object):
 		self.vfxSupeLabel.setText(_translate("Form", "Vfx Supe", None))
 		self.lightSupeLabel.setText(_translate("Form", "Light Supe", None))
 		self.compSupeLabel.setText(_translate("Form", "Comp Supe", None))
+		self.tabWidget.setTabText(self.tabWidget.indexOf(self.tab_5), _translate("Form", " Details ", None))
 
 from qshot.gui.form.form_widgets import FormComboBox, FormLineEdit, ThumbnailButton
 import qshot.ui.icons.qrc

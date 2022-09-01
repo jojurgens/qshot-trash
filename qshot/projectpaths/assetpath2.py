@@ -2,8 +2,7 @@
 Much simplified version of ``assetpath``, which just has way too much magic
 """
 
-from __future__ import print_function
-from __future__ import division
+from __future__ import print_function, division
 from qshot.qsix import basestring
 
 
@@ -31,10 +30,7 @@ import os, time
 import qshot
 from qshot import Path, constants
 import qshot.lib.helpers as h
-try:
-	from .resolve_path import ResolvePathError
-except:
-	from qshot.projectpaths.resolve_path import ResolvePathError
+from qshot.projectpaths.resolve import ResolvePathError
 
 BUNNY_ROOT = '//storage01/pipeline/pipeline/test_projects/qshot_test_projects2/big_buck_bunny'
 _TEST_DATA = {

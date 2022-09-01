@@ -6,9 +6,10 @@ from __future__ import print_function, absolute_import
 from qshot.qsix import basestring, long
 from qshot.qsix import map2
 
-__all__ = ['CachedEntity', 'ProjectCache', 'TagCacheOld', 'TagCacheNew', 'GigaCache']
+__all__ = ['CachedEntity', 'ProjectCache', 'ProjectCache2',
+		   'TagCacheOld', 'TagCacheNew', 'GigaCache']
 
-import time
+import os, time
 import datetime as dt
 import qshot
 import qshot.config as CONFIG
@@ -29,11 +30,9 @@ class CachedEntity(BasicDict):
 		self._HASH = qshot._entity_hash(self)
 
 	def __repr__(self):
-		address = hex(int(id(self)))
-		#return "<CachedEntity {'type': '%s', 'code': '%s', 'id': %s} at %s>" \
-		#       % (self.entity_type, self.code, self.id, address)
-		return "<CachedEntity (%s/%s/%s) at %s>" \
-               % (self.entity_type, self.code, self.id, address)
+		return "<%s (%s/%s/%s) at %s>" \
+               % (self.__class__.__name__, self.entity_type,
+				  self.code, self.id, hex(int(id(self))))
 
 	def __getitem__(self, key):
 		return self.__dict__[key]
@@ -579,6 +578,94 @@ class ProjectCache(object):
 			                            query_name = 'q::ProjectCache.count_users')
 			self._count_users = dict((e['id'], e['entity_count']) for e in result)
 		return self._count_users
+
+
+
+class ProjectCache2(object):
+	"""New cleaned up version of ProjectCache with several improvements:
+
+	* Fetches data for ALL projects EVER
+	* No funky helper methods
+	* Fairly smart
+	"""
+	_columns = _base.DEFAULT_PROJECT_COLUMNS
+	_all = []
+	_by_code = {}
+	_by_id = {}
+	_by_fm = {}
+	_by_projectdir = {}
+	_by_pathunc = {}
+
+	@classmethod
+	def _fetch(cls):
+		tm = time.time()
+		from qshot.projectpaths.resolve import normpath
+		querystr = ("SELECT {} FROM Project WHERE retired=0 AND name NOT LIKE '%z%delete'"
+					.format(', '.join(cls._columns)))
+		projects = db.execute_query(querystr,
+									query_name = 'ProjectCache2',
+									record_class = CachedProject,
+									inject = {'entity_type': 'Project'})
+		cls._all = projects
+		cls._by_code       = {pr.code:      pr for pr in projects}
+		cls._by_id         = {pr.id:        pr for pr in projects}
+		cls._by_fm         = {pr.fm:        pr for pr in projects if pr.fm}
+		cls._by_projectdir = {normpath(pr.path_root):
+							  pr for pr in projects if pr.path_root}
+		cls._by_pathunc    = {normpath(pr.path_unc):
+							  pr for pr in projects if pr.path_unc}
+		LOG.debug('ProjectCache2: fetched {} projects in {:.2f} seconds'
+				  .format(len(cls._all), time.time()-tm))
+
+
+	@classmethod
+	def get(cls, arg):
+		if not cls._all:
+			cls._fetch()
+
+		from qshot.projectpaths.resolve import normpath
+		if isinstance(arg, (int, long)):
+			return cls._by_id(arg)
+		elif not isinstance(arg, basestring):
+			raise TypeError('Expected int or str, got %s' % type(arg))
+		if '/' in arg or '\\' in arg:
+			args = normpath(arg)
+			if arg in cls._by_projectdir:
+				return cls._by_projectdir[arg]
+			elif arg in cls._by_projectdir:
+				return cls._by_projectdir[arg]
+			else:
+				raise respath.ResolveError('Could not find any project with path_root/pathunc '
+										   'matching argument %s' % arg)
+		elif arg in cls._by_code:
+			return cls._by_code[arg]
+		else:
+			raise Exception('Unable to resolve project')
+
+	@classmethod
+	def all(cls):
+		if not cls._all: cls._fetch()
+		return cls._all
+	@classmethod
+	def by_code(cls):
+		if not cls._all: cls._fetch()
+		return cls._by_code
+	@classmethod
+	def by_id(cls):
+		if not cls._all: cls._fetch()
+		return cls._by_id
+	@classmethod
+	def by_fm(cls):
+		if not cls._all: cls._fetch()
+		return cls._by_fm
+	@classmethod
+	def by_projectdir(cls):
+		if not cls._all: cls._fetch()
+		return cls._by_projectdir
+	@classmethod
+	def by_pathunc(cls):
+		if not cls._all: cls._fetch()
+		return cls._by_pathunc
 
 
 class GigaCache(object):

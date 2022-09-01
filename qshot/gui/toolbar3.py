@@ -88,9 +88,11 @@ class ToolBar(QtGui.QToolBar):
 
 	@qshot.catch_errors
 	def _addToolBarItemsLast(self):
+		showTaskStatusAsset = dbconfig.show_taskstatus_asset.getbool(self.page.project['id'])
+		showTaskStatusSeq   = dbconfig.show_taskstatus_seq.getbool(self.page.project['id'])
 		if (not self._pageIsSubtab()
-		    and self.page_type in ('Asset', 'Shot')
-		    and dbconfig.show_taskstatus.getbool(self.page.project['id'])):
+		    and ((self.page_type == 'Asset' and showTaskStatusAsset)
+				 or (self.page_type in ('Shot', 'Sequence') and showTaskStatusSeq))):
 			self._addTaskStatusButton()
 
 		if qshot.DEBUGMODE and not qshot._RUNNING_QCLOCK2:

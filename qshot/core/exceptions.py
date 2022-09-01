@@ -1,5 +1,8 @@
 from qshot.lib.qdebug.error_handling import DebugError
 
+class Python3error(Exception):
+	pass
+
 class QshotError(Exception):
 	pass
 class ArgumentError(QshotError):
