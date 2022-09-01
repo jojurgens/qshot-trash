@@ -7,7 +7,7 @@ if __name__=='__main__':
 from qshot import Path
 from qshot.qt import QtGui, QtCore, QT_VERSION
 
-def build(uidir):
+def build(uidir, force=True):
 	uidir = Path(uidir)
 	if uidir.isfile():
 		uidir = uidir.parent
@@ -15,7 +15,7 @@ def build(uidir):
 	result = []
 	for ui in uidir.files('*.ui'):
 		py = ui.replace('.ui', '_ui.py')
-		if py.exists() and py.newer(ui):
+		if py.exists() and py.newer(ui) and not force:
 			result.append('Up to date: ' + py.name)
 			continue
 		doIt(str(ui), py)
@@ -100,7 +100,8 @@ class ''' + script[1]
 				line = line.replace('"../../../../icons', 'PACKAGE_ROOT+"/icons')
 				line = line.replace('qshot-dev', 'qshot')\
 					       .replace('qshot-beta', 'qshot')\
-						   .replace('QSHOT_DEPLOY-DEV','qshot')
+						   .replace('QSHOT_DEPLOY-DEV','qshot')\
+						   .replace('qshot/qshot/icons', 'qshot/icons')
 			code.append(line)
 	code = '\n'.join(code)
 
@@ -109,7 +110,7 @@ class ''' + script[1]
 	FILE.close()
 
 if __name__=='__main__':
-	build(r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\sm\gui\ui')
+	build(r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\entities\note\ui\note4_ui.py', True)
 
 
 
