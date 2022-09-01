@@ -1,4 +1,5 @@
 
+from qshot.qsix import unicode
 from qshot import PACKAGE_ROOT
 from qshot.qt import QtCore, QtGui
 from qshot.qsix import unicode
@@ -20,7 +21,7 @@ class Ui_Form(object):
 
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
-		Form.resize(359, 976)
+		Form.resize(359, 908)
 
 		self.verticalLayout_3 = QtGui.QVBoxLayout(Form)
 		self.verticalLayout_3.setObjectName(_fromUtf8("verticalLayout_3"))
@@ -33,7 +34,7 @@ class Ui_Form(object):
 		self.scrollArea_2.setObjectName(_fromUtf8("scrollArea_2"))
 
 		self.scrollAreaWidgetContents_2 = QtGui.QWidget()
-		self.scrollAreaWidgetContents_2.setGeometry(QtCore.QRect(0, 0, 324, 1156))
+		self.scrollAreaWidgetContents_2.setGeometry(QtCore.QRect(0, 0, 324, 939))
 		self.scrollAreaWidgetContents_2.setMaximumSize(QtCore.QSize(16777215, 16777215))
 		self.scrollAreaWidgetContents_2.setObjectName(_fromUtf8("scrollAreaWidgetContents_2"))
 
@@ -309,35 +310,35 @@ class Ui_Form(object):
 		self.f_status.setItemText(0, _fromUtf8(""))
 
 		icon1 = QtGui.QIcon()
-		icon1.addPixmap(QtGui.QPixmap(_fromUtf8("../status/pitch.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon1.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../../../Users/jo/.designer/status/pitch.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_status.addItem(icon1, _fromUtf8(""))
 
 		icon2 = QtGui.QIcon()
-		icon2.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot_deploy-dev/qshot/icons/shotgun/status/icon_ip.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon2.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot/icons/shotgun/status/icon_ip.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_status.addItem(icon2, _fromUtf8(""))
 
 		icon3 = QtGui.QIcon()
-		icon3.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot_deploy-dev/qshot/icons/shotgun/status/icon_hld.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon3.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot/icons/shotgun/status/icon_hld.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_status.addItem(icon3, _fromUtf8(""))
 
 		icon4 = QtGui.QIcon()
-		icon4.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot_deploy-dev/qshot/icons/shotgun/status/icon_fin.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon4.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot/icons/shotgun/status/icon_fin.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_status.addItem(icon4, _fromUtf8(""))
 
 		icon5 = QtGui.QIcon()
-		icon5.addPixmap(QtGui.QPixmap(_fromUtf8("../status/cleanup.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon5.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../../../Users/jo/.designer/status/cleanup.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_status.addItem(icon5, _fromUtf8(""))
 
 		icon6 = QtGui.QIcon()
-		icon6.addPixmap(QtGui.QPixmap(_fromUtf8("../status/ready_to_archive.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon6.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../../../Users/jo/.designer/status/ready_to_archive.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_status.addItem(icon6, _fromUtf8(""))
 
 		icon7 = QtGui.QIcon()
-		icon7.addPixmap(QtGui.QPixmap(_fromUtf8("../status/archive.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon7.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../../../Users/jo/.designer/status/archive.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_status.addItem(icon7, _fromUtf8(""))
 
 		icon8 = QtGui.QIcon()
-		icon8.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot_deploy-dev/qshot/icons/icons/firebug_16.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon8.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot/icons/icons/firebug_16.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_status.addItem(icon8, _fromUtf8(""))
 		self.formLayout_3.setWidget(0, QtGui.QFormLayout.FieldRole, self.f_status)
 
@@ -357,51 +358,51 @@ class Ui_Form(object):
 		self.f_project_type.setItemText(0, _fromUtf8(""))
 
 		icon9 = QtGui.QIcon()
-		icon9.addPixmap(QtGui.QPixmap(_fromUtf8("../project_type/commercial.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon9.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../../../Users/jo/.designer/project_type/commercial.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_project_type.addItem(icon9, _fromUtf8(""))
 
 		icon10 = QtGui.QIcon()
-		icon10.addPixmap(QtGui.QPixmap(_fromUtf8("../project_type/design.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon10.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../../../Users/jo/.designer/project_type/design.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_project_type.addItem(icon10, _fromUtf8(""))
 
 		icon11 = QtGui.QIcon()
-		icon11.addPixmap(QtGui.QPixmap(_fromUtf8("../project_type/feature.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon11.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../../../Users/jo/.designer/project_type/feature.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_project_type.addItem(icon11, _fromUtf8(""))
 
 		icon12 = QtGui.QIcon()
-		icon12.addPixmap(QtGui.QPixmap(_fromUtf8("../project_type/illustration.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon12.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../../../Users/jo/.designer/project_type/illustration.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_project_type.addItem(icon12, _fromUtf8(""))
 
 		icon13 = QtGui.QIcon()
-		icon13.addPixmap(QtGui.QPixmap(_fromUtf8("../project_type/misc.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon13.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../../../Users/jo/.designer/project_type/misc.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_project_type.addItem(icon13, _fromUtf8(""))
 
 		icon14 = QtGui.QIcon()
-		icon14.addPixmap(QtGui.QPixmap(_fromUtf8("../project_type/music_video.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon14.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../../../Users/jo/.designer/project_type/music_video.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_project_type.addItem(icon14, _fromUtf8(""))
 
 		icon15 = QtGui.QIcon()
-		icon15.addPixmap(QtGui.QPixmap(_fromUtf8("../project_type/short_film.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon15.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../../../Users/jo/.designer/project_type/short_film.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_project_type.addItem(icon15, _fromUtf8(""))
 
 		icon16 = QtGui.QIcon()
-		icon16.addPixmap(QtGui.QPixmap(_fromUtf8("../project_type/promotion.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon16.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../../../Users/jo/.designer/project_type/promotion.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_project_type.addItem(icon16, _fromUtf8(""))
 
 		icon17 = QtGui.QIcon()
-		icon17.addPixmap(QtGui.QPixmap(_fromUtf8("../project_type/reversioning.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon17.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../../../Users/jo/.designer/project_type/reversioning.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_project_type.addItem(icon17, _fromUtf8(""))
 
 		icon18 = QtGui.QIcon()
-		icon18.addPixmap(QtGui.QPixmap(_fromUtf8("../project_type/stills.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon18.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../../../Users/jo/.designer/project_type/stills.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_project_type.addItem(icon18, _fromUtf8(""))
 
 		icon19 = QtGui.QIcon()
-		icon19.addPixmap(QtGui.QPixmap(_fromUtf8("../project_type/tv_series.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon19.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../../../Users/jo/.designer/project_type/tv_series.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_project_type.addItem(icon19, _fromUtf8(""))
 
 		icon20 = QtGui.QIcon()
-		icon20.addPixmap(QtGui.QPixmap(_fromUtf8("../project_type/web_app.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon20.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../../../Users/jo/.designer/project_type/web_app.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_project_type.addItem(icon20, _fromUtf8(""))
 		self.formLayout_3.setWidget(1, QtGui.QFormLayout.FieldRole, self.f_project_type)
 
@@ -421,70 +422,205 @@ class Ui_Form(object):
 		self.f_technique.setItemText(0, _fromUtf8(""))
 
 		icon21 = QtGui.QIcon()
-		icon21.addPixmap(QtGui.QPixmap(_fromUtf8("../technique/3d.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon21.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../../../Users/jo/.designer/technique/3d.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_technique.addItem(icon21, _fromUtf8(""))
 
 		icon22 = QtGui.QIcon()
-		icon22.addPixmap(QtGui.QPixmap(_fromUtf8("../technique/2d_digital.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon22.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../../../Users/jo/.designer/technique/2d_digital.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_technique.addItem(icon22, _fromUtf8(""))
 
 		icon23 = QtGui.QIcon()
-		icon23.addPixmap(QtGui.QPixmap(_fromUtf8("../technique/2d_hand_drawn.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon23.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../../../Users/jo/.designer/technique/2d_hand_drawn.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_technique.addItem(icon23, _fromUtf8(""))
 
 		icon24 = QtGui.QIcon()
-		icon24.addPixmap(QtGui.QPixmap(_fromUtf8("../technique/editorial.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon24.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../../../Users/jo/.designer/technique/editorial.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_technique.addItem(icon24, _fromUtf8(""))
 
 		icon25 = QtGui.QIcon()
-		icon25.addPixmap(QtGui.QPixmap(_fromUtf8("../technique/misc.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon25.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../../../Users/jo/.designer/technique/misc.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_technique.addItem(icon25, _fromUtf8(""))
 
 		icon26 = QtGui.QIcon()
-		icon26.addPixmap(QtGui.QPixmap(_fromUtf8("../technique/stop_motion2.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon26.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../../../Users/jo/.designer/technique/stop_motion2.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_technique.addItem(icon26, _fromUtf8(""))
 		self.formLayout_3.setWidget(2, QtGui.QFormLayout.FieldRole, self.f_technique)
 		self.verticalLayout.addLayout(self.formLayout_3)
 
-		self.groupBox_dates_2 = QtGui.QGroupBox(self.groupBox_2)
-		self.groupBox_dates_2.setEnabled(True)
-		self.groupBox_dates_2.setMaximumSize(QtCore.QSize(16777215, 16777215))
-		self.groupBox_dates_2.setObjectName(_fromUtf8("groupBox_dates_2"))
+		self.verticalLayout_7 = QtGui.QVBoxLayout()
+		self.verticalLayout_7.setObjectName(_fromUtf8("verticalLayout_7"))
 
-		self.horizontalLayout_5 = QtGui.QHBoxLayout(self.groupBox_dates_2)
-		self.horizontalLayout_5.setObjectName(_fromUtf8("horizontalLayout_5"))
+		self.line_25 = QtGui.QFrame(self.groupBox_2)
 
-		self.fPSLabel = QtGui.QLabel(self.groupBox_dates_2)
-		self.fPSLabel.setObjectName(_fromUtf8("fPSLabel"))
-		self.horizontalLayout_5.addWidget(self.fPSLabel)
+		palette = QtGui.QPalette()
 
-		self.f_fps = QtGui.QComboBox(self.groupBox_dates_2)
-		self.f_fps.setObjectName(_fromUtf8("f_fps"))
-		self.f_fps.addItem(_fromUtf8(""))
-		self.f_fps.addItem(_fromUtf8(""))
-		self.f_fps.addItem(_fromUtf8(""))
-		self.horizontalLayout_5.addWidget(self.f_fps)
+		brush = QtGui.QBrush(QtGui.QColor(255, 255, 255))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.WindowText, brush)
 
-		spacerItem3 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_5.addItem(spacerItem3)
+		brush = QtGui.QBrush(QtGui.QColor(60, 60, 60))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Button, brush)
 
-		self.resolutionLabel = QtGui.QLabel(self.groupBox_dates_2)
-		self.resolutionLabel.setObjectName(_fromUtf8("resolutionLabel"))
-		self.horizontalLayout_5.addWidget(self.resolutionLabel)
+		brush = QtGui.QBrush(QtGui.QColor(102, 102, 102))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Light, brush)
 
-		self.f_resolution = QtGui.QComboBox(self.groupBox_dates_2)
-		self.f_resolution.setEditable(True)
-		self.f_resolution.setObjectName(_fromUtf8("f_resolution"))
-		self.f_resolution.addItem(_fromUtf8(""))
-		self.f_resolution.setItemText(0, _fromUtf8(""))
-		self.f_resolution.addItem(_fromUtf8(""))
-		self.f_resolution.addItem(_fromUtf8(""))
-		self.f_resolution.addItem(_fromUtf8(""))
-		self.f_resolution.addItem(_fromUtf8(""))
-		self.f_resolution.addItem(_fromUtf8(""))
-		self.f_resolution.addItem(_fromUtf8(""))
-		self.horizontalLayout_5.addWidget(self.f_resolution)
-		self.verticalLayout.addWidget(self.groupBox_dates_2)
+		brush = QtGui.QBrush(QtGui.QColor(34, 34, 34))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Dark, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(255, 255, 255))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Text, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(255, 255, 255))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.ButtonText, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(60, 60, 60))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Base, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(60, 60, 60))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Window, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(255, 255, 255))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.WindowText, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(60, 60, 60))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Button, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(102, 102, 102))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Light, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(34, 34, 34))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Dark, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(255, 255, 255))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Text, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(255, 255, 255))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.ButtonText, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(60, 60, 60))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Base, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(60, 60, 60))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Window, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(34, 34, 34))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.WindowText, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(60, 60, 60))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Button, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(102, 102, 102))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Light, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(34, 34, 34))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Dark, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(34, 34, 34))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Text, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(34, 34, 34))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.ButtonText, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(60, 60, 60))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Base, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(60, 60, 60))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Window, brush)
+		self.line_25.setPalette(palette)
+		self.line_25.setFrameShape(QtGui.QFrame.HLine)
+		self.line_25.setFrameShadow(QtGui.QFrame.Sunken)
+		self.line_25.setObjectName(_fromUtf8("line_25"))
+		self.verticalLayout_7.addWidget(self.line_25)
+
+		self.horizontalLayout_11 = QtGui.QHBoxLayout()
+		self.horizontalLayout_11.setObjectName(_fromUtf8("horizontalLayout_11"))
+
+		self.rootFolderLabel_3 = QtGui.QLabel(self.groupBox_2)
+		self.rootFolderLabel_3.setMinimumSize(QtCore.QSize(68, 0))
+		self.rootFolderLabel_3.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.rootFolderLabel_3.setObjectName(_fromUtf8("rootFolderLabel_3"))
+		self.horizontalLayout_11.addWidget(self.rootFolderLabel_3)
+
+		self.f_path_root_3 = QtGui.QLineEdit(self.groupBox_2)
+		self.f_path_root_3.setObjectName(_fromUtf8("f_path_root_3"))
+		self.horizontalLayout_11.addWidget(self.f_path_root_3)
+
+		self.b_open_root_2 = QtGui.QPushButton(self.groupBox_2)
+		self.b_open_root_2.setMaximumSize(QtCore.QSize(16, 16))
+		self.b_open_root_2.setText(_fromUtf8(""))
+
+		icon27 = QtGui.QIcon()
+		icon27.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot/icons/icons/actions/nounproject_folder_open.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.b_open_root_2.setIcon(icon27)
+		self.b_open_root_2.setFlat(True)
+		self.b_open_root_2.setObjectName(_fromUtf8("b_open_root_2"))
+		self.horizontalLayout_11.addWidget(self.b_open_root_2)
+
+		self.b_select_root_2 = QtGui.QPushButton(self.groupBox_2)
+		self.b_select_root_2.setMaximumSize(QtCore.QSize(16, 16))
+		self.b_select_root_2.setText(_fromUtf8(""))
+
+		icon28 = QtGui.QIcon()
+		icon28.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot/icons/fileicons/folders/tree.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.b_select_root_2.setIcon(icon28)
+		self.b_select_root_2.setFlat(True)
+		self.b_select_root_2.setObjectName(_fromUtf8("b_select_root_2"))
+		self.horizontalLayout_11.addWidget(self.b_select_root_2)
+		self.verticalLayout_7.addLayout(self.horizontalLayout_11)
+
+		self.horizontalLayout_7 = QtGui.QHBoxLayout()
+		self.horizontalLayout_7.setObjectName(_fromUtf8("horizontalLayout_7"))
+
+		self.rootFolderLabel_4 = QtGui.QLabel(self.groupBox_2)
+		self.rootFolderLabel_4.setMinimumSize(QtCore.QSize(68, 0))
+		self.rootFolderLabel_4.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.rootFolderLabel_4.setObjectName(_fromUtf8("rootFolderLabel_4"))
+		self.horizontalLayout_7.addWidget(self.rootFolderLabel_4)
+
+		self.f_path_unc = QtGui.QLineEdit(self.groupBox_2)
+		self.f_path_unc.setObjectName(_fromUtf8("f_path_unc"))
+		self.horizontalLayout_7.addWidget(self.f_path_unc)
+
+		self.b_open_root_3 = QtGui.QPushButton(self.groupBox_2)
+		self.b_open_root_3.setMaximumSize(QtCore.QSize(16, 16))
+		self.b_open_root_3.setText(_fromUtf8(""))
+		self.b_open_root_3.setIcon(icon27)
+		self.b_open_root_3.setFlat(True)
+		self.b_open_root_3.setObjectName(_fromUtf8("b_open_root_3"))
+		self.horizontalLayout_7.addWidget(self.b_open_root_3)
+
+		self.b_select_root_3 = QtGui.QPushButton(self.groupBox_2)
+		self.b_select_root_3.setMaximumSize(QtCore.QSize(16, 16))
+		self.b_select_root_3.setText(_fromUtf8(""))
+		self.b_select_root_3.setIcon(icon28)
+		self.b_select_root_3.setFlat(True)
+		self.b_select_root_3.setObjectName(_fromUtf8("b_select_root_3"))
+		self.horizontalLayout_7.addWidget(self.b_select_root_3)
+		self.verticalLayout_7.addLayout(self.horizontalLayout_7)
+		self.verticalLayout.addLayout(self.verticalLayout_7)
 
 		self.line_24 = QtGui.QFrame(self.groupBox_2)
 
@@ -591,6 +727,97 @@ class Ui_Form(object):
 		self.line_24.setObjectName(_fromUtf8("line_24"))
 		self.verticalLayout.addWidget(self.line_24)
 
+		self.groupBox_dates_2 = QtGui.QGroupBox(self.groupBox_2)
+		self.groupBox_dates_2.setEnabled(True)
+		self.groupBox_dates_2.setMaximumSize(QtCore.QSize(16777215, 16777215))
+		self.groupBox_dates_2.setObjectName(_fromUtf8("groupBox_dates_2"))
+
+		self.verticalLayout_4 = QtGui.QVBoxLayout(self.groupBox_dates_2)
+		self.verticalLayout_4.setObjectName(_fromUtf8("verticalLayout_4"))
+
+		self.horizontalLayout_3 = QtGui.QHBoxLayout()
+		self.horizontalLayout_3.setObjectName(_fromUtf8("horizontalLayout_3"))
+
+		self.fPSLabel = QtGui.QLabel(self.groupBox_dates_2)
+		self.fPSLabel.setMinimumSize(QtCore.QSize(40, 0))
+		self.fPSLabel.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.fPSLabel.setObjectName(_fromUtf8("fPSLabel"))
+		self.horizontalLayout_3.addWidget(self.fPSLabel)
+
+		self.f_fps = QtGui.QComboBox(self.groupBox_dates_2)
+		self.f_fps.setMinimumSize(QtCore.QSize(50, 0))
+		self.f_fps.setObjectName(_fromUtf8("f_fps"))
+		self.f_fps.addItem(_fromUtf8(""))
+		self.f_fps.addItem(_fromUtf8(""))
+		self.f_fps.addItem(_fromUtf8(""))
+		self.horizontalLayout_3.addWidget(self.f_fps)
+
+		spacerItem3 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_3.addItem(spacerItem3)
+
+		self.resolutionLabel = QtGui.QLabel(self.groupBox_dates_2)
+		self.resolutionLabel.setMinimumSize(QtCore.QSize(53, 0))
+		self.resolutionLabel.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.resolutionLabel.setObjectName(_fromUtf8("resolutionLabel"))
+		self.horizontalLayout_3.addWidget(self.resolutionLabel)
+
+		self.f_resolution = QtGui.QComboBox(self.groupBox_dates_2)
+		self.f_resolution.setMinimumSize(QtCore.QSize(70, 0))
+		self.f_resolution.setEditable(True)
+		self.f_resolution.setObjectName(_fromUtf8("f_resolution"))
+		self.f_resolution.addItem(_fromUtf8(""))
+		self.f_resolution.setItemText(0, _fromUtf8(""))
+		self.f_resolution.addItem(_fromUtf8(""))
+		self.f_resolution.addItem(_fromUtf8(""))
+		self.f_resolution.addItem(_fromUtf8(""))
+		self.f_resolution.addItem(_fromUtf8(""))
+		self.f_resolution.addItem(_fromUtf8(""))
+		self.f_resolution.addItem(_fromUtf8(""))
+		self.horizontalLayout_3.addWidget(self.f_resolution)
+		self.verticalLayout_4.addLayout(self.horizontalLayout_3)
+
+		self.horizontalLayout_5 = QtGui.QHBoxLayout()
+		self.horizontalLayout_5.setObjectName(_fromUtf8("horizontalLayout_5"))
+
+		self.fPSLabel_2 = QtGui.QLabel(self.groupBox_dates_2)
+		self.fPSLabel_2.setMinimumSize(QtCore.QSize(40, 0))
+		self.fPSLabel_2.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.fPSLabel_2.setObjectName(_fromUtf8("fPSLabel_2"))
+		self.horizontalLayout_5.addWidget(self.fPSLabel_2)
+
+		self.f_maya_version = QtGui.QComboBox(self.groupBox_dates_2)
+		self.f_maya_version.setMinimumSize(QtCore.QSize(50, 0))
+		self.f_maya_version.setObjectName(_fromUtf8("f_maya_version"))
+		self.f_maya_version.addItem(_fromUtf8(""))
+		self.f_maya_version.setItemText(0, _fromUtf8(""))
+		self.f_maya_version.addItem(_fromUtf8(""))
+		self.f_maya_version.addItem(_fromUtf8(""))
+		self.f_maya_version.addItem(_fromUtf8(""))
+		self.horizontalLayout_5.addWidget(self.f_maya_version)
+
+		spacerItem4 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_5.addItem(spacerItem4)
+
+		self.fPSLabel_3 = QtGui.QLabel(self.groupBox_dates_2)
+		self.fPSLabel_3.setEnabled(False)
+		self.fPSLabel_3.setMinimumSize(QtCore.QSize(53, 0))
+		self.fPSLabel_3.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.fPSLabel_3.setObjectName(_fromUtf8("fPSLabel_3"))
+		self.horizontalLayout_5.addWidget(self.fPSLabel_3)
+
+		self.f_houdini_version = QtGui.QComboBox(self.groupBox_dates_2)
+		self.f_houdini_version.setEnabled(False)
+		self.f_houdini_version.setMinimumSize(QtCore.QSize(70, 0))
+		self.f_houdini_version.setObjectName(_fromUtf8("f_houdini_version"))
+		self.f_houdini_version.addItem(_fromUtf8(""))
+		self.f_houdini_version.setItemText(0, _fromUtf8(""))
+		self.f_houdini_version.addItem(_fromUtf8(""))
+		self.f_houdini_version.addItem(_fromUtf8(""))
+		self.f_houdini_version.addItem(_fromUtf8(""))
+		self.horizontalLayout_5.addWidget(self.f_houdini_version)
+		self.verticalLayout_4.addLayout(self.horizontalLayout_5)
+		self.verticalLayout.addWidget(self.groupBox_dates_2)
+
 		self.verticalLayout_15 = QtGui.QVBoxLayout()
 		self.verticalLayout_15.setObjectName(_fromUtf8("verticalLayout_15"))
 
@@ -606,8 +833,8 @@ class Ui_Form(object):
 		self.label_8.setObjectName(_fromUtf8("label_8"))
 		self.horizontalLayout_17.addWidget(self.label_8)
 
-		spacerItem4 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_17.addItem(spacerItem4)
+		spacerItem5 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_17.addItem(spacerItem5)
 		self.verticalLayout_16.addLayout(self.horizontalLayout_17)
 
 		self.f_tag_str = QtGui.QLineEdit(self.groupBox_2)
@@ -627,8 +854,8 @@ class Ui_Form(object):
 		self.label_9.setObjectName(_fromUtf8("label_9"))
 		self.horizontalLayout_18.addWidget(self.label_9)
 
-		spacerItem5 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_18.addItem(spacerItem5)
+		spacerItem6 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_18.addItem(spacerItem6)
 		self.verticalLayout_17.addLayout(self.horizontalLayout_18)
 
 		self.f_description = QtGui.QLineEdit(self.groupBox_2)
@@ -645,42 +872,6 @@ class Ui_Form(object):
 
 		self.verticalLayout_6 = QtGui.QVBoxLayout(self.groupBox_4)
 		self.verticalLayout_6.setObjectName(_fromUtf8("verticalLayout_6"))
-
-		self.horizontalLayout_10 = QtGui.QHBoxLayout()
-		self.horizontalLayout_10.setObjectName(_fromUtf8("horizontalLayout_10"))
-
-		self.rootFolderLabel = QtGui.QLabel(self.groupBox_4)
-		self.rootFolderLabel.setMinimumSize(QtCore.QSize(68, 0))
-		self.rootFolderLabel.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
-		self.rootFolderLabel.setObjectName(_fromUtf8("rootFolderLabel"))
-		self.horizontalLayout_10.addWidget(self.rootFolderLabel)
-
-		self.f_path_root = QtGui.QLineEdit(self.groupBox_4)
-		self.f_path_root.setObjectName(_fromUtf8("f_path_root"))
-		self.horizontalLayout_10.addWidget(self.f_path_root)
-
-		self.b_open_root = QtGui.QPushButton(self.groupBox_4)
-		self.b_open_root.setMaximumSize(QtCore.QSize(16, 16))
-		self.b_open_root.setText(_fromUtf8(""))
-
-		icon27 = QtGui.QIcon()
-		icon27.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot_deploy-dev/qshot/icons/icons/actions/nounproject_folder_open.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.b_open_root.setIcon(icon27)
-		self.b_open_root.setFlat(True)
-		self.b_open_root.setObjectName(_fromUtf8("b_open_root"))
-		self.horizontalLayout_10.addWidget(self.b_open_root)
-
-		self.b_select_root = QtGui.QPushButton(self.groupBox_4)
-		self.b_select_root.setMaximumSize(QtCore.QSize(16, 16))
-		self.b_select_root.setText(_fromUtf8(""))
-
-		icon28 = QtGui.QIcon()
-		icon28.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot_deploy-dev/qshot/icons/fileicons/folders/tree.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.b_select_root.setIcon(icon28)
-		self.b_select_root.setFlat(True)
-		self.b_select_root.setObjectName(_fromUtf8("b_select_root"))
-		self.horizontalLayout_10.addWidget(self.b_select_root)
-		self.verticalLayout_6.addLayout(self.horizontalLayout_10)
 
 		self.horizontalLayout_15 = QtGui.QHBoxLayout()
 		self.horizontalLayout_15.setObjectName(_fromUtf8("horizontalLayout_15"))
@@ -803,96 +994,6 @@ class Ui_Form(object):
 		self.verticalLayout_6.addLayout(self.horizontalLayout_21)
 		self.verticalLayout_8.addWidget(self.groupBox_4)
 
-		self.groupBox = QtGui.QGroupBox(self.scrollAreaWidgetContents_2)
-		self.groupBox.setMaximumSize(QtCore.QSize(16777215, 16777215))
-		self.groupBox.setObjectName(_fromUtf8("groupBox"))
-
-		self.verticalLayout_5 = QtGui.QVBoxLayout(self.groupBox)
-		self.verticalLayout_5.setObjectName(_fromUtf8("verticalLayout_5"))
-
-		self.formLayout = QtGui.QFormLayout()
-		self.formLayout.setFieldGrowthPolicy(QtGui.QFormLayout.AllNonFixedFieldsGrow)
-		self.formLayout.setObjectName(_fromUtf8("formLayout"))
-
-		self.xlb_10 = QtGui.QLabel(self.groupBox)
-		self.xlb_10.setMinimumSize(QtCore.QSize(68, 0))
-		self.xlb_10.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
-		self.xlb_10.setObjectName(_fromUtf8("xlb_10"))
-		self.formLayout.setWidget(0, QtGui.QFormLayout.LabelRole, self.xlb_10)
-
-		self.f_crew_director = QtGui.QLineEdit(self.groupBox)
-		self.f_crew_director.setObjectName(_fromUtf8("f_crew_director"))
-		self.formLayout.setWidget(0, QtGui.QFormLayout.FieldRole, self.f_crew_director)
-
-		self.xlb_8 = QtGui.QLabel(self.groupBox)
-		self.xlb_8.setMinimumSize(QtCore.QSize(68, 0))
-		self.xlb_8.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
-		self.xlb_8.setObjectName(_fromUtf8("xlb_8"))
-		self.formLayout.setWidget(3, QtGui.QFormLayout.LabelRole, self.xlb_8)
-
-		self.f_crew_art_director = QtGui.QLineEdit(self.groupBox)
-		self.f_crew_art_director.setObjectName(_fromUtf8("f_crew_art_director"))
-		self.formLayout.setWidget(3, QtGui.QFormLayout.FieldRole, self.f_crew_art_director)
-
-		self.productionMngLabel = QtGui.QLabel(self.groupBox)
-		self.productionMngLabel.setMinimumSize(QtCore.QSize(68, 0))
-		self.productionMngLabel.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
-		self.productionMngLabel.setObjectName(_fromUtf8("productionMngLabel"))
-		self.formLayout.setWidget(4, QtGui.QFormLayout.LabelRole, self.productionMngLabel)
-
-		self.f_crew_production_manager = QtGui.QLineEdit(self.groupBox)
-		self.f_crew_production_manager.setObjectName(_fromUtf8("f_crew_production_manager"))
-		self.formLayout.setWidget(4, QtGui.QFormLayout.FieldRole, self.f_crew_production_manager)
-
-		self.producerLabel = QtGui.QLabel(self.groupBox)
-		self.producerLabel.setMinimumSize(QtCore.QSize(68, 0))
-		self.producerLabel.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
-		self.producerLabel.setObjectName(_fromUtf8("producerLabel"))
-		self.formLayout.setWidget(1, QtGui.QFormLayout.LabelRole, self.producerLabel)
-
-		self.f_crew_producer = QtGui.QLineEdit(self.groupBox)
-		self.f_crew_producer.setObjectName(_fromUtf8("f_crew_producer"))
-		self.formLayout.setWidget(1, QtGui.QFormLayout.FieldRole, self.f_crew_producer)
-
-		self.supervisorLabel = QtGui.QLabel(self.groupBox)
-		self.supervisorLabel.setMinimumSize(QtCore.QSize(68, 0))
-		self.supervisorLabel.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
-		self.supervisorLabel.setObjectName(_fromUtf8("supervisorLabel"))
-		self.formLayout.setWidget(2, QtGui.QFormLayout.LabelRole, self.supervisorLabel)
-
-		self.f_crew_supervisor = QtGui.QLineEdit(self.groupBox)
-		self.f_crew_supervisor.setObjectName(_fromUtf8("f_crew_supervisor"))
-		self.formLayout.setWidget(2, QtGui.QFormLayout.FieldRole, self.f_crew_supervisor)
-		self.verticalLayout_5.addLayout(self.formLayout)
-
-		self.horizontalLayout_3 = QtGui.QHBoxLayout()
-		self.horizontalLayout_3.setObjectName(_fromUtf8("horizontalLayout_3"))
-
-		self.verticalLayout_4 = QtGui.QVBoxLayout()
-		self.verticalLayout_4.setObjectName(_fromUtf8("verticalLayout_4"))
-
-		self.label = QtGui.QLabel(self.groupBox)
-		self.label.setMinimumSize(QtCore.QSize(68, 0))
-		self.label.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
-		self.label.setObjectName(_fromUtf8("label"))
-		self.verticalLayout_4.addWidget(self.label)
-
-		spacerItem6 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout_4.addItem(spacerItem6)
-		self.horizontalLayout_3.addLayout(self.verticalLayout_4)
-
-		self.f_credits = QtGui.QPlainTextEdit(self.groupBox)
-		self.f_credits.setMinimumSize(QtCore.QSize(0, 90))
-		self.f_credits.setObjectName(_fromUtf8("f_credits"))
-		self.horizontalLayout_3.addWidget(self.f_credits)
-		self.verticalLayout_5.addLayout(self.horizontalLayout_3)
-		self.verticalLayout_8.addWidget(self.groupBox)
-
-		self.f_pitch = QtGui.QCheckBox(self.scrollAreaWidgetContents_2)
-		self.f_pitch.setTristate(False)
-		self.f_pitch.setObjectName(_fromUtf8("f_pitch"))
-		self.verticalLayout_8.addWidget(self.f_pitch)
-
 		self.horizontalLayout_4 = QtGui.QHBoxLayout()
 		self.horizontalLayout_4.setObjectName(_fromUtf8("horizontalLayout_4"))
 
@@ -976,17 +1077,10 @@ class Ui_Form(object):
 		Form.setTabOrder(self.f_name, self.f_code)
 		Form.setTabOrder(self.f_code, self.f_tag_str)
 		Form.setTabOrder(self.f_tag_str, self.f_description)
-		Form.setTabOrder(self.f_description, self.f_path_root)
-		Form.setTabOrder(self.f_path_root, self.f_path_movie)
+		Form.setTabOrder(self.f_description, self.f_path_movie)
 		Form.setTabOrder(self.f_path_movie, self.f_path_offline)
 		Form.setTabOrder(self.f_path_offline, self.f_path_online)
-		Form.setTabOrder(self.f_path_online, self.f_crew_director)
-		Form.setTabOrder(self.f_crew_director, self.f_crew_producer)
-		Form.setTabOrder(self.f_crew_producer, self.f_crew_supervisor)
-		Form.setTabOrder(self.f_crew_supervisor, self.f_crew_art_director)
-		Form.setTabOrder(self.f_crew_art_director, self.f_crew_production_manager)
-		Form.setTabOrder(self.f_crew_production_manager, self.f_credits)
-		Form.setTabOrder(self.f_credits, self.button_save)
+		Form.setTabOrder(self.f_path_online, self.button_save)
 		Form.setTabOrder(self.button_save, self.button_new)
 		Form.setTabOrder(self.button_new, self.b_open_offline)
 		Form.setTabOrder(self.b_open_offline, self.b_select_offline)
@@ -998,9 +1092,7 @@ class Ui_Form(object):
 		Form.setTabOrder(self.thumbnail_placeholder, self.button_duplicate)
 		Form.setTabOrder(self.button_duplicate, self.f_status)
 		Form.setTabOrder(self.f_status, self.f_project_type)
-		Form.setTabOrder(self.f_project_type, self.b_open_root)
-		Form.setTabOrder(self.b_open_root, self.b_select_root)
-		Form.setTabOrder(self.b_select_root, self.f_technique)
+		Form.setTabOrder(self.f_project_type, self.f_technique)
 		Form.setTabOrder(self.f_technique, self.b_open_movie)
 		Form.setTabOrder(self.b_open_movie, self.b_select_movie)
 
@@ -1067,6 +1159,20 @@ class Ui_Form(object):
 		self.f_technique.setItemText(4, _translate("Form", "Editorial", None))
 		self.f_technique.setItemText(5, _translate("Form", "Misc", None))
 		self.f_technique.setItemText(6, _translate("Form", "Stop Motion", None))
+		self.rootFolderLabel_3.setWhatsThis(_translate("Form", "single_entity_save", None))
+		self.rootFolderLabel_3.setText(_translate("Form", "ProjectDir", None))
+		self.f_path_root_3.setWhatsThis(_translate("Form", "single_entity_save", None))
+		self.b_open_root_2.setToolTip(_translate("Form", "Open Folder", None))
+		self.b_open_root_2.setStatusTip(_translate("Form", "Open Folder", None))
+		self.b_select_root_2.setToolTip(_translate("Form", "Select Folder", None))
+		self.b_select_root_2.setStatusTip(_translate("Form", "Select Folder", None))
+		self.rootFolderLabel_4.setWhatsThis(_translate("Form", "single_entity_save", None))
+		self.rootFolderLabel_4.setText(_translate("Form", "ProjectUNC", None))
+		self.f_path_unc.setWhatsThis(_translate("Form", "single_entity_save", None))
+		self.b_open_root_3.setToolTip(_translate("Form", "Open Folder", None))
+		self.b_open_root_3.setStatusTip(_translate("Form", "Open Folder", None))
+		self.b_select_root_3.setToolTip(_translate("Form", "Select Folder", None))
+		self.b_select_root_3.setStatusTip(_translate("Form", "Select Folder", None))
 		self.groupBox_dates_2.setTitle(_translate("Form", "Technical", None))
 		self.fPSLabel.setText(_translate("Form", "FPS", None))
 		self.f_fps.setItemText(0, _translate("Form", "24", None))
@@ -1079,16 +1185,17 @@ class Ui_Form(object):
 		self.f_resolution.setItemText(4, _translate("Form", "1920x1080", None))
 		self.f_resolution.setItemText(5, _translate("Form", "1998x1080", None))
 		self.f_resolution.setItemText(6, _translate("Form", "2048x1152", None))
+		self.fPSLabel_2.setText(_translate("Form", "Maya ", None))
+		self.f_maya_version.setItemText(1, _translate("Form", "2018", None))
+		self.f_maya_version.setItemText(2, _translate("Form", "2019", None))
+		self.f_maya_version.setItemText(3, _translate("Form", "2020", None))
+		self.fPSLabel_3.setText(_translate("Form", "Houdini", None))
+		self.f_houdini_version.setItemText(1, _translate("Form", "2018", None))
+		self.f_houdini_version.setItemText(2, _translate("Form", "2019", None))
+		self.f_houdini_version.setItemText(3, _translate("Form", "2020", None))
 		self.label_8.setText(_translate("Form", "Tags:", None))
 		self.label_9.setText(_translate("Form", "Description", None))
-		self.groupBox_4.setTitle(_translate("Form", "Paths", None))
-		self.rootFolderLabel.setWhatsThis(_translate("Form", "single_entity_save", None))
-		self.rootFolderLabel.setText(_translate("Form", "Root Folder", None))
-		self.f_path_root.setWhatsThis(_translate("Form", "single_entity_save", None))
-		self.b_open_root.setToolTip(_translate("Form", "Open Folder", None))
-		self.b_open_root.setStatusTip(_translate("Form", "Open Folder", None))
-		self.b_select_root.setToolTip(_translate("Form", "Select Folder", None))
-		self.b_select_root.setStatusTip(_translate("Form", "Select Folder", None))
+		self.groupBox_4.setTitle(_translate("Form", "Extra Paths", None))
 		self.movieLabel.setWhatsThis(_translate("Form", "single_entity_save", None))
 		self.movieLabel.setText(_translate("Form", "Movie", None))
 		self.f_path_movie.setWhatsThis(_translate("Form", "single_entity_save", None))
@@ -1117,14 +1224,6 @@ class Ui_Form(object):
 		self.b_open_archive.setStatusTip(_translate("Form", "Open Folder", None))
 		self.b_select_archive.setToolTip(_translate("Form", "Select Folder", None))
 		self.b_select_archive.setStatusTip(_translate("Form", "Select Folder", None))
-		self.groupBox.setTitle(_translate("Form", "Crew", None))
-		self.xlb_10.setText(_translate("Form", "Director", None))
-		self.xlb_8.setText(_translate("Form", "Art Director", None))
-		self.productionMngLabel.setText(_translate("Form", "Prod Mng", None))
-		self.producerLabel.setText(_translate("Form", "Producer", None))
-		self.supervisorLabel.setText(_translate("Form", "Supervisor", None))
-		self.label.setText(_translate("Form", "Credits", None))
-		self.f_pitch.setText(_translate("Form", "Pitch", None))
 		self.projectIdLabel.setWhatsThis(_translate("Form", "single_entity_save", None))
 		self.projectIdLabel.setText(_translate("Form", "Project Id", None))
 		self.f_project_id.setWhatsThis(_translate("Form", "single_entity_save", None))

@@ -1,4 +1,5 @@
 
+from qshot.qsix import unicode
 from qshot import PACKAGE_ROOT
 from qshot.qt import QtCore, QtGui
 from qshot.qsix import unicode
@@ -20,7 +21,7 @@ class Ui_Form(object):
 
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
-		Form.resize(587, 914)
+		Form.resize(436, 914)
 
 		self.verticalLayout_3 = QtGui.QVBoxLayout(Form)
 		self.verticalLayout_3.setObjectName(_fromUtf8("verticalLayout_3"))
@@ -85,7 +86,7 @@ class Ui_Form(object):
 		self.scrollArea.setObjectName(_fromUtf8("scrollArea"))
 
 		self.scrollAreaWidgetContents = QtGui.QWidget()
-		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 565, 835))
+		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 426, 820))
 		self.scrollAreaWidgetContents.setObjectName(_fromUtf8("scrollAreaWidgetContents"))
 
 		self.verticalLayout_9 = QtGui.QVBoxLayout(self.scrollAreaWidgetContents)
@@ -222,11 +223,13 @@ class Ui_Form(object):
 		self.w_source_in.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
 		self.w_source_in.setReadOnly(False)
 		self.w_source_in.setButtonSymbols(QtGui.QAbstractSpinBox.NoButtons)
+		self.w_source_in.setMinimum(-999999)
+		self.w_source_in.setMaximum(99999999)
 		self.w_source_in.setObjectName(_fromUtf8("w_source_in"))
 		self.horizontalLayout_12.addWidget(self.w_source_in)
 
 		self.l_shortname_4 = QtGui.QLabel(self.groupBox_3)
-		self.l_shortname_4.setMinimumSize(QtCore.QSize(30, 0))
+		self.l_shortname_4.setMinimumSize(QtCore.QSize(20, 0))
 		self.l_shortname_4.setMaximumSize(QtCore.QSize(50, 16777215))
 		self.l_shortname_4.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
 		self.l_shortname_4.setObjectName(_fromUtf8("l_shortname_4"))
@@ -238,6 +241,8 @@ class Ui_Form(object):
 		self.w_source_out.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
 		self.w_source_out.setReadOnly(False)
 		self.w_source_out.setButtonSymbols(QtGui.QAbstractSpinBox.NoButtons)
+		self.w_source_out.setMinimum(-999999)
+		self.w_source_out.setMaximum(99999999)
 		self.w_source_out.setObjectName(_fromUtf8("w_source_out"))
 		self.horizontalLayout_12.addWidget(self.w_source_out)
 		self.verticalLayout_2.addLayout(self.horizontalLayout_12)
@@ -258,11 +263,13 @@ class Ui_Form(object):
 		self.w_head_2.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
 		self.w_head_2.setReadOnly(False)
 		self.w_head_2.setButtonSymbols(QtGui.QAbstractSpinBox.NoButtons)
+		self.w_head_2.setMinimum(-999999)
+		self.w_head_2.setMaximum(99999999)
 		self.w_head_2.setObjectName(_fromUtf8("w_head_2"))
 		self.horizontalLayout_13.addWidget(self.w_head_2)
 
 		self.l_shortname_7 = QtGui.QLabel(self.groupBox_3)
-		self.l_shortname_7.setMinimumSize(QtCore.QSize(30, 0))
+		self.l_shortname_7.setMinimumSize(QtCore.QSize(20, 0))
 		self.l_shortname_7.setMaximumSize(QtCore.QSize(50, 16777215))
 		self.l_shortname_7.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
 		self.l_shortname_7.setObjectName(_fromUtf8("l_shortname_7"))
@@ -274,6 +281,8 @@ class Ui_Form(object):
 		self.w_tail.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
 		self.w_tail.setReadOnly(False)
 		self.w_tail.setButtonSymbols(QtGui.QAbstractSpinBox.NoButtons)
+		self.w_tail.setMinimum(-999999)
+		self.w_tail.setMaximum(99999999)
 		self.w_tail.setObjectName(_fromUtf8("w_tail"))
 		self.horizontalLayout_13.addWidget(self.w_tail)
 		self.verticalLayout_2.addLayout(self.horizontalLayout_13)
@@ -294,8 +303,14 @@ class Ui_Form(object):
 		self.w_length.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
 		self.w_length.setReadOnly(False)
 		self.w_length.setButtonSymbols(QtGui.QAbstractSpinBox.NoButtons)
+		self.w_length.setMinimum(-999999)
+		self.w_length.setMaximum(99999999)
 		self.w_length.setObjectName(_fromUtf8("w_length"))
 		self.horizontalLayout.addWidget(self.w_length)
+
+		self.w_rotate = QtGui.QCheckBox(self.groupBox_3)
+		self.w_rotate.setObjectName(_fromUtf8("w_rotate"))
+		self.horizontalLayout.addWidget(self.w_rotate)
 
 		self.label = QtGui.QLabel(self.groupBox_3)
 		self.label.setMinimumSize(QtCore.QSize(30, 0))
@@ -304,9 +319,23 @@ class Ui_Form(object):
 		self.label.setObjectName(_fromUtf8("label"))
 		self.horizontalLayout.addWidget(self.label)
 
-		self.w_rotate = QtGui.QCheckBox(self.groupBox_3)
-		self.w_rotate.setObjectName(_fromUtf8("w_rotate"))
-		self.horizontalLayout.addWidget(self.w_rotate)
+		self.l_shortname_11 = QtGui.QLabel(self.groupBox_3)
+		self.l_shortname_11.setMinimumSize(QtCore.QSize(63, 0))
+		self.l_shortname_11.setMaximumSize(QtCore.QSize(50, 16777215))
+		self.l_shortname_11.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.l_shortname_11.setObjectName(_fromUtf8("l_shortname_11"))
+		self.horizontalLayout.addWidget(self.l_shortname_11)
+
+		self.w_audio_offset = QtGui.QSpinBox(self.groupBox_3)
+		self.w_audio_offset.setMinimumSize(QtCore.QSize(54, 0))
+		self.w_audio_offset.setMaximumSize(QtCore.QSize(16777215, 16777215))
+		self.w_audio_offset.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.w_audio_offset.setReadOnly(False)
+		self.w_audio_offset.setButtonSymbols(QtGui.QAbstractSpinBox.NoButtons)
+		self.w_audio_offset.setMinimum(-999999)
+		self.w_audio_offset.setMaximum(99999999)
+		self.w_audio_offset.setObjectName(_fromUtf8("w_audio_offset"))
+		self.horizontalLayout.addWidget(self.w_audio_offset)
 		self.verticalLayout_2.addLayout(self.horizontalLayout)
 
 		self.horizontalLayout_16 = QtGui.QHBoxLayout()
@@ -364,6 +393,7 @@ class Ui_Form(object):
 		self.horizontalLayout_9.setObjectName(_fromUtf8("horizontalLayout_9"))
 
 		self.w_has_h264 = QtGui.QCheckBox(self.groupBox_2)
+		self.w_has_h264.setMinimumSize(QtCore.QSize(57, 0))
 		self.w_has_h264.setObjectName(_fromUtf8("w_has_h264"))
 		self.horizontalLayout_9.addWidget(self.w_has_h264)
 
@@ -373,18 +403,22 @@ class Ui_Form(object):
 
 		spacerItem3 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout_9.addItem(spacerItem3)
+		self.formLayout_3.setLayout(3, QtGui.QFormLayout.FieldRole, self.horizontalLayout_9)
+
+		self.horizontalLayout_4 = QtGui.QHBoxLayout()
+		self.horizontalLayout_4.setObjectName(_fromUtf8("horizontalLayout_4"))
 
 		self.w_has_dnxhd = QtGui.QCheckBox(self.groupBox_2)
 		self.w_has_dnxhd.setObjectName(_fromUtf8("w_has_dnxhd"))
-		self.horizontalLayout_9.addWidget(self.w_has_dnxhd)
+		self.horizontalLayout_4.addWidget(self.w_has_dnxhd)
 
 		self.w_date_dnxhd = QtGui.QDateTimeEdit(self.groupBox_2)
 		self.w_date_dnxhd.setObjectName(_fromUtf8("w_date_dnxhd"))
-		self.horizontalLayout_9.addWidget(self.w_date_dnxhd)
+		self.horizontalLayout_4.addWidget(self.w_date_dnxhd)
 
 		spacerItem4 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_9.addItem(spacerItem4)
-		self.formLayout_3.setLayout(2, QtGui.QFormLayout.FieldRole, self.horizontalLayout_9)
+		self.horizontalLayout_4.addItem(spacerItem4)
+		self.formLayout_3.setLayout(2, QtGui.QFormLayout.FieldRole, self.horizontalLayout_4)
 		self.verticalLayout.addLayout(self.formLayout_3)
 		self.verticalLayout_4.addWidget(self.groupBox_2)
 
@@ -534,6 +568,7 @@ class Ui_Form(object):
 		self.l_shortname_7.setText(_translate("Form", "Tail", None))
 		self.l_shortname_5.setText(_translate("Form", "Length", None))
 		self.w_rotate.setText(_translate("Form", "Rotate", None))
+		self.l_shortname_11.setText(_translate("Form", "Audio Ofset", None))
 		self.l_shortname_10.setText(_translate("Form", "Audio", None))
 		self.groupBox_2.setTitle(_translate("Form", "Movie", None))
 		self.moviePathLabel.setText(_translate("Form", "Movie Path", None))

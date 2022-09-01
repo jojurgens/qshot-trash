@@ -1,18 +1,29 @@
 
+from qshot.qsix import unicode
+from qshot import PACKAGE_ROOT
 from qshot.qt import QtCore, QtGui
 from qshot.qsix import unicode
 def tr(x, text, *xxx):
 	return text
+
+_translate = tr
+
 utf8 = unicode
+
 utf = unicode
+
 _fromUtf8 = unicode
 
 class Ui_Form(object):
+
+	def __getitem__(self, key):
+		return self.__dict__[key]
+
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
-
 		Form.setWindowModality(QtCore.Qt.ApplicationModal)
 		Form.resize(472, 180)
+
 		self.verticalLayout = QtGui.QVBoxLayout(Form)
 		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
 
@@ -21,14 +32,15 @@ class Ui_Form(object):
 
 		self.unicorn = QtGui.QLabel(Form)
 		self.unicorn.setText(_fromUtf8(""))
-		self.unicorn.setPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/rails_unicorn.png")))
+		self.unicorn.setPixmap(QtGui.QPixmap(_fromUtf8("../../icons/rails_unicorn.png")))
 		self.unicorn.setObjectName(_fromUtf8("unicorn"))
-
 		self.horizontalLayout_4.addWidget(self.unicorn)
+
 		self.verticalLayout_2 = QtGui.QVBoxLayout()
 		self.verticalLayout_2.setObjectName(_fromUtf8("verticalLayout_2"))
 
 		self.message = QtGui.QLabel(Form)
+
 		font = QtGui.QFont()
 		font.setPointSize(10)
 		self.message.setFont(font)
@@ -36,9 +48,10 @@ class Ui_Form(object):
 		self.message.setWordWrap(True)
 		self.message.setOpenExternalLinks(True)
 		self.message.setObjectName(_fromUtf8("message"))
-
 		self.verticalLayout_2.addWidget(self.message)
+
 		self.message2 = QtGui.QLabel(Form)
+
 		font = QtGui.QFont()
 		font.setPointSize(10)
 		self.message2.setFont(font)
@@ -46,18 +59,14 @@ class Ui_Form(object):
 		self.message2.setWordWrap(True)
 		self.message2.setOpenExternalLinks(True)
 		self.message2.setObjectName(_fromUtf8("message2"))
-
 		self.verticalLayout_2.addWidget(self.message2)
 		self.horizontalLayout_4.addLayout(self.verticalLayout_2)
 		self.verticalLayout.addLayout(self.horizontalLayout_4)
 
 		self.plainTextEdit = QtGui.QPlainTextEdit(Form)
 		self.plainTextEdit.setObjectName(_fromUtf8("plainTextEdit"))
-		
-		font = QtGui.QFont('Courier')
-		self.plainTextEdit.setFont(font)
-
 		self.verticalLayout.addWidget(self.plainTextEdit)
+
 		self.horizontalLayout = QtGui.QHBoxLayout()
 		self.horizontalLayout.setObjectName(_fromUtf8("horizontalLayout"))
 
@@ -66,20 +75,19 @@ class Ui_Form(object):
 		self.buttonArea.setObjectName(_fromUtf8("buttonArea"))
 
 		self.horizontalLayout_3 = QtGui.QHBoxLayout(self.buttonArea)
-		self.horizontalLayout_3.setMargin(0)
 		self.horizontalLayout_3.setObjectName(_fromUtf8("horizontalLayout_3"))
 
 		self.showDetails = QtGui.QCheckBox(self.buttonArea)
 		self.showDetails.setObjectName(_fromUtf8("showDetails"))
-
 		self.horizontalLayout_3.addWidget(self.showDetails)
+
 		spacerItem = QtGui.QSpacerItem(269, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout_3.addItem(spacerItem)
+
 		self.buttonBox = QtGui.QDialogButtonBox(self.buttonArea)
 		self.buttonBox.setMaximumSize(QtCore.QSize(156, 16777215))
 		self.buttonBox.setStandardButtons(QtGui.QDialogButtonBox.NoButton)
 		self.buttonBox.setObjectName(_fromUtf8("buttonBox"))
-
 		self.horizontalLayout_3.addWidget(self.buttonBox)
 		self.horizontalLayout.addWidget(self.buttonArea)
 		self.verticalLayout.addLayout(self.horizontalLayout)
@@ -88,16 +96,19 @@ class Ui_Form(object):
 		QtCore.QMetaObject.connectSlotsByName(Form)
 
 	def retranslateUi(self, Form):
-		Form.setWindowTitle(QtGui.QApplication.translate("Form", "Error", None, QtGui.QApplication.UnicodeUTF8))
-		self.message.setText(QtGui.QApplication.translate("Form", "x", None, QtGui.QApplication.UnicodeUTF8))
-		self.message2.setText(QtGui.QApplication.translate("Form", "x", None, QtGui.QApplication.UnicodeUTF8))
-		self.showDetails.setText(QtGui.QApplication.translate("Form", "Show Details", None, QtGui.QApplication.UnicodeUTF8))
+		Form.setWindowTitle(_translate("Form", "No no, Bobby", None))
+		self.message.setText(_translate("Form", "x", None))
+		self.message2.setText(_translate("Form", "x", None))
+		self.showDetails.setText(_translate("Form", "Show Details", None))
 
 
 if __name__ == "__main__":
 	import sys
+
 	app = QtGui.QApplication(sys.argv)
+
 	Form = QtGui.QWidget()
+
 	ui = Ui_Form()
 	ui.setupUi(Form)
 	Form.show()
