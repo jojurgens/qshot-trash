@@ -5,6 +5,8 @@ at Qvisten, and will need extensive rewriting to make it work elsewhere.
 
 We should eventually make all of this a lot more abstract, so it can work
 based on some kind of filepath template system.
+
+This is very deprecated, but some stuff in QCam relies on this
 """
 from __future__ import print_function
 from qshot.qsix import basestring, unicode

@@ -7,7 +7,6 @@ from qshot import Path
 from qshot import loggers
 import qshot.sql.model as m
 from qshot.sql.model import PublishEvent, ProjectFile, Project
-import qshot.projectpaths.resolve_path as resolve_path
 import qshot.projectpaths.resolve_path2 as resolve_path2
 from . import entitylist
 from . import _base

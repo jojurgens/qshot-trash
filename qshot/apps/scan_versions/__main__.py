@@ -109,7 +109,7 @@ def run(project, shots, steps, render_rootdir='', render_dirs=None,
 								 manifest = manifest)
 				result = scan.scan_shot(**scan_args)
 				found_versions.extend(result)
-			except scan.ExtractAovError as err:
+			except ExtractAovError as err:
 				ERRORS.append(err)
 			except qshot.exc.NothingFoundError as err:
 				ERRORS.append(unicode(err))
@@ -122,8 +122,8 @@ def run(project, shots, steps, render_rootdir='', render_dirs=None,
 
 
 if __name__=='__main__':
-
-	if '-wing' in sys.argv:
+	if '-wing' in sys.argv or 'dev' in __file__:
+		import qshot
 		qshot.wing()
 	x = os.path.dirname(__file__)
 	while os.path.basename(x) != 'qshot':
@@ -145,6 +145,7 @@ if __name__=='__main__':
 
 	from qshot import api
 	import qshot.apps.scan_versions.scan_versions as scan
+	from qshot.apps.scan_versions.helpers import ExtractAovError
 	reload(scan)
 	#--------------------------------------------------------------------------
 
@@ -154,4 +155,8 @@ if __name__=='__main__':
 """
 -project heltsuper -steps cache_anim -shots q901.0_s001.0 -loglevel DEBUG -skip_thumbnails -manifest "//qfile02.qvisten.no/heltsuper/feature/output/cache_anim/q901.0/shots/q901.0_s001.0/main/v001/preview/_submitdata_2022-04-07_21.19.57.json" -render_dirs "//qfile02.qvisten.no/heltsuper/feature/output/cache_anim/q901.0/shots/q901.0_s001.0/main/v001/preview"
 -project heltsuper -steps cache_anim -shots q901.0_s001.0 -loglevel DEBUG -skip_thumbnails -manifest "//qfile02.qvisten.no/heltsuper/feature/output/cache_anim/q901.0/shots/q901.0_s001.0/main/v001/preview/_submitdata_2022-04-07_21.19.57.json" -render_dirs "//qfile02.qvisten.no/heltsuper/feature/output/cache_anim/q901.0/shots/q901.0_s001.0/main/v001/preview" -set_version_status rev -set_task_status view
+
+-project kutoppen3 -steps preview -shots q002.0_s001.0 q002.0_s002.0 q002.0_s003.0 q002.0_s004.0 q002.0_s005.0 q002.0_s006.0 q002.0_s007.0 q002.0_s008.0 -loglevel DEBUG
+
 """
+

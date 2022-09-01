@@ -9,7 +9,7 @@ import unittest
 os.environ['RUNNING_UNITTEST'] = 'True'
 
 import qshot.projectpaths.assetpath2 as asp2
-import qshot.projectpaths.resolve_path as r1
+import qshot.projectpaths.resolve_path_old as r1
 import qshot.projectpaths.resolve_path2 as r2
 import qshot.projectpaths.resolve_path_test as rtest
 import qshot.projectpaths.shotpath_test as shot_test

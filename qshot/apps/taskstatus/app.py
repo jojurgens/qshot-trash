@@ -84,14 +84,20 @@ class StatusApp(qshot.core.Application):
 		window = gui.StatusWindow(parent, app=self,
 				                  defaultWidth=700,
 				                  defaultHeight=900)
-		projects = api.execute_query("SELECT code FROM Project"
-									 " WHERE properties LIKE '%show_taskStatusGui%'"
-									 " ORDER BY code")
+		projects_assets = api.execute_query("SELECT code FROM Project"
+											" WHERE properties LIKE '%show_taskStatusGui_asset%'"
+											" ORDER BY code")
+		projects_assets = [pr['code'] for pr in projects_assets]
+		projects_seq = api.execute_query("SELECT code FROM Project"
+										 " WHERE properties LIKE '%show_taskStatusGui_seq%'"
+										 " ORDER BY code")
+		projects_seq = [pr['code'] for pr in projects_seq]
 		tabs = []
-		for prj in projects:
-			if prj['code'] not in ('jul21', 'rekorden'):
-				tabs.append(['Asset', prj['code'], prj['code'].capitalize() + '\n Assets', qicons.shotgun.Asset.QIcon])
-			tabs.append(['Shot', prj['code'], prj['code'].capitalize() + '\nSeqs', qicons.shotgun.Asset.QIcon])
+		for prj in sorted(set(projects_assets + projects_seq)):
+			if prj in projects_assets:
+				tabs.append(['Asset', prj, prj.capitalize() + '\n Assets', qicons.shotgun.Asset.QIcon])
+			if prj in projects_seq:
+				tabs.append(['Shot', prj, prj.capitalize() + '\nSeqs', qicons.shotgun.Asset.QIcon])
 
 		for i, (entity_type, projectname, label, icon) in enumerate(tabs):
 			window.addTab(entity_type, projectname, label, icon)

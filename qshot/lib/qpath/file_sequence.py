@@ -1,24 +1,18 @@
 from __future__ import print_function, absolute_import
+from qshot.qsix import unicode, long
+
 import os, sys
 import logging
 
-_PY3 = sys.version_info.major==3
-if _PY3:
-	#basestring = str
-	unicode = str
-	long = int
-	def MAP(typ, values):
-		return list(map(typ, values))
-	## todo: ntpath.splitunc
-
+import qshot
+from qshot.lib.helpers import group_ranges, range_str
+import qshot.lib.timedate as timedate
 
 from . import Path
 from . import pathstr
 from . import FILETYPES_IMAGE
-from qshot.qsix import MAP
+import qshot.projectpaths.resolve as respath
 
-from qshot.lib.helpers import group_ranges, range_str
-import qshot.lib.timedate as timedate
 
 MINIMUM_LENGTH = 12
 LOG = logging.getLogger(__name__)
@@ -115,11 +109,35 @@ class FileSequence(object):
 		# wait til after hakke
 		base, num, ext = pathstr.splitnum(first_file, '%')
 		path_full = ''.join([base, num, ext])
-		if not _PY3:
-			import qshot.projectpaths.resolve_path as resolve_path
-			self.path_root, self.path_base = resolve_path.split_project(path_full)
-			self.path_full = resolve_path._normpath(path_full)
-			#LOG.nag('Inited %s' % repr(self))
+
+		# original version
+		"""
+		import qshot.projectpaths.resolve_path_old as resolve_path
+		self.path_root, self.path_base = resolve_path_old.split_project(path_full)
+		self.path_full = resolve_path_old._normpath(path_full)
+		"""
+
+		# Attempt at fixing, from Aug 30 2022. Fails on unc paths
+		"""
+		import qshot.projectpaths.resolve_path2 as resolve_path2
+		self.path_root, self.path_base = resolve_path2.split_project(path_full)
+		self.path_full = resolve_path2._normpath(path_full)
+		"""
+
+		# now let's try with the funky new path resolver and actually make it work!
+		self.path_root, self.path_base = respath.split_projectdir(path_full)
+		self.path_full = respath.normpath(path_full)
+		_test_path_full = respath.normpath('%s/%s' % (self.path_root, self.path_base))
+		if self.path_full != _test_path_full:
+			payload_data = {
+				'path_full_1': path_full,
+				'path_full_2': _test_path_full,
+				'path_root': self.path_root,
+				'path_base': self.path_base,
+				}
+			qshot.report_message('Path resolve mismatch', 'warn',
+								 payload_data=payload_data)
+			qshot.RAISE_HELL('Path resolve mismatch')
 
 	def __repr__(self):
 		try:
@@ -178,16 +196,16 @@ def padding(files, format=None, errors='strict'):
 	   '%03d'
 	'''
 	if hasattr(files[0], 'path'):
-		files = MAP(pathstr.splitnum, [f.path for f in files])
+		files = map(pathstr.splitnum, [f.path for f in files])
 	else:
-		files = MAP(pathstr.splitnum, files)
+		files = map(pathstr.splitnum, files)
 	lengths = [len(f[1]) for f in files]
 	lengths = set(lengths)
 	if len(lengths)>1:
 		if errors=='warn':
 			print('More than one padding')#: %'+files[0]
 		if errors=='strict':
-			raise ValueError('shitalooba')
+			raise ValueError('More than one padding')
 		#if format:
 		return -1
 		# ERRORS APPEND: VARIABLE PADDING LENGTH
