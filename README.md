@@ -3,6 +3,11 @@ qshot
 
 Now with new and better bugs
 
+##3.7.6
+* Mega clean scan_versions; split into multiple modules
+* Totally new projectpaths.resolve
+
+
 ##3.7.5
 * Gui splitter/subtabs
   - Collapse & expand tabs. 
