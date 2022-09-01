@@ -167,6 +167,11 @@ def main():
 		snapshot_history()
 		return
 
+	if sys.argv[1] == 'resolve_path':
+		from qshot.projectpaths.resolve import cmd
+		cmd.main(*sys.argv[2:])
+		return
+
 	if len(sys.argv)==1:
 		arg = 'gui'
 	elif sys.argv[1] == 'snapshot':

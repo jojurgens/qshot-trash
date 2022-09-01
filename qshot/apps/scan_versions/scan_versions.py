@@ -230,7 +230,7 @@ def _set_statuses(versions, set_version_status, set_task_status, step, shot):
 							            % (set_task_status, os.getenv('ID'), datetime.datetime.now()))
 					elif task.comment and task.comment.startswith('Status set by Deadline'):
 						task.comment = None
-        LOG.info('INFO: Finished updating %s' % task)
+			LOG.info('INFO: Finished updating %s' % task)
 
 
 def I_HATE_THUMBNAILS(create_thumbnails, refresh_thumbnail,

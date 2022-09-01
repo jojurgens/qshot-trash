@@ -118,8 +118,8 @@ def run(project, shots, steps, render_rootdir='', render_dirs=None,
 
 
 if __name__=='__main__':
-
-	if '-wing' in sys.argv:
+	if '-wing' in sys.argv or 'dev' in __file__:
+		import qshot
 		qshot.wing()
 	x = os.path.dirname(__file__)
 	while os.path.basename(x) != 'qshot':

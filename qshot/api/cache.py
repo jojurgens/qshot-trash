@@ -613,8 +613,8 @@ class ProjectCache2(object):
 							  pr for pr in projects if pr.path_root}
 		cls._by_pathunc    = {normpath(pr.path_unc):
 							  pr for pr in projects if pr.path_unc}
-		print('ProjectCache2: fetched {} projects in {:.2f} seconds'
-			  .format(len(cls._all), time.time()-tm))
+		LOG.debug('ProjectCache2: fetched {} projects in {:.2f} seconds'
+				  .format(len(cls._all), time.time()-tm))
 
 
 	@classmethod
