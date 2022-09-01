@@ -1,6 +1,10 @@
 import os, sys, imp, time
 import json
 
+# from qshot: -project kutoppen3 -steps preview -shots q002.0_s006.0 -loglevel DEBUG
+# -project kutoppen3 -steps preview -shots q002.0_s006.0 -loglevel DEBUG -skip_thumbnails -manifest "\\storage\kutoppen3\feature\output\preview\q002.0\shots\q002.0_s006.0\\main-v002\_submitdata_2022-08-29_18.31.39.json" -render_dirs "//storage/kutoppen3/feature/output/preview/q002.0/shots/q002.0_s006.0//main-v002"
+
+# from dline:
 if __name__=='__main__':
 	# Add this version of Qshot to top of sys.path when running this file directly
 	x = os.path.dirname(__file__)
@@ -8,14 +12,14 @@ if __name__=='__main__':
 		x = os.path.dirname(x)
 	startup = imp.load_module('startup', *imp.find_module('startup', [x]))
 	startup.startup()
-	
+
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
-	
+
 # Stupid hack to force using 'qshot' as username when this runs from Deadline
 if os.getenv('ID'):
 	os.environ['USERNAME'] = 'qshot'
-	
+
 print(u'\n\n.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:._.:*~*:.\n')
 print('python %s' % ' '.join(sys.argv).replace('/', '\\'))
 print(u'.................................................................................................................................')
@@ -66,7 +70,7 @@ def run(project, shots, steps, render_rootdir='', render_dirs=None,
 		manifest='', skip_thumbnails = None, **swallow):
 	project = api.resolve('Project', args.project)
 	shots, versions = None, None
-	
+
 	if len(steps)==1 and ',' in steps[0]:
 		steps = steps[0].split(',') # fuckit
 
@@ -93,8 +97,8 @@ def run(project, shots, steps, render_rootdir='', render_dirs=None,
 	for shot_id in shot_ids:
 		for step in steps:
 			try:
-				scan_args = dict(project = project_id, 
-								 shot = shot_id, 
+				scan_args = dict(project = project_id,
+								 shot = shot_id,
 								 step = step,
 								 render_rootdir = render_rootdir,
 								 render_dirs = render_dirs,

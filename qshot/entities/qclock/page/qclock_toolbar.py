@@ -60,7 +60,10 @@ class WeekSelector(QtGui.QWidget):
 	def __init__(self, parent):
 		super(WeekSelector, self).__init__(parent)
 		app = qshot.get_app(self)
-		app._app_connect(self)
+		try:
+			app._app_connect(self)
+		except:
+			app.register_widget('WeekSelector', self) # Old Qshot app
 
 		with qtw2.HBoxLayout(self) as self.mainLayout:
 			self._setPrevious = qtw2.PushButton(self, text='<',

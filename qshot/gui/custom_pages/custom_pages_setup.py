@@ -33,13 +33,17 @@ class CustomPagesMenu(QtGui.QMenu):
 										qshot.config.default_projects['all_versions']))
 
 
-
 		qth.makeAction(self, 'Computers',
 	                   lambda: self._setPageHack('Computer', None))
 		self.addSeparator()
 
 		qth.makeAction(self, 'KMB Light Setup/HDRI',
 	                   lambda: self._setPageHack('SmLightSetup', None))
+
+		if qshot._QPROJECT:
+			qth.makeAction(self, 'Roles (beta)',
+						   lambda: self._setPageHack('Role', None))
+
 
 		if qshot.USERNAME in qshot.config._GDPR:
 			qth.makeAction(self, '    QClock TimeLogs',

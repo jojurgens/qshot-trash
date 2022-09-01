@@ -34,6 +34,8 @@ class SideBarGui(sidebar.SideBarGui):
 		self.mainLayout.insertWidget(0, self.presetWidget)
 
 
+PROJEX_PROJECTBOX = False
+
 class SideBar(sidebar.SideBar):
 	page_type = 'Version'
 	_guiClass = SideBarGui
@@ -52,13 +54,30 @@ class SideBar(sidebar.SideBar):
 	}
 
 	def __init__(self, *args, **kwargs):
+		if PROJEX_PROJECTBOX:
+			self.getterArgs = None
 		super(SideBar, self).__init__(*args, **kwargs)
 		self.layers = {}
 
 	def _boxConfig2018(self):
 		bx18 = qshot.odict()
-		bx18['seqlist'] = {'boxClass': sidebar_seqlist.Box_SeqList,
-		                   'boxTitle': 'Sequence'}
+		if self.config_page['projectname']=='all_versions':
+			pass
+			#if PROJEX_PROJECTBOX:
+			#	import qshot.gui.sidebar.sidebar_box_projex as sidebar_box_projex
+			#	from qshot.entities.qclock.page.qclock_sidebar import funky_sqla_select
+			#	bx18['projectname'] = {
+			#		'boxClass': sidebar_box_projex.XTreeFilterBox,
+			#		'boxTitle': 'Project',
+			#		'dataGetter': lambda **xx: funky_sqla_select(['projectname', 'project_id'], **xx),
+			#		'boxSuper': 'ListFilterBox',
+			#		'height': 200}
+			#	##elif TASKJ_PROJECTBOX:
+			#	##	import qshot.entities.task.page.task_sidebar_box as taskbox
+			#	##	bx18['projectname'] =  taskbox.ProjectBox(self, 'projectname')
+		else:
+			bx18['seqlist'] = {'boxClass': sidebar_seqlist.Box_SeqList,
+							   'boxTitle': 'Sequence'}
 
 		# ---------------------------------------------------------------------
 		# Step
@@ -202,6 +221,20 @@ class SideBar(sidebar.SideBar):
 			settings = self.sideBarPrefs
 			if 'preset' in settings and settings['preset'] in filter_presets.PRESET_NAMES:
 				qth.setValue2(self.presetCombo, settings['preset'])
+
+		if PROJEX_PROJECTBOX:
+			self.populateBoxes()
+
+	if PROJEX_PROJECTBOX:
+		def populateBoxes(self, forceRefresh=False):
+			# Experiment
+			getterArgs = {}
+
+			if self.getterArgs != getterArgs or forceRefresh:
+				for box in self.boxes.values():
+					if hasattr(box, '_populateXListFilterBox'):
+						box._populateXListFilterBox(**getterArgs)
+			self.getterArgs = getterArgs
 
 
 class StepBox(sidebar_box2.ListFilterBox):

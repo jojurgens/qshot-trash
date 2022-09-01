@@ -40,7 +40,7 @@ class Form(object):
 	_tabRefactor = True
 	_comboColumns = []
 
-	def __init__(self, parent, app, **swallow):
+	def __init__(self, parent, app, lazy=False, **swallow):
 		self.appx = app
 		self.schema = SCHEMA.get(self.entity_type)
 		self.current_entity = None # is this used?
@@ -48,6 +48,8 @@ class Form(object):
 		self._columns = {}
 		self.formValues = {}
 		self._debug = {'loaded': 0}
+		self._parent = parent
+		self._objectName = parent.objectName() + '/Form'
 
 		if 'trf_parentPage' in swallow:
 			# Ugly hack to register form with parent page, so that form
@@ -57,10 +59,21 @@ class Form(object):
 			swallow['trf_parentPage'].pageGrid._dataSavedSignalFromPageGrid\
 				.connect(lambda *x: self._parentGridSaved(*x))
 
+		if not lazy:
+			self.buildForm(parent)
+
+	def buildForm(self, parent):
 		self.widget = self._formWidgetClass(parent, self, self.uiClass,
-											self.entity_type, self.schema)
+											self.entity_type, self.schema,
+											self._objectName + '/FormWidget')
 		self.widget.formChanged.connect(lambda x: self.saveForm(x))
 		self.populateWidgets()
+
+	def parent(self):
+		return self._parent
+
+	def objectName(self):
+		return self._objectName
 
 	def loadForm(self, rows, **xx):
 		# This gets called in two ways:
@@ -204,11 +217,12 @@ class FormWidget(qg.QFrame):
 	formChanged = qc.Signal(dict)
 	_titleColumn = 'name'
 
-	def __init__(self, parent, daddy, uiClass, entity_type, schema):
+	def __init__(self, parent, daddy, uiClass, entity_type, schema, objectName):
 		qg.QFrame.__init__(self, parent)
 		self.DICT = self.__dict__
 		self.DADDY = daddy
 		isinstance(daddy, Form)
+		self.setObjectName(objectName)
 		self._popupMessageWidget = None
 		self._loadingForm = False
 		self.entity_type = entity_type

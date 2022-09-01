@@ -404,8 +404,9 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		               lambda *x: self.showStackTrace2())
 
 	def showColorEditor(self):
-		import qshot.qt.style.config.editors as ed
-		self._colorEditor = ed.ColorEditor(self.mainWindow)
+		#import qshot.qt.style.config.editors.ColorEditor
+		from qshot.qt.darkscheme import EditScheme
+		self._colorEditor = EditScheme(self.mainWindow)
 		self._colorEditor.show()
 
 	def showDayuWidgets(self):
