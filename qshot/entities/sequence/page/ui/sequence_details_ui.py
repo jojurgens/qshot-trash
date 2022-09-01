@@ -1,16 +1,27 @@
 
+from qshot.qsix import unicode
+from qshot import PACKAGE_ROOT
 from qshot.qt import QtCore, QtGui
 def tr(x, text, *xxx):
 	return text
+
+_translate = tr
+
 utf8 = unicode
+
 utf = unicode
+
 _fromUtf8 = unicode
 
 class Ui_Form(object):
+
+	def __getitem__(self, key):
+		return self.__dict__[key]
+
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
-
 		Form.resize(1158, 1035)
+
 		self.verticalLayout_2 = QtGui.QVBoxLayout(Form)
 		self.verticalLayout_2.setObjectName(_fromUtf8("verticalLayout_2"))
 
@@ -19,36 +30,39 @@ class Ui_Form(object):
 		self.widget_2.setObjectName(_fromUtf8("widget_2"))
 
 		self.horizontalLayout = QtGui.QHBoxLayout(self.widget_2)
-		self.horizontalLayout.setMargin(0)
 		self.horizontalLayout.setObjectName(_fromUtf8("horizontalLayout"))
 
 		self.gridCombo = GridSelectCombo(self.widget_2)
 		self.gridCombo.setObjectName(_fromUtf8("gridCombo"))
-
 		self.horizontalLayout.addWidget(self.gridCombo)
+
 		spacerItem = QtGui.QSpacerItem(150, 20, QtGui.QSizePolicy.Maximum, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout.addItem(spacerItem)
+
 		self.f_code = QtGui.QLabel(self.widget_2)
 		self.f_code.setMinimumSize(QtCore.QSize(0, 29))
+
 		font = QtGui.QFont()
 		font.setPointSize(20)
-		font.setWeight(75)
 		font.setBold(True)
+		font.setWeight(75)
 		self.f_code.setFont(font)
 		self.f_code.setText(_fromUtf8(""))
 		self.f_code.setObjectName(_fromUtf8("f_code"))
-
 		self.horizontalLayout.addWidget(self.f_code)
+
 		spacerItem1 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout.addItem(spacerItem1)
+
 		self.label_length = QtGui.QLabel(self.widget_2)
+
 		font = QtGui.QFont()
 		font.setPointSize(12)
 		self.label_length.setFont(font)
 		self.label_length.setObjectName(_fromUtf8("label_length"))
-
 		self.horizontalLayout.addWidget(self.label_length)
 		self.verticalLayout_2.addWidget(self.widget_2)
+
 		self.scrollArea = QtGui.QScrollArea(Form)
 		self.scrollArea.setMinimumSize(QtCore.QSize(0, 0))
 		self.scrollArea.setMaximumSize(QtCore.QSize(16777215, 16777215))
@@ -62,8 +76,8 @@ class Ui_Form(object):
 		self.scrollAreaWidgetContents.setObjectName(_fromUtf8("scrollAreaWidgetContents"))
 
 		self.verticalLayout_12 = QtGui.QVBoxLayout(self.scrollAreaWidgetContents)
-		self.verticalLayout_12.setSpacing(6)
 		self.verticalLayout_12.setMargin(0)
+		self.verticalLayout_12.setSpacing(6)
 		self.verticalLayout_12.setObjectName(_fromUtf8("verticalLayout_12"))
 
 		self.widget = QtGui.QWidget(self.scrollAreaWidgetContents)
@@ -72,7 +86,6 @@ class Ui_Form(object):
 		self.widget.setObjectName(_fromUtf8("widget"))
 
 		self.verticalLayout_3 = QtGui.QVBoxLayout(self.widget)
-		self.verticalLayout_3.setMargin(0)
 		self.verticalLayout_3.setObjectName(_fromUtf8("verticalLayout_3"))
 
 		self.horizontalLayout_3 = QtGui.QHBoxLayout()
@@ -92,16 +105,16 @@ class Ui_Form(object):
 		self.webView.setMinimumSize(QtCore.QSize(720, 500))
 		self.webView.setMaximumSize(QtCore.QSize(720, 500))
 		self.webView.setObjectName(_fromUtf8("webView"))
-
 		self.horizontalLayout_2.addWidget(self.webView)
+
 		self.thumbnailContainer = QtGui.QFrame(self.mainArea_frame)
 		self.thumbnailContainer.setMinimumSize(QtCore.QSize(10, 0))
 		self.thumbnailContainer.setFrameShape(QtGui.QFrame.StyledPanel)
 		self.thumbnailContainer.setFrameShadow(QtGui.QFrame.Raised)
 		self.thumbnailContainer.setObjectName(_fromUtf8("thumbnailContainer"))
-
 		self.horizontalLayout_2.addWidget(self.thumbnailContainer)
 		self.verticalLayout.addWidget(self.mainArea_frame)
+
 		self.solan_demoFrame = QtGui.QFrame(self.widget)
 		self.solan_demoFrame.setMaximumSize(QtCore.QSize(16777215, 312))
 		self.solan_demoFrame.setFrameShape(QtGui.QFrame.NoFrame)
@@ -137,37 +150,40 @@ class Ui_Form(object):
 		self.line_3.setFrameShape(QtGui.QFrame.VLine)
 		self.line_3.setFrameShadow(QtGui.QFrame.Sunken)
 		self.line_3.setObjectName(_fromUtf8("line_3"))
-
 		self.verticalLayout_18.addWidget(self.line_3)
+
 		self.label_8 = QtGui.QLabel(self.mainArea_infoGroupBox_3)
+
 		font = QtGui.QFont()
-		font.setWeight(75)
 		font.setBold(True)
+		font.setWeight(75)
 		self.label_8.setFont(font)
 		self.label_8.setObjectName(_fromUtf8("label_8"))
-
 		self.verticalLayout_18.addWidget(self.label_8)
+
 		self.f_title_2 = QtGui.QLineEdit(self.mainArea_infoGroupBox_3)
 		self.f_title_2.setObjectName(_fromUtf8("f_title_2"))
-
 		self.verticalLayout_18.addWidget(self.f_title_2)
+
 		self.label_3 = QtGui.QLabel(self.mainArea_infoGroupBox_3)
+
 		font = QtGui.QFont()
-		font.setWeight(75)
 		font.setBold(True)
+		font.setWeight(75)
 		self.label_3.setFont(font)
 		self.label_3.setObjectName(_fromUtf8("label_3"))
-
 		self.verticalLayout_18.addWidget(self.label_3)
+
 		self.f_description_2 = QtGui.QPlainTextEdit(self.mainArea_infoGroupBox_3)
 		self.f_description_2.setMaximumSize(QtCore.QSize(16777215, 60))
 		self.f_description_2.setPlainText(_fromUtf8(""))
 		self.f_description_2.setObjectName(_fromUtf8("f_description_2"))
-
 		self.verticalLayout_18.addWidget(self.f_description_2)
+
 		spacerItem2 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
 		self.verticalLayout_18.addItem(spacerItem2)
 		self.horizontalLayout_9.addWidget(self.mainArea_infoGroupBox_3)
+
 		self.solan_whatever_groupBox_2 = QtGui.QGroupBox(self.groupBox)
 		self.solan_whatever_groupBox_2.setMaximumSize(QtCore.QSize(224, 16777215))
 		self.solan_whatever_groupBox_2.setTitle(_fromUtf8(""))
@@ -184,12 +200,11 @@ class Ui_Form(object):
 
 		self.focalLengthLabel_5 = QtGui.QLabel(self.solan_whatever_groupBox_2)
 		self.focalLengthLabel_5.setObjectName(_fromUtf8("focalLengthLabel_5"))
-
 		self.horizontalLayout_15.addWidget(self.focalLengthLabel_5)
+
 		self.f_time_of_day_2 = QtGui.QComboBox(self.solan_whatever_groupBox_2)
 		self.f_time_of_day_2.setEditable(True)
 		self.f_time_of_day_2.setObjectName(_fromUtf8("f_time_of_day_2"))
-
 		self.f_time_of_day_2.addItem(_fromUtf8(""))
 		self.f_time_of_day_2.setItemText(0, _fromUtf8(""))
 		self.f_time_of_day_2.addItem(_fromUtf8(""))
@@ -202,43 +217,46 @@ class Ui_Form(object):
 		self.f_time_of_day_2.addItem(_fromUtf8(""))
 		self.horizontalLayout_15.addWidget(self.f_time_of_day_2)
 		self.verticalLayout_22.addLayout(self.horizontalLayout_15)
+
 		self.horizontalLayout_16 = QtGui.QHBoxLayout()
 		self.horizontalLayout_16.setObjectName(_fromUtf8("horizontalLayout_16"))
 
 		self.rb_int_ext__int_2 = QtGui.QRadioButton(self.solan_whatever_groupBox_2)
 		self.rb_int_ext__int_2.setChecked(True)
 		self.rb_int_ext__int_2.setObjectName(_fromUtf8("rb_int_ext__int_2"))
-
 		self.horizontalLayout_16.addWidget(self.rb_int_ext__int_2)
+
 		self.rb_int_ext__ext_2 = QtGui.QRadioButton(self.solan_whatever_groupBox_2)
 		self.rb_int_ext__ext_2.setObjectName(_fromUtf8("rb_int_ext__ext_2"))
-
 		self.horizontalLayout_16.addWidget(self.rb_int_ext__ext_2)
+
 		self.rb_int_ext__both_2 = QtGui.QRadioButton(self.solan_whatever_groupBox_2)
 		self.rb_int_ext__both_2.setObjectName(_fromUtf8("rb_int_ext__both_2"))
-
 		self.horizontalLayout_16.addWidget(self.rb_int_ext__both_2)
+
 		spacerItem3 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout_16.addItem(spacerItem3)
 		self.verticalLayout_22.addLayout(self.horizontalLayout_16)
+
 		self.verticalLayout_23 = QtGui.QVBoxLayout()
 		self.verticalLayout_23.setObjectName(_fromUtf8("verticalLayout_23"))
 
 		self.label_9 = QtGui.QLabel(self.solan_whatever_groupBox_2)
 		self.label_9.setObjectName(_fromUtf8("label_9"))
-
 		self.verticalLayout_23.addWidget(self.label_9)
+
 		self.f_location_2 = QtGui.QComboBox(self.solan_whatever_groupBox_2)
 		self.f_location_2.setEditable(True)
 		self.f_location_2.setObjectName(_fromUtf8("f_location_2"))
-
 		self.verticalLayout_23.addWidget(self.f_location_2)
+
 		spacerItem4 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
 		self.verticalLayout_23.addItem(spacerItem4)
 		self.verticalLayout_22.addLayout(self.verticalLayout_23)
 		self.verticalLayout_19.addLayout(self.verticalLayout_22)
 		self.horizontalLayout_9.addWidget(self.solan_whatever_groupBox_2)
 		self.verticalLayout_8.addLayout(self.horizontalLayout_9)
+
 		self.horizontalLayout_6 = QtGui.QHBoxLayout()
 		self.horizontalLayout_6.setObjectName(_fromUtf8("horizontalLayout_6"))
 
@@ -247,8 +265,8 @@ class Ui_Form(object):
 		self.databaseIdLabel_2.setMinimumSize(QtCore.QSize(15, 0))
 		self.databaseIdLabel_2.setMaximumSize(QtCore.QSize(5, 16777215))
 		self.databaseIdLabel_2.setObjectName(_fromUtf8("databaseIdLabel_2"))
-
 		self.horizontalLayout_6.addWidget(self.databaseIdLabel_2)
+
 		self.f_id_2 = QtGui.QLineEdit(self.groupBox)
 		self.f_id_2.setEnabled(False)
 		self.f_id_2.setMaximumSize(QtCore.QSize(40, 16777215))
@@ -256,25 +274,26 @@ class Ui_Form(object):
 		self.f_id_2.setFrame(False)
 		self.f_id_2.setReadOnly(False)
 		self.f_id_2.setObjectName(_fromUtf8("f_id_2"))
-
 		self.horizontalLayout_6.addWidget(self.f_id_2)
+
 		spacerItem5 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout_6.addItem(spacerItem5)
+
 		self.button_revert_2 = QtGui.QPushButton(self.groupBox)
 		self.button_revert_2.setEnabled(False)
 		self.button_revert_2.setMinimumSize(QtCore.QSize(0, 0))
 		self.button_revert_2.setMaximumSize(QtCore.QSize(64, 16777215))
 		self.button_revert_2.setObjectName(_fromUtf8("button_revert_2"))
-
 		self.horizontalLayout_6.addWidget(self.button_revert_2)
+
 		self.button_save_2 = QtGui.QPushButton(self.groupBox)
 		self.button_save_2.setEnabled(False)
 		self.button_save_2.setMinimumSize(QtCore.QSize(0, 0))
 		self.button_save_2.setObjectName(_fromUtf8("button_save_2"))
-
 		self.horizontalLayout_6.addWidget(self.button_save_2)
 		self.verticalLayout_8.addLayout(self.horizontalLayout_6)
 		self.horizontalLayout_5.addWidget(self.groupBox)
+
 		self.verticalLayout_4 = QtGui.QVBoxLayout()
 		self.verticalLayout_4.setObjectName(_fromUtf8("verticalLayout_4"))
 
@@ -286,17 +305,20 @@ class Ui_Form(object):
 		self.tasksContainer.setMaximumSize(QtCore.QSize(300, 16777215))
 		self.tasksContainer.setStyleSheet(_fromUtf8("{"))
 		self.tasksContainer.setObjectName(_fromUtf8("tasksContainer"))
-
 		self.verticalLayout_5.addWidget(self.tasksContainer)
 		self.verticalLayout_4.addLayout(self.verticalLayout_5)
+
 		spacerItem6 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
 		self.verticalLayout_4.addItem(spacerItem6)
 		self.horizontalLayout_5.addLayout(self.verticalLayout_4)
+
 		spacerItem7 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout_5.addItem(spacerItem7)
 		self.verticalLayout.addWidget(self.solan_demoFrame)
+
 		spacerItem8 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
 		self.verticalLayout.addItem(spacerItem8)
+
 		self.solan_demoFrame_2 = QtGui.QFrame(self.widget)
 		self.solan_demoFrame_2.setEnabled(False)
 		self.solan_demoFrame_2.setFrameShape(QtGui.QFrame.NoFrame)
@@ -305,9 +327,9 @@ class Ui_Form(object):
 
 		self.horizontalLayout_10 = QtGui.QHBoxLayout(self.solan_demoFrame_2)
 		self.horizontalLayout_10.setObjectName(_fromUtf8("horizontalLayout_10"))
-
 		self.verticalLayout.addWidget(self.solan_demoFrame_2)
 		self.horizontalLayout_3.addLayout(self.verticalLayout)
+
 		self.tabWidget = QtGui.QTabWidget(self.widget)
 		self.tabWidget.setTabPosition(QtGui.QTabWidget.North)
 		self.tabWidget.setDocumentMode(True)
@@ -320,6 +342,7 @@ class Ui_Form(object):
 		self.verticalLayout_15.setObjectName(_fromUtf8("verticalLayout_15"))
 
 		self.f_screenplay = QtGui.QPlainTextEdit(self.tab)
+
 		font = QtGui.QFont()
 		font.setFamily(_fromUtf8("Courier New"))
 		font.setPointSize(8)
@@ -328,7 +351,6 @@ class Ui_Form(object):
 		self.f_screenplay.setReadOnly(True)
 		self.f_screenplay.setPlainText(_fromUtf8(""))
 		self.f_screenplay.setObjectName(_fromUtf8("f_screenplay"))
-
 		self.verticalLayout_15.addWidget(self.f_screenplay)
 		self.tabWidget.addTab(self.tab, _fromUtf8(""))
 		self.horizontalLayout_3.addWidget(self.tabWidget)
@@ -344,37 +366,40 @@ class Ui_Form(object):
 		QtCore.QMetaObject.connectSlotsByName(Form)
 
 	def retranslateUi(self, Form):
-		Form.setWindowTitle(QtGui.QApplication.translate("Form", "Form", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_length.setText(QtGui.QApplication.translate("Form", "100 frames / 4.2 sec", None, QtGui.QApplication.UnicodeUTF8))
-		self.groupBox.setTitle(QtGui.QApplication.translate("Form", "Shot Data", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_8.setText(QtGui.QApplication.translate("Form", "Title", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_3.setText(QtGui.QApplication.translate("Form", "Description", None, QtGui.QApplication.UnicodeUTF8))
-		self.focalLengthLabel_5.setText(QtGui.QApplication.translate("Form", "Time of day", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_time_of_day_2.setItemText(1, QtGui.QApplication.translate("Form", "Sunrise", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_time_of_day_2.setItemText(2, QtGui.QApplication.translate("Form", "Morning", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_time_of_day_2.setItemText(3, QtGui.QApplication.translate("Form", "Noon", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_time_of_day_2.setItemText(4, QtGui.QApplication.translate("Form", "Day", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_time_of_day_2.setItemText(5, QtGui.QApplication.translate("Form", "Afternoon", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_time_of_day_2.setItemText(6, QtGui.QApplication.translate("Form", "Sunset", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_time_of_day_2.setItemText(7, QtGui.QApplication.translate("Form", "Evening", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_time_of_day_2.setItemText(8, QtGui.QApplication.translate("Form", "Night", None, QtGui.QApplication.UnicodeUTF8))
-		self.rb_int_ext__int_2.setText(QtGui.QApplication.translate("Form", "Int", None, QtGui.QApplication.UnicodeUTF8))
-		self.rb_int_ext__ext_2.setText(QtGui.QApplication.translate("Form", "Ext", None, QtGui.QApplication.UnicodeUTF8))
-		self.rb_int_ext__both_2.setText(QtGui.QApplication.translate("Form", "Both", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_9.setText(QtGui.QApplication.translate("Form", "Location:", None, QtGui.QApplication.UnicodeUTF8))
-		self.databaseIdLabel_2.setText(QtGui.QApplication.translate("Form", "id:", None, QtGui.QApplication.UnicodeUTF8))
-		self.button_revert_2.setText(QtGui.QApplication.translate("Form", "Revert", None, QtGui.QApplication.UnicodeUTF8))
-		self.button_save_2.setText(QtGui.QApplication.translate("Form", "Save", None, QtGui.QApplication.UnicodeUTF8))
-		self.tasksContainer.setTitle(QtGui.QApplication.translate("Form", "Tasks", None, QtGui.QApplication.UnicodeUTF8))
-		self.tabWidget.setTabText(self.tabWidget.indexOf(self.tab), QtGui.QApplication.translate("Form", "Screenplay", None, QtGui.QApplication.UnicodeUTF8))
+		Form.setWindowTitle(_translate("Form", "Form", None))
+		self.label_length.setText(_translate("Form", "100 frames / 4.2 sec", None))
+		self.groupBox.setTitle(_translate("Form", "Shot Data", None))
+		self.label_8.setText(_translate("Form", "Title", None))
+		self.label_3.setText(_translate("Form", "Description", None))
+		self.focalLengthLabel_5.setText(_translate("Form", "Time of day", None))
+		self.f_time_of_day_2.setItemText(1, _translate("Form", "Sunrise", None))
+		self.f_time_of_day_2.setItemText(2, _translate("Form", "Morning", None))
+		self.f_time_of_day_2.setItemText(3, _translate("Form", "Noon", None))
+		self.f_time_of_day_2.setItemText(4, _translate("Form", "Day", None))
+		self.f_time_of_day_2.setItemText(5, _translate("Form", "Afternoon", None))
+		self.f_time_of_day_2.setItemText(6, _translate("Form", "Sunset", None))
+		self.f_time_of_day_2.setItemText(7, _translate("Form", "Evening", None))
+		self.f_time_of_day_2.setItemText(8, _translate("Form", "Night", None))
+		self.rb_int_ext__int_2.setText(_translate("Form", "Int", None))
+		self.rb_int_ext__ext_2.setText(_translate("Form", "Ext", None))
+		self.rb_int_ext__both_2.setText(_translate("Form", "Both", None))
+		self.label_9.setText(_translate("Form", "Location:", None))
+		self.databaseIdLabel_2.setText(_translate("Form", "id:", None))
+		self.button_revert_2.setText(_translate("Form", "Revert", None))
+		self.button_save_2.setText(_translate("Form", "Save", None))
+		self.tasksContainer.setTitle(_translate("Form", "Tasks", None))
+		self.tabWidget.setTabText(self.tabWidget.indexOf(self.tab), _translate("Form", "Screenplay", None))
 
-from PyQt4 import QtWebKit
+from qshot.qt import QtWebKit
 from qshot.qgrid.gridCombo import GridSelectCombo
 
 if __name__ == "__main__":
 	import sys
+
 	app = QtGui.QApplication(sys.argv)
+
 	Form = QtGui.QWidget()
+
 	ui = Ui_Form()
 	ui.setupUi(Form)
 	Form.show()

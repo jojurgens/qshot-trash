@@ -655,7 +655,7 @@ assets at the same time.
   <customwidget>
    <class>DropThumbnail</class>
    <extends>QPushButton</extends>
-   <header location="global">qshot.gui.widgets.dropthumbnail</header>
+   <header location="global">qshot.gui.widgets</header>
   </customwidget>
  </customwidgets>
  <resources/>

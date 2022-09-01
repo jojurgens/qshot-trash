@@ -71,7 +71,7 @@ class DetailsPanel(_shotform_base.DetailsPanelBase):
 		# Note: DetailsPanel.gui and Form.gui are the same (hacky)
 
 		self._log.debug('DetailsPanel._setupUi')
-		from .ui import shot_form_kardemommeby_ui as shotform_ui
+		from .ui import megaform_ui as shotform_ui
 
 		self.gui = shotform_ui.Ui_Form()
 		self.gui.setupUi(self)

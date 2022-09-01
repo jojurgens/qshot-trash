@@ -1,4 +1,5 @@
 
+from qshot.qsix import unicode
 from qshot import PACKAGE_ROOT
 from qshot.qt import QtCore, QtGui
 def tr(x, text, *xxx):
@@ -40,17 +41,19 @@ class Ui_Form(object):
 		self.horizontalLayout_3.setObjectName(_fromUtf8("horizontalLayout_3"))
 
 		self.l_step = QtGui.QLabel(Form)
+		self.l_step.setEnabled(True)
 		self.l_step.setMaximumSize(QtCore.QSize(30, 16777215))
 		self.l_step.setObjectName(_fromUtf8("l_step"))
 		self.horizontalLayout_3.addWidget(self.l_step)
 
 		self.w_step = StepCombo(Form)
+		self.w_step.setEnabled(True)
 		self.w_step.setObjectName(_fromUtf8("w_step"))
 		self.horizontalLayout_3.addWidget(self.w_step)
 		self.verticalLayout_2.addLayout(self.horizontalLayout_3)
 
 		self.widget = QtGui.QWidget(Form)
-		#self.widget.setEnabled(False)
+		self.widget.setEnabled(True)
 		self.widget.setObjectName(_fromUtf8("widget"))
 
 		self.verticalLayout_4 = QtGui.QVBoxLayout(self.widget)
@@ -62,15 +65,21 @@ class Ui_Form(object):
 
 		self.w_oldest = QtGui.QRadioButton(self.widget)
 		self.w_oldest.setObjectName(_fromUtf8("w_oldest"))
+
+		self.buttonGroup = QtGui.QButtonGroup(Form)
+		self.buttonGroup.setObjectName(_fromUtf8("buttonGroup"))
+		self.buttonGroup.addButton(self.w_oldest)
 		self.horizontalLayout.addWidget(self.w_oldest)
 
 		self.w_newest = QtGui.QRadioButton(self.widget)
 		self.w_newest.setChecked(True)
 		self.w_newest.setObjectName(_fromUtf8("w_newest"))
+		self.buttonGroup.addButton(self.w_newest)
 		self.horizontalLayout.addWidget(self.w_newest)
 
 		self.w_oldest_or_newest = QtGui.QRadioButton(self.widget)
 		self.w_oldest_or_newest.setObjectName(_fromUtf8("w_oldest_or_newest"))
+		self.buttonGroup.addButton(self.w_oldest_or_newest)
 		self.horizontalLayout.addWidget(self.w_oldest_or_newest)
 
 		spacerItem = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
@@ -88,7 +97,6 @@ class Ui_Form(object):
 		self.w_before_after.addItem(_fromUtf8(""))
 		self.w_before_after.addItem(_fromUtf8(""))
 		self.w_before_after.addItem(_fromUtf8(""))
-		self.w_before_after.setCurrentIndex(2)
 		self.verticalLayout.addWidget(self.w_before_after)
 
 		self.horizontalLayout_2 = QtGui.QHBoxLayout()
@@ -126,13 +134,8 @@ class Ui_Form(object):
 		self.verticalLayout_2.addWidget(self.widget)
 
 		self.retranslateUi(Form)
-		#QtCore.QMetaObject.connectSlotsByName(Form)
-
-		self.buttonGroup = QtGui.QButtonGroup(Form)
-
-		self.buttonGroup.addButton(self.w_oldest)
-		self.buttonGroup.addButton(self.w_newest)
-		self.buttonGroup.addButton(self.w_oldest_or_newest)
+		self.w_before_after.setCurrentIndex(2)
+		QtCore.QMetaObject.connectSlotsByName(Form)
 
 	def retranslateUi(self, Form):
 		Form.setWindowTitle(_translate("Form", "Form", None))
