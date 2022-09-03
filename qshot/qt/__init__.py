@@ -66,7 +66,7 @@ _LOG = _loggers.getLogger('qshot.qt')
 
 # -----------------------------------------------------------------------------
 
-def __do_some_import_stuff():
+def _choose_qt_version():
 	if QT_VERSION == 'PyQt4':
 		try:
 			import sip
@@ -103,7 +103,7 @@ def __do_some_import_stuff():
 
 	__version__ = '{binding} {binding_version} (Qt {qt_version})'.format(**__versiondata__)
 	return __versiondata__, __version__
-__versiondata__, __version__ = __do_some_import_stuff()
+__versiondata__, __version__ = _choose_qt_version()
 
 from . import QtGui
 from . import QtCore

@@ -216,7 +216,7 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		               shortcut = 'Ctrl+Alt+E',
 		               )
 
-		if not qshot.qt._PYSIDE:
+		if not qshot.qt._QT5:
 			qth.makeAction(menu, 'IPython...',
 						   lambda: self.showShell('ipython'),
 						   qicons.Icon(r"C:\Python27\Lib\site-packages\qtconsole\resources\icon\JupyterConsole.svg").QIcon,

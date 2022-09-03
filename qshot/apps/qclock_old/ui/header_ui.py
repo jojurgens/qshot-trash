@@ -187,8 +187,8 @@ class Ui_Form(object):
 		self.mainLayout.addWidget(self.widget)
 
 		self.retranslateUi(Form)
-		QtCore.QObject.connect(self.datePrevious, QtCore.SIGNAL(_fromUtf8("clicked()")), self.dateEdit.stepDown)
-		QtCore.QObject.connect(self.dateNext, QtCore.SIGNAL(_fromUtf8("clicked()")), self.dateEdit.stepUp)
+		self.datePrevious.clicked.connect(self.dateEdit.stepDown)
+		self.dateNext.clicked.connect(self.dateEdit.stepUp)
 		QtCore.QMetaObject.connectSlotsByName(Form)
 
 	def retranslateUi(self, Form):

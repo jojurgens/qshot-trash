@@ -124,7 +124,7 @@ class Base(object):
 
 		for k, v in kwargs.items():
 			name = str(getattr(self, k, None))
-			if 'bound signal' in name or 'SignalInstance' in name:
+			if any([x in name for x in ('bound signal', 'SignalInstance', 'PYQT_SIGNAL')]):
 				# If signals are just passed as normal arguments, eg clicked=widget.buttonClicked
 				# we will try our best to figure out that the argument is a signal.
 				# This has not been tested that much

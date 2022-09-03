@@ -227,9 +227,10 @@ class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
 		"""
 		self._stretchFactor = stretchFactor
 		self._initialSize = initialSize
-		#self._collapse = collapse
+
 		QtGui.QSplitter.__init__(self, parent)
 		StatefulWidget.__init__(self, parent, app, objectName)
+
 		self.setOrientation(orientation or Qt.Horizontal)
 
 		# Set initial size with everything collapsed - before applying preferences
@@ -724,6 +725,24 @@ def _splitterDemo(tabPosition):
 		return window
 
 	return _splitterDemoWindow(tabPosition)
+
+
+if qshot.qt._PYQT5:
+	# da fok
+	class StatefulSplitter(QtGui.QSplitter):
+		def __init__(self, parent, *args, **kwargs):
+			super(StatefulSplitter, self).__init__(parent)
+		def restoreStateSettingsHoHey(self):
+			pass
+
+
+	class StatefulTabWidget(QtGui.QTabWidget):
+		def __init__(self, parent, *args, **kwargs):
+			super(StatefulTabWidget, self).__init__(parent)
+		def restoreStateSettingsHoHey(self):
+			pass
+
+
 
 if __name__=='__main__':
 	qapp = QtGui.QApplication([])

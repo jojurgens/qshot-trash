@@ -15,7 +15,7 @@ opd = os.path.dirname
 sys.path.append(opd(opd(opd(__file__))))
 
 
-from qshot.qt import QtCore, QtGui, _PYQT4, _PYSIDE2
+from qshot.qt import QtCore, QtGui, _QT5
 
 class PopupMessageWidget(QtGui.QLabel):
 
@@ -55,7 +55,7 @@ class PopupMessageWidget(QtGui.QLabel):
         self.timeoutTimer.setSingleShot(True)
 
         #if animationIn:
-        if _PYSIDE2:
+        if _QT5:
             self.animationIn = QtCore.QPropertyAnimation(self.goe)
         else:
             self.animationIn = QtCore.QPropertyAnimation(self.goe, "opacity")
@@ -66,7 +66,7 @@ class PopupMessageWidget(QtGui.QLabel):
         #else:
         #    self.animationIn = None
 
-        if _PYSIDE2:
+        if _QT5:
             self.animationOut = QtCore.QPropertyAnimation(self.goe)
         else:
             self.animationOut = QtCore.QPropertyAnimation(self.goe, "opacity")

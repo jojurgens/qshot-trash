@@ -219,10 +219,7 @@ class DisplayData(_dataClass):
 
 	def __init__(self, sourceData, columns, controller, requestRefreshCallback=None,
 		         gridConfig=None, **kwargs):
-		if qshot.qt._PYQT5:
-			super(DisplayData, self).__init__('orphan qobject')
-		else:
-			super(DisplayData, self).__init__()
+		super(DisplayData, self).__init__()
 
 		self.DICT = self.__dict__
 		self.DESTROYED = False

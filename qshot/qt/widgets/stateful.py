@@ -399,3 +399,13 @@ def getStates(topWidget):
 		if name:
 			savedata[name] = widget._settings_get()
 	return savedata
+
+if qshot.qt._PYQT5:
+	# da fok
+	class StatefulScrollArea(QtGui.QScrollArea):
+			def __init__(self, parent, *args, **kwargs):
+				super(StatefulScrollArea, self).__init__(parent)
+
+	class StatefulSplitter(QtGui.QSplitter):
+			def __init__(self, parent, *args, **kwargs):
+				super(StatefulSplitter, self).__init__(parent)

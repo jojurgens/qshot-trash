@@ -72,7 +72,7 @@ class SplitterButton(QtGui.QPushButton):
 		settings = QtCore.QSettings(*qshot.__id__)\
 		    .value('widgets///'+self.objectName(), {})
 
-		parentHeight = settings.get('parentHeight')
+		parentHeight = settings.get('parentHeight') or 0
 		if parentHeight < 40:
 			# Some bug with prefs having been saved too early while gui was
 			# being built, so height is way to small

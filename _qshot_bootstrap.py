@@ -37,8 +37,8 @@ def global_argparse(groups='all', name='', experimental=False):
 	::
 
 	    QShot Gui:
-	      -style {dark,light}   Gui only. What Qt style to use.
-	      -qt {pyqt4,pyqt5,pyside,pyside2}
+	      -style {dark, light}   Gui only. What Qt style to use.
+	      -qt {pyqt4, pyqt5, pyside, pyside2}
 	    						Gui only, Choose which Qt wrapper to use. Qshot will
 	    						select PySide2 automaticaly when running in Maya,
 	    						Nuke, Rv, etc. If PyQt4 can't be found, it will fall
@@ -95,8 +95,8 @@ def global_argparse(groups='all', name='', experimental=False):
 						choices=['pyqt4', 'pyqt5', 'pyside', 'pyside2'],
 						type = str.lower,
 						help=('Gui only, Choose which Qt wrapper to use. Qshot will select'
-							  ' PySide2 automaticaly when running in Maya, Nuke, Rv, etc.'
-							  ' If PyQt4 can\'t be found, it will fall back to PyQt5, then PySide2'))
+							  ' PySide2 automatically when running in Maya, Nuke, Rv, etc.'
+							  ' If PyQt4 can\'t be found, it will fall back to PySide2, then PyQt5'))
 
 	if groups=='all' or 'database' in groups:
 		gr = parser.add_argument_group('Database')

@@ -25,21 +25,29 @@ _SPLASHSCREEN_PATH = 'qshot_horse2.jpg'
 # switched automatically to PySide when running in Rv, and PySide2 in Maya,
 # Nuke, Houdini etc.
 
-if any([x in sys.executable.lower() for x in ('maya', 'nuke', 'houdini', 'rv')]):
+import _qshot_bootstrap
+_parser = _qshot_bootstrap.global_argparse(name='Qshot', experimental=True)
+_args, _ = _parser.parse_known_args()
+
+if (_args.qt=='pyside2'
+    or any([x in sys.executable.lower()
+            for x in ('maya', 'nuke', 'houdini', 'rv')])):
+	QT_VERSION = 'PySide2'
+elif _args.qt=='pyqt5':
+	QT_VERSION = 'PyQt5'
+elif sys.version_info.major==3:
 	QT_VERSION = 'PySide2'
 else:
 	QT_VERSION = 'PyQt4'
+del _parser, _, _args, _qshot_bootstrap
+
 
 if QT_VERSION=='PyQt4':
 	try:
 		import PyQt4
 	except ImportError:
-		# Fallback to PySide if PyQt4 not available
-		try:
-			import PySide
-			QT_VERSION = 'PySide'
-		except ImportError:
-			QT_VERSION = 'PySide2'
+		# Fallback to PySide2 if PyQt4 not available
+		QT_VERSION = 'PySide2'
 
 _PYQT4   = QT_VERSION=='PyQt4'
 _PYQT5   = QT_VERSION=='PyQt5'
