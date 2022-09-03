@@ -507,7 +507,7 @@ def show_database_error(parent, what, err, message='', which_database='Qshot'):
 		print('\n'.join(trace))
 	except:
 		trace = []
-	import qshot.qt.window as qtwin
+	import qshot.qt.widgets.dialogs as dialogs
 
 	if what=='commit':
 		message = message or ('Qshot lost connection to the database. If you were in the middle '
@@ -524,7 +524,7 @@ def show_database_error(parent, what, err, message='', which_database='Qshot'):
 	if isinstance(message, Exception):
 		message = repr(message)
 
-	win = qtwin.MessageDialog(parent,
+	win = dialogs.MegaDialog(parent,
 	                          title = 'Database Error',
 	                          message = message,
 	                          height = 200,

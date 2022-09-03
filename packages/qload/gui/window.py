@@ -14,8 +14,8 @@ import qshot.qt
 from qshot.qt import QtGui, QtCore, QtWebKit, Qt
 
 import qshot.icons2 as qicons
+import qshot.qt.window as qtwindow
 import qshot.qt.qthelpers as qth
-import qshot.qt.window
 import qshot.qt.qtwidgets as qtw
 import qshot.ui.icons.qrc
 from qshot import loggers
@@ -37,7 +37,9 @@ from qshot import loggers
 
 SHOW_SUBTABS = False
 
-class PublishedWindow(qshot.qt.window.MainWindow):
+
+
+class PublishedWindow(qtwindow.FunkyWindow):
 	_log = loggers.getLogger(__name__+'.PublishedWindow')
 	requestUpdate = QtCore.Signal(str, dict)
 
@@ -85,7 +87,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		actions._set_actions_enable(self, None, None)
 		self.mainTab.setProject(project)
 
-	def __BUILD(self): pass
+	def _BUILD_____________________________________________________(self): pass
 
 	def _build(self):
 		testdb = (' - TEST DATABASE' if qshot.database_config().test_db\
@@ -102,7 +104,6 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.widget = qtw.qWidget(self, 'centralWidget')
 		self.setCentralWidget(self.widget)
 		self.resize(1000, 600)
-		self.restoreSettings()
 
 		# Call the main gui building method
 		self._buildGui()
@@ -306,7 +307,8 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 	##			self.mainTab.contextLabel.setToolTip('')
 
 
-	def _MISC_GUI(self): pass
+	if 0:
+		def _MISC_GUI______________________________________________(self): pass
 
 	def closeEvent(self, event):
 		"""

@@ -287,7 +287,7 @@ class Page(entity_page.EntityPage):
 		else:
 			viewer = gallery_viewer.load(self, images, startAt, newWindow=newWindow)
 			viewer.signal_command.connect(self._command_delegator)
-		self.app18.window.settingsWrite()
+		self.app18.window.saveWindowSettings()
 
 	def _command_delegator(self, what, args):
 		self._log.debug(what)

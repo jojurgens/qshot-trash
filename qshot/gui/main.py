@@ -34,7 +34,7 @@ Tasks with days_adjust show correctly in Task Summary but not in Task grid (task
 
 Git log filters not working
 QLoad PublishFile columnconfig
-  
+
 # deprecate
 __project_gallery_add_remove
 edit_in_photoshop
@@ -103,6 +103,7 @@ _tm = time.time()
 import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.style as qtstyle
+import qshot.qt.window
 
 import qshot.qgrid.constants as qgconst
 import qshot.startup
@@ -127,7 +128,9 @@ _PREFSLOG = loggers.getLogger('qshot.PREFS.gui_main')
 # ==============================================================================
 
 
-class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
+
+class QshotWindow(qshot.qt.window.FunkyWindow):
+	#class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 	_windowTitle = 'Qshot %s' % qshot.__version__.replace('_', ' ')
 	_log = loggers.getLogger(__name__+'.QshotWindow')
 
@@ -621,7 +624,8 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 			QtGui.QApplication.processEvents()
 			self.hide()
 
-		self.settingsWrite()
+		self.saveWindowSettings()
+
 		if 'python' not in qshot.EXECUTABLE:
 			event.ignore()
 			self.hide()
@@ -634,9 +638,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 				sys.exit(0)
 
 	@qshot.catch_errors
-	def settingsWrite(self, echo=False):
-		'''Overrides ``qshot.qt.window.MainWindow.settingsWrite()``.
-		QSettings are handled by ``GuiConfig``'''
+	def saveWindowSettings(self, echo=False):
 		_PREFSLOG.debug('')
 		self.app.preferences2018.save_preferences()
 
@@ -760,7 +762,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 			self.setWindowTitle()
 			# Save prefs each time we switch page
 			# FixMe: but only AFTER window has actually been built
-			self.settingsWrite()
+			self.saveWindowSettings()
 
 		elif what == 'setDirtyPage':
 			pass

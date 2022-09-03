@@ -78,7 +78,7 @@ class DetailsForm(details.ProjectDetails):
 				self.gui.title_label.setText(name)
 
 def demo():
-	from qshot.qt.window2 import FunkyWindow
+	from qshot.qt.window import FunkyWindow
 
 	class Demo(FunkyWindow):
 		_app_id = ('x', 'y')

@@ -38,13 +38,14 @@ import MySQLdb.cursors
 import qshot
 import qshot.config.tasks as config_tasks
 import qshot.icons2 as qicons2
+import qshot.qt.window as qtwindow
 import qshot.qt.qtwidgets as qwidgets
 import qshot.qt.widgets.checkBoxCombo as checkBoxCombo
 from qshot.lib.edl.timecode import time_pretty
 from qshot.qgrid.controller import Controller
-from qshot.qt.window import MainWindow
 import qshot.gui.columns.status as status_column
 import qshot.entities.task.page.task_columns as task_columns
+
 
 DEFAULT_IGNORE = {'elias': {'Shot': ['q501.0', 'q504.0', 'q505.0', 'q666.6', 'q701.0',
                                      'q901.0', 'q902.0', 'q903.0', 'xAnimatic 1']
@@ -622,10 +623,10 @@ class StatusWidget(QtGui.QWidget):
 	#def onShow(self):
 	if SHOW_TEXT:
 		def show_text(self):
-			from qshot.qt.window import Dialog
+			from qshot.qt.widgets.dialogs import SomeOtherOldDialog
 			text = shotcount(self._entity_type, self._projectname)['text']
 
-			win = Dialog(self, title='Updates', text='\n'.join(text),
+			win = SomeOtherOldDialog(self, title='Updates', text='\n'.join(text),
 			             buttons=False,
 			             width=500, height=650, font='courier',
 			             horizontalLayout=False)
@@ -745,7 +746,7 @@ class _LazyWidget(QtGui.QFrame):
 
 
 
-class StatusWindow(MainWindow):
+class StatusWindow(qtwindow.FunkyWindow):
 	afterSelectionChanged = QtCore.pyqtSignal(str, str, dict) # @2qr2-1
 
 	# separate signals emitted by SmScheduleBoard - clean up later
@@ -795,19 +796,19 @@ class StatusWindow(MainWindow):
 					self._ignoreSavedTabIndex = True
 				break
 
-	def settingsWrite(self):
-		settings = super(StatusWindow, self).settingsWrite()
+	def saveWindowSettings(self):
+		settings = super(StatusWindow, self).saveWindowSettings()
 		settings.setValue('selectedTab', self.tabWidget.currentIndex())
 		return settings
 
 	def showEvent(self, event):
-		self.restoreSettings()
+		self.restoreWindowSettings()
 		if _splashscreen:
 			_splashscreen.hide()
 		super(StatusWindow, self).showEvent(event)
 
-	def restoreSettings(self):
-		settings = super(StatusWindow, self).restoreSettings()
+	def restoreWindowSettings(self):
+		settings = super(StatusWindow, self).restoreWindowSettings()
 		selectedTab = settings.value('selectedTab', None)
 		if selectedTab and not self._ignoreSavedTabIndex:
 			self.tabWidget.setCurrentIndex(selectedTab)
