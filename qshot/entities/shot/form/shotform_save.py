@@ -24,8 +24,6 @@ LOG = loggers.getLogger(__name__).debug
 import qshot.config as CONFIG
 RELOAD = CONFIG.debug['reload_details_scratch']
 
-import qshot.ui.icons_gui.gui_qrc
-
 class SaveError(Exception):
 	pass
 

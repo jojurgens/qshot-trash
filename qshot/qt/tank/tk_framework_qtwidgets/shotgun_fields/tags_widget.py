@@ -9,7 +9,6 @@
 # not expressly granted therein are reserved by Shotgun Software Inc.
 
 from sgtk.platform.qt import QtCore, QtGui
-import qshot.ui.icons_gui.gui_qrc
 
 from .bubble_widget import BubbleEditWidget, BubbleWidget
 from .label_base_widget import ElidedLabelBaseWidget

@@ -83,6 +83,12 @@ def startup(applyStyle='', getQtModules=False):
 	elif QT_VERSION=='PySide2':
 		from PySide2 import QtCore, QtWidgets, QtGui
 
+		if hasattr(QtCore.Qt, 'AA_EnableHighDpiScaling'):
+			QtWidgets.QApplication.setAttribute(QtCore.Qt.AA_EnableHighDpiScaling, True)
+
+		if hasattr(QtCore.Qt, 'AA_UseHighDpiPixmaps'):
+			QtWidgets.QApplication.setAttribute(QtCore.Qt.AA_UseHighDpiPixmaps, True)
+
 	else:
 		from PySide import QtCore, QtGui
 		QtWidgets = QtGui
@@ -91,7 +97,15 @@ def startup(applyStyle='', getQtModules=False):
 		for x in ('QApplication', 'QSplashScreen', 'QDesktopWidget'):
 			setattr(QtGui, x, getattr(QtWidgets, x))
 
+
 	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
+
+	if QT_VERSION=='PySide2':
+		import qshot.ui.icons.qrc_pyside2
+		import qshot.ui.icons_gui.gui_qrc_pyside2
+	else:
+		import qshot.ui.icons.qrc
+		import qshot.ui.icons_gui.gui_qrc
 
 	if applyStyle:
 		tm = time.time()

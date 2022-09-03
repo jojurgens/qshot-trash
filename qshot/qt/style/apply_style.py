@@ -10,7 +10,7 @@ _LOG = loggers.getLogger('qshot.STYLE')
 
 
 # Set path to an alternative stylesheet here to test it out
-_OTHER_STYLE = ''# r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\qt\style\BreezeDark.qss'
+_OTHER_STYLE = ''#r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\qt\style\_work\BreezeDark.qss'
 
 def applyQshotStyle(widget = None,
                     scheme = _qshot_bootstrap.GUI_STYLE,
@@ -45,10 +45,11 @@ def applyQshotStyle(widget = None,
 	    'total': 0
 	}
 	if _OTHER_STYLE:
+		# Trying out alternmative stylesheets
 		with open(_OTHER_STYLE, 'r') as f:
 			qss = f.read()
 			qapp.setStyleSheet(qss)
-			qapp.setStyle('Plastique')
+			setPlastiqueFusion(qapp)
 			return
 
 	import stylesheet.helpers
@@ -71,22 +72,16 @@ def applyQshotStyle(widget = None,
 
 		if applyCss:
 			tm = time.time()
-			# Shotgun stylesheet. Looks terrible with Qshot
-			#from qshot import ROOT, Path
-			#css = Path(ROOT+r"\qt\tank\toolkit_std_dark.css").read()
 			if not applyPalette:
 				css += 'QWidget{background-color: rgb(155,55,55); color:rgb(240,240,240)}'
-			css += appendCss
+				css += appendCss
 			qapp.setStyleSheet(css)
 			timing['apply_css'] = time.time()-tm
 			timing['text'].append('GUI SCHEME Apply css:   %s' % round(timing['apply_css'], 3))
 
 	if plastique:
 		tm = time.time()
-		if _QT5:
-			qapp.setStyle('Fusion')
-		else:
-			qapp.setStyle('Plastique')
+		setPlastiqueFusion(qapp)
 		timing['apply_style'] = time.time()-tm
 		timing['text'].append('GUI SCHEME Apply Plastique: %s'
                               % round(timing['apply_style']))
@@ -99,11 +94,13 @@ def applyQshotStyle(widget = None,
                           % round(timing['apply_palette'], 3))
 
 	if time.time()-TM   > 0.1:
-		_LOG.debug(', '.join(timing))
+		_LOG.debug(', '.join(timing['text']))
 	elif time.time()-TM > 0.5:
-		_LOG.info(', '.join(timing))
+		_LOG.info(', '.join(timing['text']))
 	elif time.time()-TM >   1:
-		_LOG.warn(', '.join(timing))
+		print('WARNING: Applying style is taking way too long')
+		print('\n'.join(timing['text']))
+		_LOG.warn(', '.join(timing['text']))
 
 	#print('\n'.join(timing['text']))
 
@@ -128,6 +125,11 @@ def applyQDarkStyleSheet(qt_version=QT_VERSION):
 	app.setStyleSheet(style)
 	print('Made Qshot look like crap in {0:.2f} seconds'.format(time.time()-tm))
 
+def setPlastiqueFusion(qapp):
+	if _QT5:
+		qapp.setStyle('Fusion')
+	else:
+		qapp.setStyle('Plastique')
 
 def applyStyle(name='dark', qt_version='', **kwargs):
 	name = (name or '').lower()

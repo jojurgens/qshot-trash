@@ -18,7 +18,6 @@ import qshot.qt.qthelpers as qth
 import qshot.qt.window
 import qshot.qt.qtwidgets as qtw
 import qshot.ui.icons.qrc
-import qshot.ui.icons_gui.gui_qrc
 from qshot import loggers
 from qshot.gui.pages import tabs
 
