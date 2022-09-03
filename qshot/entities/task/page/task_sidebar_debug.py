@@ -231,7 +231,7 @@ class BookMarkButton(qtw2.PushButton):
 
 
 def _demo():
-	from qshot.qt.window import MainWindow
+	from qshot.qt.window import FunkyWindow
 	import qshot.gui.main_config
 	from qshot.core import Application
 	from .task_sidebar import SideBar
@@ -244,16 +244,17 @@ def _demo():
 	settings = qshot.gui.main_config.GuiConfig(None, sideBarDemoApp)
 	from qshot.qt.widgets.lineEdit2 import FunkyLineEdit
 
-	class Demo(MainWindow):
+	class Demo(FunkyWindow):
 		_app_id = ('x', 'y')
 		def __init__(self, parent):
 			super(Demo, self).__init__(parent)
+			self.buildWindow()
 
 		def resizeEvent(self, e):
 			print(self.width(), self.height())
 			super(Demo, self).resizeEvent(e)
 
-		def setupUi(self, parent):
+		def buildWindow(self):
 			widget = QtGui.QWidget()
 			self.setCentralWidget(widget)
 			uglySearchWidgetHack = FunkyLineEdit(self)

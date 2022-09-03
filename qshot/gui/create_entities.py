@@ -22,6 +22,7 @@ from qshot import api
 
 from qshot.qt import QtCore, QtGui
 from qshot.qt.QtCore import Qt
+import qshot.qt.window as qtwindow
 import qshot.qt.qthelpers as qth
 import qshot.gui.widgets.projectmenu as projectmenu
 import qshot.icons2 as qicons
@@ -33,10 +34,9 @@ import qshot.ui.create.create_task_ui  as create_task_ui
 import qshot.ui.create.create_thing_ui as create_thing_ui
 import qshot.ui.create.create_shots_ui as create_shots_ui
 import qshot.ui.create.create_columnschema_ui as create_columnschema_ui
-import qshot.qt.window as qtwindow
 
 
-class CreateEntity(qtwindow.MainWindow):
+class CreateEntity(qtwindow.FunkyWindow):
 	before_save = QtCore.pyqtSignal()
 	after_save = QtCore.pyqtSignal(list)
 	_log = loggers.getLogger(__name__+'.CreateEntity')
@@ -59,6 +59,10 @@ class CreateEntity(qtwindow.MainWindow):
 		                % (self.entity_type, qshot.__version__))
 		self.popup = None
 		super(CreateEntity, self).__init__(parent)
+
+		if isinstance(self, qtwindow.FunkyCore):
+			self.setupUi()
+			self._setupSignals()
 
 	def get_config(self, code):
 		import qshot.api.config as config
@@ -133,7 +137,7 @@ class CreateEntity(qtwindow.MainWindow):
 			else:
 				label.setStyleSheet('')
 		if not ok and showWarning:
-			QtGui.QMessageBox.warning(self, 'Incomplete Data', 'Missing required values')
+			self.showWarning('Missing required values')
 		return ok
 
 	def clear(self, *x):
@@ -170,7 +174,7 @@ class CreateEntity(qtwindow.MainWindow):
 							         'The error message was:\n' + err))
 
 		def on_sql_fail(message):
-			self.showError('Database error', message)
+			self.showError(message, 'Database error')
 			self.show()
 			self.gui.centralwidget.setDisabled(True)
 
@@ -178,25 +182,8 @@ class CreateEntity(qtwindow.MainWindow):
 		thread.sql_connection_error.connect(on_sql_fail)
 		thread.run()
 
-	def showMessage(self, title, message):
-		self._log.debug('')
-		QtGui.QMessageBox.information(self.gui.centralwidget,
-		                              unicode(title),  unicode(message),
-		                              QtGui.QMessageBox.Ok)
-
-	def showError(self, title, message):
-		#self._log.debug('')
-		QtGui.QMessageBox.critical(self.gui.centralwidget,
-		                           title,  message,
-		                           QtGui.QMessageBox.Ok)
-
-	def showQuestion(self, title, message):
-		reply = QtGui.QMessageBox.question(self.gui.centralwidget,
-		                                   unicode(title),  unicode(message),
-		                                   QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-		                                   QtGui.QMessageBox.No)
-
-		return reply==QtGui.QMessageBox.Yes
+	def showDuplicateNameError(self, message):
+		self.showWarning(message, 'Duplicate name error')
 
 	def _beforeSave(self):
 		self.setCursor(Qt.BusyCursor)
@@ -223,7 +210,7 @@ class CreateEntity(qtwindow.MainWindow):
 			self.close()
 		else:
 			if showMessage:
-				self.showMessage('Created '+typ, text)
+				self.showInfo(text, 'Created '+typ)
 			self._restoreAfterSave()
 
 	def _restoreAfterSave(self):
@@ -306,7 +293,7 @@ class CreateTask(CreateEntity):
 			else:
 				self.showInfoPopup('Task saved')
 		except Exception as err:
-			self.showError(err.__class__.__name__, err.message)
+			self.showError(err.message, err.__class__.__name__)
 			self._restoreAfterSave()
 			six.reraise(*sys.exc_info())
 
@@ -482,11 +469,11 @@ class CreateUsers(CreateEntity):
 		try:
 			entity = api.user.create_user(**values)
 		except api.user.UniqueNameError as err:
-			self.showError('Duplicate name error', unicode(err))
+			self.showDuplicateNameError(unicode(err))
 			self._restoreAfterSave()
 			return
 		except Exception as err:
-			self.showError('Database error', repr(err))
+			self.showError(repr(err), 'Database error')
 			self._restoreAfterSave()
 			return
 		self._afterSave(entity)
@@ -521,12 +508,12 @@ class CreateSequence(CreateEntity):
 		existing = m.Sequence.find(m.Sequence.code.in_(codes),
 		                           m.Sequence.project==self.project)
 		if len(existing)==1:
-			self.showError('Duplicate name error', "A sequence named '%s' already exists"%existing[0].code)
+			self.showError("A sequence named '%s' already exists" % existing[0].code,
+						   'Duplicate name error', )
 			return False
 		elif existing:
 			err1 = ', '.join(["'%s'"%e.code for e in existing[:-1]])
-			self.showError('Duplicate name error',
-			               "Sequences named %s and '%s' already exist"\
+			self.showDuplicateNameError("Sequences named %s and '%s' already exist"\
 			               % (err1, existing[-1].code))
 			return
 
@@ -734,13 +721,14 @@ class DialogWrapper(QtGui.QDialog):
 
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	import _init_qt
+	qapp = _init_qt.startup()
 	widget = DialogWrapper(None, None, 'ColumnSchema',
 	                       project='solan2',
 						   entityData={'link_type': 'Shot'})
 	widget.show()
-	app.exec_()
+	qapp.exec_()
 
 	widget2 = DialogWrapper(None, None, 'User', project='kutoppen2')
 	widget2.show()
-	app.exec_()
+	qapp.exec_()

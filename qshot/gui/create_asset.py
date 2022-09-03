@@ -135,7 +135,7 @@ assets of the same type at the same time.
 			self.gui.f_path_ref.setText('')
 			return
 		if values['code'] and values['code'][0].isdigit():
-			self.showError('Error', 'Asset names cannot start with numbers')
+			self.showError('Asset names cannot start with numbers')
 			return
 		code = values['code']
 
@@ -179,7 +179,7 @@ assets of the same type at the same time.
 	def saveEntities(self):
 		kwargs = self._beforeSave()
 		if not kwargs['type']:
-			self.showError('Error', 'Type not set')
+			self.showError('Type not set')
 			self._restoreAfterSave()
 			return
 
@@ -191,14 +191,13 @@ assets of the same type at the same time.
 		existing = api._gui_find('Asset', code = codes,
 		                         project_id = self.project['id'])
 		if len(existing)==1:
-			self.showError('Duplicate name error', "An asset named '%s' already exists"\
-			                % existing[0]['code'])
+			self.showDuplicateNameError("An asset named '%s' already exists"\
+			                            % existing[0]['code'])
 			self._restoreAfterSave()
 			return False
 		elif existing:
 			err1 = ', '.join(["'%s'" % e['code'] for e in existing[:-1]])
-			self.showError('Duplicate name error',
-			               "Assets named %s and '%s' already exist"\
+			self.showDuplicateNameError("Assets named %s and '%s' already exist"\
 			               % (err1, existing[-1]['code']))
 			self._restoreAfterSave()
 			return
@@ -295,9 +294,7 @@ assets of the same type at the same time.
 			#	self.gui.f_thumbnail.setImage(urls[1])
 			#	self._onDroppedSomething(urls[0])
 			#else:
-			QtGui.QMessageBox.critical(self, 'Error',
-		                               'Please drop a single file or folder',
-		                               QtGui.QMessageBox.Ok)
+			self.showError('Please drop a single file or folder')
 		else:
 			self._onDroppedSomething(urls[0])
 

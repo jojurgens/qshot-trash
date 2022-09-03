@@ -71,7 +71,7 @@ import os
 import datetime
 from qshot.qsix import UserList
 import qshot._ipython
-from .frames_per_second import FPS
+from qshot.constants import FPS_DEFAULT as FPS
 from .timecode import TimeCode, _MINUS_ONE, _PLUS_ONE
 
 SKIP_BLACK = True

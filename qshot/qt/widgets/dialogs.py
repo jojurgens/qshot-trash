@@ -132,6 +132,205 @@ class TextDialog2(QtGui.QDialog): # from 2.7.6
 		print(self.width(), self.height())
 
 
+class MegaDialog(QtGui.QDialog):
+	"""
+	Only used once, but quite useful. This class probably exists somewhere
+	as well, but I can't remember where
+	"""
+	buttonClicked = QtCore.Signal(str)
+
+	def __init__(self, parent,
+	             title = 'Error',
+	             message ="I'm Angry Now",
+	             text = 'asdsadasdasd',
+	             message2 = "Do you want to restart Qshot?",
+	             offerRestart = False,
+	             buttons = None,
+	             showOk = False,
+	             showYes = True,
+	             showCancel = True,
+	             width = 400,
+	             height = 130,
+	             exitOnClose = False,
+	             showDetails= False
+	             ):
+		super(MegaDialog, self).__init__(parent)
+
+		self.setWindowModality(QtCore.Qt.ApplicationModal)
+		self.resultText = ''
+		self.resultCodes = {
+		  'Ok': QtGui.QDialogButtonBox.Ok,
+		  'Cancel': QtGui.QDialogButtonBox.Cancel,
+		  'Yes': QtGui.QDialogButtonBox.Yes,
+		}
+		self.exitOnClose = exitOnClose
+		self.defaultHeight = None
+		self.offerRestart = offerRestart
+
+		from qshot.ui.message_with_details_ui import Ui_Form
+		self.gui = Ui_Form()
+		self.gui.setupUi(self)
+		self.gui.message.setTextInteractionFlags(Qt.TextSelectableByMouse)
+		#import qshot.icons2 as qicons2
+		#self.gui.unicorn.setPixmap(qicons2.stupid.rails_unicorn.getQPixmap())
+
+		import qshot.icons2 as qicons2
+		self.setWindowIcon(qicons2.stupid.rails_unicorn.getQIcon())
+		self.gui.plainTextEdit.setVisible(showDetails)
+		self.gui.showDetails.hide()
+		self.gui.showDetails.setChecked(showDetails)
+		self.gui.unicorn.hide()
+
+		self.setWindowTitle(title)
+		self.resize(width, height)
+
+		self.gui.message.setText(message)
+		if text:
+			self.gui.plainTextEdit.setPlainText(text)
+			self.gui.showDetails.show()
+
+		if offerRestart:
+			self.gui.message2.setText(message2)
+		else:
+			self.gui.message2.hide()
+
+		if showOk and showCancel:
+			self.gui.buttonBox.setStandardButtons(QtGui.QDialogButtonBox.Cancel|QtGui.QDialogButtonBox.Ok)
+		elif showYes and showCancel:
+			self.gui.buttonBox.setStandardButtons(QtGui.QDialogButtonBox.Cancel|QtGui.QDialogButtonBox.Yes)
+		else:
+			if showOk:
+				self.gui.buttonBox.setStandardButtons(QtGui.QDialogButtonBox.Ok)
+			elif showCancel:
+				self.gui.buttonBox.setStandardButtons(QtGui.QDialogButtonBox.Cancel)
+			else:
+				self.gui.buttonBox.hide()
+			self.gui.buttonBox.setMaximumWidth(75)
+
+##		self.gui.buttonBox.accepted.connect(lambda *x: self.onClicked('Ok'))
+##		self.gui.buttonBox.rejected.connect(lambda *x: self.onClicked('Cancel'))
+
+		self.buttons = {}
+		if buttons:
+			layout = self.gui.buttonArea.layout()
+			buttons.reverse()
+			for label in buttons:
+				self.buttons[label] = QtGui.QPushButton(label)
+				self.gui.buttonArea.layout().insertWidget(1, self.buttons[label])
+				self.buttons[label].clicked.connect(lambda *x: self.onClicked(label))
+				#self.resultCodes[label] = resultCode
+		self.show()
+
+		self.gui.buttonBox.rejected.connect(lambda *x: self.onClicked('Cancel'))
+		self.gui.buttonBox.accepted.connect(lambda *x: self.onClicked('OK'))
+		self.gui.showDetails.clicked[bool].connect(self.toggleDetails)
+
+	def toggleDetails(self, onOff):
+		if not self.defaultHeight:
+			self.defaultHeight = self.height()
+		if onOff:
+			self.gui.plainTextEdit.show()
+			self.resize(self.width(), self.defaultHeight + 200)
+		else:
+			self.gui.plainTextEdit.hide()
+			self.resize(self.width(), self.defaultHeight)
+
+	def onClicked(self, what):
+		#self.clicked.emit(what)
+		#print what, self.resultCodes[what]
+		#self.setResult(self.resultCodes[what])
+		self.resultText = what
+		self.buttonClicked.emit(what)
+		self.close()
+		if self.offerRestart and what.lower()=='ok':
+			self.parent().restart()
+
+	def closeEvent(self, event):
+		super(MegaDialog, self).closeEvent(event)
+		if self.exitOnClose:
+			# probably redundant, but just to be on the safe side
+			sys.exit(0)
+
+class SomeOtherOldDialog(QtGui.QMainWindow):
+	"""From old version of qshot.qt.window. Only used once"""
+	clickedOk = QtCore.pyqtSignal()
+	clickedCancel = QtCore.pyqtSignal()
+
+	def __init__(self, parent, title='', text='', font='', fontSize=9,
+	             okButtonText='OK', cancelButtonText='Cancel',
+	             buttons=True, show=True, width=300, height=200, app_id=None,
+	             horizontalLayout = True, wait=None):
+		assert parent is not None
+		QtGui.QDialog.__init__(self, parent)
+		print('windows.Dialog is deprecated') # breakpoint 2015-09-02
+		self._app_id = app_id
+		self.title = title
+
+		if horizontalLayout:
+			self.layout = QtGui.QHBoxLayout(self)
+		else:
+			self.layout = QtGui.QVBoxLayout(self)
+		self.setLayout(self.layout)
+		self.textBox = QtGui.QTextBrowser()
+
+		self.textBox.setOpenLinks(False)
+		self.textBox.anchorClicked.connect(self.linkClicked)
+
+		if title:
+			try:
+				self.setCaption(title)
+			except:
+				pass
+		if text:
+			self.textBox.setText(text)
+		if font:
+			self.textBox.setStyleSheet('font: %spt "%s";' % (fontSize, font))
+		self.layout.addWidget(self.textBox)
+
+
+		if QtCore.PYSIDE:
+			self.resize(width, height)
+		else:
+			geometry = None
+			if self._app_id:
+				qsettings = QtCore.QSettings(*self._app_id)
+				qsettings.beginGroup('Dialog/'+self.title)
+				if map(str, qsettings.allKeys()):
+					geometry = qsettings.value('geometry', None).toByteArray()
+
+			if geometry:
+				self.restoreGeometry(geometry)
+			elif width:
+				self.resize(width, height)
+
+		if wait:
+			pushButton = WaitButton(self, text='Close', wait=wait)
+			self.layout.addWidget(pushButton)
+			self.connect(pushButton, QtCore.SIGNAL("clicked()"), self.close)
+		elif buttons:
+			pushButton = QtGui.QPushButton(okButtonText)
+			self.layout.addWidget(pushButton)
+			self.connect(pushButton, QtCore.SIGNAL("clicked()"), self.close)
+
+		if show:
+			self.show()
+
+	def linkClicked(self, url):
+		#prinxt str(url.toString()) #PYSIDE
+		print('Dialog.linkClicked', url)
+
+	def addResource(self, url, pixmap):
+		self.textBox.addResource(QtGui.QTextBrowser.ImageResource,
+		                         QtGui.QUrl(url), pixmap)
+
+	def closeEvent(self, event):
+		if self._app_id:
+			qsettings = QtCore.QSettings(*self._app_id)
+			qsettings.beginGroup('WaitWindow/'+self.title)
+			qsettings.setValue('geometry', self.saveGeometry())
+			qsettings.endGroup()
+		super(Dialog, self).closeEvent(event)
+
 def showQuestion(parent, question, title='Question', default_yes=True):
 	reply = QMessageBox.question(parent, title, question,
                                  QMessageBox.Yes | QMessageBox.No,

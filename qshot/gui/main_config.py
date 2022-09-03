@@ -2,6 +2,7 @@ from __future__ import print_function
 import os, time, sys
 import warnings
 import qshot
+import qshot.api
 from qshot import C
 from qshot.qt import QtGui, QtCore, Qt, QT_VERSION
 import qshot.qt.qthelpers as qth
@@ -241,7 +242,7 @@ class GuiConfig(object):
 		if self.app18.preferences2018._cleared_settings:
 			# The user has just restored defaults, so don't write the current
 			# settings over again.
-			_PREFSLOG.debug('Cancel settingsWrite')
+			_PREFSLOG.debug('Cancel saveSettings')
 			qsettings = QtCore.QSettings(*self._QSETTINGS_ID)
 			qsettings.clear()
 			qsettings.setValue('restore_defaults', True)

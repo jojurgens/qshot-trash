@@ -902,7 +902,6 @@ if __name__=='__main__':
 	displaydata, weeks, sourcedata, flatdata \
 		    = [_result[x] for x in [C.displaydata, C.weeks, C.sourcedata, C.flatdata]]
 
-	[x.pop('Shot Ids') for x in displaydata]
 
 	del(_result)
 	_weekdata = _app.weekdata('kutoppen', ['anim','light','render','comp'])

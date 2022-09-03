@@ -278,7 +278,7 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 
 		if _OPTIONS['button_save']:
 			saveButton = button(qicons.actions.save_grey.QIcon, 'Save Preferences',
-						        lambda *x: self._parent.settingsWrite())
+						        lambda *x: self._parent.saveWindowSettings())
 
 		if _OPTIONS['button_reload']:
 			qdebug_widgets.makeReloadButton(self.widget, lay)

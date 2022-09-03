@@ -35,7 +35,9 @@ class QClockWindow2(window2.FunkyWindow):
 	submitSignal = QtCore.Signal(dict)
 
 	def __init__(self, parent, app):
-		super(QClockWindow2, self).__init__(parent)
+		super(QClockWindow2, self).__init__(parent, windowId='qclock',
+											autoSaveSettings = True,
+											autoRestoreSettings = True)
 		set_windows_app_id('QClock-beta')
 
 		isinstance(app, qclock_app.QClock)

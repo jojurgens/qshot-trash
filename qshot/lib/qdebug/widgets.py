@@ -12,7 +12,6 @@ if 'maya' in sys.executable.lower() and not _IN_QSHOT:
 	import qshot35.qt.qtwidgets as qtw
 	import qshot35.qt.qtwidgets2 as qtw2
 	import qshot35.qt.qthelpers as qth
-	import qshot35.qt.window as qtwin
 	import qshot35.loggers as loggers
 else:
 	import qshot
@@ -21,7 +20,6 @@ else:
 	import qshot.qt.qtwidgets as qtw
 	import qshot.qt.qtwidgets2 as qtw2
 	import qshot.qt.qthelpers as qth
-	import qshot.qt.window as qtwin
 	from qshot import loggers
 
 from . import error_handling

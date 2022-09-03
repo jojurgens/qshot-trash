@@ -14,7 +14,7 @@ if __name__=='__main__':
     del(imp, startup)
 
 from qshot.qt.QtGui import QApplication, QMainWindow, QColor, QColorDialog, QPalette
-from PyQt4 import uic
+from qshot.qt import loadUi
 
 class WidgetGallery( QMainWindow ):
     """Load widget gallery  ui for demonstration
@@ -24,7 +24,7 @@ class WidgetGallery( QMainWindow ):
         QMainWindow.__init__( self )
 
         # Load widgetGallery ui file
-        uic.loadUi( os.path.split( __file__ )[0] + "\qshot_example.ui", self )
+        loadUi( os.path.split( __file__ )[0] + "\qshot_example.ui", self )
 
         # Connect disable checkbox
         self.disableWidgets.toggled.connect(self.mainWidget.setDisabled)

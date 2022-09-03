@@ -169,9 +169,9 @@ class QTakeWindow(QtGui.QMainWindow):
 				widget = getattr(self.form.gui, 'f_'+k)
 				qth.setValue(widget, value, True)
 
-	def settingsWrite(self):
+	def saveWindowSettings(self):
 		self._log.debug('')
-		settings = super(QTakeWindow, self).settingsWrite()
+		settings = super(QTakeWindow, self).saveWindowSettings()
 		settings.beginGroup('guiValues')
 		#228b save restore settings
 		values = self.form._getSlateFormValues()
@@ -324,14 +324,14 @@ class QTakeWindow(QtGui.QMainWindow):
 		print(u'\n'.join(trace))
 
 		import qshot.qt.window as qtwin
-		self.errorMessage = qtwin.MessageDialog(self,
-												title='Qtake Error',
-												message = message,
-												message2 = '',
-												text='\n'.join(trace),
-												exitOnClose = False,
-												showDetails=True,
-												showYes = False, showCancel=False, showOk=True)
+		self.errorMessage = qtwin.MegaDialog(self,
+											 title='Qtake Error',
+											 message = message,
+											 message2 = '',
+											 text='\n'.join(trace),
+											 exitOnClose = False,
+											 showDetails=True,
+											 showYes = False, showCancel=False, showOk=True)
 		self.errorMessage.show()
 
 	def showEvent(self, event):

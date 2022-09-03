@@ -79,20 +79,18 @@ class DetailsForm(details.ProjectDetails):
 				self.gui.title_label.setText(name)
 
 def demo():
-	import qshot.entities.project.page.ui.project_details_ui as ui
-	from qshot.qt.window import MainWindow
+	from qshot.qt.window import FunkyWindow
 
-	class Demo(MainWindow):
+	class Demo(FunkyWindow):
 		_app_id = ('x', 'y')
 		def __init__(self, parent):
 			super(Demo, self).__init__(parent)
 			self.resize(270, 1000)
 
-		def setupUi(self, parent):
 			widget = QtGui.QWidget()
 			self.setCentralWidget(widget)
 
-			gui = ui.Ui_Form()
+			gui = project_details_ui.Ui_Form()
 			gui.setupUi(widget)
 
 

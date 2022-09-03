@@ -851,24 +851,10 @@ def copy_path(filenames):
 	clipboard.setText('\n'.join(filenames))
 	_log.debug(unicode(filenames))
 
-def demo(rootdir):
-	from qshot.qt.window import MainWindow
-
-	class Demo(MainWindow):
-		_app_id = ('x', 'y')
-		def __init__(self, parent):
-			super(Demo, self).__init__(parent)
-			self.resize(800, 600)
-
-			ex = ExplorerWidget(rootdir=rootdir,
-						        SUBTAB_ARGS={'page_type':'Shot',
-						                     'projectname':'pelle2'})
-			self.setCentralWidget(ex)
-
-	Demo.launch(dark=True)
 
 if __name__=='__main__':
-	qapp = QtGui.QApplication([])
+	import _init_qt
+	qapp = _init_qt.startup()
 	from qshot.core import Application
 
 	class APP(Application):
@@ -886,5 +872,4 @@ if __name__=='__main__':
 	w.resize(800, 600)
 	w.show()
 	app.window = w
-	app.gui.apply_dark_scheme()
 	qapp.exec_()

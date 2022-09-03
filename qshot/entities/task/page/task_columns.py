@@ -144,7 +144,7 @@ class TaskStepColumn(qgrid.columns.Column):
 			self._steps[cnf.code] = {
 				'value': cnf.code,
 				'display': cnf.name,
-				'sort': cnf.weight,
+				'sort': '%06d' % cnf.weight,
 				#'groupSort': '%06d' % cnf.weight,
 				'pixmap': cnf.icon.QPixmap,
 				'hello': 'k93ued'

@@ -1,6 +1,7 @@
 from __future__ import absolute_import
-from qshot.qsix import long
+from qshot.qsix import long, reload
 
+import qshot.qt
 import qshot.loggers2 as loggers
 LOG = loggers.getLogger('qshot.STYLE.dark')
 
@@ -29,20 +30,15 @@ def get_stylesheet(scheme, reload_css=False, plastique=True):
 		reload(css) # ok
 
 	LOG.debug('Loaded css from %s' % css)
-	# qrc is imported inside this function, instead of the module,
-	# because we dont want to import Qt when the color config modules are
-	# imported at startup
-	# todo: this should happen elsewhere
-	import qshot.ui.icons_gui.gui_qrc
 	from qshot.qt.style import colors as c
 
 	try:
-		if qshot.qt._QT5:
-			import qshot.qt.style.stylesheet.QDarkStyleSheet.pyqt5_style_rc
-		elif qshot.qt._PYSIDE1:
-			import qshot.qt.style.stylesheet.QDarkStyleSheet.pyside_style_rc
+		if qshot.qt._PYSIDE2:
+			from .QDarkStyleSheet import pyside_style_rc
+		elif qshot.qt._QT5:
+			from .QDarkStyleSheet import pyqt5_style_rc
 		else:
-			import qshot.qt.style.stylesheet.QDarkStyleSheet.pyqt_style_rc
+			from .QDarkStyleSheet import pyqt_style_rc
 	except ImportError:
 		stylesheet = css.APPLICATION_STYLESHEET + (css.CHECKBOX + css.QHEADER)
 
@@ -68,4 +64,51 @@ def get_stylesheet(scheme, reload_css=False, plastique=True):
                            .replace('[QHEADER_TEXTCOLOR]',      css_color(c.TEXT_RGB))\
                            .replace('[DARK_TAB_LINE]',          css_color(c.BASE_RGB))\
                            .replace('[QHEADER_SECTION_BORDER]',   '#282828')
+
+	if not plastique:
+		# Temp fix, to be moved elsewhere. When using the dark scheme and
+		# *not* applying the Plastique or Fusion styles, a lot of stuff looks
+		# amazingly ugly on Windows.
+		stylesheet += _NONE_PLASTIQUE
 	return stylesheet
+
+_NONE_PLASTIQUE = """
+QLineEdit QSpinBox{
+    background-color: #232629;
+    /*padding: 5px;*/
+    border-style: solid;
+    border: 1px solid #76797C;
+    border-radius: 2px;
+    color: #eff0f1;
+}
+
+QToolBar {
+    border: 1px transparent;
+    /*
+	background: 1px solid rgb(40,40,40);
+    background: 1px solid rgb(45,45,45);
+	padding: 4px;
+	*/
+}
+
+QComboBox,QAbstractSpinBox,QLineEdit,
+QTextEdit,QPlainTextEdit,QAbstractView,QTreeView
+{
+    border: 1px solid rgb(20,20,20);
+}
+
+QComboBox:hover,QAbstractSpinBox:hover,QLineEdit:hover,
+QTextEdit:hover,QPlainTextEdit:hover,QAbstractView:hover,QTreeView:hover
+{
+    border: 1px solid rgb(80,80,80);
+}
+/*
+QPushButton{
+    border: 1px solid red;
+    background-color: #232629;
+}
+QPushButton:flat{
+    border: 1px solid transparent;
+}
+*/
+"""

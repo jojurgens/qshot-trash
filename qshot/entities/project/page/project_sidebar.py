@@ -108,9 +108,8 @@ class SideBar(sidebar.SideBar):
 				filters[name] = selected
 		return filters
 
-"""
+
 if __name__ == '__main__':
-	from qshot.qt.window import MainWindow
 	import qshot.gui.main_config
 
 	from qshot.core import Application
@@ -121,4 +120,3 @@ if __name__ == '__main__':
                  'config_global': qshot.gui.main_config.GuiConfig(None, appSb2019),
                  'page_type':'sidebarDemo',}
 	sidebar._demo(SideBar, config_page)
-"""

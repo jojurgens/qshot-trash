@@ -30,15 +30,16 @@ import qshot
 from qshot import Path
 from qshot.lib.qdebug import widgets as qdebug_widgets
 import qshot.icons2 as qicons2
+import qshot.qt.window as qtwindow
 import qshot.qt.qtwidgets as qwidgets
 import qshot.qt.widgets.checkBoxCombo as checkBoxCombo
 from qshot.qt.widgets.separator import Separator
 from qshot.lib.edl.timecode import time_pretty
-from qshot.qt.window import MainWindow
 import qshot.apps.taskstatus.shot_status as shot_status
 import qshot.apps.taskstatus.config as tsconfig
 from qshot.apps.taskstatus.config import DISPLAYCOLUMNS as COL
 import qshot.apps.taskstatus.grids as grids
+
 
 
 
@@ -550,7 +551,7 @@ class _LazyWidget(QtGui.QFrame):
 		return self.child_widget
 
 
-class StatusWindow(MainWindow):
+class StatusWindow(qtwindow.FunkyWindow):
 	afterStatusGridSelectionChanged = QtCore.pyqtSignal(str, str, dict) # @2qr2-1
 
 	# separate signals emitted by SmScheduleBoard - clean up later
@@ -559,8 +560,12 @@ class StatusWindow(MainWindow):
 	_windowShown = QtCore.Signal()
 
 	def __init__(self, parent, defaultWidth=None, defaultHeight=None, app=None):
+		super(StatusWindow, self).__init__(parent,
+										   autoSaveSettings = True,
+										   autoRestoreSettings = True,
+										   windowId = 'StatusWindow')
 		self._app_id = qshot.__id__[0], qshot.__id__[1]+'-StatusWindow3'
-		super(StatusWindow, self).__init__(parent, app_id=self._app_id)
+
 		self.DICT = self.__dict__
 		self.app19 = qshot.connect_app2018(self, app)
 		self.setWindowTitle('Task Status - Qshot %s' % qshot.__version__)
@@ -607,19 +612,20 @@ class StatusWindow(MainWindow):
 					self._ignoreSavedTabIndex = True
 				break
 
-	def settingsWrite(self):
-		settings = super(StatusWindow, self).settingsWrite()
+	def saveWindowSettings(self):
+		settings = super(StatusWindow, self).saveWindowSettings()
 		settings.setValue('selectedTab', self.tabWidget.currentIndex())
 		return settings
 
-	def restoreSettings(self):
-		settings = super(StatusWindow, self).restoreSettings()
-		selectedTab = settings.value('selectedTab', None)
-		if selectedTab and not self._ignoreSavedTabIndex:
-			self.tabWidget.setCurrentIndex(selectedTab)
+	def restoreWindowSettings(self):
+		settings = super(StatusWindow, self).restoreWindowSettings()
+		if settings:
+			selectedTab = settings.value('selectedTab', None)
+			if selectedTab and not self._ignoreSavedTabIndex:
+				self.tabWidget.setCurrentIndex(selectedTab)
 
 	def showEvent(self, event):
-		self.restoreSettings()
+		self.restoreWindowSettings() # huh?
 		self._windowShown.emit()
 		super(StatusWindow, self).showEvent(event)
 
@@ -666,10 +672,3 @@ class SettingsWidget(QtGui.QDialog):
 
 	def reject(self):
 		super(SettingsWidget, self).reject()
-
-
-if __name__=='__main__':
-	qapp = QtGui.QApplication([])
-	import qshot.apps.taskstatus.app as app
-	app = app.StatusApp()
-	qapp.exec_()
