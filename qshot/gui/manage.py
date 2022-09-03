@@ -51,7 +51,11 @@ def launch(parent=None, splashscreen=None, show=True,
 
 	qshot.qt._patch_qsettings()
 
-	if not misc.test_database_connection('noparent'):
+	if not misc.test_database_connection(parent=None):
+		if splashscreen:
+			splashscreen.hide()
+			splashscreen.deleteLater()
+			sys.exit(1)
 		return None, None
 
 	if parent is None:

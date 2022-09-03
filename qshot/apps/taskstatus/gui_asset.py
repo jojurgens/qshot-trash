@@ -36,14 +36,12 @@ import MySQLdb
 import MySQLdb.cursors
 
 import qshot
-import qshot.config as CONFIG
 import qshot.config.tasks as config_tasks
 import qshot.icons2 as qicons2
 import qshot.qt.qtwidgets as qwidgets
 import qshot.qt.widgets.checkBoxCombo as checkBoxCombo
 from qshot.lib.edl.timecode import time_pretty
 from qshot.qgrid.controller import Controller
-import qshot.config as CONFIG
 from qshot.qt.window import MainWindow
 import qshot.gui.columns.status as status_column
 import qshot.entities.task.page.task_columns as task_columns

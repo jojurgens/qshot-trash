@@ -50,7 +50,7 @@ _QT5     = _PYQT5 or _PYSIDE2
 
 # ------------------------------------------------------------------------------
 
-def startup(applyStyle='', getQtModules=False):
+def startup(applyStyle='dark', getQtModules=False):
 	"""
 	Quick and dirty way of importing the correct version of Qt. This is
 	currently only used by show_splashscreen(), so that we can show it as

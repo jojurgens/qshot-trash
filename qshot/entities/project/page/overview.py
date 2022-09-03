@@ -220,22 +220,3 @@ class Page(entity_page.EntityPage):
 			                             caller = caller)
 		self.content.widget.setCursor(Qt.ArrowCursor)
 		return parentEntities # emit on loaded
-
-
-def demo():
-	from qshot.qt.window import MainWindow
-
-	class Demo(MainWindow):
-		_app_id = ('x', 'y')
-		def __init__(self, parent):
-			super(Demo, self).__init__(parent)
-
-		def setupUi(self, parent):
-			page = Page(self, None, None)
-			self.setCentralWidget(page.widget)
-
-	Demo.launch(parent=None, dark=True)
-
-
-if __name__ == '__main__':
-	demo()

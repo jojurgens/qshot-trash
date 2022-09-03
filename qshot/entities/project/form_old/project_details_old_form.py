@@ -1,10 +1,10 @@
 import os
 
-from qshot.entities.project.page.project_details import *
-import qshot.entities.project.page.project_details as details
+from qshot.entities.project.form_old.project_details_old import *
+import qshot.entities.project.form_old.project_details_old as details
 from qshot import Path
 from qshot.qt.widgets.lineEdit import makeDroppable
-import qshot.entities.project.page.ui.project_details_ui as project_details_ui
+from qshot.entities.project.form_old.ui import project_details_old_ui as project_details_ui
 
 import qshot.entities.project.page.project_details_scratch as project_details_scratch
 from qshot import loggers
@@ -78,20 +78,18 @@ class DetailsForm(details.ProjectDetails):
 				self.gui.title_label.setText(name)
 
 def demo():
-	import qshot.entities.project.page.ui.project_details_ui as ui
-	from qshot.qt.window import MainWindow
+	from qshot.qt.window2 import FunkyWindow
 
-	class Demo(MainWindow):
+	class Demo(FunkyWindow):
 		_app_id = ('x', 'y')
 		def __init__(self, parent):
 			super(Demo, self).__init__(parent)
 			self.resize(270, 1000)
 
-		def setupUi(self, parent):
 			widget = QtGui.QWidget()
 			self.setCentralWidget(widget)
 
-			gui = ui.Ui_Form()
+			gui = project_details_ui.Ui_Form()
 			gui.setupUi(widget)
 
 
