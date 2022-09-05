@@ -28,8 +28,7 @@ OTHER DEALINGS IN THE SOFTWARE.
 """
 
 import qshot
-qshot.RAISE_HELL('Totally deprecated')
-qshot.report_message(level='warn', 'Stupid old SPyder package imported')
+# We still use this package for the shell, I think
 
 __version__ = '2.2.4'
 __license__ = __doc__

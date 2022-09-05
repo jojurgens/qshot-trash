@@ -157,7 +157,7 @@ def __showTracebackDialog(parent, err,
 	if raise_exception:
 		error_handling.raise_exception(err)
 
-def showTracebackDialog2(parent, exception, raise_exception=True):
+def showTracebackDialog(parent, exception, raise_exception=True):
 	"""
 	Show a big and scary dialog to the user displaying a complete traceback
 	and the exception text. Then re-raise the actual exception.
@@ -177,7 +177,7 @@ def showTracebackDialog2(parent, exception, raise_exception=True):
 	if raise_exception:
 		error_handling.raise_exception(exception)
 	return dlg
-
+showTracebackDialog2 = showTracebackDialog # backwards compatibility
 
 class TracebackDialog(QtGui.QDialog):
 	clicked = QtCore.pyqtSignal(str)

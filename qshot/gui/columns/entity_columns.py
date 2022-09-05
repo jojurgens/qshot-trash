@@ -155,7 +155,7 @@ class ShotNameDelegate(qgrid.delegates.BaseDelegate):
 	_cachedColors3 = {
 		'lightgrey': QtGui.QColor(160, 160, 160).toRgb(),
 		'grey': QtGui.QColor('grey').toRgb(),
-		'text': QtGui.QColor(*COLORS['text']).toRgb()
+		'text': QtGui.QColor('lightblue').toRgb() # qtstyle conflict
 	}
 
 	def paint(self, painter, option, index):
