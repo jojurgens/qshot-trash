@@ -319,6 +319,9 @@ class ActivityApp(App):
 				else:
 					raise NotImplementedError('add_activity')
 
+				self.refresh_context(active_project=self.context.active_project,
+									 refresh_activities=True)
+
 		elif what in (const.ADD_RECENT_TASK,
 					  const.ADD_USER_TASK):
 			self._parent_app.message_from_child(what, task=args)
@@ -373,10 +376,30 @@ class Api(object):
 									  ' WHERE project_id=%i'
 									  ' ORDER BY name'
 									  % project['id'])
+
+
+		if user:
+			# Figuring out which week/month needs more work
+			now = dt.datetime.now()
+			#month = dt.datetime.now().month
+			existing_activities_on_qa_hours = \
+			execute_fm_query('SELECT sheet_activity_id from qa_hours'
+							 ' WHERE sheet_year={year} AND sheet_month={month}'
+							 '   AND sheet_employee_id={user_fm}'
+							 .format(year = now.year,
+									 month = now.month,
+									 user_fm = user['fm']))
+			existing_activities_on_qa_hours = [x['sheet_activity_id']
+											   for x in existing_activities_on_qa_hours]
+		else:
+			existing_activities_on_qa_hours = []
 		# Do some hacky updates
 		for ac in activities:
 			ac['_is_qshot']  = all([ac['qs_entity_type'], ac['qs_step']])
 			ac['_is_active'] = not ac['ended_task'] # fixme: also use starting_date?
+			ac['_is_added'] = ac['id'] in existing_activities_on_qa_hours
+			#if ac['_is_added']:
+
 		return activities
 
 	def get_tasks(self, project, activity):
