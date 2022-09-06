@@ -94,31 +94,21 @@ def split_projectdir(path, return_data=False):
 	project, is_unc = _resolve_project(path, return_is_unc=True)
 
 	data = {'project': project, 'is_unc': is_unc}
-	def _get_remain(start):
-		# This is the tricky part: We use a lower case version of the path for matching,
-		# but we want to return with the original case for the none-projectdir part of the path
-		#	path_simplified.split(path_unc_simplified+'/')[-1]
-		if path_simplified == start:
-			return ''
-		_, remain_simplified = path_simplified.split(start)
-		end_length = len(remain_simplified)
-		remain = path[-(end_length-1):]
-		return remain
 
 	if is_unc:
 		data['root'] = Path(project.path_unc)
 		rootdir_simplified = simplify_path(project.path_unc)
 
 		if path_simplified.startswith(rootdir_simplified):
-			data['remain'] = _get_remain(rootdir_simplified)
+			data['remain'] = _split_projectdir_get_remain(path, path_simplified, rootdir_simplified)
 		elif path.startswith(project.path_unc):
-			data['remain'] = _get_remain(project.path_unc)
+			data['remain'] = _split_projectdir_get_remain(path, path_simplified, rootdir_simplified)
 	else:
 		data['root'] = Path(project.path_root)
-		path_root_simplified = simplify_path(project.path_root)
+		rootdir_simplified = simplify_path(project.path_root)
 
-		if path_simplified.startswith(path_root_simplified):
-			data['remain'] = _get_remain(path_root_simplified)
+		if path_simplified.startswith(rootdir_simplified):
+			data['remain'] = _split_projectdir_get_remain(path, path_simplified, rootdir_simplified)
 
 	if 'remain' not in data:
 		raise ResolvePathError('Failed to split path on projectdir')
@@ -127,9 +117,23 @@ def split_projectdir(path, return_data=False):
 	else:
 		return data['root'], data['remain']
 
+def _split_projectdir_get_remain(path, path_simplified, rootdir_simplified):
+	# This is the tricky part: We use a lower case version of the path for matching,
+	# but we want to return with the original case for the none-projectdir part of the path
+	#	path_simplified.split(path_unc_simplified+'/')[-1]
+	if path_simplified == rootdir_simplified:
+		return ''
+	_, remain_simplified = path_simplified.split(rootdir_simplified)
+	end_length = len(remain_simplified)
+	remain = path[-(end_length-1):]
+	return remain
 
 
 def _test_resolve_project():
+	assert _resolve_project('/storage.qvisten.no/heltsuper/feature/output/cache_anim/q901.0/shots/q901.0_s004.0/main/v001/cache') \
+		   .code == 'heltsuper'
+	assert _resolve_project('/storage/heltsuper/feature/output/cache_anim/q901.0/shots/q901.0_s002.0/main/v001/preview') \
+		   .code == 'heltsuper'
 	assert _resolve_project('N:/heltsuper/feature/asset')                   .code == 'heltsuper'
 	assert _resolve_project(r'\\storage.qvisten.no\heltsuper\feature')      .code == 'heltsuper'
 	assert _resolve_project(r'\\storage\heltsuper\feature')                 .code == 'heltsuper'
