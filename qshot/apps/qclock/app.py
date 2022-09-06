@@ -372,6 +372,8 @@ class QClock(object):
 		else:
 			#raise NotImplementedError('add_weekview_activity')
 			from .api import qore_activities
+			self._log.debug('Adding new activity')
+
 			qore_activities.add_activity(project = fm_project,
 										 activity = activity,
 										 user_id = self.context.user['fm'],

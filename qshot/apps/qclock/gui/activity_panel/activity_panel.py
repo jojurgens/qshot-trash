@@ -201,12 +201,14 @@ class ActivityApp(App):
 		debug = []
 
 		if refresh_projects:
+			self._log.debug('Context: Refresh projects')
 			active_project = curr_ctx.active_project
 			projects = self.api.get_projects()
 
 		if active_project and active_project != curr_ctx.active_project:
 			# Project has changed, so clear the data that belonged to
 			# previously selected project
+			self._log.debug('Context: active_project has changed - clear context data for previous project')
 			curr_ctx.activities, curr_ctx.tasks = [], []
 			curr_ctx.active_activity, curr_ctx.active_task = None, None
 
@@ -221,6 +223,7 @@ class ActivityApp(App):
 			# projects. If project1 and project2 both have an activity named 'foo',
 			# it should remain selected in the ActivityList. Makes life easier for
 			# the user
+			self._log.debug('context: Refresh activities')
 			curr_ctx.activities, curr_ctx.tasks = [], []
 			curr_ctx.active_task, curr_ctx.active_activity = None, None
 			assert active_project
@@ -232,6 +235,7 @@ class ActivityApp(App):
 			# we're on the `char:model `activity and the `bobby_model` task is
 			# selected, when we then jump to `char:rig`, the corresponding `bobby_rig`
 			# task is selected if available
+			self._log.debug('context: Refresh tasks')
 			curr_ctx.tasks = []
 			tasks = self.api.get_tasks(active_project  or curr_ctx.active_project,
 									   active_activity or curr_ctx.active_activity)
@@ -362,6 +366,7 @@ class Api(object):
 		return fm_projects
 
 	def get_activities(self, project_id, active_only=False):
+		self._log.debug('Fetch activities for project {code} ({id})'.format(**project))
 		activities = execute_fm_query('SELECT * from qa_activities'
 									  ' WHERE project_id=%i'
 									  ' ORDER BY name'

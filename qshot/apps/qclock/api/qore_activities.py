@@ -105,6 +105,9 @@ def get_fm_activities(conditions=None, qshot_activities=True,
 def add_activity(project, activity, user_id, year, month):
 	"""Add a qa_hours row"""
 	assert 'Name' in activity or 'name' in activity
+	LOG.info("Adding activity '%s/%s' on project '%s' for user '%s' (%i/%i)"
+			  % (activity_name, activity['label'], project['name'], user['name'], year, month))
+
 	column_values = [
 		('sheet_year',         year),
 		('sheet_month',        month),
@@ -128,7 +131,7 @@ def add_activity(project, activity, user_id, year, month):
 		else:
 			values.append(str(val))
 
-	LOG.debug('Insert fm hour row')
+	LOG.debug('Insert fm hour row...')
 
 	""" for example...
 	INSERT INTO qa_hours
