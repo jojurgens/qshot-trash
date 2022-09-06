@@ -227,7 +227,9 @@ class ActivityApp(App):
 			curr_ctx.activities, curr_ctx.tasks = [], []
 			curr_ctx.active_task, curr_ctx.active_activity = None, None
 			assert active_project
-			activities = self.api.get_activities(project_id=active_project['id'])
+			activities = self.api.get_activities(project=active_project,
+												 week=self._parent_app.context.week,
+												 user=self._parent_app.context.user)
 
 		if refresh_tasks:
 			# FixMe: When switching between activities, maybe we should try to
@@ -365,12 +367,12 @@ class Api(object):
 			fmpr['_is_active'] = fmpr['state'] = 'Active'
 		return fm_projects
 
-	def get_activities(self, project_id, active_only=False):
+	def get_activities(self, project, active_only=False, week=None, user=None):
 		self._log.debug('Fetch activities for project {code} ({id})'.format(**project))
 		activities = execute_fm_query('SELECT * from qa_activities'
 									  ' WHERE project_id=%i'
 									  ' ORDER BY name'
-									  % project_id)
+									  % project['id'])
 		# Do some hacky updates
 		for ac in activities:
 			ac['_is_qshot']  = all([ac['qs_entity_type'], ac['qs_step']])
