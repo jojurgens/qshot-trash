@@ -303,7 +303,7 @@ class ColumnConfig2(ColumnConfig):
 	# Some kind of unfinished refactor. Not sure what the difference is
 
 	def _refactoringStuff(self, project, gridConfig):
-		if project != {'code': 'NO_PROJECT'} and '<CachedEntity (Project' not in str(project):
+		if project != {'code': 'NO_PROJECT'} and '<CachedProject' not in str(project):
 			if isinstance(project, dict):
 				if (project['code']!='NO_PROJECT'
 				    and not all([x in project for x in ('code', 'name', 'id', 'technique')])):

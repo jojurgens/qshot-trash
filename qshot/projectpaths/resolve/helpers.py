@@ -31,6 +31,10 @@ _normpath = normpath # backw compatibility
 
 def simplify_path(path):
 	path = normpath(path)
+	# Remove any slashes from beginning of path. Since Linux uses one slash
+	# while Windows unc paths have two, they just make life difficult
+	while path.startswith('/') or path.startswith('\\'):
+		path = path[1:]
 	return path.lower().replace('.qvisten.no', '')
 
 def _handle_error(message, error_level='strict'):

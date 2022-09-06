@@ -375,11 +375,13 @@ class QClock(object):
 		else:
 			#raise NotImplementedError('add_weekview_activity')
 			from .api import qore_activities
-			qore_activities.add_activity(project = fm_project,
-										 activity = activity,
-										 user_id = self.context.user['fm'],
-										 year = date.year,
-										 month = date.month)
+			self._log.debug('Adding new activity')
+
+			qore_activities.add_fm_activity_hours_row(project = fm_project,
+													  activity = activity,
+													  user = self.context.user,
+													  year = date.year,
+													  month = date.month)
 		self.refresh_context(qclock_entries=True)
 
 	def copy_previous_week(self):

@@ -33,13 +33,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		# Open imgseq/mov folders commands
 		opdir.makeVersionFolderActions(self, self.selectedEntities())
 
-		if (entity['projectname'] in ('sabeltann', 'knutsen2')
-		    and entity['step'] in ('render', 'preview')):
-			self.makeAction("Open Ass Folder",
-				            lambda *x: vact.open_assdir_hack(self, selEntities()),
-				            icon = qicons2.actions.nounproject_folder_open)
-		self.addSeparator()
-
 		self.makeAction('Compare Selected',
 				        lambda *x: vact.rv_compare(self, 'wipe_selected'),
 				        icon = qicons2.apps.rv,
@@ -47,18 +40,10 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		                actionName = 'version_wipe_selected')
 		self.addSeparator()
 
-		##self.makeAction("Move Frames",
-	    ##                lambda *x: vact.purge(self, 'move', selEntities()),
-	    ##                icon = qicons2.actions.move_files,
-		##		        actionName = 'version_move_files')
 		self.makeAction("Purge Frames",
 	                    lambda *x: vact.purge(self, 'purge', selEntities()),
 	                    icon = qicons2.actions.kill,
 		                actionName = 'version_purge_files')
-		self.makeAction("Purge Ass",
-	                    lambda *x: vact.purge(self, 'purge_ass', selEntities()),
-	                    icon = qicons2.actions.kill,
-		                actionName = 'version_purge_ass')
 		self.addSeparator()
 
 		self.makeAction("Duplicate Version",

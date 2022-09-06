@@ -59,6 +59,9 @@ QDEBUG
 * qdebug: Cleanup showTracebackDialog()
 * Merge QDebug branch to 3.7
 
+##3.7.6
+* Mega clean scan_versions; split into multiple modules
+* Totally new projectpaths.resolve
 
 ##3.7.5
 * Gui splitter/subtabs

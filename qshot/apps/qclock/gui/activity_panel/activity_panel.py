@@ -201,12 +201,14 @@ class ActivityApp(App):
 		debug = []
 
 		if refresh_projects:
+			self._log.debug('Context: Refresh projects')
 			active_project = curr_ctx.active_project
 			projects = self.api.get_projects()
 
 		if active_project and active_project != curr_ctx.active_project:
 			# Project has changed, so clear the data that belonged to
 			# previously selected project
+			self._log.debug('Context: active_project has changed - clear context data for previous project')
 			curr_ctx.activities, curr_ctx.tasks = [], []
 			curr_ctx.active_activity, curr_ctx.active_task = None, None
 
@@ -221,10 +223,13 @@ class ActivityApp(App):
 			# projects. If project1 and project2 both have an activity named 'foo',
 			# it should remain selected in the ActivityList. Makes life easier for
 			# the user
+			self._log.debug('context: Refresh activities')
 			curr_ctx.activities, curr_ctx.tasks = [], []
 			curr_ctx.active_task, curr_ctx.active_activity = None, None
 			assert active_project
-			activities = self.api.get_activities(project_id=active_project['id'])
+			activities = self.api.get_activities(project=active_project,
+												 week=self._parent_app.context.week,
+												 user=self._parent_app.context.user)
 
 		if refresh_tasks:
 			# FixMe: When switching between activities, maybe we should try to
@@ -232,6 +237,7 @@ class ActivityApp(App):
 			# we're on the `char:model `activity and the `bobby_model` task is
 			# selected, when we then jump to `char:rig`, the corresponding `bobby_rig`
 			# task is selected if available
+			self._log.debug('context: Refresh tasks')
 			curr_ctx.tasks = []
 			tasks = self.api.get_tasks(active_project  or curr_ctx.active_project,
 									   active_activity or curr_ctx.active_activity)
@@ -313,6 +319,9 @@ class ActivityApp(App):
 				else:
 					raise NotImplementedError('add_activity')
 
+				self.refresh_context(active_project=self.context.active_project,
+									 refresh_activities=True)
+
 		elif what in (const.ADD_RECENT_TASK,
 					  const.ADD_USER_TASK):
 			self._parent_app.message_from_child(what, task=args)
@@ -361,15 +370,36 @@ class Api(object):
 			fmpr['_is_active'] = fmpr['state'] = 'Active'
 		return fm_projects
 
-	def get_activities(self, project_id, active_only=False):
+	def get_activities(self, project, active_only=False, week=None, user=None):
+		self._log.debug('Fetch activities for project {code} ({id})'.format(**project))
 		activities = execute_fm_query('SELECT * from qa_activities'
 									  ' WHERE project_id=%i'
 									  ' ORDER BY name'
-									  % project_id)
+									  % project['id'])
+
+
+		if user:
+			# Figuring out which week/month needs more work
+			now = dt.datetime.now()
+			#month = dt.datetime.now().month
+			existing_activities_on_qa_hours = \
+			execute_fm_query('SELECT sheet_activity_id from qa_hours'
+							 ' WHERE sheet_year={year} AND sheet_month={month}'
+							 '   AND sheet_employee_id={user_fm}'
+							 .format(year = now.year,
+									 month = now.month,
+									 user_fm = user['fm']))
+			existing_activities_on_qa_hours = [x['sheet_activity_id']
+											   for x in existing_activities_on_qa_hours]
+		else:
+			existing_activities_on_qa_hours = []
 		# Do some hacky updates
 		for ac in activities:
 			ac['_is_qshot']  = all([ac['qs_entity_type'], ac['qs_step']])
 			ac['_is_active'] = not ac['ended_task'] # fixme: also use starting_date?
+			ac['_is_added'] = ac['id'] in existing_activities_on_qa_hours
+			#if ac['_is_added']:
+
 		return activities
 
 	def get_tasks(self, project, activity):

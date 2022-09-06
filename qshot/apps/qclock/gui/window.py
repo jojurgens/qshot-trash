@@ -14,7 +14,7 @@ _total_time = time.time()
 
 import qshot
 from qshot import icons2 as qicons
-from qshot.qt import QtGui, QtCore, set_windows_app_id, window2
+from qshot.qt import QtGui, QtCore, set_windows_app_id, window
 import qshot.qt.qtwidgets2 as qtw
 import qshot.qt.gpl.message as msg
 from qshot.lib import qdebug
@@ -27,7 +27,7 @@ from . import panels, widgets
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
-class QClockWindow2(window2.FunkyWindow):
+class QClockWindow2(window.FunkyWindow):
 	dateChangedSignal = QtCore.Signal(object)
 	userChangedSignal = QtCore.Signal(object)
 	submitSignal = QtCore.Signal(dict)

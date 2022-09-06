@@ -1,5 +1,5 @@
 from __future__ import print_function
-
+import six
 import sys
 import warnings
 
@@ -126,7 +126,7 @@ class Gui(object):
 
 		if isinstance(message, Exception):
 			if raise_exception:
-				self.app.raise_exception(message)
+				six.reraise(*sys.exc_info())
 			elif report_exception:
 				self.app.report_exception()
 		else:
