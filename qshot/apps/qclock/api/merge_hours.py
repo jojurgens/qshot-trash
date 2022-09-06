@@ -46,7 +46,7 @@ class QsDayEntry(qshot.sdict):
 		except:
 			return (u"<QsDayEntry '{activity_label} {daystr} {hours}'>".format(**self))
 
-def merge_qshot_qore_hours(user, dates=None):
+def _merge_qshot_qore_hours(user, dates=None):
 	"""
 	1. Fetch horizontal timesheet rows from Qore - with one column
 	   for each day in the month
@@ -97,7 +97,7 @@ def merge_qshot_qore_hours(user, dates=None):
 
 def get_weekview_hours(user, week, hide_empty=False):
 	"""
-	Take the result from merge_qshot_qore_hours() and rotate it horizontally
+	Take the result from _merge_qshot_qore_hours() and rotate it horizontally
 	for gui display
 	"""
 	week_start = h.days_in_week(2022, week)[0]
@@ -105,7 +105,7 @@ def get_weekview_hours(user, week, hide_empty=False):
 	del week_start
 
 	def get_fm_qs_rows():
-		hours = merge_qshot_qore_hours(user, week_dates)
+		hours = _merge_qshot_qore_hours(user, week_dates)
 		fm_rows = [row for row in hours if row['source'] == 'qore']
 		qs_rows = [row for row in hours if row['source'] == 'qshot']
 		return fm_rows, qs_rows

@@ -58,8 +58,8 @@ def _fucking_unicode(text):
  # 9 Ammefri
  # 11 Off Work (freelancer)
 """
-def get_fm_activities(conditions=None, qshot_activities=True,
-					  get_qshot_projects=False):
+def get_fm_activity_hours(conditions=None, qshot_activities=True,
+						  get_qshot_projects=False):
 	# Always recycle connection
 	filemaker.reconnect_fm()
 
@@ -102,9 +102,11 @@ def get_fm_activities(conditions=None, qshot_activities=True,
 		activities2.append(row2)
 	return sorted(activities2, key=lambda x: x['code'])
 
-def add_activity(project, activity, user_id, year, month):
+
+def add_activity_hours_row(project, activity, user, year, month):
 	"""Add a qa_hours row"""
 	assert 'Name' in activity or 'name' in activity
+	activity_name = activity.get('Name', activity.get('name'))
 	LOG.info("Adding activity '%s/%s' on project '%s' for user '%s' (%i/%i)"
 			  % (activity_name, activity['label'], project['name'], user['name'], year, month))
 
