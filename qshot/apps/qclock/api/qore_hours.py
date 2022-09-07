@@ -196,7 +196,7 @@ def get_fm_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None,
 					   u'{fm_employee[nickname]} - {activity_label}'
 					   .format(**fh2))
 		fmhours2.append(fh2)
-	fmhours2.sort(key=lambda x: (x['sheet_month'], x['activity_label']))
+	fmhours2.sort(key=lambda x: (x['sheet_month'], x['activity_label'] or ''))
 	if _CAST_ROWS_TO_CLASSES:
 		return map2(QaHoursRow, fmhours2)
 	return fmhours2
@@ -233,7 +233,7 @@ def rotate_fm_rows(fm_rows, tech_debt=randint(10, 100)):
 			                         'approve_pm', 'approve_user', 'billable',
 			                         'days_locked']}
 			vertical.append(entry)
-	vertical.sort(key=lambda x: (x['date'], x['activity_label']))
+	vertical.sort(key=lambda x: (x['date'], x['activity_label'] or ''))
 	if _CAST_ROWS_TO_CLASSES:
 		return map2(QoreDay, vertical)
 	return vertical

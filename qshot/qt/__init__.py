@@ -213,7 +213,7 @@ class BlockAppSignals():
 			raise RuntimeError('Already blocked')
 		self.qapp.blockSignals(True)
 		BlockAppSignals._state = True
-		_LOG.debug('Block app signals')
+		_LOG.nag('Block app signals')
 
 
 	def __exit__(self, *args):
@@ -223,7 +223,7 @@ class BlockAppSignals():
 			raise RuntimeError('Signals not blocked')
 		self.qapp.blockSignals(False)
 		BlockAppSignals._state = False
-		_LOG.debug('Unlock app signals')
+		_LOG.nag('Unlock app signals')
 
 class PainterSaveRestore():
 	_state = False

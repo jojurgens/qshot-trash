@@ -1,8 +1,9 @@
-import os
+import os, sys
 import datetime as dt
 from datetime import datetime
 import weakref
 import warnings
+import six
 
 import qshot
 from qshot import Path
@@ -572,7 +573,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 				note = self.NoteApp.SAVE(**data)
 			except Exception as err:
 				self.NoteApp.gui.show_error(err)
-				self.NoteApp.raise_exception(err)
+				six.reraise(*sys.exc_info())
 		else:
 
 			data = {
@@ -627,7 +628,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 					# Restore state to create_note, so that gui isnt left disabled
 					self.set_create_note_mode('create_note')
 					self.NoteApp.gui.show_error(err)
-					self.NoteApp.raise_exception(err)
+					six.reraise(*sys.exc_info())
 
 		self.set_create_note_mode(False, 'NoteEditArea.saveNote', hide_reply_boxes=True)
 

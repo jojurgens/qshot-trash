@@ -82,6 +82,7 @@ QShot 4
 import os, sys, time
 import warnings
 import weakref
+import six
 TOTAL_TIME = time.time()
 
 # ------------------------------------------------------------------------------
@@ -1008,7 +1009,7 @@ class PageLoader(object):
 			self._setPage('Help')
 
 			if qshot.DEBUGMODE:
-				self.w.app.raise_exception(err)
+				six.reraise(*sys.exc_info())
 
 	def toggleProject(self, *x):
 		self._log.debug('')

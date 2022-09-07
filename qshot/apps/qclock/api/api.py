@@ -1,5 +1,5 @@
 from __future__ import absolute_import, print_function
-from qshot.qsix import basestring, reload
+from qshot.qsix import basestring, reload, map2
 
 import time
 import qshot
@@ -9,8 +9,7 @@ from qshot import loggers
 import qshot.sql.helpers as sqh
 from qshot.apps.qclock_old import qshot_readers
 from . import filemaker
-from qshot.qsix import map2
-
+LOG = loggers.getLogger(__name__)
 
 class Api(object):
 	_log = loggers.getLogger(__name__+'.Api')
