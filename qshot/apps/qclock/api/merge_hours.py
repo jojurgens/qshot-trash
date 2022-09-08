@@ -19,6 +19,26 @@ class FmActivityRow(qshot.sdict):
 	def __repr__(self):
 		return "<FmActivityRow '%s'>" % self.code
 
+class ActivityEntry(qshot.sdict):
+	"""The original Qore/Filemaker row, with individual columns per day"""
+	def __repr__(self):
+		return "<%s %s/%s (%i/%i)>" % (self.__class__.__name__,
+									self.name, self.label, self.id, self.number)
+
+class FmHorizontalRow(qshot.sdict):
+	"""The original Qore/Filemaker row, with individual columns per day"""
+	def __init__(self, data):
+		super(FmHorizontalRow, self).__init__(data)
+		self.activity = ActivityEntry(self.activity)
+	def __repr__(self):
+		return "<%s %s>" % (self.__class__.__name__, self.code)
+
+class FmVerticalEntry(qshot.sdict):
+	"""Data extracted fro qa_hours row that has been rotated rows so that one row with 31 day
+	coluns is turned into 28 to 31 individual rows"""
+	def __repr__(self):
+		return "<%s %s - %s hrs>" % (self.__class__.__name__, self.code, self.hours)
+
 class QsActivityRow(FmActivityRow):
 	def __repr__(self):
 		return "<QsActivityRow '%s'>" % self.name
@@ -61,21 +81,31 @@ def _merge_qshot_qore_hours(user, dates=None):
 					   ['sheet_year', 'is', 2022],
 					   ['sheet_month', 'is', months]],
 		'operator': 'all'}
+
+	# The original Qore/Filemaker row, with individual columns per day
 	fm_horizontal = fm_read.get_fm_hours(filters,
 										 qshot_activities=False,
 										 get_qshot_projects=True,
 										 get_qshot_users=False)
+	if qshot.DEBUGMODE:
+		fm_horizontal = map(FmHorizontalRow, fm_horizontal)
 	del months, filters
 
-	#  Rotate original Qore rows so that one row with 31 day coluns is turned
+	# Rotate original Qore rows so that one row with 31 day coluns is turned
 	# into 28 to 31 individual rows
 	fm_vertical = fm_read.rotate_fm_rows(fm_horizontal)
-	del fm_horizontal,
+	if qshot.DEBUGMODE:
+		fm_vertical = map(FmVerticalEntry, fm_vertical)
+##		print(fm_vertical)
+	#del fm_horizontal,
+
+	# Debug: Remove all entries without values, just to make it easier to hunt down bugs
+	##fm_vertical = [x for x in fm_vertical if x.hours]
 
 	# Weed out entries that aren't part of requested date range
 	fm_rows = sorted([row for row in fm_vertical if row['date'] in dates],
 					 key=lambda x: (x['date'], x['activity_label']))
-	del fm_vertical
+	#del fm_vertical
 
 	# Add a whole bunch of empty values to fm rows, so that they have the same
 	# dict keys as the Qshot rows will have
@@ -92,8 +122,8 @@ def _merge_qshot_qore_hours(user, dates=None):
 	# Same thing with Qshot. Data is vertical already
 	qs_rows = qs_read.get_qs_hours(user['id'], dates, fm_rows)
 
-	return sorted(fm_rows + qs_rows, key= lambda x: x['date'])
-
+	result = sorted(fm_rows + qs_rows, key= lambda x: x['date'])
+	return result
 
 def get_weekview_hours(user, week, hide_empty=False):
 	"""

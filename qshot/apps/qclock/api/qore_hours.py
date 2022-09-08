@@ -32,6 +32,7 @@ SELECT hr.*,
        empl.id         AS `fm_employee.id`,
 
        ac.id             AS `activity.id`,
+       ac.id             AS `activity_id_FUCK`,
        ac.Name           AS `activity.name`,
        ac.label          AS `activity.label`,
        ac.number         AS `activity.number`,
@@ -190,11 +191,11 @@ def get_fm_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None,
 			fh2['qshot_user'] = qs_users.get(fh['sheet_employee_id'], {})
 		if get_qshot_projects: # fixme: Cache this
 			fh2['qshot_project'] = qs_projects.get(fh['project_id'],{})
-		fh2['code'] = (u'{sheet_year}/{sheet_month} - {project_name} - '
+		fh2['code'] = (u'{sheet_year}/{sheet_month} - {project_name}; '
 					   u'{fm_employee[nickname]} - {activity_label}'
 					   .format(**fh2))
 		fmhours2.append(fh2)
-	fmhours2.sort(key=lambda x: (x['sheet_month'], x['activity_label']))
+	fmhours2.sort(key=lambda x: (x['sheet_month'], x['activity_label'], x['id']))
 	if _CAST_ROWS_TO_CLASSES:
 		return map(QaHoursRow, fmhours2)
 	return fmhours2
