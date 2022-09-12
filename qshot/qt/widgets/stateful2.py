@@ -17,7 +17,7 @@ from qshot.qt import QtCore, QtGui, Qt
 from qshot.config._stupid_gui_config import look
 from qshot import loggers
 
-_DEBUG_PRINTING = True
+_DEBUG_PRINTING = False
 def _dbgprint(msg, widget):
 	if _DEBUG_PRINTING:
 		print('*** %s *** %s' % (msg, widget.objectName()))
@@ -30,14 +30,16 @@ class StatefulWidget(object):
 	def __init__(self, parent, app, objectName2018):
 		self._log.debug(objectName2018)
 		if qshot.DEBUGMODE: self.DICT = self.__dict__
-
-		if not objectName2018:
-			raise qshot.exc.ArgumentError('objectName2018 cannot be empty')
-		if objectName2018 in self._objectNames:
-			raise qshot.exc.ArgumentError("A stateful widget named '%s' already exists" % objectName2018)
-		if not qshot.DEBUGMODE:
-			self._OBJECTNAME = objectName2018
-		self.setObjectName(objectName2018)
+		if qshot.DEBUGMODE:
+			qshot.qt.setObjectName2018(self, objectName2018)
+		else:
+			if not objectName2018:
+				raise qshot.exc.ArgumentError('objectName2018 cannot be empty')
+			if objectName2018 in self._objectNames:
+				raise qshot.exc.ArgumentError("A stateful widget named '%s' already exists" % objectName2018)
+			if not qshot.DEBUGMODE:
+				self._OBJECTNAME = objectName2018
+			self.setObjectName(objectName2018)
 
 		# Subclass may have already connected to app
 		if app:
@@ -290,12 +292,12 @@ class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
 		if sizes[0] == 0:
 			newSizes = [_MINIMUM_PANE_SIZE,
 						sizes[1]-_MINIMUM_PANE_SIZE]
-			_dbgprint('Set minimum spilt 1: %s' % newSizes, self)
+			_dbgprint('Set minimum split 1: %s' % newSizes, self)
 
 		if len(sizes)==2 and sizes[1] == 0:
 			newSizes = [sizes[0]-_MINIMUM_PANE_SIZE,
 						_MINIMUM_PANE_SIZE]
-			_dbgprint('Set minimum spilt 2: %s' % newSizes, self)
+			_dbgprint('Set minimum split 2: %s' % newSizes, self)
 
 		if sizes[1] < 200:
 			# not enough room for the tabBar, jsut collapse (or should we expand?)

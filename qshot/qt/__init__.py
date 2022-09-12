@@ -330,6 +330,7 @@ def setObjectName2018(widget, name):
 		_qshot.RAISE_HELL('objectName2018 missing')
 	if name in _OBJECTNAMES:
 		_qshot.RAISE_HELL("Duplicate objectName: '%s'" % objectName2018)
+	_OBJECTNAMES.append(name)
 
 	widget.objectName2018 = name
 	if hasattr(widget, 'setObjectName'):
