@@ -3,20 +3,21 @@ __all__ = ['clear_thumbnails', 'refresh_thumbnails2']
 import time, os
 import subprocess
 import warnings
-
 import qshot
 from qshot import Path
 from qshot.thumbnail import extract_thumbnail
 import qshot.config as CONFIG
 import qshot.api as api
-
+from qshot import loggers
 from qshot.thumbnail import create_thumbnail as cr_thumb
 from qshot.thumbnail import create_filmstrip as cr_strip
 from qshot.thumbnail import config_thumbnail as thumb_config
+LOG = loggers.getLogger(__name__)
 
 def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
                         refresh_thumbnail=True, refresh_filmstrip=True,
                         ignore_final_purge_omit=False, thumbnail_callback=None):
+	LOG.debug('refresh_thumbnails2')
 	import qshot
 	tm = time.time()
 	RESULT, ERRORS = [], []
@@ -38,7 +39,6 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 			else:
 				shots_wo_versions.append(x)
 	elif entity_type=='Slate':
-		# fuckit
 		slates = api.resolve('Slate', entities)
 		for sl in slates:
 			versions = []

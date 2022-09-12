@@ -75,7 +75,8 @@ def update_thumbnails(projectname, overwrite=True):
 			#filmstrip_path = '%s/%s_filmstrip_%s.jpg' % (filmstrip_path, seq.code, '%i')
 			filmstrip_path.parent.mkdir()
 
-			sourcefiles = [t['thumbnail_path'] % 320 for t in shot_thumbnails]
+			sourcefiles = [t['thumbnail_path'] % 320 for t in shot_thumbnails
+						   if 'thumbnail_path' in t]
 
 			print('SEQ %s - %s shots > %s' % (seq.code, len(sourcefiles), filmstrip_path))
 			strip = qshot.thumbnail.filmstrip_montage(None, 320, 180, sourcefiles[:50], filmstrip_path % 320)
