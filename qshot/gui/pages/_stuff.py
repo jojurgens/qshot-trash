@@ -1,6 +1,6 @@
 import sys
 import qshot.config as CONFIG
-from qshot.qt import QtCore, QtGui
+from qshot.qt import QtCore, QtGui, setStrictObjectName
 Qt, QtCore.Signal = QtCore.Qt, QtCore.Signal
 
 """
@@ -13,15 +13,12 @@ class EntityPage_mainWidget(QtGui.QWidget):
 	signal_data_loaded          = QtCore.Signal(object)
 	signal_gridSelectionChanged = QtCore.Signal(dict)
 	signal_afterGridSelectionChanged = QtCore.Signal(dict)
-	# Try to expand panels when gui shown. Didnt work
-	##signal_widgetShown          = QtCore.Signal()
-
 
 	def __init__(self, parent, page, objectName2018):
 		super(EntityPage_mainWidget, self).__init__(parent)
 		self.config_page = page.config_page
 		self.page = page
-		self.objectName2018 = QtGui.setObjectName2018(self, objectName2018)
+		self.objectName2018 = setStrictObjectName(self, objectName2018)
 
 	def saveSettings(self):
 		return self.page.saveSettings()

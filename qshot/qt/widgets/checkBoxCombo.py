@@ -19,10 +19,10 @@ This is all quite a mess, which we WILL clean up in due time - I promise
 from __future__ import print_function
 import sys, random
 import qshot.config as CONFIG
+import qshot.qt
 from qshot.qt.QtGui import *
 from qshot.qt.QtCore import *
 from qshot.qt import QtCore, QtGui
-from qshot.lib.dicts import odict
 
 from qshot import loggers
 NAG = CONFIG.debug2.ANNOYING_LOGGING['qt.widgets.CheckBoxCombo']
@@ -94,7 +94,7 @@ class CheckBoxCombo(QComboBox):
 	             completion=False, completarooni=False, objectName2018=''):
 		super(CheckBoxCombo, self).__init__(parent)
 		if objectName2018:
-			QtGui.setObjectName2018(self, objectName2018)
+			qshot.qt.setStrictObjectName(self, objectName2018)
 		self._log.nag('')
 
 		# Disable combo dropdown animation (this clashes with lineEdit click open)
@@ -119,7 +119,7 @@ class CheckBoxCombo(QComboBox):
 		self.CHECKED = []
 		self.setEditable(False)
 		if objectName2018:
-			QtGui.setObjectName2018(self, objectName2018)
+			qshot.qt.setStrictObjectName(self, objectName2018)
 
 		if self.completion:
 			# I dont think completer is working

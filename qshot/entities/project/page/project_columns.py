@@ -76,6 +76,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 
 import qshot.api.config as api_config
 DBCONFIG = api_config.Config2()
+import qshot.config.projects as projconfig
 import qshot.entities.project.page.project_sidebar as sb # obviously we will move config when we can be bothered
 
 class ProjectStatusColumn(qgrid.columns.Column):
@@ -83,12 +84,9 @@ class ProjectStatusColumn(qgrid.columns.Column):
 	_defaults = {
 	    'datatype':          'str',
 	    'code':              'status',
-	    'name':              'status',
-	    'nicename':          'Status',
-	    'width':              69, # todo: why not work when setting in columns config
+	    'width':              69,
 	    'cellDelegateClass':  icon_columns.IconTextDelegate,
-	    'listValues':         DBCONFIG.get('project_statuses'),
-	    '_stupidOldConfigFrom2014': sb.STATUS2
+	    'listValues':         projconfig._project_statuses(as_dict=True)
 	}
 
 	def getIcon(self, key, path):
@@ -103,12 +101,12 @@ class ProjectStatusColumn(qgrid.columns.Column):
 		if not rowData[self.code]:
 			return self._empty._shared_state
 
-		gegg = self._stupidOldConfigFrom2014.get(rowData[self.code])
+		gegg = self.listValues.get(rowData[self.code])
 		if gegg:
 			data = {
 				'value': gegg,
 				'edit': gegg['code'],
-				'display': gegg['name'],
+				'display': gegg['code'],
 				'sort': gegg['weight'],
 				'pixmap': self.getIcon(gegg['code'], gegg['icon'])
 			}
@@ -120,27 +118,17 @@ class ProjectStatusColumn(qgrid.columns.Column):
 
 
 class ProjectTechniqueColumn(ProjectStatusColumn):
-	_defaults = {
-	    'datatype':          'str',
+	_defaults = ProjectStatusColumn._defaults.copy()
+	_defaults.update({
 	    'code':              'technique',
-	    'name':              'technique',
-	    'nicename':          'Technique',
-	    'width':              69, # todo: why not work when setting in columns config
-	    'cellDelegateClass':  icon_columns.IconTextDelegate,
-	    'listValues':         DBCONFIG.get('project_techniques'),
-	    '_stupidOldConfigFrom2014': sb.TECHNIQUE2
-	}
+	    'listValues':         projconfig.techniques(as_dict=True)
+	})
 
 
 class ProjectTypeColumn(ProjectStatusColumn):
 	_icon_class = qicons.ProjectTypeIcons
-	_defaults = {
-	    'datatype':          'list',
+	_defaults = ProjectStatusColumn._defaults.copy()
+	_defaults.update({
 	    'code':              'project_type',
-	    'name':              'project_type',
-	    'nicename':          'Type',
-	    'width':             98,
-	    'cellDelegateClass': icon_columns.IconTextDelegate,
-	    'listValues':        DBCONFIG.get('project_types'),
-	    '_stupidOldConfigFrom2014': sb.TYPE2
-	}
+	    'listValues':         projconfig.project_types(as_dict=True)
+	})

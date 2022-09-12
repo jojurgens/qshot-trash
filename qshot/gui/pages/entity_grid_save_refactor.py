@@ -120,6 +120,7 @@ def GRID_onDataChanged(self, column, entities, value, caller='', highlight=False
 								  ids = ids,
 								  column = column,
 								  value = value,
+								  secret = 'GRID_onDataChanged',
 								  return_type = 'dict')
 
 	# Move this to app: Returning only the changed columns AS WELL AS any
@@ -211,26 +212,32 @@ def _disgustingCustomColumnHack(self, colname, entities, value):
 
 
 def PAGE_command_delegator(self, what, args):
+	# Nightmare code stuck in eternal refactor.
+	# It's a mess, but it works
 	isinstance(self.pageGrid, entity_grid.PageGrid)
 	if what==c.grSave_saveTask:
-		saveTask2018(self, args)
+		how = ('c.grSave_saveTask', 'saveTask2018')
+		result = saveTask2018(self, args)
 
 	elif what=='save_multiple':
 		if self.page_type=='Shot':
-			_uglyOldMultiSaveShots(self, **args)
+			how = ('save_multiple-shot', '_uglyOldMultiSaveShots')
+			changes = _uglyOldMultiSaveShots(self, **args)
 		else:
+			how = ('save_multiple', 'GRID_onDataChanged')
 			data = []
 			for id in args['ids']:
 				data.append({'entity_type': self.page_type, 'id': id})
 
-			GRID_onDataChanged(self.pageGrid,
+			result = GRID_onDataChanged(self.pageGrid,
 			                   column = args['colname'],
 			                   entities = data,
 			                   value = args['value'],
 			                   caller = '_command_delegator>save_multiple')
 
 	elif what=='save_multiple_sep2014':
-		GRID_onDataChanged(self.pageGrid,
+		how = ('save_multiple_sep2014', 'GRID_onDataChanged')
+		result = GRID_onDataChanged(self.pageGrid,
 		                   column = args['key'],
 		                   entities = [{'entity_type': x[0], 'id': x[1]} for x in args['entities']],
 		                   value = args['value'],
@@ -245,7 +252,8 @@ def PAGE_command_delegator(self, what, args):
 		'rows': [{'code': u'08_a-team_019_comp', 'entity_type': 'Task', 'id': 7687L}],
 		'value': 'hand'}
 		"""
-		GRID_onDataChanged(self.pageGrid, caller='save'+'_multiple_jan2017', **args)
+		how = ('save_multiple_jan2017', 'GRID_onDataChanged')
+		result = GRID_onDataChanged(self.pageGrid, caller='save'+'_multiple_jan2017', **args)
 		if 'tm' in args:
 			print('_command_delegator SAVE',round(time.time()-args['tm'], 3), 'sec:')
 

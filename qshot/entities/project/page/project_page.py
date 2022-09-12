@@ -1,6 +1,7 @@
 from __future__ import print_function
 import os, time
 
+import qshot
 from qshot.qt import Qt, QtCore, QtGui
 from qshot import constants as c
 from qshot import Path
@@ -9,11 +10,10 @@ from qshot.lib.qpath import pathstr
 from qshot.config import default_projects
 import qshot.entities.project.page.project_columns as project_columns
 import qshot.entities.project.page.project_menu as project_menu
-import qshot.entities.project.page.project_details as project_details
 import qshot.projectpaths.fix_paths as fix_paths
 from qshot.qgrid import constants as qgconst
-
 from qshot import loggers
+import qshot.entities.project.form.project_form as project_form
 _debug = loggers.getLogger(__name__).debug
 
 class Page(entity_page.EntityPage):
@@ -24,9 +24,19 @@ class Page(entity_page.EntityPage):
 	    },
 	    'pageConfig2017': {
 	        'has_details': True,
-	        'siderbar_width': 200,
+	        'siderbar_width': 200
 	    }
 	}
+	if qshot._PROJECT_FORM:
+		_config_overrides['pageConfig2017']['side_tabs'] = [
+	            ('Form', {'class': project_form.VeryNewForm,
+	                      'trf_pageType': 'Booooooo',
+	                      'trf_hello': '3disw-s',
+	                      'code': 'slate',
+	                      'name': 'Project Details Beta',
+	                      'icon': 'shotgun.User'}),
+	]
+
 	_log = loggers.getLogger(__name__ + '.Page')
 
 	def __init__(self, *args, **kwargs):
@@ -183,3 +193,28 @@ if __name__=='__main__':
 	    has_subtabs = False
 	)
 
+"""
+
+class ProjectWindow(QtGui.QMainWindow):
+	def __init__(self):
+		super(ProjectWindow, self).__init__()
+		self._dialog = qshot.application.EntityWindow.project(
+			has_sidebar = True,
+			has_details = True,
+			has_movie = False,
+			auto_load = True,
+			has_subtabs = True,
+			exec_ = False
+		)
+		self.setCentralWidget(self._dialog.page.widget)
+		self._dialog.page.buildPage()
+		self._dialog.hide()
+
+
+if __name__=='__main__':
+	qapp = QtGui.QApplication([])
+	import qshot.application
+	gugge = ProjectWindow()
+	gugge.show()
+	qapp.exec_()
+"""

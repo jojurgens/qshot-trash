@@ -46,7 +46,7 @@ class TaskFilters(QtGui.QWidget):
 		assert isinstance(objectName, basestring)
 		assert isinstance(appPrefsPassToBox, dict)
 
-		QtGui.setObjectName2018(self, objectName)
+		qshot.qt.setStrictObjectName(self, objectName)
 		if entity_type=='Version':
 			entity_type = 'Shot'
 		self.project = project
@@ -247,7 +247,7 @@ class TaskFilterRow(QtGui.QWidget):
 		self.current_status_values = None
 		self.is_not = False
 		self.setMouseTracking(True)
-		QtGui.setObjectName2018(self, parentName+'/row-%s' % step)
+		qshot.qt.setStrictObjectName(self, parentName+'/row-%s' % step)
 		##self.setToolTip(step.name)
 		self.setStatusTip(step.name)
 

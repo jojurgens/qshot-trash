@@ -23,23 +23,13 @@ def _dbgprint(msg, widget):
 		print('*** %s *** %s' % (msg, widget.objectName()))
 
 class StatefulWidget(object):
-	_objectNames = []
 	_lazyInit = False
 	_log = loggers.getLogger(__name__+'.StatefulWidget')
 
-	def __init__(self, parent, app, objectName2018):
-		self._log.debug(objectName2018)
+	def __init__(self, parent, app, objectName):
+		self._log.debug(objectName)
 		if qshot.DEBUGMODE: self.DICT = self.__dict__
-		if qshot.DEBUGMODE:
-			qshot.qt.setObjectName2018(self, objectName2018)
-		else:
-			if not objectName2018:
-				raise qshot.exc.ArgumentError('objectName2018 cannot be empty')
-			if objectName2018 in self._objectNames:
-				raise qshot.exc.ArgumentError("A stateful widget named '%s' already exists" % objectName2018)
-			if not qshot.DEBUGMODE:
-				self._OBJECTNAME = objectName2018
-			self.setObjectName(objectName2018)
+		qshot.qt.setStrictObjectName(self, objectName)
 
 		# Subclass may have already connected to app
 		if app:
@@ -208,7 +198,7 @@ class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
 	_log = loggers.getLogger(__name__+'.StatefulSplitter')
 	_lazyInit = True
 
-	def __init__(self, parent, app, objectName2018, stretchFactor=None,
+	def __init__(self, parent, app, objectName, stretchFactor=None,
                  initialSize=None, defaultCollapse=None, orientation=None):
 		"""
 		STRETCHFACTOR:
@@ -239,7 +229,7 @@ class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
 		self._initialSize = initialSize
 		#self._collapse = collapse
 		QtGui.QSplitter.__init__(self, parent)
-		StatefulWidget.__init__(self, parent, app, objectName2018)
+		StatefulWidget.__init__(self, parent, app, objectName)
 		self.setOrientation(orientation or Qt.Horizontal)
 
 		# Set initial size with everything collapsed - before applying preferences
@@ -248,8 +238,10 @@ class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
 
 	def createHandle(self):
 		handle = SplitterHandle(self.orientation(), self)
-		handle.splitterHandleClicked.connect(lambda *x: self.splitterHandleClicked.emit(*x))
-		handle.splitterHandleDoubleClicked.connect(self.splitterHandleDoubleClicked)
+		handle.splitterHandleClicked.connect(
+		    lambda *x: self.splitterHandleClicked.emit(*x))
+		handle.splitterHandleDoubleClicked.connect(
+		    lambda *x: self.splitterHandleDoubleClicked.emit(*x))
 		handle.movingSplitterHandle.connect(self._shittySplitterHackOhNo)
 		return handle
 
@@ -379,9 +371,9 @@ class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
 class StatefulTabWidget(QtGui.QTabWidget, StatefulWidget):
 	_log = loggers.getLogger(__name__+'.StatefulTabWidget')
 
-	def __init__(self, parent, app, objectName2018, parentSplitter):
+	def __init__(self, parent, app, objectName, parentSplitter):
 		QtGui.QTabWidget.__init__(self, parent)
-		StatefulWidget.__init__(self, parent, app, objectName2018)
+		StatefulWidget.__init__(self, parent, app, objectName)
 		self.setDocumentMode(look['documentMode'])
 		self._beingTornOff = False
 		self._expandedSize = None
@@ -393,6 +385,8 @@ class StatefulTabWidget(QtGui.QTabWidget, StatefulWidget):
 			# Qload FileList works differently
 			parentSplitter._shittySplitterHackOhNo.connect(
 				self._shittySplitterHackOhNoItHurts)
+			parentSplitter.splitterHandleDoubleClicked.connect(
+			    lambda *x: self.toggleCollapse(collapse=True))
 
 		if qshot.qt._PYQT4:
 			# Seems QTabBar in PyQt4 has no tabBarClicked signal
@@ -440,14 +434,20 @@ class StatefulTabWidget(QtGui.QTabWidget, StatefulWidget):
 		else:
 			return self.height() <= self._tabBarMinimumSize
 
-	def toggleCollapse(self, index, expand=None, collapse=None):
+	def toggleCollapse(self, index=None, expand=None, collapse=None, force=False):
 		splitter = self._parentSplitter
 		if not splitter:
 			return
+		if force:
+			# True when user double clicks splitter handle.
+			# Works for collapsing, but not for expanding
+			switchingTab = False
+		else:
+			index = index or self.currentIndex()
+			switchingTab = self._currentIndex not in (index, None)
+			self._currentIndex = index
+
 		tabw = self
-		index = index or self.currentIndex()
-		switchingTab = self._currentIndex not in (index, None)
-		self._currentIndex = index
 
 		eastWest   = tabw.tabPosition() in (QtGui.QTabWidget.West,  QtGui.QTabWidget.East)
 		northSouth = tabw.tabPosition() in (QtGui.QTabWidget.North, QtGui.QTabWidget.South)
@@ -705,11 +705,11 @@ def _splitterDemo(tabPosition):
 
 		splitter = StatefulSplitter(window, app, 'demoSplitter/%s' % tabPosition,
 									stretchFactor = [(0,1),(1,0)],
-									initialSize = (None, 20),
-									collapse=True)
+									initialSize = (None, 20))
 		window.setCentralWidget(splitter)
 
-		tabw = StatefulTabWidget(window, app, 'demoTabs/%s' % tabPosition)
+		tabw = StatefulTabWidget(window, app,
+		                         'demoTabs/%s' % tabPosition, splitter)
 		tabw.setTabPosition(tabPosition)
 		tabw.setDocumentMode(True)
 		for i, name in enumerate(('ONE', 'TWO', 'THREE')):

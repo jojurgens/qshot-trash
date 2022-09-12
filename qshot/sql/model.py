@@ -23,17 +23,17 @@ import qshot
 from qshot.gui.tooltips import COLUMNS as _HELP
 import qshot.gui.tooltips as tooltips
 from qshot.lib.helpers import str_safe as _str_safe
-import qshot.lib.qpath as _qpath
 
 from qshot.entities.version.model import Version
 
 from .helpers import _capitalize as cap
-from .helpers import _lowercase as low
 from .base import DeclarativeBase, Base
 from . import base as _b
 from . import events as _events
 from . import helpers as sqh
 from . import config
+if qshot._QPROJECT:
+	from .simple_role import Role
 from .config import LAZYLOAD as _LAZYLOAD
 
 _noevents = {'no_events': True}

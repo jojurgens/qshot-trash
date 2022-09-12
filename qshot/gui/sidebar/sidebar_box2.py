@@ -42,7 +42,7 @@ class Box2(q.QFrame):
 		self.DICT = self.__dict__
 		self.widgets = []
 
-		QtGui.setObjectName2018(self, boxObjectName)
+		qshot.qt.setStrictObjectName(self, boxObjectName)
 		self._appPrefsPassToBox = appPrefsPassToBox
 		self.config_page = config_page
 
@@ -575,7 +575,7 @@ class _ListFilterWidget(QtGui.QListWidget):
 				name = entry
 				iconpath = None
 			elif isinstance(entry, dict):
-				name = entry.get('name', entry.get('code'))
+				name = entry.get('name', entry['code'])
 				iconpath = entry.get('icon')
 			else:
 				name, iconpath = entry

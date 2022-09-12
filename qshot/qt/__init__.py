@@ -50,7 +50,7 @@ When importing PyQt4, Qshot automatically sets ``sip.api`` to version 2.
 __all__ = ['BlockAppSignals', 'NoCrashThread',
            'PainterSaveRestore', 'Qt', 'QtCore', 'QtGui', 'QtWidgets',
            'getWindowParent', 'isValid', 'isdeleted', 'loadUi', 'mayaWindow',
-           'setObjectName2018', 'setPasteBuffer', 'set_windows_app_id', 'sipboken',
+           'setStrictObjectName', 'setPasteBuffer', 'set_windows_app_id', 'sipboken',
            'QT_VERSION', '_PYQT4', '_PYQT5', '_PYSIDE1', '_QT5']
 
 import os as _os, sys as _sys
@@ -320,11 +320,12 @@ def getWindowParent():
 mayaWindow = getWindowParent
 
 _OBJECTNAMES = []
-def setObjectName2018(widget, name):
+
+_OBJECTNAMES = []
+def setStrictObjectName(widget, name):
 	"""
 	A custom objectName setter that ensures we don't have any duplicate
-	objectnames anywhere. We need this method everywhere, so it's available on QtGui,
-	because having to import it everywhere is boring.
+	objectnames anywhere.
 	"""
 	if not name:
 		_qshot.RAISE_HELL('objectName2018 missing')
@@ -332,11 +333,14 @@ def setObjectName2018(widget, name):
 		_qshot.RAISE_HELL("Duplicate objectName: '%s'" % objectName2018)
 	_OBJECTNAMES.append(name)
 
-	widget.objectName2018 = name
+	if not _qshot.DEBUGMODE:
+		widget.objectName2018 = name
 	if hasattr(widget, 'setObjectName'):
 		widget.setObjectName(name)
+	else:
+		# Set as property on none-Qt class
+		widget.objectName2018 = name
 	return name
-QtGui.setObjectName2018 = setObjectName2018
 
 # We load thumbnails in a separate thread, which speeds up grid scrolling a lot.
 # But this requires emitting model.dataChanged(), which will crash

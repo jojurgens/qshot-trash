@@ -24,102 +24,48 @@ accordion.AccordionWidget.NoDragDrop = True
 import qshot
 import qshot.constants as c
 from qshot import loggers
+import qshot.config.projects as projectconf
 import qshot.icons2 as qicons
 import qshot.sql.helpers as sqh
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 from qshot import loggers
-from qshot import loggers
 
 GRID = False
 
 
-import qshot
+import qshot.icons2 as _qicons
+_FOLDER_ICONS = _qicons._ROOT+'/fileicons/folders/'
 
-
-ICONS = qshot.PACKAGE_ROOT+'/icons/'
-PROJECT_ICONS = os.path.dirname(__file__)+'/'
-
-STATUS = [
-        #('Pitch',        ICONS + "icons/monkey128.png"),
-        ('Active',       qicons.shotgun.ip),
-        ('On Hold',      qicons.shotgun.hld),
-        ('Done',         qicons.shotgun.fin),
-        ('Cleanup',      ICONS + "icons/tasks/cleanup.png"),
-        ('Ready to Archive',  qshot.ROOT + "/entities/project/page/status/ready_to_archive.png"),
-        ('Archive',      qshot.ROOT + "/entities/project/page/status/archive.png"),
-        ('Test',         ICONS + "icons/firebug_16.png")]
-STATUS2 = {}
-for i, st in enumerate(STATUS):
-	STATUS2[st[0]] = {'code':st[0], 'name':st[0], 'weight':i, 'icon': st[1]}
-
-TYPE = [
-    ('Commercial',   ICONS+'qshot/project/project_type/commercial.png'),
-    ('Design',       ICONS+'qshot/project/project_type/design.png'),
-    ('Feature Film', ICONS+'qshot/project/project_type/feature_film.png'),
-   #('Pilot',        ICONS+'qshot/project/project_type/feature_film.png'),
-    ('Illustration', ICONS+'qshot/project/project_type/illustration.png'),
-    ('Misc',         ICONS+'qshot/project/project_type/misc.png'),
-    ('Music Video',  ICONS+'qshot/project/project_type/music_video.png'),
-    ('Short Film',   ICONS+'qshot/project/project_type/short_film.png'),
-    ('Promotion',    ICONS+'qshot/project/project_type/promotion.png'),
-    ('Reversioning', ICONS+'qshot/project/project_type/reversioning.png'),
-    ('Stills',       ICONS+'qshot/project/project_type/stills.png'),
-    ('Tv Series',    ICONS+'qshot/project/project_type/tv_series.png'),
-    ('Web/App',      ICONS+'qshot/project/project_type/web_app.png')
-]
-
-TYPE2 = {}
-for i, st in enumerate(TYPE):
-	TYPE2[st[0]] = {'code':st[0], 'name':st[0], 'weight':i, 'icon': st[1]}
-
-TECHNIQUE = [
-    ('3d',           ICONS+'qshot/project/technique/3d.png'),
-    ('2d Digital',   ICONS+'qshot/project/technique/2d_digital.png'),
-    ('2d Hand Drawn',ICONS+'qshot/project/technique/2d_hand_drawn.png'),
-    ('Editorial',    ICONS+'qshot/project/technique/editorial.png'),
-    ('Misc',         ICONS+'qshot/project/technique/misc.png'),
-    ('Stop Motion',  ICONS+'qshot/project/technique/stop_motion.png')]
-
-TECHNIQUE2 = {}
-for i, st in enumerate(TECHNIQUE):
-	TECHNIQUE2[st[0]] = {'code':st[0], 'name':st[0], 'weight':i, 'icon': st[1]}
-
-
-YEAR = [(str(y), '') for y in range(1993,dt.datetime.now().year+2)]
-YEAR.reverse()
-YEAR.append(('0', ''))
-
-FOLDER = "S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/fileicons/folders/"
-FOLDER2 = os.path.dirname(__file__) + '/ui/'
 LOCATION = [
-    ('N', FOLDER + 'folder_open.png'),
-    ('P', FOLDER + 'folder_open.png'),
-    ('R', FOLDER + 'folder_open.png'),
-    ('Projects with Movies', 'S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/fileicons/ext/mov.png'),
-    ('Root Path Unknown', FOLDER + 'folder_missing.png'),
-    ('Online Path Unknown', FOLDER + 'folder_missing.png'),
-    ('Movie Path Unknown', FOLDER + 'folder_missing.png'),
-    ('Root Path Changed', FOLDER + 'folder_missing.png'),
-    ('Offline Path Changed', FOLDER + 'folder_missing.png'),
-    ('Online Path Changed', FOLDER + 'folder_missing.png'),
-    ('Movie Path Changed', 'S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/fileicons/ext/mov.png'),
+    ('N', _FOLDER_ICONS + 'folder_open.png'),
+    ('P', _FOLDER_ICONS + 'folder_open.png'),
+    ('Q', _FOLDER_ICONS + 'folder_open.png'),
+    ('K', _FOLDER_ICONS + 'folder_open.png'),
+    ('Projects with Movies', _FOLDER_ICONS + 'folder_mov.png'),
+    ('Root Path Unknown', _FOLDER_ICONS + 'folder_missing.png'),
+    ('Online Path Unknown', _FOLDER_ICONS + 'folder_missing.png'),
+    ('Movie Path Unknown', _FOLDER_ICONS + 'folder_missing.png'),
+    ('Root Path Changed', _FOLDER_ICONS + 'folder_missing.png'),
+    ('Offline Path Changed', _FOLDER_ICONS + 'folder_missing.png'),
+    ('Online Path Changed', _FOLDER_ICONS + 'folder_missing.png'),
+    ('Movie Path Changed', _FOLDER_ICONS + 'folder_mov.png'),
 
 ]
-
-del(ICONS, FOLDER)
 
 class _SideBarGui_hack(sidebar.SideBarGui):
 	def _addItems2018(self):
 		DADDY = self.DADDY
 		ADD = self.accordion_widget.addItem
+		confs = lambda data: [(x['code'], x['icon']) for x in data]
 		PREFS = DADDY.sideBarPrefs
-		boxes = [('status',       'Status',    130, 200, STATUS),
-		         ('project_type', 'Type',      210, 120, TYPE),
-		         ('technique',    'Technique', 120, 150, TECHNIQUE),
-		         ('year',         'Year',      100, 120, YEAR),
-		         ('location',     'Location',  140, 150, LOCATION)]
-
+		boxes = [
+			('status',       'Status',    130, 200, confs(projectconf._project_statuses())),
+			('project_type', 'Type',      210, 120, confs(projectconf.project_types())),
+			('technique',    'Technique', 120, 150, confs(projectconf.techniques())),
+			('year',         'Year',      100, 120, [(x, '') for x in projectconf.years()]),
+			('location',     'Location',  140, 150, LOCATION)
+		]
 		cls = sidebar_box2.ListFilterBox
 		for code, label, height, maxHeight, values, in boxes:
 			box = cls(self, what=code,
@@ -161,11 +107,7 @@ class SideBar(sidebar.SideBar):
 				filters[name] = selected
 		return filters
 
-
-statuses = ('Pitch', 'Active', 'On Hold', 'Done', 'Cleanup',
-            'Ready to Archive', 'Archive', 'Test')
-
-
+"""
 if __name__ == '__main__':
 	from qshot.qt.window import MainWindow
 	import qshot.gui.main_config
@@ -178,3 +120,4 @@ if __name__ == '__main__':
                  'config_global': qshot.gui.main_config.GuiConfig(None, appSb2019),
                  'page_type':'sidebarDemo',}
 	sidebar._demo(SideBar, config_page)
+"""

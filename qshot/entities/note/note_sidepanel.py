@@ -46,7 +46,7 @@ class NoteWidget(crap_widgets._NoteWidget):
 		super(NoteWidget, self).__init__(parent)
 
 		self.NoteApp = qshot.connect_app2018(self, APPX, 'NoteWidget')
-		QtGui.setObjectName2018(self, config_page['objectName2018']+'/NoteWdg')
+		qshot.qt.setStrictObjectName(self, config_page['objectName2018']+'/NoteWdg')
 
 		import qshot.entities.note.note_application as note_application
 		isinstance(self.NoteApp, note_application.NoteApplication)

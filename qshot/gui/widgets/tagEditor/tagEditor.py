@@ -312,7 +312,7 @@ def application_refreshTagWidgets(APP, colname, rowdata, values):
 	"""Called by main App. Refreshes tag cache and updates all relevant widgets."""
 	# https://github.com/qvistenanimation/qshot/issues/37
 	etype = rowdata['entity_type']
-	pid = rowdata['project_id']
+	pid = rowdata['id'] if etype=='Project' else rowdata['project_id']
 	if etype=='Shot':
 		# Refresh the tag cache if any new values inserted
 		from qshot.api import TagCacheOld

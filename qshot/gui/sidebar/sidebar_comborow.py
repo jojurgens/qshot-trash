@@ -20,7 +20,7 @@ class SecretClickLabel(QtGui.QLabel):
 		super(SecretClickLabel, self).__init__(parent)
 		self.setMouseTracking(True)
 		self.checkState = False
-		QtGui.setObjectName2018(self, parentName+'/clickLabel')
+		qshot.qt.setStrictObjectName(self, parentName+'/clickLabel')
 
 	def mouseReleaseEvent(self, event):
 		super(SecretClickLabel, self).mouseReleaseEvent(event)
@@ -104,7 +104,7 @@ class ClearableComboWidget(QtGui.QWidget):
 		self._editableCombo = editableCombo
 
 		objectName = '%s/clearCombo-%s' % (parentName, labelText)
-		QtGui.setObjectName2018(self, objectName)
+		qshot.qt.setStrictObjectName(self, objectName)
 		self.is_not = False
 		self._operators = operator or ['is','is_not']
 		self.operator = self._operators[0]

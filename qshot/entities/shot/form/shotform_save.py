@@ -1,8 +1,10 @@
 # -*- coding: utf-8-*-
 """This is still in use, but it's old shitcode that should be completely rewritten"""
-from __future__ import print_function
+from __future__ import print_function, absolute_import
 
 import sys, time
+import pprint
+
 import qshot
 import qshot.config as CONFIG
 import qshot.icons2 as qicons2
@@ -11,10 +13,10 @@ import qshot.qt.qthelpers as qth
 import qshot.qt.gpl.message  as message
 from qshot import Path
 import qshot.sql.model as m
-import qshot.entities.shot.form.shotform_widgets as details_widgets
 import qshot.gui.widgets.tagEditor as tagEditor2
-import qshot.entities.shot.form.shotform_assetboxes as shotform_assetboxes
-import pprint
+
+from . import shotform_assetboxes
+from . import shotform_widgets as details_widgets
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__).debug
@@ -37,7 +39,7 @@ def save_assets_scratch(self, widget, asset_type, value):
 		                          QtGui.QMessageBox.Ok)
 		return
 
-	import qshot.entities.shot.form.shotform_assetboxes as assetboxes
+	from . import shotform_assetboxes as assetboxes
 	saved, created_new = assetboxes.save_asset_mainfunction(self,
 	                                     project_id = self.config_page['project']['id'],
 	                                     shot_id = int(self.gui.f_id.text()),
@@ -183,7 +185,7 @@ def _on_hotkey_pressed(self, hotkey):
 		self.formGrid.selectNext()
 
 def copyPasteClear(self, operation, args=None):
-	import shotform_actions as ac
+	from . import shotform_actions as ac
 	# should move this up up up
 	slectedShots = self.formGrid.selectedData()
 

@@ -571,7 +571,7 @@ p, li { white-space: pre-wrap; }
                      <number>0</number>
                     </property>
                     <item>
-                     <widget class="TagEditor1" name="f_tagstr">
+                     <widget class="ShotformTagEditor" name="f_tagstr">
                       <property name="minimumSize">
                        <size>
                         <width>0</width>
@@ -1516,7 +1516,7 @@ QLabel::disabled {color: rgb(120, 120, 120)}</string>
                         </layout>
                        </item>
                        <item>
-                        <widget class="TagEditor1" name="tagEditor_char">
+                        <widget class="CrashyAssetEditor" name="tagEditor_char">
                          <property name="minimumSize">
                           <size>
                            <width>0</width>
@@ -1694,7 +1694,7 @@ QLabel::disabled {color: rgb(120, 120, 120)}</string>
                         </layout>
                        </item>
                        <item>
-                        <widget class="TagEditor1" name="tagEditor_prop">
+                        <widget class="CrashyAssetEditor" name="tagEditor_prop">
                          <property name="minimumSize">
                           <size>
                            <width>110</width>
@@ -1891,7 +1891,7 @@ QLabel::disabled {color: rgb(120, 120, 120)}</string>
                         </layout>
                        </item>
                        <item>
-                        <widget class="TagEditor1" name="tagEditor_set">
+                        <widget class="CrashyAssetEditor" name="tagEditor_set">
                          <property name="minimumSize">
                           <size>
                            <width>0</width>
@@ -2084,7 +2084,7 @@ QLabel::disabled {color: rgb(120, 120, 120)}</string>
                         </layout>
                        </item>
                        <item>
-                        <widget class="TagEditor1" name="tagEditor_setprop">
+                        <widget class="CrashyAssetEditor" name="tagEditor_setprop">
                          <property name="minimumSize">
                           <size>
                            <width>0</width>
@@ -2271,7 +2271,7 @@ QLabel::disabled {color: rgb(120, 120, 120)}</string>
                         </layout>
                        </item>
                        <item>
-                        <widget class="TagEditor1" name="tagEditor_setdress">
+                        <widget class="CrashyAssetEditor" name="tagEditor_setdress">
                          <property name="minimumSize">
                           <size>
                            <width>0</width>
@@ -2474,7 +2474,7 @@ QLabel::disabled {color: rgb(120, 120, 120)}</string>
                         </layout>
                        </item>
                        <item>
-                        <widget class="TagEditor1" name="tagEditor_vfx">
+                        <widget class="CrashyAssetEditor" name="tagEditor_vfx">
                          <property name="minimumSize">
                           <size>
                            <width>0</width>
@@ -2654,7 +2654,7 @@ QLabel::disabled {color: rgb(120, 120, 120)}</string>
                            </layout>
                           </item>
                           <item>
-                           <widget class="TagEditor1" name="tagEditor_element">
+                           <widget class="CrashyAssetEditor" name="tagEditor_element">
                             <property name="minimumSize">
                              <size>
                               <width>0</width>
@@ -2847,7 +2847,7 @@ QLabel::disabled {color: rgb(120, 120, 120)}</string>
                         </layout>
                        </item>
                        <item>
-                        <widget class="TagEditor1" name="tagEditor_vehicle">
+                        <widget class="CrashyAssetEditor" name="tagEditor_vehicle">
                          <property name="minimumSize">
                           <size>
                            <width>0</width>
@@ -5029,11 +5029,6 @@ QPushButton::menu-indicator {
    <header>qshot.qgrid2.gridCombo</header>
   </customwidget>
   <customwidget>
-   <class>TagEditor1</class>
-   <extends>QListWidget</extends>
-   <header>qshot.gui.widgets.tagEditor</header>
-  </customwidget>
-  <customwidget>
    <class>StatefulSplitter</class>
    <extends>QSplitter</extends>
    <header location="global">qshot.qt.widgets.stateful</header>
@@ -5050,6 +5045,16 @@ QPushButton::menu-indicator {
    <extends>QWidget</extends>
    <header>qshot.entities.shot.form.shotform_assetboxes</header>
    <container>1</container>
+  </customwidget>
+  <customwidget>
+   <class>ShotformTagEditor</class>
+   <extends>QListWidget</extends>
+   <header>qshot.gui.widgets.tagEditor</header>
+  </customwidget>
+  <customwidget>
+   <class>CrashyAssetEditor</class>
+   <extends>QListWidget</extends>
+   <header>qshot.gui.widgets.tagEditor</header>
   </customwidget>
  </customwidgets>
  <tabstops>

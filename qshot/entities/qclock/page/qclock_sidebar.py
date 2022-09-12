@@ -91,7 +91,7 @@ class SideBar(sidebar.SideBar):
 			#'entity_type': 'Skattefunn',
 			#'column': 'projectname',
 		    'boxSuper': 'ListFilterBox',
-			'height': 200
+			'height': 250
 		}
 
 		bx18['hrs_label'] = {

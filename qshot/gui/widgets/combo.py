@@ -1,4 +1,5 @@
 from __future__ import print_function
+from  qshot.qsix import long
 
 import qshot as qshot
 from qshot.qt import QtGui, QtCore, Qt
@@ -50,7 +51,7 @@ class EntityCombo3(QtGui.QComboBox):
 		if self._firstEmpty:
 			self.model().appendRow(QtGui.QStandardItem(''))
 
-		for entry in data:
+		for entry in data or []:
 			self._addModelItem(entry)
 
 		if preserveSelection and currentData:
@@ -61,14 +62,19 @@ class EntityCombo3(QtGui.QComboBox):
 	_comboPopulate = lambda slf, *x: slf.populate(*x)
 
 	def _addModelItem(self, entry):
-		item = QtGui.QStandardItem(entry[self.displayKey])
+		if isinstance(entry, (basestring, int, long, float)):
+			entry = {self._displayKey: str(entry)}
+
+		item = QtGui.QStandardItem(entry.get(self.displayKey,
+											 entry.get('code', 'error-32610')))
 		item.setData(entry, Qt.UserRole)
 
 		icon = entry.get('icon')
-		if isinstance(icon, basestring):
-			icon =_qicons.Icon(icon).QIcon
 		if icon:
-			item.setIcon(icon)
+			if isinstance(icon, basestring):
+				icon =_qicons.Icon(icon).QIcon
+			else:
+				item.setIcon(icon)
 		self.model().appendRow(item)
 
 	def insert(self, entry):
@@ -77,7 +83,7 @@ class EntityCombo3(QtGui.QComboBox):
 	_comboInsert = lambda slf, *x: slf.insert(*x)
 
 	def setValue(self, value, key='', blockSignals=True, append=True):
-		"""Set the item and set data nd stuff properly. This thing needs a refactor"""
+		"""Set the item and set data and stuff properly. This thing needs a refactor"""
 		blocked = self.signalsBlocked()
 		if blockSignals:
 			self.blockSignals(True)
