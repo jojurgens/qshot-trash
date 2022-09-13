@@ -9,10 +9,12 @@ import qshot
 from qshot import Path
 
 if __name__=='__main__':
+	import sys
 	sys.path.insert(0, '..')
 	from resolve import version
 	version._test_versiondata()
 	version._test_resolve_version()
+	print('All tests passed')
 	sys.exit(1)
 
 from .helpers import normpath, ResolvePathError
@@ -34,6 +36,9 @@ def get_versiondata(path):
 
 	TODO: Resolve movs
 	"""
+	if isinstance(path, (list, tuple)):
+		return [get_versiondata(p) for p in path]
+
 	path = normpath(path)
 	projectsplit = split_projectdir(path, return_data=True)
 	data = projectsplit.copy()
@@ -96,6 +101,9 @@ def resolve_version(path, sqlalchemy=False, **swallow):
 
 	ToDo: Deal with duplicate versions! For now, just return the newest
 	"""
+	if isinstance(path, (list, tuple)):
+		return [resolve_version(p, sqlalchemy) for p in path]
+
 	data = get_versiondata(path)
 	args = {
 		'project_id': data['project'].id,
@@ -179,6 +187,10 @@ def _test_versiondata():
 			 step='cache_anim', shot='q027.0_s002.0', layer='main', version_number='v001',
 			 tail='preview')
 
+	multipaths = get_versiondata([r'N:\heltsuper\feature\output\cache_anim\q005.3\shots\q005.3_s002.0\v001\preview',
+								  r"N:\kardemommeby\feature\output\cache_anim\q007.0\shots\q007.0_s003.0\v001"])
+	assert [x['shot'] for x in multipaths] == ['q005.3_s002.0', 'q007.0_s003.0']
+
 def _test_resolve_version():
 	# ToDo: Some proper unit tests with SqLite. These tests use the actual
 	# database as of August 2022, and will eventually start failing when we
@@ -221,3 +233,13 @@ def _test_resolve_version():
 	resolve_version(r'\\storage\kutoppen3\feature\output\cache_anim\q027.0\shots\q027.0_s002.0\main\v001\preview',
 					step='cache_anim', shot='q027.0_s002.0', layer='main', version_number='v001',
 					tail='preview')
+
+	multipaths = resolve_version([r"N:\heltsuper\feature\output\cache_anim\q005.3\shots\q005.3_s002.0\main\v001",
+								  r'N:\kardemommeby\feature\output\cache_anim\q007.0\shots\q007.0_s003.0\v001\preview'])
+	print([x.code for x in multipaths] )
+	assert [x.code for x in multipaths] == ['q005.3_s002.0_cache_anim_v001',
+											'q007.0_s003.0_cache_anim_v001']
+
+if __name__=='__main__':
+	# see top of file
+	pass

@@ -57,7 +57,7 @@ class SideBarGui(_SideBarGui_base):
 		self._addItems2018()
 
 		self.customSearch = CustomSearchWidget(self)
-		self.mainLayout.insertWidget(1, self.customSearch)
+		self.mainLayout.insertWidget(0, self.customSearch)
 		if self.showClearButton:
 			import qshot.qt.style as qtstyle
 			with qtw2.HBoxLayout(self,

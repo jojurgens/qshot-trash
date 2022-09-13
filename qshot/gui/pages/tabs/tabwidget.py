@@ -120,9 +120,7 @@ class EntityTabWidget(stateful2.StatefulTabWidget):
 		self.tabBar().setObjectName('EntityTabs-tabBar')
 		self.setDocumentMode(True) ##self.setFrameStyle(QtGui.QFrame.NoFrame)
 
-		self.app18 = qshot.core.connect_to_app2(self, APPX, 'EntityTabWidget')
 		self.HACK_SHIT_daddy_Page = HACK_SHIT_daddy_Page
-
 		self.SUBTAB_ARGS = SUBTAB_ARGS
 		page_type = SUBTAB_ARGS['page_type']
 

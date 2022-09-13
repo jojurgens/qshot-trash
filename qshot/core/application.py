@@ -157,6 +157,8 @@ class Application(object):
 
 	def register_widget(self, name, widget, persistent=True):
 		# FIXME: `not persistent` not implemented (though kind'a pointless)
+		if widget in self.registry.connected_list:
+			return
 		self.registry.connected_list.append(widget)
 
 		self.registry.connected_dict.setdefault(name, [])

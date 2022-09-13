@@ -637,7 +637,7 @@ class TreeModel(_TreeModelCore):
 		self.savedSettings = savedSettings
 		self._controller = controller
 
-		self.objectName2018 = qshot.qt.setStrictObjectName(self, objectName2018)
+		self.setObjectName(objectName2018)
 
 		self.modelGroupBy2 = None
 		self.modelSortConfig = sortConfig

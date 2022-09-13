@@ -330,7 +330,8 @@ def setStrictObjectName(widget, name):
 	if not name:
 		_qshot.RAISE_HELL('objectName2018 missing')
 	if name in _OBJECTNAMES:
-		_qshot.RAISE_HELL("Duplicate objectName: '%s'" % objectName2018)
+		print("Duplicate objectName: '%s'" % name)
+	_OBJECTNAMES.append(name)
 
 	if not _qshot.DEBUGMODE:
 		widget.objectName2018 = name
