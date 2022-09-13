@@ -68,11 +68,9 @@ class PagePanel(stateful2.StatefulSplitter):
 
 		if not trf_objectName:
 			trf_objectName = trf_parentPage.objectName()+'/'+self._objectNameSuffix
-		self.app18 = qshot.core.connect_to_app2(self, app, trf_objectName)
-		stateful2.StatefulSplitter.__init__(self, parent, self.app18, trf_objectName) # call super
-		self.setObjectName(trf_objectName)
 
-		#self._log.debug('')
+		stateful2.StatefulSplitter.__init__(self, parent, app, trf_objectName) # call super
+
 		self._built = False
 		self._trf_pageType = trf_pageType
 		self._trf_tabConfig = trf_tabConfig

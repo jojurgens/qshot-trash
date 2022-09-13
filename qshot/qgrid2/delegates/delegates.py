@@ -525,6 +525,7 @@ class ProgressBarDelegate(BaseDelegate):
 
 		painter.save();
 		painter.translate(option.rect.topLeft());
+		qshot._PY3_ERRORS.append('pyside paint')
 		bar.render(painter) # PySide 2 error
 		painter.restore()
 
@@ -812,7 +813,7 @@ class __LinkDelegate(QtGui.QItemDelegate): # not in use, but we gonna
 	"""http://stackoverflow.com/questions/7102397/hyperlinks-in-qtreeview-without-qlabel"""
 	linkActivated = QtCore.pyqtSignal(str)
 	linkHovered = QtCore.pyqtSignal(str)  # to connect to a QStatusBar.showMessage slot
-	
+
 	def __init__(self, parent, **kwargs):
 		super(LinkDelegate, self).__init__(parent)
 

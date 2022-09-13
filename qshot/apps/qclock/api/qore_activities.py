@@ -104,7 +104,7 @@ def get_fm_activity_hours(conditions=None, qshot_activities=True,
 	return sorted(activities2, key=lambda x: x['code'])
 
 
-def add_activity_hours_row(project, activity, user, year, month):
+def add_fm_activity_hours_row(project, activity, user, year, month):
 	"""Add a qa_hours row"""
 	assert 'Name' in activity or 'name' in activity
 	activity_name = activity.get('Name', activity.get('name'))

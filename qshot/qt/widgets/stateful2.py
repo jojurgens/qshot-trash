@@ -278,12 +278,12 @@ class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
 		if sizes[0] == 0:
 			newSizes = [_MINIMUM_PANE_SIZE,
 						sizes[1]-_MINIMUM_PANE_SIZE]
-			_dbgprint('Set minimum spilt 1: %s' % newSizes, self)
+			_dbgprint('Set minimum split 1: %s' % newSizes, self)
 
 		if len(sizes)==2 and sizes[1] == 0:
 			newSizes = [sizes[0]-_MINIMUM_PANE_SIZE,
 						_MINIMUM_PANE_SIZE]
-			_dbgprint('Set minimum spilt 2: %s' % newSizes, self)
+			_dbgprint('Set minimum split 2: %s' % newSizes, self)
 
 		if sizes[1] < 200:
 			# not enough room for the tabBar, jsut collapse (or should we expand?)
@@ -432,7 +432,7 @@ class StatefulTabWidget(QtGui.QTabWidget, StatefulWidget):
 		if not splitter:
 			return
 		if force:
-			# True when user double clicks spiltter handle.
+			# True when user double clicks splitter handle.
 			# Works for collapsing, but not for expanding
 			switchingTab = False
 		else:

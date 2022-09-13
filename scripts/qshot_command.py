@@ -36,6 +36,7 @@ COMMANDS = {
 	'export_tasks':   _qshotpath + '/qshot/apps/export_data/export_tasks/export_tasks.py',
 	'killdb':         _qshotpath + '/scripts/kill_database_connections.py',
 	'create_user':    _qshotpath + '/scripts/create_user.py',
+	'qore_dupes':     _qshotpath + '/scripts/qore_dupes.py',
 }
 for _k, _v in COMMANDS.items():
 	if isinstance(_v, basestring):

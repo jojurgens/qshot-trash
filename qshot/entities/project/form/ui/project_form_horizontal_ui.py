@@ -41,7 +41,7 @@ class Ui_Form(object):
 		self.scrollAreaTop.setObjectName(_fromUtf8("scrollAreaTop"))
 
 		self.scrollAreaWidgetContents_3 = QtGui.QWidget()
-		self.scrollAreaWidgetContents_3.setGeometry(QtCore.QRect(0, 0, 468, 679))
+		self.scrollAreaWidgetContents_3.setGeometry(QtCore.QRect(0, 0, 551, 679))
 
 		font = QtGui.QFont()
 		font.setPointSize(9)
@@ -571,118 +571,6 @@ class Ui_Form(object):
 		self.verticalLayout_6.addWidget(self.groupBox)
 		self.horizontalLayout.addLayout(self.verticalLayout_6)
 
-		self.groupBox_4 = QtGui.QGroupBox(self.tab_5)
-		self.groupBox_4.setEnabled(False)
-		self.groupBox_4.setObjectName(_fromUtf8("groupBox_4"))
-
-		self.horizontalLayout_5 = QtGui.QHBoxLayout(self.groupBox_4)
-		self.horizontalLayout_5.setObjectName(_fromUtf8("horizontalLayout_5"))
-
-		self.formLayout_2 = QtGui.QFormLayout()
-		self.formLayout_2.setObjectName(_fromUtf8("formLayout_2"))
-
-		self.producerLabel = QtGui.QLabel(self.groupBox_4)
-		self.producerLabel.setMinimumSize(QtCore.QSize(94, 0))
-		self.producerLabel.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
-		self.producerLabel.setObjectName(_fromUtf8("producerLabel"))
-		self.formLayout_2.setWidget(0, QtGui.QFormLayout.LabelRole, self.producerLabel)
-
-		self.producerComboBox = QtGui.QComboBox(self.groupBox_4)
-		self.producerComboBox.setObjectName(_fromUtf8("producerComboBox"))
-		self.formLayout_2.setWidget(0, QtGui.QFormLayout.FieldRole, self.producerComboBox)
-
-		self.directorLabel = QtGui.QLabel(self.groupBox_4)
-		self.directorLabel.setMinimumSize(QtCore.QSize(94, 0))
-		self.directorLabel.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
-		self.directorLabel.setObjectName(_fromUtf8("directorLabel"))
-		self.formLayout_2.setWidget(1, QtGui.QFormLayout.LabelRole, self.directorLabel)
-
-		self.directorComboBox = QtGui.QComboBox(self.groupBox_4)
-		self.directorComboBox.setObjectName(_fromUtf8("directorComboBox"))
-		self.formLayout_2.setWidget(1, QtGui.QFormLayout.FieldRole, self.directorComboBox)
-
-		self.lineProducerLabel = QtGui.QLabel(self.groupBox_4)
-		self.lineProducerLabel.setMinimumSize(QtCore.QSize(94, 0))
-		self.lineProducerLabel.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
-		self.lineProducerLabel.setObjectName(_fromUtf8("lineProducerLabel"))
-		self.formLayout_2.setWidget(2, QtGui.QFormLayout.LabelRole, self.lineProducerLabel)
-
-		self.lineProducerComboBox = QtGui.QComboBox(self.groupBox_4)
-		self.lineProducerComboBox.setObjectName(_fromUtf8("lineProducerComboBox"))
-		self.formLayout_2.setWidget(2, QtGui.QFormLayout.FieldRole, self.lineProducerComboBox)
-
-		self.prodManagementLabel = QtGui.QLabel(self.groupBox_4)
-		self.prodManagementLabel.setMinimumSize(QtCore.QSize(94, 0))
-		self.prodManagementLabel.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
-		self.prodManagementLabel.setObjectName(_fromUtf8("prodManagementLabel"))
-		self.formLayout_2.setWidget(3, QtGui.QFormLayout.LabelRole, self.prodManagementLabel)
-
-		self.prodManagementComboBox = QtGui.QComboBox(self.groupBox_4)
-		self.prodManagementComboBox.setObjectName(_fromUtf8("prodManagementComboBox"))
-		self.formLayout_2.setWidget(3, QtGui.QFormLayout.FieldRole, self.prodManagementComboBox)
-
-		self.cGSupeLabel = QtGui.QLabel(self.groupBox_4)
-		self.cGSupeLabel.setMinimumSize(QtCore.QSize(94, 0))
-		self.cGSupeLabel.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
-		self.cGSupeLabel.setObjectName(_fromUtf8("cGSupeLabel"))
-		self.formLayout_2.setWidget(4, QtGui.QFormLayout.LabelRole, self.cGSupeLabel)
-
-		self.cGSupeComboBox = QtGui.QComboBox(self.groupBox_4)
-		self.cGSupeComboBox.setObjectName(_fromUtf8("cGSupeComboBox"))
-		self.formLayout_2.setWidget(4, QtGui.QFormLayout.FieldRole, self.cGSupeComboBox)
-
-		self.assetSupeLabel = QtGui.QLabel(self.groupBox_4)
-		self.assetSupeLabel.setMinimumSize(QtCore.QSize(94, 0))
-		self.assetSupeLabel.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
-		self.assetSupeLabel.setObjectName(_fromUtf8("assetSupeLabel"))
-		self.formLayout_2.setWidget(5, QtGui.QFormLayout.LabelRole, self.assetSupeLabel)
-
-		self.assetSupeComboBox = QtGui.QComboBox(self.groupBox_4)
-		self.assetSupeComboBox.setObjectName(_fromUtf8("assetSupeComboBox"))
-		self.formLayout_2.setWidget(5, QtGui.QFormLayout.FieldRole, self.assetSupeComboBox)
-
-		self.animSupeLabel = QtGui.QLabel(self.groupBox_4)
-		self.animSupeLabel.setMinimumSize(QtCore.QSize(94, 0))
-		self.animSupeLabel.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
-		self.animSupeLabel.setObjectName(_fromUtf8("animSupeLabel"))
-		self.formLayout_2.setWidget(6, QtGui.QFormLayout.LabelRole, self.animSupeLabel)
-
-		self.animSupeComboBox = QtGui.QComboBox(self.groupBox_4)
-		self.animSupeComboBox.setObjectName(_fromUtf8("animSupeComboBox"))
-		self.formLayout_2.setWidget(6, QtGui.QFormLayout.FieldRole, self.animSupeComboBox)
-
-		self.vfxSupeLabel = QtGui.QLabel(self.groupBox_4)
-		self.vfxSupeLabel.setMinimumSize(QtCore.QSize(94, 0))
-		self.vfxSupeLabel.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
-		self.vfxSupeLabel.setObjectName(_fromUtf8("vfxSupeLabel"))
-		self.formLayout_2.setWidget(7, QtGui.QFormLayout.LabelRole, self.vfxSupeLabel)
-
-		self.vfxSupeComboBox = QtGui.QComboBox(self.groupBox_4)
-		self.vfxSupeComboBox.setObjectName(_fromUtf8("vfxSupeComboBox"))
-		self.formLayout_2.setWidget(7, QtGui.QFormLayout.FieldRole, self.vfxSupeComboBox)
-
-		self.lightSupeLabel = QtGui.QLabel(self.groupBox_4)
-		self.lightSupeLabel.setMinimumSize(QtCore.QSize(94, 0))
-		self.lightSupeLabel.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
-		self.lightSupeLabel.setObjectName(_fromUtf8("lightSupeLabel"))
-		self.formLayout_2.setWidget(8, QtGui.QFormLayout.LabelRole, self.lightSupeLabel)
-
-		self.lightSupeComboBox = QtGui.QComboBox(self.groupBox_4)
-		self.lightSupeComboBox.setObjectName(_fromUtf8("lightSupeComboBox"))
-		self.formLayout_2.setWidget(8, QtGui.QFormLayout.FieldRole, self.lightSupeComboBox)
-
-		self.compSupeLabel = QtGui.QLabel(self.groupBox_4)
-		self.compSupeLabel.setMinimumSize(QtCore.QSize(94, 0))
-		self.compSupeLabel.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
-		self.compSupeLabel.setObjectName(_fromUtf8("compSupeLabel"))
-		self.formLayout_2.setWidget(9, QtGui.QFormLayout.LabelRole, self.compSupeLabel)
-
-		self.compSupeComboBox = QtGui.QComboBox(self.groupBox_4)
-		self.compSupeComboBox.setObjectName(_fromUtf8("compSupeComboBox"))
-		self.formLayout_2.setWidget(9, QtGui.QFormLayout.FieldRole, self.compSupeComboBox)
-		self.horizontalLayout_5.addLayout(self.formLayout_2)
-		self.horizontalLayout.addWidget(self.groupBox_4)
-
 		icon23 = QtGui.QIcon()
 		icon23.addPixmap(QtGui.QPixmap(_fromUtf8(":/step/xsheet")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.tabWidget.addTab(self.tab_5, icon23, _fromUtf8(""))
@@ -778,17 +666,6 @@ class Ui_Form(object):
 		self.groupBox_6.setTitle(_translate("Form", "Database", None))
 		self.l_id.setText(_translate("Form", "Qshot Id", None))
 		self.l_fm.setText(_translate("Form", "Qore Id", None))
-		self.groupBox_4.setTitle(_translate("Form", "Crew", None))
-		self.producerLabel.setText(_translate("Form", "Producer", None))
-		self.directorLabel.setText(_translate("Form", "Director", None))
-		self.lineProducerLabel.setText(_translate("Form", "Line Producer", None))
-		self.prodManagementLabel.setText(_translate("Form", "Prod Management", None))
-		self.cGSupeLabel.setText(_translate("Form", "CG Supe", None))
-		self.assetSupeLabel.setText(_translate("Form", "Asset Supe", None))
-		self.animSupeLabel.setText(_translate("Form", "Anim Supe", None))
-		self.vfxSupeLabel.setText(_translate("Form", "Vfx Supe", None))
-		self.lightSupeLabel.setText(_translate("Form", "Light Supe", None))
-		self.compSupeLabel.setText(_translate("Form", "Comp Supe", None))
 		self.tabWidget.setTabText(self.tabWidget.indexOf(self.tab_5), _translate("Form", " Details ", None))
 
 from qshot.gui.form.form_widgets import FormComboBox, FormLineEdit, ThumbnailButton

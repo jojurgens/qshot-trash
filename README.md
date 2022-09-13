@@ -59,11 +59,36 @@ QDEBUG
 * qdebug: Cleanup showTracebackDialog()
 * Merge QDebug branch to 3.7
 
-##3.7.6
+
+3.7.7
+----------------------
+*September 2022*
+* Refactored EntityForm
+* Adding new Project Form - fully functional (except Create Project), but hidden from users
+* User Roles (basic functionality only in this release)
+* Fixes:
+  - Make Page._on_sidebar_filters_changed() take filters as argument
+  - Overview page - new project form, ui tweaking, general fixes
+  - Quick prototype of page showing versions from ALL projects
+  - Qt: setStrictObjectName()
+  - Project configs (column values & icons for statuses, techiques, project type etc)
+
+3.7.6
+----------------------
+*August 2022*
 * Mega clean scan_versions; split into multiple modules
 * Totally new projectpaths.resolve
+* QClock
+  - Script to check for duplicate rows in Qore
+  - QClock: Try to avoid duplicate hour rows
+  - QClock: Set activity_number
+  - Pass whole dict/entity - not just id; Renamed some methods; logging
+  
 
-##3.7.5
+  
+3.7.5
+----------------------
+*August 2022*
 * Gui splitter/subtabs
   - Collapse & expand tabs. 
   - Save/restore splitter size
@@ -78,7 +103,9 @@ QDEBUG
   - Zero all values in row, delete TaskWork row 
   
 
-##3.7.4
+3.7.4
+----------------------
+*August 2022*
 * QClock: Step week buttons
 * Fix clearing subtabs, so that subtabs are loaded when user reselects the same row in parent grid
 * Improve and bugfix loading child grid in Shot Details
@@ -86,7 +113,9 @@ QDEBUG
 
 
 
-##3.7.3 - 
+3.7.3
+----------------------
+*June 2022*
 * QGrid updateRows:
   - Merged/deleted old trash and ONLY use `Controller.updateRows()`/`_gridUpdateRows()`.
   - Renamed `GridInject` > `GridUpdater`.
@@ -112,26 +141,30 @@ QDEBUG
 * Bugfix scan_versions Version._filetypes
 
 3.7.2 - QClock beta 13
+----------------------
+*June 2022*
 
-  ProjectMenu: Put commercials in submenu
-  Removed Submit QCache beta (was using qsubmit)
-  QGRid selectRows - added option to NOT scroll to selected rows
-  Qshot 3.7.2-beta6 - Shot Details: replace SetExt with SetDress; added Elements
-  Syncing alpha & 3.7 sql maintenance - extracted cleanup_task_users()
-  Choose return_type when creating entities. Sequence only for now
-  MayaMov export
-  Deprecated page fixes; deprecated qa_hours, qa_activities and gitlog pages
-  Resolve unc paths pointing to storage.qvisten.no
-  qdebug.widgets: build_tooltip_button(), build_exception_button() - added to debugBar
-  Scan version - multiple steps bugfix
-  Improved FunkyFloatEdit; inherits from QDoubleSpinBox
-  Notes: Cleaning; fixed demo and deleted older demos; deprecated very old functions from note_scratch.py - set_step(), form_isCreating(), form_isEditing()
-  api resolve: Refetch SqlAlchemy records when passed instance is unbound from session
+* ProjectMenu: Put commercials in submenu
+* Removed Submit QCache beta (was using qsubmit)
+* QGRid selectRows - added option to NOT scroll to selected rows
+* Qshot 3.7.2-beta6 - Shot Details: replace SetExt with SetDress; added Elements
+* Syncing alpha & 3.7 sql maintenance - extracted cleanup_task_users()
+* Choose return_type when creating entities. Sequence only for now
+* MayaMov export
+* Deprecated page fixes; deprecated qa_hours, qa_activities and gitlog pages
+* Resolve unc paths pointing to storage.qvisten.no
+* qdebug.widgets: build_tooltip_button(), build_exception_button() - added to debugBar
+* Scan version - multiple steps bugfix
+* Improved FunkyFloatEdit; inherits from QDoubleSpinBox
+* Notes: Cleaning; fixed demo and deleted older demos; deprecated very old functions from note_scratch.py - set_step(), form_isCreating(), form_isEditing()
+* api resolve: Refetch SqlAlchemy records when passed instance is unbound from session
 
 
-## 3.7.1
+3.7.1
+----------------------
+*May 2022*
 
-Cleanup qtwidgets2
+* Cleanup qtwidgets2
 * Cleanup saving and restoring sidebar settings & defaults
 * Mov convert/playback fixes
 * Submit mov fixes
@@ -150,15 +183,17 @@ Cleanup qtwidgets2
 * Mov convert/playback fixes, Submit mov fixes
 
 
+#3.7.0
 
-##3.7.0
-Repaired and improved CustomColumns 
-Notes: Show shot notes on versions/playitems
-Elements: Added entity type, page and sql table
+----------------------
 
-Fixes:
+*May 2022*
 
-Gui
+* Repaired and improved CustomColumns 
+* Notes: Show shot notes on versions/playitems
+* Elements: Added entity type, page and sql table
+
+**Gui:**
 * Fixed editDataTable
 * Dayu widgets; Qt fixes
 * Deprecated old Qube render page
@@ -168,8 +203,7 @@ Gui
 * Qt.py compatibility hack; fixed Dayu Widgets
 * Tweak Work columns visibility
 
-
-Fixes:
+**Fixes:**
 * Hacky fixes to find vfx & anim2d imgseqs on Helt Super
 * Added beta option for submitting cache with QSubmit
 * Moved and cleaned submit_cache.py; added stichGroom, stichAssetsim flags
@@ -201,7 +235,7 @@ Fixes:
   - Moved/renamed find_shots() > get_shots(), _get_play_cut_items()
   - Moved version and task functions  
   
-Api
+**Api**
 * query order_by
 * Some hacky bugfixes - api is returning record or entity when creating tasks, 
 * so we need to reread the task in order to inject bunch of extra columns
@@ -213,23 +247,23 @@ Api
 * Don't retire notes when retiring tasks.
 
   
-QGrid 
+**QGrid**
   - Disable grouping when populating boxView
   - api.gallery: Error handling and some cleaning
   - QGRid: Moved all filmstrip functions back into class; fixed FilmStrip label widget
   - QGrid: Disable thumbnail refresh thread, print/count calls on TreeItem
   
-Thumbnails (dev): 
+**Thumbnails (dev):** 
   Hackfix for converting files with זרו in path. Fixed some api.gallery זרו issues
   Added callback from convert function
   Avoid using movs for version thumbnails
   
-Movs:
+**Movs:**
   - Execute Rvio & Qshot jobs locally
   - Submit editorial movs directly from gui to Deadline
   - mov paths: Use path_base if path_movie missing
 
-Startup
+**Startup**
   - qdebug sys.path and import fixes; synced with standalone qdebug package
   - Delay importing SqlAlcemy until api is actually used, to speed up initial Qshot import
   - qshot_command cleaning
@@ -242,32 +276,35 @@ Startup
   - LoggedInUser cleaning and tests
   - Moved get_page_module(); cleaning imports
 
-QLoad: Avoid duplicate namespaces; don't use QTemplates
-Random 3.7 Maya fixes, QLoad/QSnap fixes
-  QLoad & QSnap cleaning. Start extracting snapshot to new package
-Fixed qshot/qstart snapshot & snapshot_log command
+* QLoad: Avoid duplicate namespaces; don't use QTemplates
+  - Random 3.7 Maya fixes, QLoad/QSnap fixes
+  - QLoad & QSnap cleaning. Start extracting snapshot to new package
+  - Fixed qshot/qstart snapshot & snapshot_log command
 
-QClock: 
-  Use day selected in gui when doing 'Copy from Previous'
-  Moved header to separate class
-  Filter recent tasks/user tasks by activity active/exists
-  Moving reader functions to separate Qore & Qshot modules in Qclock, rather 
-  than having it spread out all over the place
-  Include Activity.task_ended. Show ended activities as disabled in Qore Activities 
-  list and refuse to save.
-  Show Qshot actvities in mega activity list
-  Bugfix on fetching tasks from submit_to_core() - use correct user id when no entries passed to function
+**QClock:**
+  * Use day selected in gui when doing 'Copy from Previous'
+  * Moved header to separate class
+  * Filter recent tasks/user tasks by activity active/exists
+  * Moving reader functions to separate Qore & Qshot modules in Qclock, rather 
+  * than having it spread out all over the place
+  * Include Activity.task_ended. Show ended activities as disabled in Qore Activities 
+  * list and refuse to save.
+  * Show Qshot actvities in mega activity list
+  * Bugfix on fetching tasks from submit_to_core() - use correct user id when no entries passed to function
 
-qpath:
-  Fix more issues with imseq_fast.py always expecting ScanDir objects (see also c00e2cf6782b78454e168cc6fd99f06603656a93)
-  Use unicode when comparing paths
-  Fix *some* issues with imseq_fast.py always expecting ScanDir objects (from qpath standalone, 2020-02-14, 3e253d61928f7869ab1c3302cd8d6cf3c6282f2c) 
-  Combined qpath1 and qpath2, synced with standalone package
+**Qpath:**
+  * Fix more issues with imseq_fast.py always expecting ScanDir objects (see also c00e2cf6782b78454e168cc6fd99f06603656a93)
+  * Use unicode when comparing paths
+  * Fix *some* issues with imseq_fast.py always expecting ScanDir objects (from qpath standalone, 2020-02-14, 3e253d61928f7869ab1c3302cd8d6cf3c6282f2c) 
+  * Combined qpath1 and qpath2, synced with standalone package
     
 #------------------------------------------------------------------------------
     
-##3.6.5
-Total refactor of Scan Versions
+3.6.5
+----------------------
+*April 2022*
+
+Total refactor of Scan Versions:
 * Fixed multiple problems with identifying jpg and exr correctly
 * Set versions and task status when scan_versions is called from QCache/Deadline
 * Separate thumbnail job, when called from Deadline
@@ -285,8 +322,9 @@ Total refactor of Scan Versions
 * Deleted old Qube mov exporter
 
   
-##3.6.4
-
+3.6.4
+----------------------
+*February 2022*
 * Note email mega update. Send reply mails; attach thumbnails and image fixes; refactor and cleaning
 * Launch asset usd files in UsdView
 * Cleanup and improve api.create_user(); added more fields to Create User dialog; added create user script
@@ -313,7 +351,9 @@ Total refactor of Scan Versions
   - Connect grid._dataSavedSignal to Page.gridSaved
   - Module load bugfixes - deprecate `modules` (actually, classes) argument to get_page_module()
 
-##3.6.3
+3.6.3
+----------------------
+*January 2022*
 * 3.6.3f - Show shot notes on versions/playitems
 * 3.6.3d 
   - Fixed loading versions on notes
@@ -356,8 +396,9 @@ Total refactor of Scan Versions
 * qshot_command cleaning, added submit_versions command
 * Movs: Execute Rvio & Qshot jobs locally
 
-##3.6.2
-Jabuary 3, 2022
+3.6.2
+----------------------
+*January 3, 2022*
   * Fixed setting step on new notes 
   * Submit cache: Grab versions and default from studio
   * Qore: Improved script for syncing Qore user to Qshot. Added interactive mode  
@@ -369,8 +410,9 @@ Jabuary 3, 2022
   * Fixed Shot Page 'Add Assets' command   
   *  QDebug: Moved/renamed print_error()   Fixed setting step on new notes
     
-##3.6.1
-
+3.6.1
+----------------------
+*December 2022*
 * Gather RollBar debug info for delegate fails
 * Added Qlaunch button to header
 * Removed Qtray - it is now a completely separate package
@@ -382,7 +424,8 @@ Jabuary 3, 2022
 * Page debug menu
 
 
-#3.6.0
+3.6.0
+----------------------
 *November 2021*
 
 * Added ShotEditor
@@ -436,8 +479,8 @@ Jabuary 3, 2022
 * Added animatic2d step
 
   
-##3.4.8
-
+3.4.8
+----------------------
 *October 2021*
 * Added quick'n dirty Seq sidebar
 
@@ -486,6 +529,7 @@ Jabuary 3, 2022
   
 Qshot 3.4.7
 ----------------------
+*October 2021*
 * Play in VLC command for animatics
 * Fixed VLC movie loading in Info Panel on Kardemomme/Super
 * Basic Playlist beta
@@ -522,6 +566,7 @@ Qshot 3.4.5
 
 Qshot 3.4.4
 ----------------------
+*September 2021*
 
 * Fixed Nuke open actions (wrong project argument to ProjectPaths)
 * Generate simplified commandline string reflecting default args passed to Qshot gui, like -database. Append this to some commands that run scripts in external Python processes.
@@ -618,7 +663,8 @@ Qshot 3.4.3
   * Work page loading, switch between production and test databases
 
 Qshot 3.4.2
--------------------------------------------------------------------------------
+----------------------
+*June 2021*
  * QClock
    - Tooltips
    - Added reload and date nav buttons
@@ -644,7 +690,9 @@ Qshot 3.4.2
  * get project icon
   
 
-##Qshot 3.4.1
+Qshot 3.4.1
+----------------------
+*June 2021*
 * Start enabling Qore syncing
 * QClock 2 FM sync for real
 * Inject timelogs on linked tasks
@@ -659,7 +707,8 @@ Qshot 3.4.2
 * Show right sidebar/activity panel on TimeLog page; FmSyncHours activities
 
 
-#Qshot 3.4.0
+Qshot 3.4.0
+----------------------
 *June 2021*
 
 QClock
