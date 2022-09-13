@@ -1,3 +1,4 @@
+import qshot
 from qshot.config.projects import default_projects
 from qshot import icons2 as qicons
 from qshot.qt import QtGui
@@ -15,31 +16,33 @@ class VeryNewForm(entity_form.Form):
 
 	def buildForm(self, parent):
 		super(VeryNewForm, self).buildForm(parent)
-		# the various tabs are part of the form ui, which is a bit hacky. Fix later
-		tabWidget = self.widget.gui.tabWidget
+		if qshot._QPROJECT:
+			# the various tabs are part of the form ui, which is a bit hacky. Fix later
+			tabWidget = self.widget.gui.tabWidget
 
-		import qshot.entities.role.page.role_page as rolepage
-		from qshot.gui.pages.entity_page import EntityPage
-		self.rolePage = rolepage.Page(self.widget, self.appx, default_projects['NO_PROJECT'],
-							 objectName2018 = 'ProjectForm/Role',
-							 has_sidebar = False)
-		isinstance(self.rolePage, EntityPage)
-		self.rolePage.buildPage()
+			import qshot.entities.role.page.role_page as rolepage
+			from qshot.gui.pages.entity_page import EntityPage
+			self.rolePage = rolepage.Page(self.widget, self.appx, default_projects['NO_PROJECT'],
+								 objectName2018 = 'ProjectForm/Role',
+								 has_sidebar = False)
+			isinstance(self.rolePage, EntityPage)
+			self.rolePage.buildPage()
 
-		icon = QtGui.QIcon()
-		icon.addPixmap(QtGui.QPixmap(":/entities/User"))
-		tabWidget.addTab(self.rolePage.widget, icon, ' Roles ')
+			icon = QtGui.QIcon()
+			icon.addPixmap(QtGui.QPixmap(":/entities/User"))
+			tabWidget.addTab(self.rolePage.widget, icon, ' Roles ')
 
 	def loadForm(self, rows, **xx):
 		super(VeryNewForm, self).loadForm(rows)
-		if rows:
-			conditionHack = {'conditions': {
-					'conditions': [{'_hello': u'dfwpfouwhfeu',
-									'conditions': [['projectname', 'is', rows[0]['code']]],
-									'operator': 'all'}]}}
-			self.rolePage._on_sidebar_filters_changed(filters=conditionHack)
-		else:
-			self.rolePage._clearPage()
+		if qshot._QPROJECT:
+			if rows:
+				conditionHack = {'conditions': {
+						'conditions': [{'_hello': u'dfwpfouwhfeu',
+										'conditions': [['projectname', 'is', rows[0]['code']]],
+										'operator': 'all'}]}}
+				self.rolePage._on_sidebar_filters_changed(filters=conditionHack)
+			else:
+				self.rolePage._clearPage()
 
 	def populateWidgets(self):
 		for column, values in [
