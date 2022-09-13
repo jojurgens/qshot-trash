@@ -46,9 +46,10 @@ _FEED = False
 _LAST_UGLY_MOV_PLAYBACK_FIX = False
 _ENTITY_FORM = 2
 
-_PROJECT_FORM = False
+_PROJECT_FORM = USERNAME in ('raymond.kreppene', 'daniel.skovli', 'jo.jurgens',
+							 'henrik.linnes', 'randi.vedeld')
 _PROJECT_DETAILS = False
-_QPROJECT = False # roles
+_QPROJECT = _PROJECT_FORM # roles
 
 _RUNNING_QCLOCK2 = False
 _SHOW_NEW_QCLOCK_PAGE = True
