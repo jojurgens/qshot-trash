@@ -18,15 +18,35 @@ if __name__=='__main__':
 from .helpers import ResolvePathError, normpath, simplify_path
 
 def resolve_project(path, entity=False, sqlalchemy=False, return_is_unc=False):
+	if isinstance(path, (list, tuple)):
+		return [resolve_project(p, entity, sqlalchemy, return_is_unc) for p in path]
 	from qshot.api import find_one, ProjectCache2
 
 	# We use only lowercase for matching, and remove domain name from unc paths,
 	# since its use is rather inconsistent.
-	# ToDo: We curentlky return the project's original path_root/pathunc instead,
+	# ToDo: We curently return the project's original path_root/pathunc instead,
 	#       of what was provided to this function, but maybe we should return the
 	#       same as what was provided
 	path = simplify_path(path)
 
+	if 'rendertemp' in path or 'temp-storage' in path:
+		# Ugly hack no 381761
+		if 'rendertemp' in path:
+			projectname = path.split('rendertemp/')[1].split('/')[0]
+		else:
+			projectname = path.split('temp-storage/')[1].split('/')[0]
+
+		if entity:
+			project = find_one('Project', code=projectname)
+		elif sqlalchemy:
+			from qshot.sql.model import Project
+			project = Project.find_one(Project.code==projectname)
+		else:
+			project = ProjectCache2.get(projectname)
+		if return_is_unc:
+			return project, True
+		else:
+			return project
 
 	# Fetch ALL projects from database in order to find a matching path_root
 	# or path_unc. I've tried a million ways over the years to make this
@@ -91,24 +111,41 @@ def split_projectdir(path, return_data=False):
 	# remainder of path is retured lowercase.
 	path = normpath(path)
 	path_simplified = simplify_path(path)
-	project, is_unc = _resolve_project(path, return_is_unc=True)
-
-	data = {'project': project, 'is_unc': is_unc}
-
-	if is_unc:
-		data['root'] = Path(project.path_unc)
-		rootdir_simplified = simplify_path(project.path_unc)
-
-		if path_simplified.startswith(rootdir_simplified):
-			data['remain'] = _split_projectdir_get_remain(path, path_simplified, rootdir_simplified)
-		elif path.startswith(project.path_unc):
-			data['remain'] = _split_projectdir_get_remain(path, path_simplified, rootdir_simplified)
+	if 'rendertemp' in path or 'temp-storage' in path:
+		# _ugly_assetsim_hack()
+		splat = Path(path).splitall()
+		if splat[2]=='output':
+			# Different behaviour on Python 3.10? We keep getting different 
+			# results with QApi 
+			data = {
+				'root': Path(*splat[:2]),
+				'remain': '/'.join(splat[2:])
+			}
+		else:
+			data = {
+				'root': Path(*splat[:3]),
+				'remain': '/'.join(splat[3:])
+			}
+		data['project'], data['is_unc'] = _resolve_project(path, return_is_unc=True)
 	else:
-		data['root'] = Path(project.path_root)
-		rootdir_simplified = simplify_path(project.path_root)
+		project, is_unc = _resolve_project(path, return_is_unc=True)
 
-		if path_simplified.startswith(rootdir_simplified):
-			data['remain'] = _split_projectdir_get_remain(path, path_simplified, rootdir_simplified)
+		data = {'project': project, 'is_unc': is_unc}
+
+		if is_unc:
+			data['root'] = Path(project.path_unc)
+			rootdir_simplified = simplify_path(project.path_unc)
+
+			if path_simplified.startswith(rootdir_simplified):
+				data['remain'] = _split_projectdir_get_remain(path, path_simplified, rootdir_simplified)
+			elif path.startswith(project.path_unc):
+				data['remain'] = _split_projectdir_get_remain(path, path_simplified, rootdir_simplified)
+		else:
+			data['root'] = Path(project.path_root)
+			rootdir_simplified = simplify_path(project.path_root)
+
+			if path_simplified.startswith(rootdir_simplified):
+				data['remain'] = _split_projectdir_get_remain(path, path_simplified, rootdir_simplified)
 
 	if 'remain' not in data:
 		raise ResolvePathError('Failed to split path on projectdir')
@@ -146,11 +183,20 @@ def _test_resolve_project():
 	assert _resolve_project('//STORAGE01/feature/2020_kutoppen2')           .code == 'kutoppen2'
 	assert _resolve_project('//STORAGE01.QVISTEN.no/feature/2020_kutoppen2').code == 'kutoppen2'
 
+	multipaths = _resolve_project(['K:/aukrust/2021_tidende',
+								   '//STORAGE01.QVISTEN.no/feature/2020_kutoppen2'])
+	assert [pr.code for pr in multipaths] == ['2021_tidende', 'kutoppen2']
+
 	prj_api = _resolve_project('N:/heltsuper/feature/', entity=True)
 	prj_sqa = _resolve_project('N:/heltsuper/feature/', sqlalchemy=True)
 
 	assert str(prj_api).startswith('<ProjectEntity')
 	assert str(prj_sqa).startswith('Project(')
+
+	# hm, passing ONLY projectdir as unc wiythout domain,  and getting
+	# correct unc root back WITH domain
+	assert split_projectdir(r'\\stOrage.qviSten.NO/kutoppen3\\feature///\\\/') \
+		   == ('//storage.qvisten.no/kutoppen3/feature', '')
 
 def _test_split_projectdir():
 	split_projectdir(r"N:\kardemommeby\feature\output\cache_anim\q007.0\shots\q007.0_s003.0\v001\preview\q007.0_s003.0_cache_anim_v001.03021.png") \
@@ -177,12 +223,16 @@ def _test_split_projectdir():
 	assert split_projectdir(r'K:\aukrust\2021_tidende/') \
 		   == ('K:/aukrust/2021_tidende', '')
 	assert split_projectdir(r'\\stOrage.qviSten.NO/kutoppen3\\feature///\\\/') \
-		   == ('//storage/kutoppen3/feature', '')
+		   == ('//storage.qvisten.no/kutoppen3/feature', '')
 
 	# and NOW the tricky part
 	assert split_projectdir(r'k:\aukrUst\/2021_TIDENDE/asset/caseSensitivitySucks.ma') \
 		   == ('K:/aukrust/2021_tidende', 'asset/caseSensitivitySucks.ma')
 	assert split_projectdir(r'\\storage.qvisten.no/kutoppen3\\feature\output\layout'
 							r'\q001.5\shots\q001.5_s001.0\Bolle-v001\preview') \
-		   == ('//storage/kutoppen3/feature',
+		   == ('//storage.qvisten.no/kutoppen3/feature',
 			   'output/layout/q001.5/shots/q001.5_s001.0/Bolle-v001/preview')
+
+if __name__=='__main__':
+	# see top of file
+	pass
