@@ -31,10 +31,10 @@ def funky_sqla_select(columns, **filters):
 			           .group_by(select_columns[0])
 			           .order_by(select_columns[0]))
 
+	filters['year'] = 2022
 	for filter_column, value in filters.items():
 		filter_column = getattr(m.Skattefunn, filter_column)
 		query = query.where(filter_column==value)
-
 	resultproxy = m.Skattefunn.session.execute(query)
 
 	result = []
@@ -80,7 +80,7 @@ class SideBar(sidebar.SideBar):
 		    #'boxClass': sidebar_box2.ListFilterBox,
 		    'boxClass': Box_ComboFilters,
 		    'boxTitle': 'Stuff',
-			'boxHeight': 150 # not height!
+			'boxHeight': 180
 		}
 
 		bx18['projectname'] = {
@@ -187,6 +187,16 @@ class Box_ComboFilters(sidebar_box2.ComboFilterBox):
 		    'values': activities
 		})
 
+
+		# Year combo
+		filterRowConfigs.append({
+		    'code': 'year',
+		    'label': 'Year',
+		    'operator': ['is','is_not'],
+		    'values': [{'code': 2022, 'name': '2022'},
+		               {'code': 2021, 'name': '2021'}],
+		})
+
 		# Month combo
 		import calendar
 		months = []
@@ -271,3 +281,12 @@ class Box_ComboFilters(sidebar_box2.ComboFilterBox):
 		if cond == {'conditions': [], 'operator': 'all'}:
 			return {}
 		return cond
+
+	def appPrefs_boxApplyState(self, *args, **kwargs): # self._appPrefsPassToBox, self.objectName()
+		self._appPrefsPassToBox['year'] = {
+		    'code': u'year',
+		    'enabled': True,
+		    'operator': u'is',
+		    'value': ['2022']
+		}
+		super(Box_ComboFilters, self).appPrefs_boxApplyState(*args, **kwargs)

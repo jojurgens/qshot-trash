@@ -7,7 +7,7 @@ from qshot import qgrid
 from qshot.qt import QtGui, Qt
 import qshot.icons2 as qicons
 import qshot.gui.columns.icon_columns as icon_columns
-import gitlog.page.gitlog_config as conf
+import qshot.entities.gitlog.page.gitlog_config as conf
 
 
 import qshot.icons2 as QIcons
@@ -21,15 +21,17 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
 
 	def getColumnsData(self):
 		conf = [
-			# code             name     dtype     editable   hidden/config
-			['repo',           '',      'str',    False,     {'dataSetter': self.setRepo,
-															  'cellDelegateClass': icon_columns.IconTextDelegate}],
-			['code',           '',      'str',    False,     True],
-			['author',         '',      'str',    False,     {'dataSetter': self.setAuthor,
-															  'cellDelegateClass': icon_columns.IconTextDelegate}],
-			['date',           '',      'date',   False,     {'dataSetter': self.setDate}],
-			['sha',            '',      'str',    False,     True],
-			['message',        '',      'str',    False,     {'dataSetter': self.setMessage}],
+			# code             name     dtype     editable   hidden  config
+			['repo',           '',      'str',    False,    False,  {'dataSetter': self.setRepo,
+																	 'cellDelegateClass': icon_columns.IconTextDelegate}],
+			['code',           '',      'str',    False,    True,   {}],
+			['author',         '',      'str',    False,    False,  {'dataSetter': self.setAuthor,
+																	  'cellDelegateClass': icon_columns.IconTextDelegate}],
+			['year',           '',      'int',    False,    True,   {}],
+			['month',          '',      'int',    False,    True,   {}],
+			['date',           '',      'date',   False,    False,  {'dataSetter': self.setDate}],
+			['sha',            '',      'str',    False,    True,   {}],
+			['message',        '',      'str',    False,    False,  {'dataSetter': self.setMessage}],
 		]
 
 		self.args = {

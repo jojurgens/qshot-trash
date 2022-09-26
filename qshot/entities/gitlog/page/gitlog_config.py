@@ -1,11 +1,12 @@
 import qshot.icons2 as qicons
 
 AUTHORS = [
-    {'code': 'Jo Jurgens',       'icon': qicons.stupid.clown},
-    {'code': 'Raymond Kreppene', 'icon': qicons.stupid.sausage},
-    {'code': 'Henrik Dyrkorn',   'icon': qicons.stupid.santa},
-    {'code': 'Karl Erlandsen',   'icon': qicons.stupid.duck},
+    {'code': 'Daniel Skovli',    'icon': qicons.stupid.mime},
     {'code': 'Frode Mohrsen',    'icon': qicons.stupid.fish},
+    {'code': 'Henrik Dyrkorn',   'icon': qicons.stupid.santa},
+    {'code': 'Jo Jurgens',       'icon': qicons.stupid.clown},
+    {'code': 'Karl Erlandsen',   'icon': qicons.stupid.duck},
+    {'code': 'Raymond Kreppene', 'icon': qicons.stupid.sausage},
     {'code': 'Benjamin Bruheim', 'icon': qicons.stupid.snowman},
 ]
 

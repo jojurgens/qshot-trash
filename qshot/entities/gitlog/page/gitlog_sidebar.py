@@ -1,6 +1,6 @@
 import qshot.entities.skattefunn.page.skattefunn_sidebar as sb
 from qshot.entities.skattefunn.page.skattefunn_sidebar import *
-import gitlog.page.gitlog_config as conf
+import qshot.entities.gitlog.page.gitlog_config as conf
 
 class SideBar(sb.SideBar):
 	page_type = 'GitLog'
@@ -19,7 +19,7 @@ class SideBar(sb.SideBar):
 		    #'boxClass': sidebar_box2.ListFilterBox,
 		    'boxClass': Box_ComboFilters,
 		    'boxTitle': 'Stuff',
-			'boxHeight': 50 # not height!
+			'boxHeight': 80 # not height!
 		}
 		def getData(data):
 			# extra data being inserted here. probly by toolbar combo somewhere
@@ -42,7 +42,7 @@ class SideBar(sb.SideBar):
 			'dataGetter': lambda: getData(conf.AUTHORS),
 		    'boxSuper': 'ListFilterBox',
 		    'showFilterBar': False,
-			'height': 100
+			'height': 300
 		}
 		return bx18
 
@@ -110,6 +110,12 @@ class Box_ComboFilters(sidebar_box2.ComboFilterBox):
 			    'shortName': calendar.month_abbr[i].lower()
 			})
 		filterRowConfigs = [{
+		    'code': 'year',
+		    'label': 'Year',
+		    'operator': ['is','is_not'],
+		    'values': [{'code': 2022, 'name': '2022'},
+		               {'code': 2021, 'name': '2021'}],
+		},{
 		    'code': 'month',
 		    'label': 'Month',
 		    'operator': ['is','is_not'],
@@ -122,38 +128,25 @@ class Box_ComboFilters(sidebar_box2.ComboFilterBox):
 		self._applyRowDefaults(filterRowConfigs)
 		return filterRowConfigs
 
-	def getCondition(self, caller='?', ignore=None, returnEmpty=False):
-		monthCondition = sidebar_box2.ComboFilterBox.getCondition(self, caller, ignore, returnEmpty)
+##	def getCondition(self, caller='?', ignore=None, returnEmpty=False):
+##		monthCondition = sidebar_box2.ComboFilterBox.getCondition(self, caller, ignore, returnEmpty)
+##
+##		if monthCondition:
+##			operator = monthCondition['conditions'][0][1]
+##			# only doing one month for now
+##			month =  monthCondition['conditions'][0][2][0]['code']
+##			cond = {'_hello': u'asqdqwer2r2',
+##			        'conditions': [['date', 'larger_or_equal', '2021-%02d-01 00:00:00' % month],
+##			                       ['date', 'smaller_or_equal', '2021-%02d-31 23:59:59' % month]],
+##			        'operator': 'all'}
+##			return cond
+##		return {}
 
-		if monthCondition:
-			operator = monthCondition['conditions'][0][1]
-			# only doing one month for now
-			month =  monthCondition['conditions'][0][2][0]['code']
-			cond = {'_hello': u'asqdqwer2r2',
-			        'conditions': [['date', 'larger_or_equal', '2021-%02d-01 00:00:00' % month],
-			                       ['date', 'smaller_or_equal', '2021-%02d-31 23:59:59' % month]],
-			        'operator': 'all'}
-			return cond
-		return {}
-
-		#	months = [x['code'] for x in cond['conditions'][0][2]]
-		#	monthCondition = {'comditions': [['month', 'is', ]]}
-
-		#hideIgnored = self.hideIgnored.isChecked()
-		#funnyOnly = self.funnyOnly.isChecked()
-		#if not cond and (hideIgnored or funnyOnly):
-		#	cond = {'conditions': [], 'operator': 'all'}
-        #
-		#if cond and cond['conditions'] and len(cond['conditions'][0][2])>1:
-		#	# Some kind'a bug when selecting multiple months - something to do with the old bobby hack
-		#	# To painful to try to explain... I believe this is fixed in 3.8
-		#	months = [x['code'] for x in cond['conditions'][0][2]]
-		#	cond['conditions'][0][2] = months
-        #
-		#if self.hideIgnored.isChecked():
-		#	cond['conditions'].append(['ignore', 'is', False])
-        #
-		#if self.funnyOnly.isChecked():
-		#	cond['conditions'].append(['skattefunny', 'is', True])
-
-		return cond
+	def appPrefs_boxApplyState(self, *args, **kwargs): # self._appPrefsPassToBox, self.objectName()
+		self._appPrefsPassToBox['year'] = {
+		    'code': u'year',
+		    'enabled': True,
+		    'operator': u'is',
+		    'value': ['2022']
+		}
+		super(Box_ComboFilters, self).appPrefs_boxApplyState(*args, **kwargs)

@@ -34,6 +34,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 			['ac_number',        'Activity\nNumber',  'int',      False,   True],
 			['username',         'User',              'str',      False,   False],#{'dataSetter': self.dataSetter_user}],
 			['date',             '',                  'date',     False,   {'dataSetter': self.dataSetter_date}],
+			['year',             '',                   'int',      False,   {'hidden': True}],
 			['month',            '',                  'int',      False,   {'dataSetter': self.dataSetter_month}],
 			['day',              '',                  'int',      False,   True],
 			['hours',            'TT/Qore\nHours',    'float',    False,   False],
