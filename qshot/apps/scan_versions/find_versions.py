@@ -25,9 +25,11 @@ LOG._notice = LOG.info
 
 # -----------------------------------------------------------------------------
 if 1:
+	# sorry about this silly indentation here, but we want to preserve Git Blame,
+	# since a lot of this code is up to 8 years old
 	def get_render_rootdir(projectname, seqname, shotname, projectdir, step,
 	                       path_template='', check_exists=True):
-		self = qshot.sdict(**locals())
+		self = qshot.sdict(**locals()) # Please forgive me. Anything for preserving Blame
 		self.metadata = {}
 
 		if 1:
@@ -68,11 +70,19 @@ if 1:
 		# this ugly way to preserve diffing until refactor is done
 		if 1:
 			if step=='cache_anim':
-				# damnit
-				render_subdirs = [Path(renderdir, 'v001/preview')]
+				# This was changed on Kardemomme and is now the new default:
+				# OLD: N:/kutoppen3/feature/output/cache_anim/q006.0/shots/q006.0_s005.0/v001/preview
+				# NEW: N:/kutoppen3/feature/output/cache_anim/q006.0/shots/q006.0_s005.0/main/v001/preview
+
+				render_subdirs = [Path(renderdir, 'main/v001/preview')] # new style
+				if not render_subdirs[0].exists():
+					# old style - can probably skip this, but keeping it just so that
+					# we can still find very old versions
+					render_subdirs = [Path(renderdir, 'v001/preview')]
 
 				# Also add Raymond's new spline thing (kardemomme 2021)
-				render_subdirs.append(Path(renderdir, 'step_vs_spline/v001/preview'))
+				if 'kardemommeby' in renderdir:
+					render_subdirs.append(Path(renderdir, 'step_vs_spline/v001/preview'))
 
 			else:
 				render_subdirs = renderdir.dirs() # where exactly do we do name matching - maybe have project hooks
