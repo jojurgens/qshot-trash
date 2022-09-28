@@ -468,7 +468,7 @@ def _add_version(playback_shots, version, OPTIONS):
 	source, audio, audio_offset_frames = None, None, 0
 
 	if version['blast_version']==66:
-		idiotic_hack = fuck.get_rid_of_stupid_aanerud_crap(None, version)
+		idiotic_hack = fuck.get_rid_of_stupid_aanerud_crap(None, version, OPTIONS)
 		if idiotic_hack:
 			playback_shots.append(idiotic_hack)
 			return
