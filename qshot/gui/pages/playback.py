@@ -612,7 +612,12 @@ RV_PUSH_TAG = None
 def do_playlist(entity_type, entities, playback_settings, error_callback,
                 quicktime_TEMP_HACK2=False):
 	LOG.debug('Get playlist for %i %s%s' % (len(entities), entity_type, '' if len(entities)==1 else ''))
-	import qshot.programs.rv.qshot_playlist as pl
+	import qshot.programs.rv as qsrv
+	if qsrv.playlist_version(entities[0]['projectname'],
+							 playback_settings)=='legacy':
+		import qshot.programs.rv.qshot_playlist_legacy as pl
+	else:
+		import qshot.programs.rv.qshot_playlist as pl
 	options, playlist = None, None
 
 	if entity_type in ('Note', 'Task'):

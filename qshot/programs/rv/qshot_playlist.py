@@ -19,6 +19,8 @@ LOG = loggers.getLogger(__name__)
 DEFAULT_FPS = 24 # dbconfig
 PLAY_MOVIES = True
 
+DEPRECATE_ALL_CRAP = qshot.DEV2022
+
 def get_playlist_from_tasks(tasks, proxy, error_callback=None):
 	from qshot.programs.rv.rv import RV_DEFAULTS
 	LOG.debug('Extract playlist from %i tasks' % len(tasks))
@@ -199,6 +201,8 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 			if e['version_latest']['blast_version']==66:
 				idiotic_hack = fuck.get_rid_of_stupid_aanerud_crap(e, e['version_latest'], OPTIONS)
 				if idiotic_hack:
+					if DEPRECATE_ALL_CRAP:
+						qshot.RAISE_HELL('DEPRECATE_CRAP')
 					playback_shots.append(idiotic_hack)
 					continue
 
@@ -294,18 +298,6 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 
 	# -------------------------------------------------------------------------
 
-	if (version['step'].startswith('animatic')
-	    and version['projectname'] in ('kardemommeby', 'heltsuper')
-	    and OPTIONS['animatic_imseq']):
-		# We'll just keeping piling up ugly hacks here. This entire module will
-		# be rewritten from scratch very soon (2021-10)
-		cut = fuck._animatic_shot_2021(e, version)
-		if cut:
-			playback_shots.append(cut)
-			return cut
-
-	# -------------------------------------------------------------------------
-
 	# GET IN/OUT
 	ANOTHER_FUCKING_BUG_FUCK_FUCK_FUCK = False
 	if (version['step'].startswith('animatic') \
@@ -341,6 +333,8 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 			    and not OPTIONS['prioritize_mov']
 			    and (version['path_base']==''
 			         or version['path_base'].lower().endswith('mov'))):
+				if DEPRECATE_ALL_CRAP:
+					qshot.RAISE_HELL('DEPRECATE_CRAP')
 				cut_in, cut_out = (_FrameNumber(0, 'silly mov hack shit - start'),
 				                   _FrameNumber(version['length'], 'silly mov hack shit - end'))
 			else:
@@ -392,6 +386,10 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 			if (fucking_mov_after_all
 				or (version['path_movie']
 				    and (prio_mov or not version['path_proxy']))):
+
+				if DEPRECATE_ALL_CRAP:
+					qshot.RAISE_HELL('DEPRECATE_CRAP')
+
 				#force_imgseq = False
 				if version['path_proxy']:
 					# If both imseq and movie on version, check date on both and use newest.
@@ -470,6 +468,8 @@ def _add_version(playback_shots, version, OPTIONS):
 	if version['blast_version']==66:
 		idiotic_hack = fuck.get_rid_of_stupid_aanerud_crap(None, version, OPTIONS)
 		if idiotic_hack:
+			if DEPRECATE_ALL_CRAP:
+				qshot.RAISE_HELL('DEPRECATE_CRAP')
 			playback_shots.append(idiotic_hack)
 			return
 
@@ -478,7 +478,7 @@ def _add_version(playback_shots, version, OPTIONS):
 	if OPTIONS['format']=='fullres':
 		pass #source = _SourcePath(version['path_fullres'], '_add_shot > fullres')
 
-	elif version['path_movie'] and OPTIONS['prioritize_mov']:
+	elif not DEPRECATE_ALL_CRAP and version['path_movie'] and OPTIONS['prioritize_mov']:
 		# This is the same code as in _add_shot - we'll merge it once both are stable
 		if version['path_proxy']:
 			# If both imseq and movie on version, check date on both and play newest.
@@ -506,6 +506,8 @@ def _add_version(playback_shots, version, OPTIONS):
 			play_movie = True
 
 	if play_movie:
+		if DEPRECATE_ALL_CRAP:
+			qshot.RAISE_HELL('DEPRECATE_CRAP')
 		source = _SourcePath(version['path_movie_resolved'],
 		                     '_add_version > movie')
 		if version['step'] not in ('previz', 'layout', 'block', 'anim'):
@@ -520,6 +522,8 @@ def _add_version(playback_shots, version, OPTIONS):
 								if OPTIONS['format']=='fullres'
 								else version['path_proxy']), '_add_version > ingseq')
 		if source[-3:] in ('mp4', 'avi', 'mov'):
+			if DEPRECATE_ALL_CRAP and 'animatic' not in version['step'].lower():
+				qshot.RAISE_HELL('DEPRECATE_CRAP')
 			cut_in, cut_out = (_FrameNumber(0, 'version:zero with head fuck this shits'),
 				               _FrameNumber(version['length'], 'version: length with tail, fuck this shits'))
 			audio = _AudioOffset(0, 'No fucking audio fuck fuck fuck')
