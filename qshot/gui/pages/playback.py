@@ -295,21 +295,21 @@ class PlaybackSettingsMenu(SettingsMenu):
 		                  tooltip = _TIPS.rvpush_merge)
 
 		# rvpush_merge
-		self.createAction('Fast Load Movs', 'fastloadmov',
-		                  lambda x: self.setSettingsValue('fastloadmov', x),
-		                  #self._actionGroups['fastloadmov'],
-		                  checked = PLAYBACK['fastloadmov'],
-		                  checkable = True)
-		self.createAction('Animatic Image Sequence', 'animatic_imseq',
-		                  lambda x: self.setSettingsValue('animatic_imseq', x),
-		                  #self._actionGroups['fastloadmov'],
-		                  checked = PLAYBACK['animatic_imseq'],
-		                  checkable = True)
-		self.createAction('Big Fix (beta)', 'fuck_mov_playback',
-		                  lambda x: self.setSettingsValue('fuck_mov_playback', x),
-		                  #self._actionGroups['fastloadmov'],
-		                  checked = PLAYBACK['fuck_mov_playback'],
-		                  checkable = True)
+		#self.createAction('Fast Load Movs', 'fastloadmov',
+		#                  lambda x: self.setSettingsValue('fastloadmov', x),
+		#                  #self._actionGroups['fastloadmov'],
+		#                  checked = PLAYBACK['fastloadmov'],
+		#                  checkable = True)
+		#self.createAction('Animatic Image Sequence', 'animatic_imseq',
+		#                  lambda x: self.setSettingsValue('animatic_imseq', x),
+		#                  #self._actionGroups['fastloadmov'],
+		#                  checked = PLAYBACK['animatic_imseq'],
+		#                  checkable = True)
+		#self.createAction('Big Fix (beta)', 'fuck_mov_playback',
+		#                  lambda x: self.setSettingsValue('fuck_mov_playback', x),
+		#                  #self._actionGroups['fastloadmov'],
+		#                  checked = PLAYBACK['fuck_mov_playback'],
+		#                  checkable = True)
 
 	# Matte settings - Stop motion only
 	def _actions_matte(self):
@@ -391,7 +391,6 @@ class PlaybackSettingsMenu(SettingsMenu):
 		                  lambda x: self.setSettingsValue('format', 'proxy'),
 		                  self._actionGroups['proxy_fullres'],
 		                  checked=PLAYBACK['format']!='fullres',
-						  enabled = not PLAYBACK['play_mov_2022'],
 						  parent=formatMenu)
 
 		# fullres
@@ -399,7 +398,6 @@ class PlaybackSettingsMenu(SettingsMenu):
 		                  lambda x: self.setSettingsValue('format', 'fullres'),
 		                  self._actionGroups['proxy_fullres'],
 		                  checked=PLAYBACK['format']=='fullres',
-						  enabled = not PLAYBACK['play_mov_2022'],
 		                  parent=formatMenu)
 		##self.addAction(formatMenu.menuAction())
 		self.addSeparator()
@@ -441,16 +439,24 @@ class PlaybackSettingsMenu(SettingsMenu):
 
 	def updateSettingsMenu(self):
 		options = self._menuSettings()
+		play_in_rv = options['play_with'] == 'rv'
+		play_mov = options['play_mov_2022']
+
+		if self.project['code'] in ('kajsakavat', 'kutoppen3'):
+			play_mov = options['play_mov_2022']
+			for option in ('play_audio', 'proxy', 'fullres', 'audio_offset'):
+				self._actions[option].setDisabled(play_mov)
 
 		self._actions['play_audio'].setChecked(options['play_audio'])
+		if not play_mov:
+			self._actions['play_audio'].setDisabled(
+				options['rvpush']=='merge' or not play_in_rv)
 
-		play_in_rv = options['play_with'] == 'rv'
 		for k in ['matte_185_66','rvpush_new', 'setAudioOffset',
 	              'rvpush_replace','raw','matte','rvpush_merge',
 	              'matte_185_100', 'crop_185',]:
 			if k in self._actions:
 				self._actions[k].setEnabled(play_in_rv)
-		self._actions['play_audio'].setDisabled(options['rvpush']=='merge' or not play_in_rv)
 
 		# 'Merge w currently playing' is broken
 		self._actions['rvpush_merge'].setDisabled(True)

@@ -1,10 +1,15 @@
 """
-This script has completely exploded during 2021. As soon as we have
-completely switched back to image sequence versions - no more of that
-stupid Maya playblast crap that certain people insisted on, we will write
-a completely new and clean playlist builder. We might keep this for
-playinng stuff that is older than 2021, though - too many backwards
-compatibility hacks to deal with otherwise.
+There may be cases some rare where Rv crashes instantly when trying to load
+a corrupted mov
+
+The timeline shows frame numbers starting at 0 for each shot, rather than
+the actual frame numbers
+
+Handles not fully supported yet
+
+Though highly unlikely, there MAY be cases where the mov is older than the newest
+image sequence. Usually this will happen if something has been blasted/rendered,
+but `Search for New Version` has failed to run for some reason
 """
 
 from __future__ import print_function

@@ -290,7 +290,7 @@ class ProjectMenuButton(qtw.PushButton):
 def _projectText(project):
 	name = project['name'] or project['code']
 	return name.replace('&','&&')
-
+ProjectMenuButton2 = ProjectMenuButton # QLaunch expects this
 
 def _demo():
 	# The `changed` signal is triggered when the user selects a project
