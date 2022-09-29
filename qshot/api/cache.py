@@ -614,13 +614,6 @@ class ProjectCache2(object):
 		projects.execute()
 		projects.fetch_custom_columns(all_entities=True)
 
-
-		#querystr = ("SELECT {} FROM Project WHERE retired=0 AND name NOT LIKE '%z%delete'"
-		#			.format(', '.join(cls._columns)))
-		#projects = db.execute_query(querystr,
-		#							query_name = 'ProjectCache2',
-		#							record_class = CachedProject,
-		#							inject = {'entity_type': 'Project'})
 		cls._all = projects
 		cls._by_code       = {pr.code:      pr for pr in projects}
 		cls._by_id         = {pr.id:        pr for pr in projects}
@@ -632,7 +625,7 @@ class ProjectCache2(object):
 		cls.active_projects = [pr for pr in projects if (pr.status or '').lower()=='active'
 							   and pr.code and 'delete' not in pr['code']]
 
-		LOG.debug('ProjectCache2: fetched {} projects in {:.2f} seconds'
+		print('ProjectCache2: fetched {} projects in {:.2f} seconds'
 				  .format(len(cls._all), time.time()-tm))
 
 
@@ -643,13 +636,13 @@ class ProjectCache2(object):
 		if not cls._all:
 			cls._fetch()
 
-		from qshot.projectpaths.resolve import normpath
-		if isinstance(arg, (int, long)) or all([x.isdigit() for x in arg]):
-			return cls._by_id(arg)
+		if isinstance(arg, (int, long)):
+			return cls._by_id[arg]
 		elif not isinstance(arg, basestring):
 			raise TypeError('Expected int or str, got %s' % type(arg))
 
 		if '/' in arg or '\\' in arg:
+			from qshot.projectpaths.resolve import normpath
 			qshot.RAISE_HELL('This ought to be a separate method')
 			args = normpath(arg)
 			if arg in cls._by_projectdir:

@@ -29,18 +29,22 @@ _AUTO_EXECUTE = True
 _MAX_REPR_LIST_LENGTH = 20
 RELX = _qshot.RELX
 
+
+PROJECTCACHE = None
+
 class _basebase(object):
 	_call_counter = 0
 	@property
 	def _table(self):
 		return m.TABLES[self.entity_type]
 
-	_projectcache = None
+	_projectcache2 = None
 	@property
 	def projectcache(self):
-		if not self._projectcache:
-			self._projectcache = _api_cache.ProjectCache()
-		return self._projectcache
+		global PROJECTCACHE
+		if not PROJECTCACHE:
+			PROJECTCACHE = _api_cache.ProjectCache2()
+		return PROJECTCACHE
 
 	#  2016.06-m2m
 	def _fetch_one_to_many(self, link_type,
@@ -945,7 +949,9 @@ class EntityList(_List_BaseClass, _basebase):
 			tm = time.time()
 			for row in self._raw:
 				# dbconfig - whether to inject projects
-				if self.entity_type not in ('Project', 'Candidate', 'Qa_activities', 'Qa_hours')\
+				if self.entity_type not in ('Project', 'Candidate',
+											'Qa_activities', 'Qa_hours',
+											'CustomColumn')\
 				   and 'project_id' in row:
 					if row['project_id']:
 						row['project'] = self.projectcache.get(row['project_id'])
