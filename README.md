@@ -3,6 +3,23 @@ qshot
 
 Now with new and better bugs
 
+
+
+3.7.8
+----------------------
+*September 2022*
+* Play mov beta 2022
+* Split Rv playlist into qshot_playlist.py (will be completely refactored) 
+  and qshot_playlist_2021.py (older playback system, up to and including Kardemomme + Helt Super)
+* ProjectCache2 - loads all data; various cleaning
+* Cleaner ProjectMenu code that uses ProjectCache2
+* Custom Columns fixes - added all_entities argument to fetch cust cols  
+  more efficiently, for example on projects
+* QPlay fixes, move playback commands to top of menu, fixed shotlist Play Sequence command
+* Fixed loading deprecated Render page
+* qshot_playlist_legacy.py - playback code for older projects
+
+
 3.7.7
 ----------------------
 *September 2022*
@@ -194,7 +211,7 @@ Now with new and better bugs
   - QGrid: Disable thumbnail refresh thread, print/count calls on TreeItem
   
 **Thumbnails (dev):** 
-  Hackfix for converting files with æøå in path. Fixed some api.gallery æøå issues
+  Hackfix for converting files with ï¿½ï¿½ï¿½ in path. Fixed some api.gallery ï¿½ï¿½ï¿½ issues
   Added callback from convert function
   Avoid using movs for version thumbnails
   

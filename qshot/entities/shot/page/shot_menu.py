@@ -18,10 +18,8 @@ import qshot.qt.spyder.icon_manager as ima
 from qshot.qt.qthelpers import makeAction
 import qshot.config as CONFIG
 import qshot.gui.menus
-import qshot.actions.open_dir as opendir_actions
 import qshot.actions.open_dir_2021 as opdir
 import qshot.entities.shot.page.shot_actions as shot_actions
-import qshot.actions.open_dir as open_dir_actions
 import qshot.gui.tooltips as qhelp
 if CONFIG.debug['reload_menu']:
 	reload(qshot.gui.menus) # ok

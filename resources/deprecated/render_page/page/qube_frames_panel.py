@@ -15,7 +15,7 @@ from qshot.qt.color import Color2
 
 class ColumnConfig(qgrid_columns.ColumnConfig2):#import qshot.qgrid.grid_delegate as delegate
 	def __init__(self, project, gridConfig):
-		self._refactoringStuff(project, gridConfig)
+		self.project, self.gridConfig = project, gridConfig
 		_columns_config = [
 		    ('id'                  , '\nOrder',          'int', False, True,  {}),
 		    ('name'                , '',                 'str', False, True,  {}),

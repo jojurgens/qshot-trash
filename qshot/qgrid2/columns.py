@@ -302,19 +302,8 @@ class ColumnConfig2(ColumnConfig):
 	_insert_tasks_after_column = None
 	# Some kind of unfinished refactor. Not sure what the difference is
 
-	def _refactoringStuff(self, project, gridConfig):
-		if project != {'code': 'NO_PROJECT'} and '<CachedProject' not in str(project):
-			if isinstance(project, dict):
-				if (project['code']!='NO_PROJECT'
-				    and not all([x in project for x in ('code', 'name', 'id', 'technique')])):
-					qshot.RAISE_HELL('PageGridConfig.project is incomplete')
-			else:
-				qshot.RAISE_HELL('PageGridConfig.project should be CachedEntity')
-
-		self.project, self.gridConfig = project, gridConfig
-
 	def __init__(self, project, gridConfig):
-		self._refactoringStuff(project, gridConfig)
+		self.project, self.gridConfig = project, gridConfig
 
 		self.settings = self.args = self._setColumnArgs()
 		self._columns_config = self.getColumnsData()

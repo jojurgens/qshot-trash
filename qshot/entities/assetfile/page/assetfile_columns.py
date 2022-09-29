@@ -14,7 +14,7 @@ import qshot.icons2 as qicons
 
 class ColumnConfig(qgrid.columns.ColumnConfig2):
 	def __init__(self, project, gridConfig):
-		self._refactoringStuff(project, gridConfig)
+		self.project, self.gridConfig = project, gridConfig
 		_audit_column = {'hidden': True,
 		                 'textColor': Color2('grey'),
 		                 'columnGroup': 'Auditing'}
