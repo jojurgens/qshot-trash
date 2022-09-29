@@ -2,12 +2,11 @@ import os, sys, imp
 from qshot import Path
 
 _MODULES = {}
-_DEPRECATED_PAGES = ('render', 'qa_hours', 'qa_activities', 'gitlog')
+_DEPRECATED_PAGES = ('render', 'qa_hours', 'qa_activities')
 
 def get_page_module(page_type, projectname, what, default=None):
 	"""Dynamically import page modules"""
 	import qshot
-
 	page_type, what = page_type.lower(), what.lower()
 
 	if page_type=='mytasks':
@@ -22,7 +21,7 @@ def get_page_module(page_type, projectname, what, default=None):
 	elif page_type=='overview':
 		import qshot.entities.project.page.overview as module
 		return module
-	elif page_type in _DEPRECATED_PAGES:
+	elif page_type.lower() in _DEPRECATED_PAGES:
 		deprecated = _get_deprecated_page(page_type, projectname, what)
 		if deprecated:
 			return deprecated
@@ -67,13 +66,13 @@ def _get_deprecated_page(page_type, projectname, what):
 	# Load old deprecated page. This is only for historical purposes,
 	# and only available in dev branches
 	import qshot
+	page_type = page_type.lower()
 	if qshot.PACKAGE_ROOT + '/resources/deprecated' not in sys.path:
 		sys.path.append(qshot.PACKAGE_ROOT + '/resources/deprecated')
 
 	if page_type=='render':
-		from render_page import get_module, qube
-		module = get_module(what)
-
+		from render_page import get_module
+		return get_module(what)
 	else:
 		deprecated_page_dir = ('%s/resources/deprecated/%s/page'
 							   % (qshot.PACKAGE_ROOT, page_type))
