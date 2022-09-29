@@ -373,11 +373,25 @@ class PlaybackSettingsMenu(SettingsMenu):
 		##formatMenu.setTitle("Highres/Proxy/Mov")
 		#tip_proxy   = 'Play compressed proxy/lowres version (usually jpg/png)'
 		self.addSeparator()
-		# proxy
+
+		if self.project.code in ('kajsakavat', 'kutoppen3'):
+			self.createAction('Play Movie version (beta)', 'play_mov_2022',
+							  lambda x: self.setSettingsValue('play_mov_2022',
+															  not PLAYBACK['play_mov_2022']),
+							  checked=PLAYBACK['play_mov_2022'],
+							  parent=formatMenu)
+		else:
+			self.createAction('Play Movie version', 'prioritize_mov',
+							  lambda x: self.setSettingsValue('prioritize_mov',
+															  not PLAYBACK['prioritize_mov']),
+							  checked=PLAYBACK['prioritize_mov'],
+							  parent=formatMenu)
+
 		self.createAction('Use Proxy (jpg/png/mov)', 'proxy',
 		                  lambda x: self.setSettingsValue('format', 'proxy'),
 		                  self._actionGroups['proxy_fullres'],
 		                  checked=PLAYBACK['format']!='fullres',
+						  enabled = not PLAYBACK['play_mov_2022'],
 						  parent=formatMenu)
 
 		# fullres
@@ -385,12 +399,7 @@ class PlaybackSettingsMenu(SettingsMenu):
 		                  lambda x: self.setSettingsValue('format', 'fullres'),
 		                  self._actionGroups['proxy_fullres'],
 		                  checked=PLAYBACK['format']=='fullres',
-		                  parent=formatMenu)
-
-		self.createAction('Play Movie when imgseq and mov exist', 'prioritize_mov',
-		                  lambda x: self.setSettingsValue('prioritize_mov',
-														  not PLAYBACK['prioritize_mov']),
-		                  checked=PLAYBACK['prioritize_mov'],
+						  enabled = not PLAYBACK['play_mov_2022'],
 		                  parent=formatMenu)
 		##self.addAction(formatMenu.menuAction())
 		self.addSeparator()
@@ -466,7 +475,8 @@ class PlaybackSettingsMenu(SettingsMenu):
 		self._actions['skip_omit'].setChecked(options.get('skip_omit') is True)
 		#self._actions['skip_subshots'].setChecked(options.get('skip_subshots') is True)
 		self._actions['audio_offset'].setChecked(options.get('audio_offset') not in (None,'','0',0))
-		self._actions['prioritize_mov'].setEnabled(options.get('format')=='proxy')
+		if 'prioritize_mov' in self._actions:
+			self._actions['prioritize_mov'].setEnabled(options.get('format')=='proxy')
 
 
 class PlaybackButtons(object):

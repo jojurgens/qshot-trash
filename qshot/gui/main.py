@@ -798,9 +798,8 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 	def _debug_info(self):
 		return self.pageManager.currentPage()._debug_info()
 
-	def _showPlayerPopup(self, entities, selected):
-		if not selected:
-			return
+	def _showPlayerPopup(self, entities, selected=None):
+		selected = selected or entities
 		if QtGui.QApplication.mouseButtons():
 			return
 		player = getattr(self, 'quickPlayDialog', None)

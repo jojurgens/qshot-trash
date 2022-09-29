@@ -19,7 +19,7 @@ LOG = loggers.getLogger(__name__)
 DEFAULT_FPS = 24 # dbconfig
 PLAY_MOVIES = True
 
-DEPRECATE_ALL_CRAP = qshot.DEV2022
+DEPRECATE_ALL_CRAP = True
 
 def get_playlist_from_tasks(tasks, proxy, error_callback=None):
 	from qshot.programs.rv.rv import RV_DEFAULTS
@@ -259,7 +259,27 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 				# same as above?
 				cut['audio'] = _AudioPath((cut['_entity']['project']['path_root']\
 				                           + '/' + cut['audio']), 'audio-4')
+
+	if OPTIONS['play_mov_2022']:
+		_use_movs(playback_shots)
 	return OPTIONS, playback_shots
+
+def _use_movs(playlist):
+	import qshot.projectpaths.version_path as vp
+	replaced = []
+	for entry in playlist:
+		version = entry['_version']
+		if version['date_dnxhd'] and version['newest']:
+			if version['date_dnxhd'] > version['newest']:
+				movpath = vp.movie_path(version)
+				if movpath.exists():
+					entry['source']  = _SourcePath(movpath, 'replaced imseq with mov')
+					entry['audio']   = _AudioPath('', 'replaced imseq with mov')
+					entry['audio']   = _AudioOffset(0, 'replaced imseq with mov')
+					entry['cut_in']  = _FrameNumber(0, 'replaced imseq with mov')
+					entry['cut_out'] = _FrameNumber(version['length'], 'replaced imseq with mov')
+					replaced.append(entry)
+	return replaced
 
 
 def _add_shot(playback_shots, entities, e, OPTIONS):
