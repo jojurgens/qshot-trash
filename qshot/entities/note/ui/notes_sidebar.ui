@@ -440,7 +440,7 @@ QPushButton::checked {
       <number>1</number>
      </property>
      <item>
-      <widget class="ProjectMenuButton2" name="projectMenuButton">
+      <widget class="ProjectMenuButton" name="projectMenuButton">
        <property name="minimumSize">
         <size>
          <width>0</width>
@@ -632,7 +632,7 @@ QPushButton::checked {
    <header location="global">qshot.qt.widgets.lineEdit2</header>
   </customwidget>
   <customwidget>
-   <class>ProjectMenuButton2</class>
+   <class>ProjectMenuButton</class>
    <extends>QPushButton</extends>
    <header location="global">qshot.gui.widgets.projectmenu</header>
   </customwidget>

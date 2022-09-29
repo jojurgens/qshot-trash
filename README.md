@@ -5,59 +5,19 @@ Now with new and better bugs
 
 
 
-##3.8.0
-  PY3 fixes - api works
-  QTSTYLE - mega refactor of Qt stylesheets and color settings
-  Added qshot.api.rest
-  Fixed passing columns to api find/query
-  Removed old `lib/debug.py` etc - replace everything with `qdebug`
-  Removing self.app from context menus
-
-
-* api: Added better repr, repr_object (moved from list base class)
-* api: better EngtityList repr, repr_object()
-* api: Added reader methods: Asset get_shotinfo(), Task get_work()
-* Funky new csv exporter. This provides data in the same format as when exporting CSV from gui, and is compatible with Kenneth's Google Sheets setup
-* Extracting taskwork reading to separate function
-* Move taskwork reader functions to separate module
-* fixes
-* Fixes
-* RollBar - Removed support for Django, Werkzeig, Tornado etc
-* QDebug - updated refresh.py for Python 3; some cleaning
-* qdebug.widgets - Don't add widgets to Qshot's version of QDebug
-* Make qshot.database_config a function and delay importing SqlAlchemy, pymysql etc.
-  This makes it possible to import qshot without loading all the database stuff, which is slightly faster and a bit cleaner
-* fixes
-* Added env vars 'QSHOT_MYSQL_URL', 'QSHOT_TEST_DB' to override database
-* Added api.create, api.rest.create
-* py3 fixes on dev
-* QTSTYLE - mega refactor of Qt stylesheets and color settings
-* Added qshot.api.rest
-* Fixed passing columns to api find/query
-* py3
-
-
-QDEBUG
-* qdebug fixes
-* qdebug: Moved assert_raises(), run_test() to qdebug/helpers.py
-* Deleted lib/debug.py; deprecated functions that have been moved to QDebug
-* Deleted lib/debug.py, app/core DebugHelpers
-* Deprecating qshot.lib.debug - replace with qdebug
-* qdebug.widgets: Move and replace calls to build_logwindow_button(), build_debugbar() etc;
-* qdebug: Replace calls to lib/debug.py and core/support.py with qdebug
-* qdebug: Move most lib/debug.py and core/support.py into qdebug - old methods commented out and will soon be deleted -
-  lib/debug.py:
-      wing, typecheck, swallow_stdout, show_stacktrace, list_callable
-   build_debug_button, build_debugbar
-  core/support.py:
-     refresh, catch_errors, RAISE_HELL
-     report_message, report_exception
-  Replace deprecation_warning with RAISE_HELL()
-  Replace swallow with catch_error
-* qdebug: Some qshot specific hacks for Qshot version of QDebug - use Qshot project in Rollbar; also clear page module cache when refreshing code
-* qdebug: Cleanup calls to wing() and refresh() - deduplicate code
-* qdebug: Cleanup showTracebackDialog()
-* Merge QDebug branch to 3.7
+3.7.8
+----------------------
+*September 2022*
+* Play mov beta 2022
+* Split Rv playlist into qshot_playlist.py (will be completely refactored) 
+  and qshot_playlist_2021.py (older playback system, up to and including Kardemomme + Helt Super)
+* ProjectCache2 - loads all data; various cleaning
+* Cleaner ProjectMenu code that uses ProjectCache2
+* Custom Columns fixes - added all_entities argument to fetch cust cols  
+  more efficiently, for example on projects
+* QPlay fixes, move playback commands to top of menu, fixed shotlist Play Sequence command
+* Fixed loading deprecated Render page
+* qshot_playlist_legacy.py - playback code for older projects
 
 
 3.7.7
@@ -254,7 +214,7 @@ QDEBUG
   - QGrid: Disable thumbnail refresh thread, print/count calls on TreeItem
   
 **Thumbnails (dev):** 
-  Hackfix for converting files with æøå in path. Fixed some api.gallery æøå issues
+  Hackfix for converting files with ï¿½ï¿½ï¿½ in path. Fixed some api.gallery ï¿½ï¿½ï¿½ issues
   Added callback from convert function
   Avoid using movs for version thumbnails
   

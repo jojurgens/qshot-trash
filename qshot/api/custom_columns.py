@@ -12,7 +12,6 @@ import qshot
 from qshot import constants as c
 import qshot.sql.model as m
 from qshot.sql.model import CustomColumn, ColumnSchema
-
 from ._base import resolve_one # circle jerk: cache
 
 from qshot import loggers
@@ -218,7 +217,10 @@ def set_value(entity, schema, value, add_to_session=True, commit=COMMIT, resolve
 		custcol.commit()
 	return custcol
 
-def fetch(entitylist, inject=True):
+def fetch(entitylist, inject=True, all_entities=False):
+	"""``all_entities`` - fetch custom columns for ALL entities, not just
+	those passed in ``entitylist``. This is significantly faster in some
+	cases, like when fetching columns for all projects"""
 	from .find import _fnd
 	enttype = entitylist[0]['entity_type']
 	if enttype=='Project':
@@ -233,12 +235,20 @@ def fetch(entitylist, inject=True):
 	tm = time.time()
 	pk = enttype.lower()+'_id'
 
+	if all_entities:
+		if enttype=='Project':
+			ids = [[sch.id for sch in schemas]]
+			fancyfilters = [['schema_id', 'is', ids]]
+		else:
+			fancyfilters = [[pk, 'is_not', None]]
+	else:
+		fancyfilters = [[pk, 'is', [x['id'] for x in entitylist]]]
 	coldata = _fnd('CustomColumn',
-				   columns=['code', 'value', 'date_value', 'id', pk],
-				   fancyfilters=[[pk, 'is', [x['id'] for x in entitylist]]],
-				   query_name = 'q::fetchCustomColumns')
+	                        columns = ['code', 'value', 'date_value', 'id', pk],
+	                        fancyfilters = fancyfilters,
+	                        query_name = 'q::fetchCustomColumns')
 	coldata.execute()
-	print('Custom columns: {0:.2f} sec'.format(time.time()-tm))
+	print('Fetched {} custom columns entries in {:.2f} sec'.format(len(coldata), time.time()-tm))
 
 	# Make list of dicts keyed by parent entity
 	cols_per_shot = dict((s['id'],{}) for s in entitylist)
@@ -333,6 +343,8 @@ def fetch(entitylist, inject=True):
 	# For any assetlist columns, replace ids with cached asset data
 	if asset_ids:
 		_resolve_entities(asset_ids, entitylist, schemas)
+fetch_custom_columns = fetch
+
 
 def _resolve_entities(asset_ids, entitylist, schemas):
 	# Make sure we have all affected assets in cache
@@ -404,4 +416,3 @@ def _convert_datatype(datatype, data, key='value', in_place=True):
 		return data
 	else:
 		return value
-fetch_custom_columns = fetch

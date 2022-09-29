@@ -5,7 +5,7 @@ import qshot.qt.qthelpers as qth
 import qshot.gui.toolbar3 as tb3
 import qshot.gui.widgets.statusCombo as statusCombo
 from qshot import loggers
-import gitlog.page.gitlog_config as conf
+import qshot.entities.gitlog.page.gitlog_config as conf
 
 class ToolBar(tb3.ToolBar):
 

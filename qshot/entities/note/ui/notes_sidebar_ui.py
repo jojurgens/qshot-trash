@@ -252,7 +252,7 @@ class Ui_Form(object):
 		self.horizontalLayout_2.setSpacing(1)
 		self.horizontalLayout_2.setObjectName(_fromUtf8("horizontalLayout_2"))
 
-		self.projectMenuButton = ProjectMenuButton2(Form)
+		self.projectMenuButton = ProjectMenuButton(Form)
 		self.projectMenuButton.setMinimumSize(QtCore.QSize(0, 22))
 		self.projectMenuButton.setObjectName(_fromUtf8("projectMenuButton"))
 		self.horizontalLayout_2.addWidget(self.projectMenuButton)
@@ -373,7 +373,7 @@ class Ui_Form(object):
 		self.combo_noteCreatedWhen.setItemText(1, _translate("Form", "On", None))
 		self.combo_noteCreatedWhen.setItemText(2, _translate("Form", "On/After", None))
 
-from qshot.gui.widgets.projectmenu import ProjectMenuButton2
+from qshot.gui.widgets.projectmenu import ProjectMenuButton
 from qshot.qt.widgets.lineEdit2 import FunkyLineEdit
 
 if __name__ == "__main__":

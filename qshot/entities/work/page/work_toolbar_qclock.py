@@ -11,7 +11,7 @@ from qshot.config import tasks as config_tasks
 from qshot.qt.omnibar.entitybar import buildEntityBar
 from qshot.apps.fmsync import filemaker
 from qshot.gui import toolbar3
-from qshot.gui.widgets.projectmenu import ProjectMenuButton2
+from qshot.gui.widgets.projectmenu import ProjectMenuButton
 from qshot.gui.widgets.loginWidget import SelectUserButton
 from qshot.apps.qclock_old.sync_hours_helpers import _log1, _log2, _log3
 

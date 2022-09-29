@@ -12,10 +12,33 @@ if __name__=='__main__':
 	import sys
 	sys.path.insert(0, '..')
 	from resolve import version
+
+	#//storage.qvisten.no/heltsuper/feature/output/cache_anim/q901.0/shots/q901.0_s002.0/main/v001/cache/ cache.qcache
+	#//storage01.qvisten.no/rendertemp/heltsuper/output/groomdata/q901.0/shots/q901.0_s002.0/v001/cache
+	version._ugly_assetsim_hack()
 	version._test_versiondata()
 	version._test_resolve_version()
 	print('All tests passed')
 	sys.exit(1)
+
+def _ugly_assetsim_hack():
+	#/storage01.qvisten.no/rendertemp/heltsuper/output/groomdata/q901.0/shots/q901.0_s002.0/v001/cache
+	v = resolve_version('/qfile01.qvisten.no/temp-storage/heltsuper/output/'
+						'assetsim/q901.0/shots/q901.0_s004.0/main/v001/cache')
+	assert v.code == 'q901.0_s004.0_cache_anim_v001'
+	
+	v = resolve_version('/storage01.qvisten.no/rendertemp/heltsuper/output/'
+						'groomdata/q901.0/shots/q901.0_s002.0/v001/cache')
+	assert v.code == 'q901.0_s002.0_cache_anim_v001'
+	
+	v = resolve_version('storage01/rendertemp/heltsuper/output/groomdata'
+						'/q901.0/shots/q901.0_s004.0/v001/cache')
+	assert v.code == 'q901.0_s004.0_cache_anim_v001'
+	
+	v = resolve_version('//storage.qvisten.no/heltsuper/feature/output/'
+						'cache_anim/q901.0/shots/q901.0_s002.0/main/v001/cache')
+	assert v.code == 'q901.0_s002.0_cache_anim_v001'
+	
 
 from .helpers import normpath, ResolvePathError
 from .project import split_projectdir
@@ -35,6 +58,9 @@ def get_versiondata(path):
 	\\qfile01\storage\purgatory\heltsuper\feature\output\preview\q103.0\shots\q103.0_s004.0\bg-v001
 
 	TODO: Resolve movs
+
+	TODO: rendertemp - currently just an ugly hack
+	'storage01/rendertemp/heltsuper/output/groomdata/q901.0/shots/q901.0_s004.0/v001/cache'
 	"""
 	if isinstance(path, (list, tuple)):
 		return [get_versiondata(p) for p in path]
@@ -49,6 +75,9 @@ def get_versiondata(path):
 	data.pop('remain')
 
 	_outputdir, data['step'], data['seq'], _shotsdir, data['shot'] = tokens[0:5]
+	if data['step'] in ('groomdata', 'assetsim'):
+		# Ugly assetsim resolve
+		data['step'] = 'cache_anim'
 
 	# the first part of each output path is easy to parse
 	#'N:/kutoppen3/feature/output/cache_anim/q027.0/shots/q027.0_s002.0/
@@ -60,6 +89,12 @@ def get_versiondata(path):
 
 	# I guess this part could use a refactor with lots of nifty regex'es,
 	# but I have enough problems already
+	# ['groomdata', 'q901.0', 'shots', 'q901.0_s002.0', 'v001', 'cache']"
+	# some strange bug when running in qapi:
+	#if tokens[0]=='groomdata':
+	#	tok
+	_tokens5 = tokens[5]
+	_len_tokens = len(tokens)
 	if '-v' in tokens[5]:
 		data['version_number'] = tokens[5].split('-')[-1] # need a regex here
 		data['layer'] = tokens[5].split('-')[0]
@@ -91,8 +126,6 @@ def get_versiondata(path):
 	#print('{root:>30} / {step:>10} / {seq} / {shot} / {layer:<5}- {version_number}\n'.format(**data))
 	return data
 
-if __name__=='__main__':
-	_test_versiondata()
 
 def resolve_version(path, sqlalchemy=False, **swallow):
 	"""

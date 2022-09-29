@@ -1,4 +1,5 @@
 import time
+import qshot
 from qshot import Path
 from qshot.qsix import unicode
 

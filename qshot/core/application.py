@@ -618,7 +618,7 @@ class Cache(object):
 	def projects(self):
 		if not self._projectcache:
 			import qshot.api.cache
-			self._projectcache = qshot.api.cache.ProjectCache()
+			self._projectcache = qshot.api.cache.ProjectCache2()
 		return self._projectcache
 
 

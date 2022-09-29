@@ -16,6 +16,7 @@ if __name__=='__main__':
 		x = os.path.dirname(x)
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
+import qshot
 from qshot import api
 from qshot.lib.qdebug import widgets as qdebug_widgets
 import qshot.icons2 as qicons
@@ -25,7 +26,8 @@ import qshot.qt.qthelpers as qth
 import qshot.core
 from qshot.qgrid3.controller import Controller
 import qshot.qt.qtwidgets2 as qtw
-from qshot.gui.widgets.projectmenu import ProjectMenuButton2
+from qshot.gui.widgets.projectmenu import ProjectMenuButton
+
 from qshot.qt.widgets.separator import Separator
 
 from qshot.entities.shot.editor import shot_editor
@@ -182,7 +184,7 @@ class ToolBar(QtGui.QWidget):
 		super(ToolBar, self).__init__(parent)
 		with qtw.VBoxLayout(self) as layout:
 			with qtw.HBoxLayout() as toolBarLayout:
-				self.projectButton = ProjectMenuButton2(self)
+				self.projectButton = ProjectMenuButton(self)
 				self.projectButton.changed.connect(self._changedProject)
 				toolBarLayout.addWidget(self.projectButton)
 

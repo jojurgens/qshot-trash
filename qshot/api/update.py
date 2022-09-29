@@ -363,7 +363,7 @@ def set_column_value(entity_type, ids, column, value, return_type='dict', secret
 			# custcols for entities that have actually changed, and reusing
 			# previously fetched cols for the remaining
 			assert qc.CUSTOM_COLUMNS # ide helper
-			custom_columns.fetch(result)
+			custom_columns.fetch_custom_columns(result)
 	else:
 		raise qshot.exc.ArgumentError('Missing return_type')
 

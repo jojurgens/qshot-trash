@@ -586,6 +586,7 @@ class ProjectCache2(object):
 	* Fetches data for ALL projects EVER
 	* No funky helper methods
 	* Fairly smart
+	* Fetches ALL project data AND custom columns
 	"""
 	_columns = _base.DEFAULT_PROJECT_COLUMNS
 	_all = []
@@ -594,17 +595,25 @@ class ProjectCache2(object):
 	_by_fm = {}
 	_by_projectdir = {}
 	_by_pathunc = {}
+	active_projects = []
+
+	def __init__(self):
+		if not self._all:
+			self._fetch()
+
+	def __iter__(self):
+		ids = sorted(self._by_id)
+		ids
 
 	@classmethod
 	def _fetch(cls):
-		tm = time.time()
+		from .find import _fnd
 		from qshot.projectpaths.resolve import normpath
-		querystr = ("SELECT {} FROM Project WHERE retired=0 AND name NOT LIKE '%z%delete'"
-					.format(', '.join(cls._columns)))
-		projects = db.execute_query(querystr,
-									query_name = 'ProjectCache2',
-									record_class = CachedProject,
-									inject = {'entity_type': 'Project'})
+		tm = time.time()
+		projects = _fnd('Project', add_custom_columns=False, map_entity=True)
+		projects.execute()
+		projects.fetch_custom_columns(all_entities=True)
+
 		cls._all = projects
 		cls._by_code       = {pr.code:      pr for pr in projects}
 		cls._by_id         = {pr.id:        pr for pr in projects}
@@ -613,21 +622,28 @@ class ProjectCache2(object):
 							  pr for pr in projects if pr.path_root}
 		cls._by_pathunc    = {normpath(pr.path_unc):
 							  pr for pr in projects if pr.path_unc}
-		LOG.debug('ProjectCache2: fetched {} projects in {:.2f} seconds'
+		cls.active_projects = [pr for pr in projects if (pr.status or '').lower()=='active'
+							   and pr.code and 'delete' not in pr['code']]
+
+		print('ProjectCache2: fetched {} projects in {:.2f} seconds'
 				  .format(len(cls._all), time.time()-tm))
 
 
+	_memo = object()
 	@classmethod
-	def get(cls, arg):
+	def get(cls, arg, default=_memo):
+		"""Get a single project using it\s id or code as argument"""
 		if not cls._all:
 			cls._fetch()
 
-		from qshot.projectpaths.resolve import normpath
 		if isinstance(arg, (int, long)):
-			return cls._by_id(arg)
+			return cls._by_id[arg]
 		elif not isinstance(arg, basestring):
 			raise TypeError('Expected int or str, got %s' % type(arg))
+
 		if '/' in arg or '\\' in arg:
+			from qshot.projectpaths.resolve import normpath
+			qshot.RAISE_HELL('This ought to be a separate method')
 			args = normpath(arg)
 			if arg in cls._by_projectdir:
 				return cls._by_projectdir[arg]
@@ -638,8 +654,20 @@ class ProjectCache2(object):
 										   'matching argument %s' % arg)
 		elif arg in cls._by_code:
 			return cls._by_code[arg]
+		elif default is not cls._memo:
+				return default
 		else:
-			raise Exception('Unable to resolve project')
+			raise qshot.exc.NothingFoundError("Could not find any project"
+											  " with id or code '%s'" % arg)
+
+	@classmethod
+	def filter(cls, key, value):
+		if not cls._all:
+			cls._fetch()
+		if isinstance(value, basestring):
+			return [pr for pr in cls._all if (pr[key] or '').lower()==value]
+		else:
+			return [pr for pr in cls._all if pr[key]==value]
 
 	@classmethod
 	def all(cls):

@@ -94,6 +94,8 @@ def run(project, shots, steps, render_rootdir='', render_dirs=None,
 		LOG.debug('render_dirs: %s' % render_dirs)
 
 	found_versions = []
+	if sorted(steps) == ['assetsim', 'cache_anim']:
+		steps = ['cache_anim']
 	for shot_id in shot_ids:
 		for step in steps:
 			try:

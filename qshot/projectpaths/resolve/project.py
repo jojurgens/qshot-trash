@@ -24,11 +24,29 @@ def resolve_project(path, entity=False, sqlalchemy=False, return_is_unc=False):
 
 	# We use only lowercase for matching, and remove domain name from unc paths,
 	# since its use is rather inconsistent.
-	# ToDo: We curentlky return the project's original path_root/pathunc instead,
+	# ToDo: We curently return the project's original path_root/pathunc instead,
 	#       of what was provided to this function, but maybe we should return the
 	#       same as what was provided
 	path = simplify_path(path)
 
+	if 'rendertemp' in path or 'temp-storage' in path:
+		# Ugly hack no 381761
+		if 'rendertemp' in path:
+			projectname = path.split('rendertemp/')[1].split('/')[0]
+		else:
+			projectname = path.split('temp-storage/')[1].split('/')[0]
+
+		if entity:
+			project = find_one('Project', code=projectname)
+		elif sqlalchemy:
+			from qshot.sql.model import Project
+			project = Project.find_one(Project.code==projectname)
+		else:
+			project = ProjectCache2.get(projectname)
+		if return_is_unc:
+			return project, True
+		else:
+			return project
 
 	# Fetch ALL projects from database in order to find a matching path_root
 	# or path_unc. I've tried a million ways over the years to make this
@@ -93,24 +111,41 @@ def split_projectdir(path, return_data=False):
 	# remainder of path is retured lowercase.
 	path = normpath(path)
 	path_simplified = simplify_path(path)
-	project, is_unc = _resolve_project(path, return_is_unc=True)
-
-	data = {'project': project, 'is_unc': is_unc}
-
-	if is_unc:
-		data['root'] = Path(project.path_unc)
-		rootdir_simplified = simplify_path(project.path_unc)
-
-		if path_simplified.startswith(rootdir_simplified):
-			data['remain'] = _split_projectdir_get_remain(path, path_simplified, rootdir_simplified)
-		elif path.startswith(project.path_unc):
-			data['remain'] = _split_projectdir_get_remain(path, path_simplified, rootdir_simplified)
+	if 'rendertemp' in path or 'temp-storage' in path:
+		# _ugly_assetsim_hack()
+		splat = Path(path).splitall()
+		if splat[2]=='output':
+			# Different behaviour on Python 3.10? We keep getting different 
+			# results with QApi 
+			data = {
+				'root': Path(*splat[:2]),
+				'remain': '/'.join(splat[2:])
+			}
+		else:
+			data = {
+				'root': Path(*splat[:3]),
+				'remain': '/'.join(splat[3:])
+			}
+		data['project'], data['is_unc'] = _resolve_project(path, return_is_unc=True)
 	else:
-		data['root'] = Path(project.path_root)
-		rootdir_simplified = simplify_path(project.path_root)
+		project, is_unc = _resolve_project(path, return_is_unc=True)
 
-		if path_simplified.startswith(rootdir_simplified):
-			data['remain'] = _split_projectdir_get_remain(path, path_simplified, rootdir_simplified)
+		data = {'project': project, 'is_unc': is_unc}
+
+		if is_unc:
+			data['root'] = Path(project.path_unc)
+			rootdir_simplified = simplify_path(project.path_unc)
+
+			if path_simplified.startswith(rootdir_simplified):
+				data['remain'] = _split_projectdir_get_remain(path, path_simplified, rootdir_simplified)
+			elif path.startswith(project.path_unc):
+				data['remain'] = _split_projectdir_get_remain(path, path_simplified, rootdir_simplified)
+		else:
+			data['root'] = Path(project.path_root)
+			rootdir_simplified = simplify_path(project.path_root)
+
+			if path_simplified.startswith(rootdir_simplified):
+				data['remain'] = _split_projectdir_get_remain(path, path_simplified, rootdir_simplified)
 
 	if 'remain' not in data:
 		raise ResolvePathError('Failed to split path on projectdir')

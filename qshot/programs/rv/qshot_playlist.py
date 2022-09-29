@@ -1,10 +1,15 @@
 """
-This script has completely exploded during 2021. As soon as we have
-completely switched back to image sequence versions - no more of that
-stupid Maya playblast crap that certain people insisted on, we will write
-a completely new and clean playlist builder. We might keep this for
-playinng stuff that is older than 2021, though - too many backwards
-compatibility hacks to deal with otherwise.
+There may be cases some rare where Rv crashes instantly when trying to load
+a corrupted mov
+
+The timeline shows frame numbers starting at 0 for each shot, rather than
+the actual frame numbers
+
+Handles not fully supported yet
+
+Though highly unlikely, there MAY be cases where the mov is older than the newest
+image sequence. Usually this will happen if something has been blasted/rendered,
+but `Search for New Version` has failed to run for some reason
 """
 
 from __future__ import print_function
@@ -18,6 +23,8 @@ import qshot.programs.rv.qshot_playlist_2021 as fuck
 LOG = loggers.getLogger(__name__)
 DEFAULT_FPS = 24 # dbconfig
 PLAY_MOVIES = True
+
+DEPRECATE_ALL_CRAP = True
 
 def get_playlist_from_tasks(tasks, proxy, error_callback=None):
 	from qshot.programs.rv.rv import RV_DEFAULTS
@@ -199,6 +206,8 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 			if e['version_latest']['blast_version']==66:
 				idiotic_hack = fuck.get_rid_of_stupid_aanerud_crap(e, e['version_latest'], OPTIONS)
 				if idiotic_hack:
+					if DEPRECATE_ALL_CRAP:
+						qshot.RAISE_HELL('DEPRECATE_CRAP')
 					playback_shots.append(idiotic_hack)
 					continue
 
@@ -255,7 +264,27 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 				# same as above?
 				cut['audio'] = _AudioPath((cut['_entity']['project']['path_root']\
 				                           + '/' + cut['audio']), 'audio-4')
+
+	if OPTIONS['play_mov_2022']:
+		_use_movs(playback_shots)
 	return OPTIONS, playback_shots
+
+def _use_movs(playlist):
+	import qshot.projectpaths.version_path as vp
+	replaced = []
+	for entry in playlist:
+		version = entry['_version']
+		if version['date_dnxhd'] and version['newest']:
+			if version['date_dnxhd'] > version['newest']:
+				movpath = vp.movie_path(version)
+				if movpath.exists():
+					entry['source']  = _SourcePath(movpath, 'replaced imseq with mov')
+					entry['audio']   = _AudioPath('', 'replaced imseq with mov')
+					entry['audio']   = _AudioOffset(0, 'replaced imseq with mov')
+					entry['cut_in']  = _FrameNumber(0, 'replaced imseq with mov')
+					entry['cut_out'] = _FrameNumber(version['length'], 'replaced imseq with mov')
+					replaced.append(entry)
+	return replaced
 
 
 def _add_shot(playback_shots, entities, e, OPTIONS):
@@ -294,18 +323,6 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 
 	# -------------------------------------------------------------------------
 
-	if (version['step'].startswith('animatic')
-	    and version['projectname'] in ('kardemommeby', 'heltsuper')
-	    and OPTIONS['animatic_imseq']):
-		# We'll just keeping piling up ugly hacks here. This entire module will
-		# be rewritten from scratch very soon (2021-10)
-		cut = fuck._animatic_shot_2021(e, version)
-		if cut:
-			playback_shots.append(cut)
-			return cut
-
-	# -------------------------------------------------------------------------
-
 	# GET IN/OUT
 	ANOTHER_FUCKING_BUG_FUCK_FUCK_FUCK = False
 	if (version['step'].startswith('animatic') \
@@ -341,6 +358,8 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 			    and not OPTIONS['prioritize_mov']
 			    and (version['path_base']==''
 			         or version['path_base'].lower().endswith('mov'))):
+				if DEPRECATE_ALL_CRAP:
+					qshot.RAISE_HELL('DEPRECATE_CRAP')
 				cut_in, cut_out = (_FrameNumber(0, 'silly mov hack shit - start'),
 				                   _FrameNumber(version['length'], 'silly mov hack shit - end'))
 			else:
@@ -392,6 +411,10 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 			if (fucking_mov_after_all
 				or (version['path_movie']
 				    and (prio_mov or not version['path_proxy']))):
+
+				if DEPRECATE_ALL_CRAP:
+					qshot.RAISE_HELL('DEPRECATE_CRAP')
+
 				#force_imgseq = False
 				if version['path_proxy']:
 					# If both imseq and movie on version, check date on both and use newest.
@@ -468,8 +491,10 @@ def _add_version(playback_shots, version, OPTIONS):
 	source, audio, audio_offset_frames = None, None, 0
 
 	if version['blast_version']==66:
-		idiotic_hack = fuck.get_rid_of_stupid_aanerud_crap(None, version)
+		idiotic_hack = fuck.get_rid_of_stupid_aanerud_crap(None, version, OPTIONS)
 		if idiotic_hack:
+			if DEPRECATE_ALL_CRAP:
+				qshot.RAISE_HELL('DEPRECATE_CRAP')
 			playback_shots.append(idiotic_hack)
 			return
 
@@ -478,7 +503,7 @@ def _add_version(playback_shots, version, OPTIONS):
 	if OPTIONS['format']=='fullres':
 		pass #source = _SourcePath(version['path_fullres'], '_add_shot > fullres')
 
-	elif version['path_movie'] and OPTIONS['prioritize_mov']:
+	elif not DEPRECATE_ALL_CRAP and version['path_movie'] and OPTIONS['prioritize_mov']:
 		# This is the same code as in _add_shot - we'll merge it once both are stable
 		if version['path_proxy']:
 			# If both imseq and movie on version, check date on both and play newest.
@@ -506,6 +531,8 @@ def _add_version(playback_shots, version, OPTIONS):
 			play_movie = True
 
 	if play_movie:
+		if DEPRECATE_ALL_CRAP:
+			qshot.RAISE_HELL('DEPRECATE_CRAP')
 		source = _SourcePath(version['path_movie_resolved'],
 		                     '_add_version > movie')
 		if version['step'] not in ('previz', 'layout', 'block', 'anim'):
@@ -520,6 +547,8 @@ def _add_version(playback_shots, version, OPTIONS):
 								if OPTIONS['format']=='fullres'
 								else version['path_proxy']), '_add_version > ingseq')
 		if source[-3:] in ('mp4', 'avi', 'mov'):
+			if DEPRECATE_ALL_CRAP and 'animatic' not in version['step'].lower():
+				qshot.RAISE_HELL('DEPRECATE_CRAP')
 			cut_in, cut_out = (_FrameNumber(0, 'version:zero with head fuck this shits'),
 				               _FrameNumber(version['length'], 'version: length with tail, fuck this shits'))
 			audio = _AudioOffset(0, 'No fucking audio fuck fuck fuck')

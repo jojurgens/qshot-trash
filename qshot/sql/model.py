@@ -2100,6 +2100,8 @@ class GitLog(Base, DeclarativeBase):
 	sha         = sq.Column(sq.String(256))
 	author      = sq.Column(sq.String(64))
 	date        = sq.Column(sq.DateTime)
+	year        = sq.Column(sq.Integer)
+	month       = sq.Column(sq.Integer)
 	message     = sq.Column(sq.VARCHAR(2222))
 
 

@@ -548,7 +548,8 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 		self.addMenu(self.thumbnailMenu)
 
 	def makeAction(self, *args, **kwargs):
-		return makeAction(self, *args, **kwargs)
+		parent = kwargs.pop('parent', self)
+		return makeAction(parent, *args, **kwargs)
 
 	def _emit_signal(self, what, signal, *args):
 		self._log.debug('emit '+what)

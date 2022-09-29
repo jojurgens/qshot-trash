@@ -27,7 +27,7 @@ class PageManager(QtGui.QWidget):
 	pages = {
 	    'standalone_pages': ['Help', 'Project', 'MyTasks', 'Tasks', 'ColumnSchema',
 	                         'User', 'Note', 'Ticket', 'Candidate', 'Computer',
-	                         'SmLightSetup', 'TaskWork', 'Work', 'Role', 
+	                         'SmLightSetup', 'TaskWork', 'Work', 'Role',
 	                         'Qa_activities', 'Qa_hours', 'Skattefunn',
 	                         ],
 
@@ -118,7 +118,7 @@ class PageManager(QtGui.QWidget):
 
 			self._log.debug('Call addPage() to build project page')
 			page = self.addPage(etype, project=project,
-			                            select_initial_entity=select_initial_entity)
+			                    select_initial_entity=select_initial_entity)
 			self.pages[etype][project['code']] = page
 
 		if etype=='Help':
