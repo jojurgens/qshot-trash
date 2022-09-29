@@ -9,6 +9,7 @@ from qshot import loggers
 from qshot.qt import QtCore as Qc
 from qshot.qt import QtGui as Qu
 from qshot.qt import Qt
+import qshot.qt.qthelpers as qth
 from qshot import Path
 QtCore, QtGui = Qc, Qu
 
@@ -28,6 +29,44 @@ if CONFIG.debug['reload_menu']:
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	_log = loggers.getLogger(__name__+'.ViewContextMenu')
+
+	def add_items_first(self, showColumnName=True):
+		#conf = self.first.kolumnConfig
+		#if conf.code!='thumbnail' and showColumnName:
+		#	self.makeAction(conf.nicename, enabled=False)
+
+		if self.first.sourcedata['entity_type'] in ('Shot', 'Version'):
+			self.makeAction("QuickPlay (q)",
+			                lambda: self.signal_command.emit('_showPlayerPopup',
+															 {'entities': self.selectedEntities()}),
+			                icon = qicons.film.play_smallArrow_darktheme,
+			                enabled = len(self.selectedEntities())==1)
+
+		if self.first.sourcedata['entity_type'] == 'Shot':
+			playbackMenu = QtGui.QMenu(self)
+			playbackMenu.setTitle('Playback')
+			self.addMenu(playbackMenu)
+
+			self.makeAction("Play Sequence",
+							lambda: self.signal_command.emit('play', {'play_all_shots_in_sequence': True}),
+			                icon = qicons.film.play_smallArrow_darktheme,
+			                enabled = len(self.selectedEntities())==1,
+							parent = playbackMenu)
+
+			self.makeAction("Play with Neighbor Shots",
+							lambda: self.signal_command.emit('play', {'play_neighbors': True}),
+							icon = qicons.film.play_smallArrow_darktheme,
+							tooltip = qhelp.play_neighbors,
+							enabled = len(self.selectedEntities())==1,
+							parent = playbackMenu)
+
+			if self.first.sourcedata['projectname'] in ('kardemommeby', 'heltsuper', 'kutoppen3'):
+				self.makeAction("Play Animatic",
+					            lambda: self.signal_command.emit('play', {'play_animatic_hack': True}),
+					            icon = qicons.apps.vlc,
+								parent = playbackMenu)
+		super(ViewContextMenu, self).add_items_first(showColumnName=False)
+
 
 	def add_items(self):
 		self._log.debug('')
@@ -49,25 +88,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 								icon = qicons.shotgun.Shot,
 								tooltip = qhelp.shot_load_all_shots_in_seq)
 				self.addSeparator()
-
-			self.makeAction("Play Sequence",
-			                lambda: self.signal_command.emit('play', {'play_all_shots_in_sequence': True}),
-			                icon = qicons.film.play_smallArrow_darktheme,
-			                enabled = len(self.selectedEntities())==1)
-
-			self.makeAction("Play with Neighbor Shots",
-			                lambda: self.signal_command.emit('play', {'play_neighbors': True}),
-			                icon = qicons.film.play_smallArrow_darktheme,
-			                tooltip = qhelp.play_neighbors,
-			                enabled = len(self.selectedEntities())==1)
-
-			if self.first.sourcedata['projectname'] in ('kardemommeby', 'heltsuper'):
-				self.makeAction("Play Animatic",
-					            lambda: self.signal_command.emit('play', {'play_animatic_hack': True}),
-					            icon = qicons.apps.vlc,
-					            #tooltip = qhelp.play_neighbors,
-					            #enabled = len(self.selectedEntities())==1
-					            )
 
 		stopMotion = (project.get('technique').lower()=='stop motion'
 					  and project['code']!=qshot.KARDEMOMMEBY)
