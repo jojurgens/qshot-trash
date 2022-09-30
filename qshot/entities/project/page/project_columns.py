@@ -22,29 +22,29 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 			('fm',                'Filemaker id', 'int',      True,   {'hidden': True}),
 
 			ProjectTypeColumn(gridConfig=self.gridConfig), # project_type
-			('brand',            'Brand',     'str',      True,   True),
-			('campaign',          '',          'str',      True,   True),
-			('client',            '',          'str',      True,   None),
-			('agency',            '',          'str',      True,   True),
-			('name',              'Name',      'str',      True,   None),
-			('code',              'Code',      'str',      True,   {'hidden': True}),
+			('brand',            'Brand',          'str',      True,   True),
+			('campaign',          '',              'str',      True,   True),
+			('client',            '',              'str',      True,   None),
+			('agency',            '',              'str',      True,   True),
+			('name',              'Name',          'str',      True,   None),
+			('code',              'Code',          'str',      True,   {'hidden': True}),
 			ProjectTechniqueColumn(gridConfig=self.gridConfig), # technique
 			ProjectStatusColumn(gridConfig=self.gridConfig),    # status
-			('year',              '',            'int',      True,   None),
+			('year',              '',              'int',      True,   None),
 
-			('pitch',             '',            'bool',     True, {'hidden': True}),
-			('qshot',             '',            'bool',     True, {'hidden': True}),
+			('pitch',             '',              'bool',     True, {'hidden': True}),
+			('qshot',             '',              'bool',     True, {'hidden': True}),
 
-			('resolution',       '',            'str',       True,  {'hidden': False}),
-			('fps',               '',           'int',       True,  {'hidden': False}),
+			('resolution',        '',              'str',      True,  {'hidden': False}),
+			('fps',               '',              'int',      True,  {'hidden': False}),
 
 
-		    ('properties',           '',        'str',      True,  {'wordwrap':True}),
-			('description',       '',           'str',      True,  {'wordwrap':True,
+		    ('properties',        '',              'str',      True,  {'wordwrap':True}),
+			('description',       '',              'str',      True,  {'wordwrap':True,
 		                                                             'lineBreaks': False}),
 		    tagEditor.TagColumn1(code='tag_str'),
-			('start_date',        '',            'date',      False, {'hidden': True}),
-			('due_date',          '',            'date',      False, {'hidden': True}),
+			('start_date',        '',              'date',     False, {'hidden': True}),
+			('due_date',          '',              'date',     False, {'hidden': True}),
 			PathColumn(code='path_root', nicename='ProjectDir', wordwrap=True),
 			PathColumn(code='path_unc',  nicename='ProjectUnc', wordwrap=True),
 			PathColumn(code='path_movie', nicename='Movie', wordwrap=True, hidden=True, columnGroup='Paths'),

@@ -20,15 +20,20 @@ class Project(_b.EntityBase, _b.DeclarativeBase,
 
 	# main data
 	name         = sq.Column(sq.Unicode(256),   nullable=True)
-	client       = sq.Column(sq.Unicode(256),   nullable=True, doc='Deprecated - will be replaced with Brand')
+	client       = sq.Column(sq.Unicode(256),   nullable=True,
+							 doc='Deprecated - will be replaced with Brand')
+	brand        = sq.Column(sq.Unicode(256),   default='')
+	campaign     = sq.Column(sq.Unicode(256),   default='')
 	project_type = sq.Column(sq.String(32),     default='')
 	technique    = sq.Column(sq.String(32),     default='')
 	status       = sq.Column(sq.String(32),     default='')
+	stage        = sq.Column(sq.String(32),     default='')
 	description  = sq.Column(sq.Unicode(2000))
 	tag_str      = sq.Column(sq.Unicode(512),   default=u'') # this should be named tagstr!
 	properties   = sq.Column(sq.Unicode(2048),  default=u'')
 
-	fm           = sq.Column(sq.Integer,        nullable=True, doc='ID of corresponding entry in FileNaker')
+	fm           = sq.Column(sq.Integer,        nullable=True,
+							 doc='ID of corresponding entry in FileNaker')
 	qshot        = sq.Column(sq.Boolean, default=True)
 
 	# production info
