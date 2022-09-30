@@ -623,7 +623,8 @@ class ProjectCache2(object):
 		cls._by_pathunc    = {normpath(pr.path_unc):
 							  pr for pr in projects if pr.path_unc}
 		cls.active_projects = [pr for pr in projects if (pr.status or '').lower()=='active'
-							   and pr.code and 'delete' not in pr['code']]
+							   and pr.code and 'delete' not in pr['code']
+							   and pr.qshot]
 
 		print('ProjectCache2: fetched {} projects in {:.2f} seconds'
 				  .format(len(cls._all), time.time()-tm))

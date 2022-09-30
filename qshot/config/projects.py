@@ -69,6 +69,21 @@ def statuses(as_dict=False):
 	return _return_values(values, as_dict)
 _project_statuses = statuses
 
+def project_stage(as_dict=False):
+	# This will eventually be moved to the database
+	values =  [
+		{'code': 'Pitch'         },
+		{'code': 'Financing'     },
+		{'code': 'Screenplay'    },
+		{'code': 'Design'        },
+		{'code': 'PreProduction' },
+		{'code': 'Asset'         },
+		{'code': 'Animation'     },
+		{'code': 'PostProduction'},
+		{'code': 'Marketing'     },
+	]
+	return _return_values(values, as_dict)
+
 def project_types(as_dict=False):
 	# This will eventually be moved to the database
 	values = [

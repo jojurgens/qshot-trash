@@ -4,6 +4,7 @@ import qshot.icons2 as qicons
 from qshot import loggers
 from qshot.gui.columns.path_columns import PathColumn
 import qshot.gui.columns.icon_columns as icon_columns
+import qshot.gui.widgets.tagEditor as tagEditor
 
 
 class ColumnConfig(qgrid.columns.ColumnConfig2):
@@ -21,25 +22,29 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 			('fm',                'Filemaker id', 'int',      True,   {'hidden': True}),
 
 			ProjectTypeColumn(gridConfig=self.gridConfig), # project_type
-			('client',            'Client',     'str',      True,   None),
-			('agency',            '',            'str',      True,   None),
-			('name',              'Name',        'str',      True,   None),
-			('code',              'Code',        'str',      True,   {'hidden': True}),
+			('brand',            'Brand',     'str',      True,   True),
+			('campaign',          '',          'str',      True,   True),
+			('client',            '',          'str',      True,   None),
+			('agency',            '',          'str',      True,   True),
+			('name',              'Name',      'str',      True,   None),
+			('code',              'Code',      'str',      True,   {'hidden': True}),
 			ProjectTechniqueColumn(gridConfig=self.gridConfig), # technique
 			ProjectStatusColumn(gridConfig=self.gridConfig),    # status
 			('year',              '',            'int',      True,   None),
 
-			('pitch',             '',            'bool',     False, {'hidden': True, 'private':True}),
+			('pitch',             '',            'bool',     True, {'hidden': True}),
+			('qshot',             '',            'bool',     True, {'hidden': True}),
 
 			('resolution',       '',            'str',       True,  {'hidden': False}),
 			('fps',               '',           'int',       True,  {'hidden': False}),
 
 
 		    ('properties',           '',        'str',      True,  {'wordwrap':True}),
-			('description',       '',            'str',      True,  {'wordwrap':True,
+			('description',       '',           'str',      True,  {'wordwrap':True,
 		                                                             'lineBreaks': False}),
-			##('start_date',        '',            'date',      False, {'hidden': True}),
-			##('due_date',          'Deadline',    'date',      False, {'hidden': True}),
+		    tagEditor.TagColumn1(code='tag_str'),
+			('start_date',        '',            'date',      False, {'hidden': True}),
+			('due_date',          '',            'date',      False, {'hidden': True}),
 			PathColumn(code='path_root', nicename='ProjectDir', wordwrap=True),
 			PathColumn(code='path_unc',  nicename='ProjectUnc', wordwrap=True),
 			PathColumn(code='path_movie', nicename='Movie', wordwrap=True, hidden=True, columnGroup='Paths'),

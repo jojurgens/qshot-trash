@@ -350,8 +350,7 @@ class ColumnConfig2(ColumnConfig):
 class ColumnConfig3(ColumnConfig2):
 
 	def __init__(self, project, gridConfig):
-		self._refactoringStuff(project, gridConfig)
-
+		self.project, self.gridConfig = project, gridConfig
 		self.settings = self.args = self._setColumnArgs()
 		self._columns_config = self.getColumnsData()
 		if self._insert_tasks_after_column:
@@ -363,8 +362,6 @@ class ColumnConfig3(ColumnConfig2):
 		self.setColumnColors()
 		self.setHeaderToolTips()
 
-
-	# More refactor fun
 	def createColumnEntries(self, auditing=True):
 		self.columns = []
 		check_dupes = []

@@ -374,7 +374,7 @@ class PlaybackSettingsMenu(SettingsMenu):
 		#tip_proxy   = 'Play compressed proxy/lowres version (usually jpg/png)'
 		self.addSeparator()
 
-		if self.project.code in ('kajsakavat', 'kutoppen3'):
+		if self.project['code'] in ('kajsakavat', 'kutoppen3'):
 			self.createAction('Play Movie version (beta)', 'play_mov_2022',
 							  lambda x: self.setSettingsValue('play_mov_2022',
 															  not PLAYBACK['play_mov_2022']),
