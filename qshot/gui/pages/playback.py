@@ -444,7 +444,8 @@ class PlaybackSettingsMenu(SettingsMenu):
 
 		if self.project['code'] in ('kajsakavat', 'kutoppen3'):
 			play_mov = options['play_mov_2022']
-			for option in ('play_audio', 'proxy', 'fullres', 'audio_offset'):
+			for option in ('play_audio', 'proxy', 'fullres',
+						   'audio_offset', 'play_handles', 'setAudioOffset'):
 				self._actions[option].setDisabled(play_mov)
 
 		self._actions['play_audio'].setChecked(options['play_audio'])
@@ -452,11 +453,12 @@ class PlaybackSettingsMenu(SettingsMenu):
 			self._actions['play_audio'].setDisabled(
 				options['rvpush']=='merge' or not play_in_rv)
 
-		for k in ['matte_185_66','rvpush_new', 'setAudioOffset',
-	              'rvpush_replace','raw','matte','rvpush_merge',
-	              'matte_185_100', 'crop_185',]:
-			if k in self._actions:
-				self._actions[k].setEnabled(play_in_rv)
+		# DJV playback
+		#for k in ['matte_185_66','rvpush_new', 'setAudioOffset',
+	    #          'rvpush_replace','raw','matte','rvpush_merge',
+	    #          'matte_185_100', 'crop_185',]:
+		#	if k in self._actions:
+		#		self._actions[k].setEnabled(play_in_rv)
 
 		# 'Merge w currently playing' is broken
 		self._actions['rvpush_merge'].setDisabled(True)
