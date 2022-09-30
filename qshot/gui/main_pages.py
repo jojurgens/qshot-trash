@@ -12,6 +12,7 @@ import qshot.qt.spyder.icon_manager as ima
 import qshot.qt.style as qtstyle
 import qshot.qt.qthelpers as qth
 import qshot.sql.helpers as sqh
+from qshot.apps import qproject
 
 SPLASHSCREEN.showMessage('qshot.gui.pages.entity_page')
 tm = time.time()
@@ -25,10 +26,10 @@ RESTORE_TAB_SELECTION = False # crashy
 
 class PageManager(QtGui.QWidget):
 	pages = {
-	    'standalone_pages': ['Help', 'Project', 'MyTasks', 'Tasks', 'ColumnSchema',
-	                         'User', 'Note', 'Ticket', 'Candidate', 'Computer',
-	                         'SmLightSetup', 'TaskWork', 'Work', 'Role',
-	                         'Qa_activities', 'Qa_hours', 'Skattefunn',
+	    'standalone_pages': ['Help', 'MyTasks', 'Tasks', 'ColumnSchema',
+	                         'User', 'Note', 'Ticket', 'Candidate',
+	                         'SmLightSetup', 'TaskWork', 'Work',
+	                         'Qa_hours', 'Skattefunn',
 	                         ],
 
 	    'Note': {},
@@ -49,6 +50,7 @@ class PageManager(QtGui.QWidget):
 	    'Cutlist': {},
 	    qshot.constants.GALLERY:{}
 	}
+	pages['standalone_pages'].extend(qproject.ENTITY_TYPES)
 	for p in pages['standalone_pages']:
 		pages[p] = None # backw comp
 	del p

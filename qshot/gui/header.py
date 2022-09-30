@@ -130,6 +130,15 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 		self.button_open_projectdir.setIcon(qicons.folder_open.getQIcon())
 		self.button_open_projectdir.clicked[bool].connect(self.openProjectDir)
 		#self._setup_noteCountLabel()
+		self.toggleBar(qproject=False)
+		self.widget.setMaximumHeight(100)
+
+	def toggleBar(self, qproject=False):
+		qprojectCurrent = self.subTopBar_qproject.isVisible()
+		self.subTopBar.setVisible(not qproject)
+		self.subTopBar_qproject.setVisible(qproject)
+		if not qproject and qprojectCurrent:
+			QtGui.QApplication.processEvents()
 
 	def _setupMenuBar(self):
 		self._mainMenuBarHack = menus.MainMenuBar(self, self.menuBar)
@@ -502,6 +511,11 @@ class ProjectNavBar(object):
 		self._header.pageLink_Pages.setMenu(menu)
 		self._header.pageLink_Pages.setMinimumWidth(63)
 		self._header.pageButtonMenu = menu
+
+		if qshot._QPROJECT:
+			menu = custom_pages.QProjectPagesMenu(self._header.pageButtonMenu,
+												  self._header)
+			self._header.pageLink_qprojectPages.setMenu(menu)
 
 	def switchSHIT(self, project, page_type):
 		self._mainWindow.setPage(page_type, project)

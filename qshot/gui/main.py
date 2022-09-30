@@ -112,6 +112,7 @@ import qshot.application
 import qshot.config as CONFIG
 import qshot.commands
 import qshot.icons2 as qicons
+from qshot.apps import qproject
 
 import qshot.ui.icons.qrc
 _timing._time_load('main packages', _tm)
@@ -912,7 +913,16 @@ class PageLoader(object):
 	def _setPage(self, pageType, project=None, setProject=True,
 	             caller='PageLoader', addToHistory=True,
 	             newStyleCustomPage2017=False, **kwargs):
+
+
 		self._log.debug('Set page: %s/%s' % (pageType, project['code'] if project else None))
+
+		if qshot._QPROJECT:
+			if pageType=='ProjectsMain':
+				pageType = 'Project'
+			if pageType=='activities':
+				pageType = 'Qa_activities'
+			self.w.gui.toggleBar(pageType in qproject.ENTITY_TYPES)
 
 		if pageType=='PlayItem':
 			pageType = 'Playlist' # PlayList/PlayItem hack #93810

@@ -1,4 +1,4 @@
-__all__ = ['CustomPagesMenu','buildPage']
+__all__ = ['CustomPagesMenu', 'QProjectPagesMenu', 'buildPage']
 import os
 import imp
 import qshot
@@ -78,6 +78,31 @@ class CustomPagesMenu(QtGui.QMenu):
 
 		qth.makeAction(self, 'Help',
 				       lambda: self._setPageHack('Help', None))
+
+		self.setStyleSheet(qtstyle.STYLESHEET.headerStyle('headerMenu'))
+
+	def _setPageHack(self, pageType, project, newStyleCustomPage2017=False):
+		from  qshot.gui import main_pages
+		if pageType not in main_pages.PageManager.pages['standalone_pages'] \
+		   and project and project['code'] not in ('qvisten_assets', 'all_versions'):
+			qshot.RAISE_HELL('Not a standalone page')
+			return
+
+		# Yeah, I know. Use signals for this
+		self._header._parent.setPage(pageType, project,
+		                             newStyleCustomPage2017=newStyleCustomPage2017, caller='PagesMenu')
+		self._header.pageLink_Pages.setChecked(True)
+
+
+
+class QProjectPagesMenu(CustomPagesMenu):
+	# TODO: Auto discovery of page modules in this folder, and maybe in some plugin folders
+	def __init__(self, parent, header):
+		QtGui.QMenu.__init__(self, parent)
+		self._header = header
+
+		qth.makeAction(self, 'Departments',
+	                   lambda: self._setPageHack('Department', None))
 
 		self.setStyleSheet(qtstyle.STYLESHEET.headerStyle('headerMenu'))
 
