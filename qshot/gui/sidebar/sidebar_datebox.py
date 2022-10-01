@@ -1,3 +1,7 @@
+# Removed Version box Oldest/Newest/Either radioButtons. Not terribly intuitive
+# and most likely nobody cares and only want to search for 'newest' in any case.
+# Last seen in 027b349377b9da85ad1bf93b217e24250cf784c8
+
 from __future__ import print_function
 import time
 from datetime import timedelta
@@ -20,7 +24,6 @@ class DateBox(sidebar_box2.Box2):
 	signal_box_is_dirty = QtCore.pyqtSignal(bool)
 	signal_box_changed_2015 = QtCore.pyqtSignal()
 	import qshot.ui.sidebar_datebox.sidebar_date_ui as _ui_file
-	import qshot.ui.sidebar_datebox.sidebar_assetfile_date_ui as _ui_file
 
 	_log = loggers.getLogger('qshot.SIDEBAR.taskbox.DateBox')
 
@@ -162,9 +165,6 @@ class VersionDateBox(DateBox):
 	signal_box_changed_2015 = QtCore.pyqtSignal()
 	import qshot.ui.sidebar_datebox.sidebar_version_date_ui as _ui_file
 
-	_oldest_column = 'oldest'
-	_newest_column = 'newest'
-
 	def hasFilters(self):
 		return self.isActive()
 
@@ -194,37 +194,14 @@ class VersionDateBox(DateBox):
 		##	pprint.pprint(conditions)
 		return conditions
 
-	def _fromDateClause(self, oldest, newest, oldest_or_newest,
-	                    start_date, end_date, before_after, **swallow):
+	def _fromDateClause(self, start_date, end_date, before_after, **swallow):
 		clause_operators = {'On/Before': kw.smaller_or_equal,
 			                'On': 'is',
 			                'On/After': kw.larger_or_equal}
-
-		if oldest_or_newest:
-			oldest = date_clause(self._oldest_column, clause_operators[before_after],
-								 start_date, end_date)
-			newest = date_clause(self._newest_column, clause_operators[before_after],
-								 start_date, end_date)
-			cond = {
-			    '_whatsthis': 'VersionDateBox._fromDateClause - oldest_or_newest',
-			    'conditions': [
-			        {
-			            'conditions': oldest,
-			            'operator': 'all'
-			        },
-			        {
-			            'conditions': newest,
-			            'operator': 'all'
-			        }
-			    ],
-			    'operator': 'any'
-			}
-			return cond
-		else:
-			column = self._oldest_column if oldest else self._newest_column
-			clauses = date_clause(column, clause_operators[before_after],
-			                       start_date, end_date)
-			return clauses
+		clauses = date_clause('newest',
+							  clause_operators[before_after],
+							  start_date, end_date)
+		return clauses
 
 	def appPrefs_boxApplyState(self, blockSignals=True):
 		for k, v in self._appPrefsPassToBox.items():
@@ -234,8 +211,9 @@ class VersionDateBox(DateBox):
 				qth.setValue2(self.gui.enableFilters, v, blockSignals=blockSignals)
 				self.setActive(v)
 			elif not k.startswith('-hello'):
-				widget = getattr(self.gui, 'w_'+k)
-				qth.setValue2(widget, v, blockSignals=blockSignals)
+				widget = getattr(self.gui, 'w_'+k, None)
+				if widget:
+					qth.setValue2(widget, v, blockSignals=blockSignals)
 
 
 class ShotVersionDateBox(VersionDateBox):
@@ -282,14 +260,11 @@ class ShotVersionDateBox(VersionDateBox):
 			}
 		if self._previousConditions==conditions:
 			if self._previousCall and time.time()-self._previousCall < 1:
-				#print('RESUSE PREVIOUS RESULT')
-				# Avoid firing several identical querues in a row
+				# Reuse previous result, so that we avoid firing several
+				# identical queries in a row
 				self._previousCall = time.time()
 				return self._previousResult
 		self._previousConditions = conditions
-		##if PRINT_CONDITIONS:
-		##	print('VERSIONS PRE-QUERY')
-		##	pprint.pprint(conditions)
 
 		versions = api._fnd('Version', conditions=conditions, map_entity=False,
 		                    columns=['code','id','shotname','shot_id','newest','oldest'],
@@ -339,8 +314,40 @@ class __TaskDateBox(DateBox): # not in use
 
 
 class SlateDateBox(VersionDateBox):
-	_oldest_column = 'shoot_start'
-	_newest_column = 'shoot_end'
+	import qshot.ui.sidebar_datebox.sidebar_slate_date_ui as _ui_file
+
+	def _fromDateClause(self, oldest, newest, oldest_or_newest,
+					start_date, end_date, before_after, **swallow):
+		clause_operators = {'On/Before': kw.smaller_or_equal,
+			                'On': 'is',
+			                'On/After': kw.larger_or_equal}
+
+		if oldest_or_newest:
+			oldest = date_clause('shoot_start', clause_operators[before_after],
+								 start_date, end_date)
+			newest = date_clause('shoot_end', clause_operators[before_after],
+								 start_date, end_date)
+			cond = {
+			    '_whatsthis': 'VersionDateBox._fromDateClause - oldest_or_newest',
+			    'conditions': [
+			        {
+			            'conditions': oldest,
+			            'operator': 'all'
+			        },
+			        {
+			            'conditions': newest,
+			            'operator': 'all'
+			        }
+			    ],
+			    'operator': 'any'
+			}
+			return cond
+		else:
+			column = 'shoot_start' if oldest else 'shoot_end'
+			clauses = date_clause(column, clause_operators[before_after],
+			                       start_date, end_date)
+			return clauses
+
 
 def date_clause(column, operator, date, end_date=None):
 	if operator=='is':
