@@ -153,32 +153,13 @@ def get_playlist_from_tasks(tasks, proxy, error_callback=None):
 	return playlist
 
 
-def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
-                               quicktime_TEMP_HACK=False,
-                               quicktime_TEMP_HACK2=False,
-                               PAGE_TYPE=None, STEP=None, OPTIONS=None,
-                               STEP_when_called_from_another_script=None):
+def get_playlist_from_shotlist(entities, options):
 	"""Extracts Rv playlist data from a list of Shot or Version entities"""
-
-	if page is not None:
-		if OPTIONS or PAGE_TYPE:
-			raise qshot.exc.ArgumentError('Cannot pass both page and page_type/options')
-		OPTIONS = page.config_global['playback'].copy()
-		PAGE_TYPE = page.page_type
-
-	if PAGE_TYPE == 'Sequence':
-		if STEP_when_called_from_another_script:
-			# dont think this is in use - maybe MovieDrop?
-			STEP = STEP_when_called_from_another_script
-		else:
-			print('force date as playback step with sequence')
-			STEP = 'date'#self.step
-
-		entities = api._fnd('Shot', sequence_id=[e['id'] for e in entities], map_entity=False)
-		entities.fetch_master_versions(STEP)
+	OPTIONS = options
+	entity_type = entities[0]['entity_type']
 
 	# --------------------------------------------------------------------------
-	if entities[0]['entity_type']=='Slate':
+	if entity_type=='Slate':
 		entities = _get_slate_versions(entities)
 
 	elif any([e['entity_type']=='Take' for e in entities]):
@@ -203,7 +184,7 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 			if version=='deferred_load':
 				continue
 
-			if e['version_latest']['blast_version']==66:
+			if version['blast_version']==66:
 				idiotic_hack = fuck.get_rid_of_stupid_aanerud_crap(e, e['version_latest'], OPTIONS)
 				if idiotic_hack:
 					if DEPRECATE_ALL_CRAP:
@@ -239,18 +220,18 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 
 				_add_shot(playback_shots, entities, e, OPTIONS)
 
-		elif PAGE_TYPE == 'Version':
+		elif entity_type == 'Version':
 			_add_version(playback_shots, e, OPTIONS)
 
-		elif PAGE_TYPE == constants.PLAYLIST_PAGETYPE: # constants.PLAYLIST_PAGETYPE
-			_add_cutitem(e, PAGE_TYPE, playback_shots, OPTIONS)
+		elif entity_type == constants.PLAYLIST_PAGETYPE: # constants.PLAYLIST_PAGETYPE
+			_add_cutitem(e, entity_type, playback_shots, OPTIONS)
 
-		elif PAGE_TYPE=='Slate':
+		elif entity_type=='Slate':
 			x = _add_slate(e)
 			playback_shots.append(x)
 
 		else:
-			raise NotImplementedError(PAGE_TYPE)
+			raise NotImplementedError(entity_type)
 
 	OPTIONS.pop('playback_format', None)
 ##	OPTIONS.pop('rvpush', None) # cleanup
@@ -471,7 +452,7 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 		'cut_out': cut_out,
 		'rotate':  version.get('rotate', 0),
 		'source':  source,
-		'hello-get_playlist_from_shotlist': 'ddje9ejk'
+		'hello-get_playlist_from'+'_shotlist': 'ddje9ejk'
 	})
 	if not play_movie:
 		playback_shots[-1].update({
@@ -654,7 +635,7 @@ def _add_placeholder(e):
         'source':  _SourcePath(e['code'], 'placeholder'),
         'audio': _AudioPath('', 'placeholder'),
 		'audio_offset_frames': _AudioOffset(0, 'placeholder'),
-        'hello-get_playlist_from_shotlist': '34e34'}
+        'hello-get_playlist_from'+'_shotlist': '34e34'}
 
 def _get_slate_versions(entities):
 	from qshot.sql import model as m
@@ -773,7 +754,7 @@ def _add_slate(e):
 		'source':  version_path.get_path(version),
 		'audio': None,
 		'audio_offset_frames': 0,
-		'hello-get_playlist_from_shotlist': '33jhdfo3'
+		'hello-get_playlist_from'+'_shotlist': '33jhdfo3'
 	}
 
 
