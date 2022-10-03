@@ -43,7 +43,7 @@ class SideBar(sidebar.SideBar):
 	_defaultCollapseState = {
 	    'seqlist': False,
 	    'step': False,
-	    'dates': True,
+	    'dates': False,
 	    c.sb_tasks: True,
 	    'layer': True,
 	    'status': True,
@@ -80,6 +80,14 @@ class SideBar(sidebar.SideBar):
 							   'boxTitle': 'Sequence'}
 
 		# ---------------------------------------------------------------------
+		# DATES
+		bx18[c.sb_date2] = {
+		    'boxClass': sidebar_datebox.VersionDateBox,
+		    'boxTitle': 'Date',
+		    'what': c.sb_date2,
+		    'APPX': self.app18
+		}
+		# ---------------------------------------------------------------------
 		# Step
 		steps3 = config_tasks.get_steps('Shot', self.config_page['projectname'], playable=True)
 
@@ -109,14 +117,6 @@ class SideBar(sidebar.SideBar):
 		    'values': statuses,
 		    'maximumHeight': 200,
 		    'boxSuper': 'ListFilterBox'
-		}
-		# ---------------------------------------------------------------------
-		# DATES
-		bx18[c.sb_date2] = {
-		    'boxClass': sidebar_datebox.VersionDateBox,
-		    'boxTitle': 'Date',
-		    'what': c.sb_date2,
-		    'APPX': self.app18
 		}
 		# ---------------------------------------------------------------------
 		# TASKS

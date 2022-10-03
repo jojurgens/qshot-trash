@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>234</width>
-    <height>130</height>
+    <height>161</height>
    </rect>
   </property>
   <property name="maximumSize">
@@ -23,7 +23,7 @@
    <item>
     <widget class="QCheckBox" name="enableFilters">
      <property name="text">
-      <string>Search by frame date</string>
+      <string>Search by Version Date</string>
      </property>
      <property name="checked">
       <bool>false</bool>
@@ -73,6 +73,31 @@
       <property name="margin">
        <number>0</number>
       </property>
+      <item>
+       <layout class="QHBoxLayout" name="horizontalLayout_5">
+        <item>
+         <widget class="QPushButton" name="b_setThisMonth">
+          <property name="text">
+           <string>This Month</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="b_setThisWeek">
+          <property name="text">
+           <string>This Week</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="b_setToday">
+          <property name="text">
+           <string>Today</string>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </item>
       <item>
        <layout class="QHBoxLayout" name="horizontalLayout_4">
         <item>
@@ -196,8 +221,22 @@
   </customwidget>
  </customwidgets>
  <resources/>
- <connections/>
- <buttongroups>
-  <buttongroup name="buttonGroup"/>
- </buttongroups>
+ <connections>
+  <connection>
+   <sender>w_end_date_enable</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>w_end_date</receiver>
+   <slot>setEnabled(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>88</x>
+     <y>137</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>136</x>
+     <y>137</y>
+    </hint>
+   </hints>
+  </connection>
+ </connections>
 </ui>

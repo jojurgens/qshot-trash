@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>234</width>
-    <height>130</height>
+    <height>161</height>
    </rect>
   </property>
   <property name="maximumSize">
@@ -96,6 +96,31 @@
            </size>
           </property>
          </spacer>
+        </item>
+       </layout>
+      </item>
+      <item>
+       <layout class="QHBoxLayout" name="horizontalLayout_5">
+        <item>
+         <widget class="QPushButton" name="b_setThisMonth">
+          <property name="text">
+           <string>This Month</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="b_setThisWeek">
+          <property name="text">
+           <string>This Week</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="b_setToday">
+          <property name="text">
+           <string>Today</string>
+          </property>
+         </widget>
         </item>
        </layout>
       </item>

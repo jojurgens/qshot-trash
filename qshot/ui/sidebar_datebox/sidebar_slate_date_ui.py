@@ -19,7 +19,7 @@ class Ui_Form(object):
 
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
-		Form.resize(234, 130)
+		Form.resize(234, 161)
 		Form.setMaximumSize(QtCore.QSize(234, 16777215))
 
 		self.verticalLayout_2 = QtGui.QVBoxLayout(Form)
@@ -69,6 +69,22 @@ class Ui_Form(object):
 		spacerItem = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout.addItem(spacerItem)
 		self.verticalLayout_4.addLayout(self.horizontalLayout)
+
+		self.horizontalLayout_5 = QtGui.QHBoxLayout()
+		self.horizontalLayout_5.setObjectName(_fromUtf8("horizontalLayout_5"))
+
+		self.b_setThisMonth = QtGui.QPushButton(self.widget)
+		self.b_setThisMonth.setObjectName(_fromUtf8("b_setThisMonth"))
+		self.horizontalLayout_5.addWidget(self.b_setThisMonth)
+
+		self.b_setThisWeek = QtGui.QPushButton(self.widget)
+		self.b_setThisWeek.setObjectName(_fromUtf8("b_setThisWeek"))
+		self.horizontalLayout_5.addWidget(self.b_setThisWeek)
+
+		self.b_setToday = QtGui.QPushButton(self.widget)
+		self.b_setToday.setObjectName(_fromUtf8("b_setToday"))
+		self.horizontalLayout_5.addWidget(self.b_setToday)
+		self.verticalLayout_4.addLayout(self.horizontalLayout_5)
 
 		self.horizontalLayout_4 = QtGui.QHBoxLayout()
 		self.horizontalLayout_4.setObjectName(_fromUtf8("horizontalLayout_4"))
@@ -129,6 +145,9 @@ class Ui_Form(object):
 		self.w_oldest.setText(_translate("Form", "Shoot Start", None))
 		self.w_newest.setText(_translate("Form", "Shoot End", None))
 		self.w_oldest_or_newest.setText(_translate("Form", "Either", None))
+		self.b_setThisMonth.setText(_translate("Form", "This Month", None))
+		self.b_setThisWeek.setText(_translate("Form", "This Week", None))
+		self.b_setToday.setText(_translate("Form", "Today", None))
 		self.w_before_after.setItemText(0, _translate("Form", "On/Before", None))
 		self.w_before_after.setItemText(1, _translate("Form", "On", None))
 		self.w_before_after.setItemText(2, _translate("Form", "On/After", None))
