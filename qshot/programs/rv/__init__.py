@@ -4,7 +4,7 @@ import qshot
 
 
 def playlist_version(projectname, OPTIONS):
-	if projectname in ('kutoppen3', 'kajsakavat'):
+	if projectname in qshot._RV_MOV_BETA:
 		return 'funky'
 	else:
 		return 'legacy'

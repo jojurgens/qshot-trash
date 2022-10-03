@@ -6,6 +6,7 @@ import time, datetime
 from qshot.qt import QtCore, QtGui, Qt
 from qshot import constants as c
 from qshot import Path
+from qshot import api
 import qshot.qt.qthelpers as qth
 import qshot.qt.widgets as widgets
 from qshot.gui.main_config import SettingsMenu
@@ -145,7 +146,6 @@ class PlaybackMixin(object):
 
 		rrvv = do_rv(self.page_type, entities,
 		             step = step or getattr(self, 'step', None),
-		             quicktime_TEMP_HACK2=False,
 	                 playback_settings = self.app18.preferences2018.playPrefs,
 	                 error_callback = self.app18.gui.show_error)
 
@@ -286,15 +286,15 @@ class PlaybackSettingsMenu(SettingsMenu):
 		                  checkable = True,
 		                  tooltip = _TIPS.rvpush_replace)
 
-		# rvpush_merge
-		self.createAction('Merge with Currently Playing', 'rvpush_merge',
-		                  lambda x: self.setSettingsValue('rvpush', 'merge'),
-		                  self._actionGroups['rvpush'],
-		                  checked = PLAYBACK['rvpush'] == 'merge',
-		                  checkable = True,
-		                  tooltip = _TIPS.rvpush_merge)
+		# rvpush_merge - broken
+		#self.createAction('Merge with Currently Playing', 'rvpush_merge',
+		#                  lambda x: self.setSettingsValue('rvpush', 'merge'),
+		#                  self._actionGroups['rvpush'],
+		#                  checked = PLAYBACK['rvpush'] == 'merge',
+		#                  checkable = True,
+		#                  tooltip = _TIPS.rvpush_merge)
 
-		# rvpush_merge
+
 		#self.createAction('Fast Load Movs', 'fastloadmov',
 		#                  lambda x: self.setSettingsValue('fastloadmov', x),
 		#                  #self._actionGroups['fastloadmov'],
@@ -374,13 +374,14 @@ class PlaybackSettingsMenu(SettingsMenu):
 		#tip_proxy   = 'Play compressed proxy/lowres version (usually jpg/png)'
 		self.addSeparator()
 
-		if self.project['code'] in ('kajsakavat', 'kutoppen3'):
+		if self.project['code'] in qshot._RV_MOV_BETA:
 			self.createAction('Play Movie version (beta)', 'play_mov_2022',
 							  lambda x: self.setSettingsValue('play_mov_2022',
 															  not PLAYBACK['play_mov_2022']),
 							  checked=PLAYBACK['play_mov_2022'],
 							  parent=formatMenu)
-		else:
+		elif self.project['code'] == 'kardemommeby':
+			# Evil old poop
 			self.createAction('Play Movie version', 'prioritize_mov',
 							  lambda x: self.setSettingsValue('prioritize_mov',
 															  not PLAYBACK['prioritize_mov']),
@@ -442,7 +443,7 @@ class PlaybackSettingsMenu(SettingsMenu):
 		play_in_rv = options['play_with'] == 'rv'
 		play_mov = options['play_mov_2022']
 
-		if self.project['code'] in ('kajsakavat', 'kutoppen3'):
+		if self.project['code'] in qshot._RV_MOV_BETA:
 			play_mov = options['play_mov_2022']
 			for option in ('play_audio', 'proxy', 'fullres',
 						   'audio_offset', 'play_handles', 'setAudioOffset'):
@@ -461,7 +462,7 @@ class PlaybackSettingsMenu(SettingsMenu):
 		#		self._actions[k].setEnabled(play_in_rv)
 
 		# 'Merge w currently playing' is broken
-		self._actions['rvpush_merge'].setDisabled(True)
+		#self._actions['rvpush_merge'].setDisabled(True)
 		##if options['play_audio']:
 		##	if self._actions['rvpush_merge'].isEnabled():
 		##		self._actions['rvpush_merge'].setDisabled(True)
@@ -471,11 +472,11 @@ class PlaybackSettingsMenu(SettingsMenu):
 		##	self._actions['rvpush_merge'].setEnabled(True)
 
 		#if options['rvpush']=='merge':
-		for ac in ('rvpush_new', 'rvpush_merge', 'rvpush_replace'):
+		for ac in ('rvpush_new', 'rvpush_replace'): # 'rvpush_merge',
 			self._actions[ac].setDisabled(options['fastloadmov'])
 
 		self._actions['rvpush_new'].setChecked(True)
-		self._actions['rvpush_merge'].setChecked(options['rvpush']=='merge')
+		#self._actions['rvpush_merge'].setChecked(options['rvpush']=='merge')
 		self._actions['rvpush_replace'].setChecked(options['rvpush']=='set')
 
 		self._actions['proxy'].setChecked(options['format']!='fullres')
@@ -636,6 +637,11 @@ def do_playlist(entity_type, entities, step, playback_settings, error_callback):
 	else:
 		import qshot.programs.rv.qshot_playlist as pl
 	options, playlist = None, None
+
+	if entity_type=='Sequence':
+		seq_ids = list({e['id'] for e in entities})
+		entities = api._fnd('Shot', sequence_id=seq_ids, map_entity=False)
+		entities.fetch_master_versions(step or 'date')
 
 	if entity_type in ('Note', 'Task'):
 		options = playback_settings.copy()

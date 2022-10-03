@@ -666,6 +666,8 @@ class Rv(object):
 		return self
 
 	def get_fastloadmov_command(self):
+		# I think this builds a commanline with explicit paths to movs rather
+		# than using a sesion file. Probably deprecating this...
 		FUCKLIST = []
 		for cut in self.playlist.cuts: # cut =  self.playlist.cuts[0]
 			if not cut['source'][-3:] in ('mov', 'mp4'):

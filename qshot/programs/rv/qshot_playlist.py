@@ -181,7 +181,8 @@ def get_playlist_from_shotlist(entities, options):
 		# todo: head/tail (from version)
 		if e['entity_type']=='Shot':
 			version = e['version_latest']
-			if version=='deferred_load':
+
+			if version in (None, 'deferred_load'):
 				continue
 
 			if version['blast_version']==66:
@@ -393,7 +394,9 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 				or (version['path_movie']
 				    and (prio_mov or not version['path_proxy']))):
 
-				if DEPRECATE_ALL_CRAP:
+				if DEPRECATE_ALL_CRAP and 'animatic' not in version['step']:
+					# ANIMATIC PLAYBACK STILL SUPPORTED, BUT REST OF THIS
+					# SHOULD BE REMOVED OR AT LEAST SIMPLIFIED
 					qshot.RAISE_HELL('DEPRECATE_CRAP')
 
 				#force_imgseq = False
@@ -766,17 +769,6 @@ def _set_fps(cut, rv_options):
 			cut['fps'] = rv_options.get('outfps', constants.FPS_DEFAULT)
 	if not cut['fps']:
 		cut['fps'] = constants.FPS_DEFAULT
-
-	if cut['fps']==24 \
-	 and ('kongsberg' in cut['source'].lower()\
-	      or 'olsenbanden' in cut['source'].lower()):
-		cut['fps'] = constants.FPS_25
-
-	# Qvisten hack - different frame rates in different sequences on Knerten 4
-	# Todo 2020: Support per-shot/version frame rates
-	if 'knerten4' in cut['source'].lower() \
-	   and 'q066.0' in cut['source'].lower():
-		cut['fps'] = constants.FPS_24
 
 
 def _set_handles(shot, version, options,

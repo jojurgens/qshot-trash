@@ -210,13 +210,13 @@ def get_playlist_from_shotlist(entities, options, step='date'):
 
 				_add_shot(playback_shots, entities, e, OPTIONS)
 
-		elif PAGE_TYPE == 'Version':
+		elif entity_type == 'Version':
 			_add_version(playback_shots, e, OPTIONS)
 
-		elif PAGE_TYPE == constants.PLAYLIST_PAGETYPE: # constants.PLAYLIST_PAGETYPE
+		elif entity_type == constants.PLAYLIST_PAGETYPE: # constants.PLAYLIST_PAGETYPE
 			_add_cutitem(e, PAGE_TYPE, playback_shots, OPTIONS)
 
-		elif PAGE_TYPE=='Slate':
+		elif entity_type=='Slate':
 			x = _add_slate(e)
 			playback_shots.append(x)
 
