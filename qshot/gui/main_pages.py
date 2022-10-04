@@ -228,7 +228,8 @@ class PageManager(QtGui.QWidget):
 	def setPage(self, project, page_type, after_switch_args=None,
 	            add_to_history=True, clear=False, select_initial_entity=None,
 	            caller='', newStyleCustomPage2017=False):
-		self._log.info('Set page %s/%s - caller: %s' % (project['code'] if project else None, page_type, caller))
+		self._log.info('Set page %s/%s - caller: %s'
+		               % (project['code'] if project else None, page_type, caller))
 		if newStyleCustomPage2017:
 			# This method is an ugly mess, so as a start, we will try to implement a
 			# better way of doing standalone one-off pages that are shown in the
@@ -288,16 +289,11 @@ class PageManager(QtGui.QWidget):
 				return previous_page
 			if previous_pagetype in standalone_pages:
 				if previous_pagetype == page_type:
-					##self._log.debug('same page 1')
 					return previous_page
 			elif page_type not in standalone_pages\
 		         and (previous_pagetype, previous_page_project) == (page_type, project['code']):
-				##self._log.debug('same page 2')
 				return previous_page
-			##else:
-			##	self._log.debug('Previous page is emptyWidget')
 
-		# hack for library projects that should only have asset page
 		if project and project['code'] in ('All', 'qvisten_assets', 'qvisten_characters',
 		                                   'assetlib', 'assetlib_demo', 'mayarigs')\
 		   and page_type not in standalone_pages:
