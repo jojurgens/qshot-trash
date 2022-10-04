@@ -82,7 +82,14 @@ class SideBarGui(_SideBarGui_base):
 		# on all pages. Or is it already?
 		# Or, wait - _boxConfig2018 is already doing this. We don't really
 		# need this method at all
-		boxOrder = self.sideBarGuiSavedPrefs.get(c.sidebar_boxOrder, [])
+		if not self.sideBarGuiSavedPrefs.get('prefsOverride-2022-10-03-sidebar_boxOrder'):
+			boxOrder = self.sideBarGuiSavedPrefs.get(c.sidebar_boxOrder, [])
+			if boxOrder and boxOrder[1] != 'dates':
+				if 'dates' in boxOrder:
+					boxOrder.pop(boxOrder.index('dates'))
+				boxOrder.insert(1, 'dates')
+				self.sideBarGuiSavedPrefs['prefsOverride-2022-10-03-sidebar_boxOrder'] = True
+
 		if any([x not in boxOrder for x in boxes]):
 			# New box has been added since last time prefs were saved.
 			# Just restore defaults - anything else is too much hassle

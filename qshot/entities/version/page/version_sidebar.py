@@ -270,6 +270,13 @@ class SideBar(sidebar.SideBar):
 						box._populateXListFilterBox(**getterArgs)
 			self.getterArgs = getterArgs
 
+	def applySidebarSettings(self):
+		prefs = self.sideBarPrefs
+		if not prefs.get('prefsOverride-2022-10-03-sidebar_boxCollapsed'):
+			prefs.pop(c.sidebar_boxCollapsed, None)
+			prefs['prefsOverride-2022-10-03-sidebar_boxCollapsed'] = True
+		super(SideBar, self).applySidebarSettings()
+
 
 class StepBox(sidebar_box2.ListFilterBox):
 	_log = loggers.getLogger('qshot.SIDEBAR.StepBox')

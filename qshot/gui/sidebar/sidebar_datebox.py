@@ -155,7 +155,7 @@ class DateBox(sidebar_box2.Box2):
 		self.gui.enableFilters.setChecked(False)
 		self.gui.enableFilters.blockSignals(False)
 		if not blockSignals:
-			self._emitSignal()
+			self._emitSignal(force=True)
 		self.setInactive(True)
 
 	def setActive(self, state):

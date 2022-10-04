@@ -24,6 +24,18 @@ class ToolBar(tb3.ToolBar,
 	def _addToolBarItems(self):
 		self._log.debug('')
 		qth.createSpacer(self.mainLayout, 10, 1, False)
+
+		if self.project['code']=='all_versions':
+			for label, dateRange in (('Today', 'today'),
+									 ('This Week', 'this_week'),
+									 ('This Month', 'this_month')):
+				qtw.PushButton(self, label,
+							   parentLayout = self.mainLayout,
+							   clicked=lambda dateRange: \
+							   self.runCommandSignal.emit('allVersionsToolbar',
+														  {'what': dateRange}))
+			qth.createSpacer(self.mainLayout, 10, 1, False)
+
 		self.addPlayButton(None, self.mainLayout, label='')
 		self.addPlaySelectedButton(None, self.mainLayout, label='')
 		self.addQuickPlayButton(None, self.mainLayout, label='')
@@ -48,17 +60,6 @@ class ToolBar(tb3.ToolBar,
 							   icon=qicons.apps.qube,
 							   clicked = lambda *x: self.signal_command.emit('showRenderDialog', {}),
 							   parentLayout=self)
-
-		if self.project['code']=='all_versions':
-			qth.createSpacer(self.mainLayout, 10, 1, False)
-			for label, dateRange in (('Today', 'today'),
-									 ('This Week', 'this_week'),
-									 ('This Month', 'this_month')):
-				qtw.PushButton(self, label,
-							   parentLayout = self.mainLayout,
-							   clicked=lambda dateRange: \
-							   self.runCommandSignal.emit('allVersionsToolbar',
-														  {'what': dateRange}))
 		qth.createSpacer(self.mainLayout, 10, 1, True)
 
 	def addStepCombo(self):
