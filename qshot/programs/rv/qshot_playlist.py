@@ -1,15 +1,19 @@
 """
-There may be cases some rare where Rv crashes instantly when trying to load
-a corrupted mov
+Mov playback limitations:
+
+Rv sometimes crashes instantly when trying to load movs. Most of the time,
+it will work fine again if you just try to load the same movs right away
 
 The timeline shows frame numbers starting at 0 for each shot, rather than
 the actual frame numbers
 
-Handles not fully supported yet
+Handles not supported - you must choose image sequence to play playblasts
+with handles
 
-Though highly unlikely, there MAY be cases where the mov is older than the newest
-image sequence. Usually this will happen if something has been blasted/rendered,
-but `Search for New Version` has failed to run for some reason
+Though highly unlikely, there MAY be cases where the mov is older than the
+newest image sequence. Normally Qshot will figure out on its own whether
+the movie is up to date and fall back to image sequence when it isn't, but
+this needs to be testet more
 """
 
 from __future__ import print_function

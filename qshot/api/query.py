@@ -250,7 +250,7 @@ class QuerySet(object):
 
 		elif hasattr(CLS, 'code'):
 			self.order_by(CLS.code)
-		self.print_query()
+
 		#if fancyfilters and fancyfilters_unsullied == fancyfilters:
 		#	log.warn('api.QuerySet fail, fancyfilters_unsullied == fancyfilters')
 
