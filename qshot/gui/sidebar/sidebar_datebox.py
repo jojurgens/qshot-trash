@@ -226,6 +226,7 @@ class VersionDateBox(DateBox):
 			                       start_date, end_date)
 			return clauses
 
+	@qshot.catch_errors
 	def appPrefs_boxApplyState(self, blockSignals=True):
 		for k, v in self._appPrefsPassToBox.items():
 			##if k.startswith('-hello'):
@@ -234,8 +235,12 @@ class VersionDateBox(DateBox):
 				qth.setValue2(self.gui.enableFilters, v, blockSignals=blockSignals)
 				self.setActive(v)
 			elif not k.startswith('-hello'):
-				widget = getattr(self.gui, 'w_'+k)
-				qth.setValue2(widget, v, blockSignals=blockSignals)
+				widget = getattr(self.gui, 'w_'+k, None)
+				if widget:
+					if hasattr(widget, 'setCheckState2'):
+						widget.setCheckState2(v)
+					else:
+						qth.setValue2(widget, v, blockSignals=blockSignals)
 
 
 class ShotVersionDateBox(VersionDateBox):
