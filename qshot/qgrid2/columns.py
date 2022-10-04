@@ -486,8 +486,9 @@ class Column(DictMixin):
 	    'editable': False,         # bool       False      Make column editable.
 	    'copyText': True,          # bool       False      Show readOnly editor on none-editable columns.
 	    'grouping': True,          # bool       True       Grouping enabled for this column.
-	    'columnGroup': None,       #                       Put in submenu in column/groupiong menus
+	    'columnGroup': None,       #                       Put in submenu in column/grouping menus
 	    'hidden': False,           # bool       False      Column is hidden by default.
+	    'alwaysVisible': False,    # bool       False      Always show column.
 	    'private': False,          # bool       False      Column is invisible.
 	    'width': 50,               # int        50         Width of column.
 	    'saveWidth': True,         # bool       True       Save column width to preferences.
@@ -702,7 +703,9 @@ class ColumnList(DictMixin):
 		if columnsHidden:
 			for name in columnsHidden:
 				if hasattr(self, name):
-					getattr(self, name)['hidden'] = True
+					colconf = getattr(self, name)
+					if not colconf.alwaysVisible:
+						getattr(self, name)['hidden'] = True
 
 		if columnsVisible:
 			for name in columnsVisible:

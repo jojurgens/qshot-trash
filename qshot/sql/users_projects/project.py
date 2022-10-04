@@ -67,8 +67,8 @@ class Project(_b.EntityBase, _b.DeclarativeBase,
 	path_root_exists    = _DEFERRED(sq.Column(sq.Boolean, default=False))
 	path_movie_exists   = _DEFERRED(sq.Column(sq.Boolean, default=False))
 
-	#maya_version         = sq.Column(sq.String(16), default='',
-	#								 doc=tooltips.ProjectColumns.maya_version.replace('\n', ' '))
+	maya_version         = sq.Column(sq.String(16), default='',
+									 doc=tooltips.ProjectColumns.maya_version.replace('\n', ' '))
 
 	if _qshot._QPROJECT:
 		# funky business

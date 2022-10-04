@@ -640,7 +640,10 @@ class ProjectCache2(object):
 		if isinstance(arg, (int, long)):
 			return cls._by_id[arg]
 		elif not isinstance(arg, basestring):
-			raise TypeError('Expected int or str, got %s' % type(arg))
+			try:
+				return cls._by_id[arg['id']]
+			except:
+				raise TypeError('Expected int or str, got %s' % type(arg))
 
 		if '/' in arg or '\\' in arg:
 			from qshot.projectpaths.resolve import normpath
