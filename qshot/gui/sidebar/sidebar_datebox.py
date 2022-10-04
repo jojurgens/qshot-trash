@@ -62,12 +62,6 @@ class DateBox(sidebar_box2.Box2):
 			# Was using buttonTogggled w PySide2, but that won't work with PyQt4. Test this!
 			self.gui.buttonGroup.buttonClicked.connect(
 			    lambda *x: self._emitSignal(caller='buttonGroup'))
-		if hasattr(self.gui, 'w_step'):
-			self.gui.w_step.finishedEditing.connect(
-				lambda *x: self._emitSignal(caller='stepCombo'))
-		else:
-			self.gui.l_step.hide()
-			self.gui.w_step.hide()
 
 		del self._blockingSignal
 		self._buildDebugBar()
@@ -137,8 +131,8 @@ class DateBox(sidebar_box2.Box2):
 			pprint.pprint(conditions)
 		return conditions
 
-	def _fromDateClause(self, start_date, end_date, before_after, filter_column,
-						**swallow):
+	def _fromDateClause(self, start_date, end_date, before_after,
+						filter_column, **swallow):
 		clause_operators = {'On/Before': kw.smaller_or_equal,
 			                'On': 'is',
 			                'On/After': kw.larger_or_equal}
@@ -174,7 +168,6 @@ class DateBox(sidebar_box2.Box2):
 					w.setStyleSheet('')
 				else:
 					w.setStyleSheet('color: rgb(180,180,180)')
-		#self.gui.w_end_date.setEnabled(state and self.gui.w_end_date_enable.isChecked())
 
 	def setInactive(self, state):
 		assert isinstance(state, bool)
@@ -224,6 +217,11 @@ class VersionDateBox(DateBox):
 	import qshot.ui.sidebar_datebox.sidebar_version_date_ui as _ui_file
 	_filterColumn = 'newest'
 
+	def buildBox(self):
+		super(VersionDateBox, self).buildBox()
+		if hasattr(self.gui, 'l_step'):
+			self.gui.l_step.hide()
+			self.gui.w_step.hide()
 
 
 class SlateDateBox(VersionDateBox):
@@ -235,37 +233,38 @@ class SlateDateBox(VersionDateBox):
 	]
 	filterColumn = 'newest'
 
-	def _fromDateClause(self, oldest, newest, oldest_or_newest,
-						start_date, end_date, before_after, **swallow):
+	def getGuiValues(self):
+		values = super(SlateDateBox, self).getGuiValues()
+		if self.gui.w_oldest.isChecked():
+			values['filter_column'] = 'shoot_start'
+		elif self.gui.w_newest.isChecked():
+			values['filter_column'] = 'shoot_end'
+		else:
+			values['filter_column'] = 'either'
+		return values
+
+	def _fromDateClause(self, start_date, end_date, before_after,
+						filter_column, **swallow):
 		clause_operators = {'On/Before': kw.smaller_or_equal,
 			                'On': 'is',
 			                'On/After': kw.larger_or_equal}
 
-		if oldest_or_newest:
+		if filter_column=='either':
 			oldest = date_clause('shoot_start', clause_operators[before_after],
 								 start_date, end_date)
 			newest = date_clause('shoot_end', clause_operators[before_after],
 								 start_date, end_date)
 			cond = {
 			    '_whatsthis': 'VersionDateBox._fromDateClause - oldest_or_newest',
-			    'conditions': [
-			        {
-			            'conditions': oldest,
-			            'operator': 'all'
-			        },
-			        {
-			            'conditions': newest,
-			            'operator': 'all'
-			        }
-			    ],
+			    'conditions': [oldest[0], newest[0]],
 			    'operator': 'any'
 			}
 			return cond
 		else:
-			column = 'shoot_start' if oldest else 'shoot_end'
-			clauses = date_clause(column, clause_operators[before_after],
+			clauses = date_clause(filter_column, clause_operators[before_after],
 			                       start_date, end_date)
 			return clauses
+
 
 class ShotVersionDateBox(VersionDateBox):
 	_filterWidgets = [
@@ -285,7 +284,8 @@ class ShotVersionDateBox(VersionDateBox):
 		self.gui.w_step._populateStepCombo(self.config_page.page_type,
 		                                   self.config_page.project,
 		                                   playableOnly=False)
-		self.gui.w_step.finishedEditing.connect(self._emitSignal)
+		self.gui.w_step.finishedEditing.connect(
+				lambda *x: self._emitSignal(caller='stepCombo'))
 
 	def getCondition(self, caller='?'):
 		conditions = VersionDateBox.getCondition(self)
@@ -294,8 +294,6 @@ class ShotVersionDateBox(VersionDateBox):
 
 		extra_filters = [
 		    ['project_id', 'is', self.config_page.project['id']]]
-		# Removed ['master', 'is', True] clause. Do we want this?
-		# Removed functionality for using same step as is selected in page. Too much magic!
 
 		selectedSteps = [x.code for x in self.gui.w_step.getCheckedData()]
 		if selectedSteps:
@@ -377,8 +375,6 @@ class __TaskDateBox(DateBox): # not in use
 def date_clause(column, operator, date, end_date=None):
 	if operator=='is':
 		clauses = [[column, kw.on_date,  date]]
-		##if not end_date:
-		#clauses.append([column, kw.smaller, str(date+dt.tiem)+' 23:59:59'])
 	elif operator==kw.larger_or_equal:
 		clauses = [[column, kw.larger_or_equal,  str(date)+' 00:00:00']]
 		if end_date:
