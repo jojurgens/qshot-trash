@@ -37,6 +37,22 @@ class Page(entity_page.EntityPage, qshot.gui.pages.playback.PlaybackMixin):
 		super(Page, self).__init__(*args, **kwargs)
 		self._renderPageDialog = None
 
+	def _setPageConfig(self, *args, **kwargs):
+		super(Page, self)._setPageConfig(*args, **kwargs)
+		if self.projectname=='all_versions':
+			self.config_page.gridConfig.defaultGrouping = 'projectname'
+
+
+	def runCommand(self, name, args=None):
+		# New Command thing that includes entities and stuff with args and
+		# auto discovers what action to run
+		if name=='allVersionsToolbar':
+			dateBox = self.sidebar.boxes['dates']
+			dateBox.setDateRange('today')
+			self.sidebar.accordions['dates'].setCollapsed(False)
+		else:
+			super(Page, self).runCommand(name, args)
+
 	def _command_delegator(self, what, args):
 		if what=='showRenderDialog':
 			# This shit is deprecated, but we still want to be able to use it

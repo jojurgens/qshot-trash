@@ -58,14 +58,20 @@ _FEED = False
 _LAST_UGLY_MOV_PLAYBACK_FIX = False
 _ENTITY_FORM = 2
 
-_PROJECT_FORM = USERNAME in ('raymond.kreppene', 'daniel.skovli', 'jo.jurgens',
+
+
+_QPROJECT = USERNAME in ('raymond.kreppene', 'daniel.skovli', 'jo.jurgens',
 							 'henrik.linnes', 'randi.vedeld')
 _PROJECT_DETAILS = False
-_QPROJECT = _PROJECT_FORM # roles
+_PROJECT_FORM = _QPROJECT
+
 
 _RUNNING_QCLOCK2 = False
 _SHOW_NEW_QCLOCK_PAGE = True
 _SHOW_OLD_QCLOCK_PAGE = False
+_RV_MOV_BETA = ('kajsakavat', 'kutoppen3',
+				'kardemommeby', 'heltsuper',
+				'bukkene', 'all_versions')
 
 
 # Some tables have a column named 'entity_type', which tells us what

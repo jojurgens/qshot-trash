@@ -350,8 +350,7 @@ class ColumnConfig2(ColumnConfig):
 class ColumnConfig3(ColumnConfig2):
 
 	def __init__(self, project, gridConfig):
-		self._refactoringStuff(project, gridConfig)
-
+		self.project, self.gridConfig = project, gridConfig
 		self.settings = self.args = self._setColumnArgs()
 		self._columns_config = self.getColumnsData()
 		if self._insert_tasks_after_column:
@@ -363,8 +362,6 @@ class ColumnConfig3(ColumnConfig2):
 		self.setColumnColors()
 		self.setHeaderToolTips()
 
-
-	# More refactor fun
 	def createColumnEntries(self, auditing=True):
 		self.columns = []
 		check_dupes = []
@@ -489,8 +486,9 @@ class Column(DictMixin):
 	    'editable': False,         # bool       False      Make column editable.
 	    'copyText': True,          # bool       False      Show readOnly editor on none-editable columns.
 	    'grouping': True,          # bool       True       Grouping enabled for this column.
-	    'columnGroup': None,       #                       Put in submenu in column/groupiong menus
+	    'columnGroup': None,       #                       Put in submenu in column/grouping menus
 	    'hidden': False,           # bool       False      Column is hidden by default.
+	    'alwaysVisible': False,    # bool       False      Always show column.
 	    'private': False,          # bool       False      Column is invisible.
 	    'width': 50,               # int        50         Width of column.
 	    'saveWidth': True,         # bool       True       Save column width to preferences.
@@ -705,7 +703,9 @@ class ColumnList(DictMixin):
 		if columnsHidden:
 			for name in columnsHidden:
 				if hasattr(self, name):
-					getattr(self, name)['hidden'] = True
+					colconf = getattr(self, name)
+					if not colconf.alwaysVisible:
+						getattr(self, name)['hidden'] = True
 
 		if columnsVisible:
 			for name in columnsVisible:

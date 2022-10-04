@@ -307,7 +307,7 @@ def projectMenuFactory(view):
 									   data = values)
 	return menu
 
-def skattehoursMenuFactory(view):
+def skattehoursMenuFactory(view, *x, **xx):
 	values = []
 	for i in (100,90,80,75,70,60,50,40,30,25,20,10):
 		values.append({

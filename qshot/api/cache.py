@@ -623,7 +623,8 @@ class ProjectCache2(object):
 		cls._by_pathunc    = {normpath(pr.path_unc):
 							  pr for pr in projects if pr.path_unc}
 		cls.active_projects = [pr for pr in projects if (pr.status or '').lower()=='active'
-							   and pr.code and 'delete' not in pr['code']]
+							   and pr.code and 'delete' not in pr['code']
+							   and pr.qshot]
 
 		print('ProjectCache2: fetched {} projects in {:.2f} seconds'
 				  .format(len(cls._all), time.time()-tm))
@@ -639,7 +640,10 @@ class ProjectCache2(object):
 		if isinstance(arg, (int, long)):
 			return cls._by_id[arg]
 		elif not isinstance(arg, basestring):
-			raise TypeError('Expected int or str, got %s' % type(arg))
+			try:
+				return cls._by_id[arg['id']]
+			except:
+				raise TypeError('Expected int or str, got %s' % type(arg))
 
 		if '/' in arg or '\\' in arg:
 			from qshot.projectpaths.resolve import normpath

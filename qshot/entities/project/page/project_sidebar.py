@@ -42,15 +42,14 @@ LOCATION = [
     ('P', _FOLDER_ICONS + 'folder_open.png'),
     ('Q', _FOLDER_ICONS + 'folder_open.png'),
     ('K', _FOLDER_ICONS + 'folder_open.png'),
-    ('Projects with Movies', _FOLDER_ICONS + 'folder_mov.png'),
-    ('Root Path Unknown', _FOLDER_ICONS + 'folder_missing.png'),
-    ('Online Path Unknown', _FOLDER_ICONS + 'folder_missing.png'),
-    ('Movie Path Unknown', _FOLDER_ICONS + 'folder_missing.png'),
-    ('Root Path Changed', _FOLDER_ICONS + 'folder_missing.png'),
-    ('Offline Path Changed', _FOLDER_ICONS + 'folder_missing.png'),
-    ('Online Path Changed', _FOLDER_ICONS + 'folder_missing.png'),
-    ('Movie Path Changed', _FOLDER_ICONS + 'folder_mov.png'),
-
+    #('Projects with Movies', _FOLDER_ICONS + 'folder_mov.png'),
+    #('Root Path Unknown', _FOLDER_ICONS + 'folder_missing.png'),
+    #('Online Path Unknown', _FOLDER_ICONS + 'folder_missing.png'),
+    #('Movie Path Unknown', _FOLDER_ICONS + 'folder_missing.png'),
+    #('Root Path Changed', _FOLDER_ICONS + 'folder_missing.png'),
+    #('Offline Path Changed', _FOLDER_ICONS + 'folder_missing.png'),
+    #('Online Path Changed', _FOLDER_ICONS + 'folder_missing.png'),
+    #('Movie Path Changed', _FOLDER_ICONS + 'folder_mov.png'),
 ]
 
 class _SideBarGui_hack(sidebar.SideBarGui):

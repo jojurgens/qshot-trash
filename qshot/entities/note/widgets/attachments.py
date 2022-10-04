@@ -477,7 +477,7 @@ class LinkedImageButton(QtGui.QPushButton):
 ##		self.page_type = 'Shot'
 ##		rd.add_latest_version_to_shots(shotlist, inject=True)
 ##
-##		playback, playlist = rv.get_playlist_from_shotlist(self, shotlist)
+##		playback, playlist = rv.get_playlist_ from_shotlist(self, shotlist)
 ##		rv.Rv(playlist).play()
 
 	def mousePressEvent(self, event):

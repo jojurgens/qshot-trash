@@ -9,6 +9,7 @@ import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 from qshot.qt import QtCore
 from qshot.core.preferences import set_preference_value
+from qshot.apps import qproject
 
 from qshot import loggers
 _PREFSLOG = loggers.getLogger('qshot.PREFS.main_config')
@@ -158,6 +159,9 @@ class GuiConfig(object):
 		if settings.get('initial_page')=='Candidate':
 			# Avoid getting password question when starting Qshot
 			settings['initial_page'] = 'Help'
+
+		if not qshot._QPROJECT and settings.get('initial_page') in qproject.ENTITY_TYPES:
+			settings['initial_page'] = 'Project'
 
 		settings.pop('gridDefaults', None)
 		settings.pop('restore_defaults', None)

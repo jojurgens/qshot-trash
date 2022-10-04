@@ -149,7 +149,7 @@ def _animatic_shot_2021(e, version):
 		    'cut_in':  version['source_in'],
 		    'cut_out': version['source_out'],
 		    'source':  matic_imq,
-		    'hello-get_playlist_from_shotlist': '_animatic_shot_2021',
+		    'hello-get_playlist_from'+'_shotlist': '_animatic_shot_2021',
 		    'audio': _AudioPath(join_projectdir(e['project']['path_root'], e['audio']), 'ldjklwejw'),
 		    #'audio_offset_frames': _AudioOffset(version['source_in'] * -1, 'ldjklwejw'),
 		    'audio_offset_frames': _AudioOffset(0, 'ldjklwejw'),

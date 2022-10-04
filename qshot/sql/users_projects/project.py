@@ -2,10 +2,10 @@ from __future__ import print_function, division
 import datetime as dt
 
 from .. import _sqlalchemy_imports as sq
-from sqlalchemy.orm import relationship
+from sqlalchemy.orm import relationship, deferred as _DEFERRED
 from sqlalchemy.ext.associationproxy import association_proxy
 
-import qshot
+import qshot as _qshot
 import qshot.gui.tooltips as tooltips
 from .. import config
 from .. import base as _b
@@ -20,14 +20,21 @@ class Project(_b.EntityBase, _b.DeclarativeBase,
 
 	# main data
 	name         = sq.Column(sq.Unicode(256),   nullable=True)
-	client       = sq.Column(sq.Unicode(256),   nullable=True)
+	client       = sq.Column(sq.Unicode(256),   nullable=True,
+							 doc='Deprecated - will be replaced with Brand')
+	brand        = sq.Column(sq.Unicode(256),   default='')
+	campaign     = sq.Column(sq.Unicode(256),   default='')
 	project_type = sq.Column(sq.String(32),     default='')
 	technique    = sq.Column(sq.String(32),     default='')
 	status       = sq.Column(sq.String(32),     default='')
+	stage        = sq.Column(sq.String(32),     default='')
 	description  = sq.Column(sq.Unicode(2000))
 	tag_str      = sq.Column(sq.Unicode(512),   default=u'') # this should be named tagstr!
 	properties   = sq.Column(sq.Unicode(2048),  default=u'')
-	fm           = sq.Column(sq.Integer,        nullable=True, doc='ID of corresponding entry in FileNaker')
+
+	fm           = sq.Column(sq.Integer,        nullable=True,
+							 doc='ID of corresponding entry in FileNaker')
+	qshot        = sq.Column(sq.Boolean, default=True)
 
 	# production info
 	start_date   = sq.Column(sq.Date) # default can't be '' because SqLite will fail
@@ -41,11 +48,11 @@ class Project(_b.EntityBase, _b.DeclarativeBase,
 	fps          = sq.Column(sq.Integer,         nullable=True)
 
 	# credits - deprecating most of these
-	credits           = sq.Column(sq.Unicode(2345))
-	crew_director     = sq.Column(sq.Unicode(64),   nullable=True)
-	crew_art_director = sq.Column(sq.Unicode(64),   nullable=True)
-	crew_producer     = sq.Column(sq.Unicode(64),   nullable=True)
-	crew_supervisor   = sq.Column(sq.Unicode(64),   nullable=True)
+	credits           = _DEFERRED(sq.Column(sq.Unicode(2345)))
+	crew_director     = _DEFERRED(sq.Column(sq.Unicode(64),   nullable=True))
+	crew_art_director = _DEFERRED(sq.Column(sq.Unicode(64),   nullable=True))
+	crew_producer     = _DEFERRED(sq.Column(sq.Unicode(64),   nullable=True))
+	crew_supervisor   = _DEFERRED(sq.Column(sq.Unicode(64),   nullable=True))
 	crew_production_manager = sq.Column(sq.Unicode(64))
 
 	# paths
@@ -57,13 +64,13 @@ class Project(_b.EntityBase, _b.DeclarativeBase,
 	path_movie          = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
 	path_online         = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
 	path_offline        = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
-	path_root_exists    = sq.Column(sq.Boolean, default=False)
-	path_movie_exists   = sq.Column(sq.Boolean, default=False)
+	path_root_exists    = _DEFERRED(sq.Column(sq.Boolean, default=False))
+	path_movie_exists   = _DEFERRED(sq.Column(sq.Boolean, default=False))
 
 	maya_version         = sq.Column(sq.String(16), default='',
 									 doc=tooltips.ProjectColumns.maya_version.replace('\n', ' '))
 
-	if qshot._QPROJECT:
+	if _qshot._QPROJECT:
 		# funky business
 		roles = relationship(
 				'Role',
@@ -147,11 +154,11 @@ class Project(_b.EntityBase, _b.DeclarativeBase,
 	def _validate_code(self, key, value):
 		'''Update ``projectname`` value on all entitities that are linked to this project'''
 		if value=='default':
-			raise qshot.exc.ArgumentError("A project's code cannot be 'default'")
+			raise _qshot.exc.ArgumentError("A project's code cannot be 'default'")
 		old_value = self.code
 		if not self.id:
 			if not value:
-				raise qshot.exc.SchemaError('Project code is empty')
+				raise _qshot.exc.SchemaError('Project code is empty')
 			if not self.name:
 				self.name = value
 

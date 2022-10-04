@@ -62,14 +62,15 @@ class CustomPagesMenu(QtGui.QMenu):
 				qicons.logos.filemaker.QIcon)
 			self.addSeparator()
 
-			qth.makeAction(self, '    ShittyFun',
-			               lambda: self._setPageHack('Skattefunn', None),
-			               qicons.icons.heart.QIcon)
-			qth.makeAction(self, '    Git Log',
-				lambda: self._setPageHack('GitLog', None),
-				ima.icon2('github'))
-			self.addSeparator()
+		qth.makeAction(self, '    ShittyFun',
+					   lambda: self._setPageHack('Skattefunn', None),
+					   qicons.icons.heart.QIcon)
+		qth.makeAction(self, '    Git Log',
+			lambda: self._setPageHack('GitLog', None),
+			ima.icon2('github'))
+		self.addSeparator()
 
+		if qshot.USERNAME in qshot.config._GDPR:
 			qth.makeAction(self, 'Job Applications',
 						   lambda: self._setPageHack('Candidate', None))
 
