@@ -238,7 +238,7 @@ class VersionDateBox(DateBox):
 				widget = getattr(self.gui, 'w_'+k, None)
 				if widget:
 					if hasattr(widget, 'setCheckState2'):
-						widget.setCheckState2(v)
+						widget.setCheckState2(v, blockSignals=blockSignals)
 					else:
 						qth.setValue2(widget, v, blockSignals=blockSignals)
 

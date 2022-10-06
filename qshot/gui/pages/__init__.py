@@ -72,7 +72,7 @@ def _get_deprecated_page(page_type, projectname, what):
 
 	if page_type=='render':
 		from render_page import get_module, qube
-		module = get_module(what)
+		return get_module(what)
 
 	else:
 		deprecated_page_dir = ('%s/resources/deprecated/%s/page'
