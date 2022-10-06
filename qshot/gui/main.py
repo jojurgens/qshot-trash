@@ -107,6 +107,7 @@ import qshot.application
 import qshot.config as CONFIG
 import qshot.commands
 import qshot.icons2 as qicons
+import qshot.config.dbconfig as dbconfig
 
 import qshot.ui.icons.qrc
 _timing._time_load('main packages', _tm)
@@ -574,13 +575,16 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 	            after_switch_args=None, add_to_history=True, clear=False,
 	            select_initial_entity=None, caller='MainWindow', newStyleCustomPage2017=False):
 		kwargs = locals().copy(); del(kwargs['self'])
-
+		project = project or self.project
 		# Hacks for library projects that should only have a single page
-		if project and project['code'] == 'all_versions':
-			if self.project['code'] != 'all_versions':
-				self._previousProject = self.project
-			elif pageType != 'Version':
-				kwargs['project'] = self._previousProject
+		if project:
+			if project['code'] == 'all_versions':
+				if self.project['code'] != 'all_versions':
+					self._previousProject = self.project
+				elif pageType != 'Version':
+					kwargs['project'] = self._previousProject
+			elif pageType=='Render' and dbconfig.show_qube_page.getbool(project['id']):
+				kwargs['pageType'] = 'Qube'
 
 		return self.pageLoader._setPage(**kwargs)
 

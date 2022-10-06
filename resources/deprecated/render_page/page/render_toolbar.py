@@ -6,7 +6,7 @@ import qshot.qt.qtwidgets as qtw
 import qshot.qt.qtwidgets2 as qtw2
 
 class ToolBar(ToolBar):
-	page_type = 'Render'
+	page_type = 'Qube'
 	def __init__(self, *args, **kwargs):
 		super(ToolBar, self).__init__(*args, **kwargs)
 

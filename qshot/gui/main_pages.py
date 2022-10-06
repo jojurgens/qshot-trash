@@ -44,7 +44,7 @@ class PageManager(QtGui.QWidget):
 	    'Take': {},
 	    'Version': {},
 	    'Movie': {},
-	    'Render': {},
+	    'Qube': {},
 	    'Playlist': {},
 	    'Cutlist': {},
 	    qshot.constants.GALLERY:{}

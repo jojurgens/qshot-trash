@@ -530,9 +530,10 @@ class ProjectNavBar(object):
 			LOG.nag('Show Take tab')
 			hideOverride.append('Take')
 
-		if project and dbconfig.show_render_page.getbool(project['id']):
-			LOG.nag('Show Render tab')
-			hideOverride.append('Render')
+		if project:
+			if dbconfig.show_qube_page.getbool(project['id']):
+				LOG.nag('Show Render tab')
+				hideOverride.append('Render')
 
 		hideOverride.append('Playlist')
 		#if projectname in qsconfig.projects.has_cutlists:
@@ -552,6 +553,7 @@ class ProjectNavBar(object):
 		self._header.pageLink_Playlist.setText('Playlists')
 		self._header.pageLink_Playlist.setMinimumSize(QtCore.QSize(55, 0))
 		self._header.pageLink_Playlist.setMaximumSize(QtCore.QSize(55, 24))
+		self._header.pageLink_Render.setText('Qube')
 
 		# Just hide back/forwards buttons by removing the icon. We'll still
 		# have them in the gui to maintain the spacing

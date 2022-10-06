@@ -27,7 +27,7 @@ class LoadManager(entity_page.LoadManager):
 
 
 class Page(entity_page.EntityPage):
-	page_type = 'Render'
+	page_type = 'Qube'
 	_loadManagerClass = LoadManager
 
 	def __init__(self, *args, **kwargs):

@@ -53,7 +53,7 @@ class ToolBar(tb3.ToolBar,
 		else:
 			self.stepCombo = None
 
-		if dbconfig.show_render_page.getbool(self.config_page.project['id']):
+		if dbconfig.show_qube_page.getbool(self.config_page.project['id']):
 			qth.createSpacer(self.mainLayout, 10, 1, False)
 			self.renderDialogButton = \
 				qtw.PushButton(self, 'Renders',
