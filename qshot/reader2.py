@@ -94,6 +94,11 @@ if 1:
 				filters['project'] = project
 			result = rd.get_versions(filters, query_name=query_name)
 
+		# VERSION
+		elif entity_type=='Deadline':
+			filters['Props.Ex0'] = projectname
+			result = rd.get_deadline_jobs(filters)
+
 		# PROJECT
 		elif entity_type=='Project':
 			from qshot.entities.project.find import find_project

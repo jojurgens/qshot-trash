@@ -35,6 +35,9 @@ def getQubeGuiValues(self):
 	return values
 
 def getQubeFilters(self, values):
+	filters = {}
+	statuses = []
+
 	# **************************************************************************
 	# FIXME: We have Qube filtering stuff in both
 	# C:\qvisten_pipeline\qshot-dev\qshot\entities\shot\page\shot_sidebar_scratch.py
@@ -42,26 +45,75 @@ def getQubeFilters(self, values):
 	# render.page.scratch.getfuckingQubeFilters calls shot_sidebar_scratch.getQubeFilters,
 	# but there is someoverlap.
 	# **************************************************************************
-	statuses = []
-	filters = [['project_id', 'is', self.config_page['project']['id']]]
-	OP, COND = 'operator', 'conditions'
+	from qshot.lib.qdead.qshot_util.status import dead_statusnumbers
+	active    = 1
+	suspended = 2
+	complete  = 3
+	failed    = 4
+	pending   = 6
 
-	conditions = {
-	    OP: 'all',
-	    COND: filters,
-	    'this_gonna_be_changed_in_qshot3':'qube',
-	    'custom_search':True}
+	statuses = []
+	chunk_count = []
+	#if
+	#
+	#statuses = []
+	#filters = [['project_id', 'is', self.config_page['project']['id']]]
+	#OP, COND = 'operator', 'conditions'
+  #
+	#conditions = {
+	#    OP: 'all',
+	#    COND: filters,
+	#    'this_gonna_be_changed_in_qshot3':'qube',
+	#    'custom_search':True}
+	#
+##		filters = {}
+##	if values['status_pending'] and values['status_blocked']:
+##		if values['status_running']:
+##			filters['Stat'] = [dead_statusnumbers.pending,
+##			                   dead_statusnumbers.active]
+##		else:
+##			filters['Stat'] = [dead_statusnumbers.pending,
+##			                   dead_statusnumbers.active]
+##			filters['RenderingChunks'] = 0
 
 	if values['status_blocked']:
-		statuses.append('blocked')
-	if values['status_pending']:
-		statuses.append('pending')
-	if values['status_running']:
-		statuses.append('running')
+		statuses.append(dead_statusnumbers.pending) # 6
 	if values['status_failed']:
-		statuses.append('failed')
+		statuses.append(dead_statusnumbers.failed) # 4
 	if values['status_complete']:
-		statuses.append('complete')
+		statuses.append(dead_statusnumbers.complete) # 3
+##	if values['status_complete']:
+
+	#if values['status_pending']:
+	#	statuses.append('pending')
+	#if values['status_running']:
+	#	chunk_count = {'RenderingChunks': {'$gt': 0}}
+	if values['status_pending'] and values['status_running']:
+		statuses.append(dead_statusnumbers.active)
+	elif values['status_pending']:
+		chunk_count = {'Stat': dead_statusnumbers.active,
+		               'RenderingChunks': 0}
+	elif values['status_running']:
+		chunk_count = {'RenderingChunks': {'$gt': 0}}
+##		if chunk_count:
+##			chunk_count = {'$or': [{'RenderingChunks': {'$gt': 0}},
+##
+##			                       ]}
+####		statuses.append('running')
+####	if values['status_complete']:
+####		statuses.append('complete')
+
+	if len(statuses)==1:
+		status_filter = {'Stat': statuses[0]}
+	elif statuses:
+		status_filter = {'Stat': {'$in': statuses}}
+	else:
+		status_filter = {}
+
+	if status_filter and chunk_count:
+		return {'$or': [status_filter, chunk_count]}
+	else:
+		return status_filter or chunk_count
 
 	if statuses:
 		filters.append({

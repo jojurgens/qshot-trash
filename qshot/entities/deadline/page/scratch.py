@@ -20,6 +20,50 @@ def make_condition(clauses):
 	        'conditions':  clauses}
 	return {}
 
+
+
+
+def _dataSetter_statusSummary(self, x, xx, colConfig, rowData):
+	text = (
+		'<font color="{queue}">{QueuedChunks}</font>'
+		' {SuspendedChunks}'
+		' <font color="{rendering}">{RenderingChunks}</font>'
+		' <font color="{failed}">{FailedChunks}</font>'
+		' <font color="{completed}">{CompletedChunks}</font>'
+		).format(f1 = 'font color="',
+				 f2 = '</font>',
+				 queue = 'orange',
+				 suspended='grey',
+				 rendering = 'lightgreen',
+				 failed = 'pink',
+				 completed = 'lightblue',
+				**rowData)
+	longText = ('Queued: {QueuedChunks}, Suspended: {SuspendedChunks},'
+				' Rendering: {RenderingChunks}, Failed: {FailedChunks},'
+				' Completed: {CompletedChunks}'
+			.format(**rowData))
+	toolTip = """
+<table>
+  <tr><td>Queued:</td><td>{QueuedChunks}</td></td>
+  <tr><td>Suspended:</td><td>{SuspendedChunks}</td></td>
+  <tr><td>Rendering:</td><td>{RenderingChunks}</td></td>
+  <tr><td>Failed:</td><td>{FailedChunks}</td></td>
+  <tr><td>Completed:</td><td>{CompletedChunks}</td></td>""".format(**rowData)
+
+
+	return {
+		'value': longText,
+		'display': text,
+		'cellData-hello':   'r2r2r',
+		'tooltip': toolTip,
+		#'group': date.strftime('%A, %b %d'),
+		#'groupSort': 'Completed: ', # this not working - shows month number not string
+		'sort': rowData['CompletedChunks']
+		}
+
+
+
+import pprint
 def getfuckingQubeFilters(self, caller='', resolveShots=None):
 	standardFilters = self.get_standard_filters(caller)
 	if standardFilters.pop('custom_search_filter', None):
@@ -30,9 +74,18 @@ def getfuckingQubeFilters(self, caller='', resolveShots=None):
 	if standardFilters:
 		qshot.RAISE_HELL('get_standard_filters')
 	# --------------------------------------------------------------------------
-	filters = []
+	filters = {}
 	sequences = self.boxes['seqlist'].content.selectedEntities()
-	if sequences:
+	if len(sequences)==1:
+		filters['Props.Ex1'] = sequences[0]['code']
+	elif sequences:
+		filters['Props.Ex1'] = {'$in': [q['code'] for q in sequences]}
+
+	deadline_filters = self.boxes['qube'].getBoxFilters()
+	filters.update(deadline_filters)
+	pprint.pprint(filters)
+	return filters
+	if 1:
 		if resolveShots:
 			seq_ids = ','.join(map(str, [x['id'] for x in sequences]))
 			# Oh my God, one of those HACKS! Makes me feel nervous, but also
@@ -83,6 +136,80 @@ def getfuckingQubeFilters(self, caller='', resolveShots=None):
 		    'conditions':  filters}
 	else:
 		return {}
+
+
+
+def getStatusFilters(self, values):
+	#filters = {}
+	#statuses = []
+    #
+	## **************************************************************************
+	## FIXME: We have Qube filtering stuff in both
+	## C:\qvisten_pipeline\qshot-dev\qshot\entities\shot\page\shot_sidebar_scratch.py
+	## C:\qvisten_pipeline\qshot-dev\qshot\entities\render\page\scratch.py
+	## render.page.scratch.getfuckingQubeFilters calls shot_sidebar_scratch.getQubeFilters,
+	## but there is someoverlap.
+	## **************************************************************************
+	from qshot.lib.qdead.qshot_util.status import dead_statusnumbers
+	active    = 1
+	suspended = 2
+	complete  = 3
+	failed    = 4
+	pending   = 6
+
+	statuses = []
+	chunk_count = []
+	#if
+	#
+	#statuses = []
+	#filters = [['project_id', 'is', self.config_page['project']['id']]]
+	#OP, COND = 'operator', 'conditions'
+  #
+	#conditions = {
+	#    OP: 'all',
+	#    COND: filters,
+	#    'this_gonna_be_changed_in_qshot3':'qube',
+	#    'custom_search':True}
+	#
+
+	if values['status_blocked']:
+		statuses.append(dead_statusnumbers.pending) # 6
+	if values['status_failed']:
+		statuses.append(dead_statusnumbers.failed) # 4
+	if values['status_complete']:
+		statuses.append(dead_statusnumbers.complete) # 3
+##	if values['status_complete']:
+
+	#if values['status_pending']:
+	#	statuses.append('pending')
+	#if values['status_running']:
+	#	chunk_count = {'RenderingChunks': {'$gt': 0}}
+	if values['status_pending'] and values['status_running']:
+		statuses.append(dead_statusnumbers.active)
+	elif values['status_pending']:
+		chunk_count = {'Stat': dead_statusnumbers.active,
+		               'RenderingChunks': 0}
+	elif values['status_running']:
+		chunk_count = {'RenderingChunks': {'$gt': 0}}
+##		if chunk_count:
+##			chunk_count = {'$or': [{'RenderingChunks': {'$gt': 0}},
+##
+##			                       ]}
+####		statuses.append('running')
+####	if values['status_complete']:
+####		statuses.append('complete')
+
+	if len(statuses)==1:
+		status_filter = {'Stat': statuses[0]}
+	elif statuses:
+		status_filter = {'Stat': {'$in': statuses}}
+	else:
+		status_filter = {}
+
+	if status_filter and chunk_count:
+		return {'$or': [status_filter, chunk_count]}
+	else:
+		return status_filter or chunk_count
 
 def loadSubTab(self, entities, arnold_only=True, exclude_preview=False,
                exclude_failed=False, last_7_days=False, limit_shots=None):

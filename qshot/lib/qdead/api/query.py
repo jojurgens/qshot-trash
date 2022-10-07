@@ -95,6 +95,12 @@ class Job(SortedDict):
 			return self.Props[key.capitalize()]
 		raise AttributeError(key)
 
+	def __getitem__(self, key):
+		if key.startswith('Props.'):
+			return self.Props[key.replace('Props.', '')]
+		else:
+			return self.__dict__[key]
+
 class Props(SortedDict):
 	def __init__(self, data):
 		super(Props, self).__init__(data)
