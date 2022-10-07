@@ -6,7 +6,8 @@ import qshot.config.layers as cnf_layers
 import qshot.gui.columns.icon_columns as icon_columns
 import qshot.gui.columns.status
 from qshot.entities.deadline.page import getRenderTypeIcon
-import qshot.entities.deadline.page.deadline_delegates as deadl_delegates
+from qshot.entities.deadline.page import deadline_delegates
+from qshot.entities.deadline.page import scratch
 
 
 from qshot import loggers
@@ -32,23 +33,27 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
 		self._columns_config = [
 		    # code              name             type        edit    hidden   config
 		    ('id',               'x',            'id',       False,  True,   {'private': True}),
+		    ('Stat',             'Status Number','int',      False,  True,   {}),
 		    ('_id',              'Id',           'str',      False,  True,   {'textColor': Color2('grey')}),
-		    ('status',           '',             'str',      False,  False,  {'cellDelegateClass': deadl_delegates.StatusDelegate,}),
+		    ('status',           '',             'str',      False,  False,  {'cellDelegateClass': deadline_delegates.StatusDelegate,}),
 		    ('code',             'Name',         'str',      False,  False,   {'forceVisible': True,
 		                                                                       'dataSetter': self._dataSetter_code,
-		                                                                       'cellDelegateClass': deadl_delegates.IconTextDelegate,
+		                                                                       'cellDelegateClass': deadline_delegates.IconTextDelegate,
 		                                                                       #'cellContextMenu': render_menu.RenderTypeContextMenu,
 		                                                                       #'showMenuOnDoubleClick': True
 																			   }),
-		    ('Batch',            '',             'str',      False,  True,    {}),
-		    ('Date',             'Submitted',    'date',     False,  False,   {'dataSetter': self._dataSetter_date}),
-		    ('DateStart',        'Started',      'date',     False,  True,    {'dataSetter': self._dataSetter_date}),
-		    ('DateComp',         'Completed',    'date',     False,  False,   {'dataSetter': self._dataSetter_date}),
-		    ('QueuedChunks',     'Queued',       'i',        False,  True ,   {}),
-		    ('RenderingChunks',  'Rendering',    'i',        False,  True ,   {}),
-		    ('SuspendedChunks',  'Suspended',    'i',        False,  True ,   {}),
-		    ('FailedChunks',     'Failed',       'i',        False,  True ,   {}),
-		    ('CompletedChunks',  'Completed',    'i',        False,  True ,   {}),
+		    ('Batch',            '',               'str',      False,  True,    {}),
+		    ('Date',             'Submitted',      'date',     False,  False,   {'dataSetter': self._dataSetter_date}),
+		    ('DateStart',        'Started',        'date',     False,  True,    {'dataSetter': self._dataSetter_date}),
+		    ('DateComp',         'Completed',      'date',     False,  False,   {'dataSetter': self._dataSetter_date}),
+		    ('statusSummary',    'Summary',        'str',      False,  True ,   {'dataSetter': self._dataSetter_statusSummary,
+																				 'showCellTooltip': True,
+																				 'html': True}),
+		    ('SuspendedChunks',  'Suspended',    'int',      False,  True ,   {}),
+		    ('QueuedChunks',     'Queued',       'int',      False,  True ,   {}),
+		    ('RenderingChunks',  'Rendering',    'int',      False,  True ,   {}),
+		    ('FailedChunks',     'Failed',       'int',      False,  True ,   {}),
+		    ('CompletedChunks',  'Completed',    'int',      False,  True ,   {}),
 		    ('Plug',             '',             'str',      False,  False,   {}),
 		    ('User',             '',             'str',      False,  False,   {}),
 
@@ -66,8 +71,8 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
 		]
 		for col in self._columns_config:
 			config = col[-1]
-			if not config.get('cellDelegateClass') and col[0]!='thumbnail':
-				config['cellDelegateClass'] = deadl_delegates.TextDelegate
+			if not config.get('cellDelegateClass') and not config.get('html'):
+				config['cellDelegateClass'] = deadline_delegates.TextDelegate
 		self.args = {
 			'no_grouping': ['id', '_id', ],
 			'defaultColumnWidths': {' ': 30,
@@ -112,6 +117,11 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
 			#'groupSort': str(date), # this not working - shows month number not string
 			'sort': str(date)
 		}
+
+	def _dataSetter_statusSummary(self, x, xx, colConfig, rowData):
+		reload(scratch)
+		return scratch._dataSetter_statusSummary(self, x, xx, colConfig, rowData)
+
 
 ##		self.columns = []
 ##		columnconfig = []

@@ -28,7 +28,7 @@ class ToolBar(ToolBar):
 		                                 objectName = 'qubeOpenSourceDir',
 		                                 flat = True,
 		                                 tip = 'Open source folder',
-		                                 clicked=lambda x: self.signal_command.emit(c.qube_open_sourcedir, {}),
+		                                 clicked=lambda x: self.signal_command.emit(c.dead_open_sourcedir, {}),
 		                                 parentLayout=self)
 
 		self.openButton = qtw.PushButton(self, 'Output Folder' if isRenderPage else '',
@@ -36,7 +36,7 @@ class ToolBar(ToolBar):
 		                                 objectName = 'qubeOpenOutDir',
 		                                 flat = True,
 		                                 tip = 'Open output folder',
-		                                 clicked=lambda x: self.signal_command.emit(c.qube_open_destdir, {}),
+		                                 clicked=lambda x: self.signal_command.emit(c.dead_open_destdir, {}),
 		                                 parentLayout=self)
 
 		self.playButton = qtw.PushButton(self, 'Play' if isRenderPage else '',
@@ -44,7 +44,7 @@ class ToolBar(ToolBar):
 		                                 objectName = 'qubePlay',
 		                                 flat = True,
 		                                 tip = 'Play in Rv',
-		                                 clicked=lambda x: self.signal_command.emit(c.qube_play, {}),
+		                                 clicked=lambda x: self.signal_command.emit(c.dead_play, {}),
 		                                 parentLayout=self)
 		if not isRenderPage:
 			[b.setFixedSize(24,24) for b in (self._qubeButt,self.openButton, self.playButton)]

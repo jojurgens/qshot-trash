@@ -95,24 +95,24 @@ class Page(entity_page.EntityPage, qshot.gui.pages.playback.PlaybackMixin):
 		entities = self._pageSelectedEntities()
 		ids = [x['id'] for x in entities]
 
-		if what==c.qube_open_sourcedir:
+		if what==c.dead_open_sourcedir:
 			render_actions.open_dir('sourcepath', ids, self.widget)
 
-		elif what==c.qube_open_destdir:
+		elif what==c.dead_open_destdir:
 			render_actions.open_dir('destpath', ids, self.widget)
 
-		elif what==c.qube_play:
+		elif what==c.dead_play:
 			render_actions.play(ids, self.widget)
 
-		elif what in (c.qube_assprobe, c.qube_assprobe_copy):
-			render_actions.assprobe(ids, copy_files=what==c.qube_assprobe_copy)
+		elif what in (c.dead_assprobe, c.dead_assprobe_copy):
+			render_actions.assprobe(ids, copy_files=what==c.dead_assprobe_copy)
 
-		elif what in (c.qube_block_purge, c.qube_block_finish,
-		              c.qube_unblock, c.qube_kill):
+		elif what in (c.dead_block_purge, c.dead_block_finish,
+		              c.dead_unblock, c.dead_kill):
 			#import render_page.qube.commands as qcmd
 			result = qcmd._gui_command(what, ids, self.widget)
 
-			if what==c.qube_block_finish and result.get('success'):
+			if what==c.dead_block_finish and result.get('success'):
 				QtGui.QMessageBox.information(self.widget, 'Qube', result['message'],
 					                          QtGui.QMessageBox.Ok)
 			if result.get('success') is False:
@@ -121,7 +121,7 @@ class Page(entity_page.EntityPage, qshot.gui.pages.playback.PlaybackMixin):
 					                      QtGui.QMessageBox.Ok)
 			self.reloadGridFromPage(clear=True)
 
-		elif what == c.qube_override_status:
+		elif what == c.dead_override_status:
 			render_actions.override_status(ids, **args)
 			self.reloadGridFromPage(clear=True)
 
@@ -141,10 +141,10 @@ class Page(entity_page.EntityPage, qshot.gui.pages.playback.PlaybackMixin):
 		##	dlg.exec_()
 
 	def cmd_play(self, *x, **xx):
-		self._command_delegator(c.qube_play, None)
+		self._command_delegator(c.dead_play, None)
 
 	def cmd_open_dir(self, *x, **xx):
-		self._command_delegator(c.qube_open_destdir, None)
+		self._command_delegator(c.dead_open_destdir, None)
 
 	def _buildInfoStrip(self):
 		self.infoStrip = QtGui.QLabel('ksdjskjdskjdksjd')

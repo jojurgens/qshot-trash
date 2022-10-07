@@ -58,16 +58,16 @@ class actions:
 # page configs:
 HAS_NOTES = 'has_notes'
 
-qube_open_destdir   = 'qube_open_destdir'
-qube_open_sourcedir = 'qube_open_sourcedir'
-qube_play           = 'qube_play'
-qube_assprobe       = 'qube_assprobe'
-qube_assprobe_copy  = 'qube_assprobe_copy'
-qube_block_purge    = 'qube_block_purge'
-qube_block_finish   = 'qube_block_finish'
-qube_unblock        = 'qube_unblock'
-qube_kill           = 'qube_kill'
-qube_override_status= 'qube_override_status'
+dead_open_destdir   = 'dead_open_destdir'
+dead_open_sourcedir = 'dead_open_sourcedir'
+dead_play           = 'dead_play'
+dead_assprobe       = 'dead_assprobe'
+dead_assprobe_copy  = 'dead_assprobe_copy'
+dead_block_purge    = 'dead_block_purge'
+dead_block_finish   = 'dead_block_finish'
+dead_unblock        = 'dead_unblock'
+dead_kill           = 'dead_kill'
+dead_override_status= 'dead_override_status'
 # debugging app connections
 app_check_need = True
 

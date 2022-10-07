@@ -25,25 +25,25 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.overrideMenu.setTitle('Override Status')
 
 		for menu, operation, label, icon, args in [
-		    (self, c.qube_play, 'Play', qicons.film.play_smallArrow_darktheme, {}),
-		    (self, c.qube_open_sourcedir, 'Open Source Folder', qicons.folder_open, {}),
-		    (self, c.qube_open_destdir, 'Open Output Folder', qicons.folder_open, {}),
+		    (self, c.dead_play, 'Play', qicons.film.play_smallArrow_darktheme, {}),
+		    (self, c.dead_open_sourcedir, 'Open Source Folder', qicons.folder_open, {}),
+		    (self, c.dead_open_destdir, 'Open Output Folder', qicons.folder_open, {}),
 		    (self, '','','',''),
 
-		    (self, c.qube_block_purge, 'Block and Purge', None, {}),
-		    (self, c.qube_block_finish, 'Finish, then Block', None, {}),
-		    (self, c.qube_unblock, 'Unblock', None, {}),
+		    (self, c.dead_block_purge, 'Block and Purge', None, {}),
+		    (self, c.dead_block_finish, 'Finish, then Block', None, {}),
+		    (self, c.dead_unblock, 'Unblock', None, {}),
 		    (self, '','','',''),
-		    (self, c.qube_kill, 'Kill', None, {}),
+		    (self, c.dead_kill, 'Kill', None, {}),
 		    (self, '','','',''),
-		    (self, c.qube_assprobe, u'AssProbe ™', qicons.actions.search, {}),
-		    (self, c.qube_assprobe_copy, u'Probe && Copy', qicons.qshot.sendoff, {}),
+		    (self, c.dead_assprobe, u'AssProbe ™', qicons.actions.search, {}),
+		    (self, c.dead_assprobe_copy, u'Probe && Copy', qicons.qshot.sendoff, {}),
 		    ('','','','',''),
 		    (self.overrideMenu, None, None, None, None),
-		    (self.overrideMenu, c.qube_override_status, 'Mark as Ignored',   qicons.balls.greyDark, {'status': 'ignored' }),
-		    (self.overrideMenu, c.qube_override_status, 'Mark as Killed',    qicons.balls.brown,    {'status': 'killed'}  ),
-		    (self.overrideMenu, c.qube_override_status, 'Mark as Failed',    qicons.balls.red,      {'status': 'failed'}  ),
-		    (self.overrideMenu, c.qube_override_status, 'Mark as Completed', qicons.balls.blue,     {'status': 'complete'}),
+		    (self.overrideMenu, c.dead_override_status, 'Mark as Ignored',   qicons.balls.greyDark, {'status': 'ignored' }),
+		    (self.overrideMenu, c.dead_override_status, 'Mark as Killed',    qicons.balls.brown,    {'status': 'killed'}  ),
+		    (self.overrideMenu, c.dead_override_status, 'Mark as Failed',    qicons.balls.red,      {'status': 'failed'}  ),
+		    (self.overrideMenu, c.dead_override_status, 'Mark as Completed', qicons.balls.blue,     {'status': 'complete'}),
 		    ('','','','',''),
 		    (self, 'qube_copy_to_clipboard', 'Copy Job Id'+s,      qicons.actions.paste, {'what': 'id'}),
 		    (self, 'qube_copy_to_clipboard', 'Copy Job Name'+s,    qicons.actions.paste, {'what': 'name'}),
@@ -60,7 +60,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				callback = partial(self.signal_command.emit, operation, args)
 				action = qth.makeAction(menu, label, callback, icon)
 				self._actions[operation] = action
-##			self._actions[c.qube_assprobe].setEnabled(all[x['']])
+##			self._actions[c.dead_assprobe].setEnabled(all[x['']])
 
 ##		self.makeAction('Refresh', lambda *x: self.qubeCommand('refresh'))
 ##		self.makeAction('Show Info', lambda *x: self.signal_command.emit('qube_show_info', {}))

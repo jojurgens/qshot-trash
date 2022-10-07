@@ -1,9 +1,9 @@
 import os, time
 import datetime as dt
-from qshot import constants as c
 from qshot.entities.shot.page.shot_toolbar import *
 import qshot.qt.qtwidgets as qtw
 import qshot.qt.qtwidgets2 as qtw2
+from . import constants
 
 class ToolBar(ToolBar):
 	page_type = 'Qube'
