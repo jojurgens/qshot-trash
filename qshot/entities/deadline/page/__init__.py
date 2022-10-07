@@ -1,7 +1,7 @@
 import qshot.icons2 as _qicons
 from qshot.qt.color import Color2 as _Color2
 from qshot import api as _api
-
+"""
 RENDER_CATEGORIES =  ['Render (all)',
                       'Render (main)',
                       'Render (misc layers)',
@@ -10,12 +10,12 @@ RENDER_CATEGORIES =  ['Render (all)',
                       'Houdini',
                       'Others']
 FUNKY_RENDERTYPE_FILTERS = False
-
+"""
 
 RENDERTYPE_ICONS  = {
     'cache':      _qicons.fileicons.maya_2018_ma,
     'ass':        _qicons.filetypes.document_12,
-    'command':    _qicons.filetypes.py,
+    'py':         _qicons.filetypes.py,
     'qshot':      _qicons.film.clapper_blue,
     'comp':       _qicons.apps.nuke14,
     'slap':       _qicons.apps.nuke14,
@@ -29,7 +29,7 @@ RENDERTYPE_ICONS  = {
     'light':      _qicons.tasks.light_12,
     'prep':       _qicons.qshot.techCheck
 }
-
+"""
 BASIC_RENDERTYPE_FILTERS = [{'code': 'All',     'icon': '', 'checkable': False},
                             {'code': 'Arnold',  'icon': RENDERTYPE_ICONS['render']},
                             {'code': 'Full Render',  'icon': RENDERTYPE_ICONS['render']},
@@ -39,7 +39,7 @@ BASIC_RENDERTYPE_FILTERS = [{'code': 'All',     'icon': '', 'checkable': False},
                             {'code': 'Ass',     'icon': RENDERTYPE_ICONS['ass']},
                             {'code': 'Houdini', 'icon': RENDERTYPE_ICONS['houdini']},
                             {'code': 'Nuke',    'icon': RENDERTYPE_ICONS['comp']}]
-
+"""
 
 def _getRenderTypes(project_id):
 	querystr = 'SELECT rendertype FROM Renderjob'
@@ -62,7 +62,26 @@ def _getRenderTypes(project_id):
 			data[-1]['name'] = 'Slap Comp'
 	return data
 
-def _getRenderTypeIcon(renderType):
+
+def getRenderTypeIcon(code, plugin):
+	code = code.lower()
+	if 'arnold' in code and 'preview' in code:
+		return RENDERTYPE_ICONS['preview']
+	if 'arnold' in code:
+		return RENDERTYPE_ICONS['render']
+	if 'ass' in code:
+		return RENDERTYPE_ICONS['ass']
+	if 'python' in code or plugin=='python':
+		return RENDERTYPE_ICONS['py']
+	if 'cache' in code:
+		return RENDERTYPE_ICONS['cache']
+	if 'qshot' in code or plugin=='Qshot':
+		return RENDERTYPE_ICONS['qshot']
+	if plugin=='Nuke':
+		return RENDERTYPE_ICONS['comp']
+
+	return None
+
 	if renderType.lower()=='render_light':
 		return RENDERTYPE_ICONS['light']
 	if renderType.lower()=='render_prep':
@@ -96,57 +115,16 @@ QUBE_ICONS = {
 }
 
 
+
 STATUS_ROWCOLORS = {
-    'bg': {
-        'complete': _Color2([206, 219, 244]),
-        'failed':   _Color2([255, 216, 216]),
-        'killed':   _Color2([230, 220, 200]),
-        'dying':    _Color2([245, 235, 215]),
-        'badlogin': _Color2([255, 220, 220]),
-        'running':  _Color2([200, 251,  180]), # qshot color
-        'failing':  _Color2([225, 160, 122]),
-        'blocked':  _Color2([255, 255, 200]),
-        'pending':  _Color2([220, 220, 220]),
-        'deleted': _Color2([135, 135, 135])
-        },
-    'fg': {
-        'complete':  _Color2([  0,   0, 255]),
-        'failed':    _Color2([255,   0,   0]),
-        'killed':    _Color2([  0,   0,   0]),
-        'dying':     _Color2([ 25,  25,  25]),
-        'badlogin':  _Color2([  0,   0,   0]),
-        'running':   _Color2([  0, 178,   0]),
-        'pending':   _Color2([128, 128, 128]),
-        'blocked':   _Color2([255, 255,   0]),
-        'suspended': _Color2([255, 255,   0]),
-        'failing':   _Color2([225, 140, 105]),
-    }
+    'complete':  _Color2('lightblue'),
+    'failed':    _Color2('red'),
+    #'killed':    _Color2([230, 220, 200]),
+    #'dying':     _Color2([245, 235, 215]),
+    #'badlogin':  _Color2([255, 220, 220]),
+    'running':   _Color2([200, 251,  180]), # qshot color
+    'failing':   _Color2([225, 160, 122]),
+    'suspended': _Color2('grey'),
+    'pending':   _Color2('orange'),
+    'deleted':   _Color2([135, 135, 135])
 }
-# Original Qube 6 colors
-"""
-jobStatusColors = {
-    'bg': {
-        'complete': wx.Color(216,229,254),
-        'failed': wx.Color(255,216,216),
-        'killed': wx.Color(230,220,200),
-        'dying': wx.Color(245,235,215),
-        'badlogin': wx.Color(255,220,220),
-        'running': wx.Color(216,255,216),
-        'failing': wx.Color(225,160,122),
-        'blocked': wx.Color(255,255,200),
-        'pending': wx.Color(255,255,255),
-    },
-    'fg': {
-        'complete': wx.Color(0,0,255),
-        'failed': wx.Color(255,0,0),
-        'killed': wx.Color(0,0,0),
-        'dying': wx.Color(25,25,25),
-        'badlogin': wx.Color(0,0,0),
-        'running': wx.Color(0,178,0),
-        'pending': wx.Color(128,128,128),
-        'blocked': wx.Color(255,255,0),
-        'suspended': wx.Color(255,255,0),
-        'failing': wx.Color(225,140,105),
-    }
-}
-"""

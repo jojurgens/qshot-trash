@@ -18,7 +18,7 @@ class Box_Qube(sidebar_box2.Box2):
 	def buildBox(self):
 		self._log.debug('')
 		super(Box_Qube, self).buildBox()
-		from .import shot_sidebar_qube_ui as ui # avoid circular import
+		from qshot.entities.deadline.page import shot_sidebar_deadline_ui as ui
 
 		self.mainWidget = QtGui.QWidget()
 		self.mainLayout.addWidget(self.mainWidget)

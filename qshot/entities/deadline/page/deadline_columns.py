@@ -1,280 +1,117 @@
-from __future__ import print_function
 import time
-import qshot
-from qshot.qt import QtGui, QtCore, Qt
+from qshot import loggers
+from qshot import qgrid
 from qshot.qt.color import Color2
-from qshot import loggers
-import qshot.qgrid as qgrid
-import qshot.icons2 as qicons
-import qshot.qgrid.columns as qgrid_columns
-import qshot.qgrid.formatters as qgrid_formatters
-import qshot.qgrid.delegates as qgrid_delegates
+import qshot.config.layers as cnf_layers
 import qshot.gui.columns.icon_columns as icon_columns
+import qshot.gui.columns.status
+from qshot.entities.deadline.page import getRenderTypeIcon
+import qshot.entities.deadline.page.deadline_delegates as deadl_delegates
+
+
 from qshot import loggers
-from . import _getRenderTypes, QUBE_ICONS, STATUS_ROWCOLORS
+DEV = qshot.DEBUGMODE
+LAYERS_CACHE = {}
+
+_EDIT = qshot.USERNAME.lower() in ('arnfinn.moseng','jo.jurgens') # dbconfig
 
 
-class QubeStatusDelegate(qgrid_delegates.BaseDelegate):
-	def __init__(self, *args, **kwargs):
-		super(QubeStatusDelegate, self).__init__(*args, **kwargs)
-		self._icons = QUBE_ICONS
-
-	def paint(self, painter, option, index):
-		#from . import SCURVY
-		painter.save()
-		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
-
-		fontColor, backgroundColor = \
-		    self.getColors2019(painter, option, index, colConfigX)
-
-		if itemX.isGroupingRow:
-			return self.paintGroupRow(painter, option, index)
-
-		self.paintBackground(painter, option, index, colConfigX)
-		r = option.rect
-
-		status = cellDataX['value']
-		if status:
-			pixmap = self._icons.get(status,None)
-			if pixmap:
-				if r.width() > 49:
-					painter.drawPixmap((option.rect.left() + 2),
-					                   option.rect.y()+2, pixmap)
-				else:
-					painter.drawPixmap((option.rect.left() + 10),
-					                   option.rect.y()+2, pixmap)
-
-		painter.setPen(fontColor.toRgb())
-
-		value = cellDataX['display']
-
-		if r.width() > 49:#hack
-			painter.drawText(r.x() + 22,
-		                     r.y() + 2,
-		                     r.width() - 6,
-		                     r.height() - 2,
-		                     Qt.AlignLeft | Qt.AlignTop,
-			                 cellDataX['display'].capitalize())
-		elif r.height() > 30 and r.width() > 30:
-			painter.drawText(r.x() + 2,
-		                     r.y() + 20,
-		                     r.width() - 6,
-		                     r.height() - 2,
-		                     Qt.AlignLeft | Qt.AlignTop,
-		                     cellDataX['display'].capitalize())
-		painter.restore()
-		self.drawGrid(painter, option, index, colConfigX)
+def get_layers(parent, option, index):
+	project = index.internalPointer().itemRowSourceData['project']
+	return cnf_layers.get_layer_names(project['path_root'],
+	                                  project['technique'])
 
 
+class ColumnConfig(qgrid.columns.ColumnConfig3):
+	_log = loggers.getLogger(__name__ + '.ColumnConfig')
+	_insertCustomColumnsAfter = 'tagstr'
 
-class QubeTextDelegate(qgrid_delegates.BaseDelegate):
-
-	def getColors2019(self, painter, option, index, columnConfig,
-	                  itemX=None, colConfigX=None, rowDataX=None, cellDataX=None):
-		args = locals().copy(); args.pop('self')
-		fontColor, backgroundColor = \
-		    qgrid_delegates.BaseDelegate.getColors2019(self, **args)
-
-		colname = columnConfig.code
-		customBgColor = False
-		if colname in ('waiting', 'fucked', 'running', 'complete', 'chunks'):
-			backgroundColor = Color2([47, 63, 63])
-			customBgColor = True
-		elif colname in ('cpu_hours','work_avg'):
-			backgroundColor = Color2([78, 69, 92])
-
-			customBgColor = True
-		elif colname in ('week', 'timesubmit', 'timestart', 'timecomplete'):
-			#backgroundColor = Color2([61, 89, 170])
-			backgroundColor = Color2([55, 66, 99])
-			customBgColor = True
-
-		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
-		status = rowDataX['status']
-
-		if status in ('deleted', 'ignored'):# and colname=='name':
-			fontColor = STATUS_ROWCOLORS['bg']['deleted'].qcolor
-		elif status:
-			fontColor = STATUS_ROWCOLORS['bg'][status].qcolor
-
-		# The original row hover/selected color code is horribly messy.
-		# Testing a little i this method to try to clean it up a bit
-		HOVER = (option.state & QtGui.QStyle.State_MouseOver)
-		if customBgColor:
-
-			# selected row
-			hey = 0
-			if option.state & QtGui.QStyle.State_Selected:
-				if index.row() % 2==0:
-					hey = 'A selected hsv(0, 30, 30)'
-					backgroundColor = backgroundColor.hsvChange(0, 30, 30)
-				else:
-					hey = 'B hsv(0, 30, 30)'
-					backgroundColor = backgroundColor.hsvChange(0, 30, 20)
-				if HOVER:
-					hey += ' HOVER hsvChange(0, 20, 10)'
-					backgroundColor = backgroundColor.hsvChange(0, 20, 10)
-			else:
-				if index.row() % 2==0:
-					if HOVER:
-						hey = 'A hsv(0, 10, -10) HOVER'
-						backgroundColor = backgroundColor.hsvChange(0, 10, -10)
-					else:
-						hey = 'A hsv(0, 0, 10)'
-						backgroundColor = backgroundColor.hsvChange(0, 0, 10)
-				elif HOVER:
-					hey = 'B hsv(0, 0, -15)'
-					backgroundColor = backgroundColor.hsvChange(0, 0, -15)
-
-			backgroundColor = backgroundColor.hsvChange(0, 50, 50)
-			backgroundColor = backgroundColor.qcolor
-
-		return fontColor, backgroundColor
-
-
-class ColumnConfig(qgrid_columns.ColumnConfig2):
 	def __init__(self, project, gridConfig):
-		self.project, self.gridConfig = project, gridConfig
-		from . import deadline_menu
-		SM = project['technique'] == 'Stop Motion'
+		self._log.debug('')
 
-		renderTypes = _getRenderTypes(project['id'])
-		self._renderTypes = {}
-		for entry in renderTypes:
-			entry = entry.copy()
-			self._renderTypes[entry['code']] = entry
-			if entry['icon']:
-				entry['icon'] = entry['icon'].QPixmap
+		self._columns_config = [
+		    # code              name             type        edit    hidden   config
+		    ('id',               'x',            'id',       False,  True,   {'private': True}),
+		    ('_id',              'Id',           'str',      False,  True,   {'textColor': Color2('grey')}),
+		    ('status',           '',             'str',      False,  False,  {'cellDelegateClass': deadl_delegates.StatusDelegate,}),
+		    ('code',             'Name',         'str',      False,  False,   {'forceVisible': True,
+		                                                                       'dataSetter': self._dataSetter_code,
+		                                                                       'cellDelegateClass': deadl_delegates.IconTextDelegate,
+		                                                                       #'cellContextMenu': render_menu.RenderTypeContextMenu,
+		                                                                       #'showMenuOnDoubleClick': True
+																			   }),
+		    ('Batch',            '',             'str',      False,  True,    {}),
+		    ('Date',             'Submitted',    'date',     False,  False,   {'dataSetter': self._dataSetter_date}),
+		    ('DateStart',        'Started',      'date',     False,  True,    {'dataSetter': self._dataSetter_date}),
+		    ('DateComp',         'Completed',    'date',     False,  False,   {'dataSetter': self._dataSetter_date}),
+		    ('QueuedChunks',     'Queued',       'i',        False,  True ,   {}),
+		    ('RenderingChunks',  'Rendering',    'i',        False,  True ,   {}),
+		    ('SuspendedChunks',  'Suspended',    'i',        False,  True ,   {}),
+		    ('FailedChunks',     'Failed',       'i',        False,  True ,   {}),
+		    ('CompletedChunks',  'Completed',    'i',        False,  True ,   {}),
+		    ('Plug',             '',             'str',      False,  False,   {}),
+		    ('User',             '',             'str',      False,  False,   {}),
 
-		_columns_config = [
-		    # code            name               datatype editable visible config
-		    ('thumbnail',     '',            'filmstrip', False,  {'width':20}),
-		    ('status',        '\nStatus',        'str',   False,   True,   {'cellDelegateClass': QubeStatusDelegate,}),
-		    ('status_orig',    'Status\nOrig',   'str',   False,   False,  {'columnGroup':'Auditing'}),
-		    ('status_override',('Status\n'
-		                        'Override'),     'str',   True,    False,  {'columnGroup':'Auditing'}),
 
-		    ('id',            'Qube\nId',        'int',   False,   True,   {'align': 'left'}),
-			('code',          'SORTCOLUMN',      'str',   False,   False,  {'private': True}),
-			('name',          'Qube\nName',      'str',   False,   True,   {}),
-
-		    ('rendertype',    ('RenderType\n'
-		                       'Orig'),          'str',  True,   False,    {'columnGroup':'Auditing'}),
-		    ('rendertype_override',('RenderType'), 'str',True,   True,     {'forceVisible': True,
-		                                                                    'dataSetter': self._dataSetter_renderType,
-		                                                                    'cellDelegateClass': icon_columns.IconTextDelegate,
-		                                                                    'cellContextMenu': render_menu.RenderTypeContextMenu,
-		                                                                    'showMenuOnDoubleClick': True}),
-
-			('waiting',       'Work\nWait',      'int',   False,   True,   {}),
-			('fucked',        'Work\nFail/Kill', 'int',   False,   True,   {}),
-			('running',       'Work\nRun',       'int',   False,   True,   {}),
-			('complete',      'Work\nDone',      'int',   False,   True,   {}),
-			('chunks',        '\nTotal',         'int',   False,   True,   {}),
-			('peak',          'Peak\nRAM',       'int',   False,   True,   {}),
-			('cpu_use',       'Max\nCPU',        'int',   False,   True,   {}),
-		    #('cpu_avg',       'Cpu\nAvg',       'int',   False,   True,   {}),
-			('cpu_hours',     'Cpu\nhours',      'int',   True,    True,   {}),
-			('work_avg',      'Work\nAvg',      'int',    False,   True,   {}),
-		    ('week',          '\nWeek',          'int',   False,   True,   {'dataSetter': qgrid_formatters.week_dataSetter}),#{'cellClass': WeekCell, 'textAlign':'right'}),
-			('timesubmit',    'Submitted',      'date',   True,    True,   {}),
-			('timestart',     'Started',        'date',   True,    False,  {}),
-			('timecomplete',  'Completed',      'date',   True,    True,   {}),
-			('user',          '',                'str',   False,   True,   {}),
-			('groups',        '',                'str',   False,   True,   {}),
-			('priority',      '',                'int',   False,   True,   {}),
-			('api',           '',                'str',   False,   False,  {'columnGroup':'Auditing', 'private': not qshot.DEV}),
-			#('arnold_log',    '',                'str',   False,   False,  {'columnGroup':'Auditing', 'private': not qshot.DEV}),
-			#('dirty',         '',                'bool',  False,   False,  {'columnGroup':'Auditing', 'private': not qshot.DEV}),
-			('project_id',    '',                'int',   True,    False,  {'columnGroup':'Auditing',}),
-			('shot_id',       '',                'int',   True,    False,  {'columnGroup':'Auditing',}),
-			('project_done',  '',                'bool',  False,   False,  {'columnGroup':'Auditing', 'private':  not qshot.DEV}),
+		    ('projectname',   'Project',        'str',        False,  True,     {}),
+		    ('seqname',       'Seq',            'str',        False,  False,    {}),
+		    ('shotname',      'Shot',           'str',        False,  False,    {}),
+		    ('versionname',   'Version',        'str',        False,  True,     {}),
+		    ('step',          '',               'str',        False,  False,    {}),
+		    ('layer',         '',               'str',        False,  False,    {}),
+		    ('shot_id',       '',               'int',        False,  True,     {}),
+		    ('version_id',    '',               'int',        False,  True,     {}),
+		    ('task_id',       '',               'int',        False,  True,     {}),
+		    ('OutDir',        '',             'str',        False,  False,   {}),
 		]
-
-		columns_width = {' ': 30,
-		                 'code': 0,
-		                 'complete': 36,
-		                 'cpu_hours': 46,
-		                 'cpu_use': 33,
-		                 'fucked': 46,
-		                 'id': 44,
-		                 'name': 313,
-		                 'peak': 37,
-		                 'running': 35,
-		                 'status': 33,
-		                 'timecomplete': 73,
-		                 'timestart': 75,
-		                 'timesubmit': 46,
-		                 'type': 0,
-		                 'waiting': 36,
-		                 'week': 37,
-		                 'work_avg': 38}
-
-		self.columns = []
-		columnconfig = []
-		for entry in _columns_config:
-			if isinstance(entry, (list,tuple)):
-				if len(entry)==5:
-					code, name, datatype, editable, config = entry
-				else:
-					code, name, datatype, editable, visible, config = entry
-					config['hidden'] = not visible
-
-				config = config or {}
-
-				col = {
-					'code':     code,
-					'name':     code,
-				    'tooltip': _help(code),
-					'nicename': name or self.get_nicename(code),
-					'datatype': datatype,
-					'editable': editable,
-					'hidden':   config.get('hidden', False),
-				}
-				if not config.get('cellDelegateClass') and code!='thumbnail':
-					col['cellDelegateClass'] = QubeTextDelegate
-
-				#if code in ('id','pending','running','fucked','complete','peak','cpu_use','work_avg','cpu_hours'):
-				#	col['cellClass'] = HideZeroCell
-				if config:
-					col.update(config)
-				#col['headerName'] = code
-
-				if code in columns_width:
-					col['width'] = columns_width[code]
-
-				self.columns.append(col)
-			else:
-				if not isinstance(entry, qgrid_columns.Column):
-					raise TypeError(str(entry))
-				if entry.code in columns_width:
-					entry.width = columns_width[entry.code]
-				self.columns.append(entry)
-
-		self._add_auditing_columns()
-		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
-
-	def _dataSetter_renderType(self, itemX, rowObjectX, colConfigX, rowDataX):
-		value = rowDataX[colConfigX.code]
-		conf = self._renderTypes.get(value)
-		if conf:
-			result = {
-				'value': value,
-				'display': conf['name'],
-			    'pixmap': conf['icon'],
-				'sort': str(value).lower(),
-				'hello': '2rfqedrq'
+		for col in self._columns_config:
+			config = col[-1]
+			if not config.get('cellDelegateClass') and col[0]!='thumbnail':
+				config['cellDelegateClass'] = deadl_delegates.TextDelegate
+		self.args = {
+			'no_grouping': ['id', '_id', ],
+			'defaultColumnWidths': {' ': 30,
+									'Date': 100,
+									'DateComp': 100,
+									'DateStart': 100,
+									'OutDir': 402,
+									'Plug': 94,
+									'User': 99,
+									'code': 228,
+									'layer': 70,
+									'task_id': 56,
+									'version_id': 64,
+									'versionname': 197}
 			}
-		else:
-			result = {
+		self.createColumnEntries()
+
+	def _dataSetter_code(self, x, xx, colConfig, rowData):
+		value = rowData[colConfig.code]
+		icon = getRenderTypeIcon(rowData['code'], rowData['Plug'])
+		if icon:
+			icon = icon.QPixmap
+		return {
 				'value': value,
 				'display': value,
-			    'pixmap': None,
-				'sort': str(value).lower(),
-				'hello': '2rfqedrq-2'
+			    'pixmap': icon,
+				'hello': '2rf32323edrq'
 			}
-		return result
 
+	def _dataSetter_date(self, x, xx, colConfig, rowData):
+		date = rowData[colConfig.code]
+		if date:
+			datestr = date.strftime('%b %d, %H:%M')
+		else:
+			datestr = ''
+
+		return {
+			'value': date,
+			'display': datestr,
+			'cellData-hello':   'd11d1',
+			#'group': date.strftime('%A, %b %d'),
+			#'groupSort': str(date), # this not working - shows month number not string
+			'sort': str(date)
+		}
 
 ##		self.columns = []
 ##		columnconfig = []

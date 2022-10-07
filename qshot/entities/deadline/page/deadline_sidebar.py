@@ -6,8 +6,8 @@ from qshot.entities.shot.page.shot_sidebar import *
 import qshot.entities.shot.page.shot_sidebar as shot_sidebar
 import qshot.config.tasks as config_tasks
 import qshot.sql.helpers as sqh
-from . import shot_sidebar_qube as qubebox
-from . import scratch as render_scratch
+from qshot.entities.deadline.page import shot_sidebar_deadline as qubebox
+from qshot.entities.deadline.page import scratch as render_scratch
 
 from qshot import loggers
 
@@ -30,12 +30,12 @@ class SideBar(shot_sidebar.SideBar):
 		                'boxTitle': 'Qube'}
 		#----------------------------------------------------------------------
 
-		from . import _getRenderTypes
-		types = _getRenderTypes(self.config_page['project']['id'])
+		#from . import _getRenderTypes
+		#types = _getRenderTypes(self.config_page['project']['id'])
 		self.renderTypes = [
 		    {'code': '* All Renders', 'name': '* All Renders'},
 		    {'code': '* All Full Renders', 'name': '* All Full Renders'}]
-		self.renderTypes.extend(types)
+		#self.renderTypes.extend(types)
 
 		bx18['rendertype'] = {
 		    'boxClass': Box_RenderType,

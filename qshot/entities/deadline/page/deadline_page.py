@@ -1,52 +1,66 @@
-import qshot
-from qshot.qt import QtGui, QtCore, Qt
-import qshot.qt.qtwidgets2 as qtw
 from qshot import constants as c
+from qshot.lib.qpath import pathstr
 import qshot.gui.pages.entity_page as entity_page
-import qshot.gui.info as info
-import qshot.gui.pages.tabs.tabpanel
-
-class LoadManager(entity_page.LoadManager):
-	def gigaLoad(self, filters=None, *args, **kwargs):
-		# Need to get filters over again, in order to resolve sequences to shot ids
-		from qshot.entities.deadline.page import scratch as render_scratch
-		filters = self.page.sidebar.getSidebarFilters(resolveShots=True)
-		if not filters:
-			return
-		if filters:
-			if self.page.gui.isSubTab():
-				qshot.RAISE_HELL('loadSubTab')
-				render_scratch.loadSubTab(self, filters)
-			else:
-				render_scratch.loadMainRenderPage(self, filters)
-		else:
-			self.clear()
-
-	def managerReload(self, *args, **kwargs):
-		self.gigaLoad(*args, **kwargs)
+import qshot.gui.pages.playback
+from qshot import loggers
+#import qshot.entities.deadline.page.form.deadline_form
+import qshot.entities.deadline.page.deadline_menu
+import qshot.lib.qdead.api.readers as deadread
 
 
-class Page(entity_page.EntityPage):
-	page_type = 'Qube'
-	_loadManagerClass = LoadManager
+
+class DeadlineLoadManager(entity_page.LoadManager):
+	_log    = loggers.getLogger(__name__+'.LoadManager')
+	_logload = loggers.getLogger(loggers.EXTRA_LOGGERS_NAMES['load']+'.LoadManager')
+
+
+	def gigaLoad(self, filters=None, clear=True, force=False, inject=None,
+	             caller='', injectRows2018=False, **swallow):
+		jobs = deadread.get_jobs(projectname=self.page.project['code'])
+		jobs
+		#self.page.pageGrid.LOADER.fillGrid(jobs)
+
+
+class Page(entity_page.EntityPage, qshot.gui.pages.playback.PlaybackMixin):
+	page_type = 'Deadline'
+	#_loadManagerClass = DeadlineLoadManager
+
+	_config_overrides = {
+	    c.PAGE_CLASSES: {
+	        c.QGRID_MENU: qshot.entities.deadline.page.deadline_menu.ViewContextMenu
+	    },
+	    'pageConfig2017': {
+	        'sidebar_width': 300,
+	        #'side_tabs': [
+	        #    ('Form', {'class': qshot.entities.deadline.page.form.deadline_form.Form,
+	        #              'trf_pageType': 'Deadline',
+	        #              'trf_hello': 'f3fqf',
+	        #              'code': 'version',
+	        #              'name': 'Deadline Data',
+	        #              'icon': 'qicons.actions.edit_document'
+			#			  })]
+	    },
+	    'gridConfig2017': {
+	        'thumbnailRatio': 1.77777777,
+	        'defaultGrouping': 'Batch',
+	        'gridConfig (page) hello': 989711
+	    }
+	}
+	_log = loggers.getLogger(__name__+'.Page')
 
 	def __init__(self, *args, **kwargs):
-		from qshot.entities.deadline.page import deadline_menu
-		self._config_overrides = {
-			c.PAGE_CLASSES: {
-				c.QGRID_MENU: deadline_menu.ViewContextMenu
-			},
-			'pageConfig2017': {
-				'has_sidebar': 290,
-				'has_subtabs': True,
-				'sidebar_width': 290,
-			},
-			'gridConfig2017': {
-				'thumbnailRatio': 1.77777777,
-			}
-		}
 		super(Page, self).__init__(*args, **kwargs)
+		self._renderPageDialog = None
 
+	def runCommand(self, name, args=None):
+		# New Command thing that includes entities and stuff with args and
+		# auto discovers what action to run
+		if name=='allVersionsToolbar':
+			dateBox = self.sidebar.boxes['dates']
+			dateBox.setDateRange('today')
+			self.sidebar.accordions['dates'].setCollapsed(False)
+		else:
+			super(Page, self).runCommand(name, args)
 	def buildPage(self, subtabNameHack=False):
 		super(Page, self).buildPage(subtabNameHack)
 		if self.GUI.isSubTab():
@@ -149,7 +163,7 @@ class Page(entity_page.EntityPage):
 				self._updateInfoStrip()
 		super(Page, self).afterGridSelectionChangedSlot(gridSelectionData)
 
-
+"""
 class RenderTab(qshot.gui.pages.tabs.tabpanel.PagePanel):
 	_widget_namex = 'RenderTab'
 
@@ -168,6 +182,7 @@ class VersionRenderPage(Page):
 		self.loadSubtab(self._renderDialogHack)
 
 
+from qshot.qt import QtGui
 class VersionRendersDialog(QtGui.QDialog):
 	def __init__(self, parent, app, project):
 		super(VersionRendersDialog, self).__init__(parent)
@@ -196,3 +211,4 @@ class VersionRendersDialog(QtGui.QDialog):
 
 	def close(self):
 		self.hide()
+"""

@@ -527,7 +527,7 @@ class Ui_Form(object):
 		self.w_enable_limit.setText(_translate("Form", "Show Max", None))
 		self.limitLabel.setText(_translate("Form", "jobs", None))
 
-from .shot_sidebar_qube import QubeStatusButton
+from .shot_sidebar_deadline import QubeStatusButton
 
 if __name__ == "__main__":
 	import sys
