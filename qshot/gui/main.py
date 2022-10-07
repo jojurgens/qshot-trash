@@ -583,8 +583,11 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 					self._previousProject = self.project
 				elif pageType != 'Version':
 					kwargs['project'] = self._previousProject
-			elif pageType=='Render' and dbconfig.show_qube_page.getbool(project['id']):
-				kwargs['pageType'] = 'Qube'
+			elif pageType=='Render':
+				if dbconfig.show_qube_page.getbool(project['id']):
+					kwargs['pageType'] = 'Qube'
+				else:
+					kwargs['pageType'] = 'Deadline'
 
 		return self.pageLoader._setPage(**kwargs)
 
@@ -993,6 +996,8 @@ class PageLoader(object):
 					page = 'Project'
 				if page=='Task':
 					page = 'MyTasks' # hahaha
+				if page=='Render':
+					page = 'Deadline'
 
 			if page in ('emptyWidget', None, ''):
 				page = 'Help'

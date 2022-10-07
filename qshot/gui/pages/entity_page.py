@@ -559,7 +559,7 @@ class EntityPage(object):
 		if qshot.DEBUGMODE:
 			if entities and self.page_type not in ('Skattefunn', 'Work',
 			                                       'QoreEntry', 'TaskWork',
-			                                       c.QCLOCK_DATA):
+			                                       c.QCLOCK_DATA, 'DeadlineJob'):
 				from qshot.context import Context
 				self.context = Context(entities[0])
 				if qshot.DEV2022 and not qshot._RUNNING_QCLOCK2:

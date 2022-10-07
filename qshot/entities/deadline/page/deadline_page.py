@@ -9,7 +9,7 @@ import qshot.gui.pages.tabs.tabpanel
 class LoadManager(entity_page.LoadManager):
 	def gigaLoad(self, filters=None, *args, **kwargs):
 		# Need to get filters over again, in order to resolve sequences to shot ids
-		from . import scratch as render_scratch
+		from qshot.entities.deadline.page import scratch as render_scratch
 		filters = self.page.sidebar.getSidebarFilters(resolveShots=True)
 		if not filters:
 			return
@@ -31,10 +31,10 @@ class Page(entity_page.EntityPage):
 	_loadManagerClass = LoadManager
 
 	def __init__(self, *args, **kwargs):
-		from  . import render_menu
+		from qshot.entities.deadline.page import deadline_menu
 		self._config_overrides = {
 			c.PAGE_CLASSES: {
-				c.QGRID_MENU: render_menu.ViewContextMenu
+				c.QGRID_MENU: deadline_menu.ViewContextMenu
 			},
 			'pageConfig2017': {
 				'has_sidebar': 290,
@@ -77,7 +77,7 @@ class Page(entity_page.EntityPage):
 			self._updateInfoStrip()
 
 	def _command_delegator(self, what, args):
-		from .. import render_actions
+		from .. import deadline_actions
 		entities = self._pageSelectedEntities()
 		ids = [x['id'] for x in entities]
 
@@ -95,7 +95,7 @@ class Page(entity_page.EntityPage):
 
 		elif what in (c.qube_block_purge, c.qube_block_finish,
 		              c.qube_unblock, c.qube_kill):
-			import render_page.qube.commands as qcmd
+			#import render_page.qube.commands as qcmd
 			result = qcmd._gui_command(what, ids, self.widget)
 
 			if what==c.qube_block_finish and result.get('success'):

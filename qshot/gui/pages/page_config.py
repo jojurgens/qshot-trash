@@ -8,9 +8,9 @@ _projects_with_takes = [
 	'hakkebakke_pilot', 'hakkebakke', 'goretex_lucywalker',
 	'hakkebakke_purgatory', 'solan3_purgatory']
 
-has_sidebar = 'Task Shot Asset Cut Movie Note Playlist Project Take Version Sequence Element'.split(' ')
+has_sidebar = 'Task Shot Asset Cut Movie Note Playlist Project Take Version Sequence Element Deadline'.split(' ')
 
-has_subtabs = ('Task Shot Asset Assetfile Computer Movie Note Playlist Slate Render User' +\
+has_subtabs = ('Task Shot Asset Assetfile Computer Movie Note Playlist Slate Deadline Render User' +\
 			   ' Project PublishFile Sequence Task Version SmLightSetup Element ' +\
 			   c.PLAYLIST_PAGETYPE + ' Skattefunn QClock').split(' ')
 
@@ -27,10 +27,10 @@ page_without_filters = ['Sequence']
 
 
 has_movie       = ['Movie', 'Cut', 'Task', c.PLAYLIST_PAGETYPE]
-has_text_search = ['Project', 'Asset', 'Shot', 'Task', 'Note', 'Version', 'Slate']
+has_text_search = ['Project', 'Asset', 'Shot', 'Task', 'Note', 'Version', 'Slate', 'Deadline']
 has_add_entity  = ['Shot', 'User','Asset','Sequence','Take', 'Task']
 has_edit_entity = ['Take']
-has_open_dir    = ['Asset', 'Sequence', 'Take', 'Shot', 'Version', 'Slate', c.PLAYLIST_PAGETYPE]
+has_open_dir    = ['Asset', 'Sequence', 'Take', 'Shot', 'Version', 'Slate', c.PLAYLIST_PAGETYPE, 'Deadline']
 has_tabs        = ['Shot']
 has_retire      = ['Asset', 'Shot', 'Version', 'Task', 'Take', 'TaskWork', 'Sequence']
 ##if _USERNAME in ('jo', 'carl', 'arnfinn', 'martin.a', 'sylvia'):

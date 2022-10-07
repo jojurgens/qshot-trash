@@ -20,7 +20,7 @@ class QubeStatusDelegate(qgrid_delegates.BaseDelegate):
 		self._icons = QUBE_ICONS
 
 	def paint(self, painter, option, index):
-		#import render_page.page.SCURVY as SCURVY
+		#from . import SCURVY
 		painter.save()
 		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
 
@@ -135,7 +135,7 @@ class QubeTextDelegate(qgrid_delegates.BaseDelegate):
 class ColumnConfig(qgrid_columns.ColumnConfig2):
 	def __init__(self, project, gridConfig):
 		self.project, self.gridConfig = project, gridConfig
-		from . import render_menu
+		from . import deadline_menu
 		SM = project['technique'] == 'Stop Motion'
 
 		renderTypes = _getRenderTypes(project['id'])
