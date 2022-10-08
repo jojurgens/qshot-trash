@@ -97,7 +97,8 @@ if 1:
 		# VERSION
 		elif entity_type=='Deadline':
 			filters['Props.Ex0'] = projectname
-			result = rd.get_deadline_jobs(filters)
+			from qshot.entities.deadline import deadline_queries as query
+			result = query.get_jobs(filters)
 
 		# PROJECT
 		elif entity_type=='Project':

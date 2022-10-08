@@ -97,6 +97,28 @@ class StatusBox(sidebar_box2.Box2):
 		gui.w_rendertype = combo
 		gui.horizontalLayout_2.insertWidget(3, combo)
 	"""
+		self.populateCombos()
+
+	def populateCombos(self):
+		from qshot.lib.qdead.api import mongo_connect
+		con = mongo_connect()
+		def distinct(column):
+			x = con.Jobs.distinct(column,
+								  {'Props.Ex0': self.config_page.projectname})
+			return sorted(x)
+
+		self.gui.w_user.addItem('')
+		for usr in distinct('Props.User'):
+			self.gui.w_user.addItem(usr)
+
+		self.gui.w_group.addItem('')
+		for grp in distinct('Props.Grp'):
+			self.gui.w_group.addItem(grp)
+
+		self.gui.w_layer.addItem('')
+		for grp in distinct('Props.Ex5'):
+			self.gui.w_layer.addItem(grp)
+
 	def getGuiValues(self):
 		values = {}
 		for name, widget in self.gui.__dict__.items():
@@ -112,11 +134,10 @@ class StatusBox(sidebar_box2.Box2):
 		values['_filter_by_status'] = any([getattr(self.gui, w).isChecked()
 											   for w in ['w_status_complete', 'w_status_failed',
 														 'w_status_pending', 'w_status_running']])
-		# Only shotpage has rendertype combo
-		if self.config_page['page_type']=='Render':
-			values['rendertype'] = ''
-
 		return values
+
+	def getBoxFilters(self, caller='?'):
+		return self.getGuiValues()
 
 	def onChanged(self, *x):
 		filters = self.getBoxFilters()
@@ -124,13 +145,6 @@ class StatusBox(sidebar_box2.Box2):
 		if filters != self._previousFilters:
 			self.signal_box_changed_2015.emit('')
 			self._previousFilters = filters
-
-	def getBoxFilters(self, caller='?'):
-		#from qshot.entities.deadline.page.scratch import getStatusFilters
-		#values = self.getGuiValues()
-		#return getStatusFilters(self, values)
-		return self.getGuiValues()
-
 
 	def hasFilters(self):
 		return self.getBoxFilters('hasFilters') != {}
@@ -159,9 +173,7 @@ class StatusBox(sidebar_box2.Box2):
 		if prefs.get('date'):
 			qth.setValue2(self.gui.w_date, prefs['date'])
 
-		self.setEnabledWidgets()
-
-	def stepDate(self, direction):
+	def switchDate(self, direction):
 		date = self.gui.w_date.date().toPyDate()
 		if direction=='up':
 			newDate = date + dt.timedelta(days=1)

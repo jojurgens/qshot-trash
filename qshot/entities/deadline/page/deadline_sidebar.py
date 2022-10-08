@@ -91,7 +91,19 @@ class Box_Step(sidebar_box2.ListFilterBox):
 ##			shot_ids = [x['id'] for x in db.exec ute(querystr)]
 ##			return [['shot_id', 'is', shot_ids]]
 ##		return []
+	def getSidebarFilters(self, caller='?'):
+		standardFilters = self.get_standard_filters(caller)
+		deadline_filters = self.boxes[c.sb_deadline_stuff].getBoxFilters()
+		filters = queries.build_filters(projectname=self.config_page.projectname,
+										text = standardFilters.get('text'),
+										sequences = [x['code'] for x in
+													 self.boxes['seqlist'].content.selectedEntities()],
+										**deadline_filters)
+		if deadline_filters['enable_limit']:
+			filters['limit'] = deadline_filters['limit']
 
+		return filters
+"""
 if __name__ == '__main__':
 	import qshot
 	sidebar._demo(SideBar, qshot.sdict(**{'projectname': 'kutoppen',
