@@ -102,11 +102,10 @@ QUBE_ICONS = {
     'running':   _qicons.balls.green.QPixmap,
     'blocked':   _qicons.balls.yellow.QPixmap,
     'complete':  _qicons.balls.darkblue.QPixmap,
-    'pending':   _qicons.balls.white.QPixmap,
-    'suspended': _qicons.balls.yellow.QPixmap,
+    'pending':   _qicons.balls.yellow.QPixmap,
     'failed':    _qicons.balls.red.QPixmap,
     'killed':    _qicons.balls.brown.QPixmap,
-    'waiting':   _qicons.balls.white.QPixmap,
+    'queued':   _qicons.balls.white.QPixmap,
     'unknown':   _qicons.balls.greyDark.QPixmap,
     'warning':   _qicons.balls.greyDark.QPixmap,
     'badlogin':  _qicons.balls.greyDark.QPixmap,
@@ -126,5 +125,5 @@ STATUS_ROWCOLORS = {
     'failing':   _Color2([225, 160, 122]),
     'suspended': _Color2('grey'),
     'pending':   _Color2('orange'),
-    'deleted':   _Color2([135, 135, 135])
+    'queued':   _Color2('white')
 }

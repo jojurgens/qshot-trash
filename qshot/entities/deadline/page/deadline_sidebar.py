@@ -1,4 +1,5 @@
 import qshot
+import qshot.constants as c
 import qshot.config as CONFIG
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
@@ -6,8 +7,9 @@ from qshot.entities.shot.page.shot_sidebar import *
 import qshot.entities.shot.page.shot_sidebar as shot_sidebar
 import qshot.config.tasks as config_tasks
 import qshot.sql.helpers as sqh
-from qshot.entities.deadline.page import shot_sidebar_deadline as qubebox
+from qshot.entities.deadline.page import deadline_sidebar_boxes
 from qshot.entities.deadline.page import scratch as render_scratch
+from qshot.entities.deadline.page import sidebar_query
 
 from qshot import loggers
 
@@ -23,11 +25,12 @@ class SideBar(shot_sidebar.SideBar):
 		                   'boxTitle': 'Sequence'}
 		#----------------------------------------------------------------------
 
-		bx18['qube'] = {'boxClass': qubebox.Box_Qube,
-		                'entity_type': 'Render',
-		                'projectname': pageConf['projectname'],
-		                'objectName': self.objectName()+'/qube',
-		                'boxTitle': 'Qube'}
+		bx18[c.sb_deadline_stuff] = {
+			'boxClass': deadline_sidebar_boxes.StatusBox,
+			'entity_type': 'Deadline',
+			'projectname': pageConf['projectname'],
+			'objectName': self.objectName()+'/deadStuff',
+			'boxTitle': 'Status/Dates'}
 		#----------------------------------------------------------------------
 
 		#from . import _getRenderTypes
@@ -59,10 +62,10 @@ class SideBar(shot_sidebar.SideBar):
 		                                if x.startswith('render')],
 		                         blockSignals=True, emitSignals=False)
 		with qshot.qt.BlockAppSignals():
-			self.boxes['qube'].gui.w_status_running.setChecked(True)
+			self.boxes[c.sb_deadline_stuff].gui.w_status_running.setChecked(True)
 
 	def getSidebarFilters(self, caller='?', resolveShots=None):
-		return render_scratch.getfuckingQubeFilters(self, resolveShots=resolveShots)
+		return sidebar_query.build_filters(self, resolveShots=resolveShots)
 
 
 class Box_RenderType(sidebar_box2.ListFilterBox):
