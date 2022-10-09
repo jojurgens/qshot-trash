@@ -5,9 +5,14 @@ import qshot
 from qshot import api as qsapi
 from qshot.qsix import basestring, long
 
-import qdead
-from qdead import EXTRA_INFO_COLUMNS, EXTRA_INFO_NAMES
-from qdead.api import query as dlapi
+if 'qshot' in __file__:
+	from qshot.lib import qdead
+	from qshot.lib.qdead import EXTRA_INFO_COLUMNS, EXTRA_INFO_NAMES
+	from qshot.lib.qdead.api import query as dlapi
+else:
+	import qdead
+	from qdead import EXTRA_INFO_COLUMNS, EXTRA_INFO_NAMES
+	from qdead.api import query as dlapi
 
 import logging
 LOG = logging.getLogger('qdead.set_status')
@@ -27,7 +32,7 @@ class dead_statusnames:
 	RUNNING   = 'running'
 	SUSPENDED = 'suspended'
 	COMPLETE  = 'complete'
-	FAILED    = 'fucked'
+	FAILED    = 'failed'
 	PENDING   = 'pending'
 
 
@@ -63,15 +68,15 @@ def set_status(event, job, shot_id, version, task, update_qshot=True, **swallow)
 					 t = task['id'] if version else None,
 					 jobstr = job['_id'] if job else '<no job>',
 					 **locals()))
-	
+
 	if event=='OnJobDeleted':
 		version_status, task_status = _handle_deleted_job(shot_id, version, task)
 		update_qshot = False
 	else:
 		version_status, task_status = _decide_current_statuses(event, job, shot_id)
-		
+
 	if version_status == task_status == 'NO CHANGES':
-		update_qshot = False		
+		update_qshot = False
 
 	qshot_changes = {}
 	if task:
@@ -171,7 +176,7 @@ def _decide_current_statuses(event, job, shot_id):
 			else:
 				LOG.info('%s - No other jobs running, so set task to Pending' % event)
 				task_status = qshot_statuses.PENDING
-				
+
 		if event=='OnJobFinished' and batch_statuses in ([], [dnames.COMPLETE]):
 			# This needs more work - when are we gonna set task to View...
 			version_status = qshot_statuses.VIEW
@@ -189,13 +194,13 @@ def _decide_current_statuses(event, job, shot_id):
 def _handle_deleted_job(shot_id, version, task):
 	LOG.debug("_handle_deleted_job('%s', '%s', '%s')"
 			 % (shot_id, version, task))
-	
-	# Look for other jobs with same version_id	
+
+	# Look for other jobs with same version_id
 	version_id_column = 'Props.Ex' + EXTRA_INFO_COLUMNS['version_id']
 	version_jobs = dlapi.find_jobs({version_id_column: str(version['id'])})
 	if version_jobs:
 		LOG.info('Found %i other job%s for given version - do nothing (%s)'
-				  % (len(version_jobs), 
+				  % (len(version_jobs),
 					 's' if len(version_jobs)>1 else '',
 					 #', '.join(['%s/%s' % (j._id, j.Name) for j in version_jobs])
 					 ', '.join([j._id for j in version_jobs])))
@@ -205,7 +210,7 @@ def _handle_deleted_job(shot_id, version, task):
 			LOG.info('No jobs for current version exist. Version status is %s, so clearing it')
 			version_status = 'CLEAR'
 			# To set task status correctly, we'll need to see if there are other RUNNING jobs for
-			# the same shot. We'll ignore any none-running jobs, as they may be 
+			# the same shot. We'll ignore any none-running jobs, as they may be
 			# old and abandoned.
 			task_status = 'CLEAR'
 		else:
@@ -293,9 +298,9 @@ def _resolve(entity_type, arg):
 		return qsapi.find_one(entity_type, arg)
 	else:
 		return arg
-	
+
 if __name__=='__main__':
 	from qshot.api import resolve
-	_handle_deleted_job('53065', 
+	_handle_deleted_job('53065',
 	                    resolve('Version', 214462),
 	                    resolve('Task', 266226))

@@ -8,7 +8,7 @@ if sys.version_info.major==3:
 else:
 	_NO_GUI_PY3_HACK = False
 
-__version__ = '3.7.8-beta3'
+__version__ = '3.7.10-beta1'
 
 if 'maya' in __file__:
 	# alpha deploy system

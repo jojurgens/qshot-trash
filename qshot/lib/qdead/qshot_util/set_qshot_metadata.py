@@ -8,15 +8,19 @@ import qshot
 import qshot.api as qshot_api
 from qshot.projectpaths import resolve
 
-import qdead
-import qdead.api.query
-reload(qdead.api.query)
+if 'qshot' in __file__:
+	from qshot.lib import qdead
+	import qshot.lib.qdead.api.query as api_query
+else:
+	import qdead
+	import qdead.api.query as api_query
+	reload(api_query)
 
 LOG = logging.getLogger('qdead.qshot')
 
 def get_qshot_metadata(job, outdir=None, return_entity_hash=True):
 	if isinstance(job, basestring):
-		job = qdead.api.query.find_jobs(_id=job)
+		job = api_query.find_jobs(_id=job)
 		if job:
 			job = job[0]
 		else:
@@ -34,8 +38,8 @@ def get_qshot_metadata(job, outdir=None, return_entity_hash=True):
 	if not outdir:
 		if not job['OutDir']:
 			if 'ClothStitch' in job.Props.Name and not job.OutDir:
-				# Special hack for ClothStitch jobs, cause I really don't 
-				# want to dig into QCache and be attacked by a group of angry 
+				# Special hack for ClothStitch jobs, cause I really don't
+				# want to dig into QCache and be attacked by a group of angry
 				# killer wasps that suddenly pop out from their hiding place
 				# inside some evil code
 				arguments = [x for x in job.Props.PlugInfo if x[0]=='Arguments']
@@ -99,7 +103,7 @@ def get_qshot_metadata(job, outdir=None, return_entity_hash=True):
 								   shot_id = shots[0].id,
 								   step = versiondata['step'])
 		DATA['project'] = versiondata.pop('project')
-		
+
 	if tasks.execute():
 		DATA['JobExtraInfo'][8] = str(tasks[0].id)
 		DATA['task'] = tasks[0]

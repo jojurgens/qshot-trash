@@ -327,7 +327,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 
 		elif role == Qt.ToolTipRole:
 			if colConfigX.showCellTooltip:
-				return cellDataX['display']
+				return cellDataX.get('tooltip', cellDataX['display'])
 			elif 'tooltip' in colConfigX.setters:
 				qshot.RAISE_HELL("'tooltip' in colConfigX.setters",
 				                 _DIE_ON_RAISE_HELL, ModelFuckFail, True)
