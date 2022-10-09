@@ -6,18 +6,18 @@ import qshot.qt.qthelpers as qth
 from qshot import loggers as loggers, icons2 as qicons
 from qshot.gui.sidebar import sidebar_box2 as sidebar_box2
 
-class StatusBox(sidebar_box2.Box2):
+class DeadBox(sidebar_box2.Box2):
 	def __init__(self, parent, *args, **kwargs):
-		self._settings_name = parent.config_page['projectname']+'/Shot/StatusBox'
+		self._settings_name = parent.config_page['projectname']+'/Shot/DeadBox'
 		self._projectname = parent.config_page['projectname']
 		self._previousFilters =  []
 		self._renderTypes = None
-		super(StatusBox, self).__init__(parent, *args, **kwargs)
+		super(DeadBox, self).__init__(parent, *args, **kwargs)
 
 	def buildBox(self):
 		from qshot.entities.deadline.page.ui import shot_sidebar_deadline_ui as ui
 		self._log.debug('')
-		super(StatusBox, self).buildBox()
+		super(DeadBox, self).buildBox()
 
 		self.mainWidget = QtGui.QWidget()
 		self.mainLayout.addWidget(self.mainWidget)
@@ -34,6 +34,8 @@ class StatusBox(sidebar_box2.Box2):
 					widget.checkStateChanged.connect(self.onChanged)
 				elif isinstance(widget, QtGui.QSpinBox):
 					widget.valueChanged.connect(self.onChanged)
+				elif isinstance(widget, QtGui.QCheckBox):
+					widget.clicked.connect(self.onChanged)
 				else:
 					widget.clicked.connect(self.onChanged)
 				##gui.w_textsearch.enterKeyPressed.connect(lambda *x: self.onChanged())
@@ -45,58 +47,13 @@ class StatusBox(sidebar_box2.Box2):
 		gui.w_status_running.setIcon(qicons.balls.green.QIcon)
 		gui.w_status_failed.setIcon(qicons.balls.red.QIcon)
 		gui.w_status_complete.setIcon(qicons.balls.blue.QIcon)
+		gui.w_status_suspended.setIcon(qicons.balls.greyDark.QIcon)
 
-		gui.stepDownButton.clicked.connect(lambda *x: self.stepDate('down'))
-		gui.stepDownButton.clicked.connect(lambda *x: self.stepDate('up'))
-
-##		gui.b_today.clicked.connect(self.setToday)
-##		gui.num_days_checkBox.clicked.connect(self.setNumDays)
-##		gui.num_days_spinBox.valueChanged.connect(self.setNumDays)
+		gui.stepDownButton.clicked.connect(lambda *x: self.switchDate('down'))
+		gui.stepDownButton.clicked.connect(lambda *x: self.switchDate('up'))
 
 		for b in self.statusButtons():
 			b.toggleAll.connect(lambda x: self.toggleAllStatusButtons(x))
-		"""
-		# Only shotpage has rendertype combo
-		if self.config_page['page_type']=='Shot':
-			[w.hide() for w in (gui.w_limit, gui.w_enable_limit, gui.limitLabel, gui.limitLine)]
-			self.fillRenderTypeCombo()
-		else:
-			gui.w_enable_date_search.setChecked(False)
-			gui.rendertype_label.hide()
-			gui.w_rendertype.hide()
-			gui.line.hide()
-
-	def fillRenderTypeCombo(self, refresh=False):
-		from . import BASIC_RENDERTYPE_FILTERS
-		self.gui.w_rendertype.clear()
-		for item in BASIC_RENDERTYPE_FILTERS:
-			self.gui.w_rendertype.addItem(item['code'])
-		self.gui.w_rendertype.hide()
-		# ----------------------------------------------------------------------
-		# disgusting mess:
-		self.gui.w_rendertype.clear()
-		items = BASIC_RENDERTYPE_FILTERS
-
-		items2 = []
-		for it in items:
-			it = it.copy()
-			it['name'] = it['code']
-			items2.append(it)
-
-		# Hackety hop
-		gui = self.gui
-		gui.w_rendertype_old = gui.w_rendertype
-		#gui.w_rendertype_old.hide().hide()
-		# hackadoodle
-		import qshot.gui.widgets.statusCombo as statusCombo
-		combo = QtGui.QComboBox(self)
-		combo.setObjectName(self.objectName()+'/RenderTypeCombo')
-		combo.currentIndexChanged.connect(self.onChanged)
-		for it in items2:
-			combo.addItem(it['code'])
-		gui.w_rendertype = combo
-		gui.horizontalLayout_2.insertWidget(3, combo)
-	"""
 		self.populateCombos()
 
 	def populateCombos(self):
@@ -216,9 +173,6 @@ class DeadlineStatusButton(QtGui.QPushButton):
 		self.clicked.connect(self.handleClick)
 
 	def handleClick(self):
-		#super(DeadlineStatusButton, self).mouseDoubleClickEvent(event)
-		#print 'emit shit'
-		##self.doubleClicked.emit()
 		checked = self.isChecked()
 		modifiers = QtGui.QApplication.keyboardModifiers()
 		if modifiers in (Qt.ShiftModifier, Qt.ControlModifier,
@@ -233,7 +187,7 @@ if __name__=='__main__':
 	parent = QtGui.QWidget()
 	parent.config_page = {'projectname':'kutoppen',
 	                      'project': {'id':999}}
-	widget = StatusBox(parent)
+	widget = DeadBox(parent)
 	parent.show()
 	parent.resize(250, 180)
 	from qshot.qt.darkscheme import applyScheme

@@ -136,3 +136,14 @@ class StatusDelegate(TextDelegate):
 		painter.restore()
 		self.drawGrid(painter, option, index, colConfigX)
 
+from qshot.gui.columns import status as status_column
+from qshot.entities.task.page import task_columns
+
+class TaskStepColumn(task_columns.TaskStepColumn):
+	getColors2019 = getColors2019
+
+class TaskUserColumn(task_columns.TaskUserColumn):
+	getColors2019 = getColors2019
+
+class TaskStatusColumn(status_column.StatusColumn):
+	getColors2019 = getColors2019

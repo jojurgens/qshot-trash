@@ -20,7 +20,7 @@ class Ui_Form(object):
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
 		Form.setEnabled(True)
-		Form.resize(232, 207)
+		Form.resize(233, 296)
 		Form.setMinimumSize(QtCore.QSize(230, 0))
 		Form.setMaximumSize(QtCore.QSize(239, 16777215))
 
@@ -251,6 +251,38 @@ class Ui_Form(object):
 		self.w_status_pending.setObjectName(_fromUtf8("w_status_pending"))
 		self.horizontalLayout.addWidget(self.w_status_pending)
 
+		self.w_status_suspended = DeadlineStatusButton(self.typeDateFiltersWidget)
+		self.w_status_suspended.setEnabled(True)
+		self.w_status_suspended.setMinimumSize(QtCore.QSize(0, 27))
+		self.w_status_suspended.setMaximumSize(QtCore.QSize(16777215, 16777215))
+		self.w_status_suspended.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.w_status_suspended.setStyleSheet(_fromUtf8("QPushButton {\n"
+"	padding: 7px;\n"
+"    background: rgb(80,80,80);\n"
+"    border: 1px solid  rgb(54,54,54);\n"
+"    border-radius: 4px;\n"
+" }\n"
+"QPushButton::hover {\n"
+"    background: rgb(100,100,100);\n"
+" }\n"
+"QPushButton::checked {\n"
+"    /*background: rgb(50,50,50);*/\n"
+"	\n"
+"    background: #4479BA;\n"
+"    border: 1px solid rgb(34,34,34);\n"
+" }\n"
+"QPushButton::disabled {\n"
+"    background:  rgb(70,70,70);\n"
+" }"))
+		self.w_status_suspended.setText(_fromUtf8(""))
+
+		icon1 = QtGui.QIcon()
+		icon1.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../icons/icons/ball/greyDark.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.w_status_suspended.setIcon(icon1)
+		self.w_status_suspended.setCheckable(True)
+		self.w_status_suspended.setObjectName(_fromUtf8("w_status_suspended"))
+		self.horizontalLayout.addWidget(self.w_status_suspended)
+
 		self.w_status_queued = DeadlineStatusButton(self.typeDateFiltersWidget)
 		self.w_status_queued.setEnabled(True)
 		self.w_status_queued.setMinimumSize(QtCore.QSize(0, 27))
@@ -276,9 +308,9 @@ class Ui_Form(object):
 " }"))
 		self.w_status_queued.setText(_fromUtf8(""))
 
-		icon1 = QtGui.QIcon()
-		icon1.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../icons/icons/ball/white.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.w_status_queued.setIcon(icon1)
+		icon2 = QtGui.QIcon()
+		icon2.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../icons/icons/ball/white.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.w_status_queued.setIcon(icon2)
 		self.w_status_queued.setCheckable(True)
 		self.w_status_queued.setObjectName(_fromUtf8("w_status_queued"))
 		self.horizontalLayout.addWidget(self.w_status_queued)
@@ -308,9 +340,9 @@ class Ui_Form(object):
 " }"))
 		self.w_status_running.setText(_fromUtf8(""))
 
-		icon2 = QtGui.QIcon()
-		icon2.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../icons/icons/ball/green.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.w_status_running.setIcon(icon2)
+		icon3 = QtGui.QIcon()
+		icon3.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../icons/icons/ball/green.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.w_status_running.setIcon(icon3)
 		self.w_status_running.setCheckable(True)
 		self.w_status_running.setChecked(False)
 		self.w_status_running.setObjectName(_fromUtf8("w_status_running"))
@@ -341,9 +373,9 @@ class Ui_Form(object):
 " }"))
 		self.w_status_failed.setText(_fromUtf8(""))
 
-		icon3 = QtGui.QIcon()
-		icon3.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../icons/icons/ball/red.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.w_status_failed.setIcon(icon3)
+		icon4 = QtGui.QIcon()
+		icon4.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../icons/icons/ball/red.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.w_status_failed.setIcon(icon4)
 		self.w_status_failed.setCheckable(True)
 		self.w_status_failed.setObjectName(_fromUtf8("w_status_failed"))
 		self.horizontalLayout.addWidget(self.w_status_failed)
@@ -373,9 +405,9 @@ class Ui_Form(object):
 " }"))
 		self.w_status_complete.setText(_fromUtf8(""))
 
-		icon4 = QtGui.QIcon()
-		icon4.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../icons/icons/ball/blue.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.w_status_complete.setIcon(icon4)
+		icon5 = QtGui.QIcon()
+		icon5.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../icons/icons/ball/blue.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.w_status_complete.setIcon(icon5)
 		self.w_status_complete.setCheckable(True)
 		self.w_status_complete.setObjectName(_fromUtf8("w_status_complete"))
 		self.horizontalLayout.addWidget(self.w_status_complete)
@@ -391,8 +423,8 @@ class Ui_Form(object):
 		self.horizontalLayout_2.setObjectName(_fromUtf8("horizontalLayout_2"))
 
 		self.rendertype_label = QtGui.QLabel(Form)
-		self.rendertype_label.setMinimumSize(QtCore.QSize(75, 0))
-		self.rendertype_label.setMaximumSize(QtCore.QSize(75, 16777215))
+		self.rendertype_label.setMinimumSize(QtCore.QSize(30, 0))
+		self.rendertype_label.setMaximumSize(QtCore.QSize(30, 16777215))
 		self.rendertype_label.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.rendertype_label.setObjectName(_fromUtf8("rendertype_label"))
 		self.horizontalLayout_2.addWidget(self.rendertype_label)
@@ -403,8 +435,7 @@ class Ui_Form(object):
 		self.w_rendertype.setStyleSheet(_fromUtf8("c"))
 		self.w_rendertype.setObjectName(_fromUtf8("w_rendertype"))
 		self.w_rendertype.addItem(_fromUtf8(""))
-		self.w_rendertype.addItem(_fromUtf8(""))
-		self.w_rendertype.addItem(_fromUtf8(""))
+		self.w_rendertype.setItemText(0, _fromUtf8(""))
 		self.w_rendertype.addItem(_fromUtf8(""))
 		self.w_rendertype.addItem(_fromUtf8(""))
 		self.w_rendertype.addItem(_fromUtf8(""))
@@ -412,6 +443,60 @@ class Ui_Form(object):
 		self.w_rendertype.addItem(_fromUtf8(""))
 		self.horizontalLayout_2.addWidget(self.w_rendertype)
 		self.verticalLayout_2.addLayout(self.horizontalLayout_2)
+
+		self.horizontalLayout_6 = QtGui.QHBoxLayout()
+		self.horizontalLayout_6.setObjectName(_fromUtf8("horizontalLayout_6"))
+
+		self.rendertype_label_2 = QtGui.QLabel(Form)
+		self.rendertype_label_2.setMinimumSize(QtCore.QSize(30, 0))
+		self.rendertype_label_2.setMaximumSize(QtCore.QSize(30, 16777215))
+		self.rendertype_label_2.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.rendertype_label_2.setObjectName(_fromUtf8("rendertype_label_2"))
+		self.horizontalLayout_6.addWidget(self.rendertype_label_2)
+
+		self.w_user = QtGui.QComboBox(Form)
+		self.w_user.setMaximumSize(QtCore.QSize(16777215, 16777215))
+		self.w_user.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.w_user.setStyleSheet(_fromUtf8("c"))
+		self.w_user.setObjectName(_fromUtf8("w_user"))
+		self.horizontalLayout_6.addWidget(self.w_user)
+		self.verticalLayout_2.addLayout(self.horizontalLayout_6)
+
+		self.horizontalLayout_8 = QtGui.QHBoxLayout()
+		self.horizontalLayout_8.setObjectName(_fromUtf8("horizontalLayout_8"))
+
+		self.rendertype_label_3 = QtGui.QLabel(Form)
+		self.rendertype_label_3.setMinimumSize(QtCore.QSize(30, 0))
+		self.rendertype_label_3.setMaximumSize(QtCore.QSize(30, 16777215))
+		self.rendertype_label_3.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.rendertype_label_3.setObjectName(_fromUtf8("rendertype_label_3"))
+		self.horizontalLayout_8.addWidget(self.rendertype_label_3)
+
+		self.w_group = QtGui.QComboBox(Form)
+		self.w_group.setMaximumSize(QtCore.QSize(16777215, 16777215))
+		self.w_group.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.w_group.setStyleSheet(_fromUtf8("c"))
+		self.w_group.setObjectName(_fromUtf8("w_group"))
+		self.horizontalLayout_8.addWidget(self.w_group)
+		self.verticalLayout_2.addLayout(self.horizontalLayout_8)
+
+		self.horizontalLayout_10 = QtGui.QHBoxLayout()
+		self.horizontalLayout_10.setObjectName(_fromUtf8("horizontalLayout_10"))
+
+		self.rendertype_label_5 = QtGui.QLabel(Form)
+		self.rendertype_label_5.setMinimumSize(QtCore.QSize(30, 0))
+		self.rendertype_label_5.setMaximumSize(QtCore.QSize(30, 16777215))
+		self.rendertype_label_5.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.rendertype_label_5.setObjectName(_fromUtf8("rendertype_label_5"))
+		self.horizontalLayout_10.addWidget(self.rendertype_label_5)
+
+		self.w_layer = QtGui.QComboBox(Form)
+		self.w_layer.setMaximumSize(QtCore.QSize(16777215, 16777215))
+		self.w_layer.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.w_layer.setStyleSheet(_fromUtf8("c"))
+		self.w_layer.setObjectName(_fromUtf8("w_layer"))
+		self.horizontalLayout_10.addWidget(self.w_layer)
+		self.verticalLayout_2.addLayout(self.horizontalLayout_10)
 
 		self.line = QtGui.QFrame(Form)
 		self.line.setFrameShape(QtGui.QFrame.HLine)
@@ -515,7 +600,7 @@ class Ui_Form(object):
 		self.w_limit.setMaximumSize(QtCore.QSize(57, 16777215))
 		self.w_limit.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.w_limit.setMaximum(99999999)
-		self.w_limit.setProperty("value", 1000)
+		self.w_limit.setProperty("value", 666)
 		self.w_limit.setObjectName(_fromUtf8("w_limit"))
 		self.horizontalLayout_7.addWidget(self.w_limit)
 
@@ -525,7 +610,10 @@ class Ui_Form(object):
 		self.verticalLayout_2.addLayout(self.horizontalLayout_7)
 
 		self.retranslateUi(Form)
-		self.w_rendertype.setCurrentIndex(1)
+		self.w_rendertype.setCurrentIndex(0)
+		self.w_user.setCurrentIndex(-1)
+		self.w_group.setCurrentIndex(-1)
+		self.w_layer.setCurrentIndex(-1)
 		self.w_date_filter_column.setCurrentIndex(0)
 		self.w_date_when.setCurrentIndex(2)
 		QtCore.QObject.connect(self.w_enable_date_search, QtCore.SIGNAL(_fromUtf8("toggled(bool)")), self.w_date_filter_column.setEnabled)
@@ -539,6 +627,8 @@ class Ui_Form(object):
 		Form.setWindowTitle(_translate("Form", "Form", None))
 		self.w_status_pending.setToolTip(_translate("Form", "Pending", None))
 		self.w_status_pending.setStatusTip(_translate("Form", "Pending", None))
+		self.w_status_suspended.setToolTip(_translate("Form", "Suspended", None))
+		self.w_status_suspended.setStatusTip(_translate("Form", "Suspended", None))
 		self.w_status_queued.setToolTip(_translate("Form", "Queued", None))
 		self.w_status_queued.setStatusTip(_translate("Form", "Queued", None))
 		self.w_status_running.setToolTip(_translate("Form", "Running", None))
@@ -547,15 +637,15 @@ class Ui_Form(object):
 		self.w_status_failed.setStatusTip(_translate("Form", "Failed", None))
 		self.w_status_complete.setToolTip(_translate("Form", "Complete", None))
 		self.w_status_complete.setStatusTip(_translate("Form", "Complete", None))
-		self.rendertype_label.setText(_translate("Form", "Render Type", None))
-		self.w_rendertype.setItemText(0, _translate("Form", "All", None))
-		self.w_rendertype.setItemText(1, _translate("Form", "Render (all)", None))
-		self.w_rendertype.setItemText(2, _translate("Form", "Render (main)", None))
-		self.w_rendertype.setItemText(3, _translate("Form", "Render (extra layers)", None))
-		self.w_rendertype.setItemText(4, _translate("Form", "Preview", None))
-		self.w_rendertype.setItemText(5, _translate("Form", "Stills", None))
-		self.w_rendertype.setItemText(6, _translate("Form", "Houdini", None))
-		self.w_rendertype.setItemText(7, _translate("Form", "Nuke", None))
+		self.rendertype_label.setText(_translate("Form", "Type", None))
+		self.w_rendertype.setItemText(1, _translate("Form", "Render", None))
+		self.w_rendertype.setItemText(2, _translate("Form", "Preview Render", None))
+		self.w_rendertype.setItemText(3, _translate("Form", "Cache", None))
+		self.w_rendertype.setItemText(4, _translate("Form", "Nuke", None))
+		self.w_rendertype.setItemText(5, _translate("Form", "Houdini", None))
+		self.rendertype_label_2.setText(_translate("Form", "User", None))
+		self.rendertype_label_3.setText(_translate("Form", "Group", None))
+		self.rendertype_label_5.setText(_translate("Form", "Layer", None))
 		self.w_enable_date_search.setText(_translate("Form", "Filter by Date:", None))
 		self.w_date_filter_column.setItemText(0, _translate("Form", "Submitted", None))
 		self.w_date_filter_column.setItemText(1, _translate("Form", "Started", None))

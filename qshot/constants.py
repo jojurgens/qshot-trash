@@ -110,6 +110,9 @@ sbv_status = 'status'
 sb_asset_type = 'assetType2'
 sb_asset_subtype = 'assetSubType'
 
+# deadline sidebar boxes
+sb_deadline_stuff = 'qube'
+
 # bunch of different actions and commands
 GALLERY_SCREENGRAB = 'gallery_screengrab'
 THUMBNAIL_SCREENGRAB = 'thumbnail_screengrab'

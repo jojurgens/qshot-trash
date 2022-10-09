@@ -106,11 +106,7 @@ QUBE_ICONS = {
     'failed':    _qicons.balls.red.QPixmap,
     'killed':    _qicons.balls.brown.QPixmap,
     'queued':   _qicons.balls.white.QPixmap,
-    'unknown':   _qicons.balls.greyDark.QPixmap,
-    'warning':   _qicons.balls.greyDark.QPixmap,
-    'badlogin':  _qicons.balls.greyDark.QPixmap,
-    'ignored':   _qicons.balls.greyDark.QPixmap,
-    'deleted':   _qicons.balls.greyDark.QPixmap
+    'suspended':  _qicons.balls.greyDark.QPixmap
 }
 
 
