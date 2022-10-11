@@ -30,15 +30,7 @@ class Page(entity_page.EntityPage, qshot.gui.pages.playback.PlaybackMixin):
 	        c.QGRID_MENU: qshot.entities.deadline.page.deadline_menu.ViewContextMenu
 	    },
 	    'pageConfig2017': {
-	        'sidebar_width': 300,
-	        #'side_tabs': [
-	        #    ('Form', {'class': qshot.entities.deadline.page.form.deadline_form.Form,
-	        #              'trf_pageType': 'Deadline',
-	        #              'trf_hello': 'f3fqf',
-	        #              'code': 'version',
-	        #              'name': 'Deadline Data',
-	        #              'icon': 'qicons.actions.edit_document'
-			#			  })]
+	        'sidebar_width': 300
 	    },
 	    'gridConfig2017': {
 	        'thumbnailRatio': 1.77777777,
