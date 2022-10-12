@@ -56,6 +56,7 @@ SKIP_STEPS = ['animatic', 'shoot']
 MINIMUM_LENGTH = 5
 MAXIMUM_LENGTH = 3000
 LOOP_SLEEP = 60
+MAIN_PROJECTS = ['kardemommeby', 'heltsuper', 'heltsuper']
 
 def get_versions(project, versions, shots, seqs, steps, exclude_steps):
 	"""Find all versions for project - optionally matching shots, sequences or steps"""
@@ -401,7 +402,7 @@ def _argparse():
 	pr.add_argument('-project', default='', type=str_to_list,
 					help='Project name or id')
 	pr.add_argument('-other_projects', action='store_true',
-					help='Submkit all active projects except Kardemommeby and Helt Super')
+					help='Submit all active projects except Kardemommeby, Helt Super, Kutoppen 3')
 	pr.add_argument('-steps',
 					nargs='*', type=str_to_list,
 					help=('List of steps to submit. All steps will be submitted'
@@ -470,7 +471,7 @@ if __name__=='__main__':
 				args2 = args.__dict__.copy()
 				del args2['project'], args2['other_projects']
 				projects = api.find('Project', [['status', 'is', 'active'],
-												['code', 'is_not', ['kardemommeby', 'heltsuper']]])
+												['code', 'is_not', MAIN_PROJECTS]])
 				for prj in projects:
 					run(project=prj['code'], **args2)
 			else:

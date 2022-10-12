@@ -1,10 +1,19 @@
 """
-This script has completely exploded during 2021. As soon as we have
-completely switched back to image sequence versions - no more of that
-stupid Maya playblast crap that certain people insisted on, we will write
-a completely new and clean playlist builder. We might keep this for
-playinng stuff that is older than 2021, though - too many backwards
-compatibility hacks to deal with otherwise.
+Mov playback limitations:
+
+Rv sometimes crashes instantly when trying to load movs. Most of the time,
+it will work fine again if you just try to load the same movs right away
+
+The timeline shows frame numbers starting at 0 for each shot, rather than
+the actual frame numbers
+
+Handles not supported - you must choose image sequence to play playblasts
+with handles
+
+Though highly unlikely, there MAY be cases where the mov is older than the
+newest image sequence. Normally Qshot will figure out on its own whether
+the movie is up to date and fall back to image sequence when it isn't, but
+this needs to be testet more
 """
 
 from __future__ import print_function
@@ -18,6 +27,8 @@ import qshot.programs.rv.qshot_playlist_2021 as fuck
 LOG = loggers.getLogger(__name__)
 DEFAULT_FPS = 24 # dbconfig
 PLAY_MOVIES = True
+
+DEPRECATE_ALL_CRAP = True
 
 def get_playlist_from_tasks(tasks, proxy, error_callback=None):
 	from qshot.programs.rv.rv import RV_DEFAULTS
@@ -146,32 +157,13 @@ def get_playlist_from_tasks(tasks, proxy, error_callback=None):
 	return playlist
 
 
-def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
-                               quicktime_TEMP_HACK=False,
-                               quicktime_TEMP_HACK2=False,
-                               PAGE_TYPE=None, STEP=None, OPTIONS=None,
-                               STEP_when_called_from_another_script=None):
+def get_playlist_from_shotlist(entities, options):
 	"""Extracts Rv playlist data from a list of Shot or Version entities"""
-
-	if page is not None:
-		if OPTIONS or PAGE_TYPE:
-			raise qshot.exc.ArgumentError('Cannot pass both page and page_type/options')
-		OPTIONS = page.config_global['playback'].copy()
-		PAGE_TYPE = page.page_type
-
-	if PAGE_TYPE == 'Sequence':
-		if STEP_when_called_from_another_script:
-			# dont think this is in use - maybe MovieDrop?
-			STEP = STEP_when_called_from_another_script
-		else:
-			print('force date as playback step with sequence')
-			STEP = 'date'#self.step
-
-		entities = api._fnd('Shot', sequence_id=[e['id'] for e in entities], map_entity=False)
-		entities.fetch_master_versions(STEP)
+	OPTIONS = options
+	entity_type = entities[0]['entity_type']
 
 	# --------------------------------------------------------------------------
-	if entities[0]['entity_type']=='Slate':
+	if entity_type=='Slate':
 		entities = _get_slate_versions(entities)
 
 	elif any([e['entity_type']=='Take' for e in entities]):
@@ -193,12 +185,15 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 		# todo: head/tail (from version)
 		if e['entity_type']=='Shot':
 			version = e['version_latest']
-			if version=='deferred_load':
+
+			if version in (None, 'deferred_load'):
 				continue
 
-			if e['version_latest']['blast_version']==66:
+			if version['blast_version']==66:
 				idiotic_hack = fuck.get_rid_of_stupid_aanerud_crap(e, e['version_latest'], OPTIONS)
 				if idiotic_hack:
+					if DEPRECATE_ALL_CRAP:
+						qshot.RAISE_HELL('DEPRECATE_CRAP')
 					playback_shots.append(idiotic_hack)
 					continue
 
@@ -230,18 +225,18 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 
 				_add_shot(playback_shots, entities, e, OPTIONS)
 
-		elif PAGE_TYPE == 'Version':
+		elif entity_type == 'Version':
 			_add_version(playback_shots, e, OPTIONS)
 
-		elif PAGE_TYPE == constants.PLAYLIST_PAGETYPE: # constants.PLAYLIST_PAGETYPE
-			_add_cutitem(e, PAGE_TYPE, playback_shots, OPTIONS)
+		elif entity_type == constants.PLAYLIST_PAGETYPE: # constants.PLAYLIST_PAGETYPE
+			_add_cutitem(e, entity_type, playback_shots, OPTIONS)
 
-		elif PAGE_TYPE=='Slate':
+		elif entity_type=='Slate':
 			x = _add_slate(e)
 			playback_shots.append(x)
 
 		else:
-			raise NotImplementedError(PAGE_TYPE)
+			raise NotImplementedError(entity_type)
 
 	OPTIONS.pop('playback_format', None)
 ##	OPTIONS.pop('rvpush', None) # cleanup
@@ -255,7 +250,27 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 				# same as above?
 				cut['audio'] = _AudioPath((cut['_entity']['project']['path_root']\
 				                           + '/' + cut['audio']), 'audio-4')
+
+	if OPTIONS['play_mov_2022']:
+		_use_movs(playback_shots)
 	return OPTIONS, playback_shots
+
+def _use_movs(playlist):
+	import qshot.projectpaths.version_path as vp
+	replaced = []
+	for entry in playlist:
+		version = entry['_version']
+		if version['date_dnxhd'] and version['newest']:
+			if version['date_dnxhd'] > version['newest']:
+				movpath = vp.movie_path(version)
+				if movpath.exists():
+					entry['source']  = _SourcePath(movpath, 'replaced imseq with mov')
+					entry['audio']   = _AudioPath('', 'replaced imseq with mov')
+					entry['audio']   = _AudioOffset(0, 'replaced imseq with mov')
+					entry['cut_in']  = _FrameNumber(0, 'replaced imseq with mov')
+					entry['cut_out'] = _FrameNumber(version['length'], 'replaced imseq with mov')
+					replaced.append(entry)
+	return replaced
 
 
 def _add_shot(playback_shots, entities, e, OPTIONS):
@@ -294,18 +309,6 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 
 	# -------------------------------------------------------------------------
 
-	if (version['step'].startswith('animatic')
-	    and version['projectname'] in ('kardemommeby', 'heltsuper')
-	    and OPTIONS['animatic_imseq']):
-		# We'll just keeping piling up ugly hacks here. This entire module will
-		# be rewritten from scratch very soon (2021-10)
-		cut = fuck._animatic_shot_2021(e, version)
-		if cut:
-			playback_shots.append(cut)
-			return cut
-
-	# -------------------------------------------------------------------------
-
 	# GET IN/OUT
 	ANOTHER_FUCKING_BUG_FUCK_FUCK_FUCK = False
 	if (version['step'].startswith('animatic') \
@@ -341,6 +344,8 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 			    and not OPTIONS['prioritize_mov']
 			    and (version['path_base']==''
 			         or version['path_base'].lower().endswith('mov'))):
+				if DEPRECATE_ALL_CRAP:
+					qshot.RAISE_HELL('DEPRECATE_CRAP')
 				cut_in, cut_out = (_FrameNumber(0, 'silly mov hack shit - start'),
 				                   _FrameNumber(version['length'], 'silly mov hack shit - end'))
 			else:
@@ -392,6 +397,12 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 			if (fucking_mov_after_all
 				or (version['path_movie']
 				    and (prio_mov or not version['path_proxy']))):
+
+				if DEPRECATE_ALL_CRAP and 'animatic' not in version['step']:
+					# ANIMATIC PLAYBACK STILL SUPPORTED, BUT REST OF THIS
+					# SHOULD BE REMOVED OR AT LEAST SIMPLIFIED
+					qshot.RAISE_HELL('DEPRECATE_CRAP')
+
 				#force_imgseq = False
 				if version['path_proxy']:
 					# If both imseq and movie on version, check date on both and use newest.
@@ -448,7 +459,7 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 		'cut_out': cut_out,
 		'rotate':  version.get('rotate', 0),
 		'source':  source,
-		'hello-get_playlist_from_shotlist': 'ddje9ejk'
+		'hello-get_playlist_from'+'_shotlist': 'ddje9ejk'
 	})
 	if not play_movie:
 		playback_shots[-1].update({
@@ -470,6 +481,8 @@ def _add_version(playback_shots, version, OPTIONS):
 	if version['blast_version']==66:
 		idiotic_hack = fuck.get_rid_of_stupid_aanerud_crap(None, version, OPTIONS)
 		if idiotic_hack:
+			if DEPRECATE_ALL_CRAP:
+				qshot.RAISE_HELL('DEPRECATE_CRAP')
 			playback_shots.append(idiotic_hack)
 			return
 
@@ -478,7 +491,7 @@ def _add_version(playback_shots, version, OPTIONS):
 	if OPTIONS['format']=='fullres':
 		pass #source = _SourcePath(version['path_fullres'], '_add_shot > fullres')
 
-	elif version['path_movie'] and OPTIONS['prioritize_mov']:
+	elif not DEPRECATE_ALL_CRAP and version['path_movie'] and OPTIONS['prioritize_mov']:
 		# This is the same code as in _add_shot - we'll merge it once both are stable
 		if version['path_proxy']:
 			# If both imseq and movie on version, check date on both and play newest.
@@ -506,6 +519,8 @@ def _add_version(playback_shots, version, OPTIONS):
 			play_movie = True
 
 	if play_movie:
+		if DEPRECATE_ALL_CRAP:
+			qshot.RAISE_HELL('DEPRECATE_CRAP')
 		source = _SourcePath(version['path_movie_resolved'],
 		                     '_add_version > movie')
 		if version['step'] not in ('previz', 'layout', 'block', 'anim'):
@@ -520,6 +535,8 @@ def _add_version(playback_shots, version, OPTIONS):
 								if OPTIONS['format']=='fullres'
 								else version['path_proxy']), '_add_version > ingseq')
 		if source[-3:] in ('mp4', 'avi', 'mov'):
+			if DEPRECATE_ALL_CRAP and 'animatic' not in version['step'].lower():
+				qshot.RAISE_HELL('DEPRECATE_CRAP')
 			cut_in, cut_out = (_FrameNumber(0, 'version:zero with head fuck this shits'),
 				               _FrameNumber(version['length'], 'version: length with tail, fuck this shits'))
 			audio = _AudioOffset(0, 'No fucking audio fuck fuck fuck')
@@ -625,7 +642,7 @@ def _add_placeholder(e):
         'source':  _SourcePath(e['code'], 'placeholder'),
         'audio': _AudioPath('', 'placeholder'),
 		'audio_offset_frames': _AudioOffset(0, 'placeholder'),
-        'hello-get_playlist_from_shotlist': '34e34'}
+        'hello-get_playlist_from'+'_shotlist': '34e34'}
 
 def _get_slate_versions(entities):
 	from qshot.sql import model as m
@@ -744,7 +761,7 @@ def _add_slate(e):
 		'source':  version_path.get_path(version),
 		'audio': None,
 		'audio_offset_frames': 0,
-		'hello-get_playlist_from_shotlist': '33jhdfo3'
+		'hello-get_playlist_from'+'_shotlist': '33jhdfo3'
 	}
 
 
@@ -756,17 +773,6 @@ def _set_fps(cut, rv_options):
 			cut['fps'] = rv_options.get('outfps', constants.FPS_DEFAULT)
 	if not cut['fps']:
 		cut['fps'] = constants.FPS_DEFAULT
-
-	if cut['fps']==24 \
-	 and ('kongsberg' in cut['source'].lower()\
-	      or 'olsenbanden' in cut['source'].lower()):
-		cut['fps'] = constants.FPS_25
-
-	# Qvisten hack - different frame rates in different sequences on Knerten 4
-	# Todo 2020: Support per-shot/version frame rates
-	if 'knerten4' in cut['source'].lower() \
-	   and 'q066.0' in cut['source'].lower():
-		cut['fps'] = constants.FPS_24
 
 
 def _set_handles(shot, version, options,

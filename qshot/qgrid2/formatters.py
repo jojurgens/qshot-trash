@@ -21,11 +21,17 @@ def date_dataSetter(itemX, rowObjectX, colConfigX, rowDataX):
 	elif qshot.database_config.sqlite:
 		date = dt.datetime.strptime(date.split('.')[0], '%Y-%m-%d %H:%M:%S')
 
+	try:
+		dateStr = prettyDate(colConfigX.code, date)
+		dateSort = date.strftime('%Y-%m-%d %H:%M:%S')
+	except:
+		dateStr = str(date)
+		dateSort = str(date)
 	cellData = {
 	    'value': date,
-	    'display': prettyDate(colConfigX.code, date),
+	    'display': dateStr,
 	    'cellData-hello':   'weo3e1',
-	    'sort': date.strftime('%Y-%m-%d %H:%M:%S')
+	    'sort': dateSort
 	    }
 
 	# Hack: We want to sort date groups so that newest goes first

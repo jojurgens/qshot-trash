@@ -574,6 +574,14 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 	            after_switch_args=None, add_to_history=True, clear=False,
 	            select_initial_entity=None, caller='MainWindow', newStyleCustomPage2017=False):
 		kwargs = locals().copy(); del(kwargs['self'])
+
+		# Hacks for library projects that should only have a single page
+		if project and project['code'] == 'all_versions':
+			if self.project['code'] != 'all_versions':
+				self._previousProject = self.project
+			elif pageType != 'Version':
+				kwargs['project'] = self._previousProject
+
 		return self.pageLoader._setPage(**kwargs)
 
 	def page(self):
@@ -798,9 +806,8 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 	def _debug_info(self):
 		return self.pageManager.currentPage()._debug_info()
 
-	def _showPlayerPopup(self, entities, selected):
-		if not selected:
-			return
+	def _showPlayerPopup(self, entities, selected=None):
+		selected = selected or entities
 		if QtGui.QApplication.mouseButtons():
 			return
 		player = getattr(self, 'quickPlayDialog', None)

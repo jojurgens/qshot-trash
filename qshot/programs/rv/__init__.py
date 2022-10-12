@@ -2,6 +2,13 @@
 # Maybe should use traits for this whole thing
 import qshot
 
+
+def playlist_version(projectname, OPTIONS):
+	if projectname in qshot._RV_MOV_BETA:
+		return 'funky'
+	else:
+		return 'legacy'
+
 class MuFynkyClass(object):
 
 	def __init__(self, value, hello, **kwargs):

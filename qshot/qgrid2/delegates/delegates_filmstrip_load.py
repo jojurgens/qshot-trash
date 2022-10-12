@@ -2,7 +2,7 @@ from __future__ import print_function, absolute_import
 
 import os, time
 from datetime import datetime
-ttime = time.time
+ttime = time.time()
 
 import qshot
 from qshot import loggers as loggers, Path, STORAGE

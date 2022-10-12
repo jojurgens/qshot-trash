@@ -45,13 +45,17 @@ _STOPWATCH_DB = False
 _FEED = False
 _LAST_UGLY_MOV_PLAYBACK_FIX = False
 _ENTITY_FORM = 2
-_PROJECT_FORM = True
-_PROJECT_DETAILS = True
-_QPROJECT = True
+
+_QPROJECT = False
+_PROJECT_FORM = _QPROJECT
+_PROJECT_DETAILS = _QPROJECT
 
 _RUNNING_QCLOCK2 = False
 _SHOW_NEW_QCLOCK_PAGE = True
 _SHOW_OLD_QCLOCK_PAGE = False
+_RV_MOV_BETA = ('kajsakavat', 'kutoppen3',
+				'kardemommeby', 'heltsuper',
+				'bukkene', 'all_versions')
 
 
 # Some tables have a column named 'entity_type', which tells us what

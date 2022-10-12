@@ -19,7 +19,7 @@ class Ui_Form(object):
 
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
-		Form.resize(234, 102)
+		Form.resize(234, 133)
 		Form.setMaximumSize(QtCore.QSize(234, 16777215))
 
 		self.verticalLayout_2 = QtGui.QVBoxLayout(Form)
@@ -35,6 +35,22 @@ class Ui_Form(object):
 		self.line.setFrameShadow(QtGui.QFrame.Sunken)
 		self.line.setObjectName(_fromUtf8("line"))
 		self.verticalLayout_2.addWidget(self.line)
+
+		self.horizontalLayout_5 = QtGui.QHBoxLayout()
+		self.horizontalLayout_5.setObjectName(_fromUtf8("horizontalLayout_5"))
+
+		self.b_setThisMonth = QtGui.QPushButton(Form)
+		self.b_setThisMonth.setObjectName(_fromUtf8("b_setThisMonth"))
+		self.horizontalLayout_5.addWidget(self.b_setThisMonth)
+
+		self.b_setThisWeek = QtGui.QPushButton(Form)
+		self.b_setThisWeek.setObjectName(_fromUtf8("b_setThisWeek"))
+		self.horizontalLayout_5.addWidget(self.b_setThisWeek)
+
+		self.b_setToday = QtGui.QPushButton(Form)
+		self.b_setToday.setObjectName(_fromUtf8("b_setToday"))
+		self.horizontalLayout_5.addWidget(self.b_setToday)
+		self.verticalLayout_2.addLayout(self.horizontalLayout_5)
 
 		self.widget = QtGui.QWidget(Form)
 		self.widget.setEnabled(True)
@@ -93,11 +109,15 @@ class Ui_Form(object):
 
 		self.retranslateUi(Form)
 		self.w_before_after.setCurrentIndex(2)
+		QtCore.QObject.connect(self.w_end_date_enable, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_end_date.setEnabled)
 		QtCore.QMetaObject.connectSlotsByName(Form)
 
 	def retranslateUi(self, Form):
 		Form.setWindowTitle(_translate("Form", "Form", None))
-		self.enableFilters.setText(_translate("Form", "Search by date", None))
+		self.enableFilters.setText(_translate("Form", "Search by Date", None))
+		self.b_setThisMonth.setText(_translate("Form", "This Month", None))
+		self.b_setThisWeek.setText(_translate("Form", "This Week", None))
+		self.b_setToday.setText(_translate("Form", "Today", None))
 		self.w_before_after.setItemText(0, _translate("Form", "On/Before", None))
 		self.w_before_after.setItemText(1, _translate("Form", "On", None))
 		self.w_before_after.setItemText(2, _translate("Form", "On/After", None))

@@ -17,7 +17,7 @@ import qshot.constants as c
 _PRINT_ERRORS      = True
 _DIE_ON_ALL        = qshot.USERNAME  in ('jo', 'jo.jurgens') and 'master' not in __file__
 _DIE_DONT_SWALLOW  = qshot.USERNAME  in ('jo', 'jo.jurgens') and 'master' not in __file__
-_DIE_ON_RAISE_HELL = qshot.USERNAME  in ('jo', 'jo.jurgens') and 'master' not in __file__ and not os.getenv('RUNNING_UNITTEST')
+_DIE_ON_RAISE_HELL = qshot.USERNAME  in ('jo', 'jo.jurgens') and not os.getenv('RUNNING_UNITTEST') and 'master' not in __file__
 
 class Environment(object):
 	if sys.version_info.major==3:

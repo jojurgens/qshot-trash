@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>234</width>
-    <height>102</height>
+    <height>133</height>
    </rect>
   </property>
   <property name="maximumSize">
@@ -23,7 +23,7 @@
    <item>
     <widget class="QCheckBox" name="enableFilters">
      <property name="text">
-      <string>Search by date</string>
+      <string>Search by Date</string>
      </property>
      <property name="checked">
       <bool>false</bool>
@@ -36,6 +36,31 @@
       <enum>Qt::Horizontal</enum>
      </property>
     </widget>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="horizontalLayout_5">
+     <item>
+      <widget class="QPushButton" name="b_setThisMonth">
+       <property name="text">
+        <string>This Month</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="b_setThisWeek">
+       <property name="text">
+        <string>This Week</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="b_setToday">
+       <property name="text">
+        <string>Today</string>
+       </property>
+      </widget>
+     </item>
+    </layout>
    </item>
    <item>
     <widget class="QWidget" name="widget" native="true">
@@ -180,7 +205,4 @@
    </hints>
   </connection>
  </connections>
- <buttongroups>
-  <buttongroup name="buttonGroup"/>
- </buttongroups>
 </ui>

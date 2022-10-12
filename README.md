@@ -3,6 +3,36 @@ qshot
 
 Now with new and better bugs
 
+
+
+3.7.8
+----------------------
+*October 2022*
+* Rv
+  - New mov playback option
+  - Fixed shotlist Play Sequence command
+  - Split Rv playlist into `qshot_playlist.py` (will be completely refactored) 
+    and `qshot_playlist_2021.py` (older playback system, for projects older than Momme/Super)
+  - Simplify args to `get_playlist_from_shotlist()`
+* Custom Columns
+  - User ProjectCache2
+  - Added `all_entities` argument to fetch cust cols more efficiently, for example on projects
+* ProjectCache2 
+  - New cleaned up version of ProjectCache with several improvements:
+    - Fetches ALL project data AND custom columns
+    - No funky helper methods
+    - Cleaner ProjectMenu code that uses ProjectCache2, getting rid of ProjectMenuButton2
+* Date filters
+  - Mega refactor Date filterboxes, some redesign
+  - Version Date FilterBox: Removed Oldest/Newest/Either radioButtons. Keeping shoot start/end on Slate datebox
+  - Version sidebar reset prefs for boxOrder, collapse - showing dates first
+* Misc
+  - All versions page - fixed loading, switch to other project, added projects filter box
+  - Project: Added brand, campaign, qshot columns
+  - Disable QProject on 3.7.8; load Project table from sql/user_projects/project.py
+  - Fixed loading deprecated Render page
+
+
 3.7.7
 ----------------------
 *September 2022*
@@ -15,6 +45,7 @@ Now with new and better bugs
   - Quick prototype of page showing versions from ALL projects
   - Qt: setStrictObjectName()
   - Project configs (column values & icons for statuses, techiques, project type etc)
+  - Updated Skattefunn for 2022
 
 3.7.6
 ----------------------
@@ -194,7 +225,7 @@ Now with new and better bugs
   - QGrid: Disable thumbnail refresh thread, print/count calls on TreeItem
   
 **Thumbnails (dev):** 
-  Hackfix for converting files with æøå in path. Fixed some api.gallery æøå issues
+  Hackfix for converting files with ï¿½ï¿½ï¿½ in path. Fixed some api.gallery ï¿½ï¿½ï¿½ issues
   Added callback from convert function
   Avoid using movs for version thumbnails
   
