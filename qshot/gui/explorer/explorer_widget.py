@@ -13,7 +13,7 @@ from qshot.qt import QtGui, QtCore, Qt
 tm = time.time()
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
-from qshot import Path
+from qshot import Path, Path as QPath
 import qshot.qt.spyder.lib.qthelpers as spy
 import qshot.qt.spyder.explorer as spyder_explorer
 import qshot.qt.spyder.icon_manager as ima
@@ -253,6 +253,21 @@ class ExplorerWidget(QtGui.QWidget):
 		if isinstance(data, dict):
 			data = [data]
 
+		if entity_type==qshot.constants.DEADLINE_PAGETYPE:
+			path = data[0]['OutDir'].split(',')
+			if path:
+				path = QPath(path[0])
+				if path.isfile():
+					path = path.parent
+				self.show_widgets(yes_really_do_it_hack=True)
+				if all([os.name=='nt',
+						path[0] in ('/', '\\'), path[1] not in ('/', '\\')]):
+					path = '/' + path
+				self.chdir(path)
+			else:
+				self.hide_widgets()
+			return
+
 		# todo: whole what/self.what thing is confusing
 		# todo: This is all just one gigantic spaghetti code cluster fuck
 		if set_button and self.toolbar.buttons:
@@ -291,6 +306,7 @@ class ExplorerWidget(QtGui.QWidget):
 
 	def show_widgets(self, yes_really_do_it_hack=True):
 		if not yes_really_do_it_hack:
+			qshot.RAISE_HELL('what sick joke is this')
 			return
 		self._log.debug('')
 		self.toolbar.show()
