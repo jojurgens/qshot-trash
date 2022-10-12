@@ -211,14 +211,20 @@ class TabConfig(splitTabManager.SplitTabManager):
 		                      trf_hello = '20dk')
 
 	def _addLinkedVersionsTab(self):
+		label = 'Related Versions' if self._pageType==c.DEADLINE_PAGETYPE else 'Versions'
 		self.daddy.addLazyTab(panels.LinkedVersionsTab, TABNAMES.version,
-		                      'Versions', qicons.shotgun.Version.QIcon,
+		                      label, qicons.shotgun.Version.QIcon,
 		                      trf_pageType='Version',
 		                      trf_hello = '24rf2')
 
 	def _addLinkedTasksTab(self):
+		if self._pageType in (_GALLERY, 'Task', c.DEADLINE_PAGETYPE):
+			label = 'Related Tasks'
+		else:
+			label = 'Tasks'
+
 		self.daddy.addLazyTab(panels.LinkedTasksTab, tabname=TABNAMES.task, trf_pageType='Task',
-		                      label = ['Tasks','Related Tasks'][self._pageType in (_GALLERY, 'Task')],
+		                      label = label,
 		                      icon = 'shotgun.Task',
 		                      trf_initialView = 'initialView',
 		                      trf_sortBy='defaultSortColumn',
