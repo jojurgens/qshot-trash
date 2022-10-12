@@ -42,7 +42,8 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
 		                                                                       'dataSetter': self._dataSetter_code,
 		                                                                       'cellDelegateClass': deadline_delegates.IconTextDelegate}),
 			deadline_delegates.TaskStepColumn(),
-			deadline_delegates.TaskStatusColumn(code='task_status', nicename='Status'),
+			deadline_delegates.TaskStatusColumn(code='task_status', nicename='Status',
+												cellContextMenu=task_menu.TaskStatusMenu),
 			deadline_delegates.TaskUserColumn(code='task_artist', nicename='Assignee'),
 
 		    ('Date',             'Submitted',      'date',     False,  False,  {'dataSetter': self._dataSetter_date}),

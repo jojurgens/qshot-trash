@@ -13,15 +13,97 @@ from qshot import api
 from qshot.qt import QtGui, QtCore, Qt
 
 
+def saveTask(self, args):
+	from qshot.sql.model import Task
+	import qshot.constants as c
+	#import qshot.api.task as api_task
+	self._log.debug('Save task')
+	self.widget.setCursor(Qt.BusyCursor)
+
+	status = args['entities'][0]['status']
+
+	tasks_ids = [t['id'] for t in args['entities']]
+	tasks = Task.find(Task.id.in_(tasks_ids))
+	for t in tasks:
+		t.status = status
+	Task.commit()
+
+	update_rows = []
+	for row in self.entities():
+		if row['task_id'] in tasks_ids:
+			update_rows.append({'id': row['id'], 'task_status': status})
+
+	assert c.QGRID_UPDATEROWS
+	self.pageGrid._gridUpdateRows(update_rows, caller='saveTask2018') # qclock
+
+
+	"""
+	from qshot.entities.note.create_task_status_notes import show_taskstatus_notes_dialog
+	note = show_taskstatus_notes_dialog(self.widget, self.page_type,
+                                        args['step'], currentSelection,
+                                        args['values'])
+	if note and self.GUI.panels['noteWidget']:
+		# todo: Reload parent when this is called from subtab
+		self.GUI.panels['noteWidget'].reloadNotes()
+	"""
+	# # #
+	"""
+	currentSelection = self.selectedEntities()
+
+	args['step'] = args['entities'][0]['step']
+
+	tasks = api_task._deprecated_create_update(args['step'],
+											   args[c.grSave_entities],
+											   return_entities = True,
+											   **args[c.grSave_values])
+	if not tasks:
+		# debug
+		tasks = api_task._deprecated_create_update(args['step'],
+												   args[c.grSave_entities],
+												   return_entities = True,
+												   **args[c.grSave_values])
+	if not all([isinstance(x, dict) for x in tasks]):
+		# Disgusting bugs here - we're using ugly old api_task._deprecated_create_update().
+		# Among other things, it returns entities or records, and we need tasks
+		# that have been fetched by reader in order to insert a bunch of extra
+		# columns. We won't fix more than asolutely necessary
+		task_ids = [t.id for t in tasks]
+		tasks2 = rd.find_tasks([['id','is', task_ids]])
+		try:
+			tasks = tasks2._raw
+		except:
+			tasks = tasks2
+
+	if tasks:
+		if self.page_type=='Task':
+			assert c.QGRID_UPDATEROWS
+			self.pageGrid._gridUpdateRows(tasks, caller='saveTask2018') # qclock
+		else:
+			injectData = {}
+			for t in tasks:
+				linkId = t[t['link_type'].lower()+'_id']
+				injectData[linkId] = t
+			self.pageGrid.gridUpdater._updateChildTasks(injectData)
+	"""
+	#from qshot.entities.note.create_task_status_notes import show_taskstatus_notes_dialog
+	#note = show_taskstatus_notes_dialog(self.widget, self.page_type,
+    #                                    args['step'], currentSelection,
+    #                                    args['values'])
+	#if note and self.GUI.panels['noteWidget']:
+	#	# todo: Reload parent when this is called from subtab
+	#	self.GUI.panels['noteWidget'].reloadNotes()
+    #
+	#if args['step']=='anim' and all([e.get('status')=='apr' for e in args['entities']]):
+	#	self._command_delegator(c.SUBMIT_CACHE, {'show_question': True,
+	#											 'message': 'Do you want to submit a final cache of approved shots?' })
+
+	self.widget.setCursor(Qt.ArrowCursor)
 def make_condition(clauses):
 	if clauses:
 		return {
 	        'operator': 'all',
 	        'conditions':  clauses}
 	return {}
-
-
-
 
 def _dataSetter_statusSummary(self, x, xx, colConfig, rowData):
 	text = (

@@ -27,11 +27,24 @@ def emitSaveTaskSignal(self, what, column, value):
 			step = self.first.sourcedata['step']
 			for e in self.selectedEntities():
 				entities.append({
-				    '__code': e['code'], 'id': e['id'],
-				    '__step': step,
-				    c.HASH_TYPE: 'Task',
-				    column: value,
-				    '__'+c.grSave_saveTask: 'iw3dojwiojd'})
+					'__debug': (e['code'], step, 'iw3dojwiojd'),
+					'id': e['id'],
+					c.HASH_TYPE: 'Task',
+					column: value
+				})
+		elif self.first.sourcedata['entity_type'] == 'DeadlineJob':
+			task_ids = []
+			step = '-03e2392-02sdk'
+			for e in self.selectedEntities():
+				if e['task_id'] and e['task_id'] not in task_ids:
+					entities.append({
+						'__debug': (e['code'], e['_id'], 'iw3dojwiojd'),
+						'id': e['task_id'],
+						'step':  e['step'],
+						c.HASH_TYPE: 'Task',
+						column: value
+					})
+					task_ids.append(e['task_id'])
 		else:
 			LOG.debug('%s - %s, %s' % (what, column, value))
 			step = self.first.kolumnConfig.step
@@ -40,18 +53,18 @@ def emitSaveTaskSignal(self, what, column, value):
 				task = tasks_by_step.get(step)
 				if task:
 					entities.append({
-						'__code': task['code'], 'id': task['id'],
-						'__step': step,
+						'__debug': (task['code'], step, '302jh230'),
+						'id': task['id'],
 						c.HASH_TYPE: 'Task',
-						column: value,
-						'__'+c.grSave_saveTask: '302jh230'})
+						column: value
+					})
 				else:
 					entities.append({
-						'__code': entity['code'], 'id': entity['id'],
-						'__step': step,
+						'__debug': (task['code'], step, '3u39ue'),
+						'id': entity['id'],
 						c.HASH_TYPE: entity[c.ENTITY_TYPE],
-						column: value,
-						'__'+c.grSave_saveTask: '3u39ue'})
+						column: value
+					})
 
 		data = {
 	        'step': step,

@@ -83,11 +83,16 @@ class Page(entity_page.EntityPage, qshot.gui.pages.playback.PlaybackMixin):
 			self._updateInfoStrip()
 
 	def _command_delegator(self, what, args):
-		from .. import deadline_actions
+		from qshot.entities.deadline import deadline_actions as render_actions
 		entities = self._pageSelectedEntities()
 		ids = [x['id'] for x in entities]
 
-		if what==c.dead_open_sourcedir:
+		if what==c.grSave_saveTask:
+			from qshot.entities.deadline.page import scratch
+			reload(scratch)
+			scratch.saveTask(self, args)
+
+		elif what==c.dead_open_sourcedir:
 			render_actions.open_dir('sourcepath', ids, self.widget)
 
 		elif what==c.dead_open_destdir:
