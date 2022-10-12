@@ -84,7 +84,7 @@ class SideBarGui(_SideBarGui_base):
 		# need this method at all
 		if not self.sideBarGuiSavedPrefs.get('prefsOverride-2022-10-03-sidebar_boxOrder'):
 			boxOrder = self.sideBarGuiSavedPrefs.get(c.sidebar_boxOrder, [])
-			if boxOrder and boxOrder[1] != 'dates':
+			if boxOrder and len(boxOrder)>1 and boxOrder[1] != 'dates':
 				if 'dates' in boxOrder:
 					boxOrder.pop(boxOrder.index('dates'))
 				boxOrder.insert(1, 'dates')
