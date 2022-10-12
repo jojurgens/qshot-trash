@@ -1,29 +1,7 @@
 from __future__ import print_function
+import os
 from qshot import Path
 from qshot.qt import QtGui, QtCore, Qt
-import render_page.render_reader as render_reader
-
-def assprobe(job_ids, copy_files=False):
-	commands = []
-	for job_id in job_ids:
-		jobinfo = render_reader.get_jobinfo(job_ids[0])
-		assdir = Path(jobinfo['destpath']).parent
-		script = r'S:\pipeline\qscripts\qscripts\qscripts-dev\qscripts\apps\arnold\qArnold\ass_read\reader.py'
-		if copy_files:
-			command = (r'C:\python27\python.exe'
-				       r' S:\pipeline\qscripts\qscripts\qscripts-dev\qscripts\apps\arnold\qArnold\ass_read\probe_and_copy.py'
-				       ' "%s"') % assdir
-		else:
-			command = (r'C:\python27\python.exe'
-			           r' S:\pipeline\qscripts\qscripts\qscripts-dev\qscripts\apps\arnold\qArnold\ass_read\reader.py'
-			           ' 1 "%s"') % assdir
-		print(command)
-		commands.append(command)
-
-	tempbat = Path().gettempdir() / 'poke_ass.bat'
-	tempbat.write('\n'.join(commands))
-	tempbat.startfile()
-	return tempbat
 
 
 def open_dir(what, jobinfo, widget=None):
@@ -46,7 +24,10 @@ def open_dir(what, jobinfo, widget=None):
 			return
 		path.startfile()
 
-def play(ids, widget=None):
+def play(jobs, widget=None):
+	# hack a doodle dey
+	job = jobs[0]
+	return
 	import render_page.qube._qb as qb
 	exists = []
 	missing = []
@@ -73,36 +54,20 @@ def play(ids, widget=None):
                                       QtGui.QMessageBox.Ok)
 	return exists, missing
 
-def override_status(jobs, status):
-	job_ids = _job_ids(jobs)
-	if len(job_ids)==1:
-		statement = ("UPDATE Renderjob SET status_override='%s'"
-		             " WHERE id=%s") % (status, job_ids[0])
-	else:
-		job_ids = ','.join(map(str, job_ids))
-		statement = ("UPDATE Renderjob SET status_override='%s'"
-		             " WHERE id IN (%s)") % (status, job_ids)
-	print(statement)
-	import qshot.sql.helpers as sqh
-	sqh._sq_exe(statement)
-
 def copy_to_clipboard(what, jobs):
 	if what in ('name', 'id'):
-		separator = ' ' if what=='id' else '\n'
+		separator = ' ' if what=='_id' else '\n'
 		values = [x[what] for x in jobs]
 		text = separator.join(map(str, values))
 	else:
 		data = []
 		for job in jobs:
-			jobinfo = render_reader.get_jobinfo(job['id'])
-			data.append(jobinfo[what])
+			text = job[what]
+			if what=='OutDir':
+				text = os.path.normpath(text)
+				if os.name=='nt' and text[0]=='\\' and text[1]!='\\':
+					text = '\\'+text
+			data.append(text)
 		text = '\n'.join(data)
 	clipboard = QtGui.QApplication.clipboard()
 	clipboard.setText(text)
-
-def _job_ids(jobs):
-	if not isinstance(jobs, (list, tuple)):
-		job_ids = [jobs if isinstance(jobs, (int, long)) else jobs['id']]
-	else:
-		job_ids = [j if isinstance(j, (int, long)) else j['id'] for j in jobs]
-	return job_ids

@@ -19,36 +19,30 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	_qubePlugins = {}
 
 	def add_items_first(self):
+		ic =  qicons
 		s = 's' if len(self._menuSelectedEntities()) > 1 else ''
 		self._actions = {}
-		self.overrideMenu = QtGui.QMenu(self)
-		self.overrideMenu.setTitle('Override Status')
+		#self.overrideMenu = QtGui.QMenu(self)
+		#self.overrideMenu.setTitle('Override Status')
 
-		for menu, operation, label, icon, args in [
-		    (self, c.dead_play, 'Play', qicons.film.play_smallArrow_darktheme, {}),
-		    (self, c.dead_open_sourcedir, 'Open Source Folder', qicons.folder_open, {}),
-		    (self, c.dead_open_destdir, 'Open Output Folder', qicons.folder_open, {}),
-		    (self, '','','',''),
+		for menu, operation, label, icon, args, enabled in [
+			#      operation               label                    icon                          args                   enable
+		    (self, c.dead_play,           'Play',                   ic.film.play_smallArrow_darktheme, {},               False),
+		    (self, c.dead_open_sourcedir, 'Open Source Folder',     ic.folder_open,               {},                    False),
+		    (self, c.dead_open_destdir,   'Open Output Folder',     ic.folder_open,               {},                    False),
+		    (self, '','','','', ''),
 
-		    (self, c.dead_block_purge, 'Block and Purge', None, {}),
-		    (self, c.dead_block_finish, 'Finish, then Block', None, {}),
-		    (self, c.dead_unblock, 'Unblock', None, {}),
-		    (self, '','','',''),
-		    (self, c.dead_kill, 'Kill', None, {}),
-		    (self, '','','',''),
-		    (self, c.dead_assprobe, u'AssProbe ™', qicons.actions.search, {}),
-		    (self, c.dead_assprobe_copy, u'Probe && Copy', qicons.qshot.sendoff, {}),
-		    ('','','','',''),
-		    (self.overrideMenu, None, None, None, None),
-		    (self.overrideMenu, c.dead_override_status, 'Mark as Ignored',   qicons.balls.greyDark, {'status': 'ignored' }),
-		    (self.overrideMenu, c.dead_override_status, 'Mark as Killed',    qicons.balls.brown,    {'status': 'killed'}  ),
-		    (self.overrideMenu, c.dead_override_status, 'Mark as Failed',    qicons.balls.red,      {'status': 'failed'}  ),
-		    (self.overrideMenu, c.dead_override_status, 'Mark as Completed', qicons.balls.blue,     {'status': 'complete'}),
-		    ('','','','',''),
-		    (self, 'qube_copy_to_clipboard', 'Copy Job Id'+s,      qicons.actions.paste, {'what': 'id'}),
-		    (self, 'qube_copy_to_clipboard', 'Copy Job Name'+s,    qicons.actions.paste, {'what': 'name'}),
-		    (self, 'qube_copy_to_clipboard', 'Copy Source Path'+s, qicons.actions.paste, {'what': 'sourcepath'}),
-		    (self, 'qube_copy_to_clipboard', 'Copy Output Path'+s, qicons.actions.paste, {'what': 'destpath'}),
+		    (self, c.dead_block_purge,   'Block and Purge',         None,                         {},                    False),
+		    (self, c.dead_block_finish,  'Finish, then Block',      None,                         {},                    False),
+		    (self, c.dead_unblock,       'Unblock',                 None,                         {},                    False),
+		    (self, '','','','', ''),
+		    (self, c.dead_kill,          'Kill',                    None,                         {},                    False),
+		    (self, '','','','', ''),
+		    (self, 'qube_copy_to_clipboard', 'Copy Job Id'+s,       ic.actions.paste,             {'what': '_id'},        True),
+		    (self, 'qube_copy_to_clipboard', 'Copy Job Name'+s,     ic.actions.paste,             {'what': 'Name'},       True),
+		    (self, 'qube_copy_to_clipboard', 'Copy Batch Name'+s,   ic.actions.paste,             {'what': 'Batch'},      True),
+		    (self, 'qube_copy_to_clipboard', 'Copy Source Path'+s,  ic.actions.paste,             {'what': 'sourcepath'}, False),
+		    (self, 'qube_copy_to_clipboard', 'Copy Output Path'+s,  ic.actions.paste,             {'what': 'OutDir'},     True)
 		    ]:
 			if operation=='':
 				self.addSeparator()
@@ -58,7 +52,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			else:
 				#callback = lambda x, op=operation, args=args: self.signal_command.emit(op, args)
 				callback = partial(self.signal_command.emit, operation, args)
-				action = qth.makeAction(menu, label, callback, icon)
+				action = qth.makeAction(menu, label, callback, icon, enabled=enabled)
 				self._actions[operation] = action
 ##			self._actions[c.dead_assprobe].setEnabled(all[x['']])
 

@@ -40,15 +40,15 @@ class Form(object):
 	_tabRefactor = True
 	_comboColumns = []
 
-	def __init__(self, parent, app, lazy=False, **swallow):
-		self.appx = app
+	def __init__(self, parent, app=None, lazy=False, **swallow):
+		self._parent = parent
+		self.appx = app or qshot.get_app(self)
 		self.schema = SCHEMA.get(self.entity_type)
 		self.current_entity = None # is this used?
 		self._initialValues = None
 		self._columns = {}
 		self.formValues = {}
 		self._debug = {'loaded': 0}
-		self._parent = parent
 		self._objectName = parent.objectName() + '/Form'
 
 		if 'trf_parentPage' in swallow:

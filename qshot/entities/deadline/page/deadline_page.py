@@ -3,7 +3,7 @@ from qshot.lib.qpath import pathstr
 import qshot.gui.pages.entity_page as entity_page
 import qshot.gui.pages.playback
 from qshot import loggers
-#import qshot.entities.deadline.page.form.deadline_form
+from qshot.entities.version.page.form import version_form
 import qshot.entities.deadline.page.deadline_menu
 import qshot.lib.qdead.api.readers as deadread
 
@@ -22,7 +22,7 @@ class DeadlineLoadManager(entity_page.LoadManager):
 
 
 class Page(entity_page.EntityPage, qshot.gui.pages.playback.PlaybackMixin):
-	page_type = 'Deadline'
+	page_type = c.DEADLINE_PAGETYPE
 	#_loadManagerClass = DeadlineLoadManager
 
 	_config_overrides = {
@@ -99,7 +99,7 @@ class Page(entity_page.EntityPage, qshot.gui.pages.playback.PlaybackMixin):
 			render_actions.open_dir('destpath', ids, self.widget)
 
 		elif what==c.dead_play:
-			render_actions.play(ids, self.widget)
+			render_actions.play(entities, self.widget)
 
 		elif what in (c.dead_assprobe, c.dead_assprobe_copy):
 			render_actions.assprobe(ids, copy_files=what==c.dead_assprobe_copy)
@@ -116,10 +116,6 @@ class Page(entity_page.EntityPage, qshot.gui.pages.playback.PlaybackMixin):
 				QtGui.QMessageBox.warning(self.widget, 'Qube',
 					                      'Nothing Happened',
 					                      QtGui.QMessageBox.Ok)
-			self.reloadGridFromPage(clear=True)
-
-		elif what == c.dead_override_status:
-			render_actions.override_status(ids, **args)
 			self.reloadGridFromPage(clear=True)
 
 		elif what=='qube_copy_to_clipboard':

@@ -68,6 +68,9 @@ dead_block_finish   = 'dead_block_finish'
 dead_unblock        = 'dead_unblock'
 dead_kill           = 'dead_kill'
 dead_override_status= 'dead_override_status'
+DEADLINE_PAGETYPE   = 'Deadline'
+DEADLINE_ENTITY_TYPE= 'DeadlineJob'
+
 # debugging app connections
 app_check_need = True
 

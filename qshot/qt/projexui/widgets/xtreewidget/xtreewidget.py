@@ -2314,7 +2314,7 @@ def _demo():
     qapp = QtGui.QApplication([])
     widget = XTreeWidget(-1)
 
-    header=QtGui.QTreeWidgetItem(["Tree","First","secondo"])
+    header=QtGui.QTreeWidgetItem(["Tree KJKJIK KBHKLHJLKJH LKJLK HLKJKLHIUIUIU","First","secondo"])
     widget.setHeaderItem(header)
 
     root = QtGui.QTreeWidgetItem(widget, ["root"])

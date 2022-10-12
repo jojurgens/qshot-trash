@@ -5,6 +5,7 @@ from qshot import qgrid
 from qshot.qt.color import Color2
 import qshot.config.layers as cnf_layers
 import qshot.gui.columns.icon_columns as icon_columns
+import qshot.entities.task.page.task_menu as task_menu
 from qshot.entities.deadline.page import getRenderTypeIcon
 from qshot.entities.deadline.page import deadline_delegates
 from qshot.entities.deadline.page import scratch
@@ -51,7 +52,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
 		    ('DateComp',         'Completed',      'date',     False,  False,  {'dataSetter': self._dataSetter_date}),
 			('User',             'Submitted by',   'str',      False,  False,  {}),
 
-		    ('statusSummary',    'Frames Summary',   'str',      False,  Frames ,  {'dataSetter': self._dataSetter_statusSummary,
+		    ('statusSummary',    'Frames Summary',  'str',     False,  False ,  {'dataSetter': self._dataSetter_statusSummary,
 																				'showCellTooltip': True,
 																				'html': True}),
 		    ('SuspendedChunks',  'Suspended',      'int',      False,  True ,  {}),

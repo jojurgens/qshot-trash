@@ -15,13 +15,6 @@ class ToolBar(ToolBar):
 
 	def _addToolBarItems(self):
 		isRenderPage = self.config_page['is_subtab'] is False
-		self._qubeButt = qtw.PushButton(self, 'Qube' if isRenderPage else '',
-		                                 icon = qicons.logos.qube.getQIcon(),
-		                                 objectName = 'startQube',
-		                                 tip = 'Start Qube',
-		                                 flat = True,
-		                                 clicked=lambda x: self.startQube('the_old_one_we_can_actually_use'),
-		                                 parentLayout=self)
 
 		self.openButton = qtw.PushButton(self, 'Source Folder' if isRenderPage else '',
 		                                 icon=qicons.folder_open.getQIcon(),
@@ -49,9 +42,6 @@ class ToolBar(ToolBar):
 		if not isRenderPage:
 			[b.setFixedSize(24,24) for b in (self._qubeButt,self.openButton, self.playButton)]
 
-		##self.addWidget(QtGui.QLabel('  '))
-		##self.syncLabel = SyncLabel(self)
-		##self.addWidget(self.syncLabel)
 
 		if not isRenderPage:
 			from . import BASIC_RENDERTYPE_FILTERS
@@ -114,14 +104,6 @@ class ToolBar(ToolBar):
 		if self.limitShotsCheckBox.isChecked():
 			filters['limit_shots'] = self.limitShotsCheckBoxSpin.value()
 		return filters
-
-	def startQube(self, version):
-		import os
-		import qshot.apps.qtray.stuff as stuff
-		if version == 'the_old_one_we_can_actually_use':
-			os.startfile(stuff.PATHS['qube_wranglerview'])
-		else:
-			os.startfile(stuff.PATHS['qube_artistview'])
 
 	@qshot.catch_errors
 	def save_settings(self):
