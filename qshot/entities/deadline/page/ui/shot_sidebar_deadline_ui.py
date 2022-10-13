@@ -20,7 +20,7 @@ class Ui_Form(object):
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
 		Form.setEnabled(True)
-		Form.resize(233, 296)
+		Form.resize(233, 319)
 		Form.setMinimumSize(QtCore.QSize(230, 0))
 		Form.setMaximumSize(QtCore.QSize(239, 16777215))
 
@@ -600,6 +600,7 @@ class Ui_Form(object):
 		self.w_limit.setMaximumSize(QtCore.QSize(57, 16777215))
 		self.w_limit.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.w_limit.setMaximum(99999999)
+		self.w_limit.setSingleStep(100)
 		self.w_limit.setProperty("value", 666)
 		self.w_limit.setObjectName(_fromUtf8("w_limit"))
 		self.horizontalLayout_7.addWidget(self.w_limit)
@@ -608,6 +609,11 @@ class Ui_Form(object):
 		self.limitLabel.setObjectName(_fromUtf8("limitLabel"))
 		self.horizontalLayout_7.addWidget(self.limitLabel)
 		self.verticalLayout_2.addLayout(self.horizontalLayout_7)
+
+		self.w_hide_qshotjobs = QtGui.QCheckBox(Form)
+		self.w_hide_qshotjobs.setChecked(True)
+		self.w_hide_qshotjobs.setObjectName(_fromUtf8("w_hide_qshotjobs"))
+		self.verticalLayout_2.addWidget(self.w_hide_qshotjobs)
 
 		self.retranslateUi(Form)
 		self.w_rendertype.setCurrentIndex(0)
@@ -658,6 +664,7 @@ class Ui_Form(object):
 		self.stepUpButton.setText(_translate("Form", ">", None))
 		self.w_enable_limit.setText(_translate("Form", "Load Max", None))
 		self.limitLabel.setText(_translate("Form", "jobs", None))
+		self.w_hide_qshotjobs.setText(_translate("Form", "Hide Qshot Jobs", None))
 
 from qshot.entities.deadline.page.deadline_sidebar_boxes import DeadlineStatusButton
 

@@ -34,7 +34,7 @@ has_text_search = ['Project', 'Asset', 'Shot', 'Task', 'Note', 'Version', 'Slate
 has_add_entity  = ['Shot', 'User','Asset','Sequence','Take', 'Task']
 has_edit_entity = ['Take']
 has_open_dir    = ['Asset', 'Sequence', 'Take', 'Shot', 'Version', 'Slate',
-                   c.PLAYLIST_PAGETYPE, c.DEADLINE_PAGETYPE]
+                   c.PLAYLIST_PAGETYPE]
 has_tabs        = ['Shot']
 has_retire      = ['Asset', 'Shot', 'Version', 'Task', 'Take', 'TaskWork', 'Sequence']
 ##if _USERNAME in ('jo', 'carl', 'arnfinn', 'martin.a', 'sylvia'):

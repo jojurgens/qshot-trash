@@ -8,11 +8,83 @@ from qshot.lib.qdead.qshot_util.status import dead_statusnumbers
 from qshot.lib.qdead.api import query as qdead_qeury
 from qshot.lib.qdead.qshot_util import status as qdead_status
 
+
+_OUTFILE = True
+def get_jobs(filters):
+	columns = [
+		'_id', 'Props.Batch', 'Props.Name',
+		'DateComp', 'DateStart', 'Date', 'Stat',
+		'QueuedChunks', 'RenderingChunks', 'SuspendedChunks', 'FailedChunks', 'CompletedChunks',
+		'Plug', 'OutDir', 'Props.User',
+		'Props.Ex0', 'Props.Ex1', 'Props.Ex2', 'Props.Ex3', 'Props.Ex4',
+		'Props.Ex5', 'Props.Ex6', 'Props.Ex7', 'Props.Ex8']
+	if _OUTFILE:
+		columns.append('OutFile')
+
+	jobs = qdead_qeury.find_jobs(filters, columns, limit=filters.pop('limit', 0))
+
+	result = []
+	for i, j in enumerate(jobs):
+		data = {k.replace('Props.', ''): j[k] for k in columns}
+		data.update({
+			'id': i,
+			'status': qdead_status.job_status(j),
+			'entity_type': 'DeadlineJob',
+			'code':    data.pop('Name'),
+			'projectname': data.pop('Ex0'),
+			'seqname': data.pop('Ex1'),
+			'shotname': data.pop('Ex2'),
+			'versionname': data.pop('Ex3'),
+			'step': data.pop('Ex4').lower(),
+			'layer': data.pop('Ex5'),
+			'shot_id': int(data.pop('Ex6') or 0),
+			'version_id': int(data.pop('Ex7') or 0),
+			'task_id': int(data.pop('Ex8') or 0),
+		})
+		data['OutDir'] = ','.join(j.OutDir)
+		if _OUTFILE:
+			data['OutFile'] = ','.join(j.OutFile)
+
+		for dt in ('Date', 'DateComp', 'DateStart'):
+			if data[dt] and data[dt].year==1:
+				data[dt] = None
+
+		result.append(data)
+
+	fetch_tasks(result)
+
+	return result
+
+def fetch_tasks(jobs):
+	task_ids = list(set([x['task_id']
+	                     for x in jobs if x['task_id']]))
+	if task_ids:
+		tasks = api.execute_query('SELECT id, project_id, status, usernames FROM Task WHERE id in (%s)'
+			              % ','.join(map(str, task_ids)))
+		tasks = {t['id']: t for t in tasks}
+	else:
+		tasks = {}
+
+	for j in jobs:
+		if j['task_id'] and j['task_id'] in tasks:
+			task = tasks[j['task_id']]
+			task['step'] = j['step']
+			j['task_artist'] = task['usernames']
+			j['task_status'] = task['status'].lower()
+			j['project_id']  = task['project_id']
+			j[qshot.RELX+'tasks']  = [task]
+		else:
+			j['task_artist'] = ''
+			j['task_status'] = ''
+
+
+
 def build_filters(projectname, text='',
                   sequences = None,
                   enable_date_search = False,
                   rendertype = '',
                   user = '', group = '', layer = '',
+                  hide_qshotjobs = False,
                   limit = 0,
                   **kwargs):
 	filters = {'Props.Ex0': projectname}
@@ -38,6 +110,8 @@ def build_filters(projectname, text='',
 
 		#import json
 		#print(json.dumps(filters))
+	if hide_qshotjobs:
+		filters['Plug'] = {'$ne': 'Qshot'}
 
 	if len(sequences)==1:
 		filters['Props.Ex1'] = sequences[0]
@@ -135,66 +209,3 @@ def build_deadline_filter(column, value):
 		return {column: value}
 	else:
 		return {}
-
-def get_jobs(filters):
-	columns = [
-		'_id', 'Props.Batch', 'Props.Name',
-		'DateComp', 'DateStart', 'Date', 'Stat',
-		'QueuedChunks', 'RenderingChunks', 'SuspendedChunks', 'FailedChunks', 'CompletedChunks',
-		'Plug', 'OutDir', 'Props.User',
-		'Props.Ex0', 'Props.Ex1', 'Props.Ex2', 'Props.Ex3', 'Props.Ex4',
-		'Props.Ex5', 'Props.Ex6', 'Props.Ex7', 'Props.Ex8']
-
-	jobs = qdead_qeury.find_jobs(filters, columns, limit=filters.pop('limit', 0))
-
-	result = []
-	for i, j in enumerate(jobs):
-		data = {k.replace('Props.', ''): j[k] for k in columns}
-		data.update({
-			'id': i,
-			'status': qdead_status.job_status(j),
-			'entity_type': 'DeadlineJob',
-			'code':    data.pop('Name'),
-			'projectname': data.pop('Ex0'),
-			'seqname': data.pop('Ex1'),
-			'shotname': data.pop('Ex2'),
-			'versionname': data.pop('Ex3'),
-			'step': data.pop('Ex4').lower(),
-			'layer': data.pop('Ex5'),
-			'shot_id': int(data.pop('Ex6') or 0),
-			'version_id': int(data.pop('Ex7') or 0),
-			'task_id': int(data.pop('Ex8') or 0),
-		})
-		data['OutDir'] = ','.join(j.OutDir)
-
-		for dt in ('Date', 'DateComp', 'DateStart'):
-			if data[dt] and data[dt].year==1:
-				data[dt] = None
-
-		result.append(data)
-
-	fetch_tasks(result)
-
-	return result
-
-def fetch_tasks(jobs):
-	task_ids = list(set([x['task_id']
-	                     for x in jobs if x['task_id']]))
-	if task_ids:
-		tasks = api.execute_query('SELECT id, project_id, status, usernames FROM Task WHERE id in (%s)'
-			              % ','.join(map(str, task_ids)))
-		tasks = {t['id']: t for t in tasks}
-	else:
-		tasks = {}
-
-	for j in jobs:
-		if j['task_id'] and j['task_id'] in tasks:
-			task = tasks[j['task_id']]
-			task['step'] = j['step']
-			j['task_artist'] = task['usernames']
-			j['task_status'] = task['status'].lower()
-			j['project_id']  = task['project_id']
-			j[qshot.RELX+'tasks']  = [task]
-		else:
-			j['task_artist'] = ''
-			j['task_status'] = ''

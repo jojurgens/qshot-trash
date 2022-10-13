@@ -58,16 +58,16 @@ class actions:
 # page configs:
 HAS_NOTES = 'has_notes'
 
-dead_open_destdir   = 'dead_open_destdir'
-dead_open_sourcedir = 'dead_open_sourcedir'
-dead_play           = 'dead_play'
-dead_assprobe       = 'dead_assprobe'
-dead_assprobe_copy  = 'dead_assprobe_copy'
-dead_block_purge    = 'dead_block_purge'
-dead_block_finish   = 'dead_block_finish'
-dead_unblock        = 'dead_unblock'
-dead_kill           = 'dead_kill'
-dead_override_status= 'dead_override_status'
+class deadline:
+	command        = 'command'
+	open_destdir   = 'open_destdir'
+	play           = 'play'
+	#block_purge    = 'block_purge'
+	#block_finish   = 'block_finish'
+	#unblock        = 'unblock'
+	#kill           = 'kill'
+	set_clipboard  = 'qube_copy_to_clipboard'
+
 DEADLINE_PAGETYPE   = 'Deadline'
 DEADLINE_ENTITY_TYPE= 'DeadlineJob'
 

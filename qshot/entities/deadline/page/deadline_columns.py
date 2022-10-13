@@ -5,6 +5,7 @@ from qshot import qgrid
 from qshot.qt.color import Color2
 import qshot.config.layers as cnf_layers
 import qshot.gui.columns.icon_columns as icon_columns
+import qshot.gui.columns.path_columns as path_columns
 import qshot.entities.task.page.task_menu as task_menu
 from qshot.entities.deadline.page import getRenderTypeIcon
 from qshot.entities.deadline.page import deadline_delegates
@@ -36,16 +37,16 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
 		    ('id',               'x',             'id',       False,  True,   {'private': True}),
 		    ('Stat',             'Status Number', 'int',      False,  True,   {'columnGroup': 'Auditing'}),
 		    ('_id',              'Id',            'str',      False,  True,   {'textColor': Color2('grey')}),
-		    ('status',           'D Status',       'str',      False,  False,  {'cellDelegateClass': deadline_delegates.StatusDelegate}),
-			('Batch',            '',               'str',      False,  True,   {}),
+		    ('status',           'Job Status',    'str',      False,  False,  {'cellDelegateClass': deadline_delegates.StatusDelegate}),
+			('Batch',            '',              'str',      False,  True,   {}),
 
 		    ('code',             'Name',          'str',      False,  False,   {'forceVisible': True,
 		                                                                       'dataSetter': self._dataSetter_code,
 		                                                                       'cellDelegateClass': deadline_delegates.IconTextDelegate}),
 			deadline_delegates.TaskStepColumn(),
-			deadline_delegates.TaskStatusColumn(code='task_status', nicename='Status',
+			deadline_delegates.TaskStatusColumn(code='task_status', nicename='Task Status',
 												cellContextMenu=task_menu.TaskStatusMenu),
-			deadline_delegates.TaskUserColumn(code='task_artist', nicename='Assignee'),
+			deadline_delegates.TaskUserColumn(code='task_artist', nicename='Task User'),
 
 		    ('Date',             'Submitted',      'date',     False,  False,  {'dataSetter': self._dataSetter_date}),
 		    ('DateStart',        'Started',        'date',     False,  True,   {'dataSetter': self._dataSetter_date}),
@@ -63,14 +64,15 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
 
 		    ('Plug',             '',               'str',      False,  True,   {}),
 		    ('projectname',      'Project',        'str',      False,  True,   {}),
-		    ('seqname',          'Seq',            'str',      False,  True,   {}),
+		    ('seqname',          'Sequence',       'str',      False,  True,   {}),
 		    ('shotname',         'Shot',           'str',      False,  True,   {}),
 		    ('versionname',      'Version',        'str',      False,  True,   {}),
 		    ('layer',            '',               'str',      False,  False,  {}),
 		    ('shot_id',          '',               'int',      False,  True,   {'columnGroup': 'Auditing'}),
 		    ('version_id',       '',               'int',      False,  True,   {'columnGroup': 'Auditing'}),
 		    ('task_id',          '',               'int',      False,  True,   {'columnGroup': 'Auditing'}),
-		    ('OutDir',           '',               'str',      False,  False,  {}),
+		    ('OutDir',           '',               'str',      False,  False,  {'cellContextMenu': path_columns.AssetPathMenu}),
+		    ('OutFile',          '',               'str',      False,  True,  {}),
 		]
 		for col in self._columns_config:
 			if isinstance(col, (list, tuple)):

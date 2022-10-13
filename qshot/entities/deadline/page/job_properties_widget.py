@@ -114,11 +114,16 @@ class JobContextMenu(QtGui.QMenu):
 					p.startfile()
 
 def cleanup_ugly_deadline_dict(job):
+	# query.deadline_connect().Jobs.GetJobDetails('6343da1edc914e01a9bd9229')
+
 	data = {}
 	props = job['Props'].copy()
 	data['MAIN'] = {label: job.pop(key) for label, key in [
-	    ('Date Submit', 'Date'), ('Date Completed', 'DateComp'), ('Date Started', 'DateStart'),
-	    ('Submit Machine', 'Mach'), ('Plugin', 'Plug'), ('ID', '_id')]}
+	    ('Date Submit', 'Date'), ('Date Completed', 'DateComp'),
+	    ('Date Started', 'DateStart'), ('Submit Machine', 'Mach'), ('Plugin', 'Plug'),
+	    ('ID', '_id')]}
+	data['MAIN']['OutDir'] = ', '.join(job.pop('OutDir'))
+	data['MAIN']['OutFile'] = ', '.join(job.pop('OutFile'))
 	data['MAIN'].update({label: props.pop(key) for label, key in [
 	    ('Batch Name', 'Batch'), ('Chunks', 'Chunk'), ('Department', 'Dept'),
 	    ('Name', 'Name'), ('Pool', 'Pool'), ('Priority', 'Pri'), ('User', 'User'),

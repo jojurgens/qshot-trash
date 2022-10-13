@@ -45,6 +45,7 @@ Now with new and better bugs
   - Quick prototype of page showing versions from ALL projects
   - Qt: setStrictObjectName()
   - Project configs (column values & icons for statuses, techiques, project type etc)
+  - Updated Skattefunn for 2022
 
 3.7.6
 ----------------------

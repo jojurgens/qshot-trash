@@ -16,14 +16,6 @@ class ToolBar(ToolBar):
 	def _addToolBarItems(self):
 		isRenderPage = self.config_page['is_subtab'] is False
 
-		self.openButton = qtw.PushButton(self, 'Source Folder' if isRenderPage else '',
-		                                 icon=qicons.folder_open.getQIcon(),
-		                                 objectName = 'qubeOpenSourceDir',
-		                                 flat = True,
-		                                 tip = 'Open source folder',
-		                                 clicked=lambda x: self.signal_command.emit(c.dead_open_sourcedir, {}),
-		                                 parentLayout=self)
-
 		self.openButton = qtw.PushButton(self, 'Output Folder' if isRenderPage else '',
 		                                 icon=qicons.folder_open.getQIcon(),
 		                                 objectName = 'qubeOpenOutDir',
@@ -37,10 +29,22 @@ class ToolBar(ToolBar):
 		                                 objectName = 'qubePlay',
 		                                 flat = True,
 		                                 tip = 'Play in Rv',
-		                                 clicked=lambda x: self.signal_command.emit(c.dead_play, {}),
+		                                 clicked=lambda x: self.signal_command.emit(c.deadline.play, {}),
+		                                 parentLayout=self)
+
+		def setGrouping(*x):
+			from qshot.qgrid2.grouping import GroupingDialog
+			dlg = GroupingDialog(self, self.page.app18, self.page.pageGrid)
+			dlg.show()
+		self.groupingButton = qtw.PushButton(self, 'Grouping',
+		                                 icon=qicons.Icon(qshot.ROOT + '/qgrid2/icons/16/grouping-no-arrow.png').getQIcon(),
+		                                 objectName = 'qubePlay',
+		                                 flat = True,
+		                                 tip = 'Set grid grouping',
+		                                 clicked=setGrouping,
 		                                 parentLayout=self)
 		if not isRenderPage:
-			[b.setFixedSize(24,24) for b in (self._qubeButt,self.openButton, self.playButton)]
+			[b.setFixedSize(24,24) for b in (self.groupingButton,self.openButton, self.playButton)]
 
 
 		if not isRenderPage:
