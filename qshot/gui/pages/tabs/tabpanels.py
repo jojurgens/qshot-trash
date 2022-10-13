@@ -565,3 +565,13 @@ class LinkedTakesTab(PagePanel):
 	def reload(self):
 		raise Exception('reload')
 		##self.content.pageGrid.reload()
+
+
+
+
+class DeadlineTaskTab(PagePanel):
+	_log = loggers.getLogger(__name__+'.LinkedShotsTab')
+
+	def loadPanel(self, parentPageData, secretArg=''):
+		self.content.loadManager.gigaLoad({'JobID': self.parentSelectedEntities()[0]['_id']},
+		                                  clear=False, caller='DeadlineTaskTab')

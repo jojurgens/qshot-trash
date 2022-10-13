@@ -41,7 +41,7 @@ class dead_statusnumbers:
 	_2 = dead_statusnames.SUSPENDED
 	_3 = dead_statusnames.COMPLETE
 	_4 = dead_statusnames.FAILED
-	#_5 = 'i_have_no_idea'
+	_5 = dead_statusnames.COMPLETE # task complete, apperarently
 	_6 = dead_statusnames.PENDING
 
 	active    = 1
@@ -52,7 +52,7 @@ class dead_statusnumbers:
 
 	@classmethod
 	def get(cls, value):
-		return getattr(cls, '_%s' % value)
+		return getattr(cls, '_%s' % value, str(value))
 
 
 def set_status(event, job, shot_id, version, task, update_qshot=True, **swallow):

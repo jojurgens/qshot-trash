@@ -35,6 +35,15 @@ class TabConfig(splitTabManager.SplitTabManager):
 		if pconf.subtabs_explorer:
 			self.addExplorerTab(TABS)
 
+		if pageType==c.DEADLINE_PAGETYPE:
+			TABS.append(['DeadlineTask',
+						 {'class': panels.DeadlineTaskTab,
+						  'trf_pageType': 'DeadlineTask',
+						  'code': 'DeadlineTask',
+						  'title': 'Render Tasks',
+						  'icon': qicons.qshot.take.QIcon,
+						  'trf_hello': '1ee1e'}])
+
 		if qshot.DEBUGMODE and pageType=='Asset' and qshot.DEBUGMODE and 'deploy' in __file__.lower():
 			self._addQload()
 
