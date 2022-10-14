@@ -253,8 +253,22 @@ class RootItem(TreeItem):
 		self.ROOT = True
 		self.ID = 'root'
 
+	def childRows(self):
+		"""Returns all rows (not child groups) under this group. """
+		rowList = []
+		def recurseChildren(group, rowList=None):
+			children = group.childItems
+			if isinstance(children[0], GroupItem):
+				for childGroup in children:
+					recurseChildren(childGroup, rowList)
+			else:
+				for treeItem in children:
+					rowList.append(treeItem)
+			return rowList
+		return recurseChildren(self, rowList)
 
-class GroupItem(TreeItem):
+
+class GroupItem(RootItem):
 	def __init__(self, rowObject, groupLevel, groupSortValue, groupDefinition, groupKey, caller=''):
 		self.groupLevel = groupLevel
 		self.groupDefinition = groupDefinition
@@ -709,6 +723,7 @@ class TreeModel(_TreeModelCore):
 	def sort(self, numcol, order=None, _initial_sort=False, secret=''):
 		if not self.store.mainStore:
 			return
+
 		if _initial_sort and self._initial_sort_done:
 			qshot.RAISE_HELL('Can only call model.sort() with _initial_sort=True once',
 			                 _DIE_ON_RAISE_HELL, ModelFuckFail, True)
