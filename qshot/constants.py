@@ -68,8 +68,8 @@ class deadline:
 	#kill           = 'kill'
 	set_clipboard  = 'qube_copy_to_clipboard'
 
-DEADLINE_PAGETYPE   = 'Deadjob'
-DEADLINE_ENTITY_TYPE= 'DeadlineJob'
+DEADLINE_PAGETYPE   = 'DeadJob'
+DEADLINE_ENTITY_TYPE= 'DeadJobType'
 
 # debugging app connections
 app_check_need = True

@@ -569,9 +569,9 @@ class LinkedTakesTab(PagePanel):
 
 
 
-class DeadlineTaskTab(PagePanel):
+class DeadTaskTab(PagePanel):
 	_log = loggers.getLogger(__name__+'.LinkedShotsTab')
 
 	def loadPanel(self, parentPageData, secretArg=''):
 		self.content.loadManager.gigaLoad({'JobID': self.parentSelectedEntities()[0]['_id']},
-		                                  clear=False, caller='DeadlineTaskTab')
+		                                  clear=False, caller='DeadTaskTab')

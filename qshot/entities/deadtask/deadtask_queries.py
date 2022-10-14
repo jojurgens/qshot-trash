@@ -5,7 +5,6 @@ import dateutil.parser
 import qshot
 import qshot.constants as c
 from qshot import api
-from qshot.lib.qdead.qshot_util.status import dead_statusnumbers
 from qshot.lib.qdead.api import query as qdead_query
 from qshot.lib.qdead.qshot_util import status as qdead_status
 
@@ -21,7 +20,7 @@ def get_jobs(filters):
 		data.update({
 			'id': i,
 			'status': qdead_status.job_status(j),
-			'entity_type': 'DeadlineTask',
+			'entity_type': 'DeadTask',
 			'code':    str(j['TaskID']),
 		})
 

@@ -99,8 +99,8 @@ if 1:
 			from qshot.entities.deadjob import deadjob_queries as query
 			result = query.get_jobs(filters)
 
-		elif entity_type=='DeadlineTask':
-			from qshot.entities.deadlinetask import deadlinetask_queries as query
+		elif entity_type=='DeadTask':
+			from qshot.entities.deadtask import deadtask_queries as query
 			result = query.get_jobs(filters)
 
 		# PROJECT

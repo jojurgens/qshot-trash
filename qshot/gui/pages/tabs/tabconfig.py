@@ -36,10 +36,10 @@ class TabConfig(splitTabManager.SplitTabManager):
 			self.addExplorerTab(TABS)
 
 		if pageType==c.DEADLINE_PAGETYPE:
-			TABS.append(['DeadlineTask',
-						 {'class': panels.DeadlineTaskTab,
-						  'trf_pageType': 'DeadlineTask',
-						  'code': 'DeadlineTask',
+			TABS.append(['DeadTask',
+						 {'class': panels.DeadTaskTab,
+						  'trf_pageType': 'DeadTask',
+						  'code': 'DeadTask',
 						  'title': 'Render Tasks',
 						  'icon': qicons.qshot.take.QIcon,
 						  'trf_hello': '1ee1e'}])

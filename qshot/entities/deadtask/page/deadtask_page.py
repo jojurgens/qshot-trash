@@ -3,17 +3,17 @@ from qshot import constants as c
 from qshot.lib.qpath import pathstr
 import qshot.gui.pages.entity_page as entity_page
 from qshot import loggers
-from qshot.entities.deadlinetask.page import deadlinetask_menu
-from qshot.entities.deadlinetask import deadlinetask_queries
-from qshot.entities.deadlinetask import deadlinetask_actions as render_actions
+from qshot.entities.deadtask.page import deadtask_menu
+from qshot.entities.deadtask import deadtask_queries
+from qshot.entities.deadtask import deadtask_actions as render_actions
 
 
 class Page(entity_page.EntityPage):
-	page_type = 'DeadlineTask'
+	page_type = 'DeadTask'
 
 	_config_overrides = {
 	    c.PAGE_CLASSES: {
-	        c.QGRID_MENU: deadlinetask_menu.ViewContextMenu
+	        c.QGRID_MENU: deadtask_menu.ViewContextMenu
 	    },
 	    'pageConfig2017': {
 	        'sidebar_width': 300
