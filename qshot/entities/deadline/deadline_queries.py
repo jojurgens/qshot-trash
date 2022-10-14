@@ -21,7 +21,8 @@ def get_jobs(filters):
 	if _OUTFILE:
 		columns.append('OutFile')
 
-	jobs = qdead_qeury.find_jobs(filters, columns, limit=filters.pop('limit', 0))
+	jobs = qdead_qeury.find_jobs(filters, columns,
+	                             limit=filters.pop('limit', 0))
 
 	result = []
 	for i, j in enumerate(jobs):

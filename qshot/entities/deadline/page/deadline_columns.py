@@ -42,7 +42,9 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
 
 		    ('code',             'Name',          'str',      False,  False,   {'forceVisible': True,
 		                                                                       'dataSetter': self._dataSetter_code,
-		                                                                       'cellDelegateClass': deadline_delegates.IconTextDelegate}),
+																			   'html': True
+		                                                                       #'cellDelegateClass': deadline_delegates.IconTextDelegate
+																			   }),
 			deadline_delegates.TaskStepColumn(),
 			deadline_delegates.TaskStatusColumn(code='task_status', nicename='Task Status',
 												cellContextMenu=task_menu.TaskStatusMenu),
@@ -80,7 +82,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
 				if not config.get('cellDelegateClass') and not config.get('html'):
 					config['cellDelegateClass'] = deadline_delegates.TextDelegate
 		self.args = {
-			'no_grouping': ['id', '_id', ],
+			'no_grouping': ['id'],
 			'defaultColumnWidths': {'status': 35, 'layer': 65, 'code': 278, 'RenderingChunks': 35, ' ': 30,
 									'CompletedChunks': 35, 'SuspendedChunks': 35, 'statusSummary': 65, 'User': 99,
 									'Date': 105, 'FailedChunks': 35, 'Plug': 93, 'DateStart': 100, 'DateComp': 101,
@@ -91,13 +93,28 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
 		self.createColumnEntries()
 
 	def _dataSetter_code(self, x, xx, colConfig, rowData):
+		#from qshot.entities.deadline.page import STATUS_ROWCOLORS
 		value = rowData[colConfig.code]
+
+		#statusColor = STATUS_ROWCOLORS[rowData['status']].rgb
+		text = '<span style="color:rgb(180,180,180)">%s</span>' % value
+
+		seq, shot = rowData['shotname'].split('_') # ep
+		text = text.replace(rowData['shotname'],
+						'<font color=yellow>%s</font>_<font color=lightgreen>%s</font>' % (seq, shot))
+
+		text = text.replace( ' - %s - ' % rowData['layer'],
+							 ' - <font color=orange>%s</font> - ' % rowData['layer'])
+
+		for basj in ('AssetSim', 'Arnold', 'Ass', 'Cache', 'ClothStitch', 'GroomStitch'):
+			text = text.replace(basj, '<font color=lightblue>%s</font>' % basj)
+
 		icon = getRenderTypeIcon(rowData['code'], rowData['Plug'])
 		if icon:
 			icon = icon.QPixmap
 		return {
 				'value': value,
-				'display': value,
+				'display': text,
 			    'pixmap': icon,
 				'hello': '2rf32323edrq'
 			}

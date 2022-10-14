@@ -132,6 +132,10 @@ def deadline_command(operation, jobs, all_jobs, widget):
 		refetched_jobs = get_jobs({'_id': jobs[0]['_id']})
 	else:
 		refetched_jobs = get_jobs({'_id': {'$in': [j['_id'] for j in jobs]}})
+	jobs_by_dead_id = {j['_id']: j for j in jobs}
+
+	for job2 in refetched_jobs:
+		job2['id'] = jobs_by_dead_id[job2['_id']]['id']
 
 	widget.page.pageGrid._gridUpdateRows(refetched_jobs, caller='deadline_command')
 

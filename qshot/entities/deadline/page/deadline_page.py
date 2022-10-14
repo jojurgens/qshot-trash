@@ -88,10 +88,25 @@ class Page(entity_page.EntityPage, qshot.gui.pages.playback.PlaybackMixin):
 			self.cmd_play()
 
 		elif what == dc.command:
+			"""
+			SuspendJob -  Suspend a queued, rendering, or pending job.
+			SuspendJobNonRenderingTasks - Suspends the Tasks for a Job that are not in the rendering state
+			ResumeJob
+			ResumeFailedJob
+			DeleteJob
+			RequeueJob - Requeues a Job. All rendering and completed Tasks for the Job will be requeued
+			PendJob - Place a Job with dependencies in the pending state
+			ReleasePendingJob - Releases a pending Job
+			CompleteJob - Completes a Job. All incomplete Tasks for the Job will be marked as complete
+			FailJob - Fails a Job. All incomplete Tasks for the Job will be marked as failed
+			UpdateJobSubmissionDate - Sets the Job's submission date to the current time
+			"""
 			if args.get('confirm'):
-				doWhat = args['operation']#.replace('Job', '')
+				doWhat = args['operation']
 				if doWhat=='SuspendJobNonRenderingTasks':
 					doWhat = 'suspend none rendering tasks'
+				elif doWhat=='ResumeFailedJob':
+					doWhat = 'resume failed job'
 				elif doWhat=='ReleasePendingJob':
 					doWhat = 'release pending'
 				else:

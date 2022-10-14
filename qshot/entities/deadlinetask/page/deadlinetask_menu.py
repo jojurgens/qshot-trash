@@ -24,6 +24,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	_qubePlugins = {}
 
 	def add_items_first(self):
+		return
 		ic =  qicons
 		s = 's' if len(self._menuSelectedEntities()) > 1 else ''
 		dead = qicons.apps.deadline

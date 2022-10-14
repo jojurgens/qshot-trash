@@ -48,7 +48,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
 		    ('Start',           'Start Load',       'datetime',   False,    True,   {'dataSetter': self._dataSetter_date}),
 		    ('StartRen',        'Started',          'datetime',   False,    False,   {'dataSetter': self._dataSetter_date}),
 		    ('Comp',            'Completed',        'datetime',   False,    False,   {'dataSetter': self._dataSetter_date}),
-		    #('RenderTime',      'Render Time',       'str',      False,    False,   {'dataSetter': self._dataSetter_date}),
+		    ('RenderTime',      'Render Time',       'str',      False,    False,   {}),
 			#('TotalClock',      'Total Time',          'datetime',      False,  False,   {'dataSetter': self._dataSetter_date}),
 			#('UsedClock',       'Used Time',          'datetime',      False,  False,   {'dataSetter': self._dataSetter_date}),
 		]

@@ -41,7 +41,7 @@ def getColors2019(self, painter, option, index, columnConfig,
 
 	if status in ('deleted', 'ignored'):# and colname=='name':
 		fontColor = STATUS_ROWCOLORS['deleted'].qcolor
-	elif status:
+	elif status and status in STATUS_ROWCOLORS:
 		fontColor = STATUS_ROWCOLORS[status].qcolor
 
 	# The original row hover/selected color code is horribly messy.

@@ -119,7 +119,7 @@ _cursor_args = ['allow_disk_use', 'allow_partial_results', 'batch_size', 'collat
 				'session', 'show_record_id', 'skip', 'snapshot', 'sort']
 
 def find_jobs(filters=None, projection=None, skip=0, limit=0, sort=None,
-              as_dict=False, simplify=False, **kwargs):
+              default_sort_by_date=True, as_dict=False, **kwargs):
 
 	"""Query the Deadline MongoDb database directly instead of using
     Deadline's severly limited api. This supports all MongoDb filters, and is
@@ -151,7 +151,6 @@ def find_jobs(filters=None, projection=None, skip=0, limit=0, sort=None,
     See https://pymongo.readthedocs.io/en/stable/api/pymongo/collection.html#pymongo.collection.Collection.find
     for more. Note that all arguments to ``find`` are supported here
     """
-	# ``simplify`` (optional): Leave out some data from the returned jobs that one rarely has any use for. Primarily MonTue Wed etc
 	#- ``kwargs``:  key/value pairs that are compiled to a filters dict.
 	#   For example ``find_jobs(name='My Render Test')`` is equivalent to
 	#  ``find_jobs({"Props.Name": "My Render Test"})``
@@ -191,6 +190,9 @@ def find_jobs(filters=None, projection=None, skip=0, limit=0, sort=None,
 					parsed_filters[k] = v
 				else:
 					raise Exception("Unknown column '%s'" % k)
+
+	if sort is None and default_sort_by_date and limit > 0:
+		sort = [('Date', -1)]
 
 	query = collection.find(parsed_filters, projection=projection,
                             skip=skip, limit=limit, sort=sort, **cursor_args)

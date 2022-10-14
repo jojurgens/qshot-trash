@@ -21,7 +21,7 @@ class ToolBar(ToolBar):
 		                                 objectName = 'qubeOpenOutDir',
 		                                 flat = True,
 		                                 tip = 'Open output folder',
-		                                 clicked=lambda x: self.signal_command.emit(c.dead_open_destdir, {}),
+		                                 clicked=lambda x: self.signal_command.emit(c.deadline.open_destdir, {}),
 		                                 parentLayout=self)
 
 		self.playButton = qtw.PushButton(self, 'Play' if isRenderPage else '',
