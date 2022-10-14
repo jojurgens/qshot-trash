@@ -666,7 +666,7 @@ class Ui_Form(object):
 		self.limitLabel.setText(_translate("Form", "jobs", None))
 		self.w_hide_qshotjobs.setText(_translate("Form", "Hide Qshot Jobs", None))
 
-from qshot.entities.deadline.page.deadline_sidebar_boxes import DeadlineStatusButton
+from qshot.entities.deadjob.page.deadjob_sidebar_boxes import DeadlineStatusButton
 
 if __name__ == "__main__":
 	import sys

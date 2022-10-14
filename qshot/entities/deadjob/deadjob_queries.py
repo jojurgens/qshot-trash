@@ -119,7 +119,7 @@ def build_filters(projectname, text='',
 	elif sequences:
 		filters['Props.Ex1'] = {'$in': sequences}
 
-	from qshot.entities.deadline import deadline_queries as queries
+	from qshot.entities.deadjob import deadjob_queries as queries
 	reload(queries)
 
 	status_filters = queries.build_status_filters(**kwargs)

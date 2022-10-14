@@ -7,9 +7,9 @@ import qshot.config.layers as cnf_layers
 import qshot.gui.columns.icon_columns as icon_columns
 import qshot.gui.columns.path_columns as path_columns
 import qshot.entities.task.page.task_menu as task_menu
-from qshot.entities.deadline.page import getRenderTypeIcon
-from qshot.entities.deadline.page import deadline_delegates
-from qshot.entities.deadline.page import scratch
+from qshot.entities.deadjob.page import getRenderTypeIcon
+from qshot.entities.deadjob.page import deadjob_delegates
+from qshot.entities.deadjob.page import scratch
 
 
 from qshot import loggers
@@ -37,10 +37,10 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
 		    ('id',               'x',               'id',         False,    True,   {'private': True}),
 		    ('Stat',             'Status Number',   'int',        False,    True,   {'columnGroup': 'Auditing'}),
 		    ('_id',              'Id',              'str',        False,    True,   {'textColor': Color2('grey')}),
-		    ('status',           'Job Status',      'str',        False,    False,  {'cellDelegateClass': deadline_delegates.StatusDelegate}),
+		    ('status',           'Job Status',      'str',        False,    False,  {'cellDelegateClass': deadjob_delegates.StatusDelegate}),
 		    ('code',             'Name',            'str',        False,    False,   {'forceVisible': True,
 																					  #'dataSetter': self._dataSetter_code,
-																					  #'cellDelegateClass': deadline_delegates.IconTextDelegate}
+																					  #'cellDelegateClass': deadjob_delegates.IconTextDelegate}
 																			     }),
 		    ('Frames',           '',                'str',        False,    False,   {}),
 		    ('Prog',            'Progress',         'str',        False,    True,   {}),
@@ -56,7 +56,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
 			if isinstance(col, (list, tuple)):
 				config = col[-1]
 				if not config.get('cellDelegateClass') and not config.get('html'):
-					config['cellDelegateClass'] = deadline_delegates.TextDelegate
+					config['cellDelegateClass'] = deadjob_delegates.TextDelegate
 		self.args = {
 			'no_grouping': ['id'],
 			'defaultColumnWidths': {'Comp': 89,

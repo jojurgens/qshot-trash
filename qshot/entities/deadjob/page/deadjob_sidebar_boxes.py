@@ -15,7 +15,7 @@ class DeadBox(sidebar_box2.Box2):
 		super(DeadBox, self).__init__(parent, *args, **kwargs)
 
 	def buildBox(self):
-		from qshot.entities.deadline.page.ui import shot_sidebar_deadline_ui as ui
+		from qshot.entities.deadjob.page.ui import shot_sidebar_deadjob_ui as ui
 		self._log.debug('')
 		super(DeadBox, self).buildBox()
 

@@ -5,9 +5,9 @@ import qshot.gui.pages.entity_page as entity_page
 import qshot.gui.pages.playback
 from qshot import loggers
 from qshot.entities.version.page.form import version_form
-from qshot.entities.deadline.page import deadline_menu
-from qshot.entities.deadline import deadline_queries
-from qshot.entities.deadline import deadline_actions as render_actions
+from qshot.entities.deadjob.page import deadjob_menu
+from qshot.entities.deadjob import deadjob_queries
+from qshot.entities.deadjob import deadjob_actions as render_actions
 
 
 class Page(entity_page.EntityPage, qshot.gui.pages.playback.PlaybackMixin):
@@ -16,7 +16,7 @@ class Page(entity_page.EntityPage, qshot.gui.pages.playback.PlaybackMixin):
 
 	_config_overrides = {
 	    c.PAGE_CLASSES: {
-	        c.QGRID_MENU: qshot.entities.deadline.page.deadline_menu.ViewContextMenu
+	        c.QGRID_MENU: qshot.entities.deadjob.page.deadjob_menu.ViewContextMenu
 	    },
 	    'pageConfig2017': {
 	        'sidebar_width': 300
@@ -78,7 +78,7 @@ class Page(entity_page.EntityPage, qshot.gui.pages.playback.PlaybackMixin):
 		dc = c.deadline
 
 		if what==c.grSave_saveTask:
-			from qshot.entities.deadline.page import scratch
+			from qshot.entities.deadjob.page import scratch
 			scratch.saveTask(self, args)
 
 		elif what==dc.open_destdir:

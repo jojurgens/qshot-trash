@@ -173,7 +173,7 @@ class InfoTabs(QtGui.QTabWidget): # removed in 2.7 branch
 			self.addTab(self.activityView, ' Info ')
 		elif parentPageType==qshot.constants.DEADLINE_PAGETYPE:
 
-			from qshot.entities.deadline.page import job_properties_widget
+			from qshot.entities.deadjob.page import job_properties_widget
 			self.baffa = job_properties_widget.SearchListWidget(self)
 			self.addTab(self.baffa, ' Job Details ')
 
@@ -222,7 +222,7 @@ class InfoTabs(QtGui.QTabWidget): # removed in 2.7 branch
 				else:
 					self.versionForm.loadForm([])
 			if entities:
-				from qshot.entities.deadline.page import job_properties_widget
+				from qshot.entities.deadjob.page import job_properties_widget
 				from qshot.lib.qdead.api import find_jobs
 				jobs = find_jobs(_id=entities[0]['_id'], as_dict=True)
 				job = job_properties_widget.cleanup_ugly_deadline_dict(jobs[0])

@@ -32,7 +32,7 @@ class Page(entity_page.EntityPage):
 		dc = c.deadline
 
 		if what==c.grSave_saveTask:
-			from qshot.entities.deadline.page import scratch
+			from qshot.entities.deadjob.page import scratch
 			scratch.saveTask(self, args)
 
 		elif what==dc.open_destdir:

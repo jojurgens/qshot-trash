@@ -10,7 +10,7 @@ import qshot.qgrid.columns as qgrid_columns
 import qshot.qgrid.formatters as qgrid_formatters
 import qshot.qgrid.delegates as qgrid_delegates
 import qshot.gui.columns.icon_columns as icon_columns
-from qshot.entities.deadline.page import STATUS_ROWCOLORS, QUBE_ICONS
+from qshot.entities.deadjob.page import STATUS_ROWCOLORS, QUBE_ICONS
 
 from qshot import qgrid
 

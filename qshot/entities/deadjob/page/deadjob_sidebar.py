@@ -2,8 +2,8 @@ import qshot
 from qshot import odict, constants as c
 import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist
 import qshot.entities.shot.page.shot_sidebar as shot_sidebar
-from qshot.entities.deadline.page import deadline_sidebar_boxes
-from qshot.entities.deadline import deadline_queries as queries
+from qshot.entities.deadjob.page import deadjob_sidebar_boxes
+from qshot.entities.deadjob import deadjob_queries as queries
 from qshot import loggers
 
 class SideBar(shot_sidebar.SideBar):
@@ -19,7 +19,7 @@ class SideBar(shot_sidebar.SideBar):
 		#----------------------------------------------------------------------
 
 		bx18[c.sb_deadline_stuff] = {
-			'boxClass': deadline_sidebar_boxes.DeadBox,
+			'boxClass': deadjob_sidebar_boxes.DeadBox,
 			'entity_type': 'Deadline',
 			'projectname': pageConf['projectname'],
 			'objectName': self.objectName()+'/deadStuff',

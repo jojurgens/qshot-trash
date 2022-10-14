@@ -494,7 +494,7 @@ QPushButton::hover {
  }
 QPushButton::checked {
     /*background: rgb(50,50,50);*/
-	
+
     background: #4479BA;
     border: 1px solid rgb(34,34,34);
  }
@@ -552,7 +552,7 @@ QPushButton::hover {
  }
 QPushButton::checked {
     /*background: rgb(50,50,50);*/
-	
+
     background: #4479BA;
     border: 1px solid rgb(34,34,34);
  }
@@ -610,7 +610,7 @@ QPushButton::hover {
  }
 QPushButton::checked {
     /*background: rgb(50,50,50);*/
-	
+
     background: #4479BA;
     border: 1px solid rgb(34,34,34);
  }
@@ -668,7 +668,7 @@ QPushButton::hover {
  }
 QPushButton::checked {
     /*background: rgb(50,50,50);*/
-	
+
     background: #4479BA;
     border: 1px solid rgb(34,34,34);
  }
@@ -729,7 +729,7 @@ QPushButton::hover {
  }
 QPushButton::checked {
     /*background: rgb(50,50,50);*/
-	
+
     background: #4479BA;
     border: 1px solid rgb(34,34,34);
  }
@@ -787,7 +787,7 @@ QPushButton::hover {
  }
 QPushButton::checked {
     /*background: rgb(50,50,50);*/
-	
+
     background: #4479BA;
     border: 1px solid rgb(34,34,34);
  }
@@ -1301,7 +1301,7 @@ QPushButton::disabled {
   <customwidget>
    <class>DeadlineStatusButton</class>
    <extends>QPushButton</extends>
-   <header>qshot.entities.deadline.page.deadline_sidebar_boxes</header>
+   <header>qshot.entities.deadjob.page.deadjob_sidebar_boxes</header>
   </customwidget>
  </customwidgets>
  <resources/>
