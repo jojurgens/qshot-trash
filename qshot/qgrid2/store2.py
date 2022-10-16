@@ -30,6 +30,7 @@ else:
 	_TIMING = False
 
 _SKIP_QSHOT_CRAP = True
+_DEADLINE_BATCH_SORT = 1
 
 class RowStore(object):
 	_log = loggers.getLogger('qshot.qgrid.store.RowStore')
@@ -230,17 +231,30 @@ class GroupingStore(object):
 		else:
 			self.setupGrouping()
 
-	def _sortDeadJobBatchesTempHack(self, parentItem):
+	def _sortDeadJobBatchesTempHack(self, parentItem, numcol, direction):
 		sortableGroupList = []
+		colConfig = self.COLUMNS.get(numcol)
+
 		for gr in parentItem._store.items:
-			childRowDates = [child.sourceData['Date'] for child in gr.childRows()]
-			dateToSortBy = max(childRowDates)
+			if _DEADLINE_BATCH_SORT==2:
+				childRowDates = [child.sourceData[colConfig.code]
+								 for child in gr.childRows()]
+			else:
+				childRowDates = [child.sourceData['Date']
+								 for child in gr.childRows()]
+			if _DEADLINE_BATCH_SORT==2:
+				dateToSortBy = max(childRowDates) if direction==1 else min(childRowDates)
+			else:
+				dateToSortBy = max(childRowDates)
 			sortableGroupList.append((dateToSortBy, gr))
 		ITEMS = parentItem._store.items[:]
 		ITEMS2 = sorted(sortableGroupList)
-		ITEMS2.reverse()
+		if _DEADLINE_BATCH_SORT==1:
+			ITEMS2.reverse()
 		del parentItem._store.items[:] # oh, i dont know...
 		parentItem._store.items.extend([group for sortValue, group in ITEMS2])
+		import pprint
+		pprint.pprint([group for sortValue, group in ITEMS2])
 
 	def groupStoreSort(self, parent, numcol, direction, is_summary_column=False,
 	                   sortConfigRefactoring=None):
@@ -253,7 +267,7 @@ class GroupingStore(object):
 			# Sort group rows on the groupKey. Bit hacky
 			groupsOnThisLevelMyGod = self.rootItem._store.items
 			if '|Batch-' in groupsOnThisLevelMyGod[0].groupDefinition.key:
-				self._sortDeadJobBatchesTempHack(self.rootItem)
+				self._sortDeadJobBatchesTempHack(self.rootItem, numcol, direction)
 			else:
 				sortGroups = sorted(groupsOnThisLevelMyGod,
 									key=lambda group: group.groupDefinition.groupSortValue) # groupsOnThisLevelMyGod[0].groupDefinition.groupSortValue
@@ -295,7 +309,7 @@ class GroupingStore(object):
 					# Now, sort the children of each group
 					self._sortGroupChildren(item, numcol, direction, is_summary_column)
 				elif len(item._store.items) > 1:
-					assert isinstance(item._store, RowStore)
+					isinstance(item._store, RowStore)
 					item._store._rowStoreSort(parent, numcol, direction, is_summary_column)
 
 	def setupGrouping(self, caller='GroupingStore'):
@@ -796,7 +810,7 @@ def _groupHeader_entity_type(items):
 			entity_types.append(sourcedata['entity_type'])
 	entity_types = list(set(entity_types))
 
-	if entity_types==['DeadlineJob']:
+	if entity_types==[qshot.constants.DEADLINE_ENTITY_TYPE]:
 		return 'job' + s
 	if len(entity_types)==1:
 		if entity_types[0] in ('Skattefunn', 'Qa_hours', 'TaskWork', 'QClock'):
