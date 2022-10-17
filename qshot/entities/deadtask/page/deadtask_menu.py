@@ -66,4 +66,13 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		pass
 
 	def add_items_last(self):
-		pass
+		pass	def viewTaskReports(self):
+		reports = deadtask_queries.get_reports(self.first.sourcedata['JobID'],
+											   self.first.sourcedata['TaskID'])
+		if not self._reportDialog:
+			from qshot.qt.widgets.dialogs import TextDialog
+			self._reportDialog = TextDialog(self, title='Report', text=reports)
+			self._reportDialog.resize(1600, 1000)
+		else:
+			self._reportDialog.textEdit.setPlainText(reports)
+		self._reportDialog.show()

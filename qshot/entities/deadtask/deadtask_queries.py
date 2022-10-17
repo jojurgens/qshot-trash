@@ -8,7 +8,7 @@ from qshot import api
 from qshot.lib.qdead.api import query as qdead_query
 from qshot.lib.qdead.qshot_util import status as qdead_status
 
-def get_jobs(filters):
+def get_tasks(filters):
 	con = qdead_query.deadline_connect()
 	tasks = con.Tasks.GetJobTasks(filters['JobID'])
 	#tasks = qdead_query.mongo_connect().JobTasks.find(filters)
@@ -19,6 +19,7 @@ def get_jobs(filters):
 		data.pop('Props', None)
 		data.update({
 			'id': i,
+			'JobID': filters.get('JobID'),
 			'status': qdead_status.job_status(j),
 			'entity_type': 'DeadTask',
 			'code':    str(j['TaskID']),
@@ -47,3 +48,11 @@ def get_jobs(filters):
 		result.append(data)
 
 	return result
+
+def get_reports(job_id, task_id):
+
+	con = qdead_query.deadline_connect()
+	reports = con.TaskReports.GetAllTaskLogReportsContents(job_id, task_id)
+	text = ['Showing last of %i reports:' % len(reports), '-'*100]
+	text.append(reports[-1])
+	return '\n'.join(text)
