@@ -4,6 +4,9 @@ from qshot import constants as c
 from qshot.entities.shot.page.shot_toolbar import *
 import qshot.qt.qtwidgets as qtw
 import qshot.qt.qtwidgets2 as qtw2
+import qshot.gui.pages.playback as playback
+
+_DEFAULT_PLAYER = 'djv'
 
 class ToolBar(ToolBar):
 	page_type = 'Qube'
@@ -16,98 +19,66 @@ class ToolBar(ToolBar):
 	def _addToolBarItems(self):
 		isRenderPage = self.config_page['is_subtab'] is False
 
-		self.openButton = qtw.PushButton(self, 'Output Folder' if isRenderPage else '',
-		                                 icon=qicons.folder_open.getQIcon(),
-		                                 objectName = 'qubeOpenOutDir',
-		                                 flat = True,
-		                                 tip = 'Open output folder',
-		                                 clicked=lambda x: self.signal_command.emit(c.deadline.open_destdir, {}),
-		                                 parentLayout=self)
+		self.openButton = qtw2.PushButton(
+			self,
+			text = 'Output Folder' if isRenderPage else '',
+			icon = qicons.folder_open.getQIcon(),
+			objectName = 'qubeOpenOutDir',
+			flat = True,
+			tip = 'Open output folder',
+			clicked = lambda x: self.signal_command.emit(c.deadline.open_destdir, {}),
+			parentLayout = self)
 
-		self.playButton = qtw.PushButton(self, 'Play' if isRenderPage else '',
-		                                 icon=qicons.film.play_smallArrow_darktheme.getQIcon(),
-		                                 objectName = 'qubePlay',
-		                                 flat = True,
-		                                 tip = 'Play in Rv',
-		                                 clicked=lambda x: self.signal_command.emit(c.deadline.play, {}),
-		                                 parentLayout=self)
+		self.playButton = qtw2.PushButton(
+			self,
+			text = 'Play' if isRenderPage else '',
+			icon = qicons.film.play_smallArrow_darktheme.getQIcon(),
+			objectName = 'qubePlay',
+			flat = True,
+			tip = 'Play in Rv',
+			clicked = lambda x: self.signal_command.emit(c.deadline.play, {}),
+			parentLayout = self)
 
 		def setGrouping(*x):
 			from qshot.qgrid2.grouping import GroupingDialog
 			dlg = GroupingDialog(self, self.page.app18, self.page.pageGrid)
 			dlg.show()
-		self.groupingButton = qtw.PushButton(self, 'Grouping',
-		                                 icon=qicons.Icon(qshot.ROOT + '/qgrid2/icons/16/grouping-no-arrow.png').getQIcon(),
-		                                 objectName = 'qubePlay',
-		                                 flat = True,
-		                                 tip = 'Set grid grouping',
-		                                 clicked=setGrouping,
-		                                 parentLayout=self)
+
+		self.groupingButton = qtw2.PushButton(
+			self,
+			text = 'Grouping',
+			icon = qicons.Icon(qshot.ROOT + '/qgrid2/icons/16/grouping-no-arrow.png').getQIcon(),
+			objectName = 'qubePlay',
+			flat = True,
+			tip = 'Set grid grouping',
+			clicked = setGrouping,
+			parentLayout = self)
+
+		self.playbackMenuButton = qtw2.PushButton(
+			self,
+			text = 'Playback',
+			tip = 'Playback settings',
+			flat = True,
+			minimumWidth = 90,
+			parentLayout = self)
+
+		self.playbackMenu = PlaybackSettingsMenu(self, self.config_page.project)
+		self.playbackMenuButton.setMenu(self.playbackMenu)
+		self.playbackMenu.settingChanged.connect(self._setPlayerIcon)
+		self._setPlayerIcon()
+
 		if not isRenderPage:
 			[b.setFixedSize(24,24) for b in (self.groupingButton,self.openButton, self.playButton)]
 
-
-		if not isRenderPage:
-			from . import BASIC_RENDERTYPE_FILTERS
-			import qshot.gui.widgets.statusCombo as statusCombo
-
-			combo = QtGui.QComboBox(self)
-			combo.setObjectName(self.objectName()+'/RenderTypeCombo')
-			for it in renderpage.BASIC_RENDERTYPE_FILTERS:
-				combo.addItem(it['code'])
-			combo.currentIndexChanged.connect(lambda *x: self.signal_reload_grid.emit())
-			combo.setFixedWidth(70)
-			combo.view().setMinimumWidth(140)
-			self.addWidget(combo)
-
-			self.showRenderOnlyCheckBox = \
-			    qtw2.CheckBox(self, 'Render Only ',
-			                  objectName = 'showRenderOnlyCheckBox',
-			                  #checked = self.project['code'] != 'solan3',
-			                  clicked = lambda *x: self.signal_reload_grid.emit(),
-			                  parentLayout = self)
-			self.excludePreviewCheckBox = \
-			    qtw2.CheckBox(self, 'Hide Preview ',
-			                  objectName = 'excludePreviewCheckBox',
-			                  clicked = lambda *x: self.signal_reload_grid.emit(),
-			                  parentLayout = self)
-			self.showComplRunOnlyCheckBox = \
-			    qtw2.CheckBox(self, 'Compl/Run Only ',
-			                  objectName = 'showComplRunOnlyCheckBox',
-			                  clicked = lambda *x: self.signal_reload_grid.emit(),
-			                  parentLayout = self)
-			self.last7daysCheckBox = \
-			    qtw2.CheckBox(self, 'Last 7 Days ',
-			                  objectName = 'last7daysCheckBox',
-			                  clicked = lambda *x: self.signal_reload_grid.emit(),
-			                  parentLayout = self)
-			self.limitShotsCheckBox = \
-			    qtw2.CheckBox(self, 'Show maximum ',
-			                  checked = True,
-			                  objectName = 'limitShotsCheckBox',
-			                  clicked = lambda x: self.limitShotsCheckBoxSpin.setEnabled(x),
-			                  parentLayout = self)
-
-			self.limitShotsCheckBoxSpin = QtGui.QSpinBox()
-			self.limitShotsCheckBoxSpin.setValue(3)
-			self.limitShotsCheckBoxSpin.setMaximum(255)
-			self.limitShotsCheckBoxSpin.valueChanged.connect(lambda *x: self.signal_reload_grid.emit())
-			self.addWidget(self.limitShotsCheckBoxSpin)
-			self.addWidget(QtGui.QLabel(' shots'))
-
-	def getFilters(self):
-		if self.config_page['page_type']=='Shot':
-			return {}
-		filters = {
-		    'arnold_only': self.showRenderOnlyCheckBox.isChecked(),
-		    'last_7_days': self.last7daysCheckBox.isChecked(),
-		    'exclude_preview': self.excludePreviewCheckBox.isChecked(),
-		    'exclude_failed': self.showComplRunOnlyCheckBox.isChecked(),
-		    'limit_shots': None,
-		    'limit_shots_value': self.limitShotsCheckBoxSpin.value()}
-		if self.limitShotsCheckBox.isChecked():
-			filters['limit_shots'] = self.limitShotsCheckBoxSpin.value()
-		return filters
+	def _setPlayerIcon(self, changedSettings=None):
+		playWith = self.app18.preferences2018.playPrefs.get('deadjobs_player', _DEFAULT_PLAYER)
+		if changedSettings:
+			if 'deadjobs_player' in changedSettings:
+				playWith = changedSettings['deadjobs_player']
+		if 'djv' in playWith:
+			self.playbackMenuButton.setIcon(qicons.apps.djv.getQIcon())
+		else:
+			self.playbackMenuButton.setIcon(qicons.apps.rv.getQIcon())
 
 	@qshot.catch_errors
 	def save_settings(self):
@@ -121,25 +92,31 @@ class ToolBar(ToolBar):
 	@qshot.catch_errors
 	def apply_settings(self):
 		return
-		self._settings_name = self.project['code']+'/RenderToolBar'
 
-		settings = QtCore.QSettings(*qshot.__id__)\
-			.value('widgets///'+self._settings_name, {})
-		if settings:
-			self.showRenderOnlyCheckBox.setChecked(settings.get('arnold_only', False))
-			self.last7daysCheckBox.setChecked(settings.get('last_7_days', False))
-			self.limitShotsCheckBox.setChecked(settings.get('limit_shots') is not None)
-			if settings.get('limit_shots_value'):
-				self.limitShotsCheckBoxSpin.setValue(settings.get('limit_shots_value'))
-		return settings
+class PlaybackSettingsMenu(playback.PlaybackSettingsMenu):
+
+	def build(self):
+		app = qshot.get_app(self)
+		settings = self._menuSettings()
+		player = self._menuSettings().get('deadjobs_player') or 'djv'
+
+		self._actionGroups['deadjobs_player'] = QtGui.QActionGroup(self, enabled=True)
+		self._actionGroups['deadjobs_player'].setExclusive(True)
+
+		self.createAction(
+			'Play in Djv', 'deadjobs_player',
+			lambda x: self.setSettingsValue('deadjobs_player', 'djv'),
+			self._actionGroups['deadjobs_player'],
+			checked = player=='djv',
+			parent = self)
+		self.createAction(
+			'Play in Rv', 'deadjobs_player',
+			lambda x: self.setSettingsValue('deadjobs_player', 'rv'),
+			self._actionGroups['deadjobs_player'],
+			checked = player=='rv',
+			parent = self)
 
 
-	def showHelp(self):
-		text = """
-<b>Cpu Minutes</b>: Average minutes spent rendering - including retries.<br>
-When the number is higher than <i>Work_Avg</i>, it indicates that the<br>
-shot has been failing on the farm.<br><br>
-<b>Work Avg</b>: Minutes spent rendering - not including retries.<br><br>
-<b>Cpu Hours</b>: Total hours spent rendering - including retries."""
-		QtGui.QMessageBox.information(self, 'Help', text,
-		                              QtGui.QMessageBox.Ok)
+		self.addSeparator()
+		self._actions_rvpush()
+		self.addSeparator()

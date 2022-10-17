@@ -252,7 +252,7 @@ def get_statuses(entity_type, projectname, step='', caller=''):
 	if not STATUSES._inited:
 		STATUSES._init()
 
-	if entity_type in ('Task', 'DeadlineJob'):
+	if entity_type in ('Task', qshot.constants.DEADLINE_ENTITY_TYPE):
 		task_statuses = STEP_STATUS_CONFIG.tasks.get(projectname, {}).get('status', {}).get('Task',{})
 		if not step:
 			# Get statuses for ALL steps - some steps may have different steps

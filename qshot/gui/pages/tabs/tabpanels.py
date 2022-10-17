@@ -573,5 +573,9 @@ class DeadTaskTab(PagePanel):
 	_log = loggers.getLogger(__name__+'.LinkedShotsTab')
 
 	def loadPanel(self, parentPageData, secretArg=''):
-		self.content.loadManager.gigaLoad({'JobID': self.parentSelectedEntities()[0]['_id']},
-		                                  clear=False, caller='DeadTaskTab')
+		parentSelection = self.parentSelectedEntities()
+		if parentSelection:
+			self.content.loadManager.gigaLoad({'JobID': self.parentSelectedEntities()[0]['_id']},
+				                              clear=False, caller='DeadTaskTab')
+		else:
+			self.content.clear()

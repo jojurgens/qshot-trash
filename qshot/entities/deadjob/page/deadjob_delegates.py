@@ -91,15 +91,15 @@ class StatusDelegate(TextDelegate):
 		self._icons = QUBE_ICONS
 
 	def paint(self, painter, option, index):
-		#import render_page.page.SCURVY as SCURVY
-		painter.save()
 		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
-
-		fontColor, backgroundColor = \
-		    self.getColors2019(painter, option, index, colConfigX)
 
 		if itemX.isGroupingRow:
 			return self.paintGroupRow(painter, option, index)
+
+		painter.save()
+		fontColor, backgroundColor = \
+		    self.getColors2019(painter, option, index, colConfigX)
+
 
 		self.paintBackground(painter, option, index, colConfigX)
 		r = option.rect

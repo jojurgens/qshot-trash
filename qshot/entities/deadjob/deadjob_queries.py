@@ -30,7 +30,7 @@ def get_jobs(filters):
 		data.update({
 			'id': i,
 			'status': qdead_status.job_status(j),
-			'entity_type': 'DeadlineJob',
+			'entity_type': qshot.constants.DEADLINE_ENTITY_TYPE,
 			'code':    data.pop('Name'),
 			'projectname': data.pop('Ex0'),
 			'seqname': data.pop('Ex1'),
@@ -57,11 +57,11 @@ def get_jobs(filters):
 	return result
 
 def fetch_tasks(jobs):
-	task_ids = list(set([x['task_id']
-	                     for x in jobs if x['task_id']]))
+	task_ids = list(set([x['task_id'] for x in jobs if x['task_id']]))
 	if task_ids:
-		tasks = api.execute_query('SELECT id, project_id, status, usernames FROM Task WHERE id in (%s)'
-			              % ','.join(map(str, task_ids)))
+		querystr = ('SELECT id, project_id, status, usernames, comment, status FROM Task WHERE id in (%s)'
+		            % ','.join(map(str, task_ids)))
+		tasks = api.execute_query(querystr)
 		tasks = {t['id']: t for t in tasks}
 	else:
 		tasks = {}

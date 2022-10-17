@@ -1,8 +1,9 @@
+import qshot
 from qshot.qt import QtGui, QtCore, Qt
 from qshot import constants as c
 from qshot.lib.qpath import pathstr
 import qshot.gui.pages.entity_page as entity_page
-import qshot.gui.pages.playback
+##import qshot.gui.pages.playback as playback
 from qshot import loggers
 from qshot.entities.version.page.form import version_form
 from qshot.entities.deadjob.page import deadjob_menu
@@ -10,7 +11,7 @@ from qshot.entities.deadjob import deadjob_queries
 from qshot.entities.deadjob import deadjob_actions as render_actions
 
 
-class Page(entity_page.EntityPage, qshot.gui.pages.playback.PlaybackMixin):
+class Page(entity_page.EntityPage):#, qshot.gui.pages.playback.PlaybackMixin):
 	page_type = c.DEADLINE_PAGETYPE
 	#_loadManagerClass = DeadlineLoadManager
 
@@ -132,7 +133,8 @@ class Page(entity_page.EntityPage, qshot.gui.pages.playback.PlaybackMixin):
 
 	def cmd_play(self, *x, **xx):
 		render_actions.play_deadline_job(self._pageSelectedEntities(),
-										 self.ENTITY_LIST2, self.widget)
+										 self.ENTITY_LIST2, self.widget,
+										 playback_settings = self.app18.preferences2018.playPrefs)
 
 	def cmd_open_dir(self, *x, **xx):
 		self._command_delegator(c.deadline.open_destdir, None)

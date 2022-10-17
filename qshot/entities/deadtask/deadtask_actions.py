@@ -127,7 +127,7 @@ def deadline_command(operation, jobs, all_jobs, widget):
 		results.append(func(job['_id']))
 	results
 	#query.find_jobs({'_id': job['_id'], })
-	from .deadline_queries import get_jobs
+	from .deadtask_queries import get_jobs
 	if len(jobs)==1:
 		refetched_jobs = get_jobs({'_id': jobs[0]['_id']})
 	else:

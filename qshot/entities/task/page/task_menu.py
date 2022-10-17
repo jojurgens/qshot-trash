@@ -280,7 +280,7 @@ class TaskSummaryMenu(_TaskSummaryMenu_base,
 
 		# The following varies depending on whether this is a column in a task grid,
 		# or on a TaskSummary column in a grid for Shot, Asset, etc
-		if self.entity_type=='DeadlineJob':
+		if self.entity_type==qshot.constants.DEADLINE_ENTITY_TYPE:
 			self.step = ''
 			self.link_type = ''
 		elif self.entity_type=='Task':

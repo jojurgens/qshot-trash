@@ -32,7 +32,7 @@ def emitSaveTaskSignal(self, what, column, value):
 					c.HASH_TYPE: 'Task',
 					column: value
 				})
-		elif self.first.sourcedata['entity_type'] == 'DeadlineJob':
+		elif self.first.sourcedata['entity_type'] == qshot.constants.DEADLINE_ENTITY_TYPE:
 			task_ids = []
 			step = '-03e2392-02sdk'
 			for e in self.selectedEntities():

@@ -299,7 +299,7 @@ class GroupingStore(object):
 			if item._store:
 				if all([isinstance(child, qgrid_model.GroupItem) for child in item.childItems]):
 					if '|Batch-' in item.childItems[0].groupDefinition.key:
-						self._sortDeadJobBatchesTempHack(item)
+						self._sortDeadJobBatchesTempHack(item, numcol, direction)
 					else:
 						# Sort group rows on the groupKey. Bit hacky
 						sortGroups = sorted(item._store.items, key=lambda x: x.groupKey) # item.childItems

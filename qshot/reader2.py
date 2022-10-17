@@ -101,7 +101,7 @@ if 1:
 
 		elif entity_type=='DeadTask':
 			from qshot.entities.deadtask import deadtask_queries as query
-			result = query.get_jobs(filters)
+			result = query.get_tasks(filters)
 
 		# PROJECT
 		elif entity_type=='Project':

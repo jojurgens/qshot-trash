@@ -469,6 +469,7 @@ def showEntityHistoryDialog(parent, entity_type, entity_id, standalone=False, co
 	                 'user': 50}
 	for code, typ, hid in [
 	    #('id', 'int', True),
+	    ('id', 'int', True),
 	    ('created_at', 'str', False),
 	    ('description', 'str', False),
 	    ('event_type', 'str', True),

@@ -412,6 +412,7 @@ def _fix_string_bools(x):
 
 class SettingsMenu(QtGui.QMenu):
 	_what = 'playback'
+
 	settingChanged = QtCore.Signal(dict)
 
 	def __init__(self, parent, **kwargs):

@@ -3,6 +3,7 @@
 from functools import partial
 from qshot import constants as c
 import qshot.icons2 as qicons
+from qshot.qt import QtGui, Qt
 import qshot.qt.qthelpers as qth
 import qshot.gui.menus
 
@@ -29,28 +30,34 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		dead = qicons.apps.deadline
 		self._actions = {}
 		dc = qshot.constants.deadline
-		for menu, operation, label, icon, args in [
-			#      operation          label                    icon              args
-		    (self, dc.play,           'Play',                  ic.film.play_smallArrow_darktheme, {}),
-		    (self, dc.open_destdir,   'Open Output Folder',    ic.folder_open,   {}),
-		    (self, '','','',''),
 
-			(self, dc.command,       'Suspend Job',            dead, {'operation': 'SuspendJob', 'confirm': True}),
-			(self, dc.command,       'Suspend Queued',         dead, {'operation': 'SuspendJobNonRenderingTasks', 'confirm': True}),
-			(self, dc.command,       'Resume Job',             dead, {'operation': 'ResumeJob', 'confirm': True}),
-			(self, dc.command,       'Requeue Job',            dead, {'operation': 'RequeueJob', 'confirm': True}),
-			(self, dc.command,       'Release Pending Job',    dead, {'operation': 'ReleasePendingJob', 'confirm': True, 'enable': True}),
-			(self, dc.command,       'Pend Job',               dead, {'operation': 'PendJob', 'confirm': True, 'enable': True}),
-			(self, dc.command,       'Complete Job',           dead, {'operation': 'CompleteJob', 'confirm': True, 'enable': True}),
-			(self, dc.command,       'Delete Job',             dead, {'operation': 'DeleteJob', 'confirm': True, 'enable': True}),
-			#(self, dc.command,       'Resume Failed Job',      dead, {'operation': 'ResumeJob', 'confirm': True}),
+		actions = []
+		if not QtGui.QApplication.keyboardModifiers() == Qt.ControlModifier:
+			actions.extend([
+				#      operation          label                    icon              args
+				(self, dc.play,           'Play',                  ic.film.play_smallArrow_darktheme, {}),
+				(self, dc.open_destdir,   'Open Output Folder',    ic.folder_open,   {}),
+				(self, '','','',''),
 
-		    (self, '','','',''),
-		    (self, dc.set_clipboard, 'Copy Job Id'+s,          ic.actions.paste, {'what': '_id'}),
-		    (self, dc.set_clipboard, 'Copy Job Name'+s,        ic.actions.paste, {'what': 'Name'}),
-		    (self, dc.set_clipboard, 'Copy Batch Name'+s,      ic.actions.paste, {'what': 'Batch'}),
-		    (self, dc.set_clipboard, 'Copy Output Path'+s,     ic.actions.paste, {'what': 'OutDir'}),
-		    ]:
+				(self, dc.command,       'Suspend Job',            dead, {'operation': 'SuspendJob', 'confirm': True}),
+				(self, dc.command,       'Suspend Queued',         dead, {'operation': 'SuspendJobNonRenderingTasks', 'confirm': True}),
+				(self, dc.command,       'Resume Job',             dead, {'operation': 'ResumeJob', 'confirm': True}),
+				(self, dc.command,       'Requeue Job',            dead, {'operation': 'RequeueJob', 'confirm': True}),
+				(self, dc.command,       'Release Pending Job',    dead, {'operation': 'ReleasePendingJob', 'confirm': True, 'enable': True}),
+				(self, dc.command,       'Pend Job',               dead, {'operation': 'PendJob', 'confirm': True, 'enable': True}),
+				(self, dc.command,       'Complete Job',           dead, {'operation': 'CompleteJob', 'confirm': True, 'enable': True}),
+				(self, dc.command,       'Delete Job',             dead, {'operation': 'DeleteJob', 'confirm': True, 'enable': True}),
+				#(self, dc.command,       'Resume Failed Job',      dead, {'operation': 'ResumeJob', 'confirm': True}),
+
+				(self, '','','',''),
+				])
+		actions.extend([
+			(self, dc.set_clipboard, 'Copy Job Id'+s,          ic.actions.paste, {'what': '_id'}),
+			(self, dc.set_clipboard, 'Copy Batch Name'+s,      ic.actions.paste, {'what': 'Batch'}),
+			(self, dc.set_clipboard, 'Copy Job Name'+s,        ic.actions.paste, {'what': 'Name'}),
+			(self, dc.set_clipboard, 'Copy Output Path'+s,     ic.actions.paste, {'what': 'OutDir'}),
+		])
+		for menu, operation, label, icon, args in actions:
 			if operation=='':
 				self.addSeparator()
 			else:
@@ -61,8 +68,17 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 										tooltip=_TOOLTIPS.get(args.get('operation'), ''))
 				self._actions[operation] = action
 
+		#if self.first.kolumnConfig.code.startswith('task_'):
+		self.makeAction('Show Qshot Task History',
+						self.showHistoryWindow)
+
 	def add_items(self):
 		pass
 
 	def add_items_last(self):
 		pass
+
+	def showHistoryWindow(self):
+		from qshot.apps.history import showEntityHistoryDialog
+		showEntityHistoryDialog(self.parent(), 'Task',
+								self.first.sourcedata['task_id'])

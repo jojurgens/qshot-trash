@@ -558,7 +558,7 @@ class EntityPage(object):
 		# Testing this for now to figure out how to use it
 		if qshot.DEBUGMODE:
 			if entities and self.page_type not in ('Skattefunn', 'Work',
-			                                       'QoreEntry', 'TaskWork',
+			                                       'QoreEntry', 'TaskWork', 'DeadTask',
 			                                       c.QCLOCK_DATA, c.DEADLINE_PAGETYPE):
 				from qshot.context import Context
 				self.context = Context(entities[0])
