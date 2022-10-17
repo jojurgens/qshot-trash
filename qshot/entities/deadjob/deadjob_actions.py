@@ -7,9 +7,14 @@ from qshot.qt import QtGui, QtCore, Qt
 from qshot.lib.qdead.api import query
 
 _RVPUSH_TAG = str(uuid.uuid1()).replace('-', '')
+_DJV = r"C:\qvisten_pipeline\programfiles\video\DJV\bin\djv.exe"
+_RV  = r"C:\qvisten_pipeline\programfiles\rv\bin\rv.exe"
 
 def _cleanup_outdir(job):
-	outdirs = job['OutDir'].split(',')
+	if isinstance(job['OutDir'], basestring):
+		outdirs = job['OutDir'].split(',')
+	else:
+		outdirs = job['OutDir']
 	outdirs2 = []
 	for p in outdirs:
 		if os.name=='nt':
@@ -41,9 +46,10 @@ def open_dir(what, jobs, widget=None):
 		QtGui.QMessageBox.warning(widget, 'Damnit',
 								  "Missing folder: %s" % ', '.join(errors))
 
-def play_deadline_job(jobs, all_jobs, widget):
+def play_deadline_job(jobs, all_jobs, widget, playback_settings):
 	playback_paths = []
 	handled_batches = []
+	missing = []
 
 	for job in jobs:
 		batch = job['Batch']
@@ -72,33 +78,71 @@ def play_deadline_job(jobs, all_jobs, widget):
 		if not job['OutDir'] or not job['OutFile']:
 			return
 
-		outdir = _cleanup_outdir(job)[0]
+		outdirs = _cleanup_outdir(job)
 
-		for filetype in ('.jpg', '.png', '.exr', '.tif', '.tiff'):
-			outfile = [p for p in job['OutFile'].split(',') if filetype in p.lower()]
-			if outfile:
-				break
+		##for filetype in ('.jpg', '.png', '.exr', '.tif', '.tiff'):
+		##	outfile = [p for p in outdirs if filetype in p.lower()]
+		##	if outfile:
+		##		break
 
 		# Can't always use the job's outfile value here, as it is missing on
 		# some job types, and flat out wrong on others. Cache jobs, for example,
 		# specify jpg as the output type, while the output is actually png!
-		from qshot.apps.scan_versions import find_versions
-		fileversions, files = find_versions.find_filesystem_versions(job['step'], outdir)
+		from qshot.apps.scan_versions.find_versions import find_filesystem_versions
+		step = job.get('step', job.get('Props', {}).get('Ex4'))
+		fileversions, files = find_filesystem_versions(step, outdirs[0])
+		path, framerange = None, [None, None]
 		if fileversions:
 			for filetype in ('jpg', 'png', 'exr', 'tif', 'tiff'):
-				if filetype in fileversions[0].filetypes:
-					# fixme: Smarter way of doing this on FileSystemVersion object itself
-					# That code is ery very old,m so will deal with it later...
-					path_full = Qpath(fileversions[0].path_full)
-					path = Qpath(path_full.parent, path_full.stem + '.' + filetype)
+				if path:
 					break
-		playback_paths.append(path)
-		handled_batches.append(batch)
+				for imseq in fileversions[0].imseqs:
+					if imseq.filetype==filetype:
+						# fixme: Smarter way of doing this on FileSystemVersion object itself
+						# That code is very very old, so will deal with it later...
+						path_full = Qpath(fileversions[0].path_full)
+						path = Qpath(path_full.parent, path_full.stem + '.' + filetype)
+						framerange = (imseq.frameranges['existing_ranges'][0][0],
+									  imseq.frameranges['existing_ranges'][-1][-1])
+						break
+		if path is None:
+			missing.append(job.get('Name', job.get('Props', {}).get('Name')))
+		else:
+			playback_paths.append((path, framerange[0], framerange[1]))
+			handled_batches.append(batch)
 
-	#command = r'C:\qvisten_pipeline\programfiles\rv\bin\rvpush.exe -tag %s set %s' % (_RVPUSH_TAG, path)
-	command = r'C:\qvisten_pipeline\programfiles\rv\bin\rv.exe "%s"' % '" "'.join(playback_paths)
+	if not playback_paths:
+		QtGui.QMessageBox.information(widget, 'Nothing found',
+									  ('Could not find any playable material'))
+		return
+	elif missing:
+		QtGui.QMessageBox.information(widget, 'Stuff not found',
+									  ('Could not find any playable material for job %s'
+									   % ', '.join(missing)))
+
+	if playback_settings.get('deadjobs_player', 'djv')=='djv':
+		if quick_djv_install_hack(widget):
+			return
+		path, start, end = playback_paths[0]
+		path = path % start
+		command = (r'%s "%s"' % (_DJV, path))
+	else:
+		command = (r'C:\qvisten_pipeline\programfiles\rv\bin\rvpush.exe'
+				   ' -tag {tag} {operation} "{paths}"'
+				   .format(tag = _RVPUSH_TAG,
+						   paths = '" "'.join([p[0] for p in playback_paths]),
+						   operation = playback_settings['rvpush']))
+		#command = r'%s "%s"' % (_RV, '" "'.join([p[0] for p in playback_paths]))
 	import subprocess
 	subprocess.Popen(command)
+
+def quick_djv_install_hack(widget):
+	if not os.path.exists(_DJV):
+		os.startfile(r'S:\pipeline\programfiles\video\DJV\deploy.py')
+		QtGui.QMessageBox.information(widget, 'Installing DJV',
+									  ('Please wait for DJV to be installed, then'
+									   ' try again.\nThis should only take a couple of seconds'))
+		return True
 
 def copy_to_clipboard(what, jobs):
 	if what in ('name', 'id'):
@@ -114,7 +158,10 @@ def copy_to_clipboard(what, jobs):
 				if os.name=='nt' and text[0]=='\\' and text[1]!='\\':
 					text = '\\'+text
 			data.append(text)
-		text = '\n'.join(data)
+		if what=='OutDir':
+			text = '\n'.join(data)
+		else:
+			text = ' '.join(data)
 	clipboard = QtGui.QApplication.clipboard()
 	clipboard.setText(text)
 
@@ -125,9 +172,8 @@ def deadline_command(operation, jobs, all_jobs, widget):
 	results = []
 	for job in jobs:
 		results.append(func(job['_id']))
-	results
-	#query.find_jobs({'_id': job['_id'], })
-	from .deadline_queries import get_jobs
+
+	from .deadjob_queries import get_jobs
 	if len(jobs)==1:
 		refetched_jobs = get_jobs({'_id': jobs[0]['_id']})
 	else:

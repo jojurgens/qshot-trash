@@ -575,7 +575,6 @@ from qshot import loggers
 class Rv(object):
 	__logname = 'rv.Rv'
 	_log = loggers.getLogger(__logname)
-	rvPushTag2 = None
 
 	def __init__(self,
 	             INPUT = None,
@@ -690,7 +689,7 @@ class Rv(object):
 
 	def _rvpush(self, input_string):
 		rvpush_exe = qenv.get_rv().replace('rv.exe', 'rvpush.exe')
-		tag = self.args[' ']
+		tag = self.args['rvpush_tag']
 
 		rvpush_operation = self.args['rvpush_operation']
 		if rvpush_operation=='new':
