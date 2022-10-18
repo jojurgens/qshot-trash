@@ -43,6 +43,13 @@ class TabConfig(splitTabManager.SplitTabManager):
 						  'title': 'Render Tasks',
 						  'icon': qicons.qshot.take.QIcon,
 						  'trf_hello': '1ee1e'}])
+			TABS.append(['DeadJob',
+						 {'class': panels.DeadJobTab,
+						  'trf_pageType': 'DeadJob',
+						  'code': 'DeadJob',
+						  'title': 'Related Jobs',
+						  'icon': qicons.qshot.take.QIcon,
+						  'trf_hello': '1ee1e'}])
 
 		if qshot.DEBUGMODE and pageType=='Asset' and qshot.DEBUGMODE and 'deploy' in __file__.lower():
 			self._addQload()

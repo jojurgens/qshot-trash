@@ -138,10 +138,15 @@ def play_deadline_job(jobs, all_jobs, widget, playback_settings):
 
 def quick_djv_install_hack(widget):
 	if not os.path.exists(_DJV):
+		dlg = QtGui.QMessageBox.information(
+			widget, 'Installing DJV',
+			('Please wait for DJV to be installed, then try again.'
+			 '\nThis should only take a couple of seconds.'
+			 '\n\nDJV loads much faster than Rv, and doesn\'t consume a license,'
+			 '\nso it is the preferred player for render jobs. You can switch'
+			 '\nto good old Rv in the PlayBack menu in the toolbar.'))
+		dlg.exec_()
 		os.startfile(r'S:\pipeline\programfiles\video\DJV\deploy.py')
-		QtGui.QMessageBox.information(widget, 'Installing DJV',
-									  ('Please wait for DJV to be installed, then'
-									   ' try again.\nThis should only take a couple of seconds'))
 		return True
 
 def copy_to_clipboard(what, jobs):

@@ -27,7 +27,8 @@ RENDERTYPE_ICONS  = {
     'still':      _qicons.fileicons.image,
     'turnaround': _qicons.qshot.Rotate270AntiClockwise3Green,
     'light':      _qicons.tasks.light_12,
-    'prep':       _qicons.qshot.techCheck
+    'prep':       _qicons.qshot.techCheck,
+    'command':    _qicons.icons.command_prompt_16
 }
 """
 BASIC_RENDERTYPE_FILTERS = [{'code': 'All',     'icon': '', 'checkable': False},
@@ -41,62 +42,26 @@ BASIC_RENDERTYPE_FILTERS = [{'code': 'All',     'icon': '', 'checkable': False},
                             {'code': 'Nuke',    'icon': RENDERTYPE_ICONS['comp']}]
 """
 
-def _getRenderTypes(project_id):
-	querystr = 'SELECT rendertype FROM Renderjob'
-	if project_id:
-		querystr += ' WHERE project_id=%i' % project_id
-	types = _api.execute_query(querystr)
-	types = set([x['rendertype'] for x in types if x['rendertype']])
-	types = sorted([x for x in types if x.strip()])
-    #                    if x['rendertype'] not in ('', 'qshot', 'movie','rvio')]))
-	data = []
-	for typ in types:
-		data.append({'code': typ,
-		             'name': typ.replace('render_','').capitalize(),
-		             'icon': _getRenderTypeIcon(typ)})
-		if typ=='houdini_cloth':
-			data[-1]['name'] = 'Cloth'
-		if typ=='hair_sim':
-			data[-1]['name'] = 'Hair'
-		if typ=='comp_slap':
-			data[-1]['name'] = 'Slap Comp'
-	return data
-
-
-def getRenderTypeIcon(code, plugin):
+def getRenderType(code, plugin):
 	code = code.lower()
 	if 'arnold' in code and 'preview' in code:
-		return RENDERTYPE_ICONS['preview']
+		return 'Arnold Preview', RENDERTYPE_ICONS['preview']
 	if 'arnold' in code:
-		return RENDERTYPE_ICONS['render']
+		return 'Arnold Production', RENDERTYPE_ICONS['render']
 	if 'ass' in code:
-		return RENDERTYPE_ICONS['ass']
+		return 'Ass', RENDERTYPE_ICONS['ass']
 	if 'python' in code or plugin=='python':
-		return RENDERTYPE_ICONS['py']
+		return 'Python', RENDERTYPE_ICONS['py']
 	if 'cache' in code:
-		return RENDERTYPE_ICONS['cache']
+		return 'Cache', RENDERTYPE_ICONS['cache']
 	if 'qshot' in code or plugin=='Qshot':
-		return RENDERTYPE_ICONS['qshot']
+		return 'Qshot', RENDERTYPE_ICONS['qshot']
 	if plugin=='Nuke':
-		return RENDERTYPE_ICONS['comp']
+		return 'Nuke', RENDERTYPE_ICONS['comp']
+	if plugin=='CommandLine':
+		return 'Command', RENDERTYPE_ICONS['command']
 
-	return None
-
-	if renderType.lower()=='render_light':
-		return RENDERTYPE_ICONS['light']
-	if renderType.lower()=='render_prep':
-		return RENDERTYPE_ICONS['prep']
-	previewTypes = ['preview', 'still', 'test']
-	if (any([x in renderType.lower() for x in previewTypes])
-	    or any([x in renderType.lower() for x in previewTypes])):
-		return RENDERTYPE_ICONS['preview']
-	else:
-		for prefix, icon in RENDERTYPE_ICONS.items():
-			if renderType.lower().startswith(prefix) or renderType.startswith(prefix) :
-				return icon
-	if renderType.startswith('render_'):
-		return RENDERTYPE_ICONS['render']
-	return None
+	return '', None
 
 QUBE_ICONS = {
     'running':   _qicons.balls.green.QPixmap,

@@ -95,7 +95,7 @@ if 1:
 			result = rd.get_versions(filters, query_name=query_name)
 
 		elif entity_type==qshot.constants.DEADLINE_PAGETYPE:
-			filters['Props.Ex0'] = projectname
+			#filters['Props.Ex0'] = projectname
 			from qshot.entities.deadjob import deadjob_queries as query
 			result = query.get_jobs(filters)
 

@@ -7,7 +7,6 @@ import qshot.config.layers as cnf_layers
 import qshot.gui.columns.icon_columns as icon_columns
 import qshot.gui.columns.path_columns as path_columns
 import qshot.entities.task.page.task_menu as task_menu
-from qshot.entities.deadjob.page import getRenderTypeIcon
 from qshot.entities.deadjob.page import deadjob_delegates
 from qshot.entities.deadjob.page import scratch
 

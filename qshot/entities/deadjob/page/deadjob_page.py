@@ -3,6 +3,7 @@ from qshot.qt import QtGui, QtCore, Qt
 from qshot import constants as c
 from qshot.lib.qpath import pathstr
 import qshot.gui.pages.entity_page as entity_page
+import qshot.gui.info as info
 ##import qshot.gui.pages.playback as playback
 from qshot import loggers
 from qshot.entities.version.page.form import version_form
@@ -140,7 +141,7 @@ class Page(entity_page.EntityPage):#, qshot.gui.pages.playback.PlaybackMixin):
 		self._command_delegator(c.deadline.open_destdir, None)
 
 	def _buildInfoStrip(self):
-		self.infoStrip = QtGui.QLabel('ksdjskjdskjdksjd')
+		self.infoStrip = QtGui.QLabel('')
 		self.GUI.page_layout.grid_mainLayout.addWidget(self.infoStrip)
 
 	def _updateInfoStrip(self):

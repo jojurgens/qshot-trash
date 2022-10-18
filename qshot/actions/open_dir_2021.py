@@ -63,7 +63,11 @@ class OpenVersionFoldersAction(QtGui.QAction):
 
 		self.setText(label)
 		self.triggered.connect(self.execute)
-		self._paths = [_get_versionpath(v, movie) for v in versions]
+
+		self._paths = []
+		for v in versions:
+			if v not in (None, '', 'deferred_load'):
+				self._paths.append(_get_versionpath(v, movie))
 
 		if versions:
 			self._thread = _CheckVersionExists(self, self._paths[:])

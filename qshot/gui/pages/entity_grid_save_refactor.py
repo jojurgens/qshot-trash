@@ -60,7 +60,7 @@ def emitSaveTaskSignal(self, what, column, value):
 					})
 				else:
 					entities.append({
-						'__debug': (task['code'], step, '3u39ue'),
+						'__debug': ('NO TASK', step, '3u39ue'),
 						'id': entity['id'],
 						c.HASH_TYPE: entity[c.ENTITY_TYPE],
 						column: value
@@ -114,14 +114,7 @@ def GRID_onDataChanged(self, column, entities, value, caller='', highlight=False
 	self._log.debug('%s - Tell app to save stuff on %s/%s' % (self._logName, entity_type, ids))
 
 	if entity_type=='QoreEntry':
-		# TOTAL HACK SHITBANG OH MY GOD
 		# Temp solution for saving hours to FileMaker.
-		# This will all be refactored BIGTIME but we need it to work now
-		# 2021-06-21
-		##if (qshot._RUNNING_QCLOCK2
-		##	and config.PASS_APP_TO_PAGES):
-		##	qshot.RAISE_HELL('QoreEntry - _RUNNING_QCLOCK2')
-
 		from qshot.apps.qclock_old import update_fm_activities, config
 		update_fm_activities.shitball(entities, column, value)
 		if not qshot._RUNNING_QCLOCK2:
