@@ -135,6 +135,25 @@ def _get_fm_hours(user, dates=None):
 		key = (row['activity_number'], row['project_id'], row['activity']['label'])
 		grouped.setdefault(key, [])
 		grouped[key].append(row)
+
+	text, duplicates = [], {}
+	for key, entries in grouped.items():
+		if len(entries)>1:
+			for row in entries:
+				row['duplicate'] = True
+			text.append('{count} entries: {fm_employee[nickname]}'
+						' - {fm_project[code]}/{activity[label]}'
+			            .format(count=len(entries), **row))
+			duplicates[key] = entries
+	if duplicates:
+		print('\n'.join(text))
+		try:
+			raise ArithmeticError('Duplicate Qore rows on %s' % user['code'])
+		except:
+			from qshot.lib.qdebug import reporter
+			reporter.report_exception()
+	return fm_horizontal
+
 def get_weekview_hours(user, week, hide_empty=False):
 	"""
 	Take the result from _merge_qshot_qore_hours() and rotate it horizontally
