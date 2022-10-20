@@ -481,7 +481,7 @@ class CallbackHell(object):
 
 		if not current_activity['activity']:
 			try:
-				self.sync_tasks(force_error='Unknown activity')
+				self.sync_tasks(force_error='Unknown or closed activity')
 			except:
 				# The above should always fail, but we need to refresh before
 				# we can raise the error, in order to avoid an infinite save/fail
@@ -587,10 +587,14 @@ class CallbackHell(object):
 		if errors or silent_errors or force_error:
 			# extract some data so that we have access to it in RollBar
 			if errors or force_error:
-				self._log.warn('%i errors occurred when syncing tasks' % len(errors))
+				errrr = (errors or [])
+				if force_error:
+					errrr.append(force_error)
+				self._log.warn('%i errors occurred when syncing tasks' % len(errrr))
+				errrr = 'Some tasks could not be synced to Qore:\n\n' + '\n'.join(errrr)
 				from qshot.qt.widgets.dialogs import TextDialog
 				dlg = TextDialog(self.window, 'Sync to Qore',
-								 headerText='Some tasks could not be synced to Qore',
+								 headerText=errrr,
 								 text=u'<pre>%s</pre>' % unicode(syncer.report()),
 								 html=True,
 								 cancelButton=False)

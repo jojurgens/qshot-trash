@@ -66,6 +66,7 @@ class QsDayEntry(qshot.sdict):
 		except:
 			return (u"<QsDayEntry '{activity_label} {daystr} {hours}'>".format(**self))
 
+
 def _merge_qshot_qore_hours(user, dates=None):
 	"""
 	1. Fetch horizontal timesheet rows from Qore - with one column
@@ -74,26 +75,13 @@ def _merge_qshot_qore_hours(user, dates=None):
 	3. Merge that with corresponding data from Qshot (that is already
 	   in a vertical fornat)
 	"""
-	# Get activity data in original Qore format
-	months = sorted(set([d.month for d in dates]))
-	filters = {
-		'conditions': [['sheet_employee_id', 'is', user['fm']],
-					   ['sheet_year', 'is', 2022],
-					   ['sheet_month', 'is', months]],
-		'operator': 'all'}
-
-	# The original Qore/Filemaker row, with individual columns per day
-	fm_horizontal = fm_read.get_fm_hours(filters,
-										 qshot_activities=False,
-										 get_qshot_projects=True,
-										 get_qshot_users=False)
-	if qshot.DEBUGMODE:
-		fm_horizontal = map(FmHorizontalRow, fm_horizontal)
-	del months, filters
+	## Get activity data in original Qore format
+	fm_horizontal = _get_fm_hours(user, dates)
 
 	# Rotate original Qore rows so that one row with 31 day coluns is turned
 	# into 28 to 31 individual rows
 	fm_vertical = fm_read.rotate_fm_rows(fm_horizontal)
+
 	if qshot.DEBUGMODE:
 		fm_vertical = map(FmVerticalEntry, fm_vertical)
 ##		print(fm_vertical)
@@ -124,6 +112,49 @@ def _merge_qshot_qore_hours(user, dates=None):
 
 	result = sorted(fm_rows + qs_rows, key= lambda x: x['date'])
 	return result
+
+def _get_fm_hours(user, dates=None):
+	# Get activity data in original Qore format
+	months = sorted(set([d.month for d in dates]))
+	filters = {
+		'conditions': [['sheet_employee_id', 'is', user['fm']],
+					   ['sheet_year', 'is', 2022],
+					   ['sheet_month', 'is', months]],
+		'operator': 'all'}
+
+	# The original Qore/Filemaker row, with individual columns per day
+	fm_horizontal = fm_read.get_fm_hours(filters,
+										 qshot_activities=False,
+										 get_qshot_projects=True,
+										 get_qshot_users=False)
+	for row in fm_horizontal:
+		row['duplicate'] = False
+
+	grouped = {}
+	for row in fm_horizontal:
+		key = (row['activity_number'], row['project_id'], row['activity']['label'])
+		grouped.setdefault(key, [])
+		grouped[key].append(row)
+
+	text, duplicates = [], {}
+	for key, entries in grouped.items():
+		if len(entries)>1:
+			for row in entries:
+				row['duplicate'] = True
+			text.append('{count} entries: {fm_employee[nickname]}'
+						' - {fm_project[code]}/{activity[label]}'
+			            .format(count=len(entries), **row))
+			duplicates[key] = entries
+	if duplicates:
+		print('\n'.join(text))
+		try:
+			raise ArithmeticError('Duplicate Qore rows on %s, %s' 
+								  % (user['code'],
+									 dt.datetime.now().strftime('%Y-%m-%d')))
+		except:
+			from qshot.lib.qdebug import reporter
+			reporter.report_exception()
+	return fm_horizontal
 
 def get_weekview_hours(user, week, hide_empty=False):
 	"""

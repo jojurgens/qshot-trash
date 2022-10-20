@@ -31,6 +31,7 @@ Now with new and better bugs
   - Project: Added brand, campaign, qshot columns
   - Disable QProject on 3.7.8; load Project table from sql/user_projects/project.py
   - Fixed loading deprecated Render page
+  - Fixed copying Asset thumbnails
 
 
 3.7.7

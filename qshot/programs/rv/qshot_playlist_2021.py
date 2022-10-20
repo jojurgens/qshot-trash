@@ -19,6 +19,7 @@ if 0:
 
 
 def get_rid_of_stupid_aanerud_crap(shot, version, OPTIONS):
+	qshot.RAISE_HELL('get_rid_of_stupid_aanerud_crap')
 	qshot._LAST_UGLY_MOV_PLAYBACK_FIX
 	if not OPTIONS.get('fuck_mov_playback'):
 		return False
@@ -42,6 +43,7 @@ def get_rid_of_stupid_aanerud_crap(shot, version, OPTIONS):
 	return entry
 
 def add_shot_2021(shot, version, options):
+	qshot.RAISE_HELL('add_shot_2021')
 	# I'm, relatively certain that add_shot_2021 is used when playling
 	# cache_anim and blasts, while the older add_shot is used or renders,
 	# comp etc
@@ -107,6 +109,7 @@ def add_shot_2021(shot, version, options):
 
 
 def _shot_playback_range_2021(shot, version, options, **swallow):
+	qshot.RAISE_HELL('_shot_playback_range_2021')
 	meta = {'handles': options['play_handles']}
 
 	meta['shot_in'],        meta['shot_out']             = shot['cut_in'],         shot['cut_out']
@@ -132,11 +135,13 @@ def _shot_playback_range_2021(shot, version, options, **swallow):
 
 
 def _replace_stupid_mayamovs(shot, version):
+	qshot.RAISE_HELL('_replace_stupid_mayamovs')
 	imgseqpath = vpath._ugly_mayamov_hack__output_path(shot, version)
 	return imgseqpath, shot['cut_in'], shot['cut_out']
 
 
 def _animatic_shot_2021(e, version):
+	qshot.RAISE_HELL('_animatic_shot_2021')
 	matic_imq = vpath._ugly_animatic_hack__output_shot_path(e, version) # shot folder
 	if not matic_imq.parent.exists():
 		matic_imq = vpath._ugly_animatic_hack__output_path(e, version)
