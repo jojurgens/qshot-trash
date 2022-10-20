@@ -148,7 +148,9 @@ def _get_fm_hours(user, dates=None):
 	if duplicates:
 		print('\n'.join(text))
 		try:
-			raise ArithmeticError('Duplicate Qore rows on %s' % user['code'])
+			raise ArithmeticError('Duplicate Qore rows on %s, %s' 
+								  % (user['code'],
+									 dt.datetime.now().strftime('%Y-%m-%d')))
 		except:
 			from qshot.lib.qdebug import reporter
 			reporter.report_exception()

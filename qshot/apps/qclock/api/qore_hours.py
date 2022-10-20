@@ -154,14 +154,15 @@ def get_fm_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None,
 	print('SELECT ... WHERE ' + print_query)
 
 	if get_qshot_users:
+		qs_user_records = api._gui_find('User', [['fm', 'is_not', None]])
 		qs_users = {x['fm']: qshot._entity_hash(x)
-		            for x in api._gui_find('User', [['fm', 'is_not', None]])}
+		            for x in qs_user_records}
 	if get_qshot_projects:
-		qs_projects = api._gui_find('Project',
-									[['fm', 'is_not', None]],
-									add_custom_columns = False)
+		qs_projects_records = api._gui_find('Project',
+											[['fm', 'is_not', None]],
+											add_custom_columns = False)
 		qs_projects = {x['fm']: qshot._entity_hash(x)
-		               for x in qs_projects}
+		               for x in qs_projects_records}
 
 	fmhours2 = []
 	for fh in fmhours:
@@ -182,6 +183,7 @@ def get_fm_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None,
 				qshot.report_message(msg, level='warn', extra_data={'fh_id': fh['id']})
 				qshot.RAISE_HELL(msg)
 		assert fh['sheet_employee_id'] == fh['fm_employee.id']
+
 		fh2 = {}
 		for k, v in fh.items():
 			if '.' in k:
