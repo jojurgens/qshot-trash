@@ -116,7 +116,7 @@ class Props(SortedDict):
 _cursor_args = ['allow_disk_use', 'allow_partial_results', 'batch_size', 'collation', 'comment',
                 'cursor_type', 'hint', 'limit', 'manipulate', 'max', 'max_scan', 'max_time_ms',
 				'min', 'modifiers', 'no_cursor_timeout', 'oplog_replay', 'projection', 'return_key',
-				'session', 'show_record_id', 'skip', 'snapshot', 'sort']
+				'session', 'show_record_id', 'skip', 'snapshot', 'sort', 'return_key']
 
 def find_jobs(filters=None, projection=None, skip=0, limit=0, sort=None,
               default_sort_by_date=True, as_dict=False, **kwargs):
@@ -165,36 +165,17 @@ def find_jobs(filters=None, projection=None, skip=0, limit=0, sort=None,
 	filters = filters or {}
 	filters.update(kwargs)
 
-	parsed_filters = {}
 	cursor_args = {}
-
-	for k, v in filters.items():
-		if k.startswith('$'):
-			# MongoDb operator
-			filters[k] = v
+	for k, v in kwargs.items():
+		if k in _cursor_args:
+			cursor_args[k] = v
 		else:
-			# Allow passing filter keys as lower case, as it just looks so ugly
-			# with capitalized arguments
-			if k[0] in list('abcdefghijklmnopqrstuvwxyz'):
-				k = '.'.join([x.capitalize() for x in k.split('.')])
-
-			# Make sure key is a valid column name, and add Props where needed
-			if k in PROPS_COLUMNS:
-				parsed_filters['Props.'+k] = v
-			elif k in JOB_COLUMNS:
-				parsed_filters[k] = v
-			elif k in _cursor_args:
-				cursor_args[k] = v
-			else:
-				if k.startswith('Props'):
-					parsed_filters[k] = v
-				else:
-					raise Exception("Unknown column '%s'" % k)
+			filters[k] = v
 
 	if sort is None and default_sort_by_date and limit > 0:
 		sort = [('Date', -1)]
 
-	query = collection.find(parsed_filters, projection=projection,
+	query = collection.find(filters, projection=projection,
                             skip=skip, limit=limit, sort=sort, **cursor_args)
 	if as_dict:
 		return [j for j in query]

@@ -14,10 +14,13 @@ def get_jobs(filters):
 	columns = [
 		'_id', 'Props.Batch', 'Props.Name',
 		'DateComp', 'DateStart', 'Date', 'Stat',
-		'QueuedChunks', 'RenderingChunks', 'SuspendedChunks', 'FailedChunks', 'CompletedChunks',
+		'QueuedChunks', 'PendingChunks', 'RenderingChunks', 'SuspendedChunks',
+	    'FailedChunks', 'CompletedChunks',
 		'Plug', 'OutDir', 'Props.User',
 		'Props.Ex0', 'Props.Ex1', 'Props.Ex2', 'Props.Ex3', 'Props.Ex4',
-		'Props.Ex5', 'Props.Ex6', 'Props.Ex7', 'Props.Ex8']
+		'Props.Ex5', 'Props.Ex6', 'Props.Ex7', 'Props.Ex8'
+	]
+
 	if _OUTFILE:
 		columns.append('OutFile')
 
@@ -88,29 +91,17 @@ def build_filters(projectname, text='',
                   hide_qshotjobs = False,
                   limit = 0,
                   **kwargs):
-	filters = {'Props.Ex0': projectname}
+	if projectname:
+		filters = {'Props.Ex0': projectname}
+	else:
+		filters = {}
 
-	#deadline_filters = self.boxes[c.sb_deadline_stuff].getBoxFilters()
-
-##	text = standardFilters.get('text_search')
-	#if text:
-	#	filters['$or'] = [
-	#		{'_id': {'$regex': text}},
-	#		{'Props.Name': {'$regex': text}},
-	#		{'Props.Batch': {'$regex': text}}]
-	#return {'$or':[ {'Props.Name': {'$regex': 'q001'}},
-	#				{'Props.Batch': {'$regex': 'q002'}}]}
-    #
 	if text:
-		filters['Props.Name'] = {'$regex': text, '$options': 'i'}
-		# Why the puck does this return ALL:
-		##filters['$or'] = [
-		##    {'_id': {'$regex': text, '$options': 'i'}},
-		##    {'Props.Name': {'$regex': text, '$options': 'i'}},
-		##    {'Props.Batch': {'$regex': text, '$options': 'i'}}}
+		filters['$or'] = [
+			{'_id': {'$regex': text}},
+			{'Props.Name': {'$regex': text}},
+			{'Props.Batch': {'$regex': text}}]
 
-		#import json
-		#print(json.dumps(filters))
 	if hide_qshotjobs:
 		filters['Plug'] = {'$ne': 'Qshot'}
 
@@ -147,27 +138,74 @@ def build_filters(projectname, text='',
 
 def build_status_filters(**values):
 	filters = {}
-	statuses = []
-	if values['status_pending']:
-		statuses.append(dead_statusnumbers.pending) # 6
-	if values['status_suspended']:
-		statuses.append(dead_statusnumbers.suspended) # 2
-	if values['status_failed']:
-		statuses.append(dead_statusnumbers.failed) # 4
-	if values['status_complete']:
-		statuses.append(dead_statusnumbers.complete) # 3
-	if values['status_running'] or values['status_queued']:
-		statuses.append(dead_statusnumbers.active) # 3
+	numbers = dead_statusnumbers
+	pending, suspended, queued, running, failed, complete = (
+	    values['status_pending'], values['status_suspended'],
+	    values['status_queued'], values['status_running'],
+	    values['status_failed'], values['status_complete'])
 
-	if len(statuses)==1:
-		filters['Stat'] = statuses[0]
-	elif statuses:
-		filters['Stat'] = {'$in': statuses}
+	count_true = len([x for x in (pending, suspended, queued,
+	                          running, failed, complete) if x])
+	if count_true == 6:
+		return {}
 
-	if values['status_running'] and not values['status_queued']:
-		filters['RenderingChunks'] = {'$gt': 0}
-	if values['status_queued'] and not values['status_running']:
-		filters['RenderingChunks'] = 0
+	if count_true==2 and queued and running:
+		# these have the same status number, which makes everything
+		# here much more difficult
+		filters['Stat'] = numbers.active
+
+	elif count_true==1:
+		if running:
+			filters['RenderingChunks'] = {'$gt': 0}
+		elif queued:
+			filters['RenderingChunks'] = 0
+			filters['Stat'] =  numbers.active
+		elif pending:
+			filters['Stat'] = numbers.pending # 6
+		elif suspended:
+			filters['Stat'] = numbers.suspended # 2
+		elif failed:
+			filters['Stat'] = numbers.failed # 4
+		elif complete:
+			filters['Stat'] = numbers.complete # 3
+		else:
+			qshot.RAISE_HELL('status what')
+
+	elif count_true:
+		status_numbers = []
+		if pending:
+			status_numbers.append(numbers.pending) # 6
+		if suspended:
+			status_numbers.append(numbers.suspended) # 2
+		if failed:
+			status_numbers.append(numbers.failed) # 4
+		if complete:
+			status_numbers.append(numbers.complete) # 3
+
+		if running and queued:
+			#statuses.append({'Stat': numbers.active})
+			status_numbers.append(numbers.active)
+		elif running or queued:
+			#status_numbers.append(numbers.active)
+			if running:
+
+				#filters['$or'] = [
+				#    {'$and': [
+				#        {'RenderingChunks': {'$gt': 0}},
+				#        {'S'}
+				#    {'Stat': {'$in': status_numbers}}]
+
+				filters['$or'] = [{'RenderingChunks': {'$gt': 0}}]
+				if len(status_numbers)>1:
+				    filters['$or'].append({'Stat': {'$in': status_numbers}})
+				elif status_numbers:
+				    filters['$or'].append({'Stat': status_numbers[0]})
+			else:
+				status_numbers.append(numbers.active)
+				filters['Stat'] = {'$in': status_numbers}
+				filters['RenderingChunks'] = 0
+		else:
+			filters['Stat'] = {'$in': status_numbers}
 
 	return filters
 
