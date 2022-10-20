@@ -85,7 +85,7 @@ class Form(object):
 		if not isinstance(rows, (list, tuple)):
 			rows = [rows]
 		if rows:
-			self._log.info('Load form: %s' % qshot._entity_hash(rows[0]))
+			self._log.debug('Load form: %s' % qshot._entity_hash(rows[0]))
 		if len(rows) == 1:
 			self.widget.populate(rows[0])
 			self.current_entity = rows[0]

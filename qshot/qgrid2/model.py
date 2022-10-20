@@ -620,7 +620,8 @@ class TreeModel(_TreeModelCore):
 		         parent=None,
 		         darkScheme = False,
 	             caller = '',
-	             objectName2018 = ''):
+	             objectName2018 = ''
+				 ):
 		if qsconfig.debug2.PYSIDE_CRASH:
 			_KEEP_ALIVE_HACK.append(self)
 		self.DICT = self.__dict__
@@ -651,7 +652,7 @@ class TreeModel(_TreeModelCore):
 		self.savedSettings = savedSettings
 		self._controller = controller
 
-		self.objectName2018 = qshot.qt.setStrictObjectName(self, objectName2018)
+		#self.objectName2018 = qshot.qt.setStrictObjectName(self, objectName2018)
 
 		self.modelGroupBy2 = None
 		self.modelSortConfig = sortConfig

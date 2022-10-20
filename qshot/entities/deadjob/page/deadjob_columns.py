@@ -60,6 +60,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
 																				'showCellTooltip': True,
 																				'html': True}),
 		    ('SuspendedChunks',  'Suspended',      'int',      False,  True ,  {}),
+		    ('PendingChunks',    'Pending',         'int',      False,  True ,  {}),
 		    ('QueuedChunks',     'Queued',         'int',      False,  True ,  {}),
 		    ('RenderingChunks',  'Running',        'int',      False,  True ,  {}),
 		    ('FailedChunks',     'Failed',         'int',      False,  True ,  {}),

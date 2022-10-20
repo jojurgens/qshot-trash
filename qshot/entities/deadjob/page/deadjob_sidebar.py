@@ -45,7 +45,7 @@ class SideBar(shot_sidebar.SideBar):
 		standardFilters = self.get_standard_filters(caller)
 		deadline_filters = self.boxes[c.sb_deadline_stuff].getBoxFilters()
 		filters = queries.build_filters(projectname=self.config_page.projectname,
-										text = standardFilters.get('text'),
+										text = standardFilters.get('text_search'),
 										sequences = [x['code'] for x in
 													 self.boxes['seqlist'].content.selectedEntities()],
 										**deadline_filters)

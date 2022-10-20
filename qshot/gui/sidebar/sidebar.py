@@ -573,7 +573,7 @@ def _demo(sidebar_class, config_page, launch=True, exec_=True, parent=None, embe
 	from qshot import loggers
 	import qshot.entities.task.page.task_sidebar_debug as tsb_debug
 
-	loggers.setLevel(loggers.NAG2)
+	loggers.QSHOT_LOGGER.setLevel(loggers.NAG2)
 	for logname in  ('qshot', 'qshot.SIDEBAR'):
 		loggers.getLogger(logname).setLevel(loggers.NAG2)
 	qslogger = loggers.getLogger('qshot')

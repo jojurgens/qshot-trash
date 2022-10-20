@@ -54,7 +54,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		actions.extend([
 			(self, dc.set_clipboard, 'Copy Job Id'+s,          ic.actions.paste, {'what': '_id'}),
 			(self, dc.set_clipboard, 'Copy Batch Name'+s,      ic.actions.paste, {'what': 'Batch'}),
-			(self, dc.set_clipboard, 'Copy Job Name'+s,        ic.actions.paste, {'what': 'Name'}),
+			(self, dc.set_clipboard, 'Copy Job Name'+s,        ic.actions.paste, {'what': 'code'}),
+			(self, dc.set_clipboard, 'Copy Shot Name'+s,       ic.actions.paste, {'what': 'shotname'}),
 			(self, dc.set_clipboard, 'Copy Output Path'+s,     ic.actions.paste, {'what': 'OutDir'}),
 		])
 		for menu, operation, label, icon, args in actions:

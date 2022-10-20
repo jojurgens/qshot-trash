@@ -253,8 +253,8 @@ class GroupingStore(object):
 			ITEMS2.reverse()
 		del parentItem._store.items[:] # oh, i dont know...
 		parentItem._store.items.extend([group for sortValue, group in ITEMS2])
-		import pprint
-		pprint.pprint([group for sortValue, group in ITEMS2])
+		#import pprint
+		#pprint.pprint([group for sortValue, group in ITEMS2])
 
 	def groupStoreSort(self, parent, numcol, direction, is_summary_column=False,
 	                   sortConfigRefactoring=None):

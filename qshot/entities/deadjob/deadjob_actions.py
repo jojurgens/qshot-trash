@@ -150,23 +150,22 @@ def quick_djv_install_hack(widget):
 		return True
 
 def copy_to_clipboard(what, jobs):
-	if what in ('name', 'id'):
-		separator = ' ' if what=='_id' else '\n'
-		values = [x[what] for x in jobs]
-		text = separator.join(map(str, values))
-	else:
-		data = []
-		for job in jobs:
-			text = job[what]
-			if what=='OutDir':
-				text = os.path.normpath(text)
-				if os.name=='nt' and text[0]=='\\' and text[1]!='\\':
-					text = '\\'+text
-			data.append(text)
+	data = []
+	for job in jobs:
+		text = job[what]
 		if what=='OutDir':
-			text = '\n'.join(data)
-		else:
-			text = ' '.join(data)
+			text = os.path.normpath(text)
+			if os.name=='nt' and text[0]=='\\' and text[1]!='\\':
+				text = '\\'+text
+		if text not in data:
+			data.append(text)
+
+	if what in ('_id', 'shotname'):
+		separator = ', '
+	else:
+		separator = '\n'
+	text = separator.join(data)
+
 	clipboard = QtGui.QApplication.clipboard()
 	clipboard.setText(text)
 
