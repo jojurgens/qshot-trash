@@ -338,8 +338,9 @@ def _resolve_magic_argument(magic, expressions, fancyfilters, conditions, text_s
 def _gui_find(*args, **kwargs):
 	"""Route all queries from Qshot gui through here, to simplify debugging"""
 	kwargs.pop('map_entity', None)
-	kwargs.pop('add_custom_columns', None)
-	return _fnd(map_entity=False, add_custom_columns=True, *args, **kwargs)
+	return _fnd(map_entity = False,
+				add_custom_columns = kwargs.pop('add_custom_columns', True),
+				*args, **kwargs)
 
 def _gui_find_one(*args, **kwargs):
 	"""Route all queries from Qshot gui through here, to simplify debugging"""

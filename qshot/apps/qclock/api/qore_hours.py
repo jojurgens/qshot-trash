@@ -157,8 +157,11 @@ def get_fm_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None,
 		qs_users = {x['fm']: qshot._entity_hash(x)
 		            for x in api._gui_find('User', [['fm', 'is_not', None]])}
 	if get_qshot_projects:
+		qs_projects = api._gui_find('Project',
+									[['fm', 'is_not', None]],
+									add_custom_columns = False)
 		qs_projects = {x['fm']: qshot._entity_hash(x)
-		               for x in api._gui_find('Project', [['fm', 'is_not', None]])}
+		               for x in qs_projects}
 
 	fmhours2 = []
 	for fh in fmhours:
