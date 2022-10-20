@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>736</width>
-    <height>410</height>
+    <height>527</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -22,7 +22,7 @@
       </font>
      </property>
      <property name="text">
-      <string>Message blablabla</string>
+      <string/>
      </property>
     </widget>
    </item>
@@ -145,6 +145,26 @@
                </property>
               </widget>
              </item>
+             <item>
+              <widget class="QPushButton" name="b_assetPaste">
+               <property name="maximumSize">
+                <size>
+                 <width>20</width>
+                 <height>16777215</height>
+                </size>
+               </property>
+               <property name="text">
+                <string/>
+               </property>
+               <property name="icon">
+                <iconset>
+                 <normaloff>../../../../icons/icons/actions/paste.png</normaloff>../../../../icons/icons/actions/paste.png</iconset>
+               </property>
+               <property name="flat">
+                <bool>true</bool>
+               </property>
+              </widget>
+             </item>
             </layout>
            </item>
            <item>
@@ -191,6 +211,128 @@
             </widget>
            </item>
            <item>
+            <layout class="QHBoxLayout" name="horizontalLayout_7">
+             <item>
+              <widget class="QLabel" name="label_4">
+               <property name="text">
+                <string>Extra Arguments:</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="b_argPaste">
+               <property name="maximumSize">
+                <size>
+                 <width>20</width>
+                 <height>16777215</height>
+                </size>
+               </property>
+               <property name="text">
+                <string/>
+               </property>
+               <property name="icon">
+                <iconset>
+                 <normaloff>../../../../icons/icons/actions/paste.png</normaloff>../../../../icons/icons/actions/paste.png</iconset>
+               </property>
+               <property name="flat">
+                <bool>true</bool>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <widget class="AutoSizeTextEdit" name="w_args">
+             <property name="minimumSize">
+              <size>
+               <width>0</width>
+               <height>0</height>
+              </size>
+             </property>
+             <property name="maximumSize">
+              <size>
+               <width>16777215</width>
+               <height>16777215</height>
+              </size>
+             </property>
+             <property name="font">
+              <font>
+               <family>Segoe UI</family>
+               <pointsize>9</pointsize>
+              </font>
+             </property>
+             <property name="focusPolicy">
+              <enum>Qt::StrongFocus</enum>
+             </property>
+             <property name="toolTip">
+              <string>&lt;pre&gt;
+optional arguments:
+  -h, --help            show this help message and exit
+  -prj PROJECTNAME, --projectname PROJECTNAME
+  -s SHOTS, --shots SHOTS
+                        Comma separated list of shot names
+  -af ANIMFILE, --animfile ANIMFILE
+                        Maya scene
+  -a ASSETS, --assets ASSETS
+                        assets
+  -v VERSION, --version VERSION
+                        version
+  -p PATERN, --patern PATERN
+                        pattern, provide a patern for what node you want to
+                        render
+  -c [CACHE], --cache [CACHE]
+                        cache
+  -as [ASSETSIM], --assetsim [ASSETSIM]
+                        Submit cloth jobs.
+  -d [DRYRUN], --dryrun [DRYRUN]
+                        Run in dryrun mode, test to se if job are already
+                        active in deadline.
+  -ge [GROOM], --groom [GROOM]
+                        Submit groom.
+  -r [RUNUP], --runup [RUNUP]
+                        Cache custom runup.
+  -sg [STICHGROOM], --stichGroom [STICHGROOM]
+                        Submit groom stich job
+  -sa [STICHASSETSIM], --stichAssetsim [STICHASSETSIM]
+                        Submit assetsim stich job
+  -cr [CACHERENDER], --cacheRender [CACHERENDER]
+                        Submit cache render
+  -bs, --bootstrap      Bootstrap studio.Environment with given project
+  -f [F]
+
+Debug:
+  -suffix DEBUG_JOB_SUFFIX, --debug_job_suffix DEBUG_JOB_SUFFIX
+                        Add a string as suffix to job. Uses random string if
+                        value is '1'
+  -wing, --debug_wing   Connect to WingIde when submit.py runs in Deadline
+  -machine DEBUG_MACHINE, --debug_machine DEBUG_MACHINE
+                        Specify which machine to run the job on
+  -priority DEBUG_PRIORITY, --debug_priority DEBUG_PRIORITY
+                        Override default priority
+  -fake, --debug_fakerun
+                        Run without actually writing any files&lt;/pre&gt;</string>
+             </property>
+             <property name="styleSheet">
+              <string notr="true">border: 1px solid transparent</string>
+             </property>
+             <property name="frameShape">
+              <enum>QFrame::NoFrame</enum>
+             </property>
+             <property name="frameShadow">
+              <enum>QFrame::Plain</enum>
+             </property>
+             <property name="verticalScrollBarPolicy">
+              <enum>Qt::ScrollBarAlwaysOff</enum>
+             </property>
+             <property name="horizontalScrollBarPolicy">
+              <enum>Qt::ScrollBarAlwaysOff</enum>
+             </property>
+             <property name="tabChangesFocus">
+              <bool>true</bool>
+             </property>
+            </widget>
+           </item>
+           <item>
             <spacer name="verticalSpacer">
              <property name="orientation">
               <enum>Qt::Vertical</enum>
@@ -208,6 +350,8 @@
           <zorder>groupBox</zorder>
           <zorder>verticalSpacer</zorder>
           <zorder>w_assets</zorder>
+          <zorder>w_args</zorder>
+          <zorder>layoutWidget</zorder>
          </widget>
         </item>
         <item>

@@ -14,6 +14,7 @@ except ImportError:
 from qshot import Path, helpers as h
 from qshot.qt import QtGui, QtCore
 import qshot.qt.qthelpers as qth
+import qshot.icons2 as qicons
 
 try:
 	from . import submit_cache_dialog_ui as ui
@@ -25,21 +26,19 @@ except ValueError:
 
 _RUN_IN_SUBPROCESS = False
 FLAGS = ('cache', 'assetsim', 'runup', 'groom', 'assets',
-		 'stichGroom', 'stichAssetsim')
+		 'stichGroom', 'stichAssetsim', 'args')
 
-#-sg,   --stichGroom, Submit groom stich job
-#-sa,   --stichAssetsim, Submit assetsim stich job
+QCACHE_DEFAULT_VERSION = '1.8.12' # I think this is overriden by studio.env setting
 
-QCACHE_DEFAULT_VERSION = '1.8.5' # I think this is overriden by studio.env setting
-
-class Dialog(QtGui.QDialog):
+class SubmitCacheDialog(QtGui.QDialog):
 	_checkBoxState = {'cache': True}
 	_qcacheVersion = QCACHE_DEFAULT_VERSION
 
 	def __init__(self, parent, projectname, mayaScenes, env, qcache_config,
-				 showQuestion=False, message=''):
-		super(Dialog, self).__init__(parent)
+				 showQuestion=False, message='', app=None):
+		super(SubmitCacheDialog, self).__init__(parent)
 		self.setWindowTitle('Submit Cache')
+		self.setObjectName('SubmitCache-%s' % projectname)
 		self._mayaScenes = mayaScenes
 		self._projectname = projectname
 		self._env = env
@@ -52,6 +51,7 @@ class Dialog(QtGui.QDialog):
 
 		self.ui = ui.Ui_Dialog()
 		self.ui.setupUi(self)
+
 		self.ui.buttonBox.accepted.connect(self.accept)
 		self.ui.buttonBox.rejected.connect(self.close)
 
@@ -65,8 +65,8 @@ class Dialog(QtGui.QDialog):
 		self.ui.w_assets.setFocus(True)
 
 		for name in FLAGS:
-			if name=='assets':
-				self.ui.w_assets.textChanged.connect(self.getCommand)
+			if name in ('assets', 'args'):
+				getattr(self.ui, 'w_'+name).textChanged.connect(self.getCommand)
 			else:
 				cb = getattr(self.ui, 'w_'+name)
 				cb.setChecked(self._checkBoxState.get(name, False))
@@ -75,13 +75,49 @@ class Dialog(QtGui.QDialog):
 		self.getCommand()
 
 		if showQuestion:
-			#self.ui.mainWidget.hide()
 			self.ui.messageLabel.setText(message)
 			self.ui.messageLabel.show()
-		#	self.resize(330, 120)
-		#else:
-		#	self.ui.messageLabel.hide()
-		#	self.resize(525, 280)
+
+		for b in ('b_assetPaste', 'b_argPaste'):
+			if hasattr(self.ui, b):
+				getattr(self.ui, b).hide()
+		self._setupArgMenu()
+
+	def _setupArgMenu(self):
+		widget = self.ui.w_args
+		def callback(widget, text):
+			currentText = self.ui.w_args.toPlainText()
+			newText = currentText + ' ' + text
+			widget.setPlainText(newText)
+			self.getCommand()
+
+		self.argMenu = HistoryMenu(self, self.objectName()+'/ArgMenu')
+		self.argMenu.somethingSelected.connect(
+			lambda text: callback(widget, text))
+		def showContextMenu(position):
+			globalPosition = widget.mapToGlobal(position)
+			self.argMenu.exec_(globalPosition)
+		widget.setContextMenuPolicy(qshot.qt.Qt.CustomContextMenu)
+		widget.customContextMenuRequested.connect(showContextMenu)
+
+	# Aborted history menu for asset and arg fields. Deal with it later
+	##def _setupHistoryButtons(self, app):
+	##	def callback(text, widget):
+	##		widget.setPlainText(text)
+	##		self.getCommand()
+	##	flags = ['-machine', '-']
+	##	for butt, widget in ((self.ui.b_assetPaste, self.ui.w_assets),
+	##						 (self.ui.b_argPaste, self.ui.w_args)):
+	##		if app:
+	##			butt.setIcon(qicons.actions.paste.QIcon)
+	##			menu = HistoryMenu(self, app,
+	##							   self.objectName()+'/HistoryMenu',
+	##							   ['a', 'b', 'c'])
+	##			menu.somethingSelected.connect(
+	##				lambda text, wdg=widget: callback(text, wdg))
+	##			butt.setMenu(menu)
+	##		else:
+	##			butt.hide()
 
 	def accept(self):
 		options = self.getOptions()
@@ -90,7 +126,7 @@ class Dialog(QtGui.QDialog):
 										  "Enable at least one option",
 										  QtGui.QMessageBox.Ok)
 			return
-		super(Dialog, self).accept()
+		super(SubmitCacheDialog, self).accept()
 
 	def getOptions(self):
 		result = {}
@@ -117,7 +153,23 @@ class Dialog(QtGui.QDialog):
 		self.__class__._checkBoxState = self.getOptions()
 		#self._checkBoxState['dev'] = self.ui.w_beta.isChecked()
 
-def submit_cache(entities, options=None, widget=None,
+class HistoryMenu(QtGui.QMenu):
+	somethingSelected = QtCore.Signal(str)
+
+	def __init__(self, parent, objectName):
+		super(HistoryMenu, self).__init__(parent)
+		self.setObjectName(objectName)
+		items = ['-machine Stasjon109',
+				 '-wing']
+		self.addEntries(items)
+
+	def addEntries(self, items):
+		self.clear()
+		for it in items:
+			callback = lambda x, it=it: self.somethingSelected.emit(it)
+			qth.makeAction(self, it, callback)
+
+def submit_cache(entities, options=None, widget=None, app=None,
 				 show_dialog=True, show_question=False, message=''):
 	"""
 	Constructs command for submitting cache jobs for given list of entities,
@@ -174,8 +226,10 @@ def submit_cache(entities, options=None, widget=None,
 	###	return _do_submit(commands)
 	###else:
 	if 1:
-		dialog = Dialog(widget, entities[0]['projectname'], maya_scenes, env, QCACHE,
-						showQuestion=show_question, message=message)
+		dialog = SubmitCacheDialog(widget, entities[0]['projectname'],
+								   maya_scenes, env, QCACHE,
+								   app=app, showQuestion=show_question,
+								   message=message)
 		if dialog.exec_():
 			commands = dialog.getCommand()
 			output = _do_submit(commands)
@@ -189,11 +243,19 @@ def submit_cache(entities, options=None, widget=None,
 
 
 def build_commands(projectname, maya_scenes, options, env, qcache_version):
-	flags = [x for x in FLAGS if options.get(x) and x!='assets']
+	flags = [x for x in FLAGS if options.get(x) and x not in ('assets', 'args')]
 	argstring = '--' + (' --'.join(flags)) if flags else ''
+	assets = args = ''
+	if options.get('assets'):
+		assets = options['assets'].strip().replace(' ',',').replace(',,',',')
+		assets = ' --assets %s ' % assets
+
+	if options.get('args'):
+		args = options['args'].strip()
 
 	commands = []
 	for scenePath, shots in sorted(maya_scenes.items()):
+		shots = ','.join([s['code'] for s in shots])
 		env = env.copy()
 		env['QCACHE_VERSION'] = qcache_version or QCACHE_DEFAULT_VERSION
 		submitscript = (r'{MAIN_SCRIPTDIR}\qcache\qcache-{QCACHE_VERSION}'
@@ -202,24 +264,13 @@ def build_commands(projectname, maya_scenes, options, env, qcache_version):
 		if not os.path.exists(submitscript):
 			return ["QCache %s could not be found. Please select another version" % qcache_version]
 
-		if options.get('assets'):
-			assets = options.get('assets').strip().replace(' ',',').replace(',,',',')
-			assets = ' --assets %s ' % assets
-		else:
-			assets = ''
+
 		cmd = [r'c:\python27\python.exe {submitscript}',
-			   (' --projectname "{project}"' if qcache_version != '1.7.6' else ''),
+			   (' --projectname "{projectname}"' if qcache_version != '1.7.6' else ''),
 			   ' --shots "{shots}"',
-			   ' --animfile "{scene}"',
-			   ' {flags}{assets}']
-		cmd = ' '.join(cmd).format(submitscript = submitscript,
-								   project = projectname,
-								   shots =  ','.join([s['code'] for s in shots]),
-								   flags = argstring,
-								   scene = scenePath,
-								   assets = assets)
-		if qcache_version != '1.7.6':
-			cmd += ' --bootstrap'
+			   ' --animfile "{scenePath}"',
+			   ' -boostrap {argstring} {assets} {args}']
+		cmd = ' '.join(cmd).format(**locals())
 		commands.append(str(cmd))
 	return commands
 
@@ -238,6 +289,7 @@ def _do_submit(commands):
 
 if __name__=='__main__':
 	qapp = QtGui.QApplication([])
+	app = qshot.core.Application(id_2018=[qshot.__id2__,'Demo/SubmitCache'])
 	submit_cache([{'code': u'q666.0_s001.0',
 				   'seqname': 'q666.0',
 				   'entity_type': 'Shot',
@@ -254,4 +306,5 @@ if __name__=='__main__':
 				   'projectname': u'sabeltann'}],
 				 widget = None,
 				 show_dialog=True,
+				 app = app,
 				 options = {'cache': True, 'cloth': False})
