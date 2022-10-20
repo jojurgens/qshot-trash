@@ -18,7 +18,7 @@ import qshot.icons2 as qicons
 from qshot.qt.widgets.stateful import _SplitterWithCustomHandle
 import qshot.config.tasks as config_tasks
 import qshot.projectpaths.projectpaths as prp
-
+LOG = loggers.getLogger(__name__)
 
 class InfoPanel(QtGui.QWidget):
 	_log = loggers.getLogger(__name__+'.InfoPanel')
@@ -107,14 +107,14 @@ class InfoPanel(QtGui.QWidget):
 			_entity_name = entity['code'] # debug
 		else:
 			entity = None
-
-		self.infoTabs.load([entity], passPageWholeWay=passPageWholeWay)
 		if self.vlcWidget:
 			if entity:
-				movie = self.getMovie(entity)
+				movie = getMovie(entity)
 				self.vlcWidget.openFile(movie)
 			else:
 				self.vlcWidget.openFile('')
+
+		self.infoTabs.load([entity], passPageWholeWay=passPageWholeWay)
 
 	def clear(self):
 		if self.vlcWidget:
@@ -122,29 +122,6 @@ class InfoPanel(QtGui.QWidget):
 		if hasattr(self, 'noteApp18'):
 			self.noteApp18.clear_context(refresh_gui=False)
 		self.infoTabs.load(None)
-
-	def getMovie(self, entity):
-		import qshot.projectpaths.version_path as vp
-		if entity['entity_type']=='Movie':
-			return entity['path_base']
-		elif entity['entity_type']==qshot.constants.DEADLINE_ENTITY_TYPE:
-			if entity['version_id']:
-				version = qshot.api.find_one('Version', id=entity['version_id'])
-				path = vp.movie_path(version)
-				return path if path.exists() else None
-		elif entity['entity_type']=='Shot':
-			if entity['version_latest'] == 'deferred_load':
-				return ''
-			try:
-				path = vp.movie_path(entity['version_latest'])
-				return path if path.exists() else None
-			except:
-				# Probably an older project. Deal with later
-				ppaths = prp.ProjectPaths(entity['projectname'],
-										  entity['code'][:6],
-										  entity['code'][:13], # ok
-										  step=entity['version_latest']['step'])
-			return ppaths.movie_shot
 
 	def save_settings(self):
 		return None, None
@@ -160,6 +137,36 @@ class InfoPanel(QtGui.QWidget):
 		return qsettings.value('widgets///'+self.objectName(), {})
 
 
+def getMovie(entity):
+	import qshot.projectpaths.version_path as vp
+	if entity['entity_type']=='Movie':
+		return entity['path_base']
+	elif entity['entity_type']==qshot.constants.DEADLINE_ENTITY_TYPE:
+		if entity['DateComp'] and entity['version_id']:
+			version = qshot.api.find_one('Version', id=entity['version_id'])
+			path = vp.movie_path(version)
+			if not path.exists():
+				LOG.debug('Mov not found: %s' % path)
+			else:
+				if path.modified().datetime >= entity['DateComp']:
+					return path
+				else:
+					LOG.debug('Movie is older than render - %s' % path)
+			return None
+	elif entity['entity_type']=='Shot':
+		if entity['version_latest'] == 'deferred_load':
+			return ''
+		try:
+			path = vp.movie_path(entity['version_latest'])
+			return path if path.exists() else None
+		except:
+			# Probably an older project. Deal with later
+			ppaths = prp.ProjectPaths(entity['projectname'],
+									  entity['code'][:6],
+									  entity['code'][:13], # ok
+									  step=entity['version_latest']['step'])
+		return ppaths.movie_shot
+
 class InfoTabs(QtGui.QTabWidget): # removed in 2.7 branch
 	_log = loggers.getLogger(__name__+'.InfoTabs')
 	def __init__(self, parent, objectName, parentPageType):
@@ -171,8 +178,8 @@ class InfoTabs(QtGui.QTabWidget): # removed in 2.7 branch
 		if parentPageType=='Movie':
 			self.activityView = MovieInfoView(self, objectName+'/movieInfoView')
 			self.addTab(self.activityView, ' Info ')
-		elif parentPageType==qshot.constants.DEADLINE_PAGETYPE:
 
+		elif parentPageType==qshot.constants.DEADLINE_PAGETYPE:
 			from qshot.entities.deadjob.page import job_properties_widget
 			self.baffa = job_properties_widget.SearchListWidget(self)
 			self.addTab(self.baffa, ' Job Details ')
@@ -197,7 +204,6 @@ class InfoTabs(QtGui.QTabWidget): # removed in 2.7 branch
 
 
 	def load(self, entities, passPageWholeWay=None):
-
 		if passPageWholeWay:
 			# page should be passed from loader, or sub panels may not
 			# load correctly when showing Details subpage
@@ -225,8 +231,11 @@ class InfoTabs(QtGui.QTabWidget): # removed in 2.7 branch
 				from qshot.entities.deadjob.page import job_properties_widget
 				from qshot.lib.qdead.api import find_jobs
 				jobs = find_jobs(_id=entities[0]['_id'], as_dict=True)
-				job = job_properties_widget.cleanup_ugly_deadline_dict(jobs[0])
-				self.baffa.load(job)
+				if jobs:
+					job = job_properties_widget.cleanup_ugly_deadline_dict(jobs[0])
+					self.baffa.load(job)
+				else:
+					self.baffa.listWidget.clear()
 			else:
 				self.baffa.listWidget.clear()
 

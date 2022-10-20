@@ -588,7 +588,7 @@ class DeadJobTab(PagePanel):
 		parentSelection = self.parentSelectedEntities()
 		if parentSelection:
 			self.content.loadManager.gigaLoad(
-			    {'Batch': self.parentSelectedEntities()[0]['Batch'],},
+			    {'Props.Batch': self.parentSelectedEntities()[0]['Batch'],},
 			    clear=False, caller='DeadTaskTab')
 		else:
 			self.content.clear()
