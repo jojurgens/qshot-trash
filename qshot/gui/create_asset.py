@@ -12,6 +12,8 @@ import qshot.sql.model as m
 import qshot.ui.create.create_asset_ui as create_asset_ui
 import create_entities
 
+HIDE_PATHS = True
+
 class CreateAsset(create_entities.CreateEntity):
 	entity_type = 'Asset'
 	ui_file = create_asset_ui
@@ -122,6 +124,9 @@ assets of the same type at the same time.
 		self.gui.f_type.lineEdit().textChanged.connect(self.updatePaths)
 
 	def updatePaths(self, *x):
+		if HIDE_PATHS:
+			qshot.RAISE_HELL('CreateAsset.updatePaths()')
+			return
 		import qshot.projectpaths.assetpath_old as asspath
 		values = self.getValues()
 		if ',' in values['code']:
@@ -176,7 +181,8 @@ assets of the same type at the same time.
 			self.showError('Error', 'Type not set')
 			self._restoreAfterSave()
 			return
-
+		if HIDE_PATHS:
+			[kwargs.pop(x, '') for x in ('path_ref', 'path_root')]
 		thumbnail = kwargs.pop('thumbnail')
 		code = kwargs.pop('code')
 		codes = [x.strip() for x in code.split(',')]
