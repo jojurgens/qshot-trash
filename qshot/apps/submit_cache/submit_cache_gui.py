@@ -146,9 +146,9 @@ class HistoryMenu(QtGui.QMenu):
 		self.setObjectName(objectName)
 		items = ['-machine Stasjon109 -priority 100',
 				 '-wing',
-				 '-qapi_beta'
-				 '-qapi_beta -qapi_url http://stasjon109/qapi/v1'
-				 '-qapi_beta -qapi_url https://api.qvisten.no/qapi-dev/v1'
+				 '--qdead_beta',
+				 '--qdead_beta --qapi_url http://stasjon109/qapi/v1',
+				 '--qdead_beta --qapi_url https://api.qvisten.no/qapi-dev/v1'
 				 ]
 		self.addEntries(items)
 

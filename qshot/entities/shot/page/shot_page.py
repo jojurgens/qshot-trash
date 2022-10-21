@@ -159,13 +159,13 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	def _command_delegator(self, what, args):
 		if what == c.SUBMIT_CACHE:
 			import qshot # stupid python
-			import qshot.actions.submit_cache as sub
+			import qshot.apps.submit_cache as sub
 			if Path(qshot.ROOT, 'actions/submit_cache.pyc').exists():
 				Path(qshot.ROOT, 'actions/submit_cache.pyc').remove()
 
 			entities = args.pop('entities', self._pageSelectedEntities())
 			try:
-				import qshot.actions.submit_cache as sub
+				import qshot.apps.submit_cache as sub
 				sub.submit_cache(entities, widget=self.widget, **args)
 			except Exception as err:
 				self.app18.window.show_traceback(err, raise_exception=True)
@@ -173,7 +173,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		elif what == c.SUBMIT_CACHE_BETA:
 			entities = args.pop('entities', self._pageSelectedEntities())
 			try:
-				import qshot.actions.submit_cache as sub
+				import qshot.apps.submit_cache as sub
 				sub.submit_cache_beta(entities, widget=self.widget)
 			except Exception as err:
 				self.app18.window.show_traceback(err, raise_exception=True)

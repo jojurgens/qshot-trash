@@ -130,7 +130,7 @@ def build_commands(projectname, maya_scenes, options, env, qcache_version):
 			   (' --projectname "{projectname}"' if qcache_version != '1.7.6' else ''),
 			   ' --shots "{shots}"',
 			   ' --animfile "{scenePath}"',
-			   ' -boostrap {argstring} {assets} {args}']
+			   ' --bootstrap {argstring} {assets} {args}']
 		cmd = ' '.join(cmd).format(**locals())
 		commands.append(str(cmd))
 	return commands
