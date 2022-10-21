@@ -8,13 +8,12 @@ from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
 PYFILE_TEMPLATE = """
-from qscripts.apps.maya import qload_commands
-reload(qload_commands)
-
 DATA = {}
 
 
 def onMayaDroppedPythonFile(objectUnderMouse):
+    from qscripts.apps.maya import qload_commands
+    reload(qload_commands)
     print("onMayaDroppedPythonFile('%s')" % objectUnderMouse)
     qload_commands.handleDrop(DATA, objectUnderMouse)
 """
