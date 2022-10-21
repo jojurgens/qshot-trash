@@ -60,7 +60,7 @@ def emitSaveTaskSignal(self, what, column, value):
 					})
 				else:
 					entities.append({
-						'__debug': ('NO TASK', step, '3u39ue'),
+						'__debug': ('NO_TASK', step, 'jUlebrUs22'),
 						'id': entity['id'],
 						c.HASH_TYPE: entity[c.ENTITY_TYPE],
 						column: value

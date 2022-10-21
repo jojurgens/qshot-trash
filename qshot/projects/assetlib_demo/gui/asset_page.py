@@ -1,4 +1,5 @@
 from qshot.qt import QtGui, QtCore, Qt, QtWebKit
+from qshot import constants as c
 import qshot.icons2 as qicons
 import qshot.gui.pages.entity_page as entity_page
 import qshot.gui.pages.entity_page_gui as entity_page_gui

@@ -234,8 +234,10 @@ class TabConfig(splitTabManager.SplitTabManager):
 		                      trf_hello = '24rf2')
 
 	def _addLinkedTasksTab(self):
-		if self._pageType in (_GALLERY, 'Task', c.DEADLINE_PAGETYPE):
+		if self._pageType in (_GALLERY, 'Task'):
 			label = 'Related Tasks'
+		elif self._pageType==c.DEADLINE_PAGETYPE:
+			label = 'Shot Tasks'
 		else:
 			label = 'Tasks'
 
