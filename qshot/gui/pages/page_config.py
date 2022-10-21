@@ -8,29 +8,34 @@ _projects_with_takes = [
 	'hakkebakke_pilot', 'hakkebakke', 'goretex_lucywalker',
 	'hakkebakke_purgatory', 'solan3_purgatory']
 
-has_sidebar = 'Task Shot Asset Cut Movie Note Playlist Project Take Version Sequence Element'.split(' ')
+has_sidebar = ['Asset', 'Cut', c.DEADLINE_PAGETYPE, 'Element', 'Movie',
+               'Note', 'Playlist', 'Project', 'Sequence', 'Shot', 'Take',
+               'Task', 'Version']
 
-has_subtabs = ('Task Shot Asset Assetfile Computer Movie Note Playlist Slate Render User' +\
-			   ' Project PublishFile Sequence Task Version SmLightSetup Element ' +\
-			   c.PLAYLIST_PAGETYPE + ' Skattefunn QClock').split(' ')
+has_subtabs = ['Asset', 'Assetfile', 'Computer', c.DEADLINE_PAGETYPE,
+               'Element', 'Movie', 'Note', 'Playlist', 'Project', 'PublishFile',
+               'QClock', c.PLAYLIST_PAGETYPE, 'Render', 'Sequence', 'Shot',
+               'Skattefunn', 'Slate', 'SmLightSetup', 'Task', 'Task', 'User', 'Version']
 
 has_notes = ['Asset', 'Sequence', 'Shot', 'Take', 'Version',
 			 'Task', 'Note', 'Assetfile', 'Slate', 'Render',
 			 c.PLAYLIST_PAGETYPE, 'Element']
 
-auto_load = ('Asset Computer Config Note Project PublishEvent Candidate'
-			 ' PublishFile Render Sequence Task User'
-			 ' Qa_activities Qa_hours TaskWork Work').split(' ')
+auto_load = ['Asset', 'Candidate', 'Computer', 'Config', 'Note', 'Project',
+             'PublishEvent', 'PublishFile', 'Qa_activities', 'Qa_hours', 'Render',
+             'Sequence', 'Task', 'TaskWork', 'User', 'Work', 'Department', 'BaseRole']
 show_all_when_no_filters = ('Asset Computer SmLightSetup Element'
 							' Qa_activities Qa_hours TaskWork Work').split(' ')
 page_without_filters = ['Sequence']
 
 
-has_movie       = ['Movie', 'Cut', 'Task', c.PLAYLIST_PAGETYPE]
-has_text_search = ['Project', 'Asset', 'Shot', 'Task', 'Note', 'Version', 'Slate']
+has_movie       = ['Movie', 'Cut', 'Task', c.PLAYLIST_PAGETYPE, c.DEADLINE_PAGETYPE]
+has_text_search = ['Project', 'Asset', 'Shot', 'Task', 'Note', 'Version',
+                   'Slate', c.DEADLINE_PAGETYPE]#, 'Deadline']
 has_add_entity  = ['Shot', 'User','Asset','Sequence','Take', 'Task']
 has_edit_entity = ['Take']
-has_open_dir    = ['Asset', 'Sequence', 'Take', 'Shot', 'Version', 'Slate', c.PLAYLIST_PAGETYPE]
+has_open_dir    = ['Asset', 'Sequence', 'Take', 'Shot', 'Version', 'Slate',
+                   c.PLAYLIST_PAGETYPE]
 has_tabs        = ['Shot']
 has_retire      = ['Asset', 'Shot', 'Version', 'Task', 'Take', 'TaskWork', 'Sequence']
 ##if _USERNAME in ('jo', 'carl', 'arnfinn', 'martin.a', 'sylvia'):
@@ -64,14 +69,15 @@ grid_thumbnailRatio = {
 
 subtabs_explorer = ('Project', 'Asset', 'Sequence',  'Shot', 'Task', 'Take',
 					'Movie', 'Version', 'Slate', 'Assetfile', 'Render',
-					c.PLAYLIST_PAGETYPE, 'Element')
-subtabs_versions = ('Shot', 'Task', 'Take', 'Movie')
+					c.PLAYLIST_PAGETYPE, 'Element', c.DEADLINE_PAGETYPE)
+subtabs_versions = ('Shot', 'Task', 'Take', 'Movie', c.DEADLINE_PAGETYPE)
 subtabs_gallery  = ('Project', 'Asset', 'Sequence', 'Task', 'Shot', 'Assetfile',
 					'Slate', 'SmLightSetup')
 subtabs_tasks    = ('Asset','Shot', 'Take', 'Version', 'Movie', 'Assetfile',
-					'Task', 'Sequence', 'User', c.PLAYLIST_PAGETYPE, 'Element')
+					'Task', 'Sequence', 'User', c.PLAYLIST_PAGETYPE, 'Element',
+                    c.DEADLINE_PAGETYPE)
 subtabs_linked_asset_shot = ('Asset', 'Shot')
-subtabs_info     = ('Shot', 'Asset', 'Sequence', 'Version', 'Task',
+subtabs_info     = ('Shot', 'Asset', 'Sequence', 'Version', 'Task', c.DEADLINE_PAGETYPE,
 					'Movie', 'Slate', 'TaskWork', c.PLAYLIST_PAGETYPE, 'Element')
 if qshot.USERNAME in qshot.config._GDPR:
 	subtabs_work     = ('Asset', 'Sequence', 'User', 'Task')

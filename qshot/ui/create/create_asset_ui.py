@@ -82,7 +82,7 @@ class Ui_MainWindow(object):
 		self.label.setObjectName(_fromUtf8("label"))
 		self.horizontalLayout.addWidget(self.label)
 
-		self.f_code = QtGui.QLineEdit(self.widget)
+		self.f_code = FunkyLineEdit(self.widget)
 		self.f_code.setObjectName(_fromUtf8("f_code"))
 		self.horizontalLayout.addWidget(self.f_code)
 		self.verticalLayout_2.addLayout(self.horizontalLayout)
@@ -190,7 +190,7 @@ class Ui_MainWindow(object):
 		self.label_5.setObjectName(_fromUtf8("label_5"))
 		self.horizontalLayout_4.addWidget(self.label_5)
 
-		self.f_path_root = QtGui.QLineEdit(self.widget)
+		self.f_path_root = FunkyLineEdit(self.widget)
 		self.f_path_root.setObjectName(_fromUtf8("f_path_root"))
 		self.horizontalLayout_4.addWidget(self.f_path_root)
 		self.verticalLayout_2.addLayout(self.horizontalLayout_4)
@@ -205,7 +205,7 @@ class Ui_MainWindow(object):
 		self.label_16.setObjectName(_fromUtf8("label_16"))
 		self.horizontalLayout_7.addWidget(self.label_16)
 
-		self.f_path_ref = QtGui.QLineEdit(self.widget)
+		self.f_path_ref = FunkyLineEdit(self.widget)
 		self.f_path_ref.setObjectName(_fromUtf8("f_path_ref"))
 		self.horizontalLayout_7.addWidget(self.f_path_ref)
 		self.verticalLayout_2.addLayout(self.horizontalLayout_7)
@@ -324,6 +324,7 @@ class Ui_MainWindow(object):
 		self.saveButton.setText(_translate("MainWindow", "Save", None))
 
 from qshot.gui.widgets import DropThumbnail
+from qshot.qt.widgets.lineEdit2 import FunkyLineEdit
 
 if __name__ == "__main__":
 	import sys

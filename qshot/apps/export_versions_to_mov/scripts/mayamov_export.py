@@ -182,6 +182,9 @@ def run(ids):
 		undo_aaneruds_stupid_crap(v.id, v.projectname, v.seqname, v.step, sourcepath, outpath, version_code=v.code)
 
 if __name__=='__main__':
+	# latest booger is mov, momme anim:
+	# [u'q021.0_s001.0', u'q026.0_s002.0', u'q026.0_s003.0', u'q026.0_s004.0', u'q026.0_s004.3', u'q026.0_s004.7', u'q026.0_s005.0', u'q026.0_s006.0', u'q026.0_s007.0', u'q026.0_s008.0', u'q026.0_s009.0', u'q026.0_s010.0', u'q026.0_s011.0', u'q026.0_s012.0', u'q026.0_s013.0', u'q026.0_s014.0', u'q026.0_s014.5', u'q026.0_s015.0', u'q026.0_s017.0', u'q026.0_s018.0', u'q026.0_s019.0', u'q026.0_s020.0', u'q026.0_s020.5', u'q026.0_s021.0', u'q026.0_s022.0', u'q026.0_s023.0', u'q026.0_s024.0', u'q026.0_s026.0', u'q026.0_s028.0', u'q026.0_s029.0', u'q026.0_s030.0', u'q026.0_s031.0', u'q026.0_s032.0', u'q026.0_s033.0', u'q026.0_s034.0', u'q026.0_s035.0', u'q031.0_s000.5', u'q033.0_s001.0', u'q089.0_s001.5', u'q089.0_s004.7']
+
 	#from qshot.api import execute_query
 	#querystr = "SELECT id from Version WHERE projectname='%s' and Step ='%s'" % (PROJECTNAME, STEP)
 	#ids = [x['id'] for x in execute_query(querystr)]

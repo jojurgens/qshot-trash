@@ -9,6 +9,7 @@ import qshot
 from qshot.lib.helpers import str_safe
 from .. import base as _b
 from .. import config
+from qshot.qsix import unicode
 
 class User(_b.EntityBase, _b.DeclarativeBase,
            _b.Thumbnail_mixin):

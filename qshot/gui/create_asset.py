@@ -1,12 +1,11 @@
 # -*- coding: utf-8-*-
-from __future__ import absolute_import
-from __future__ import division
-from qshot.qsix import unicode
-from qshot.qsix import range2
-from qshot.qsix import map2
+from __future__ import absolute_import, division
+from qshot.qsix import unicode, range2, map2
 
 import sys
 import six
+from fnmatch import fnmatch
+import qshot
 from qshot import Path, api
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.config import drives
@@ -17,6 +16,8 @@ import qshot.projectpaths.resolve_path2 as resolve_path2
 import qshot.sql.model as m
 import qshot.ui.create.create_asset_ui as create_asset_ui
 from . import create_entities
+
+HIDE_PATHS = True
 
 class CreateAsset(create_entities.CreateEntity):
 	entity_type = 'Asset'
@@ -61,17 +62,36 @@ class CreateAsset(create_entities.CreateEntity):
 			for k, v in self._entityData.items():
 				widget = getattr(self.gui, 'f_'+k)
 				qth.setValue2(widget, v)
+
 		self.gui.label_7.setText("""
-Drag and drop the asset's root folder - and/or
-thumbnail image on the thumbnail area to autofill
-most fields.
+Separate asset names with commas to create multiple
+assets of the same type at the same time.
 
 If an asset type or subtype is missing from the menus,
 just write it in the text box.
 
-Separate asset names with commas to create multiple
-assets of the same type at the same time.
+Drag the asset folder into this window to auto fill
+asset name and  type values. Better yet, drag an image
+(from the asset's design folder, for example), in which
+case the image you selected will be used as thumbnail.
+
+You can also drag and asset from QShot into this window,
+for example when importing assets from one project into
+another. This only sets the asset name, thumbnail etc -
+you stil need to copy the files over manually.
+
+Note that Qshot ignores the actual path to the asset when
+you drop one, and will always use the Qsvisten asset path
+defaults. So make sure the path is correct, or Qshot and
+other systems won't find it.
 """.strip())
+		self.gui.label_7.setStyleSheet('color: orange')
+
+		if HIDE_PATHS:
+			self.gui.f_path_root.hide()
+			self.gui.f_path_ref.hide()
+			self.gui.label_5.hide()
+			self.gui.label_16.hide()
 
 	def _fillTypeMenu(self):
 		# Fill type combo
@@ -107,7 +127,7 @@ assets of the same type at the same time.
 		              " Rocks Setdress Stationary Tool Toy Bush").split(' ')
 
 		for projectname in ('sabeltann', 'kutoppen', 'kutoppen2', 'kutoppen3',
-		                    'knutsen2', 'knutsen2', 'heltsuper'):
+		                    'knutsen2', 'knutsen2', 'heltsuper', 'spermageddon'):
 			project_types = getSubTypes(projectname, 5)
 			more_types.extend(project_types)
 		more_types = sorted(set([x.strip().capitalize() for x in more_types if x]))
@@ -128,6 +148,9 @@ assets of the same type at the same time.
 		self.gui.f_type.lineEdit().textChanged.connect(self.updatePaths)
 
 	def updatePaths(self, *x):
+		if HIDE_PATHS:
+			qshot.RAISE_HELL('CreateAsset.updatePaths()')
+			return
 		import qshot.projectpaths.assetpath_old as asspath
 		values = self.getValues()
 		if ',' in values['code']:
@@ -182,7 +205,8 @@ assets of the same type at the same time.
 			self.showError('Type not set')
 			self._restoreAfterSave()
 			return
-
+		if HIDE_PATHS:
+			[kwargs.pop(x, '') for x in ('path_ref', 'path_root')]
 		thumbnail = kwargs.pop('thumbnail')
 		code = kwargs.pop('code')
 		codes = [x.strip() for x in code.split(',')]
@@ -232,6 +256,7 @@ assets of the same type at the same time.
 
 	def clear(self):
 		self.gui.f_code.setText('')
+		self.gui.f_code.updateClearButton('')
 		self.gui.f_path_root.setText('')
 		self.gui.f_path_ref.setText('')
 		self.gui.f_thumbnail.setImage(self._thumbnailPlaceHolder)
@@ -282,7 +307,9 @@ assets of the same type at the same time.
 
 	def handleDrop(self, urls):
 		urls = map2(Path, urls)
-		if len(urls) > 1:
+		if fnmatch(urls[0], '*qshotDragDrop*py'):
+			self._importAssetsFromDropFile(urls)
+		elif len(urls) > 1:
 			#if len(urls)==2 \
 		    #   and urls[0].ext.lower()[1:] in FILETYPES_IMAGE\
 		    #   and urls[1].ext.lower()[1:] in ('ma','mb'):
@@ -304,22 +331,58 @@ assets of the same type at the same time.
 			# Dropping a thumbnail. If rest of form is filled, only add the thumbnail.
 			# If form is empty, use the image's path to set other fields
 			self.gui.f_thumbnail.setImage(path)
-			if self.hasValues():
+			if self.getValues().get('code'):
+				# Use thumbnail on curent asset, rather than defining a new one
 				return
 		else:
 			self.gui.f_thumbnail.setImage(self._thumbnailPlaceHolder)
+
 		try:
 			assetname, category, assetdir_path, filename = resolve_asset_from_path(path)
 		except Exception as err:
+			# Darn it. Just use filename as asset ame and let user deal with the rest
+			self.gui.f_code.setText(path.stem)
+			self.gui.f_code.updateClearButton(path.stem)
+
 			QtGui.QMessageBox.warning(self, err.__class__.__name__, unicode(err), QtGui.QMessageBox.Ok)
 			six.reraise(*sys.exc_info())
 
 		self.gui.f_code.setText(assetname)
+		self.gui.f_code.updateClearButton(assetname)
+
 		import qshot.qt.qthelpers as qth
 		qth.setValue(self.gui.f_type, category)
 		self.gui.f_path_root.setText(assetdir_path)
 		self.gui.f_path_ref.setText(filename)
 		self.something_dropped = ['dir', 'file'][filename!='']
+
+	def _importAssetsFromDropFile(self, files):
+		# temp hack until we've updated everyone to Qshot 3.8
+		if r'S:\pipeline\qscripts\qscripts\qscripts-2.6.7' not in sys.path:
+			sys.path.append(r'S:\pipeline\qscripts\qscripts\qscripts-2.6.7')
+		pyfile = Path(files[0])
+		if qshot._PY3:
+			import importlib.util
+			spec = importlib.util.spec_from_file_location(pyfile.name, pyfile)
+			foo = importlib.util.module_from_spec(spec)
+			sys.modules['this_is_way_too_complicated'] = foo
+			spec.loader.exec_module(foo)
+		else:
+			import imp
+			foo = imp.load_source(pyfile.name, pyfile)
+		data = foo.DATA
+		dropped_asset = api.find_one('Asset',
+		                             id = data.get('ids', data.get('id')),
+		                             map_entity=True)
+		self.gui.f_code.setText(dropped_asset.code)
+		self.gui.f_code.updateClearButton(dropped_asset.code)
+		qth.setComboValue(self.gui.f_type, dropped_asset.type, False)
+		qth.setComboValue(self.gui.f_subtype, dropped_asset.subtype, False)
+		if (dropped_asset.thumbnail or {}).get('thumbnail_source'):
+			self.gui.f_thumbnail.setImage(dropped_asset.thumbnail['thumbnail_source'])
+		else:
+			self.gui.f_thumbnail.setImage(self._thumbnailPlaceHolder)
+
 
 	def hasValues(self):
 		fields = (self.gui.f_code, self.gui.f_path_root, self.gui.f_path_ref,

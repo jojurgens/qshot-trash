@@ -6,25 +6,8 @@ import csv
 from datetime import datetime
 import qshot
 
-"""
-SELECT  empl.shortname    AS `EMPL.name`,
-       hr.project_name   AS `HRS.project_name`,
-       hr.project_name   AS `HRS.project_name`,
-       ac.Name           AS `ACT.name`,
-       hr.activity_name  AS `HRS.activity_name`,
-       ac.label          AS `ACT.label`,
-       hr.activity_label AS `HRS.activity_label`,
-       ac.number         AS `ACT.number`,
-       ac.category_label AS `ACT.category_label`,
-       ac.qs_entity_type AS `ACT.qs_entity_type`,
-       ac.qs_asset_type  AS `ACT.qs_asset_type`,
-       ac.qs_step        AS `ACT.qs_step`,
-       empl.shortname    AS `EMPL.name`
-FROM `qa_hours` AS hr
-    LEFT JOIN `qa_employees_safe` AS empl ON  empl.id = hr.sheet_employee_id
-    LEFT JOIN `qa_activities`     AS ac   ON  ac.id = hr.sheet_activity_id
-WHERE hr.activity_label != hr.activity_name
- """
+
+YEAR = 2022
 
 MAPPING = [
 	# qore                 # triptex            # qshot
@@ -82,69 +65,11 @@ HOURS_DAY     = 7.5
 HERE = r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\entities\skattefunn\scripts'
 FILENAME = 'tt2021-utf-8'
 
-def get_tt_py3():
-	csv.register_dialect('i_hate_this_shit', delimiter=';', quotechar='"')
-	import json
-
-	with open(HERE+'/tt2021.csv','r') as f:
-		reader = csv.reader(f, dialect='i_hate_this_shit')
-		raw_rows = [row for row in reader]
-		headers = [x.lower() for x in raw_rows[0]]
-		rows = [dict(zip(headers, [x for x in row])) for row in raw_rows[1:] if row]
-
-	with open('%s/%s.json' % (HERE, FILENAME), 'w') as f:
-		import json
-		json.dump(rows, f)
-
 def get_qs_stuff():
 	from qshot.api import execute_query
 	users = execute_query('SELECT * FROM User')
 	projects = execute_query('SELECT * FROM Project WHERE fm IS NOT NULL')
 	return users, projects
-
-
-def get_tt(qs_users, qs_projects):
-	users = {usr['employee_id']: usr for usr in qs_users}
-	projectnames = {x['name'].lower(): x for x in qs_projects}
-
-	import json
-	with open('%s/%s.json' % (HERE, FILENAME), 'r') as f:
-		rows = json.load(f)
-
-	print('Read %i tt rows' % len(rows))
-
-	# Some further massaging of Tripletex data...
-	for i, row in enumerate(rows):
-		row['ORIGINAL'] = row.copy()
-		dateobj = datetime.strptime(row['dato'], '%Y-%m-%d')
-		row.update({
-			'LINE':  i+1,
-			'DATE':  dateobj.date(),
-			'YEAR':  dateobj.year,
-			'MONTH': dateobj.month,
-			'DAY':   dateobj.day,
-			'KEY':   'tt-%i' % (i+1),
-			'HOURS': float(row['timer'].replace(',', '.')),
-		})
-		row['code'] = (u'{DATE} - {prosjektnavn} - '
-					   u'{ansatt} - {aktivitet navn}'
-					   .format(user = row['ansatt'].split(' ')[0], **row))
-		row['key'] = 't-%i' % row['LINE']
-
-		project = projectnames.get(row['prosjektnavn'].lower())
-		if project:
-			row['project_id'] = project['id']
-			row['prosjektnavn'] = project['name']
-
-		if row['ansattnummer']:
-			usr = users.get(int(row['ansattnummer']))
-			if usr:
-				row['username'] = usr['shortname']
-				row['user_id'] = usr['id']
-				row['user_fm'] = usr['fm']
-			else:
-				usr
-	return rows
 
 
 def get_qore(qs_users, qs_projects, cached=False):
@@ -166,10 +91,12 @@ def get_qore(qs_users, qs_projects, cached=False):
 		else:
 			import qshot.apps.qclock_old.qore_readers as fm
 
-		hours = fm.normalize_hours(qshot_activities=True)
+		hours = fm.normalize_hours({'conditions': [['sheet_year', 'is', YEAR]],
+									'operator': 'all'},
+								   qshot_activities=True)
 		hrs = []
 		for row in hours:
-			if row['hours'] and row['date'].year == 2021:
+			if row['hours'] and row['date'].year == YEAR:
 				row['ORIGINAL'] = row.copy()
 
 				row['code'] = (u'{date} - {fm_project_name} - '
@@ -237,14 +164,11 @@ def insert(data):
 
 
 if __name__=='__main__':
-	if sys.version_info.major==3:
-		get_tt_py3()
-	else:
-		users, projects = get_qs_stuff()
-		tipper = get_tt(users, projects)
-		gore = get_qore(users, projects)
-		hours = merge_hours(tipper, gore)
-		insert(hours)
+	users, projects = get_qs_stuff()
+	tipper = []
+	gore = get_qore(users, projects)
+	hours = merge_hours([], gore)
+	insert(hours)
 	print('Done')
 
 """

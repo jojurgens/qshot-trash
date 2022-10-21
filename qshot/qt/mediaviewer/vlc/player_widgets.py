@@ -52,7 +52,7 @@ class SettingsMenu(main_config.SettingsMenu):
 	def build(self):
 		settings = self.settings()
 		self.createAction('Auto Play', 'auto_play',
-		           lambda x: self.setValue('auto_play', x),
+		           lambda x: self.setSettingsValue('auto_play', x),
 		           checked=settings.get('auto_play'))
 
 

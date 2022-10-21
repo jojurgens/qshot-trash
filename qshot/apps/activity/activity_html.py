@@ -101,12 +101,12 @@ TEMPLATE_TASK = """
 
 
 def get_entity_html(entity_type, entities):
-	ac = ActivityHtml('entity', entity_type, entities)
+	ac = ActivityHtml(entity_type, entities)
 	html = ac.get_entities_html()
 	return html
 
 class ActivityHtml(object):
-	def __init__(self, what, entity_type, entities):
+	def __init__(self, entity_type, entities):
 
 		if isinstance(entities, (int,long)):
 			entities = [entities] # bah
@@ -122,7 +122,7 @@ class ActivityHtml(object):
 			self.querystr = self.taskwork_activitity_query()
 		elif entity_type=='Slate':
 			self.querystr = self.slate_activitity_query()
-		elif entity_type in ('Version', 'PlayItem'):
+		elif entity_type in ('Version', 'PlayItem', qshot.constants.DEADLINE_ENTITY_TYPE):
 			self.querystr = self.versions_activitity_query(entity_type)
 		else:
 			self.querystr = self.entity_activity_query()
@@ -132,14 +132,26 @@ class ActivityHtml(object):
 
 	def task_activitity_query(self):
 		entity = self.entities[0]
-		link_id = entity[entity['link_type'].lower()+'_id']
-		query = (('SELECT id, _thumbnail, name, `group`, entity_code, text, '
-		          '\n       created_by_str, created_at, data'
-		          '\n  FROM {table}'
-		          '\n  WHERE {link_type}_id = {link_id}'
-		          '\n    AND `group`="task_status"'
-		          '\n    AND hide=0')
-		         .format(table=FEED, link_id=link_id, **entity))
+		if entity['entity_type']==qshot.constants.DEADLINE_ENTITY_TYPE:
+			query = (('SELECT id, _thumbnail, name, `group`, entity_code, text, '
+					  '\n       created_by_str, created_at, data'
+					  '\n  FROM {table}'
+					  '\n  WHERE shot_id = {shot_id}'
+					  '\n    AND `group`="task_status"'
+					  '\n    AND `text` NOT LIKE "% to Running"'
+					  '\n    AND `text` NOT LIKE "% to View"'
+					  '\n    AND `text` NOT LIKE "% to Pending"'
+					  '\n    AND hide=0')
+					 .format(table=FEED, **entity))
+		else:
+			link_id = entity[entity['link_type'].lower()+'_id']
+			query = (('SELECT id, _thumbnail, name, `group`, entity_code, text, '
+					  '\n       created_by_str, created_at, data'
+					  '\n  FROM {table}'
+					  '\n  WHERE {link_type}_id = {link_id}'
+					  '\n    AND `group`="task_status"'
+					  '\n    AND hide=0')
+					 .format(table=FEED, link_id=link_id, **entity))
 		return query
 
 	def taskwork_activitity_query(self):
@@ -154,7 +166,8 @@ class ActivityHtml(object):
 		return query
 
 	def versions_activitity_query(self, entity_type):
-		version = (self.entities[0] if entity_type == 'Version'
+		#if entity_type==qshot.constants.DEADLINE_ENTITY_TYPE:
+		version = (self.entities[0] if entity_type in ('Version', qshot.constants.DEADLINE_ENTITY_TYPE)
 				   else self.entities[0]['version'])
 		querystr = (
 			'SELECT id, _thumbnail, name, `group`, entity_code, text, '

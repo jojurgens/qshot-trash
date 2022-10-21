@@ -10,7 +10,7 @@ from qshot.qt import qtwidgets2 as qtw
 from qshot.qt.widgets.separator import Separator
 import qshot.qt.style as qtstyle
 from qshot.qt.omnibar import entitybar
-from qshot.gui.widgets.projectmenu import ProjectMenuButton2
+from qshot.gui.widgets.projectmenu import ProjectMenuButton
 from qshot.apps.qclock_old.sync_hours_helpers import _log1, _log2, _log3
 from qshot.apps.qclock_old import qshot_readers as clockread
 from qshot.qsix import unicode
@@ -59,7 +59,7 @@ class MegaNiceGui(object):
 				with qtw.VBoxLayout() as lay:
 					if LABELS_ABOVE:
 						qtw.Label('Project', styleSheet='color:lightgrey')
-					w = self.projectWidget = ProjectMenuButton2(parent)
+					w = self.projectWidget = ProjectMenuButton(parent)
 					w.changed.connect(signalparent.setProject)
 					try:
 						from qshot.api import ProjectCache

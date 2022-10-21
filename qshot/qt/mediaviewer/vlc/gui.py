@@ -110,7 +110,7 @@ class PlayerWidget(QtGui.QWidget):
 
 	def initVlc(self):
 		self.log.debug('Init VLC')
-		from qshot.qt.mediaviewer import vlc
+		from qshot.qt.mediaviewer.vlc import vlc
 		self.vlcInstance = vlc.Instance(['vlc',
 	                                  '--plugin-path='+vlc.plugin_path,
 	                                  '--input-repeat=999999'])

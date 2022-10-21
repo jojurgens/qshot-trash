@@ -2,7 +2,7 @@ from __future__ import print_function
 import os, sys, socket, time, datetime, argparse as _argparse
 
 
-__version__ = '3.8.0-beta5'
+__version__ = '3.9.0-beta1-py3'
 
 if 'maya' in __file__:
 	# alpha deploy system

@@ -1,0 +1,90 @@
+import qshot.icons2 as _qicons
+from qshot.qt.color import Color2 as _Color2
+from qshot import api as _api
+"""
+RENDER_CATEGORIES =  ['Render (all)',
+                      'Render (main)',
+                      'Render (misc layers)',
+                      'Render (stills)',
+                      'Render (preview)',
+                      'Houdini',
+                      'Others']
+FUNKY_RENDERTYPE_FILTERS = False
+"""
+
+RENDERTYPE_ICONS  = {
+    'cache':      _qicons.fileicons.maya_2018_ma,
+    'ass':        _qicons.filetypes.document_12,
+    'py':         _qicons.filetypes.py,
+    'qshot':      _qicons.film.clapper_blue,
+    'comp':       _qicons.apps.nuke14,
+    'slap':       _qicons.apps.nuke14,
+    'rvio':       _qicons.fileicons.quicktime12,
+    'preview':    _qicons.apps.arnold_brown,
+    'render':     _qicons.apps.arnold_green,
+    'hair':       _qicons.qshot.fur,
+    'houdini':    _qicons.apps.blender,
+    'still':      _qicons.fileicons.image,
+    'turnaround': _qicons.qshot.Rotate270AntiClockwise3Green,
+    'light':      _qicons.tasks.light_12,
+    'prep':       _qicons.qshot.techCheck,
+    'command':    _qicons.icons.command_prompt_16
+}
+"""
+BASIC_RENDERTYPE_FILTERS = [{'code': 'All',     'icon': '', 'checkable': False},
+                            {'code': 'Arnold',  'icon': RENDERTYPE_ICONS['render']},
+                            {'code': 'Full Render',  'icon': RENDERTYPE_ICONS['render']},
+                            {'code': 'Preview Render', 'icon': RENDERTYPE_ICONS['preview']},
+                            {'code': 'Stills',  'icon': RENDERTYPE_ICONS['still']},
+                            {'code': 'Prep/Light', 'icon': RENDERTYPE_ICONS['light']},
+                            {'code': 'Ass',     'icon': RENDERTYPE_ICONS['ass']},
+                            {'code': 'Houdini', 'icon': RENDERTYPE_ICONS['houdini']},
+                            {'code': 'Nuke',    'icon': RENDERTYPE_ICONS['comp']}]
+"""
+
+def getRenderType(code, plugin):
+	code = code.lower()
+	if 'arnold' in code and 'preview' in code:
+		return 'Arnold Preview', RENDERTYPE_ICONS['preview']
+	if 'arnold' in code:
+		return 'Arnold Production', RENDERTYPE_ICONS['render']
+	if 'ass' in code:
+		return 'Ass', RENDERTYPE_ICONS['ass']
+	if 'python' in code or plugin=='python':
+		return 'Python', RENDERTYPE_ICONS['py']
+	if 'cache' in code:
+		return 'Cache', RENDERTYPE_ICONS['cache']
+	if 'qshot' in code or plugin=='Qshot':
+		return 'Qshot', RENDERTYPE_ICONS['qshot']
+	if plugin=='Nuke':
+		return 'Nuke', RENDERTYPE_ICONS['comp']
+	if plugin=='CommandLine':
+		return 'Command', RENDERTYPE_ICONS['command']
+
+	return '', None
+
+QUBE_ICONS = {
+    'running':   _qicons.balls.green.QPixmap,
+    'blocked':   _qicons.balls.yellow.QPixmap,
+    'complete':  _qicons.balls.darkblue.QPixmap,
+    'pending':   _qicons.balls.yellow.QPixmap,
+    'failed':    _qicons.balls.red.QPixmap,
+    'killed':    _qicons.balls.brown.QPixmap,
+    'queued':   _qicons.balls.white.QPixmap,
+    'suspended':  _qicons.balls.greyDark.QPixmap
+}
+
+
+
+STATUS_ROWCOLORS = {
+    'complete':  _Color2('lightblue'),
+    'failed':    _Color2('red'),
+    #'killed':    _Color2([230, 220, 200]),
+    #'dying':     _Color2([245, 235, 215]),
+    #'badlogin':  _Color2([255, 220, 220]),
+    'running':   _Color2([200, 251,  180]), # qshot color
+    'failing':   _Color2([225, 160, 122]),
+    'suspended': _Color2('grey'),
+    'pending':   _Color2('orange'),
+    'queued':   _Color2('white')
+}

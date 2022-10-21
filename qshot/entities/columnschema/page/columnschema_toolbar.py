@@ -3,7 +3,7 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets2 as qtw
 from qshot.qt.widgets.lineEdit2 import FunkyLineEdit
-from qshot.gui.widgets.projectmenu import ProjectMenuButton2
+from qshot.gui.widgets.projectmenu import ProjectMenuButton
 import qshot.qgrid.menus as qgrid_menus
 import qshot.icons2 as qicons
 from qshot.entities.columnschema.page.__init__ import _SHOW_ALL_PROJECTS_HACK
@@ -49,7 +49,7 @@ class ToolBar(ToolBar):
 										parentLayout = lay)
 
 		lay.addWidget(QtGui.QLabel('  Project: '))
-		self.projectButton = ProjectMenuButton2(self,
+		self.projectButton = ProjectMenuButton(self,
 		                                        insertFirst=[_SHOW_ALL_PROJECTS_HACK])
 		self.projectButton.setProject(_SHOW_ALL_PROJECTS_HACK)
 		self.projectButton.changed.connect(self._emitChanged)

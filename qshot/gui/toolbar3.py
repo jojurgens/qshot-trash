@@ -201,7 +201,7 @@ class ToolBar(QtGui.QToolBar):
 	def addPlaybackOptionsButton(self):
 		self.playback_menu_button = butt = \
 		    qtw.FlatHoverButt2(self, 'Playback',
-		                       tip='Rv playback settings',
+		                       tip='Playback settings',
 		                       minimumWidth=90)
 		self.setPlayerIcon()
 

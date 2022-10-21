@@ -18,6 +18,7 @@ import qshot.thumbnail
 from .helpers import CODE, _timing, _make_path_relative_HACK, ExtractAovError
 
 from qshot import loggers
+from qshot.qsix import unicode
 LOG = loggers.getLogger(__name__)
 LOG._important = LOG.info # temp hack
 LOG._notice = LOG.info

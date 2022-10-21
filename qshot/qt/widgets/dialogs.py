@@ -5,6 +5,7 @@ import sys
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.QtGui import QMessageBox
 import qshot.icons2 as qicons
+from qshot.qsix import map2
 
 def filepath_unicode_check(widget, path):
 	"""Check if path contains none-ASCII characters. Displays a QMessageBox
@@ -295,7 +296,7 @@ class SomeOtherOldDialog(QtGui.QMainWindow):
 			if self._app_id:
 				qsettings = QtCore.QSettings(*self._app_id)
 				qsettings.beginGroup('Dialog/'+self.title)
-				if map(str, qsettings.allKeys()):
+				if map2(str, qsettings.allKeys()):
 					geometry = qsettings.value('geometry', None).toByteArray()
 
 			if geometry:

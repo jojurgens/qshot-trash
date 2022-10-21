@@ -376,7 +376,7 @@ class ProjectMenu_SeqList(_QtGui.QWidget):
 		import qshot.gui.widgets.projectmenu as prjmenu
 		import qshot.gui.sidebar.sidebar_seqlist as seqlist
 
-		self.projectButton = prjmenu.ProjectMenuButton2(self)
+		self.projectButton = prjmenu.ProjectMenuButton(self)
 		self.projectButton.setMinimumWidth(150)
 		self.projectButton.setText('Select Project')
 		self.projectButton.changed.connect(lambda x: self.projectSelected.emit(x))

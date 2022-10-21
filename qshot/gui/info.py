@@ -471,18 +471,22 @@ class StatusBarInfo(object):
 
 	def renderText(self):
 		tm = time.time()
+		if qshot.DEBUGMODE:
+			return 'Info text goes here'
+		else:
+			return ''
 		counts = {}
-		for k in ('chunks','waiting','running','fucked','complete'):
+		for k in ('QueuedChunks','SuspendedChunks','RenderingChunks','FailedChunks','CompletedChunks'):
 			counts['sel-'+k] = sum([x[k] for x in self.selected if x[k]])
 			counts['tot-'+k]  = sum([x[k] for x in self.entities if x[k]])
 		counts['selected-jobs'] = len(self.selected)
 		counts['total-jobs'] = len(self.entities)
 
-		labels = {'chunks':'total',
-		          'waiting':'block/pending',
-		          'running':'running',
-		          'fucked':'fail/killed',
-		          'complete':'complete'}
+		labels = {'chunks':   'total',
+		          'waiting':  'block/pending',
+		          'running':  'running',
+		          'fucked':   'fail/killed',
+		          'complete': 'complete'}
 
 		if self.selected:
 			text = 'Selected: {selected-jobs}/{total-jobs} jobs; {sel-chunks} of {tot-chunks} frames -'.format(**counts)

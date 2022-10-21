@@ -6,6 +6,7 @@ This is very old and very evil code.
 """
 
 from __future__ import print_function, absolute_import, division
+from qshot.qsix	import basestring, map2, unicode
 
 SAVED_NEW = []
 import os, time
@@ -25,9 +26,11 @@ LOG._notice = LOG.info
 
 # -----------------------------------------------------------------------------
 if 1:
+	# sorry about this silly indentation here, but we want to preserve Git Blame,
+	# since a lot of this code is up to 8 years old
 	def get_render_rootdir(projectname, seqname, shotname, projectdir, step,
 	                       path_template='', check_exists=True):
-		self = qshot.sdict(**locals())
+		self = qshot.sdict(**locals()) # Please forgive me. Anything for preserving Blame
 		self.metadata = {}
 
 		if 1:
@@ -68,11 +71,19 @@ if 1:
 		# this ugly way to preserve diffing until refactor is done
 		if 1:
 			if step=='cache_anim':
-				# damnit
-				render_subdirs = [Path(renderdir, 'v001/preview')]
+				# This was changed on Kardemomme and is now the new default:
+				# OLD: N:/kutoppen3/feature/output/cache_anim/q006.0/shots/q006.0_s005.0/v001/preview
+				# NEW: N:/kutoppen3/feature/output/cache_anim/q006.0/shots/q006.0_s005.0/main/v001/preview
+
+				render_subdirs = [Path(renderdir, 'main/v001/preview')] # new style
+				if not render_subdirs[0].exists():
+					# old style - can probably skip this, but keeping it just so that
+					# we can still find very old versions
+					render_subdirs = [Path(renderdir, 'v001/preview')]
 
 				# Also add Raymond's new spline thing (kardemomme 2021)
-				render_subdirs.append(Path(renderdir, 'step_vs_spline/v001/preview'))
+				if 'kardemommeby' in renderdir:
+					render_subdirs.append(Path(renderdir, 'step_vs_spline/v001/preview'))
 
 			else:
 				render_subdirs = renderdir.dirs() # where exactly do we do name matching - maybe have project hooks
@@ -129,7 +140,7 @@ def	find_filesystem_versions(step,
 		raise TypeError('render_subdirs')
 	if isinstance(render_subdirs, basestring):
 		render_subdirs = [render_subdirs]
-	render_subdirs = map(Path, render_subdirs)
+	render_subdirs = map2(Path, render_subdirs)
 
 	fileversions, files = [], []
 	for i, subdir in enumerate(render_subdirs):
@@ -203,7 +214,6 @@ def extract_filesystem_version(imseqs, step='', metadata=None,
 	# User must have passed list of files, not list of Imseqs
 	if isinstance(imseqs[0], basestring): # or DirEntry
 		raise TypeError('Expected list of image sequences; got list of strings')
-	del parentdirs, imq
 
 	name = os.path.basename(os.path.dirname(imseqs[0].files[0]))
 

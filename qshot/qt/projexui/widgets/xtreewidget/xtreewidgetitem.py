@@ -149,7 +149,7 @@ class XTreeWidgetItem(QtGui.QTreeWidgetItem):
 
         :return     [<QtGui.QTreeWidgetItem>, ..]
         """
-        for i in range(self.childCount()):
+        for i in range2(self.childCount()):
             child = self.child(i)
             yield child
 

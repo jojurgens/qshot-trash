@@ -35,6 +35,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 			['ac_number',        'Activity\nNumber',  'int',      False,   True],
 			['username',         'User',              'str',      False,   False],#{'dataSetter': self.dataSetter_user}],
 			['date',             '',                  'date',     False,   {'dataSetter': self.dataSetter_date}],
+			['year',             '',                   'int',      False,   {'hidden': True}],
 			['month',            '',                  'int',      False,   {'dataSetter': self.dataSetter_month}],
 			['day',              '',                  'int',      False,   True],
 			['hours',            'TT/Qore\nHours',    'float',    False,   False],
@@ -315,7 +316,7 @@ def projectMenuFactory(view):
 									   data = values)
 	return menu
 
-def skattehoursMenuFactory(view):
+def skattehoursMenuFactory(view, *x, **xx):
 	values = []
 	for i in (100,90,80,75,70,60,50,40,30,25,20,10):
 		values.append({

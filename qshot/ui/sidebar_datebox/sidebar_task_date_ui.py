@@ -2,7 +2,6 @@
 from qshot.qsix import unicode
 from qshot import PACKAGE_ROOT
 from qshot.qt import QtCore, QtGui
-from qshot.qsix import unicode
 def tr(x, text, *xxx):
 	return text
 
@@ -103,12 +102,12 @@ class Ui_Form(object):
 		self.verticalLayout_2.addLayout(self.horizontalLayout_5)
 
 		self.retranslateUi(Form)
-		QtCore.QObject.connect(self.enableFilters, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.calendarWidget.setEnabled)
-		QtCore.QObject.connect(self.enableFilters, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.comboBox.setEnabled)
-		QtCore.QObject.connect(self.enableFilters, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.ip.setEnabled)
-		QtCore.QObject.connect(self.enableFilters, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.end.setEnabled)
-		QtCore.QObject.connect(self.enableFilters, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.selectToday.setEnabled)
-		QtCore.QObject.connect(self.enableFilters, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.start.setEnabled)
+		self.enableFilters.clicked.connect(self.calendarWidget.setEnabled)
+		self.enableFilters.clicked.connect(self.comboBox.setEnabled)
+		self.enableFilters.clicked.connect(self.ip.setEnabled)
+		self.enableFilters.clicked.connect(self.end.setEnabled)
+		self.enableFilters.clicked.connect(self.selectToday.setEnabled)
+		self.enableFilters.clicked.connect(self.start.setEnabled)
 		QtCore.QMetaObject.connectSlotsByName(Form)
 
 	def retranslateUi(self, Form):

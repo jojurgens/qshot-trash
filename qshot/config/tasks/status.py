@@ -240,15 +240,16 @@ class GalleryStatuses(Statuses):
 		return self.get(key)
 
 import time
-##STATUS_TOTAL_TIME = 0
+
 # todo: gettings task statuses over and over again. Need to chache it
-def get_all_statuses(): # 2.6.5
+def get_all_statuses():
 	return get_statuses('ALL','ALL')
 
 def get_statuses(entity_type, projectname, step='', caller=''):
 	if not STATUSES._inited:
 		STATUSES._init()
-	if entity_type=='Task':
+
+	if entity_type in ('Task', qshot.constants.DEADLINE_ENTITY_TYPE):
 		task_statuses = STEP_STATUS_CONFIG.tasks.get(projectname, {}).get('status', {}).get('Task',{})
 		if not step:
 			# Get statuses for ALL steps - some steps may have different steps

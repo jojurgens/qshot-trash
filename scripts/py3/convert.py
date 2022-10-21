@@ -9,6 +9,7 @@ import lib2to3.refactor
 import libmodernize.main
 
 import helpers
+from qshot.qsix import basestring
 helpers.add_to_syspath()
 
 from qshot import Path
@@ -32,7 +33,9 @@ IGNORE = [
 	'qsix.py',
 	'vlc.py',
 	'_all.py',
-	'pyside2_patcher.py'
+	'pyside2_patcher.py',
+	'qore_hellfuck_on_fire',
+	'prettytable.py'
 	]
 
 def convert_py23(files, fixers=''):
@@ -71,7 +74,6 @@ def convert_py23(files, fixers=''):
 		try:
 			libmodernize.main.main(args)
 		except Exception as err:
-			libmodernize.main.main(args)
 			errors.append((f, repr(err)))
 			continue
 
@@ -113,17 +115,17 @@ if __name__=='__main__':
 			#'libfuturize.fixes.fix_raise',
 			#'lib2to3.fixes.fix_except',
 
-			#'qfixers.fix_long',
-			#'qfixers.fix_unicode',
-			#'qfixers.fix_basestring',
+			'qfixers.fix_long',
+			'qfixers.fix_unicode',
+			'qfixers.fix_basestring',
 
-			#'qfixers.fix_map',
-			#'qfixers.fix_range',
-			#'qfixers.fix_reload',
-			#'qfixers.fix_raw_input',
+			'qfixers.fix_map',
+			'qfixers.fix_range',
+			'qfixers.fix_reload',
+			'qfixers.fix_raw_input',
 
 			# DANGER ZONE:
-			'qfixers.fix_import',
+			#'qfixers.fix_import',
 			#'libmodernize.fixes.fix_import'
 			#'qfixers.fix_classic_division'
 			#'libmodernize.fixes.fix_dict_six'

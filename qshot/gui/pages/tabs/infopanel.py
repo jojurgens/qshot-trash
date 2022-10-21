@@ -1,9 +1,10 @@
-from  __future__ import print_function
+from  __future__ import print_function, absolute_import
+from  qshot.qsix import unicode, basestring
 
 # 2019-06-09: Deleted tiny NoteBox - used by InfoPanel in Qshot 2.x
 # Last seen in 1a09956c64cd822b8152c242dde76ebfe07122d1
 
-from __future__ import absolute_import
+# This thing is a bloody mess and needs a big refactor
 import time
 import warnings
 
@@ -16,7 +17,7 @@ import qshot.qt.qtwidgets2 as qtw
 import qshot.icons2 as qicons
 from qshot.qt.widgets.stateful import _SplitterWithCustomHandle
 import qshot.projectpaths.projectpaths as prp
-
+LOG = loggers.getLogger(__name__)
 
 class InfoPanel(QtGui.QWidget):
 	_log = loggers.getLogger(__name__+'.InfoPanel')
@@ -32,7 +33,8 @@ class InfoPanel(QtGui.QWidget):
 		tm = time.time()
 		self.setObjectName(objectName)
 		self.app18 = qshot.connect_app2018(self, app18)
-		self._showVlcWidget = (parentPageType in ('Shot', 'Movie', 'Cutlist')
+		self._showVlcWidget = (parentPageType in ('Shot', 'Movie', 'Cutlist',
+												  qshot.constants.DEADLINE_PAGETYPE)
 							   and 'python' in qshot.EXECUTABLE)
 
 		mainLayout = QtGui.QVBoxLayout(self)
@@ -52,7 +54,7 @@ class InfoPanel(QtGui.QWidget):
 		else:
 			self.vlcWidget = None
 
-		self.infoTabs = WebViewPanel(self, objectName+'/InfoTabs', parentPageType)
+		self.infoTabs = InfoTabs(self, objectName+'/InfoTabs', parentPageType)
 		self.splitter.addWidget(self.infoTabs)
 		self._log.debug('Built InfoPanel in {:.2f} seconds'.format(time.time()-tm))
 
@@ -97,25 +99,21 @@ class InfoPanel(QtGui.QWidget):
 				self.vlcWidget.deleteLater()
 			self.vlcWidget =  None
 
-	def loadPanel(self, parentPageData, notes=None, passPageWholeWay=None, secretArg=''):
-		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
+	def loadPanel(self, parentPageData, notes=None, passPageWholeWay=None, **strutsetryne):
+		self._log.debug('Load infoPanel')
 		if parentPageData:
-			if isinstance(parentPageData, (list,tuple)):
-				entity = parentPageData[0]
-			else:
-				qshot.RAISE_HELL('This hould always be list')
-				entity = parentPageData
+			entity = parentPageData[0]
+			_entity_name = entity['code'] # debug
 		else:
 			entity = None
-
-		_entity_name = entity['code'] # debug
-		self.infoTabs.load([entity], passPageWholeWay=passPageWholeWay)
 		if self.vlcWidget:
 			if entity:
-				movie = self.getMovie(entity)
+				movie = getMovie(entity)
 				self.vlcWidget.openFile(movie)
 			else:
 				self.vlcWidget.openFile('')
+
+		self.infoTabs.load([entity], passPageWholeWay=passPageWholeWay)
 
 	def clear(self):
 		if self.vlcWidget:
@@ -123,28 +121,6 @@ class InfoPanel(QtGui.QWidget):
 		if hasattr(self, 'noteApp18'):
 			self.noteApp18.clear_context(refresh_gui=False)
 		self.infoTabs.load(None)
-
-	def getMovie(self, entity):
-		if entity['entity_type']=='Movie':
-			return entity['path_base']
-		elif entity['entity_type']=='Shot':
-			if entity['version_latest'] == 'deferred_load':
-				return ''
-			#if (entity['project']['year'] or 0) > 2020:in ('kardemo')
-			try:
-				import qshot.projectpaths.version_path as vp
-				path = vp.get_path(entity['version_latest'], movie=True)
-				if path.exists():
-					return path
-				else:
-					return None
-			except:
-				# Probably an older project. Deal with later
-				ppaths = prp.ProjectPaths(entity['projectname'],
-										  entity['code'][:6],
-										  entity['code'][:13], # ok
-										  step=entity['version_latest']['step'])
-			return ppaths.movie_shot
 
 	def save_settings(self):
 		return None, None
@@ -160,16 +136,63 @@ class InfoPanel(QtGui.QWidget):
 		return qsettings.value('widgets///'+self.objectName(), {})
 
 
-class WebViewPanel(QtGui.QTabWidget): # removed in 2.7 branch
-	_log = loggers.getLogger(__name__+'.WebViewPanel')
+def getMovie(entity):
+	import qshot.projectpaths.version_path as vp
+	if entity['entity_type']=='Movie':
+		return entity['path_base']
+	elif entity['entity_type']==qshot.constants.DEADLINE_ENTITY_TYPE:
+		if entity['DateComp'] and entity['version_id']:
+			version = qshot.api.find_one('Version', id=entity['version_id'])
+			path = vp.movie_path(version)
+			if not path.exists():
+				LOG.debug('Mov not found: %s' % path)
+			else:
+				if path.modified().datetime >= entity['DateComp']:
+					return path
+				else:
+					LOG.debug('Movie is older than render - %s' % path)
+			return None
+	elif entity['entity_type']=='Shot':
+		if entity['version_latest'] == 'deferred_load':
+			return ''
+		try:
+			path = vp.movie_path(entity['version_latest'])
+			return path if path.exists() else None
+		except:
+			# Probably an older project. Deal with later
+			ppaths = prp.ProjectPaths(entity['projectname'],
+									  entity['code'][:6],
+									  entity['code'][:13], # ok
+									  step=entity['version_latest']['step'])
+		return ppaths.movie_shot
+
+class InfoTabs(QtGui.QTabWidget): # removed in 2.7 branch
+	_log = loggers.getLogger(__name__+'.InfoTabs')
 	def __init__(self, parent, objectName, parentPageType):
-		super(WebViewPanel, self).__init__(parent)
+		super(InfoTabs, self).__init__(parent)
 		self.setObjectName(objectName)
 		self.statusView = None
+		self._parentPageType = parentPageType
 
 		if parentPageType=='Movie':
 			self.activityView = MovieInfoView(self, objectName+'/movieInfoView')
 			self.addTab(self.activityView, ' Info ')
+
+		elif parentPageType==qshot.constants.DEADLINE_PAGETYPE:
+			from qshot.entities.deadjob.page import job_properties_widget
+			self.baffa = job_properties_widget.SearchListWidget(self)
+			self.addTab(self.baffa, ' Job Details ')
+
+			from qshot.entities.version.page.form import version_form
+			self.activityPanels = {}
+			for what in ('Task', 'Version'):
+				panel = ActivityView(self, objectName+'/activityView/%s' % what)
+				self.addTab(panel, ' %s History ' % what)
+				self.activityPanels[what] = panel
+
+			self.versionForm = version_form.Form(self)
+			self.addTab(self.versionForm.widget, ' Version Data ')
+
 		else:
 			self.activityView = ActivityView(self, objectName+'/activityView')
 
@@ -178,13 +201,8 @@ class WebViewPanel(QtGui.QTabWidget): # removed in 2.7 branch
 				self.statusView = StatusView(self, objectName+'/statusView')
 				self.addTab(self.statusView, ' Summary ')
 
-	def load(self, entities, passPageWholeWay=None):
-		if not entities:
-			self.activityView.setHtml('')
-			if self.statusView:
-				self.statusView.setHtml('')
-			return
 
+	def load(self, entities, passPageWholeWay=None):
 		if passPageWholeWay:
 			# page should be passed from loader, or sub panels may not
 			# load correctly when showing Details subpage
@@ -194,11 +212,59 @@ class WebViewPanel(QtGui.QTabWidget): # removed in 2.7 branch
 			page = app.page() # fuckit 2.7.2
 			entities = page._pageSelectedEntities()
 
-		tm = time.time()
-		self.activityView.loadInfoPanel(entities, page)
-		if self.statusView:
-			self.statusView.loadInfoPanel(entities, page)
-		self._log.debug('Load panel: {:.2f}'.format(time.time()-tm, 3))
+		if self._parentPageType==qshot.constants.DEADLINE_PAGETYPE:
+			for what, panel in self.activityPanels.items():
+				if not entities:
+					panel.setHtml('')
+				else:
+					panel.loadInfoPanel(page, what, entities)
+				if entities and entities[0]['version_id']:
+					self.versionGetter = VersionGetter(self,
+													   entities[0]['version_id'])
+					self.versionGetter.gotIt.connect(
+						lambda x: self.versionForm.loadForm([x]))
+					self.versionGetter.run()
+				else:
+					self.versionForm.loadForm([])
+			if entities:
+				from qshot.entities.deadjob.page import job_properties_widget
+				from qshot.lib.qdead.api import find_jobs
+				jobs = find_jobs(_id=entities[0]['_id'], as_dict=True)
+				if jobs:
+					job = job_properties_widget.cleanup_ugly_deadline_dict(jobs[0])
+					self.baffa.load(job)
+				else:
+					self.baffa.listWidget.clear()
+			else:
+				self.baffa.listWidget.clear()
+
+		else:
+			if not entities:
+				self.activityView.setHtml('')
+				if self.statusView:
+					self.statusView.setHtml('')
+			else:
+				tm = time.time()
+				self.activityView.loadInfoPanel(page, entities[0]['entity_type'],
+												entities)
+				if self.statusView:
+					self.statusView.loadInfoPanel(page, entities[0]['entity_type'],
+												  entities)
+				self._log.debug('Load panel: {:.2f}'.format(time.time()-tm, 3))
+
+class VersionGetter(QtCore.QThread):
+	gotIt = QtCore.Signal(dict)
+	def __init__(self, parent, version_id):
+		super(VersionGetter, self).__init__(parent)
+		self._version_id = version_id
+
+	def run(self):
+		versions = qshot.sql.helpers.execute_query('SELECT * FROM Version WHERE id=%i'
+												   % self._version_id,
+												   scoped_session=True)
+		from qshot.gui.readers.version import _add_data_to_versions
+		_add_data_to_versions(versions, set_project=True)
+		self.gotIt.emit(versions[0])
 
 
 class ActivityView(QtWebKit.QWebView):
@@ -216,29 +282,20 @@ class ActivityView(QtWebKit.QWebView):
 		except:
 			self._log.debug('PySide2 can go to hell')
 
-	def loadInfoPanel(self, entities, page):
+	def loadInfoPanel(self, page, what, entities):
 		self._log.nag('')
+		self.htmlThread = GetFeedHtmlThread(self, what, entities[0])
+		self.htmlThread.gotIt.connect(lambda htm: self.loadHtml(page, htm))
+		self.htmlThread.start()
+
+	def loadHtml(self, page, activity_html):
 		html = [('<body style="background-color: rgb(50,50,50);'
 	             '             font-family:arial; font-size:12px; color:rgb(222,222,222)">'),
 		         '<div style="background-color: rgb(50,50,50); padding=0px">']
-		html.extend(
-		    self._getHtml(entities, page))
+		html.extend(self.getSelectionSummary(page))
+		html.append(activity_html)
 		html.append('</body>')
 		self.setHtml('\n'.join(html))
-
-	def _getHtml(self, entities, page):
-		html = self.getSelectionSummary(page)
-		if not entities or not entities[0]:
-			return html
-
-		entity = entities[0]
-		if len(entities)==1:
-			import qshot.apps.activity.activity_html as activity_html
-			# Hack @40923: Pass page so we can do all the statistics/info stuff
-			activity_html = activity_html.get_entity_html(entity['entity_type'], [entity])
-			html.append('<div style="padding:10px">%s</div>' % activity_html)
-
-		return html
 
 	def getSelectionSummary(self, page, taskInfo=False):
 		if not page:
@@ -256,6 +313,19 @@ class ActivityView(QtWebKit.QWebView):
 		if taskInfo:
 			html.extend(hack.selectedTaskInfo())
 		return html
+
+class GetFeedHtmlThread(QtCore.QThread):
+	gotIt = QtCore.Signal(unicode)
+	def __init__(self, parent, what, entity):
+		super(GetFeedHtmlThread, self).__init__(parent)
+		self.entity = entity
+		self.what = what
+
+	def run(self):
+		import qshot.apps.activity.activity_html as activity_html
+		activity_html = activity_html.get_entity_html(self.what, [self.entity])
+		self.gotIt.emit(activity_html)
+
 
 
 class MovieInfoView(ActivityView):

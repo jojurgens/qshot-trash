@@ -9,6 +9,7 @@ import qshot.sql.model as m
 import qshot.entities.shot.form.shotform_assetboxes as assetboxes
 
 from qshot import loggers
+from qshot.qsix import basestring, long, map2
 LOG = loggers.getLogger(__name__)
 
 COPY_SHOTDATA  = 'copy_shotdata'
@@ -568,9 +569,9 @@ def _run_command(class_, operation, shots, widget=None, args=None):
 
 
 def clear_shotdata(operation, shots, widget, args):
-	LOG.info("clear_shotdata('%s', %s" % (operation, map(str, [s['id'] for s in shots])))
+	LOG.info("clear_shotdata('%s', %s" % (operation, map2(str, [s['id'] for s in shots])))
 	_run_command(ClearShotData, operation, shots, widget, args)
 
 def copy_paste(operation, shots, widget, args):
-	LOG.info("copy_paste('%s', %s" % (operation, map(str, [s['id'] for s in shots])))
+	LOG.info("copy_paste('%s', %s" % (operation, map2(str, [s['id'] for s in shots])))
 	_run_command(CopyPasteShotData, operation, shots, widget, args)

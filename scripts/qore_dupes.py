@@ -1,6 +1,7 @@
 from __future__ import print_function
 import sys, time
 import datetime as dt
+from qshot.qsix import raw_input
 sys.path.append(r'C:\qvisten_pipeline\qshot\qshot-master')
 from qshot.apps.qclock.api.filemaker import execute_fm_query
 

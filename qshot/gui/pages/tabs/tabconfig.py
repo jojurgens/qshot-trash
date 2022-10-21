@@ -36,6 +36,22 @@ class TabConfig(splitTabManager.SplitTabManager):
 		if pconf.subtabs_explorer:
 			self.addExplorerTab(TABS)
 
+		if pageType==c.DEADLINE_PAGETYPE:
+			TABS.append(['DeadTask',
+						 {'class': panels.DeadTaskTab,
+						  'trf_pageType': 'DeadTask',
+						  'code': 'DeadTask',
+						  'title': 'Render Tasks',
+						  'icon': qicons.qshot.take.QIcon,
+						  'trf_hello': '1ee1e'}])
+			TABS.append(['DeadJob',
+						 {'class': panels.DeadJobTab,
+						  'trf_pageType': 'DeadJob',
+						  'code': 'DeadJob',
+						  'title': 'Related Jobs',
+						  'icon': qicons.qshot.take.QIcon,
+						  'trf_hello': '1ee1e'}])
+
 		if qshot.DEBUGMODE and pageType=='Asset' and qshot.DEBUGMODE and 'deploy' in __file__.lower():
 			self._addQload()
 
@@ -212,14 +228,22 @@ class TabConfig(splitTabManager.SplitTabManager):
 		                      trf_hello = '20dk')
 
 	def _addLinkedVersionsTab(self):
+		label = 'Related Versions' if self._pageType==c.DEADLINE_PAGETYPE else 'Versions'
 		self.daddy.addLazyTab(panels.LinkedVersionsTab, TABNAMES.version,
-		                      'Versions', qicons.shotgun.Version.QIcon,
+		                      label, qicons.shotgun.Version.QIcon,
 		                      trf_pageType='Version',
 		                      trf_hello = '24rf2')
 
 	def _addLinkedTasksTab(self):
+		if self._pageType in (_GALLERY, 'Task'):
+			label = 'Related Tasks'
+		elif self._pageType==c.DEADLINE_PAGETYPE:
+			label = 'Shot Tasks'
+		else:
+			label = 'Tasks'
+
 		self.daddy.addLazyTab(panels.LinkedTasksTab, tabname=TABNAMES.task, trf_pageType='Task',
-		                      label = ['Tasks','Related Tasks'][self._pageType in (_GALLERY, 'Task')],
+		                      label = label,
 		                      icon = 'shotgun.Task',
 		                      trf_initialView = 'initialView',
 		                      trf_sortBy='defaultSortColumn',

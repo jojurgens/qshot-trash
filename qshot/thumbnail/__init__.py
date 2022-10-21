@@ -64,7 +64,7 @@ def extract_thumbnail(entity, sql=False, inject=False, minimal=False): # thumb-j
 	if isinstance(entity, basestring):
 		thumbnail = entity
 	else:
-		thumbnail = entity['_thumbnail']
+		thumbnail = entity.get('_thumbnail', {})
 
 	if thumbnail in (None, {}, 'deferred', ''):
 		##if inject:

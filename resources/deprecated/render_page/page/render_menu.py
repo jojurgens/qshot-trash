@@ -3,7 +3,6 @@
 import sys, time
 import datetime as dt
 from functools import partial
-from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
@@ -11,6 +10,7 @@ import qshot.config as CONFIG
 from qshot import Path
 import qshot.entities.user.find as find
 import qshot.gui.menus
+from . import constants as c
 
 from qshot import loggers
 

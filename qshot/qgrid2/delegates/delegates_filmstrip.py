@@ -315,7 +315,7 @@ class FilmStripDelegate(ThumbnailBaseClass):
 		# issues with square thumbnails being shown in 16:9 boxes *asset tasks, for
 		# example, so this needs to be looked into
 		if is_thumbnail and (int(origFactor) != int(finalFactor)):
-			if not THUMBNAIL_CONFIG['scaleTwice']:
+			if not THUMBNAIL_CONFIG['scaleTwice'] and all([thumbOrigWidth, scaleFactor]):
 				pixmap = pixmap.scaled(int(thumbOrigWidth//scaleFactor), imageHeight,
 				                       *THUMBNAIL_CONFIG['quality'])
 			else:

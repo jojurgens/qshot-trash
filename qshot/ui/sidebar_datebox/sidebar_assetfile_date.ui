@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>220</width>
-    <height>130</height>
+    <height>161</height>
    </rect>
   </property>
   <property name="maximumSize">
@@ -23,7 +23,7 @@
    <item>
     <widget class="QCheckBox" name="enableFilters">
      <property name="text">
-      <string>Search by date</string>
+      <string>Search by Date</string>
      </property>
      <property name="checked">
       <bool>false</bool>
@@ -33,7 +33,7 @@
    <item>
     <widget class="QWidget" name="widget" native="true">
      <property name="enabled">
-      <bool>false</bool>
+      <bool>true</bool>
      </property>
      <layout class="QVBoxLayout" name="verticalLayout_2">
       <property name="margin">
@@ -469,7 +469,7 @@
         <item>
          <widget class="QLabel" name="l_column">
           <property name="enabled">
-           <bool>false</bool>
+           <bool>true</bool>
           </property>
           <property name="text">
            <string>Search for</string>
@@ -477,9 +477,9 @@
          </widget>
         </item>
         <item>
-         <widget class="QComboBox" name="w_column">
+         <widget class="QComboBox" name="w_filter_column">
           <property name="enabled">
-           <bool>false</bool>
+           <bool>true</bool>
           </property>
           <item>
            <property name="text">
@@ -501,11 +501,48 @@
        </layout>
       </item>
       <item>
+       <layout class="QHBoxLayout" name="horizontalLayout_7">
+        <item>
+         <widget class="QPushButton" name="b_setThisMonth">
+          <property name="enabled">
+           <bool>true</bool>
+          </property>
+          <property name="text">
+           <string>This Month</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="b_setThisWeek">
+          <property name="enabled">
+           <bool>true</bool>
+          </property>
+          <property name="text">
+           <string>This Week</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="b_setToday">
+          <property name="enabled">
+           <bool>true</bool>
+          </property>
+          <property name="text">
+           <string>Today</string>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </item>
+      <item>
        <layout class="QHBoxLayout" name="horizontalLayout_4">
         <item>
          <layout class="QVBoxLayout" name="verticalLayout">
           <item>
            <widget class="QComboBox" name="w_before_after">
+            <property name="enabled">
+             <bool>true</bool>
+            </property>
             <property name="currentIndex">
              <number>2</number>
             </property>
@@ -546,6 +583,9 @@
             </item>
             <item>
              <widget class="QCheckBox" name="w_end_date_enable">
+              <property name="enabled">
+               <bool>true</bool>
+              </property>
               <property name="maximumSize">
                <size>
                 <width>45</width>
@@ -565,6 +605,9 @@
          <layout class="QVBoxLayout" name="verticalLayout_3">
           <item>
            <widget class="QDateEdit" name="w_start_date">
+            <property name="enabled">
+             <bool>true</bool>
+            </property>
             <property name="minimumSize">
              <size>
               <width>101</width>
@@ -618,66 +661,18 @@
  <resources/>
  <connections>
   <connection>
-   <sender>enableFilters</sender>
-   <signal>clicked(bool)</signal>
-   <receiver>widget</receiver>
-   <slot>setEnabled(bool)</slot>
-   <hints>
-    <hint type="sourcelabel">
-     <x>39</x>
-     <y>15</y>
-    </hint>
-    <hint type="destinationlabel">
-     <x>66</x>
-     <y>41</y>
-    </hint>
-   </hints>
-  </connection>
-  <connection>
-   <sender>enableFilters</sender>
-   <signal>clicked(bool)</signal>
-   <receiver>l_column</receiver>
-   <slot>setEnabled(bool)</slot>
-   <hints>
-    <hint type="sourcelabel">
-     <x>25</x>
-     <y>14</y>
-    </hint>
-    <hint type="destinationlabel">
-     <x>47</x>
-     <y>49</y>
-    </hint>
-   </hints>
-  </connection>
-  <connection>
-   <sender>enableFilters</sender>
-   <signal>clicked(bool)</signal>
-   <receiver>w_column</receiver>
-   <slot>setEnabled(bool)</slot>
-   <hints>
-    <hint type="sourcelabel">
-     <x>18</x>
-     <y>18</y>
-    </hint>
-    <hint type="destinationlabel">
-     <x>132</x>
-     <y>56</y>
-    </hint>
-   </hints>
-  </connection>
-  <connection>
    <sender>w_end_date_enable</sender>
    <signal>clicked(bool)</signal>
    <receiver>w_end_date</receiver>
    <slot>setEnabled(bool)</slot>
    <hints>
     <hint type="sourcelabel">
-     <x>88</x>
-     <y>110</y>
+     <x>96</x>
+     <y>146</y>
     </hint>
     <hint type="destinationlabel">
-     <x>127</x>
-     <y>110</y>
+     <x>208</x>
+     <y>147</y>
     </hint>
    </hints>
   </connection>

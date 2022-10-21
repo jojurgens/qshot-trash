@@ -1,5 +1,5 @@
 from __future__ import absolute_import, print_function
-from qshot.qsix import unicode, basestring, long, map2
+from qshot.qsix import unicode, basestring, long, map2, range2
 
 from qshot.constants import FPS_DEFAULT as FPS
 
@@ -489,7 +489,7 @@ if __name__=='__main__':
 
 	import time
 	tm = time.time()
-	for i in range(20000):
+	for i in range2(20000):
 		str(TimeCode(20))
 	print("TimeCode: %s seconds" % (round(time.time()-tm, 4) ))
 	tm = time.time()

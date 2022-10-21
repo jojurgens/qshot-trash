@@ -97,21 +97,17 @@ class SearchListWidget(QtGui.QWidget):
 		self.searchLine = ClearableLineEdit(self)
 		self.searchLine.setPlaceholderText('Filter Items')
 
-		widget = FolderTreeWidget(self)
-		isinstance(widget, xtree.XTreeWidget)
+		self.listWidget = FolderTreeWidget(self)
+		isinstance(self.listWidget, xtree.XTreeWidget)
 		header = QtGui.QTreeWidgetItem(['',"Name"])
-		widget.setHeaderItem(header)
+		self.listWidget.setHeaderItem(header)
 
-		widget.setColumnWidth(0, 40)
-		widget.setMouseTracking(True)
-		widget._hoverHack = True
-		widget.setHoverMode(xtree.XTreeWidget.HoverMode.HoverItems)
-		widget.setHoverBackground(QtGui.QBrush(QtGui.QColor('darkgreen')))
-		widget.setFilteredColumns([1])
-		widget.itemClicked.connect(lambda *x: self.itemClicked.emit(*x))
-		widget.entitySelectionChanged.connect(lambda x: self.entitySelectionChanged.emit(x))
-		widget.entitySelectionChanged.connect(lambda x: self.onSelectionChanged(x))
-		self.listWidget = widget
+		self.listWidget.itemClicked.connect(
+			lambda *x: self.itemClicked.emit(*x))
+		self.listWidget.entitySelectionChanged.connect(
+			lambda x: self.entitySelectionChanged.emit(x))
+		self.listWidget.entitySelectionChanged.connect(
+			lambda x: self.onSelectionChanged(x))
 
 		self.searchLine.textChanged.connect(self._onTextChanged)
 		lay.addWidget(self.searchLine)
@@ -145,22 +141,17 @@ class FolderTreeWidget(xtree.XTreeWidget):
 		self.setDisabled(True)
 		self.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOn)
 		self.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOn)
-		#self.header().setResizeMode(1, QtGui.QHeaderView.Stretch)
-		#self.header().hide()
-
-##		self.setColumnCount(10)
 
 		self.setMouseTracking(True)
 		self._hoverHack = True
-		self.setHoverMode(xtree.XTreeWidget.HoverMode.HoverRows)
-		#self.setHoverBackground
+		self.setHoverMode(xtree.XTreeWidget.HoverMode.HoverItems)
 		self.setHoverBackground(QtGui.QBrush(QtGui.QColor('darkgreen')))
 		self.setSelectionMode(QtGui.QAbstractItemView.ExtendedSelection)
-		#self.header().setStretchLastSection(True)
-		self.setColumnWidth(1, 300)
 		self.header().hide()
 
-		#self.setStyleSheet("QTreeWidget::item:hover{background-color:#999966;}")
+		self.setColumnWidth(0, 40)
+		self.setColumnWidth(1, 300)
+		self.setFilteredColumns([1])
 
 	def load(self, projectname):
 		self._log.info("FolderTreeWidget.load('%s')" % projectname)

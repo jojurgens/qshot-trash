@@ -11,6 +11,7 @@ import time, datetime
 from qshot.qt import QtCore, QtGui, Qt
 from qshot import constants as c
 from qshot import Path
+from qshot import api
 import qshot.qt.qthelpers as qth
 import qshot.qt.widgets as widgets
 from qshot.gui.main_config import SettingsMenu
@@ -151,7 +152,6 @@ class PlaybackMixin(object):
 
 		rrvv = do_rv(self.page_type, entities,
 		             step = step or getattr(self, 'step', None),
-		             quicktime_TEMP_HACK2=False,
 	                 playback_settings = self.app18.preferences2018.playPrefs,
 	                 error_callback = self.app18.gui.show_error)
 
@@ -182,6 +182,7 @@ _TIPS = qshot.gui.tooltips.PlaybackTips
 class PlaybackSettingsMenu(SettingsMenu):
 	_log = loggers.getLogger(__name__+'.PlaybackSettingsMenu')
 	_what = 'playback'
+
 	def __init__(self, parent, project):
 		self.project = project
 		super(PlaybackSettingsMenu, self).__init__(parent)
@@ -192,32 +193,16 @@ class PlaybackSettingsMenu(SettingsMenu):
 		self._actions_rvpush()
 		self.addSeparator()
 
-		##self._actions_playWithQuicktime()
+		self._actions_audio()
 		self.addSeparator()
-
-		# audio
-		self.createAction('Load Audio', 'play_audio',
-		                  lambda x: self.setSettingsValue('play_audio', x),
-		                  tooltip=_TIPS.play_audio)
-
-		self._actions['setAudioOffset'] = \
-		    self.createAction('Set Audio Offset...', 'audio_offset',
-		                      self.setAudioOffset,
-		                      tooltip=_TIPS.audio_offset)
-
-		self.addSeparator()
-
-		self._actions_playbackFormat()
+		self._actions_playbackFormat() # choose between mov, exr, jopg etc
 
 		if self.project['code'] in qshot.sm._GRINI_MOVIES: # dbconfig
 			self._actions_dragonTakes()
 			self._actions_matte()
 
 		self.addSeparator()
-		##self._actions_handles()
-		self.addSeparator()
 
-		# audio
 		self.createAction('Play with Handles', 'play_handles',
 		                  lambda x: self.setSettingsValue('play_handles', x),
 		                  tooltip=_TIPS.skip_omit,
@@ -292,30 +277,39 @@ class PlaybackSettingsMenu(SettingsMenu):
 		                  checkable = True,
 		                  tooltip = _TIPS.rvpush_replace)
 
-		# rvpush_merge
-		self.createAction('Merge with Currently Playing', 'rvpush_merge',
-		                  lambda x: self.setSettingsValue('rvpush', 'merge'),
-		                  self._actionGroups['rvpush'],
-		                  checked = PLAYBACK['rvpush'] == 'merge',
-		                  checkable = True,
-		                  tooltip = _TIPS.rvpush_merge)
+		# rvpush_merge - broken
+		#self.createAction('Merge with Currently Playing', 'rvpush_merge',
+		#                  lambda x: self.setSettingsValue('rvpush', 'merge'),
+		#                  self._actionGroups['rvpush'],
+		#                  checked = PLAYBACK['rvpush'] == 'merge',
+		#                  checkable = True,
+		#                  tooltip = _TIPS.rvpush_merge)
 
-		# rvpush_merge
-		self.createAction('Fast Load Movs', 'fastloadmov',
-		                  lambda x: self.setSettingsValue('fastloadmov', x),
-		                  #self._actionGroups['fastloadmov'],
-		                  checked = PLAYBACK['fastloadmov'],
-		                  checkable = True)
-		self.createAction('Animatic Image Sequence', 'animatic_imseq',
-		                  lambda x: self.setSettingsValue('animatic_imseq', x),
-		                  #self._actionGroups['fastloadmov'],
-		                  checked = PLAYBACK['animatic_imseq'],
-		                  checkable = True)
-		self.createAction('Big Fix (beta)', 'fuck_mov_playback',
-		                  lambda x: self.setSettingsValue('fuck_mov_playback', x),
-		                  #self._actionGroups['fastloadmov'],
-		                  checked = PLAYBACK['fuck_mov_playback'],
-		                  checkable = True)
+
+		#self.createAction('Fast Load Movs', 'fastloadmov',
+		#                  lambda x: self.setSettingsValue('fastloadmov', x),
+		#                  #self._actionGroups['fastloadmov'],
+		#                  checked = PLAYBACK['fastloadmov'],
+		#                  checkable = True)
+		#self.createAction('Animatic Image Sequence', 'animatic_imseq',
+		#                  lambda x: self.setSettingsValue('animatic_imseq', x),
+		#                  #self._actionGroups['fastloadmov'],
+		#                  checked = PLAYBACK['animatic_imseq'],
+		#                  checkable = True)
+		#self.createAction('Big Fix (beta)', 'fuck_mov_playback',
+		#                  lambda x: self.setSettingsValue('fuck_mov_playback', x),
+		#                  #self._actionGroups['fastloadmov'],
+		#                  checked = PLAYBACK['fuck_mov_playback'],
+		#                  checkable = True)
+	def _actions_audio(self):
+		self.createAction('Load Audio', 'play_audio',
+		                  lambda x: self.setSettingsValue('play_audio', x),
+		                  tooltip=_TIPS.play_audio)
+
+		self._actions['setAudioOffset'] = \
+		    self.createAction('Set Audio Offset...', 'audio_offset',
+		                      self.setAudioOffset,
+		                      tooltip=_TIPS.audio_offset)
 
 	# Matte settings - Stop motion only
 	def _actions_matte(self):
@@ -379,7 +373,21 @@ class PlaybackSettingsMenu(SettingsMenu):
 		##formatMenu.setTitle("Highres/Proxy/Mov")
 		#tip_proxy   = 'Play compressed proxy/lowres version (usually jpg/png)'
 		self.addSeparator()
-		# proxy
+
+		if self.project['code'] in qshot._RV_MOV_BETA:
+			self.createAction('Play Movie version (beta)', 'play_mov_2022',
+							  lambda x: self.setSettingsValue('play_mov_2022',
+															  not PLAYBACK['play_mov_2022']),
+							  checked=PLAYBACK['play_mov_2022'],
+							  parent=formatMenu)
+		elif self.project['code'] == 'kardemommeby':
+			# Evil old poop
+			self.createAction('Play Movie version', 'prioritize_mov',
+							  lambda x: self.setSettingsValue('prioritize_mov',
+															  not PLAYBACK['prioritize_mov']),
+							  checked=PLAYBACK['prioritize_mov'],
+							  parent=formatMenu)
+
 		self.createAction('Use Proxy (jpg/png/mov)', 'proxy',
 		                  lambda x: self.setSettingsValue('format', 'proxy'),
 		                  self._actionGroups['proxy_fullres'],
@@ -391,12 +399,6 @@ class PlaybackSettingsMenu(SettingsMenu):
 		                  lambda x: self.setSettingsValue('format', 'fullres'),
 		                  self._actionGroups['proxy_fullres'],
 		                  checked=PLAYBACK['format']=='fullres',
-		                  parent=formatMenu)
-
-		self.createAction('Play Movie when imgseq and mov exist', 'prioritize_mov',
-		                  lambda x: self.setSettingsValue('prioritize_mov',
-														  not PLAYBACK['prioritize_mov']),
-		                  checked=PLAYBACK['prioritize_mov'],
 		                  parent=formatMenu)
 		##self.addAction(formatMenu.menuAction())
 		self.addSeparator()
@@ -438,19 +440,31 @@ class PlaybackSettingsMenu(SettingsMenu):
 
 	def updateSettingsMenu(self):
 		options = self._menuSettings()
-
-		self._actions['play_audio'].setChecked(options['play_audio'])
-
 		play_in_rv = options['play_with'] == 'rv'
-		for k in ['matte_185_66','rvpush_new', 'setAudioOffset',
-	              'rvpush_replace','raw','matte','rvpush_merge',
-	              'matte_185_100', 'crop_185',]:
-			if k in self._actions:
-				self._actions[k].setEnabled(play_in_rv)
-		self._actions['play_audio'].setDisabled(options['rvpush']=='merge' or not play_in_rv)
+		play_mov = options['play_mov_2022']
+
+		if self.project['code'] in qshot._RV_MOV_BETA:
+			play_mov = options['play_mov_2022']
+			for option in ('play_audio', 'proxy', 'fullres',
+						   'audio_offset', 'play_handles', 'setAudioOffset'):
+				if option in self._actions:
+					self._callActionMethod(option, 'setDisabled', play_mov)
+
+		if 'play_audio' in self._actions:
+			self._actions['play_audio'].setChecked(options['play_audio'])
+			if not play_mov:
+				self._actions['play_audio'].setDisabled(
+					options['rvpush']=='merge' or not play_in_rv)
+
+		# DJV playback
+		#for k in ['matte_185_66','rvpush_new', 'setAudioOffset',
+	    #          'rvpush_replace','raw','matte','rvpush_merge',
+	    #          'matte_185_100', 'crop_185',]:
+		#	if k in self._actions:
+		#		self._actions[k].setEnabled(play_in_rv)
 
 		# 'Merge w currently playing' is broken
-		self._actions['rvpush_merge'].setDisabled(True)
+		#self._actions['rvpush_merge'].setDisabled(True)
 		##if options['play_audio']:
 		##	if self._actions['rvpush_merge'].isEnabled():
 		##		self._actions['rvpush_merge'].setDisabled(True)
@@ -460,19 +474,25 @@ class PlaybackSettingsMenu(SettingsMenu):
 		##	self._actions['rvpush_merge'].setEnabled(True)
 
 		#if options['rvpush']=='merge':
-		for ac in ('rvpush_new', 'rvpush_merge', 'rvpush_replace'):
-			self._actions[ac].setDisabled(options['fastloadmov'])
+		for ac in ('rvpush_new', 'rvpush_replace'): # 'rvpush_merge',
+			if ac in self._actions:
+				self._actions[ac].setDisabled(options['fastloadmov'])
 
-		self._actions['rvpush_new'].setChecked(True)
-		self._actions['rvpush_merge'].setChecked(options['rvpush']=='merge')
-		self._actions['rvpush_replace'].setChecked(options['rvpush']=='set')
+		self._callActionMethod('rvpush_new',     'setChecked', True)
+		self._callActionMethod('rvpush_merge',   'setChecked', options['rvpush']=='merge')
+		self._callActionMethod('rvpush_replace', 'setChecked', options['rvpush']=='set')
+		self._callActionMethod('proxy',         'setChecked', options['format']!='fullres')
+		self._callActionMethod('fullres',       'setChecked', options['format']=='fullres')
+		self._callActionMethod('skip_omit',     'setChecked', options.get('skip_omit') is True)
+		self._callActionMethod('skip_subshots', 'setChecked', options.get('skip_subshots') is True)
+		self._callActionMethod('audio_offset',  'setChecked', options.get('audio_offset') not in (None,'','0',0))
+		self._callActionMethod('prioritize_mov','setEnabled', options.get('format')=='proxy')
 
-		self._actions['proxy'].setChecked(options['format']!='fullres')
-		self._actions['fullres'].setChecked(options['format']=='fullres')
-		self._actions['skip_omit'].setChecked(options.get('skip_omit') is True)
-		#self._actions['skip_subshots'].setChecked(options.get('skip_subshots') is True)
-		self._actions['audio_offset'].setChecked(options.get('audio_offset') not in (None,'','0',0))
-		self._actions['prioritize_mov'].setEnabled(options.get('format')=='proxy')
+	def _callActionMethod(self, name, methodName, *args, **kwargs):
+		method = getattr(self._actions, methodName, None)
+		if method:
+			method(*args, **kwargs)
+
 
 
 class PlaybackButtons(object):
@@ -615,11 +635,20 @@ class PlaybackStepCombo(QtGui.QComboBox):
 
 RV_PUSH_TAG = None
 
-def do_playlist(entity_type, entities, playback_settings, error_callback,
-                quicktime_TEMP_HACK2=False):
+def do_playlist(entity_type, entities, step, playback_settings, error_callback):
 	LOG.debug('Get playlist for %i %s%s' % (len(entities), entity_type, '' if len(entities)==1 else ''))
-	import qshot.programs.rv.qshot_playlist as pl
+	import qshot.programs.rv as qsrv
+	if qsrv.playlist_version(entities[0]['projectname'],
+							 playback_settings)=='legacy':
+		import qshot.programs.rv.qshot_playlist_legacy as pl
+	else:
+		import qshot.programs.rv.qshot_playlist as pl
 	options, playlist = None, None
+
+	if entity_type=='Sequence':
+		seq_ids = list({e['id'] for e in entities})
+		entities = api._fnd('Shot', sequence_id=seq_ids, map_entity=False)
+		entities.fetch_master_versions(step or 'date')
 
 	if entity_type in ('Note', 'Task'):
 		options = playback_settings.copy()
@@ -631,15 +660,12 @@ def do_playlist(entity_type, entities, playback_settings, error_callback,
 		                                      error_callback=error_callback)
 	else:
 		LOG.nag('Call get_playlist_from_tasks()')
-		options, playlist = pl.get_playlist_from_shotlist(None, entities,
-		                                                  PAGE_TYPE=entity_type,
-		                                                  quicktime_TEMP_HACK2=quicktime_TEMP_HACK2,
-		                                                  OPTIONS=playback_settings)
+		options, playlist = pl.get_playlist_from_shotlist(entities, playback_settings)
+
 	if playlist in (None, (None,None), False, (False, False)):
 		LOG.debug('Nothing to play')
 		return False, False
 
-	##if entities[0]['projectname'] not in ('solan2_animatic','solan2_animatic2'):
 	if not playlist and entity_type == 'Sequence':
 		error_callback('None of the selected sequences appear to have any shots.')
 		LOG.debug('Abort playback')
@@ -715,16 +741,15 @@ def select_rv_djv(entity_type, playlist, playback_settings):
 	return 'rv'
 '''
 
-def do_rv(entity_type, entities, playback_settings, error_callback, step='',
-          quicktime_TEMP_HACK2=False):
+def do_rv(entity_type, entities, playback_settings, error_callback, step=''):
 	LOG.debug('Do Rv playback')
 	import qshot.programs.rv.rv as rv
 	global RV_PUSH_TAG
 	if not isinstance(entities, (list, tuple,set)):
 		entities = [entities]
 
-	options, playlist = do_playlist(entity_type, entities, playback_settings,
-	                                error_callback, quicktime_TEMP_HACK2=quicktime_TEMP_HACK2)
+	options, playlist = do_playlist(entity_type, entities, step,
+	                                playback_settings, error_callback)
 	if not playlist:
 		return False
 

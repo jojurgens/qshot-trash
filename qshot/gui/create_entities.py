@@ -146,7 +146,7 @@ class CreateEntity(qtwindow.FunkyWindow):
 				qth.setValue2(widget, '')
 			if isinstance(widget, QtGui.QComboBox):
 				qth.setComboValue(widget, 0, True)
-			if isinstance(widget, projectmenu.ProjectMenuButton2):
+			if isinstance(widget, projectmenu.ProjectMenuButton):
 				widget.clearProject()
 
 	def test(self):
@@ -410,7 +410,8 @@ class CreateColumnSchema(CreateEntity):
 		                                       column_name=values['code'], refresh=True)
 		if entity:
 			QtGui.QMessageBox.warning(self, 'Column Exists',
-			                          "A column named '%s' already exists on this project" % code,
+			                          ("A column named '%s' already exists on"
+									   " this project" % values['code']),
 			                          QtGui.QMessageBox.Ok)
 			self._restoreAfterSave()
 			return

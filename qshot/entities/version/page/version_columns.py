@@ -44,7 +44,9 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		    ('shot_id',         '',       'id',         True,  _audit_column),
 		    ('sequence_id',     '',       'id',         True,  _audit_column),
 		    ('project_id',      '',       'id',         _EDIT,  _audit_column),
-			('projectname',    'Project', 'str',        _EDIT,  _audit_column),
+			('projectname',    'Project', 'str',        _EDIT,  ({'alwaysVisible': True}
+																 if project['code']=='all_versions'
+																 else _audit_column)),
 			('project_id',     '',        'int',        _EDIT,  _audit_column),
 		    ##('current',         '',    'bool',      False,  {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
 		    ##('days',            '',    'int',       False,  {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),

@@ -1,10 +1,10 @@
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qtwidgets2 as qtw
-from qshot import constants as c
 import qshot.gui.pages.entity_page as entity_page
 import qshot.gui.info as info
 import qshot.gui.pages.tabs.tabpanel
+from . import constants as c
 
 class LoadManager(entity_page.LoadManager):
 	def gigaLoad(self, filters=None, *args, **kwargs):
@@ -27,7 +27,7 @@ class LoadManager(entity_page.LoadManager):
 
 
 class Page(entity_page.EntityPage):
-	page_type = 'Render'
+	page_type = 'Qube'
 	_loadManagerClass = LoadManager
 
 	def __init__(self, *args, **kwargs):

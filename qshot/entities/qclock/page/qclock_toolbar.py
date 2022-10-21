@@ -95,7 +95,7 @@ class WeekCombo(qtw2.Combo):
 	def __init__(self, parent):
 		super(WeekCombo, self).__init__(parent)
 		currentWeek = dt.date.today().isocalendar()[1]
-		for i in range(1, 53):
+		for i in range2(1, 53):
 			dates = h.days_in_week(2022, i) # jaaa jeg veeeeet
 			text = '%i (%s - %s)' % (i,
 								   dates[0].strftime('%b %d'),

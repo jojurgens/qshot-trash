@@ -190,9 +190,9 @@ Version steps that can be single frame previews, in addition to full image
 sequence. This is usually render versions."""
 # .............................................................................
 
-show_render_page = \
+show_qube_page = \
     BooleanConfig(False, true_query=("SELECT project_id FROM renderjob WHERE project_id!=1008"))
-show_render_page.__doc__ = """Show render page on project that have Renderjob data.
+show_qube_page.__doc__ = """Show render page on project that have Renderjob data.
 This takes project_id, not projectname"""
 # .............................................................................
 

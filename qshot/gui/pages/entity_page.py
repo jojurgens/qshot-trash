@@ -559,8 +559,8 @@ class EntityPage(object):
 		# Testing this for now to figure out how to use it
 		if qshot.DEBUGMODE:
 			if entities and self.page_type not in ('Skattefunn', 'Work',
-			                                       'QoreEntry', 'TaskWork',
-			                                       c.QCLOCK_DATA):
+			                                       'QoreEntry', 'TaskWork', 'DeadTask',
+			                                       c.QCLOCK_DATA, c.DEADLINE_PAGETYPE):
 				from qshot.context import Context
 				self.context = Context(entities[0])
 				if qshot.DEV2022 and not qshot._RUNNING_QCLOCK2:
@@ -1392,10 +1392,12 @@ def _exportSingleMov(self, what, codec, outputdir, filename, run_where, how):
 	import qshot.gui.pages.playback as plb
 
 	entities = self.ENTITY_LIST2 if what=='all' else self.selectedEntities()
+	playback_settings = self.app18.preferences2018.playPrefs.copy()
+	playback_settings['play_mov_2022'] = False
 	rv = plb.do_rv(self.page_type,
 	               entities = entities,
 	               step = self.step if self.page_type=='Shot' else '',
-	               playback_settings = self.app18.preferences2018.playPrefs,
+	               playback_settings = playback_settings,
 	               error_callback = self.app18.gui.show_error
 	               )
 	session = rv.playlist.get_input(rvpush=False)

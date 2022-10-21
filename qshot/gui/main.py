@@ -122,6 +122,8 @@ import qshot.application
 import qshot.config as CONFIG
 import qshot.commands
 import qshot.icons2 as qicons
+import qshot.config.dbconfig as dbconfig
+from qshot.apps import qproject
 
 import qshot.ui.icons.qrc
 _timing._time_load('main packages', _tm)
@@ -591,6 +593,20 @@ class QshotWindow(qshot.qt.window.FunkyWindow):
 	            after_switch_args=None, add_to_history=True, clear=False,
 	            select_initial_entity=None, caller='MainWindow', newStyleCustomPage2017=False):
 		kwargs = locals().copy(); del(kwargs['self'])
+		project = project or self.project
+		# Hacks for library projects that should only have a single page
+		if project:
+			if project['code'] == 'all_versions':
+				if self.project['code'] != 'all_versions':
+					self._previousProject = self.project
+				elif pageType != 'Version':
+					kwargs['project'] = self._previousProject
+			elif pageType=='Render':
+				if dbconfig.show_qube_page.getbool(project['id']):
+					kwargs['pageType'] = 'Qube'
+				else:
+					kwargs['pageType'] = c.DEADLINE_PAGETYPE
+
 		return self.pageLoader._setPage(**kwargs)
 
 	def page(self):
@@ -814,9 +830,8 @@ class QshotWindow(qshot.qt.window.FunkyWindow):
 	def _debug_info(self):
 		return self.pageManager.currentPage()._debug_info()
 
-	def _showPlayerPopup(self, entities, selected):
-		if not selected:
-			return
+	def _showPlayerPopup(self, entities, selected=None):
+		selected = selected or entities
 		if QtGui.QApplication.mouseButtons():
 			return
 		player = getattr(self, 'quickPlayDialog', None)
@@ -926,6 +941,13 @@ class PageLoader(object):
 	             newStyleCustomPage2017=False, **kwargs):
 		self._log.debug('Set page: %s/%s' % (pageType, project['code'] if project else None))
 
+		if qshot._QPROJECT:
+			if pageType=='ProjectsMain':
+				pageType = 'Project'
+			if pageType=='activities':
+				pageType = 'Qa_activities'
+			self.w.gui.toggleBar(pageType in qproject.ENTITY_TYPES)
+
 		if pageType=='PlayItem':
 			pageType = 'Playlist' # PlayList/PlayItem hack #93810
 
@@ -997,6 +1019,8 @@ class PageLoader(object):
 					page = 'Project'
 				if page=='Task':
 					page = 'MyTasks' # hahaha
+				if page=='Render':
+					page = c.DEADLINE_PAGETYPE
 
 			if page in ('emptyWidget', None, ''):
 				page = 'Help'

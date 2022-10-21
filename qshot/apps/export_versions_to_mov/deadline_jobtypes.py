@@ -52,8 +52,8 @@ def submit_rvio_job(jobname, source, dest, start, end, batchname='',
 		'Priority':   80,
 		'LimitGroups': 'rvio',
 	})
-	if delete_when_done:
-		jobdata['OnJobComplete'] = 'Delete'
+	#if delete_when_done:
+	#	jobdata['OnJobComplete'] = 'Delete'
 
 	plugindata = {
 		'Layer0Input1': source,

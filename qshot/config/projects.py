@@ -1,5 +1,6 @@
 from __future__ import absolute_import
 import os
+from qshot.qsix import range2
 
 _CHECK_DB_STUFF = {
 
@@ -69,6 +70,21 @@ def statuses(as_dict=False):
 	return _return_values(values, as_dict)
 _project_statuses = statuses
 
+def project_stage(as_dict=False):
+	# This will eventually be moved to the database
+	values =  [
+		{'code': 'Pitch'         },
+		{'code': 'Financing'     },
+		{'code': 'Screenplay'    },
+		{'code': 'Design'        },
+		{'code': 'PreProduction' },
+		{'code': 'Asset'         },
+		{'code': 'Animation'     },
+		{'code': 'PostProduction'},
+		{'code': 'Marketing'     },
+	]
+	return _return_values(values, as_dict)
+
 def project_types(as_dict=False):
 	# This will eventually be moved to the database
 	values = [
@@ -102,7 +118,7 @@ def techniques(as_dict=False):
 def years():
 	"""What years to show in project page combo and sidebar"""
 	import datetime as _dt
-	years = [str(y) for y in range(1993, _dt.datetime.now().year+2)]
+	years = [str(y) for y in range2(1993, _dt.datetime.now().year+2)]
 	years.reverse()
 	years.append('')
 	return years

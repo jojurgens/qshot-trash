@@ -14,6 +14,8 @@ from qshot.qsix import unicode
 def fix_path(entity_type, operation, column, entities, text, text2=''):
 	text = os.path.normpath(text).replace('\\', '/')
 	updates = []
+	if entity_type=='Asset' and column=='path':
+		column = 'path_root'
 	for ent in entities:
 		if ent[column]:
 			old_path = os.path.normpath(ent[column]).replace('\\', '/')

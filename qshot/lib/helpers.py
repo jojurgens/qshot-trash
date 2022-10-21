@@ -10,6 +10,7 @@ from qshot.qsix import basestring, long, unicode
 import os, sys, time
 from fnmatch import fnmatch
 from . timedate import sec2str, seconds_to_string, days_in_month
+from qshot.qsix import range2
 
 def __lists():pass
 
@@ -152,7 +153,7 @@ def __string():pass
 def str_random(min_length=5, max_length=12, lowercase=False, prefix='', suffix=''):
 	import string, random
 	text = ''.join(random.choice(string.letters) \
-		           for i in range(random.randint(min_length,max_length)))
+		           for i in range2(random.randint(min_length,max_length)))
 	if lowercase:
 		text = text.lower()
 	if prefix:

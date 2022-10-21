@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>302</width>
-    <height>515</height>
+    <height>552</height>
    </rect>
   </property>
   <property name="maximumSize">
@@ -134,7 +134,7 @@
           </widget>
          </item>
          <item>
-          <widget class="QLineEdit" name="f_code">
+          <widget class="FunkyLineEdit" name="f_code">
            <property name="toolTip">
             <string>Add multiple names, separated by comma, to add several assets at once</string>
            </property>
@@ -514,7 +514,7 @@
           </widget>
          </item>
          <item>
-          <widget class="QLineEdit" name="f_path_root">
+          <widget class="FunkyLineEdit" name="f_path_root">
            <property name="toolTip">
             <string>Qshot will use default path if no root folder or master file is entered</string>
            </property>
@@ -556,7 +556,7 @@
           </widget>
          </item>
          <item>
-          <widget class="QLineEdit" name="f_path_ref">
+          <widget class="FunkyLineEdit" name="f_path_ref">
            <property name="toolTip">
             <string>Qshot will use default path if no root folder or master file is entered</string>
            </property>
@@ -656,6 +656,11 @@ assets at the same time.
    <class>DropThumbnail</class>
    <extends>QPushButton</extends>
    <header location="global">qshot.gui.widgets</header>
+  </customwidget>
+  <customwidget>
+   <class>FunkyLineEdit</class>
+   <extends>QLineEdit</extends>
+   <header>qshot.qt.widgets.lineEdit2</header>
   </customwidget>
  </customwidgets>
  <resources/>

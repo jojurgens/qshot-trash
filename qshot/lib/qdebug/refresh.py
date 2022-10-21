@@ -141,6 +141,7 @@ import sys
 import gc
 import logging
 import fnmatch
+from qshot.qsix import reload, long
 
 _PY3 = sys.version_info.major==3
 if _PY3:

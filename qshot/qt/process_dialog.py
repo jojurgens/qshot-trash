@@ -13,6 +13,7 @@ from qshot.qsix import basestring
 from qshot.qsix import unicode
 
 import sys, time
+from qshot.qsix import range2
 # Aborted attempt at getting nice line colors
 """
 if sys.version_info.major == 2:
@@ -388,7 +389,7 @@ if __name__ == '__main__':
 	_LOG.nag2('NAG')"""
 
 
-	commands = [[__file__, 'hello %i' % i] for i in range(10)]
+	commands = [[__file__, 'hello %i' % i] for i in range2(10)]
 	qapp = QtGui.QApplication([])
 	dialog, widget = run(None, commands,
 	                     autoRun=True, autoClose=True)

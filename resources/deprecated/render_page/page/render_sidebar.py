@@ -12,7 +12,7 @@ from . import scratch as render_scratch
 from qshot import loggers
 
 class SideBar(shot_sidebar.SideBar):
-	page_type = 'Render'
+	page_type = 'Qube'
 	_log = loggers.getLogger(__name__+'SideBar')
 
 	def _boxConfig2018(self):

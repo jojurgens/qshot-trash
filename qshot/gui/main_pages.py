@@ -1,4 +1,6 @@
 from __future__ import print_function
+from qshot.qsix import basestring, range2
+
 import os, sys, time
 import qshot
 from qshot.qt import QtCore, QtGui, Qt, isdeleted
@@ -12,8 +14,7 @@ import qshot.qt.spyder.icon_manager as ima
 import qshot.qt.style as qtstyle
 import qshot.qt.qthelpers as qth
 import qshot.sql.helpers as sqh
-from qshot.qsix import basestring
-from qshot.qsix import range2
+from qshot.apps import qproject
 
 SPLASHSCREEN.showMessage('qshot.gui.pages.entity_page')
 tm = time.time()
@@ -27,10 +28,10 @@ RESTORE_TAB_SELECTION = False # crashy
 
 class PageManager(QtGui.QWidget):
 	pages = {
-	    'standalone_pages': ['Help', 'Project', 'MyTasks', 'Tasks', 'ColumnSchema',
-	                         'User', 'Note', 'Ticket', 'Candidate', 'Computer',
-	                         'SmLightSetup', 'TaskWork', 'Work', 'Role', 
-	                         'Qa_activities', 'Qa_hours', 'Skattefunn',
+	    'standalone_pages': ['Help', 'MyTasks', 'Tasks', 'ColumnSchema',
+	                         'User', 'Note', 'Ticket', 'Candidate',
+	                         'SmLightSetup', 'TaskWork', 'Work',
+	                         'Qa_hours', 'Skattefunn',
 	                         ],
 
 	    'Note': {},
@@ -46,11 +47,13 @@ class PageManager(QtGui.QWidget):
 	    'Take': {},
 	    'Version': {},
 	    'Movie': {},
-	    'Render': {},
+	    'Deadline': {},
+	    'Qube': {},
 	    'Playlist': {},
 	    'Cutlist': {},
 	    qshot.constants.GALLERY:{}
 	}
+	pages['standalone_pages'].extend(qproject.ENTITY_TYPES)
 	for p in pages['standalone_pages']:
 		pages[p] = None # backw comp
 	del p
@@ -120,7 +123,7 @@ class PageManager(QtGui.QWidget):
 
 			self._log.debug('Call addPage() to build project page')
 			page = self.addPage(etype, project=project,
-			                            select_initial_entity=select_initial_entity)
+			                    select_initial_entity=select_initial_entity)
 			self.pages[etype][project['code']] = page
 
 		if etype=='Help':
@@ -203,6 +206,9 @@ class PageManager(QtGui.QWidget):
 		if page_module is None:
 			# Hmm.., Maybe user is trying to load some page that has been removed?
 			# Just fall back to showing default page
+			if qshot.DEBUGMODE:
+				# Put on of them breakpoints here
+				qshot.gui.pages.get_page_module(entity_type, project['code'], 'page')
 			qshot.RAISE_HELL('Unknown page module: %s/%s'
 			                 % (entity_type, project['code']))
 			return self.addPage('Project', CONFIG.default_projects['NO_PROJECT'],
@@ -230,7 +236,8 @@ class PageManager(QtGui.QWidget):
 	def setPage(self, project, page_type, after_switch_args=None,
 	            add_to_history=True, clear=False, select_initial_entity=None,
 	            caller='', newStyleCustomPage2017=False):
-		self._log.info('Set page %s/%s - caller: %s' % (project['code'] if project else None, page_type, caller))
+		self._log.info('Set page %s/%s - caller: %s'
+		               % (project['code'] if project else None, page_type, caller))
 		if newStyleCustomPage2017:
 			# This method is an ugly mess, so as a start, we will try to implement a
 			# better way of doing standalone one-off pages that are shown in the
@@ -290,16 +297,11 @@ class PageManager(QtGui.QWidget):
 				return previous_page
 			if previous_pagetype in standalone_pages:
 				if previous_pagetype == page_type:
-					##self._log.debug('same page 1')
 					return previous_page
 			elif page_type not in standalone_pages\
 		         and (previous_pagetype, previous_page_project) == (page_type, project['code']):
-				##self._log.debug('same page 2')
 				return previous_page
-			##else:
-			##	self._log.debug('Previous page is emptyWidget')
 
-		# hack for library projects that should only have asset page
 		if project and project['code'] in ('All', 'qvisten_assets', 'qvisten_characters',
 		                                   'assetlib', 'assetlib_demo', 'mayarigs')\
 		   and page_type not in standalone_pages:

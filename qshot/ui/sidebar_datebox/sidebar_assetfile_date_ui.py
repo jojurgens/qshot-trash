@@ -2,7 +2,6 @@
 from qshot.qsix import unicode
 from qshot import PACKAGE_ROOT
 from qshot.qt import QtCore, QtGui
-from qshot.qsix import unicode
 def tr(x, text, *xxx):
 	return text
 
@@ -21,7 +20,7 @@ class Ui_Form(object):
 
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
-		Form.resize(220, 130)
+		Form.resize(220, 161)
 		Form.setMaximumSize(QtCore.QSize(220, 16777215))
 
 		self.verticalLayout_4 = QtGui.QVBoxLayout(Form)
@@ -33,7 +32,7 @@ class Ui_Form(object):
 		self.verticalLayout_4.addWidget(self.enableFilters)
 
 		self.widget = QtGui.QWidget(Form)
-		self.widget.setEnabled(False)
+		self.widget.setEnabled(True)
 		self.widget.setObjectName(_fromUtf8("widget"))
 
 		self.verticalLayout_2 = QtGui.QVBoxLayout(self.widget)
@@ -234,18 +233,37 @@ class Ui_Form(object):
 		self.horizontalLayout_6.setObjectName(_fromUtf8("horizontalLayout_6"))
 
 		self.l_column = QtGui.QLabel(self.widget)
-		self.l_column.setEnabled(False)
+		self.l_column.setEnabled(True)
 		self.l_column.setObjectName(_fromUtf8("l_column"))
 		self.horizontalLayout_6.addWidget(self.l_column)
 
-		self.w_column = QtGui.QComboBox(self.widget)
-		self.w_column.setEnabled(False)
-		self.w_column.setObjectName(_fromUtf8("w_column"))
-		self.w_column.addItem(_fromUtf8(""))
-		self.w_column.addItem(_fromUtf8(""))
-		self.w_column.addItem(_fromUtf8(""))
-		self.horizontalLayout_6.addWidget(self.w_column)
+		self.w_filter_column = QtGui.QComboBox(self.widget)
+		self.w_filter_column.setEnabled(True)
+		self.w_filter_column.setObjectName(_fromUtf8("w_filter_column"))
+		self.w_filter_column.addItem(_fromUtf8(""))
+		self.w_filter_column.addItem(_fromUtf8(""))
+		self.w_filter_column.addItem(_fromUtf8(""))
+		self.horizontalLayout_6.addWidget(self.w_filter_column)
 		self.verticalLayout_2.addLayout(self.horizontalLayout_6)
+
+		self.horizontalLayout_7 = QtGui.QHBoxLayout()
+		self.horizontalLayout_7.setObjectName(_fromUtf8("horizontalLayout_7"))
+
+		self.b_setThisMonth = QtGui.QPushButton(self.widget)
+		self.b_setThisMonth.setEnabled(True)
+		self.b_setThisMonth.setObjectName(_fromUtf8("b_setThisMonth"))
+		self.horizontalLayout_7.addWidget(self.b_setThisMonth)
+
+		self.b_setThisWeek = QtGui.QPushButton(self.widget)
+		self.b_setThisWeek.setEnabled(True)
+		self.b_setThisWeek.setObjectName(_fromUtf8("b_setThisWeek"))
+		self.horizontalLayout_7.addWidget(self.b_setThisWeek)
+
+		self.b_setToday = QtGui.QPushButton(self.widget)
+		self.b_setToday.setEnabled(True)
+		self.b_setToday.setObjectName(_fromUtf8("b_setToday"))
+		self.horizontalLayout_7.addWidget(self.b_setToday)
+		self.verticalLayout_2.addLayout(self.horizontalLayout_7)
 
 		self.horizontalLayout_4 = QtGui.QHBoxLayout()
 		self.horizontalLayout_4.setObjectName(_fromUtf8("horizontalLayout_4"))
@@ -254,6 +272,7 @@ class Ui_Form(object):
 		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
 
 		self.w_before_after = QtGui.QComboBox(self.widget)
+		self.w_before_after.setEnabled(True)
 		self.w_before_after.setObjectName(_fromUtf8("w_before_after"))
 		self.w_before_after.addItem(_fromUtf8(""))
 		self.w_before_after.addItem(_fromUtf8(""))
@@ -267,6 +286,7 @@ class Ui_Form(object):
 		self.horizontalLayout_2.addItem(spacerItem)
 
 		self.w_end_date_enable = QtGui.QCheckBox(self.widget)
+		self.w_end_date_enable.setEnabled(True)
 		self.w_end_date_enable.setMaximumSize(QtCore.QSize(45, 16777215))
 		self.w_end_date_enable.setObjectName(_fromUtf8("w_end_date_enable"))
 		self.horizontalLayout_2.addWidget(self.w_end_date_enable)
@@ -277,6 +297,7 @@ class Ui_Form(object):
 		self.verticalLayout_3.setObjectName(_fromUtf8("verticalLayout_3"))
 
 		self.w_start_date = QtGui.QDateEdit(self.widget)
+		self.w_start_date.setEnabled(True)
 		self.w_start_date.setMinimumSize(QtCore.QSize(101, 0))
 		self.w_start_date.setDate(QtCore.QDate(2016, 6, 1))
 		self.w_start_date.setCalendarPopup(True)
@@ -296,19 +317,19 @@ class Ui_Form(object):
 
 		self.retranslateUi(Form)
 		self.w_before_after.setCurrentIndex(2)
-		QtCore.QObject.connect(self.enableFilters, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.widget.setEnabled)
-		QtCore.QObject.connect(self.enableFilters, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.l_column.setEnabled)
-		QtCore.QObject.connect(self.enableFilters, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_column.setEnabled)
-		QtCore.QObject.connect(self.w_end_date_enable, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_end_date.setEnabled)
+		self.w_end_date_enable.clicked.connect(self.w_end_date.setEnabled)
 		QtCore.QMetaObject.connectSlotsByName(Form)
 
 	def retranslateUi(self, Form):
 		Form.setWindowTitle(_translate("Form", "Form", None))
-		self.enableFilters.setText(_translate("Form", "Search by date", None))
+		self.enableFilters.setText(_translate("Form", "Search by Date", None))
 		self.l_column.setText(_translate("Form", "Search for", None))
-		self.w_column.setItemText(0, _translate("Form", "Status Changed", None))
-		self.w_column.setItemText(1, _translate("Form", "File Saved", None))
-		self.w_column.setItemText(2, _translate("Form", "Date Added", None))
+		self.w_filter_column.setItemText(0, _translate("Form", "Status Changed", None))
+		self.w_filter_column.setItemText(1, _translate("Form", "File Saved", None))
+		self.w_filter_column.setItemText(2, _translate("Form", "Date Added", None))
+		self.b_setThisMonth.setText(_translate("Form", "This Month", None))
+		self.b_setThisWeek.setText(_translate("Form", "This Week", None))
+		self.b_setToday.setText(_translate("Form", "Today", None))
 		self.w_before_after.setItemText(0, _translate("Form", "On/Before", None))
 		self.w_before_after.setItemText(1, _translate("Form", "On", None))
 		self.w_before_after.setItemText(2, _translate("Form", "On/After", None))

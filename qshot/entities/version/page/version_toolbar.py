@@ -24,6 +24,18 @@ class ToolBar(tb3.ToolBar,
 	def _addToolBarItems(self):
 		self._log.debug('')
 		qth.createSpacer(self.mainLayout, 10, 1, False)
+
+		if self.project['code']=='all_versions':
+			for label, dateRange in (('Today', 'today'),
+									 ('This Week', 'this_week'),
+									 ('This Month', 'this_month')):
+				qtw.PushButton(self, label,
+							   parentLayout = self.mainLayout,
+							   clicked=lambda dateRange: \
+							   self.runCommandSignal.emit('allVersionsToolbar',
+														  {'what': dateRange}))
+			qth.createSpacer(self.mainLayout, 10, 1, False)
+
 		self.addPlayButton(None, self.mainLayout, label='')
 		self.addPlaySelectedButton(None, self.mainLayout, label='')
 		self.addQuickPlayButton(None, self.mainLayout, label='')
@@ -41,7 +53,7 @@ class ToolBar(tb3.ToolBar,
 		else:
 			self.stepCombo = None
 
-		if dbconfig.show_render_page.getbool(self.config_page.project['id']):
+		if dbconfig.show_qube_page.getbool(self.config_page.project['id']):
 			qth.createSpacer(self.mainLayout, 10, 1, False)
 			self.renderDialogButton = \
 				qtw.PushButton(self, 'Renders',

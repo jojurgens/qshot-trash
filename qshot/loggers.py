@@ -265,6 +265,7 @@ for x in _EXTRA_LOGGERS:
 	getLogger('qshot.'+x).setLevel(INFO)
 
 def setLevel(level):
+	import qshot
 	qshot.RAISE_HELL('QSHOT_LOGGER.setLevel')
 	QSHOT_LOGGER.setLevel(level)
 

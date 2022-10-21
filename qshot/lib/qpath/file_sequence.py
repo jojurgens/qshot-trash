@@ -196,9 +196,9 @@ def padding(files, format=None, errors='strict'):
 	   '%03d'
 	'''
 	if hasattr(files[0], 'path'):
-		files = map(pathstr.splitnum, [f.path for f in files])
+		files = map2(pathstr.splitnum, [f.path for f in files])
 	else:
-		files = map(pathstr.splitnum, files)
+		files = map2(pathstr.splitnum, files)
 	lengths = [len(f[1]) for f in files]
 	lengths = set(lengths)
 	if len(lengths)>1:

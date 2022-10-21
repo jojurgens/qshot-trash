@@ -10,6 +10,7 @@ import qshot.gui.sidebar.sidebar_datebox as sidebar_datebox
 import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist
 import qshot.entities.version.page.version_filter_presets as filter_presets
 import qshot.config.tasks as config_tasks
+from qshot.qsix import map2
 
 
 class SideBarGui(sidebar.SideBarGui):
@@ -34,7 +35,50 @@ class SideBarGui(sidebar.SideBarGui):
 		self.mainLayout.insertWidget(0, self.presetWidget)
 
 
-PROJEX_PROJECTBOX = False
+PROJEX_PROJECTBOX = True
+import qshot.gui.sidebar.sidebar_box_projex as sidebar_box_projex
+
+class ProjectBox(sidebar_box_projex.XTreeFilterBox):
+	def populate(self, *x, **xx):
+		from qshot.api import execute_query
+		from qshot.api.cache import ProjectCache2
+		from qshot.api.project import get_project_icon
+		active_projects = ProjectCache2.active_projects
+		active_projects_with_versions = execute_query(
+			'SELECT project_id FROM Version'
+			' WHERE project_id IN (%s)'
+			' AND retired != 1'
+			' GROUP BY project_id'
+			% ','.join(map2(str, [x.id for x in  active_projects]))
+		)
+		active_projects_with_versions \
+			= [x['project_id'] for x in active_projects_with_versions]
+		result = []
+		for x in ProjectCache2.active_projects:
+			if x.id in active_projects_with_versions \
+			   and x.code not in ('BANAN', 'heltsuper'):
+				icon = get_project_icon(x)
+				entry = {
+					'code': x['code'],
+					'name': x['name'],
+					'project_id': x['id'],
+					'icon': icon.QIcon if icon else None
+				}
+				result.append(entry)
+		super(ProjectBox, self).populate(result)
+
+	def getCondition(self, caller='?', ignore=None, returnEmpty=False):
+		return super(ProjectBox, self).getCondition(caller, ignore, returnEmpty)
+
+	def getGuiValues(self):
+		filter_operator = getattr(self, '_filter_operator', 'is')
+		values = [x['project_id'] for x in self.listWidget.selectedData()]
+		return {self.what: {'code': self.what,
+		                    'enabled': True,
+		                    'negate': False,
+		                    'operator': filter_operator,
+		                    'value': values}}
+
 
 class SideBar(sidebar.SideBar):
 	page_type = 'Version'
@@ -43,7 +87,7 @@ class SideBar(sidebar.SideBar):
 	_defaultCollapseState = {
 	    'seqlist': False,
 	    'step': False,
-	    'dates': True,
+	    'dates': False,
 	    c.sb_tasks: True,
 	    'layer': True,
 	    'status': True,
@@ -61,30 +105,32 @@ class SideBar(sidebar.SideBar):
 
 	def _boxConfig2018(self):
 		bx18 = qshot.odict()
-		if self.config_page['projectname']=='all_versions':
-			pass
-			#if PROJEX_PROJECTBOX:
-			#	import qshot.gui.sidebar.sidebar_box_projex as sidebar_box_projex
-			#	from qshot.entities.qclock.page.qclock_sidebar import funky_sqla_select
-			#	bx18['projectname'] = {
-			#		'boxClass': sidebar_box_projex.XTreeFilterBox,
-			#		'boxTitle': 'Project',
-			#		'dataGetter': lambda **xx: funky_sqla_select(['projectname', 'project_id'], **xx),
-			#		'boxSuper': 'ListFilterBox',
-			#		'height': 200}
-			#	##elif TASKJ_PROJECTBOX:
-			#	##	import qshot.entities.task.page.task_sidebar_box as taskbox
-			#	##	bx18['projectname'] =  taskbox.ProjectBox(self, 'projectname')
+		if self.config_page['projectname']=='all_versions' and PROJEX_PROJECTBOX:
+			bx18['project_id'] = {
+				'boxClass': ProjectBox,
+				'boxTitle': 'Project',
+				'boxSuper': 'ListFilterBox',
+				'height': 200
+			}
 		else:
 			bx18['seqlist'] = {'boxClass': sidebar_seqlist.Box_SeqList,
 							   'boxTitle': 'Sequence'}
 
+		# ---------------------------------------------------------------------
+		# DATES
+		bx18[c.sb_date2] = {
+		    'boxClass': sidebar_datebox.VersionDateBox,
+		    'boxTitle': 'Date',
+		    'what': c.sb_date2,
+		    'APPX': self.app18
+		}
 		# ---------------------------------------------------------------------
 		# Step
 		steps3 = config_tasks.get_steps('Shot', self.config_page['projectname'], playable=True)
 
 		# HACK @049231 - show render step, not light
 		# 2019-01-01 this is still in use
+		# 2022-10-03 yep
 		if not any([x['code']=='render' for x in steps3])\
 		   and any([x['code']=='light' for x in steps3]):
 			for i, x in enumerate(steps3):
@@ -109,14 +155,6 @@ class SideBar(sidebar.SideBar):
 		    'values': statuses,
 		    'maximumHeight': 200,
 		    'boxSuper': 'ListFilterBox'
-		}
-		# ---------------------------------------------------------------------
-		# DATES
-		bx18[c.sb_date2] = {
-		    'boxClass': sidebar_datebox.VersionDateBox,
-		    'boxTitle': 'Date',
-		    'what': c.sb_date2,
-		    'APPX': self.app18
 		}
 		# ---------------------------------------------------------------------
 		# TASKS
@@ -166,9 +204,6 @@ class SideBar(sidebar.SideBar):
 			'maximumHeight': 50,
 			'boxSuper': 'ListFilterBox'
 		}
-
-##		self.setBoxDefaults(bx18)
-
 		return bx18
 
 	def _addLayerBox(self, steps3):
@@ -215,7 +250,8 @@ class SideBar(sidebar.SideBar):
 		sidebar.SideBar._afterSideBarBuild(self) # super
 
 		if self.config_page['project']['status']=='Active':
-			# There's no point showing on finished projects, since task will all be done
+			# There's no point showing task filters on finished projects,
+			# since tasks will all be done
 			self.gui._addPresetCombo()
 
 			settings = self.sideBarPrefs
@@ -229,12 +265,18 @@ class SideBar(sidebar.SideBar):
 		def populateBoxes(self, forceRefresh=False):
 			# Experiment
 			getterArgs = {}
-
 			if self.getterArgs != getterArgs or forceRefresh:
 				for box in self.boxes.values():
 					if hasattr(box, '_populateXListFilterBox'):
 						box._populateXListFilterBox(**getterArgs)
 			self.getterArgs = getterArgs
+
+	def applySidebarSettings(self):
+		prefs = self.sideBarPrefs
+		if not prefs.get('prefsOverride-2022-10-03-sidebar_boxCollapsed'):
+			prefs.pop(c.sidebar_boxCollapsed, None)
+			prefs['prefsOverride-2022-10-03-sidebar_boxCollapsed'] = True
+		super(SideBar, self).applySidebarSettings()
 
 
 class StepBox(sidebar_box2.ListFilterBox):
