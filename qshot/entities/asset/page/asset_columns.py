@@ -109,45 +109,45 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 			columns.insert(index+1, (c.CUSTCOL_SWORD, 'Sword off', 'bool', True,  {}))
 			columns.insert(index+1, (c.CUSTCOL_HANDS, 'Hands off', 'bool', True,  {}))
 
+		pathColumns = {'hidden': True, 'private': not qshot.DEBUGMODE, 'columnGroup': 'Files'}
+
 		columns.extend([
 		    path_columns.AssetPathColumn(code = 'path_root',
 		                                 nicename = 'Root Folder',
 		                                 html = True,
 		                                 cellContextMenu = path_columns.AssetPathMenu,
-		                                 hidden = True,
 										 editable=True,
-		                                 columnGroup = 'Files'),
+		                                 **pathColumns),
 		    path_columns.AssetPathColumn(code = 'path_ref',
 		                                 nicename = 'Master File',
 		                                 html = True,
 		                                 cellContextMenu = path_columns.AssetPathMenu,
 										 editable=True,
-		                                 hidden = True,
-		                                 columnGroup = 'Files'),
-			##('_path_meta',      'Path Metadata', 'str',    True,  {'wordwrap': True,
-		    ##                                                       'html':True,
-		    ##                                                       'hidden': True,
-		    ##                                                       'includeInExport': False,
-		    ##                                                       'columnGroup': 'Files'
-		    ##                                                       }),
-            ##
+		                                 **pathColumns),
+			('_path_meta',      'Path Metadata', 'str',    True,  {'wordwrap': True,
+		                                                           'html': True,
+		                                                           'hidden': True,
+		                                                           'private': True,
+		                                                           'includeInExport': False,
+		                                                           'columnGroup': 'Files'
+		                                                           }),
+
 		    path_columns.AssetPathColumn2(code = 'path',
 		                                  html = True,
 		                                  cellContextMenu = path_columns.AssetPathMenu2,
-		                                  hidden = False,
 		                                  editable = False,
 		                                  copyText = True,
 		                                  width = 200,
-		                                  columnGroup = 'Files'),
+		                                 **pathColumns),
 
-			('root_exists',   'AssetDir Exists',       'int',  True,  {'hidden': True, 'columnGroup': 'Files'}),
-			('root_default',  'AssetDir Default',      'int',  True,  {'hidden': True, 'private': not qshot.DEV, 'columnGroup': 'Files'}),
-			('rig_exists',    'Rig Exists',            'int',  True,  {'hidden': True, 'columnGroup': 'Files'}),
-			('rig_default',   'Rig Default',           'int',  True,  {'hidden': True, 'private': not qshot.DEV, 'columnGroup': 'Files'}),
+			('root_exists',   'AssetDir Exists',       'int',  True,  pathColumns),
+			('root_default',  'AssetDir Default',      'int',  True,  pathColumns),
+			('rig_exists',    'Rig Exists',            'int',  True,  pathColumns),
+			('rig_default',   'Rig Default',           'int',  True,  pathColumns),
 
-			('url',           'Url',    'str',        True,  {'wordwrap': True,
-		                                                    'html':True,
-		                                                    'hidden':False}),
+			#('url',           'Url',    'str',        True,  {'wordwrap': True,
+		    #                                                  'html':True,
+		    #                                                  'hidden': True}),
 		])
 		return columns
 
