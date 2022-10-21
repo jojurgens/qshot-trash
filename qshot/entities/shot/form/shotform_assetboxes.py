@@ -294,11 +294,6 @@ class AssetBox(QtGui.QWidget):
 
 import qshot.gui.widgets.tagEditor as tagEditor
 if not tagEditor.BETA1 or tagEditor.KENNETHCRASH:
-	##class AssetCompleter(tagEditor.TagCompleter4):
-	##	def __init__(self, assetType, assets, parent):
-	##		words = [x['code'] for x in assets if x['type'].lower()==assetType.lower()]
-	##		tagEditor.TagCompleter4.__init__(self, words, parent) # super
-	##else:
 	class AssetCompleter(tagEditor.Completer):
 		def __init__(self, words, parent, APP, assetType, assets):
 			words = [x['code'] for x in assets if x['type'].lower()==assetType.lower()]

@@ -13,7 +13,7 @@ from qshot.qt import QtGui, QtCore, Qt
 tm = time.time()
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
-from qshot import Path
+from qshot import Path, Path as QPath
 import qshot.qt.spyder.lib.qthelpers as spy
 import qshot.qt.spyder.explorer as spyder_explorer
 import qshot.qt.spyder.icon_manager as ima
@@ -220,7 +220,7 @@ class ExplorerWidget(QtGui.QWidget):
 ##		vlayout.insertWidget(1, self.warningLabel)
 
 	def on_selection_changed(self, paths):
-		self._log.debug('')
+		self._log.nag('')
 		if paths:
 			if self.sub_panel:
 				# Removed the tabs - only have self.tab_fileinfo now. Just keeping this in case I change my mind
@@ -232,7 +232,7 @@ class ExplorerWidget(QtGui.QWidget):
 				self.tab_fileinfo.load(paths[0])
 
 	def set_url_field(self, path, blockSignals=None):
-		self._log.debug('')
+		self._log.nag('')
 		if blockSignals:
 			self.toolbar.adress_field.blockSignals(True)
 		self.toolbar.adress_field.setText(path)
@@ -252,6 +252,21 @@ class ExplorerWidget(QtGui.QWidget):
 
 		if isinstance(data, dict):
 			data = [data]
+
+		if entity_type==qshot.constants.DEADLINE_PAGETYPE:
+			path = data[0]['OutDir'].split(',')
+			if path:
+				path = QPath(path[0])
+				if path.isfile():
+					path = path.parent
+				self.show_widgets(yes_really_do_it_hack=True)
+				if all([os.name=='nt',
+						path[0] in ('/', '\\'), path[1] not in ('/', '\\')]):
+					path = '/' + path
+				self.chdir(path)
+			else:
+				self.hide_widgets()
+			return
 
 		# todo: whole what/self.what thing is confusing
 		# todo: This is all just one gigantic spaghetti code cluster fuck
@@ -291,8 +306,9 @@ class ExplorerWidget(QtGui.QWidget):
 
 	def show_widgets(self, yes_really_do_it_hack=True):
 		if not yes_really_do_it_hack:
+			qshot.RAISE_HELL('what sick joke is this')
 			return
-		self._log.debug('')
+		self._log.nag('')
 		self.toolbar.show()
 		self.treewidget.show()
 		if self.sub_panel:
@@ -669,7 +685,7 @@ class ToolBar(QtGui.QToolBar):
 	def set_button_visibility(self, entity_type):
 		if not self.buttons:
 			return
-		self._log.debug('set_button_visibility %s'%entity_type)
+		self._log.nag('set_button_visibility %s'%entity_type)
 		for k, thing in self.buttons.items():
 			thing.setVisible(thing.entity_type==entity_type)
 

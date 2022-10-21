@@ -5,7 +5,8 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 from qshot import loggers as loggers, icons2 as qicons
 from qshot.gui.sidebar import sidebar_box2 as sidebar_box2
-from qshot.entities.shot.page import shot_sidebar_scratch as scratch
+
+from . import shot_sidebar_scratch as scratch
 
 class Box_Qube(sidebar_box2.Box2):
 	def __init__(self, parent, *args, **kwargs):

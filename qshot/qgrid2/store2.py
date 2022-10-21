@@ -1,3 +1,6 @@
+"""
+This code is very hard to understand, though it works quite well. Good luck!
+"""
 from __future__ import print_function, absolute_import
 
 __all__ = ['GroupingStore']
@@ -27,6 +30,7 @@ else:
 	_TIMING = False
 
 _SKIP_QSHOT_CRAP = True
+_DEADLINE_BATCH_SORT = 1
 
 class RowStore(object):
 	_log = loggers.getLogger('qshot.qgrid.store.RowStore')
@@ -226,20 +230,48 @@ class GroupingStore(object):
 			self.rootItem.setStore(self.mainStore)
 		else:
 			self.setupGrouping()
-		_ROOTITEM = self.rootItem # debug
+
+	def _sortDeadJobBatchesTempHack(self, parentItem, numcol, direction):
+		sortableGroupList = []
+		colConfig = self.COLUMNS.get(numcol)
+
+		for gr in parentItem._store.items:
+			if _DEADLINE_BATCH_SORT==2:
+				childRowDates = [child.sourceData[colConfig.code]
+								 for child in gr.childRows()]
+			else:
+				childRowDates = [child.sourceData['Date']
+								 for child in gr.childRows()]
+			if _DEADLINE_BATCH_SORT==2:
+				dateToSortBy = max(childRowDates) if direction==1 else min(childRowDates)
+			else:
+				dateToSortBy = max(childRowDates)
+			sortableGroupList.append((dateToSortBy, gr))
+		ITEMS = parentItem._store.items[:]
+		ITEMS2 = sorted(sortableGroupList)
+		if _DEADLINE_BATCH_SORT==1:
+			ITEMS2.reverse()
+		del parentItem._store.items[:] # oh, i dont know...
+		parentItem._store.items.extend([group for sortValue, group in ITEMS2])
+		#import pprint
+		#pprint.pprint([group for sortValue, group in ITEMS2])
 
 	def groupStoreSort(self, parent, numcol, direction, is_summary_column=False,
 	                   sortConfigRefactoring=None):
 		# also called by flat grids
 		self._log.debug('')
 		tm = time.time()
+
 		assert parent is self.rootItem
 		if self.modelGroupBy2:
 			# Sort group rows on the groupKey. Bit hacky
 			groupsOnThisLevelMyGod = self.rootItem._store.items
-			sortGroups = sorted(groupsOnThisLevelMyGod,
-			                    key=lambda x: x.groupDefinition.groupSortValue)
-			self.rootItem._store.items = sortGroups
+			if '|Batch-' in groupsOnThisLevelMyGod[0].groupDefinition.key:
+				self._sortDeadJobBatchesTempHack(self.rootItem, numcol, direction)
+			else:
+				sortGroups = sorted(groupsOnThisLevelMyGod,
+									key=lambda group: group.groupDefinition.groupSortValue) # groupsOnThisLevelMyGod[0].groupDefinition.groupSortValue
+				self.rootItem._store.items = sortGroups
 			##print('Original:\n' + '\n'.join(['%s (groupSort: %s)' % (x, x.groupSortValue)
 			##                                for x in groupsOnThisLevelMyGod]))
 			##print('Sorted:\n' + '\n'.join(['%s (groupSort: %s)' % (x, x.groupSortValue)
@@ -266,15 +298,18 @@ class GroupingStore(object):
 		for item in parent.childItems: # item = GroupItem
 			if item._store:
 				if all([isinstance(child, qgrid_model.GroupItem) for child in item.childItems]):
-					# Sort group rows on the groupKey. Bit hacky
-					sortGroups = sorted(item._store.items, key=lambda x: x.groupKey) # item.childItems
-					# note: item._store.items and item.childItems are the same
-					item._store.items = sortGroups
+					if '|Batch-' in item.childItems[0].groupDefinition.key:
+						self._sortDeadJobBatchesTempHack(item, numcol, direction)
+					else:
+						# Sort group rows on the groupKey. Bit hacky
+						sortGroups = sorted(item._store.items, key=lambda x: x.groupKey) # item.childItems
+						# note: item._store.items and item.childItems are the same
+						item._store.items = sortGroups
 
 					# Now, sort the children of each group
 					self._sortGroupChildren(item, numcol, direction, is_summary_column)
 				elif len(item._store.items) > 1:
-					assert isinstance(item._store, RowStore)
+					isinstance(item._store, RowStore)
 					item._store._rowStoreSort(parent, numcol, direction, is_summary_column)
 
 	def setupGrouping(self, caller='GroupingStore'):
@@ -352,6 +387,26 @@ class GroupingStore(object):
 		self._logTime.debug('setupGrouping total: {0:.2f} sec'.format(time.time()-tm_total))
 		if _TIMING:
 			_TIMING['GroupingStore 1z setupGrouping total'] = time.time()-tm_total
+
+##			if all([isinstance(it, qgrid_model.GroupItem) for it in item._store.items[0]]):
+##
+##
+##				if
+
+
+##		for rootChild in self.rootItem._store.items:
+		#groupsByLevel = {}
+		## FIXME: self.flatGroupList.groups contains groupDefinitions, not groupItems
+		##        should we store those somewhere else well?
+		#for group in self.flatGroupList.groups.values():
+		#	level = group.groupLevel
+		#	groupsByLevel.setdefault(level, [])
+		#	groupsByLevel[level].append(group)
+		#for groupsInLevel in groupsByLevel.values():
+		#	if '|Batch-' in groupsInLevel[0].key:
+		#		group
+		#
+
 
 	def _createGroupItem(self, groupDefinition, parentItem, caller):
 		"""Called by setupGrouping(). Also calls itself recursively when making subGroups."""
@@ -747,13 +802,17 @@ class _FlatGroupList(object):
 
 def _groupHeader_entity_type(items):
 	entity_types = []
-	s = ['','s'][len(items)>1]
+	s = 's' if len(items)>1 else ''
 	#print '_groupHeader_entity_type', len(items)
 	for item in items:
 		sourcedata = item.sourceData
 		if sourcedata.get('entity_type'):
 			entity_types.append(sourcedata['entity_type'])
-	if len(set(entity_types))==1:
+	entity_types = list(set(entity_types))
+
+	if entity_types==[qshot.constants.DEADLINE_ENTITY_TYPE]:
+		return 'job' + s
+	if len(entity_types)==1:
 		if entity_types[0] in ('Skattefunn', 'Qa_hours', 'TaskWork', 'QClock'):
 			return [' entry', ' entries'][len(items)>1]
 		return entity_types[0].lower() + s

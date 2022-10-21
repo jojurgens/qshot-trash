@@ -524,7 +524,7 @@ class ProjectNavBar(object):
 		projectname = (project['code'] if project else None)
 		LOG.nag('projectChanged %s' % projectname)
 		hideTabs = ['Home', 'Task', 'Scene', 'Cutlist', 'Playlist',
-		            'Cut', 'Take', 'Movie', 'Render', 'Slate', 'Element']
+		            'Cut', 'Take', 'Movie', 'Slate', 'Element']
 
 		goToHell = (
 			'2020_for_our_air 2020_partnertrailer accellerator aukrustdoku'
@@ -545,10 +545,6 @@ class ProjectNavBar(object):
 		if projectname in qsconfig.projects.has_takes: # dbconfig
 			LOG.nag('Show Take tab')
 			hideOverride.append('Take')
-
-		if project and dbconfig.show_render_page.getbool(project['id']):
-			LOG.nag('Show Render tab')
-			hideOverride.append('Render')
 
 		hideOverride.append('Playlist')
 		#if projectname in qsconfig.projects.has_cutlists:

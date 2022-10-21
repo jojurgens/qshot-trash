@@ -526,6 +526,14 @@ class Controller(QtCore.QObject):
 		Rows that aren't already displayed are inserted if ``insertNew` is True.
 		Only columns specified in each ``rowData`` entry are modified - the rest
 		are left untouched.
+
+		When just updating columns, it is sufficient to pass just row id and
+		the changed data.::
+
+		   [{'comment': u'nissebolle', 'id': 94139},
+		    {'comment': u'nissebolle', 'id': 94140}]
+
+		If the goal is to insert new rows, the whole shebang should be passed
 		"""
 		if not secret:
 			qshot.RAISE_HELL('Dont call Rowdata.update directly')

@@ -197,6 +197,15 @@ class FunkyCore(qtw.Base):
 		self.move((resolution.width() / 2) - (self.frameSize().width() / 2),
 			              (resolution.height() / 2) - (self.frameSize().height() / 2))
 
+	def moveToMouse(self, offsetX=0, offsetY=20, centered=True):
+		point = self.mapFromGlobal(QtGui.QCursor.pos())
+		if centered:
+			x = point.x() - int(self.width()/2) + offsetX
+		else:
+			x = point.x() + offsetX
+		y = point.y() + offsetY
+		self.move(x, y)
+
 	if 0:
 		def _SETTINGS______________________________________________(self): self
 

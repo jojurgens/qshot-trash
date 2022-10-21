@@ -357,11 +357,11 @@ class Context(object):
 		##else:
 		######################################import qtemplates.asset as asp
 		######################################paths = asp.default_files(self.entity, steps=steps, flatten=True)
-		
+
 		import qshot.projectpaths.assetpath2 as asp
 		reload(asp)
 		paths = asp.default_files_so_fucking_deprecated(self.entity, steps=steps, flatten=True)
-			
+
 		if what in ('master', 'work', 'dev'):
 			return [f for f in paths if f.is_master]
 		elif what in ('pub', 'public', 'publish'):
@@ -408,7 +408,7 @@ def _handle_error(message, error_level='strict'):
 	elif error_level=='strict':
 		raise ResolveError(message)
 
-def _extract_from_path(path, errors='strict', entity=True, step=True, tasks=False, caller=''):
+def _extract_from_path(path, errors='warn', entity=True, step=True, tasks=False, caller=''):
 	tm = time.time()
 	import qshot.projectpaths.resolve_path2 as resolve
 	from qshot.api import _fnd, find_one
@@ -442,7 +442,7 @@ def _extract_from_path(path, errors='strict', entity=True, step=True, tasks=Fals
 
 	if entity_type == 'Asset':
 		if step or tasks:
-			step2 = resolve.asset_step(path, project, errors='warn')
+			step2 = resolve.asset_step(path, project, errors=errors)
 		else:
 			step2 = ''
 
@@ -535,7 +535,7 @@ def get_context(first, second=None):
 def entity_from_path(path, errors='strict', caller=''):
 	return _extract_from_path(path, errors, step=False, tasks=False, caller=caller)
 
-def context_from_path(path, caller='', errors='strict'):
+def context_from_path(path, caller='', errors='ignore'):
 	entity, step, tasks = _extract_from_path(path=path, errors=errors,
 	                                         tasks=True, caller=caller)
 

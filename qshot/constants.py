@@ -58,16 +58,19 @@ class actions:
 # page configs:
 HAS_NOTES = 'has_notes'
 
-qube_open_destdir   = 'qube_open_destdir'
-qube_open_sourcedir = 'qube_open_sourcedir'
-qube_play           = 'qube_play'
-qube_assprobe       = 'qube_assprobe'
-qube_assprobe_copy  = 'qube_assprobe_copy'
-qube_block_purge    = 'qube_block_purge'
-qube_block_finish   = 'qube_block_finish'
-qube_unblock        = 'qube_unblock'
-qube_kill           = 'qube_kill'
-qube_override_status= 'qube_override_status'
+class deadline:
+	command        = 'command'
+	open_destdir   = 'open_destdir'
+	play           = 'play'
+	#block_purge    = 'block_purge'
+	#block_finish   = 'block_finish'
+	#unblock        = 'unblock'
+	#kill           = 'kill'
+	set_clipboard  = 'qube_copy_to_clipboard'
+
+DEADLINE_PAGETYPE   = 'DeadJob'
+DEADLINE_ENTITY_TYPE= 'DeadJobType'
+
 # debugging app connections
 app_check_need = True
 
@@ -109,6 +112,9 @@ sbv_status = 'status'
 # asset sidebar boxes
 sb_asset_type = 'assetType2'
 sb_asset_subtype = 'assetSubType'
+
+# deadline sidebar boxes
+sb_deadline_stuff = 'qube'
 
 # bunch of different actions and commands
 GALLERY_SCREENGRAB = 'gallery_screengrab'

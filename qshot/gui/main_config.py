@@ -207,7 +207,9 @@ class GuiConfig(object):
 		# Some kind of fuckedup SQL error causes massive startup failure if initial page is Take
 		if self.savedQsettings.get('initial_page') == 'Take':
 			self.savedQsettings['initial_page'] = 'Shot'
-		_PREFSLOG.debug('Read settings in %s seconds'%round(time.time()-tm, 4))
+		if self.savedQsettings.get('initial_page') == 'Deadline':
+			self.savedQsettings['initial_page'] = qshot.constants.DEADLINE_PAGETYPE
+		_PREFSLOG.debug('Read settings in %s seconds' % round(time.time()-tm, 4))
 
 	def set_defaults(self):
 		_PREFSLOG.debug('')
@@ -411,6 +413,7 @@ def _fix_string_bools(x):
 
 class SettingsMenu(QtGui.QMenu):
 	_what = 'playback'
+
 	settingChanged = QtCore.Signal(dict)
 
 	def __init__(self, parent, **kwargs):

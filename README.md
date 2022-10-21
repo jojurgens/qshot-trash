@@ -7,17 +7,31 @@ Now with new and better bugs
 
 3.7.8
 ----------------------
-*September 2022*
-* Play mov beta 2022
-* Split Rv playlist into qshot_playlist.py (will be completely refactored) 
-  and qshot_playlist_2021.py (older playback system, up to and including Kardemomme + Helt Super)
-* ProjectCache2 - loads all data; various cleaning
-* Cleaner ProjectMenu code that uses ProjectCache2
-* Custom Columns fixes - added all_entities argument to fetch cust cols  
-  more efficiently, for example on projects
-* QPlay fixes, move playback commands to top of menu, fixed shotlist Play Sequence command
-* Fixed loading deprecated Render page
-* qshot_playlist_legacy.py - playback code for older projects
+*October 2022*
+* Rv
+  - New mov playback option
+  - Fixed shotlist Play Sequence command
+  - Split Rv playlist into `qshot_playlist.py` (will be completely refactored) 
+    and `qshot_playlist_2021.py` (older playback system, for projects older than Momme/Super)
+  - Simplify args to `get_playlist_from_shotlist()`
+* Custom Columns
+  - User ProjectCache2
+  - Added `all_entities` argument to fetch cust cols more efficiently, for example on projects
+* ProjectCache2 
+  - New cleaned up version of ProjectCache with several improvements:
+    - Fetches ALL project data AND custom columns
+    - No funky helper methods
+    - Cleaner ProjectMenu code that uses ProjectCache2, getting rid of ProjectMenuButton2
+* Date filters
+  - Mega refactor Date filterboxes, some redesign
+  - Version Date FilterBox: Removed Oldest/Newest/Either radioButtons. Keeping shoot start/end on Slate datebox
+  - Version sidebar reset prefs for boxOrder, collapse - showing dates first
+* Misc
+  - All versions page - fixed loading, switch to other project, added projects filter box
+  - Project: Added brand, campaign, qshot columns
+  - Disable QProject on 3.7.8; load Project table from sql/user_projects/project.py
+  - Fixed loading deprecated Render page
+  - Fixed copying Asset thumbnails
 
 
 3.7.7
@@ -32,6 +46,7 @@ Now with new and better bugs
   - Quick prototype of page showing versions from ALL projects
   - Qt: setStrictObjectName()
   - Project configs (column values & icons for statuses, techiques, project type etc)
+  - Updated Skattefunn for 2022
 
 3.7.6
 ----------------------

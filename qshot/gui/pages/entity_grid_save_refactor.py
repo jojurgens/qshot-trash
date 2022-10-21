@@ -27,11 +27,24 @@ def emitSaveTaskSignal(self, what, column, value):
 			step = self.first.sourcedata['step']
 			for e in self.selectedEntities():
 				entities.append({
-				    '__code': e['code'], 'id': e['id'],
-				    '__step': step,
-				    c.HASH_TYPE: 'Task',
-				    column: value,
-				    '__'+c.grSave_saveTask: 'iw3dojwiojd'})
+					'__debug': (e['code'], step, 'iw3dojwiojd'),
+					'id': e['id'],
+					c.HASH_TYPE: 'Task',
+					column: value
+				})
+		elif self.first.sourcedata['entity_type'] == qshot.constants.DEADLINE_ENTITY_TYPE:
+			task_ids = []
+			step = '-03e2392-02sdk'
+			for e in self.selectedEntities():
+				if e['task_id'] and e['task_id'] not in task_ids:
+					entities.append({
+						'__debug': (e['code'], e['_id'], 'iw3dojwiojd'),
+						'id': e['task_id'],
+						'step':  e['step'],
+						c.HASH_TYPE: 'Task',
+						column: value
+					})
+					task_ids.append(e['task_id'])
 		else:
 			LOG.debug('%s - %s, %s' % (what, column, value))
 			step = self.first.kolumnConfig.step
@@ -40,18 +53,18 @@ def emitSaveTaskSignal(self, what, column, value):
 				task = tasks_by_step.get(step)
 				if task:
 					entities.append({
-						'__code': task['code'], 'id': task['id'],
-						'__step': step,
+						'__debug': (task['code'], step, '302jh230'),
+						'id': task['id'],
 						c.HASH_TYPE: 'Task',
-						column: value,
-						'__'+c.grSave_saveTask: '302jh230'})
+						column: value
+					})
 				else:
 					entities.append({
-						'__code': entity['code'], 'id': entity['id'],
-						'__step': step,
+						'__debug': ('NO_TASK', step, 'jUlebrUs22'),
+						'id': entity['id'],
 						c.HASH_TYPE: entity[c.ENTITY_TYPE],
-						column: value,
-						'__'+c.grSave_saveTask: '3u39ue'})
+						column: value
+					})
 
 		data = {
 	        'step': step,
@@ -101,14 +114,7 @@ def GRID_onDataChanged(self, column, entities, value, caller='', highlight=False
 	self._log.debug('%s - Tell app to save stuff on %s/%s' % (self._logName, entity_type, ids))
 
 	if entity_type=='QoreEntry':
-		# TOTAL HACK SHITBANG OH MY GOD
 		# Temp solution for saving hours to FileMaker.
-		# This will all be refactored BIGTIME but we need it to work now
-		# 2021-06-21
-		##if (qshot._RUNNING_QCLOCK2
-		##	and config.PASS_APP_TO_PAGES):
-		##	qshot.RAISE_HELL('QoreEntry - _RUNNING_QCLOCK2')
-
 		from qshot.apps.qclock_old import update_fm_activities, config
 		update_fm_activities.shitball(entities, column, value)
 		if not qshot._RUNNING_QCLOCK2:

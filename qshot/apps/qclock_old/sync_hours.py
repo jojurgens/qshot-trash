@@ -54,7 +54,7 @@ WHERE TaskWork.retired = FALSE{date_clause}{user_clause}
 # FixMe: this overlaps with get_activities(), doesn't it?
 SELECT_FM_ACTIVITY = """
 SELECT id, project_id, Name, label, qs_entity_type,
-       qs_step, qs_asset_type, ended_task
+       qs_step, qs_asset_type, ended_task, Number
   FROM qa_activities
 WHERE project_id={fm_project_id}
   AND qs_step = '{step}'{assettype_clause}""".strip()
@@ -486,7 +486,8 @@ class FilemakerData(object):
 		    ('sheet_year',         self.date.year),
 		    ('sheet_month',        self.date.month),
 		    ('sheet_activity_id',  self.activity['id']),
-		    ('sheet_employee_id',  self.fm_user_id),
+			('sheet_employee_id',  self.fm_user_id),
+			('activity_number',    self.activity['Number']),
 		    ('activity_name',      self.activity['Name']),
 		    ('activity_label',     self.activity['label']),
 		    ('project_name',       self.project['name']),

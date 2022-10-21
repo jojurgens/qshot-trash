@@ -3,7 +3,7 @@ from qshot import Path
 from qshot.apps import qproject
 
 _MODULES = {}
-_DEPRECATED_PAGES = ('render', 'qa_hours', 'qa_activities')
+_DEPRECATED_PAGES = ('qube', 'qa_hours', 'qa_activities')
 
 def get_page_module(page_type, projectname, what, default=None):
 	"""Dynamically import page modules"""
@@ -84,7 +84,7 @@ def _get_deprecated_page(page_type, projectname, what):
 	if qshot.PACKAGE_ROOT + '/resources/deprecated' not in sys.path:
 		sys.path.append(qshot.PACKAGE_ROOT + '/resources/deprecated')
 
-	if page_type=='render':
+	if page_type=='qube':
 		from render_page import get_module
 		return get_module(what)
 	else:

@@ -259,15 +259,17 @@ class LinkedVersionsTab(PagePanel):
 			print(err)
 
 	def loadPanel(self, parentPageData, secretArg=''):
-		if parentPageData[0]['entity_type']=='Task':
+		first = parentPageData[0]
+		if first['entity_type'] in ('Task', c.DEADLINE_ENTITY_TYPE):
+			project = first['project']['code'] if first['entity_type']=='Task' else None
 			# fixme: Support multi-selection
 			conditions = {
-				'project': parentPageData[0]['project']['code'],
+				'project': project,
 				'conditions': {
 					'operator': 'all',
 					'hello': 'LinkedVersionsTab.loadPanel',
-					'conditions': [['shot_id', 'is', parentPageData[0]['shot_id']],
-								   ['step', 'is', parentPageData[0]['step']]]
+					'conditions': [['shot_id', 'is', first['shot_id']],
+								   ['step', 'is', first['step']]]
 				}
 			}
 			self.content.loadManager.gigaLoad(conditions, clear=False,
@@ -390,7 +392,7 @@ class LinkedTasksTab(PagePanel):
 			shot_ids = list(set([x['shot_id'] for x in data]))
 			result = rd.find_tasks([['shot_id','is',shot_ids]])
 
-		elif page_type=='PlayItem':
+		elif page_type in ('PlayItem', c.DEADLINE_PAGETYPE):
 			shot_id = data[0]['shot_id']
 			if not shot_id:
 				# hmm... why aren't shot_id set on PlayItems?
@@ -563,3 +565,30 @@ class LinkedTakesTab(PagePanel):
 	def reload(self):
 		raise Exception('reload')
 		##self.content.pageGrid.reload()
+
+
+
+
+class DeadTaskTab(PagePanel):
+	_log = loggers.getLogger(__name__+'.LinkedShotsTab')
+
+	def loadPanel(self, parentPageData, secretArg=''):
+		parentSelection = self.parentSelectedEntities()
+		if parentSelection:
+			self.content.loadManager.gigaLoad({'JobID': self.parentSelectedEntities()[0]['_id']},
+				                              clear=False, caller='DeadTaskTab')
+		else:
+			self.content.clear()
+
+
+class DeadJobTab(PagePanel):
+	_log = loggers.getLogger(__name__+'.LinkedShotsTab')
+
+	def loadPanel(self, parentPageData, secretArg=''):
+		parentSelection = self.parentSelectedEntities()
+		if parentSelection:
+			self.content.loadManager.gigaLoad(
+			    {'Props.Batch': self.parentSelectedEntities()[0]['Batch'],},
+			    clear=False, caller='DeadTaskTab')
+		else:
+			self.content.clear()

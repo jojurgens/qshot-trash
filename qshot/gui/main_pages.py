@@ -45,7 +45,8 @@ class PageManager(QtGui.QWidget):
 	    'Take': {},
 	    'Version': {},
 	    'Movie': {},
-	    'Render': {},
+	    'Deadline': {},
+	    'Qube': {},
 	    'Playlist': {},
 	    'Cutlist': {},
 	    qshot.constants.GALLERY:{}
@@ -203,6 +204,9 @@ class PageManager(QtGui.QWidget):
 		if page_module is None:
 			# Hmm.., Maybe user is trying to load some page that has been removed?
 			# Just fall back to showing default page
+			if qshot.DEBUGMODE:
+				# Put on of them breakpoints here
+				qshot.gui.pages.get_page_module(entity_type, project['code'], 'page')
 			qshot.RAISE_HELL('Unknown page module: %s/%s'
 			                 % (entity_type, project['code']))
 			return self.addPage('Project', CONFIG.default_projects['NO_PROJECT'],

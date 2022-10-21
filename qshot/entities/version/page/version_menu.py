@@ -51,8 +51,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	                    icon = qicons2.shotgun.Version,
 				        actionName = 'version_duplicate')
 
-		##self.makeAction("Submit Knerten Denoise",
-	    ##                lambda *x: vact.submit_denoise(selEntities()))
 		if self.first.kolumnConfig.code in ('path_base', 'path_root'):
 			self.makeAction('Search/replace paths', self.searchReplacePaths)
 

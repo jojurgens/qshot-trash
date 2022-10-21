@@ -329,16 +329,16 @@ def _add_data_to_versions(versions, set_project=False, get_summary=False,
 	import qshot.projectpaths.version_path as version_path
 	import qshot.entities.version.summary as vsummary
 	import qshot.entities.version.model as vmodel
-	if set_project:
-		projectcache = api.cache.ProjectCache()
+	projectcache = api.cache.ProjectCache()
 
 	for v in versions:
+		v['entity_type'] = 'Version'
 		if set_project:
-			assert 'projectname' not in v
-			v['project'] = projectcache.get(v['project']['id'])
-			v['projectname'] = v['project'].code
+			project = projectcache.get(v['project_id'])
+			v['project'] = project
+			v['projectname'] = project.code
 		else:
-			assert all([x in v for x in ('project', 'project_id', 'projectname')])
+			project = None
 
 		if get_summary:
 			vsummary.get_version_summary2(v)
@@ -358,10 +358,11 @@ def _add_data_to_versions(versions, set_project=False, get_summary=False,
 			v['path_movie_resolved'] = ''
 
 		if not v['path_movie_resolved'] and v['_filetypes']=='mov':
-			# fuuuuuck HES q702.0
+			if not project:
+				project = projectcache.get(v['project_id'])
 			from qshot.projectpaths.fix_paths import join_projectdir
-			v['path_movie_resolved'] = join_projectdir(v['project']['path_root'],
-														 v['path_base'])
+			v['path_movie_resolved'] = join_projectdir(project['path_root'],
+													   v['path_base'])
 			if '%s' in v['path_movie_resolved']:
 				v['path_movie_resolved'] = v['path_movie_resolved'] % 'mov'
 

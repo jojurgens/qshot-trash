@@ -36,11 +36,7 @@ if 1:
 			                  showHideWidgets=False,
 			                  go_up_to_existing_parent=False)
 
-
-		if what=='ThisIsTheTaskPageDamnit':
-			dev = True
-			what = step
-		elif entity_type=='Asset': # horrible, disgusting mess!
+		if entity_type=='Asset': # horrible, disgusting mess!
 			if what in ('',None,'root'):
 				# Hm, if dev is True, then step isn't passed properly here,
 				# so we need to check the gui. Nor sure why; fix later

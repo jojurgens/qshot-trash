@@ -177,6 +177,7 @@ _TIPS = qshot.gui.tooltips.PlaybackTips
 class PlaybackSettingsMenu(SettingsMenu):
 	_log = loggers.getLogger(__name__+'.PlaybackSettingsMenu')
 	_what = 'playback'
+
 	def __init__(self, parent, project):
 		self.project = project
 		super(PlaybackSettingsMenu, self).__init__(parent)
@@ -187,32 +188,16 @@ class PlaybackSettingsMenu(SettingsMenu):
 		self._actions_rvpush()
 		self.addSeparator()
 
-		##self._actions_playWithQuicktime()
+		self._actions_audio()
 		self.addSeparator()
-
-		# audio
-		self.createAction('Load Audio', 'play_audio',
-		                  lambda x: self.setSettingsValue('play_audio', x),
-		                  tooltip=_TIPS.play_audio)
-
-		self._actions['setAudioOffset'] = \
-		    self.createAction('Set Audio Offset...', 'audio_offset',
-		                      self.setAudioOffset,
-		                      tooltip=_TIPS.audio_offset)
-
-		self.addSeparator()
-
-		self._actions_playbackFormat()
+		self._actions_playbackFormat() # choose between mov, exr, jopg etc
 
 		if self.project['code'] in qshot.sm._GRINI_MOVIES: # dbconfig
 			self._actions_dragonTakes()
 			self._actions_matte()
 
 		self.addSeparator()
-		##self._actions_handles()
-		self.addSeparator()
 
-		# audio
 		self.createAction('Play with Handles', 'play_handles',
 		                  lambda x: self.setSettingsValue('play_handles', x),
 		                  tooltip=_TIPS.skip_omit,
@@ -311,6 +296,15 @@ class PlaybackSettingsMenu(SettingsMenu):
 		#                  #self._actionGroups['fastloadmov'],
 		#                  checked = PLAYBACK['fuck_mov_playback'],
 		#                  checkable = True)
+	def _actions_audio(self):
+		self.createAction('Load Audio', 'play_audio',
+		                  lambda x: self.setSettingsValue('play_audio', x),
+		                  tooltip=_TIPS.play_audio)
+
+		self._actions['setAudioOffset'] = \
+		    self.createAction('Set Audio Offset...', 'audio_offset',
+		                      self.setAudioOffset,
+		                      tooltip=_TIPS.audio_offset)
 
 	# Matte settings - Stop motion only
 	def _actions_matte(self):
@@ -448,12 +442,14 @@ class PlaybackSettingsMenu(SettingsMenu):
 			play_mov = options['play_mov_2022']
 			for option in ('play_audio', 'proxy', 'fullres',
 						   'audio_offset', 'play_handles', 'setAudioOffset'):
-				self._actions[option].setDisabled(play_mov)
+				if option in self._actions:
+					self._callActionMethod(option, 'setDisabled', play_mov)
 
-		self._actions['play_audio'].setChecked(options['play_audio'])
-		if not play_mov:
-			self._actions['play_audio'].setDisabled(
-				options['rvpush']=='merge' or not play_in_rv)
+		if 'play_audio' in self._actions:
+			self._actions['play_audio'].setChecked(options['play_audio'])
+			if not play_mov:
+				self._actions['play_audio'].setDisabled(
+					options['rvpush']=='merge' or not play_in_rv)
 
 		# DJV playback
 		#for k in ['matte_185_66','rvpush_new', 'setAudioOffset',
@@ -474,19 +470,24 @@ class PlaybackSettingsMenu(SettingsMenu):
 
 		#if options['rvpush']=='merge':
 		for ac in ('rvpush_new', 'rvpush_replace'): # 'rvpush_merge',
-			self._actions[ac].setDisabled(options['fastloadmov'])
+			if ac in self._actions:
+				self._actions[ac].setDisabled(options['fastloadmov'])
 
-		self._actions['rvpush_new'].setChecked(True)
-		#self._actions['rvpush_merge'].setChecked(options['rvpush']=='merge')
-		self._actions['rvpush_replace'].setChecked(options['rvpush']=='set')
+		self._callActionMethod('rvpush_new',     'setChecked', True)
+		self._callActionMethod('rvpush_merge',   'setChecked', options['rvpush']=='merge')
+		self._callActionMethod('rvpush_replace', 'setChecked', options['rvpush']=='set')
+		self._callActionMethod('proxy',         'setChecked', options['format']!='fullres')
+		self._callActionMethod('fullres',       'setChecked', options['format']=='fullres')
+		self._callActionMethod('skip_omit',     'setChecked', options.get('skip_omit') is True)
+		self._callActionMethod('skip_subshots', 'setChecked', options.get('skip_subshots') is True)
+		self._callActionMethod('audio_offset',  'setChecked', options.get('audio_offset') not in (None,'','0',0))
+		self._callActionMethod('prioritize_mov','setEnabled', options.get('format')=='proxy')
 
-		self._actions['proxy'].setChecked(options['format']!='fullres')
-		self._actions['fullres'].setChecked(options['format']=='fullres')
-		self._actions['skip_omit'].setChecked(options.get('skip_omit') is True)
-		#self._actions['skip_subshots'].setChecked(options.get('skip_subshots') is True)
-		self._actions['audio_offset'].setChecked(options.get('audio_offset') not in (None,'','0',0))
-		if 'prioritize_mov' in self._actions:
-			self._actions['prioritize_mov'].setEnabled(options.get('format')=='proxy')
+	def _callActionMethod(self, name, methodName, *args, **kwargs):
+		method = getattr(self._actions, methodName, None)
+		if method:
+			method(*args, **kwargs)
+
 
 
 class PlaybackButtons(object):

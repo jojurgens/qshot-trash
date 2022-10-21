@@ -1025,13 +1025,25 @@ class CopyMenu(QtGui.QMenu):
 				thumb = entity.get('thumbnail')
 
 			if thumb:
-				thumb = thumb['thumbnail_path']
-				if os.path.exists(thumb % 720):
-					files.append(thumb % 720)
-				elif os.path.exists(thumb % 320):
-					files.append(thumb % 320)
-				elif os.path.exists(thumb % 240):
-					files.append(thumb % 240)
+				if thumb=='not_extracted':
+					continue
+				thumb = thumb['thumbnail_path'] or ''
+				if '%' in thumb:
+					if os.path.exists(thumb % 720):
+						files.append(thumb % 720)
+					elif os.path.exists(thumb % 320):
+						files.append(thumb % 320)
+					elif os.path.exists(thumb % 240):
+						files.append(thumb % 240)
+				else:
+					if entity['entity_type']=='Asset':
+						# Quick hack for Kenneth
+						tempdir = Path().tempdir(prefix='qshot_thumnbnails_')
+						renamedThumb = Path(tempdir, entity['code'] + '.jpg')
+						Path(thumb).copy(renamedThumb)
+						files.append(renamedThumb)
+					else:
+						files.append(thumb)
 
 		self._log.debug(','.join(files)[:100])
 		mime = QtCore.QMimeData()

@@ -13,4 +13,3 @@ if __name__=='__main__':
 	qshot.qt._build_ui.build(__file__)
 else:
 	from .submit_cache import submit_cache
-	from .submit_cache_beta import submit_cache as submit_cache_beta

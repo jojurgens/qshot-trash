@@ -71,7 +71,6 @@ class SideBarGui(_SideBarGui_base):
 				self.clearButton.hide()
 
 	def _addItems2018(self):
-		#self._log.nag('')
 		self.loading = False
 		boxes = self._boxConfig
 
@@ -85,7 +84,7 @@ class SideBarGui(_SideBarGui_base):
 		# need this method at all
 		if not self.sideBarGuiSavedPrefs.get('prefsOverride-2022-10-03-sidebar_boxOrder'):
 			boxOrder = self.sideBarGuiSavedPrefs.get(c.sidebar_boxOrder, [])
-			if boxOrder and boxOrder[1] != 'dates':
+			if boxOrder and len(boxOrder)>1 and 'dates' in boxOrder and boxOrder[1] != 'dates':
 				if 'dates' in boxOrder:
 					boxOrder.pop(boxOrder.index('dates'))
 				boxOrder.insert(1, 'dates')
@@ -173,7 +172,6 @@ class SideBarGui(_SideBarGui_base):
 
 	def refreshClearButtons(self): # used by task_sidebar
 		"""Show clear button in accordion header if box has any active filters."""
-		#self._log.nag2('')
 		anyFilters = self.SEARCH_FIELD_UGLY_HACK.text() != ''
 		for code, box in self.boxes.items():
 			if getattr(box, '_boxInited', True):
@@ -190,11 +188,9 @@ class SideBarGui(_SideBarGui_base):
 
 	def _setBoxHeightsFromContent(self, caller=None): # used by task_sidebar
 		"""Auto-set height of boxes based on content. Task SideBar only"""
-		#self._log.nag2('_setBoxHeightsFromContent start - called from %s'%caller)
 		for box in self.boxes.values():
 			if hasattr(box, 'setHeightFromContent'):
 				box.setHeightFromContent()
-		#self._log.nag2('_setBoxHeightsFromContent end')
 
 	def _expandBoxesWithFilters(self):
 		# Override any saved prefs or defaults, so that boxes that have active
@@ -577,6 +573,7 @@ def _demo(sidebar_class, config_page, launch=True, exec_=True, parent=None, embe
 	from qshot import loggers
 	import qshot.entities.task.page.task_sidebar_debug as tsb_debug
 
+	loggers.QSHOT_LOGGER.setLevel(loggers.NAG2)
 	for logname in  ('qshot', 'qshot.SIDEBAR'):
 		loggers.getLogger(logname).setLevel(loggers.NAG2)
 	qslogger = loggers.getLogger('qshot')

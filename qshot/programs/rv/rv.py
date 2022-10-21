@@ -575,7 +575,6 @@ from qshot import loggers
 class Rv(object):
 	__logname = 'rv.Rv'
 	_log = loggers.getLogger(__logname)
-	rvPushTag2 = None
 
 	def __init__(self,
 	             INPUT = None,

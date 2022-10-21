@@ -34,6 +34,7 @@ def getQubeGuiValues(self):
 
 	return values
 
+
 def getQubeFilters(self, values):
 	# **************************************************************************
 	# FIXME: We have Qube filtering stuff in both

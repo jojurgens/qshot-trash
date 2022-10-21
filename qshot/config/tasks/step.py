@@ -300,6 +300,8 @@ def sort_steps(steps):
 
 
 def get_steps(entity_type, projectname='', playable=False):
+	if entity_type=='DeadlineJob':
+		entity_type = 'Shot'
 	if entity_type=='stupid_tasknote_hack':
 		steps = list(STEPS3._all.values())
 	else:
