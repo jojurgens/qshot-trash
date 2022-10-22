@@ -729,28 +729,39 @@ class TreeModel(_TreeModelCore):
 	def setSortConfig(self, key, value):
 		self.modelSortConfig[key] = value
 
-	def sort(self, numcol, order=None, _initial_sort=False, secret=''):
+	def _checkThingsBeforeSort(self, numcol, order, _initial_sort):
+
 		if not self.store.mainStore:
-			return
+			return False
 
 		if _initial_sort and self._initial_sort_done:
 			qshot.RAISE_HELL('Can only call model.sort() with _initial_sort=True once',
 			                 _DIE_ON_RAISE_HELL, ModelFuckFail, True)
-			return
+			return False
 
 		if hasattr(self, 'setting_sortingEnabled'):
 			# Somehow, self.sort() gets called when calling self.setSortingEnabled(True)
-			return
+			return False
 
 		if hasattr(self, 'settingModel'):
-			return
+			return False
 
 		if len(self.COLUMNS) <= numcol:
 			# Prefs were probably saved by another Qshot version with larger number of columns
 			##raise ModelFuckFail('Cannot sort by column %i; column count is %s'\
 			##                % (numcol, len(self.COLUMNS)))
+			return False
+
+	_modelSort = lambda slf, *x, **xx: slf.sort(secret='_modelSort', *x, **xx)
+	def sort(self, numcol, order, _initial_sort=False, secret=''):
+		if not self._checkThingsBeforeSort(numcol, order, _initial_sort):
 			return
 
+		if not secret:
+			qshot.RAISE_HELL('secet')
+			return
+
+		column = self.COLUMNS.get(numcol)
 		self._log.debug('TreeModel.sort - %s, %s' % (numcol, order))
 
 		self.layoutAboutToBeChanged.emit()
@@ -792,7 +803,6 @@ class TreeModel(_TreeModelCore):
 
 		if qgrid_config.MODELTEST:
 			self._runModelTest()
-	_modelSort = lambda slf, *x, **xx: slf.sort(*x, **xx)
 
 	"""
 	def modelGetIndexes(self, colNum=1):
