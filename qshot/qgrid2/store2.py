@@ -266,16 +266,13 @@ class GroupingStore(object):
 		if self.modelGroupBy2:
 			# Sort group rows on the groupKey. Bit hacky
 			groupsOnThisLevelMyGod = self.rootItem._store.items
-			if '|Batch-' in groupsOnThisLevelMyGod[0].groupDefinition.key:
-				self._sortDeadJobBatchesTempHack(self.rootItem, numcol, direction)
+			if self._overrideGroupStoreSort(parent, numcol, direction,
+											is_summary_column, sortConfigRefactoring):
+				pass
 			else:
 				sortGroups = sorted(groupsOnThisLevelMyGod,
 									key=lambda group: group.groupDefinition.groupSortValue) # groupsOnThisLevelMyGod[0].groupDefinition.groupSortValue
 				self.rootItem._store.items = sortGroups
-			##print('Original:\n' + '\n'.join(['%s (groupSort: %s)' % (x, x.groupSortValue)
-			##                                for x in groupsOnThisLevelMyGod]))
-			##print('Sorted:\n' + '\n'.join(['%s (groupSort: %s)' % (x, x.groupSortValue)
-			##                                for x in sortGroups]))
 
 			# Sort the children in each group.
 			self._sortGroupChildren(parent, numcol, direction, is_summary_column)
@@ -284,33 +281,43 @@ class GroupingStore(object):
 				raise Exception('separateFlatAndGroupStore')
 			assert self.mainStore.items == parent.childItems
 			self.mainStore._rowStoreSort(parent, numcol, direction, is_summary_column, sortConfigRefactoring)
+
 		if _TIMING:
 			_TIMING['GroupingStore sort'][0] += 1
 			_TIMING['GroupingStore sort'][1] += time.time()-tm
 			tm = time.time()
 		return True
 
+	def _overrideGroupStoreSort(self, parent, numcol, direction,
+							  is_summary_column, sortConfigRefactoring):
+		pass
+
 	def _sortGroupChildren(self, parent, numcol, direction, is_summary_column):
 		"""Sort the children in each group. Not used by flat grids"""
 		self._log.debug('')
 		items = parent.childItems
-		##if all([isinstance(child, qgrid_model.GroupItem) for child in items]
+
 		for item in parent.childItems: # item = GroupItem
 			if item._store:
-				if all([isinstance(child, qgrid_model.GroupItem) for child in item.childItems]):
-					if '|Batch-' in item.childItems[0].groupDefinition.key:
-						self._sortDeadJobBatchesTempHack(item, numcol, direction)
+				if all([isinstance(child, qgrid_model.GroupItem)
+						for child in item.childItems]):
+					if self._overrideGroupChildrenSort(item, parent, numcol,
+													   direction, is_summary_column):
+						pass
 					else:
 						# Sort group rows on the groupKey. Bit hacky
 						sortGroups = sorted(item._store.items, key=lambda x: x.groupKey) # item.childItems
-						# note: item._store.items and item.childItems are the same
-						item._store.items = sortGroups
+						item._store.items = sortGroups # note: item._store.items and item.childItems are the same
 
 					# Now, sort the children of each group
 					self._sortGroupChildren(item, numcol, direction, is_summary_column)
+
 				elif len(item._store.items) > 1:
 					isinstance(item._store, RowStore)
 					item._store._rowStoreSort(parent, numcol, direction, is_summary_column)
+
+	def _overrideGroupChildrenSort(self, item, parent, numcol, direction, is_summary_column):
+		pass
 
 	def setupGrouping(self, caller='GroupingStore'):
 		self._log.debug('')
