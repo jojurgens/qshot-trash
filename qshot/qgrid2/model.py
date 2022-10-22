@@ -292,6 +292,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 
 	beforeSort = QtCore.pyqtSignal(int, int, bool)
 	afterSort = QtCore.pyqtSignal(int, int, bool)
+	rebuildModel = QtCore.Signal()
 
 	def data(self, index, role):
 		# Most data() functionality is unused. This is never called with DisplayRole

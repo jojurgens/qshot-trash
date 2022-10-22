@@ -231,31 +231,6 @@ class GroupingStore(object):
 		else:
 			self.setupGrouping()
 
-	def _sortDeadJobBatchesTempHack(self, parentItem, numcol, direction):
-		sortableGroupList = []
-		colConfig = self.COLUMNS.get(numcol)
-
-		for gr in parentItem._store.items:
-			if _DEADLINE_BATCH_SORT==2:
-				childRowDates = [child.sourceData[colConfig.code]
-								 for child in gr.childRows()]
-			else:
-				childRowDates = [child.sourceData['Date']
-								 for child in gr.childRows()]
-			if _DEADLINE_BATCH_SORT==2:
-				dateToSortBy = max(childRowDates) if direction==1 else min(childRowDates)
-			else:
-				dateToSortBy = max(childRowDates)
-			sortableGroupList.append((dateToSortBy, gr))
-		ITEMS = parentItem._store.items[:]
-		ITEMS2 = sorted(sortableGroupList)
-		if _DEADLINE_BATCH_SORT==1:
-			ITEMS2.reverse()
-		del parentItem._store.items[:] # oh, i dont know...
-		parentItem._store.items.extend([group for sortValue, group in ITEMS2])
-		#import pprint
-		#pprint.pprint([group for sortValue, group in ITEMS2])
-
 	def groupStoreSort(self, parent, numcol, direction, is_summary_column=False,
 	                   sortConfigRefactoring=None):
 		# also called by flat grids
