@@ -620,7 +620,9 @@ class TreeModel(_TreeModelCore):
 		         parent=None,
 		         darkScheme = False,
 	             caller = '',
-	             objectName2018 = ''
+	             objectName2018 = '',
+				 secret = '',
+				 storeClass = None
 				 ):
 		if qsconfig.debug2.PYSIDE_CRASH:
 			_KEEP_ALIVE_HACK.append(self)
@@ -651,6 +653,7 @@ class TreeModel(_TreeModelCore):
 		self._running_modelTest = False
 		self.savedSettings = savedSettings
 		self._controller = controller
+		self._storeClass = storeClass
 
 		#self.objectName2018 = qshot.qt.setStrictObjectName(self, objectName2018)
 
@@ -706,9 +709,14 @@ class TreeModel(_TreeModelCore):
 												savedSettings=self.savedSettings)
 			self.rootItem.setStore(self.store)
 		else:
-			self.store = store2.GroupingStore(self.DATA, self.rootItem,
-											  self.modelGroupBy2, self.COLUMNS,
-											  self.savedSettings)
+			if self._storeClass:
+				cls = self._storeClass
+			else:
+				cls = store2.GroupingStore
+			self.store = cls(self.DATA, self.rootItem,
+							 self.modelGroupBy2, self.COLUMNS,
+							 self.savedSettings)
+			isinstance(self.store, store2.GroupingStore)
 
 		if self.modelSortConfig:
 			self._modelSort(numcol=self.modelSortConfig['num'],
