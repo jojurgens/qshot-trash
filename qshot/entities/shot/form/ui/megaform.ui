@@ -5026,7 +5026,7 @@ QPushButton::menu-indicator {
   <customwidget>
    <class>GridSelectCombo</class>
    <extends>QComboBox</extends>
-   <header>qshot.qgrid2.gridCombo</header>
+   <header>qshot.qgrid.gridCombo</header>
   </customwidget>
   <customwidget>
    <class>StatefulSplitter</class>

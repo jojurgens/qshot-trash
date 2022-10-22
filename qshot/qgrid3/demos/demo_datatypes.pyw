@@ -10,7 +10,6 @@ import qshot.icons2 as qicons
 from qshot import Path
 from qshot.lib.dicts import sdict
 from qshot.qt.color import Color2
-
 class QgridDemoApp(qshot.core.Application):
 	pass
 
@@ -208,4 +207,4 @@ for i, row in enumerate(DATA):
 			row[k] = None
 
 if __name__=='__main__':
-	_bootstrap.run_demo(COLUMNS, DATA, 'Qgrid-DataTypes')
+	_bootstrap.run_demo('Qgrid-DataTypes', COLUMNS, DATA, size=(650, 800))

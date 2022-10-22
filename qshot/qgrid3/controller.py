@@ -258,11 +258,13 @@ class Controller(QtCore.QObject):
 		                      savedSettings = self.savedSettings,
 		                      sortConfig = self.getSort(),
 		                      darkScheme = True, # fix!
-		                      caller = caller,
+		                      caller = '',
+		                      secret = 'o2wi020e2i0ei',
+							  storeClass = self._classes.get(c.QGRID_STORE),
 		                      objectName2018 = self.objectName()+'/Model-8e9')
 
+		model.rebuildModel.connect(lambda: self._onDisplayDataBuilt(self.DATA))
 		model.modelDataEdited.connect(lambda x: self.signal_modelDataEdited.emit(x))
-
 		model.beforeSort.connect(self.beforeSort)
 		model.afterSort.connect(self.afterSort)
 		return model
@@ -526,6 +528,14 @@ class Controller(QtCore.QObject):
 		Rows that aren't already displayed are inserted if ``insertNew` is True.
 		Only columns specified in each ``rowData`` entry are modified - the rest
 		are left untouched.
+
+		When just updating columns, it is sufficient to pass just row id and
+		the changed data.::
+
+		   [{'comment': u'nissebolle', 'id': 94139},
+		    {'comment': u'nissebolle', 'id': 94140}]
+
+		If the goal is to insert new rows, the whole shebang should be passed
 		"""
 		if not secret:
 			qshot.RAISE_HELL('Dont call Rowdata.update directly')

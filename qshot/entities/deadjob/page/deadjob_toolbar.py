@@ -40,7 +40,7 @@ class ToolBar(ToolBar):
 			parentLayout = self)
 
 		def setGrouping(*x):
-			from qshot.qgrid2.grouping import GroupingDialog
+			from qshot.qgrid.grouping import GroupingDialog
 			dlg = GroupingDialog(self, self.page.app18, self.page.pageGrid)
 			dlg.show()
 

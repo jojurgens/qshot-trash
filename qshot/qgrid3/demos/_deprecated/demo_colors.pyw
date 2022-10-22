@@ -13,9 +13,9 @@ COLUMNS = [{
         'name': 'rgb',
         'datatype': 'str',
         'editable': False,
-        'min': 10,
-        'max': 20,
-        'default': 11,
+        #'min': 10,
+        #'max': 20,
+        #'default': 11,
         'width': 80,
         'textColor': Color2('gray'),
         'tooltip': 'Random color set using Color class - eg Color(12,18,223)',
@@ -25,9 +25,9 @@ COLUMNS = [{
         'name': 'hsv',
         'datatype': 'str',
         'editable': False,
-        'min': 10,
-        'max': 20,
-        'default': 11,
+        #'min': 10,
+        #'max': 20,
+        #'default': 11,
         'width': 80,
         'textColor': Color2('gray'),
         'tooltip': 'Random color set using Color class. Same value as previous column, but using hsv instead of rgb. For example, Color(12,18,223, hsv=True)',
@@ -141,4 +141,4 @@ for i in range(10):
 	DATA.extend(data)
 
 if __name__=='__main__':
-	_bootstrap.run_demo(COLUMNS, DATA, 'QgridColorDemo')
+	_bootstrap.run_demo('Qgrid-ColorDemo', COLUMNS, DATA, exec_=True)

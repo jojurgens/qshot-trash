@@ -158,11 +158,11 @@ class GridLoader(object):
 			# # reloadRefactor - ugly old:
 			"""
 			# Load results in grid
-			from qshot.qgrid2.config import CRASHY
+			from qshot.qgrid.config import CRASHY
 			fuck =  CRASHY.deprecateInjectGrid
 			if injectRows2018:
 				qshot.RAISE_HELL('injectRows2018')
-			#	from qshot.qgrid2.config import CRASHY
+			#	from qshot.qgrid.config import CRASHY
 			#	if CRASHY.deprecateInjectGrid and 'dev':
 			#
 			#	self.daddyGrid._updateRowsOnControllerDEPRECATED#(entity_list, insertNew=True)

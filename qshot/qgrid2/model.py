@@ -448,8 +448,6 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 		if role in (Qt.ToolTipRole, Qt.ToolTipRole):
 			return self.COLUMNS._columns_[section]['headerToolTip']
 
-	def __THA_SHIT(): pass
-
 	##@_timing.model_timing
 	def index(self, row, colNum, parent=QtCore.QModelIndex(), caller=''):
 		if self.DESTROYED:
@@ -628,6 +626,8 @@ class TreeModel(_TreeModelCore):
 		if qsconfig.debug2.PYSIDE_CRASH:
 			_KEEP_ALIVE_HACK.append(self)
 		self.DICT = self.__dict__
+		if secret!='o2wi020e2i0ei':
+			qshot.RAISE_HELL('JULEBRUS PARTY')
 
 		"""
 		self.DESTROYED/abortWhenModelDestroyed:
@@ -762,7 +762,7 @@ class TreeModel(_TreeModelCore):
 			qshot.RAISE_HELL('secet')
 			return
 
-		column = self.COLUMNS.get(numcol)
+
 		self._log.debug('TreeModel.sort - %s, %s' % (numcol, order))
 
 		self.layoutAboutToBeChanged.emit()
@@ -770,8 +770,8 @@ class TreeModel(_TreeModelCore):
 			# saves grid selection etc
 			self.beforeSort.emit(numcol, order, _initial_sort)
 
-		column = self.COLUMNS.get(numcol)
 
+		column = self.COLUMNS.get(numcol)
 		is_summary_column = column['datatype'] in('task','task2')
 		if CRASHY.separateFlatAndGroupStore and not self.modelGroupBy2:
 			self.store.noGroupStoreSort(self.rootItem, numcol, order, is_summary_column,

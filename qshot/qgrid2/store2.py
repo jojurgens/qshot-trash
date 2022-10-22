@@ -30,7 +30,6 @@ else:
 	_TIMING = False
 
 _SKIP_QSHOT_CRAP = True
-_DEADLINE_BATCH_SORT = 1
 
 class RowStore(object):
 	_log = loggers.getLogger('qshot.qgrid.store.RowStore')

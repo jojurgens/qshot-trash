@@ -661,7 +661,7 @@ class Ui_FormDriteBolle(object):
 		self.actionSetFocus_anim.setShortcut(_translate("FormDriteBolle", "Alt+A", None))
 
 from qshot.entities.shot.form.shotform_widgets import LineEdit
-from qshot.qgrid2.gridCombo import GridSelectCombo
+from qshot.qgrid.gridCombo import GridSelectCombo
 from qshot.qt.widgets.stateful import StatefulSplitter
 import qshot.ui.icons_gui.gui_qrc
 import qshot.ui.icons.qrc
