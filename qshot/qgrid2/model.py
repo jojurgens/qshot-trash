@@ -664,22 +664,15 @@ class TreeModel(_TreeModelCore):
 		self.modelGroupBy2 = None
 		self.modelSortConfig = sortConfig
 		#self.dark = darkScheme
-		caller += 'Mod.__init__ > '
-
-		self._initModel(columns, data, caller)
-
-	def _initModel(self, columns, data, caller=''):
-		'''Rebuilds the model (self.rootItem and its children) when the grouping changes'''
-		self._log.nag('')
+		##self.dark = darkScheme
 		self.DATA = data
 		self.COLUMNS = columns
 
 		headers = self.COLUMNS.getColumnNames()
 		if _UGLY_OLD_GETITEM_METHOD:
 			self.PREVIOUS_GOT_ITEMS2 = []
-		self.rootItem = RootItem(headers, root=True,
-		                         caller='TreeModel._initModel') # move down to store
-		self.setupModelData(caller+'Mod._initModel > ')
+		self.rootItem = RootItem(headers, root=True, caller='Mod.__init__') # move this down to store
+		self.setupModelData(caller='Mod.__init__')
 
 	def clear(self, secret=''):
 		if not secret: qshot.RAISE_HELL('Model.clear')
