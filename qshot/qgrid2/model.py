@@ -284,6 +284,15 @@ class GroupItem(RootItem):
 		return ("<GroupItem '%s' at %s>'"
 		        % (self.groupKey, hex(id(self)).upper().replace('X', 'x')))
 
+	#def __cmp__(self, other):
+	#	return self.groupKey==other.groupKey
+
+	def __ge__(self, other):
+		return self.groupKey >= other.groupKey
+
+	def __le__(self, other):
+		return self.groupKey <= other.groupKey
+
 
 class _TreeModelCore(QtCore.QAbstractItemModel):
 	_log = loggers.getLogger('qshot.qgrid.model')
@@ -294,6 +303,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 
 	beforeSort = QtCore.pyqtSignal(int, int, bool)
 	afterSort = QtCore.pyqtSignal(int, int, bool)
+	rebuildModel = QtCore.Signal()
 
 	def data(self, index, role):
 		# Most data() functionality is unused. This is never called with DisplayRole
@@ -448,8 +458,6 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 
 		if role in (Qt.ToolTipRole, Qt.ToolTipRole):
 			return self.COLUMNS._columns_[section]['headerToolTip']
-
-	def __THA_SHIT(): pass
 
 	##@_timing.model_timing
 	def index(self, row, colNum, parent=QtCore.QModelIndex(), caller=''):
@@ -622,11 +630,15 @@ class TreeModel(_TreeModelCore):
 		         parent=None,
 		         darkScheme = False,
 	             caller = '',
-	             objectName2018 = ''
+	             objectName2018 = '',
+				 secret = '',
+				 storeClass = None
 	             ):
 		if qsconfig.debug2.PYSIDE_CRASH:
 			_KEEP_ALIVE_HACK.append(self)
 		self.DICT = self.__dict__
+		if secret!='o2wi020e2i0ei':
+			qshot.RAISE_HELL('JULEBRUS PARTY')
 
 		"""
 		self.DESTROYED/abortWhenModelDestroyed:
@@ -653,6 +665,7 @@ class TreeModel(_TreeModelCore):
 		self._running_modelTest = False
 		self.savedSettings = savedSettings
 		self._controller = controller
+		self._storeClass = storeClass
 
 		#self.setObjectName(objectName2018)
 
@@ -708,9 +721,14 @@ class TreeModel(_TreeModelCore):
 												savedSettings=self.savedSettings)
 			self.rootItem.setStore(self.store)
 		else:
-			self.store = store2.GroupingStore(self.DATA, self.rootItem,
-											  self.modelGroupBy2, self.COLUMNS,
-											  self.savedSettings)
+			if self._storeClass:
+				cls = self._storeClass
+			else:
+				cls = store2.GroupingStore
+			self.store = cls(self.DATA, self.rootItem,
+							 self.modelGroupBy2, self.COLUMNS,
+							 self.savedSettings)
+			isinstance(self.store, store2.GroupingStore)
 
 		if self.modelSortConfig:
 			self._modelSort(numcol=self.modelSortConfig['num'],
@@ -745,6 +763,30 @@ class TreeModel(_TreeModelCore):
 			##                % (numcol, len(self.COLUMNS)))
 			return
 
+		column = self.COLUMNS.get(numcol)
+
+		if self._customSort(numcol, order, _initial_sort):
+			return
+
+		if self.modelGroupBy2 and any([x['column']=='Batch' for x in self.modelGroupBy2]):
+			if order != self.modelSortConfig['direction'] \
+			   or column['name'] != self.modelSortConfig['name']:
+				# Groups are simply sorted alphabetically and that's it. We might
+				# want to do various improvements there, but the really important
+				# thing is getting Deadline Batch grouping to sort properly.
+
+				# Ran into a lot of priblems with just sortibg groups on the store.
+				# It seems that the only way that works at the moment is storing
+				# the sort config and then rebuilding the entire model. Oh well...
+				self.modelSortConfig.update({
+					'name': column['name'],
+					'num': column['num'],
+					'direction':order
+				})
+				#self._controller._onDisplayDataBuilt(self.DATA)
+				self.rebuildModel.emit()
+				return
+
 		self._log.debug('TreeModel.sort - %s, %s' % (numcol, order))
 
 		self.layoutAboutToBeChanged.emit()
@@ -752,7 +794,6 @@ class TreeModel(_TreeModelCore):
 			# saves grid selection etc
 			self.beforeSort.emit(numcol, order, _initial_sort)
 
-		column = self.COLUMNS.get(numcol)
 
 		is_summary_column = column['datatype'] in('task','task2')
 		if CRASHY.separateFlatAndGroupStore and not self.modelGroupBy2:
@@ -787,6 +828,9 @@ class TreeModel(_TreeModelCore):
 		if qgrid_config.MODELTEST:
 			self._runModelTest()
 	_modelSort = lambda slf, *x, **xx: slf.sort(*x, **xx)
+
+	def _customSort(self, numcol, order, _initial_sort):
+		pass
 
 	"""
 	def modelGetIndexes(self, colNum=1):

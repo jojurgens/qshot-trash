@@ -8,6 +8,7 @@ import qshot.gui.info as info
 from qshot import loggers
 from qshot.entities.version.page.form import version_form
 from qshot.entities.deadjob.page import deadjob_menu
+from qshot.entities.deadjob.page import deadjob_model
 from qshot.entities.deadjob import deadjob_queries
 from qshot.entities.deadjob import deadjob_actions as render_actions
 
@@ -18,7 +19,9 @@ class Page(entity_page.EntityPage):#, qshot.gui.pages.playback.PlaybackMixin):
 
 	_config_overrides = {
 	    c.PAGE_CLASSES: {
-	        c.QGRID_MENU: qshot.entities.deadjob.page.deadjob_menu.ViewContextMenu
+	        c.QGRID_MENU: qshot.entities.deadjob.page.deadjob_menu.ViewContextMenu,
+			c.QGRID_MODEL: deadjob_model.DeadJobModel,
+			c.QGRID_STORE: deadjob_model.DeadJobStore
 	    },
 	    'pageConfig2017': {
 	        'sidebar_width': 300
@@ -49,16 +52,6 @@ class Page(entity_page.EntityPage):#, qshot.gui.pages.playback.PlaybackMixin):
 		super(Page, self).buildPage(subtabNameHack)
 		if self.GUI.isSubTab():
 			self._buildInfoStrip()
-
-	#def reloadGridFromPage(self, *args, **kwargs):
-	#	if self.GUI.isSubTab():
-	#		entities = self._parentPage._pageSelectedEntities()
-	#		if qshot.DEV and hasattr(self, '_currentEntitiesHack'):
-	#			if sorted([x['code'] for x in self._currentEntitiesHack]) != sorted([x['code'] for x in entities]):
-	#				qshot.RAISE_HELL('asldjfsdjkfjsdkjfksjdajfksjdf')
-	#		self.loadSubtab(entities)
-	#	else:
-	#		self.loadManager.gigaLoad(*args, **kwargs)
 
 	def loadSubtab(self, entities, *x, **xx):
 		from . import scratch

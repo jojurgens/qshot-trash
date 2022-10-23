@@ -12,6 +12,7 @@ RENDER_CATEGORIES =  ['Render (all)',
 FUNKY_RENDERTYPE_FILTERS = False
 """
 
+EGO_SORTING_HACK = True
 RENDERTYPE_ICONS  = {
     'cache':      _qicons.fileicons.maya_2018_ma,
     'ass':        _qicons.filetypes.document_12,

@@ -623,10 +623,10 @@ class Ui_Form(object):
 		self.w_date_filter_column.setCurrentIndex(0)
 		self.w_date_when.setCurrentIndex(2)
 		self.w_enable_date_search.toggled.connect(lambda: self.w_date_filter_column.setEnabled(True))
-		self.w_enable_date_search.clicked.connect(self.w_date_when.setEnabled)
-		self.w_enable_date_search.clicked.connect(self.w_date.setEnabled)
-		self.w_enable_limit.clicked.connect(self.w_limit.setEnabled)
-		self.w_enable_limit.clicked.connect(self.limitLabel.setEnabled)
+		self.w_enable_date_search.clicked.connect(lambda: self.w_date_when.setEnabled(True))
+		self.w_enable_date_search.clicked.connect(lambda: self.w_date.setEnabled(True))
+		self.w_enable_limit.clicked.connect(lambda: self.w_limit.setEnabled(True))
+		self.w_enable_limit.clicked.connect(lambda: self.limitLabel.setEnabled(True))
 		QtCore.QMetaObject.connectSlotsByName(Form)
 
 	def retranslateUi(self, Form):
