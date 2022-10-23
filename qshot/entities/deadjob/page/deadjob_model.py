@@ -10,28 +10,37 @@ _LOADLOG = loggers.getLogger('qshot.qgrid_loading')
 
 class DeadJobModel(qgrid.TreeModel):
 	def sort(self, numcol, order, _initial_sort=False, secret=''):
-		if not self._checkThingsBeforeSort(numcol, order, _initial_sort):
+		if self._checkThingsBeforeSort(numcol, order, _initial_sort) is False:
 			return
-		column = self.COLUMNS.get(numcol)
-		if self.modelGroupBy2 \
-		   and any([x['column']=='Batch' for x in self.modelGroupBy2]):
-			if order != self.modelSortConfig['direction'] \
-			   or column['name'] != self.modelSortConfig['name']:
-				# Groups are simply sorted alphabetically and that's it. We might
-				# want to do various improvements there, but the really important
-				# thing is getting Deadline Batch grouping to sort properly.
+		_LOADLOG.info('DeadJobModel.sort()')
 
-				# Ran into a lot of problems with just sortibg groups on the store.
-				# It seems that the only way that works at the moment is storing
-				# the sort config and then rebuilding the entire model. Oh well...
-				self.modelSortConfig.update({
-					'name': column['name'],
-					'num': column['num'],
-					'direction':order
-				})
-				self.rebuildModel.emit()
+		column = self.COLUMNS.get(numcol)
+		groupingEnabled = self.modelGroupBy2 is not None
+		groupingByBatch = (self.modelGroupBy2
+						   and any([x['column']=='Batch' for x in self.modelGroupBy2]))
+		sortHasChanged = (order != self.modelSortConfig['direction']
+						  or column['name'] != self.modelSortConfig['name'])
+		##if self.modelGroupBy2 \
+		##   and any([x['column']=='Batch' for x in self.modelGroupBy2]):
+		##	if order != self.modelSortConfig['direction'] \
+		##	   or column['name'] != self.modelSortConfig['name']:
+
+		if all([groupingEnabled, groupingByBatch, sortHasChanged]):
+			# Groups are simply sorted alphabetically and that's it. We might
+			# want to do various improvements there, but the really important
+			# thing is getting Deadline Batch grouping to sort properly.
+
+			# Ran into a lot of problems with just sorting groups on the store.
+			# It seems that the only way that works at the moment is storing
+			# the sort config and then rebuilding the entire model. Oh well...
+			self.modelSortConfig.update({
+				'name': column['name'],
+				'num': column['num'],
+				'direction':order
+			})
+			self.rebuildModel.emit()
 		else:
-			super(DeadJobModel, self).sort(numcol, order, _initial_sort, secret)
+			super(DeadJobModel, self).sort(numcol, order, _initial_sort, secret, check=False)
 
 class DeadJobStore(qgrid.store.GroupingStore):
 
@@ -58,7 +67,7 @@ class DeadJobStore(qgrid.store.GroupingStore):
 		    'datetime': dt.datetime(1940, 4, 9),
 		}
 
-		sortableGroupList = []
+		sortKeys = []
 		sortableGroupDict = {}
 		colConfig = self.COLUMNS.get(numcol)
 		nones = []
@@ -75,23 +84,23 @@ class DeadJobStore(qgrid.store.GroupingStore):
 			sortableGroupDict.setdefault(groupKey, [])
 			sortableGroupDict[groupKey].append(gr)
 
-		sortableGroupList = sorted(sortableGroupDict.keys())
+		sortKeys = sorted(sortableGroupDict.keys())
 		if direction==Qt.DescendingOrder:
-			sortableGroupList.reverse()
+			sortKeys.reverse()
 
 		if deadpage.EGO_SORTING_HACK:
-			sortedResult = self._deadlineEgoSort(sortableGroupList, sortableGroupDict)
+			sortedResult = self._deadlineEgoSort(sortKeys, sortableGroupDict)
 		else:
 			sortedResult = []
-			for group in sortableGroupList:
+			for group in sortKeys:
 				sortedResult.extend(sortableGroupDict[group])
 		parentItem._store.items = sortedResult
 
-	def _deadlineEgoSort(self, sortableGroupList, sortableGroupDict):
+	def _deadlineEgoSort(self, sortKeys, sortableGroupDict):
 		currentUser = qshot.LoggedInUser.user.login
 		egocentricGroups = []
 		otherGroups = []
-		for group in sortableGroupList:
+		for group in sortKeys:
 			usernames = []
 			for gr in sortableGroupDict[group]:
 				usernames.extend([row.sourceData['User'] for row in gr.childRows()])

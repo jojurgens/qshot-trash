@@ -763,13 +763,14 @@ class TreeModel(_TreeModelCore):
 			##raise ModelFuckFail('Cannot sort by column %i; column count is %s'\
 			##                % (numcol, len(self.COLUMNS)))
 			return False
+		return True
 
-	_modelSort = lambda slf, *x, **xx: slf.sort(secret='_modelSort', *x, **xx)
-	def sort(self, numcol, order, _initial_sort=False, secret=''):
-		if not self._checkThingsBeforeSort(numcol, order, _initial_sort):
+	_modelSort = lambda slf, *x, **xx: slf.sort(secret='GAGAGAG', *x, **xx)
+	def sort(self, numcol, order, _initial_sort=False, secret='', check=True):
+		if check and self._checkThingsBeforeSort(numcol, order, _initial_sort) is False:
 			return
 
-		if not secret:
+		if secret!='GAGAGAG':
 			qshot.RAISE_HELL('secet')
 			return
 
