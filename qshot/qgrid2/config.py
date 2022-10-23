@@ -101,6 +101,7 @@ _INSANE_LOGGING = False
 PRINT_MODEL_ERRORS = False
 
 LOGLEVELS = {
+	'qshot.qgrid_loading':     loggers.NOTICE,
 	'qshot.qgrid.controller':  loggers.NOTICE,
 	'qshot.qgrid.model':       loggers.NOTICE,
     'qshot.qgrid.view':        loggers.NOTICE,

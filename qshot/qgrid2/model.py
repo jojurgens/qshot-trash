@@ -2,6 +2,7 @@ from __future__ import print_function, absolute_import
 
 __all__ = ['GroupItem', 'RootItem', 'TreeItem', 'TreeModel']
 
+import logging
 import warnings
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
@@ -12,6 +13,8 @@ from qshot import loggers
 from . import config as qgrid_config
 from . import data as qgrid_data
 from . config import CRASHY
+_LOADLOG = loggers.getLogger('qshot.qgrid_loading')
+
 
 # Some shitty old debug hacks - mostly for PyQt5 and Python2
 _UGLY_OLD_GETITEM_METHOD = False
@@ -702,9 +705,14 @@ class TreeModel(_TreeModelCore):
 
 	##@_timing.model_timing
 	def setupModelData(self, caller):
-		self._log.debug('setupModelData called by '+caller)
+		groupingEnabled = self.modelGroupBy2 is not None
+		msg = ('Model.setupModelData called by %s - grouping: %s'
+			   % (caller, groupingEnabled))
+		_LOADLOG.info(msg)
 		from . import store2 # avoid circular
+
 		if CRASHY.separateFlatAndGroupStore and not self.modelGroupBy2:
+			_LOADLOG.nag('    Create NoGroupingStore')
 			self.store = store2.NoGroupingStore(items=None, displayData=self.DATA,
 												columns=self.COLUMNS,
 												savedSettings=self.savedSettings)
@@ -714,12 +722,15 @@ class TreeModel(_TreeModelCore):
 				cls = self._storeClass
 			else:
 				cls = store2.GroupingStore
+			_LOADLOG.nag('Model - Create GroupingStore (%s)' % cls)
+
 			self.store = cls(self.DATA, self.rootItem,
 							 self.modelGroupBy2, self.COLUMNS,
 							 self.savedSettings)
 			isinstance(self.store, store2.GroupingStore)
 
 		if self.modelSortConfig:
+			_LOADLOG.nag('    Model.setupModelData() > Call Model.sort()')
 			self._modelSort(numcol=self.modelSortConfig['num'],
 			                order=self.modelSortConfig['direction'],
 		                   _initial_sort=True)

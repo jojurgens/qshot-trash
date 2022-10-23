@@ -25,6 +25,8 @@ from . import constants as qgconst
 from . config import CRASHY
 
 from qshot import loggers
+_LOADLOG = loggers.getLogger('qshot.qgrid_loading')
+_LOADLOG.setLevel(_qgrid_config.LOGLEVELS['qshot.qgrid_loading'])
 
 class Controller(QtCore.QObject):
 	# Use __log, not __log as we may want to see log statements from subclasses
@@ -249,7 +251,7 @@ class Controller(QtCore.QObject):
 		isinstance(self.COLUMNS, _qgrid_columns.ColumnList) # wing ide
 
 	def _setupModel(self, caller=''):
-		self.__log.debug('%s - Instance model (%s)' % (self._logName, self._classes['Model']))
+		_LOADLOG.debug('%s - Create model (%s)' % (self._logName, self._classes['Model']))
 		caller += 'Cntr._setupModel > '
 		model = self._classes['Model'](
 			                  controller = self,
@@ -267,6 +269,7 @@ class Controller(QtCore.QObject):
 		model.modelDataEdited.connect(lambda x: self.signal_modelDataEdited.emit(x))
 		model.beforeSort.connect(self.beforeSort)
 		model.afterSort.connect(self.afterSort)
+		_LOADLOG.debug('Controller - Create model done')
 		return model
 
 	def beforeSort(self, numcol, order, initialSort):
@@ -396,7 +399,7 @@ class Controller(QtCore.QObject):
 		#        First when clearing grid, then when populating. Stupid
 		if not secret:
 			qshot.RAISE_HELL('Controller.load')
-		self.__log.debug2('%s - Load' % self._logName)
+		_LOADLOG.debug('%s - Load' % self._logName)
 
 		if inject:
 			qshot.RAISE_HELL('Controller.load inject')

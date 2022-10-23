@@ -1,8 +1,12 @@
 import datetime as dt
 import qshot
+from qshot import loggers
 from qshot.qt import Qt
 from qshot import qgrid
 import qshot.entities.deadjob.page as deadpage
+
+
+_LOADLOG = loggers.getLogger('qshot.qgrid_loading')
 
 class DeadJobModel(qgrid.TreeModel):
 	def sort(self, numcol, order, _initial_sort=False, secret=''):
@@ -44,8 +48,8 @@ class DeadJobStore(qgrid.store.GroupingStore):
 			return True
 
 	def _deadlineSortHack(self, parentItem, numcol, direction):
-		# AscendingOrder (0) a-z
-		# DescendingOrder (1) z-a
+		_LOADLOG.debug('Evil Deadline sort group hacking')
+		# AscendingOrder (0) a-z, DescendingOrder (1) z-a
 		replaceNone = {
 		    'str': '',
 		    'int': -9999999999999999999,

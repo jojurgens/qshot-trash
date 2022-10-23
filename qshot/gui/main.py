@@ -1047,4 +1047,7 @@ if __name__=='__main__':
 
 	# Use the test database (currently qshot4_dev)
 	# -testdb
+
+	# run with logging enabled, broadcast log and show LogWindow
+	# -log_broadcast -logwindow -loglevel DEBUG
 	launch()
