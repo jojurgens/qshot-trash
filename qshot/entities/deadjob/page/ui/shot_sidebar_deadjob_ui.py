@@ -622,11 +622,11 @@ class Ui_Form(object):
 		self.w_layer.setCurrentIndex(-1)
 		self.w_date_filter_column.setCurrentIndex(0)
 		self.w_date_when.setCurrentIndex(2)
-		QtCore.QObject.connect(self.w_enable_date_search, QtCore.SIGNAL(_fromUtf8("toggled(bool)")), self.w_date_filter_column.setEnabled)
-		QtCore.QObject.connect(self.w_enable_date_search, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_date_when.setEnabled)
-		QtCore.QObject.connect(self.w_enable_date_search, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_date.setEnabled)
-		QtCore.QObject.connect(self.w_enable_limit, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_limit.setEnabled)
-		QtCore.QObject.connect(self.w_enable_limit, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.limitLabel.setEnabled)
+		self.w_enable_date_search.toggled.connect(lambda: self.w_date_filter_column.setEnabled(True))
+		self.w_enable_date_search.clicked.connect(lambda: self.w_date_when.setEnabled(True))
+		self.w_enable_date_search.clicked.connect(lambda: self.w_date.setEnabled(True))
+		self.w_enable_limit.clicked.connect(lambda: self.w_limit.setEnabled(True))
+		self.w_enable_limit.clicked.connect(lambda: self.limitLabel.setEnabled(True))
 		QtCore.QMetaObject.connectSlotsByName(Form)
 
 	def retranslateUi(self, Form):

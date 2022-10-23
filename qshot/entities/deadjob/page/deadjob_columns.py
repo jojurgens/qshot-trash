@@ -51,10 +51,10 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
 											   cellContextMenu=task_menu.TaskStatusMenu),
 			deadjob_delegates.TaskUserColumn(code='task_artist', nicename='Task User'),
 
-		    ('Date',             'Submitted',      'date',     False,  False,  {'dataSetter': self._dataSetter_date}),
-		    ('DateStart',        'Started',        'date',     False,  True,   {'dataSetter': self._dataSetter_date}),
-		    ('DateComp',         'Completed',      'date',     False,  False,  {'dataSetter': self._dataSetter_date}),
-			('User',             'Submitted by',   'str',      False,  False,  {}),
+		    ('Date',             'Submitted',      'datetime', False,  False,  {'dataSetter': self._dataSetter_date}),
+		    ('DateStart',        'Started',        'datetime', False,  True,   {'dataSetter': self._dataSetter_date}),
+		    ('DateComp',         'Completed',      'datetime', False,  False,  {'dataSetter': self._dataSetter_date}),
+			('User',             'Deadline User',  'str',      False,  False,  {}),
 
 		    ('statusSummary',    'Frames Summary',  'str',     False,  False ,  {'dataSetter': self._dataSetter_statusSummary,
 																				'showCellTooltip': True,

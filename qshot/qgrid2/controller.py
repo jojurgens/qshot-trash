@@ -262,8 +262,7 @@ class Controller(QtCore.QObject):
 		                      darkScheme = True, # fix!
 		                      caller = '',
 		                      secret = 'o2wi020e2i0ei',
-							  storeClass = self._classes.get(c.QGRID_STORE),
-		                      objectName2018 = self.objectName()+'/Model-8e9')
+		                      storeClass = self._classes.get(c.QGRID_STORE))
 
 		model.rebuildModel.connect(lambda: self._onDisplayDataBuilt(self.DATA))
 		model.modelDataEdited.connect(lambda x: self.signal_modelDataEdited.emit(x))
@@ -424,7 +423,7 @@ class Controller(QtCore.QObject):
 			isinstance(DATA, _qgrid_data.DisplayData)
 			self._onDisplayDataBuilt(DATA)
 		if highlight:
-			self._log.warn('Controller.load() - not implemented: highlight')
+			self.__log.warn('Controller.load() - not implemented: highlight')
 		if slectRows:
 			self.viewManager.selectRowsById(slectRows, scrollTo=scrollTo)
 	_loadGrid = lambda slf, *x, **xx: slf.load(secret='3e12er2r', *x, **xx)
@@ -500,9 +499,8 @@ class Controller(QtCore.QObject):
 		if len(data) and self.viewManager.currentViewType=='gridView': # if length is 0, we're just clearing the grid
 			grouping2021 = self.gridGrouping()
 			if grouping2021:
-				#self.setGroupingNEW(self.grouping2018.groupConf18,
-				#                    caller='_onDisplayDataBuilt')
-				self.MODEL._modelSetGrouping(grouping2021, caller='')
+				self.MODEL._modelSetGrouping(grouping2021,
+											 caller='Ctrl._onDisplayDataBuilt')
 				self.gridView._viewSetGrouping(grouping2021)
 				if self.grouping2018.autoCollapseGroups:
 					self.VIEW.collapseAll()
@@ -558,7 +556,7 @@ class Controller(QtCore.QObject):
 		# populated grid, use GridLoader.load17(), which will do the actual
 		# database query and then pass the results to here
 		# FixMe: Clear cache -- FixMeMeMe - does it really have to be the complete data?
-		self._log.debug('updateRows (%i entities), caller: %s' % (len(rowData), caller))
+		self.__log.debug('updateRows (%i entities), caller: %s' % (len(rowData), caller))
 
 		if emitSelectionChanged is not None:
 			qshot.RAISE_HELL('okay this is used')

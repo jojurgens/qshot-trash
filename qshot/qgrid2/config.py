@@ -104,7 +104,7 @@ LOGLEVELS = {
 	'qshot.qgrid_loading':     loggers.NOTICE,
 	'qshot.qgrid.controller':  loggers.NOTICE,
 	'qshot.qgrid.model':       loggers.NOTICE,
-    'qshot.qgrid.view':        loggers.NOTICE,
+	'qshot.qgrid.view':        loggers.NOTICE,
 	'qshot.qgrid.store':       loggers.NOTICE,
 	'qshot.qgrid.filmstrip':   loggers.NOTICE,
 	'qshot.qgrid.ColumnList':  loggers.NOTICE,

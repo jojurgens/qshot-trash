@@ -9,8 +9,8 @@ import qshot.entities.deadjob.page as deadpage
 _LOADLOG = loggers.getLogger('qshot.qgrid_loading')
 
 class DeadJobModel(qgrid.TreeModel):
-	def sort(self, numcol, order, _initial_sort=False, secret=''):
-		if self._checkThingsBeforeSort(numcol, order, _initial_sort) is False:
+	def sort(self, numcol, order, _initial_sort=False, secret='', check=True):
+		if check and self._checkThingsBeforeSort(numcol, order, _initial_sort) is False:
 			return
 		_LOADLOG.info('DeadJobModel.sort()')
 
@@ -40,7 +40,8 @@ class DeadJobModel(qgrid.TreeModel):
 			})
 			self.rebuildModel.emit()
 		else:
-			super(DeadJobModel, self).sort(numcol, order, _initial_sort, secret, check=False)
+			super(DeadJobModel, self).sort(numcol, order, _initial_sort,
+										   secret='GAGAGAG', check=False)
 
 class DeadJobStore(qgrid.store.GroupingStore):
 

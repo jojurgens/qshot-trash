@@ -6,7 +6,7 @@ import time
 import datetime as dt
 import logging
 import qshot
-from qshot import sdict
+from qshot import sdict, loggers, _timing as qtm
 import qshot.qt
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.lib.dicts import DictMixin
@@ -14,8 +14,6 @@ from . import columns
 from . import formatters
 from . config import CRASHY
 
-import qshot._timing as qtm
-from qshot import loggers
 _TIMING = None
 if qtm.OPTIONS[qtm.QGRID_DATA]:
 	_TIMING = qtm.MAIN_TIMING[qtm.QGRID_DATA]

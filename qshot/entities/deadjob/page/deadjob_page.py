@@ -53,16 +53,6 @@ class Page(entity_page.EntityPage):#, qshot.gui.pages.playback.PlaybackMixin):
 		if self.GUI.isSubTab():
 			self._buildInfoStrip()
 
-	#def reloadGridFromPage(self, *args, **kwargs):
-	#	if self.GUI.isSubTab():
-	#		entities = self._parentPage._pageSelectedEntities()
-	#		if qshot.DEV and hasattr(self, '_currentEntitiesHack'):
-	#			if sorted([x['code'] for x in self._currentEntitiesHack]) != sorted([x['code'] for x in entities]):
-	#				qshot.RAISE_HELL('asldjfsdjkfjsdkjfksjdajfksjdf')
-	#		self.loadSubtab(entities)
-	#	else:
-	#		self.loadManager.gigaLoad(*args, **kwargs)
-
 	def loadSubtab(self, entities, *x, **xx):
 		from . import scratch
 		toolbarFilters = self.toolBar.getFilters()

@@ -146,7 +146,7 @@ class FolderTreeWidget(xtree.XTreeWidget):
 		self.setSelectionMode(QtGui.QAbstractItemView.ExtendedSelection)
 		self.header().hide()
 
-		widget.setColumnWidth(0, 40)
+		self.setColumnWidth(0, 40)
 		self.setColumnWidth(1, 300)
 		self.setFilteredColumns([1])
 

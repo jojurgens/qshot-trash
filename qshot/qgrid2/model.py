@@ -37,7 +37,7 @@ class TreeItem(object):
 	_COUNT_CALLS = False
 	def __init__(self, rowObject, parent=None, root=False, displayData=None,
 	             isGroupingRow=False, caller=''):
-		if caller not in ('TreeModel._initModel',
+		if caller not in ('Mod.__init__',
 		                  'RowStore.createItems',
 		                  'GroupingStore._doCreateGroupItem'):
 			qshot.RAISE_HELL('caller', _DIE_ON_RAISE_HELL, ModelFuckFail, True)
@@ -616,16 +616,16 @@ class TreeModel(_TreeModelCore):
 		         controller,
 		         data,
 		         columns,
-	             savedSettings = None,
+		         savedSettings = None,
 		         #groupConfig='',
 		         sortConfig='',
 		         parent=None,
 		         darkScheme = False,
-	             caller = '',
-	             objectName2018 = '',
-				 secret = '',
-				 storeClass = None
-				 ):
+		         caller = '',
+		         objectName2018 = '',
+		         secret = '',
+		         storeClass = None
+		         ):
 		if qsconfig.debug2.PYSIDE_CRASH:
 			_KEEP_ALIVE_HACK.append(self)
 		self.DICT = self.__dict__
@@ -661,10 +661,12 @@ class TreeModel(_TreeModelCore):
 
 		#self.objectName2018 = qshot.qt.setStrictObjectName(self, objectName2018)
 
-		self.modelGroupBy2 = None
+		# We ought to be able to set grouping right here during init, but Qgrid
+		# just loads nothing then. Refactor next year (2023)
+		self.modelGroupBy2 = None # savedSettings.grouping2018
 		self.modelSortConfig = sortConfig
-		#self.dark = darkScheme
 		##self.dark = darkScheme
+
 		self.DATA = data
 		self.COLUMNS = columns
 
@@ -682,17 +684,19 @@ class TreeModel(_TreeModelCore):
 			self.rootItem._store.clear()
 		self.layoutChanged.emit()
 	_modelClear = lambda slf, *x, **xx: slf.clear(secret='skdjkdj', *x, **xx)
+	"""
+	def _grouping(self):
+		if self.modelGroupBy2:
+			assert self.modelGroupBy2==self.savedSettings.grouping2018
+		return self.savedSettings.grouping2018
+	"""
 
 	def setGrouping(self, grouping, caller='', secret=''):
 		if not secret: qshot.RAISE_HELL('Model.setGrouping')
-		# is this actually used?
-		if not secret: qshot.RAISE_HELL('Model.setGrouping')
 		# clear all existing data from model before grouping (stupid)
 		self._modelClear()
-
 		self.modelGroupBy2 = grouping
-##		if self.savedSettings.grouping() and grouping:
-##			assert self.savedSettings.grouping() == grouping
+##		if self.savedSettings.grouping() and grouping: assert self.savedSettings.grouping() == grouping
 		self.setupModelData(caller+'Mod.setGrouping > ')
 	_modelSetGrouping = lambda slf, *x, **xx: slf.setGrouping(secret='skdjkdj', *x, **xx)
 
@@ -764,7 +768,7 @@ class TreeModel(_TreeModelCore):
 			return
 
 		if secret!='GAGAGAG':
-			qshot.RAISE_HELL('secet')
+			qshot.RAISE_HELL('secret')
 			return
 
 
