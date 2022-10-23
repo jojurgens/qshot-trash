@@ -42,26 +42,15 @@ class MyColumn(Column):
 		        'sort':    randint(0,10)}
 
 def main():
-	qapp = QtGui.QApplication([])
+	columns = [{'code': 'column1',  'datatype': 'int',  'dataSetter': dataSetter1},
+	          {'code': 'column2',  'dataSetter': dataSetter2},
+	           MyColumn('column3')]
 
-	app = qshot.core.Application(id_2018=[qshot.__id2__,'Demo/qgrid_datasetters'])
-	grid = Controller(None,
-	                  APPX = app,
-		              objectName2018 = 'asdfasf-2.4-b',
-	                      defaultSortColumn = 'column1',
-		              columnConfig = [{'code': 'column1',  'datatype': 'int',  'dataSetter': dataSetter1},
-	                                  {'code': 'column2',  'dataSetter': dataSetter2},
-	                                  MyColumn('column3')])
+	qapp, dialog = _bootstrap.run_demo('Qgrid-DataSetters', columns, DATA,
+					  defaultSortColumn = 'column1', # sort2016
+					  size=(400,600), exec_=False)
 
-	grid._loadGrid(DATA)
-	grid.setGroupingNEW([{'column': u'column1'}])
-
-	widget = grid.gridView
-	widget.move(1000,100)
-	widget.resize(400,600)
-	app.window = widget
-	app.gui.apply_dark_scheme()
-	widget.show()
+	dialog.grid.setGroupingNEW([{'column': u'value1'}])
 	qapp.exec_()
 
 if __name__=='__main__':

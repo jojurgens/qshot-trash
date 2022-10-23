@@ -1325,7 +1325,6 @@ class _TreeViewHeader(QtGui.QHeaderView):
 
 	def __init__(self, *x):
 		super(_TreeViewHeader, self).__init__(*x)
-
 		self.setMovable(True) # Qt5: setSectionsMovable
 		self.setStretchLastSection(True)
 		self._styleSheet = None
@@ -1470,9 +1469,10 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		self.doubleClicked.connect(self.onDoubleClicked)
 		self.ACTIVE_ITEM = None
 
+		# Stop model from getting sorted while setting sort=True on view
 		model.setting_sortingEnabled = True
 		self.setSortingEnabled(True)
-		del(model.setting_sortingEnabled)
+		del model.setting_sortingEnabled
 
 		self.viewport().setAttribute(Qt.WA_Hover)
 		self.model().initialLoad = False

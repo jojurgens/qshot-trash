@@ -321,8 +321,10 @@ class GroupingControl(QtGui.QWidget):
 		print(command)
 		subprocess.Popen(command)
 
-class GroupingDialog(QtGui.QDialog):
+import qshot.qt.window2
+class GroupingDialog(qshot.qt.window2.FunkyDialog):
 	def __init__(self, parent, app, grid, showDebugButtons=False):
 		super(GroupingDialog, self).__init__(parent)
 		self.mainWidget = GroupingControl(self, app, grid, showDebugButtons)
 		self.setLayout(self.mainWidget.mainLayout)
+		self.moveToMouse()

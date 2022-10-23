@@ -258,11 +258,13 @@ class Controller(QtCore.QObject):
 		                      savedSettings = self.savedSettings,
 		                      sortConfig = self.getSort(),
 		                      darkScheme = True, # fix!
-		                      caller = caller,
+		                      caller = '',
+		                      secret = 'o2wi020e2i0ei',
+							  storeClass = self._classes.get(c.QGRID_STORE),
 		                      objectName2018 = self.objectName()+'/Model-8e9')
 
+		model.rebuildModel.connect(lambda: self._onDisplayDataBuilt(self.DATA))
 		model.modelDataEdited.connect(lambda x: self.signal_modelDataEdited.emit(x))
-
 		model.beforeSort.connect(self.beforeSort)
 		model.afterSort.connect(self.afterSort)
 		return model

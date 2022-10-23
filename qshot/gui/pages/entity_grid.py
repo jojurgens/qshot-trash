@@ -223,7 +223,7 @@ class GridUpdater(object): # QGRID_UPDATEROWS: Renamed from GridInject
 		"""
 		# reloadRefactor from dev:
 		"""
-		from qshot.qgrid2.config import CRASHY
+		from qshot.qgrid.config import CRASHY
 		if CRASHY.deprecateInjectGrid:
 			self.daddyGrid.LOADER.reload17()
 		else:

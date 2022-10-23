@@ -207,4 +207,4 @@ for i, row in enumerate(DATA):
 			row[k] = None
 
 if __name__=='__main__':
-	_bootstrap.run_demo(COLUMNS, DATA, 'Qgrid-DataTypes')
+	_bootstrap.run_demo('Qgrid-DataTypes', COLUMNS, DATA, size=(650, 800))
