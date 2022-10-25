@@ -1,3 +1,4 @@
+# -*- coding: utf-8-*-
 from __future__ import print_function
 import time
 
@@ -6,6 +7,7 @@ import qshot.icons2 as qicons
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
+
 
 class SelectUserButton(QtGui.QPushButton):
 	userSelectedSignal = QtCore.Signal(object)
@@ -61,13 +63,21 @@ def get_active_users_by_location():
 	import qshot.entities.user.find as user_find # lazy import
 	users = user_find.CachedQueries()
 
-	oslo     = [usr for usr in users.active if str(usr['location']).lower() not in ('external',)]
-	external = [usr for usr in users.active if str(usr['location']).lower() in ('external','',None)]
-
+	imaginary = [usr for usr in users.active
+				 if usr['shortname'] in ('Hes-2d', 'Hes-Editorial', 'Kajsaedit',  'Kt3_2d',
+									  'KT3-Editorial', 'Generic freelancer')]
+	oslo     = [usr for usr in users.active
+				if str(usr['location']).lower() not in ('external',) and usr not in imaginary]
+	external = [usr for usr in users.active
+				if str(usr['location']).lower() in ('external','','None') and usr not in imaginary]
 	locations = {
 	    'oslo':     ['Qvisten Oslo', oslo],
 	    'external': ['External', external],
-	    'inactive': ['Inactive', users.inactive]}
+	    'inactive': ['Inactive', users.inactive],
+		'imaginary': ['Imaginary Users', imaginary]}
+	for k in locations:
+		locations[k][1] = sorted(locations[k][1],
+								 key=lambda x: (x['name'] or 'zzzz').lower())
 	locations['default'] = locations['oslo']
 	return locations
 
@@ -75,40 +85,56 @@ def get_active_users_by_location():
 class UserListMenu(QtGui.QMenu):
 	userSelectedSignal = QtCore.Signal(object)
 	user = None
+	_populated = False
+	_users = None
 
-	def __init__(self, parent, selectUser=None):
+	def __init__(self, parent, selectUser=None, lazy=False):
 		super(UserListMenu, self).__init__(parent)
 		self.setObjectName('UserListMenu')
-		entries = get_active_users_by_location()
 		self.user = None
+		self._selectUser = selectUser
+		if not lazy:
+			self.populate()
 
-		#try:
-		top_menu = entries.pop(qshot._LOCATION, entries.pop('oslo'))
-		self._make_menu(self, top_menu[1], selectUser)
+	def populate(self):
+		entries = self.__class__._users = get_active_users_by_location()
+		try:
+			mainUsers = entries.pop(qshot._LOCATION, entries.pop('oslo'))[1]
+			alphabetized = {
+				'A-J':  [usr for usr in mainUsers if usr['name'][0].lower() in list('abcdefghij')],
+				'K-N':  [usr for usr in mainUsers if usr['name'][0].lower() in list('klmn')],
+				u'O-Å': [usr for usr in mainUsers if usr['name'][0].lower() not in list('abcdefghijklmn')]
+				}
+			for letters in ('A-J', 'K-N', u'O-Å'):
+				submenu = QtGui.QMenu(self)
+				submenu.setObjectName('UserListMenu/%s' % letters)
+				submenu.setTitle(letters)
+				self.addAction(submenu.menuAction())
+				self._makeMenu(submenu, alphabetized[letters], self._selectUser)
+		except:
+			# just to be on the safe side since this hasnt been tested much.
+			# fall back to old menu
+			mainUsers = entries.pop(qshot._LOCATION, entries.pop('oslo'))
+			self._makeMenu(self, top_menu[1], self._selectUser)
 		self.addSeparator()
-		#except Exception as err:
-		#	print 'UserMenu top items error', repr(err)
 
-		for x in ('external', 'inactive'): # dbconfig
+		for x in ('external', 'imaginary', 'inactive'): # dbconfig
 			label, users = entries[x]
 			if users:
 				submenu = QtGui.QMenu(self)
 				submenu.setObjectName('UserListMenu/%s' % x)
 				submenu.setTitle(label)
 				self.addAction(submenu.menuAction())
-				self._make_menu(submenu, users, selectUser)
+				self._makeMenu(submenu, users, self._selectUser)
 
 		if CONFIG.debug['show_menu_labels']:
 			qth.makeAction(self, 'm-9725')
 
-
-	def _make_menu(self, menu, users, selectUser):
+	def _makeMenu(self, menu, users, selectUser):
 		# separate users so those that have `assign_tasks` come first
-		##print '\n', menu.objectName()
-		users1 = [x for x in users if x['assign_tasks']]
-		users2 = [x for x in users if not x['assign_tasks']]
+		## users1 = [x for x in users if x['assign_tasks']]
+		## users2 = [x for x in users if not x['assign_tasks']]
 
-		#foundUser = False
 		for usr in users:
 			if usr is None:
 				menu.addSeparator()
@@ -131,14 +157,19 @@ class UserListMenu(QtGui.QMenu):
 		# @340948 cheap hack for errors with shortname not matching login name
 		if selectUser and not self.user:
 			for usr in users:
-				#print menu.objectName(), usr['login'] and usr['login'].lower()==selectUser, '   ',selectUser, usr
-
 				if usr and usr['login']:
 					if selectUser.lower()=='birtles' and usr['id']==216:
 						# Why so much truble with Birtles?
 						self.user = usr
 					elif usr['login'] and usr['login'].lower()==selectUser:
 						self.user = usr
+
+
+	def showEvent(self, e):
+		if not self._users:
+			self.populate()
+		super(UserListMenu, self).showEvent(e)
+
 
 
 class LoginDialog(QtGui.QDialog):
