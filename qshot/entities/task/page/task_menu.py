@@ -22,13 +22,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self._log.debug('')
 		data = self.first.sourcedata
 
-		if data['link_type']=='Shot' \
-		   and data['projectname'] in ('hakkebakke','solan3'):
-
-			import qshot.sm.nuke.nuke_sm_actions as nukeactions
-			nukeactions.buildMenu(self, data)
-			self.addSeparator()
-
 		if not self.parent_is_subtab():
 			if data['link_type'] == 'Shot':
 				self.makeAction("Jump to ShotList",
@@ -82,18 +75,6 @@ class _TaskSummaryMenu_base(object):
 		# Add menuItem with column title
 		self.makeAction(step.capitalize(), enabled=False)
 		self.addSeparator()
-
-		# solan comp shit
-		try:
-			if step in ('comp','cleanup','geotrack') \
-			   and data['project']['technique']=='Stop Motion':
-				import qshot.sm.nuke.nuke_sm_actions as nukeactions
-				nukeactions.buildMenu(self.parent_menu, data)
-		except Exception as err:
-			qth.makeAction(self.parent_menu,
-			               'Comp menu error. Please tell Jo')
-			appi = qshot.core.get_app_from_parent(self)
-			appi.report_exception(sys.exc_info())
 
 		if (data['entity_type'] == 'Asset'
 			or (data['entity_type'] == 'Task'
