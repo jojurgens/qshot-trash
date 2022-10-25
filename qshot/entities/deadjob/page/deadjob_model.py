@@ -1,3 +1,4 @@
+from qshot.qsix import basestring
 import datetime as dt
 import qshot
 from qshot import loggers
@@ -98,13 +99,17 @@ class DeadJobStore(qgrid.store.GroupingStore):
 		parentItem._store.items = sortedResult
 
 	def _deadlineEgoSort(self, sortKeys, sortableGroupDict):
-		currentUser = qshot.LoggedInUser.user.login
+		if isinstance(deadpage.EGO_SORTING_HACK, basestring):
+			currentUser = deadpage.EGO_SORTING_HACK.lower()
+		else:
+			currentUser = qshot.LoggedInUser.user.login
 		egocentricGroups = []
 		otherGroups = []
 		for group in sortKeys:
 			usernames = []
 			for gr in sortableGroupDict[group]:
-				usernames.extend([row.sourceData['User'] for row in gr.childRows()])
+				usernames.extend([row.sourceData['User'].lower()
+								  for row in gr.childRows()])
 			usernames = sorted(set(usernames))
 			if len(usernames)>1:
 				usernames
