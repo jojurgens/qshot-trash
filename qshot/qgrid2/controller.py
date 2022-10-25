@@ -25,6 +25,8 @@ from . import constants as qgconst
 from . config import CRASHY
 
 from qshot import loggers
+_LOADLOG = loggers.getLogger('qshot.qgrid_loading')
+_LOADLOG.setLevel(_qgrid_config.LOGLEVELS['qshot.qgrid_loading'])
 
 class Controller(QtCore.QObject):
 	# Use __log, not __log as we may want to see log statements from subclasses
@@ -249,7 +251,7 @@ class Controller(QtCore.QObject):
 		isinstance(self.COLUMNS, _qgrid_columns.ColumnList) # wing ide
 
 	def _setupModel(self, caller=''):
-		self.__log.debug('%s - Instance model (%s)' % (self._logName, self._classes['Model']))
+		_LOADLOG.debug('%s - Create model (%s)' % (self._logName, self._classes['Model']))
 		caller += 'Cntr._setupModel > '
 		model = self._classes['Model'](
 			                  controller = self,
@@ -260,13 +262,13 @@ class Controller(QtCore.QObject):
 		                      darkScheme = True, # fix!
 		                      caller = '',
 		                      secret = 'o2wi020e2i0ei',
-							  storeClass = self._classes.get(c.QGRID_STORE),
-		                      objectName2018 = self.objectName()+'/Model-8e9')
+		                      storeClass = self._classes.get(c.QGRID_STORE))
 
 		model.rebuildModel.connect(lambda: self._onDisplayDataBuilt(self.DATA))
 		model.modelDataEdited.connect(lambda x: self.signal_modelDataEdited.emit(x))
 		model.beforeSort.connect(self.beforeSort)
 		model.afterSort.connect(self.afterSort)
+		_LOADLOG.debug('Controller - Create model done')
 		return model
 
 	def beforeSort(self, numcol, order, initialSort):
@@ -396,7 +398,7 @@ class Controller(QtCore.QObject):
 		#        First when clearing grid, then when populating. Stupid
 		if not secret:
 			qshot.RAISE_HELL('Controller.load')
-		self.__log.debug2('%s - Load' % self._logName)
+		_LOADLOG.debug('%s - Load' % self._logName)
 
 		if inject:
 			qshot.RAISE_HELL('Controller.load inject')
@@ -421,7 +423,7 @@ class Controller(QtCore.QObject):
 			isinstance(DATA, _qgrid_data.DisplayData)
 			self._onDisplayDataBuilt(DATA)
 		if highlight:
-			self._log.warn('Controller.load() - not implemented: highlight')
+			self.__log.warn('Controller.load() - not implemented: highlight')
 		if slectRows:
 			self.viewManager.selectRowsById(slectRows, scrollTo=scrollTo)
 	_loadGrid = lambda slf, *x, **xx: slf.load(secret='3e12er2r', *x, **xx)
@@ -497,9 +499,8 @@ class Controller(QtCore.QObject):
 		if len(data) and self.viewManager.currentViewType=='gridView': # if length is 0, we're just clearing the grid
 			grouping2021 = self.gridGrouping()
 			if grouping2021:
-				#self.setGroupingNEW(self.grouping2018.groupConf18,
-				#                    caller='_onDisplayDataBuilt')
-				self.MODEL._modelSetGrouping(grouping2021, caller='')
+				self.MODEL._modelSetGrouping(grouping2021,
+											 caller='Ctrl._onDisplayDataBuilt')
 				self.gridView._viewSetGrouping(grouping2021)
 				if self.grouping2018.autoCollapseGroups:
 					self.VIEW.collapseAll()
@@ -555,7 +556,7 @@ class Controller(QtCore.QObject):
 		# populated grid, use GridLoader.load17(), which will do the actual
 		# database query and then pass the results to here
 		# FixMe: Clear cache -- FixMeMeMe - does it really have to be the complete data?
-		self._log.debug('updateRows (%i entities), caller: %s' % (len(rowData), caller))
+		self.__log.debug('updateRows (%i entities), caller: %s' % (len(rowData), caller))
 
 		if emitSelectionChanged is not None:
 			qshot.RAISE_HELL('okay this is used')

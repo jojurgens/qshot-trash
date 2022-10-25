@@ -20,7 +20,7 @@ class VeryNewForm(entity_form.Form):
 			# the various tabs are part of the form ui, which is a bit hacky. Fix later
 			tabWidget = self.widget.gui.tabWidget
 
-			import qshot.entities.role.page.role_page as rolepage
+			import qshot.apps.qproject.gui.pages.role.role_page as rolepage
 			from qshot.gui.pages.entity_page import EntityPage
 			self.rolePage = rolepage.Page(self.widget, self.appx, default_projects['NO_PROJECT'],
 								 objectName2018 = 'ProjectForm/Role',

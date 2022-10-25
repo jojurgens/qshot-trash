@@ -2,6 +2,7 @@ from __future__ import print_function, absolute_import
 
 __all__ = ['GroupItem', 'RootItem', 'TreeItem', 'TreeModel']
 
+import logging
 import warnings
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
@@ -12,6 +13,8 @@ from qshot import loggers
 from . import config as qgrid_config
 from . import data as qgrid_data
 from . config import CRASHY
+_LOADLOG = loggers.getLogger('qshot.qgrid_loading')
+
 
 # Some shitty old debug hacks - mostly for PyQt5 and Python2
 _UGLY_OLD_GETITEM_METHOD = False
@@ -34,7 +37,7 @@ class TreeItem(object):
 	_COUNT_CALLS = False
 	def __init__(self, rowObject, parent=None, root=False, displayData=None,
 	             isGroupingRow=False, caller=''):
-		if caller not in ('TreeModel._initModel',
+		if caller not in ('Mod.__init__',
 		                  'RowStore.createItems',
 		                  'GroupingStore._doCreateGroupItem'):
 			qshot.RAISE_HELL('caller', _DIE_ON_RAISE_HELL, ModelFuckFail, True)
@@ -613,16 +616,16 @@ class TreeModel(_TreeModelCore):
 		         controller,
 		         data,
 		         columns,
-	             savedSettings = None,
+		         savedSettings = None,
 		         #groupConfig='',
 		         sortConfig='',
 		         parent=None,
 		         darkScheme = False,
-	             caller = '',
-	             objectName2018 = '',
-				 secret = '',
-				 storeClass = None
-				 ):
+		         caller = '',
+		         objectName2018 = '',
+		         secret = '',
+		         storeClass = None
+		         ):
 		if qsconfig.debug2.PYSIDE_CRASH:
 			_KEEP_ALIVE_HACK.append(self)
 		self.DICT = self.__dict__
@@ -658,25 +661,20 @@ class TreeModel(_TreeModelCore):
 
 		#self.setObjectName(objectName2018)
 
-		self.modelGroupBy2 = None
+		# We ought to be able to set grouping right here during init, but Qgrid
+		# just loads nothing then. Refactor next year (2023)
+		self.modelGroupBy2 = None # savedSettings.grouping2018
 		self.modelSortConfig = sortConfig
-		#self.dark = darkScheme
-		caller += 'Mod.__init__ > '
+		##self.dark = darkScheme
 
-		self._initModel(columns, data, caller)
-
-	def _initModel(self, columns, data, caller=''):
-		'''Rebuilds the model (self.rootItem and its children) when the grouping changes'''
-		self._log.nag('')
 		self.DATA = data
 		self.COLUMNS = columns
 
 		headers = self.COLUMNS.getColumnNames()
 		if _UGLY_OLD_GETITEM_METHOD:
 			self.PREVIOUS_GOT_ITEMS2 = []
-		self.rootItem = RootItem(headers, root=True,
-		                         caller='TreeModel._initModel') # move down to store
-		self.setupModelData(caller+'Mod._initModel > ')
+		self.rootItem = RootItem(headers, root=True, caller='Mod.__init__') # move this down to store
+		self.setupModelData(caller='Mod.__init__')
 
 	def clear(self, secret=''):
 		if not secret: qshot.RAISE_HELL('Model.clear')
@@ -686,25 +684,32 @@ class TreeModel(_TreeModelCore):
 			self.rootItem._store.clear()
 		self.layoutChanged.emit()
 	_modelClear = lambda slf, *x, **xx: slf.clear(secret='skdjkdj', *x, **xx)
+	"""
+	def _grouping(self):
+		if self.modelGroupBy2:
+			assert self.modelGroupBy2==self.savedSettings.grouping2018
+		return self.savedSettings.grouping2018
+	"""
 
 	def setGrouping(self, grouping, caller='', secret=''):
 		if not secret: qshot.RAISE_HELL('Model.setGrouping')
-		# is this actually used?
-		if not secret: qshot.RAISE_HELL('Model.setGrouping')
 		# clear all existing data from model before grouping (stupid)
 		self._modelClear()
-
 		self.modelGroupBy2 = grouping
-##		if self.savedSettings.grouping() and grouping:
-##			assert self.savedSettings.grouping() == grouping
+##		if self.savedSettings.grouping() and grouping: assert self.savedSettings.grouping() == grouping
 		self.setupModelData(caller+'Mod.setGrouping > ')
 	_modelSetGrouping = lambda slf, *x, **xx: slf.setGrouping(secret='skdjkdj', *x, **xx)
 
 	##@_timing.model_timing
 	def setupModelData(self, caller):
-		self._log.debug('setupModelData called by '+caller)
+		groupingEnabled = self.modelGroupBy2 is not None
+		msg = ('Model.setupModelData called by %s - grouping: %s'
+			   % (caller, groupingEnabled))
+		_LOADLOG.info(msg)
 		from . import store2 # avoid circular
+
 		if CRASHY.separateFlatAndGroupStore and not self.modelGroupBy2:
+			_LOADLOG.nag('    Create NoGroupingStore')
 			self.store = store2.NoGroupingStore(items=None, displayData=self.DATA,
 												columns=self.COLUMNS,
 												savedSettings=self.savedSettings)
@@ -714,12 +719,15 @@ class TreeModel(_TreeModelCore):
 				cls = self._storeClass
 			else:
 				cls = store2.GroupingStore
+			_LOADLOG.nag('Model - Create GroupingStore (%s)' % cls)
+
 			self.store = cls(self.DATA, self.rootItem,
 							 self.modelGroupBy2, self.COLUMNS,
 							 self.savedSettings)
 			isinstance(self.store, store2.GroupingStore)
 
 		if self.modelSortConfig:
+			_LOADLOG.nag('    Model.setupModelData() > Call Model.sort()')
 			self._modelSort(numcol=self.modelSortConfig['num'],
 			                order=self.modelSortConfig['direction'],
 		                   _initial_sort=True)
@@ -752,14 +760,15 @@ class TreeModel(_TreeModelCore):
 			##raise ModelFuckFail('Cannot sort by column %i; column count is %s'\
 			##                % (numcol, len(self.COLUMNS)))
 			return False
+		return True
 
-	_modelSort = lambda slf, *x, **xx: slf.sort(secret='_modelSort', *x, **xx)
-	def sort(self, numcol, order, _initial_sort=False, secret=''):
-		if not self._checkThingsBeforeSort(numcol, order, _initial_sort):
+	_modelSort = lambda slf, *x, **xx: slf.sort(secret='GAGAGAG', *x, **xx)
+	def sort(self, numcol, order, _initial_sort=False, secret='', check=True):
+		if check and self._checkThingsBeforeSort(numcol, order, _initial_sort) is False:
 			return
 
-		if not secret:
-			qshot.RAISE_HELL('secet')
+		if secret!='GAGAGAG':
+			qshot.RAISE_HELL('secret')
 			return
 
 

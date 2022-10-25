@@ -1,33 +1,48 @@
+from qshot.qsix import basestring
 import datetime as dt
 import qshot
+from qshot import loggers
 from qshot.qt import Qt
 from qshot import qgrid
 import qshot.entities.deadjob.page as deadpage
 
-class DeadJobModel(qgrid.TreeModel):
-	def sort(self, numcol, order, _initial_sort=False, secret=''):
-		if not self._checkThingsBeforeSort(numcol, order, _initial_sort):
-			return
-		column = self.COLUMNS.get(numcol)
-		if self.modelGroupBy2 \
-		   and any([x['column']=='Batch' for x in self.modelGroupBy2]):
-			if order != self.modelSortConfig['direction'] \
-			   or column['name'] != self.modelSortConfig['name']:
-				# Groups are simply sorted alphabetically and that's it. We might
-				# want to do various improvements there, but the really important
-				# thing is getting Deadline Batch grouping to sort properly.
 
-				# Ran into a lot of problems with just sortibg groups on the store.
-				# It seems that the only way that works at the moment is storing
-				# the sort config and then rebuilding the entire model. Oh well...
-				self.modelSortConfig.update({
-					'name': column['name'],
-					'num': column['num'],
-					'direction':order
-				})
-				self.rebuildModel.emit()
+_LOADLOG = loggers.getLogger('qshot.qgrid_loading')
+
+class DeadJobModel(qgrid.TreeModel):
+	def sort(self, numcol, order, _initial_sort=False, secret='', check=True):
+		if check and self._checkThingsBeforeSort(numcol, order, _initial_sort) is False:
+			return
+		_LOADLOG.info('DeadJobModel.sort()')
+
+		column = self.COLUMNS.get(numcol)
+		groupingEnabled = self.modelGroupBy2 is not None
+		groupingByBatch = (self.modelGroupBy2
+						   and any([x['column']=='Batch' for x in self.modelGroupBy2]))
+		sortHasChanged = (order != self.modelSortConfig['direction']
+						  or column['name'] != self.modelSortConfig['name'])
+		##if self.modelGroupBy2 \
+		##   and any([x['column']=='Batch' for x in self.modelGroupBy2]):
+		##	if order != self.modelSortConfig['direction'] \
+		##	   or column['name'] != self.modelSortConfig['name']:
+
+		if all([groupingEnabled, groupingByBatch, sortHasChanged]):
+			# Groups are simply sorted alphabetically and that's it. We might
+			# want to do various improvements there, but the really important
+			# thing is getting Deadline Batch grouping to sort properly.
+
+			# Ran into a lot of problems with just sorting groups on the store.
+			# It seems that the only way that works at the moment is storing
+			# the sort config and then rebuilding the entire model. Oh well...
+			self.modelSortConfig.update({
+				'name': column['name'],
+				'num': column['num'],
+				'direction':order
+			})
+			self.rebuildModel.emit()
 		else:
-			super(DeadJobModel, self).sort(numcol, order, _initial_sort, secret)
+			super(DeadJobModel, self).sort(numcol, order, _initial_sort,
+										   secret='GAGAGAG', check=False)
 
 class DeadJobStore(qgrid.store.GroupingStore):
 
@@ -44,8 +59,8 @@ class DeadJobStore(qgrid.store.GroupingStore):
 			return True
 
 	def _deadlineSortHack(self, parentItem, numcol, direction):
-		# AscendingOrder (0) a-z
-		# DescendingOrder (1) z-a
+		_LOADLOG.debug('Evil Deadline sort group hacking')
+		# AscendingOrder (0) a-z, DescendingOrder (1) z-a
 		replaceNone = {
 		    'str': '',
 		    'int': -9999999999999999999,
@@ -54,7 +69,7 @@ class DeadJobStore(qgrid.store.GroupingStore):
 		    'datetime': dt.datetime(1940, 4, 9),
 		}
 
-		sortableGroupList = []
+		sortKeys = []
 		sortableGroupDict = {}
 		colConfig = self.COLUMNS.get(numcol)
 		nones = []
@@ -71,26 +86,30 @@ class DeadJobStore(qgrid.store.GroupingStore):
 			sortableGroupDict.setdefault(groupKey, [])
 			sortableGroupDict[groupKey].append(gr)
 
-		sortableGroupList = sorted(sortableGroupDict.keys())
+		sortKeys = sorted(sortableGroupDict.keys())
 		if direction==Qt.DescendingOrder:
-			sortableGroupList.reverse()
+			sortKeys.reverse()
 
 		if deadpage.EGO_SORTING_HACK:
-			sortedResult = self._deadlineEgoSort(sortableGroupList, sortableGroupDict)
+			sortedResult = self._deadlineEgoSort(sortKeys, sortableGroupDict)
 		else:
 			sortedResult = []
-			for group in sortableGroupList:
+			for group in sortKeys:
 				sortedResult.extend(sortableGroupDict[group])
 		parentItem._store.items = sortedResult
 
-	def _deadlineEgoSort(self, sortableGroupList, sortableGroupDict):
-		currentUser = qshot.LoggedInUser.user.login
+	def _deadlineEgoSort(self, sortKeys, sortableGroupDict):
+		if isinstance(deadpage.EGO_SORTING_HACK, basestring):
+			currentUser = deadpage.EGO_SORTING_HACK.lower()
+		else:
+			currentUser = qshot.LoggedInUser.user.login
 		egocentricGroups = []
 		otherGroups = []
-		for group in sortableGroupList:
+		for group in sortKeys:
 			usernames = []
 			for gr in sortableGroupDict[group]:
-				usernames.extend([row.sourceData['User'] for row in gr.childRows()])
+				usernames.extend([row.sourceData['User'].lower()
+								  for row in gr.childRows()])
 			usernames = sorted(set(usernames))
 			if len(usernames)>1:
 				usernames

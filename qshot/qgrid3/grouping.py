@@ -6,7 +6,7 @@ refactor this whole thing big time"""
 
 from __future__ import print_function, absolute_import
 
-__all__ = ['Grouping2018']
+__all__ = ['Grouping2018', 'GroupingDialog']
 
 from warnings import warn
 import qshot

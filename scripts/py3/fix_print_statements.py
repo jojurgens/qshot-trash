@@ -30,8 +30,10 @@ import qshot
 from qshot import Path
 from fnmatch import fnmatch
 
-ROOT = r'C:\qvisten_pipeline\qnuke-2' # qshot.PACKAGE_ROOT
-IGNORE = ['qube']
+ROOT = r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev' # qshot.PACKAGE_ROOT
+IGNORE = ['Deadline', 'sqlalchemy', '/trash', '/_trash', 'pymysql', 
+		  ' - copy', 'spyderlib-py26', 'rollbar', 
+		  'vlc.py', 'qsix.py', '/py3/']
 
 
 def _ignore_file(f):

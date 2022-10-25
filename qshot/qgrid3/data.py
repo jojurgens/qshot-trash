@@ -4,8 +4,9 @@ __all__ = ['DisplayData', 'GroupingRow', 'Cell'] # not Row
 
 import time
 import datetime as dt
+import logging
 import qshot
-from qshot import sdict
+from qshot import sdict, loggers, _timing as qtm
 import qshot.qt
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.lib.dicts import DictMixin
@@ -13,14 +14,12 @@ from . import columns
 from . import formatters
 from . config import CRASHY
 
-import qshot._timing as qtm
-from qshot import loggers
 _TIMING = None
 if qtm.OPTIONS[qtm.QGRID_DATA]:
 	_TIMING = qtm.MAIN_TIMING[qtm.QGRID_DATA]
 
-FUCKFACTOR = True
 MEMORY_LEAK_FIX = True # true since May 2018
+_LOADLOG = loggers.getLogger('qshot.qgrid_loading')
 
 class Cell(object):
 	"""Placeholder for old deprecateed incompetence"""
@@ -221,6 +220,7 @@ class DisplayData(_dataClass):
 			super(DisplayData, self).__init__('orphan qobject')
 		else:
 			super(DisplayData, self).__init__()
+		_LOADLOG.debug('Create %s' % self.__class__.__name__)
 
 		self.DICT = self.__dict__
 		self.DESTROYED = False

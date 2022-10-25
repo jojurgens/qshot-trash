@@ -494,11 +494,11 @@ class QshotWindow(qshot.qt.window.FunkyWindow):
 				('`',             lambda: window._hideThings('header'),     'Toggle showing bottom and right panels'),
 				('|',             lambda: window._hideThings('header'),     'Toggle showing bottom and right panels'), # same as ` on Norwegian keyboards
 
-				('Ctrl+`',        lambda: window._hideThings('panels'),   'Toggle showing bottom and right panels'),
-				('Ctrl+|',        lambda: window._hideThings('panels'),   'Toggle showing bottom and right panels'), # same as ` on Norwegian keyboards
+				('Alt+`',        lambda: window._hideThings('panels'),   'Toggle showing bottom and right panels'),
+				('Alt+|',        lambda: window._hideThings('panels'),   'Toggle showing bottom and right panels'), # same as ` on Norwegian keyboards
 
-				('Alt+`',        lambda: window._hideThings('sidebar'),   'Toggle showing left sidebar'),
-				('Alt+|',        lambda: window._hideThings('sidebar'),   'Toggle showing left sidebar'), # same as ` on Norwegian keyboards
+				('Shift+`',        lambda: window._hideThings('sidebar'),   'Toggle showing left sidebar'),
+				('Shift+|',        lambda: window._hideThings('sidebar'),   'Toggle showing left sidebar'), # same as ` on Norwegian keyboards
 
 				('Ctrl+Left',      lambda: self.hotkeyPressed('Ctrl+Left'),  'Previous Something'),
 				('Ctrl+Right',     lambda: self.hotkeyPressed('Ctrl+Right'), 'Next Something'),
@@ -1059,4 +1059,7 @@ if __name__=='__main__':
 
 	# Use the test database (currently qshot4_dev)
 	# -testdb
+
+	# run with logging enabled, broadcast log and show LogWindow
+	# -log_broadcast -logwindow -loglevel DEBUG
 	launch()
