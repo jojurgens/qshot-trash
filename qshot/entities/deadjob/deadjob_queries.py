@@ -33,19 +33,19 @@ def get_jobs(filters):
 	for i, j in enumerate(jobs):
 		data = {k.replace('Props.', ''): j[k] for k in columns}
 		data.update({
-			'id': i,
-			'status': qdead_status.job_status(j),
+			'id':          i,
+			'status':      qdead_status.job_status(j),
 			'entity_type': qshot.constants.DEADLINE_ENTITY_TYPE,
-			'code':    data.pop('Name'),
+			'code':        data.pop('Name'),
 			'projectname': data.pop('Ex0'),
-			'seqname': data.pop('Ex1'),
-			'shotname': data.pop('Ex2'),
+			'seqname':     data.pop('Ex1'),
+			'shotname':    data.pop('Ex2'),
 			'versionname': data.pop('Ex3'),
-			'step': data.pop('Ex4').lower(),
-			'layer': data.pop('Ex5'),
-			'shot_id': int(data.pop('Ex6') or 0),
-			'version_id': int(data.pop('Ex7') or 0),
-			'task_id': int(data.pop('Ex8') or 0),
+			'step':        data.pop('Ex4').lower(),
+			'layer':       data.pop('Ex5'),
+			'shot_id':     int(data.pop('Ex6') or 0),
+			'version_id':  int(data.pop('Ex7') or 0),
+			'task_id':     int(data.pop('Ex8') or 0),
 		})
 		data['OutDir'] = ','.join(j.OutDir)
 		if _OUTFILE:
@@ -100,9 +100,9 @@ def build_filters(projectname, text='',
 
 	if text:
 		filters['$or'] = [
-			{'_id': {'$regex': text}},
-			{'Props.Name': {'$regex': text}},
-			{'Props.Batch': {'$regex': text}}]
+			{'_id': {'$regex': text, '$options': 'i'}},
+			{'Props.Name': {'$regex': text, '$options': 'i'}},
+			{'Props.Batch': {'$regex': text, '$options': 'i'}}]
 
 	if hide_qshotjobs:
 		filters['Plug'] = {'$ne': 'Qshot'}

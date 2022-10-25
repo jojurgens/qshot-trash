@@ -2,8 +2,12 @@ from __future__ import print_function, absolute_import
 
 import os, time
 from datetime import datetime
+<<<<<<< HEAD
 from qshot.qsix import basestring
 ttime = time.time
+=======
+ttime = time.time()
+>>>>>>> dev
 
 import qshot
 from qshot import loggers as loggers, Path, STORAGE
@@ -102,15 +106,9 @@ class _PixmapThread(QtCore.QThread):
 					##:	do_timing_stuff('tt_PixmapThread', TNEW['tm'])
 					time.sleep(0.005)
 			else:
-				if time is None:
-					# This tends to happen when shutting down Qshot, no idea why
-					break
-				try:
+				if time is not None:
+					# `time` sometimes becomes `None` when shutting down Qshot, no idea why
 					time.sleep(0.1)
-				except AttributeError as err:
-					break # probably shutting down
-				except Exception as err:
-					LOADLOG.exception(err)
 
 
 class PixmapRefreshThread(QtCore.QThread):

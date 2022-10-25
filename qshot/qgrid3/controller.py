@@ -27,6 +27,8 @@ from . import constants as qgconst
 from . config import CRASHY
 
 from qshot import loggers
+_LOADLOG = loggers.getLogger('qshot.qgrid_loading')
+_LOADLOG.setLevel(_qgrid_config.LOGLEVELS['qshot.qgrid_loading'])
 
 class Controller(QtCore.QObject):
 	# Use __log, not __log as we may want to see log statements from subclasses
@@ -252,7 +254,7 @@ class Controller(QtCore.QObject):
 		isinstance(self.COLUMNS, _qgrid_columns.ColumnList) # wing ide
 
 	def _setupModel(self, caller=''):
-		self.__log.debug('%s - Instance model (%s)' % (self._logName, self._classes['Model']))
+		_LOADLOG.debug('%s - Create model (%s)' % (self._logName, self._classes['Model']))
 		caller += 'Cntr._setupModel > '
 		model = self._classes['Model'](
 			                  controller = self,
@@ -261,13 +263,15 @@ class Controller(QtCore.QObject):
 		                      savedSettings = self.savedSettings,
 		                      sortConfig = self.getSort(),
 		                      darkScheme = True, # fix!
-		                      caller = caller,
-		                      objectName2018 = self.objectName()+'/Model-8e9')
+		                      caller = '',
+		                      secret = 'o2wi020e2i0ei',
+		                      storeClass = self._classes.get(c.QGRID_STORE))
 
+		model.rebuildModel.connect(lambda: self._onDisplayDataBuilt(self.DATA))
 		model.modelDataEdited.connect(lambda x: self.signal_modelDataEdited.emit(x))
-
 		model.beforeSort.connect(self.beforeSort)
 		model.afterSort.connect(self.afterSort)
+		_LOADLOG.debug('Controller - Create model done')
 		return model
 
 	def beforeSort(self, numcol, order, initialSort):
@@ -397,7 +401,7 @@ class Controller(QtCore.QObject):
 		#        First when clearing grid, then when populating. Stupid
 		if not secret:
 			qshot.RAISE_HELL('Controller.load')
-		self.__log.debug2('%s - Load' % self._logName)
+		_LOADLOG.debug('%s - Load' % self._logName)
 
 		if inject:
 			qshot.RAISE_HELL('Controller.load inject')
@@ -498,9 +502,8 @@ class Controller(QtCore.QObject):
 		if len(data) and self.viewManager.currentViewType=='gridView': # if length is 0, we're just clearing the grid
 			grouping2021 = self.gridGrouping()
 			if grouping2021:
-				#self.setGroupingNEW(self.grouping2018.groupConf18,
-				#                    caller='_onDisplayDataBuilt')
-				self.MODEL._modelSetGrouping(grouping2021, caller='')
+				self.MODEL._modelSetGrouping(grouping2021,
+											 caller='Ctrl._onDisplayDataBuilt')
 				self.gridView._viewSetGrouping(grouping2021)
 				if self.grouping2018.autoCollapseGroups:
 					self.VIEW.collapseAll()
@@ -529,6 +532,14 @@ class Controller(QtCore.QObject):
 		Rows that aren't already displayed are inserted if ``insertNew` is True.
 		Only columns specified in each ``rowData`` entry are modified - the rest
 		are left untouched.
+
+		When just updating columns, it is sufficient to pass just row id and
+		the changed data.::
+
+		   [{'comment': u'nissebolle', 'id': 94139},
+		    {'comment': u'nissebolle', 'id': 94140}]
+
+		If the goal is to insert new rows, the whole shebang should be passed
 		"""
 		if not secret:
 			qshot.RAISE_HELL('Dont call Rowdata.update directly')

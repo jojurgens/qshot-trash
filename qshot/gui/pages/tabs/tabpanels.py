@@ -569,8 +569,6 @@ class LinkedTakesTab(PagePanel):
 		##self.content.pageGrid.reload()
 
 
-
-
 class DeadTaskTab(PagePanel):
 	_log = loggers.getLogger(__name__+'.LinkedShotsTab')
 
@@ -584,13 +582,25 @@ class DeadTaskTab(PagePanel):
 
 
 class DeadJobTab(PagePanel):
-	_log = loggers.getLogger(__name__+'.LinkedShotsTab')
+	_log = loggers.getLogger(__name__+'.DeadJobsTab')
 
 	def loadPanel(self, parentPageData, secretArg=''):
 		parentSelection = self.parentSelectedEntities()
 		if parentSelection:
-			self.content.loadManager.gigaLoad(
-			    {'Props.Batch': self.parentSelectedEntities()[0]['Batch'],},
-			    clear=False, caller='DeadTaskTab')
+			parentSelection = parentSelection[0]
+			if parentSelection['entity_type']=='Shot':
+				filters = {'Props.Ex6': str(parentSelection['id'])}
+			elif parentSelection['entity_type']=='Version':
+				filters = {'Props.Ex7': str(parentSelection['id'])}
+			else:
+				filters = {'Props.Batch': self.parentSelectedEntities()[0]['Batch']}
+			self.content.loadManager.gigaLoad(filters, clear=False,
+			                                  caller='DeadTaskTab')
 		else:
 			self.content.clear()
+
+	def _gridConfig(self, trf_gridConfig, trf_sortBy, trf_defaultGrouping):
+		trf_gridConfig = trf_gridConfig or {}
+		trf_gridConfig.setdefault('defaultSortColumn', 'Date')
+		trf_gridConfig.setdefault('defaultGrouping', 'Batch')
+		return trf_gridConfig

@@ -63,7 +63,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				self.addSeparator()
 			else:
 				enabled = args.get('enabled', True)
-				callback = partial(self.signal_command.emit, operation, args)
+				callback = lambda x, o=operation, a=args: self.signal_command.emit(o, a)
 				action = qth.makeAction(menu, label, callback, icon,
 										enabled = enabled,
 										tooltip=_TOOLTIPS.get(args.get('operation'), ''))

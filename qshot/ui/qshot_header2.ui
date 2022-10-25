@@ -4287,7 +4287,7 @@ QPushButton:checked{color: rgb(230,230,230);}</string>
               <rect>
                <x>0</x>
                <y>0</y>
-               <width>1127</width>
+               <width>1237</width>
                <height>24</height>
               </rect>
              </property>
@@ -4791,6 +4791,12 @@ background-color: transparent</string>
           </item>
           <item>
            <widget class="QPushButton" name="projectButton_2">
+            <property name="maximumSize">
+             <size>
+              <width>40</width>
+              <height>16777215</height>
+             </size>
+            </property>
             <property name="font">
              <font>
               <pointsize>10</pointsize>
@@ -4802,7 +4808,7 @@ background-color: transparent</string>
              <enum>Qt::NoFocus</enum>
             </property>
             <property name="text">
-             <string>Knutsen og Ludvigsen</string>
+             <string>     x</string>
             </property>
             <property name="flat">
              <bool>true</bool>

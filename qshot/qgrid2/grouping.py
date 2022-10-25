@@ -8,7 +8,7 @@ from __future__ import print_function, absolute_import
 from qshot.qsix import basestring
 from qshot.qsix import range2
 
-__all__ = ['Grouping2018']
+__all__ = ['Grouping2018', 'GroupingDialog']
 
 from warnings import warn
 import qshot

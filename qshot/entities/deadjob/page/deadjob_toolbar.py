@@ -5,6 +5,7 @@ from qshot.entities.shot.page.shot_toolbar import *
 import qshot.qt.qtwidgets as qtw
 import qshot.qt.qtwidgets2 as qtw2
 import qshot.gui.pages.playback as playback
+from qshot.entities.deadjob import page
 
 _DEFAULT_PLAYER = 'djv'
 
@@ -18,6 +19,25 @@ class ToolBar(ToolBar):
 
 	def _addToolBarItems(self):
 		isRenderPage = self.config_page['is_subtab'] is False
+
+		self.egoButton = qtw2.PushButton(
+			self,
+			text = '',
+			icon = qicons.shotgun.User.getQIcon(),
+			objectName = 'egocentricSort',
+			flat = True,
+			checkable=True,
+			checked=page.EGO_SORTING_HACK,
+			tip = 'Ego-Centric Sorting',
+			clicked = self.toggleEgoCentricSort,
+			parentLayout = self,
+			styleSheet = ('QPushButton::hover {background: orange;}'
+						  ' QPushButton::checked {background: green;}'))
+		self.egoButton.setChecked(page.EGO_SORTING_HACK)
+		self.egoButton.setContextMenuPolicy( Qt.CustomContextMenu )
+		self.egoButton.customContextMenuRequested.connect( self._egoButtonContextMenu )
+
+		qtw.Label('  ', parentLayout=self)
 
 		self.openButton = qtw2.PushButton(
 			self,
@@ -40,7 +60,7 @@ class ToolBar(ToolBar):
 			parentLayout = self)
 
 		def setGrouping(*x):
-			from qshot.qgrid2.grouping import GroupingDialog
+			from qshot.qgrid.grouping import GroupingDialog
 			dlg = GroupingDialog(self, self.page.app18, self.page.pageGrid)
 			dlg.show()
 
@@ -93,6 +113,22 @@ class ToolBar(ToolBar):
 	def apply_settings(self):
 		return
 
+	def toggleEgoCentricSort(self):
+		page.EGO_SORTING_HACK = not page.EGO_SORTING_HACK
+		self.signal_reload_grid.emit()
+
+	def _egoButtonContextMenu(self, position):
+		def setUser(user):
+			page.EGO_SORTING_HACK = user['login']
+			self.signal_reload_grid.emit()
+		if not hasattr(self, 'egoMenu'):
+			from qshot.gui.widgets.loginWidget import UserListMenu
+			self.egoMenu = UserListMenu(self)
+			self.egoMenu.userSelectedSignal.connect(setUser)
+		globalPosition = self.egoButton.mapToGlobal(position)
+		self.egoMenu.exec_(globalPosition)
+
+
 class PlaybackSettingsMenu(playback.PlaybackSettingsMenu):
 
 	def build(self):
@@ -120,3 +156,8 @@ class PlaybackSettingsMenu(playback.PlaybackSettingsMenu):
 		self.addSeparator()
 		self._actions_rvpush()
 		self.addSeparator()
+
+##from qshot.gui.widgets.loginWidget import UserListMenu
+##class SecretUserMenu(QtGui.QMenu):
+##	_users = None
+##	def __init__(self):

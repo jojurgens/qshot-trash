@@ -46,7 +46,7 @@ if qshot._QPROJECT:
 
 from .helpers import _capitalize as cap
 from .helpers import _lowercase as low
-from .base import DeclarativeBase, Base
+from .base import DeclarativeBase, Base, EntityBase
 from . import base as _b
 from . import events as _events
 from . import helpers as sqh

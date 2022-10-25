@@ -102,10 +102,9 @@ class _PixmapThread(QtCore.QThread):
 					##:	do_timing_stuff('tt_PixmapThread', TNEW['tm'])
 					time.sleep(0.005)
 			else:
-				if time is None:
-					# This tends to happen when shutting down Qshot, no idea why
-					break
-				time.sleep(0.1)
+				if time is not None:
+					# `time` sometimes becomes `None` when shutting down Qshot, no idea why
+					time.sleep(0.1)
 
 
 class PixmapRefreshThread(QtCore.QThread):

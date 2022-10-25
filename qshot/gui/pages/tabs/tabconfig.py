@@ -42,14 +42,14 @@ class TabConfig(splitTabManager.SplitTabManager):
 						  'trf_pageType': 'DeadTask',
 						  'code': 'DeadTask',
 						  'title': 'Render Tasks',
-						  'icon': qicons.qshot.take.QIcon,
+						  'icon': qicons.apps.deadline_grey.QIcon,
 						  'trf_hello': '1ee1e'}])
 			TABS.append(['DeadJob',
 						 {'class': panels.DeadJobTab,
 						  'trf_pageType': 'DeadJob',
 						  'code': 'DeadJob',
 						  'title': 'Related Jobs',
-						  'icon': qicons.qshot.take.QIcon,
+						  'icon': qicons.apps.deadline_grey.QIcon,
 						  'trf_hello': '1ee1e'}])
 
 		if qshot.DEBUGMODE and pageType=='Asset' and qshot.DEBUGMODE and 'deploy' in __file__.lower():
@@ -99,6 +99,16 @@ class TabConfig(splitTabManager.SplitTabManager):
 		                  'title': 'Takes',
 		                  'icon': qicons.shotgun.Shot.QIcon,
 		                  'trf_hello': '32fq2'}])
+
+		if pageType in ('Shot', 'Version'): # dbconfig
+			TABS.append(['DeadJob',
+						 {'class': panels.DeadJobTab,
+						  'trf_pageType': 'DeadJob',
+						  'code': 'DeadJob',
+						  'title': 'Renders',
+						  'icon': qicons.apps.deadline_grey.QIcon,
+						  'trf_hello': 'qd2fr'}])
+
 
 	def addExplorerTab(self, TABS):
 		className = 'qshot.gui.explorer.explorer_tab.ExploreTab'
