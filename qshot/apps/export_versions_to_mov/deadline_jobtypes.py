@@ -187,8 +187,9 @@ def submit_qshot_job(jobname, batchname, source, dest, rvio_job, audio, version_
 				  ' -codec dnxhd'
 				  ' -params "pix_fmt=yuv422p vcc:b=36000000"'
 				  '{audio_args}'
+				  ' -qshot_version {qshot_version}'
 				  ' -source "{source}"'
-				  ' -dest "{dest}"').format(**locals())
+				  ' -dest "{dest}"').format(qshot_version='3.8.0', **locals())
 
 	jobdata = _JOB_DEFAULTS.copy()
 	jobdata.update({
@@ -240,10 +241,10 @@ def _get_extra_info(version):
 		'ExtraInfo0': version['projectname'],
 		'ExtraInfo1': version['seqname'],
 		'ExtraInfo2': version['shotname'],
-		'ExtraInfo3': '%s/%i' % (version['code'], version['id']),
+		'ExtraInfo3': version['code'],
 		'ExtraInfo4': version.step,
-		'ExtraInfo5': version.layer,
-		'ExtraInfo6': version.version_number,
+		'ExtraInfo6': version.shot_id,
+		'ExtraInfo7': version.version_number,
 	}
 	plugin_extra = {
 		'version.version_number': version['version_number'],
