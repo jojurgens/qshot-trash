@@ -702,7 +702,7 @@ def _argparser():
 
 
 def window_factory(parent=None, filters=None, splashscreen=True,
-				   report_exceptions='dev' not in __file__,
+				   report_exceptions=not qshot.DEV2022,
 				   app_class=QClock, exec_=True, show=True):
 	if qshot._SHOW_NEW_QCLOCK_PAGE is None or qshot._SHOW_OLD_QCLOCK_PAGE is None:
 		raise Exception('sljkdklsjdow9dj')

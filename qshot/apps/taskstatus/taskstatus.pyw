@@ -33,7 +33,7 @@ import qshot.apps.taskstatus.gui as gui
 import qshot.qt.darkscheme as scheme
 
 if __name__=='__main__':
-	if qshot.DEV:
+	if qshot.DEV2022:
 		from qshot import loggers
 		loggers.addSocketHandler()
 		loggers.setLevel(loggers.DEBUG)

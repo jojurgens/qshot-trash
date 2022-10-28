@@ -494,7 +494,7 @@ class ProjectCache(object):
 		"""Returns main columns for active projects that have tasks"""
 		assert refresh in (True,False,None)
 		_INCLUDE_BUNNY=("AND Project.code!='big_buck_bunny'",
-		                "OR Project.code='big_buck_bunny'")[qshot.DEV]
+						"OR Project.code='big_buck_bunny'")[qshot.DEV2022]
 		if not cls._active_projects_with_tasks or refresh:
 			query = """SELECT %s
 			    FROM project

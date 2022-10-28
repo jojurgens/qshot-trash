@@ -23,15 +23,6 @@ def _error_message(widget, title, message):
 
 def create_note_thumbnail(note, path):
 	LOG('')
-	if qshot.DEV:
-		# make sure we know every function that call this one
-		stack = ' '.join([x[2] for x in traceback.extract_stack()])
-		if not any([x in stack for x in('DATA_save_dropped_attachment',
-		                                'save_annotated_image',
-		                                'create_note_thumbnail')]):
-			_traceback()
-			raise Exception('Received call from unknown function')
-
 	thumb = crthumb.create(entity = note,
 	                       entity_id = note.id,
 	                       source = path,

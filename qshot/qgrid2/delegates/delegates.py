@@ -617,7 +617,7 @@ class CompleterDelegate(BaseDelegate):
 
 		self.parent().DELEGATE_WITH_EDITOR = None
 		message = "Added new %s: '%s" % (self.whatsThisThing, text)
-		if qshot.DEV:
+		if qshot.DEBUGMODE:
 			message += ' (CompleterDelegate.onUnknownEntered)' # breakpoint
 		_show_message(self.parent(), message)
 		if reply==QtGui.QMessageBox.Yes:
@@ -716,7 +716,7 @@ class ComboDelegate(BaseDelegate):
 
 		self.parent().DELEGATE_WITH_EDITOR = None
 		message = "Added new %s: '%s" % (self.whatsThisThing, text)
-		if qshot.DEV:
+		if qshot.DEBUGMODE:
 			message += ' (CompleterDelegate.onUnknownEntered)'
 
 		show_message(self.parent(), message)
@@ -810,7 +810,7 @@ class __LinkDelegate(QtGui.QItemDelegate): # not in use, but we gonna
 	"""http://stackoverflow.com/questions/7102397/hyperlinks-in-qtreeview-without-qlabel"""
 	linkActivated = QtCore.pyqtSignal(str)
 	linkHovered = QtCore.pyqtSignal(str)  # to connect to a QStatusBar.showMessage slot
-	
+
 	def __init__(self, parent, **kwargs):
 		super(LinkDelegate, self).__init__(parent)
 

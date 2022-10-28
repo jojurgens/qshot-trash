@@ -18,6 +18,8 @@ out iin detail. These include:
 ``gridConfig`` can contain additional overrides. Obviously this all needs to be cleaned up.
 """
 from __future__ import print_function, absolute_import
+from qshot.qsix import unicode
+
 __all__ = ['ColumnConfig', 'ColumnConfig2',  'ColumnConfig3',
 		   '_EmptyCellValues', 'Column', 'ColumnList', 'EMPTY_CELL']
 
@@ -31,7 +33,8 @@ from qshot.lib.dicts import DictMixin
 from . import config as qgrid_config
 
 from qshot import loggers
-CRAZY_LOGGING = False
+_CRAZY_LOGGING = False
+_HEADER_DEBUG_TOOLTIPS = False #qshot.DEBUGMODE
 
 class ColumnArgs(sdict):
 	"""Refactor hack - all ``ColumnConfig.args`` properties will be an instance of
@@ -667,7 +670,7 @@ class ColumnList(DictMixin):
 				c['headerToolTip'] = '<b>%s</b>' % c['nicename']
 
 			# add debug info to the header tooltip
-			if qshot.DEV:
+			if _HEADER_DEBUG_TOOLTIPS:
 				c['headerToolTip'] += self._addDebugTooltip(c)
 
 			if c['datatype'] in ('int','float'):
@@ -792,7 +795,7 @@ class ColumnList(DictMixin):
 		return columns
 
 	def getColumnNames(self, hidden=True):
-		if CRAZY_LOGGING: self._log.nag2('')
+		if _CRAZY_LOGGING: self._log.nag2('')
 
 		if hidden:
 			names = [c['name'] for c in self]
@@ -806,7 +809,7 @@ class ColumnList(DictMixin):
 		return [(i, c['name'], c.get('width')) for i, c in enumerate(self._columns_)]
 
 	def get(self, x, default=qshot.NULL):#, default=-1):
-		#if CRAZY_LOGGING: self._log.nag2(x)
+		#if _CRAZY_LOGGING: self._log.nag2(x)
 		if isinstance(x, QtCore.QModelIndex):
 			num = x.column()
 		elif isinstance(x, (int, long)):
@@ -842,13 +845,13 @@ class ColumnList(DictMixin):
 			return cols[0]
 
 	def getColName(self, colNum):
-		if CRAZY_LOGGING: self._log.debug('')
+		if _CRAZY_LOGGING: self._log.debug('')
 		if not isinstance(colNum, int):
 			raise TypeError('Expected int, got %s' % str(type(colNum)).split("'")[1])
 		return self.getColumnNames()[colNum]
 
 	def getColNum(self, colName, errors='strict'):
-		if CRAZY_LOGGING: self._log.nag2(colName)
+		if _CRAZY_LOGGING: self._log.nag2(colName)
 		if not isinstance(colName, basestring):
 			raise TypeError('Expected string, got %s' % str(type(colName)).split("'")[1])
 		for i, name in enumerate(self.getColumnNames()):
@@ -862,16 +865,18 @@ class ColumnList(DictMixin):
 	def _addDebugTooltip(self, c):
 		def _tr(label, value):
 			colon = ['',':'][label!='']
-			return ('<tr><td align=right valign=top><b>{label}{colon}</b></td>'
-				    '<td> </td><td>{value}</td></tr>').format(**locals())
+			return (u'<tr><td align=right valign=top><b>{label}{colon}</b></td>'
+				    u'<td> </td><td>{value}</td></tr>').format(**locals())
 
 		table = []
 		classname = str(c.__class__).split("'")[1]
 		for k, v in c.__dict__.items():
 			if (k not in ('CODE','tooltip','gridConfig','headerToolTip','name')
-			    and (Column._global_defaults.get(k) != str(v)
+			    and (Column._global_defaults.get(k) != unicode(v)
 			         and k not in ('datatype','editable'))):
-				strvalue = str(v)
+				if v in (None, False):
+					continue
+				strvalue = unicode(v)
 				if '<class' in strvalue:
 					v = strvalue.split("'")[1]
 				elif '<function ' in strvalue:
@@ -880,8 +885,8 @@ class ColumnList(DictMixin):
 		if hasattr(c, 'dataSetter'):
 			table.append(_tr('dataSetter', classname+'.dataSetter'))
 
-		tip = (('<br>-------------------------------------------'
-		        '<br><b>{cls}</b> <font color=grey> - #934830</font>'
-		        '<table>{table}</table>')
+		tip = ((u'<br>-------------------------------------------'
+		        u'<br><b>{cls}</b> <font color=grey> - #934830</font>'
+		        u'<table>{table}</table>')
 		       .format(cls=classname, table='\n'.join(table)))
 		return tip

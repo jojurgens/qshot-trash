@@ -8,7 +8,7 @@ if sys.version_info.major==3:
 else:
 	_NO_GUI_PY3_HACK = False
 
-__version__ = '3.8.0'
+__version__ = '3.8.1-beta1'
 
 if 'maya' in __file__:
 	# alpha deploy system
@@ -220,11 +220,11 @@ HOSTNAME = socket.gethostname().lower()
 # has been disabled or a very long while, so we are keeping it off, to
 # avoid unintended side effects due to changes that have been made since.
 # All occurences of qshot.DEV will be replaced with the stuff below
-DEV = False #USERNAME=='jo.jurgens' and 'dev' in __file__
+DEV = USERNAME in ('jo.jurgens', 'jo') and ('dev' in __file__ or 'beta' in __file__)
 
 
 # Enable stuff that may fail
-DEV2022 = USERNAME=='jo.jurgens' and 'dev' in __file__
+DEV2022 = USERNAME in ('jo.jurgens', 'jo') and ('dev' in __file__ or 'beta' in __file__)
 
 # Friendly debug stuff and gui helpers without side effects
 DEBUGMODE = DEV2022

@@ -54,7 +54,7 @@ database = 'mysql' # changed to sqlite when running unittests
 
 # debug stuff
 _GUI_DEBUG = False
-_GUI_TIPS = qshot.DEV
+_GUI_TIPS = qshot.DEV2022
 _PRINT_TIMING = False
 FANCY_FASTLOAD_VERSIONS = 50
 SHOW_DUPE_BUTTON = True
@@ -80,7 +80,7 @@ debug = {
 }
 reload_dragon = debug['reload_dragon_create']
 
-if not qshot.DEV:
+if not qshot.DEV2022:
 	for k in list(debug.keys()):
 		debug[k] = False
 

@@ -309,7 +309,7 @@ def demo(parent=None, app=None):
 			id_2018 = (qshot.__id2__, 'AssetSideBarDemo')
 			#project = {'code': 'kardemommeby', 'id': 1008}
 			_gui_settings = {'multi_select': True,
-							 'sidebar_show_debug_buttons': qshot.DEV,
+							 'sidebar_show_debug_buttons': qshot.DEBUGMODE,
 							 'sidebar_show_workspace_combo': False}
 			def set_project(self, project):
 				self.window.assetList.load(project['code'])

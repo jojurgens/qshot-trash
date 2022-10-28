@@ -70,7 +70,7 @@ class Box2(q.QFrame):
 	def _buildDebugBar(self):
 		if not CONFIG.debug2.sidebarBoxes_saveRestoreButtons:
 			return
-		if qshot.DEV:
+		if qshot.DEV2022:
 			self.debugWidget = sbwidgets.DebugWidget(self)
 			self.debugWidget.setObjectName(self.objectName()+'/DebugWidget-@e9213')
 			self.mainLayout.addWidget(self.debugWidget)
