@@ -215,18 +215,18 @@ class FunkyCore(qtw.Base):
 	def saveSettings(self):
 		if not self._windowId:
 			return
-		settings = self.qsettings()
-		settings.beginGroup("FunkyWindow")
+		qsettings = self.qsettings()
+		qsettings.beginGroup("FunkyWindow")
 
 		# http://pastebin.com/FCH5Wbk3
-		settings.setValue('geometry', self.saveGeometry())
+		qsettings.setValue('geometry', self.saveGeometry())
 		if isinstance(self, QtGui.QMainWindow):
 			settings.setValue('state', self.saveState(1))
-		settings.setValue("size", self.size())
-		settings.setValue("pos", self.pos())
+		qsettings.setValue("size", self.size())
+		qsettings.setValue("pos", self.pos())
 
-		settings.endGroup()
-		#return settings
+		qsettings.endGroup()
+		return qsettings
 
 	def restoreSettings(self):
 		if not self._windowId:
@@ -239,6 +239,7 @@ class FunkyCore(qtw.Base):
 			if isinstance(self, QtGui.QMainWindow):
 				self.restoreState(qsettings.value('state', 1))
 		qsettings.endGroup()
+		return qsettings
 
 	# -------------------------------------------------------------------------
 	# methods moved from core.gui
@@ -361,8 +362,6 @@ class FunkyCore(qtw.Base):
 		if not message:
 			# just keep popup hidden
 			return None
-		if dev and not qshot.DEV:
-			qshot.RAISE_HELL('huh?')
 
 		if timeout<100:
 			warnings.warn('popup timeout is in microseconds')

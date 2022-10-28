@@ -194,7 +194,7 @@ class QClockWindow2(window2.FunkyWindow):
 			showTracebackDialog2(self, exception, True)
 
 	def showAddActivitiesDialog(self):
-		if not self._activitiesDialog:
+		if not self._activitiesDialog or 'dev' in __file__.lower():
 			from . activity_panel import activity_panel
 			self._activitiesDialog = activity_panel.make_dialog(self, self.app,
 																dont_close=True)

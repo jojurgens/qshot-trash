@@ -50,6 +50,7 @@ except ValueError:
 	# This error usually occurs when running app directly, rather than from QClock
 	from qshot.apps.qclock.config import constants as const
 
+
 class ItemList(QtGui.QWidget):
 	_checkBoxConfigs = []
 	_defaultValues = {}
@@ -95,7 +96,7 @@ class ItemList(QtGui.QWidget):
 			self.debugLabel.setStyleSheet('color:grey')
 
 	def _buildListWidget(self):
-		self.listWidget = xtreewidget.XTreeWidget(self)
+		self.listWidget = xtreewidget.XTreeWidget2022(self)
 		header = xtreewidget.XTreeWidgetItem(['',"Name"])
 		self.listWidget.setHeaderItem(header)
 
@@ -130,7 +131,7 @@ class ItemList(QtGui.QWidget):
 
 	def _connectSignals(self):
 		self.searchLine.textChanged.connect(self._searchTextChanged)
-		self.listWidget.selectionChangedSignal.connect(self.selectionChanged)
+		self.listWidget._selectionChangedSignalWithItems.connect(self.selectionChanged)
 		if self.checkBoxes:
 			for propt, box in self.checkBoxes.items():
 				box.clicked.connect(
