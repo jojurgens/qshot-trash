@@ -368,19 +368,19 @@ class PlaybackSettingsMenu(SettingsMenu):
 		#tip_proxy   = 'Play compressed proxy/lowres version (usually jpg/png)'
 		self.addSeparator()
 
-		if self.project['code'] in qshot._RV_MOV_BETA:
-			self.createAction('Play Movie version (beta)', 'play_mov_2022',
-							  lambda x: self.setSettingsValue('play_mov_2022',
-															  not PLAYBACK['play_mov_2022']),
-							  checked=PLAYBACK['play_mov_2022'],
-							  parent=formatMenu)
-		elif self.project['code'] == 'kardemommeby':
-			# Evil old poop
-			self.createAction('Play Movie version', 'prioritize_mov',
-							  lambda x: self.setSettingsValue('prioritize_mov',
-															  not PLAYBACK['prioritize_mov']),
-							  checked=PLAYBACK['prioritize_mov'],
-							  parent=formatMenu)
+		#if self.project['code'] in qshot._RV_MOV_BETA:
+		self.createAction('Play Movie version (beta)', 'play_mov_2022',
+	                      lambda x: self.setSettingsValue('play_mov_2022',
+	                                                      not PLAYBACK['play_mov_2022']),
+	                      checked=PLAYBACK['play_mov_2022'],
+	                      parent=formatMenu)
+		#elif self.project['code'] == 'kardemommeby':
+		#	# Evil old poop
+		#	self.createAction('Play Movie version', 'prioritize_mov',
+		#					  lambda x: self.setSettingsValue('prioritize_mov',
+		#													  not PLAYBACK['prioritize_mov']),
+		#					  checked=PLAYBACK['prioritize_mov'],
+		#					  parent=formatMenu)
 
 		self.createAction('Use Proxy (jpg/png/mov)', 'proxy',
 		                  lambda x: self.setSettingsValue('format', 'proxy'),
@@ -437,12 +437,12 @@ class PlaybackSettingsMenu(SettingsMenu):
 		play_in_rv = options['play_with'] == 'rv'
 		play_mov = options['play_mov_2022']
 
-		if self.project['code'] in qshot._RV_MOV_BETA:
-			play_mov = options['play_mov_2022']
-			for option in ('play_audio', 'proxy', 'fullres',
-						   'audio_offset', 'play_handles', 'setAudioOffset'):
-				if option in self._actions:
-					self._callActionMethod(option, 'setDisabled', play_mov)
+		#if self.project['code'] in qshot._RV_MOV_BETA:
+		play_mov = options['play_mov_2022']
+		for option in ('play_audio', 'proxy', 'fullres',
+	                   'audio_offset', 'play_handles', 'setAudioOffset'):
+			if option in self._actions:
+				self._callActionMethod(option, 'setDisabled', play_mov)
 
 		if 'play_audio' in self._actions:
 			self._actions['play_audio'].setChecked(options['play_audio'])
