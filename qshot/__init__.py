@@ -65,6 +65,7 @@ _QPROJECT = USERNAME in ('raymond.kreppene', 'daniel.skovli', 'jo.jurgens',
 _PROJECT_DETAILS = False
 _PROJECT_FORM = _QPROJECT
 
+_SHOTS_USE_VERSION_AUDIO = False
 
 _RUNNING_QCLOCK2 = False
 _SHOW_NEW_QCLOCK_PAGE = True

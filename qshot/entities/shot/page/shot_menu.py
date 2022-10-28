@@ -108,22 +108,14 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			##mayaMenu = commands.buildMayaMenu(self, self.first.sourcedata, subMenu=True, stopMotion=False)
 			##mayaMenu._mayaActions.signal_command.connect(self.signal_command)
 
-			nukeMenu = nuke_filecommands.buildNukeMenu(self,
-			                                           [x.sourcedata for x in self.selected],
-			                                           subMenu=True, stopMotion=False)
+			nukeMenu = nuke_filecommands.buildNukeMenu(
+				self, [x.sourcedata for x in self.selected], subMenu=True)
 			nukeMenu._nukeActions.signal_command.connect(self.signal_command)
 
 		if is_shot:
 			self.addSeparator()
 			editMenu = self.addActions_editShot()
 			editMenu.addSeparator()
-			if project['code'] == 'solan3': # dbconfig
-				makeAction(editMenu, "Move to Purgatory",
-					       self.purge,
-					       qicons.actions.kill,
-					       tooltip = qhelp.purge_shot,
-				           enabled=qshot._LOCATION!='external')
-
 
 			makeAction(editMenu, "Delete Shot",
 				       self.retire,

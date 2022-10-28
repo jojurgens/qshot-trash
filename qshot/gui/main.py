@@ -392,7 +392,7 @@ class QshotWindow(qshot.qt.window.FunkyWindow):
 						widget.hide()
 			self.parts_of_gui_hidden = not hidden
 			if self.parts_of_gui_hidden:
-				self.showPopupThing('Panels hidden. Press Control + | to show them again')
+				self.showPopupThing('Panels hidden. Press § to show them again')
 			else:
 				self.hidePopupThing()
 
@@ -491,12 +491,14 @@ class QshotWindow(qshot.qt.window.FunkyWindow):
 				('Space',          lambda: window.cmd_play(True), 'Play selected in Rv'),
 				('Q',              lambda: window.cmd_play(quickPreview=True), 'Play single shot/version in DJV'),
 
-				('`',             lambda: window._hideThings('header'),     'Toggle showing bottom and right panels'),
-				('|',             lambda: window._hideThings('header'),     'Toggle showing bottom and right panels'), # same as ` on Norwegian keyboards
+				('Alt+`',         lambda: window._hideThings('header'),     'Toggle showing bottom and right panels'),
+				('Alt+|',         lambda: window._hideThings('header'),     'Toggle showing bottom and right panels'), # same as ` on Norwegian keyboards
 
-				('Alt+`',        lambda: window._hideThings('panels'),   'Toggle showing bottom and right panels'),
-				('Alt+|',        lambda: window._hideThings('panels'),   'Toggle showing bottom and right panels'), # same as ` on Norwegian keyboards
+				('`',             lambda: window._hideThings('panels'),     'Toggle showing bottom and right panels'),
+				('|',             lambda: window._hideThings('panels'),     'Toggle showing bottom and right panels'), # same as ` on Norwegian keyboards
 
+				('Ctrl+`',         lambda: window._hideThings('sidebar'),   'Toggle showing left sidebar'),
+				('Ctrl+|',         lambda: window._hideThings('sidebar'),   'Toggle showing left sidebar'), # same as ` on Norwegian keyboards
 				('Shift+`',        lambda: window._hideThings('sidebar'),   'Toggle showing left sidebar'),
 				('Shift+|',        lambda: window._hideThings('sidebar'),   'Toggle showing left sidebar'), # same as ` on Norwegian keyboards
 
