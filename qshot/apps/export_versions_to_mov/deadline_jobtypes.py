@@ -1,6 +1,7 @@
 import os, sys
 import socket
-from qshot import Path
+from qshot import Path, __version__
+HARD_AUDIO_HACK_2022 = False #'dev' in __file__.lower()
 
 try:
 	from Deadline.DeadlinesConnect import DeadlineCon
@@ -49,8 +50,8 @@ def submit_rvio_job(jobname, source, dest, start, end, batchname='',
 		'Priority':   80,
 		'LimitGroups': 'rvio',
 	})
-	#if delete_when_done:
-	#	jobdata['OnJobComplete'] = 'Delete'
+	if delete_when_done and not HARD_AUDIO_HACK_2022:
+		jobdata['OnJobComplete'] = 'Delete'
 
 	plugindata = {
 		'Layer0Input1': source,
@@ -203,6 +204,7 @@ def submit_qshot_job(jobname, batchname, source, dest, rvio_job, audio, version_
 	})
 	if delete_when_done:
 		jobdata['OnJobComplete'] = 'Delete'
+
 	plugindata = {
 		'ScriptFile': r'S:\pipeline\qscripts\qshot\qshot-3.7.0\qshot\apps\export_versions_to_mov\cmd_update_qshot2.py',
 		'Arguments': qshot_args,

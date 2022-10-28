@@ -33,6 +33,9 @@ import os, sys, time
 import socket
 from datetime import datetime
 
+BASJ = 9
+
+
 if __name__=='__main__':
 	_here = os.path.dirname(__file__)
 	if _here == '': _here = os.getcwd()
@@ -46,6 +49,8 @@ import qshot
 from qshot import Path, api, NULL, constants
 import qshot.projectpaths as pp
 import qshot.projectpaths.version_path as vp
+from qshot.lib.qdead.api import query as qdead_query
+from qshot.lib.qdead.qshot_util import status as qdead_status
 import deadline_jobtypes as jobtypes
 import util
 
@@ -186,8 +191,8 @@ def submit_version_movs(version, moviepath='', manager='deadline', batchname=Non
 						run_local=False, active_jobs=None, run_qshot_job=False,
 						number=None, total_count=None):
 	LOG.info('Submit jobs for %s' % version)
-	active_jobs = active_jobs or []
-	active_jobs_names = [x['Props']['Name'] for x in active_jobs]
+	if not jobtypes.HARD_AUDIO_HACK_2022:
+		active_jobs_names = [x['Props']['Name'] for x in active_jobs]
 
 	if isinstance(version, dict):
 		version = api.resolve('Version', version)
@@ -212,6 +217,8 @@ def submit_version_movs(version, moviepath='', manager='deadline', batchname=Non
 		sourcepath = os.path.normpath(imgseqpath) # probably mov. rvpiss fix
 
 	outpath = Path(moviepath or vp.movie_path(v, 'dnxhd'))
+	if jobtypes.HARD_AUDIO_HACK_2022:
+		outpath = outpath.replace('/movies/', '/movies/audio_fix')
 	audio, audio_offset = _get_audio(v)
 
 	if run_qshot_job:
@@ -223,9 +230,22 @@ def submit_version_movs(version, moviepath='', manager='deadline', batchname=Non
 					.format(s='s' if v.length>1 else '', **v.__dict__))
 	jobname_qshot = ('%s: version_mov %s (qshot)' % (v.projectname, v.code))
 
-	if not run_local and jobname_rvio + ' dnxhd' in active_jobs_names:
-		print('Skip job that is already active in Deadline: ' + jobname_rvio + ' dnxhd')
-		return False
+	if jobtypes.HARD_AUDIO_HACK_2022:
+		existing_job = active_jobs.get(jobname_rvio + ' dnxhd')
+		if not run_local and existing_job:
+			print('Skip job that already exists in Deadline: %s dnxhd' % jobname_rvio )
+			return False
+			##if skip_if_job_exists:
+			##	return False
+			##elif ignore_if_active_job_exists:
+			##	pass
+			##elif qdead_status.job_status(existing_job) in ('queued', 'running'):
+			##	print('Skip job that is already active in Deadline: %s dnxhd' % jobname_rvio )
+			##return False
+	else:
+		if not run_local and jobname_rvio + ' dnxhd' in active_jobs_names:
+			print('Skip job that is already active in Deadline: ' + jobname_rvio + ' dnxhd')
+			return False
 
 	print('-'*100)
 	count = ('%i of %i: ' % (number, total_count)) if number else ''
@@ -285,13 +305,18 @@ def submit_version_movs(version, moviepath='', manager='deadline', batchname=Non
 			result.append(qshot_job)
 	return result
 
-
-def _get_active_jobs():
-	from Deadline.DeadlineConnect import DeadlineCon
-	con = DeadlineCon('deadline.qvisten.no', 8082)
-	jobs = con.Jobs.GetJobsInState(state='Active')
-	rvio_jobs = [x for x in jobs if 'rvio' in x['Props']['Name']]
-	return rvio_jobs
+if jobtypes.HARD_AUDIO_HACK_2022:
+	def _get_active_jobs():
+		jobs = qdead_query.find_jobs({'Plug': 'RVIO'})
+		jobs2 = {x['Props']['Name']: x for x in jobs}
+		return jobs2
+else:
+	def _get_active_jobs():
+		from Deadline.DeadlineConnect import DeadlineCon
+		con = DeadlineCon('deadline.qvisten.no', 8082)
+		jobs = con.Jobs.GetJobsInState(state='Active')
+		rvio_jobs = [x for x in jobs if 'rvio' in x['Props']['Name']]
+		return rvio_jobs
 
 def _get_audio(v):
 	if v.audio:
@@ -324,6 +349,7 @@ def run(project, steps=None, seqs='', shots='', versions='',
 		minimum_length=MINIMUM_LENGTH, maximum_length=MAXIMUM_LENGTH,
 		dry_run=False, force=False, run_local=False, **swallow):
 	tm = time.time()
+	global BASJ
 
 	# Get list of all active Deadline jobs (pending, failed or running).
 	# We use this to avoid submitting the same mov over and over again if it is
@@ -364,6 +390,10 @@ def run(project, steps=None, seqs='', shots='', versions='',
 				v = {'id': v.id}
 				qshot.sql.helpers.replace_sessions()
 
+			if i % 400 in (0, 400):
+				BASJ += 1
+				print(i, BASJ)
+				batch_name = 'blast audio_fix %i' % BASJ
 			jobs = submit_version_movs(v, batchname=batch_name,
 									   dry_run=dry_run,
 									   submit_qshot_job=not skip_qshot_job,
