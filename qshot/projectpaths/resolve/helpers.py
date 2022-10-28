@@ -26,7 +26,10 @@ def normpath(path, fslash=True):
 	#if first part of path is a driveletter, make it upper case
 	if path[1]==':':
 		path = path[0].upper()+path[1:]
+		
+	# fixme: standardize case for unc paths - \\storage vs \\STORAGE ?	
 	return path
+
 _normpath = normpath # backw compatibility
 
 def simplify_path(path):

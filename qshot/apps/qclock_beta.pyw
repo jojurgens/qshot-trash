@@ -20,7 +20,6 @@ if __name__ == '__main__':
 	show_splashscreen()
 
 import qshot
-qshot._QGRID = 3
 
 from qshot import loggers
 qslog = loggers.getLogger('qshot')
@@ -29,7 +28,6 @@ loggers.addSocketHandler(qslog)
 
 
 DEV = 'dev' in __file__.lower()
-qshot._QGRID = 3 if DEV else 2
 
 LOG_FORMAT_TEMPLATE = '%(levelname)7s %(asctime)s %(name)50s - %(funcName)40s %(lineno)4s: %(message)s'
 

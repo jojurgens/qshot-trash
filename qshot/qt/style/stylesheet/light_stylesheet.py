@@ -34,6 +34,7 @@ QSPLITTER      = '' #_Path(qss, 'trash.qss').read() > pyqt5 ugly qsplitter
 # subHeader
 # assets sequences shots versions  <--subHeaderButtons
 """
+
 def headerStyle(what):
 	# Had to make this a function to avoid circular import
 	from qshot.qt.style import Colors

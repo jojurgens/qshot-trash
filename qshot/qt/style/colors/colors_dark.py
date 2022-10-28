@@ -24,8 +24,8 @@ class Colors:
 
     # Button: The general button background color. This background can be
     # different from Window as some styles require a different background
-    # color for buttons. Not sure if this is in use
-	button = (160, 60, 60)
+    # color for buttons. Used by scrollBars, QHeaders, etc
+	button = (60, 60, 60)
 
 def _paletteColors():
 	return {

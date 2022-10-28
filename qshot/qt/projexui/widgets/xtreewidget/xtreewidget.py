@@ -1426,7 +1426,7 @@ class XTreeWidget(QtGui.QTreeWidget):
                 # instead of `selectionChanged` for this, to avoid firing while
                 # the user is drag selecting multiple rows.
         selectedItems = self.selectedItems()
-        self._selectionChangedSignalWithItems.emit(selectedItems)
+        self._selectionChanged.emit(selectedItems)
 
     def moveCursor(self, cursorAction, modifiers):
         """
