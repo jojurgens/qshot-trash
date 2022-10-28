@@ -184,8 +184,6 @@ class Gui(object):
 		if not message:
 			# just keep popup hidden
 			return None
-		if dev and not qshot.DEV:
-			qshot.RAISE_HELL('huh?')
 
 		if timeout<100:
 			warnings.warn('popup timeout is in microseconds')

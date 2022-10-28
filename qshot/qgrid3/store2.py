@@ -30,6 +30,21 @@ else:
 _LOADLOG = loggers.getLogger('qshot.qgrid_loading')
 
 _SKIP_QSHOT_CRAP = True
+_DEADLINE_BATCH_SORT = 1
+
+if qshot._PY3:
+	# Annoying change to Python 3 sorting - can no longer compare various types
+	# against None. This just breaks a lot of code that has worked for 10 years,
+	# but so be it
+	from functools import total_ordering
+
+	@total_ordering
+	class MinType(object):
+		def __le__(self, other):
+			return True
+		def __eq__(self, other):
+			return (self is other)
+	_nothingAtAll = MinType()
 
 class RowStore(object):
 	_log = loggers.getLogger('qshot.qgrid.store.RowStore')
@@ -229,7 +244,6 @@ class GroupingStore(object):
 			self.rootItem.setStore(self.mainStore)
 		else:
 			self.setupGrouping(caller=caller+' > Store.load')
-
 	def groupStoreSort(self, parent, numcol, direction, is_summary_column=False,
 	                   sortConfigRefactoring=None, caller=''):
 		_LOADLOG.info('Store.groupStoreSort called by '+ caller)
@@ -290,6 +304,9 @@ class GroupingStore(object):
 				elif len(item._store.items) > 1:
 					isinstance(item._store, RowStore)
 					item._store._rowStoreSort(parent, numcol, direction, is_summary_column)
+
+	def _overrideGroupChildrenSort(self, item, parent, numcol, direction, is_summary_column):
+		pass
 
 	def _overrideGroupChildrenSort(self, item, parent, numcol, direction, is_summary_column):
 		pass
@@ -520,7 +537,7 @@ if groupDefinition['hasChildGroups']:
 			path = [x.split('-')[0] for x in grp['key'].split('|')]
 			path = ' @ '.join([x.split('-')[0] for x in grp['key'].split('|') if x])
 			tooltip = '<b>%s:</b>: %s' % (path.replace('>','.').replace('@','>'), grp['value'])
-			del(path, x)
+			del path
 
 			if qshot.DEV2022:
 				entitiesInGroup = [x.itemRowSourceData for x in childItems if not x.isGroupingRow]

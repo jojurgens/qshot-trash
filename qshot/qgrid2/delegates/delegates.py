@@ -620,7 +620,7 @@ class CompleterDelegate(BaseDelegate):
 
 		self.parent().DELEGATE_WITH_EDITOR = None
 		message = "Added new %s: '%s" % (self.whatsThisThing, text)
-		if qshot.DEV:
+		if qshot.DEBUGMODE:
 			message += ' (CompleterDelegate.onUnknownEntered)' # breakpoint
 		_show_message(self.parent(), message)
 		if reply==QtGui.QMessageBox.Yes:
@@ -719,7 +719,7 @@ class ComboDelegate(BaseDelegate):
 
 		self.parent().DELEGATE_WITH_EDITOR = None
 		message = "Added new %s: '%s" % (self.whatsThisThing, text)
-		if qshot.DEV:
+		if qshot.DEBUGMODE:
 			message += ' (CompleterDelegate.onUnknownEntered)'
 
 		show_message(self.parent(), message)

@@ -215,11 +215,11 @@ HOSTNAME = socket.gethostname().lower()
 # has been disabled or a very long while, so we are keeping it off, to
 # avoid unintended side effects due to changes that have been made since.
 # All occurences of qshot.DEV will be replaced with the stuff below
-DEV = False #USERNAME=='jo.jurgens' and 'dev' in __file__
+DEV = USERNAME in ('jo.jurgens', 'jo') and ('dev' in __file__ or 'beta' in __file__)
 
 
 # Enable stuff that may fail
-DEV2022 = USERNAME in ('jo.jurgens', 'jo') and 'dev' in __file__
+DEV2022 = USERNAME in ('jo.jurgens', 'jo') and ('dev' in __file__ or 'beta' in __file__)
 
 # Friendly debug stuff and gui helpers without side effects
 DEBUGMODE = USERNAME in ('jo.jurgens', 'jo') and 'dev' in __file__.lower()

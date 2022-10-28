@@ -33,7 +33,7 @@ import qshot.qgrid.delegates as qgrid_delegates
 class SummaryDelegate(qgrid.delegates.HtmlDelegate):
 	def paintText(self, painter, option, index, fontColor, data, text):
 		self.columnSingle['html'] = True
-		if qshot.DEV:
+		if qshot.DEBUGMODE:
 			text = (u'<b style="font-size: 14px">{code}</b> - {cut_duration} f<br>'
 			        u'{title} (group id: {shotgroup_id})').format(**data._rowSourceData18)
 		else:

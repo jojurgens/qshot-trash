@@ -24,7 +24,6 @@ class BUGFIX:
 
 import qshot as _qshot
 MAYA, NUKE, RV, PYTHON, FAKE_MAYA = False, False, False, False, False
-_FAKE_MAYA = _qshot.DEV
 
 if _qshot.EXECUTABLE == 'maya':
 	MAYA = True

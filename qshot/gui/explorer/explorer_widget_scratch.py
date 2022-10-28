@@ -251,7 +251,7 @@ if 1:
 			if change_shot:
 				self.toolbar.set_shot_enabled(shotname not in (None,''))
 				if self.toolbar.buttons:
-					self.toolbar.setCheckState(self.toolbar.buttons[getpaths.whawhawhat], True)
+					self.toolbar.setCheckState(self.toolbar.buttons[getpaths.whawhawhat])
 			if (projectname or self.projectname) in ('pelle','pelle2') \
 			   and (seqname or (self.seqname and not change_shot)):
 				self.toolbar.buttons['animdir'].setEnabled(True)

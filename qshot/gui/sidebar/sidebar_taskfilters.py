@@ -40,6 +40,7 @@ class TaskFilters(QtGui.QWidget):
 		self._log.debug('')
 		assert isinstance(entity_type, basestring)
 		if steps:
+			qshot.RAISE_HELL('Got steps')
 			assert isinstance(steps, list)
 		assert not isinstance(project, basestring)
 		assert isinstance(useBoringCombo, bool)
@@ -112,7 +113,7 @@ class TaskFilters(QtGui.QWidget):
 		self.mainLayout.addWidget(self._MatchOptions)
 		self._MatchOptions.signal_matchOptionsChanged.connect(lambda *x: self._emitChanged())
 
-		if qshot.DEV and qshot.debug.sidebarBoxes_saveRestoreButtons:
+		if qshot.DEV2022 and qshot.debug.sidebarBoxes_saveRestoreButtons:
 			import sidebar_widgets as sbwidgets
 			self.debugWidget = sbwidgets.DebugWidget(self)
 			self.mainLayout.addWidget(self.debugWidget)

@@ -323,8 +323,8 @@ class GroupingControl(QtGui.QWidget):
 		print(command)
 		subprocess.Popen(command)
 
-import qshot.qt.window2
-class GroupingDialog(qshot.qt.window2.FunkyDialog):
+import qshot.qt.window
+class GroupingDialog(qshot.qt.window.FunkyDialog):
 	def __init__(self, parent, app, grid, showDebugButtons=False):
 		super(GroupingDialog, self).__init__(parent)
 		self.mainWidget = GroupingControl(self, app, grid, showDebugButtons)

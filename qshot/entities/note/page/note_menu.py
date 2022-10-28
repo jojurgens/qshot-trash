@@ -40,12 +40,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self._log.debug('')
 		data = self.first.sourcedata
 
-		if data['linked_entity_type']=='Shot' \
-		   and data['projectname']=='hakkebakke':
-			import qshot.sm.nuke.nuke_sm_actions as nukeactions
-			nukeactions.buildMenu(self, data)
-			self.addSeparator()
-
 		if not self.parent_is_subtab():
 			if data['linked_entity_type'] == 'Shot':
 				self.makeAction("Jump to ShotList",

@@ -248,6 +248,7 @@ def fetch(entitylist, inject=True, all_entities=False):
 	coldata = _fnd('CustomColumn',
 	                        columns = ['code', 'value', 'date_value', 'id', pk],
 	                        fancyfilters = fancyfilters,
+	                        map_entity=False,
 	                        query_name = 'q::fetchCustomColumns')
 	coldata.execute()
 	print('Fetched {} custom columns entries in {:.2f} sec'.format(len(coldata), time.time()-tm))

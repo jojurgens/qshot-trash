@@ -1,5 +1,6 @@
 from __future__ import print_function, absolute_import
-from qshot.qsix import basestring, unicode
+from qshot.qsix import basestring
+from qshot.qsix import unicode
 
 __all__ = ['DisplayData', 'GroupingRow', 'Cell'] # not Row
 

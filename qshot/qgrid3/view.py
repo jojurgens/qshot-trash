@@ -2114,7 +2114,7 @@ ListView.clearSelection = lambda slf: _clearSelection(slf, ListView)
 def _paintEvent(self, class_, event):
 	"""Paint some debuig info in corner of view"""
 	super(class_, self).paintEvent(event)
-	if not hasattr(self, 'REFRESH_THREAD_TIMING') or not qshot.DEV:
+	if not hasattr(self, 'REFRESH_THREAD_TIMING') or not qshot.DEBUGMODE:
 		return
 
 	tm = time.time()

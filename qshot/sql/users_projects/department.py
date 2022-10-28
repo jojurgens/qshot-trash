@@ -3,9 +3,10 @@ from sqlalchemy.orm import relationship
 from sqlalchemy import Column, String, Boolean, Integer
 
 from .. import base
+from . import mixin
 
 
-class Department(base.EntityBase, base.DeclarativeBase):
+class Department(base.EntityBase, base.DeclarativeBase, mixin.QprojectMixin):
 
     __tablename__ = "Department"
 

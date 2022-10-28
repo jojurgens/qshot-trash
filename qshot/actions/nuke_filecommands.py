@@ -12,20 +12,15 @@ from qshot import Path
 # TODO: Merge SM and 3d nuke menus
 # FIXME: Really not sure where exactly to put this and what to call it
 # TODO: Separate Qt stuff and general functionality
+# Deleted various old SM stuff (pre-Kardemommeby) ea6876d91bb85d7f19ba24d77ee58c76b6d0a06b
 
 class NukeActions(QtCore.QObject):
 	signal_command = QtCore.pyqtSignal(str, object)
 	# dbconfig
-	_nukeVersions_sm = [
-		('12.1v1', False, False), ('12.1v1', True, False), ('12.1v1', False, True)]
-
-	_nukeVersions = [
+	nukeVersions = [
 		('12.1v1', False, False), ('12.1v1', True, False), ('12.1v1', False, True),
-		#('11.3',   False, False), ('11.3',   True, False), ('11.3',   False, True)
+		#('13.2v3',   False, False), ('13.2v3',   True, False), ('13.2v3',   False, True)
 	]
-	_nukeVersions_11 = [
-	                (11,False, False), (11,True,False), (11,False,True)
-	                ]
 
 	def __init__(self, parent, parent_menu_entity_type, lazy=False):
 		super(NukeActions, self).__init__(parent)
@@ -34,16 +29,19 @@ class NukeActions(QtCore.QObject):
 		self.shots = None
 		self.comp_files = None
 		self.cleanup_files = None
-		self.stopMotion = None
 		self.parent_menu_entity_type = parent_menu_entity_type
 		self.DICT = self.__dict__
 
-	@qshot.catch_errors
 	def refresh(self, entities):
+		try:
+			self._doRefresh(entities)
+		except Exception as err:
+			qth.makeAction(self, repr(err))
+			qshot.report_exception()
+
+	def _doRefresh(self, entities):
 		entity = entities[0]
 		project = entity['project']
-		self.stopMotion = (project['technique'] == 'Stop Motion'
-						   and project['code'] != qshot.KARDEMOMMEBY)
 		if entity['entity_type']=='Cut': # CutPage hack 38292
 			entity = entity['shot']
 		if entity['entity_type'] == 'Shot':
@@ -77,16 +75,9 @@ class NukeActions(QtCore.QObject):
 
 		if self.comp_dir_exists: # 2016-02-15 - fix stupid old Solan hack - from now on comp files MUST be named comp
 			self.comp_files     = self.paths['comp_dir'].files('*_comp*.nk')
-			self.geotrack_files = self.paths['comp_dir'].files('*_geotrack*.nk')
-			self.cleanup_files  = self.paths['comp_dir'].files('*_cleanup*.nk')
 
 	def build(self):
-		if self.stopMotion:
-			self._sm_createOrLaunchCompActions()
-			self._sm_createOrLaunchCleanupActions()
-			self._sm_createOrLaunchGeotrackActions()
-		else:
-			self._createOrLaunchCompActions()
+		self._createOrLaunchCompActions()
 		self.menu.addSeparator()
 		if self.first_shot['project']['code']=='kardemommeby':
 			qth.makeAction(self.menu, 'Submit Slap Comp',
@@ -99,19 +90,10 @@ class NukeActions(QtCore.QObject):
 		               lambda: self.copyFolderPath([self.paths['comp_dir']]),
 		               icon=qicons.actions.paste.QIcon)
 
-	def nukeVersions(self):
-		# dbconfig
-		if self.stopMotion:
-			return self._nukeVersions_sm
-		elif self.first_shot['projectname'] == 'kutoppen':
-			return self._nukeVersions_11
-		else:
-			return self._nukeVersions
-
 	def _createOrLaunchCompActions(self):
 		icon = qicons.logos.nuke8
 		self._makeNukeAction(self.menu, 'comp', icon,
-		                     self.comp_files, self.nukeVersions())
+		                     self.comp_files, self.nukeVersions)
 		self.menu.addSeparator()
 
 	def _sm_createOrLaunchCompActions(self):
@@ -126,35 +108,7 @@ class NukeActions(QtCore.QObject):
 		self.menu.addMenu(nukeMenu)
 
 		self._makeNukeAction(nukeMenu, 'comp', icon,
-		                     self.comp_files, self.nukeVersions())
-
-	def _sm_createOrLaunchGeotrackActions(self):
-		label = 'Launch Nuke Geotrack'
-		icon = qicons.logos.nuke8
-		if not self.geotrack_files:
-			icon = qicons.apps.nuke_new
-			label = 'Create/Launch Nuke Geotrack'
-		nukeMenu = QtGui.QMenu(self.menu)
-		nukeMenu.setTitle(label)
-		nukeMenu.setIcon(icon.QIcon)
-		self.menu.addMenu(nukeMenu)
-
-		self._makeNukeAction(nukeMenu, 'geotrack', icon,
-		                     self.geotrack_files, self.nukeVersions())
-
-	def _sm_createOrLaunchCleanupActions(self):
-		label = 'Launch Nuke Cleanup'
-		icon = qicons.apps.nuke_green
-		if not self.cleanup_files:
-			icon = qicons.apps.nuke_green_new
-			label = 'Create/Launch Nuke Cleanup'
-		nukeMenu = QtGui.QMenu(self.menu)
-		nukeMenu.setTitle(label)
-		nukeMenu.setIcon(icon.QIcon)
-		self.menu.addMenu(nukeMenu)
-
-		self._makeNukeAction(nukeMenu, 'cleanup', icon,
-		                     self.cleanup_files, self._nukeVersions_sm)
+		                     self.comp_files, self.nukeVersions)
 
 	def _folderActions(self):
 		if not self.paths:
@@ -168,11 +122,6 @@ class NukeActions(QtCore.QObject):
 	                   lambda *x: _open_commands('open_comp_outdir', self.paths),
 	                   icon = qicons.folders.folder_imseq,
 	                   enabled = self.paths['output_comp_root'].exists())
-		##if self.stopMotion: old sm
-		##	qth.makeAction(menu, "Open Plate Folder",
-		##	               lambda *x: _open_commands('open_platedir', self.paths),
-		##	               icon = qicons.folders.folder_imseq,
-		##	               enabled = self.paths['plate_dir'].parent.parent.exists())
 
 		if self.parent_menu_entity_type=='Task':
 			scene_dir_exists = True
@@ -204,30 +153,21 @@ class NukeActions(QtCore.QObject):
 				        'filepath': files[-1] if files else [],
 				        'assist': v[2],
 						'projectname': self.first_shot['projectname']
-				        #'beta': beta
 				}
 				if args['assist']:
 					label = 'Nuke {nuke_version} Assist'.format(**args)
 				else:
 					label = 'Nuke{nukeXstr} {nuke_version}'.format(**args)
-				if beta:
-					label += ' (QNuke Beta)'
-##				qth.makeAction(parentMenu, self.paths['comp_dir'])
+
 				label = 'Open in ' + label
-				if not files and self.stopMotion:
-					# Create nuke file, then launch it. Stop Motion only
+				if not files:
 					qth.makeAction(parentMenu, label,
-						lambda x, args=args, m=parentMenu: self._createAndLaunch(m, **args),
-						icon = icon)
+								   icon=icon, enabled=False)
 				else:
-					if not files:
-						qth.makeAction(parentMenu, label,
-						               icon=icon, enabled=False)
-					else:
-						args['files'] = files[-1]
-						qth.makeAction(parentMenu, label,
-						               lambda x, args=args: _open_commands('startfile', **args),
-						               icon = icon)
+					args['files'] = files[-1]
+					qth.makeAction(parentMenu, label,
+								   lambda x, args=args: _open_commands('startfile', **args),
+								   icon = icon)
 
 	def _createAndLaunch(self, parentMenu, step, **args):
 ##		reply = QtGui.QMessageBox.question(parentMenu,
@@ -301,7 +241,6 @@ def launch_nukefile(filepath, nuke_version=9, nukeX=False, assist=False, beta=Fa
 		              if isinstance(x, QtGui.QMainWindow)]
 		if mainWindow:
 			mainWindow[0].setCursor(Qt.BusyCursor)
-			#QtGui.QApplication.processEvents()
 			QtCore.QTimer.singleShot(3000,
 			                         lambda: mainWindow[0].setCursor(Qt.ArrowCursor))
 	except AttributeError:
@@ -314,7 +253,6 @@ def launch_nukefile(filepath, nuke_version=9, nukeX=False, assist=False, beta=Fa
 	elif assist:
 		what = 'nukeassist'
 
-	env_script = r'S:\pipeline\qscripts\studio\studio-master\studio\environment\environment.py'
 	cmd = 'qstart {what} {projectname} -file "{filepath}" --NUKE_VERSION {nuke_version}'.format(**locals())
 	print(cmd)
 	subprocess.Popen(cmd, shell=True)
@@ -322,11 +260,11 @@ def launch_nukefile(filepath, nuke_version=9, nukeX=False, assist=False, beta=Fa
 
 def open_dir(path):
 	if not path.exists():
-		reply = QtGui.QMessageBox.question(parent(),
-		                                   'Folder Missing',
-		                                   'The folder %s could does not exist. Do you want to create it?'%path,
-		                                   QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-		                                   QtGui.QMessageBox.No)
+		reply = QtGui.QMessageBox.question(
+			parent(),
+			'Folder Missing',
+			'The folder %s could does not exist. Do you want to create it?'%path,
+			QtGui.QMessageBox.Yes | QtGui.QMessageBox.No, QtGui.QMessageBox.No)
 		if reply==QtGui.QMessageBox.Yes:
 			path.mkdir()
 		else:
@@ -334,7 +272,7 @@ def open_dir(path):
 	path.startfile()
 
 
-def buildNukeMenu(parentMenu, shots, subMenu=False, stopMotion=False):
+def buildNukeMenu(parentMenu, shots, subMenu=False):
 	if subMenu:
 		nukeMenu = QtGui.QMenu(parentMenu)
 		nukeMenu.setTitle('Nuke')
@@ -346,24 +284,3 @@ def buildNukeMenu(parentMenu, shots, subMenu=False, stopMotion=False):
 	nukeMenu._nukeActions.refresh(shots)
 	nukeMenu._nukeActions.build()
 	return nukeMenu
-
-
-"""
-			if qshot.EXECUTABLE == 'nuke':
-				self.addSeparator()
-				qth.makeAction(menu, "Load Footage",
-					           lambda *x: load_footage(self),
-					           icon = qicons.logos.nuke8)
-				qth.makeAction(menu, "Open Template",
-					           lambda *x: open_template('comp'),
-					           icon = qicons.logos.nuke8)
-
-	def load_footage(self):
-		data = self.firstEntity()
-		import qshot.sm.nuke.load_takes_comp as load
-		load.main(data['projectname'], data['code'])
-
-	def open_template(self, what='comp'):
-		import nuke
-		nuke.scriptOpen(r"G:\hakkebakke\footage\templates\hakkebakke_comp_template_v001.nk")
-"""

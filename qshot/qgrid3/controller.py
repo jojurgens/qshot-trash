@@ -66,17 +66,20 @@ class Controller(QtCore.QObject):
 
 		         initialView = '',
 		         junior = False,
-		         showSwitchWidget = True,
+				 showSwitchWidget = True,
 
 		         # grid config
 		         acceptDropXXX = False,
 		         enableDragXXX =  False,
-		         acceptEntityDrop = None, # What kind of entity types can be dropped into various pages
+				 acceptEntityDrop = None, # What kind of entity types can be dropped into various pages
 
 	             overrideSavedGrouping = False, # grouping branch only
 	             defaultGrouping = None,
-	             defaultSortColumn = None,
-		         showCustomColumns = False,
+
+	             sort2016 = None,
+	             defaultSorting = None,
+
+				 showCustomColumns = False,
 
 	             instaLoadThumbnails   = False,
 		         alternatingRowColors = _qgrid_config.delegate_defaults['alternatingRowColors'],
@@ -108,12 +111,7 @@ class Controller(QtCore.QObject):
 	             logName = '',
 	             **swallow
 		         ):
-		"""
-		defaultSorting - tuple of (columnName, asc/desc) or just column name.
-		This is used if no sort column has been saved to preferences
 
-		showSwitchWidget - Show the toolbar buttons for selecting grid view, sorting etc
-		"""
 		self.__log.debug('Init Grid controller (%s)' % objectName2018)
 		if qshot.DEBUGMODE: self.DICT = self.__dict__
 		super(Controller, self).__init__(parent)
@@ -166,7 +164,8 @@ class Controller(QtCore.QObject):
 
 		    #'grouping2016': grouping2016,
 		    'defaultGrouping': defaultGrouping,
-		    'defaultSortColumn': defaultSortColumn,
+		    'sort2016': sort2016,
+		    'defaultSorting': defaultSorting,
 
 		    'config_page':config_page,
 		    'focusShit':  focusShit,
@@ -665,78 +664,43 @@ class Controller(QtCore.QObject):
 	def __GROUPING_SORTING________________________(x): pass
 
 	def getSort(self):
+		self.__log.nag('%s - Get sort' % self._logName)
 		if hasattr(self, 'MODEL'):
 			self.__log.nag('%s - Get sort 1' % self._logName)
 			return self.MODEL.modelSortConfig
 
-		config = None
-		if self.savedSettings.sortColumn:
+		if 'SORT_FIELD' in self.COLUMNS: # AHCK
+			self.__log.nag('%s - Get sort 2' % self._logName)
+			return {'name': 'SORT_FIELD',
+			        'num': self.COLUMNS.get('SORT_FIELD')['num'],
+			        'direction': Qt.AscendingOrder}
+
+		if self.savedSettings.sort2016:
 			self.__log.nag('%s - Get sort 3' % self._logName)
-			if 'direction' not in self.savedSettings.sortColumn:
-				qshot.RAISE_HELL('direction missing from saved sortConfig')
-				self.savedSettings.sortColumn['direction'] = Qt.AscendingOrder
-			#sortConfig['name'], sortConfig['direction'] =
-			config = self.savedSettings.sortColumn
-		elif self.gridConfig['defaultSortColumn']:
-			config = self.gridConfig['defaultSortColumn']
+			if 'direction' not in self.savedSettings.sort2016: # PySide2 issue
+				self.__log.warn('direction missing from saved sortConfig')
+				self.savedSettings.sort2016['direction'] = Qt.AscendingOrder
+			return self.savedSettings.sort2016
 		else:
-			# No sorting saved or passed, figure out default sort
-			for sortKey in ('code', 'name', 'Name', 'id'):
+			for sortKey in ('code', 'name', 'Name'):
 				if sortKey in self.COLUMNS.getColumnNames():
-					config = sortKey
-
-		name = None
-		direction = Qt.AscendingOrder
-		if isinstance(config, dict):
-			name, direction = config['name'], config['direction']
-		elif isinstance(config, (list, tuple)):
-			if not isinstance(config[0], basestring):
-				raise TypeError('Sort config must be a column name, or a tuple of column name and direction')
-			name = config[0]
-			if config[1] == Qt.DescendingOrder:
-				direction = Qt.DescendingOrder
-			elif isinstance(config[1], basestring):
-				if config[1] .lower() in ('desc', 'descending', Qt.DescendingOrder):
-					direction = Qt.DescendingOrder
-			else:
-				raise TypeError('Sort config must be a column name, or a tuple of column name and direction')
-
-		elif config:
-			name = config
-		else:
-			# Try diferent altermnatives for what to sort on
-			for col in ('code', 'created_at', 'id'):
-				if col in self.COLUMNS.getColumnNames():
-					name = col
-					break
-			if not name:
-				# Other thing will fail if no sort column specified, so pick the first
-				# one that fits Just use whatever is the first column
-				for col in self.COLUMNS:
-					if not col.name.strip():
-						# Empty columns used for grid group spacing
-						continue
-					elif col.datatype in ('thumbnail', 'filmstrip'):
-						# Nope, not that
-						continue
-					else:
-						# Ok, just use whatever is available
-						name = col.name
-		config2 = {
-			'name': name,
-			'num': self.COLUMNS.get(name)['num'] if name else 0,
-			'direction': direction
-			}
-		return config2
-
-	# The QGrid grouping system is a disgustig mess, but we are leaving it
-	# untouched for a while, until we're 100% certain it's completely stable
+					colnum = self.COLUMNS.get(sortKey)['num']
+					self.__log.debug('do initial model sort by %s/%i' % (sortKey,colnum))
+					return  {'name': sortKey,
+					         'num': self.COLUMNS.get(sortKey)['num'],
+					         'direction':Qt.AscendingOrder}
+		self.__log.nag('%s - Get sort 4' % self._logName)
+		return {'name':None,
+		        'num': 0,
+		        'direction': Qt.AscendingOrder}
 
 	def gridGrouping(self):
 		return self.grouping2018.groupConf18
 
-	def refreshGrouping(self):
-		pass
+	# The QGrid grouping system is a disgustig mess, but we are leaving it
+	# untouched for a while, until we're 100% certain it's completely stable
+	# (it used to crash a lot up until July 2021). Once we feel it's safe, we'll
+	# refactor this whole thing big time"""
 
 	def _setMultiGrouping(self, level, thing):
 		self.__log.debug('%s - Set multi grouping (%s, %s)' % (self._logName, level, thing))

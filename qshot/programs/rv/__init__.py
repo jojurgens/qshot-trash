@@ -3,12 +3,16 @@
 import qshot
 from qshot.qsix import unicode
 
+RV_LEGACY_PLAYBACK = [
+	'elias', 'elias_animatic', 'hakkebakke_pilot', 'hakkebakke_purgatory', 'kardemomme_pitch',
+	'knerten4', 'knerten5', 'knutsen', 'knutsen2', 'knutsen2_pitch', 'kutoppen', 'kutoppen2',
+	'morkel', 'pelle2', 'pondus', 'sabel_old', 'sabeltann', 'solan1_textless2', 'solan3']
 
 def playlist_version(projectname, OPTIONS):
-	if projectname in qshot._RV_MOV_BETA:
-		return 'funky'
-	else:
+	if projectname in RV_LEGACY_PLAYBACK:
 		return 'legacy'
+	else:
+		return 'funky'
 
 class MuFynkyClass(object):
 

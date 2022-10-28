@@ -1,5 +1,4 @@
 import os as _os
-from _qshot_bootstrap import DEV as _DEV, LOCATION as _LOCATION
 
 WARNINGS   = {'api': False}
 EXCEPTIONS = {'api': False}
@@ -12,7 +11,6 @@ class PRINTING(object):
 
 	truthy_query = enabled
 	do_custom_search = enabled
-	sb_getQubeFilters = enabled
 	sb_tasks_getPrefs = enabled
 	filmstrip_refreshThread = {
 	    'iterations': False,
@@ -53,8 +51,6 @@ show_big_buck_bunny = False
 
 sidebarBoxes_saveRestoreButtons = False
 """ Save/restore prefs buttons in each Sidebar box"""
-
-qube_queries = _LOCATION=='oslo'
 
 # 2018-12-17 - Tried to auto-fetch custom columns, but ran into a few
 # issues that will need to be resolved in the next release

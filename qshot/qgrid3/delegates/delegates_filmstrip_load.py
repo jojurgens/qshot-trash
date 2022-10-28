@@ -1,13 +1,9 @@
 from __future__ import print_function, absolute_import
+from qshot.qsix import basestring
 
 import os, time
 from datetime import datetime
-<<<<<<< HEAD
-from qshot.qsix import basestring
-ttime = time.time
-=======
 ttime = time.time()
->>>>>>> dev
 
 import qshot
 from qshot import loggers as loggers, Path, STORAGE

@@ -26,7 +26,7 @@ class App(object):
 	# much quicker to type self.app than self.controller!
 	_log = loggers.getLogger(_LOGNAME + '.App')
 
-	def __init__(self, attach_errorlogger='dev' not in __file__,
+	def __init__(self, attach_errorlogger=not qshot.DEV2022,
 				 parent_app=None, **swallow):
 		self._id = (self._name, self._version)
 		self._version_str = '%s %s-beta%s' % (self._name, self._version,

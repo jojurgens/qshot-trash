@@ -7,10 +7,10 @@ from qshot.qt.color import ColorName, ColorList
 from qshot import odict as _odict
 _NOISY = False
 
-_BASE   = 45   # list background, tab stripe, button borders
-_WINDOW = 53   # general background color
+_BASE   = 40   # list background, tab stripe, button borders
+_WINDOW = 45   # general background color
 _TEXT   = 220
-_BUTTON = 80
+_BUTTON =
 
 
 

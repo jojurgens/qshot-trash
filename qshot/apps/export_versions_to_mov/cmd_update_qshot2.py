@@ -1,6 +1,7 @@
 from __future__ import print_function
-import os, sys, pprint
 from qshot.qsix import unicode
+import os, sys, pprint
+import datetime
 print(sys.executable)
 # -----------------------------------------------------------------------------
 if __name__=='__main__':
@@ -106,6 +107,7 @@ if __name__=='__main__':
 	parser.add_argument('-print_env', action='store_true')
 	parser.add_argument('-print_syspath', action='store_true')
 	parser.add_argument('-overwrite_metadata', action='store_true')
+	parser.add_argument('-qshot_version', default='NA')
 	args, unknown_args = parser.parse_known_args()
 
 	print('*'*100)
@@ -138,7 +140,8 @@ if __name__=='__main__':
 			'mov_conversion': {
 				'settings': '{codec}, {params} - {width}x{height} - {fps}fps'.format(**args.__dict__),
 				'audio':  args.audio,
-				'audio_offset': 0
+				'audio_offset': 0,
+				'qshot_version': args.qshot_version
 		}}}
 
 	version, changes = update_version(**qshot_args)

@@ -123,7 +123,7 @@ class ToolBar(QtGui.QWidget):
 		self._buildSnapShotCombo()
 		self.toolBarLayout.addLayout(self.snapShotLayout)
 
-		if qshot.DEV:
+		if qshot.DEBUGMODE:
 			qdebug_widgets.makeWingButton(self, self.toolBarLayout)
 			qdebug_widgets.makeReloadButton(self, self.toolBarLayout)
 			qdebug_widgets.makeLogWindowButton(self, self.toolBarLayout)

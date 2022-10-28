@@ -54,10 +54,7 @@ class AdressBar(QtGui.QToolBar):
 
 		self.adress_field = QtGui.QLineEdit(self)
 		self.adress_field.setMinimumWidth(180)
-		if qshot.DEV:
-			self.setToolTip('fd489')
-		else:
-			self.setToolTip('Open curent root folder')
+		self.setToolTip('Open curent root folder')
 
 		self.addWidget(self.adress_field)
 
@@ -503,10 +500,7 @@ class ToolBar(QtGui.QToolBar):
 		if ex._ADRESSBAR:
 			self.adress_field.hide()
 		else:
-			#self.adress_field.setText(r'N:\pelle2\footage')
 			self.adress_field.setMinimumWidth(180)
-			if qshot.DEV:
-				self.setToolTip('%s - %s' % (self.__class__.__name__, __file__.split('qshot')[-1]))
 			self.addWidget(self.adress_field)
 
 		if self.SUBTAB_ARGS['page_type'] == 'Task':

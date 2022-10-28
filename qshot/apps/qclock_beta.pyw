@@ -45,13 +45,13 @@ if not DEV:
 			os.makedirs(LOGDIR)
 
 		stdout_file = (LOGDIR + '/%s_output.txt'
-		                % datetime.datetime.now().strftime('%Y-%m-%d__%H.%M.%S'))
+		               % datetime.datetime.now().strftime('%Y-%m-%d__%H.%M.%S'))
 		sys.stdout = open(stdout_file, 'w')
 
 		log_file = (LOGDIR + '/%s_log.txt'
 		            % datetime.datetime.now().strftime('%Y-%m-%d__%H.%M.%S'))
 		loggers.addFileHandler(None, log_file,
-		                    format_template=LOG_FORMAT_TEMPLATE)
+		                       format_template=LOG_FORMAT_TEMPLATE)
 
 		from qshot.lib.qdebug import Reporter
 		rollbar = Reporter('qclock')
