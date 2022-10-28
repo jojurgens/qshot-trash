@@ -6,7 +6,7 @@ if _qshot_bootstrap.GUI_STYLE=='light':
 else:
 	import colors.colors_dark as colors
 	import stylesheet.dark_stylesheet as STYLESHEET
-COLORS3 = colors.COLORS3
+Colors = colors.Colors
 
 
 

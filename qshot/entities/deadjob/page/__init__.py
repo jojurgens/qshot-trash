@@ -89,3 +89,15 @@ STATUS_ROWCOLORS = {
     'pending':   _Color2('orange'),
     'queued':   _Color2('white')
 }
+
+# Qube light scheme
+"""
+cksksjs = _odict()
+cksksjs['running']    = {'rgb': (216, 255, 216),  'text': 'dark'}
+cksksjs['locked']     = {'rgb': (255, 255, 100),  'text': 'dark'}
+cksksjs['idle']       = {'rgb': (255, 255, 255),  'text': 'dark'}
+cksksjs['down']       = {'rgb': (130, 130, 130),  'text': 'dark'}
+cksksjs['none']       = {'rgb':(148, 129, 123),   'text': 'dark'}
+cksksjs['complete']   = {'rgb':(216, 229, 254),   'text': 'dark'}
+cksksjs['textSelectedRow'] = {'rgb':(0, 5, 232),   'text': 'dark'}
+"""

@@ -159,8 +159,8 @@ class SplitterHandle(QtGui.QSplitterHandle):
 
 	def paintEvent(self, event):
 		painter = QtGui.QPainter(self)
-		base = qtstyle.colors.BASE_RGB[0]
-		wind = qtstyle.colors.WINDOW_RGB[0]
+		base = qtstyle.Colors.base[0]
+		wind = qtstyle.Colors.window[0]
 
 		if self._mouseState=='over':
 			dotColor = QtGui.QColor(240,240,240)
@@ -170,7 +170,7 @@ class SplitterHandle(QtGui.QSplitterHandle):
 			bgColor = QtGui.QColor(wind+40,wind+40,wind+40)
 		else:
 			dotColor = QtGui.QColor(160,160,160)
-			bgColor = QtGui.QColor(*qtstyle.colors.WINDOW_RGB)
+			bgColor = QtGui.QColor(*qtstyle.Colors.window)
 
 		r = self.rect()
 		w2 = r.width() / 2

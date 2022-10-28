@@ -9,77 +9,64 @@ _WINDOW = 255   # general background color
 _TEXT   = 22
 _BUTTON = 1
 
-# used by grid, not by gui
-COLORS3 = {
-    # Base (QPalette.Window): Used mostly as the background color for text
-    # entry widgets, but can also be used for other painting - such as the
-    # background of combobox drop down lists and toolbar handles.
-    '2base_value':      _BASE,
+class Colors:
+	# https://doc.qt.io/qt-6/qpalette.html#ColorRole-enum
 
-    'window_value':    _WINDOW,
-    'text_value':      _TEXT,
+    # (QPalette.Base): Used mostly as the background color for text
+    # entry widgets, but can also be used for other painting - such as the
+    # background of combobox drop down lists, toolbar handles, tab stripe, button borders
+	base   = (255, 255, 255)
+
+	window = (255, 255, 255)   # A general background color
+
+	# (QPalette.Text) The foreground color used with Base. This is usually
+	# the same as the WindowText, in which case it must provide good contrast
+	# with Window and Base.
+	text = (22, 22, 22)
 
     # Button: The general button background color. This background can be
     # different from Window as some styles require a different background
-    # color for buttons. Not sure if this is in use
-    '2button_value':    _TEXT,
-
-    'base_rgb':   (_BASE,_BASE,_BASE),
-    'window_rgb': (_WINDOW,_WINDOW,_WINDOW),
-    'button_rgb': (_BUTTON,_BUTTON,_BUTTON), # button, scrollbar, header
-    'text_rgb':   (_TEXT,_TEXT,_TEXT),
-    '2rowDarkNot_rgb':  (65,65,65),
-    '2rowLightNot_rgb': (57,57,57),
-}
-BASE_RGB   = COLORS3['base_rgb']
-WINDOW_RGB = COLORS3['window_rgb']
-BUTTON_RGB = COLORS3['button_rgb']
-TEXT_RGB   = COLORS3['text_rgb']
+    # color for buttons. Used by scrollBars, QHeaders, etc
+	button = (220, 222, 225)
 
 def _paletteColors():
 	return {
-	 'base': BASE_RGB,
+	 'base': Colors.base,
 	 'brightText': 240,
-	 'button': BUTTON_RGB,
+	 'button': Colors.button,
 	 'disabledBackground': (60, 60, 60),
 	 'disabledText': (115, 115, 115),
 	 'highlight': (57, 81, 114),
-	 'text': TEXT_RGB,
+	 'text': Colors.text,
 	 'viewBackground': 47,
 	 'viewButtonText': (222, 1, 1),
 	 'viewHighlight': (72, 78, 94),
 	 'viewText': 220,
-	 'window': WINDOW_RGB
+	 'window': Colors.window
 	}
 
-grid = _qshot.sdict(**{
+happyGridColors = _qshot.sdict(**{
     # colors must be tuples or string - if it's just a single int, Qt named colors will be used
-    #'gridLines':   COLORS3['window_value']+110,
+    #'gridLines':   Colors.window+110,
     #'gridLines':   40,
-    'gridColors_gridLines':   COLORS3['window_value']-18,
-    'gridColors_rowLight':    COLORS3['window_value']-5,
-    'gridColors_rowDark':     COLORS3['window_value']-10,
-    # shotgun colors:
-    #'gridLines':   (204, 206, 210),
-    #'rowLight':    (232, 234, 237),
-    #'rowDark':     (230, 232, 235),
+    'gridColors_gridLines':   Colors.window[0]-18,
+    'gridColors_rowLight':    Colors.window[0]-5,
+    'gridColors_rowDark':    Colors.window[0]-10,
 
-    'gridColors_text':        COLORS3['text_value'],
+    'gridColors_text':        Colors.text,
 
     # trying out a lot of different grid selection highlight colors
     'gridColors_rowSelected': {0: '#394a68', # default
-                    1: (68,121,186),
-                    2: (76,128,191),
-                    3: '#39669d', # rgb(57,102,157)
-                    4: '#394a68', # (52,74,104) # steven's color
-                    5: '#395984', # middle between 3 and 4
-                    6: '#376196'}[0], # middle between 3 and 4,
-    '2rowHover':    (36,50,87),
-    '2hoverCells':  (62,76,52),
+                               1: (68,121,186),
+                               2: (76,128,191),
+                               3: '#39669d',  # rgb(57,102,157)
+                               4: '#394a68',  # (52,74,104) # steven's color
+                               5: '#395984',  # middle between 3 and 4
+                               6: '#376196'}[0], # middle between 3 and 4,
 
     'gridColors_groupRowBackground': '#dcdee1',
-    'gridColors_groupRowBorder': _BASE,
-    'gridColors_groupRowLine': 180,
+    'gridColors_groupRowBorder': Colors.base[0],
+    'gridColors_groupRowLine': (180, 180, 180),
 
     #'note:rowLight': (255,251,209),
     #'note:rowDark':  (218,234,254),
@@ -91,12 +78,12 @@ grid = _qshot.sdict(**{
     # gui when it's used, to force updating the delegates' cached colors
     'colors_updated_by_gui': False,
 })
-grid._hello = __file__
+happyGridColors._hello = __file__
 
 # colors must be tuples or string - if it's just a single int, Qt named colors will be used
-for k,v in grid.items():
+for k,v in happyGridColors.items():
 	if isinstance(v, int):
-		grid[k] = (v,v,v)
+		happyGridColors[k] = (v, v, v)
 
 
 accordion = {
@@ -111,7 +98,7 @@ accordion = {
 }
 
 class seqlist_task_status:
-	default = COLORS3['text_rgb']
+	default = Colors.text
 	wtg  = 'grey'
 	#ip   = (194,235,197) #beta2
 	#ip   = (143,246,132) # strong
@@ -147,7 +134,7 @@ class slateColumns:
 
 class taskSummary:
 	gridBackground = (227, 255, 229)
-	text          =  COLORS3['text_rgb']
+	text          =  Colors.text
 	grey          =  (80,  80,  80)
 	text          =  (44, 44, 44)
 	bidDays       =  (90, 90, 90)
@@ -171,13 +158,3 @@ class slateColumns(ColorList):
 		countMultiple  = ColorName('orange')
 		codeSingle     = ColorName('darkblue')
 		codeMultiple   = ColorName('blue')
-
-
-_qubeColorsConfig = _odict()
-_qubeColorsConfig['running']    = {'rgb': (216, 255, 216),  'text': 'dark'}
-_qubeColorsConfig['locked']     = {'rgb': (255, 255, 100),  'text': 'dark'}
-_qubeColorsConfig['idle']       = {'rgb': (255, 255, 255),  'text': 'dark'}
-_qubeColorsConfig['down']       = {'rgb': (130, 130, 130),  'text': 'dark'}
-_qubeColorsConfig['none']       = {'rgb':(148, 129, 123),   'text': 'dark'}
-_qubeColorsConfig['complete']   = {'rgb':(216, 229, 254),   'text': 'dark'}
-_qubeColorsConfig['textSelectedRow'] = {'rgb':(0, 5, 232),   'text': 'dark'}
