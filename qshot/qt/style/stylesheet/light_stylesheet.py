@@ -1,15 +1,15 @@
 # All the color config and stylesheet classes are an absolute mess, but
 # cleaning this up is a lot of work as long as we need to support Qshot 2, so
 # leave it for now.
-
-from __future__ import absolute_import
 import qshot as _qshot
 from qshot import Path as _Path
 from qshot.qt import QtGui as _QtGui
+
+from .dark_stylesheet import *
 from .dark_button import *
 from .helpers import css_color
 
-
+"""
 qss = _Path(__file__).parent / 'qss'
 
 CHECKBOX       = _Path(qss, 'QCheckBox.qss').read()
@@ -34,9 +34,11 @@ QSPLITTER      = '' #_Path(qss, 'trash.qss').read() > pyqt5 ugly qsplitter
 # ---------------------------------------------------------------------
 # subHeader
 # assets sequences shots versions  <--subHeaderButtons
+"""
+
 def headerStyle(what):
 	# Had to make this a function to avoid circular import
-	from qshot.qt.style import COLORS3
+	from qshot.qt.style import Colors
 	styles = {
 	    'header': '''
 	        background-color: rgb(255, 255, 255);
@@ -65,23 +67,21 @@ def headerStyle(what):
 	                    padding-bottom: 1px;
 	                    font-weight: bold}''',
 
-	    'headerMenu': """
-	        QMenu {
-	           background-color: %s;
-	           margin: 2px; /* some spacing around the menu */
-	        }
-	        QMenu::item {
-	           padding: 8px 30px 10px 10px; /*trbl*/
-	           font-size: 12px;
-	           /*border-bottom: 1px solid rgb(60,60,60);*/
-	        }
-	        QMenu::item:selected {
-	            color: orange;
-	        }""" % 'pink'#css_color(COLORS['base_rgb'])
-	    }
+		'headerMenu': """
+		    QMenu {
+		       background-color: %s;
+		       margin: 2px; /* some spacing around the menu */
+		    }
+		    QMenu::item {
+		       padding: 8px 30px 10px 10px; /*trbl*/
+		       font-size: 12px;
+		       /*border-bottom: 1px solid rgb(60,60,60);*/
+		    }
+		    QMenu::item:selected {
+		        color: orange;
+		    }""" % css_color(Colors.base)
+	}
 	return styles[what]
-##look['stylesheets']['header_menu'] = \
-##        look['stylesheets']['header_menu'].replace('rgb(55,55,55)', 'rgb(210,210,210)')
 
 
 class ScrollBar(_QtGui.QScrollBar):
@@ -94,20 +94,20 @@ class ScrollBar(_QtGui.QScrollBar):
 			style = DARK_SCROLLBAR#.replace('background-color: rgb(78,78,78);/*dritten*/',
 			#                               'background-color: rgb(78,78,78);/*dritten*/')
 		self.setStyleSheet(style)
-
+'''
 APPLICATION_STYLESHEET = """
 QStatusBar::item {
     border: 0px solid black;
 }
 
  QMenu::separator{
-           height:1px;
-           background:rgb(80,80,80);
-           margin-left:5px;
-           margin-right:5px;
-           margin-top:3px;
-           margin-bottom:3px;
-           }"
+	height:1px;
+	background:rgb(80,80,80);
+	margin-left:5px;
+	margin-right:5px;
+	margin-top:3px;
+	margin-bottom:3px;
+	}
 
 """
 
@@ -148,12 +148,11 @@ noteCountLabel = """border-radius: 5px;
                     margin-left: 4px;
                     margin-bottom: 9px;
                     padding: 2px"""
-
 def loginButton(**kwargs):
-	return '''QPushButton{
+	return """QPushButton{
 			       color:rgb(40,40,40);
                    background-color: transparent;}
-                   QPushButton:hover{color:orange;}'''# % _css_color(colors.text)
+                   QPushButton:hover{color:orange;}"""# % _css_color(colors.text)
 
 header_projectButton = """
     QPushButton {
@@ -240,6 +239,8 @@ viewButtons = \
         background-color: qlineargradient(x1: 0,y1: 0,x2: 0,y2: 1,
                                           stop: 0 rgb(63,63,63),stop: 1 rgb(51,51,51));
     }"""
+
+'''
 toolTip = ('QToolTip { color: black; '
            'background-color: yellow; '
            ' border: 1px solid black; }')

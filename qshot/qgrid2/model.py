@@ -287,14 +287,19 @@ class GroupItem(RootItem):
 		return ("<GroupItem '%s' at %s>'"
 		        % (self.groupKey, hex(id(self)).upper().replace('X', 'x')))
 
-	#def __cmp__(self, other):
-	#	return self.groupKey==other.groupKey
-
-	def __ge__(self, other):
-		return self.groupKey >= other.groupKey
-
-	def __le__(self, other):
-		return self.groupKey <= other.groupKey
+	def childRows(self):
+		"""Returns all rows (not child groups) under this group. """
+		rowList = []
+		def recurseChildren(group, rowList=None):
+			children = group.childItems
+			if isinstance(children[0], GroupItem):
+				for childGroup in children:
+					recurseChildren(childGroup, rowList)
+			else:
+				for treeItem in children:
+					rowList.append(treeItem)
+			return rowList
+		return recurseChildren(self, rowList)
 
 
 class _TreeModelCore(QtCore.QAbstractItemModel):

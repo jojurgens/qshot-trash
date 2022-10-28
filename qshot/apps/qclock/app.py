@@ -68,7 +68,6 @@ else:
 	from . import api
 from .config import constants as const
 
-qshot._QGRID = 3
 qshot._RUNNING_QCLOCK2 = True
 
 from qshot import loggers

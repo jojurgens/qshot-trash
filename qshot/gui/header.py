@@ -438,7 +438,7 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 		# This makes ToolButton menu dark when torn off:
 		self.top_navBar_scrollAreaWidgetContents\
 			.setStyleSheet('QMenu{{background-color:rgb({},{},{})}}'\
-				           .format(*qtstyle.colors.WINDOW_RGB))
+				           .format(*qtstyle.Colors.window))
 
 	def _updateProjectButton(self, project, icon=None, showCow=True):
 		if project:

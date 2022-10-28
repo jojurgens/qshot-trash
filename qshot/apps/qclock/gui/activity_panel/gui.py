@@ -155,7 +155,7 @@ class ActivityDialog(window.FunkyDialog):
 			super(ActivityDialog, self).close()
 
 	def closeEvent(self, e):
-		self.saveSettings()
+		self.saveWindowSettings()
 		if self._dont_close:
 			self.hide()
 		else:
@@ -169,13 +169,13 @@ class ActivityDialog(window.FunkyDialog):
 		}
 		return data
 
-	def saveSettings(self):
-		qsettings = super(ActivityDialog, self).saveSettings()
+	def saveWindowSettings(self):
+		qsettings = super(ActivityDialog, self).saveWindowSettings()
 		for k, v in self.guiState().items():
 			qsettings.setValue(k, v)
 		return qsettings
 
-	def restoreSettings(self):
+	def restoreWindowSettings(self):
 		if not self._windowId:
 			return
 		qsettings = self.qsettings()

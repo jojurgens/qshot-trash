@@ -30,7 +30,7 @@ def get_stylesheet(scheme, reload_css=False, plastique=True):
 		reload(css) # ok
 
 	LOG.debug('Loaded css from %s' % css)
-	from qshot.qt.style import colors as c
+	from qshot.qt.style import Colors as clr
 
 	try:
 		if qshot.qt._PYSIDE2:
@@ -54,15 +54,15 @@ def get_stylesheet(scheme, reload_css=False, plastique=True):
 		getattr(css, 'DARK_SCROLLBAR')]
 	stylesheet = '\n'.join(styles)
 
-	stylesheet = stylesheet.replace('[BASE]',                   css_color(c.BASE_RGB))\
-                           .replace('[SCROLLBAR_HANDLE]',       css_color(c.BUTTON_RGB))\
-                           .replace('[SCROLLBAR_HANDLE_HOVER]', css_color(c.BUTTON_RGB[0]+10))\
-                           .replace('[WINDOW]',                 css_color(c.WINDOW_RGB))\
-                           .replace('[QHEADER_BGCOLOR]',        css_color(c.BUTTON_RGB))\
-                           .replace('[QHEADER_SECTION_HOVER]',  css_color(c.BUTTON_RGB[0]+10))\
-                           .replace('[QHEADER_COLOR]',          css_color(c.BUTTON_RGB))\
-                           .replace('[QHEADER_TEXTCOLOR]',      css_color(c.TEXT_RGB))\
-                           .replace('[DARK_TAB_LINE]',          css_color(c.BASE_RGB))\
+	stylesheet = stylesheet.replace('[BASE]',                   css_color(clr.base))\
+                           .replace('[SCROLLBAR_HANDLE]',       css_color(clr.button))\
+                           .replace('[SCROLLBAR_HANDLE_HOVER]', css_color(clr.button[0]+10))\
+                           .replace('[WINDOW]',                 css_color(clr.window))\
+                           .replace('[QHEADER_BGCOLOR]',        css_color(clr.button))\
+                           .replace('[QHEADER_SECTION_HOVER]',  css_color(clr.button[0]+10))\
+                           .replace('[QHEADER_COLOR]',          css_color(clr.button))\
+                           .replace('[QHEADER_TEXTCOLOR]',      css_color(clr.text))\
+                           .replace('[DARK_TAB_LINE]',          css_color(clr.base))\
                            .replace('[QHEADER_SECTION_BORDER]',   '#282828')
 
 	if not plastique:

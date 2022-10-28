@@ -89,7 +89,7 @@ class XTreeWidgetItem(QtGui.QTreeWidgetItem):
         if tree:
             try:
                 height = tree.defaultItemHeight()
-            except StandardError:
+            except:
                 height = 0
 
             if height:
@@ -134,13 +134,13 @@ class XTreeWidgetItem(QtGui.QTreeWidgetItem):
         try:
             tree = self.treeWidget()
             tree.destroyed.disconnect(self.destroy)
-        except StandardError:
+        except:
             pass
 
         for movie in set(self._movies.values()):
             try:
                 movie.frameChanged.disconnect(self._updateFrame)
-            except StandardError:
+            except:
                 pass
 
     def children(self, recursive=False):
@@ -326,7 +326,7 @@ class XTreeWidgetItem(QtGui.QTreeWidgetItem):
         """
         try:
             tree.destroyed.connect(self.destroy, QtCore.Qt.UniqueConnection)
-        except StandardError:
+        except:
             pass
 
     def setColumnEditingEnabled(self, column, state=True):
@@ -482,7 +482,7 @@ class XTreeWidgetItem(QtGui.QTreeWidgetItem):
         else:
             try:
                 curr.frameChanged.disconnect(self._updateFrame)
-            except StandardError:
+            except:
                 pass
 
         if movie is not None:
@@ -494,7 +494,7 @@ class XTreeWidgetItem(QtGui.QTreeWidgetItem):
             try:
                 movie.frameChanged.connect(self._updateFrame,
                                            QtCore.Qt.UniqueConnection)
-            except StandardError:
+            except:
                 pass
         else:
             self._movies.pop(column, None)

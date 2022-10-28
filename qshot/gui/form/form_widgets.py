@@ -7,7 +7,7 @@ from qshot.qsix import unicode, basestring, range2
 
 
 # http://rowinggolfer.blogspot.no/2010/08/qtextedit-with-autocompletion-using.html
-
+import qshot
 from qshot.qt import Qt, QtGui, QtCore
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
@@ -25,7 +25,7 @@ QtGui.QKeySequence("Ctrl+E").toString(QtGui.QKeySequence.NativeText)))
 
 STARTTEXT = ''
 MINIMUM_LENGTH = 2
-SET_STYLESHEET = True
+SET_STYLESHEET = qshot._GUI_STYLE=='dark'
 
 HIGHLIGHT_COLOR = (119, 148, 174)
 FOCUSED_COLOR = (55, 74, 100)
@@ -52,6 +52,7 @@ class css:
 	}
 	"""
 	lineEdit = _css.replace('W', 'QLineEdit')
+
 	comboBox = _css.replace('W', 'QComboBox') \
 		+ """QComboBox QLineEdit {
 		background-color: rgb(35,35,35);
@@ -63,7 +64,10 @@ def highlightWidget(widget, changed=None, focused=False,
 	if changed or (changed is not False and defaultValue != currentValue):
 		widget.setStyleSheet('border: 1px solid rgb(119, 148, 174)')
 	else:
-		widget.setStyleSheet(css.lineEdit)
+		if SET_STYLESHEET:
+			widget.setStyleSheet(css.lineEdit)
+		else:
+			widget.setStyleSheet('')
 
 class FormLineEdit(QtGui.QLineEdit):
 	formValueChanged = QtCore.Signal(object, unicode)
@@ -79,7 +83,8 @@ class FormLineEdit(QtGui.QLineEdit):
 		# textChanged(), this signal is not emitted when the text is changed
 		# programmatically, for example, by calling setText().
 		self.textEdited.connect(self._onTextEdited)
-		self.setStyleSheet(css.lineEdit)
+		if SET_STYLESHEET:
+			self.setStyleSheet(css.lineEdit)
 
 	def setText(self, text):
 		self.setValue(text)
@@ -172,14 +177,16 @@ class FormComboBox(qshot.gui.widgets.combo.EntityCombo3):
 		#self.setLineEdit(QtGui.QLineEdit(self))
 		if self.lineEdit():
 			self.lineEdit().editingFinished.connect(self.onEditingFinished)
-			self.lineEdit().setStyleSheet(css.lineEdit)
+			if SET_STYLESHEET:
+				self.lineEdit().setStyleSheet(css.lineEdit)
 		self.currentIndexChanged[str].connect(self.onIndexChanged)
 		self._updateListWithEdit = updateListWithEdit
 		self._firstEmpty = firstEmpty
 		self._displayKey = displayKey
 		self._valueKey = valueKey
 		self._data = None
-		self.setStyleSheet(css.comboBox)
+		if SET_STYLESHEET:
+			self.setStyleSheet(css.comboBox)
 
 	def onIndexChanged(self, value):
 		text = self.currentText()
@@ -275,9 +282,10 @@ class FormCompletionTextEdit(QtGui.QTextEdit):
 				state = False
 			else:
 				state = currentText != self._defaultValue
-		if state and self._highlightDirty and SET_STYLESHEET:
+
+		if state and self._highlightDirty:
 			self.setStyleSheet('border: 2px solid rgb(%i, %i, %i)' % HIGHLIGHT_COLOR)
-		elif SET_STYLESHEET:
+		else:
 			self.setStyleSheet('')
 		self.dirty = state
 

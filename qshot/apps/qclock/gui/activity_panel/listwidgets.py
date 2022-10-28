@@ -9,7 +9,7 @@ from qshot.qt.widgets import lineEdit
 from qshot import icons2 as qicons
 from qshot.qt import qtawesome
 
-SHOW_DEBUG_LABEL = True
+SHOW_DEBUG_LABEL = False
 
 """ Props and state are related. The state of one component will often
 become the props of a child component. Props are passed to the child
@@ -88,7 +88,7 @@ class ItemList(QtGui.QWidget):
 
 		if self._checkBoxConfigs:
 			for prop, label in self._checkBoxConfigs:
-				box = qtw.CheckBox(self, label, styleSheet='green')
+				box = qtw.CheckBox(self, label)
 				self.checkBoxes[prop] = box
 
 		if SHOW_DEBUG_LABEL:
@@ -134,7 +134,7 @@ class ItemList(QtGui.QWidget):
 		self.listWidget._selectionChangedSignalWithItems.connect(self.selectionChanged)
 		if self.checkBoxes:
 			for propt, box in self.checkBoxes.items():
-				box.clicked.connect(
+				box.clicked[bool].connect(
 					lambda checkState, prp=propt: self._changedFilters(prp, checkState))
 
 	def _propsChanged(self, props):

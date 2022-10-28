@@ -36,7 +36,7 @@ QSPLITTER      = '' #_Path(qss, 'trash.qss').read() > pyqt5 ugly qsplitter
 
 def headerStyle(what):
 	# Had to make this a function to avoid circular import
-	from qshot.qt.style import COLORS3
+	from qshot.qt.style import Colors
 	styles = {
 		'header': '''
 		    background-color: rgb(245, 245, 245);
@@ -77,7 +77,7 @@ def headerStyle(what):
 		    }
 		    QMenu::item:selected {
 		        color: orange;
-		    }""" % css_color(COLORS3['base_rgb'])
+		    }""" % css_color(Colors.base)
 	}
 	return styles[what]
 

@@ -13,6 +13,7 @@ from qshot.qt.QtCore import *
 from qshot.qt.QtGui import *
 from qshot.qt import QtCore, QtGui
 from qshot.qt.style import colors as qtcolors
+from qshot.qt.style.colors.colors_dark import Colors
 from qshot.qt.style.stylesheet.helpers import get_stylesheet
 import qshot.config
 from qshot import loggers
@@ -93,7 +94,7 @@ class DarkScheme(object):
 		WINDOW_BRUSH = self.makeBrush('window')
 
 		BRIGHTNESS_SPREAD = self.spread
-		textColor = qtcolors.TEXT_RGB #_LOOKDICT['colors']['text']
+		textColor = qtcolors.Colors.text
 		if isinstance(textColor, int):
 			textColor = (textColor,textColor,textColor)
 			if BASE_BRIGHTNESS > 155:
@@ -384,7 +385,7 @@ class EditScheme(QtGui.QDialog):
 		self.sliders = {}
 		palette = parent.palette()
 
-		for name, value in [('base',       palette.base().color().red()),
+		for name, value in [('base',      palette.base().color().red()),
 		                   ('window',     palette.window().color().red()),
 		                   ('text',       palette.text().color().red()),
 		                   ('button',     palette.button().color().red()),
@@ -424,14 +425,18 @@ class EditScheme(QtGui.QDialog):
 	def onValueChanged(self, what, value):
 		palette = self.parent().palette()
 		if what=='base':
-			print('base %s > %i' % (qtcolors._BASE, value))
-			qtcolors.BASE_RGB = (value, value, value)
+			print('base %s > %i' % (Colors.base, value))
+			Colors.base = (value, value, value)
 		if what=='window':
-			print('window %s > %i' % (qtcolors.WINDOW_RGB, value))
-			qtcolors.WINDOW_RGB = (value, value, value)
+			print('window %s > %i' % (Colors.window, value))
+			Colors.window = (value, value, value)
 		if what=='text':
-			print('text %s > %i' % (qtcolors.TEXT_RGB, value))
-			qtcolors.TEXT_RGB = (value, value, value)
+			print('text %s > %i' % (Colors.text, value))
+			Colors.text = (value, value, value)
+		if what=='button':
+			print('button %s > %i' % (Colors.button, value))
+			Colors.button = (value, value, value)
+
 		# the rest needs updating, but this isnt in use at the moment...
 		if what=='grid lines':
 			print('gridLines %s > %i' % (look.colors.grid['gridLines'][0], value))

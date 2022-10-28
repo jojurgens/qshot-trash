@@ -115,7 +115,7 @@ class HtmlBoxDelegate(delegates_filmstrip.FilmStripDelegate):
 
 	def cachedHtmlColors(self, color=''):
 		QColor, QBrush = QtGui.QColor, QtGui.QBrush
-		gridColors = qtstyle.colors.grid
+		gridColors = qtstyle.colors.happyGridColors
 		rowColor = gridColors['gridColors_rowLight'][0]
 		colors = {'fontColor':              QColor(*gridColors['gridColors_text']),
 		          'boxBorder':              QColor(20,20,20),

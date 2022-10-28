@@ -605,7 +605,12 @@ class PathStr(_base):
 		loc = self
 		while loc != os.curdir and loc != os.pardir:
 			prev = loc
-			loc, child = os_path.split(prev)
+			if windows:
+				# Force Linux to split unc paths the same way as on Windows
+				# NOT TESTED!
+				loc, child = ntpath.split(prev)
+			else:
+				loc, child = os_path.split(prev)
 			if loc == prev:
 				break
 			parts.append(child)

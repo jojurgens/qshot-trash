@@ -103,6 +103,7 @@ def run(project, shots, steps, render_rootdir='', render_dirs=None,
 
 	found_versions = []
 	if sorted(steps) == ['assetsim', 'cache_anim']:
+		print('Only setting status on cache, not assetsim!')
 		steps = ['cache_anim']
 	for shot_id in shot_ids:
 		for step in steps:
