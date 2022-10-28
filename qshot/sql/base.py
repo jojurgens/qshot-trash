@@ -82,6 +82,9 @@ class Base(object):
 			self.code = code
 
 		for k, v in kwargs.items():
+			if k not in columns:
+				qshot.RAISE_HELL("'%s' is not a column on %s table"
+								 % (k, self.__tablename__))
 			# sq.Column config for each entry passed as named argument
 			# Note that sq.backref attrs are not included
 			column = columns.get(k)
@@ -92,14 +95,16 @@ class Base(object):
 
 		# auto set auditing columns
 		# maybe move this to insert event?
-		if 'created_at' not in kwargs:
+		if 'created_at' in columns and not self.created_at:
 			self.created_at = dt.datetime.now()
 
-		if getattr(self, 'retired', 'nada') is None:
+		if 'retired' in columns and self.retired is None:
+			# Why? Are we missing default column value in some places maybe?
 			self.retired = 0
 
-		if ('created_by_str' in columns and 'created_by_str' not in kwargs
-		    and not os.getenv('DONT_SET_USER')):
+		if ('created_by_str' in columns
+			and not self.created_by_str
+			and not os.getenv('DONT_SET_USER')):
 			self.created_by_str = qshot.LoggedInUser.name
 
 	def _set_joined_attr(self, key, value):
@@ -547,7 +552,6 @@ class Base(object):
 		   'type': 'RelationshipProperty',
 		   'uselist': True}
 		'''
-		qshot.RAISE_HELL('[hello there')
 		from .util import introspect
 		if column:
 			data = introspect.get_column_metadata(cls, column, detailed)
