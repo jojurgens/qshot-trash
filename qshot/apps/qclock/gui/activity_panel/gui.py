@@ -29,7 +29,7 @@ class ActivityDialog(QtGui.QDialog):
 	somethingHappened = QtCore.Signal(str, dict)
 
 	def __init__(self, parent, app, dont_close=False, build=True):
-		super(ActivityDialog, self).__init__(parent)
+		super(ActivityDialog, self).__init__(parent, windowId='ActivityDialog')
 		# Aboslutely not: self.setAttribute(Qt.WA_DeleteOnClose)
 		self._dont_close = dont_close
 
@@ -59,17 +59,28 @@ class ActivityDialog(QtGui.QDialog):
 									  clicked = lambda: self.app.message_from_child(const.COPY_PREVIOUS_WEEK, {}))
 
 
-		self.projectList = listwidgets.ProjectList(self, 'projects', 'name')
+		self.projectList = listwidgets.ProjectList(
+			self, 'projects', 'name',
+			guiState=settings.get('projectList'))
 		self.projectList.setMaximumWidth(225)
 		self.projectList.build()
 
-		self.activityList = listwidgets.ActivityList(self, 'activities', 'label')
+		self.activityList = listwidgets.ActivityList(
+			self, 'activities', 'label',
+			guiState=settings.get('activityList'))
 		self.activityList.build()
 
-		self.taskList = listwidgets.TaskList(self, 'tasks', 'code')
+		self.taskList = listwidgets.TaskList(
+			self, 'tasks', 'code',
+			guiState=settings.get('taskList'))
 		self.taskList.setMaximumWidth(200)
 		self.taskList.build()
 
+		if qshot.DEV2022:
+			self.debugGetGuiStateButton = qtw.PushButton(
+				self, 'state',
+				size = (30,20),
+				clicked=self.guiState)
 		self.debugBaby = DebugText(self, self.app)
 		if SHOW_DEBUGPANEL:
 			self.commandPanel = CommandPanel(self)
@@ -126,11 +137,37 @@ class ActivityDialog(QtGui.QDialog):
 			super(ActivityDialog, self).close()
 
 	def closeEvent(self, e):
+		self.saveSettings()
 		if self._dont_close:
-			print('closeEvent')
 			self.hide()
 		else:
 			super(ActivityDialog, self).closeEvent(e)
+
+	def guiState(self):
+		data = {
+			'projectList':  self.projectList.guiState,
+			'activityList': self.activityList.guiState,
+			'taskList':     self.taskList.guiState
+		}
+		return data
+
+	def saveSettings(self):
+		qsettings = super(ActivityDialog, self).saveSettings()
+		for k, v in self.guiState().items():
+			qsettings.setValue(k, v)
+		return qsettings
+
+	def restoreSettings(self):
+		if not self._windowId:
+			return
+		qsettings = self.qsettings()
+		qsettings.beginGroup("FunkyWindow")
+		geometry = qsettings.value('geometry', None)
+		if geometry:
+			self.restoreGeometry(qsettings.value('geometry', None))
+			if isinstance(self, QtGui.QMainWindow):
+				self.restoreState(qsettings.value('state', 1))
+		qsettings.endGroup()
 
 
 class DebugText(QtGui.QTextEdit):

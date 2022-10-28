@@ -3,11 +3,46 @@ from  __future__ import absolute_import
 import pprint
 from qshot.qt import QtGui, QtCore, Qt, BlockAppSignals
 import qshot.qt.qtwidgets2 as qtw
+import qshot.qt.qthelpers as qth
 from qshot.qt.projexui.widgets.xtreewidget import xtreewidget
 from qshot.qt.widgets import lineEdit
 from qshot import icons2 as qicons
 from qshot.qt import qtawesome
-SHOW_DEBUG_LABEL = False
+
+SHOW_DEBUG_LABEL = True
+
+""" Props and state are related. The state of one component will often
+become the props of a child component. Props are passed to the child
+within the render method of the parent as the second argument to
+React.createElement() or, if you're using JSX, the more familiar tag
+attributes.
+
+<MyChild name={this.state.childsName} />
+
+The parent's state value of childsName becomes the child's
+this.props.name. From the child's perspective, the name prop is immutable.
+If it needs to be changed, the parent should just change its internal
+state:
+
+this.setState({ childsName: 'New name' });
+
+and React will propagate it to the child for you. A natural follow-on
+question is: what if the child needs to change its name prop? This is
+usually done through child events and parent callbacks. The child might
+expose an event called, for example, onNameChanged. The parent would then
+subscribe to the event by passing a callback handler.
+
+<MyChild name={this.state.childsName} onNameChanged={this.handleName} />
+
+The child would pass its requested new name as an argument to the event
+callback by calling, e.g., this.props.onNameChanged('New name'), and the
+parent would use the name in the event handler to update its state.
+
+handleName: function(newName) {
+   this.setState({ childsName: newName });
+}
+
+"""
 
 try:
 	from ...config import constants as const
@@ -16,14 +51,16 @@ except ValueError:
 	from qshot.apps.qclock.config import constants as const
 
 class ItemList(QtGui.QWidget):
-	"""Trying out a bunch of things witt this widget..."""
-	def __init__(self, parent, what, columnName):
+	_checkBoxConfigs = []
+	_defaultValues = {}
+	_singleSelect = True
+
+	# Trying out a bunch of things with this widget...
+	def __init__(self, parent, what, columnName, guiState=None):
 		super(ItemList, self).__init__(parent)
 		self.setObjectName('ItemList-%s' % what)
-		self.state = {
-			'selected': None,
-			'searchText': ''
-		}
+		self.guiState = guiState or {}
+		self.checkBoxes = {}
 
 		from .activity_panel import get_app # py3 absolute imports can go to hell
 		self.app = get_app(self)
@@ -40,12 +77,19 @@ class ItemList(QtGui.QWidget):
 	def build(self):
 		self._buildWidgets()
 		self._buildLayout()
+		self.setGuiState()
 		self._connectSignals()
 
 	def _buildWidgets(self):
 		self.searchLine = lineEdit.ClearableLineEdit(self)
 		self.searchLine.setPlaceholderText('Filter %s' % self._what)
 		self._buildListWidget()
+
+		if self._checkBoxConfigs:
+			for prop, label in self._checkBoxConfigs:
+				box = qtw.CheckBox(self, label, styleSheet='green')
+				self.checkBoxes[prop] = box
+
 		if SHOW_DEBUG_LABEL:
 			self.debugLabel = QtGui.QLabel()
 			self.debugLabel.setStyleSheet('color:grey')
@@ -67,12 +111,30 @@ class ItemList(QtGui.QWidget):
 		self.mainLayout = QtGui.QVBoxLayout(self)
 		self.mainLayout.addWidget(self.searchLine)
 		self.mainLayout.addWidget(self.listWidget)
+		if self.checkBoxes:
+			for prop, label in self._checkBoxConfigs:
+				self.mainLayout.addWidget(self.checkBoxes[prop])
 		if SHOW_DEBUG_LABEL:
 			self.mainLayout.addWidget(self.debugLabel)
 
+	def setGuiState(self, blockSignals=None):
+		state = self.guiState
+
+		if state.get('searchText'):
+			qth.setValue(self.searchLine, state['searchText'], blockSignals)
+
+		for propt, checkBox in self.checkBoxes.items():
+			value = state.get(propt, self._defaultValues.get(propt, 0))
+			qth.setValue(checkBox, value, blockSignals)
+			state[propt] = value
+
 	def _connectSignals(self):
 		self.searchLine.textChanged.connect(self._searchTextChanged)
-		self.listWidget.itemClicked.connect(self.itemClicked)
+		self.listWidget.selectionChangedSignal.connect(self.selectionChanged)
+		if self.checkBoxes:
+			for propt, box in self.checkBoxes.items():
+				box.clicked.connect(
+					lambda checkState, prp=propt: self._changedFilters(prp, checkState))
 
 	def _propsChanged(self, props):
 		self.props = props
@@ -80,7 +142,7 @@ class ItemList(QtGui.QWidget):
 		rows = self._applyFilters(self.props[self._what])
 		self.refreshList(rows)
 		if SHOW_DEBUG_LABEL:
-			self.debugLabel.setText(str(props['_updated']))
+			self.debugLabel.setText(str(props['_pushed']))
 
 	def _applyFilters(self, rows):
 		return rows
@@ -112,67 +174,62 @@ class ItemList(QtGui.QWidget):
 		pass
 
 	def _changedFilters(self, what, state):
-		self.state[what] = state
+		self.guiState[what] = state
 		rows = self._applyFilters(self.props[self._what])
 		self.refreshList(rows)
-		self.setToolTip(pprint.pformat(self.state))
+		self.setToolTip(pprint.pformat(self.guiState))
 
 	def _searchTextChanged(self, text):
-		self.state['searchText'] = text
-		self.listWidget.filterItems(self.state['searchText'])
-		self.setToolTip(pprint.pformat(self.state))
+		self.guiState['searchText'] = text
+		self.listWidget.filterItems(text)
+		self.setToolTip(pprint.pformat(self.guiState))
 
-	def itemClicked(self, item):
-		self.state['selected'] = item.data(1, Qt.UserRole)
-		self.app.message_from_child(const.ITEM_CLICKED, {'what': self._what,
-														 'value': item.data(1, Qt.UserRole)})
+	def selectionChanged(self, items):
+		data = [item.data(1, Qt.UserRole) for item in items]
+		self.guiState['selected'] = [entry['id'] for entry in data]
+
+		if data:
+			data = data[0] if self._singleSelect else data
+
+		self.app.message_from_child(const.ITEM_CLICKED,
+									{'what': self._what,
+									 'value': data})
+		self.setToolTip(pprint.pformat(self.guiState))
 
 
 class ProjectList(ItemList):
-	def __init__(self, parent, what, columnName):
-		super(ProjectList, self).__init__(parent, what, columnName)
-		self.state['qshotOnly'] = False
-
-	def build(self):
-		super(ProjectList, self).build()
-		self.qshotOnlyCheckbox = QtGui.QCheckBox('Qshot %s Only' % self._what.capitalize())
-		self.qshotOnlyCheckbox.setChecked(self.state['qshotOnly'])
-		self.mainLayout.addWidget(self.qshotOnlyCheckbox)
-		self.qshotOnlyCheckbox.clicked.connect(
-			lambda x: self._changedFilters('qshotOnly', x))
-		if 'ProjectList' in str(self):
-			self.mainLayout.addWidget(qtw.Label(''))
+	_checkBoxConfigs = [
+		('qshotOnly', 'Qshot Projects Only'),
+	]
 
 	def _applyFilters(self, rows):
 		rows = super(ProjectList, self)._applyFilters(rows)
 		rows2 = []
 		for row in rows:
-			if self.state['qshotOnly'] and not row['_is_qshot']:
+			if self.guiState.get('qshotOnly') and not row['_is_qshot']:
 				continue
 			rows2.append(row)
 		return rows2
 
 
 class ActivityList(ProjectList):
-	def __init__(self, parent, what, columnName):
-		super(ActivityList, self).__init__(parent, what, columnName)
-		self.state['activeOnly'] = True
+	_checkBoxConfigs = [
+		('activeOnly', 'Hide Finished'),
+		('qshotOnly', 'Qshot Activities Only'),
+	]
+	_defaultValues = {
+		'activeOnly': True
+	}
+
+	def __init__(self, parent, what, columnName, guiState):
+		super(ActivityList, self).__init__(parent, what, columnName, guiState)
 		self._rootItems = {}
-
-	def build(self):
-		super(ActivityList, self).build()
-		self.activeOnlyCheckbox = QtGui.QCheckBox('HIde Finished')
-		self.activeOnlyCheckbox.setChecked(self.state['activeOnly'])
-
-		self.mainLayout.addWidget(self.activeOnlyCheckbox)
-		self.activeOnlyCheckbox.clicked.connect(
-			lambda x: self._changedFilters('activeOnly', x))
 
 	def _applyFilters(self, rows):
 		rows = super(ActivityList, self)._applyFilters(rows)
 		rows2 = []
 		for row in rows:
-			if self.state['activeOnly'] and not row['_is_active']:
+			if self.guiState['activeOnly'] and not row['_is_active']:
 				continue
 			rows2.append(row)
 		return rows2
@@ -236,20 +293,16 @@ class ActivityList(ProjectList):
 			item.setExpanded(True)
 		return self._rootItems[what]
 
-	def itemClicked(self, item):
-		if item.data(1, Qt.UserRole):
-			super(ActivityList, self).itemClicked(item)
-
-
-
 class TaskList(ItemList):
+	_checkBoxConfigs = [
+		('activeTasksOnly', 'Active tasks only'),
+		('hideFinal', 'Hide final'),
+	]
+	_defaultValues = {
+		'hideFinal': True
+	}
 	def __init__(self, *args, **kwargs):
 		super(TaskList, self).__init__(*args, **kwargs)
-		self.state.update({
-			'hideFinal': False,
-			'activeTasksOnly': True,
-			'userTasksOnly': False,
-		})
 		from qshot.icons2 import shotgun
 		from qshot.config.tasks import get_all_statuses
 
@@ -257,33 +310,11 @@ class TaskList(ItemList):
 		self._iconCache = {x.code: x.icon.QIcon for x in statuses}
 		self._iconCache['default'] = shotgun.Task.QIcon
 
-	def _buildWidgets(self):
-		super(TaskList, self)._buildWidgets()
-		self.hideFinalCheckBox = QtGui.QCheckBox('Hide Final')
-		self.hideFinalCheckBox.setChecked(self.state['hideFinal'])
-
-		self.activeOnlyCheckBox = QtGui.QCheckBox('Active tasks only')
-		self.activeOnlyCheckBox.setChecked(self.state['activeTasksOnly'])
-
-		self.userTasksCheckBox = QtGui.QCheckBox('My Tasks Only')
-		#self.userTasksCheckBox.setChecked(self.state['userTasksOnly'])
-		#self.userTasksCheckBox.setEnabled(False)
-		self.userTasksCheckBox.hide()
-
-	def _buildLayout(self):
-		super(TaskList, self)._buildLayout()
-		self.mainLayout.addWidget(self.activeOnlyCheckBox)
-		self.mainLayout.addWidget(self.hideFinalCheckBox)
-		self.mainLayout.addWidget(self.userTasksCheckBox)
-
-	def _connectSignals(self):
-		super(TaskList, self)._connectSignals()
-		self.hideFinalCheckBox.clicked.connect(
-			lambda x: self._changedFilters('hideFinal', x))
-		self.activeOnlyCheckBox.clicked.connect(
-			lambda x: self._changedFilters('activeTasksOnly', x))
-		self.userTasksCheckBox.clicked.connect(
-			lambda x: self._changedFilters('userTasksOnly', x))
+	def setGuiState(self, *args, **kwargs):
+		super(TaskList, self).setGuiState(*args, **kwargs)
+		enableHideFinal = not self.guiState.get('activeTasksOnly')
+		self.checkBoxes['hideFinal'].setEnabled(enableHideFinal)
+		self.refreshGui()
 
 	def _displayValue(self, task):
 		if task['link_type']=='Asset':
@@ -297,22 +328,24 @@ class TaskList(ItemList):
 
 	def _applyFilters(self, rows):
 		rows = super(TaskList, self)._applyFilters(rows)
-		if self.state['hideFinal']:
+		if self.guiState.get('hideFinal'):
 			rows2 = []
 			for row in rows:
 				if row['status'] not in ('apr', 'wish', 'fin'):
 					rows2.append(row)
 			rows = rows2
 
-		if self.state['activeTasksOnly']:
+		if self.guiState.get('activeTasksOnly'):
 			rows2 = []
 			for row in rows:
 				if row['status'] not in ('wtg', 'apr', 'wish', 'fin'):
 					rows2.append(row)
 			rows = rows2
-
-		if self.state['userTasksOnly']:
-			raise NotImplementedError('userTasksOnly')
-		self.hideFinalCheckBox.setEnabled(not self.state['activeTasksOnly'])
+		self.refreshGui()
 		return rows
+
+	def refreshGui(self):
+		self.checkBoxes['hideFinal'].setEnabled(
+			not self.guiState.get('activeTasksOnly'))
+
 
