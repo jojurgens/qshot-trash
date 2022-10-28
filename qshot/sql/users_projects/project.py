@@ -7,9 +7,9 @@ from sqlalchemy.ext.associationproxy import association_proxy
 
 import qshot as _qshot
 import qshot.gui.tooltips as tooltips
+from ..schema import SCHEMA
 from .. import config
 from .. import base as _b
-from ..schema import SCHEMA
 
 
 class Project(_b.EntityBase, _b.DeclarativeBase,

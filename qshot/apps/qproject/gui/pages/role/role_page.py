@@ -4,6 +4,7 @@ from qshot import loggers
 import qshot.gui.menus
 import qshot.gui.pages.entity_page as entity_page
 import qshot.apps.qproject.gui.pages.role.form.role_form as form
+import qshot.apps.qproject.gui.pages.role.role_datatree as datatree
 
 
 class Page(entity_page.EntityPage):
@@ -20,13 +21,21 @@ class Page(entity_page.EntityPage):
 	        'sidebar_width': 300,
 			'auto_load': True,
 	        'side_tabs': [
-	            ('Form', {'class': form.Form,
-	                      'trf_pageType': 'Role',
-	                      'trf_hello': 'f3fqf',
-	                      'code': 'version',
-	                      'name': 'Role Details',
-	                      'icon': 'qicons.actions.edit_document'
-						  })]
+				('Form',
+				{'class': form.Form,
+				 'trf_pageType': 'Role',
+				 'trf_hello': 'f3fqf',
+				 'code': 'version',
+				 'name': 'Form',
+				 'icon': 'qicons.actions.edit_document'}),
+				('Data', {
+					'class': datatree.SearchListWidget,
+					'trf_pageType': 'Role',
+					'trf_hello': 'f3fqf',
+					'code': 'version',
+					'name': 'Data',
+					'icon': 'qicons.actions.edit_document'},
+			)]
 	    },
 	    #c.PAGE_CLASSES: {
 	    #    c.QGRID_MENU: menu.ViewContextMenu

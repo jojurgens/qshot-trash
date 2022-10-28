@@ -91,6 +91,24 @@ class SideBar(sidebar.SideBar):
 			'height': 200
 		}
 
+		bx18['baserolename'] = {
+		    'boxClass': sidebar_box_projex.XTreeFilterBox,
+		    'boxTitle': 'BaseRole',
+			'dataGetter': lambda **xx: funky_sqla_select(['baserolename'], **xx),
+		    'boxSuper': 'ListFilterBox',
+			'height': 200,
+			'boxCollapse': True
+		}
+
+		bx18['departmentname'] = {
+		    'boxClass': sidebar_box_projex.XTreeFilterBox,
+		    'boxTitle': 'Department',
+			'dataGetter': lambda **xx: funky_sqla_select(['departmentname'], **xx),
+		    'boxSuper': 'ListFilterBox',
+			'height': 200,
+			'boxCollapse': True
+		}
+
 		bx18['username'] = {
 		    'boxClass': sidebar_box_projex.XTreeFilterBox,
 		    'boxTitle': 'Users',
@@ -121,7 +139,8 @@ class SideBar(sidebar.SideBar):
 		    'boxTitle': 'Year',
 			'dataGetter': lambda **xx: years(),
 		    'boxSuper': 'ListFilterBox',
-			'height': 100
+			'height': 100,
+			'boxCollapse': True
 		}
 		return bx18
 
