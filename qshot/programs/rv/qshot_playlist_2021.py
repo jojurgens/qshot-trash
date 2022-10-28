@@ -43,7 +43,6 @@ def get_rid_of_stupid_aanerud_crap(shot, version, OPTIONS):
 	return entry
 
 def add_shot_2021(shot, version, options):
-	qshot.RAISE_HELL('add_shot_2021')
 	# I'm, relatively certain that add_shot_2021 is used when playling
 	# cache_anim and blasts, while the older add_shot is used or renders,
 	# comp etc
@@ -70,10 +69,12 @@ def add_shot_2021(shot, version, options):
 	meta['version_audio'],  meta['version_audio_offset'] = version['audio'],       version['audio_offset']
 	meta['head'],           meta['tail']                 = version['head'],        version['tail']
 
-	if version['audio'] or shot['audio']:
-		audio = join_projectdir(shot['project']['path_root'],
-								version['audio'] or shot['audio'])
-		audio = _AudioPath(audio, 'add_shot_2021')
+	if qshot._SHOTS_USE_VERSION_AUDIO and version['audio']:
+		audio = join_projectdir(shot['project']['path_root'], version['audio'])
+		audio = _AudioPath(audio, 'add_shot_2021-version-audio')
+	elif shot['audio']:
+		audio = join_projectdir(shot['project']['path_root'], shot['audio'])
+		audio = _AudioPath(audio, 'add_shot_2021-shot-audio')
 	else:
 		audio = _AudioPath('', 'add_shot_2021-no-audio')
 
@@ -109,7 +110,6 @@ def add_shot_2021(shot, version, options):
 
 
 def _shot_playback_range_2021(shot, version, options, **swallow):
-	qshot.RAISE_HELL('_shot_playback_range_2021')
 	meta = {'handles': options['play_handles']}
 
 	meta['shot_in'],        meta['shot_out']             = shot['cut_in'],         shot['cut_out']

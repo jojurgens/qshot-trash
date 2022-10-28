@@ -319,7 +319,7 @@ else:
 		return rvio_jobs
 
 def _get_audio(v):
-	if v.audio:
+	if qshot._SHOTS_USE_VERSION_AUDIO and v.audio:
 		audio = v.audio
 		audio_offset = v.audio_offset
 	elif v.shot:
