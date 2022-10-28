@@ -5,9 +5,11 @@ Now with new and better bugs
 
 
 
-3.7.8
+3.8.0
 ----------------------
 *October 2022*
+* Funky new Render page
+  So much Deadline stuff, woohoo
 * Rv
   - New mov playback option
   - Fixed shotlist Play Sequence command
@@ -32,6 +34,13 @@ Now with new and better bugs
   - Disable QProject on 3.7.8; load Project table from sql/user_projects/project.py
   - Fixed loading deprecated Render page
   - Fixed copying Asset thumbnails
+  - Submenus in login UserListMenu
+  - Cleanup Create Asset; dragn'drop; drag assets from Qshot into Create Asset window; 
+    Hide path widgets in Create Asset dialog, hide asset columns
+  - Submit Cache: Moved gui to separate module. Moved submit_cache to apps,
+  - Qt window/dialog moveToMouse()
+  - Deprecated most of old Qube render page
+  - Hotkeys for toggling Qshot window header, sidebar, panels
 
 
 3.7.7

@@ -47,6 +47,7 @@ from qshot.config.tasks.projects import kutoppen2 as conf_kutoppen2
 from qshot.config.tasks.projects import kutoppen3 as conf_kutoppen3
 from qshot.config.tasks.projects import olsenbanden_2016 as conf_olsen
 from qshot.config.tasks.projects import kajsakavat as conf_kajsakavat
+from qshot.config.tasks.projects import bukkene as conf_bukkene
 from qshot.config.tasks.projects import test_project as conf_test_project
 from qshot.config.tasks.projects.old_stuff import _STATUS_DEFAULT, CLEAN, VFX
 from qshot.config.tasks.projects import old_stuff as old_stuff
@@ -189,6 +190,7 @@ STEP_STATUS_CONFIG = _(
         olsenbanden_2017 = conf_olsen.PIPELINE_STEPS,
         qshot_test_project = conf_test_project.PIPELINE_STEPS,
         kajsakavat = conf_kajsakavat.PIPELINE_STEPS,
+        bukkene = conf_bukkene.PIPELINE_STEPS,
     ) # end tasks
 )
 
@@ -314,6 +316,7 @@ def get_step_icon(step):
 	    'layout': qicons2.tasks.layout_12,
 	    'block':  qicons2.tasks.block_12,
 	    'anim':   qicons2.tasks.anim_12,
+	    'anim2d': qicons2.qshot.design,
 	    'prep':   qicons2.qshot.techCheck,
 	    'light':  qicons2.tasks.light_12,
 	    'prodlight': qicons2.tasks.light_12,

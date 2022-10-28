@@ -762,16 +762,10 @@ class TreeModel(_TreeModelCore):
 			return False
 		return True
 
-	_modelSort = lambda slf, *x, **xx: slf.sort(secret='GAGAGAG', *x, **xx)
+	_modelSort = lambda slf, *x, **xx: slf.sort(*x, **xx)
 	def sort(self, numcol, order, _initial_sort=False, secret='', check=True):
 		if check and self._checkThingsBeforeSort(numcol, order, _initial_sort) is False:
 			return
-
-		if secret!='GAGAGAG':
-			qshot.RAISE_HELL('secret')
-			return
-
-
 		self._log.debug('TreeModel.sort - %s, %s' % (numcol, order))
 
 		self.layoutAboutToBeChanged.emit()

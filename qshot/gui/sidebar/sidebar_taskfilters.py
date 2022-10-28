@@ -39,6 +39,7 @@ class TaskFilters(QtGui.QWidget):
 		self._log.debug('')
 		assert isinstance(entity_type, basestring)
 		if steps:
+			qshot.RAISE_HELL('Got steps')
 			assert isinstance(steps, list)
 		assert not isinstance(project, basestring)
 		assert isinstance(useBoringCombo, bool)

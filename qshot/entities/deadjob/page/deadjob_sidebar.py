@@ -1,10 +1,13 @@
 import qshot
 from qshot import odict, constants as c
+import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist
 import qshot.entities.shot.page.shot_sidebar as shot_sidebar
 from qshot.entities.deadjob.page import deadjob_sidebar_boxes
 from qshot.entities.deadjob import deadjob_queries as queries
 from qshot import loggers
+
+TASK_FILTERS = False
 
 class SideBar(shot_sidebar.SideBar):
 	page_type = 'Qube'
@@ -25,6 +28,15 @@ class SideBar(shot_sidebar.SideBar):
 			'objectName': self.objectName()+'/deadStuff',
 			'boxTitle': 'Status/Dates'}
 		#----------------------------------------------------------------------
+		if TASK_FILTERS:
+			bx18[c.sb_tasks] = {
+				'boxClass': sidebar_box2.TaskFilterBox,
+				'entity_type': 'DeadJob',
+				'projectname': self._projectname,
+				'objectName': self.objectName()+'/box/TaskFilters',
+				'boxSuper': 'sidebar.Box',
+				'boxTitle': 'Tasks'
+			}
 
 		boxCollapse = self.sideBarPrefs.get(c.sidebar_boxCollapsed, [])
 		for code, conf in bx18.items():
@@ -46,6 +58,7 @@ class SideBar(shot_sidebar.SideBar):
 		deadline_filters = self.boxes[c.sb_deadline_stuff].getBoxFilters()
 		filters = queries.build_filters(projectname=self.config_page.projectname,
 										text = standardFilters.get('text_search'),
+										#tasks = self.boxes[c.sb_tasks].getCondition(),
 										sequences = [x['code'] for x in
 													 self.boxes['seqlist'].content.selectedEntities()],
 										**deadline_filters)

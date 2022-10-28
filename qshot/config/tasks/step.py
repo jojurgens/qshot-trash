@@ -298,7 +298,8 @@ def sort_steps(steps):
 
 
 def get_steps(entity_type, projectname='', playable=False):
-	if entity_type=='DeadlineJob':
+	if entity_type in (qshot.constants.DEADLINE_ENTITY_TYPE,
+					   qshot.constants.DEADLINE_PAGETYPE):
 		entity_type = 'Shot'
 	if entity_type=='stupid_tasknote_hack':
 		steps = list(STEPS3._all.values())

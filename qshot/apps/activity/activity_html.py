@@ -386,7 +386,10 @@ class StandardEntry(qshot.sdict):
 			#elif 'Created Version' in x['name'] or 'Updated Version' in x['name'] or 'Created Shot' in x['name']:
 			if x['_thumbnail']:
 				thumbnail = qshot.thumbnail.extract_thumbnail(x)
-				x['thumbnail'] = '<IMG SRC="file:///%s">' % (thumbnail['thumbnail_path'] % 64)
+				if 'thumbnail_path' in thumbnail:
+					x['thumbnail'] = '<IMG SRC="file:///%s">' % (thumbnail['thumbnail_path'] % 64)
+				else:
+					x['thumbnail'] = ''
 			else:
 				x['thumbnail'] = ''
 			x['text'] = x['text'].split(' - ')[-1] # dont show step name
