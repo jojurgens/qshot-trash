@@ -392,7 +392,7 @@ class QshotWindow(qshot.qt.window.FunkyWindow):
 						widget.hide()
 			self.parts_of_gui_hidden = not hidden
 			if self.parts_of_gui_hidden:
-				self.showPopupThing('Panels hidden. Press § to show them again')
+				self.showPopup('Panels hidden. Press § to show them again')
 			else:
 				self.hidePopupThing()
 

@@ -719,7 +719,7 @@ class _FormBase(object):
 				self.daddy.save()
 
 	def show_message(self, lines, timeout=1000, force=False):
-		if not qshot.DEV:
+		if not qshot.DEBUGMODE:
 			return
 		# DEPRECATE OR MOVE
 		from qshot.qt.gpl.message import PopupMessageWidget
@@ -727,7 +727,7 @@ class _FormBase(object):
 			self._saved_popupmessage.hide()
 		w = self.gui.widget
 		self._saved_popupmessage = PopupMessageWidget(w)
-		self._saved_popupmessage.showMessage('<br>'.join(lines), timeout=timeout)
+		self._saved_popupmessage.showMessage('<br>'.join(lines) + '#9a2gre', timeout=timeout)
 		self._saved_popupmessage.updatePosition(QtCore.QPoint((w.x()+w.width()/2),0))
 
 	def show_help(self, force):
@@ -1021,12 +1021,6 @@ class Form(_FormBase):
 
 	def _debug_info(self):
 		return self.daddy._debug_info()
-
-def showUsd(parent, insertPosition, parentLayout, button):
-	import qshot.gui.usdview
-	usdapp = qshot.gui.usdview.init(minimal=True)
-	parentLayout.insertWidget(insertPosition, usdapp._mainWindow)
-	button.hide()
 
 class _StupidPlaceholderHack(object):
 	def __init__(self, name):

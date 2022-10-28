@@ -388,7 +388,7 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 			self.makeAction('m-6328')
 
 		self.addSeparator()
-		if qshot.DEV:
+		if qshot.DEBUGMODE:
 			self.makeAction('Show Info Message',
 				            partial(self.showAppMessage,'info', 'Hey!',
 				                    'A pregnant goldfish is called a twit'))

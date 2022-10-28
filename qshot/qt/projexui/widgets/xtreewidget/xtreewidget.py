@@ -78,6 +78,7 @@ class XTreeWidget(QtGui.QTreeWidget):
     itemRightDoubleClicked  = Signal(object, int)
     loadStarted             = Signal(object)
     _selectionChanged        = Signal(list) # jj
+    xSelectionChangedSignalWithItems = Signal(list) # jj
 
     HoverMode = enum('NoHover', 'HoverRows', 'HoverItems')
     TraverseMode = enum('DepthFirst', 'BreadthFirst')
@@ -159,7 +160,7 @@ class XTreeWidget(QtGui.QTreeWidget):
         self.destroyed.connect(self.__destroyLockedView)
 
     def __collectFilterTerms( self,
-                            mapping,
+                              mapping,
                             item = None,
                             level = 0 ):
         """
@@ -332,7 +333,7 @@ class XTreeWidget(QtGui.QTreeWidget):
                                 col_found[column] = True
 
                     mfound = all(col_found.values()) and \
-                             all(generic_found.values())
+                        all(generic_found.values())
                     if mfound:
                         break
 
@@ -726,7 +727,7 @@ class XTreeWidget(QtGui.QTreeWidget):
 
         item = self.itemFromIndex(index)
         if isinstance(item, XTreeWidgetItem) and \
-            not item.isColumnEditingEnabled(index.column()):
+           not item.isColumnEditingEnabled(index.column()):
             return False
 
         return super(XTreeWidget, self).edit(index, trigger, event)
@@ -933,10 +934,10 @@ class XTreeWidget(QtGui.QTreeWidget):
                     caseSensitive   | <bool>
         """
         # joju:
-		# Not totaly sure about this - XTreeWidget displays first column but
-		# filters on second? We're supposed to be able to call self.setFilteredColumns([0]),
-		# but does that work?
-		# I think `filterColumnsHack` is a very oold hack to deal wit this, but I'm not completely sure
+                # Not totaly sure about this - XTreeWidget displays first column but
+                # filters on second? We're supposed to be able to call self.setFilteredColumns([0]),
+                # but does that work?
+                # I think `filterColumnsHack` is a very oold hack to deal wit this, but I'm not completely sure
 
         # create a dictionary of options
         if type(terms) != dict:
@@ -1324,7 +1325,7 @@ class XTreeWidget(QtGui.QTreeWidget):
 
         mid_button = event.button() == QtCore.Qt.MidButton
         ctrl_click = event.button() == QtCore.Qt.LeftButton and \
-                     event.modifiers() == QtCore.Qt.ControlModifier
+            event.modifiers() == QtCore.Qt.ControlModifier
 
         if mid_button or ctrl_click:
             self.itemMiddleDoubleClicked.emit(item, column)
@@ -1345,10 +1346,10 @@ class XTreeWidget(QtGui.QTreeWidget):
         column = self.columnAt(event.pos().x())
 
         left_button= event.button() == QtCore.Qt.LeftButton and \
-                     event.modifiers() != QtCore.Qt.ControlModifier
+            event.modifiers() != QtCore.Qt.ControlModifier
         mid_button = event.button() == QtCore.Qt.MidButton
         ctrl_click = event.button() == QtCore.Qt.LeftButton and \
-                     event.modifiers() == QtCore.Qt.ControlModifier
+            event.modifiers() == QtCore.Qt.ControlModifier
 
         if item and column != -1:
             self._downItem   = weakref.ref(item)
@@ -1420,6 +1421,12 @@ class XTreeWidget(QtGui.QTreeWidget):
         self._downItem = None
         self._downState = None
         self._downColumn = None
+
+        # Emit `selectionChangedSignal`. We use `mouseReleaseEvent`
+                # instead of `selectionChanged` for this, to avoid firing while
+                # the user is drag selecting multiple rows.
+        selectedItems = self.selectedItems()
+        self._selectionChangedSignalWithItems.emit(selectedItems)
 
     def moveCursor(self, cursorAction, modifiers):
         """
@@ -2292,10 +2299,10 @@ class XTreeWidget(QtGui.QTreeWidget):
     x_extendsTree       = Property(bool, extendsTree,  setExtendsTree)
     x_useDragPixmaps    = Property(bool, useDragPixmaps, setUseDragPixmaps)
     x_usePopupToolTip   = Property(bool,
-                                       usePopupToolTip,
+                                   usePopupToolTip,
                                        setUsePopupToolTip)
     x_showGridColumns   = Property(bool,
-                                       showGridColumns,
+                                   showGridColumns,
                                        setShowGridColumns)
     x_showHighlights    = Property(bool, showHighlights, setShowHighlights)
 
@@ -2303,11 +2310,29 @@ class XTreeWidget(QtGui.QTreeWidget):
                                              isResizeToContentsInteractive,
                                              setResizeToContentsInteractive)
     x_maximumFilterLevel = Property(int,
-                                        maximumFilterLevel,
+                                    maximumFilterLevel,
                                         setMaximumFilterLevel)
 
 # define the designer properties
 __designer_plugins__ = [XTreeWidget]
+
+
+class XTreeWidget2022(XTreeWidget):
+    """
+    Refactoring selection stuff, but keeping it in a separate class so we
+    don't break existing widgets while working on this
+    """
+    _selectionChangedSignalWithItems = Signal(list)
+
+    def mouseReleaseEvent(self, event):
+        super(XTreeWidget2022, self).mouseReleaseEvent(event)
+
+        # Emit `selectionChangedSignal`. We use `mouseReleaseEvent`
+        # instead of `selectionChanged` for this, to avoid firing while
+        # the user is drag selecting multiple rows.
+        selectedItems = self.selectedItems()
+        self._selectionChangedSignalWithItems.emit(selectedItems)
+
 
 def _demo():
     from qshot.qt import QtGui

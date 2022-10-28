@@ -1,9 +1,9 @@
 from __future__ import print_function
-import os, time
+import time
 import warnings
 from qshot import loggers
 import qshot.qt
-from qshot.qt import QtCore, QtGui, Qt
+from qshot.qt import QtCore, QtGui
 import qshot.qt.widgets.stateful2 as stateful2
 import qshot.icons2 as qicons
 from qshot.lib.qdebug import typecheck
@@ -133,7 +133,6 @@ class EntityTabWidget(stateful2.StatefulTabWidget):
 		# auto load the correct content whenever user changes tab
 		self._lastLoadArgs = {}
 
-		tm = time.time()
 		cnf = HACK_SHIT_daddy_Page.config_global
 		cnf = cnf.get('widgets',{}).get(self.objectName())
 
@@ -364,7 +363,6 @@ class EntityTabWidget(stateful2.StatefulTabWidget):
 			visibleTabs.append(tabPanel)
 
 		if not data:
-			self.setDisabled(True)
 			for tab in visibleTabs:
 				if hasattr(tab, 'content') and hasattr(tab.content, 'clear'):
 					tab.content.clear()
@@ -398,8 +396,6 @@ class EntityTabWidget(stateful2.StatefulTabWidget):
 				continue
 
 			tab._lastLoadArgs = self._lastLoadArgs
-
-			self.setEnabled(True)
 			page_type = self.SUBTAB_ARGS['page_type']
 
 			self._log.debug(u'loadVisibleTabs for {entity_type}/{code} (id: {id}) - len(data)={0}'
@@ -432,6 +428,7 @@ class EntityTabWidget(stateful2.StatefulTabWidget):
 					DO_LOAD(tab.loadForm, rows=allData)
 				else:
 					if passPageWholeWay:
+						qshot.RAISE_HELL('passPageWholeWay')
 						DO_LOAD(tab.loadPanel, parentPageData=allData, passPageWholeWay=passPageWholeWay)
 					else:
 						DO_LOAD(tab.loadPanel, parentPageData=allData)

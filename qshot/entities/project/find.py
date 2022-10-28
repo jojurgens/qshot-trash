@@ -73,6 +73,7 @@ def find_project(filters, extract=True, return_query=False, count_links=True,
 	func = api._fnd if map_entity else api._gui_find
 	projects = func('Project', query_name=query_name,
 					add_custom_columns = True,
+					map_entity=map_entity,
 	                expressions=expressions)
 	return projects
 

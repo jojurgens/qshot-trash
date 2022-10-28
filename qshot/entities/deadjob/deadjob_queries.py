@@ -131,8 +131,8 @@ def build_filters(projectname, text='',
 	filters.update(
 		build_deadline_filter('Props.Ex5', layer))
 
-	#if deadline_filters['enable_limit']:
-	#	filters['limit'] = limit
+	if kwargs['enable_limit']:
+		filters['limit'] = limit
 	pprint.pprint(filters)
 	return filters
 

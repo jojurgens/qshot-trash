@@ -5,6 +5,7 @@ import qshot
 from qshot.qt import QtGui, QtCore, Qt, BlockAppSignals
 import qshot.qt.style as qtstyle
 import qshot.qt.qtwidgets2 as qtw
+import qshot.qt.window2 as window2
 from qshot.qt.widgets.separator import Separator
 BUTTON_CSS = qtstyle.STYLESHEET.BUTTON_CSS
 
@@ -18,7 +19,7 @@ from . import listwidgets
 if 'dev' in __file__:
 	reload(listwidgets) # yeah, I know
 
-SHOW_DEBUGPANEL = False
+SHOW_DEBUGPANEL = False #'dev' in __file__.lower()
 
 TOOLTIPS = {
     'copyPrevButton': 'Copy all task entries from the most recent week that has entries',
@@ -26,11 +27,11 @@ TOOLTIPS = {
     'userTasksCombo': "Add a task that has been assigned to you in Qshot"
 }
 
-class ActivityDialog(QtGui.QDialog):
+class ActivityDialog(window2.FunkyDialog):
 	somethingHappened = QtCore.Signal(str, dict)
 
 	def __init__(self, parent, app, dont_close=False, build=True):
-		super(ActivityDialog, self).__init__(parent)
+		super(ActivityDialog, self).__init__(parent, windowId='ActivityDialog')
 		# Aboslutely not: self.setAttribute(Qt.WA_DeleteOnClose)
 		self._dont_close = dont_close
 
@@ -44,33 +45,47 @@ class ActivityDialog(QtGui.QDialog):
 		self.buildLayout()
 
 	def buildWidgets(self):
-
-		self.recentTasksLabel = qtw.Label(self, 'Recent tasks:',
-										  tip=TOOLTIPS['recentTasksCombo'])
+		settings = self.settings()
+		self.recentTasksLabel = qtw.Label(
+			self, 'Recent tasks:',
+			tip=TOOLTIPS['recentTasksCombo'])
 		self.recentTasksCombo = RecentTasksCombo(self)
 
-		self.userTasksLabel = qtw.Label(self, '  My Tasks:',
-									  tip=TOOLTIPS['userTasksCombo'])
+		self.userTasksLabel = qtw.Label(
+			self, '  My Tasks:',
+			tip=TOOLTIPS['userTasksCombo'])
 		self.userTasksCombo = UserTasksCombo(self)
 
-		self.copyButton = qtw.PushButton(self, '  Copy Previous Tasks',
-									  tip=('Copy Qshot tasks from previous week.'
-										   ' Not implemented for Qore activities yet'),
-									  styleSheet = BUTTON_CSS['blue'],
-									  clicked = lambda: self.app.message_from_child(const.COPY_PREVIOUS_WEEK, {}))
+		self.copyButton = qtw.PushButton(
+			self, '  Copy Previous Tasks',
+			tip=('Copy Qshot tasks from previous week.'
+				 ' Not implemented for Qore activities yet'),
+			styleSheet = BUTTON_CSS['blue'],
+			clicked = lambda: self.app.message_from_child(const.COPY_PREVIOUS_WEEK, {}))
 
 
-		self.projectList = listwidgets.ProjectList(self, 'projects', 'name')
+		self.projectList = listwidgets.ProjectList(
+			self, 'projects', 'name',
+			guiState=settings.get('projectList'))
 		self.projectList.setMaximumWidth(225)
 		self.projectList.build()
 
-		self.activityList = listwidgets.ActivityList(self, 'activities', 'label')
+		self.activityList = listwidgets.ActivityList(
+			self, 'activities', 'label',
+			guiState=settings.get('activityList'))
 		self.activityList.build()
 
-		self.taskList = listwidgets.TaskList(self, 'tasks', 'code')
+		self.taskList = listwidgets.TaskList(
+			self, 'tasks', 'code',
+			guiState=settings.get('taskList'))
 		self.taskList.setMaximumWidth(200)
 		self.taskList.build()
 
+		if qshot.DEV2022:
+			self.debugGetGuiStateButton = qtw.PushButton(
+				self, 'state',
+				size = (30,20),
+				clicked=self.guiState)
 		self.debugBaby = DebugText(self, self.app)
 		if SHOW_DEBUGPANEL:
 			self.commandPanel = CommandPanel(self)
@@ -80,21 +95,32 @@ class ActivityDialog(QtGui.QDialog):
 			self.debugBaby.hide()
 
 
-		self.megaButton = qtw.PushButton(self, 'Add Row',
-										 styleSheet = BUTTON_CSS['blue'],
-										 minimumWidth =100,
-										 minimumHeight = 30,
-										 clicked = self.accept)
-		self.closeButton = qtw.PushButton(self, 'Close',
-										 styleSheet = BUTTON_CSS['grey'],
-										 minimumWidth =100,
-										 minimumHeight = 30,
-										 clicked = self.close)
+		self.megaButton = qtw.PushButton(
+			self, 'Add Row',
+			styleSheet = BUTTON_CSS['blue'],
+			minimumWidth =100,
+			minimumHeight = 30,
+			clicked = self.accept)
+
+		self.closeButton = qtw.PushButton(
+			self, 'Close',
+			styleSheet = BUTTON_CSS['grey'],
+			minimumWidth =100,
+			minimumHeight = 30,
+			clicked = self.close)
 
 	def buildLayout(self):
 		with qtw.VBoxLayout(self) as self.mainLayout:
 			spacer = QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
 									   QtGui.QSizePolicy.Minimum)
+			toolbarWidgets = [spacer,
+							  self.recentTasksLabel,
+							  self.recentTasksCombo,
+							  self.userTasksLabel,
+							  self.userTasksCombo,
+							  self.copyButton]
+			if qshot.DEV2022:
+				toolbarWidgets.insert(0, self.debugGetGuiStateButton)
 			qtw.HBoxLayout(children=[spacer,
 									 self.recentTasksLabel,
 									 self.recentTasksCombo,
@@ -127,11 +153,37 @@ class ActivityDialog(QtGui.QDialog):
 			super(ActivityDialog, self).close()
 
 	def closeEvent(self, e):
+		self.saveSettings()
 		if self._dont_close:
-			print('closeEvent')
 			self.hide()
 		else:
 			super(ActivityDialog, self).closeEvent(e)
+
+	def guiState(self):
+		data = {
+			'projectList':  self.projectList.guiState,
+			'activityList': self.activityList.guiState,
+			'taskList':     self.taskList.guiState
+		}
+		return data
+
+	def saveSettings(self):
+		qsettings = super(ActivityDialog, self).saveSettings()
+		for k, v in self.guiState().items():
+			qsettings.setValue(k, v)
+		return qsettings
+
+	def restoreSettings(self):
+		if not self._windowId:
+			return
+		qsettings = self.qsettings()
+		qsettings.beginGroup("FunkyWindow")
+		geometry = qsettings.value('geometry', None)
+		if geometry:
+			self.restoreGeometry(qsettings.value('geometry', None))
+			if isinstance(self, QtGui.QMainWindow):
+				self.restoreState(qsettings.value('state', 1))
+		qsettings.endGroup()
 
 
 class DebugText(QtGui.QTextEdit):
@@ -170,7 +222,7 @@ class DebugText(QtGui.QTextEdit):
 class CommandPanel(qtw.Widget):
 	def __init__(self, parent):
 		super(CommandPanel, self).__init__(parent)
-		from .app import get_app
+		from .activity_panel import get_app
 		self.app = get_app(self)
 		self.app.connect(self)
 

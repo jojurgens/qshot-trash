@@ -258,8 +258,8 @@ class ThumbnailButton(QtGui.QPushButton):
 		    .format(thumbnail_origin = attached[0]['thumbnail_origin'],
 		            _prettyDate = _prettyDate,
 		            age = age)
-		if qshot.DEV:
-			tooltip += '<br><pre>%s</pre>' % pprint.pformat(attached[0])
+		if qshot.DEBUGMODE:
+			tooltip += '<br><pre>%s #8je93</pre>' % pprint.pformat(attached[0])
 
 		super(ThumbnailButton, self).setToolTip(tooltip)
 		self.setStyleSheet('color:rgb(220,220,220)')
