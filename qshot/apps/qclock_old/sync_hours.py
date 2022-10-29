@@ -690,11 +690,12 @@ def save_activity(syncrow, report_text):
 		'diff': diff
 		}
 
-	id_hack = '|%s|' % '|'.join([str(tw['id']) for tw in syncrow.taskworks])
+	taskwork_ids = [x['id'] for x in syncrow.taskworks]
+	id_hack = '|%s|' % '|'.join(map(str, taskwork_ids))
 	activity = FEEDTABLE(code = id_hack,
 						group = 'sync_fm_hours',
 						text = report_text,
-						entity_id = syncrow.taskworks[0]['id'],
+						entity_id = taskwork_ids[0],
 						entity_type = 'TaskWork',
 						entity_code = syncrow._id,
 						data = data)
@@ -702,9 +703,10 @@ def save_activity(syncrow, report_text):
 	activity.commit()
 	data['qshot_activity'] = activity.id
 
-	tw_record = TaskWork.find_one(TaskWork.id==tw['id'])
-	tw_record._metadata = json.dumps(data)
-	tw_record.commit()
+	tw_records = TaskWork.find(TaskWork.id.in_(taskwork_ids))
+	for tw_record in tw_records:
+		tw_record._metadata = json.dumps(data)
+	TaskWork.commit()
 
 	return activity
 
