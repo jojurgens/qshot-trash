@@ -61,7 +61,7 @@ _warnings.filterwarnings('ignore',
 from . import database
 _dbconf = database.DatabaseConfig()
 if not _dbconf._inited:
-	_dbconf.init()
+	_dbconf._init_database()
 
 ELEMENTS = False #_dbconf.test_db or _dbconf.sqlite
 CONFIG2  = False #_dbconf.test_db or _dbconf.sqlite
@@ -2130,6 +2130,7 @@ class SchemaColumnDefault(Base, DeclarativeBase, _b.ProjectLink_mixin):
 	column_name = sq.Column(sq.String(64))
 	datatype    = sq.Column(sq.String(64))
 	values      = sq.Column(sq.Text)
+	retired     = sq.Column(sq.Boolean)
 
 
 class CustomColumn(Base, DeclarativeBase, _b.ProjectLink_mixin):
