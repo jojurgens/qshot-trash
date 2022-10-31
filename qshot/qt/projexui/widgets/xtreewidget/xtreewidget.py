@@ -436,6 +436,7 @@ class XTreeWidget(QtGui.QTreeWidget):
                 item.destroy()
 
         super(XTreeWidget, self).clear()
+    _clearXTreeWidget = lambda slf: slf.clear()
 
     def collectFilterTerms( self, columns = None, ignore = None ):
         """

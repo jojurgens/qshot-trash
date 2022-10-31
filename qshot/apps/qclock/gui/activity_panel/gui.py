@@ -7,7 +7,11 @@ import qshot
 from qshot.qt import QtGui, QtCore, Qt, BlockAppSignals
 import qshot.qt.style as qtstyle
 import qshot.qt.qtwidgets2 as qtw
-import qshot.qt.window as window
+import qshot.icons2 as qicons
+if qshot.__version__.startswith('3.8'):
+	import qshot.qt.window2 as window
+else:
+	import qshot.qt.window as window
 from qshot.qt.widgets.separator import Separator
 BUTTON_CSS = qtstyle.STYLESHEET.BUTTON_CSS
 
@@ -21,7 +25,7 @@ from . import listwidgets
 if 'dev' in __file__:
 	reload(listwidgets) # yeah, I know
 
-SHOW_DEBUGPANEL = False #'dev' in __file__.lower()
+SHOW_DEBUGPANEL = 'dev' in __file__.lower()
 
 TOOLTIPS = {
     'copyPrevButton': 'Copy all task entries from the most recent week that has entries',
@@ -65,7 +69,6 @@ class ActivityDialog(window.FunkyDialog):
 			styleSheet = qtstyle.STYLESHEET.BUTTON_CSS['blue'],
 			clicked = lambda: self.app.message_from_child(const.COPY_PREVIOUS_WEEK, {}))
 
-
 		self.projectList = listwidgets.ProjectList(
 			self, 'projects', 'name',
 			guiState=settings.get('projectList'))
@@ -83,19 +86,17 @@ class ActivityDialog(window.FunkyDialog):
 		self.taskList.setMaximumWidth(200)
 		self.taskList.build()
 
-		if qshot.DEV2022:
-			self.debugGetGuiStateButton = qtw.PushButton(
-				self, 'state',
-				size = (30,20),
-				clicked=self.guiState)
-		self.debugBaby = DebugText(self, self.app)
 		if SHOW_DEBUGPANEL:
-			self.commandPanel = CommandPanel(self)
-		else:
-			# We still want this panel to exist, just so that it can print debug
-			# messages when context changes
-			self.debugBaby.hide()
+			self.toggleDebugPanelButton = qtw.PushButton(
+				self, 'debug',
+				icon = qicons.icons.bug.QIcon,
+				size = (60, 20),
+				clicked=self.toggleDebugPanel)
 
+		self.debugBaby = DebugText(self, self.app)
+		self.debugPanel = DebugPanel(self)
+		self.debugPanel.hide()
+		self.debugBaby.hide()
 
 		self.megaButton = qtw.PushButton(
 			self, 'Add Row',
@@ -122,7 +123,7 @@ class ActivityDialog(window.FunkyDialog):
 							  self.userTasksCombo,
 							  self.copyButton]
 			if qshot.DEV2022:
-				toolbarWidgets.insert(0, self.debugGetGuiStateButton)
+				toolbarWidgets.insert(0, self.toggleDebugPanelButton)
 			qtw.HBoxLayout(children=[spacer,
 									 self.recentTasksLabel,
 									 self.recentTasksCombo,
@@ -136,7 +137,7 @@ class ActivityDialog(window.FunkyDialog):
 										  self.taskList]):
 				if SHOW_DEBUGPANEL:
 					qtw.VBoxLayout(children=[self.debugBaby,
-											 self.commandPanel])
+											 self.debugPanel])
 			qtw.HBoxLayout(children=[self.closeButton,
 									 self.megaButton])
 
@@ -187,53 +188,15 @@ class ActivityDialog(window.FunkyDialog):
 				self.restoreState(qsettings.value('state', 1))
 		qsettings.endGroup()
 
-
-class DebugText(QtGui.QTextEdit):
-	def __init__(self, parent, app):
-		super(DebugText, self).__init__(parent)
-		self.setWordWrapMode(QtGui.QTextOption.NoWrap)
-		app.connect(self)
-
-	def contextChanged(self, context):
-		text = [repr(context)]
-		html = ['<h4>%s</h4>' % repr(context).replace('<', '&lt;').replace('>', '&gt;')]
-		if context.active_project:
-			text.append(u'PROJECT:\n id: {id}, name: {name}, state: {state}'
-						.format(**context.active_project))
-			html.append(u'PROJECT:\n'
-						' <b>id:</b> {id}, <b>name:</b> {name}, <b>state:</b> {state}'
-						'\n\n'
-						.format(**context.active_project))
-		if context.active_activity:
-			text.append(u'ACTIVITY:\nid: {id}, label: {label}, ended_task: {ended_task}'
-						.format(**context.active_activity))
-			html.append(u'ACTIVITY:\n'
-						' <b>id:</b> {id}, <b>label:</b> {label}, <b>ended_task:</b> {ended_task}'
-						'\n\n'
-						.format(**context.active_activity))
-		if context.active_task:
-			text.append(u'TASK:\nid: {id}, code: {code}, status: {status}'
-						.format(**context.active_task))
-			html.append(u'TASK:\n'
-						' <b>id:</b> {id}, <b>code:</b> {code}, <b>status:</b> {status}'
-						'\n\n'
-						.format(**context.active_task))
-		self.setHtml('\n'.join(html))
-
-
-class CommandPanel(qtw.Widget):
-	def __init__(self, parent):
-		super(CommandPanel, self).__init__(parent)
-		from .activity_panel import get_app
-		self.app = get_app(self)
-		self.app.connect(self)
-
-		callback = self.app.message_from_child
-		with qtw.VBoxLayout():
-			qtw.PushButton(self, 'Refresh Projects',
-						   clicked = lambda *x: callback(const.REFRESH_PROJECTLIST, {}))
-			qtw.PushButton(self, 'Select Activity',
-						   clicked = lambda *x: callback(const.ADD_ACTIVITY, {}))
+	def toggleDebugPanel(self):
+		if self.debugPanel.isHidden():
+			self.debugPanel.show()
+			self.debugBaby.show()
+			self.resize(self.width() + self.debugPanel.width(), self.height())
+		else:
+			self.resize(self.width() - self.debugPanel.width(), self.height())
+			self.debugPanel.hide()
+			self.debugBaby.hide()
 
 
 class RecentTasksCombo(qtw.Combo):
@@ -290,3 +253,53 @@ class UserTasksCombo(RecentTasksCombo):
 
 	def getTasks(self, user_id):
 		return self.app.api.get_user_tasks(user_id)
+
+class DebugText(QtGui.QTextEdit):
+	def __init__(self, parent, app):
+		super(DebugText, self).__init__(parent)
+		self.setWordWrapMode(QtGui.QTextOption.NoWrap)
+		self.app = app.connect(self)
+
+	def contextChanged(self, context):
+		text = [repr(context)]
+		html = ['<h4>%s</h4>' % repr(context).replace('<', '&lt;').replace('>', '&gt;')]
+		if context.active_project:
+			text.append(u'PROJECT:\n id: {id}, name: {name}, state: {state}'
+						.format(**context.active_project))
+			html.append(u'PROJECT:<br>\n'
+						' <b>id:</b> {id}, <b>name:</b> {name}, <b>state:</b> {state}'
+						'\n\n'
+						.format(**context.active_project))
+		if context.active_activity:
+			text.append(u'ACTIVITY:\nid: {id}, label: {label}, ended_task: {ended_task}'
+						.format(**context.active_activity))
+			html.append(u'<br>ACTIVITY:<br>\n'
+						' <b>id:</b> {id}, <b>label:</b> {label}, <b>ended_task:</b> {ended_task}'
+						'\n\n'
+						.format(**context.active_activity))
+		if context.active_tasks:
+			text.append(u'TASKS:\n')
+			html.append(u'<br>TASKS:\n')
+			for task in context.active_tasks:
+				text.append(u'\nid: {id}, code: {code}, status: {status}'
+							.format(**task))
+				html.append(u'<b>id:</b> {id}, <b>code:</b> {code}, <b>status:</b> {status}'
+							.format(**task))
+		html.append('<pre>%s</pre>' % pprint.pformat(self.parent().guiState()))
+		self.setHtml('\n<br>'.join(html))
+
+
+class DebugPanel(qtw.Widget):
+	def __init__(self, parent):
+		super(DebugPanel, self).__init__(parent)
+		from .activity_panel import get_app
+		self.app = get_app(self)
+		self.app.connect(self)
+		self.setMinimumWidth(300)
+
+		callback = self.app.message_from_child
+		with qtw.VBoxLayout():
+			qtw.PushButton(self, 'Refresh Projects',
+						   clicked = lambda *x: callback(const.REFRESH_PROJECTLIST, {}))
+			qtw.PushButton(self, 'Select Activity',
+						   clicked = lambda *x: callback(const.ADD_ACTIVITY, {}))

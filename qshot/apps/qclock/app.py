@@ -346,7 +346,7 @@ class QClock(object):
 	something_happened = message_from_child
 	execute_command = message_from_child
 
-	def add_weekview_activity(self, fm_project, activity, task):
+	def add_weekview_activity(self, fm_project, activity, tasks):
 		"""Create row for given activity in qa_hours table on current user/month
 
 		TODO:
@@ -361,19 +361,25 @@ class QClock(object):
 								  % activity['label'].capitalize())
 			return
 
-		# Just create a task on current day - or first day of selected week
+		# Just create acctivities on current day - or first day of selected week
 		if self.context.week==dt.date.today().isocalendar()[1]:
 			# Context is current week, so just create a TaskWork entry for today
 			date = dt.date.today()
 		else:
 			# Get the first day of active week
-			date = dt.datetime.strptime('%i-%i-1' % (dt.date.today().year,
-													 self.context.week),
-										"%Y-%W-%w")
-		if task:
-			qshot.api.taskwork.find_or_create(user = self.context.user,
-											  task = task,
-											  date = date)
+			datestr = '%i-%i-1' % (dt.date.today().year, self.context.week)
+			date = dt.datetime.strptime(datestr, "%Y-%W-%w")
+
+		if tasks:
+			count = len(tasks)
+			self._log.debug('Start creating %i TaskWork entr%s'
+					  % (count, 'y' if count==1 else 'ies'))
+			assert isinstance(tasks, (list, tuple))
+			for task in tasks:
+				qshot.api.taskwork.find_or_create(user = self.context.user,
+												  task = task, date = date)
+			self._log.debug('Finished creating %i TaskWork entr%s'
+							% (count, 'y' if count==1 else 'ies'))
 		else:
 			#raise NotImplementedError('add_weekview_activity')
 			from .api import qore_activities
