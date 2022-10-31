@@ -324,8 +324,15 @@ class ActivityApp(App):
 				else:
 					raise NotImplementedError('add_activity')
 
-				self.refresh_context(active_project=self.context.active_project,
-									 refresh_activities=True)
+				# FixMe: Not sure there's any point in refreshing activity list
+				# after activities have been added and parent QClock gui has
+				# updated list of TaskWork entries. Disabling it for now, since
+				# it would clear the tasklist.
+
+				# FixMe 2: Some kind of indication in tasklist that task has already been added
+				##self.refresh_context(
+				##	active_project = self.context.active_project,
+				##	refresh_activities = True)
 
 		elif what in (const.ADD_RECENT_TASK,
 					  const.ADD_USER_TASK):
