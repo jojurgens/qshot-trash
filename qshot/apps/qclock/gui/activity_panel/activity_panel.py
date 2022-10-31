@@ -194,8 +194,9 @@ class ActivityApp(App):
 	def refresh_context(self, refresh_projects=False, refresh_activities=False,
 						refresh_tasks=False, projects=None, activities=None,
 						tasks=None, active_project=None, active_activity=None,
-						active_task=None, clear_tasks=False):
+						active_tasks=None, clear_tasks=False):
 		"""Update or refetch data for an existing context. """
+		self._log.debug('App refreshing context...')
 		self._previous_context = self.context
 		curr_ctx = self.context.copy()
 		debug = []
@@ -210,7 +211,7 @@ class ActivityApp(App):
 			# previously selected project
 			self._log.debug('Context: active_project has changed - clear context data for previous project')
 			curr_ctx.activities, curr_ctx.tasks = [], []
-			curr_ctx.active_activity, curr_ctx.active_task = None, None
+			curr_ctx.active_activity, curr_ctx.active_tasks = None, None
 
 		if refresh_activities:
 			# When the user clicks a project in the ProjectList widget in the gui,
@@ -225,11 +226,12 @@ class ActivityApp(App):
 			# the user
 			self._log.debug('context: Refresh activities')
 			curr_ctx.activities, curr_ctx.tasks = [], []
-			curr_ctx.active_task, curr_ctx.active_activity = None, None
+			curr_ctx.active_tasks, curr_ctx.active_activity = None, None
 			assert active_project
 			activities = self.api.get_activities(project=active_project,
 												 week=self._parent_app.context.week,
 												 user=self._parent_app.context.user)
+			self._log.debug('context: Fetched %i activities' % len(activities))
 
 		if refresh_tasks:
 			# FixMe: When switching between activities, maybe we should try to
@@ -241,6 +243,7 @@ class ActivityApp(App):
 			curr_ctx.tasks = []
 			tasks = self.api.get_tasks(active_project  or curr_ctx.active_project,
 									   active_activity or curr_ctx.active_activity)
+			self._log.debug('context: Fetched %i tasks' % len(tasks))
 
 		args = {}
 		for key, passed, previous in (
@@ -249,7 +252,7 @@ class ActivityApp(App):
 			('tasks',           tasks          , curr_ctx.tasks),
 			('active_project',  active_project , curr_ctx.active_project),
 			('active_activity', active_activity, curr_ctx.active_activity),
-			('active_task',     active_task    , curr_ctx.active_task)):
+			('active_tasks',     active_tasks    , curr_ctx.active_tasks)):
 			if passed is None:
 				args[key] = previous
 			else:
@@ -275,18 +278,20 @@ class ActivityApp(App):
 		Haven't decided yet how to do this properly - or if something like this
 		ought to be supported in the first place.
 		"""
-		self._log.debug(what)
+		self._log.info('App received message: %s' % what)
 		if what==const.ITEM_CLICKED:
 			if args['what'] == 'projects':
 				self.refresh_context(active_project=args['value'],
 									 refresh_activities=True)
 			elif args['what'] == 'activities':
 				activity = args['value']
-				self.refresh_context(active_activity=activity,
-									 refresh_tasks=activity['_is_qshot'],
-									 clear_tasks=not activity['_is_qshot'])
+				self.refresh_context(active_activity = activity,
+									 refresh_tasks = (activity['_is_qshot']
+													  if activity else False),
+									 clear_tasks = (not activity['_is_qshot']
+													if activity else False))
 			elif args['what'] == 'tasks':
-				self.refresh_context(active_task=args['value'])
+				self.refresh_context(active_tasks=args['value'])
 			else:
 				raise RuntimeError('You must have done something silly')
 
@@ -297,13 +302,13 @@ class ActivityApp(App):
 			# kick message upstairs
 			args = {
 				'activity': self.context.active_activity,
-				'task': self.context.active_task}
+				'task': self.context.active_tasks}
 
 			activity = self.context.active_activity or {}
 			if not self.context.active_project:
 				self.show_warning('Nothing selected',
 								  'Please select a project and an activity')
-			elif activity.get('_is_qshot') and not self.context.active_task:
+			elif activity.get('_is_qshot') and not self.context.active_tasks:
 				self.show_warning('Nothing selected',
 								  'Please select a Qshot task')
 			elif not activity:
@@ -315,7 +320,7 @@ class ActivityApp(App):
 						             const.ADD_WEEKVIEW_ACTIVITY,
 						             {'activity': activity,
 						              'fm_project': self.context.active_project,
-						              'task': self.context.active_task})
+						              'tasks': self.context.active_tasks})
 				else:
 					raise NotImplementedError('add_activity')
 
@@ -435,19 +440,23 @@ class Api(object):
 		return qshot_readers.user_tasks(user_id, query_name='App.api.get_user_tasks')
 
 class Context(qshot.sdict):
+	_log = loggers.getLogger(_LOGNAME + '.Context')
+
 	def __init__(self, projects, activities, tasks,
-				 active_project=None, active_activity=None, active_task=None):
+				 active_project=None, active_activity=None, active_tasks=None):
 		#self._context_created = dt.datetime.now()
 		self.projects        = projects or []
 		self.activities      = activities or []
 		self.tasks           = tasks or []
 		self.active_project  = active_project
 		self.active_activity = active_activity
-		self.active_task     = active_task
+		self.active_tasks    = active_tasks or []
+		assert isinstance(self.active_tasks, list)
+		self._log.debug(str(self))
 
 	def __str__(self):
-		text = u'Context (%i projects, %i activities)' % (len(self.projects),
-		                                                  len(self.activities))
+		text = (u'Context (%i projects, %i activities, %i tasks)'
+				% (len(self.projects), len(self.activities), len(self.tasks)))
 		return text
 
 	def __repr__(self):

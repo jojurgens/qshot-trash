@@ -107,6 +107,8 @@ class ItemList(QtGui.QWidget):
 		self.listWidget.setHoverMode(xtreewidget.XTreeWidget.HoverMode.HoverItems)
 		self.listWidget.setHoverBackground(QtGui.QBrush(QtGui.QColor('darkgreen')))
 		self.listWidget.setFilteredColumns([0])
+		if not self._singleSelect:
+			self.listWidget.setSelectionMode(QtGui.QAbstractItemView.ExtendedSelection)
 
 	def _buildLayout(self):
 		self.mainLayout = QtGui.QVBoxLayout(self)
@@ -301,6 +303,8 @@ class TaskList(ItemList):
 	_defaultValues = {
 		'hideFinal': True
 	}
+	_singleSelect = False
+
 	def __init__(self, *args, **kwargs):
 		super(TaskList, self).__init__(*args, **kwargs)
 		from qshot.icons2 import shotgun
