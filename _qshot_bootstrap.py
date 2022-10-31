@@ -296,20 +296,6 @@ def set_sys_path():
 		# This will be removed once 3.5 beta becomes the main branch
 		syspath2.append(_PACKAGES_DIR) # ...qshot_deploy\qshot3-x\packages
 
-	##if 'dev' not in __file__:
-	##	# Deprecating this old piss
-	##	if deploy_config:
-	##		# Add the Qshot specific versions of a few packages. These also exist
-	##		# under S:/pipeline/qscripts, but we use the shot deploy versions here
-	##		for pkg in ('qdebug', 'qtemplates', 'qpath'):
-	##			if not any([pkg in f for f in sys.path]):
-	##				syspath2.append(deploy_config.SYS_PATH[pkg])
-	##	else:
-	##		# Brutal hacking - figure out how to do this w studio.env later
-	##		syspath2.append(r'S:\pipeline\qscripts\qtemplates\qtemplates-dev')
-	##		syspath2.append(r'S:\pipeline\qscripts\qpath\qpath-dev')
-	##		syspath2.append(r'S:\pipeline\qscripts\qdebug\qdebug-dev')
-
 	if not any(['/studio/studio' in p.replace('\\', '/') for p in sys.path if p]):
 		if HOSTNAME!='stasjon109':
 			print('Add studio-master to sys.path')
@@ -346,8 +332,12 @@ def _get_executable():
 	return EXECUTABLE
 EXECUTABLE = _get_executable()
 
-LOCATION = 'oslo'
 
+# Need a way to check if machine is on Qvisten VPN - but for now, just hack it
+if HOSTNAME == 'desktop-28rhs0m':
+	LOCATION = 'jo_at_home'
+else:
+	LOCATION = 'oslo'
 # =============================================================================
 
 # If running from a pyw file, disable stdout, as this can sometimes cause

@@ -608,11 +608,25 @@ class ProjectCache2(object):
 	@classmethod
 	def _fetch(cls):
 		from .find import _fnd
+
 		from qshot.projectpaths.resolve import normpath
 		tm = time.time()
 		projects = _fnd('Project', add_custom_columns=False, map_entity=True)
 		projects.execute()
 		projects.fetch_custom_columns(all_entities=True)
+		"""
+		cls._all = projects
+		cls._by_code       = {pr['code']:      pr for pr in projects}
+		cls._by_id         = {pr['id']:        pr for pr in projects}
+		cls._by_fm         = {pr['fm']:        pr for pr in projects if pr['fm']}
+		cls._by_projectdir = {normpath(pr['path_root']):
+							  pr for pr in projects if ['path_root']}
+		cls._by_pathunc    = {normpath(pr['path_unc']):
+							  pr for pr in projects if pr['path_unc']}
+		cls.active_projects = [pr for pr in projects if (pr['status'] or '').lower()=='active'
+							   and pr['code'] and 'delete' not in pr['code']
+							   and pr['qshot']]
+		"""
 
 		cls._all = projects
 		cls._by_code       = {pr.code:      pr for pr in projects}
@@ -669,9 +683,11 @@ class ProjectCache2(object):
 		if not cls._all:
 			cls._fetch()
 		if isinstance(value, basestring):
-			return [pr for pr in cls._all if (pr[key] or '').lower()==value]
+			return [pr for pr in cls._all
+					if (pr.get(key, default='') or '').lower()==value]
 		else:
-			return [pr for pr in cls._all if pr[key]==value]
+			return [pr for pr in cls._all
+					if pr.get(key, default=None)==value]
 
 	@classmethod
 	def all(cls):

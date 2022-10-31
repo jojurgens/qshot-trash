@@ -24,7 +24,10 @@ def _cleanup_rgb_values(data):
 	return data
 
 def get_stylesheet(scheme, reload_css=False, plastique=True):
-	from . import dark_stylesheet as css
+	if qshot._GUI_STYLE=='dark':
+		from . import dark_stylesheet as css
+	else:
+		from . import light_stylesheet as css
 	LOG.debug('Get default_stylesheet (dark=%s)' % scheme)
 	if reload_css:
 		reload(css) # ok

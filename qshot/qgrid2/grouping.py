@@ -265,7 +265,7 @@ class GroupingControl(QtGui.QWidget):
 						            icon = qicons.actions.duplicate_window.getQIcon(),
 						            clicked = self._startNew)
 
-					if self.app18:
+					if self.app18 and self.app18.preferences2018:
 						qtw2.PushButton(self, fixedSize=(20,29), flat = True,
 										icon = qicons.actions.save_grey,
 										clicked = self.app18.preferences2018.save_preferences)

@@ -48,12 +48,10 @@ class QClockWindow2(window.FunkyWindow):
 		else:
 			self.buildNewGui()
 
-		if config.SHOW_BETA_DESIGN:
-			self.setWindowIcon(qicons.stupid.clown.QIcon)
-			self.setWindowTitle(u'Qkwåk %s-beta%s' % (app._version, app._minor_version))
-		else:
-			self.setWindowIcon(qicons.launcher.clock.QIcon)
-			self.setWindowTitle(u'QClock %s-beta%s' % (app._version, app._minor_version))
+		self.setWindowIcon(qicons.launcher.clock.QIcon)
+		py3 = ' (Python 3)' if qshot._PY3 else ''
+		self.setWindowTitle(u'QClock %s-beta%s%s'
+							% (app._version, app._minor_version, py3))
 
 		self.statusBar = QtGui.QStatusBar(self)
 		self.setStatusBar(self.statusBar)
