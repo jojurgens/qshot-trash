@@ -413,7 +413,7 @@ def _extract_from_path(path, errors='warn', entity=True, step=True, tasks=False,
 	import qshot.projectpaths.resolve_path2 as resolve
 	from qshot.api import _fnd, find_one
 
-	project = resolve.project(path)
+	project = resolve._r2_project(path)
 
 	if resolve.is_asset(path):
 		entity_type = 'Asset'

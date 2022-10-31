@@ -63,8 +63,8 @@ LOAD_COLUMNS = {
                  ]
     }
 }
-if CONFIG.VERSIONS_IN_SHOTLIST:
-	LOAD_COLUMNS['Version']['main'].append('Version.movie_path')
+##if CONFIG.VERSIONS_IN_SHOTLIST:
+##	LOAD_COLUMNS['Version']['main'].append('Version.movie_path')
 
 
 class ShotVersions(object):

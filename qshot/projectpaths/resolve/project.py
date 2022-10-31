@@ -154,6 +154,9 @@ def split_projectdir(path, return_data=False):
 		return data
 	else:
 		return data['root'], data['remain']
+# ugly name for internal use, so that spesific usages of this function is easier to find:
+_r3_split_project = lambda *x, **xx: split_projectdir(secret='gagaga', *x, **xx)
+
 
 def _split_projectdir_get_remain(path, path_simplified, rootdir_simplified):
 	# This is the tricky part: We use a lower case version of the path for matching,
