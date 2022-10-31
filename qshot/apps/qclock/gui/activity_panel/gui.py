@@ -6,6 +6,10 @@ from qshot.qt import QtGui, QtCore, Qt, BlockAppSignals
 import qshot.qt.style as qtstyle
 import qshot.qt.qtwidgets2 as qtw
 import qshot.icons2 as qicons
+if qshot.__version__.startswith('3.8'):
+	import qshot.qt.window2 as window
+else:
+	import qshot.qt.window as window
 from qshot.qt.widgets.separator import Separator
 BUTTON_CSS = qtstyle.STYLESHEET.BUTTON_CSS
 
@@ -27,7 +31,7 @@ TOOLTIPS = {
     'userTasksCombo': "Add a task that has been assigned to you in Qshot"
 }
 
-class ActivityDialog(window2.FunkyDialog):
+class ActivityDialog(window.FunkyDialog):
 	somethingHappened = QtCore.Signal(str, dict)
 
 	def __init__(self, parent, app, dont_close=False, build=True):
@@ -62,7 +66,6 @@ class ActivityDialog(window2.FunkyDialog):
 				 ' Not implemented for Qore activities yet'),
 			styleSheet = BUTTON_CSS['blue'],
 			clicked = lambda: self.app.message_from_child(const.COPY_PREVIOUS_WEEK, {}))
-
 
 		self.projectList = listwidgets.ProjectList(
 			self, 'projects', 'name',

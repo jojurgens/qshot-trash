@@ -1076,7 +1076,10 @@ if __name__=='__main__':
 	# -testdb
 
 	# run with logging enabled, broadcast log and show LogWindow
-	# -log_print -loglevel DEBUG
+	# -log_broadcast -loglevel DEBUG -logwindow
 
 	# run withlogging enabled and print to StdOut
+	# -log_print -loglevel DEBUG
+
+
 	launch()

@@ -23,11 +23,6 @@ import os
 import re
 import weakref
 
-if __name__=='__main__':
-    import sys
-    sys.path.append(r'c:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\qt\projexui\projex')
-    sys.path.append(r'c:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\qt\projexui\projexui')
-
 from qshot.qt.projexui._qt_hack import QtGui, QtCore, Signal, Slot, Property, wrapVariant, unwrapVariant
 ##from xml.etree import ElementTree
 
@@ -447,6 +442,7 @@ class XTreeWidget(QtGui.QTreeWidget):
                 item.destroy()
 
         super(XTreeWidget, self).clear()
+    _clearXTreeWidget = lambda slf: slf.clear()
 
     def collectFilterTerms( self, columns = None, ignore = None ):
         """

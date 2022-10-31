@@ -417,7 +417,7 @@ def _extract_from_path(path, errors='warn', entity=True, step=True, tasks=False,
 
 	if resolve.is_asset(path):
 		entity_type = 'Asset'
-		entity = resolve._resolve_asset(path)
+		entity = resolve._res2_asset(path)
 	elif resolve.is_shot(path):
 		entity_type = 'Shot'
 		entity = resolve._resolve_shot(path)
