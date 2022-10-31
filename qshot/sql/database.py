@@ -88,7 +88,7 @@ def get_settings():
 			_TEST_DB = False
 
 	DATABASE_SETTINGS = DATABASE_DEFAULT_SETTINGS.copy()
-	
+
 	if _TEST_DB:
 		DATABASE_SETTINGS = TEST_DATABASE_SETTINGS
 
@@ -185,7 +185,7 @@ class DatabaseConfig(object):
 				self.test_db = True
 				db_settings = LOCAL_DATABASE_SETTINGS
 
-			elif db_settings['test_db'] or (self._use_test_db() and not _DATABASE_URL):
+			elif self.settings['test_db'] or (self._use_test_db() and not _DATABASE_URL):
 				self.test_db = True
 				db_settings = TEST_DATABASE_SETTINGS
 
