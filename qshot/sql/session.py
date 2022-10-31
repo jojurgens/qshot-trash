@@ -41,7 +41,7 @@ _dbconfig = qshot.database_config()
 _dbconfig.init(caller='session')
 
 def init(database  = _dbconfig.database,
-         in_memory = _dbconfig.sqlite_in_memory,
+         sqlite_in_memory = _dbconfig.sqlite_in_memory,
          sqlite_path = _dbconfig.sqlite_path,
          sqlite_overwrite = False,
          echo      = False,
@@ -53,7 +53,7 @@ def init(database  = _dbconfig.database,
 
 	if database == 'sqlite':
 		if sqlite_path:
-			if in_memory:
+			if sqlite_in_memory:
 				raise qshot.ArgumentError("sqlite_path and sqlite_in_memory can't both be True")
 			url_sqlite = 'sqlite:///' + sqlite_path
 			create = sqlite_overwrite or not os.path.exists(sqlite_path)
@@ -69,7 +69,7 @@ def init(database  = _dbconfig.database,
 		else:
 			poolclass = None
 
-		engine = sqlalchemy.create_engine(_dbconfig.mysql_url+CHARSET,
+		engine = sqlalchemy.create_engine(_dbconfig.database_url+CHARSET,
 		                                  echo = echo,
 		                                  poolclass = poolclass,
 		                                  convert_unicode = True)
@@ -139,7 +139,13 @@ def _init_events(): # huh?
 
 def setup_session():
 	global SESSION, EVENTLOG_SESSION
-	if not config.FLASK_SQA_HACK and not os.getenv('CREATING_DB', None):
+	if _dbconfig.sqlite:
+		SESSION = init(database = 'sqlite',
+		               sqlite_path = _dbconfig.sqlite_path,
+		               sqlite_in_memory = _dbconfig.sqlite_in_memory,
+		               create = True,
+		               echo = False)	
+	elif not config.FLASK_SQA_HACK and not os.getenv('CREATING_DB', None):
 		# The main session
 		SESSION = init()
 		if qshot.database_config().sqlite:

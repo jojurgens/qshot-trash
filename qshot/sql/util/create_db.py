@@ -20,7 +20,7 @@ CHARSET = '?charset=utf8'
 def init(database  = _dbconfig.database,
          in_memory = _dbconfig.sqlite_in_memory):
 
-	mysql_url = _dbconfig.mysql_url
+	database_url = _dbconfig.database_url
 	if qshot.sql.config.CONNECTION_POOLING:
 		# Impose a limit on the number of open connections
 		from sqlalchemy.pool import QueuePool
@@ -28,7 +28,7 @@ def init(database  = _dbconfig.database,
 	else:
 		poolclass = None
 
-	engine = sqlalchemy.create_engine(mysql_url+CHARSET,
+	engine = sqlalchemy.create_engine(database_url+CHARSET,
                                       echo = True,
                                       convert_unicode = True)
 

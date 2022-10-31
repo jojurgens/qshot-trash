@@ -9,22 +9,22 @@ from .dark_stylesheet import *
 from .dark_button import *
 from .helpers import css_color
 
-"""
+
 qss = _Path(__file__).parent / 'qss'
 
-CHECKBOX       = _Path(qss, 'QCheckBox.qss').read()
-RADIOBUTTON    = _Path(qss, 'QRadioButton.qss').read()
-DARK_SCROLLBAR = _Path(qss, 'QScrollBar.qss').read()
-DARK_COMBO     = _Path(qss, 'QComboBox.qss').read()
-TREEVIEW       = _Path(qss, 'QTreeView.qss').read()
-QHEADER        = _Path(qss, 'QHeaderView.qss').read()
-DARK_TABS      = _Path(qss, 'QTabWidget.qss').read()
+CHECKBOX       = ''
+RADIOBUTTON    = ''
+##DARK_SCROLLBAR = _Path(qss, 'QScrollBar.qss').read()
+DARK_COMBO     = ''
+##TREEVIEW       = _Path(qss, 'QTreeView.qss').read()
+QHEADER        = ''
+DARK_TABS      = ''#_Path(qss, 'QTabWidget.qss').read()
 #PUSHBUTTON     = _Path(qss, 'QPushButton.qss').read()
 #LIGHT_TABS     = _Path(qss, 'QTabWidget-light.qss').read()
-SHOTGUN        = ''#_Path(qss, 'shotgun.qss').read()
-QSPLITTER      = '' #_Path(qss, 'trash.qss').read() > pyqt5 ugly qsplitter
+#SHOTGUN        = ''
+QSPLITTER       = ''
 #QGROUPBOX_NOT_PLASTIQUE = (qss / 'QGroupBox.qss').read()
-
+"""
 
 # HEADER_STYLE
 # The styles used for the header in the mainWindow
@@ -41,7 +41,7 @@ def headerStyle(what):
 	from qshot.qt.style import Colors
 	styles = {
 	    'header': '''
-	        background-color: rgb(255, 255, 255);
+	        background-color: rgb(210, 212, 215);
 	        border-bottom-color: rgb(0,0,0);''',
 
 	    'header_subBar': 'background-color: rgb(220, 222, 225);',
@@ -243,7 +243,7 @@ viewButtons = \
 '''
 toolTip = ('QToolTip { color: black; '
            'background-color: yellow; '
-           ' border: 1px solid black; }')
+           ' border: 1px solid g; }')
 
 tagListWidget = (
 	"QListWidget::item{"

@@ -334,14 +334,11 @@ def get_environment(sys_path=True, minimal=False):
 	return data
 
 def check_drive_mapping(mainWindow): # qvisten specific
-	if os.name != 'nt':
+	import qshot
+	if os.name != 'nt' or qshot._LOCATION == 'jo_at_home':
 		return
 	missing = []
-	import qshot
 	check_drives = ('S:/','N:/','P:/')
-
-	if qshot.HOSTNAME=='joju':
-		return # jo@home
 
 	for drive in check_drives:
 		if not os.path.exists(drive):

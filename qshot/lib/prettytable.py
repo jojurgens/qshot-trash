@@ -509,8 +509,7 @@ import unicodedata
 
 py3k = sys.version_info[0] >= 3
 if py3k:
-    unicode = str
-    basestring = str
+    basestring = unicode = str
     itermap = map
     iterzip = zip
     uni_chr = chr

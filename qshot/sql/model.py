@@ -10,9 +10,7 @@ Up until now, Qshot has used `entity_type` everywhere, but we kind'a
 
 # -*- coding: utf-8-*-
 from __future__ import print_function, division, absolute_import
-from qshot.qsix import basestring, unicode, long
-from qshot.qsix import map2
-from qshot.qsix import range2
+from qshot.qsix import basestring, unicode, long, map2, range2
 
 __all__ = ['Activity', 'Asset', 'Assetfile', 'Audiofile', 'Candidate', 'Computer',
            'Config', 'Media', 'Movie', 'Note', 'Project', 'ProjectFile', 'PublishEvent',
@@ -63,7 +61,7 @@ _warnings.filterwarnings('ignore',
 from . import database
 _dbconf = database.DatabaseConfig()
 if not _dbconf._inited:
-	_dbconf.init()
+	_dbconf._init_database()
 
 ELEMENTS = False #_dbconf.test_db or _dbconf.sqlite
 CONFIG2  = False #_dbconf.test_db or _dbconf.sqlite
@@ -2132,6 +2130,7 @@ class SchemaColumnDefault(Base, DeclarativeBase, _b.ProjectLink_mixin):
 	column_name = sq.Column(sq.String(64))
 	datatype    = sq.Column(sq.String(64))
 	values      = sq.Column(sq.Text)
+	retired     = sq.Column(sq.Boolean)
 
 
 class CustomColumn(Base, DeclarativeBase, _b.ProjectLink_mixin):
@@ -2456,17 +2455,14 @@ for k, v in locals().copy().items():
 	if hasattr(v, '__tablename__'):
 		TABLES[k] = v
 
-_PROJECTABLE = [t for t in TABLES.values() if issubclass(t, _b.ProjectLink_mixin)]
-
-_HAS_THUMBNAIL = dict((t.__tablename__,t)
-                      for t in TABLES.values() if issubclass(t, _b.Thumbnail_mixin))
-_HAS_THUMBNAIL['PublishEvent'] = PublishEvent
-
+_PROJECTABLE = [t for t in TABLES.values()
+				if issubclass(t, _b.ProjectLink_mixin)]
+for table in (Role, Config):
 # -----------------------------------------------------------------------------
-
+	_PROJECTABLE.append(table)
 _dbconf = qshot.database_config()
 if not config.FLASK_SQA_HACK\
    and not (_dbconf.sqlite is True and _dbconf.sqlite_events is False):
 	from . import session
 	_events._install_table_events(TABLES)
-del cap, k, v
+del cap, k, v, table

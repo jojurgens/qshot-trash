@@ -279,6 +279,7 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 		self.addSeparator()
 
 		data = self.first.sourcedata
+		crfileMenu = None
 		if data['entity_type'] == 'Task':
 			if all([x.sourcedata['link_type']=='Asset' for x in self.selected]):
 				from qshot.actions.create_files_gui \
@@ -288,7 +289,8 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 				from qshot.actions.create_files_gui \
 				     import taskMenu_seqFileFolderCommands as crfileMenu
 
-			crfileMenu(self)
+			if crfileMenu:
+				crfileMenu(self)
 
 		if self.first.kolumnConfig.datatype in ('filmstrip', 'thumbnail'):
 			self._addThumbnailMenu()

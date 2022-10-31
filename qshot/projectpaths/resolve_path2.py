@@ -7,6 +7,7 @@ import os
 import warnings
 import qshot
 from qshot import Path
+from qshot.projectpaths import resolve
 
 class ResolveError(Exception):
 	pass
@@ -38,11 +39,11 @@ def resolve_path(what, path=''):
 
 	what = what.lower()
 	if what == 'project':
-		return project(path)
+		return _r2_project(path)
 	elif what in ('assettype', 'asset_type'):
 		return asset_type(path)
 	elif what == 'asset':
-		return _resolve_asset(path)
+		return _res2_asset(path)
 	elif what == 'sequence':
 		return _resolve_sequence(path)
 	elif what == 'shot':
@@ -72,7 +73,7 @@ def _normpath(path, fslash=True):
 		path = path[0].upper()+path[1:]
 	return path
 
-def project(path, projectdir=''):
+def project(path, projectdir='', secret=''):
 	"""Extracts the projectname from a path. Note that this will maintain the
 	case of the folder name, which may not match the project code in Qshot (the
 	root folder name should always be lower case)
@@ -98,6 +99,8 @@ def project(path, projectdir=''):
 	# TODO: Support unc paths and qarchive/R: paths
 	# As a last resort, maybe analyze the contents of each folder to figure
 	# out which one is the project folder
+	if not secret:
+		qshot.RAISE_HELL('resolve_path2.project')
 	if 'test_projects/qshot_test_project' in path.replace('\\','/'):
 		return 'qshot_test_project'
 	projectname = ''
@@ -117,9 +120,8 @@ def project(path, projectdir=''):
 	else:
 		projectname = path.split('/')[1]
 	return projectname
-
-def _resolve_projectname(*args, **kwarg): #
-	return project(*args, **kwarg)
+# ugly name for internal use, so that spesific usages of this function is easier to find:
+_r2_project = lambda *x, **xx: project(secret='gagaga', *x, **xx)
 
 def split_project(path, projectdir=''):
 	"""Splits the path after the project root folder. ::
@@ -153,7 +155,7 @@ def split_project(path, projectdir=''):
 			#raise ResolveError("Could not find project root '%s' in path '%s'" % (projectdir, path))
 			return ['', path]
 
-	projectname = project(path, projectdir)
+	projectname = _r2_project(path, projectdir)
 	splat = list(path.partition(projectname))
 	if len(splat)==3 and splat[2].startswith('/feature/'):
 		splat[1] += '/feature/'
@@ -192,7 +194,7 @@ def asset(path):
 	if len(xpath) < 2:
 		raise ResolveError("Could not extract asset name from path '%s'" % path)
 	return xpath[1]
-_resolve_asset = asset
+_res2_asset = asset
 
 def asset_step(path, projectname='', errors=ERROR_LEVEL):#, project_steps_only=False):
 	"""Extracts the pipeline step from an asset path. Returns a ``qshot.Step`` object,
@@ -207,7 +209,7 @@ def asset_step(path, projectname='', errors=ERROR_LEVEL):#, project_steps_only=F
 	   Icon(u'c:\\qvisten_pipeline\\qshot-dev\\icons\\qshot\\step\\model.png')
 	"""
 	from qshot.config.tasks import get_steps, get_steps_all
-	projectname = projectname or project(path)
+	projectname = projectname or _r2_project(path)
 
 ##	steps = [get_steps('Asset', projectname) if project_steps_only\
 ##	         else get_steps_all()]

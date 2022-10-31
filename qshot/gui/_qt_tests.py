@@ -132,10 +132,13 @@ def cycleAllPages(window):
 		QTest.mouseClick(page.toolBar.createButton, Qt.LeftButton)
 		QtGui.QApplication.processEvents() # ok
 		page._pageWindows['createEntity'][-1].close()
-	#for i, tab in enumerate(page.sub_tabs.tabs):
-	#	page.sub_tabs.setCurrentIndex(i)
 
-	window.setProject(CONFIG.default_projects['kardemommeby'])
+	if qshot.database_config().sqlite:
+		project = qshot.api.find('Project')[0]
+	else:
+		project = CONFIG.default_projects['kardemommeby']
+	window.setProject(project)
+
 	QTest.mouseClick(window.gui.pageLink_Overview, Qt.LeftButton)
 	testAsset()
 	setPage('Sequence')

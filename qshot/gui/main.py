@@ -2,6 +2,18 @@
 from __future__ import print_function
 
 __all__ = ['main','QshotWindow']
+# 2022 py3
+"""
+QClock
+  FunkyFloat broken
+  Row deselectd after form update
+  Reload icon missing
+
+"""
+# BUGS Oct 2022
+"""
+Version.novie_path
+"""
 
 # 2022 py3
 """
@@ -1065,6 +1077,7 @@ if __name__=='__main__':
 	# database unless path to ``sqlite_file`` is given (use . for the Qshot root folder).
 
 	# -sqlite -sqlite_file . -create_demo_project
+	# -sqlite -sqlite_file C:\qvisten_pipeline\QSHOT.db -create_demo_project
 
 	# Override which database to connect to by providing a different MySQL url
 	# -database mysql://qshot_user:brusen-dyrket-Qvisten-99@10.1.0.42:3306/qshot5_dev
@@ -1074,5 +1087,7 @@ if __name__=='__main__':
 	# -testdb
 
 	# run with logging enabled, broadcast log and show LogWindow
-	# -log_broadcast -logwindow -loglevel DEBUG
+	# -log_print -loglevel DEBUG
+
+	# run withlogging enabled and print to StdOut
 	launch()

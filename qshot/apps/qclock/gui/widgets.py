@@ -26,12 +26,7 @@ class Header(QtGui.QWidget):
 		app._app_connect(self)
 
 		self.header.setupUi(self)
-		if config.SHOW_BETA_DESIGN:
-			self.ui.label.setText(u'KuKlåkk beta')
-			self.ui.widget.setStyleSheet('background-color:#60141e')
-			self.ui.logoButton.setIcon(qicons.stupid.clown.QIcon)
-		else:
-			self.ui.logoButton.setIcon(qicons.launcher.clock.QIcon)
+		self.ui.logoButton.setIcon(qicons.launcher.clock.QIcon)
 
 		#self.header.widget.setFixedHeight(72)
 
@@ -103,7 +98,7 @@ class ContextLabel(QtGui.QLabel):
 
 	def contextChanged(self, context):
 		self.setText(u'  Context: ' + unicode(context))
-"""		
+"""
 class DateSelect(QtGui.QWidget):
 	def __init__(self, parent):
 		super(DateSelect, self)

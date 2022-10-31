@@ -53,7 +53,8 @@ def resolve_project(path, entity=False, sqlalchemy=False, return_is_unc=False):
 	# function completely abstract, but there's simply too much variation in
 	# project root paths, so this is the one place where we HAVE to hit the
 	# database. It's pretty darn fast though (with direct db connection - how
-	# it works with QApi remains to be seen)
+	# it will work with QApi remains to be seen) and uses api.ProjectCache,
+	# which only hits the database the first time it is instanced
 	by_projectdir, by_uncpath = {}, {}
 
 	for pth, prj in ProjectCache2.by_projectdir().items():
@@ -107,16 +108,16 @@ def split_projectdir(path, return_data=False):
 
 	"""
 	# FIXME:
-	# This returns projectdir/uncpath as it is fornatted in Qshot - not the way it is passed
-	# remainder of path is retured lowercase.
+	# This returns projectdir/uncpath as it is fornatted in Qshot - not the way it is passed.
+	# The remainder of the path is returned lowercase.
 	path = normpath(path)
 	path_simplified = simplify_path(path)
 	if 'rendertemp' in path or 'temp-storage' in path:
 		# _ugly_assetsim_hack()
 		splat = Path(path).splitall()
 		if splat[2]=='output':
-			# Different behaviour on Python 3.10? We keep getting different 
-			# results with QApi 
+			# Different behaviour on Python 3.10? We keep getting different
+			# results with QApi
 			data = {
 				'root': Path(*splat[:2]),
 				'remain': '/'.join(splat[2:])
@@ -153,6 +154,9 @@ def split_projectdir(path, return_data=False):
 		return data
 	else:
 		return data['root'], data['remain']
+# ugly name for internal use, so that spesific usages of this function is easier to find:
+_r3_split_project = lambda *x, **xx: split_projectdir(secret='gagaga', *x, **xx)
+
 
 def _split_projectdir_get_remain(path, path_simplified, rootdir_simplified):
 	# This is the tricky part: We use a lower case version of the path for matching,

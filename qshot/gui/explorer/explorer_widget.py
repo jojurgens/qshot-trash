@@ -425,17 +425,19 @@ class ExplorerWidget(QtGui.QWidget):
 			self.show_message(unicode(err))
 			return
 
-		args = self._shitfuck_args
-		args.update(args.pop('kwargs'))
-		args.pop('self')
-		self.set_shitfucker(**args)
+		if hasattr(self, '_shitfuck_args'):
+			# bunch of QShot specific hacksz
+			args = self._shitfuck_args
+			args.update(args.pop('kwargs'))
+			args.pop('self')
+			self.set_shitfucker(**args)
 
-		if 'solan' in link and 'xsheet' in link:
-			# we could use lots of warnings likethis
-			QtGui.QMessageBox.information(self, 'Creating X-Sheets',
-						                  ('The X-Sheet folder has been created. To set up the actual '
-						                   'X-Sheet Dragon project, go to the DragonFrame tab on the Sequence page'),
-						                  QtGui.QMessageBox.Ok)
+			if 'solan' in link and 'xsheet' in link:
+				# we could use lots of warnings likethis
+				QtGui.QMessageBox.information(self, 'Creating X-Sheets',
+											  ('The X-Sheet folder has been created. To set up the actual '
+											   'X-Sheet Dragon project, go to the DragonFrame tab on the Sequence page'),
+											  QtGui.QMessageBox.Ok)
 
 	def _fix_stupid_buttons(self, entity_type, what, data, set_button=False, **kwargs):
 		self._log.debug('%s %s' % (entity_type, what))

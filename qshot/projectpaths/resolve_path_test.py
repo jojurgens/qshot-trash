@@ -116,14 +116,14 @@ def test_shot(m):
 
 def test_resolve2_projectname():
 	# how the hell to do this without db or folder lookup for none-standard paths
-	assert r2._resolve_projectname('R:/knutsen/asset/char/bob/model/dev/bob_model.ma')\
+	assert r2._r2_project('R:/knutsen/asset/char/bob/model/dev/bob_model.ma')\
 	       == 'knutsen'
-	assert r2._resolve_projectname('S:/pipeline/test_projects/qshot_test_project/asset/char/bob/model/dev/bob_model.ma') \
+	assert r2._r2_project('S:/pipeline/test_projects/qshot_test_project/asset/char/bob/model/dev/bob_model.ma') \
 	       == 'qshot_test_project'
-	assert r2._resolve_projectname('C:/qvisten/solan2/asset/char/bob/model/dev/bob_model.ma') \
+	assert r2._r2_project('C:/qvisten/solan2/asset/char/bob/model/dev/bob_model.ma') \
 	       == 'solan2'
 	try:
-		assert r2._resolve_projectname('//qfile02/feature/adventures_of_bobby_bang/workspace.mel') \
+		assert r2._r2_project('//qfile02/feature/adventures_of_bobby_bang/workspace.mel') \
 			   == 'sdlsjkdjksjdksjkdjksjd'
 	except r2.ResolveError as err:
 		assert str(err) == 'Windows drive letter paths only'

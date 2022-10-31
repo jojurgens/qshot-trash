@@ -53,7 +53,7 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 		# Remove drive and project folder from path. This assumes that the path
 		# is C:/big_commercial, N:/MyMovie or similar
 		path = Path(workfile)
-		path_base = resolve_path2.split_project(workfile)[1]
+		path_base = resolve_path2._r2_split_project(workfile)[1]
 
 		if  kwargs.get('force_create_new_record'):
 			# Note: ONLY use `force_create_new_record` when testing, or when you are

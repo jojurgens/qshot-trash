@@ -120,7 +120,7 @@ class SearchListWidget(QtGui.QWidget):
 		widget.setFilteredColumns([1])
 		widget.itemClicked.connect(lambda *x: self.itemClicked.emit(*x))
 		widget.entitySelectionChanged.connect(lambda x: self.entitySelectionChanged.emit(x))
-		widget._selectionChanged.connect(lambda x: self.onSelectionChanged(x))
+		widget.entitySelectionChanged.connect(lambda x: self.onSelectionChanged(x))
 		self.listWidget = widget
 
 		self.searchLine.textChanged.connect(self._onTextChanged)
@@ -142,6 +142,9 @@ class SearchListWidget(QtGui.QWidget):
 		self._log.nag('')
 		if qsettings is not None:
 			self.listWidget.saveSettings(qsettings)
+			
+	def onSelectionChanged(self, *args, **kwargs):
+		pass
 
 class AssetTocMenu(QtGui.QMenu):
 	requestReload = QtCore.Signal()

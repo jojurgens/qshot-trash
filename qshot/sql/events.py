@@ -53,7 +53,7 @@ from .base import DeclarativeBase, RequiredFieldMissing
 from .events_record import EventLog, DISABLE_META_COLUMN
 
 if qshot.database_config().sqlite:
-	NO_EVENTS2 = not qshot.database_config().sqlite_events
+	NO_EVENTS2 = True #not qshot.database_config().sqlite_events
 else:
 	NO_EVENTS2 = False
 

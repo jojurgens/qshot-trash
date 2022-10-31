@@ -62,7 +62,7 @@ class ProjectMenu(QtGui.QMenu):
 		]
 
 		self._addProjectActions(self, main_projects,
-								projectcache.filter('show_first_in_projectmenu', True))
+								projectcache.filter('show_first_in_projectmenu', False))
 		self.addSeparator()
 
 		# Commercials submenu
