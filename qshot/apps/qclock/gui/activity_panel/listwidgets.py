@@ -107,6 +107,8 @@ class ItemList(QtGui.QWidget):
 		self.listWidget.setHoverMode(xtreewidget.XTreeWidget.HoverMode.HoverItems)
 		self.listWidget.setHoverBackground(QtGui.QBrush(QtGui.QColor('darkgreen')))
 		self.listWidget.setFilteredColumns([0])
+		if not self._singleSelect:
+			self.listWidget.setSelectionMode(QtGui.QAbstractItemView.ExtendedSelection)
 
 	def _buildLayout(self):
 		self.mainLayout = QtGui.QVBoxLayout(self)
@@ -139,7 +141,7 @@ class ItemList(QtGui.QWidget):
 
 	def _propsChanged(self, props):
 		self.props = props
-		self.listWidget.clear()
+		#self.listWidget._clearXTreeWidget()
 		rows = self._applyFilters(self.props[self._what])
 		self.refreshList(rows)
 		if SHOW_DEBUG_LABEL:
@@ -150,12 +152,14 @@ class ItemList(QtGui.QWidget):
 
 	def refreshList(self, rows):
 		with BlockAppSignals():
-			self.listWidget.clear()
-			for entry in rows:
+			self.clear()
+			for i, entry in enumerate(rows): # enumerate is just for debug here
 				# Filter what rows will be displayed so that we hide inactive or
 				# none-qshot items where applicable. This ought to be done inside
 				# the listWidget, but I'm to lazy to figure out how
 				self.addItem(entry)
+			if self.guiState.get('searchText'):
+				self.listWidget.filterItems(self.guiState['searchText'])
 
 	def addItem(self, entry):
 		text = self._displayValue(entry)
@@ -167,6 +171,9 @@ class ItemList(QtGui.QWidget):
 			item.setIcon(0, icon)
 		self.listWidget.setFirstItemColumnSpanned(item, True) # meh
 		return item
+
+	def clear(self):
+		self.listWidget._clearXTreeWidget()
 
 	def _displayValue(self, data):
 		return data[self._columnName]
@@ -249,16 +256,6 @@ class ActivityList(ProjectList):
 		else:
 			return qicons.shotgun.Task.QIcon
 
-	def refreshList(self, rows):
-		with BlockAppSignals():
-			self.listWidget.clear()
-			self._rootItems = {}
-			for entry in rows:
-				# Filter what rows will be displayed so that we hide inactive or
-				# none-qshot items where applicable. This ought to be done inside
-				# the listWidget, but I'm to lazy to figure out how
-				self.addItem(entry)
-
 	def addItem(self, entry):
 		if entry['qs_entity_type'] and entry['qs_asset_type']:
 			parent = self._getRootItem('qshot_asset')
@@ -281,6 +278,10 @@ class ActivityList(ProjectList):
 		self.listWidget.setFirstItemColumnSpanned(item, True) # meh
 		return item
 
+	def clear(self):
+		super(ActivityList, self).clear()
+		self._rootItems = {}
+
 	def _getRootItem(self, what):
 		rootItems = {
 			'qshot_shot': 'Qshot Shot Tasks',
@@ -302,6 +303,8 @@ class TaskList(ItemList):
 	_defaultValues = {
 		'hideFinal': True
 	}
+	_singleSelect = False
+
 	def __init__(self, *args, **kwargs):
 		super(TaskList, self).__init__(*args, **kwargs)
 		from qshot.icons2 import shotgun

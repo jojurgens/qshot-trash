@@ -26,7 +26,8 @@ def find_or_create(user, task=None, entity=None, step='', date=None,
 	debug = debug or {}
 	task_is_new = True
 
-	if task or (entity and entity['entity_type']=='Task') or (entity is None and task):
+	if task or (entity and entity['entity_type']=='Task') \
+	   or (entity is None and task):
 		task = _base.resolve('Task', task or entity)
 		entity = api_task.linked_entity(task)
 		task_is_new = False
@@ -42,6 +43,7 @@ def find_or_create(user, task=None, entity=None, step='', date=None,
 		assert step
 		task = api_task.find_or_create(entity, step, debug=debug)
 		if debug.get('return_new'):
+			LOG.debug('Created new task %s' % task)
 			task, task_is_new = task
 
 	if not step:
@@ -60,6 +62,7 @@ def find_or_create(user, task=None, entity=None, step='', date=None,
 		work = work[0]
 		new = False
 		assert work.step==task.step
+		LOG.debug('Found existing entry: %s' % work)
 	else:
 		# Nah, it didn't. Create it
 		if entity.entity_type=='Asset':
@@ -89,6 +92,7 @@ def find_or_create(user, task=None, entity=None, step='', date=None,
 		if add_to_session or commit:
 			work.add_to_session(commit)
 		new = True
+		LOG.debug('Created %s' % work)
 
 	if return_type=='declarative' or commit is False:
 		return work
