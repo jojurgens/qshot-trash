@@ -71,7 +71,6 @@ def get_settings():
 		from . import _test_database
 		_SQLITE           = getattr(_test_database, '_SQLITE', _SQLITE)
 		_SQLITE_FILE      = getattr(_test_database, '_SQLITE_FILE', _SQLITE_FILE)
-		#_SQLITE_IN_MEMORY = getattr(_test_database, '_SQLITE_IN_MEMORY', _SQLITE_IN_MEMORY) and not _SQLITE_FILE
 		_DATABASE_URL     = getattr(_test_database, '_DATABASE_URL', _DATABASE_URL)
 
 
@@ -186,7 +185,7 @@ class DatabaseConfig(object):
 				self.test_db = True
 				db_settings = LOCAL_DATABASE_SETTINGS
 
-			elif db_settings or (self._use_test_db() and not _DATABASE_URL):
+			elif db_settings['test_db'] or (self._use_test_db() and not _DATABASE_URL):
 				self.test_db = True
 				db_settings = TEST_DATABASE_SETTINGS
 
