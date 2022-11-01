@@ -47,7 +47,11 @@ class Email(object):
 			if isinstance(usr, basestring):
 				resolved.append(usr)
 			elif usr.get('shortname') and usr.get('email'):
-				resolved.append('"{shortname}" <{email}>'.format(**usr))
+				try:
+					str(usr['shortname'])
+					resolved.append(u'"{shortname}" <{email}>'.format(**usr))
+				except UnicodeEncodeError:
+					resolved.append('"Someone" <{email}>'.format(**usr))
 			elif usr.get('email'):
 				resolved.append(usr['email'])
 			else:

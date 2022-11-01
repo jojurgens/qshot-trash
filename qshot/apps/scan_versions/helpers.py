@@ -87,7 +87,7 @@ def handle_error(message, args):
 		raise ExtractAovError(message)
 	except Exception as err:
 		qshot.report_exception()
-	LOG.critical(message)
+	print(message)
 	return 'FUCK', message
 
 """
