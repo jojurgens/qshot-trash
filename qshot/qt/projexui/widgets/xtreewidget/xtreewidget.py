@@ -4,6 +4,7 @@
 Extends the base QTreeWidget class with additional methods.
 """
 from __future__ import print_function
+from qshot.qsix import basestring
 
 # define authorship information
 __authors__         = ['Eric Hulser']
@@ -23,7 +24,9 @@ import os
 import re
 import weakref
 
-from qshot.qt.projexui._qt_hack import QtGui, QtCore, Signal, Slot, Property, wrapVariant, unwrapVariant
+from qshot.qt.projexui._qt_hack import (QtGui, QtCore, Qt,
+                                        Signal, Slot, Property,
+                                        wrapVariant, unwrapVariant)
 ##from xml.etree import ElementTree
 
 
@@ -56,10 +59,12 @@ QTreeView::branch:open:has-children {
     image: url("%s");
 }
 """
+
 class XTreeWidget(QtGui.QTreeWidget):
     """ Advanced QTreeWidget class. """
     projexui = True
     XTreeWidget = True
+    _dataColumn = 0
 
     __designer_icon__ = resources.find('img/ui/tree.png')
 
@@ -72,17 +77,14 @@ class XTreeWidget(QtGui.QTreeWidget):
     itemMiddleDoubleClicked = Signal(object, int)
     itemRightDoubleClicked  = Signal(object, int)
     loadStarted             = Signal(object)
-    _selectionChanged        = Signal(list) # jj
-    xSelectionChangedSignalWithItems = Signal(list) # jj
+    _selectionChanged       = Signal(list) # jj
+    selectionChangedItems   = Signal(list)
+    selectionChangedData    = Signal(list)
 
     HoverMode = enum('NoHover', 'HoverRows', 'HoverItems')
     TraverseMode = enum('DepthFirst', 'BreadthFirst')
 
-    def __init__(self, parent, delegateClass=None):
-        if parent==-1:
-            parent = None
-        else:
-            assert parent is not None
+    def __init__(self, parent=None, delegateClass=None):
         super(XTreeWidget, self).__init__(parent)
 
         if delegateClass is None:
@@ -154,10 +156,10 @@ class XTreeWidget(QtGui.QTreeWidget):
 
         self.destroyed.connect(self.__destroyLockedView)
 
-    def __collectFilterTerms( self,
-                              mapping,
-                            item = None,
-                            level = 0 ):
+    def __collectFilterTerms(self,
+                             mapping,
+                             item = None,
+                             level = 0 ):
         """
         Generates a list of filter terms based on the column data for the \
         items in the tree.  If no parent is supplied, then the top level items \
@@ -930,10 +932,10 @@ class XTreeWidget(QtGui.QTreeWidget):
                     caseSensitive   | <bool>
         """
         # joju:
-                # Not totaly sure about this - XTreeWidget displays first column but
-                # filters on second? We're supposed to be able to call self.setFilteredColumns([0]),
-                # but does that work?
-                # I think `filterColumnsHack` is a very oold hack to deal wit this, but I'm not completely sure
+        # Not totaly sure about this - XTreeWidget displays first column but
+        # filters on second? We're supposed to be able to call self.setFilteredColumns([0]),
+        # but does that work?
+        # I think `filterColumnsHack` is a very oold hack to deal wit this, but I'm not completely sure
 
         # create a dictionary of options
         if type(terms) != dict:
@@ -1418,11 +1420,24 @@ class XTreeWidget(QtGui.QTreeWidget):
         self._downState = None
         self._downColumn = None
 
-        # Emit `selectionChangedSignal`. We use `mouseReleaseEvent`
-                # instead of `selectionChanged` for this, to avoid firing while
-                # the user is drag selecting multiple rows.
-        selectedItems = self.selectedItems()
-        self.selectionChangedSignal.emit(selectedItems)
+        # Emit `selectionChangedItems` and `selectionChangedData`.
+        # We use `mouseReleaseEvent` instead of `selectionChanged` for
+        # this, to avoid firing while the user is drag selecting multiple rows.
+        items = self.selectedItems()
+        self.selectionChangedItems.emit(items)
+
+        data = []
+        for item in items:
+            itemData = item.data(self._dataColumn, QtCore.Qt.UserRole)
+            if itemData:
+                itemData.pop('icon')
+                data.append(itemData)
+        if not data:
+            for item in items:
+                values = [item.text(i) for i in range(self.columnCount())]
+                data.append(values)
+        self.selectionChangedData.emit(data)
+
 
     def moveCursor(self, cursorAction, modifiers):
         """
@@ -1681,6 +1696,9 @@ class XTreeWidget(QtGui.QTreeWidget):
         """
         self.setColumnCount(len(columns))
         self.setHeaderLabels(columns)
+
+    def __setters(self):
+        pass
 
     def setColumnEditingEnabled(self, column, state=True):
         """
@@ -1962,6 +1980,9 @@ class XTreeWidget(QtGui.QTreeWidget):
         :param      state | <bool>
         """
         self._usePopupToolTip = state
+
+    def __stuff(self):
+        pass
 
     def showGrid( self ):
         """
@@ -2296,10 +2317,10 @@ class XTreeWidget(QtGui.QTreeWidget):
     x_useDragPixmaps    = Property(bool, useDragPixmaps, setUseDragPixmaps)
     x_usePopupToolTip   = Property(bool,
                                    usePopupToolTip,
-                                       setUsePopupToolTip)
+                                   setUsePopupToolTip)
     x_showGridColumns   = Property(bool,
                                    showGridColumns,
-                                       setShowGridColumns)
+                                   setShowGridColumns)
     x_showHighlights    = Property(bool, showHighlights, setShowHighlights)
 
     x_resizeToContentsInteractive = Property(bool,
@@ -2307,44 +2328,160 @@ class XTreeWidget(QtGui.QTreeWidget):
                                              setResizeToContentsInteractive)
     x_maximumFilterLevel = Property(int,
                                     maximumFilterLevel,
-                                        setMaximumFilterLevel)
+                                    setMaximumFilterLevel)
 
 # define the designer properties
 __designer_plugins__ = [XTreeWidget]
 
 
-class XTreeWidget2022(XTreeWidget):
+class XTreeWidget2(XTreeWidget):
     """
-    Refactoring selection stuff, but keeping it in a separate class so we
-    don't break existing widgets while working on this
+    Refactoring stuff, but keeping it in a separate class so we
+    don't break existing widgets while working on this. Parts of this is staken from
     """
-    _selectionChangedSignalWithItems = Signal(list)
+    def selectedData(self):
+        return [x.data(self._dataColumn, Qt.UserRole)
+                for x in self.selectedItems()]
 
-    def mouseReleaseEvent(self, event):
-        super(XTreeWidget2022, self).mouseReleaseEvent(event)
+    def selectByValue(self, values):#, emitSignals=True):
+        import qshot.qgrid.methods as qgrid_methods
 
-        # Emit `selectionChangedSignal`. We use `mouseReleaseEvent`
-        # instead of `selectionChanged` for this, to avoid firing while
-        # the user is drag selecting multiple rows.
-        selectedItems = self.selectedItems()
-        self.selectionChangedSignal.emit(selectedItems)
+        indexes = []
+        model = self.model()
+        # Row data will always be dicts, but whether these include an `id` entry
+        # or just `code` may vary. For now, we'll just match on code
+        codes = [x['code'] for x in values]
+        self.selectedItems
+        for rownum in range(model.rowCount()):
+            item = model.index(rownum, self._dataColumn).internalPointer()
+            data = item.data(Qt.UserRole)
+            if rowData['code'] in codes:
+                indexes.append(index)
+        #self._log.debug(u'%i indexes - values=%s' % (len(indexes), unicode(values)))
 
+        qgrid_methods.selectIndexes(self, indexes, blockSignals=True)
+
+    #def populate(self, values):
+    #    self.clear()
+    #    if not values:
+    #        return
+    #
+    #    for entry in values:
+    #        if entry in (None, ''):
+    #            continue
+    #        elif isinstance(entry, basestring):
+    #            name = entry
+    #            icon = None
+    #        elif isinstance(entry, dict):
+    #            name = entry.get('name', entry['code'])
+    #            icon = entry.get('icon')
+    #        else:
+    #            name, icon = entry
+    #
+    #        # Not totally sure about this - XTreeWidget displays first column but
+    #        # filters on second? We're supposed to be able to call self.setFilteredColumns([0]),
+    #        # but does that work?
+    #        item = xtree.XTreeWidgetItem(self, [name, name])
+    #        item.setFixedHeight(20)
+    #        item.setData(self._dataColumn, Qt.UserRole, entry)
+    #        if icon:
+    #            if isinstance(icon, qicons.Icon):
+    #                icon = icon.getQIcon()
+    #            elif isinstance(icon, basestring):
+    #                icon = qicons.Icon(icon).getQIcon()
+    #            else:
+    #                icon = icon
+    #            item.setIcon(0, icon)
+    #
+    #        # This has the same effect
+    #        #item.setData(0, Qt.DisplayRole, entry)
+    #        #item.setData(1, Qt.EditRole, entry)
+    #        #item.setData(0, Qt.UserRole, {'code': entry})
+    #        # second columns is used for filtering??
+    #        #item.setData(1, Qt.DisplayRole, entry)
+    #_populateXListFilterWidget = lambda slf, *x: slf.populate(*x)
+
+def itemFactory(tree, parent, data, textColumn='text'):#, filterColumn=''):
+    #for row in data:
+    text = data[textColumn]
+    #text = self._displayValue(entry)
+    item = XTreeWidgetItem(parent, [text])
+    item.setData(XTreeWidget2._dataColumn, Qt.UserRole, data) # used when emitting selection
+    #item.setData(1, Qt.EditRole, text) # used for filtering text
+    #icon = self._getIcon(entry)
+    if data.get('icon'):
+        item.setIcon(0, data['icon'])
+    tree.setFirstItemColumnSpanned(item, True) # meh
+    return item
 
 def _demo():
+    from qshot.lib.debug import ANIMALS, THINGS
+    from qshot.qt import qtwidgets2 as qtw
+
     from qshot.qt import QtGui
     qapp = QtGui.QApplication([])
-    widget = XTreeWidget(-1)
 
-    header=QtGui.QTreeWidgetItem(["Tree KJKJIK KBHKLHJLKJH LKJLK HLKJKLHIUIUIU","First","secondo"])
-    widget.setHeaderItem(header)
 
-    root = QtGui.QTreeWidgetItem(widget, ["root"])
-    A = QtGui.QTreeWidgetItem(root, ["A"])
-    barA = QtGui.QTreeWidgetItem(A, ["bar", "i", "ii"])
-    bazA = QtGui.QTreeWidgetItem(A, ["baz", "a", "b"])
-    widget.expandToDepth(1)
+    simpleTree = XTreeWidget2(None)
 
+    header = QtGui.QTreeWidgetItem(['Number', 'Name', 'Backwards'])
+    simpleTree.setHeaderItem(header)
+
+    B = QtGui.QTreeWidgetItem(simpleTree, ['Things'])
+    for i, x in enumerate(THINGS):
+        QtGui.QTreeWidgetItem(B, [str(i+1), x, x[::-1]])
+
+    A = QtGui.QTreeWidgetItem(simpleTree, ['Animals'])
+    for i, x in enumerate(ANIMALS):
+        QtGui.QTreeWidgetItem(A, [str(i+1), x, x[::-1]])
+
+    simpleTree.expandToDepth(1)
+    # -------------------------------------------------------------------------
+
+
+    def populateFunkyTree(tree):
+        tree.clear()
+        from qshot.icons2 import randomIcon
+        data = []
+        for groupLabel in ('billy', 'bobby', 'benny'):
+            group = itemFactory(funkyTree, funkyTree, {'name': groupLabel}, 'name')
+            for i in range(1, 11):
+                num = '%02d' % i
+                data = {'code': i, 'name': 'Row %02d' %i, 'icon': randomIcon().QIcon}
+                itemFactory(funkyTree, group, data, 'name')
+            tree.expandToDepth(1)
+
+    def reloadTree(tree):
+        populateFunkyTree(tree)
+
+    funkyTree = XTreeWidget2(None)
+    header = QtGui.QTreeWidgetItem(['name'])
+    funkyTree.setHeaderItem(header)
+    populateFunkyTree(funkyTree)
+    # -------------------------------------------------------------------------
+
+    def selectionChanged(label, data):
+        if isinstance(data, list):
+            label.setText(str(data).replace("u'", "'"))
+        else:
+            label.setText(str(data).replace("u'", "'"))
+
+    with qtw.Widget(size=(700, 600)) as widget:
+        with qtw.HBoxLayout(widget):
+            with qtw.VBoxLayout(children=[simpleTree]) as lay1:
+                with qtw.Label(widget) as label:
+                    simpleTree.selectionChangedData.connect(
+                                            lambda x, lbl=label: selectionChanged(lbl, x))
+            with qtw.VBoxLayout(children=[funkyTree]) as lay1:
+                with qtw.Label(widget) as label:
+                    funkyTree.selectionChangedData.connect(
+                                            lambda x, lbl=label: selectionChanged(lbl, x))
+                qtw.PushButton('Reload', clicked=lambda: reloadTree(funkyTree))
     widget.show()
+
+
+
     qapp.exec_()
+
 if __name__=='__main__':
     _demo()

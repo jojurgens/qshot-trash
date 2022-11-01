@@ -96,7 +96,7 @@ class ItemList(QtGui.QWidget):
 			self.debugLabel.setStyleSheet('color:grey')
 
 	def _buildListWidget(self):
-		self.listWidget = xtreewidget.XTreeWidget2022(self)
+		self.listWidget = xtreewidget.XTreeWidget2(self)
 		header = xtreewidget.XTreeWidgetItem(['',"Name"])
 		self.listWidget.setHeaderItem(header)
 
@@ -133,7 +133,7 @@ class ItemList(QtGui.QWidget):
 
 	def _connectSignals(self):
 		self.searchLine.textChanged.connect(self._searchTextChanged)
-		self.listWidget._selectionChangedSignalWithItems.connect(self.selectionChanged)
+		self.listWidget.selectionChangedData.connect(self.selectionChanged)
 		if self.checkBoxes:
 			for propt, box in self.checkBoxes.items():
 				box.clicked.connect(
@@ -162,10 +162,11 @@ class ItemList(QtGui.QWidget):
 				self.listWidget.filterItems(self.guiState['searchText'])
 
 	def addItem(self, entry):
+		tree = self.listWidget
 		text = self._displayValue(entry)
-		item = xtreewidget.XTreeWidgetItem(self.listWidget, [self._displayValue(entry)])
-		item.setData(1, Qt.UserRole, entry) # used when emitting selection
-		item.setData(1, Qt.EditRole, text) # used for filtering text
+		item = xtreewidget.XTreeWidgetItem(tree, [self._displayValue(entry)])
+		item.setData(tree._dataColumn, Qt.UserRole, entry) # used when emitting selection
+		#item.setData(1, Qt.EditRole, text) # used for filtering text
 		icon = self._getIcon(entry)
 		if icon:
 			item.setIcon(0, icon)
@@ -192,8 +193,7 @@ class ItemList(QtGui.QWidget):
 		self.listWidget.filterItems(text)
 		self.setToolTip(pprint.pformat(self.guiState))
 
-	def selectionChanged(self, items):
-		data = [item.data(1, Qt.UserRole) for item in items]
+	def selectionChanged(self, data):
 		self.guiState['selected'] = [entry['id'] for entry in data]
 
 		if data:
