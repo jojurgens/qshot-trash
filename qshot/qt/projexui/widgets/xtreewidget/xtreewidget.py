@@ -147,7 +147,7 @@ class XTreeWidget(QtGui.QTreeWidget,
         self._hoverMode             = XTreeWidget.HoverMode.NoHover
 
         # And more stuff
-        self._selectionData = None
+        self._previousSelection = None
 
         # load exporters from the system
         for exporter in XExporter.plugins(XExporter.Flags.SupportsTree):
@@ -1808,6 +1808,44 @@ class XTreeWidget2(XTreeWidget):
 
 def itemFactory(tree, parent, data, textColumn='text'):#, filterColumn=''):
     #for row in data:
+
+    def clear(self):
+        """
+        Removes all the items from this tree widget.  This will go through
+        and also destroy any XTreeWidgetItems prior to the model clearing
+        its references.
+        """
+        # Store the data for currently selected items, so that we may restore
+        # selction after loading new data in tree
+        self._previousSelection = self.selectedData(stripIcons=True)
+        super(XTreeWidget2, self).clear()
+    def selectedData(self, stripIcons=False):
+        data = []
+        items = self.selectedItems()
+        for item in items:
+            itemData = item.data(self._dataColumn, QtCore.Qt.UserRole)
+            if itemData:
+                if stripIcons:
+                    itemData.pop('icon', None)
+                data.append(itemData)
+        if not data:
+            for item in items:
+                values = [item.text(i) for i in range(self.columnCount())]
+                data.append(values)
+        return data
+
+    def selectByValue(self, values, column='code'):
+        iterator = QtGui.QTreeWidgetItemIterator(self)
+        found = []
+        previousSelection = [x[column] for x in self._previousSelection]
+        while iterator.value():
+            item = iterator.value()
+            item.data(self._dataColumn, Qt.UserRole)
+            if item.data(0, Qt.UserRole).get(column) in previousSelection:
+                item.setSelected(True)
+            else:
+                item.setSelected(False)
+            iterator += 1
     text = data[textColumn]
     #text = self._displayValue(entry)
     item = XTreeWidgetItem(parent, [text])
