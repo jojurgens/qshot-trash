@@ -26,7 +26,7 @@ import weakref
 
 from qshot.qt.projexui._qt_hack import (QtGui, QtCore, Qt,
                                         Signal, Slot, Property,
-                                        wrapVariant, unwrapVariant)
+                                        wrapVariant)#, unwrapVariant
 ##from xml.etree import ElementTree
 
 
@@ -42,7 +42,7 @@ from qshot.qt.projexui.xpainter import XPainter
 
 from xtreewidgetdelegate import XTreeWidgetDelegate
 from xtreewidgetitem import XTreeWidgetItem
-from xloaderitem import XLoaderItem
+##from xloaderitem import XLoaderItem
 
 COLUMN_FILTER_EXPR = re.compile('((\w+):([\w,\*]+|"[^"]+"?))')
 
@@ -60,7 +60,20 @@ QTreeView::branch:open:has-children {
 }
 """
 
-class XTreeWidget(QtGui.QTreeWidget):
+# The original XTreeWidget class contains an insane amount of methods that
+# makes navigating it quite difficult. So we've dumped a lot methods off
+# in a separate file. This includes some 30 setter and getter methods that
+# simply change private properties on the class and nothing else - as well
+# as methods for exporting data to XML, saving/restoring state using
+# XML (not terribly useful, but we might refactor some of that
+# functionality in the future), and drag'n drop
+import xtreewidget_mixins as mixins
+
+class XTreeWidget(QtGui.QTreeWidget,
+                  mixins.SettersAndGettersMixin,
+                  mixins.SaveRestoreMixin,
+                  mixins.ExporterMixin,
+                  mixins.DragDropMixin):
     """ Advanced QTreeWidget class. """
     projexui = True
     XTreeWidget = True
@@ -132,6 +145,9 @@ class XTreeWidget(QtGui.QTreeWidget):
         self._hoverBackground       = None
         self._hoverForeground       = None
         self._hoverMode             = XTreeWidget.HoverMode.NoHover
+
+        # And more stuff
+        self._selectionData = None
 
         # load exporters from the system
         for exporter in XExporter.plugins(XExporter.Flags.SupportsTree):
@@ -264,13 +280,6 @@ class XTreeWidget(QtGui.QTreeWidget):
                     filteredColumns = filterColumnsHack
                 else:
                     filteredColumns = self._filteredColumns
-
-                ##print("item.data(0, QtCore.Qt.DisplayRole)", item.data(0, QtCore.Qt.DisplayRole))
-                ##print("item.data(0, QtCore.Qt.EditRole)   ", item.data(0, QtCore.Qt.EditRole)   )
-                ##print("item.data(0, QtCore.Qt.UserRole)   ", item.data(0, QtCore.Qt.UserRole)   )
-                ##print("item.data(1, QtCore.Qt.DisplayRole)", item.data(1, QtCore.Qt.DisplayRole))
-                ##print("item.data(1, QtCore.Qt.EditRole)   ", item.data(1, QtCore.Qt.EditRole)   )
-                ##print("item.data(1, QtCore.Qt.UserRole)   ", item.data(1, QtCore.Qt.UserRole)   )
 
                 for column in filteredColumns:
                     # determine the check text based on case sensitivity
@@ -577,136 +586,6 @@ class XTreeWidget(QtGui.QTreeWidget):
 
         return menu
 
-    def dataCollector( self ):
-        """
-        Returns a method or function that will be used to collect mime data \
-        for a list of treewidgetitems.  If set, the method should accept a \
-        single argument for a list of items and then return a QMimeData \
-        instance.
-
-        :usage      |from qshot.qt.projexui.qt.QtCore import QMimeData, QWidget
-                    |from qshot.qt.projexui.widgets.xtreewidget import XTreeWidget
-                    |
-                    |def collectData(tree, items):
-                    |   data = QMimeData()
-                    |   data.setText(','.join(map(lambda x: x.text(0), items)))
-                    |   return data
-                    |
-                    |class MyWidget(QWidget):
-                    |   def __init__( self, parent ):
-                    |       super(MyWidget, self).__init__(parent)
-                    |
-                    |       self._tree = XTreeWidget(self)
-                    |       self._tree.setDataCollector(collectData)
-
-
-        :return     <function> || <method> || None
-        """
-        func = None
-        if self._dataCollectorRef:
-            func = self._dataCollectorRef()
-        if not func:
-            self._dataCollectorRef = None
-        return func
-
-    def defaultItemHeight(self):
-        """
-        Returns the default item height for this instance.
-
-        :return     <int>
-        """
-        return self._defaultItemHeight
-
-    def dragEnterEvent( self, event ):
-        """
-        Processes the drag drop event using the filter set by the \
-        setDragDropFilter
-
-        :param      event | <QDragEvent>
-        """
-        filt = self.dragDropFilter()
-        if not filt:
-            super(XTreeWidget, self).dragEnterEvent(event)
-            return
-
-        filt(self, event)
-
-    def dragMoveEvent( self, event ):
-        """
-        Processes the drag drop event using the filter set by the \
-        setDragDropFilter
-
-        :param      event | <QDragEvent>
-        """
-        filt = self.dragDropFilter()
-        if not filt:
-            super(XTreeWidget, self).dragMoveEvent(event)
-            return
-
-        filt(self, event)
-
-    def dragMultiPixmap( self ):
-        """
-        Returns the pixmap used to show multiple items dragged.
-
-        :return     <QtGui.QPixmap>
-        """
-        return self._dragMultiPixmap
-
-    def dragSinglePixmap( self ):
-        """
-        Returns the pixmap used to show single items dragged.
-
-        :return     <QtGui.QPixmap>
-        """
-        return self._dragSinglePixmap
-
-    def dragDropFilter( self ):
-        """
-        Returns a drag and drop filter method.  If set, the method should \
-        accept 2 arguments: a QWidget and a drag/drop event and process it.
-
-        :usage      |from qshot.qt.projexui.qt.QtCore import QEvent
-                    |
-                    |class MyWidget(QWidget):
-                    |   def __init__( self, parent ):
-                    |       super(MyWidget, self).__init__(parent)
-                    |
-                    |       self._tree = XTreeWidget(self)
-                    |       self._tree.setDragDropFilter(MyWidget.handleDragDrop)
-                    |
-                    |   @staticmethod
-                    |   def handleDragDrop(object, event):
-                    |       if ( event.type() == QEvent.DragEnter ):
-                    |           event.acceptProposedActions()
-                    |       elif ( event.type() == QEvent.Drop ):
-                    |           print 'dropping'
-
-        :return     <function> || <method> || None
-        """
-        filt = None
-        if self._dragDropFilterRef:
-            filt = self._dragDropFilterRef()
-
-        if not filt:
-            self._dragDropFilterRef = None
-
-        return filt
-
-    def dropEvent( self, event ):
-        """
-        Processes the drag drop event using the filter set by the \
-        setDragDropFilter
-
-        :param      event | <QDropEvent>
-        """
-        filt = self.dragDropFilter()
-        if not filt:
-            super(XTreeWidget, self).dropEvent(event)
-            return
-
-        filt(self, event)
-
     def edit(self, index, trigger, event):
         """
         Prompts the edit for the inputed index given a trigger and event.
@@ -740,61 +619,6 @@ class XTreeWidget(QtGui.QTreeWidget):
         if not self.signalsBlocked() and self.isSortingEnabled():
             self.sortingChanged.emit(index, self.header().sortIndicatorOrder())
 
-    def export(self, filename, exporter=None):
-        """
-        Exports the data from this tree to the given filename.
-
-        :param      filename | <str>
-        """
-        filename = nativestring(filename)
-        if exporter is None:
-            ext = os.path.splitext(filename)[1]
-            exporter = self.exporter(ext)
-
-        if exporter:
-            return exporter.exportTree(self, filename)
-        else:
-            return False
-
-    def exporter(self, ext):
-        """
-        Returns the exporter for this tree for the given extension.
-
-        :param      ext | <str>
-        """
-        return self._exporters.get(nativestring(ext))
-
-    def exporters(self):
-        """
-        Returns a list of exporters associated with this tree widget.
-
-        :return     [<projexui.xexporter.XExporter>, ..]
-        """
-        return self._exporters.values()
-
-    def exportAs(self, action):
-        """
-        Prompts the user to export the information for this tree based on the
-        available exporters.
-        """
-        plugin = self.exporter(unwrapVariant(action.data()))
-        if not plugin:
-            return False
-
-        ftypes = '{0} (*{1});;All Files (*.*)'.format(plugin.name(),
-                                                      plugin.filetype())
-        filename = QtGui.QFileDialog.getSaveFileName(self.window(),
-                                                     'Export Data',
-                                                     '',
-                                                     ftypes)
-
-        if type(filename) == tuple:
-            filename = filename[0]
-
-        if filename:
-            return self.export(nativestring(filename), exporter=plugin)
-        return False
-
     def eventFilter(self, obj, event):
         if obj == self.header() and \
            self.isResizeToContentsInteractive() and \
@@ -805,19 +629,6 @@ class XTreeWidget(QtGui.QTreeWidget):
                         obj.setResizeMode(c, obj.Interactive)
 
         return super(XTreeWidget, self).eventFilter(obj, event)
-
-    def isColumnEditingEnabled(self, column):
-        """
-        Sets whether or not the given column for this item should be editable.
-
-        :param      column | <int>
-
-        :return     <bool>
-        """
-        return self._columnEditing.get(column, True)
-
-    def isResizeToContentsInteractive(self):
-        return self._resizeToContentsInteractive
 
     def viewportEvent( self, event ):
         """
@@ -909,14 +720,6 @@ class XTreeWidget(QtGui.QTreeWidget):
         while out and out.childCount():
             out = out.child(out.childCount() - 1)
         return out
-
-    def filteredColumns( self ):
-        """
-        Returns the columns that are used for filtering for this tree.
-
-        :return     [<int>, ..]
-        """
-        return self._filteredColumns
 
     @Slot(str)
     def filterItems(self,
@@ -1030,23 +833,6 @@ class XTreeWidget(QtGui.QTreeWidget):
         if ( not found ):
             self.setColumnHidden(0, False)
 
-    def headerMenu(self):
-        """
-        Returns the menu to be displayed for this tree's header menu request.
-
-        :return     <QtGui.QMenu> || None
-        """
-        return self._headerMenu
-
-    def headerMenuColumn(self):
-        """
-        Returns the index of the column that is being edited for the header
-        menu.
-
-        :return     <int>
-        """
-        return self._headerIndex
-
     def headerSortAscending( self ):
         """
         Sorts the column at the current header index by ascending order.
@@ -1087,56 +873,6 @@ class XTreeWidget(QtGui.QTreeWidget):
         palette.setColor(palette.Highlight, clr.darker(110))
         self.setPalette(palette)
 
-    def hint( self ):
-        """
-        Returns the hint that will be rendered for this tree if there are no
-        items defined.
-
-        :return     <str>
-        """
-        return self._hint
-
-    def hintColor( self ):
-        """
-        Returns the color used for the hint rendering.
-
-        :return     <QtGui.QColor>
-        """
-        return self._hintColor
-
-    def hoverBackground( self ):
-        """
-        Returns the default hover background for this tree widget.
-
-        :return     <QtGui.QBrush> || None
-        """
-        return self._hoverBackground
-
-    def hoverForeground( self ):
-        """
-        Returns the default hover foreground for this tree widget.
-
-        :return     <QtGui.QBrush> || None
-        """
-        return self._hoverForeground
-
-    def hoverMode( self ):
-        """
-        Returns the hover mode for this tree widget.
-
-        :return     <XTreeWidget.HoverMode>
-        """
-        return self._hoverMode
-
-    def hoveredColumn( self ):
-        """
-        Returns the currently hovered column.  -1 will be returned if no
-        column is hovered.
-
-        :return     <int>
-        """
-        return self._hoveredColumn
-
     def hoveredItem(self):
         """
         Returns the currently hovered item.
@@ -1152,21 +888,6 @@ class XTreeWidget(QtGui.QTreeWidget):
 
         return out
 
-    def isArrowStyle( self ):
-        """
-        Returns whether or not the stylesheet is using arrows to group.
-
-        :return     <bool>
-        """
-        return self._arrowStyle
-
-    def isEditable( self ):
-        """
-        Returns whether or not this tree widget is editable or not.
-
-        :return     <bool>
-        """
-        return self._editable
 
     def keyPressEvent(self, event):
         if event.key() == QtCore.Qt.Key_Right:
@@ -1259,50 +980,6 @@ class XTreeWidget(QtGui.QTreeWidget):
                 self._lockedView = view
 
             self.__updateLockedView()
-
-    def maximumFilterLevel( self ):
-        """
-        Returns the maximum level from which the filtering of this tree's \
-        items should finish.
-
-        :return     <int> || None
-        """
-        return self._maximumFilterLevel
-
-    def mimeData(self, items):
-        """
-        Returns the mime data for dragging for this instance.
-
-        :param      items | [<QtGui.QTreeWidgetItem>, ..]
-        """
-        func = self.dataCollector()
-        if func:
-            return func(self, items)
-
-        data = super(XTreeWidget, self).mimeData(items)
-
-        # return defined custom data
-        if len(items) == 1:
-            try:
-                dragdata = items[0].dragData()
-            except AttributeError:
-                return data
-
-            if not data:
-                data = QtCore.QMimeData()
-
-            urls = []
-            for format, value in dragdata.items():
-                if format == 'url':
-                    urls.append(QtCore.QUrl(value))
-                else:
-                    data.setData(format, QtCore.QByteArray(value))
-
-            data.setUrls(urls)
-            return data
-
-        return data
-
     def moveEvent(self, event):
         super(XTreeWidget, self).moveEvent(event)
 
@@ -1426,16 +1103,7 @@ class XTreeWidget(QtGui.QTreeWidget):
         items = self.selectedItems()
         self.selectionChangedItems.emit(items)
 
-        data = []
-        for item in items:
-            itemData = item.data(self._dataColumn, QtCore.Qt.UserRole)
-            if itemData:
-                itemData.pop('icon')
-                data.append(itemData)
-        if not data:
-            for item in items:
-                values = [item.text(i) for i in range(self.columnCount())]
-                data.append(values)
+        data = self.selectedData(stripIcons=True)
         self.selectionChangedData.emit(data)
 
 
@@ -1556,122 +1224,6 @@ class XTreeWidget(QtGui.QTreeWidget):
         self.setUpdatesEnabled(True)
         self.header().blockSignals(False)
 
-    def restoreXml(self, xml):
-        """
-        Restores properties for this tree widget from the inputed XML.
-
-        :param      xml | <xml.etree.ElementTree.Element>
-
-        :return     <bool> success
-        """
-        if xml is None:
-            return False
-
-        self.setUpdatesEnabled(False)
-        self.blockSignals(True)
-
-        # restore column data
-        header = self.header()
-        xcolumns = xml.find('columns')
-        if xcolumns is not None:
-            for xcolumn in xcolumns:
-                name   = xcolumn.get('name')
-                index  = self.column(name)
-                vindex = int(xcolumn.get('visualIndex', index))
-                currvi = header.visualIndex(index)
-
-                # restore from name
-                if index == -1:
-                    continue
-
-                if currvi != vindex:
-                    header.moveSection(currvi, vindex)
-
-                self.setColumnHidden(index, xcolumn.get('hidden') == 'True')
-
-                if not self.isColumnHidden(index):
-                    width  = int(xcolumn.get('width', self.columnWidth(index)))
-                    self.setColumnWidth(index, width)
-
-        # restore order data
-        headerState = xml.get('headerState')
-        if headerState is not None:
-            state = QtCore.QByteArray.fromBase64(str(headerState))
-            self.header().restoreState(state)
-
-        sortColumn = int(xml.get('sortColumn', 0))
-        sortingEnabled = xml.get('sortingEnabled') == 'True'
-        sortOrder = QtCore.Qt.SortOrder(int(xml.get('sortOrder', 0)))
-
-        if sortingEnabled:
-            self.setSortingEnabled(sortingEnabled)
-            self.sortByColumn(sortColumn, sortOrder)
-
-        self.setUpdatesEnabled(True)
-        self.blockSignals(False)
-
-        return True
-
-    def restoreSettings(self, settings):
-        """
-        Restores properties for this tree widget from the inputed XML.
-
-        :param      xml | <xml.etree.ElementTree.Element>
-
-        :return     <bool> success
-        """
-        self.setUpdatesEnabled(False)
-        self.blockSignals(True)
-
-        # restore order data
-        headerState = unwrapVariant(settings.value('headerState'))
-        if headerState is not None:
-            state = QtCore.QByteArray.fromBase64(str(headerState))
-            self.header().restoreState(state)
-
-        sortingEnabled = unwrapVariant(settings.value('sortingEnabled'))
-        if sortingEnabled:
-            sortColumn = unwrapVariant(settings.value('sortColumn', 0))
-            sortOrder = QtCore.Qt.SortOrder(unwrapVariant(settings.value('sortOrder')))
-            self.setSortingEnabled(sortingEnabled)
-            self.sortByColumn(sortColumn, sortOrder)
-
-        self.setUpdatesEnabled(True)
-        self.blockSignals(False)
-
-    def saveSettings(self, settings):
-        """
-        Saves the data for this tree to the inputed xml entry.
-
-        :param      xml | <xml.etree.ElementTree.Element>
-
-        :return     <bool> success
-        """
-        # save order data
-        settings.setValue('headerState', wrapVariant(str(self.header().saveState().toBase64())))
-        settings.setValue('sortColumn', wrapVariant(str(self.sortColumn())))
-        settings.setValue('sortOrder', wrapVariant(str(int(self.sortOrder()))))
-        settings.setValue('sortingEnabled', wrapVariant(str(self.isSortingEnabled())))
-
-    def saveXml(self, xml):
-        """
-        Saves the data for this tree to the inputed xml entry.
-
-        :param      xml | <xml.etree.ElementTree.Element>
-
-        :return     <bool> success
-        """
-        if xml is None:
-            return False
-
-        # save order data
-        xml.set('headerState', str(self.header().saveState().toBase64()))
-        xml.set('sortColumn', str(self.sortColumn()))
-        xml.set('sortOrder', str(int(self.sortOrder())))
-        xml.set('sortingEnabled', str(self.isSortingEnabled()))
-
-        return True
-
     def setArrowStyle( self, state ):
         """
         Sets whether or not to use arrows for the grouping mechanism.
@@ -1697,9 +1249,6 @@ class XTreeWidget(QtGui.QTreeWidget):
         self.setColumnCount(len(columns))
         self.setHeaderLabels(columns)
 
-    def __setters(self):
-        pass
-
     def setColumnEditingEnabled(self, column, state=True):
         """
         Sets whether or not the given column for this item should be editable.
@@ -1708,65 +1257,6 @@ class XTreeWidget(QtGui.QTreeWidget):
                     state  | <bool>
         """
         self._columnEditing[column] = state
-
-    def setDataCollector( self, collector ):
-        """
-        Sets the method that will be used to collect mime data for dragging \
-        items from this tree.
-
-        :warning    The data collector is stored as a weak-reference, so using \
-                    mutable methods will not be stored well.  Things like \
-                    instancemethods will not hold their pointer after they \
-                    leave the scope that is being used.  Instead, use a \
-                    classmethod or staticmethod to define the collector.
-
-        :param      collector | <function> || <method> || None
-        """
-        if ( collector ):
-            self._dataCollectorRef = weakref.ref(collector)
-        else:
-            self._dataCollectorRef = None
-
-    def setDefaultItemHeight(self, height):
-        """
-        Sets the default item height for this instance.
-
-        :param      height | <int>
-        """
-        self._defaultItemHeight = height
-
-    def setDragMultiPixmap( self, pixmap ):
-        """
-        Returns the pixmap used to show multiple items dragged.
-
-        :param      pixmap | <QtGui.QPixmap>
-        """
-        self._dragMultiPixmap = pixmap
-
-    def setDragSinglePixmap( self, pixmap ):
-        """
-        Returns the pixmap used to show single items dragged.
-
-        :param     pixmap | <QtGui.QPixmap>
-        """
-        self._dragSinglePixmap = pixmap
-
-    def setDragDropFilter( self, ddFilter ):
-        """
-        Sets the drag drop filter for this widget.
-
-        :warning    The dragdropfilter is stored as a weak-reference, so using \
-                    mutable methods will not be stored well.  Things like \
-                    instancemethods will not hold their pointer after they \
-                    leave the scope that is being used.  Instead, use a \
-                    classmethod or staticmethod to define the dragdropfilter.
-
-        :param      ddFilter | <function> || <method> || None
-        """
-        if ddFilter:
-            self._dragDropFilterRef = weakref.ref(ddFilter)
-        else:
-            self._dragDropFilterRef = None
 
     def setEditable( self, state ):
         """
@@ -1797,14 +1287,6 @@ class XTreeWidget(QtGui.QTreeWidget):
         if ( isinstance(delegate, XTreeWidgetDelegate) ):
             delegate.setExtendsTree(state)
 
-    def setFilteredColumns( self, columns ):
-        """
-        Sets the columns that will be used for filtering of this tree's items.
-
-        :param      columns | [<int>, ..]
-        """
-        self._filteredColumns = columns
-
     def setGridPen( self, gridPen ):
         """
         Sets the pen that will be used when drawing the grid lines.
@@ -1828,38 +1310,6 @@ class XTreeWidget(QtGui.QTreeWidget):
             self.columnHiddenChanged.emit(column, state)
             self.executeDelayedItemsLayout()
 
-    def setHeaderMenu(self, menu):
-        """
-        Sets the menu to be displayed for this tree's header menu request.
-
-        :return     menu | <QtGui.QMenu> || None
-        """
-        self._headerMenu = menu
-
-    def setHoverBackground( self, brush ):
-        """
-        Sets the default hover background for this tree widget.
-
-        :param      brush | <QtGui.QBrush> || None
-        """
-        self._hoverBackground = QtGui.QBrush(brush)
-
-    def setHoverForeground( self, brush ):
-        """
-        Sets the default hover foreground for this tree widget.
-
-        :param      brush | <QtGui.QBrush> || None
-        """
-        self._hoverForeground = QtGui.QBrush(brush)
-
-    def setHoverMode( self, mode ):
-        """
-        Sets the hover mode for this tree widget.
-
-        :param      mode | <XTreeWidget.HoverMode>
-        """
-        self._hoverMode = mode
-
     def setHiddenColumns(self, hidden):
         """
         Sets the columns that should be hidden based on the inputed list of \
@@ -1870,22 +1320,6 @@ class XTreeWidget(QtGui.QTreeWidget):
         colnames = self.columns()
         for c, column in enumerate(colnames):
             self.setColumnHidden(c, column in hidden)
-
-    def setHint( self, hint ):
-        """
-        Sets the hint text that will be rendered when no items are present.
-
-        :param      hint | <str>
-        """
-        self._hint = hint
-
-    def setHintColor( self, color ):
-        """
-        Sets the color used for the hint rendering.
-
-        :param      color | <QtGui.QColor>
-        """
-        self._hintColor = color
 
     def setMaximumFilterLevel( self, level ):
         """
@@ -1963,26 +1397,6 @@ class XTreeWidget(QtGui.QTreeWidget):
         colnames = self.columns()
         for c, column in enumerate(colnames):
             self.setColumnHidden(c, column not in visible)
-
-    def setUseDragPixmaps( self, state ):
-        """
-        Returns whether or not to use the drag pixmaps when dragging.
-
-        :param     state | <bool>
-        """
-        self._useDragPixmaps = state
-
-    def setUsePopupToolTip( self, state ):
-        """
-        Sets whether or not the XPopupWidget should be used when displaying
-        a tool tip vs. the standard tooltip.
-
-        :param      state | <bool>
-        """
-        self._usePopupToolTip = state
-
-    def __stuff(self):
-        pass
 
     def showGrid( self ):
         """
@@ -2262,15 +1676,6 @@ class XTreeWidget(QtGui.QTreeWidget):
         """
         return self._useDragPixmaps
 
-    def usePopupToolTip( self ):
-        """
-        Returns whether or not the tooltips should be the standard one or
-        the XPopupWidget.
-
-        :return     <bool>
-        """
-        return self._usePopupToolTip
-
     def visibleColumns(self):
         """
         Returns a list of the visible column names for this widget.
@@ -2305,30 +1710,30 @@ class XTreeWidget(QtGui.QTreeWidget):
             return rect
         return rect
 
-    # define Qt properties
-    x_arrowStyle        = Property(bool, isArrowStyle, setArrowStyle)
-    x_defaultItemHeight = Property(int,  defaultItemHeight, setDefaultItemHeight)
-    x_hint              = Property(str,  hint, setHint)
-    x_showGrid          = Property(bool, showGrid, setShowGrid)
-    x_showGridRows      = Property(bool, showGridRows, setShowGridRows)
-    x_showRichText      = Property(bool, showRichText, setShowRichText)
-    x_editable          = Property(bool, isEditable, setEditable)
-    x_extendsTree       = Property(bool, extendsTree,  setExtendsTree)
-    x_useDragPixmaps    = Property(bool, useDragPixmaps, setUseDragPixmaps)
-    x_usePopupToolTip   = Property(bool,
-                                   usePopupToolTip,
-                                   setUsePopupToolTip)
-    x_showGridColumns   = Property(bool,
-                                   showGridColumns,
-                                   setShowGridColumns)
-    x_showHighlights    = Property(bool, showHighlights, setShowHighlights)
-
-    x_resizeToContentsInteractive = Property(bool,
-                                             isResizeToContentsInteractive,
-                                             setResizeToContentsInteractive)
-    x_maximumFilterLevel = Property(int,
-                                    maximumFilterLevel,
-                                    setMaximumFilterLevel)
+   ### define Qt properties
+   ##x_arrowStyle        = Property(bool, isArrowStyle, setArrowStyle)
+   ##x_defaultItemHeight = Property(int,  defaultItemHeight, setDefaultItemHeight)
+   ##x_hint              = Property(str,  hint, setHint)
+   ##x_showGrid          = Property(bool, showGrid, setShowGrid)
+   ##x_showGridRows      = Property(bool, showGridRows, setShowGridRows)
+   ##x_showRichText      = Property(bool, showRichText, setShowRichText)
+   ##x_editable          = Property(bool, isEditable, setEditable)
+   ##x_extendsTree       = Property(bool, extendsTree,  setExtendsTree)
+   ##x_useDragPixmaps    = Property(bool, useDragPixmaps, setUseDragPixmaps)
+   ##x_usePopupToolTip   = Property(bool,
+   ##                               usePopupToolTip,
+   ##                               setUsePopupToolTip)
+   ##x_showGridColumns   = Property(bool,
+   ##                               showGridColumns,
+   ##                               setShowGridColumns)
+   ##x_showHighlights    = Property(bool, showHighlights, setShowHighlights)
+   ##
+   ##x_resizeToContentsInteractive = Property(bool,
+   ##                                         isResizeToContentsInteractive,
+   ##                                         setResizeToContentsInteractive)
+   ##x_maximumFilterLevel = Property(int,
+   ##                                maximumFilterLevel,
+   ##                                setMaximumFilterLevel)
 
 # define the designer properties
 __designer_plugins__ = [XTreeWidget]
