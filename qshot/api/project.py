@@ -199,6 +199,10 @@ def get_project_logo(projectname):
 		return qicons.qvisten.kutoppen
 	elif 'reven' in projectname:
 		return qicons.qvisten.reven
+	elif 'bukkene' in projectname:
+		return qicons.qvisten.bukkene
+	elif 'sperm' in projectname:
+		return qicons.qvisten.spermageddon
 	elif 'kardemomme' in projectname or projectname=='demo_project':
 		return qicons.qvisten.kardemommeby
 	else:
