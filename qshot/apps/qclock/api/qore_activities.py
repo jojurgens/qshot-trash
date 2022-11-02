@@ -46,18 +46,18 @@ def _fucking_unicode(text):
 		text2.append(x2)
 	return ''.join(text2)
 
-"""
- # 1 Egen sykdom (egenmelding) (hele dager)
- # 2 Egen sykdom (sykemelding)
- # 3 Sykt barn
- # 4 Ferie (Permanent employees only)
- # 5 Ferie (Freelancers)
- # 6 Godkjent avspasering (hele dager)
- # 7 Godkjent permisjon (uten lønn)
- # 8 Godkjent permisjon m/lønn
- # 9 Ammefri
- # 11 Off Work (freelancer)
-"""
+TIME_OFF_ACTIVITIES = [
+ u'1 Egen sykdom (egenmelding) (hele dager)',
+ u'2 Egen sykdom (sykemelding)',
+ u'3 Sykt barn',
+ u'4 Ferie (Permanent employees only)',
+ u'5 Ferie (Freelancers)',
+ u'6 Godkjent avspasering (hele dager)',
+ u'7 Godkjent permisjon (uten lønn)',
+ u'8 Godkjent permisjon m/lønn',
+ u'9 Ammefri',
+ u'11 Off Work (freelancer)',
+]
 def get_fm_activity_hours(conditions=None, qshot_activities=True,
 						  get_qshot_projects=False):
 	# Always recycle connection
@@ -86,11 +86,11 @@ def get_fm_activity_hours(conditions=None, qshot_activities=True,
 
 	activities2 = []
 	for row in activities:
-		row2 = {}
+		row2 = {'hello': 'qore_activities.get_fm_activity_hours 1'}
 		for k, v in row.items():
 			if '.' in k:
 				key, subkey = k.split('.')
-				row2.setdefault(key, {})
+				row2.setdefault(key, {'hello': 'qore_activities.get_fm_activity_hours 2'})
 				row2[key][subkey] = v
 			else:
 				row2[k] = v
@@ -114,7 +114,7 @@ def add_fm_activity_hours_row(project, activity, user, year, month):
 		('sheet_year',         year),
 		('sheet_month',        month),
 		('sheet_activity_id',  activity['id']),
-		('activity_number',    activity['Number']),
+		('activity_number',    activity.get('number', activity.get('Number', -666))),
 		('sheet_employee_id',  user['fm']),
 		('activity_name',      activity_name),
 		('activity_label',     activity['label']),

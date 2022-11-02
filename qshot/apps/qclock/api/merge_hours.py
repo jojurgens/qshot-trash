@@ -8,6 +8,7 @@ import qshot
 from qshot import helpers as h, constants as c
 from . import qshot_hours as qs_read
 from . import qore_hours as fm_read
+from . import qore_activities
 
 class FmActivityRow(qshot.sdict):
 	def __init__(self, data):
@@ -132,6 +133,9 @@ def _get_fm_hours(user, dates=None):
 
 	grouped = {}
 	for row in fm_horizontal:
+		# I fucking hate this
+		if any([x in row['code'] for x in qore_activities.TIME_OFF_ACTIVITIES]):
+			continue # ferie etc
 		key = (row['activity_number'], row['project_id'], row['activity']['label'])
 		grouped.setdefault(key, [])
 		grouped[key].append(row)
@@ -148,7 +152,7 @@ def _get_fm_hours(user, dates=None):
 	if duplicates:
 		print('\n'.join(text))
 		try:
-			raise ArithmeticError('Duplicate Qore rows on %s, %s' 
+			raise ArithmeticError('Duplicate Qore rows on %s, %s'
 								  % (user['code'],
 									 dt.datetime.now().strftime('%Y-%m-%d')))
 		except:
