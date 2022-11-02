@@ -86,11 +86,11 @@ def get_fm_activity_hours(conditions=None, qshot_activities=True,
 
 	activities2 = []
 	for row in activities:
-		row2 = {}
+		row2 = {'hello': 'qore_activities.get_fm_activity_hours 1'}
 		for k, v in row.items():
 			if '.' in k:
 				key, subkey = k.split('.')
-				row2.setdefault(key, {})
+				row2.setdefault(key, {'hello': 'qore_activities.get_fm_activity_hours 2'})
 				row2[key][subkey] = v
 			else:
 				row2[k] = v
@@ -114,7 +114,7 @@ def add_fm_activity_hours_row(project, activity, user, year, month):
 		('sheet_year',         year),
 		('sheet_month',        month),
 		('sheet_activity_id',  activity['id']),
-		('activity_number',    activity['Number']),
+		('activity_number',    activity.get('number', activity.get('Number', -666))),
 		('sheet_employee_id',  user['fm']),
 		('activity_name',      activity_name),
 		('activity_label',     activity['label']),
