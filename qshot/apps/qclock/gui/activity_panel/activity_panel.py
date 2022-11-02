@@ -5,6 +5,8 @@ import time
 import datetime as dt
 import qshot
 from qshot import loggers
+from qshot import icons2 as qicons
+from qshot.qt import qtawesome
 from qshot.apps.qclock_old import qshot_readers
 
 try:
@@ -356,7 +358,7 @@ class Api(object):
 	_log = loggers.getLogger(_LOGNAME + '.Api')
 
 	def get_qshot_projects(self):
-		qshot_projects = execute_query('SELECT id, fm, code, name'
+		qshot_projects = execute_query('SELECT id, fm, code, name, project_type'
 									   ' FROM Project'
 									   ' WHERE fm IS NOT NULL '
 									   '   AND retired = 0')
@@ -380,7 +382,14 @@ class Api(object):
 				fmpr['_is_qshot'] = False
 				fmpr['_qshot_project'] = None
 			fmpr['_is_active'] = fmpr['state'] = 'Active'
+			fmpr['icon'] = self._get_project_icon(fmpr)
 		return fm_projects
+
+	def _get_project_icon(self, project):
+		if project['_qshot_project']:
+			return qshot.api.project.guess_project_icon(project['_qshot_project'])
+		else:
+			return qshot.api.project.guess_project_icon(project['name'])
 
 	def get_activities(self, project, active_only=False, week=None, user=None):
 		self._log.debug('Fetch activities for project {code} ({id})'.format(**project))
@@ -405,14 +414,52 @@ class Api(object):
 											   for x in existing_activities_on_qa_hours]
 		else:
 			existing_activities_on_qa_hours = []
-		# Do some hacky updates
-		for ac in activities:
-			ac['_is_qshot']  = all([ac['qs_entity_type'], ac['qs_step']])
-			ac['_is_active'] = not ac['ended_task'] # fixme: also use starting_date?
-			ac['_is_added'] = ac['id'] in existing_activities_on_qa_hours
-			#if ac['_is_added']:
 
-		return activities
+		# Do some hacky updates - add icons and take care of sorting Qshot steps
+		from qshot.config.tasks.step import STEPS3
+		activity_dict = {}
+		for ac in activities:
+			update = {}
+			update['_is_qshot']  = all([ac['qs_entity_type'], ac['qs_step']])
+			update['_is_active'] = not ac['ended_task'] # fixme: also use starting_date?
+			update['_is_added'] = ac['id'] in existing_activities_on_qa_hours
+
+			if update['_is_qshot']:
+				if ac['qs_entity_type'].lower()=='sequence':
+					update['listwidget_group'] = 'sequence'
+				else:
+					update['listwidget_group'] = 'asset'
+				step = STEPS3._all.get(ac['qs_step'])
+				if step:
+					key = (ac['qs_entity_type'],
+						   (ac['qs_asset_type'] or ''),
+						   step.weight, step.code)
+				else:
+					key = (666, ac['qs_step'])
+			else:
+				key = (666, ac['label'])
+				update['listwidget_group'] = 'qore'
+
+			update['icon'] = self._get_activity_type_icon(ac)
+			ac.update(update)
+			activity_dict[key] = ac
+
+		activities_sorted = [activity_dict[key] for key in sorted(activity_dict)]
+		return activities_sorted
+
+	def _get_activity_type_icon(self, ac):
+		qshot_entity_type = (ac['qs_entity_type'] or '').lower()
+		if qshot_entity_type.lower()=='asset':
+			asset_type = (ac['qs_asset_type'] or '').lower()
+			if asset_type == 'char':
+				return qicons.qshot.action_pose
+			elif asset_type=='set':
+				return qtawesome.icon('ph.house', color='white', opacity=0.7)
+			return qicons.shotgun.Asset
+		elif qshot_entity_type.lower()=='sequence':
+			return qicons.shotgun.Shot
+		else:
+			return qicons.shotgun.Task
 
 	def get_tasks(self, project, activity):
 		# ToDo:

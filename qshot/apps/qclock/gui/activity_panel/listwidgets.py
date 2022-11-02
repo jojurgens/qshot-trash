@@ -188,7 +188,13 @@ class ItemList(QtGui.QWidget):
 		return data[self._columnName]
 
 	def _getIcon(self, data):
-		pass
+		icon = data['icon']
+		if isinstance(icon, QtGui.QIcon):
+			return icon
+		elif isinstance(icon, qicons.Icon):
+			return icon.QIcon
+		elif icon:
+			icon = qicons.Icon(icon).QIcon
 
 	def _changedFilters(self, what, state):
 		self.guiState[what] = state
@@ -250,31 +256,21 @@ class ActivityList(ProjectList):
 			rows2.append(row)
 		return rows2
 
-	def _getIcon(self, entry):
-		qshot_enity_type = (entry['qs_entity_type'] or '').lower()
-		if qshot_enity_type.lower()=='asset':
-			asset_type = (entry['qs_asset_type'] or '').lower()
-			if asset_type == 'char':
-				return qicons.qshot.action_pose.QIcon
-			elif asset_type=='set':
-				return qtawesome.icon('ph.house', color='white', opacity=0.7)
-			return qicons.shotgun.Asset.QIcon
-		elif qshot_enity_type.lower()=='sequence':
-			return qicons.shotgun.Shot.QIcon
-		else:
-			return qicons.shotgun.Task.QIcon
+##	def restoreSelection(self):
+##		if self.listWidget._previousSelectionForReal:
+##			self.listWidget.selectByValue(
+##				self.listWidget._previousSelectionForReal_text)
+##			#if any([ac['_is_qshot'] for ac in self.listWidget.selectedData()]):
+##			self.app.message_from_child(const.ITEM_CLICKED,
+##										{'what': self._what,
+##										 'value': self.listWidget.selectedData()})
 
 	def addItem(self, entry):
-		if entry['qs_entity_type'] and entry['qs_asset_type']:
-			parent = self._getRootItem('qshot_asset')
-		elif entry['qs_entity_type']:
-			parent = self._getRootItem('qshot_shot')
-		else:
-			parent = self._getRootItem('qore_activity')
+		parent = self._getRootItem(entry['listwidget_group'])
 
 		text = self._displayValue(entry)
 		item = xtreewidget.XTreeWidgetItem(parent, [self._displayValue(entry)])
-		item.setData(1, Qt.UserRole, entry) # used when emitting selection
+		item.setData(0, Qt.UserRole, entry) # used when emitting selection
 		item.setData(1, Qt.EditRole, text) # used for filtering text
 		if entry['_is_added'] or not entry['_is_active']:
 			item.setData(0, Qt.ForegroundRole, QtGui.QBrush(QtGui.QColor('grey'))) # used for filtering text
@@ -292,9 +288,9 @@ class ActivityList(ProjectList):
 
 	def _getRootItem(self, what):
 		rootItems = {
-			'qshot_shot': 'Qshot Shot Tasks',
-			'qshot_asset': 'Qshot Asset Tasks',
-			'qore_activity': 'Qore Activities'
+			'sequence': 'Qshot Seq Tasks',
+			'asset': 'Qshot Asset Tasks',
+			'qore': 'Qore Activities'
 		}
 		if what not in self._rootItems:
 			item = xtreewidget.XTreeWidgetItem(self.listWidget, [rootItems[what]])
