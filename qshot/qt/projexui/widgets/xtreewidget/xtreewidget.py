@@ -148,6 +148,9 @@ class XTreeWidget(QtGui.QTreeWidget,
 
         # And more stuff
         self._previousSelection = None
+        self._previousSelectionForReal = None
+        self._previousSelectionForReal_text = None
+        self._selectionColumn = None
 
         # load exporters from the system
         for exporter in XExporter.plugins(XExporter.Flags.SupportsTree):
@@ -1819,6 +1822,29 @@ def itemFactory(tree, parent, data, textColumn='text'):#, filterColumn=''):
         # selction after loading new data in tree
         self._previousSelection = self.selectedData(stripIcons=True)
         super(XTreeWidget2, self).clear()
+
+    def mouseReleaseEvent(self, event):
+        # Emit `selectionChangedItems` and `selectionChangedData`.
+        # We use `mouseReleaseEvent` instead of `selectionChanged` for
+        # this, to avoid firing while the user is drag selecting multiple rows.
+        items = self.selectedItems()
+        self.selectionChangedItems.emit(items)
+
+        data = []
+        for item in items:
+            itemData = item.data(self._dataColumn, QtCore.Qt.UserRole)
+            if itemData:
+                itemData.pop('icon', None)
+                data.append(itemData)
+        if not data:
+            for item in items:
+                values = [item.text(i) for i in range(self.columnCount())]
+                data.append(values)
+        self._previousSelectionForReal = self.selectedData()
+        self._previousSelectionForReal_text = [x.text(0) for x in self.selectedItems()]
+        self.selectionChangedData.emit(data)
+        super(XTreeWidget2, self).mouseReleaseEvent(event)
+
     def selectedData(self, stripIcons=False):
         data = []
         items = self.selectedItems()
@@ -1834,24 +1860,31 @@ def itemFactory(tree, parent, data, textColumn='text'):#, filterColumn=''):
                 data.append(values)
         return data
 
-    def selectByValue(self, values, column='code'):
+    def selectByValue(self, values, column=0):
         iterator = QtGui.QTreeWidgetItemIterator(self)
-        found = []
-        previousSelection = [x[column] for x in self._previousSelection]
+        ##if not values:
+        ##    values = self._previousSelectionForReal
+        if column:
+            values = [x[column] for x in values]
+        #else:
+        #    previousSelection = values
+
         while iterator.value():
             item = iterator.value()
-            item.data(self._dataColumn, Qt.UserRole)
-            if item.data(0, Qt.UserRole).get(column) in previousSelection:
+            if isinstance(column, int):
+                value = item.text(column)
+            else:
+                data = item.data(self._dataColumn, Qt.UserRole)
+                value = data.get(column)
+
+            if value in values:
                 item.setSelected(True)
             else:
                 item.setSelected(False)
             iterator += 1
     text = data[textColumn]
-    #text = self._displayValue(entry)
     item = XTreeWidgetItem(parent, [text])
     item.setData(XTreeWidget2._dataColumn, Qt.UserRole, data) # used when emitting selection
-    #item.setData(1, Qt.EditRole, text) # used for filtering text
-    #icon = self._getIcon(entry)
     if data.get('icon'):
         item.setIcon(0, data['icon'])
     tree.setFirstItemColumnSpanned(item, True) # meh

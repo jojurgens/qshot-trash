@@ -160,13 +160,21 @@ class ItemList(QtGui.QWidget):
 				self.addItem(entry)
 			if self.guiState.get('searchText'):
 				self.listWidget.filterItems(self.guiState['searchText'])
+			self.restoreSelection()
+
+	def restoreSelection(self):
+		if self.listWidget._previousSelectionForReal:
+			self.listWidget.selectByValue(
+				self.listWidget._previousSelectionForReal_text)
+			self.app.message_from_child(const.ITEM_CLICKED,
+										{'what': self._what,
+										 'value': self.listWidget.selectedData()})
 
 	def addItem(self, entry):
 		tree = self.listWidget
 		text = self._displayValue(entry)
-		item = xtreewidget.XTreeWidgetItem(tree, [self._displayValue(entry)])
+		item = xtreewidget.XTreeWidgetItem(tree, [text])
 		item.setData(tree._dataColumn, Qt.UserRole, entry) # used when emitting selection
-		#item.setData(1, Qt.EditRole, text) # used for filtering text
 		icon = self._getIcon(entry)
 		if icon:
 			item.setIcon(0, icon)
