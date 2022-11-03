@@ -9,7 +9,6 @@ import qshot.gui.columns.path_columns as path_columns
 import qshot.entities.task.page.task_menu as task_menu
 from qshot.entities.deadjob.page import getRenderType
 from qshot.entities.deadjob.page import deadjob_delegates
-from qshot.entities.deadjob.page import scratch
 
 
 from qshot import loggers
@@ -142,8 +141,42 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
 		}
 
 	def _dataSetter_statusSummary(self, x, xx, colConfig, rowData):
-		return scratch._dataSetter_statusSummary(self, x, xx, colConfig, rowData)
+		text = (
+			'<font color="{queue}">{QueuedChunks}</font>'
+			' {SuspendedChunks}'
+			' <font color="{rendering}">{RenderingChunks}</font>'
+			' <font color="{failed}">{FailedChunks}</font>'
+			' <font color="{completed}">{CompletedChunks}</font>'
+			).format(f1 = 'font color="',
+					 f2 = '</font>',
+					 queue = 'orange',
+					 suspended='grey',
+					 rendering = 'lightgreen',
+					 failed = 'pink',
+					 completed = 'lightblue',
+					**rowData)
+		longText = ('Queued: {QueuedChunks}, Suspended: {SuspendedChunks},'
+					' Rendering: {RenderingChunks}, Failed: {FailedChunks},'
+					' Completed: {CompletedChunks}'
+				.format(**rowData))
+		toolTip = """
+	<table>
+	  <tr><td>Queued:</td><td>{QueuedChunks}</td></td>
+	  <tr><td>Suspended:</td><td>{SuspendedChunks}</td></td>
+	  <tr><td>Rendering:</td><td>{RenderingChunks}</td></td>
+	  <tr><td>Failed:</td><td>{FailedChunks}</td></td>
+	  <tr><td>Completed:</td><td>{CompletedChunks}</td></td>""".format(**rowData)
 
+
+		return {
+			'value': longText,
+			'display': text,
+			'cellData-hello':   'r2r2r',
+			'tooltip': toolTip,
+			#'group': date.strftime('%A, %b %d'),
+			#'groupSort': 'Completed: ', # this not working - shows month number not string
+			'sort': rowData['CompletedChunks']
+			}
 def _help(column):
 	DOC = {
 		('status',    "The job's Qube status"),

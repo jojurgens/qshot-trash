@@ -81,8 +81,7 @@ class Page(entity_page.EntityPage):#, qshot.gui.pages.playback.PlaybackMixin):
 		dc = c.deadline
 
 		if what==c.grSave_saveTask:
-			from qshot.entities.deadjob.page import scratch
-			scratch.saveTask(self, args)
+			self.saveTask(args)
 
 		elif what==dc.open_destdir:
 			render_actions.open_dir('destpath', entities, self.widget)
@@ -157,3 +156,52 @@ class Page(entity_page.EntityPage):#, qshot.gui.pages.playback.PlaybackMixin):
 			except:
 				self._updateInfoStrip()
 		super(Page, self).afterGridSelectionChangedSlot(gridSelectionData)
+
+	def saveTask(self, args):
+		from qshot.sql.model import Task
+		import qshot.constants as c
+		#import qshot.api.task as api_task
+		self._log.debug('Save task')
+		self.widget.setCursor(Qt.BusyCursor)
+
+		status = args['entities'][0]['status']
+
+		tasks_ids = [t['id'] for t in args['entities']]
+		tasks = Task.find(Task.id.in_(tasks_ids))
+		for t in tasks:
+			t.status = status
+		Task.commit()
+
+		update_rows = []
+		for row in self.entities():
+			if row['task_id'] in tasks_ids:
+				update_rows.append({'id': row['id'], 'task_status': status})
+
+		assert c.QGRID_UPDATEROWS
+		self.pageGrid._gridUpdateRows(update_rows, caller='saveTask2018') # qclock
+		self.widget.setCursor(Qt.ArrowCursor)
+
+		# tried to implement the Rejected note popup, but the TaskStatus note
+		# thing is a pain and should be refactored first
+		"""
+		if status in ('rej','tfix','hld'):
+			from qshot.entities.note.create_task_status_notes \
+				 import CreateTaskStatusNoteDialog, create_taskstatus_note
+
+			#version_ids = sorted(set([x['version_id'] for x in self.selectedEntities()]))
+			#versions = qshot.api.resolve('Version', version_ids)
+
+			for task in tasks:
+				LOG.debug('Show CreateTaskStatusNoteDialog')
+				dialog = CreateTaskStatusNoteDialog(self.widget, args['step'],
+													ent, args['values']['status'])
+				dialog.create_taskstatus_note.connect(
+					lambda *x: create_taskstatus_note(self.widget, *x))
+				dialog.exec_()
+
+			if self.GUI.panels['noteWidget']:
+				# todo: Reload parent when this is called from subtab
+				self.GUI.panels['noteWidget'].reloadNotes()
+
+		# # #
+		"""
