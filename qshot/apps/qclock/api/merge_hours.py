@@ -136,7 +136,8 @@ def _get_fm_hours(user, dates=None):
 		# I fucking hate this
 		if any([x in row['code'] for x in qore_activities.TIME_OFF_ACTIVITIES]):
 			continue # ferie etc
-		key = (row['activity_number'], row['project_id'], row['activity']['label'])
+		key = (row['sheet_month'], row['activity_number'],
+			   row['project_id'], row['activity']['label'])
 		grouped.setdefault(key, [])
 		grouped[key].append(row)
 
@@ -145,8 +146,8 @@ def _get_fm_hours(user, dates=None):
 		if len(entries)>1:
 			for row in entries:
 				row['duplicate'] = True
-			text.append('{count} entries: {fm_employee[nickname]}'
-						' - {fm_project[code]}/{activity[label]}'
+			text.append(u'{count} entries: {fm_employee[nickname]}'
+						u' - {fm_project[code]}/{activity[label]}'
 			            .format(count=len(entries), **row))
 			duplicates[key] = entries
 	if duplicates:
