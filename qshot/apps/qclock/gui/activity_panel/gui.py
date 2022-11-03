@@ -185,6 +185,44 @@ class ActivityDialog(window.FunkyDialog):
 				self.restoreState(qsettings.value('state', 1))
 		qsettings.endGroup()
 
+	def _restoreListSelections(self):
+		"""
+		Runs when dialog is opened. This must happen AFTER context has been
+		set. This is a very inelegant hack, but it works, so hey
+		"""
+		projectList, activityList, taskList \
+			= self.projectList, self.activityList, self.taskList
+		selectedProjects = projectList.guiState.get('selected')
+		selectedActivities = self.activityList.guiState.get('selected')
+		selectedTasks = self.taskList.guiState.get('selected')
+
+		if selectedProjects:
+			projectList.listWidget.selectByValue(selectedProjects)
+			actuallySelected = projectList.listWidget.selectedData()
+			if actuallySelected:
+				self.app.message_from_child(
+					const.ITEM_CLICKED,
+					{'what': projectList._what,
+				 'value': actuallySelected[0]})
+
+				if selectedActivities:
+					activityList.listWidget.selectByValue(selectedActivities)
+					actuallySelected = activityList.listWidget.selectedData()
+					if actuallySelected:
+						self.app.message_from_child(
+							const.ITEM_CLICKED,
+							{'what': activityList._what,
+							 'value': actuallySelected[0]})
+
+						if selectedTasks:
+							taskList.listWidget.selectByValue(selectedTasks)
+							actuallySelected = taskList.listWidget.selectedData()
+							if actuallySelected:
+								self.app.message_from_child(
+									const.ITEM_CLICKED,
+									{'what': taskList._what,
+									 'value': actuallySelected})
+
 	def toggleDebugPanel(self):
 		if self.debugPanel.isHidden():
 			self.debugPanel.show()

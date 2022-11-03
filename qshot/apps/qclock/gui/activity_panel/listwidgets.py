@@ -207,8 +207,8 @@ class ItemList(QtGui.QWidget):
 		self.listWidget.filterItems(text)
 		self.setToolTip(pprint.pformat(self.guiState))
 
-	def selectionChanged(self, data):
-		self.guiState['selected'] = [entry['id'] for entry in data]
+	def _selectionChanged(self, data):
+		self.guiState['selected'] = self.listWidget._previousSelectionForReal_text
 
 		if data:
 			data = data[0] if self._singleSelect else data
