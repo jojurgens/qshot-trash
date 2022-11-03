@@ -1,12 +1,9 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime, argparse as _argparse
 
-if sys.version_info.major==3:
+if sys.version_info.major==3 or os.name == 'posix':
 	import pymysql
 	pymysql.install_as_MySQLdb()
-	_NO_GUI_PY3_HACK = True
-else:
-	_NO_GUI_PY3_HACK = False
 
 __version__ = '3.8.1-beta1'
 

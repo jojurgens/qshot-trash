@@ -184,11 +184,11 @@ def get_fm_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None,
 				qshot.RAISE_HELL(msg)
 		assert fh['sheet_employee_id'] == fh['fm_employee.id']
 
-		fh2 = {}
+		fh2 = {'hello': '20owe'}
 		for k, v in fh.items():
 			if '.' in k:
 				key, subkey = k.split('.')
-				fh2.setdefault(key, {})
+				fh2.setdefault(key, {'hello': '31e13'})
 				fh2[key][subkey] = v
 			else:
 				fh2[k] = v

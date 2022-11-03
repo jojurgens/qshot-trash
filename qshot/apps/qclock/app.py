@@ -268,14 +268,14 @@ class QClock(object):
 		widgets that also need to work with the Qshot version of this class"""
 		self._app_connect(widget)
 
-	def message_from_child(self, what_did, *args, **kwargs):
+	def message_from_child(self, action, *args, **kwargs):
 		"""
 		Lazy ass alternative to passing signals up from an widget all the
 		way up to the app, so that we don't have to chain a million QSignals.
 		Haven't decided yet how to do this properly - or if something like this
 		ought to be supported in the first place.
 		"""
-		self._log.info(what_did)
+		self._log.info(action)
 		if args:
 			assert len(args)==1
 			assert isinstance(args[0], dict)
@@ -283,7 +283,7 @@ class QClock(object):
 			kwargs = args[0]
 
 
-		if what_did in (const.POPUP_COMMENT_CHANGED,
+		if action in (const.POPUP_COMMENT_CHANGED,
 						const.EDIT_WEEKVIEW,
 						const.FORM_SAVED):
 			# Auto create new activity for new month when user edits it in gui
@@ -303,40 +303,40 @@ class QClock(object):
 										 value = args[0]['value'],
 										 rows = [row])
 
-		elif what_did==const.WEEK_CHANGED:
+		elif action==const.WEEK_CHANGED:
 			if kwargs['week'] != self.week:
 				self.set_context(week=kwargs['week'], force=True)
 
-		elif what_did==const.HIDE_EMPTY_CHANGED:
+		elif action==const.HIDE_EMPTY_CHANGED:
 			self.hide_empty = kwargs['hide_empty']
 			self.refresh_context(qclock_entries=True)
 
-		elif what_did==const.RETIRED_WORK:
+		elif action==const.RETIRED_WORK:
 			self.refresh_context(tasks=True)
 
-		elif what_did==const.COPY_PREVIOUS_WEEK:
+		elif action==const.COPY_PREVIOUS_WEEK:
 			return self.copy_previous_week()
 
-		#elif what_did in (const.EDIT_WEEKVIEW, const.FORM_SAVED):
+		#elif action in (const.EDIT_WEEKVIEW, const.FORM_SAVED):
 		#	self.weekview_edited(**kwargs)
 
-		elif what_did==const.SHOW_ADD_ACTIVITIES_DIALOG:
+		elif action==const.SHOW_ADD_ACTIVITIES_DIALOG:
 			self.window.showAddActivitiesDialog()
 
-		elif what_did==const.ADD_WEEKVIEW_ACTIVITY:
+		elif action==const.ADD_WEEKVIEW_ACTIVITY:
 			self.add_weekview_activity(**kwargs)
 
-		elif what_did in (const.ADD_RECENT_TASK,
+		elif action in (const.ADD_RECENT_TASK,
 						  const.ADD_USER_TASK):
 			self.add_weekview_activity(fm_project=None, activity=None,
-									   task=kwargs['task'])
+									   tasks=kwargs['tasks'])
 			self.refresh_context(tasks = True)
 
-		elif what_did=='subTabs_lazyWidgetBuilt':
+		elif action=='subTabs_lazyWidgetBuilt':
 			self.window._formBuilt(**args[0])
 
 		else:
-			raise Exception('Unknown operation: %s' % what_did)
+			raise Exception('Unknown operation: %s' % action)
 
 	something_happened = message_from_child
 	execute_command = message_from_child

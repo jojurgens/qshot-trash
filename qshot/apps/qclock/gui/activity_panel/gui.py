@@ -20,8 +20,6 @@ except ValueError:
 	from qshot.apps.qclock.config import constants as const
 
 from . import listwidgets
-if 'dev' in __file__:
-	reload(listwidgets) # yeah, I know
 
 SHOW_DEBUGPANEL = 'dev' in __file__.lower()
 

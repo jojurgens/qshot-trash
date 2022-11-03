@@ -262,13 +262,6 @@ class ActivityApp(App):
 		if clear_tasks:
 			args['tasks'] = []
 
-		#if not self.context or self.user != self.context.user: # or force?
-		#	args['recent_tasks'] = self.api.get_recent_tasks(self.user['id'])
-		#	args['user_tasks'] = self.api.get_user_tasks(self.user['id'])
-		#else:
-		#	args['recent_tasks'] = self.context.recent_tasks
-		#	args['user_tasks'] = self.context.user_tasks
-
 		self.context = Context(**args)
 		self.push_context()
 		return self.context
@@ -338,7 +331,7 @@ class ActivityApp(App):
 
 		elif what in (const.ADD_RECENT_TASK,
 					  const.ADD_USER_TASK):
-			self._parent_app.message_from_child(what, task=args)
+			self._parent_app.message_from_child(what, tasks=args)
 
 		elif what==const.COPY_PREVIOUS_WEEK:
 			self._parent_app.message_from_child(what)
@@ -368,6 +361,7 @@ class Api(object):
 		querystr = "SELECT * FROM qa_projects"
 		if state:
 			querystr += " WHERE state='%s'" % state
+		querystr += ' ORDER BY name'
 		fm_projects = execute_fm_query(querystr)
 		qs_projects = self.get_qshot_projects()
 		qs_projects = {x['fm']: x for x in qs_projects}
@@ -397,7 +391,6 @@ class Api(object):
 									  ' WHERE project_id=%i'
 									  ' ORDER BY name'
 									  % project['id'])
-
 
 		if user:
 			# Figuring out which week/month needs more work
@@ -556,4 +549,5 @@ def make_dialog(parent, parent_app, dont_close=False):
 	app.window = dialog
 
 	app.set_context()
+	dialog._restoreListSelections()
 	return dialog
