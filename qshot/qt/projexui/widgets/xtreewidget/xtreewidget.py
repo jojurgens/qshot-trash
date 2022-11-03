@@ -1106,10 +1106,6 @@ class XTreeWidget(QtGui.QTreeWidget,
         items = self.selectedItems()
         self.selectionChangedItems.emit(items)
 
-        data = self.selectedData(stripIcons=True)
-        self.selectionChangedData.emit(data)
-
-
     def moveCursor(self, cursorAction, modifiers):
         """
         Returns a QModelIndex object pointing to the next object in the
@@ -1742,75 +1738,12 @@ class XTreeWidget(QtGui.QTreeWidget,
 __designer_plugins__ = [XTreeWidget]
 
 
+
 class XTreeWidget2(XTreeWidget):
     """
     Refactoring stuff, but keeping it in a separate class so we
     don't break existing widgets while working on this. Parts of this is staken from
     """
-    def selectedData(self):
-        return [x.data(self._dataColumn, Qt.UserRole)
-                for x in self.selectedItems()]
-
-    def selectByValue(self, values):#, emitSignals=True):
-        import qshot.qgrid.methods as qgrid_methods
-
-        indexes = []
-        model = self.model()
-        # Row data will always be dicts, but whether these include an `id` entry
-        # or just `code` may vary. For now, we'll just match on code
-        codes = [x['code'] for x in values]
-        self.selectedItems
-        for rownum in range(model.rowCount()):
-            item = model.index(rownum, self._dataColumn).internalPointer()
-            data = item.data(Qt.UserRole)
-            if rowData['code'] in codes:
-                indexes.append(index)
-        #self._log.debug(u'%i indexes - values=%s' % (len(indexes), unicode(values)))
-
-        qgrid_methods.selectIndexes(self, indexes, blockSignals=True)
-
-    #def populate(self, values):
-    #    self.clear()
-    #    if not values:
-    #        return
-    #
-    #    for entry in values:
-    #        if entry in (None, ''):
-    #            continue
-    #        elif isinstance(entry, basestring):
-    #            name = entry
-    #            icon = None
-    #        elif isinstance(entry, dict):
-    #            name = entry.get('name', entry['code'])
-    #            icon = entry.get('icon')
-    #        else:
-    #            name, icon = entry
-    #
-    #        # Not totally sure about this - XTreeWidget displays first column but
-    #        # filters on second? We're supposed to be able to call self.setFilteredColumns([0]),
-    #        # but does that work?
-    #        item = xtree.XTreeWidgetItem(self, [name, name])
-    #        item.setFixedHeight(20)
-    #        item.setData(self._dataColumn, Qt.UserRole, entry)
-    #        if icon:
-    #            if isinstance(icon, qicons.Icon):
-    #                icon = icon.getQIcon()
-    #            elif isinstance(icon, basestring):
-    #                icon = qicons.Icon(icon).getQIcon()
-    #            else:
-    #                icon = icon
-    #            item.setIcon(0, icon)
-    #
-    #        # This has the same effect
-    #        #item.setData(0, Qt.DisplayRole, entry)
-    #        #item.setData(1, Qt.EditRole, entry)
-    #        #item.setData(0, Qt.UserRole, {'code': entry})
-    #        # second columns is used for filtering??
-    #        #item.setData(1, Qt.DisplayRole, entry)
-    #_populateXListFilterWidget = lambda slf, *x: slf.populate(*x)
-
-def itemFactory(tree, parent, data, textColumn='text'):#, filterColumn=''):
-    #for row in data:
 
     def clear(self):
         """
@@ -1862,12 +1795,8 @@ def itemFactory(tree, parent, data, textColumn='text'):#, filterColumn=''):
 
     def selectByValue(self, values, column=0):
         iterator = QtGui.QTreeWidgetItemIterator(self)
-        ##if not values:
-        ##    values = self._previousSelectionForReal
         if column:
             values = [x[column] for x in values]
-        #else:
-        #    previousSelection = values
 
         while iterator.value():
             item = iterator.value()
@@ -1882,6 +1811,149 @@ def itemFactory(tree, parent, data, textColumn='text'):#, filterColumn=''):
             else:
                 item.setSelected(False)
             iterator += 1
+
+    def __filterItems(self,
+                      terms,
+                      autoExpand=True,
+                      caseSensitive=False,
+                      parent=None,
+                      level=0,
+                      filterColumnsHack=None):
+        """
+        Filters the items in this tree based on the inputed keywords.
+
+        :param      terms           | {<int> column: [<str> term, ..], ..}
+                    autoExpand      | <bool>
+                    caseSensitive   | <bool>
+                    parent          | <QtGui.QTreeWidgetItem> || None
+
+        :return     <bool> | found
+        """
+        # make sure we're within our mex level for filtering
+        max_level = self.maximumFilterLevel()
+        if max_level != None and level > max_level:
+            return False
+
+        found = False
+        items = []
+
+        # collect the items to process
+        if not parent:
+            for i in range(self.topLevelItemCount()):
+                items.append(self.topLevelItem(i))
+        else:
+            for c in range(parent.childCount()):
+                items.append(parent.child(c))
+
+        for item in items:
+            # if there is no filter keywords, then all items will be visible
+            if not any(terms.values()):
+                found = True
+                item.setHidden(False)
+                if autoExpand:
+                    if item.parent() is not None or self.rootIsDecorated():
+                        item.setExpanded(True) # jj: this was set to False, so all were collapsed
+
+                self.__filterItems(terms,
+                                   autoExpand,
+                                   caseSensitive,
+                                   item,
+                                   level + 1,
+                                   filterColumnsHack=filterColumnsHack)
+
+            else:
+                # match all generic keywords
+                generic         = terms.get(-1, [])
+                generic_found   = dict((key, False) for key in generic)
+
+                # match all specific keywords
+                col_found  = dict((col, False) for col in terms if col != -1)
+
+                # look for any matches for any column
+                mfound = False
+                if filterColumnsHack and filterColumnsHack != self._filteredColumns:
+                        import qshot
+                        qshot.RAISE_HELL('filterColumnsHack')
+
+                for column in self._filteredColumns:
+                    # determine the check text based on case sensitivity
+                    editData = item.data(column, QtCore.Qt.EditRole)
+                    if isinstance(editData, basestring):
+                        text = editData
+                    elif not editData:
+                        continue
+                    else:
+                        text = editData[2]
+
+                    if not text:
+                        continue
+
+                    if caseSensitive:
+                        check = nativestring(editData)
+                    else:
+                        check = nativestring(editData).lower()
+
+                    specific = terms.get(column, [])
+
+                    # make sure all the keywords match
+                    for key in generic + specific:
+                        if not key:
+                            continue
+
+                        # look for exact keywords
+                        elif key.startswith('"') and key.endswith('"'):
+                            if key.strip('"') == check:
+                                if key in generic:
+                                    generic_found[key] = True
+
+                                if key in specific:
+                                    col_found[column] = True
+
+                        # look for ending keywords
+                        elif key.startswith('*') and not key.endswith('*'):
+                            if check.endswith(key.strip('*')):
+                                if key in generic:
+                                    generic_found[key] = True
+                                if key in specific:
+                                    col_found[column] = True
+
+                        # look for starting keywords
+                        elif key.endswith('*') and not key.startswith('*'):
+                            if check.startswith(key.strip('*')):
+                                if key in generic:
+                                    generic_found[key] = True
+                                if key in specific:
+                                    col_found[column] = True
+
+                        # look for generic keywords
+                        elif key.strip('*') in check:
+                            if key in generic:
+                                generic_found[key] = True
+                            if key in specific:
+                                col_found[column] = True
+
+                    mfound = all(col_found.values()) and \
+                        all(generic_found.values())
+                    if mfound:
+                        break
+
+                # if this item is not found, then check all children
+                if not mfound and (autoExpand or item.isExpanded()):
+                    mfound = self.__filterItems(terms,
+                                                autoExpand,
+                                                caseSensitive,
+                                                item,
+                                                level + 1)
+
+                item.setHidden(not mfound)
+
+                if mfound:
+                    found = True
+
+                if mfound and autoExpand and item.childCount():
+                    item.setExpanded(True)
+
+        return found
 
     def expandedCollapsedItems(self, textOnly=False):
         expanded, collapsed = [], []
@@ -1912,15 +1984,6 @@ def itemFactory(tree, parent, data, textColumn='text'):#, filterColumn=''):
                     item.setExpanded(True)
             iterator += 1
 
-
-    text = data[textColumn]
-    item = XTreeWidgetItem(parent, [text])
-    item.setData(XTreeWidget2._dataColumn, Qt.UserRole, data) # used when emitting selection
-    if data.get('icon'):
-        item.setIcon(0, data['icon'])
-    tree.setFirstItemColumnSpanned(item, True) # meh
-    return item
-
 def _demo():
     from qshot.lib.debug import ANIMALS, THINGS
     from qshot.qt import qtwidgets2 as qtw
@@ -1929,61 +1992,109 @@ def _demo():
     qapp = QtGui.QApplication([])
 
 
-    simpleTree = XTreeWidget2(None)
+    def createItem(tree, parent, data, textColumn='text'):
+        text = data[textColumn]
+        item = XTreeWidgetItem(parent, [text])
+        item.setData(XTreeWidget2._dataColumn, Qt.UserRole, data) # used when emitting selection
+        if data.get('icon'):
+            item.setIcon(0, data['icon'])
+        tree.setFirstItemColumnSpanned(item, True) # meh
+        return item
 
-    header = QtGui.QTreeWidgetItem(['Number', 'Name', 'Backwards'])
-    simpleTree.setHeaderItem(header)
 
-    B = QtGui.QTreeWidgetItem(simpleTree, ['Things'])
-    for i, x in enumerate(THINGS):
-        QtGui.QTreeWidgetItem(B, [str(i+1), x, x[::-1]])
+    class TextOnlyTree(XTreeWidget2):
+        def __init__(self, parent):
+            XTreeWidget2.__init__(self, parent)
 
-    A = QtGui.QTreeWidgetItem(simpleTree, ['Animals'])
-    for i, x in enumerate(ANIMALS):
-        QtGui.QTreeWidgetItem(A, [str(i+1), x, x[::-1]])
+            header = QtGui.QTreeWidgetItem(['Number', 'Name', 'Backwards'])
+            self.setHeaderItem(header)
+            self.setShowGrid(True)
+            self.populate()
 
-    simpleTree.expandToDepth(1)
+        def populate(self):
+            expanded, collapsed = self.expandedCollapsedItems(textOnly=True)
+
+            import datetime
+            timestr = datetime.datetime.now().strftime('%H-%M-%S')
+            self.clear()
+            B = QtGui.QTreeWidgetItem(self, ['Things'])
+            for i, x in enumerate(THINGS):
+                QtGui.QTreeWidgetItem(B, [timestr, x, x[::-1]])
+
+            A = QtGui.QTreeWidgetItem(self, ['Animals'])
+            for x in ANIMALS:
+                QtGui.QTreeWidgetItem(A, [timestr, x, x[::-1]])
+
+            if collapsed:
+                self.collapseItems(collapsed, expandOthers=True)
+            else:
+                self.expandToDepth(1)
+
+        def reload(self):
+            self.populate()
+            self.selectByValue(self._previousSelection, 1)
     # -------------------------------------------------------------------------
 
 
-    def populateFunkyTree(tree):
-        tree.clear()
-        from qshot.icons2 import randomIcon
-        data = []
-        for groupLabel in ('billy', 'bobby', 'benny'):
-            group = itemFactory(funkyTree, funkyTree, {'name': groupLabel}, 'name')
-            for i in range(1, 11):
-                num = '%02d' % i
-                data = {'code': i, 'name': 'Row %02d' %i, 'icon': randomIcon().QIcon}
-                itemFactory(funkyTree, group, data, 'name')
-            tree.expandToDepth(1)
+    class DataTree(XTreeWidget2):
+        def __init__(self, parent):
+            XTreeWidget2.__init__(self, parent)
 
-    def reloadTree(tree):
-        populateFunkyTree(tree)
+            header = QtGui.QTreeWidgetItem(['name'])
+            self.setHeaderItem(header)
+            self.highlightByAlternate()
+            self.setSelectionMode(QtGui.QAbstractItemView.ExtendedSelection)
+            self.populate()
 
-    funkyTree = XTreeWidget2(None)
-    header = QtGui.QTreeWidgetItem(['name'])
-    funkyTree.setHeaderItem(header)
-    populateFunkyTree(funkyTree)
+        def populate(self):
+            expanded, collapsed = self.expandedCollapsedItems(textOnly=True)
+            self.clear()
+            from qshot.icons2 import randomIcon
+            data = []
+            for groupLabel in ('billy', 'bobby', 'benny'):
+                group = createItem(self, self, {'name': groupLabel}, 'name')
+                for i in range(1, 11):
+                    num = '%02d' % i
+                    data = {
+                        'code': i,
+                        'name': '%s %02d' % (groupLabel, i),
+                        'icon': randomIcon().QIcon
+                    }
+                    createItem(self, group, data, 'name')
+
+            if collapsed:
+                self.collapseItems(collapsed, expandOthers=True)
+            else:
+                self.expandToDepth(1)
+
+        def reload(self):
+            self.populate()
+            self.selectByValue(self._previousSelection, 'name')
     # -------------------------------------------------------------------------
 
-    def selectionChanged(label, data):
+    def treeSelectionChanged(label, data):
         if isinstance(data, list):
-            label.setText(str(data).replace("u'", "'"))
+            text = '\n'.join([str(x).replace("u'", "'") for x in data])
+            label.setText(text)
         else:
             label.setText(str(data).replace("u'", "'"))
+
+    simpleTree = TextOnlyTree(None)
+    funkyTree = DataTree(None)
 
     with qtw.Widget(size=(700, 600)) as widget:
         with qtw.HBoxLayout(widget):
             with qtw.VBoxLayout(children=[simpleTree]) as lay1:
                 with qtw.Label(widget) as label:
                     simpleTree.selectionChangedData.connect(
-                                            lambda x, lbl=label: selectionChanged(lbl, x))
+                                            lambda x, lbl=label: treeSelectionChanged(lbl, x))
+                qtw.PushButton('Reload', clicked = simpleTree.reload)
+
             with qtw.VBoxLayout(children=[funkyTree]) as lay1:
                 with qtw.Label(widget) as label:
                     funkyTree.selectionChangedData.connect(
-                                            lambda x, lbl=label: selectionChanged(lbl, x))
-                qtw.PushButton('Reload', clicked=lambda: reloadTree(funkyTree))
+                                            lambda x, lbl=label: treeSelectionChanged(lbl, x))
+                qtw.PushButton('Reload', clicked = funkyTree.reload)
     widget.show()
 
 
