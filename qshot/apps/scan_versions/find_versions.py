@@ -69,7 +69,7 @@ if 1:
 		# Splitting find_filesystem_versions() into several functions but doing it in
 		# this ugly way to preserve diffing until refactor is done
 		if 1:
-			if step=='cache_anim':
+			if step in ('cache_anim', 'assetsim'):
 				# This was changed on Kardemomme and is now the new default:
 				# OLD: N:/kutoppen3/feature/output/cache_anim/q006.0/shots/q006.0_s005.0/v001/preview
 				# NEW: N:/kutoppen3/feature/output/cache_anim/q006.0/shots/q006.0_s005.0/main/v001/preview

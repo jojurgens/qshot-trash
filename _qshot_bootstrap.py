@@ -8,7 +8,7 @@ if sys.version_info.major==3:
 else:
 	_NO_GUI_PY3_HACK = False
 
-__version__ = '3.8.0c'
+__version__ = '3.8.0d'
 
 if 'maya' in __file__:
 	# alpha deploy system
@@ -211,7 +211,7 @@ GUI_STYLE = 'dark'
 
 _STARTED = datetime.datetime.now()
 USERNAME = os.getenv('USER', os.getenv('USERNAME', '')).lower() # huh - no username some times when called from Deadline
-##USERNAME = 'randi.vedeld'
+#USERNAME = 'randi.vedeld'
 
 HOSTNAME = socket.gethostname().lower()
 
