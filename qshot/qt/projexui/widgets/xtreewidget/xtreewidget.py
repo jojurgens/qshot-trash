@@ -1882,6 +1882,37 @@ def itemFactory(tree, parent, data, textColumn='text'):#, filterColumn=''):
             else:
                 item.setSelected(False)
             iterator += 1
+
+    def expandedCollapsedItems(self, textOnly=False):
+        expanded, collapsed = [], []
+
+        iterator = QtGui.QTreeWidgetItemIterator(self)
+        while iterator.value():
+            item = iterator.value()
+            if item.childCount():
+                if item.isExpanded():
+                    expanded.append(item)
+                else:
+                    collapsed.append(item)
+            iterator += 1
+        if textOnly:
+            expanded = [x.text(0) for x in expanded]
+            collapsed = [x.text(0) for x in collapsed]
+        return expanded, collapsed
+
+    def collapseItems(self, values, expandOthers=False):
+        # Just select by first column text. This needs improving
+        iterator = QtGui.QTreeWidgetItemIterator(self)
+        while iterator.value():
+            item = iterator.value()
+            if item.childCount():
+                if item.isExpanded() and item.text(0) in values:
+                    item.setExpanded(False)
+                elif expandOthers:
+                    item.setExpanded(True)
+            iterator += 1
+
+
     text = data[textColumn]
     item = XTreeWidgetItem(parent, [text])
     item.setData(XTreeWidget2._dataColumn, Qt.UserRole, data) # used when emitting selection

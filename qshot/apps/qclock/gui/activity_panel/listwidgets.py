@@ -133,15 +133,17 @@ class ItemList(QtGui.QWidget):
 
 	def _connectSignals(self):
 		self.searchLine.textChanged.connect(self._searchTextChanged)
-		self.listWidget.selectionChangedData.connect(self.selectionChanged)
+		self.listWidget.selectionChangedData.connect(self._selectionChanged)
+		self.listWidget.collapsed.connect(self._itemsExpandedCollapsed)
+		self.listWidget.expanded.connect(self._itemsExpandedCollapsed)
+
 		if self.checkBoxes:
 			for propt, box in self.checkBoxes.items():
 				box.clicked.connect(
-					lambda checkState, prp=propt: self._changedFilters(prp, checkState))
+					lambda checkState, prp=propt: self._filtersChanged(prp, checkState))
 
 	def _propsChanged(self, props):
 		self.props = props
-		#self.listWidget._clearXTreeWidget()
 		rows = self._applyFilters(self.props[self._what])
 		self.refreshList(rows)
 		if SHOW_DEBUG_LABEL:
@@ -151,6 +153,7 @@ class ItemList(QtGui.QWidget):
 		return rows
 
 	def refreshList(self, rows):
+		collapsed = self.guiState.get('collapsed')
 		with BlockAppSignals():
 			self.clear()
 			for i, entry in enumerate(rows): # enumerate is just for debug here
@@ -161,6 +164,8 @@ class ItemList(QtGui.QWidget):
 			if self.guiState.get('searchText'):
 				self.listWidget.filterItems(self.guiState['searchText'])
 			self.restoreSelection()
+			if collapsed:
+				self.listWidget.collapseItems(collapsed, expandOthers=True)
 
 	def restoreSelection(self):
 		if self.listWidget._previousSelectionForReal:
@@ -217,6 +222,10 @@ class ItemList(QtGui.QWidget):
 									{'what': self._what,
 									 'value': data})
 		self.setToolTip(pprint.pformat(self.guiState))
+
+	def _itemsExpandedCollapsed(self, indexes):
+		self.guiState['expanded'], self.guiState['collapsed'] = \
+			self.listWidget.expandedCollapsedItems(textOnly=True)
 
 
 class ProjectList(ItemList):
