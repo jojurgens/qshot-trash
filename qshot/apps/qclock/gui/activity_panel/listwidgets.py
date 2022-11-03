@@ -11,7 +11,7 @@ from qshot.api.project import guess_project_icon, get_project_icon
 from qshot import icons2 as qicons
 from qshot.qt import qtawesome
 
-SHOW_DEBUG_LABEL = True
+SHOW_DEBUG_LABEL = 'dev' in __file__.lower()
 
 try:
 	from ...config import constants as const
@@ -176,12 +176,12 @@ class ItemList(QtGui.QWidget):
 		self.guiState[what] = state
 		rows = self._applyFilters(self.props[self._what])
 		self.refreshList(rows)
-		self.setToolTip(pprint.pformat(self.guiState))
+		#self.setToolTip(pprint.pformat(self.guiState))
 
 	def _searchTextChanged(self, text):
 		self.guiState['searchText'] = text
 		self.listWidget.filterItems(text)
-		self.setToolTip(pprint.pformat(self.guiState))
+		#self.setToolTip(pprint.pformat(self.guiState))
 
 	def _selectionChanged(self, data):
 		self.guiState['selected'] = self.listWidget._previousSelectionForReal_text
@@ -192,7 +192,7 @@ class ItemList(QtGui.QWidget):
 		self.app.message_from_child(const.ITEM_CLICKED,
 									{'what': self._what,
 									 'value': data})
-		self.setToolTip(pprint.pformat(self.guiState))
+		#self.setToolTip(pprint.pformat(self.guiState))
 
 	def _itemsExpandedCollapsed(self, indexes):
 		self.guiState['expanded'], self.guiState['collapsed'] = \
