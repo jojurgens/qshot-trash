@@ -13,9 +13,17 @@ from qshot.entities.deadjob import deadjob_queries
 from qshot.entities.deadjob import deadjob_actions as render_actions
 
 
+class DeadJobLoadManager(entity_page.LoadManager):
+
+	def loadNotes(self, sourcedata):
+		# BUG 2022: Seems note panel may be loaded by both
+		#           NoteTab.loadPanel() and by LoadManager.loadNotes()
+		pass
+
+
 class Page(entity_page.EntityPage):#, qshot.gui.pages.playback.PlaybackMixin):
 	page_type = c.DEADLINE_PAGETYPE
-	#_loadManagerClass = DeadlineLoadManager
+	_loadManagerClass = DeadJobLoadManager
 
 	_config_overrides = {
 	    c.PAGE_CLASSES: {

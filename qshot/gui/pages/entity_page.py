@@ -127,6 +127,9 @@ class LoadManager(object):
 				pane.clearTabs()
 
 	def loadNotes(self, sourcedata):
+		# BUG 2022: Seems note panel may be loaded by both
+		#           NoteTab.loadPanel() and by LoadManager.loadNotes()
+
 		# TODO: Better testing of whether it's visible (not working w subtabs)
 		noteApp = self.page.noteApp()
 		if noteApp:

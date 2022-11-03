@@ -216,7 +216,7 @@ class NoteWidget(crap_widgets._NoteWidget):
 						checkBoxesBelowGrid.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
 																		QtGui.QSizePolicy.Minimum))
 
-						if pageType in ('Sequence', 'Version', 'PlayItem'):
+						if pageType in ('Sequence', 'Version', 'PlayItem', 'DeadJob'):
 							##cb = self.show_shotnotes_checkBox = \
 							##	QtGui.QCheckBox('Show Shit Notes')
 							tip = ('Show notes on all shots in sequence,'
