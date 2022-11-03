@@ -94,8 +94,6 @@ def run(project, shots, steps, render_rootdir='', render_dirs=None,
 		LOG.debug('render_dirs: %s' % render_dirs)
 
 	found_versions = []
-	if sorted(steps) == ['assetsim', 'cache_anim']:
-		steps = ['cache_anim']
 	for shot_id in shot_ids:
 		for step in steps:
 			try:
@@ -155,9 +153,16 @@ if __name__=='__main__':
 	run(**args.__dict__)
 
 """
+-project kutoppen3 -steps assetsim -shots q005.0_s004.0 -loglevel DEBUG -set_version_status rev -set_task_status view
+
+
+
+-project kutoppen3 -steps assetsim -shots q005.0_s004.0 -loglevel DEBUG -skip_thumbnails -manifest "N:/kutoppen3/feature/output/assetsim/q005.0/shots/q005.0_s004.0/main/v001/preview/_submitdata_2022-11-01_19.10.39.json" -render_dirs "N:/kutoppen3/feature/output/assetsim/q005.0/shots/q005.0_s004.0/main/v001/preview"
+-project kutoppen3 -steps assetsim -shots q005.0_s004.0 -loglevel DEBUG -skip_thumbnails -manifest "N:/kutoppen3/feature/output/assetsim/q005.0/shots/q005.0_s004.0/main/v001/preview/_submitdata_2022-11-01_19.10.39.json" -render_dirs "N:/kutoppen3/feature/output/assetsim/q005.0/shots/q005.0_s004.0/main/v001/preview" -set_version_status rev -set_task_status view
+-project kutoppen3 -steps assetsim -shots q005.0_s004.0 -loglevel DEBUG -thumbnail_only -manifest "N:/kutoppen3/feature/output/assetsim/q005.0/shots/q005.0_s004.0/main/v001/preview/_submitdata_2022-11-01_19.10.39.json" -render_dirs "N:/kutoppen3/feature/output/assetsim/q005.0/shots/q005.0_s004.0/main/v001/preview"
+
 -project heltsuper -steps cache_anim -shots q901.0_s001.0 -loglevel DEBUG -skip_thumbnails -manifest "//qfile02.qvisten.no/heltsuper/feature/output/cache_anim/q901.0/shots/q901.0_s001.0/main/v001/preview/_submitdata_2022-04-07_21.19.57.json" -render_dirs "//qfile02.qvisten.no/heltsuper/feature/output/cache_anim/q901.0/shots/q901.0_s001.0/main/v001/preview"
 -project heltsuper -steps cache_anim -shots q901.0_s001.0 -loglevel DEBUG -skip_thumbnails -manifest "//qfile02.qvisten.no/heltsuper/feature/output/cache_anim/q901.0/shots/q901.0_s001.0/main/v001/preview/_submitdata_2022-04-07_21.19.57.json" -render_dirs "//qfile02.qvisten.no/heltsuper/feature/output/cache_anim/q901.0/shots/q901.0_s001.0/main/v001/preview" -set_version_status rev -set_task_status view
-
 -project kutoppen3 -steps preview -shots q002.0_s001.0 q002.0_s002.0 q002.0_s003.0 q002.0_s004.0 q002.0_s005.0 q002.0_s006.0 q002.0_s007.0 q002.0_s008.0 -loglevel DEBUG
 
 """

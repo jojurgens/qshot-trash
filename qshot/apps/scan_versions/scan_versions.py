@@ -226,8 +226,9 @@ def _set_statuses(versions, set_version_status, set_task_status, step, shot):
 
 				if hasattr(task, 'comment'):
 					if os.getenv('ID'):
-						task.comment = ("Status set to %s by job %s/qshot-scan_versions on %s"
-							            % (set_task_status, os.getenv('ID'), datetime.datetime.now()))
+						task.comment = ("Status set to %s by job %s/qshot-scan_versions (%s) on %s"
+							            % (set_task_status, os.getenv('ID'), qshot.__version__,
+										   datetime.datetime.now()))
 					elif task.comment and task.comment.startswith('Status set by Deadline'):
 						task.comment = None
 			LOG.info('INFO: Finished updating %s' % task)
