@@ -3,7 +3,6 @@ import time
 import sys, os
 import qshot
 from qshot.qt import QtGui,QtCore,Qt
-
 import inspect
 
 tm = time.time()
@@ -94,11 +93,8 @@ class SearchListWidget(QtGui.QWidget):
 		self.searchLine.setPlaceholderText('Filter Items')
 
 		widget = xtree.XTreeWidget(self)
-		#isinstance(widget, XTreeWidget)
-		#widget.se
 		header = QtGui.QTreeWidgetItem(['',"Name"])
 		widget.setHeaderItem(header)
-		#widget.header().hide()
 
 		widget.setColumnWidth(0, 40)
 		widget.setMouseTracking(True)

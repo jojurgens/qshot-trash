@@ -2,7 +2,7 @@ import sys
 sys.path.insert(0, r'C:\qvisten_pipeline\qshot')
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.widgets.lineEdit import ClearableLineEdit
-from qshot.qt.projexui.xtreewidget import XTreeWidget
+from qshot.qt.projexui.widgets.xtreewidget import XTreeWidget
 
 
 class LogWidget(QtGui.QWidget):
@@ -40,7 +40,7 @@ class LogWidget(QtGui.QWidget):
 			data[1] = '   '+data[1]
 		if data[0]=='3':
 			data[1] = '      '+data[1]
-		item = QtGui.QTreeWidgetItem(parent, data)	
+		item = QtGui.QTreeWidgetItem(parent, data)
 		#item.setData()
 		return item
 
@@ -48,12 +48,12 @@ class LogWidget(QtGui.QWidget):
 
 if __name__=='__main__':
 	qapp = QtGui.QApplication([])
-	logWidget = LogWidget(None, ['a','b'])	
+	logWidget = LogWidget(None, ['a','b'])
 
 	tree = logWidget.tree
 	tree.header().hide()
-	tree.setColumnWidth(0, 30)	
-	tree.setColumnWidth(1, 150)		
+	tree.setColumnWidth(0, 30)
+	tree.setColumnWidth(1, 150)
 
 	data = (['Group1', [('1', 'Level 1 message'),
 	                   ('2', 'Level 2 message'),
@@ -64,7 +64,7 @@ if __name__=='__main__':
 	                       ['3', 'Make wing'],
 	                       ['1', 'Make Buildings'],
 	                       ['2', 'Make House'],
-	                       ['3', 'Make Door'], 
+	                       ['3', 'Make Door'],
 	                       ['3', 'Make Window']]])
 
 	for group, rows in data:
@@ -72,7 +72,7 @@ if __name__=='__main__':
 		tree.setFirstItemColumnSpanned(groupItem, True)
 		for row in rows:
 			logWidget.addRow(groupItem, row)
-	
+
 	group = logWidget.addRow(tree, ['','Banana'])
 	# do thing
 	logWidget.addRow(group, ['1','I did something'])

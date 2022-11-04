@@ -9,7 +9,7 @@ from qshot import constants as c
 import qshot.icons2 as qicons
 from qshot import loggers
 import qshot.config as CONFIG
-import qshot.qt.projexui.xtreewidget as xtree
+import qshot.qt.projexui.widgets.xtreewidget as xtree
 
 import qshot.qgrid.methods as qgrid_methods
 import qshot.gui.sidebar.sidebar_filters as sbf
