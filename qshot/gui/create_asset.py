@@ -394,8 +394,8 @@ other systems won't find it.
 from qshot import Path
 def resolve_asset_from_path(path):
 	path = Path(path)
-	asstype = resolve_path2.asset_type(path)
-	step = resolve_path2.asset_step(path, errors='warn')
+	asstype = resolve_path2._res2_asset_type(path)
+	step = resolve_path2._res2_asset_step(path, errors='warn')
 	assetname = resolve_path2.asset(path)
 	is_image = path.ext.lower()[1:] in FILETYPES_IMAGE
 	is_3d_file = path.ext.lower()[1:] in FILETYPES_3D
