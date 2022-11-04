@@ -47,6 +47,7 @@ class Page(entity_page.EntityPage):#, qshot.gui.pages.playback.PlaybackMixin):
 		self._renderPageDialog = None
 
 	def runCommand(self, name, args=None):
+		self._log.debug('Run commmand: %s' % name)
 		# New Command thing that includes entities and stuff with args and
 		# auto discovers what action to run
 		if name=='allVersionsToolbar':
@@ -60,20 +61,6 @@ class Page(entity_page.EntityPage):#, qshot.gui.pages.playback.PlaybackMixin):
 		super(Page, self).buildPage(subtabNameHack)
 		if self.GUI.isSubTab():
 			self._buildInfoStrip()
-
-	def loadSubtab(self, entities, *x, **xx):
-		from . import scratch
-		toolbarFilters = self.toolBar.getFilters()
-
-		scratch.loadSubTab(self, entities,
-						   arnold_only=toolbarFilters['arnold_only'],
-						   last_7_days=toolbarFilters['last_7_days'],
-						   exclude_preview=toolbarFilters['exclude_preview'],
-						   exclude_failed=toolbarFilters['exclude_failed'],
-						   limit_shots=toolbarFilters['limit_shots_value'] if toolbarFilters['limit_shots'] else 0)
-		self._current_filters = entities
-		if self.GUI.isSubTab():
-			self._updateInfoStrip()
 
 	def _command_delegator(self, what, args):
 		entities = self._pageSelectedEntities()
