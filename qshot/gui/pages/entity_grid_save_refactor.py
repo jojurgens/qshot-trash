@@ -326,16 +326,31 @@ def saveTask2018(self, args):
 				injectData[linkId] = t
 			self.pageGrid.gridUpdater._updateChildTasks(injectData)
 
-	from qshot.entities.note.create_task_status_notes import show_taskstatus_notes_dialog
-	note = show_taskstatus_notes_dialog(self.widget, self.page_type,
-                                        args['step'], currentSelection,
-                                        args['values'])
-	if note and self.GUI.panels['noteWidget']:
-		# todo: Reload parent when this is called from subtab
-		self.GUI.panels['noteWidget'].reloadNotes()
-
-	if args['step']=='anim' and all([e.get('status')=='apr' for e in args['entities']]):
-		self._command_delegator(c.SUBMIT_CACHE, {'show_question': True,
-												 'message': 'Do you want to submit a final cache of approved shots?' })
-
 	self.widget.setCursor(Qt.ArrowCursor)
+	showNoteDialog(self, args, currentSelection)
+
+def showNoteDialog(self, args, currentSelection):
+	"""
+	Show Note dialog if new status is Rejected, TechFix or Pause
+	"""
+	import qshot.entities.note.create_task_status_notes as crnote
+	status = args['values']['status']
+	if status in crnote._SHOW_DIALOG_WHEN_SETTING_STATUSES:
+		note = crnote.showTaskStatusNotesDialog(
+			parent = self.widget,
+			entity_type = self.page_type,
+			step = args['step'],
+			entities = currentSelection,
+			status = status
+		)
+		if note and self.rightPane:
+			# todo: Reload parent when this is called from subtab
+			crnote._reloadNotePanelUglyHack(self)
+
+	if args['step'] == 'anim' and all([e.get('status') == 'apr' for e in args['entities']]):
+		self._command_delegator(
+			action = c.SUBMIT_CACHE,
+			args = {
+				'show_question': True,
+				'message': 'Do you want to submit a final cache of approved shots?'
+			})
