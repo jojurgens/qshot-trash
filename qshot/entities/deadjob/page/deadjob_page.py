@@ -77,6 +77,9 @@ class Page(entity_page.EntityPage):#, qshot.gui.pages.playback.PlaybackMixin):
 		elif what==dc.play:
 			self.cmd_play()
 
+		elif what==dc.go_to_shot:
+			self.goToShot(**args)
+
 		elif what == dc.command:
 			"""
 			SuspendJob -  Suspend a queued, rendering, or pending job.
