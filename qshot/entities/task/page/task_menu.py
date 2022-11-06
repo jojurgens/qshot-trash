@@ -51,39 +51,36 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		sidebar.accordion_widget.setEnabled(False)
 		sidebar._emit_filters_changed()
 
-
-
 class _TaskSummaryMenu_base(object):
 
 	_log = loggers.getLogger(__name__+'._TaskSummaryMenu_base')
 
 	def setup_menu(self, parent_menu=None):
+		self._log.nag('')
+
 		if self.first.sourcedata['entity_type'] == 'Cut':
 			print('Cut not supported')
 			return
 
-		step = self.columnConfig.step
-		DATE = step not in ('breakdown', 'xsheet', 'shoot', 'editorial', 'convert')
-		DATE = False
-		USER = step not in ('breakdown', 'shoot', 'convert')
-
 		tm = time.time()
-		self._log.nag('')
 		self.parent_menu = parent_menu or self
 		data = self.first.sourcedata
+		step = self.columnConfig.step
+		isUserMenu = step not in ('breakdown', 'shoot', 'convert')
+		entityType =  data['entity_type']
 
 		# Add menuItem with column title
 		self.makeAction(step.capitalize(), enabled=False)
 		self.addSeparator()
 
-		if (data['entity_type'] == 'Asset'
-			or (data['entity_type'] == 'Task'
+		if (entityType == 'Asset'
+			or (entityType== 'Task'
 				and data['link_type'] == 'Asset')):
 			create_files_gui.taskMenu_assetFileFolderCommands(self)
 			self.addSeparator()
 
-		elif (data['entity_type'] in ('Sequence', 'Shot')
-			  or (data['entity_type'] == 'Task'
+		elif (entityType in ('Sequence', 'Shot')
+			  or (entityType == 'Task'
 				  and data['link_type'] in ('Sequence', 'Shot'))):
 			create_files_gui.taskMenu_seqFileFolderCommands(self)
 			self.addSeparator()
@@ -93,21 +90,20 @@ class _TaskSummaryMenu_base(object):
 		   and self.first.kolumnConfig.step == 'shoot':
 			return
 
-		if USER:
-			self._add_users(False)
-
+		if isUserMenu:
+			self.parent_menu.addSeparator()
+			self._add_users(self, show_clear=False)
 		self.parent_menu.addSeparator()
 
 		qth.makeAction(self.parent_menu,
 		               'Clear Status',
 		               lambda x: self.emit_signal('status', ''))
 
-		if USER:
+		if isUserMenu:
 			qth.makeAction(self.parent_menu,
 			               'Clear User',
 			               lambda x: self.emit_signal('artist', []))
 		self.addSeparator()
-
 
 		self._log.nag('showed menu in %s'%round(time.time()-tm, 4))
 
@@ -130,29 +126,28 @@ class _TaskSummaryMenu_base(object):
 			qth.makeAction(self.parent_menu, 'Clear Status',
 			               lambda x: self.emit_signal('status', ''))
 
-	def _add_users(self, show_clear=True):
+	def _add_users(self, parent, show_clear=True):
 		import qshot.api as api # lazy import
 		import qshot.entities.user.find as user_find # lazy import
 		task_users = api.requests.get_users_per_step(
 		    self.link_type, self.firstEntity['project_id'], self.step)
 		task_user_ids = [u['id'] for u in task_users]
 
-		self.parent_menu.addSeparator()
 
 		for usr in task_users:
-			action = qth.makeAction(self.parent_menu,
+			action = qth.makeAction(parent,
 			                        usr['shortname'],
 			                        lambda x, id=usr['id']: self.emit_signal('artist', id),
 			                        qicons.shotgun.HumanUser)
 
-		self.parent_menu.addSeparator()
-		active_users_subMenu = QtGui.QMenu(self.parent_menu)
+		parent.addSeparator()
+		active_users_subMenu = QtGui.QMenu(parent)
 		active_users_subMenu.setTitle('Active Users')
-		self.parent_menu.addMenu(active_users_subMenu)
+		parent.addMenu(active_users_subMenu)
 
-		inactive_users_subMenu = QtGui.QMenu(self.parent_menu)
+		inactive_users_subMenu = QtGui.QMenu(parent)
 		inactive_users_subMenu.setTitle('Inactive Users')
-		self.parent_menu.addMenu(inactive_users_subMenu)
+		parent.addMenu(inactive_users_subMenu)
 
 		users = user_find.CachedQueries()
 		for usr in users.active:
@@ -169,8 +164,8 @@ class _TaskSummaryMenu_base(object):
 				               lambda x, id=usr['id']: self.emit_signal('artist', id))
 
 		if show_clear:
-			self.parent_menu.addSeparator()
-			qth.makeAction(self.parent_menu, 'Clear User',
+			parent.addSeparator()
+			qth.makeAction(parent, 'Clear User',
 			               lambda x: self.emit_signal('artist', []))
 
 		if CONFIG.debug['show_menu_labels']:
@@ -184,12 +179,13 @@ class TaskSummaryMenu(_TaskSummaryMenu_base,
 
 	_log = loggers.getLogger(__name__+'.TaskSummaryMenu')
 
-	def __init__(self, parent, APPX=None, show_task_history=True, *args, **kwargs):
+	def __init__(self, parent, APPX=None, showTaskHistory=True, *args, **kwargs):
 		QtGui.QMenu.__init__(self, parent)
-		#self._log.debug('')
+		self._log.debug('')
 		self.parent_menu = self
 		self.DICT = self.__dict__
 		if APPX:
+			qshot.RAISE_HELL('got app and dont need it')
 			self.appx = APPX
 		self.selected = parent.getSelected()
 		self.selectedItems = parent.getSelectedItems()
@@ -207,7 +203,6 @@ class TaskSummaryMenu(_TaskSummaryMenu_base,
 		else:
 			self.firstEntity = {}
 			self.entity_type = ''
-
 		self.projectname = self.firstEntity['projectname']
 
 		# The following varies depending on whether this is a column in a task grid,
@@ -225,17 +220,16 @@ class TaskSummaryMenu(_TaskSummaryMenu_base,
 		self.setup_menu()
 		self.addSeparator()
 
-		if show_task_history:
-			if 1:
-				if self.first.sourcedata['entity_type']=='Task':
-					self.makeAction('Show History',
-						            self.showHistoryWindow)
-				else:
-					tasks = [t for t in self.firstEntity[qshot.RELX+'tasks']\
-					         if t['step']==self.columnConfig['step']]
-					self.makeAction('Show Task History',
-						            self.showHistoryWindow,
-					                enabled = len(tasks)>0)
+		if showTaskHistory:
+			if self.first.sourcedata['entity_type']=='Task':
+				self.makeAction('Show History',
+								self.showHistoryWindow)
+			else:
+				tasks = [t for t in self.firstEntity[qshot.RELX+'tasks']\
+						 if t['step']==self.columnConfig['step']]
+				self.makeAction('Show Task History',
+								self.showHistoryWindow,
+								enabled = len(tasks)>0)
 
 		if CONFIG.debug['show_menu_labels']:
 			qth.makeAction(self, 'm-9231')
@@ -270,7 +264,7 @@ class TaskUserMenu(TaskSummaryMenu):
 		self._log.debug('')
 		self.makeAction('User', enabled=False)
 		self.addSeparator()
-		self._add_users()
+		self._add_users(self)
 
 class DeadJobTaskMenu(TaskSummaryMenu):
 	def setup_menu(self):

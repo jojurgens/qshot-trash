@@ -3,8 +3,6 @@ Over several years, there have been multiple different implementations of how
 to save the grid - in both Qshot 2 and 3. We're collecting all the different
 functionality in this one script, to try to make sense of them and reduce
 everything down to ONE method.
-
-Set qshot.config.debug2.grid_save_refactor to True to enable this.
 """
 from __future__ import print_function
 import datetime as dt
@@ -19,6 +17,7 @@ from . import entity_grid
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
+
 def emitSaveTaskSignal(self, what, column, value):
 	if what==c.grSave_saveTask:
 		LOG.debug('%s - %s, %s' % (what, column, value))
@@ -32,19 +31,9 @@ def emitSaveTaskSignal(self, what, column, value):
 					c.HASH_TYPE: 'Task',
 					column: value
 				})
-		elif self.first.sourcedata['entity_type'] == qshot.constants.DEADLINE_ENTITY_TYPE:
-			task_ids = []
-			step = '-03e2392-02sdk'
-			for e in self.selectedEntities():
-				if e['task_id'] and e['task_id'] not in task_ids:
-					entities.append({
-						'__debug': (e['code'], e['_id'], 'iw3dojwiojd'),
-						'id': e['task_id'],
-						'step':  e['step'],
-						c.HASH_TYPE: 'Task',
-						column: value
-					})
-					task_ids.append(e['task_id'])
+		elif self.first.sourcedata['entity_type'] == c.DEADLINE_ENTITY_TYPE:
+			step = self.first.sourcedata['step']
+			entities = self.selectedEntities()
 		else:
 			LOG.debug('%s - %s, %s' % (what, column, value))
 			step = self.first.kolumnConfig.step
@@ -80,7 +69,8 @@ def GRID_onDataChanged(self, column, entities, value, caller='', highlight=False
 	Sets the value for a *single* column on any number of entities to the *same* value.
 
 	Most of the time, this is called when ``Model.setData()`` is called - but it
-	can also be called by '`save _multiple`', 'save _multiple_sep2014', 'save _multiple_jan2017'.
+	can also be called by '`save _multiple`', 'save _multiple_sep2014',
+	'save _multiple_jan2017'.
 
 	This calls APP.set_value(), then passes the result on to updateChangedColumn().
 
@@ -97,6 +87,7 @@ def GRID_onDataChanged(self, column, entities, value, caller='', highlight=False
 	assert isinstance(caller, basestring),  TypeError("'caller' must be string")
 	assert isinstance(highlight, (bool, type(None))),       TypeError("'highlight' must be bool")
 	assert isinstance(value, (basestring,int,float,bool, dt.date, dt.datetime)), TypeError("value")
+
 	entity_type = entities[0]['entity_type']
 	ids = [x['id'] for x in entities]
 	isinstance(self.appGrid, qshot.core.Application)
@@ -193,10 +184,8 @@ def _disgustingCustomColumnHack(self, colname, entities, value):
 	                     caller='save_refactor._disgustingCustomColumnHack')
 	self.view3().repaint()
 
-	# Oh my God, let's try to make Python BLEED
 	# Somehow we need to update the parent shot grid - but we don't wanna spend
 	# time on that now, so just do it in a quick and ugly way.
-
 	# Get hold of parent Shot page - just FUCK it and go via app
 	self._log.warn('Ugly shot page update hack')
 	from qshot.api import find
@@ -243,12 +232,13 @@ def PAGE_command_delegator(self, what, args):
 
 	elif what=='save_multiple_sep2014':
 		how = ('save_multiple_sep2014', 'GRID_onDataChanged')
-		result = GRID_onDataChanged(self.pageGrid,
-		                   column = args['key'],
-		                   entities = [{'entity_type': x[0], 'id': x[1]} for x in args['entities']],
-		                   value = args['value'],
-		                   highlight = args.get('highlight'),
-		                   caller = '_command_delegator>save'+'_multiple_sep2014')
+		result = GRID_onDataChanged(
+			self.pageGrid,
+			column = args['key'],
+			entities = [{'entity_type': x[0], 'id': x[1]} for x in args['entities']],
+			value = args['value'],
+			highlight = args.get('highlight'),
+			caller = '_command_delegator>save'+'_multiple_sep2014')
 
 	elif what=='save_multiple_jan2017':
 		# It SEEMS this is ONLY emitted by StatusContextMenu

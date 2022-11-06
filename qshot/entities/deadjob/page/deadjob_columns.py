@@ -4,7 +4,6 @@ from qshot import loggers
 from qshot import qgrid
 from qshot.qt.color import Color2
 import qshot.config.layers as cnf_layers
-import qshot.gui.columns.icon_columns as icon_columns
 import qshot.gui.columns.path_columns as path_columns
 import qshot.entities.task.page.task_menu as task_menu
 from qshot.entities.deadjob.page import getRenderType
@@ -45,11 +44,22 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
 																				'dataSetter': self._dataSetter_code,
 																				'html': True
 																			   }),
-			deadjob_delegates.TaskStepColumn(),
-			deadjob_delegates.TaskStatusColumn(code='task_status', nicename='Task Status',
-											   cellContextMenu=task_menu.TaskStatusMenu),
-			deadjob_delegates.TaskUserColumn(code='task_artist', nicename='Task User'),
-
+			deadjob_delegates.TaskStepColumn(
+				yet_another_color_config = Color2('#2a3629'),
+				cellContextMenu=task_menu.DeadJobTaskMenu
+			),
+			deadjob_delegates.TaskStatusColumn(
+				code='task_status',
+				nicename='Task Status',
+				yet_another_color_config = Color2('#2a3629'),
+				cellContextMenu=task_menu.DeadJobTaskMenu
+			),
+			deadjob_delegates.TaskUserColumn(
+				code='task_artist',
+				nicename='Task User',
+				cellContextMenu=task_menu.DeadJobTaskMenu,
+				yet_another_color_config = Color2('#2a3629')
+			),
 		    ('Date',             'Submitted',      'datetime', False,  False,  {'dataSetter': self._dataSetter_date}),
 		    ('DateStart',        'Started',        'datetime', False,  True,   {'dataSetter': self._dataSetter_date}),
 		    ('DateComp',         'Completed',      'datetime', False,  False,  {'dataSetter': self._dataSetter_date}),
@@ -57,13 +67,14 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
 
 		    ('statusSummary',    'Frames Summary',  'str',     False,  False ,  {'dataSetter': self._dataSetter_statusSummary,
 																				'showCellTooltip': True,
+																				'columnGroup': 'Frame Count',
 																				'html': True}),
-		    ('SuspendedChunks',  'Suspended',      'int',      False,  True ,  {}),
-		    ('PendingChunks',    'Pending',         'int',      False,  True ,  {}),
-		    ('QueuedChunks',     'Queued',         'int',      False,  True ,  {}),
-		    ('RenderingChunks',  'Running',        'int',      False,  True ,  {}),
-		    ('FailedChunks',     'Failed',         'int',      False,  True ,  {}),
-		    ('CompletedChunks',  'Complete',       'int',      False,  True ,  {}),
+		    ('SuspendedChunks',  'Suspended',      'int',      False,  True ,  {'columnGroup': 'Frame Count'}),
+		    ('PendingChunks',    'Pending',        'int',      False,  True ,  {'columnGroup': 'Frame Count'}),
+		    ('QueuedChunks',     'Queued',         'int',      False,  True ,  {'columnGroup': 'Frame Count'}),
+		    ('RenderingChunks',  'Running',        'int',      False,  True ,  {'columnGroup': 'Frame Count'}),
+		    ('FailedChunks',     'Failed',         'int',      False,  True ,  {'columnGroup': 'Frame Count'}),
+		    ('CompletedChunks',  'Complete',       'int',      False,  True ,  {'columnGroup': 'Frame Count'}),
 
 		    ('Plug',             '',               'str',      False,  True,   {}),
 		    ('projectname',      'Project',        'str',      False,  True,   {}),
@@ -177,25 +188,13 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
 			#'groupSort': 'Completed: ', # this not working - shows month number not string
 			'sort': rowData['CompletedChunks']
 			}
+
 def _help(column):
 	DOC = {
-		('status',    "The job's Qube status"),
-		('id',        "Qube id"),
-		('name',      "Qube job name"),
-		('waiting',   'Number of job chunks pending in Qube'),
-		('fucked',    'Number of job chunks killed or failed in Qube'),
-		('running',   'Number of job chunks running in Qube'),
-		('complete',  'Number of job chunks completed in Qube'),
-		('peak',      'Maximum amount of memory used rendering the job (Arnold only)'),
-		('cpu_use',   'Maximum CPU use while rendering the job (Arnold only)'),
-		('cpu_avg',   'Average amount of CPU use while rendering the job (Arnold only)'),
-		('cpu_hours', ('Total amount of time spent rendering the job, including retries.'
-		              '\n\nNote that because of a bug in Qube, this number isn\'t always'
-		              ' accurate. If, for example you kill a job and then retry it a'
-		              ' week later, Qube may claim that the job took a week to render.')),
-		('work_avg',  'Average render time per chunk'),
-		('week',      ("The week the job was completed. If it still isn't done, the"
-		              " week number indicates the week that the job was submitted"))
+		('status',    "The job's Deadline status"),
+		('_id',       "The job's Deadline id"),
+		('code',      "Deadline job name"),
+		('Batch',     "Deadline batch name"),
 	}
 	TOOLTIPS = dict((k,v) for k,v in DOC)
 	return TOOLTIPS.get(column,'') if column else DOC
