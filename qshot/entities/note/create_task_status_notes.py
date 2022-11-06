@@ -106,6 +106,31 @@ class CreateTaskStatusNoteDialog(QtGui.QDialog):
 		return note
 
 
+class DeadJobNoteDialog(CreateTaskStatusNoteDialog):
+	saveNote = QtCore.Signal(QtGui.QWidget, list, list, list, unicode, unicode, str)
+
+	def __init__(self, parent, shots, tasks, versions, step, status=''):
+		QtGui.QDialog.__init__(self, parent)
+		self.shots, self.tasks, self.versions = shots, tasks, versions
+		self.step, self.status = step, status
+		self.build()
+
+	def getLabel(self):
+		return ', '.join([j['code'] for j in self.shots])
+
+	def createNote(self, subject, content, notetype):
+		note = self._doCreateNote(subject = subject.strip(),
+								  content = content.strip(),
+								  entity_type = 'Shot',
+								  type = notetype,
+								  step = self.step,
+								  shots = self.shots,
+								  tasks = self.tasks,
+								  versions = self.versions,
+								  project = self.shots[0].project,
+								  commit = True)
+
+
 def showTaskStatusNotesDialog(parent, entity_type, step, entities, status):
 	# type: (QtGui.QWidget, str, str, list, dict) -> object
 	if entity_type=='Task':
