@@ -65,8 +65,8 @@ class Page(entity_page.EntityPage):#, qshot.gui.pages.playback.PlaybackMixin):
 
 	def _command_delegator(self, what, args):
 		entities = self._pageSelectedEntities()
-		job_ids = [x['_id'] for x in entities]
 		dc = c.deadline
+
 
 		if what==c.grSave_saveTask:
 			self.saveTask(args)
@@ -113,10 +113,13 @@ class Page(entity_page.EntityPage):#, qshot.gui.pages.playback.PlaybackMixin):
 					QtGui.QMessageBox.Yes)
 				if reply== QtGui.QMessageBox.No:
 					return
-			result = render_actions.deadline_command(args['operation'], self.selectedEntities(),
-													 self.entities(), self.widget)
-			#self.reloadGridFromPage(clear=True)
 
+			render_actions.deadline_command(
+				operation = args['operation'],
+				jobs = self.selectedEntities(),
+				all_jobs = self.entities(),
+				widget = self.widget
+			)
 		elif what==c.deadline.set_clipboard:
 			render_actions.copy_to_clipboard(jobs=entities, **args)
 
