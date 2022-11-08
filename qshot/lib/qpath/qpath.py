@@ -58,14 +58,17 @@ if sys.version[0]=='2':
 	if hasattr(file, 'newlines'):
 		_TEXT_MODE = 'U'
 
-FILETYPES_IMAGE = ['jpg','jpeg','png','psd','gif','tif','tiff','tga',
-                   'dpx','exr','iff','bmp','dib','cr2','nef','dng',
-                   'jp2', 'jpx', 'tx'] # Should only be formats supported by ImageMagick? - tx
+FILETYPES_IMAGE = [
+	'bmp', 'cr2', 'dib', 'dng', 'dpx', 'exr', 'gif', 'iff', 'jp2', 'jpeg', 'jpg',
+	'jpx', 'nef', 'png', 'psd', 'tga', 'tif', 'tiff', 'tx']
 FILETYPES_MOVIE = 'mov mpg mpeg mp4 m4v avi mkv wmv mpv'.split(' ')
 FILETYPES_DOCUMENT = ('calc csv doc odf pdf rtf txt xls md rst py').split(' ')
 FILETYPES_3D = ('mb ma xgen spp sbs sbsar ztl abc vdb osl hip geo bgeo bgeo.sc'
-                ' blend sim sim.gz sim.sc rat ifd ifd.sc obj dfx fbx').split(' ')
-
+                ' blend sim sim.gz sim.sc rat ifd ifd.sc obj dfx fbx'
+				'nk usd').split(' ')
+FILETYPES_PROGRAMMING = ('py pyc pyw js mel xml json yml yaml').split(' ')
+FILETYPES_COMMON = (FILETYPES_IMAGE + FILETYPES_MOVIE + FILETYPES_DOCUMENT
+					+ FILETYPES_3D +  FILETYPES_PROGRAMMING)
 
 class OPTIONS:
 	join_auto_add_slash_to_driveletters = True
@@ -109,13 +112,6 @@ class PathStr(_base):
 	def __new__(cls, *args, **kwargs):
 		# Figure out backslash policy. This may be passed when instancing Path;
 		# otherwise, we'll use the default
-		## qpath1:
-		##  if len(args)>1 and args[-1] in (True, False):
-		##  	if 'backslash' in kwargs:
-		##  		raise qshot.ArgumentError('backslash sucks')
-		##  	args = list(args)
-		##  	backslash = args.pop(-1)
-
 		if not args:
 			backslash = kwargs.pop('backslash',
 			                       kwargs.pop('_backslash', cls.options.backslash_policy))
@@ -255,10 +251,6 @@ class PathStr(_base):
 		return _base.__new__(cls, normed_path)
 
 	def __init__(self, *args, **kwargs):
-		#if any([args[-1] is x for x in Backslash._values]):
-		#	self._backslash = args[-1]
-		#	args = list(args[:-1])
-		#else:
 		bs = kwargs.pop('backslash', kwargs.pop('_backslash', self.options.backslash_policy))
 		if bs is True:
 			bs = 'force'
@@ -298,21 +290,18 @@ class PathStr(_base):
 			if (':' in a and ('/' not in a and '\\' not in a)
 			    and not p[0][0] in '/\\'):# drivletter:/
 				a  = a + '\\'
-
 		path = a
 
 		for b in p:
 			if isabs(b):
 				if not a=='.':
 					policy = class_.options.args_starting_with_slash
-					msg = 'Cannot join path with an absolute path'
 					msg = ("Argument to Path.join() '%s' starts with slash") % b
 					if policy=='raise':
 						raise ValueError(msg)
 					elif policy=='warn':
 						warn(policy)
 					path = path + '/' + b
-				#path = b default behaviour
 			elif path == '' or path[-1:] in '/\\:':
 				path = path + b
 			else:
@@ -358,7 +347,6 @@ class PathStr(_base):
 	def __radd__(self, other):
 		return other + unicode(self)
 
-
 	def __div__(self, rel): # orendorff
 		""" The / operator joins paths. ::
 
@@ -370,6 +358,7 @@ class PathStr(_base):
 		return self.__class__(unicode(self), rel, self._backslash)
 
 	# Make the / operator work even when true division is enabled.
+	# Not sure this works as expected in Py3
 	__truediv__ = __div__
 
 	def __eq__(self, other):
@@ -508,14 +497,6 @@ class PathStr(_base):
 		# should be enough to just return a new path, no?
 		return self.__class__(self, self._backslash)
 
-	##def winpath(self):
-	##	'''Applies the Windows version of ``os.path.normpath`` regardless of OS. ::
-    ##
-	##	  >>> Path('a:/\\/asaa//sas\\\\assa/').winpath()
-	##	  'a:\\asaa\\sas\\assa'
-	##	'''
-	##	import ntpath
-	##	return self.__class__(ntpath.normpath(self), backslas)
 	#---------------------------------------------------------------------------
 
 	# str like methods - these are equivalent to standard str/unicode methods,
@@ -609,9 +590,6 @@ class PathStr(_base):
 		parts.append(loc)
 		parts.reverse()
 
-		#if parts[0].endswith(':/'):
-		#	parts[0] = parts[0][:-1]
-
 		# handle unc
 		if (os.name=='nt') and (parts[0]=='//' or parts[0]=='\\\\'):
 			parts2 = [parts[0]+parts[1]]
@@ -621,11 +599,6 @@ class PathStr(_base):
 			# If path starts with slash and this is Windows and it isn't UNC, we don't
 			# want root to just be the slash. Oh no Sir, we don't.
 			parts = parts[1:]
-			##			splat = self.splitall()
-##			[type(p) for p in splat]
-##			root, rest = splat[1], '/'.join(splat[2:])
-##			root, type(root), rest, type(rest)
-
 		return parts
 
 	def splitpath(self):
@@ -665,87 +638,7 @@ class PathStr(_base):
 		filename, ext = os_path.splitext(self)
 		return self.__class__(filename, self._backslash), ext
 
-	# --------------------------------------------------------------------------
-	# ABSTRACTPATH
-	def __split_root(self):
-		"""Split a path into root and remainder.  The root is always "/" for
-		   posixpath, or a backslash-root, drive-root, or UNC-root for ntpath.
-		   If the path begins with none of these, the root is returned as ""
-		   and the remainder is the entire path.
-		"""
-		P = self.__class__
-		kw = {'backslash': self._backslash}
-		if hasattr(self.pathlib, "splitunc"):
-			root, rest = self.pathlib.splitunc(self)
-			if root:
-				if rest.startswith(self.pathlib.sep):
-					root += self.pathlib.sep
-					rest = rest[len(self.pathlib.sep):]
-				return P(root, **kw), P(rest, **kw)
-				# @@MO: Should test altsep too.
-		root, rest = self.pathlib.splitdrive(self)
-		if root:
-			if rest.startswith(self.pathlib.sep):
-				root += self.pathlib.sep
-				rest = rest[len(self.pathlib.sep):]
-			return P(root, **kw), P(rest, **kw)
-			# @@MO: Should test altsep too.
-		if self.startswith(self.pathlib.sep):
-			return P(self.pathlib.sep, **kw), P(rest[len(self.pathlib.sep):], **kw)
-		if self.pathlib.altsep and self.startswith(self.pathlib.altsep):
-			return P(self.pathlib.altsep, **kw), P(rest[len(self.pathlib.altsep, **kw):])
-		return P("", **kw), self
-
-	def __components(self):
-		# @@MO: Had to prevent "" components from being appended.  I don't
-		# understand why Lindqvist didn't have this problem.
-		# Also, doesn't this fail to get the beginning components if there's
-		# a "." or ".." in the middle of the path?
-		root, loc = self.split_root()
-		components = []
-		while loc != self.pathlib.curdir and loc != self.pathlib.pardir:
-			prev = loc
-			loc, child = self.pathlib.split(prev)
-			#print "prev=%r, loc=%r, child=%r" % (prev, loc, child)
-			if loc == prev:
-				break
-			if child != "":
-				components.append(child)
-			if loc == "":
-				break
-		if loc != "":
-			components.append(loc)
-		components.reverse()
-		components.insert(0, root)
-		return [self.__class__(x, self._backslash) for x in components]
-
-	def __ancestor(self, n):
-		p = self
-		for i in range(n):
-			p = p.parent
-		return p
-
-	def __child(self, *children):
-		# @@MO: Compare against Glyph's method.
-		for child in children:
-			if self.pathlib.sep in child:
-				msg = "arg '%s' contains path separator '%s'"
-				tup = child, self.pathlib.sep
-				raise UnsafePathError(msg % tup)
-			if self.pathlib.altsep and self.pathlib.altsep in child:
-				msg = "arg '%s' contains alternate path separator '%s'"
-				tup = child, self.pathlib.altsep
-				raise UnsafePathError(msg % tup)
-			if child == self.pathlib.pardir:
-				msg = "arg '%s' is parent directory specifier '%s'"
-				tup = child, self.pathlib.pardir
-				raise UnsafePathError(msg % tup)
-			if child == self.pathlib.curdir:
-				msg = "arg '%s' is current directory specifier '%s'"
-				tup = child, self.pathlib.curdir
-				raise UnsafePathError(msg % tup)
-		newpath = self.pathlib.join(self, *children)
-		return self.__class__(newpath)
+	# -------------------------------------------------------------------------
 
 	def splitroot(self): # AbstractPath
 		'''Split a path into root and remainder.
@@ -971,8 +864,6 @@ class PathStr(_base):
 	def cwd(cls):
 		""" Return the current working directory as a path object. """
 		return cls(_getcwd())
-	#cwd = getcwd
-
 
 	# --- Operations on path strings.
 
@@ -982,9 +873,6 @@ class PathStr(_base):
 		return self.__class__(os_path.abspath(self), self._backslash)
 	absolute = abspath
 
-	''' DEPRECATED
-	def realpath(self):      return self.__class__(os_path.realpath(self))
-	'''
 	def expanduser(self):
 		'''``os.path.expanduser``
 		Expand ~ and ~user constructs, eg $HOME.'''
@@ -1052,6 +940,7 @@ class PathStr(_base):
 		On Windows, this returns a name of the form 'DOMAIN\\User Name'.
 		On Windows, a group can own a file or directory.
 		"""
+		# TODO: Deprecate?
 		if os.name == 'nt':
 			try:
 				import win32security
@@ -1092,7 +981,6 @@ class PathStr(_base):
 		working directory. Use ``renamefile`` to only alter the filename.
 
 		TODO: Save renamed file where it already is. Check if ``new`` is a dir path or just a filename
-
 		TODO: Compare to renames
 		TODO: working dir
 		TODO: Try to detect error if user is only passing name?
@@ -1142,7 +1030,6 @@ class PathStr(_base):
 		'''
 		# TODO: maybe option to skip mkdir and test. Or just use rename
 		destination = destination_dir + '/' + self.name
-		#if qshot.DEV:
 		destination = self.__class__(destination, self._backslash)
 		if destination.name == self.name and destination.isdir():
 			raise Exception("Cannot copy a file into a folder with the same name as the file itself. Use 'Path.copy()' to do this.")
@@ -1177,12 +1064,6 @@ class PathStr(_base):
 		"""
 		os.removedirs(self)
 
-##class _OrendorffPath(PathStr):
-	"""Mixin for the Path class. This can NOT be used on their own. The only
-	reason this is kept in a mixin class, is to make navigating the code a
-	tiny bit easier. We should probably combine everything into one class,
-	but then we'll loose most of the Git Blame history"""
-
 	# --- Modifying operations on files
 	"""
 	def touch(self):
@@ -1192,48 +1073,6 @@ class PathStr(_base):
 		os.utime(self, None)
 		return self #jj
 	"""
-
-	#def remove(self): ?
-	#	os.remove(self)
-
-
-##	# --- Links
-
-##
-##	if hasattr(os, 'chown'):
-##		def chown(self, uid, gid):
-##			os.chown(self, uid, gid)
-##
-##	if hasattr(os, 'statvfs'):
-##		def statvfs(self):
-##			""" Perform a statvfs() system call on this path. """
-##			return os.statvfs(self)
-##
-##	if hasattr(os, 'pathconf'):
-##		def pathconf(self, name):
-##			return os.pathconf(self, name)
-##
-##	try:
-##		import grp
-##		def get_groupname(self):
-##			"""get the group name for this file"""
-##			return grp.getgrgid(self.stat().st_gid).gr_name
-##		groupname = property( get_groupname )
-##
-##		def chgrp(self, group):
-##			if isinstance(group, basestring):
-##				group = grp.getgrnam(group).gr_gid
-##			os.chown( self, -1, group )
-##	except:
-##		pass
-##
-
-
-##	# --- Special stuff from os
-##
-##	if hasattr(os, 'chroot'):
-##		def chroot(self):
-##			os.chroot(self)
 
 	if hasattr(os, 'startfile'):
 		# windows only. TODO: whats the linux equivalent
@@ -1262,8 +1101,6 @@ class PathStr(_base):
 		else:
 			raise OSError(self.bslash+' not found')
 		return self
-
-
 #-------------------------------------------------------------------------------
 #-------------------------------------------------------------------------------
 #-------------------------------------------------------------------------------
@@ -1290,7 +1127,6 @@ class _FileOperations(object):
 
 		TODO: fix disk warning with UNC paths
 		'''
-		folderCreated=0
 		newdir = newdir and newdir or self
 		if os.path.isdir(newdir):
 			return self
@@ -1305,10 +1141,8 @@ class _FileOperations(object):
 				if head.endswith(':'):
 					raise Exception("Missing drive: "+self.drive)
 				self.mkdir(head)
-				folderCreated=1
 			if tail:
 				os.mkdir(newdir)
-				folderCreated=2
 		# TODODODODODODO: Return NEW PATH
 		return self
 
@@ -1346,12 +1180,9 @@ class _FileOperations(object):
 			except Exception as err:
 				if file_.isdir(): # duplication
 					raise OSError('A directory named %s already exists' % file_.name)
-				#else:
-				#	raise(err)
 		except:
 			return None
 		return file_
-	#createFile = mkfile
 
 	def delete(self, errors='strict'):
 		'''Combines ``remove`` (delete file) and rmtree (delete folder, including subfolders).
@@ -1370,7 +1201,6 @@ class _FileOperations(object):
 			else:
 				raise err
 		return True
-
 
 	def remove(self, errors='strict'):
 		'''Remove file.
@@ -1392,7 +1222,6 @@ class _FileOperations(object):
 			if errors=='warn':
 				print('Failed to remove %s' % self)
 			return False
-
 
 	def rmtree(self, parents=False):
 		'''Recursively delete a directory, including its subfolders, with ``shutil.rmtree`` .
@@ -1421,7 +1250,6 @@ class _FileOperations(object):
 			p = p.parent
 
 		return True
-	#rmtree = rmdir
 
 	def copy_to(self, destination_dir, **kwargs):
 		'''Same as `copy``, except it takes the target directory as argument;
@@ -1438,7 +1266,7 @@ class _FileOperations(object):
 	         destination = '',
 	         copy2 = True,
 	         errors = 'strict',
-	         prnt = False, verbosity = 0,
+	         verbosity = 0,
 	         skip_existing = False,
 	         overwrite = False,
 	         overwrite_older = False,
@@ -1472,19 +1300,6 @@ class _FileOperations(object):
 		:todo: fix for ``self.__cls__.copy()``
 
 		'''
-##		:param Path backupdir:
-##		  If file with the same name exists in the target location, move it to this
-##		  dir; and rename it if ``rename_existing``.
-##		:param str rename_pattern:
-##		  How to rename rename on name clash. *'_date_time', '_num', ' (num)', etc.
-##		:param function handle_clashes_func:
-##		  Pass a custom function to handle filename clashes. The function must take
-##		  source and target paths as arguments.
-
-		if prnt and not verbosity:
-			print('Path.copy(): prnt argument is deprecated') # breakpoint 2015-09-02
-			verbosity = 1
-
 		if not destination:
 			raise ValueError("'Must pass 'destination'")
 
@@ -1508,7 +1323,6 @@ class _FileOperations(object):
 		if os.path.exists(destination):
 			if skip_existing:
 				return self
-			# 2015-03-18 - moved rename/rename_existing evaluation first when file exists
 			if rename_existing:
 				# Schedule the existing target file to be renamed (we do this once the copying is done)
 				if verbosity==2:
@@ -1542,7 +1356,6 @@ class _FileOperations(object):
 					target_delete_old = True
 
 				else:
-					#return self._copy_handleErrors('exists')
 					raise OSError('Target exists')
 
 		if not os.path.exists(os.path.dirname(destination)):
@@ -1627,14 +1440,6 @@ class _FileOperations(object):
 			# Copy sucessful - Rename the copied file to its proper name
 			self.__class__(destination + '-COPY_TEMP',
 			               self._backslash).rename(destination)
-			"""if os.path.exists(destination):
-				# todoL this exists check is redundant most of the time
-				os.remove(destination)
-			os.rename((destination + '-COPY_TEMP'), destination)
-			# Rename the copied file to its proper name
-			#p = self.__class__(destination + '-COPY_TEMP')
-			#p.rename(destination)
-			"""
 		except Exception as err:
 			copy_result = err
 		return copy_result
@@ -1773,40 +1578,15 @@ class _Stat(object):
 		'''
 		return TimeFloat(os.path.getctime(self))
 
-
-	#getatime = os.path.getatime
 	def accessed(self):
 		"""``os.path.getatime`` - Return last access time of the file as a
 		:class:`~qshot.lib.helpers.TimeFloat` object. """
 		return TimeFloat(os.path.getatime(self))
 
-
 	def modified(self):
 		"""``os.path.getmtime`` - Return creation time of the file as a
 		:class:`~qshot.lib.helpers.TimeFloat` object. """
 		return TimeFloat(os.path.getmtime(self))
-
-	def set_time_linux(self, arg=None, which='ma'):
-		"""
-		Set the access and modified times of this file. ::
-
-		  # Set access/modified time to now:
-		  self.set_time()
-
-		  # Set  access/modified time to 1 second ago:
-		  self.set_time(-1)
-
-		# The rest hasn't been implemented yet. Sorry.
-		"""
-
-		if not arg:
-			os.utime(self, None)
-		elif isinstance(arg, int):
-			os.utime(self, None) # hahahaha
-			os.utime(self, (arg, os_path.getmtime(self)))
-		if os_path.getmtime(self) == mtime:
-			raise Exception('Setting time failed')
-		return self.modified()
 
 	def size_bytes(self):
 		return os_path.getsize(self)
@@ -2047,33 +1827,7 @@ class _ReadWrite(object):
 		isn't specified).  The 'errors' argument applies only to this
 		conversion.
 		"""
-		# FixMe: Line ending mess
-
-		##if isinstance(text, unicode):
-		##	if linesep:
-		##		# Convert all standard end-of-line sequences to
-		##		# ordinary newline characters.
-		##		for end in ('\r\n', u'\r\x85', '\r', u'\x85', u'\u2028', '\n'):
-		##			if end != linesep:
-		##				text = text.replace(end, linesep)
-		##	if encoding is None:
-		##		# Let's just shut up and use utf-8, rather than the system default
-		##		encoding = _DEFAULT_ENCODING
-		##		#encoding = sys.getdefaultencoding()
-		##	bytes = text.encode(encoding, errors)
-		##	self.write_bytes(bytes, append)
-		##else:
-		##	# It is an error to specify an encoding if 'text' is an 8-bit string.
-		##	if encoding:
-		##		raise TypeError('Encoding can only be used with unicode, not strings')
-		##
-		##	if linesep:
-		##		for end in ('\r\n', '\r', '\n'):
-		##			if end != linesep:
-		##				text = text.replace(end, linesep)
-		##
-		##	with open(self, 'a' if append else 'w') as f:
-		##		f.write(text)
+		# deleted line ending mess from here (926fd690e86cdc965e175541a09ac8b48e5567cc)
 
 		bytes = None
 		if isinstance(text, unicode):
@@ -2089,7 +1843,6 @@ class _ReadWrite(object):
 			if encoding is None:
 				# Let's just shut up and use utf-8, rather than the system default
 				encoding = Path.options.default_encoding
-				#encoding = sys.getdefaultencoding()
 			bytes = text.encode(encoding, errors)
 		else:
 			# It is an error to specify an encoding if 'text' is an 8-bit string.
@@ -2101,14 +1854,6 @@ class _ReadWrite(object):
 				text = (text.replace('\r\n', '\n')
 					    .replace('\r', '\n'))
 				bytes = text.replace('\n', linesep)
-
-		# qpath1:
-		##if bytes:
-		##	self.write_bytes(bytes, append)
-		##elif not append:
-		##	self.parent.mkdir()
-		##	with open(self, 'w') as f:
-		##		f.write('')
 
 		self.write_bytes(bytes, append)
 		return self
@@ -2182,11 +1927,11 @@ class _ReadWrite(object):
 		f = self.open(mode)
 		try:
 			for line in lines:
-				isUnicode = isinstance(line, basestring) # what?
+				is_unicode = isinstance(line, unicode)
 				if linesep is not None:
 					# Strip off any existing line-end and add the
 					# specified linesep string.
-					if isUnicode:
+					if is_unicode:
 						if line[-2:] in (u'\r\n', u'\x0d\x85'):
 							line = line[:-2]
 						elif line[-1:] in (u'\r', u'\n',
@@ -2198,7 +1943,7 @@ class _ReadWrite(object):
 						elif line[-1:] in ('\r', '\n'):
 							line = line[:-1]
 					line += linesep
-				if isUnicode:
+				if is_unicode:
 					if encoding is None:
 						encoding = sys.getdefaultencoding()
 					line = line.encode(encoding, errors)
@@ -2271,7 +2016,7 @@ class _WalkList(object):
 
 		"""
 		"""
-		Benchmark on 19 000 files:
+		2014 Benchmark on 19 000 files:
 
 		os.listdir: 2.437 seconds        default
 		Path.files: 13.391 seconds       old version
@@ -2279,40 +2024,6 @@ class _WalkList(object):
 		files fast: 11.61 seconds        return unicode, check isfile
 		files guess: 4.625 seconds       return Path, don't check
 		files fast guess: 2.969 seconds  return unicode, don't check.
-
-		##	tm = time.time()
-		##	filelist = win_listdir()
-		##	prinxt "win32: %s seconds" % round(time.time()-tm, 4)
-
-		import time
-		tm = time.time()
-		filelist = os.listdir(FOLDER)
-		print("os.listdir: %s seconds" % round(time.time()-tm, 4))
-
-		tm = time.time()
-		filelist = Path(FOLDER).files()
-		print("Path.files: %s seconds" % round(time.time()-tm, 4))
-
-		tm = time.time()
-		filelist_full = files(FOLDER)
-		print("files full: %s seconds" % round(time.time()-tm, 4))
-
-		tm = time.time()
-		filelist_fast = files(FOLDER, fast=True)
-		print("files fast: %s seconds" % round(time.time()-tm, 4))
-
-		tm = time.time()
-		filelist_guess = files(FOLDER, guess=True)
-		print("files guess: %s seconds" % round(time.time()-tm, 4))
-
-		tm = time.time()
-		filelist_fast_guess = files(FOLDER, fast=True, guess=True)
-		print("files fast guess: %s seconds" % round(time.time()-tm, 4))
-
-		expect = [(filelist_full[0], Path), (filelist_fast[0], unicode),
-				 (filelist_guess[0], Path), (filelist_fast_guess[0], unicode)]
-		assert all([isinstance(e[0],e[1]) for e in expect])
-
 		"""
 		# do not start dir if file exists
 		if not fast and not os.path.exists(self):
@@ -2397,7 +2108,6 @@ class _WalkList(object):
 			matched = []
 			for pat in pattern:
 				matched.extend(fnmatch.filter(names, pat))
-			#try:
 			names = sorted(set(matched), key=lambda x: x.lower())
 
 		if not names:
@@ -2422,7 +2132,6 @@ class _WalkList(object):
 	         dir_regex = '',
 	         ignore = None,
 	         ignore_dirs = None,
-	         ignore_svn = True,
 	         ignore_git = True,
 	         ignore_mayaSwatches = True,
 	         ignore_dot_dirs = True,
@@ -2509,7 +2218,7 @@ class _WalkList(object):
 		args = locals().copy()
 		del(args['self'])
 		del(pattern, fast, guess, errors, regex, dir_pattern,
-	         dir_regex, ignore, ignore_dirs, ignore_svn, ignore_git,
+	         dir_regex, ignore, ignore_dirs, ignore_git,
 	         ignore_mayaSwatches, ignore_dot_dirs, files, dirs, prnt,
 	         FILES_RIGHT_AWAY, CALLBACK)
 
@@ -2528,9 +2237,6 @@ class _WalkList(object):
 		if  args['ignore_git'] and '.git' not in args['ignore_dirs']:
 			args['ignore_dirs'].append('.git')
 
-		if args['ignore_svn'] and '.svn' not in args['ignore_dirs']:
-			args['ignore_dirs'].append('.svn')
-
 		if args['ignore_mayaSwatches'] and '.mayaSwatches' not in args['ignore_dirs']:
 			args['ignore_dirs'].append('.mayaSwatches')
 
@@ -2541,9 +2247,7 @@ class _WalkList(object):
 
 		for child in children:
 			ext = _splitext(child)[1][1:]
-			if args['guess'] and ext in ('png jpg tif jpeg tiff exr dpx tga '
-			                             'mov avi mpg mpeg ma mb obj ztl dat bin'
-			                             'xml py pyc htm html csv txt doc').split(' '):
+			if args['guess'] and ext in FILETYPES_COMMON.split(' '):
 				isdir = False
 			else:
 				isdir = _isdir(child)
@@ -2565,17 +2269,6 @@ class _WalkList(object):
 					if args['ignore']:
 						if any([fnmatch(childname, ptrn) for ptrn in ignore]):
 							continue
-
-##					if args['FILES_RIGHT_AWAY']:
-##						parentdir = child
-##						files = self.__class__(child).files()
-##						yield args['CALLBACK'] and args['CALLBACK'](**locals()) or files
-##
-##						for item in child.walk(**args):
-##							yield args['CALLBACK'] and args['CALLBACK'](**locals())
-##
-##							#, (child, 'dir')][yield_type]
-##					else:
 
 					if args['dirs']: # todo: fnmatch on folders when pattern is passed
 						#yield args['CALLBACK'] and args['CALLBACK'](**locals()) or item
@@ -2608,8 +2301,6 @@ class _WalkList(object):
 							continue
 
 					if args['files']:
-						#yield args['CALLBACK'] and args['CALLBACK'](**locals()) or child
-						# FIRE CALLBACK here, then yield
 						yield child
 
 
@@ -2657,76 +2348,10 @@ class Path(PathStr, _FileOperations, _ReadWrite, _WalkList, _Stat):
 			p1, p2 = self.lower(), rel_path_to.lower()
 		return self.__class__(os.path.relpath(p2, p1))
 
-
-	def ___util(self):
-		'''Just a helper for easier IDE navigation, sorry/'''
-		pass
-	"""
-	def set_time(self, offset=0, now=True,
-	              cr=False, md=True, ac=False,
-	              d=False, h=False, m=False, s=False):
-		'''
-		Sets file's creation, modified and/or accessed dates.
-
-		**TODO: NOT SURE IF THIS WORKS.**
-
-		:param int offset: The amount of time to offset.
-		:param bool now:
-		  Offset relative to the current time. If False, offsets
-		  relative to original file creation date.
-		:param bool cr: Change creation date (default False).
-		:param bool md: Change modified date (default ``True``).
-		:param bool ac: Change accessed date (default False).
-		:param bool d: Value of ``offset`` should be applied in days.
-		:param bool h: Value of ``offset`` should be applied in hours (default True).
-		:param bool m: Value of ``offset`` should be applied in minutes.
-		:param bool s: Value of ``offset`` should be applied in seconds.
-
-		.. note::
-		   This works only on Windows and requires the ``pywin32`` package. ::
-
-		  >>> p = Path().tempfile()
-		  >>> time1 = p.modified().datetime
-		  >>> p.set_time(1) # add 1 hour
-		  ...
-		  >>> time2 = p.modified().datetime
-		  >>> (time2 - time1).seconds / 60
-		  60
-		'''
-		if not os.name=='nt':
-			return False
-		import datetime
-		import win32file as wf
-		from pywintypes import Time
-
-		if d+h+s+m == 0:
-			#raise TypeError('h, m or s must be True')
-			h = True
-		if d+h+s+m > 1:
-			raise ValueError('Only one argument out of d, h, m and s can be True')
-
-		if m: mult = 60
-		if h: mult = 3600
-		if d: mult = 86400
-
-		x = wf.CreateFile(self,
-			         wf.GENERIC_READ+wf.GENERIC_WRITE,
-			wf.FILE_SHARE_WRITE,None,wf.OPEN_EXISTING,wf.FILE_FLAG_BACKUP_SEMANTICS,0)
-
-		# Returns a file's creation, last access, and modification times.
-		c,a,m = wf.GetFileTime(x)
-
-		def t(orig):
-			return (orig, int(Time(datetime.datetime.now())))[now]
-
-		C =  cr and Time(t(c) + (offset*mult)) or None
-		A =  ac and Time(t(a) + (offset*mult)) or None
-		M =  md and Time(t(m) + (offset*mult)) or None
-
-		wf.SetFileTime(x, C, A, M)
-		return self.created(), self.modified(), self.accessed()
-	"""
 	def set_time(self, arg):
+		# I think this owrks on Windows, but needs more testing.
+		#  Much longer functions for Windows and Linux were removed
+		#  after commit 926fd690e86cdc965e175541a09ac8b48e5567cc
 		import datetime, time
 		if isinstance(arg, basestring):
 			target_date = Path(arg).modified().datetime

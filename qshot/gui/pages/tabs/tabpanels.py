@@ -60,6 +60,8 @@ class NoteTab(PagePanel):
 
 	def loadPanel(self, parentPageData, secretArg=''):
 		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
+		# BUG 2022: Seems note panel may be loaded by both
+		#           NoteTab.loadPanel() and by LoadManager.loadNotes()
 		if not parentPageData:
 			self.content.clearWholeShit()
 			return
@@ -76,12 +78,26 @@ class NoteTab(PagePanel):
 					'entity_type': 'Asset',
 					'id': entity['asset_id']}
 
+		elif self.trf_parentPageConfig.page_type == c.DEADLINE_PAGETYPE:
+			entities = None
+			if entity['version_id']:
+				entities = qshot.api.find('Version', id=entity['version_id'])
+			else:
+				entities = qshot.api.find('Shot', id=entity['shot_id'])
+			if entities:
+				entity = entities[0]
+			else:
+				entity = 'NO_NOTES_CLEAR_PANEL'
+
 		self.noteApp.set_context(entity)
 
 	def clear(self):
 		#self._log.debug('clear notes')
 		if self._built:# bug737 lazy showEvent build not working
 			self.content.clearNotes()
+
+class RenderNoteTab(NoteTab):
+	pass
 
 
 class LinkedShotsTab(PagePanel):

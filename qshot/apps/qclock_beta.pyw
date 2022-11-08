@@ -14,8 +14,8 @@ def show_splashscreen():
 	import subprocess
 	splashscript = __file__.split('apps')[0] + '/apps/qclock/gui/splashscreen.py'
 	_SPLASHSCREEN_PROCESS = subprocess.Popen(r'python ' + splashscript,
-	                                         stdout=subprocess.PIPE, shell=False,
-	                                         creationflags=0x08000000)
+                                             stdout=subprocess.PIPE, shell=False,
+                                             creationflags=0x08000000)
 if __name__ == '__main__':
 	show_splashscreen()
 
@@ -38,18 +38,18 @@ if not DEV:
 
 		import _qshot_bootstrap
 		LOGDIR = os.path.join(_qshot_bootstrap.PACKAGE_ROOT,
-		                      'logs', 'qclock-1.5', now.strftime('%Y-%m-%d'))
+                              'logs', 'qclock-1.5', now.strftime('%Y-%m-%d'))
 		if not os.path.exists(LOGDIR):
 			os.makedirs(LOGDIR)
 
 		stdout_file = (LOGDIR + '/%s_output.txt'
-		               % datetime.datetime.now().strftime('%Y-%m-%d__%H.%M.%S'))
+                       % datetime.datetime.now().strftime('%Y-%m-%d__%H.%M.%S'))
 		sys.stdout = open(stdout_file, 'w')
 
 		log_file = (LOGDIR + '/%s_log.txt'
-		            % datetime.datetime.now().strftime('%Y-%m-%d__%H.%M.%S'))
+                    % datetime.datetime.now().strftime('%Y-%m-%d__%H.%M.%S'))
 		loggers.addFileHandler(None, log_file,
-		                       format_template=LOG_FORMAT_TEMPLATE)
+                               format_template=LOG_FORMAT_TEMPLATE)
 
 		from qshot.lib.qdebug import Reporter
 		rollbar = Reporter('qclock')
@@ -71,10 +71,10 @@ def run():
 
 	from qshot.apps.qclock import app, app_old
 	app_class =  (app_old.QClockOld if qshot._SHOW_OLD_QCLOCK_PAGE
-				  else app.QClock)
+                  else app.QClock)
 	qclock_app, window = app.window_factory(None, splashscreen=None,
-											exec_=False, show=False,
-											app_class = app_class)
+                                            exec_=False, show=False,
+                                            app_class = app_class)
 	if _SPLASHSCREEN_PROCESS:
 		_SPLASHSCREEN_PROCESS.kill()
 	window.show()
@@ -99,7 +99,7 @@ if __name__ == '__main__':
 	#	cov_dir.mkdir()
 	#	cov = Coverage()
 	#	cov.start()
-    #
+	#
 	#	run()
 	#	cov.stop()
 	#	cov.html_report(directory=cov_dir)

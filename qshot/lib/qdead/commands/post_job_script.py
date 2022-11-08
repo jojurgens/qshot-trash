@@ -1,32 +1,29 @@
 import sys
-import pprint
 import socket
 
+WHAT = 'post_job_script'
+
 try:
-	if r'\\qfile02\repository\custom\qdead' not in sys.path:
-		sys.path.insert(1, r'\\qfile02\repository\custom\qdead')
-	from qdead.api import qapi_rest 
+	qdead_root = r'\\qfile02\repository\custom\qdead'
+	if '-dev' in __file__:
+		qdead_root += '-dev'
+	if qdead_root not in sys.path:
+		sys.path.insert(1, qdead_root)
+		
+	from qdead.commands import pre_post_shared
 	if sys.version_info.major==3:
 		from importlib import reload
-	reload(qapi_rest)
+	reload(pre_post_shared)
+	
 except Exception as err:
-	print('Importing qapi_rest failed')
+	print('Deadline just being a wanker as usual')
 	print(repr(err))
-	qapi_rest = None
+	pre_post_shared = None
+		
 
 def __main__(obj, script_type):	
-	print('post_job_script - host: %s, python: %s, executing script %s' 
+	print(WHAT + '- host: %s, python: %s, executing script %s' 
 		  % (socket.gethostname(), sys.executable, __file__))
-	
-	if not qapi_rest:
-		print('Deadline causing problems again - aborting post_job_script...')
-		return
-	
 	job = obj.GetJob()
-	try:
-		result = qapi_rest.request('qdead/set_status', 
-								   {'event': 'post_job_script',
-									'id': job.ID})
-		pprint.pprint(result)
-	except Exception as err:
-		print(repr(err))
+	if pre_post_shared:
+		pre_post_shared.submit_request(WHAT, 'qdead/set_status', job)

@@ -130,6 +130,7 @@ class XListGroupItem(QtGui.QListWidgetItem):
         lwidget = self.listWidget()
 
         btn = QtGui.QToolButton(lwidget)
+        btn.setText('ANUS')
         btn.setAutoRaise(True)
         btn.setToolButtonStyle(QtCore.Qt.ToolButtonTextBesideIcon)
         btn.setSizePolicy(QtGui.QSizePolicy.Expanding,
@@ -212,7 +213,7 @@ class XListGroupItem(QtGui.QListWidgetItem):
                 ico = 'img/treeview/triangle_down.png'
             else:
                 ico = 'img/treeview/triangle_right.png'
-            btn.setIcon(QtGui.QIcon(resources.find(ico)))
+            #btn.setIcon(QtGui.QIcon(resources.find(ico)))
 
         # update the children
         for child in self.children():
@@ -625,6 +626,7 @@ __designer_plugins__ = [XListWidget]
 if __name__=='__main__':
     qapp = QtGui.QApplication([])
     widget = XListWidget()
+    item = XListGroupItem(widget)
     widget.addItem('akka')
     widget.addItem('bakka')
     widget.addItem('bonka')

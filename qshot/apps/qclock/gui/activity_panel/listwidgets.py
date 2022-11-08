@@ -1,48 +1,17 @@
 from  __future__ import absolute_import
 
 import pprint
+import qshot
 from qshot.qt import QtGui, QtCore, Qt, BlockAppSignals
 import qshot.qt.qtwidgets2 as qtw
 import qshot.qt.qthelpers as qth
-from qshot.qt.projexui.widgets.xtreewidget import xtreewidget
+from qshot.qt.projexui.widgets import xtreewidget
 from qshot.qt.widgets import lineEdit
+from qshot.api.project import guess_project_icon, get_project_icon
 from qshot import icons2 as qicons
 from qshot.qt import qtawesome
 
-SHOW_DEBUG_LABEL = False
-
-""" Props and state are related. The state of one component will often
-become the props of a child component. Props are passed to the child
-within the render method of the parent as the second argument to
-React.createElement() or, if you're using JSX, the more familiar tag
-attributes.
-
-<MyChild name={this.state.childsName} />
-
-The parent's state value of childsName becomes the child's
-this.props.name. From the child's perspective, the name prop is immutable.
-If it needs to be changed, the parent should just change its internal
-state:
-
-this.setState({ childsName: 'New name' });
-
-and React will propagate it to the child for you. A natural follow-on
-question is: what if the child needs to change its name prop? This is
-usually done through child events and parent callbacks. The child might
-expose an event called, for example, onNameChanged. The parent would then
-subscribe to the event by passing a callback handler.
-
-<MyChild name={this.state.childsName} onNameChanged={this.handleName} />
-
-The child would pass its requested new name as an argument to the event
-callback by calling, e.g., this.props.onNameChanged('New name'), and the
-parent would use the name in the event handler to update its state.
-
-handleName: function(newName) {
-   this.setState({ childsName: newName });
-}
-
-"""
+SHOW_DEBUG_LABEL = 'dev' in __file__.lower()
 
 try:
 	from ...config import constants as const
@@ -56,14 +25,13 @@ class ItemList(QtGui.QWidget):
 	_defaultValues = {}
 	_singleSelect = True
 
-	# Trying out a bunch of things with this widget...
 	def __init__(self, parent, what, columnName, guiState=None):
 		super(ItemList, self).__init__(parent)
 		self.setObjectName('ItemList-%s' % what)
 		self.guiState = guiState or {}
 		self.checkBoxes = {}
 
-		from .activity_panel import get_app # py3 absolute imports can go to hell
+		from .activity_panel import get_app
 		self.app = get_app(self)
 		self.app.subscribe(self, what)
 
@@ -96,7 +64,7 @@ class ItemList(QtGui.QWidget):
 			self.debugLabel.setStyleSheet('color:grey')
 
 	def _buildListWidget(self):
-		self.listWidget = xtreewidget.XTreeWidget2022(self)
+		self.listWidget = xtreewidget.XTreeWidget2(self)
 		header = xtreewidget.XTreeWidgetItem(['',"Name"])
 		self.listWidget.setHeaderItem(header)
 
@@ -107,6 +75,7 @@ class ItemList(QtGui.QWidget):
 		self.listWidget.setHoverMode(xtreewidget.XTreeWidget.HoverMode.HoverItems)
 		self.listWidget.setHoverBackground(QtGui.QBrush(QtGui.QColor('darkgreen')))
 		self.listWidget.setFilteredColumns([0])
+		self.listWidget.setDefaultItemHeight(20)
 		if not self._singleSelect:
 			self.listWidget.setSelectionMode(QtGui.QAbstractItemView.ExtendedSelection)
 
@@ -133,15 +102,17 @@ class ItemList(QtGui.QWidget):
 
 	def _connectSignals(self):
 		self.searchLine.textChanged.connect(self._searchTextChanged)
-		self.listWidget._selectionChangedSignalWithItems.connect(self.selectionChanged)
+		self.listWidget.selectionChangedData.connect(self._selectionChanged)
+		self.listWidget.collapsed.connect(self._itemsExpandedCollapsed)
+		self.listWidget.expanded.connect(self._itemsExpandedCollapsed)
+
 		if self.checkBoxes:
 			for propt, box in self.checkBoxes.items():
 				box.clicked[bool].connect(
-					lambda checkState, prp=propt: self._changedFilters(prp, checkState))
+					lambda checkState, prp=propt: self._filtersChanged(prp, checkState))
 
 	def _propsChanged(self, props):
 		self.props = props
-		#self.listWidget._clearXTreeWidget()
 		rows = self._applyFilters(self.props[self._what])
 		self.refreshList(rows)
 		if SHOW_DEBUG_LABEL:
@@ -151,21 +122,35 @@ class ItemList(QtGui.QWidget):
 		return rows
 
 	def refreshList(self, rows):
+		collapsed = self.guiState.get('collapsed')
 		with BlockAppSignals():
 			self.clear()
-			for i, entry in enumerate(rows): # enumerate is just for debug here
+			for i, entry in enumerate(rows): ## (enumerate is just for debug here)
 				# Filter what rows will be displayed so that we hide inactive or
 				# none-qshot items where applicable. This ought to be done inside
 				# the listWidget, but I'm to lazy to figure out how
 				self.addItem(entry)
 			if self.guiState.get('searchText'):
 				self.listWidget.filterItems(self.guiState['searchText'])
+			self.restoreSelection()
+			if collapsed:
+				self.listWidget.collapseItems(collapsed, expandOthers=True)
+
+	def restoreSelection(self):
+		if self.listWidget._previousSelectionForReal:
+			self.listWidget.selectByValue(
+				self.listWidget._previousSelectionForReal_text)
+			data = self.listWidget.selectedData()
+			if data and self._singleSelect:
+				data = data[0]
+			self.app.message_from_child(const.ITEM_CLICKED,
+										{'what': self._what, 'value': data})
 
 	def addItem(self, entry):
+		tree = self.listWidget
 		text = self._displayValue(entry)
-		item = xtreewidget.XTreeWidgetItem(self.listWidget, [self._displayValue(entry)])
-		item.setData(1, Qt.UserRole, entry) # used when emitting selection
-		item.setData(1, Qt.EditRole, text) # used for filtering text
+		item = xtreewidget.XTreeWidgetItem(tree, [text])
+		item.setData(tree._dataColumn, Qt.UserRole, entry) # used when emitting selection
 		icon = self._getIcon(entry)
 		if icon:
 			item.setIcon(0, icon)
@@ -179,22 +164,27 @@ class ItemList(QtGui.QWidget):
 		return data[self._columnName]
 
 	def _getIcon(self, data):
-		pass
+		icon = data['icon']
+		if isinstance(icon, QtGui.QIcon):
+			return icon
+		elif isinstance(icon, qicons.Icon):
+			return icon.QIcon
+		elif icon:
+			icon = qicons.Icon(icon).QIcon
 
-	def _changedFilters(self, what, state):
+	def _filtersChanged(self, what, state):
 		self.guiState[what] = state
 		rows = self._applyFilters(self.props[self._what])
 		self.refreshList(rows)
-		self.setToolTip(pprint.pformat(self.guiState))
+		#self.setToolTip(pprint.pformat(self.guiState))
 
 	def _searchTextChanged(self, text):
 		self.guiState['searchText'] = text
 		self.listWidget.filterItems(text)
-		self.setToolTip(pprint.pformat(self.guiState))
+		#self.setToolTip(pprint.pformat(self.guiState))
 
-	def selectionChanged(self, items):
-		data = [item.data(1, Qt.UserRole) for item in items]
-		self.guiState['selected'] = [entry['id'] for entry in data]
+	def _selectionChanged(self, data):
+		self.guiState['selected'] = self.listWidget._previousSelectionForReal_text
 
 		if data:
 			data = data[0] if self._singleSelect else data
@@ -202,7 +192,11 @@ class ItemList(QtGui.QWidget):
 		self.app.message_from_child(const.ITEM_CLICKED,
 									{'what': self._what,
 									 'value': data})
-		self.setToolTip(pprint.pformat(self.guiState))
+		#self.setToolTip(pprint.pformat(self.guiState))
+
+	def _itemsExpandedCollapsed(self, indexes):
+		self.guiState['expanded'], self.guiState['collapsed'] = \
+			self.listWidget.expandedCollapsedItems(textOnly=True)
 
 
 class ProjectList(ItemList):
@@ -242,31 +236,12 @@ class ActivityList(ProjectList):
 			rows2.append(row)
 		return rows2
 
-	def _getIcon(self, entry):
-		qshot_enity_type = (entry['qs_entity_type'] or '').lower()
-		if qshot_enity_type.lower()=='asset':
-			asset_type = (entry['qs_asset_type'] or '').lower()
-			if asset_type == 'char':
-				return qicons.qshot.action_pose.QIcon
-			elif asset_type=='set':
-				return qtawesome.icon('ph.house', color='white', opacity=0.7)
-			return qicons.shotgun.Asset.QIcon
-		elif qshot_enity_type.lower()=='sequence':
-			return qicons.shotgun.Shot.QIcon
-		else:
-			return qicons.shotgun.Task.QIcon
-
 	def addItem(self, entry):
-		if entry['qs_entity_type'] and entry['qs_asset_type']:
-			parent = self._getRootItem('qshot_asset')
-		elif entry['qs_entity_type']:
-			parent = self._getRootItem('qshot_shot')
-		else:
-			parent = self._getRootItem('qore_activity')
+		parent = self._getRootItem(entry['listwidget_group'])
 
 		text = self._displayValue(entry)
 		item = xtreewidget.XTreeWidgetItem(parent, [self._displayValue(entry)])
-		item.setData(1, Qt.UserRole, entry) # used when emitting selection
+		item.setData(0, Qt.UserRole, entry) # used when emitting selection
 		item.setData(1, Qt.EditRole, text) # used for filtering text
 		if entry['_is_added'] or not entry['_is_active']:
 			item.setData(0, Qt.ForegroundRole, QtGui.QBrush(QtGui.QColor('grey'))) # used for filtering text
@@ -284,12 +259,13 @@ class ActivityList(ProjectList):
 
 	def _getRootItem(self, what):
 		rootItems = {
-			'qshot_shot': 'Qshot Shot Tasks',
-			'qshot_asset': 'Qshot Asset Tasks',
-			'qore_activity': 'Qore Activities'
+			'sequence': 'Qshot Seq Tasks',
+			'asset': 'Qshot Asset Tasks',
+			'qore': 'Qore Activities'
 		}
 		if what not in self._rootItems:
-			item = xtreewidget.XTreeWidgetItem(self.listWidget, [rootItems[what]])
+			item = xtreewidget.XTreeWidgetItem(self.listWidget,
+											   [rootItems[what]])
 			self.listWidget.setFirstItemColumnSpanned(item, True) # meh
 			self._rootItems[what] = item
 			item.setExpanded(True)
@@ -351,5 +327,6 @@ class TaskList(ItemList):
 	def refreshGui(self):
 		self.checkBoxes['hideFinal'].setEnabled(
 			not self.guiState.get('activeTasksOnly'))
+
 
 

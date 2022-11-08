@@ -126,6 +126,9 @@ class LoadManager(object):
 				pane.clearTabs()
 
 	def loadNotes(self, sourcedata):
+		# BUG 2022: Seems note panel may be loaded by both
+		#           NoteTab.loadPanel() and by LoadManager.loadNotes()
+
 		# TODO: Better testing of whether it's visible (not working w subtabs)
 		noteApp = self.page.noteApp()
 		if noteApp:
@@ -411,6 +414,8 @@ class EntityPage(object):
 		# ensures all visible subpanels are reloaded as well
 
 	def finishedLoadingGrid(self):
+		# FIXME: Combine afterGridSelectionChangedSlot and finishedLoadingGrid
+
 		if self.pageGrid.sourceData() != self.ENTITY_LIST2:
 			qshot.RAISE_HELL('self.pageGrid.sourceData() != self.ENTITY_LIST2')
 		slected = self.pageGrid.selectedData()
@@ -544,6 +549,8 @@ class EntityPage(object):
 		self.sidebar._emit_filters_changed()
 
 	def setSelectedSequences(self, sequences, shot_ids=None, **swallow):
+		# Todo: Cleanup this mess - emitSelectionChanged isnt working properly
+		# Todo: When page is selected, firstRow is selected by default and THEN this method is called
 		self.sidebar.gui.clearGuiFilters()
 		self.sidebar.accordions['seqlist'].setShowClearButton(True, repaint=True)
 
@@ -551,7 +558,11 @@ class EntityPage(object):
 		seqlist.selectSequences(sequences, forceReload=True)
 		self.loadManager.gigaLoad(caller='setSelectedSequences')
 		if shot_ids:
-			self.pageGrid._slectRowsById(shot_ids, emitSelectionChanged=True, highlight=1000, highlightColor=(56,132,54))
+			self.pageGrid._slectRowsById(shot_ids, emitSelectionChanged=True,
+			                             highlight=1000, highlightColor=(56,132,54))
+
+		# emitSelectionChanged isnt working properly, so reload panels manually here
+		self.loadManager.loadSubtabs(self.selectedEntities())
 
 	def _setPageContextTest(self, entities):
 		# Testing this for now to figure out how to use it
@@ -721,6 +732,7 @@ class EntityPage(object):
 		   ]
 
 		"""
+		# FIXME: Combine afterGridSelectionChangedSlot and finishedLoadingGrid
 		if isinstance(gridSelectionData, list):
 			# stupid bugfix for Shot Details page 3i93jd
 			gridSelectionData = gridSelectionData[0]
@@ -784,7 +796,9 @@ class EntityPage(object):
 		if self._internal['initialLoadDone']:
 			initial_load_ok = False
 
+		# oh my god:
 		window = self.widget.parent().parent().parent()
+
 		if hasattr(window, 'BUILDING_WINDOW'):
 			initial_load_ok = False # breakpoint 2018-10-15
 

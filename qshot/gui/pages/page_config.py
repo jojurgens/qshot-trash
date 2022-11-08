@@ -19,7 +19,7 @@ has_subtabs = ['Asset', 'Assetfile', 'Computer', c.DEADLINE_PAGETYPE,
 
 has_notes = ['Asset', 'Sequence', 'Shot', 'Take', 'Version',
 			 'Task', 'Note', 'Assetfile', 'Slate', 'Render',
-			 c.PLAYLIST_PAGETYPE, 'Element']
+			 c.PLAYLIST_PAGETYPE, 'Element', c.DEADLINE_PAGETYPE]
 
 auto_load = ['Asset', 'Candidate', 'Computer', 'Config', 'Note', 'Project',
              'PublishEvent', 'PublishFile', 'Qa_activities', 'Qa_hours', 'Render',

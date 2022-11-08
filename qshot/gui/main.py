@@ -387,6 +387,11 @@ class QshotWindow(qshot.qt.window.FunkyWindow):
 		# TODO: Move to PageLayout or something
 		self._log.debug('')
 		page_layout = self.pageManager.currentPage().GUI.page_layout
+		if what == 'all':
+			self.gui.widget.setVisible(not self.gui.widget.isVisible())
+			self.page().gui.toggleAllPanes()
+			return
+
 		if what=='header':
 			self.gui.widget.setVisible(not self.gui.widget.isVisible())
 		elif what=='sidebar':
@@ -513,6 +518,8 @@ class QshotWindow(qshot.qt.window.FunkyWindow):
 				('Ctrl+|',         lambda: window._hideThings('sidebar'),   'Toggle showing left sidebar'), # same as ` on Norwegian keyboards
 				('Shift+`',        lambda: window._hideThings('sidebar'),   'Toggle showing left sidebar'),
 				('Shift+|',        lambda: window._hideThings('sidebar'),   'Toggle showing left sidebar'), # same as ` on Norwegian keyboards
+				('Ctrl+Shift+`',   lambda: window._hideThings('all'),       'Toggle showing left sidebar'),
+				('Ctrl+Shift+|',   lambda: window._hideThings('all'),       'Toggle showing left sidebar'), # same as ` on Norwegian keyboards
 
 				('Ctrl+Left',      lambda: self.hotkeyPressed('Ctrl+Left'),  'Previous Something'),
 				('Ctrl+Right',     lambda: self.hotkeyPressed('Ctrl+Right'), 'Next Something'),
@@ -1078,7 +1085,6 @@ if __name__=='__main__':
 	# run with logging enabled, broadcast log and show LogWindow
 	# -log_broadcast -loglevel DEBUG -logwindow
 
-	# run withlogging enabled and print to StdOut
 	# -log_print -loglevel DEBUG
 
 

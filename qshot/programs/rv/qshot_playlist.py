@@ -35,7 +35,7 @@ def get_playlist_from_tasks(tasks, proxy, error_callback=None):
 	LOG.debug('Extract playlist from %i tasks' % len(tasks))
 	# Todo: Get rid of ugly hacks with Qshot 3.5 api
 	entity_type = tasks[0]['entity_type']
-	from qshot.entities.version import version
+	from qshot.entities.version import version_helpers
 
 	map_entity = qshot._QGRID_ENTITY
 	if entity_type=='Note':
@@ -104,12 +104,12 @@ def get_playlist_from_tasks(tasks, proxy, error_callback=None):
 			qshot.KARDEMOMMEBY + ' hack'
 			step= 'previz'
 		all_versions = shot[qshot.RELX+'versions']._raw
-		latest_version = version.get_latest_version(step, all_versions,
-													master_only=True)
+		latest_version = version_helpers.get_latest_version(step, all_versions,
+		                                                    master_only=True)
 		if not latest_version and step=='render':
 			# Master not being set on renders
-			latest_version = version.get_latest_version(step, all_versions,
-														master_only=False)
+			latest_version = version_helpers.get_latest_version(step, all_versions,
+			                                                    master_only=False)
 
 		if latest_version:
 			latest_version.set_relationship_attr('shot', shot)

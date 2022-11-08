@@ -62,17 +62,6 @@ class InstaCrash(QtGui.QDockWidget):
 		grid = simpleGrid._example3()
 		self.setWidget(grid)
 
-class ProjexUi(QtGui.QDockWidget):
-	def __init__(self):
-		QtGui.QDockWidget.__init__(self, None)
-		#sys.path.insert(0, r'C:\qvisten_pipeline\qshot-dev\external')
-
-		import wing
-
-		import qshot.qt.projexui.xtreewidget.xtreewidget as xtreewidget
-		self._widget = xtreewidget._demo()
-		self.setWidget(self._widget)
-
 
 class QgridGui(QtGui.QDockWidget):
 	def __init__(self):
@@ -115,7 +104,6 @@ class RvQt(rvtypes.MinorMode):
                   ("Qvisten", [("SimpleGrid", lambda e: self.toggleGui(e, 'SimpleGrid'), '@', None)]),
                   ("Qvisten", [("Notes",      lambda e: self.toggleGui(e, 'Notes'),      'N', None)]),
                   ("Qvisten", [("InstaCrash", lambda e: self.toggleGui(e, 'InstaCrash'),  "", None)]),
-                  ("Qvisten", [("ProjexUi",   lambda e: self.toggleGui(e, 'ProjexUi'),    "", None)]),
                   ("Qvisten", [("Export Gui", lambda e: self.toggleGui(e, 'ExportGui'),   "", None)]),
                   ("Qvisten", [("QGrid Gui",   lambda e: self.toggleGui(e, 'QGrid'),      "", None)])
                   ],
@@ -131,8 +119,6 @@ class RvQt(rvtypes.MinorMode):
 				self._guis[what] = SimpleGrid()
 			elif what=='InstaCrash':
 				self._guis[what] = InstaCrash()
-			elif what=='ProjexUi':
-				self._guis[what] = ProjexUi()
 			elif what=='QGrid':
 				self._guis[what] = QgridGui()
 			elif what=='Notes':

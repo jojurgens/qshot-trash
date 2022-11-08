@@ -186,6 +186,7 @@ def asset_type(path):
 	if not xpath:
 		raise ResolveError("Could not extract asset type from path '%s'" % path)
 	return xpath[0]
+_res2_asset_type = asset_type
 
 def asset(path):
 	"""Extracts the asset name from a path."""
@@ -220,6 +221,7 @@ def asset_step(path, projectname='', errors=ERROR_LEVEL):#, project_steps_only=F
 
 	_handle_error(errors, "Could not extract asset step[from path '%s'" % path)
 	return ''
+_res2_asset_step = asset_step
 
 def _handle_error(level, message):
 	if level=='strict':

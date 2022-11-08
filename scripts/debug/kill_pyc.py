@@ -6,7 +6,6 @@ import init
 init.add_to_syspath()
 
 import _qshot_bootstrap
-_qshot_bootstrap._NO_GUI_PY3_HACK = True
 import qshot
 from qshot import Path
 
