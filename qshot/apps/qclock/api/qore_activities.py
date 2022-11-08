@@ -62,7 +62,6 @@ def get_fm_activity_hours(conditions=None, qshot_activities=True,
 						  get_qshot_projects=False):
 	# Always recycle connection
 	filemaker.reconnect_fm()
-	qshot.RAISE_HELL('i hate your life')
 	querystr = FM_ACTIVITIES_QUERY
 	if conditions:
 		# Use Qshot's SqlAlchemy query builder for filters, and then cobble the

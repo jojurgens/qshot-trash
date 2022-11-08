@@ -9,79 +9,8 @@ from qshot import helpers as h, constants as c
 from . import qshot_hours as qs_read
 from . import qore_hours as fm_read
 from . import qore_activities
-LOG = loggers.getLogger(__name__)
-MAP_STUFF = False
-if MAP_STUFF:
-	class FmActivityRow(qshot.sdict):
-		def __init__(self, data):
-			data = {k: v for k, v in data.items()
-					if k not in ('day', 'date', 'qore_crap', 'day_name',
-								 'created', 'qore_id', 'comment')}
-			super(FmActivityRow, self).__init__(data)
-
-		def __repr__(self):
-			return "<FmActivityRow '%s'>" % self.code.encode(errors='xmlcharrefreplace')
-
-	class ActivityEntry(qshot.sdict):
-		"""The original Qore/Filemaker row, with individual columns per day"""
-		def __repr__(self):
-			return ("<%s %s/%s (%i/%i)>"
-					% (self.__class__.__name__,
-					   self.name.encode(errors='xmlcharrefreplace'),
-					   self.label.encode(errors='xmlcharrefreplace'),
-					   self.id, self.number))
-
-	class FmHorizontalRow(qshot.sdict):
-		"""The original Qore/Filemaker row, with individual columns per day"""
-		def __init__(self, data):
-			super(FmHorizontalRow, self).__init__(data)
-			self.activity = ActivityEntry(self.activity)
-
-		def __repr__(self):
-			return ("<%s %s>"
-					% (self.__class__.__name__,
-					   self.code.encode(errors='xmlcharrefreplace')))
-
-	class FmVerticalEntry(qshot.sdict):
-		"""Data extracted fro qa_hours row that has been rotated rows so that one row with 31 day
-		coluns is turned into 28 to 31 individual rows"""
-		def __repr__(self):
-			return ("<%s %s - %s hrs>"
-					% (self.__class__.__name__,
-					   self.code.encode(errors='xmlcharrefreplace'),
-					   self.hours))
-
-	class QsActivityRow(FmActivityRow):
-		def __repr__(self):
-			return "<QsActivityRow '%s'>" % self.name.encode(errors='xmlcharrefreplace')
-
-	class FmDayEntry(qshot.sdict):
-		def __init__(self, data):
-			data2 = {k: data[k] for k in ('activity', 'date', 'code',
-										  'hours', 'comment')}
-			data2['daystr'] = data2['date'].strftime('%a').lower()
-			super(FmDayEntry, self).__init__(data2)
-
-		def __repr__(self):
-			return (
-				u"<FmDayEntry '{code}' {daystr} {date}'>"
-				.format(code=self.code.encode(errors='xmlcharrefreplace'),
-						daystr=self.daystr,
-						date=self.date)
-			)
-
-	class QsDayEntry(qshot.sdict):
-		def __init__(self, data):
-			data = {k: data[k] for k in ('activity', 'activity_label', 'date',
-										 'code', 'hours', 'comment', )}
-			data['daystr'] = data['date'].strftime('%a').lower()
-			super(QsDayEntry, self).__init__(data)
-
-		def __repr__(self):
-			safestr = self.activity_label.encode(errors='xmlcharrefreplace')
-			return (u"<QsDayEntry '{activity_label_safe} {username} {daystr} {hours}'>"
-					.format(activity_label_safe=safestr, **self))
-
+from . import _debug as qdbg
+LOG = logging.getLogger(__name__)
 
 def _merge_qshot_qore_hours(user, dates=None):
 	"""
@@ -99,8 +28,8 @@ def _merge_qshot_qore_hours(user, dates=None):
 	# into 28 to 31 individual rows
 	fm_vertical = fm_read.rotate_fm_rows(fm_horizontal)
 	#row for row in fm_vertical if row['s']
-	if MAP_STUFF:
-		fm_vertical = map(FmVerticalEntry, fm_vertical)
+	if qdbg.MAP_STUFF:
+		fm_vertical = map(qdbg.FmVerticalEntry, fm_vertical)
 
 	# Debug: Remove all entries without values, just to make it easier to hunt down bugs
 	#if qshot.DEBUGMODE:
@@ -172,6 +101,7 @@ def _get_fm_hours(user, dates=None):
 						u' - {fm_project[code]}/{activity[label]}'
 			            .format(count=len(entries), **row))
 			duplicates[key] = entries
+
 	if duplicates:
 		try:
 			print(u'\n'.join(text))
@@ -212,7 +142,7 @@ def get_weekview_hours(user, week, hide_empty=False):
 		for i, fm_row in enumerate(fm_rows):
 			key = fm_row['activity']['id']
 			if key not in merged_rows:
-				fm_activity_row = FmActivityRow(fm_row) if MAP_STUFF else fm_row
+				fm_activity_row = qdbg.FmActivityRow(fm_row) if qdbg.MAP_STUFF else fm_row
 				merged_rows[key] = fm_activity_row
 				fm_activity_row['id'] = key
 				fm_activity_row['days'] = default_days_dict.copy()
@@ -223,7 +153,7 @@ def get_weekview_hours(user, week, hide_empty=False):
 			else:
 				fm_activity_row = merged_rows[key]
 
-			day_entry = FmDayEntry(fm_row) if MAP_STUFF else fm_row
+			day_entry = qdbg.FmDayEntry(fm_row) if qdbg.MAP_STUFF else fm_row
 			day_entry['qa_hours_id'] = fm_row['id']
 			day_entry['qs_taskwork_id'] = None
 			daystr = fm_row['date'].strftime('%a').lower()
@@ -236,7 +166,7 @@ def get_weekview_hours(user, week, hide_empty=False):
 		for i, qs_row in enumerate(qs_rows):
 			key = qs_row['task']['id']
 			if key not in merged_rows:
-				entry = QsActivityRow(qs_row) if MAP_STUFF else qs_row
+				entry = qdbg.QsActivityRow(qs_row) if qdbg.MAP_STUFF else qs_row
 				merged_rows[key] = entry
 				entry['id'] = key
 				entry['days'] = default_days_dict.copy()
@@ -244,9 +174,9 @@ def get_weekview_hours(user, week, hide_empty=False):
 			else:
 				entry = merged_rows[key]
 			day = qs_row['date'].strftime('%a').lower()
-			entry['days'][day] = QsDayEntry(qs_row) if MAP_STUFF else qs_row
+			entry['days'][day] = qdbg.QsDayEntry(qs_row) if qdbg.MAP_STUFF else qs_row
 
-			day_entry = QsDayEntry(qs_row) if MAP_STUFF else qs_row
+			day_entry = qdbg.QsDayEntry(qs_row) if qdbg.MAP_STUFF else qs_row
 			day_entry['qa_hours_id'] = None
 			day_entry['qs_taskwork_id'] = qs_row['id']
 			daystr = qs_row['date'].strftime('%a').lower()
