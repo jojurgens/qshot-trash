@@ -295,8 +295,8 @@ class QClock(object):
 				if not value:
 					return
 				else:
-					self.add_weekview_activity(row['fm_project'], row['activity'], None)
-					self.refresh_context(qclock_entries=True)
+					self.add_weekview_activity_PLEASE_KILL_ME_NOW(daystr, row)
+					self.refresh_context(activities=True)
 					row = [x for x in self.context.qclock_entries if row['id']==x['id']][0]
 
 			self.syncer._weekview_edited(what = args[0].get('what', 'hours'),
@@ -342,6 +342,45 @@ class QClock(object):
 	something_happened = message_from_child
 	execute_command = message_from_child
 
+	def _check_activity_ended(self, activity):
+		if activity and activity['ended_task']:
+			self.window.showError("Activity '%s' has ended."
+								  "\nPlease talk to the production department"
+								  " if you believe this is wrong."
+								  % activity['label'].capitalize())
+			return True
+		return False
+
+	def add_weekview_activity_PLEASE_KILL_ME_NOW(self, daystr, row):
+		"""
+		Refactoring the previous stupid `App.add_weekview_activity()` so it doesnt
+		just add at activities at beginning of week, which is usless for weeks
+		where the month changes in the middle of the week"""
+		if self._check_activity_ended(row['activity']):
+			return
+
+		if daystr:
+			date = row['days'][daystr]['date']
+		elif self.context.week==dt.date.today().isocalendar()[1]:
+			# Context is current week, so just create a TaskWork entry for today
+			date = dt.date.today()
+		else:
+			# Get the first day of active week
+			datestr = '%i-%i-1' % (dt.date.today().year, self.context.week)
+			date = dt.datetime.strptime(datestr, "%Y-%W-%w")
+
+		from .api import qore_activities
+		self._log.debug('Adding new activity')
+
+		activity = qore_activities.add_fm_activity_hours_row(
+			project = row['fm_project'],
+			activity = row['activity'],
+			user = self.context.user,
+			year = date.year,
+			month = date.month
+		)
+
+
 	def add_weekview_activity(self, fm_project, activity, tasks):
 		"""Create row for given activity in qa_hours table on current user/month
 
@@ -350,17 +389,13 @@ class QClock(object):
 		* Assert that current user is allowed to add given activity.
 		  I don't think this supported in Qore, so we'll need to roll our own.
 		"""
-		if activity and activity['ended_task']:
-			self.window.showError("Activity '%s' has ended."
-								  "\nPlease talk to the production department"
-								  " if you believe this is wrong."
-								  % activity['label'].capitalize())
+		if self._check_activity_ended(activity):
 			return
 ##		self._do_add_weekview_activity(fm_project, activity, tasks)
 ##
 ##	def _do_add_weekview_activity(self, fm_project, activity, tasks):
 		# Extra method that serves no purpose, apart from fixing
-		# a problem with WingIDE. Sorry
+		# a problem with WingIDE. Sorry :-O
 
 		# Just create activities on current day - or first day of selected week
 		if self.context.week==dt.date.today().isocalendar()[1]:
