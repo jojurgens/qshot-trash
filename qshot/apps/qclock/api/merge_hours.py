@@ -83,7 +83,7 @@ if MAP_STUFF:
 					.format(activity_label_safe=safestr, **self))
 
 
-def _merge_qshot_qore_hours_SATAN(user, dates=None):
+def _merge_qshot_qore_hours(user, dates=None):
 	"""
 	1. Fetch horizontal timesheet rows from Qore - with one column
 	   for each day in the month
@@ -91,7 +91,8 @@ def _merge_qshot_qore_hours_SATAN(user, dates=None):
 	3. Merge that with corresponding data from Qshot (that is already
 	   in a vertical fornat)
 	"""
-	## Get activity data in original Qore format
+	LOG.info('_merge_qshot_qore_hours')
+	# Get activity data in original Qore format
 	fm_horizontal = _get_fm_hours(user, dates)
 
 	# Rotate original Qore rows so that one row with 31 day coluns is turned
@@ -108,7 +109,8 @@ def _merge_qshot_qore_hours_SATAN(user, dates=None):
 ##
 ##def _oh_come_ooon_now(fm_vertical, dates, user):
 	# Weed out entries that aren't part of requested date range
-	fm_rows = sorted([row for row in fm_vertical if row['date'] in dates],
+	fm_vertical_in_daterange = \
+		sorted([row for row in fm_vertical if row['date'] in dates],
 					 key=lambda x: (x['date'], x['activity_label']))
 
 
@@ -116,7 +118,7 @@ def _merge_qshot_qore_hours_SATAN(user, dates=None):
 
 	# Add a whole bunch of empty values to fm rows, so that they have the same
 	# dict keys as the Qshot rows will have
-	for row in fm_rows:
+	for row in fm_vertical_in_daterange:
 		row.update(
 			{k:None for k in ['fm', 'project', u'project_id', 'user_id', 'username',
 							  'created_by_id', 'created_by_str',
@@ -127,9 +129,11 @@ def _merge_qshot_qore_hours_SATAN(user, dates=None):
 
 	# -------------------------------------------------------------------------
 	# Same thing with Qshot. Data is vertical already
-	qs_rows = qs_read.get_qs_hours(user['id'], dates, fm_rows)
+	qs_rows = qs_read.get_qs_hours(user['id'], dates, fm_vertical_in_daterange)
 
-	result = sorted(fm_rows + qs_rows, key= lambda x: x['date'])
+	result = sorted(fm_vertical_in_daterange + qs_rows, key= lambda x: x['date'])
+	## for row in result:print('{source} {date} ({day_name}) - {activity_label}  - {hours} hrs'.format(**row))
+
 	return result
 
 def _get_fm_hours(user, dates=None):
@@ -195,44 +199,47 @@ def get_weekview_hours(user, week, hide_empty=False):
 		return fm_rows, qs_rows
 	fm_rows, qs_rows = get_fm_qs_rows()
 
-	days_dict = {d.strftime('%a').lower(): {'date': d, 'placeholder': True}
-				 for d in week_dates}
+	default_days_dict = {
+		d.strftime('%a').lower(): {'date': d, 'placeholder': True ,'hello': '320292j'}
+		for d in week_dates
+	}
+
 
 	merged_rows = {}
 	# -------------------------------------------------------------------------
 
-	def merge_fm_rows(fm_rows, merged_rows, days_dict):
+	def merge_fm_rows(fm_rows, merged_rows, default_days_dict):
 		for i, fm_row in enumerate(fm_rows):
 			key = fm_row['activity']['id']
 			if key not in merged_rows:
-				entry = FmActivityRow(fm_row)
-				merged_rows[key] = entry
-				entry['id'] = key
-				entry['days'] = days_dict.copy()
-				entry['icon'] = qs_read.get_project_icon(entry['qshot_project'],
-														 entry['fm_project'])
-				entry['qa_hours_id'] = fm_row['id']
 				fm_activity_row = FmActivityRow(fm_row) if MAP_STUFF else fm_row
+				merged_rows[key] = fm_activity_row
+				fm_activity_row['id'] = key
+				fm_activity_row['days'] = default_days_dict.copy()
+				fm_activity_row['qa_hours_id'] = fm_row['id']
+				fm_activity_row['icon'] = \
+					qs_read.get_project_icon(fm_activity_row['qshot_project'],
+											 fm_activity_row['fm_project'])
 			else:
-				entry = merged_rows[key]
+				fm_activity_row = merged_rows[key]
 
 			day_entry = FmDayEntry(fm_row) if MAP_STUFF else fm_row
 			day_entry['qa_hours_id'] = fm_row['id']
 			day_entry['qs_taskwork_id'] = None
 			daystr = fm_row['date'].strftime('%a').lower()
-			entry['days'][daystr] = day_entry
-	merge_fm_rows(fm_rows, merged_rows, days_dict)
+			fm_activity_row['days'][daystr] = day_entry
+	merge_fm_rows(fm_rows, merged_rows, default_days_dict)
 
 	# -------------------------------------------------------------------------
 
-	def merge_qs_rows(qs_row, merged_rows, days_dict):
+	def merge_qs_rows(qs_row, merged_rows, default_days_dict):
 		for i, qs_row in enumerate(qs_rows):
 			key = qs_row['task']['id']
 			if key not in merged_rows:
 				entry = QsActivityRow(qs_row) if MAP_STUFF else qs_row
 				merged_rows[key] = entry
 				entry['id'] = key
-				entry['days'] = days_dict.copy()
+				entry['days'] = default_days_dict.copy()
 				entry['icon'] = qs_read.get_project_icon(qs_row['project'], None)
 			else:
 				entry = merged_rows[key]
@@ -244,7 +251,7 @@ def get_weekview_hours(user, week, hide_empty=False):
 			day_entry['qs_taskwork_id'] = qs_row['id']
 			daystr = qs_row['date'].strftime('%a').lower()
 			entry['days'][daystr] = day_entry
-	merge_qs_rows(qs_rows, merged_rows, days_dict)
+	merge_qs_rows(qs_rows, merged_rows, default_days_dict)
 
 	# -------------------------------------------------------------------------
 

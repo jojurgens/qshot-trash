@@ -281,7 +281,7 @@ class QClock(object):
 			assert isinstance(args[0], dict)
 			assert not kwargs
 			kwargs = args[0]
-
+			str.encode
 
 		if action in (const.POPUP_COMMENT_CHANGED,
 					  const.EDIT_WEEKVIEW,
