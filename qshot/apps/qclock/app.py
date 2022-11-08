@@ -153,7 +153,7 @@ class QClock(object):
 			'qclock_entries': qclock_entries,
 		    'activities': activities,
 		    'tasks': tasks
-		    }
+		}
 
 		# Fetch data from QCore and/or Qshot database if the relevant context
 		# values have changed. These are expensive operations, so we can't do
@@ -167,7 +167,7 @@ class QClock(object):
 			data['qclock_entries'] = \
 				self.api.get_weekview_entries(self.user, self.week, self.hide_empty)
 
-		if qshot._SHOW_OLD_QCLOCK_PAGE:
+		"""if qshot._SHOW_OLD_QCLOCK_PAGE:
 			if force or activities is None:
 				data['activities'] = self.api.get_activitity_hours(None, self.user,
 																   date=self.date)
@@ -181,8 +181,8 @@ class QClock(object):
 				data['user_tasks'] = self.api.get_user_tasks(self.user['id'])
 			else:
 				data['recent_tasks'] = self.context.recent_tasks
-				data['user_tasks'] = self.context.user_tasks
-		else:
+				data['user_tasks'] = self.context.user_tasks"""
+		if 1:
 			data.update({'activities': [], 'tasks': [],
 						 'recent_tasks': [], 'user_tasks': []})
 
@@ -284,13 +284,14 @@ class QClock(object):
 
 
 		if action in (const.POPUP_COMMENT_CHANGED,
-						const.EDIT_WEEKVIEW,
-						const.FORM_SAVED):
-			# Auto create new activity for new month when user edits it in gui
+					  const.EDIT_WEEKVIEW,
+					  const.FORM_SAVED):
 			row = args[0]['rows'][0]
 			daystr = args[0]['column']
 			value = args[0]['value']
+
 			if row['source']=='qore' and row['days'][daystr].get('placeholder'):
+				# Auto create new activity for new month when user has edited one of the days in that new month in gui
 				if not value:
 					return
 				else:
@@ -327,7 +328,7 @@ class QClock(object):
 			self.add_weekview_activity(**kwargs)
 
 		elif action in (const.ADD_RECENT_TASK,
-						  const.ADD_USER_TASK):
+						const.ADD_USER_TASK):
 			self.add_weekview_activity(fm_project=None, activity=None,
 									   tasks=kwargs['tasks'])
 			self.refresh_context(tasks = True)
@@ -355,8 +356,13 @@ class QClock(object):
 								  " if you believe this is wrong."
 								  % activity['label'].capitalize())
 			return
+##		self._do_add_weekview_activity(fm_project, activity, tasks)
+##
+##	def _do_add_weekview_activity(self, fm_project, activity, tasks):
+		# Extra method that serves no purpose, apart from fixing
+		# a problem with WingIDE. Sorry
 
-		# Just create acctivities on current day - or first day of selected week
+		# Just create activities on current day - or first day of selected week
 		if self.context.week==dt.date.today().isocalendar()[1]:
 			# Context is current week, so just create a TaskWork entry for today
 			date = dt.date.today()
@@ -507,13 +513,13 @@ class CallbackHell(object):
 		self.window.showPopup(result['message'], timeout=3000,
 							  parent=self.window.header)
 		if row['source']=='qshot':
-			refresh_callback = lambda: self._refresh_grid_after_save(what, daystr,
-																	 value, rows)
+			refresh_callback = \
+				lambda: self._refresh_grid_after_save(what, daystr,
+													  value, rows)
 			self.sync_tasks(user_id = current_activity['user']['id'],
 							date = current_activity['date'],
 							current_activity = current_activity,
-							refresh_callback = refresh_callback
-							)
+							refresh_callback = refresh_callback)
 		else:
 			self._refresh_grid_after_save(what, daystr, value, rows)
 
