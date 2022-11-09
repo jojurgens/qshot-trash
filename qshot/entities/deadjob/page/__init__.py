@@ -90,3 +90,4 @@ if _qshot._GUI_STYLE=='light':
     'suspended': _Color2('grey'),
     'pending':   _Color2('orange'),
     'queued':   _Color2('lightgrey')
+})

@@ -55,18 +55,17 @@ class ProjectMenu(QtGui.QMenu):
 ##				ac._DATA = prj
 
 		projectcache = api_cache.ProjectCache2()
-		allProjects = {}
+##		allProjects = {}
 		topMenu = []
 		topMenuFirst = []
 		withCustomSubmenu = {}
-##		oldProjects = []
-##		mainProjects = []
-		shortForm = []
 		lastYear = []
 		oldProjects = []
 		testProjects = []
+		thisYear = dt.datetime.now().year
 		remaining = []
 		for p in projectcache._all:
+			year = (p.year or 0)
 			if getattr(p, 'submenu', None):
 				if p.submenu == 'Old Projects':
 					oldProjects.append(p)
@@ -78,16 +77,17 @@ class ProjectMenu(QtGui.QMenu):
 				topMenuFirst.append(p)
 			elif p in projectcache.active_projects:
 				if str(p['project_type']).lower() in ('commercial', 'design'):
-					shortForm.append(p)
+					lastYear.append(p)
 				else:
 					topMenu.append(p)
-			elif  (p.year or 0) >= dt.datetime.now().year-1:
+			elif year >= thisYear-1:
 				lastYear.append(p)
 			else:
 				remaining.append(p)
 
 
-		sortProjects = lambda projects: sorted(projects, key=lambda x: x.code.lower())
+		sortProjects = lambda projects: \
+			sorted(projects, key=lambda x: (x.name or x.code).lower())
 
 		TOPlEVELpROJECTS = sortProjects(topMenuFirst) + [''] + sortProjects(topMenu)
 		self._addProjectActions(self, TOPlEVELpROJECTS, showYear=False)
@@ -100,17 +100,17 @@ class ProjectMenu(QtGui.QMenu):
 			self.addMenu(subMenu)
 			self._addProjectActions(subMenu, sortProjects(projects), showYear)
 
-		makeMenu('Short Form', shortForm)
+		makeMenu('Short Form', withCustomSubmenu.pop('Short Form', []))
+		makeMenu('%s-%s' % (thisYear-1, thisYear),
+		         sortProjects(lastYear))
 
+		self.addSeparator()
 		for label, projects in withCustomSubmenu.items():
 			makeMenu(label, projects, showYear=True)
 
 		self.addSeparator()
-		makeMenu('%s-%s' % (dt.datetime.now().year-1,
-		                    dt.datetime.now().year),
-		         sortProjects(lastYear))
-		makeMenu('Old Projects', oldProjects)
-		makeMenu('Test', testProjects)
+		#makeMenu('Old Projects', oldProjects)
+		#makeMenu('Test', testProjects)
 		# makeMenu('Everything Else', remaining) haha, no way!
 
 	def setProject(self, project, blockSignals=True, setButtonText=True):
