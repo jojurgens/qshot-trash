@@ -93,7 +93,7 @@ class ColumnSchemaCache(object):
 
 def get_schema(project, link_type, code, datatype='', name='', category='',
                default_value=None, default_visible=False, gui_visible=True,
-               description='',
+               description='', list_values=None,
                create_missing=False, commit=COMMIT, sqla_record=False, **args):
 	from . import cache, resolve
 
@@ -119,15 +119,16 @@ def get_schema(project, link_type, code, datatype='', name='', category='',
 		# FixMe: Extract column creation to separate function.
 		# Having it here is ridiculous
 		args.update({
-		    'link_type':      link_type,
-		    'code':           code,
-		    'name':           name or code.split('/')[-1].replace('_', ' ').capitalize(),
-		    'datatype':       datatype,
-		    'default_value':  default_value,
-		    'gui_visible':    gui_visible,
-		    'description':    description,
-		    'category':       category,
-		    'default_visible':default_visible,
+		    'link_type':       link_type,
+		    'code':            code,
+		    'name':            name or code.split('/')[-1].replace('_', ' ').capitalize(),
+		    'datatype':        datatype,
+		    'default_value':   default_value,
+		    'gui_visible':     gui_visible,
+		    'description':     description,
+		    'category':        category,
+		    'list_values':     list_values,
+		    'default_visible': default_visible,
 		})
 		if link_type != 'Project':
 			args['project'] = resolve_one('Project', project)
@@ -190,6 +191,7 @@ def set_value(entity, schema, value, add_to_session=True, commit=COMMIT, resolve
 		if not resolved:
 			schema = resolve_one('ColumnSchema', schema)
 		args = {
+		    'code': schema.code,
 		    'schema': schema,
 		    'project': getattr(entity, 'project', None),
 		    'value': None, # value is set further down in this method
