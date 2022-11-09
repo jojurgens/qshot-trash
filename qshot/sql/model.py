@@ -2333,7 +2333,8 @@ class CustomColumn(Base, DeclarativeBase, _b.ProjectLink_mixin):
 	retired          = sq.Column(sq.Boolean, default=False)
 
 	def __init__(self, schema, value, project=None, **kwargs):
-		super(CustomColumn, self).__init__()
+		code = kwargs.pop('code', schema.code)
+		super(CustomColumn, self).__init__(code=code, **kwargs)
 		linked_entities = {'project': project}
 		supported_types = [x.lower() for x in _HAS_CUSTOM_COLUMNS]
 
@@ -2350,7 +2351,6 @@ class CustomColumn(Base, DeclarativeBase, _b.ProjectLink_mixin):
 				setattr(self, etype, entity)
 
 		self.schema   = schema
-		self.code     = schema.code
 		self.value    = value
 
 	def __repr__(self):

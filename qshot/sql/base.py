@@ -73,12 +73,14 @@ class Base(object):
 		columns = self.columns()
 		self.DATA = self.__dict__
 
+		# Set code first, to avoid problems with `RequiredFieldMissing`
+		# being raised by `before_insert` event
 		if 'code' in kwargs:
-			# Do this first, to avoid problems with `RequiredFieldMissing`
-			# being raised by `before_insert` event
 			if self.code:
 				qshot.RAISE_HELL('code already set')
-			self.code = kwargs.pop('code')
+			self.code = kwargs['code']
+		else:
+			raise qshot.RAISE_HELL('Code not set')
 
 		for k, v in kwargs.items():
 			# sq.Column config for each entry passed as named argument
