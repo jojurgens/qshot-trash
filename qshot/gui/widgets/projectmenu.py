@@ -32,6 +32,7 @@ class ProjectMenu(QtGui.QMenu):
 		self.button = button
 		self.selectedProject = None
 		self.projectCache = api.ProjectCache2()
+		insertFirst = insertFirst or []
 
 		if button:
 			self.button.setMenu(self)
@@ -43,73 +44,74 @@ class ProjectMenu(QtGui.QMenu):
 		wac.setDefaultWidget(self.omnibar)
 		self.addAction(wac)
 
-		if insertFirst:
-			for prj in insertFirst:
-				name = prj['name'] or prj['code']
-				icon = self._getIcon(prj)
-				callback = lambda x, p=prj, ic=icon: self._projectSelected(p, ic)
-				ac = qth.makeAction(self, name, callback, icon)
-				ac._DATA = prj
+##		insertFirst = []
+##
+##		if insertFirst:
+##			for prj in insertFirst:
+##				name = prj['name'] or prj['code']
+##				icon = self._getIcon(prj)
+##				callback = lambda x, p=prj, ic=icon: self._projectSelected(p, ic)
+##				ac = qth.makeAction(self, name, callback, icon)
+##				ac._DATA = prj
 
 		projectcache = api_cache.ProjectCache2()
-		active_projects = projectcache.active_projects
+##		allProjects = {}
+		topMenu = []
+		topMenuFirst = []
+		withCustomSubmenu = {}
+		lastYear = []
+		oldProjects = []
+		testProjects = []
+		thisYear = dt.datetime.now().year
+		remaining = []
+		for p in projectcache._all:
+			year = (p.year or 0)
+			if getattr(p, 'submenu', None):
+				if p.submenu == 'Old Projects':
+					oldProjects.append(p)
+				elif p.submenu=='Test Projects':
+					testProjects.append(p)
+				withCustomSubmenu.setdefault(p.submenu, [])
+				withCustomSubmenu[p.submenu].append(p)
+			elif getattr(p, 'show_first_in_projectmenu', False):
+				topMenuFirst.append(p)
+			elif p in projectcache.active_projects:
+				if str(p['project_type']).lower() in ('commercial', 'design'):
+					lastYear.append(p)
+				else:
+					topMenu.append(p)
+			elif year >= thisYear-1:
+				lastYear.append(p)
+			else:
+				remaining.append(p)
+
+
+		sortProjects = lambda projects: \
+			sorted(projects, key=lambda x: (x.name or x.code).lower())
+
+		TOPlEVELpROJECTS = sortProjects(topMenuFirst) + [''] + sortProjects(topMenu)
+		self._addProjectActions(self, TOPlEVELpROJECTS, showYear=False)
 		self.addSeparator()
 
-		# Main menu
-		main_projects = [
-			x for x in active_projects
-			if (x['project_type'] or '').lower() not in ('commercial', 'design')
-		]
+		def makeMenu(label, projects, showYear=True):
+			subMenu = QtGui.QMenu(self)
+			subMenu.setTearOffEnabled(True)
+			subMenu.setTitle(label)
+			self.addMenu(subMenu)
+			self._addProjectActions(subMenu, sortProjects(projects), showYear)
 
-		self._addProjectActions(self, main_projects,
-								projectcache.filter('show_first_in_projectmenu', False))
+		makeMenu('Short Form', withCustomSubmenu.pop('Short Form', []))
+		makeMenu('%s-%s' % (thisYear-1, thisYear),
+		         sortProjects(lastYear))
+
 		self.addSeparator()
+		for label, projects in withCustomSubmenu.items():
+			makeMenu(label, projects, showYear=True)
 
-		# Commercials submenu
-		commercials = [
-			x for x in active_projects
-			if (x['project_type'] or '').lower() in ('commercial', 'design')
-		]
-		submenu_commercials = QtGui.QMenu(self)
-		submenu_commercials.setTearOffEnabled(True)
-		submenu_commercials.setTitle('Short Form')
-		self.addMenu(submenu_commercials)
-		self._addProjectActions(submenu_commercials, commercials)
-
-
-		# Last Year submenu
-		submenu_lastYear = QtGui.QMenu(self)
-		submenu_lastYear.setTearOffEnabled(True)
-		last_year_projects = [pr for pr in projectcache._all
-							  if (pr.status or '').lower() != 'active'
-							  and pr.year >= dt.datetime.now().year-1]
-		submenu_lastYear.setTitle('%s-%s' % (dt.datetime.now().year-1,
-											 dt.datetime.now().year))
-		self.addMenu(submenu_lastYear)
-		self._addProjectActions(submenu_lastYear,
-								last_year_projects,
-								showYear=True)
 		self.addSeparator()
-
-		# Old Projects submenu
-		submenu_old_projects = QtGui.QMenu(self)
-		submenu_old_projects.setTearOffEnabled(True)
-		submenu_old_projects.setTitle('Old Projects')
-		self.addMenu(submenu_old_projects)
-
-
-		self._addProjectActions(submenu_old_projects,
-								projectcache.filter('show_in_old_projects_menu', True),
-								showYear=True)
-
-		# Test Projects submenu
-		testProjectsMenu = QtGui.QMenu(self)
-		testProjectsMenu.setTearOffEnabled(True)
-		testProjectsMenu.setTitle('Tests')
-		self.addMenu(testProjectsMenu)
-		self._addProjectActions(testProjectsMenu,
-								projectcache.filter('test_project', True),
-								showFirst=['qshot_test_project', 'big_buck_bunny'])
+		#makeMenu('Old Projects', oldProjects)
+		#makeMenu('Test', testProjects)
+		# makeMenu('Everything Else', remaining) haha, no way!
 
 	def setProject(self, project, blockSignals=True, setButtonText=True):
 		if isinstance(project, dict):
@@ -141,10 +143,10 @@ class ProjectMenu(QtGui.QMenu):
 			import qshot.config
 			return qshot.config.default_projects['default']
 
-	def _addProjectActions(self, parent, projects, showFirst=None, showYear=False):
-		projects = sorted(projects, key=lambda pr: (pr.name or pr.code).lower())
-		if showFirst and not isinstance(showFirst[0], basestring):
-			showFirst = [pr.code for pr in showFirst]
+	def _addProjectActions(self, parent, projects, showYear=True):
+		#projects = sorted(projects, key=lambda pr: (pr.name or pr.code).lower())
+		#if showFirst and not isinstance(showFirst[0], basestring):
+		#	showFirst = [pr.code for pr in showFirst]
 
 		def add_action(self, parent, prj):
 			name = _projectText(prj)
@@ -156,20 +158,11 @@ class ProjectMenu(QtGui.QMenu):
 			ac = qth.makeAction(parent, name, callback, icon)
 			ac._DATA = prj
 			return ac
-
-		if showFirst:
-			for prj in projects:
-				if prj['code'] in showFirst:
-					ac = add_action(self, parent, prj)
-			parent.addSeparator()
-
-			for prj in projects:
-				if prj['code'] not in showFirst:
-					ac = add_action(self, parent, prj)
-		else:
-			for prj in projects:
+		for prj in projects:
+			if not prj:
+				parent.addSeparator()
+			else:
 				ac = add_action(self, parent, prj)
-		self.projects.update(dict((e['id'], e) for e in projects))
 
 	def _getIcon(self, prj):
 		icon = api.project.get_project_icon(prj)

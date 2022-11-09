@@ -29,6 +29,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
 
 	def __init__(self, project, gridConfig):
 		self._log.debug('')
+		taskBgColor = Color2('#2a3629') if qshot._GUI_STYLE=='dark' else Color2('#e3ffe5')
 
 		self._columns_config = [
 		    # code              name              type        edit    hidden   config
@@ -44,21 +45,22 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
 																				'dataSetter': self._dataSetter_code,
 																				'html': True
 																			   }),
+
 			deadjob_delegates.TaskStepColumn(
-				yet_another_color_config = Color2('#2a3629'),
+				yet_another_color_config = taskBgColor,
 				cellContextMenu=task_menu.DeadJobTaskMenu
 			),
 			deadjob_delegates.TaskStatusColumn(
 				code='task_status',
 				nicename='Task Status',
-				yet_another_color_config = Color2('#2a3629'),
+				yet_another_color_config = taskBgColor,
 				cellContextMenu=task_menu.DeadJobTaskMenu
 			),
 			deadjob_delegates.TaskUserColumn(
 				code='task_artist',
 				nicename='Task User',
 				cellContextMenu=task_menu.DeadJobTaskMenu,
-				yet_another_color_config = Color2('#2a3629')
+				yet_another_color_config = taskBgColor
 			),
 		    ('Date',             'Submitted',      'datetime', False,  False,  {'dataSetter': self._dataSetter_date}),
 		    ('DateStart',        'Started',        'datetime', False,  True,   {'dataSetter': self._dataSetter_date}),
@@ -116,18 +118,35 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
 		}
 	def _dataSetter_code(self, x, xx, colConfig, rowData):
 		value = rowData[colConfig.code]
+		if qshot._GUI_STYLE=='dark':
+			colors = {
+				'default': 'rgb(180,180,180)',
+				'seq': 'yellow',
+				'shot': 'lightgreen',
+				'layer': 'orange',
+				'step': 'lightblue'
+			}
+		else:
+			colors = {
+				'default': 'rgb(44,44,44)',
+				'seq': 'brown',
+				'shot': 'green',
+				'layer': 'orange',
+				'step': 'blue'
+			}
 
-		text = '<span style="color:rgb(180,180,180)">%s</span>' % value
+		text = '<span style="color:{default}">%s</span>' % value
 		if rowData['shotname']:
 			seq, shot = rowData['shotname'].split('_') # ep
 			text = text.replace(rowData['shotname'],
-							'<font color=yellow>%s</font>_<font color=lightgreen>%s</font>' % (seq, shot))
+							'<font color={seq}>%s</font>_<font color={shot}>%s</font>' % (seq, shot))
 		if rowData['layer']:
 			text = text.replace( ' - %s - ' % rowData['layer'],
-								 ' - <font color=orange>%s</font> - ' % rowData['layer'])
+								 ' - <font color={layer}>%s</font> - ' % rowData['layer'])
 
 		for basj in ('AssetSim', 'Arnold', 'Ass', 'Cache', 'ClothStitch', 'GroomStitch'):
-			text = text.replace(basj, '<font color=lightblue>%s</font>' % basj)
+			text = text.replace(basj, '<font color={step}>%s</font>' % basj)
+		text = text.format(**colors)
 
 		return {
 			'value': value,

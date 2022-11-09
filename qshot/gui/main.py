@@ -411,7 +411,7 @@ class QshotWindow(qshot.qt.window.FunkyWindow):
 			if self.parts_of_gui_hidden:
 				self.showPopup('Panels hidden. Press § to show them again')
 			else:
-				self.hidePopupThing()
+				self.hidePopup()
 
 	#@qshot.catch_errors
 	def setFontSize(self, x='', processEvents=True):

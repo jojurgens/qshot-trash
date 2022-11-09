@@ -1086,7 +1086,7 @@ def extract_more_debug_data(data): # jj
     instances passed have a method named `_debug_info()`. Also shortens Qshot
     entities data, so we don't drown in information (see `_simplify_qshot_entities()`).
     """
-    for key, value in data.items():
+    for key, value in data.copy().items():
         if hasattr(value, '_debug_info'):
             try:
                 extra = value._debug_info()

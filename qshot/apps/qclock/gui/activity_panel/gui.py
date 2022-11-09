@@ -248,9 +248,8 @@ class ActivityDialog(window.FunkyDialog):
 			self._dialogs['userTasks'] = UserTasksDialog(self)
 		self._dialogs['userTasks'].show()
 
-from qshot.qt.window2 import FunkyDialog
 
-class RecentTasksDialog(FunkyDialog):
+class RecentTasksDialog(window.FunkyDialog):
 	what = const.ADD_RECENT_TASK
 	taskSelectedSignal = QtCore.Signal(object)
 
