@@ -1,13 +1,4 @@
 # -*- coding: utf-8-*-
-# *
-#   **
-#      ***
-#         This code is ugly as sin because refactor.
-#            Will be cleaned up once we know it's stable - but keeping uglinness
-#         for now in order to make diffing and blame easier
-#      ***
-#   **
-# *
 
 from __future__ import print_function, absolute_import, division
 import datetime # need this for eval
@@ -41,7 +32,7 @@ def save_versions(projectdir,
                   commit = True):
 	args = locals().copy()
 	[args.pop(k) for k in ('projectdir', 'filesystem_versions', 'db_versions', 'step')]
-	del code, name, layer, project, sequence, shot, take, master, rotate
+	del code, name, layer, project, sequence, shot, master, rotate
 
 	db_versions2 = [v for v in db_versions if v.step in ('preview', 'render')]
 	versions_on_disk = filesystem_versions
@@ -66,19 +57,31 @@ def save_versions(projectdir,
 	del(db_versions)
 
 	for v in versions_on_disk:
-		save_versions_3(v, db_versions_new, db_versions_updated, projectdir,
-		                step, args, db_version_dict)
+		save_version(v, db_versions_new, db_versions_updated, projectdir,
+		             step, args, db_version_dict)
 
-	x = save_versions_4(db_versions_new, db_versions_updated,
-	                    step, args['take'], commit)
-	return x
 
-def save_versions_3(v, db_versions_new, db_versions_updated, projectdir,     #
+	LOG.info('save_versions_4 %s %s %s' % (step, take, commit))
+	versions = db_versions_new + db_versions_updated
+	if not versions:
+		return [],[]
+	if db_versions_new:
+		set_master(versions, step, take)
+
+	versions_wo_dimensions = [v for v in versions if not v.width]
+	from qshot.entities.version.mediainfo import set_version_info
+	for v in versions_wo_dimensions:
+		set_version_info(v)
+
+	if commit:
+		Version.session.commit()
+##		LOG.info('\n'.join(['[SCAN_VERSIONS] Created %s' % v for v in db_versions_new]))
+
+	return db_versions_new, db_versions_updated
+
+def save_version(v, db_versions_new, db_versions_updated, projectdir,     #
                     step, args, db_version_dict):                            #
-	# Separating one giant function into many, but keeping them weaved            #
-	# into another in order to preserve diffing until done                        #
 	fv = v # changing to this, but want to preserve as much diff as possible      #
-	rotate = args['rotate']                                                       #
 	sequence, shot = args['sequence'], args['shot']                               #
 
 	parentdir = Path(fv.path_base).parent.lower()
@@ -120,7 +123,7 @@ def save_versions_3(v, db_versions_new, db_versions_updated, projectdir,     #
 						path_base    = fv.path_base,
 						source_in    = fv.start,
 						size         = fv.size,
-						rotate       = rotate
+						rotate       = args['rotate']
 						)
 		if isinstance(fv.filetypes, (list, tuple)):
 			version_args['_filetypes'] = ','.join(fv.filetypes)
@@ -204,7 +207,7 @@ def save_versions_3(v, db_versions_new, db_versions_updated, projectdir,     #
 			print(pprint.pformat(AFTER))
 
 			_add_scan_metadata(db_version, AFTER)
-			qshot._BREAKPOINT
+
 
 def _add_scan_metadata(db_version, data):
 	from qshot.lib.qpath.pathstr import size_pretty
@@ -226,25 +229,6 @@ def _add_scan_metadata(db_version, data):
 		metadata = {'scan': data}
 	db_version._metadata = unicode(metadata)
 	return metadata
-
-def save_versions_4(db_versions_new, db_versions_updated, step, take, commit):
-	LOG.info('save_versions_4 %s %s %s' % (step, take, commit))
-	versions = db_versions_new + db_versions_updated
-	if not versions:
-		return [],[]
-	if db_versions_new:
-		set_master(versions, step, take)
-
-	versions_wo_dimensions = [v for v in versions if not v.width]
-	from qshot.entities.version.mediainfo import set_version_info
-	for v in versions_wo_dimensions:
-		set_version_info(v)
-
-	if commit:
-		Version.session.commit()
-##		LOG.info('\n'.join(['[SCAN_VERSIONS] Created %s' % v for v in db_versions_new]))
-
-	return db_versions_new, db_versions_updated
 
 def set_master(versions, step, take=None, commit=False):
 	shot_ids = [v.shot_id for v in versions]

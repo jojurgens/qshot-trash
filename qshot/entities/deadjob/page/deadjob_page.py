@@ -1,21 +1,30 @@
 import qshot
-from qshot.qt import QtGui, QtCore, Qt
+from qshot.qt import QtGui, Qt
 from qshot import constants as c
-from qshot.lib.qpath import pathstr
+##from qshot.lib.qpath import pathstr
 import qshot.gui.pages.entity_page as entity_page
 import qshot.gui.info as info
 ##import qshot.gui.pages.playback as playback
 from qshot import loggers
-from qshot.entities.version.page.form import version_form
+##from qshot.entities.version.page.form import version_form
 from qshot.entities.deadjob.page import deadjob_menu
 from qshot.entities.deadjob.page import deadjob_model
-from qshot.entities.deadjob import deadjob_queries
+##from qshot.entities.deadjob import deadjob_queries
 from qshot.entities.deadjob import deadjob_actions as render_actions
+import qshot.entities.note.create_task_status_notes as crnote
+
+
+class DeadJobLoadManager(entity_page.LoadManager):
+
+	def loadNotes(self, sourcedata):
+		# BUG 2022: Seems note panel may be loaded by both
+		#           NoteTab.loadPanel() and by LoadManager.loadNotes()
+		pass
 
 
 class Page(entity_page.EntityPage):#, qshot.gui.pages.playback.PlaybackMixin):
 	page_type = c.DEADLINE_PAGETYPE
-	#_loadManagerClass = DeadlineLoadManager
+	_loadManagerClass = DeadJobLoadManager
 
 	_config_overrides = {
 	    c.PAGE_CLASSES: {
@@ -39,6 +48,7 @@ class Page(entity_page.EntityPage):#, qshot.gui.pages.playback.PlaybackMixin):
 		self._renderPageDialog = None
 
 	def runCommand(self, name, args=None):
+		self._log.debug('Run commmand: %s' % name)
 		# New Command thing that includes entities and stuff with args and
 		# auto discovers what action to run
 		if name=='allVersionsToolbar':
@@ -53,34 +63,22 @@ class Page(entity_page.EntityPage):#, qshot.gui.pages.playback.PlaybackMixin):
 		if self.GUI.isSubTab():
 			self._buildInfoStrip()
 
-	def loadSubtab(self, entities, *x, **xx):
-		from . import scratch
-		toolbarFilters = self.toolBar.getFilters()
-
-		scratch.loadSubTab(self, entities,
-						   arnold_only=toolbarFilters['arnold_only'],
-						   last_7_days=toolbarFilters['last_7_days'],
-						   exclude_preview=toolbarFilters['exclude_preview'],
-						   exclude_failed=toolbarFilters['exclude_failed'],
-						   limit_shots=toolbarFilters['limit_shots_value'] if toolbarFilters['limit_shots'] else 0)
-		self._current_filters = entities
-		if self.GUI.isSubTab():
-			self._updateInfoStrip()
-
 	def _command_delegator(self, what, args):
 		entities = self._pageSelectedEntities()
-		job_ids = [x['_id'] for x in entities]
 		dc = c.deadline
 
+
 		if what==c.grSave_saveTask:
-			from qshot.entities.deadjob.page import scratch
-			scratch.saveTask(self, args)
+			self.saveTask(args)
 
 		elif what==dc.open_destdir:
 			render_actions.open_dir('destpath', entities, self.widget)
 
 		elif what==dc.play:
 			self.cmd_play()
+
+		elif what==dc.go_to_shot:
+			self.goToShot(**args)
 
 		elif what == dc.command:
 			"""
@@ -115,20 +113,52 @@ class Page(entity_page.EntityPage):#, qshot.gui.pages.playback.PlaybackMixin):
 					QtGui.QMessageBox.Yes)
 				if reply== QtGui.QMessageBox.No:
 					return
-			result = render_actions.deadline_command(args['operation'], self.selectedEntities(),
-													 self.entities(), self.widget)
-			#self.reloadGridFromPage(clear=True)
 
+			render_actions.deadline_command(
+				operation = args['operation'],
+				jobs = self.selectedEntities(),
+				all_jobs = self.entities(),
+				widget = self.widget
+			)
 		elif what==c.deadline.set_clipboard:
 			render_actions.copy_to_clipboard(jobs=entities, **args)
 
 		else:
 			super(Page, self)._command_delegator(what, args)
 
+	def goToShot(self, **kwa):
+		jobs = self.selectedEntities()
+		#projectname = jobs[0]['projectname']
+		seqnames = [job['seqname'] for job in jobs]
+		shotnames = [job['shotname'] for job in jobs]
+
+		seqQuery = ("SELECT id FROM Sequence"
+					" WHERE project_id={project_id}"
+					" AND code IN ('{seqnames}')"
+					.format(project_id = self.project.id,
+							seqnames = "', '".join(seqnames)))
+		seqIds = [q['id'] for q in qshot.api.execute_query(seqQuery)]
+
+		shotQuery = ("SELECT id FROM Shot"
+					" WHERE project_id={project_id}"
+					" AND code IN ('{shotnames}')"
+					.format(project_id = self.project.id,
+							shotnames = "', '".join(shotnames)))
+		shotIds = [q['id'] for q in qshot.api.execute_query(shotQuery)]
+
+		self.widget.signal_command.emit(
+			'setSelectedSequences',
+			{'jumpToPage': 'Shot',
+			 'shot_ids': shotIds,
+			 'sequences': seqIds})
+
+
 	def cmd_play(self, *x, **xx):
-		render_actions.play_deadline_job(self._pageSelectedEntities(),
-										 self.ENTITY_LIST2, self.widget,
-										 playback_settings = self.app18.preferences2018.playPrefs)
+		render_actions.play_deadline_job(
+			jobs = self._pageSelectedEntities(),
+			all_jobs = self.ENTITY_LIST2,
+			widget = self.widget,
+			playback_settings = self.app18.preferences2018.playPrefs)
 
 	def cmd_open_dir(self, *x, **xx):
 		self._command_delegator(c.deadline.open_destdir, None)
@@ -149,3 +179,90 @@ class Page(entity_page.EntityPage):#, qshot.gui.pages.playback.PlaybackMixin):
 			except:
 				self._updateInfoStrip()
 		super(Page, self).afterGridSelectionChangedSlot(gridSelectionData)
+
+	def saveTask(self, args):
+		from qshot.sql.model import Task
+
+		self._log.debug('Save task')
+		self.widget.setCursor(Qt.BusyCursor)
+
+		jobs =  args['entities']
+		status = args['values']['status']
+
+		tasks_ids = [t['task_id'] for t in jobs]
+		tasks = Task.find(Task.id.in_(tasks_ids))
+		for t in tasks:
+			t.status = status
+		Task.commit()
+
+		update_rows = []
+		for row in self.entities():
+			# Since multiple job rows may point to the same task, we need to
+			# update all rows containing the tasks we just set status on
+			if row['task_id'] in tasks_ids:
+				update_rows.append({'id': row['id'], 'task_status': status})
+
+		c.QGRID_UPDATEROWS
+		self.pageGrid._gridUpdateRows(update_rows, caller='saveTask2018') # qclock
+		self.widget.setCursor(Qt.ArrowCursor)
+
+
+		if status in crnote._SHOW_DIALOG_WHEN_SETTING_STATUSES:
+			self.showNoteDialog(jobs, args)
+
+	def showNoteDialog(self, jobs, args):
+		from qshot.sql.model import Shot, Task, Version
+		steps = set([j['step'] for j in jobs])
+		if len(steps) > 1:
+			# dea,l with this later
+			self._log.warn('Can only create notes on one step at a time')
+			return
+
+		tasks_versions_shots = []
+		for job in jobs:
+			entry = [job['shot_id']]
+
+			if job['task_id'] and job['version_id']:
+				entry.extend([job['task_id'], job['version_id']])
+				if entry not in tasks_versions_shots:
+					tasks_versions_shots.append(entry)
+
+			elif job['task_id']:
+				entry.extend([job['task_id'], None])
+				if entry not in tasks_versions_shots:
+					tasks_versions_shots.append(entry)
+
+			elif job['version_id']:
+				entry.extend([None, job['version_id']])
+				if entry not in tasks_versions_shots:
+					tasks_versions_shots.append(entry)
+
+		shotrecords, taskrecords, versionrecords = [], [], []
+		for entry in tasks_versions_shots:
+			shot_id, task_id, version_id = entry
+			shot = Shot.find_one(Shot.id == shot_id)
+			shotrecords.append(shot)
+
+			if task_id:
+				task = Task.find(Task.id == task_id)
+				if task:
+					taskrecords.append(task[0])
+
+			if version_id:
+				version = Version.find(Version.id == version_id)
+				if version:
+					versionrecords.append(version[0])
+
+		if any([shotrecords, taskrecords, versionrecords]):
+			self._log.info('Show CreateTaskStatusNoteDialog')
+
+			dialog = crnote.DeadJobNoteDialog(
+				self.widget,
+				step = jobs[0]['step'],
+				shots = shotrecords,
+				tasks = taskrecords,
+				versions = versionrecords,
+				status = args['values']['status']
+			)
+			dialog.exec_()
+			crnote._reloadNotePanelUglyHack(self)

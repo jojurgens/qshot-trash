@@ -2,8 +2,11 @@ from __future__ import absolute_import
 from qshot.qsix import map2
 __all__ = ['set_status']
 
+import os
+import datetime as dt
 import qshot
 from qshot import api as qsapi
+import qshot.sql.model
 from qshot.qsix import basestring, long
 
 if 'qshot' in __file__:
@@ -56,7 +59,8 @@ class dead_statusnumbers:
 		return getattr(cls, '_%s' % value, str(value))
 
 
-def set_status(event, job, shot_id, version, task, update_qshot=True, **swallow):
+def set_status(event, job, shot_id, version, task, update_qshot=True,
+			   qstatus_version='', qstatus_host='', **swallow):
 	from qdead import LOG_MESSAGES # importing this here ensures that it's included in RollBar errror reports
 	if isinstance(version, (int, long, dict)):
 		version = _resolve('Version', version)
@@ -93,21 +97,41 @@ def set_status(event, job, shot_id, version, task, update_qshot=True, **swallow)
 
 	commit = False
 	if update_qshot:
+		os.environ['DONT_SET_USER'] = '1'
 		if task['status'] != task_status and task_status != 'NO CHANGES':
 			LOG.info("Update task {task[code]}/{task[id]} -"
 					 " '{task[status]}' > '{task_status}'"
 					 .format(**locals()))
 			task.setattr('status', task_status)
+			comment = ("{event}: Set to '{task_status}' by QDead {qdead}/QStatus"
+					   " {qstatus_version} on '{qstatus_host}' - job {id}/{name}"
+					   .format(qdead=qdead.__version__,
+							   id = job['_id'],
+							   name = job['Props']['Name'],
+							   batch = job['Props']['Batch'],
+							   **locals()))
+			task.setattr('comment', comment)
+			task.setattr('updated_at', dt.datetime.now())
+			task.setattr('updated_by_str', 'QStatus')
 			commit = True
-		if version['status'] != version_status and version_status != 'NO CHANGES':
+
+		if version and version['status'] != version_status and version_status != 'NO CHANGES':
 			LOG.info("Update version {version[code]}/{version[id]} -"
 					 " '{version[status]}' > '{version_status}'"
 					 .format(**locals()))
 			version.setattr('status', version_status)
 			commit = True
+
 		if commit:
-			version.commit()
+			task.commit() # commit API entity, not just SQl model!
+			qshot.sql.model.commit()
 		qshot_changes['qshot_updated'] = commit
+
+		try:
+			os.environ._data.pop('DONT_SET_USER', None) # py3
+		except AttributeError:
+			os.environ.data.pop('DONT_SET_USER', None) # py2
+
 	else:
 		qshot_changes['qshot_updated'] = False
 

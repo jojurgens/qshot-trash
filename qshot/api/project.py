@@ -1,4 +1,5 @@
 from __future__ import print_function, absolute_import
+from qshot.qsix import basestring
 
 import qshot
 import qshot.sql.helpers as sqh
@@ -149,6 +150,29 @@ if _icondir.exists():
 else:
 	PROJECT_ICONS = []
 
+def guess_project_icon(
+	project,
+	fallback_to_shitgun_icon_that_needs_to_be_replaced_before_we_can_release_qshot_as_opensource=True
+):
+	projectname = project if isinstance(project, basestring) else project['code']
+	if 'kardemomme' in projectname.lower():
+		icon = get_project_icon({'code': 'kardemommeby'})
+	elif 'kutoppen' in projectname.lower():
+		icon = get_project_icon({'code': 'kutoppen'})
+	elif 'aukrust' in projectname.lower():
+		icon = get_project_icon({'code': 'aukrust'})
+	elif 'vukkene' in projectname.lower():
+		icon = get_project_icon({'code': 'bukkene'})
+	else:
+		if isinstance(project, basestring):
+			project = cache.ProjectCache2.get(project, None)
+		icon = get_project_icon(project)
+	if not icon and \
+	   fallback_to_shitgun_icon_that_needs_to_be_replaced_before_we_can_release_qshot_as_opensource:
+		import qshot.icons2 as qicons
+		return qicons.shotgun.Project
+	return icon
+
 #@qshot.catch_errors
 def get_project_icon(project):
 	if not project:
@@ -204,6 +228,10 @@ def get_project_logo(projectname):
 		return qicons.qvisten.kutoppen
 	elif 'reven' in projectname:
 		return qicons.qvisten.reven
+	elif 'bukkene' in projectname:
+		return qicons.qvisten.bukkene
+	elif 'sperm' in projectname:
+		return qicons.qvisten.spermageddon
 	elif 'kardemomme' in projectname or projectname=='demo_project':
 		return qicons.qvisten.kardemommeby
 	else:

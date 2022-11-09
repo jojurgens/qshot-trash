@@ -5414,8 +5414,12 @@ def libvlc_media_player_get_position(p_mi):
     f = _Cfunctions.get('libvlc_media_player_get_position', None) or \
         _Cfunction('libvlc_media_player_get_position', ((1,),), None,
                     ctypes.c_float, MediaPlayer)
-    # got this error when switching page: 1
-    return f(p_mi)
+    # This tends to raise an annoying error when switching page and Vlc widget
+    # has actually been deleted
+    try:
+        return f(p_mi)
+    except:
+        pass
 
 def libvlc_media_player_set_position(p_mi, f_pos):
     '''Set movie position as percentage between 0.0 and 1.0.

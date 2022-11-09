@@ -443,7 +443,7 @@ def _extract_from_path(path, errors='warn', entity=True, step=True, tasks=False,
 
 	if entity_type == 'Asset':
 		if step or tasks:
-			step2 = resolve.asset_step(path, project, errors=errors)
+			step2 = resolve._res2_asset_step(path, project, errors=errors)
 		else:
 			step2 = ''
 

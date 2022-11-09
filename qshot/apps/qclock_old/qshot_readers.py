@@ -83,16 +83,19 @@ WHERE  usr.id = %i
 	# have no corresponding activity
 	# This needs to be lifted up, but it's a bit of pain since we're
 	# dealing with two different databases
-	activities = []
-	for ac in qore_readers.get_activities(qshot_activities=True): # fixme: cache this
+	valid_activities = []
+	activities = qore_readers.get_activities(qshot_activities=True)
+	activities2_fuckthis = {}
+	for ac in activities: # fixme: cache this
 		if not ac['ended_task']:
-			activity_key = (ac['project_id'], ac['qs_step'])
-			activities.append(activity_key)
+			activity_key = (str(ac['project_id']), ac['qs_step'])
+			valid_activities.append(activity_key)
+			activities2_fuckthis[activity_key] = ac
 
 	active_recent = []
 	for t in tasks:
-		activity_key = (t['project_fm_id'], t['step'])
-		if activity_key in activities:
+		activity_key = (str(t['project_fm_id']), t['step'])
+		if activity_key in valid_activities:
 			active_recent.append(t)
 	return active_recent
 

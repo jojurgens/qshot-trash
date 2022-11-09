@@ -30,20 +30,21 @@ def get_tasks(filters):
 			if datestr.startswith('0001-01-01'):
 				date = None
 			else:
-				#datetime.datetime('2022-10-13T20:09:41+02:00')
-				#date = dt.datetime.strptime(datestr.replace('T', ' ').split('.')[0],
-				#	                        '%Y-%m-%d %H:%M:%S')
-				date = dateutil.parser.parse(datestr)
-				if date and date.year==1:
-					date = None
+				try:
+					date = dateutil.parser.parse(datestr)
+					if date and date.year==1:
+						date = None
+				except:
+					date = str(date)
 			data[datecol] = date
-		#for datecol in ('TotalClock', 'UsedClock'):
-		#	data[datecol] = dt.datetime.fromtimestamp(data[datecol])
+
 		from qshot.lib.timedate import seconds_to_string
 		if data['Comp']:
 			seconds = (data['Comp'] - data['StartRen']).seconds
+		elif data['StartRen']:
+			seconds = (dt.datetime.now() - data['StartRen'].replace(tzinfo=None)).seconds
 		else:
-			seconds = (dt.datetime.now() - data['StartRen']).seconds
+			seconds = 0
 		data['RenderTime'] = seconds_to_string(seconds)
 		result.append(data)
 

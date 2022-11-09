@@ -89,7 +89,7 @@ def play_deadline_job(jobs, all_jobs, widget, playback_settings):
 		# Can't always use the job's outfile value here, as it is missing on
 		# some job types, and flat out wrong on others. Cache jobs, for example,
 		# specify jpg as the output type, while the output is actually png!
-		from qshot.apps.scan_versions.find_versions import find_filesystem_versions
+		from qshot.apps.scan_versions.find_versions_on_disk import find_filesystem_versions
 		step = job.get('step', job.get('Props', {}).get('Ex4'))
 		fileversions, files = find_filesystem_versions(step, outdirs[0])
 		path, framerange = None, [None, None]

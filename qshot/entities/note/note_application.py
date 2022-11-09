@@ -478,6 +478,9 @@ class NoteGuiApp(NoteApplication):
 	                refresh_gui = True,
 	                force_refresh_gui = False,
 	                force_include_notes = None):
+		# BUG 2022: Seems note panel may be loaded by both
+		#           NoteTab.loadPanel() and by LoadManager.loadNotes()
+
 		if entity=='NO_NOTES_CLEAR_PANEL': # hack, obviously
 			self.clear_context()
 			return

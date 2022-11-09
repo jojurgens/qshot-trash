@@ -223,12 +223,6 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 		# Insert editorial columns. For now, Review inherits this class and uses those columns as well
 		self._addEditorialColumns(insertAfter='slate_count')
 
-		# sm_anim is used for Rv comment, which ended up never being used
-		## index = [i for i,x in enumerate(self._columns_config)
-		## 	     if isinstance(x, (list, tuple)) and x[0] == 'description']
-		## index = index[0] + 1
-		## self._columns_config.insert(index, ('sm_anim', 'Rv Comment', 'str', True, {'hidden': True}))
-
 		return self._columns_config
 
 	def _addEditorialColumns(self, insertAfter='', insertBefore='',
@@ -287,16 +281,6 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 			    editorial_columns.TimeCodeColumn('source_out_tc',
 			                                     hidden='source_out_tc' not in visible),
 			])
-
-		##if play:
-		##	columns.extend([
-		##	    ('play_in',     'Play In',      'int',   True,  {'align': 'right',
-		##	                                                     'hideZero': True,
-		##	                                                     'private': not SM}),
-		##	    ('play_out',      'Play Out',   'int',  True,   {'align': 'right',
-		##	                                                     'hideZero': True,
-		##	                                                     'private': not SM})
-		##	    ])
 		if audio:
 			columns.extend([
 			    path_columns.PathColumn('audio',  hidden='audio' not in visible),
@@ -329,66 +313,30 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 
 	def getSettingsData(self):
 		settings = {
-		    'no_grouping': ['id','project_id', 'sequence_id',
-		                    #'seconds','cut_in', 'cut_out', 'edit_in', 'edit_out',
-		                    'shortname', 'version_latest',
-		                    'sm_notes', 'sm_passes', 'sm_anim', 'sm_camera', 'sm_moco', 'sm_notes',
-		                    'sm_rig', 'sm_vfx',
-		                    ],
+		    'no_grouping': [
+				'id','project_id', 'sequence_id',
+				#'seconds','cut_in', 'cut_out', 'edit_in', 'edit_out',
+				'shortname', 'version_latest',
+				'sm_notes', 'sm_passes', 'sm_anim', 'sm_camera', 'sm_moco', 'sm_notes',
+				'sm_rig', 'sm_vfx',
+			],
 
-		    'defaultColumnWidths':  {'edit_in': 42, 'code': 88, 'task:cleanup': 27, 'cut_duration': 47, 'sm_prop_anim': 50, 'sched_anim': 50, 'task:convert': 25, 'updated_at': 10, 'version_latest': 206, 'edit_out': 50, 'shoot_started': 80,
-		                             'task:vfx': 27, 'sm_moco': 50, 'sm_notes': 80, 'sm_anim': 80, 'comments': 80, 'id': 51, 'task:comp': 27, 'audio_offset': 27, 'vfx_comp': 50, 'seqname': 50, 'sm_anm_source': 27, 'title': 87, 'projectname': 50, 'sm_anim': 50, 'updated_by_str': 66, 'sm_puppet_count': 27,
-		                             'sm_camera': 50, 'vfx_prep': 50, 'vfx_chromakey': 50, 'location': 60, 'shortname': 49, 'vfx_cg': 50, 'thumbnail': 105, 'dialogue': 105, 'tagstr': 100, 'vfx_tracking': 50, 'description': 50, 'task:animatic': 27, 'seconds': 51, 'dialogue_english': 76,
-		                             'task:editorial': 25, 'task:xsheet': 24, 'sm_mattepaint': 50, 'sm_puppet': 95, 'comp_week': 49, 'sequence_id': 50, 'sm_set': 104, 'cut_in': 41, 'sm_breakdown_status': 37, 'sched_date': 80, 'shoot_week': 47, 'created_by_str': 45,
-		                             'project_id': 50, 'shoot_finished': 80, 'sm_passes': 50, 'created_at': 93, 'vfx_rigremoval': 50, 'vfx_roto': 50, 'sm_vfx': 86, 'time_of_day': 40, 'task:shoot': 75, 'vfx_mattepainting': 50, 'sm_rig': 50, 'vfx_setextension': 50, 'sched_unit': 27,
-		                             'cut_out': 50, 'audio': 125, 'rotate': 50,
-									 'slate_count': 35, 'slate_lens': 94, 'slate_moco': 50, 'slate_shots': 89,
-									 'slate_status': 49, 'slate_takes': 170, 'slatenames': 92, 'shoot_start': 101, 'shoot_end': 101},
-
+		    'defaultColumnWidths':  {
+				'edit_in': 42, 'code': 88, 'task:cleanup': 27, 'cut_duration': 47, 'sm_prop_anim': 50, 'sched_anim': 50, 'task:convert': 25, 'updated_at': 10, 'version_latest': 206, 'edit_out': 50, 'shoot_started': 80,
+				'task:vfx': 27, 'sm_moco': 50, 'sm_notes': 80, 'sm_anim': 80, 'comments': 80, 'id': 51, 'task:comp': 27, 'audio_offset': 27, 'vfx_comp': 50, 'seqname': 50, 'sm_anm_source': 27, 'title': 87, 'projectname': 50, 'sm_anim': 50, 'updated_by_str': 66, 'sm_puppet_count': 27,
+				'sm_camera': 50, 'vfx_prep': 50, 'vfx_chromakey': 50, 'location': 60, 'shortname': 49, 'vfx_cg': 50, 'thumbnail': 105, 'dialogue': 105, 'tagstr': 100, 'vfx_tracking': 50, 'description': 50, 'task:animatic': 27, 'seconds': 51, 'dialogue_english': 76,
+				'task:editorial': 25, 'task:xsheet': 24, 'sm_mattepaint': 50, 'sm_puppet': 95, 'comp_week': 49, 'sequence_id': 50, 'sm_set': 104, 'cut_in': 41, 'sm_breakdown_status': 37, 'sched_date': 80, 'shoot_week': 47, 'created_by_str': 45,
+				'project_id': 50, 'shoot_finished': 80, 'sm_passes': 50, 'created_at': 93, 'vfx_rigremoval': 50, 'vfx_roto': 50, 'sm_vfx': 86, 'time_of_day': 40, 'task:shoot': 75, 'vfx_mattepainting': 50, 'sm_rig': 50, 'vfx_setextension': 50, 'sched_unit': 27,
+				'cut_out': 50, 'audio': 125, 'rotate': 50,
+				'slate_count': 35, 'slate_lens': 94, 'slate_moco': 50, 'slate_shots': 89,
+				'slate_status': 49, 'slate_takes': 170, 'slatenames': 92, 'shoot_start': 101, 'shoot_end': 101
+			},
 		    'columns_hide': {},
 		    'tooltips': {
 		        'priority': 'Change severity:  0=same, 1=dialogue, 2=actions, 3=sets or larger',
 		    }
 		}
 		return settings
-	"""
-	def addContextMenus(self):
-		import qshot.entities.shot.form_ old.shitform_widgets as det
-		if 'solan' in self.project['code'] or 'hakkebakke' in self.project['code']: # SM
-			import qshot.entities.shot.form_ old.shitform_widgets as det
-			contextmenus = {
-	            'sm_custom_light': det.AssetContextMenu ,
-	            'sm_mattepaint':   det.AssetContextMenu ,
-	            'sm_passes':       det.AssetContextMenu ,
-	            'time_of_day':     det.AssetContextMenu ,
-			    #'sm_breakdown_status': det.AssetContextMenu,
-			    'lut':             det.AssetContextMenu,
-	            #'sm_prop_anim':    det.AssetContextMenu,
-	            'location':        det.AssetContextMenu ,
-	        }
-			##from qshot.qt.color import Color2
-			##self.columns_by_name['dialogue']['textColor'] = Color2((245,240,197))
-			##self.columns_by_name['dialogue_english']['textColor'] = Color2((245,240,197))
-
-			if self.gridConfig.get('thisIsGoddamnFormGrid'):
-				from qshot.entities.shot.form.config.old import GRID_VISIBLE_COLUMNS
-				for x in self.columns:
-					x['hidden'] = x['code'] not in GRID_VISIBLE_COLUMNS
-
-		elif 'knutsen' in self.project['code']:
-			contextmenus = {
-			    'sm_breakdown_status': det.AssetContextMenu
-	        }
-		else:
-			contextmenus = {
-	            'time_of_day':     det.AssetContextMenu,
-	        }
-
-		for code, col in self.columns_by_name.items():
-			if not self.columns_by_name[code].get('cellContextMenu')\
-		       and contextmenus.get(code):
-				self.columns_by_name[code]['cellContextMenu'] = contextmenus[code]
-	"""
 
 	def insert_task_columns(self, insert_after): # move to super
 		projectname = self.project['code']
@@ -423,48 +371,61 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 				task_column.hidden = True
 			self._columns_config.insert(i, task_column)
 
+			"""
 			if step not in ('animatic','resize','denoise','offline','slap',):
 				i += 1
-				self._columns_config.insert(i, ('task:%s.status_changed'%step,
-				                                '%s Status Changed' % step.capitalize(),
-				                                'str', True, {'hidden': True,
-				                                              'columnGroup': 'Task Details',
-				                                              'width':80,
-				                                              'headerIcon': config_tasks.get_step_icon(step).getQPixmap(),
-				                                              'textColor': Color2('#B38481')}))
+				self._columns_config.insert(
+					i, ('task:%s.status_changed'%step,
+						'%s Status Changed' % step.capitalize(),
+						'str', True,
+						{'hidden': True,
+						 'columnGroup': 'Task Details',
+						 'width':80,
+						 'headerIcon': config_tasks.get_step_icon(step).getQPixmap(),
+						 'textColor': Color2('#B38481')}
+						)
+				)
 				i += 1
-				self._columns_config.insert(i, ('task:%s.status_changed_by'%step,
-				                                '%s Status Changed By' % step.capitalize(),
-				                                'str', True, {'hidden': True,
-				                                              'step': step,
-				                                              'columnGroup': 'Task Details',
-				                                              'width':80,
-				                                              'headerIcon': config_tasks.get_step_icon(step).getQPixmap(),
-				                                              'textColor': Color2('#B38481')}))
-
-				##if step in ('layout', 'anim', 'light', 'render', 'comp'):
-				##	i += 1
-				##	self._columns_config.insert(i, ('task:%s.bid_days'%step,
-				##                               '%s Bid Days' % step.capitalize(),
-				##							   'float', True, {'hidden': True,
-				##                                             'step': step,
-				##                                             'columnGroup': 'Task Details',
-				##                                             'width':80,
-				##                                             'headerIcon': config_tasks.get_step_icon(step).getQPixmap(),
-				##                                             'textColor': Color2('#B38481')}))
-				##	i += 1
-				##	self._columns_config.insert(i, ('task:%s.worked'%step,
-				##                               '%s Worked' % step.capitalize(),
-				##							   'float', True, {'hidden': True,
-				##											   'step': step,
-				##											   'columnGroup': 'Task Details',
-				##											   'width':80,
-				##											   'headerIcon': config_tasks.get_step_icon(step).getQPixmap(),
-				##											   'textColor': Color2('#B38481')}))
-
-
-	def setColumnColors(self):
-		setColumnColors(self)
+				self._columns_config.insert(
+					i, ('task:%s.status_changed_by'%step,
+						'%s Status Changed By' % step.capitalize(),
+						'str', True,
+						{'hidden': True,
+						 'step': step,
+						 'columnGroup': 'Task Details',
+						 'width':80,
+						 'headerIcon': config_tasks.get_step_icon(step).getQPixmap(),
+						 'textColor': Color2('#B38481')}
+						)
+				)
+			if step in ('layout', 'anim', 'light', 'render', 'comp'):
+				i += 1
+				self._columns_config.insert(
+					i, ('task:%s.bid_days'%step,
+						'%s Bid Days' % step.capitalize(),
+						'float', True,
+						{'hidden': True,
+						 'step': step,
+						 'columnGroup': 'Task Details',
+						 'width':80,
+						 'headerIcon': config_tasks.get_step_icon(step).getQPixmap(),
+						 'textColor': Color2('#B38481')}
+						)
+				)
+				i += 1
+				self._columns_config.insert(
+					i, ('task:%s.worked'%step,
+						'%s Worked' % step.capitalize(),
+						'float', True,
+						{'hidden': True,
+						 'step': step,
+						 'columnGroup': 'Task Details',
+						 'width':80,
+						 'headerIcon': config_tasks.get_step_icon(step).getQPixmap(),
+						 'textColor': Color2('#B38481')}
+						)
+				)
+		"""
 
 	def dataSetter_anim_days(self, item, rowObject, colConfig, rowData):
 		fps = rowData['project'].get('fps') or qshot.constants.FPS_DEFAULT

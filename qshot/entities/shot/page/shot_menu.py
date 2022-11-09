@@ -30,9 +30,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	_log = loggers.getLogger(__name__+'.ViewContextMenu')
 
 	def add_items_first(self, showColumnName=True):
-		#conf = self.first.kolumnConfig
-		#if conf.code!='thumbnail' and showColumnName:
-		#	self.makeAction(conf.nicename, enabled=False)
 
 		if self.first.sourcedata['entity_type'] in ('Shot', 'Version'):
 			self.makeAction("QuickPlay (q)",

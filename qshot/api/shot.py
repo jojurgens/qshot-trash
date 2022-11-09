@@ -190,7 +190,7 @@ def _merge_shots(shots, code, version):
 
 	for k in ['_errors', '_filetypes', '_metadata', '_render_passes',
 	          'age_difference', 'audio', 'audio_offset', 'comment', 'current', 'days',
-	          'equal_length', 'layer', 'length', 'master', 'missing_frameranges',
+	          'layer', 'length', 'master', 'missing_frameranges',
 	          'movie_path', 'name', 'newest', 'oldest', 'overshoot', 'path_base',
 	          'path_root', 'rotate', 'size', 'status', 'step', ]:
 		if k not in version_exclude:
@@ -319,52 +319,6 @@ def copy_shotdata(source_shot, target_shot,
 			new_note.shots = [target_shot]
 			new_note.add_to_session()
 			new_note.commit()
-
-
-##	return
-####	version = base.resolve('Version', version)
-####	first, last = shots[0], shots[-1]
-##
-##	#version = sorted(shots[inherit_version_index].versions, key=lambda x: x.mewest)
-##
-##	new_shot = m.Shot(code,
-##	                  project   = first.project,
-##	                  sequence  = first.sequence,
-##	                  cut_in    = first.cut_in,
-##	                  cut_out   = last.cut_out,
-##	                  edit_in   = first.edit_in,
-##	                  edit_out  = last.edit_out,
-##	                  cut_order = first.cut_order,
-##	                  _thumbnail = version._thumbnail)
-##	assets = []
-##	for s in shots:
-##		assets.extend(s.assets)
-##	#assets = list(itertools.chain([list(x.assets) for x in shots]))
-##	new_shot.assets = list(set(assets))
-##
-##	new_version = m.Version(code + version.code[13:],
-##	                        name = version.name,
-##	                        shot = new_shot,
-##	                        project = new_shot.project,
-##	                        sequence = new_shot.sequence,
-##	                        source_in = new_shot.cut_in,
-##	                        source_out = new_shot.cut_out,
-##	                        _thumbnail = version._thumbnail)
-##	version_exclude = ['_thumbnail', 'code','created_at', 'created_by_id',
-##	                   'created_by_str', 'project_id', 'projectname', 'retired',
-##	                   'sequence_id', 'shot_id', 'shotname', 'source_in', 'source_out',
-##	                   'seqname', 'take_id', 'updated_at', 'updated_by_id', 'updated_by_str']
-##
-##	for k in ['_errors', '_filetypes', '_metadata', '_render_passes',
-##	          'age_difference', 'audio', 'audio_offset', 'comment', 'current', 'days',
-##	          'equal_length', 'layer', 'length', 'master', 'missing_frameranges',
-##	          'movie_path', 'name', 'newest', 'oldest', 'overshoot', 'path_base',
-##	          'path_root', 'rotate', 'size', 'status', 'step', ]:
-##		if k not in version_exclude:
-##			setattr(new_version, k, getattr(version, k))
-##
-##	new_shot.add_to_session()
-##	new_shot.commit()
 
 
 import re

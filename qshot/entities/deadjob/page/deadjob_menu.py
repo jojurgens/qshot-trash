@@ -36,6 +36,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			actions.extend([
 				#      operation          label                    icon              args
 				(self, dc.play,           'Play',                  ic.film.play_smallArrow_darktheme, {}),
+				(self, dc.go_to_shot,     'Go to Shot',            qicons.arrow.thin_left_12, {}),
+
 				(self, dc.open_destdir,   'Open Output Folder',    ic.folder_open,   {}),
 				(self, '','','',''),
 
@@ -61,13 +63,17 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		for menu, operation, label, icon, args in actions:
 			if operation=='':
 				self.addSeparator()
-			else:
+				continue
+			elif isinstance(operation, str):
 				enabled = args.get('enabled', True)
-				callback = lambda x, o=operation, a=args: self.signal_command.emit(o, a)
-				action = qth.makeAction(menu, label, callback, icon,
-										enabled = enabled,
-										tooltip=_TOOLTIPS.get(args.get('operation'), ''))
-				self._actions[operation] = action
+				callback = partial(self.signal_command.emit, operation, args)
+			else:
+				callback = operation
+
+			action = qth.makeAction(menu, label, callback, icon,
+									enabled = enabled,
+									tooltip=_TOOLTIPS.get(args.get('operation'), ''))
+			self._actions[operation] = action
 
 		#if self.first.kolumnConfig.code.startswith('task_'):
 		self.makeAction('Show Qshot Task History',
@@ -83,3 +89,13 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		from qshot.apps.history import showEntityHistoryDialog
 		showEntityHistoryDialog(self.parent(), 'Task',
 								self.first.sourcedata['task_id'])
+
+##	def goToShotPage(self, *x):
+##		self.signal_command.emit(
+##			dc.go_to_shot,
+##			{'jumpToPage': 'Shot',
+##			 'projectname':  self.selected[0].sourcedata['projectname'],
+##			 'seqnames': [job.sourcedata['seqname'] for job in self.selected],
+##			 'shotnames': [job.sourcedata['shotname'] for job in self.selected]
+##			 }
+##		)

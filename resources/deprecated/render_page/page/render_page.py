@@ -77,6 +77,7 @@ class Page(entity_page.EntityPage):
 			self._updateInfoStrip()
 
 	def _command_delegator(self, what, args):
+		self._log.debug(what)
 		from .. import render_actions
 		entities = self._pageSelectedEntities()
 		ids = [x['id'] for x in entities]

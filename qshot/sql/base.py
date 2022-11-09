@@ -75,11 +75,12 @@ class Base(object):
 
 		# Set code first, to avoid problems with `RequiredFieldMissing`
 		# being raised by `before_insert` event
-		code = kwargs.pop('code')
-		if code:
+		if 'code' in kwargs:
 			if self.code:
 				qshot.RAISE_HELL('code already set')
-			self.code = code
+			self.code = kwargs['code']
+		else:
+			raise qshot.RAISE_HELL('Code not set')
 
 		for k, v in kwargs.items():
 			if k not in columns:

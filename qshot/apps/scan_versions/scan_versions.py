@@ -14,7 +14,7 @@ import qshot.api._base as api
 import qshot.sql.model as m
 import qshot.thumbnail
 
-from .find_versions import get_render_rootdir, find_filesystem_versions, get_subdirs
+from .find_versions_on_disk import get_render_rootdir, find_filesystem_versions, get_subdirs
 from .save_versions import save_versions
 
 from qshot import loggers
@@ -88,7 +88,7 @@ def scan_shot(project,
 	# --------------------------------------------------------------------------
 	tm = time.time()
 
-	# Resolve name strings, id ints, dicts to db_records, or use given db_record
+	# Resolve name strings, ids or dicts to db_records, or use given db_record
 	project = api.resolve('Project', project)
 	shot = api.resolve('Shot', shot,
 	                   project=project, joinedload=['versions'])
@@ -227,8 +227,9 @@ def _set_statuses(versions, set_version_status, set_task_status, step, shot):
 
 				if hasattr(task, 'comment'):
 					if os.getenv('ID'):
-						task.comment = ("Status set to %s by job %s/qshot-scan_versions on %s"
-							            % (set_task_status, os.getenv('ID'), datetime.datetime.now()))
+						task.comment = ("Status set to %s by job %s/qshot-scan_versions (%s) on %s"
+							            % (set_task_status, os.getenv('ID'), qshot.__version__,
+										   datetime.datetime.now()))
 					elif task.comment and task.comment.startswith('Status set by Deadline'):
 						task.comment = None
 			LOG.info('INFO: Finished updating %s' % task)

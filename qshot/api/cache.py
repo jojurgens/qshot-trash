@@ -402,8 +402,9 @@ class ProjectCache(object):
 			cls.projects[p['code']] = p
 			cls.projects_by_id[p['id']] = p
 
+	_memo = object()
 	@classmethod
-	def get(cls, code_or_id):
+	def get(cls, code_or_id, default=_memo):
 		if isinstance(code_or_id, (int, long)) and code_or_id in cls.projects_by_id:
 			return cls.projects_by_id[code_or_id]
 		if isinstance(code_or_id, CachedEntity):
@@ -442,6 +443,8 @@ class ProjectCache(object):
 				                  query_name = 'q::ProjectCache.get')
 				if result:
 					cls._do_things(result)
+				elif default is not self._memo:
+					return default
 				else:
 					raise qshot.exc.FindOneError('No project found')
 
@@ -462,6 +465,8 @@ class ProjectCache(object):
 				                  query_name = 'q::ProjectCache.get')
 				if result:
 					cls._do_things(result)
+				elif default is not self._memo:
+					return default
 				else:
 					raise qshot.exc.FindOneError('No project found')
 			return cls.projects[code]
@@ -660,18 +665,7 @@ class ProjectCache2(object):
 			except:
 				raise TypeError('Expected int or str, got %s' % type(arg))
 
-		if '/' in arg or '\\' in arg:
-			from qshot.projectpaths.resolve import normpath
-			qshot.RAISE_HELL('This ought to be a separate method')
-			args = normpath(arg)
-			if arg in cls._by_projectdir:
-				return cls._by_projectdir[arg]
-			elif arg in cls._by_projectdir:
-				return cls._by_projectdir[arg]
-			else:
-				raise respath.ResolveError('Could not find any project with path_root/pathunc '
-										   'matching argument %s' % arg)
-		elif arg in cls._by_code:
+		if arg in cls._by_code:
 			return cls._by_code[arg]
 		elif default is not cls._memo:
 				return default

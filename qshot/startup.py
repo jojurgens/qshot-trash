@@ -66,10 +66,18 @@ class LoggedInUser(object):
 					elif not users:
 						default_user = create_default_user(name='qshot')
 						return cls._set_user_properties(default_user)
-		return cls._USER
-	_get_user = classmethod(_get_user) # huh, why not just @classmethod?
 
-	# @classmethod - really, what's wrong with this
+		try:
+			return cls._USER
+		except Exception as err:
+			# SQA sometimes raises exc.InvalidRequestError(Can't reconnect until invalid transaction is rolled back"
+			if 'until invalid transaction is rolled back' in str(err):
+				from qshot.sql.helpers import replace_sessions
+				replace_sessions()
+				return cls._get_user()
+
+	_get_user = classmethod(_get_user)
+
 	def _set_user_properties(cls, user):
 		from qshot.core.support import _entity_hash
 		cls._USER = user

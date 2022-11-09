@@ -82,6 +82,7 @@ def fetch_tasks(jobs):
 		else:
 			j['task_artist'] = ''
 			j['task_status'] = ''
+			j[qshot.RELX+'tasks']  = []
 
 
 

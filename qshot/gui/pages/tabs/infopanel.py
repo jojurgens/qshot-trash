@@ -142,7 +142,7 @@ def getMovie(entity):
 		return entity['path_base']
 	elif entity['entity_type']==qshot.constants.DEADLINE_ENTITY_TYPE:
 		if entity['DateComp'] and entity['version_id']:
-			version = qshot.api.find_one('Version', id=entity['version_id'])
+			version = qshot.api._gui_find_one('Version', id=entity['version_id'])
 			path = vp.movie_path(version)
 			if not path.exists():
 				LOG.debug('Mov not found: %s' % path)

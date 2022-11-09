@@ -16,9 +16,8 @@ __email__           = 'team@projexsoftware.com'
 
 #------------------------------------------------------------------------------
 
-from .xtreewidget import XTreeWidget, \
-                         XTreeWidgetItem, \
-                         XTreeWidgetDelegate, \
-                         XLoaderItem
+from .xtreewidget import XTreeWidget, XTreeWidget2
+from .xtreewidgetitem import XTreeWidgetItem
+from .xtreewidgetdelegate import XTreeWidgetDelegate
 
 __designer_plugins__ = [XTreeWidget]

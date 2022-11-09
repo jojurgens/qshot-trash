@@ -1,1 +1,0 @@
-C:\Python27\envs\qshot_rest\python.exe C:\qvisten_pipeline\qshot-dev\examples\swagger\app.py

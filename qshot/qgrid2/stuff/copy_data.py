@@ -8,7 +8,7 @@ from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.color import Color2
 
 import qshot.icons2 as qicons
-from qshot.qt.projexui.xtreewidget import XTreeWidget, XTreeWidgetItem
+from qshot.qt.projexui.widgets.xtreewidget import XTreeWidget, XTreeWidgetItem
 from qshot.qt.widgets.lineEdit import ClearableLineEdit
 import qshot.qt.qtwidgets2 as qtw
 

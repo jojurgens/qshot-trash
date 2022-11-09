@@ -54,114 +54,61 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		sidebar.accordion_widget.setEnabled(False)
 		sidebar._emit_filters_changed()
 
-
-
 class _TaskSummaryMenu_base(object):
 
 	_log = loggers.getLogger(__name__+'._TaskSummaryMenu_base')
 
 	def setup_menu(self, parent_menu=None):
+		self._log.nag('')
+
 		if self.first.sourcedata['entity_type'] == 'Cut':
 			print('Cut not supported')
 			return
 
-		step = self.columnConfig.step
-		DATE = step not in ('breakdown', 'xsheet', 'shoot', 'editorial', 'convert')
-		DATE = False
-		USER = step not in ('breakdown', 'shoot', 'convert')
-
 		tm = time.time()
-		self._log.nag('')
 		self.parent_menu = parent_menu or self
 		data = self.first.sourcedata
+		step = self.columnConfig.step
+		isUserMenu = step not in ('breakdown', 'shoot', 'convert')
+		entityType =  data['entity_type']
 
 		# Add menuItem with column title
 		self.makeAction(step.capitalize(), enabled=False)
 		self.addSeparator()
 
-		if (data['entity_type'] == 'Asset'
-			or (data['entity_type'] == 'Task'
+		if (entityType == 'Asset'
+			or (entityType== 'Task'
 				and data['link_type'] == 'Asset')):
 			create_files_gui.taskMenu_assetFileFolderCommands(self)
 			self.addSeparator()
 
-		elif (data['entity_type'] in ('Sequence', 'Shot')
-			  or (data['entity_type'] == 'Task'
+		elif (entityType in ('Sequence', 'Shot')
+			  or (entityType == 'Task'
 				  and data['link_type'] in ('Sequence', 'Shot'))):
 			create_files_gui.taskMenu_seqFileFolderCommands(self)
 			self.addSeparator()
-
-		if DATE:
-			self._build_datewidget()
 
 		self._add_statuses(False)
 		if data['entity_type'] == 'Shot'\
 		   and self.first.kolumnConfig.step == 'shoot':
 			return
 
-		if USER:
-			self._add_users(False)
-
+		if isUserMenu:
+			self.parent_menu.addSeparator()
+			self._add_users(self, show_clear=False)
 		self.parent_menu.addSeparator()
 
 		qth.makeAction(self.parent_menu,
 		               'Clear Status',
 		               lambda x: self.emit_signal('status', ''))
 
-		if USER:
+		if isUserMenu:
 			qth.makeAction(self.parent_menu,
 			               'Clear User',
 			               lambda x: self.emit_signal('artist', []))
 		self.addSeparator()
 
-
 		self._log.nag('showed menu in %s'%round(time.time()-tm, 4))
-
-	@qshot.catch_errors
-	def _build_datewidget(self):
-		def on_set_date(x):
-			self.close()
-			self.emit_signal(None, None, x)
-		submenu = QtGui.QMenu(self)
-		submenu.setTitle("Dates")
-		submenu.setIcon(qicons.view.calendar.getQIcon())
-		self.addMenu(submenu)
-
-		if self.entity_type=='Task':
-			self.form = _TaskMenu_DateUi(submenu, **self.firstEntity)
-		else:
-			if len(self.selected)==1:
-				step = self.columnConfig.step
-				try:
-					tasks = [t for t in self.firstEntity['tasks'] if t['step']==step]
-				except:
-					if self.firstEntity[qshot.RELX+'tasks']:
-						tasks = [t for t in self.firstEntity[qshot.RELX+'tasks'] if t['step']==step]
-					else:
-						tasks = []
-				if tasks:
-					#	start_date, due_date = tasks[0]['start_date'], tasks[0]['due_date'],
-					data = dict((str(k),v) for k, v in tasks[0].items())
-					self.form = _TaskMenu_DateUi(submenu, **data)
-				else:
-					self.form = _TaskMenu_DateUi(submenu)
-					submenu.setDisabled(True)
-			else:
-				self.form = _TaskMenu_DateUi(submenu)
-			# todo: assert that tasks exist, dim if not
-
-		if self.first.sourcedata['projectname'] == 'solan2':
-			self.form.startDateLabel.hide()
-			self.form.f_start_date.hide()
-			self.form.deadlineLabel.setText('Shoot Date')
-			self.form.f_due_date.setDisplayFormat(QtGui.QApplication.translate("Form", "MMM d, yyyy", None, QtGui.QApplication.UnicodeUTF8))
-
-		self.form.signal_set_task_multiple_values.connect(on_set_date)
-
-		wac=QtGui.QWidgetAction(submenu)
-		wac.setDefaultWidget(self.form)
-		submenu.addAction(wac)
-		self.parent_menu.addSeparator()
 
 	def emit_signal(self, column, value):
 		import qshot.gui.pages.entity_grid_save_refactor as gridsave
@@ -182,29 +129,28 @@ class _TaskSummaryMenu_base(object):
 			qth.makeAction(self.parent_menu, 'Clear Status',
 			               lambda x: self.emit_signal('status', ''))
 
-	def _add_users(self, show_clear=True):
+	def _add_users(self, parent, show_clear=True):
 		import qshot.api as api # lazy import
 		import qshot.entities.user.find as user_find # lazy import
 		task_users = api.requests.get_users_per_step(
 		    self.link_type, self.firstEntity['project_id'], self.step)
 		task_user_ids = [u['id'] for u in task_users]
 
-		self.parent_menu.addSeparator()
 
 		for usr in task_users:
-			action = qth.makeAction(self.parent_menu,
+			action = qth.makeAction(parent,
 			                        usr['shortname'],
 			                        lambda x, id=usr['id']: self.emit_signal('artist', id),
 			                        qicons.shotgun.HumanUser)
 
-		self.parent_menu.addSeparator()
-		active_users_subMenu = QtGui.QMenu(self.parent_menu)
+		parent.addSeparator()
+		active_users_subMenu = QtGui.QMenu(parent)
 		active_users_subMenu.setTitle('Active Users')
-		self.parent_menu.addMenu(active_users_subMenu)
+		parent.addMenu(active_users_subMenu)
 
-		inactive_users_subMenu = QtGui.QMenu(self.parent_menu)
+		inactive_users_subMenu = QtGui.QMenu(parent)
 		inactive_users_subMenu.setTitle('Inactive Users')
-		self.parent_menu.addMenu(inactive_users_subMenu)
+		parent.addMenu(inactive_users_subMenu)
 
 		users = user_find.CachedQueries()
 		for usr in users.active:
@@ -221,8 +167,8 @@ class _TaskSummaryMenu_base(object):
 				               lambda x, id=usr['id']: self.emit_signal('artist', id))
 
 		if show_clear:
-			self.parent_menu.addSeparator()
-			qth.makeAction(self.parent_menu, 'Clear User',
+			parent.addSeparator()
+			qth.makeAction(parent, 'Clear User',
 			               lambda x: self.emit_signal('artist', []))
 
 		if CONFIG.debug['show_menu_labels']:
@@ -236,12 +182,13 @@ class TaskSummaryMenu(_TaskSummaryMenu_base,
 
 	_log = loggers.getLogger(__name__+'.TaskSummaryMenu')
 
-	def __init__(self, parent, APPX=None, show_task_history=True, *args, **kwargs):
+	def __init__(self, parent, APPX=None, showTaskHistory=True, *args, **kwargs):
 		QtGui.QMenu.__init__(self, parent)
-		#self._log.debug('')
+		self._log.debug('')
 		self.parent_menu = self
 		self.DICT = self.__dict__
 		if APPX:
+			qshot.RAISE_HELL('got app and dont need it')
 			self.appx = APPX
 		self.selected = parent.getSelected()
 		self.selectedItems = parent.getSelectedItems()
@@ -259,7 +206,6 @@ class TaskSummaryMenu(_TaskSummaryMenu_base,
 		else:
 			self.firstEntity = {}
 			self.entity_type = ''
-
 		self.projectname = self.firstEntity['projectname']
 
 		# The following varies depending on whether this is a column in a task grid,
@@ -277,17 +223,16 @@ class TaskSummaryMenu(_TaskSummaryMenu_base,
 		self.setup_menu()
 		self.addSeparator()
 
-		if show_task_history:
-			if 1:
-				if self.first.sourcedata['entity_type']=='Task':
-					self.makeAction('Show History',
-						            self.showHistoryWindow)
-				else:
-					tasks = [t for t in self.firstEntity[qshot.RELX+'tasks']\
-					         if t['step']==self.columnConfig['step']]
-					self.makeAction('Show Task History',
-						            self.showHistoryWindow,
-					                enabled = len(tasks)>0)
+		if showTaskHistory:
+			if self.first.sourcedata['entity_type']=='Task':
+				self.makeAction('Show History',
+								self.showHistoryWindow)
+			else:
+				tasks = [t for t in self.firstEntity[qshot.RELX+'tasks']\
+						 if t['step']==self.columnConfig['step']]
+				self.makeAction('Show Task History',
+								self.showHistoryWindow,
+								enabled = len(tasks)>0)
 
 		if CONFIG.debug['show_menu_labels']:
 			qth.makeAction(self, 'm-9231')
@@ -322,266 +267,17 @@ class TaskUserMenu(TaskSummaryMenu):
 		self._log.debug('')
 		self.makeAction('User', enabled=False)
 		self.addSeparator()
-		self._add_users()
+		self._add_users(self)
 
-
-class TaskDateMenu(TaskSummaryMenu):
+class DeadJobTaskMenu(TaskSummaryMenu):
 	def setup_menu(self):
-		def on_set_date(x):
-			self.close()
-			self.emit_signal(None, None, x)
-
-		kwargs = {}
-		for k,v in self.firstEntity.items():
-			kwargs[str(k)] = v
-		self.form = _TaskMenu_DateUi(self, **kwargs)
-		self.form.signal_set_task_multiple_values.connect(on_set_date)
-
-		wac=QtGui.QWidgetAction(self)
-		wac.setDefaultWidget(self.form)
-		self.addAction(wac)
-
-
-def tr(x, text, *xxx):
-	return text
-utf8 = unicode
-utf = unicode
-_fromUtf8 = unicode
-
-class _TaskMenu_DateUi(QtGui.QWidget):
-	"""Old date edit gui. Not in use, and a bit broken"""
-	signal_set_task_multiple_values = QtCore.pyqtSignal(dict)
-
-	def __init__(self, parent, progress=None, duration=None, worked=None,
-	             start_date=None, due_date=None, bid_days=None, days_adjust=None,
-	             **swallow):
-		super(_TaskMenu_DateUi, self).__init__(parent)
-		self.setDisabled(True)
-		self.changed = {}
-		self.build(self)
-		self._initialValues = {'start_date':start_date, 'due_date':due_date,
-		                       'bid_days':bid_days, 'days_adjust': days_adjust}
-
-		def GOGOHGO(key, value):
-			self.changed[key, value]
-			print(x)
-
-##		self.f_progress.sliderReleased.connect(
-##		    lambda: self._on_set_value('progress', self.f_progress.value()))
-##
-##		self.f_duration.valueChanged.connect(
-##		    lambda: self._on_set_value('duration', self.f_progress.value()))
-##
-##		self.f_worked.valueChanged.connect(
-##		    lambda: self._on_set_value('worked', self.f_worked.value()))
-
-		if start_date:
-			self.startDateLabel.setChecked(True)
-			self.f_start_date.setEnabled(True)
-		else:
-			start_date = dt.datetime.now()
-
-		if due_date:
-			self.deadlineLabel.setChecked(True)
-			self.f_due_date.setEnabled(True)
-		else:
-			due_date = start_date
-
-		self.f_start_date.setDate(start_date)
-		self.f_due_date.setDate(due_date)
-
-		self.f_bid_days.setValue(bid_days or 0)
-		self.f_days_adjust.setValue(days_adjust or 0)
-
-##		self.f_start_date.dateChanged.connect(
-##		    lambda: self._on_set_value('start_date', self.f_start_date.date()))
-##
-##		self.f_due_date.dateChanged.connect(
-##		    lambda: self._on_set_value('due_date', self.f_due_date.date()))
-
-		self.button_save.clicked.connect(self.save)
-		self.button_clear.clicked.connect(self.clear)
-
-
-##	def _on_set_value(self, key, value):
-##		if isinstance(value, QtCore.QDate):
-##			value = value.toPyDate()
-##		self.changed[key] = value
-##		print key, value
-
-	def get_values(self):
-		values = {}
-		if self.startDateLabel.isChecked():
-			values['start_date'] = self.f_start_date.date().toPyDate()
-		if self.deadlineLabel.isChecked():
-			values['due_date'] = self.f_due_date.date().toPyDate()
-
-		if self._initialValues['bid_days'] != self.f_bid_days.value():
-			values['bid_days'] = self.f_bid_days.value()
-		if self._initialValues['days_adjust'] != self.f_days_adjust.value():
-			values['days_adjust'] = self.f_days_adjust.value()
-
-		return values
-
-	def save(self):
-		#print 'SAVE', self.changed
-		values = self.get_values()
-		#self.parent().parent().hide()
-		if values:
-			self.signal_set_task_multiple_values.emit(values)
-		#self.parent().parent().close()
-
-	def clear(self):
-		self.signal_set_task_multiple_values.emit({'start_date':None,
-		                                           'due_date':None})
-		#self.parent().parent().close()
-
-##	def hideEvent(self, event):
-##		print 'HIDE MENU WIDGET'
-##		super(_TaskMenu_DateUi, self).hideEvent(event)
-
-	def build(self, Form):
-		Form.setObjectName(_fromUtf8("Form"))
-
-		Form.resize(168, 177)
-		self.verticalLayout = QtGui.QVBoxLayout(Form)
-
-		self.widget = QtGui.QWidget(Form)
-
-		self.horizontalLayout = QtGui.QHBoxLayout(self.widget)
-		self.horizontalLayout.setMargin(0)
-		self.horizontalLayout.setMargin(0)
-
-##		self.label_2 = QtGui.QLabel(self.widget)
-##		self.label_2.setObjectName(_fromUtf8("label_2"))
-##
-##		self.horizontalLayout.addWidget(self.label_2)
-##		self.f_progress = QtGui.QSlider(self.widget)
-##		self.f_progress.setMinimum(0)
-##		self.f_progress.setMaximum(10)
-##		self.f_progress.setSingleStep(1)
-##		self.f_progress.setPageStep(1)
-##		self.f_progress.setOrientation(QtCore.Qt.Horizontal)
-##		self.f_progress.setTickPosition(QtGui.QSlider.TicksBelow)
-##		self.f_progress.setTickInterval(5)
-##		self.f_progress.setObjectName(_fromUtf8("f_progress"))
-##
-##		self.horizontalLayout.addWidget(self.f_progress)
-##		self.label = QtGui.QLabel(self.widget)
-##		self.label.setMinimumSize(QtCore.QSize(12, 0))
-##		self.label.setMaximumSize(QtCore.QSize(12, 16777215))
-##		self.label.setObjectName(_fromUtf8("label"))
-##
-##		self.horizontalLayout.addWidget(self.label)
-##		self.verticalLayout.addWidget(self.widget)
-		self.formLayout = QtGui.QFormLayout()
-		self.formLayout.setFieldGrowthPolicy(QtGui.QFormLayout.AllNonFixedFieldsGrow)
-		self.formLayout.setObjectName(_fromUtf8("formLayout"))
-##
-##		self.workedLabel = QtGui.QLabel(Form)
-##		self.workedLabel.setObjectName(_fromUtf8("workedLabel"))
-##
-##		self.formLayout.setWidget(0, QtGui.QFormLayout.LabelRole, self.workedLabel)
-##		self.f_worked = QtGui.QDoubleSpinBox(Form)
-##		self.f_worked.setMinimumSize(QtCore.QSize(88, 0))
-##		self.f_worked.setMaximumSize(QtCore.QSize(88, 16777215))
-##		self.f_worked.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
-##		self.f_worked.setDecimals(1)
-##		self.f_worked.setMaximum(6666.0)
-##		self.f_worked.setObjectName(_fromUtf8("f_worked"))
-##
-##		self.formLayout.setWidget(0, QtGui.QFormLayout.FieldRole, self.f_worked)
-##		self.durationLabel = QtGui.QLabel(Form)
-##		self.durationLabel.setObjectName(_fromUtf8("durationLabel"))
-##
-##		self.formLayout.setWidget(1, QtGui.QFormLayout.LabelRole, self.durationLabel)
-##		self.f_duration = QtGui.QDoubleSpinBox(Form)
-##		self.f_duration.setMinimumSize(QtCore.QSize(88, 0))
-##		self.f_duration.setMaximumSize(QtCore.QSize(88, 16777215))
-##		self.f_duration.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
-##		self.f_duration.setDecimals(1)
-##		self.f_duration.setMaximum(6666.0)
-##		self.f_duration.setObjectName(_fromUtf8("f_duration"))
-##
-##		self.formLayout.setWidget(1, QtGui.QFormLayout.FieldRole, self.f_duration)
-
-
-		class DateEdit(QtGui.QDateEdit):
-			clicked = QtCore.pyqtSignal()
-			def __init__(self, parent, checkBox):
-				super(DateEdit, self).__init__(parent)
-				self.setMinimumSize(QtCore.QSize(88, 0))
-				self.setMaximumSize(QtCore.QSize(88, 16777215))
-				self.setCalendarPopup(True)
-				self.setDate(dt.datetime.now())
-				self.checkBox = checkBox
-
-			def focusInEvent(self, event):
-				super(DateEdit, self).focusInEvent(event)
-				self.setEnabled(True)
-
-			def setEnabled(self, state):
-				self.checkBox.setChecked(state)
-				self.setStyleSheet(['color:grey',''][state])
-
-		for label, colName in [('Bid Days','bid_days'),
-		                       ('Adjust Days','days_adjust')]:
-			qlabel = QtGui.QLabel(label, self)
-			qwidget = QtGui.QDoubleSpinBox(self)
-			qwidget.setSingleStep(0.1)
-			setattr(self, colName+'_label', qlabel)
-			setattr(self, 'f_'+colName, qwidget)
-
-		self.startDateLabel = QtGui.QCheckBox(Form)
-		self.f_start_date = DateEdit(Form, self.startDateLabel)
-		self.startDateLabel.cbClicked[bool].connect(lambda x: self.f_start_date.setEnabled(x))
-		self.f_start_date.setEnabled(False)
-
-		self.deadlineLabel = QtGui.QCheckBox(Form)
-		self.f_due_date = DateEdit(Form, self.deadlineLabel)
-		self.deadlineLabel.cbClicked[bool].connect(lambda x: self.f_due_date.setEnabled(x))
-		self.f_due_date.setEnabled(False)
-
-		self.formLayout.setWidget(2, QtGui.QFormLayout.LabelRole, self.bid_days_label)
-		self.formLayout.setWidget(2, QtGui.QFormLayout.FieldRole, self.f_bid_days)
-		self.formLayout.setWidget(3, QtGui.QFormLayout.LabelRole, self.days_adjust_label)
-		self.formLayout.setWidget(3, QtGui.QFormLayout.FieldRole, self.f_days_adjust)
-		self.formLayout.setWidget(4, QtGui.QFormLayout.LabelRole, self.startDateLabel)
-		self.formLayout.setWidget(4, QtGui.QFormLayout.FieldRole, self.f_start_date)
-		self.formLayout.setWidget(4, QtGui.QFormLayout.LabelRole, self.startDateLabel)
-		self.formLayout.setWidget(4, QtGui.QFormLayout.FieldRole, self.f_start_date)
-		self.formLayout.setWidget(5, QtGui.QFormLayout.LabelRole, self.deadlineLabel)
-		self.formLayout.setWidget(5, QtGui.QFormLayout.FieldRole, self.f_due_date)
-		self.verticalLayout.addLayout(self.formLayout)
-
-		self.button_save = QtGui.QPushButton(Form)
-		self.button_save.setText('Save')
-		self.button_clear = QtGui.QPushButton(Form)
-		self.button_clear.setText('Clear')
-
-
-		lay = QtGui.QHBoxLayout()
-		lay.addWidget(self.button_clear)
-		lay.addWidget(self.button_save)
-		self.verticalLayout.addLayout(lay)
-
-##		def set_date_enabled(dateWidget, state, setCheckBox):
-##			dateWidget.setStyleSheet(['color:grey',''][state])
-##		set_date_enabled(self.f_start_date, False, False)
-##		set_date_enabled(self.f_due_date, False, False)
-
-##		self.f_start_date.clcked.connect(lambda: set_date_enabled(self.f_start_date, True, True))
-##		self.f_due_date.clcked.connect(lambda: set_date_enabled(self.f_due_date, True, True))
-
-
-##		Form.setWindowTitle(QtGui.QApplication.translate("Form", "Form", None, QtGui.QApplication.UnicodeUTF8))
-##		self.label_2.setText(QtGui.QApplication.translate("Form", "Progress:", None, QtGui.QApplication.UnicodeUTF8))
-##		self.label.setText(QtGui.QApplication.translate("Form", "10", None, QtGui.QApplication.UnicodeUTF8))
-##		self.workedLabel.setText(QtGui.QApplication.translate("Form", "Worked:", None, QtGui.QApplication.UnicodeUTF8))
-##		self.f_worked.setSuffix(QtGui.QApplication.translate("Form", " hours", None, QtGui.QApplication.UnicodeUTF8))
-##		self.durationLabel.setText(QtGui.QApplication.translate("Form", "Duration:", None, QtGui.QApplication.UnicodeUTF8))
-##		self.f_duration.setSuffix(QtGui.QApplication.translate("Form", " hours", None, QtGui.QApplication.UnicodeUTF8))
-		self.startDateLabel.setText(QtGui.QApplication.translate("Form", "Start Date:", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_start_date.setDisplayFormat(QtGui.QApplication.translate("Form", "MMM d, yyyy", None, QtGui.QApplication.UnicodeUTF8))
-		self.deadlineLabel.setText(QtGui.QApplication.translate("Form", "Deadline:", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_due_date.setDisplayFormat(QtGui.QApplication.translate("Form", "MMM d, yyyy", None, QtGui.QApplication.UnicodeUTF8))
+		self._log.debug('')
+		self.addSeparator()
+		self._add_statuses()
+		self.addSeparator()
+		self.step = self.firstEntity['step']
+		self.link_type = 'Shot'
+##		self.userSubMenu = QtGui.QMenu(self)
+##		self.userSubMenu.setTitle('Users')
+##		self.addMenu(self.userSubMenu)
+##		self._add_users(self.userSubMenu)

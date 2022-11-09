@@ -2,71 +2,17 @@
 #  Get fm and qs hours for specific time range, not just one week at a time
 
 from __future__ import absolute_import
+from qshot.qsix import range2, map2
 
+import logging
 import datetime as dt
 import qshot
 from qshot import helpers as h, constants as c
 from . import qshot_hours as qs_read
 from . import qore_hours as fm_read
-from qshot.qsix import range2, map2
-
-class FmActivityRow(qshot.sdict):
-	def __init__(self, data):
-		data = {k: v for k, v in data.items()
-				if k not in ('day', 'date', 'qore_crap', 'day_name',
-							 'created', 'qore_id', 'comment')}
-		super(FmActivityRow, self).__init__(data)
-
-	def __repr__(self):
-		return "<FmActivityRow '%s'>" % self.code
-
-class ActivityEntry(qshot.sdict):
-	"""The original Qore/Filemaker row, with individual columns per day"""
-	def __repr__(self):
-		return "<%s %s/%s (%i/%i)>" % (self.__class__.__name__,
-									self.name, self.label, self.id, self.number)
-
-class FmHorizontalRow(qshot.sdict):
-	"""The original Qore/Filemaker row, with individual columns per day"""
-	def __init__(self, data):
-		super(FmHorizontalRow, self).__init__(data)
-		self.activity = ActivityEntry(self.activity)
-	def __repr__(self):
-		return "<%s %s>" % (self.__class__.__name__, self.code)
-
-class FmVerticalEntry(qshot.sdict):
-	"""Data extracted fro qa_hours row that has been rotated rows so that one row with 31 day
-	coluns is turned into 28 to 31 individual rows"""
-	def __repr__(self):
-		return "<%s %s - %s hrs>" % (self.__class__.__name__, self.code, self.hours)
-
-class QsActivityRow(FmActivityRow):
-	def __repr__(self):
-		return "<QsActivityRow '%s'>" % self.name
-
-class FmDayEntry(qshot.sdict):
-	def __init__(self, data):
-		data2 = {k: data[k] for k in ('activity', 'date', 'code',
-									  'hours', 'comment')}
-		data2['daystr'] = data2['date'].strftime('%a').lower()
-		super(FmDayEntry, self).__init__(data2)
-
-	def __repr__(self):
-		return u"<FmDayEntry '{code}' {daystr} {date}'>".format(**self)
-
-class QsDayEntry(qshot.sdict):
-	def __init__(self, data):
-		data = {k: data[k] for k in ('activity', 'activity_label', 'date',
-									 'code', 'hours', 'comment', )}
-		data['daystr'] = data['date'].strftime('%a').lower()
-		super(QsDayEntry, self).__init__(data)
-
-	def __repr__(self):
-		try:
-			return (u"<QsDayEntry '{activity_label} {username} {daystr} {hours}'>".format(**self))
-		except:
-			return (u"<QsDayEntry '{activity_label} {daystr} {hours}'>".format(**self))
-
+from . import qore_activities
+from . import _debug as qdbg
+LOG = logging.getLogger(__name__)
 
 def _merge_qshot_qore_hours(user, dates=None):
 	"""
@@ -76,29 +22,34 @@ def _merge_qshot_qore_hours(user, dates=None):
 	3. Merge that with corresponding data from Qshot (that is already
 	   in a vertical fornat)
 	"""
-	## Get activity data in original Qore format
+	LOG.info('_merge_qshot_qore_hours')
+	# Get activity data in original Qore format
 	fm_horizontal = _get_fm_hours(user, dates)
 
 	# Rotate original Qore rows so that one row with 31 day coluns is turned
 	# into 28 to 31 individual rows
 	fm_vertical = fm_read.rotate_fm_rows(fm_horizontal)
-
-	if qshot.DEBUGMODE:
+	#row for row in fm_vertical if row['s']
+	if qdbg.MAP_STUFF:
 		fm_vertical = map2(FmVerticalEntry, fm_vertical)
-##		print(fm_vertical)
-	#del fm_horizontal,
 
 	# Debug: Remove all entries without values, just to make it easier to hunt down bugs
-	##fm_vertical = [x for x in fm_vertical if x.hours]
-
+	#if qshot.DEBUGMODE:
+	#	fm_vertical = [x for x in fm_vertical if x.hours]
+##	return _oh_come_ooon_now(fm_vertical, dates, user)
+##
+##def _oh_come_ooon_now(fm_vertical, dates, user):
 	# Weed out entries that aren't part of requested date range
-	fm_rows = sorted([row for row in fm_vertical if row['date'] in dates],
+	fm_vertical_in_daterange = \
+		sorted([row for row in fm_vertical if row['date'] in dates],
 					 key=lambda x: (x['date'], x['activity_label']))
-	#del fm_vertical
+
+
+	## for row in fm_vertical_in_daterange: print('{id} - {date}: {activity_label} - {hours} hrs'.format(**row))
 
 	# Add a whole bunch of empty values to fm rows, so that they have the same
 	# dict keys as the Qshot rows will have
-	for row in fm_rows:
+	for row in fm_vertical_in_daterange:
 		row.update(
 			{k:None for k in ['fm', 'project', u'project_id', 'user_id', 'username',
 							  'created_by_id', 'created_by_str',
@@ -109,20 +60,22 @@ def _merge_qshot_qore_hours(user, dates=None):
 
 	# -------------------------------------------------------------------------
 	# Same thing with Qshot. Data is vertical already
-	qs_rows = qs_read.get_qs_hours(user['id'], dates, fm_rows)
+	qs_rows = qs_read.get_qs_hours(user['id'], dates, fm_vertical_in_daterange)
 
-	result = sorted(fm_rows + qs_rows, key= lambda x: x['date'])
+	result = sorted(fm_vertical_in_daterange + qs_rows, key= lambda x: x['date'])
+	## for row in result:print('{source} {date} ({day_name}) - {activity_label}  - {hours} hrs'.format(**row))
+
 	return result
 
 def _get_fm_hours(user, dates=None):
 	# Get activity data in original Qore format
+	LOG.info('_get_fm_hours')
 	months = sorted(set([d.month for d in dates]))
 	filters = {
 		'conditions': [['sheet_employee_id', 'is', user['fm']],
 					   ['sheet_year', 'is', 2022],
 					   ['sheet_month', 'is', months]],
 		'operator': 'all'}
-
 	# The original Qore/Filemaker row, with individual columns per day
 	fm_horizontal = fm_read.get_fm_hours(filters,
 										 qshot_activities=False,
@@ -130,10 +83,14 @@ def _get_fm_hours(user, dates=None):
 										 get_qshot_users=False)
 	for row in fm_horizontal:
 		row['duplicate'] = False
-
+	# for row in fm_horizontal: print('{id} - {sheet_month}: {activity_label}'.format(**row))
 	grouped = {}
 	for row in fm_horizontal:
-		key = (row['activity_number'], row['project_id'], row['activity']['label'])
+		# I fucking hate this
+		if any([x in row['code'] for x in qore_activities.TIME_OFF_ACTIVITIES]):
+			continue # ferie etc
+		key = (row['sheet_month'], row['activity_number'],
+			   row['project_id'], row['activity']['label'])
 		grouped.setdefault(key, [])
 		grouped[key].append(row)
 
@@ -142,14 +99,15 @@ def _get_fm_hours(user, dates=None):
 		if len(entries)>1:
 			for row in entries:
 				row['duplicate'] = True
-			text.append('{count} entries: {fm_employee[nickname]}'
-						' - {fm_project[code]}/{activity[label]}'
+			text.append(u'{count} entries: {fm_employee[nickname]}'
+						u' - {fm_project[code]}/{activity[label]}'
 			            .format(count=len(entries), **row))
 			duplicates[key] = entries
+
 	if duplicates:
-		print('\n'.join(text))
 		try:
-			raise ArithmeticError('Duplicate Qore rows on %s, %s' 
+			print(u'\n'.join(text))
+			raise RuntimeError('Duplicate Qore rows on %s, %s'
 								  % (user['code'],
 									 dt.datetime.now().strftime('%Y-%m-%d')))
 		except:
@@ -173,55 +131,59 @@ def get_weekview_hours(user, week, hide_empty=False):
 		return fm_rows, qs_rows
 	fm_rows, qs_rows = get_fm_qs_rows()
 
-	days_dict = {d.strftime('%a').lower(): {'date': d, 'placeholder': True}
-				 for d in week_dates}
+	default_days_dict = {
+		d.strftime('%a').lower(): {'date': d, 'placeholder': True ,'hello': '320292j'}
+		for d in week_dates
+	}
+
 
 	merged_rows = {}
 	# -------------------------------------------------------------------------
 
-	def merge_fm_rows(fm_rows, merged_rows, days_dict):
+	def merge_fm_rows(fm_rows, merged_rows, default_days_dict):
 		for i, fm_row in enumerate(fm_rows):
 			key = fm_row['activity']['id']
 			if key not in merged_rows:
-				entry = FmActivityRow(fm_row)
-				merged_rows[key] = entry
-				entry['id'] = key
-				entry['days'] = days_dict.copy()
-				entry['icon'] = qs_read.get_project_icon(entry['qshot_project'],
-														 entry['fm_project'])
-				entry['qa_hours_id'] = fm_row['id']
+				fm_activity_row = qdbg.FmActivityRow(fm_row) if qdbg.MAP_STUFF else fm_row
+				merged_rows[key] = fm_activity_row
+				fm_activity_row['id'] = key
+				fm_activity_row['days'] = default_days_dict.copy()
+				fm_activity_row['qa_hours_id'] = fm_row['id']
+				fm_activity_row['icon'] = \
+					qs_read.get_project_icon(fm_activity_row['qshot_project'],
+											 fm_activity_row['fm_project'])
 			else:
-				entry = merged_rows[key]
+				fm_activity_row = merged_rows[key]
 
-			day_entry = FmDayEntry(fm_row)
+			day_entry = qdbg.FmDayEntry(fm_row) if qdbg.MAP_STUFF else fm_row
 			day_entry['qa_hours_id'] = fm_row['id']
 			day_entry['qs_taskwork_id'] = None
 			daystr = fm_row['date'].strftime('%a').lower()
-			entry['days'][daystr] = day_entry
-	merge_fm_rows(fm_rows, merged_rows, days_dict)
+			fm_activity_row['days'][daystr] = day_entry
+	merge_fm_rows(fm_rows, merged_rows, default_days_dict)
 
 	# -------------------------------------------------------------------------
 
-	def merge_qs_rows(qs_row, merged_rows, days_dict):
+	def merge_qs_rows(qs_row, merged_rows, default_days_dict):
 		for i, qs_row in enumerate(qs_rows):
 			key = qs_row['task']['id']
 			if key not in merged_rows:
-				entry = QsActivityRow(qs_row)
+				entry = qdbg.QsActivityRow(qs_row) if qdbg.MAP_STUFF else qs_row
 				merged_rows[key] = entry
 				entry['id'] = key
-				entry['days'] = days_dict.copy()
+				entry['days'] = default_days_dict.copy()
 				entry['icon'] = qs_read.get_project_icon(qs_row['project'], None)
 			else:
 				entry = merged_rows[key]
 			day = qs_row['date'].strftime('%a').lower()
-			entry['days'][day] = QsDayEntry(qs_row)
+			entry['days'][day] = qdbg.QsDayEntry(qs_row) if qdbg.MAP_STUFF else qs_row
 
-			day_entry = QsDayEntry(qs_row)
+			day_entry = qdbg.QsDayEntry(qs_row) if qdbg.MAP_STUFF else qs_row
 			day_entry['qa_hours_id'] = None
 			day_entry['qs_taskwork_id'] = qs_row['id']
 			daystr = qs_row['date'].strftime('%a').lower()
 			entry['days'][daystr] = day_entry
-	merge_qs_rows(qs_rows, merged_rows, days_dict)
+	merge_qs_rows(qs_rows, merged_rows, default_days_dict)
 
 	# -------------------------------------------------------------------------
 

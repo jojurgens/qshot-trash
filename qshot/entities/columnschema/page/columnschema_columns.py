@@ -52,7 +52,7 @@ class ListValueDelegate(qgrid.delegates.BaseDelegate):
 		if item.isGroupingRow:
 			return
 
-		value = cellDataX['value'].split(',')
+		value = (cellDataX['value'] or '').split(',')
 		self.editWidget = DataTableDialog(parent, value)
 		self.editWidget.show()
 

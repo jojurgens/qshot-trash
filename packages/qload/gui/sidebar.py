@@ -179,11 +179,9 @@ class AssetTocWidget(xtree.XTreeWidget):
 		self.setMouseTracking(True)
 		self._hoverHack = True
 		self.setHoverMode(xtree.XTreeWidget.HoverMode.HoverRows)
-		#self.setHoverBackground
 		self.setHoverBackground(QtGui.QBrush(QtGui.QColor('darkgreen')))
 		if self.appx._gui_settings['multi_select']:
 			self.setSelectionMode(QtGui.QAbstractItemView.ExtendedSelection)
-		#self.setStyleSheet("QTreeWidget::item:hover{background-color:#999966;}")
 
 		self.setItemDelegateForColumn(0, QCustomDelegate(self))
 		self.setItemDelegateForColumn(1, QCustomDelegate(self))

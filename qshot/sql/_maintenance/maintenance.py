@@ -539,7 +539,7 @@ def _link_note_to_task(linked_type, note, print_=True): # move to api?
 
 def __shot_set_thumbnail_from_version(projectnames=None, commit=False, events=False):
 	qshot.sql.events.NO_EVENTS2 = not events
-	from qshot.entities.version.version import get_latest_version
+	from qshot.entities.version.version_helpers import get_latest_version
 
 	def doBANG(s):
 		versions_by_step = {}

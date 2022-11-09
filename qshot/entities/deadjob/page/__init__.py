@@ -1,16 +1,8 @@
+import qshot as _qshot
 import qshot.icons2 as _qicons
 from qshot.qt.color import Color2 as _Color2
 from qshot import api as _api
-"""
-RENDER_CATEGORIES =  ['Render (all)',
-                      'Render (main)',
-                      'Render (misc layers)',
-                      'Render (stills)',
-                      'Render (preview)',
-                      'Houdini',
-                      'Others']
-FUNKY_RENDERTYPE_FILTERS = False
-"""
+
 
 EGO_SORTING_HACK = True
 RENDERTYPE_ICONS  = {
@@ -89,15 +81,13 @@ STATUS_ROWCOLORS = {
     'pending':   _Color2('orange'),
     'queued':   _Color2('white')
 }
-
-# Qube light scheme
-"""
-cksksjs = _odict()
-cksksjs['running']    = {'rgb': (216, 255, 216),  'text': 'dark'}
-cksksjs['locked']     = {'rgb': (255, 255, 100),  'text': 'dark'}
-cksksjs['idle']       = {'rgb': (255, 255, 255),  'text': 'dark'}
-cksksjs['down']       = {'rgb': (130, 130, 130),  'text': 'dark'}
-cksksjs['none']       = {'rgb':(148, 129, 123),   'text': 'dark'}
-cksksjs['complete']   = {'rgb':(216, 229, 254),   'text': 'dark'}
-cksksjs['textSelectedRow'] = {'rgb':(0, 5, 232),   'text': 'dark'}
-"""
+if _qshot._GUI_STYLE=='light':
+	STATUS_ROWCOLORS.update({
+    'complete':  _Color2('blue'),
+    'failed':    _Color2('red'),
+    'running':   _Color2('green'), # qshot color
+    'failing':   _Color2('brown'),
+    'suspended': _Color2('grey'),
+    'pending':   _Color2('orange'),
+    'queued':   _Color2('lightgrey')
+})

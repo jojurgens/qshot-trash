@@ -1,7 +1,11 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime, argparse as _argparse
 
-
+"""
+if sys.version_info.major==3 or os.name == 'posix':
+	import pymysql
+	pymysql.install_as_MySQLdb()
+"""
 __version__ = '3.9.0-beta1-py3'
 
 if 'maya' in __file__:
@@ -86,12 +90,18 @@ def global_argparse(groups='all', name='', experimental=False):
 		parser.add_argument('-gui_options', type = str, help=_argparse.SUPPRESS) # not in use yet
 
 		gr = parser.add_argument_group('QShot Gui')
-		gr.add_argument('-style', default = 'dark',
+		gr.add_argument('-style',
+						default = 'dark',
 						choices = ['dark', 'light'],
 						type = str.lower,
 						help = 'Gui only. What Qt style to use.')
 
-		gr.add_argument('-qt', default='pyqt4',
+		gr.add_argument('-motif',
+						action = 'store_true',
+						help = _argparse.SUPPRESS) # Ugly Qshot!
+
+		gr.add_argument('-qt',
+						default='pyqt4',
 						choices=['pyqt4', 'pyqt5', 'pyside', 'pyside2'],
 						type = str.lower,
 						help=('Gui only, Choose which Qt wrapper to use. Qshot will select'

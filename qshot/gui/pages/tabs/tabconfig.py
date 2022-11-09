@@ -274,7 +274,11 @@ class TabConfig(splitTabManager.SplitTabManager):
 
 	# SidebarRight tabs
 	def _addNoteTab(self):
-		self.daddy.addLazyTab(class_ = panels.NoteTab,
+		if self._pageType == 'DeadJob':
+			panelClass = panels.RenderNoteTab
+		else:
+			panelClass = panels.NoteTab
+		self.daddy.addLazyTab(class_ = panelClass,
 		                      trf_pageType = 'Note',
 		                      tabname = TABNAMES.notes,
 		                      label = 'Notes',

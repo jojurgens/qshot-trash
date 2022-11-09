@@ -7,6 +7,7 @@ import qshot
 from qshot.qt import QtGui, QtCore, Qt, BlockAppSignals
 import qshot.qt.style as qtstyle
 import qshot.qt.qtwidgets2 as qtw
+from qshot.qt.projexui.widgets import xtreewidget
 import qshot.icons2 as qicons
 if qshot.__version__.startswith('3.8'):
 	import qshot.qt.window2 as window
@@ -22,8 +23,6 @@ except ValueError:
 	from qshot.apps.qclock.config import constants as const
 
 from . import listwidgets
-if 'dev' in __file__:
-	reload(listwidgets) # yeah, I know
 
 SHOW_DEBUGPANEL = 'dev' in __file__.lower()
 
@@ -43,6 +42,12 @@ class ActivityDialog(window.FunkyDialog):
 
 		self.app = app
 		self.app.connect(self)
+
+		self._dialogs = {
+			'recentTasks': None,
+			'userTasks': None
+		}
+
 		if build:
 			self.build()
 
@@ -52,15 +57,20 @@ class ActivityDialog(window.FunkyDialog):
 
 	def buildWidgets(self):
 		settings = self.settings()
-		self.recentTasksLabel = qtw.Label(
-			self, 'Recent tasks:',
-			tip=TOOLTIPS['recentTasksCombo'])
-		self.recentTasksCombo = RecentTasksCombo(self)
 
-		self.userTasksLabel = qtw.Label(
-			self, '  My Tasks:',
-			tip=TOOLTIPS['userTasksCombo'])
-		self.userTasksCombo = UserTasksCombo(self)
+		self.recentTasksButton = qtw.PushButton(
+			self, '  Recent Tasks ',
+			tip=("Add Qshot tasks you've logged hours on recently"),
+			styleSheet = BUTTON_CSS['grey'],
+			clicked = self.showRecentTasksDialog
+		)
+
+		self.userTasksButton = qtw.PushButton(
+			self, '  My Tasks ',
+			tip=('Add tasks that have been assigned to you'),
+			styleSheet = BUTTON_CSS['grey'],
+			clicked = self.showUserTasksDialog
+		)
 
 		self.copyButton = qtw.PushButton(
 			self, '  Copy Previous Tasks',
@@ -72,12 +82,12 @@ class ActivityDialog(window.FunkyDialog):
 		self.projectList = listwidgets.ProjectList(
 			self, 'projects', 'name',
 			guiState=settings.get('projectList'))
-		self.projectList.setMaximumWidth(225)
 		self.projectList.build()
 
 		self.activityList = listwidgets.ActivityList(
 			self, 'activities', 'label',
 			guiState=settings.get('activityList'))
+		self.activityList.setMaximumWidth(300)
 		self.activityList.build()
 
 		self.taskList = listwidgets.TaskList(
@@ -117,19 +127,12 @@ class ActivityDialog(window.FunkyDialog):
 			spacer = QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
 									   QtGui.QSizePolicy.Minimum)
 			toolbarWidgets = [spacer,
-							  self.recentTasksLabel,
-							  self.recentTasksCombo,
-							  self.userTasksLabel,
-							  self.userTasksCombo,
+							  self.recentTasksButton,
+							  self.userTasksButton,
 							  self.copyButton]
 			if qshot.DEV2022:
 				toolbarWidgets.insert(0, self.toggleDebugPanelButton)
-			qtw.HBoxLayout(children=[spacer,
-									 self.recentTasksLabel,
-									 self.recentTasksCombo,
-									 self.userTasksLabel,
-									 self.userTasksCombo,
-									 self.copyButton])
+			qtw.HBoxLayout(children=toolbarWidgets)
 			self.mainLayout.addWidget(Separator(self))
 
 			with qtw.HBoxLayout(children=[self.projectList,
@@ -176,7 +179,7 @@ class ActivityDialog(window.FunkyDialog):
 			qsettings.setValue(k, v)
 		return qsettings
 
-	def restoreWindowSettings(self):
+	def restoreSettings(self, noDontActuallyDoIt=True):
 		if not self._windowId:
 			return
 		qsettings = self.qsettings()
@@ -188,6 +191,44 @@ class ActivityDialog(window.FunkyDialog):
 				self.restoreState(qsettings.value('state', 1))
 		qsettings.endGroup()
 
+	def _restoreListSelections(self):
+		"""
+		Runs when dialog is opened. This must happen AFTER context has been
+		set. This is a very inelegant hack, but it works, so hey
+		"""
+		projectList, activityList, taskList \
+			= self.projectList, self.activityList, self.taskList
+		selectedProjects = projectList.guiState.get('selected')
+		selectedActivities = self.activityList.guiState.get('selected')
+		selectedTasks = self.taskList.guiState.get('selected')
+
+		if selectedProjects:
+			projectList.listWidget.selectByValue(selectedProjects)
+			actuallySelected = projectList.listWidget.selectedData()
+			if actuallySelected:
+				self.app.message_from_child(
+					const.ITEM_CLICKED,
+					{'what': projectList._what,
+				 'value': actuallySelected[0]})
+
+				if selectedActivities:
+					activityList.listWidget.selectByValue(selectedActivities)
+					actuallySelected = activityList.listWidget.selectedData()
+					if actuallySelected:
+						self.app.message_from_child(
+							const.ITEM_CLICKED,
+							{'what': activityList._what,
+							 'value': actuallySelected[0]})
+
+						if selectedTasks:
+							taskList.listWidget.selectByValue(selectedTasks)
+							actuallySelected = taskList.listWidget.selectedData()
+							if actuallySelected:
+								self.app.message_from_child(
+									const.ITEM_CLICKED,
+									{'what': taskList._what,
+									 'value': actuallySelected})
+
 	def toggleDebugPanel(self):
 		if self.debugPanel.isHidden():
 			self.debugPanel.show()
@@ -197,6 +238,82 @@ class ActivityDialog(window.FunkyDialog):
 			self.resize(self.width() - self.debugPanel.width(), self.height())
 			self.debugPanel.hide()
 			self.debugBaby.hide()
+
+	def showRecentTasksDialog(self):
+		if 1 or not self._dialogs['recentTasks']:
+			self._dialogs['recentTasks'] = RecentTasksDialog(self)
+		self._dialogs['recentTasks'].moveToMouse()
+		self._dialogs['recentTasks'].show()
+
+	def showUserTasksDialog(self):
+		if 1 or not self._dialogs['userTasks']:
+			self._dialogs['userTasks'] = UserTasksDialog(self)
+		self._dialogs['userTasks'].show()
+
+
+class RecentTasksDialog(window.FunkyDialog):
+	what = const.ADD_RECENT_TASK
+	taskSelectedSignal = QtCore.Signal(object)
+
+	def __init__(self, parent):
+		super(RecentTasksDialog, self).__init__(parent)
+		with qtw.VBoxLayout(self) as self.mainLayout:
+			self.tree = xtreewidget.XTreeWidget2(self)
+			self.mainLayout.addWidget(self.tree)
+
+			header = xtreewidget.XTreeWidgetItem(['Name'])
+			self.tree.setHeaderItem(header)
+			self.tree.header().hide()
+			self.tree.setSelectionMode(QtGui.QAbstractItemView.ExtendedSelection)
+
+			qtw.PushButton(self, 'Do it!',
+						   styleSheet=BUTTON_CSS['blue'],
+						   clicked = self.heyHoLetsGo)
+		self.populate()
+		self.resize(300, 400)
+
+	def populate(self):
+		entries = self.getData()
+
+		for entry in entries:
+			item = xtreewidget.XTreeWidgetItem(self.tree, [self._label(entry)])
+			item.setData(xtreewidget.XTreeWidget2._dataColumn,
+			             Qt.UserRole, entry)
+			icon =  self.getIcon(entry)
+			if icon:
+				item.setIcon(0, icon)
+
+	def getData(self):
+		app = qshot.get_app(self)
+		return app.api.get_recent_tasks(qshot.LoggedInUser.id)
+
+	def getIcon(self, entry):
+		return qshot.api.project.get_project_icon(
+			{'id': entry['project_id'],
+			 'code': entry['projectname']}).QIcon
+
+	def _label(self, data):
+		return '{projectname}: {code} {step}'.format(**data)
+
+	def heyHoLetsGo(self):
+		app = qshot.get_app(self)
+		selected = self.tree.selectedData()
+		app.message_from_child(self.what, [x['task_id'] for x in selected])
+
+class UserTasksDialog(RecentTasksDialog):
+	what = const.ADD_USER_TASK
+
+	def getData(self):
+		app = qshot.get_app(self)
+		return app.api.get_user_tasks(qshot.LoggedInUser.id)
+
+	def _label(self, data):
+		return '{projectname}: {code}'.format(**data)
+
+	def heyHoLetsGo(self):
+		app = qshot.get_app(self)
+		selected = self.tree.selectedData()
+		app.message_from_child(self.what, [x['id'] for x in selected])
 
 
 class RecentTasksCombo(qtw.Combo):
@@ -251,8 +368,8 @@ class UserTasksCombo(RecentTasksCombo):
 	def _label(self, data):
 		return '{projectname}: {code}'.format(**data)
 
-	def getTasks(self, user_id):
-		return self.app.api.get_user_tasks(user_id)
+	def getData(self):
+		return self.app.api.get_user_tasks(qshot.LoggedInUser.id)
 
 class DebugText(QtGui.QTextEdit):
 	def __init__(self, parent, app):

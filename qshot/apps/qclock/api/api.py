@@ -79,7 +79,7 @@ class Api(object):
 		"""
 		sqh.replace_sessions()
 		from . import merge_hours
-		reload(merge_hours)
+##		reload(merge_hours)
 		data = merge_hours.get_weekview_hours(user=user, week=week,
 											  hide_empty=hide_empty)
 		return data
