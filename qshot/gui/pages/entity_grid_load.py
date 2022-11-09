@@ -866,20 +866,6 @@ class GridLoader(object):
 	             highlight=0, highlightColor=None):
 		# FixMe: rename `inject` to append_rows or something
 		grid = self.daddyGrid
-		if BETA35:
-			from qshot.api import EntityList
-			if not isinstance(entities, (EntityList, list, type(None))):
-				qshot.RAISE_HELL('entities')
-			#       or 'api.note.NoteList' in str(entities.__class__) \
-			#       or 'api.entities' in str(entities.__class__)
-			#       or 'api._entities.entities' in str(entitylist.__class__)
-		else:
-			pass
-		##from qshot import api
-		##if not isinstance(entities, (api.EntityList, api.NoteList,
-		##                             list, tuple, set, type(None))):
-		##	qshot.RAISE_HELL('entities')
-
 		assert isinstance(inject, bool)
 		assert emit_selection_changed is None or isinstance(emit_selection_changed, bool)
 		assert isinstance(caller, str)

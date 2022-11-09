@@ -375,6 +375,7 @@ def applyScheme(gui, dark=True, style=None,
 
 
 		if style:
+			qshot.RAISE_HELL('Plastique')
 			if style=='Plastique' and qshot.qt.QT_VERSION=='PyQt5':
 				style = 'Fusion'
 			# Apply style. Default is Plastique. This should not be done in Maya

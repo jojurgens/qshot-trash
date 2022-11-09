@@ -140,7 +140,8 @@ class CustomListMenu(QtGui.QMenu):
 			if value=='-':
 				self.addSeparator()
 			else:
-				qth.makeAction(self, value, callback=lambda x, v=value: self.emitSave(v))
+				qth.makeAction(self, value,
+							   callback=lambda x, v=value: self.emitSave(v))
 
 	def emitSave(self, value):
 		args = {
