@@ -137,7 +137,6 @@ def global_argparse(groups='all', name='', experimental=False):
 		gr.add_argument('-create_project', type=str, default='',
 						help='Create an empty project with given name')
 
-
 	if groups=='all' or 'logging' in groups:
 		gr = parser.add_argument_group('Logging')
 		gr.add_argument('-log_broadcast', action = 'store_true')
@@ -145,7 +144,7 @@ def global_argparse(groups='all', name='', experimental=False):
 		gr.add_argument('-logwindow', action = 'store_true')
 		gr.add_argument('-loglevel',
 			            default = 'WARN',
-			            choices=['NAG', 'DEBUG', 'INFO', 'WARN'])
+			            choices=['NAG2', 'NAG', 'DEBUG', 'INFO', 'WARN'])
 		if experimental:
 			gr.add_argument('-coverage',
 							help=('Run with Coverage. Output is saved to main Qshot folder unless -coverage_path is given.'

@@ -60,7 +60,7 @@ QTreeView::branch:open:has-children {
 # as methods for exporting data to XML, saving/restoring state using
 # XML (not terribly useful, but we might refactor some of that
 # functionality in the future), and drag'n drop
-import xtreewidget_mixins as mixins
+from . import xtreewidget_mixins as mixins
 
 class XTreeWidget(QtGui.QTreeWidget,
                   mixins.SettersAndGettersMixin,

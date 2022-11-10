@@ -129,6 +129,8 @@ def applyQDarkStyleSheet(qt_version=QT_VERSION):
 def setPlastiqueFusion(qapp):
 	if _QT5:
 		qapp.setStyle('Fusion')
+	elif '-motif' in sys.argv:
+		qapp.setStyle('Motif')
 	else:
 		qapp.setStyle('Plastique')
 

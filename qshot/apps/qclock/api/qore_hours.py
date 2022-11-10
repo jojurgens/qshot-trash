@@ -168,14 +168,19 @@ def get_fm_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None,
 				fh2[key][subkey] = v
 			else:
 				fh2[k] = v
+
 		if get_qshot_users: # fixme: Cache this
 			fh2['qshot_user'] = qs_users.get(fh['sheet_employee_id'], {})
+
 		if get_qshot_projects: # fixme: Cache this
 			fh2['qshot_project'] = qs_projects.get(fh['project_id'],{})
+
+		fh2['activity_label'] = fh2['activity_label'] or ''
 		fh2['code'] = (u'{sheet_year}/{sheet_month} - {project_name}; '
 					   u'{fm_employee[nickname]} - {activity_label}'
 					   .format(**fh2))
 		fmhours2.append(fh2)
+	[(x['sheet_month'], x['activity_label'], x['id']) for x in fmhours2]
 	fmhours2.sort(key=lambda x: (x['sheet_month'], x['activity_label'], x['id']))
 	if qdbg._CAST_QA_ROWS_TO_CLASSES:
 		return map2(qdbg.QaHoursRow, fmhours2)
