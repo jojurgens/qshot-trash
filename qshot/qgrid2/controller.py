@@ -15,6 +15,7 @@ import qshot.config as _qsconfig
 import qshot._timing
 from qshot import constants as c
 from . import config as _qgrid_config
+from . import config as _qgcnf
 from . import view as _qgrid_view
 from . import view_manager as _view_manager
 from . import model as _qgrid_model
@@ -327,8 +328,6 @@ class Controller(QtCore.QObject):
 
 	def _setupViews(self, parent):
 		self.__log.debug('%s - Setup views' % self._logName)
-		whichView = self.savedSettings.get('currentView', self.args['initialView'])
-
 		args = dict(
 			parent = parent,
 			classes = self._classes,
@@ -771,6 +770,7 @@ class Controller(QtCore.QObject):
 				self.grouping2018.setGrouping2018(cleaned, caller)  # emits signal_groupingChanged
 			else:
 				self.grouping2018.clearGrouping()
+				self.gridView.setGroupingOff()
 
 	def __SETTINGS________________________________(x): pass
 

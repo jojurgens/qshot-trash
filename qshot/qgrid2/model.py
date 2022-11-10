@@ -24,7 +24,7 @@ _CACHE_ITEMS = False
 if qsconfig.debug2.PYSIDE_CRASH:
 	_KEEP_ALIVE_HACK = []
 
-ii = {'i': 0, 'getItem': 666} # grouping - old hack used by TreeView._super_mousePressEvent
+##ii = {'i': 0, 'getItem': 666} # grouping - old hack used by TreeView._super_mousePressEvent
 
 class ModelFuckFail(Exception):
 	pass
@@ -446,7 +446,6 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 
 	def headerData(self, section, orientation, role = Qt.DisplayRole):
 		columnConfig = self.COLUMNS._columns_[section]
-##		name = columnConfig['name']
 
 		if role==Qt.DisplayRole:
 			if 'headerName' in columnConfig:

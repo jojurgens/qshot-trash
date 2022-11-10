@@ -15,6 +15,7 @@ import qshot.config as _qsconfig
 import qshot._timing
 from qshot import constants as c
 from . import config as _qgrid_config
+from . import config as _qgcnf
 from . import view as _qgrid_view
 from . import view_manager as _view_manager
 from . import model as _qgrid_model
@@ -327,8 +328,6 @@ class Controller(QtCore.QObject):
 
 	def _setupViews(self, parent):
 		self.__log.debug('%s - Setup views' % self._logName)
-		whichView = self.savedSettings.get('currentView', self.args['initialView'])
-
 		args = dict(
 			parent = parent,
 			classes = self._classes,
@@ -371,8 +370,9 @@ class Controller(QtCore.QObject):
 		for view in self.viewManager.views():
 			view.signal_command_view.connect(lambda *x: self.signal_command_view.emit(*x))
 
-		# always hide the grouphack column by default - view.SetGrouping will show it
-		vm.gridView.hideColumn(' ')
+		if _qgcnf.firstColAutoHide:
+			# always hide the grouphack column by default - view.SetGrouping will show it
+			vm.gridView.hideColumn(_qgcnf.firstColName)
 
 	def onSelectionChanged(self, which, indexes):
 		self.__log.debug('')
@@ -754,6 +754,7 @@ class Controller(QtCore.QObject):
 			return
 		if grouping2018 in (None, False, 'turnOffMotherFucker'):
 			self.grouping2018.clearGrouping() # emits signal_groupingChanged
+			self.gridView.setGroupingOff()
 		else:
 			if isinstance(grouping2018, basestring):
 				grouping2018 = [grouping2018]
@@ -769,6 +770,7 @@ class Controller(QtCore.QObject):
 				self.grouping2018.setGrouping2018(cleaned, caller)  # emits signal_groupingChanged
 			else:
 				self.grouping2018.clearGrouping()
+				self.gridView.setGroupingOff()
 
 	def __SETTINGS________________________________(x): pass
 

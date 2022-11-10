@@ -7,8 +7,10 @@ firstColWidth = 20
 firstColIndentation = 25
 firstColName = ' '
 firstColNameDeprecated = 'hack'
-HIDE_HACKCOLUMN = True #not _QT5
-##GROUPING_INDENTATION = 20
+
+DEFAULT_COLUMN_WIDTH = 50
+HEADER_DEBUG_TOOLTIPS = False
+
 
 
 class CRASHY:
@@ -52,8 +54,6 @@ class CRASHY:
 
 	separateFlatAndGroupStore = True
 
-from qshot.qt import QtGui, Qt, QT_VERSION # temp
-import qshot.icons2 as qicons
 
 THUMBNAIL_CONFIG = {
     'thread':      True,
@@ -111,14 +111,14 @@ _INSANE_LOGGING = False
 PRINT_MODEL_ERRORS = False
 
 LOGLEVELS = {
-	'qshot.qgrid_loading':     loggers.NOTICE,
-	'qshot.qgrid.controller':  loggers.NOTICE,
-	'qshot.qgrid.model':       loggers.NOTICE,
-	'qshot.qgrid.view':        loggers.NOTICE,
-	'qshot.qgrid.store':       loggers.NOTICE,
-	'qshot.qgrid.filmstrip':   loggers.NOTICE,
-	'qshot.qgrid.ColumnList':  loggers.NOTICE,
-	'qshot.qgrid.ViewManager': loggers.NOTICE,
+	'qshot.qgrid_loading':     loggers.NAG2 if CRAZY_LOGGING else loggers.NOTICE,
+	'qshot.qgrid.controller':  loggers.NAG2 if CRAZY_LOGGING else loggers.NOTICE,
+	'qshot.qgrid.model':       loggers.NAG2 if CRAZY_LOGGING else loggers.NOTICE,
+	'qshot.qgrid.view':        loggers.NAG2 if CRAZY_LOGGING else loggers.NOTICE,
+	'qshot.qgrid.store':       loggers.NAG2 if CRAZY_LOGGING else loggers.NOTICE,
+	'qshot.qgrid.filmstrip':   loggers.NAG2 if CRAZY_LOGGING else loggers.NOTICE,
+	'qshot.qgrid.ColumnList':  loggers.NAG2 if CRAZY_LOGGING else loggers.NOTICE,
+	'qshot.qgrid.ViewManager': loggers.NAG2 if CRAZY_LOGGING else loggers.NOTICE,
 
     'view_mouseMoveEvent': CRAZY_LOGGING,
     'View.getSelected': CRAZY_LOGGING,

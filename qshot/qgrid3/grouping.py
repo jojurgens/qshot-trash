@@ -5,8 +5,7 @@ used to crash a lot up until July 2021). Once we feel it's safe, we'll
 refactor this whole thing big time"""
 
 from __future__ import print_function, absolute_import
-from qshot.qsix import basestring
-from qshot.qsix import range2
+from qshot.qsix import basestring, range2
 
 __all__ = ['Grouping2018', 'GroupingDialog']
 
@@ -142,7 +141,7 @@ class Grouping2018(object):
 		#if groupConf18 is None:
 		#	if CRASHY.setGroupingCrash:
 		#		self._grid.MODEL._modelSetGrouping(None)
-		#		self._grid.gridView.setGroupingOff(secretArgument=2383823)
+		#		self._grid.gridView.setGroupingOff()
 		#	self._grid._loadGrid(self._grid.sourceData(), emit_layout_changed=False)
 		#else:
 		#	self._grid.MODEL._modelSetGrouping(groupConf18, caller='')
@@ -267,7 +266,7 @@ class GroupingControl(QtGui.QWidget):
 						            icon = qicons.actions.duplicate_window.getQIcon(),
 						            clicked = self._startNew)
 
-					if self.app18:
+					if self.app18 and self.app18.preferences2018:
 						qtw2.PushButton(self, fixedSize=(20,29), flat = True,
 										icon = qicons.actions.save_grey,
 										clicked = self.app18.preferences2018.save_preferences)

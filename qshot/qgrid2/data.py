@@ -15,6 +15,7 @@ from qshot.lib.dicts import DictMixin
 from . import columns
 from . import formatters
 from . config import CRASHY
+from . import config as qgconf
 
 _TIMING = None
 if qtm.OPTIONS[qtm.QGRID_DATA]:
@@ -139,7 +140,7 @@ class RowDataX(sdict):
 
 		elif colConfigX.code in rowDataX:
 			value = rowDataX[colConfigX.code]
-		elif colConfigX.code in (' ','HACK'):
+		elif colConfigX.code in qgconf.firstColName:
 			value = ''
 		else:
 			value = ''#^%#^(#%@*_!`0#
@@ -213,7 +214,6 @@ else:
 class DisplayData(_dataClass):
 	if CRASHY.dataEmitLayoutChanged:
 		emitLayoutChanged = QtCore.pyqtSignal() # tells the model to emit layoutChanged
-	COLOR2 = False
 	_log = loggers.getLogger('qshot.LOADING.DisplayData')
 
 	def __init__(self, sourceData, columns, controller, requestRefreshCallback=None,

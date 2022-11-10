@@ -24,7 +24,7 @@ _CACHE_ITEMS = False
 if qsconfig.debug2.PYSIDE_CRASH:
 	_KEEP_ALIVE_HACK = []
 
-ii = {'i': 0, 'getItem': 666} # grouping - old hack used by TreeView._super_mousePressEvent
+##ii = {'i': 0, 'getItem': 666} # grouping - old hack used by TreeView._super_mousePressEvent
 
 class ModelFuckFail(Exception):
 	pass
@@ -287,14 +287,19 @@ class GroupItem(RootItem):
 		return ("<GroupItem '%s' at %s>'"
 		        % (self.groupKey, hex(id(self)).upper().replace('X', 'x')))
 
-	#def __cmp__(self, other):
-	#	return self.groupKey==other.groupKey
-
-	def __ge__(self, other):
-		return self.groupKey >= other.groupKey
-
-	def __le__(self, other):
-		return self.groupKey <= other.groupKey
+	def childRows(self):
+		"""Returns all rows (not child groups) under this group. """
+		rowList = []
+		def recurseChildren(group, rowList=None):
+			children = group.childItems
+			if isinstance(children[0], GroupItem):
+				for childGroup in children:
+					recurseChildren(childGroup, rowList)
+			else:
+				for treeItem in children:
+					rowList.append(treeItem)
+			return rowList
+		return recurseChildren(self, rowList)
 
 
 class _TreeModelCore(QtCore.QAbstractItemModel):
@@ -441,7 +446,6 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 
 	def headerData(self, section, orientation, role = Qt.DisplayRole):
 		columnConfig = self.COLUMNS._columns_[section]
-##		name = columnConfig['name']
 
 		if role==Qt.DisplayRole:
 			if 'headerName' in columnConfig:

@@ -11,13 +11,14 @@ __all__ = ['ViewMenu', 'ColumnsMenu', 'GroupingMenu', 'ViewContextMenu']
 
 import os, time
 import qshot
+from qshot import loggers, constants as c
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.config as QCONFIG
 import qshot.qt.spyder.icon_manager as ima
-
-from qshot import loggers, constants as c
+from . import config as qgrid_config
+from . import config as qgconf
 
 _iconDir = qshot.ROOT + '/qgrid2/icons/10/'
 _viewIcons = {
@@ -280,7 +281,6 @@ class ColumnsMenu(_BaseMenu):
 		self.aboutToShow.connect(self.onShow)
 		columns = self.columns.getColumns(hidden=True)
 
-
 		members = []
 		self._MEMBERS = []
 		self.showHideAllMenu(self)
@@ -365,9 +365,7 @@ class ColumnsMenu(_BaseMenu):
 				if allMenuActions[category]:
 					for ac in allMenuActions[category]:
 						self._allMenu.addAction(ac)
-					#if i < len(allMenuActions)-1:
 					self._allMenu.addSeparator()
-					#self._allMenu.addAction('')
 		return self
 
 	def onShow(self):
@@ -434,7 +432,6 @@ class SortingMenu(ColumnsMenu):
 		self.bloodyButtonhack.setIcon(self.icons[0].QIcon)
 
 	def setDirection(self, direction):
-		buttonWidget = self.parent()
 		self.bloodyButtonhack.setIcon(self.icons[direction].QIcon)
 		if direction != self._direction:
 			self.sig_setSortOrder.emit(direction)
@@ -636,12 +633,6 @@ class ViewContextMenu(QtGui.QMenu):
 		else:
 			self.data = {}
 		self.setup_menu()
-
-	def photoshop_jalla_balla(self):
-		import qshot.gui.thumbnail as thumbnail
-		entities = [x['sourcedata'] for x in self.selected]
-		thumbnail.photoshop_jalla_balla(entities)
-		self.signal_showDialog.emit()
 
 	def setup_menu(self):
 		self._log.debug('')
