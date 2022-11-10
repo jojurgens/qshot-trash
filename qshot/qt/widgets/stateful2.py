@@ -187,7 +187,9 @@ class SplitterHandle(QtGui.QSplitterHandle):
 
 _MINIMUM_PANE_SIZE = 27 # SHould be same as standard tabBar height
 
-class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
+_super = (StatefulWidget, QtGui.QSplitter) if qshot.qt.QT_VERSION=='PyQt5' \
+    else (QtGui.QSplitter, StatefulWidget)
+class StatefulSplitter(_super[0], _super[1]):
 	# tabpanel.PagePanel is stateful2.StatefulSplitter
 	# everyhthing else uses stateful1
 	# Looks like difference is mainly in how prefs are saved
@@ -362,10 +364,17 @@ class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
 			self.setSizes([sizes[0] + sizes[1]-_MINIMUM_PANE_SIZE, _MINIMUM_PANE_SIZE])
 	"""
 
-class StatefulTabWidget(QtGui.QTabWidget, StatefulWidget):
+
+_super = (StatefulWidget, QtGui.QTabWidget) if qshot.qt.QT_VERSION=='PyQt5' \
+    else (QtGui.QTabWidget, StatefulWidget)
+class StatefulTabWidget(_super[0], _super[1]):
 	_log = loggers.getLogger(__name__+'.StatefulTabWidget')
 
 	def __init__(self, parent, app, objectName, parentSplitter):
+		#if qshot.qt.QT_VERSION=='PyQt5':
+		#	StatefulWidget.__init__(self, parent, app, objectName)
+		#	QtGui.QTabWidget.__init__(self, parent)
+		#else:
 		QtGui.QTabWidget.__init__(self, parent)
 		StatefulWidget.__init__(self, parent, app, objectName)
 		self._beingTornOff = False
@@ -641,7 +650,7 @@ class SplitterManager(QtCore.QObject):
 				tabw.tabBar()._previousClick = -666
 			else:
 				tabwCollapsedSize = tabw.tabBar().width() + 0
-				tabwExpandedSize = getattr(tabw, '_expandedSize', self._defaultTabSize)
+				tabwExpandedSize = getattr(tabw, '_expandedSize', self._defaultTabSize) or 0
 				if tabwExpandedSize > splitter.width() - 200:
 					tabwExpandedSize = splitter.width() - 200
 
@@ -726,7 +735,7 @@ def _splitterDemo(tabPosition):
 
 	return _splitterDemoWindow(tabPosition)
 
-
+"""
 if qshot.qt._PYQT5:
 	# da fok
 	class StatefulSplitter(QtGui.QSplitter):
@@ -741,7 +750,7 @@ if qshot.qt._PYQT5:
 			super(StatefulTabWidget, self).__init__(parent)
 		def restoreStateSettingsHoHey(self):
 			pass
-
+"""
 
 
 if __name__=='__main__':
