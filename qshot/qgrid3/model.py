@@ -10,28 +10,16 @@ import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.config as qsconfig
 import qshot.core.support
-#import qshot.qt.tank.debug as qtdb
 from qshot import loggers
 from . import config as qgrid_config
 from . import data as qgrid_data
 from . config import CRASHY
 _LOADLOG = loggers.getLogger('qshot.qgrid_loading')
 
-
-# Some shitty old debug hacks - mostly for PyQt5 and Python2
-_UGLY_OLD_GETITEM_METHOD = False
-_CACHE_ITEMS = False
-if qsconfig.debug2.PYSIDE_CRASH:
-	_KEEP_ALIVE_HACK = []
-
-##ii = {'i': 0, 'getItem': 666} # grouping - old hack used by TreeView._super_mousePressEvent
-
 class ModelFuckFail(Exception):
 	pass
 
 
-_DIE_ON_EXCEPTIONS = qshot.USERNAME=='jo.jurgens'
-_DIE_ON_RAISE_HELL = qshot.USERNAME=='jo.jurgens'
 if CRASHY.trackItems:
 	_ALL_FUCKING_ITEMS = []
 
@@ -132,12 +120,6 @@ class TreeItem(object):
 
 	def setData(self, column, value):
 		if self._COUNT_CALLS: self._countCalls('setData')
-		if column < 0 or column >= len(self.itemData):
-			if _DIE_ON_EXCEPTIONS:
-				raise ModelFuckFail('column < 0 or column >= len(self.itemData)')
-			else:
-				print("ModelFuckFail: column < 0 or column >= len(self.itemData")
-
 		self.itemData[column] = value
 		return True # does original Qt method do this?
 
@@ -168,13 +150,6 @@ class TreeItem(object):
 			# Return empty index when called with negative numbers.
 			# Negative numbers mean one thing in Python, another in Qt.
 			return QtCore.QModelIndex()
-
-		if row >= len(self.childItems):
-			if _DIE_ON_EXCEPTIONS:
-				raise ModelFuckFail('row >= len(self.childItems)')
-			else:
-				print("ModelFuckFail: row >= len(self.childItems)")
-				return QtCore.QModelIndex()
 		return self.childItems[row]
 
 	def lastChild(self): # new
@@ -214,20 +189,6 @@ class TreeItem(object):
 
 	def parent(self):
 		if self._COUNT_CALLS: self._countCalls('parent')
-		if not hasattr(self, 'parentItem'):
-			"""
-			Fatal Python error: GC object already tracked
-
-			This application has requested the Runtime to terminate it in an unusual way.
-			Please contact the application's support team for more information.
-
-			"""
-			msg = 'TreeItem has no parent'
-			if _DIE_ON_EXCEPTIONS:
-				raise ModelFuckFail(msg)
-			else:
-				print('ModelFuckFail -' + msg)
-				return None
 		return self.parentItem
 
 	def setParent(self, item):
@@ -331,8 +292,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 			# Qt -1 is not the same as Python -1
 			# Is this ever reached?
 			if not qgrid_config.MODELTEST:
-				qshot.RAISE_HELL('TreeItem.data() got colNum %i' % colNum,
-				                 _DIE_ON_EXCEPTIONS, ModelFuckFail)
+				qshot.RAISE_HELL('TreeItem.data() got colNum %i' % colNum)
 			return None
 
 		#-----------------------------------------------------------------------
@@ -383,16 +343,6 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 			qshot.RAISE_HELL('object is destroyed')
 
 		item = index.internalPointer()
-		if not item.__dict__:
-			if _DIE_ON_EXCEPTIONS:
-				raise ModelFuckFail("Item dict is empty")
-
-		if item.isGroupingRow:
-			if _DIE_ON_EXCEPTIONS:
-				raise ModelFuckFail("Can't set data on group rows")
-			else:
-				print("ModelFuckFail - Can't set data on group rows")
-				return
 
 		rowObjectX = item.rowObject
 		rowDataX = rowObjectX._rowSourceData18
@@ -533,48 +483,6 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 				return QtCore.QModelIndex()
 
 		childItem = self.getItem(index, 'parent')
-
-		if childItem.__class__.__name__ not in ('TreeItem','RootItem','GroupItem'):
-			"""
-			Maya fail - https://github.com/qvistenanimation/qshot/issues/93
-
-			2019-03-10:
-			TypeError: childItem is <type 'dict'> - not instance of TreeItem
-			           {'_cache': {'QBrush': None, 'QColor': None},
-			           'alternateRow': <qshot.qt.color.Color2 object at 0x0000000012B739E8>,
-			           'dark': True,
-			           'hsv': [218, 115, 104],
-			           'hsv_dark': [218, 115, 104]...
-
-			2019-04-19:
-			TypeError: childItem is <class 'sqlalchemy.event.base.DDLEventsDispatch'> - not instance of TreeItem
-
-			2019-05-13 (beta 48):
-			childItem is <class 'PyQt4.QtGui.QColor'> - not instance of TreeItem
-			"""
-			msg = ("QtGrid fail (%s): childItem is %s" % (qshot.EXECUTABLE, type(childItem)))
-			if _DIE_ON_EXCEPTIONS:
-				#childItem = self.getItem(index, 'parent')
-				raise ModelFuckFail(msg)
-			else:
-				#childItem = self.getItem(index, 'parent')
-				print('ModelFuckFail - '+msg)
-				return QtCore.QModelIndex()
-		# ----------------------------------------------------------------------
-
-		if 'rootItem' not in self.__dict__:
-			# 2019-07-04 - First seen: 36 days ago Last seen: 4 hours ago Occurrences: 898
-			msg = ("QtGrid fail (%s): 'TreeModel' object"
-			       " has no attribute 'rootItem'" % qshot.EXECUTABLE)
-			if _DIE_ON_EXCEPTIONS:
-				#self.getItem(index, 'parent')
-				raise ModelFuckFail(msg)
-			else:
-				#childItem = self.getItem(index, 'parent')
-				print('ModelFuckFail - '+msg)
-				return QtCore.QModelIndex()
-		# ----------------------------------------------------------------------
-
 		parentItem = childItem.parent()
 		if parentItem == self.rootItem:
 			# make sure that a top level index has a parent that is an invalid
@@ -582,15 +490,6 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 			return QtCore.QModelIndex()
 
 		if parentItem is None:
-			##	if qsconfig.debug2.printInvalidParentItem and not qgrid_config.MODELTEST:
-			##		qshot.RAISE_HELL('_TreeModelCore.parent() - invalid parentItem', _DIE_ON_RAISE_HELL, ModelFuckFail, True)
-			# Maya fail - https://github.com/qvistenanimation/qshot/issues/93
-			msg = 'parent() > parentItem is None'
-			if _DIE_ON_EXCEPTIONS:
-				raise ModelFuckFail(msg)
-			else:
-				parentItem = childItem.parent()
-				print('ModelFail - '+msg)
 			return QtCore.QModelIndex()
 		return self.createIndex(parentItem.childNumber(), 0, parentItem)
 
@@ -602,16 +501,6 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 		if item is None:
 			return self.rootItem
 		else:
-			if item.__class__.__name__ not in ('TreeItem','RootItem','GroupItem'):
-				"""
-				FUCK - got...
-				2019-07-07: <class 'sqlalchemy.sql.annotation.AnnotatedSelect'>
-				"""
-				msg = ("item is %s (%s)" % (type(item), qshot.EXECUTABLE))
-				if _DIE_ON_EXCEPTIONS:
-					raise ModelFuckFail(msg)
-				else:
-					print(msg)
 			return item
 
 	def rowCount(self, parent=QtCore.QModelIndex()):
@@ -641,8 +530,6 @@ class TreeModel(_TreeModelCore):
 		         secret = '',
 		         storeClass = None
 		         ):
-		if qsconfig.debug2.PYSIDE_CRASH:
-			_KEEP_ALIVE_HACK.append(self)
 		self.DICT = self.__dict__
 		if secret!='o2wi020e2i0ei':
 			qshot.RAISE_HELL('JULEBRUS PARTY')
@@ -658,10 +545,6 @@ class TreeModel(_TreeModelCore):
 		though it has been deleted.
 		"""
 		self.DESTROYED = False
-
-		# Primitive way of avoiding crashes: preserves indexes
-		if _UGLY_OLD_GETITEM_METHOD:
-			self.PREVIOUS_GOT_ITEMS2 = []
 
 		self._log.nag('')
 		super(TreeModel, self).__init__(parent)
@@ -686,8 +569,6 @@ class TreeModel(_TreeModelCore):
 		self.COLUMNS = columns
 
 		headers = self.COLUMNS.getColumnNames()
-		if _UGLY_OLD_GETITEM_METHOD:
-			self.PREVIOUS_GOT_ITEMS2 = []
 		self.rootItem = RootItem(headers, root=True,
 		                         caller='Mod.__init__') # move this down to store
 		self.setupModelData(caller='Mod.__init__')
