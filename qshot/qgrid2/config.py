@@ -1,5 +1,15 @@
+from qshot.qt import QtGui, Qt, _QT5 # temp
+import qshot.icons2 as qicons
 
-from __future__ import print_function, absolute_import
+firstColAutoHide = not _QT5
+hideFirstColInMenu = True #not _QT5
+firstColWidth = 20
+firstColIndentation = 25
+firstColName = ' '
+firstColNameDeprecated = 'hack'
+HIDE_HACKCOLUMN = True #not _QT5
+##GROUPING_INDENTATION = 20
+
 
 class CRASHY:
 	dataIsQObject = False

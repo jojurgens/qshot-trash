@@ -50,6 +50,12 @@ class _BaseMenu(QtGui.QMenu):
 		self.setSeparatorsCollapsible(True)
 		self.DICT = self.__dict__
 
+	def _neverShow(self, col):
+		return col.get('private') \
+		       or (col['code'] == qgconf.firstColName
+		           and qgrid_config.hideFirstColInMenu)
+
+
 
 class ViewMenu(_BaseMenu):
 	'''Menu with commands for hiding and showing columns, turning grouping on
@@ -283,7 +289,7 @@ class ColumnsMenu(_BaseMenu):
 			self._buildAllMenu(columns)
 
 		for col in columns:
-			if col.get('private') or col['code']==' ':
+			if self._neverShow(col):
 				continue
 
 			columnGroups = {'main': []}
@@ -455,7 +461,7 @@ class SortingMenu(ColumnsMenu):
 		#self.showHideAllMenu(self)
 
 		for col in columns:
-			if col.get('private') or col['code']==' ':
+			if self._neverShow(col):
 				continue
 
 			columnGroups = {'main': []}
@@ -528,11 +534,10 @@ class GroupingMenu(_BaseMenu):
 		taskColumns = []
 
 		for col in columns:
-			if col.get('private') or col['code'] == ' '\
+			if self._neverShow(col) \
+			   or not col['grouping'] \
 			   or col['code'] in ('id thumbnail '
 				                  'version_latest movie_date').split(' '):
-				continue
-			if not col['grouping']:
 				continue
 
 			if col['datatype'] in ('task','task2'):

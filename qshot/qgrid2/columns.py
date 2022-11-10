@@ -30,10 +30,12 @@ from qshot import sdict
 import qshot.lib.helpers as h
 from qshot.lib.dicts import DictMixin
 from . import config as qgrid_config
+from . import config as qgconf
 
 from qshot import loggers
 _CRAZY_LOGGING = False
 _HEADER_DEBUG_TOOLTIPS = False #qshot.DEBUGMODE
+_COLWIDTH = qgconf.DEFAULT_COLUMN_WIDTH
 
 class ColumnArgs(sdict):
 	"""Refactor hack - all ``ColumnConfig.args`` properties will be an instance of
@@ -85,8 +87,10 @@ class ColumnConfig(object):
 				entry = self._create_column_entry(code, name, datatype, default_widths,
 				                                  editable, width_overrides, **config)
 
-				if entry['width'] == 0 and entry['code'] not in ('hack',' ') and not entry['private']:
-					entry['width'] = 50
+				if (entry['width'] == 0
+					and entry['code'] != qgconf.firstColName
+					and not entry['private']):
+					entry['width'] = _COLWIDTH
 			else:
 				if isinstance(entry, dict):
 					entry = Column(**entry)
@@ -101,7 +105,7 @@ class ColumnConfig(object):
 				if entry.code in default_widths:
 					entry.width = default_widths[entry.code]
 
-				if entry.width == 0 and entry.code not in ('hack',' '):
+				if entry.width == 0 and entry.code != qgconf.firstColName:
 					entry.width = 50
 
 			self.applyOverrides(entry)
@@ -111,6 +115,8 @@ class ColumnConfig(object):
 			self._add_auditing_columns(None, default_widths, width_overrides)
 
 		for col in self.columns:
+			if entry['code'] == qgconf.firstColNameDeprecated:
+				qshot.RAISE_HELL('Column named %s' % qgconf.firstColNameDeprecated)
 			if col.get('private'):
 				col['hidden'] = True
 
@@ -388,8 +394,10 @@ class ColumnConfig3(ColumnConfig2):
 				entry = self._createEntry(code, name, datatype, editable, hidden,
 				                          default_widths, width_overrides, **config)
 
-				if entry['width'] == 0 and entry['code'] not in ('hack',' ') and not entry['private']:
-					entry['width'] = 50
+				if (entry['width'] == 0
+					and entry['code'] != qgconf.firstColName
+					and not entry['private']):
+					entry['width'] = _COLWIDTH
 			else:
 				if isinstance(entry, dict):
 					entry = Column(**entry)
@@ -404,8 +412,8 @@ class ColumnConfig3(ColumnConfig2):
 				if entry.code in default_widths:
 					entry.width = default_widths[entry.code]
 
-				if entry.width == 0 and entry.code not in ('hack',' '):
-					entry.width = 50
+				if entry.width == 0 and entry.code != qgconf.firstColName:
+					entry.width = _COLWIDTH
 
 			self.applyOverrides(entry)
 			self.columns.append(entry)
@@ -635,13 +643,15 @@ class ColumnList(DictMixin):
 		self._initialColumnConfig = columns[:]
 
 		if columns[0].get('code') != ' ':
-			columns.insert(0, {'code': ' ',
-			                   'datatype': 'str',
-			                   'groupHack': True,
-			                   'name': ' ',
-			                   'nicename': ' ',
-			                   'hidden': True,
-			                   'width': 30})
+			columns.insert(0, {
+				'code': qgconf.firstColName,
+				'datatype': 'str',
+				'groupHack': True,
+				'name': 'fUck',
+				'nicename': ' ',
+				'hidden': False,
+				'width': qgconf.firstColIndentation
+			})
 		self.gridConfig = gridConfig
 
 		# TODO: Watch out for duplicate entries in columnOrder

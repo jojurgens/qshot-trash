@@ -142,7 +142,7 @@ class Grouping2018(object):
 		#if groupConf18 is None:
 		#	if CRASHY.setGroupingCrash:
 		#		self._grid.MODEL._modelSetGrouping(None)
-		#		self._grid.gridView.setGroupingOff(secretArgument=2383823)
+		#		self._grid.gridView.setGroupingOff()
 		#	self._grid._loadGrid(self._grid.sourceData(), emit_layout_changed=False)
 		#else:
 		#	self._grid.MODEL._modelSetGrouping(groupConf18, caller='')

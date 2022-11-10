@@ -371,8 +371,9 @@ class Controller(QtCore.QObject):
 		for view in self.viewManager.views():
 			view.signal_command_view.connect(lambda *x: self.signal_command_view.emit(*x))
 
-		# always hide the grouphack column by default - view.SetGrouping will show it
-		vm.gridView.hideColumn(' ')
+		if _qgcnf.firstColAutoHide:
+			# always hide the grouphack column by default - view.SetGrouping will show it
+			vm.gridView.hideColumn(_qgcnf.firstColName)
 
 	def onSelectionChanged(self, which, indexes):
 		self.__log.debug('')
@@ -754,6 +755,7 @@ class Controller(QtCore.QObject):
 			return
 		if grouping2018 in (None, False, 'turnOffMotherFucker'):
 			self.grouping2018.clearGrouping() # emits signal_groupingChanged
+			self.gridView.setGroupingOff()
 		else:
 			if isinstance(grouping2018, basestring):
 				grouping2018 = [grouping2018]

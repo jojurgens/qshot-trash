@@ -28,13 +28,12 @@ import qshot.qt.darkscheme
 from . import menus
 from . import delegates
 from . import config as _qgrid_config
-from . import columns as _qgrid_columns
-from . import methods as _qgrid_methods
+from . import config as _qgconf
+from . import columns as qgrid_columns
+from . import methods as qgrid_methods
 from . import constants as qgconst
 from . config import LOGLEVELS
-from . config import CRASHY
 
-from qshot import loggers
 
 # ==============================================================================
 
@@ -45,13 +44,10 @@ class _GroupingMixin(object):
 		Make a few changes to view when grouping
 		"""
 		self._log.debug('')
-		if self.columns()._columns_[0]['name']==' ':
-			self.showColumn(' ')
-			extraWidth = 10 if len(columns)==1 else 12
-			self.setColumnWidth(0, (20 * len(columns))+extraWidth)
-		self.setRootIsDecorated(True)
+		self._setStupidHackColunmVisibilityThisDoesntFuckingWorkInQt5(True)
+		self.setRootIsDecorated(True) # show expand/collapse arrows
 		self.setUniformRowHeights(False)
-		self.setIndentation(20)
+		self.setIndentation(_qgconf.firstColIndentation)
 		self.expandAll()
 		self.spanAll(True)
 
@@ -59,27 +55,46 @@ class _GroupingMixin(object):
 		step, what = str(step), str(what)
 		self._viewSetGrouping('task:%s/%s'%(step, what))
 
-	def setGroupingOff(self, groupingHACK=False, setModelShit=True, secretArgument=None):
+	def setGroupingOff(self):
 		self._log.debug('')
-		if not secretArgument:
-			secretArgument
-		self.groupBy = ''
 		self.setRootIsDecorated(False)
 		self.setUniformRowHeights(True)
 		self.setIndentation(0)
 		self.spanAll(False)
+		self._setStupidHackColunmVisibilityThisDoesntFuckingWorkInQt5(False)
 
-		if self.columns()._columns_[0]['name']==' ':
-			self.hideColumn(' ')
+	def _setStupidHackColunmVisibilityThisDoesntFuckingWorkInQt5(self, show):
+		columns = self.columns()
+		firstColumn = columns.get(0)
+		if firstColumn.code != _qgconf.firstColName:
+			return
+		if _qgconf.firstColAutoHide:
+			if show:
+				groupLevelCount = len(self.CONTROLLER.gridGrouping())
+				self.showColumn(_qgconf.firstColName)
+				#width = _qgconf.firstColWidth
+				#extraWidth = 10 if len(columns)==1 else 12
+				#indentPerColumn = _qgconf.firstColAutoHide
+				#self.setColumnWidth(0, (width + offsetPerGroupLevel + extraWidth))
+				width = _qgconf.firstColWidth
+				extraWidth = 0 #10 if len(columns)==1 else 12
+				offsetPerGroupLevel = _qgconf.firstColIndentation * groupLevelCount
+				self.setColumnWidth(0, width + offsetPerGroupLevel + extraWidth)
+			else:
+				self.hideColumn(_qgconf.firstColName)
 		else:
-			qshot.RAISE_HELL('cant find first spacer column')
+			if show:
+				groupLevelCount = len(self.CONTROLLER.gridGrouping())
+				width = _qgconf.firstColWidth
+				extraWidth = 0#10 if len(columns)==1 else 12
+				offsetPerGroupLevel = _qgconf.firstColIndentation * groupLevelCount
+				self.setColumnWidth(0, width + offsetPerGroupLevel + extraWidth)
+			else:
+				self.setColumnWidth(0, 1)
 
 	def spanAll(self, state):
 		'''Span all top level entries (grouping rows).'''
 		model = self.model()
-		rowCount = model.rowCount
-		INDEXES = []
-		ITEMS = []
 
 		def iterChildren(self, parentIndex):
 			model = self.model()
