@@ -394,8 +394,8 @@ class Api(object):
 
 		if user:
 			# Figuring out which week/month needs more work
+			# Bug: it's considering the whole month, not just current week
 			now = dt.datetime.now()
-			#month = dt.datetime.now().month
 			existing_activities_on_qa_hours = \
 			execute_fm_query('SELECT sheet_activity_id from qa_hours'
 							 ' WHERE sheet_year={year} AND sheet_month={month}'
