@@ -221,7 +221,7 @@ class ThumbnailBaseClass(BaseDelegate):
 		else:
 			self._loadedPixmaps2[(pathTemplate, thumbOrigWidth)] = pathTemplate
 
-		index = self.parent().model().index(row, column)
+		index = self.parent().model().index(row, column, caller='_onPixmapLoaded')
 		if EMIT_DATACHANGED_ON_THUMBNAIL_LOAD:
 			# This is necessary in order to update view with loaded thumbnails
 			# without aving to move the mouse across. Needs to be optimized,

@@ -1,7 +1,9 @@
 # -*- coding: utf-8-*-
+from __future__ import absolute_import
 import sys, os
+
 import _bootstrap
-#from qscripts_config import icondir
+from _bootstrap import Controller
 
 import qshot
 from qshot.qt import QtCore, QtGui
@@ -9,7 +11,6 @@ import qshot.icons2 as qicons
 from qshot import Path
 from qshot.lib.dicts import sdict
 from qshot.qt.color import Color2
-from qshot.qgrid3 import Controller
 
 class QgridDemoApp(qshot.core.Application):
 	pass

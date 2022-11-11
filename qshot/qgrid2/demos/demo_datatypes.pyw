@@ -1,18 +1,19 @@
 # -*- coding: utf-8-*-
+from __future__ import absolute_import
 import sys, os
+
 import _bootstrap
-#from qscripts_config import icondir
+from _bootstrap import Controller
 
 import qshot
 from qshot.qt import QtCore, QtGui
-from qshot.qgrid2 import Controller
 import qshot.icons2 as qicons
 from qshot import Path
 from qshot.lib.dicts import sdict
 from qshot.qt.color import Color2
+
 class QgridDemoApp(qshot.core.Application):
 	pass
-
 
 if __name__=='__main__':
 	qapp = QtGui.QApplication([])

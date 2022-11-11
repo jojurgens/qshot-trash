@@ -27,7 +27,7 @@ from . import config as _qgrid_config
 from . import config as _qgconf
 from . import columns as qgrid_columns
 from . import methods as qgrid_methods
-from . import constants as qgconst
+from . import constants as qconst
 from . config import LOGLEVELS
 
 
@@ -1023,19 +1023,19 @@ class _ViewBase(_DragDropMixin):
 		rowdata = [x['sourcedata'] for x in selected]
 		if _qgrid_config.CRASHY.emitLessSelectionData:
 			args = {
-				#qgconst.SL_SELECTION_INFO: selected, # selectionInfo
-				qgconst.SL_ROWDATA:  rowdata, # selectedRowsData
-				#qgconst.SL_TIME: time.time(),
-				#qgconst.SL_CALLER: caller,
-				#qgconst.SL_VIEW: self
+				#qconst.SL_SELECTION_INFO: selected, # selectionInfo
+				qconst.SL_ROWDATA:  rowdata, # selectedRowsData
+				#qconst.SL_TIME: time.time(),
+				#qconst.SL_CALLER: caller,
+				#qconst.SL_VIEW: self
 			}
 		else:
 			args = {
-				qgconst.SL_SELECTION_INFO: selected, # selectionInfo
-				qgconst.SL_ROWDATA:  rowdata, # selectedRowsData
-				qgconst.SL_TIME: time.time(),
-				qgconst.SL_CALLER: caller,
-				qgconst.SL_VIEW: self
+				qconst.SL_SELECTION_INFO: selected, # selectionInfo
+				qconst.SL_ROWDATA:  rowdata, # selectedRowsData
+				qconst.SL_TIME: time.time(),
+				qconst.SL_CALLER: caller,
+				qconst.SL_VIEW: self
 			}
 		msg = ('%s - emit %%s selectionChange (%i rows selected)'
 		       % (self.objectName(), len(rowdata)))
@@ -1241,11 +1241,9 @@ class _ViewBase(_DragDropMixin):
 
 		self.showingContextMenu.emit(menu)
 
-			if hasattr(menu, 'signal_command'):
-				menu.signal_command.connect(
-					lambda *x: self.signal_command_view.emit(*x))
-			else:
-				qshot.RAISE_HELL('No signal_command')
+		if hasattr(menu, 'signal_command'):
+			menu.signal_command.connect(
+				lambda *x: self.signal_command_view.emit(*x))
 
 		menu.exec_(globalPosition)
 
@@ -1844,23 +1842,26 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 			columns[column['name']] = self.columnWidth(num)
 		return columns
 
-	def setColumnWidths(self, widths=None, resizeTheRest=True):
+	def setColumnWidths(self, widths=None):
 		self._log.debug('')
-		widths = widths or self.columns().getColumnWidths()
+		widths = widths or {}
 
 		self.blockSignals(True)
 		for i, col in enumerate(self.columns()):
-			width = col.get('width')
-			if width is None:
+			width = widths.get(col.code, col.get('width'))
+			if col.code==_qgconf.firstColName:
+				width = 1
+			elif width is None:
 				continue
-			if width == 0:
+			elif width == 0:
 				width = 30
-			if width:
-				self.setColumnWidth(i, width)
+			self.setColumnWidth(i, width)
+			"""
 			elif resizeTheRest:
 				self.resizeColumnToContents(i)
 				if self.columnWidth(i) > 300: # widths: minimumDefaltWidth
 					self.setColumnWidth(i, 300)
+			"""
 		self.blockSignals(False)
 
 		cols = self.columns()._columns_[:]

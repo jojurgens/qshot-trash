@@ -477,17 +477,22 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 				if parent.internalPointer().isGroupingRow:
 					if qgrid_config.PRINT_MODEL_ERRORS > 1:
 						# Really not sure about this
-						print("ModelFuckFail: groupRow child index called with invalid parent column (%i)" % colNum) #return QtCore.QModelIndex()
+						print("model error: groupRow child index called with"
+							  " invalid parent column (%i)" % colNum)
+						#return QtCore.QModelIndex()
 				else:
 					parent.column()
-					print("ModelFuckFail: index called with invalid parent column (%i)" % colNum) #return QtCore.QModelIndex()
+					print("model error: index called with invalid"
+						  " parent column (%i)" % colNum)
+					#return QtCore.QModelIndex()
 
 		if row < 0 or colNum < 0:
 			# Return empty index when called with negative row and column numbers.
 			# Negative numbers mean one thing in Python, another in Qt.
 			# Qt -1 is not the same as Python -1
 			if not qgrid_config.MODELTEST and qgrid_config.PRINT_MODEL_ERRORS:
-				print("Called Model.index() with negative numbers(%i/%i) - caller:'%s'" % (row, colNum))
+				print("model error: Called Model.index() with negative numbers(%i/%i)"
+								 " - caller:'%s'" % (row, colNum, caller))
 			return QtCore.QModelIndex() # breakpoint
 
 		#-----------------------------------------------------------------------
@@ -507,12 +512,15 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 		if parentItem.childItems:
 			parentChildCount = len(parentItem.childItems)
 			if row >= parentChildCount:  # ModelTest
-				if not qgrid_config.MODELTEST and qgrid_config.PRINT_MODEL_ERRORS:
+				if not qgrid_config.MODELTEST \
+				   and qgrid_config.PRINT_MODEL_ERRORS:
 					if parentItem.isGroupingRow:
-						print('ModelFuckFail - groupRow child: Called Model.index() with too high row number (%i/%i) - caller: %s' \
+						print('model error - groupRow child:'' Called Model.index()'
+							  ' with too high row number (%i/%i) - caller: %s'
 							  % (row, parentChildCount, caller))
 					else:
-						print('ModelFuckFail - Called Model.index() with too high row number (%i/%i) - caller: %s' \
+						print('model error - Called Model.index() with too'
+							  ' high row number (%i/%i) - caller: %s' \
 							  % (row, parentChildCount, caller))
 				return QtCore.QModelIndex() # this shouldnt happen, but avoid IndexError - breakpoint
 

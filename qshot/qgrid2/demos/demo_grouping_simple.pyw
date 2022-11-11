@@ -1,12 +1,12 @@
 import _bootstrap
+from _bootstrap import Controller, qgrid_toolbar
+
+import qshot
+import _qshot_bootstrap
 import qshot.core
 from qshot.qt import QtGui, Qt, QtCore
 import qshot.qt.qtwidgets2 as qtw2
 import qshot.icons2 as qicons
-from qshot.qgrid2 import Controller
-from qshot.qgrid2.grouping import GroupingControl, GroupingDialog
-import qshot.qgrid2.toolbar as qgrid_toolbar
-
 
 DATA = [{'value1': 'a', 'value2': '1', '_thumbnail': None},
         {'value1': 'a', 'value2': '2', '_thumbnail': None},
@@ -41,7 +41,7 @@ if __name__=='__main__':
 	                  clearSettings = True,
 	                  sort2016 = 'value1',
 	                  defaultGrouping = [{'column': u'value1'}],
-		              columnConfig = [{'code': 'value1'},
+	                  columnConfig = [{'code': 'value1'},
 	                                  {'code': 'value2'}])
 
 	dialog = QtGui.QDialog()

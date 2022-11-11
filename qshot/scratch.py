@@ -198,9 +198,6 @@ def Assetfile_injectValue(self, columnName, entities):
 	#data = dict((x['id'], x[columnName]) for x in entities)
 	ids = [x['id'] for x in self.ENTITY_LIST2]
 	cond = {'conditions': {'conditions': [['id','is',ids]]}}
-	from  qshot.qgrid.config import CRASHY
-	CRASHY.deprecateInjectGrid
-	#result = self.pageGrid.LOADER.load17(cond, injectRows2018=not CRASHY.deprecateInjectGrid)
 	self.pageGrid.LOADER.reload17()
 	self.pageGrid.MODEL.layoutChanged.emit()
 

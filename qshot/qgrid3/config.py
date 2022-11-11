@@ -96,7 +96,7 @@ THUMBNAIL_SIZES = [
 from qshot import loggers
 CRAZY_LOGGING = False
 _INSANE_LOGGING = False
-PRINT_MODEL_ERRORS = True
+PRINT_MODEL_ERRORS = False
 
 LOGLEVELS = {
 	'qshot.qgrid_loading':     loggers.NAG2 if CRAZY_LOGGING else loggers.NOTICE,

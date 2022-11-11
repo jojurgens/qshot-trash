@@ -6,7 +6,10 @@ del(os, sys, imp, x)
 
 from qshot.qt import QtCore, QtGui
 import qshot.core
-from qshot.qgrid3.controller import Controller
+
+from qshot.qgrid3 import *
+from qshot.qgrid3.grouping import GroupingControl, GroupingDialog
+import qshot.qgrid3.toolbar as qgrid_toolbar
 
 
 class DemoWindow(QtGui.QDialog):
@@ -20,17 +23,17 @@ class DemoWindow(QtGui.QDialog):
 		self.mainLayout.addWidget(self.grid.VIEW)
 
 def run_demo(name, columns, data, parent=None, size=None, pos=None,
-			  app=None, exec_=True, show=True, **controller_args):
+			 app=None, exec_=True, show=True, **controller_args):
 
 	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
 	if not app:
 		app = qshot.core.Application(id_2018=[qshot.__id2__, 'Demo/'+name])
 
 	grid = Controller(parent,
-	                  APPX = app,
-		              objectName2018 = controller_args.get('objectName', name),
-	                  #sort2016 = 'c',
-		              columnConfig = columns,
+					  APPX = app,
+					  objectName2018 = controller_args.get('objectName', name),
+					  #sort2016 = 'c',
+					  columnConfig = columns,
 					  **controller_args)
 	grid._loadGrid(data)
 

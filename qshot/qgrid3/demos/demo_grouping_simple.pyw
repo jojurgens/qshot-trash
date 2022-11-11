@@ -1,12 +1,12 @@
 import _bootstrap
+from _bootstrap import Controller, qgrid_toolbar
+
+import qshot
+import _qshot_bootstrap
 import qshot.core
 from qshot.qt import QtGui, Qt, QtCore
 import qshot.qt.qtwidgets2 as qtw2
 import qshot.icons2 as qicons
-from qshot.qgrid3 import Controller
-from qshot.qgrid3.grouping import GroupingControl, GroupingDialog
-import qshot.qgrid3.toolbar as qgrid_toolbar
-
 
 DATA = [{'value1': 'a', 'value2': '1', '_thumbnail': None},
         {'value1': 'a', 'value2': '2', '_thumbnail': None},
@@ -28,7 +28,6 @@ for i, row in enumerate(DATA):
 
 
 if __name__=='__main__':
-	import _qshot_bootstrap
 	_qshot_bootstrap.setup_logging(1)
 
 	qapp = QtGui.QApplication([])

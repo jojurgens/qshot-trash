@@ -5,12 +5,12 @@ import time
 import datetime as dt
 import uuid
 import _bootstrap
+from _bootstrap import Controller, Column, constants as qgconst
+
 from qshot import constants as c
 from qshot.qt import QtGui, Qt, QtCore
 from qshot.lib.qdebug import widgets as qdebug_widgets
 import qshot.core
-from qshot.qgrid3.controller import Controller
-from qshot.qgrid3.columns import Column
 import qshot.qt.qtwidgets2 as qtw
 
 def _now():
@@ -34,7 +34,7 @@ if __name__=='__main__':
 	                                  {'code': 'date', 'datatype': 'int'}])
 	tm = time.time()
 	grid._loadGrid(DATA)
-	print 'grid.load in {0:.2f} sec'.format(time.time()-tm)
+	print('grid.load in {0:.2f} sec'.format(time.time()-tm))
 	tm = time.time()
 	mainWidget = QtGui.QWidget()
 
@@ -80,7 +80,7 @@ if __name__=='__main__':
 			removeRow = qtw.PushButton(mainWidget, 'Remove Row', clicked=removeRow)
 
 	def selectionChanged(selectionData):
-		rows = selectionData[c.qgrid.sl_selectedRowsData]
+		rows = selectionData[qgconst.SL_ROWDATA]
 		if rows:
 			updateRows1.setText('Update %i Rows' % len(rows))
 			removeRow.setText('Remove %i Rows' % len(rows))
@@ -97,6 +97,6 @@ if __name__=='__main__':
 	app.window = mainWidget
 	app.gui.apply_dark_scheme()
 	mainWidget.show()
-	print 'Show window in {0:.2f} sec'.format(time.time()-tm)
+	print('Show window in {0:.2f} sec'.format(time.time()-tm))
 
 	qapp.exec_()

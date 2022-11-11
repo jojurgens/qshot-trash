@@ -88,6 +88,8 @@ class RowStore(object):
 				tm = time.time()
 			item = qgrid_model.TreeItem(rowObject, displayData=self.displayData,
 			                            caller='RowStore.createItems')
+			if not hasattr(item, 'parentItem'):
+				raise qgrid_model.ModelFuckFail('TreeItem has no attribute parentItem FORFUCKSAKE')
 			if _TIMING:
 				_TIMING['RowStore.createItems 1'][0] += 1
 				_TIMING['RowStore.createItems 1'][1] += time.time()-tm

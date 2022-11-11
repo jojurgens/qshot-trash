@@ -29,7 +29,6 @@ from qshot.qt import QtGui, QtCore, Qt
 from qshot import sdict
 import qshot.lib.helpers as h
 from qshot.lib.dicts import DictMixin
-from . import config as qgrid_config
 from . import config as qgconf
 
 from qshot import loggers
@@ -636,7 +635,7 @@ class Column(DictMixin):
 
 class ColumnList(DictMixin):
 	_log = loggers.getLogger('qshot.qgrid.ColumnList')
-	_log.setLevel(qgrid_config.LOGLEVELS['qshot.qgrid.ColumnList'])
+	_log.setLevel(qgconf.LOGLEVELS['qshot.qgrid.ColumnList'])
 
 	def __init__(self, columns=None, data=None, columnOrder=None, gridConfig=None):
 		self._log.debug('')
@@ -650,7 +649,7 @@ class ColumnList(DictMixin):
 				'groupHack': True,
 				'name': 'fUck',
 				'nicename': ' ',
-				'hidden': False,
+				'hidden': qgconf.firstColAutoHide,
 				'width': qgconf.firstColIndentation
 			})
 		self.gridConfig = gridConfig

@@ -1,11 +1,15 @@
 """
 The Completer widget is a piece of shit and needs to be updated or replaced.
 """
+from __future__ import absolute_import
 import _bootstrap
+from _bootstrap import Controller, GroupingControl, GroupingDialog
+
+import qshot
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.lib.qdebug.testdata import ANIMALS
+
 from _demo_delegates import MouseTrackingDelegate
-from qshot.qgrid3.delegates import BaseDelegate
 
 
 class EditWidget(QtGui.QWidget):
@@ -64,11 +68,8 @@ class View(QtGui.QTreeView):
 		row, col = index.row(), index.column()
 		if self.DELEGATE_WITH_EDITOR \
 		   and self.DELEGATE_WITH_EDITOR[:2] != [row, col]:
-			print self.DELEGATE_WITH_EDITOR[:2],  [row, col], self.DELEGATE_WITH_EDITOR[:2] == [row, col]
-			#try:
+			print(self.DELEGATE_WITH_EDITOR[:2],  [row, col], self.DELEGATE_WITH_EDITOR[:2] == [row, col])
 			self.DELEGATE_WITH_EDITOR[2].widget.close()
-##			except:
-##				pass
 			self.DELEGATE_WITH_EDITOR = None
 
 	def mouseMoveEvent(self, event):
@@ -110,15 +111,13 @@ class _CompleterDelegateBase(object):
 		self.parent().DELEGATE_WITH_EDITOR = [index.row(), index.column(), self]
 		return None
 
-
 	def getList(self, parent, option, index):
 		if self.listGetter:
 			return self.listGetter(parent, option, index)
 		return ANIMALS
 
-
 	def onItemSelected(self, text):
-		print 'onItemSelected', text
+		print('onItemSelected', text)
 		self._editorShowing = False
 		self.parent().DELEGATE_WITH_EDITOR = None
 		show_message(self.parent(), 'onItemSelected: '+ text)
@@ -126,26 +125,16 @@ class _CompleterDelegateBase(object):
 		self.closeEditor
 		self.setModelData(text)
 
-
 	def onUnknownEntered(self, text):
-		print 'onUnknownEntered', text
+		print('onUnknownEntered', text)
 		self.parent().DELEGATE_WITH_EDITOR = None
 		show_message(self.parent(), 'onUnknownEntered: '+ text)
-
 
 	def setModelData(self, value):
 		self.model.setData(self.index, value, QtCore.Qt.EditRole)
 
-
-
 	def getValue(self, option, index):
 		return index.data()
-##		if isinstance(option.widget.model(), QtGui.QStandardItemModel):
-##			return index.data()
-##		else:
-##			# calling internalPointer on model indexes belonging to the wrong
-##			# type of model will crash Python
-##			item index.internalPointer()
 
 
 class CompleterDelegateDemo(QtGui.QStyledItemDelegate, _CompleterDelegateBase): #
@@ -195,15 +184,13 @@ class CompleterDelegateDemo(QtGui.QStyledItemDelegate, _CompleterDelegateBase): 
 		self.parent().DELEGATE_WITH_EDITOR = [index.row(), index.column(), self]
 		return None
 
-
 	def getList(self, parent, option, index):
 		if self.listGetter:
 			return self.listGetter(parent, option, index)
 		return ANIMALS
 
-
 	def onItemSelected(self, text):
-		print 'onItemSelected', text
+		print('onItemSelected', text)
 		self._editorShowing = False
 		self.parent().DELEGATE_WITH_EDITOR = None
 		show_message(self.parent(), 'onItemSelected: '+ text)
@@ -211,16 +198,13 @@ class CompleterDelegateDemo(QtGui.QStyledItemDelegate, _CompleterDelegateBase): 
 		self.closeEditor
 		self.setModelData(text)
 
-
 	def onUnknownEntered(self, text):
-		print 'onUnknownEntered', text
+		print('onUnknownEntered', text)
 		self.parent().DELEGATE_WITH_EDITOR = None
 		show_message(self.parent(), 'onUnknownEntered: '+ text)
 
-
 	def setModelData(self, value):
 		self.model.setData(self.index, value, QtCore.Qt.EditRole)
-
 
 
 def show_message(widget, text, timeout=2000):

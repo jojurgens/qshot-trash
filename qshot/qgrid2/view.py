@@ -28,7 +28,7 @@ from . import config as _qgrid_config
 from . import config as _qgconf
 from . import columns as qgrid_columns
 from . import methods as qgrid_methods
-from . import constants as qgconst
+from . import constants as qconst
 from . config import LOGLEVELS
 
 
@@ -1025,19 +1025,19 @@ class _ViewBase(_DragDropMixin):
 		rowdata = [x['sourcedata'] for x in selected]
 		if _qgrid_config.CRASHY.emitLessSelectionData:
 			args = {
-				#qgconst.SL_SELECTION_INFO: selected, # selectionInfo
-				qgconst.SL_ROWDATA:  rowdata, # selectedRowsData
-				#qgconst.SL_TIME: time.time(),
-				#qgconst.SL_CALLER: caller,
-				#qgconst.SL_VIEW: self
+				#qconst.SL_SELECTION_INFO: selected, # selectionInfo
+				qconst.SL_ROWDATA:  rowdata, # selectedRowsData
+				#qconst.SL_TIME: time.time(),
+				#qconst.SL_CALLER: caller,
+				#qconst.SL_VIEW: self
 			}
 		else:
 			args = {
-				qgconst.SL_SELECTION_INFO: selected, # selectionInfo
-				qgconst.SL_ROWDATA:  rowdata, # selectedRowsData
-				qgconst.SL_TIME: time.time(),
-				qgconst.SL_CALLER: caller,
-				qgconst.SL_VIEW: self
+				qconst.SL_SELECTION_INFO: selected, # selectionInfo
+				qconst.SL_ROWDATA:  rowdata, # selectedRowsData
+				qconst.SL_TIME: time.time(),
+				qconst.SL_CALLER: caller,
+				qconst.SL_VIEW: self
 			}
 		msg = ('%s - emit %%s selectionChange (%i rows selected)'
 		       % (self.objectName(), len(rowdata)))

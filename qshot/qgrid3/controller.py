@@ -373,6 +373,8 @@ class Controller(QtCore.QObject):
 		if _qgcnf.firstColAutoHide:
 			# always hide the grouphack column by default - view.SetGrouping will show it
 			vm.gridView.hideColumn(_qgcnf.firstColName)
+		else:
+			vm.gridView.setColumnWidth(0, 0)
 
 	def onSelectionChanged(self, which, indexes):
 		self.__log.debug('')

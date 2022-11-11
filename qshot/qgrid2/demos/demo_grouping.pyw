@@ -1,10 +1,8 @@
 import _bootstrap
-import qshot.core
+from _bootstrap import Controller, GroupingControl, GroupingDialog
+import qshot
 from qshot.qt import QtGui, Qt, QtCore
 import qshot.icons2 as qicons
-from qshot.qgrid2 import Controller
-from qshot.qgrid2.grouping import GroupingControl, GroupingDialog
-
 
 DATA = [{'project': 'MyMovie', 'type': 'Char', 'code': 'Larry',     'status': 'Final'},
         {'project': 'MyMovie', 'type': 'Char', 'code': 'BooBoo',    'status': 'Final'},

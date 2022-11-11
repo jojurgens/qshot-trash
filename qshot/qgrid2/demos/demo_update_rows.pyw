@@ -80,7 +80,7 @@ if __name__=='__main__':
 			removeRow = qtw.PushButton(mainWidget, 'Remove Row', clicked=removeRow)
 
 	def selectionChanged(selectionData):
-		rows = selectionData[c.qgrid.sl_selectedRowsData]
+		rows = selectionData['selectedRowsData']
 		if rows:
 			updateRows1.setText('Update %i Rows' % len(rows))
 			removeRow.setText('Remove %i Rows' % len(rows))
@@ -97,6 +97,6 @@ if __name__=='__main__':
 	app.window = mainWidget
 	app.gui.apply_dark_scheme()
 	mainWidget.show()
-	print 'Show window in {0:.2f} sec'.format(time.time()-tm)
+	print('Show window in {0:.2f} sec'.format(time.time()-tm))
 
 	qapp.exec_()

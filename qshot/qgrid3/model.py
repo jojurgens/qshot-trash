@@ -17,20 +17,15 @@ from . config import CRASHY
 _LOADLOG = loggers.getLogger('qshot.qgrid_loading')
 
 class TreeItem(object):
-	_COUNT_CALLS = False
+	_COUNT_CALLS = True
 	def __init__(self, rowObject, parent=None, root=False, displayData=None,
 	             isGroupingRow=False, caller=''):
-		if caller not in ('Mod.__init__',
-		                  'RowStore.createItems',
-		                  'GroupingStore._doCreateGroupItem'):
-			qshot.RAISE_HELL('caller', _DIE_ON_RAISE_HELL, ModelFuckFail, True)
 		self.parentItem = parent
 		self.sourceData = rowObject
 
 		self.DATA = displayData # deprecate?
 		self.rowObject = rowObject # deprecate
 		self.itemData = rowObject # deprecate
-		##isinstance(self.rowObject, qgrid_data.Row)
 		self.isGroupingRow = isGroupingRow
 
 		self._store = None
@@ -147,8 +142,13 @@ class TreeItem(object):
 		return self.child(self.childCount()-1)
 
 	def childCount(self):
-		if self._COUNT_CALLS: self._countCalls('childCount')
-		return len(self.childItems)
+		if self._COUNT_CALLS:
+			self._countCalls('childCount')
+			self._countCalls('dontCallChildItems')
+		#return len(self.childItems)
+		if self._store:
+			return len(self._store.items)
+		return 0
 
 	def childNumber(self):
 		"""
@@ -159,14 +159,11 @@ class TreeItem(object):
 		if self._COUNT_CALLS: self._countCalls('childNumber')
 		if self.parentItem != None:
 			try:
-				return self.parentItem.childItems.index(self)
+				#return self.parentItem.childItems.index(self)
+				self._countCalls('dontCallChildItems')
+				return self.parentItem._store.items.index(self)
+
 			except ValueError as err:
-				# --------------------------------------------------------------
-				##if qshot.DEV:
-				##	try:
-				##		self.parentItem.childItems.index(self)
-				##	except:
-				##		pass
 				if qgrid_config.PRINT_MODEL_ERRORS:
 					print("""
 # model.childNumber() # BUG 3873874
@@ -195,7 +192,9 @@ class TreeItem(object):
 			self.childItems.pop(position)
 		return True
 
-	_COUNTDATA = {}
+	_COUNTDATA = {
+		'dontCallChildItems': 0
+	}
 	def _countCalls(self, name):
 		if self._COUNT_CALLS:
 			if name not in self._COUNTDATA:
@@ -314,8 +313,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 			if colConfigX.showCellTooltip:
 				return cellDataX.get('tooltip', cellDataX['display'])
 			elif 'tooltip' in colConfigX.setters:
-				qshot.RAISE_HELL("'tooltip' in colConfigX.setters",
-				                 _DIE_ON_RAISE_HELL, ModelFuckFail, True)
+				qshot.RAISE_HELL("'tooltip' in colConfigX.setters")
 			elif colConfigX.setters.get('toolTipSetter2019'):
 				return colConfigX.setters['toolTipSetter2019'](item, colConfigX, rowDataX, cellDataX)
 			elif hasattr(colConfigX, 'toolTipSetter2019'):
@@ -410,25 +408,28 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 	##@_timing.model_timing
 	def index(self, row, colNum, parent=QtCore.QModelIndex(), caller=''):
 		if self.DESTROYED:
-			if qgrid_config.CRASHY.abortWhenModelDestroyed:
-				##print('parent: DEATH MURDER KILL', self.DESTROYED)
-				return QtCore.QModelIndex()
+			return QtCore.QModelIndex()
 		if parent.isValid():
 			if parent.column() != 0 and qgrid_config.PRINT_MODEL_ERRORS:
 				if parent.internalPointer().isGroupingRow:
 					if qgrid_config.PRINT_MODEL_ERRORS > 1:
 						# Really not sure about this
-						print("ModelFuckFail: groupRow child index called with invalid parent column (%i)" % colNum) #return QtCore.QModelIndex()
+						print("model error: groupRow child index called with"
+							  " invalid parent column (%i)" % colNum)
+						#return QtCore.QModelIndex()
 				else:
 					parent.column()
-					print("ModelFuckFail: index called with invalid parent column (%i)" % colNum) #return QtCore.QModelIndex()
+					print("model error: index called with invalid"
+						  " parent column (%i)" % colNum)
+					#return QtCore.QModelIndex()
 
 		if row < 0 or colNum < 0:
 			# Return empty index when called with negative row and column numbers.
 			# Negative numbers mean one thing in Python, another in Qt.
 			# Qt -1 is not the same as Python -1
 			if not qgrid_config.MODELTEST and qgrid_config.PRINT_MODEL_ERRORS:
-				print("Called Model.index() with negative numbers(%i/%i) - caller:'%s'" % (row, colNum))
+				print("model error: Called Model.index() with negative numbers(%i/%i)"
+								 " - caller:'%s'" % (row, colNum, caller))
 			return QtCore.QModelIndex() # breakpoint
 
 		#-----------------------------------------------------------------------
@@ -448,12 +449,15 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 		if parentItem.childItems:
 			parentChildCount = len(parentItem.childItems)
 			if row >= parentChildCount:  # ModelTest
-				if not qgrid_config.MODELTEST and qgrid_config.PRINT_MODEL_ERRORS:
+				if not qgrid_config.MODELTEST \
+				   and qgrid_config.PRINT_MODEL_ERRORS:
 					if parentItem.isGroupingRow:
-						print('ModelFuckFail - groupRow child: Called Model.index() with too high row number (%i/%i) - caller: %s' \
+						print('model error - groupRow child:'' Called Model.index()'
+							  ' with too high row number (%i/%i) - caller: %s'
 							  % (row, parentChildCount, caller))
 					else:
-						print('ModelFuckFail - Called Model.index() with too high row number (%i/%i) - caller: %s' \
+						print('model error - Called Model.index() with too'
+							  ' high row number (%i/%i) - caller: %s' \
 							  % (row, parentChildCount, caller))
 				return QtCore.QModelIndex() # this shouldnt happen, but avoid IndexError - breakpoint
 
@@ -469,9 +473,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 		if not index.isValid():
 			return QtCore.QModelIndex()
 		if self.DESTROYED:
-			if qgrid_config.CRASHY.abortWhenModelDestroyed:
-				##print('parent: DEATH MURDER KILL', self.DESTROYED)
-				return QtCore.QModelIndex()
+			return QtCore.QModelIndex()
 
 		childItem = self.getItem(index, 'parent')
 		parentItem = childItem.parent()
@@ -625,11 +627,6 @@ class TreeModel(_TreeModelCore):
 		if not self.store.mainStore:
 			return False
 
-		if _initial_sort and self._initial_sort_done:
-			qshot.RAISE_HELL('Can only call model.sort() with _initial_sort=True once',
-			                 _DIE_ON_RAISE_HELL, ModelFuckFail, True)
-			return False
-
 		if hasattr(self, 'setting_sortingEnabled'):
 			# Somehow, self.sort() gets called when calling self.setSortingEnabled(True)
 			return False
@@ -639,7 +636,7 @@ class TreeModel(_TreeModelCore):
 
 		if len(self.COLUMNS) <= numcol:
 			# Prefs were probably saved by another Qshot version with larger number of columns
-			##raise ModelFuckFail('Cannot sort by column %i; column count is %s'\
+			##raise model error('Cannot sort by column %i; column count is %s'\
 			##                % (numcol, len(self.COLUMNS)))
 			return False
 		return True
