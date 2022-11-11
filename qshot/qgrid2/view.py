@@ -1241,7 +1241,7 @@ class _ViewBase(_DragDropMixin):
 			menuClass = self._classes[c.QGRID_MENU]
 			menu = menuClass(self, secret='-20o2-01kl')
 
-		if not _qgrid_config.CRASHY.disableMousePressSignalsFromView:
+		if not _qgrid_config.CRASHY.disableMousePressSignalsFromView: # False
 			self.showingContextMenu.emit(menu)
 
 			if hasattr(menu, 'signal_command'):
@@ -2051,7 +2051,7 @@ class ListView(QtGui.QListView, _ViewBase):
 			mouseDirection = ('down','up')[event.delta()>0]
 			currentSize = self.delegate.imageWidth
 			size = [currentSize-15,currentSize+15][mouseDirection=='up']
-			if _qgrid_config.SIGNALS and not _qgrid_config.CRASHY.disableMousePressSignalsFromView:
+			if _qgrid_config.SIGNALS and not _qgrid_config.CRASHY.disableMousePressSignalsFromView: # False
 				self.signal_requestResize.emit(size)
 			#self.delegate.setDimensions([currentSize-20,currentSize+20][mouseDirection=='up'])
 			#self.model().layoutChanged.emit()

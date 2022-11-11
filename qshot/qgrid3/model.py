@@ -16,13 +16,6 @@ from . import data as qgrid_data
 from . config import CRASHY
 _LOADLOG = loggers.getLogger('qshot.qgrid_loading')
 
-class ModelFuckFail(Exception):
-	pass
-
-
-if CRASHY.trackItems:
-	_ALL_FUCKING_ITEMS = []
-
 class TreeItem(object):
 	_COUNT_CALLS = False
 	def __init__(self, rowObject, parent=None, root=False, displayData=None,
@@ -33,8 +26,6 @@ class TreeItem(object):
 			qshot.RAISE_HELL('caller', _DIE_ON_RAISE_HELL, ModelFuckFail, True)
 		self.parentItem = parent
 		self.sourceData = rowObject
-		if CRASHY.trackItems:
-			_ALL_FUCKING_ITEMS.append(self)
 
 		self.DATA = displayData # deprecate?
 		self.rowObject = rowObject # deprecate

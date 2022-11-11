@@ -212,9 +212,6 @@ class Page(entity_page.EntityPage):
 			# page. We need to fetch a few linked columns as well - as defined by
 			# the grid schema, so it's not sufficient to just inject the data
 			# returned from `api.gallery.create`
-			# Disabled: Crashy _updateRowsOnController
-			from qshot.qgrid.config import CRASHY
-			x = CRASHY.deprecateInjectGrid
 			added_ids = [x['id'] for x in added]
 			current_ids = [x['id'] for x in self.ENTITY_LIST2]
 			cond = {

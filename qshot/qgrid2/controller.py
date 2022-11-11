@@ -455,7 +455,7 @@ class Controller(QtCore.QObject):
 		##if CRASHY.fixClearMethod:
 		##	self.clear(previousModel, previousData, destroy=True)
 		##else:
-		if CRASHY.clearItems:
+		if CRASHY.clearItems: # True
 			for item in previousModel.store.allItems:
 				item.__dict__ = {}
 				if CRASHY.trackItems:
@@ -466,13 +466,13 @@ class Controller(QtCore.QObject):
 			# del _ALL_FUCKING_ITEMS[:]
 			# len(previousModel.store.allItems)
 
-		if CRASHY.clearStore: # Empty previous TreeModel.store
+		if CRASHY.clearStore: # Empty previous TreeModel.store - True
 			previousModel.store.__dict__.clear()
 			previousModel.DESTROYED = self.objectName()
 			# sys.getrefcount(previousModel.store)
 			# gc.get_referrers(previousModel)
 
-		if CRASHY.clearModel: # Empty previous TreeModel
+		if CRASHY.clearModel: # Empty previous TreeModel - True
 			"""
 			Empty previous model and delete the objects when replacing the model
 			on views. By then aborting any call to model.index() and model parent() on
@@ -482,17 +482,17 @@ class Controller(QtCore.QObject):
 			previousModel.__dict__.clear()
 			previousModel.DESTROYED = self.objectName()
 
-		if CRASHY.clearData and previousData is not None:
+		if CRASHY.clearData and previousData is not None: # False
 			previousData.__dict__.clear() # Empty previous DisplayData - very bad idea
 			previousData.DESTROYED = self.objectName()
 
-		if CRASHY.buildModel_deleteLater:
+		if CRASHY.buildModel_deleteLater: # False
 			previousModel.deleteLater()
 
-		if CRASHY.buildData_deleteLater and previousData is not None: # no no no
+		if CRASHY.buildData_deleteLater and previousData is not None: # no no no - False
 			previousData.deleteLater()
 
-		if CRASHY.dataEmitLayoutChanged:
+		if CRASHY.dataEmitLayoutChanged: # false
 			self.DATA.emitLayoutChanged.connect(lambda: self.MODEL.layoutChanged.emit())
 
 		self.__log.debug('%s - Call views.updateViews()' % self._logName)
@@ -579,7 +579,7 @@ class Controller(QtCore.QObject):
 		#currentSelection = [x['id'] for x in self.selectedData()]
 		newRows, existingRows = self.DATA._dataUpdateRows(rowData, insertNew=insertNew)
 ##		modelEmit = True
-		if newRows and CRASHY.refreshModelAfterUpdate:
+		if newRows and CRASHY.refreshModelAfterUpdate: # True
 			# Force a reload of the grid model. We kind'a don't need to do this,
 			# but might get issues with sorting and grouping otherwise
 			self._onDisplayDataBuilt(self.DATA)

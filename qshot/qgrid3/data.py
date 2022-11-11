@@ -206,14 +206,7 @@ class GroupingRow(DictMixin):
 		self.__dict__ = data
 		self._rowSourceData18 = self.__dict__
 
-if CRASHY.dataIsQObject:
-	_dataClass = QtCore.QObject
-else:
-	_dataClass = object
-
-class DisplayData(_dataClass):
-	if CRASHY.dataEmitLayoutChanged:
-		emitLayoutChanged = QtCore.pyqtSignal() # tells the model to emit layoutChanged
+class DisplayData(object):
 	_log = loggers.getLogger('qshot.LOADING.DisplayData')
 
 	def __init__(self, sourceData, columns, controller, requestRefreshCallback=None,
@@ -224,8 +217,6 @@ class DisplayData(_dataClass):
 		self.DICT = self.__dict__
 		self.DESTROYED = False
 
-		if CRASHY.setOnData_controller:
-			self.controller = controller
 		if CRASHY.setOnData_requestRefreshCallback:
 			self.requestRefreshCallback = requestRefreshCallback
 		if CRASHY.setOnData_gridConfig:
@@ -301,8 +292,6 @@ class DisplayData(_dataClass):
 
 		if newRows: # [x['code'] for x in newRows]
 			self.addRows(newRows)
-		if CRASHY.dataEmitLayoutChanged:
-			self.emitLayoutChanged.emit()
 		return newRows, existingRows
 
 	_dataUpdateRows = lambda slf, *x, **xx: slf.updateRows(secret='skdjkdj', *x, **xx)

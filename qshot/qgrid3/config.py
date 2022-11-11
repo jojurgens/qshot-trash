@@ -14,45 +14,33 @@ HEADER_DEBUG_TOOLTIPS = False
 
 
 class CRASHY:
-	dataIsQObject = False
-	dataEmitLayoutChanged = False if dataIsQObject else False
-
-	buildModel_deleteLater = False
-	buildData_deleteLater = False #if dataIsQObject else False
-	buildModel_emitLayoutChanged = False
-
-	setOnData_controller              = False
 	setOnData_requestRefreshCallback  = False
 	setOnData_gridConfig              = False
 
-	clearData = False   # Empty previous DisplayData
-	clearModel = True  # Empty previous TreeModel
-	clearStore = True  # Empty previous TreeModel.store
 	clearItems = True  # Empty all TreeItems, GroupItems, RootItem
-	trackItems = False
-	fixClearMethod = True
-	setGroupingCrash = False
-	fixClearMethod = True
-	deprecateInjectGrid = True
-	refreshModelAfterUpdate = True
-
-	"""
-	abortWhenModelDestroyed: The controller will empty previous model and
-	delete the objects when replacing the model on views. By then aborting any
-	call to model.index() and model parent() on the previous model instance, we
-	can probably avoid a problem that's been causing crashes and errors for
-	several years - where various model methods continue being called on the
-	previous model even though it has been deleted.
-	"""
-	abortWhenModelDestroyed = True
-
 	"""pysideThumbScaleFix - avoid a lot of crashes from PySide2"""
 	pysideThumbScaleFix = True
-
 	emitLessSelectionData = True
-	disableMousePressSignalsFromView = False
-
 	separateFlatAndGroupStore = True
+
+	# REMOVED:
+	## dataIsQObject = False
+	## dataEmitLayoutChanged = False if dataIsQObject else False
+	## buildModel_deleteLater = False
+	## buildData_deleteLater = False #if dataIsQObject else False
+	## buildModel_emitLayoutChanged = False
+	## setOnData_controller              = False
+	## clearData = False   # Empty previous DisplayData
+	## clearModel = True  # Empty previous TreeModel
+	## clearStore = True  # Empty previous TreeModel.store
+	## trackItems = False
+	## fixClearMethod = True
+	## setGroupingCrash = False
+	## fixClearMethod = True
+	## deprecateInjectGrid = True
+	## refreshModelAfterUpdate = True
+	## abortWhenModelDestroyed = True
+	## disableMousePressSignalsFromView = False
 
 
 THUMBNAIL_CONFIG = {
@@ -108,7 +96,7 @@ THUMBNAIL_SIZES = [
 from qshot import loggers
 CRAZY_LOGGING = False
 _INSANE_LOGGING = False
-PRINT_MODEL_ERRORS = False
+PRINT_MODEL_ERRORS = True
 
 LOGLEVELS = {
 	'qshot.qgrid_loading':     loggers.NAG2 if CRAZY_LOGGING else loggers.NOTICE,
