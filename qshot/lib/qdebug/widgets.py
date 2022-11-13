@@ -5,22 +5,13 @@ import os, sys
 from . import _IN_QSHOT
 from qshot.qsix import unicode
 
-if 'maya' in sys.executable.lower() and not _IN_QSHOT:
-	import qshot35 as qshot
-	import qshot35.icons2 as qicons
-	from qshot35.qt import QtGui, QtCore, Qt
-	import qshot35.qt.qtwidgets as qtw
-	import qshot35.qt.qtwidgets2 as qtw2
-	import qshot35.qt.qthelpers as qth
-	import qshot35.loggers as loggers
-else:
-	import qshot
-	import qshot.icons2 as qicons
-	from qshot.qt import QtGui, QtCore, Qt
-	import qshot.qt.qtwidgets as qtw
-	import qshot.qt.qtwidgets2 as qtw2
-	import qshot.qt.qthelpers as qth
-	from qshot import loggers
+import qshot
+import qshot.icons2 as qicons
+from qshot.qt import QtGui, QtCore, Qt
+import qshot.qt.qtwidgets as qtw
+import qshot.qt.qtwidgets2 as qtw2
+import qshot.qt.qthelpers as qth
+from qshot import loggers
 
 from . import error_handling
 from . import format_traceback
@@ -30,10 +21,7 @@ def build_debug_button(what, parent, parentLayout):
 	"""
 	Create Qt buttons that can be added to any gui for Wing debug, reloading
 	scripts and showing the log window."""
-	if qshot._PY3:
-		refresh = None
-	else:
-		from .refresh import refresh
+	from .refresh import refresh
 
 	def raiseException(*x):
 		raise OverflowError('Oh my GODD!')

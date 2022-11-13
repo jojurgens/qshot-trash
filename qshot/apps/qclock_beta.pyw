@@ -64,7 +64,7 @@ def run():
 	import qshot
 	from qshot.qt import QtGui
 
-	qapp = QtGui.QApplication([])
+	qapp = QtGui.QApplication.instance() or ([])
 	print('qshot %s' % qshot.__version__)
 
 	from qshot.apps.qclock import config

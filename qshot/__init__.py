@@ -64,8 +64,8 @@ _ENTITY_FORM = 2
 
 
 
-_QPROJECT = USERNAME in ('raymond.kreppene', 'daniel.skovli', 'jo.jurgens',
-							 'henrik.linnes', 'randi.vedeld')
+_QPROJECT = USERNAME in (
+	'raymond.kreppene', 'daniel.skovli', 'jo.jurgens', 'henrik.linnes')
 _PROJECT_DETAILS = False
 _PROJECT_FORM = _QPROJECT
 

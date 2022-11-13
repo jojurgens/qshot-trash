@@ -243,7 +243,8 @@ class ActivityList(ProjectList):
 		item = xtreewidget.XTreeWidgetItem(parent, [self._displayValue(entry)])
 		item.setData(0, Qt.UserRole, entry) # used when emitting selection
 		item.setData(1, Qt.EditRole, text) # used for filtering text
-		if entry['_is_added'] or not entry['_is_active']:
+		#if entry['_is_added'] or 
+		if not entry['_is_active']:
 			item.setData(0, Qt.ForegroundRole, QtGui.QBrush(QtGui.QColor('grey'))) # used for filtering text
 			item.setDisabled(True)
 			item.setFlags(Qt.NoItemFlags)

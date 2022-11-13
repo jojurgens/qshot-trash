@@ -5,6 +5,54 @@ Now with new and better bugs
 
 
 
+3.8.1
+----------------------
+*November 2022*
+
+Merge remote-tracking branch 'remotes/origin/qclock/activities'
+  Deleted a lot of old stuff
+  Cleanup XTreeWidget imports, filtering
+  scan_versions works with AssetSim
+  Deleted old py3 hack -so now Qshot works on Linux
+
+  Sql model: Fixes for setting code when creating new records; default code on CustomColumn records
+  ProjectMenu: Use 'SubMenu' custom column for controlling how menu contents is organised
+  Task Menu: Deleted old date widget
+  
+Deadline page
+  DeadJob page 'Go to shot' command
+  Show Create Task Note dialog on DeadJob page; save notes on DeadJobs
+
+QClock
+  Refactoring the previous stupid `App.add_weekview_activity()` so it doesnt just add at activities at beginning of week, which is useless for weeks where the month changes in the middle of the week
+  Renamed some methods and attrs
+  QClock ugly debug code, formatting, printing/logging
+
+  QClock User tasks: Filter out ended activities
+  Activity: Recent Task/User tasks dialogs
+  XTreeWidget: Get/restore collapse state
+  QClock Activity: Restore selection when opening dialog
+  QClock: Fixed error with activity['Number'] case; 
+     Added list of ferie, overtid etc activities. Avoid duplicate warning on those
+  ProjectCache.get(): Don'resolve project by path - that's overkill
+  Guess project icons
+  QClock Activity panel - api gets icon and grouping data etc
+  QClock Activity panel - preserve selection, using what was actively selected bhy user, not just last displayed
+  XTreeWidget: Save/restore selction when clearing and loading tree
+  XTreeWidget: Moved a lot of methods to separate mixin classes, to make the main class a bit easier to navigate
+  XTreeWidget: Emit items and data on selection change; making a nice demo
+  QClock Activity panel  - update 3.8.1 with changes cherry picked from 3.9/4.0
+ 
+  Refactor & cleanup Create Task Note dialog
+  Deleted deadjob.page.scratch; cleanup saving tasks a bit. Tried to implement the note dialog for DeadJobs, but gave up
+  Deadline page notes
+  scan_versions cleaning
+  LoggedInUser - try to avoid disastrous SqlAlchemy meltdowns
+  Fixes
+  Cleaning qshot.DEV/qshot.DEBUGMODE use; debug fixes
+  QClock Activity Panel: Save/restore state; build checkBoxes more efficiently
+  
+
 3.8.0
 ----------------------
 *October 2022*
