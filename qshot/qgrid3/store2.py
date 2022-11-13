@@ -196,7 +196,7 @@ class NoGroupingStore(RowStore):
 
 	def noGroupStoreSort(self, parent, numcol, direction, is_summary_column=False,
 	                   sortConfigRefactoring=None):
-		assert self.mainStore.items == parent.childItems
+		assert self.mainStore.items == parent.childItems('store.noGroupStoreSort')
 		self._rowStoreSort(parent, numcol, direction, is_summary_column, sortConfigRefactoring)
 
 
@@ -244,6 +244,7 @@ class GroupingStore(object):
 			self.rootItem.setStore(self.mainStore)
 		else:
 			self.setupGrouping(caller=caller+' > Store.load')
+
 	def groupStoreSort(self, parent, numcol, direction, is_summary_column=False,
 	                   sortConfigRefactoring=None, caller=''):
 		_LOADLOG.info('Store.groupStoreSort called by '+ caller)
@@ -268,7 +269,7 @@ class GroupingStore(object):
 		else:
 			if CRASHY.separateFlatAndGroupStore:
 				raise Exception('separateFlatAndGroupStore')
-			assert self.mainStore.items == parent.childItems
+			assert self.mainStore.items == parent.childItems('store.groupStoreSort')
 			self.mainStore._rowStoreSort(parent, numcol, direction, is_summary_column, sortConfigRefactoring)
 
 		if _TIMING:
@@ -284,19 +285,19 @@ class GroupingStore(object):
 	def _sortGroupChildren(self, parent, numcol, direction, is_summary_column):
 		"""Sort the children in each group. Not used by flat grids"""
 		_LOADLOG.debug('')
-		items = parent.childItems
+		parentChildItems = parent.childItems('store._sortGroupChildren1')
 
-		for item in parent.childItems: # item = GroupItem
+		for item in parentChildItems: # item = GroupItem
 			if item._store:
 				if all([isinstance(child, qgrid_model.GroupItem)
-						for child in item.childItems]):
+						for child in item.childItems('store._sortGroupChildren2')]):
 					if self._overrideGroupChildrenSort(item, parent, numcol,
 													   direction, is_summary_column):
 						pass
 					else:
 						# Sort group rows on the groupKey. Bit hacky
-						sortGroups = sorted(item._store.items, key=lambda x: x.groupKey) # item.childItems
-						item._store.items = sortGroups # note: item._store.items and item.childItems are the same
+						sortGroups = sorted(item._store.items, key=lambda x: x.groupKey) # item.childItems()
+						item._store.items = sortGroups # note: item._store.items and item.childItems() are the same
 
 					# Now, sort the children of each group
 					self._sortGroupChildren(item, numcol, direction, is_summary_column)
@@ -464,7 +465,7 @@ class GroupingStore(object):
 			_TIMING['GroupingStore 1b _createGroupItem > init RowStore'][1] += time.time()-tm
 			tm = time.time()
 
-		for c in groupItem.childItems: # storeHack.items
+		for c in groupItem.childItems('store._createGroupItem'): # storeHack.items
 			c.groupLevel = groupItem.groupLevel + 1
 		return groupItem
 
