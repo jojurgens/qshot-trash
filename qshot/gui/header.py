@@ -136,6 +136,32 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 		self.toggleBar(qproject=False)
 		self.widget.setMaximumHeight(100)
 
+		def qt5_being_stupid(event):
+			self._stupidButtonStyleSheetFix()
+			QtGui.QWidget.showEvent(self.widget, event)
+		self.widget.showEvent = lambda event: qt5_being_stupid(event)
+
+	def _stupidButtonStyleSheetFix(self):
+		for butt in (self.pageLink_Project, self.pageLink_User,
+					 self.pageLink_MyTasks, self.pageLink_Note, self.pageLink_Pages):
+			butt.setAutoFillBackground(True)
+			butt.setStyleSheet("""
+                     QPushButton{
+                          color:rgb(74,74,74);
+						  background-color: rgb(245,245,245);
+						  border: 0px solid transparent;
+                      }
+                      QPushButton:hover{
+                          color:orange;
+                      }
+                      QPushButton:checked{
+                          color: blue;
+                      }
+                      QPushButton:focus:pressed {
+                           color:orange;
+                      }
+				""")
+
 	def toggleBar(self, qproject=False):
 		qprojectCurrent = self.subTopBar_qproject.isVisible()
 		self.subTopBar.setVisible(not qproject)
@@ -173,7 +199,6 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 
 	def openProjectDir(self):
 		LOG.debug('')
-		self.makeMinimalGui()
 		qscommands.open_projectdir(self._parent.project, self.widget)
 
 	"""

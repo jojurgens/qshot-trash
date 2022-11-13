@@ -225,7 +225,7 @@
              <item>
               <layout class="QHBoxLayout" name="horizontalLayout_2">
                <property name="spacing">
-                <number>8</number>
+                <number>12</number>
                </property>
                <property name="leftMargin">
                 <number>10</number>
@@ -238,6 +238,12 @@
                </property>
                <item>
                 <widget class="QPushButton" name="pageLink_Project">
+                 <property name="minimumSize">
+                  <size>
+                   <width>71</width>
+                   <height>0</height>
+                  </size>
+                 </property>
                  <property name="maximumSize">
                   <size>
                    <width>71</width>
@@ -676,6 +682,9 @@
                  <property name="whatsThis">
                   <string>top</string>
                  </property>
+                 <property name="autoFillBackground">
+                  <bool>true</bool>
+                 </property>
                  <property name="styleSheet">
                   <string notr="true">QPushButton{
 	color:rgb(74,74,74);
@@ -683,12 +692,15 @@
 }
 QPushButton:hover{
 	color:orange;
+	background-color: transparent;
 }
 QPushButton:checked{
     color:rgb(1,1,1);
+	background-color: transparent;
 }
 QPushButton:focus:pressed {
 	 color:orange;
+	background-color: transparent;
 }
 </string>
                  </property>
@@ -711,6 +723,12 @@ QPushButton:focus:pressed {
                </item>
                <item>
                 <widget class="QPushButton" name="pageLink_User">
+                 <property name="minimumSize">
+                  <size>
+                   <width>59</width>
+                   <height>0</height>
+                  </size>
+                 </property>
                  <property name="maximumSize">
                   <size>
                    <width>59</width>
@@ -1146,6 +1164,9 @@ QPushButton:focus:pressed {
                  <property name="whatsThis">
                   <string>top</string>
                  </property>
+                 <property name="autoFillBackground">
+                  <bool>true</bool>
+                 </property>
                  <property name="styleSheet">
                   <string notr="true">QPushButton{
 	color:rgb(74,74,74);
@@ -1153,12 +1174,15 @@ QPushButton:focus:pressed {
 }
 QPushButton:hover{
 	color:orange;
+	background-color: transparent;
 }
 QPushButton:checked{
     color:rgb(1,1,1);
+	background-color: transparent;
 }
 QPushButton:focus:pressed {
 	 color:orange;
+	background-color: transparent;
 }
 </string>
                  </property>
@@ -1181,6 +1205,12 @@ QPushButton:focus:pressed {
                </item>
                <item>
                 <widget class="QPushButton" name="pageLink_MyTasks">
+                 <property name="minimumSize">
+                  <size>
+                   <width>50</width>
+                   <height>0</height>
+                  </size>
+                 </property>
                  <property name="maximumSize">
                   <size>
                    <width>50</width>
@@ -1616,6 +1646,9 @@ QPushButton:focus:pressed {
                  <property name="whatsThis">
                   <string>top</string>
                  </property>
+                 <property name="autoFillBackground">
+                  <bool>true</bool>
+                 </property>
                  <property name="styleSheet">
                   <string notr="true">QPushButton{
 	color:rgb(74,74,74);
@@ -1623,12 +1656,15 @@ QPushButton:focus:pressed {
 }
 QPushButton:hover{
 	color:orange;
+	background-color: transparent;
 }
 QPushButton:checked{
     color:rgb(1,1,1);
+	background-color: transparent;
 }
 QPushButton:focus:pressed {
 	 color:orange;
+	background-color: transparent;
 }
 </string>
                  </property>
@@ -2091,6 +2127,9 @@ QPushButton:focus:pressed {
                    <property name="whatsThis">
                     <string>top</string>
                    </property>
+                   <property name="autoFillBackground">
+                    <bool>true</bool>
+                   </property>
                    <property name="styleSheet">
                     <string notr="true">QPushButton{
 	color:rgb(74,74,74);
@@ -2098,12 +2137,15 @@ QPushButton:focus:pressed {
 }
 QPushButton:hover{
 	color:orange;
+	background-color: transparent;
 }
 QPushButton:checked{
     color:rgb(1,1,1);
+	background-color: transparent;
 }
 QPushButton:focus:pressed {
 	 color:orange;
+	background-color: transparent;
 }
 </string>
                    </property>
@@ -2171,7 +2213,7 @@ color: rgb(88,88,88,222);
                  </property>
                  <property name="maximumSize">
                   <size>
-                   <width>60</width>
+                   <width>63</width>
                    <height>24</height>
                   </size>
                  </property>
@@ -2604,6 +2646,9 @@ color: rgb(88,88,88,222);
                  <property name="whatsThis">
                   <string>top</string>
                  </property>
+                 <property name="autoFillBackground">
+                  <bool>true</bool>
+                 </property>
                  <property name="styleSheet">
                   <string notr="true">QPushButton{
 	color:rgb(74,74,74);
@@ -2611,12 +2656,15 @@ color: rgb(88,88,88,222);
 }
 QPushButton:hover{
 	color:orange;
+	background-color: transparent;
 }
 QPushButton:checked{
     color:rgb(1,1,1);
+	background-color: transparent;
 }
 QPushButton:focus:pressed {
 	 color:orange;
+	background-color: transparent;
 }
 </string>
                  </property>

@@ -2,7 +2,6 @@
 from qshot.qsix import unicode
 from qshot import PACKAGE_ROOT
 from qshot.qt import QtCore, QtGui
-from qshot.qsix import unicode
 def tr(x, text, *xxx):
 	return text
 
@@ -79,7 +78,7 @@ class Ui_MainWindow(object):
 		self.logoButton.setText(_fromUtf8(""))
 
 		icon1 = QtGui.QIcon()
-		icon1.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/qvisten/rulletrappen.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon1.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot/icons/icons/qvisten/rulletrappen.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.logoButton.setIcon(icon1)
 		self.logoButton.setIconSize(QtCore.QSize(48, 48))
 		self.logoButton.setFlat(True)
@@ -108,10 +107,11 @@ class Ui_MainWindow(object):
 
 		self.horizontalLayout_2 = QtGui.QHBoxLayout()
 		self.horizontalLayout_2.setContentsMargins(10, 0, -1, 8)
-		self.horizontalLayout_2.setSpacing(8)
+		self.horizontalLayout_2.setSpacing(12)
 		self.horizontalLayout_2.setObjectName(_fromUtf8("horizontalLayout_2"))
 
 		self.pageLink_Project = QtGui.QPushButton(self.top_navBar_scrollAreaWidgetContents)
+		self.pageLink_Project.setMinimumSize(QtCore.QSize(71, 0))
 		self.pageLink_Project.setMaximumSize(QtCore.QSize(71, 24))
 
 		palette = QtGui.QPalette()
@@ -305,18 +305,22 @@ class Ui_MainWindow(object):
 		self.pageLink_Project.setFont(font)
 		self.pageLink_Project.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.pageLink_Project.setStatusTip(_fromUtf8(""))
+		self.pageLink_Project.setAutoFillBackground(True)
 		self.pageLink_Project.setStyleSheet(_fromUtf8("QPushButton{\n"
 "	color:rgb(74,74,74);\n"
 "	background-color: transparent;\n"
 "}\n"
 "QPushButton:hover{\n"
 "	color:orange;\n"
+"	background-color: transparent;\n"
 "}\n"
 "QPushButton:checked{\n"
 "    color:rgb(1,1,1);\n"
+"	background-color: transparent;\n"
 "}\n"
 "QPushButton:focus:pressed {\n"
 "	 color:orange;\n"
+"	background-color: transparent;\n"
 "}\n"
 ""))
 		self.pageLink_Project.setCheckable(True)
@@ -330,6 +334,7 @@ class Ui_MainWindow(object):
 		self.horizontalLayout_2.addWidget(self.pageLink_Project)
 
 		self.pageLink_User = QtGui.QPushButton(self.top_navBar_scrollAreaWidgetContents)
+		self.pageLink_User.setMinimumSize(QtCore.QSize(59, 0))
 		self.pageLink_User.setMaximumSize(QtCore.QSize(59, 24))
 
 		palette = QtGui.QPalette()
@@ -522,18 +527,22 @@ class Ui_MainWindow(object):
 		font.setKerning(True)
 		self.pageLink_User.setFont(font)
 		self.pageLink_User.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.pageLink_User.setAutoFillBackground(True)
 		self.pageLink_User.setStyleSheet(_fromUtf8("QPushButton{\n"
 "	color:rgb(74,74,74);\n"
 "	background-color: transparent;\n"
 "}\n"
 "QPushButton:hover{\n"
 "	color:orange;\n"
+"	background-color: transparent;\n"
 "}\n"
 "QPushButton:checked{\n"
 "    color:rgb(1,1,1);\n"
+"	background-color: transparent;\n"
 "}\n"
 "QPushButton:focus:pressed {\n"
 "	 color:orange;\n"
+"	background-color: transparent;\n"
 "}\n"
 ""))
 		self.pageLink_User.setCheckable(True)
@@ -544,6 +553,7 @@ class Ui_MainWindow(object):
 		self.horizontalLayout_2.addWidget(self.pageLink_User)
 
 		self.pageLink_MyTasks = QtGui.QPushButton(self.top_navBar_scrollAreaWidgetContents)
+		self.pageLink_MyTasks.setMinimumSize(QtCore.QSize(50, 0))
 		self.pageLink_MyTasks.setMaximumSize(QtCore.QSize(50, 24))
 
 		palette = QtGui.QPalette()
@@ -736,18 +746,22 @@ class Ui_MainWindow(object):
 		font.setKerning(True)
 		self.pageLink_MyTasks.setFont(font)
 		self.pageLink_MyTasks.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.pageLink_MyTasks.setAutoFillBackground(True)
 		self.pageLink_MyTasks.setStyleSheet(_fromUtf8("QPushButton{\n"
 "	color:rgb(74,74,74);\n"
 "	background-color: transparent;\n"
 "}\n"
 "QPushButton:hover{\n"
 "	color:orange;\n"
+"	background-color: transparent;\n"
 "}\n"
 "QPushButton:checked{\n"
 "    color:rgb(1,1,1);\n"
+"	background-color: transparent;\n"
 "}\n"
 "QPushButton:focus:pressed {\n"
 "	 color:orange;\n"
+"	background-color: transparent;\n"
 "}\n"
 ""))
 		self.pageLink_MyTasks.setCheckable(True)
@@ -954,18 +968,22 @@ class Ui_MainWindow(object):
 		font.setKerning(True)
 		self.pageLink_Note.setFont(font)
 		self.pageLink_Note.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.pageLink_Note.setAutoFillBackground(True)
 		self.pageLink_Note.setStyleSheet(_fromUtf8("QPushButton{\n"
 "	color:rgb(74,74,74);\n"
 "	background-color: transparent;\n"
 "}\n"
 "QPushButton:hover{\n"
 "	color:orange;\n"
+"	background-color: transparent;\n"
 "}\n"
 "QPushButton:checked{\n"
 "    color:rgb(1,1,1);\n"
+"	background-color: transparent;\n"
 "}\n"
 "QPushButton:focus:pressed {\n"
 "	 color:orange;\n"
+"	background-color: transparent;\n"
 "}\n"
 ""))
 		self.pageLink_Note.setCheckable(True)
@@ -998,7 +1016,7 @@ class Ui_MainWindow(object):
 
 		self.pageLink_Pages = QtGui.QPushButton(self.top_navBar_scrollAreaWidgetContents)
 		self.pageLink_Pages.setMinimumSize(QtCore.QSize(63, 0))
-		self.pageLink_Pages.setMaximumSize(QtCore.QSize(60, 24))
+		self.pageLink_Pages.setMaximumSize(QtCore.QSize(63, 24))
 
 		palette = QtGui.QPalette()
 
@@ -1190,18 +1208,22 @@ class Ui_MainWindow(object):
 		font.setKerning(True)
 		self.pageLink_Pages.setFont(font)
 		self.pageLink_Pages.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.pageLink_Pages.setAutoFillBackground(True)
 		self.pageLink_Pages.setStyleSheet(_fromUtf8("QPushButton{\n"
 "	color:rgb(74,74,74);\n"
 "	background-color: transparent;\n"
 "}\n"
 "QPushButton:hover{\n"
 "	color:orange;\n"
+"	background-color: transparent;\n"
 "}\n"
 "QPushButton:checked{\n"
 "    color:rgb(1,1,1);\n"
+"	background-color: transparent;\n"
 "}\n"
 "QPushButton:focus:pressed {\n"
 "	 color:orange;\n"
+"	background-color: transparent;\n"
 "}\n"
 ""))
 		self.pageLink_Pages.setCheckable(True)
@@ -1311,7 +1333,7 @@ class Ui_MainWindow(object):
 "QPushButton:hover{color:orange;}"))
 
 		icon3 = QtGui.QIcon()
-		icon3.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/qshot/entities/User.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon3.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot/icons/qshot/entities/User.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.login_button.setIcon(icon3)
 		self.login_button.setIconSize(QtCore.QSize(14, 14))
 		self.login_button.setFlat(True)
