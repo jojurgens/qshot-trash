@@ -2,7 +2,6 @@
 from qshot.qsix import unicode
 from qshot import PACKAGE_ROOT
 from qshot.qt import QtCore, QtGui
-from qshot.qsix import unicode
 def tr(x, text, *xxx):
 	return text
 
@@ -187,8 +186,8 @@ class Ui_Form(object):
 		self.mainLayout.addWidget(self.widget)
 
 		self.retranslateUi(Form)
-		self.datePrevious.clicked.connect(self.dateEdit.stepDown)
-		self.dateNext.clicked.connect(self.dateEdit.stepUp)
+		QtCore.QObject.connect(self.datePrevious, QtCore.SIGNAL(_fromUtf8("clicked()")), self.dateEdit.stepDown)
+		QtCore.QObject.connect(self.dateNext, QtCore.SIGNAL(_fromUtf8("clicked()")), self.dateEdit.stepUp)
 		QtCore.QMetaObject.connectSlotsByName(Form)
 
 	def retranslateUi(self, Form):

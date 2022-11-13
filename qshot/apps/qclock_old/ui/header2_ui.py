@@ -2,7 +2,6 @@
 from qshot.qsix import unicode
 from qshot import PACKAGE_ROOT
 from qshot.qt import QtCore, QtGui
-from qshot.qsix import unicode
 def tr(x, text, *xxx):
 	return text
 
@@ -21,7 +20,7 @@ class Ui_Form(object):
 
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
-		Form.resize(755, 67)
+		Form.resize(755, 68)
 		Form.setStyleSheet(_fromUtf8(""))
 
 		self.mainLayout = QtGui.QVBoxLayout(Form)
@@ -29,6 +28,7 @@ class Ui_Form(object):
 		self.mainLayout.setObjectName(_fromUtf8("mainLayout"))
 
 		self.widget = QtGui.QWidget(Form)
+		self.widget.setAutoFillBackground(True)
 		self.widget.setStyleSheet(_fromUtf8("background-color:#243961"))
 		self.widget.setObjectName(_fromUtf8("widget"))
 
@@ -98,6 +98,16 @@ class Ui_Form(object):
 		self.horizontalLayout_2.setContentsMargins(-1, 9, -1, -1)
 		self.horizontalLayout_2.setObjectName(_fromUtf8("horizontalLayout_2"))
 
+		self.py3warning = QtGui.QPushButton(self.widget)
+		self.py3warning.setMinimumSize(QtCore.QSize(68, 0))
+		self.py3warning.setMaximumSize(QtCore.QSize(16777215, 16777215))
+		self.py3warning.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.py3warning.setStyleSheet(_fromUtf8("color: yellow"))
+		self.py3warning.setIconSize(QtCore.QSize(14, 14))
+		self.py3warning.setFlat(True)
+		self.py3warning.setObjectName(_fromUtf8("py3warning"))
+		self.horizontalLayout_2.addWidget(self.py3warning)
+
 		self.userCombo = SelectUserButton(self.widget)
 		self.userCombo.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.userCombo.setStyleSheet(_fromUtf8("QToolTip {color: black; background-color: rgb(255,255,225)}"))
@@ -107,7 +117,6 @@ class Ui_Form(object):
 		self.reloadButton = QtGui.QPushButton(self.widget)
 		self.reloadButton.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.reloadButton.setStyleSheet(_fromUtf8("QToolTip {color: black; background-color: rgb(255,255,225)}"))
-		self.reloadButton.setText(_fromUtf8(""))
 
 		icon1 = QtGui.QIcon()
 		icon1.addPixmap(QtGui.QPixmap(_fromUtf8(":/icons/actions/reload_blue.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
@@ -129,10 +138,12 @@ class Ui_Form(object):
 		Form.setWindowTitle(_translate("Form", "Form", None))
 		self.logoButton.setStatusTip(_translate("Form", "Have  you ever tried to eat a clock? It\'s very time consuming!", None))
 		self.label.setText(_translate("Form", "QClock", None))
+		self.py3warning.setText(_translate("Form", "Python 3  ", None))
 		self.userCombo.setToolTip(_translate("Form", "Select yourself here if QClock has failed to log you in", None))
 		self.userCombo.setStatusTip(_translate("Form", "Select yourself here if QClock has failed to log you in", None))
 		self.reloadButton.setToolTip(_translate("Form", "Reload list of hour entries", None))
 		self.reloadButton.setStatusTip(_translate("Form", "Reload list of hour entries", None))
+		self.reloadButton.setText(_translate("Form", "Reload", None))
 
 from qshot.gui.widgets.loginWidget import SelectUserButton
 import qshot.ui.icons_gui.gui_qrc

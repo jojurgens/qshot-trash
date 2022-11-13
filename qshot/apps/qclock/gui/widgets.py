@@ -4,7 +4,7 @@ import qshot
 from qshot import icons2 as qicons
 from qshot.apps.qclock_old.ui import header_ui
 from qshot.apps.qclock_old.ui import header2_ui
-from qshot.qt import QtGui, QtCore, qthelpers as qth
+from qshot.qt import QtGui, QtCore, Qt, qthelpers as qth
 from .. import config
 from qshot.qsix import unicode
 
@@ -18,17 +18,18 @@ class Header(QtGui.QWidget):
 		super(Header, self).__init__(parent)
 		if qshot._SHOW_OLD_QCLOCK_PAGE:
 			self.setFixedHeight(88)
-			self.ui = self.header = header_ui.Ui_Form()
+			self.ui = header_ui.Ui_Form()
 		else:
-			self.setFixedHeight(62)
-			self.ui = self.header = header2_ui.Ui_Form()
+			self.setFixedHeight(72)
+			self.ui = self.ui = header2_ui.Ui_Form()
 		app = qshot.get_app(self)
 		app._app_connect(self)
 
-		self.header.setupUi(self)
+		self.ui.setupUi(self)
+		if not qshot._PY3:
+			self.ui.py3warning.hide()
 		self.ui.logoButton.setIcon(qicons.launcher.clock.QIcon)
-
-		#self.header.widget.setFixedHeight(72)
+		self.ui.reloadButton.setIcon(qicons.actions.reload.QIcon)
 
 		self.ui.userCombo.setup(user['login'])
 		self.ui.userCombo.userSelectedSignal.connect(self.userChanged)
@@ -48,6 +49,12 @@ class Header(QtGui.QWidget):
 	def contextChanged(self, context):
 		if hasattr(self.ui, 'dateEdit'): # old gui only
 			qth.setValue(self.ui.dateEdit, context.date, blockSignals=True)
+
+	def showEvent(self, e):
+		self.ui.widget.setAutoFillBackground(True) # just Qt being silly
+		super(Header, self).showEvent(e)
+
+
 
 
 class SummaryWidget(QtGui.QWidget):

@@ -29,24 +29,19 @@ class ToolBar(qshot.entities.work.page.work_toolbar.ToolBar):
 						  parentLayout=self.mainLayout)
 		cb.clicked.connect(self.hideEmptyChanged)
 
-		try:
-			layout = self.mainLayout.children()[0]
-			layout.addWidget(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
-			                                   QtGui.QSizePolicy.Minimum))
-		except:
-			self.addWidget(qtw.Label(self, '                         ',
-				                     sizePolizy=[QtGui.QSizePolicy.Expanding,
-				                                 QtGui.QSizePolicy.Minimum]))
-		if qshot.DEBUGMODE and not qshot._SHOW_OLD_QCLOCK_PAGE:
-			from qshot.lib.qdebug.widgets import build_debugbar
-			bar = build_debugbar(self)
-			self.mainLayout.addWidget(bar)
-			self.mainLayout.addWidget(QtGui.QLabel('   '))
+		spacerWidget = QtGui.QWidget(self)
+		spacerWidget.setSizePolicy(QtGui.QSizePolicy.Expanding,
+								   QtGui.QSizePolicy.Preferred)
+		self.mainLayout.addWidget(spacerWidget)
+		qth.createSpacer(self.mainLayout, 1, 1, True)
 
 		qtw.PushButton(self, 'Add Activities',
 					   clicked = self.addActivities,
 					   styleSheet = qtstyle.STYLESHEET.BUTTON_CSS['blue'],
 					   parentLayout=self.mainLayout)
+
+	def add_spacer(self, *x, **xx):
+		pass
 
 	def hideEmptyChanged(self, state):
 		LOG.nag('hide_empty_changed')
