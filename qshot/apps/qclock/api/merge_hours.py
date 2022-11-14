@@ -139,12 +139,18 @@ def get_weekview_hours(user, week, hide_empty=False):
 	# -------------------------------------------------------------------------
 
 	def merge_fm_rows(fm_rows, merged_rows, default_days_dict):
+		##print(u'\n'.join([u'{id} {projectname} {activity_label}'
+		##				  ' (ac:{activity[id]}, hr: {id})'.format(**row)
+		##				  for row in fm_rows if row['activity_label']=='TECH FIX']))
 		for i, fm_row in enumerate(fm_rows):
+			##if fm_row['id']==23330: # fuck 200820
+			##	fm_row
 			key = fm_row['activity']['id']
 			if key not in merged_rows:
-				fm_activity_row = qdbg.FmActivityRow(fm_row) if qdbg.MAP_STUFF else fm_row
+				fm_activity_row = qdbg.FmActivityRow(fm_row.copy()) \
+					if qdbg.MAP_STUFF else fm_row.copy()
 				merged_rows[key] = fm_activity_row
-				fm_activity_row['id'] = key
+				fm_activity_row['id'] = int(key + 1000000)
 				fm_activity_row['days'] = default_days_dict.copy()
 				fm_activity_row['qa_hours_id'] = fm_row['id']
 				fm_activity_row['icon'] = \
