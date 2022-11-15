@@ -28,16 +28,6 @@ class Box2(q.QFrame):
 	def __init__(self, parent, boxObjectName, config_page,
 	             appPrefsPassToBox=None, height=None, **swallow):
 		self._log = loggers.getLogger('qshot.SIDEBAR.Box2.%s' % self.__class__.__name__)
-
-		# various debug..................................
-		parent = qth.assertParent(parent)
-		assert isinstance(boxObjectName, basestring)
-		if 'bx/' not in boxObjectName:
-			qshot.RAISE_HELL('box objectName')
-		if appPrefsPassToBox in (None, qshot.NULL):
-			qshot.RAISE_HELL('appPrefsPassToBox')
-		# ...............................................
-
 		super(Box2, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.widgets = []
