@@ -13,7 +13,7 @@ import qshot.api._base as api
 import qshot.sql.model as m
 import qshot.thumbnail
 
-from .find_versions import get_render_rootdir, find_filesystem_versions, get_subdirs
+from .find_versions_on_disk import get_render_rootdir, find_filesystem_versions, get_subdirs
 from .save_versions import save_versions
 
 from qshot import loggers
@@ -87,7 +87,7 @@ def scan_shot(project,
 	# --------------------------------------------------------------------------
 	tm = time.time()
 
-	# Resolve name strings, id ints, dicts to db_records, or use given db_record
+	# Resolve name strings, ids or dicts to db_records, or use given db_record
 	project = api.resolve('Project', project)
 	shot = api.resolve('Shot', shot,
 	                   project=project, joinedload=['versions'])

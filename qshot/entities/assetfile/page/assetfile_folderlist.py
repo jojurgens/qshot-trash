@@ -8,7 +8,7 @@ import qshot.qt
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.projexui
 import qshot.config.tasks.status as cnf_status
-import qshot.qt.projexui.widgets.xtreewidget.xtreewidget as xtree
+import qshot.qt.projexui.widgets.xtreewidget as xtree
 from qshot import loggers
 import qshot.gui.widgets.projectmenu as projectmenu
 from qshot.qt.widgets.lineEdit import ClearableLineEdit
@@ -113,7 +113,7 @@ class SearchListWidget(QtGui.QWidget):
 	def _onTextChanged(self, text):
 		text = text.split(',')
 		text = ', '.join(x.strip() for x in text)
-		self.listWidget.filterItems(text, filterColumnsHack=[0])
+		self.listWidget.filterItems(text, filterColumnsHack=0)
 
 	def load(self, *args, **kwargs):
 		self.listWidget.load(*args, **kwargs)
@@ -154,10 +154,6 @@ class FolderTreeWidget(xtree.XTreeWidget):
 		self._log.info("FolderTreeWidget.load('%s')" % projectname)
 		self.setCursor(Qt.WaitCursor)
 
-		# hackety hock - we set task/asset id on each item, then we'll use
-		# these two dicts to get hold of actual entity data
-		self.lazyAssModelHack = {}
-
 		self.projectname = projectname
 		self.clear()
 
@@ -178,28 +174,22 @@ class FolderTreeWidget(xtree.XTreeWidget):
 	def _recurseFolders(self, level, rootItem, entries):
 		if ':files' in entries:
 			return
-		##	for f in entries[':files']:
-		##		try:
-		##			fname = Path(f['path']).name
-		##		except:
-		##			fname = f.text
-		##		fileItem = QtGui.QTreeWidgetItem(rootItem, [fname])
-		##		#fileItem.setData(0, 0, {'type': 'asset_category', 'data': f})
-		##else:
 		foldernames = sorted([x for x in entries.keys()])
 		for fname in foldernames:
 			folderItem = QtGui.QTreeWidgetItem(rootItem)
 			if fname.endswith(':'):
-				folderItem.setData(0, Qt.DisplayRole, unicode(fname)+'/')
+				folderItem.setData(0, Qt.DisplayRole,
+								   unicode(fname)+'/')
 			else:
-				folderItem.setData(0, Qt.DisplayRole, unicode(fname))
-			folderItem.setData(1, Qt.EditRole, fname.path)
-			print(fname.path)
+				folderItem.setData(0, Qt.DisplayRole,
+								   unicode(fname))
+			folderItem.setData(self._filteredColumns[0],
+							   Qt.EditRole, fname.path)
+
 			self.setFirstItemColumnSpanned(folderItem, True)
 
 			fname.children = entries[fname]
 			fname.isfolder = True
-			#widget.lazyAssModelHack[stupidHack] = fname
 			self._recurseFolders(level+1, folderItem, entries[fname])
 
 	def selectionChanged(self, *selection):
@@ -207,7 +197,8 @@ class FolderTreeWidget(xtree.XTreeWidget):
 		items = self.selectedItems()
 		folders = []
 		for it in items: # it = items[0]
-			folderpath = it.data(1, QtCore.Qt.EditRole)
+			folderpath = it.data(self._filteredColumns[0],
+								 QtCore.Qt.EditRole)
 			if folderpath:
 				folders.append(folderpath)
 		if folders:

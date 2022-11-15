@@ -383,8 +383,8 @@ def _set_record_value(record, column, value, validate=True, placeholder_hack=Non
 	if value == qshot.NULL:
 		return qshot.NULL, None
 
-	if placeholder_hack is not None:
-		qshot.RAISE_HELL('placeholder_hack')
+	#if placeholder_hack is not None:
+	#	qshot.RAISE_HELL('placeholder_hack')
 	if placeholder_hack:
 		# Set value on SqlAlchemy record --------------------------------------
 		setattr(record, column, value)

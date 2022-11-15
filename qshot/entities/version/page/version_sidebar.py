@@ -7,7 +7,12 @@ import qshot.qt.qthelpers as qth
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 import qshot.gui.sidebar.sidebar_datebox as sidebar_datebox
-import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist
+
+if qshot.DEBUGMODE:
+	import qshot.gui.sidebar.sidebar_seqlist2 as sidebar_seqlist
+else:
+	import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist
+
 import qshot.entities.version.page.version_filter_presets as filter_presets
 import qshot.config.tasks as config_tasks
 

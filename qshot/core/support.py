@@ -34,13 +34,7 @@ class Environment(object):
 		# Look for studio arguments in sys.argvs
 		studio_path, kwargs = cls._parse_sys_argv(kwargs)
 
-		if projectname=='knutsen2': # qvisten hack
-			sys.path.insert(0, r'S:\pipeline\qscripts\studio\studio-2.4')
-			import studio
-			if '2.4' not in str(studio):
-				raise ImportError('A different version of the submit scripts has already been used.'
-				                  '\nPlease restart QShot, then go straight to Knutsen and submit the cache jobs')
-		elif studio_path:
+		if studio_path:
 			sys.path.insert(0, studio_path)
 			try:
 				import studio

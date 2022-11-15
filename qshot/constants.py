@@ -59,6 +59,7 @@ class actions:
 HAS_NOTES = 'has_notes'
 
 class deadline:
+	go_to_shot     = 'go_to_shot'
 	command        = 'command'
 	open_destdir   = 'open_destdir'
 	play           = 'play'

@@ -63,8 +63,3 @@ class DetailsPanelBase(QtGui.QWidget):
 		self._shotFormLoadSameAsMainGrid(parentRows = mainPage.ENTITY_LIST2,
 										 parentSelection = mainPage.selectedEntities(),
 										 parentFilters = mainPage.pageGrid.LOADER._currentFilters)
-
-		if qshot.DEV:
-			usdButton = QtGui.QPushButton('USD')
-			usdButton.clicked.connect(lambda *x: showUsd(self, 0, self.gui.verticalLayout_12, usdButton))
-			self.gui.verticalLayout_12.insertWidget(0, usdButton)

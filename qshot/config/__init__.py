@@ -3,10 +3,7 @@ import time, os, sys
 import socket as _socket
 import qshot
 from .projects import default_projects
-#import gui
-if not qshot._NO_GUI_PY3_HACK:
-	from qshot.config._stupid_gui_config import look
-##import qshot.qt.style.stylesheet.dark as style
+from qshot.config._stupid_gui_config import look
 
 
 MAIL = ['qshotmail@gmail.com', 'Qvisten123']
@@ -54,7 +51,7 @@ database = 'mysql' # changed to sqlite when running unittests
 
 # debug stuff
 _GUI_DEBUG = False
-_GUI_TIPS = qshot.DEV
+_GUI_TIPS = qshot.DEV2022
 _PRINT_TIMING = False
 FANCY_FASTLOAD_VERSIONS = 50
 SHOW_DUPE_BUTTON = True
@@ -80,7 +77,7 @@ debug = {
 }
 reload_dragon = debug['reload_dragon_create']
 
-if not qshot.DEV:
+if not qshot.DEV2022:
 	for k in list(debug.keys()):
 		debug[k] = False
 

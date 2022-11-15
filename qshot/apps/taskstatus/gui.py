@@ -121,7 +121,7 @@ class ToolBar(QtGui.QWidget):
 		self._buildSnapShotCombo()
 		self.toolBarLayout.addLayout(self.snapShotLayout)
 
-		if qshot.DEV:
+		if qshot.DEBUGMODE:
 			wingButton = debug.build_wing_button(self)
 			reloadButton = debug.build_reload_button(self)
 			logButton = debug.build_logwindow_button(self)

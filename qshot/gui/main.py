@@ -367,6 +367,11 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		# TODO: Move to PageLayout or something
 		self._log.debug('')
 		page_layout = self.pageManager.currentPage().GUI.page_layout
+		if what == 'all':
+			self.gui.widget.setVisible(not self.gui.widget.isVisible())
+			self.page().gui.toggleAllPanes()
+			return
+
 		if what=='header':
 			self.gui.widget.setVisible(not self.gui.widget.isVisible())
 		elif what=='sidebar':
@@ -386,7 +391,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 			if self.parts_of_gui_hidden:
 				self.showPopupThing('Panels hidden. Press § to show them again')
 			else:
-				self.hidePopupThing()
+				self.hidePopup()
 
 	#@qshot.catch_errors
 	def setFontSize(self, x='', processEvents=True):
@@ -493,6 +498,8 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 				('Ctrl+|',         lambda: window._hideThings('sidebar'),   'Toggle showing left sidebar'), # same as ` on Norwegian keyboards
 				('Shift+`',        lambda: window._hideThings('sidebar'),   'Toggle showing left sidebar'),
 				('Shift+|',        lambda: window._hideThings('sidebar'),   'Toggle showing left sidebar'), # same as ` on Norwegian keyboards
+				('Ctrl+Shift+`',   lambda: window._hideThings('all'),   'Toggle showing left sidebar'),
+				('Ctrl+Shift+|',   lambda: window._hideThings('all'),   'Toggle showing left sidebar'), # same as ` on Norwegian keyboards
 
 				('Ctrl+Left',      lambda: self.hotkeyPressed('Ctrl+Left'),  'Previous Something'),
 				('Ctrl+Right',     lambda: self.hotkeyPressed('Ctrl+Right'), 'Next Something'),
@@ -1051,5 +1058,10 @@ if __name__=='__main__':
 	# -testdb
 
 	# run with logging enabled, broadcast log and show LogWindow
-	# -log_broadcast -logwindow -loglevel DEBUG
+	# -log_broadcast -loglevel DEBUG -logwindow
+
+	# run with logging enabled and print to StdOut
+	# -log_print -loglevel DEBUG
+
+
 	launch()

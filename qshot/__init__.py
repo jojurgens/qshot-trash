@@ -14,8 +14,7 @@ from _qshot_bootstrap import (__version__, __doc_version__,
                               __id__,  __id2__,
                               ROOT, PACKAGE_ROOT, VENDOR_DIR,
                               LOCATION as _LOCATION, GUI_STYLE as _GUI_STYLE,
-                              KARDEMOMME_FIXES as _KARDEMOMME_FIXES,
-                              _NO_GUI_PY3_HACK)
+                              KARDEMOMME_FIXES as _KARDEMOMME_FIXES)
 
 from .lib.qpath import Path, PathStr
 from . import startup as _startup

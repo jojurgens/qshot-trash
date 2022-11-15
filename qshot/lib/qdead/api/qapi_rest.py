@@ -21,10 +21,15 @@ except ImportError:
 		urlopen
 	)
 
-logger = logging.getLogger(__name__)
-logger.setLevel(logging.DEBUG)
+LOG = logging.getLogger(__name__)
+LOG.setLevel(logging.INFO)
 
-QAPI_URL = 'https://api.qvisten.no/qapi-dev/v1'
+#QAPI_URL = 'http://stasjon109/qapi/v1'
+
+if 'dev' in __file__:
+	QAPI_URL = 'https://api.qvisten.no/qapi/v1'
+else:
+	QAPI_URL = 'https://api.qvisten.no/qapi/v1'
 
 def _dict_to_str(dct):
 	# Make a json friendly string, but without \" and shit
@@ -68,8 +73,8 @@ class DanielsFunkyWrapper(object):
 		return json.loads(str_payload)
 
 	def _call(self, request, data, timeout, decoder=None):
-		print('Send request to %s', request.original_url)
-		print('Post body: %s' %  _dict_to_str(data))
+		LOG.debug('Send request to %s' % request.original_url)
+		LOG.debug('Post body: %s' %  _dict_to_str(data))
 		start = time.time()
 
 		try:
@@ -81,7 +86,7 @@ class DanielsFunkyWrapper(object):
 				))
 
 			incoming = response.read()
-			print('Server returned (%s): %s', type(incoming), incoming)
+			LOG.debug('Server returned (%s): %s' % (type(incoming), incoming))
 
 			if decoder:
 				#print('Decoding payload with `%s`', decoder.__name__)
@@ -91,16 +96,16 @@ class DanielsFunkyWrapper(object):
 
 		# NOTE: Swallow bitter pills here if you want...
 		except HTTPError as e:
-			print('ERROR %s' % e)
+			LOG.error('ERROR %s' % e)
 			raise
 		except Exception as e:
-			print('ERROR %s' % e)
+			LOG.error('ERROR %s' % e)
 			raise
 
 		finally:
 			end = time.time()
 			duration = end - start
-			print('Call completed in %s', duration)
+			LOG.debug('Call completed in {:.2f} seconds'.format(duration))
 
 	def _request_factory(self, url, content_type=None):
 		r = Request(url)
@@ -122,7 +127,7 @@ def request(endpoint, args=None):
 		result = client.post(url, args)
 	else:
 		result = client.get(url, args)
-	print('INFO: Received data from server in {:.1f} seconds'.format(time.time()-tm))
+	#print('INFO: Received data from server in {:.1f} seconds'.format(time.time()-tm))
 	return result
 
 if __name__=='__main__':

@@ -153,7 +153,7 @@ class QClock(object):
 			'qclock_entries': qclock_entries,
 		    'activities': activities,
 		    'tasks': tasks
-		    }
+		}
 
 		# Fetch data from QCore and/or Qshot database if the relevant context
 		# values have changed. These are expensive operations, so we can't do
@@ -167,7 +167,7 @@ class QClock(object):
 			data['qclock_entries'] = \
 				self.api.get_weekview_entries(self.user, self.week, self.hide_empty)
 
-		if qshot._SHOW_OLD_QCLOCK_PAGE:
+		"""if qshot._SHOW_OLD_QCLOCK_PAGE:
 			if force or activities is None:
 				data['activities'] = self.api.get_activitity_hours(None, self.user,
 																   date=self.date)
@@ -181,8 +181,8 @@ class QClock(object):
 				data['user_tasks'] = self.api.get_user_tasks(self.user['id'])
 			else:
 				data['recent_tasks'] = self.context.recent_tasks
-				data['user_tasks'] = self.context.user_tasks
-		else:
+				data['user_tasks'] = self.context.user_tasks"""
+		if 1:
 			data.update({'activities': [], 'tasks': [],
 						 'recent_tasks': [], 'user_tasks': []})
 
@@ -268,34 +268,35 @@ class QClock(object):
 		widgets that also need to work with the Qshot version of this class"""
 		self._app_connect(widget)
 
-	def message_from_child(self, what_did, *args, **kwargs):
+	def message_from_child(self, action, *args, **kwargs):
 		"""
 		Lazy ass alternative to passing signals up from an widget all the
 		way up to the app, so that we don't have to chain a million QSignals.
 		Haven't decided yet how to do this properly - or if something like this
 		ought to be supported in the first place.
 		"""
-		self._log.info(what_did)
+		self._log.info(action)
 		if args:
 			assert len(args)==1
 			assert isinstance(args[0], dict)
 			assert not kwargs
 			kwargs = args[0]
+			str.encode
 
-
-		if what_did in (const.POPUP_COMMENT_CHANGED,
-						const.EDIT_WEEKVIEW,
-						const.FORM_SAVED):
-			# Auto create new activity for new month when user edits it in gui
+		if action in (const.POPUP_COMMENT_CHANGED,
+					  const.EDIT_WEEKVIEW,
+					  const.FORM_SAVED):
 			row = args[0]['rows'][0]
 			daystr = args[0]['column']
 			value = args[0]['value']
+
 			if row['source']=='qore' and row['days'][daystr].get('placeholder'):
+				# Auto create new activity for new month when user has edited one of the days in that new month in gui
 				if not value:
 					return
 				else:
-					self.add_weekview_activity(row['fm_project'], row['activity'], None)
-					self.refresh_context(qclock_entries=True)
+					self.add_weekview_activity_PLEASE_KILL_ME_NOW(daystr, row)
+					self.refresh_context(activities=True)
 					row = [x for x in self.context.qclock_entries if row['id']==x['id']][0]
 
 			self.syncer._weekview_edited(what = args[0].get('what', 'hours'),
@@ -303,45 +304,84 @@ class QClock(object):
 										 value = args[0]['value'],
 										 rows = [row])
 
-		elif what_did==const.WEEK_CHANGED:
+		elif action==const.WEEK_CHANGED:
 			if kwargs['week'] != self.week:
 				self.set_context(week=kwargs['week'], force=True)
 
-		elif what_did==const.HIDE_EMPTY_CHANGED:
+		elif action==const.HIDE_EMPTY_CHANGED:
 			self.hide_empty = kwargs['hide_empty']
 			self.refresh_context(qclock_entries=True)
 
-		elif what_did==const.RETIRED_WORK:
+		elif action==const.RETIRED_WORK:
 			self.refresh_context(tasks=True)
 
-		elif what_did==const.COPY_PREVIOUS_WEEK:
+		elif action==const.COPY_PREVIOUS_WEEK:
 			return self.copy_previous_week()
 
-		#elif what_did in (const.EDIT_WEEKVIEW, const.FORM_SAVED):
+		#elif action in (const.EDIT_WEEKVIEW, const.FORM_SAVED):
 		#	self.weekview_edited(**kwargs)
 
-		elif what_did==const.SHOW_ADD_ACTIVITIES_DIALOG:
+		elif action==const.SHOW_ADD_ACTIVITIES_DIALOG:
 			self.window.showAddActivitiesDialog()
 
-		elif what_did==const.ADD_WEEKVIEW_ACTIVITY:
+		elif action==const.ADD_WEEKVIEW_ACTIVITY:
 			self.add_weekview_activity(**kwargs)
 
-		elif what_did in (const.ADD_RECENT_TASK,
-						  const.ADD_USER_TASK):
+		elif action in (const.ADD_RECENT_TASK,
+						const.ADD_USER_TASK):
 			self.add_weekview_activity(fm_project=None, activity=None,
-									   task=kwargs['task'])
+									   tasks=kwargs['tasks'])
 			self.refresh_context(tasks = True)
 
-		elif what_did=='subTabs_lazyWidgetBuilt':
+		elif action=='subTabs_lazyWidgetBuilt':
 			self.window._formBuilt(**args[0])
 
 		else:
-			raise Exception('Unknown operation: %s' % what_did)
+			raise Exception('Unknown operation: %s' % action)
 
 	something_happened = message_from_child
 	execute_command = message_from_child
 
-	def add_weekview_activity(self, fm_project, activity, task):
+	def _check_activity_ended(self, activity):
+		if activity and activity['ended_task']:
+			self.window.showError("Activity '%s' has ended."
+								  "\nPlease talk to the production department"
+								  " if you believe this is wrong."
+								  % activity['label'].capitalize())
+			return True
+		return False
+
+	def add_weekview_activity_PLEASE_KILL_ME_NOW(self, daystr, row):
+		"""
+		Refactoring the previous stupid `App.add_weekview_activity()` so it doesnt
+		just add at activities at beginning of week, which is usless for weeks
+		where the month changes in the middle of the week"""
+		if self._check_activity_ended(row['activity']):
+			return
+
+		if daystr:
+			date = row['days'][daystr]['date']
+		elif self.context.week==dt.date.today().isocalendar()[1]:
+			# Context is current week, so just create a TaskWork entry for today
+			date = dt.date.today()
+		else:
+			# Get the first day of active week
+			datestr = '%i-%i-1' % (dt.date.today().year, self.context.week)
+			date = dt.datetime.strptime(datestr, "%Y-%W-%w")
+
+		from .api import qore_activities
+		self._log.debug('Adding new activity')
+
+		activity = qore_activities.add_fm_activity_hours_row(
+			project = row['fm_project'],
+			activity = row['activity'],
+			user = self.context.user,
+			year = date.year,
+			month = date.month
+		)
+
+
+	def add_weekview_activity(self, fm_project, activity, tasks):
 		"""Create row for given activity in qa_hours table on current user/month
 
 		TODO:
@@ -349,26 +389,33 @@ class QClock(object):
 		* Assert that current user is allowed to add given activity.
 		  I don't think this supported in Qore, so we'll need to roll our own.
 		"""
-		if activity and activity['ended_task']:
-			self.window.showError("Activity '%s' has ended."
-								  "\nPlease talk to the production department"
-								  " if you believe this is wrong."
-								  % activity['label'].capitalize())
+		if self._check_activity_ended(activity):
 			return
+##		self._do_add_weekview_activity(fm_project, activity, tasks)
+##
+##	def _do_add_weekview_activity(self, fm_project, activity, tasks):
+		# Extra method that serves no purpose, apart from fixing
+		# a problem with WingIDE. Sorry :-O
 
-		# Just create a task on current day - or first day of selected week
+		# Just create activities on current day - or first day of selected week
 		if self.context.week==dt.date.today().isocalendar()[1]:
 			# Context is current week, so just create a TaskWork entry for today
 			date = dt.date.today()
 		else:
 			# Get the first day of active week
-			date = dt.datetime.strptime('%i-%i-1' % (dt.date.today().year,
-													 self.context.week),
-										"%Y-%W-%w")
-		if task:
-			qshot.api.taskwork.find_or_create(user = self.context.user,
-											  task = task,
-											  date = date)
+			datestr = '%i-%i-1' % (dt.date.today().year, self.context.week)
+			date = dt.datetime.strptime(datestr, "%Y-%W-%w")
+
+		if tasks:
+			count = len(tasks)
+			self._log.debug('Start creating %i TaskWork entr%s'
+					  % (count, 'y' if count==1 else 'ies'))
+			assert isinstance(tasks, (list, tuple))
+			for task in tasks:
+				qshot.api.taskwork.find_or_create(user = self.context.user,
+												  task = task, date = date)
+			self._log.debug('Finished creating %i TaskWork entr%s'
+							% (count, 'y' if count==1 else 'ies'))
 		else:
 			#raise NotImplementedError('add_weekview_activity')
 			from .api import qore_activities
@@ -501,13 +548,13 @@ class CallbackHell(object):
 		self.window.showPopup(result['message'], timeout=3000,
 							  parent=self.window.header)
 		if row['source']=='qshot':
-			refresh_callback = lambda: self._refresh_grid_after_save(what, daystr,
-																	 value, rows)
+			refresh_callback = \
+				lambda: self._refresh_grid_after_save(what, daystr,
+													  value, rows)
 			self.sync_tasks(user_id = current_activity['user']['id'],
 							date = current_activity['date'],
 							current_activity = current_activity,
-							refresh_callback = refresh_callback
-							)
+							refresh_callback = refresh_callback)
 		else:
 			self._refresh_grid_after_save(what, daystr, value, rows)
 
@@ -702,7 +749,7 @@ def _argparser():
 
 
 def window_factory(parent=None, filters=None, splashscreen=True,
-				   report_exceptions='dev' not in __file__,
+				   report_exceptions=not qshot.DEV2022,
 				   app_class=QClock, exec_=True, show=True):
 	if qshot._SHOW_NEW_QCLOCK_PAGE is None or qshot._SHOW_OLD_QCLOCK_PAGE is None:
 		raise Exception('sljkdklsjdow9dj')

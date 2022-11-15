@@ -1,14 +1,11 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime, argparse as _argparse
 
-if sys.version_info.major==3:
+if sys.version_info.major==3 or os.name == 'posix':
 	import pymysql
 	pymysql.install_as_MySQLdb()
-	_NO_GUI_PY3_HACK = True
-else:
-	_NO_GUI_PY3_HACK = False
 
-__version__ = '3.8.0d'
+__version__ = '3.8.1'
 
 if 'maya' in __file__:
 	# alpha deploy system
@@ -91,12 +88,18 @@ def global_argparse(groups='all', name='', experimental=False):
 		parser.add_argument('-gui_options', type = str, help=_argparse.SUPPRESS) # not in use yet
 
 		gr = parser.add_argument_group('QShot Gui')
-		gr.add_argument('-style', default = 'dark',
+		gr.add_argument('-style',
+						default = 'dark',
 						choices = ['dark', 'light'],
 						type = str.lower,
 						help = 'Gui only. What Qt style to use.')
 
-		gr.add_argument('-qt', default='pyqt4',
+		gr.add_argument('-motif',
+						action = 'store_true',
+						help = _argparse.SUPPRESS) # Ugly Qshot!
+
+		gr.add_argument('-qt',
+						default='pyqt4',
 						choices=['pyqt4', 'pyqt5', 'pyside', 'pyside2'],
 						type = str.lower,
 						help=('Gui only, Choose which Qt wrapper to use. Qshot will select'
@@ -220,11 +223,11 @@ HOSTNAME = socket.gethostname().lower()
 # has been disabled or a very long while, so we are keeping it off, to
 # avoid unintended side effects due to changes that have been made since.
 # All occurences of qshot.DEV will be replaced with the stuff below
-DEV = False #USERNAME=='jo.jurgens' and 'dev' in __file__
+DEV = USERNAME in ('jo.jurgens', 'jo') and ('dev' in __file__ or 'beta' in __file__)
 
 
 # Enable stuff that may fail
-DEV2022 = USERNAME=='jo.jurgens' and 'dev' in __file__
+DEV2022 = USERNAME in ('jo.jurgens', 'jo') and ('dev' in __file__ or 'beta' in __file__)
 
 # Friendly debug stuff and gui helpers without side effects
 DEBUGMODE = DEV2022

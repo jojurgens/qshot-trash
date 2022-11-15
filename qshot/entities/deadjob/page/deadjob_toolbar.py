@@ -39,16 +39,6 @@ class ToolBar(ToolBar):
 
 		qtw.Label('  ', parentLayout=self)
 
-		self.openButton = qtw2.PushButton(
-			self,
-			text = 'Output Folder' if isRenderPage else '',
-			icon = qicons.folder_open.getQIcon(),
-			objectName = 'qubeOpenOutDir',
-			flat = True,
-			tip = 'Open output folder',
-			clicked = lambda x: self.signal_command.emit(c.deadline.open_destdir, {}),
-			parentLayout = self)
-
 		self.playButton = qtw2.PushButton(
 			self,
 			text = 'Play' if isRenderPage else '',
@@ -57,21 +47,6 @@ class ToolBar(ToolBar):
 			flat = True,
 			tip = 'Play in Rv',
 			clicked = lambda x: self.signal_command.emit(c.deadline.play, {}),
-			parentLayout = self)
-
-		def setGrouping(*x):
-			from qshot.qgrid.grouping import GroupingDialog
-			dlg = GroupingDialog(self, self.page.app18, self.page.pageGrid)
-			dlg.show()
-
-		self.groupingButton = qtw2.PushButton(
-			self,
-			text = 'Grouping',
-			icon = qicons.Icon(qshot.ROOT + '/qgrid2/icons/16/grouping-no-arrow.png').getQIcon(),
-			objectName = 'qubePlay',
-			flat = True,
-			tip = 'Set grid grouping',
-			clicked = setGrouping,
 			parentLayout = self)
 
 		self.playbackMenuButton = qtw2.PushButton(
@@ -86,6 +61,32 @@ class ToolBar(ToolBar):
 		self.playbackMenuButton.setMenu(self.playbackMenu)
 		self.playbackMenu.settingChanged.connect(self._setPlayerIcon)
 		self._setPlayerIcon()
+
+
+		def setGrouping(*x):
+			from qshot.qgrid.grouping import GroupingDialog
+			dlg = GroupingDialog(self, self.page.app18, self.page.pageGrid)
+			dlg.show()
+		self.groupingButton = qtw2.PushButton(
+			self,
+			text = 'Grouping',
+			icon = qicons.Icon(qshot.ROOT + '/qgrid2/icons/16/grouping-no-arrow.png').getQIcon(),
+			objectName = 'qubePlay',
+			flat = True,
+			tip = 'Set grid grouping',
+			clicked = setGrouping,
+			parentLayout = self)
+
+		self.openButton = qtw2.PushButton(
+			self,
+			text = 'Output Folder' if isRenderPage else '',
+			icon = qicons.folder_open.getQIcon(),
+			objectName = 'qubeOpenOutDir',
+			flat = True,
+			tip = 'Open output folder',
+			clicked = lambda x: self.signal_command.emit(c.deadline.open_destdir, {}),
+			parentLayout = self)
+
 
 		if not isRenderPage:
 			[b.setFixedSize(24,24) for b in (self.groupingButton,self.openButton, self.playButton)]

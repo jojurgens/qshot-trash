@@ -15,23 +15,32 @@ from qshot.entities.deadjob.page import STATUS_ROWCOLORS, QUBE_ICONS
 from qshot import qgrid
 
 
-
+COLORS = {
+	'dark': {
+		'framecount': Color2([47, 63, 63]),
+	}
+}
 def getColors2019(self, painter, option, index, columnConfig,
 				  itemX=None, colConfigX=None, rowDataX=None, cellDataX=None):
 	args = locals().copy(); args.pop('self')
+	colors = COLORS['dark']
 	fontColor, backgroundColor = \
 		qgrid.delegates.BaseDelegate.getColors2019(self, **args)
 
 	colname = columnConfig.code
 	customBgColor = False
 	if colname in ('waiting', 'fucked', 'running', 'complete', 'chunks'):
-		backgroundColor = Color2([47, 63, 63])
+		qshot.RAISE_HELL('old qube colors')
+		backgroundColor = colors['framecount']
+		qshot.RAISE_HELL('old qube colors')
 		customBgColor = True
 	elif colname in ('cpu_hours','work_avg'):
+		qshot.RAISE_HELL('old qube colors')
 		backgroundColor = Color2([78, 69, 92])
 
 		customBgColor = True
 	elif colname in ('week', 'timesubmit', 'timestart', 'timecomplete'):
+		qshot.RAISE_HELL('old qube colors')
 		#backgroundColor = Color2([61, 89, 170])
 		backgroundColor = Color2([55, 66, 99])
 		customBgColor = True

@@ -119,10 +119,6 @@ def getQubeFilters(self, values):
 		elif rendertype=='Ass':
 			filters.append(['rendertype', 'is', 'ass'])
 
-	if qshot.debug.PRINTING.sb_getQubeFilters:
-		import pprint
-		print('='*100)
-		pprint.pprint(conditions)
 	return conditions
 
 def qubeSetEnabledWidgets(self):

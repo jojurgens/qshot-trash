@@ -1,13 +1,17 @@
 from  __future__ import absolute_import
 
 import pprint
+import qshot
 from qshot.qt import QtGui, QtCore, Qt, BlockAppSignals
 import qshot.qt.qtwidgets2 as qtw
-from qshot.qt.projexui.widgets.xtreewidget import xtreewidget
+import qshot.qt.qthelpers as qth
+from qshot.qt.projexui.widgets import xtreewidget
 from qshot.qt.widgets import lineEdit
+from qshot.api.project import guess_project_icon, get_project_icon
 from qshot import icons2 as qicons
 from qshot.qt import qtawesome
-SHOW_DEBUG_LABEL = False
+
+SHOW_DEBUG_LABEL = 'dev' in __file__.lower()
 
 try:
 	from ...config import constants as const
@@ -15,17 +19,19 @@ except ValueError:
 	# This error usually occurs when running app directly, rather than from QClock
 	from qshot.apps.qclock.config import constants as const
 
+
 class ItemList(QtGui.QWidget):
-	"""Trying out a bunch of things witt this widget..."""
-	def __init__(self, parent, what, columnName):
+	_checkBoxConfigs = []
+	_defaultValues = {}
+	_singleSelect = True
+
+	def __init__(self, parent, what, columnName, guiState=None):
 		super(ItemList, self).__init__(parent)
 		self.setObjectName('ItemList-%s' % what)
-		self.state = {
-			'selected': None,
-			'searchText': ''
-		}
+		self.guiState = guiState or {}
+		self.checkBoxes = {}
 
-		from .activity_panel import get_app # py3 absolute imports can go to hell
+		from .activity_panel import get_app
 		self.app = get_app(self)
 		self.app.subscribe(self, what)
 
@@ -40,18 +46,25 @@ class ItemList(QtGui.QWidget):
 	def build(self):
 		self._buildWidgets()
 		self._buildLayout()
+		self.setGuiState()
 		self._connectSignals()
 
 	def _buildWidgets(self):
 		self.searchLine = lineEdit.ClearableLineEdit(self)
 		self.searchLine.setPlaceholderText('Filter %s' % self._what)
 		self._buildListWidget()
+
+		if self._checkBoxConfigs:
+			for prop, label in self._checkBoxConfigs:
+				box = qtw.CheckBox(self, label, styleSheet='green')
+				self.checkBoxes[prop] = box
+
 		if SHOW_DEBUG_LABEL:
 			self.debugLabel = QtGui.QLabel()
 			self.debugLabel.setStyleSheet('color:grey')
 
 	def _buildListWidget(self):
-		self.listWidget = xtreewidget.XTreeWidget(self)
+		self.listWidget = xtreewidget.XTreeWidget2(self)
 		header = xtreewidget.XTreeWidgetItem(['',"Name"])
 		self.listWidget.setHeaderItem(header)
 
@@ -62,158 +75,176 @@ class ItemList(QtGui.QWidget):
 		self.listWidget.setHoverMode(xtreewidget.XTreeWidget.HoverMode.HoverItems)
 		self.listWidget.setHoverBackground(QtGui.QBrush(QtGui.QColor('darkgreen')))
 		self.listWidget.setFilteredColumns([0])
+		self.listWidget.setDefaultItemHeight(20)
+		if not self._singleSelect:
+			self.listWidget.setSelectionMode(QtGui.QAbstractItemView.ExtendedSelection)
 
 	def _buildLayout(self):
 		self.mainLayout = QtGui.QVBoxLayout(self)
 		self.mainLayout.addWidget(self.searchLine)
 		self.mainLayout.addWidget(self.listWidget)
+		if self.checkBoxes:
+			for prop, label in self._checkBoxConfigs:
+				self.mainLayout.addWidget(self.checkBoxes[prop])
 		if SHOW_DEBUG_LABEL:
 			self.mainLayout.addWidget(self.debugLabel)
 
+	def setGuiState(self, blockSignals=None):
+		state = self.guiState
+
+		if state.get('searchText'):
+			qth.setValue(self.searchLine, state['searchText'], blockSignals)
+
+		for propt, checkBox in self.checkBoxes.items():
+			value = state.get(propt, self._defaultValues.get(propt, 0))
+			qth.setValue(checkBox, value, blockSignals)
+			state[propt] = value
+
 	def _connectSignals(self):
 		self.searchLine.textChanged.connect(self._searchTextChanged)
-		self.listWidget.itemClicked.connect(self.itemClicked)
+		self.listWidget.selectionChangedData.connect(self._selectionChanged)
+		self.listWidget.collapsed.connect(self._itemsExpandedCollapsed)
+		self.listWidget.expanded.connect(self._itemsExpandedCollapsed)
+
+		if self.checkBoxes:
+			for propt, box in self.checkBoxes.items():
+				box.clicked.connect(
+					lambda checkState, prp=propt: self._filtersChanged(prp, checkState))
 
 	def _propsChanged(self, props):
 		self.props = props
-		self.listWidget.clear()
 		rows = self._applyFilters(self.props[self._what])
 		self.refreshList(rows)
 		if SHOW_DEBUG_LABEL:
-			self.debugLabel.setText(str(props['_updated']))
+			self.debugLabel.setText(str(props['_pushed']))
 
 	def _applyFilters(self, rows):
 		return rows
 
 	def refreshList(self, rows):
+		collapsed = self.guiState.get('collapsed')
 		with BlockAppSignals():
-			self.listWidget.clear()
-			for entry in rows:
+			self.clear()
+			for i, entry in enumerate(rows): ## (enumerate is just for debug here)
 				# Filter what rows will be displayed so that we hide inactive or
 				# none-qshot items where applicable. This ought to be done inside
 				# the listWidget, but I'm to lazy to figure out how
 				self.addItem(entry)
+			if self.guiState.get('searchText'):
+				self.listWidget.filterItems(self.guiState['searchText'])
+			self.restoreSelection()
+			if collapsed:
+				self.listWidget.collapseItems(collapsed, expandOthers=True)
+
+	def restoreSelection(self):
+		if self.listWidget._previousSelectionForReal:
+			self.listWidget.selectByValue(
+				self.listWidget._previousSelectionForReal_text)
+			data = self.listWidget.selectedData()
+			if data and self._singleSelect:
+				data = data[0]
+			self.app.message_from_child(const.ITEM_CLICKED,
+										{'what': self._what, 'value': data})
 
 	def addItem(self, entry):
+		tree = self.listWidget
 		text = self._displayValue(entry)
-		item = xtreewidget.XTreeWidgetItem(self.listWidget, [self._displayValue(entry)])
-		item.setData(1, Qt.UserRole, entry) # used when emitting selection
-		item.setData(1, Qt.EditRole, text) # used for filtering text
+		item = xtreewidget.XTreeWidgetItem(tree, [text])
+		item.setData(tree._dataColumn, Qt.UserRole, entry) # used when emitting selection
 		icon = self._getIcon(entry)
 		if icon:
 			item.setIcon(0, icon)
 		self.listWidget.setFirstItemColumnSpanned(item, True) # meh
 		return item
 
+	def clear(self):
+		self.listWidget._clearXTreeWidget()
+
 	def _displayValue(self, data):
 		return data[self._columnName]
 
 	def _getIcon(self, data):
-		pass
+		icon = data['icon']
+		if isinstance(icon, QtGui.QIcon):
+			return icon
+		elif isinstance(icon, qicons.Icon):
+			return icon.QIcon
+		elif icon:
+			icon = qicons.Icon(icon).QIcon
 
-	def _changedFilters(self, what, state):
-		self.state[what] = state
+	def _filtersChanged(self, what, state):
+		self.guiState[what] = state
 		rows = self._applyFilters(self.props[self._what])
 		self.refreshList(rows)
-		self.setToolTip(pprint.pformat(self.state))
+		#self.setToolTip(pprint.pformat(self.guiState))
 
 	def _searchTextChanged(self, text):
-		self.state['searchText'] = text
-		self.listWidget.filterItems(self.state['searchText'])
-		self.setToolTip(pprint.pformat(self.state))
+		self.guiState['searchText'] = text
+		self.listWidget.filterItems(text)
+		#self.setToolTip(pprint.pformat(self.guiState))
 
-	def itemClicked(self, item):
-		self.state['selected'] = item.data(1, Qt.UserRole)
-		self.app.message_from_child(const.ITEM_CLICKED, {'what': self._what,
-														 'value': item.data(1, Qt.UserRole)})
+	def _selectionChanged(self, data):
+		self.guiState['selected'] = self.listWidget._previousSelectionForReal_text
+
+		if data:
+			data = data[0] if self._singleSelect else data
+
+		self.app.message_from_child(const.ITEM_CLICKED,
+									{'what': self._what,
+									 'value': data})
+		#self.setToolTip(pprint.pformat(self.guiState))
+
+	def _itemsExpandedCollapsed(self, indexes):
+		self.guiState['expanded'], self.guiState['collapsed'] = \
+			self.listWidget.expandedCollapsedItems(textOnly=True)
 
 
 class ProjectList(ItemList):
-	def __init__(self, parent, what, columnName):
-		super(ProjectList, self).__init__(parent, what, columnName)
-		self.state['qshotOnly'] = False
-
-	def build(self):
-		super(ProjectList, self).build()
-		self.qshotOnlyCheckbox = QtGui.QCheckBox('Qshot %s Only' % self._what.capitalize())
-		self.qshotOnlyCheckbox.setChecked(self.state['qshotOnly'])
-		self.mainLayout.addWidget(self.qshotOnlyCheckbox)
-		self.qshotOnlyCheckbox.clicked.connect(
-			lambda x: self._changedFilters('qshotOnly', x))
-		if 'ProjectList' in str(self):
-			self.mainLayout.addWidget(qtw.Label(''))
+	_checkBoxConfigs = [
+		('qshotOnly', 'Qshot Projects Only'),
+	]
 
 	def _applyFilters(self, rows):
 		rows = super(ProjectList, self)._applyFilters(rows)
 		rows2 = []
 		for row in rows:
-			if self.state['qshotOnly'] and not row['_is_qshot']:
+			if self.guiState.get('qshotOnly') and not row['_is_qshot']:
 				continue
 			rows2.append(row)
 		return rows2
 
 
 class ActivityList(ProjectList):
-	def __init__(self, parent, what, columnName):
-		super(ActivityList, self).__init__(parent, what, columnName)
-		self.state['activeOnly'] = True
+	_checkBoxConfigs = [
+		('activeOnly', 'Hide Finished'),
+		('qshotOnly', 'Qshot Activities Only'),
+	]
+	_defaultValues = {
+		'activeOnly': True
+	}
+
+	def __init__(self, parent, what, columnName, guiState):
+		super(ActivityList, self).__init__(parent, what, columnName, guiState)
 		self._rootItems = {}
-
-	def build(self):
-		super(ActivityList, self).build()
-		self.activeOnlyCheckbox = QtGui.QCheckBox('HIde Finished')
-		self.activeOnlyCheckbox.setChecked(self.state['activeOnly'])
-
-		self.mainLayout.addWidget(self.activeOnlyCheckbox)
-		self.activeOnlyCheckbox.clicked.connect(
-			lambda x: self._changedFilters('activeOnly', x))
 
 	def _applyFilters(self, rows):
 		rows = super(ActivityList, self)._applyFilters(rows)
 		rows2 = []
 		for row in rows:
-			if self.state['activeOnly'] and not row['_is_active']:
+			if self.guiState['activeOnly'] and not row['_is_active']:
 				continue
 			rows2.append(row)
 		return rows2
 
-	def _getIcon(self, entry):
-		qshot_enity_type = (entry['qs_entity_type'] or '').lower()
-		if qshot_enity_type.lower()=='asset':
-			asset_type = (entry['qs_asset_type'] or '').lower()
-			if asset_type == 'char':
-				return qicons.qshot.action_pose.QIcon
-			elif asset_type=='set':
-				return qtawesome.icon('ph.house', color='white', opacity=0.7)
-			return qicons.shotgun.Asset.QIcon
-		elif qshot_enity_type.lower()=='sequence':
-			return qicons.shotgun.Shot.QIcon
-		else:
-			return qicons.shotgun.Task.QIcon
-
-	def refreshList(self, rows):
-		with BlockAppSignals():
-			self.listWidget.clear()
-			self._rootItems = {}
-			for entry in rows:
-				# Filter what rows will be displayed so that we hide inactive or
-				# none-qshot items where applicable. This ought to be done inside
-				# the listWidget, but I'm to lazy to figure out how
-				self.addItem(entry)
-
 	def addItem(self, entry):
-		if entry['qs_entity_type'] and entry['qs_asset_type']:
-			parent = self._getRootItem('qshot_asset')
-		elif entry['qs_entity_type']:
-			parent = self._getRootItem('qshot_shot')
-		else:
-			parent = self._getRootItem('qore_activity')
+		parent = self._getRootItem(entry['listwidget_group'])
 
 		text = self._displayValue(entry)
 		item = xtreewidget.XTreeWidgetItem(parent, [self._displayValue(entry)])
-		item.setData(1, Qt.UserRole, entry) # used when emitting selection
+		item.setData(0, Qt.UserRole, entry) # used when emitting selection
 		item.setData(1, Qt.EditRole, text) # used for filtering text
-		if entry['_is_added'] or not entry['_is_active']:
+		#if entry['_is_added'] or 
+		if not entry['_is_active']:
 			item.setData(0, Qt.ForegroundRole, QtGui.QBrush(QtGui.QColor('grey'))) # used for filtering text
 			item.setDisabled(True)
 			item.setFlags(Qt.NoItemFlags)
@@ -223,33 +254,36 @@ class ActivityList(ProjectList):
 		self.listWidget.setFirstItemColumnSpanned(item, True) # meh
 		return item
 
+	def clear(self):
+		super(ActivityList, self).clear()
+		self._rootItems = {}
+
 	def _getRootItem(self, what):
 		rootItems = {
-			'qshot_shot': 'Qshot Shot Tasks',
-			'qshot_asset': 'Qshot Asset Tasks',
-			'qore_activity': 'Qore Activities'
+			'sequence': 'Qshot Seq Tasks',
+			'asset': 'Qshot Asset Tasks',
+			'qore': 'Qore Activities'
 		}
 		if what not in self._rootItems:
-			item = xtreewidget.XTreeWidgetItem(self.listWidget, [rootItems[what]])
+			item = xtreewidget.XTreeWidgetItem(self.listWidget,
+											   [rootItems[what]])
 			self.listWidget.setFirstItemColumnSpanned(item, True) # meh
 			self._rootItems[what] = item
 			item.setExpanded(True)
 		return self._rootItems[what]
 
-	def itemClicked(self, item):
-		if item.data(1, Qt.UserRole):
-			super(ActivityList, self).itemClicked(item)
-
-
-
 class TaskList(ItemList):
+	_checkBoxConfigs = [
+		('activeTasksOnly', 'Active tasks only'),
+		('hideFinal', 'Hide final'),
+	]
+	_defaultValues = {
+		'hideFinal': True
+	}
+	_singleSelect = False
+
 	def __init__(self, *args, **kwargs):
 		super(TaskList, self).__init__(*args, **kwargs)
-		self.state.update({
-			'hideFinal': False,
-			'activeTasksOnly': True,
-			'userTasksOnly': False,
-		})
 		from qshot.icons2 import shotgun
 		from qshot.config.tasks import get_all_statuses
 
@@ -257,33 +291,11 @@ class TaskList(ItemList):
 		self._iconCache = {x.code: x.icon.QIcon for x in statuses}
 		self._iconCache['default'] = shotgun.Task.QIcon
 
-	def _buildWidgets(self):
-		super(TaskList, self)._buildWidgets()
-		self.hideFinalCheckBox = QtGui.QCheckBox('Hide Final')
-		self.hideFinalCheckBox.setChecked(self.state['hideFinal'])
-
-		self.activeOnlyCheckBox = QtGui.QCheckBox('Active tasks only')
-		self.activeOnlyCheckBox.setChecked(self.state['activeTasksOnly'])
-
-		self.userTasksCheckBox = QtGui.QCheckBox('My Tasks Only')
-		#self.userTasksCheckBox.setChecked(self.state['userTasksOnly'])
-		#self.userTasksCheckBox.setEnabled(False)
-		self.userTasksCheckBox.hide()
-
-	def _buildLayout(self):
-		super(TaskList, self)._buildLayout()
-		self.mainLayout.addWidget(self.activeOnlyCheckBox)
-		self.mainLayout.addWidget(self.hideFinalCheckBox)
-		self.mainLayout.addWidget(self.userTasksCheckBox)
-
-	def _connectSignals(self):
-		super(TaskList, self)._connectSignals()
-		self.hideFinalCheckBox.clicked.connect(
-			lambda x: self._changedFilters('hideFinal', x))
-		self.activeOnlyCheckBox.clicked.connect(
-			lambda x: self._changedFilters('activeTasksOnly', x))
-		self.userTasksCheckBox.clicked.connect(
-			lambda x: self._changedFilters('userTasksOnly', x))
+	def setGuiState(self, *args, **kwargs):
+		super(TaskList, self).setGuiState(*args, **kwargs)
+		enableHideFinal = not self.guiState.get('activeTasksOnly')
+		self.checkBoxes['hideFinal'].setEnabled(enableHideFinal)
+		self.refreshGui()
 
 	def _displayValue(self, task):
 		if task['link_type']=='Asset':
@@ -297,22 +309,25 @@ class TaskList(ItemList):
 
 	def _applyFilters(self, rows):
 		rows = super(TaskList, self)._applyFilters(rows)
-		if self.state['hideFinal']:
+		if self.guiState.get('hideFinal'):
 			rows2 = []
 			for row in rows:
 				if row['status'] not in ('apr', 'wish', 'fin'):
 					rows2.append(row)
 			rows = rows2
 
-		if self.state['activeTasksOnly']:
+		if self.guiState.get('activeTasksOnly'):
 			rows2 = []
 			for row in rows:
 				if row['status'] not in ('wtg', 'apr', 'wish', 'fin'):
 					rows2.append(row)
 			rows = rows2
-
-		if self.state['userTasksOnly']:
-			raise NotImplementedError('userTasksOnly')
-		self.hideFinalCheckBox.setEnabled(not self.state['activeTasksOnly'])
+		self.refreshGui()
 		return rows
+
+	def refreshGui(self):
+		self.checkBoxes['hideFinal'].setEnabled(
+			not self.guiState.get('activeTasksOnly'))
+
+
 

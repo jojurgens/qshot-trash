@@ -53,9 +53,9 @@ class _NoteDemoWindow(QtGui.QWidget):
 			self.addAction(action)
 
 	def addToc(self):
-		import qshot.qt.projexui.xtreewidget as xtreewidget
-		self.tocWidget = xtreewidget.assetList(self, self.config_page['projectname'],
-		                                       cached=False)
+		import qshot.qt.projexui.demos.xtree_assetlist as xtree
+		self.tocWidget = xtree.assetList(self, self.config_page['projectname'],
+										 cached=False)
 		self.tocWidget.setMinimumWidth(150)
 		self.tocWidget.setMaximumWidth(200)
 		self.tocWidget.itemClicked.connect(self.onTocClicked)

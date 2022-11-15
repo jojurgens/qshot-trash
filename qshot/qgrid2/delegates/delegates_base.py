@@ -390,7 +390,7 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 		if TIMING:
 			tm = time.time()
 		if cellDataX=='':
-			if qshot.DEV:
+			if qshot.DEV2022:
 				qshot.RAISE_HELL('paintText2019>cellDataX == "" ')
 			else:
 				return

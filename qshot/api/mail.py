@@ -13,11 +13,12 @@ from qshot.config.tasks import get_all_statuses
 from . import mail_templates as tmpl
 from ._base import resolve
 
-
-SMTP_SERVER = '10.1.0.1'
-SMTP_PORT = 25
-DOMAIN = 'qvisten.no'
-SENDER = 'qshot@qvisten.no'
+QAPI = True
+if not QAPI:
+	SMTP_SERVER = '10.1.0.1'
+	SMTP_PORT = 25
+	DOMAIN = 'qvisten.no'
+	SENDER = 'qshot@qvisten.no'
 
 class Email(object):
 	_users = None
@@ -47,11 +48,7 @@ class Email(object):
 			if isinstance(usr, basestring):
 				resolved.append(usr)
 			elif usr.get('shortname') and usr.get('email'):
-				try:
-					str(usr['shortname'])
-					resolved.append(u'"{shortname}" <{email}>'.format(**usr))
-				except UnicodeEncodeError:
-					resolved.append('"Someone" <{email}>'.format(**usr))
+				resolved.append(u'"{shortname}" <{email}>'.format(**usr))
 			elif usr.get('email'):
 				resolved.append(usr['email'])
 			else:
@@ -81,26 +78,38 @@ class Email(object):
 
 		user = qshot.LoggedInUser.user
 
-		mail = {
-		    'to':         ', '.join(self.recipient_addresses),
-		    'sender':     '%s/Qshot <%s>' % (user.name, SENDER),
-		    'reply_to':   '%s <%s>' % (user.name, user.email),#, qshot.config.MAIL[0]),
-		    'subject':    subject,
-		    'text':       body_text,
-		    'html':       body_html,
-		}
+		if QAPI:
+			mail = {
+				'to':         ', '.join(self.recipient_addresses),
+				'subject':    subject,
+				'body':       body_html,
+			}
+		else:
+			mail.update({
+				'to':         ', '.join(self.recipient_addresses),
+				'sender':     '%s/Qshot <%s>' % (user.name, SENDER),
+				'reply_to':   '%s <%s>' % (user.name, user.email),#, qshot.config.MAIL[0]),
+				'subject':    subject,
+				'text':       body_text,
+				'html':       body_html,
+			})
 		if data.get('attachments'):
 			mail['attachments'] = data['attachments']
 		return mail
 
 	def send(self, callback=None, error_callback=None):
-		try:
-			send_mail(self.mail_data)
-		except UnicodeEncodeError:
-			error_callback(u'Failed to encode mail')
-		except Exception as err:
-			error_callback(err)
-			qshot.report_exception()
+		if qshot.DEBUGMODE:
+			result = send_mail(self.mail_data)
+			if result:
+				error_callback(result)
+		else:
+			try:
+				send_mail(self.mail_data)
+			except UnicodeEncodeError:
+				error_callback(u'Failed to encode mail')
+			except Exception as err:
+				error_callback(err)
+				qshot.report_exception()
 
 		if callback:
 			callback(self)
@@ -137,7 +146,7 @@ class NoteMail(Email):
 
 	def body(self, data):
 		text = tmpl.NOTE_TEMPLATE.format(**data)
-		return text, text.encode('ascii', 'xmlcharrefreplace')
+		return text, _escape_html(text)
 
 	def _collect_data(self, comment='', show_replies=True,
 					  attach_images=True, random_text=True):
@@ -363,6 +372,11 @@ class _QtMailThread(object):
 
 
 def send_mail(data):
+	if QAPI:
+		# Let QApi handle this
+		from qshot.lib.daniels_funky_wrapper import request
+		return request('email/send', **data)
+
 	import email, smtplib
 	from email.mime.multipart import MIMEMultipart
 	from email.mime.text import MIMEText
@@ -400,3 +414,9 @@ def _encode_attachments(attachments):
 			fp.close()
 			encoded.append(img)
 	return encoded
+
+def _escape_html(text):
+	if qshot._PY3:
+		return text
+	else:
+		return text.encode('ascii', 'xmlcharrefreplace')

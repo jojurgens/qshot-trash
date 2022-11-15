@@ -5161,7 +5161,7 @@ proj.launch-config = {loc('../../../QSCRIPTS/studio/studio-master/scripts/git_up
         'roject',
         (u'220806',
          '')),
-                      loc('file:S:/pipeline/qscripts/studio/studio-dev/studio/environment/environment.py'): ('p'\
+                      loc('file:s:/pipeline/qscripts/studio/studio-dev/studio/environment/environment.py'): ('p'\
         'roject',
         (u'maya knutsen2   -qrender3 dev -file "N:\\knutsen2\\footage\\q058.0\\light\\q058.0_light.ma"',
          ''))}

@@ -1,16 +1,8 @@
+import qshot as _qshot
 import qshot.icons2 as _qicons
 from qshot.qt.color import Color2 as _Color2
 from qshot import api as _api
-"""
-RENDER_CATEGORIES =  ['Render (all)',
-                      'Render (main)',
-                      'Render (misc layers)',
-                      'Render (stills)',
-                      'Render (preview)',
-                      'Houdini',
-                      'Others']
-FUNKY_RENDERTYPE_FILTERS = False
-"""
+
 
 EGO_SORTING_HACK = True
 RENDERTYPE_ICONS  = {
@@ -89,3 +81,13 @@ STATUS_ROWCOLORS = {
     'pending':   _Color2('orange'),
     'queued':   _Color2('white')
 }
+if _qshot._GUI_STYLE=='light':
+	STATUS_ROWCOLORS.update({
+    'complete':  _Color2('blue'),
+    'failed':    _Color2('red'),
+    'running':   _Color2('green'), # qshot color
+    'failing':   _Color2('brown'),
+    'suspended': _Color2('grey'),
+    'pending':   _Color2('orange'),
+    'queued':   _Color2('lightgrey')
+})

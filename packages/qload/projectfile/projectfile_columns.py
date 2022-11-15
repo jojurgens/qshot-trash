@@ -136,7 +136,7 @@ class ColumnConfig(__UIP_PKPOKUHI):
 		                                                     'hidden': True,
 		                                                     'wordwrap': True}),
 			('code',            '',         'str',   False, {'hidden': True,
-		                                                      'private': not qshot.DEV}),
+		                                                      'private': not qshot.DEBUGMODE}),
 
 			('published',       '',         'bool',  False,  {'hidden': True}),
 			('name',            '',         'str',   False,  {'hidden': True}),

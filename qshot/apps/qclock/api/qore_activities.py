@@ -62,7 +62,6 @@ def get_fm_activity_hours(conditions=None, qshot_activities=True,
 						  get_qshot_projects=False):
 	# Always recycle connection
 	filemaker.reconnect_fm()
-
 	querystr = FM_ACTIVITIES_QUERY
 	if conditions:
 		# Use Qshot's SqlAlchemy query builder for filters, and then cobble the
@@ -134,7 +133,6 @@ def add_fm_activity_hours_row(project, activity, user, year, month):
 		else:
 			values.append(str(val))
 
-	LOG.debug('Insert fm hour row...')
 
 	""" for example...
 	INSERT INTO qa_hours
@@ -144,3 +142,14 @@ def add_fm_activity_hours_row(project, activity, user, year, month):
 	statement = ('INSERT INTO qa_hours\n(%s)\nVALUES (%s)'
 				 % (', '.join(columns),  ', '.join(values)))
 	filemaker.execute_fm_query(statement, commit=True)
+	LOG.info(statement)
+
+	print("""# query to find activity that was just inserted:
+SELECT id, sheet_year, sheet_month, sheet_activity_id, sheet_employee_id, project_id
+       activity_name, activity_label, project_name, activity_type, billable
+FROM qa_hours
+WHERE sheet_year={sheet_year}
+  AND sheet_month={sheet_month}
+  AND sheet_activity_id={sheet_activity_id}
+  AND sheet_employee_id={sheet_employee_id}
+  AND project_id={project_id}""".format(**{k:v for k, v in column_values}))

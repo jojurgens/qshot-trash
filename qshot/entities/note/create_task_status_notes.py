@@ -4,124 +4,159 @@ import six
 import qshot
 from qshot import loggers
 import qshot.icons2 as qicons
-from qshot.qt import QtGui,QtCore,Qt
+from qshot.qt import QtGui, QtCore
 from qshot.api._base import resolve
+import qshot.api.note as api_note
 import qshot.entities.note.ui.create_taskstatus_note_dialog_ui as ui
 
+_SHOW_DIALOG_WHEN_SETTING_STATUSES = ('rej', 'tfix', 'hld') # dbconfig
 LOG = loggers.getLogger(__name__)
 
 class CreateTaskStatusNoteDialog(QtGui.QDialog):
-	create_taskstatus_note = QtCore.Signal(object, unicode, unicode, unicode, unicode)
-	def __init__(self, parent, step, shot, status=''):
+	statusNames = {
+		'rej': 'Rejected',
+		'tfix': 'TechFix',
+		'hld': 'Paused'
+	}
+
+	saveNote = QtCore.Signal(object, unicode, unicode, unicode, unicode)
+
+	def __init__(self, parent, step, entity, status='', multiEntities=None):
 		super(CreateTaskStatusNoteDialog, self).__init__(parent)
-		self.shot = shot
+		self.entity = entity
+		self.entity_type = entity['entity_type']
 		self.step = step
-		label = {
-			'rej': 'Rejected',
-			'tfix': 'TechFix',
-			'hld': 'Paused'
-		}
+		self.status = status
+		self.build()
+
+	def build(self):
 		self.gui = ui.Ui_Dialog()
 		self.gui.setupUi(self)
 
-		self.gui.label_entity_code.setText(shot['code'])
-		self.gui.f_subject.setText(((label.get(status, '')+' ') or '') + step)
+		self.gui.label_entity_code.setText(self.getLabel())
+		statusName = self.statusNames.get(self.status, '')
+		self.gui.f_subject.setText(
+			(statusName + ' ' if statusName else '') + self.step)
 		self.gui.f_content.setFocus()
-		if qshot.DEBUGMODE:
-			self.setWindowTitle('qshot.entities.note.create_task_status_notes')
-		else:
-			self.setWindowTitle('Task Status Note')
+
+		self.setWindowTitle('qshot.entities.note.create_task_status_notes'
+							if qshot.DEBUGMODE else 'Task Status Note')
 		self.setWindowIcon(qicons.shotgun.rej.QIcon)
+
+	def getLabel(self):
+		return self.entity['code']
 
 	def accept(self):
 		LOG.debug('Save note')
 		subject = self.gui.f_subject.text()
 		content = self.gui.f_content.toPlainText()
 		if not content:
-			QtGui.QMessageBox.information(self, 'Empty Note',
-			                              "Eh? Maybe write something first?",
-			                              QtGui.QMessageBox.Ok)
+			QtGui.QMessageBox.warning(
+				self, 'Empty Note', "Please write something first", QtGui.QMessageBox.Ok)
 			self.gui.f_content.setFocus()
 			return
 
-		notetype = ('comment' if self.gui.type_info.isChecked()\
-		            else ('todo' if self.gui.type_todo.isChecked()\
-		                  else 'sticky'))
-		self.create_taskstatus_note.emit(self.shot, self.step, subject, content, notetype)
+		if self.gui.type_info.isChecked():
+			notetype = 'comment'
+		elif self.gui.type_todo.isChecked():
+			notetype = 'todo'
+		else:
+			notetype = 'sticky'
+
+		self.createNote(subject, content, notetype)
 		super(CreateTaskStatusNoteDialog, self).accept()
 
+	def createNote(self, subject, content, notetype):
+		entity = resolve(self.entity_type, self.entity)
 
-def show_taskstatus_notes_dialog(parent, entity_type, step, entities, values):
+		versions = None
+		if self.entity_type == 'Shot' and isinstance(entity.get('version_latest'), dict):
+			if (self.step in ('render', 'light', 'preview', 'comp')
+				and entity['version_latest']['step'] == self.step):
+				# Include version on note when rejecting versioned steps.
+				# Anim, Cache etc aren't versioned, so including the version
+				#  makes no semse, as the version may have been updated by
+				# the time someone reads the note
+				versions = resolve('Version', entity['version_latest'])
+
+		note = self._doCreateNote(subject = subject.strip(),
+								  content = content.strip(),
+								  type = notetype,
+								  step = self.step,
+								  shots = (self.entity
+										   if self.entity_type == 'Shot' else None),
+                    assets = (self.entity
+											if self.entity_type == 'Asset' else None),
+                    #tasks = tasks,
+          								  versions = versions,
+          								  project = entity.project,
+          								  commit = True)
+
+	def _doCreateNote(widget, **kwargs):
+		try:
+			note = api_note.create(**kwargs)
+		except Exception as err:
+			import sys
+			if widget:
+				from qshot.qt import QtGui
+				QtGui.QMessageBox.critical(self, 'No such luck',
+										   'Saving note failed',
+										   QtGui.QMessageBox.Ok)
+			six.reraise(*sys.exc_info())
+		return note
+
+
+class DeadJobNoteDialog(CreateTaskStatusNoteDialog):
+	saveNote = QtCore.Signal(QtGui.QWidget, list, list, list, unicode, unicode, str)
+
+	def __init__(self, parent, shots, tasks, versions, step, status=''):
+		QtGui.QDialog.__init__(self, parent)
+		self.shots, self.tasks, self.versions = shots, tasks, versions
+		self.step, self.status = step, status
+		self.build()
+
+	def getLabel(self):
+		return ', '.join([j['code'] for j in self.shots])
+
+	def createNote(self, subject, content, notetype):
+		note = self._doCreateNote(subject = subject.strip(),
+								  content = content.strip(),
+								  entity_type = 'Shot',
+								  type = notetype,
+								  step = self.step,
+								  shots = self.shots,
+								  tasks = self.tasks,
+								  versions = self.versions,
+								  project = self.shots[0].project,
+								  commit = True)
+
+
+def showTaskStatusNotesDialog(parent, entity_type, step, entities, status):
+	# type: (QtGui.QWidget, str, str, list, dict) -> object
 	if entity_type=='Task':
+		# Use task's link_type as entity type
 		entity_type = entities[0]['link_type']
-		entities = resolve('Shot', [x['shot_id'] for x in entities if x['shot_id']])
+		ids = [x[entity_type.lower() + '_id'] for x in entities
+			   if x[entity_type.lower() + '_id']]
+		entities = resolve(entity_type, ids)
 
 	if entity_type in ('Shot', 'Asset')\
-	   and values.get('status') in ('rej','tfix','hld'): # dbconfig
-		#entities = resolve(entity_type, entities, joinedload=)
+	   and status in _SHOW_DIALOG_WHEN_SETTING_STATUSES:
 		for ent in entities:
 			LOG.debug('Show CreateTaskStatusNoteDialog')
-			dialog = CreateTaskStatusNoteDialog(parent, step, ent, values['status'])
-			dialog.create_taskstatus_note.connect(lambda *x: create_taskstatus_note(parent, *x))
+			dialog = CreateTaskStatusNoteDialog(parent, step, ent, status)
 			dialog.exec_()
 		return True
 	return False
 
 
-def create_taskstatus_note(widget, linked_entity, step, subject, content, notetype):
-	if not content:
-		return
-	try:
-		user = qshot.LoggedInUser.user.id
-		user = resolve('User', user)
-	except Exception as err:
-		print('USERNAME ERROR:',repr(err))
-		qshot.report_exception()
-		user = None
-	enttyp = linked_entity['entity_type']
-	entity, tasks, versions = resolve_entity(enttyp, linked_entity, step)
-	try:
-		import qshot.api.note as api_note
-		note = api_note.create(subject = subject.strip(),
-		                       content = content.strip(),
-		                       author = user,
-		                       type = notetype,
-		                       step = step,
-		                       shots = linked_entity if enttyp=='Shot' else None,
-		                       assets = linked_entity if enttyp=='Asset' else None,
-		                       tasks = tasks,
-		                       project = entity.project,
-		                       commit = True)
-	except Exception as err:
-		import sys
-		from qshot.qt import QtGui
-		QtGui.QMessageBox.critical(widget, 'Damnit', 'Saving note failed',
-		                           QtGui.QMessageBox.Ok)
-		six.reraise(*sys.exc_info())
-
-	if versions:
-		note.versions = versions
-
-	if widget.page.rightPane:
-		if widget.page.rightPane.tabs:
-			if (widget.page.rightPane.tabs or {}).get('NotePanelXYZ'):
-				if widget.page.rightPane.tabs['NotePanelXYZ'].content:
+def _reloadNotePanelUglyHack(page):
+	if page.rightPane:
+		if page.rightPane.tabs:
+			if (page.rightPane.tabs or {}).get('NotePanelXYZ'):
+				if page.rightPane.tabs['NotePanelXYZ'].content:
 					try:
-						widget.page.rightPane.tabs['NotePanelXYZ'].content.reloadNotes()
+						page.rightPane.tabs['NotePanelXYZ'].content.reloadNotes()
 					except Exception as err:
 						print('Reload notes failed: %s' % repr(err))
 						qshot.report_exception()
-	return True
-
-def resolve_entity(entity_type, entity, step):
-	try:
-		versions = resolve('Version', entity['version_latest'])
-		if versions[0].step == step:
-			versions = [versions]
-		else:
-			versions = []
-	except:
-		versions = []
-	entity = resolve(entity_type, entity)
-	tasks = [t for t in entity.tasks if t.step==step]
-	return entity, tasks, versions
