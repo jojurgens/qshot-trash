@@ -140,3 +140,4 @@ def execute_fm_query(querystr, commit=False, use_default_connection=True,
 	if close:
 		connection.close()
 	return result
+	hoes = api.find('Qa_hours').execute()

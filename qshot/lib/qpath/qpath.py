@@ -1,8 +1,6 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function,  division, absolute_import
-from qshot.qsix import basestring, unicode, long
-from qshot.qsix import map2
-from qshot.qsix import range2
+from qshot.qsix import basestring, unicode, long, map2, range2
 
 __all__ = ['FILELIST', '_FileOperations', 'Path', 'PathMissing', 'PathStr',
            '_ReadWrite', '_Stat', 'TimeFloat', '_WalkList',
@@ -25,15 +23,6 @@ from warnings import warn
 from . import pathstr as _pathstr
 
 _PY3 = sys.version_info.major==3
-if _PY3:
-	basestring = str
-	unicode = str
-	long = int
-	def map2(typ, values):
-		return list(map2(typ, values))
-	# todo: ntpath.splitunc
-else:
-	map2 = map2
 
 if os.name=='nt':
 	from . import windows as _windows
@@ -2340,7 +2329,7 @@ class Path(PathStr, _FileOperations, _ReadWrite, _WalkList, _Stat):
 		if key=='__name__': # pydoc thingy (i think)
 			return self.__class__.__name__
 
-		raise AttributeError("class %s has no attribute '%s'" % (self.__class__.__name__, key))
+		raise AttributeError("%s object has no attribute '%s'" % (self.__class__.__name__, key))
 
 	@classmethod
 	def chdir(self, pth=''): #hmmmm

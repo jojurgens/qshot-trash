@@ -143,7 +143,7 @@ class RowDataX(sdict):
 		elif colConfigX.code in qgconf.firstColName:
 			value = ''
 		else:
-			value = ''#^%#^(#%@*_!`0#
+			value = '' # ^%#^(#%@*_!`0#
 
 		value_display = value_edit = value_sort = value_group = value
 

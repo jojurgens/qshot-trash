@@ -56,7 +56,7 @@ class PlayListWidget(sidebar_seqlist.SeqListWidget):
 		self.data = api._gui_find('Playlist',
 		                          project_id = self.config_page['project']['id'],
 		                          order_by = 'created_at',
-		                           map_entity = False)
+		                          map_entity = False)
 		self.data.execute()
 		self.data._raw.reverse()
 		return self.data

@@ -7,7 +7,6 @@ import logging
 import qshot
 from qshot.lib.helpers import group_ranges, range_str
 import qshot.lib.timedate as timedate
-
 from . import Path
 from . import pathstr
 from . import FILETYPES_IMAGE

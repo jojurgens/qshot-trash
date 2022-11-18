@@ -53,6 +53,7 @@ def catch_errors(func):
 			return
 		return res
 	return catch_errors_wrapper
+
 if config.REPORT_RAISED_HELL:
 	_raise_hell_reporter = None
 
@@ -93,7 +94,7 @@ def raise_exception(err):
             str('There is' + 1 + 'mistake here')
         except Exception ass err:
             # First handle the error
-            my_error_handling()
+            my_error_handler(err)
             # Then re-raise the original exception
             raise_exception(err)
 	"""

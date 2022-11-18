@@ -9,11 +9,9 @@ sys.stdout.flush() after print statements.
 http://www.qtcentre.org/threads/23273-pyqt-4-readyReadStandardOutput-singal-only-emits-after-subprocess-completes
 """
 from __future__ import print_function
-from qshot.qsix import basestring
-from qshot.qsix import unicode
+from qshot.qsix import basestring, unicode, range2
 
 import sys, time
-from qshot.qsix import range2
 # Aborted attempt at getting nice line colors
 """
 if sys.version_info.major == 2:

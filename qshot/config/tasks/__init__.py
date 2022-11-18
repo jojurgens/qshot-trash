@@ -1,6 +1,4 @@
-# step_status_config.py
 from __future__ import print_function
-
 """
 _STATUS_DEFAULT
 _TASK_STATUS_KNUTSEN, _TASK_STATUS_SOLAN, _STATUS_DEFAULT_SOLAN3

@@ -7,6 +7,7 @@ setting hints on line edits.
 from __future__ import division
 
 # define authorship information
+from __future__ import division
 __authors__         = ['Eric Hulser']
 __author__          = ','.join(__authors__)
 __credits__         = []

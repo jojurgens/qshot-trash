@@ -1,4 +1,4 @@
-from __future__ import print_function
+from __future__ import absolute_import
 
 import sys
 sys.path.insert(0, '../')
@@ -131,10 +131,10 @@ def find_all(colnames, echo=False):
 		    'info': result,
 		    'schema': SCHEMA[colname]}
 		if echo:
-			print( '\n{name} ({type})'.format(**SCHEMA[colname]))
-			print( ' ',shitquery)
+			print('\n{name} ({type})'.format(**SCHEMA[colname]))
+			print(' ',shitquery)
 			for row in sorted(things[colname]['info'], key=lambda x: x['COUNT(id)']):
-				print( '\t{projectname:.<25}{COUNT(id):.>5}'.format(**row))
+				print('\t{projectname:.<25}{COUNT(id):.>5}'.format(**row))
 	return things
 
 def do_it(link_type, datatype, orig_colname,

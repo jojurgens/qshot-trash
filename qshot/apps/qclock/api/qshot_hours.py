@@ -1,4 +1,5 @@
 from __future__ import print_function, absolute_import
+
 import qshot
 import datetime as dt
 from qshot import _entity_hash as _hash

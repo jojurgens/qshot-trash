@@ -1,7 +1,7 @@
 from __future__ import print_function
-import qshot.projectpaths.resolve_path as r1
+import qshot.projectpaths.resolve_path_old as r1
 import qshot.projectpaths.resolve_path2 as r2
-from qshot.projectpaths.resolve_path import ResolvePathError
+from qshot.projectpaths.resolve_path_old import ResolvePathError
 from qshot.lib.qdebug.helpers import assert_raises
 
 PRINT = False

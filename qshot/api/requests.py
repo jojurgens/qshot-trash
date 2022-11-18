@@ -8,7 +8,10 @@ import qshot.sql.model as m
 
 from . import db
 from . import _base
+from ._base import Operators as op
+
 from .find import _fnd
+execute = db.execute_query
 
 from qshot import loggers
 LOG = loggers.getLogger('qshot.api.requests')
@@ -199,8 +202,8 @@ def assets_linked_to_seqshots(link_type, link_ids):
 		              .filter(Asset.shots.any(Shot.id.in_(link_ids)))
 
 	asset_ids = [x[0] for x in query.all()]
-	condition = {'conditions': {'conditions': [['id', 'is', asset_ids]],
-	                            'operator': 'and'}}
+	condition = {op.CONDITIONS: {op.CONDITIONS: [['id', op.IS, asset_ids]],
+	                             op.FILTER_OPERATOR: op.ALL}}
 	return condition
 
 def get_users_per_step(entity_type='', project_id='', step='', count=True,

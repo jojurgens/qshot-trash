@@ -1,9 +1,7 @@
-from __future__ import print_function
-# ------------------------------------------------------------------------------
-# set sys.path
-from __future__ import division
-import os,sys,imp,time
+from __future__ import print_function, division
 from qshot.qsix import map2
+
+import os, sys, imp, time
 if __name__=='__main__':
 	x = os.path.dirname(__file__)
 	while os.path.basename(x) != 'qshot':
@@ -174,7 +172,7 @@ def shotcount(entity_type, projectname, total_frames=None, ignore=None, ignore_t
 			#frames = sum([x['frames'] for x in by_status.values()])
 			#counts[step] = frames
 			for status, entry in by_status.items():
-				entry['percent'] =  round((100.0 * len(entry['entities']) / total_shots), 2)
+				entry['percent'] =  round((100.0 * len(entry['entities']) // total_shots), 2)
 				types = {}
 				for e in entry['entities']:
 					types.setdefault(e['type'], [])

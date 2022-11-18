@@ -4,7 +4,6 @@ from qshot.qsix import basestring, long, range2, map2, reduce
 
 import time
 import os
-#from datetime import *
 import datetime as dt
 from datetime import date, timedelta, datetime
 
@@ -101,7 +100,7 @@ def get_dates(files=None, epochs=None):
 		raise ValueError('Neither files or epochs specified')
 	elif files and epochs:
 		raise ValueError("Cannot pass both 'files' and 'epochs' arguments")
-	if files and not epochs and isinstance(files[0], (int, Long)):
+	if files and not epochs and isinstance(files[0], (int, long)):
 		epochs = files
 		files = None
 

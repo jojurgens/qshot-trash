@@ -183,8 +183,8 @@ def _showInNuke():
 			p = self
 			while True:
 				parentWidget = p.parentWidget()
-				print( parentWidget)
-				print( parentWidget.layout())
+				print(parentWidget)
+				print(parentWidget.layout())
 				try:
 					parentWidget.layout().setContentsMargins(0,0,0,0)
 				except:

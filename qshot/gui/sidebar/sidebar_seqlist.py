@@ -1,8 +1,8 @@
 from __future__ import absolute_import
-from qshot.qsix import basestring, unicode, long
-from qshot.qsix import map2
+from qshot.qsix import basestring, unicode, long, map2
 
 import warnings
+
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.widgets.splitterButton import SplitterButton

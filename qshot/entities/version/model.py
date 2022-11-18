@@ -87,7 +87,9 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 	_log = loggers.getLogger('qshot.entities.version.model.Version')
 
 	def __init__(self, code='', path_root='', path_base='', **kwargs):
-		loc = locals().copy();del(loc['self'],loc['kwargs']);loc.update(kwargs)
+		loc = locals().copy()
+		[loc.pop(k, '') for k in ('self', 'kwargs', '__class__')]
+		loc.update(kwargs)
 ##		try:
 ##			self._log.debug(unicode(loc)) # unicode!
 ##		except:

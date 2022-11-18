@@ -1,10 +1,24 @@
 from __future__ import print_function, absolute_import
 import qshot.config as CONFIG
 from .db import execute_query
+from ._base import Operators as op
 from qshot.qsix import map2
 
 # asset search hack $9383df
 def filter_shots_by_assets(filters, project_id, previous_result=None, caller=''):
+	"""
+	Butt ugly hack for finding shots that contain certain assets.
+	It queries shots or seqs with given asset assigned, and returns the seq/shot_ids
+
+		SELECT Shot.id, Shot.code FROM Shot
+			INNER JOIN x_Shot_Asset AS x_Shot_Asset_1 ON Shot.id = x_Shot_Asset_1.Shot_id
+			INNER JOIN Asset ON Asset.id = x_Shot_Asset_1.Asset_id
+		 WHERE Shot.retired = 0
+			AND Shot.project_id=1
+			AND `Asset`.code = 'billy'
+		 GROUP BY Shot.id ORDER BY Shot.code #8e421
+
+	 """
 	# Renamed from
 	#asset_ids = [x['id'] for x in filters[0][2] if isinstance(x, dict)]
 	shots_include = []
@@ -53,7 +67,7 @@ def filter_shots_by_assets(filters, project_id, previous_result=None, caller='')
 				if not seqs:
 					# hack: Query result is nada, so mess up the query made by
 					# caller in order to return nada zip ingenting
-					return  [['id', 'is', -1]]
+					return  [['id', op.IS, -1]]
 
 				shot_query = 'SELECT id FROM Shot WHERE sequence_id IN (%s)' % ','.join(map2(str, seqs))
 				if print_queries:
@@ -86,7 +100,7 @@ def filter_shots_by_assets(filters, project_id, previous_result=None, caller='')
 			else:
 				# hack: Query result is nada, so mess up the query made by
 				# caller in order to return nada zip ingenting
-				return [['id', 'is', -1]]
+				return [['id', op.IS, -1]]
 
 	def shots_that_match_all(all_shots):
 		if len(all_shots)==1:
@@ -106,7 +120,7 @@ def filter_shots_by_assets(filters, project_id, previous_result=None, caller='')
 ##	print 'shots_include: %s, shots_exclude: %s' % (shots_include, shots_exclude)
 ##	print '-'*100
 	if not shots_include and not shots_exclude:
-		return [['id', 'is', -1]]
+		return [['id', op.IS, -1]]
 
 	#exclude_ids = set([x['id'] for x in shots_exclude])
 	if not shots_include and shots_exclude:
@@ -125,4 +139,4 @@ def filter_shots_by_assets(filters, project_id, previous_result=None, caller='')
 ##	shots_ids_with_max_count = [x for x in shots_ids_with_max_count
 ##		                        if x not in exclude_ids]
 	shot_ids = [x for x in shots_include if x not in shots_exclude]
-	return [['id', 'is', shot_ids]]
+	return [['id', op.IS, shot_ids]]

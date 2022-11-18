@@ -9,6 +9,7 @@ from qshot.lib.qpath import FILETYPES_IMAGE
 from qshot.config import FEATURE, COMMERCIAL
 from qshot.programs.maya.scene import MayaScene as MayaScene
 from qshot.qsix import map2
+
 PADDING = 5
 BLAST_TO_OUTPUT = os.getenv('BLAST_TO_OUTPUT', False)
 

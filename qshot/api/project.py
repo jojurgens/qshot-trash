@@ -2,12 +2,12 @@ from __future__ import print_function, absolute_import
 from qshot.qsix import basestring
 
 import qshot
+from qshot.core.exceptions import UniqueNameError
 import qshot.sql.helpers as sqh
 import qshot.config as CONFIG
 import qshot.lib.helpers as h
+import qshot.sql.model as m
 from . import db
-from ._base import m, UniqueNameError
-from . import cache
 
 def create_project(code,
                    name         = '',
@@ -183,6 +183,7 @@ def get_project_icon(project):
 		try:
 			project['project_type']
 		except:
+			from . import cache
 			project = cache.ProjectCache.get(project['id'])
 		import qshot.icons2 as qicons
 		icon = qicons.getProjectIcon('project_type', project['project_type'])

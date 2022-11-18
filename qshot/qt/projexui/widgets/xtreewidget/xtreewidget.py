@@ -3,8 +3,8 @@
 """
 Extends the base QTreeWidget class with additional methods.
 """
-from __future__ import print_function
-from qshot.qsix import basestring, map2
+from __future__ import print_function, division
+from qshot.qsix import basestring, map2, range2
 
 # define authorship information
 __authors__         = ['Eric Hulser']
@@ -190,7 +190,7 @@ class XTreeWidget(QtGui.QTreeWidget,
             return False
 
         if not item:
-            for i in range(self.topLevelItemCount()):
+            for i in range2(self.topLevelItemCount()):
                 self.__collectFilterTerms(mapping, self.topLevelItem(i))
         else:
             # add the item data to the mapping
@@ -201,7 +201,7 @@ class XTreeWidget(QtGui.QTreeWidget,
 
                 mapping[index].add(text)
 
-            for c in range(item.childCount()):
+            for c in range2(item.childCount()):
                 self.__collectFilterTerms(mapping, item.child(c), level + 1)
 
     def __destroyLockedView(self):
@@ -240,10 +240,10 @@ class XTreeWidget(QtGui.QTreeWidget,
 
         # collect the items to process
         if not parent:
-            for i in range(self.topLevelItemCount()):
+            for i in range2(self.topLevelItemCount()):
                 items.append(self.topLevelItem(i))
         else:
-            for c in range(parent.childCount()):
+            for c in range2(parent.childCount()):
                 items.append(parent.child(c))
 
         for item in items:
@@ -394,7 +394,7 @@ class XTreeWidget(QtGui.QTreeWidget,
 
     def __updateLockedView(self):
         width = 0
-        for c in range(self._lockColumn+1):
+        for c in range2(self._lockColumn+1):
             width += self.columnWidth(c)
 
         offset_h = self.horizontalScrollBar().height()
@@ -422,7 +422,7 @@ class XTreeWidget(QtGui.QTreeWidget,
         """
         output = []
         if not parent:
-            for i in range(self.topLevelItemCount()):
+            for i in range2(self.topLevelItemCount()):
                 item = self.topLevelItem(i)
                 if item.checkState(column) == QtCore.Qt.Checked:
                     output.append(item)
@@ -430,7 +430,7 @@ class XTreeWidget(QtGui.QTreeWidget,
                 if recurse:
                     output += self.checkedItems(column, item, recurse)
         else:
-            for c in range(parent.childCount()):
+            for c in range2(parent.childCount()):
                 item = parent.child(c)
                 if item.checkState(column) == QtCore.Qt.Checked:
                     output.append(item)
@@ -523,7 +523,7 @@ class XTreeWidget(QtGui.QTreeWidget,
         """
         hitem = self.headerItem()
         output = []
-        for c in range(hitem.columnCount()):
+        for c in range2(hitem.columnCount()):
             text = nativestring(hitem.text(c))
             if ( not text ):
                 text = nativestring(hitem.toolTip(c))
@@ -622,7 +622,7 @@ class XTreeWidget(QtGui.QTreeWidget,
            self.isResizeToContentsInteractive() and \
            self.topLevelItemCount():
             if event.type() == event.Enter:
-                for c in range(self.columnCount()):
+                for c in range2(self.columnCount()):
                     if obj.resizeMode(c) == obj.ResizeToContents:
                         obj.setResizeMode(c, obj.Interactive)
 
@@ -823,7 +823,7 @@ class XTreeWidget(QtGui.QTreeWidget,
 
         # ensure we at least have 1 column visible
         found = False
-        for col in range(self.columnCount()):
+        for col in range2(self.columnCount()):
             if ( not self.isColumnHidden(col) ):
                 found = True
                 break
@@ -966,7 +966,7 @@ class XTreeWidget(QtGui.QTreeWidget,
                 view.collapsed.connect(self.__updateLockedView)
 
                 view_head = view.header()
-                for i in range(self.columnCount()):
+                for i in range2(self.columnCount()):
                     view_head.setResizeMode(i, self.header().resizeMode(i))
 
                 view.header().sectionResized.connect(self.__updateStandardSection)
@@ -1168,7 +1168,7 @@ class XTreeWidget(QtGui.QTreeWidget,
 
             # modify the padding on the rect
             w = min(250, rect.width() - 30)
-            x = (rect.width() - w) / 2
+            x = (rect.width() - w) // 2
 
             rect.setX(x)
             rect.setY(rect.y() + 15)
@@ -1196,7 +1196,7 @@ class XTreeWidget(QtGui.QTreeWidget,
         """
         Resizes all of the columns for this tree to fit their contents.
         """
-        for c in range(self.columnCount()):
+        for c in range2(self.columnCount()):
             self.resizeColumnToContents(c)
 
     def resizeColumnToContents(self, column):
@@ -1483,7 +1483,7 @@ class XTreeWidget(QtGui.QTreeWidget,
         header = self.header()
         header.blockSignals(True)
 
-        columns = range(self.columnCount())
+        columns = range2(self.columnCount())
         sizes = [self.columnWidth(c) for c in columns]
         header.resizeSections(header.ResizeToContents)
 
@@ -1568,7 +1568,7 @@ class XTreeWidget(QtGui.QTreeWidget,
         if ( action.text() == 'Show All' ):
             self.blockSignals(True)
             self.setUpdatesEnabled(False)
-            for col in range(self.columnCount()):
+            for col in range2(self.columnCount()):
                 self.setColumnHidden(col, False)
             self.setUpdatesEnabled(True)
             self.blockSignals(False)
@@ -1578,7 +1578,7 @@ class XTreeWidget(QtGui.QTreeWidget,
         elif ( action.text() == 'Hide All' ):
             self.blockSignals(True)
             self.setUpdatesEnabled(False)
-            for col in range(self.columnCount()):
+            for col in range2(self.columnCount()):
                 self.setColumnHidden(col, True)
 
             # ensure we have at least 1 column visible
@@ -1596,7 +1596,7 @@ class XTreeWidget(QtGui.QTreeWidget,
 
             # ensure we at least have 1 column visible
             found = False
-            for col in range(self.columnCount()):
+            for col in range2(self.columnCount()):
                 if ( not self.isColumnHidden(col) ):
                     found = True
                     break
@@ -1644,7 +1644,7 @@ class XTreeWidget(QtGui.QTreeWidget,
             return
 
         next = []
-        for i in range(count):
+        for i in range2(count):
             try:
                 item = func(i)
             except RuntimeError:
@@ -1676,7 +1676,7 @@ class XTreeWidget(QtGui.QTreeWidget,
 
         :return     [<str>, ..]
         """
-        return [self.columnOf(c) for c in range(self.columnCount()) \
+        return [self.columnOf(c) for c in range2(self.columnCount()) \
                 if not self.isColumnHidden(c)]
 
     def visibleTopLevelItemCount(self):

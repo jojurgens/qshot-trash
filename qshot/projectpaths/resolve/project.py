@@ -4,7 +4,6 @@ import os, sys
 import re
 import warnings
 import ntpath
-import posixpath
 import qshot
 from qshot import Path
 

@@ -1,5 +1,4 @@
-from __future__ import print_function
-from __future__ import division
+from __future__ import print_function, division
 import os,sys
 
 import qshot
@@ -59,7 +58,7 @@ def __move_thumbnail(entity, commit=False):
 				thumb_dest = Path(target_dir_thumbnails, entity.id, thumb_source.name)
 				thumbpaths2 = thumbnail.thumbnail_path_2015(entity.entity_type, entity.projectname,
 					                                    entity.id, thumb_source, thumb_source.name)
-				thumb_dest2 = thumbpaths2['path'].parent / thumb_source.name
+				thumb_dest2 = thumbpaths2['path'].parent // thumb_source.name
 				assert thumbpaths2['path'].parent == thumbpaths2['path'].parent
 				assert thumb_dest == thumb_dest2
 
@@ -103,7 +102,7 @@ def __move_thumbnail(entity, commit=False):
 					strip_dest = Path(target_dir_thumbnails, entity.id, strip_source.name)
 					thumbpaths2 = thumbnail.thumbnail_path_2015(entity.entity_type, entity.projectname,
 								                            entity.id, thumb_source, thumb_source.name)
-					strip_dest2 = thumbpaths2['path'].parent / strip_source.name
+					strip_dest2 = thumbpaths2['path'].parent // strip_source.name
 					assert strip_dest == strip_dest2 # print strip_dest+'\n'+strip_dest2
 					if '%' in strip_source:
 						sizes = []

@@ -99,7 +99,7 @@ def project(path, projectdir='', secret=''):
 	# TODO: Support unc paths and qarchive/R: paths
 	# As a last resort, maybe analyze the contents of each folder to figure
 	# out which one is the project folder
-	if not secret:
+	if not secret and not os.getenv('RUNNING_UNITTEST'):
 		qshot.RAISE_HELL('resolve_path2.project')
 	if 'test_projects/qshot_test_project' in path.replace('\\','/'):
 		return 'qshot_test_project'

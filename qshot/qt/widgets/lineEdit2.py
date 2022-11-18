@@ -8,6 +8,19 @@ from qshot.qt.delayedSignalProxy import SignalProxy
 import qshot.icons2 as qicons
 from qshot.qsix import unicode
 
+"""
+FUCK MAya 2022
+
+from PySide2 import QtWidgets
+line = QtWidgets.QLineEdit()
+frameWidth = line.style().pixelMetric(QtWidgets.QStyle.PM_DefaultFrameWidth)
+# Error: Internal C++ object (PySide2.QtWidgets.QProxyStyle) already deleted.
+
+from qshot.qt.widgets.lineEdit2 import _demo
+_demo()
+
+"""
+
 
 class FunkyLineEdit(qtw.LineEdit):
 	'''
@@ -169,7 +182,8 @@ class FunkyLineEdit(qtw.LineEdit):
 		                               "2px; padding-right: 4px;}")
 		self.clearButton.hide()
 
-		frameWidth = self.style().pixelMetric(QtGui.QStyle.PM_DefaultFrameWidth)
+		frameWidth = self._frameWidth(quiet=False)
+
 		self.setStyleSheet("QLineEdit { padding-right: %spx;}"
 		                   % (self.clearButton.sizeHint().width() + frameWidth - 2))
 		msz = self.minimumSizeHint()
@@ -179,10 +193,17 @@ class FunkyLineEdit(qtw.LineEdit):
 		self.clearButton.clicked[bool].connect(self.clear)
 		return self.clearButton
 
+	def _frameWidth(self, quiet=True):
+		if '2022' in sys.executable:
+			# This fails in Maya 2022 for some bizarre reason
+			return 1
+		else:
+			return self.style().pixelMetric(QtGui.QStyle.PM_DefaultFrameWidth)
+
 	def resizeEvent(self,  evt):
 		if self.clearButton:
 			sz = self.clearButton.sizeHint()
-			frameWidth = self.style().pixelMetric(QtGui.QStyle.PM_DefaultFrameWidth)
+			frameWidth = self._frameWidth()
 			self.clearButton.move(self.rect().right() - frameWidth - sz.width(), (self.rect().bottom() + 1 - sz.height())//2)
 
 	def setHighlightingEnabled(self, state):

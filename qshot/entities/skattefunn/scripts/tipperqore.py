@@ -175,3 +175,11 @@ if __name__=='__main__':
 SELECT COUNT(id), ac_label FROM Skattefunn WHERE retired=0 GROUP BY ac_label
 
 UPDATE Skattefunn SET ignore=1 WHERE ac_label LIKE 'SEQ:%' OR ac_label LIKE 'CHAR:%' OR ac_label LIKE 'SET:%' OR ac_label LIKE 'PROP:%'
+UPDATE Skattefunn SET ignore=1 WHERE ac_label IN ('PRODUSENT', 'PROSJEKTLEDER/LINE PRODUCER', 'REGISSØR', 'PRE-PROD: DESIGN')
+UPDATE Skattefunn SET ignore=1 WHERE ac_label IN ('ANIMATION SUPERVISOR', 'MØTER - DAILIES/WEEKLIES', 'PRE-PROD: STORYBOARD/ANIMATIC', 'Personalmøte',
+    'PRE-PROD: PRODUKSJONSLEDER', 'PRE-PROD: PRODUSKJONSDESIGNER', 'PRE-PROD: PROSJEKTLEDER/LINE PRODUCER', 'UTVIKLING: DESIGN', 'PRODUKSJONSLEDER',
+'Service (med kommentar)', 'MANUSKRIPT', 'PRE-PROD: ANIMASJONREGI', 'Design')
+
+SELECT SUM(hours) FROM Skattefunn WHERE ac_label LIKE '%pipeline%'
+
+"""

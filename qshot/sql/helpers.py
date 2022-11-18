@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-from __future__ import absolute_import # print_function,
+from __future__ import absolute_import
 import six
 from qshot.qsix import basestring, reload
 from qshot.qsix import long
@@ -14,7 +14,6 @@ from . import config
 
 from qshot import loggers
 _LOG = loggers.getLogger('qshot.api.sql.helpers')
-
 
 def execute_query(query_str,
             as_dict=True,

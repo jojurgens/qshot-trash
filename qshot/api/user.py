@@ -121,36 +121,6 @@ def create(*args, **kwargs):
 	qshot.RAISE_HELL('renamed function create')
 	return create_user(*args, **kwargs)
 
-
-##def get_user(arg, users):
-##	"""
-##	Attempt to locate a specific user in given list of users.
-##	``args`` may be Windows display name or login - or Qshot username, shortname, first name etc"""
-##	#employee id or email."""
-##	arg = arg.lower()
-##	users_by_login      = dict((usr['login'].lower(),     usr) for usr in users)
-##	users_by_name_os    = dict((usr['name_os'].lower(),   usr) for usr in users)
-##	users_by_code       = dict((usr['code'].lower(),      usr) for usr in users)
-##	users_by_shortname  = dict((usr['shortname'].lower(), usr) for usr in users)
-##	users_by_name       = dict((usr['name'].lower(),      usr) for usr in users)
-##	users_by_firstname  = dict((unicode(usr['firstname']).lower(), usr) for usr in users)
-##
-##	# --------------------------------------------------------------------------
-##	# Qvisten hacks
-##	if arg in users_by_name_os:
-##		return users_by_name_os[arg]
-##	elif arg in users_by_login:
-##		return users_by_login[arg]
-##	elif arg in users_by_shortname:
-##		return users_by_shortname[arg]
-##	elif arg in users_by_code:
-##		return users_by_code[arg]
-##	elif arg in users_by_name:
-##		return users_by_code[arg]
-##	elif arg in users_by_firstname:
-##		return users_by_firstname[arg]
-##	# --------------------------------------------------------------------------
-
 _RESOLVE_USERNAME_DEBUG = False
 USERNAME_RESOLVE_ORDER = ('aliases', 'shortname', 'login', 'name', 'name_os')
 

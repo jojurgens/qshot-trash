@@ -1,3 +1,5 @@
+from __future__ import print_function
+
 import pprint
 import qshot
 from qshot import api, Path

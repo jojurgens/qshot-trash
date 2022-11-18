@@ -23,22 +23,25 @@ if __name__=='__main__':
 
 def _ugly_assetsim_hack():
 	#/storage01.qvisten.no/rendertemp/heltsuper/output/groomdata/q901.0/shots/q901.0_s002.0/v001/cache
+	v = resolve_version('//qfile01.qvisten.no/temp-storage/heltsuper/output/'
+						'assetsim/q901.0/shots/q901.0_s003.0/main/v001/cache/assetsim.usda')
+
 	v = resolve_version('/qfile01.qvisten.no/temp-storage/heltsuper/output/'
 						'assetsim/q901.0/shots/q901.0_s004.0/main/v001/cache')
 	assert v.code == 'q901.0_s004.0_cache_anim_v001'
-	
+
 	v = resolve_version('/storage01.qvisten.no/rendertemp/heltsuper/output/'
 						'groomdata/q901.0/shots/q901.0_s002.0/v001/cache')
 	assert v.code == 'q901.0_s002.0_cache_anim_v001'
-	
+
 	v = resolve_version('storage01/rendertemp/heltsuper/output/groomdata'
 						'/q901.0/shots/q901.0_s004.0/v001/cache')
 	assert v.code == 'q901.0_s004.0_cache_anim_v001'
-	
+
 	v = resolve_version('//storage.qvisten.no/heltsuper/feature/output/'
 						'cache_anim/q901.0/shots/q901.0_s002.0/main/v001/cache')
 	assert v.code == 'q901.0_s002.0_cache_anim_v001'
-	
+
 
 from .helpers import normpath, ResolvePathError
 from .project import split_projectdir
@@ -62,6 +65,8 @@ def get_versiondata(path):
 	TODO: rendertemp - currently just an ugly hack
 	'storage01/rendertemp/heltsuper/output/groomdata/q901.0/shots/q901.0_s004.0/v001/cache'
 	"""
+	# ERRORS:
+	# 'N:/kardemommeby/feature/output/plate/q002-0_s001-0/q002-0_s001-0_Elements_FG'
 	if isinstance(path, (list, tuple)):
 		return [get_versiondata(p) for p in path]
 
@@ -71,7 +76,7 @@ def get_versiondata(path):
 
 	tokens = data['remain'].split('/')
 	if len(tokens) < 6:
-		raise ResolvePathError('Incomplete version path')
+		raise ResolvePathError('Incomplete version path: %s' % path)
 	data.pop('remain')
 
 	_outputdir, data['step'], data['seq'], _shotsdir, data['shot'] = tokens[0:5]
@@ -150,6 +155,7 @@ def resolve_version(path, sqlalchemy=False, **swallow):
 	else:
 		from qshot.api import find
 		versions = find('Version', **args)
+		versions.execute()
 
 	if not versions:
 		return
@@ -186,13 +192,12 @@ def _test_versiondata():
 	try:
 		get_versiondata(r'\\storage.qvisten.no/kutoppen3\\feature\output\layout\q001.5\shots\q001.5_s001.0')
 	except ResolvePathError as err:
-		assert str(err)=='Incomplete version path'
+		assert str(err).startswith('Incomplete version path')
 	try:
 		get_versiondata(r'\\storage.qvisten.no/kutoppen3\\feature\output\layout\q001.5\shots\q001.5_s001.0')
 	except ResolvePathError as err:
-		assert str(err)=='Incomplete version path'
+		assert str(err).startswith('Incomplete version path')
 
-	#				step='layout', seq='q001.5', shot='q001.5_s001.0', layer='balle', version_number='v123')
 	_do_test(r'\\storage.qvisten.no/kutoppen3\\\feature\output\preview\q901\shots\q901_s003\bikkjeburger-v123',
 			 projectname='kutoppen3', step='preview', seq='q901', shot='q901_s003', layer='bikkjeburger', version_number='v123')
 
@@ -249,7 +254,6 @@ def _test_resolve_version():
 			 layer='crackedHammer', version_number='v003')
 	resolve_version(r'N:\heltsuper\feature\output\block\q005.3\shots\q005.3_s001.0\v666',
 			 layer='main', version_number='v666')
-
 
 	resolve_version(r"N:\heltsuper\feature\output\anim\q005.3\shots\q005.3_s001.0\v001\preview\q005.3_s001.0_anim_v001.01003.jpg",
 			 step='anim', shot='q005.3_s001.0', version_number='v001')

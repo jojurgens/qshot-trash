@@ -579,6 +579,11 @@ def run_test(module, verbosity=1):
 	suite = unittest.TestLoader().loadTestsFromTestCase(module)
 	unittest.TextTestRunner(verbosity=verbosity).run(suite)
 
+
+def assert_ids(first, second):
+	if not sorted([x['id'] for x in first]) == sorted([x['id'] for x in second]):
+		raise AssertionError('Unequal results')
+
 def __misc():pass
 
 
@@ -653,3 +658,22 @@ if __name__=='__main__':
 		print(sec2str(val, True, False))
 		print(sec2str(val, True, False, True))
 		print(sec2str(val, False, False))
+
+
+
+##def typecheck_list(x, list_content=None):
+##	if not isinstance(x, list):
+##		raise TypeError('Expected list; got %s' % type(x))
+##	if list_content and x:
+##		for xx in x:
+##			if not isinstance(xx, list_content):
+##				for ,  in enumerate():
+##					if isinstance(list_content, (list,tup;
+##				expect = [str(type(t)).split("'")[1]
+##				raise TypeError('Expected list of %s; found %s'
+##				                % (str(type(x)).split("'")[1],
+##				                   str(type(xx)).split("'")[1]))
+
+##def typecheck_int_long(x):
+##	if not isinstance(x, (int,long)):
+##		raise TypeError('Expected int; got %s' % type(x))

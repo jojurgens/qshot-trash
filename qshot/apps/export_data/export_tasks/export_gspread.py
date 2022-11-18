@@ -7,8 +7,7 @@ oauth2client
 Maybe needs:
 PyOpenSSL
 """
-from __future__ import print_function
-from __future__ import division
+from __future__ import print_function, division
 import sys, time
 import gspread
 import types

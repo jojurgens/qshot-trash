@@ -332,8 +332,6 @@ class ShotVersionDateBox(VersionDateBox):
 		else:
 			# Hack, ensure query will return nothing
 			result = ['id', 'is', -1]
-		##if PRINT_CONDITIONS:
-		##	pprint.pprint(result)
 		self._previousResult = result
 		self._previousCall = time.time()
 		return result

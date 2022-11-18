@@ -225,7 +225,7 @@ def fetch(entitylist, inject=True, all_entities=False):
 	"""``all_entities`` - fetch custom columns for ALL entities, not just
 	those passed in ``entitylist``. This is significantly faster in some
 	cases, like when fetching columns for all projects"""
-	from .find import _fnd
+	from .find import _gui_find
 	enttype = entitylist[0]['entity_type']
 	if enttype=='Project':
 		# Most tables have custom columns on a per-project page, but the Project
@@ -247,11 +247,11 @@ def fetch(entitylist, inject=True, all_entities=False):
 			fancyfilters = [[pk, 'is_not', None]]
 	else:
 		fancyfilters = [[pk, 'is', [x['id'] for x in entitylist]]]
-	coldata = _fnd('CustomColumn',
-	                        columns = ['code', 'value', 'date_value', 'id', pk],
-	                        fancyfilters = fancyfilters,
-	                        map_entity=False,
-	                        query_name = 'q::fetchCustomColumns')
+	coldata = _gui_find('CustomColumn',
+	                    columns = ['code', 'value', 'date_value', 'id', pk],
+	                    fancyfilters = fancyfilters,
+	                    map_entity=False,
+	                    query_name = 'q::fetchCustomColumns')
 	coldata.execute()
 	print('Fetched {} custom columns entries in {:.2f} sec'.format(len(coldata), time.time()-tm))
 

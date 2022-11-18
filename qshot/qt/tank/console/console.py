@@ -19,8 +19,10 @@ import io
 from .qt_importer import QtGui, QtCore
 
 # make sure the images are imported for access to the resources
-from .ui import resources_rc
-
+try:
+    from .ui import resources_rc
+except:
+    print('Failed to import resources_rc')
 from .input_widget import PythonInputWidget
 from .output_widget import OutputStreamWidget
 from .util import colorize
