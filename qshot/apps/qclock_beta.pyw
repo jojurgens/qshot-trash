@@ -1,3 +1,5 @@
+# pyright: reportGeneralTypeIssues=false
+ 
 from __future__ import absolute_import
 import os, sys, time, datetime
 
@@ -82,9 +84,11 @@ def run():
 	window.show()
 
 	QtGui.QApplication.instance().exec_()
-	sys.stdout.close()
 
 if __name__ == '__main__':
+	run()
+	sys.stdout.close()
+
 
 	# run with logging enabled, broadcast log and show LogWindow
 	# -log_broadcast -loglevel DEBUG -logwindow
@@ -92,7 +96,6 @@ if __name__ == '__main__':
 	# run withlogging enabled and print to StdOut
 	# -log_print -loglevel DEBUG
 
-	run()
 	#import qshot
 	#if 1:#'-coverage' in sys.argv:
 	#	from coverage import Coverage

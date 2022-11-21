@@ -1,4 +1,14 @@
 # -*- coding: utf-8 -*-
+
+## This disables all FUCKING ANNOYING PyLance warnings about various
+## perceived errors related to argument types. Why? Because getting
+## everything to look correct to PyLance is more work than porting Qshot
+## from Python 2 to Python 3, and in 15 years of programming Python,
+## I have NEVER found wrong argument types to be a big problem
+## It also disables messages about Qt modules, thank you Lord
+# pyright: reportGeneralTypeIssues=false
+
+
 """
 This supports both old and new QClock guis, which make for some quite
 messy code in places. Once we feel good about the new weekview gui, all
@@ -17,6 +27,7 @@ about code quality and the database schema to andreas.aanerud@microsoft.com
 # Retire TaskWork when retiring task
 
 from __future__ import print_function, absolute_import, division
+from qshot.qsix import basestring, unicode
 import six
 
 import os, sys, time
@@ -36,7 +47,7 @@ if __name__ == '__main__':
 	imp.load_module('startup', *module).startup()
 
 	import qshot
-	import qshot.apps.qclock_beta
+	import qshot.apps.qclock_beta # type: ignore # pyw files can't be imported on Linux, but work fine on Windows
 	qshot._SHOW_OLD_QCLOCK_PAGE = False
 	qshot._SHOW_NEW_QCLOCK_PAGE = True
 	qshot.apps.qclock_beta.show_splashscreen()
@@ -45,14 +56,18 @@ if __name__ == '__main__':
 
 _total_time = time.time()
 
-from qshot.qsix import basestring
+_total_time = time.time()
+
 import qshot
+import qshot.api
 import qshot.lib.helpers as h
 try:
-	from qshot.qt import QtGui, QtCore, Qt
+	from qshot.qt import QtGui # type: ignore
+	from qshot.qt import QtCore # type: ignore
+	from qshot.qt import Qt # type: ignore
 	import qshot.lib.helpers as h
 except ImportError:
-	from PySide2 import QtWidgets as QtGui
+	from PySide2 import QtWidgets as QtGui # type: ignore
 from . import config
 from . import __version__, __minor_version__
 
@@ -96,7 +111,7 @@ class QClock(object):
 		self._children = []
 
 		if isinstance(date, basestring):
-			self.date = dt.datetime.strptime(date, '%Y-%m-%d')
+			self.date = dt.datetime.strptime(date, '%Y-%m-%d') # type: ignore
 		else:
 			self.date =  dt.date.today()
 		self.week = week or self.date.isocalendar()[1]
@@ -111,7 +126,11 @@ class QClock(object):
 				user_record = {}
 		self.user = qshot._entity_hash(user_record)
 
-		self.context = None
+		self.context = None # type: Context
+		#if 1:
+		#	self.context = Context()#1, dt.datetime.now(), 1, 1, 1, 1, 1, 1) # type: ignore # empty placeholder just so that PyLance will shut the fuck up
+
+		self.window = None # type: qshot.apps.qclock.gui.window.QClockWindow2
 		self.logged_in_user = qshot.startup.LoggedInUser.user._HASH
 
 		self.api = api.Api(self.report_message)
@@ -162,7 +181,6 @@ class QClock(object):
 						  or self.context.date != self.date
 						  or self.context.user != self.user):
 			force = True
-
 		if qshot._SHOW_NEW_QCLOCK_PAGE and (force or qclock_entries is None):
 			data['qclock_entries'] = \
 				self.api.get_weekview_entries(self.user, self.week, self.hide_empty)
@@ -195,7 +213,7 @@ class QClock(object):
 		self.context = Context(week           = data['week'],
 							   date           = data['date'],
 							   user           = data['user'],
-							   qclock_entries = data['qclock_entries'],
+							   qclock_entries = data['qclock_entries'], # type: ignore
 							   activities     = data['activities'],
 							   tasks          = data['tasks'],
 							   user_tasks     = data['user_tasks'],
@@ -445,14 +463,10 @@ class QClock(object):
 							).format(ies = 'y' if len(ended)==1 else 'ies',
 									 has = 'has' if len(ended)==1 else 'have',
 									 activities = '\n   '.join(ended))
-			if warn_callback:
-				warn_callback('Closed Activities', message_text)
+			self.show_warning('Closed Activities', message_text)
 		elif messages.get('nothing_found'):
 			message_text = messages['nothing_found']
-			if warn_callback:
-				warn_callback('Found No Fun', message_text)
-		if message_text:
-			print(message_text)
+			self.show_warning('Nothing Found', message_text)
 		return new_entries
 
 	def delete_qclock_rows(self, rows):
@@ -472,12 +486,15 @@ class QClock(object):
 			return
 
 		if self._running_gui:
-			# Show question in gui. If not running gui, we'll just go anhead and delete the suckers
-			reply = QtGui.QMessageBox.warning(self.window, 'Delete entries',
-											  'Are you sure you want to delete selected rows?',
-											  QtGui.QMessageBox.Yes | QtGui.QMessageBox.Cancel,
-											  QtGui.QMessageBox.Yes)
-			if reply==QtGui.QMessageBox.Cancel:
+			# Show question in gui. If not running gui, we'll just go anhead
+			# and delete the rows
+			reply = self.window.showMessageBox2022(
+				'question',
+				'Delete entries',
+				'Are you sure you want to delete selected rows?',
+				('Yes', 'Cancel'), 'Yes'
+			)
+			if reply=='Cancel':
 				return
 		if ids:
 			retire('TaskWork', ids)
@@ -513,27 +530,31 @@ class QClock(object):
 		self.reporter.report_message(**args)
 
 	def show_message(self, text, timeout=2000):
+		"""
+		Shows given text in a popup box when running in gui (not a QmessageBox!),
+		or just prints the message text if running headless."""
 		if self._running_gui:
 			self.window.showPopup(text, timeout=timeout,
 								  parent=self.window.header)
 		else:
 			print(text)
 
-	def show_error(self, text, title=''):
+	def show_error(self, text, dialog_title=''):
 		if self._running_gui:
-			self.window.showError(text, title)
+			self.window.showMessageBox2022('error', dialog_title, text)
 		else:
 			raise Exception(text)
 
-	def show_warning(self, text, title='Warning', none_gui='raise'):
+	def show_warning(self, text='', dialog_title='', none_gui='warn'):
 		if self._running_gui:
-			self.window.showWarning(text, title)
+			self.window.showMessageBox2022('warn', dialog_title, text)
+			print('WARNING: ' + text)
 		else:
 			if none_gui=='raise':
 				raise RuntimeError(text)
 			else:
 				self._log.warn(text)
-				print(text)
+				print('WARNING: ' + text)
 
 
 
@@ -628,6 +649,7 @@ class CallbackHell(object):
 			'date': date or self.context.date,
 			'ignore_errors': True
 			}
+
 		if self.app._running_gui:
 			try:
 				syncer = self.api.sync_tasks(**args)
@@ -714,8 +736,16 @@ class CallbackHell(object):
 
 class Context(object):
 	_count = 0
-	def __init__(self, week, date, user, qclock_entries, activities, tasks,
-				 user_tasks, recent_tasks):
+	def __init__(self,
+				 week, # type: int
+				 date, # type: dt.datetime
+				 user, # type: dict
+				 qclock_entries, # type: list
+				 activities, # type: list
+				 tasks, # type: list
+				 user_tasks, # type: list
+				 recent_tasks # type: list
+				 ):
 		#self._context_created = dt.datetime.now()
 		self.date = date
 		self.user = user
@@ -746,7 +776,7 @@ class Context(object):
 def get_app(widget, require_app=True):
 	i = 0
 	while 1:
-		app = getattr(widget, damn_mess, None)
+		app = getattr(widget, 'app', None)
 		if app: # and isinstance(app, QClock):
 			return app
 		widget = widget.parent()
@@ -809,7 +839,9 @@ def window_factory(parent=None, filters=None, splashscreen=True,
 
 	args = _argparser().parse_args().__dict__ # experimental
 
-	qclock_app = app_class(report_exceptions=report_exceptions, running_gui=True, **args)
+	qclock_app = app_class(report_exceptions=report_exceptions,
+						   running_gui=True,
+						   **args) # type: QClock
 	style.applyQshotStyle()
 
 	window = win.QClockWindow2(parent, qclock_app)
@@ -840,5 +872,5 @@ def window_factory(parent=None, filters=None, splashscreen=True,
 		splashscreen.deleteLater()
 
 	if not parent and exec_:
-		qapp.exec_()
+		qapp.exec_() # type: ignore
 	return qclock_app, window

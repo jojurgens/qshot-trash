@@ -1,4 +1,7 @@
 # -*- coding: utf-8 -*-
+# pyright: reportGeneralTypeIssues=false
+# pyright: reportOptionalMemberAccess=false
+
 from __future__ import print_function
 import sys, time
 import datetime as dt
@@ -103,7 +106,7 @@ def execute_fm_query(querystr, commit=False, use_default_connection=True,
 									 charset="utf8",
 									 **very_secret_login)
 
-		cursor = connection.cursor()
+		cursor = connection.cursor() 
 		close = True
 
 	elif use_default_connection:

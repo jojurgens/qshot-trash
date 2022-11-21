@@ -68,7 +68,7 @@ def _merge_qshot_qore_hours(user, dates=None):
 def _get_fm_hours(user, dates=None):
 	# Get activity data in original Qore format
 	LOG.info('_get_fm_hours')
-	months = sorted(set([d.month for d in dates]))
+	months = sorted(set([d.month for d in dates]))#type: ignore
 	filters = {
 		'conditions': [['sheet_employee_id', 'is', user['fm']],
 					   ['sheet_year', 'is', 2022],
@@ -99,7 +99,7 @@ def _get_fm_hours(user, dates=None):
 				row['duplicate'] = True
 			text.append(u'{count} entries: {fm_employee[nickname]}'
 						u' - {fm_project[code]}/{activity[label]}'
-			            .format(count=len(entries), **row))
+			            .format(count=len(entries), **row)) # type: ignore
 			duplicates[key] = entries
 
 	if duplicates:

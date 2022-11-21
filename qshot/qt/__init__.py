@@ -47,6 +47,7 @@ The same goes for finding the main Maya window: ::
 When importing PyQt4, Qshot automatically sets ``sip.api`` to version 2.
 
 """
+ # type: ignore
 __all__ = ['BlockAppSignals', 'NoCrashThread',
            'PainterSaveRestore', 'Qt', 'QtCore', 'QtGui', 'QtWidgets',
            'getWindowParent', 'isValid', 'isdeleted', 'loadUi', 'mayaWindow',
@@ -82,16 +83,16 @@ def __do_some_import_stuff():
 			                   'qt_version': _binding.QtCore.__version__}
 		else:
 			import PySide2 as _binding
-			from PySide2 import QtCore
+			from PySide2 import QtCore # type: ignore
 			__versiondata__ = {'binding_version': _binding.__version__,
 			                   'qt_version': QtCore.__version__}
 	else:
 		if QT_VERSION=='PyQt5':
 			import PyQt5 as _binding
-			from PyQt5 import QtCore
+			from PyQt5 import QtCore # type: ignore
 		else:
 			import PyQt4 as _binding
-			from PyQt4 import QtCore
+			from PyQt4 import QtCore # type: ignore
 
 		__versiondata__ = {'binding_version': QtCore.PYQT_VERSION_STR,
 			               'qt_version': QtCore.QT_VERSION_STR}
@@ -103,10 +104,10 @@ def __do_some_import_stuff():
 	return __versiondata__, __version__
 __versiondata__, __version__ = __do_some_import_stuff()
 
-import QtGui
-import QtCore
-QtWidgets = QtGui
-Qt = QtCore.Qt
+import QtGui      # type: ignore
+import QtCore     # type: ignore
+QtWidgets = QtGui # type: ignore
+Qt = QtCore.Qt    # type: ignore
 
 def _patch_qsettings():
 	import qsettingshack

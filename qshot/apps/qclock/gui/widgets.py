@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+# pyright: reportGeneralTypeIssues=false
+
 import datetime as dt
 import qshot
 from qshot import icons2 as qicons
@@ -21,7 +23,7 @@ class Header(QtGui.QWidget):
 		else:
 			self.setFixedHeight(62)
 			self.ui = self.header = header2_ui.Ui_Form()
-		app = qshot.get_app(self)
+		app = qshot.get_app(self) # type: qshot.apps.qclock.app.QClock
 		app._app_connect(self)
 
 		self.header.setupUi(self)

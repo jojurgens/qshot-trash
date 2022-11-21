@@ -1,3 +1,4 @@
+# type: ignore
 import _init_qt
 
 # Deleted various debugging functionality, mainly borrowed from Tank.
@@ -5,20 +6,20 @@ import _init_qt
 # Last seen in 413207b51c5aec2ee6a601cfe9856425fe766317
 
 if _init_qt._PYQT4:
-	from PyQt4.QtGui import *
+	from PyQt4.QtGui import *       # type: ignore
 
 elif _init_qt._PYQT5:
-	from PyQt5.QtGui import *
-	from PyQt5.QtWidgets import *
-	from PyQt5 import QtCore
+	from PyQt5.QtGui import *       # type: ignore
+	from PyQt5.QtWidgets import *   # type: ignore
+	from PyQt5 import QtCore        # type: ignore
 
 elif _init_qt._PYSIDE1:
-	from PySide.QtGui import *
+	from PySide.QtGui import *      # type: ignore
 
 elif _init_qt._PYSIDE2:
-	from PySide2.QtGui import *
-	from PySide2.QtWidgets import *
-	from PySide2 import QtCore
+	from PySide2.QtGui import *     # type: ignore
+	from PySide2.QtWidgets import * # type: ignore
+	from PySide2 import QtCore      # type: ignore
 
 if _init_qt._QT5:
 	QAbstractProxyModel = QtCore.QAbstractProxyModel

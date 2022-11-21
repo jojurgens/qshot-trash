@@ -1,5 +1,8 @@
 # Mostly duplicate of qclock.app, but trying out a few things here. Will merge when done
+# pyright: reportGeneralTypeIssues=false
+
 from  __future__ import absolute_import
+from qshot.qsix import basestring
 
 import time
 import datetime as dt
@@ -13,7 +16,7 @@ try:
 	from ...config import constants as const
 except ValueError:
 	# This error usually occurs when running app directly, rather than from QClock
-	from qshot.apps.qclock.config import constants as const
+	from qshot.apps.qclock.config import constants as const # type: ignore
 
 from qshot.api import execute_query
 from qshot.sql.model import Task, Asset
@@ -38,7 +41,7 @@ class App(object):
 		# standalone mode. Parent apps do not currently serve any purpose, but
 		# may be used for having the top level app managing preference saving on
 		# shutdown. Really haven't decidced
-		self._parent_app = parent_app
+		self._parent_app = parent_app # type: qshot.apps.qclock.app.QClock
 
 		if attach_errorlogger:
 			# Setup logging to RollBar
@@ -54,7 +57,7 @@ class App(object):
 		self.logged_in_user = qshot.startup.LoggedInUser.user
 		self.report_message('Started {} {}'.format(*self._id))
 
-		self.context = None
+		self.context = None # type: Context
 		self.window = None
 		self._children = []
 		self._subscribers = []
@@ -525,6 +528,7 @@ class Context(qshot.sdict):
 
 def get_app(widget, require_app=True):
 	i = 0
+	app = None # type: ActivityApp
 	while 1:
 		i += 1
 		app = getattr(widget, 'app', None)
@@ -538,7 +542,7 @@ def get_app(widget, require_app=True):
 	if not app and require_app:
 		raise RuntimeError('Could not get app from parent')
 	isinstance(app, App)
-	return app
+	return app 
 
 def make_dialog(parent, parent_app, dont_close=False):
 	from .gui import ActivityDialog

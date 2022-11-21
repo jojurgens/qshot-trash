@@ -1,3 +1,7 @@
+# pyright: reportGeneralTypeIssues=false
+# pyright: reportOptionalMemberAccess=false
+
+from qshot.qsix import unicode
 import datetime as dt
 import qshot
 from qshot import application
@@ -63,7 +67,7 @@ class TaskWorkFrame(QtGui.QFrame):
 		page = self._pageClass(parent=self,
 		                       APPX=self.app,
 		                       project=qshot.config.default_projects['NO_PROJECT'],
-		                       **args)
+		                       **args) # type: qshot.gui.pages.entity_page.EntityPage
 		isinstance(page, qshot.gui.pages.entity_page.EntityPage)
 		#page.config_page.has_right_sidebar = False # must be forced, fix later
 		page.buildPage()
@@ -218,7 +222,9 @@ class Grid(gr.PageGrid):
 	if SHOW_COMMENT_POPUP:
 		def __init__(self, *args, **kwargs):
 			super(Grid, self).__init__(*args, **kwargs)
-			self.VIEW.editorPopup = self.VIEW.bubblePopup = None
+			self.VIEW # type: qshot.qgrid2.view.TreeView
+			self.VIEW.editorPopup = None # type: ignore
+			self.VIEW.bubblePopup = None # type: ignore
 			self.createPopups()
 
 		def _bubbleCLicked(self):
