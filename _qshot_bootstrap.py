@@ -5,7 +5,7 @@ if sys.version_info.major==3 or os.name == 'posix':
 	import pymysql
 	pymysql.install_as_MySQLdb()
 
-__version__ = '3.8.1'
+__version__ = '3.8.1b'
 
 if 'maya' in __file__:
 	# alpha deploy system
