@@ -10,7 +10,7 @@ import qshot.icons2 as qicons
 from qshot import Path
 from qshot.lib.dicts import sdict
 from qshot.qt.color import Color2
-class QgridDemoApp(qshot.core.Application):
+class QgridDemoApp(qshot.core.DemoApplication):
 	pass
 
 

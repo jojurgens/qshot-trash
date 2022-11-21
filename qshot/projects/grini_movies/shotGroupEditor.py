@@ -357,9 +357,9 @@ class Dialog(QtGui.QDialog, ui.Ui_Dialog):
 			self.close()
 
 def _demo():
-	from qshot.core import Application
+	from qshot.core import DemoApplication
 
-	class App(Application):
+	class App(DemoApplication):
 		id_2018 = (qshot.__id2__, 'ShotGroupDialogDemo')
 		_gui_settings = {'multi_select': True,
 		                 'sidebar_show_debug_buttons': qshot.DEV,

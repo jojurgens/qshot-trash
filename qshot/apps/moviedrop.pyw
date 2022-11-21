@@ -26,5 +26,5 @@ class SwallowStdOut:
 
 
 if __name__=='__main__':
-	APP = qshot.core.Application(id_2018=[qshot.__id2__, 'MovieDrop'])
+	APP = qshot.core.DemoApplication(id_2018=[qshot.__id2__, 'MovieDrop'])
 	gui.ExportMovieWindow.launch(standalone=True, dark=True,  MEGA = APP)

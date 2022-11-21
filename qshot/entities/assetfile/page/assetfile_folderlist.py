@@ -244,7 +244,7 @@ if __name__=='__main__':
 	PROJECT = {'code': 'kardemommeby', 'name':'Kardemommeby', 'id':1008}
 	import qshot.core
 	qapp = QtGui.QApplication([])
-	APPX = qshot.core.Application(id_2018=[qshot.__id2__,'Demo/GalleryBrowser'])
+	APPX = qshot.core.DemoApplication(id_2018=[qshot.__id2__,'Demo/GalleryBrowser'])
 	widget = FolderBrowseWidget(None, PROJECT)
 	widget.resize(600, 800)
 	APPX.gui.apply_dark_scheme()

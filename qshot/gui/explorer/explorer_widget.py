@@ -875,9 +875,9 @@ def demo(rootdir):
 
 if __name__=='__main__':
 	qapp = QtGui.QApplication([])
-	from qshot.core import Application
+	from qshot.core import DemoApplication
 
-	class APP(Application):
+	class APP(DemoApplication):
 		id_2018 = ('dsd','sd')
 
 	app = APP()

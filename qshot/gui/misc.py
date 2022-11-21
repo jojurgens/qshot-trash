@@ -751,8 +751,8 @@ def runTest(what, window):
 		_qt_tests.editColumnTest(window)
 
 if __name__=='__main__':
-	import qshot.core.application
-	app = qshot.core.application.Application(id_2018=[qshot.__id2__, 'MenuTest'])
+	import qshot.core
+	app = qshot.core.DemoApplication(id_2018=[qshot.__id2__, 'MenuTest'])
 
 	qapp = QtGui.QApplication([])
 	mainWidget = QtGui.QWidget()

@@ -779,7 +779,7 @@ def _demos():
 	import qshot.core
 	from qshot.lib.debug import ANIMALS
 	import qshot.qt.qtwidgets2 as qtw
-	app = qshot.core.Application(id_2018=[qshot.__id2__, 'demo'])
+	app = qshot.core.DemoApplication(id_2018=[qshot.__id2__, 'demo'])
 	mainWidget = QtGui.QWidget()
 	mainWidget.app = app
 

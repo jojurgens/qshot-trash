@@ -57,7 +57,7 @@ for i, row in enumerate(DATA):
 if __name__=='__main__':
 	qapp = QtGui.QApplication([])
 
-	app = qshot.core.Application(id_2018=[qshot.__id2__,'Demo/QGriD-GroupingxZ'])
+	app = qshot.core.DemoApplication(id_2018=[qshot.__id2__,'Demo/QGriD-GroupingxZ'])
 	grid = Controller(None,
 	                  APPX = app,
 		              lazy = False,

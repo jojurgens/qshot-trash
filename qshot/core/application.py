@@ -1,11 +1,14 @@
+"""
+This is the ugoly old legacy app. Don't use it!.
+The one you're looking for is in qshot.core.app
+"""
 # -*- coding: utf-8-*-
-from __future__ import print_function
-from __future__ import absolute_import
+from __future__ import print_function, absolute_import
 import six
 
 __all__ = ['Api', 'AppRegistry', 'Application', 'Cache', 'Commands', 'Gui',
            'connect_app2018', 'connect_to_app2', 'connect_app',
-           'get_app_from_parent', 'get_app', 'restart_app']
+           'get_app_from_parent', 'get_app', 'restart_app', 'DemoApplication']
 
 import os, sys
 import inspect
@@ -508,6 +511,11 @@ class Application(object):
 
 Application._gui_class = Gui
 
+class DemoApplication(Application):
+	"""
+	Most uses of Application are in various example code, so we will use this
+	in order to make finding real usage of Application easier"""
+	pass
 
 class Api(object):
 	_log = loggers.getLogger(__name__+'.Api')
