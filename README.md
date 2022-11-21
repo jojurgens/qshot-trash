@@ -5,6 +5,52 @@ Now with new and better bugs
 
 
 
+3.8.1
+----------------------
+*November 2022*
+
+* Send mails with QApi
+* Works on Linux 
+* Deleted a lot of old stuff
+* Refactor XTreeWidget 
+* Note panel and rejected task popup on Deadline page
+  
+### Deadline page
+* Notes panel
+* DeadJob page 'Go to shot' command
+* Show Create Task Note dialog on DeadJob page; save notes on DeadJobs
+* Cleanup saving tasks a bit.
+
+### XTreeWidget
+* Save/restore selction when clearing and loading tree
+* Get/restore collapse state
+* Moved a lot of methods to separate mixin classes, to make the main class a bit easier to navigate
+* Emit items and data on selection change; making a nice demo
+
+### QClock
+* ActivityPanel: 
+  - Save/restore settingsQClock Activity panel - 
+  - api gets icon and grouping data etc
+  - preserve selection, using what was actively selected by user, not just last displayed
+  - Filter out ended activities
+  - Recent Task/User tasks dialogs
+* Refactoring the previous stupid `App.add_weekview_activity()` so it doesnt just
+  add activities at beginning of week, 
+  which is useless for weeks where the month changes in the middle of the week
+
+### Api
+* `ProjectCache.get()`: Don'resolve project by path - that's overkill
+* Guess project icons
+* LoggedInUser - try to avoid disastrous SqlAlchemy meltdowns
+* Fixes for setting code when creating new records; default code on CustomColumn records
+
+### Fixes
+* `scan_versions` works with AssetSim
+* ProjectMenu: Use 'SubMenu' custom column for controlling how menu contents is organised
+* Task Menu: Deleted old date widget
+* Cleaning qshot.DEV/qshot.DEBUGMODE use; debug fixes
+  
+
 3.8.0
 ----------------------
 *October 2022*

@@ -1,3 +1,4 @@
+# pyright: reportGeneralTypeIssues=false
 from  __future__ import absolute_import
 
 import pprint
@@ -17,8 +18,10 @@ try:
 	from ...config import constants as const
 except ValueError:
 	# This error usually occurs when running app directly, rather than from QClock
-	from qshot.apps.qclock.config import constants as const
+	from qshot.apps.qclock.config import constants as const # type: ignore
 
+if 0:# type checking helper hack
+	from. import ActivityApp
 
 class ItemList(QtGui.QWidget):
 	_checkBoxConfigs = []
@@ -32,7 +35,7 @@ class ItemList(QtGui.QWidget):
 		self.checkBoxes = {}
 
 		from .activity_panel import get_app
-		self.app = get_app(self)
+		self.app = get_app(self) # type: ActivityApp
 		self.app.subscribe(self, what)
 
 		self._what = what
@@ -112,7 +115,7 @@ class ItemList(QtGui.QWidget):
 					lambda checkState, prp=propt: self._filtersChanged(prp, checkState))
 
 	def _propsChanged(self, props):
-		self.props = props
+		self.props = props # type: dict
 		rows = self._applyFilters(self.props[self._what])
 		self.refreshList(rows)
 		if SHOW_DEBUG_LABEL:
@@ -243,7 +246,8 @@ class ActivityList(ProjectList):
 		item = xtreewidget.XTreeWidgetItem(parent, [self._displayValue(entry)])
 		item.setData(0, Qt.UserRole, entry) # used when emitting selection
 		item.setData(1, Qt.EditRole, text) # used for filtering text
-		if entry['_is_added'] or not entry['_is_active']:
+		#if entry['_is_added'] or 
+		if not entry['_is_active']:
 			item.setData(0, Qt.ForegroundRole, QtGui.QBrush(QtGui.QColor('grey'))) # used for filtering text
 			item.setDisabled(True)
 			item.setFlags(Qt.NoItemFlags)

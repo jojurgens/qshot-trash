@@ -2,6 +2,7 @@ import qshot
 ADD_WIDGET_TOOLTIPS = False
 SHOW_COMMENT_POPUP = False
 RELOAD_AFTER_SAVE = False
+RUNNING_GUI = False
 
 class constants:
     ITEM_CLICKED          = 'item_clicked'

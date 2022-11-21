@@ -4,10 +4,10 @@ from qshot.qsix import basestring, reload
 import time
 import qshot
 import qshot.api
+from qshot.api import taskwork
 from qshot.lib import qdebug
 from qshot import loggers
 import qshot.sql.helpers as sqh
-from qshot.apps.qclock_old import qshot_readers
 from . import filemaker
 LOG = loggers.getLogger(__name__)
 
@@ -100,7 +100,7 @@ class Api(object):
 
 			statement = [u'UPDATE qa_hours SET']
 			if what=='comment':
-				value = value.replace('"', "'")
+				value = value.replace('"', "'") # type: ignore
 				statement.append(u'sheet_day_{0}_text="{1}"'.format(day_number, value))
 			else:
 				if not value:
@@ -116,12 +116,12 @@ class Api(object):
 			result['message'] = (' '.join(statement)) if qshot.DEBUGMODE else 'Saved to Qore'
 		else:
 			sqh.replace_sessions()
-			work = qshot.api.taskwork.find_or_create(user = user,
-													 task = row['task'],
-													 date = row['days'][day]['date'],
-													 add_to_session = True,
-													 return_type = 'declarative',
-													 commit = False)
+			work = taskwork.find_or_create(user = user,
+										   task = row['task'],
+										   date = row['days'][day]['date'],
+										   add_to_session = True,
+										   return_type = 'declarative',
+										   commit = False) # type: qshot.sql.model.TaskWork
 			if what=='hours':
 				self._log.info('Set hours=%s on %s' % (value, work))
 				# Callback is usually app._weekview_edited_callback

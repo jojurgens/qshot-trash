@@ -1,4 +1,7 @@
 # -*- coding: utf-8 -*-
+# pyright: reportGeneralTypeIssues=false
+# pyright: reportOptionalMemberAccess=false
+
 from __future__ import print_function
 import sys, time
 import datetime as dt

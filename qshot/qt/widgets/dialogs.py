@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function
+from qshot.qsix import basestring
 import sys
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.QtGui import QMessageBox
@@ -369,10 +370,100 @@ def showQuestion2(parent, text, title='Question',
 	x = msg.exec_()
 	return x
 
-def showMessageBox(parent, level, title, message=''):
+
+def showMessageBox2022(
+	parent = None,
+	level = 'info',
+	title = '',
+	text = '',
+	infomativeText = '',
+	detailedText = '',
+	defaultButton = None,
+	buttons = None,
+	moveToCursor = True,
+	moveToWidget = False,
+	exec_ = True
+):
+	"""The box factory that makes nice boxes for all purposes"""
+	# text
+	if title and not text:
+		text = title
+		title = level.capitalize()
+	msg = QMessageBox(parent)
+
+	msg.setWindowTitle(title)
+	if detailedText:
+		msg.setDetailedText(detailedText)
+	if infomativeText:
+		msg.setInformativeText(infomativeText)
+	if text:
+		msg.setText(text)
+
+	# icon
+	level = level.lower()
+	if level=='info':
+		msg.setIcon(QMessageBox.Information)
+	elif level.startswith('warn'):
+		level = 'warning'
+		msg.setIcon(QMessageBox.Warning)
+	elif level in ('error', 'critical', 'fuuuuuuck'):
+		level = 'error'
+		msg.setIcon(QMessageBox.Critical)
+	elif level=='question':
+		msg.setIcon(QMessageBox.Question)
+
+	msg.setWindowTitle(title or level.capitalize())
+
+	# buttons
+	if isinstance(defaultButton, basestring):
+		defaultButton = getattr(QMessageBox, defaultButton)
+		returnText = True
+	elif defaultButton is None:
+		defaultButton = QMessageBox.Ok
+	if buttons:
+		if isinstance(buttons[0], basestring):
+			buttons = [
+				getattr(QMessageBox, buttons[0]),
+				getattr(QMessageBox, buttons[1]),
+			]
+		buttons = buttons[0] | buttons[1]
+	else:
+		buttons = QMessageBox.Ok
+
+	msg.setStandardButtons(buttons)
+	msg.setDefaultButton(defaultButton)
+
+	# size
+	sizeHint = msg.sizeHint()
+	msg.resize(sizeHint)
+
+	# move
+	if moveToWidget:
+		msg.move(moveTo.mapToGlobal(moveToWidget.pos()))
+	elif moveToCursor:
+		cpos = QtGui.QCursor.pos()
+		msg.move(QtCore.QPoint(cpos.x() - sizeHint.width()/2, cpos.y()))
+
+	if exec_:
+		x = msg.exec_()
+
+		qmsg = QMessageBox
+		if x in (qmsg.Ok, qmsg.Apply, qmsg.Ok, qmsg.Save, qmsg.Yes):
+			return True
+		elif x in (qmsg.No, qmsg.Cancel):
+			return False
+		else:
+			raise NotImplementedError(str(x))
+	else:
+		return msg
+
+
+def showMessageBox(parent, level, title='', message='',
+				   buttons=None, defaultButton=None):
+	from qshot import RAISE_HELL
 	from qshot.qt.QtGui import QMessageBox
 	from qshot.qt import QtGui
-
+	RAISE_HELL('old showMessageBox')
 	if not message and title:
 		message = title
 		if level.lower() in ('critical', 'error'):
@@ -391,7 +482,16 @@ def showMessageBox(parent, level, title, message=''):
 	else:
 		box = QMessageBox.critical
 		title = title or 'Error'
-	box(parent, title, message, QMessageBox.Ok)
+
+	if defaultButton:
+		defaultButton = getattr(QtGui.QMessageBox, defaultButton)
+	if buttons:
+		buttons = [
+			getattr(QtGui.QMessageBox, buttons[0]),
+			getattr(QtGui.QMessageBox, buttons[1]),
+		]
+		buttons = buttons[0] | buttons[1]
+	box(parent, title, message, buttons, defaultButton)
 
 ##	msgBox = QtGui.QMessageBox(self)
 ##	msgBox.setText('Fuck yeah, man!')
@@ -421,9 +521,12 @@ def showMessageBox(parent, level, title, message=''):
 if __name__ == "__main__":
 	app = QtGui.QApplication([])
 
-	quest = showQuestion2(None, 'text', 'title',
-						  'informative_text'
-						  'detailed_text')
+	quest = showMessageBox2022(None, 'question', 'Riddle me this', '',
+							   'TEXT',
+							   'infomativeText'
+							   '\ndetailedText',
+							   defaultButton='Apply',
+							   buttons=['Apply', 'No'])
 
 
 

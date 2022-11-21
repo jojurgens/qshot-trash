@@ -57,7 +57,7 @@ def find_or_create(user, task=None, entity=None, step='', date=None,
 	# See if a TaskWork entry exists for given task/user/day
 	work = TaskWork.find(TaskWork.task_id==task['id'],
 						 TaskWork.user_id==user['id'],
-						 TaskWork.date==date)
+						 TaskWork.date==date) # type: TaskWork
 	if work:
 		work = work[0]
 		new = False
@@ -88,7 +88,7 @@ def find_or_create(user, task=None, entity=None, step='', date=None,
 		}
 		work = TaskWork(**data)
 
-		assert work.step==task.step==step
+		assert work.step == task.step==step
 		if add_to_session or commit:
 			work.add_to_session(commit)
 		new = True

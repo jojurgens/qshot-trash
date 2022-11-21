@@ -215,7 +215,7 @@ GUI_STYLE = 'light' if 'light' in sys.argv else 'dark'
 
 _STARTED = datetime.datetime.now()
 USERNAME = os.getenv('USER', os.getenv('USERNAME', '')).lower() # huh - no username some times when called from Deadline
-##USERNAME = 'randi.vedeld'
+#USERNAME = 'randi.vedeld'
 
 HOSTNAME = socket.gethostname().lower()
 

@@ -1,5 +1,8 @@
 # -*- coding: utf-8 -*-
+# pyright: reportGeneralTypeIssues=false
+
 from __future__ import print_function, absolute_import, division
+from qshot.qsix import reload, unicode
 
 if __name__ == '__main__':
 	# Python 3 absolute imports go to hell
@@ -18,6 +21,7 @@ from qshot.qt import QtGui, QtCore, set_windows_app_id, window
 import qshot.qt.qtwidgets2 as qtw
 import qshot.qt.gpl.message as msg
 from qshot.lib import qdebug
+from qshot.lib.qdebug.widgets import showTracebackDialog
 
 from .. import app as qclock_app
 from .. import config
@@ -258,18 +262,15 @@ def submit_to_core(parent, user_id, date, taskwork_rows, callback, message=''):
 		if reply==QtGui.QMessageBox.No:
 			return
 	try:
-		if 'dev' in __file__:
-			reload(sync_hours)
 		syncer = sync_hours.ShitShakerSync(user_id, date)
 	except Exception as err:
-		if err.message=='Duplicate rows error':
+		if str(err)=='Duplicate rows error':
 			msg = ("Failed to sync hours. This might be because you have duplicate"
 				   " rows for the same activity in Qore. Please go to the"
 				   " Qore web page and delete any extra rows there.")
 			QtGui.QMessageBox.critical(parent, 'Sync Error', msg)
 			return
 		else:
-			from qshot.lib.qdebug.widgets import showTracebackDialog
 			showTracebackDialog(parent, err, True)
 
 	if not syncer.qs_hours:
@@ -284,7 +285,7 @@ def submit_to_core(parent, user_id, date, taskwork_rows, callback, message=''):
 			syncer.sync()
 			callback()
 		except Exception as err:
-			showTracebackDialog2(parent, err, True)
+			showTracebackDialog(parent, err, True)
 
 	reply = TextDialog(parent, 'Sync to Qore',
 					   headerText=message or ('Do you want to submit the following changes?'),

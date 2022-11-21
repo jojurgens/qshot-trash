@@ -5,6 +5,7 @@ from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt import set_windows_app_id, mayaWindow
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets2 as qtw
+import qshot.qt.widgets.dialogs as dialogs
 
 
 class FunkyCore(qtw.Base):
@@ -247,6 +248,7 @@ class FunkyCore(qtw.Base):
 	def __dialogs(): pass
 
 	def showQuestion(self, question, title='Question', default_yes=True):
+		qshot.RAISE_HELL('old showQuestion')
 		from qshot.qt.QtGui import QMessageBox
 		reply = QMessageBox.question(self, title, question,
 	                                    QMessageBox.Yes | QMessageBox.No,
@@ -260,6 +262,7 @@ class FunkyCore(qtw.Base):
 					  buttons = None,
 					  move_to_cursor = True,
 					  move_to_widget = False):
+		qshot.RAISE_HELL('old showQuestion2')
 		from qshot.qt import QtGui, QtCore
 		from qshot.qt.QtGui import QMessageBox
 		default_button = default_button or QMessageBox.Yes
@@ -286,25 +289,43 @@ class FunkyCore(qtw.Base):
 		x = msg.exec_()
 		return x
 
-	def _showMessagebox(self, level, message, title=''):
+	def showMessageBox2022(self,
+						   level = 'info',
+						   title = '',
+						   text = '',
+						   infomativeText = '',
+						   detailedText = '',
+						   defaultButton = None,
+						   buttons = None,
+						   moveToCursor = False,
+						   moveToWidget = False,
+						   exec_ = True):
+		args = {k: v for k, v in locals().items() if k!='self'}
+		return dialogs.showMessageBox2022(self, **args)
+
+	def _showMessagebox(self, level, message, title='',
+						buttons=None, defaultButton=None):
+		qshot.RAISE_HELL('old _showMessagebox')
 		import qshot.qt.widgets.dialogs as dialogs
-		dialogs.showMessageBox(self, level, title=title, message=message)
+		dialogs.showMessageBox(self, level, title=title, message=message,
+							   buttons=buttons, defaultButton=defaultButton)
 
 	def showInfo(self, message, title=''):
-		self._showMessagebox('info', message, title)
+		self.showMessageBox2022('info', message, title)
 
-	def showWarning(self, message, title=''):
-		self._showMessagebox('warn', message, title)
+	def showWarning(self, message, title='', buttons=None, defaultButton=None):
+		self.showMessageBox2022('warn', message, title, buttons, defaultButton)
 
 	def showError(self, message, title='', raise_exception=False, report_exception=True):
 		if isinstance(message, Exception):
 			if not title:
-				self._showMessagebox('critical', message.message,
-				                      message.__class__.__name__)
+				self.showMessageBox2022('critical',
+				                      message.__class__.__name__,
+									  str(message))
 			else:
-				self._showMessagebox('critical', repr(message), title)
+				self.showMessageBox2022('critical', title, repr(message))
 		else:
-			self._showMessagebox('critical', message, title)
+			self.showMessageBox2022('critical', title, message)
 
 		if isinstance(message, Exception):
 			if raise_exception:
