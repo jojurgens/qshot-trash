@@ -7,6 +7,8 @@ from qshot import api
 from qshot.sql import model as m
 
 from .cache import Cache
+from . import _debug as qdbg
+from .. import config
 
 def get_qs_hours(user_id, dates, fm_rows):
 	# fixme:
@@ -80,15 +82,19 @@ def get_qs_hours(user_id, dates, fm_rows):
 
 		entry['activity_label'] = task['code']
 
-		## Figure out which Qore activity this task belongs to
+		# Figure out which Qore activity this task belongs to
 		activities = Cache.fm_qshot_activities()
 		key = ()
 		if task.link_type=='Sequence':
 			key = ('sequence', task.step.lower(),
                    '', record.project.fm)
 		else:
-			key = ('asset', task.step.lower(),
-                   task.asset.type.lower(), record.project.fm)
+			asset_type = task.asset.type.lower()
+			if asset_type not in config.ASSET_TYPES:
+				# Use prop as type for anything else, like vehicles
+				asset_type = config.REPLACE_UNKNOWN_ASSET_TYPE
+			key = ('asset', task.step.lower(), asset_type, record.project.fm)
+
 		if key in activities:
 			entry['activity'] = activities[key]
 			entry['activity_name'] = activities[key]['label']

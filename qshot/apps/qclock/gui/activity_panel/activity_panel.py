@@ -469,9 +469,17 @@ class Api(object):
 							Task.status != 'omt',
 							Task.step == activity['qs_step'])\
 		            .order_by(Task.code)
-		if activity['qs_asset_type']:
+
+		assert qclock_config.REPLACE_UNKNOWN_ASSET_TYPE
+		if str(activity['qs_asset_type']).lower()=='prop':
+			# Painful hack that has cost so much pain: All other asset types
+			# (vehicles, setdress, etc) count as props
+			query = query.join(Task.asset)\
+						 .filter(Asset.type.notin_(('char', 'set')))
+		elif activity['qs_asset_type']:
 			query = query.join(Task.asset)\
 						 .filter(Asset.type==activity['qs_asset_type'])
+
 		tasks = query.all()
 		data = [t.extract() for t in tasks]
 		self._log.debug('taskquery: %i tasks in %s sec' % (len(tasks), time.time()-tm))
