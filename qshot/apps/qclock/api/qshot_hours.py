@@ -107,6 +107,9 @@ def get_qs_hours(user_id, dates, fm_rows):
 			for k in sorted(fm_rows[0].keys()):
 				if k not in entry:
 					print('not in qs: '+k)
+
+	if qdbg.MAP_STUFF:
+		rows = map(qdbg.QsTaskworkRow, rows)
 	return rows
 
 

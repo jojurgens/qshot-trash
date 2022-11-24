@@ -159,7 +159,8 @@ def get_weekview_hours(user, week, hide_empty=False):
 			else:
 				fm_activity_row = merged_rows[key]
 
-			day_entry = qdbg.FmDayEntry(fm_row) if qdbg.MAP_STUFF else fm_row
+			day_entry = qdbg.FmDayEntry(fm_row) \
+				if qdbg.MAP_STUFF else fm_row.copy()
 			day_entry['qa_hours_id'] = fm_row['id']
 			day_entry['qs_taskwork_id'] = None
 			daystr = fm_row['date'].strftime('%a').lower()
@@ -170,11 +171,8 @@ def get_weekview_hours(user, week, hide_empty=False):
 
 	def merge_qs_rows(qs_row, merged_rows, default_days_dict):
 		for i, qs_row in enumerate(qs_rows):
-			key = qs_row['task']['id']
-			if key not in merged_rows:
-				entry = qdbg.QsActivityRow(qs_row) if qdbg.MAP_STUFF else qs_row
-				merged_rows[key] = entry
-				entry['id'] = key
+				entry = qdbg.QsActivityRow(qs_row) \
+					if qdbg.MAP_STUFF else qs_row.copy()
 				entry['days'] = default_days_dict.copy()
 				entry['icon'] = qs_read.get_project_icon(qs_row['project'], None)
 			else:
@@ -182,7 +180,8 @@ def get_weekview_hours(user, week, hide_empty=False):
 			day = qs_row['date'].strftime('%a').lower()
 			entry['days'][day] = qdbg.QsDayEntry(qs_row) if qdbg.MAP_STUFF else qs_row
 
-			day_entry = qdbg.QsDayEntry(qs_row) if qdbg.MAP_STUFF else qs_row
+			day_entry = qdbg.QsDayEntry(qs_row) \
+				if qdbg.MAP_STUFF else qs_row.copy()
 			day_entry['qa_hours_id'] = None
 			day_entry['qs_taskwork_id'] = qs_row['id']
 			daystr = qs_row['date'].strftime('%a').lower()
