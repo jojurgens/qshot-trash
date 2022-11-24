@@ -47,7 +47,7 @@ class Header(QtGui.QWidget):
 			self.ui.submitButton.clicked.connect(self.submitClicked)
 		self.ui.reloadButton.clicked.connect(self.reloadClicked)
 
-		self.ui.logoButton.clicked.connect(lambda: thisWillRaiseAnExceptionHoHey)
+		self.ui.logoButton.clicked.connect(lambda: logoButtonCLicked)
 
 	def contextChanged(self, context):
 		if hasattr(self.ui, 'dateEdit'): # old gui only
@@ -102,7 +102,7 @@ class ContextLabel(QtGui.QLabel):
 
 	def contextChanged(self, context):
 		self.setText(u'  Context: ' + unicode(context))
-"""		
+"""
 class DateSelect(QtGui.QWidget):
 	def __init__(self, parent):
 		super(DateSelect, self)

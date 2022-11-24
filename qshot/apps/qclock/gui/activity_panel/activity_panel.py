@@ -9,11 +9,14 @@ from qshot import icons2 as qicons
 from qshot.qt import qtawesome
 from qshot.apps.qclock_old import qshot_readers
 
+
 try:
 	from ...config import constants as const
+	from ... import config as qclock_config
 except ValueError:
 	# This error usually occurs when running app directly, rather than from QClock
 	from qshot.apps.qclock.config import constants as const
+	import qshot.apps.qclock.config as qclock_config
 
 from qshot.api import execute_query
 from qshot.sql.model import Task, Asset
