@@ -5,10 +5,14 @@ from qshot.entities.qclock.page.qclock_delegates import DayDelegate, IconDelegat
 
 class ColumnConfig(qgrid.columns.ColumnConfig):
 	def __init__(self, project, gridConfig):
+		debug = {'columnGroup': 'Debug', 'hidden': 'dev' not in __file__}
 		self._columns_config = [
 		    IconColumn(),
 			('id',                 '',                     'id',    False,  {'hidden': True}),
 			('source',             ' ',                    'str',   False,  {'hidden': True}),
+			('projectname',        '',                     'str',   False,   {'hidden': False}),
+			('activity_label', 'activity\nlabel',       'str',  False,  {}),
+
 			('title',              'Project/Activity',     'str',   True,   {'html': True, 'dataSetter': self.titleDataSetter, 'wordwrap': True}),
 			DayColumn('mon'),
 			DayColumn('tue'),
@@ -21,10 +25,9 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		                                                                     'cellDelegateClass': DayDelegate}),
 			('empty_spacer_hack',  ' ',                    'float', True,   {'dataSetter': self._emptySpacerHack}),
 
-			('activity_label'    , 'activity\nlabel',       'str',  False,  {}),
-			('activity_name'     , 'activity\nname',        'str',   False,  {'wordwrap': True, 'html': True}),
-			('activity_number'   , 'activity\nnumber',         'str',   False,  {'wordwrap': True, 'html': True}),
-			('activity_type'     , 'activity\ntype',            'int',   False,  {}),
+			('activity_name'     , 'Activity\nName',        'str',   False,  {'wordwrap': True, 'html': True}),
+			('activity_number'   , 'Activity\nNumber',      'int',   False,  {}),
+			('activity_type'     , 'Activity\nType',        'int',   False,  {}),
 			('hours'             , '',                     'float', False,  {}),
 
 
@@ -33,9 +36,16 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 			('status',             '',                     'str',   False,  {}),
 			('username',           'User',                 'str',   False,  {}),
 			('project_id',         'Prj Id',               'int',   False,  {'hidden': True}),
+			('qa_hours_id',         '',                    'int',   False,  debug),
+			('qs_taskwork_ids',    '',                    'int',   False,  debug),
+			('task_id',             '',                    'int',   False,  debug),
+			('ACTIVITY',         'Activity Data',               'str',   False,  {'columnGroup': 'Debug',
+																				  'hidden': True,
+																				  'dataSetter': self._activityDataSetter,
+																				  'showCellTooltip': True}),
 
-			('sheet_activity_id',  '',                     'int',   False,  {'hidden': True}),
-			('sheet_employee_id',  '',                     'int',   False,  {'hidden': True}),
+			#('sheet_activity_id',  '',                     'int',   False,  {'hidden': True}),
+			#('sheet_employee_id',  '',                     'int',   False,  {'hidden': True}),
 		]
 
 		self._columns_config.extend([
@@ -85,6 +95,15 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		    'display': html,
 		    'group': prname
 		}
+
+	def _activityDataSetter(self, x, xx, colConfigX, rowDataX):
+		import pprint
+		text = pprint.pformat(rowDataX['activity'])
+		return {
+		    'value': text,
+		    'display': text
+		}
+
 
 
 class DayColumn(qgrid.columns.Column):

@@ -194,6 +194,7 @@ def rotate_fm_rows(fm_rows, tech_debt=randint(10, 100)):
 			date = dt.date(row['sheet_year'], row['sheet_month'], daynum)
 			entry = {k: row[k] for k in ['id', 'activity', 'activity_label',
 			                             'activity_name', 'code', 'created',
+			                             'activity_number',
 			                             'fm_employee', 'fm_project', 'qshot_project']}
 			entry.update({
 			    'source':       'qore',

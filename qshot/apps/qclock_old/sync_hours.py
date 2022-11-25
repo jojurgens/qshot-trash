@@ -581,6 +581,9 @@ class TaskWorkGroup(object):
 	def __getitem__(self, key):
 		return self.rows[key]
 
+	def __len__(self):
+		return len(self.rows)
+
 	def __repr__(self):
 		text = ''
 		if self.rows:

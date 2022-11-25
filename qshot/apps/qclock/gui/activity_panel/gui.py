@@ -242,13 +242,13 @@ class ActivityDialog(window.FunkyDialog):
 			self.debugBaby.hide()
 
 	def showRecentTasksDialog(self):
-		if 1 or not self._dialogs['recentTasks']:
+		if not self._dialogs['recentTasks']:
 			self._dialogs['recentTasks'] = RecentTasksDialog(self)
 		self._dialogs['recentTasks'].moveToMouse()
 		self._dialogs['recentTasks'].show()
 
 	def showUserTasksDialog(self):
-		if 1 or not self._dialogs['userTasks']:
+		if not self._dialogs['userTasks']:
 			self._dialogs['userTasks'] = UserTasksDialog(self)
 		self._dialogs['userTasks'].show()
 

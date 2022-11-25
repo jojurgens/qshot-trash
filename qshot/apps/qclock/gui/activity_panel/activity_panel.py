@@ -12,11 +12,14 @@ from qshot import icons2 as qicons
 from qshot.qt import qtawesome
 from qshot.apps.qclock_old import qshot_readers
 
+
 try:
 	from ...config import constants as const
+	from ... import config as qclock_config
 except ValueError:
 	# This error usually occurs when running app directly, rather than from QClock
 	from qshot.apps.qclock.config import constants as const # type: ignore
+	import qshot.apps.qclock.config as qclock_config
 
 from qshot.api import execute_query
 from qshot.sql.model import Task, Asset
@@ -483,9 +486,17 @@ class Api(object):
 							Task.status != 'omt',
 							Task.step == activity['qs_step'])\
 		            .order_by(Task.code)
-		if activity['qs_asset_type']:
+
+		assert qclock_config.REPLACE_UNKNOWN_ASSET_TYPE
+		if str(activity['qs_asset_type']).lower()=='prop':
+			# Painful hack that has cost so much pain: All other asset types
+			# (vehicles, setdress, etc) count as props
+			query = query.join(Task.asset)\
+						 .filter(Asset.type.notin_(('char', 'set')))
+		elif activity['qs_asset_type']:
 			query = query.join(Task.asset)\
 						 .filter(Asset.type==activity['qs_asset_type'])
+
 		tasks = query.all()
 		data = [t.extract() for t in tasks]
 		self._log.debug('taskquery: %i tasks in %s sec' % (len(tasks), time.time()-tm))

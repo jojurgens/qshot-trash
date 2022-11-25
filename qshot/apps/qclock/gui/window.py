@@ -55,7 +55,7 @@ class QClockWindow2(window2.FunkyWindow):
 			self.setWindowTitle(u'Qkwåk %s-beta%s' % (app._version, app._minor_version))
 		else:
 			self.setWindowIcon(qicons.launcher.clock.QIcon)
-			self.setWindowTitle(u'QClock %s-beta%s' % (app._version, app._minor_version))
+			self.setWindowTitle(u'QClock %s.%s' % (app._version, app._minor_version))
 
 		self.statusBar = QtGui.QStatusBar(self)
 		self.setStatusBar(self.statusBar)

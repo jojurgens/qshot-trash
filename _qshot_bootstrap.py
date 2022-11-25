@@ -5,7 +5,7 @@ if sys.version_info.major==3 or os.name == 'posix':
 	import pymysql
 	pymysql.install_as_MySQLdb()
 
-__version__ = '3.8.1'
+__version__ = '3.8.2-beta1'
 
 if 'maya' in __file__:
 	# alpha deploy system
@@ -214,7 +214,6 @@ GUI_STYLE = 'dark'
 
 _STARTED = datetime.datetime.now()
 USERNAME = os.getenv('USER', os.getenv('USERNAME', '')).lower() # huh - no username some times when called from Deadline
-#USERNAME = 'randi.vedeld'
 
 HOSTNAME = socket.gethostname().lower()
 

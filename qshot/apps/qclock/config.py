@@ -4,6 +4,8 @@ SHOW_COMMENT_POPUP = False
 RELOAD_AFTER_SAVE = False
 RUNNING_GUI = False
 SUBSCRIBE = True
+ASSET_TYPES = ('char', 'prop', 'set')
+REPLACE_UNKNOWN_ASSET_TYPE = 'prop'
 
 
 class constants:

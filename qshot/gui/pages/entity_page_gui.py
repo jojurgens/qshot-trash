@@ -123,7 +123,7 @@ class PanelManager(object):
 		# Help Wing with syntax completion. Note that older movies use the old
 		# ShitForm, so this will give wrong results in som cases maybe but so be it
 		import qshot.entities.shot.form.shotform as mod
-		isinstance(widget, mod.Details)
+		isinstance(widget, mod.DetailsPanel)
 		return widget
 	detailsTab = property(_detailsTab)
 
