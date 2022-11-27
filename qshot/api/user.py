@@ -144,7 +144,7 @@ def create(*args, **kwargs):
 	return create_user(*args, **kwargs)
 
 _RESOLVE_USERNAME_DEBUG = False
-USERNAME_RESOLVE_ORDER = ('aliases', 'shortname', 'login', 'name', 'name_os')
+USERNAME_RESOLVE_ORDER = ('shortname', 'login', 'email', 'name')
 
 def resolve_username(name, userlist=None, resolve_order=None):
 	"""

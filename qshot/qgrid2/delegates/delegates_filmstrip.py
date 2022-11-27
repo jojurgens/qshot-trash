@@ -1,6 +1,4 @@
-from __future__ import print_function, absolute_import
-
-from __future__ import division
+from __future__ import print_function, absolute_import, division
 __all__ = ['FilmStripDelegate']
 
 import os, time
@@ -414,7 +412,7 @@ class FilmStripDelegate(ThumbnailBaseClass):
 			thumbnail['imageHeight'] = thumbOrigHeight## pixmap.height()
 			if thumbnail['imageHeight']==0:
 				return
-			scaleFactor = float(thumbnail['imageHeight']) // float(RECT.height())
+			scaleFactor = float(thumbnail['imageHeight']) / float(RECT.height())
 		else:
 			# HACK! ugly temp if missing thumb
 			pixmap = self._transparent_png
