@@ -17,6 +17,7 @@ TEST_DATABASE = False
 if TEST_DATABASE:
 	print('FILEMAKER TEST_DATABASE')
 
+"""
 class Credentials(object):
 	@classmethod
 	def qshot_test(cls):
@@ -60,8 +61,12 @@ class Credentials(object):
 			return cls.fm_test()
 		else:
 			return cls.fm()
-
-def connect_fm():
+"""
+def connect_fm(**args):
+	# fuck
+	from qshot.apps.qclock.api import filemaker
+	return filemaker.connect_fm(**args)
+"""
 	tm = time.time()
 	global CURSOR, CONNECTION
 	if PY3:
@@ -78,13 +83,18 @@ def connect_fm():
 	if tm > 0.09:
 		_log_sql_message('FM: Connected in {:.2f} seconds'.format(time.time()-tm))
 	return CONNECTION
-
+"""
 def reconnect_fm():
 	return connect_fm()
 
 
 def execute_fm_query(querystr, commit=False, use_default_connection=True,
 					 use_test_db=False, quiet=False, query_name=''):
+	# fuck
+	args = locals().copy()
+	from qshot.apps.qclock.api import filemaker
+	return filemaker.execute_fm_query(**args)
+"""
 	tm = time.time()
 	if use_test_db:
 		tm = time.time()
@@ -126,12 +136,30 @@ def execute_fm_query(querystr, commit=False, use_default_connection=True,
 	if not quiet:
 		queryclean = ' '.join([x.strip() for x in querystr.split('\n')])
 		if querystr.lower().startswith('select'):
-			_log_sql_message(u'fm query: {query_name} - Found {count} row{s} in {tm:.2f} sec - "{queryclean}"'
-							 .format(count=len(result),
-									 s='' if len(result)==1 else '',
-									 **locals()))
+			resultstr = ''
+			if len(result)==1:
+				for col in ('code', 'firstname', 'Name', 'id'):
+					if col in result[0]: # hack
+						resultstr = result[0][col]
+						break
+			if resultstr:
+				resultstr = ' (%s) ' % resultstr
+			try:
+				_log_sql_message(u'    fm query: {query_name}'
+					             u' - Found {count} row{s}{resultstr}'
+					             u' in {tm:.2f} sec - "{queryclean}"'
+					             .format(count = len(result),
+					                     s='' if len(result)==1 else '',
+					                     **locals()))
+			except:
+				_log_sql_message(u'    fm query: {query_name}'
+					             u' - Found {count} in {tm:.2f} sec'
+					             .format(count = len(result),
+					                     s='' if len(result)==1 else '',
+					                     **locals()))
+
 		else:
-			_log_sql_message(u'fm query: {query_name} - Executed in {tm:.2f} seconds - "{queryclean}"'
+			_log_sql_message(u'    fm query: {query_name} - Executed in {tm:.2f} seconds - "{queryclean}"'
 							 .format(**locals()))
 
 	if commit:
@@ -140,4 +168,4 @@ def execute_fm_query(querystr, commit=False, use_default_connection=True,
 	if close:
 		connection.close()
 	return result
-	hoes = api.find('Qa_hours').execute()
+"""

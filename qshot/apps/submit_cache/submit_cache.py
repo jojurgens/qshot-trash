@@ -153,7 +153,7 @@ def _demo():
 	from qshot.qt import QtGui, QtCore, Qt
 
 	qapp = QtGui.QApplication([])
-	app = qshot.core.Application(id_2018=[qshot.__id2__,'Demo/SubmitCache'])
+	app = qshot.core.DemoApplication(id_2018=[qshot.__id2__,'Demo/SubmitCache'])
 	submit_cache([{'code': u'q666.0_s001.0',
 				   'seqname': 'q666.0',
 				   'entity_type': 'Shot',

@@ -1,13 +1,16 @@
+"""
+This is the ugoly old legacy app. Don't use it!.
+The one you're looking for is in qshot.core.app
+"""
 # -*- coding: utf-8-*-
-from __future__ import print_function
-from __future__ import absolute_import
+from __future__ import print_function, absolute_import
 import six
 from qshot.qsix import basestring
 from qshot.qsix import long
 
 __all__ = ['Api', 'AppRegistry', 'Application', 'Cache', 'Commands',
            'connect_app2018', 'connect_to_app2', 'connect_app',
-           'get_app_from_parent', 'get_app', 'restart_app']
+           'get_app_from_parent', 'get_app', 'restart_app', 'DemoApplication']
 
 import os, sys
 import inspect
@@ -502,6 +505,11 @@ class Application(object):
 ##		          'window'):
 ##			self.__dict__[k] = None
 
+class DemoApplication(Application):
+	"""
+	Most uses of Application are in various example code, so we will use this
+	in order to make finding real usages of Application easier"""
+	pass
 
 class Api(object):
 	_log = loggers.getLogger(__name__+'.Api')

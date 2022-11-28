@@ -12,7 +12,7 @@ from qshot import Path
 from qshot.lib.dicts import sdict
 from qshot.qt.color import Color2
 
-class QgridDemoApp(qshot.core.Application):
+class QgridDemoApp(qshot.core.DemoApplication):
 	pass
 
 if __name__=='__main__':

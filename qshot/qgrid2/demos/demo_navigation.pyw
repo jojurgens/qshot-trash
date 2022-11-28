@@ -30,7 +30,7 @@ if __name__=='__main__':
 
 	qapp = QtGui.QApplication([])
 
-	app = qshot.core.Application(id_2018=[qshot.__id2__,'Demo/QGriD-GroupingZ'])
+	app = qshot.core.DemoApplication(id_2018=[qshot.__id2__,'Demo/QGriD-GroupingZ'])
 	grid = Controller(None,
 	                  APPX = app,
 		              lazy = False,

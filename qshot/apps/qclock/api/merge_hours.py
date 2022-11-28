@@ -36,9 +36,7 @@ def _merge_qshot_qore_hours(user, dates=None):
 	# Debug: Remove all entries without values, just to make it easier to hunt down bugs
 	#if qshot.DEBUGMODE:
 	#	fm_vertical = [x for x in fm_vertical if x.hours]
-##	return _oh_come_ooon_now(fm_vertical, dates, user)
-##
-##def _oh_come_ooon_now(fm_vertical, dates, user):
+
 	# Weed out entries that aren't part of requested date range
 	fm_vertical_in_daterange = \
 		sorted([row for row in fm_vertical if row['date'] in dates],
@@ -70,7 +68,7 @@ def _merge_qshot_qore_hours(user, dates=None):
 def _get_fm_hours(user, dates=None):
 	# Get activity data in original Qore format
 	LOG.info('_get_fm_hours')
-	months = sorted(set([d.month for d in dates]))
+	months = sorted(set([d.month for d in dates]))#type: ignore
 	filters = {
 		'conditions': [['sheet_employee_id', 'is', user['fm']],
 					   ['sheet_year', 'is', 2022],
@@ -101,7 +99,7 @@ def _get_fm_hours(user, dates=None):
 				row['duplicate'] = True
 			text.append(u'{count} entries: {fm_employee[nickname]}'
 						u' - {fm_project[code]}/{activity[label]}'
-			            .format(count=len(entries), **row))
+			            .format(count=len(entries), **row)) # type: ignore
 			duplicates[key] = entries
 
 	if duplicates:
@@ -141,12 +139,18 @@ def get_weekview_hours(user, week, hide_empty=False):
 	# -------------------------------------------------------------------------
 
 	def merge_fm_rows(fm_rows, merged_rows, default_days_dict):
+		##print(u'\n'.join([u'{id} {projectname} {activity_label}'
+		##				  ' (ac:{activity[id]}, hr: {id})'.format(**row)
+		##				  for row in fm_rows if row['activity_label']=='TECH FIX']))
 		for i, fm_row in enumerate(fm_rows):
-			key = fm_row['activity']['id']
+			##if fm_row['id']==23330: # fuck 200820
+			##	fm_row
+			key = fm_row['activity']['id'] or 0
 			if key not in merged_rows:
-				fm_activity_row = qdbg.FmActivityRow(fm_row) if qdbg.MAP_STUFF else fm_row
+				fm_activity_row = qdbg.FmActivityRow(fm_row.copy()) \
+					if qdbg.MAP_STUFF else fm_row.copy()
 				merged_rows[key] = fm_activity_row
-				fm_activity_row['id'] = key
+				fm_activity_row['id'] = int(key) * -1
 				fm_activity_row['days'] = default_days_dict.copy()
 				fm_activity_row['qa_hours_id'] = fm_row['id']
 				fm_activity_row['icon'] = \
@@ -155,7 +159,8 @@ def get_weekview_hours(user, week, hide_empty=False):
 			else:
 				fm_activity_row = merged_rows[key]
 
-			day_entry = qdbg.FmDayEntry(fm_row) if qdbg.MAP_STUFF else fm_row
+			day_entry = qdbg.FmDayEntry(fm_row) \
+				if qdbg.MAP_STUFF else fm_row.copy()
 			day_entry['qa_hours_id'] = fm_row['id']
 			day_entry['qs_taskwork_id'] = None
 			daystr = fm_row['date'].strftime('%a').lower()
@@ -163,26 +168,95 @@ def get_weekview_hours(user, week, hide_empty=False):
 	merge_fm_rows(fm_rows, merged_rows, default_days_dict)
 
 	# -------------------------------------------------------------------------
-
+	"""
 	def merge_qs_rows(qs_row, merged_rows, default_days_dict):
 		for i, qs_row in enumerate(qs_rows):
-			key = qs_row['task']['id']
-			if key not in merged_rows:
-				entry = qdbg.QsActivityRow(qs_row) if qdbg.MAP_STUFF else qs_row
-				merged_rows[key] = entry
-				entry['id'] = key
-				entry['days'] = default_days_dict.copy()
-				entry['icon'] = qs_read.get_project_icon(qs_row['project'], None)
+			taskwork_id = qs_row['id']
+			task_id = qs_row['task']['id']
+			#qlock_taskrow_copy =
+			if task_id not in merged_rows:
+				qlock_taskrow = qs_row#.copy()
+				if qdbg.MAP_STUFF:
+					qlock_taskrow = qdbg.QsActivityRow(qlock_taskrow)
+				#qlock_taskrow = qdbg.QsActivityRow(qlock_taskrow) \
+				#	if qdbg.MAP_STUFF else qs_row
+				qlock_taskrow['FUCK YOUR FACE'] = 'hard'
+				#if qdbg.MAP_STUFF:
+				#	qlock_taskrow = qdbg.QsActivityRow(qs_row.copy())
+				#else:
+				#	qlock_taskrow = qs_row.copy()
+				merged_rows[task_id] = qlock_taskrow
+				#if qlock_taskrow['id'] == task_id:
+				#	task_id
+				#qlock_taskrow['qs_taskwork_id'] = None #qlock_taskrow['id']
+				qlock_taskrow['id'] = task_id # oh no, this could be wrong but not sure of side effects
+
+				qlock_taskrow['days'] = default_days_dict.copy()
+				qlock_taskrow['icon'] = qs_read.get_project_icon(qs_row['project'], None)
 			else:
-				entry = merged_rows[key]
+				qlock_taskrow = merged_rows[task_id]
+
 			day = qs_row['date'].strftime('%a').lower()
-			entry['days'][day] = qdbg.QsDayEntry(qs_row) if qdbg.MAP_STUFF else qs_row
+			qlock_taskrow['days'][day] = qdbg.QsDayEntry(qs_row) if qdbg.MAP_STUFF else qs_row
 
 			day_entry = qdbg.QsDayEntry(qs_row) if qdbg.MAP_STUFF else qs_row
 			day_entry['qa_hours_id'] = None
 			day_entry['qs_taskwork_id'] = qs_row['id']
+			assert taskwork_id == qs_row['id']
+			# Even though day qlock_taskrow represents a TaskWork record, set it's id
+			# to task id. This is due to an older bug, where I really don't know
+			# what the side effects of fixing gthat bug will be
+			day_entry['id'] = task_id
+			#if qs_row['id']==task_id:
+			#	task_id
+			#else:
+			#	qshot
+
+			#day_entry['qs_taskwork_id'] = qs_row['id']
+			daystr = qs_row['date'].strftime('%a').lower()
+			qlock_taskrow['days'][daystr] = day_entry
+
+			tw_ids = [d['qs_taskwork_id']
+					  for d in qlock_taskrow['days'].values()
+					  if d.get('qs_taskwork_id')]
+			qlock_taskrow['qs_taskwork_ids'] = ','.join(map(str, tw_ids))
+			#return qlock_taskrow
+
+		# updates merged_rows:
+		merge_qs_rows(qs_rows, merged_rows, default_days_dict)
+		"""
+
+	def merge_qs_rows(qs_row, merged_rows, default_days_dict):
+		for i, qs_row in enumerate(qs_rows):
+			qs_taskwork_id = qs_row['id']
+			task_id = qs_row['task']['id']
+			if task_id not in merged_rows:
+				entry = qdbg.QsActivityRow(qs_row) \
+					if qdbg.MAP_STUFF else qs_row.copy()
+				merged_rows[task_id] = entry
+				entry['id'] = task_id
+
+				entry['days'] = default_days_dict.copy()
+				entry['icon'] = qs_read.get_project_icon(qs_row['project'], None)
+			else:
+				entry = merged_rows[task_id]
+
+			day = qs_row['date'].strftime('%a').lower()
+			entry['days'][day] = qdbg.QsDayEntry(qs_row) if qdbg.MAP_STUFF else qs_row
+
+			day_entry = qdbg.QsDayEntry(qs_row) \
+				if qdbg.MAP_STUFF else qs_row.copy()
+			day_entry['qa_hours_id'] = None
+			day_entry['qs_taskwork_id'] = qs_taskwork_id
 			daystr = qs_row['date'].strftime('%a').lower()
 			entry['days'][daystr] = day_entry
+
+		for bollebasj in merged_rows.values():
+			tw_ids = [d['qs_taskwork_id']
+					  for d in bollebasj['days'].values()
+					  if d.get('qs_taskwork_id')]
+			bollebasj['qs_taskwork_ids'] = tw_ids#','.join(map(str, tw_ids))
+
 	merge_qs_rows(qs_rows, merged_rows, default_days_dict)
 
 	# -------------------------------------------------------------------------

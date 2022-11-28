@@ -1,4 +1,5 @@
 from __future__ import print_function
+from qshot.qsix import unicode, reload
 
 import os, datetime
 import pprint
@@ -13,8 +14,7 @@ from qshot.qt.omnibar import entitybar
 from qshot.gui.widgets.projectmenu import ProjectMenuButton
 from qshot.apps.qclock_old.sync_hours_helpers import _log1, _log2, _log3
 from qshot.apps.qclock_old import qshot_readers as clockread
-from qshot.qsix import unicode
-from qshot.qsix import reload
+from qshot.apps.qclock import config as clockconfig
 if qshot._RUNNING_QCLOCK2:
 	from  qshot.apps.qclock import app
 
@@ -400,6 +400,8 @@ class StepCombo(qtw.Combo):
 
 
 class RecentTasksCombo(qtw.Combo):
+	if clockconfig.SUBSCRIBE:
+		_subscribeProps = ['recent_tasks']
 	taskSelectedSignal = QtCore.Signal(object)
 
 	def __init__(self, parent):
@@ -407,16 +409,31 @@ class RecentTasksCombo(qtw.Combo):
 		self.view().setMinimumWidth(250)
 		self.setFixedWidth(75)
 		self.currentIndexChanged.connect(self._selectionChanged)
-		self.app = qshot.connect_app(self)
 
-	def contextChanged(self, context):
-		LOG.nag('')
-		if 'dev' in __file__:
-			try:
-				self.setToolTip(repr(context))
-			except:
-				self.setToolTip('')
-		self.setup(context.recent_tasks)
+		if clockconfig.SUBSCRIBE:
+			app = qshot.get_app(self)
+			app.subscribe(self, self._subscribeProps)
+		else:
+			self.app = qshot.connect_app(self)
+
+	if clockconfig.SUBSCRIBE:
+		def propsChanged(self, props):
+			print("propsChanged: '%s' (%s)" % (self.objectName(), self))
+			if 'dev' in __file__:
+				try:
+					self.setToolTip(str(props['_pushed']))
+				except:
+					self.setToolTip('')
+			self.setup(props[self._subscribeProps[0]])
+	else:
+		def contextChanged(self, context):
+			LOG.nag('')
+			if 'dev' in __file__:
+				try:
+					self.setToolTip(repr(context))
+				except:
+					self.setToolTip('')
+			self.setup(context.recent_tasks)
 
 	def setup(self, user_id_or_data):
 		LOG.nag('')
@@ -460,14 +477,15 @@ class RecentTasksCombo(qtw.Combo):
 
 
 class UserTasksCombo(RecentTasksCombo):
-
-	def contextChanged(self, context):
-		if 'dev' in __file__:
-			try:
-				self.setToolTip(repr(context))
-			except:
-				self.setToolTip('')
-		self.setup(context.user_tasks)
+	_subscribeProps = ['user_tasks']
+	if not clockconfig.SUBSCRIBE:
+		def contextChanged(self, context):
+			if 'dev' in __file__:
+				try:
+					self.setToolTip(repr(context))
+				except:
+					self.setToolTip('')
+			self.setup(context.user_tasks)
 
 	def _label(self, data):
 		return '{projectname}: {code}'.format(**data)

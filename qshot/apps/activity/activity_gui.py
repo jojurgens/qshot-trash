@@ -90,7 +90,7 @@ class ActivityLoadThread(QtCore.QThread):
 if __name__=='__main__':
 	qapp = QtGui.QApplication([])
 	import qshot.core
-	app = qshot.core.Application(id_2018=['qshot', 'ActivityTabDemo'])
+	app = qshot.core.DemoApplication(id_2018=['qshot', 'ActivityTabDemo'])
 	widget = ActivityTab(None, app, None, None)
 	app.gui.apply_dark_scheme()
 	widget.show()

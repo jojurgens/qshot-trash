@@ -327,12 +327,12 @@ def _setComboWidth(combo):
 
 def _demo():
 	import qshot.constants
-	from qshot.core.application import Application
+	from qshot.core.application import DemoApplication
 	from qshot.gui.main_config import GuiConfig
 	qapp = QtGui.QApplication([])
 
 	# Add various fake crap that the page and toolbar classes expect
-	appx = Application(project='knutsen',  id_2018=['QsTest', 'GalleryToolbar'])
+	appx = DemoApplication(project='knutsen',  id_2018=['QsTest', 'GalleryToolbar'])
 	class _FakePage(object):
 		fakePage = True
 		GUI = None

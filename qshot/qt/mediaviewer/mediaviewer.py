@@ -476,10 +476,10 @@ if __name__ == '__main__':
 	qapp = QtGui.QApplication([])
 	from qshot import Path
 	from qshot.qt.launch import launch
-	from qshot.core import Application
+	from qshot.core import DemoApplication
 	import qshot.gui.main_config as main_config
 
-	app = Application(id_2018=('Qshot','MediaViewerTest-%s' % qshot.__id2__))
+	app = DemoApplication(id_2018=('Qshot','MediaViewerTest-%s' % qshot.__id2__))
 
 	conf = main_config.GuiConfig(None, app=app)
 	app.global_config = conf

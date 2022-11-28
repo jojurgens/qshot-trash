@@ -436,8 +436,8 @@ def _demo():
 			super(HereWeGoAgain, self).__init__(app)
 			self.objectName = objectName
 
-	from .application import Application
-	app = Application(id_2018=('AppTest', 'PrefsTest'))
+	from .application import DemoApplication
+	app = DemoApplication(id_2018=('AppTest', 'PrefsTest'))
 
 	obj1 = SomeObject(app)
 	obj2 = AnotherObject(app)

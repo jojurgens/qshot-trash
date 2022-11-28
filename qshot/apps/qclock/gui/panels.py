@@ -1,9 +1,14 @@
+# pyright: reportGeneralTypeIssues=false
+# pyright: reportOptionalMemberAccess=false
+
+from qshot.qsix import unicode
 import datetime as dt
 import qshot
 from qshot import application
 from qshot.gui.pages import entity_grid as gr
 from qshot.qt import QtGui, QtCore, qtwidgets2 as qtw
 from .. import app as qclock_app
+from .. import config
 from ..config import constants as const, SHOW_COMMENT_POPUP
 
 from qshot import loggers
@@ -18,12 +23,19 @@ class TaskWorkFrame(QtGui.QFrame):
 	_qshotClass = application.EntityWindow.taskwork
 	_title = 'Qshot Tasks'
 	_what = 'Tasks'
+	_subscribe_props = 'tasks'
+
 	from qshot.entities.taskwork.page.taskwork_page import Page as _pageClass
 
 	def __init__(self, parent, app, user, date, showSubmitButton=False):
 		super(TaskWorkFrame, self).__init__(parent)
 		isinstance(app, qclock_app.QClock)
-		self.app = app._app_connect(self)
+		self.setObjectName(self.__class__.__name__)
+
+		if config.SUBSCRIBE:
+			self.subscribe(app)
+		else:
+			app._app_connect(self)
 
 		self.setFrameShape(QtGui.QFrame.NoFrame)
 		with qtw.VBoxLayout(self) as self.mainLayout:
@@ -38,13 +50,21 @@ class TaskWorkFrame(QtGui.QFrame):
 			self.mainLayout.addLayout(self.innerLayout)
 			self.innerLayout.setContentsMargins(20, 0, 0, 0)
 
-		self.buildPage()
+		self.buildPage(app)
 		self._addPageToLayout()
 
-	def contextChanged(self, context):
-		self.page.pageGrid.LOADER.fillGrid(context.tasks)
+	if config.SUBSCRIBE:
+		def subscribe(self, app):
+			app.subscribe(self, self._subscribe_props)
 
-	def buildPage(self):
+		def propsChanged(self, props):
+			print("propsChanged: '%s' (%s)" % (self.objectName(), self))
+			self.page.pageGrid.LOADER.fillGrid(props[self._subscribe_props])
+	else:
+		def contextChanged(self, context):
+			self.page.pageGrid.LOADER.fillGrid(context[self._subscribe_props])
+
+	def buildPage(self, app):
 		"""Build a Qshot page for the panel's entity type"""
 		# Note: while mkost of QClock is designed to be a standalone as
 		# possible,  this part digs deep into Qshot's internal spaghetti.
@@ -61,10 +81,10 @@ class TaskWorkFrame(QtGui.QFrame):
 		# FixMe: Passing classes to Page is anbsolute spaghetti terror
 		classes = self._pageClass._config_overrides['classes']#.copy() # ugly old spaghetti
 		classes[qshot.constants.PAGE_GRID] = Grid
-		page = self._pageClass(parent=self,
-		                       APPX=self.app,
-		                       project=qshot.config.default_projects['NO_PROJECT'],
-		                       **args)
+		page = self._pageClass(parent = self,
+		                       APPX = app,
+		                       project = qshot.config.default_projects['NO_PROJECT'],
+		                       **args) # type: qshot.gui.pages.entity_page.EntityPage
 		isinstance(page, qshot.gui.pages.entity_page.EntityPage)
 		#page.config_page.has_right_sidebar = False # must be forced, fix later
 		page.buildPage()
@@ -133,6 +153,8 @@ class WorkFrame(TaskWorkFrame):
 
 	_title = 'Qore Activities'
 	_what = 'Activities'
+	_subscribe_props = 'activities'
+
 	showPopupMessageSignal = QtCore.Signal(unicode)
 
 	def __init__(self, *args, **kwargs):
@@ -147,8 +169,13 @@ class WorkFrame(TaskWorkFrame):
 		isinstance(self.page, work_page.Page)
 		self.page.pageGrid._dataSavedSignalFromPageGrid.connect(self._onSave)
 
-	def contextChanged(self, context):
-		self.page.pageGrid.LOADER.fillGrid(context.activities)
+
+	#if config.SUBSCRIBE:
+	#	def propsChanged(self, props):
+	#		self.page.pageGrid.LOADER.fillGrid(props[se])
+	#else:
+	#	def contextChanged(self, context):
+	#		self.page.pageGrid.LOADER.fillGrid(context.activities)
 
 	def _onSave(self, grid, args):
 		self.showPopupMessageSignal.emit('Data saved to Qore')
@@ -159,11 +186,11 @@ class WorkFrame(TaskWorkFrame):
 
 class ShinyNewGui(TaskWorkFrame):
 	_hideToolBar = True
+	_subscribe_props = 'qclock_entries'
 
 	def __init__(self, *args, **kwargs):
 		super(ShinyNewGui, self).__init__(*args, **kwargs)
 		self.toogleToolbarButton.hide()
-
 
 		if SHOW_COMMENT_POPUP:
 			from . import comment_popup
@@ -172,8 +199,8 @@ class ShinyNewGui(TaskWorkFrame):
 			#self.grid.signal_gridSelectionChanged.connect(self.gridSelectionChanged2)
 
 	from qshot.entities.qclock.page.qclock_page import Page as _pageClass
-	def buildPage(self):
-		super(ShinyNewGui, self).buildPage()
+	def buildPage(self, app):
+		super(ShinyNewGui, self).buildPage(app)
 		self.grid.setGroupingNEW('source')
 		self.mainLayout.addWidget(SummaryWidget(self))
 
@@ -191,15 +218,26 @@ class ShinyNewGui(TaskWorkFrame):
 		if self._hideToolBar:
 			self.toggleToolbar(hide=True)
 
-	def contextChanged(self, context):
-		self.page.pageGrid.LOADER.fillGrid(context.qclock_entries,
-										   selectRowsAfterLoad=False)
+	#def contextChanged(self, context):
+	#	self.page.pageGrid.LOADER.fillGrid(context.qclock_entries,
+	#									   selectRowsAfterLoad=False)
 
+
+	if config.SUBSCRIBE:
+		def propsChanged(self, props):
+			print("propsChanged: '%s' (%s)" % (self.objectName(), self))
+			self.page.pageGrid.LOADER.fillGrid(props[self._subscribe_props],
+											   selectRowsAfterLoad=False)
+	else:
+		def contextChanged(self, context):
+			self.page.pageGrid.LOADER.fillGrid(context[self._subscribe_props],
+										   selectRowsAfterLoad=False)
 	def toggleToolbar(self, show=None, hide=None):
 		pass
 
 	def _modelDataEdited(self, data):
-		self.app.message_from_child(const.EDIT_WEEKVIEW, data)
+		app = qshot.get_app(self)
+		app.message_from_child(const.EDIT_WEEKVIEW, data)
 
 
 	if SHOW_COMMENT_POPUP:
@@ -219,8 +257,14 @@ class Grid(gr.PageGrid):
 	if SHOW_COMMENT_POPUP:
 		def __init__(self, *args, **kwargs):
 			super(Grid, self).__init__(*args, **kwargs)
-			self.VIEW.editorPopup = self.VIEW.bubblePopup = None
+			self.VIEW # type: qshot.qgrid2.view.TreeView
+			self.VIEW.editorPopup = None # type: ignore
+			self.VIEW.bubblePopup = None # type: ignore
 			self.createPopups()
+			if config.SUBSCRIBE:
+				app = qshot.get_app(self)
+				app.subscribe(self, ['_dates'])
+			self.setObjectName('qclock-grid')
 
 		def _bubbleCLicked(self):
 			self.VIEW.bubblePopup.hide()
@@ -256,16 +300,29 @@ class Grid(gr.PageGrid):
 		spaghetti"""
 		self.SHITBALL_PARTY.emit(data)
 
-	def contextChanged(self, context):
-		headers = {col.code: col for col in self.COLUMNS._columns_}
-		if 'mon' in headers:
-			for i, day in enumerate(['mon', 'tue', 'wed', 'thu',
-									 'fri', 'sat', 'sun']):
-				date = context._dates[i]
-				if dt.date.today() in context._dates:
-					headers[day].nicename = date.strftime('%a\n')
-				else:
-					headers[day].nicename = date.strftime('%a\n%b %d')
+	if config.SUBSCRIBE:
+		def propsChanged(self, props):
+			print("propsChanged: '%s' (%s)" % (self.objectName(), self))
+			headers = {col.code: col for col in self.COLUMNS._columns_}
+			if 'mon' in headers:
+				for i, day in enumerate(['mon', 'tue', 'wed', 'thu',
+										 'fri', 'sat', 'sun']):
+					date = props['_dates'][i]
+					if dt.date.today() in self.context._dates:
+						headers[day].nicename = date.strftime('%a\n')
+					else:
+						headers[day].nicename = date.strftime('%a\n%b %d')
+	else:
+		def contextChanged(self, context):
+			headers = {col.code: col for col in self.COLUMNS._columns_}
+			if 'mon' in headers:
+				for i, day in enumerate(['mon', 'tue', 'wed', 'thu',
+										 'fri', 'sat', 'sun']):
+					date = context._dates[i]
+					if dt.date.today() in context._dates:
+						headers[day].nicename = date.strftime('%a\n')
+					else:
+						headers[day].nicename = date.strftime('%a\n%b %d')
 
 
 class SummaryWidget(qtw.Widget):

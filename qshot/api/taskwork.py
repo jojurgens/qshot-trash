@@ -43,8 +43,8 @@ def find_or_create(user, task=None, entity=None, step='', date=None,
 		assert step
 		task = api_task.find_or_create(entity, step, debug=debug)
 		if debug.get('return_new'):
-			LOG.debug('Created new task %s' % task)
 			task, task_is_new = task
+			LOG.debug('Created new task %s' % task)
 
 	if not step:
 		step = task.step
@@ -57,7 +57,7 @@ def find_or_create(user, task=None, entity=None, step='', date=None,
 	# See if a TaskWork entry exists for given task/user/day
 	work = TaskWork.find(TaskWork.task_id==task['id'],
 						 TaskWork.user_id==user['id'],
-						 TaskWork.date==date)
+						 TaskWork.date==date) # type: TaskWork
 	if work:
 		work = work[0]
 		new = False
@@ -88,7 +88,7 @@ def find_or_create(user, task=None, entity=None, step='', date=None,
 		}
 		work = TaskWork(**data)
 
-		assert work.step==task.step==step
+		assert work.step == task.step==step
 		if add_to_session or commit:
 			work.add_to_session(commit)
 		new = True

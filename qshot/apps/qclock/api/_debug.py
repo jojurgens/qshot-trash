@@ -1,3 +1,4 @@
+# type: ignore
 from qshot import sdict
 
 
@@ -101,3 +102,10 @@ class QsDayEntry(sdict):
 		safestr = self.activity_label.encode(errors='xmlcharrefreplace')
 		return (u"<QsDayEntry '{activity_label_safe} {username} {daystr} {hours}'>"
 				.format(activity_label_safe=safestr, **self))
+
+class QsTaskworkRow(sdict):
+	def __repr__(self):
+		safestr = self.code.encode(errors='xmlcharrefreplace')
+		return (u"<QsTaskworkRow '{code} ({id})'>"
+				.format(code = self.code.encode(errors='xmlcharrefreplace'),
+						id = self.id))

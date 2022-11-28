@@ -116,7 +116,7 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 	gridColors2016 = {'colors_updated_by_gui': False}
 	def cachedColors(self, color=''):
 		qshot.RAISE_HELL('cachedColors')
-		gridColors = qtstyle.colors.grid
+		gridColors = qtstyle.colors.happyGridColors
 		if self.columnSingle and 'colorOverrides2019' in self.columnSingle.__dict__.keys():
 			gridColors = gridColors.copy()
 			gridColors.update(self.columnSingle.colorOverrides2019)

@@ -1,5 +1,8 @@
 # Mostly duplicate of qclock.app, but trying out a few things here. Will merge when done
+# pyright: reportGeneralTypeIssues=false
+
 from  __future__ import absolute_import
+from qshot.qsix import basestring
 
 import time
 import datetime as dt
@@ -10,11 +13,14 @@ from qshot.qt import qtawesome
 from qshot.apps.qclock_old import qshot_readers
 from qshot.qsix import basestring
 
+
 try:
 	from ...config import constants as const
+	from ... import config as qclock_config
 except ValueError:
 	# This error usually occurs when running app directly, rather than from QClock
-	from qshot.apps.qclock.config import constants as const
+	from qshot.apps.qclock.config import constants as const # type: ignore
+	import qshot.apps.qclock.config as qclock_config
 
 from qshot.api import execute_query
 from qshot.sql.model import Task, Asset
@@ -28,8 +34,12 @@ class App(object):
 	# much quicker to type self.app than self.controller!
 	_log = loggers.getLogger(_LOGNAME + '.App')
 
-	def __init__(self, attach_errorlogger=not qshot.DEV2022,
-				 parent_app=None, **swallow):
+	def __init__(self,
+				 attach_errorlogger = 'dev' not in __file__.lower(),
+				 parent_app = None,
+				 **swallow):
+		if swallow:
+			qshot.RAISE_HELL('I swallowed')
 		self._id = (self._name, self._version)
 		self._version_str = '%s %s-beta%s' % (self._name, self._version,
 											  self._minor_version)
@@ -39,7 +49,7 @@ class App(object):
 		# standalone mode. Parent apps do not currently serve any purpose, but
 		# may be used for having the top level app managing preference saving on
 		# shutdown. Really haven't decidced
-		self._parent_app = parent_app
+		self._parent_app = parent_app # type: qshot.apps.qclock.app.QClock
 
 		if attach_errorlogger:
 			# Setup logging to RollBar
@@ -55,7 +65,7 @@ class App(object):
 		self.logged_in_user = qshot.startup.LoggedInUser.user
 		self.report_message('Started {} {}'.format(*self._id))
 
-		self.context = None
+		self.context = None # type: Context
 		self.window = None
 		self._children = []
 		self._subscribers = []
@@ -83,7 +93,7 @@ class App(object):
 		need to decide on their own what to do with it, objects that subscribe
 		to specific data, only receive it if the value has changed.
 		"""
-		self._log.info('Push context `%s`' % self.context)
+		self._log.debug('Push context `%s`' % self.context)
 		for child in self._children:
 			func = getattr(child, 'contextChanged', getattr(child, 'context_changed', None))
 			if func:
@@ -93,6 +103,8 @@ class App(object):
 					# by blocking signals on it before calling ``contextChanged``.
 					# In cases where we do want the child's signals to be emitted,
 					# that needs to be handled in the child's method.
+					# Actually, having the app doing this rather than doing it
+					# on every single widget may be ugly, but life's too short...
 					blocked = child.signalsBlocked()
 					child.blockSignals(True)
 				func(self.context)
@@ -103,17 +115,25 @@ class App(object):
 		self._push_to_subscribers()
 
 	def _push_to_subscribers(self):
-		for widget, properties in self._subscribers:
+		for child, properties in self._subscribers:
 			if not properties:
 				continue
 			data = {}
+			blocked = None
 			for prop in properties:
 				if (not self._previous_context
 					or self.context[prop] != self._previous_context[prop]):
 					data[prop] = self.context[prop]
 			if data:
+				if hasattr(child, 'blockSignals'):
+					blocked = child.signalsBlocked()
+					child.blockSignals(True)
+
 				data['_pushed'] = dt.datetime.now()
-				widget._propsChanged(data)
+				child._propsChanged(data)
+
+				if blocked is not None:
+					child.blockSignals(blocked)
 
 	def connect(self, child):
 		"""
@@ -124,6 +144,7 @@ class App(object):
 			self._log.debug('Connected child %s to app' % child)
 			self._children.append(child)
 		return self
+	_app_connect = lambda slf, *x: slf.connect(*x)
 
 	def subscribe(self, widget, keys):
 		if isinstance(keys, basestring):
@@ -231,9 +252,9 @@ class ActivityApp(App):
 			curr_ctx.activities, curr_ctx.tasks = [], []
 			curr_ctx.active_tasks, curr_ctx.active_activity = None, None
 			assert active_project
-			activities = self.api.get_activities(project=active_project,
-												 week=self._parent_app.context.week,
-												 user=self._parent_app.context.user)
+			activities = self.api.get_activities(project = active_project,
+												 week = self._parent_app.context.week,
+												 user = self._parent_app.context.user)
 			self._log.debug('context: Fetched %i activities' % len(activities))
 
 		if refresh_tasks:
@@ -274,8 +295,9 @@ class ActivityApp(App):
 		Haven't decided yet how to do this properly - or if something like this
 		ought to be supported in the first place.
 		"""
-		self._log.info('App received message: %s' % what)
+		msg = ("App received message: '%s'" % what)
 		if what==const.ITEM_CLICKED:
+			self._log.debug(msg + ' - call refresh_context() to refresh %s' % args['what'])
 			if args['what'] == 'projects':
 				self.refresh_context(active_project=args['value'],
 									 refresh_activities=True)
@@ -292,10 +314,12 @@ class ActivityApp(App):
 				raise RuntimeError('You must have done something silly')
 
 		elif what==const.REFRESH_PROJECTLIST:
+			self._log.debug(msg + ' - call refresh_context()')
 			self.refresh_context(refresh_projects=True)
 
 		elif what==const.ADD_ACTIVITY:
-			# kick message upstairs
+			self._log.debug(msg + ' - pass up to parent')
+			# kick message upstairs to parent app
 			args = {
 				'activity': self.context.active_activity,
 				'task': self.context.active_tasks}
@@ -332,9 +356,11 @@ class ActivityApp(App):
 
 		elif what in (const.ADD_RECENT_TASK,
 					  const.ADD_USER_TASK):
-			self._parent_app.message_from_child(what, tasks=args)
+			self._log.debug(msg + ' - pass up to parent')
+			self._parent_app.message_from_child(what, tasks=args['tasks'])
 
 		elif what==const.COPY_PREVIOUS_WEEK:
+			self._log.debug(msg + ' - pass up to parent')
 			self._parent_app.message_from_child(what)
 
 		else:
@@ -412,6 +438,7 @@ class Api(object):
 		# Do some hacky updates - add icons and take care of sorting Qshot steps
 		from qshot.config.tasks.step import STEPS3
 		activity_dict = {}
+		##print('\n'.join([u'{qs_entity_type}/{qs_step}/{qs_asset_type} - {label}'.format(**ac) for ac in activities]))
 		for ac in activities:
 			update = {}
 			update['_is_qshot']  = all([ac['qs_entity_type'], ac['qs_step']])
@@ -465,14 +492,22 @@ class Api(object):
 		replace_sessions()
 		link_type = activity['qs_entity_type']
 		query = Task.query(joined_load = [link_type.lower()])\
-			        .filter(Task.project_id == project['_qshot_project']['id'],
+					.filter(Task.project_id == project['_qshot_project']['id'],
 							Task.link_type == link_type,
 							Task.status != 'omt',
 							Task.step == activity['qs_step'])\
-		            .order_by(Task.code)
-		if activity['qs_asset_type']:
+					.order_by(Task.code)
+
+		assert qclock_config.REPLACE_UNKNOWN_ASSET_TYPE
+		if str(activity['qs_asset_type']).lower()=='prop':
+			# Painful hack that has cost so much pain: All other asset types
+			# (vehicles, setdress, etc) count as props
+			query = query.join(Task.asset)\
+						 .filter(Asset.type.notin_(('char', 'set')))
+		elif activity['qs_asset_type']:
 			query = query.join(Task.asset)\
 						 .filter(Asset.type==activity['qs_asset_type'])
+
 		tasks = query.all()
 		data = [t.extract() for t in tasks]
 		self._log.debug('taskquery: %i tasks in %s sec' % (len(tasks), time.time()-tm))
@@ -526,6 +561,7 @@ class Context(qshot.sdict):
 
 def get_app(widget, require_app=True):
 	i = 0
+	app = None # type: ActivityApp
 	while 1:
 		i += 1
 		app = getattr(widget, 'app', None)

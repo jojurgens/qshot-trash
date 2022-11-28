@@ -433,7 +433,7 @@ def _demo(path=''):
 	if not QtGui.QApplication.instance():
 		qapp = QtGui.QApplication([])
 		standalone = True
-	app = qshot.core.Application(id_2018=['qshot', 'FileInfoWidgetDemo'])
+	app = qshot.core.DemoApplication(id_2018=['qshot', 'FileInfoWidgetDemo'])
 
 	parentWidget = QtGui.QWidget()
 	widget = FileInfoWidget(parentWidget, app)

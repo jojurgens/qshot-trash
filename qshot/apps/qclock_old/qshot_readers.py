@@ -48,10 +48,13 @@ def recent_tasks(user_id, query_name=''):
 			activities.append(activity_key)
 
 	active_recent = []
+	closed = [] # debug
 	for tw in recent:
 		activity_key = (tw['project']['fm'], tw['step'])
 		if activity_key in activities:
 			active_recent.append(tw)
+		else:
+			closed.append(tw)
 	return active_recent
 
 def user_tasks(user_id, query_name=''):

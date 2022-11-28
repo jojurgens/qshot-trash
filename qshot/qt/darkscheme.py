@@ -440,6 +440,7 @@ class EditScheme(QtGui.QDialog):
 
 		# the rest needs updating, but this isnt in use at the moment...
 		if what=='grid lines':
+			qt.style.colors.happyGridColors
 			print('gridLines %s > %i' % (look.colors.grid['gridLines'][0], value))
 			_LOOKDICT.colors.grid['gridLines'] = (value,value,value)
 		if what=='row light':

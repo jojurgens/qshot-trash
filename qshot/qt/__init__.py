@@ -84,16 +84,16 @@ def _choose_qt_version():
 			                   'qt_version': _binding.QtCore.__version__}
 		else:
 			import PySide2 as _binding
-			from PySide2 import QtCore
+			from PySide2 import QtCore # type: ignore
 			__versiondata__ = {'binding_version': _binding.__version__,
 			                   'qt_version': QtCore.__version__}
 	else:
 		if QT_VERSION=='PyQt5':
 			import PyQt5 as _binding
-			from PyQt5 import QtCore
+			from PyQt5 import QtCore # type: ignore
 		else:
 			import PyQt4 as _binding
-			from PyQt4 import QtCore
+			from PyQt4 import QtCore # type: ignore
 
 		__versiondata__ = {'binding_version': QtCore.PYQT_VERSION_STR,
 			               'qt_version': QtCore.QT_VERSION_STR}
@@ -107,8 +107,8 @@ __versiondata__, __version__ = _choose_qt_version()
 
 from . import QtGui
 from . import QtCore
-QtWidgets = QtGui
-Qt = QtCore.Qt
+QtWidgets = QtGui # type: ignore
+Qt = QtCore.Qt    # type: ignore
 
 def _patch_qsettings():
 	from . import qsettingshack

@@ -1,22 +1,18 @@
 # -*- coding: utf-8 -*-
-"""
-This supports both old and new QClock guis, which make for some quite
-messy code in places. Once we feel good about the new weekview gui, all
-the old old code will be removed.
 
-On top of that, QClock still uses QOre for activities and Qshot for tasks,
-which is just a bloody nightmare to deal with. The QOre support will be
-completely removeded in QClock 2.
-
-Ther are many ways this could be done better, but I just want to move on in my
-life and be done with this Qore/Qshot mess. Therefore, please send any complaints
-about code quality and the database schema to andreas.aanerud@microsoft.com
-"""
+## This disables all FUCKING ANNOYING PyLance warnings about various
+## perceived errors related to argument types. Why? Because getting
+## everything to look correct to PyLance is more work than porting Qshot
+## from Python 2 to Python 3, and in 15 years of programming Python,
+## I have NEVER found wrong argument types to be a big problem
+## It also disables messages about Qt modules, thank you Lord
+# pyright: reportGeneralTypeIssues=false
 
 # TODO:
 # Retire TaskWork when retiring task
 
 from __future__ import print_function, absolute_import, division
+from qshot.qsix import basestring, unicode
 import six
 
 import os, sys, time
@@ -39,7 +35,7 @@ if __name__ == '__main__':
 	imp.load_module('startup', *module).startup()
 
 	import qshot
-	import qshot.apps.qclock_beta
+	import qshot.apps.qclock_beta # type: ignore # pyw files can't be imported on Linux, but work fine on Windows
 	qshot._SHOW_OLD_QCLOCK_PAGE = False
 	qshot._SHOW_NEW_QCLOCK_PAGE = True
 	qshot.apps.qclock_beta.show_splashscreen()
@@ -48,11 +44,13 @@ if __name__ == '__main__':
 
 _total_time = time.time()
 
-from qshot.qsix import basestring
 import qshot
+import qshot.api
 import qshot.lib.helpers as h
 try:
-	from qshot.qt import QtGui, QtCore, Qt
+	from qshot.qt import QtGui # type: ignore
+	from qshot.qt import QtCore # type: ignore
+	from qshot.qt import Qt # type: ignore
 	import qshot.lib.helpers as h
 except ImportError:
 	try:
@@ -83,11 +81,11 @@ class QClock(object):
 	_log = loggers.getLogger(__name__ + '.QClock')
 
 	def __init__(self, user=None, date=None, week=None,
-				 report_exceptions=True, **swallow):
+				 report_exceptions=True, running_gui=False, **swallow):
 		self._id = (self._name, self._version)
 		self._version_str = '%s %s-beta%s' % (self._name, self._version,
 											  self._minor_version)
-
+		self._running_gui = running_gui
 		# Setup logging to RollBar
 		# FixMe> Make child apps inherit from main app (QClock > ActivityApp)
 		from qshot.lib.qdebug import Reporter
@@ -100,8 +98,11 @@ class QClock(object):
 
 		self._children = []
 
+		if config.SUBSCRIBE:
+			self._subscribers = []
+
 		if isinstance(date, basestring):
-			self.date = dt.datetime.strptime(date, '%Y-%m-%d')
+			self.date = dt.datetime.strptime(date, '%Y-%m-%d') # type: ignore
 		else:
 			self.date =  dt.date.today()
 		self.week = week or self.date.isocalendar()[1]
@@ -116,7 +117,11 @@ class QClock(object):
 				user_record = {}
 		self.user = qshot._entity_hash(user_record)
 
-		self.context = None
+		self.context = None # type: Context
+		#if 1:
+		#	self.context = Context()#1, dt.datetime.now(), 1, 1, 1, 1, 1, 1) # type: ignore # empty placeholder just so that PyLance will shut the fuck up
+
+		self.window = None # type: qshot.apps.qclock.gui.window.QClockWindow2
 		self.logged_in_user = qshot.startup.LoggedInUser.user._HASH
 
 		self.api = api.Api(self.report_message)
@@ -136,6 +141,11 @@ class QClock(object):
 					tasks=None, activities=None, qclock_entries=None,
 					recent_tasks=None, user_tasks=None):
 		tm = time.time()
+
+		if config.SUBSCRIBE:
+			# Store the current context before changing it. We use this for detecting
+			# changes that should be pushed to subscribers
+			self._previous_context = self.context
 
 		if week:
 			if date:
@@ -167,12 +177,11 @@ class QClock(object):
 						  or self.context.date != self.date
 						  or self.context.user != self.user):
 			force = True
-
 		if qshot._SHOW_NEW_QCLOCK_PAGE and (force or qclock_entries is None):
 			data['qclock_entries'] = \
 				self.api.get_weekview_entries(self.user, self.week, self.hide_empty)
 
-		"""if qshot._SHOW_OLD_QCLOCK_PAGE:
+		if qshot._SHOW_OLD_QCLOCK_PAGE:
 			if force or activities is None:
 				data['activities'] = self.api.get_activitity_hours(None, self.user,
 																   date=self.date)
@@ -186,7 +195,7 @@ class QClock(object):
 				data['user_tasks'] = self.api.get_user_tasks(self.user['id'])
 			else:
 				data['recent_tasks'] = self.context.recent_tasks
-				data['user_tasks'] = self.context.user_tasks"""
+				data['user_tasks'] = self.context.user_tasks
 		if 1:
 			data.update({'activities': [], 'tasks': [],
 						 'recent_tasks': [], 'user_tasks': []})
@@ -200,7 +209,7 @@ class QClock(object):
 		self.context = Context(week           = data['week'],
 							   date           = data['date'],
 							   user           = data['user'],
-							   qclock_entries = data['qclock_entries'],
+							   qclock_entries = data['qclock_entries'], # type: ignore
 							   activities     = data['activities'],
 							   tasks          = data['tasks'],
 							   user_tasks     = data['user_tasks'],
@@ -235,7 +244,7 @@ class QClock(object):
 		``context_changed`` are called with the context. It is then up to each
 		individual widget to update itself with the relevant data
 		"""
-		self._log.info('Push context `%s`' % self.context)
+		self._log.debug('Push context `%s`' % self.context)
 		for child in self._children:
 			func = getattr(child, 'contextChanged', getattr(child, 'context_changed', None))
 			if func:
@@ -259,6 +268,34 @@ class QClock(object):
 				if blocked is not None:
 					# Restore signals where applicable
 					child.blockSignals(blocked)
+		if config.SUBSCRIBE:
+			self._push_to_subscribers()
+
+	if config.SUBSCRIBE:
+		def _push_to_subscribers(self):
+			for child, properties in self._subscribers:
+				if not properties:
+					continue
+				if isinstance(properties, basestring):
+					properties = [properties]
+				data = {}
+				for prop in properties:
+					if (not self._previous_context
+						or self.context[prop] != self._previous_context[prop]):
+						data[prop] = self.context[prop]
+				if data:
+					if hasattr(child, 'blockSignals'):
+						blocked = child.signalsBlocked()
+						child.blockSignals(True)
+					else:
+						blocked = None
+
+					data['_pushed'] = dt.datetime.now()
+
+					child.propsChanged(data)
+
+					if blocked is not None:
+						child.blockSignals(blocked)
 
 	def connect(self, child):
 		if child not in self._children:
@@ -273,6 +310,12 @@ class QClock(object):
 		widgets that also need to work with the Qshot version of this class"""
 		self._app_connect(widget)
 
+	if config.SUBSCRIBE:
+		def subscribe(self, widget, keys):
+			if isinstance(keys, basestring):
+				keys = [keys]
+			self._subscribers.append((widget, keys))
+
 	def message_from_child(self, action, *args, **kwargs):
 		"""
 		Lazy ass alternative to passing signals up from an widget all the
@@ -280,13 +323,12 @@ class QClock(object):
 		Haven't decided yet how to do this properly - or if something like this
 		ought to be supported in the first place.
 		"""
-		self._log.info(action)
+		self._log.debug(action)
 		if args:
 			assert len(args)==1
 			assert isinstance(args[0], dict)
 			assert not kwargs
 			kwargs = args[0]
-
 
 		if action in (const.POPUP_COMMENT_CHANGED,
 					  const.EDIT_WEEKVIEW,
@@ -327,6 +369,7 @@ class QClock(object):
 		#	self.weekview_edited(**kwargs)
 
 		elif action==const.SHOW_ADD_ACTIVITIES_DIALOG:
+			_assert_running_gui(self)
 			self.window.showAddActivitiesDialog()
 
 		elif action==const.ADD_WEEKVIEW_ACTIVITY:
@@ -339,6 +382,7 @@ class QClock(object):
 			self.refresh_context(tasks = True)
 
 		elif action=='subTabs_lazyWidgetBuilt':
+			_assert_running_gui(self)
 			self.window._formBuilt(**args[0])
 
 		else:
@@ -396,11 +440,6 @@ class QClock(object):
 		"""
 		if self._check_activity_ended(activity):
 			return
-##		self._do_add_weekview_activity(fm_project, activity, tasks)
-##
-##	def _do_add_weekview_activity(self, fm_project, activity, tasks):
-		# Extra method that serves no purpose, apart from fixing
-		# a problem with WingIDE. Sorry :-O
 
 		# Just create activities on current day - or first day of selected week
 		if self.context.week==dt.date.today().isocalendar()[1]:
@@ -448,14 +487,10 @@ class QClock(object):
 							).format(ies = 'y' if len(ended)==1 else 'ies',
 									 has = 'has' if len(ended)==1 else 'have',
 									 activities = '\n   '.join(ended))
-			if warn_callback:
-				warn_callback('Closed Activities', message_text)
+			self.show_warning('Closed Activities', message_text)
 		elif messages.get('nothing_found'):
 			message_text = messages['nothing_found']
-			if warn_callback:
-				warn_callback('Found No Fun', message_text)
-		if message_text:
-			print(message_text)
+			self.show_warning('Nothing Found', message_text)
 		return new_entries
 
 	def delete_qclock_rows(self, rows):
@@ -470,22 +505,26 @@ class QClock(object):
 					if day['hours']:
 						none_zero.append(day)
 		if none_zero:
-			QtGui.QMessageBox.warning(self.window, 'Boohoo',
-					"Can only delete rows when all days have zero hours",
-					QtGui.QMessageBox.Ok)
+			self.show_warning("Can only delete rows when all days have zero hours",
+							  none_gui='raise')
 			return
 
-		reply = QtGui.QMessageBox.warning(self.window, 'Delete entries',
-										  'Are you sure you want to delete selected rows?',
-										  QtGui.QMessageBox.Yes | QtGui.QMessageBox.Cancel,
-										  QtGui.QMessageBox.Yes)
-		if reply==QtGui.QMessageBox.Cancel:
-			return
+		if self._running_gui:
+			# Show question in gui. If not running gui, we'll just go anhead
+			# and delete the rows
+			reply = self.window.showMessageBox2022(
+				'question', 'Delete entries',
+				'Are you sure you want to delete selected rows?',
+				buttons=('Yes', 'Cancel'), defaultButton='Yes'
+			)
+			if reply=='Cancel':
+				return
 		if ids:
 			retire('TaskWork', ids)
 		self.refresh_context(qclock_entries=True)
 
 	def zero_rows(self, rows):
+		_assert_running_gui()
 		for row in rows:
 			for daystr, daydata in row['days'].items():
 				if not daydata.get('placeholder'):
@@ -513,6 +552,35 @@ class QClock(object):
 		}
 		self.reporter.report_message(**args)
 
+	def show_message(self, text, timeout=2000):
+		"""
+		Shows given text in a popup box when running in gui (not a QmessageBox!),
+		or just prints the message text if running headless."""
+		if self._running_gui:
+			self.window.showPopup(text, timeout=timeout,
+								  parent=self.window.header)
+		else:
+			print(text)
+
+	def show_error(self, text, dialog_title=''):
+		if self._running_gui:
+			self.window.showMessageBox2022('error', dialog_title, text)
+		else:
+			raise Exception(text)
+
+	def show_warning(self, text='', dialog_title='', none_gui='warn'):
+		if self._running_gui:
+			self.window.showMessageBox2022('warn', dialog_title, text)
+			print('WARNING: ' + text)
+		else:
+			if none_gui=='raise':
+				raise RuntimeError(text)
+			else:
+				self._log.warn(text)
+				print('WARNING: ' + text)
+
+
+
 class CallbackHell(object):
 	"""
 	Bucket full of evil hacks. This will be competely refactored or
@@ -527,7 +595,7 @@ class CallbackHell(object):
 		user = self.context.user
 		row = rows[0]
 
-		self._log.debug('')
+		self._log.debug(u'%s %s %s' % (what, value, daystr))
 		# The activity/day we're actually syncing
 		current_activity = row['days'][daystr]
 
@@ -599,16 +667,24 @@ class CallbackHell(object):
 		self._log.info('Syncing tasks')
 		self.context = self.app.context # hack
 		tm = time.time()
-		try:
-			syncer = self.api.sync_tasks(user_id = user_id or self.context.user['id'],
-			                             date = date or self.context.date,
-			                             ignore_errors=True)
-			print(syncer.report(detailed=True))
-		except Exception as err:
-			if self.window:# and not force_error:
+		args = {
+			'user_id': user_id or self.context.user['id'],
+			'date': date or self.context.date,
+			'ignore_errors': True
+			}
+
+		if self.app._running_gui:
+			try:
+				syncer = self.api.sync_tasks(**args)
+				print(syncer.report(detailed=True))
+			except Exception as err:
 				QtGui.QMessageBox.critical(self.window, err.__class__.__name__, repr(err))
 				self.refresh_context(qclock_entries=True)
-			six.reraise(*sys.exc_info())
+				six.reraise(*sys.exc_info())
+		else:
+			# Just let any exception be raised right away when running outside gui
+			syncer = self.api.sync_tasks(**args)
+			print(syncer.report(detailed=True))
 
 		self._sync_tasks_handle_errors(syncer, current_activity,
 									   refresh_callback, force_error)#W, error_callback)
@@ -644,14 +720,16 @@ class CallbackHell(object):
 					errrr.append(force_error)
 				self._log.warn('%i errors occurred when syncing tasks' % len(errrr))
 				errrr = 'Some tasks could not be synced to Qore:\n\n' + '\n'.join(errrr)
-				from qshot.qt.widgets.dialogs import TextDialog
-				dlg = TextDialog(self.window, 'Sync to Qore',
-								 headerText=errrr,
-								 text=u'<pre>%s</pre>' % unicode(syncer.report()),
-								 html=True,
-								 cancelButton=False)
-				dlg.resize(900, 400)
-				dlg.exec_()
+				if self.app._running_gui:
+					from qshot.qt.widgets.dialogs import TextDialog
+					dlg = TextDialog(self.window, 'Sync to Qore',
+									 headerText=errrr,
+									 text=u'<pre>%s</pre>' % unicode(syncer.report()),
+									 html=True,
+									 cancelButton=False)
+					dlg.resize(900, 400)
+					dlg.exec_()
+
 				_SYNCER, _SYNCERS = extract_debug_data()
 				if refresh_callback:# and not force_error:
 					refresh_callback()
@@ -681,8 +759,16 @@ class CallbackHell(object):
 
 class Context(object):
 	_count = 0
-	def __init__(self, week, date, user, qclock_entries, activities, tasks,
-				 user_tasks, recent_tasks):
+	def __init__(self,
+				 week, # type: int
+				 date, # type: dt.datetime
+				 user, # type: dict
+				 qclock_entries, # type: list
+				 activities, # type: list
+				 tasks, # type: list
+				 user_tasks, # type: list
+				 recent_tasks # type: list
+				 ):
 		#self._context_created = dt.datetime.now()
 		self.date = date
 		self.user = user
@@ -710,10 +796,16 @@ class Context(object):
 		except UnicodeEncodeError:
 			return u'<Context %i at %s>' % (self._count, hex(int(id(self))))
 
+	def __getitem__(self, key):
+		return self.__dict__[key]
+
+	def __setitem__(self, key, value):
+		self.__dict__[key] = value
+
 def get_app(widget, require_app=True):
 	i = 0
 	while 1:
-		app = getattr(widget, damn_mess, None)
+		app = getattr(widget, 'app', None)
 		if app: # and isinstance(app, QClock):
 			return app
 		widget = widget.parent()
@@ -752,25 +844,33 @@ def _argparser():
 	[remove_argument(parser,arg) for arg in ('page', 'entity', 'gui_options')]
 	return parser
 
+def _assert_running_gui(app):
+	if not app._running_gui:
+		raise RuntimeError('Not running in gui')
+	return True
 
 def window_factory(parent=None, filters=None, splashscreen=True,
-				   report_exceptions=not qshot.DEV2022,
+				   report_exceptions='dev' not in __file__.lower(),
 				   app_class=QClock, exec_=True, show=True):
+	from qshot.qt import QtGui, QtCore, Qt
+	from qshot.qt import style
+	from .gui import window as win
+
 	if qshot._SHOW_NEW_QCLOCK_PAGE is None or qshot._SHOW_OLD_QCLOCK_PAGE is None:
-		raise Exception('sljkdklsjdow9dj')
+		raise Exception('qshot._SHOW_NEW_QCLOCK_PAGE is None or qshot._SHOW_OLD_QCLOCK_PAGE is None')
+
 	if not parent:
 		qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
+
 	if splashscreen is True:
 		import _init_qt
 		qapp, splashscreen = _init_qt.show_qshot_splashscreen('qclock_beta.jpg')
 
-	from qshot.qt import style
-	from .gui import window as win
-	reload(win) # gui code must be reloaded after we've changed USE_APP to True
-
 	args = _argparser().parse_args().__dict__ # experimental
 
-	qclock_app = app_class(report_exceptions=report_exceptions, **args)
+	qclock_app = app_class(report_exceptions=report_exceptions,
+						   running_gui=True,
+						   **args) # type: QClock
 	style.applyQshotStyle()
 
 	window = win.QClockWindow2(parent, qclock_app)
@@ -801,5 +901,5 @@ def window_factory(parent=None, filters=None, splashscreen=True,
 		splashscreen.deleteLater()
 
 	if not parent and exec_:
-		qapp.exec_()
+		qapp.exec_() # type: ignore
 	return qclock_app, window

@@ -1,4 +1,7 @@
 # -*- coding: utf-8 -*-
+# pyright: reportGeneralTypeIssues=false
+# pyright: reportOptionalMemberAccess=false
+
 from __future__ import print_function
 import sys, time
 import datetime as dt
@@ -134,16 +137,7 @@ def execute_fm_query(querystr, commit=False, use_default_connection=True,
 	result = cursor.fetchall()
 
 	if not quiet:
-		tm = time.time()-tm
-		queryclean = ' '.join([x.strip() for x in querystr.split('\n')])
-		if querystr.lower().startswith('select'):
-			_log_sql_message(u'fm: {query_name} - Found {count} row{s} in {tm:.2f} sec - "{queryclean}"'
-							 .format(count=len(result),
-									 s='' if len(result)==1 else '',
-									 **locals()))
-		else:
-			_log_sql_message(u'fm: {query_name} - Executed in {tm:.2f} seconds - "{queryclean}"'
-							 .format(**locals()))
+		_log_query(query_name, querystr, result, tm=time.time()-tm)
 
 	if commit:
 		connection.commit()
@@ -151,3 +145,32 @@ def execute_fm_query(querystr, commit=False, use_default_connection=True,
 	if close:
 		connection.close()
 	return result
+
+def _log_query(query_name, querystr, result, tm):
+	queryclean = ' '.join([x.strip() for x in querystr.split('\n')])
+	if querystr.lower().startswith('select'):
+		resultstr = ''
+		if len(result)==1:
+			for col in ('code', 'firstname', 'Name', 'id'):
+				if col in result[0]: # hack
+					resultstr = result[0][col]
+					break
+		if resultstr:
+			resultstr = ' (%s) ' % resultstr
+		try:
+			_log_sql_message(u'    fm query: {query_name}'
+							 u' - Found {count} row{s}{resultstr}'
+							 u' in {tm:.2f} sec - "{queryclean}"'
+							 .format(count = len(result),
+									 s='' if len(result)==1 else '',
+									 **locals()))
+		except:
+			_log_sql_message(u'    fm query: {query_name}'
+							 u' - Found {count} in {tm:.2f} sec'
+							 .format(count = len(result),
+									 s='' if len(result)==1 else '',
+									 **locals()))
+
+	else:
+		_log_sql_message(u'    fm query: {query_name} - Executed in {tm:.2f} seconds - "{queryclean}"'
+						 .format(**locals()))

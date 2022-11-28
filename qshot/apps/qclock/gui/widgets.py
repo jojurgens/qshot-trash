@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+# pyright: reportGeneralTypeIssues=false
+
 import datetime as dt
 import qshot
 from qshot import icons2 as qicons
@@ -22,8 +24,13 @@ class Header(QtGui.QWidget):
 		else:
 			self.setFixedHeight(72)
 			self.ui = self.ui = header2_ui.Ui_Form()
-		app = qshot.get_app(self)
-		app._app_connect(self)
+
+		if hasattr(self.ui, 'dateEdit'):
+			app = qshot.get_app(self) # type: qshot.apps.qclock.app.QClock
+			if config.SUBSCRIBE:
+				app.subscribe(self, 'date') # old gui only
+			else:
+				app._app_connect(self)
 
 		self.ui.setupUi(self)
 		if not qshot._PY3:
@@ -44,11 +51,13 @@ class Header(QtGui.QWidget):
 			self.ui.submitButton.clicked.connect(self.submitClicked)
 		self.ui.reloadButton.clicked.connect(self.reloadClicked)
 
-		self.ui.logoButton.clicked.connect(lambda: thisWillRaiseAnExceptionHoHey)
+		self.ui.logoButton.clicked.connect(lambda: logoButtonCLicked)
 
-	def contextChanged(self, context):
-		if hasattr(self.ui, 'dateEdit'): # old gui only
-			qth.setValue(self.ui.dateEdit, context.date, blockSignals=True)
+	if config.SUBSCRIBE:
+		def propsChanged(self, props):
+			print("propsChanged: '%s' (%s)" % (self.objectName(), self))
+			self.props = props
+			qth.setValue(self.ui.dateEdit, props['date'], blockSignals=True)
 
 	def showEvent(self, e):
 		self.ui.widget.setAutoFillBackground(True) # just Qt being silly
@@ -57,10 +66,14 @@ class Header(QtGui.QWidget):
 
 
 
+
 class SummaryWidget(QtGui.QWidget):
 
 	def __init__(self, parent):
 		super(SummaryWidget, self).__init__(parent)
+		if config.SUBSCRIBE:
+			app = qshot.get_app(self) # type: qshot.apps.qclock.app.QClock
+			app.subscribe(self, ['tasks', 'activities', 'date'])
 		self.ui = self
 		self.mainLayout = QtGui.QHBoxLayout(self)
 
@@ -80,6 +93,15 @@ class SummaryWidget(QtGui.QWidget):
 		self.l_total.setFont(font)
 		self.l_total.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
 		self.mainLayout.addWidget(self.l_total)
+
+	if config.SUBSCRIBE:
+		def propsChanged(self, props):
+			print("propsChanged: '%s' (%s)" % (self.objectName(), self))
+			self.refresh(tasks = props['tasks'],
+						 tasksSelected = None, #self.taskFrame.page.selectedEntities(),
+						 activities = props['activities'],
+						 activitiesSelected = None, #self.workFrame.page.selectedEntities(),
+						 date = props['date'])
 
 	def refresh(self, tasks, tasksSelected, activities, activitiesSelected, date):
 		allRows = tasks +  activities
