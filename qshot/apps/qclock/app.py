@@ -256,7 +256,7 @@ class QClock(object):
 		``context_changed`` are called with the context. It is then up to each
 		individual widget to update itself with the relevant data
 		"""
-		self._log.info('Push context `%s`' % self.context)
+		self._log.debug('Push context `%s`' % self.context)
 		for child in self._children:
 			func = getattr(child, 'contextChanged', getattr(child, 'context_changed', None))
 			if func:
@@ -335,7 +335,7 @@ class QClock(object):
 		Haven't decided yet how to do this properly - or if something like this
 		ought to be supported in the first place.
 		"""
-		self._log.info(action)
+		self._log.debug(action)
 		if args:
 			assert len(args)==1
 			assert isinstance(args[0], dict)
@@ -614,7 +614,7 @@ class CallbackHell(object):
 		user = self.context.user
 		row = rows[0]
 
-		self._log.debug('')
+		self._log.debug(u'%s %s %s' % (what, value, daystr))
 		# The activity/day we're actually syncing
 		current_activity = row['days'][daystr]
 

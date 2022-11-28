@@ -88,7 +88,7 @@ class App(object):
 		need to decide on their own what to do with it, objects that subscribe
 		to specific data, only receive it if the value has changed.
 		"""
-		self._log.info('Push context `%s`' % self.context)
+		self._log.debug('Push context `%s`' % self.context)
 		for child in self._children:
 			func = getattr(child, 'contextChanged', getattr(child, 'context_changed', None))
 			if func:
@@ -290,8 +290,9 @@ class ActivityApp(App):
 		Haven't decided yet how to do this properly - or if something like this
 		ought to be supported in the first place.
 		"""
-		self._log.info('App received message: %s' % what)
+		msg = ("App received message: '%s'" % what)
 		if what==const.ITEM_CLICKED:
+			self._log.debug(msg + ' - call refresh_context() to refresh %s' % args['what'])
 			if args['what'] == 'projects':
 				self.refresh_context(active_project=args['value'],
 									 refresh_activities=True)
@@ -308,9 +309,11 @@ class ActivityApp(App):
 				raise RuntimeError('You must have done something silly')
 
 		elif what==const.REFRESH_PROJECTLIST:
+			self._log.debug(msg + ' - call refresh_context()')
 			self.refresh_context(refresh_projects=True)
 
 		elif what==const.ADD_ACTIVITY:
+			self._log.debug(msg + ' - pass up to parent')
 			# kick message upstairs
 			args = {
 				'activity': self.context.active_activity,
@@ -348,9 +351,11 @@ class ActivityApp(App):
 
 		elif what in (const.ADD_RECENT_TASK,
 					  const.ADD_USER_TASK):
+			self._log.debug(msg + ' - pass up to parent')
 			self._parent_app.message_from_child(what, tasks=args)
 
 		elif what==const.COPY_PREVIOUS_WEEK:
+			self._log.debug(msg + ' - pass up to parent')
 			self._parent_app.message_from_child(what)
 
 		else:
@@ -428,6 +433,7 @@ class Api(object):
 		# Do some hacky updates - add icons and take care of sorting Qshot steps
 		from qshot.config.tasks.step import STEPS3
 		activity_dict = {}
+		##print('\n'.join([u'{qs_entity_type}/{qs_step}/{qs_asset_type} - {label}'.format(**ac) for ac in activities]))
 		for ac in activities:
 			update = {}
 			update['_is_qshot']  = all([ac['qs_entity_type'], ac['qs_step']])
