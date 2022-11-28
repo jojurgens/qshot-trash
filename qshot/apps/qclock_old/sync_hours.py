@@ -389,19 +389,29 @@ class FilemakerData(object):
 		if not self.fm_project_id:
 			self._handle_error('No Filemaker project id specified')
 			return {}
+		if self.fm_project_id in self._cache['project']:
+			project = self._cache['project'][self.fm_project_id]
+			self._log.debug('Using cached project {code}/{id}'.format(**project))
+			return project
 
 		query = 'SELECT * FROM qa_projects WHERE id=%s' % self.fm_project_id
 		project = execute_fm_query(query, query_name='FileMakerData.get_fm_project')
 		if project:
+			self._cache['project'][project[0]['id']] = project[0]
 			return project[0]
 		else:
 			self._handle_error('Found no FileMaker project with id %s' % self.fm_user_id)
 			return {}
 
 	def get_fm_user(self):
+		if self.fm_user_id in self._cache['user']:
+			user = self._cache['user'][self.fm_user_id]
+			self._log.debug('Using cached user {firstname}/{id}'.format(**user))
+			return user
 		query = 'SELECT * FROM qa_employees_safe WHERE id=%s' % self.fm_user_id
 		user = execute_fm_query(query, query_name='FileMakerData.get_fm_user')
 		if user:
+			self._cache['user'][user[0]['id']] = user[0]
 			return user[0]
 		else:
 			self._handle_error('Found no FileMaker user with id %s' % self.fm_user_id)
