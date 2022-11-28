@@ -18,6 +18,13 @@ if 0:
 LOG = loggers.getLogger(__name__)
 
 class ToolBar(qshot.entities.work.page.work_toolbar.ToolBar):
+	def __init__(self, *args, **kwargs):
+		super(ToolBar, self).__init__(*args, **kwargs)
+		self._dialogs = {
+			'recentTasks': None,
+			'userTasks': None
+		}
+
 
 	def _addToolBarItems(self):
 		self.mainLayout.addWidget(qtw.Label('Week:  '))
@@ -30,34 +37,65 @@ class ToolBar(qshot.entities.work.page.work_toolbar.ToolBar):
 						  parentLayout=self.mainLayout)
 		cb.clicked.connect(self.hideEmptyChanged)
 
-		try:
-			layout = self.mainLayout.children()[0]
-			layout.addWidget(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
-			                                   QtGui.QSizePolicy.Minimum))
-		except:
-			self.addWidget(qtw.Label(self, '                         ',
-				                     sizePolizy=[QtGui.QSizePolicy.Expanding,
-				                                 QtGui.QSizePolicy.Minimum]))
 		if qshot.DEBUGMODE and not qshot._SHOW_OLD_QCLOCK_PAGE:
 			from qshot.lib.qdebug.widgets import build_debugbar
 			bar = build_debugbar(self)
 			self.mainLayout.addWidget(bar)
 			self.mainLayout.addWidget(QtGui.QLabel('   '))
 
+		# Stupid Qt not expanding enough with just one spacer
+		qtw2.Widget(self, sizePolicy=[QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum], parentLayout=self.mainLayout)
+
+
+		buttColor = 'blue'
+		b = qtw.PushButton(self, '  Recent Tasks ',
+					   tip=("Add Qshot tasks you've logged hours on recently"),
+					   styleSheet = BUTTON_CSS[buttColor],
+					   #clicked = self.showRecentTasksDialog,
+					   parentLayout=self.mainLayout)
+		b.clicked.connect(lambda: self.showRecentTasksDialog(b))
+
+		qtw2.Widget(width=10, parentLayout=self.mainLayout)
+
+		b = qtw.PushButton(self, '  My Tasks ',
+					   tip=('Add tasks that have been assigned to you'),
+					   styleSheet = BUTTON_CSS[buttColor],
+					   #clicked = self.showUserTasksDialog,
+					   parentLayout=self.mainLayout)
+		b.clicked.connect(lambda: self.showUserTasksDialog(b))
+		qtw2.Widget(width=10, parentLayout=self.mainLayout)
+
 		qtw.PushButton(self, 'Add Activities',
 					   clicked = self.addActivities,
-					   styleSheet = BUTTON_CSS['blue'],
+					   styleSheet = BUTTON_CSS[buttColor],
 					   parentLayout=self.mainLayout)
 
 	def hideEmptyChanged(self, state):
 		LOG.nag('hide_empty_changed')
-		app = qshot.get_app(self) # type: QClock
-		app.message_from_child(clockconfig.constants.HIDE_EMPTY_CHANGED, hide_empty=state)
+		app = qshot.get_app(self)
+		app.message_from_child(clockconfig.constants.HIDE_EMPTY_CHANGED,
+							   hide_empty=state)
 
 	def addActivities(self):
-		app = qshot.get_app(self) # type: QClock
+		self._log.debug('Show Add Activities dialog')
+		app = qshot.get_app(self)
 		app.message_from_child(clockconfig.constants.SHOW_ADD_ACTIVITIES_DIALOG, {})
 
+	def showRecentTasksDialog(self, parent):
+		self._log.debug('Show Recent Tasks dialog')
+		from qshot.apps.qclock.gui.activity_panel.gui import RecentTasksDialog
+		if not self._dialogs['recentTasks']:
+			self._dialogs['recentTasks'] = RecentTasksDialog(parent)
+		#self._dialogs['recentTasks'].moveToMouse()
+		self._dialogs['recentTasks'].show()
+
+	def showUserTasksDialog(self, parent):
+		self._log.debug('Show User Tasks dialog')
+		from qshot.apps.qclock.gui.activity_panel.gui import UserTasksDialog
+		if not self._dialogs['userTasks']:
+			self._dialogs['userTasks'] = UserTasksDialog(parent)
+		#self._dialogs['userTasks'].moveToMouse()
+		self._dialogs['userTasks'].show()
 
 class WeekSelector(QtGui.QWidget):
 	def __init__(self, parent):

@@ -273,6 +273,8 @@ class RecentTasksDialog(window.FunkyDialog):
 						   clicked = self.heyHoLetsGo)
 		self.populate()
 		self.resize(300, 400)
+		self.setWindowTitle('Recent Tasks'
+							if self.what==const.ADD_RECENT_TASK else 'My Tasks')
 
 	def populate(self):
 		entries = self.getData()
@@ -300,7 +302,8 @@ class RecentTasksDialog(window.FunkyDialog):
 	def heyHoLetsGo(self):
 		app = qshot.get_app(self) # type: ActivityApp
 		selected = self.tree.selectedData()
-		app.message_from_child(self.what, [x['task_id'] for x in selected])
+		app.message_from_child(self.what,
+							   {'tasks': [x['task_id'] for x in selected]})
 
 class UserTasksDialog(RecentTasksDialog):
 	what = const.ADD_USER_TASK
@@ -315,63 +318,8 @@ class UserTasksDialog(RecentTasksDialog):
 	def heyHoLetsGo(self):
 		app = qshot.get_app(self) # type: ActivityApp
 		selected = self.tree.selectedData()
-		app.message_from_child(self.what, [x['id'] for x in selected])
-
-
-class RecentTasksCombo(qtw.Combo):
-	what = const.ADD_RECENT_TASK
-	taskSelectedSignal = QtCore.Signal(object)
-
-	def __init__(self, parent):
-		qtw.Combo.__init__(self, parent, objectName=self.__class__.__name__)
-		self.view().setMinimumWidth(250)
-		self.setFixedWidth(75)
-		self.currentIndexChanged.connect(self._selectionChanged)
-		self.app = qshot.get_app(self) # type: ActivityApp
-		self.setup()
-
-	def setup(self):
-		self.blockSignals(True)
-		entries = self.getData()
-
-		self.clear()
-		item = QtGui.QStandardItem('')
-		self.model().appendRow(item)
-		for entry in entries:
-			item = QtGui.QStandardItem(self._label(entry))
-			icon = qshot.api.project.get_project_icon({'id': entry['project_id'],
-			                                           'code': entry['projectname']})
-			if icon:
-				item.setIcon(icon.getQIcon())
-			item.setData(entry, Qt.UserRole)
-			self.model().appendRow(item)
-		self.blockSignals(False)
-
-	def getData(self):
-		return self.app.api.get_recent_tasks(qshot.LoggedInUser.id)
-
-	def _label(self, data):
-		return '{projectname}: {code} {step}'.format(**data)
-
-	def _selectionChanged(self, num):
-		data = self.itemData(num)
-		self.app.message_from_child(self.what, data['task_id'])
-		self.blockSignals(True)
-		self.setCurrentIndex(0)
-		self.blockSignals(True)
-
-
-class UserTasksCombo(RecentTasksCombo):
-	what = const.ADD_USER_TASK
-
-	def getData(self):
-		return self.app.api.get_user_tasks(qshot.LoggedInUser.id)
-
-	def _label(self, data):
-		return '{projectname}: {code}'.format(**data)
-
-	def getData(self):
-		return self.app.api.get_user_tasks(qshot.LoggedInUser.id)
+		app.message_from_child(self.what,
+							   {'tasks': [x['id'] for x in selected]})
 
 class DebugText(QtGui.QTextEdit):
 	def __init__(self, parent, app):
