@@ -8,11 +8,10 @@ import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.gui.menus
+from qshot.gui.widgets import loginWidget
 from qshot.actions import create_files_gui
 
 from qshot import loggers
-
-SHOW_EXTRA_SHIT = True
 
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
@@ -141,27 +140,12 @@ class _TaskSummaryMenu_base(object):
 			                        qicons.shotgun.HumanUser)
 
 		parent.addSeparator()
-		active_users_subMenu = QtGui.QMenu(parent)
-		active_users_subMenu.setTitle('Active Users')
+		active_users_subMenu = loginWidget.UserListMenu(self)#QtGui.QMenu(parent)
+		active_users_subMenu.setTitle('Assign User')
+		active_users_subMenu.userSelectedSignal.connect(
+			lambda usr: self.emit_signal('artist', user['id'])
+		)
 		parent.addMenu(active_users_subMenu)
-
-		inactive_users_subMenu = QtGui.QMenu(parent)
-		inactive_users_subMenu.setTitle('Inactive Users')
-		parent.addMenu(inactive_users_subMenu)
-
-		users = user_find.CachedQueries()
-		for usr in users.active:
-			if usr['id'] not in task_user_ids:
-				qth.makeAction(active_users_subMenu,
-				               usr['shortname'],
-				               lambda x, id=usr['id']: self.emit_signal('artist', id),
-				               qicons.shotgun.HumanUser)
-
-		for usr in users.inactive:
-			if usr['id'] not in task_user_ids:
-				qth.makeAction(inactive_users_subMenu,
-				               usr['name'],
-				               lambda x, id=usr['id']: self.emit_signal('artist', id))
 
 		if show_clear:
 			parent.addSeparator()
