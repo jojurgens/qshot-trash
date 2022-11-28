@@ -191,6 +191,8 @@ class FunkyCore(qtw.Base):
 
 	def moveToMouse(self, offsetX=0, offsetY=20, centered=True):
 		point = self.mapFromGlobal(QtGui.QCursor.pos())
+		print('pos:', QtGui.QCursor.pos())
+		print('point:', point)
 		if centered:
 			x = point.x() - int(self.width()/2) + offsetX
 		else:

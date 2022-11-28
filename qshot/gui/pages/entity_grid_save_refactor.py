@@ -317,7 +317,8 @@ def saveTask2018(self, args):
 			self.pageGrid.gridUpdater._updateChildTasks(injectData)
 
 	self.widget.setCursor(Qt.ArrowCursor)
-	showNoteDialog(self, args, currentSelection)
+	if 'status' in args['values']:
+		showNoteDialog(self, args, currentSelection)
 
 def showNoteDialog(self, args, currentSelection):
 	"""

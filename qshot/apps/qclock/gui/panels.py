@@ -307,7 +307,7 @@ class Grid(gr.PageGrid):
 				for i, day in enumerate(['mon', 'tue', 'wed', 'thu',
 										 'fri', 'sat', 'sun']):
 					date = props['_dates'][i]
-					if dt.date.today() in context._dates:
+					if dt.date.today() in self.context._dates:
 						headers[day].nicename = date.strftime('%a\n')
 					else:
 						headers[day].nicename = date.strftime('%a\n%b %d')

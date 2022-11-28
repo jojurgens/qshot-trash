@@ -33,8 +33,12 @@ class App(object):
 	# much quicker to type self.app than self.controller!
 	_log = loggers.getLogger(_LOGNAME + '.App')
 
-	def __init__(self, attach_errorlogger=not qshot.DEV2022,
-				 parent_app=None, **swallow):
+	def __init__(self,
+				 attach_errorlogger = 'dev' not in __file__.lower(),
+				 parent_app = None,
+				 **swallow):
+		if swallow:
+			qshot.RAISE_HELL('swallowed')
 		self._id = (self._name, self._version)
 		self._version_str = '%s %s-beta%s' % (self._name, self._version,
 											  self._minor_version)
@@ -247,9 +251,9 @@ class ActivityApp(App):
 			curr_ctx.activities, curr_ctx.tasks = [], []
 			curr_ctx.active_tasks, curr_ctx.active_activity = None, None
 			assert active_project
-			activities = self.api.get_activities(project=active_project,
-												 week=self._parent_app.context.week,
-												 user=self._parent_app.context.user)
+			activities = self.api.get_activities(project = active_project,
+												 week = self._parent_app.context.week,
+												 user = self._parent_app.context.user)
 			self._log.debug('context: Fetched %i activities' % len(activities))
 
 		if refresh_tasks:
@@ -314,7 +318,7 @@ class ActivityApp(App):
 
 		elif what==const.ADD_ACTIVITY:
 			self._log.debug(msg + ' - pass up to parent')
-			# kick message upstairs
+			# kick message upstairs to parent app
 			args = {
 				'activity': self.context.active_activity,
 				'task': self.context.active_tasks}
@@ -352,7 +356,7 @@ class ActivityApp(App):
 		elif what in (const.ADD_RECENT_TASK,
 					  const.ADD_USER_TASK):
 			self._log.debug(msg + ' - pass up to parent')
-			self._parent_app.message_from_child(what, tasks=args)
+			self._parent_app.message_from_child(what, tasks=args['tasks'])
 
 		elif what==const.COPY_PREVIOUS_WEEK:
 			self._log.debug(msg + ' - pass up to parent')
@@ -570,7 +574,7 @@ def get_app(widget, require_app=True):
 	if not app and require_app:
 		raise RuntimeError('Could not get app from parent')
 	isinstance(app, App)
-	return app 
+	return app
 
 def make_dialog(parent, parent_app, dont_close=False):
 	from .gui import ActivityDialog

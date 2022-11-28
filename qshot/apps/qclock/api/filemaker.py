@@ -136,9 +136,8 @@ def execute_fm_query(querystr, commit=False, use_default_connection=True,
 			raise Exception('Query error: `%s` - %s' % (querystr, repr(err)))
 	result = cursor.fetchall()
 
-	tm = time.time()-tm
 	if not quiet:
-		_log_query(querystr, result)
+		_log_query(query_name, querystr, result, tm=time.time()-tm)
 
 	if commit:
 		connection.commit()
@@ -147,7 +146,7 @@ def execute_fm_query(querystr, commit=False, use_default_connection=True,
 		connection.close()
 	return result
 
-def _log_query(querystr, result):
+def _log_query(query_name, querystr, result, tm):
 	queryclean = ' '.join([x.strip() for x in querystr.split('\n')])
 	if querystr.lower().startswith('select'):
 		resultstr = ''

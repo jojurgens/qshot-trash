@@ -8,21 +8,6 @@
 ## It also disables messages about Qt modules, thank you Lord
 # pyright: reportGeneralTypeIssues=false
 
-
-"""
-This supports both old and new QClock guis, which make for some quite
-messy code in places. Once we feel good about the new weekview gui, all
-the old old code will be removed.
-
-On top of that, QClock still uses QOre for activities and Qshot for tasks,
-which is just a bloody nightmare to deal with. The QOre support will be
-completely removeded in QClock 2.
-
-Ther are many ways this could be done better, but I just want to move on in my
-life and be done with this Qore/Qshot mess. Therefore, please send any complaints
-about code quality and the database schema to andreas.aanerud@microsoft.com
-"""
-
 # TODO:
 # Retire TaskWork when retiring task
 
@@ -53,8 +38,6 @@ if __name__ == '__main__':
 	qshot.apps.qclock_beta.show_splashscreen()
 	qshot.apps.qclock_beta.run()
 	sys.exit(1)
-
-_total_time = time.time()
 
 _total_time = time.time()
 
@@ -193,7 +176,7 @@ class QClock(object):
 			data['qclock_entries'] = \
 				self.api.get_weekview_entries(self.user, self.week, self.hide_empty)
 
-		"""if qshot._SHOW_OLD_QCLOCK_PAGE:
+		if qshot._SHOW_OLD_QCLOCK_PAGE:
 			if force or activities is None:
 				data['activities'] = self.api.get_activitity_hours(None, self.user,
 																   date=self.date)
@@ -207,7 +190,7 @@ class QClock(object):
 				data['user_tasks'] = self.api.get_user_tasks(self.user['id'])
 			else:
 				data['recent_tasks'] = self.context.recent_tasks
-				data['user_tasks'] = self.context.user_tasks"""
+				data['user_tasks'] = self.context.user_tasks
 		if 1:
 			data.update({'activities': [], 'tasks': [],
 						 'recent_tasks': [], 'user_tasks': []})
@@ -453,11 +436,6 @@ class QClock(object):
 		"""
 		if self._check_activity_ended(activity):
 			return
-##		self._do_add_weekview_activity(fm_project, activity, tasks)
-##
-##	def _do_add_weekview_activity(self, fm_project, activity, tasks):
-		# Extra method that serves no purpose, apart from fixing
-		# a problem with WingIDE. Sorry :-O
 
 		# Just create activities on current day - or first day of selected week
 		if self.context.week==dt.date.today().isocalendar()[1]:
@@ -531,10 +509,9 @@ class QClock(object):
 			# Show question in gui. If not running gui, we'll just go anhead
 			# and delete the rows
 			reply = self.window.showMessageBox2022(
-				'question',
-				'Delete entries',
+				'question', 'Delete entries',
 				'Are you sure you want to delete selected rows?',
-				('Yes', 'Cancel'), 'Yes'
+				buttons=('Yes', 'Cancel'), defaultButton='Yes'
 			)
 			if reply=='Cancel':
 				return
@@ -869,7 +846,7 @@ def _assert_running_gui(app):
 	return True
 
 def window_factory(parent=None, filters=None, splashscreen=True,
-				   report_exceptions=not qshot.DEV2022,
+				   report_exceptions='dev' not in __file__.lower(),
 				   app_class=QClock, exec_=True, show=True):
 	from qshot.qt import QtGui, QtCore, Qt
 	from qshot.qt import style

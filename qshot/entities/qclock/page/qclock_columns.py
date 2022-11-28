@@ -14,6 +14,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 			('activity_label', 'activity\nlabel',       'str',  False,  {}),
 
 			('title',              'Project/Activity',     'str',   True,   {'html': True, 'dataSetter': self.titleDataSetter, 'wordwrap': True}),
+
 			DayColumn('mon'),
 			DayColumn('tue'),
 			DayColumn('wed'),
@@ -103,7 +104,6 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		    'value': text,
 		    'display': text
 		}
-
 
 
 class DayColumn(qgrid.columns.Column):

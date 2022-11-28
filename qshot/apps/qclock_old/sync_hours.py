@@ -14,7 +14,7 @@ if __name__ == '__main__':
 	if _here == '': _here = os.getcwd()
 	import imp as _imp; _x = os.path.dirname(_here)
 	while os.path.basename(_x) != 'qshot': _x = os.path.dirname(_x)
-	_imp.load_module('startup', *_imp.find_module('startup', [_x])).startup()
+	_imp.load_module('startup', *_imp.find_module('startup', [_x])).startup() # type: ignore
 	del _here, _x, _imp
 
 import qshot
@@ -94,7 +94,7 @@ class ShitShakerSync(object):
 									  hex(int(id(self))))
 
 	def validate(self):
-		self
+		pass
 
 	def report(self, detailed=False, return_data=False):
 		"""Print a pretty text table showing a preview of what will be synced"""
@@ -138,8 +138,6 @@ class ShitShakerSync(object):
 					'step': fm.activity['qs_step'],
 					#'asstype': fm.activity['type']
 				})
-			else:
-				rowdict
 
 			rowvalues = [rowdict[k] for k in headers]
 			table.add_row(rowvalues)
@@ -188,6 +186,9 @@ class SyncRow(object):
 		self.date            = self._get_value_from_all('date')
 		self._asset_types    = self._get_value_from_all('Asset.type')
 		self._entity_type    = self._get_value_from_all('entity_type')
+		self._entity_name    = (self._get_value_from_all('Asset.code')
+								if self._entity_type=='Asset'
+								else self._get_value_from_all('Sequence.code'))
 
 		self._fm_project_id  = self._get_value_from_all('Project.fm')
 		self._fm_user_id     = self._get_value_from_all('User.fm')
@@ -196,8 +197,15 @@ class SyncRow(object):
 
 		self.comments = []
 
-		self._id = '%s/%s/%s/%s' % (self._qs_projectcode, self._qs_username,
-									self.step, self.date)
+		try:
+			self._id = str(
+				'{_qs_projectcode}/{_qs_username}/{step}/{_entity_name}/{date}'
+				.format(**self.__dict__))
+		except:
+			self._id = str(
+				'{_qs_projectcode}/{_qs_username}/{step}/{date}'
+				.format(**self.__dict__))
+
 		_log1(self.__repr__())
 
 		self.fm = FilemakerData(fm_project_id = self._fm_project_id,
@@ -356,9 +364,19 @@ class SyncRow(object):
 
 THROW_UP = False
 class FilemakerData(object):
+	_cache = {
+		'project': {},
+		'user': {}
+	}
+	_log = loggers.getLogger(__name__+'.FilemakerData')
 	def __init__(self, fm_project_id, fm_user_id,
 				 asset_types, comments, step, date):
-		self.__dict__ = {k: v for k, v in locals().items() if k is not 'self'}
+		self.fm_project_id = fm_project_id # type: int
+		self.fm_user_id = fm_user_id # type: int
+		self.asset_types = asset_types # type: list
+		self.comments = comments # type: list
+		self.step = step # type: str
+		self.date = date # type: dt.datetime
 
 		self.errors = []
 		self._get_fm_stuff()
@@ -372,18 +390,18 @@ class FilemakerData(object):
 			raise Exception(message)
 
 	def _get_fm_stuff(self):
-		self.hours_row = None
-		self.activity = None
+		self.hours_row = None # type: dict|None
+		self.activity = None # type: dict|None
 
-		self.project = self.get_fm_project()
-		self.user = self.get_fm_user()
+		self.project = self.get_fm_project() # type: dict
+		self.user = self.get_fm_user() # type: dict
 		if self.errors:
 			return
 
-		self.activity = self.get_fm_activity()
+		self.activity = self.get_fm_activity() # type: dict
 		if self.errors:
 			return
-		self.hours_row = self.get_fm_hours_row()
+		self.hours_row = self.get_fm_hours_row() # type: dict
 
 	def get_fm_project(self):
 		if not self.fm_project_id:
@@ -546,6 +564,8 @@ class FilemakerData(object):
 			columns = u"`sheet_day_{day}_text` = '{comment}'"
 		else:
 			qshot.RAISE_HELL('Nothing to do here')
+			return
+
 		columns = columns.format(day=self.date.day, hours=hours, comment=comment)
 		statement = FM_HOURS_UPDATE.format(columns=columns,
 										   fm_hours_id=self.hours_row['id'])

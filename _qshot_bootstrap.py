@@ -25,6 +25,29 @@ __email__ = 'jo@qvisten.no'
 __copyright__ = 'Jo Jurgens 2012-22'
 __started__ = None
 
+
+
+_STARTED = datetime.datetime.now()
+USERNAME = os.getenv('USER', os.getenv('USERNAME', '')).lower() # huh - no username some times when called from Deadline
+##if 'dev' in __file__:
+##	USERNAME = 'randi.vedeld'
+HOSTNAME = socket.gethostname().lower()
+
+# The DEV property enables some experimental functionality, and avoids
+# error catching is some areas, so that bugs are easier to discover. It
+# has been disabled or a very long while, so we are keeping it off, to
+# avoid unintended side effects due to changes that have been made since.
+# All occurences of qshot.DEV will be replaced with the stuff below
+DEV = USERNAME in ('jo.jurgens', 'jo') and ('dev' in __file__ or 'beta' in __file__)
+
+
+# Enable stuff that may fail
+DEV2022 = USERNAME in ('jo.jurgens', 'jo') and ('dev' in __file__ or 'beta' in __file__)
+
+# Friendly debug stuff and gui helpers without side effects
+DEBUGMODE = DEV2022
+
+
 # =============================================================================
 
 def global_argparse(groups='all', name='', experimental=False):
@@ -211,25 +234,6 @@ GUI_STYLE = 'dark'
 
 # =============================================================================
 
-
-_STARTED = datetime.datetime.now()
-USERNAME = os.getenv('USER', os.getenv('USERNAME', '')).lower() # huh - no username some times when called from Deadline
-
-HOSTNAME = socket.gethostname().lower()
-
-# The DEV property enables some experimental functionality, and avoids
-# error catching is some areas, so that bugs are easier to discover. It
-# has been disabled or a very long while, so we are keeping it off, to
-# avoid unintended side effects due to changes that have been made since.
-# All occurences of qshot.DEV will be replaced with the stuff below
-DEV = USERNAME in ('jo.jurgens', 'jo') and ('dev' in __file__ or 'beta' in __file__)
-
-
-# Enable stuff that may fail
-DEV2022 = USERNAME in ('jo.jurgens', 'jo') and ('dev' in __file__ or 'beta' in __file__)
-
-# Friendly debug stuff and gui helpers without side effects
-DEBUGMODE = DEV2022
 
 
 KARDEMOMME_FIXES = False

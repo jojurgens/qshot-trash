@@ -143,7 +143,7 @@ class _TaskSummaryMenu_base(object):
 		active_users_subMenu = loginWidget.UserListMenu(self)#QtGui.QMenu(parent)
 		active_users_subMenu.setTitle('Assign User')
 		active_users_subMenu.userSelectedSignal.connect(
-			lambda usr: self.emit_signal('artist', user['id'])
+			lambda usr: self.emit_signal('artist', usr['id'])
 		)
 		parent.addMenu(active_users_subMenu)
 
