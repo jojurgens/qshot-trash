@@ -31,8 +31,7 @@ class DetailsPanelBase(QtGui.QWidget):
 		# easily by using this class instead
 		self.PANELS = mainPage.PANELS
 
-		self.app18 = qshot.core.connect_to_app2(self, APPX, 'MegaFormBase')
-		isinstance(self.app18, qshot.application.QshotApp)
+		self.app18 = qshot.core.connect_to_app2(self, APPX, 'MegaFormBase') # type: qshot.core.Application
 
 		self.config_page = self.mainPage.config_page
 		self.current_entity = None
@@ -55,7 +54,6 @@ class DetailsPanelBase(QtGui.QWidget):
 
 		if hasattr(self.gui, 'f_tagstr'):
 			qshot.core.connect_to_app2(self.gui.f_tagstr, self.app18, 'TagEditor2')
-
 		self.setting_initial_values = False
 		if not NEW_FORM:
 			self.form.main()

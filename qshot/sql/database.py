@@ -185,7 +185,9 @@ class DatabaseConfig(object):
 				self.test_db = True
 				db_settings = LOCAL_DATABASE_SETTINGS
 
-			elif self.settings['test_db'] or (self._use_test_db() and not _DATABASE_URL):
+			elif self.settings['test_db'] \
+				 or (self._use_test_db()
+					 and not self.settings['database_url']):
 				self.test_db = True
 				db_settings = TEST_DATABASE_SETTINGS
 

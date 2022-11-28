@@ -445,9 +445,9 @@ class PlayerWithFilmstrip(PlayerWidget):
 
 if __name__ == "__main__":
 	qapp = QtGui.QApplication([])
-	from qshot.core import Application
+	from qshot.core import DemoApplication
 	import qshot.gui.main_config as main_config
-	app = Application(app_id_2018='MediaPlayerDemo')
+	app = DemoApplication(app_id_2018='MediaPlayerDemo')
 	conf = main_config.GuiConfig(None, APP=app)
 	app.global_config = conf
 

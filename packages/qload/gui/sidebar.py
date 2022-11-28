@@ -305,8 +305,8 @@ class QCustomDelegate (QtGui.QItemDelegate):
 def demo(parent=None, app=None):
 	if app is None:
 		# FixMe: Make this not depend on having an app
-		from qshot.core import Application
-		class App(Application):
+		from qshot.core import DemoApplication
+		class App(DemoApplication):
 			id_2018 = (qshot.__id2__, 'AssetSideBarDemo')
 			#project = {'code': 'kardemommeby', 'id': 1008}
 			_gui_settings = {'multi_select': True,

@@ -127,6 +127,14 @@ def request(endpoint, **args):
 	return result
 
 if __name__=='__main__':
-	import pprint
-	kuk = request('qdead/qshot_metadata/63221f2242354c01a596c806')
-	pprint.pprint(kuk)
+	data = {
+		'subject': 'QPublish Nagging',
+		'body': 'blablabla',
+		'to': 'jo@qvisten.no'
+	}
+	from qshot.lib.daniels_funky_wrapper import request
+	request('email/send', **data)
+
+##	import pprint
+##	kuk = request('qdead/qshot_metadata/63221f2242354c01a596c806')
+##	pprint.pprint(kuk)

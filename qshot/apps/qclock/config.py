@@ -1,8 +1,13 @@
-import qshot
+import os as _os
 ADD_WIDGET_TOOLTIPS = False
+SHOW_BETA_DESIGN = False
 SHOW_COMMENT_POPUP = False
 RELOAD_AFTER_SAVE = False
 RUNNING_GUI = False
+SUBSCRIBE = True
+ASSET_TYPES = ('char', 'prop', 'set')
+REPLACE_UNKNOWN_ASSET_TYPE = 'prop'
+
 
 class constants:
     ITEM_CLICKED          = 'item_clicked'

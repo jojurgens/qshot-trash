@@ -292,7 +292,7 @@ class DemoWindow(QtGui.QMainWindow):
 		self.verticalLayout = QtGui.QHBoxLayout(self.centralwidget)
 		self.setCentralWidget(self.centralwidget)
 
-		app = qshot.core.Application(
+		app = qshot.core.DemoApplication(
 		    id_2018=[qshot.__id2__,'Demo/Thumbnails'])
 		self.grid = qgrid.Controller(
 		    objectName2018 = 'qGrid Demo',

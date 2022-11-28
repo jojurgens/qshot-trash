@@ -358,7 +358,7 @@ class StatefulTabWidget(QtGui.QTabWidget, StatefulWidget):
 		self.preferences2018 = self.app2018.preferences2018.get_widget_pref(self)
 		qshot.qt.setStrictObjectName(self, self.objectName())
 
-		isinstance(self.app2018, qshot.core.Application) # WingIde
+		isinstance(self.app2018, qshot.core.DemoApplication) # WingIde
 
 	def applySettings2018(self):
 		if not self._beingTornOff and self.preferences2018:

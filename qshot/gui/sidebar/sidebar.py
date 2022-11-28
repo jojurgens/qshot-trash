@@ -636,7 +636,6 @@ def _demo(sidebar_class, config_page, launch=True, exec_=True, parent=None, embe
 			APPX.window = self
 
 	import qshot.core
-	from qshot.core import Application
 	import qshot.gui.main_config
 
 	#sideBarDemoApp = Application(id_2018=[qshot.__id2__,

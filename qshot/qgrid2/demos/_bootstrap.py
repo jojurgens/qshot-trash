@@ -1,4 +1,4 @@
- import os, sys, imp
+	import os, sys, imp
 x = os.path.dirname(__file__)
 while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
 imp.load_module("startup", *imp.find_module('startup', [x])).startup()
@@ -20,18 +20,18 @@ class DemoWindow(QtGui.QDialog):
 		self.mainLayout.addWidget(self.grid.VIEW)
 
 def run_demo(name, columns, data, parent=None, size=None, pos=None,
-			  app=None, exec_=True, show=True, **controller_args):
+             app=None, exec_=True, show=True, **controller_args):
 
 	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
 	if not app:
-		app = qshot.core.Application(id_2018=[qshot.__id2__, 'Demo/'+name])
+		app = qshot.core.DemoApplication(id_2018=[qshot.__id2__, 'Demo/'+name])
 
 	grid = Controller(parent,
-	                  APPX = app,
-		              objectName2018 = controller_args.get('objectName', name),
-	                  #sort2016 = 'c',
-		              columnConfig = columns,
-					  **controller_args)
+                      APPX = app,
+                      objectName2018 = controller_args.get('objectName', name),
+                      #sort2016 = 'c',
+                      columnConfig = columns,
+                      **controller_args)
 	grid._loadGrid(data)
 
 	dialog = DemoWindow(parent, grid)

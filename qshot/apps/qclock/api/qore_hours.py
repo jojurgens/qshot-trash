@@ -159,7 +159,7 @@ def get_fm_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None,
 				qshot.RAISE_HELL(msg)
 		assert fh['sheet_employee_id'] == fh['fm_employee.id']
 
-		fh2 = {'hello': '20owe'} 
+		fh2 = {'hello': '20owe'}
 		for k, v in fh.items():
 			if '.' in k:
 				key, subkey = k.split('.')
@@ -194,6 +194,7 @@ def rotate_fm_rows(fm_rows, tech_debt=randint(10, 100)):
 			date = dt.date(row['sheet_year'], row['sheet_month'], daynum)
 			entry = {k: row[k] for k in ['id', 'activity', 'activity_label',
 			                             'activity_name', 'code', 'created',
+			                             'activity_number',
 			                             'fm_employee', 'fm_project', 'qshot_project']}
 			entry.update({
 			    'source':       'qore',
@@ -216,31 +217,3 @@ def rotate_fm_rows(fm_rows, tech_debt=randint(10, 100)):
 	if qdbg._CAST_QA_ROWS_TO_CLASSES:
 		return map(qdbg.QoreDay, vertical)
 	return vertical
-
-##	return _wing_ide_fix(fm_rows, tech_debt)
-##
-##def _wing_ide_fix(fm_rows, tech_debt):
-##	# for row in fm_rows: print('{id} - {sheet_month}: {activity_label}'.format(**row))
-##	vertical = []
-##	for row in fm_rows:
-##		days = cal.monthrange(row['sheet_year'], row['sheet_month'])[1]
-##		for daynum in range(1, days+1):
-##			date = dt.date(row['sheet_year'], row['sheet_month'], daynum)
-####			entry.update({
-####			    'source':       'qore',
-####			    'date':         date,
-####			    'week':         date.isocalendar()[1],
-####			    'day_name':       date.strftime('%a').lower(),
-####			    'projectname':  row['fm_project']['name'],
-####			    'hours':        float(row['sheet_day_%i' % daynum] or 0),
-####			    'comment':      row['sheet_day_%i_text' % daynum],
-####			    })
-####			entry['qore_crap'] =\
-####			    {k: row[k] for k in ['sheet_flag',  'imported_hours', 'payment_type',
-####			                         'activity_number', 'activity_type', 'approve_hr',
-####			                         'approve_pm', 'approve_user', 'billable',
-####			                         'days_locked']}
-####			vertical.append(entry)
-####	vertical.sort(key=lambda x: (x['date'], x['activity_label']))
-####	if _CAST_ROWS_TO_CLASSES:
-####		return map(QoreDay, vertical)

@@ -666,10 +666,10 @@ class SplitterManager(QtCore.QObject):
 
 def _splitterDemo(tabPosition):
 	import qshot.qt.style
-	import qshot.core.application
+	import qshot.core
 	import qshot.qt.qtwidgets2 as qtw
 
-	class _FakeApp(qshot.core.application.Application):
+	class _FakeApp(qshot.core.DemoApplication):
 		pass
 
 	class _Window(QtGui.QMainWindow):
@@ -687,7 +687,7 @@ def _splitterDemo(tabPosition):
 			super(DemoButt, self).resizeEvent(event)
 
 	def _splitterDemoWindow(tabPosition):
-		app = qshot.core.application.Application(id_2018=['qshot', 'ActivityTabDemo'])
+		app = qshot.core.DemoApplication(id_2018=['qshot', 'ActivityTabDemo'])
 		window = QtGui.QMainWindow(None)
 		window.app = app
 

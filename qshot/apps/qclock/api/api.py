@@ -8,7 +8,9 @@ from qshot.api import taskwork
 from qshot.lib import qdebug
 from qshot import loggers
 import qshot.sql.helpers as sqh
+from qshot.apps.qclock_old import qshot_readers
 from . import filemaker
+
 LOG = loggers.getLogger(__name__)
 
 class Api(object):
@@ -134,3 +136,12 @@ class Api(object):
 			work.commit()
 			result['work'] = work
 		return result
+
+	def get_recent_tasks(self, user_id):
+		#self._log.debug(str(user_id))
+		return qshot_readers.recent_tasks(user_id,
+										  query_name='App.api.get_recent_tasks')
+
+	def get_user_tasks(self, user_id):
+		#self._log.debug(str(user_id))
+		return qshot_readers.user_tasks(user_id, query_name='App.api.get_user_tasks')

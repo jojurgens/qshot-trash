@@ -231,13 +231,13 @@ class BookMarkButton(qtw2.PushButton):
 def _demo():
 	from qshot.qt.window import FunkyWindow
 	import qshot.gui.main_config
-	from qshot.core import Application
+	from qshot.core import DemoApplication
 	from task_sidebar import SideBar
 	import __init__
 	globals()['MY_TASKS_ONLY'] = False
 
 	# TODO: Make this work WITHOUT an app instance!
-	sideBarDemoApp = Application(id_2018=[qshot.__id2__, 'Demo/TaskSideBar'])
+	sideBarDemoApp = DemoApplication(id_2018=[qshot.__id2__, 'Demo/TaskSideBar'])
 
 	settings = qshot.gui.main_config.GuiConfig(None, sideBarDemoApp)
 	from qshot.qt.widgets.lineEdit2 import FunkyLineEdit

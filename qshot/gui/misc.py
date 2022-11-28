@@ -70,7 +70,7 @@ class ConfigMenu(QtGui.QMenu):
 		history.setTitle('History')
 		history.setTearOffEnabled(True)
 
-		PROJECTS = ('kardemommeby', 'kutoppen3', 'bukkene')
+		PROJECTS = ('kutoppen3', 'bukkene', 'pusling')
 		for prj in PROJECTS: # dbconfig
 			qth.makeAction(history, '%s Task History' % prj.capitalize(),
 				           partial(acrun.show_history, 'task', prj),
@@ -90,10 +90,17 @@ class ConfigMenu(QtGui.QMenu):
 		schedule.setTitle('Scheduling')
 		schedule.setTearOffEnabled(True)
 
+		def omniExport(typ, prj):
+			acrun.omniplan_dump(typ, prj)
 		for prj in PROJECTS:
-			qth.makeAction2(schedule, 'Export to OmniPlan (%s)' % prj,
-							partial(acrun.omniplan_dump, 'Asset', prj),
+			qth.makeAction2(schedule, 'Export Assets to OmniPlan (%s)' % prj,
+							partial(omniExport, 'Asset', prj),
 							icon=qicons.filetypes.excel)
+			qth.makeAction2(schedule, 'Export Seqs to OmniPlan (%s)' % prj,
+							partial(omniExport, 'Sequence', prj),
+							icon=qicons.filetypes.excel)
+			schedule.addSeparator()
+
 		schedule.addSeparator()
 		qth.makeAction2(schedule, 'Export Kardemomme Asset/Shots',
 						acrun.kardemomme_asset_shots,
@@ -764,8 +771,8 @@ def runTest(what, window):
 		_qt_tests.editColumnTest(window)
 
 if __name__=='__main__':
-	import qshot.core.application
-	app = qshot.core.application.Application(id_2018=[qshot.__id2__, 'MenuTest'])
+	import qshot.core
+	app = qshot.core.DemoApplication(id_2018=[qshot.__id2__, 'MenuTest'])
 
 	qapp = QtGui.QApplication([])
 	mainWidget = QtGui.QWidget()

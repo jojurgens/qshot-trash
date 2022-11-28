@@ -24,7 +24,7 @@ if __name__=='__main__':
 		DATA.append({'id': i, 'a': str(uuid.uuid1()), 'b': str(uuid.uuid4())})
 	COUNT = len(DATA)
 
-	app = qshot.core.Application(id_2018=['QgridDemos','Demo/qgrid_datasetters'])
+	app = qshot.core.DemoApplication(id_2018=['QgridDemos','Demo/qgrid_datasetters'])
 	grid = Controller(None,
 	                  APPX = app,
 		              objectName2018 = 'qgrid_datasetters',

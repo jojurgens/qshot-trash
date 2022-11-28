@@ -41,7 +41,7 @@ if False:
 	import qshot.apps.qclock_old.qore_readers
 
 SHOW_OTHER_TASKS = True
-SEPARATE_HEADER_CLASS = qshot.DEBUGMODE
+SEPARATE_HEADER_CLASS = False
 HIDE_QSHOT_TASKS = False #'dev' in __file__ # testing something
 
 from qshot import loggers

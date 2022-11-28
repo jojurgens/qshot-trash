@@ -19,13 +19,13 @@ class Test(TagDialog):
 
 if __name__=='__main__':
 	qapp = QtGui.QApplication([])
-	app = qshot.core.Application(id_2018=[qshot.__id2__,'Demo/TagDialog'])
+	app = qshot.core.DemoApplication(id_2018=[qshot.__id2__,'Demo/TagDialog'])
 	widget = Test(None, app, entity_type='Shot', column='tagstr', project_id=1008)
 	applyScheme(widget)
 	widget.show()
 
 
-	app2 = qshot.core.Application(id_2018=[qshot.__id2__,'Demo/TagDialog'])
+	app2 = qshot.core.DemoApplication(id_2018=[qshot.__id2__,'Demo/TagDialog'])
 	widget2 = Test(None, app, entity_type='Shot', column='var_groom', project_id=1008)
 	applyScheme(widget2)
 	widget2.show()
