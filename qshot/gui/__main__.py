@@ -1,4 +1,4 @@
-# This is al,ost the same as gui/manage.py, which is about to be deprecated
+# This is almost the same as gui/manage.py, which is about to be deprecated
 
 import os, sys
 
