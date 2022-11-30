@@ -26,15 +26,19 @@ def applyQshotStyle(widget = None,
 	built the gui, it may take a very long time.
 	"""
 	from _qshot_bootstrap import EXECUTABLE
-	if not ('python' in _qshot_bootstrap.EXECUTABLE
+	if widget is None \
+	   and not ('python' in _qshot_bootstrap.EXECUTABLE
 			or _qshot_bootstrap.EXECUTABLE=='rv'
 			or force):
+		# Nornmally, we apply style directly to QApllication, since that is
+		# faster than applying to a window with lots of children. But when
+		# running inside Maya, we need to apply directly to the window
 		return
 
 	from qshot.qt import QtGui
-	qapp = QtGui.QApplication.instance()
+	#qapp = QtGui.QApplication.instance()
 	if widget is None:
-		widget = QtGui.QApplication
+		widget = QtGui.QApplication.instance()
 
 	TM = time.time()
 	timing = {
@@ -59,7 +63,7 @@ def applyQshotStyle(widget = None,
 	if scheme=='light':
 		_LOG.info('Apply light scheme')
 		plastique = False
-		qapp.setStyleSheet(css)
+		widget.setStyleSheet(css)
 	else:
 		_LOG.debug('Apply dark scheme')
 		tm = time.time()
@@ -76,13 +80,13 @@ def applyQshotStyle(widget = None,
 			if not applyPalette:
 				css += 'QWidget{background-color: rgb(155,55,55); color:rgb(240,240,240)}'
 				css += appendCss
-			qapp.setStyleSheet(css)
+			widget.setStyleSheet(css)
 			timing['apply_css'] = time.time()-tm
 			timing['text'].append('GUI SCHEME Apply css:   %s' % round(timing['apply_css'], 3))
 
-	if plastique:
+	if plastique and 'python' in _qshot_bootstrap.EXECUTABLE:
 		tm = time.time()
-		setPlastiqueFusion(qapp)
+		setPlastiqueFusion(QtGui.QApplication.instance())
 		timing['apply_style'] = time.time()-tm
 		timing['text'].append('GUI SCHEME Apply Plastique: %s'
                               % round(timing['apply_style']))
@@ -134,11 +138,11 @@ def setPlastiqueFusion(qapp):
 	else:
 		qapp.setStyle('Plastique')
 
-def applyStyle(name='dark', qt_version='', **kwargs):
+def applyStyle(name='dark', qt_version='', widget=None, **kwargs):
 	name = (name or '').lower()
 	if name=='none':
 		return
 	elif name.startswith('qdark'):
 		applyQDarkStyleSheet(qt_version)
 	else:
-		applyQshotStyle(widget=None, **kwargs)
+		applyQshotStyle(widget=widget, **kwargs)

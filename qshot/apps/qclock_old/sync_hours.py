@@ -180,7 +180,9 @@ class SyncRow(object):
 	per step.
 	"""
 	def __init__(self, taskworks, lazy=False):
-		self.taskworks = taskworks # All TaskWork rows for this user/date
+		# `taskworks` is list of ALL TaskWork rows for this user/date,
+		# grouped by project_id, user_id, step, date"""
+		self.taskworks = taskworks # type: TaskWorkGroup
 		self.errors = []
 
 		# All TaskWork entries passed should have the same value for the following
@@ -188,9 +190,9 @@ class SyncRow(object):
 		self.date            = self._get_value_from_all('date')
 		self._asset_types    = self._get_value_from_all('Asset.type')
 		self._entity_type    = self._get_value_from_all('entity_type')
-		self._entity_name    = (self._get_value_from_all('Asset.code')
-								if self._entity_type=='Asset'
-								else self._get_value_from_all('Sequence.code'))
+		key = 'Asset.code' if self._entity_type=='Asset' else 'Sequence.code'
+		self._entity_name = ','.join(
+				sorted(set([tw[key] for tw in self.taskworks])))
 
 		self._fm_project_id  = self._get_value_from_all('Project.fm')
 		self._fm_user_id     = self._get_value_from_all('User.fm')
@@ -233,12 +235,15 @@ class SyncRow(object):
 	def __repr__(self):
 		return "<%s %s at %s>" % (self.__class__.__name__, self._id, hex(int(id(self))))
 
-	def _get_value_from_all(self, k):
+	def _get_value_from_all(self, key):
 		"""Assert that certain columns have the same value in each TaskHour entry"""
-		values = set([tw[k] for tw in self.taskworks])
+		# Do NOT use this for Asset.code, Sequence.code
+		values = set([tw[key] for tw in self.taskworks])
 		if len(values) > 1:
-			raise Exception('Found more than value for key %s in %i entries'
+			raise Exception('Found more than one value for key %s in %i entries'
 							% (key, len(self.taskworks)))
+		if self.taskworks._get_value_from_all(key) != list(values)[0]:
+			qshot.RAISE_HELL('mismatch')
 		return list(values)[0]
 
 	def sync(self):
@@ -604,6 +609,15 @@ class TaskWorkGroup(object):
 		rows = rows or []
 		self.rows = rows
 
+	def _get_value_from_all(self, key):
+		"""Assert that certain columns have the same value in each TaskHour entry"""
+		# Do NOT use this for Asset.code, Sequence.code
+		values = set([tw[key] for tw in self])
+		if len(values) > 1:
+			raise Exception('Found more than value for key %s in %i entries'
+							% (key, len(self)))
+		return list(values)[0]
+
 	def append(self, row):
 		self.rows.append(row)
 
@@ -616,16 +630,21 @@ class TaskWorkGroup(object):
 	def __len__(self):
 		return len(self.rows)
 
-	def __repr__(self):
-		text = ''
+	def _info_text(self):
+		text = 'empty'
 		if self.rows:
 			tw = self.rows[0]
-			text = ('({prj}: {usr}, {step}, {datestr}'
+			text = ('({prj}: {usr}, {step}, {datestr} ({count} rows)'
 					.format(prj=tw['Project.code'],
 							usr = tw['User.shortname'],
 							datestr=self.rows[0]['date'].strftime('%Y-%m-%d'),
+							count = len(self),
 							**self.rows[0]))
-		return "<%s %s at %s>" % (self.__class__.__name__, text, hex(int(id(self))))
+		return text
+
+	def __repr__(self):
+		return "<%s %s at %s>" % (self.__class__.__name__,
+								  self._info_text(), hex(int(id(self))))
 
 
 def get_taskworks(user_id=None, date=''):

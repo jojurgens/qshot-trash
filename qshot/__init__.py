@@ -113,24 +113,16 @@ _PYTHONW = 'C:/python27/pythonw.exe' if _os.name=='nt' else 'python'
 
 
 def assetdir(project, asset, step=''):
+	RAISE_HELL('qshit.assetdir()')
 	import qshot.projectpaths.assetpath_old as assetpath_old
 	return assetpath_old.assetdir(project, asset, step)
-
-def playlist():
-	print('import qshot; qshot.playlist()')
-	import qshot.programs.maya.playlist
-	qshot.programs.maya.playlist.qPlayList()
-
-def playblast():
-	print('import qshot; qshot.playblast()')
-	import qshot.programs.maya.playblast_gui
-	qshot.programs.maya.playblast_gui.PlayblastGui()
 
 def qshot(*args, **kwargs):
 	# This is kind'a broken, though works inside Maya
 	import qshot.gui.manage as manage
 	app, window = manage.launch()
 	return app, window
+launch = qshot
 
 def qload(): # deprecate
 	print('import qshot; qshot.qload()')

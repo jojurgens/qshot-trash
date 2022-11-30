@@ -253,7 +253,11 @@ def fetch(entitylist, inject=True, all_entities=False):
 	                    map_entity=False,
 	                    query_name = 'q::fetchCustomColumns')
 	coldata.execute()
-	print('Fetched {} custom columns entries in {:.2f} sec'.format(len(coldata), time.time()-tm))
+
+	tm = time.time()-tm
+	if tm > 0.2:
+		print('Fetched {} custom columns entries in {:.2f} sec'
+		      .format(len(coldata), tm))
 
 	# Make list of dicts keyed by parent entity
 	cols_per_shot = dict((s['id'],{}) for s in entitylist)

@@ -317,7 +317,7 @@ class QtSettings(object):
 				try:
 					value = self._qsettings.value(k)
 					self._saved_settings[k] = value
-				except TypeError as err:
+				except Exception as err: # TypeError, UnicodeDecodeError
 					msg = "app.preferences: QVariant %s" % k
 					self._app.report_message(msg, level='error')
 

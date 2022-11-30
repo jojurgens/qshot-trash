@@ -113,7 +113,10 @@ def showInQshot(parent, namespace=None, docs=None):
 	con = ConsoleWindow(parent, namespace, docs)
 	con.resize(850, 600)
 	qapp = QtGui.QApplication.instance()
-	currentStyle = qapp.styleSheet()
+	if hasattr(qapp, 'styleSheet'):
+		currentStyle = qapp.styleSheet()
+	else:
+		currentStyle = ''
 	QtGui.QApplication.instance().setStyleSheet(currentStyle + CSS_MINIMUM)
 	return con
 

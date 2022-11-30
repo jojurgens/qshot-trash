@@ -650,7 +650,8 @@ class SplitterManager(QtCore.QObject):
 				tabw.tabBar()._previousClick = -666
 			else:
 				tabwCollapsedSize = tabw.tabBar().width() + 0
-				tabwExpandedSize = getattr(tabw, '_expandedSize', self._defaultTabSize) or 0
+				tabwExpandedSize = (getattr(tabw, '_expandedSize', None) 
+				                    or self._defaultTabSize)
 				if tabwExpandedSize > splitter.width() - 200:
 					tabwExpandedSize = splitter.width() - 200
 

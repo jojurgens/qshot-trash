@@ -112,7 +112,7 @@ def get_qs_hours(user_id, dates, fm_rows):
 					print('not in fm: '+k)
 					not_in_fm.append(k)
 			for k in sorted(fm_rows[0].keys()):
-				if k not in entry:
+				if k not in entry and k != 'hello':
 					print('not in qs: '+k)
 
 	if qdbg.MAP_STUFF:

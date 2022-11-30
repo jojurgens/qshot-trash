@@ -240,6 +240,8 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 		                          'value': value})
 
 	def add_items_first(self, showColumnName=True):
+		data = self.first.sourcedata
+
 		for oldPiss in ('app', 'appx', 'APPX'):
 			if oldPiss in self.__dict__:
 				qshot.RAISE_HELL('oldPiss')
@@ -276,21 +278,9 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 			# Add menuItem with column title
 			if conf.code!='thumbnail' and showColumnName:
 				self.makeAction(conf.nicename, enabled=False)
+
 		self.addSeparator()
-
-		data = self.first.sourcedata
-		crfileMenu = None
-		if data['entity_type'] == 'Task':
-			if all([x.sourcedata['link_type']=='Asset' for x in self.selected]):
-				from qshot.actions.create_files_gui \
-				     import taskMenu_assetFileFolderCommands as crfileMenu
-
-			elif all([x.sourcedata['link_type'] in ('Shot', 'Sequence') for x in self.selected]):
-				from qshot.actions.create_files_gui \
-				     import taskMenu_seqFileFolderCommands as crfileMenu
-
-			if crfileMenu:
-				crfileMenu(self)
+		self._addCreateFilesActions()
 
 		if self.first.kolumnConfig.datatype in ('filmstrip', 'thumbnail'):
 			self._addThumbnailMenu()
@@ -312,6 +302,30 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 		self._addCopyMenu()
 		self._addSelectionMenu()
 		self._addPushMenus()
+
+	def _addCreateFilesActions(self):
+		data = self.first.sourcedata
+		if data['entity_type'] == 'Task':
+			if all([x.sourcedata['link_type']=='Asset' for x in self.selected]):
+				from qshot.actions.create_files_gui \
+			         import taskMenu_assetFileFolderCommands as crfileMenu
+
+			elif all([x.sourcedata['link_type'] in ('Shot', 'Sequence') for x in self.selected]):
+				from qshot.actions.create_files_gui \
+			         import taskMenu_seqFileFolderCommands as crfileMenu
+
+			else:
+				crfileMenu = None
+				try:
+					raise qshot.exc.DebugError('crfileMenu failwhale abigail')
+				except:
+					# Raise an exception quietly, so that it gets reported with
+					# locals to RollBar
+					conf = self.first.kolumnConfig
+					qshot.report_exception()
+
+			if crfileMenu:
+				crfileMenu(self)
 
 	def _addCopyMenu(self):
 		self.copyMenu = CopyMenu(self, {'page_type': 'Shot'})

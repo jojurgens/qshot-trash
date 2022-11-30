@@ -74,7 +74,6 @@ class LazyWidget(QtGui.QWidget):
 			# Emit tabWidget tabName, tabLabel, lazyWidget, tab
 			# Picked up by Page.subTabBuilt2018()
 			tabWidget = self.parent().parent().parent()
-			#assert isinstance(tabWidget, EntityTabWidget) not in Maya
 			self.signal_lazyWidgetBuilt.emit(tabWidget,
 			                                 self._tabName_tabLabel[0],
 			                                 self._tabName_tabLabel[1],

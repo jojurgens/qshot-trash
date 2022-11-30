@@ -607,6 +607,10 @@ class FilmStripDelegate(ThumbnailBaseClass):
 		frameCount = filmstrip['frames']
 		if frameCount == 0:
 			# Only seen this on kutoppen/Sequence/3112/q044.0_filmstrip_%i.jpg
+			# no wait, there's more:
+			#    kutoppen3/Sequence/4540/q034.0_filmstrip_%i.jpg
+			if 'framenums' not in filmstrip:
+				raise qshot.exc.QshotError('framenums: %s' % filmstrip['path'])
 			frameCount = len(filmstrip['framenums'])
 		unitsPerFrame = frameWidth // frameCount ## config['unitsPerFrame'].value()# / scaleFactor
 		scaleFactor = float(filmstrip['imageHeight']) // float(rect.height())

@@ -870,12 +870,12 @@ class QshotWindow(qshot.qt.window.FunkyWindow):
 												forceHack=True)
 
 		if not moviepath:
-			self.showPopupThing('Could not find movie', 2000)
+			self.showPopup('Could not find movie', 2000)
 			return
 
 		if 'python' not in qshot.EXECUTABLE:
-			self.showPopupThing('QuickPlay not available in '\
-								+ qshot.EXECUTABLE.capitalize(), 2000)
+			self.showPopup('QuickPlay not available in %s'
+						   % qshot.EXECUTABLE.capitalize(), 2000)
 			return
 
 		if not player:

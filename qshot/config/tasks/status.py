@@ -398,13 +398,13 @@ def get_status_groups():
 	return grouplist
 
 
-def get_status_color(status, projectname=''):
+def get_status_color(status, projectname='', qcolor=False):
 	import qshot.qt.style as qtstyle
 	c = qtstyle.colors.seqlist_task_status
 	show_apr_as_fin = projectname != 'solan2'
 
 	if status in ('hld','paused'):
-		return (c.ip,c.hld)[c.show_separate_ip_hld]
+		color = (c.ip,c.hld)[c.show_separate_ip_hld]
 	elif status in ('wish','fin'):
 		color = c.fin
 	elif status == ('apr'):
@@ -416,8 +416,15 @@ def get_status_color(status, projectname=''):
 	else:
 		color = c.default
 	if isinstance(color, (int, long)):
-		color = color,color,color
-	return color
+		color = (color, color, color)
+
+	if qcolor:
+		from qshot.qt.QtGui import QColor
+		if isinstance(color, basestring):
+			color = QColor(color)
+		else:
+			color = QColor(*color)
+	return color # type: qshot.qt.QtGui.QColor|str|tuple
 
 
 STATUSES =  GALLERY_STATUSES =  STEPS = STEPS3 = None

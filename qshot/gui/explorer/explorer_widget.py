@@ -290,8 +290,8 @@ class ExplorerWidget(QtGui.QWidget):
 					self._log.debug('setChecked compdir button')
 					self.toolbar.buttons['compdir'].setChecked(True)
 					self.what = 'compdir'
+
 		scratch.set_shitfucker(self, entity_type, what, data, **kwargs)
-		# removed fix_stupid_buttons() in 2.4 from here - some kind of shit_dir fix
 
 	def hide_widgets(self, yes_really_do_it_hack=True):
 		if not yes_really_do_it_hack:
@@ -378,7 +378,7 @@ class ExplorerWidget(QtGui.QWidget):
 
 		try:
 			self.treewidget.chdir(path)
-			self.show_widgets(showHideWidgets)
+			#self.show_widgets(showHideWidgets)
 			return True
 		except Exception as err:
 			self.show_message(u'OS Error: %s'%err)
@@ -704,10 +704,7 @@ class ToolBar(QtGui.QToolBar):
 			return
 
 		select = self.selected_buttons[entity_type]
-		try:
-			self.setCheckState(self.buttons2[entity_type][select], True)
-		except Exception as err:
-			print('Failed to set button checkState:',repr(err))
+		self.setCheckState(self.buttons2[entity_type][select])
 
 	def setCheckState(self, checked_button):
 		"""Set check state on all buttons (we have buttons for all entity_types, with
@@ -789,13 +786,6 @@ def _override_create_file_manage_actions(self, fnames, actions=None):
 	_log.debug('')
 
 	actions = actions or []
-
-	# Load image on poly plane
-	##if path.filetype == 'image':
-	##	import apps.maya.tools.texPlate as texPlate
-	##	texPlate.create(str(path))
-	##	texPlate.TexPlate()
-
 	if 'maya' in sys.executable.lower():
 		if not hasattr(self, 'app'):
 			self.app = qshot.core.get_app_from_parent(self)  # APP OK 2018-10-27
