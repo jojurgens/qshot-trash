@@ -575,19 +575,22 @@ class SeqListWidget(_ListBase):
 			item.DATA = seq
 			status = seq.get('status')
 
-			color = config_tasks.get_status_color(status, self.project['code'])
-			if XTREE:
-				item.setForeground(0, QtGui.QColor(*color))
-			else:
-				item.setForeground(QtGui.QColor(*color))
+			color = config_tasks.get_status_color(status,
+			                                      self._config_page['projectname'],
+			                                      qcolor=True)
+			if isinstance(color, tuple):
+				color = config_tasks.get_status_color(status,
+					                                  self._config_page['projectname'],
+					                                  qcolor=True)
+			if qshot.qt._PYSIDE2:
+				color = QtGui.QBrush(color)
+			item.setForeground(color)
 
-			if c['show_status_icons'] and status:
+			if status:
 				if XTREE:
 					item.setIcon(0, config_tasks.STATUSES.get(status).icon.QIcon)
 				else:
 					item.setIcon(config_tasks.STATUSES.get(status).icon.QIcon)
-
-
 			self.items.append(item)
 
 			text = self.displayText(seq)
