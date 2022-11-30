@@ -238,7 +238,7 @@ class SyncRow(object):
 		# Do NOT use this for Asset.code, Sequence.code
 		values = set([tw[key] for tw in self.taskworks])
 		if len(values) > 1:
-			raise Exception('Found more than value for key %s in %i entries'
+			raise Exception('Found more than one value for key %s in %i entries'
 							% (key, len(self.taskworks)))
 		if self.taskworks._get_value_from_all(key) != list(values)[0]:
 			qshot.RAISE_HELL('mismatch')

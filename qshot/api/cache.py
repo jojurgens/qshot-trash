@@ -464,7 +464,7 @@ class ProjectCache(object):
 				                  query_name = 'q::ProjectCache.get')
 				if result:
 					cls._do_things(result)
-				elif default is not self._memo:
+				elif default is not cls._memo:
 					return default
 				else:
 					raise qshot.exc.FindOneError('No project found')

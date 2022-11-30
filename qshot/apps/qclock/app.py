@@ -521,7 +521,7 @@ class QClock(object):
 		self.refresh_context(qclock_entries=True)
 
 	def zero_rows(self, rows):
-		_assert_running_gui()
+		_assert_running_gui(self)
 		for row in rows:
 			for daystr, daydata in row['days'].items():
 				if not daydata.get('placeholder'):

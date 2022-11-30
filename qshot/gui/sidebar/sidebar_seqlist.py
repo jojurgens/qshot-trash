@@ -12,9 +12,28 @@ from qshot import loggers
 import qshot.config.tasks as config_tasks
 import qshot.reader2 as qr
 import qshot.gui.widgets as widgets
-import sidebar
-import sidebar_box2
 
+
+if __name__ == '__main__':
+	import qshot.entities.shot.page.shot_sidebar as shot_sidebar
+	import qshot.gui.sidebar.sidebar as sidebar
+	from qshot import sdict
+
+	if qshot.database_config().sqlite:
+		projects = qshot.api.find('Project')
+		project = projects[0]
+	else:
+		project = {'code': 'kardemommeby', 'id': 1008, 'path_root': r'N:\kardemommeby\feature'}		
+
+	conf = sdict(**{'projectname': project['code'],
+	                'project': project,
+	                'name': project['code'],
+	                'page_type':'Shot'})
+	sidebar._demo(shot_sidebar.SideBar, conf)
+
+
+from . import sidebar
+from . import sidebar_box2
 
 if __name__ == '__main__':
 	qapp = QtGui.QApplication([])

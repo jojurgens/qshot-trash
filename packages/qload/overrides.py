@@ -21,7 +21,7 @@ _override_create_file_manage_actions.execute = 'before'
 
 
 OVERRIDES = {}
-for name, x in globals().items():
+for name, x in globals().copy().items():
 	if not name.startswith('__') and name not in ('OVERRIDES', 'partial'):
 		OVERRIDES[name] = {'func': x,
 		                   'execute': getattr(x, 'execute', 'replace')}

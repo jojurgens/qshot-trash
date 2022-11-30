@@ -125,6 +125,7 @@ class FunkyLineEdit(qtw.LineEdit):
 		# Tab isn't picked up by keyPressEvent - or so it seems, so using event()
 		if QT_VERSION=='PySide2':
 			# event may be PySide2.QtWidgets.QWidgetItem?
+			qshot._PY3_ERRORS.append('FunkyLineEdit.event()')
 			if not hasattr(event, 'type'):
 				return super(FunkyLineEdit, self).event(event)
 		if event.type() == QtCore.QEvent.KeyPress:
