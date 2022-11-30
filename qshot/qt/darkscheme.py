@@ -322,9 +322,9 @@ class DarkScheme(object):
 def applyScheme(gui, dark=True, style=None,
                 applyNewStyleSheet_yesReally=True):
 	import qshot
-	if qshot.EXECUTABLE in ('maya', 'nuke'):
-		LOG.debug('applyScheme - abort: this is %s' % qshot.EXECUTABLE)
-		return
+	#if qshot.EXECUTABLE in ('maya', 'nuke'):
+	#	LOG.debug('applyScheme - abort: this is %s' % qshot.EXECUTABLE)
+	#	return
 
 	TM = tm = time.time()
 	colorScheme = DarkScheme()

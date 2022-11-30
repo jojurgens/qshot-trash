@@ -168,6 +168,11 @@ def global_argparse(groups='all', name='', experimental=False):
 		gr.add_argument('-loglevel',
 			            default = 'WARN',
 			            choices=['NAG', 'DEBUG', 'INFO', 'WARN'])
+		if _IS_MAYA:
+			# Maya's `-log` flag may interfere with our log flags, so add an empty
+			# placeholder to be on the safe side.
+			# maya.exe: error: ambiguous option: -log could match -log_print, -logwindow, etc...
+			gr.add_argument('-log', action = 'store_true', help = 'Maya placeholder')
 		if experimental:
 			gr.add_argument('-coverage',
 							help=('Run with Coverage. Output is saved to main Qshot folder unless -coverage_path is given.'
@@ -247,7 +252,7 @@ __id__ = ['qshot', '3.0']
 __id2__ = 'qshot-3.0'
 
 _hostapp = os.path.splitext(os.path.basename(sys.executable.lower()))[0]
-if not any([x in _hostapp for x in ('python','wing')]):
+if not any([x in _hostapp for x in ('python', 'wing')]):
 	__id__ = ['qshot-'+_hostapp, '3.0']
 	__id2__ += '-'+_hostapp
 del _hostapp
@@ -271,6 +276,7 @@ try:
 except ImportError:
 	deploy_config = None
 
+
 ROOT = os.path.join(PACKAGE_ROOT, 'qshot') #
 if deploy_config:
 	ICONS_DIR    = deploy_config.ICONS_DIR
@@ -291,12 +297,25 @@ EXTERNAL_S   = r'S:\pipeline\external\python\site-packages'
 # =============================================================================
 
 _SYS_PATH_ORIG = None
-def set_sys_path():
-	"""
-	This will all be changed
-	"""
+def set_sys_path(): 
+	# Absolutely evil pile of badger poop in a bucket.
+	# This is being phased out as we switch to QShot 4
 	if __started__:
 		return
+
+	if 'qshot-4' in __file__ and (os.getenv('QSHOT_DEV')=='1' or os.getenv('QSHOT_BETA')=='1'):
+		# Don't do anything here. All paths should have been set by main QShot already
+		import _qshot_bootstrap
+		if not _qshot_bootstrap._STARTED:
+			import qshot.startup
+			qshot.startup()
+			return
+
+	if os.getenv('QSHOT_DEV')=='1' or os.getenv('QSHOT_BETA')=='1':
+		EVIL_SYSPATH_HACKFUCK_PARTY_2022()
+		return
+
+	print("STUPID OLD QSHOT SYS.PATH HACK")
 	global _SYS_PATH_ORIG
 	_SYS_PATH_ORIG = sys.path[:]
 
@@ -304,6 +323,7 @@ def set_sys_path():
 
 	syspath2.append(VENDOR_2022)   # ...qshot_deploy\qshot3-x\external
 	syspath2.append(VENDOR_DIR)    # ...qshot_deploy\qshot3-x\external
+	syspath2.append(_PACKAGES_DIR)    # ...qshot_deploy\qshot3-x\external
 	if 'qshot-3.5-' in __file__ or not _IS_MAYA:
 		# DO NOT add qload/qsnap to path unless using the Maya beta release!
 		# This will be removed once 3.5 beta becomes the main branch
@@ -314,12 +334,6 @@ def set_sys_path():
 			print('Add studio-master to sys.path')
 		syspath2.append(r'S:\pipeline\qscripts\studio\studio-master')
 
-	##if deploy_config:
-	##	qs35 = os.path.normpath(deploy_config.ROOT + '/' + deploy_config.QSHOT_35_EXPORT)
-	##	qs4  = os.path.normpath(deploy_config.ROOT + '/' + deploy_config.QSHOT4_EXPORT)
-	##	syspath2.append(qs35)
-	##	syspath2.append(qs4)"""
-
 	syspath3 = []
 	for p in syspath2 + sys.path:
 		if p:
@@ -327,6 +341,39 @@ def set_sys_path():
 			if p not in syspath3:
 				syspath3.append(p)
 	sys.path = syspath3
+
+def EVIL_SYSPATH_HACKFUCK_PARTY_2022():
+	"""
+	Mess around with sys.path BIGTIME to get rid of YEARS of stupid hacks
+	as we're completely refactoring how QShot is loaded in Maya
+	"""
+	# daniel gonna loooove this when he sees it!
+
+	print("UGLY NEW QSHOT SYS.PATH HACK")
+	syspath = [p for p in sys.path if 'qshot' not in p.lower()]
+	if os.getenv('QSHOT_DEV')=='1':
+		poopers = [
+			r'C:\qvisten_pipeline\SHITBALLS_ON_FIRE',
+			r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshOt-dev',
+			r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshOt-dev\external',
+			r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshOt-dev\packages',
+			r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\vendOr',
+		]
+	else:
+		poopers = [
+			r'C:\qvisten_pipeline\MEGA_SNOT_PARTY',
+			r'C:\qvisten_pipeline\qshot\qsHot-beta',
+			r'C:\qvisten_pipeline\qshot\qsHot-beta\external',
+			r'C:\qvisten_pipeline\qshot\qsHot-beta\packages'
+			r'C:\qvisten_pipeline\qshot\vendor',
+		]
+	poopers.extend([
+		r'C:\qVisten_pipeline\qshot\qshot-3.5-alpha',
+		r'C:\qVisten_pipeline\qshot\qshot-3.5-alpha\external',
+		r'C:\qVisten_pipeline\qshot\qshot-4',
+		r'C:\qVisten_pipeline\qshot\qshot-4\external'
+	])
+	sys.path = poopers + syspath
 
 def _get_executable():
 	EXECUTABLE = 'python'
@@ -504,7 +551,9 @@ def bootstrap_sqalchemy():
 		except ImportError:
 			sys.path.append(r'S:\pipeline\qscripts\vendor\python')
 			import MySQLdb
-		sys.path.insert(1, r'C:\qvisten_pipeline\qs'+'hot\qshot_2.7.9\external\sqlalchemy')
+		sqla_path = r'C:\qvisten_pipeline\qshot\qshot_2.7.9\EXTERNaL\sqlalchemy'
+		if sqla_path not in sys.path and sys.version_info.major==2:
+			sys.path.insert(1, sqla_path)
 
 	import sqlalchemy
 

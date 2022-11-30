@@ -37,7 +37,11 @@ def launch(parent=None, splashscreen=None, show=True,
 	global QSHOT_APP_WINDOW
 
 	if not projectname:
-		projectname = ARGS.project or os.getenv('PROJECTNAME', '')
+		if qshot.EXECUTABLE=='maya':
+			# Maya's `project` flag interferes with Qshot's
+			projectname = os.getenv('PROJECTNAME', '')
+		else:
+			projectname = ARGS.project or os.getenv('PROJECTNAME', '')
 	if not page:
 		page = ARGS.page
 

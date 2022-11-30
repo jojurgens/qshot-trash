@@ -347,7 +347,8 @@ class EntityPage(object):
 			def emitSelectionChangedSignal(signal, gridSelectionData):
 				gridSelectionData[qgconst.SL_PAGE] = self
 				signal.emit(gridSelectionData)
-				self._setPageContextTest(gridSelectionData['selectedRowsData'])
+				if qshot.DEBUGMODE:
+					self._setPageContextTest(gridSelectionData['selectedRowsData'])
 
 			# Emit gridSelectionChanged and afterGridSelectionChanged signals
 			# These will be picked up by the MainWindow

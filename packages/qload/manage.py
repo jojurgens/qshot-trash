@@ -5,7 +5,7 @@ import warnings
 try:
 	import sqlalchemy
 except ImportError:
-	sys.path.append(r'C:\qvisten_pipeline\qshot\qshot_2.7.9\external\sqlalchemy')
+	sys.path.append(r'C:\qvisten_pipeline\qshot\qshot_2.7.9\external\sqlalchEMY')
 	import sqlalchemy
 
 def _setup_logging():
