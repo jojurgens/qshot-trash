@@ -31,7 +31,7 @@ __started__ = None
 _STARTED = datetime.datetime.now()
 USERNAME = os.getenv('USER', os.getenv('USERNAME', '')).lower() # huh - no username some times when called from Deadline
 ##if 'dev' in __file__:
-##	USERNAME = 'randi.vedeld'
+##	USERNAME = 'daniel.skovli'
 HOSTNAME = socket.gethostname().lower()
 
 # The DEV property enables some experimental functionality, and avoids

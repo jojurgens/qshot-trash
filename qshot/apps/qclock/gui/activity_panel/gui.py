@@ -182,6 +182,7 @@ class ActivityDialog(window.FunkyDialog):
 			qsettings.setValue(k, v)
 		return qsettings
 
+	@qshot.catch_errors
 	def restoreSettings(self, noDontActuallyDoIt=True):
 		if not self._windowId:
 			return
@@ -194,6 +195,7 @@ class ActivityDialog(window.FunkyDialog):
 				self.restoreState(qsettings.value('state', 1))
 		qsettings.endGroup()
 
+	@qshot.catch_errors
 	def _restoreListSelections(self):
 		"""
 		Runs when dialog is opened. This must happen AFTER context has been
