@@ -297,7 +297,7 @@ EXTERNAL_S   = r'S:\pipeline\external\python\site-packages'
 # =============================================================================
 
 _SYS_PATH_ORIG = None
-def set_sys_path(): 
+def set_sys_path():
 	# Absolutely evil pile of badger poop in a bucket.
 	# This is being phased out as we switch to QShot 4
 	if __started__:
@@ -311,7 +311,9 @@ def set_sys_path():
 			qshot.startup()
 			return
 
-	if os.getenv('QSHOT_DEV')=='1' or os.getenv('QSHOT_BETA')=='1':
+	if (os.getenv('QSHOT_DEV')=='1'
+		or os.getenv('QSHOT_BETA')=='1'
+		or EXECUTABLE=='houdini'):
 		EVIL_SYSPATH_HACKFUCK_PARTY_2022()
 		return
 
@@ -386,7 +388,7 @@ def _get_executable():
 	if 'mayapy' in sys.executable.lower():
 		EXECUTABLE = 'mayapy'
 	else:
-		for _k in ('maya','hiero','nuke','rv'):
+		for _k in ('maya', 'hiero', 'nuke', 'rv', 'houdini'):
 			if _k in sys.executable.lower():
 				EXECUTABLE = _k
 	return EXECUTABLE

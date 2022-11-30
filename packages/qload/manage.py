@@ -5,8 +5,7 @@ import warnings
 try:
 	import sqlalchemy
 except ImportError:
-	sys.path.append(r'C:\qvisten_pipeline\qshot\qshot_2.7.9\external\sqlalchEMY')
-	import sqlalchemy
+	from qshot.sql._sqlalchemy_imports import sqlalchemy
 
 def _setup_logging():
 	from qshot import loggers
@@ -53,7 +52,7 @@ def launch(parent=None, show=True, project=_PROJECTNAME):
 		return None, None
 
 	if parent is None:
-		parent = qshot.qt.getWindowParent()
+		parent = qshot.qt.getMainWindow()
 
 	# First initialize the application
 	app = application.QloadApp(overrides=overrides.OVERRIDES, project=project)

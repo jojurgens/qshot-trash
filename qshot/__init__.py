@@ -117,14 +117,15 @@ def assetdir(project, asset, step=''):
 	import qshot.projectpaths.assetpath_old as assetpath_old
 	return assetpath_old.assetdir(project, asset, step)
 
-def qshot(*args, **kwargs):
+def launch(*args, **kwargs):
 	# This is kind'a broken, though works inside Maya
 	import qshot.gui.manage as manage
 	app, window = manage.launch()
 	return app, window
-launch = qshot
 
 def qload(): # deprecate
+	from . import startup
+	startup.startup()
 	print('import qshot; qshot.qload()')
 	import qload.manage as mng
 	return mng.launch()

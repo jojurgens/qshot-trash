@@ -50,7 +50,7 @@ def list_cleanup(data, unique=True, remove_none=True, sort=True):# sortNumeric
 	if unique:
 		data=list_unique(data)
 	if remove_none:
-		data = [item for item in data if item is not None and item is not '']
+		data = [item for item in data if item not in (None, '')]
 	if sort:
 		data.sort()
 	return data

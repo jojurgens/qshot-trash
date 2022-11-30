@@ -292,34 +292,38 @@ def loadUi(path, parent):
 		_LOG.debug("loadUi('%s')" % path)
 		return widget
 
-def getWindowParent():
+def getMainWindow():
 	"""
 	Figures out the default parent widget for a widget or window. If gui is
 	running inside Maya, Nuke, Rv etc, the parent will be the main application
 	window. When running standalone, the default parent is ``None``."""
+	window = None # type: QtGui.QMainWindow|None
 	if _qshot_bootstrap._IS_RV:
 		try:
 			import rv.qtutils
-			return rv.qtutils.sessionWindow()
+			window = rv.qtutils.sessionWindow()
 		except ImportError:
 			# Probably running standalone in rv/bin/py-interp.exe
-			return None
+			pass
 
 	elif _qshot_bootstrap._IS_NUKE:
-		return QtGui.QApplication.activeWindow()
+		window = QtGui.QApplication.activeWindow()
 
 	elif _qshot_bootstrap._IS_HOUDINI:
 		import hou
-		return hou.qt.mainWindow()
+		window = hou.qt.mainWindow()
 
 	elif _qshot_bootstrap._IS_MAYA:
 		import maya.OpenMayaUI as apiUI
 		import shiboken2 as shiboken
 		ptr = apiUI.MQtUtil.mainWindow()
 		if ptr is not None:
-			return shiboken.wrapInstance(long(ptr), QtGui.QMainWindow)
+			window = shiboken.wrapInstance(long(ptr), QtGui.QMainWindow)
+	return window
 
-mayaWindow = getWindowParent
+
+mayaWindow = getMainWindow
+getWindowParent = getMainWindow
 
 _OBJECTNAMES = []
 
