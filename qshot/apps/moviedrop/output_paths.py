@@ -130,7 +130,7 @@ class OutputPaths(object):
 			        'step': s['step']}
 
 			if self.single_file:
-				path = self.paths.get('audio_sequence', **args)
+				path = self.paths._ppget('audio_sequence', **args)
 				if i>1:
 					# already added to first one
 					break
@@ -183,7 +183,7 @@ class OutputPaths(object):
 					if s['step'] in ('resize','denoise','cleanup'):
 						args['step'] = 'comp'
 
-					path = self.paths.get(**args)
+					path = self.paths._ppget(**args)
 					path_name = path.name
 					if s['step'] not in ('resize','denoise','cleanup'):
 						# solan what the fuckbang
@@ -294,7 +294,7 @@ class OutputPaths(object):
 				args = {'what':    'movie_sequence',
 				        'seqname': self.shots[0]['seqname'],
 				        'step':    self.shots[0]['step']}
-				path = self.paths.get(**args)
+				path = self.paths._ppget(**args)
 				common_path = path.parent
 				name = path.name
 

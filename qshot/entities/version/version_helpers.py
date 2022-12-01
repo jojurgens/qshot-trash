@@ -153,7 +153,7 @@ def get_path_template(projectname, seqname, shotname, step, version='VERSION',
 		msg = ("projectpaths.get('image_sequence_{step}', '{seqname}',"
 		       " '{shotname}', step='{step}', version='{version}')").format(**locals())
 		LOG.nag(msg)
-		pth = projectpaths.get(('image_sequence_' + step),
+		pth = projectpaths._ppget(('image_sequence_' + step),
 				               seqname=seqname, shotname=shotname, step=step,
 				               version=version)
 		LOG.nag("path: %s" % pth)
@@ -162,7 +162,7 @@ def get_path_template(projectname, seqname, shotname, step, version='VERSION',
 		msg = ("projectpaths.get('image_sequence', '{seqname}',"
 		       " '{shotname}', step='{step}', version='{version}')").format(**locals())
 		LOG.nag(msg)
-		pth = Path(projectpaths.get('image_sequence',
+		pth = Path(projectpaths._ppget('image_sequence',
 		                            seqname=seqname, shotname=shotname, step=step,
 		                            version=version))
 		LOG.nag("path ('image_sequence') = '%s'" % pth)

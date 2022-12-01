@@ -56,7 +56,7 @@ def submit_cache(entities, options=None, widget=None, app=None,
 
 	import qshot.projectpaths as prp
 	ppaths = prp.ProjectPaths(projectname, entities[0]['seqname'])
-	animpath = ppaths.get('animdir')
+	animpath = ppaths._ppget('animdir')
 
 	maya_scenes = {}
 	for shot in entities:

@@ -151,7 +151,7 @@ class PlayBlast(object):
 		# The version number to blast to is stored on the shot node
 		version = 'v%03d' % shot.get('version', 1)
 
-		filepath = self.ppaths.get('output_'+step, shotname=shotName)
+		filepath = self.ppaths._ppget('output_'+step, shotname=shotName)
 		filepath += '/{version}/{shotName}_{step}_{version}'.format(**locals()) # pp.get image_sequence_previz
 		self.__log.debug('%s > %s' % (shot, filepath))
 

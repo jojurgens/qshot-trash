@@ -12,7 +12,7 @@ BLAST_TO_OUTPUT = os.getenv('BLAST_TO_OUTPUT', False)
 
 class SeqPath(Path):
 	def __new__(class_, projectname, code):
-		pth = ProjectPaths(projectname, code).get('seqdir', seqname=code)
+		pth = ProjectPaths(projectname, code)._ppget('seqdir', seqname=code)
 		return unicode.__new__(class_, unicode(pth))
 
 	def __init__(self, projectname, code):
@@ -33,7 +33,7 @@ class SeqPath(Path):
 
 	def animdir(self, **kw):
 		"""The animdir and lightdir may exist on the sequence or shot level - sometime both"""
-		return self.projectpaths.get('animdir')
+		return self.projectpaths._ppget('animdir')
 
 	def anim(self, **kw):
 		"""Return default path to anim file"""
@@ -47,7 +47,7 @@ class SeqPath(Path):
 		return map(MayaScene, parentdir.files(['*.ma','*.mb']))
 
 	def lightdir(self, **kw):
-		return self.projectpaths.get('lightdir')
+		return self.projectpaths._ppget('lightdir')
 
 	def light(self, **kw):
 		"""Return default path to light file"""
@@ -59,7 +59,6 @@ class SeqPath(Path):
 		return self._files(MayaScene, parentdir, ['*.ma','*.mb'])
 
 	def shotdir(self, shotname):
-		#pth = self.projectpaths.get('shotdir', shotname)
 		return ShotPath(self.projectname, self.code, shotname)
 
 
@@ -74,7 +73,7 @@ class ShotPath(Path):
 			seqname = seqname.split('_')[0]
 
 		projectpaths = ProjectPaths(projectname, seqname, code)
-		path = projectpaths.get('shotdir', seqname, code)
+		path = projectpaths._ppget('shotdir', seqname, code)
 		backslash = False
 
 		if relative:
@@ -114,7 +113,7 @@ class ShotPath(Path):
 		return path
 
 	def moviepath(self, step):
-		pth = self.projectpaths.get('movie_shot', step=step)
+		pth = self.projectpaths._ppget('movie_shot', step=step)
 		return self._resolve_path(pth)
 
 	def outdir(self, step, layer='', version=None, resolve=True,
@@ -157,7 +156,7 @@ class ShotPath(Path):
 		    'shot': self.code,
 		}
 		if '{output}' in tpl:
-			args['output'] = self.projectpaths.get('output')
+			args['output'] = self.projectpaths._ppget('output')
 
 		if include_versiondir:
 			if version in (None, ''):

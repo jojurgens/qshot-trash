@@ -645,7 +645,7 @@ ImportEdl(project='{project}',
 		if 'cuts' in self.__dict__:
 			# Looks like app has been inited already
 			return
-		self.paths = self.get_editpaths() # Init ``EditPaths``
+		self.paths = self.get_editpaths() # type: EditPaths
 
 		# Extract cut info from edl file using ``edl.EditList``
 		self.cuts = self.read_edl(self.args['fps'],

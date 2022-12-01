@@ -70,7 +70,7 @@ def get_shotdir(*args, **swallow):
 		shotname = args[0]['code']
 
 	projectpaths = prp.ProjectPaths(projectname, seqname, shotname)
-	return projectpaths.get('shotdir')
+	return projectpaths._ppget('shotdir')
 
 
 def _test_get_shotdir():

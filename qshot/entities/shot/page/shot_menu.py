@@ -258,7 +258,7 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 	def _open_shotfolder_action(self):
 		ff = self.make_folder_action3
 		d = self.parent().first['sourcedata']
-		shotfolder = d['path_root'] or self.projectpaths.get('shotdir')
+		shotfolder = d['path_root'] or self.projectpaths._ppget('shotdir')
 		return ff(self, 'Main Shot Folder', shotfolder,
 		          enabled = Path(shotfolder).exists())
 
@@ -356,7 +356,7 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 							qshot.core.get_app_from_parent(self).report_exception()
 							continue
 				else:
-					path = path or self.projectpaths.get(key)
+					path = path or self.projectpaths._ppget(key)
 
 				ff(self, name, path,
 				   icon = self._icons.get(key, self._icons['default']),

@@ -67,7 +67,7 @@ class NukeActions(QtCore.QObject):
 	                             shotname=self.first_shot['code'])
 		self.paths = {
 			'comp_dir': paths['compdir'],
-			'output_comp_root': paths.get('output_comp')}
+			'output_comp_root': paths._ppget('output_comp')}
 
 		self.comp_files, self.cleanup_files = [], []
 		self.comp_dir_exists = self.paths['comp_dir'].exists()
