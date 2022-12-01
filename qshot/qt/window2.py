@@ -200,10 +200,14 @@ class FunkyCore(qtw.Base):
 		y = point.y() + offsetY
 		self.move(x, y)
 
+	if 0:
+		def _SETTINGS______________________________________________(self): self
+
 	def qsettings(self):
 		return QtCore.QSettings(*self._windowId)
 
 	def settings(self):
+		"""Get all QSettings data translated to a nice Python dict"""
 		settings = {}
 		qsettings = self.qsettings()
 		for k in qsettings.allKeys():
@@ -246,8 +250,8 @@ class FunkyCore(qtw.Base):
 
 	# -------------------------------------------------------------------------
 	# methods moved from core.gui
-
-	def __dialogs(): pass
+	if 0:
+		def _DIALOGS_______________________________________________(self): self
 
 	def showQuestion(self, question, title='Question', default_yes=True):
 		qshot.RAISE_HELL('old showQuestion')
@@ -426,7 +430,8 @@ class FunkyCore(qtw.Base):
 			popup.linkActivated.connect(undo_callback)
 		return popup
 
-	def __misc_gui(self): pass
+	if 0:
+		def _MISC__________________________________________________(self): self
 
 	def setBusyCursor(self, restore=1000, widget=None):
 		"""Set the cursor to BusyCursor on App's window. Optionally run a timer
@@ -465,10 +470,12 @@ class FunkyCore(qtw.Base):
 		possible - preferably *before* building the gui. Doing it after a lot of
 		widgets have been created may be significantly slower.
 		"""
+		qshot.RAISE_HELL('applyDarkScheme')
 		import qshot.qt.style
 		qshot.qt.style.applyStyle()
 
-	def __debug_stuff(self): pass
+	if 0:
+		def _DEBUG_________________________________________________(self): self
 
 	def showShell(self):
 		'''Add a spyderlib internalShell'''
@@ -482,7 +489,7 @@ class FunkyCore(qtw.Base):
 
 	def showScriptEditor(self):
 		# Add a Shotgun Console widget
-		if 'scriptedi2tor' not in self.things:
+		if 'scripteditor' not in self.things:
 			import qshot.qt.widgets.shells as shells
 			wdg = shells.qshot_scripteditor(self,
 			                                app = self.app,

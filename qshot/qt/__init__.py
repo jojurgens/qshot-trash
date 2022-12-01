@@ -291,7 +291,7 @@ def loadUi(path, parent):
 		_LOG.debug("loadUi('%s')" % path)
 		return widget
 
-def getWindowParent():
+def getMainWindow():
 	"""
 	Figures out the default parent widget for a widget or window. If gui is
 	running inside Maya, Nuke, Rv etc, the parent will be the main application
@@ -317,8 +317,8 @@ def getWindowParent():
 		ptr = apiUI.MQtUtil.mainWindow()
 		if ptr is not None:
 			return shiboken.wrapInstance(long(ptr), QtGui.QMainWindow)
-
-mayaWindow = getWindowParent
+mayaWindow = getMainWindow
+getWindowParent = getMainWindow
 
 _OBJECTNAMES = []
 

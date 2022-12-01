@@ -321,15 +321,17 @@ class QTakeWindow(QtGui.QMainWindow):
 		trace = stacktrace(err)
 		print(u'\n'.join(trace))
 
-		import qshot.qt.window as qtwin
-		self.errorMessage = qtwin.MegaDialog(self,
-											 title='Qtake Error',
-											 message = message,
-											 message2 = '',
-											 text='\n'.join(trace),
-											 exitOnClose = False,
-											 showDetails=True,
-											 showYes = False, showCancel=False, showOk=True)
+		import qshot.qt.window as qtwindow
+		self.errorMessage = qtwindow.MegaDialog(
+			self,
+			title='Qtake Error',
+			message = message,
+			message2 = '',
+			text='\n'.join(trace),
+			exitOnClose = False,
+			showDetails=True,
+			showYes = False, showCancel=False, showOk=True
+		)
 		self.errorMessage.show()
 
 	def showEvent(self, event):

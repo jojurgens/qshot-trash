@@ -50,36 +50,6 @@ QLoad PublishFile columnconfig
 # deprecate
 __project_gallery_add_remove
 edit_in_photoshop
-
-
-Older Qshot versions
-Qshot 2.7.9
-   Comtains a lot of stop motion functionality used at Grini that was never
-   ported to Qshot 3. This was still needed during Kardemomme shoot, but will
-   now be removed from QLaucnh and Qshot deploy
-Qshot-Maya
-   Still used in a limited number of scripts that run in Maya.
-   This is the C:/qvisten_pipeline/qshot-maya folder.
-Qshot 3.5-beta
-   1 year old Qshot version with earlier version of API 2.0. This is only used
-   inside Maya, and will probably remain in use until Qshot 4 is released
-Qshot 3.7.0
-  The current default release (C:/qvisten_pipeline/qshot-master) A lot of reactor and cleaning + Custom Columns
-
-In development:
-
-Qshot 3.8
-  A lot of refactor and cleaning
-  Improved Qt stylesheets
-  Python 3 alpha
-  Api 2 alpha
-Qshot 3.9
-  Python 3 beta
-  Api 2 beta
-QShot 4 (fall 2022)
-  Python 3
-  Api 2
-  QClock 2.0?
 """
 
 import os, sys, time
@@ -116,13 +86,12 @@ _tm = time.time()
 import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.style as qtstyle
-import qshot.qt.window
+import qshot.qt.window as qtwindow
 
 import qshot.qgrid.constants as qgconst
 import qshot.startup
 import qshot.application
 import qshot.config as CONFIG
-import qshot.commands
 import qshot.icons2 as qicons
 import qshot.config.dbconfig as dbconfig
 from qshot.apps import qproject
@@ -144,7 +113,7 @@ _PREFSLOG = loggers.getLogger('qshot.PREFS.gui_main')
 
 
 
-class QshotWindow(qshot.qt.window.FunkyWindow):
+class QshotWindow(qtwindow.FunkyWindow):
 	#class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 	_windowTitle = 'Qshot %s' % qshot.__version__.replace('_', ' ')
 	_log = loggers.getLogger(__name__+'.QshotWindow')
@@ -813,6 +782,7 @@ class QshotWindow(qshot.qt.window.FunkyWindow):
 		              c.EXPORT_FREDSFUNKYFLYER):
 			entities = (page._pageSelectedEntities()
 			            if what==c.EXPORT_FREDSFUNKYFLYER else page.ENTITY_LIST2)
+			import qshot.commands
 			qshot.commands.export_webpage(what, entities, **args)
 
 		elif what=='set_dirty':

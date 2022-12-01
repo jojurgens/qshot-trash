@@ -9,10 +9,7 @@ import qshot.qt.style as qtstyle
 import qshot.qt.qtwidgets2 as qtw
 from qshot.qt.projexui.widgets import xtreewidget
 import qshot.icons2 as qicons
-if qshot.__version__.startswith('3.8'):
-	import qshot.qt.window2 as window
-else:
-	import qshot.qt.window as window
+import qshot.qt.window as qtwindow
 from qshot.qt.widgets.separator import Separator
 BUTTON_CSS = qtstyle.STYLESHEET.BUTTON_CSS
 
@@ -35,7 +32,7 @@ TOOLTIPS = {
     'userTasksCombo': "Add a task that has been assigned to you in Qshot"
 }
 
-class ActivityDialog(window.FunkyDialog):
+class ActivityDialog(qtwindow.FunkyDialog):
 	somethingHappened = QtCore.Signal(str, dict)
 
 	def __init__(self, parent, app, dont_close=False, build=True):
@@ -256,7 +253,7 @@ class ActivityDialog(window.FunkyDialog):
 		self._dialogs['userTasks'].show()
 
 
-class RecentTasksDialog(window.FunkyDialog):
+class RecentTasksDialog(qtwindow.FunkyDialog):
 	what = const.ADD_RECENT_TASK
 	taskSelectedSignal = QtCore.Signal(object)
 
